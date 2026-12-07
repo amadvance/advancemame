@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, David Haywood
-/***************************************************************************
-
-    Goal! '92
-
-    driver by Pierpaolo Prazzoli
-    and some bits by David Haywood
-
-***************************************************************************/
+/*
+ * Goal! '92
+ *
+ * driver by Pierpaolo Prazzoli
+ * and some bits by David Haywood
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -71,7 +69,7 @@ static ADDRESS_MAP_START( goal92_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100000, 0x1007ff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x100800, 0x100fff) AM_WRITE(goal92_background_w) AM_BASE(&goal92_back_data)
 	AM_RANGE(0x101000, 0x1017ff) AM_WRITE(goal92_foreground_w) AM_BASE(&goal92_fore_data)
-	AM_RANGE(0x101800, 0x101fff) AM_WRITE(MWA16_RAM) // it has tiles for clouds, but they aren't used
+	AM_RANGE(0x101800, 0x101fff) AM_WRITE(MWA16_RAM) /* it has tiles for clouds, but they aren't used */
 	AM_RANGE(0x102000, 0x102fff) AM_WRITE(goal92_text_w) AM_BASE(&goal92_textram)
 	AM_RANGE(0x103000, 0x103fff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x104000, 0x13ffff) AM_WRITE(MWA16_RAM)
@@ -84,8 +82,9 @@ static ADDRESS_MAP_START( goal92_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x18001c, 0x18001d) AM_WRITE(goal92_fg_bank_w)
 ADDRESS_MAP_END
 
-/* Sound CPU */
-
+/**
+ * Sound CPU
+ */
 static WRITE8_HANDLER( adpcm_control_w )
 {
 	int bankaddress;
@@ -206,10 +205,10 @@ INPUT_PORTS_START( goal92 )
 	PORT_START_TAG("IN3")
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW,  IPT_START1 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW,  IPT_START2 )
-	PORT_BIT( 0x00fc, IP_ACTIVE_LOW,  IPT_UNKNOWN ) // unused?
+	PORT_BIT( 0x00fc, IP_ACTIVE_LOW,  IPT_UNKNOWN ) /* unused? */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW,  IPT_START3 )
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW,  IPT_START4 )
-	PORT_BIT( 0xfc00, IP_ACTIVE_LOW,  IPT_UNKNOWN ) // unused?
+	PORT_BIT( 0xfc00, IP_ACTIVE_LOW,  IPT_UNKNOWN ) /* unused? */
 
 	PORT_START_TAG("DSW2")
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
@@ -233,7 +232,9 @@ INPUT_PORTS_START( goal92 )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/* handler called by the 2203 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 2203 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1, INPUT_LINE_NMI, irq ? ASSERT_LINE : CLEAR_LINE);
@@ -303,21 +304,21 @@ static const gfx_layout layout_16x16x4_2 =
 
 static const gfx_decode goal92_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4,		   0*16, 8*16 }, // Sprites
-	{ REGION_GFX2, 0, &layout_8x8x4,		  48*16,   16 }, // Text Layer
-	{ REGION_GFX2, 0, &layout_16x16x4,		   0*16,   16 }, // BG Layer
-	{ REGION_GFX2, 0, &layout_16x16x4,		  16*16,   16 }, // Mid Layer
-	{ REGION_GFX2, 0, &layout_16x16x4,		  32*16,   16 }, // FG Layer
+	{ REGION_GFX1, 0, &layout_16x16x4,		   0*16, 8*16 }, /* Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x4,		  48*16,   16 }, /* Text Layer */
+	{ REGION_GFX2, 0, &layout_16x16x4,		   0*16,   16 }, /* BG Layer */
+	{ REGION_GFX2, 0, &layout_16x16x4,		  16*16,   16 }, /* Mid Layer */
+	{ REGION_GFX2, 0, &layout_16x16x4,		  32*16,   16 }, /* FG Layer */
 	{ -1 } /* end of array */
 };
 
 static const gfx_decode cupsocbl_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4_2,	   0*16, 8*16 }, // Sprites
-	{ REGION_GFX2, 0, &layout_8x8x4,	      48*16,   16 }, // Text Layer
-	{ REGION_GFX3, 0, &layout_16x16x4,	       0*16,   16 }, // BG Layer
-	{ REGION_GFX4, 0, &layout_16x16x4,	      16*16,   16 }, // Mid Layer
-	{ REGION_GFX4, 0, &layout_16x16x4,  	  32*16,   16 }, // FG Layer
+	{ REGION_GFX1, 0, &layout_16x16x4_2,	   0*16, 8*16 }, /* Sprites */
+	{ REGION_GFX2, 0, &layout_8x8x4,	      48*16,   16 }, /* Text Layer */
+	{ REGION_GFX3, 0, &layout_16x16x4,	       0*16,   16 }, /* BG Layer */
+	{ REGION_GFX4, 0, &layout_16x16x4,	      16*16,   16 }, /* Mid Layer */
+	{ REGION_GFX4, 0, &layout_16x16x4,  	  32*16,   16 }, /* FG Layer */
 	{ -1 } /* end of array */
 };
 
@@ -339,7 +340,7 @@ static MACHINE_DRIVER_START( goal92 )
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(40*8, 32*8)
-	MDRV_VISIBLE_AREA(0*8, 40*8-1, 1*8, 31*8-1) // black border at bottom is a game bug...
+	MDRV_VISIBLE_AREA(0*8, 40*8-1, 1*8, 31*8-1) /* black border at bottom is a game bug... */
 	MDRV_GFXDECODE(goal92_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(128*16)
 
@@ -396,43 +397,38 @@ static MACHINE_DRIVER_START( cupsocbl )
 MACHINE_DRIVER_END
 
 /*
-
-Goal '92 (bootleg of Seibu Cup Soccer)
-
-
-PCB Layout
-
-----------------------------------------------------------
-| 400KHz  Z80                 10MHz            68000     |
-|   6116   1                                   2   3     |
-|  YM2203           6116                    681000 681000|
-| 5205              6116                                 |
-|                   6116                                 |
-| 10MHz             6116                       24.0MHz   |
-|                         6264                           |
-|                         6264        TPC1020            |
-|                                                        |
-|     6116                                               |
-|                                                        |
-|     6116                                               |
-|                                                        |
-| DSW1  DSW3                                             |
-|                                                        |
-| DSW2                                                   |
-|                             4             8            |
-|                   6116      5             9            |
-|                             6             10           |
-|                   6116      7             11           |
-|                                                        |
-----------------------------------------------------------
-
-Notes:
-Z80 clock: 2.51MHz
-68k clock: 12.0MHz
-    VSync: 60Hz
-    HSync: 15.27kHz
-
-*/
+ * Goal '92 (bootleg of Seibu Cup Soccer)
+ *
+ * PCB Layout
+ *
+ * | 400KHz  Z80                 10MHz            68000     |
+ * |   6116   1                                   2   3     |
+ * |  YM2203           6116                    681000 681000|
+ * | 5205              6116                                 |
+ * |                   6116                                 |
+ * | 10MHz             6116                       24.0MHz   |
+ * |                         6264                           |
+ * |                         6264        TPC1020            |
+ * |                                                        |
+ * |     6116                                               |
+ * |                                                        |
+ * |     6116                                               |
+ * |                                                        |
+ * | DSW1  DSW3                                             |
+ * |                                                        |
+ * | DSW2                                                   |
+ * |                             4             8            |
+ * |                   6116      5             9            |
+ * |                             6             10           |
+ * |                   6116      7             11           |
+ * |                                                        |
+ *
+ * Notes:
+ * Z80 clock: 2.51MHz
+ * 68k clock: 12.0MHz
+ *     VSync: 60Hz
+ *     HSync: 15.27kHz
+ */
 
 ROM_START( goal92 )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -457,34 +453,32 @@ ROM_START( goal92 )
 ROM_END
 
 /*
-
-Seibu Cup Soccer - Seibu - Bootleg
-
-2 boards
-
-1st board
-
-(snd)
-1 x z80
-1 x oki 6295
-sc_01 (prg)
-sc_02 and sc_03 (data)
-
-(prg)
-1 x 68000
-sc_04 and sc_05
-
-(gfx)
-2 x ti tpc1020
-from sc_06 to sc_11
-
-2nd board
-
-(gfx)
-1 x actel pl84c
-from sc_12 to sc_15
-
-*/
+ * Seibu Cup Soccer - Seibu - Bootleg
+ *
+ * 2 boards
+ *
+ * 1st board
+ *
+ * (snd)
+ * 1 x z80
+ * 1 x oki 6295
+ * sc_01 (prg)
+ * sc_02 and sc_03 (data)
+ *
+ * (prg)
+ * 1 x 68000
+ * sc_04 and sc_05
+ *
+ * (gfx)
+ * 2 x ti tpc1020
+ * from sc_06 to sc_11
+ *
+ * 2nd board
+ *
+ * (gfx)
+ * 1 x actel pl84c
+ * from sc_12 to sc_15
+ */
 
 ROM_START( cupsocbl )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -499,24 +493,24 @@ ROM_START( cupsocbl )
 	ROM_LOAD( "sc_07.bin", 0x000000, 0x80000, CRC(dcb29d01) SHA1(72b4234622605f0ab03f21fdb6a61c6dac36000d) )
 	ROM_LOAD( "sc_06.bin", 0x080000, 0x80000, CRC(2dc70e05) SHA1(f1d0beb8428a7e1d7c7818e6719abdc543b2fa80) )
 
-	ROM_REGION( 0x020000, REGION_GFX2, ROMREGION_DISPOSE ) // text layer ?
+	ROM_REGION( 0x020000, REGION_GFX2, ROMREGION_DISPOSE ) /* text layer ? */
 	ROM_LOAD( "sc_13.bin",    0x000000, 0x010000, CRC(229bddd8) SHA1(0924bf29db9c5a970546f154e7752697fdce6a58) )
 	ROM_LOAD( "sc_12.bin",    0x010000, 0x010000, CRC(dabfa826) SHA1(0db587c846755491b169ef7751ba8e7cdc2607e6) )
 
-	ROM_REGION( 0x200000, REGION_GFX3, ROMREGION_DISPOSE ) // background ?
+	ROM_REGION( 0x200000, REGION_GFX3, ROMREGION_DISPOSE ) /* background ? */
 	ROM_LOAD( "sc_08.bin",    0x000000, 0x080000, CRC(637120f3) SHA1(b4b2ad192e46ff80d4cb440d7fb6dac215a353ed) )
 	ROM_LOAD( "sc_09.bin",    0x080000, 0x080000, CRC(695b6342) SHA1(dfccb43789021ba2568b9284ae61e64f7f89b152) )
 	ROM_LOAD( "sc_10.bin",    0x100000, 0x080000, CRC(27e172b8) SHA1(ed86db2f42c8061607d46f2407b0130aaf692a02) )
 	ROM_LOAD( "sc_11.bin",    0x180000, 0x080000, CRC(0cd5ca5e) SHA1(a59665e543e9383355de2576e6693348ec356591) )
 
-	ROM_REGION( 0x100000, REGION_GFX4, ROMREGION_DISPOSE ) // foreground ?
+	ROM_REGION( 0x100000, REGION_GFX4, ROMREGION_DISPOSE ) /* foreground ? */
 	ROM_LOAD( "sc_14.bin",    0x000000, 0x080000, CRC(566086c2) SHA1(b7d09ce978f99ecc0d1975b31330ed49317701d5) )
 	ROM_LOAD( "sc_15.bin",    0x080000, 0x080000, CRC(8fd87e65) SHA1(acc9fd0289fa9ab60bec16d3e642039380e5180a) )
 
 	ROM_REGION( 0x020000, REGION_SOUND1, 0 )	/* ADPCM samples */
 	ROM_LOAD( "sc_02.bin",    0x000000, 0x020000, CRC(a70d4f03) SHA1(c2482e624c8a828a94206a36d10c1021ad8ca1d0) )
 
-	ROM_REGION( 0x080000, REGION_USER1, 0 ) // sound related ?
+	ROM_REGION( 0x080000, REGION_USER1, 0 ) /* sound related ? */
 	ROM_LOAD( "sc_03.bin",    0x000000, 0x080000, CRC(6e254d12) SHA1(857779dbd276b688201a8ea3afd5817e38acad2e) )
 ROM_END
 

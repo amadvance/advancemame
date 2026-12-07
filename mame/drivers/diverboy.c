@@ -1,52 +1,47 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Diver Boy
- (c)1992 Device Electronics
-
-
- ----
-
- Here's the info about this dump:
-
- Name:            DiverBoy
- Manufacturer:    Unknown
- Year:            Unknown
- Date Dumped:     17-07-2002 (DD-MM-YYYY)
-
- CPU:             68000, Z80
- SOUND:           OKIM6295
- GFX:             Unknown
-
- About the game:
-
- The worst game i have :) Enjoy it so much as me :D
-
- ----
-
- Stephh's notes :
-
-  - COIN3 gives ("Coinage" * 2) coins/credits :
-
-     COIN1/2    COIN3
-      4C_1C     2C_1C
-      3C_1C    special   (see below)
-      2C_1C     1C_1C
-      1C_1C     1C_2C
-      1C_2C     1C_4C
-      1C_3C     1C_6C
-      1C_4C     1C_8C
-      1C_6C     1C_12C
-
-    when "Coinage" set to 3C_1C, pressing COIN3 has this effect :
-
-      * 1st coin : nothing
-      * 2nd coin : adds 1 credit
-      * 3rd coin : adds 1 credit
-      * 4th coin : nothing
-      * 5th coin : adds 1 credit
-      * 6th coin : adds 1 credit ...
-
-*/
+/*
+ * Diver Boy
+ * (c)1992 Device Electronics
+ *
+ * Here's the info about this dump:
+ *
+ * Name:            DiverBoy
+ * Manufacturer:    Unknown
+ * Year:            Unknown
+ * Date Dumped:     17-07-2002 (DD-MM-YYYY)
+ *
+ * CPU:             68000, Z80
+ * SOUND:           OKIM6295
+ * GFX:             Unknown
+ *
+ * About the game:
+ *
+ * The worst game i have :) Enjoy it so much as me :D
+ *
+ * Stephh's notes :
+ *
+ *  - COIN3 gives ("Coinage" * 2) coins/credits :
+ *
+ *     COIN1/2    COIN3
+ *      4C_1C     2C_1C
+ *      3C_1C    special   (see below)
+ *      2C_1C     1C_1C
+ *      1C_1C     1C_2C
+ *      1C_2C     1C_4C
+ *      1C_3C     1C_6C
+ *      1C_4C     1C_8C
+ *      1C_6C     1C_12C
+ *
+ *    when "Coinage" set to 3C_1C, pressing COIN3 has this effect :
+ *
+ *      * 1st coin : nothing
+ *      * 2nd coin : adds 1 credit
+ *      * 3rd coin : adds 1 credit
+ *      * 4th coin : nothing
+ *      * 5th coin : adds 1 credit
+ *      * 6th coin : adds 1 credit ...
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -83,7 +78,7 @@ static ADDRESS_MAP_START( diverboy_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x180000, 0x180001) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x180002, 0x180003) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x180008, 0x180009) AM_READ(input_port_2_word_r)
-//  AM_RANGE(0x18000a, 0x18000b) AM_READ(MRA16_NOP)
+/* AM_RANGE(0x18000a, 0x18000b) AM_READ(MRA16_NOP) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( diverboy_writemem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -92,11 +87,13 @@ static ADDRESS_MAP_START( diverboy_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x080000, 0x083fff) AM_WRITE(MWA16_RAM) AM_BASE(&diverboy_spriteram) AM_SIZE(&diverboy_spriteram_size)
 	AM_RANGE(0x100000, 0x100001) AM_WRITE(soundcmd_w)
 	AM_RANGE(0x140000, 0x1407ff) AM_WRITE(paletteram16_xxxxBBBBGGGGRRRR_word_w) AM_BASE(&paletteram16)
-//  AM_RANGE(0x18000c, 0x18000d) AM_WRITE(MWA16_NOP)
+/* AM_RANGE(0x18000c, 0x18000d) AM_WRITE(MWA16_NOP) */
 	AM_RANGE(0x320000, 0x3207ff) AM_WRITE(MWA16_RAM) /* ?? */
 	AM_RANGE(0x322000, 0x3227ff) AM_WRITE(MWA16_RAM) /* ?? */
-//  AM_RANGE(0x340000, 0x340001) AM_WRITE(MWA16_NOP)
-//  AM_RANGE(0x340002, 0x340003) AM_WRITE(MWA16_NOP)
+/*
+ * AM_RANGE(0x340000, 0x340001) AM_WRITE(MWA16_NOP)
+ * AM_RANGE(0x340002, 0x340003) AM_WRITE(MWA16_NOP)
+ */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( snd_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -116,25 +113,25 @@ ADDRESS_MAP_END
 
 
 INPUT_PORTS_START( diverboy )
-	PORT_START	// 0x180000.w
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)	// unused ?
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)	// unused ?
+	PORT_START	/* 0x180000.w */
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)	/* unused ? */
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)	/* unused ? */
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)		// "Dive"
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)		// unknown effect
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)		/* "Dive" */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)		/* unknown effect */
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)	// unused ?
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)	// unused ?
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)	/* unused ? */
+	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)	/* unused ? */
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)		// "Dive"
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)		// unknown effect
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)		/* "Dive" */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)		/* unknown effect */
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_START2 )
 
-	PORT_START	// 0x180002.w
+	PORT_START	/* 0x180002.w */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x07, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x06, DEF_STR( 3C_1C ) )
@@ -159,11 +156,11 @@ INPUT_PORTS_START( diverboy )
 	PORT_DIPSETTING(    0x80, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
 
-	PORT_START	// 0x180008.w
+	PORT_START	/* 0x180008.w */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN3 )	// read notes
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_UNKNOWN )	// must be 00 - check code at 0x001680
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN3 )	/* read notes */
+	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_UNKNOWN )	/* must be 00 - check code at 0x001680 */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )

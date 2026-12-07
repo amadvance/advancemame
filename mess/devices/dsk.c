@@ -1,16 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Kevin Thacker
-/***************************************************************************
-
-  dsk.c
-
- CPCEMU standard and extended disk image support.
- Used on Amstrad CPC and Spectrum +3 drivers.
-
- KT - 27/2/00 - Moved Disk Image handling code into this file
-							- Fixed a few bugs
-							- Cleaned code up a bit
-***************************************************************************/
+/*
+ *  dsk.c
+ *
+ * CPCEMU standard and extended disk image support.
+ * Used on Amstrad CPC and Spectrum +3 drivers.
+ *
+ * KT - 27/2/00 - Moved Disk Image handling code into this file
+ *                            - Fixed a few bugs
+ *                            - Cleaned code up a bit
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -60,7 +59,9 @@ static dsk_drive *get_drive(mess_image *img)
 	return &drives[image_index_in_device(img)];
 }
 
-/* load image */
+/**
+ * Load image
+ */
 static int dsk_load(mame_file *file, mess_image *img, unsigned char **ptr)
 {
 	int datasize;
@@ -107,7 +108,9 @@ static int device_init_dsk_floppy(mess_image *image)
 
 
 
-/* load floppy */
+/**
+ * Load floppy
+ */
 static int device_load_dsk_floppy(mess_image *image, mame_file *file)
 {
 	int id = image_index_in_device(image);
@@ -182,9 +185,11 @@ static void dsk_dsk_init_track_offsets(dsk_drive *thedrive)
 	unsigned char *file_loaded = thedrive->data;
 
 
-	/* get size of each track from main header. Size of each
-	track includes a 0x0100 byte header, and the actual sector data for
-	all sectors on the track */
+	/*
+	 * get size of each track from main header. Size of each
+	 * track includes a 0x0100 byte header, and the actual sector data for
+	 * all sectors on the track
+	 */
 	track_size = file_loaded[0x032] | (file_loaded[0x033]<<8);
 
 	/* main header is 0x0100 in size */
@@ -283,10 +288,12 @@ static void	 dsk_extended_dsk_init_track_offsets(dsk_drive *thedrive)
 	{
 		int track_size_high_byte;
 
-		/* track size is specified as a byte, and is multiplied
-		by 256 to get size in bytes. If 0, track doesn't exist and
-		is unformatted, otherwise it exists. Track size includes 0x0100
-		header */
+		/*
+		 * track size is specified as a byte, and is multiplied
+		 * by 256 to get size in bytes. If 0, track doesn't exist and
+		 * is unformatted, otherwise it exists. Track size includes 0x0100
+		 * header
+		 */
 		track_size_high_byte = file_loaded[0x034 + i];
 
 		if (track_size_high_byte != 0)
@@ -346,9 +353,10 @@ static void dsk_extended_dsk_init_sector_offsets(dsk_drive *thedrive,int track,i
 
 static void dsk_disk_image_init(dsk_drive *thedrive)
 {
-	/*-----------------27/02/00 11:26-------------------
-	 clear offsets
-	--------------------------------------------------*/
+	/*
+	 * -----------------27/02/00 11:26-------------------
+	 * clear offsets
+	 */
 	memset(&thedrive->track_offsets[0], 0, dsk_MAX_TRACKS*dsk_MAX_SIDES*sizeof(unsigned long));
 	memset(&thedrive->sector_offsets[0], 0, 20*sizeof(unsigned long));
 
@@ -573,19 +581,19 @@ void legacydsk_device_getinfo(const device_class *devclass, UINT32 state, union 
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_FLOPPY; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_dsk_floppy; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_dsk_floppy; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_dsk_floppy; break;
 		case DEVINFO_PTR_STATUS: break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_DEV_FILE:						strcpy(info->s = device_temp_str(), __FILE__); break;
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
 	}

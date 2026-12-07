@@ -1,12 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/***************************************************************************
-  vidhrdw/mole.c
-  Functions to emulate the video hardware of Mole Attack!.
-  Mole Attack's Video hardware is essentially two banks of 512 characters.
-  The program uses a single byte to indicate which character goes in each location,
-  and uses a control location (0x8400) to select the character sets
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of Mole Attack!.
+ * Mole Attack's Video hardware is essentially two banks of 512 characters.
+ * The program uses a single byte to indicate which character goes in each location,
+ * and uses a control location (0x8400) to select the character sets
+ */
 
 #include "driver.h"
 

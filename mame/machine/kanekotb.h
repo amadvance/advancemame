@@ -1,24 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, David Haywood
 /*
-    TODO:
-    - bonkadv_mcu_43: extract data from MCU (dumped eeprom data for now)
-    - bloodwar: verify all extracted data against real board (WIP)
-*/
+ * TODO:
+ * - bonkadv_mcu_43: extract data from MCU (dumped eeprom data for now)
+ * - bloodwar: verify all extracted data against real board (WIP)
+ */
 
-/***************************************************************************
+/*
+ * notes based on test programs results, verified on PCB:
+ * - bonkadv_mcu_4_30 is the only cmd that ouputs an odd (655) number of bytes
+ * - bonkadv_mcu_4_33: the 32 'zeroed' bytes every 64 bytes are effectively written by the MCU
+ */
 
-    TOYBOX MCU data for Bonk's Adventure
-
-***************************************************************************/
-
-// notes based on test programs results, verified on PCB:
-// - bonkadv_mcu_4_30 is the only cmd that ouputs an odd (655) number of bytes
-// - bonkadv_mcu_4_33: the 32 'zeroed' bytes every 64 bytes are effectively written by the MCU
-
-// MCU executed command: 4300 0100 - factory settings
-// this command is issued whenever the nvram settings are corrupted
-// the MCU writes directly to NVRAM
+/*
+ * MCU executed command: 4300 0100 - factory settings
+ * this command is issued whenever the nvram settings are corrupted
+ * the MCU writes directly to NVRAM
+ */
 static const UINT16 bonkadv_mcu_43[] = {
 	0x8BE0,0x8E71,0x0102,0x0102,0x0300,0x010C,0x0202,0x0202,
 	0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,
@@ -29,24 +27,24 @@ static const UINT16 bonkadv_mcu_43[] = {
 	0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,
 	0x0000,0x0000,0x0000,0x0082,0x6F82,0x628C,0xB490,0x6CAB
 };
-// MCU executed command: 0400 0E00 0034 - code
+/* MCU executed command: 0400 0E00 0034 - code */
 /*
-200E00: 7071    moveq   #$71, D0
-200E02: 7273    moveq   #$73, D1
-200E04: 7475    moveq   #$75, D2
-200E06: 7677    moveq   #$77, D3
-200E08: 7879    moveq   #$79, D4
-200E0A: 7A7B    moveq   #$7b, D5
-200E0C: 7C7D    moveq   #$7d, D6
-200E0E: 7E7F    moveq   #$7f, D7
-200E10: 4E75    rts
-*/
+ * 200E00: 7071    moveq   #$71, D0
+ * 200E02: 7273    moveq   #$73, D1
+ * 200E04: 7475    moveq   #$75, D2
+ * 200E06: 7677    moveq   #$77, D3
+ * 200E08: 7879    moveq   #$79, D4
+ * 200E0A: 7A7B    moveq   #$7b, D5
+ * 200E0C: 7C7D    moveq   #$7d, D6
+ * 200E0E: 7E7F    moveq   #$7f, D7
+ * 200E10: 4E75    rts
+ */
 static const UINT16 bonkadv_mcu_4_34[] = {
 	0x7071,0x7273,0x7475,0x7677,0x7879,0x7a7b,0x7c7d,0x7e7f,
 	0x4e75
 };
 
-// MCU executed command: 0400 0180 0032 - 128 bytes at $200180
+/* MCU executed command: 0400 0180 0032 - 128 bytes at $200180 */
 static const UINT16 bonkadv_mcu_4_32[] = {
 	0x00cc,0xcc0c,0xc0c0,0xc080,0x0484,0xb6a6,0x0404,0x80c0,
 	0x80b1,0xb1a1,0xa1b2,0xa2b3,0xb3a3,0xa3b1,0xb1b1,0xb1c0,
@@ -57,7 +55,7 @@ static const UINT16 bonkadv_mcu_4_32[] = {
 	0x9898,0xb1b1,0xa1a1,0xb2a2,0xb3b3,0xa3a3,0xb1b1,0xb1b1,
 	0xc0c0,0xa1a1,0xa1a1,0xb2b2,0xa2a2,0x9090,0x9000,0x0000
 };
-// MCU executed command: 0400 0280 0031 - 112 bytes at $200280
+/* MCU executed command: 0400 0280 0031 - 112 bytes at $200280 */
 static const UINT16 bonkadv_mcu_4_31[] = {
 	0x1013,0x1411,0x1216,0x1519,0x1a17,0x1824,0x2322,0x211f,
 	0x201e,0x1d1c,0x1b27,0x2825,0x2629,0x2a2b,0x2e2f,0x2c2d,
@@ -67,7 +65,7 @@ static const UINT16 bonkadv_mcu_4_31[] = {
 	0x6061,0x6465,0x6263,0x6766,0x6a6b,0x6869,0x7574,0x7372,
 	0x7071,0x6f6e,0x6d6c,0x7879,0x7677,0x7a7b,0x7c7d,0x7e7f
 };
-// MCU executed command: 0400 0E50 0030 - 655 bytes at $200E50 (656 here)
+/* MCU executed command: 0400 0E50 0030 - 655 bytes at $200E50 (656 here) */
 static const UINT16 bonkadv_mcu_4_30[] = {
 
 	0x8c00,0x9700,0xa000,0xa700,0xb200,0xb700,0xc000,0xcc00,
@@ -115,7 +113,7 @@ static const UINT16 bonkadv_mcu_4_30[] = {
 	0xff00,0x0005,0x2495,0x96ff,0x0000,0x009a,0xff00,0x0000
 };
 
-// MCU executed command: 0400 0400 0033 - 2560 bytes at $200400
+/* MCU executed command: 0400 0400 0033 - 2560 bytes at $200400 */
 static const UINT16 bonkadv_mcu_4_33[] = {
 	0x00a4,0x0001,0x00a5,0x005a,0x00a6,0x0074,0x00a7,0x009b,
 	0x00a8,0x00d0,0x00a9,0x00fe,0x00aa,0x015d,0x00ab,0x01b0,

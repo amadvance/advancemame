@@ -1,10 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller, David Haywood
-/***********************************************************************
-
-    DECO Cassette System machine
-
- ***********************************************************************/
+/*
+ * DECO Cassette System machine
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -185,7 +183,7 @@ WRITE8_HANDLER( decocass_adc_w )
 {
 }
 
-/*
+/**
  * E6x0    inputs
  * E6x1    inputs
  * E6x2    coin inp
@@ -223,7 +221,8 @@ READ8_HANDLER( decocass_input_r )
  * D6 -
  * D7 - cassette present
  */
-/* Note on a tapes leader-BOT-data-EOT-trailer format:
+/*
+ * Note on a tapes leader-BOT-data-EOT-trailer format:
  * A cassette has a transparent piece of tape on both ends,
  * leader and trailer. And data tapes also have BOT and EOT
  * holes, shortly before the the leader and trailer.
@@ -539,20 +538,17 @@ static void decocass_fno(offs_t offset, UINT8 data)
 }
 #endif
 
-/***************************************************************************
- *
- *  TYPE1 DONGLE (DE-0061)
- *  - Test Tape
- *  - Lock 'n Chase
- *  - Treasure Island
- *  - Super Astro Fighter
- *  - Lucky Poker
- *  - Terranian
- *  - Explorer
- *  - Pro Golf
- *
- ***************************************************************************/
-
+/**
+ * TYPE1 DONGLE (DE-0061)
+ * - Test Tape
+ * - Lock 'n Chase
+ * - Treasure Island
+ * - Super Astro Fighter
+ * - Lucky Poker
+ * - Terranian
+ * - Explorer
+ * - Pro Golf
+ */
 READ8_HANDLER( decocass_type1_r )
 {
 	static UINT8 latch1;
@@ -629,15 +625,14 @@ READ8_HANDLER( decocass_type1_r )
 	return data;
 }
 
-/*
- * special handler for the test tape, because we cannot
+/**
+ * Special handler for the test tape, because we cannot
  * look inside the dongle :-/
  * There seem to be lines 1, 3 and 6 straight through.
  * The rest could be translated with the standard Type1 dongle
  * PROM, but I don't know. For now we have found this lookup
  * table by applying data to the dongle and logging the outputs.
  */
-
 READ8_HANDLER( decocass_type1_map1_r )
 {
 	static UINT8 map[] = {
@@ -750,15 +745,16 @@ READ8_HANDLER( decocass_type1_map2_r )
 	static UINT8 latch2;
 	UINT8 save, addr, data;
 
-	/* read from tape:
-     *  7d 43 5d 4f 04 ae e3 59 57 cb d6 55 4d 15
-     * should become:
-     *  ?? 48 44 52 42 30 31 44 45 43 4f 53 59 53
-     * lookup entries with above values:
-     *  ?? 47 59 4f 44 ae a7 59 53 cf d2 55 4d 55
-     * difference:
-     *     04 04 00 40 00 44 00 04 04 04 00 00 40
-     */
+	/*
+	 * read from tape:
+	 *  7d 43 5d 4f 04 ae e3 59 57 cb d6 55 4d 15
+	 * should become:
+	 *  ?? 48 44 52 42 30 31 44 45 43 4f 53 59 53
+	 * lookup entries with above values:
+	 *  ?? 47 59 4f 44 ae a7 59 53 cf d2 55 4d 55
+	 * difference:
+	 *     04 04 00 40 00 44 00 04 04 04 00 00 40
+	 */
 
 	if (1 == (offset & 1))
 	{
@@ -836,15 +832,16 @@ READ8_HANDLER( decocass_type1_map3_r )
 	static UINT8 latch3;
 	UINT8 save, addr, data;
 
-	/* read from tape:
-     *  f6 5f e5 c5 17 23 62 40 67 51 c5 ee 85 23
-     * should become:
-     *  20 48 44 52 42 30 31 41 53 54 52 4f 50 32
-     * lookup entries with above values:
-     *  b6 5f e7 c5 55 23 22 42 65 53 c5 ec c7 21
-     * difference:
-     *  40 00 02 00 40 00 40 02 02 02 00 02 42 02
-     */
+	/*
+	 * read from tape:
+	 *  f6 5f e5 c5 17 23 62 40 67 51 c5 ee 85 23
+	 * should become:
+	 *  20 48 44 52 42 30 31 41 53 54 52 4f 50 32
+	 * lookup entries with above values:
+	 *  b6 5f e7 c5 55 23 22 42 65 53 c5 ec c7 21
+	 * difference:
+	 *  40 00 02 00 40 00 40 02 02 02 00 02 42 02
+	 */
 
 	if (1 == (offset & 1))
 	{
@@ -884,15 +881,13 @@ READ8_HANDLER( decocass_type1_map3_r )
 	return data;
 }
 
-/***************************************************************************
- *
- *  TYPE2 DONGLE (CS82-007)
- *  - Mission X
- *  - Disco No 1
- *  - Pro Tennis
- *  - Tornado
- *
- ***************************************************************************/
+/**
+ * TYPE2 DONGLE (CS82-007)
+ * - Mission X
+ * - Disco No 1
+ * - Pro Tennis
+ * - Tornado
+ */
 READ8_HANDLER( decocass_type2_r )
 {
 	UINT8 data;
@@ -957,22 +952,20 @@ WRITE8_HANDLER( decocass_type2_w )
 #endif
 }
 
-/***************************************************************************
- *
- *  TYPE3 DONGLE
- *  - Bump 'n Jump
- *  - Burnin' Rubber
- *  - Burger Time
- *  - Graplop
- *  - Cluster Buster
- *  - LaPaPa
- *  - Fighting Ice Hockey
- *  - Pro Bowling
- *  - Night Star
- *  - Pro Soccer
- *  - Peter Pepper's Ice Cream Factory
- *
- ***************************************************************************/
+/**
+ * TYPE3 DONGLE
+ * - Bump 'n Jump
+ * - Burnin' Rubber
+ * - Burger Time
+ * - Graplop
+ * - Cluster Buster
+ * - LaPaPa
+ * - Fighting Ice Hockey
+ * - Pro Bowling
+ * - Night Star
+ * - Pro Soccer
+ * - Peter Pepper's Ice Cream Factory
+ */
 READ8_HANDLER( decocass_type3_r )
 {
 	UINT8 data, save;
@@ -1187,18 +1180,15 @@ WRITE8_HANDLER( decocass_type3_w )
 	cpunum_set_reg(2, offset & 1 ? I8X41_CMND : I8X41_DATA, data);
 }
 
-/***************************************************************************
- *
- *  TYPE4 DONGLE
- *  - Scrum Try
- *  Contains a 32K (EP)ROM that can be read from any byte
- *  boundary sequentially. The EPROM is enable after writing
- *  1100xxxx to E5x1 once. Then an address is written LSB
- *  to E5x0 MSB to E5x1 and every read from E5x1 returns the
- *  next byte of the contents.
- *
- ***************************************************************************/
-
+/**
+ * TYPE4 DONGLE
+ * - Scrum Try
+ * Contains a 32K (EP)ROM that can be read from any byte
+ * boundary sequentially. The EPROM is enable after writing
+ * 1100xxxx to E5x1 once. Then an address is written LSB
+ * to E5x0 MSB to E5x1 and every read from E5x1 returns the
+ * next byte of the contents.
+ */
 READ8_HANDLER( decocass_type4_r )
 {
 	UINT8 data;
@@ -1273,15 +1263,12 @@ WRITE8_HANDLER( decocass_type4_w )
 	cpunum_set_reg(2, offset & 1 ? I8X41_CMND : I8X41_DATA, data);
 }
 
-/***************************************************************************
- *
- *  TYPE5 DONGLE
- *  - Boulder Dash
- *  Actually a NOP dongle returning 0x55 after triggering a latch
- *  by writing 1100xxxx to E5x1
- *
- ***************************************************************************/
-
+/**
+ * TYPE5 DONGLE
+ * - Boulder Dash
+ * Actually a NOP dongle returning 0x55 after triggering a latch
+ * by writing 1100xxxx to E5x1
+ */
 READ8_HANDLER( decocass_type5_r )
 {
 	UINT8 data;
@@ -1350,14 +1337,11 @@ WRITE8_HANDLER( decocass_type5_w )
 	cpunum_set_reg(2, offset & 1 ? I8X41_CMND : I8X41_DATA, data);
 }
 
-/***************************************************************************
- *
- *  NO DONGLE
- *  - Flying Ball
- *  A NOP dongle returning the data read from cassette as is.
- *
- ***************************************************************************/
-
+/**
+ * NO DONGLE
+ * - Flying Ball
+ * A NOP dongle returning the data read from cassette as is.
+ */
 READ8_HANDLER( decocass_nodong_r )
 {
 	UINT8 data;
@@ -1391,12 +1375,6 @@ READ8_HANDLER( decocass_nodong_r )
 
 	return data;
 }
-
-/***************************************************************************
- *
- *  Main dongle and 8041 interface
- *
- ***************************************************************************/
 
 READ8_HANDLER( decocass_e5xx_r )
 {
@@ -1460,27 +1438,25 @@ WRITE8_HANDLER( decocass_e5xx_w )
 	}
 }
 
-/***************************************************************************
+/**
+ * DE-0091xx daughter board handler
  *
- *  DE-0091xx daughter board handler
- *
- *  The DE-0091xx daughter board seems to be a read-only ROM board with
- *  two times five 4K ROMs. The only game using it (so far) is
- *  Treasure Island, which has 4 ROMs.
- *  The board's ROMs are mapped into view for reads between addresses
- *  0x6000 and 0xafff by setting bit0 of address 0xe900.
- *
- ***************************************************************************/
-
+ * The DE-0091xx daughter board seems to be a read-only ROM board with
+ * two times five 4K ROMs. The only game using it (so far) is
+ * Treasure Island, which has 4 ROMs.
+ * The board's ROMs are mapped into view for reads between addresses
+ * 0x6000 and 0xafff by setting bit0 of address 0xe900.
+ */
 WRITE8_HANDLER( decocass_e900_w )
 {
 	de0091_enable = data & 1;
 	memory_set_bank(1, data & 1);
-	/* Perhaps the second row of ROMs is enabled by another bit.
-     * There is no way to verify this yet, so for now just look
-     * at bit 0 to enable the daughter board at reads between
-     * 0x6000 and 0xafff.
-     */
+	/*
+	 * Perhaps the second row of ROMs is enabled by another bit.
+	 * There is no way to verify this yet, so for now just look
+	 * at bit 0 to enable the daughter board at reads between
+	 * 0x6000 and 0xafff.
+	 */
 }
 
 WRITE8_HANDLER( decocass_de0091_w )
@@ -1490,16 +1466,13 @@ WRITE8_HANDLER( decocass_de0091_w )
 		decocass_charram_w(offset, data);
 }
 
-/***************************************************************************
- *
- *  state save setup
- *
- ***************************************************************************/
 static void decocass_state_save_postload(void)
 {
 }
 
-/* To be called once from driver_init, i.e. decocass_init */
+/**
+ * To be called once from driver_init, i.e. decocass_init
+ */
 void decocass_machine_state_save_init(void)
 {
 	state_save_register_func_postload(decocass_state_save_postload);
@@ -1534,12 +1507,9 @@ void decocass_machine_state_save_init(void)
 	state_save_register_global(decocass_sound_ack);
 }
 
-/***************************************************************************
- *
- *  init machine functions (select dongle and determine tape image size)
- *
- ***************************************************************************/
-
+/**
+ * Init machine functions (select dongle and determine tape image size)
+ */
 void decocass_init_common(void)
 {
 	UINT8 *image = memory_region(REGION_USER2);
@@ -1848,20 +1818,14 @@ MACHINE_RESET( czeroize )
 	type3_swap = TYPE3_SWAP_23_56;
 
 	/*
-     * FIXME: remove if the original ROM is available.
-     * The Zeroize 6502 code at 0x3707 issues LODCTRS with 0x8a,
-     * and expects to read 0x18 from 0x08a0 ff. within 7 bytes.
-     * This hack seems to be sufficient to get around
-     * the missing dongle ROM contents and play the game.
-     */
+	 * FIXME: remove if the original ROM is available.
+	 * The Zeroize 6502 code at 0x3707 issues LODCTRS with 0x8a,
+	 * and expects to read 0x18 from 0x08a0 ff. within 7 bytes.
+	 * This hack seems to be sufficient to get around
+	 * the missing dongle ROM contents and play the game.
+	 */
 	mem[0x08a0] = 0x18;
 }
-
-/***************************************************************************
- *
- *  8041 port handlers
- *
- ***************************************************************************/
 
 static void tape_stop(void)
 {

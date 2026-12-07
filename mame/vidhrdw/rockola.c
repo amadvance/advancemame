@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Dan Boris
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -18,13 +14,11 @@ static int backcolor;
 
 static tilemap *bg_tilemap, *fg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Zarzon has a different PROM layout from the others.
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Zarzon has a different PROM layout from the others.
+ */
 PALETTE_INIT( rockola )
 {
 	int i;
@@ -163,13 +157,11 @@ WRITE8_HANDLER( rockola_scrolly_w )
 	tilemap_set_scrolly(bg_tilemap, 0, data);
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void get_bg_tile_info(int tile_index)
 {
 	int code = videoram[tile_index] + 256 * charbank;
@@ -214,8 +206,9 @@ VIDEO_UPDATE( rockola )
 	tilemap_draw(bitmap, &Machine->visible_area, fg_tilemap, 0, 0);
 }
 
-/* Satan of Saturn */
-
+/**
+ * Satan of Saturn
+ */
 PALETTE_INIT( satansat )
 {
 	int i;

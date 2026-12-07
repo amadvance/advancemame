@@ -1,21 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*##########################################################################
-
-    atarirle.h
-
-    Common RLE-based motion object management functions for early 90's
-    Atari raster games.
-
-##########################################################################*/
+/*
+ * Common RLE-based motion object management functions for early 90's
+ * Atari raster games.
+ */
 
 #ifndef __ATARIRLE__
 #define __ATARIRLE__
 
-
-/*##########################################################################
-    CONSTANTS
-##########################################################################*/
 
 /* maximum number of motion object processors */
 #define ATARIRLE_MAX				1
@@ -33,10 +25,6 @@
 #define ATARIRLE_COMMAND_DRAW		1
 #define ATARIRLE_COMMAND_CHECKSUM	2
 
-
-/*##########################################################################
-    TYPES & STRUCTURES
-##########################################################################*/
 
 /* description for an eight-word mask */
 struct atarirle_entry
@@ -68,10 +56,6 @@ struct atarirle_desc
 
 
 
-/*##########################################################################
-    FUNCTION PROTOTYPES
-##########################################################################*/
-
 /* setup/shutdown */
 int atarirle_init(int map, const struct atarirle_desc *desc);
 
@@ -88,10 +72,6 @@ WRITE32_HANDLER( atarirle_0_spriteram32_w );
 mame_bitmap *atarirle_get_vram(int map, int idx);
 
 
-
-/*##########################################################################
-    GLOBAL VARIABLES
-##########################################################################*/
 
 extern UINT16 *atarirle_0_spriteram;
 extern UINT32 *atarirle_0_spriteram32;

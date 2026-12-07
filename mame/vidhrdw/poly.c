@@ -1,30 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
-/***************************************************************************
-
-    poly.c
-
-    Helper routines for polygon rendering.
-
-***************************************************************************/
+/*
+ * Helper routines for polygon rendering.
+ */
 
 #ifndef RECURSIVE_INCLUDE
 
 #include "poly.h"
 
-/***************************************************************************
-
-    Global variables
-
-***************************************************************************/
-
 static struct poly_scanline_data scanlines;
 
 
-
-/*------------------------------------------------------------------
-    setup_triangle_n
-------------------------------------------------------------------*/
 
 #define RECURSIVE_INCLUDE
 
@@ -100,14 +86,15 @@ const struct poly_scanline_data *FUNC_NAME(const struct poly_vertex *v1, const s
 	scanlines.sy = (v1->y < cliprect->min_y) ? cliprect->min_y : v1->y;
 	scanlines.ey = (v3->y > cliprect->max_y) ? cliprect->max_y : v3->y - 1;
 
-	/* imagine the triangle divided into two parts vertically, splitting at v2:
-
-                * (v1)          ------- part 1 starts here
-
-        (v2) *                  ------- part 1 ends here, part 2 starts here
-
-                    * (v3)      ------- part 2 ends here
-    */
+	/*
+	 * imagine the triangle divided into two parts vertically, splitting at v2:
+	 *
+	 *          * (v1)          ------- part 1 starts here
+	 *
+	 *  (v2) *                  ------- part 1 ends here, part 2 starts here
+	 *
+	 *              * (v3)      ------- part 2 ends here
+	 */
 
 	/* determine what portion of the triangle lives in the upper part (16.16) */
 	temp = v3->y - v1->y;

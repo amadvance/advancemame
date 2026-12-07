@@ -1,6 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
-/* should go into memory.h */
+/*
+ * should go into memory.h
+ */
 
 #define READ18_HANDLER(name) READ32_HANDLER(name)
 #define WRITE18_HANDLER(name) WRITE32_HANDLER(name)
@@ -61,7 +63,7 @@ enum
 	pdp1_single_inst = (1 << pdp1_single_inst_bit)
 };
 
-/* defines for each bit in input port pdp1_spacewar_controllers*/
+/* defines for each bit in input port pdp1_spacewar_controllers */
 #define ROTATE_LEFT_PLAYER1       0x01
 #define ROTATE_RIGHT_PLAYER1      0x02
 #define THRUST_PLAYER1            0x04
@@ -80,8 +82,10 @@ enum
 	pdp1_config_extend_mask			= 0x3,	/* 2 bits */
 	pdp1_config_hw_mul_div_bit		= 2,
 	pdp1_config_hw_mul_div_mask		= 0x1,
-	/*pdp1_config_hw_obsolete_bit	= 3,
-	pdp1_config_hw_obsolete_mask	= 0x1,*/
+	/*
+	 * pdp1_config_hw_obsolete_bit   = 3,
+	 * pdp1_config_hw_obsolete_mask    = 0x1,
+	 */
 	pdp1_config_type_20_sbs_bit		= 4,
 	pdp1_config_type_20_sbs_mask	= 0x1,
 	pdp1_config_lightpen_bit		= 5,

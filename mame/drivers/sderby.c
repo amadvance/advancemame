@@ -1,78 +1,71 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Roberto Fresca
 /*
-  Playmark 'Super Derby' Hardware
-
-
-  Super Derby - Playmark
-  Roulette(?) - Playmark
-
- Payout / hopper controls not connected
-
- Roulette appears to have some kind of MCU device
- between the processor and the hopper
-
-
-*/
+ *  Playmark 'Super Derby' Hardware
+ *
+ *  Super Derby - Playmark
+ *  Roulette(?) - Playmark
+ *
+ * Payout / hopper controls not connected
+ *
+ * Roulette appears to have some kind of MCU device
+ * between the processor and the hopper
+ */
 
 
 /*
+ * Super Derby
+ * Playmark '96
+ *
+ * mc 68k 12mhz
+ * OKI m6295
+ *
+ * 2x GM 76c88al (8kx8 6264) near program ROMs
+ * 2x 6264 near gfx ROMs
+ * 16k nonvolatile SRAM (Dallas 1220Y)
+ * two FPGA chips - one labelled 'Playmark 010412'
+ * 4x hm3-65728bk-5
+ * --
+ * 21.bin 6F9F2F2B - near OKI (samples?)
+ *
+ * 22.bin A319F1E0 - program code
+ * 23.bin 1D6E2321 /
+ *
+ * 24.bin 93C917DF  - gfx
+ * 25.bin 7BA485CD
+ * 26.bin BEABE4F7
+ * 27.bin 672CE5DF
+ * 28.bin 39CA3B52
+ * --
+ */
 
-Super Derby
-Playmark '96
-
-mc 68k 12mhz
-OKI m6295
-
-2x GM 76c88al (8kx8 6264) near program ROMs
-2x 6264 near gfx ROMs
-16k nonvolatile SRAM (Dallas 1220Y)
-two FPGA chips - one labelled 'Playmark 010412'
-4x hm3-65728bk-5
---
-21.bin 6F9F2F2B - near OKI (samples?)
-
-22.bin A319F1E0 - program code
-23.bin 1D6E2321 /
-
-24.bin 93C917DF  - gfx
-25.bin 7BA485CD
-26.bin BEABE4F7
-27.bin 672CE5DF
-28.bin 39CA3B52
---
-
-*/
-
-/* working notes: (Relating to SDERBY)
-
-Stephh's notes :
-
-  - The game is playable, but :
-
-      * it isn't possible to decrease the bet (but it might be an ingame "feature")
-      * it isn't possible to insert a note
-      * it isn't possible to exchange the winning points against tickets or cash
-
-  - The settings can be modified in the "test mode", but there aren't mapped to
-    input ports.
-
-
-EC notes :
-
-Thinks... Those three reads at the beginning - hopper, ticket and note acceptor tests?
-The system certainly performs those before printing the error.
-(There are three different error graphics in the ROM, depending on what is wrong)
-Also, hardware freezes if we try to turn the dispenser or acceptor on, because it's waiting
-for the response back from NOP?
-
-
-TO DO :
-
-  - figure out the reads from 0x308002.w and 0x30800e.w (see sderby_input_r read handler)
-  (by default, demo sounds are OFF, so change this in the "test mode")
-
-*/
+/*
+ * working notes: (Relating to SDERBY)
+ *
+ * Stephh's notes :
+ *
+ *   - The game is playable, but :
+ *
+ *       * it isn't possible to decrease the bet (but it might be an ingame "feature")
+ *       * it isn't possible to insert a note
+ *       * it isn't possible to exchange the winning points against tickets or cash
+ *
+ *   - The settings can be modified in the "test mode", but there aren't mapped to
+ *     input ports.
+ *
+ * EC notes :
+ *
+ * Thinks... Those three reads at the beginning - hopper, ticket and note acceptor tests?
+ * The system certainly performs those before printing the error.
+ * (There are three different error graphics in the ROM, depending on what is wrong)
+ * Also, hardware freezes if we try to turn the dispenser or acceptor on, because it's waiting
+ * for the response back from NOP?
+ *
+ * TO DO :
+ *
+ *   - figure out the reads from 0x308002.w and 0x30800e.w (see sderby_input_r read handler)
+ *   (by default, demo sounds are OFF, so change this in the "test mode")
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -97,7 +90,7 @@ static READ16_HANDLER ( sderby_input_r )
 		case 0x00 >> 1:
 			return readinputport(0);
 		case 0x02 >> 1:
-			return 0xffff;			// to avoid game to reset (needs more work)
+			return 0xffff;			/* to avoid game to reset (needs more work) */
 	}
 
 	logerror("sderby_input_r : offset = %x - PC = %06x\n",offset*2,activecpu_get_pc());
@@ -132,17 +125,17 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sderby_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0x100000, 0x100fff) AM_WRITE(sderby_videoram_w) AM_BASE(&sderby_videoram) // bg
-	AM_RANGE(0x101000, 0x101fff) AM_WRITE(sderby_md_videoram_w) AM_BASE(&sderby_md_videoram) // mid
-	AM_RANGE(0x102000, 0x103fff) AM_WRITE(sderby_fg_videoram_w) AM_BASE(&sderby_fg_videoram) // fg
+	AM_RANGE(0x100000, 0x100fff) AM_WRITE(sderby_videoram_w) AM_BASE(&sderby_videoram) /* bg */
+	AM_RANGE(0x101000, 0x101fff) AM_WRITE(sderby_md_videoram_w) AM_BASE(&sderby_md_videoram) /* mid */
+	AM_RANGE(0x102000, 0x103fff) AM_WRITE(sderby_fg_videoram_w) AM_BASE(&sderby_fg_videoram) /* fg */
 	AM_RANGE(0x104000, 0x10400b) AM_WRITE(sderby_scroll_w)
-	AM_RANGE(0x10400c, 0x10400d) AM_WRITE(MWA16_NOP)	// ??? - check code at 0x000456 (executed once at startup)
-	AM_RANGE(0x10400e, 0x10400f) AM_WRITE(MWA16_NOP)	// ??? - check code at 0x000524 (executed once at startup)
+	AM_RANGE(0x10400c, 0x10400d) AM_WRITE(MWA16_NOP)	/* ??? - check code at 0x000456 (executed once at startup) */
+	AM_RANGE(0x10400e, 0x10400f) AM_WRITE(MWA16_NOP)	/* ??? - check code at 0x000524 (executed once at startup) */
     AM_RANGE(0x200000, 0x200fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
-	AM_RANGE(0x308008, 0x308009) AM_WRITE(MWA16_NOP)	// ???
+	AM_RANGE(0x308008, 0x308009) AM_WRITE(MWA16_NOP)	/* ??? */
 	AM_RANGE(0x30800e, 0x30800f) AM_WRITE(OKIM6295_data_0_lsb_w)
 	AM_RANGE(0x380000, 0x380fff) AM_WRITE(paletteram16_RRRRRGGGGGBBBBBx_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x500000, 0x500001) AM_WRITE(MWA16_NOP)	// ??? - check code at 0x00042e (executed once at startup)
+	AM_RANGE(0x500000, 0x500001) AM_WRITE(MWA16_NOP)	/* ??? - check code at 0x00042e (executed once at startup) */
 	AM_RANGE(0xd00000, 0xd001ff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0xf00000, 0xffffff) AM_WRITE(MWA16_RAM)
 ADDRESS_MAP_END
@@ -150,15 +143,15 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( roulette_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
     AM_RANGE(0x440000, 0x440fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
-	AM_RANGE(0x500000, 0x500fff) AM_RAM AM_WRITE(sderby_videoram_w) AM_BASE(&sderby_videoram) // bg
-	AM_RANGE(0x501000, 0x501fff) AM_RAM AM_WRITE(sderby_md_videoram_w) AM_BASE(&sderby_md_videoram) // mid
-	AM_RANGE(0x502000, 0x503fff) AM_RAM AM_WRITE(sderby_fg_videoram_w) AM_BASE(&sderby_fg_videoram) // fg
+	AM_RANGE(0x500000, 0x500fff) AM_RAM AM_WRITE(sderby_videoram_w) AM_BASE(&sderby_videoram) /* bg */
+	AM_RANGE(0x501000, 0x501fff) AM_RAM AM_WRITE(sderby_md_videoram_w) AM_BASE(&sderby_md_videoram) /* mid */
+	AM_RANGE(0x502000, 0x503fff) AM_RAM AM_WRITE(sderby_fg_videoram_w) AM_BASE(&sderby_fg_videoram) /* fg */
 	AM_RANGE(0x504000, 0x50400b) AM_RAM AM_WRITE(sderby_scroll_w)
 	AM_RANGE(0x50400e, 0x50400f) AM_WRITE( MWA16_NOP )
 
-	AM_RANGE(0x708000, 0x70800d) AM_READ(roulette_input_r) AM_WRITE(MWA16_NOP) // what are the writes?
-	AM_RANGE(0x708008, 0x708009) AM_WRITE(MWA16_NOP)	// ???
-	AM_RANGE(0x70800e, 0x70800f) AM_READ(OKIM6295_status_0_lsb_r) AM_WRITE(OKIM6295_data_0_lsb_w) // ?? it only ever plays 1 sound
+	AM_RANGE(0x708000, 0x70800d) AM_READ(roulette_input_r) AM_WRITE(MWA16_NOP) /* what are the writes? */
+	AM_RANGE(0x708008, 0x708009) AM_WRITE(MWA16_NOP)	/* ??? */
+	AM_RANGE(0x70800e, 0x70800f) AM_READ(OKIM6295_status_0_lsb_r) AM_WRITE(OKIM6295_data_0_lsb_w) /* ?? it only ever plays 1 sound */
 	AM_RANGE(0x780000, 0x780fff) AM_WRITE(paletteram16_RRRRRGGGGGBBBBBx_word_w) AM_BASE(&paletteram16)
 
 	AM_RANGE(0xf00000, 0xffffff) AM_RAM
@@ -199,31 +192,31 @@ INPUT_PORTS_START( sderby )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME("Collect")
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 )		// Adds n credits depending on settings in service menu
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 )		/* Adds n credits depending on settings in service menu */
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_SERVICE_NO_TOGGLE(0x1000, IP_ACTIVE_LOW)
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN )		// check code at 0x00765e
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN )		/* check code at 0x00765e */
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( pmroulet )
 	PORT_START
-	PORT_BIT( 0x000f, IP_ACTIVE_LOW, IPT_UNKNOWN ) // ?
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_VBLANK ) // it must be toggled to boot anyway
-	PORT_SERVICE_NO_TOGGLE(0x0020, IP_ACTIVE_LOW) // seems to be ..
-	PORT_BIT( 0x00c0, IP_ACTIVE_LOW, IPT_UNKNOWN ) // ?
-	PORT_BIT( 0x0f00, IP_ACTIVE_LOW, IPT_UNKNOWN ) // ?
-	PORT_BIT( 0xf000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // ?
+	PORT_BIT( 0x000f, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* ? */
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_VBLANK ) /* it must be toggled to boot anyway */
+	PORT_SERVICE_NO_TOGGLE(0x0020, IP_ACTIVE_LOW) /* seems to be .. */
+	PORT_BIT( 0x00c0, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* ? */
+	PORT_BIT( 0x0f00, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* ? */
+	PORT_BIT( 0xf000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* ? */
 
 	PORT_START
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x000e, IP_ACTIVE_LOW, IPT_UNKNOWN ) // ?
-	PORT_BIT( 0x00f0, IP_ACTIVE_LOW, IPT_UNKNOWN ) // ?
-	PORT_BIT( 0x0f00, IP_ACTIVE_LOW, IPT_UNKNOWN ) // ?
-	PORT_BIT( 0xf000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // ?
+	PORT_BIT( 0x000e, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* ? */
+	PORT_BIT( 0x00f0, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* ? */
+	PORT_BIT( 0x0f00, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* ? */
+	PORT_BIT( 0xf000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* ? */
 
 	PORT_START
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )
@@ -232,10 +225,10 @@ INPUT_PORTS_START( pmroulet )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT )
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 )
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) // ?
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* ? */
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1 )
-  	PORT_BIT( 0x0f00, IP_ACTIVE_LOW, IPT_UNKNOWN ) // ?
-	PORT_BIT( 0xf000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // ?
+  	PORT_BIT( 0x0f00, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* ? */
+	PORT_BIT( 0xf000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* ? */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( luckboom )

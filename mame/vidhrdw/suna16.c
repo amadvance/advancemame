@@ -1,63 +1,55 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -=  SunA 16 Bit Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-    These games have only sprites, of a peculiar type:
-
-    there is a region of memory where 32 pages of 32x32 tile codes can
-    be written like a tilemap made of 32 pages of 256x256 pixels. Each
-    tile uses 2 words.
-
-    Sprites are rectangular regions of *tiles* fetched from there and
-    sent to the screen. Each sprite uses 4 words, held where the last
-    page of tiles would be.
-
-
-                                [ Sprites Format ]
-
-
-    Offset:     Bits:                   Value:
-
-        0.w     fedc ---- ---- ----     Source Page (Low Bits)
-                ---- ba98 ---- ----     Source Column (Bit 8 = Sprite Flip X)
-                ---- ---- 7654 3210     Screen Y Position
-
-        2.w     fedc ---- ---- ----     Tile Bank
-                ---- ba-- ---- ----
-                ---- --9- ---- ----     Source Page (High Bit)
-                ---- ---8 7654 3210     Screen X Position
-
-    $10000.w    fedc ba98 ---- ----
-                ---- ---- 76-- ----     Sprite Size:
-                                        00 -> 16 x 16   (2x2  tiles)
-                                        01 -> 32 x 32   (4x4  tiles)
-                                        10 -> 16 x 256  (2x32 tiles)
-                                        11 -> 32 x 256  (4x32 tiles)
-                ---- ---- --54 ----     ? (Bit 4 used by uballoon)
-                ---- ---- ---- 3210     Source Row
-
-    $10002.w                                -
-
-
-                            [ Sprite's Tiles Format ]
-
-
-    Offset:     Bits:                   Value:
-
-        0.w     f--- ---- ---- ----     Flip Y
-                -e-- ---- ---- ----     Flip X
-                --dc ba98 7654 3210     Code
-
-    $10000.w    fedc ba98 7654 ----
-                ---- ---- ---- 3210     Color
-
-
-***************************************************************************/
+/*
+ *                         -=  SunA 16 Bit Games =-
+ *
+ *                 driver by   Luca Elia (l.elia@tin.it)
+ *
+ * These games have only sprites, of a peculiar type:
+ *
+ * there is a region of memory where 32 pages of 32x32 tile codes can
+ * be written like a tilemap made of 32 pages of 256x256 pixels. Each
+ * tile uses 2 words.
+ *
+ * Sprites are rectangular regions of *tiles* fetched from there and
+ * sent to the screen. Each sprite uses 4 words, held where the last
+ * page of tiles would be.
+ *
+ *                             [ Sprites Format ]
+ *
+ * Offset:     Bits:                   Value:
+ *
+ *     0.w     fedc ---- ---- ----     Source Page (Low Bits)
+ *             ---- ba98 ---- ----     Source Column (Bit 8 = Sprite Flip X)
+ *             ---- ---- 7654 3210     Screen Y Position
+ *
+ *     2.w     fedc ---- ---- ----     Tile Bank
+ *             ---- ba-- ---- ----
+ *             ---- --9- ---- ----     Source Page (High Bit)
+ *             ---- ---8 7654 3210     Screen X Position
+ *
+ * $10000.w    fedc ba98 ---- ----
+ *             ---- ---- 76-- ----     Sprite Size:
+ *                                     00 -> 16 x 16   (2x2  tiles)
+ *                                     01 -> 32 x 32   (4x4  tiles)
+ *                                     10 -> 16 x 256  (2x32 tiles)
+ *                                     11 -> 32 x 256  (4x32 tiles)
+ *             ---- ---- --54 ----     ? (Bit 4 used by uballoon)
+ *             ---- ---- ---- 3210     Source Row
+ *
+ * $10002.w                                -
+ *
+ *                         [ Sprite's Tiles Format ]
+ *
+ * Offset:     Bits:                   Value:
+ *
+ *     0.w     f--- ---- ---- ----     Flip Y
+ *             -e-- ---- ---- ----     Flip X
+ *             --dc ba98 7654 3210     Code
+ *
+ * $10000.w    fedc ba98 7654 ----
+ *             ---- ---- ---- 3210     Color
+ */
 
 #include "driver.h"
 
@@ -73,14 +65,6 @@ WRITE16_HANDLER( suna16_flipscreen_w )
 	if (data & ~5)	logerror("CPU#0 PC %06X - Flip screen unknown bits: %04X\n", activecpu_get_pc(), data);
 }
 
-
-/***************************************************************************
-
-
-                Banked Palette RAM. Format is xBBBBBGGGGRRRRR
-
-
-***************************************************************************/
 
 VIDEO_START( suna16 )
 {
@@ -107,14 +91,6 @@ WRITE16_HANDLER( suna16_paletteram16_w )
 }
 
 
-/***************************************************************************
-
-
-                                Sprites Drawing
-
-
-***************************************************************************/
-
 static void suna16_draw_sprites(mame_bitmap *bitmap, UINT16 *sprites, int gfx)
 {
 	int offs;
@@ -136,9 +112,9 @@ static void suna16_draw_sprites(mame_bitmap *bitmap, UINT16 *sprites, int gfx)
 
 		int bank	=	(x >> 12) & 0xf;
 
-		srcpg	=	((y & 0xf000) >> 12) + ((x & 0x0200) >> 5); // src page
-		srcx	=	((y   >> 8) & 0xf) * 2; 					// src col
-		srcy	=	((dim >> 0) & 0xf) * 2; 					// src row
+		srcpg	=	((y & 0xf000) >> 12) + ((x & 0x0200) >> 5); /* src page */
+		srcx	=	((y   >> 8) & 0xf) * 2; 					/* src col */
+		srcy	=	((dim >> 0) & 0xf) * 2; 					/* src row */
 
 		switch ( (dim >> 4) & 0xc )
 		{
@@ -206,14 +182,6 @@ static void suna16_draw_sprites(mame_bitmap *bitmap, UINT16 *sprites, int gfx)
 
 }
 
-
-/***************************************************************************
-
-
-                                Screen Drawing
-
-
-***************************************************************************/
 
 VIDEO_UPDATE( suna16 )
 {

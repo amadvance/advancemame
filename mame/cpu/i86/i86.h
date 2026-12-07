@@ -1,15 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/****************************************************************************/
-/*            real mode i286 emulator by Fabrice Frances                    */
-/*           (initial work based on David Hedley's pcemu)                   */
-/*                                                                          */
-/****************************************************************************/
+/*
+ *  real mode i286 emulator by Fabrice Frances
+ * (initial work based on David Hedley's pcemu)
+ */
 #ifndef __I86_H_
 #define __I86_H_
 
 /* compile with V20,V30,V33 when configured (HAS_V20,...) */
-//#define INCLUDE_V20
+/* #define INCLUDE_V20 */
 
 #define I86_NMI_INT_VECTOR 2
 #define INPUT_LINE_TEST 20    /* PJB 03/05 */
@@ -72,8 +71,6 @@ typedef enum { AH,AL,CH,CL,DH,DL,BH,BL,SPH,SPL,BPH,BPL,SIH,SIL,DIH,DIL } BREGS;
 #define OF					(I.OverVal != 0)
 #define DF					(I.DirVal < 0)
 
-/************************************************************************/
-
 #define SegBase(Seg) 			(I.sregs[Seg] << 4)
 
 #define DefaultBase(Seg) 		((seg_prefix && (Seg == DS || Seg == SS)) ? prefix_base : I.base[Seg])
@@ -112,8 +109,6 @@ typedef enum { AH,AL,CH,CL,DH,DL,BH,BL,SPH,SPL,BPH,BPL,SIH,SIL,DIH,DIL } BREGS;
 #define CHANGE_PC(addr)			change_pc(addr)
 #define PUSH(val)				{ I.regs.w[SP] -= 2; WriteWord(((I.base[SS] + I.regs.w[SP]) & AMASK), val); }
 #define POP(var)				{ var = ReadWord(((I.base[SS] + I.regs.w[SP]) & AMASK)); I.regs.w[SP] += 2; }
-
-/************************************************************************/
 
 #define CompressFlags() (WORD)(CF | (PF << 2) | (AF << 4) | (ZF << 6) \
 				| (SF << 7) | (I.TF << 8) | (I.IF << 9) \

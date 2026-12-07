@@ -1,47 +1,45 @@
 // license:BSD-3-Clause
 // copyright-holders:Lee Taylor
 /*
-    Driver For DECO   ASTRO FIGHTER/TOMAHAWK 777
-
-    Initial Version
-
-    Lee Taylor 28/11/1997
-
-*** Astro Battle added by HIGHWAYMAN with help from Reip.
-
-2 sets, 1 may be a bad set, or they may simply be different - dont know yet.
-protection involves the eprom datalines being routed through an 8bit x 256byte prom.
-it *may* have a more complex palette, it needs to be investigated when i get more time.
-
-
-    Astro Fighter Sets:
-
-    The differences are minor. From newest to oldest:
-
-    Main Set: 16Kbit ROMs
-              Green/Hollow empty fuel bar.
-              60 points for every bomb destroyed.
-
-    Set 2:    8Kbit ROMs
-              Blue/Solid empty fuel bar.
-              60 points for every bomb destroyed.
-
-    Set 3:    8Kbit ROMs
-              Blue/Solid empty fuel bar.
-              300 points for every seven bombs destroyed.
-
-
-To Do!!
-       Figure out the correct vblank interval. The one I'm using seems to be
-       ok for Astro Fighter, but the submarine in Tomahawk flickers.
-       Maybe the video rate should 57FPS as the Burger Time games?
-
-       Rotation Support
-
-Also....
-        I know there must be at least one other rom set for Astro Fighter
-        I have played one that stoped between waves to show the next enemy
-*/
+ *     Driver For DECO   ASTRO FIGHTER/TOMAHAWK 777
+ *
+ *     Initial Version
+ *
+ *     Lee Taylor 28/11/1997
+ *
+ * *** Astro Battle added by HIGHWAYMAN with help from Reip.
+ *
+ * 2 sets, 1 may be a bad set, or they may simply be different - dont know yet.
+ * protection involves the eprom datalines being routed through an 8bit x 256byte prom.
+ * it *may* have a more complex palette, it needs to be investigated when i get more time.
+ *
+ *     Astro Fighter Sets:
+ *
+ *     The differences are minor. From newest to oldest:
+ *
+ *     Main Set: 16Kbit ROMs
+ *               Green/Hollow empty fuel bar.
+ *               60 points for every bomb destroyed.
+ *
+ *     Set 2:    8Kbit ROMs
+ *               Blue/Solid empty fuel bar.
+ *               60 points for every bomb destroyed.
+ *
+ *     Set 3:    8Kbit ROMs
+ *               Blue/Solid empty fuel bar.
+ *               300 points for every seven bombs destroyed.
+ *
+ * To Do!!
+ *        Figure out the correct vblank interval. The one I'm using seems to be
+ *        ok for Astro Fighter, but the submarine in Tomahawk flickers.
+ *        Maybe the video rate should 57FPS as the Burger Time games?
+ *
+ *        Rotation Support
+ *
+ * Also....
+ *         I know there must be at least one other rom set for Astro Fighter
+ *         I have played one that stoped between waves to show the next enemy
+ */
 
 #include "driver.h"
 #include "sound/samples.h"
@@ -118,7 +116,7 @@ static ADDRESS_MAP_START( tomahawk_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8003, 0x8003) AM_WRITE(MWA8_RAM) AM_BASE(&astrof_color)
 	AM_RANGE(0x8004, 0x8004) AM_WRITE(astrof_video_control1_w)
 	AM_RANGE(0x8005, 0x8005) AM_WRITE(tomahawk_video_control2_w)
-	AM_RANGE(0x8006, 0x8006) AM_WRITE(MWA8_NOP)                        // Sound triggers
+	AM_RANGE(0x8006, 0x8006) AM_WRITE(MWA8_NOP)                        /* Sound triggers */
 	AM_RANGE(0x8007, 0x8007) AM_WRITE(MWA8_RAM) AM_BASE(&tomahawk_protection)
 	AM_RANGE(0xa000, 0xa000) AM_READ(input_port_0_r)
 	AM_RANGE(0xa001, 0xa001) AM_READ(input_port_1_r)	/* IN1 */
@@ -128,13 +126,11 @@ ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-
-  These games don't have VBlank interrupts.
-  Interrupts are still used by the game: but they are related to coin
-  slots.
-
-***************************************************************************/
+/**
+ * These games don't have VBlank interrupts.
+ * Interrupts are still used by the game: but they are related to coin
+ * slots.
+ */
 static INTERRUPT_GEN( astrof_interrupt )
 {
 	if (readinputportbytag("FAKE") & 1)	/* Coin */
@@ -352,12 +348,6 @@ static MACHINE_DRIVER_START( tomahawk )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( astrof )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

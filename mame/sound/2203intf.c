@@ -49,14 +49,18 @@ static const struct ssg_callbacks psgintf =
 	psg_reset
 };
 
-/* IRQ Handler */
+/**
+ * IRQ Handler
+ */
 static void IRQHandler(void *param,int irq)
 {
 	struct ym2203_info *info = param;
 	if(info->intf->handler) info->intf->handler(irq);
 }
 
-/* Timer overflow callback from timer.c */
+/**
+ * Timer overflow callback from timer.c
+ */
 static void timer_callback_2203_0(void *param)
 {
 	struct ym2203_info *info = param;
@@ -69,7 +73,9 @@ static void timer_callback_2203_1(void *param)
 	YM2203TimerOver(info->chip,1);
 }
 
-/* update request from fm.c */
+/**
+ * Update request from fm.c
+ */
 void YM2203UpdateRequest(void *param)
 {
 	struct ym2203_info *info = param;
@@ -77,7 +83,9 @@ void YM2203UpdateRequest(void *param)
 }
 
 
-/* TimerHandler from fm.c */
+/**
+ * TimerHandler from fm.c
+ */
 static void TimerHandler(void *param,int c,int count,double stepTime)
 {
 	struct ym2203_info *info = param;
@@ -239,10 +247,6 @@ WRITE8_HANDLER( YM2203_word_1_w )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void ym2203_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -256,15 +260,15 @@ void ym2203_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ym2203_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ym2203_start;				break;
 		case SNDINFO_PTR_STOP:							info->stop = ym2203_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = ym2203_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "YM2203";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha FM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

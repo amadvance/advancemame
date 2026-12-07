@@ -1,86 +1,78 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
-/***************************************************************************
-
-Rastan
-
-driver by Jarek Burczynski
-
-
-custom ICs
-----------
-PC040DA x3  video DAC
-PC050       coin I/O
-PC060HS     main/sub CPU communication
-PC080       tilemap generator
-PC090       sprite generator
-
-
-memory map
-----------
-68000:
-
-The address decoding is done by two PALs (IC11 and IC12) which haven't been
-read, so the memory map is inferred by program behaviour
-
-Address                  Dir Data             Name      Description
------------------------- --- ---------------- --------- -----------------------
-0000000xxxxxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx ROM0      program ROM
-0000001xxxxxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx ROM1      program ROM
-0000010xxxxxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx ROM2      program ROM
-000100--11xxxxxxxxxxxxxx R/W xxxxxxxxxxxxxxxx WLRAM/WURAM work RAM
-001000------xxxxxxxxxxx- R/W xxxxxxxxxxxxxxxx CLCS      palette RAM
-0011100-------------000- R   --------xxxxxxxx IN PORT   player 1 inputs
-0011100-------------001- R   --------xxxxxxxx IN PORT   player 2 inputs
-0011100-------------010- R   --------xxxxxxxx IN PORT   extra inputs
-0011100-------------011- R   --------xxxxxxxx IN PORT   coin inputs
-0011100-------------100- R   --------xxxxxxxx IN PORT   dip SW1
-0011100-------------101- R   --------xxxxxxxx IN PORT   dip SW2
-0011100-------------110- R   ---------------- n.c.
-0011100-------------111- R   ---------------- n.c.
-0011100-----------------   W --------xxx----- OUT8-10   sprite palette bank
-0011100-----------------   W -----------x---- n.c.
-0011100-----------------   W ------------xxxx           PC050 (coin counters, coin lockout)
-0011101----------------- R   ---------------- n.c.
-0011101-----------------   W --------------x- M INT     [1]
-0011101-----------------   W ---------------x SUB RESET [1]
-0011110----------------- R   ---------------- n.c.
-0011110-----------------   W ----------------           watchdog reset
-0011111---------------x- R/W ------------xxxx SNRD/SNWR PC060HS
-0011                                          EXT       [1]
-11000xxxxxxxxxxxxxxxxxxx R/W xxxxxxxxxxxxxxxx SCN       PC080 PGA
-11010000---xxxxxxxxxxxxx R/W xxxxxxxxxxxxxxxx OBJ       PC090 PGA
-
-[1] Not used, goes to external connector, maybe provision for an MCU?
-
-
-Z80:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-00xxxxxxxxxxxxxx R   xxxxxxxx           program ROM
-01xxxxxxxxxxxxxx R   xxxxxxxx           program ROM (banked)
-1000xxxxxxxxxxxx R/W xxxxxxxx SRAM      work RAM
-1001-----------x R/W xxxxxxxx YM2151    YM2151 [1]
-1010-----------x R/W ----xxxx PC6       PC060HS
-1011------------   W xxxxxxxx V-ST-ADRS MSM5205 start address (bits 15-8)
-1100------------   W -------- START-VCE MSM5205 start
-1101------------   W -------- STOP-VCE  MSM5205 stop
-1110------------              n.c.
-1111------------              n.c.
-
-[1] Schematics also show a YM3526 that can replace the YM2151
-
-
-Notes:
-- For sound communication, we are using code in sndhrdw/taitosnd.c, which
-  claims to be for the TC0140SYT chip. That chip is not present in Rastan,
-  the communication is handled by PC060HS, which I guess is compatible.
-
-TODO:
-- Unknown writes to 0x350008.
-
-***************************************************************************/
+/*
+ * Rastan
+ *
+ * driver by Jarek Burczynski
+ *
+ * custom ICs
+ * PC040DA x3  video DAC
+ * PC050       coin I/O
+ * PC060HS     main/sub CPU communication
+ * PC080       tilemap generator
+ * PC090       sprite generator
+ *
+ * memory map
+ * 68000:
+ *
+ * The address decoding is done by two PALs (IC11 and IC12) which haven't been
+ * read, so the memory map is inferred by program behaviour
+ *
+ * Address                  Dir Data             Name      Description
+ * ------------------------ --- ---------------- --------- -----------------------
+ * 0000000xxxxxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx ROM0      program ROM
+ * 0000001xxxxxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx ROM1      program ROM
+ * 0000010xxxxxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx ROM2      program ROM
+ * 000100--11xxxxxxxxxxxxxx R/W xxxxxxxxxxxxxxxx WLRAM/WURAM work RAM
+ * 001000------xxxxxxxxxxx- R/W xxxxxxxxxxxxxxxx CLCS      palette RAM
+ * 0011100-------------000- R   --------xxxxxxxx IN PORT   player 1 inputs
+ * 0011100-------------001- R   --------xxxxxxxx IN PORT   player 2 inputs
+ * 0011100-------------010- R   --------xxxxxxxx IN PORT   extra inputs
+ * 0011100-------------011- R   --------xxxxxxxx IN PORT   coin inputs
+ * 0011100-------------100- R   --------xxxxxxxx IN PORT   dip SW1
+ * 0011100-------------101- R   --------xxxxxxxx IN PORT   dip SW2
+ * 0011100-------------110- R   ---------------- n.c.
+ * 0011100-------------111- R   ---------------- n.c.
+ * 0011100-----------------   W --------xxx----- OUT8-10   sprite palette bank
+ * 0011100-----------------   W -----------x---- n.c.
+ * 0011100-----------------   W ------------xxxx           PC050 (coin counters, coin lockout)
+ * 0011101----------------- R   ---------------- n.c.
+ * 0011101-----------------   W --------------x- M INT     [1]
+ * 0011101-----------------   W ---------------x SUB RESET [1]
+ * 0011110----------------- R   ---------------- n.c.
+ * 0011110-----------------   W ----------------           watchdog reset
+ * 0011111---------------x- R/W ------------xxxx SNRD/SNWR PC060HS
+ * 0011                                          EXT       [1]
+ * 11000xxxxxxxxxxxxxxxxxxx R/W xxxxxxxxxxxxxxxx SCN       PC080 PGA
+ * 11010000---xxxxxxxxxxxxx R/W xxxxxxxxxxxxxxxx OBJ       PC090 PGA
+ *
+ * [1] Not used, goes to external connector, maybe provision for an MCU?
+ *
+ * Z80:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 00xxxxxxxxxxxxxx R   xxxxxxxx           program ROM
+ * 01xxxxxxxxxxxxxx R   xxxxxxxx           program ROM (banked)
+ * 1000xxxxxxxxxxxx R/W xxxxxxxx SRAM      work RAM
+ * 1001-----------x R/W xxxxxxxx YM2151    YM2151 [1]
+ * 1010-----------x R/W ----xxxx PC6       PC060HS
+ * 1011------------   W xxxxxxxx V-ST-ADRS MSM5205 start address (bits 15-8)
+ * 1100------------   W -------- START-VCE MSM5205 start
+ * 1101------------   W -------- STOP-VCE  MSM5205 stop
+ * 1110------------              n.c.
+ * 1111------------              n.c.
+ *
+ * [1] Schematics also show a YM3526 that can replace the YM2151
+ *
+ * Notes:
+ * - For sound communication, we are using code in sndhrdw/taitosnd.c, which
+ *   claims to be for the TC0140SYT chip. That chip is not present in Rastan,
+ *   the communication is handled by PC060HS, which I guess is compatible.
+ *
+ * TODO:
+ * - Unknown writes to 0x350008.
+ */
 
 #include "driver.h"
 #include "vidhrdw/taitoic.h"
@@ -190,7 +182,7 @@ INPUT_PORTS_START( rastan )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )	// button 3
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* button 3 */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG( "IN1" )
@@ -200,17 +192,17 @@ INPUT_PORTS_START( rastan )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_COCKTAIL
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_COCKTAIL
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )	// button 3
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* button 3 */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG( "IN2" )
-	PORT_BIT( 0x01, IP_ACTIVE_LOW,  IPT_UNKNOWN )	// P1 button 4
-	PORT_BIT( 0x02, IP_ACTIVE_LOW,  IPT_UNKNOWN )	// P1 button 5
-	PORT_BIT( 0x04, IP_ACTIVE_LOW,  IPT_UNKNOWN )	// P2 button 4
-	PORT_BIT( 0x08, IP_ACTIVE_LOW,  IPT_UNKNOWN )	// P2 button 5
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_SPECIAL )	// from PC050 (coin A gets locked if 0)
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_SPECIAL )	// from PC050 (coin B gets locked if 0)
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_SPECIAL )	// from PC050 (above 2 bits not checked when 0)
+	PORT_BIT( 0x01, IP_ACTIVE_LOW,  IPT_UNKNOWN )	/* P1 button 4 */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW,  IPT_UNKNOWN )	/* P1 button 5 */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW,  IPT_UNKNOWN )	/* P2 button 4 */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW,  IPT_UNKNOWN )	/* P2 button 5 */
+	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* from PC050 (coin A gets locked if 0) */
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* from PC050 (coin B gets locked if 0) */
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* from PC050 (above 2 bits not checked when 0) */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 
 	PORT_START_TAG( "IN3" )
@@ -320,7 +312,9 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/* handler called by the YM2151 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the YM2151 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -378,12 +372,6 @@ static MACHINE_DRIVER_START( rastan )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( rastan )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )	/* 6*64k for 68000 code */

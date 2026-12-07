@@ -1,296 +1,272 @@
 // license:BSD-3-Clause
 // copyright-holders:Roberto Fresca, Peter Ferrie
 /*
-
-    INTER GAME POKER might be another game than a poker
-
-    1990 By Inter Games
-
-    board info :
-
-    CPU G65SC02P
-    MC68B45P
-    AY3-8910
-    MC6821P x2
-
-    RAM
-
-    6116
-    KM6264AL-10
-
-    Crystal : 16.000 Mhz
-
-    There are two software which run on the same board :
-
-    IG1.RUN,JN1.CH1,JN1.CH2 (ver 9044???)
-
-    IGxx.RUN,JNxx.CH1,JNxx.CH2 this one has a NVram instead of 6116, ram = DS1220Y
-
-    ---
-
-    Bonus Card is a Bulgarian software for Jolly Poker Board
-
-    CPU MC6845P
-
-    Sound CPU YM2149F
-
-    Other MC6821P
-
-    Crystal 16.000
-
-    ---
-
-    Magic Card is a Bulgarian software for Jolly Poker Board
-
-    Warning the board has a special CPU with CM602 on it (used by original game)
-
-    CPU MC6845P
-
-    Sound CPU YM2149F
-
-    Other MC6821P
-
-    Crystal 16.000
-
-    ---
-
-    DATTL
-    http://www.dattl.at/
-
-    TAB-Austria
-    http://www.tab.at/TABUE/English.html
-
-    Fun World
-    http://www.funworld.com/default_eng.htm
-
-    Impera
-    http://www.impera.at/var/cccpage/home/set_language/en/end/index.html
-
-    ---
-
-    AGEMAME Driver by Curt Coder, with a lot of help from Peter Trauner
-
-
-    NOTES:
-
-    - It takes 48 seconds for the bonuscrd/poker4/poker8 games to boot up
-      after the initial screen is displayed!!!
-    - The default DIP switch settings must be used when first booting up the games
-      to allow them to complete the NVRAM initialization.
-    - jollycrd/jollypkr: Start game, press and hold Service1 & Service2, press
-      reset (F3), release Service1/2 and press reset (F3) again. Now the NVRAM
-      has been initialized.
-
-Any fixes for this driver should be forwarded to the AGEMAME forum at (http://www.mameworld.info)
-
-
-    *** Extra hardware info ***    (added by Roberto Fresca)
-
-    Jolly Poker, TAB Austria
-    ------------------------
-
-    Pinouts:
-    --------
-
-    X1-1   GND                    X1-A   GND
-    X1-2   GND                    X1-B   GND
-    X1-3   GND                    X1-C   GND
-    X1-4   +5V                    X1-D   +5V
-    X1-5   +12V                   X1-E   +12V
-    X1-6   NC                     X1-F   NC
-    X1-7   NC                     X1-G   NC
-    X1-8   NC                     X1-H   NC
-    X1-9   NC                     X1-I   Coin 1
-    X1-10  Coin 2                 X1-J   Pay Out SW
-    X1-11  Hold 3                 X1-K   NC
-    X1-12  NC                     X1-L   GND
-    X1-13  Hold 4                 X1-M   Remote
-    X1-14  Bookkeeping SW         X1-N   GND
-    X1-15  Hold 2                 X1-O   Cancel
-    X1-16  Hold 1                 X1-P   Hold 5
-    X1-17  Start                  X1-Q
-    X1-18  Hopper Out             X1-R
-    X1-19  Red                    X1-S   Green
-    X1-20  Blue                   X1-T   Sync
-    X1-21  GND                    X1-U   Speaker GND
-    X1-22  Speaker +              X1-V   Management SW
-
-
-    X2-1   GND                    X2-A   GND
-    X2-2   NC                     X2-B   NC
-    X2-3   Start                  X2-C   NC
-    X2-4   NC                     X2-D   NC
-    X2-5   NC                     X2-E   NC
-    X2-6   Lamp Start             X2-F   Lamp Hold 1+3
-    X2-7   Lamp Hold 2            X2-G   Lamp Hold 4
-    X2-8   Lamp Hold 5            X2-H   Lamp Cancel
-    X2-9   NC                     X2-I   NC
-    X2-10  Counter In             X2-J   Counter Out
-    X2-11  Hopper Count           X2-K   Hopper Drive
-    X2-12  Counter Remote         X2-L
-    X2-13                         X2-M
-    X2-14                         X2-N
-    X2-15  NC                     X2-O
-    X2-16                         X2-P
-    X2-17                         X2-Q   Coin Counter
-    X2-18                         X2-R
-
-
-    Dip Switch:
-    -----------
-
-         ON                 OFF
-
-    1    Hopper             Manual Payout SW
-    2    Auto Hold          No Auto Hold
-    3    Joker              Without Joker
-    4    Dattl Insert       TAB Insert
-    5    5 Points/Coin      10 Points/Coin     Coin 1
-    6    5 Points/Coin      10 Points/Coin     Coin 2
-    7    10 Points/Pulse    100 Points/Pulse   Remote
-    8    Play               Keyboard Test
-
-    -------------------------------------------------
-
-
-    Royal Card (set 1)
-    ------------------
-
-    - 1x HM6264LP
-    - 1x HD4650SP
-    - 1x HM6116LP
-    - 1x R65C02P2 (main)
-    - 1x WB5300 (labeled YM8910)(sound)
-    - 1x EF6821P
-    - 1x oscillator 16.000 MHz
-
-    - 1x D27256 (1)
-    - 1x S27C256 (2)
-    - 1x TMS27C256 (r2)
-    - 2x PEEL18CV8 (1 protected)
-    - 1x PALCE16V8H (protected)
-    - 1x PROM N82S147AN
-
-    - 1x 8 switches dip
-    - 1x 22x2 edge connector
-    - 1x 18x2 edge connector
-    - 1x trimmer (volume)
-
-    PEEL18CV8 fuse map:
-
-    Device    PEEL18CV8
-    *
-    QF2696*
-    F0*
-    L000000 111011111111111111111111110111111111*
-    L000036 110111110111111111111111111111111111*
-    L000072 000000000000000000000000000000000000*
-    L000108 000000000000000000000000000000000000*
-    L000144 000000000000000000000000000000000000*
-    L000180 000000000000000000000000000000000000*
-    L000216 000000000000000000000000000000000000*
-    L000252 000000000000000000000000000000000000*
-    L000288 111011111111110111111111111111111111*
-    L000324 110111111111111111110111111111111111*
-    L000360 000000000000000000000000000000000000*
-    L000396 000000000000000000000000000000000000*
-    L000432 000000000000000000000000000000000000*
-    L000468 000000000000000000000000000000000000*
-    L000504 000000000000000000000000000000000000*
-    L000540 000000000000000000000000000000000000*
-    L000576 111011111111111111011111111111111111*
-    L000612 110111111111111111111111111101111111*
-    L000648 000000000000000000000000000000000000*
-    L000684 000000000000000000000000000000000000*
-    L000720 000000000000000000000000000000000000*
-    L000756 000000000000000000000000000000000000*
-    L000792 000000000000000000000000000000000000*
-    L000828 000000000000000000000000000000000000*
-    L000864 111011111111111111111101111111111111*
-    L000900 110111111111011111111111111111111111*
-    L000936 000000000000000000000000000000000000*
-    L000972 000000000000000000000000000000000000*
-    L001008 000000000000000000000000000000000000*
-    L001044 000000000000000000000000000000000000*
-    L001080 000000000000000000000000000000000000*
-    L001116 000000000000000000000000000000000000*
-    L001152 111011111111111111111111111111111111*
-    L001188 111101111111111111111111111111111111*
-    L001224 000000000000000000000000000000000000*
-    L001260 000000000000000000000000000000000000*
-    L001296 000000000000000000000000000000000000*
-    L001332 000000000000000000000000000000000000*
-    L001368 000000000000000000000000000000000000*
-    L001404 000000000000000000000000000000000000*
-    L001440 111011111111111111111111111111011111*
-    L001476 110111111111111101111111111111111111*
-    L001512 000000000000000000000000000000000000*
-    L001548 000000000000000000000000000000000000*
-    L001584 000000000000000000000000000000000000*
-    L001620 000000000000000000000000000000000000*
-    L001656 000000000000000000000000000000000000*
-    L001692 000000000000000000000000000000000000*
-    L001728 111011111111111111111111111111111101*
-    L001764 110111111111111111111111011111111111*
-    L001800 000000000000000000000000000000000000*
-    L001836 000000000000000000000000000000000000*
-    L001872 000000000000000000000000000000000000*
-    L001908 000000000000000000000000000000000000*
-    L001944 000000000000000000000000000000000000*
-    L001980 000000000000000000000000000000000000*
-    L002016 111011111111111111111111111111111111*
-    L002052 111111111111111111111111111111110111*
-    L002088 000000000000000000000000000000000000*
-    L002124 000000000000000000000000000000000000*
-    L002160 000000000000000000000000000000000000*
-    L002196 000000000000000000000000000000000000*
-    L002232 000000000000000000000000000000000000*
-    L002268 000000000000000000000000000000000000*
-    L002304 111111111111111111111111111111111111*
-    L002340 111111111111111111111111111111111111*
-    L002376 000000000000000000000000000000000000*
-    L002412 000000000000000000000000000000000000*
-    L002448 000000000000000000000000000000000000*
-    L002484 000000000000000000000000000000000000*
-    L002520 000000000000000000000000000000000000*
-    L002556 000000000000000000000000000000000000*
-    L002592 000000000000000000000000000000000000*
-    L002628 000000000000000000000000000000000000*
-    L002664 01000100010001000100010001000100*
-    C4E67*
-
-
-    Royal Card (set 2)
-    ------------------
-
-    - CPU 1x R65C02P2 (main)
-    - 1x MC68B45P (CRT controller)
-    - 2x MC68B21CP (Peripheral interface adapter)
-    - 1x oscillator 16.000MHz
-    - ROMs 3x TMS 27C512
-    - 1x PALCE16V8H
-    - 1x prom AM27S29APC
-
-    Note 1x 28x2 connector (maybe NOT jamma)
-    1x 10x2 connector
-    1x 3 legs connector (solder side)
-    1x 8 dipswitches
-    1x trimmer (volume)
-
-
-    *** Extra Notes by Roberto Fresca ***
-
-    - Added Cuore Uno, Elephant Family and Royal Card.
-    - Added some clones.
-    - Cleaned up and renamed all sets. Made parent-clone relationship.
-    - Corrected CPU freq (2 MHz) in cuoreuno and elephfam (both have R65c02P2).
-      (I suspect more games must have their CPU running at 2 MHz).
-    - Corrected videoram and colorram offset in cuoreuno and elephfam.
-    - To initialize the NVRAM in cuoreuno and elephfam:
-      Start game, press and hold Service1 & Service2, press reset (F3),
-      release Service1 & Service2 and press reset (F3) again.
-
-*/
+ *     INTER GAME POKER might be another game than a poker
+ *
+ *     1990 By Inter Games
+ *
+ *     board info :
+ *
+ *     CPU G65SC02P
+ *     MC68B45P
+ *     AY3-8910
+ *     MC6821P x2
+ *
+ *     RAM
+ *
+ *     6116
+ *     KM6264AL-10
+ *
+ *     Crystal : 16.000 Mhz
+ *
+ *     There are two software which run on the same board :
+ *
+ *     IG1.RUN,JN1.CH1,JN1.CH2 (ver 9044???)
+ *
+ *     IGxx.RUN,JNxx.CH1,JNxx.CH2 this one has a NVram instead of 6116, ram = DS1220Y
+ *
+ *     Bonus Card is a Bulgarian software for Jolly Poker Board
+ *
+ *     CPU MC6845P
+ *
+ *     Sound CPU YM2149F
+ *
+ *     Other MC6821P
+ *
+ *     Crystal 16.000
+ *
+ *     Magic Card is a Bulgarian software for Jolly Poker Board
+ *
+ *     Warning the board has a special CPU with CM602 on it (used by original game)
+ *
+ *     CPU MC6845P
+ *
+ *     Sound CPU YM2149F
+ *
+ *     Other MC6821P
+ *
+ *     Crystal 16.000
+ *
+ *     DATTL
+ *     http://www.dattl.at/
+ *
+ *     TAB-Austria
+ *     http://www.tab.at/TABUE/English.html
+ *
+ *     Fun World
+ *     http://www.funworld.com/default_eng.htm
+ *
+ *     Impera
+ *     http://www.impera.at/var/cccpage/home/set_language/en/end/index.html
+ *
+ *     AGEMAME Driver by Curt Coder, with a lot of help from Peter Trauner
+ *
+ *     NOTES:
+ *
+ *     - It takes 48 seconds for the bonuscrd/poker4/poker8 games to boot up
+ *       after the initial screen is displayed!!!
+ *     - The default DIP switch settings must be used when first booting up the games
+ *       to allow them to complete the NVRAM initialization.
+ *     - jollycrd/jollypkr: Start game, press and hold Service1 & Service2, press
+ *       reset (F3), release Service1/2 and press reset (F3) again. Now the NVRAM
+ *       has been initialized.
+ *
+ * Any fixes for this driver should be forwarded to the AGEMAME forum at (http://www.mameworld.info)
+ *
+ *     *** Extra hardware info ***    (added by Roberto Fresca)
+ *
+ *     Jolly Poker, TAB Austria
+ *
+ *     Pinouts:
+ *
+ *     X1-1   GND                    X1-A   GND
+ *     X1-2   GND                    X1-B   GND
+ *     X1-3   GND                    X1-C   GND
+ *     X1-4   +5V                    X1-D   +5V
+ *     X1-5   +12V                   X1-E   +12V
+ *     X1-6   NC                     X1-F   NC
+ *     X1-7   NC                     X1-G   NC
+ *     X1-8   NC                     X1-H   NC
+ *     X1-9   NC                     X1-I   Coin 1
+ *     X1-10  Coin 2                 X1-J   Pay Out SW
+ *     X1-11  Hold 3                 X1-K   NC
+ *     X1-12  NC                     X1-L   GND
+ *     X1-13  Hold 4                 X1-M   Remote
+ *     X1-14  Bookkeeping SW         X1-N   GND
+ *     X1-15  Hold 2                 X1-O   Cancel
+ *     X1-16  Hold 1                 X1-P   Hold 5
+ *     X1-17  Start                  X1-Q
+ *     X1-18  Hopper Out             X1-R
+ *     X1-19  Red                    X1-S   Green
+ *     X1-20  Blue                   X1-T   Sync
+ *     X1-21  GND                    X1-U   Speaker GND
+ *     X1-22  Speaker +              X1-V   Management SW
+ *
+ *     X2-1   GND                    X2-A   GND
+ *     X2-2   NC                     X2-B   NC
+ *     X2-3   Start                  X2-C   NC
+ *     X2-4   NC                     X2-D   NC
+ *     X2-5   NC                     X2-E   NC
+ *     X2-6   Lamp Start             X2-F   Lamp Hold 1+3
+ *     X2-7   Lamp Hold 2            X2-G   Lamp Hold 4
+ *     X2-8   Lamp Hold 5            X2-H   Lamp Cancel
+ *     X2-9   NC                     X2-I   NC
+ *     X2-10  Counter In             X2-J   Counter Out
+ *     X2-11  Hopper Count           X2-K   Hopper Drive
+ *     X2-12  Counter Remote         X2-L
+ *     X2-13                         X2-M
+ *     X2-14                         X2-N
+ *     X2-15  NC                     X2-O
+ *     X2-16                         X2-P
+ *     X2-17                         X2-Q   Coin Counter
+ *     X2-18                         X2-R
+ *
+ *     Dip Switch:
+ *
+ *          ON                 OFF
+ *
+ *     1    Hopper             Manual Payout SW
+ *     2    Auto Hold          No Auto Hold
+ *     3    Joker              Without Joker
+ *     4    Dattl Insert       TAB Insert
+ *     5    5 Points/Coin      10 Points/Coin     Coin 1
+ *     6    5 Points/Coin      10 Points/Coin     Coin 2
+ *     7    10 Points/Pulse    100 Points/Pulse   Remote
+ *     8    Play               Keyboard Test
+ *
+ *     Royal Card (set 1)
+ *
+ *     - 1x HM6264LP
+ *     - 1x HD4650SP
+ *     - 1x HM6116LP
+ *     - 1x R65C02P2 (main)
+ *     - 1x WB5300 (labeled YM8910)(sound)
+ *     - 1x EF6821P
+ *     - 1x oscillator 16.000 MHz
+ *
+ *     - 1x D27256 (1)
+ *     - 1x S27C256 (2)
+ *     - 1x TMS27C256 (r2)
+ *     - 2x PEEL18CV8 (1 protected)
+ *     - 1x PALCE16V8H (protected)
+ *     - 1x PROM N82S147AN
+ *
+ *     - 1x 8 switches dip
+ *     - 1x 22x2 edge connector
+ *     - 1x 18x2 edge connector
+ *     - 1x trimmer (volume)
+ *
+ *     PEEL18CV8 fuse map:
+ *
+ *     Device    PEEL18CV8
+ *
+ *     QF2696*
+ *     F0*
+ *     L000000 111011111111111111111111110111111111*
+ *     L000036 110111110111111111111111111111111111*
+ *     L000072 000000000000000000000000000000000000*
+ *     L000108 000000000000000000000000000000000000*
+ *     L000144 000000000000000000000000000000000000*
+ *     L000180 000000000000000000000000000000000000*
+ *     L000216 000000000000000000000000000000000000*
+ *     L000252 000000000000000000000000000000000000*
+ *     L000288 111011111111110111111111111111111111*
+ *     L000324 110111111111111111110111111111111111*
+ *     L000360 000000000000000000000000000000000000*
+ *     L000396 000000000000000000000000000000000000*
+ *     L000432 000000000000000000000000000000000000*
+ *     L000468 000000000000000000000000000000000000*
+ *     L000504 000000000000000000000000000000000000*
+ *     L000540 000000000000000000000000000000000000*
+ *     L000576 111011111111111111011111111111111111*
+ *     L000612 110111111111111111111111111101111111*
+ *     L000648 000000000000000000000000000000000000*
+ *     L000684 000000000000000000000000000000000000*
+ *     L000720 000000000000000000000000000000000000*
+ *     L000756 000000000000000000000000000000000000*
+ *     L000792 000000000000000000000000000000000000*
+ *     L000828 000000000000000000000000000000000000*
+ *     L000864 111011111111111111111101111111111111*
+ *     L000900 110111111111011111111111111111111111*
+ *     L000936 000000000000000000000000000000000000*
+ *     L000972 000000000000000000000000000000000000*
+ *     L001008 000000000000000000000000000000000000*
+ *     L001044 000000000000000000000000000000000000*
+ *     L001080 000000000000000000000000000000000000*
+ *     L001116 000000000000000000000000000000000000*
+ *     L001152 111011111111111111111111111111111111*
+ *     L001188 111101111111111111111111111111111111*
+ *     L001224 000000000000000000000000000000000000*
+ *     L001260 000000000000000000000000000000000000*
+ *     L001296 000000000000000000000000000000000000*
+ *     L001332 000000000000000000000000000000000000*
+ *     L001368 000000000000000000000000000000000000*
+ *     L001404 000000000000000000000000000000000000*
+ *     L001440 111011111111111111111111111111011111*
+ *     L001476 110111111111111101111111111111111111*
+ *     L001512 000000000000000000000000000000000000*
+ *     L001548 000000000000000000000000000000000000*
+ *     L001584 000000000000000000000000000000000000*
+ *     L001620 000000000000000000000000000000000000*
+ *     L001656 000000000000000000000000000000000000*
+ *     L001692 000000000000000000000000000000000000*
+ *     L001728 111011111111111111111111111111111101*
+ *     L001764 110111111111111111111111011111111111*
+ *     L001800 000000000000000000000000000000000000*
+ *     L001836 000000000000000000000000000000000000*
+ *     L001872 000000000000000000000000000000000000*
+ *     L001908 000000000000000000000000000000000000*
+ *     L001944 000000000000000000000000000000000000*
+ *     L001980 000000000000000000000000000000000000*
+ *     L002016 111011111111111111111111111111111111*
+ *     L002052 111111111111111111111111111111110111*
+ *     L002088 000000000000000000000000000000000000*
+ *     L002124 000000000000000000000000000000000000*
+ *     L002160 000000000000000000000000000000000000*
+ *     L002196 000000000000000000000000000000000000*
+ *     L002232 000000000000000000000000000000000000*
+ *     L002268 000000000000000000000000000000000000*
+ *     L002304 111111111111111111111111111111111111*
+ *     L002340 111111111111111111111111111111111111*
+ *     L002376 000000000000000000000000000000000000*
+ *     L002412 000000000000000000000000000000000000*
+ *     L002448 000000000000000000000000000000000000*
+ *     L002484 000000000000000000000000000000000000*
+ *     L002520 000000000000000000000000000000000000*
+ *     L002556 000000000000000000000000000000000000*
+ *     L002592 000000000000000000000000000000000000*
+ *     L002628 000000000000000000000000000000000000*
+ *     L002664 01000100010001000100010001000100*
+ *     C4E67*
+ *
+ *     Royal Card (set 2)
+ *
+ *     - CPU 1x R65C02P2 (main)
+ *     - 1x MC68B45P (CRT controller)
+ *     - 2x MC68B21CP (Peripheral interface adapter)
+ *     - 1x oscillator 16.000MHz
+ *     - ROMs 3x TMS 27C512
+ *     - 1x PALCE16V8H
+ *     - 1x prom AM27S29APC
+ *
+ *     Note 1x 28x2 connector (maybe NOT jamma)
+ *     1x 10x2 connector
+ *     1x 3 legs connector (solder side)
+ *     1x 8 dipswitches
+ *     1x trimmer (volume)
+ *
+ *     *** Extra Notes by Roberto Fresca ***
+ *
+ *     - Added Cuore Uno, Elephant Family and Royal Card.
+ *     - Added some clones.
+ *     - Cleaned up and renamed all sets. Made parent-clone relationship.
+ *     - Corrected CPU freq (2 MHz) in cuoreuno and elephfam (both have R65c02P2).
+ *       (I suspect more games must have their CPU running at 2 MHz).
+ *     - Corrected videoram and colorram offset in cuoreuno and elephfam.
+ *     - To initialize the NVRAM in cuoreuno and elephfam:
+ *       Start game, press and hold Service1 & Service2, press reset (F3),
+ *       release Service1 & Service2 and press reset (F3) again.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -300,8 +276,9 @@ Any fixes for this driver should be forwarded to the AGEMAME forum at (http://ww
 
 static tilemap *bg_tilemap;
 
-/* vidhrdw */
-
+/**
+ * Vidhrdw
+ */
 WRITE8_HANDLER( funworld_videoram_w )
 {
 	if (videoram[offset] != data)
@@ -378,8 +355,9 @@ VIDEO_UPDATE(funworld)
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 }
 
-/* Read/Write Handlers */
-
+/**
+ * Read/Write Handlers
+ */
 WRITE8_HANDLER(funworld_lamp_a_w)
 {
 }
@@ -637,7 +615,9 @@ static const gfx_decode magiccrd_gfxdecodeinfo[] =
 
 /* Palette */
 
-/* the colors are stored in the bipolar color PROM in the format GGBBBRRR */
+/**
+ * The colors are stored in the bipolar color PROM in the format GGBBBRRR
+ */
 static PALETTE_INIT( magicrd2 )
 {
 	static const int resistances_rb[3] = { 1000, 470, 220 };
@@ -693,10 +673,10 @@ static const pia6821_interface pia1_intf =
 
 static struct AY8910interface ay8910_intf =
 {
-	0,	// portA in
-	0,	// portB in
-	funworld_lamp_a_w,	// portA out
-	funworld_lamp_b_w	// portB out
+	0,	/* portA in */
+	0,	/* portB in */
+	funworld_lamp_a_w,	/* portA out */
+	funworld_lamp_b_w	/* portB out */
 };
 
 static NVRAM_HANDLER( magiccrd )
@@ -711,8 +691,8 @@ static NVRAM_HANDLER( magiccrd )
 /* Machine Drivers */
 
 static MACHINE_DRIVER_START( funworld )
-	// basic machine hardware
-	MDRV_CPU_ADD_TAG("main", M65SC02, 3000000)	// ???
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG("main", M65SC02, 3000000)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(funworld_map, 0)
 	MDRV_CPU_VBLANK_INT(nmi_line_pulse, 1)
 
@@ -721,10 +701,10 @@ static MACHINE_DRIVER_START( funworld )
 
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(96*4, 30*8) // 124x30
-	MDRV_VISIBLE_AREA(0*4, 96*4-1, 0*8, 29*8-1) // 96x29
+	MDRV_SCREEN_SIZE(96*4, 30*8) /* 124x30 */
+	MDRV_VISIBLE_AREA(0*4, 96*4-1, 0*8, 29*8-1) /* 96x29 */
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(16)
@@ -733,10 +713,10 @@ static MACHINE_DRIVER_START( funworld )
 	MDRV_VIDEO_START(funworld)
 	MDRV_VIDEO_UPDATE(funworld)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(AY8910, 4000000)	// ???
+	MDRV_SOUND_ADD(AY8910, 4000000)	/* ??? */
 	MDRV_SOUND_CONFIG(ay8910_intf)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
@@ -763,11 +743,11 @@ static MACHINE_DRIVER_START( magiccrd )
 
 	MDRV_NVRAM_HANDLER(magiccrd)
 
-	MDRV_CPU_REPLACE("main", M65C02, 3000000) // ???
+	MDRV_CPU_REPLACE("main", M65C02, 3000000) /* ??? */
 	MDRV_CPU_PROGRAM_MAP(magiccrd_map, 0)
 
-	MDRV_SCREEN_SIZE(112*4, 34*8) // 123x36
-	MDRV_VISIBLE_AREA(0*4, 112*4-1, 0*8, 34*8-1) // 112x34
+	MDRV_SCREEN_SIZE(112*4, 34*8) /* 123x36 */
+	MDRV_VISIBLE_AREA(0*4, 112*4-1, 0*8, 34*8-1) /* 112x34 */
 
 	MDRV_GFXDECODE(magicrd2_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x100)
@@ -779,11 +759,11 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START( cuoreuno )
 	MDRV_IMPORT_FROM(funworld)
 
-	MDRV_CPU_REPLACE("main", M65C02, 2000000) // original cpu = R65C02P2 (2mhz)
+	MDRV_CPU_REPLACE("main", M65C02, 2000000) /* original cpu = R65C02P2 (2mhz) */
 	MDRV_CPU_PROGRAM_MAP(cuoreuno_map, 0)
 
 	MDRV_GFXDECODE(magiccrd_gfxdecodeinfo)
-//  MDRV_VIDEO_START(jollypkr)
+/* MDRV_VIDEO_START(jollypkr) */
 	MDRV_VIDEO_START(funworld)
 	MDRV_VIDEO_UPDATE(funworld)
 
@@ -901,25 +881,26 @@ ROM_END
 
 ROM_START( magicrd2 )
 	ROM_REGION( 0x18000, REGION_CPU1, 0 )
-    ROM_LOAD( "magicard.004", 0x0000, 0x8000,  CRC(f6e948b8) SHA1(7d5983015a508ab135ccbf69b7f3c526c229e3ef) ) // only last 16kbyte visible?
-	ROM_LOAD( "magicard.01",  0x8000, 0x10000, CRC(c94767d4) SHA1(171ac946bdf2575f9e4a31e534a8e641597af519) ) // 1ST AND 2ND HALF IDENTICAL
+    ROM_LOAD( "magicard.004", 0x0000, 0x8000,  CRC(f6e948b8) SHA1(7d5983015a508ab135ccbf69b7f3c526c229e3ef) ) /* only last 16kbyte visible? */
+	ROM_LOAD( "magicard.01",  0x8000, 0x10000, CRC(c94767d4) SHA1(171ac946bdf2575f9e4a31e534a8e641597af519) ) /* 1ST AND 2ND HALF IDENTICAL */
 
 	ROM_REGION( 0x10000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "mc2gr2.bin",   0x0000, 0x8000, CRC(733da697) SHA1(45122c64d5a371ec91cecc67b7faf179078e714d) )
 	ROM_LOAD( "mc2gr1.bin",   0x8000, 0x8000, CRC(2406b8d2) SHA1(e9d7a25562fd5adee351d7ef6ba02fff6aab021a) )
 
-	ROM_REGION( 0x0800, REGION_USER1, 0 ) // default NVRAM
+	ROM_REGION( 0x0800, REGION_USER1, 0 ) /* default NVRAM */
 	ROM_LOAD( "magicrd2_nvram.bin", 0x0000, 0x0800, CRC(343b3162) SHA1(1524959dbbc0c6d7c5c3a4a6b20976382cfbe88f) )
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )
 	ROM_LOAD( "mc2-82s147.bin", 0x0000, 0x0200, CRC(aa91cc35) SHA1(79f9a755441500e618c4183f524f969fffd44100) )
 
 	ROM_REGION( 0x0200, REGION_USER2, 0 )
-	ROM_LOAD( "gal16v8uni.bin", 0x0000, 0x0117, CRC(b81d7e0a) SHA1(7fef0b2bcea931a830d38ae0f1102434cf281d2d) )  // Universal GAL
+	ROM_LOAD( "gal16v8uni.bin", 0x0000, 0x0117, CRC(b81d7e0a) SHA1(7fef0b2bcea931a830d38ae0f1102434cf281d2d) )  /* Universal GAL */
 ROM_END
 
-/* Driver Initialization */
-
+/**
+ * Driver Initialization
+ */
 static DRIVER_INIT( funworld )
 {
 	pia_config(0, PIA_STANDARD_ORDERING, &pia0_intf);
@@ -928,7 +909,7 @@ static DRIVER_INIT( funworld )
 
 /* Game Drivers */
 
-//    YEAR  NAME      PARENT    MACHINE   INPUT     INIT            COMPANY        FULLNAME
+/* YEAR  NAME      PARENT    MACHINE   INPUT     INIT            COMPANY        FULLNAME */
 GAME( 1985, jollycrd, 0,        funworld, funworld, funworld, ROT0, "TAB-Austria", "Jolly Card (Austria)", GAME_WRONG_COLORS )
 GAME( 1993, jolycdcr, jollycrd, jollypkr, funworld, funworld, ROT0, "Soft Design", "Jolly Card (Croatia)", GAME_WRONG_COLORS )
 GAME( 199?, jolycdit, jollycrd, funworld, funworld, funworld, ROT0, "bootleg?",    "Jolly Card (Italia, bad dump?)", GAME_WRONG_COLORS | GAME_NOT_WORKING )

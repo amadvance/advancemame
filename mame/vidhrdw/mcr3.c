@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Midway MCR-III system
-
-***************************************************************************/
+/*
+ * Midway MCR-III system
+ */
 
 #include "driver.h"
 #include "artwork.h"
 #include "mcr.h"
 
 
-
-/*************************************
- *
- *  Global variables
- *
- *************************************/
 
 /* Spy Hunter hardware extras */
 UINT8 spyhunt_sprite_color_mask;
@@ -28,22 +20,10 @@ size_t spyhunt_alpharam_size;
 
 
 
-/*************************************
- *
- *  Local variables
- *
- *************************************/
-
 static tilemap *bg_tilemap;
 static tilemap *alpha_tilemap;
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_bg_tile_info(int tile_index)
 {
@@ -85,12 +65,6 @@ static void spyhunt_get_alpha_tile_info(int tile_index)
 
 
 
-/*************************************
- *
- *  Spy Hunter-specific palette init
- *
- *************************************/
-
 PALETTE_INIT( spyhunt )
 {
 	/* alpha colors are hard-coded */
@@ -101,12 +75,6 @@ PALETTE_INIT( spyhunt )
 }
 
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 VIDEO_START( mcr3 )
 {
@@ -151,12 +119,6 @@ VIDEO_START( spyhunt )
 
 
 
-/*************************************
- *
- *  Palette RAM writes
- *
- *************************************/
-
 WRITE8_HANDLER( mcr3_paletteram_w )
 {
 	int r, g, b;
@@ -178,12 +140,6 @@ WRITE8_HANDLER( mcr3_paletteram_w )
 }
 
 
-
-/*************************************
- *
- *  Video RAM writes
- *
- *************************************/
 
 WRITE8_HANDLER( mcr3_videoram_w )
 {
@@ -207,12 +163,6 @@ WRITE8_HANDLER( spyhunt_alpharam_w )
 
 
 
-/*************************************
- *
- *  Sprite update
- *
- *************************************/
-
 void mcr3_update_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int color_mask, int code_xor, int dx, int dy)
 {
 	int offs;
@@ -229,15 +179,14 @@ void mcr3_update_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int col
 			continue;
 
 /*
-    monoboard:
-        flags.d0 -> ICG0~ -> PCG0~/PCG2~/PCG4~/PCG6~ -> bit 4 of linebuffer
-        flags.d1 -> ICG1~ -> PCG1~/PCG3~/PCG5~/PCG7~ -> bit 5 of linebuffer
-        flags.d2 -> IPPR  -> PPR0 /PPR1 /PPR2 /PPR3  -> bit 6 of linebuffer
-        flags.d3 -> IRA15 ----------------------------> address line 15 of FG ROMs
-        flags.d4 -> HFLIP
-        flags.d5 -> VFLIP
-
-*/
+ * monoboard:
+ *     flags.d0 -> ICG0~ -> PCG0~/PCG2~/PCG4~/PCG6~ -> bit 4 of linebuffer
+ *     flags.d1 -> ICG1~ -> PCG1~/PCG3~/PCG5~/PCG7~ -> bit 5 of linebuffer
+ *     flags.d2 -> IPPR  -> PPR0 /PPR1 /PPR2 /PPR3  -> bit 6 of linebuffer
+ *     flags.d3 -> IRA15 ----------------------------> address line 15 of FG ROMs
+ *     flags.d4 -> HFLIP
+ *     flags.d5 -> VFLIP
+ */
 
 		/* extract the bits of information */
 		flags = spriteram[offs + 1];
@@ -253,8 +202,10 @@ void mcr3_update_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int col
 		sx += dx;
 		sy += dy;
 
-		/* sprites use color 0 for background pen and 8 for the 'under tile' pen.
-            The color 8 is used to cover over other sprites. */
+		/*
+		 * sprites use color 0 for background pen and 8 for the 'under tile' pen.
+		 *  The color 8 is used to cover over other sprites.
+		 */
 		if (!mcr_cocktail_flip)
 		{
 			/* first draw the sprite, visible */
@@ -279,12 +230,6 @@ void mcr3_update_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int col
 }
 
 
-
-/*************************************
- *
- *  Generic MCR3 redraw
- *
- *************************************/
 
 VIDEO_UPDATE( mcr3 )
 {

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -15,13 +11,11 @@ unsigned char *ambush_scrollram;
 unsigned char *ambush_colorbank;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  I'm not sure about the resistor value, I'm using the Galaxian ones.
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * I'm not sure about the resistor value, I'm using the Galaxian ones.
+ */
 PALETTE_INIT( ambush )
 {
 	int i;
@@ -51,14 +45,11 @@ PALETTE_INIT( ambush )
 }
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void draw_chars(mame_bitmap *bitmap, int priority)
 {
 	int offs, transparency;

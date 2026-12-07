@@ -1,26 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni,Aaron Giles
-/**********************************************************************************************
+/*
+ * streaming ADPCM driver
+ * by Aaron Giles
  *
- *   streaming ADPCM driver
- *   by Aaron Giles
+ * Library to transcode from an ADPCM source to raw PCM.
+ * Written by Buffoni Mirko in 08/06/97
+ * References: various sources and documents.
  *
- *   Library to transcode from an ADPCM source to raw PCM.
- *   Written by Buffoni Mirko in 08/06/97
- *   References: various sources and documents.
+ * HJB 08/31/98
+ * modified to use an automatically selected oversampling factor
+ * for the current Machine->sample_rate
  *
- *   HJB 08/31/98
- *   modified to use an automatically selected oversampling factor
- *   for the current Machine->sample_rate
+ * Mish 21/7/99
+ * Updated to allow multiple OKI chips with different sample rates
  *
- *   Mish 21/7/99
- *   Updated to allow multiple OKI chips with different sample rates
- *
- *   R. Belmont 31/10/2003
- *   Updated to allow a driver to use both MSM6295s and "raw" ADPCM voices (gcpinbal)
- *   Also added some error trapping for MAME_DEBUG builds
- *
- **********************************************************************************************/
+ * R. Belmont 31/10/2003
+ * Updated to allow a driver to use both MSM6295s and "raw" ADPCM voices (gcpinbal)
+ * Also added some error trapping for MAME_DEBUG builds
+ */
 
 
 #include <math.h>
@@ -57,12 +55,9 @@ struct okim6295
 	sound_stream *stream;	/* which stream are we playing on? */
 };
 
-/**********************************************************************************************
-
-     voice_is_playing -- check if a voice is still playing
-
-***********************************************************************************************/
-
+/**
+ * Check if a voice is still playing
+ */
 static int voice_is_playing(struct ADPCMVoice *voice)
 {
 	/* the status is derived from the emulated time and not from the samples generated */
@@ -94,12 +89,9 @@ const struct OKIM6295interface okim6295_interface_region_3 = { REGION_SOUND3 };
 const struct OKIM6295interface okim6295_interface_region_4 = { REGION_SOUND4 };
 
 
-/**********************************************************************************************
-
-     compute_tables -- compute the difference tables
-
-***********************************************************************************************/
-
+/**
+ * Compute the difference tables
+ */
 static void compute_tables(void)
 {
 	/* nibble to bit map */
@@ -147,12 +139,9 @@ static void compute_tables(void)
 
 
 
-/**********************************************************************************************
-
-     reset_adpcm -- reset the ADPCM stream
-
-***********************************************************************************************/
-
+/**
+ * Reset the ADPCM stream
+ */
 void reset_adpcm(struct adpcm_state *state)
 {
 	/* make sure we have our tables */
@@ -166,12 +155,9 @@ void reset_adpcm(struct adpcm_state *state)
 
 
 
-/**********************************************************************************************
-
-     clock_adpcm -- clock the next ADPCM byte
-
-***********************************************************************************************/
-
+/**
+ * Clock the next ADPCM byte
+ */
 INT16 clock_adpcm(struct adpcm_state *state, UINT8 nibble)
 {
 	state->signal += diff_lookup[state->step * 16 + (nibble & 15)];
@@ -195,12 +181,9 @@ INT16 clock_adpcm(struct adpcm_state *state, UINT8 nibble)
 
 
 
-/**********************************************************************************************
-
-     generate_adpcm -- general ADPCM decoding routine
-
-***********************************************************************************************/
-
+/**
+ * General ADPCM decoding routine
+ */
 static void generate_adpcm(struct okim6295 *chip, struct ADPCMVoice *voice, INT16 *buffer, int samples)
 {
 	/* if this voice is active */
@@ -239,31 +222,26 @@ static void generate_adpcm(struct okim6295 *chip, struct ADPCMVoice *voice, INT1
 
 
 
-/**********************************************************************************************
+/*
+ * OKIM 6295 ADPCM chip:
  *
- *  OKIM 6295 ADPCM chip:
+ * Command bytes are sent:
  *
- *  Command bytes are sent:
+ *     1xxx xxxx = start of 2-byte command sequence, xxxxxxx is the sample number to trigger
+ *     abcd vvvv = second half of command; one of the abcd bits is set to indicate which voice
+ *                 the v bits seem to be volumed
  *
- *      1xxx xxxx = start of 2-byte command sequence, xxxxxxx is the sample number to trigger
- *      abcd vvvv = second half of command; one of the abcd bits is set to indicate which voice
- *                  the v bits seem to be volumed
+ *     0abc d000 = stop playing; one or more of the abcd bits is set to indicate which voice(s)
  *
- *      0abc d000 = stop playing; one or more of the abcd bits is set to indicate which voice(s)
+ * Status is read:
  *
- *  Status is read:
- *
- *      ???? abcd = one bit per voice, set to 0 if nothing is playing, or 1 if it is active
- *
-***********************************************************************************************/
+ *     ???? abcd = one bit per voice, set to 0 if nothing is playing, or 1 if it is active
+ */
 
 
-/**********************************************************************************************
-
-     okim6295_update -- update the sound chip so that it is in sync with CPU execution
-
-***********************************************************************************************/
-
+/**
+ * Update the sound chip so that it is in sync with CPU execution
+ */
 static void okim6295_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int samples)
 {
 	struct okim6295 *chip = param;
@@ -294,12 +272,6 @@ static void okim6295_update(void *param, stream_sample_t **inputs, stream_sample
 }
 
 
-
-/**********************************************************************************************
-
-     state save support for MAME
-
-***********************************************************************************************/
 
 static void adpcm_state_save_register(struct ADPCMVoice *voice, int i)
 {
@@ -332,12 +304,9 @@ static void okim6295_state_save_register(struct okim6295 *info, int sndindex)
 
 
 
-/**********************************************************************************************
-
-     OKIM6295_start -- start emulation of an OKIM6295-compatible chip
-
-***********************************************************************************************/
-
+/**
+ * OKIM6295_start -- start emulation of an OKIM6295-compatible chip
+ */
 static void *okim6295_start(int sndindex, int clock, const void *config)
 {
 	const struct OKIM6295interface *intf = config;
@@ -373,12 +342,9 @@ static void *okim6295_start(int sndindex, int clock, const void *config)
 
 
 
-/**********************************************************************************************
-
-     OKIM6295_stop -- stop emulation of an OKIM6295-compatible chip
-
-***********************************************************************************************/
-
+/**
+ * OKIM6295_stop -- stop emulation of an OKIM6295-compatible chip
+ */
 static void okim6295_reset(void *chip)
 {
 	struct okim6295 *info = chip;
@@ -391,12 +357,9 @@ static void okim6295_reset(void *chip)
 
 
 
-/**********************************************************************************************
-
-     OKIM6295_set_bank_base -- set the base of the bank for a given voice on a given chip
-
-***********************************************************************************************/
-
+/**
+ * Set the base of the bank for a given voice on a given chip
+ */
 void OKIM6295_set_bank_base(int which, int base)
 {
 	struct okim6295 *info = sndti_token(SOUND_OKIM6295, which);
@@ -406,12 +369,9 @@ void OKIM6295_set_bank_base(int which, int base)
 
 
 
-/**********************************************************************************************
-
-     OKIM6295_set_frequency -- dynamically adjusts the frequency of a given ADPCM voice
-
-***********************************************************************************************/
-
+/**
+ * Dynamically adjusts the frequency of a given ADPCM voice
+ */
 void OKIM6295_set_frequency(int which, int frequency)
 {
 	struct okim6295 *info = sndti_token(SOUND_OKIM6295, which);
@@ -420,12 +380,9 @@ void OKIM6295_set_frequency(int which, int frequency)
 }
 
 
-/**********************************************************************************************
-
-     OKIM6295_status_r -- read the status port of an OKIM6295-compatible chip
-
-***********************************************************************************************/
-
+/**
+ * Read the status port of an OKIM6295-compatible chip
+ */
 static int OKIM6295_status_r(int num)
 {
 	struct okim6295 *info = sndti_token(SOUND_OKIM6295, num);
@@ -449,12 +406,9 @@ static int OKIM6295_status_r(int num)
 
 
 
-/**********************************************************************************************
-
-     OKIM6295_data_w -- write to the data port of an OKIM6295-compatible chip
-
-***********************************************************************************************/
-
+/**
+ * Write to the data port of an OKIM6295-compatible chip
+ */
 static void OKIM6295_data_w(int num, int data)
 {
 	struct okim6295 *info = sndti_token(SOUND_OKIM6295, num);
@@ -542,13 +496,9 @@ static void OKIM6295_data_w(int num, int data)
 
 
 
-/**********************************************************************************************
-
-     OKIM6295_status_0_r -- generic status read functions
-     OKIM6295_status_1_r
-
-***********************************************************************************************/
-
+/**
+ * Generic status read functions OKIM6295_status_1_r
+ */
 READ8_HANDLER( OKIM6295_status_0_r )
 {
 	return OKIM6295_status_r(0);
@@ -602,13 +552,9 @@ READ16_HANDLER( OKIM6295_status_2_msb_r )
 
 
 
-/**********************************************************************************************
-
-     OKIM6295_data_0_w -- generic data write functions
-     OKIM6295_data_1_w
-
-***********************************************************************************************/
-
+/**
+ * Generic data write functions OKIM6295_data_1_w
+ */
 WRITE8_HANDLER( OKIM6295_data_0_w )
 {
 	OKIM6295_data_w(0, data);
@@ -668,10 +614,6 @@ WRITE16_HANDLER( OKIM6295_data_2_msb_w )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void okim6295_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -685,15 +627,15 @@ void okim6295_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = okim6295_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = okim6295_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							info->reset = okim6295_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "OKI6295";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "OKI ADPCM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

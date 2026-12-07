@@ -1,29 +1,25 @@
 // license:BSD-3-Clause
 // copyright-holders:Richard Davies
-/***************************************************************************
-
-Phoenix hardware games
-
-driver by Richard Davies
-
-Note:
-    The discrete sound part of Phoenix requires a sample rate of at least 44100.
-    This is because the frequencies are so high, that some sounds will be
-    missed at a lower sample rate.
-
-    pleiads is using another sound driver, sndhrdw\pleiads.c
- Andrew Scott (ascott@utkux.utcc.utk.edu)
-
-
-To Do:
-
-
-Pleiads:
-
-- Palette banking.  Controlled by 3 custom chips marked T-X, T-Y and T-Z.
-  These chips are reponsible for the protection as well.
-
-***************************************************************************/
+/*
+ * Phoenix hardware games
+ *
+ * driver by Richard Davies
+ *
+ * Note:
+ *     The discrete sound part of Phoenix requires a sample rate of at least 44100.
+ *     This is because the frequencies are so high, that some sounds will be
+ *     missed at a lower sample rate.
+ *
+ *     pleiads is using another sound driver, sndhrdw\pleiads.c
+ *  Andrew Scott (ascott@utkux.utcc.utk.edu)
+ *
+ * To Do:
+ *
+ * Pleiads:
+ *
+ * - Palette banking.  Controlled by 3 custom chips marked T-X, T-Y and T-Z.
+ *   These chips are reponsible for the protection as well.
+ */
 
 #include "driver.h"
 #include "sound/tms36xx.h"
@@ -479,7 +475,7 @@ INPUT_PORTS_START( pleiadce )
 	PORT_DIPSETTING(	0x00, "7K 70K" )
 	PORT_DIPSETTING(	0x04, "8K 80K" )
 	PORT_DIPSETTING(	0x08, "9K 90K" )
-  /*PORT_DIPSETTING(    0x0c, "INVALID" )   Sets bonus to A000 */
+  /* PORT_DIPSETTING(    0x0c, "INVALID" )   Sets bonus to A000 */
 	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(	0x10, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( 1C_1C ) )
@@ -634,11 +630,11 @@ static struct TMS36XXinterface pleiads_tms36xx_interface =
 {
 	TMS3615,	/* TMS36xx subtype(s) */
 	/*
-     * Decay times of the voices; NOTE: it's unknown if
-     * the the TMS3615 mixes more than one voice internally.
-     * A wav taken from Pop Flamer sounds like there
-     * are at least no 'odd' harmonics (5 1/3' and 2 2/3')
-     */
+	 * Decay times of the voices; NOTE: it's unknown if
+	 * the the TMS3615 mixes more than one voice internally.
+	 * A wav taken from Pop Flamer sounds like there
+	 * are at least no 'odd' harmonics (5 1/3' and 2 2/3')
+	 */
 	{0.33,0.33,0,0.33,0,0.33}
 };
 
@@ -768,12 +764,6 @@ static MACHINE_DRIVER_START( condor )
 	MDRV_CPU_REPLACE("main", Z80, 11000000/4)	/* 2.75 MHz??? */
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( phoenix )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -1188,7 +1178,7 @@ GAME( 1980, phoenixt, phoenix, phoenix,  phoenixt, 0,        ROT90, "Amstar (Tai
 GAME( 1980, phoenix3, phoenix, phoenix,  phoenix3, 0,        ROT90, "bootleg (T.P.N.)", "Phoenix (T.P.N. bootleg)", 0 )
 GAME( 1981, phoenixc, phoenix, phoenix,  phoenixt, 0,        ROT90, "bootleg? (Irecsa / G.G.I. Corporation)", "Phoenix (Irecsa / G.G.I. Corporation)", 0 )
 GAME( 1981, condor,   phoenix, condor,   condor,   condor,   ROT90, "bootleg (Sidam)", "Condor (Sidam bootleg of Phoenix)", 0 )
-// the following 2 were common bootlegs in england & france respectively
+/* the following 2 were common bootlegs in england & france respectively */
 GAME( 1980, falcon,   phoenix, phoenix,  phoenixt, 0,        ROT90, "bootleg", "Falcon (bootleg of Phoenix) (8085A CPU)", 0 )
 GAME( 1980, vautour,  phoenix, phoenix,  phoenixt, 0,        ROT90, "bootleg (Jeutel)", "Vautour (bootleg of Phoenix) (8085A CPU)", 0 )
 GAME( 1980, vautourz, phoenix, condor,   condor,   condor,   ROT90, "bootleg", "Vautour (bootleg of Phoenix) (Z80 CPU)", 0 )

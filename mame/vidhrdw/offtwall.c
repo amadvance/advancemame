@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari "Round" hardware
-
-****************************************************************************/
+/*
+ * Atari "Round" hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
 #include "offtwall.h"
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_playfield_tile_info(int tile_index)
 {
@@ -28,12 +20,6 @@ static void get_playfield_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( offtwall )
 {
@@ -87,12 +73,6 @@ VIDEO_START( offtwall )
 
 
 
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
-
 VIDEO_UPDATE( offtwall )
 {
 	struct atarimo_rect_list rectlist;
@@ -112,8 +92,7 @@ VIDEO_UPDATE( offtwall )
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
 				if (mo[x])
 				{
-					/* not yet verified
-                    */
+					/* not yet verified */
 					pf[x] = mo[x];
 
 					/* erase behind ourselves */

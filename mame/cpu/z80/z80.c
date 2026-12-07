@@ -1,81 +1,82 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/* ex: set tabstop=4 noexpandtab: */
-/*****************************************************************************
+/*
+ * ex: set tabstop=4 noexpandtab:
+ */
+/*
+ * z80.c
+ * Portable Z80 emulator V3.5
  *
- *   z80.c
- *   Portable Z80 emulator V3.5
+ * Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
  *
- *   Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
- *
- *   Changes in 3.6
- *   - Got rid of the code that would inexactly emulate a Z80, i.e. removed
- *     all the #if Z80_EXACT #else branches.
- *   - Removed leading underscores from local register name shortcuts as
- *     this violates the C99 standard.
- *   - Renamed the registers inside the Z80 context to lower case to avoid
- *     ambiguities (shortcuts would have had the same names as the fields
- *     of the structure).
- *   Changes in 3.5
- *   - Implemented OTIR, INIR, etc. without look-up table for PF flag.
- *     [Ramsoft, Sean Young]
- *   Changes in 3.4
- *   - Removed Z80-MSX specific code as it's not needed any more.
- *   - Implemented DAA without look-up table [Ramsoft, Sean Young]
- *   Changes in 3.3
- *   - Fixed undocumented flags XF & YF in the non-asm versions of CP,
- *     and all the 16 bit arithmetic instructions. [Sean Young]
- *   Changes in 3.2
- *   - Fixed undocumented flags XF & YF of RRCA, and CF and HF of
- *     INI/IND/OUTI/OUTD/INIR/INDR/OTIR/OTDR [Sean Young]
- *   Changes in 3.1
- *   - removed the REPEAT_AT_ONCE execution of LDIR/CPIR etc. opcodes
- *     for readabilities sake and because the implementation was buggy
- *     (and I was not able to find the difference)
- *   Changes in 3.0
- *   - 'finished' switch to dynamically overrideable cycle count tables
- *   Changes in 2.9:
- *   - added methods to access and override the cycle count tables
- *   - fixed handling and timing of multiple DD/FD prefixed opcodes
- *   Changes in 2.8:
- *   - OUTI/OUTD/OTIR/OTDR also pre-decrement the B register now.
- *     This was wrong because of a bug fix on the wrong side
- *     (astrocade sound driver).
- *   Changes in 2.7:
- *    - removed z80_vm specific code, it's not needed (and never was).
- *   Changes in 2.6:
- *    - BUSY_LOOP_HACKS needed to call change_pc() earlier, before
- *      checking the opcodes at the new address, because otherwise they
- *      might access the old (wrong or even NULL) banked memory region.
- *      Thanks to Sean Young for finding this nasty bug.
- *   Changes in 2.5:
- *    - Burning cycles always adjusts the ICount by a multiple of 4.
- *    - In REPEAT_AT_ONCE cases the R register wasn't incremented twice
- *      per repetition as it should have been. Those repeated opcodes
- *      could also underflow the ICount.
- *    - Simplified TIME_LOOP_HACKS for BC and added two more for DE + HL
- *      timing loops. I think those hacks weren't endian safe before too.
- *   Changes in 2.4:
- *    - z80_reset zaps the entire context, sets IX and IY to 0xffff(!) and
- *      sets the Z flag. With these changes the Tehkan World Cup driver
- *      _seems_ to work again.
- *   Changes in 2.3:
- *    - External termination of the execution loop calls z80_burn() and
- *      z80_vm_burn() to burn an amount of cycles (R adjustment)
- *    - Shortcuts which burn CPU cycles (BUSY_LOOP_HACKS and TIME_LOOP_HACKS)
- *      now also adjust the R register depending on the skipped opcodes.
- *   Changes in 2.2:
- *    - Fixed bugs in CPL, SCF and CCF instructions flag handling.
- *    - Changed variable EA and ARG16() function to UINT32; this
- *      produces slightly more efficient code.
- *    - The DD/FD XY CB opcodes where XY is 40-7F and Y is not 6/E
- *      are changed to calls to the X6/XE opcodes to reduce object size.
- *      They're hardly ever used so this should not yield a speed penalty.
- *   New in 2.0:
- *    - Optional more exact Z80 emulation (#define Z80_EXACT 1) according
- *      to a detailed description by Sean Young which can be found at:
- *      http://www.msxnet.org/tech/z80-documented.pdf
- *****************************************************************************/
+ * Changes in 3.6
+ * - Got rid of the code that would inexactly emulate a Z80, i.e. removed
+ *   all the #if Z80_EXACT #else branches.
+ * - Removed leading underscores from local register name shortcuts as
+ *   this violates the C99 standard.
+ * - Renamed the registers inside the Z80 context to lower case to avoid
+ *   ambiguities (shortcuts would have had the same names as the fields
+ *   of the structure).
+ * Changes in 3.5
+ * - Implemented OTIR, INIR, etc. without look-up table for PF flag.
+ *   [Ramsoft, Sean Young]
+ * Changes in 3.4
+ * - Removed Z80-MSX specific code as it's not needed any more.
+ * - Implemented DAA without look-up table [Ramsoft, Sean Young]
+ * Changes in 3.3
+ * - Fixed undocumented flags XF & YF in the non-asm versions of CP,
+ *   and all the 16 bit arithmetic instructions. [Sean Young]
+ * Changes in 3.2
+ * - Fixed undocumented flags XF & YF of RRCA, and CF and HF of
+ *   INI/IND/OUTI/OUTD/INIR/INDR/OTIR/OTDR [Sean Young]
+ * Changes in 3.1
+ * - removed the REPEAT_AT_ONCE execution of LDIR/CPIR etc. opcodes
+ *   for readabilities sake and because the implementation was buggy
+ *   (and I was not able to find the difference)
+ * Changes in 3.0
+ * - 'finished' switch to dynamically overrideable cycle count tables
+ * Changes in 2.9:
+ * - added methods to access and override the cycle count tables
+ * - fixed handling and timing of multiple DD/FD prefixed opcodes
+ * Changes in 2.8:
+ * - OUTI/OUTD/OTIR/OTDR also pre-decrement the B register now.
+ *   This was wrong because of a bug fix on the wrong side
+ *   (astrocade sound driver).
+ * Changes in 2.7:
+ *  - removed z80_vm specific code, it's not needed (and never was).
+ * Changes in 2.6:
+ *  - BUSY_LOOP_HACKS needed to call change_pc() earlier, before
+ *    checking the opcodes at the new address, because otherwise they
+ *    might access the old (wrong or even NULL) banked memory region.
+ *    Thanks to Sean Young for finding this nasty bug.
+ * Changes in 2.5:
+ *  - Burning cycles always adjusts the ICount by a multiple of 4.
+ *  - In REPEAT_AT_ONCE cases the R register wasn't incremented twice
+ *    per repetition as it should have been. Those repeated opcodes
+ *    could also underflow the ICount.
+ *  - Simplified TIME_LOOP_HACKS for BC and added two more for DE + HL
+ *    timing loops. I think those hacks weren't endian safe before too.
+ * Changes in 2.4:
+ *  - z80_reset zaps the entire context, sets IX and IY to 0xffff(!) and
+ *    sets the Z flag. With these changes the Tehkan World Cup driver
+ *    _seems_ to work again.
+ * Changes in 2.3:
+ *  - External termination of the execution loop calls z80_burn() and
+ *    z80_vm_burn() to burn an amount of cycles (R adjustment)
+ *  - Shortcuts which burn CPU cycles (BUSY_LOOP_HACKS and TIME_LOOP_HACKS)
+ *    now also adjust the R register depending on the skipped opcodes.
+ * Changes in 2.2:
+ *  - Fixed bugs in CPL, SCF and CCF instructions flag handling.
+ *  - Changed variable EA and ARG16() function to UINT32; this
+ *    produces slightly more efficient code.
+ *  - The DD/FD XY CB opcodes where XY is 40-7F and Y is not 6/E
+ *    are changed to calls to the X6/XE opcodes to reduce object size.
+ *    They're hardly ever used so this should not yield a speed penalty.
+ * New in 2.0:
+ *  - Optional more exact Z80 emulation (#define Z80_EXACT 1) according
+ *    to a detailed description by Sean Young which can be found at:
+ *    http://www.msxnet.org/tech/z80-documented.pdf
+ */
 
 #include "debugger.h"
 #include "z80.h"
@@ -100,9 +101,11 @@
 /* on JP and JR opcodes check for tight loops */
 #define BUSY_LOOP_HACKS		1
 
-/* Shortcuts for DEC rr / LD A,r / OR r / JR NZ or JP NZ delay loops.
-   Observed in Arabian (BC/JR), Athena and Galivan (DE/JR), HAL21 (DE/JR,
-   HL/JR), ASO (DE/JP, HL/JP), and Big Event Golf (HL/JP). */
+/*
+ * Shortcuts for DEC rr / LD A,r / OR r / JR NZ or JP NZ delay loops.
+ * Observed in Arabian (BC/JR), Athena and Galivan (DE/JR), HAL21 (DE/JR,
+ * HL/JR), ASO (DE/JP, HL/JP), and Big Event Golf (HL/JP).
+ */
 /* MESS retains instruction-by-instruction delay loops for peripheral timing. */
 #ifdef MESS
 #define TIME_LOOP_HACKS		0
@@ -129,10 +132,10 @@ static UINT8 z80_win_layout[] = {
 	 0,23,80, 1,	/* command line window (bottom rows) */
 };
 
-/****************************************************************************/
-/* The Z80 registers. HALT is set to 1 when the CPU is halted, the refresh  */
-/* register is calculated as follows: refresh=(Z80.r&127)|(Z80.r2&128)      */
-/****************************************************************************/
+/*
+ * The Z80 registers. HALT is set to 1 when the CPU is halted, the refresh
+ * register is calculated as follows: refresh=(Z80.r&127)|(Z80.r2&128)
+ */
 typedef struct
 {
 	PAIR	prvpc,pc,sp,af,bc,de,hl,ix,iy;
@@ -445,10 +448,10 @@ PROTOTYPES(Z80ed,ed);
 PROTOTYPES(Z80fd,fd);
 PROTOTYPES(Z80xycb,xycb);
 
-/****************************************************************************/
-/* Burn an odd amount of cycles, that is instructions taking something      */
-/* different from 4 T-states per opcode (and R increment)                   */
-/****************************************************************************/
+/**
+ * Burn an odd amount of cycles, that is instructions taking something
+ * different from 4 T-states per opcode (and R increment)
+ */
 INLINE void BURNODD(int cycles, int opcodes, int cyclesum)
 {
 	if( cycles > 0 )
@@ -458,19 +461,11 @@ INLINE void BURNODD(int cycles, int opcodes, int cyclesum)
 	}
 }
 
-/***************************************************************
- * define an opcode function
- ***************************************************************/
 #define OP(prefix,opcode)  INLINE void prefix##_##opcode(void)
 
-/***************************************************************
- * adjust cycle count by n T-states
- ***************************************************************/
 #define CC(prefix,opcode) z80_ICount -= cc[Z80_TABLE_##prefix][opcode]
 
-/***************************************************************
- * execute an opcode
- ***************************************************************/
+/* execute an opcode */
 #define EXEC(prefix,opcode)										\
 {																\
 	unsigned op = opcode;										\
@@ -556,9 +551,7 @@ INLINE void BURNODD(int cycles, int opcodes, int cyclesum)
 #endif
 
 
-/***************************************************************
- * Enter HALT state; write 1 to fake port on first execution
- ***************************************************************/
+/* Enter HALT state; write 1 to fake port on first execution */
 #define ENTER_HALT {											\
 	PC--;														\
 	HALT = 1;													\
@@ -566,9 +559,6 @@ INLINE void BURNODD(int cycles, int opcodes, int cyclesum)
 		z80_burn( z80_ICount );									\
 }
 
-/***************************************************************
- * Leave HALT state; write 0 to fake port
- ***************************************************************/
 #define LEAVE_HALT {											\
 	if( HALT )													\
 	{															\
@@ -577,49 +567,39 @@ INLINE void BURNODD(int cycles, int opcodes, int cyclesum)
 	}															\
 }
 
-/***************************************************************
- * Input a byte from given I/O port
- ***************************************************************/
 #define IN(port)   ((UINT8)io_read_byte_8(port))
 
-/***************************************************************
- * Output a byte to given I/O port
- ***************************************************************/
 #define OUT(port,value) io_write_byte_8(port,value)
 
-/***************************************************************
- * Read a byte from given memory location
- ***************************************************************/
+/* Read a byte from given memory location */
 #define RM(addr) (UINT8)program_read_byte_8(addr)
 
-/***************************************************************
+/**
  * Read a word from given memory location
- ***************************************************************/
+ */
 INLINE void RM16( UINT32 addr, PAIR *r )
 {
 	r->b.l = RM(addr);
 	r->b.h = RM((addr+1)&0xffff);
 }
 
-/***************************************************************
- * Write a byte to given memory location
- ***************************************************************/
+/* Write a byte to given memory location */
 #define WM(addr,value) program_write_byte_8(addr,value)
 
-/***************************************************************
+/**
  * Write a word to given memory location
- ***************************************************************/
+ */
 INLINE void WM16( UINT32 addr, PAIR *r )
 {
 	WM(addr,r->b.l);
 	WM((addr+1)&0xffff,r->b.h);
 }
 
-/***************************************************************
+/**
  * ROP() is identical to RM() except it is used for
  * reading opcodes. In case of system with memory mapped I/O,
  * this function can be used to greatly speed up emulation
- ***************************************************************/
+ */
 INLINE UINT8 ROP(void)
 {
 	unsigned pc = PCD;
@@ -627,12 +607,12 @@ INLINE UINT8 ROP(void)
 	return cpu_readop(pc);
 }
 
-/****************************************************************
+/**
  * ARG() is identical to ROP() except it is used
  * for reading opcode arguments. This difference can be used to
  * support systems that use different encoding mechanisms for
  * opcodes and opcode arguments
- ***************************************************************/
+ */
 INLINE UINT8 ARG(void)
 {
 	unsigned pc = PCD;
@@ -647,26 +627,17 @@ INLINE UINT32 ARG16(void)
 	return cpu_readop_arg(pc) | (cpu_readop_arg((pc+1)&0xffff) << 8);
 }
 
-/***************************************************************
+/*
  * Calculate the effective address EA of an opcode using
  * IX+offset resp. IY+offset addressing.
- ***************************************************************/
+ */
 #define EAX EA = (UINT32)(UINT16)(IX + (INT8)ARG())
 #define EAY EA = (UINT32)(UINT16)(IY + (INT8)ARG())
 
-/***************************************************************
- * POP
- ***************************************************************/
 #define POP(DR) do { RM16( SPD, &Z80.DR ); SP += 2; } while (0)
 
-/***************************************************************
- * PUSH
- ***************************************************************/
 #define PUSH(SR) do { SP -= 2; WM16( SPD, &Z80.SR ); } while (0)
 
-/***************************************************************
- * JP
- ***************************************************************/
 #if BUSY_LOOP_HACKS
 #define JP {													\
 	unsigned oldpc = PCD-1;										\
@@ -708,10 +679,6 @@ INLINE UINT32 ARG16(void)
 }
 #endif
 
-/***************************************************************
- * JP_COND
- ***************************************************************/
-
 #define JP_COND(cond)											\
 	if( cond )													\
 	{															\
@@ -723,9 +690,6 @@ INLINE UINT32 ARG16(void)
 		PC += 2;												\
 	}
 
-/***************************************************************
- * JR
- ***************************************************************/
 #define JR()													\
 {																\
 	unsigned oldpc = PCD-1;										\
@@ -762,9 +726,6 @@ INLINE UINT32 ARG16(void)
 	}															\
 }
 
-/***************************************************************
- * JR_COND
- ***************************************************************/
 #define JR_COND(cond,opcode)									\
 	if( cond )													\
 	{															\
@@ -775,18 +736,13 @@ INLINE UINT32 ARG16(void)
 	}															\
 	else PC++;													\
 
-/***************************************************************
- * CALL
- ***************************************************************/
+/* CALL */
 #define CALL()													\
 	EA = ARG16();												\
 	PUSH( pc );													\
 	PCD = EA;													\
 	change_pc(PCD)
 
-/***************************************************************
- * CALL_COND
- ***************************************************************/
 #define CALL_COND(cond,opcode)									\
 	if( cond )													\
 	{															\
@@ -801,9 +757,6 @@ INLINE UINT32 ARG16(void)
 		PC+=2;													\
 	}
 
-/***************************************************************
- * RET_COND
- ***************************************************************/
 #define RET_COND(cond,opcode)									\
 	if( cond )													\
 	{															\
@@ -812,9 +765,6 @@ INLINE UINT32 ARG16(void)
 		CC(ex,opcode);											\
 	}
 
-/***************************************************************
- * RETN
- ***************************************************************/
 #define RETN	{												\
 	LOG(("Z80 #%d RETN IFF1:%d IFF2:%d\n", cpu_getactivecpu(), IFF1, IFF2)); \
 	POP( pc );													\
@@ -832,9 +782,6 @@ INLINE UINT32 ARG16(void)
 	else IFF1 = IFF2;											\
 }
 
-/***************************************************************
- * RETI
- ***************************************************************/
 #define RETI	{												\
 	POP( pc );													\
 	change_pc(PCD);												\
@@ -844,48 +791,30 @@ INLINE UINT32 ARG16(void)
 		z80daisy_call_reti_device(Z80.daisy);					\
 }
 
-/***************************************************************
- * LD   R,A
- ***************************************************************/
 #define LD_R_A {												\
 	R = A;														\
 	R2 = A & 0x80;				/* keep bit 7 of R */			\
 }
 
-/***************************************************************
- * LD   A,R
- ***************************************************************/
 #define LD_A_R {												\
 	A = (R & 0x7f) | R2;										\
 	F = (F & CF) | SZ[A] | ( IFF2 << 2 );						\
 }
 
-/***************************************************************
- * LD   I,A
- ***************************************************************/
 #define LD_I_A {												\
 	I = A;														\
 }
 
-/***************************************************************
- * LD   A,I
- ***************************************************************/
 #define LD_A_I {												\
 	A = I;														\
 	F = (F & CF) | SZ[A] | ( IFF2 << 2 );						\
 }
 
-/***************************************************************
- * RST
- ***************************************************************/
 #define RST(addr)												\
 	PUSH( pc );													\
 	PCD = addr;													\
 	change_pc(PCD)
 
-/***************************************************************
- * INC  r8
- ***************************************************************/
 INLINE UINT8 INC(UINT8 value)
 {
 	UINT8 res = value + 1;
@@ -893,9 +822,6 @@ INLINE UINT8 INC(UINT8 value)
 	return (UINT8)res;
 }
 
-/***************************************************************
- * DEC  r8
- ***************************************************************/
 INLINE UINT8 DEC(UINT8 value)
 {
 	UINT8 res = value - 1;
@@ -903,24 +829,15 @@ INLINE UINT8 DEC(UINT8 value)
 	return res;
 }
 
-/***************************************************************
- * RLCA
- ***************************************************************/
 #define RLCA													\
 	A = (A << 1) | (A >> 7);									\
 	F = (F & (SF | ZF | PF)) | (A & (YF | XF | CF))
 
-/***************************************************************
- * RRCA
- ***************************************************************/
 #define RRCA													\
 	F = (F & (SF | ZF | PF)) | (A & CF);						\
 	A = (A >> 1) | (A << 7);									\
 	F |= (A & (YF | XF) )
 
-/***************************************************************
- * RLA
- ***************************************************************/
 #define RLA {													\
 	UINT8 res = (A << 1) | (F & CF);							\
 	UINT8 c = (A & 0x80) ? CF : 0;								\
@@ -928,9 +845,6 @@ INLINE UINT8 DEC(UINT8 value)
 	A = res;													\
 }
 
-/***************************************************************
- * RRA
- ***************************************************************/
 #define RRA {													\
 	UINT8 res = (A >> 1) | (F << 7);							\
 	UINT8 c = (A & 0x01) ? CF : 0;								\
@@ -938,9 +852,6 @@ INLINE UINT8 DEC(UINT8 value)
 	A = res;													\
 }
 
-/***************************************************************
- * RRD
- ***************************************************************/
 #define RRD {													\
 	UINT8 n = RM(HL);											\
 	WM( HL, (n >> 4) | (A << 4) );								\
@@ -948,9 +859,6 @@ INLINE UINT8 DEC(UINT8 value)
 	F = (F & CF) | SZP[A];										\
 }
 
-/***************************************************************
- * RLD
- ***************************************************************/
 #define RLD {													\
 	UINT8 n = RM(HL);											\
 	WM( HL, (n << 4) | (A & 0x0f) );							\
@@ -958,9 +866,7 @@ INLINE UINT8 DEC(UINT8 value)
 	F = (F & CF) | SZP[A];										\
 }
 
-/***************************************************************
- * ADD  A,n
- ***************************************************************/
+/* ADD  A,n */
 #ifdef X86_ASM
 #define ADD(value)												\
  asm (															\
@@ -999,9 +905,6 @@ INLINE UINT8 DEC(UINT8 value)
 #endif
 #endif
 
-/***************************************************************
- * ADC  A,n
- ***************************************************************/
 #ifdef X86_ASM
 #define ADC(value)												\
  asm (															\
@@ -1041,9 +944,6 @@ INLINE UINT8 DEC(UINT8 value)
 #endif
 #endif
 
-/***************************************************************
- * SUB  n
- ***************************************************************/
 #ifdef X86_ASM
 #define SUB(value)												\
  asm (															\
@@ -1083,9 +983,6 @@ INLINE UINT8 DEC(UINT8 value)
 #endif
 #endif
 
-/***************************************************************
- * SBC  A,n
- ***************************************************************/
 #ifdef X86_ASM
 #define SBC(value)												\
  asm (															\
@@ -1126,18 +1023,12 @@ INLINE UINT8 DEC(UINT8 value)
 #endif
 #endif
 
-/***************************************************************
- * NEG
- ***************************************************************/
 #define NEG {													\
 	UINT8 value = A;											\
 	A = 0;														\
 	SUB(value);													\
 }
 
-/***************************************************************
- * DAA
- ***************************************************************/
 #define DAA {													\
 	UINT8 cf, nf, hf, lo, hi, diff;								\
 	cf = F & CF;												\
@@ -1176,30 +1067,18 @@ INLINE UINT8 DEC(UINT8 value)
 	if (nf ? hf && lo <= 5 : lo >= 10)	F |= HF;				\
 }
 
-/***************************************************************
- * AND  n
- ***************************************************************/
 #define AND(value)												\
 	A &= value;													\
 	F = SZP[A] | HF
 
-/***************************************************************
- * OR   n
- ***************************************************************/
 #define OR(value)												\
 	A |= value;													\
 	F = SZP[A]
 
-/***************************************************************
- * XOR  n
- ***************************************************************/
 #define XOR(value)												\
 	A ^= value;													\
 	F = SZP[A]
 
-/***************************************************************
- * CP   n
- ***************************************************************/
 #ifdef X86_ASM
 #define CP(value)												\
  asm (															\
@@ -1240,25 +1119,16 @@ INLINE UINT8 DEC(UINT8 value)
 #endif
 #endif
 
-/***************************************************************
- * EX   AF,AF'
- ***************************************************************/
 #define EX_AF {													\
 	PAIR tmp;													\
 	tmp = Z80.af; Z80.af = Z80.af2; Z80.af2 = tmp;				\
 }
 
-/***************************************************************
- * EX   DE,HL
- ***************************************************************/
 #define EX_DE_HL {												\
 	PAIR tmp;													\
 	tmp = Z80.de; Z80.de = Z80.hl; Z80.hl = tmp;				\
 }
 
-/***************************************************************
- * EXX
- ***************************************************************/
 #define EXX {													\
 	PAIR tmp;													\
 	tmp = Z80.bc; Z80.bc = Z80.bc2; Z80.bc2 = tmp;				\
@@ -1266,9 +1136,6 @@ INLINE UINT8 DEC(UINT8 value)
 	tmp = Z80.hl; Z80.hl = Z80.hl2; Z80.hl2 = tmp;				\
 }
 
-/***************************************************************
- * EX   (SP),r16
- ***************************************************************/
 #define EXSP(DR)												\
 {																\
 	PAIR tmp = { { 0, 0, 0, 0 } };								\
@@ -1278,9 +1145,6 @@ INLINE UINT8 DEC(UINT8 value)
 }
 
 
-/***************************************************************
- * ADD16
- ***************************************************************/
 #ifdef	X86_ASM
 #define ADD16(DR,SR)											\
  asm (															\
@@ -1307,9 +1171,6 @@ INLINE UINT8 DEC(UINT8 value)
 }
 #endif
 
-/***************************************************************
- * ADC  r16,r16
- ***************************************************************/
 #ifdef	X86_ASM
 #define ADC16(Reg)												\
  asm (															\
@@ -1345,9 +1206,6 @@ INLINE UINT8 DEC(UINT8 value)
 }
 #endif
 
-/***************************************************************
- * SBC  r16,r16
- ***************************************************************/
 #ifdef	X86_ASM
 #define SBC16(Reg)												\
 asm (															\
@@ -1384,9 +1242,6 @@ asm (															\
 }
 #endif
 
-/***************************************************************
- * RLC  r8
- ***************************************************************/
 INLINE UINT8 RLC(UINT8 value)
 {
 	unsigned res = value;
@@ -1396,9 +1251,6 @@ INLINE UINT8 RLC(UINT8 value)
 	return res;
 }
 
-/***************************************************************
- * RRC  r8
- ***************************************************************/
 INLINE UINT8 RRC(UINT8 value)
 {
 	unsigned res = value;
@@ -1408,9 +1260,6 @@ INLINE UINT8 RRC(UINT8 value)
 	return res;
 }
 
-/***************************************************************
- * RL   r8
- ***************************************************************/
 INLINE UINT8 RL(UINT8 value)
 {
 	unsigned res = value;
@@ -1420,9 +1269,6 @@ INLINE UINT8 RL(UINT8 value)
 	return res;
 }
 
-/***************************************************************
- * RR   r8
- ***************************************************************/
 INLINE UINT8 RR(UINT8 value)
 {
 	unsigned res = value;
@@ -1432,9 +1278,6 @@ INLINE UINT8 RR(UINT8 value)
 	return res;
 }
 
-/***************************************************************
- * SLA  r8
- ***************************************************************/
 INLINE UINT8 SLA(UINT8 value)
 {
 	unsigned res = value;
@@ -1444,9 +1287,6 @@ INLINE UINT8 SLA(UINT8 value)
 	return res;
 }
 
-/***************************************************************
- * SRA  r8
- ***************************************************************/
 INLINE UINT8 SRA(UINT8 value)
 {
 	unsigned res = value;
@@ -1456,9 +1296,6 @@ INLINE UINT8 SRA(UINT8 value)
 	return res;
 }
 
-/***************************************************************
- * SLL  r8
- ***************************************************************/
 INLINE UINT8 SLL(UINT8 value)
 {
 	unsigned res = value;
@@ -1468,9 +1305,6 @@ INLINE UINT8 SLL(UINT8 value)
 	return res;
 }
 
-/***************************************************************
- * SRL  r8
- ***************************************************************/
 INLINE UINT8 SRL(UINT8 value)
 {
 	unsigned res = value;
@@ -1480,39 +1314,26 @@ INLINE UINT8 SRL(UINT8 value)
 	return res;
 }
 
-/***************************************************************
- * BIT  bit,r8
- ***************************************************************/
 #undef BIT
 #define BIT(bit,reg)											\
 	F = (F & CF) | HF | SZ_BIT[reg & (1<<bit)]
 
-/***************************************************************
- * BIT  bit,(IX/Y+o)
- ***************************************************************/
-
 #define BIT_XY(bit,reg)											\
 	F = (F & CF) | HF | (SZ_BIT[reg & (1<<bit)] & ~(YF|XF)) | ((EA>>8) & (YF|XF))
 
-/***************************************************************
- * RES  bit,r8
- ***************************************************************/
 INLINE UINT8 RES(UINT8 bit, UINT8 value)
 {
 	return value & ~(1<<bit);
 }
 
-/***************************************************************
+/**
  * SET  bit,r8
- ***************************************************************/
+ */
 INLINE UINT8 SET(UINT8 bit, UINT8 value)
 {
 	return value | (1<<bit);
 }
 
-/***************************************************************
- * LDI
- ***************************************************************/
 #define LDI {													\
 	UINT8 io = RM(HL);											\
 	WM( DE, io );												\
@@ -1523,9 +1344,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 	if( BC ) F |= VF;											\
 }
 
-/***************************************************************
- * CPI
- ***************************************************************/
 #define CPI {													\
 	UINT8 val = RM(HL);											\
 	UINT8 res = A - val;										\
@@ -1537,9 +1355,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 	if( BC ) F |= VF;											\
 }
 
-/***************************************************************
- * INI
- ***************************************************************/
 #define INI {													\
 	unsigned t;													\
 	UINT8 io = IN(BC);											\
@@ -1553,9 +1368,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 	F |= SZP[(UINT8)(t & 0x07) ^ B] & PF;						\
 }
 
-/***************************************************************
- * OUTI
- ***************************************************************/
 #define OUTI {													\
 	unsigned t;													\
 	UINT8 io = RM(HL);											\
@@ -1569,9 +1381,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 	F |= SZP[(UINT8)(t & 0x07) ^ B] & PF;						\
 }
 
-/***************************************************************
- * LDD
- ***************************************************************/
 #define LDD {													\
 	UINT8 io = RM(HL);											\
 	WM( DE, io );												\
@@ -1582,9 +1391,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 	if( BC ) F |= VF;											\
 }
 
-/***************************************************************
- * CPD
- ***************************************************************/
 #define CPD {													\
 	UINT8 val = RM(HL);											\
 	UINT8 res = A - val;										\
@@ -1596,9 +1402,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 	if( BC ) F |= VF;											\
 }
 
-/***************************************************************
- * IND
- ***************************************************************/
 #define IND {													\
 	unsigned t;													\
 	UINT8 io = IN(BC);											\
@@ -1612,9 +1415,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 	F |= SZP[(UINT8)(t & 0x07) ^ B] & PF;						\
 }
 
-/***************************************************************
- * OUTD
- ***************************************************************/
 #define OUTD {													\
 	unsigned t;													\
 	UINT8 io = RM(HL);											\
@@ -1628,9 +1428,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 	F |= SZP[(UINT8)(t & 0x07) ^ B] & PF;						\
 }
 
-/***************************************************************
- * LDIR
- ***************************************************************/
 #define LDIR													\
 	LDI;														\
 	if( BC )													\
@@ -1639,9 +1436,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 		CC(ex,0xb0);											\
 	}
 
-/***************************************************************
- * CPIR
- ***************************************************************/
 #define CPIR													\
 	CPI;														\
 	if( BC && !(F & ZF) )										\
@@ -1650,9 +1444,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 		CC(ex,0xb1);											\
 	}
 
-/***************************************************************
- * INIR
- ***************************************************************/
 #define INIR													\
 	INI;														\
 	if( B )														\
@@ -1661,9 +1452,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 		CC(ex,0xb2);											\
 	}
 
-/***************************************************************
- * OTIR
- ***************************************************************/
 #define OTIR													\
 	OUTI;														\
 	if( B )														\
@@ -1672,9 +1460,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 		CC(ex,0xb3);											\
 	}
 
-/***************************************************************
- * LDDR
- ***************************************************************/
 #define LDDR													\
 	LDD;														\
 	if( BC )													\
@@ -1683,9 +1468,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 		CC(ex,0xb8);											\
 	}
 
-/***************************************************************
- * CPDR
- ***************************************************************/
 #define CPDR													\
 	CPD;														\
 	if( BC && !(F & ZF) )										\
@@ -1694,9 +1476,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 		CC(ex,0xb9);											\
 	}
 
-/***************************************************************
- * INDR
- ***************************************************************/
 #define INDR													\
 	IND;														\
 	if( B )														\
@@ -1705,9 +1484,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 		CC(ex,0xba);											\
 	}
 
-/***************************************************************
- * OTDR
- ***************************************************************/
 #define OTDR													\
 	OUTD;														\
 	if( B )														\
@@ -1716,9 +1492,6 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 		CC(ex,0xbb);											\
 	}
 
-/***************************************************************
- * EI
- ***************************************************************/
 #define EI {													\
 	/* If interrupts were disabled, execute one more            \
      * instruction and check the IRQ line.                      \
@@ -1751,10 +1524,10 @@ INLINE UINT8 SET(UINT8 bit, UINT8 value)
 	} else IFF2 = 1;											\
 }
 
-/**********************************************************
- * opcodes with CB prefix
+/**
+ * Opcodes with CB prefix
  * rotate, shift and bit operations
- **********************************************************/
+ */
 OP(cb,00) { B = RLC(B);											} /* RLC  B           */
 OP(cb,01) { C = RLC(C);											} /* RLC  C           */
 OP(cb,02) { D = RLC(D);											} /* RLC  D           */
@@ -2044,10 +1817,10 @@ OP(cb,fe) { WM( HL, SET(7,RM(HL)) );							} /* SET  7,(HL)      */
 OP(cb,ff) { A = SET(7,A);										} /* SET  7,A         */
 
 
-/**********************************************************
-* opcodes with DD/FD CB prefix
-* rotate, shift and bit operations with (IX+o)
-**********************************************************/
+/**
+ * Opcodes with DD/FD CB prefix
+ * rotate, shift and bit operations with (IX+o)
+ */
 OP(xycb,00) { B = RLC( RM(EA) ); WM( EA,B );					} /* RLC  B=(XY+o)    */
 OP(xycb,01) { C = RLC( RM(EA) ); WM( EA,C );					} /* RLC  C=(XY+o)    */
 OP(xycb,02) { D = RLC( RM(EA) ); WM( EA,D );					} /* RLC  D=(XY+o)    */
@@ -2341,9 +2114,6 @@ OP(illegal,1) {
 			cpu_getactivecpu(), cpu_readop((PCD-1)&0xffff), cpu_readop(PCD));
 }
 
-/**********************************************************
- * IX register related opcodes (DD prefix)
- **********************************************************/
 OP(dd,00) { illegal_1(); op_00();								} /* DB   DD          */
 OP(dd,01) { illegal_1(); op_01();								} /* DB   DD          */
 OP(dd,02) { illegal_1(); op_02();								} /* DB   DD          */
@@ -2632,9 +2402,6 @@ OP(dd,fd) { illegal_1(); op_fd();								} /* DB   DD          */
 OP(dd,fe) { illegal_1(); op_fe();								} /* DB   DD          */
 OP(dd,ff) { illegal_1(); op_ff();								} /* DB   DD          */
 
-/**********************************************************
- * IY register related opcodes (FD prefix)
- **********************************************************/
 OP(fd,00) { illegal_1(); op_00();								} /* DB   FD          */
 OP(fd,01) { illegal_1(); op_01();								} /* DB   FD          */
 OP(fd,02) { illegal_1(); op_02();								} /* DB   FD          */
@@ -2929,9 +2696,6 @@ OP(illegal,2)
 			cpu_getactivecpu(), cpu_readop((PCD-1)&0xffff));
 }
 
-/**********************************************************
- * special opcodes (ED prefix)
- **********************************************************/
 OP(ed,00) { illegal_2();										} /* DB   ED          */
 OP(ed,01) { illegal_2();										} /* DB   ED          */
 OP(ed,02) { illegal_2();										} /* DB   ED          */
@@ -3365,9 +3129,6 @@ if( HL > 1 && PCD < 0xfffc ) {										\
 
 #endif
 
-/**********************************************************
- * main opcodes
- **********************************************************/
 OP(op,00) {														} /* NOP              */
 OP(op,01) { BC = ARG16();										} /* LD   BC,w        */
 OP(op,02) { WM( BC, A );										} /* LD   (BC),A      */
@@ -3596,7 +3357,7 @@ OP(op,c7) { RST(0x00);											} /* RST  0           */
 OP(op,c8) { RET_COND( F & ZF, 0xc8 );							} /* RET  Z           */
 OP(op,c9) { POP( pc ); change_pc(PCD);							} /* RET              */
 OP(op,ca) { JP_COND( F & ZF );									} /* JP   Z,a         */
-OP(op,cb) { R++; EXEC(cb,ROP());								} /* **** CB xx       */
+OP(op,cb) { R++; EXEC(cb,ROP());								} /* CB xx */
 OP(op,cc) { CALL_COND( F & ZF, 0xcc );							} /* CALL Z,a         */
 OP(op,cd) { CALL();												} /* CALL a           */
 OP(op,ce) { ADC(ARG());											} /* ADC  A,n         */
@@ -3616,7 +3377,7 @@ OP(op,d9) { EXX;												} /* EXX              */
 OP(op,da) { JP_COND( F & CF );									} /* JP   C,a         */
 OP(op,db) { unsigned n = ARG() | (A << 8); A = IN( n );			} /* IN   A,(n)       */
 OP(op,dc) { CALL_COND( F & CF, 0xdc );							} /* CALL C,a         */
-OP(op,dd) { R++; EXEC(dd,ROP());								} /* **** DD xx       */
+OP(op,dd) { R++; EXEC(dd,ROP());								} /* DD xx */
 OP(op,de) { SBC(ARG());											} /* SBC  A,n         */
 OP(op,df) { RST(0x18);											} /* RST  3           */
 
@@ -3634,7 +3395,7 @@ OP(op,e9) { PC = HL; change_pc(PCD);							} /* JP   (HL)        */
 OP(op,ea) { JP_COND( F & PF );									} /* JP   PE,a        */
 OP(op,eb) { EX_DE_HL;											} /* EX   DE,HL       */
 OP(op,ec) { CALL_COND( F & PF, 0xec );							} /* CALL PE,a        */
-OP(op,ed) { R++; EXEC(ed,ROP());								} /* **** ED xx       */
+OP(op,ed) { R++; EXEC(ed,ROP());								} /* ED xx */
 OP(op,ee) { XOR(ARG());											} /* XOR  n           */
 OP(op,ef) { RST(0x28);											} /* RST  5           */
 
@@ -3652,7 +3413,7 @@ OP(op,f9) { SP = HL;											} /* LD   SP,HL       */
 OP(op,fa) { JP_COND(F & SF);									} /* JP   M,a         */
 OP(op,fb) { EI;													} /* EI               */
 OP(op,fc) { CALL_COND( F & SF, 0xfc );							} /* CALL M,a         */
-OP(op,fd) { R++; EXEC(fd,ROP());								} /* **** FD xx       */
+OP(op,fd) { R++; EXEC(fd,ROP());								} /* FD xx */
 OP(op,fe) { CP(ARG());											} /* CP   n           */
 OP(op,ff) { RST(0x38);											} /* RST  7           */
 
@@ -3663,9 +3424,11 @@ static void take_interrupt(void)
 	{
 		int irq_vector;
 
-		/* The line state is updated through the deferred input event queue, so after
+		/*
+		 * The line state is updated through the deferred input event queue, so after
 		 * a RETI it can still be asserted for a request that was just acknowledged.
-		 * Acknowledging it would fetch a vector from no device and jump to garbage. */
+		 * Acknowledging it would fetch a vector from no device and jump to garbage.
+		 */
 		if (Z80.daisy && z80daisy_update_irq_state(Z80.daisy) == CLEAR_LINE)
 		{
 			Z80.irq_state = CLEAR_LINE;
@@ -3715,7 +3478,7 @@ static void take_interrupt(void)
 		{
 			/* Interrupt mode 0. We check for CALL and JP instructions, */
 			/* if neither of these were found we assume a 1 byte opcode */
-			/* was placed on the databus                                */
+			/* was placed on the databus */
 			LOG(("Z80 #%d IM0 $%04x\n",cpu_getactivecpu() , irq_vector));
 			switch (irq_vector & 0xff0000)
 			{
@@ -3742,9 +3505,6 @@ static void take_interrupt(void)
 	}
 }
 
-/****************************************************************************
- * Processor initialization
- ****************************************************************************/
 static void z80_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
 	int i, p;
@@ -3871,9 +3631,6 @@ static void z80_init(int index, int clock, const void *config, int (*irqcallback
 	F = ZF;			/* Zero flag is set */
 }
 
-/****************************************************************************
- * Do a reset
- ****************************************************************************/
 static void z80_reset(void)
 {
 	PC = 0x0000;
@@ -3898,9 +3655,9 @@ static void z80_exit(void)
 #endif
 }
 
-/****************************************************************************
+/**
  * Execute 'cycles' T-states. Return number of T-states really executed
- ****************************************************************************/
+ */
 static int z80_execute(int cycles)
 {
 	z80_ICount = cycles - Z80.extra_cycles;
@@ -3920,9 +3677,9 @@ static int z80_execute(int cycles)
 	return cycles - z80_ICount;
 }
 
-/****************************************************************************
+/**
  * Burn 'cycles' T-states. Adjust R register for the lost time
- ****************************************************************************/
+ */
 static void z80_burn(int cycles)
 {
 	if( cycles > 0 )
@@ -3934,18 +3691,18 @@ static void z80_burn(int cycles)
 	}
 }
 
-/****************************************************************************
+/**
  * Get all registers in given buffer
- ****************************************************************************/
+ */
 static void z80_get_context (void *dst)
 {
 	if( dst )
 		*(Z80_Regs*)dst = Z80;
 }
 
-/****************************************************************************
+/**
  * Set all registers to given values
- ****************************************************************************/
+ */
 static void z80_set_context (void *src)
 {
 	if( src )
@@ -3953,9 +3710,9 @@ static void z80_set_context (void *src)
 	change_pc(PCD);
 }
 
-/****************************************************************************
+/**
  * Set IRQ line state
- ****************************************************************************/
+ */
 static void set_irq_line(int irqline, int state)
 {
 	if (irqline == INPUT_LINE_NMI)
@@ -3992,15 +3749,11 @@ static void set_irq_line(int irqline, int state)
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void z80_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:
 			set_irq_line(INPUT_LINE_NMI, info->i);
 			break;
@@ -4092,7 +3845,7 @@ static void z80_set_info(UINT32 state, union cpuinfo *info)
 			Z80.halt = info->i;
 			break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_Z80_CYCLE_TABLE + Z80_TABLE_op:
 			cc[Z80_TABLE_op] = info->p;
 			break;
@@ -4116,15 +3869,11 @@ static void z80_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void z80_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:
 			info->i = sizeof(Z80);
 			break;
@@ -4274,7 +4023,7 @@ void z80_get_info(UINT32 state, union cpuinfo *info)
 			info->i = Z80.halt;
 			break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:
 			info->setinfo = z80_set_info;
 			break;
@@ -4332,7 +4081,7 @@ void z80_get_info(UINT32 state, union cpuinfo *info)
 			info->p = (void *)cc[Z80_TABLE_ex];
 			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:
 			strcpy(info->s = cpuintrf_temp_str(), "Z80");
 			break;

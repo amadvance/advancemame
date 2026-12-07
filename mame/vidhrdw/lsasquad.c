@@ -66,7 +66,7 @@ static int draw_layer_daikaiju(mame_bitmap *bitmap, int offs, int  * previd, int
 	{
 		int base,y,sx,sy,code,color;
 
-		 //id change
+		 /* id change */
 		if(id!=lsasquad_scrollram[offs+2])
 		{
 			*previd = id;
@@ -77,17 +77,19 @@ static int draw_layer_daikaiju(mame_bitmap *bitmap, int offs, int  * previd, int
 			id=lsasquad_scrollram[offs+2];
 		}
 
-		//skip empty (??) column, potential probs with 1st column in scrollram (scroll 0, tile 0, id 0)
+		/* skip empty (??) column, potential probs with 1st column in scrollram (scroll 0, tile 0, id 0) */
 		if( (lsasquad_scrollram[offs+0]|lsasquad_scrollram[offs+1]|lsasquad_scrollram[offs+2]|lsasquad_scrollram[offs+3])==0)
 			continue;
 
-		//local scroll x/y
+		/* local scroll x/y */
 		scrolly = -lsasquad_scrollram[offs+0];
 		scrollx =  lsasquad_scrollram[offs+3];
 
-	 	//check for global x scroll used in bg layer in game (starts at offset 0 in scrollram
-	 	// and game name/logo on title screen (starts in the middle of scrollram, but with different
-	 	// (NOT unique )id than prev coulmn(s)
+	 	/*
+	 	 * check for global x scroll used in bg layer in game (starts at offset 0 in scrollram
+	 	 *  and game name/logo on title screen (starts in the middle of scrollram, but with different
+	 	 *  (NOT unique )id than prev coulmn(s)
+	 	 */
 
 		if( *previd!=1 )
 		{
@@ -97,7 +99,7 @@ static int draw_layer_daikaiju(mame_bitmap *bitmap, int offs, int  * previd, int
 			}
 			else
 			{
-				//global scroll init
+				/* global scroll init */
 				globalscrollx=scrollx;
 			}
 		}
@@ -214,7 +216,7 @@ VIDEO_UPDATE( lsasquad )
 VIDEO_UPDATE( daikaiju )
 {
 	fillbitmap(bitmap,Machine->pens[511],&Machine->visible_area);
-	drawbg(bitmap,0); // bottom
+	drawbg(bitmap,0); /* bottom */
 	draw_sprites(bitmap);
-	drawbg(bitmap,1);	// top = pallete $d ?
+	drawbg(bitmap,1);	/* top = pallete $d ? */
 }

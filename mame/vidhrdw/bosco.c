@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "includes/galaga.h"
@@ -70,7 +66,7 @@ PALETTE_INIT( bosco )
 	for (i = 0;i < 4;i++)
 	{
 		COLOR(2,i) = 31-i;
-		COLOR(2,i+4) = 0;	// transparent
+		COLOR(2,i+4) = 0;	/* transparent */
 	}
 
 	/* now the stars */
@@ -92,13 +88,9 @@ PALETTE_INIT( bosco )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
-/* the video RAM has space for 32x32 tiles and is only partially used for the radar */
+/**
+ * The video RAM has space for 32x32 tiles and is only partially used for the radar
+ */
 static UINT32 fg_tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	return col + (row << 5);
@@ -128,12 +120,9 @@ static void fg_get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( bosco )
 {
 
@@ -161,12 +150,6 @@ VIDEO_START( bosco )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 READ8_HANDLER( bosco_videoram_r )
 {
@@ -210,12 +193,6 @@ WRITE8_HANDLER( bosco_starclr_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
@@ -310,8 +287,10 @@ static void draw_stars( mame_bitmap *bitmap, const rectangle *cliprect )
 
 VIDEO_UPDATE( bosco )
 {
-	/* the radar tilemap is just 8x32. We rely on the tilemap code to repeat it across
-       the screen, and clip it to only the position where it is supposed to be shown */
+	/*
+	 * the radar tilemap is just 8x32. We rely on the tilemap code to repeat it across
+	 * the screen, and clip it to only the position where it is supposed to be shown
+	 */
 	rectangle fg_clip = *cliprect;
 	rectangle bg_clip = *cliprect;
 	if (flip_screen)

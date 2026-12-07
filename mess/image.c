@@ -8,8 +8,6 @@
 #include "pool.h"
 #include "hashfile.h"
 
-/* ----------------------------------------------------------------------- */
-
 enum
 {
 	IMAGE_STATUS_ISLOADING		= 1,
@@ -64,8 +62,6 @@ static mame_file *image_fopen_custom(mess_image *img, int filetype, int read_or_
 extern unsigned int ZEXPORT crc32 (unsigned int crc, const unsigned char *buf, unsigned int len);
 
 
-
-/* ----------------------------------------------------------------------- */
 
 int image_init(void)
 {
@@ -150,14 +146,13 @@ void image_exit(void)
 
 
 
-/****************************************************************************
-  Device loading and unloading functions
-
-  The UI can call image_load and image_unload to associate and disassociate
-  with disk images on disk.  In fact, devices that unmount on their own (like
-  Mac floppy drives) may call this from within a driver.
-****************************************************************************/
-
+/**
+ * Device loading and unloading functions
+ *
+ * The UI can call image_load and image_unload to associate and disassociate
+ * with disk images on disk.  In fact, devices that unmount on their own (like
+ * Mac floppy drives) may call this from within a driver.
+ */
 static void image_clear_error(mess_image *img)
 {
 	img->err = IMAGE_ERROR_SUCCESS;
@@ -460,10 +455,6 @@ void image_unload_all(int ispreload)
 
 
 
-/****************************************************************************
-  Error handling calls
-****************************************************************************/
-
 const char *image_error(mess_image *img)
 {
 	static const char *messages[] =
@@ -497,20 +488,19 @@ void image_seterror(mess_image *img, image_error_t err, const char *message)
 
 
 
-/****************************************************************************
-  Tag management functions.
-  
-  When devices have private data structures that need to be associated with a
-  device, it is recommended that image_alloctag() be called in the device
-  init function.  If the allocation succeeds, then a pointer will be returned
-  to a block of memory of the specified size that will last for the lifetime
-  of the emulation.  This pointer can be retrieved with image_lookuptag().
-
-  Note that since image_lookuptag() is used to index preallocated blocks of
-  memory, image_lookuptag() cannot fail legally.  In fact, an assert will be
-  raised if this happens
-****************************************************************************/
-
+/**
+ * Tag management functions.
+ *
+ * When devices have private data structures that need to be associated with a
+ * device, it is recommended that image_alloctag() be called in the device
+ * init function.  If the allocation succeeds, then a pointer will be returned
+ * to a block of memory of the specified size that will last for the lifetime
+ * of the emulation.  This pointer can be retrieved with image_lookuptag().
+ *
+ * Note that since image_lookuptag() is used to index preallocated blocks of
+ * memory, image_lookuptag() cannot fail legally.  In fact, an assert will be
+ * raised if this happens
+ */
 void *image_alloctag(mess_image *img, const char *tag, size_t size)
 {
 	return tagpool_alloc(&img->tagpool, tag, size);
@@ -525,13 +515,12 @@ void *image_lookuptag(mess_image *img, const char *tag)
 
 
 
-/****************************************************************************
-  Hash info loading
-
-  If the hash is not checked and the relevant info not loaded, force that info
-  to be loaded
-****************************************************************************/
-
+/**
+ * Hash info loading
+ *
+ * If the hash is not checked and the relevant info not loaded, force that info
+ * to be loaded
+ */
 static int read_hash_config(const char *sysname, mess_image *image)
 {
 	hash_file *hashfile = NULL;
@@ -635,12 +624,11 @@ static int image_checkhash(mess_image *image)
 
 
 
-/****************************************************************************
-  Accessor functions
-
-  These provide information about the device; and about the mounted image
-****************************************************************************/
-
+/**
+ * Accessor functions
+ *
+ * These provide information about the device; and about the mounted image
+ */
 mame_file *image_fp(mess_image *img)
 {
 	return img->fp;
@@ -804,14 +792,13 @@ void image_make_readonly(mess_image *img)
 
 
 
-/****************************************************************************
-  Memory allocators
-
-  These allow memory to be allocated for the lifetime of a mounted image.
-  If these (and the above accessors) are used well enough, they should be
-  able to eliminate the need for a unload function.
-****************************************************************************/
-
+/**
+ * Memory allocators
+ *
+ * These allow memory to be allocated for the lifetime of a mounted image.
+ * If these (and the above accessors) are used well enough, they should be
+ * able to eliminate the need for a unload function.
+ */
 void *image_malloc(mess_image *img, size_t size)
 {
 	assert(img->status & (IMAGE_STATUS_ISLOADING | IMAGE_STATUS_ISLOADED));
@@ -843,13 +830,12 @@ void image_freeptr(mess_image *img, void *ptr)
 
 
 
-/****************************************************************************
-  CRC Accessor functions
-
-  When an image is mounted; these functions provide access to the information
-  pertaining to that image in the CRC database
-****************************************************************************/
-
+/**
+ * CRC Accessor functions
+ *
+ * When an image is mounted; these functions provide access to the information
+ * pertaining to that image in the CRC database
+ */
 const char *image_longname(mess_image *img)
 {
 	image_checkhash(img);
@@ -890,13 +876,12 @@ const char *image_extrainfo(mess_image *img)
 
 
 
-/****************************************************************************
-  Battery functions
-
-  These functions provide transparent access to battery-backed RAM on an
-  image; typically for cartridges.
-****************************************************************************/
-
+/**
+ * Battery functions
+ *
+ * These functions provide transparent access to battery-backed RAM on an
+ * image; typically for cartridges.
+ */
 static char *battery_nvramfilename(mess_image *img)
 {
 	const char *filename;
@@ -906,7 +891,9 @@ static char *battery_nvramfilename(mess_image *img)
 
 
 
-/* load battery backed nvram from a driver subdir. in the nvram dir. */
+/**
+ * Load battery backed nvram from a driver subdir. in the nvram dir.
+ */
 int image_battery_load(mess_image *img, void *buffer, int length)
 {
 	mame_file *f;
@@ -938,7 +925,9 @@ int image_battery_load(mess_image *img, void *buffer, int length)
 
 
 
-/* save battery backed nvram to a driver subdir. in the nvram dir. */
+/**
+ * Save battery backed nvram to a driver subdir. in the nvram dir.
+ */
 int image_battery_save(mess_image *img, const void *buffer, int length)
 {
 	mame_file *f;
@@ -965,12 +954,11 @@ int image_battery_save(mess_image *img, const void *buffer, int length)
 
 
 
-/****************************************************************************
-  Indexing functions
-
-  These provide various ways of indexing images
-****************************************************************************/
-
+/**
+ * Indexing functions
+ *
+ * These provide various ways of indexing images
+ */
 int image_absolute_index(mess_image *image)
 {
 	return image - images;
@@ -985,14 +973,13 @@ mess_image *image_from_absolute_index(int absolute_index)
 
 
 
-/****************************************************************************
-  Deprecated functions
-
-  The usage of these functions is to be phased out.  The first group because
-  they reflect the outdated fixed relationship between devices and their
-  type/id.
-****************************************************************************/
-
+/**
+ * Deprecated functions
+ *
+ * The usage of these functions is to be phased out.  The first group because
+ * they reflect the outdated fixed relationship between devices and their
+ * type/id.
+ */
 mess_image *image_from_device_and_index(const struct IODevice *dev, int id)
 {
 	int indx, i;
@@ -1086,8 +1073,10 @@ int image_index_in_device(mess_image *img)
 
 
 
-/* this code tries opening the image as a raw ZIP file, and if relevant, returns the
- * zip file and the entry */
+/**
+ * This code tries opening the image as a raw ZIP file, and if relevant, returns the
+ * zip file and the entry
+ */
 char *mess_try_image_file_as_zip(int pathindex, const char *path,
 	const struct IODevice *dev)
 {

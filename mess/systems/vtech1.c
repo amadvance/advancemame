@@ -1,102 +1,99 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller, Dirk Best
-/******************************************************************************
-
-Video Technology Laser 110-310 computers:
-
-    Video Technology Laser 110
-      Sanyo Laser 110
-    Video Technology Laser 200
-      Salora Fellow
-      Texet TX-8000
-      Video Technology VZ-200
-    Video Technology Laser 210
-      Dick Smith Electronics VZ-200
-      Sanyo Laser 210
-    Video Technology Laser 310
-      Dick Smith Electronics VZ-300
-
-System driver:
-
-    Juergen Buchmueller <pullmoll@t-online.de>, Dec 1999
-      - everything
-      
-    Dirk Best <duke@redump.de>, May 2004
-      - clean up
-      - fixed parent/clone relationsips and memory size for the Laser 200
-      - fixed loading of the DOS ROM
-      - added BASIC V2.1
-      - added SHA1 checksums
-
-	Dirk Best <duke@redump.de>, March 2006
-	  - 64KB memory expansion (banked)
-	  - cartridge support
-
-Thanks go to:
-
-    - Guy Thomason
-    - Jason Oakley
-    - Bushy Maunder
-    - and anybody else on the vzemu list :)
-    - Davide Moretti for the detailed description of the colors
-    - Leslie Milburn
-
-Memory maps:
-
-    Laser 110/200
-        0000-1FFF 8K ROM 0
-        2000-3FFF 8K ROM 1
-        4000-5FFF 8K DOS ROM (optional)
-        6000-67FF 2K reserved for rom cartridges
-        6800-6FFF 2K memory mapped I/O
-                    R: keyboard
-                    W: cassette I/O, speaker, VDP control
-        7000-77FF 2K video RAM
-        7800-7FFF 2K internal user RAM
-        8000-87FF 2K ?
-        8800-C7FF 16K memory expansion
-        C800-FFFF 64K memory expansion
-        
-    Laser 210
-        0000-1FFF 8K ROM 0
-        2000-3FFF 8K ROM 1
-        4000-5FFF 8K DOS ROM (optional)
-        6000-67FF 2K reserved for rom cartridges
-        6800-6FFF 2K memory mapped I/O
-                    R: keyboard
-                    W: cassette I/O, speaker, VDP control
-        7000-77FF 2K video RAM
-        7800-8FFF 6K internal user RAM (3x2K: U2, U3, U4)
-        9000-CFFF 16K memory expansion
-        D000-FFFF 64K memory expansion
-    
-    Laser 310
-        0000-3FFF 16K ROM
-        4000-5FFF 8K DOS ROM (optional)
-        6000-67FF 2K reserved for rom cartridges
-        6800-6FFF 2K memory mapped I/O
-                    R: keyboard
-                    W: cassette I/O, speaker, VDP control
-        7000-77FF 2K video RAM
-        7800-B7FF 16K internal user RAM
-        B800-F7FF 16K memory expansion
-        F800-FFFF 64K memory expansion
-
-Todo:
-
-    - Figure out which machines were shipped with which ROM version
-      (currently only a guess)
-    - Lightpen support
-    - External keyboard? (and maybe the other strange I/O stuff which is
-      commented out at the moment...)
-
-Notes:
-
-    - The only known dumped cartridge is the DOS ROM:
-      CRC(b6ed6084) SHA1(59d1cbcfa6c5e1906a32704fbf0d9670f0d1fd8b)
-
-
-******************************************************************************/
+/*
+ * Video Technology Laser 110-310 computers:
+ *
+ *     Video Technology Laser 110
+ *       Sanyo Laser 110
+ *     Video Technology Laser 200
+ *       Salora Fellow
+ *       Texet TX-8000
+ *       Video Technology VZ-200
+ *     Video Technology Laser 210
+ *       Dick Smith Electronics VZ-200
+ *       Sanyo Laser 210
+ *     Video Technology Laser 310
+ *       Dick Smith Electronics VZ-300
+ *
+ * System driver:
+ *
+ *     Juergen Buchmueller <pullmoll@t-online.de>, Dec 1999
+ *       - everything
+ *
+ *     Dirk Best <duke@redump.de>, May 2004
+ *       - clean up
+ *       - fixed parent/clone relationsips and memory size for the Laser 200
+ *       - fixed loading of the DOS ROM
+ *       - added BASIC V2.1
+ *       - added SHA1 checksums
+ *
+ *     Dirk Best <duke@redump.de>, March 2006
+ *       - 64KB memory expansion (banked)
+ *       - cartridge support
+ *
+ * Thanks go to:
+ *
+ *     - Guy Thomason
+ *     - Jason Oakley
+ *     - Bushy Maunder
+ *     - and anybody else on the vzemu list :)
+ *     - Davide Moretti for the detailed description of the colors
+ *     - Leslie Milburn
+ *
+ * Memory maps:
+ *
+ *     Laser 110/200
+ *         0000-1FFF 8K ROM 0
+ *         2000-3FFF 8K ROM 1
+ *         4000-5FFF 8K DOS ROM (optional)
+ *         6000-67FF 2K reserved for rom cartridges
+ *         6800-6FFF 2K memory mapped I/O
+ *                     R: keyboard
+ *                     W: cassette I/O, speaker, VDP control
+ *         7000-77FF 2K video RAM
+ *         7800-7FFF 2K internal user RAM
+ *         8000-87FF 2K ?
+ *         8800-C7FF 16K memory expansion
+ *         C800-FFFF 64K memory expansion
+ *
+ *     Laser 210
+ *         0000-1FFF 8K ROM 0
+ *         2000-3FFF 8K ROM 1
+ *         4000-5FFF 8K DOS ROM (optional)
+ *         6000-67FF 2K reserved for rom cartridges
+ *         6800-6FFF 2K memory mapped I/O
+ *                     R: keyboard
+ *                     W: cassette I/O, speaker, VDP control
+ *         7000-77FF 2K video RAM
+ *         7800-8FFF 6K internal user RAM (3x2K: U2, U3, U4)
+ *         9000-CFFF 16K memory expansion
+ *         D000-FFFF 64K memory expansion
+ *
+ *     Laser 310
+ *         0000-3FFF 16K ROM
+ *         4000-5FFF 8K DOS ROM (optional)
+ *         6000-67FF 2K reserved for rom cartridges
+ *         6800-6FFF 2K memory mapped I/O
+ *                     R: keyboard
+ *                     W: cassette I/O, speaker, VDP control
+ *         7000-77FF 2K video RAM
+ *         7800-B7FF 16K internal user RAM
+ *         B800-F7FF 16K memory expansion
+ *         F800-FFFF 64K memory expansion
+ *
+ * Todo:
+ *
+ *     - Figure out which machines were shipped with which ROM version
+ *       (currently only a guess)
+ *     - Lightpen support
+ *     - External keyboard? (and maybe the other strange I/O stuff which is
+ *       commented out at the moment...)
+ *
+ * Notes:
+ *
+ *     - The only known dumped cartridge is the DOS ROM:
+ *       CRC(b6ed6084) SHA1(59d1cbcfa6c5e1906a32704fbf0d9670f0d1fd8b)
+ */
 
 
 #include "driver.h"
@@ -113,10 +110,6 @@ Notes:
 #include "inputx.h"
 
 
-/******************************************************************************
- Address Maps
-******************************************************************************/
-
 static ADDRESS_MAP_START(laser110_mem, ADDRESS_SPACE_PROGRAM, 8)
     AM_RANGE(0x0000, 0x3fff) AM_ROM	/* basic rom */
     AM_RANGE(0x4000, 0x5fff) AM_ROM	/* dos rom or other catridges */
@@ -125,8 +118,6 @@ static ADDRESS_MAP_START(laser110_mem, ADDRESS_SPACE_PROGRAM, 8)
     AM_RANGE(0x7000, 0x77ff) AM_RAM AM_BASE(&videoram) AM_SIZE(&videoram_size) /* (6847) */
     AM_RANGE(0x7800, 0x7fff) AM_RAM /* 2KB user ram */
     AM_RANGE(0x8000, 0x87ff) AM_NOP
-//  AM_RANGE(0x8800, 0xc7ff) AM_RAM	/* 16KB/64KB memory expansion */
-//  AM_RANGE(0xc800, 0xffff) AM_NOP	/* dynamically mapped */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(laser210_mem, ADDRESS_SPACE_PROGRAM, 8)
@@ -136,8 +127,6 @@ static ADDRESS_MAP_START(laser210_mem, ADDRESS_SPACE_PROGRAM, 8)
     AM_RANGE(0x6800, 0x6fff) AM_READWRITE(vtech1_keyboard_r, vtech1_latch_w)
     AM_RANGE(0x7000, 0x77ff) AM_RAM AM_BASE(&videoram) AM_SIZE(&videoram_size) /* U7 (6847) */
     AM_RANGE(0x7800, 0x8fff) AM_RAM	/* 6KB user ram */
-//  AM_RANGE(0x9000, 0xcfff) AM_RAM	/* 16KB/64KB memory expansion */
-//  AM_RANGE(0xd000, 0xffff) AM_NOP	/* dynamically mapped */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(laser310_mem, ADDRESS_SPACE_PROGRAM, 8)
@@ -147,8 +136,6 @@ static ADDRESS_MAP_START(laser310_mem, ADDRESS_SPACE_PROGRAM, 8)
     AM_RANGE(0x6800, 0x6fff) AM_READWRITE(vtech1_keyboard_r, vtech1_latch_w)
     AM_RANGE(0x7000, 0x77ff) AM_RAM AM_BASE(&videoram) AM_SIZE(&videoram_size) /* (6847) */
     AM_RANGE(0x7800, 0xb7ff) AM_RAM	/* 16KB user ram */
-//  AM_RANGE(0xb800, 0xf7ff) AM_RAM	/* 16KB/64KB memory expansion */
-//  AM_RANGE(0xf800, 0xffff) AM_NOP	/* dynamically mapped */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(vtech1_io, ADDRESS_SPACE_IO, 8)
@@ -162,18 +149,8 @@ static ADDRESS_MAP_START(vtech1_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x60, 0x6f) AM_NOP /* External keyboard */
 	AM_RANGE(0x70, 0x7f) AM_WRITE(                      vtech1_memory_bank_w)
 	AM_RANGE(0x80, 0xff) AM_NOP
-//	AM_RANGE(0xc9, 0xca) AM_NOP /* Eprom programmer */
-//	AM_RANGE(0xd8, 0xe7) AM_NOP /* Auto boot at 8000-9fff (proposed) */
-//	AM_RANGE(0xe8, 0xf7) AM_NOP /* RDOS at 6000-67ff (proposed) */
-//	AM_RANGE(0xf0, 0xf3) AM_NOP /* 24 bit I/O interface */
-//	AM_RANGE(0xf8, 0xff) AM_NOP /* RAM Disk at 4000-5fff (proposed) */
-//	AM_RANGE(0xe0, 0xff) AM_NOP /* D. Newcombes Rom Board */
 ADDRESS_MAP_END
 
-
-/******************************************************************************
- Input Ports
-******************************************************************************/
 
 INPUT_PORTS_START(vtech1)
 	PORT_START /* IN0 */
@@ -293,10 +270,6 @@ INPUT_PORTS_START(vtech1)
 INPUT_PORTS_END
 
 
-/******************************************************************************
- Audio Initialisation
-******************************************************************************/
-
 static INT16 speaker_levels[] = {-32768, 0, 32767, 0};
 
 static struct Speaker_interface speaker_interface =
@@ -305,10 +278,6 @@ static struct Speaker_interface speaker_interface =
 	speaker_levels
 };
 
-
-/******************************************************************************
- Machine Drivers
-******************************************************************************/
 
 static MACHINE_DRIVER_START(laser110)
     /* basic machine hardware */
@@ -360,10 +329,6 @@ static MACHINE_DRIVER_START(laser310)
 MACHINE_DRIVER_END
 
 
-/******************************************************************************
- ROM Definitions
-******************************************************************************/
-
 ROM_START(laser110)
     ROM_REGION(0x6800, REGION_CPU1, 0)
     ROM_LOAD("vtechv12.lo", 0x0000, 0x2000, CRC(99412d43) SHA1(6aed8872a0818be8e1b08ecdfd92acbe57a3c96d))
@@ -404,16 +369,12 @@ ROM_END
 #define rom_vz300_21    rom_laser310
 
 
-/******************************************************************************
- System Config
-******************************************************************************/
-
 static void vtech1_printer_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
 	/* printer */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										printer_device_getinfo(devclass, state, info); break;
@@ -425,10 +386,10 @@ static void vtech1_cassette_getinfo(const device_class *devclass, UINT32 state, 
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_CASSETTE_FORMATS:				info->p = (void *) vtech1_cassette_formats; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -440,13 +401,13 @@ static void vtech1_snapshot_getinfo(const device_class *devclass, UINT32 state, 
 	/* snapshot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "vz"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_SNAPSHOT_LOAD:					info->f = (genf *) snapshot_load_vtech1; break;
 
-		/* --- the following bits of info are returned as doubles --- */
+		/* the following bits of info are returned as doubles */
 		case DEVINFO_FLOAT_SNAPSHOT_DELAY:				info->d = 0.5; break;
 
 		default:										snapshot_device_getinfo(devclass, state, info); break;
@@ -458,30 +419,32 @@ static void vtech1_floppy_getinfo(const device_class *devclass, UINT32 state, un
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_FLOPPY; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_vtech1_floppy; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
 	}
 }
 
-/* There were two memory expansions available for the Laser/VZ computers:
-
-   - a 16kb expansion without banking
-   - a 64kb expansion where the first bank is fixed and the other 3 are
-     banked in as needed
-
-   Both are externally connected devices and were not fully compatible
-   between Laser 110/210/310 computers, though they could be relativly
-   easily modified. */
+/*
+ * There were two memory expansions available for the Laser/VZ computers:
+ *
+ * - a 16kb expansion without banking
+ * - a 64kb expansion where the first bank is fixed and the other 3 are
+ *   banked in as needed
+ *
+ * Both are externally connected devices and were not fully compatible
+ * between Laser 110/210/310 computers, though they could be relativly
+ * easily modified.
+ */
 
 SYSTEM_CONFIG_START(vtech1)
     CONFIG_DEVICE(vtech1_printer_getinfo)
@@ -512,11 +475,7 @@ SYSTEM_CONFIG_START(laser310)
 SYSTEM_CONFIG_END
 
 
-/******************************************************************************
- Drivers
-******************************************************************************/
-
-/*   YEAR  NAME        PARENT    COMPAT  MACHINE   INPUT   INIT  CONFIG    COMPANY                   FULLNAME */
+/* YEAR  NAME        PARENT    COMPAT  MACHINE   INPUT   INIT  CONFIG    COMPANY                   FULLNAME */
 COMP(1983, laser110,        0,        0, laser110, vtech1, NULL, laser110, "Video Technology",       "Laser 110"                     , 0)
 COMP(1983, las110de, laser110,        0, laser110, vtech1, NULL, laser110, "Sanyo",                  "Laser 110 (Germany)"           , 0)
 

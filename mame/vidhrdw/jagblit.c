@@ -1,20 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Jaguar blitter
-
-****************************************************************************
-
-    How to use this module:
-
-    #define FUNCNAME -- name of the function to be generated
-    #define COMMAND  -- blitter command bits for blitter
-    #define A1FIXED  -- fixed A1 flag bits for blitter
-    #define A2FIXED  -- fixed A2 flag bits for blitter
-    #include "jagblit.c"
-
-****************************************************************************/
+/*
+ * Atari Jaguar blitter
+ *
+ * How to use this module:
+ *
+ * #define FUNCNAME -- name of the function to be generated
+ * #define COMMAND  -- blitter command bits for blitter
+ * #define A1FIXED  -- fixed A1 flag bits for blitter
+ * #define A2FIXED  -- fixed A2 flag bits for blitter
+ * #include "jagblit.c"
+ */
 
 
 #ifndef FUNCNAME

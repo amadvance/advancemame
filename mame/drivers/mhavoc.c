@@ -1,181 +1,168 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Appolo
-/***************************************************************************
-
-    Atari Major Havoc hardware
-
-    driver by Mike Appolo
-
-    Games supported:
-        * Alpha One
-        * Major Havoc
-        * Major Havoc: Return to Vax
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    MAJOR HAVOC (Driver)
-
-    Notes:
-
-    This game was provided in three configurations:
-    1) New Machine Purchase
-    2) Upgrade kit for Tempest (Kit "A")
-    3) Upgrade kit for Space Duel, Gravitar, and Black Window (Kit "B")
-
-    Controls on the machine were:
-    A backlit cylinder (roller) on new Major Havoc machines
-            or
-    A Tempest-like spinner on upgrades
-
-
-    Memory Map for Major Havoc
-
-    Alpha Processor
-                     D  D  D  D  D  D  D  D
-    Hex Address      7  6  5  4  3  2  1  0                    Function
-    --------------------------------------------------------------------------------
-    0000-01FF     |  D  D  D  D  D  D  D  D   | R/W  | Program RAM (1/2K)
-    0200-07FF     |  D  D  D  D  D  D  D  D   | R/W  | Paged Program RAM (3K)
-    0800-09FF     |  D  D  D  D  D  D  D  D   | R/W  | Program RAM (1/2K)
-                  |                           |      |
-    1000          |  D  D  D  D  D  D  D  D   |  R   | Gamma Commuication Read Port
-                  |                           |      |
-    1200          |  D                        |  R   | Right Coin (Player 1=0)
-    1200          |     D                     |  R   | Left Coin  (Player 1=0)
-    1200          |        D                  |  R   | Aux. Coin  (Player 1=0)
-    1200          |           D               |  R   | Diagnostic Step
-    1200          |  D                        |  R   | Self Test Switch (Player 1=1)
-    1200          |     D                     |  R   | Cabinet Switch (Player 1=1)
-    1200          |        D                  |  R   | Aux. Coin Switch (Player 1=1)
-    1200          |           D               |  R   | Diagnostic Step
-    1200          |              D            |  R   | Gammma Rcvd Flag
-    1200          |                 D         |  R   | Gamma Xmtd Flag
-    1200          |                    D      |  R   | 2.4 KHz
-    1200          |                       D   |  R   | Vector Generator Halt Flag
-                  |                           |      |
-    1400-141F     |              D  D  D  D   |  W   | ColorRAM
-                  |                           |      |
-    1600          |  D                        |  W   | Invert X
-    1600          |     D                     |  W   | Invert Y
-    1600          |        D                  |  W   | Player 1
-    1600          |           D               |  W   | Not Used
-    1600          |              D            |  W   | Gamma Proc. Reset
-    1600          |                 D         |  W   | Beta Proc. Reset
-    1600          |                    D      |  W   | Not Used
-    1600          |                       D   |  W   | Roller Controller Light
-                  |                           |      |
-    1640          |                           |  W   | Vector Generator Go
-    1680          |                           |  W   | Watchdog Clear
-    16C0          |                           |  W   | Vector Generator Reset
-                  |                           |      |
-    1700          |                           |  W   | IRQ Acknowledge
-    1740          |                    D  D   |  W   | Program ROM Page Select
-    1780          |                       D   |  W   | Program RAM Page Select
-    17C0          |  D  D  D  D  D  D  D  D   |  W   | Gamma Comm. Write Port
-                  |                           |      |
-    1800-1FFF     |  D  D  D  D  D  D  D  D   | R/W  | Shared Beta RAM(not used)
-                  |                           |      |
-    2000-3FFF     |  D  D  D  D  D  D  D  D   |  R   | Paged Program ROM (32K)
-    4000-4FFF     |  D  D  D  D  D  D  D  D   | R/W  | Vector Generator RAM (4K)
-    5000-5FFF     |  D  D  D  D  D  D  D  D   |  R   | Vector Generator ROM (4K)
-    6000-7FFF     |  D  D  D  D  D  D  D  D   |  R   | Paged Vector ROM (32K)
-    8000-FFFF     |  D  D  D  D  D  D  D  D   |  R   | Program ROM (32K)
-    -------------------------------------------------------------------------------
-
-    Gamma Processor
-
-                     D  D  D  D  D  D  D  D
-    Hex Address      7  6  5  4  3  2  1  0                    Function
-    --------------------------------------------------------------------------------
-    0000-07FF     |  D  D  D  D  D  D  D  D   | R/W  | Program RAM (2K)
-    2000-203F     |  D  D  D  D  D  D  D  D   | R/W  | Quad-Pokey I/O
-                  |                           |      |
-    2800          |  D                        |  R   | Fire 1 Switch
-    2800          |     D                     |  R   | Shield 1 Switch
-    2800          |        D                  |  R   | Fire 2 Switch
-    2800          |           D               |  R   | Shield 2 Switch
-    2800          |              D            |  R   | Not Used
-    2800          |                 D         |  R   | Speech Chip Ready
-    2800          |                    D      |  R   | Alpha Rcvd Flag
-    2800          |                       D   |  R   | Alpha Xmtd Flag
-                  |                           |      |
-    3000          |  D  D  D  D  D  D  D  D   |  R   | Alpha Comm. Read Port
-                  |                           |      |
-    3800-3803     |  D  D  D  D  D  D  D  D   |  R   | Roller Controller Input
-                  |                           |      |
-    4000          |                           |  W   | IRQ Acknowledge
-    4800          |                    D      |  W   | Left Coin Counter
-    4800          |                       D   |  W   | Right Coin Counter
-                  |                           |      |
-    5000          |  D  D  D  D  D  D  D  D   |  W   | Alpha Comm. Write Port
-                  |                           |      |
-    6000-61FF     |  D  D  D  D  D  D  D  D   | R/W  | EEROM
-    8000-BFFF     |  D  D  D  D  D  D  D  D   |  R   | Program ROM (16K)
-    -----------------------------------------------------------------------------
-
-
-
-    MAJOR HAVOC DIP SWITCH SETTINGS
-
-    $=Default
-
-    DIP Switch at position 13/14S
-
-                                      1    2    3    4    5    6    7    8
-    STARTING LIVES                  _________________________________________
-    Free Play   1 Coin   2 Coin     |    |    |    |    |    |    |    |    |
-        2         3         5      $|Off |Off |    |    |    |    |    |    |
-        3         4         4       | On | On |    |    |    |    |    |    |
-        4         5         6       | On |Off |    |    |    |    |    |    |
-        5         6         7       |Off | On |    |    |    |    |    |    |
-    GAME DIFFICULTY                 |    |    |    |    |    |    |    |    |
-    Hard                            |    |    | On | On |    |    |    |    |
-    Medium                         $|    |    |Off |Off |    |    |    |    |
-    Easy                            |    |    |Off | On |    |    |    |    |
-    Demo                            |    |    | On |Off |    |    |    |    |
-    BONUS LIFE                      |    |    |    |    |    |    |    |    |
-    50,000                          |    |    |    |    | On | On |    |    |
-    100,000                        $|    |    |    |    |Off |Off |    |    |
-    200,000                         |    |    |    |    |Off | On |    |    |
-    No Bonus Life                   |    |    |    |    | On |Off |    |    |
-    ATTRACT MODE SOUND              |    |    |    |    |    |    |    |    |
-    Silence                         |    |    |    |    |    |    | On |    |
-    Sound                          $|    |    |    |    |    |    |Off |    |
-    ADAPTIVE DIFFICULTY             |    |    |    |    |    |    |    |    |
-    No                              |    |    |    |    |    |    |    | On |
-    Yes                            $|    |    |    |    |    |    |    |Off |
-                                    -----------------------------------------
-
-        DIP Switch at position 8S
-
-                                      1    2    3    4    5    6    7    8
-                                    _________________________________________
-    Free Play                       |    |    |    |    |    |    | On |Off |
-    1 Coin for 1 Game               |    |    |    |    |    |    |Off |Off |
-    1 Coin for 2 Games              |    |    |    |    |    |    | On | On |
-    2 Coins for 1 Game             $|    |    |    |    |    |    |Off | On |
-    RIGHT COIN MECHANISM            |    |    |    |    |    |    |    |    |
-    x1                             $|    |    |    |    |Off |Off |    |    |
-    x4                              |    |    |    |    |Off | On |    |    |
-    x5                              |    |    |    |    | On |Off |    |    |
-    x6                              |    |    |    |    | On | On |    |    |
-    LEFT COIN MECHANISM             |    |    |    |    |    |    |    |    |
-    x1                             $|    |    |    |Off |    |    |    |    |
-    x2                              |    |    |    | On |    |    |    |    |
-    BONUS COIN ADDER                |    |    |    |    |    |    |    |    |
-    No Bonus Coins                 $|Off |Off |Off |    |    |    |    |    |
-    Every 4, add 1                  |Off | On |Off |    |    |    |    |    |
-    Every 4, add 2                  |Off | On | On |    |    |    |    |    |
-    Every 5, add 1                  | On |Off |Off |    |    |    |    |    |
-    Every 3, add 1                  | On |Off | On |    |    |    |    |    |
-                                    -----------------------------------------
-
-        2 COIN MINIMUM OPTION: Short pin 6 @13N to ground.
-
-***************************************************************************/
+/*
+ * Atari Major Havoc hardware
+ *
+ * driver by Mike Appolo
+ *
+ * Games supported:
+ *     * Alpha One
+ *     * Major Havoc
+ *     * Major Havoc: Return to Vax
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * MAJOR HAVOC (Driver)
+ *
+ * Notes:
+ *
+ * This game was provided in three configurations:
+ * 1) New Machine Purchase
+ * 2) Upgrade kit for Tempest (Kit "A")
+ * 3) Upgrade kit for Space Duel, Gravitar, and Black Window (Kit "B")
+ *
+ * Controls on the machine were:
+ * A backlit cylinder (roller) on new Major Havoc machines
+ *         or
+ * A Tempest-like spinner on upgrades
+ *
+ * Memory Map for Major Havoc
+ *
+ * Alpha Processor
+ *                  D  D  D  D  D  D  D  D
+ * Hex Address      7  6  5  4  3  2  1  0                    Function
+ * 0000-01FF     |  D  D  D  D  D  D  D  D   | R/W  | Program RAM (1/2K)
+ * 0200-07FF     |  D  D  D  D  D  D  D  D   | R/W  | Paged Program RAM (3K)
+ * 0800-09FF     |  D  D  D  D  D  D  D  D   | R/W  | Program RAM (1/2K)
+ *               |                           |      |
+ * 1000          |  D  D  D  D  D  D  D  D   |  R   | Gamma Commuication Read Port
+ *               |                           |      |
+ * 1200          |  D                        |  R   | Right Coin (Player 1=0)
+ * 1200          |     D                     |  R   | Left Coin  (Player 1=0)
+ * 1200          |        D                  |  R   | Aux. Coin  (Player 1=0)
+ * 1200          |           D               |  R   | Diagnostic Step
+ * 1200          |  D                        |  R   | Self Test Switch (Player 1=1)
+ * 1200          |     D                     |  R   | Cabinet Switch (Player 1=1)
+ * 1200          |        D                  |  R   | Aux. Coin Switch (Player 1=1)
+ * 1200          |           D               |  R   | Diagnostic Step
+ * 1200          |              D            |  R   | Gammma Rcvd Flag
+ * 1200          |                 D         |  R   | Gamma Xmtd Flag
+ * 1200          |                    D      |  R   | 2.4 KHz
+ * 1200          |                       D   |  R   | Vector Generator Halt Flag
+ *               |                           |      |
+ * 1400-141F     |              D  D  D  D   |  W   | ColorRAM
+ *               |                           |      |
+ * 1600          |  D                        |  W   | Invert X
+ * 1600          |     D                     |  W   | Invert Y
+ * 1600          |        D                  |  W   | Player 1
+ * 1600          |           D               |  W   | Not Used
+ * 1600          |              D            |  W   | Gamma Proc. Reset
+ * 1600          |                 D         |  W   | Beta Proc. Reset
+ * 1600          |                    D      |  W   | Not Used
+ * 1600          |                       D   |  W   | Roller Controller Light
+ *               |                           |      |
+ * 1640          |                           |  W   | Vector Generator Go
+ * 1680          |                           |  W   | Watchdog Clear
+ * 16C0          |                           |  W   | Vector Generator Reset
+ *               |                           |      |
+ * 1700          |                           |  W   | IRQ Acknowledge
+ * 1740          |                    D  D   |  W   | Program ROM Page Select
+ * 1780          |                       D   |  W   | Program RAM Page Select
+ * 17C0          |  D  D  D  D  D  D  D  D   |  W   | Gamma Comm. Write Port
+ *               |                           |      |
+ * 1800-1FFF     |  D  D  D  D  D  D  D  D   | R/W  | Shared Beta RAM(not used)
+ *               |                           |      |
+ * 2000-3FFF     |  D  D  D  D  D  D  D  D   |  R   | Paged Program ROM (32K)
+ * 4000-4FFF     |  D  D  D  D  D  D  D  D   | R/W  | Vector Generator RAM (4K)
+ * 5000-5FFF     |  D  D  D  D  D  D  D  D   |  R   | Vector Generator ROM (4K)
+ * 6000-7FFF     |  D  D  D  D  D  D  D  D   |  R   | Paged Vector ROM (32K)
+ * 8000-FFFF     |  D  D  D  D  D  D  D  D   |  R   | Program ROM (32K)
+ *
+ * Gamma Processor
+ *
+ *                  D  D  D  D  D  D  D  D
+ * Hex Address      7  6  5  4  3  2  1  0                    Function
+ * 0000-07FF     |  D  D  D  D  D  D  D  D   | R/W  | Program RAM (2K)
+ * 2000-203F     |  D  D  D  D  D  D  D  D   | R/W  | Quad-Pokey I/O
+ *               |                           |      |
+ * 2800          |  D                        |  R   | Fire 1 Switch
+ * 2800          |     D                     |  R   | Shield 1 Switch
+ * 2800          |        D                  |  R   | Fire 2 Switch
+ * 2800          |           D               |  R   | Shield 2 Switch
+ * 2800          |              D            |  R   | Not Used
+ * 2800          |                 D         |  R   | Speech Chip Ready
+ * 2800          |                    D      |  R   | Alpha Rcvd Flag
+ * 2800          |                       D   |  R   | Alpha Xmtd Flag
+ *               |                           |      |
+ * 3000          |  D  D  D  D  D  D  D  D   |  R   | Alpha Comm. Read Port
+ *               |                           |      |
+ * 3800-3803     |  D  D  D  D  D  D  D  D   |  R   | Roller Controller Input
+ *               |                           |      |
+ * 4000          |                           |  W   | IRQ Acknowledge
+ * 4800          |                    D      |  W   | Left Coin Counter
+ * 4800          |                       D   |  W   | Right Coin Counter
+ *               |                           |      |
+ * 5000          |  D  D  D  D  D  D  D  D   |  W   | Alpha Comm. Write Port
+ *               |                           |      |
+ * 6000-61FF     |  D  D  D  D  D  D  D  D   | R/W  | EEROM
+ * 8000-BFFF     |  D  D  D  D  D  D  D  D   |  R   | Program ROM (16K)
+ *
+ * MAJOR HAVOC DIP SWITCH SETTINGS
+ *
+ * $=Default
+ *
+ * DIP Switch at position 13/14S
+ *
+ *                                   1    2    3    4    5    6    7    8
+ * STARTING LIVES                  _________________________________________
+ * Free Play   1 Coin   2 Coin     |    |    |    |    |    |    |    |    |
+ *     2         3         5      $|Off |Off |    |    |    |    |    |    |
+ *     3         4         4       | On | On |    |    |    |    |    |    |
+ *     4         5         6       | On |Off |    |    |    |    |    |    |
+ *     5         6         7       |Off | On |    |    |    |    |    |    |
+ * GAME DIFFICULTY                 |    |    |    |    |    |    |    |    |
+ * Hard                            |    |    | On | On |    |    |    |    |
+ * Medium                         $|    |    |Off |Off |    |    |    |    |
+ * Easy                            |    |    |Off | On |    |    |    |    |
+ * Demo                            |    |    | On |Off |    |    |    |    |
+ * BONUS LIFE                      |    |    |    |    |    |    |    |    |
+ * 50,000                          |    |    |    |    | On | On |    |    |
+ * 100,000                        $|    |    |    |    |Off |Off |    |    |
+ * 200,000                         |    |    |    |    |Off | On |    |    |
+ * No Bonus Life                   |    |    |    |    | On |Off |    |    |
+ * ATTRACT MODE SOUND              |    |    |    |    |    |    |    |    |
+ * Silence                         |    |    |    |    |    |    | On |    |
+ * Sound                          $|    |    |    |    |    |    |Off |    |
+ * ADAPTIVE DIFFICULTY             |    |    |    |    |    |    |    |    |
+ * No                              |    |    |    |    |    |    |    | On |
+ * Yes                            $|    |    |    |    |    |    |    |Off |
+ *
+ *     DIP Switch at position 8S
+ *
+ *                                   1    2    3    4    5    6    7    8
+ *                                 _________________________________________
+ * Free Play                       |    |    |    |    |    |    | On |Off |
+ * 1 Coin for 1 Game               |    |    |    |    |    |    |Off |Off |
+ * 1 Coin for 2 Games              |    |    |    |    |    |    | On | On |
+ * 2 Coins for 1 Game             $|    |    |    |    |    |    |Off | On |
+ * RIGHT COIN MECHANISM            |    |    |    |    |    |    |    |    |
+ * x1                             $|    |    |    |    |Off |Off |    |    |
+ * x4                              |    |    |    |    |Off | On |    |    |
+ * x5                              |    |    |    |    | On |Off |    |    |
+ * x6                              |    |    |    |    | On | On |    |    |
+ * LEFT COIN MECHANISM             |    |    |    |    |    |    |    |    |
+ * x1                             $|    |    |    |Off |    |    |    |    |
+ * x2                              |    |    |    | On |    |    |    |    |
+ * BONUS COIN ADDER                |    |    |    |    |    |    |    |    |
+ * No Bonus Coins                 $|Off |Off |Off |    |    |    |    |    |
+ * Every 4, add 1                  |Off | On |Off |    |    |    |    |    |
+ * Every 4, add 2                  |Off | On | On |    |    |    |    |    |
+ * Every 5, add 1                  | On |Off |Off |    |    |    |    |    |
+ * Every 3, add 1                  | On |Off | On |    |    |    |    |    |
+ *
+ *     2 COIN MINIMUM OPTION: Short pin 6 @13N to ground.
+ */
 
 #include "driver.h"
 #include "machine/mathbox.h"
@@ -187,12 +174,6 @@
 #include "mhavoc.h"
 
 
-
-/*************************************
- *
- *  Alpha One: dual POKEY?
- *
- *************************************/
 
 static READ8_HANDLER( dual_pokey_r )
 {
@@ -221,12 +202,6 @@ static WRITE8_HANDLER( dual_pokey_w )
 
 
 
-/*************************************
- *
- *  Gamma RAM
- *
- *************************************/
-
 static UINT8 *gammaram;
 
 static READ8_HANDLER( mhavoc_gammaram_r )
@@ -240,12 +215,6 @@ static WRITE8_HANDLER( mhavoc_gammaram_w )
 }
 
 
-
-/*************************************
- *
- *  Alpha CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( alpha_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x01ff) AM_READ(MRA8_RAM)			/* 0.5K Program Ram */
@@ -283,12 +252,6 @@ static ADDRESS_MAP_START( alpha_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Gamma CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( gamma_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM)			/* Program RAM (2K) */
@@ -343,12 +306,6 @@ static ADDRESS_MAP_START( gamma_mhavocpe_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x5900, 0x5900) AM_WRITE(OKIM6295_data_0_w)
 	AM_RANGE(0x6000, 0x61ff) AM_MIRROR(0x1e00) AM_WRITE(MWA8_RAM) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)	/* EEROM        */
 ADDRESS_MAP_END
-
-/*************************************
- *
- *  Main CPU memory handlers (Alpha One)
- *
- *************************************/
 
 static ADDRESS_MAP_START( alphaone_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x01ff) AM_READ(MRA8_RAM)			/* 0.5K Program Ram */
@@ -432,12 +389,6 @@ static ADDRESS_MAP_START( alpha_mhavocpe_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x6000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( mhavoc )
 	PORT_START	/* IN0 - alpha (player_1 = 0) */
@@ -635,12 +586,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static struct POKEYinterface pokey_interface =
 {
 	{ 0 },
@@ -648,12 +593,6 @@ static struct POKEYinterface pokey_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( mhavoc )
 
@@ -741,12 +680,6 @@ static MACHINE_DRIVER_START( mhavocpe )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 /*
  * Notes:
@@ -994,15 +927,7 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
-
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1983, mhavoc,   0,      mhavoc,   mhavoc,   0, ROT0, "Atari", "Major Havoc (rev 3)", 0 )
 GAME( 1983, mhavoc2,  mhavoc, mhavoc,   mhavoc,   0, ROT0, "Atari", "Major Havoc (rev 2)", 0 )
@@ -1011,9 +936,7 @@ GAME( 1983, mhavocp,  mhavoc, mhavoc,   mhavocp,  0, ROT0, "Atari", "Major Havoc
 GAME( 1983, alphaone, mhavoc, alphaone, alphaone, 0, ROT0, "Atari", "Alpha One (prototype, 3 lives)", 0 )
 GAME( 1983, alphaona, mhavoc, alphaone, alphaone, 0, ROT0, "Atari", "Alpha One (prototype, 5 lives)", 0 )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2021, mhavocpex7,mhavocpe, mhavocpe, mhavocpe,   0, ROT0, "JMA","Major Havoc-The Promised End (BETA 0.78)", 0 )
 GAME( 2023, mhavocpe, mhavoc, mhavocpe, mhavocpe, 0, ROT0, "JMA", "Major Havoc - The Promised End (v1.01)", GAME_STANDALONE )

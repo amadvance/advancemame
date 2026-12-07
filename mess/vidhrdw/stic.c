@@ -13,12 +13,12 @@ int intv_collision_registers[8];
 int intv_stic_handshake;
 int intv_border_color;
 int intv_color_stack[4];
-int intv_color_stack_mode = 0; // for now
-int intv_color_stack_offset = 0; // for now
-int intv_col_delay = 0;  // for now
-int intv_row_delay = 0;  // for now
-int intv_left_edge_inhibit = 0;  // for now
-int intv_top_edge_inhibit = 0;  // for now
+int intv_color_stack_mode = 0; /* for now */
+int intv_color_stack_offset = 0; /* for now */
+int intv_col_delay = 0;  /* for now */
+int intv_row_delay = 0;  /* for now */
+int intv_left_edge_inhibit = 0;  /* for now */
+int intv_top_edge_inhibit = 0;  /* for now */
 
 READ16_HANDLER( stic_r )
 {
@@ -102,8 +102,10 @@ WRITE16_HANDLER( stic_w )
 		case 0x1d:
 		case 0x1e:
 		case 0x1f:
-            //a MOB's own collision bit is *always* zero, even if a
-            //one is poked into it
+            /*
+             * a MOB's own collision bit is *always* zero, even if a
+             * one is poked into it
+             */
             data &= (~(1 << (offset & 0x07))) & 0x03FF;
             intv_collision_registers[offset & 0x07] = data;
 			break;

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Food Fight hardware
-
-****************************************************************************/
+/*
+ * Atari Food Fight hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
@@ -15,12 +13,6 @@ static UINT8 playfield_flip;
 
 
 
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
-
 static void get_playfield_tile_info(int tile_index)
 {
 	UINT16 data = atarigen_playfield[tile_index];
@@ -30,12 +22,6 @@ static void get_playfield_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( foodf )
 {
@@ -52,12 +38,6 @@ VIDEO_START( foodf )
 
 
 
-/*************************************
- *
- *  Cocktail flip
- *
- *************************************/
-
 void foodf_set_flip(int flip)
 {
 	if (flip != playfield_flip)
@@ -68,12 +48,6 @@ void foodf_set_flip(int flip)
 }
 
 
-
-/*************************************
- *
- *  Palette RAM write
- *
- *************************************/
 
 WRITE16_HANDLER( foodf_paletteram_w )
 {
@@ -103,12 +77,6 @@ WRITE16_HANDLER( foodf_paletteram_w )
 }
 
 
-
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
 
 VIDEO_UPDATE( foodf )
 {

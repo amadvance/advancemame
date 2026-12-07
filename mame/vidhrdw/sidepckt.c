@@ -40,12 +40,6 @@ PALETTE_INIT( sidepckt )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info(int tile_index)
 {
 	unsigned char attr = colorram[tile_index];
@@ -58,12 +52,9 @@ static void get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( sidepckt )
 {
 	bg_tilemap = tilemap_create(get_tile_info,tilemap_scan_rows,TILEMAP_SPLIT,8,8,32,32);
@@ -80,12 +71,6 @@ VIDEO_START( sidepckt )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( sidepckt_videoram_w )
 {
@@ -111,12 +96,6 @@ WRITE8_HANDLER( sidepckt_flipscreen_w )
 	tilemap_set_flip(ALL_TILEMAPS,flipscreen ? TILEMAP_FLIPY : TILEMAP_FLIPX);
 }
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

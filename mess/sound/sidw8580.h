@@ -4,7 +4,8 @@
 #define WAVE8580_H
 
 
-/* MOS-8580 R5 waveforms $30,$50,$60,$70
+/*
+ * MOS-8580 R5 waveforms $30,$50,$60,$70
  *
  * Created with Deadman's Raw Data to C Header converter
  */

@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Mosaic (c) 1990 Space
-
-Notes:
-- the ROM OK / RAM OK message in service mode is fake: ROM and RAM are not tested.
-
-***************************************************************************/
+/*
+ * Mosaic (c) 1990 Space
+ *
+ * Notes:
+ * - the ROM OK / RAM OK message in service mode is fake: ROM and RAM are not tested.
+ */
 
 #include "driver.h"
 #include "cpu/z180/z180.h"
@@ -248,7 +246,7 @@ INPUT_PORTS_START( gfire2 )
 	PORT_DIPSETTING(    0x0c, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Hard ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Hard ) )
+/* PORT_DIPSETTING(    0x00, DEF_STR( Hard ) ) */
 	PORT_DIPNAME( 0x02, 0x02, "Bonus Time" )
 	PORT_DIPSETTING(    0x00, "*2 +30" )
 	PORT_DIPSETTING(    0x02, "*2 +50" )
@@ -320,12 +318,6 @@ static MACHINE_DRIVER_START( gfire2 )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( mosaic )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 1024k for Z180 address space */

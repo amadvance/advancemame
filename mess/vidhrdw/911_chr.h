@@ -1,45 +1,43 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	911_chr.h: character definitions for 911_vdt.c
-
-	We define the character matrix for each character.
-
-	The US terminal uses the standard 7-bit ASCII character set, with
-	additional graphic characters in the 32 first positions.
-
-	The various European terminals use variants of the 7-bit ASCII character
-	set with national characters instead of various punctuation characters.
-	I think these national character sets were standardized at a point, but
-	I don't know how close to this standard the character sets used by the
-	911 VDT are.
-
-	The japanese terminal uses 8-bit character codes.  The 128 first characters
-	are identical to the US character set (except that '\' is replaced by the
-	Yen symbol), and the next 128 characters include the katakana syllabus.
-	Kanji ideograms are not supported in this scheme.
-
-	The arabic terminal uses 8-bit character codes, too.  It requires
-	additional code in the TI990 OS for correct operation, as the keyboard
-	returns codes for isolated characters (i.e. without ligatures), which need
-	to be substituted with codes with correct context-dependent ligatures.
-	And both OS and application programs need to support the fact that the
-	writing direction can be either right-to-left or left-to-right, according
-	to whether the characters are latin or arabic.
-
-	As the original ROMs have not been dumped yet, I recreated the matrices
-	from various matrix printouts in TI documentation.
-*/
+ * Character definitions for 911_vdt.c
+ *
+ * We define the character matrix for each character.
+ *
+ * The US terminal uses the standard 7-bit ASCII character set, with
+ * additional graphic characters in the 32 first positions.
+ *
+ * The various European terminals use variants of the 7-bit ASCII character
+ * set with national characters instead of various punctuation characters.
+ * I think these national character sets were standardized at a point, but
+ * I don't know how close to this standard the character sets used by the
+ * 911 VDT are.
+ *
+ * The japanese terminal uses 8-bit character codes.  The 128 first characters
+ * are identical to the US character set (except that '\' is replaced by the
+ * Yen symbol), and the next 128 characters include the katakana syllabus.
+ * Kanji ideograms are not supported in this scheme.
+ *
+ * The arabic terminal uses 8-bit character codes, too.  It requires
+ * additional code in the TI990 OS for correct operation, as the keyboard
+ * returns codes for isolated characters (i.e. without ligatures), which need
+ * to be substituted with codes with correct context-dependent ligatures.
+ * And both OS and application programs need to support the fact that the
+ * writing direction can be either right-to-left or left-to-right, according
+ * to whether the characters are latin or arabic.
+ *
+ * As the original ROMs have not been dumped yet, I recreated the matrices
+ * from various matrix printouts in TI documentation.
+ */
 /*
-	The arabic character set is not implemented, because documentation is ambiguous
-	(it says there are 115 characters, but I can hardly see 80 characters in the
-	attached table), and the character matrices are not documented.
-*/
+ * The arabic character set is not implemented, because documentation is ambiguous
+ * (it says there are 115 characters, but I can hardly see 80 characters in the
+ * attached table), and the character matrices are not documented.
+ */
 
 
-/*
-	Offsets in the char_defs array
-*/
+/* Offsets in the char_defs array */
 enum
 {
 	/* US ASCII: 128 characters (32 symbols + 95 ASCII + 1 blank (delete character)) */
@@ -74,8 +72,10 @@ enum
 	char_defs_count		/* total character count */
 };
 
-/* structure used to describe differences between national character sets and
-US character set */
+/*
+ * structure used to describe differences between national character sets and
+ * US character set
+ */
 /* much more compact than defining the complete 128-char vector */
 typedef struct char_override_t
 {
@@ -131,10 +131,14 @@ static const char_override_t norwegian_overrides[6] =
 	{	0x5C,	char_defs_Oslash}
 };
 
-/* 9 french-specific characters (word-processing model only: the data-processing model uses
-the US character set, although the keyboard mapping is different from the US model) */
-/* WARNING: I have created the character matrices from scratch, as I have no printout of
-the original matrices. */
+/*
+ * 9 french-specific characters (word-processing model only: the data-processing model uses
+ * the US character set, although the keyboard mapping is different from the US model)
+ */
+/*
+ * WARNING: I have created the character matrices from scratch, as I have no printout of
+ * the original matrices.
+ */
 static const char_override_t frenchWP_overrides[9] =
 {
 	{	0x23,	char_defs_pound	},
@@ -148,9 +152,7 @@ static const char_override_t frenchWP_overrides[9] =
 	{	0x7E,	char_defs_uml	}
 };
 
-/*
-	char_defs array: character matrices for each character
-*/
+/* char_defs array: character matrices for each character */
 static const UINT8 char_defs[char_defs_count][10] =
 {
 
@@ -3232,8 +3234,10 @@ static const UINT8 char_defs[char_defs_count][10] =
 	},
 
 
-/* extra symbols for various national terminals, which use slightly modified
-variants of the US character set */
+/*
+ * extra symbols for various national terminals, which use slightly modified
+ * variants of the US character set
+ */
 	{	/* pound */
 		0x00,
 		0x0c,
@@ -3416,8 +3420,10 @@ variants of the US character set */
 		0x00,
 		0x00
 	},
-/* WARNING: I have created the next 8 French character matrices from scratch,
-as I have no printout of the original matrices. */
+/*
+ * WARNING: I have created the next 8 French character matrices from scratch,
+ * as I have no printout of the original matrices.
+ */
 	{	/* agrave */
 		0x00,
 		0x10,

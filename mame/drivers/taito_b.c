@@ -1,173 +1,161 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
-/***************************************************************************
-
-Taito B System
-
-driver by Jarek Burczynski, with help from:
-Nicola Salmoria, Brian A. Troha, Stephane Humbert, Gerardo Oporto Jorrin, David Graves
-heavily based on Taito F2 System driver by Brad Oliver, Andrew Prime
-
-The board uses TC0220IOC, TC0260DAR, TC0180VCU, and TC0140SYT.
-Sonic Blast Man uses TC0510NIO instead of TC0220IOC.
-
-The palette resolution is 12 bits in some games and 15 bits in others.
-
-TODO:
-- hitice: ice trails might not be 100% correct (I'm doubling them horizontally)
-- hitice: the pixel bitmap is not cleared on startup nor during attract mode. There's a
-  kludge to fix it in the first case.
-- rambo3u: has a lot of unmapped writes in the VCU area (log up to end of
-  round 2) [viofight also does a few]
-- The eprom games could have a single io handler if it's confirmed all
-  3 use a special 4 player I/O chip. Puzzle Bobble and qzshowby use TC0640FIO
-- can the text layer scroll? (hitice: glass walls at beginning of match, also check when the
-  screen wiggles after the puck hits the wall shortly into the first round of attract mode)
-- sprites are not in perfect sync with the background. Check ashura, they are almost
-  tight during gameplay but completely off in attract mode.
-
-The Taito B system is a fairly flexible hardware platform. It supports 4
-separate layers of graphics - one 64x64 tiled scrolling background plane
-of 16x16 tiles, a similar foreground plane, a sprite plane capable of sprite
-zooming and 'pageable' text plane of 8x8 tiles.
-
-Sound is handled by a Z80 with a YM2610 or YM2610B or YM2203's connected
-to it. Different sound chips - depending on game.
-
-The memory map for each of the games is similar but not identical.
-
-
-Memory map for Rastan Saga 2 / Nastar / Nastar Warrior :
-
-CPU 1 : 68000, uses irqs 2 & 4. One of the IRQs just sets a flag which is
-checked in the other IRQ routine. Could be timed to vblank...
-
-  0x000000 - 0x07ffff : ROM
-  0x200000 - 0x201fff : palette RAM, 4096 total colors (0x1000 words)
-  0x400000 - 0x403fff : 64x64 foreground layer (offsets 0x0000-0x1fff tile codes; offsets 0x2000-0x3fff tile attributes)
-  0x404000 - 0x407fff : 64x64 background layer (offsets 0x0000-0x1fff tile codes; offsets 0x2000-0x3fff tile attributes)
-  0x408000 - 0x408fff : 64x64 text layer
-  0x410000 - 0x41197f : ??k of sprite RAM (this is the range that Rastan Saga II tests at startup time)
-  0x413800 - 0x413bff : foreground (line/screen) scroll RAM
-  0x413c00 - 0x413fff : background (line/screen) scroll RAM
-
-  0x600000 - 0x607fff : 32k of CPU RAM
-  0x800000 - 0x800003 : communication with sound CPU via TC0140SYT
-  0xa00000 - 0xa0000f : input ports and dipswitches
-
-
-Notes:
- Master of Weapon has secret command to select level:
- (sequence is the same as in Metal Black):
- - boot machine with service switch pressed
- - message appears: "SERVICE SWITCH ERROR"
- - press 1p start, 1p start, 1p start, service switch, 1p start
- - message appears: "SELECT BY DOWN SW"
- - select level with joy down/up
- - press 1p start button
-
-Other games that have this feature:
- Rastan Saga 2
- Crime City
- Violence Fight
- Rambo 3
-
-
-
-List of known B-System games:
-
-    Rastan Saga II                  (YM2610 sound)
-    Ashura Blaster                  (YM2610 sound)
-    Crime City                      (YM2610 sound)
-    Rambo 3 (two different versions)(YM2610 sound)
-    Tetris                          (YM2610 sound)
-    Space Invaders DX               (YM2610 sound, MB87078 - electronic volume control)
-    Silent Dragon                   (YM2610 sound)
-    Sel Feena                       (YM2610 sound)
-    Ryujin                          (YM2610 sound)
-
-    Violence Fight                  (YM2203 sound, 1xMSM6295 )
-    Hit The Ice                     (YM2203 sound, 2xMSM6295 )
-    Master of Weapons               (YM2203 sound)
-
-    Quiz Sekai wa SHOW by shobai    (YM2610-B sound, MB87078 - electronic volume control)
-    Puzzle Bobble                   (YM2610-B sound, MB87078 - electronic volume control)
-    Sonic Blast Man                 (YM2610-B sound)
-
-Nastar
-Taito, 1988
-
-PCB Layout
-----------
-
-K1100419A  J1100178A
-|---------------------------------------|
-|68000  B81-13.31  B81-08.50  DSWA  DSWB|
-|       B81-09.30  B81-10.49  TCO220IOC |
-|24MHz B81-05.21 6264  6264             |
-|      B81-06.22 6264  6264             |
-|                           27.164MHz   |
-|B81-04.15                             J|
-|B81-03.14                             A|
-|             TCO180VCU     6264       M|
-|62256 62256                           M|
-|                           TCO260DAR  A|
-|62256 62256                            |
-|                              MB3735   |
-|62256 62256                 6264       |
-|             TCO140SYT      B81-11.37  |
-|62256 62256                 Z80A       |
-|                       16MHz           |
-|B81-02.2                               |
-|B81-01.1     YM2610 YM3016  TL074 TL074|
-|---------------------------------------|
-
-Notes:
-      68000 clock: 12.000MHz (24 / 2)
-        Z80 clock: 4.000MHz  (16 / 4)
-     YM2610 clock: 8.000MHz  (16 / 2)
-            Vsync: 60Hz
-
-
-
-Violence Fight
-Taito, 1989
-
-PCB Layout
-----------
-
-K1100511A  J1100213A
-|---------------------------------------|
-|C16-01.1   6264     6264     DSWA DSWB |
-|C16-02.2 C16-06.22 C16-07.41 TCO220IOC |
-|C16-03.3 C16-14.23 C16-11.42           |
-|C16-04.4      68000        6116        |
-|               / C16-08                |
-|           PALS\ C16-09    TCO260DAR  J|
-|   TCO180VCU                          A|
-|                                      M|
-|        27.164MHz               TL074 M|
-|                                      A|
-|        24MHz                          |
-|                               YM3014B |
-|            PC060HA      YM2203        |
-| 62256 62256            C16-05.47      |
-| 62256 62256 Z80B                MB3735|
-| 62256 62256 C16-12.32                 |
-| 62256 62256 6264        M6295  TL074  |
-|                  4.224MHz             |
-|---------------------------------------|
-
-Notes:
-      68000 clock: 12.000MHz (24 / 2)
-        Z80 clock: 6.000MHz  (24 / 4)
-     YM2203 clock: 3.000MHz  (24 / 8)
-      M6295 clock: 1.056MHz  (4.224 / 4), sample rate = 1056000 / 132
-            Vsync: 60Hz
-
-
-
-***************************************************************************/
+/*
+ * Taito B System
+ *
+ * driver by Jarek Burczynski, with help from:
+ * Nicola Salmoria, Brian A. Troha, Stephane Humbert, Gerardo Oporto Jorrin, David Graves
+ * heavily based on Taito F2 System driver by Brad Oliver, Andrew Prime
+ *
+ * The board uses TC0220IOC, TC0260DAR, TC0180VCU, and TC0140SYT.
+ * Sonic Blast Man uses TC0510NIO instead of TC0220IOC.
+ *
+ * The palette resolution is 12 bits in some games and 15 bits in others.
+ *
+ * TODO:
+ * - hitice: ice trails might not be 100% correct (I'm doubling them horizontally)
+ * - hitice: the pixel bitmap is not cleared on startup nor during attract mode. There's a
+ *   kludge to fix it in the first case.
+ * - rambo3u: has a lot of unmapped writes in the VCU area (log up to end of
+ *   round 2) [viofight also does a few]
+ * - The eprom games could have a single io handler if it's confirmed all
+ *   3 use a special 4 player I/O chip. Puzzle Bobble and qzshowby use TC0640FIO
+ * - can the text layer scroll? (hitice: glass walls at beginning of match, also check when the
+ *   screen wiggles after the puck hits the wall shortly into the first round of attract mode)
+ * - sprites are not in perfect sync with the background. Check ashura, they are almost
+ *   tight during gameplay but completely off in attract mode.
+ *
+ * The Taito B system is a fairly flexible hardware platform. It supports 4
+ * separate layers of graphics - one 64x64 tiled scrolling background plane
+ * of 16x16 tiles, a similar foreground plane, a sprite plane capable of sprite
+ * zooming and 'pageable' text plane of 8x8 tiles.
+ *
+ * Sound is handled by a Z80 with a YM2610 or YM2610B or YM2203's connected
+ * to it. Different sound chips - depending on game.
+ *
+ * The memory map for each of the games is similar but not identical.
+ *
+ * Memory map for Rastan Saga 2 / Nastar / Nastar Warrior :
+ *
+ * CPU 1 : 68000, uses irqs 2 & 4. One of the IRQs just sets a flag which is
+ * checked in the other IRQ routine. Could be timed to vblank...
+ *
+ *   0x000000 - 0x07ffff : ROM
+ *   0x200000 - 0x201fff : palette RAM, 4096 total colors (0x1000 words)
+ *   0x400000 - 0x403fff : 64x64 foreground layer (offsets 0x0000-0x1fff tile codes; offsets 0x2000-0x3fff tile attributes)
+ *   0x404000 - 0x407fff : 64x64 background layer (offsets 0x0000-0x1fff tile codes; offsets 0x2000-0x3fff tile attributes)
+ *   0x408000 - 0x408fff : 64x64 text layer
+ *   0x410000 - 0x41197f : ??k of sprite RAM (this is the range that Rastan Saga II tests at startup time)
+ *   0x413800 - 0x413bff : foreground (line/screen) scroll RAM
+ *   0x413c00 - 0x413fff : background (line/screen) scroll RAM
+ *
+ *   0x600000 - 0x607fff : 32k of CPU RAM
+ *   0x800000 - 0x800003 : communication with sound CPU via TC0140SYT
+ *   0xa00000 - 0xa0000f : input ports and dipswitches
+ *
+ * Notes:
+ *  Master of Weapon has secret command to select level:
+ *  (sequence is the same as in Metal Black):
+ *  - boot machine with service switch pressed
+ *  - message appears: "SERVICE SWITCH ERROR"
+ *  - press 1p start, 1p start, 1p start, service switch, 1p start
+ *  - message appears: "SELECT BY DOWN SW"
+ *  - select level with joy down/up
+ *  - press 1p start button
+ *
+ * Other games that have this feature:
+ *  Rastan Saga 2
+ *  Crime City
+ *  Violence Fight
+ *  Rambo 3
+ *
+ * List of known B-System games:
+ *
+ *     Rastan Saga II                  (YM2610 sound)
+ *     Ashura Blaster                  (YM2610 sound)
+ *     Crime City                      (YM2610 sound)
+ *     Rambo 3 (two different versions)(YM2610 sound)
+ *     Tetris                          (YM2610 sound)
+ *     Space Invaders DX               (YM2610 sound, MB87078 - electronic volume control)
+ *     Silent Dragon                   (YM2610 sound)
+ *     Sel Feena                       (YM2610 sound)
+ *     Ryujin                          (YM2610 sound)
+ *
+ *     Violence Fight                  (YM2203 sound, 1xMSM6295 )
+ *     Hit The Ice                     (YM2203 sound, 2xMSM6295 )
+ *     Master of Weapons               (YM2203 sound)
+ *
+ *     Quiz Sekai wa SHOW by shobai    (YM2610-B sound, MB87078 - electronic volume control)
+ *     Puzzle Bobble                   (YM2610-B sound, MB87078 - electronic volume control)
+ *     Sonic Blast Man                 (YM2610-B sound)
+ *
+ * Nastar
+ * Taito, 1988
+ *
+ * PCB Layout
+ *
+ * K1100419A  J1100178A
+ * |---------------------------------------|
+ * |68000  B81-13.31  B81-08.50  DSWA  DSWB|
+ * |       B81-09.30  B81-10.49  TCO220IOC |
+ * |24MHz B81-05.21 6264  6264             |
+ * |      B81-06.22 6264  6264             |
+ * |                           27.164MHz   |
+ * |B81-04.15                             J|
+ * |B81-03.14                             A|
+ * |             TCO180VCU     6264       M|
+ * |62256 62256                           M|
+ * |                           TCO260DAR  A|
+ * |62256 62256                            |
+ * |                              MB3735   |
+ * |62256 62256                 6264       |
+ * |             TCO140SYT      B81-11.37  |
+ * |62256 62256                 Z80A       |
+ * |                       16MHz           |
+ * |B81-02.2                               |
+ * |B81-01.1     YM2610 YM3016  TL074 TL074|
+ * |---------------------------------------|
+ *
+ * Notes:
+ *       68000 clock: 12.000MHz (24 / 2)
+ *         Z80 clock: 4.000MHz  (16 / 4)
+ *      YM2610 clock: 8.000MHz  (16 / 2)
+ *             Vsync: 60Hz
+ *
+ * Violence Fight
+ * Taito, 1989
+ *
+ * PCB Layout
+ *
+ * K1100511A  J1100213A
+ * |---------------------------------------|
+ * |C16-01.1   6264     6264     DSWA DSWB |
+ * |C16-02.2 C16-06.22 C16-07.41 TCO220IOC |
+ * |C16-03.3 C16-14.23 C16-11.42           |
+ * |C16-04.4      68000        6116        |
+ * |               / C16-08                |
+ * |           PALS\ C16-09    TCO260DAR  J|
+ * |   TCO180VCU                          A|
+ * |                                      M|
+ * |        27.164MHz               TL074 M|
+ * |                                      A|
+ * |        24MHz                          |
+ * |                               YM3014B |
+ * |            PC060HA      YM2203        |
+ * | 62256 62256            C16-05.47      |
+ * | 62256 62256 Z80B                MB3735|
+ * | 62256 62256 C16-12.32                 |
+ * | 62256 62256 6264        M6295  TL074  |
+ * |                  4.224MHz             |
+ * |---------------------------------------|
+ *
+ * Notes:
+ *       68000 clock: 12.000MHz (24 / 2)
+ *         Z80 clock: 6.000MHz  (24 / 4)
+ *      YM2203 clock: 3.000MHz  (24 / 8)
+ *       M6295 clock: 1.056MHz  (4.224 / 4), sample rate = 1056000 / 132
+ *             Vsync: 60Hz
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -314,12 +302,12 @@ static INTERRUPT_GEN( selfeena_interrupt )
 	cpunum_set_input_line(0, 6, HOLD_LINE);
 }
 
-void sbm_interrupt5(int x)//4
+void sbm_interrupt5(int x) /* 4 */
 {
 	cpunum_set_input_line(0,5,HOLD_LINE);
 }
 
-static INTERRUPT_GEN( sbm_interrupt )//5
+static INTERRUPT_GEN( sbm_interrupt ) /* 5 */
 {
 	timer_set(TIME_IN_CYCLES(10000,0),0,sbm_interrupt5);
 	cpunum_set_input_line(0, 4, HOLD_LINE);
@@ -376,12 +364,6 @@ static WRITE16_HANDLER( gain_control_w )
 	}
 }
 
-/***************************************************************************
-
-  Puzzle Bobble, Qzshowby, Space DX   EEPROM
-
-***************************************************************************/
-
 static struct EEPROM_interface eeprom_interface =
 {
 	6,				/* address bits */
@@ -434,7 +416,7 @@ static WRITE16_HANDLER( eeprom_w )
 
 		/* bit 0 - Unused */
 		/* bit 1 - Unused */
-		/* bit 2 - Eeprom data  */
+		/* bit 2 - Eeprom data */
 		/* bit 3 - Eeprom clock */
 		/* bit 4 - Eeprom reset (active low) */
 		/* bit 5 - Unused */
@@ -448,15 +430,14 @@ static WRITE16_HANDLER( eeprom_w )
 	}
 }
 
-/*************************************************************************
-   The input area for the three eprom games ($500000-2f) may well be
-   addressing a single i/o chip with 4 player and coin inputs as
-   standard.
-
-   Does anyone have custom chip numbers from the Space Invaders DX ?
-   (qzshowby and pbobble do use TC0640FIO).
-
-*************************************************************************/
+/*
+ * The input area for the three eprom games ($500000-2f) may well be
+ * addressing a single i/o chip with 4 player and coin inputs as
+ * standard.
+ *
+ * Does anyone have custom chip numbers from the Space Invaders DX ?
+ * (qzshowby and pbobble do use TC0640FIO).
+ */
 
 static UINT16 coin_word=0;
 
@@ -654,9 +635,9 @@ static ADDRESS_MAP_START( hitice_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x700002, 0x700003) AM_WRITE(taitosound_comm16_msb_w)
 
 	AM_RANGE(0xb00000, 0xb7ffff) AM_WRITE(hitice_pixelram_w) AM_BASE(&taitob_pixelram)
-//  { 0xbffff0, 0xbffff1, ???
+/* { 0xbffff0, 0xbffff1, ??? */
 	AM_RANGE(0xbffff2, 0xbffff5) AM_WRITE(hitice_pixel_scroll_w)
-//  { 0xbffffa, 0xbffffb, ???
+/* { 0xbffffa, 0xbffffb, ??? */
 ADDRESS_MAP_END
 
 
@@ -903,12 +884,13 @@ static ADDRESS_MAP_START( silentd_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x210000, 0x210001) AM_READ(input_port_5_word_r)
 	AM_RANGE(0x220000, 0x220001) AM_READ(input_port_6_word_r)
 	AM_RANGE(0x230000, 0x230001) AM_READ(input_port_7_word_r)
-//  AM_RANGE(0x240000, 0x240001) AM_READ(MRA16_NOP) /* read 4 times at init */
 
 	AM_RANGE(0x100000, 0x100001) AM_READ(MRA16_NOP)
 	AM_RANGE(0x100002, 0x100003) AM_READ(taitosound_comm16_msb_r)
-//  AM_RANGE(0x10001a, 0x10001b) AM_READ(MRA16_NOP) // ??? read at $1e344
-//  AM_RANGE(0x10001c, 0x10001d) AM_READ(MRA16_NOP) // ??? read at $1e356
+/*
+ * AM_RANGE(0x10001a, 0x10001b) AM_READ(MRA16_NOP) // ??? read at $1e344
+ * AM_RANGE(0x10001c, 0x10001d) AM_READ(MRA16_NOP) // ??? read at $1e356
+ */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( silentd_writemem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -920,7 +902,7 @@ static ADDRESS_MAP_START( silentd_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	TC0180VCU_MEMW( 0x500000 )
 
 	AM_RANGE(0x200000, 0x20000f) AM_WRITE(TC0220IOC_halfword_w)
-	AM_RANGE(0x240000, 0x240001) AM_WRITE(MWA16_NOP) // ???
+	AM_RANGE(0x240000, 0x240001) AM_WRITE(MWA16_NOP) /* ??? */
 
 	AM_RANGE(0x100000, 0x100001) AM_WRITE(taitosound_port16_msb_w)
 	AM_RANGE(0x100002, 0x100003) AM_WRITE(taitosound_comm16_msb_w)
@@ -1064,10 +1046,6 @@ static ADDRESS_MAP_START( viofight_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/***********************************************************
-             INPUT PORTS, DIPs
-***********************************************************/
-
 #define TAITO_COINAGE_JAPAN_8 \
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) ) \
 	PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) ) \
@@ -1156,7 +1134,7 @@ ADDRESS_MAP_END
 
 INPUT_PORTS_START( rastsag2 )
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  // all 2 "unused" in manual
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  /* all 2 "unused" in manual */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ))
 	PORT_DIPSETTING(    0x00, DEF_STR( On ))
 	TAITO_B_DSWA_2_4
@@ -1565,49 +1543,47 @@ INPUT_PORTS_START( ashurau )
 INPUT_PORTS_END
 
 /*
-Hit the Ice dipswitches
-(info from Kevin Watson)
-
-[1 is switch on and 0 is switch off]
-
-Dip switch A
-------------
-
-Setting             Options          1 2 3 4 5 6 7 8
-cabinet style       4 player         0
-                    2 player         1
-Test mode           normal               0
-                    test mode            1
-Attract mode        on                     0
-                    off                    1
-Game price          1 coin 1 play            0 0 0 0
-                    2 coin 1 play            1 0 0 0
-                    3 coin 1 play            0 1 0 0
-           coin1    1 coin 2 play            0 0 1 0
-           coin2    1 coin 3 play            1 1 0 0
-                    1 coin 4 play            0 1 0 0
-                    1 coin 5 play            1 0 1 0
-                    1 coin 6 play            1 1 1 0
-
-switch 2 and 8 are always set to off
-
-Dip switch table B
-------------------
-
-Setting             Options          1 2 3 4 5 6 7 8
-Difficulty          normal           0 0
-                    easy             1 0
-                    hard             0 1
-                    hardest          1 1
-Timer count         1 sec = 58/60        0 0
-                    1 sec = 56/60        1 0
-                    1 sec = 62/60        0 1
-                    1 sec = 45/60        1 1
-maximum credit      9                             0
-                    99                            1
-
-5,6,7 are set to off
-*/
+ * Hit the Ice dipswitches
+ * (info from Kevin Watson)
+ *
+ * [1 is switch on and 0 is switch off]
+ *
+ * Dip switch A
+ *
+ * Setting             Options          1 2 3 4 5 6 7 8
+ * cabinet style       4 player         0
+ *                     2 player         1
+ * Test mode           normal               0
+ *                     test mode            1
+ * Attract mode        on                     0
+ *                     off                    1
+ * Game price          1 coin 1 play            0 0 0 0
+ *                     2 coin 1 play            1 0 0 0
+ *                     3 coin 1 play            0 1 0 0
+ *            coin1    1 coin 2 play            0 0 1 0
+ *            coin2    1 coin 3 play            1 1 0 0
+ *                     1 coin 4 play            0 1 0 0
+ *                     1 coin 5 play            1 0 1 0
+ *                     1 coin 6 play            1 1 1 0
+ *
+ * switch 2 and 8 are always set to off
+ *
+ * Dip switch table B
+ *
+ * Setting             Options          1 2 3 4 5 6 7 8
+ * Difficulty          normal           0 0
+ *                     easy             1 0
+ *                     hard             0 1
+ *                     hardest          1 1
+ * Timer count         1 sec = 58/60        0 0
+ *                     1 sec = 56/60        1 0
+ *                     1 sec = 62/60        0 1
+ *                     1 sec = 45/60        1 1
+ * maximum credit      9                             0
+ *                     99                            1
+ *
+ * 5,6,7 are set to off
+ */
 
 INPUT_PORTS_START( hitice )
 	PORT_START_TAG("DSWA")
@@ -1694,7 +1670,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( rambo3 )
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  // all 5 "unused" in manual
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  /* all 5 "unused" in manual */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ))
 	PORT_DIPSETTING(    0x00, DEF_STR( On ))
 	TAITO_B_DSWA_2_4
@@ -2055,7 +2031,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( viofight )
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  // all 7 "unused" in manual
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  /* all 7 "unused" in manual */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	TAITO_B_DSWA_2_4
@@ -2114,13 +2090,14 @@ INPUT_PORTS_START( silentd )	/* World Version */
 	PORT_DIPSETTING(    0x20, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) )
 
-/* These next two are listed as Unused for "Oversea Versions"
-    For the USA version use this description:
-
-  Buy-In Pricing    Same As Play Pricing    OFF OFF (Default)
-                    1 Coin  = Continue      ON  OFF
-                    2 Coins = Contniue      OFF ON
-                    3 Coins = Continue      ON  ON
+/*
+ * These next two are listed as Unused for "Oversea Versions"
+ *   For the USA version use this description:
+ *
+ * Buy-In Pricing    Same As Play Pricing    OFF OFF (Default)
+ *                   1 Coin  = Continue      ON  OFF
+ *                   2 Coins = Contniue      OFF ON
+ *                   3 Coins = Continue      ON  ON
  */
 
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
@@ -2142,13 +2119,13 @@ INPUT_PORTS_START( silentd )	/* World Version */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ))
 	PORT_DIPSETTING(    0x00, DEF_STR( On ))
 
-/*  Manual Shows "1 Coin Slot (Shared)" and "4 Coin Slot (1 Per Player)"
-
-    You can play the game with 2, 3, or 4 players and the last option is a linked 4 players.
-    Using bit6 and bit7&8 you end up with 1, 2 or 4 separate "Credits" on the demo screens.
-    Using bits7&8 you can have 2-4 players as shown at the top of the game screens.
-
-*/
+/*
+ * Manual Shows "1 Coin Slot (Shared)" and "4 Coin Slot (1 Per Player)"
+ *
+ * You can play the game with 2, 3, or 4 players and the last option is a linked 4 players.
+ * Using bit6 and bit7&8 you end up with 1, 2 or 4 separate "Credits" on the demo screens.
+ * Using bits7&8 you can have 2-4 players as shown at the top of the game screens.
+ */
 
 	PORT_DIPNAME( 0x20, 0x20, "Credits" )			/* Only shows 4 separate credits with 4p/1m below */
 	PORT_DIPSETTING(    0x20, "Combined" )
@@ -2433,7 +2410,7 @@ INPUT_PORTS_START( ryujin )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( sbm )
-	PORT_START_TAG("DSWA") /* DSW A *///+-ok
+	PORT_START_TAG("DSWA") /* DSW A */ /* +-ok */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ))
 	PORT_DIPSETTING(    0x00, DEF_STR( On ))
@@ -2456,7 +2433,7 @@ INPUT_PORTS_START( sbm )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START_TAG("DSWB") /* DSW B */ //+-ok
+	PORT_START_TAG("DSWB") /* DSW B */ /* +-ok */
 	TAITO_DIFFICULTY_8
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ))
@@ -2478,18 +2455,18 @@ INPUT_PORTS_START( sbm )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ))
 
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)//sound select UP
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)//sound select DOWN
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)//ok (object test)
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)//ok (object test)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)//-- unused in test modes
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)//-- unused in test modes
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)//BEN IN (ticket dispenser)
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)//LADY ????
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1) /* sound select UP */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1) /* sound select DOWN */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1) /* ok (object test) */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1) /* ok (object test) */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2) /* -- unused in test modes */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2) /* -- unused in test modes */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2) /* BEN IN (ticket dispenser) */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2) /* LADY ???? */
 
 	PORT_START_TAG("IN1")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 )//select; ok (1P in object test)
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 )//start ; ok (2P in object test)
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 ) /* select; ok (1P in object test) */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 ) /* start ; ok (2P in object test) */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -2498,22 +2475,23 @@ INPUT_PORTS_START( sbm )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_TILT )       //ok
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE1 )	//ok
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(2)   //ok
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(2)   //ok
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_TILT )       /* ok */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE1 )	/* ok */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(2)   /* ok */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(2)   /* ok */
 	/* BUTTON1 ACTIVE LOW, - game thinks that punching pad has already been raised */
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) PORT_NAME("Pad Photosensor 1")//PHOTO 1 (punching pad photosensor 1)
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH,IPT_BUTTON2 ) PORT_PLAYER(1) PORT_NAME("Pad Photosensor 2")//PHOTO 2 (punching pad photosensor 2)
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH,IPT_BUTTON3 ) PORT_PLAYER(1) PORT_NAME("Pad Photosensor 3")//PHOTO 3 (punching pad photosensor 3)
- 	/*To simulate a punch:
-        - wait for "READY GO!" message,
-        - press button1 + button 2 (LCTRL + ALT) (you'll hear a "punching" sound),
-        - THEN  press button 3 (SPACE)
-        The time passed between the presses will be used to calculate the power of your punch.
-        The longer the time - the less power.
-    */
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1) PORT_NAME("Pad Photosensor 4")//PHOTO 4  ??? ACTIVE_LOW  ??? (punching pad photosensor 4)
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) PORT_NAME("Pad Photosensor 1") /* PHOTO 1 (punching pad photosensor 1) */
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH,IPT_BUTTON2 ) PORT_PLAYER(1) PORT_NAME("Pad Photosensor 2") /* PHOTO 2 (punching pad photosensor 2) */
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH,IPT_BUTTON3 ) PORT_PLAYER(1) PORT_NAME("Pad Photosensor 3") /* PHOTO 3 (punching pad photosensor 3) */
+ 	/*
+ 	 * To simulate a punch:
+ 	 *   - wait for "READY GO!" message,
+ 	 *   - press button1 + button 2 (LCTRL + ALT) (you'll hear a "punching" sound),
+ 	 *   - THEN  press button 3 (SPACE)
+ 	 *   The time passed between the presses will be used to calculate the power of your punch.
+ 	 *   The longer the time - the less power.
+ 	 */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1) PORT_NAME("Pad Photosensor 4") /* PHOTO 4  ??? ACTIVE_LOW  ??? (punching pad photosensor 4) */
 INPUT_PORTS_END
 
 
@@ -2579,7 +2557,9 @@ static const gfx_decode rambo3_gfxdecodeinfo[] =
 };
 
 
-/* handler called by the YM2610 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the YM2610 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -2608,17 +2588,17 @@ static struct YM2203interface ym2203_interface =
 	irqhandler
 };
 
-/*
-    Games that use the mb87078 are: pbobble, spacedx and qzshowby
-    schems are not available, but from the writes I guess that
-    they only use channel 1
-    The sound chips' volume altered with the mb87078 are:
-    ym2610 in spacedx,
-    ym2610b in pbobble,qzshowby,
-
-    Both ym2610 and ym2610b generate 3 (PSG like) + 2 (fm left,right) channels.
-    I use mixer_set_volume() to emulate the effect.
-*/
+/**
+ * Games that use the mb87078 are: pbobble, spacedx and qzshowby
+ * schems are not available, but from the writes I guess that
+ * they only use channel 1
+ * The sound chips' volume altered with the mb87078 are:
+ * ym2610 in spacedx,
+ * ym2610b in pbobble,qzshowby,
+ *
+ * Both ym2610 and ym2610b generate 3 (PSG like) + 2 (fm left,right) channels.
+ * I use mixer_set_volume() to emulate the effect.
+ */
 static void mb87078_gain_changed(int channel, int percent)
 {
 	if (channel==1)
@@ -3312,12 +3292,6 @@ static MACHINE_DRIVER_START( sbm )
 	MDRV_SOUND_ROUTE(2, "mono", 1.0)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( rastsag2 )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )     /* 512k for 68000 code */
 	ROM_LOAD16_BYTE( "b81-08.50" , 0x00000, 0x20000, CRC(d6da9169) SHA1(33d74315754576e6f879059de033f96f9003f819) )
@@ -3383,9 +3357,10 @@ ROM_START( nastar )
 	ROM_REGION( 0x80000, REGION_SOUND2, 0 )
 	ROM_LOAD( "b81-02.2", 0x00000, 0x80000, CRC(20ec3b86) SHA1(fcdcc7f0a09feb824d8d73b1af0aae7ec30fd1ed) )
 
-//  ROM_REGION( 0x1000, REGION_USER1)   /* PALs */
-//  ROM_LOAD( "b81-05.21", 0x0000, 0x0001 )
-//  ROM_LOAD( "b81-06.22", 0x0000, 0x0001 )
+/*
+ * ROM_LOAD( "b81-05.21", 0x0000, 0x0001 )
+ * ROM_LOAD( "b81-06.22", 0x0000, 0x0001 )
+ */
 
 ROM_END
 
@@ -3517,9 +3492,11 @@ ROM_START( tetrist )
 	/* empty (uses only pixel layer) */
 
 	ROM_REGION( 0x100000, REGION_GFX2, ROMREGION_DISPOSE )
-	/* b81-03.14 and b81-04.15 are present on the original board and are actually from Nastar,
-	   the game doesn't use any tile from here but the ROMs must be present to avoid tile 0
-	   being solid and obscuring the bitmap */
+	/*
+	 * b81-03.14 and b81-04.15 are present on the original board and are actually from Nastar,
+	 * the game doesn't use any tile from here but the ROMs must be present to avoid tile 0
+	 * being solid and obscuring the bitmap
+	 */
 	ROM_LOAD( "b81-03.14", 0x000000, 0x080000, CRC(551b75e6) SHA1(5b8388ee2c6262f359c9e6d04c951ea8dc3901c9) )
 	ROM_LOAD( "b81-04.15", 0x080000, 0x080000, CRC(cf734e12) SHA1(4201a74468058761454515738fbf3a7b22a66e00) )
 
@@ -3534,8 +3511,8 @@ ROM_START( tetrista )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )     /* 512k for 68000 code */
 	ROM_LOAD16_BYTE( "c35-04.33", 0x000000, 0x020000, CRC(fa6e42ff) SHA1(1c586243aaf57b46338f22ae0fcdba2897ccb98a) )
 	ROM_LOAD16_BYTE( "c35-03.24", 0x000001, 0x020000, CRC(aebd8539) SHA1(5230c0513581513ba971da55c04da8ba451a16e2) )
-	ROM_LOAD16_BYTE( "c35-02.34", 0x040000, 0x020000, CRC(128e9927) SHA1(227b4a43074b66c9ba6f4497eb329fbcc5e3f52b) ) // ==c12_05
-	ROM_LOAD16_BYTE( "c35-01.25", 0x040001, 0x020000, CRC(5da7a319) SHA1(0c903b3274f6eafe24c8b5ef476dc5e8e3131b20) ) // ==c12_04
+	ROM_LOAD16_BYTE( "c35-02.34", 0x040000, 0x020000, CRC(128e9927) SHA1(227b4a43074b66c9ba6f4497eb329fbcc5e3f52b) ) /* ==c12_05 */
+	ROM_LOAD16_BYTE( "c35-01.25", 0x040001, 0x020000, CRC(5da7a319) SHA1(0c903b3274f6eafe24c8b5ef476dc5e8e3131b20) ) /* ==c12_04 */
 
 	ROM_REGION( 0x1c000, REGION_CPU2, 0 )     /* 64k for Z80 code */
 	ROM_LOAD( "c35-05.30", 0x00000, 0x4000, CRC(785c63fb) SHA1(13db76d8ce52ff21bfda0866c9c6b52147c6fc9d) )
@@ -3543,13 +3520,14 @@ ROM_START( tetrista )
 
 	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASE00 )
 	ROM_REGION( 0x100000, REGION_GFX2, ROMREGION_DISPOSE )
-	/* these roms (present on the original board) are actually from from master of weapon
-     b72-01.rom              mow-m01.rom             IDENTICAL
-     b72-02.rom              mow-m02.rom             99.999809% (maybe one of them is bad?)
-      the game doesn't use any tiles from here but the roms must be present on the board to avoid
-      tile 0 being solid and obscuring the bitmap (however if we load them in the correct region
-      unwanted tiles from here are shown after gameover which is wrong)
-     */
+	/*
+	 * these roms (present on the original board) are actually from from master of weapon
+	 * b72-01.rom              mow-m01.rom             IDENTICAL
+	 * b72-02.rom              mow-m02.rom             99.999809% (maybe one of them is bad?)
+	 *  the game doesn't use any tiles from here but the roms must be present on the board to avoid
+	 *  tile 0 being solid and obscuring the bitmap (however if we load them in the correct region
+	 *  unwanted tiles from here are shown after gameover which is wrong)
+	 */
 	ROM_LOAD( "b72-02.6", 0x000000, 0x080000, CRC(843444eb) SHA1(2b466045f882996c80e0090009ee957e11d32825) )
 	ROM_LOAD( "b72-01.5", 0x080000, 0x080000, CRC(a24ac26e) SHA1(895715a2bb0cb15334cba2283bd228b4fc08cd0c) )
 ROM_END
@@ -3660,7 +3638,7 @@ ROM_START( rambo3p )
 	ROM_LOAD16_BYTE( "r3-0e.rom",  0x00000, 0x10000, CRC(3efa4177) SHA1(5e4995e34b92f625f7825238dfbc9e76d4090871) )
 	ROM_LOAD16_BYTE( "r3-0o.rom",  0x00001, 0x10000, CRC(55c38d92) SHA1(4f712b4eb20ee176da83a5f1154d5890d1360398) )
 
-/*NOTE: there is a hole in address space here */
+/* NOTE: there is a hole in address space here */
 
 	ROM_LOAD16_BYTE( "r3-1e.rom" , 0x40000, 0x20000, CRC(40e363c7) SHA1(9907def4736fbff15cf769a762bf1811f890d1c7) )
 	ROM_LOAD16_BYTE( "r3-1o.rom" , 0x40001, 0x20000, CRC(7f1fe6ab) SHA1(31231747982d9c42f693f650bc137794b438c2b7) )
@@ -3820,9 +3798,10 @@ ROM_START( viofight )
 	ROM_REGION( 0x80000, REGION_SOUND1, 0 )
 	ROM_LOAD( "c16-05.47", 0x000000, 0x80000, CRC(a49d064a) SHA1(f9ed675cfaae69b68c99c7dce7c2a457b5b5c293) )
 
-//  ROM_REGION( 0x1000, REGION_USER1)   /* PALs */
-//  ROM_LOAD( "c16-08.34", 0x0000, 0x0001 )
-//  ROM_LOAD( "c16-09.35", 0x0000, 0x0001 )
+/*
+ * ROM_LOAD( "c16-08.34", 0x0000, 0x0001 )
+ * ROM_LOAD( "c16-09.35", 0x0000, 0x0001 )
+ */
 
 ROM_END
 
@@ -3846,9 +3825,10 @@ ROM_START( viofightu )
 	ROM_REGION( 0x80000, REGION_SOUND1, 0 )
 	ROM_LOAD( "c16-05.47", 0x000000, 0x80000, CRC(a49d064a) SHA1(f9ed675cfaae69b68c99c7dce7c2a457b5b5c293) )
 
-//  ROM_REGION( 0x1000, REGION_USER1)   /* PALs */
-//  ROM_LOAD( "c16-08.34", 0x0000, 0x0001 )
-//  ROM_LOAD( "c16-09.35", 0x0000, 0x0001 )
+/*
+ * ROM_LOAD( "c16-08.34", 0x0000, 0x0001 )
+ * ROM_LOAD( "c16-09.35", 0x0000, 0x0001 )
+ */
 
 ROM_END
 ROM_START( viofightj )
@@ -3871,9 +3851,10 @@ ROM_START( viofightj )
 	ROM_REGION( 0x80000, REGION_SOUND1, 0 )
 	ROM_LOAD( "c16-05.47", 0x000000, 0x80000, CRC(a49d064a) SHA1(f9ed675cfaae69b68c99c7dce7c2a457b5b5c293) )
 
-//  ROM_REGION( 0x1000, REGION_USER1)   /* PALs */
-//  ROM_LOAD( "c16-08.34", 0x0000, 0x0001 )
-//  ROM_LOAD( "c16-09.35", 0x0000, 0x0001 )
+/*
+ * ROM_LOAD( "c16-08.34", 0x0000, 0x0001 )
+ * ROM_LOAD( "c16-09.35", 0x0000, 0x0001 )
+ */
 
 ROM_END
 
@@ -4162,11 +4143,11 @@ GAME( 1994, spacedx,  0,       spacedx,  pbobble,  taito_b, ROT0,   "Taito Corpo
 GAME( 1994, spacedxj, spacedx, spacedx,  pbobble,  taito_b, ROT0,   "Taito Corporation", "Space Invaders DX (Japan, v2.1)", GAME_SUPPORTS_SAVE )
 GAME( 1994, spacedxo, spacedx, spacedxo, spacedxo, taito_b, ROT0,   "Taito Corporation", "Space Invaders DX (Japan, v2.0)", GAME_SUPPORTS_SAVE )
 /*
-    Sonic Blast Man is a ticket dispensing game.
-    (Japanese version however does not dispense them, only US does - try the "sbm_patch" in the machine_config).
-    It is a bit different from other games running on this system,
-    in that it has a punching pad that player needs to punch to hit
-    the enemy.
-*/
+ * Sonic Blast Man is a ticket dispensing game.
+ * (Japanese version however does not dispense them, only US does - try the "sbm_patch" in the machine_config).
+ * It is a bit different from other games running on this system,
+ * in that it has a punching pad that player needs to punch to hit
+ * the enemy.
+ */
 GAME(  1990, sbm,      0,       sbm,      sbm,      taito_b, ROT0,   "Taito Corporation", "Sonic Blast Man (US)", GAME_SUPPORTS_SAVE )
 GAME(  1990, sbmj,     sbm,     sbm,      sbm,      taito_b, ROT0,   "Taito Corporation", "Sonic Blast Man (Japan)", GAME_SUPPORTS_SAVE )

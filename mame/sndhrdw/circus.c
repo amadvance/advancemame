@@ -71,14 +71,10 @@ struct Samplesinterface robotbwl_samples_interface =
 #define CIRCUS_MUSIC_SND	NODE_10
 
 DISCRETE_SOUND_START(circus_discrete_interface)
-	/************************************************/
-	/* Input register mapping for circus            */
-	/************************************************/
+	/* Input register mapping for circus */
 	DISCRETE_INPUTX_NOT(CIRCUS_MUSIC_BIT,    20000,  0,      1)
 
-	/************************************************/
-	/* Music is just a 1 bit DAC                    */
-	/************************************************/
+	/* Music is just a 1 bit DAC */
 	DISCRETE_CRFILTER(CIRCUS_MUSIC_SND, 1, CIRCUS_MUSIC_BIT, RES_K(50), CAP_U(.1))	/* 50K is just an average value */
 
 	DISCRETE_OUTPUT(CIRCUS_MUSIC_SND, 1)
@@ -96,14 +92,14 @@ const struct discrete_mixer_desc crash_mixer =
 const struct discrete_555_desc crash_beeper_555m =
 {
 	DISC_555_TRIGGER_IS_LOGIC | DISC_555_OUT_DC | DISC_555_OUT_SQW,
-	5,		// B+ voltage of 555
+	5,		/* B+ voltage of 555 */
 	DEFAULT_555_VALUES
 };
 
 const struct discrete_555_desc crash_beeper_555a =
 {
 	DISC_555_OUT_DC | DISC_555_OUT_SQW,
-	5,		// B+ voltage of 555
+	5,		/* B+ voltage of 555 */
 	DEFAULT_555_VALUES
 };
 
@@ -118,30 +114,22 @@ const struct discrete_555_desc crash_beeper_555a =
 #define CRASH_BEEPER_SND	NODE_21
 
 DISCRETE_SOUND_START(crash_discrete_interface)
-	/************************************************/
-	/* Input register mapping for crash             */
-	/************************************************/
+	/* Input register mapping for crash */
 	DISCRETE_INPUT_LOGIC(CRASH_MUSIC_BIT)
 	DISCRETE_INPUT_PULSE(CRASH_BEEPER_EN, 1)
 
 	DISCRETE_ADJUSTMENT(CRASH_R63, 1, 0, 5.0*RES_K(100)/(RES_K(47+100))-0.5, DISC_LINADJ, 2)
 	DISCRETE_ADJUSTMENT(CRASH_R39, 1, 0, 1, DISC_LINADJ, 3)
 
-	/************************************************/
-	/* Music is just a 1 bit DAC                    */
-	/************************************************/
+	/* Music is just a 1 bit DAC */
 	DISCRETE_MULTADD(CRASH_MUSIC_SND, 1, CRASH_MUSIC_BIT, CRASH_R63, 0.5)
 
-	/************************************************/
-	/* Beeper - oneshot gates tone                  */
-	/************************************************/
+	/* Beeper - oneshot gates tone */
 	DISCRETE_555_MSTABLE(NODE_30, 1, CRASH_BEEPER_EN, RES_K(22), CAP_U(.47), &crash_beeper_555m)
 	DISCRETE_555_ASTABLE(NODE_31, NODE_30, RES_K(4.7), RES_K(4.7), CAP_U(.1), &crash_beeper_555a)
 	DISCRETE_MULTIPLY(CRASH_BEEPER_SND, 1, NODE_31, CRASH_R39)
 
-	/************************************************/
-	/* Final mix with gain                          */
-	/************************************************/
+	/* Final mix with gain */
 	DISCRETE_MIXER2(NODE_90, 1, CRASH_MUSIC_SND, CRASH_BEEPER_SND, &crash_mixer)
 
 	DISCRETE_OUTPUT(NODE_90, 1)
@@ -153,14 +141,10 @@ DISCRETE_SOUND_END
 #define ROBOTBWL_MUSIC_SND		NODE_10
 
 DISCRETE_SOUND_START(robotbwl_discrete_interface)
-	/************************************************/
-	/* Input register mapping for robotbwl          */
-	/************************************************/
+	/* Input register mapping for robotbwl */
 	DISCRETE_INPUTX_LOGIC(ROBOTBWL_MUSIC_BIT,    30000,  0,      0)
 
-	/************************************************/
-	/* Music is just a 1 bit DAC                    */
-	/************************************************/
+	/* Music is just a 1 bit DAC */
 	DISCRETE_RCFILTER(NODE_20, 1, ROBOTBWL_MUSIC_BIT, RES_K(10), CAP_U(.47))
 	DISCRETE_CRFILTER(ROBOTBWL_MUSIC_SND, 1, NODE_20, RES_K(10) + RES_K(22), CAP_U(.1))
 
@@ -169,15 +153,16 @@ DISCRETE_SOUND_END
 
 
 /* This register controls the clown image currently displayed */
-/* and also is used to enable the amplifier and trigger the   */
-/* discrete circuitry that produces sound effects and music   */
-
+/* and also is used to enable the amplifier and trigger the */
+/**
+ * Discrete circuitry that produces sound effects and music
+ */
 WRITE8_HANDLER( circus_clown_z_w )
 {
 	clown_z = (data & 0x0f);
-	*(memory_region(REGION_CPU1)+0x8000)=data; logerror("Z:%02x\n",data); //DEBUG
-	/* Bits 4-6 enable/disable trigger different events */
+	*(memory_region(REGION_CPU1)+0x8000)=data;
 
+	/* Bits 4-6 enable/disable trigger different events */
 	switch (circus_game)
 	{
 		case 1:	/* circus */
@@ -235,7 +220,6 @@ WRITE8_HANDLER( circus_clown_z_w )
 			if (data & 0x01)	/* Reward */
 				sample_start (4, 4, 0);
 
-			// if (data & 0x04) /* Invert */
 			break;
 
 		case 3:	/* crash */

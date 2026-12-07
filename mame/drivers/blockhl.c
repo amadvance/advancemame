@@ -1,25 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Block Hole (GX973) (c) 1989 Konami
-
-driver by Nicola Salmoria
-
-Notes:
-Quarth works, but Block Hole crashes when it reaches the title screen. An
-interrupt happens, and after rti the ROM bank is not the same as before so
-it jumps to garbage code.
-If you want to see this happen, place a breakpoint at 0x8612, and trace
-after that.
-The code is almost identical in the two versions, it looks like Quarth is
-working just because luckily the interrupt doesn't happen at that point.
-It seems that the interrupt handler trashes the selected ROM bank and forces
-it to 0. To prevent crashes, I only generate interrupts when the ROM bank is
-already 0. There might be another interrupt enable register, but I haven't
-found it.
-
-***************************************************************************/
+/*
+ * Block Hole (GX973) (c) 1989 Konami
+ *
+ * driver by Nicola Salmoria
+ *
+ * Notes:
+ * Quarth works, but Block Hole crashes when it reaches the title screen. An
+ * interrupt happens, and after rti the ROM bank is not the same as before so
+ * it jumps to garbage code.
+ * If you want to see this happen, place a breakpoint at 0x8612, and trace
+ * after that.
+ * The code is almost identical in the two versions, it looks like Quarth is
+ * working just because luckily the interrupt doesn't happen at that point.
+ * It seems that the interrupt handler trashes the selected ROM bank and forces
+ * it to 0. To prevent crashes, I only generate interrupts when the ROM bank is
+ * already 0. There might be another interrupt enable register, but I haven't
+ * found it.
+ */
 
 #include "driver.h"
 #include "cpu/konami/konami.h" /* for the callback and the firq irq definition */
@@ -106,12 +104,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe00c, 0xe00d) AM_WRITE(MWA8_NOP)		/* leftover from missing 007232? */
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-    Input Ports
-
-***************************************************************************/
-
 INPUT_PORTS_START( blockhl )
 	PORT_START	/* PLAYER 1 INPUTS */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
@@ -167,7 +159,7 @@ INPUT_PORTS_START( blockhl )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START	/* DSW #2 */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Lives ) )
@@ -212,12 +204,6 @@ INPUT_PORTS_START( blockhl )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-    Machine Driver
-
-***************************************************************************/
-
 static MACHINE_DRIVER_START( blockhl )
 
 	/* basic machine hardware */
@@ -250,12 +236,6 @@ static MACHINE_DRIVER_START( blockhl )
 	MDRV_SOUND_ROUTE(1, "mono", 0.60)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
 
 ROM_START( blockhl )
 	ROM_REGION( 0x18800, REGION_CPU1, 0 ) /* code + banked roms + space for banked RAM */
@@ -305,12 +285,6 @@ ROM_START( quarth )
 	ROM_LOAD( "973a11.h10", 0x0000, 0x0100, CRC(46d28fe9) SHA1(9d0811a928c8907785ef483bfbee5445506b3ec8) )	/* priority encoder (not used) */
 ROM_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 static void blockhl_banking( int lines )
 {

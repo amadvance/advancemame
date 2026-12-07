@@ -1,8 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-// remaining gfx glitches
+/*
+ * remaining gfx glitches
+ */
 
-// layer priority register not fully understood
+/* layer priority register not fully understood */
 
 #include "driver.h"
 
@@ -29,7 +31,7 @@ static void get_drgnmst_fg_tile_info(int tile_index)
 	if ((drgnmst_fg_videoram[tile_index * 2] & 0x4000))
 		tileno |= 0x10000;
 
-	//tileno |= (BIT(tile_index, 5)) << 15; // 8x8 tile bank seems like cps1 (not on mastfury? or because bad dump)
+	/* tileno |= (BIT(tile_index, 5)) << 15; // 8x8 tile bank seems like cps1 (not on mastfury? or because bad dump) */
 	if ((drgnmst_fg_videoram[tile_index * 2] & 0x8000))
 		tileno |= 0x8000;
 
@@ -165,7 +167,7 @@ VIDEO_START(drgnmst)
 	drgnmst_bg_tilemap = tilemap_create(get_drgnmst_bg_tile_info,drgnmst_bg_tilemap_scan_cols,TILEMAP_TRANSPARENT,      32, 32, 64,64);
 	tilemap_set_transparent_pen(drgnmst_bg_tilemap,15);
 
-	// do the other tilemaps have rowscroll too? probably not ..
+	/* do the other tilemaps have rowscroll too? probably not .. */
 	tilemap_set_scroll_rows(drgnmst_md_tilemap,1024);
 
 	return 0;
@@ -177,64 +179,68 @@ VIDEO_UPDATE(drgnmst)
 	
 	rowscroll_bank = (drgnmst_vidregs[4] & 0x30) >> 4;
 	
-	tilemap_set_scrollx(drgnmst_fg_tilemap,0, drgnmst_vidregs[0x6]-18); // verify
-	tilemap_set_scrolly(drgnmst_fg_tilemap,0, drgnmst_vidregs[0x7]); // verify
+	tilemap_set_scrollx(drgnmst_fg_tilemap,0, drgnmst_vidregs[0x6]-18); /* verify */
+	tilemap_set_scrolly(drgnmst_fg_tilemap,0, drgnmst_vidregs[0x7]); /* verify */
 
-	//  m_md_tilemap->set_scrollx(0, m_vidregs[0x8] - 16); // rowscrolled
-	tilemap_set_scrolly(drgnmst_md_tilemap,0, drgnmst_vidregs[0x9]); // verify
+	/* m_md_tilemap->set_scrollx(0, m_vidregs[0x8] - 16); // rowscrolled */
+	tilemap_set_scrolly(drgnmst_md_tilemap,0, drgnmst_vidregs[0x9]); /* verify */
 
 	for (y = 0; y < 1024; y++)
          tilemap_set_scrollx(drgnmst_md_tilemap,y, drgnmst_vidregs[0x8]-16+drgnmst_rowscrollram[y+0x800*rowscroll_bank]);
 	
-	tilemap_set_scrollx(drgnmst_bg_tilemap,0, drgnmst_vidregs[0xa]-18); // verify
-	tilemap_set_scrolly(drgnmst_bg_tilemap,0, drgnmst_vidregs[0xb]); // verify
+	tilemap_set_scrollx(drgnmst_bg_tilemap,0, drgnmst_vidregs[0xa]-18); /* verify */
+	tilemap_set_scrolly(drgnmst_bg_tilemap,0, drgnmst_vidregs[0xb]); /* verify */
 
 
-	// TODO: figure out which bits relate to the order, like cps1?
-	// 23da mastfury before attract portraits, ending
-	// 12c8 mastfury power on
+	/*
+	 * TODO: figure out which bits relate to the order, like cps1?
+	 * 23da mastfury before attract portraits, ending
+	 * 12c8 mastfury power on
+	 */
 	switch (drgnmst_vidregs2[0])
 	{
-		case 0x23c0: // all ok
+		case 0x23c0: /* all ok */
 			tilemap_draw(bitmap,cliprect,drgnmst_bg_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_fg_tilemap,0,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_md_tilemap,0,0);
 			break;
-		case 0x2cc0: // mastfury mr daeth stage all ok
+		case 0x2cc0: /* mastfury mr daeth stage all ok */
 			tilemap_draw(bitmap,cliprect,drgnmst_bg_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_md_tilemap,0,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_fg_tilemap,0,0);
 			break;
-		case 0x38c0: // mastfury Sakamoto stage, Sya Ki stage same as above? but see note
-			// should fg also go above sprites? (it partially obscures 'time over' and bonus stage items on Sakamoto stage
-			// but explicitly changes from 2cc0 to display scores, which indicates there is maybe a difference)
+		case 0x38c0: /* mastfury Sakamoto stage, Sya Ki stage same as above? but see note */
+			/*
+			 * should fg also go above sprites? (it partially obscures 'time over' and bonus stage items on Sakamoto stage
+			 * but explicitly changes from 2cc0 to display scores, which indicates there is maybe a difference)
+			 */
 			tilemap_draw(bitmap,cliprect,drgnmst_bg_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_md_tilemap,0,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_fg_tilemap,0,0);
 			break;
-		case 0x2780: // mastfury skyscraper lift stage all ok
-		case 0x279a: // mastfury continue screen all ok
+		case 0x2780: /* mastfury skyscraper lift stage all ok */
+		case 0x279a: /* mastfury continue screen all ok */
 			tilemap_draw(bitmap,cliprect,drgnmst_md_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_fg_tilemap,0,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_bg_tilemap,0,0);
 			break;
-		case 0x2d80: // all ok
-		case 0x2cda: // mastfury win quotes all ok
+		case 0x2d80: /* all ok */
+		case 0x2cda: /* mastfury win quotes all ok */
 			tilemap_draw(bitmap,cliprect,drgnmst_md_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_bg_tilemap,0,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_fg_tilemap,0,0);
 			break;
-		case 0x38da: // fg unsure
-		case 0x215a: // fg unsure (mastfury title)
-		case 0x2140: // all ok
+		case 0x38da: /* fg unsure */
+		case 0x215a: /* fg unsure (mastfury title) */
+		case 0x2140: /* all ok */
 			tilemap_draw(bitmap,cliprect,drgnmst_fg_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_bg_tilemap,0,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_md_tilemap,0,0);
 			break;
-		case 0x2451: // fg unsure
-		case 0x2d9a: // fg unsure
-		case 0x2440: // all ok
-		case 0x245a: // fg unsure, title screen
+		case 0x2451: /* fg unsure */
+		case 0x2d9a: /* fg unsure */
+		case 0x2440: /* all ok */
+		case 0x245a: /* fg unsure, title screen */
 			tilemap_draw(bitmap,cliprect,drgnmst_fg_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_md_tilemap,0,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_bg_tilemap,0,0);
@@ -258,64 +264,68 @@ VIDEO_UPDATE(mastfury)
 	
 	rowscroll_bank = (drgnmst_vidregs[4] & 0x30) >> 4;
 	
-	tilemap_set_scrollx(drgnmst_fg_tilemap,0, drgnmst_vidregs[0x6]-14); // verify
-	tilemap_set_scrolly(drgnmst_fg_tilemap,0, drgnmst_vidregs[0x7]); // verify
+	tilemap_set_scrollx(drgnmst_fg_tilemap,0, drgnmst_vidregs[0x6]-14); /* verify */
+	tilemap_set_scrolly(drgnmst_fg_tilemap,0, drgnmst_vidregs[0x7]); /* verify */
 
-	//  m_md_tilemap->set_scrollx(0, m_vidregs[0x8] - 16); // rowscrolled
-	tilemap_set_scrolly(drgnmst_md_tilemap,0, drgnmst_vidregs[0x8]); // verify
+	/* m_md_tilemap->set_scrollx(0, m_vidregs[0x8] - 16); // rowscrolled */
+	tilemap_set_scrolly(drgnmst_md_tilemap,0, drgnmst_vidregs[0x8]); /* verify */
 
 	for (y = 0; y < 1024; y++)
          tilemap_set_scrollx(drgnmst_md_tilemap,y, drgnmst_vidregs[0x9]-14+drgnmst_rowscrollram[y+0x800*rowscroll_bank]);
 	
-	tilemap_set_scrollx(drgnmst_bg_tilemap,0, drgnmst_vidregs[0xa]-18); // verify
-	tilemap_set_scrolly(drgnmst_bg_tilemap,0, drgnmst_vidregs[0x10]); // verify
+	tilemap_set_scrollx(drgnmst_bg_tilemap,0, drgnmst_vidregs[0xa]-18); /* verify */
+	tilemap_set_scrolly(drgnmst_bg_tilemap,0, drgnmst_vidregs[0x10]); /* verify */
 
 
-	// TODO: figure out which bits relate to the order, like cps1?
-	// 23da mastfury before attract portraits, ending
-	// 12c8 mastfury power on
+	/*
+	 * TODO: figure out which bits relate to the order, like cps1?
+	 * 23da mastfury before attract portraits, ending
+	 * 12c8 mastfury power on
+	 */
 	switch (drgnmst_vidregs2[0])
 	{
-		case 0x23c0: // all ok
+		case 0x23c0: /* all ok */
 			tilemap_draw(bitmap,cliprect,drgnmst_bg_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_fg_tilemap,0,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_md_tilemap,0,0);
 			break;
-		case 0x2cc0: // mastfury mr daeth stage all ok
+		case 0x2cc0: /* mastfury mr daeth stage all ok */
 			tilemap_draw(bitmap,cliprect,drgnmst_bg_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_md_tilemap,0,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_fg_tilemap,0,0);
 			break;
-		case 0x38c0: // mastfury Sakamoto stage, Sya Ki stage same as above? but see note
-			// should fg also go above sprites? (it partially obscures 'time over' and bonus stage items on Sakamoto stage
-			// but explicitly changes from 2cc0 to display scores, which indicates there is maybe a difference)
+		case 0x38c0: /* mastfury Sakamoto stage, Sya Ki stage same as above? but see note */
+			/*
+			 * should fg also go above sprites? (it partially obscures 'time over' and bonus stage items on Sakamoto stage
+			 * but explicitly changes from 2cc0 to display scores, which indicates there is maybe a difference)
+			 */
 			tilemap_draw(bitmap,cliprect,drgnmst_bg_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_md_tilemap,0,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_fg_tilemap,0,0);
 			break;
-		case 0x2780: // mastfury skyscraper lift stage all ok
-		case 0x279a: // mastfury continue screen all ok
+		case 0x2780: /* mastfury skyscraper lift stage all ok */
+		case 0x279a: /* mastfury continue screen all ok */
 			tilemap_draw(bitmap,cliprect,drgnmst_md_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_fg_tilemap,0,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_bg_tilemap,0,0);
 			break;
-		case 0x2d80: // all ok
-		case 0x2cda: // mastfury win quotes all ok
+		case 0x2d80: /* all ok */
+		case 0x2cda: /* mastfury win quotes all ok */
 			tilemap_draw(bitmap,cliprect,drgnmst_md_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_bg_tilemap,0,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_fg_tilemap,0,0);
 			break;
-		case 0x38da: // fg unsure
-		case 0x215a: // fg unsure (mastfury title)
-		case 0x2140: // all ok
+		case 0x38da: /* fg unsure */
+		case 0x215a: /* fg unsure (mastfury title) */
+		case 0x2140: /* all ok */
 			tilemap_draw(bitmap,cliprect,drgnmst_fg_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_bg_tilemap,0,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_md_tilemap,0,0);
 			break;
-		case 0x2451: // fg unsure
-		case 0x2d9a: // fg unsure
-		case 0x2440: // all ok
-		case 0x245a: // fg unsure, title screen
+		case 0x2451: /* fg unsure */
+		case 0x2d9a: /* fg unsure */
+		case 0x2440: /* all ok */
+		case 0x245a: /* fg unsure, title screen */
 			tilemap_draw(bitmap,cliprect,drgnmst_fg_tilemap,TILEMAP_IGNORE_TRANSPARENCY,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_md_tilemap,0,0);
 			tilemap_draw(bitmap,cliprect,drgnmst_bg_tilemap,0,0);

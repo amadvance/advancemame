@@ -1,23 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	inputx.h
-
-	Secondary input related functions for MESS specific functionality
-
-*********************************************************************/
+/*
+ * Secondary input related functions for MESS specific functionality
+ */
 
 #ifndef INPUTX_H
 #define INPUTX_H
 
 #include "mame.h"
-
-/***************************************************************************
-
-	Constants
-
-***************************************************************************/
 
 /* input classes */
 enum
@@ -31,16 +21,12 @@ enum
 	INPUT_CLASS_MISC
 };
 
-/***************************************************************************
-
-	Macros
-
-***************************************************************************/
-
-/* MESS uses Supplementary private use B to represent code points
+/*
+ * MESS uses Supplementary private use B to represent code points
  * corresponding to MAME keycodes and shift keys.  The nice thing about
  * supplemental private use B is that it is higher than any possible code
- * points */
+ * points
+ */
 #define UCHAR_PRIVATE		(0x100000)
 #define UCHAR_SHIFT_1		(UCHAR_PRIVATE + 0)
 #define UCHAR_SHIFT_2		(UCHAR_PRIVATE + 1)
@@ -77,12 +63,6 @@ enum
 	PORT_CATEGORY(category)
 
 
-
-/***************************************************************************
-
-	Prototypes
-
-***************************************************************************/
 
 /* these are called by the core; they should not be called from FEs */
 void inputx_init(void);

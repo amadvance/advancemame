@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	mflopimg.h
-
-	MESS interface to the floppy disk image abstraction code
-
-*********************************************************************/
+/*
+ * MESS interface to the floppy disk image abstraction code
+ */
 
 #ifndef MFLOPIMG_H
 #define MFLOPIMG_H

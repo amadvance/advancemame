@@ -1,24 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-
-Go 2000 - Korean Card game
-
-Newer PCB, very sparce with newer surface mounted CPUs
-
-MC68EC000FU10
-Z84C0006FEC
-TM29F550ZX
-OSC: 32.000MHz
-2 8-way Dipswitch banks
-Ram:
- 2 UM61256FK-15 (near 3 & 4 (68k program roms))
- 3 Windbond W24257AK-15 (near TM29F550ZX)
- 2 UM61256AK-15 (near Z80)
-
-P1, P2 & P3 4-pin connectors (unkown purpose)
-
-*/
+ * Go 2000 - Korean Card game
+ *
+ * Newer PCB, very sparce with newer surface mounted CPUs
+ *
+ * MC68EC000FU10
+ * Z84C0006FEC
+ * TM29F550ZX
+ * OSC: 32.000MHz
+ * 2 8-way Dipswitch banks
+ * Ram:
+ *  2 UM61256FK-15 (near 3 & 4 (68k program roms))
+ *  3 Windbond W24257AK-15 (near TM29F550ZX)
+ *  2 UM61256AK-15 (near Z80)
+ *
+ * P1, P2 & P3 4-pin connectors (unkown purpose)
+ */
 
 #include "driver.h"
 
@@ -49,22 +47,22 @@ ADDRESS_MAP_END
 
 INPUT_PORTS_START( go2000 )
 	PORT_START	/* 16bit */
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON1 ) // continue
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON1 ) /* continue */
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) // korean symbol
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_BUTTON3 ) // out
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) // high
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) // low
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNUSED) // unused?
+	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) /* korean symbol */
+	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_BUTTON3 ) /* out */
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) /* high */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) /* low */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNUSED) /* unused? */
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_UNUSED) // unused?
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNUSED) // unused?
-	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_UNUSED) // unused?
-	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON4 ) // m1
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON5 ) // m2
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON6 ) // m3
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNUSED) // unused?
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_COIN2 ) // coin2
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_UNUSED) /* unused? */
+	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNUSED) /* unused? */
+	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_UNUSED) /* unused? */
+	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON4 ) /* m1 */
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON5 ) /* m2 */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON6 ) /* m3 */
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNUSED) /* unused? */
+	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_COIN2 ) /* coin2 */
 
 	PORT_START	/* dipswitches */
 	PORT_DIPNAME( 0x0001, 0x0001, "1" )

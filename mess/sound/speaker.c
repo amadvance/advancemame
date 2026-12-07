@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-	speaker.c
-
-	Sound driver to emulate a simple speaker,
-	driven by one or more output bits
-
-****************************************************************************/
+/*
+ * Sound driver to emulate a simple speaker,
+ * driven by one or more output bits
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -70,10 +66,6 @@ void speaker_level_w(int which, int new_level)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void speaker_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -87,15 +79,15 @@ void speaker_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = speaker_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = speaker_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Speaker";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Speaker";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

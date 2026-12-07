@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Lee Taylor
-/***************************************************************************
-
- COSMIC.C
-
- emulation of video hardware of cosmic machines of 1979-1980(ish)
-
-***************************************************************************/
+/*
+ * Emulation of video hardware of cosmic machines of 1979-1980(ish)
+ */
 
 #include "driver.h"
 
@@ -86,7 +82,7 @@ static pen_t magspot2_map_color(UINT8 x, UINT8 y)
 
 
 
-/*
+/**
  * Panic Color table setup
  *
  * Bit 0 = RED, Bit 1 = GREEN, Bit 2 = BLUE
@@ -96,7 +92,6 @@ static pen_t magspot2_map_color(UINT8 x, UINT8 y)
  * But, bit 3 can be used to pull Blue via a 2k resistor to 5v
  * (1k to ground) so second version of table has blue set to 2/3
  */
-
 PALETTE_INIT( panic )
 {
 	int i;
@@ -124,15 +119,13 @@ PALETTE_INIT( panic )
 }
 
 
-/*
+/**
  * Cosmic Alien Color table setup
  *
  * 8 colors, 16 sprite color codes
  *
  * Bit 0 = RED, Bit 1 = GREEN, Bit 2 = BLUE
- *
  */
-
 PALETTE_INIT( cosmica )
 {
 	int i;
@@ -160,7 +153,7 @@ PALETTE_INIT( cosmica )
 }
 
 
-/*
+/**
  * Cosmic guerilla table setup
  *
  * Use AA for normal, FF for Full Red
@@ -169,7 +162,6 @@ PALETTE_INIT( cosmica )
  * It's possible that the background is dark gray and not black, as the
  * resistor chain would never drop to zero, Anybody know ?
  */
-
 PALETTE_INIT( cosmicg )
 {
 	int i;
@@ -371,7 +363,7 @@ static void cosmica_draw_starfield(mame_bitmap *bitmap)
 
 			if ((x1 & 0x1f) == 0)
 			{
-				// flip-flop at IC11 is clocked
+				/* flip-flop at IC11 is clocked */
 				map = PROM[(x1 >> 5) | (y >> 1 << 3)];
 			}
 
@@ -419,15 +411,19 @@ static void devzone_draw_grid(mame_bitmap *bitmap)
 			int x1;
 
 
-			/* for the vertical lines, each bit indicates
-               if there should be a line at the x position */
+			/*
+			 * for the vertical lines, each bit indicates
+			 * if there should be a line at the x position
+			 */
 			vert_data = vert_PROM[x >> 3];
 
 
-			/* the horizontal (perspective) lines are RLE encoded.
-               When the screen is flipped, the address should be
-               decrementing.  But since it's just a mirrored image,
-               this is easier. */
+			/*
+			 * the horizontal (perspective) lines are RLE encoded.
+			 * When the screen is flipped, the address should be
+			 * decrementing.  But since it's just a mirrored image,
+			 * this is easier.
+			 */
 			if (count == 0)
 			{
 				count = horz_PROM[horz_addr++];
@@ -473,46 +469,44 @@ static void nomnlnd_draw_background(mame_bitmap *bitmap)
 	UINT8 *PROM = memory_region(REGION_USER2);
 
 
-	/* all positioning is via logic gates:
-
-       tree is displayed where
-
-       __          __
-       HD' ^ HC' ^ HB'
-
-       and
-        __          __              __
-       (VB' ^ VC' ^ VD')  X  (VB' ^ VC' ^ VD')
-
-
-       water is displayed where
-             __         __
-       HD' ^ HC' ^ HB ^ HA'
-
-       and vertically the same equation as the trees,
-       but final result inverted.
-
-
-       The colors are coded in logic gates:
-
-       trees:
-                                P1 P2  BGR
-         R = Plane1 ^ Plane2     0  0  000
-         G = Plane2              0  1  010
-         B = Plane1 ^ ~Plane2    1  0  100
-                                 1  1  011
-
-       water:
-                                P1 P2  BGR or
-         R = Plane1 ^ Plane2     0  0  100 000
-         G = Plane2 v Plane2     0  1  110 010
-         B = ~Plane1 or          1  0  010 010
-             0 based oh HD       1  1  011 011
-
-         Not sure about B, the logic seems convulated for such
-         a simple result.
-
-    */
+	/*
+	 * all positioning is via logic gates:
+	 *
+	 * tree is displayed where
+	 *
+	 * __          __
+	 * HD' ^ HC' ^ HB'
+	 *
+	 * and
+	 *  __          __              __
+	 * (VB' ^ VC' ^ VD')  X  (VB' ^ VC' ^ VD')
+	 *
+	 * water is displayed where
+	 *       __         __
+	 * HD' ^ HC' ^ HB ^ HA'
+	 *
+	 * and vertically the same equation as the trees,
+	 * but final result inverted.
+	 *
+	 * The colors are coded in logic gates:
+	 *
+	 * trees:
+	 *                          P1 P2  BGR
+	 *   R = Plane1 ^ Plane2     0  0  000
+	 *   G = Plane2              0  1  010
+	 *   B = Plane1 ^ ~Plane2    1  0  100
+	 *                           1  1  011
+	 *
+	 * water:
+	 *                          P1 P2  BGR or
+	 *   R = Plane1 ^ Plane2     0  0  100 000
+	 *   G = Plane2 v Plane2     0  1  110 010
+	 *   B = ~Plane1 or          1  0  010 010
+	 *       0 based oh HD       1  1  011 011
+	 *
+	 *   Not sure about B, the logic seems convulated for such
+	 *   a simple result.
+	 */
 
 	while (1)
 	{
@@ -548,9 +542,9 @@ static void nomnlnd_draw_background(mame_bitmap *bitmap)
 					plane1 >>= 7;
 					plane2 >>= 7;
 
-					color = (plane1 & plane2)       |	// R
-					        (plane2 		)  << 1 |	// G
-					        (plane1 & !plane2) << 2; 	// B
+					color = (plane1 & plane2)       |	/* R */
+					        (plane2 		)  << 1 |	/* G */
+					        (plane1 & !plane2) << 2; 	/* B */
 				}
 			}
 			else
@@ -566,9 +560,9 @@ static void nomnlnd_draw_background(mame_bitmap *bitmap)
 					plane1 >>= 7;
 					plane2 >>= 7;
 
-					color = ( plane1 & plane2)      |	// R
-					        ( plane1 | plane2) << 1 |	// G
-					        ((!plane1) & hd)   << 2; 	// B - see above
+					color = ( plane1 & plane2)      |	/* R */
+					        ( plane1 | plane2) << 1 |	/* G */
+					        ((!plane1) & hd)   << 2; 	/* B - see above */
 				}
 			}
 
@@ -589,7 +583,7 @@ static void nomnlnd_draw_background(mame_bitmap *bitmap)
 		}
 
 
-		// this is obviously wrong
+		/* this is obviously wrong */
 		if (vb_)
 		{
 			water++;
@@ -659,8 +653,10 @@ VIDEO_UPDATE( devzone )
 
 VIDEO_UPDATE( nomnlnd )
 {
-	/* according to the video summation logic on pg4, the trees and river
-       have the highest priority */
+	/*
+	 * according to the video summation logic on pg4, the trees and river
+	 * have the highest priority
+	 */
 
 	fillbitmap(bitmap, Machine->pens[0], cliprect);
 

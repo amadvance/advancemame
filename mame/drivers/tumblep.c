@@ -1,45 +1,43 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood,Bryan McPhail
-/***************************************************************************
-
-  Tumblepop (World)     (c) 1991 Data East Corporation
-  Tumblepop (Japan)     (c) 1991 Data East Corporation
-
-Stephh's notes (based on the games M68000 code and some tests) :
-
-1) 'tumblep*' and 'jumpkids'
-
-  - I don't understand the interest of the "Remove Monsters" Dip Switch :
-    as I haven't found a way to "end" a level, I guess that it was used to
-    test the backgrounds and the "platforms".
-
-  - The "Edit Levels" Dip Switch allows you to add/delete monsters and
-    change their position.
-
-    Notes (for 'tumblep', 'tumblepj', 'tumblep2') :
-      * "worlds" and levels are 0-based (00-09 & 00-09) :
-
-          World      Name
-            0      America
-            1      Brazil
-            2      Asia
-            3      Soviet
-            4      Europe
-            5      Egypt
-            6      Australia
-            7      Antartica
-            8      Stratosphere
-            9      Space
-
-      * As levels x-9 and 9-x are only constitued of a "big boss", you can't
-        edit them !
-      * All data is stored within the range 0x02b8c8-0x02d2c9, but it should be
-        extended to 0x02ebeb (and perhaps 0x02ffff). TO BE CONFIRMED !
-      * Once your levels are ready, turn the Dip Switch OFF and reset the game.
-      * Of course, there is no possibility to save the levels when you exit
-        MAME, nor the way to reload the default ones 8(
-
-***************************************************************************/
+/*
+ *   Tumblepop (World)     (c) 1991 Data East Corporation
+ *   Tumblepop (Japan)     (c) 1991 Data East Corporation
+ *
+ * Stephh's notes (based on the games M68000 code and some tests) :
+ *
+ * 1) 'tumblep*' and 'jumpkids'
+ *
+ *   - I don't understand the interest of the "Remove Monsters" Dip Switch :
+ *     as I haven't found a way to "end" a level, I guess that it was used to
+ *     test the backgrounds and the "platforms".
+ *
+ *   - The "Edit Levels" Dip Switch allows you to add/delete monsters and
+ *     change their position.
+ *
+ *     Notes (for 'tumblep', 'tumblepj', 'tumblep2') :
+ *       * "worlds" and levels are 0-based (00-09 & 00-09) :
+ *
+ *           World      Name
+ *             0      America
+ *             1      Brazil
+ *             2      Asia
+ *             3      Soviet
+ *             4      Europe
+ *             5      Egypt
+ *             6      Australia
+ *             7      Antartica
+ *             8      Stratosphere
+ *             9      Space
+ *
+ *       * As levels x-9 and 9-x are only constitued of a "big boss", you can't
+ *         edit them !
+ *       * All data is stored within the range 0x02b8c8-0x02d2c9, but it should be
+ *         extended to 0x02ebeb (and perhaps 0x02ffff). TO BE CONFIRMED !
+ *       * Once your levels are ready, turn the Dip Switch OFF and reset the game.
+ *       * Of course, there is no possibility to save the levels when you exit
+ *         MAME, nor the way to reload the default ones 8(
+ */
 
 #include "driver.h"
 #include "cpu/h6280/h6280.h"
@@ -56,12 +54,10 @@ VIDEO_UPDATE( tumblep );
 
 extern UINT16 *tumblep_pf1_data,*tumblep_pf2_data;
 
-/******************************************************************************/
-
 static WRITE16_HANDLER( tumblep_oki_w )
 {
 	OKIM6295_data_0_w(0,data&0xff);
-    /* STUFF IN OTHER BYTE TOO..*/
+    /* STUFF IN OTHER BYTE TOO.. */
 }
 
 static READ16_HANDLER( tumblep_prot_r )
@@ -81,8 +77,6 @@ static WRITE16_HANDLER( jumppop_sound_w )
 	cpunum_set_input_line( 1, 0, ASSERT_LINE );
 }
 
-/******************************************************************************/
-
 static READ16_HANDLER( tumblepop_controls_r )
 {
  	switch (offset<<1)
@@ -101,8 +95,6 @@ static READ16_HANDLER( tumblepop_controls_r )
 	return ~0;
 }
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( tumblepop_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x120000, 0x123fff) AM_READ(MRA16_RAM)
@@ -115,7 +107,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( tumblepop_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 #if TUMBLEP_HACK
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_RAM)	// To write levels modifications
+	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_RAM)	/* To write levels modifications */
 #else
 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM)
 #endif
@@ -127,11 +119,9 @@ static ADDRESS_MAP_START( tumblepop_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x300000, 0x30000f) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf12_control)
 	AM_RANGE(0x320000, 0x320fff) AM_WRITE(deco16_pf1_data_w) AM_BASE(&deco16_pf1_data)
 	AM_RANGE(0x322000, 0x322fff) AM_WRITE(deco16_pf2_data_w) AM_BASE(&deco16_pf2_data)
-	AM_RANGE(0x340000, 0x3407ff) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf1_rowscroll) // unused
-	AM_RANGE(0x342000, 0x3427ff) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf2_rowscroll) // unused
+	AM_RANGE(0x340000, 0x3407ff) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf1_rowscroll) /* unused */
+	AM_RANGE(0x342000, 0x3427ff) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf2_rowscroll) /* unused */
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static WRITE8_HANDLER( YM2151_w )
 {
@@ -166,8 +156,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1fec00, 0x1fec01) AM_WRITE(H6280_timer_w)
 	AM_RANGE(0x1ff400, 0x1ff403) AM_WRITE(H6280_irq_status_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( tumblep )
 	PORT_START	/* Player 1 controls */
@@ -240,14 +228,14 @@ INPUT_PORTS_START( tumblep )
 #if TUMBLEP_HACK
 	PORT_DIPNAME( 0x08, 0x08, "Remove Monsters" )
 #else
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )		// See notes
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )		/* See notes */
 #endif
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 #if TUMBLEP_HACK
 	PORT_DIPNAME( 0x04, 0x04, "Edit Levels" )
 #else
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )		// See notes
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )		/* See notes */
 #endif
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -258,8 +246,6 @@ INPUT_PORTS_START( tumblep )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
-
-/******************************************************************************/
 
 static const gfx_layout tile_8x8_layout =
 {
@@ -303,8 +289,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/***************************************************************************/
-
 static void sound_irq(int state)
 {
 	cpunum_set_input_line(1,1,state); /* IRQ 2 */
@@ -332,7 +316,7 @@ static MACHINE_DRIVER_START( tumblep )
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(40*8, 32*8)
-	MDRV_VISIBLE_AREA(0*8, 40*8-2, 1*8, 31*8-1) // hmm
+	MDRV_VISIBLE_AREA(0*8, 40*8-2, 1*8, 31*8-1) /* hmm */
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(1024)
 
@@ -353,8 +337,6 @@ static MACHINE_DRIVER_START( tumblep )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.50)
 MACHINE_DRIVER_END
 
-/******************************************************************************/
-
 ROM_START( tumblep )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE("hl00-1.f12", 0x00000, 0x40000, CRC(fd697c1b) SHA1(1a3dee4c7383f2bc2d73037e80f8f5d8297e7433) )
@@ -364,7 +346,7 @@ ROM_START( tumblep )
 	ROM_LOAD( "hl02-.f16",    0x00000, 0x10000, CRC(a5cab888) SHA1(622f6adb01e31b8f3adbaed2b9900b54c5922c57) )
 
 	ROM_REGION( 0x080000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "map-02.rom",   0x00000, 0x80000, CRC(dfceaa26) SHA1(83e391ff39efda71e5fa368ac68ba7d6134bac21) )	// encrypted
+	ROM_LOAD( "map-02.rom",   0x00000, 0x80000, CRC(dfceaa26) SHA1(83e391ff39efda71e5fa368ac68ba7d6134bac21) )	/* encrypted */
 
 	ROM_REGION( 0x100000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD16_BYTE( "map-01.rom",   0x00000, 0x80000, CRC(e81ffa09) SHA1(01ada9557ead91eb76cf00db118d6c432104a398) )
@@ -383,7 +365,7 @@ ROM_START( tumblepj )
 	ROM_LOAD( "hl02-.f16",    0x00000, 0x10000, CRC(a5cab888) SHA1(622f6adb01e31b8f3adbaed2b9900b54c5922c57) )
 
 	ROM_REGION( 0x080000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "map-02.rom",   0x00000, 0x80000, CRC(dfceaa26) SHA1(83e391ff39efda71e5fa368ac68ba7d6134bac21) )	// encrypted
+	ROM_LOAD( "map-02.rom",   0x00000, 0x80000, CRC(dfceaa26) SHA1(83e391ff39efda71e5fa368ac68ba7d6134bac21) )	/* encrypted */
 
 	ROM_REGION( 0x100000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD16_BYTE( "map-01.rom",   0x00000, 0x80000, CRC(e81ffa09) SHA1(01ada9557ead91eb76cf00db118d6c432104a398) )
@@ -393,14 +375,12 @@ ROM_START( tumblepj )
 	ROM_LOAD( "hl03-.j15",    0x00000, 0x20000, CRC(01b81da0) SHA1(914802f3206dc59a720af9d57eb2285bc8ba822b) )
 ROM_END
 
-/******************************************************************************/
-
 void tumblep_patch_code(UINT16 offset)
 {
 	/* A hack which enables all Dip Switches effects */
 	UINT16 *RAM = (UINT16 *)memory_region(REGION_CPU1);
 	RAM[(offset + 0)/2] = 0x0240;
-	RAM[(offset + 2)/2] = 0xffff;	// andi.w  #$f3ff, D0
+	RAM[(offset + 2)/2] = 0xffff;	/* andi.w  #$f3ff, D0 */
 }
 
 static DRIVER_INIT( tumblep )
@@ -411,8 +391,6 @@ static DRIVER_INIT( tumblep )
 	tumblep_patch_code(0x000132);
 	#endif
 }
-
-/******************************************************************************/
 
 GAME( 1991, tumblep,  0,       tumblep,   tumblep,  tumblep,  ROT0, "Data East Corporation", "Tumble Pop (World)", 0 )
 GAME( 1991, tumblepj, tumblep, tumblep,   tumblep,  tumblep,  ROT0, "Data East Corporation", "Tumble Pop (Japan)", 0 )

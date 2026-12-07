@@ -1,18 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  Capcom Baseball
-
-
-  Somewhat similar to the "Mitchell hardware", but different enough to
-  deserve its own driver.
-
-TODO:
-- understand what bit 6 of input port 0x12 is
-- unknown bit 5 of bankswitch register
-
-***************************************************************************/
+/*
+ *   Capcom Baseball
+ *
+ *   Somewhat similar to the "Mitchell hardware", but different enough to
+ *   deserve its own driver.
+ *
+ * TODO:
+ * - understand what bit 6 of input port 0x12 is
+ * - unknown bit 5 of bankswitch register
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -87,12 +84,6 @@ static WRITE8_HANDLER( cbasebal_coinctrl_w )
 }
 
 
-
-/***************************************************************************
-
-  EEPROM
-
-***************************************************************************/
 
 static struct EEPROM_interface eeprom_interface =
 {

@@ -1,32 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:Victor Trucco, Mike Balfour, Phil Stroffolino
-/******************************************************************
-
-Shark Attack
-(C) 1980 PACIFIC NOVELTY MFG. INC.
-
-Thief
-(C) 1981 PACIFIC NOVELTY MFG. INC.
-
-NATO Defense
-(C) 1982 PACIFIC NOVELTY MFG. INC.
-
-Credits:
-    Shark Driver by Victor Trucco and Mike Balfour
-    Driver for Thief and NATO Defense by Phil Stroffolino
-
-- 8255 emulation (ports 0x30..0x3f) could be better abstracted
-
-- TMS9927 VTAC: do we need to emulate this?
-    The video controller registers effect screen size (currently
-    hard-coded on a per-game basis).
-
-- minor blitting glitches in playfield of Thief (XOR vs copy?)
-
-- Nato Defense gfx ROMs may be hooked up wrong;
-    see screenshots from flyers
-
-******************************************************************/
+/*
+ * Shark Attack
+ * (C) 1980 PACIFIC NOVELTY MFG. INC.
+ *
+ * Thief
+ * (C) 1981 PACIFIC NOVELTY MFG. INC.
+ *
+ * NATO Defense
+ * (C) 1982 PACIFIC NOVELTY MFG. INC.
+ *
+ * Credits:
+ *     Shark Driver by Victor Trucco and Mike Balfour
+ *     Driver for Thief and NATO Defense by Phil Stroffolino
+ *
+ * - 8255 emulation (ports 0x30..0x3f) could be better abstracted
+ *
+ * - TMS9927 VTAC: do we need to emulate this?
+ *     The video controller registers effect screen size (currently
+ *     hard-coded on a per-game basis).
+ *
+ * - minor blitting glitches in playfield of Thief (XOR vs copy?)
+ *
+ * - Nato Defense gfx ROMs may be hooked up wrong;
+ *     see screenshots from flyers
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -61,17 +59,16 @@ static INTERRUPT_GEN( thief_interrupt )
 		cpunum_set_input_line(0, 0, HOLD_LINE);
 }
 
-/**********************************************************/
 
-
-/*  Following is an attempt to simulate the behavior of the
-**  cassette tape used in several Pacific Novelty games.
-**
-**  It is a leaderless tape that is constructed so that it will
-**  loop continuously.  The IO controller can start and stop the
-**  tape player's motor, and enable/disable each of two audio
-**  tracks.
-*/
+/*
+ * Following is an attempt to simulate the behavior of the
+ * *  cassette tape used in several Pacific Novelty games.
+ *
+ * *  It is a leaderless tape that is constructed so that it will
+ * *  loop continuously.  The IO controller can start and stop the
+ * *  tape player's motor, and enable/disable each of two audio
+ * *  tracks.
+ */
 
 enum
 {
@@ -109,8 +106,6 @@ static void tape_set_motor( int bOn )
 		sample_set_pause( kCrashTrack, 1 );
 	}
 }
-
-/***********************************************************/
 
 static WRITE8_HANDLER( thief_input_select_w )
 {
@@ -203,7 +198,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x31, 0x31) AM_READ(thief_io_r) // 8255
+	AM_RANGE(0x31, 0x31) AM_READ(thief_io_r) /* 8255 */
 	AM_RANGE(0x41, 0x41) AM_READ(AY8910_read_port_0_r)
 	AM_RANGE(0x43, 0x43) AM_READ(AY8910_read_port_1_r)
 ADDRESS_MAP_END
@@ -212,7 +207,7 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x00, 0x00) AM_WRITE(MWA8_NOP) /* watchdog */
 	AM_RANGE(0x10, 0x10) AM_WRITE(thief_video_control_w)
-	AM_RANGE(0x30, 0x30) AM_WRITE(thief_input_select_w) // 8255
+	AM_RANGE(0x30, 0x30) AM_WRITE(thief_input_select_w) /* 8255 */
 	AM_RANGE(0x33, 0x33) AM_WRITE(tape_control_w)
 	AM_RANGE(0x40, 0x40) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x41, 0x41) AM_WRITE(AY8910_write_port_0_w)
@@ -225,13 +220,11 @@ ADDRESS_MAP_END
 
 
 
-/**********************************************************/
-
 INPUT_PORTS_START( sharkatt )
 	PORT_START      /* IN0 */
 	PORT_DIPNAME( 0x7f, 0x7f, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 2C_1C ) )
-	PORT_DIPSETTING(    0x7f, DEF_STR( 1C_1C ) ) // if any are set
+	PORT_DIPSETTING(    0x7f, DEF_STR( 1C_1C ) ) /* if any are set */
 	PORT_SERVICE( 0x80, IP_ACTIVE_HIGH )
 
 	PORT_START      /* IN1 */
@@ -239,7 +232,7 @@ INPUT_PORTS_START( sharkatt )
 	PORT_DIPSETTING(	0x00, "3" )
 	PORT_DIPSETTING(	0x01, "4" )
 	PORT_DIPSETTING(	0x02, "5" )
-//  PORT_DIPSETTING(    0x03, "5" )
+/* PORT_DIPSETTING(    0x03, "5" ) */
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(	0x04, DEF_STR( Yes ) )
@@ -417,8 +410,6 @@ INPUT_PORTS_START( natodef )
 INPUT_PORTS_END
 
 
-/***********************************************************/
-
 static const char *sharkatt_sample_names[] =
 {
 	"*sharkatt",
@@ -570,8 +561,6 @@ static MACHINE_DRIVER_START( natodef )
 	MDRV_SOUND_CONFIG(natodef_samples_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
-
-/**********************************************************/
 
 ROM_START( sharkatt )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */

@@ -1,12 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/* 
+/*
  * private area for the
  * commodore cbm floppy drives vc1541 c1551
  * synthetic simulation
- * 
+ *
  * contains state machines and file system accesses
- * 
  */
 #ifndef __CBMDRIVE_H_
 #define __CBMDRIVE_H_

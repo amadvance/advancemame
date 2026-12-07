@@ -1,29 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha, Miodrag Milanovic
-/***************************************************************************
-Galaksija driver by Krzysztof Strzecha
-
-18/04/2005 Possibilty to disable ROM 2. 2k, 22k, 38k and 54k memory
-	   configurations added.
-13/03/2005 Memory mapping improved. Palette corrected. Supprort for newer
-           version of snapshots added. Lot of cleanups. Keyboard mapping
-           corrected.
-19/09/2002 malloc() replaced by image_malloc().
-15/09/2002 Snapshot loading fixed. Code cleanup.
-31/01/2001 Snapshot loading corrected.
-09/01/2001 Fast mode implemented (many thanks to Kevin Thacker).
-07/01/2001 Keyboard corrected (still some keys unknown).
-           Horizontal screen positioning in video subsystem added.
-05/01/2001 Keyboard implemented (some keys unknown).
-03/01/2001 Snapshot loading added.
-01/01/2001 Preliminary driver.
-
-To do:
--Video subsystem 'real' emulation
--Tape
--Galaksija Plus
-
-***************************************************************************/
+/*
+ * Galaksija driver by Krzysztof Strzecha
+ *
+ * 18/04/2005 Possibilty to disable ROM 2. 2k, 22k, 38k and 54k memory
+ *        configurations added.
+ * 13/03/2005 Memory mapping improved. Palette corrected. Supprort for newer
+ *            version of snapshots added. Lot of cleanups. Keyboard mapping
+ *            corrected.
+ * 19/09/2002 malloc() replaced by image_malloc().
+ * 15/09/2002 Snapshot loading fixed. Code cleanup.
+ * 31/01/2001 Snapshot loading corrected.
+ * 09/01/2001 Fast mode implemented (many thanks to Kevin Thacker).
+ * 07/01/2001 Keyboard corrected (still some keys unknown).
+ *            Horizontal screen positioning in video subsystem added.
+ * 05/01/2001 Keyboard implemented (some keys unknown).
+ * 03/01/2001 Snapshot loading added.
+ * 01/01/2001 Preliminary driver.
+ *
+ * To do:
+ * -Video subsystem 'real' emulation
+ * -Tape
+ * -Galaksija Plus
+ */
 
 #include "driver.h"
 #include "inputx.h"
@@ -161,10 +160,10 @@ static void galaxy_snapshot_getinfo(const device_class *devclass, UINT32 state, 
 	/* snapshot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "gal"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_SNAPSHOT_LOAD:					info->f = (genf *) snapshot_load_galaxy; break;
 
 		default:										snapshot_device_getinfo(devclass, state, info); break;
@@ -180,5 +179,5 @@ SYSTEM_CONFIG_START(galaxy)
 	CONFIG_DEVICE(galaxy_snapshot_getinfo)
 SYSTEM_CONFIG_END
 
-/*    YEAR	NAME	PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY	FULLNAME */
+/* YEAR	NAME	PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY	FULLNAME */
 COMP(1983,	galaxy,	0,	0,	galaxy,	galaxy,	galaxy,	galaxy,	"",	"Galaksija", 0)

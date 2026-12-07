@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Anthony Kruize,Wilbert Pol
-/**************************************************************************************
-
-  Wonderswan sound emulation
-
-  Wilbert Pol
-
-  Sound emulation is very preliminary and far from complete
-
-**************************************************************************************/
+/*
+ * Wonderswan sound emulation
+ *
+ * Wilbert Pol
+ *
+ * Sound emulation is very preliminary and far from complete
+ */
 
 #include "driver.h"
 #include "includes/wswan.h"

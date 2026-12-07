@@ -1,25 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods,Frank Palazzolo
-/************************************************************************
- *  Mattel Intellivision + Keyboard Component Drivers
+/*
+ * Mattel Intellivision + Keyboard Component Drivers
  *
- *  Frank Palazzolo
- *  Kyle Davis
+ * Frank Palazzolo
+ * Kyle Davis
  *
- *  TBD:
- *		    Map game controllers correctly (right controller + 16 way)
- *		    Add tape support (intvkbd)
- *		    Add runtime tape loading
- *		    Fix memory system workaround
- *            (memory handler stuff in CP1610, debugger, and shared mem)
- *		    STIC
- *            reenable dirty support
- *		    Cleanup
- *			  Separate stic & vidhrdw better, get rid of *2 for kbd comp
- *		    Add better runtime cart loading
- *		    Switch to tilemap system
- *
- ************************************************************************/
+ * TBD:
+ *         Map game controllers correctly (right controller + 16 way)
+ *         Add tape support (intvkbd)
+ *         Add runtime tape loading
+ *         Fix memory system workaround
+ *           (memory handler stuff in CP1610, debugger, and shared mem)
+ *         STIC
+ *           reenable dirty support
+ *         Cleanup
+ *           Separate stic & vidhrdw better, get rid of *2 for kbd comp
+ *         Add better runtime cart loading
+ *         Switch to tilemap system
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -183,19 +182,19 @@ INPUT_PORTS_START( intv )
 INPUT_PORTS_END
 
 /*
-        Bit 7   Bit 6   Bit 5   Bit 4   Bit 3   Bit 2   Bit 1   Bit 0
-
- Row 0  NC      NC      NC      NC      NC      NC      CTRL    SHIFT
- Row 1  NC      NC      NC      NC      NC      NC      RPT     LOCK
- Row 2  NC      /       ,       N       V       X       NC      SPC
- Row 3  (right) .       M       B       C       Z       NC      CLS
- Row 4  (down)  ;       K       H       F       S       NC      TAB
- Row 5  ]       P       I       Y       R       W       NC      Q
- Row 6  (up)    -       9       7       5       3       NC      1
- Row 7  =       0       8       6       4       2       NC      [
- Row 8  (return)(left)  O       U       T       E       NC      ESC
- Row 9  DEL     '       L       J       G       D       NC      A
-*/
+ *        Bit 7   Bit 6   Bit 5   Bit 4   Bit 3   Bit 2   Bit 1   Bit 0
+ *
+ * Row 0  NC      NC      NC      NC      NC      NC      CTRL    SHIFT
+ * Row 1  NC      NC      NC      NC      NC      NC      RPT     LOCK
+ * Row 2  NC      /       ,       N       V       X       NC      SPC
+ * Row 3  (right) .       M       B       C       Z       NC      CLS
+ * Row 4  (down)  ;       K       H       F       S       NC      TAB
+ * Row 5  ]       P       I       Y       R       W       NC      Q
+ * Row 6  (up)    -       9       7       5       3       NC      1
+ * Row 7  =       0       8       6       4       2       NC      [
+ * Row 8  (return)(left)  O       U       T       E       NC      ESC
+ * Row 9  DEL     '       L       J       G       D       NC      A
+ */
 
 INPUT_PORTS_START( intvkbd )
 	PORT_START /* IN0 */	/* Keyboard Row 0 */
@@ -430,15 +429,15 @@ static void intv_cartslot_getinfo(const device_class *devclass, UINT32 state, un
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_intv_cart; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_intv_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "int,rom"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -454,13 +453,13 @@ static void intvkbd_cartslot_getinfo(const device_class *devclass, UINT32 state,
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_intvkbd_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "int,rom,bin"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -472,7 +471,7 @@ static void intvkbd_cassette_getinfo(const device_class *devclass, UINT32 state,
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_CASSETTE; break;
 		case DEVINFO_INT_READABLE:						info->i = 0;	/* INVALID */ break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 0;	/* INVALID */ break;
@@ -480,7 +479,7 @@ static void intvkbd_cassette_getinfo(const device_class *devclass, UINT32 state,
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_RESET_ON_LOAD:					info->i = 1; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "tap"); break;
 	}
 }
@@ -489,13 +488,7 @@ SYSTEM_CONFIG_START(intvkbd)
 	CONFIG_DEVICE(intvkbd_cartslot_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*    YEAR  NAME		PARENT	COMPAT	MACHINE   INPUT     INIT		CONFIG		COMPANY      FULLNAME */
+/* YEAR  NAME		PARENT	COMPAT	MACHINE   INPUT     INIT		CONFIG		COMPANY      FULLNAME */
 CONS( 1979, intv,		0,		0,		intv,     intv, 	intv,		intv,		"Mattel",    "Intellivision", GAME_NOT_WORKING )
 CONS( 1981, intvsrs,	0,		0,		intv,     intv, 	intv,		intv,		"Mattel",    "Intellivision (Sears)", GAME_NOT_WORKING )
 COMP( 1981, intvkbd,	0,		0,		intvkbd,  intvkbd, 	intvkbd,	intvkbd,	"Mattel",    "Intellivision Keyboard Component (Unreleased)", GAME_NOT_WORKING)

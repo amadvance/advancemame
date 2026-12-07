@@ -1,28 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * 6502 opcode functions and function pointer table
  *
- *   tbl6502.c
- *   6502 opcode functions and function pointer table
+ * Copyright (c) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
  *
- *   Copyright (c) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
- *
- *   2003-05-26  Fixed PHP, PLP, PHA, PLA cycle counts. [SJ]
- *   2004-04-30  Fixed STX (abs) cycle count. [SJ]
- *
- *****************************************************************************/
+ * 2003-05-26  Fixed PHP, PLP, PHA, PLA cycle counts. [SJ]
+ * 2004-04-30  Fixed STX (abs) cycle count. [SJ]
+ */
 
 #undef	OP
 #define OP(nn) INLINE void m6502_##nn(void)
 
-/*****************************************************************************
- *****************************************************************************
- *
+/**
  *   plain vanilla 6502 opcodes
  *
- *****************************************************************************
- * op    temp     cycles             rdmem   opc  wrmem   ********************/
-
+ * op    temp     cycles             rdmem   opc  wrmem
+ */
 OP(00) {		  m6502_ICount -= 7;		 BRK;		  } /* 7 BRK */
 OP(20) {		  m6502_ICount -= 6;		 JSR;		  } /* 6 JSR */
 OP(40) {		  m6502_ICount -= 6;		 RTI;		  } /* 6 RTI */
@@ -311,8 +305,9 @@ OP(bf) {		  m6502_ICount -= 2;		 ILL;		  } /* 2 ILL */
 OP(df) {		  m6502_ICount -= 2;		 ILL;		  } /* 2 ILL */
 OP(ff) {		  m6502_ICount -= 2;		 ILL;		  } /* 2 ILL */
 
-/* and here's the array of function pointers */
-
+/**
+ * And here's the array of function pointers
+ */
 static void (*insn6502[0x100])(void) = {
 	m6502_00,m6502_01,m6502_02,m6502_03,m6502_04,m6502_05,m6502_06,m6502_07,
 	m6502_08,m6502_09,m6502_0a,m6502_0b,m6502_0c,m6502_0d,m6502_0e,m6502_0f,

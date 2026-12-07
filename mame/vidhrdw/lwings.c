@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "lwings.h"
@@ -17,12 +13,6 @@ unsigned char *lwings_bg1videoram;
 
 static int bAvengersHardware, bg2_image;
 static tilemap *fg_tilemap, *bg1_tilemap, *bg2_tilemap;
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static UINT32 get_bg2_memory_offset( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
 {
@@ -85,12 +75,9 @@ static void get_bg2_tile_info(int tile_index)
 			TILE_FLIPYX((color & 0x30) >> 4));
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( lwings )
 {
 	lwings_sprite_bank = 0;
@@ -129,12 +116,6 @@ VIDEO_START( avengers )
 	bAvengersHardware = 1;
 	return result;
 }
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( lwings_fgvideoram_w )
 {
@@ -179,12 +160,6 @@ WRITE8_HANDLER( trojan_bg2_image_w )
 	}
 }
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 INLINE int is_sprite_on(int offs)
 {

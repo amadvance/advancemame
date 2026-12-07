@@ -1,83 +1,83 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-  Experimental ti99/2 driver
-
-TODO :
-  * find a TI99/2 ROM dump (some TI99/2 ARE in private hands)
-  * test the driver !
-  * understand the "viden" pin
-  * implement cassette
-  * implement Hex-Bus
-
-  Raphael Nabet (who really has too much time to waste), december 1999, 2000
-*/
+ *   Experimental ti99/2 driver
+ *
+ * TODO :
+ *   * find a TI99/2 ROM dump (some TI99/2 ARE in private hands)
+ *   * test the driver !
+ *   * understand the "viden" pin
+ *   * implement cassette
+ *   * implement Hex-Bus
+ *
+ *   Raphael Nabet (who really has too much time to waste), december 1999, 2000
+ */
 
 /*
-  TI99/2 facts :
-
-References :
-* TI99/2 main logic board schematics, 83/03/28-30 (on ftp.whtech.com, or just ask me)
-  (Thanks to Charles Good for posting this)
-
-general :
-* prototypes in 1983
-* uses a 10.7MHz TMS9995 CPU, with the following features :
-  - 8-bit data bus
-  - 256 bytes 16-bit RAM (0xff00-0xff0b & 0xfffc-0xffff)
-  - only available int lines are INT4 (used by vdp), INT1*, and NMI* (both free for extension)
-  - on-chip decrementer (0xfffa-0xfffb)
-  - Unlike tms9900, CRU address range is full 0x0000-0xFFFE (A0 is not used as address).
-    This is possible because tms9995 uses d0-d2 instead of the address MSBits to support external
-    opcodes.
-  - quite more efficient than tms9900, and a few additionnal instructions and features
-* 24 or 32kb ROM (16kb plain (1kb of which used by vdp), 16kb split into 2 8kb pages)
-* 4kb 8-bit RAM, 256 bytes 16-bit RAM
-* custom vdp shares CPU RAM/ROM.  The display is quite alike to tms9928 graphics mode, except
-  that colors are a static B&W, and no sprite is displayed. The config (particularily the
-  table base addresses) cannot be changed.  Since TI located the pattern generator table in
-  ROM, we cannot even redefine the char patterns (unless you insert a custom cartidge which
-  overrides the system ROMs).  VBL int triggers int4 on tms9995.
-* CRU is handled by one single custom chip, so the schematics don't show many details :-( .
-* I/O :
-  - 48-key keyboard.  Same as TI99/4a, without alpha lock, and with an additional break key.
-    Note that the hardware can make the difference between the two shift keys.
-  - cassette I/O (one unit)
-  - ALC bus (must be another name for Hex-Bus)
-* 60-pin expansion/cartidge port on the back
-
-memory map :
-* 0x0000-0x4000 : system ROM (0x1C00-0x2000 (?) : char ROM used by vdp)
-* 0x4000-0x6000 : system ROM, mapped to either of two distinct 8kb pages according to the S0
-  bit from the keyboard interface (!), which is used to select the first key row.
-  [only on second-generation TI99/2 protos, first generation protos only had 24kb of ROM]
-* 0x6000-0xE000 : free for expansion
-* 0xE000-0xF000 : 8-bit "system" RAM (0xEC00-0xEF00 used by vdp)
-* 0xF000-0xF0FB : 16-bit processor RAM (on tms9995)
-* 0xF0FC-0xFFF9 : free for expansion
-* 0xFFFA-0xFFFB : tms9995 internal decrementer
-* 0xFFFC-0xFFFF : 16-bit processor RAM (provides the NMI vector)
-
-CRU map :
-* 0x0000-0x1EFC : reserved
-* 0x1EE0-0x1EFE : tms9995 flag register
-* 0x1F00-0x1FD8 : reserved
-* 0x1FDA : tms9995 MID flag
-* 0x1FDC-0x1FFF : reserved
-* 0x2000-0xE000 : unaffected
-* 0xE400-0xE40E : keyboard I/O (8 bits input, either 3 or 6 bit output)
-* 0xE80C : cassette I/O
-* 0xE80A : ALC BAV
-* 0xE808 : ALC HSK
-* 0xE800-0xE808 : ALC data (I/O)
-* 0xE80E : video enable (probably input - seems to come from the VDP, and is present on the
-  expansion connector)
-* 0xF000-0xFFFE : reserved
-Note that only A15-A11 and A3-A1 (A15 = MSB, A0 = LSB) are decoded in the console, so the keyboard
-is actually mapped to 0xE000-0xE7FE, and other I/O bits to 0xE800-0xEFFE.
-Also, ti99/2 does not support external instructions better than ti99/4(a).  This is crazy, it
-would just have taken three extra tracks on the main board and a OR gate in an ASIC.
-*/
+ *   TI99/2 facts :
+ *
+ * References :
+ * * TI99/2 main logic board schematics, 83/03/28-30 (on ftp.whtech.com, or just ask me)
+ *   (Thanks to Charles Good for posting this)
+ *
+ * general :
+ * * prototypes in 1983
+ * * uses a 10.7MHz TMS9995 CPU, with the following features :
+ *   - 8-bit data bus
+ *   - 256 bytes 16-bit RAM (0xff00-0xff0b & 0xfffc-0xffff)
+ *   - only available int lines are INT4 (used by vdp), INT1*, and NMI* (both free for extension)
+ *   - on-chip decrementer (0xfffa-0xfffb)
+ *   - Unlike tms9900, CRU address range is full 0x0000-0xFFFE (A0 is not used as address).
+ *     This is possible because tms9995 uses d0-d2 instead of the address MSBits to support external
+ *     opcodes.
+ *   - quite more efficient than tms9900, and a few additionnal instructions and features
+ * * 24 or 32kb ROM (16kb plain (1kb of which used by vdp), 16kb split into 2 8kb pages)
+ * * 4kb 8-bit RAM, 256 bytes 16-bit RAM
+ * * custom vdp shares CPU RAM/ROM.  The display is quite alike to tms9928 graphics mode, except
+ *   that colors are a static B&W, and no sprite is displayed. The config (particularily the
+ *   table base addresses) cannot be changed.  Since TI located the pattern generator table in
+ *   ROM, we cannot even redefine the char patterns (unless you insert a custom cartidge which
+ *   overrides the system ROMs).  VBL int triggers int4 on tms9995.
+ * * CRU is handled by one single custom chip, so the schematics don't show many details :-( .
+ * * I/O :
+ *   - 48-key keyboard.  Same as TI99/4a, without alpha lock, and with an additional break key.
+ *     Note that the hardware can make the difference between the two shift keys.
+ *   - cassette I/O (one unit)
+ *   - ALC bus (must be another name for Hex-Bus)
+ * * 60-pin expansion/cartidge port on the back
+ *
+ * memory map :
+ * * 0x0000-0x4000 : system ROM (0x1C00-0x2000 (?) : char ROM used by vdp)
+ * * 0x4000-0x6000 : system ROM, mapped to either of two distinct 8kb pages according to the S0
+ *   bit from the keyboard interface (!), which is used to select the first key row.
+ *   [only on second-generation TI99/2 protos, first generation protos only had 24kb of ROM]
+ * * 0x6000-0xE000 : free for expansion
+ * * 0xE000-0xF000 : 8-bit "system" RAM (0xEC00-0xEF00 used by vdp)
+ * * 0xF000-0xF0FB : 16-bit processor RAM (on tms9995)
+ * * 0xF0FC-0xFFF9 : free for expansion
+ * * 0xFFFA-0xFFFB : tms9995 internal decrementer
+ * * 0xFFFC-0xFFFF : 16-bit processor RAM (provides the NMI vector)
+ *
+ * CRU map :
+ * * 0x0000-0x1EFC : reserved
+ * * 0x1EE0-0x1EFE : tms9995 flag register
+ * * 0x1F00-0x1FD8 : reserved
+ * * 0x1FDA : tms9995 MID flag
+ * * 0x1FDC-0x1FFF : reserved
+ * * 0x2000-0xE000 : unaffected
+ * * 0xE400-0xE40E : keyboard I/O (8 bits input, either 3 or 6 bit output)
+ * * 0xE80C : cassette I/O
+ * * 0xE80A : ALC BAV
+ * * 0xE808 : ALC HSK
+ * * 0xE800-0xE808 : ALC data (I/O)
+ * * 0xE80E : video enable (probably input - seems to come from the VDP, and is present on the
+ *   expansion connector)
+ * * 0xF000-0xFFFE : reserved
+ * Note that only A15-A11 and A3-A1 (A15 = MSB, A0 = LSB) are decoded in the console, so the keyboard
+ * is actually mapped to 0xE000-0xE7FE, and other I/O bits to 0xE800-0xEFFE.
+ * Also, ti99/2 does not support external instructions better than ti99/4(a).  This is crazy, it
+ * would just have taken three extra tracks on the main board and a OR gate in an ASIC.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -117,16 +117,16 @@ static void ti99_2_vblank_interrupt(void)
 
 
 /*
-  TI99/2 vdp emulation.
-
-  Things could not be simpler.
-  We display 24 rows and 32 columns of characters.  Each 8*8 pixel character pattern is defined
-  in a 128-entry table located in ROM.  Character code for each screen position are stored
-  sequentially in RAM.  Colors are a fixed Black on White.
-
-	There is an EOL character that blanks the end of the current line, so that
-	the CPU can get more bus time.
-*/
+ * TI99/2 vdp emulation.
+ *
+ * Things could not be simpler.
+ * We display 24 rows and 32 columns of characters.  Each 8*8 pixel character pattern is defined
+ * in a 128-entry table located in ROM.  Character code for each screen position are stored
+ * sequentially in RAM.  Colors are a fixed Black on White.
+ *
+ *   There is an EOL character that blanks the end of the current line, so that
+ *   the CPU can get more bus time.
+ */
 
 static unsigned char ti99_2_palette[] =
 {
@@ -206,9 +206,7 @@ static gfx_decode gfxdecodeinfo[] =
 };
 
 
-/*
-  Memory map - see description above
-*/
+/* Memory map - see description above */
 
 static ADDRESS_MAP_START(ti99_2_memmap, ADDRESS_SPACE_PROGRAM, 8)
 
@@ -223,14 +221,14 @@ static ADDRESS_MAP_START(ti99_2_memmap, ADDRESS_SPACE_PROGRAM, 8)
 ADDRESS_MAP_END
 
 
-/*
-  CRU map - see description above
-*/
+/* CRU map - see description above */
 
 /* current keyboard row */
 static int KeyRow = 0;
 
-/* write the current keyboard row */
+/**
+ * Write the current keyboard row
+ */
 static WRITE8_HANDLER ( ti99_2_write_kbd )
 {
 	offset &= 0x7;  /* other address lines are not decoded */
@@ -284,7 +282,9 @@ static ADDRESS_MAP_START(ti99_2_writecru, ADDRESS_SPACE_IO, 8)
 
 ADDRESS_MAP_END
 
-/* read keys in the current row */
+/**
+ * Read keys in the current row
+ */
 static  READ8_HANDLER ( ti99_2_read_kbd )
 {
 	return readinputport(KeyRow);
@@ -389,16 +389,16 @@ static MACHINE_DRIVER_START(ti99_2)
 	MDRV_CPU_PROGRAM_MAP(ti99_2_memmap, 0)
 	MDRV_CPU_IO_MAP(ti99_2_readcru, ti99_2_writecru)
 	MDRV_CPU_VBLANK_INT(ti99_2_vblank_interrupt, 1)
-	/*MDRV_CPU_PERIODIC_INT(func, rate)*/
+	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/*MDRV_INTERLEAVE(interleave)*/
+	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( ti99_2 )
 
 	/* video hardware */
-	/*MDRV_TMS9928A( &tms9918_interface )*/
+	/* MDRV_TMS9928A( &tms9918_interface ) */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 192)
 	MDRV_VISIBLE_AREA(0, 256-1, 0, 192-1)
@@ -416,17 +416,15 @@ MACHINE_DRIVER_END
 
 
 
-/*
-  ROM loading
-*/
+/* ROM loading */
 ROM_START(ti99_224)
-	/*CPU memory space*/
+	/* CPU memory space */
 	ROM_REGION(0x10000,REGION_CPU1,0)
 	ROM_LOAD("992rom.bin", 0x0000, 0x6000, NO_DUMP)      /* system ROMs */
 ROM_END
 
 ROM_START(ti99_232)
-	/*64kb CPU memory space + 8kb to read the extra ROM page*/
+	/* 64kb CPU memory space + 8kb to read the extra ROM page */
 	ROM_REGION(0x12000,REGION_CPU1,0)
 	ROM_LOAD("992rom32.bin", 0x0000, 0x6000, NO_DUMP)    /* system ROM - 32kb */
 	ROM_CONTINUE(0x10000,0x2000)
@@ -439,6 +437,6 @@ SYSTEM_CONFIG_START(ti99_2)
 	/* None of these is supported (tape should be easy to emulate) */
 SYSTEM_CONFIG_END
 
-/*		YEAR	NAME		PARENT		COMPAT	MACHINE		INPUT	INIT		CONFIG		COMPANY					FULLNAME */
+/* YEAR	NAME		PARENT		COMPAT	MACHINE		INPUT	INIT		CONFIG		COMPANY					FULLNAME */
 COMP(	1983,	ti99_224,	0,			0,		ti99_2,		ti99_2,	ti99_2_24,	ti99_2,		"Texas Instruments",	"TI-99/2 BASIC Computer (24kb ROMs)" , 0)
 COMP(	1983,	ti99_232,	ti99_224,	0,		ti99_2,		ti99_2,	ti99_2_32,	ti99_2,		"Texas Instruments",	"TI-99/2 BASIC Computer (32kb ROMs)" , 0)

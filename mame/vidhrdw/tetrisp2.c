@@ -1,44 +1,40 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                              -= Tetris Plus 2 =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Note:   if MAME_DEBUG is defined, pressing Z with:
-
-        Q       shows the background
-        W       shows the foreground
-        A       shows the sprites
-
-        Keys can be used together!
-
-
-    [ 2 Scrolling Layers ]
-
-    The Background is a 64 x 64 Tilemap with 16 x 16 x 8 tiles (1024 x 1024).
-    The Foreground is a 64 x 64 Tilemap with 8 x 8 x 8 tiles (512 x 512).
-    Each tile needs 4 bytes.
-
-    [ 1024? Sprites ]
-
-    Sprites are "nearly" tile based: if the data in the ROMs is decoded
-    as 8x8 tiles, and each 32 consecutive tiles are drawn like a column
-    of 256 pixels, it turns out that every 32 x 32 tiles form a picture
-    of 256 x 256 pixels (a "page").
-
-    Sprites are portions of any size from those page's graphics rendered
-    to screen.
-
-To Do:
-
--   There is a 3rd unimplemented layer capable of rotation (not used by
-    the game, can be tested in service mode).
--   Priority RAM is not taken into account.
-
-***************************************************************************/
+/*
+ *                               -= Tetris Plus 2 =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Note:   if MAME_DEBUG is defined, pressing Z with:
+ *
+ *         Q       shows the background
+ *         W       shows the foreground
+ *         A       shows the sprites
+ *
+ *         Keys can be used together!
+ *
+ *     [ 2 Scrolling Layers ]
+ *
+ *     The Background is a 64 x 64 Tilemap with 16 x 16 x 8 tiles (1024 x 1024).
+ *     The Foreground is a 64 x 64 Tilemap with 8 x 8 x 8 tiles (512 x 512).
+ *     Each tile needs 4 bytes.
+ *
+ *     [ 1024? Sprites ]
+ *
+ *     Sprites are "nearly" tile based: if the data in the ROMs is decoded
+ *     as 8x8 tiles, and each 32 consecutive tiles are drawn like a column
+ *     of 256 pixels, it turns out that every 32 x 32 tiles form a picture
+ *     of 256 x 256 pixels (a "page").
+ *
+ *     Sprites are portions of any size from those page's graphics rendered
+ *     to screen.
+ *
+ * To Do:
+ *
+ * -   There is a 3rd unimplemented layer capable of rotation (not used by
+ *     the game, can be tested in service mode).
+ * -   Priority RAM is not taken into account.
+ */
 
 #include "driver.h"
 
@@ -62,15 +58,9 @@ UINT16 *rocknms_sub_priority;
 static mame_bitmap *rocknms_main_tmpbitmap;
 
 
-/***************************************************************************
-
-
-                                    Palette
-
-
-***************************************************************************/
-
-/* BBBBBGGGGGRRRRRx xxxxxxxxxxxxxxxx */
+/**
+ * BBBBBGGGGGRRRRRx xxxxxxxxxxxxxxxx
+ */
 WRITE16_HANDLER( tetrisp2_palette_w )
 {
 	data = COMBINE_DATA(&paletteram16[offset]);
@@ -96,14 +86,6 @@ WRITE16_HANDLER( rocknms_sub_palette_w )
 }
 
 
-
-/***************************************************************************
-
-
-                                    Priority
-
-
-***************************************************************************/
 
 READ16_HANDLER( tetrisp2_priority_r )
 {
@@ -144,20 +126,15 @@ WRITE16_HANDLER( rocknms_sub_priority_w )
 
 
 
-/***************************************************************************
-
-
-                                    Tilemaps
-
-
-    Offset:     Bits:                   Value:
-
-        0.w                             Code
-        2.w     fedc ba98 7654 ----
-                ---- ---- ---- 3210     Color
-
-
-***************************************************************************/
+/*
+ *                                 Tilemaps
+ *
+ * Offset:     Bits:                   Value:
+ *
+ *     0.w                             Code
+ *     2.w     fedc ba98 7654 ----
+ *             ---- ---- ---- 3210     Color
+ */
 
 static tilemap *tilemap_bg, *tilemap_fg, *tilemap_rot;
 static tilemap *tilemap_sub_bg, *tilemap_sub_fg, *tilemap_sub_rot;
@@ -311,7 +288,7 @@ VIDEO_START( rockntread )
 {
 	tilemap_bg = tilemap_create(	get_tile_info_bg,tilemap_scan_rows,
 								TILEMAP_TRANSPARENT,
-								16, 16, 256, 16);	// rockn ms(main),1,2,3,4
+								16, 16, 256, 16);	/* rockn ms(main),1,2,3,4 */
 
 	tilemap_fg = tilemap_create(	get_tile_info_fg,tilemap_scan_rows,
 								TILEMAP_TRANSPARENT,
@@ -335,7 +312,7 @@ VIDEO_START( rocknms )
 {
 	tilemap_bg = tilemap_create(get_tile_info_bg,tilemap_scan_rows,
 					TILEMAP_TRANSPARENT,
-					16, 16, 256, 16);	// rockn ms(main),1,2,3,4
+					16, 16, 256, 16);	/* rockn ms(main),1,2,3,4 */
 
 	tilemap_fg = tilemap_create(get_tile_info_fg,tilemap_scan_rows,
 					TILEMAP_TRANSPARENT,
@@ -347,7 +324,7 @@ VIDEO_START( rocknms )
 
 	tilemap_sub_bg = tilemap_create(get_tile_info_rocknms_sub_bg,tilemap_scan_rows,
 					TILEMAP_TRANSPARENT,
-					16, 16, 32, 256);	// rockn ms(sub)
+					16, 16, 32, 256);	/* rockn ms(sub) */
 
 	tilemap_sub_fg = tilemap_create(get_tile_info_rocknms_sub_fg,tilemap_scan_rows,
 					TILEMAP_TRANSPARENT,
@@ -375,45 +352,41 @@ VIDEO_START( rocknms )
 }
 
 
-/***************************************************************************
-
-
-                                Sprites Drawing
-
-    Offset:     Bits:                   Meaning:
-
-    0.w         fedc ba98 ---- ----
-                ---- ---- 7654 ----     Priority
-                ---- ---- ---- 3---
-                ---- ---- ---- -2--     Draw this sprite
-                ---- ---- ---- --1-     Flip Y
-                ---- ---- ---- ---0     Flip X
-
-    2.w         fedc ba98 ---- ----     Tile's Y position in the tile page (*)
-                ---- ---- 7654 3210     Tile's X position in the tile page (*)
-
-    4.w         fedc ---- ---- ----     Color
-                ---- ba98 7--- ----
-                ---- ---- -654 3210     Tile Page (32x32 tiles = 256x256 pixels each)
-
-    6.w         fedc ba98 ---- ----
-                ---- ---- 7654 ----     Y Size - 1 (*)
-                ---- ---- ---- 3210     X Size - 1 (*)
-
-    8.w         fedc ba-- ---- ----
-                ---- --98 7654 3210     Y (Signed)
-
-    A.w         fedc b--- ---- ----
-                ---- -a98 7654 3210     X (Signed)
-
-    C.w         fedc ba98 7654 3210     ZOOM X (unused)
-
-    E.w         fedc ba98 7654 3210     ZOOM Y (unused)
-
-(*) 1 pixel granularity
-
-***************************************************************************/
-
+/**
+ *                                 Sprites Drawing
+ *
+ *     Offset:     Bits:                   Meaning:
+ *
+ *     0.w         fedc ba98 ---- ----
+ *                 ---- ---- 7654 ----     Priority
+ *                 ---- ---- ---- 3---
+ *                 ---- ---- ---- -2--     Draw this sprite
+ *                 ---- ---- ---- --1-     Flip Y
+ *                 ---- ---- ---- ---0     Flip X
+ *
+ *     2.w         fedc ba98 ---- ----     Tile's Y position in the tile page (*)
+ *                 ---- ---- 7654 3210     Tile's X position in the tile page (*)
+ *
+ *     4.w         fedc ---- ---- ----     Color
+ *                 ---- ba98 7--- ----
+ *                 ---- ---- -654 3210     Tile Page (32x32 tiles = 256x256 pixels each)
+ *
+ *     6.w         fedc ba98 ---- ----
+ *                 ---- ---- 7654 ----     Y Size - 1 (*)
+ *                 ---- ---- ---- 3210     X Size - 1 (*)
+ *
+ *     8.w         fedc ba-- ---- ----
+ *                 ---- --98 7654 3210     Y (Signed)
+ *
+ *     A.w         fedc b--- ---- ----
+ *                 ---- -a98 7654 3210     X (Signed)
+ *
+ *     C.w         fedc ba98 7654 3210     ZOOM X (unused)
+ *
+ *     E.w         fedc ba98 7654 3210     ZOOM Y (unused)
+ *
+ * (*) 1 pixel granularity
+ */
 static void tetrisp2_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT16 *sprram_top, size_t sprram_size, int gfxnum)
 {
 	int x, y, tx, ty, sx, sy, flipx, flipy;
@@ -480,8 +453,10 @@ static void tetrisp2_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect
 			sy = max_y + 1 - sy - ysize;	flipy = !flipy;
 		}
 
-		/* Clip the sprite if its width or height is not an integer
-           multiple of 8 pixels (1 tile) */
+		/*
+		 * Clip the sprite if its width or height is not an integer
+		 * multiple of 8 pixels (1 tile)
+		 */
 
 		clip.min_x	=	sx;
 		clip.max_x	=	sx + xsize - 1;
@@ -533,14 +508,6 @@ static void tetrisp2_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect
 	}	/* end sprite loop */
 }
 
-
-/***************************************************************************
-
-
-                                Screen Drawing
-
-
-***************************************************************************/
 
 VIDEO_UPDATE( tetrisp2 )
 {
@@ -801,7 +768,7 @@ static void video_update_rocknms_0(mame_bitmap *bitmap, const rectangle *cliprec
 	rocknms_rect_main.min_y = 0;
 	rocknms_rect_main.max_x = 320-1;
 	rocknms_rect_main.max_y = 224-1;
-	//  sect_rect  &rocknms_rect_sub  &myclip
+	/* sect_rect  &rocknms_rect_sub  &myclip */
 	if(rocknms_rect_main.min_x < (mainscr_y+320-1) - myclip.max_y) rocknms_rect_main.min_x = (mainscr_y+320-1) - myclip.max_y;
 	if(rocknms_rect_main.min_y < myclip.min_x      - mainscr_x   ) rocknms_rect_main.min_y = myclip.min_x - mainscr_x;
 	if(rocknms_rect_main.max_x > (mainscr_y+320-1) - myclip.min_y) rocknms_rect_main.max_x = (mainscr_y+320-1) - myclip.min_y;

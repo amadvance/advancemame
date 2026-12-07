@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/***************************************************************************
-
-    breakthru:vidhrdw.c
-
-***************************************************************************/
+/*
+ * breakthru:vidhrdw.c
+ */
 
 #include "driver.h"
 
@@ -20,29 +18,27 @@ static tilemap *fg_tilemap;
 static tilemap *bg_tilemap;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Break Thru has one 256x8 and one 256x4 palette PROMs.
-  I don't know for sure how the palette PROMs are connected to the RGB
-  output, but it's probably the usual:
-
-  bit 7 -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 2.2kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-        -- 1  kohm resistor  -- RED
-  bit 0 -- 2.2kohm resistor  -- RED
-
-  bit 3 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 1  kohm resistor  -- BLUE
-  bit 0 -- 2.2kohm resistor  -- BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Break Thru has one 256x8 and one 256x4 palette PROMs.
+ * I don't know for sure how the palette PROMs are connected to the RGB
+ * output, but it's probably the usual:
+ *
+ * bit 7 -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 2.2kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ *       -- 1  kohm resistor  -- RED
+ * bit 0 -- 2.2kohm resistor  -- RED
+ *
+ * bit 3 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 1  kohm resistor  -- BLUE
+ * bit 0 -- 2.2kohm resistor  -- BLUE
+ */
 PALETTE_INIT( brkthru )
 {
 	int i;
@@ -77,19 +73,17 @@ PALETTE_INIT( brkthru )
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 static void get_bg_tile_info(int tile_index)
 {
-	/* BG RAM format
-        0         1
-        ---- -c-- ---- ---- = Color
-        ---- --xx xxxx xxxx = Code
-    */
+	/*
+	 * BG RAM format
+	 *  0         1
+	 *  ---- -c-- ---- ---- = Color
+	 *  ---- --xx xxxx xxxx = Code
+	 */
 
 	int code = (videoram[tile_index*2] | ((videoram[tile_index*2+1]) << 8)) & 0x3ff;
 	int region = 1 + (code >> 7);
@@ -179,31 +173,29 @@ WRITE8_HANDLER( brkthru_1800_w )
 
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void brkthru_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect, int prio )
 	{
 	int offs;
 	/* Draw the sprites. Note that it is important to draw them exactly in this */
 	/* order, to have the correct priorities. */
 
-	/* Sprite RAM format
-        0         1         2         3
-        ccc- ---- ---- ---- ---- ---- ---- ---- = Color
-        ---d ---- ---- ---- ---- ---- ---- ---- = Double Size
-        ---- p--- ---- ---- ---- ---- ---- ---- = Priority
-        ---- -bb- ---- ---- ---- ---- ---- ---- = Bank
-        ---- ---e ---- ---- ---- ---- ---- ---- = Enable/Disable
-        ---- ---- ssss ssss ---- ---- ---- ---- = Sprite code
-        ---- ---- ---- ---- yyyy yyyy ---- ---- = Y position
-        ---- ---- ---- ---- ---- ---- xxxx xxxx = X position
-    */
+	/*
+	 * Sprite RAM format
+	 *  0         1         2         3
+	 *  ccc- ---- ---- ---- ---- ---- ---- ---- = Color
+	 *  ---d ---- ---- ---- ---- ---- ---- ---- = Double Size
+	 *  ---- p--- ---- ---- ---- ---- ---- ---- = Priority
+	 *  ---- -bb- ---- ---- ---- ---- ---- ---- = Bank
+	 *  ---- ---e ---- ---- ---- ---- ---- ---- = Enable/Disable
+	 *  ---- ---- ssss ssss ---- ---- ---- ---- = Sprite code
+	 *  ---- ---- ---- ---- yyyy yyyy ---- ---- = Y position
+	 *  ---- ---- ---- ---- ---- ---- xxxx xxxx = X position
+	 */
 
 	for (offs = 0;offs < spriteram_size; offs += 4)
 	{

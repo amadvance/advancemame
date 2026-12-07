@@ -1,39 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia, David Haywood, Tomasz Slanina
-/***************************************************************************
-
-Splash! (c) 1992 Gaelco
-Return of Ladyfrog (c) 1993 Microhard   (hack/bootleg of splash)
-Funny Strip (c)199? Microhard / MagicGames
-Rebus (c)1995 Microhard
-
-Driver by Manuel Abadia <manu@teleline.es>
-
-Return of Lady Frog addition by David Haywood
-
-special thanks to
-
-Pierpaolo Prazzoli
-Petr1fied,
-ninjakid,
-Reznor007,
-Malice,
-tb2000,
-Mr. Do,
-Roberto Fresca,
-f205v,
-XZeriX,
-[red],
-MOCAS,
-Jonemaan
-BIOS-D
-
-----
-
-Rebus seems to have some pretty nasty protection, I haven't yet managed to
-figure out what it involves
-
-***************************************************************************/
+/*
+ * Splash! (c) 1992 Gaelco
+ * Return of Ladyfrog (c) 1993 Microhard   (hack/bootleg of splash)
+ * Funny Strip (c)199? Microhard / MagicGames
+ * Rebus (c)1995 Microhard
+ *
+ * Driver by Manuel Abadia <manu@teleline.es>
+ *
+ * Return of Lady Frog addition by David Haywood
+ *
+ * special thanks to
+ *
+ * Pierpaolo Prazzoli
+ * Petr1fied,
+ * ninjakid,
+ * Reznor007,
+ * Malice,
+ * tb2000,
+ * Mr. Do,
+ * Roberto Fresca,
+ * f205v,
+ * XZeriX,
+ * [red],
+ * MOCAS,
+ * Jonemaan
+ * BIOS-D
+ *
+ * Rebus seems to have some pretty nasty protection, I haven't yet managed to
+ * figure out what it involves
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -143,7 +139,6 @@ static void splash_msm5205_int(int data)
 static ADDRESS_MAP_START( splash_writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xd7ff) AM_WRITE(MWA8_ROM)					/* ROM */
 	AM_RANGE(0xd800, 0xd800) AM_WRITE(splash_adpcm_data_w)		/* ADPCM data for the MSM5205 chip */
-//  AM_RANGE(0xe000, 0xe000) AM_WRITE(MWA8_NOP)                 /* ??? */
 	AM_RANGE(0xf000, 0xf000) AM_WRITE(YM3812_control_port_0_w)	/* YM3812 */
 	AM_RANGE(0xf001, 0xf001) AM_WRITE(YM3812_write_port_0_w)		/* YM3812 */
 	AM_RANGE(0xf800, 0xffff) AM_WRITE(MWA8_RAM)					/* RAM */
@@ -288,7 +283,6 @@ static ADDRESS_MAP_START( funystrp_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x01ffff) AM_WRITE(MWA16_ROM)										/* ROM */
 	AM_RANGE(0x100000, 0x100fff) AM_WRITE(MWA16_RAM)										/* protection? RAM */
 	AM_RANGE(0x800000, 0x83ffff) AM_WRITE(MWA16_RAM) AM_BASE(&splash_pixelram)			/* Pixel Layer */
-//  AM_RANGE(0x84000e, 0x84000f) AM_WRITE(splash_sh_irqtrigger_w)                           /* Sound command */
 	AM_RANGE(0x84000a, 0x84003b) AM_WRITE(splash_coin_w)									/* Coin Counters + Coin Lockout */
 	AM_RANGE(0x880000, 0x8817ff) AM_WRITE(splash_vram_w) AM_BASE(&splash_videoram)				/* Video RAM */
 	AM_RANGE(0x881800, 0x881803) AM_WRITE(MWA16_RAM) AM_BASE(&splash_vregs)						/* Scroll registers */
@@ -337,7 +331,7 @@ INPUT_PORTS_START( splash )
 	PORT_DIPSETTING(    0x08, "1" )
 	PORT_DIPSETTING(    0x04, "2" )
 	PORT_DIPSETTING(    0x0c, "3" )
-	/*  according to the manual, Lives = 0x00 is NOT used */
+	/* according to the manual, Lives = 0x00 is NOT used */
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
@@ -570,7 +564,7 @@ static MACHINE_DRIVER_START( roldfrog )
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64*8, 64*8)
 	MDRV_VISIBLE_AREA(2*8, 48*8-1, 2*8, 32*8-1)
-//  MDRV_VISIBLE_AREA(0*8, 64*8-1, 0*8, 64*8-1)
+/* MDRV_VISIBLE_AREA(0*8, 64*8-1, 0*8, 64*8-1) */
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(2048)
 
@@ -595,10 +589,11 @@ static MACHINE_DRIVER_START( funystrp )
 	MDRV_CPU_PROGRAM_MAP(funystrp_readmem,funystrp_writemem)
 	MDRV_CPU_VBLANK_INT(irq6_line_hold,1)
 
-//  MDRV_CPU_ADD(Z80,30000000/8)
-//  /* audio CPU */
-//  MDRV_CPU_PROGRAM_MAP(splash_readmem_sound,splash_writemem_sound)
-//  MDRV_CPU_VBLANK_INT(nmi_line_pulse,64)  /* needed for the msm5205 to play the samples */
+/*
+ *  MDRV_CPU_ADD(Z80,30000000/8)
+ * audio CPU
+ *  MDRV_CPU_PROGRAM_MAP(splash_readmem_sound,splash_writemem_sound)
+ */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -614,59 +609,54 @@ static MACHINE_DRIVER_START( funystrp )
 	MDRV_VIDEO_UPDATE(funystrp)
 
 	/* sound hardware */
-//  MDRV_SPEAKER_STANDARD_MONO("mono")
+/* MDRV_SPEAKER_STANDARD_MONO("mono") */
 
-//  MDRV_SOUND_ADD(YM3812, 3000000)
-//  MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.80)
+/*
+ * MDRV_SOUND_ADD(YM3812, 3000000)
+ * MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.80)
+ */
 
-//  MDRV_SOUND_ADD(MSM5205, 384000)
-//  MDRV_SOUND_CONFIG(msm5205_interface)
-//  MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.80)
+/*
+ * MDRV_SOUND_ADD(MSM5205, 384000)
+ * MDRV_SOUND_CONFIG(msm5205_interface)
+ * MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.80)
+ */
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-The Return of Lady Frog
-Microhard, 1993
-
-PCB Layout
-----------
-
-
-YM2203                            68000
-YM3014    6116           **       2   6
-          6116          6116      3   7
-6264                              4   8
-1  Z80           MACH130          5   9
-                 681000        6264  6264
-
-
-DSW2              2148                10
-DSW1              2148  6264  30MHz   11
-                  2148  6264  24MHz   12
-                  2148                13
-
-Notes:
-      68000 Clock = >10MHz (my meter can only read up to 10.000MHz)
-        Z80 Clock = 3MHz
-               ** = possibly PLD (surface is scratched, type PLCC44)
-    Vertical Sync = 60Hz
-      Horiz. Sync = 15.56kHz
-
-
-
-
-
-Lady Frog is a typical 'Korean Style' hack of Splash
-the main 68k code is based on 'Splash' with many patches made to the code
-most of the patched code includes jumps to the 0x400000 where no rom is
-mapped, this data appears to be supplied by a protection device.
-
-The z80 rom (used for sound) is a hack of the main program from dynax's
-'Dragon Punch' game.
-
-***************************************************************************/
+/*
+ * The Return of Lady Frog
+ * Microhard, 1993
+ *
+ * PCB Layout
+ *
+ * YM2203                            68000
+ * YM3014    6116           **       2   6
+ *           6116          6116      3   7
+ * 6264                              4   8
+ * 1  Z80           MACH130          5   9
+ *                  681000        6264  6264
+ *
+ * DSW2              2148                10
+ * DSW1              2148  6264  30MHz   11
+ *                   2148  6264  24MHz   12
+ *                   2148                13
+ *
+ * Notes:
+ *       68000 Clock = >10MHz (my meter can only read up to 10.000MHz)
+ *         Z80 Clock = 3MHz
+ *                ** = possibly PLD (surface is scratched, type PLCC44)
+ *     Vertical Sync = 60Hz
+ *       Horiz. Sync = 15.56kHz
+ *
+ * Lady Frog is a typical 'Korean Style' hack of Splash
+ * the main 68k code is based on 'Splash' with many patches made to the code
+ * most of the patched code includes jumps to the 0x400000 where no rom is
+ * mapped, this data appears to be supplied by a protection device.
+ *
+ * The z80 rom (used for sound) is a hack of the main program from dynax's
+ * 'Dragon Punch' game.
+ */
 
 ROM_START( roldfrog )
 	ROM_REGION( 0x408000, REGION_CPU1, 0 )	/* 68000 code */
@@ -702,7 +692,7 @@ ROM_START( roldfrga )
 	ROM_LOAD16_BYTE( "roldfrog.004",	0x200000, 0x080000, CRC(709281f5) SHA1(01453168df4dc84069346cecd1fba9adeae6fcb8) )
 	ROM_LOAD16_BYTE( "roldfrog.008",	0x200001, 0x080000, CRC(39adcba4) SHA1(6c8c945b6383fa2549e6654b427a7ce4c7ff46b5) )
 	ROM_LOAD16_BYTE( "roldfrog.005",	0x300000, 0x080000, CRC(b683160c) SHA1(526a772108a6bf71207a7b6de7cbd14f8e9496bc) )
-	ROM_LOAD16_BYTE( "9",	            0x300001, 0x080000, CRC(fd515b58) SHA1(7926ab9afbc260219351a02b56b82ede883f9aab) )	// differs with roldfrog.009 by 1 byte
+	ROM_LOAD16_BYTE( "9",	            0x300001, 0x080000, CRC(fd515b58) SHA1(7926ab9afbc260219351a02b56b82ede883f9aab) )	/* differs with roldfrog.009 by 1 byte */
 	/* 68000 code - supplied by protection device? */
 	ROM_LOAD16_WORD_SWAP( "protdata.bin", 0x400000, 0x8000, CRC(ecaa8dd1) SHA1(b15f583d1a96b6b7ce50bcdca8cb28508f92b6a5) )
 
@@ -719,38 +709,38 @@ ROM_START( roldfrga )
 ROM_END
 
 /*
-Game    Rebus
-Anno    1995
-Produttore  Microhard
-
-CPU
-
-1x MC68000P12-2C91E-QQYS9247 (main)(u1)
-1x STZ8400BB1-Z80BCPU (sound)(u162)
-1x YAMAHA YM3812-9030EALB (sound)(u165)
-1x oscillator 24.000000MHz (osc1)
-1x oscillator 30.000MHz (osc2)
-
-ROMs
-
-1x S27C512 (sound)(1)
-6x M27C4001 (main)(2,3,4,5,6,7)
-1x M27C040Q (main)(8)
-1x AM27C040 (main)(9)
-2x D27C010 (gfx)(10,11)
-1x STM27C1001 (gfx)(12)
-1x AM27C010 (gfx)(13)
-
-Note
-
-6x MCM2018AN45 (ram)
-5x KM681000ALP (ram)
-1x HY18CV8S (PEEL)
-5x GAL16V8
-2x GAL16V8H
-1x PALCE20V8H
-001-937
-*/
+ * Game    Rebus
+ * Anno    1995
+ * Produttore  Microhard
+ *
+ * CPU
+ *
+ * 1x MC68000P12-2C91E-QQYS9247 (main)(u1)
+ * 1x STZ8400BB1-Z80BCPU (sound)(u162)
+ * 1x YAMAHA YM3812-9030EALB (sound)(u165)
+ * 1x oscillator 24.000000MHz (osc1)
+ * 1x oscillator 30.000MHz (osc2)
+ *
+ * ROMs
+ *
+ * 1x S27C512 (sound)(1)
+ * 6x M27C4001 (main)(2,3,4,5,6,7)
+ * 1x M27C040Q (main)(8)
+ * 1x AM27C040 (main)(9)
+ * 2x D27C010 (gfx)(10,11)
+ * 1x STM27C1001 (gfx)(12)
+ * 1x AM27C010 (gfx)(13)
+ *
+ * Note
+ *
+ * 6x MCM2018AN45 (ram)
+ * 5x KM681000ALP (ram)
+ * 1x HY18CV8S (PEEL)
+ * 5x GAL16V8
+ * 2x GAL16V8H
+ * 1x PALCE20V8H
+ * 001-937
+ */
 
 ROM_START( rebus )
 	ROM_REGION( 0x408000, REGION_CPU1, 0 )	/* 68000 code */
@@ -817,47 +807,44 @@ ROM_START( splash10 )
 	ROM_LOAD( "13i",	0x060000, 0x020000, CRC(febb9893) SHA1(bb607a608c6c1658748a17a62431e8c30323c7ec) )
 ROM_END
 
-/***************************************************************************
-
-Painted Lady (US, version 1.3)
-(Splash! alternative title)
-Gaelco, 1992
-
-PCB Layout
-----------
-
-REF. 922704
-|------------------------------------------------|
-|       384kHz                 |----------------||
-|       M5205        24MHz     |     68000      ||
-|       YM3812             PAL |                ||
-|       6116    PAL  30MHz     |----------------||
-|       1.5C                                     |
-|       Z80B                    2.4G       6.4I  |
-|J                              3.5G       7.5I  |
-|A                              4.6G       8.6I  |
-|M         6116                 5.8G       9.8I  |
-|M         6116                 6264       6264  |
-|A                    6116  |----------|         |
-|  DSW2               6116  |          |         |
-|                           |TPC1020AFN|         |
-|        KM681000           |-084C     |  10.13I |
-|                           |          |  11.15I |
-|  DSW1                     |----------|  12.16I |
-|                                  6264   13.18I |
-|                     6116                       |
-|------------------------------------------------|
-Notes:
-      68000 clock : 12MHz [24/2)
-      Z80 clock   : 3.75MHz [30/8]
-      M5205 clock : 384kHz, sample rate = 384000/48
-      YM3812 clock: 3.75MHz [30/8]
-      6116        : 2k x8 SRAM
-      6264        : 8k x8 SRAM
-      KM681000    : 128k x8 SRAM
-      VSync       : 58Hz
-
-***************************************************************************/
+/*
+ * Painted Lady (US, version 1.3)
+ * (Splash! alternative title)
+ * Gaelco, 1992
+ *
+ * PCB Layout
+ *
+ * REF. 922704
+ * |------------------------------------------------|
+ * |       384kHz                 |----------------||
+ * |       M5205        24MHz     |     68000      ||
+ * |       YM3812             PAL |                ||
+ * |       6116    PAL  30MHz     |----------------||
+ * |       1.5C                                     |
+ * |       Z80B                    2.4G       6.4I  |
+ * |J                              3.5G       7.5I  |
+ * |A                              4.6G       8.6I  |
+ * |M         6116                 5.8G       9.8I  |
+ * |M         6116                 6264       6264  |
+ * |A                    6116  |----------|         |
+ * |  DSW2               6116  |          |         |
+ * |                           |TPC1020AFN|         |
+ * |        KM681000           |-084C     |  10.13I |
+ * |                           |          |  11.15I |
+ * |  DSW1                     |----------|  12.16I |
+ * |                                  6264   13.18I |
+ * |                     6116                       |
+ * |------------------------------------------------|
+ * Notes:
+ *       68000 clock : 12MHz [24/2)
+ *       Z80 clock   : 3.75MHz [30/8]
+ *       M5205 clock : 384kHz, sample rate = 384000/48
+ *       YM3812 clock: 3.75MHz [30/8]
+ *       6116        : 2k x8 SRAM
+ *       6264        : 8k x8 SRAM
+ *       KM681000    : 128k x8 SRAM
+ *       VSync       : 58Hz
+ */
 
 ROM_START( paintlad )
 	ROM_REGION( 0x400000, REGION_CPU1, 0 )	/* 68000 code + gfx */
@@ -881,40 +868,37 @@ ROM_START( paintlad )
 ROM_END
 
 /*
-
-Funny Strip
-Microhard, 199?
-
-PCB Layout
-----------
-
-|-------------------------------------|
-|5205(1) 400kHz    30MHz **    68000  |
-|5205(2) 400kHz    24MHz   PAL 12.U87 |
-|     11.U130  2018            13.U111|
-|J    10.U118                *   62256|
-|A 93C46 Z80  PAL                62256|
-|M    2148                  PAL       |
-|M    2148                  PAL       |
-|A    2148  2148            PAL       |
-|  PAL                                |
-|            PAL                      |
-|            PAL                      |
-|           6264   2018               |
-|DSW1  PAL  6264   2018               |
-|                       16.U53  14.U51|
-|DSW2  2018         17.U54  15.U52    |
-|-------------------------------------|
-Notes:
-      68000 clock    : 12.000MHz (24/2)
-        Z80 clock    : 6.000MHz (24/4)
-      M5205(1) clock : 400kHz. Sample Rate = 400000 / 96
-      M5205(2) clock : 400kHz. Sample Rate = 400000 / 64
-                  ** : possibly FPGA (surface is scratched, type PLCC84)
-                   * : possibly CPLD or MCU (surface is scratched, type PLCC52)
-       Vertical Sync : 60Hz
-
-*/
+ * Funny Strip
+ * Microhard, 199?
+ *
+ * PCB Layout
+ *
+ * |-------------------------------------|
+ * |5205(1) 400kHz    30MHz **    68000  |
+ * |5205(2) 400kHz    24MHz   PAL 12.U87 |
+ * |     11.U130  2018            13.U111|
+ * |J    10.U118                *   62256|
+ * |A 93C46 Z80  PAL                62256|
+ * |M    2148                  PAL       |
+ * |M    2148                  PAL       |
+ * |A    2148  2148            PAL       |
+ * |  PAL                                |
+ * |            PAL                      |
+ * |            PAL                      |
+ * |           6264   2018               |
+ * |DSW1  PAL  6264   2018               |
+ * |                       16.U53  14.U51|
+ * |DSW2  2018         17.U54  15.U52    |
+ * |-------------------------------------|
+ * Notes:
+ *       68000 clock    : 12.000MHz (24/2)
+ *         Z80 clock    : 6.000MHz (24/4)
+ *       M5205(1) clock : 400kHz. Sample Rate = 400000 / 96
+ *       M5205(2) clock : 400kHz. Sample Rate = 400000 / 64
+ *                   ** : possibly FPGA (surface is scratched, type PLCC84)
+ *                    * : possibly CPLD or MCU (surface is scratched, type PLCC52)
+ *        Vertical Sync : 60Hz
+ */
 
 ROM_START( funystrp )
 	ROM_REGION( 0x400000, REGION_CPU1, 0 )	/* 68000 code + gfx */
@@ -938,7 +922,7 @@ ROM_START( puckpepl )
 	ROM_LOAD16_BYTE(	"pp23.111",	0x000001, 0x010000, CRC(84336569) SHA1(4358c48bf65dfdb6f52326ec5f026e1b9614a108) )
 
 	ROM_REGION( 0x080000, REGION_CPU2, 0 )	/* Z80 code + sound data */
-	ROM_LOAD( "pp31.130",	0x000000, 0x040000, NO_DUMP ) // dump was all 0xff
+	ROM_LOAD( "pp31.130",	0x000000, 0x040000, NO_DUMP ) /* dump was all 0xff */
 	ROM_LOAD( "pp30.181",	0x040000, 0x040000, CRC(a5697b3d) SHA1(28ef3cfea82b3016c7c042a18509ba2bf83048e5) )
 
 	ROM_REGION( 0x080000, REGION_GFX1, ROMREGION_DISPOSE )
@@ -949,8 +933,9 @@ ROM_START( puckpepl )
 ROM_END
 
 
-/* DRIVER INITs */
-
+/**
+ * DRIVER INITs
+ */
 DRIVER_INIT( splash )
 {
 	splash_bitmap_type = 0;

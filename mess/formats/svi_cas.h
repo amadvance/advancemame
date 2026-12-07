@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Sean Young
-/*********************************************************************
-
-	svi_cas.h
-
-	Format code for SVI casette files
-
-*********************************************************************/
+/*
+ * Format code for SVI casette files
+ */
 
 #ifndef SVI_CAS_H
 #define SVI_CAS_H

@@ -1,26 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-  The Main Event, (c) 1988 Konami
-  Devastators, (c) 1988 Konami
-
-Emulation by Bryan McPhail, mish@tendril.co.uk
-
-Notes:
-- Schematics show a palette/work RAM bank selector, but this doesn't seem
-  to be used?
-
-- In Devastators, shadows don't work. Bit 7 of the sprite attribute is always 0,
-  could there be a global enable flag in the 051960?
-  This is particularly evident in level 2 where plane shadows cover other sprites.
-  The priority/shadow encoder PROM is quite complex, however bits 5-7 of the sprite
-  attribute don't seem to be used, at least not in the first two levels, so the
-  PROM just maps to the fixed priority order currently implemented.
-
-- In Devastators, sprite zooming for the planes in level 2 is particularly bad.
-
-***************************************************************************/
+/*
+ *   The Main Event, (c) 1988 Konami
+ *   Devastators, (c) 1988 Konami
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * Notes:
+ * - Schematics show a palette/work RAM bank selector, but this doesn't seem
+ *   to be used?
+ *
+ * - In Devastators, shadows don't work. Bit 7 of the sprite attribute is always 0,
+ *   could there be a global enable flag in the 051960?
+ *   This is particularly evident in level 2 where plane shadows cover other sprites.
+ *   The priority/shadow encoder PROM is quite complex, however bits 5-7 of the sprite
+ *   attribute don't seem to be used, at least not in the first two levels, so the
+ *   PROM just maps to the fixed priority order currently implemented.
+ *
+ * - In Devastators, sprite zooming for the planes in level 2 is particularly bad.
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -227,8 +225,6 @@ static ADDRESS_MAP_START( dv_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*****************************************************************************/
 
 INPUT_PORTS_START( mainevt )
 	PORT_START	/* IN0 */
@@ -532,7 +528,7 @@ INPUT_PORTS_START( devstors )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
  	PORT_START
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -643,7 +639,7 @@ INPUT_PORTS_START( devstor2 )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
  	PORT_START
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -681,8 +677,6 @@ INPUT_PORTS_START( devstor2 )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
-
-/*****************************************************************************/
 
 static void volume_callback(int v)
 {
@@ -778,12 +772,6 @@ static MACHINE_DRIVER_START( devstors )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 /* 4 players - English title screen - No "Warning" message in the ROM */
 

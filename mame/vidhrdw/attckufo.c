@@ -1,17 +1,15 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
-/***************************************************************************
-
-  Attack ufo video emulation
-  based on MOS 6560 emulator by
-  PeT mess@utanet.at
-
-  Differences between 6560 and Attack Ufo chip:
-  - no invert mode
-  - no multicolor
-  - 16 col chars
-
-***************************************************************************/
+/*
+ * Attack ufo video emulation
+ * based on MOS 6560 emulator by
+ * PeT mess@utanet.at
+ *
+ * Differences between 6560 and Attack Ufo chip:
+ * - no invert mode
+ * - no multicolor
+ * - 16 col chars
+ */
 
 #include "driver.h"
 #include "sound/custom.h"

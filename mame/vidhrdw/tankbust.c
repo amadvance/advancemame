@@ -1,39 +1,30 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
 /*
-*   Video Driver for Tank Busters
-*/
+ * Video Driver for Tank Busters
+ */
 
 #include "driver.h"
 
-/*
-*   variables
-*/
+/* variables */
 
 static tilemap *bg_tilemap;
 static tilemap *txt_tilemap;
 UINT8 * txt_ram;
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
-/* background tilemap :
-
-0xc000-0xc7ff:  xxxx xxxx tile code: 8 lsb bits
-
-0xc800-0xcfff:  .... .xxx tile code: 3 msb bits
-                .... x... tile priority ON TOP of sprites (roofs and part of the rails)
-                .xxx .... tile color code
-                x... .... ?? set on *all* roofs (a different bg/sprite priority ?)
-
-note:
- - seems that the only way to get color test right is to swap bit 1 and bit 0 of color code
-
-*/
-
+/**
+ * Background tilemap :
+ *
+ * 0xc000-0xc7ff:  xxxx xxxx tile code: 8 lsb bits
+ *
+ * 0xc800-0xcfff:  .... .xxx tile code: 3 msb bits
+ *                 .... x... tile priority ON TOP of sprites (roofs and part of the rails)
+ *                 .xxx .... tile color code
+ *                 x... .... ?? set on *all* roofs (a different bg/sprite priority ?)
+ *
+ * note:
+ *  - seems that the only way to get color test right is to swap bit 1 and bit 0 of color code
+ */
 static void get_bg_tile_info(int tile_index)
 {
 	int code = videoram[tile_index];
@@ -66,12 +57,9 @@ static void get_txt_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( tankbust )
 {
 	/* not scrollable */
@@ -89,12 +77,6 @@ VIDEO_START( tankbust )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( tankbust_background_videoram_w )
 {
@@ -167,27 +149,21 @@ WRITE8_HANDLER( tankbust_yscroll_w )
 	}
 }
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-/*
-spriteram format (4 bytes per sprite):
-
-    offset  0   x.......    flip X
-    offset  0   .x......    flip Y
-    offset  0   ..xxxxxx    gfx code (6 bits)
-
-    offset  1   xxxxxxxx    y position
-
-    offset  2   ??????..    not used ?
-    offset  2   ......?.    used but unknown ??? (color code ? or x ?)
-    offset  2   .......x    x position (1 MSB bit)
-
-    offset  3   xxxxxxxx    x position (8 LSB bits)
-*/
-
+/**
+ * Spriteram format (4 bytes per sprite):
+ *
+ *     offset  0   x.......    flip X
+ *     offset  0   .x......    flip Y
+ *     offset  0   ..xxxxxx    gfx code (6 bits)
+ *
+ *     offset  1   xxxxxxxx    y position
+ *
+ *     offset  2   ??????..    not used ?
+ *     offset  2   ......?.    used but unknown ??? (color code ? or x ?)
+ *     offset  2   .......x    x position (1 MSB bit)
+ *
+ *     offset  3   xxxxxxxx    x position (8 LSB bits)
+ */
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int offs;
@@ -205,15 +181,17 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect)
 
 		color = 0;
 
-		//0x02 - dont know (most of the time this bit is set in tank sprite and others but not all and not always)
-		//0x04 - not used
-		//0x08 - not used
-		//0x10 - not used
-		//0x20 - not used
-		//0x40 - not used
-		//0x80 - not used
+		/*
+		 * 0x02 - dont know (most of the time this bit is set in tank sprite and others but not all and not always)
+		 * 0x04 - not used
+		 * 0x08 - not used
+		 * 0x10 - not used
+		 * 0x20 - not used
+		 * 0x40 - not used
+		 * 0x80 - not used
+		 */
 
-		if ((spriteram[offs+1]!=4))	//otherwise - ghost sprites
+		if ((spriteram[offs+1]!=4))	/* otherwise - ghost sprites */
 		{
 
 			drawgfx(bitmap,Machine->gfx[0],

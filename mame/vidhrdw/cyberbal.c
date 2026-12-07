@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Cyberball hardware
-
-****************************************************************************/
+/*
+ * Atari Cyberball hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
@@ -21,22 +19,10 @@
 
 
 
-/*************************************
- *
- *  Globals we own
- *
- *************************************/
-
 UINT16 *cyberbal_paletteram_0;
 UINT16 *cyberbal_paletteram_1;
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT8 current_screen;
 static UINT8 total_screens;
@@ -46,12 +32,6 @@ static UINT16 playfield_xscroll[2];
 static UINT16 playfield_yscroll[2];
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_alpha_tile_info(int tile_index)
 {
@@ -89,12 +69,6 @@ static void get_playfield2_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 static int video_start_cyberbal_common(int screens)
 {
@@ -247,12 +221,6 @@ VIDEO_START( cyberb2p )
 
 
 
-/*************************************
- *
- *  Screen switcher
- *
- *************************************/
-
 void cyberbal_set_screen(int which)
 {
 	if (which < total_screens)
@@ -260,12 +228,6 @@ void cyberbal_set_screen(int which)
 }
 
 
-
-/*************************************
- *
- *  Palette tweaker
- *
- *************************************/
 
 INLINE void set_palette_entry(int entry, UINT16 value)
 {
@@ -283,12 +245,6 @@ INLINE void set_palette_entry(int entry, UINT16 value)
 }
 
 
-
-/*************************************
- *
- *  Palette RAM write handlers
- *
- *************************************/
 
 WRITE16_HANDLER( cyberbal_paletteram_0_w )
 {
@@ -314,12 +270,6 @@ READ16_HANDLER( cyberbal_paletteram_1_r )
 }
 
 
-
-/*************************************
- *
- *  Periodic scanline updater
- *
- *************************************/
 
 void cyberbal_scanline_update(int scanline)
 {
@@ -381,12 +331,6 @@ void cyberbal_scanline_update(int scanline)
 
 
 
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
-
 static void update_one_screen(int screen, mame_bitmap *bitmap, rectangle *cliprect)
 {
 	struct atarimo_rect_list rectlist;
@@ -417,8 +361,7 @@ static void update_one_screen(int screen, mame_bitmap *bitmap, rectangle *clipre
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
 				if (mo[x])
 				{
-					/* not verified: logic is all controlled in a PAL
-                    */
+					/* not verified: logic is all controlled in a PAL */
 					pf[x] = mo[x];
 
 					/* erase behind ourselves */

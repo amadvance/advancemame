@@ -5,7 +5,7 @@
 
 
 /* TMS5110 commands */
-                                     /* CTL8  CTL4  CTL2  CTL1  |   PDC's  */
+                                     /* CTL8  CTL4  CTL2  CTL1  |   PDC's */
                                      /* (MSB)             (LSB) | required */
 #define TMS5110_CMD_RESET        (0) /*    0     0     0     x  |     1    */
 #define TMS5110_CMD_LOAD_ADDRESS (2) /*    0     0     1     x  |     2    */

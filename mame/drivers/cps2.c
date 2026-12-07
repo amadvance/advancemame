@@ -1,615 +1,600 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman, Andreas Naive, Nicola Salmoria
-/***************************************************************************
-
-Driver by Paul Leaman (paul@vortexcomputing.demon.co.uk)
-
-Thanks to Raz, Crashtest and the CPS2 decryption team without whom
-none of this would have been possible.
-
-
-  Capcom System 2
-  ===============
-
-CPS2 Hardware Overview
-Capcom, 1993-2004
-
-From 1993 to 2004 Capcom produced a generic system known as CPS2 (Capcom Play System 2). It
-comprises a base board (known as the A-Board) and a top board (known as the B-Board). Both were
-housed in separate plastic boxes and fitted together via four multi-pin connectors.
-The boxes are colour-coded for release in specific country regions:
-    Green  :  Japan
-    Blue   :  U.S.A. and Europe
-    Orange :  South America
-    Grey   :  Asia
-    Yellow :  All (Rent version; can be hired by operators for testing)
-
-Grey and orange B-Boards require an A-Board with a matching colour to work. Green A/B and Blue A/B
-boards are interchangeable. Yellow boards will fit any A-Board since they were used for renting to
-operators for testing purposes in the hope that they would buy it.
-
-The first game produced on this system was "Super Street Fighter II The New Challengers". The last
-game (so far) is "Hyper Street Fighter II : The Anniversary Edition". All up, around 50 unique
-games were developed on CPS2 hardware, with dozens of releases in different regions, totalling over
-170 variations. Over the years Capcom have produced a lot of games using the same theme, making
-numerous spin-offs of their titles with varying subtitles in an effort to prolong the life of the
-aging CPS2 hardware (one would assume).
-
-The base board contains the main CPU (a 68000), RAM, graphic generating hardware, sound hardware
-(Q-Sound and Kabuki taken from CPS1) and I/O hardware. The top board contains the software
-(EPROMS etc) and some custom ICs used to generate backgrounds and sprites.
-The CPS2 hardware is very different from most other generic arcade systems in that it uses some
-very complex encryption of the main program to combat bootleggers. The decryption key is held in
-some SRAM inside one of the custom IC's and powered by a battery. If the battery dies the system
-kills itself, showing only a blue or green screen on power-up. There are no known simple fixes so
-far so it is then unusable, but can be returned to Capcom for a repair, providing the security
-stickers have not been tampered with and the plastic box has not been opened.
-The encryption is so involved that there are no known bootlegs of any of the CPS2 games.
-
-The sound CPU is a standard Z80. On some PCBs a custom Z80 is used instead (called a "Kabuki"). This
-is also encrypted and is powered by a battery. When this battery dies, the chip works as a regular
-Z80 and can not decrypt the program so there is no sound, but the game continues to work. However,
-in all CPS2 games, Capcom chose not to use the Kabuki encryption since none of the CPS2 games have
-an encrypted sound program. There is a jumper pad on the PCB next to the Z80 (JP3). When this is
-shorted, it sets a pin on the Kabuki to run in encrypted mode, but it has been found not shorted on
-all CPS2 games so far. The Kabuki or a regular Z80 has been found in use for the sound CPU, so it
-is possible Capcom are using the Kabuki chips from old stock as regular Z80 CPUs.
-
-PCB Layout
-----------
-
-A-Board
-
-CAPCOM 93646A-6
-   |----------------------------------------------------------------------------------------------|
-   |SW3 SW2 SW1                    |-----------------------|     |-----------------------|        |
-|--|                               |-----------------------|     |-----------------------|     CN6|
-|                                8464    93C46(2)      CN3        CN4                             |
-|                                                                                                 |
-|                                  PAL1               |---------|                                 |
-|                                                     |CAPCOM-Q1|                                 |
-|                                  PAL2               |DL 1425  |               |---------|       |
-|J                                                    |DSP-16A  |               |CAPCOM   |       |
-|A              5863                                  |(PLCC84) |               |CPS-B-21 |       |
-|M                                  |---------------| |---------|               |DL-0921  |       |
-|M              5863                |DL-030P(or Z80)|                           |(QFP160) |       |
-|A                                  |---------------|                           |---------|       |
-|                                                    60MHz                                        |
-|            |---------|            8MHz                                                          |
-|            |CAPCOM   |                                                                          |
-|            |DL-1123  |                                                 PAL3                     |
-|    93C46(1)|I/O      |                                  |---------|                             |
-|            |(QFP136) |                                  |CAPCOM   |                             |
-|--|         |---------|                                  |CPS-A-01 |              |---------|    |
-   |                                                      |DL-0311  |              |CAPCOM   |    |
-   |                                                      |(QFP160) |              |DL-1625  |    |
-   |                                                      |---------|   16MHz      |SPB      |    |
-   |                                                                               |(QFP128) |    |
-  |-|                                                                              |---------|    |
-  | |                                                                                             |
-  | |                                    M51953B                                                  |
-  | |CN5    LM833    TC9176P   LM833                                         |-------|            |
-  | |       LM833              NE5532                                        |CAPCOM |            |
-  | |       LM833              TDA1543                 PAL4    HM658128      |DL-2227|  HM514260  |
-  |-|                                                                        |DRC    |            |
-   |            BATTERY     TC9185P                    PAL5    HM658128      |(QFP64)|  HM514260  |
-  |- CNL                                     CN1                         CN2 |-------|            |
-   |         TA8225L               |-----------------------|     |-----------------------|        |
-  |- CNR                           |-----------------------|     |-----------------------|        |
-   |----------------------------------------------------------------------------------------------|
-Notes:
-      5863      - Sony CXK5863BP-35 8K x8 SRAM (DIP28)
-      8464      - Fujitsu MB8464A-10L 8K x8 SRAM (SOP28)
-      HM514260  - Hitachi HM514260AJ8 256K x 16 DRAM (SOJ40)
-      HM658128  - Hitachi HM658128ADFP-10 128K x8 SRAM (SOP32)
-      M5195B    - Mitsubishi Electric Corp. M5195B Voltage Detection and System Reset IC (SIP5)
-      LM833     - National Semiconductor LM833 Dual Audio Operational Amplifier (DIP8)
-      TDA1543   - Philips TDA1543 Dual 16-bit DAC (DIP8)
-      NE5532    - Philips NE5532 Internally-compensated Dual Low Noise Operational Amplifier (DIP8)
-      TC9176P   - Toshiba TC9176 (purpose unknown, DIP16)
-      TC9185P   - Toshiba TC9185P Electronic Volume Control IC (DIP20)
-      TA8225L   - Toshiba TA8225L 45W BTL Audio Amplifier (ZIP17)
-      93C46(1)  - Atmel 93C46 EEPROM (SOIC8, tied to the custom I/O chip)
-      93C46(2)  - Atmel 93C46 EEPROM (SOIC8, tied to the Kabuki chip)
-      SW1       - Test Switch
-      SW2       - Volume Up
-      SW3       - Volume Down
-      CN1/2/3/4 - 96 Pin Connectors for connection of top B-board
-      CN5       - 34 Pin Connector used for (generally) extra kick buttons on fighting games
-      CN6       - 2 Pin Fan connector
-      CN L/R    - RCA Connectors for Left/Right Audio when QSound (stereo output) is enabled
-      PAL1      - MMI PAL16L8 (DIP20, stamped 'D8L1')
-      PAL2      - MMI PAL16L8 (DIP20, stamped 'BGSA4')
-      PAL3      - MMI PAL16R4 (DIP20, stamped 'BGSA5')
-      PAL4      - MMI PAL16L8 (DIP20, stamped 'BGSA1')
-      PAL5      - MMI PAL16L8 (DIP20, stamped 'BGSA2')
-      VSync     - 59.6388Hz
-
-      Custom IC's -
-                   DL-030P - KABUKI Custom encrypted Z80, running at 8.000MHz, manufactured by VLSI
-                             Technology (DIP40)
-                             On most PCB's this is a regular Zilog Z80 (Z0840008PSC)
-                   DL-1425 - CAPCOM-Q1 QSound Processor, DSP-16A (C) 92 AT&T, clock input of
-                             60.000MHz (PLCC84)
-                   DL-0921 \
-                   DL-0311 / CPS-A/B Graphics Processors (QFP160)
-                   DL-1625 - Custom 68000 CPU, running at 16.000MHz (QFP128)
-                   DL-2227 - DRAM Refresh Controller (QFP64)
-                   DL-1123 - I/O Controller (QFP136)
-
-      Connector Pinouts -
-
-                       JAMMA Connector                                       Extra Button Connector
-                       ---------------                                       ----------------------
-                    PART SIDE    SOLDER SIDE                                       TOP    BOTTOM
-                ----------------------------                               --------------------------
-                      GND  01    A  GND                                        GND  01    02  GND
-                      GND  02    B  GND                                        +5V  03    04  +5V
-                      +5V  03    C  +5V                                       +12V  05    06  +12V
-                      +5V  04    D  +5V                               Configurable  07    08  Configurable
-                       NC  05    E  NC                                Configurable  09    10  Configurable
-                     +12V  06    F  +12V                              Configurable  11    12  Configurable
-                           07    H                                    Configurable  13    14  Configurable
-           Coin Counter 1  08    J  NC                                Configurable  15    16  Configurable
-             Coin Lockout  09    K  Coin Lockout                      Configurable  17    18  Configurable
-               Speaker (+) 10    L  Speaker (-)                       Configurable  19    20  Configurable
-                       NC  11    M  NC                                Configurable  21    22  Configurable
-                Video Red  12    N  Video Green                       Configurable  23    24  Configurable
-               Video Blue  13    P  Video Composite Sync              Configurable  25    26  Configurable
-             Video Ground  14    R  Service Switch                    Configurable  27    28  Configurable
-                     Test  15    S  NC                                 Volume Down  29    30  Volume UP
-                   Coin A  16    T  Coin B                                     GND  31    32  GND
-           Player 1 Start  17    U  Player 2 Start                             GND  33    34  GND
-              Player 1 Up  18    V  Player 2 Up
-            Player 1 Down  19    W  Player 2 Down
-            Player 1 Left  20    X  Player 2 Left                  Pins 07 to 29 can be configured to anything
-           Player 1 Right  21    Y  Player 2 Right                 as games require. This includes coin inputs,
-        Player 1 Button 1  22    Z  Player 2 Button 1              coin lockouts, joysticks and buttons. There
-        Player 1 Button 2  23    a  Player 2 Button 2              are at least 2 known configurations seen in
-        Player 1 Button 3  24    b  Player 2 Button 3              CPS-2 games released so far (see below).
-        Player 1 Button 4  25    c  Player 2 Button 4
-                       NC  26    d  NC
-                      GND  27    e  GND
-                      GND  28    f  GND
-
-      Note that only some games use the player 1 and 2 button 4 output on the JAMMA connector.
-      Most games that require the use of button 4 get it from the extra button connector.
-
-      Known Extra Button Connector configurations -
-
-             Most fighting type games                       More than 2 Player games
-             ------------------------                       ------------------------
-                   TOP    BOTTOM                                  TOP    BOTTOM
-           ----------------------------                   ----------------------------
-               GND  01    02  GND                             GND  01    02  GND
-               +5V  03    04  +5V                             +5V  03    04  +5V
-              +12V  05    06  +12V                           +12V  05    06  +12V
-                NC  07    08  NC                    3Up Coin Lock  07    08  4Up Coin Lock
-      2Up Button 6  09    10  NC                         3Up Coin  09    10  4Up Coin
-                NC  11    12  NC                        3Up Start  11    12  4Up Start
-                NC  13    14  NC                           3Up Up  13    14  4Up Up
-      1Up Button 6  15    16  NC                         3Up Down  15    16  4Up Down
-      1Up Button 5  17    18  NC                         3Up Left  17    18  4Up Left
-      1Up Button 4  19    20  NC                        3Up Right  19    20  4Up Right
-      2Up Button 4  21    22  NC                     3Up Button 1  21    22  4Up Button 1
-      2Up Button 5  23    24  NC                     3Up Button 2  23    24  4Up Button 2
-                NC  25    26  NC                     3Up Button 3  25    26  4Up Button 3
-                NC  27    28  NC                     3Up Button 4  27    28  4Up Button 4
-       Volume Down  29    30  Volume UP               Volume Down  29    30  Volume UP
-               GND  31    32  GND                             GND  31    32  GND
-               GND  33    34  GND                             GND  33    34  GND
-
-      Spinners -
-
-      There are 2 known games which use spinners, Puzz Loop 2 and Eco Fighters.
-
-      Puzz Loop 2 can come with an extra PCB that sits between the JAMMA harness and A-Board.
-      The spinners plug into this board and there is an option in the games settings to enable
-      it. If the extra PCB board is missing its not a problem because the game is still fully
-      playable using normal joysticks.
-
-      Eco Fighters has a special limited version of the game (not currently dumped) that uses
-      spinners. This version of the game did not support joysticks (only the normal version of
-      the game does). Not much more is known about how the spinners used here hook up to the
-      system or if the hardware required is the same as that used with Puzz Loop 2.
-
-
-B-Board
-
-CAPCOM 93646B-4  \  There are small variations between board revisions; changed
-CAPCOM 93646B-6   | PALs, alternative location for an EEPROM, extra connectors
-CAPCOM 93646B-7  /  (CN9) and other diferences also.
- |-------------------------------------------------------------------------|
- |       CN3|-----------------------|     |-----------------------|CN4     |
- |          |-----------------------|     |-----------------------|        |
-|-|      CN5|-----------------------|     |-----------------------|CN6     |
-| |                                                                        |
-| |  ROM1.1A                 ROM11.1E                                      |
-| |           93C46                        ROM13.1J        ROM17.1M        |
-| |  ROM2.2A                 ROM12.2E                                      |
-| |                                        ROM14.2J        ROM18.2M        |
-| |CN7                                                                     |
-| |                                        ROM15.3J        ROM19.3M        |
-| |                                                                        |
-| | 8464     |---------|   |---------|     ROM16.4J        ROM20.4M        |
-| |          |CAPCOM   |   |CAPCOM   |                                     |
-| | 8464 CN9 |DL-1827  |   |DL-1525  |                                     |
-|-|          |CIF      |   |SPA      |                                     |
- |           |(QFP160) |   |(QFP208) |                                     |
- |           |---------|   |---------|                                     |
- |                                                                         |
- |                                                                         |
- |                                                                         |
- |   ROM3.6A        ROM7.6D     |---------|   |---------|   |---------|    |
- |                              |CAPCOM   |   |CAPCOM   |   |CAPCOM   |    |
- |                              |DL-1727  |   |DL-2027  |   |DL-1927  |    |
- |   ROM4.7A        ROM8.7D     |MIF      |   |CGD      |   |CGA      |    |
- |                              |(QFP160) |   |(QFP120) |   |(QFP120) |    |
- |                              |---------|   |---------|   |---------|    |
- |   ROM5.8A        ROM9.8D                                                |
- |                                                                         |
- |                                    PAL1    PAL3               BATTERY   |
- |   ROM6.9A        ROM10.9D                                               |
- |                                    PAL2                                 |
- |                    CN1                         CN2                      |
- |          |-----------------------|     |-----------------------|        |
- |          |-----------------------|     |-----------------------|        |
- |-------------------------------------------------------------------------|
-Notes:
-      8464      - Fujitsu MB8464A-10L 8K x8 SRAM (SOP28)
-      93C46     - Atmel 93C46 EEPROM (SOIC8, not populated on revision -7 board)
-      CN1/2/3/4 - 96 Pin Connectors for connection to lower A-board (connectors below PCB)
-      CN5/6     - 96 Pin Connectors for connection to optional daughter boards used by some games
-                  (connectors above PCB)
-      CN7       - 64 Pin Connector for connection of optional Communication Board
-      CN9       - 6 Pin JTAG Connector (only on newer B-board revisions), it's used for reprogramming
-                  custom IC's (probably encryption key information)
-      PAL1      - MMI PAL16L8 (DIP20, stamped 'BGSB1')
-      PAL2      - MMI PAL16L8 (DIP20, stamped 'BGSB2')
-      PAL3      - MMI PAL16L8 (DIP20, stamped 'BGSB3F' on rev -4 board, stamped 'BGSB3G' on rev -7
-                  board)
-
-      Custom IC's -
-                   DL-1827 CIF (QFP160)
-                   DL-1525 SPA (QFP208)
-                   DL-1727 MIF (QFP120)
-                   DL-2027 CGD (QFP120)
-                   DL-1927 CGA (QFP120)
-
-      ROMs -
-            Note, the ROM names shown on the above layout are generic. Each EPROM on every game has
-            a unique sticker attached to it. All of the MASKROMs are also stamped with unique names
-            for each game. The amount of EPROMs/MASKROMs used also differs per game, depending on
-            requirements. The PCB is wired for certain sized ROMs by default, but via jumpers they
-            can be reconfigured to allow accepting other sized devices.
-
-                                                                              Some example ROM names
-                                                                      (see the source below for full name details)
-                                                                         /---------------------------\
-            Location  Device type and size               Use               XMen COTA    Puzz Loop 2
-            ------------------------------------------------------------------------------------------
-            1.1A      27C010 (1M) or 27C1000 (1M)        Sound Program     XMN.01A      PL2.01
-            2.2A      27C010 (1M) or 27C1000 (1M)        Sound Program     XMN.02A      -
-            3.6A      27C4096 (4M)                       Main Program      XMNE.03E     PL2J.03A
-            4.7A      27C4096 (4M)                       Main Program      XMNE.04E     PL2J.04A
-            5.8A      27C4096 (4M)                       Main Program      XMNE.05A     PL2J.05A
-            6.9A      27C4096 (4M)                       Main Program      XMNE.06A     PL2J.06A
-            7.6D      27C4096 (4M)                       Main Program      XMNE.07A     -
-            8.7D      27C4096 (4M)                       Main Program      XMNE.08A     -
-            9.8D      27C4096 (4M)                       Main Program      XMNE.09A     -
-            10.9D     27C4096 (4M)                       Main Program      XMNE.10A     -
-            11.1E     HN624316 (16M) or KM23C32000 (32M) QSound Samples    XMN.11M
-            12.2E     HN624316 (16M) or KM23C32000 (32M) QSound Samples    XMN.12M      /
-            13.1J     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.13M      |
-            14.2J     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.14M      |
-            15.3J     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.15M      |
-            16.4J     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.16M      |  Located
-            17.1M     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.17M      |  on SIMMs
-            18.2M     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.18M      |
-            19.3M     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.19M      |
-            20.4M     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.20M      /
-
-
-            Capcom have a unique ROM naming system for CPS-2 games as mentioned above. A typical ROM
-            name is 'SSFA 03B' and is clearly printed on the sticker of each ROM. In most cases stickers
-            have the ROM details over 2 lines, in this case 'SSFA' would be on the first line and '03B'
-            on the second line. Each part of this label name is detailed below...
-
-            SSF -  The game title shortened to 3 characters, this game is 'Super Street Fighter 2'.
-
-            A   -  The region of the game, in this case 'Asia'. Known regions are...
-                   J = Japan          E = ETC (World and Euro)
-                   U = USA            A = Asia
-                   H = Hispanic       N = Oceania
-                   B = Brazil         O = Found in yellow rent versions
-
-            03  -  Under each DIP socket is a large white number. The number on the sticker matches
-                   this number as a location identifier.
-
-            B   -  This is the revision of the ROM software. When a game is first released the
-                   initial revision will not be noted on the label. During production, the software
-                   may be updated and the sticker will then have the letter 'A/B/C/D/E' etc
-                   appended to the end to denote a changed revision of the software for that particular
-                   ROM. From the example we can see this ROM is the 3rd revision since release.
-                   When the software is revised, not all ROMs have to be updated, in many cases only
-                   some of the ROMs have a revision update, and the other ROMs will remain the same.
-
-
-ROM Daughterboards -
-                    As well as the 3 daughter boards shown below, there are other variations that
-                    exist, but due to lack of information they are not documented here.
-
-CAPCOM 93661G-2
-|-------------------------------------------------------------------------|
-|                                                                         |
-|          |-----------------------|     |-----------------------|        |
-|       CN1|-----------------------|     |-----------------------|CN2     |
-|                                                                         |
-|                                                                         |
-| PAL.1A     ROMQ1.1C      ROMQ5.1D      ROM21.1E      ROM25.1F           |
-| PAL.2A                                                                  |
-|            ROMQ2.2C      ROMQ6.2D      ROM22.2E      ROM26.2F           |
-|  93C46                                                                  |
-|            ROMQ3.4C      ROMQ7.4D      ROM23.4E      ROM27.4F           |
-|                                                                         |
-| Jumpers    ROMQ4.5C      ROMQ8.5D      ROM24.5E      ROM28.5F           |
-|                                                                         |
-|                                                                         |
-|-------------------------------------------------------------------------|
-Notes:
-      This board is known to be used with some versions of "Street Fighter Zero 2" but not all.
-      When it is used with this game, only 4 graphics ROMs are on this board (ROM21 to ROM24),
-      all the others are on the B-board.
-
-      CN1/2    - 96 Pin Connectors for connection to B-Board (the connectors are below the PCB)
-      PAL.1A   - MMI PAL16L8 (not populated)
-      PAL.2A   - MMI PAL16L8 (DIP20, stamped 'BGSG2B')
-      93C46    - Atmel 93C46 EEPROM (SOIC8, not populated)
-      Jumpers  - 16 Jumper pads
-      ROMs     - ROMQ1 to ROMQ8 are HN62344
-                 ROM21 to ROM28 are HN624116
-
-CAPCOM 93646C-3
-|-------------------------------------------------------------------------|
-|            93C46                                                        |
-|          |-----------------------|     |-----------------------|        |
-|       CN1|-----------------------|     |-----------------------|CN2     |
-|                                                                         |
-|                                                                         |
-|                ROM59.4D       ROM69.4J       ROM79.4M       ROM89.4P    |
-|                                                                         |
-|                ROM60.5D       ROM70.5J       ROM80.5M       ROM90.5P    |
-|                                                                         |
-|  ROM51.6A      ROM61.6D       ROM71.6J       ROM81.6M       ROM91.6P    |
-|                                                                         |
-|  ROM52.7A      ROM62.7D       ROM72.7J       ROM82.7M       ROM92.7P    |
-|                                                                         |
-|  ROM53.8A      ROM63.8D       ROM73.8J       ROM83.8M       ROM93.8P    |
-|                                                                         |
-|  ROM54.9A      ROM64.9D       ROM74.9J       ROM85.9M       ROM94.9P    |
-|                                                                         |
-|  ROM55.10A     ROM65.10D      ROM75.10J      ROM85.10M      ROM95.10P   |
-|                                                                         |
-|  ROM56.11A     ROM66.11D      ROM76.11J      ROM86.11M      ROM96.11P   |
-|                                                                         |
-|  ROM57.12A     ROM67.12D      ROM77.12J      ROM87.12M      ROM97.12P   |
-|                                                                         |
-|  ROM58.13A     ROM68.13D      ROM78.13J      ROM88.13M      ROM98.13P   |
-|                                                                         |
-|-------------------------------------------------------------------------|
-Notes:
-      This board is known to be used with some yellow rent versions of games but not all. When
-      it is used, no sound or graphics ROMs are used on the B-board.
-
-      CN1/2 - 96 Pin Connectors for connection to B-Board (the connectors are below the PCB)
-      93C46 - Atmel 93C46 EEPROM
-      ROMs  - All sockets are for 27C4096 devices (ROM51 to ROM58 are for sound and
-              ROM59 to ROM98 are for graphics.
-
-CAPCOM 00716C-3
-|-------------------------------------------------------------------------|
-|                                                                         |
-|          |-----------------------|     |-----------------------|        |
-|       CN1|-----------------------|     |-----------------------|CN2     |
-|                                                                         |
-|                                                                         |
-|                                                                         |
-|             SIMM5                                SIMM1                  |
-|                                                                         |
-|                                                  SIMM2                  |
-|                                                                         |
-|                                                  SIMM3                  |
-|                                                                         |
-|             SIMM6            M51953              SIMM4                  |
-|                                                                         |
-|-------------------------------------------------------------------------|
-Notes:
-      M5195B          - Mitsubishi Electric Corp. M5195B Voltage Detection & System Reset IC (SIP5)
-      CN1/2           - 96 Pin Connectors for connection to B-Board (the connectors are below the
-                        PCB)
-      SIMM1/2/3/4/5/6 - Generic 72-pin SIMM sockets (as used on early to mid 90's PC motherboards)
-                        The SIMMs themselves are custom. They're not RAM sticks, but instead hold
-                        16MBit FlashROMs of type Fujitsu 29F016 TSOP48. Some are standard pinout,
-                        some are reverse pinout. This is done to allow for easy PCB wiring on the
-                        SIMMs.
-                        So far, only SIMMs 1, 3 & 5 are used. 1 & 3 are single sided, have 4
-                        FlashROMs on them and hold graphics data that was previously located on the
-                        B-Board at locations 1J-4J & 1M-4M.
-                        SIMM 5 & 6 are double-sided (they can be populated with up to 8x 16MBit
-                        FlashROMs), but only have 2 FlashROMs on them and hold the QSound samples
-                        that were previously located on the B-Board at locations 1E & 2E.
-                        So far, the data held on the SIMMs is equal to or less than the ROM
-                        capacity of the sockets on the B-Board, so the use of SIMMs is a mystery.
-                        Some possible explanations are their use is a cost-cutting measure, or
-                        they're more easily sourced from the supplier rather than using older
-                        42-pin MASKROMs. Another possibility is they are being re-used from
-                        left-over CPS3 boards, since they're identical and are easily
-                        re-programmable. In comparision, the GFX SIMMs are the same type as used in
-                        CPS3 boards for the main program and the QSound SIMMs are the same type as
-                        used in CPS3 boards for the GFX data, but are only populated with 2
-                        FlashROMs.
-
-                        Example SIMM Layout -
-                          |----------------------------------------------------|
-                          |                                                    |
-                          |   |-------|   |-------|   |-------|   |-------|    |
-                          |   |Flash_A|   |Flash_B|   |Flash_C|   |Flash_D|    |
-                          |   |-------|   |-------|   |-------|   |-------|    |
-                          |-                                                   |
-                           |-------------------------/\------------------------|
-                           Notes:
-                                  Flash_A & Flash_C and regular pinout (Fujitsu 29F016A-90PFTN)
-                                  Flash_B & Flash_D are reverse pinout (Fujitsu 29F016A-90PFTR)
-                                  and are mounted upside down also so that pin1 lines up with
-                                  the normal pinout of FlashROMs A & C.
-                                  For the QSound SIMMs, the 2 FlashROMs are populated at location D
-                                  and C only. C is located on the other side of the SIMM also.
-
-
-Communication Board
-
-TOURNAMENT CAPCOM 93656D-3
-|-------|-|--|-|----------------------------------------------------------|
-|       |-|  |-|                                                 BATTERY  |
-|      SCN1  SCN2          SCN3                                           |
-|                                                                         |
-|                                                                         |
-|                                                                 8464    |
-|    MAX232                                                               |
-|                                                                         |
-|    PAL                                                                  |
-|                                                                         |
-|                                                                         |
-|    D71051C                                                              |
-|                                                                         |
-|                                         93C46                           |
-|                                                                         |
-|-----------------------------------------|              CN1              |
-                                          |-------------------------------|
-Notes:
-      There is sufficient space next to the B-Board to enable this board to plug into the B-Board
-      into CN7 and still be fully enclosed inside the housing. The housing has holes in it to allow
-      the TX, RX and Register connectors to be accessed without opening the case.
-      This board is known to be used with "Super Street Fighter 2 : The Tournament Battle" and some
-      yellow rent boards also have this daughter board attached.
-
-      SCN1    - Network Data IN
-      SCN2    - Network Data OUT
-      SCN3    - 8 Pin location for a 'Register' device, not populated (possibly for an online
-                register of high scores etc)
-      CN1     - 64 Pin Connector for connection to B-Board
-      8464    - Fujitsu MB8464A-10L 8K x8 SRAM (SOP28)
-      MAX232  - Maxim MAX232CPE Dual EIA-232 Driver/Receiver (DIP16)
-      PAL1    - MMI PAL16L8 (DIP20, stamped 'SFSRD')
-      D71051C - NEC uPD71051C Serial Control Unit (DIP28)
-      93C46   - Atmel 93C46 EEPROM (SOIC8)
-      BATTERY - This is a location for a battery but it is not populated
-
-
-Some Encryption notes.
-----------------------
-
-Encryption Watchdog.
-
-The CPS2 system has a watchdog system that will disable the decryption
-of data if the watchdog isn't triggered at least once every few seconds.
-The trigger varies from game to game (some games do use the same) and is
-basically a 68000 opcode/s instruction. Below is a list of those known;
-
-        cmpi.l  #$7B5D94F1,D6       1944: The Loop Master
-        cmpi.l  #$00951101,D1       19xx: The War Against Destiny
-        cmpi.l  #$12345678,D0       Alien Vs. Predator
-        cmpi.l  #$00970131,D1       Battle Circuit
-        cmpi.l  #$00970310,D1       Capcom Sports Club
-        cmpi.l  #$4D175B3C,D6       Choko
-        cmpi.b  #$FF,$0C38          Cyberbots
-        cmpi.w  #$1019,$4000        Dungeons & Dragons: Tower of Doom
-        cmpi.l  #$19660419,D1       Dungeons & Dragons: Shadow over Mystara
-         unknown                    Galum Pa!
-        cmpi.l  #$19721027,D1       Giga Wing
-
-        cmp.w   A4,D7 \
-        cmp.w   D4,D1  }-           Great Mahou Daisakusen
-        cmpa.w  D5,A3 /
-
-         unknown                    Hyper Street Fighter II
-         unknown                    Jyangokushi
-         unknown                    Ken Sei Mogura (may not be a CPS2 game)
-
-        cmpa.w  D0,A3 \
-        cmp.w   D7,D2  }-           Mars Matrix
-        cmpa.w  A7,A5 /
-
-        cmpi.l  #$19660419,D1       Marvel Super Heroes
-        cmpi.l  #$19721027,D1       Marvel Super Heroes Vs. Street Fighter
-        cmpi.l  #$19720121,D1       Marvel Vs. Capcom
-        cmpi.l  #$347D89A3,D4       Mighty! Pang
-         unknown                    Pnickies
-        cmpi.l  #$1F740D12,D0       Pocket Fighters
-        move.w  $00804020,D0        Powered Gear
-        cmpi.l  #$63A1B8D3,D1       Progear no Arashi
-        cmpi.l  #$9A7315F1,D2       Puzz Loop 2
-        cmpi.l  #$19730827,D1       Quiz Nanairo Dreams
-        cmpi.l  #$05642194,D0       Rockman                (found in CPS1 version)
-        cmpi.l  #$01647101,D0       Rockman2
-        cmpi.l  #$05642194,D0       Street Fighter Zero
-        cmpi.l  #$30399783,D0       Street Fighter Zero 2
-        cmpi.l  #$8E739110,D0       Street Fighter Zero 2 Alpha
-        cmpi.l  #$1C62F5A8,D0       Street Fighter Zero 3
-        move.w  $00804020,D0        Super Muscle Bomber
-        cmpi.l  #$30399819,D0       Super Puzzle Fighter II X
-        btst    #7,$2000            Super Street Fighter II
-        btst    #7,$2000            Super Street Fighter II X
-        btst    #3,$7345            Ultimate Ecology
-        btst    #0,$6160            Vampire
-        btst    #0,$6160            Vampire Hunter
-        cmpi.l  #$06920760,D0       Vampire Hunter 2
-        cmpi.l  #$726A4BAF,D0       Vampire Savior
-        cmpi.l  #$06920760,D0       Vampire Savior 2
-        cmpi.l  #$19720301,D0       X-Men, Children of the Atom
-        cmpi.l  #$19720327,D1       X-Men Vs. Street Fighter
-
-Encryption
-
-Currently the algorhythm is unknown so instead we use ready decrypted
-data obtained from real hardware to create XOR files. These files are
-then used against the encrypted program ROM's to decrypt them.
-
-All that is known about the algorhythm so far is that it only uses the
-lower 17 bits of the possible 24 address lines, this basically means
-the encryption loops on 0x20000 boundries.
-
-
-***************************************************************************
-
-Known problems with this driver.
-
-  - Rasters are not correctly emulated in places where more than one split happens
-    per frame. A known place where this problem happens is during Shuma-Gorath's
-    Chaos Dimension super move in both MSH and MSHVSF. The screen should split into
-    around 6 or more strips and then scroll the gfx inside those strips up and down
-    alternatly (as one stip moves gfx up the next strip moves the gfx down).
-
-  - The network adapter used in Super Street Fighter II: The Tournament Battle is
-    not currently emulated though the ports it uses are setup in the memory map.
-
-  - Giga Wing's attract mode seems to loose sync with music. The problem seems to
-    happen due to gfx drawing slowing to much when screen colors fade out. This
-    problem could be due to the 68k being clocked at 11.8mhz when the hardware
-    has a 16mhz crystal on it. Various timing loops show 11.8 being the average
-    speed of the cpu and this does run true when comparing emulation and real
-    hardware when timing is not based on Vsync (ssf2 and ssf2t for example). It is
-    possible that what is slowing the cpu is read/write wait states when accessing
-    RAM areas. This would mean that in places where lots of opcodes are being used
-    in connetion with data registers only the code would end up running to slow.
-
-  - Giga Wing's sprites are 1 frame out when compared to background scrolling. See
-    the explenation above for the most likley cause of this problem.
-
-  - Progear slows down more that it should when compared to real hardware. See
-    the explenation above for the most likley cause of this problem.
-
-***************************************************************************/
+/*
+ * Driver by Paul Leaman (paul@vortexcomputing.demon.co.uk)
+ *
+ * Thanks to Raz, Crashtest and the CPS2 decryption team without whom
+ * none of this would have been possible.
+ *
+ *   Capcom System 2
+ *
+ * CPS2 Hardware Overview
+ * Capcom, 1993-2004
+ *
+ * From 1993 to 2004 Capcom produced a generic system known as CPS2 (Capcom Play System 2). It
+ * comprises a base board (known as the A-Board) and a top board (known as the B-Board). Both were
+ * housed in separate plastic boxes and fitted together via four multi-pin connectors.
+ * The boxes are colour-coded for release in specific country regions:
+ *     Green  :  Japan
+ *     Blue   :  U.S.A. and Europe
+ *     Orange :  South America
+ *     Grey   :  Asia
+ *     Yellow :  All (Rent version; can be hired by operators for testing)
+ *
+ * Grey and orange B-Boards require an A-Board with a matching colour to work. Green A/B and Blue A/B
+ * boards are interchangeable. Yellow boards will fit any A-Board since they were used for renting to
+ * operators for testing purposes in the hope that they would buy it.
+ *
+ * The first game produced on this system was "Super Street Fighter II The New Challengers". The last
+ * game (so far) is "Hyper Street Fighter II : The Anniversary Edition". All up, around 50 unique
+ * games were developed on CPS2 hardware, with dozens of releases in different regions, totalling over
+ * 170 variations. Over the years Capcom have produced a lot of games using the same theme, making
+ * numerous spin-offs of their titles with varying subtitles in an effort to prolong the life of the
+ * aging CPS2 hardware (one would assume).
+ *
+ * The base board contains the main CPU (a 68000), RAM, graphic generating hardware, sound hardware
+ * (Q-Sound and Kabuki taken from CPS1) and I/O hardware. The top board contains the software
+ * (EPROMS etc) and some custom ICs used to generate backgrounds and sprites.
+ * The CPS2 hardware is very different from most other generic arcade systems in that it uses some
+ * very complex encryption of the main program to combat bootleggers. The decryption key is held in
+ * some SRAM inside one of the custom IC's and powered by a battery. If the battery dies the system
+ * kills itself, showing only a blue or green screen on power-up. There are no known simple fixes so
+ * far so it is then unusable, but can be returned to Capcom for a repair, providing the security
+ * stickers have not been tampered with and the plastic box has not been opened.
+ * The encryption is so involved that there are no known bootlegs of any of the CPS2 games.
+ *
+ * The sound CPU is a standard Z80. On some PCBs a custom Z80 is used instead (called a "Kabuki"). This
+ * is also encrypted and is powered by a battery. When this battery dies, the chip works as a regular
+ * Z80 and can not decrypt the program so there is no sound, but the game continues to work. However,
+ * in all CPS2 games, Capcom chose not to use the Kabuki encryption since none of the CPS2 games have
+ * an encrypted sound program. There is a jumper pad on the PCB next to the Z80 (JP3). When this is
+ * shorted, it sets a pin on the Kabuki to run in encrypted mode, but it has been found not shorted on
+ * all CPS2 games so far. The Kabuki or a regular Z80 has been found in use for the sound CPU, so it
+ * is possible Capcom are using the Kabuki chips from old stock as regular Z80 CPUs.
+ *
+ * PCB Layout
+ *
+ * A-Board
+ *
+ * CAPCOM 93646A-6
+ *    |----------------------------------------------------------------------------------------------|
+ *    |SW3 SW2 SW1                    |-----------------------|     |-----------------------|        |
+ * |--|                               |-----------------------|     |-----------------------|     CN6|
+ * |                                8464    93C46(2)      CN3        CN4                             |
+ * |                                                                                                 |
+ * |                                  PAL1               |---------|                                 |
+ * |                                                     |CAPCOM-Q1|                                 |
+ * |                                  PAL2               |DL 1425  |               |---------|       |
+ * |J                                                    |DSP-16A  |               |CAPCOM   |       |
+ * |A              5863                                  |(PLCC84) |               |CPS-B-21 |       |
+ * |M                                  |---------------| |---------|               |DL-0921  |       |
+ * |M              5863                |DL-030P(or Z80)|                           |(QFP160) |       |
+ * |A                                  |---------------|                           |---------|       |
+ * |                                                    60MHz                                        |
+ * |            |---------|            8MHz                                                          |
+ * |            |CAPCOM   |                                                                          |
+ * |            |DL-1123  |                                                 PAL3                     |
+ * |    93C46(1)|I/O      |                                  |---------|                             |
+ * |            |(QFP136) |                                  |CAPCOM   |                             |
+ * |--|         |---------|                                  |CPS-A-01 |              |---------|    |
+ *    |                                                      |DL-0311  |              |CAPCOM   |    |
+ *    |                                                      |(QFP160) |              |DL-1625  |    |
+ *    |                                                      |---------|   16MHz      |SPB      |    |
+ *    |                                                                               |(QFP128) |    |
+ *   |-|                                                                              |---------|    |
+ *   | |                                                                                             |
+ *   | |                                    M51953B                                                  |
+ *   | |CN5    LM833    TC9176P   LM833                                         |-------|            |
+ *   | |       LM833              NE5532                                        |CAPCOM |            |
+ *   | |       LM833              TDA1543                 PAL4    HM658128      |DL-2227|  HM514260  |
+ *   |-|                                                                        |DRC    |            |
+ *    |            BATTERY     TC9185P                    PAL5    HM658128      |(QFP64)|  HM514260  |
+ *   |- CNL                                     CN1                         CN2 |-------|            |
+ *    |         TA8225L               |-----------------------|     |-----------------------|        |
+ *   |- CNR                           |-----------------------|     |-----------------------|        |
+ *    |----------------------------------------------------------------------------------------------|
+ * Notes:
+ *       5863      - Sony CXK5863BP-35 8K x8 SRAM (DIP28)
+ *       8464      - Fujitsu MB8464A-10L 8K x8 SRAM (SOP28)
+ *       HM514260  - Hitachi HM514260AJ8 256K x 16 DRAM (SOJ40)
+ *       HM658128  - Hitachi HM658128ADFP-10 128K x8 SRAM (SOP32)
+ *       M5195B    - Mitsubishi Electric Corp. M5195B Voltage Detection and System Reset IC (SIP5)
+ *       LM833     - National Semiconductor LM833 Dual Audio Operational Amplifier (DIP8)
+ *       TDA1543   - Philips TDA1543 Dual 16-bit DAC (DIP8)
+ *       NE5532    - Philips NE5532 Internally-compensated Dual Low Noise Operational Amplifier (DIP8)
+ *       TC9176P   - Toshiba TC9176 (purpose unknown, DIP16)
+ *       TC9185P   - Toshiba TC9185P Electronic Volume Control IC (DIP20)
+ *       TA8225L   - Toshiba TA8225L 45W BTL Audio Amplifier (ZIP17)
+ *       93C46(1)  - Atmel 93C46 EEPROM (SOIC8, tied to the custom I/O chip)
+ *       93C46(2)  - Atmel 93C46 EEPROM (SOIC8, tied to the Kabuki chip)
+ *       SW1       - Test Switch
+ *       SW2       - Volume Up
+ *       SW3       - Volume Down
+ *       CN1/2/3/4 - 96 Pin Connectors for connection of top B-board
+ *       CN5       - 34 Pin Connector used for (generally) extra kick buttons on fighting games
+ *       CN6       - 2 Pin Fan connector
+ *       CN L/R    - RCA Connectors for Left/Right Audio when QSound (stereo output) is enabled
+ *       PAL1      - MMI PAL16L8 (DIP20, stamped 'D8L1')
+ *       PAL2      - MMI PAL16L8 (DIP20, stamped 'BGSA4')
+ *       PAL3      - MMI PAL16R4 (DIP20, stamped 'BGSA5')
+ *       PAL4      - MMI PAL16L8 (DIP20, stamped 'BGSA1')
+ *       PAL5      - MMI PAL16L8 (DIP20, stamped 'BGSA2')
+ *       VSync     - 59.6388Hz
+ *
+ *       Custom IC's -
+ *                    DL-030P - KABUKI Custom encrypted Z80, running at 8.000MHz, manufactured by VLSI
+ *                              Technology (DIP40)
+ *                              On most PCB's this is a regular Zilog Z80 (Z0840008PSC)
+ *                    DL-1425 - CAPCOM-Q1 QSound Processor, DSP-16A (C) 92 AT&T, clock input of
+ *                              60.000MHz (PLCC84)
+ *                    DL-0921 \
+ *                    DL-0311 / CPS-A/B Graphics Processors (QFP160)
+ *                    DL-1625 - Custom 68000 CPU, running at 16.000MHz (QFP128)
+ *                    DL-2227 - DRAM Refresh Controller (QFP64)
+ *                    DL-1123 - I/O Controller (QFP136)
+ *
+ *       Connector Pinouts -
+ *
+ *                        JAMMA Connector                                       Extra Button Connector
+ *                        ---------------                                       ----------------------
+ *                     PART SIDE    SOLDER SIDE                                       TOP    BOTTOM
+ *                 ----------------------------                               --------------------------
+ *                       GND  01    A  GND                                        GND  01    02  GND
+ *                       GND  02    B  GND                                        +5V  03    04  +5V
+ *                       +5V  03    C  +5V                                       +12V  05    06  +12V
+ *                       +5V  04    D  +5V                               Configurable  07    08  Configurable
+ *                        NC  05    E  NC                                Configurable  09    10  Configurable
+ *                      +12V  06    F  +12V                              Configurable  11    12  Configurable
+ *                            07    H                                    Configurable  13    14  Configurable
+ *            Coin Counter 1  08    J  NC                                Configurable  15    16  Configurable
+ *              Coin Lockout  09    K  Coin Lockout                      Configurable  17    18  Configurable
+ *                Speaker (+) 10    L  Speaker (-)                       Configurable  19    20  Configurable
+ *                        NC  11    M  NC                                Configurable  21    22  Configurable
+ *                 Video Red  12    N  Video Green                       Configurable  23    24  Configurable
+ *                Video Blue  13    P  Video Composite Sync              Configurable  25    26  Configurable
+ *              Video Ground  14    R  Service Switch                    Configurable  27    28  Configurable
+ *                      Test  15    S  NC                                 Volume Down  29    30  Volume UP
+ *                    Coin A  16    T  Coin B                                     GND  31    32  GND
+ *            Player 1 Start  17    U  Player 2 Start                             GND  33    34  GND
+ *               Player 1 Up  18    V  Player 2 Up
+ *             Player 1 Down  19    W  Player 2 Down
+ *             Player 1 Left  20    X  Player 2 Left                  Pins 07 to 29 can be configured to anything
+ *            Player 1 Right  21    Y  Player 2 Right                 as games require. This includes coin inputs,
+ *         Player 1 Button 1  22    Z  Player 2 Button 1              coin lockouts, joysticks and buttons. There
+ *         Player 1 Button 2  23    a  Player 2 Button 2              are at least 2 known configurations seen in
+ *         Player 1 Button 3  24    b  Player 2 Button 3              CPS-2 games released so far (see below).
+ *         Player 1 Button 4  25    c  Player 2 Button 4
+ *                        NC  26    d  NC
+ *                       GND  27    e  GND
+ *                       GND  28    f  GND
+ *
+ *       Note that only some games use the player 1 and 2 button 4 output on the JAMMA connector.
+ *       Most games that require the use of button 4 get it from the extra button connector.
+ *
+ *       Known Extra Button Connector configurations -
+ *
+ *              Most fighting type games                       More than 2 Player games
+ *              ------------------------                       ------------------------
+ *                    TOP    BOTTOM                                  TOP    BOTTOM
+ *            ----------------------------                   ----------------------------
+ *                GND  01    02  GND                             GND  01    02  GND
+ *                +5V  03    04  +5V                             +5V  03    04  +5V
+ *               +12V  05    06  +12V                           +12V  05    06  +12V
+ *                 NC  07    08  NC                    3Up Coin Lock  07    08  4Up Coin Lock
+ *       2Up Button 6  09    10  NC                         3Up Coin  09    10  4Up Coin
+ *                 NC  11    12  NC                        3Up Start  11    12  4Up Start
+ *                 NC  13    14  NC                           3Up Up  13    14  4Up Up
+ *       1Up Button 6  15    16  NC                         3Up Down  15    16  4Up Down
+ *       1Up Button 5  17    18  NC                         3Up Left  17    18  4Up Left
+ *       1Up Button 4  19    20  NC                        3Up Right  19    20  4Up Right
+ *       2Up Button 4  21    22  NC                     3Up Button 1  21    22  4Up Button 1
+ *       2Up Button 5  23    24  NC                     3Up Button 2  23    24  4Up Button 2
+ *                 NC  25    26  NC                     3Up Button 3  25    26  4Up Button 3
+ *                 NC  27    28  NC                     3Up Button 4  27    28  4Up Button 4
+ *        Volume Down  29    30  Volume UP               Volume Down  29    30  Volume UP
+ *                GND  31    32  GND                             GND  31    32  GND
+ *                GND  33    34  GND                             GND  33    34  GND
+ *
+ *       Spinners -
+ *
+ *       There are 2 known games which use spinners, Puzz Loop 2 and Eco Fighters.
+ *
+ *       Puzz Loop 2 can come with an extra PCB that sits between the JAMMA harness and A-Board.
+ *       The spinners plug into this board and there is an option in the games settings to enable
+ *       it. If the extra PCB board is missing its not a problem because the game is still fully
+ *       playable using normal joysticks.
+ *
+ *       Eco Fighters has a special limited version of the game (not currently dumped) that uses
+ *       spinners. This version of the game did not support joysticks (only the normal version of
+ *       the game does). Not much more is known about how the spinners used here hook up to the
+ *       system or if the hardware required is the same as that used with Puzz Loop 2.
+ *
+ * B-Board
+ *
+ * CAPCOM 93646B-4  \  There are small variations between board revisions; changed
+ * CAPCOM 93646B-6   | PALs, alternative location for an EEPROM, extra connectors
+ * CAPCOM 93646B-7  /  (CN9) and other diferences also.
+ *  |-------------------------------------------------------------------------|
+ *  |       CN3|-----------------------|     |-----------------------|CN4     |
+ *  |          |-----------------------|     |-----------------------|        |
+ * |-|      CN5|-----------------------|     |-----------------------|CN6     |
+ * | |                                                                        |
+ * | |  ROM1.1A                 ROM11.1E                                      |
+ * | |           93C46                        ROM13.1J        ROM17.1M        |
+ * | |  ROM2.2A                 ROM12.2E                                      |
+ * | |                                        ROM14.2J        ROM18.2M        |
+ * | |CN7                                                                     |
+ * | |                                        ROM15.3J        ROM19.3M        |
+ * | |                                                                        |
+ * | | 8464     |---------|   |---------|     ROM16.4J        ROM20.4M        |
+ * | |          |CAPCOM   |   |CAPCOM   |                                     |
+ * | | 8464 CN9 |DL-1827  |   |DL-1525  |                                     |
+ * |-|          |CIF      |   |SPA      |                                     |
+ *  |           |(QFP160) |   |(QFP208) |                                     |
+ *  |           |---------|   |---------|                                     |
+ *  |                                                                         |
+ *  |                                                                         |
+ *  |                                                                         |
+ *  |   ROM3.6A        ROM7.6D     |---------|   |---------|   |---------|    |
+ *  |                              |CAPCOM   |   |CAPCOM   |   |CAPCOM   |    |
+ *  |                              |DL-1727  |   |DL-2027  |   |DL-1927  |    |
+ *  |   ROM4.7A        ROM8.7D     |MIF      |   |CGD      |   |CGA      |    |
+ *  |                              |(QFP160) |   |(QFP120) |   |(QFP120) |    |
+ *  |                              |---------|   |---------|   |---------|    |
+ *  |   ROM5.8A        ROM9.8D                                                |
+ *  |                                                                         |
+ *  |                                    PAL1    PAL3               BATTERY   |
+ *  |   ROM6.9A        ROM10.9D                                               |
+ *  |                                    PAL2                                 |
+ *  |                    CN1                         CN2                      |
+ *  |          |-----------------------|     |-----------------------|        |
+ *  |          |-----------------------|     |-----------------------|        |
+ *  |-------------------------------------------------------------------------|
+ * Notes:
+ *       8464      - Fujitsu MB8464A-10L 8K x8 SRAM (SOP28)
+ *       93C46     - Atmel 93C46 EEPROM (SOIC8, not populated on revision -7 board)
+ *       CN1/2/3/4 - 96 Pin Connectors for connection to lower A-board (connectors below PCB)
+ *       CN5/6     - 96 Pin Connectors for connection to optional daughter boards used by some games
+ *                   (connectors above PCB)
+ *       CN7       - 64 Pin Connector for connection of optional Communication Board
+ *       CN9       - 6 Pin JTAG Connector (only on newer B-board revisions), it's used for reprogramming
+ *                   custom IC's (probably encryption key information)
+ *       PAL1      - MMI PAL16L8 (DIP20, stamped 'BGSB1')
+ *       PAL2      - MMI PAL16L8 (DIP20, stamped 'BGSB2')
+ *       PAL3      - MMI PAL16L8 (DIP20, stamped 'BGSB3F' on rev -4 board, stamped 'BGSB3G' on rev -7
+ *                   board)
+ *
+ *       Custom IC's -
+ *                    DL-1827 CIF (QFP160)
+ *                    DL-1525 SPA (QFP208)
+ *                    DL-1727 MIF (QFP120)
+ *                    DL-2027 CGD (QFP120)
+ *                    DL-1927 CGA (QFP120)
+ *
+ *       ROMs -
+ *             Note, the ROM names shown on the above layout are generic. Each EPROM on every game has
+ *             a unique sticker attached to it. All of the MASKROMs are also stamped with unique names
+ *             for each game. The amount of EPROMs/MASKROMs used also differs per game, depending on
+ *             requirements. The PCB is wired for certain sized ROMs by default, but via jumpers they
+ *             can be reconfigured to allow accepting other sized devices.
+ *
+ *                                                                               Some example ROM names
+ *                                                                       (see the source below for full name details)
+ *                                                                          /---------------------------\
+ *             Location  Device type and size               Use               XMen COTA    Puzz Loop 2
+ *             1.1A      27C010 (1M) or 27C1000 (1M)        Sound Program     XMN.01A      PL2.01
+ *             2.2A      27C010 (1M) or 27C1000 (1M)        Sound Program     XMN.02A      -
+ *             3.6A      27C4096 (4M)                       Main Program      XMNE.03E     PL2J.03A
+ *             4.7A      27C4096 (4M)                       Main Program      XMNE.04E     PL2J.04A
+ *             5.8A      27C4096 (4M)                       Main Program      XMNE.05A     PL2J.05A
+ *             6.9A      27C4096 (4M)                       Main Program      XMNE.06A     PL2J.06A
+ *             7.6D      27C4096 (4M)                       Main Program      XMNE.07A     -
+ *             8.7D      27C4096 (4M)                       Main Program      XMNE.08A     -
+ *             9.8D      27C4096 (4M)                       Main Program      XMNE.09A     -
+ *             10.9D     27C4096 (4M)                       Main Program      XMNE.10A     -
+ *             11.1E     HN624316 (16M) or KM23C32000 (32M) QSound Samples    XMN.11M
+ *             12.2E     HN624316 (16M) or KM23C32000 (32M) QSound Samples    XMN.12M      /
+ *             13.1J     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.13M      |
+ *             14.2J     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.14M      |
+ *             15.3J     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.15M      |
+ *             16.4J     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.16M      |  Located
+ *             17.1M     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.17M      |  on SIMMs
+ *             18.2M     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.18M      |
+ *             19.3M     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.19M      |
+ *             20.4M     HN624316 (16M) or KM23C32000 (32M) Graphics          XMN.20M      /
+ *
+ *             Capcom have a unique ROM naming system for CPS-2 games as mentioned above. A typical ROM
+ *             name is 'SSFA 03B' and is clearly printed on the sticker of each ROM. In most cases stickers
+ *             have the ROM details over 2 lines, in this case 'SSFA' would be on the first line and '03B'
+ *             on the second line. Each part of this label name is detailed below...
+ *
+ *             SSF -  The game title shortened to 3 characters, this game is 'Super Street Fighter 2'.
+ *
+ *             A   -  The region of the game, in this case 'Asia'. Known regions are...
+ *                    J = Japan          E = ETC (World and Euro)
+ *                    U = USA            A = Asia
+ *                    H = Hispanic       N = Oceania
+ *                    B = Brazil         O = Found in yellow rent versions
+ *
+ *             03  -  Under each DIP socket is a large white number. The number on the sticker matches
+ *                    this number as a location identifier.
+ *
+ *             B   -  This is the revision of the ROM software. When a game is first released the
+ *                    initial revision will not be noted on the label. During production, the software
+ *                    may be updated and the sticker will then have the letter 'A/B/C/D/E' etc
+ *                    appended to the end to denote a changed revision of the software for that particular
+ *                    ROM. From the example we can see this ROM is the 3rd revision since release.
+ *                    When the software is revised, not all ROMs have to be updated, in many cases only
+ *                    some of the ROMs have a revision update, and the other ROMs will remain the same.
+ *
+ * ROM Daughterboards -
+ *                     As well as the 3 daughter boards shown below, there are other variations that
+ *                     exist, but due to lack of information they are not documented here.
+ *
+ * CAPCOM 93661G-2
+ * |-------------------------------------------------------------------------|
+ * |                                                                         |
+ * |          |-----------------------|     |-----------------------|        |
+ * |       CN1|-----------------------|     |-----------------------|CN2     |
+ * |                                                                         |
+ * |                                                                         |
+ * | PAL.1A     ROMQ1.1C      ROMQ5.1D      ROM21.1E      ROM25.1F           |
+ * | PAL.2A                                                                  |
+ * |            ROMQ2.2C      ROMQ6.2D      ROM22.2E      ROM26.2F           |
+ * |  93C46                                                                  |
+ * |            ROMQ3.4C      ROMQ7.4D      ROM23.4E      ROM27.4F           |
+ * |                                                                         |
+ * | Jumpers    ROMQ4.5C      ROMQ8.5D      ROM24.5E      ROM28.5F           |
+ * |                                                                         |
+ * |                                                                         |
+ * |-------------------------------------------------------------------------|
+ * Notes:
+ *       This board is known to be used with some versions of "Street Fighter Zero 2" but not all.
+ *       When it is used with this game, only 4 graphics ROMs are on this board (ROM21 to ROM24),
+ *       all the others are on the B-board.
+ *
+ *       CN1/2    - 96 Pin Connectors for connection to B-Board (the connectors are below the PCB)
+ *       PAL.1A   - MMI PAL16L8 (not populated)
+ *       PAL.2A   - MMI PAL16L8 (DIP20, stamped 'BGSG2B')
+ *       93C46    - Atmel 93C46 EEPROM (SOIC8, not populated)
+ *       Jumpers  - 16 Jumper pads
+ *       ROMs     - ROMQ1 to ROMQ8 are HN62344
+ *                  ROM21 to ROM28 are HN624116
+ *
+ * CAPCOM 93646C-3
+ * |-------------------------------------------------------------------------|
+ * |            93C46                                                        |
+ * |          |-----------------------|     |-----------------------|        |
+ * |       CN1|-----------------------|     |-----------------------|CN2     |
+ * |                                                                         |
+ * |                                                                         |
+ * |                ROM59.4D       ROM69.4J       ROM79.4M       ROM89.4P    |
+ * |                                                                         |
+ * |                ROM60.5D       ROM70.5J       ROM80.5M       ROM90.5P    |
+ * |                                                                         |
+ * |  ROM51.6A      ROM61.6D       ROM71.6J       ROM81.6M       ROM91.6P    |
+ * |                                                                         |
+ * |  ROM52.7A      ROM62.7D       ROM72.7J       ROM82.7M       ROM92.7P    |
+ * |                                                                         |
+ * |  ROM53.8A      ROM63.8D       ROM73.8J       ROM83.8M       ROM93.8P    |
+ * |                                                                         |
+ * |  ROM54.9A      ROM64.9D       ROM74.9J       ROM85.9M       ROM94.9P    |
+ * |                                                                         |
+ * |  ROM55.10A     ROM65.10D      ROM75.10J      ROM85.10M      ROM95.10P   |
+ * |                                                                         |
+ * |  ROM56.11A     ROM66.11D      ROM76.11J      ROM86.11M      ROM96.11P   |
+ * |                                                                         |
+ * |  ROM57.12A     ROM67.12D      ROM77.12J      ROM87.12M      ROM97.12P   |
+ * |                                                                         |
+ * |  ROM58.13A     ROM68.13D      ROM78.13J      ROM88.13M      ROM98.13P   |
+ * |                                                                         |
+ * |-------------------------------------------------------------------------|
+ * Notes:
+ *       This board is known to be used with some yellow rent versions of games but not all. When
+ *       it is used, no sound or graphics ROMs are used on the B-board.
+ *
+ *       CN1/2 - 96 Pin Connectors for connection to B-Board (the connectors are below the PCB)
+ *       93C46 - Atmel 93C46 EEPROM
+ *       ROMs  - All sockets are for 27C4096 devices (ROM51 to ROM58 are for sound and
+ *               ROM59 to ROM98 are for graphics.
+ *
+ * CAPCOM 00716C-3
+ * |-------------------------------------------------------------------------|
+ * |                                                                         |
+ * |          |-----------------------|     |-----------------------|        |
+ * |       CN1|-----------------------|     |-----------------------|CN2     |
+ * |                                                                         |
+ * |                                                                         |
+ * |                                                                         |
+ * |             SIMM5                                SIMM1                  |
+ * |                                                                         |
+ * |                                                  SIMM2                  |
+ * |                                                                         |
+ * |                                                  SIMM3                  |
+ * |                                                                         |
+ * |             SIMM6            M51953              SIMM4                  |
+ * |                                                                         |
+ * |-------------------------------------------------------------------------|
+ * Notes:
+ *       M5195B          - Mitsubishi Electric Corp. M5195B Voltage Detection & System Reset IC (SIP5)
+ *       CN1/2           - 96 Pin Connectors for connection to B-Board (the connectors are below the
+ *                         PCB)
+ *       SIMM1/2/3/4/5/6 - Generic 72-pin SIMM sockets (as used on early to mid 90's PC motherboards)
+ *                         The SIMMs themselves are custom. They're not RAM sticks, but instead hold
+ *                         16MBit FlashROMs of type Fujitsu 29F016 TSOP48. Some are standard pinout,
+ *                         some are reverse pinout. This is done to allow for easy PCB wiring on the
+ *                         SIMMs.
+ *                         So far, only SIMMs 1, 3 & 5 are used. 1 & 3 are single sided, have 4
+ *                         FlashROMs on them and hold graphics data that was previously located on the
+ *                         B-Board at locations 1J-4J & 1M-4M.
+ *                         SIMM 5 & 6 are double-sided (they can be populated with up to 8x 16MBit
+ *                         FlashROMs), but only have 2 FlashROMs on them and hold the QSound samples
+ *                         that were previously located on the B-Board at locations 1E & 2E.
+ *                         So far, the data held on the SIMMs is equal to or less than the ROM
+ *                         capacity of the sockets on the B-Board, so the use of SIMMs is a mystery.
+ *                         Some possible explanations are their use is a cost-cutting measure, or
+ *                         they're more easily sourced from the supplier rather than using older
+ *                         42-pin MASKROMs. Another possibility is they are being re-used from
+ *                         left-over CPS3 boards, since they're identical and are easily
+ *                         re-programmable. In comparision, the GFX SIMMs are the same type as used in
+ *                         CPS3 boards for the main program and the QSound SIMMs are the same type as
+ *                         used in CPS3 boards for the GFX data, but are only populated with 2
+ *                         FlashROMs.
+ *
+ *                         Example SIMM Layout -
+ *                           |----------------------------------------------------|
+ *                           |                                                    |
+ *                           |   |-------|   |-------|   |-------|   |-------|    |
+ *                           |   |Flash_A|   |Flash_B|   |Flash_C|   |Flash_D|    |
+ *                           |   |-------|   |-------|   |-------|   |-------|    |
+ *                           |-                                                   |
+ *                            |-------------------------/\------------------------|
+ *                            Notes:
+ *                                   Flash_A & Flash_C and regular pinout (Fujitsu 29F016A-90PFTN)
+ *                                   Flash_B & Flash_D are reverse pinout (Fujitsu 29F016A-90PFTR)
+ *                                   and are mounted upside down also so that pin1 lines up with
+ *                                   the normal pinout of FlashROMs A & C.
+ *                                   For the QSound SIMMs, the 2 FlashROMs are populated at location D
+ *                                   and C only. C is located on the other side of the SIMM also.
+ *
+ * Communication Board
+ *
+ * TOURNAMENT CAPCOM 93656D-3
+ * |-------|-|--|-|----------------------------------------------------------|
+ * |       |-|  |-|                                                 BATTERY  |
+ * |      SCN1  SCN2          SCN3                                           |
+ * |                                                                         |
+ * |                                                                         |
+ * |                                                                 8464    |
+ * |    MAX232                                                               |
+ * |                                                                         |
+ * |    PAL                                                                  |
+ * |                                                                         |
+ * |                                                                         |
+ * |    D71051C                                                              |
+ * |                                                                         |
+ * |                                         93C46                           |
+ * |                                                                         |
+ * |-----------------------------------------|              CN1              |
+ *                                           |-------------------------------|
+ * Notes:
+ *       There is sufficient space next to the B-Board to enable this board to plug into the B-Board
+ *       into CN7 and still be fully enclosed inside the housing. The housing has holes in it to allow
+ *       the TX, RX and Register connectors to be accessed without opening the case.
+ *       This board is known to be used with "Super Street Fighter 2 : The Tournament Battle" and some
+ *       yellow rent boards also have this daughter board attached.
+ *
+ *       SCN1    - Network Data IN
+ *       SCN2    - Network Data OUT
+ *       SCN3    - 8 Pin location for a 'Register' device, not populated (possibly for an online
+ *                 register of high scores etc)
+ *       CN1     - 64 Pin Connector for connection to B-Board
+ *       8464    - Fujitsu MB8464A-10L 8K x8 SRAM (SOP28)
+ *       MAX232  - Maxim MAX232CPE Dual EIA-232 Driver/Receiver (DIP16)
+ *       PAL1    - MMI PAL16L8 (DIP20, stamped 'SFSRD')
+ *       D71051C - NEC uPD71051C Serial Control Unit (DIP28)
+ *       93C46   - Atmel 93C46 EEPROM (SOIC8)
+ *       BATTERY - This is a location for a battery but it is not populated
+ *
+ * Some Encryption notes.
+ *
+ * Encryption Watchdog.
+ *
+ * The CPS2 system has a watchdog system that will disable the decryption
+ * of data if the watchdog isn't triggered at least once every few seconds.
+ * The trigger varies from game to game (some games do use the same) and is
+ * basically a 68000 opcode/s instruction. Below is a list of those known;
+ *
+ *         cmpi.l  #$7B5D94F1,D6       1944: The Loop Master
+ *         cmpi.l  #$00951101,D1       19xx: The War Against Destiny
+ *         cmpi.l  #$12345678,D0       Alien Vs. Predator
+ *         cmpi.l  #$00970131,D1       Battle Circuit
+ *         cmpi.l  #$00970310,D1       Capcom Sports Club
+ *         cmpi.l  #$4D175B3C,D6       Choko
+ *         cmpi.b  #$FF,$0C38          Cyberbots
+ *         cmpi.w  #$1019,$4000        Dungeons & Dragons: Tower of Doom
+ *         cmpi.l  #$19660419,D1       Dungeons & Dragons: Shadow over Mystara
+ *          unknown                    Galum Pa!
+ *         cmpi.l  #$19721027,D1       Giga Wing
+ *
+ *         cmp.w   A4,D7 \
+ *         cmp.w   D4,D1  }-           Great Mahou Daisakusen
+ *         cmpa.w  D5,A3 /
+ *
+ *          unknown                    Hyper Street Fighter II
+ *          unknown                    Jyangokushi
+ *          unknown                    Ken Sei Mogura (may not be a CPS2 game)
+ *
+ *         cmpa.w  D0,A3 \
+ *         cmp.w   D7,D2  }-           Mars Matrix
+ *         cmpa.w  A7,A5 /
+ *
+ *         cmpi.l  #$19660419,D1       Marvel Super Heroes
+ *         cmpi.l  #$19721027,D1       Marvel Super Heroes Vs. Street Fighter
+ *         cmpi.l  #$19720121,D1       Marvel Vs. Capcom
+ *         cmpi.l  #$347D89A3,D4       Mighty! Pang
+ *          unknown                    Pnickies
+ *         cmpi.l  #$1F740D12,D0       Pocket Fighters
+ *         move.w  $00804020,D0        Powered Gear
+ *         cmpi.l  #$63A1B8D3,D1       Progear no Arashi
+ *         cmpi.l  #$9A7315F1,D2       Puzz Loop 2
+ *         cmpi.l  #$19730827,D1       Quiz Nanairo Dreams
+ *         cmpi.l  #$05642194,D0       Rockman                (found in CPS1 version)
+ *         cmpi.l  #$01647101,D0       Rockman2
+ *         cmpi.l  #$05642194,D0       Street Fighter Zero
+ *         cmpi.l  #$30399783,D0       Street Fighter Zero 2
+ *         cmpi.l  #$8E739110,D0       Street Fighter Zero 2 Alpha
+ *         cmpi.l  #$1C62F5A8,D0       Street Fighter Zero 3
+ *         move.w  $00804020,D0        Super Muscle Bomber
+ *         cmpi.l  #$30399819,D0       Super Puzzle Fighter II X
+ *         btst    #7,$2000            Super Street Fighter II
+ *         btst    #7,$2000            Super Street Fighter II X
+ *         btst    #3,$7345            Ultimate Ecology
+ *         btst    #0,$6160            Vampire
+ *         btst    #0,$6160            Vampire Hunter
+ *         cmpi.l  #$06920760,D0       Vampire Hunter 2
+ *         cmpi.l  #$726A4BAF,D0       Vampire Savior
+ *         cmpi.l  #$06920760,D0       Vampire Savior 2
+ *         cmpi.l  #$19720301,D0       X-Men, Children of the Atom
+ *         cmpi.l  #$19720327,D1       X-Men Vs. Street Fighter
+ *
+ * Encryption
+ *
+ * Currently the algorhythm is unknown so instead we use ready decrypted
+ * data obtained from real hardware to create XOR files. These files are
+ * then used against the encrypted program ROM's to decrypt them.
+ *
+ * All that is known about the algorhythm so far is that it only uses the
+ * lower 17 bits of the possible 24 address lines, this basically means
+ * the encryption loops on 0x20000 boundries.
+ *
+ * Known problems with this driver.
+ *
+ *   - Rasters are not correctly emulated in places where more than one split happens
+ *     per frame. A known place where this problem happens is during Shuma-Gorath's
+ *     Chaos Dimension super move in both MSH and MSHVSF. The screen should split into
+ *     around 6 or more strips and then scroll the gfx inside those strips up and down
+ *     alternatly (as one stip moves gfx up the next strip moves the gfx down).
+ *
+ *   - The network adapter used in Super Street Fighter II: The Tournament Battle is
+ *     not currently emulated though the ports it uses are setup in the memory map.
+ *
+ *   - Giga Wing's attract mode seems to loose sync with music. The problem seems to
+ *     happen due to gfx drawing slowing to much when screen colors fade out. This
+ *     problem could be due to the 68k being clocked at 11.8mhz when the hardware
+ *     has a 16mhz crystal on it. Various timing loops show 11.8 being the average
+ *     speed of the cpu and this does run true when comparing emulation and real
+ *     hardware when timing is not based on Vsync (ssf2 and ssf2t for example). It is
+ *     possible that what is slowing the cpu is read/write wait states when accessing
+ *     RAM areas. This would mean that in places where lots of opcodes are being used
+ *     in connetion with data registers only the code would end up running to slow.
+ *
+ *   - Giga Wing's sprites are 1 frame out when compared to background scrolling. See
+ *     the explenation above for the most likley cause of this problem.
+ *
+ *   - Progear slows down more that it should when compared to real hardware. See
+ *     the explenation above for the most likley cause of this problem.
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -619,10 +604,10 @@ Known problems with this driver.
 
 #include "../includes/cps1.h"       /* External CPS1 definitions */
 
-/*
-Export this function so that the vidhrdw routine can drive the
-Q-Sound hardware
-*/
+/**
+ * Export this function so that the vidhrdw routine can drive the
+ * Q-Sound hardware
+ */
 WRITE16_HANDLER( cps2_qsound_sharedram_w )
 {
     qsound_sharedram1_w(offset/2, data, 0xff00);
@@ -740,7 +725,7 @@ WRITE16_HANDLER( cps2_eeprom_port_w )
 	/* bit 1 - Unused */
 	/* bit 2 - Unused */
 	/* bit 3 - Unused? */
-	/* bit 4 - Eeprom data  */
+	/* bit 4 - Eeprom data */
 	/* bit 5 - Eeprom clock */
 	/* bit 6 - */
 	/* bit 7 - */
@@ -757,8 +742,8 @@ WRITE16_HANDLER( cps2_eeprom_port_w )
 	/* bit 0 - coin counter 2 */
 	/* bit 2 - Unused */
 	/* bit 3 - Allows access to Z80 address space (Z80 reset) */
-	/* bit 4 - lock 1  */
-	/* bit 5 - lock 2  */
+	/* bit 4 - lock 1 */
+	/* bit 5 - lock 2 */
 	/* bit 6 - */
 	/* bit 7 - */
 
@@ -766,12 +751,12 @@ WRITE16_HANDLER( cps2_eeprom_port_w )
 		cpunum_set_input_line(1, INPUT_LINE_RESET, (data & 0x0008) ? CLEAR_LINE : ASSERT_LINE);
 
 	coin_counter_w(0, data & 0x0001);
-	if(strncmp(Machine->gamedrv->name,"pzloop2",8)==0 || strncmp(Machine->gamedrv->name,"pzloop2j",8)==0) // Puzz Loop 2 uses coin counter 2 input to switch between stick and paddle controls
+	if(strncmp(Machine->gamedrv->name,"pzloop2",8)==0 || strncmp(Machine->gamedrv->name,"pzloop2j",8)==0) /* Puzz Loop 2 uses coin counter 2 input to switch between stick and paddle controls */
 		readpaddle = data & 0x0002;
 	else
 		coin_counter_w(1, data & 0x0002);
 
-	if(strncmp(Machine->gamedrv->name,"mmatrix",7)==0)		// Mars Matrix seems to require the coin lockout bit to be reversed
+	if(strncmp(Machine->gamedrv->name,"mmatrix",7)==0)		/* Mars Matrix seems to require the coin lockout bit to be reversed */
 	{
 		coin_lockout_w(0,data & 0x0010);
 		coin_lockout_w(1,data & 0x0020);
@@ -1401,18 +1386,20 @@ static DRIVER_INIT ( puzloop2 )
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x804000, 0x804001, 0, 0, pl2_port_0_word_r);
 }
 
-/* sfzj: unlock hidden Q-Sound code 0x34 in service sound test */
+/**
+ * Sfzj: unlock hidden Q-Sound code 0x34 in service sound test
+ */
 static void sfzj_unlock_hidden_sound(void)
 {
 	UINT16 *oprom = (UINT16 *)memory_get_op_ptr(0, 0x4daf0, 0);
 	if (oprom)
 	{
 		/*
-		@ 0x4DAF0 (decrypted 68000):
-		  0c41 0034     cmpi.w  #0x34,D1
-		  6706          beq.s   *+8          ; code 0x34 -> rts (blocked)
-		Replace cmpi+beq with NOP so code 0x34 reaches the play path.
-		*/
+		 * @ 0x4DAF0 (decrypted 68000):
+		 *   0c41 0034     cmpi.w  #0x34,D1
+		 *   6706          beq.s   *+8          ; code 0x34 -> rts (blocked)
+		 * Replace cmpi+beq with NOP so code 0x34 reaches the play path.
+		 */
 		if (oprom[0] == 0x0c41
 			&& oprom[1] == 0x0034
 			&& oprom[2] == 0x6706) {
@@ -1496,7 +1483,7 @@ static MACHINE_DRIVER_START( cps2 )
 	MDRV_CPU_ADD_TAG("main", M68000, 11800000)
 	MDRV_CPU_CONFIG(cps2_encryption)
 	MDRV_CPU_PROGRAM_MAP(cps2_readmem,cps2_writemem)
-	MDRV_CPU_VBLANK_INT(cps2_interrupt,262)	// 262  /* ??? interrupts per frame */
+	MDRV_CPU_VBLANK_INT(cps2_interrupt,262)	/* ??? interrupts per frame */
 
 	MDRV_CPU_ADD(Z80, 8000000)
 	MDRV_CPU_PROGRAM_MAP(qsound_readmem,qsound_writemem)
@@ -1504,7 +1491,6 @@ static MACHINE_DRIVER_START( cps2 )
 
 	MDRV_FRAMES_PER_SECOND(59.633333)
 	MDRV_VBLANK_DURATION(0)
-//  MDRV_INTERLEAVE(262)  /* 262 scanlines, for raster effects */
 
 	MDRV_NVRAM_HANDLER(cps2)
 
@@ -1528,26 +1514,26 @@ static MACHINE_DRIVER_START( cps2 )
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-/*************************************
+/*
+ * CPS2Turbo
  *
- *  CPS2Turbo
- *
- *  The extended CPS2 that Zero800 made for his Street Fighter Zero 3 Mix
- *  hack (https://sfz3mix.github.io/), from his MAME 0.261 driver
- *  (cps2turbo.cpp) and the FBNeo one:
- *  - 68000 and Z80 at twice the CPS2 clock
- *  - 416x234 display, 16:9
- *  - 6MB of program ROM space, so the CPS2 object output moves from
- *    0x400000 to 0x665000
- *  - 64MB of sprite ROM: bit 12 of the sprite Y selects the upper half
- *    (vidhrdw/cps1.c)
- *  - 16MB of QSound samples (qsound.c)
- *  - optional music samples: the hacked Z80 program leaves the number of
- *    the tune in its shared RAM, and a sample replaces the QSound music
- *
- *************************************/
+ * The extended CPS2 that Zero800 made for his Street Fighter Zero 3 Mix
+ * hack (https://sfz3mix.github.io/), from his MAME 0.261 driver
+ * (cps2turbo.cpp) and the FBNeo one:
+ * - 68000 and Z80 at twice the CPS2 clock
+ * - 416x234 display, 16:9
+ * - 6MB of program ROM space, so the CPS2 object output moves from
+ *   0x400000 to 0x665000
+ * - 64MB of sprite ROM: bit 12 of the sprite Y selects the upper half
+ *   (vidhrdw/cps1.c)
+ * - 16MB of QSound samples (qsound.c)
+ * - optional music samples: the hacked Z80 program leaves the number of
+ *   the tune in its shared RAM, and a sample replaces the QSound music
+ */
 
-/* the object output, also seen at 0xfffff0 like in current MAME */
+/**
+ * The object output, also seen at 0xfffff0 like in current MAME
+ */
 static READ16_HANDLER( cps2turbo_output_mirror_r )
 {
 	return cps2_output[offset];
@@ -1711,7 +1697,9 @@ static void cps2turbo_music_stop(void)
 	cps2turbo_tune = 0;
 }
 
-/* returns whether the sample of that side is there and plays */
+/**
+ * Returns whether the sample of that side is there and plays
+ */
 static int cps2turbo_music_start(int side, int tune)
 {
 	sample_stop(side);
@@ -1724,7 +1712,9 @@ static int cps2turbo_music_start(int side, int tune)
 	return 1;
 }
 
-/* the 68000 side of the QSound shared RAM: watch the Z80 for the music */
+/**
+ * The 68000 side of the QSound shared RAM: watch the Z80 for the music
+ */
 static WRITE16_HANDLER( cps2turbo_qsound_sharedram1_w )
 {
 	UINT8 *ram1, *ram2;
@@ -1846,7 +1836,7 @@ static MACHINE_DRIVER_START( cps2turbo )
 	MDRV_CPU_ADD(M68000, 23600000) /* 32MHz with the standard CPS2 slowdown. */
 	MDRV_CPU_CONFIG(cps2_encryption)
 	MDRV_CPU_PROGRAM_MAP(cps2turbo_readmem,cps2turbo_writemem)
-	MDRV_CPU_VBLANK_INT(cps2_interrupt,262)	// 262  /* ??? interrupts per frame */
+	MDRV_CPU_VBLANK_INT(cps2_interrupt,262)	/* ??? interrupts per frame */
 
 	MDRV_CPU_ADD(Z80, 16000000)
 	MDRV_CPU_PROGRAM_MAP(qsound_readmem,qsound_writemem)
@@ -1854,7 +1844,6 @@ static MACHINE_DRIVER_START( cps2turbo )
 
 	MDRV_FRAMES_PER_SECOND(59.633333)
 	MDRV_VBLANK_DURATION(0)
-//  MDRV_INTERLEAVE(262)  /* 262 scanlines, for raster effects */
 
 	MDRV_NVRAM_HANDLER(cps2)
 
@@ -1884,7 +1873,9 @@ static MACHINE_DRIVER_START( cps2turbo )
 	MDRV_SOUND_ROUTE(1, "right", 0.1)
 MACHINE_DRIVER_END
 
-/* the samples aren't in the states: start again the tune of the state */
+/**
+ * The samples aren't in the states: start again the tune of the state
+ */
 static void cps2turbo_music_postload(void)
 {
 	int tune = cps2turbo_tune;
@@ -1912,29 +1903,27 @@ static DRIVER_INIT( cps2turbo )
 	state_save_register_func_postload(cps2turbo_music_postload);
 }
 
-/*************************************
+/*
+ * Darkstalkers 3: Vampire Savior 2 English full roster bootleg (vsav2e)
  *
- *  Darkstalkers 3: Vampire Savior 2 English full roster bootleg (vsav2e)
- *
- *  A CPS2 with the two bigger ROM spaces of CPS2Turbo and nothing else of
- *  it (CPS2 clocks, display and sound):
- *  - 6MB of program ROM space: the game only uses the object output
- *    through its mirror at 0xfffff0, so 0x400000 is free for ROM
- *  - 64MB of sprite ROM: bit 12 of the sprite Y selects the upper half,
- *    here the graphics of Vampire Hunter 2 with the three characters
- *    Vampire Savior 2 left out
- *  and, with nothing to do here (qsound.c goes by the size of the region),
- *  16MB of QSound samples, the second half with those characters' voices.
- *  The per-character endings of Vampire Savior added three things:
- *  - the program extension at 0x400000 is 2MB
- *  - a scroll bank: 16MB of graphics after the sprites, for the scroll
- *    layers (they can't reach the upper half of the sprites); bit 0-2 of
- *    the word written to 0x8040c0 (unused on CPS2) make scroll 1-3 take
- *    their tiles from it
- *  - the sound program is 288KB, the whole audio CPU region: the music of
- *    the endings is in Z80 banks 13-15 (the bank register has 4 bits)
- *
- *************************************/
+ * A CPS2 with the two bigger ROM spaces of CPS2Turbo and nothing else of
+ * it (CPS2 clocks, display and sound):
+ * - 6MB of program ROM space: the game only uses the object output
+ *   through its mirror at 0xfffff0, so 0x400000 is free for ROM
+ * - 64MB of sprite ROM: bit 12 of the sprite Y selects the upper half,
+ *   here the graphics of Vampire Hunter 2 with the three characters
+ *   Vampire Savior 2 left out
+ * and, with nothing to do here (qsound.c goes by the size of the region),
+ * 16MB of QSound samples, the second half with those characters' voices.
+ * The per-character endings of Vampire Savior added three things:
+ * - the program extension at 0x400000 is 2MB
+ * - a scroll bank: 16MB of graphics after the sprites, for the scroll
+ *   layers (they can't reach the upper half of the sprites); bit 0-2 of
+ *   the word written to 0x8040c0 (unused on CPS2) make scroll 1-3 take
+ *   their tiles from it
+ * - the sound program is 288KB, the whole audio CPU region: the music of
+ *   the endings is in Z80 banks 13-15 (the bank register has 4 bits)
+ */
 
 /* cps2turbo_writemem without the music samples of sfz3mix */
 static ADDRESS_MAP_START( vsav2e_writemem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -1976,7 +1965,7 @@ static MACHINE_DRIVER_START( cps2m )
 	MDRV_CPU_ADD(M68000, 11800000)
 	MDRV_CPU_CONFIG(cps2_encryption)
 	MDRV_CPU_PROGRAM_MAP(cps2_readmem,cps2_writemem)
-	MDRV_CPU_VBLANK_INT(cps2_interrupt,262)	// 262  /* ??? interrupts per frame */
+	MDRV_CPU_VBLANK_INT(cps2_interrupt,262)	/* ??? interrupts per frame */
 
 	MDRV_CPU_ADD(Z80, 8000000)
 	MDRV_CPU_PROGRAM_MAP(qsound_readmem,qsound_writemem)
@@ -1984,7 +1973,6 @@ static MACHINE_DRIVER_START( cps2m )
 
 	MDRV_FRAMES_PER_SECOND(59.633333)
 	MDRV_VBLANK_DURATION(0)
-//  MDRV_INTERLEAVE(262)  /* 262 scanlines, for raster effects */
 
 	MDRV_NVRAM_HANDLER(cps2)
 
@@ -5723,19 +5711,19 @@ ROM_START( mshvsfb1 )
 ROM_END
 
 /*
-Marvel Vs. Capcom: Clash of Super Heroes (Euro 980123):
-The originally dumped ROM4 contains garbage instructions that cause the game to crash during the ending staff roll.
-The ROM has been repaired so that the code matches the other sets after decryption:
-
-    offset      dumped  repaired    decrypted
-    0x40/2      001a    189a        EB11 -> 4EF9
-    0x60/2      800b    c00b        0843 -> 227C
-*/
+ * Marvel Vs. Capcom: Clash of Super Heroes (Euro 980123):
+ * The originally dumped ROM4 contains garbage instructions that cause the game to crash during the ending staff roll.
+ * The ROM has been repaired so that the code matches the other sets after decryption:
+ *
+ *     offset      dumped  repaired    decrypted
+ *     0x40/2      001a    189a        EB11 -> 4EF9
+ *     0x60/2      800b    c00b        0843 -> 227C
+ */
 
 ROM_START( mvsc )
 	ROM_REGION( CODE_SIZE, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP( "mvce.03a", 0x000000, 0x80000, CRC(824e4a90) SHA1(5c79c166d988d8a75d9941f4ee6fa4d6476e55e1) )
-/*  ROM_LOAD16_WORD_SWAP( "mvce.04a", 0x080000, 0x80000, BAD_DUMP CRC(cac02153) SHA1(ee9f9da6fda53f21ba7b74367612c90281269690) ) */
+/* ROM_LOAD16_WORD_SWAP( "mvce.04a", 0x080000, 0x80000, BAD_DUMP CRC(cac02153) SHA1(ee9f9da6fda53f21ba7b74367612c90281269690) ) */
 	ROM_LOAD16_WORD_SWAP( "mvce.04a", 0x080000, 0x80000, CRC(436c5a4e) SHA1(82f4586e888f2550c53bfdc93a53791a595e05bd) )
 	ROM_LOAD16_WORD_SWAP( "mvc.05a",  0x100000, 0x80000, CRC(2d8c8e86) SHA1(b07d640a734c5d336054ed05195786224c9a6cd4) )
 	ROM_LOAD16_WORD_SWAP( "mvc.06a",  0x180000, 0x80000, CRC(8528e1f5) SHA1(cd065c05268ab581b05676da544baf6af642acac) )
@@ -5938,30 +5926,28 @@ ROM_START( mvscjr1 )
 ROM_END
 
 /*
-
-   This is the Single PCB release of Marvel Vs. Capcom, it comes in a black case and has the Program ROM stored on
-   SIMMs similar to CPS3.  All ROM data (including the code) is *identical* to the regular Japan set (mvscj) just
-   in different sized ROMs.
-
-   The original PCB is said to show the volume / sound test in a slightly different way, but this must be down to
-   some software configuration or an unemulated hardware register, not the code.
-
-   Another board with an alternative SIMM card configuration has been dumped. The data stored on SIMMs is the same
-   but it uses a different card with a different ROM type. Here are the differences:
-
-   Ver. 1
-
-   SIMMs: mvc_ja.simm1, mvc_ja.simm3
-   Card Type: HB29A216SB10CP 9649 3 (front side), M72A-0 (back side)
-   SIMM Type: HN98F1600T10
-
-   Ver. 2
-
-   SIMMs: mvc_ja.simm4, mvc_ja.simm6
-   Card Type: FF03216 MB85713-90 9619 M26 (front side), MC72-89 (B) IBI,M4V0 (back side)
-   SIMM Type: 29F016 (reverse pin type)
-
-*/
+ * This is the Single PCB release of Marvel Vs. Capcom, it comes in a black case and has the Program ROM stored on
+ * SIMMs similar to CPS3.  All ROM data (including the code) is *identical* to the regular Japan set (mvscj) just
+ * in different sized ROMs.
+ *
+ * The original PCB is said to show the volume / sound test in a slightly different way, but this must be down to
+ * some software configuration or an unemulated hardware register, not the code.
+ *
+ * Another board with an alternative SIMM card configuration has been dumped. The data stored on SIMMs is the same
+ * but it uses a different card with a different ROM type. Here are the differences:
+ *
+ * Ver. 1
+ *
+ * SIMMs: mvc_ja.simm1, mvc_ja.simm3
+ * Card Type: HB29A216SB10CP 9649 3 (front side), M72A-0 (back side)
+ * SIMM Type: HN98F1600T10
+ *
+ * Ver. 2
+ *
+ * SIMMs: mvc_ja.simm4, mvc_ja.simm6
+ * Card Type: FF03216 MB85713-90 9619 M26 (front side), MC72-89 (B) IBI,M4V0 (back side)
+ * SIMM Type: 29F016 (reverse pin type)
+ */
 
 ROM_START( mvscjsing )
 	ROM_REGION( CODE_SIZE, REGION_CPU1, 0 ) /* 68000 code */
@@ -6972,15 +6958,15 @@ ROM_START( ringdesth )
 ROM_END
 
 /*
-About the Ring of Destruction: Slammasters II (Brazil 940902) below:
-
-Only ROM smbb.03b is different then the above Hispanic (ringdesth) set, while ROMs 04 through 08 match.  ROM smbb.03b has 3 bytes changed:
-   0x00C1 == 0A  (vs 05 for smbh.03b), this is the region byte.
-   0x1D20 == 6D  (vs 6E for smbh.03b), this is a checksum byte.
-   0x1D24 == 73  (vs 66 for smbh.03b), this is a checksum byte.
-
-It also uses the ringdesth key for decryption.  For all intents and purposes, this set is a factory region hack which has been verified on multiple boards.
-*/
+ * About the Ring of Destruction: Slammasters II (Brazil 940902) below:
+ *
+ * Only ROM smbb.03b is different then the above Hispanic (ringdesth) set, while ROMs 04 through 08 match.  ROM smbb.03b has 3 bytes changed:
+ *    0x00C1 == 0A  (vs 05 for smbh.03b), this is the region byte.
+ *    0x1D20 == 6D  (vs 6E for smbh.03b), this is a checksum byte.
+ *    0x1D24 == 73  (vs 66 for smbh.03b), this is a checksum byte.
+ *
+ * It also uses the ringdesth key for decryption.  For all intents and purposes, this set is a factory region hack which has been verified on multiple boards.
+ */
 ROM_START( ringdestb )
 	ROM_REGION( CODE_SIZE, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP( "smbb.03b", 0x000000, 0x80000, CRC(234eebcc) SHA1(61ae407d0b2fb6e685231849f4db7ddf249466d1) ) /* all hand written labels */
@@ -8354,9 +8340,11 @@ ROM_START( sfz3ar1 )
 	ROM_LOAD( "sfz3a.key",    0x000000, 0x000014, CRC(09045d61) SHA1(0cfeb0b53973fff08b673a10b1f7e6e3b46aa214) )
 ROM_END
 
-/* Street Fighter Zero 3 Mix v0.32 - hack of Street Fighter Zero 3 by Zero800, on his CPS2Turbo hardware.
-   https://sfz3mix.github.io/ - ROM names follow the FBNeo set. Only the first 4MB of the program are used.
-   The optional music samples (samples/sfz3mix.zip, L01.wav ... R3F.wav) come from the site too. */
+/*
+ * Street Fighter Zero 3 Mix v0.32 - hack of Street Fighter Zero 3 by Zero800, on his CPS2Turbo hardware.
+ * https://sfz3mix.github.io/ - ROM names follow the FBNeo set. Only the first 4MB of the program are used.
+ * The optional music samples (samples/sfz3mix.zip, L01.wav ... R3F.wav) come from the site too.
+ */
 ROM_START( sfz3mix )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 )  /* 68000 code */
 	ROM_LOAD16_WORD( "sz3mx.03", 0x000000, 0x600000, CRC(7a968da6) SHA1(5656ff21d6b23f8eab21e9d7e222461ceefed69e) )
@@ -9998,9 +9986,11 @@ ROM_START( vsav2 )
 	ROM_LOAD( "vsav2.key",    0x000000, 0x000014, CRC(289028ce) SHA1(35779f0284dc15591493c8ec75ecda801148f3e0) )
 ROM_END
 
-/* Darkstalkers 3: Vampire Savior 2 English bootleg - built by https://github.com/zanac/vsav2e from vsav2 (decrypted program),
-   vsav (English texts) and vhunt2 (Jon Talbain, Rikuo and Sasquatch: its sprite ROMs are the upper half of the
-   sprite space, see MACHINE_DRIVER( vsav2e )). The select screen and the title are the PlayStation Darkstalkers 3 ones. */
+/*
+ * Darkstalkers 3: Vampire Savior 2 English bootleg - built by https://github.com/zanac/vsav2e from vsav2 (decrypted program),
+ * vsav (English texts) and vhunt2 (Jon Talbain, Rikuo and Sasquatch: its sprite ROMs are the upper half of the
+ * sprite space, see MACHINE_DRIVER( vsav2e )). The select screen and the title are the PlayStation Darkstalkers 3 ones.
+ */
 ROM_START( vsav2e )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 )  /* 68000 code */
 	ROM_LOAD16_WORD_SWAP( "vs2e.03",   0x000000, 0x80000, CRC(76bf9e56) SHA1(e2b16f269fb4acb1c7c87fe53543420c0e3f9880) )
@@ -10022,8 +10012,10 @@ ROM_START( vsav2e )
 	ROM_LOAD64_WORD( "vs2.16m",   0x1000002, 0x400000, CRC(e0182c15) SHA1(a924d53ab39f4d85173bdb92a197dde2db0dc3f7) )
 	ROM_LOAD64_WORD( "vs2.18m",   0x1000004, 0x400000, CRC(778dc4f6) SHA1(8d0cd1c387b4b6ac7f92bb2e5a25983856328cdc) )
 	ROM_LOAD64_WORD( "vs2.20m",   0x1000006, 0x400000, CRC(605d9d1d) SHA1(99bc27557741527ca678d7b6307164bc04ebedc6) )
-	/* upper half: Vampire Hunter 2 (vh2.13m-.19m with the new tiles of the select screen in their empty space;
-	   its .14m-.20m are the same chips as Vampire Savior 2's) */
+	/*
+	 * upper half: Vampire Hunter 2 (vh2.13m-.19m with the new tiles of the select screen in their empty space;
+	 * its .14m-.20m are the same chips as Vampire Savior 2's)
+	 */
 	ROM_LOAD64_WORD( "vs2e.21m",  0x2000000, 0x400000, CRC(f3eeb85d) SHA1(49eae092485f2c9ba0298f53c9f75fdd8b70a12c) )
 	ROM_LOAD64_WORD( "vs2e.23m",  0x2000002, 0x400000, CRC(127630a1) SHA1(0efa3f0c80d53eebf36ac0c5c024bffdaf06d5a3) )
 	ROM_LOAD64_WORD( "vs2e.25m",  0x2000004, 0x400000, CRC(063dab5c) SHA1(79abc6d45d89d43df8e04e3e0a1b2123605da9b0) )
@@ -11082,9 +11074,7 @@ ROM_END
 
 /* Updated with MAME 0.277 */
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1993, ssf2,     0,       cps2, ssf2,    cps2, ROT0,   "Capcom", "Super Street Fighter II: The New Challengers (World 931005)", 0 )
 GAME( 1993, ssf2r1,   ssf2,    cps2, ssf2,    cps2, ROT0,   "Capcom", "Super Street Fighter II: The New Challengers (World 930911)", 0 )
@@ -11356,9 +11346,9 @@ GAME( 2000, mpanga,   mpang,   cps2, ssf2,    cps2, ROT0,   "Mitchell (Capcom li
 GAME( 2001, pzloop2,  0,       cps2m,puzloop2,puzloop2,ROT0,"Mitchell (Capcom license)", "Puzz Loop 2 (Europe 010302)", 0 )
 GAME( 2001, pzloop2j, pzloop2, cps2m,puzloop2,puzloop2,ROT0,"Mitchell (Capcom license)", "Puzz Loop 2 (Japan 010205)", 0 )
 GAME( 2001, pzloop2jr1,pzloop2,cps2m,puzloop2,puzloop2,ROT0,"Mitchell (Capcom license)", "Puzz Loop 2 (Japan 010205)", 0 )
-//GAME( 2001, pzloop2jp,pzloop2, cps2m,puzloop2,puzloop2,ROT0,"Mitchell (Capcom license)", "Puzz Loop 2 (Japan 010201 Publicity)", 0 ) // Missing support for dead boards
+/* GAME( 2001, pzloop2jp,pzloop2, cps2m,puzloop2,puzloop2,ROT0,"Mitchell (Capcom license)", "Puzz Loop 2 (Japan 010201 Publicity)", 0 ) // Missing support for dead boards */
 GAME( 2001, choko,    0,       cps2, cps2,    cps2, ROT0,   "Mitchell (Capcom license)", "Janpai Puzzle Choukou (Japan 010820)", 0 )
-//GAME( 2001, chokop,   choko,   cps2, cps2,    cps2, ROT0,   "Mitchell (Capcom license)", "Janpai Puzzle Choukou (Japan 010820 Publicity)", 0 ) // Missing support for dead boards
+/* GAME( 2001, chokop,   choko,   cps2, cps2,    cps2, ROT0,   "Mitchell (Capcom license)", "Janpai Puzzle Choukou (Japan 010820 Publicity)", 0 ) // Missing support for dead boards */
 
 /* Games released on CPS-2 hardware by Eighting/Raizing */
 
@@ -11375,15 +11365,11 @@ GAME( 2001, progear,  0,       cps2, sgemf,   cps2, ROT0,   "Cave (Capcom licens
 GAME( 2001, progearj, progear, cps2, sgemf,   cps2, ROT0,   "Cave (Capcom license)", "Progear no Arashi (Japan 010117)", 0 )
 GAME( 2001, progeara, progear, cps2, sgemf,   cps2, ROT0,   "Cave (Capcom license)", "Progear (Asia 010117)", 0 )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2026, sfz3mix, sfa3, cps2turbo, cps2, cps2turbo, ROT0, "hack", "Street Fighter Zero 3 Mix v0.32 (CPS2Turbo)", 0 )
 
-/*
-    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
-*/
+/* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 
 GAME( 2021, spf2xpri, spf2t,   cps2, 19xx,    cps2, ROT0,   "hack",   "Super Puzzle Fighter 2 X'", 0 )
 GAME( 2026, vsav2e,   vsav2,   vsav2e, ssf2,  cps2, ROT0,   "bootleg", "Darkstalkers 3 (Vampire Savior 2 full roster English bootleg)", 0 )

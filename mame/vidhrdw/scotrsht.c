@@ -8,7 +8,9 @@ static tilemap *bg_tilemap;
 static int scotrsht_charbank = 0;
 static int scotrsht_palette_bank = 0;
 
-/* Similar as Iron Horse */
+/**
+ * Similar as Iron Horse
+ */
 PALETTE_INIT( scotrsht )
 {
 	int i;
@@ -110,7 +112,7 @@ WRITE8_HANDLER( scotrsht_palettebank_w )
 	coin_counter_w(0, data & 1);
 	coin_counter_w(1, data & 2);
 
-	// data & 4 unknown
+	/* data & 4 unknown */
 }
 
 
@@ -124,19 +126,21 @@ static void scotrsht_get_bg_tile_info(int tile_index)
 	if(attr & 0x10)	flag |= TILE_FLIPX;
 	if(attr & 0x20)	flag |= TILE_FLIPY;
 
-	// data & 0x80 -> tile priority?
+	/* data & 0x80 -> tile priority? */
 
 	SET_TILE_INFO(0, code, color, flag);
 }
 
-/* Same as Jailbreak + palette bank */
+/**
+ * Same as Jailbreak + palette bank
+ */
 void scotrsht_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 	int i;
 
 	for (i = 0; i < spriteram_size; i += 4)
 	{
-		int attr = spriteram[i + 1];	// attributes = ?tyxcccc
+		int attr = spriteram[i + 1];	/* attributes = ?tyxcccc */
 		int code = spriteram[i] + ((attr & 0x40) << 2);
 		int color = (attr & 0x0f) + scotrsht_palette_bank * 16;
 		int flipx = attr & 0x10;

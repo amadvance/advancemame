@@ -2,21 +2,21 @@
 // copyright-holders:Andrew Gardner
 
 /*
-ACL Manufacturing 1983 hardware (a division of American Communication Laboratories)
-Driver by Andrew Gardner
-
-2 x Sharp Z80
-2 x NEC 8255
-2 x OKI MSM5126-25RS (2Kx8 RAM), 3.6V battery connected to main RAM
-TI TMS9928ANL
-GI AY-3-8912
-DSW bank at S1
-3.579545MHz XTAL for CPU/sound, 10.7386MHz XTAL for video
-
-Games: Kingpin, Maxi-Dealer, The Dealer (bad dump).
-
-Boot with switches 1, 4, 5 and 7 on to enter setup.
-*/
+ * ACL Manufacturing 1983 hardware (a division of American Communication Laboratories)
+ * Driver by Andrew Gardner
+ *
+ * 2 x Sharp Z80
+ * 2 x NEC 8255
+ * 2 x OKI MSM5126-25RS (2Kx8 RAM), 3.6V battery connected to main RAM
+ * TI TMS9928ANL
+ * GI AY-3-8912
+ * DSW bank at S1
+ * 3.579545MHz XTAL for CPU/sound, 10.7386MHz XTAL for video
+ *
+ * Games: Kingpin, Maxi-Dealer, The Dealer (bad dump).
+ *
+ * Boot with switches 1, 4, 5 and 7 on to enter setup.
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"

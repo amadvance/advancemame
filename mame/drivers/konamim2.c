@@ -1,102 +1,97 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, Phil Bennett
-/*  Konami M2 Hardware
-
-    Preliminary driver by Ville Linde
-
-    Games on this hardware:
-    =======================
-
-    Game                 | Konami ID
-    ---------------------------------
-    Evil Night           | GN810
-    Heat of Eleven '98   | GX703
-    Tobe! Polystars      | GX623
-    Total Vice           | GQ639
-    Battle Tryst         | G?636
-
-*/
+/*
+ * Konami M2 Hardware
+ *
+ * Preliminary driver by Ville Linde
+ *
+ * Games on this hardware:
+ *
+ * Game                 | Konami ID
+ * Evil Night           | GN810
+ * Heat of Eleven '98   | GX703
+ * Tobe! Polystars      | GX623
+ * Total Vice           | GQ639
+ * Battle Tryst         | G?636
+ */
 
 /*
-Tobe! PolyStars
-Konami, 1997
-
-This game runs on 3DO-based Konami M2 hardware.
-
-PCB Layout
-----------
-
-Top Board
-
-[M]DFUP0882ZAM1
-FZ-20B1AK 7BKSA03500 (sticker)
-|---------------------------------------------------|
-|            |--------------------|    |----------| |
-|            |--------------------|    |----------| |
-|    2902             |---|  |--------|             |
-| AK4309 CY2292S|---| |*2 |  |  3DO   |  |-------|  |
-|               |*1 | |---|  |        |  |IBM    |  |
-|        18MHz  |---|        |        |  |POWERPC|  |
-|                            |        |  |602    |  |
-|                            |--------|  |-------|  |
-|    D4516161  D4516161                             |
-|                                 |---|  |-------|  |
-|DSW                    |-------| |*3 |  |IBM    |  |
-|                       |       | |---|  |POWERPC|  |
-|    D4516161  D4516161 |  *4   |        |602    |  |
-|                       |       |        |-------|  |
-|                       |-------|                   |
-|---------------------------------------------------|
-Notes:
-      AK4309  - Asahi Kasei Microsystems AK4309-VM Digital to Analog Converter (SOIC24)
-      2902    - Japan Radio Co. JRC2902 Quad Operational Amplifier (SOIC14)
-      CY2292S - Cypress CY2292S Three-PLL General-Purpose EPROM Programmable Clock Generator (SOIC16)
-                XTALIN - 18.000MHz, XTALOUT - 18.000MHz, XBUF - 18.000MHz, CPUCLK - 25.2000MHz
-                CLKA - , CLKB -  , CLKC - 16.9345MHz, CLKD -
-      3DO     - 9701 B861131 VY21118- CDE2 3DO 02473-001-0F (QFP208)
-      *1      - [M] JAPAN ASUKA 9651HX001 044 (QFP44)
-      *2      - Motorola MC44200FT
-      *3      - [M] BIG BODY 2 BU6244KS 704 157 (QFP56)
-      *4      - Unknown BGA chip (Graphics Engine, with heatsink attached)
-      DSW     - 2 position dip switch
-
-
-Bottom Board
-
-PWB403045B (C) 1997 KONAMI CO., LTD.
-|----------------------------------------------------------|
-|           CN16    |--------------------|    |----------| |
-|LA4705             |--------------------|    |----------| |
-|       NJM5532D                    9.83MHz                |
-|                                   19.66MHz               |
-|J                |--------|   93C46.7K                    |-|
-|A                | 058232 |                623B01.8Q      | |
-|M                |--------|   |------|                    | |
-|M       |------|              |003461|                    | |
-|A       |056879|              |      |                    | |CN15
-|        |      |              |------|                    | |
-| TEST   |------|                                          | |
-|                                                          | |
-|   DSW                                                    | |
-|                                                          |-|
-|                                                          |
-|----------------------------------------------------------|
-Notes:
-      056879   - Konami custom IC, location 10E (QFP120)
-      058232   - Konami custom ceramic flat pack IC, DAC?
-      003461   - Konami custom IC, location 11K (QFP100)
-      CN16     - 4 pin connector for CD-DA in from CDROM
-      CN15     - Standard (PC-compatible) 40 pin IDE CDROM flat cable connector and 4 pin power plug connector,
-                 connected to Panasonic CR-583 8-speed CDROM drive.
-                 CDROM disc contains 1 data track & 24 audio tracks. Total Capacity: 581 MBytes
-                 Konami part number: 003894
-                 Software revision: 623JAA02
-      LA4705   - LA4705 Power Amplifier
-      623B01.8Q- 16MBit MASKROM. Location 8Q (DIP42)
-      93C46.7K - 128bytes x8bit Serial EEPROM. Location 7K (DIP8)
-      DSW      - 8 position dip switch
-
-*/
+ * Tobe! PolyStars
+ * Konami, 1997
+ *
+ * This game runs on 3DO-based Konami M2 hardware.
+ *
+ * PCB Layout
+ *
+ * Top Board
+ *
+ * [M]DFUP0882ZAM1
+ * FZ-20B1AK 7BKSA03500 (sticker)
+ * |---------------------------------------------------|
+ * |            |--------------------|    |----------| |
+ * |            |--------------------|    |----------| |
+ * |    2902             |---|  |--------|             |
+ * | AK4309 CY2292S|---| |*2 |  |  3DO   |  |-------|  |
+ * |               |*1 | |---|  |        |  |IBM    |  |
+ * |        18MHz  |---|        |        |  |POWERPC|  |
+ * |                            |        |  |602    |  |
+ * |                            |--------|  |-------|  |
+ * |    D4516161  D4516161                             |
+ * |                                 |---|  |-------|  |
+ * |DSW                    |-------| |*3 |  |IBM    |  |
+ * |                       |       | |---|  |POWERPC|  |
+ * |    D4516161  D4516161 |  *4   |        |602    |  |
+ * |                       |       |        |-------|  |
+ * |                       |-------|                   |
+ * |---------------------------------------------------|
+ * Notes:
+ *       AK4309  - Asahi Kasei Microsystems AK4309-VM Digital to Analog Converter (SOIC24)
+ *       2902    - Japan Radio Co. JRC2902 Quad Operational Amplifier (SOIC14)
+ *       CY2292S - Cypress CY2292S Three-PLL General-Purpose EPROM Programmable Clock Generator (SOIC16)
+ *                 XTALIN - 18.000MHz, XTALOUT - 18.000MHz, XBUF - 18.000MHz, CPUCLK - 25.2000MHz
+ *                 CLKA - , CLKB -  , CLKC - 16.9345MHz, CLKD -
+ *       3DO     - 9701 B861131 VY21118- CDE2 3DO 02473-001-0F (QFP208)
+ *       *1      - [M] JAPAN ASUKA 9651HX001 044 (QFP44)
+ *       *2      - Motorola MC44200FT
+ *       *3      - [M] BIG BODY 2 BU6244KS 704 157 (QFP56)
+ *       *4      - Unknown BGA chip (Graphics Engine, with heatsink attached)
+ *       DSW     - 2 position dip switch
+ *
+ * Bottom Board
+ *
+ * PWB403045B (C) 1997 KONAMI CO., LTD.
+ * |----------------------------------------------------------|
+ * |           CN16    |--------------------|    |----------| |
+ * |LA4705             |--------------------|    |----------| |
+ * |       NJM5532D                    9.83MHz                |
+ * |                                   19.66MHz               |
+ * |J                |--------|   93C46.7K                    |-|
+ * |A                | 058232 |                623B01.8Q      | |
+ * |M                |--------|   |------|                    | |
+ * |M       |------|              |003461|                    | |
+ * |A       |056879|              |      |                    | |CN15
+ * |        |      |              |------|                    | |
+ * | TEST   |------|                                          | |
+ * |                                                          | |
+ * |   DSW                                                    | |
+ * |                                                          |-|
+ * |                                                          |
+ * |----------------------------------------------------------|
+ * Notes:
+ *       056879   - Konami custom IC, location 10E (QFP120)
+ *       058232   - Konami custom ceramic flat pack IC, DAC?
+ *       003461   - Konami custom IC, location 11K (QFP100)
+ *       CN16     - 4 pin connector for CD-DA in from CDROM
+ *       CN15     - Standard (PC-compatible) 40 pin IDE CDROM flat cable connector and 4 pin power plug connector,
+ *                  connected to Panasonic CR-583 8-speed CDROM drive.
+ *                  CDROM disc contains 1 data track & 24 audio tracks. Total Capacity: 581 MBytes
+ *                  Konami part number: 003894
+ *                  Software revision: 623JAA02
+ *       LA4705   - LA4705 Power Amplifier
+ *       623B01.8Q- 16MBit MASKROM. Location 8Q (DIP42)
+ *       93C46.7K - 128bytes x8bit Serial EEPROM. Location 7K (DIP8)
+ *       DSW      - 8 position dip switch
+ */
 
 #include "driver.h"
 #include "includes/konamim2.h"
@@ -151,7 +146,7 @@ VIDEO_UPDATE( m2 )
 static READ64_HANDLER(unk1_r)
 {
 	return U64(0xffffffffffffffff);
-	//return 0;
+	/* return 0; */
 }
 
 static READ64_HANDLER(unk2_r)
@@ -189,11 +184,11 @@ static READ64_HANDLER(unk4000280_r)
 {
 	UINT32 sys_config = 0x03640000;
 
-	sys_config |= 0x00000000;		// Bit 0:       PAL/NTSC switch (default is selected by encoder)
-	sys_config |= 0 << 2;			// Bit 2-3:     Video Encoder (0 = MEIENC, 1 = VP536, 2 = BT9103, 3 = DENC)
-	sys_config |= 0 << 11;			// Bit 11-12:   Country
+	sys_config |= 0x00000000;		/* Bit 0:       PAL/NTSC switch (default is selected by encoder) */
+	sys_config |= 0 << 2;			/* Bit 2-3:     Video Encoder (0 = MEIENC, 1 = VP536, 2 = BT9103, 3 = DENC) */
+	sys_config |= 0 << 11;			/* Bit 11-12:   Country */
 	sys_config |= 3 << 15;
-	sys_config |= 1 << 29;			// Bit 29-30:   Audio chip (1 = CS4216, 3 = Asahi AK4309)
+	sys_config |= 1 << 29;			/* Bit 29-30:   Audio chip (1 = CS4216, 3 = Asahi AK4309) */
 
 	return (UINT64)(sys_config) << 32;
 
@@ -241,7 +236,7 @@ static WRITE64_HANDLER(video_w)
 
 static ADDRESS_MAP_START( m2_main, ADDRESS_SPACE_PROGRAM, 64 )
 	AM_RANGE(0x00020000, 0x00020007) AM_READ(unk4_r)
-//  AM_RANGE(0x00020000, 0x00020007) AM_WRITENOP
+/* AM_RANGE(0x00020000, 0x00020007) AM_WRITENOP */
 	AM_RANGE(0x00030000, 0x00030007) AM_READ(unk30000_r)
 	AM_RANGE(0x00030010, 0x00030017) AM_WRITE(video_w)
 	AM_RANGE(0x04000010, 0x04000017) AM_WRITE(unk4000010_w)
@@ -250,10 +245,10 @@ static ADDRESS_MAP_START( m2_main, ADDRESS_SPACE_PROGRAM, 64 )
 	AM_RANGE(0x04000418, 0x0400041f) AM_WRITE(unk4000418_w)
 	AM_RANGE(0x04000208, 0x0400020f) AM_READ(unk3_r)
 	AM_RANGE(0x04000280, 0x04000287) AM_READ(unk4000280_r)
-//  AM_RANGE(0x10000000, 0x10000007) AM_RAM
+/* AM_RANGE(0x10000000, 0x10000007) AM_RAM */
 	AM_RANGE(0x20000000, 0x201fffff) AM_ROM AM_SHARE(2)
 	AM_RANGE(0x40000000, 0x407fffff) AM_RAM AM_BASE(&main_ram)
-	AM_RANGE(0xff000000, 0xff000fff) AM_RAM//AM_READ(unk1_r)
+	AM_RANGE(0xff000000, 0xff000fff) AM_RAM /* AM_READ(unk1_r) */
 	AM_RANGE(0xfff00000, 0xffffffff) AM_ROM AM_REGION(REGION_USER1, 0) AM_SHARE(2)
 ADDRESS_MAP_END
 
@@ -485,7 +480,9 @@ UINT8 m2_ram_byte(UINT32 address)
 	return offset < m2_ram_size ? m2_ram[offset >> 3] >> ((7 - (offset & 7)) * 8) : 0;
 }
 
-/* CPU and CDE DMA stores use the bus; graphics and DSP stores use the helpers below. */
+/**
+ * CPU and CDE DMA stores use the bus; graphics and DSP stores use the helpers below.
+ */
 static WRITE64_HANDLER( m2_ram_w )
 {
 	UINT64 *word = &m2_ram[offset];
@@ -576,7 +573,9 @@ void m2_ram_write_dword(UINT32 address, UINT32 data)
 	}
 }
 
-/* Convert the pixels [x, end) of one line. xrepeat is 1 or 2, so a shift replaces the division. */
+/**
+ * Convert the pixels [x, end) of one line. xrepeat is 1 or 2, so a shift replaces the division.
+ */
 static void m2_scanout_line(UINT32 *pixels, unsigned x, unsigned end, unsigned start, unsigned xrepeat,
 	UINT32 source, unsigned pixel_bytes)
 {

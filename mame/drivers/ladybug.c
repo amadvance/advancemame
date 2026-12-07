@@ -1,44 +1,42 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Lady Bug memory map (preliminary)
-
-driver by Nicola Salmoria
-
-0000-5fff ROM
-6000-6fff RAM
-d000-d3ff video RAM
-          d000-d007/d020-d027/d040-d047/d060-d067 contain the column scroll
-          registers (not used by Lady Bug)
-d400-d7ff color RAM (4 bits wide)
-
-memory mapped ports:
-
-read:
-9000      IN0
-9001      IN1
-9002      DSW0
-9003      DSW1
-e000      IN2 (not used by Lady Bug)
-8000      interrupt enable? (toggle)?
-see the input_ports definition below for details on the input bits
-
-write:
-7000-73ff sprites
-a000      flip screen
-b000      sound port 1
-c000      sound port 2
-
-interrupts:
-There is no vblank interrupt. The vblank status is read from IN1.
-Coin insertion in left slot generates a NMI, in right slot an IRQ.
-
-TODO:
-- Coin lockouts are missing. The game only accepts 9 coins, so there has to be
-  a lockout call somewhere.
-
-***************************************************************************/
+/*
+ * Lady Bug memory map (preliminary)
+ *
+ * driver by Nicola Salmoria
+ *
+ * 0000-5fff ROM
+ * 6000-6fff RAM
+ * d000-d3ff video RAM
+ *           d000-d007/d020-d027/d040-d047/d060-d067 contain the column scroll
+ *           registers (not used by Lady Bug)
+ * d400-d7ff color RAM (4 bits wide)
+ *
+ * memory mapped ports:
+ *
+ * read:
+ * 9000      IN0
+ * 9001      IN1
+ * 9002      DSW0
+ * 9003      DSW1
+ * e000      IN2 (not used by Lady Bug)
+ * 8000      interrupt enable? (toggle)?
+ * see the input_ports definition below for details on the input bits
+ *
+ * write:
+ * 7000-73ff sprites
+ * a000      flip screen
+ * b000      sound port 1
+ * c000      sound port 2
+ *
+ * interrupts:
+ * There is no vblank interrupt. The vblank status is read from IN1.
+ * Coin insertion in left slot generates a NMI, in right slot an IRQ.
+ *
+ * TODO:
+ * - Coin lockouts are missing. The game only accepts 9 coins, so there has to be
+ *   a lockout call somewhere.
+ */
 
 /*
  * Space Raider todo list:
@@ -113,13 +111,11 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd400, 0xd7ff) AM_WRITE(ladybug_colorram_w) AM_BASE(&colorram)
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-  Lady Bug doesn't have VBlank interrupts.
-  Interrupts are still used by the game: but they are related to coin
-  slots. Left slot generates a NMI, Right slot an IRQ.
-
-***************************************************************************/
+/**
+ * Lady Bug doesn't have VBlank interrupts.
+ * Interrupts are still used by the game: but they are related to coin
+ * slots. Left slot generates a NMI, Right slot an IRQ.
+ */
 INTERRUPT_GEN( ladybug_interrupt )
 {
 	if (readinputport(5) & 1)	/* Left Coin */
@@ -584,7 +580,7 @@ INPUT_PORTS_START( mrsdyna )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_4WAY PORT_COCKTAIL
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY PORT_COCKTAIL
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_COCKTAIL
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN ) // VBLANK????
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* VBLANK???? */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN2 )
 
@@ -754,7 +750,7 @@ static ADDRESS_MAP_START( sraider_cpu1_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x5fff) AM_ROM
 	AM_RANGE(0x6000, 0x6fff) AM_RAM
 	AM_RANGE(0x7000, 0x73ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
-	AM_RANGE(0x8005, 0x8005) AM_READ(sraider_8005_r)  // protection check?
+	AM_RANGE(0x8005, 0x8005) AM_READ(sraider_8005_r)  /* protection check? */
 	AM_RANGE(0x8006, 0x8006) AM_WRITE(sraider_sound_low_w)
 	AM_RANGE(0x8007, 0x8007) AM_WRITE(sraider_sound_high_w)
 	AM_RANGE(0x9000, 0x9000) AM_READ(input_port_0_r)	/* IN0 */
@@ -763,8 +759,8 @@ static ADDRESS_MAP_START( sraider_cpu1_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9003, 0x9003) AM_READ(input_port_3_r)	/* DSW1 */
 	AM_RANGE(0xd000, 0xd3ff) AM_WRITE(ladybug_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0xd400, 0xd7ff) AM_WRITE(ladybug_colorram_w) AM_BASE(&colorram)
-	AM_RANGE(0xe000, 0xe000) AM_WRITE(MWA8_NOP)  //unknown
-		// 0x10 when in attract, 0x20 when coined/playing
+	AM_RANGE(0xe000, 0xe000) AM_WRITE(MWA8_NOP)  /* unknown */
+		/* 0x10 when in attract, 0x20 when coined/playing */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sraider_cpu2_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -772,7 +768,7 @@ static ADDRESS_MAP_START( sraider_cpu2_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x6000, 0x63ff) AM_RAM
 	AM_RANGE(0x8000, 0x8000) AM_READ(sraider_sound_low_r)
 	AM_RANGE(0xa000, 0xa000) AM_READ(sraider_sound_high_r)
-	AM_RANGE(0xc000, 0xc000) AM_READ(mrsdyna_rnd_r) //some kind of sync
+	AM_RANGE(0xc000, 0xc000) AM_READ(mrsdyna_rnd_r) /* some kind of sync */
 	AM_RANGE(0xe000, 0xe0ff) AM_WRITE(sraider_grid_data_w)
 	AM_RANGE(0xe800, 0xe800) AM_WRITE(sraider_io_w)
 ADDRESS_MAP_END
@@ -782,7 +778,7 @@ static ADDRESS_MAP_START( mrsdyna_cpu2_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x6000, 0x63ff) AM_RAM
 	AM_RANGE(0x8000, 0x8000) AM_READ(sraider_sound_low_r)
 	AM_RANGE(0xa000, 0xa000) AM_READ(sraider_sound_high_r)
-	AM_RANGE(0xc000, 0xc000) AM_READ(mrsdyna_rnd_r) //some kind of sync
+	AM_RANGE(0xc000, 0xc000) AM_READ(mrsdyna_rnd_r) /* some kind of sync */
 	AM_RANGE(0xe000, 0xe0ff) AM_WRITE(sraider_grid_data_w)
 	AM_RANGE(0xe800, 0xe800) AM_WRITE(mrsdyna_io_w)
 ADDRESS_MAP_END
@@ -794,7 +790,7 @@ static ADDRESS_MAP_START( sraider_cpu2_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x10, 0x10) AM_WRITE(SN76496_2_w)
 	AM_RANGE(0x18, 0x18) AM_WRITE(SN76496_3_w)
 	AM_RANGE(0x20, 0x20) AM_WRITE(SN76496_4_w)
-	AM_RANGE(0x28, 0x3f) AM_WRITE(sraider_misc_w)  // lots unknown
+	AM_RANGE(0x28, 0x3f) AM_WRITE(sraider_misc_w)  /* lots unknown */
 ADDRESS_MAP_END
 
 
@@ -890,12 +886,6 @@ static MACHINE_DRIVER_START( mrsdyna )
 	MDRV_SOUND_ADD(SN76496, 4000000)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( ladybug )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -1098,9 +1088,11 @@ ROM_END
 
 ROM_START( mrsdyna )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	// NOTE: Mrs. Dynamite returns ROM ERROR in test mode.  It does an 8-bit checksum on these 3
-	//       ROMs and computes 0xFF.  The answer to pass the test is 0x00.
-	//       THowever, these images were dumped twice, and seem to work fine.
+	/*
+	 * NOTE: Mrs. Dynamite returns ROM ERROR in test mode.  It does an 8-bit checksum on these 3
+	 *       ROMs and computes 0xFF.  The answer to pass the test is 0x00.
+	 *       THowever, these images were dumped twice, and seem to work fine.
+	 */
 	ROM_LOAD( "mrsd-8203a-r4.f3", 0x0000, 0x2000, CRC(c944062c) SHA1(c61fc327d67595e601f6a7e5e337646f5f9d351b) )
 	ROM_LOAD( "mrsd-8203a-n4.f2", 0x2000, 0x2000, CRC(d1b9c7bb) SHA1(c139c8ae5b14924eb04a265095a7ab95ac5370af) )
 	ROM_LOAD( "mrsd-8203a-m4.f1", 0x4000, 0x2000, CRC(d25b1dfe) SHA1(f68c6fb2cda37fcffbe7c3c2a3cc5cb372c4101b) )

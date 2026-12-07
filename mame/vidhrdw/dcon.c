@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    D-Con video hardware.
-
-***************************************************************************/
+/*
+ * D-Con video hardware.
+ */
 
 #include "driver.h"
 
@@ -13,8 +11,6 @@ UINT16 *dcon_back_data,*dcon_fore_data,*dcon_mid_data,*dcon_scroll_ram,*dcon_tex
 static tilemap *background_layer,*foreground_layer,*midground_layer,*text_layer;
 static UINT16 dcon_enable;
 static int dcon_gfx_bank_select;
-
-/******************************************************************************/
 
 READ16_HANDLER( dcon_control_r )
 {
@@ -170,13 +166,13 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 		switch((sprite>>14) & 3)
 		{
-		case 0: pri_mask = 0xf0; // above foreground layer
+		case 0: pri_mask = 0xf0; /* above foreground layer */
 			break;
-		case 1: pri_mask = 0xfc; // above midground layer
+		case 1: pri_mask = 0xfc; /* above midground layer */
 			break;
-		case 2: pri_mask = 0xfe; // above background layer
+		case 2: pri_mask = 0xfe; /* above background layer */
 			break;
-		case 3: pri_mask = 0; // above text layer
+		case 3: pri_mask = 0; /* above text layer */
 			break;
 		}
 
@@ -207,13 +203,13 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 						color,fx,fy,x+ax*16,y+ay*16,
 						cliprect,TRANSPARENCY_PEN,15,pri_mask);
 
-					// wrap around y
+					/* wrap around y */
 					pdrawgfx(bitmap,Machine->gfx[4],
 						sprite + inc,
 						color,fx,fy,x+ax*16,y+ay*16 + 512,
 						cliprect,TRANSPARENCY_PEN,15,pri_mask);
 
-					// wrap around y
+					/* wrap around y */
 					pdrawgfx(bitmap,Machine->gfx[4],
 						sprite + inc,
 						color,fx,fy,x+ax*16,y+ay*16 - 512,
@@ -226,13 +222,13 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 						color,fx,fy,x+(dx-1-ax)*16,y+ay*16,
 						cliprect,TRANSPARENCY_PEN,15,pri_mask);
 
-					// wrap around y
+					/* wrap around y */
 					pdrawgfx(bitmap,Machine->gfx[4],
 						sprite + inc,
 						color,fx,fy,x+(dx-1-ax)*16,y+ay*16 + 512,
 						cliprect,TRANSPARENCY_PEN,15,pri_mask);
 
-					// wrap around y
+					/* wrap around y */
 					pdrawgfx(bitmap,Machine->gfx[4],
 						sprite + inc,
 						color,fx,fy,x+(dx-1-ax)*16,y+ay*16 - 512,
@@ -245,13 +241,13 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 						color,fx,fy,x+ax*16,y+(dy-1-ay)*16,
 						cliprect,TRANSPARENCY_PEN,15,pri_mask);
 
-					// wrap around y
+					/* wrap around y */
 					pdrawgfx(bitmap,Machine->gfx[4],
 						sprite + inc,
 						color,fx,fy,x+ax*16,y+(dy-1-ay)*16 + 512,
 						cliprect,TRANSPARENCY_PEN,15,pri_mask);
 
-					// wrap around y
+					/* wrap around y */
 					pdrawgfx(bitmap,Machine->gfx[4],
 						sprite + inc,
 						color,fx,fy,x+ax*16,y+(dy-1-ay)*16 - 512,
@@ -264,13 +260,13 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 						color,fx,fy,x+(dx-1-ax)*16,y+(dy-1-ay)*16,
 						cliprect,TRANSPARENCY_PEN,15,pri_mask);
 
-					// wrap around y
+					/* wrap around y */
 					pdrawgfx(bitmap,Machine->gfx[4],
 						sprite + inc,
 						color,fx,fy,x+(dx-1-ax)*16,y+(dy-1-ay)*16 + 512,
 						cliprect,TRANSPARENCY_PEN,15,pri_mask);
 
-					// wrap around y
+					/* wrap around y */
 					pdrawgfx(bitmap,Machine->gfx[4],
 						sprite + inc,
 						color,fx,fy,x+(dx-1-ax)*16,y+(dy-1-ay)*16 - 512,

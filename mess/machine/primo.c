@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha
-/*******************************************************************************
-
-	primo.c
-
-	Functions to emulate general aspects of Microkey Primo computers
-	(RAM, ROM, interrupts, I/O ports)
-
-	Krzysztof Strzecha
-
-*******************************************************************************/
+/*
+ * Functions to emulate general aspects of Microkey Primo computers
+ * (RAM, ROM, interrupts, I/O ports)
+ *
+ * Krzysztof Strzecha
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -25,23 +21,11 @@ static UINT8 primo_port_FD = 0x00;
 static int primo_nmi = 0;
 static int serial_atn = 1, serial_clock = 1, serial_data = 1;
 
-/*******************************************************************************
-
-	Interrupt callback
-
-*******************************************************************************/
-
 INTERRUPT_GEN( primo_vblank_interrupt )
 {
 	if (primo_nmi)
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
-
-/*******************************************************************************
-
-	Memory banking
-
-*******************************************************************************/
 
 void primo_update_memory (void)
 {
@@ -67,32 +51,26 @@ void primo_update_memory (void)
 	logerror ("Memory update: %02x\n", primo_port_FD);
 }
 
-/*******************************************************************************
-
-	IO read/write handlers
-
-*******************************************************************************/
-
 READ8_HANDLER( primo_be_1_r )
 {
 	UINT8 data = 0x00;
 
-	// bit 7, 6 - not used
+	/* bit 7, 6 - not used */
 
-	// bit 5 - VBLANK
+	/* bit 5 - VBLANK */
 	data |= (cpu_getvblank()) ? 0x20 : 0x00;
 
-	// bit 4 - I4 (external bus)
+	/* bit 4 - I4 (external bus) */
 
-	// bit 3 - I3 (external bus)
+	/* bit 3 - I3 (external bus) */
 
-	// bit 2 - cassette
+	/* bit 2 - cassette */
 	data |= (cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) < 0.1) ? 0x04 : 0x00;
 
-	// bit 1 - reset button
+	/* bit 1 - reset button */
 	data |= (readinputport(4)) ? 0x02 : 0x00;
 
-	// bit 0 - keyboard
+	/* bit 0 - keyboard */
 	data |= (readinputport((offset&0x0030)>>4) >> (offset&0x000f))&0x0001 ? 0x01 : 0x00;
 
 	return data;
@@ -102,26 +80,26 @@ READ8_HANDLER( primo_be_2_r )
 {
 	UINT8 data = 0xff;
 
-	// bit 7, 6 - not used
+	/* bit 7, 6 - not used */
 
-	// bit 5 - SCLK
+	/* bit 5 - SCLK */
 	if (!serial_clock || !cbm_serial_clock_read ())
 		data &= ~0x20; 
 
-	// bit 4 - SDATA
+	/* bit 4 - SDATA */
 	if (!serial_data || !cbm_serial_data_read ())
 		data &= ~0x10;
 
-	// bit 3 - SRQ
-//	data &= (!cbm_serial_request_read ()) ? ~0x08 : ~0x00;
+	/* bit 3 - SRQ */
+/* data &= (!cbm_serial_request_read ()) ? ~0x08 : ~0x00; */
 
-	// bit 2 - joystic 2 (not implemeted yet)
+	/* bit 2 - joystic 2 (not implemeted yet) */
 
-	// bit 1 - ATN
+	/* bit 1 - ATN */
 	if (!serial_atn || !cbm_serial_atn_read ())
 		data &= ~0x02;
 
-	// bit 0 - joystic 1 (not implemeted yet)
+	/* bit 0 - joystic 1 (not implemeted yet) */
 
 	logerror ("IOR BE-2 data:%02x\n", data);
 	return data;
@@ -129,25 +107,25 @@ READ8_HANDLER( primo_be_2_r )
 
 WRITE8_HANDLER( primo_ki_1_w )
 {
-	// bit 7 - NMI generator enable/disable
+	/* bit 7 - NMI generator enable/disable */
 	primo_nmi = (data & 0x80) ? 1 : 0;
 
-	// bit 6 - joystick register shift (not emulated)
+	/* bit 6 - joystick register shift (not emulated) */
 
-	// bit 5 - V.24 (2) / tape control (not emulated)
+	/* bit 5 - V.24 (2) / tape control (not emulated) */
 
-	// bit 4 - speaker
+	/* bit 4 - speaker */
 	speaker_level_w(0, (data&0x10)>>4);
 	
-	// bit 3 - display buffer
+	/* bit 3 - display buffer */
 	if (data & 0x08)
 		primo_video_memory_base |= 0x2000;
 	else
 		primo_video_memory_base &= 0xdfff;
 
-	// bit 2 - V.24 (1) / tape control (not emulated)
+	/* bit 2 - V.24 (1) / tape control (not emulated) */
 
-	// bit 1, 0 - cassette output
+	/* bit 1, 0 - cassette output */
 	switch (data & 0x03)
 	{
 		case 0:
@@ -165,26 +143,26 @@ WRITE8_HANDLER( primo_ki_1_w )
 
 WRITE8_HANDLER( primo_ki_2_w )
 {
-	// bit 7, 6 - not used
+	/* bit 7, 6 - not used */
 
-	// bit 5 - SCLK
+	/* bit 5 - SCLK */
 	cbm_serial_clock_write (serial_clock = !(data & 0x20));
 	logerror ("W - SCLK: %d ", serial_clock ? 1 : 0);
 
-	// bit 4 - SDATA
+	/* bit 4 - SDATA */
 	cbm_serial_data_write (serial_data = !(data & 0x10));
 	logerror ("SDATA: %d ", serial_data ? 1 : 0);
 
-	// bit 3 - not used
+	/* bit 3 - not used */
 
-	// bit 2 - SRQ
+	/* bit 2 - SRQ */
 	cbm_serial_request_write (!(data & 0x04));
 
-	// bit 1 - ATN
+	/* bit 1 - ATN */
 	cbm_serial_atn_write (serial_atn = !(data & 0x02));
 	logerror ("ATN: %d\n", serial_atn ? 1 : 0);
 
-	// bit 0 - not used
+	/* bit 0 - not used */
 
 	if (data & 0x04)
 		logerror ("SRQ WRITE\n");
@@ -198,12 +176,6 @@ WRITE8_HANDLER( primo_FD_w )
 		primo_update_memory();
 	}
 }
-
-/*******************************************************************************
-
-	Driver initialization
-
-*******************************************************************************/
 
 void primo_common_driver_init (void)
 {
@@ -228,12 +200,6 @@ DRIVER_INIT( primo64 )
 	primo_video_memory_base = 0xe800;
 }
 
-/*******************************************************************************
-
-	Machine initialization
-
-*******************************************************************************/
-
 void primo_common_machine_init (void)
 {
 	if (readinputport(6))
@@ -255,12 +221,6 @@ MACHINE_RESET( primob )
 	cbm_drive_0_config (SERIAL, 8);
 	cbm_drive_1_config (SERIAL, 9);
 }
-
-/*******************************************************************************
-
-	Snapshot files (.pss)
-
-*******************************************************************************/
 
 static void primo_setup_pss (UINT8* snapshot_data, UINT32 snapshot_size)
 {
@@ -286,10 +246,10 @@ static void primo_setup_pss (UINT8* snapshot_data, UINT32 snapshot_size)
 
 	/* IO ports */
 
-	// KI-1 bit 7 - NMI generator enable/disable
+	/* KI-1 bit 7 - NMI generator enable/disable */
 	primo_nmi = (snapshot_data[30] & 0x80) ? 1 : 0;
 
-	// KI-1 bit 4 - speaker
+	/* KI-1 bit 4 - speaker */
 	speaker_level_w(0, (snapshot_data[30]&0x10)>>4);
 
 
@@ -323,12 +283,6 @@ SNAPSHOT_LOAD( primo )
 	free(snapshot_data);
 	return INIT_PASS;
 }
-
-/*******************************************************************************
-
-	Quicload files (.pp)
-
-*******************************************************************************/
 
 
 static void primo_setup_pp (UINT8* quickload_data, UINT32 quickload_size)

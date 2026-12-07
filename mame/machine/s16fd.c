@@ -1,14 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Charles MacDonald, Nicola Salmoria, Aaron Giles
-/* System 16 and friends FD1094 handling */
+/*
+ * System 16 and friends FD1094 handling
+ */
 
 /*
-todo:
-
-support multiple FD1094s (does anything /use/ multiple FD1094s?)
-make more configurable (select caches per game?)
-
-*/
+ * todo:
+ *
+ * support multiple FD1094s (does anything /use/ multiple FD1094s?)
+ * make more configurable (select caches per game?)
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -18,14 +19,14 @@ make more configurable (select caches per game?)
 
 #define S16_NUMCACHE 8
 
-static unsigned char *fd1094_key; // the memory region containing key
-static UINT16 *fd1094_cpuregion; // the CPU region with encrypted code
-static UINT32  fd1094_cpuregionsize; // the size of this region in bytes
+static unsigned char *fd1094_key; /* the memory region containing key */
+static UINT16 *fd1094_cpuregion; /* the CPU region with encrypted code */
+static UINT32  fd1094_cpuregionsize; /* the size of this region in bytes */
 
-static UINT16* fd1094_userregion; // a user region where the current decrypted state is put and executed from
-static UINT16* fd1094_cacheregion[S16_NUMCACHE]; // a cache region where S16_NUMCACHE states are stored to improve performance
-static int fd1094_cached_states[S16_NUMCACHE]; // array of cached state numbers
-static int fd1094_current_cacheposition; // current position in cache array
+static UINT16* fd1094_userregion; /* a user region where the current decrypted state is put and executed from */
+static UINT16* fd1094_cacheregion[S16_NUMCACHE]; /* a cache region where S16_NUMCACHE states are stored to improve performance */
+static int fd1094_cached_states[S16_NUMCACHE]; /* array of cached state numbers */
+static int fd1094_current_cacheposition; /* current position in cache array */
 
 void *fd1094_get_decrypted_base(void)
 {
@@ -34,16 +35,18 @@ void *fd1094_get_decrypted_base(void)
 	return fd1094_userregion;
 }
 
-/* this function checks the cache to see if the current state is cached,
-   if it is then it copies the cached data to the user region where code is
-   executed from, if its not cached then it gets decrypted to the current
-   cache position using the functions in fd1094.c */
+/**
+ * This function checks the cache to see if the current state is cached,
+ * if it is then it copies the cached data to the user region where code is
+ * executed from, if its not cached then it gets decrypted to the current
+ * cache position using the functions in fd1094.c
+ */
 void fd1094_setstate_and_decrypt(int state)
 {
 	int i;
 	UINT32 addr;
 
-	cpunum_set_info_int(0, CPUINFO_INT_REGISTER + M68K_PREF_ADDR, 0x0010);	// force a flush of the prefetch cache
+	cpunum_set_info_int(0, CPUINFO_INT_REGISTER + M68K_PREF_ADDR, 0x0010);	/* force a flush of the prefetch cache */
 
 	/* set the FD1094 state ready to decrypt.. */
 	state = fd1094_set_state(fd1094_key,state);
@@ -89,20 +92,24 @@ void fd1094_setstate_and_decrypt(int state)
 	}
 }
 
-/* Callback for CMP.L instructions (state change) */
+/**
+ * Callback for CMP.L instructions (state change)
+ */
 void fd1094_cmp_callback(unsigned int val, int reg)
 {
-	if (reg == 0 && (val & 0x0000ffff) == 0x0000ffff) // ?
+	if (reg == 0 && (val & 0x0000ffff) == 0x0000ffff) /* ? */
 	{
 		fd1094_setstate_and_decrypt((val & 0xffff0000) >> 16);
 	}
 }
 
-/* Callback when the FD1094 enters interrupt code */
+/**
+ * Callback when the FD1094 enters interrupt code
+ */
 int fd1094_int_callback (int irq)
 {
 	fd1094_setstate_and_decrypt(FD1094_STATE_IRQ);
-	return (0x60+irq*4)/4; // vector address
+	return (0x60+irq*4)/4; /* vector address */
 }
 
 void fd1094_rte_callback (void)
@@ -111,7 +118,9 @@ void fd1094_rte_callback (void)
 }
 
 
-/* KLUDGE, set the initial PC / SP based on table as we can't decrypt them yet */
+/**
+ * KLUDGE, set the initial PC / SP based on table as we can't decrypt them yet
+ */
 void fd1094_kludge_reset_values(void)
 {
 	int i;
@@ -121,7 +130,9 @@ void fd1094_kludge_reset_values(void)
 }
 
 
-/* function, to be called from MACHINE_RESET (every reset) */
+/**
+ * Function, to be called from MACHINE_RESET (every reset)
+ */
 void fd1094_machine_init(void)
 {
 	/* punt if no key; this allows us to be called even for non-FD1094 games */
@@ -136,7 +147,9 @@ void fd1094_machine_init(void)
 	cpunum_set_irq_callback(0, fd1094_int_callback);
 }
 
-/* startup function, to be called from DRIVER_INIT (once on startup) */
+/**
+ * Startup function, to be called from DRIVER_INIT (once on startup)
+ */
 void fd1094_driver_init(void)
 {
 	int i;

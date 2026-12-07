@@ -1,43 +1,41 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, David Widel
-/***************************************************************************
-
-NEC MC-8123 encryption emulation
-
-Decryption tables provided by David Widel
-Decryption algorithm by Nicola Salmoria
-
-The NEC MC-8123 is a Z80 with built-in encryption.
-It contains some battery-backed RAM, when the battery dies the CPU stops
-working.
-
-It seems that there are only 0x1a0 possible ways to encrypt a byte (a strange
-value...). 0xd0 are used for data, 0xd0 for opcodes. It is also possible not
-to encrypt bytes, this is done for example by Altered Beast for data above 8000.
-The internal RAM only contains the code of the table to use at every address
-(only 12 bits of the address are used, so the encryption repeats).
-
-Known games that use this CPU are:
-
-CPU #  Status   Game                     Notes
--------- --- ------------------------ ------------------
-317-5012     Ganbare Chinsan Ooshoubu  NEC MC-8123A
-317-0014     DakkoChan Jansoh
-317-0029     Block Gal                 NEC MC-8123B 651
-317-0030     Perfect Billiard
-317-0042     Opa Opa
-317-0043     Wonder Boy Monster Land
-317-0054 [2] Shinobi (sound CPU)       NEC MC-8123B 652
-317-0057     Fantasy Zone 2
-317-0064     Ufo Senshi Yohko Chan
-317-0066 [1] Altered Beast (sound CPU)
-???      [3] Ninja Kid II (sound CPU)
-
-[1] Complete, but some uncertain opcode tables above 8000
-[2] Data complete for address 0000-7FFF, opcodes partial
-[3] Partial tables derived by comparison with bootleg version
-
-***************************************************************************/
+/*
+ * NEC MC-8123 encryption emulation
+ *
+ * Decryption tables provided by David Widel
+ * Decryption algorithm by Nicola Salmoria
+ *
+ * The NEC MC-8123 is a Z80 with built-in encryption.
+ * It contains some battery-backed RAM, when the battery dies the CPU stops
+ * working.
+ *
+ * It seems that there are only 0x1a0 possible ways to encrypt a byte (a strange
+ * value...). 0xd0 are used for data, 0xd0 for opcodes. It is also possible not
+ * to encrypt bytes, this is done for example by Altered Beast for data above 8000.
+ * The internal RAM only contains the code of the table to use at every address
+ * (only 12 bits of the address are used, so the encryption repeats).
+ *
+ * Known games that use this CPU are:
+ *
+ * CPU #  Status   Game                     Notes
+ * -------- --- ------------------------ ------------------
+ * 317-5012     Ganbare Chinsan Ooshoubu  NEC MC-8123A
+ * 317-0014     DakkoChan Jansoh
+ * 317-0029     Block Gal                 NEC MC-8123B 651
+ * 317-0030     Perfect Billiard
+ * 317-0042     Opa Opa
+ * 317-0043     Wonder Boy Monster Land
+ * 317-0054 [2] Shinobi (sound CPU)       NEC MC-8123B 652
+ * 317-0057     Fantasy Zone 2
+ * 317-0064     Ufo Senshi Yohko Chan
+ * 317-0066 [1] Altered Beast (sound CPU)
+ * ???      [3] Ninja Kid II (sound CPU)
+ *
+ * [1] Complete, but some uncertain opcode tables above 8000
+ * [2] Data complete for address 0000-7FFF, opcodes partial
+ * [3] Partial tables derived by comparison with bootleg version
+ */
 
 #include "driver.h"
 
@@ -1882,7 +1880,9 @@ static int decrypt_type5(int val,int param,int opcode)
 	return val;
 }
 
-/* only 0x20 possible encryptions for this method - all others have 0x40 */
+/**
+ * Only 0x20 possible encryptions for this method - all others have 0x40
+ */
 static int decrypt_type6(int val,int param,int opcode)
 {
 	int a = val;
@@ -1990,12 +1990,11 @@ void mc8123_decrypt_0066(void)
 	sys16_decrypt(key_0066);
 }
 
-/*
+/**
  * Decryption algorithm used with the real key dumps (the 8 KB internal RAM of
  * the CPU), backported from the MAME mc8123.cpp device.
  * The key is a different data set from the legacy key_xxxx tables above.
  */
-
 static UINT8 key_type0(UINT8 val, UINT8 param, int swap)
 {
 	if (swap == 0) val = BITSWAP8(val,7,5,3,1,2,0,6,4);
@@ -2121,8 +2120,10 @@ static UINT8 key_type2a(UINT8 val, UINT8 param, int swap)
 
 static UINT8 key_type2b(UINT8 val, UINT8 param, int swap)
 {
-	// only 0x20 possible encryptions for this method - all others have 0x40
-	// this happens because BIT(param,2) cancels the other three
+	/*
+	 * only 0x20 possible encryptions for this method - all others have 0x40
+	 * this happens because BIT(param,2) cancels the other three
+	 */
 
 	if (swap == 0) val = BITSWAP8(val,1,3,4,6,5,7,0,2);
 	if (swap == 1) val = BITSWAP8(val,0,1,5,4,7,3,2,6);
@@ -2150,7 +2151,7 @@ static UINT8 key_type2b(UINT8 val, UINT8 param, int swap)
 	val ^= ((1<<7)|(1<<3)|(1<<2)|(1<<1));
 
 	if (BIT(param,3)) val ^= ((1<<6)|(1<<3)|(1<<1));
-	if (BIT(param,2)) val ^= ((1<<7)|(1<<6)|(1<<5)|(1<<3)|(1<<2)|(1<<1)); // same as the other three combined
+	if (BIT(param,2)) val ^= ((1<<7)|(1<<6)|(1<<5)|(1<<3)|(1<<2)|(1<<1)); /* same as the other three combined */
 	if (BIT(param,1)) val ^= ((1<<7));
 	if (BIT(param,0)) val ^= ((1<<5)|(1<<2));
 
@@ -2233,7 +2234,7 @@ static UINT8 key_decrypt(UINT8 val, UINT8 key, int opcode)
 
 	key ^= 0xff;
 
-	// no encryption
+	/* no encryption */
 	if (key == 0x00)
 		return val;
 
@@ -2292,7 +2293,9 @@ static UINT8 key_mc8123_decrypt(offs_t addr,UINT8 val,const UINT8 *key,int opcod
 	return key_decrypt(val,key[tbl_num + (opcode ? 0x0000 : 0x1000)],opcode);
 }
 
-/* decrypt the System 1 main CPU ROMs using the key ROM loaded in REGION_USER2 */
+/**
+ * Decrypt the System 1 main CPU ROMs using the key ROM loaded in REGION_USER2
+ */
 void mc8123_decrypt_system1(void)
 {
 	UINT8 *decrypted1 = auto_malloc(0x8000);
@@ -2328,7 +2331,9 @@ void mc8123_decrypt_system1(void)
 		}
 }
 
-/* decrypt a fixed 32 KB main CPU ROM using the key ROM loaded in REGION_USER2 */
+/**
+ * Decrypt a fixed 32 KB main CPU ROM using the key ROM loaded in REGION_USER2
+ */
 void mc8123_decrypt_blockgal(void)
 {
 	UINT8 *decrypted = auto_malloc(0x8000);
@@ -2371,8 +2376,8 @@ void mc8123_decrypt_ninjakid2(void)
 	}
 }
 
-/*
- * decrypt the System E main CPU ROMs using the key ROM loaded in REGION_USER2
+/**
+ * Decrypt the System E main CPU ROMs using the key ROM loaded in REGION_USER2
  *
  * The first 32 KB are the fixed ROM. If banked is set, the 16 banks of 16 KB
  * mapped at 0x8000 are also decrypted, otherwise they contain only data.

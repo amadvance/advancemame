@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Coates
-/*************************************************************/
-/*                                                           */
-/* Zaccaria/Zelco S2650 based games video                    */
-/*                                                           */
-/*************************************************************/
+/*
+ * Zaccaria/Zelco S2650 based games video
+ */
 
 #include "driver.h"
 
@@ -22,12 +20,11 @@ static int CollisionSprite;
 static tilemap *bg_tilemap;
 
 
-/**************************************************************/
-/* The S2636 is a standard sprite chip used by several boards */
-/* Emulation of this chip may be moved into a seperate unit   */
-/* once it's workings are fully understood.                   */
-/**************************************************************/
-
+/**
+ * The S2636 is a standard sprite chip used by several boards
+ * Emulation of this chip may be moved into a seperate unit
+ * once it's workings are fully understood.
+ */
 WRITE8_HANDLER( tinvader_videoram_w )
 {
 	if (videoram[offset] != data)
@@ -60,10 +57,9 @@ READ8_HANDLER( tinvader_port_0_r )
 	return input_port_0_r(0) - CollisionBackground;
 }
 
-/*****************************************/
-/* Check for Collision between 2 sprites */
-/*****************************************/
-
+/**
+ * Check for Collision between 2 sprites
+ */
 int SpriteCollision(int first,int second)
 {
 	int Checksum=0;
@@ -176,20 +172,17 @@ static void tinvader_draw_sprites( mame_bitmap *bitmap )
 {
 	int offs, i;
 
-    /* -------------------------------------------------------------- */
-    /* There seems to be a strange setup with this board, in that it  */
-    /* appears that the S2636 runs from a different clock than the    */
+    /* There seems to be a strange setup with this board, in that it */
+    /* appears that the S2636 runs from a different clock than the */
     /* background generator, When the program maps sprite position to */
     /* character position it only has 6 pixels of sprite for 8 pixels */
-    /* of character.                                                  */
-    /* -------------------------------------------------------------- */
-    /* n.b. The original has several graphic glitches as well, so it  */
-    /* does not seem to be a fault of the emulation!                  */
-    /* -------------------------------------------------------------- */
+    /* of character. */
+    /* n.b. The original has several graphic glitches as well, so it */
+    /* does not seem to be a fault of the emulation! */
 
     CollisionBackground = 0;	/* Read from 0x1e80 bit 7 */
 
-	// for collision detection checking
+	/* for collision detection checking */
 	copybitmap(tmpbitmap,bitmap,0,0,0,0,&Machine->visible_area,TRANSPARENCY_NONE,0);
 
     for(i=0;i<4;++i)
@@ -253,12 +246,10 @@ static void tinvader_draw_sprites( mame_bitmap *bitmap )
 
     /* Sprite->Sprite collision detection */
     CollisionSprite = 0;
-//  if(SpriteCollision(0,1)) CollisionSprite |= 0x20;   /* Not Used */
     if(SpriteCollision(0,2)) CollisionSprite |= 0x10;
     if(SpriteCollision(0,4)) CollisionSprite |= 0x08;
     if(SpriteCollision(1,2)) CollisionSprite |= 0x04;
     if(SpriteCollision(1,4)) CollisionSprite |= 0x02;
-//  if(SpriteCollision(2,4)) CollisionSprite |= 0x01;   /* Not Used */
 }
 
 VIDEO_UPDATE( tinvader )

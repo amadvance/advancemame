@@ -1,14 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/***************************************************************************
-    mos tri port interface 6525
-	mos triple interface adapter 6523
-
-    peter.trauner@jk.uni-linz.ac.at
-
-	used in commodore b series
-	used in commodore c1551 floppy disk drive
-***************************************************************************/
+/*
+ * mos tri port interface 6525
+ * mos triple interface adapter 6523
+ *
+ * peter.trauner@jk.uni-linz.ac.at
+ *
+ * used in commodore b series
+ * used in commodore c1551 floppy disk drive
+ */
 #ifndef __TPI6525_H_
 #define __TPI6525_H_
 

@@ -71,15 +71,11 @@ void filter_rc_set_RC(int num, int R1, int R2, int R3, int C)
 
 	Req = (f_R1 * (f_R2 + f_R3)) / (f_R1 + f_R2 + f_R3);
 
-	/* k = (1-(EXP(-TIMEDELTA/RC)))    */
+	/* k = (1-(EXP(-TIMEDELTA/RC))) */
 	info->k = 0x10000 * (1 - (exp(-1 / (Req * f_C) / Machine->sample_rate)));
 }
 
 
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 static void filter_rc_set_info(void *token, UINT32 state, sndinfo *info)
 {
@@ -94,15 +90,15 @@ void filter_rc_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = filter_rc_set_info;	break;
 		case SNDINFO_PTR_START:							info->start = filter_rc_start;			break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "RC Filter";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Filters";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

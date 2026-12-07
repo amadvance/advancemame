@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, Manuel Abadia
-/***************************************************************************
-
-Super Contra / Thunder Cross
-
-driver by Bryan McPhail, Manuel Abadia
-
-K052591 emulation by Eddie Edwards
-
-***************************************************************************/
+/*
+ * Super Contra / Thunder Cross
+ *
+ * driver by Bryan McPhail, Manuel Abadia
+ *
+ * K052591 emulation by Eddie Edwards
+ */
 
 #include "driver.h"
 #include "cpu/konami/konami.h" /* for the callback and the firq irq definition */
@@ -25,8 +23,6 @@ VIDEO_START( scontra );
 VIDEO_UPDATE( scontra );
 
 static UINT8 thunderx_1f98_data = 0;
-
-/***************************************************************************/
 
 static INTERRUPT_GEN( scontra_interrupt )
 {
@@ -99,92 +95,93 @@ static WRITE8_HANDLER( thunderx_bankedram_w )
 }
 
 /*
-this is the data written to internal ram on startup:
+ * this is the data written to internal ram on startup:
+ *
+ *     Japan version   US version
+ * 00: e7 00 00 ad 08  e7 00 00 ad 08
+ * 01: 5f 80 05 a0 0c  1f 80 05 a0 0c                                                      LDW ACC,RAM+05
+ * 02:                 42 7e 00 8b 04                                                      regE
+ * 03: df 00 e2 8b 08  df 8e 00 cb 04                                                      regE
+ * 04: 5f 80 06 a0 0c  5f 80 07 a0 0c                                                      LDB ACC,RAM+07
+ * 05: df 7e 00 cb 08  df 7e 00 cb 08                                                      LDB R7,[Rx]
+ * 06: 1b 80 00 a0 0c  1b 80 00 a0 0c  LDPTR #0                                             PTR2,RAM+00
+ * 07: df 10 00 cb 08  df 10 00 cb 08  LDB R1,[PTR] (fl)                                   LDB R1,[Rx] (flags)
+ * 08: 5f 80 03 a0 0c  5f 80 03 a0 0c  LDB R0,[3] (cm)                                     LDB ACC,RAM+03    load collide mask
+ * 09: 1f 20 00 cb 08  1f 20 00 cb 08  LD CMP2,R0                                          test (AND) R1 vs ACC
+ * 0a: c4 00 00 ab 0c  c4 00 00 ab 0c  INC PTR                                             LEA Rx,[++PTR2]
+ * 0b: df 20 00 cb 08  df 20 00 cb 08  LDB R2,[PTR] (w)                                    LDB R2,[Rx] (width)
+ * 0c: c4 00 00 ab 0c  c4 00 00 ab 0c  INC PTR                                             LEA Rx,[++PTR2]
+ * 0d: df 30 00 cb 08  df 30 00 cb 08  LDB R3,[PTR] (h)                                    LDB R3,[Rx] (height)
+ * 0e: c4 00 00 ab 0c  c4 00 00 ab 0c  INC PTR                                             LEA Rx,[++PTR2]
+ * 0f: df 40 00 cb 08  df 40 00 cb 08  LDB R4,[PTR] (x)                                    LDB R4,[Rx] (x)
+ * 10: c4 00 00 ab 0c  c4 00 00 ab 0c  INC PTR                                             LEA Rx,[++PTR2]
+ * 11: df 50 00 cb 08  df 50 00 cb 08  LDB R5,[PTR] (y)                                    LDB R5,[Rx] (y)
+ * 12: 60 22 35 e9 08  60 22 36 e9 08  BANDZ CMP2,R1,36                                    R2/R1, BEQ 36
+ * 13: 44 0e 00 ab 08  44 0e 00 ab 08  MOVE PTR,INNER                                      LEA Rx,[PTR,0]    load flags
+ * 14: df 60 00 cb 08  df 60 00 cb 08  LDB R6,[PTR] (fl)                                   LDB R6,[Rx]
+ * 15: 5f 80 04 a0 0c  5f 80 04 a0 0c  LDB R0,[4] (hm)                                     LDB ACC,RAM+04    load hit mask
+ * 16: 1f 60 00 cb 08  1f 60 00 cb 08  LD CMP6,R0                                          test R6 and ACC (AND)
+ * 17: 60 6c 31 e9 08  60 6c 32 e9 08  BANDZ CMP6,R6,32                                    R6, BEQ 32
+ * 18: 45 8e 01 a0 0c  45 8e 01 a0 0c  LDB R0,[INNER+1]                                    LDB Ry,[PTR,1] (width)
+ * 19: c5 64 00 cb 08  c5 64 00 cb 08  ADD ACC,R0,R2                                       R6 = ADD Ry,R2
+ * 1a: 45 8e 03 a0 0c  45 8e 03 a0 0c  LDB R0,[INNER+3]                                    LDB Ry,[PTR,3] (x)
+ * 1b: 67 00 00 cb 0c  67 00 00 cb 0c  MOV CMP,R0                                          ??? DEC Ry
+ * 1c: 15 48 5d c9 0c  15 48 5e c9 0c  SUB CMP,R4 ; BGE 1E                                 SUB R4,Ry; Bcc 1E
+ * 1d: 12 00 00 eb 0c  12 00 00 eb 0c  NEG CMP                                             ??? NEG Ry
+ * 1e: 48 6c 71 e9 0c  48 6c 72 e9 0c  B (CMP > ACC) 32                                    R6, BLO 32
+ * 1f: 45 8e 02 a0 0c  45 8e 02 a0 0c  LDB R0,[INNER+2]                                    LDB Ry,[PTR,2] (height)
+ * 20: c5 66 00 cb 08  c5 66 00 cb 08  ADD ACC,R0,R3                                       R6 = ADD Ry,R3
+ * 21: 45 8e 04 a0 0c  45 8e 04 a0 0c  LDB R0,[INNER+4]                                    LDB Ry,[PTR,4] (y)
+ * 22: 67 00 00 cb 0c  67 00 00 cb 0c  MOV CMP,R0                                          ??? DEC Ry
+ * 23: 15 5a 64 c9 0c  15 5a 65 c9 0c  SUB CMP,R5 ; BGE 25                                 SUB R5,Ry; Bcc 25
+ * 24: 12 00 00 eb 0c  12 00 00 eb 0c  NEG CMP                                             ??? NEG Ry
+ * 25: 48 6c 71 e9 0c  48 6c 72 e9 0c  B (CMP > ACC) 32                                    R6, BLO 32
+ * 26: e5 92 9b e0 0c  e5 92 9b e0 0c                                                      AND R1,#$9B
+ * 27: dd 92 10 e0 0c  dd 92 10 e0 0c                                                      OR R1,#$10
+ * 28: 5c fe 00 a0 0c  5c fe 00 a0 0c                                                      ??? STB [PTR,0]
+ * 29: df 60 00 d3 08  df 60 00 d3 08                                                      LDB R6,
+ * 2a: e5 ec 9f e0 0c  e5 ec 9f e0 0c                                                      AND R6,#$9F
+ * 2b: dd ec 10 00 0c  dd ec 10 00 0c                                                      OR R6,#$10
+ * 2c: 25 ec 04 c0 0c  25 ec 04 c0 0c                                                      STB R6,[PTR2,-4]
+ * 2d: 18 82 00 00 0c  18 82 00 00 0c
+ * 2e: 4d 80 03 a0 0c  4d 80 03 a0 0c                                                      RAM+03
+ * 2f: df e0 e6 e0 0c  df e0 36 e1 0c
+ * 30: 49 60 75 f1 08  49 60 76 f1 08                                                      Jcc 36
+ * 31: 67 00 35 cd 08  67 00 36 cd 08                                                      Jcc 36
+ * 32: c5 fe 05 e0 0c  c5 fe 05 e0 0c  ADD R7,R7,5                                         ADD regE,#5
+ * 33: 5f 80 02 a0 0c  5f 80 02 a0 0c  LDB R0, [2]                                         LDB ACC,RAM+02
+ * 34: 1f 00 00 cb 08  1f 00 00 cb 08  LCMP CMP0,R0
+ * 35: 48 6e 52 c9 0c  48 6e 53 c9 0c  BNEQ CMP0,R7, 33                                    R6/R7, BLO 13
+ * 36: c4 00 00 ab 0c  c4 00 00 ab 0c  INC PTR                                             LEA Rx,[++PTR2]
+ * 37: 27 00 00 ab 0c  27 00 00 ab 0c
+ * 38: 42 00 00 8b 04  42 00 00 8b 04  MOVE PTR, OUTER
+ * 39: 1f 00 00 cb 00  1f 00 00 cb 00   LCMP CMP0 ??                                       test PTR2 vs ACC
+ * 3a: 48 00 43 c9 00  48 00 44 c9 00  BLT 4                                               BLT 04      next in set 0
+ * 3b: 5f fe 00 e0 08  5f fe 00 e0 08
+ * 3c: 5f 7e 00 ed 08  5f 7e 00 ed 08
+ * 3d: ff 04 00 ff 06  ff 04 00 ff 06  STOP                                                STOP
+ * 3e: 05 07 ff 02 03  05 07 ff 02 03
+ * 3f: 01 01 e0 02 6c  01 00 60 00 a0
+ *     03 6c 04 40 04
+ */
 
-    Japan version   US version
-00: e7 00 00 ad 08  e7 00 00 ad 08
-01: 5f 80 05 a0 0c  1f 80 05 a0 0c                                                      LDW ACC,RAM+05
-02:                 42 7e 00 8b 04                                                      regE
-03: df 00 e2 8b 08  df 8e 00 cb 04                                                      regE
-04: 5f 80 06 a0 0c  5f 80 07 a0 0c                                                      LDB ACC,RAM+07
-05: df 7e 00 cb 08  df 7e 00 cb 08                                                      LDB R7,[Rx]
-06: 1b 80 00 a0 0c  1b 80 00 a0 0c  LDPTR #0                                             PTR2,RAM+00
-07: df 10 00 cb 08  df 10 00 cb 08  LDB R1,[PTR] (fl)                                   LDB R1,[Rx] (flags)
-08: 5f 80 03 a0 0c  5f 80 03 a0 0c  LDB R0,[3] (cm)                                     LDB ACC,RAM+03    load collide mask
-09: 1f 20 00 cb 08  1f 20 00 cb 08  LD CMP2,R0                                          test (AND) R1 vs ACC
-0a: c4 00 00 ab 0c  c4 00 00 ab 0c  INC PTR                                             LEA Rx,[++PTR2]
-0b: df 20 00 cb 08  df 20 00 cb 08  LDB R2,[PTR] (w)                                    LDB R2,[Rx] (width)
-0c: c4 00 00 ab 0c  c4 00 00 ab 0c  INC PTR                                             LEA Rx,[++PTR2]
-0d: df 30 00 cb 08  df 30 00 cb 08  LDB R3,[PTR] (h)                                    LDB R3,[Rx] (height)
-0e: c4 00 00 ab 0c  c4 00 00 ab 0c  INC PTR                                             LEA Rx,[++PTR2]
-0f: df 40 00 cb 08  df 40 00 cb 08  LDB R4,[PTR] (x)                                    LDB R4,[Rx] (x)
-10: c4 00 00 ab 0c  c4 00 00 ab 0c  INC PTR                                             LEA Rx,[++PTR2]
-11: df 50 00 cb 08  df 50 00 cb 08  LDB R5,[PTR] (y)                                    LDB R5,[Rx] (y)
-12: 60 22 35 e9 08  60 22 36 e9 08  BANDZ CMP2,R1,36                                    R2/R1, BEQ 36
-13: 44 0e 00 ab 08  44 0e 00 ab 08  MOVE PTR,INNER                                      LEA Rx,[PTR,0]    load flags
-14: df 60 00 cb 08  df 60 00 cb 08  LDB R6,[PTR] (fl)                                   LDB R6,[Rx]
-15: 5f 80 04 a0 0c  5f 80 04 a0 0c  LDB R0,[4] (hm)                                     LDB ACC,RAM+04    load hit mask
-16: 1f 60 00 cb 08  1f 60 00 cb 08  LD CMP6,R0                                          test R6 and ACC (AND)
-17: 60 6c 31 e9 08  60 6c 32 e9 08  BANDZ CMP6,R6,32                                    R6, BEQ 32
-18: 45 8e 01 a0 0c  45 8e 01 a0 0c  LDB R0,[INNER+1]                                    LDB Ry,[PTR,1] (width)
-19: c5 64 00 cb 08  c5 64 00 cb 08  ADD ACC,R0,R2                                       R6 = ADD Ry,R2
-1a: 45 8e 03 a0 0c  45 8e 03 a0 0c  LDB R0,[INNER+3]                                    LDB Ry,[PTR,3] (x)
-1b: 67 00 00 cb 0c  67 00 00 cb 0c  MOV CMP,R0                                          ??? DEC Ry
-1c: 15 48 5d c9 0c  15 48 5e c9 0c  SUB CMP,R4 ; BGE 1E                                 SUB R4,Ry; Bcc 1E
-1d: 12 00 00 eb 0c  12 00 00 eb 0c  NEG CMP                                             ??? NEG Ry
-1e: 48 6c 71 e9 0c  48 6c 72 e9 0c  B (CMP > ACC) 32                                    R6, BLO 32
-1f: 45 8e 02 a0 0c  45 8e 02 a0 0c  LDB R0,[INNER+2]                                    LDB Ry,[PTR,2] (height)
-20: c5 66 00 cb 08  c5 66 00 cb 08  ADD ACC,R0,R3                                       R6 = ADD Ry,R3
-21: 45 8e 04 a0 0c  45 8e 04 a0 0c  LDB R0,[INNER+4]                                    LDB Ry,[PTR,4] (y)
-22: 67 00 00 cb 0c  67 00 00 cb 0c  MOV CMP,R0                                          ??? DEC Ry
-23: 15 5a 64 c9 0c  15 5a 65 c9 0c  SUB CMP,R5 ; BGE 25                                 SUB R5,Ry; Bcc 25
-24: 12 00 00 eb 0c  12 00 00 eb 0c  NEG CMP                                             ??? NEG Ry
-25: 48 6c 71 e9 0c  48 6c 72 e9 0c  B (CMP > ACC) 32                                    R6, BLO 32
-26: e5 92 9b e0 0c  e5 92 9b e0 0c                                                      AND R1,#$9B
-27: dd 92 10 e0 0c  dd 92 10 e0 0c                                                      OR R1,#$10
-28: 5c fe 00 a0 0c  5c fe 00 a0 0c                                                      ??? STB [PTR,0]
-29: df 60 00 d3 08  df 60 00 d3 08                                                      LDB R6,
-2a: e5 ec 9f e0 0c  e5 ec 9f e0 0c                                                      AND R6,#$9F
-2b: dd ec 10 00 0c  dd ec 10 00 0c                                                      OR R6,#$10
-2c: 25 ec 04 c0 0c  25 ec 04 c0 0c                                                      STB R6,[PTR2,-4]
-2d: 18 82 00 00 0c  18 82 00 00 0c
-2e: 4d 80 03 a0 0c  4d 80 03 a0 0c                                                      RAM+03
-2f: df e0 e6 e0 0c  df e0 36 e1 0c
-30: 49 60 75 f1 08  49 60 76 f1 08                                                      Jcc 36
-31: 67 00 35 cd 08  67 00 36 cd 08                                                      Jcc 36
-32: c5 fe 05 e0 0c  c5 fe 05 e0 0c  ADD R7,R7,5                                         ADD regE,#5
-33: 5f 80 02 a0 0c  5f 80 02 a0 0c  LDB R0, [2]                                         LDB ACC,RAM+02
-34: 1f 00 00 cb 08  1f 00 00 cb 08  LCMP CMP0,R0
-35: 48 6e 52 c9 0c  48 6e 53 c9 0c  BNEQ CMP0,R7, 33                                    R6/R7, BLO 13
-36: c4 00 00 ab 0c  c4 00 00 ab 0c  INC PTR                                             LEA Rx,[++PTR2]
-37: 27 00 00 ab 0c  27 00 00 ab 0c
-38: 42 00 00 8b 04  42 00 00 8b 04  MOVE PTR, OUTER
-39: 1f 00 00 cb 00  1f 00 00 cb 00   LCMP CMP0 ??                                       test PTR2 vs ACC
-3a: 48 00 43 c9 00  48 00 44 c9 00  BLT 4                                               BLT 04      next in set 0
-3b: 5f fe 00 e0 08  5f fe 00 e0 08
-3c: 5f 7e 00 ed 08  5f 7e 00 ed 08
-3d: ff 04 00 ff 06  ff 04 00 ff 06  STOP                                                STOP
-3e: 05 07 ff 02 03  05 07 ff 02 03
-3f: 01 01 e0 02 6c  01 00 60 00 a0
-    03 6c 04 40 04
-*/
-
-// run_collisions
-//
-// collide objects from s0 to e0 against
-// objects from s1 to e1
-//
-// only compare objects with the specified bits (cm) set in their flags
-// only set object 0's hit bit if (hm & 0x40) is true
-//
-// the data format is:
-//
-// +0 : flags
-// +1 : width (4 pixel units)
-// +2 : height (4 pixel units)
-// +3 : x (2 pixel units) of center of object
-// +4 : y (2 pixel units) of center of object
-
+/**
+ * run_collisions
+ *
+ * collide objects from s0 to e0 against
+ * objects from s1 to e1
+ *
+ * only compare objects with the specified bits (cm) set in their flags
+ * only set object 0's hit bit if (hm & 0x40) is true
+ *
+ * the data format is:
+ *
+ * +0 : flags
+ * +1 : width (4 pixel units)
+ * +2 : height (4 pixel units)
+ * +3 : x (2 pixel units) of center of object
+ * +4 : y (2 pixel units) of center of object
+ */
 static void run_collisions(int s0, int e0, int s1, int e1, int cm, int hm)
 {
 	unsigned char*	p0;
@@ -196,10 +193,10 @@ static void run_collisions(int s0, int e0, int s1, int e1, int cm, int hm)
 	{
 		int	l0,r0,b0,t0;
 
-		// check valid
+		/* check valid */
 		if (!(p0[0] & cm))			continue;
 
-		// get area
+		/* get area */
 		l0 = p0[3] - p0[1];
 		r0 = p0[3] + p0[1];
 		t0 = p0[4] - p0[2];
@@ -210,56 +207,59 @@ static void run_collisions(int s0, int e0, int s1, int e1, int cm, int hm)
 		{
 			int	l1,r1,b1,t1;
 
-			// check valid
+			/* check valid */
 			if (!(p1[0] & hm))		continue;
 
-			// get area
+			/* get area */
 			l1 = p1[3] - p1[1];
 			r1 = p1[3] + p1[1];
 			t1 = p1[4] - p1[2];
 			b1 = p1[4] + p1[2];
 
-			// overlap check
+			/* overlap check */
 			if (l1 >= r0)	continue;
 			if (l0 >= r1)	continue;
 			if (t1 >= b0)	continue;
 			if (t0 >= b1)	continue;
 
-			// set flags
+			/* set flags */
 			p0[0] = (p0[0] & 0x9f) | (p1[0] & 0x04) | 0x10;
 			p1[0] = (p1[0] & 0x9f) | 0x10;
 		}
 	}
 }
 
-// calculate_collisions
-//
-// emulates K052591 collision detection
-
+/**
+ * calculate_collisions
+ *
+ * emulates K052591 collision detection
+ */
 static void calculate_collisions( void )
 {
 	int	X0,Y0;
 	int	X1,Y1;
 	int	CM,HM;
 
-	// the data at 0x00 to 0x06 defines the operation
-	//
-	// 0x00 : word : last byte of set 0
-	// 0x02 : byte : last byte of set 1
-	// 0x03 : byte : collide mask
-	// 0x04 : byte : hit mask
-	// 0x05 : byte : first byte of set 0
-	// 0x06 : byte : first byte of set 1
-	//
-	// the USA version is slightly different:
-	//
-	// 0x05 : word : first byte of set 0
-	// 0x07 : byte : first byte of set 1
-	//
-	// the operation is to intersect set 0 with set 1
-	// collide mask specifies objects to ignore
-	// hit mask is 40 to set bit on object 0 and object 1
-	// hit mask is 20 to set bit on object 1 only
+	/*
+	 * the data at 0x00 to 0x06 defines the operation
+	 *
+	 * 0x00 : word : last byte of set 0
+	 * 0x02 : byte : last byte of set 1
+	 * 0x03 : byte : collide mask
+	 * 0x04 : byte : hit mask
+	 * 0x05 : byte : first byte of set 0
+	 * 0x06 : byte : first byte of set 1
+	 *
+	 * the USA version is slightly different:
+	 *
+	 * 0x05 : word : first byte of set 0
+	 * 0x07 : byte : first byte of set 1
+	 *
+	 * the operation is to intersect set 0 with set 1
+	 * collide mask specifies objects to ignore
+	 * hit mask is 40 to set bit on object 0 and object 1
+	 * hit mask is 20 to set bit on object 1 only
+	 */
 
 	Y0 = pmcram[0];
 	Y0 = (Y0 << 8) + pmcram[1];
@@ -268,7 +268,7 @@ static void calculate_collisions( void )
 
 	if (pmcram[5] < 16)
 	{
-		// US Thunder Cross uses this form
+		/* US Thunder Cross uses this form */
 		X0 = pmcram[5];
 		X0 = (X0 << 8) + pmcram[6];
 		X0 = (X0 - 16) / 5;
@@ -276,7 +276,7 @@ static void calculate_collisions( void )
 	}
 	else
 	{
-		// Japan Thunder Cross uses this form
+		/* Japan Thunder Cross uses this form */
 		X0 = (pmcram[5] - 16) / 5;
 		X1 = (pmcram[6] - 16) / 5;
 	}
@@ -363,8 +363,6 @@ static WRITE8_HANDLER( scontra_snd_bankswitch_w )
 	int bank_B = ((data >> 2) & 0x03);
 	K007232_set_bank( 0, bank_A, bank_B );
 }
-
-/***************************************************************************/
 
 static ADDRESS_MAP_START( scontra_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1f90, 0x1f90) AM_READ(input_port_0_r) /* coin */
@@ -454,12 +452,6 @@ static ADDRESS_MAP_START( thunderx_writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc001, 0xc001) AM_WRITE(YM2151_data_port_0_w)
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-    Input Ports
-
-***************************************************************************/
-
 INPUT_PORTS_START( scontra )
 	PORT_START	/* COINSW */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -525,7 +517,7 @@ INPUT_PORTS_START( scontra )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START	/* DSW #2 */
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -629,7 +621,7 @@ INPUT_PORTS_START( thunderx )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
  	PORT_START
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -669,12 +661,6 @@ INPUT_PORTS_START( thunderx )
 INPUT_PORTS_END
 
 
-
-/***************************************************************************
-
-    Machine Driver
-
-***************************************************************************/
 
 static void volume_callback(int v)
 {
@@ -762,12 +748,6 @@ static MACHINE_DRIVER_START( thunderx )
 	MDRV_SOUND_ROUTE(1, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
 
 ROM_START( scontra )
 	ROM_REGION( 0x30800, REGION_CPU1, 0 )	/* ROMs + banked RAM */
@@ -1010,8 +990,6 @@ ROM_START( thnderxj )
 	ROM_REGION( 0x0100, REGION_PROMS, 0 )
 	ROM_LOAD( "873a08.f20",   0x0000, 0x0100, CRC(e2d09a1b) SHA1(a9651e137486b2df367c39eb43f52d0833589e87) )	/* priority encoder (not used) */
 ROM_END
-
-/***************************************************************************/
 
 static void thunderx_banking( int lines )
 {

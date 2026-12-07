@@ -1,12 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker,Sandro Ronco
-/***************************************************************************
-
-  kc.c
-
-  Functions to emulate the video hardware of the kc85/4,kc85/3
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the kc85/4,kc85/3
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -22,39 +18,38 @@ static unsigned short kc85_colour_table[KC85_PALETTE_SIZE] =
 };
 
 /*
-	foreground:
- 
-		"full" of each component
-
-		black, 
-		blue, 
-		red, 
-		magenta, 
-		green, 
-		cyan
-		yellow
-		white
-
-		"full of each component + half of another component"
-		black
-		violet 
-		red/purple
-		pastel green
-		sky blue
-		yellow/green
-		white
-
-	background:
-		"half" of each component
-		black
-		dark blue
-		dark red
-		dark magenta
-		dark green
-		dark cyan
-		dark yellow
-		dark white (grey)
-
+ * foreground:
+ *
+ *     "full" of each component
+ *
+ *     black,
+ *     blue,
+ *     red,
+ *     magenta,
+ *     green,
+ *     cyan
+ *     yellow
+ *     white
+ *
+ *     "full of each component + half of another component"
+ *     black
+ *     violet
+ *     red/purple
+ *     pastel green
+ *     sky blue
+ *     yellow/green
+ *     white
+ *
+ * background:
+ *     "half" of each component
+ *     black
+ *     dark blue
+ *     dark red
+ *     dark magenta
+ *     dark green
+ *     dark cyan
+ *     dark yellow
+ *     dark white (grey)
  */
 
 
@@ -94,7 +89,9 @@ static unsigned char kc85_palette[KC85_PALETTE_SIZE * 3] =
 };
 
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 PALETTE_INIT( kc85 )
 {
 	palette_set_colors(0, kc85_palette, sizeof(kc85_palette) / 3);
@@ -108,14 +105,18 @@ enum
 	KC85_VIDEO_EVENT_SET_BLINK_STATE
 };
 
-/* set new blink state - record blink state in event list */
+/**
+ * Set new blink state - record blink state in event list
+ */
 void	kc85_video_set_blink_state(int data)
 {
 	EventList_AddItemOffset(KC85_VIDEO_EVENT_SET_BLINK_STATE, ((data & 0x01)<<7), TIME_TO_CYCLES(0,cpu_getscanline()*cpu_getscanlineperiod()));
 }
 
 
-/* draw 8 pixels */
+/**
+ * Draw 8 pixels
+ */
 static void kc85_draw_8_pixels(mame_bitmap *bitmap,int x,int y, unsigned char colour_byte, unsigned char gfx_byte)
 {
 	int a;
@@ -192,28 +193,26 @@ static void kc85_draw_8_pixels(mame_bitmap *bitmap,int x,int y, unsigned char co
 #define KC85_CYCLES_PER_LINE (KC85_CYCLES_PER_FRAME/KC85_FRAME_NUM_LINES)
 #define KC85_CYCLES_PER_PIXEL (KC85_CYCLES_PER_LINE/KC85_LINE_SIZE)
 
-/* 
+/*
+ * - 1750000 cpu cycles per second
+ * - 35000 cpu cycles per frame
+ * - 35000/312 = 112.179 cycles per line
+ * - 112.179/(512/8) = 1.752 cycles per 8-pixels
+ */
 
-	- 1750000 cpu cycles per second
-	- 35000 cpu cycles per frame
-	- 35000/312 = 112.179 cycles per line
-	- 112.179/(512/8) = 1.752 cycles per 8-pixels
-*/
-
-/* Operation:
-
-	- Vertical and horizontal dimensions are split into states. 
-	- Horizontal states take a multiple of horizontal cycles, and vertical states take a multiple of lines.
-	- The horizontal states comprise left border, main display, right border and horizontal retrace timing.
-	- The vertical states comprise top border, main display, bottom border and vertical retrace timing.
-
-
-	- if frame rate is 50hz, and there are 312 lines, then the line rate is 15600hz.
-	- Each frame takes 0.02 seconds, and each line takes 0.0000064 seconds - approx 64microseconds per line 
-
-	- the event list is based on cpu time
-		
-*/
+/*
+ * Operation:
+ *
+ *  - Vertical and horizontal dimensions are split into states.
+ *  - Horizontal states take a multiple of horizontal cycles, and vertical states take a multiple of lines.
+ *  - The horizontal states comprise left border, main display, right border and horizontal retrace timing.
+ *  - The vertical states comprise top border, main display, bottom border and vertical retrace timing.
+ *
+ *  - if frame rate is 50hz, and there are 312 lines, then the line rate is 15600hz.
+ *  - Each frame takes 0.02 seconds, and each line takes 0.0000064 seconds - approx 64microseconds per line
+ *
+ *  - the event list is based on cpu time
+ */
 
 static int horizontal_next_state_table[]=
 {
@@ -251,7 +250,7 @@ static int vertical_graphics_state_lines[]=
 	KC85_NUM_RETRACE_LINES*KC85_CYCLES_PER_LINE
 };
 
-/*static int kc85_blink_state;*/
+/* static int kc85_blink_state; */
 
 struct video_state
 {
@@ -287,7 +286,9 @@ struct video_update_state
 
 
 /* process visible cycles within a line */
-/* the cycles will never span over the end of a line */
+/**
+ * The cycles will never span over the end of a line
+ */
 static void kc85_common_process_cycles(struct video_update_state *video_update, int cycles)
 {
 	while (cycles!=0)
@@ -304,7 +305,7 @@ static void kc85_common_process_cycles(struct video_update_state *video_update, 
 			/* border */
 			case 0:
 			{
-			//	video_update->render_x+=(cycles_to_do)*8;				
+			/* video_update->render_x+=(cycles_to_do)*8; */
 			}
 			break;
 
@@ -344,7 +345,7 @@ static void kc85_common_process_cycles(struct video_update_state *video_update, 
 			/* border */
 			case 2:
 			{
-			//	video_update->render_x+=(cycles_to_do)*8;
+			/* video_update->render_x+=(cycles_to_do)*8; */
 			}
 			break;
 
@@ -371,7 +372,9 @@ static void kc85_common_process_cycles(struct video_update_state *video_update, 
 	}
 }
 
-/* process a whole visible line */
+/**
+ * Process a whole visible line
+ */
 static int kc85_common_vh_process_line(struct video_update_state *video_update, int cycles)
 {
 	int cycles_to_do;
@@ -484,7 +487,9 @@ static void kc85_common_vh_process_lines(struct video_update_state *video_update
 
 
 /* the kc85 screen is 320 pixels wide and 256 pixels tall */
-/* if we assume a 50hz display, there are 312 lines for the complete frame, leaving 56 lines not visible */
+/**
+ * If we assume a 50hz display, there are 312 lines for the complete frame, leaving 56 lines not visible
+ */
 static void kc85_common_process_frame(mame_bitmap *bitmap, void (*pixel_grab_callback)(struct grab_info *,int x,int y,unsigned char *, unsigned char *),struct grab_info *grab_data)
 {
 	int cycles_remaining_in_frame = KC85_CYCLES_PER_FRAME;
@@ -544,10 +549,6 @@ static void kc85_common_process_frame(mame_bitmap *bitmap, void (*pixel_grab_cal
 }
 
 
-
-/***************************************************************************
- KC85/4 video hardware
-***************************************************************************/
 
 static void kc85_common_vh_eof_callback(void)
 {
@@ -641,11 +642,11 @@ static void kc85_4_pixel_grab_callback(struct grab_info *grab_data,int x,int y, 
 }
 
 
-/***************************************************************************
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function,
-  it will be called by the main emulation engine.
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function,
+ * it will be called by the main emulation engine.
+ */
 VIDEO_UPDATE( kc85_4 )
 {
 	struct grab_info grab_data;
@@ -656,10 +657,6 @@ VIDEO_UPDATE( kc85_4 )
 	kc85_common_process_frame(bitmap, kc85_4_pixel_grab_callback,&grab_data);
 
 }
-
-/***************************************************************************
- KC85/3 video
-***************************************************************************/
 
 VIDEO_START( kc85_3 )
 {
@@ -697,11 +694,11 @@ static void kc85_3_pixel_grab_callback(struct grab_info *grab_data,int x,int y, 
 
 }
 
-/***************************************************************************
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function,
-  it will be called by the main emulation engine.
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function,
+ * it will be called by the main emulation engine.
+ */
 VIDEO_UPDATE( kc85_3 )
 {
 

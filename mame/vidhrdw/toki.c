@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Jarek Parchanski
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -18,22 +14,20 @@ UINT16 *toki_scrollram16;
 static unsigned int toki_background_xscroll[256];
 static unsigned int toki_foreground_xscroll[256];
 
-/*************************************************************************
-                    RASTER EFFECTS
-
-Xscroll can be altered per scanline to create rowscroll effect.
-
-(The driver does not implement rowscroll on the bootleg. It seems unlikely
-the bootleggers would have been able to do this on their chipset. They
-remapped the scroll registers, so obviously they were using a different
-chip.
-
-Why then would the old ghost of one of the remapped registers
-still cause rowscroll? Probably the bootleggers simply didn't bother to
-remove all the code writing the $a0000 area.)
-
-*************************************************************************/
-
+/**
+ *                     RASTER EFFECTS
+ *
+ * Xscroll can be altered per scanline to create rowscroll effect.
+ *
+ * (The driver does not implement rowscroll on the bootleg. It seems unlikely
+ * the bootleggers would have been able to do this on their chipset. They
+ * remapped the scroll registers, so obviously they were using a different
+ * chip.
+ *
+ * Why then would the old ghost of one of the remapped registers
+ * still cause rowscroll? Probably the bootleggers simply didn't bother to
+ * remove all the code writing the $a0000 area.)
+ */
 WRITE16_HANDLER( toki_control_w )
 {
 	int currline = cpu_getscanline();
@@ -52,7 +46,9 @@ WRITE16_HANDLER( toki_control_w )
 								 |((toki_scrollram16[0x05] &0x10) << 4);
 }
 
-/* At EOF clear the previous frames scroll registers */
+/**
+ * At EOF clear the previous frames scroll registers
+ */
 VIDEO_EOF( toki )
 {
 	int i;
@@ -118,12 +114,6 @@ static void get_fore_tile_info(int tile_index)
 }
 
 
-/*************************************
- *
- *      Start/Stop
- *
- *************************************/
-
 VIDEO_START( toki )
 {
 	text_layer       = tilemap_create(get_text_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,  8,8,32,32);
@@ -140,8 +130,6 @@ VIDEO_START( toki )
 
 	return 0;
 }
-
-/*************************************/
 
 WRITE16_HANDLER( toki_foreground_videoram16_w )
 {
@@ -167,55 +155,48 @@ WRITE16_HANDLER( toki_background2_videoram16_w )
 		tilemap_mark_tile_dirty(foreground_layer,offset);
 }
 
-/***************************************************************************
-                    SPRITES
-
-    Original Spriteram
-    ------------------
-
-    It's not clear what purpose is served by marking tiles as being part of
-    big sprites. (Big sprites in the attract abduction scene have all tiles
-    marked as "first" unlike big sprites in-game.)
-
-    We just ignore this top nibble (although perhaps in theory the bits
-    enable X/Y offsets in the low byte).
-
-    +0   x....... ........  sprite disable ??
-      +0   .xx..... ........  tile is part of big sprite (4=first, 6=middle, 2=last)
-    +0   .....x.. ........  ??? always set? (could be priority - see Bloodbro)
-    +0   .......x ........  Flip x
-    +0   ........ xxxx....  X offset: add (this * 16) to X coord
-    +0   ........ ....xxxx  Y offset: add (this * 16) to Y coord
-
-    +1   xxxx.... ........  Color bank
-    +1   ....xxxx xxxxxxxx  Tile number (lo bits)
-    +2   x....... ........  Tile number (hi bit)
-    +2   .???.... ........  (set in not yet used entries)
-    +2   .......x xxxxxxxx  X coordinate
-    +3   .......x xxxxxxxx  Y coordinate
-
-    f000 0000 f000 0000     entry not yet used: unless this is honored there
-                            will be junk sprites in top left corner
-    ffff ???? ???? ????     sprite marked as dead: unless this is honored
-                            there will be junk sprites after floating monkey machine
-
-
-    Bootleg Spriteram
-    -----------------
-
-    +0   .......x xxxxxxxx  Sprite Y coordinate
-    +1   ...xxxxx xxxxxxxx  Sprite tile number
-    +1   .x...... ........  Sprite flip x
-    +2   xxxx.... ........  Sprite color bank
-    +3   .......x xxxxxxxx  Sprite X coordinate
-
-    f100 ???? ???? ????     dead / unused sprite ??
-    ???? ???? 0000 ????     dead / unused sprite ??
-
-
-***************************************************************************/
-
-
+/**
+ *                 SPRITES
+ *
+ * Original Spriteram
+ *
+ * It's not clear what purpose is served by marking tiles as being part of
+ * big sprites. (Big sprites in the attract abduction scene have all tiles
+ * marked as "first" unlike big sprites in-game.)
+ *
+ * We just ignore this top nibble (although perhaps in theory the bits
+ * enable X/Y offsets in the low byte).
+ *
+ * +0   x....... ........  sprite disable ??
+ *   +0   .xx..... ........  tile is part of big sprite (4=first, 6=middle, 2=last)
+ * +0   .....x.. ........  ??? always set? (could be priority - see Bloodbro)
+ * +0   .......x ........  Flip x
+ * +0   ........ xxxx....  X offset: add (this * 16) to X coord
+ * +0   ........ ....xxxx  Y offset: add (this * 16) to Y coord
+ *
+ * +1   xxxx.... ........  Color bank
+ * +1   ....xxxx xxxxxxxx  Tile number (lo bits)
+ * +2   x....... ........  Tile number (hi bit)
+ * +2   .???.... ........  (set in not yet used entries)
+ * +2   .......x xxxxxxxx  X coordinate
+ * +3   .......x xxxxxxxx  Y coordinate
+ *
+ * f000 0000 f000 0000     entry not yet used: unless this is honored there
+ *                         will be junk sprites in top left corner
+ * ffff ???? ???? ????     sprite marked as dead: unless this is honored
+ *                         there will be junk sprites after floating monkey machine
+ *
+ * Bootleg Spriteram
+ *
+ * +0   .......x xxxxxxxx  Sprite Y coordinate
+ * +1   ...xxxxx xxxxxxxx  Sprite tile number
+ * +1   .x...... ........  Sprite flip x
+ * +2   xxxx.... ........  Sprite color bank
+ * +3   .......x xxxxxxxx  Sprite X coordinate
+ *
+ * f100 ???? ???? ????     dead / unused sprite ??
+ * ???? ???? 0000 ????     dead / unused sprite ??
+ */
 void toki_draw_sprites (mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int x,y,xoffs,yoffs,tile,flipx,flipy,color,offs;
@@ -297,12 +278,6 @@ void tokib_draw_sprites (mame_bitmap *bitmap,const rectangle *cliprect)
 		}
 	}
 }
-
-/*************************************
- *
- *      Master update function
- *
- *************************************/
 
 VIDEO_UPDATE( toki )
 {

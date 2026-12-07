@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari System 2 hardware
-
-****************************************************************************/
+/*
+ * Atari System 2 hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
@@ -13,21 +11,9 @@
 
 
 
-/*************************************
- *
- *  Globals we own
- *
- *************************************/
-
 UINT16 *atarisy2_slapstic;
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static void *yscroll_reset_timer;
 static UINT32 playfield_tile_bank[2];
@@ -36,21 +22,9 @@ static UINT16 *vram;
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void reset_yscroll_callback(int param);
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_alpha_tile_info(int tile_index)
 {
@@ -71,12 +45,6 @@ static void get_playfield_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( atarisy2 )
 {
@@ -147,12 +115,6 @@ VIDEO_START( atarisy2 )
 
 
 
-/*************************************
- *
- *  Scroll/playfield bank write
- *
- *************************************/
-
 WRITE16_HANDLER( atarisy2_xscroll_w )
 {
 	UINT16 oldscroll = *atarigen_xscroll;
@@ -213,12 +175,6 @@ WRITE16_HANDLER( atarisy2_yscroll_w )
 
 
 
-/*************************************
- *
- *  Palette RAM write handler
- *
- *************************************/
-
 WRITE16_HANDLER( atarisy2_paletteram_w )
 {
 	static const int intensity_table[16] =
@@ -248,12 +204,6 @@ WRITE16_HANDLER( atarisy2_paletteram_w )
 
 
 
-/*************************************
- *
- *  Video RAM bank read/write handlers
- *
- *************************************/
-
 READ16_HANDLER( atarisy2_slapstic_r )
 {
 	int result = atarisy2_slapstic[offset];
@@ -274,12 +224,6 @@ WRITE16_HANDLER( atarisy2_slapstic_w )
 }
 
 
-
-/*************************************
- *
- *  Video RAM read/write handlers
- *
- *************************************/
 
 READ16_HANDLER( atarisy2_videoram_r )
 {
@@ -323,12 +267,6 @@ WRITE16_HANDLER( atarisy2_videoram_w )
 }
 
 
-
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
 
 VIDEO_UPDATE( atarisy2 )
 {

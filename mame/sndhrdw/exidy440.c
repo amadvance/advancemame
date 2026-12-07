@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Exidy 440 sound system
-
-    Special thanks to Zonn Moore and Neil Bradley for letting me hack
-    their Retrocade CVSD decoder into the sound system here.
-
-***************************************************************************/
+/*
+ * Exidy 440 sound system
+ *
+ * Special thanks to Zonn Moore and Neil Bradley for letting me hack
+ * their Retrocade CVSD decoder into the sound system here.
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -144,12 +142,9 @@ static void finish_wav_file(void);
 
 
 
-/*************************************
- *
- *  Initialize the sound system
- *
- *************************************/
-
+/**
+ * Initialize the sound system
+ */
 void *exidy440_sh_start(int clock, const struct CustomSound_interface *config)
 {
 	int i, length;
@@ -202,12 +197,6 @@ void *exidy440_sh_start(int clock, const struct CustomSound_interface *config)
 
 
 
-/*************************************
- *
- *  Tear down the sound system
- *
- *************************************/
-
 void exidy440_sh_stop(void *token)
 {
 	if (SOUND_LOG && debuglog)
@@ -216,12 +205,9 @@ void exidy440_sh_stop(void *token)
 
 
 
-/*************************************
- *
- *  Add a bunch of samples to the mix
- *
- *************************************/
-
+/**
+ * Add a bunch of samples to the mix
+ */
 static void add_and_scale_samples(int ch, INT32 *dest, int samples, int volume)
 {
 	sound_channel_data *channel = &sound_channel[ch];
@@ -260,12 +246,6 @@ static void add_and_scale_samples(int ch, INT32 *dest, int samples, int volume)
 
 
 
-/*************************************
- *
- *  Mix the result to 16 bits
- *
- *************************************/
-
 static void mix_to_16(int length, stream_sample_t *dest_left, stream_sample_t *dest_right)
 {
 	INT32 *mixer_left = mixer_buffer_left;
@@ -288,12 +268,6 @@ static void mix_to_16(int length, stream_sample_t *dest_left, stream_sample_t *d
 }
 
 
-
-/*************************************
- *
- *  Stream callback
- *
- *************************************/
 
 static void channel_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
 {
@@ -350,12 +324,6 @@ static void channel_update(void *param, stream_sample_t **inputs, stream_sample_
 
 
 
-/*************************************
- *
- *  Sound command register
- *
- *************************************/
-
 READ8_HANDLER( exidy440_sound_command_r )
 {
 	/* clear the FIRQ that got us here and acknowledge the read to the main CPU */
@@ -366,12 +334,6 @@ READ8_HANDLER( exidy440_sound_command_r )
 }
 
 
-
-/*************************************
- *
- *  Sound volume registers
- *
- *************************************/
 
 WRITE8_HANDLER( exidy440_sound_volume_w )
 {
@@ -387,24 +349,12 @@ WRITE8_HANDLER( exidy440_sound_volume_w )
 
 
 
-/*************************************
- *
- *  Sound interrupt handling
- *
- *************************************/
-
 WRITE8_HANDLER( exidy440_sound_interrupt_clear_w )
 {
 	cpunum_set_input_line(1, 0, CLEAR_LINE);
 }
 
 
-
-/*************************************
- *
- *  MC6844 DMA controller interface
- *
- *************************************/
 
 void exidy440_m6844_update(void)
 {
@@ -430,12 +380,6 @@ void m6844_finished(int ch)
 }
 
 
-
-/*************************************
- *
- *  MC6844 DMA controller I/O
- *
- *************************************/
 
 READ8_HANDLER( exidy440_m6844_r )
 {
@@ -619,12 +563,6 @@ WRITE8_HANDLER( exidy440_m6844_w )
 
 
 
-/*************************************
- *
- *  Sound cache management
- *
- *************************************/
-
 void reset_sound_cache(void)
 {
 	sound_cache_end = sound_cache;
@@ -670,12 +608,6 @@ INT16 *find_or_add_to_sound_cache(int address, int length, int bits, int frequen
 }
 
 
-
-/*************************************
- *
- *  Internal CVSD decoder and player
- *
- *************************************/
 
 void play_cvsd(int ch)
 {
@@ -736,12 +668,6 @@ void stop_cvsd(int ch)
 
 
 
-/*************************************
- *
- *  FIR digital filter
- *
- *************************************/
-
 void fir_filter(INT32 *input, INT16 *output, int count)
 {
 	while (count--)
@@ -770,12 +696,6 @@ void fir_filter(INT32 *input, INT16 *output, int count)
 }
 
 
-
-/*************************************
- *
- *  CVSD decoder
- *
- *************************************/
 
 void decode_and_filter_cvsd(UINT8 *input, int bytes, int maskbits, int frequency, INT16 *output)
 {
@@ -926,12 +846,6 @@ void decode_and_filter_cvsd(UINT8 *input, int bytes, int maskbits, int frequency
 }
 
 
-
-/*************************************
- *
- *  Debugging
- *
- *************************************/
 
 #if MAKE_WAVES
 

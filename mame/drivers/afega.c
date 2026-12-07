@@ -1,51 +1,43 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni,Nicola Salmoria,Bryan McPhail,David Haywood,R. Belmont,Alex Marshall,Angelo Salese,Luca Elia
-/***************************************************************************
-
-  NOTE: this hardware is a bootleg of the hardware in nmk16.c
-        twinactn is a bootleg of mustang with different graphics, different
-        sound hardware, and some code shifted around
-
-  todo: either merge this with nmk16.c, or split the bootlegs / non nmk
-        hardware from nmk16.c into an nmk16 bootlegs driver
-
-        understand the 'protection' it may just be some kind of mirroring.
-
-****************************************************************************
-
-                              -= Afega Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Main  CPU   :   M68000
-Video Chips :   AFEGA AFI-GFSK  (68 Pin PLCC)
-                AFEGA AFI-GFLK (208 Pin PQFP)
-
-Sound CPU   :   Z80
-Sound Chips :   M6295 (AD-65)  +  YM2151 (BS901)  +  YM3012 (BS902)
-
----------------------------------------------------------------------------
-Year + Game                     Notes
----------------------------------------------------------------------------
-95 Twin Action                  Does not work for unknown reasons. Protection?
-97 Red Hawk                     US Version of Stagger 1
-98 Guardian Storm
-98 Stagger I
-98 Bubble 2000                  By Tuning, but it seems to be the same HW
-00 Spectrum 2000                By Yona Tech -- NOTE sprite bugs happen on real hw!!
-01 Fire Hawk                    By ESD with different sound hardware: 2 M6295
----------------------------------------------------------------------------
-
-Notes:
-
-- Afega is a Korean company. Its name is an acronym of "Art-Fiction Electronic Game".
-- Sen Jin: protection supplies some 68k code seen in the 2760-29cf range.
-    - or service mode is just complete, these are korean hacks afterall
-- Twinactn: to enter the hidden test mode press both P2 buttons during boot, then
-  P1 button 1 repeatedly.
-
-***************************************************************************/
+/*
+ *   NOTE: this hardware is a bootleg of the hardware in nmk16.c
+ *         twinactn is a bootleg of mustang with different graphics, different
+ *         sound hardware, and some code shifted around
+ *
+ *   todo: either merge this with nmk16.c, or split the bootlegs / non nmk
+ *         hardware from nmk16.c into an nmk16 bootlegs driver
+ *
+ *         understand the 'protection' it may just be some kind of mirroring.
+ *
+ *                               -= Afega Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Main  CPU   :   M68000
+ * Video Chips :   AFEGA AFI-GFSK  (68 Pin PLCC)
+ *                 AFEGA AFI-GFLK (208 Pin PQFP)
+ *
+ * Sound CPU   :   Z80
+ * Sound Chips :   M6295 (AD-65)  +  YM2151 (BS901)  +  YM3012 (BS902)
+ *
+ * Year + Game                     Notes
+ * 95 Twin Action                  Does not work for unknown reasons. Protection?
+ * 97 Red Hawk                     US Version of Stagger 1
+ * 98 Guardian Storm
+ * 98 Stagger I
+ * 98 Bubble 2000                  By Tuning, but it seems to be the same HW
+ * 00 Spectrum 2000                By Yona Tech -- NOTE sprite bugs happen on real hw!!
+ * 01 Fire Hawk                    By ESD with different sound hardware: 2 M6295
+ *
+ * Notes:
+ *
+ * - Afega is a Korean company. Its name is an acronym of "Art-Fiction Electronic Game".
+ * - Sen Jin: protection supplies some 68k code seen in the 2760-29cf range.
+ *     - or service mode is just complete, these are korean hacks afterall
+ * - Twinactn: to enter the hidden test mode press both P2 buttons during boot, then
+ *   P1 button 1 repeatedly.
+ */
 
 #include "driver.h"
 #include "sound/2151intf.h"
@@ -77,14 +69,6 @@ VIDEO_UPDATE( twinactn );
 
 static UINT16 *ram;
 
-/***************************************************************************
-
-
-                            Memory Maps - Main CPU
-
-
-***************************************************************************/
-
 READ16_HANDLER( afega_unknown_r )
 {
 	/* This fixes the text in Service Mode. */
@@ -111,37 +95,37 @@ static WRITE16_HANDLER( afega_scroll1_w )
 }
 
 /*
- Lines starting with an empty comment in the following MemoryReadAddress
- arrays are there for debug (e.g. the game does not read from those ranges
- AFAIK)
-*/
+ * Lines starting with an empty comment in the following MemoryReadAddress
+ * arrays are there for debug (e.g. the game does not read from those ranges
+ * AFAIK)
+ */
 
 
 static ADDRESS_MAP_START( afega, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(20) )
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
-	AM_RANGE(0x080000, 0x080001) AM_READ(input_port_0_word_r)		// Buttons
-	AM_RANGE(0x080002, 0x080003) AM_READ(input_port_1_word_r)		// P1 + P2
-	AM_RANGE(0x080004, 0x080005) AM_READ(input_port_2_word_r)		// 2 x DSW
+	AM_RANGE(0x080000, 0x080001) AM_READ(input_port_0_word_r)		/* Buttons */
+	AM_RANGE(0x080002, 0x080003) AM_READ(input_port_1_word_r)		/* P1 + P2 */
+	AM_RANGE(0x080004, 0x080005) AM_READ(input_port_2_word_r)		/* 2 x DSW */
 	AM_RANGE(0x080012, 0x080013) AM_READ(afega_unknown_r)
-	AM_RANGE(0x080000, 0x08001d) AM_WRITE(MWA16_RAM)				//
-	AM_RANGE(0x08001e, 0x08001f) AM_WRITE(afega_soundlatch_w)		// To Sound CPU
-/**/AM_RANGE(0x084000, 0x084003) AM_RAM AM_WRITE(afega_scroll0_w)	// Scroll on redhawkb (mirror or changed?..)
-/**/AM_RANGE(0x084004, 0x084007) AM_RAM AM_WRITE(afega_scroll1_w)   // Scroll on redhawkb (mirror or changed?..)
-	AM_RANGE(0x080020, 0x087fff) AM_WRITE(MWA16_RAM)				//
-/**/AM_RANGE(0x088000, 0x0885ff) AM_READWRITE(MRA16_RAM, afega_palette_w) AM_BASE(&paletteram16) // Palette
-	AM_RANGE(0x088600, 0x08bfff) AM_WRITE(MWA16_RAM)				//
-/**/AM_RANGE(0x08c000, 0x08c003) AM_RAM AM_WRITE(afega_scroll0_w) AM_BASE(&afega_scroll_0)	// Scroll
-/**/AM_RANGE(0x08c004, 0x08c007) AM_RAM AM_WRITE(afega_scroll1_w) AM_BASE(&afega_scroll_1)	//
-	AM_RANGE(0x08c008, 0x08ffff) AM_WRITE(MWA16_RAM)				//
-/**/AM_RANGE(0x090000, 0x091fff) AM_READWRITE(MRA16_RAM, afega_vram_0_w) AM_BASE(&afega_vram_0)	// Layer 0
-/**/AM_RANGE(0x092000, 0x093fff) AM_RAM								// ?
-/**/AM_RANGE(0x09c000, 0x09c7ff) AM_READWRITE(MRA16_RAM, afega_vram_1_w) AM_BASE(&afega_vram_1)	// Layer 1
-	AM_RANGE(0x0c0000, 0x0c7fff) AM_RAM								// RAM
-	AM_RANGE(0x0c8000, 0x0c8fff) AM_RAM AM_SHARE(1) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)	// Sprites
-	AM_RANGE(0x0c9000, 0x0cffff) AM_RAM	AM_SHARE(2) AM_BASE(&ram)				// RAM
-	AM_RANGE(0x0f8000, 0x0f8fff) AM_RAM AM_SHARE(1)					// Sprites Mirror
-	AM_RANGE(0x0f9000, 0x0fffff) AM_RAM	AM_SHARE(2)				// RAM Mirror (MangChi)
+	AM_RANGE(0x080000, 0x08001d) AM_WRITE(MWA16_RAM)
+	AM_RANGE(0x08001e, 0x08001f) AM_WRITE(afega_soundlatch_w)		/* To Sound CPU */
+/**/AM_RANGE(0x084000, 0x084003) AM_RAM AM_WRITE(afega_scroll0_w)	/* Scroll on redhawkb (mirror or changed?..) */
+/**/AM_RANGE(0x084004, 0x084007) AM_RAM AM_WRITE(afega_scroll1_w)   /* Scroll on redhawkb (mirror or changed?..) */
+	AM_RANGE(0x080020, 0x087fff) AM_WRITE(MWA16_RAM)
+/**/AM_RANGE(0x088000, 0x0885ff) AM_READWRITE(MRA16_RAM, afega_palette_w) AM_BASE(&paletteram16) /* Palette */
+	AM_RANGE(0x088600, 0x08bfff) AM_WRITE(MWA16_RAM)
+/**/AM_RANGE(0x08c000, 0x08c003) AM_RAM AM_WRITE(afega_scroll0_w) AM_BASE(&afega_scroll_0)	/* Scroll */
+/**/AM_RANGE(0x08c004, 0x08c007) AM_RAM AM_WRITE(afega_scroll1_w) AM_BASE(&afega_scroll_1)
+	AM_RANGE(0x08c008, 0x08ffff) AM_WRITE(MWA16_RAM)
+/**/AM_RANGE(0x090000, 0x091fff) AM_READWRITE(MRA16_RAM, afega_vram_0_w) AM_BASE(&afega_vram_0)	/* Layer 0 */
+/**/AM_RANGE(0x092000, 0x093fff) AM_RAM								/* ? */
+/**/AM_RANGE(0x09c000, 0x09c7ff) AM_READWRITE(MRA16_RAM, afega_vram_1_w) AM_BASE(&afega_vram_1)	/* Layer 1 */
+	AM_RANGE(0x0c0000, 0x0c7fff) AM_RAM								/* RAM */
+	AM_RANGE(0x0c8000, 0x0c8fff) AM_RAM AM_SHARE(1) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)	/* Sprites */
+	AM_RANGE(0x0c9000, 0x0cffff) AM_RAM	AM_SHARE(2) AM_BASE(&ram)				/* RAM */
+	AM_RANGE(0x0f8000, 0x0f8fff) AM_RAM AM_SHARE(1)					/* Sprites Mirror */
+	AM_RANGE(0x0f9000, 0x0fffff) AM_RAM	AM_SHARE(2)				/* RAM Mirror (MangChi) */
 ADDRESS_MAP_END
 
 
@@ -149,31 +133,33 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( firehawk, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(22) )
 	AM_RANGE(0x000000, 0x0fffff) AM_ROM
-	AM_RANGE(0x280000, 0x280001) AM_READ(input_port_0_word_r)		// Buttons
-	AM_RANGE(0x280002, 0x280003) AM_READ(input_port_1_word_r)		// P1 + P2
-	AM_RANGE(0x280004, 0x280005) AM_READ(input_port_2_word_r)		// 2 x DSW
+	AM_RANGE(0x280000, 0x280001) AM_READ(input_port_0_word_r)		/* Buttons */
+	AM_RANGE(0x280002, 0x280003) AM_READ(input_port_1_word_r)		/* P1 + P2 */
+	AM_RANGE(0x280004, 0x280005) AM_READ(input_port_2_word_r)		/* 2 x DSW */
 	AM_RANGE(0x280012, 0x280013) AM_READ(afega_unknown_r)
-	AM_RANGE(0x280000, 0x28001d) AM_WRITE(MWA16_RAM)				//
-	AM_RANGE(0x28001e, 0x28001f) AM_WRITE(afega_soundlatch_w)		// To Sound CPU
-	AM_RANGE(0x284000, 0x284003) AM_RAM AM_WRITE(afega_scroll0_w)	// Scroll on redhawkb (mirror or changed?..)
-	AM_RANGE(0x284004, 0x284007) AM_RAM AM_WRITE(afega_scroll1_w)	// Scroll on redhawkb (mirror or changed?..)
-	AM_RANGE(0x280020, 0x287fff) AM_WRITE(MWA16_RAM)				//
-	AM_RANGE(0x288000, 0x2885ff) AM_READWRITE(MRA16_RAM, afega_palette_w) AM_BASE(&paletteram16) // Palette
-	AM_RANGE(0x288600, 0x28bfff) AM_WRITE(MWA16_RAM)				//
-	AM_RANGE(0x28c000, 0x28c003) AM_RAM AM_WRITE(afega_scroll0_w) AM_BASE(&afega_scroll_0)	// Scroll
-	AM_RANGE(0x28c004, 0x28c007) AM_RAM AM_WRITE(afega_scroll1_w) AM_BASE(&afega_scroll_1)	//
-	AM_RANGE(0x28c008, 0x28ffff) AM_WRITE(MWA16_RAM)				//
-	AM_RANGE(0x290000, 0x291fff) AM_READWRITE(MRA16_RAM, afega_vram_0_w) AM_BASE(&afega_vram_0)	// Layer 0
-	AM_RANGE(0x292000, 0x293fff) AM_RAM								// ?
-	AM_RANGE(0x29c000, 0x29c7ff) AM_READWRITE(MRA16_RAM, afega_vram_1_w) AM_BASE(&afega_vram_1)	// Layer 1
-	AM_RANGE(0x3c0000, 0x3c7fff) AM_RAM								// RAM
-	AM_RANGE(0x3c8000, 0x3c8fff) AM_RAM AM_SHARE(1) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)	// Sprites
-	AM_RANGE(0x3c9000, 0x3cffff) AM_RAM	AM_SHARE(2) AM_BASE(&ram)	// RAM
-	AM_RANGE(0x3f8000, 0x3f8fff) AM_RAM AM_SHARE(1)					// Sprites Mirror
-	AM_RANGE(0x3f9000, 0x3fffff) AM_RAM	AM_SHARE(2)					// RAM Mirror
+	AM_RANGE(0x280000, 0x28001d) AM_WRITE(MWA16_RAM)
+	AM_RANGE(0x28001e, 0x28001f) AM_WRITE(afega_soundlatch_w)		/* To Sound CPU */
+	AM_RANGE(0x284000, 0x284003) AM_RAM AM_WRITE(afega_scroll0_w)	/* Scroll on redhawkb (mirror or changed?..) */
+	AM_RANGE(0x284004, 0x284007) AM_RAM AM_WRITE(afega_scroll1_w)	/* Scroll on redhawkb (mirror or changed?..) */
+	AM_RANGE(0x280020, 0x287fff) AM_WRITE(MWA16_RAM)
+	AM_RANGE(0x288000, 0x2885ff) AM_READWRITE(MRA16_RAM, afega_palette_w) AM_BASE(&paletteram16) /* Palette */
+	AM_RANGE(0x288600, 0x28bfff) AM_WRITE(MWA16_RAM)
+	AM_RANGE(0x28c000, 0x28c003) AM_RAM AM_WRITE(afega_scroll0_w) AM_BASE(&afega_scroll_0)	/* Scroll */
+	AM_RANGE(0x28c004, 0x28c007) AM_RAM AM_WRITE(afega_scroll1_w) AM_BASE(&afega_scroll_1)
+	AM_RANGE(0x28c008, 0x28ffff) AM_WRITE(MWA16_RAM)
+	AM_RANGE(0x290000, 0x291fff) AM_READWRITE(MRA16_RAM, afega_vram_0_w) AM_BASE(&afega_vram_0)	/* Layer 0 */
+	AM_RANGE(0x292000, 0x293fff) AM_RAM								/* ? */
+	AM_RANGE(0x29c000, 0x29c7ff) AM_READWRITE(MRA16_RAM, afega_vram_1_w) AM_BASE(&afega_vram_1)	/* Layer 1 */
+	AM_RANGE(0x3c0000, 0x3c7fff) AM_RAM								/* RAM */
+	AM_RANGE(0x3c8000, 0x3c8fff) AM_RAM AM_SHARE(1) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)	/* Sprites */
+	AM_RANGE(0x3c9000, 0x3cffff) AM_RAM	AM_SHARE(2) AM_BASE(&ram)	/* RAM */
+	AM_RANGE(0x3f8000, 0x3f8fff) AM_RAM AM_SHARE(1)					/* Sprites Mirror */
+	AM_RANGE(0x3f9000, 0x3fffff) AM_RAM	AM_SHARE(2)					/* RAM Mirror */
 ADDRESS_MAP_END
 
-// The high byte of the word written is the address to write to (byte offset), the low byte is data
+/**
+ * The high byte of the word written is the address to write to (byte offset), the low byte is data
+ */
 static WRITE16_HANDLER( twinactn_scroll0_w )
 {
 	int byte = ((data >> 8) & 3) ^ 2;
@@ -197,33 +183,26 @@ static WRITE16_HANDLER( twinactn_flipscreen_w )
 }
 
 static ADDRESS_MAP_START( twinactn, ADDRESS_SPACE_PROGRAM, 16 )
-//  ADDRESS_MAP_FLAGS( AMEF_ABITS(20) )
+/* ADDRESS_MAP_FLAGS( AMEF_ABITS(20) ) */
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
-	AM_RANGE(0x080000, 0x080001) AM_READ(input_port_0_word_r)		// Buttons
-	AM_RANGE(0x080002, 0x080003) AM_READ(input_port_1_word_r)		// P1 + P2
-	AM_RANGE(0x080004, 0x080005) AM_READ(input_port_2_word_r)		// 2 x DSW
+	AM_RANGE(0x080000, 0x080001) AM_READ(input_port_0_word_r)		/* Buttons */
+	AM_RANGE(0x080002, 0x080003) AM_READ(input_port_1_word_r)		/* P1 + P2 */
+	AM_RANGE(0x080004, 0x080005) AM_READ(input_port_2_word_r)		/* 2 x DSW */
 	AM_RANGE(0x080014, 0x080015) AM_WRITE(twinactn_flipscreen_w)
 	AM_RANGE(0x080016, 0x080017) AM_WRITE(MWA16_NOP)
-	AM_RANGE(0x08001e, 0x08001f) AM_WRITE(afega_soundlatch_w)		// To Sound CPU
-/**/AM_RANGE(0x088000, 0x0885ff) AM_READWRITE(MRA16_RAM, afega_palette_w) AM_BASE(&paletteram16) // Palette
-/**/AM_RANGE(0x08c000, 0x08c003) AM_RAM AM_WRITE(twinactn_scroll0_w) AM_BASE(&afega_scroll_0)	// Scroll
-/**/AM_RANGE(0x08c004, 0x08c007) AM_RAM AM_WRITE(twinactn_scroll1_w) AM_BASE(&afega_scroll_1)	//
-	AM_RANGE(0x08c008, 0x08c087) AM_WRITE(MWA16_RAM)				//
-/**/AM_RANGE(0x090000, 0x091fff) AM_READWRITE(MRA16_RAM, afega_vram_0_w) AM_BASE(&afega_vram_0)	// Layer 0
-/**/AM_RANGE(0x092000, 0x093fff) AM_RAM								// ?
-/**/AM_RANGE(0x09c000, 0x09c7ff) AM_READWRITE(MRA16_RAM, afega_vram_1_w) AM_BASE(&afega_vram_1)	// Layer 1
-	AM_RANGE(0x0f0000, 0x0f7fff) AM_RAM								// Work RAM
-	AM_RANGE(0x0f8000, 0x0f8fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)	// Sprites
-	AM_RANGE(0x0f9000, 0x0fffff) AM_RAM	AM_BASE(&ram)							// Work RAM
+	AM_RANGE(0x08001e, 0x08001f) AM_WRITE(afega_soundlatch_w)		/* To Sound CPU */
+/**/AM_RANGE(0x088000, 0x0885ff) AM_READWRITE(MRA16_RAM, afega_palette_w) AM_BASE(&paletteram16) /* Palette */
+/**/AM_RANGE(0x08c000, 0x08c003) AM_RAM AM_WRITE(twinactn_scroll0_w) AM_BASE(&afega_scroll_0)	/* Scroll */
+/**/AM_RANGE(0x08c004, 0x08c007) AM_RAM AM_WRITE(twinactn_scroll1_w) AM_BASE(&afega_scroll_1)
+	AM_RANGE(0x08c008, 0x08c087) AM_WRITE(MWA16_RAM)
+/**/AM_RANGE(0x090000, 0x091fff) AM_READWRITE(MRA16_RAM, afega_vram_0_w) AM_BASE(&afega_vram_0)	/* Layer 0 */
+/**/AM_RANGE(0x092000, 0x093fff) AM_RAM								/* ? */
+/**/AM_RANGE(0x09c000, 0x09c7ff) AM_READWRITE(MRA16_RAM, afega_vram_1_w) AM_BASE(&afega_vram_1)	/* Layer 1 */
+	AM_RANGE(0x0f0000, 0x0f7fff) AM_RAM								/* Work RAM */
+	AM_RANGE(0x0f8000, 0x0f8fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)	/* Sprites */
+	AM_RANGE(0x0f9000, 0x0fffff) AM_RAM	AM_BASE(&ram)							/* Work RAM */
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-
-                            Memory Maps - Sound CPU
-
-
-***************************************************************************/
 static WRITE8_HANDLER( spec2k_oki1_banking_w )
 {
  	if(data == 0xfe)
@@ -233,14 +212,14 @@ static WRITE8_HANDLER( spec2k_oki1_banking_w )
 }
 
 static ADDRESS_MAP_START( afega_sound_cpu, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0003, 0x0003) AM_WRITE(MWA8_NOP) // bug in sound prg?
-	AM_RANGE(0x0004, 0x0004) AM_WRITE(MWA8_NOP) // bug in sound prg?
+	AM_RANGE(0x0003, 0x0003) AM_WRITE(MWA8_NOP) /* bug in sound prg? */
+	AM_RANGE(0x0004, 0x0004) AM_WRITE(MWA8_NOP) /* bug in sound prg? */
 	AM_RANGE(0x0000, 0xefff) AM_ROM
-	AM_RANGE(0xf000, 0xf7ff) AM_RAM									// RAM
-	AM_RANGE(0xf800, 0xf800) AM_READ(soundlatch_r)					// From Main CPU
-	AM_RANGE(0xf808, 0xf808) AM_WRITE(YM2151_register_port_0_w)		// YM2151
-	AM_RANGE(0xf809, 0xf809) AM_READWRITE(YM2151_status_port_0_r, YM2151_data_port_0_w)	// YM2151
-	AM_RANGE(0xf80a, 0xf80a) AM_READWRITE(OKIM6295_status_0_r, OKIM6295_data_0_w)		// M6295
+	AM_RANGE(0xf000, 0xf7ff) AM_RAM									/* RAM */
+	AM_RANGE(0xf800, 0xf800) AM_READ(soundlatch_r)					/* From Main CPU */
+	AM_RANGE(0xf808, 0xf808) AM_WRITE(YM2151_register_port_0_w)		/* YM2151 */
+	AM_RANGE(0xf809, 0xf809) AM_READWRITE(YM2151_status_port_0_r, YM2151_data_port_0_w)	/* YM2151 */
+	AM_RANGE(0xf80a, 0xf80a) AM_READWRITE(OKIM6295_status_0_r, OKIM6295_data_0_w)		/* M6295 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( firehawk_sound_cpu, ADDRESS_SPACE_PROGRAM, 8 )
@@ -250,7 +229,7 @@ static ADDRESS_MAP_START( firehawk_sound_cpu, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xfff2, 0xfff2) AM_WRITE(spec2k_oki1_banking_w )
 	AM_RANGE(0xfff8, 0xfff8) AM_READWRITE(OKIM6295_status_1_r, OKIM6295_data_1_w)
 	AM_RANGE(0xfffa, 0xfffa) AM_READWRITE(OKIM6295_status_0_r, OKIM6295_data_0_w)
-	AM_RANGE(0xf800, 0xffff) AM_RAM // not used, only tested
+	AM_RANGE(0xf800, 0xffff) AM_RAM /* not used, only tested */
 ADDRESS_MAP_END
 
 
@@ -268,23 +247,11 @@ static ADDRESS_MAP_START( twinactn_sound_cpu, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0x87ff) AM_RAM
 	AM_RANGE(0x9000, 0x9000) AM_WRITE(twinactn_oki_bank_w)
 	AM_RANGE(0x9800, 0x9800) AM_READWRITE(OKIM6295_status_0_r, OKIM6295_data_0_w)
-	AM_RANGE(0xa000, 0xa000) AM_READ(soundlatch_r)		// From Main CPU
+	AM_RANGE(0xa000, 0xa000) AM_READ(soundlatch_r)		/* From Main CPU */
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
-
-/***************************************************************************
-                                Stagger I
-***************************************************************************/
-
 INPUT_PORTS_START( stagger1 )
-	PORT_START_TAG("IN0")	// $080000.w
+	PORT_START_TAG("IN0")	/* $080000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2    )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -295,7 +262,7 @@ INPUT_PORTS_START( stagger1 )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN1")	// $080002.w
+	PORT_START_TAG("IN1")	/* $080002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -313,7 +280,7 @@ INPUT_PORTS_START( stagger1 )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2")	// $080004.w
+	PORT_START_TAG("IN2")	/* $080004.w */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
@@ -361,7 +328,7 @@ INPUT_PORTS_END
 
 /* everything seems active high.. not low */
 INPUT_PORTS_START( redhawkb )
-	PORT_START_TAG("IN0")	// $080000.w
+	PORT_START_TAG("IN0")	/* $080000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_HIGH, IPT_COIN1    )
 	PORT_BIT(  0x0002, IP_ACTIVE_HIGH, IPT_COIN2    )
 	PORT_BIT(  0x0004, IP_ACTIVE_HIGH, IPT_SERVICE1 )
@@ -372,7 +339,7 @@ INPUT_PORTS_START( redhawkb )
 	PORT_BIT(  0x0080, IP_ACTIVE_HIGH, IPT_UNKNOWN  )
 	PORT_BIT(  0xff00, IP_ACTIVE_HIGH, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN1")	// $080002.w
+	PORT_START_TAG("IN1")	/* $080002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -390,8 +357,8 @@ INPUT_PORTS_START( redhawkb )
 	PORT_BIT(  0x4000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2")	// $080004.w  -- probably just redhawk but inverted
-	PORT_DIPNAME( 0x0001, 0x0000, DEF_STR( Unused ) )	// other sets, this is TEST MODE, but here it doesn't work
+	PORT_START_TAG("IN2")	/* $080004.w  -- probably just redhawk but inverted */
+	PORT_DIPNAME( 0x0001, 0x0000, DEF_STR( Unused ) )	/* other sets, this is TEST MODE, but here it doesn't work */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0002, 0x0000, DEF_STR( Demo_Sounds ) )
@@ -438,12 +405,8 @@ INPUT_PORTS_START( redhawkb )
 	PORT_DIPSETTING(      0x4000, DEF_STR( 1C_3C ) )
 INPUT_PORTS_END
 
-/***************************************************************************
-                              Guardian Storm
-***************************************************************************/
-
 INPUT_PORTS_START( grdnstrm )
-	PORT_START_TAG("IN0")	// $080000.w
+	PORT_START_TAG("IN0")	/* $080000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2    )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -454,7 +417,7 @@ INPUT_PORTS_START( grdnstrm )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN1")	// IN1 - $080002.w
+	PORT_START_TAG("IN1")	/* IN1 - $080002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -472,7 +435,7 @@ INPUT_PORTS_START( grdnstrm )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2")	// $080004.w
+	PORT_START_TAG("IN2")	/* $080004.w */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
@@ -520,7 +483,7 @@ INPUT_PORTS_START( grdnstrm )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( grdnstrk )
-	PORT_START_TAG("IN0")	// $080000.w
+	PORT_START_TAG("IN0")	/* $080000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2    )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -531,7 +494,7 @@ INPUT_PORTS_START( grdnstrk )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN1")	// IN1 - $080002.w
+	PORT_START_TAG("IN1")	/* IN1 - $080002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -549,7 +512,7 @@ INPUT_PORTS_START( grdnstrk )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2")	// $080004.w
+	PORT_START_TAG("IN2")	/* $080004.w */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
@@ -599,7 +562,7 @@ INPUT_PORTS_END
 /* Pop's Pop's */
 
 INPUT_PORTS_START( popspops )
-	PORT_START_TAG("IN0")	// $080000.w
+	PORT_START_TAG("IN0")	/* $080000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2    )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -610,7 +573,7 @@ INPUT_PORTS_START( popspops )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN1")	// IN1 - $080002.w
+	PORT_START_TAG("IN1")	/* IN1 - $080002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -629,12 +592,12 @@ INPUT_PORTS_START( popspops )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	/* the dips on this are a mess.. service mode doesn't seem to be 100% trustable */
-	PORT_START_TAG("IN2")	// $080004.w
+	PORT_START_TAG("IN2")	/* $080004.w */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0004, 0x0000, DEF_STR( Unknown ) ) // if ON it tells you the answers?!
+	PORT_DIPNAME( 0x0004, 0x0000, DEF_STR( Unknown ) ) /* if ON it tells you the answers?! */
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0008, 0x0008, DEF_STR( Unknown ) )
@@ -679,12 +642,8 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-                                Bubble 2000
-***************************************************************************/
-
 INPUT_PORTS_START( bubl2000 )
-	PORT_START_TAG("IN0")	// $080000.w
+	PORT_START_TAG("IN0")	/* $080000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2    )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -695,7 +654,7 @@ INPUT_PORTS_START( bubl2000 )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN1")	// $080002.w
+	PORT_START_TAG("IN1")	/* $080002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -713,7 +672,7 @@ INPUT_PORTS_START( bubl2000 )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2")	// $080004.w
+	PORT_START_TAG("IN2")	/* $080004.w */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -750,7 +709,7 @@ INPUT_PORTS_START( bubl2000 )
 	PORT_DIPSETTING(      0x0c00, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x1400, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x0400, DEF_STR( 1C_4C ) )
-//  PORT_DIPSETTING(      0x0000, "Disabled" )
+/* PORT_DIPSETTING(      0x0000, "Disabled" ) */
 	PORT_DIPNAME( 0xe000, 0xe000, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x8000, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x4000, DEF_STR( 3C_1C ) )
@@ -759,15 +718,11 @@ INPUT_PORTS_START( bubl2000 )
 	PORT_DIPSETTING(      0x6000, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0xa000, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x2000, DEF_STR( 1C_4C ) )
-//  PORT_DIPSETTING(      0x0000, "Disabled" )
+/* PORT_DIPSETTING(      0x0000, "Disabled" ) */
 INPUT_PORTS_END
 
-/***************************************************************************
-                                Mang Chi
-***************************************************************************/
-
 INPUT_PORTS_START( mangchi )
-	PORT_START_TAG("IN0")	// $080000.w
+	PORT_START_TAG("IN0")	/* $080000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2    )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -778,7 +733,7 @@ INPUT_PORTS_START( mangchi )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN1")	// $080002.w
+	PORT_START_TAG("IN1")	/* $080002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -796,7 +751,7 @@ INPUT_PORTS_START( mangchi )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2")	// $080004.w
+	PORT_START_TAG("IN2")	/* $080004.w */
     PORT_DIPNAME( 0x0001, 0x0001, "DSWS" )		/* Setting to on cuases screen issues, Flip Screen? or unfinished test mode? */
     PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
     PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -846,12 +801,8 @@ INPUT_PORTS_START( mangchi )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Fire Hawk
-***************************************************************************/
-
 INPUT_PORTS_START( firehawk )
-	PORT_START_TAG("IN0")	// $080000.w
+	PORT_START_TAG("IN0")	/* $080000.w */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -862,7 +813,7 @@ INPUT_PORTS_START( firehawk )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN1")	// $080002.w
+	PORT_START_TAG("IN1")	/* $080002.w */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -880,14 +831,14 @@ INPUT_PORTS_START( firehawk )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN2") 	// $080004.w
+	PORT_START_TAG("IN2") 	/* $080004.w */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x000e, 0x000e, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( Very_Easy) )
 	PORT_DIPSETTING(      0x0008, DEF_STR( Easy ) )
-//  PORT_DIPSETTING(      0x000a, DEF_STR( Easy ) )
+/* PORT_DIPSETTING(      0x000a, DEF_STR( Easy ) ) */
 	PORT_DIPSETTING(      0x000e, DEF_STR( Normal ) )
-//  PORT_DIPSETTING(      0x0000, DEF_STR( Hard ) )
+/* PORT_DIPSETTING(      0x0000, DEF_STR( Hard ) ) */
 	PORT_DIPSETTING(      0x0002, DEF_STR( Hard ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Hardest ) )
 	PORT_DIPSETTING(      0x000c, DEF_STR( Very_Hard ) )
@@ -906,8 +857,8 @@ INPUT_PORTS_START( firehawk )
 	PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0200, 0x0200, DEF_STR( Region ) )
-	PORT_DIPSETTING(      0x0200, DEF_STR( World ) )	// Fire Hawk
-	PORT_DIPSETTING(      0x0000, "China" )	// Huohu Chuanshuo
+	PORT_DIPSETTING(      0x0200, DEF_STR( World ) )	/* Fire Hawk */
+	PORT_DIPSETTING(      0x0000, "China" )	/* Huohu Chuanshuo */
 	PORT_DIPNAME( 0x0400, 0x0400, DEF_STR( Free_Play ) )
 	PORT_DIPSETTING(      0x0400, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -928,12 +879,8 @@ INPUT_PORTS_START( firehawk )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                             Spectrum 2000
-***************************************************************************/
-
 INPUT_PORTS_START( spec2k )
-	PORT_START_TAG("IN0")	// $080000.w
+	PORT_START_TAG("IN0")	/* $080000.w */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -944,7 +891,7 @@ INPUT_PORTS_START( spec2k )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN1")	// $080002.w
+	PORT_START_TAG("IN1")	/* $080002.w */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -962,7 +909,7 @@ INPUT_PORTS_START( spec2k )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN2") 	// $080004.w
+	PORT_START_TAG("IN2") 	/* $080004.w */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
@@ -1010,23 +957,19 @@ INPUT_PORTS_START( spec2k )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Twin Action
-***************************************************************************/
-
 INPUT_PORTS_START( twinactn )
-	PORT_START_TAG("IN0")	// $080000.w
+	PORT_START_TAG("IN0")	/* $080000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2    )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_START1   )
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_START2   )
-	PORT_SERVICE_NO_TOGGLE(0x0020, IP_ACTIVE_LOW   )	// Test in service mode
+	PORT_SERVICE_NO_TOGGLE(0x0020, IP_ACTIVE_LOW   )	/* Test in service mode */
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START_TAG("IN1")	// $080002.w
+	PORT_START_TAG("IN1")	/* $080002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -1034,7 +977,7 @@ INPUT_PORTS_START( twinactn )
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT(  0x0080, IP_ACTIVE_HIGH,IPT_UNKNOWN )	// Tested at boot
+	PORT_BIT(  0x0080, IP_ACTIVE_HIGH,IPT_UNKNOWN )	/* Tested at boot */
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
@@ -1042,9 +985,9 @@ INPUT_PORTS_START( twinactn )
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT(  0x8000, IP_ACTIVE_HIGH,IPT_UNKNOWN )	// Tested at boot
+	PORT_BIT(  0x8000, IP_ACTIVE_HIGH,IPT_UNKNOWN )	/* Tested at boot */
 
-	PORT_START_TAG("IN2")	// $080004.w
+	PORT_START_TAG("IN2")	/* $080004.w */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -1095,14 +1038,6 @@ INPUT_PORTS_START( twinactn )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-
-                            Graphics Layouts
-
-
-***************************************************************************/
-
 static const gfx_layout layout_8x8x4 =
 {
 	8,8,
@@ -1150,36 +1085,28 @@ static const gfx_layout layout_16x16x4_swapped =
 
 static const gfx_decode grdnstrm_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4,	256*1, 16 }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_16x16x8,	256*3, 16 }, // [1] Layer 0
-	{ REGION_GFX3, 0, &layout_8x8x4,	256*2, 16 }, // [2] Layer 1
+	{ REGION_GFX1, 0, &layout_16x16x4,	256*1, 16 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_16x16x8,	256*3, 16 }, /* [1] Layer 0 */
+	{ REGION_GFX3, 0, &layout_8x8x4,	256*2, 16 }, /* [2] Layer 1 */
 	{ -1 }
 };
 
 static const gfx_decode stagger1_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4,	256*1, 16 }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_16x16x4,	256*0, 16 }, // [1] Layer 0
-	{ REGION_GFX3, 0, &layout_8x8x4,	256*2, 16 }, // [2] Layer 1
+	{ REGION_GFX1, 0, &layout_16x16x4,	256*1, 16 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_16x16x4,	256*0, 16 }, /* [1] Layer 0 */
+	{ REGION_GFX3, 0, &layout_8x8x4,	256*2, 16 }, /* [2] Layer 1 */
 	{ -1 }
 };
 
 static const gfx_decode redhawkb_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4_swapped,	256*1, 16 }, // [0] Sprites
-	{ REGION_GFX2, 0, &layout_16x16x4_swapped,	256*0, 16 }, // [1] Layer 0
-	{ REGION_GFX3, 0, &layout_8x8x4,			256*2, 16 }, // [2] Layer 1
+	{ REGION_GFX1, 0, &layout_16x16x4_swapped,	256*1, 16 }, /* [0] Sprites */
+	{ REGION_GFX2, 0, &layout_16x16x4_swapped,	256*0, 16 }, /* [1] Layer 0 */
+	{ REGION_GFX3, 0, &layout_8x8x4,			256*2, 16 }, /* [2] Layer 1 */
 	{ -1 }
 };
 
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
 
 static void irq_handler(int irq)
 {
@@ -1420,16 +1347,9 @@ static MACHINE_DRIVER_START( twinactn )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-
-                                ROMs Loading
-
-
-***************************************************************************/
-
-/* Address lines scrambling */
-
+/**
+ * Address lines scrambling
+ */
 static void decryptcode( int a23, int a22, int a21, int a20, int a19, int a18, int a17, int a16, int a15, int a14, int a13, int a12,
 	int a11, int a10, int a9, int a8, int a7, int a6, int a5, int a4, int a3, int a2, int a1, int a0 )
 {
@@ -1450,18 +1370,16 @@ static void decryptcode( int a23, int a22, int a21, int a20, int a19, int a18, i
 	}
 }
 
-/***************************************************************************
-
-                                    Stagger I
-(AFEGA 1998)
-
-Parts:
-
-1 MC68HC000P10
-1 Z80
-2 Lattice ispLSI 1032E
-
-***************************************************************************/
+/*
+ *                                     Stagger I
+ * (AFEGA 1998)
+ *
+ * Parts:
+ *
+ * 1 MC68HC000P10
+ * 1 Z80
+ * 2 Lattice ispLSI 1032E
+ */
 
 
 static UINT16 *stagger1_mainram;
@@ -1602,35 +1520,31 @@ ROM_START( stagger1 )
 	ROM_LOAD( "4.bin", 0x00000, 0x80000, CRC(46463d36) SHA1(4265bc4d24ff64e39d9273965701c740d7e3fee0) )
 
 	ROM_REGION( 0x00100, REGION_GFX3, ROMREGION_DISPOSE | ROMREGION_ERASEFF )	/* Layer 1, 8x8x4 */
-	// Unused
+	/* Unused */
 
 	ROM_REGION( 0x40000, REGION_SOUND1, 0 )	/* Samples */
 	ROM_LOAD( "5", 0x00000, 0x40000, CRC(e911ce33) SHA1(a29c4dea98a22235122303325c63c15fadd3431d) )
 ROM_END
 
 
-/***************************************************************************
-
-                            Red Hawk (c)1997 Afega
-
-
-
-    6116         ym2145(?)  MSM6295   5    4MHz
-    1
-    Z80        pLSI1032    4
-                                      76C88
-       6116   76C256                  76C88
-       6116   76C256
-    2  76C256 76C256
-    3  76C256 76C256
-
-    68000-10        6116
-                    6116
-   SW1                             6
-   SW21                pLSI1032    7
-    12MHz
-
-***************************************************************************/
+/*
+ *                          Red Hawk (c)1997 Afega
+ *
+ *  6116         ym2145(?)  MSM6295   5    4MHz
+ *  1
+ *  Z80        pLSI1032    4
+ *                                    76C88
+ *     6116   76C256                  76C88
+ *     6116   76C256
+ *  2  76C256 76C256
+ *  3  76C256 76C256
+ *
+ *  68000-10        6116
+ *                  6116
+ * SW1                             6
+ * SW21                pLSI1032    7
+ *  12MHz
+ */
 
 ROM_START( redhawk )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -1648,7 +1562,7 @@ ROM_START( redhawk )
 	ROM_LOAD( "4", 0x000000, 0x080000, CRC(d6427b8a) SHA1(556de1b5ce29d1c3c54bb315dcaa4dd0848ca462) )
 
 	ROM_REGION( 0x00100, REGION_GFX3, ROMREGION_DISPOSE | ROMREGION_ERASEFF )	/* Layer 1, 8x8x4 */
-	// Unused
+	/* Unused */
 
 	ROM_REGION( 0x40000, REGION_SOUND1, 0 )	/* Samples */
 	ROM_LOAD( "5", 0x00000, 0x40000, CRC(e911ce33) SHA1(a29c4dea98a22235122303325c63c15fadd3431d) )
@@ -1681,35 +1595,33 @@ ROM_START( redhawkb )
 ROM_END
 
 
-/***************************************************************************
-
-                              Guardian Storm
-
-(C) Afega 1998
-
-CPU: 68HC000FN10 (68000, 68 pin PLCC)
-SND: Z84C000FEC (Z80, 44 pin PQFP), AD-65 (OKI M6295),
-     BS901 (YM2151, 24 pin DIP), BS901 (YM3012, 16 pin DIP)
-OSC: 12.000MHz (near 68000), 4.000MHz (Near Z84000)
-RAM: LH52B256 x 8, 6116 x 7
-DIPS: 2 x 8 position
-
-Other Chips: AFEGA AFI-GFSK (68 pin PLCC, located next to 68000)
-             AFEGA AFI-GFLK (208 pin PQFP)
-
-ROMS:
-GST-01.U92   27C512, \
-GST-02.U95   27C2000  > Sound Related, all located near Z80
-GST-03.U4    27C512  /
-
-GST-04.112   27C2000 \
-GST-05.107   27C2000  /Main Program
-
-GST-06.C13   read as 27C160  label = AF1-SP (Sprites?)
-GST-07.C08   read as 27C160  label = AF1=B2 (Backgrounds?)
-GST-08.C03   read as 27C160  label = AF1=B1 (Backgrounds?)
-
-***************************************************************************/
+/*
+ *                               Guardian Storm
+ *
+ * (C) Afega 1998
+ *
+ * CPU: 68HC000FN10 (68000, 68 pin PLCC)
+ * SND: Z84C000FEC (Z80, 44 pin PQFP), AD-65 (OKI M6295),
+ *      BS901 (YM2151, 24 pin DIP), BS901 (YM3012, 16 pin DIP)
+ * OSC: 12.000MHz (near 68000), 4.000MHz (Near Z84000)
+ * RAM: LH52B256 x 8, 6116 x 7
+ * DIPS: 2 x 8 position
+ *
+ * Other Chips: AFEGA AFI-GFSK (68 pin PLCC, located next to 68000)
+ *              AFEGA AFI-GFLK (208 pin PQFP)
+ *
+ * ROMS:
+ * GST-01.U92   27C512, \
+ * GST-02.U95   27C2000  > Sound Related, all located near Z80
+ * GST-03.U4    27C512  /
+ *
+ * GST-04.112   27C2000 \
+ * GST-05.107   27C2000  /Main Program
+ *
+ * GST-06.C13   read as 27C160  label = AF1-SP (Sprites?)
+ * GST-07.C08   read as 27C160  label = AF1=B2 (Backgrounds?)
+ * GST-08.C03   read as 27C160  label = AF1=B1 (Backgrounds?)
+ */
 
 ROM_START( grdnstrm )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -1763,23 +1675,21 @@ static DRIVER_INIT( grdnstrm )
 /* Pop's Pop's */
 
 /*
-
-Pop's Pop's by Afega (1999)
-
-The pcb might be missing an eprom in a socket
-  --- i just think it uses a generic PCB but no sprites in this case,.
-
-1x 68k
-1x z80
-1x Ad65 (oki 6295)
-1x OSC 12mhz (near 68k)
-1x OSC 4mhz (near z80)
-1x ym2151
-1x Afega AF1-CFLK custom chip Smt
-1x Afega AF1-CF5K custom chip socketed
-2x dipswitch banks
-
-*/
+ * Pop's Pop's by Afega (1999)
+ *
+ * The pcb might be missing an eprom in a socket
+ *   --- i just think it uses a generic PCB but no sprites in this case,.
+ *
+ * 1x 68k
+ * 1x z80
+ * 1x Ad65 (oki 6295)
+ * 1x OSC 12mhz (near 68k)
+ * 1x OSC 4mhz (near z80)
+ * 1x ym2151
+ * 1x Afega AF1-CFLK custom chip Smt
+ * 1x Afega AF1-CF5K custom chip socketed
+ * 2x dipswitch banks
+ */
 
 ROM_START( popspops )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -1804,20 +1714,20 @@ ROM_START( popspops )
 ROM_END
 
 /*
-Mang-chi by Afega
-
-1x osc 4mhz
-1x osc 12mhz
-1x tmp68hc0000p-10
-1x z80c006
-1x AD65 (MSM6295)
-1x CY5001 (YM2151 rebadged)
-2x dipswitch
-1x fpga
-1x smd ASIC not marked
-
-Dumped by Corrado Tomaselli
-*/
+ * Mang-chi by Afega
+ *
+ * 1x osc 4mhz
+ * 1x osc 12mhz
+ * 1x tmp68hc0000p-10
+ * 1x z80c006
+ * 1x AD65 (MSM6295)
+ * 1x CY5001 (YM2151 rebadged)
+ * 2x dipswitch
+ * 1x fpga
+ * 1x smd ASIC not marked
+ *
+ * Dumped by Corrado Tomaselli
+ */
 
 ROM_START( mangchi )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -1841,45 +1751,39 @@ ROM_START( mangchi )
 	ROM_LOAD( "afega2.u95", 0x00000, 0x40000, CRC(78c8c1f9) SHA1(eee0d03164a0ac0ddc5186ab56090320e9d33aa7) )
 ROM_END
 
-/***************************************************************************
-
-                            Bubble 2000 (c)1998 Tuning
-
-Bubble 2000
-Tuning, 1998
-
-CPU   : TMP68HC000P-10 (68000)
-SOUND : Z840006 (Z80, 44 pin QFP), YM2151, OKI M6295
-OSC   : 4.000MHZ, 12.000MHz
-DIPSW : 8 position (x2)
-RAM   : 6116 (x5, gfx related?) 6116 (x1, sound program ram), 6116 (x1, near rom3)
-        64256 (x4, gfx related?), 62256 (x2, main program ram), 6264 (x2, gfx related?)
-PALs/PROMs: None
-Custom: Unknown 208 pin QFP labelled LTC2 (Graphics generator)
-        Unknown 68 pin PLCC labelled LTC1 (?, near rom 2 and rom 3)
-ROMs  :
-
-Filename    Type        Possible Use
-----------------------------------------------
-rom01.92    27C512      Sound Program
-rom02.95    27C020      Oki Samples
-rom03.4     27C512      ? (located near rom 1 and 2 and near LTC1)
-rom04.1     27C040   \
-rom05.3     27C040    |
-rom06.6     27C040    |
-rom07.9     27C040    | Gfx
-rom08.11    27C040    |
-rom09.14    27C040    |
-rom12.2     27C040    |
-rom13.7     27C040   /
-
-rom10.112   27C040   \  Main Program
-rom11.107   27C040   /
-
-
-
-
-***************************************************************************/
+/*
+ *                             Bubble 2000 (c)1998 Tuning
+ *
+ * Bubble 2000
+ * Tuning, 1998
+ *
+ * CPU   : TMP68HC000P-10 (68000)
+ * SOUND : Z840006 (Z80, 44 pin QFP), YM2151, OKI M6295
+ * OSC   : 4.000MHZ, 12.000MHz
+ * DIPSW : 8 position (x2)
+ * RAM   : 6116 (x5, gfx related?) 6116 (x1, sound program ram), 6116 (x1, near rom3)
+ *         64256 (x4, gfx related?), 62256 (x2, main program ram), 6264 (x2, gfx related?)
+ * PALs/PROMs: None
+ * Custom: Unknown 208 pin QFP labelled LTC2 (Graphics generator)
+ *         Unknown 68 pin PLCC labelled LTC1 (?, near rom 2 and rom 3)
+ * ROMs  :
+ *
+ * Filename    Type        Possible Use
+ * rom01.92    27C512      Sound Program
+ * rom02.95    27C020      Oki Samples
+ * rom03.4     27C512      ? (located near rom 1 and 2 and near LTC1)
+ * rom04.1     27C040   \
+ * rom05.3     27C040    |
+ * rom06.6     27C040    |
+ * rom07.9     27C040    | Gfx
+ * rom08.11    27C040    |
+ * rom09.14    27C040    |
+ * rom12.2     27C040    |
+ * rom13.7     27C040   /
+ *
+ * rom10.112   27C040   \  Main Program
+ * rom11.107   27C040   /
+ */
 
 ROM_START( bubl2000 )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -1910,72 +1814,69 @@ ROM_END
 
 
 /*
-
-Hot Bubble
-Afega, 1998
-
-PCB Layout
-----------
-
-Bottom Board
-
-|------------------------------------------|
-| BS902  BS901   Z80                  4MHz |
-|                                          |
-|        6116    6295                      |
-|                                   62256  |
-|      6116                         62256  |
-|      6116                                |
-|J           6116           |------------| |
-|A           6116           |   68000    | |
-|M                          |------------| |
-|M  DSW2   6264                            |
-|A         6264                            |
-|                                          |
-|         |-------|                        |
-|         |       |                        |
-|         |       |                        |
-| DSW1    |       |     62256   62256      |
-|         |-------|                        |
-|              6116     62256   62256      |
-|12MHz         6116                        |
-|------------------------------------------|
-Notes:
-      68000 - running at 12.000MHz
-      Z80   - running at 4.000MHz
-      62256 - 32K x8 SRAM
-      6264  - 8K x8 SRAM
-      6116  - 2K x8 SRAM
-      BS901 - YM2151, running at 4.000MHz
-      BS902 - YM3012
-      6295  - OKI MSM6295 running at 1.000MHz [4/4], sample rate = 1000000 / 132
-      *     - Unknown QFP208
-      VSync - 56.2Hz (measured on 68000 IPL1)
-
-Top Board
-
-|---------------------------|
-|                           |
-|   S1     S2        T1     |
-|                           |
-|   CR5    CR7       C1     |
-|                           |
-|   CR6   +CR8       C2     |
-|                           |
-|          BR1       BR3    |
-|                           |
-|         +BR2      +BR4    |
-|                           |
-|  CR1     CR3     |------| |
-|                  |  *   | |
-|  CR2    +CR4     |      | |
-|                  |------| |
-|---------------------------|
-Notes:
-      * - Unknown PLCC68 IC
-      + - Not populated
-
-*/
+ * Hot Bubble
+ * Afega, 1998
+ *
+ * PCB Layout
+ *
+ * Bottom Board
+ *
+ * |------------------------------------------|
+ * | BS902  BS901   Z80                  4MHz |
+ * |                                          |
+ * |        6116    6295                      |
+ * |                                   62256  |
+ * |      6116                         62256  |
+ * |      6116                                |
+ * |J           6116           |------------| |
+ * |A           6116           |   68000    | |
+ * |M                          |------------| |
+ * |M  DSW2   6264                            |
+ * |A         6264                            |
+ * |                                          |
+ * |         |-------|                        |
+ * |         |       |                        |
+ * |         |       |                        |
+ * | DSW1    |       |     62256   62256      |
+ * |         |-------|                        |
+ * |              6116     62256   62256      |
+ * |12MHz         6116                        |
+ * |------------------------------------------|
+ * Notes:
+ *       68000 - running at 12.000MHz
+ *       Z80   - running at 4.000MHz
+ *       62256 - 32K x8 SRAM
+ *       6264  - 8K x8 SRAM
+ *       6116  - 2K x8 SRAM
+ *       BS901 - YM2151, running at 4.000MHz
+ *       BS902 - YM3012
+ *       6295  - OKI MSM6295 running at 1.000MHz [4/4], sample rate = 1000000 / 132
+ *       *     - Unknown QFP208
+ *       VSync - 56.2Hz (measured on 68000 IPL1)
+ *
+ * Top Board
+ *
+ * |---------------------------|
+ * |                           |
+ * |   S1     S2        T1     |
+ * |                           |
+ * |   CR5    CR7       C1     |
+ * |                           |
+ * |   CR6   +CR8       C2     |
+ * |                           |
+ * |          BR1       BR3    |
+ * |                           |
+ * |         +BR2      +BR4    |
+ * |                           |
+ * |  CR1     CR3     |------| |
+ * |                  |  *   | |
+ * |  CR2    +CR4     |      | |
+ * |                  |------| |
+ * |---------------------------|
+ * Notes:
+ *       * - Unknown PLCC68 IC
+ *       + - Not populated
+ */
 
 ROM_START( hotbubl )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -2011,46 +1912,41 @@ static DRIVER_INIT( bubl2000 )
 }
 
 /*
-
-Fire Hawk - ESD
----------------
-
-- To enter test mode, hold on button 1 at boot up
-
-
-PCB Layout
-----------
-
-ESD-PROT-002
-|------------------------------------------------|
-|      FHAWK_S1.U40   FHAWK_S2.U36               |
-|      6116     6295  FHAWK_S3.U41               |
-|               6295                 FHAWK_G1.UC6|
-|    PAL   Z80                       FHAWK_G2.UC5|
-|    4MHz                             |--------| |
-|                                     | ACTEL  | |
-|J   6116             62256           |A54SX16A| |
-|A   6116             62256           |        | |
-|M                                    |(QFP208)| |
-|M                                    |--------| |
-|A     DSW1              FHAWK_G3.UC2            |
-|      DSW2                           |--------| |
-|      DSW3                           | ACTEL  | |
-|                     6116            |A54SX16A| |
-|                     6116            |        | |
-|      62256                          |(QFP208)| |
-| FHAWK_P1.U59                        |--------| |
-| FHAWK_P2.U60  PAL                  62256  62256|
-|                                                |
-|12MHz 62256   68000                 62256  62256|
-|------------------------------------------------|
-Notes:
-      68000 clock: 12.000MHz
-        Z80 clock: 4.000MHz
-      6295 clocks: 1.000MHz (both), sample rate = 1000000 / 132 (both)
-            VSync: 56Hz
-
-*/
+ * Fire Hawk - ESD
+ *
+ * - To enter test mode, hold on button 1 at boot up
+ *
+ * PCB Layout
+ *
+ * ESD-PROT-002
+ * |------------------------------------------------|
+ * |      FHAWK_S1.U40   FHAWK_S2.U36               |
+ * |      6116     6295  FHAWK_S3.U41               |
+ * |               6295                 FHAWK_G1.UC6|
+ * |    PAL   Z80                       FHAWK_G2.UC5|
+ * |    4MHz                             |--------| |
+ * |                                     | ACTEL  | |
+ * |J   6116             62256           |A54SX16A| |
+ * |A   6116             62256           |        | |
+ * |M                                    |(QFP208)| |
+ * |M                                    |--------| |
+ * |A     DSW1              FHAWK_G3.UC2            |
+ * |      DSW2                           |--------| |
+ * |      DSW3                           | ACTEL  | |
+ * |                     6116            |A54SX16A| |
+ * |                     6116            |        | |
+ * |      62256                          |(QFP208)| |
+ * | FHAWK_P1.U59                        |--------| |
+ * | FHAWK_P2.U60  PAL                  62256  62256|
+ * |                                                |
+ * |12MHz 62256   68000                 62256  62256|
+ * |------------------------------------------------|
+ * Notes:
+ *       68000 clock: 12.000MHz
+ *         Z80 clock: 4.000MHz
+ *       6295 clocks: 1.000MHz (both), sample rate = 1000000 / 132 (both)
+ *             VSync: 56Hz
+ */
 
 ROM_START( firehawk )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 68000 Code */
@@ -2068,7 +1964,7 @@ ROM_START( firehawk )
 	ROM_LOAD( "fhawk_g2.uc5", 0x200000, 0x200000, CRC(d11bfa20) SHA1(15142004ab49f7f1e666098211dff0835c61df8d) )
 
 	ROM_REGION( 0x00100, REGION_GFX3, ROMREGION_DISPOSE | ROMREGION_ERASEFF )	/* Layer 1, 8x8x4 */
-	// Unused
+	/* Unused */
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 ) /* Samples */
 	ROM_LOAD( "fhawk_s2.u36", 0x00000, 0x40000, CRC(d16aaaad) SHA1(96ca173ca433164ed0ae51b41b42343bd3cfb5fe) )
@@ -2078,27 +1974,25 @@ ROM_START( firehawk )
 ROM_END
 
 /*
-
-CPU
-1x unknown custom chip
-1x FPGA
-1x oscillator 4.000MHz
-1x oscillator 12.000MHz
-2x AD-65
-
-ROMs
-1x TMS27C512 (1)
-1x MX27C4000 (3)
-2x TMS27C010A (2,4)
-2x TMS27C020 (5,6)
-3x MX29F1610ML (uc1,uc2,uc3)
-
-Note
-1x JAMMA connector
-1x trimmer (volume)
-2x8 dip switches
-
-*/
+ * CPU
+ * 1x unknown custom chip
+ * 1x FPGA
+ * 1x oscillator 4.000MHz
+ * 1x oscillator 12.000MHz
+ * 2x AD-65
+ *
+ * ROMs
+ * 1x TMS27C512 (1)
+ * 1x MX27C4000 (3)
+ * 2x TMS27C010A (2,4)
+ * 2x TMS27C020 (5,6)
+ * 3x MX29F1610ML (uc1,uc2,uc3)
+ *
+ * Note
+ * 1x JAMMA connector
+ * 1x trimmer (volume)
+ * 2x8 dip switches
+ */
 
 ROM_START( spec2k )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )	/* 68000 Code */
@@ -2161,25 +2055,25 @@ static DRIVER_INIT( spec2k )
 }
 
 /*
-    1995, Afega
-
-    1x TMP68000P-10 (main)
-    1x GOLDSTAR Z8400A (sound)
-    1x AD-65 (equivalent to OKI6295)
-    1x LATTICE pLSI 1032 60LJ A428A48
-    1x oscillator 8.000MHz
-    1x oscillator 12.000MHz
-
-    1x 27256 (SU6)
-    1x 27C010 (SU12)
-    1x 27C020 (SU13)
-    2x 27c4001 (UB11, UB13)
-    3x 27C010 (UJ11, UJ12, UJ13)
-    1x 27C4001 (UI20)
-
-    1x JAMMA edge connector
-    1x trimmer (volume)
-*/
+ * 1995, Afega
+ *
+ * 1x TMP68000P-10 (main)
+ * 1x GOLDSTAR Z8400A (sound)
+ * 1x AD-65 (equivalent to OKI6295)
+ * 1x LATTICE pLSI 1032 60LJ A428A48
+ * 1x oscillator 8.000MHz
+ * 1x oscillator 12.000MHz
+ *
+ * 1x 27256 (SU6)
+ * 1x 27C010 (SU12)
+ * 1x 27C020 (SU13)
+ * 2x 27c4001 (UB11, UB13)
+ * 3x 27C010 (UJ11, UJ12, UJ13)
+ * 1x 27C4001 (UI20)
+ *
+ * 1x JAMMA edge connector
+ * 1x trimmer (volume)
+ */
 
 ROM_START( twinactn )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -2187,7 +2081,7 @@ ROM_START( twinactn )
 	ROM_LOAD16_BYTE( "afega.uj12", 0x00001, 0x20000, CRC(fe8cff9c) SHA1(a1a04deff9e2cb54c69601898cf4e5133c2bc437) )
 
 	ROM_REGION( 0x8000, REGION_CPU2, 0 )		/* Z80 Code */
-	ROM_LOAD( "afega.su6", 0x0000, 0x8000, CRC(3a52dc88) SHA1(87941987d34d93df6df9ff33ccfbd1f5d4a39c51) )	// 1111xxxxxxxxxxx = 0x00
+	ROM_LOAD( "afega.su6", 0x0000, 0x8000, CRC(3a52dc88) SHA1(87941987d34d93df6df9ff33ccfbd1f5d4a39c51) )	/* 1111xxxxxxxxxxx = 0x00 */
 
 	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE )	/* Sprites, 16x16x4 */
 	ROM_LOAD16_BYTE( "afega.ub11", 0x00000, 0x80000, CRC(287f20d8) SHA1(11faa36b97593c0b5cee70343750ae1ecd2f5b71) )
@@ -2227,26 +2121,20 @@ static DRIVER_INIT( twinactn )
 {
 	UINT16 *rom = (UINT16 *)memory_region(REGION_CPU1);
 
-	// these are the patches for mustang from nmk16.c modified for twinactn
-	// we need to figure out how this _really_ works
-	rom[0x85c/2] = 0x4e71; // same as mustang
-	rom[0x85e/2] = 0x4e71; // same as mustang
-	rom[0x860/2] = 0x4e71; // same as mustang
-	rom[0x8c0/2] = 0x0300; // same as mustang
-	rom[0xbee/2] = 0x0300; // offset shifted..
-	rom[0x30c0/2] = 0x0300; // offset shifted..
+	/*
+	 * these are the patches for mustang from nmk16.c modified for twinactn
+	 * we need to figure out how this _really_ works
+	 */
+	rom[0x85c/2] = 0x4e71; /* same as mustang */
+	rom[0x85e/2] = 0x4e71; /* same as mustang */
+	rom[0x860/2] = 0x4e71; /* same as mustang */
+	rom[0x8c0/2] = 0x0300; /* same as mustang */
+	rom[0xbee/2] = 0x0300; /* offset shifted.. */
+	rom[0x30c0/2] = 0x0300; /* offset shifted.. */
 
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xf902a, 0xf902b, 0, 0, test_2a_mustang_w );
 }
 
-
-/***************************************************************************
-
-
-                                Game Drivers
-
-
-***************************************************************************/
 
 GAME( 1995, twinactn, 0,        twinactn, twinactn, twinactn, ROT0,               "Afega",                             "Twin Action",                                                  0 )
 GAME( 1998, stagger1, 0,        stagger1_working, stagger1, 0,        ROT270,             "Afega",                             "Stagger I (Japan)",                                            0 )
@@ -2254,8 +2142,8 @@ GAME( 1997, redhawk,  stagger1, stagger1_working, stagger1, redhawk,  ROT270,   
 GAME( 1997, redhawkb, stagger1, redhawkb, redhawkb, 0,        ROT0,               "bootleg (Vince)",                   "Red Hawk (horizontal, bootleg)",                               0 )
 GAME( 1998, grdnstrm, 0,        grdnstrm, grdnstrm, 0,        ORIENTATION_FLIP_Y, "Afega (Apples Industries license)", "Guardian Storm (horizontal, not encrypted)",                    0 )
 GAME( 1998, grdnstrmk,grdnstrm, grdnstrmk,grdnstrk, grdnstrm, ROT270,             "Afega",                             "Jeon Sin - Guardian Storm (Korea)",                            0 )
-GAME( 1998, bubl2000, 0,        bubl2000, bubl2000, bubl2000, ROT0,               "Afega (Tuning license)",            "Bubble 2000",                                                  0 ) // on a tuning board
-GAME( 1998, hotbubl,  bubl2000, bubl2000, bubl2000, bubl2000, ROT0,               "Afega (Pandora license)",           "Hot Bubble (Korea, with adult pictures)",                      0 ) // on an afega board ..
+GAME( 1998, bubl2000, 0,        bubl2000, bubl2000, bubl2000, ROT0,               "Afega (Tuning license)",            "Bubble 2000",                                                  0 ) /* on a tuning board */
+GAME( 1998, hotbubl,  bubl2000, bubl2000, bubl2000, bubl2000, ROT0,               "Afega (Pandora license)",           "Hot Bubble (Korea, with adult pictures)",                      0 ) /* on an afega board .. */
 GAME( 1999, popspops, 0,        popspops, popspops, grdnstrm, ROT0,               "Afega",                             "Pop's Pop's",                                                  0 )
 GAME( 2000, mangchi,  0,        bubl2000, mangchi,  bubl2000, ROT0,               "Afega",                             "Mang-Chi",                                                     0 )
 GAME( 2000, spec2k,   0,        spec2k,   spec2k,   spec2k,   ROT270,             "Yona Tech",                         "Spectrum 2000 (vertical, Korea)",                              GAME_IMPERFECT_GRAPHICS )

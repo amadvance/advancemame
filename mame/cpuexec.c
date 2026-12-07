@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    cpuexec.c
-
-    Core multi-CPU execution engine.
-
-***************************************************************************/
+/*
+ * Core multi-CPU execution engine.
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -20,12 +16,6 @@
 
 
 
-/*************************************
- *
- *  Debug logging
- *
- *************************************/
-
 #define VERBOSE 0
 
 #if VERBOSE
@@ -35,12 +25,6 @@
 #endif
 
 
-
-/*************************************
- *
- *  Macros to help verify active CPU
- *
- *************************************/
 
 #define VERIFY_ACTIVECPU(name) \
 	int activecpu = cpu_getactivecpu(); \
@@ -55,12 +39,6 @@
 
 
 
-/*************************************
- *
- *  Triggers for the timer system
- *
- *************************************/
-
 enum
 {
 	TRIGGER_TIMESLICE 	= -1000,
@@ -70,12 +48,6 @@ enum
 };
 
 
-
-/*************************************
- *
- *  Internal CPU info structure
- *
- *************************************/
 
 typedef struct _cpuexec_data cpuexec_data;
 struct _cpuexec_data
@@ -106,12 +78,6 @@ struct _cpuexec_data
 
 
 
-/*************************************
- *
- *  General CPU variables
- *
- *************************************/
-
 static cpuexec_data cpu[MAX_CPU];
 
 static UINT8 vblank;
@@ -123,10 +89,12 @@ static int cycles_stolen;
 
 
 
-/* Approximate time-to-cycle conversion using a cached long double
+/*
+ * Approximate time-to-cycle conversion using a cached long double
  * reciprocal. There is deliberately no integer quotient correction, so
  * rounding can move values near a cycle boundary to the adjacent cycle.
- * Recompute the reciprocal whenever the CPU period changes. */
+ * Recompute the reciprocal whenever the CPU period changes.
+ */
 static struct
 {
 	subseconds_t divisor;
@@ -152,19 +120,15 @@ INLINE int cpu_time_to_cycles(int cpunum, mame_time time)
 
 INLINE mame_time cpu_time_in_cycles(int cycles, int cpunum)
 {
-	/* Almost every scheduler slice is shorter than one second. Preserve
-	 * the original macro's unsigned division for longer/negative counts. */
+	/*
+	 * Almost every scheduler slice is shorter than one second. Preserve
+	 * the original macro's unsigned division for longer/negative counts.
+	 */
 	if ((UINT32)cycles < cycles_per_second[cpunum])
 		return make_mame_time(0, (subseconds_t)cycles * subseconds_per_cycle[cpunum]);
 	return MAME_TIME_IN_CYCLES(cycles, cpunum);
 }
 
-
-/*************************************
- *
- *  Timer variables
- *
- *************************************/
 
 static mame_timer *vblank_timer;
 static INT32 vblank_countdown;
@@ -189,12 +153,6 @@ static mame_timer *watchdog_timer;
 
 
 
-/*************************************
- *
- *  Static prototypes
- *
- *************************************/
-
 static void cpuexec_exit(void);
 static void cpuexec_reset(void);
 static void init_refresh_timer(void);
@@ -208,12 +166,6 @@ static void watchdog_setup(int alloc_new);
 
 
 
-/*************************************
- *
- *  Watchdog Flags
- *
- *************************************/
-
 #define WATCHDOG_IS_STARTED_DISABLED	-1
 #define WATCHDOG_IS_DISABLED			-2
 #define WATCHDOG_IS_TIMER_BASED			-3
@@ -223,12 +175,9 @@ static void watchdog_setup(int alloc_new);
 
 
 
-/*************************************
- *
- *  Initialize all the CPUs
- *
- *************************************/
-
+/**
+ * Initialize all the CPUs
+ */
 int cpuexec_init(void)
 {
 	int cpunum;
@@ -311,12 +260,6 @@ int cpuexec_init(void)
 
 
 
-/*************************************
- *
- *  Prepare the system for execution
- *
- *************************************/
-
 static void cpuexec_reset(void)
 {
 	int cpunum;
@@ -353,12 +296,6 @@ static void cpuexec_reset(void)
 
 
 
-/*************************************
- *
- *  Deinitialize all the CPUs
- *
- *************************************/
-
 static void cpuexec_exit(void)
 {
 	int cpunum;
@@ -372,12 +309,6 @@ static void cpuexec_exit(void)
 
 
 
-/*************************************
- *
- *  Watchdog timer callback
- *
- *************************************/
-
 static void watchdog_callback(int param)
 {
 	logerror("reset caused by the (time) watchdog\n");
@@ -385,12 +316,6 @@ static void watchdog_callback(int param)
 }
 
 
-
-/*************************************
- *
- *  Watchdog setup routine
- *
- *************************************/
 
 static void watchdog_setup(int alloc_new)
 {
@@ -411,34 +336,30 @@ static void watchdog_setup(int alloc_new)
 		}
 		else if (watchdog_counter == WATCHDOG_IS_INVALID)
 		{
-			/* The watchdog was not initialized in the MACHINE_DRIVER,
-             * so we will start with it disabled.
-             */
+			/*
+			 * The watchdog was not initialized in the MACHINE_DRIVER,
+			 * so we will start with it disabled.
+			 */
 			watchdog_counter = WATCHDOG_IS_STARTED_DISABLED;
 		}
 		else
 		{
-			/* The watchdog was not initialized in the MACHINE_DRIVER.
-             * But it has been manually started, so we will default to
-             * using a vblank watchdog.  We will set up a default time
-             * of 3 times the refresh rate.  Which is 3 seconds @ 60Hz
-             * refresh.
-
-             * The 3 seconds delay is targeted at qzshowby, which otherwise
-             * would reset at the start of a game.
-             */
+			/*
+			 * The watchdog was not initialized in the MACHINE_DRIVER.
+			 * But it has been manually started, so we will default to
+			 * using a vblank watchdog.  We will set up a default time
+			 * of 3 times the refresh rate.  Which is 3 seconds @ 60Hz
+			 * refresh.
+			 *
+			 * The 3 seconds delay is targeted at qzshowby, which otherwise
+			 * would reset at the start of a game.
+			 */
 			watchdog_counter = 3 * Machine->refresh_rate;
 		}
 	}
 }
 
 
-
-/*************************************
- *
- *  Watchdog reset
- *
- *************************************/
 
 void watchdog_reset(void)
 {
@@ -460,22 +381,18 @@ void watchdog_reset(void)
 
 
 
-/*************************************
- *
- *  Watchdog enable/disable
- *
- *************************************/
-
 void watchdog_enable(int enable)
 {
 	if (!enable)
 	{
-		// Disable all timers
+		/* Disable all timers */
 		watchdog_counter = WATCHDOG_IS_DISABLED;
 	}
 	else
-	// Setup only on change from disable to enable.
-	// Do not setup if watchdog is disabled from machine init.
+	/*
+	 * Setup only on change from disable to enable.
+	 * Do not setup if watchdog is disabled from machine init.
+	 */
 	if (watchdog_counter == WATCHDOG_IS_DISABLED)
 	{
 		watchdog_counter = WATCHDOG_IS_BEING_STARTED;
@@ -486,19 +403,18 @@ void watchdog_enable(int enable)
 
 
 
-/*************************************
- *
- *  Execute all the CPUs for one
- *  timeslice
- *
- *************************************/
-
+/**
+ * Execute all the CPUs for one
+ * timeslice
+ */
 void cpuexec_timeslice(void)
 {
 	mame_time target = mame_timer_next_fire_time();
 	mame_time base = mame_timer_get_time();
-	/* CPU topology is fixed while the machine runs. Reuse the CPU
-	 * interface's count instead of walking the driver in each pass. */
+	/*
+	 * CPU topology is fixed while the machine runs. Reuse the CPU
+	 * interface's count instead of walking the driver in each pass.
+	 */
 	const int total_cpus = cpu_gettotalcpu();
 	int cpunum, ran;
 
@@ -593,13 +509,10 @@ void cpuexec_timeslice(void)
 
 
 
-/*************************************
- *
- *  Abort the timeslice for the
- *  active CPU
- *
- *************************************/
-
+/**
+ * Abort the timeslice for the
+ * active CPU
+ */
 void activecpu_abort_timeslice(void)
 {
 	int current_icount;
@@ -616,14 +529,11 @@ void activecpu_abort_timeslice(void)
 
 
 
-/*************************************
- *
- *  Return the current local time for
- *  a CPU, relative to the current
- *  timeslice
- *
- *************************************/
-
+/**
+ * Return the current local time for
+ * a CPU, relative to the current
+ * timeslice
+ */
 mame_time cpunum_get_localtime(int cpunum)
 {
 	mame_time result;
@@ -642,13 +552,10 @@ mame_time cpunum_get_localtime(int cpunum)
 
 
 
-/*************************************
- *
- *  Set a suspend reason for the
- *  given CPU
- *
- *************************************/
-
+/**
+ * Set a suspend reason for the
+ * given CPU
+ */
 void cpunum_suspend(int cpunum, int reason, int eatcycles)
 {
 	VERIFY_CPUNUM(cpunum_suspend);
@@ -663,13 +570,10 @@ void cpunum_suspend(int cpunum, int reason, int eatcycles)
 
 
 
-/*************************************
- *
- *  Clear a suspend reason for a
- *  given CPU
- *
- *************************************/
-
+/**
+ * Clear a suspend reason for a
+ * given CPU
+ */
 void cpunum_resume(int cpunum, int reason)
 {
 	VERIFY_CPUNUM(cpunum_resume);
@@ -683,13 +587,10 @@ void cpunum_resume(int cpunum, int reason)
 
 
 
-/*************************************
- *
- *  Return true if a given CPU is
- *  suspended
- *
- *************************************/
-
+/**
+ * Return true if a given CPU is
+ * suspended
+ */
 int cpunum_is_suspended(int cpunum, int reason)
 {
 	VERIFY_CPUNUM(cpunum_suspend);
@@ -698,12 +599,6 @@ int cpunum_is_suspended(int cpunum, int reason)
 
 
 
-/*************************************
- *
- *  Gets the current CPU's clock speed
- *
- *************************************/
-
 int cpunum_get_clock(int cpunum)
 {
 	VERIFY_CPUNUM(cpunum_get_clock);
@@ -711,12 +606,6 @@ int cpunum_get_clock(int cpunum)
 }
 
 
-
-/*************************************
- *
- *  Sets the current CPU's clock speed
- *
- *************************************/
 
 void cpunum_set_clock(int cpunum, int clock)
 {
@@ -750,13 +639,10 @@ void cpunum_set_clock_period(int cpunum, subseconds_t clock_period)
 
 
 
-/*************************************
- *
- *  Returns the current scaling factor
- *  for a CPU's clock speed
- *
- *************************************/
-
+/**
+ * Returns the current scaling factor
+ * for a CPU's clock speed
+ */
 double cpunum_get_clockscale(int cpunum)
 {
 	VERIFY_CPUNUM(cpunum_get_clockscale);
@@ -765,13 +651,10 @@ double cpunum_get_clockscale(int cpunum)
 
 
 
-/*************************************
- *
- *  Sets the current scaling factor
- *  for a CPU's clock speed
- *
- *************************************/
-
+/**
+ * Sets the current scaling factor
+ * for a CPU's clock speed
+ */
 void cpunum_set_clockscale(int cpunum, double clockscale)
 {
 	VERIFY_CPUNUM(cpunum_set_clockscale);
@@ -788,13 +671,10 @@ void cpunum_set_clockscale(int cpunum, double clockscale)
 
 
 
-/*************************************
- *
- *  Temporarily boosts the interleave
- *  factor
- *
- *************************************/
-
+/**
+ * Temporarily boosts the interleave
+ * factor
+ */
 void cpu_boost_interleave(double _timeslice_time, double _boost_duration)
 {
 	mame_time timeslice_time = double_to_mame_time(_timeslice_time);
@@ -816,12 +696,9 @@ void cpu_boost_interleave(double _timeslice_time, double _boost_duration)
 
 
 
-/*************************************
- *
- *  Return cycles ran this iteration
- *
- *************************************/
-
+/**
+ * Return cycles ran this iteration
+ */
 int cycles_currently_ran(void)
 {
 	VERIFY_EXECUTINGCPU(cycles_currently_ran);
@@ -830,13 +707,10 @@ int cycles_currently_ran(void)
 
 
 
-/*************************************
- *
- *  Return cycles remaining in this
- *  iteration
- *
- *************************************/
-
+/**
+ * Return cycles remaining in this
+ * iteration
+ */
 int cycles_left_to_run(void)
 {
 	VERIFY_EXECUTINGCPU(cycles_left_to_run);
@@ -845,27 +719,22 @@ int cycles_left_to_run(void)
 
 
 
-/*************************************
+/*
+ * Return total number of CPU cycles
+ * for the active CPU or for a given CPU.
+ */
+
+/**
+ * IMPORTANT: this value wraps around in a relatively short
+ * time. For example, for a 6MHz CPU, it will wrap around in
+ * 2^32/6000000 = 716 seconds = 12 minutes.
  *
- *  Return total number of CPU cycles
- *  for the active CPU or for a given CPU.
+ * Make sure you don't do comparisons between values returned
+ * by this function, but only use the difference (which will
+ * be correct regardless of wraparound).
  *
- *************************************/
-
-/*--------------------------------------------------------------
-
-    IMPORTANT: this value wraps around in a relatively short
-    time. For example, for a 6MHz CPU, it will wrap around in
-    2^32/6000000 = 716 seconds = 12 minutes.
-
-    Make sure you don't do comparisons between values returned
-    by this function, but only use the difference (which will
-    be correct regardless of wraparound).
-
-    Alternatively, use the new 64-bit variants instead.
-
---------------------------------------------------------------*/
-
+ * Alternatively, use the new 64-bit variants instead.
+ */
 UINT32 activecpu_gettotalcycles(void)
 {
 	VERIFY_ACTIVECPU(activecpu_gettotalcycles);
@@ -905,13 +774,10 @@ UINT64 cpunum_gettotalcycles64(int cpunum)
 
 
 
-/*************************************
- *
- *  Return cycles until next interrupt
- *  handler call
- *
- *************************************/
-
+/**
+ * Return cycles until next interrupt
+ * handler call
+ */
 int activecpu_geticount(void)
 {
 	int result;
@@ -924,13 +790,10 @@ int activecpu_geticount(void)
 
 
 
-/*************************************
- *
- *  Safely eats cycles so we don't
- *  cross a timeslice boundary
- *
- *************************************/
-
+/**
+ * Safely eats cycles so we don't
+ * cross a timeslice boundary
+ */
 void activecpu_eat_cycles(int cycles)
 {
 	int cyclesleft = activecpu_get_icount();
@@ -941,13 +804,10 @@ void activecpu_eat_cycles(int cycles)
 
 
 
-/*************************************
- *
- *  Scales a given value by the fraction
- *  of time elapsed between refreshes
- *
- *************************************/
-
+/**
+ * Scales a given value by the fraction
+ * of time elapsed between refreshes
+ */
 int cpu_scalebyfcount(int value)
 {
 	mame_time refresh_elapsed = mame_timer_timeelapsed(refresh_timer);
@@ -967,12 +827,6 @@ int cpu_scalebyfcount(int value)
 
 
 
-/*************************************
- *
- *  Creates the refresh timer
- *
- *************************************/
-
 static void init_refresh_timer(void)
 {
 	/* we rely on this being NULL for the time being */
@@ -986,12 +840,6 @@ static void init_refresh_timer(void)
 }
 
 
-
-/*************************************
- *
- *  Computes the scanline timing
- *
- *************************************/
 
 void cpu_compute_scanline_timing(void)
 {
@@ -1018,21 +866,12 @@ void cpu_compute_scanline_timing(void)
 
 
 
-/*************************************
- *
- *  Returns the current scanline
- *
- *************************************/
-
-/*--------------------------------------------------------------
-
-    Note: cpu_getscanline() counts from 0, 0 being the first
-    visible line. You might have to adjust this value to match
-    the hardware, since in many cases the first visible line
-    is >0.
-
---------------------------------------------------------------*/
-
+/**
+ * Note: cpu_getscanline() counts from 0, 0 being the first
+ * visible line. You might have to adjust this value to match
+ * the hardware, since in many cases the first visible line
+ * is >0.
+ */
 int cpu_getscanline(void)
 {
 	mame_time elapsed = mame_timer_timeelapsed(refresh_timer);
@@ -1040,12 +879,6 @@ int cpu_getscanline(void)
 }
 
 
-
-/*************************************
- *
- *  Returns time until given scanline
- *
- *************************************/
 
 mame_time cpu_getscanlinetime_mt(int scanline)
 {
@@ -1076,12 +909,6 @@ double cpu_getscanlinetime(int scanline)
 
 
 
-/*************************************
- *
- *  Returns time for one scanline
- *
- *************************************/
-
 mame_time cpu_getscanlineperiod_mt(void)
 {
 	return scanline_period;
@@ -1096,14 +923,11 @@ double cpu_getscanlineperiod(void)
 
 
 
-/*************************************
- *
- *  Returns a crude approximation
- *  of the horizontal position of the
- *  bream
- *
- *************************************/
-
+/**
+ * Returns a crude approximation
+ * of the horizontal position of the
+ * bream
+ */
 int cpu_gethorzbeampos(void)
 {
 	mame_time elapsed_time = mame_timer_timeelapsed(refresh_timer);
@@ -1114,24 +938,12 @@ int cpu_gethorzbeampos(void)
 
 
 
-/*************************************
- *
- *  Returns the VBLANK state
- *
- *************************************/
-
 int cpu_getvblank(void)
 {
 	return vblank;
 }
 
 
-
-/*************************************
- *
- *  Returns the current frame count
- *
- *************************************/
 
 int cpu_getcurrentframe(void)
 {
@@ -1141,12 +953,9 @@ int cpu_getcurrentframe(void)
 
 
 
-/*************************************
- *
- *  Generate a specific trigger
- *
- *************************************/
-
+/**
+ * Generate a specific trigger
+ */
 void cpu_trigger(int trigger)
 {
 	int cpunum;
@@ -1173,12 +982,9 @@ void cpu_trigger(int trigger)
 
 
 
-/*************************************
- *
- *  Generate a trigger in the future
- *
- *************************************/
-
+/**
+ * Generate a trigger in the future
+ */
 void cpu_triggertime(double duration, int trigger)
 {
 	mame_timer_set(double_to_mame_time(duration), trigger, cpu_trigger);
@@ -1186,24 +992,15 @@ void cpu_triggertime(double duration, int trigger)
 
 
 
-/*************************************
- *
- *  Generate a trigger for an int
- *
- *************************************/
-
+/**
+ * Generate a trigger for an int
+ */
 void cpu_triggerint(int cpunum)
 {
 	cpu_trigger(TRIGGER_INT + cpunum);
 }
 
 
-
-/*************************************
- *
- *  Burn/yield CPU cycles until a trigger
- *
- *************************************/
 
 void cpu_spinuntil_trigger(int trigger)
 {
@@ -1244,13 +1041,10 @@ void cpu_yielduntil_trigger(int trigger)
 
 
 
-/*************************************
- *
- *  Burn/yield CPU cycles until an
- *  interrupt
- *
- *************************************/
-
+/**
+ * Burn/yield CPU cycles until an
+ * interrupt
+ */
 void cpu_spinuntil_int(void)
 {
 	VERIFY_EXECUTINGCPU(cpu_spinuntil_int);
@@ -1266,13 +1060,10 @@ void cpu_yielduntil_int(void)
 
 
 
-/*************************************
- *
- *  Burn/yield CPU cycles until the
- *  end of the current timeslice
- *
- *************************************/
-
+/**
+ * Burn/yield CPU cycles until the
+ * end of the current timeslice
+ */
 void cpu_spin(void)
 {
 	cpu_spinuntil_trigger(TRIGGER_TIMESLICE);
@@ -1286,13 +1077,10 @@ void cpu_yield(void)
 
 
 
-/*************************************
- *
- *  Burn/yield CPU cycles for a
- *  specific period of time
- *
- *************************************/
-
+/**
+ * Burn/yield CPU cycles for a
+ * specific period of time
+ */
 void cpu_spinuntil_time(double duration)
 {
 	static int timetrig = 0;
@@ -1315,24 +1103,19 @@ void cpu_yielduntil_time(double duration)
 
 
 
-/*************************************
- *
- *  Returns the number of times the
- *  interrupt handler will be called
- *  before the end of the current
- *  video frame.
- *
- *************************************/
+/*
+ * Returns the number of times the
+ * interrupt handler will be called
+ * before the end of the current
+ * video frame.
+ */
 
-/*--------------------------------------------------------------
-
-    This can be useful to interrupt handlers to synchronize
-    their operation. If you call this from outside an interrupt
-    handler, add 1 to the result, i.e. if it returns 0, it means
-    that the interrupt handler will be called once.
-
---------------------------------------------------------------*/
-
+/**
+ * This can be useful to interrupt handlers to synchronize
+ * their operation. If you call this from outside an interrupt
+ * handler, add 1 to the result, i.e. if it returns 0, it means
+ * that the interrupt handler will be called once.
+ */
 int cpu_getiloops(void)
 {
 	VERIFY_ACTIVECPU(cpu_getiloops);
@@ -1341,13 +1124,10 @@ int cpu_getiloops(void)
 
 
 
-/*************************************
- *
- *  Hook for updating things on the
- *  real VBLANK (once per frame)
- *
- *************************************/
-
+/**
+ * Hook for updating things on the
+ * real VBLANK (once per frame)
+ */
 static void cpu_vblankreset(void)
 {
 	int cpunum;
@@ -1377,12 +1157,6 @@ static void cpu_vblankreset(void)
 
 
 
-/*************************************
- *
- *  First-run callback for VBLANKs
- *
- *************************************/
-
 static void cpu_firstvblankcallback(int param)
 {
 	/* now that we're synced up, pulse from here on out */
@@ -1393,12 +1167,6 @@ static void cpu_firstvblankcallback(int param)
 }
 
 
-
-/*************************************
- *
- *  VBLANK core handler
- *
- *************************************/
 
 static void cpu_vblankcallback(int param)
 {
@@ -1467,12 +1235,6 @@ static void cpu_vblankcallback(int param)
 
 
 
-/*************************************
- *
- *  End-of-VBLANK callback
- *
- *************************************/
-
 static void cpu_updatecallback(int param)
 {
 	/* update the screen if we didn't before */
@@ -1496,13 +1258,10 @@ static void cpu_updatecallback(int param)
 
 
 
-/*************************************
- *
- *  Callback for timed interrupts
- *  (not tied to a VBLANK)
- *
- *************************************/
-
+/**
+ * Callback for timed interrupts
+ * (not tied to a VBLANK)
+ */
 static void cpu_timedintcallback(int param)
 {
 	/* bail if there is no routine */
@@ -1516,12 +1275,6 @@ static void cpu_timedintcallback(int param)
 
 
 
-/*************************************
- *
- *  Callback to force a timeslice
- *
- *************************************/
-
 static void cpu_timeslicecallback(int param)
 {
 	cpu_trigger(TRIGGER_TIMESLICE);
@@ -1529,13 +1282,10 @@ static void cpu_timeslicecallback(int param)
 
 
 
-/*************************************
- *
- *  Callback to end a temporary
- *  interleave boost
- *
- *************************************/
-
+/**
+ * Callback to end a temporary
+ * interleave boost
+ */
 static void end_interleave_boost(int param)
 {
 	mame_timer_adjust(interleave_boost_timer, time_never, 0, time_never);
@@ -1544,13 +1294,10 @@ static void end_interleave_boost(int param)
 
 
 
-/*************************************
- *
- *  Compute the "perfect" interleave
- *  interval
- *
- *************************************/
-
+/**
+ * Compute the "perfect" interleave
+ * interval
+ */
 static void compute_perfect_interleave(void)
 {
 	subseconds_t smallest = subseconds_per_cycle[0];
@@ -1580,12 +1327,6 @@ static void compute_perfect_interleave(void)
 
 
 
-/*************************************
- *
- *  Setup all the core timers
- *
- *************************************/
-
 static void cpu_inittimers(void)
 {
 	mame_time first_time;
@@ -1604,10 +1345,10 @@ static void cpu_inittimers(void)
 	interleave_boost_timer_end = mame_timer_alloc(end_interleave_boost);
 
 	/*
-     *  The following code finds all the CPUs that are interrupting in sync with the VBLANK
-     *  and sets up the VBLANK timer to run at the minimum number of cycles per frame in
-     *  order to service all the synced interrupts
-     */
+	 * The following code finds all the CPUs that are interrupting in sync with the VBLANK
+	 * and sets up the VBLANK timer to run at the minimum number of cycles per frame in
+	 * order to service all the synced interrupts
+	 */
 
 	/* find the CPU with the maximum interrupts per frame */
 	max = 1;
@@ -1652,9 +1393,9 @@ static void cpu_inittimers(void)
 	update_timer = mame_timer_alloc(cpu_updatecallback);
 
 	/*
-     *      The following code creates individual timers for each CPU whose interrupts are not
-     *      synced to the VBLANK, and computes the typical number of cycles per interrupt
-     */
+	 * The following code creates individual timers for each CPU whose interrupts are not
+	 * synced to the VBLANK, and computes the typical number of cycles per interrupt
+	 */
 
 	/* start the CPU interrupt timers */
 	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++)
@@ -1676,9 +1417,11 @@ static void cpu_inittimers(void)
 		}
 	}
 
-	/* note that since we start the first frame on the refresh, we can't pulse starting
-       immediately; instead, we back up one VBLANK period, and inch forward until we hit
-       positive time. That time will be the time of the first VBLANK timer callback */
+	/*
+	 * note that since we start the first frame on the refresh, we can't pulse starting
+	 * immediately; instead, we back up one VBLANK period, and inch forward until we hit
+	 * positive time. That time will be the time of the first VBLANK timer callback
+	 */
 	first_time = add_mame_times(double_to_mame_time(-TIME_IN_USEC(Machine->drv->vblank_duration)), vblank_period);
 	while (compare_mame_times(first_time, time_zero) < 0)
 	{

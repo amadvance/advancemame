@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    CEM3394 sound driver.
-
-    This driver handles CEM-3394 analog synth chip. Very crudely.
-
-    Still to do:
-        - adjust the overall volume when multiple waves are being generated
-        - filter internal sound
-        - support resonance (don't understand how it works)
-
-***************************************************************************/
+/*
+ * CEM3394 sound driver.
+ *
+ * This driver handles CEM-3394 analog synth chip. Very crudely.
+ *
+ * Still to do:
+ *     - adjust the overall volume when multiple waves are being generated
+ *     - filter internal sound
+ *     - support resonance (don't understand how it works)
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -29,68 +27,66 @@
 
 /* pulse shaping parameters */
 /* examples: */
-/*    hat trick - skidding ice sounds too loud if minimum width is too big */
-/*    snake pit - melody during first level too soft if minimum width is too small */
-/*    snake pit - bonus counter at the end of level */
-/*    snacks'n jaxson - laugh at end of level is too soft if minimum width is too small */
+/* hat trick - skidding ice sounds too loud if minimum width is too big */
+/* snake pit - melody during first level too soft if minimum width is too small */
+/* snake pit - bonus counter at the end of level */
+/* snacks'n jaxson - laugh at end of level is too soft if minimum width is too small */
 
 #define LIMIT_WIDTH			1
 #define MINIMUM_WIDTH		0.25
 #define MAXIMUM_WIDTH		0.75
 
 
-/********************************************************************************
-
-    From the datasheet:
-
-    CEM3394_VCO_FREQUENCY:
-        -4.0 ... +4.0
-        -0.75 V/octave
-        f = exp(V) * 431.894
-
-    CEM3394_MODULATION_AMOUNT
-         0.0 ... +3.5
-         0.0 == 0.01 x frequency
-         3.5 == 2.00 x frequency
-
-    CEM3394_WAVE_SELECT
-        -0.5 ... -0.2 == triangle
-        +0.9 ... +1.5 == triangle + sawtooth
-        +2.3 ... +3.9 == sawtooth
-
-    CEM3394_PULSE_WIDTH
-         0.0 ... +2.0
-         0.0 ==   0% duty cycle
-        +2.0 == 100% duty cycle
-
-    CEM3394_MIXER_BALANCE
-        -4.0 ... +4.0
-         0.0 both at -6dB
-         -20 dB/V
-
-    CEM3394_FILTER_RESONANCE
-         0.0 ... +2.5
-         0.0 == no resonance
-        +2.5 == oscillation
-
-    CEM3394_FILTER_FREQENCY
-        -3.0 ... +4.0
-        -0.375 V/octave
-         0.0 == 1300Hz
-
-    CEM3394_FINAL_GAIN
-         0.0 ... +4.0
-         -20 dB/V
-         0.0 == -90dB
-         4.0 == 0dB
-
-    Square wave output = 160 (average is constant regardless of duty cycle)
-    Sawtooth output = 200
-    Triangle output = 250
-    Sawtooth + triangle output = 330
-    Maximum output = 400
-
-********************************************************************************/
+/*
+ * From the datasheet:
+ *
+ * CEM3394_VCO_FREQUENCY:
+ *     -4.0 ... +4.0
+ *     -0.75 V/octave
+ *     f = exp(V) * 431.894
+ *
+ * CEM3394_MODULATION_AMOUNT
+ *      0.0 ... +3.5
+ *      0.0 == 0.01 x frequency
+ *      3.5 == 2.00 x frequency
+ *
+ * CEM3394_WAVE_SELECT
+ *     -0.5 ... -0.2 == triangle
+ *     +0.9 ... +1.5 == triangle + sawtooth
+ *     +2.3 ... +3.9 == sawtooth
+ *
+ * CEM3394_PULSE_WIDTH
+ *      0.0 ... +2.0
+ *      0.0 ==   0% duty cycle
+ *     +2.0 == 100% duty cycle
+ *
+ * CEM3394_MIXER_BALANCE
+ *     -4.0 ... +4.0
+ *      0.0 both at -6dB
+ *      -20 dB/V
+ *
+ * CEM3394_FILTER_RESONANCE
+ *      0.0 ... +2.5
+ *      0.0 == no resonance
+ *     +2.5 == oscillation
+ *
+ * CEM3394_FILTER_FREQENCY
+ *     -3.0 ... +4.0
+ *     -0.375 V/octave
+ *      0.0 == 1300Hz
+ *
+ * CEM3394_FINAL_GAIN
+ *      0.0 ... +4.0
+ *      -20 dB/V
+ *      0.0 == -90dB
+ *      4.0 == 0dB
+ *
+ * Square wave output = 160 (average is constant regardless of duty cycle)
+ * Sawtooth output = 200
+ * Triangle output = 250
+ * Sawtooth + triangle output = 330
+ * Maximum output = 400
+ */
 
 
 /* various waveforms */
@@ -140,7 +136,9 @@ typedef struct
 } sound_chip;
 
 
-/* generate sound to the mix buffer in mono */
+/**
+ * Generate sound to the mix buffer in mono
+ */
 static void cem3394_update(void *param, stream_sample_t **inputs, stream_sample_t **_buffer, int length)
 {
 	sound_chip *chip = param;
@@ -182,8 +180,10 @@ static void cem3394_update(void *param, stream_sample_t **inputs, stream_sample_
 		fstep += depth;
 		depth >>= 13;
 
-		/* "apply" the filter: note this is pretty cheesy; it basically just downsamples the
-           external sample to filter_freq by allowing only 2 transitions for every cycle */
+		/*
+		 * "apply" the filter: note this is pretty cheesy; it basically just downsamples the
+		 * external sample to filter_freq by allowing only 2 transitions for every cycle
+		 */
 		for (i = 0, ext = chip->external_buffer, position = chip->position; i < length; i++, ext++)
 		{
 			UINT32 newposition;
@@ -559,10 +559,6 @@ double cem3394_get_parameter(int chipnum, int input)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void cem3394_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -576,15 +572,15 @@ void cem3394_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = cem3394_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = cem3394_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "CEM3394";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Analog Synth";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

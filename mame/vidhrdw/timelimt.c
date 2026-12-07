@@ -11,24 +11,21 @@ static int scrollx, scrolly;
 
 static tilemap *bg_tilemap, *fg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Time Limit has two 32 bytes palette PROM, connected to the RGB output this
-  way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Time Limit has two 32 bytes palette PROM, connected to the RGB output this
+ * way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( timelimt ) {
 	int i;
 
@@ -56,12 +53,9 @@ PALETTE_INIT( timelimt ) {
 	}
 }
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 static void get_bg_tile_info(int tile_index)
 {
 	SET_TILE_INFO(1, timelimt_bg_videoram[tile_index], 0, 0);
@@ -90,8 +84,6 @@ VIDEO_START( timelimt )
 
 	return 0;
 }
-
-/***************************************************************************/
 
 WRITE8_HANDLER( timelimt_videoram_w )
 {
@@ -128,11 +120,9 @@ WRITE8_HANDLER( timelimt_scroll_y_w )
 	scrolly = data;
 }
 
-/***************************************************************************
-
-    Draw the sprites
-
-***************************************************************************/
+/**
+ * Draw the sprites
+ */
 static void drawsprites( mame_bitmap *bitmap )
 {
 	int offs;
@@ -158,14 +148,11 @@ static void drawsprites( mame_bitmap *bitmap )
 	}
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( timelimt )
 {
 	tilemap_set_scrollx(bg_tilemap, 0, scrollx);

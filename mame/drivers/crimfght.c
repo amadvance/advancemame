@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-Crime Fighters (Konami GX821) (c) 1989 Konami
-
-Preliminary driver by:
-    Manuel Abadia <manu@teleline.es>
-
-***************************************************************************/
+/*
+ * Crime Fighters (Konami GX821) (c) 1989 Konami
+ *
+ * Preliminary driver by:
+ *     Manuel Abadia <manu@teleline.es>
+ */
 
 #include "driver.h"
 #include "cpu/konami/konami.h" /* for the callback and the firq irq definition */
@@ -46,8 +44,6 @@ static WRITE8_HANDLER( crimfght_snd_bankswitch_w )
 	K007232_set_bank( 0, bank_A, bank_B );
 }
 
-
-/********************************************/
 
 static ADDRESS_MAP_START( crimfght_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x03ff) AM_READ(MRA8_BANK1)			/* banked RAM */
@@ -92,12 +88,6 @@ static ADDRESS_MAP_START( crimfght_writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xe00d) AM_WRITE(K007232_write_port_0_w)		/* 007232 registers */
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-    Input Ports
-
-***************************************************************************/
-
 INPUT_PORTS_START( crimfght )
 	PORT_START	/* DSW #1 */
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coinage ) )
@@ -117,23 +107,25 @@ INPUT_PORTS_START( crimfght )
 	PORT_DIPSETTING(    0x0a, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x09, DEF_STR( 1C_7C ) )
 	PORT_DIPSETTING(    0x00, "1 Coin/99 Credits" )
-/*  PORT_DIPNAME( 0xf0, 0xf0, DEF_STR( Coin_B ) )
-    PORT_DIPSETTING(    0x20, DEF_STR( 4C_1C ) )
-    PORT_DIPSETTING(    0x50, DEF_STR( 3C_1C ) )
-    PORT_DIPSETTING(    0x80, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(    0x40, DEF_STR( 3C_2C ) )
-    PORT_DIPSETTING(    0x10, DEF_STR( 4C_3C ) )
-    PORT_DIPSETTING(    0xf0, DEF_STR( 1C_1C ) )
-    PORT_DIPSETTING(    0x30, DEF_STR( 3C_4C ) )
-    PORT_DIPSETTING(    0x70, DEF_STR( 2C_3C ) )
-    PORT_DIPSETTING(    0xe0, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(    0x60, DEF_STR( 2C_5C ) )
-    PORT_DIPSETTING(    0xd0, DEF_STR( 1C_3C ) )
-    PORT_DIPSETTING(    0xc0, DEF_STR( 1C_4C ) )
-    PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
-    PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
-    PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-    PORT_DIPSETTING(    0x00, "Invalid" ) */
+/*
+ * PORT_DIPNAME( 0xf0, 0xf0, DEF_STR( Coin_B ) )
+ * PORT_DIPSETTING(    0x20, DEF_STR( 4C_1C ) )
+ * PORT_DIPSETTING(    0x50, DEF_STR( 3C_1C ) )
+ * PORT_DIPSETTING(    0x80, DEF_STR( 2C_1C ) )
+ * PORT_DIPSETTING(    0x40, DEF_STR( 3C_2C ) )
+ * PORT_DIPSETTING(    0x10, DEF_STR( 4C_3C ) )
+ * PORT_DIPSETTING(    0xf0, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x30, DEF_STR( 3C_4C ) )
+ * PORT_DIPSETTING(    0x70, DEF_STR( 2C_3C ) )
+ * PORT_DIPSETTING(    0xe0, DEF_STR( 1C_2C ) )
+ * PORT_DIPSETTING(    0x60, DEF_STR( 2C_5C ) )
+ * PORT_DIPSETTING(    0xd0, DEF_STR( 1C_3C ) )
+ * PORT_DIPSETTING(    0xc0, DEF_STR( 1C_4C ) )
+ * PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
+ * PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
+ * PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
+ * PORT_DIPSETTING(    0x00, "Invalid" )
+ */
 
 	PORT_START	/* DSW #2 */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )
@@ -259,7 +251,7 @@ INPUT_PORTS_START( crimfgtj )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START	/* DSW #2 */
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -337,12 +329,6 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-
-    Machine Driver
-
-***************************************************************************/
-
 static struct YM2151interface ym2151_interface =
 {
 	0,
@@ -403,12 +389,6 @@ static MACHINE_DRIVER_START( crimfght )
 	MDRV_SOUND_ROUTE(1, "left", 0.20)
 	MDRV_SOUND_ROUTE(1, "right", 0.20)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
 
 ROM_START( crimfght )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 ) /* code + banked roms */
@@ -478,12 +458,6 @@ ROM_REGION( 0x28000, REGION_CPU1, 0 ) /* code + banked roms */
 	ROM_REGION( 0x40000, REGION_SOUND1, 0 )	/* data for the 007232 */
 	ROM_LOAD( "821k03.e5",  0x00000, 0x40000, CRC(fef8505a) SHA1(5c5121609f69001838963e961cb227d6b64e4f5f) )
 ROM_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 static void crimfght_banking( int lines )
 {

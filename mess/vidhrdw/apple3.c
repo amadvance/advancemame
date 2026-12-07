@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods,R. Belmont
-/***************************************************************************
-
-	vidhrdw/apple3.c
-
-	Apple ///
-
-***************************************************************************/
+/*
+ * Apple ///
+ */
 
 #include "includes/apple3.h"
 

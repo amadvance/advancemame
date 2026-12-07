@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Paul Priest
-/* One Shot One Kill Video Hardware */
+/*
+ * One Shot One Kill Video Hardware
+ */
 
 #include "driver.h"
 
@@ -18,7 +20,9 @@ static tilemap *oneshot_bg_tilemap;
 static tilemap *oneshot_mid_tilemap;
 static tilemap *oneshot_fg_tilemap;
 
-/* bg tilemap */
+/**
+ * Bg tilemap
+ */
 static void get_oneshot_bg_tile_info(int tile_index)
 {
 	int tileno;
@@ -37,7 +41,9 @@ WRITE16_HANDLER( oneshot_bg_videoram_w )
 	}
 }
 
-/* mid tilemap */
+/**
+ * Mid tilemap
+ */
 static void get_oneshot_mid_tile_info(int tile_index)
 {
 	int tileno;
@@ -57,7 +63,9 @@ WRITE16_HANDLER( oneshot_mid_videoram_w )
 }
 
 
-/* fg tilemap */
+/**
+ * Fg tilemap
+ */
 static void get_oneshot_fg_tile_info(int tile_index)
 {
 	int tileno;
@@ -203,12 +211,12 @@ VIDEO_UPDATE( maddonna )
 {
 	fillbitmap(bitmap, get_black_pen(), cliprect);
 
-	tilemap_set_scrolly(oneshot_mid_tilemap,0, oneshot_scroll[1]); // other registers aren't used so we don't know which layers they relate to
+	tilemap_set_scrolly(oneshot_mid_tilemap,0, oneshot_scroll[1]); /* other registers aren't used so we don't know which layers they relate to */
 
 	tilemap_draw(bitmap,cliprect,oneshot_mid_tilemap,0,0);
 	tilemap_draw(bitmap,cliprect,oneshot_fg_tilemap,0,0);
 	tilemap_draw(bitmap,cliprect,oneshot_bg_tilemap,0,0);
 	oneshot_drawsprites(bitmap,cliprect);
-//  oneshot_drawcrosshairs(bitmap,cliprect); // not a gun game
+/* oneshot_drawcrosshairs(bitmap,cliprect); // not a gun game */
 
 }

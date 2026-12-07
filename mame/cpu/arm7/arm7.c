@@ -1,37 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:Steve Ellenoff
-/*****************************************************************************
+/*
+ *  arm7.c
+ *  Portable ARM7TDMI CPU Emulator
  *
- *   arm7.c
- *   Portable ARM7TDMI CPU Emulator
+ *  Copyright (c) 2004 Steve Ellenoff, all rights reserved.
  *
- *   Copyright (c) 2004 Steve Ellenoff, all rights reserved.
- *
- *  This work is based on:
- *  #1) 'Atmel Corporation ARM7TDMI (Thumb) Datasheet - January 1999'
- *  #2) Arm 2/3/6 emulator By Bryan McPhail (bmcphail@tendril.co.uk) and Phil Stroffolino (MAME CORE 0.76)
- *  #3) Thumb support by Ryan Holtz
- *
- *****************************************************************************/
+ * This work is based on:
+ * #1) 'Atmel Corporation ARM7TDMI (Thumb) Datasheet - January 1999'
+ * #2) Arm 2/3/6 emulator By Bryan McPhail (bmcphail@tendril.co.uk) and Phil Stroffolino (MAME CORE 0.76)
+ * #3) Thumb support by Ryan Holtz
+ */
 
-/******************************************************************************
- *  Notes:
-
-    ** This is a plain vanilla implementation of an ARM7 cpu which incorporates my ARM7 core.
-       It can be used as is, or used to demonstrate how to utilize the arm7 core to create a cpu
-       that uses the core, since there are numerous different mcu packages that incorporate an arm7 core.
-
-       See the notes in the arm7core.c file itself regarding issues/limitations of the arm7 core.
-    **
-*****************************************************************************/
+/*
+ * *  Notes:
+ *
+ *    ** This is a plain vanilla implementation of an ARM7 cpu which incorporates my ARM7 core.
+ *       It can be used as is, or used to demonstrate how to utilize the arm7 core to create a cpu
+ *       that uses the core, since there are numerous different mcu packages that incorporate an arm7 core.
+ *
+ *       See the notes in the arm7core.c file itself regarding issues/limitations of the arm7 core.
+ */
 #include "arm7.h"
 #include "debugger.h"
-#include "arm7core.h"   //include arm7 core
+#include "arm7core.h"   /* include arm7 core */
 
 /* Example for showing how Co-Proc functions work */
 #define TEST_COPROC_FUNCS 1
 
-/*prototypes*/
+/* prototypes */
 #if TEST_COPROC_FUNCS
 static WRITE32_HANDLER(test_do_callback);
 static READ32_HANDLER(test_rt_r_callback);
@@ -46,8 +43,10 @@ static char *Spec_DO( char *pBuf, UINT32 opcode, char *pConditionCode, char *pBu
 #endif
 
 /* Macros that can be re-defined for custom cpu implementations - The core expects these to be defined */
-/* In this case, we are using the default arm7 handlers (supplied by the core)
-   - but simply changes these and define your own if needed for cpu implementation specific needs */
+/*
+ * In this case, we are using the default arm7 handlers (supplied by the core)
+ * - but simply changes these and define your own if needed for cpu implementation specific needs
+ */
 #define READ8(addr)         arm7_cpu_read8(addr)
 #define WRITE8(addr,data)   arm7_cpu_write8(addr,data)
 #define READ16(addr)        arm7_cpu_read16(addr)
@@ -65,7 +64,7 @@ static char *Spec_DO( char *pBuf, UINT32 opcode, char *pConditionCode, char *pBu
 /* CPU Registers */
 typedef struct
 {
-    ARM7CORE_REGS               //these must be included in your cpu specific register implementation
+    ARM7CORE_REGS               /* these must be included in your cpu specific register implementation */
 } ARM7_REGS;
 
 static ARM7_REGS arm7;
@@ -74,25 +73,22 @@ static int ARM7_ICOUNT;
 /* include the arm7 core */
 #include "arm7core.c"
 
-/***************************************************************************
- * CPU SPECIFIC IMPLEMENTATIONS
- **************************************************************************/
 static void arm7_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
-    //must call core
+    /* must call core */
     arm7_core_init("arm7", index);
 
 	ARM7.irq_callback = irqcallback;
 
 #if TEST_COPROC_FUNCS
-    //setup co-proc callbacks example
+    /* setup co-proc callbacks example */
     arm7_coproc_do_callback = test_do_callback;
     arm7_coproc_rt_r_callback = test_rt_r_callback;
     arm7_coproc_rt_w_callback = test_rt_w_callback;
     arm7_coproc_dt_r_callback = test_dt_r_callback;
     arm7_coproc_dt_w_callback = test_dt_w_callback;
 #ifdef MAME_DEBUG
-    //setup dasm callbacks - direct method example
+    /* setup dasm callbacks - direct method example */
     arm7_dasm_cop_dt_callback = Spec_DT;
     arm7_dasm_cop_rt_callback = Spec_RT;
     arm7_dasm_cop_do_callback = Spec_DO;
@@ -104,7 +100,7 @@ static void arm7_init(int index, int clock, const void *config, int (*irqcallbac
 
 static void arm7_reset(void)
 {
-    //must call core reset
+    /* must call core reset */
     arm7_core_reset();
 }
 
@@ -115,14 +111,14 @@ static void arm7_exit(void)
 
 static int arm7_execute( int cycles )
 {
-/*include the arm7 core execute code*/
+/* include the arm7 core execute code */
 #include "arm7exec.c"
 } /* arm7_execute */
 
 
 static void set_irq_line(int irqline, int state)
 {
-    //must call core
+    /* must call core */
     arm7_core_set_irq_line(irqline,state);
 }
 
@@ -196,15 +192,11 @@ static UINT8 arm7_win_layout[] = {
 };
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void arm7_set_info(UINT32 state, union cpuinfo *info)
 {
     switch (state)
     {
-        /* --- the following bits of info are set as 64-bit signed integers --- */
+        /* the following bits of info are set as 64-bit signed integers */
 
         /* interrupt lines/exceptions */
         case CPUINFO_INT_INPUT_STATE + ARM7_IRQ_LINE:                   set_irq_line(ARM7_IRQ_LINE, info->i);                   break;
@@ -270,15 +262,11 @@ static void arm7_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void arm7_get_info(UINT32 state, union cpuinfo *info)
 {
     switch (state)
     {
-        /* --- the following bits of info are returned as 64-bit signed integers --- */
+        /* the following bits of info are returned as 64-bit signed integers */
 
         /* cpu implementation data */
         case CPUINFO_INT_CONTEXT_SIZE:                  info->i = sizeof(ARM7);                 break;
@@ -361,7 +349,7 @@ void arm7_get_info(UINT32 state, union cpuinfo *info)
         case CPUINFO_INT_REGISTER + ARM7_UR14:          info->i = ARM7REG(eR14_UND);    break;
         case CPUINFO_INT_REGISTER + ARM7_USPSR:         info->i = ARM7REG(eSPSR_UND);   break;
 
-        /* --- the following bits of info are returned as pointers to data or functions --- */
+        /* the following bits of info are returned as pointers to data or functions */
         case CPUINFO_PTR_SET_INFO:                      info->setinfo = arm7_set_info;          break;
         case CPUINFO_PTR_GET_CONTEXT:                   info->getcontext = arm7_get_context;    break;
         case CPUINFO_PTR_SET_CONTEXT:                   info->setcontext = arm7_set_context;    break;
@@ -375,7 +363,7 @@ void arm7_get_info(UINT32 state, union cpuinfo *info)
         case CPUINFO_PTR_REGISTER_LAYOUT:               info->p = arm7_reg_layout;              break;
         case CPUINFO_PTR_WINDOW_LAYOUT:                 info->p = arm7_win_layout;              break;
 
-        /* --- the following bits of info are returned as NULL-terminated strings --- */
+        /* the following bits of info are returned as NULL-terminated strings */
         case CPUINFO_STR_NAME:                          strcpy(info->s = cpuintrf_temp_str(), "ARM7"); break;
         case CPUINFO_STR_CORE_FAMILY:                   strcpy(info->s = cpuintrf_temp_str(), "Acorn Risc Machine"); break;
         case CPUINFO_STR_CORE_VERSION:                  strcpy(info->s = cpuintrf_temp_str(), "1.3"); break;

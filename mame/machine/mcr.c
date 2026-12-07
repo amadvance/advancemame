@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Midway MCR system
-
-***************************************************************************/
+/*
+ * Midway MCR system
+ */
 
 #include "driver.h"
 #include "machine/z80ctc.h"
@@ -21,12 +19,6 @@
 #define LOG(x) logerror x
 
 
-/*************************************
- *
- *  Global variables
- *
- *************************************/
-
 double mcr68_timing_factor;
 
 UINT8 mcr_cocktail_flip;
@@ -36,12 +28,6 @@ UINT32 mcr_sprite_board;
 UINT32 mcr_ssio_board;
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT8 m6840_status;
 static UINT8 m6840_status_read_since_int;
@@ -74,12 +60,6 @@ static mame_timer *ipu_watchdog_timer;
 
 
 
-/*************************************
- *
- *  Function prototypes
- *
- *************************************/
-
 static void subtract_from_counter(int counter, int count);
 
 static void mcr68_493_callback(int param);
@@ -96,12 +76,6 @@ static void ipu_watchdog_reset(int param);
 static WRITE8_HANDLER( ipu_break_changed );
 
 
-
-/*************************************
- *
- *  Graphics declarations
- *
- *************************************/
 
 gfx_layout mcr_bg_layout =
 {
@@ -154,12 +128,6 @@ gfx_layout mcr_sprite_layout =
 
 
 
-/*************************************
- *
- *  6821 PIA declarations
- *
- *************************************/
-
 READ8_HANDLER( zwackery_port_2_r );
 
 static const pia6821_interface zwackery_pia_2_intf =
@@ -184,12 +152,6 @@ static const pia6821_interface zwackery_pia_4_intf =
 };
 
 
-
-/*************************************
- *
- *  Generic MCR CTC interface
- *
- *************************************/
 
 static void ctc_interrupt(int state)
 {
@@ -262,12 +224,6 @@ static z80sio_interface nflfoot_sio_intf =
 
 
 
-/*************************************
- *
- *  Generic MCR machine initialization
- *
- *************************************/
-
 MACHINE_START( mcr )
 {
 	/* initialize the CTC */
@@ -310,12 +266,6 @@ MACHINE_RESET( mcr )
 }
 
 
-
-/*************************************
- *
- *  Generic MCR/68k machine initialization
- *
- *************************************/
 
 MACHINE_START( mcr68 )
 {
@@ -416,12 +366,6 @@ MACHINE_RESET( zwackery )
 
 
 
-/*************************************
- *
- *  Generic MCR interrupt handler
- *
- *************************************/
-
 INTERRUPT_GEN( mcr_interrupt )
 {
 	/* CTC line 2 is connected to VBLANK, which is once every 1/2 frame */
@@ -467,12 +411,6 @@ INTERRUPT_GEN( mcr68_interrupt )
 
 
 
-/*************************************
- *
- *  MCR/68k interrupt central
- *
- *************************************/
-
 static void update_mcr68_interrupts(void)
 {
 	int newstate = 0;
@@ -508,25 +446,19 @@ static void mcr68_493_callback(int param)
 
 
 
-/*************************************
- *
- *  Generic MCR port write handlers
- *
- *************************************/
-
 WRITE8_HANDLER( mcr_control_port_w )
 {
 	/*
-        Bit layout is as follows:
-            D7 = n/c
-            D6 = cocktail flip
-            D5 = red LED
-            D4 = green LED
-            D3 = n/c
-            D2 = coin meter 3
-            D1 = coin meter 2
-            D0 = coin meter 1
-    */
+	 * Bit layout is as follows:
+	 *     D7 = n/c
+	 *     D6 = cocktail flip
+	 *     D5 = red LED
+	 *     D4 = green LED
+	 *     D3 = n/c
+	 *     D2 = coin meter 3
+	 *     D1 = coin meter 2
+	 *     D0 = coin meter 1
+	 */
 
 	coin_counter_w(0, (data >> 0) & 1);
 	coin_counter_w(1, (data >> 1) & 1);
@@ -538,16 +470,16 @@ WRITE8_HANDLER( mcr_control_port_w )
 WRITE8_HANDLER( mcrmono_control_port_w )
 {
 	/*
-        Bit layout is as follows:
-            D7 = n/c
-            D6 = cocktail flip
-            D5 = n/c
-            D4 = n/c
-            D3 = n/c
-            D2 = n/c
-            D1 = n/c
-            D0 = coin meter 1
-    */
+	 * Bit layout is as follows:
+	 *     D7 = n/c
+	 *     D6 = cocktail flip
+	 *     D5 = n/c
+	 *     D4 = n/c
+	 *     D3 = n/c
+	 *     D2 = n/c
+	 *     D1 = n/c
+	 *     D0 = coin meter 1
+	 */
 
 	coin_counter_w(0, (data >> 0) & 1);
 	mcr_cocktail_flip = (data >> 6) & 1;
@@ -577,12 +509,6 @@ WRITE8_HANDLER( mcr_scroll_value_w )
 }
 
 
-
-/*************************************
- *
- *  Zwackery-specific interfaces
- *
- *************************************/
 
 WRITE8_HANDLER( zwackery_pia_2_w )
 {
@@ -627,12 +553,6 @@ static void zwackery_493_callback(int param)
 }
 
 
-
-/*************************************
- *
- *  M6840 timer utilities
- *
- *************************************/
 
 INLINE void update_interrupts(void)
 {
@@ -788,12 +708,6 @@ static UINT16 compute_counter(int counter)
 
 
 
-/*************************************
- *
- *  M6840 timer I/O
- *
- *************************************/
-
 static WRITE8_HANDLER( mcr68_6840_w_common )
 {
 	int i;
@@ -927,12 +841,6 @@ READ16_HANDLER( mcr68_6840_lower_r )
 
 
 
-/*************************************
- *
- *  NFL Football IPU board
- *
- *************************************/
-
 static WRITE8_HANDLER( ipu_break_changed )
 {
 	/* channel B is connected to the CED player */
@@ -1015,7 +923,7 @@ static void ipu_watchdog_reset(int param)
 READ8_HANDLER( mcr_ipu_watchdog_r )
 {
 	/* watchdog counter is clocked by 7.3728MHz crystal / 16 */
-	/* watchdog is tripped when 14-bit counter overflows => / 32768 = 14.0625Hz*/
+	/* watchdog is tripped when 14-bit counter overflows => / 32768 = 14.0625Hz */
 	timer_adjust(ipu_watchdog_timer, TIME_IN_HZ(7372800.0f / 16.0f / 32768.0f), 0, 0);
 	return 0xff;
 }

@@ -1,25 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Xyonix *********************************************************************
-
-driver by David Haywood and Stephh
-
-Notes about the board:
-
-Ram is 2x 6264 (near Z80) and 1x 6264 near UM6845. Xtal is verified 16.000MHz,
-I can also see another special chip . PHILKO PK8801. chip looks about the same as a
-TMS3615 (though i have no idea what the chip actually is). its located next to the
-prom, the 2x 256k roms, and the 1x 6264 ram.
-Dip SW is 1 x 8-position
-
-on the PCB is an empty socket. written next to the socket is 68705P3. "oh no" you
-say..... well, its unpopulated, so maybe it was never used?
-
-
-TODO:
-- there are some more unknown commands for the I/O chip
-
-******************************************************************************/
+/*
+ * Xyonix
+ *
+ * driver by David Haywood and Stephh
+ *
+ * Notes about the board:
+ *
+ * Ram is 2x 6264 (near Z80) and 1x 6264 near UM6845. Xtal is verified 16.000MHz,
+ * I can also see another special chip . PHILKO PK8801. chip looks about the same as a
+ * TMS3615 (though i have no idea what the chip actually is). its located next to the
+ * prom, the 2x 256k roms, and the 1x 6264 ram.
+ * Dip SW is 1 x 8-position
+ *
+ * on the PCB is an empty socket. written next to the socket is 68705P3. "oh no" you
+ * say..... well, its unpopulated, so maybe it was never used?
+ *
+ * TODO:
+ * - there are some more unknown commands for the I/O chip
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -40,8 +39,6 @@ static WRITE8_HANDLER( xyonix_irqack_w )
 }
 
 
-/* Inputs ********************************************************************/
-
 static int e0_data,credits,coins;
 
 static void handle_coins(int coin)
@@ -50,7 +47,7 @@ static void handle_coins(int coin)
 	int tmp = 0;
 
 
-	if (coin & 1)	// Coin 2 !
+	if (coin & 1)	/* Coin 2 ! */
 	{
 		tmp = (readinputport(2) & 0xc0) >> 6;
 		coins++;
@@ -63,7 +60,7 @@ static void handle_coins(int coin)
 		coin_counter_w(1,1); coin_counter_w(1,0); /* Count slot B */
 	}
 
-	if (coin & 2)	// Coin 1 !
+	if (coin & 2)	/* Coin 1 ! */
 	{
 		tmp = (readinputport(2) & 0x30) >> 4;
 		coins++;
@@ -144,8 +141,6 @@ WRITE8_HANDLER ( xyonix_io_w )
 	e0_data = data;
 }
 
-/* Mem / Port Maps ***********************************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM)
@@ -169,12 +164,10 @@ static ADDRESS_MAP_START( port_writemem, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x20, 0x20) AM_WRITE(SN76496_0_w)
 	AM_RANGE(0x21, 0x21) AM_WRITE(SN76496_1_w)
 	AM_RANGE(0xe0, 0xe0) AM_WRITE(xyonix_io_w)
-	AM_RANGE(0x40, 0x40) AM_WRITE(MWA8_NOP)	// NMI ack?
+	AM_RANGE(0x40, 0x40) AM_WRITE(MWA8_NOP)	/* NMI ack? */
 	AM_RANGE(0x50, 0x50) AM_WRITE(xyonix_irqack_w)
-	AM_RANGE(0x60, 0x61) AM_WRITE(MWA8_NOP)	// crtc6845
+	AM_RANGE(0x60, 0x61) AM_WRITE(MWA8_NOP)	/* crtc6845 */
 ADDRESS_MAP_END
-
-/* Inputs Ports **************************************************************/
 
 INPUT_PORTS_START( xyonix )
 	PORT_START
@@ -202,7 +195,7 @@ INPUT_PORTS_START( xyonix )
 	PORT_DIPSETTING(    0x03, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Hard ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )			// DEF_STR( Very_Hard )
+	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )			/* DEF_STR( Very_Hard ) */
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Allow_Continue ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
@@ -218,8 +211,6 @@ INPUT_PORTS_START( xyonix )
 	PORT_DIPSETTING(    0x00, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( 1C_2C ) )
 INPUT_PORTS_END
-
-/* GFX Decode ****************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -237,8 +228,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX1, 0, &charlayout, 0, 16 },
 	{ -1 }
 };
-
-/* MACHINE driver *************************************************************/
 
 static MACHINE_DRIVER_START( xyonix )
 
@@ -273,8 +262,6 @@ static MACHINE_DRIVER_START( xyonix )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-/* ROM Loading ***************************************************************/
-
 ROM_START( xyonix )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "xyonix3.bin", 0x00000, 0x10000, CRC(1960a74e) SHA1(5fd7bc31ca2f5f1e114d3d0ccf6554ebd712cbd3) )
@@ -286,7 +273,5 @@ ROM_START( xyonix )
 	ROM_REGION( 0x0100, REGION_PROMS, 0 )
 	ROM_LOAD( "xyonix.pr",   0x0000, 0x0100, CRC(0012cfc9) SHA1(c7454107a1a8083a370b662c617117b769c0dc1c) )
 ROM_END
-
-/* GAME drivers **************************************************************/
 
 GAME( 1989, xyonix, 0, xyonix, xyonix, 0, ROT0, "Philko", "Xyonix", 0 )

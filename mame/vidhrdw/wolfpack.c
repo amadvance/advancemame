@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Wolf Pack (prototype) video emulation
-
-***************************************************************************/
+/*
+ * Atari Wolf Pack (prototype) video emulation
+ */
 
 #include "driver.h"
 

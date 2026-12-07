@@ -1,176 +1,170 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Beast Busters           A9003   (c) 1989 SNK Corporation
-    Mechanized Attack       A8002   (c) 1989 SNK Corporation
-
-    Beast Busters is a large dedicated (non-jamma) triple machine gun game,
-    the gun positions values are read in an interrupt routine that must be
-    called for each position (X and Y for 3 guns, so at least 6 times a
-    frame).  However I can't make it work reliably..  So for the moment
-    I'm writing the gun positions directly to memory and bypassing
-    the IRQ routine.
-
-    Mechanized Attack (A8002) is an earlier design, it only has one sprite
-    chip, no eeprom, and only 2 machine guns, but the tilemaps are twice
-    the size.
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-
-Stephh's notes (based on the games M68000 code and some tests) :
-
-1) 'bbusters'
-
-  - Country/version is stored at 0x003954.w and the possible values are
-    0x0000, 0x0004 and 0x0008 (0x000c being the same as 0x0008), 0x0008
-    being the value stored in ROM in the current set.
-    I haven't noticed any major effect (copyright/logo, language, coinage),
-    the only thing I found is that the text relative to number of coins
-    needed is different (but it's a lie as coinage is NOT modified).
-    So my guess is that if other versions exist, part of the code (or at
-    least data in it) will have to be different.
-    Anyway, here is my guess to determine the versions (by using some infos
-    from 'mechatt' :
-
-       Value   Country
-      0x0000    Japan
-      0x0004    US?
-      0x0008    World?   (value stored in the current set)
-      0x000c    World?   (same as 0x0008 - impossible choice ?)
-
-  - Coin buttons act differently depending on the "Coin Slots" Dip Switch :
-
-      * "Coin Slots" Dip Switch set to "Common" :
-
-          . COIN1    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-          . COIN2    : adds coin(s)/credit(s) depending on "Coin B" Dip Switch
-          . COIN3    : NO EFFECT !
-          . COIN4    : NO EFFECT !
-          . COIN5    : NO EFFECT !
-          . COIN6    : NO EFFECT !
-          . SERVICE1 : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-
-      * "Coin Slots" Dip Switch set to "Individual" :
-
-          . COIN1    : adds coin(s)/credit(s) for player 1 depending on "Coin A" Dip Switch
-          . COIN2    : adds coin(s)/credit(s) for player 1 depending on "Coin B" Dip Switch
-          . COIN3    : adds coin(s)/credit(s) for player 2 depending on "Coin A" Dip Switch
-          . COIN4    : adds coin(s)/credit(s) for player 2 depending on "Coin B" Dip Switch
-          . COIN5    : adds coin(s)/credit(s) for player 3 depending on "Coin A" Dip Switch
-          . COIN6    : adds coin(s)/credit(s) for player 3 depending on "Coin B" Dip Switch
-          . SERVICE1 : adds coin(s)/credit(s) for all players depending on "Coin A" Dip Switch
-
-    Note that I had to map COIN5 and COIN6 to SERVICE2 and SERVICE3 to be
-    able to use the default parametrable keys. Let me know if there is a
-    another (better ?) way to do so.
-
-
-2) 'mechatt'
-
-  - Country/version is stored at 0x06a000.w and the possible values are :
-
-       Value   Country
-      0x0000    Japan
-      0x1111    World    (value stored in the current set)
-      0x2222    US
-      0x3333    Asia?    (it looks like Japanese text but some "symbols" are missing)
-
-2a) Japan version
-
-  - All texts are in Japanese.
-  - "(c) 1989 (Corp) S-N-K".
-  - "Coin Slots" Dip Switch has no effect.
-  - "Coin A" and "Coin B" Dip Switches are the same as in the World version.
-  - Coin buttons effect :
-
-      * "Coin Slots" are ALWAYS considered as "Common" :
-
-          . COIN1    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-          . COIN2    : adds coin(s)/credit(s) depending on "Coin B" Dip Switch
-          . COIN3    : NO EFFECT !
-          . COIN4    : NO EFFECT !
-          . SERVICE1 : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-
-2b) World version
-
-  - All texts are in English.
-  - "(c) 1989 SNK Corporation".
-  - Coin buttons effect :
-
-      * "Coin Slots" Dip Switch set to "Common" :
-
-          . COIN1    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-          . COIN2    : adds coin(s)/credit(s) depending on "Coin B" Dip Switch
-          . COIN3    : NO EFFECT !
-          . COIN4    : NO EFFECT !
-          . SERVICE1 : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-
-      * "Coin Slots" Dip Switch set to "Individual" :
-
-          . COIN1    : adds coin(s)/credit(s) for player 1 depending on "Coin A" Dip Switch
-          . COIN2    : adds coin(s)/credit(s) for player 1 depending on "Coin B" Dip Switch
-          . COIN3    : adds coin(s)/credit(s) for player 2 depending on "Coin A" Dip Switch
-          . COIN4    : adds coin(s)/credit(s) for player 2 depending on "Coin B" Dip Switch
-          . SERVICE1 : adds coin(s)/credit(s) for all players depending on "Coin A" Dip Switch
-
-2c) US version
-
-  - All texts are in English.
-  - "(c) 1989 SNK Corp. of America".
-  - Additional FBI logo as first screen as well as small FBI notice at the bottom left
-    of the screens until a coin is inserted.
-  - "Coin Slots" Dip Switch has no effect.
-  - "Coin A" Dip Switch is different from the World version :
-
-      World      US
-      4C_1C    "Free Play"
-      3C_1C    special (see below)
-      2C_1C    "2 Coins to Start, 1 to Continue"
-      1C_1C    1C_1C
-
-    It's a bit hard to explain the "special" coinage, so here are some infos :
-
-      * when you insert a coin before starting a game, you are awarded 2 credits
-        if credits == 0, else you are awarded 1 credit
-      * when you insert a coin to continue, you are ALWAYS awarded 1 credit
-
-  - "Coin B" Dip Switch has no effect.
-
-  - Coin buttons effect :
-
-      * "Coin Slots" are ALWAYS considered as "Individual" :
-
-          . COIN1    : adds coin(s)/credit(s) for player 1 depending on "Coin A" Dip Switch
-          . COIN2    : adds coin(s)/credit(s) for player 2 depending on "Coin A" Dip Switch
-          . COIN3    : NO EFFECT !
-          . COIN4    : NO EFFECT !
-          . SERVICE1 : adds coin(s)/credit(s) for all players depending on "Coin A" Dip Switch
-
-2d) Asia? version
-
-  - All texts are in Japanese ? (to be confirmed)
-  - "(c) 1989 SNK Corporation".
-  - "Coin Slots" Dip Switch has no effect.
-  - "Coin A" and "Coin B" Dip Switches are the same as in the World version.
-  - Coin buttons effect :
-
-      * "Coin Slots" are ALWAYS considered as "Common" :
-
-          . COIN1    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-          . COIN2    : adds coin(s)/credit(s) depending on "Coin B" Dip Switch
-          . COIN3    : NO EFFECT !
-          . COIN4    : NO EFFECT !
-          . SERVICE1 : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
-
-
-
-HIGHWAYMAN's notes:
-
-after adding the mechanized attack u.s. roms i suspect that there is more than just a few bytes changed ;-)
-
-***************************************************************************/
+/*
+ *     Beast Busters           A9003   (c) 1989 SNK Corporation
+ *     Mechanized Attack       A8002   (c) 1989 SNK Corporation
+ *
+ *     Beast Busters is a large dedicated (non-jamma) triple machine gun game,
+ *     the gun positions values are read in an interrupt routine that must be
+ *     called for each position (X and Y for 3 guns, so at least 6 times a
+ *     frame).  However I can't make it work reliably..  So for the moment
+ *     I'm writing the gun positions directly to memory and bypassing
+ *     the IRQ routine.
+ *
+ *     Mechanized Attack (A8002) is an earlier design, it only has one sprite
+ *     chip, no eeprom, and only 2 machine guns, but the tilemaps are twice
+ *     the size.
+ *
+ *     Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * Stephh's notes (based on the games M68000 code and some tests) :
+ *
+ * 1) 'bbusters'
+ *
+ *   - Country/version is stored at 0x003954.w and the possible values are
+ *     0x0000, 0x0004 and 0x0008 (0x000c being the same as 0x0008), 0x0008
+ *     being the value stored in ROM in the current set.
+ *     I haven't noticed any major effect (copyright/logo, language, coinage),
+ *     the only thing I found is that the text relative to number of coins
+ *     needed is different (but it's a lie as coinage is NOT modified).
+ *     So my guess is that if other versions exist, part of the code (or at
+ *     least data in it) will have to be different.
+ *     Anyway, here is my guess to determine the versions (by using some infos
+ *     from 'mechatt' :
+ *
+ *        Value   Country
+ *       0x0000    Japan
+ *       0x0004    US?
+ *       0x0008    World?   (value stored in the current set)
+ *       0x000c    World?   (same as 0x0008 - impossible choice ?)
+ *
+ *   - Coin buttons act differently depending on the "Coin Slots" Dip Switch :
+ *
+ *       * "Coin Slots" Dip Switch set to "Common" :
+ *
+ *           . COIN1    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *           . COIN2    : adds coin(s)/credit(s) depending on "Coin B" Dip Switch
+ *           . COIN3    : NO EFFECT !
+ *           . COIN4    : NO EFFECT !
+ *           . COIN5    : NO EFFECT !
+ *           . COIN6    : NO EFFECT !
+ *           . SERVICE1 : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *
+ *       * "Coin Slots" Dip Switch set to "Individual" :
+ *
+ *           . COIN1    : adds coin(s)/credit(s) for player 1 depending on "Coin A" Dip Switch
+ *           . COIN2    : adds coin(s)/credit(s) for player 1 depending on "Coin B" Dip Switch
+ *           . COIN3    : adds coin(s)/credit(s) for player 2 depending on "Coin A" Dip Switch
+ *           . COIN4    : adds coin(s)/credit(s) for player 2 depending on "Coin B" Dip Switch
+ *           . COIN5    : adds coin(s)/credit(s) for player 3 depending on "Coin A" Dip Switch
+ *           . COIN6    : adds coin(s)/credit(s) for player 3 depending on "Coin B" Dip Switch
+ *           . SERVICE1 : adds coin(s)/credit(s) for all players depending on "Coin A" Dip Switch
+ *
+ *     Note that I had to map COIN5 and COIN6 to SERVICE2 and SERVICE3 to be
+ *     able to use the default parametrable keys. Let me know if there is a
+ *     another (better ?) way to do so.
+ *
+ * 2) 'mechatt'
+ *
+ *   - Country/version is stored at 0x06a000.w and the possible values are :
+ *
+ *        Value   Country
+ *       0x0000    Japan
+ *       0x1111    World    (value stored in the current set)
+ *       0x2222    US
+ *       0x3333    Asia?    (it looks like Japanese text but some "symbols" are missing)
+ *
+ * 2a) Japan version
+ *
+ *   - All texts are in Japanese.
+ *   - "(c) 1989 (Corp) S-N-K".
+ *   - "Coin Slots" Dip Switch has no effect.
+ *   - "Coin A" and "Coin B" Dip Switches are the same as in the World version.
+ *   - Coin buttons effect :
+ *
+ *       * "Coin Slots" are ALWAYS considered as "Common" :
+ *
+ *           . COIN1    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *           . COIN2    : adds coin(s)/credit(s) depending on "Coin B" Dip Switch
+ *           . COIN3    : NO EFFECT !
+ *           . COIN4    : NO EFFECT !
+ *           . SERVICE1 : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *
+ * 2b) World version
+ *
+ *   - All texts are in English.
+ *   - "(c) 1989 SNK Corporation".
+ *   - Coin buttons effect :
+ *
+ *       * "Coin Slots" Dip Switch set to "Common" :
+ *
+ *           . COIN1    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *           . COIN2    : adds coin(s)/credit(s) depending on "Coin B" Dip Switch
+ *           . COIN3    : NO EFFECT !
+ *           . COIN4    : NO EFFECT !
+ *           . SERVICE1 : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *
+ *       * "Coin Slots" Dip Switch set to "Individual" :
+ *
+ *           . COIN1    : adds coin(s)/credit(s) for player 1 depending on "Coin A" Dip Switch
+ *           . COIN2    : adds coin(s)/credit(s) for player 1 depending on "Coin B" Dip Switch
+ *           . COIN3    : adds coin(s)/credit(s) for player 2 depending on "Coin A" Dip Switch
+ *           . COIN4    : adds coin(s)/credit(s) for player 2 depending on "Coin B" Dip Switch
+ *           . SERVICE1 : adds coin(s)/credit(s) for all players depending on "Coin A" Dip Switch
+ *
+ * 2c) US version
+ *
+ *   - All texts are in English.
+ *   - "(c) 1989 SNK Corp. of America".
+ *   - Additional FBI logo as first screen as well as small FBI notice at the bottom left
+ *     of the screens until a coin is inserted.
+ *   - "Coin Slots" Dip Switch has no effect.
+ *   - "Coin A" Dip Switch is different from the World version :
+ *
+ *       World      US
+ *       4C_1C    "Free Play"
+ *       3C_1C    special (see below)
+ *       2C_1C    "2 Coins to Start, 1 to Continue"
+ *       1C_1C    1C_1C
+ *
+ *     It's a bit hard to explain the "special" coinage, so here are some infos :
+ *
+ *       * when you insert a coin before starting a game, you are awarded 2 credits
+ *         if credits == 0, else you are awarded 1 credit
+ *       * when you insert a coin to continue, you are ALWAYS awarded 1 credit
+ *
+ *   - "Coin B" Dip Switch has no effect.
+ *
+ *   - Coin buttons effect :
+ *
+ *       * "Coin Slots" are ALWAYS considered as "Individual" :
+ *
+ *           . COIN1    : adds coin(s)/credit(s) for player 1 depending on "Coin A" Dip Switch
+ *           . COIN2    : adds coin(s)/credit(s) for player 2 depending on "Coin A" Dip Switch
+ *           . COIN3    : NO EFFECT !
+ *           . COIN4    : NO EFFECT !
+ *           . SERVICE1 : adds coin(s)/credit(s) for all players depending on "Coin A" Dip Switch
+ *
+ * 2d) Asia? version
+ *
+ *   - All texts are in Japanese ? (to be confirmed)
+ *   - "(c) 1989 SNK Corporation".
+ *   - "Coin Slots" Dip Switch has no effect.
+ *   - "Coin A" and "Coin B" Dip Switches are the same as in the World version.
+ *   - Coin buttons effect :
+ *
+ *       * "Coin Slots" are ALWAYS considered as "Common" :
+ *
+ *           . COIN1    : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *           . COIN2    : adds coin(s)/credit(s) depending on "Coin B" Dip Switch
+ *           . COIN3    : NO EFFECT !
+ *           . COIN4    : NO EFFECT !
+ *           . SERVICE1 : adds coin(s)/credit(s) depending on "Coin A" Dip Switch
+ *
+ * HIGHWAYMAN's notes:
+ *
+ * after adding the mechanized attack u.s. roms i suspect that there is more than just a few bytes changed ;-)
+ */
 
 #include "driver.h"
 #include "sound/2608intf.h"
@@ -191,24 +185,23 @@ WRITE16_HANDLER( bbuster_pf1_w );
 WRITE16_HANDLER( bbuster_pf2_w );
 WRITE16_HANDLER( bbuster_video_w );
 
-/******************************************************************************/
-
 #if BBUSTERS_HACK
 static MACHINE_RESET( bbusters )
 {
 	UINT16 *RAM = (UINT16 *)memory_region(REGION_CPU1);
 	int data = readinputportbytag("FAKE1") & 0x03;
 
-	/* Country/Version :
-         - 0x0000 : Japan?
-           - 0x0004 : US?
-           - 0x0008 : World?    (default)
-           - 0x000c : World?    (same as 0x0008)
-    */
+	/*
+	 * Country/Version :
+	 *   - 0x0000 : Japan?
+	 *     - 0x0004 : US?
+	 *     - 0x0008 : World?    (default)
+	 *     - 0x000c : World?    (same as 0x0008)
+	 */
 
 	RAM[0x003954/2] = data * 4;
 
-//  memset (eprom_data, 0xff, 0x80);    // Force EEPROM reset
+/* memset (eprom_data, 0xff, 0x80);    // Force EEPROM reset */
 }
 #endif
 
@@ -218,25 +211,26 @@ static MACHINE_RESET( mechatt )
 	UINT16 *RAM = (UINT16 *)memory_region(REGION_CPU1);
 	int data = readinputportbytag("FAKE1") & 0x03;
 
-	/* Country :
-         - 0x0000 : Japan
-           - 0x1111 : World (default)
-           - 0x2222 : US
-           - 0x3333 : Asia?
-    */
+	/*
+	 * Country :
+	 *   - 0x0000 : Japan
+	 *     - 0x1111 : World (default)
+	 *     - 0x2222 : US
+	 *     - 0x3333 : Asia?
+	 */
 
 	RAM[0x06a000/2] = (data << 12) | (data << 8) | (data << 4) | (data << 0);
 }
 #endif
-
-/******************************************************************************/
 
 static READ16_HANDLER( sound_cpu_r )
 {
 	return 0x01;
 }
 
-/* Eprom is byte wide, top half of word _must_ be 0xff */
+/**
+ * Eprom is byte wide, top half of word _must_ be 0xff
+ */
 static READ16_HANDLER( eprom_r )
 {
 	return (eprom_data[offset]&0xff) | 0xff00;
@@ -289,8 +283,6 @@ static READ16_HANDLER( mechatt_gun_r )
 	return x|(y<<8);
 }
 
-/*******************************************************************************/
-
 static ADDRESS_MAP_START( bbuster_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x080000, 0x08ffff) AM_READ(MRA16_RAM)
@@ -328,8 +320,6 @@ static ADDRESS_MAP_START( bbuster_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0f8000, 0x0f80ff) AM_WRITE(MWA16_RAM) AM_BASE(&eprom_data) /* Eeprom */
 ADDRESS_MAP_END
 
-/*******************************************************************************/
-
 static ADDRESS_MAP_START( mechatt_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x06ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x070000, 0x07ffff) AM_READ(MRA16_RAM)
@@ -358,8 +348,6 @@ static ADDRESS_MAP_START( mechatt_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0e4002, 0x0e4003) AM_WRITE(MWA16_NOP) /* Gun force feedback? */
 	AM_RANGE(0x0e8000, 0x0e8001) AM_WRITE(sound_cpu_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xefff) AM_READ(MRA8_ROM)
@@ -402,23 +390,21 @@ static ADDRESS_MAP_START( sounda_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xc0, 0xc1) AM_WRITE(MWA8_NOP) /* -> Main CPU */
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 INPUT_PORTS_START( bbusters )
 	PORT_START_TAG("IN0")	/* Player controls */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	PORT_NAME("P1 Fire")	// "Fire"
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	PORT_NAME("P1 Grenade")	// "Grenade"
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	PORT_NAME("P1 Fire")	/* "Fire" */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	PORT_NAME("P1 Grenade")	/* "Grenade" */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	PORT_NAME("P2 Fire")	// "Fire"
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	PORT_NAME("P2 Grenade")	// "Grenade"
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	PORT_NAME("P2 Fire")	/* "Fire" */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	PORT_NAME("P2 Grenade")	/* "Grenade" */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("IN1")	/* Player controls */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START3 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(3)	PORT_NAME("P3 Fire")	// "Fire"
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(3)	PORT_NAME("P3 Grenade")	// "Grenade"
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(3)	PORT_NAME("P3 Fire")	/* "Fire" */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(3)	PORT_NAME("P3 Grenade")	/* "Grenade" */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -432,7 +418,7 @@ INPUT_PORTS_START( bbusters )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN4 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN5 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN6 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE1 )		// See notes
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE1 )		/* See notes */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("DSW1")	/* Dip switch bank 1 */
@@ -454,7 +440,7 @@ INPUT_PORTS_START( bbusters )
 	PORT_DIPSETTING(    0x40, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_6C ) )
-	PORT_DIPNAME( 0x80, 0x80, "Coin Slots" )			// See notes
+	PORT_DIPNAME( 0x80, 0x80, "Coin Slots" )			/* See notes */
 	PORT_DIPSETTING(    0x80, "Common" )
 	PORT_DIPSETTING(    0x00, "Individual" )
 
@@ -501,7 +487,7 @@ INPUT_PORTS_START( bbusters )
 	PORT_DIPSETTING(    0x00, "Japan?" )
 	PORT_DIPSETTING(    0x01, "US?" )
 	PORT_DIPSETTING(    0x02, "World?" )
-//  PORT_DIPSETTING(    0x03, "World?" )            // Same as "0008" - impossible choice ?
+/* PORT_DIPSETTING(    0x03, "World?" )            // Same as "0008" - impossible choice ? */
 #endif
 INPUT_PORTS_END
 
@@ -509,23 +495,23 @@ INPUT_PORTS_START( mechatt )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )		// See notes
+	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )		/* See notes */
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_COIN4 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) PORT_NAME("P1 Fire")	// "Fire"
-	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) PORT_NAME("P1 Grenade")	// "Grenade"
+	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) PORT_NAME("P1 Fire")	/* "Fire" */
+	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) PORT_NAME("P1 Grenade")	/* "Grenade" */
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) PORT_NAME("P2 Fire")	// "Fire"
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) PORT_NAME("P2 Grenade")	// "Grenade"
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) PORT_NAME("P2 Fire")	/* "Fire" */
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) PORT_NAME("P2 Grenade")	/* "Grenade" */
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("DSW1")	/* Dip switch bank 1 */
-	PORT_DIPNAME( 0x0001, 0x0001, "Coin Slots" )		// See notes
+	PORT_DIPNAME( 0x0001, 0x0001, "Coin Slots" )		/* See notes */
 	PORT_DIPSETTING(      0x0001, "Common" )
 	PORT_DIPSETTING(      0x0000, "Individual" )
 	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Allow_Continue ) )
@@ -536,12 +522,12 @@ INPUT_PORTS_START( mechatt )
 	PORT_DIPSETTING(      0x000c, "6 / 3" )
 	PORT_DIPSETTING(      0x0004, "7 / 4" )
 	PORT_DIPSETTING(      0x0000, "8 / 5" )
-	PORT_DIPNAME( 0x0030, 0x0030, DEF_STR( Coin_A ) )	// See notes
+	PORT_DIPNAME( 0x0030, 0x0030, DEF_STR( Coin_A ) )	/* See notes */
 	PORT_DIPSETTING(      0x0000, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0010, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0020, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(      0x0030, DEF_STR( 1C_1C ) )
-	PORT_DIPNAME( 0x00c0, 0x00c0, DEF_STR( Coin_B ) )	// See notes
+	PORT_DIPNAME( 0x00c0, 0x00c0, DEF_STR( Coin_B ) )	/* See notes */
 	PORT_DIPSETTING(      0x00c0, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x0040, DEF_STR( 1C_3C ) )
@@ -586,8 +572,6 @@ INPUT_PORTS_START( mechatt )
 	PORT_DIPSETTING(    0x03, "Asia?" )
 #endif
 INPUT_PORTS_END
-
-/******************************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -653,8 +637,6 @@ static const gfx_decode gfxdecodeinfo_mechatt[] =
 	{ -1 } /* end of array */
 };
 
-/******************************************************************************/
-
 static void sound_irq( int irq )
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -672,8 +654,6 @@ static struct YM2610interface ym2610_interface =
 	REGION_SOUND2,
 	REGION_SOUND1
 };
-
-/******************************************************************************/
 
 static NVRAM_HANDLER( bbusters )
 {
@@ -788,8 +768,6 @@ static MACHINE_DRIVER_START( mechatt )
 	MDRV_SOUND_ROUTE(1, "left",  1.0)
 	MDRV_SOUND_ROUTE(2, "right", 1.0)
 MACHINE_DRIVER_END
-
-/******************************************************************************/
 
 ROM_START( bbusters )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )
@@ -923,8 +901,6 @@ DRIVER_INIT( mechatt )
 	bbusters_patch_code(0x003306);
 	#endif
 }
-
-/******************************************************************************/
 
 #if !MECHATT_HACK
 GAME( 1989, bbusters, 0, bbusters, bbusters, bbusters, ROT0,  "SNK", "Beast Busters (World ?)", 0 )

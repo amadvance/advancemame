@@ -10,24 +10,12 @@ int bottom9_video_enable;
 static int layer_colorbase[3],sprite_colorbase,zoom_colorbase;
 
 
-/***************************************************************************
-
-  Callbacks for the K052109
-
-***************************************************************************/
-
 static void tile_callback(int layer,int bank,int *code,int *color)
 {
 	*code |= (*color & 0x3f) << 8;
 	*color = layer_colorbase[layer] + ((*color & 0xc0) >> 6);
 }
 
-
-/***************************************************************************
-
-  Callbacks for the K051960
-
-***************************************************************************/
 
 static void sprite_callback(int *code,int *color,int *priority,int *shadow)
 {
@@ -38,12 +26,6 @@ static void sprite_callback(int *code,int *color,int *priority,int *shadow)
 }
 
 
-/***************************************************************************
-
-  Callbacks for the K051316
-
-***************************************************************************/
-
 static void zoom_callback(int *code,int *color)
 {
 	tile_info.flags = (*color & 0x40) ? TILE_FLIPX : 0;
@@ -52,12 +34,9 @@ static void zoom_callback(int *code,int *color)
 }
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( bottom9 )
 {
 	layer_colorbase[0] = 0;	/* not used */
@@ -79,19 +58,12 @@ VIDEO_START( bottom9 )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 VIDEO_UPDATE( bottom9 )
 {
 	K052109_tilemap_update();
 
 	/* note: FIX layer is not used */
 	fillbitmap(bitmap,Machine->pens[layer_colorbase[1]],cliprect);
-//  if (bottom9_video_enable)
 	{
 		K051960_sprites_draw(bitmap,cliprect,1,1);
 		K051316_zoom_draw_0(bitmap,cliprect,0,0);

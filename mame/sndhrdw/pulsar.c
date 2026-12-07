@@ -1,10 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
 /*
- *  Pulsar sound routines
+ * Pulsar sound routines
  *
- *  TODO: change heart rate based on bit 7 of Port 1
- *
+ * TODO: change heart rate based on bit 7 of Port 1
  */
 
 #include "driver.h"

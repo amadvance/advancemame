@@ -1,52 +1,45 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, Tomasz Slanina
-/********************************************************************
-
- "dgPIX" games driver
-
- Games Supported:
- ---------------------------------------------------------------------------
- - Jump Jump                           (c) 1999 dgPIX Entertainment Inc.
- - X-Files                             (c) 1999 dgPIX Entertainment Inc.
- - King of Dynast Gear (version 1.8)   (c) 1999 EZ Graphics [*]
- - Fishing Maniac 2+                   (c) 2000 Saero Entertainment
- - Fishing Maniac 3                    (c) 2002 Saero Entertainment
-
- [*] the version number is written at the beginning of the game settings
-
-
- Games Needed:
- ---------------------------------------------------------------------------
- - Elfin                               (c) 1999 dgPIX Entertainment Inc.
-
-
- Original bugs:
- - In King of Dynast Gear, Roger's fast attack shows some blank lines
-   in the sword "shadow" if you do it in the left direction
-
-
- driver by Pierpaolo Prazzoli & Tomasz Slanina
-
- - Pierpaolo Prazzoli 2006.05.06
-    - added Fishing Maniac 3
-
- - Pierpaolo Prazzoli 2006.01.16
-   - added King of Dynast Gear (protection patched by Tomasz)
-   - fixed frame buffer drawing
-   - fixed flash roms reading
-   - added game settings writing to flash roms
-   - added coin counters
-
- - TS 2005.02.15
-   Added double buffering
-
- - TS 2005.02.06
-   Preliminary emulation of X-Files. VRender0- is probably just framebuffer.
-   Patch in DRIVER_INIT removes call at RAM adr $8f30 - protection ?
-   (without fix, game freezes int one of startup screens - like on real
-   board  with  protection PIC removed)
-
-*********************************************************************/
+/*
+ * "dgPIX" games driver
+ *
+ * Games Supported:
+ * - Jump Jump                           (c) 1999 dgPIX Entertainment Inc.
+ * - X-Files                             (c) 1999 dgPIX Entertainment Inc.
+ * - King of Dynast Gear (version 1.8)   (c) 1999 EZ Graphics [*]
+ * - Fishing Maniac 2+                   (c) 2000 Saero Entertainment
+ * - Fishing Maniac 3                    (c) 2002 Saero Entertainment
+ *
+ * [*] the version number is written at the beginning of the game settings
+ *
+ * Games Needed:
+ * - Elfin                               (c) 1999 dgPIX Entertainment Inc.
+ *
+ * Original bugs:
+ * - In King of Dynast Gear, Roger's fast attack shows some blank lines
+ *   in the sword "shadow" if you do it in the left direction
+ *
+ * driver by Pierpaolo Prazzoli & Tomasz Slanina
+ *
+ * - Pierpaolo Prazzoli 2006.05.06
+ *    - added Fishing Maniac 3
+ *
+ * - Pierpaolo Prazzoli 2006.01.16
+ *   - added King of Dynast Gear (protection patched by Tomasz)
+ *   - fixed frame buffer drawing
+ *   - fixed flash roms reading
+ *   - added game settings writing to flash roms
+ *   - added coin counters
+ *
+ * - TS 2005.02.15
+ *   Added double buffering
+ *
+ * - TS 2005.02.06
+ *   Preliminary emulation of X-Files. VRender0- is probably just framebuffer.
+ *   Patch in DRIVER_INIT removes call at RAM adr $8f30 - protection ?
+ *   (without fix, game freezes int one of startup screens - like on real
+ *   board  with  protection PIC removed)
+ */
 
 #include "driver.h"
 #include "sound/custom.h"
@@ -67,22 +60,22 @@ static READ32_HANDLER( flash_r )
 	{
 		if(flash_cmd == 0x90900000)
 		{
-			//read maker ID and chip ID
+			/* read maker ID and chip ID */
 			return 0x00890014;
 		}
 		else if(flash_cmd == 0x00700000)
 		{
-			//read status
+			/* read status */
 			return 0x80<<16;
 		}
 		else if(flash_cmd == 0x70700000)
 		{
-			//read status and ?
+			/* read status and ? */
 			return 0x82<<16;
 		}
 		else if(flash_cmd == 0xe8e80000)
 		{
-			//read status ?
+			/* read status ? */
 			return 0x80<<16;
 		}
 	}
@@ -94,10 +87,10 @@ static WRITE32_HANDLER( flash_w )
 {
 	if(flash_cmd == 0x20200000)
 	{
-		// erase game settings
+		/* erase game settings */
 		if(data == 0xd0d00000)
 		{
-			// point to game settings
+			/* point to game settings */
 			UINT8 *rom = (UINT8 *)memory_region(REGION_USER1) + 0x1c00000 + 0x380000;
 			memset(rom, 0xff, 0x10000);
 
@@ -108,14 +101,14 @@ static WRITE32_HANDLER( flash_w )
 	{
 		if(data == 0xd0d00000)
 		{
-			// finished
+			/* finished */
 			flash_cmd = 0;
 		}
 		else
 		{
 			UINT16 *rom = (UINT16 *)memory_region(REGION_USER1);
 
-			// write game settings
+			/* write game settings */
 
 			if(ACCESSING_LSW32)
 				rom[BYTE_XOR_BE(offset*2 + 1)] = data & 0xffff;
@@ -212,11 +205,11 @@ static ADDRESS_MAP_START( cpu_map, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( io_map, ADDRESS_SPACE_IO, 32 )
-	AM_RANGE(0x0200, 0x0203) AM_READNOP // used to sync with the protecion PIC? tested bits 0 and 1
+	AM_RANGE(0x0200, 0x0203) AM_READNOP /* used to sync with the protecion PIC? tested bits 0 and 1 */
 	AM_RANGE(0x0400, 0x0403) AM_READWRITE(input_port_0_dword_r, vbuffer_w)
 	AM_RANGE(0x0a10, 0x0a13) AM_READ(input_port_1_dword_r)
 	AM_RANGE(0x0200, 0x0203) AM_WRITE(coin_w)
-	AM_RANGE(0x0c00, 0x0c03) AM_WRITENOP // writes only: 1, 0, 1 at startup
+	AM_RANGE(0x0c00, 0x0c03) AM_WRITENOP /* writes only: 1, 0, 1 at startup */
 	AM_RANGE(0x0c80, 0x0c83) AM_READWRITE(ks0164_data_r, ks0164_data_w)
 	AM_RANGE(0x0c84, 0x0c87) AM_READWRITE(ks0164_status_r, ks0164_ctrl_w)
 ADDRESS_MAP_END
@@ -226,12 +219,12 @@ void nvram_handler_flashroms(mame_file *file,int read_or_write)
 {
 	if (read_or_write)
 	{
-		// point to game settings
+		/* point to game settings */
 		UINT8 *rom = (UINT8 *)memory_region(REGION_USER1) + 0x1c00000 + 0x380000;
 		UINT8 tmp[0x10000];
 		int i;
 
-		// save the new settings
+		/* save the new settings */
 		for( i = 0; i < 0x10000; i++ )
 			tmp[i] = rom[WORD_XOR_BE(i)];
 
@@ -239,14 +232,14 @@ void nvram_handler_flashroms(mame_file *file,int read_or_write)
 	}
 	else if (file)
 	{
-		// point to game settings
+		/* point to game settings */
 		UINT8 *rom = (UINT8 *)memory_region(REGION_USER1) + 0x1c00000 + 0x380000;
 		UINT8 tmp[0x10000];
 		int i;
 
 		mame_fread( file, tmp, 0x10000 );
 
-		// overlap the default settings with the saved ones
+		/* overlap the default settings with the saved ones */
 		for( i = 0; i < 0x10000; i++ )
 			rom[WORD_XOR_BE(i)] = tmp[i];
 	}
@@ -254,7 +247,7 @@ void nvram_handler_flashroms(mame_file *file,int read_or_write)
 
 INPUT_PORTS_START( dgpix )
 	PORT_START
-	PORT_BIT( 0x00000003, IP_ACTIVE_LOW, IPT_VBLANK ) //value 2 is used by fmaniac3
+	PORT_BIT( 0x00000003, IP_ACTIVE_LOW, IPT_VBLANK ) /* value 2 is used by fmaniac3 */
 	PORT_BIT( 0xfffffffc, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START
@@ -332,58 +325,49 @@ static MACHINE_DRIVER_START( dgpix )
 MACHINE_DRIVER_END
 
 /*
-
-X-Files
-dgPIX Entertainment Inc. 1999
-
-Contrary to what you might think on first hearing the title, this game
-is like Match It 2 etc. However, the quality of the graphics
-is outstanding, perhaps the most high quality seen in this "type" of game.
-At the end of the level, you are presented with a babe, where you can use
-the joystick and buttons to scroll up and down and zoom in for erm...
-a closer inspection of the 'merchandise' ;-))
-
-
-PCB Layout
-----------
-
-
-VRenderOMinus Rev4
--------------------------------------------------------
-|                                                     |
-|   DA1545A             C-O-N-N-1                 C   |
-|                                                 O   |
-|  POT1    T2316162               SEC KS0164      N   |
-|  POT2    T2316162                               N   |
-|J                                    169NDK19:   3   |
-|A     20MHz                           CONN2          |
-|M  KA4558                                            |
-|M                                                    |
-|A                                SEC KM6161002CJ-12  |
-|          E1-32XT                                    |
-|                                 SEC KM6161002CJ-12  |
-|                                                     |
-|       ST7705C                   SEC KM6161002CJ-12  |
-| B1             XCS05                                |
-| B2 B3          14.31818MHz      SEC KM6161002CJ-12  |
--------------------------------------------------------
-
-
-Notes
------
-ST7705C          : Reset/Watchdog IC (SOIC8)
-E1-32XT          : Hyperstone E1-32XT CPU
-169NDK19         : Xtal, 16.9MHz
-CONN1,CONN2,CONN3: Connectors for small daughterboard containing
-                   3x DA28F320J5 (32M surface mounted SSOP56 Flash ROM)
-XCS05            : XILINX XCS05 PLD
-B1,B2,B3         : Push Buttons for TEST, SERVICE and RESET
-SEC KS0164       : Samsung Electronics KS0164 General Midi compliant 32-voice Wavetable Synthesizer Chip
-                   with built-in 16bit CPU and MPU-401 compatibility. (QFP100)
-T2316162         : Main program RAM (SOJ44)
-SEC KM6161002    : Graphics RAM (SOJ44)
-
-*/
+ * X-Files
+ * dgPIX Entertainment Inc. 1999
+ *
+ * Contrary to what you might think on first hearing the title, this game
+ * is like Match It 2 etc. However, the quality of the graphics
+ * is outstanding, perhaps the most high quality seen in this "type" of game.
+ * At the end of the level, you are presented with a babe, where you can use
+ * the joystick and buttons to scroll up and down and zoom in for erm...
+ * a closer inspection of the 'merchandise' ;-))
+ *
+ * PCB Layout
+ *
+ * VRenderOMinus Rev4
+ * |                                                     |
+ * |   DA1545A             C-O-N-N-1                 C   |
+ * |                                                 O   |
+ * |  POT1    T2316162               SEC KS0164      N   |
+ * |  POT2    T2316162                               N   |
+ * |J                                    169NDK19:   3   |
+ * |A     20MHz                           CONN2          |
+ * |M  KA4558                                            |
+ * |M                                                    |
+ * |A                                SEC KM6161002CJ-12  |
+ * |          E1-32XT                                    |
+ * |                                 SEC KM6161002CJ-12  |
+ * |                                                     |
+ * |       ST7705C                   SEC KM6161002CJ-12  |
+ * | B1             XCS05                                |
+ * | B2 B3          14.31818MHz      SEC KM6161002CJ-12  |
+ *
+ * Notes
+ * ST7705C          : Reset/Watchdog IC (SOIC8)
+ * E1-32XT          : Hyperstone E1-32XT CPU
+ * 169NDK19         : Xtal, 16.9MHz
+ * CONN1,CONN2,CONN3: Connectors for small daughterboard containing
+ *                    3x DA28F320J5 (32M surface mounted SSOP56 Flash ROM)
+ * XCS05            : XILINX XCS05 PLD
+ * B1,B2,B3         : Push Buttons for TEST, SERVICE and RESET
+ * SEC KS0164       : Samsung Electronics KS0164 General Midi compliant 32-voice Wavetable Synthesizer Chip
+ *                    with built-in 16bit CPU and MPU-401 compatibility. (QFP100)
+ * T2316162         : Main program RAM (SOJ44)
+ * SEC KM6161002    : Graphics RAM (SOJ44)
+ */
 
 ROM_START( jumpjump )
 	ROM_REGION32_BE( 0x2000000, REGION_USER1, ROMREGION_ERASE00 )
@@ -412,66 +396,63 @@ ROM_START( xfiles )
 ROM_END
 
 /*
-King of Dynast Gear
-EZ Graphics, 1999
-
-This game runs on the same hardware as X-Files.
-
-PCB Layout
-----------
-
-VRenderO Minus Rev5 dgPIX Entertainment Inc. 1999
-|-----------------------------------------------------|
-|TDA1515                C-O-N-N-1                     |
-|   DA1545A                                       C   |
-|                                                 O   |
-|  VOL1    K4E151611                  KS0164      N   |
-|  VOL2    K4E151611                              N   |
-|J                                    169NDK19    3   |
-|A     20MHz                           CONN2          |
-|M  KA4558                                            |
-|M                                                    |
-|A                                          KM6161002 |
-|          E1-32XT                                    |
-|                                           KM6161002 |
-|                                                     |
-|       ST7705C                             KM6161002 |
-| B1             XCS05                                |
-| B2 B3          14.31818MHz  LED           KM6161002 |
-|-----------------------------------------------------|
-Notes:
-      ST7705C      - Reset/Watchdog IC (SOIC8)
-      E1-32XT      - Hyperstone E1-32XT CPU (QFP144)
-      169NDK19     - Xtal, 16.9344MHz
-      CONN1,CONN2, - Connectors for joining main board to small sub-board
-      CONN3
-      XCS05        - Xilinx Spartan XCS05 FPGA (QFP100)
-      B1,B2,B3     - Push Buttons for TEST, SERVICE and RESET
-      KS0164       - Samsung Electronics KS0164 General Midi compliant 32-voice Wavetable Synthesizer Chip
-                     with built-in 16bit CPU and MPU-401 compatibility. (QFP100)
-      K4E151611    - Samsung K4E151611C-JC60 1M x16Bit CMOS EDO DRAM (SOJ44)
-      KM6161002    - Samsung KM6161002CJ-12 64k x16Bit High-Speed CMOS SRAM (SOJ44)
-
-Sub-Board
----------
-
-Flash Module Type-A REV2 dgPIX Entertainment Inc. 1999
-|---------------------------------------|
-|            C-O-N-N-1            U100  |
-|C                FLASH.U3      FLASH.U5|
-|O        FLASH.U2       FLASH.U4       |
-|N FLASH.U10                            |
-|N                                      |
-|3                FLASH.U7      FLASH.U9|
-|  CONN2  FLASH.U6       FLASH.U8       |
-|---------------------------------------|
-Notes:
-      FLASH        - Intel DA28F320J5 32M x8 StrataFlash surface-mounted FlashROM (SSOP56)
-      CONN1,CONN2,
-      CONN3        - Connectors for joining small sub-board to main board
-      U100         - A custom programmed PIC (Programmable Interrupt Controller), rebadged as 'dgPIX-PR1' (DIP18)
-
-*/
+ * King of Dynast Gear
+ * EZ Graphics, 1999
+ *
+ * This game runs on the same hardware as X-Files.
+ *
+ * PCB Layout
+ *
+ * VRenderO Minus Rev5 dgPIX Entertainment Inc. 1999
+ * |-----------------------------------------------------|
+ * |TDA1515                C-O-N-N-1                     |
+ * |   DA1545A                                       C   |
+ * |                                                 O   |
+ * |  VOL1    K4E151611                  KS0164      N   |
+ * |  VOL2    K4E151611                              N   |
+ * |J                                    169NDK19    3   |
+ * |A     20MHz                           CONN2          |
+ * |M  KA4558                                            |
+ * |M                                                    |
+ * |A                                          KM6161002 |
+ * |          E1-32XT                                    |
+ * |                                           KM6161002 |
+ * |                                                     |
+ * |       ST7705C                             KM6161002 |
+ * | B1             XCS05                                |
+ * | B2 B3          14.31818MHz  LED           KM6161002 |
+ * |-----------------------------------------------------|
+ * Notes:
+ *       ST7705C      - Reset/Watchdog IC (SOIC8)
+ *       E1-32XT      - Hyperstone E1-32XT CPU (QFP144)
+ *       169NDK19     - Xtal, 16.9344MHz
+ *       CONN1,CONN2, - Connectors for joining main board to small sub-board
+ *       CONN3
+ *       XCS05        - Xilinx Spartan XCS05 FPGA (QFP100)
+ *       B1,B2,B3     - Push Buttons for TEST, SERVICE and RESET
+ *       KS0164       - Samsung Electronics KS0164 General Midi compliant 32-voice Wavetable Synthesizer Chip
+ *                      with built-in 16bit CPU and MPU-401 compatibility. (QFP100)
+ *       K4E151611    - Samsung K4E151611C-JC60 1M x16Bit CMOS EDO DRAM (SOJ44)
+ *       KM6161002    - Samsung KM6161002CJ-12 64k x16Bit High-Speed CMOS SRAM (SOJ44)
+ *
+ * Sub-Board
+ *
+ * Flash Module Type-A REV2 dgPIX Entertainment Inc. 1999
+ * |---------------------------------------|
+ * |            C-O-N-N-1            U100  |
+ * |C                FLASH.U3      FLASH.U5|
+ * |O        FLASH.U2       FLASH.U4       |
+ * |N FLASH.U10                            |
+ * |N                                      |
+ * |3                FLASH.U7      FLASH.U9|
+ * |  CONN2  FLASH.U6       FLASH.U8       |
+ * |---------------------------------------|
+ * Notes:
+ *       FLASH        - Intel DA28F320J5 32M x8 StrataFlash surface-mounted FlashROM (SSOP56)
+ *       CONN1,CONN2,
+ *       CONN3        - Connectors for joining small sub-board to main board
+ *       U100         - A custom programmed PIC (Programmable Interrupt Controller), rebadged as 'dgPIX-PR1' (DIP18)
+ */
 
 ROM_START( kdynastg )
 	ROM_REGION32_BE( 0x2000000, REGION_USER1, ROMREGION_ERASE00 )  /* Hyperstone CPU Code & Data */
@@ -486,67 +467,65 @@ ROM_START( kdynastg )
 ROM_END
 
 /*
-Fishing Maniac 3
-Saero Entertainment, 2002
-
-This game runs on hardware that is identical to XFiles and King Of Dynast Gear
-but with less ROMs and no PIC.
-
-PCB Layout
-----------
-
-VRenderO Minus Rev4 dgPIX Entertainment Inc. 1999
-|-----------------------------------------------------|
-|TDA1515                C-O-N-N-1                     |
-|   DA1545A                                       C   |
-|                                                 O   |
-|  VOL1    K4E151611                  KS0164      N   |
-|  VOL2    K4E151611                              N   |
-|J                                    169NDK19    3   |
-|A     20MHz                           CONN2          |
-|M  KA4558                                            |
-|M                                                    |
-|A                                          KM6161002 |
-|          E1-32XT                                    |
-|                                           KM6161002 |
-|                                                     |
-|       ST7705C                             KM6161002 |
-| B1             XCS05                                |
-| B2 B3          14.31818MHz  LED           KM6161002 |
-|-----------------------------------------------------|
-Notes:
-      ST7705C      - Reset/Watchdog IC (SOIC8)
-      E1-32XT      - Hyperstone E1-32XT CPU (QFP144)
-      169NDK19     - Xtal, 16.9344MHz
-      CONN1,CONN2, - Connectors for joining main board to small sub-board
-      CONN3
-      XCS05        - Xilinx Spartan XCS05 FPGA (QFP100)
-      B1,B2,B3     - Push Buttons for TEST, SERVICE and RESET
-      KS0164       - Samsung Electronics KS0164 General Midi compliant 32-voice Wavetable Synthesizer Chip
-                     with built-in 16bit CPU and MPU-401 compatibility. (QFP100)
-      K4E151611    - Samsung K4E151611C-JC60 1M x16 CMOS EDO DRAM (SOJ44)
-      KM6161002    - Samsung KM6161002CJ-12 64k x16 High-Speed CMOS SRAM (SOJ44)
-
-Sub-Board
----------
-
-Flash Module Type-A REV2 dgPIX Entertainment Inc. 1999
-|---------------------------------------|
-|            C-O-N-N-1            U100  |
-|C                FLASH.U3      FLASH.U5|
-|O        FLASH.U2       FLASH.U4       |
-|N FLASH.U10                            |
-|N                                      |
-|3                FLASH.U7      FLASH.U9|
-|  CONN2  FLASH.U6       FLASH.U8       |
-|---------------------------------------|
-Notes:
-      FLASH        - Intel DA28F320J5 32M x8 StrataFlash surface-mounted FlashROM (SSOP56)
-                     Only U8, U9 & U10 are populated
-      CONN1,CONN2,
-      CONN3        - Connectors for joining small sub-board to main board
-      U100         - Empty 18 pin socket
-*/
+ * Fishing Maniac 3
+ * Saero Entertainment, 2002
+ *
+ * This game runs on hardware that is identical to XFiles and King Of Dynast Gear
+ * but with less ROMs and no PIC.
+ *
+ * PCB Layout
+ *
+ * VRenderO Minus Rev4 dgPIX Entertainment Inc. 1999
+ * |-----------------------------------------------------|
+ * |TDA1515                C-O-N-N-1                     |
+ * |   DA1545A                                       C   |
+ * |                                                 O   |
+ * |  VOL1    K4E151611                  KS0164      N   |
+ * |  VOL2    K4E151611                              N   |
+ * |J                                    169NDK19    3   |
+ * |A     20MHz                           CONN2          |
+ * |M  KA4558                                            |
+ * |M                                                    |
+ * |A                                          KM6161002 |
+ * |          E1-32XT                                    |
+ * |                                           KM6161002 |
+ * |                                                     |
+ * |       ST7705C                             KM6161002 |
+ * | B1             XCS05                                |
+ * | B2 B3          14.31818MHz  LED           KM6161002 |
+ * |-----------------------------------------------------|
+ * Notes:
+ *       ST7705C      - Reset/Watchdog IC (SOIC8)
+ *       E1-32XT      - Hyperstone E1-32XT CPU (QFP144)
+ *       169NDK19     - Xtal, 16.9344MHz
+ *       CONN1,CONN2, - Connectors for joining main board to small sub-board
+ *       CONN3
+ *       XCS05        - Xilinx Spartan XCS05 FPGA (QFP100)
+ *       B1,B2,B3     - Push Buttons for TEST, SERVICE and RESET
+ *       KS0164       - Samsung Electronics KS0164 General Midi compliant 32-voice Wavetable Synthesizer Chip
+ *                      with built-in 16bit CPU and MPU-401 compatibility. (QFP100)
+ *       K4E151611    - Samsung K4E151611C-JC60 1M x16 CMOS EDO DRAM (SOJ44)
+ *       KM6161002    - Samsung KM6161002CJ-12 64k x16 High-Speed CMOS SRAM (SOJ44)
+ *
+ * Sub-Board
+ *
+ * Flash Module Type-A REV2 dgPIX Entertainment Inc. 1999
+ * |---------------------------------------|
+ * |            C-O-N-N-1            U100  |
+ * |C                FLASH.U3      FLASH.U5|
+ * |O        FLASH.U2       FLASH.U4       |
+ * |N FLASH.U10                            |
+ * |N                                      |
+ * |3                FLASH.U7      FLASH.U9|
+ * |  CONN2  FLASH.U6       FLASH.U8       |
+ * |---------------------------------------|
+ * Notes:
+ *       FLASH        - Intel DA28F320J5 32M x8 StrataFlash surface-mounted FlashROM (SSOP56)
+ *                      Only U8, U9 & U10 are populated
+ *       CONN1,CONN2,
+ *       CONN3        - Connectors for joining small sub-board to main board
+ *       U100         - Empty 18 pin socket
+ */
 
 ROM_START( fmaniac3 )
 	ROM_REGION32_BE( 0x2000000, REGION_USER1, ROMREGION_ERASE00 ) /* Hyperstone CPU Code & Data */
@@ -569,8 +548,10 @@ static DRIVER_INIT( xfiles )
 	rom[BYTE4_XOR_BE(0x3aa932)] = 3;
 	rom[BYTE4_XOR_BE(0x3aa933)] = 0;
 
-//  protection related ?
-//  memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c8b440, 0xf0c8b447, 0, 0, MRA32_NOP );
+/*
+ * protection related ?
+ * memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c8b440, 0xf0c8b447, 0, 0, MRA32_NOP );
+ */
 
 	flash_roms = 2;
 }
@@ -579,18 +560,20 @@ static DRIVER_INIT( kdynastg )
 {
 	UINT8 *rom = (UINT8 *)memory_region(REGION_USER1) + 0x1c00000;
 
-	rom[BYTE4_XOR_BE(0x3aaa10)] = 3; // 129f0 - nopped call
+	rom[BYTE4_XOR_BE(0x3aaa10)] = 3; /* 129f0 - nopped call */
 	rom[BYTE4_XOR_BE(0x3aaa11)] = 0;
 	rom[BYTE4_XOR_BE(0x3aaa12)] = 3;
 	rom[BYTE4_XOR_BE(0x3aaa13)] = 0;
 	rom[BYTE4_XOR_BE(0x3aaa14)] = 3;
 	rom[BYTE4_XOR_BE(0x3aaa15)] = 0;
 
-	rom[BYTE4_XOR_BE(0x3a45c8)] = 5; // c5a8 - added ret
+	rom[BYTE4_XOR_BE(0x3a45c8)] = 5; /* c5a8 - added ret */
 	rom[BYTE4_XOR_BE(0x3a45c9)] = 0;
 
-//  protection related ?
-//  memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x12341234, 0x12341243, 0, 0, MRA32_NOP );
+/*
+ * protection related ?
+ * memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x12341234, 0x12341243, 0, 0, MRA32_NOP );
+ */
 
 	flash_roms = 4;
 }

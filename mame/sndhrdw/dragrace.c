@@ -1,17 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Derrick Renaud
-/*************************************************************************
-
-    sndhrdw\dragrace.c
-
-*************************************************************************/
+/*
+ * sndhrdw\dragrace.c
+ */
 #include "driver.h"
 #include "dragrace.h"
 #include "sound/discrete.h"
-
-/************************************************************************/
-/* dragrace Sound System Analog emulation                                  */
-/************************************************************************/
 
 const struct discrete_lfsr_desc dragrace_lfsr = {
 	DISC_CLK_IS_FREQ,
@@ -40,21 +34,17 @@ const struct discrete_lfsr_desc dragrace_lfsr = {
 #define DRAGRACE_MOTOR2_SND		NODE_19
 
 DISCRETE_SOUND_START(dragrace_discrete_interface)
-	/************************************************/
-	/* dragrace  Effects Relataive Gain Table       */
+	/* dragrace  Effects Relataive Gain Table */
 	/*                                              */
-	/* Effect  V-ampIn  Gain ratio        Relative  */
-	/* LoTone   3.8     10/32               593.8   */
-	/* HiTone   3.8     10/32               593.8   */
-	/* Screech  3.8     10/330               57.6   */
-	/* Motor    3.8     10/32.67            581.6   */
-	/* Explode  5.0     10/25              1000.0   */
-	/************************************************/
+	/* Effect  V-ampIn  Gain ratio        Relative */
+	/* LoTone   3.8     10/32               593.8 */
+	/* HiTone   3.8     10/32               593.8 */
+	/* Screech  3.8     10/330               57.6 */
+	/* Motor    3.8     10/32.67            581.6 */
+	/* Explode  5.0     10/25              1000.0 */
 
 
-	/************************************************/
-	/* Input register mapping for dragrace          */
-	/************************************************/
+	/* Input register mapping for dragrace */
 	DISCRETE_INPUT_LOGIC(DRAGRACE_SCREECH1_EN)
 	DISCRETE_INPUT_LOGIC(DRAGRACE_SCREECH2_EN)
 	DISCRETE_INPUT_LOGIC(DRAGRACE_LOTONE_EN)
@@ -69,29 +59,27 @@ DISCRETE_SOUND_START(dragrace_discrete_interface)
 	DISCRETE_INPUT_LOGIC(DRAGRACE_KLEXPL2_EN)
 	DISCRETE_INPUT_LOGIC(DRAGRACE_ATTRACT_EN)
 
-	/************************************************/
-	/* Motor sound circuit is based on a 556 VCO    */
+	/* Motor sound circuit is based on a 556 VCO */
 	/* with the input frequency set by the MotorSND */
 	/* latch (4 bit). This freqency is then used to */
 	/* driver a modulo 12 counter, with div6, 4 & 3 */
-	/* summed as the output of the circuit.         */
-	/* VCO Output is Sq wave = 27-382Hz             */
-	/*  F1 freq - (Div6)                            */
-	/*  F2 freq = (Div4)                            */
-	/*  F3 freq = (Div3) 33.3% duty, 33.3 deg phase */
-	/* To generate the frequency we take the freq.  */
-	/* diff. and /15 to get all the steps between   */
+	/* summed as the output of the circuit. */
+	/* VCO Output is Sq wave = 27-382Hz */
+	/* F1 freq - (Div6) */
+	/* F2 freq = (Div4) */
+	/* F3 freq = (Div3) 33.3% duty, 33.3 deg phase */
+	/* To generate the frequency we take the freq. */
+	/* diff. and /15 to get all the steps between */
 	/* 0 - 15.  Then add the low frequency and send */
-	/* that value to a squarewave generator.        */
-	/* Also as the frequency changes, it ramps due  */
-	/* to a 2.2uf capacitor on the R-ladder.        */
-	/* Note the VCO freq. is controlled by a 250k   */
+	/* that value to a squarewave generator. */
+	/* Also as the frequency changes, it ramps due */
+	/* to a 2.2uf capacitor on the R-ladder. */
+	/* Note the VCO freq. is controlled by a 250k */
 	/* pot.  The freq. used here is for the pot set */
-	/* to 125k.  The low freq is allways the same.  */
-	/* This adjusts the high end.                   */
-	/* 0k = 214Hz.   250k = 4416Hz                  */
-	/* NOTE: freqs are ripped from Sprint for now.  */
-	/************************************************/
+	/* to 125k.  The low freq is allways the same. */
+	/* This adjusts the high end. */
+	/* 0k = 214Hz.   250k = 4416Hz */
+	/* NOTE: freqs are ripped from Sprint for now. */
 	DISCRETE_RCFILTER(NODE_20, 1, DRAGRACE_MOTOR1_DATA, 119898, 2.2e-6)
 	DISCRETE_ADJUSTMENT(NODE_21, 1, (214.0-27.0)/12/31, (4416.0-27.0)/12/31, DISC_LOGADJ, 7)
 	DISCRETE_MULTIPLY(NODE_22, 1, NODE_20, NODE_21)
@@ -110,11 +98,9 @@ DISCRETE_SOUND_START(dragrace_discrete_interface)
 
 	DISCRETE_ADDER3(DRAGRACE_MOTOR1_SND, DRAGRACE_MOTOR1_EN, NODE_25, NODE_28, NODE_31)
 
-	/************************************************/
-	/* Car2 motor sound is basically the same as    */
-	/* Car1.  But I shifted the frequencies up for  */
-	/* it to sound different from car1.             */
-	/************************************************/
+	/* Car2 motor sound is basically the same as */
+	/* Car1.  But I shifted the frequencies up for */
+	/* it to sound different from car1. */
 	DISCRETE_RCFILTER(NODE_40, 1, DRAGRACE_MOTOR2_DATA, 119898, 2.2e-6)
 	DISCRETE_ADJUSTMENT(NODE_41, 1, (214.0-27.0)/12/31, (4416.0-27.0)/12/31, DISC_LOGADJ, 8)
 	DISCRETE_MULTIPLY(NODE_42, 1, NODE_40, NODE_41)
@@ -133,14 +119,12 @@ DISCRETE_SOUND_START(dragrace_discrete_interface)
 
 	DISCRETE_ADDER3(DRAGRACE_MOTOR2_SND, DRAGRACE_MOTOR2_EN, NODE_45, NODE_48, NODE_51)
 
-	/************************************************/
-	/* Explosion circuit is built around a noise    */
-	/* generator built from 2 shift registers that  */
-	/* are clocked by the 1V signal.                */
-	/* 1V = HSYNC/2                                 */
-	/*    = 15750/2                                 */
-	/* Output is integrated to apply decay.         */
-	/************************************************/
+	/* Explosion circuit is built around a noise */
+	/* generator built from 2 shift registers that */
+	/* are clocked by the 1V signal. */
+	/* 1V = HSYNC/2 */
+	/* = 15750/2 */
+	/* Output is integrated to apply decay. */
 	DISCRETE_LFSR_NOISE(DRAGRACE_NOISE, 1, DRAGRACE_ATTRACT_EN, 15750.0/2, 1.0, 0, 0, &dragrace_lfsr)
 
 	DISCRETE_RAMP(NODE_61, DRAGRACE_EXPLODE1_EN, DRAGRACE_EXPLODE1_EN, (1000.0-0.0)/1, 1000.0, 0.0, 1000.0)
@@ -151,19 +135,17 @@ DISCRETE_SOUND_START(dragrace_discrete_interface)
 	DISCRETE_MULTIPLY(NODE_67, 1, DRAGRACE_NOISE, NODE_66)
 	DISCRETE_RCFILTER(DRAGRACE_EXPLODE2_SND, DRAGRACE_KLEXPL2_EN, NODE_67, 1500, 2.2e-7)
 
-	/************************************************/
-	/* Skid circuits takes the noise output from    */
-	/* the crash circuit and applies +ve feedback   */
-	/* to cause oscillation. There is also an RC    */
-	/* filter on the input to the feedback cct.     */
-	/* RC is 1K & 10uF                              */
+	/* Skid circuits takes the noise output from */
+	/* the crash circuit and applies +ve feedback */
+	/* to cause oscillation. There is also an RC */
+	/* filter on the input to the feedback cct. */
+	/* RC is 1K & 10uF */
 	/* Feedback cct is modelled by using the RC out */
-	/* as the frequency input on a VCO,             */
-	/* breadboarded freq range as:                  */
-	/*  0 = 940Hz, 34% duty                         */
-	/*  1 = 630Hz, 29% duty                         */
-	/*  the duty variance is so small we ignore it  */
-	/************************************************/
+	/* as the frequency input on a VCO, */
+	/* breadboarded freq range as: */
+	/* 0 = 940Hz, 34% duty */
+	/* 1 = 630Hz, 29% duty */
+	/* the duty variance is so small we ignore it */
 	DISCRETE_INVERT(NODE_70, DRAGRACE_NOISE)
 	DISCRETE_MULTADD(NODE_71, 1, NODE_70, 940.0-630.0, ((940.0-630.0)/2)+630.0)
 	DISCRETE_RCFILTER(NODE_72, 1, NODE_71, 1000, 1e-5)
@@ -171,19 +153,15 @@ DISCRETE_SOUND_START(dragrace_discrete_interface)
 	DISCRETE_ONOFF(DRAGRACE_SCREECH1_SND, DRAGRACE_SCREECH1_EN, NODE_73)
 	DISCRETE_ONOFF(DRAGRACE_SCREECH2_SND, DRAGRACE_SCREECH2_EN, NODE_73)
 
-	/************************************************/
-	/* LoTone = 32V = 15750Hz/2/32                  */
-	/* HiTone =  4V = 15750Hz/2/4                   */
-	/************************************************/
+	/* LoTone = 32V = 15750Hz/2/32 */
+	/* HiTone =  4V = 15750Hz/2/4 */
 	DISCRETE_SQUAREWFIX(DRAGRACE_LOTONE_SND, DRAGRACE_LOTONE_EN, 15750.0/2/32,  593.8, 50.0, 0, 0.0)
 	DISCRETE_SQUAREWFIX(DRAGRACE_HITONE_SND, DRAGRACE_HITONE_EN, 15750.0/2/4,   593.8, 50.0, 0, 0.0)
 	DISCRETE_ADDER2(DRAGRACE_TONE_SND, 1, DRAGRACE_LOTONE_SND, DRAGRACE_HITONE_SND)
 
-	/************************************************/
-	/* Combine all 5 sound sources.                 */
-	/* Add some final gain to get to a good sound   */
-	/* level.                                       */
-	/************************************************/
+	/* Combine all 5 sound sources. */
+	/* Add some final gain to get to a good sound */
+	/* level. */
 	DISCRETE_ADDER4(NODE_90, DRAGRACE_ATTRACT_EN, DRAGRACE_TONE_SND, DRAGRACE_MOTOR1_SND, DRAGRACE_EXPLODE1_SND, DRAGRACE_SCREECH1_SND)
 	DISCRETE_ADDER4(NODE_91, DRAGRACE_ATTRACT_EN, DRAGRACE_TONE_SND, DRAGRACE_MOTOR2_SND, DRAGRACE_EXPLODE2_SND, DRAGRACE_SCREECH2_SND)
 

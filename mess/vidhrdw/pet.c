@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-
-  commodore pet discrete video circuit
-
-  PeT mess@utanet.at
-
-***************************************************************************/
+/*
+ * commodore pet discrete video circuit
+ *
+ * PeT mess@utanet.at
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -40,8 +38,10 @@ void pet80_vh_init (void)
 		gfx[0x400+i] = gfx[i]^0xff;
 		gfx[0x0c00+i] = gfx[0x800+i]^0xff;
 	}
-	// I assume the hardware logic is not displaying line 8 and 9 of char
-	// I draw it like lines would be 8-15 are black!
+	/*
+	 * I assume the hardware logic is not displaying line 8 and 9 of char
+	 * I draw it like lines would be 8-15 are black!
+	 */
 	for (i=511; i>=0; i--) {
 		memcpy(gfx+i*16, gfx+i*8, 8);
 		memset(gfx+i*16+8, 0, 8);
@@ -62,15 +62,19 @@ void superpet_vh_init (void)
 		gfx[0xc00+i]=gfx[0x800+i]^0xff;
 		gfx[0x400+i]=gfx[i]^0xff;
 	}
-	// I assume the hardware logic is not displaying line 8 and 9 of char
-	// I draw it like lines 8-15 are black!
+	/*
+	 * I assume the hardware logic is not displaying line 8 and 9 of char
+	 * I draw it like lines 8-15 are black!
+	 */
 	for (i=1023; i>=0; i--) {
 		memcpy(gfx+i*16, gfx+i*8, 8);
 		memset(gfx+i*16+8, 0, 8);
 	}
 }
 
-//  commodore pet discrete video circuit
+/**
+ * Commodore pet discrete video circuit
+ */
 VIDEO_UPDATE( pet )
 {
 	int x, y, i;
@@ -86,7 +90,9 @@ VIDEO_UPDATE( pet )
 	}
 }
 
-//  commodore pet crtc video circuit for 40 columns display (standard crtc6845)
+/**
+ * Commodore pet crtc video circuit for 40 columns display (standard crtc6845)
+ */
 VIDEO_UPDATE( pet40 )
 {
 	int x, y, i;
@@ -106,8 +112,10 @@ VIDEO_UPDATE( pet40 )
 	}
 }
 
-// special hardware to allow crtc programmed for pet 40 column mode! to generate
-// 80 column display!
+/**
+ * Special hardware to allow crtc programmed for pet 40 column mode! to generate
+ * 80 column display!
+ */
 VIDEO_UPDATE( pet80 )
 {
 	int x, y, i;

@@ -1,39 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Pinball Action memory map (preliminary)
-
-driver by Nicola Salmoria
-
-
-0000-9fff ROM
-d000-d3ff Video RAM
-d400-d7ff Color RAM
-d800-dbff Background Video RAM
-dc00-dfff Background Color RAM
-e000-e07f Sprites
-e400-e5ff Palette RAM
-
-read:
-e600      IN0
-e601      IN1
-e602      IN2
-e604      DSW1
-e605      DSW2
-e606      watchdog reset????
-
-write:
-e600      interrupt enable
-e604      flip screen
-e606      bg scroll? not sure
-e800      command for the sound CPU
-
-
-Notes:
-- pbactio2 has a ROM for a third Z80, not emulated, function unknown
-
-***************************************************************************/
+/*
+ * Pinball Action memory map (preliminary)
+ *
+ * driver by Nicola Salmoria
+ *
+ * 0000-9fff ROM
+ * d000-d3ff Video RAM
+ * d400-d7ff Color RAM
+ * d800-dbff Background Video RAM
+ * dc00-dfff Background Color RAM
+ * e000-e07f Sprites
+ * e400-e5ff Palette RAM
+ *
+ * read:
+ * e600      IN0
+ * e601      IN1
+ * e602      IN2
+ * e604      DSW1
+ * e605      DSW2
+ * e606      watchdog reset????
+ *
+ * write:
+ * e600      interrupt enable
+ * e604      flip screen
+ * e606      bg scroll? not sure
+ * e800      command for the sound CPU
+ *
+ * Notes:
+ * - pbactio2 has a ROM for a third Z80, not emulated, function unknown
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -305,12 +301,6 @@ static MACHINE_DRIVER_START( pbaction )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( pbaction )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

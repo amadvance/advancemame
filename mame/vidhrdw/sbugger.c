@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Space Bugger - Video Hardware */
+/*
+ * Space Bugger - Video Hardware
+ */
 
 #include "driver.h"
 
@@ -46,7 +48,9 @@ VIDEO_UPDATE(sbugger)
 	tilemap_draw(bitmap,cliprect,sbugger_tilemap,0,0);
 }
 
-/* not right but so we can see things ok */
+/**
+ * Not right but so we can see things ok
+ */
 PALETTE_INIT(sbugger)
 {
 	/* just some random colours for now */

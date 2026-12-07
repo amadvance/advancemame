@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Kevin Thacker
-/**********************************************************************
+/*
+ * PC-style keyboard emulation
+ *
+ * This emulation is decoupled from the AT 8042 emulation used in the
+ * IBM ATs and above
+ */
 
-    pckeybrd.c
-
-    PC-style keyboard emulation
-
-    This emulation is decoupled from the AT 8042 emulation used in the
-    IBM ATs and above
-
-**********************************************************************/
-
-/* Todo: (added by KT 22-Jun-2000
-    1. Check scancodes I have added are the actual scancodes for set 2 or 3.
-    2. Check how codes are changed based on Shift/Control states for those sets
-       that require it - info in Help PC!
-
-*/
+/*
+ * Todo: (added by KT 22-Jun-2000
+ *  1. Check scancodes I have added are the actual scancodes for set 2 or 3.
+ *  2. Check how codes are changed based on Shift/Control states for those sets
+ *     that require it - info in Help PC!
+ */
 
 #include "driver.h"
 #include "machine/pckeybrd.h"
@@ -32,31 +28,32 @@
 
 
 /*
-    The PS/2 models have three make/break scan code sets.  The first
-      set matches the PC & XT make/break scan code set and is the one
-      listed here.  Scan code sets are selected by writing the value F0
-      to the keyboard via the ~8042~ (port 60h).  The following is a brief
-      description of the scan code sets (see the PS/2 Technical Reference
-      manuals for more information on scan code sets 2 and 3):
+ * The PS/2 models have three make/break scan code sets.  The first
+ *   set matches the PC & XT make/break scan code set and is the one
+ *   listed here.  Scan code sets are selected by writing the value F0
+ *   to the keyboard via the ~8042~ (port 60h).  The following is a brief
+ *   description of the scan code sets (see the PS/2 Technical Reference
+ *   manuals for more information on scan code sets 2 and 3):
+ *
+ * *  set 1, each key has a base scan code.  Some keys generate
+ *    extra scan codes to generate artificial shift states.  This
+ *    is similar to the standard scan code set used on the PC and XT.
+ * *  set 2, each key sends one make scan code and two break scan
+ *    codes bytes (F0 followed by the make code).  This scan code
+ *    set is available on the IBM AT also.
+ * *  set 3, each key sends one make scan code and two break scan
+ *    codes bytes (F0 followed by the make code) and no keys are
+ *    altered by Shift/Alt/Ctrl keys.
+ * *  typematic scan codes are the same as the make scan code
+ */
 
-    *  set 1, each key has a base scan code.  Some keys generate
-       extra scan codes to generate artificial shift states.  This
-       is similar to the standard scan code set used on the PC and XT.
-    *  set 2, each key sends one make scan code and two break scan
-       codes bytes (F0 followed by the make code).  This scan code
-       set is available on the IBM AT also.
-    *  set 3, each key sends one make scan code and two break scan
-       codes bytes (F0 followed by the make code) and no keys are
-       altered by Shift/Alt/Ctrl keys.
-    *  typematic scan codes are the same as the make scan code
 
-*/
-
-
-/* using the already existing input port definitions, this table re-maps
-to scancode set 3.
-I don't have the details for scan-code set 2,3 but they sound very similar
-to the scancode set I have here. - KT 22/Jun/2000 */
+/*
+ * using the already existing input port definitions, this table re-maps
+ * to scancode set 3.
+ * I don't have the details for scan-code set 2,3 but they sound very similar
+ * to the scancode set I have here. - KT 22/Jun/2000
+ */
 
 
 /* key set 3 */
@@ -202,8 +199,8 @@ typedef struct extended_keyboard_code
 
 
 static extended_keyboard_code keyboard_mf2_code[0x10][2/*numlock off, on*/]={
-	{	{ "\xe0\x1c", "\xe0\x9c" } }, // keypad enter
-	{	{ "\xe0\x1d", "\xe0\x9d" } }, // right control
+	{	{ "\xe0\x1c", "\xe0\x9c" } }, /* keypad enter */
+	{	{ "\xe0\x1d", "\xe0\x9d" } }, /* right control */
 	{	{ "\xe0\x35", "\xe0\xb5" } },
 	{	{ "\xe0\x37", "\xe0\xb7" } },
 	{	{ "\xe0\x38", "\xe0\xb8" } },
@@ -224,7 +221,7 @@ static extended_keyboard_code keyboard_mf2_code[0x10][2/*numlock off, on*/]={
 /* pc-at extended keyboard make/break codes for code set 3 */
 static extended_keyboard_code at_keyboard_extended_codes_set_2_3[]=
 {
-	/*keypad enter */
+	/* keypad enter */
 	{
 		"\xe0\x5a",
 		"\xe0\xf0\x5a"
@@ -370,7 +367,9 @@ void at_keyboard_reset(void)
 	at_keyboard_queue_insert(0xaa);
 }
 
-/* set initial scan set */
+/**
+ * Set initial scan set
+ */
 void	at_keyboard_set_scan_code_set(int set)
 {
 	keyboard.scan_code_set = set;
@@ -378,7 +377,9 @@ void	at_keyboard_set_scan_code_set(int set)
 
 
 
-/* insert a code into the buffer */
+/**
+ * Insert a code into the buffer
+ */
 static void at_keyboard_queue_insert(UINT8 data)
 {
 	if (LOG_KEYBOARD)
@@ -402,7 +403,9 @@ static int at_keyboard_queue_size(void)
 
 
 
-/* add a list of codes to the keyboard buffer */
+/**
+ * Add a list of codes to the keyboard buffer
+ */
 static void at_keyboard_helper(const char *codes)
 {
 	int i;
@@ -411,7 +414,9 @@ static void at_keyboard_helper(const char *codes)
 }
 
 
-/* add codes for standard keys */
+/**
+ * Add codes for standard keys
+ */
 static void at_keyboard_standard_scancode_insert(int our_code, int pressed)
 {
 	int scancode = our_code;
@@ -420,8 +425,10 @@ static void at_keyboard_standard_scancode_insert(int our_code, int pressed)
 	{
 		case 1:
 		{
-			/* the original code was designed for this set, and there is
-            a 1:1 correspondance for the scancodes */
+			/*
+			 * the original code was designed for this set, and there is
+			 * a 1:1 correspondance for the scancodes
+			 */
 			scancode = our_code;
 
 			if (!pressed)
@@ -502,10 +509,6 @@ static void at_keyboard_extended_scancode_insert(int code, int pressed)
 }
 
 
-/**************************************************************************
- *  scan keys and stuff make/break codes
- **************************************************************************/
-
 static UINT32 at_keyboard_readport(int port)
 {
 	UINT32 result = 0;
@@ -523,7 +526,7 @@ void at_keyboard_polling(void)
 		/* add codes for keys that are set */
 		for( i = 0x01; i < 0x80; i++  )
 		{
-			if (i==0x60) i+=0x10; // keys 0x60..0x6f need special handling
+			if (i==0x60) i+=0x10; /* keys 0x60..0x6f need special handling */
 
 			if( at_keyboard_readport(i/16) & (1 << (i & 15)) )
 			{
@@ -630,53 +633,53 @@ static void at_clear_buffer_and_acknowledge(void)
 	at_keyboard_queue_insert(0x0fa);
 }
 
-/* From Ralf Browns Interrupt list:
-
-Values for keyboard commands (data also goes to PORT 0060h):
-Value   Count   Description
- EDh    double  set/reset mode indicators Caps Num Scrl
-        bit 2 = CapsLk, bit 1 = NumLk, bit 0 = ScrlLk
-        all other bits must be zero.
- EEh    sngl    diagnostic echo. returns EEh.
- EFh    sngl    NOP (No OPeration). reserved for future use
- EF+26h double  [Cherry MF2 G80-1501HAD] read 256 bytes of chipcard data
-        keyboard must be disabled before this and has to
-        be enabled after finished.
- F0h    double  get/set scan code set
-        00h get current set
-        01h scancode set 1 (PCs and PS/2 mod 30, except Type 2 ctrlr)
-
-        02h scancode set 2 (ATs, PS/2, default)
-        03h scancode set 3
- F2h    sngl    read keyboard ID (read two ID bytes)
-        AT keyboards returns FA (ACK)
-        MF2 returns AB 41 (translation) or
-                AB 83 (pass through)
- F3h    double  set typematic rate/delay
-        format of the second byte:
-        bit7=0 : reserved
-        bit6-5 : typemativ delay
-             00b=250ms     10b= 750ms
-             01b=500ms     11b=1000ms
-        bit4-0 : typematic rate (see #P050)
- F4h    sngl    enable keyboard
- F5h    sngl    disable keyboard. set default parameters (no keyboard scanning)
- F6h    sngl    set default parameters
- F7h    sngl    [MCA] set all keys to typematic (scancode set 3)
-
- F8h    sngl    [MCA] set all keys to make/release
- F9h    sngl    [MCA] set all keys to make only
- FAh    sngl    [MCA] set all keys to typematic/make/release
- FBh    sngl    [MCA] set al keys to typematic
- FCh    double  [MCA] set specific key to make/release
- FDh    double  [MCA] set specific key to make only
- FEh    sngl    resend last scancode
- FFh    sngl    perform internal power-on reset function
-Note:   each command is acknowledged by FAh (ACK), if not mentioned otherwise.
-      See PORT 0060h-R for details.
-SeeAlso: #P046
-*/
-
+/**
+ * From Ralf Browns Interrupt list:
+ *
+ * Values for keyboard commands (data also goes to PORT 0060h):
+ * Value   Count   Description
+ *  EDh    double  set/reset mode indicators Caps Num Scrl
+ *         bit 2 = CapsLk, bit 1 = NumLk, bit 0 = ScrlLk
+ *         all other bits must be zero.
+ *  EEh    sngl    diagnostic echo. returns EEh.
+ *  EFh    sngl    NOP (No OPeration). reserved for future use
+ *  EF+26h double  [Cherry MF2 G80-1501HAD] read 256 bytes of chipcard data
+ *         keyboard must be disabled before this and has to
+ *         be enabled after finished.
+ *  F0h    double  get/set scan code set
+ *         00h get current set
+ *         01h scancode set 1 (PCs and PS/2 mod 30, except Type 2 ctrlr)
+ *
+ *         02h scancode set 2 (ATs, PS/2, default)
+ *         03h scancode set 3
+ *  F2h    sngl    read keyboard ID (read two ID bytes)
+ *         AT keyboards returns FA (ACK)
+ *         MF2 returns AB 41 (translation) or
+ *                 AB 83 (pass through)
+ *  F3h    double  set typematic rate/delay
+ *         format of the second byte:
+ *         bit7=0 : reserved
+ *         bit6-5 : typemativ delay
+ *              00b=250ms     10b= 750ms
+ *              01b=500ms     11b=1000ms
+ *         bit4-0 : typematic rate (see #P050)
+ *  F4h    sngl    enable keyboard
+ *  F5h    sngl    disable keyboard. set default parameters (no keyboard scanning)
+ *  F6h    sngl    set default parameters
+ *  F7h    sngl    [MCA] set all keys to typematic (scancode set 3)
+ *
+ *  F8h    sngl    [MCA] set all keys to make/release
+ *  F9h    sngl    [MCA] set all keys to make only
+ *  FAh    sngl    [MCA] set all keys to typematic/make/release
+ *  FBh    sngl    [MCA] set al keys to typematic
+ *  FCh    double  [MCA] set specific key to make/release
+ *  FDh    double  [MCA] set specific key to make only
+ *  FEh    sngl    resend last scancode
+ *  FFh    sngl    perform internal power-on reset function
+ * Note:   each command is acknowledged by FAh (ACK), if not mentioned otherwise.
+ *       See PORT 0060h-R for details.
+ * SeeAlso: #P046
+ */
 void at_keyboard_write(UINT8 data)
 {
 	if (LOG_KEYBOARD)
@@ -686,23 +689,23 @@ void at_keyboard_write(UINT8 data)
 	{
 		case 0:
 			switch (data) {
-			case 0xed: // leds schalten
+			case 0xed: /* leds schalten */
 				/* acknowledge */
 				at_keyboard_queue_insert(0x0fa);
 				/* now waiting for  code... */
 				keyboard.input_state=1;
 				break;
-			case 0xee: // echo
+			case 0xee: /* echo */
 				/* echo code with no acknowledge */
 				at_keyboard_queue_insert(0xee);
 				break;
-			case 0xf0: // scancodes adjust
+			case 0xf0: /* scancodes adjust */
 				/* acknowledge */
 				at_clear_buffer_and_acknowledge();
 				/* waiting for data */
 				keyboard.input_state=2;
 				break;
-			case 0xf2: // identify keyboard
+			case 0xf2: /* identify keyboard */
 				/* ack and two byte keyboard id */
 				at_keyboard_queue_insert(0xfa);
 
@@ -719,13 +722,13 @@ void at_keyboard_write(UINT8 data)
 				}
 
 				break;
-			case 0xf3: // adjust rates
+			case 0xf3: /* adjust rates */
 				/* acknowledge */
 				at_keyboard_queue_insert(0x0fa);
 
 				keyboard.input_state=3;
 				break;
-			case 0xf4: // activate
+			case 0xf4: /* activate */
 				at_clear_buffer_and_acknowledge();
 
 				keyboard.on=1;
@@ -733,27 +736,31 @@ void at_keyboard_write(UINT8 data)
 			case 0xf5:
 				/* acknowledge */
 				at_clear_buffer_and_acknowledge();
-				// standardvalues
+				/* standardvalues */
 				keyboard.on=0;
 				break;
 			case 0xf6:
 				at_clear_buffer_and_acknowledge();
-				// standardvalues
+				/* standardvalues */
 				keyboard.on=1;
 				break;
-			case 0xfe: // resend
-				// should not happen, for now send 0
-				at_keyboard_queue_insert(0);	//keyboard.last_code);
+			case 0xfe: /* resend */
+				/* should not happen, for now send 0 */
+				at_keyboard_queue_insert(0);	/* keyboard.last_code); */
 				break;
-			case 0xff: // reset
-				/* it doesn't state this in the docs I have read, but I assume
-                that the keyboard input buffer is cleared. The PCW16 sends &ff,
-                and requires that 0x0fa is the first byte to be read */
+			case 0xff: /* reset */
+				/*
+				 * it doesn't state this in the docs I have read, but I assume
+				 * that the keyboard input buffer is cleared. The PCW16 sends &ff,
+				 * and requires that 0x0fa is the first byte to be read
+				 */
 
 				at_clear_buffer_and_acknowledge();
 
-	//          /* acknowledge */
-	//          at_keyboard_queue_insert(0xfa);
+	/*
+	 * acknowledge
+	 *          at_keyboard_queue_insert(0xfa);
+	 */
 				/* BAT completion code */
 				at_keyboard_queue_insert(0xaa);
 				break;
@@ -796,11 +803,12 @@ void at_keyboard_write(UINT8 data)
 			}
 			else
 			{
-				/* 00  return byte indicating scan code set in use
-                01  select scan code set 1  (used on PC & XT)
-                02  select scan code set 2
-                03  select scan code set 3
-                */
+				/*
+				 * 00  return byte indicating scan code set in use
+				 * 01  select scan code set 1  (used on PC & XT)
+				 * 02  select scan code set 2
+				 * 03  select scan code set 3
+				 */
 
 				if (data == 0x00)
 				{
@@ -815,7 +823,7 @@ void at_keyboard_write(UINT8 data)
 			break;
 		case 3:
 			/* 6,5: 250ms, 500ms, 750ms, 1s */
-			/* 4..0: 30 26.7 .... 2 chars/s*/
+			/* 4..0: 30 26.7 .... 2 chars/s */
 
 			/* command? */
 			keyboard.input_state=0;
@@ -835,9 +843,6 @@ void at_keyboard_write(UINT8 data)
 }
 
 #ifdef MESS
-/***************************************************************************
-  unicode_char_to_at_keycode
-***************************************************************************/
 
 static UINT8 unicode_char_to_at_keycode(unicode_char_t ch)
 {
@@ -976,10 +981,6 @@ static UINT8 unicode_char_to_at_keycode(unicode_char_t ch)
 	return b;
 }
 
-/***************************************************************************
-  at_keyboard_queue_chars
-***************************************************************************/
-
 static int at_keyboard_queue_chars(const unicode_char_t *text, size_t text_len)
 {
 	int i;
@@ -1004,10 +1005,6 @@ static int at_keyboard_queue_chars(const unicode_char_t *text, size_t text_len)
 }
 
 
-
-/***************************************************************************
-  Keyboard declaration
-***************************************************************************/
 
 #define PC_KEYB_HELPER(bit,text,key1,key2) \
 	PORT_BIT( bit, 0x0000, IPT_KEYBOARD) PORT_NAME(text) PORT_CODE(key1) PORT_CODE(key2)
@@ -1250,10 +1247,6 @@ INPUT_PORTS_START( at_keyboard )
 INPUT_PORTS_END
 
 
-
-/***************************************************************************
-  Inputx stuff
-***************************************************************************/
 
 static int at_keyboard_accept_char(unicode_char_t ch)
 {

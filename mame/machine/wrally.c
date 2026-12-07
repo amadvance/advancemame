@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia, Mike Coates, Nicola Salmoria, Miguel Angel Horna
-/***************************************************************************
-
-    World Rally
-
-    Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-    I/O ports)
-
-***************************************************************************/
+/*
+ * World Rally
+ *
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 #include "cpu/ds5002fp/ds5002fp.h"
@@ -16,12 +14,6 @@
 /* from vidhrdw/wrally.c */
 extern UINT16 *wrally_videoram;
 extern tilemap *wrally_pant[2];
-
-/***************************************************************************
-
-    World Rally memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( wrally_vram_w )
 {
@@ -55,17 +47,13 @@ WRITE16_HANDLER( wrally_coin_lockout_w )
 	coin_lockout_w( (offset >> 3) & 0x01, ~data & 0x01);
 }
 
-/* Converts memory offsets to the format expected by the Dallas */
+/**
+ * Converts memory offsets to the format expected by the Dallas
+ */
 READ32_HANDLER( wrally_external_ram_iaddr )
 {
 	return offset ^= 0x0001;
 }
-
-/***************************************************************************
-
-    World Rally init/reset machine
-
-***************************************************************************/
 
 DRIVER_INIT( wrally )
 {

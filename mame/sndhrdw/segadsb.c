@@ -1,28 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Olivier Galibert
-/***************************************************************************
-
-  Sega Z80 Digital Sound Board
-
-  used for Model 1/2/3
-
-***************************************************************************/
+/*
+ * Sega Z80 Digital Sound Board
+ *
+ * used for Model 1/2/3
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C from dsbz80.cpp and dsb2.cpp, the MPEG audio music boards of
-    the Model 1/2/3 era:
-
-    - DSB (Z80): the Z80 gets the game's sound commands on an i8251 (the same
-      MIDI line as the SCSP) and drives the MPEG decoder through I/O ports:
-      start/end addresses, play/loop/stop, volume, stereo mode.
-    - DSB2 (68000): same idea, the decoder is driven through a command FIFO; a
-      1 kHz timer interrupt paces the 68000.
-
-    The decoded audio (32 kHz stereo) is a stream of its own, mixed with the
-    SCSP.
-*/
+ * Differences from MAME:
+ *
+ * Written in C from dsbz80.cpp and dsb2.cpp, the MPEG audio music boards of
+ * the Model 1/2/3 era:
+ *
+ * - DSB (Z80): the Z80 gets the game's sound commands on an i8251 (the same
+ *   MIDI line as the SCSP) and drives the MPEG decoder through I/O ports:
+ *   start/end addresses, play/loop/stop, volume, stereo mode.
+ * - DSB2 (68000): same idea, the decoder is driven through a command FIFO; a
+ *   1 kHz timer interrupt paces the 68000.
+ *
+ * The decoded audio (32 kHz stereo) is a stream of its own, mixed with the
+ * SCSP.
+ */
 
 #include "driver.h"
 #include "state.h"
@@ -58,10 +56,6 @@ static UINT16 *dsb2_ram;
 static void *dsb2_timer;
 
 
-/*************************************
- *  Serial input
- *************************************/
-
 static void dsb_update_irq( void )
 {
 	if( dsb_type == SEGADSB_Z80 )
@@ -70,8 +64,10 @@ static void dsb_update_irq( void )
 		cpunum_set_input_line( dsb_cpu, 1, dsb_rxq_count ? ASSERT_LINE : CLEAR_LINE );
 }
 
-/* a byte the i960 sent on the sound line (a full queue drops it, as an
-   overrun of the real i8251 would) */
+/**
+ * A byte the i960 sent on the sound line (a full queue drops it, as an
+ * overrun of the real i8251 would)
+ */
 void segadsb_midi_in( UINT8 data )
 {
 	if( dsb_type == SEGADSB_NONE || dsb_rxq_count >= RXQ_SIZE )
@@ -81,7 +77,9 @@ void segadsb_midi_in( UINT8 data )
 	dsb_update_irq();
 }
 
-/* i8251: data (offset 0) and status (offset 1) */
+/**
+ * i8251: data (offset 0) and status (offset 1)
+ */
 static UINT8 uart_r( int offset )
 {
 	if( offset & 1 )
@@ -97,10 +95,6 @@ static UINT8 uart_r( int offset )
 	return 0;
 }
 
-
-/*************************************
- *  MPEG player
- *************************************/
 
 static void mpeg_stop( void )
 {
@@ -180,11 +174,9 @@ static void dsb_stream_update( void *param, stream_sample_t **inputs, stream_sam
 }
 
 
-/*************************************
- *  DSB (Z80)
- *************************************/
-
-/* writes to start and end while a stream plays are latched for the loop */
+/**
+ * Writes to start and end while a stream plays are latched for the loop
+ */
 static void dsb_addr_w( UINT32 *reg, int offset, UINT8 data, int is_start )
 {
 	int shift = ( 2 - offset ) * 8;
@@ -248,10 +240,6 @@ WRITE8_HANDLER( segadsb_z80_port_w )
 }
 
 
-/*************************************
- *  DSB2 (68000)
- *************************************/
-
 static void dsb2_fifo_w( UINT8 data )
 {
 	switch( dsb2_command )
@@ -295,8 +283,10 @@ WRITE16_HANDLER( segadsb_68k_w )
 			stream_update( dsb_stream, 0 );
 		dsb2_fifo_w( data & 0xff );
 	}
-	/* 0xc00000: i8251 mode/command, 0xd00000: system control (MPEG ROM bank
-	   above 16 MB, not used by Model 2) */
+	/*
+	 * 0xc00000: i8251 mode/command, 0xd00000: system control (MPEG ROM bank
+	 * above 16 MB, not used by Model 2)
+	 */
 }
 
 static void dsb2_timer_cb( int param )
@@ -304,10 +294,6 @@ static void dsb2_timer_cb( int param )
 	cpunum_set_input_line( dsb_cpu, 2, HOLD_LINE );
 }
 
-
-/*************************************
- *  Init, reset, sound start
- *************************************/
 
 int segadsb_mpeg_region = REGION_SOUND2;
 
@@ -386,10 +372,12 @@ static void *segadsb_sh_start( int clock, const struct CustomSound_interface *co
 {
 	if( dsb_type == SEGADSB_NONE )
 		return auto_malloc( 1 );
-	/* the stream is mixed through the routes of the machine driver (35%:
-	   the music against the sound effects measured on two recordings of
-	   Top Skater cabinets, attract mode, aligned on the music, came out 9 dB
-	   lower than at full level) */
+	/*
+	 * the stream is mixed through the routes of the machine driver (35%:
+	 * the music against the sound effects measured on two recordings of
+	 * Top Skater cabinets, attract mode, aligned on the music, came out 9 dB
+	 * lower than at full level)
+	 */
 	dsb_stream = stream_create( 0, 2, 32000, 0, dsb_stream_update );
 	return dsb_stream;
 }

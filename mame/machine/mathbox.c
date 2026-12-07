@@ -1,10 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Eric Smith
 /*
- * mathbox.c: math box simulation (Battlezone/Red Baron/Tempest)
+ * Math box simulation (Battlezone/Red Baron/Tempest)
  *
  * Copyright 1991, 1992, 1993, 1996 Eric Smith
- *
  */
 
 #include "driver.h"
@@ -34,8 +33,9 @@ s16 mb_result = 0;
 #define REGf mb_reg [0x0f]
 
 
-/*define MB_TEST*/
-
+/**
+ * Define MB_TEST
+ */
 WRITE8_HANDLER( mb_go_w )
 {
   s32 mb_temp;  /* temp 32-bit multiply results */

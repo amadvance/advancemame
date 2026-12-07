@@ -1,18 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
 /*
-    Differences from MAME:
-
-    Written in C, from sharcops.hxx and sharcops_table.cpp. Included from
-    sharc.c, not compiled on its own.
-
-    Every opcode with a data memory (DM) access first does the access through
-    DM_PRE_R / DM_PRE_W when it goes to an external (driver) address, before
-    any other side effect; if the driver stalls the access (sharc_stall) the
-    opcode returns at once and the execute loop rewinds the fetch state, so the
-    instruction is run again later from scratch. The access done at the MAME
-    position then uses the prefetched value (reads) or is skipped (writes).
-*/
+ * Differences from MAME:
+ *
+ * Written in C, from sharcops.hxx and sharcops_table.cpp. Included from
+ * sharc.c, not compiled on its own.
+ *
+ * Every opcode with a data memory (DM) access first does the access through
+ * DM_PRE_R / DM_PRE_W when it goes to an external (driver) address, before
+ * any other side effect; if the driver stalls the access (sharc_stall) the
+ * opcode returns at once and the execute loop rewinds the fetch state, so the
+ * instruction is run again later from scratch. The access done at the MAME
+ * position then uses the prefetched value (reads) or is skipped (writes).
+ */
 
 #define PM_REG_I(x)         (m_core->dag2.i[x])
 #define PM_REG_M(x)         (m_core->dag2.m[x])
@@ -77,8 +77,6 @@
 
 #define SHARC_COND_LT  ((m_core->astat & AF) ? ((m_core->astat & AN) && !(m_core->astat & AZ)) : ((int)((m_core->astat & AN) != 0) != (int)((m_core->astat & AV) && !(m_core->mode1 & MODE1_ALUSAT))))
 #define SHARC_COND_LE  ((m_core->astat & AZ) || ((m_core->astat & AF) ? (m_core->astat & AN) : ((int)((m_core->astat & AN) != 0) != (int)((m_core->astat & AV) && !(m_core->mode1 & MODE1_ALUSAT)))))
-
-/*****************************************************************************/
 
 #define SWAP32(a, b)    do { UINT32 swap_tmp = (a); (a) = (b); (b) = swap_tmp; } while (0)
 
@@ -486,7 +484,6 @@ static void SET_UREG(int ureg, UINT32 data)
 	}
 }
 
-/*****************************************************************************/
 #define SET_FLAG_SV_LSHIFT(x, shift)    if((x) & ((UINT32)0xffffffff << shift)) m_core->astat |= SV
 #define SET_FLAG_SV_RSHIFT(x, shift)    if((x) & ((UINT32)0xffffffff >> shift)) m_core->astat |= SV
 
@@ -1287,10 +1284,9 @@ static int DO_CONDITION_CODE(int cond)
 	return 1;
 }
 
-/*****************************************************************************/
-/* | 001xxxxxx | */
-
-/* compute / dreg <-> DM / dreg <-> PM */
+/**
+ * Compute / dreg <-> DM / dreg <-> PM
+ */
 static void sharcop_compute_dreg_dm_dreg_pm(void)
 {
 	int pm_dreg = (int)((m_core->opcode >> 23) & 0xf);
@@ -1343,10 +1339,9 @@ static void sharcop_compute_dreg_dm_dreg_pm(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 00000001x | */
-
-/* compute */
+/**
+ * Compute
+ */
 static void sharcop_compute(void)
 {
 	int cond = op_get_cond(m_core->opcode);
@@ -1356,10 +1351,9 @@ static void sharcop_compute(void)
 		COMPUTE(compute);
 }
 
-/*****************************************************************************/
-/* | 010xxxxxx | */
-
-/* compute / ureg <-> DM|PM, pre-modify */
+/**
+ * Compute / ureg <-> DM|PM, pre-modify
+ */
 static void sharcop_compute_ureg_dmpm_premod(void)
 {
 	int i = (int)((m_core->opcode >> 41) & 0x7);
@@ -1414,7 +1408,9 @@ static void sharcop_compute_ureg_dmpm_premod(void)
 	}
 }
 
-/* compute / ureg <-> DM|PM, post-modify */
+/**
+ * Compute / ureg <-> DM|PM, post-modify
+ */
 static void sharcop_compute_ureg_dmpm_postmod(void)
 {
 	int i = (int)((m_core->opcode >> 41) & 0x7);
@@ -1481,10 +1477,9 @@ static void sharcop_compute_ureg_dmpm_postmod(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 0110xxxxx | */
-
-/* compute / dreg <- DM, immediate modify */
+/**
+ * Compute / dreg <- DM, immediate modify
+ */
 static void sharcop_compute_dm_to_dreg_immmod(void)
 {
 	int cond = op_get_cond(m_core->opcode);
@@ -1519,7 +1514,9 @@ static void sharcop_compute_dm_to_dreg_immmod(void)
 	}
 }
 
-/* compute / dreg -> DM, immediate modify */
+/**
+ * Compute / dreg -> DM, immediate modify
+ */
 static void sharcop_compute_dreg_to_dm_immmod(void)
 {
 	int cond = op_get_cond(m_core->opcode);
@@ -1556,7 +1553,9 @@ static void sharcop_compute_dreg_to_dm_immmod(void)
 	}
 }
 
-/* compute / dreg <- PM, immediate modify */
+/**
+ * Compute / dreg <- PM, immediate modify
+ */
 static void sharcop_compute_pm_to_dreg_immmod(void)
 {
 	int cond = op_get_cond(m_core->opcode);
@@ -1584,7 +1583,9 @@ static void sharcop_compute_pm_to_dreg_immmod(void)
 	}
 }
 
-/* compute / dreg -> PM, immediate modify */
+/**
+ * Compute / dreg -> PM, immediate modify
+ */
 static void sharcop_compute_dreg_to_pm_immmod(void)
 {
 	int cond = op_get_cond(m_core->opcode);
@@ -1616,10 +1617,9 @@ static void sharcop_compute_dreg_to_pm_immmod(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 0111xxxxx | */
-
-/* compute / ureg <-> ureg */
+/**
+ * Compute / ureg <-> ureg
+ */
 static void sharcop_compute_ureg_to_ureg(void)
 {
 	int src_ureg = op_get_ureg_src(m_core->opcode);
@@ -1640,10 +1640,9 @@ static void sharcop_compute_ureg_to_ureg(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 1000xxxxx | */
-
-/* immediate shift / dreg <-> DM|PM */
+/**
+ * Immediate shift / dreg <-> DM|PM
+ */
 static void sharcop_imm_shift_dreg_dmpm(void)
 {
 	int i = (int)((m_core->opcode >> 41) & 0x7);
@@ -1706,10 +1705,9 @@ static void sharcop_imm_shift_dreg_dmpm(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 00000010x | */
-
-/* immediate shift */
+/**
+ * Immediate shift
+ */
 static void sharcop_imm_shift(void)
 {
 	int cond = op_get_cond(m_core->opcode);
@@ -1722,10 +1720,9 @@ static void sharcop_imm_shift(void)
 		SHIFT_OPERATION_IMM(shiftop, data, rn, rx);
 }
 
-/*****************************************************************************/
-/* | 00000100x | */
-
-/* compute / modify */
+/**
+ * Compute / modify
+ */
 static void sharcop_compute_modify(void)
 {
 	int cond = op_get_cond(m_core->opcode);
@@ -1752,10 +1749,9 @@ static void sharcop_compute_modify(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 00000110x | */
-
-/* direct call to absolute address */
+/**
+ * Direct call to absolute address
+ */
 static void sharcop_direct_call(void)
 {
 	int j = op_get_jump_j(m_core->opcode);
@@ -1778,7 +1774,9 @@ static void sharcop_direct_call(void)
 	}
 }
 
-/* clear interrupt (CI bit of jumps) */
+/**
+ * Clear interrupt (CI bit of jumps)
+ */
 static void sharc_clear_interrupt(void)
 {
 	/* TODO: timer and VIRPT interrupts also push the status stack */
@@ -1789,7 +1787,9 @@ static void sharc_clear_interrupt(void)
 	m_core->irptl &= ~(1U << m_core->active_irq_num);
 }
 
-/* direct jump to absolute address */
+/**
+ * Direct jump to absolute address
+ */
 static void sharcop_direct_jump(void)
 {
 	int la = op_get_jump_la(m_core->opcode);
@@ -1822,10 +1822,9 @@ static void sharcop_direct_jump(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 00000111x | */
-
-/* direct call to relative address */
+/**
+ * Direct call to relative address
+ */
 static void sharcop_relative_call(void)
 {
 	int j = op_get_jump_j(m_core->opcode);
@@ -1848,7 +1847,9 @@ static void sharcop_relative_call(void)
 	}
 }
 
-/* direct jump to relative address */
+/**
+ * Direct jump to relative address
+ */
 static void sharcop_relative_jump(void)
 {
 	int la = op_get_jump_la(m_core->opcode);
@@ -1881,10 +1882,9 @@ static void sharcop_relative_jump(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 00001000x | */
-
-/* indirect jump */
+/**
+ * Indirect jump
+ */
 static void sharcop_indirect_jump(void)
 {
 	int la = op_get_jump_la(m_core->opcode);
@@ -1942,7 +1942,9 @@ static void sharcop_indirect_jump(void)
 	}
 }
 
-/* indirect call */
+/**
+ * Indirect call
+ */
 static void sharcop_indirect_call(void)
 {
 	int j = op_get_jump_j(m_core->opcode);
@@ -1996,10 +1998,9 @@ static void sharcop_indirect_call(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 00001001x | */
-
-/* indirect jump to relative address */
+/**
+ * Indirect jump to relative address
+ */
 static void sharcop_relative_jump_compute(void)
 {
 	int la = op_get_jump_la(m_core->opcode);
@@ -2055,7 +2056,9 @@ static void sharcop_relative_jump_compute(void)
 	}
 }
 
-/* indirect call to relative address */
+/**
+ * Indirect call to relative address
+ */
 static void sharcop_relative_call_compute(void)
 {
 	int j = op_get_jump_j(m_core->opcode);
@@ -2107,10 +2110,9 @@ static void sharcop_relative_call_compute(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 110xxxxxx | */
-
-/* indirect jump / compute / dreg <-> DM */
+/**
+ * Indirect jump / compute / dreg <-> DM
+ */
 static void sharcop_indirect_jump_compute_dreg_dm(void)
 {
 	int d = (int)((m_core->opcode >> 44) & 0x1);
@@ -2155,10 +2157,9 @@ static void sharcop_indirect_jump_compute_dreg_dm(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 111xxxxxx | */
-
-/* relative jump / compute / dreg <-> DM */
+/**
+ * Relative jump / compute / dreg <-> DM
+ */
 static void sharcop_relative_jump_compute_dreg_dm(void)
 {
 	int d = (int)((m_core->opcode >> 44) & 0x1);
@@ -2201,10 +2202,9 @@ static void sharcop_relative_jump_compute_dreg_dm(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 00001010x | */
-
-/* return from subroutine / compute */
+/**
+ * Return from subroutine / compute
+ */
 static void sharcop_rts(void)
 {
 	int cond = op_get_cond(m_core->opcode);
@@ -2242,10 +2242,9 @@ static void sharcop_rts(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 00001011x | */
-
-/* return from interrupt / compute */
+/**
+ * Return from interrupt / compute
+ */
 static void sharcop_rti(void)
 {
 	int cond = op_get_cond(m_core->opcode);
@@ -2292,9 +2291,6 @@ static void sharcop_rti(void)
 	check_interrupts();
 }
 
-/*****************************************************************************/
-/* | 00001100x | */
-
 static int loop_type_for_offset(int offset)
 {
 	int distance = (offset < 0) ? -offset : offset;
@@ -2307,7 +2303,9 @@ static int loop_type_for_offset(int offset)
 		return 3;
 }
 
-/* do until counter expired, LCNTR immediate */
+/**
+ * Do until counter expired, LCNTR immediate
+ */
 static void sharcop_do_until_counter_imm(void)
 {
 	UINT16 data = (UINT16)(m_core->opcode >> 24);
@@ -2325,10 +2323,9 @@ static void sharcop_do_until_counter_imm(void)
 	m_core->laddr.loop_type = type;
 }
 
-/*****************************************************************************/
-/* | 00001101x | */
-
-/* do until counter expired, LCNTR from UREG */
+/**
+ * Do until counter expired, LCNTR from UREG
+ */
 static void sharcop_do_until_counter_ureg(void)
 {
 	int ureg = (int)((m_core->opcode >> 32) & 0xff);
@@ -2346,10 +2343,9 @@ static void sharcop_do_until_counter_ureg(void)
 	m_core->laddr.loop_type = type;
 }
 
-/*****************************************************************************/
-/* | 00001110x | */
-
-/* do until */
+/**
+ * Do until
+ */
 static void sharcop_do_until(void)
 {
 	int cond = op_get_cond(m_core->opcode);
@@ -2364,10 +2360,9 @@ static void sharcop_do_until(void)
 	m_core->laddr.loop_type = 0;
 }
 
-/*****************************************************************************/
-/* | 000100 | G | D | */
-
-/* ureg <- DM (direct addressing) */
+/**
+ * Ureg <- DM (direct addressing)
+ */
 static void sharcop_dm_to_ureg_direct(void)
 {
 	int ureg = (int)((m_core->opcode >> 32) & 0xff);
@@ -2377,7 +2372,9 @@ static void sharcop_dm_to_ureg_direct(void)
 	SET_UREG(ureg, dm_read32(address));
 }
 
-/* ureg -> DM (direct addressing) */
+/**
+ * Ureg -> DM (direct addressing)
+ */
 static void sharcop_ureg_to_dm_direct(void)
 {
 	int ureg = (int)((m_core->opcode >> 32) & 0xff);
@@ -2387,7 +2384,9 @@ static void sharcop_ureg_to_dm_direct(void)
 	dm_write32(address, GET_UREG(ureg));
 }
 
-/* ureg <- PM (direct addressing) */
+/**
+ * Ureg <- PM (direct addressing)
+ */
 static void sharcop_pm_to_ureg_direct(void)
 {
 	int ureg = (int)((m_core->opcode >> 32) & 0xff);
@@ -2399,7 +2398,9 @@ static void sharcop_pm_to_ureg_direct(void)
 		SET_UREG(ureg, pm_read32(address));
 }
 
-/* ureg -> PM (direct addressing) */
+/**
+ * Ureg -> PM (direct addressing)
+ */
 static void sharcop_ureg_to_pm_direct(void)
 {
 	int ureg = (int)((m_core->opcode >> 32) & 0xff);
@@ -2411,10 +2412,11 @@ static void sharcop_ureg_to_pm_direct(void)
 		pm_write32(address, GET_UREG(ureg));
 }
 
-/*****************************************************************************/
 /* | 101 | G | III | D | */
 
-/* ureg <- DM (indirect addressing) */
+/**
+ * Ureg <- DM (indirect addressing)
+ */
 static void sharcop_dm_to_ureg_indirect(void)
 {
 	int ureg = (int)((m_core->opcode >> 32) & 0xff);
@@ -2425,7 +2427,9 @@ static void sharcop_dm_to_ureg_indirect(void)
 	SET_UREG(ureg, dm_read32(DM_REG_I(i) + offset));
 }
 
-/* ureg -> DM (indirect addressing) */
+/**
+ * Ureg -> DM (indirect addressing)
+ */
 static void sharcop_ureg_to_dm_indirect(void)
 {
 	int ureg = (int)((m_core->opcode >> 32) & 0xff);
@@ -2436,7 +2440,9 @@ static void sharcop_ureg_to_dm_indirect(void)
 	dm_write32(DM_REG_I(i) + offset, GET_UREG(ureg));
 }
 
-/* ureg <- PM (indirect addressing) */
+/**
+ * Ureg <- PM (indirect addressing)
+ */
 static void sharcop_pm_to_ureg_indirect(void)
 {
 	int ureg = (int)((m_core->opcode >> 32) & 0xff);
@@ -2449,7 +2455,9 @@ static void sharcop_pm_to_ureg_indirect(void)
 		SET_UREG(ureg, pm_read32(PM_REG_I(i) + offset));
 }
 
-/* ureg -> PM (indirect addressing) */
+/**
+ * Ureg -> PM (indirect addressing)
+ */
 static void sharcop_ureg_to_pm_indirect(void)
 {
 	int ureg = (int)((m_core->opcode >> 32) & 0xff);
@@ -2462,10 +2470,9 @@ static void sharcop_ureg_to_pm_indirect(void)
 		pm_write32(PM_REG_I(i) + offset, GET_UREG(ureg));
 }
 
-/*****************************************************************************/
-/* | 1001xxxxx | */
-
-/* immediate data -> DM|PM */
+/**
+ * Immediate data -> DM|PM
+ */
 static void sharcop_imm_to_dmpm(void)
 {
 	int i = (int)((m_core->opcode >> 41) & 0x7);
@@ -2490,10 +2497,9 @@ static void sharcop_imm_to_dmpm(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 00001111x | */
-
-/* immediate data -> ureg */
+/**
+ * Immediate data -> ureg
+ */
 static void sharcop_imm_to_ureg(void)
 {
 	int ureg = (int)((m_core->opcode >> 32) & 0xff);
@@ -2502,10 +2508,9 @@ static void sharcop_imm_to_ureg(void)
 	SET_UREG(ureg, data);
 }
 
-/*****************************************************************************/
-/* | 00010100x | */
-
-/* system register bit manipulation */
+/**
+ * System register bit manipulation
+ */
 static void sharcop_sysreg_bitop(void)
 {
 	int bop = (int)((m_core->opcode >> 37) & 0x7);
@@ -2555,10 +2560,9 @@ static void sharcop_sysreg_bitop(void)
 	SET_UREG(0x70 | sreg, src);
 }
 
-/*****************************************************************************/
-/* | 000101100 | */
-
-/* I register modify */
+/**
+ * I register modify
+ */
 static void sharcop_modify(void)
 {
 	int g = (int)((m_core->opcode >> 38) & 0x1);
@@ -2577,19 +2581,17 @@ static void sharcop_modify(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 000101101 | */
-
-/* I register bit-reverse */
+/**
+ * I register bit-reverse
+ */
 static void sharcop_bit_reverse(void)
 {
 	sharc_error("SHARC: sharcop_bit_reverse unimplemented\n");
 }
 
-/*****************************************************************************/
-/* | 00010111x | */
-
-/* push/pop stacks / flush cache */
+/**
+ * push/pop stacks / flush cache
+ */
 static void sharcop_push_pop_stacks(void)
 {
 	if ((m_core->opcode >> 32) & 0x80)
@@ -2619,15 +2621,9 @@ static void sharcop_push_pop_stacks(void)
 	}
 }
 
-/*****************************************************************************/
-/* | 000000000 | */
-
 static void sharcop_nop(void)
 {
 }
-
-/*****************************************************************************/
-/* | 000000001 | */
 
 static void sharcop_idle(void)
 {
@@ -2638,17 +2634,12 @@ static void sharcop_idle(void)
 	m_core->idle = 1;
 }
 
-/*****************************************************************************/
-
 static void sharcop_unimplemented(void)
 {
 	/* MAME: fatal error */
 	sharc_error("SHARC: Unimplemented opcode %04X%08X at %08X\n",
 			(UINT32)(m_core->opcode >> 32), (UINT32)m_core->opcode, m_core->pc);
 }
-
-/*****************************************************************************/
-/* opcode table (sharcops_table.cpp) */
 
 typedef struct
 {
@@ -2659,132 +2650,132 @@ typedef struct
 
 static const SHARC_OP s_sharc_opcode_table[] =
 {
-	/*  |0 0 1| */
+	/* |0 0 1| */
 	{   0xe000,     0x2000,     sharcop_compute_dreg_dm_dreg_pm                     },
 
-	/*  |0 0 0|0 0 0 0 1| */
+	/* |0 0 0|0 0 0 0 1| */
 	{   0xff00,     0x0100,     sharcop_compute                                     },
 
-	/*  |0 1 0|0| */
+	/* |0 1 0|0| */
 	{   0xf000,     0x4000,     sharcop_compute_ureg_dmpm_premod                    },
 
-	/*  |0 1 0|1| */
+	/* |0 1 0|1| */
 	{   0xf000,     0x5000,     sharcop_compute_ureg_dmpm_postmod                   },
 
-	/*  |0 1 1|0|x x x|0|0| */
+	/* |0 1 1|0|x x x|0|0| */
 	{   0xf180,     0x6000,     sharcop_compute_dm_to_dreg_immmod                   },
 
-	/*  |0 1 1|0|x x x|0|1| */
+	/* |0 1 1|0|x x x|0|1| */
 	{   0xf180,     0x6080,     sharcop_compute_dreg_to_dm_immmod                   },
 
-	/*  |0 1 1|0|x x x|1|0| */
+	/* |0 1 1|0|x x x|1|0| */
 	{   0xf180,     0x6100,     sharcop_compute_pm_to_dreg_immmod                   },
 
-	/*  |0 1 1|0|x x x|1|1| */
+	/* |0 1 1|0|x x x|1|1| */
 	{   0xf180,     0x6180,     sharcop_compute_dreg_to_pm_immmod                   },
 
-	/*  |0 1 1|1| */
+	/* |0 1 1|1| */
 	{   0xf000,     0x7000,     sharcop_compute_ureg_to_ureg                        },
 
-	/*  |1 0 0|0| */
+	/* |1 0 0|0| */
 	{   0xf000,     0x8000,     sharcop_imm_shift_dreg_dmpm                         },
 
-	/*  |0 0 0|0 0 0 1 0| */
+	/* |0 0 0|0 0 0 1 0| */
 	{   0xff00,     0x0200,     sharcop_imm_shift                                   },
 
-	/*  |0 0 0|0 0 1 0 0| */
+	/* |0 0 0|0 0 1 0 0| */
 	{   0xff00,     0x0400,     sharcop_compute_modify                              },
 
-	/*  |0 0 0|0 0 1 1 0|0| */
+	/* |0 0 0|0 0 1 1 0|0| */
 	{   0xff80,     0x0600,     sharcop_direct_jump                                 },
 
-	/*  |0 0 0|0 0 1 1 0|1| */
+	/* |0 0 0|0 0 1 1 0|1| */
 	{   0xff80,     0x0680,     sharcop_direct_call                                 },
 
-	/*  |0 0 0|0 0 1 1 1|0| */
+	/* |0 0 0|0 0 1 1 1|0| */
 	{   0xff80,     0x0700,     sharcop_relative_jump                               },
 
-	/*  |0 0 0|0 0 1 1 1|1| */
+	/* |0 0 0|0 0 1 1 1|1| */
 	{   0xff80,     0x0780,     sharcop_relative_call                               },
 
-	/*  |0 0 0|0 1 0 0 0|0| */
+	/* |0 0 0|0 1 0 0 0|0| */
 	{   0xff80,     0x0800,     sharcop_indirect_jump                               },
 
-	/*  |0 0 0|0 1 0 0 0|1| */
+	/* |0 0 0|0 1 0 0 0|1| */
 	{   0xff80,     0x0880,     sharcop_indirect_call                               },
 
-	/*  |0 0 0|0 1 0 0 1|0| */
+	/* |0 0 0|0 1 0 0 1|0| */
 	{   0xff80,     0x0900,     sharcop_relative_jump_compute                       },
 
-	/*  |0 0 0|0 1 0 0 1|1| */
+	/* |0 0 0|0 1 0 0 1|1| */
 	{   0xff80,     0x0980,     sharcop_relative_call_compute                       },
 
-	/*  |1 1 0| */
+	/* |1 1 0| */
 	{   0xe000,     0xc000,     sharcop_indirect_jump_compute_dreg_dm               },
 
-	/*  |1 1 1| */
+	/* |1 1 1| */
 	{   0xe000,     0xe000,     sharcop_relative_jump_compute_dreg_dm               },
 
-	/*  |0 0 0|0 1 0 1 0| */
+	/* |0 0 0|0 1 0 1 0| */
 	{   0xff00,     0x0a00,     sharcop_rts                                         },
 
-	/*  |0 0 0|0 1 0 1 1| */
+	/* |0 0 0|0 1 0 1 1| */
 	{   0xff00,     0x0b00,     sharcop_rti                                         },
 
-	/*  |0 0 0|0 1 1 0 0| */
+	/* |0 0 0|0 1 1 0 0| */
 	{   0xff00,     0x0c00,     sharcop_do_until_counter_imm                        },
 
-	/*  |0 0 0|0 1 1 0 1| */
+	/* |0 0 0|0 1 1 0 1| */
 	{   0xff00,     0x0d00,     sharcop_do_until_counter_ureg                       },
 
-	/*  |0 0 0|0 1 1 1 0| */
+	/* |0 0 0|0 1 1 1 0| */
 	{   0xff00,     0x0e00,     sharcop_do_until                                    },
 
-	/*  |0 0 0|1 0 0|0|0| */
+	/* |0 0 0|1 0 0|0|0| */
 	{   0xff00,     0x1000,     sharcop_dm_to_ureg_direct                           },
 
-	/*  |0 0 0|1 0 0|0|1| */
+	/* |0 0 0|1 0 0|0|1| */
 	{   0xff00,     0x1100,     sharcop_ureg_to_dm_direct                           },
 
-	/*  |0 0 0|1 0 0|1|0| */
+	/* |0 0 0|1 0 0|1|0| */
 	{   0xff00,     0x1200,     sharcop_pm_to_ureg_direct                           },
 
-	/*  |0 0 0|1 0 0|1|1| */
+	/* |0 0 0|1 0 0|1|1| */
 	{   0xff00,     0x1300,     sharcop_ureg_to_pm_direct                           },
 
-	/*  |1 0 1|0|x x x|0| */
+	/* |1 0 1|0|x x x|0| */
 	{   0xf100,     0xa000,     sharcop_dm_to_ureg_indirect                         },
 
-	/*  |1 0 1|0|x x x|1| */
+	/* |1 0 1|0|x x x|1| */
 	{   0xf100,     0xa100,     sharcop_ureg_to_dm_indirect                         },
 
-	/*  |1 0 1|1|x x x|0| */
+	/* |1 0 1|1|x x x|0| */
 	{   0xf100,     0xb000,     sharcop_pm_to_ureg_indirect                         },
 
-	/*  |1 0 1|1|x x x|1| */
+	/* |1 0 1|1|x x x|1| */
 	{   0xf100,     0xb100,     sharcop_ureg_to_pm_indirect                         },
 
-	/*  |1 0 0|1| */
+	/* |1 0 0|1| */
 	{   0xf000,     0x9000,     sharcop_imm_to_dmpm                                 },
 
-	/*  |0 0 0|0 1 1 1 1| */
+	/* |0 0 0|0 1 1 1 1| */
 	{   0xff00,     0x0f00,     sharcop_imm_to_ureg                                 },
 
-	/*  |0 0 0|1 0 1 0 0| */
+	/* |0 0 0|1 0 1 0 0| */
 	{   0xff00,     0x1400,     sharcop_sysreg_bitop                                },
 
-	/*  |0 0 0|1 0 1 1 0|0| */
+	/* |0 0 0|1 0 1 1 0|0| */
 	{   0xff80,     0x1600,     sharcop_modify                                      },
 
-	/*  |0 0 0|1 0 1 1 0|1| */
+	/* |0 0 0|1 0 1 1 0|1| */
 	{   0xff80,     0x1680,     sharcop_bit_reverse                                 },
 
-	/*  |0 0 0|1 0 1 1 1| */
+	/* |0 0 0|1 0 1 1 1| */
 	{   0xff00,     0x1700,     sharcop_push_pop_stacks                             },
 
-	/*  |0 0 0|0 0 0 0 0|0| */
+	/* |0 0 0|0 0 0 0 0|0| */
 	{   0xff80,     0x0000,     sharcop_nop                                         },
 
-	/*  |0 0 0|0 0 0 0 0|1| */
+	/* |0 0 0|0 0 0 0 0|1| */
 	{   0xff80,     0x0080,     sharcop_idle                                        },
 };

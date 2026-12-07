@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino, hap, R. Belmont
-/***************************************************************************
-
-    Namco System 22 / Super System 22 video hardware
-
-    Backported from current MAME (Phil Stroffolino, hap, R. Belmont and
-    others, BSD-3-Clause) .
-    The polygon rasterizer follows MAME's poly.h (edges, pixel centers
-    and rounding); OpenMP workers draw independent row bands.
-
-***************************************************************************/
+/*
+ * Namco System 22 / Super System 22 video hardware
+ *
+ * Backported from current MAME (Phil Stroffolino, hap, R. Belmont and
+ * others, BSD-3-Clause) .
+ * The polygon rasterizer follows MAME's poly.h (edges, pixel centers
+ * and rounding); OpenMP workers draw independent row bands.
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -20,10 +18,6 @@ typedef double poly3d_t;
 
 #define SCREEN_W	640
 #define SCREEN_H	480
-
-/***************************************************************************
-    State
-***************************************************************************/
 
 static UINT32 *pens;					/* 0x8000 xRGB */
 static UINT8 *dirtypal;					/* 0x2000 */
@@ -90,10 +84,6 @@ static float camera_lx, camera_ly, camera_lz;
 static int camera_ambient;
 static int camera_power;
 
-
-/***************************************************************************
-    Scene graph (z sorted, radix tree as MAME)
-***************************************************************************/
 
 #define RADIX_BITS		4
 #define RADIX_BUCKETS	(1 << RADIX_BITS)
@@ -220,10 +210,6 @@ static struct scenenode *new_scenenode(UINT32 zsort, int type)
 }
 
 
-/***************************************************************************
-    Rasterizer (MAME poly.h, single threaded)
-***************************************************************************/
-
 typedef struct
 {
 	poly3d_t x, y;
@@ -268,8 +254,10 @@ typedef struct
 
 typedef void (*scanline_func)(int scanline, const extent_t *extent, const object_data *extra);
 
-/* where a primitive may draw: its clip rectangle, and the band of the thread
-   drawing it (the scanlines y with (y / BAND_STRIP) % nbands == band) */
+/*
+ * where a primitive may draw: its clip rectangle, and the band of the thread
+ * drawing it (the scanlines y with (y / BAND_STRIP) % nbands == band)
+ */
 typedef struct
 {
 	int minx, maxx, miny, maxy;
@@ -541,10 +529,6 @@ static int zclip_if_less(int numverts, const vertex_t *v, vertex_t *outv, int pa
 }
 
 
-/***************************************************************************
-    Color helpers (rgbaint_t: blend, scale, clamp)
-***************************************************************************/
-
 #define RGB_R(c)	(((c) >> 16) & 0xff)
 #define RGB_G(c)	(((c) >> 8) & 0xff)
 #define RGB_B(c)	((c) & 0xff)
@@ -575,10 +559,6 @@ INLINE int clamp255(int v)
 #define TO_RGB(cr,cg,cb)	((((cr) & 0xff) << 16) | (((cg) & 0xff) << 8) | ((cb) & 0xff))
 
 
-/***************************************************************************
-    Scanline callbacks
-***************************************************************************/
-
 static void setup_cmode(const object_data *extra, const UINT32 **pens_out, int *penmask, int *penshift)
 {
 	const UINT32 *p = extra->pens;
@@ -608,11 +588,13 @@ static void setup_cmode(const object_data *extra, const UINT32 **pens_out, int *
 		pen = tdata[((e_ >> 4) & 0xffff00) | ayx[((e_ & 0xf) << 8) | ((ty_ << 4) & 0xf0) | (tx_ & 0xf)]]; \
 	}
 
-/* Perspective correction: MAME divides by z at every pixel. Here 1/z is exact
-   at the ends of spans of SPAN pixels and u/z, v/z, i/z are interpolated
-   linearly in between (the texel error stays well under a texel at these
-   sizes). Everything the loops use is in locals: the stores to the frame
-   could alias the object data otherwise. */
+/*
+ * Perspective correction: MAME divides by z at every pixel. Here 1/z is exact
+ * at the ends of spans of SPAN pixels and u/z, v/z, i/z are interpolated
+ * linearly in between (the texel error stays well under a texel at these
+ * sizes). Everything the loops use is in locals: the stores to the frame
+ * could alias the object data otherwise.
+ */
 #define SPAN 8
 static const float span_inv[SPAN + 1] = { 0.0f, 1.0f, 1.0f/2, 1.0f/3, 1.0f/4, 1.0f/5, 1.0f/6, 1.0f/7, 1.0f/8 };
 
@@ -776,9 +758,11 @@ static void renderscanline_poly_ss22(int scanline, const extent_t *extent, const
 	}
 }
 
-/* the common case: textured and shaded, no poly fade, no global fade, no
-   alpha; with or without fog. Super System 22 shades before the fog, System 22
-   after it. Same results as the generic loops. */
+/*
+ * the common case: textured and shaded, no poly fade, no global fade, no
+ * alpha; with or without fog. Super System 22 shades before the fog, System 22
+ * after it. Same results as the generic loops.
+ */
 #define SS22_FAST_BODY(FOG, SHADE_FIRST) \
 	poly3d_t z = extent->param[0].start; \
 	poly3d_t u = extent->param[1].start; \
@@ -920,7 +904,9 @@ static void dispatch_scanline_poly(const raster_clip *rc, scanline_func callback
 	}
 }
 
-/* the clip rectangle of a primitive, on the screen; 0 if empty */
+/**
+ * The clip rectangle of a primitive, on the screen; 0 if empty
+ */
 static int make_clip(raster_clip *rc, const raster_clip *band, int minx, int maxx, int miny, int maxy)
 {
 	rc->minx = (minx > 0) ? minx : 0;
@@ -932,10 +918,6 @@ static int make_clip(raster_clip *rc, const raster_clip *band, int minx, int max
 	return rc->minx <= rc->maxx && rc->miny <= rc->maxy;
 }
 
-
-/***************************************************************************
-    Quads and sprites
-***************************************************************************/
 
 static void poly3d_drawquad(const raster_clip *band, struct scenenode *node)
 {
@@ -1213,7 +1195,9 @@ static void render_scene_nodes(const raster_clip *band, const struct scenenode *
 	}
 }
 
-/* the scene, by the scanlines of one band */
+/**
+ * The scene, by the scanlines of one band
+ */
 static void render_scene_band(int bandnum, int nbands)
 {
 	raster_clip band;
@@ -1229,8 +1213,10 @@ static void render_scene_band(int bandnum, int nbands)
 		render_scene_nodes(&band, scenenode_root.data.nonleaf.next[i]);
 }
 
-/* Each worker owns disjoint row bands; scene state stays read-only until all
-   bands finish, preserving the serial pixel order within each scanline. */
+/*
+ * Each worker owns disjoint row bands; scene state stays read-only until all
+ * bands finish, preserving the serial pixel order within each scanline.
+ */
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -1254,7 +1240,9 @@ static void render_frame(void (*job)(int band, int nbands))
 	node_used = 0;
 }
 
-/* for the core options: is the "Threaded Video" option of any use here */
+/**
+ * For the core options: is the "Threaded Video" option of any use here
+ */
 int namcos22_video_threads_available(void)
 {
 #ifdef _OPENMP
@@ -1265,10 +1253,9 @@ int namcos22_video_threads_available(void)
 }
 
 
-/***************************************************************************
-    Slave DSP simulation: the display list in polygon RAM
-***************************************************************************/
-
+/**
+ * Slave DSP simulation: the display list in polygon RAM
+ */
 static float dspfixed_to_nativefloat(INT16 val)
 {
 	return val / (float)0x7fff;
@@ -1857,18 +1844,16 @@ static void draw_polygons(void)
 
 static void render_frame_active(void)
 {
-	/* the PDP and simulate_slavedsp are the same thing: when the PDP is inactive the
-	   parser is too (propcycl attract mode expects the previous scene) */
+	/*
+	 * the PDP and simulate_slavedsp are the same thing: when the PDP is inactive the
+	 * parser is too (propcycl attract mode expects the previous scene)
+	 */
 	if (cpu_getcurrentframe() > namcos22_pdp_frame && namcos22_render_refresh)
 		namcos22_pdp_render_done = 0;
 
 	namcos22_render_refresh = 0;
 }
 
-
-/***************************************************************************
-    Sprites (Super System 22)
-***************************************************************************/
 
 static void draw_sprite_group(const UINT32 *src, const UINT32 *attr, int num_sprites, int deltax, int deltay, int y_lowres)
 {
@@ -2018,10 +2003,6 @@ WRITE32_HANDLER( namcos22s_vics_control_w )
 }
 
 
-/***************************************************************************
-    Text layer
-***************************************************************************/
-
 WRITE32_HANDLER( namcos22_cgram_w )
 {
 	COMBINE_DATA(&namcos22_cgram[offset]);
@@ -2125,7 +2106,9 @@ static void prepare_text_tilemap(void)
 		text_rowx[(i + text_scroll_y + 4) & 0x3ff] = rowscroll[i];
 }
 
-/* render the 64x64 tilemap of 16x16x4 RAM tiles into mix_bitmap (pens) and primap, rows of a band */
+/**
+ * Render the 64x64 tilemap of 16x16x4 RAM tiles into mix_bitmap (pens) and primap, rows of a band
+ */
 static void draw_text_tilemap(int band, int nbands, int prio, int primask)
 {
 	const int scroll_y = text_scroll_y;
@@ -2181,10 +2164,6 @@ static void draw_text_tilemap(int band, int nbands, int prio, int primask)
 	}
 }
 
-
-/***************************************************************************
-    Spot RAM, CZ RAM, palette, mixer
-***************************************************************************/
 
 READ32_HANDLER( namcos22s_spotram_r )
 {
@@ -2479,7 +2458,9 @@ static void namcos22s_mix_text_layer(int band, int nbands, int prival)
 }
 
 
-/* System 22: text layer over the scene, shadow pens, global fade and the gamma PROMs */
+/**
+ * System 22: text layer over the scene, shadow pens, global fade and the gamma PROMs
+ */
 static void namcos22_mix_text_layer(int band, int nbands, mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int fade_enabled = (screen_fade_r != 0x100 || screen_fade_g != 0x100 || screen_fade_b != 0x100);
@@ -2563,10 +2544,6 @@ static void namcos22_mix_text_layer(int band, int nbands, mame_bitmap *bitmap, c
 		}
 	}
 }
-
-/***************************************************************************
-    Video start / update
-***************************************************************************/
 
 void namcos22_video_reset(void)
 {
@@ -2711,9 +2688,11 @@ VIDEO_START( namcos22s )
 	return 0;
 }
 
-/* the frame, row by row: the main thread prepares it, then each band (one
-   thread, or several with the "Threaded Video" option) draws its rows from
-   the background to the screen bitmap */
+/*
+ * the frame, row by row: the main thread prepares it, then each band (one
+ * thread, or several with the "Threaded Video" option) draws its rows from
+ * the background to the screen bitmap
+ */
 static struct
 {
 	mame_bitmap *bitmap;

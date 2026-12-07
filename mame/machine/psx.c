@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/***************************************************************************
-
-  machine/psx.c
-
-  Thanks to Olivier Galibert for IDCT information
-
-***************************************************************************/
+/*
+ * Thanks to Olivier Galibert for IDCT information
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -247,7 +243,9 @@ void psx_dma_install_write_handler( int n_channel, psx_dma_read_handler p_fn_dma
 	m_p_fn_dma_write[ n_channel ] = p_fn_dma_write;
 }
 
-/* DMA handlers may wrap RAM; use a full notification only in that case. */
+/**
+ * DMA handlers may wrap RAM; use a full notification only in that case.
+ */
 static void psx_dma_ram_written( UINT32 address, INT32 words )
 {
 	if( words <= 0 )
@@ -328,8 +326,10 @@ WRITE32_HANDLER( psx_dma_w )
 					verboselog( 1, "dma %d write block %08x %08x\n", n_channel, n_address, n_size );
 					if( n_channel == 4 )
 					{
-						/* The SPU transfer completes after 24000 system clocks;
-						   keep the channel busy and its payload pending until then. */
+						/*
+						 * The SPU transfer completes after 24000 system clocks;
+						 * keep the channel busy and its payload pending until then.
+						 */
 						m_b_dma_spu_pending = 1;
 						m_n_dma_spu_address = n_address;
 						m_n_dma_spu_size = n_size;
@@ -560,7 +560,7 @@ static void root_finished( int n_counter )
 {
 	verboselog( 2, "root_finished( %d ) %04x\n", n_counter, root_current( n_counter ) );
 	m_p_n_root_mode[ n_counter ] |= root_target( n_counter ) < 0x10000 ? RC_REACHEDTARGET : RC_REACHEDFFFF;
-//  if( ( m_p_n_root_mode[ n_counter ] & RC_COUNTTARGET ) != 0 )
+/* if( ( m_p_n_root_mode[ n_counter ] & RC_COUNTTARGET ) != 0 ) */
 	{
 		/* TODO: wrap should be handled differently as RC_COUNTTARGET & RC_IRQTARGET don't have to be the same. */
 		m_p_n_root_count[ n_counter ] = 0;
@@ -1527,9 +1527,11 @@ void psx_machine_init( void )
 static void psx_postload( void )
 {
 	psx_irq_update();
-	/* Native allocated timers restore their absolute deadlines themselves.
-	   Rearming DMA, root or serial timers here would discard their remaining
-	   time; root_start already preserves the fractional counter phase. */
+	/*
+	 * Native allocated timers restore their absolute deadlines themselves.
+	 * Rearming DMA, root or serial timers here would discard their remaining
+	 * time; root_start already preserves the fractional counter phase.
+	 */
 	mdec_cos_precalc();
 }
 

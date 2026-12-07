@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	artworkx.c
-
-	MESS specific artwork code
-
-*********************************************************************/
+/*
+ * MESS specific artwork code
+ */
 
 #include <ctype.h>
 
@@ -15,24 +11,17 @@
 #include "png.h"
 
 
-/***************************************************************************
-
-	Local variables
-
-***************************************************************************/
-
 static char *override_artfile;
 
 
-
-/**************************************************************************/
 
 void artwork_use_device_art(mess_image *img, const char *defaultartfile)
 {
 	const char *strs[3];
 	int len, pos, i;
 
-	/* This function builds the override_artfile string.  This string is a
+	/*
+	 * This function builds the override_artfile string.  This string is a
 	 * list of NUL terminated strings.  These strings become the basename for
 	 * the .art file that we use.
 	 *
@@ -126,8 +115,6 @@ artwork_callbacks mess_artwork_callbacks =
 	mess_activate_artwork,
 	mess_load_artwork_file
 };
-
-/********************************************************************/
 
 int artwork_get_inputscreen_customizations(png_info *png, int cust_type,
 	const char *section,

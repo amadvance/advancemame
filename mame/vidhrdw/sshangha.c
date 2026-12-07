@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, Charles MacDonald, David Haywood
-/***************************************************************************
-
-    Uses Data East custom chip 55 for backgrounds, with a special 8bpp mode
-    2 times custom chips 52/71 for sprites.
-
-***************************************************************************/
+/*
+ * Uses Data East custom chip 55 for backgrounds, with a special 8bpp mode
+ * 2 times custom chips 52/71 for sprites.
+ */
 
 #include "driver.h"
 
@@ -14,8 +12,6 @@ UINT16 *sshangha_pf1_rowscroll,*sshangha_pf2_rowscroll;
 static UINT16 sshangha_control_0[8];
 static tilemap *pf1_8x8_tilemap,*pf1_16x16_tilemap,*pf2_tilemap;
 static int sshangha_pf1_bank,sshangha_pf2_bank,sshangha_video_control;
-
-/******************************************************************************/
 
 WRITE16_HANDLER( sshangha_palette_24bit_w )
 {
@@ -52,8 +48,6 @@ WRITE16_HANDLER (sshangha_video_w)
 	/* 0x4: Special video mode, other bits unknown */
 	sshangha_video_control=data;
 }
-
-/******************************************************************************/
 
 static void sshangha_drawsprites(mame_bitmap *bitmap, UINT16 *spritesrc, UINT16 pmask, UINT16 pval)
 {
@@ -123,8 +117,6 @@ static void sshangha_drawsprites(mame_bitmap *bitmap, UINT16 *spritesrc, UINT16 
 	}
 }
 
-/******************************************************************************/
-
 WRITE16_HANDLER( sshangha_pf2_data_w )
 {
 	UINT16 oldword=sshangha_pf2_data[offset];
@@ -147,8 +139,6 @@ WRITE16_HANDLER( sshangha_control_0_w )
 {
 	COMBINE_DATA(&sshangha_control_0[offset]);
 }
-
-/******************************************************************************/
 
 
 static void get_pf2_tile_info(int tile_index)
@@ -183,8 +173,6 @@ VIDEO_START( sshangha )
 
 	return 0;
 }
-
-/******************************************************************************/
 
 VIDEO_UPDATE( sshangha )
 {
@@ -239,9 +227,11 @@ VIDEO_UPDATE( sshangha )
 	if ((sshangha_control_0[5]&0x8000)==0)
 		fillbitmap(bitmap,get_black_pen(),cliprect);
 
-	/* Super Shanghai has a mode where the two tilemaps are combined to
-    produce a 6bpp tilemap.  We can't precompute this as any tiles can be
-    used in any tilemap, so we plot it on the fly */
+	/*
+	 * Super Shanghai has a mode where the two tilemaps are combined to
+	 * produce a 6bpp tilemap.  We can't precompute this as any tiles can be
+	 * used in any tilemap, so we plot it on the fly
+	 */
 	if ((sshangha_video_control&4)==0) {
 		sshangha_tilemap_draw(bitmap);
 		sshangha_drawsprites(bitmap,spriteram16,0x4000,0x4000);

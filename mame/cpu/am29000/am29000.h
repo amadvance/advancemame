@@ -1,22 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/***************************************************************************
-
-    am29000.h
-    Interface file for the portable AMD Am29000 emulator.
-    Written by Phil Bennett
-
-***************************************************************************/
+/*
+ * Interface file for the portable AMD Am29000 emulator.
+ * Written by Phil Bennett
+ */
 
 #ifndef __AM29000_H__
 #define __AM29000_H__
 
 #include "cpuintrf.h"
 
-
-/***************************************************************************
-    REGISTER ENUMERATION
-***************************************************************************/
 
 enum
 {
@@ -53,10 +46,6 @@ enum
 };
 
 
-/***************************************************************************
-    SPECIAL PURPOSE REGISTER INDICES
-***************************************************************************/
-
 enum
 {   SPR_VAB  = 0,
 	SPR_OPS  = 1,
@@ -87,10 +76,6 @@ enum
 };
 
 
-/***************************************************************************
-    EXCEPTION VECTORS
-***************************************************************************/
-
 enum
 {
 	EXCEPTION_ILLEGAL_OPCODE            = 0,
@@ -120,13 +105,9 @@ enum
 	EXCEPTION_MULTMU                    = 31,
 	EXCEPTION_MULTIPLY                  = 32,
 	EXCEPTION_DIVIDE                    = 33,
-	EXCEPTION_MULTIPLU                  = 44       // TODO: FINISH ME
+	EXCEPTION_MULTIPLU                  = 44       /* TODO: FINISH ME */
 };
 
-
-/***************************************************************************
-    SPECIAL PURPOSE REGISTER FIELDS
-***************************************************************************/
 
 #define PRL_AM29000             (0 << 3)
 #define PRL_AM29050             (1 << 3)
@@ -221,10 +202,6 @@ enum
 
 
 
-
-/***************************************************************************
-    INTERRUPT CONSTANTS
-***************************************************************************/
 
 #define AM29000_INTR0       0
 #define AM29000_INTR1       1

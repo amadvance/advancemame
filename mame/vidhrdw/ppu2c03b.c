@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Brad Oliver
-/******************************************************************************
-
-    Nintendo 2C03B PPU emulation.
-
-    Written by Ernesto Corvi.
-    This code is heavily based on Brad Oliver's MESS implementation.
-
-******************************************************************************/
+/*
+ * Nintendo 2C03B PPU emulation.
+ *
+ * Written by Ernesto Corvi.
+ * This code is heavily based on Brad Oliver's MESS implementation.
+ */
 
 #include <math.h>
 #include "vidhrdw/ppu2c03b.h"
@@ -79,19 +77,14 @@ static void scanline_callback( int num );
 void (*ppu_latch)( offs_t offset );
 
 
-/*************************************
- *
- *  PPU Palette Initialization
- *
- *************************************/
 void ppu2c03b_init_palette( int first_entry ) {
 
 	/* This routine builds a palette using a transformation from */
 	/* the YUV (Y, B-Y, R-Y) to the RGB color space */
 
-	/* The NES has a 64 color palette                        */
-	/* 16 colors, with 4 luminance levels for each color     */
-	/* The 16 colors circle around the YUV color space,      */
+	/* The NES has a 64 color palette */
+	/* 16 colors, with 4 luminance levels for each color */
+	/* The 16 colors circle around the YUV color space, */
 
 	int i,j;
 
@@ -186,11 +179,6 @@ static gfx_layout ppu_charlayout =
 	16*8	/* every char takes 16 consecutive bytes */
 };
 
-/*************************************
- *
- *  PPU Initialization and Disposal
- *
- *************************************/
 void ppu2c03b_init( const ppu2c03b_interface *interface )
 {
 	int i;
@@ -351,7 +339,7 @@ static void draw_background( const int num, UINT8 *line_priority )
 		page2 = ppu_page[page][address];
 		index2 = nes_vram[ ( page2 >> 6 ) | tile_page ] + ( page2 & 0x3f );
 
-		//27/12/2002
+		/* 27/12/2002 */
 		if( ppu_latch )
 		{
 			(*ppu_latch)(( tile_page << 10 ) | ( page2 << 4 ));
@@ -475,7 +463,7 @@ static void draw_sprites( const int num, UINT8 *line_priority )
 
 		index1 = chips[num].nes_vram[page] + ( tile & 0x3f );
 
-		//27/12/2002
+		/* 27/12/2002 */
 		if ( ppu_latch )
 			(*ppu_latch)(( sprite_page << 10 ) | ( (tile & 0xff) << 4 ));
 
@@ -618,16 +606,11 @@ static void draw_sprites( const int num, UINT8 *line_priority )
 	}
 }
 
-/*************************************
- *
- *  Scanline Rendering and Update
- *
- *************************************/
 static void render_scanline( int num )
 {
 	UINT8	line_priority[VISIBLE_SCREEN_WIDTH];
 	int		*ppu_regs = &chips[num].regs[0];
-//  int     i;
+/* int     i; */
 	int		refresh_data = chips[num].refresh_data;
 
 	/* lets see how long it takes */
@@ -767,11 +750,6 @@ static void scanline_callback( int num )
 	timer_adjust(chips[num].scanline_timer, cpu_getscanlinetime( chips[num].scanline * chips[num].scan_scale ), num, 0);
 }
 
-/*************************************
- *
- *  PPU Reset
- *
- *************************************/
 void ppu2c03b_reset( int num, int scan_scale )
 {
 	int i;
@@ -837,11 +815,6 @@ void ppu2c03b_reset( int num, int scan_scale )
 }
 
 
-/*************************************
- *
- *  PPU Registers Read
- *
- *************************************/
 int ppu2c03b_r( int num, int offset )
 {
 	int ret = 0;
@@ -858,7 +831,7 @@ int ppu2c03b_r( int num, int offset )
 		logerror( "PPU %d(r): Attempting to read past the chip\n", num );
 
 		offset &= PPU_MAX_REG - 1;
-/*      return 0; */
+/* return 0; */
 	}
 
 	/* now, see wich register to read */
@@ -883,11 +856,11 @@ int ppu2c03b_r( int num, int offset )
 				ret = chips[num].videoram[chips[num].videoram_addr&0x3F1F];
 			else ret = chips[num].videoram_data_latch;
 
-			//27/12/2002
+			/* 27/12/2002 */
 			if ( ppu_latch )
 				(*ppu_latch)( chips[num].videoram_addr & 0x3fff );
 
-			//was 3fef, but if it's trying palette ram compensation, it should have been 3eff, and the actual filling of the latch would be wrong...?
+			/* was 3fef, but if it's trying palette ram compensation, it should have been 3eff, and the actual filling of the latch would be wrong...? */
 			if ( ( chips[num].videoram_addr >= 0x2000 ) && ( chips[num].videoram_addr <= 0x3fff ) )
 				chips[num].videoram_data_latch = chips[num].ppu_page[ ( chips[num].videoram_addr & 0xc00) >> 10][ chips[num].videoram_addr & 0x3ff ];
 			else
@@ -905,11 +878,6 @@ int ppu2c03b_r( int num, int offset )
 }
 
 
-/*************************************
- *
- *  PPU Registers Write
- *
- *************************************/
 void ppu2c03b_w( int num, int offset, int data )
 {
 
@@ -925,7 +893,7 @@ void ppu2c03b_w( int num, int offset, int data )
 		logerror( "PPU: Attempting to write past the chip\n" );
 
 		offset &= PPU_MAX_REG - 1;
-/*      return; */
+/* return; */
 	}
 
 	switch( offset & 7 )
@@ -1014,7 +982,7 @@ void ppu2c03b_w( int num, int offset, int data )
 			{
 				int tempAddr = chips[num].videoram_addr & 0x3fff;
 
-				//27/12/2002
+				/* 27/12/2002 */
 				if ( ppu_latch )
 					(*ppu_latch)( tempAddr );
 
@@ -1051,8 +1019,8 @@ void ppu2c03b_w( int num, int offset, int data )
 					break;
 				}
 
-				/* the only valid background colors are writes to 0x3f00 and 0x3f10         */
-				/* and even then, they are mirrors of each other. as usual, some games      */
+				/* the only valid background colors are writes to 0x3f00 and 0x3f10 */
+				/* and even then, they are mirrors of each other. as usual, some games */
 				/* attempt to write values > the number of colors so we must mask the data. */
 				if ( tempAddr >= 0x3f00 )
 				{
@@ -1116,16 +1084,11 @@ void ppu2c03b_w( int num, int offset, int data )
 	}
 }
 
-/*************************************
- *
- *  Sprite DMA
- *
- *************************************/
 void ppu2c03b_spriteram_dma(const UINT8 page )
 {
 	int i;
 	int address=page<<8;
-	//should last 513 CPU cycles.
+	/* should last 513 CPU cycles. */
 
 	for(i=0;i<SPRITERAM_SIZE;i++)
 	{
@@ -1135,11 +1098,6 @@ void ppu2c03b_spriteram_dma(const UINT8 page )
 	activecpu_adjust_icount(-513);
 }
 
-/*************************************
- *
- *  PPU Rendering
- *
- *************************************/
 void ppu2c03b_render( int num, mame_bitmap *bitmap, int flipx, int flipy, int sx, int sy )
 {
 	/* check bounds */
@@ -1153,11 +1111,6 @@ void ppu2c03b_render( int num, mame_bitmap *bitmap, int flipx, int flipy, int sx
 	copybitmap( bitmap, chips[num].bitmap, flipx, flipy, sx, sy, 0, TRANSPARENCY_NONE, 0 );
 }
 
-/*************************************
- *
- *  PPU VideoROM banking
- *
- *************************************/
 void ppu2c03b_set_videorom_bank( int num, int start_page, int num_pages, int bank, int bank_size )
 {
 	int i;
@@ -1189,11 +1142,6 @@ void ppu2c03b_set_videorom_bank( int num, int start_page, int num_pages, int ban
 	}
 }
 
-/*************************************
- *
- *  Utility functions
- *
- *************************************/
 int ppu2c03b_get_pixel( int num, int x, int y )
 {
 	/* check bounds */
@@ -1321,12 +1269,6 @@ void ppu2c03b_set_scanlines_per_frame( int num, int scanlines )
 
 	chips[num].scanlines_per_frame = scanlines;
 }
-
-/*************************************
- *
- *  Accesors
- *
- *************************************/
 
 READ8_HANDLER( ppu2c03b_0_r )
 {

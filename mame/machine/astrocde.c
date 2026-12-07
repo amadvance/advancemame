@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles,Frank Palazzolo
-/**************************************************************************
-
-    Interrupt System Hardware for Bally/Midway games
-
-    Mike@Dissfulfils.co.uk
-
-**************************************************************************/
+/*
+ * Interrupt System Hardware for Bally/Midway games
+ *
+ * Mike@Dissfulfils.co.uk
+ */
 
 #include "driver.h"
 #include "includes/astrocde.h"
@@ -37,10 +35,6 @@ READ8_HANDLER( gorf_timer_r )
 
 }
 
-
-/****************************************************************************
- * Seawolf Controllers
- ****************************************************************************/
 
 /*
  * Seawolf2 uses rotary controllers on input ports 10 + 11
@@ -103,7 +97,9 @@ READ8_HANDLER( wow_protected_ram_r )
 	return wow_protected_ram[offset];
 }
 
-/* protection is disabled by strapping of X33 */
+/**
+ * Protection is disabled by strapping of X33
+ */
 WRITE8_HANDLER( wow_protected_ram_w )
 {
 			wow_protected_ram[offset] = data;
@@ -124,7 +120,9 @@ WRITE8_HANDLER( robby_nvram_w )
 	ram_write_enable = 0;
 }
 
-/* Simple for demndrgn */
+/**
+ * Simple for demndrgn
+ */
 READ8_HANDLER( demndrgn_nvram_r )
 {
 	return generic_nvram[offset];
@@ -256,9 +254,10 @@ READ8_HANDLER( demndrgn_move_r )
 	return 0;
 }
 
-/* We use a digital joystick to fake the analog input   */
-/* This is ok, because the original controler did this  */
-
+/* We use a digital joystick to fake the analog input */
+/**
+ * This is ok, because the original controler did this
+ */
 READ8_HANDLER( demndrgn_fire_x_r )
 {
 	UINT8 value = input_port_1_r(0);

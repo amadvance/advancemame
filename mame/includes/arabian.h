@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris
-/***************************************************************************
-
-    Sun Electronics Arabian hardware
-
-    driver by Dan Boris
-
-***************************************************************************/
-
-/*----------- defined in vidhrdw/arabian.c -----------*/
+/*
+ * Sun Electronics Arabian hardware
+ *
+ * driver by Dan Boris
+ */
 
 extern UINT8 arabian_video_control;
 extern UINT8 arabian_flip_screen;

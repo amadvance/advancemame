@@ -8,24 +8,12 @@ static int bg_colorbase,sprite_colorbase,zoom_colorbase;
 
 
 
-/***************************************************************************
-
-  Callbacks for the K053245
-
-***************************************************************************/
-
 static void sprite_callback(int *code,int *color,int *priority_mask)
 {
 	*priority_mask = (*color & 0x10) ? 0 : 0x02;
 	*color = sprite_colorbase + (*color & 0x0f);
 }
 
-
-/***************************************************************************
-
-  Callbacks for the K051316
-
-***************************************************************************/
 
 static void zoom_callback(int *code,int *color)
 {
@@ -36,12 +24,9 @@ static void zoom_callback(int *code,int *color)
 
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( rollerg )
 {
 	bg_colorbase = 16;
@@ -58,12 +43,6 @@ VIDEO_START( rollerg )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( rollerg )
 {

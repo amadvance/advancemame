@@ -7,11 +7,7 @@
 #define GAME_IS_CRASH		(circus_game == 3)
 #define GAME_IS_RIPCORD		(circus_game == 4)
 
-/*----------- defined in drivers/circus.c -----------*/
-
 extern int circus_game;
-
-/*----------- defined in sndhrdw/circus.c -----------*/
 
 extern WRITE8_HANDLER( circus_clown_z_w );
 
@@ -22,8 +18,6 @@ extern struct Samplesinterface circus_samples_interface;
 extern struct Samplesinterface crash_samples_interface;
 extern struct Samplesinterface ripcord_samples_interface;
 extern struct Samplesinterface robotbwl_samples_interface;
-
-/*----------- defined in vidhrdw/circus.c -----------*/
 
 extern int clown_z;
 
@@ -39,4 +33,4 @@ extern VIDEO_START( trapeze );
 extern VIDEO_UPDATE( trapeze );
 extern VIDEO_EOF( trapeze );
 extern VIDEO_UPDATE( robotbwl );
-extern VIDEO_UPDATE( ripcord ); //AT
+extern VIDEO_UPDATE( ripcord ); /* AT */

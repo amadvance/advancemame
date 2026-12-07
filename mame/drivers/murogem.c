@@ -1,85 +1,77 @@
 // license:BSD-3-Clause
 // copyright-holders:Roberto Fresca
 /*
-
-note:
-is it working properly?
-no idea how the colours work
-is there actually a sound chip?
-
-it executes some illegal opcodes??
-
-M6808: illegal opcode: address FDC2, op 53
-M6808: illegal opcode: address FDC5, op 41
-M6808: illegal opcode: address FDC6, op 49
-M6808: illegal opcode: address FDCB, op 46
-M6808: illegal opcode: address FDCE, op 53
-M6808: illegal opcode: address FDD1, op 46
-M6808: illegal opcode: address FDD3, op 4C
-M6808: illegal opcode: address FDC2, op 53
-M6808: illegal opcode: address FDC5, op 41
-M6808: illegal opcode: address FDC6, op 49
-M6808: illegal opcode: address FDCB, op 46
-M6808: illegal opcode: address FDCE, op 53
-M6808: illegal opcode: address FDD1, op 46
-M6808: illegal opcode: address FDD3, op 4C
-M6808: illegal opcode: address FDC2, op 53
-M6808: illegal opcode: address FDC5, op 41
-M6808: illegal opcode: address FDC6, op 49
-M6808: illegal opcode: address FDCB, op 46
-M6808: illegal opcode: address FDCE, op 53
-M6808: illegal opcode: address FDD1, op 46
-M6808: illegal opcode: address FDD3, op 4C
-
-
-PCB layout
-2005-07-26
-f205v
-
-?Poker?
-----------
-|----------------------|
-| Fully boxed = socket |
-|----------------------|
-
-
-| separation = solder
-
-
-------------------------------------------------------------------------
-|                                                                      |
-|      E          D          C          B          A                   |
-|                                                                      |
-| 1 | 74ls08   | 74ls175  | 74ls175  | 74s288   | CD4098BE  | D31B3100 |
-|                                                                      |
-|                                                                      |
-| 2 | 74ls161  | OSCLLTR  | 74ls367  | 74ls05                          |
-|                                                                      |
-|                         |                                            |
-| 3 | 74ls74   | 74ls04   | M                   | 74ls365              |C
-|                         | C                                          |O
-|                         | 6                                          |N
-| 4 | 74ls139  | 74ls32   | 8                   | 74ls365              |N
-|                         | 4                                          |E
-|                         | 5                                          |C
-| 5 | 74ls32   | 74ls32   | P        | 74ls175                         |T
-|                         |                                            |O
-|                                                                      |R
-| 6 | rom A2   | 74ls273  | ram2114  | 74ls157                         |
-|                                                                      |2
-|                                                                      |2
-| 7 | 74ls166  | 74ls245  | ram2114  | 74ls157                         |
-|                                                                      |
-|   ----------                                                         |
-| 8 | rom A11| | 74ls245  | ram2114  | 74ls157                         |
-|   ----------                                                         |
-|   ----------                                                         |
-| 9 | rom A10| | 8017DK-S6802P                                         |
-|   ----------                                                         |
-|                                                                      |
-------------------------------------------------------------------------
-
-*/
+ * note:
+ * is it working properly?
+ * no idea how the colours work
+ * is there actually a sound chip?
+ *
+ * it executes some illegal opcodes??
+ *
+ * M6808: illegal opcode: address FDC2, op 53
+ * M6808: illegal opcode: address FDC5, op 41
+ * M6808: illegal opcode: address FDC6, op 49
+ * M6808: illegal opcode: address FDCB, op 46
+ * M6808: illegal opcode: address FDCE, op 53
+ * M6808: illegal opcode: address FDD1, op 46
+ * M6808: illegal opcode: address FDD3, op 4C
+ * M6808: illegal opcode: address FDC2, op 53
+ * M6808: illegal opcode: address FDC5, op 41
+ * M6808: illegal opcode: address FDC6, op 49
+ * M6808: illegal opcode: address FDCB, op 46
+ * M6808: illegal opcode: address FDCE, op 53
+ * M6808: illegal opcode: address FDD1, op 46
+ * M6808: illegal opcode: address FDD3, op 4C
+ * M6808: illegal opcode: address FDC2, op 53
+ * M6808: illegal opcode: address FDC5, op 41
+ * M6808: illegal opcode: address FDC6, op 49
+ * M6808: illegal opcode: address FDCB, op 46
+ * M6808: illegal opcode: address FDCE, op 53
+ * M6808: illegal opcode: address FDD1, op 46
+ * M6808: illegal opcode: address FDD3, op 4C
+ *
+ * PCB layout
+ * 2005-07-26
+ * f205v
+ *
+ * ?Poker?
+ * |----------------------|
+ * | Fully boxed = socket |
+ * |----------------------|
+ *
+ * | separation = solder
+ *
+ * |                                                                      |
+ * |      E          D          C          B          A                   |
+ * |                                                                      |
+ * | 1 | 74ls08   | 74ls175  | 74ls175  | 74s288   | CD4098BE  | D31B3100 |
+ * |                                                                      |
+ * |                                                                      |
+ * | 2 | 74ls161  | OSCLLTR  | 74ls367  | 74ls05                          |
+ * |                                                                      |
+ * |                         |                                            |
+ * | 3 | 74ls74   | 74ls04   | M                   | 74ls365              |C
+ * |                         | C                                          |O
+ * |                         | 6                                          |N
+ * | 4 | 74ls139  | 74ls32   | 8                   | 74ls365              |N
+ * |                         | 4                                          |E
+ * |                         | 5                                          |C
+ * | 5 | 74ls32   | 74ls32   | P        | 74ls175                         |T
+ * |                         |                                            |O
+ * |                                                                      |R
+ * | 6 | rom A2   | 74ls273  | ram2114  | 74ls157                         |
+ * |                                                                      |2
+ * |                                                                      |2
+ * | 7 | 74ls166  | 74ls245  | ram2114  | 74ls157                         |
+ * |                                                                      |
+ * |   ----------                                                         |
+ * | 8 | rom A11| | 74ls245  | ram2114  | 74ls157                         |
+ * |   ----------                                                         |
+ * |   ----------                                                         |
+ * | 9 | rom A10| | 8017DK-S6802P                                         |
+ * |   ----------                                                         |
+ * |                                                                      |
+ */
 
 #include "driver.h"
 #include "vidhrdw/crtc6845.h"
@@ -88,11 +80,11 @@ static UINT8 *murogem_videoram;
 
 static ADDRESS_MAP_START( murogem_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x007f) AM_RAM
-	AM_RANGE(0x4000, 0x4000) AM_WRITE(crtc6845_address_w)// i think
-	AM_RANGE(0x4001, 0x4001) AM_WRITE(crtc6845_register_w)// i think
+	AM_RANGE(0x4000, 0x4000) AM_WRITE(crtc6845_address_w) /* i think */
+	AM_RANGE(0x4001, 0x4001) AM_WRITE(crtc6845_register_w) /* i think */
 	AM_RANGE(0x5000, 0x5000) AM_READ(input_port_0_r)
 	AM_RANGE(0x5800, 0x5800) AM_READ(input_port_1_r)
-	AM_RANGE(0x7000, 0x7000) AM_WRITE(MWA8_NOP) // sound? payout?
+	AM_RANGE(0x7000, 0x7000) AM_WRITE(MWA8_NOP) /* sound? payout? */
 	AM_RANGE(0x8000, 0x87ff) AM_RAM AM_BASE(&murogem_videoram)
 	AM_RANGE(0xf000, 0xffff) AM_ROM
 ADDRESS_MAP_END
@@ -110,7 +102,7 @@ INPUT_PORTS_START( murogem )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_CODE(KEYCODE_Z) PORT_NAME("Select Card 1")
 
 	PORT_START
-	PORT_DIPNAME( 0x01, 0x01, "Reset" ) // reduces credits to 0 and resets game??
+	PORT_DIPNAME( 0x01, 0x01, "Reset" ) /* reduces credits to 0 and resets game?? */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )

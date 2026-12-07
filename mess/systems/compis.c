@@ -1,11 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/******************************************************************************
-
-	compis.c
-	system driver
-
-******************************************************************************/
+/*
+ * System driver
+ */
 
 #include "driver.h"
 #include "includes/compis.h"
@@ -14,10 +11,6 @@
 #include "devices/basicdsk.h"
 #include "devices/mflopimg.h"
 #include "formats/cpis_dsk.h"
-
-/*-------------------------------------------------------------------------*/
-/* Memory Maps                                                             */
-/*-------------------------------------------------------------------------*/
 
 static ADDRESS_MAP_START( compis_mem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE( 0x00000, 0x1ffff ) AM_RAM
@@ -43,10 +36,6 @@ static ADDRESS_MAP_START( compis_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE( 0x0351, 0x0351 ) AM_READ( compis_fdc_dack_r )				/* iSBX0 (J8) DMA ACK */
 	AM_RANGE( 0xff00, 0xffff ) AM_READWRITE( i186_internal_port_r, i186_internal_port_w ) /* CPU 80186 */
 ADDRESS_MAP_END
-
-/*-------------------------------------------------------------------------*/
-/* Input Ports                                                             */
-/*-------------------------------------------------------------------------*/
 
 INPUT_PORTS_START( compis )
 	PORT_START /* 0 */
@@ -209,10 +198,6 @@ static MACHINE_DRIVER_START( compis2 )
 	MDRV_COMPISGDC( &i82720_interface )
 MACHINE_DRIVER_END
 
-/*-------------------------------------------------------------------------*/
-/* ROM Definitions                                                         */
-/*-------------------------------------------------------------------------*/
-
 SYSTEM_BIOS_START( compis )
 	SYSTEM_BIOS_ADD( 0, "v303", "Compis II v3.03 (1987-03-09)" )
 	SYSTEM_BIOS_ADD( 1, "v302", "Compis II v3.02 (1986-09-09)" )
@@ -248,10 +233,6 @@ ROM_START( compis )
 ROM_END
 
 #define rom_compis2 rom_compis
-
-/*-------------------------------------------------------------------------*/
-/* Device Information Callbacks                                            */
-/*-------------------------------------------------------------------------*/
 
 static void compis_printer_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
@@ -290,6 +271,6 @@ SYSTEM_CONFIG_START( compis )
 	CONFIG_DEVICE(compis_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/*   YEAR  NAME     PARENT  BIOS    COMPAT MACHINE  INPUT   INIT    CONFIG  COMPANY     FULLNAME      FLAGS */
+/* YEAR  NAME     PARENT  BIOS    COMPAT MACHINE  INPUT   INIT    CONFIG  COMPANY     FULLNAME      FLAGS */
 COMPB(1985, compis,  0,      compis, 0,     compis,  compis, compis, compis, "Telenova", "Compis",     0)
 COMPB(1986, compis2, compis, compis, 0,     compis2, compis, compis, compis, "Telenova", "Compis II",  0)

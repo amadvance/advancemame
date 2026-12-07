@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, R. Belmont
-/*********************************************************************
-
-	ap2_dsk.c
-
-	Apple II disk images
-
-*********************************************************************/
+/*
+ * Apple II disk images
+ */
 
 #include <stdlib.h>
 #include <string.h>
@@ -56,10 +52,6 @@ static const UINT8 translate6[0x40] =
 
 
 
-/* -----------------------------------------------------------------------
- * Utility code
- * ----------------------------------------------------------------------- */
-
 static const UINT8 *get_untranslate6_map(void)
 {
 	static UINT8 map[256];
@@ -77,10 +69,6 @@ static const UINT8 *get_untranslate6_map(void)
 }
 
 
-
-/* -----------------------------------------------------------------------
- * Core constructor
- * ----------------------------------------------------------------------- */
 
 
 static floperr_t apple2_general_construct(floppy_image *floppy, int floppy_type)
@@ -128,10 +116,6 @@ static floperr_t apple2_general_construct(floppy_image *floppy, int floppy_type)
 }
 
 
-
-/* -----------------------------------------------------------------------
- * DOS order and ProDOS order code
- * ----------------------------------------------------------------------- */
 
 static FLOPPY_IDENTIFY(apple2_dsk_identify)
 {
@@ -241,10 +225,6 @@ static floperr_t apple2_dsk_write_track(floppy_image *floppy, int head, int trac
 
 
 
-/* -----------------------------------------------------------------------
- * Nibble order code
- * ----------------------------------------------------------------------- */
-
 static FLOPPY_IDENTIFY(apple2_nib_identify)
 {
 	UINT64 size;
@@ -285,10 +265,6 @@ static floperr_t apple2_nib_write_track(floppy_image *floppy, int head, int trac
 }
 
 
-
-/* -----------------------------------------------------------------------
- * Track conversion
- * ----------------------------------------------------------------------- */
 
 static int decode_nibbyte(UINT8 *nibint, const UINT8 *nibdata)
 {
@@ -488,8 +464,6 @@ static UINT32 apple2_get_track_size(floppy_image *floppy, int head, int track)
 }
 
 
-
-/* ----------------------------------------------------------------------- */
 
 FLOPPY_OPTIONS_START( apple2 )
 	FLOPPY_OPTION( apple2_do, "do\0dsk\0bin\0",	"Apple ][ DOS order disk image",	apple2_dsk_identify,	apple2_do_construct,

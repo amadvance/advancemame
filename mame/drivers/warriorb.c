@@ -1,116 +1,102 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves
-/***************************************************************************
-
-Taito Dual Screen Games
-=======================
-
-Darius 2      (c) 1989 Taito
-Warrior Blade (c) 1991 Taito
-
-David Graves
-
-(this is based on the F2 driver by Bryan McPhail, Brad Oliver, Andrew Prime,
-Nicola Salmoria. Thanks to Richard Bush and the Raine team, whose open
-source was very helpful in many areas particularly the sprites.)
-
-                *****
-
-The dual screen games operate on hardware with various similarities to
-the Taito F2 system, as they share some custom ics e.g. the TC0100SCN.
-
-For each screen the games have 3 separate layers of graphics: - one
-128x64 tiled scrolling background plane of 8x8 tiles, a similar
-foreground plane, and a 128x32 text plane with character definitions
-held in ram. As well as this, there is a single sprite plane which
-covers both screens. The sprites are 16x16 and are not zoomable.
-
-Writing to the first TC0100SCN "writes through" to the subsidiary one
-so both have identical contents. The only time the second TC0100SCN is
-addressed on its own is during initial memory checks, I think. (?)
-
-Warrior Blade has a slightly different gfx set for the 2nd screen
-because the programmers ran out of scr gfx space (only 0xffff tiles
-can be addressed by the TC0100SCN). In-game while tiles are
-scrolling from one screen to the other it is necessary to have
-identical gfx tiles for both screens. But for static screens (e.g. cut
-scenes between levels) the gfx tiles needn't be the same. By
-exploiting this they squeezed some extra graphics into the game.
-
-There is a single 68000 processor which takes care of everything
-except sound. That is done by a Z80 controlling a YM2610. Sound
-commands are written to the Z80 by the 68000.
-
-
-Tilemaps
-========
-
-TC0100SCN has tilemaps twice as wide as usual. The two BG tilemaps take
-up twice the usual space, $8000 bytes each. The text tilemap takes up
-the usual space, as its height is halved.
-
-The double palette generator (one for each screen) is probably just a
-result of the way the hardware works: they both have the same colors.
-
-
-Dumper's Info
--------------
-
-Darius II (Dual Screen Old & New JPN Ver.)
-(c)1989 Taito
-J1100204A
-K1100483A
-
-CPU     :MC68000P12F(16MHz),Z80A
-Sound   :YM2610
-OSC     :26.686MHz,16.000MHz
-Other   :
-TC0140SYT
-TC0220IOC
-TC0110PCR x2
-TC0100SCN x2
-TC0390LHC-1
-TC0130LNB x8
-
-Warrior Blade (JPN Ver.)
-(c)1991 Taito
-J1100295A
-K1100710A (Label K11J0710A)
-
-CPU     :MC68000P12F(16MHz),Z80A
-Sound   :YM2610B
-OSC     :26.686MHz,16.000MHz
-Other   :
-TC0140SYT
-TC0510NIO
-TC0110PCR x2
-TC0100SCN x2
-TC0390LHC-1
-TC0130LNB x8
-
-[The 390LHC/130LNB functions are unknown].
-
-TODO
-====
-
-Unknown sprite bits.
-
-
-Darius 2
---------
-
-The unpleasant sounds when some big enemies appear are wrong: they
-are meant to create rumbling on a subwoofer in the cabinet, a sort of
-vibration device. They still affect the other channels despite
-filtering above 20Hz.
-
-
-Warriorb
---------
-
-Colscroll effects?
-
-***************************************************************************/
+/*
+ * Taito Dual Screen Games
+ *
+ * Darius 2      (c) 1989 Taito
+ * Warrior Blade (c) 1991 Taito
+ *
+ * David Graves
+ *
+ * (this is based on the F2 driver by Bryan McPhail, Brad Oliver, Andrew Prime,
+ * Nicola Salmoria. Thanks to Richard Bush and the Raine team, whose open
+ * source was very helpful in many areas particularly the sprites.)
+ *
+ * The dual screen games operate on hardware with various similarities to
+ * the Taito F2 system, as they share some custom ics e.g. the TC0100SCN.
+ *
+ * For each screen the games have 3 separate layers of graphics: - one
+ * 128x64 tiled scrolling background plane of 8x8 tiles, a similar
+ * foreground plane, and a 128x32 text plane with character definitions
+ * held in ram. As well as this, there is a single sprite plane which
+ * covers both screens. The sprites are 16x16 and are not zoomable.
+ *
+ * Writing to the first TC0100SCN "writes through" to the subsidiary one
+ * so both have identical contents. The only time the second TC0100SCN is
+ * addressed on its own is during initial memory checks, I think. (?)
+ *
+ * Warrior Blade has a slightly different gfx set for the 2nd screen
+ * because the programmers ran out of scr gfx space (only 0xffff tiles
+ * can be addressed by the TC0100SCN). In-game while tiles are
+ * scrolling from one screen to the other it is necessary to have
+ * identical gfx tiles for both screens. But for static screens (e.g. cut
+ * scenes between levels) the gfx tiles needn't be the same. By
+ * exploiting this they squeezed some extra graphics into the game.
+ *
+ * There is a single 68000 processor which takes care of everything
+ * except sound. That is done by a Z80 controlling a YM2610. Sound
+ * commands are written to the Z80 by the 68000.
+ *
+ * Tilemaps
+ *
+ * TC0100SCN has tilemaps twice as wide as usual. The two BG tilemaps take
+ * up twice the usual space, $8000 bytes each. The text tilemap takes up
+ * the usual space, as its height is halved.
+ *
+ * The double palette generator (one for each screen) is probably just a
+ * result of the way the hardware works: they both have the same colors.
+ *
+ * Dumper's Info
+ *
+ * Darius II (Dual Screen Old & New JPN Ver.)
+ * (c)1989 Taito
+ * J1100204A
+ * K1100483A
+ *
+ * CPU     :MC68000P12F(16MHz),Z80A
+ * Sound   :YM2610
+ * OSC     :26.686MHz,16.000MHz
+ * Other   :
+ * TC0140SYT
+ * TC0220IOC
+ * TC0110PCR x2
+ * TC0100SCN x2
+ * TC0390LHC-1
+ * TC0130LNB x8
+ *
+ * Warrior Blade (JPN Ver.)
+ * (c)1991 Taito
+ * J1100295A
+ * K1100710A (Label K11J0710A)
+ *
+ * CPU     :MC68000P12F(16MHz),Z80A
+ * Sound   :YM2610B
+ * OSC     :26.686MHz,16.000MHz
+ * Other   :
+ * TC0140SYT
+ * TC0510NIO
+ * TC0110PCR x2
+ * TC0100SCN x2
+ * TC0390LHC-1
+ * TC0130LNB x8
+ *
+ * [The 390LHC/130LNB functions are unknown].
+ *
+ * TODO
+ *
+ * Unknown sprite bits.
+ *
+ * Darius 2
+ *
+ * The unpleasant sounds when some big enemies appear are wrong: they
+ * are meant to create rumbling on a subwoofer in the cabinet, a sort of
+ * vibration device. They still affect the other channels despite
+ * filtering above 20Hz.
+ *
+ * Warriorb
+ *
+ * Colscroll effects?
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -126,10 +112,6 @@ VIDEO_START( darius2d );
 VIDEO_START( warriorb );
 VIDEO_UPDATE( warriorb );
 
-
-/***********************************************************
-                          SOUND
-***********************************************************/
 
 static INT32 banknum = -1;
 
@@ -160,7 +142,7 @@ static READ16_HANDLER( warriorb_sound_r )
 }
 
 
-static int ninjaw_pandata[4];		/**** sound pan control ****/
+static int ninjaw_pandata[4];		/* sound pan control */
 
 WRITE8_HANDLER( warriorb_pancontrol )
 {
@@ -172,10 +154,6 @@ WRITE8_HANDLER( warriorb_pancontrol )
 }
 
 
-
-/***********************************************************
-                      MEMORY STRUCTURES
-***********************************************************/
 
 static ADDRESS_MAP_START( darius2d_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
@@ -203,7 +181,7 @@ static ADDRESS_MAP_START( darius2d_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x420000, 0x420007) AM_WRITE(TC0110PCR_step1_word_1_w)	/* palette (2nd screen) */
 	AM_RANGE(0x600000, 0x6013ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x800000, 0x80000f) AM_WRITE(TC0220IOC_halfword_w)
-//  AM_RANGE(0x820000, 0x820001) AM_WRITE(MWA16_NOP)    // ???
+/* AM_RANGE(0x820000, 0x820001) AM_WRITE(MWA16_NOP)    // ??? */
 	AM_RANGE(0x830000, 0x830003) AM_WRITE(warriorb_sound_w)
 ADDRESS_MAP_END
 
@@ -233,12 +211,10 @@ static ADDRESS_MAP_START( warriorb_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x420000, 0x420007) AM_WRITE(TC0110PCR_step1_word_1_w)	/* palette (2nd screen) */
 	AM_RANGE(0x600000, 0x6013ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x800000, 0x80000f) AM_WRITE(TC0510NIO_halfword_w)
-//  AM_RANGE(0x820000, 0x820001) AM_WRITE(MWA16_NOP)    // ? uses bits 0,2,3
+/* AM_RANGE(0x820000, 0x820001) AM_WRITE(MWA16_NOP)    // ? uses bits 0,2,3 */
 	AM_RANGE(0x830000, 0x830003) AM_WRITE(warriorb_sound_w)
 ADDRESS_MAP_END
 
-
-/***************************************************************************/
 
 static ADDRESS_MAP_START( z80_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
@@ -267,10 +243,6 @@ static ADDRESS_MAP_START( z80_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf200, 0xf200) AM_WRITE(sound_bankswitch_w)
 ADDRESS_MAP_END
 
-
-/***********************************************************
-                     INPUT PORTS, DIPs
-***********************************************************/
 
 #define TAITO_COINAGE_JAPAN_8 \
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) ) \
@@ -337,7 +309,7 @@ ADDRESS_MAP_END
 
 INPUT_PORTS_START( darius2d )
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )  // used, but manual in japanese
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )  /* used, but manual in japanese */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, "Autofire" )
@@ -361,7 +333,7 @@ INPUT_PORTS_START( darius2d )
 	PORT_DIPSETTING(    0x20, "4" )
 	PORT_DIPSETTING(    0x10, "5" )
 	PORT_DIPSETTING(    0x00, "6" )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )  // in manual
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )  /* in manual */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Allow_Continue ) )
@@ -382,7 +354,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( warriorb )
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x03, 0x03, "Vitality Recovery" ) //after finishing a level
+	PORT_DIPNAME( 0x03, 0x03, "Vitality Recovery" ) /* after finishing a level */
 	PORT_DIPSETTING(    0x02, "Less" )
 	PORT_DIPSETTING(    0x03, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x01, "More" )
@@ -398,7 +370,7 @@ INPUT_PORTS_START( warriorb )
 	PORT_DIPNAME( 0x04, 0x04, "Gold Sheep at" )
 	PORT_DIPSETTING(    0x04, "50k only" )
 	PORT_DIPSETTING(    0x00, "50k and every 70k" )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )	//in manual
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )	/* in manual */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x10, 0x10, "Player Starting Strength" )
@@ -426,10 +398,6 @@ INPUT_PORTS_START( warriorb )
 	WARRIORB_PLAYERS_INPUT_2( IPT_BUTTON4 )
 INPUT_PORTS_END
 
-
-/***********************************************************
-                        GFX DECODING
-***********************************************************/
 
 static const gfx_layout tilelayout =
 {
@@ -462,11 +430,9 @@ static const gfx_decode warriorb_gfxdecodeinfo[] =
 };
 
 
-/**************************************************************
-                           YM2610 (SOUND)
-**************************************************************/
-
-/* handler called by the YM2610 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the YM2610 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -480,15 +446,7 @@ static struct YM2610interface ym2610_interface =
 };
 
 
-/**************************************************************
-                         SUBWOOFER (SOUND)
-**************************************************************/
 
-
-
-/***********************************************************
-                       MACHINE DRIVERS
-***********************************************************/
 
 static MACHINE_DRIVER_START( darius2d )
 
@@ -592,10 +550,6 @@ static MACHINE_DRIVER_START( warriorb )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                 DRIVERS
-***************************************************************************/
-
 ROM_START( darius2d )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 512K for 68000 code */
 	ROM_LOAD16_BYTE( "c07_20-2.74", 0x00000, 0x20000, CRC(a0f345b8) SHA1(1ce46e9707ec9ad51b26acf613eedc0536d227ae) )
@@ -623,8 +577,10 @@ ROM_START( darius2d )
 	ROM_COPY( REGION_GFX1, 0x000000, 0x000000, 0x100000 )	/* SCR (screen 2) */
 
 /* The actual board duplicates the SCR gfx roms for the 2nd TC0100SCN */
-//  ROM_LOAD( "c07-03.47", 0x00000, 0x80000, CRC(189bafce) SHA1(d885e444523489fe24269b90dec58e0d92cfbd6e) )
-//  ROM_LOAD( "c07-04.48", 0x80000, 0x80000, CRC(50421e81) SHA1(27ac420602f1dac00dc32903543a518e6f47fb2f) )
+/*
+ * ROM_LOAD( "c07-03.47", 0x00000, 0x80000, CRC(189bafce) SHA1(d885e444523489fe24269b90dec58e0d92cfbd6e) )
+ * ROM_LOAD( "c07-04.48", 0x80000, 0x80000, CRC(50421e81) SHA1(27ac420602f1dac00dc32903543a518e6f47fb2f) )
+ */
 
 	ROM_REGION( 0x100000, REGION_SOUND1, 0 )	/* ADPCM samples */
 	ROM_LOAD( "c07-10.95", 0x00000, 0x80000, CRC(4bbe0ed9) SHA1(081b73c4e4d4fa548445e5548573099bcb1e9213) )
@@ -637,9 +593,11 @@ ROM_START( darius2d )
 	ROM_LOAD( "c07-13.37", 0x00000, 0x00400, CRC(3ca18eb3) SHA1(54560f02c2be67993940831222130e90cd171991) )
 	ROM_LOAD( "c07-14.38", 0x00000, 0x00400, CRC(baf2a193) SHA1(b7f103b5f5aab0702dd21fd7e3a82261ae1760e9) )
 
-// Pals, not dumped
-//  ROM_LOAD( "C07-15.78", 0x00000, 0x00?00, NO_DUMP )
-//  ROM_LOAD( "C07-16.79", 0x00000, 0x00?00, NO_DUMP )
+/*
+ * Pals, not dumped
+ *  ROM_LOAD( "C07-15.78", 0x00000, 0x00?00, NO_DUMP )
+ *  ROM_LOAD( "C07-16.79", 0x00000, 0x00?00, NO_DUMP )
+ */
 ROM_END
 
 ROM_START( drius2do )
@@ -669,8 +627,10 @@ ROM_START( drius2do )
 	ROM_COPY( REGION_GFX1, 0x000000, 0x000000, 0x100000 )	/* SCR (screen 2) */
 
 /* The actual board duplicates the SCR gfx roms for the 2nd TC0100SCN */
-//  ROM_LOAD( "c07-03.47", 0x00000, 0x80000, CRC(189bafce) SHA1(d885e444523489fe24269b90dec58e0d92cfbd6e) )
-//  ROM_LOAD( "c07-04.48", 0x80000, 0x80000, CRC(50421e81) SHA1(27ac420602f1dac00dc32903543a518e6f47fb2f) )
+/*
+ * ROM_LOAD( "c07-03.47", 0x00000, 0x80000, CRC(189bafce) SHA1(d885e444523489fe24269b90dec58e0d92cfbd6e) )
+ * ROM_LOAD( "c07-04.48", 0x80000, 0x80000, CRC(50421e81) SHA1(27ac420602f1dac00dc32903543a518e6f47fb2f) )
+ */
 
 	ROM_REGION( 0x100000, REGION_SOUND1, 0 )	/* ADPCM samples */
 	ROM_LOAD( "c07-10.95", 0x00000, 0x80000, CRC(4bbe0ed9) SHA1(081b73c4e4d4fa548445e5548573099bcb1e9213) )
@@ -722,8 +682,7 @@ ROM_START( warriorb )
 	ROM_REGION( 0x01000, REGION_USER1, 0 )	/* unknown roms */
 	ROM_LOAD( "d24-13.37", 0x00000, 0x400, CRC(3ca18eb3) SHA1(54560f02c2be67993940831222130e90cd171991) )
 	ROM_LOAD( "d24-14.38", 0x00000, 0x400, CRC(baf2a193) SHA1(b7f103b5f5aab0702dd21fd7e3a82261ae1760e9) )
-//  ROM_LOAD( "d24-15.78", 0x00000, 0xa??, NO_DUMP )    /* Pals */
-//  ROM_LOAD( "d24-16.79", 0x00000, 0xa??, NO_DUMP )
+/* ROM_LOAD( "d24-16.79", 0x00000, 0xa??, NO_DUMP ) */
 ROM_END
 
 
@@ -736,7 +695,7 @@ MACHINE_START( warriorb )
 
 MACHINE_RESET( taito_dualscreen )
 {
-	/**** mixer control enable ****/
+	/* mixer control enable */
 	sound_global_enable( 1 );	/* mixer enabled */
 }
 

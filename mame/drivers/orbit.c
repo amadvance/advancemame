@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
-/***************************************************************************
-
-Atari Orbit Driver
-
-  game 0 = beginner slow
-  game 1 = beginner medium
-  game 2 = beginner fast
-  game 3 = intermediate slow
-  game 4 = intermediate fast
-  game 5 = expert fast shells only
-  game 6 = expert slow
-  game 7 = expert medium
-  game 8 = expert fast
-  game 9 = super expert
-
-  Flip screen DIP doesn't work because it's not supported by the game.
-
-***************************************************************************/
+/*
+ * Atari Orbit Driver
+ *
+ *   game 0 = beginner slow
+ *   game 1 = beginner medium
+ *   game 2 = beginner fast
+ *   game 3 = intermediate slow
+ *   game 4 = intermediate fast
+ *   game 5 = expert fast shells only
+ *   game 6 = expert slow
+ *   game 7 = expert medium
+ *   game 8 = expert fast
+ *   game 9 = super expert
+ *
+ *   Flip screen DIP doesn't work because it's not supported by the game.
+ */
 
 #include "driver.h"
 #include "orbit.h"
@@ -42,14 +40,14 @@ static void update_misc_flags(UINT8 val)
 {
 	orbit_misc_flags = val;
 
-	/* BIT0 => UNUSED       */
-	/* BIT1 => LOCKOUT      */
-	/* BIT2 => NMI ENABLE   */
+	/* BIT0 => UNUSED */
+	/* BIT1 => LOCKOUT */
+	/* BIT2 => NMI ENABLE */
 	/* BIT3 => HEAT RST LED */
 	/* BIT4 => PANEL BUS OC */
 	/* BIT5 => PANEL STROBE */
-	/* BIT6 => HYPER LED    */
-	/* BIT7 => WARNING SND  */
+	/* BIT6 => HYPER LED */
+	/* BIT7 => WARNING SND */
 
 	orbit_nmi_enable = (orbit_misc_flags >> 2) & 1;
 	discrete_sound_w(ORBIT_WARNING_EN, orbit_misc_flags & 0x80);

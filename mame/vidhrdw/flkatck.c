@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -17,12 +15,6 @@ unsigned char *k007121_ram;
 int flkatck_irq_enabled;
 
 static int k007121_flip_screen = 0;
-
-/***************************************************************************
-
-  Callbacks for the K007121
-
-***************************************************************************/
 
 static void get_tile_info_A(int tile_index)
 {
@@ -43,8 +35,11 @@ static void get_tile_info_A(int tile_index)
 	bank = (bank & ~(mask << 1)) | ((K007121_ctrlram[0][0x04] & mask) << 1);
 
 	if ((attr == 0x0d) && (!(K007121_ctrlram[0][0])) && (!(K007121_ctrlram[0][2])))
-		bank = 0;	/*  this allows the game to print text
-                    in all banks selected by the k007121 */
+		bank = 0;
+		/*
+		 * this allows the game to print text
+		 * in all banks selected by the k007121
+		 */
 
 	SET_TILE_INFO(
 			0,
@@ -66,12 +61,9 @@ static void get_tile_info_B(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( flkatck )
 {
 	k007121_tilemap[0] = tilemap_create(get_tile_info_A,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32);
@@ -90,12 +82,6 @@ VIDEO_START( flkatck )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( flkatck_k007121_w )
 {
@@ -132,19 +118,6 @@ WRITE8_HANDLER( flkatck_k007121_regs_w )
 	K007121_ctrl_0_w(offset,data);
 }
 
-
-/***************************************************************************
-
-    Display Refresh
-
-***************************************************************************/
-
-/***************************************************************************
-
-    Flack Attack sprites. Each sprite has 16 bytes!:
-
-
-***************************************************************************/
 
 VIDEO_UPDATE( flkatck )
 {

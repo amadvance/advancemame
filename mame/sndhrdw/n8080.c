@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
-/***************************************************************************
-
-  Nintendo 8080 sound emulation
-
-***************************************************************************/
+/*
+ * Nintendo 8080 sound emulation
+ */
 
 #include "driver.h"
 #include "cpu/i8039/i8039.h"

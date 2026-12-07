@@ -1,17 +1,13 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker,Sandro Ronco
-/******************************************************************************
-
-    kc.c
-	system driver
-
-	A big thankyou to Torsten Paul for his great help with this
-	driver!
-
-
-	Kevin Thacker [MESS driver]
-
- ******************************************************************************/
+/*
+ * System driver
+ *
+ * A big thankyou to Torsten Paul for his great help with this
+ * driver!
+ *
+ * Kevin Thacker [MESS driver]
+ */
 
 #include "driver.h"
 #include "cpuintrf.h"
@@ -216,7 +212,7 @@ ADDRESS_MAP_START(kc85_4_mem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x3fff) AM_READWRITE(MRA8_BANK1, MWA8_BANK7)
 	AM_RANGE(0x4000, 0x7fff) AM_READWRITE(MRA8_BANK2, MWA8_BANK8)
 	AM_RANGE(0x8000, 0xa7ff) AM_READWRITE(MRA8_BANK3, MWA8_BANK9)
-//	AM_RANGE(0xa800, 0xbfff) AM_RAM
+/* AM_RANGE(0xa800, 0xbfff) AM_RAM */
 	AM_RANGE(0xa800, 0xbfff) AM_READWRITE(MRA8_BANK4, MWA8_BANK10)
 	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_BANK5)
 	AM_RANGE(0xe000, 0xffff) AM_READ(MRA8_BANK6)
@@ -298,9 +294,6 @@ INPUT_PORTS_START( kc85 )
 	KC_KEYBOARD
 INPUT_PORTS_END
 
-
-/********************/
-/** DISC INTERFACE **/
 
 ADDRESS_MAP_START(kc85_disc_hw_mem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x0ffff) AM_RAM
@@ -408,7 +401,7 @@ static void kc85_cassette_getinfo(const device_class *devclass, UINT32 state, un
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -420,10 +413,10 @@ static void kc85_quickload_getinfo(const device_class *devclass, UINT32 state, u
 	/* quickload */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "kcc"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_kc; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -441,13 +434,13 @@ static void kc85d_floppy_getinfo(const device_class *devclass, UINT32 state, uni
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_kc85_floppy; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
 
 		default:										legacybasicdsk_device_getinfo(devclass, state, info); break;
@@ -459,7 +452,7 @@ SYSTEM_CONFIG_START(kc85d)
 	CONFIG_DEVICE(kc85d_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/*     YEAR  NAME      PARENT	COMPAT	MACHINE  INPUT     INIT  CONFIG  COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT	COMPAT	MACHINE  INPUT     INIT  CONFIG  COMPANY   FULLNAME */
 COMP( 1987, kc85_3,   0,		0,		kc85_3,  kc85,     0,    kc85,   "VEB Mikroelektronik", "KC 85/3", GAME_NOT_WORKING)
 COMP( 1989, kc85_4,   kc85_3,  0,		kc85_4,  kc85,     0,    kc85,   "VEB Mikroelektronik", "KC 85/4", GAME_NOT_WORKING)
 COMP( 1989, kc85_4d,  kc85_3,  0,		kc85_4d, kc85,     0,    kc85d,  "VEB Mikroelektronik", "KC 85/4 + Disk Interface Module (D004)", GAME_NOT_WORKING)

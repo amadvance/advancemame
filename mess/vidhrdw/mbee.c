@@ -1,18 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
-/***************************************************************************
-	microbee.c
-
-    video hardware
-	Juergen Buchmueller <pullmoll@t-online.de>, Dec 1999
-
-****************************************************************************/
+/*
+ * Video hardware
+ * Juergen Buchmueller <pullmoll@t-online.de>, Dec 1999
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
 #include "includes/mbee.h"
 
-typedef struct {		 // CRTC 6545
+typedef struct {		 /* CRTC 6545 */
 	UINT8 horizontal_total;
     UINT8 horizontal_displayed;
     UINT8 horizontal_sync_pos;

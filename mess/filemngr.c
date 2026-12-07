@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-  filemngr.c
-
-  MESS's clunky built-in file manager
-
-*********************************************************************/
+/*
+ * MESS's clunky built-in file manager
+ */
 
 #include "driver.h"
 #include "utils.h"
@@ -198,7 +194,7 @@ char current_filespecification[32] = "*.*";
 const char fs_directory[] = "[DIR]";
 const char fs_device[] = "[DRIVE]";
 const char fs_file[] = "[FILE]";
-/*const char fs_archive[] = "[ARCHIVE]"; */
+/* const char fs_archive[] = "[ARCHIVE]"; */
 
 static ui_menu_item *fs_item;
 static int *fs_types;
@@ -221,7 +217,7 @@ static char *fs_dupe(const char *src, int len)
 {
 	char *dst;
 
-	/* malloc space for string + NULL char + extra char.*/
+	/* malloc space for string + NULL char + extra char. */
 	dst = malloc(len+2);
 	if (dst)
 	{
@@ -463,8 +459,10 @@ static int fileselect(int selected, const char *default_selection)
 
 	if (total > 0)
 	{
-		/* make sure it is in range - might go out of range if
-		 * we were stepping up and down directories */
+		/*
+		 * make sure it is in range - might go out of range if
+		 * we were stepping up and down directories
+		 */
 		if ((sel & SEL_MASK) >= total)
 			sel = (sel & SEL_BITS_MASK) | (total - 1);
 
@@ -481,9 +479,11 @@ static int fileselect(int selected, const char *default_selection)
 				case FILESELECT_FILESPEC:
 				case FILESELECT_DIRECTORY:
 				case FILESELECT_DEVICE:
-					/* arrow pointing to right -
+					/*
+					 * arrow pointing to right -
 					 * indicating more available if
-					 * selected, or editable */
+					 * selected, or editable
+					 */
 					arrowize = 2;
 					break;
 			}
@@ -524,7 +524,7 @@ static int fileselect(int selected, const char *default_selection)
 		ui_draw_menu(fs_item, fs_total, sel);
 
 		/* borrowed from usrintrf.c */
-		visible = 0; //Machine->uiheight / (3 * Machine->uifontheight /2) -1;
+		visible = 0; /* Machine->uiheight / (3 * Machine->uifontheight /2) -1; */
 
 		if (input_ui_pressed_repeat(IPT_UI_DOWN, 8))
 		{

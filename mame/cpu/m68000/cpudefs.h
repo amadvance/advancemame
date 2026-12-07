@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Karl Stenerud
 /*
-     Definitions for the CPU-Modules
-*/
+ * Definitions for the CPU-Modules
+ */
 
 #ifndef __m68000defs__
 #define __m68000defs__
@@ -27,9 +27,7 @@ typedef unsigned int	ULONG;  /* ULONG is a misnomer, it's in fact an int */
 typedef int				LONG;
 typedef unsigned int	CPTR;
 
-/****************************************************************************/
-/* Define a MC68K word. Upper bytes are always zero             */
-/****************************************************************************/
+/* Define a MC68K word. Upper bytes are always zero */
 typedef union
 {
  #ifdef LSB_FIRST
@@ -80,11 +78,9 @@ WORD wat_readmemw(void *a);
 #define put_long(a,b) program_write_dword_16be((a)&0xffffff,b)
 
 
-		/************************/
       	/* Structures for 68KEM */
-		/************************/
 
-/*  Assembler Engine Register Structure */
+/* Assembler Engine Register Structure */
 
 typedef struct
 {

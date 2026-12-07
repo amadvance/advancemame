@@ -1,33 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Avalanche hardware
-
-    driver by Mike Balfour
-
-    Games supported:
-        * Avalanche
-
-    Known issues:
-        * none at this time
-
-****************************************************************************
-
-    Memory Map:
-                    0000-1FFF               RAM
-                    2000-2FFF       R       INPUTS
-                    3000-3FFF       W       WATCHDOG
-                    4000-4FFF       W       OUTPUTS
-                    5000-5FFF       W       SOUND LEVEL
-                    6000-7FFF       R       PROGRAM ROM
-                    8000-DFFF               UNUSED
-                    E000-FFFF               PROGRAM ROM (Remapped)
-
-    If you have any questions about how this driver works, don't hesitate to
-    ask.  - Mike Balfour (mab22@po.cwru.edu)
-
-***************************************************************************/
+/*
+ * Atari Avalanche hardware
+ *
+ * driver by Mike Balfour
+ *
+ * Games supported:
+ *     * Avalanche
+ *
+ * Known issues:
+ *     * none at this time
+ *
+ * Memory Map:
+ *                 0000-1FFF               RAM
+ *                 2000-2FFF       R       INPUTS
+ *                 3000-3FFF       W       WATCHDOG
+ *                 4000-4FFF       W       OUTPUTS
+ *                 5000-5FFF       W       SOUND LEVEL
+ *                 6000-7FFF       R       PROGRAM ROM
+ *                 8000-DFFF               UNUSED
+ *                 E000-FFFF               PROGRAM ROM (Remapped)
+ *
+ * If you have any questions about how this driver works, don't hesitate to
+ * ask.  - Mike Balfour (mab22@po.cwru.edu)
+ */
 
 #include "driver.h"
 #include "sound/discrete.h"
@@ -35,12 +31,6 @@
 #include "avalnche.h"
 
 
-
-/*************************************
- *
- *  Overlay
- *
- *************************************/
 
 #define OVERLAY_CYAN		MAKE_ARGB(0x04,0x80,0xff,0xff)
 #define OVERLAY_BLUE		MAKE_ARGB(0x04,0x20,0x20,0xff)
@@ -57,12 +47,6 @@ OVERLAY_END
 
 
 
-/*************************************
- *
- *  Palette generation
- *
- *************************************/
-
 static PALETTE_INIT( avalnche )
 {
 	/* 2 colors in the palette: black & white */
@@ -71,12 +55,6 @@ static PALETTE_INIT( avalnche )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(15) )
@@ -89,12 +67,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( avalnche )
 	PORT_START_TAG("IN0")
@@ -166,12 +138,6 @@ INPUT_PORTS_START( cascade )
 INPUT_PORTS_END
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( avalnche )
 
 	/* basic machine hardware */
@@ -202,12 +168,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( avalnche )
 	ROM_REGION( 0x8000, REGION_CPU1, 0 ) /* 32k for code */
 	ROM_LOAD_NIB_HIGH( "30612.d2",     	0x6800, 0x0800, CRC(3f975171) SHA1(afe680865da97824f1ebade4c7a2ba5d7ee2cbab) )
@@ -228,24 +188,12 @@ ROM_START( cascade )
 	ROM_LOAD( "10005.3b",     	0x7c00, 0x0400, CRC(bb243d96) SHA1(3a387a8c50cd9b0db37d12b94dc9e260892dbf21) )
 ROM_END
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( avalnche )
 {
 	artwork_set_overlay(avalnche_overlay);
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1978, avalnche, 0,        avalnche, avalnche, avalnche, ROT0, "Atari", "Avalanche", 0 )
 GAME( 1978, cascade,  avalnche, avalnche, cascade,  avalnche, ROT0, "Sidam", "Cascade", 0 )

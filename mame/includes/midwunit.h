@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles,Ernesto Corvi
-/*************************************************************************
-
-    Driver for Midway Wolf-unit games.
-
-**************************************************************************/
+/*
+ * Driver for Midway Wolf-unit games.
+ */
 
 #include "midtunit.h"
-
-/*----------- defined in machine/midwunit.c -----------*/
 
 extern UINT8 *midwunit_decode_memory;
 

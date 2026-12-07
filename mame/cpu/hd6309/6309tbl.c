@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-    6309tbl.c
-
-    Portable 6309 emulator - Inlines and tables
-
-*********************************************************************/
+/*
+ * Portable 6309 emulator - Inlines and tables
+ */
 
 #define m_pc (hd6309.pc)
 #define m_ppc (hd6309.ppc)

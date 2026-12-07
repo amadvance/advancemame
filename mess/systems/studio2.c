@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/******************************************************************************
- PeT mess@utanet.at May 2000
-
- Paul Robson's Emulator at www.classicgaming.com/studio2 made it possible
-******************************************************************************/
+/*
+ * PeT mess@utanet.at May 2000
+ *
+ * Paul Robson's Emulator at www.classicgaming.com/studio2 made it possible
+ */
 
 #include "driver.h"
 #include "image.h"
@@ -38,8 +38,9 @@ static PALETTE_INIT( studio2 )
 	memcpy(colortable,studio2_colortable,sizeof(studio2_colortable));
 }
 
-/* Read/Write Handlers */
-
+/**
+ * Read/Write Handlers
+ */
 static WRITE8_HANDLER( keylatch_w )
 {
 	keylatch = data & 0x0f;
@@ -64,7 +65,7 @@ static ADDRESS_MAP_START( studio2_io_map, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( vip_map, ADDRESS_SPACE_PROGRAM, 8 )
-    AM_RANGE(0x0000, 0x03ff) AM_RAMBANK(1) // rom mapped in at reset, switched to ram with out 4
+    AM_RANGE(0x0000, 0x03ff) AM_RAMBANK(1) /* rom mapped in at reset, switched to ram with out 4 */
 	AM_RANGE(0x0400, 0x0fff) AM_RAM
 	AM_RANGE(0x8000, 0x83ff) AM_ROM
 ADDRESS_MAP_END
@@ -156,33 +157,36 @@ static gfx_decode studio2_gfxdecodeinfo[] = {
     { -1 } /* end of array */
 };
 
-/* Interrupt Generators */
-
+/**
+ * Interrupt Generators
+ */
 static INTERRUPT_GEN( studio2_frame_int )
 {
 }
 
 /* CDP1802 Configuration */
 
-/* studio 2
-   output q speaker (300 hz tone on/off)
-   f1 dma_activ
-   f3 on player 2 key pressed
-   f4 on player 1 key pressed
-   inp 1 video on
-   out 2 read key value selects keys to put at f3/f4 */
-
-/* vip
-   out 1 turns video off
-   out 2 set keyboard multiplexer (bit 0..3 selects key)
-   out 4 switch ram at 0000
-   inp 1 turn on video
-   q sound
-   f1 vertical blank line (low when displaying picture
-   f2 tape input (high when tone read)
-   f3 keyboard in
+/*
+ * studio 2
+ * output q speaker (300 hz tone on/off)
+ * f1 dma_activ
+ * f3 on player 2 key pressed
+ * f4 on player 1 key pressed
+ * inp 1 video on
+ * out 2 read key value selects keys to put at f3/f4
  */
 
+/**
+ * Vip
+ * out 1 turns video off
+ * out 2 set keyboard multiplexer (bit 0..3 selects key)
+ * out 4 switch ram at 0000
+ * inp 1 turn on video
+ * q sound
+ * f1 vertical blank line (low when displaying picture
+ * f2 tape input (high when tone read)
+ * f3 keyboard in
+ */
 static UINT8 studio2_in_ef(void)
 {
 	int a=0;
@@ -234,8 +238,9 @@ static CDP1802_CONFIG vip_config={
 	studio2_video_dma_w
 };
 
-/* Machine Initialization */
-
+/**
+ * Machine Initialization
+ */
 static MACHINE_RESET( studio2 )
 {
 	studio2_video_reset();
@@ -294,7 +299,7 @@ MACHINE_DRIVER_END
 ROM_START(studio2)
 	ROM_REGION(0x10000,REGION_CPU1, 0)
 	ROM_LOAD("studio2.rom", 0x0000, 0x800, CRC(a494b339) SHA1(f2650dacc9daab06b9fdf0e7748e977b2907010c))
-//	ROM_CART_LOAD(0, "st2,bin\0", 0x0400, 0xfc00, ROM_NOCLEAR | ROM_NOMIRROR | ROM_OPTIONAL )
+/* ROM_CART_LOAD(0, "st2,bin\0", 0x0400, 0xfc00, ROM_NOCLEAR | ROM_NOMIRROR | ROM_OPTIONAL ) */
 	ROM_REGION(0x100,REGION_GFX1, 0)
 ROM_END
 
@@ -305,8 +310,9 @@ ROM_START(vip)
 	ROM_REGION(0x100,REGION_GFX1, 0)
 ROM_END
 
-/* System Configuration */
-
+/**
+ * System Configuration
+ */
 DEVICE_LOAD( studio2_cart ) {
 	UINT8	*ptr = NULL;
 	UINT8	header[ST2_HEADER_SIZE];
@@ -357,8 +363,9 @@ SYSTEM_CONFIG_START(studio2)
 	CONFIG_DEVICE(studio2_cartslot_getinfo)
 SYSTEM_CONFIG_END
 
-/* Driver Initialization */
-
+/**
+ * Driver Initialization
+ */
 static void setup_beep(int dummy) {
 	beep_set_state( 0, 0 );
 	beep_set_frequency( 0, 300 );
@@ -379,16 +386,20 @@ static DRIVER_INIT( vip )
 	UINT8 *gfx = memory_region(REGION_GFX1);
 	for (i=0; i<256; i++)
 		gfx[i]=i;
-	memory_region(REGION_CPU1)[0x8022] = 0x3e; //bn3, default monitor
+	memory_region(REGION_CPU1)[0x8022] = 0x3e; /* bn3, default monitor */
 	timer_set(0.0, 0, setup_beep);
 }
 
 /* Game Drivers */
 
-/*    YEAR	NAME		PARENT	COMPAT	MACHINE		INPUT		INIT		CONFIG      COMPANY   FULLNAME */
-// rca cosmac elf development board (2 7segment leds, some switches/keys)
-// rca cosmac elf2 16 key keyblock
+/* YEAR	NAME		PARENT	COMPAT	MACHINE		INPUT		INIT		CONFIG      COMPANY   FULLNAME */
+/*
+ * rca cosmac elf development board (2 7segment leds, some switches/keys)
+ * rca cosmac elf2 16 key keyblock
+ */
 CONS(1977,	vip,		0,		0,		vip,		vip,		vip,		studio2,	"RCA",		"COSMAC VIP", GAME_NOT_WORKING )
 CONS(1976,	studio2,	0,		0,		studio2,	studio2,	studio2,	studio2,	"RCA",		"Studio II", 0 )
-// hanimex mpt-02
-// colour studio 2 (m1200) with little color capability
+/*
+ * hanimex mpt-02
+ * colour studio 2 (m1200) with little color capability
+ */

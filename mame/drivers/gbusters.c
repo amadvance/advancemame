@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-Gangbusters(GX878) (c) 1988 Konami
-
-Preliminary driver by:
-    Manuel Abadia <manu@teleline.es>
-
-***************************************************************************/
+/*
+ * Gangbusters(GX878) (c) 1988 Konami
+ *
+ * Preliminary driver by:
+ *     Manuel Abadia <manu@teleline.es>
+ */
 
 #include "driver.h"
 #include "cpu/konami/konami.h" /* for the callback and the firq irq definition */
@@ -154,12 +152,6 @@ static ADDRESS_MAP_START( gbusters_writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf000, 0xf000) AM_WRITE(gbusters_snd_bankswitch_w)	/* 007232 bankswitch? */
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-    Input Ports
-
-***************************************************************************/
-
 INPUT_PORTS_START( gbusters )
 	PORT_START	/* DSW #1 */
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_A ) )
@@ -195,7 +187,7 @@ INPUT_PORTS_START( gbusters )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START	/* DSW #2 */
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -266,12 +258,6 @@ INPUT_PORTS_START( gbusters )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-    Machine Driver
-
-***************************************************************************/
-
 static void volume_callback(int v)
 {
 	K007232_set_volume(0,0,(v >> 4) * 0x11,0);
@@ -322,12 +308,6 @@ static MACHINE_DRIVER_START( gbusters )
 	MDRV_SOUND_ROUTE(1, "mono", 0.30)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
 
 ROM_START( gbusters )
 	ROM_REGION( 0x30800, REGION_CPU1, 0 ) /* code + banked roms + space for banked RAM */

@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Mariusz Wojcieszek, Miodrag Milanovic
 /*
-    Photon System
-    Russian arcade system based on the PK8000 home computer.
-*/
+ * Photon System
+ * Russian arcade system based on the PK8000 home computer.
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"

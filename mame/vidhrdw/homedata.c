@@ -21,35 +21,32 @@ static tilemap *bg_tilemap[2][4];
 
 
 /*
-    video control registers:
-    0 xxxxxxxx  unknown
-    1 x-------  flip screen
-      -xxxxxxx  unknown
-    2 xxxxxxxx  unknown
-    3 xxxxxxxx  related to visible area?
-    4 ----xxxx  fine horiz scroll (sub-character, 8 or 12 pixels)
-      xxxx----  unknown
-    5 xxxxxxxx  related to visible area?
-    6 xxxxxxxx  related to visible area?
-    7 xxxxxxxx  unknown
-    8 xxxxxxxx  unknown
-    9 xxxxxxxx  unknown
-    a xxxxxxxx  unknown
-    b xxxxxx--  horiz scroll (character resolution)
-    c xxxxxxxx  might be bg layer horiz scroll (always 0 here but used by the older games)
-    d xxxxxxxx  might be fg layer horiz scroll (always 0 here but always 4 in the older games)
+ * video control registers:
+ * 0 xxxxxxxx  unknown
+ * 1 x-------  flip screen
+ *   -xxxxxxx  unknown
+ * 2 xxxxxxxx  unknown
+ * 3 xxxxxxxx  related to visible area?
+ * 4 ----xxxx  fine horiz scroll (sub-character, 8 or 12 pixels)
+ *   xxxx----  unknown
+ * 5 xxxxxxxx  related to visible area?
+ * 6 xxxxxxxx  related to visible area?
+ * 7 xxxxxxxx  unknown
+ * 8 xxxxxxxx  unknown
+ * 9 xxxxxxxx  unknown
+ * a xxxxxxxx  unknown
+ * b xxxxxx--  horiz scroll (character resolution)
+ * c xxxxxxxx  might be bg layer horiz scroll (always 0 here but used by the older games)
+ * d xxxxxxxx  might be fg layer horiz scroll (always 0 here but always 4 in the older games)
  */
 
 
-/***************************************************************************
-
-  Blitter
-
-  This is probably work done by the GX61A01 custom chip found on all boards,
-  however the way it works is not exactly the same in all games.
-
-***************************************************************************/
-
+/**
+ * Blitter
+ *
+ * This is probably work done by the GX61A01 custom chip found on all boards,
+ * however the way it works is not exactly the same in all games.
+ */
 static void mrokumei_handleblit( int rom_base )
 {
 	int i;
@@ -68,10 +65,11 @@ static void mrokumei_handleblit( int rom_base )
 		blitter_param[(blitter_param_count-2)&3]*256+
 		blitter_param[(blitter_param_count-1)&3];
 
-	/*  xxx-.----.----.---- not used?
-     *  ---x.----.----.---- layer
-     *  ----.xxxx.xxxx.xxxx addr
-     */
+	/*
+	 * xxx-.----.----.---- not used?
+	 * ---x.----.----.---- layer
+	 * ----.xxxx.xxxx.xxxx addr
+	 */
 	BaseAddr= (DestParam&0x1000);
 	DestAddr= (DestParam&0x0fff);
 
@@ -84,10 +82,11 @@ static void mrokumei_handleblit( int rom_base )
 	for(;;)
 	{
 		opcode = pBlitData[SourceAddr++];
-		/* 00xxxxxx RLE incrementing
-         * 01xxxxxx Raw Run
-         * 1xxxxxxx RLE constant data
-         */
+		/*
+		 * 00xxxxxx RLE incrementing
+		 * 01xxxxxx Raw Run
+		 * 1xxxxxxx RLE constant data
+		 */
 		if( opcode == 0x00 )
 		{
  			/* end-of-graphic */
@@ -106,11 +105,11 @@ static void mrokumei_handleblit( int rom_base )
 			{
 				switch( opcode&0xc0 )
 				{
-				case 0x40: // Raw Run
+				case 0x40: /* Raw Run */
 					data  = pBlitData[SourceAddr++];
 					break;
 
-				case 0x00: // RLE incrementing
+				case 0x00: /* RLE incrementing */
 					data++;
 					break;
 				}
@@ -155,10 +154,11 @@ static void reikaids_handleblit( int rom_base )
 		blitter_param[(blitter_param_count-2)&3]*256+
 		blitter_param[(blitter_param_count-1)&3];
 
-	/*  x---.----.----.---- flipx
-     *  -x--.----.----.---- select: attr/tile
-     *  --*x.xxxx.*xxx.xxxx addr
-     */
+	/*
+	 * x---.----.----.---- flipx
+	 * -x--.----.----.---- select: attr/tile
+	 * --*x.xxxx.*xxx.xxxx addr
+	 */
 	BaseAddr= (DestParam&0x4000);
 	DestAddr= (DestParam&0x3fff);
 	flipx	= (DestParam&0x8000);
@@ -172,10 +172,11 @@ static void reikaids_handleblit( int rom_base )
 	for(;;)
 	{
 		opcode = pBlitData[SourceAddr++];
-		/* 00xxxxxx Raw Run
-         * 01xxxxxx RLE incrementing
-         * 1xxxxxxx RLE constant data
-         */
+		/*
+		 * 00xxxxxx Raw Run
+		 * 01xxxxxx RLE incrementing
+		 * 1xxxxxxx RLE constant data
+		 */
 		if( opcode == 0x00 )
 		{
 			/* end-of-graphic */
@@ -195,11 +196,11 @@ static void reikaids_handleblit( int rom_base )
 			{
 				switch( opcode&0xc0 )
 				{
-				case 0x00: // Raw Run
+				case 0x00: /* Raw Run */
 					data  = pBlitData[SourceAddr++];
 					break;
 
-				case 0x40: // RLE incrementing
+				case 0x40: /* RLE incrementing */
 					data++;
 					break;
 				}
@@ -252,10 +253,11 @@ static void pteacher_handleblit( int rom_base )
 		blitter_param[(blitter_param_count-2)&3]*256+
 		blitter_param[(blitter_param_count-1)&3];
 
-	/*  x---.----.----.---- not used?
-     *  -x--.----.----.---- layer   (0..1)
-     *  --*x.xxxx.*xxx.xxxx addr
-     */
+	/*
+	 * x---.----.----.---- not used?
+	 * -x--.----.----.---- layer   (0..1)
+	 * --*x.xxxx.*xxx.xxxx addr
+	 */
 	BaseAddr= (DestParam&0x4000);
 	DestAddr= (DestParam&0x3fff);
 
@@ -268,10 +270,11 @@ static void pteacher_handleblit( int rom_base )
 	for(;;)
 	{
 		opcode = pBlitData[SourceAddr++];
-		/* 00xxxxxx Raw Run
-         * 01xxxxxx RLE incrementing
-         * 1xxxxxxx RLE constant data
-         */
+		/*
+		 * 00xxxxxx Raw Run
+		 * 01xxxxxx RLE incrementing
+		 * 1xxxxxxx RLE constant data
+		 */
 		if( opcode == 0x00 )
 		{
  			/* end-of-graphic */
@@ -290,11 +293,11 @@ static void pteacher_handleblit( int rom_base )
 			{
 				switch( opcode&0xc0 )
 				{
-				case 0x00: // Raw Run
+				case 0x00: /* Raw Run */
 					data  = pBlitData[SourceAddr++];
 					break;
 
-				case 0x40: // RLE incrementing
+				case 0x40: /* RLE incrementing */
 					data++;
 					break;
 				}
@@ -325,12 +328,6 @@ finish:
 
 
 
-/***************************************************************************
-
-  Palette setup
-
-***************************************************************************/
-
 PALETTE_INIT( mrokumei )
 {
 	int i;
@@ -340,11 +337,12 @@ PALETTE_INIT( mrokumei )
 	{
 		int r,g,b;
 		int color = color_prom[i*2] * 256 + color_prom[i*2+1];
-		/* xxxx--------x--- red
-         * ----xxxx-----x-- green
-         * --------xxxx--x- blue
-         * ---------------x unused
-         */
+		/*
+		 * xxxx--------x--- red
+		 * ----xxxx-----x-- green
+		 * --------xxxx--x- blue
+		 * ---------------x unused
+		 */
 		r = ((color >> 11) & 0x1e) | ((color >> 3) & 1);
 		g = ((color >>  7) & 0x1e) | ((color >> 2) & 1);
 		b = ((color >>  3) & 0x1e) | ((color >> 1) & 1);
@@ -366,11 +364,12 @@ PALETTE_INIT( reikaids )
 	{
 		int r,g,b;
 		int color = color_prom[i*2] * 256 + color_prom[i*2+1];
-		/* xxxx--------x--- green
-         * ----xxxx-----x-- red
-         * --------xxxx--x- blue
-         * ---------------x unused
-         */
+		/*
+		 * xxxx--------x--- green
+		 * ----xxxx-----x-- red
+		 * --------xxxx--x- blue
+		 * ---------------x unused
+		 */
 		g = ((color >> 11) & 0x1e) | ((color >> 3) & 1);
 		r = ((color >>  7) & 0x1e) | ((color >> 2) & 1);
 		b = ((color >>  3) & 0x1e) | ((color >> 1) & 1);
@@ -392,11 +391,12 @@ PALETTE_INIT( pteacher )
 	{
 		int r,g,b;
 		int color = color_prom[i*2] * 256 + color_prom[i*2+1];
-		/* xxxxx----------- green
-         * -----xxxxx------ red
-         * ----------xxxxx- blue
-         * ---------------x unused
-         */
+		/*
+		 * xxxxx----------- green
+		 * -----xxxxx------ red
+		 * ----------xxxxx- blue
+		 * ---------------x unused
+		 */
 		g = ((color >> 11) & 0x1f);
 		r = ((color >>  6) & 0x1f);
 		b = ((color >>  1) & 0x1f);
@@ -410,12 +410,6 @@ PALETTE_INIT( pteacher )
 }
 
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 INLINE void mrokumei_info0( int tile_index, int page, int gfxbank )
 {
@@ -455,14 +449,15 @@ INLINE void reikaids_info( int tile_index, int page, int layer, int gfxbank )
 	SET_TILE_INFO( layer, code, color, flags );
 }
 
-	/* reikaids_gfx_bank[0]:
-     *      -xxx.x---   layer#1
-     *      ----.-xxx   layer#3
-     *
-     * reikaids_gfx_bank[1]:
-     *      xxxx.x---   layer#0
-     *      ----.-xxx   layer#2
-     */
+	/*
+	 * reikaids_gfx_bank[0]:
+	 *      -xxx.x---   layer#1
+	 *      ----.-xxx   layer#3
+	 *
+	 * reikaids_gfx_bank[1]:
+	 *      xxxx.x---   layer#0
+	 *      ----.-xxx   layer#2
+	 */
 static void reikaids_get_info0_0(int tile_index) { reikaids_info( tile_index, 0, 0,  (reikaids_gfx_bank[1]>>3)); }
 static void reikaids_get_info1_0(int tile_index) { reikaids_info( tile_index, 1, 0,  (reikaids_gfx_bank[1]>>3)); }
 static void reikaids_get_info0_1(int tile_index) { reikaids_info( tile_index, 0, 1, ((reikaids_gfx_bank[0]&0x78)>>3)); }
@@ -505,12 +500,9 @@ static void lemnangl_get_info0_1(int tile_index) { lemnangl_info( tile_index, 0,
 static void lemnangl_get_info1_1(int tile_index) { lemnangl_info( tile_index, 1, 1, (blitter_bank & 2) >> 1, pteacher_gfx_bank >> 4 ); }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( mrokumei )
 {
 	bg_tilemap[0][0] = tilemap_create( mrokumei_get_info0_0, tilemap_scan_rows, TILEMAP_OPAQUE,      8, 8, 64,32 );
@@ -588,12 +580,6 @@ VIDEO_START( lemnangl )
 
 
 
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
-
 WRITE8_HANDLER( mrokumei_videoram_w )
 {
 	if( videoram[offset] != data )
@@ -652,10 +638,11 @@ WRITE8_HANDLER( homedata_blitter_param_w )
 
 WRITE8_HANDLER( mrokumei_blitter_bank_w )
 {
-	/* --xxx--- layer 1 gfx bank
-       -----x-- blitter ROM bank
-       ------xx layer 0 gfx bank
-     */
+	/*
+	 * --xxx--- layer 1 gfx bank
+	 * -----x-- blitter ROM bank
+	 * ------xx layer 0 gfx bank
+	 */
 
 	if ((blitter_bank ^ data) & 0x3b)
 		tilemap_mark_all_tiles_dirty( ALL_TILEMAPS);
@@ -665,20 +652,22 @@ WRITE8_HANDLER( mrokumei_blitter_bank_w )
 
 WRITE8_HANDLER( reikaids_blitter_bank_w )
 {
-	/* xxx----- priority control
-       ----x--- target page? what's this for?
-       ------xx blitter ROM bank
-     */
+	/*
+	 * xxx----- priority control
+	 * ----x--- target page? what's this for?
+	 * ------xx blitter ROM bank
+	 */
 	blitter_bank = data;
 }
 
 WRITE8_HANDLER( pteacher_blitter_bank_w )
 {
-	/* xxx----- blitter ROM bank
-       -----x-- pixel clock (normal/slow)
-       ------x- layer #1 gfx charset (lemnangl only)
-       -------x layer #0 gfx charset (lemnangl only)
-     */
+	/*
+	 * xxx----- blitter ROM bank
+	 * -----x-- pixel clock (normal/slow)
+	 * ------x- layer #1 gfx charset (lemnangl only)
+	 * -------x layer #0 gfx charset (lemnangl only)
+	 */
 
 	if ((blitter_bank ^ data) & 0x03)
 		tilemap_mark_all_tiles_dirty( ALL_TILEMAPS);
@@ -690,8 +679,10 @@ WRITE8_HANDLER( mrokumei_blitter_start_w )
 {
 	if (data & 0x80) mrokumei_handleblit(((blitter_bank & 0x04) >> 2) * 0x10000);
 
-	/* bit 0 = bank switch; used by hourouki to access the
-       optional service mode ROM (not available in current dump) */
+	/*
+	 * bit 0 = bank switch; used by hourouki to access the
+	 * optional service mode ROM (not available in current dump)
+	 */
 }
 
 WRITE8_HANDLER( reikaids_blitter_start_w )
@@ -705,12 +696,6 @@ WRITE8_HANDLER( pteacher_blitter_start_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( mrokumei )
 {
@@ -732,10 +717,10 @@ VIDEO_UPDATE( mrokumei )
 
 	switch (homedata_vreg[0x3])
 	{
-		case 0xb7: width = 54; break;	// mjclinic
-		case 0xae: width = 52; break;	// mrokumei
-		case 0x9f: width = 49; break;	// hourouki, mhgaiden, mjhokite
-		case 0x96: width = 49; break;	// mjclinic
+		case 0xb7: width = 54; break;	/* mjclinic */
+		case 0xae: width = 52; break;	/* mrokumei */
+		case 0x9f: width = 49; break;	/* hourouki, mhgaiden, mjhokite */
+		case 0x96: width = 49; break;	/* mjclinic */
 		default:
 			if (homedata_vreg[0x3])
 				ui_popup("unknown video control %02x %02x %02x %02x",
@@ -765,8 +750,8 @@ VIDEO_UPDATE( reikaids )
 		{ 0,1,3,2 },
 		{ 3,0,1,2 },
 		{ 1,0,3,2 },
-		{ 2,3,1,0 },	// (bg color should be taken from 1)
-		{ 3,1,2,0 }	// (bg color should be taken from 1)
+		{ 2,3,1,0 },	/* (bg color should be taken from 1) */
+		{ 3,1,2,0 }	/* (bg color should be taken from 1) */
 	},
 	{
 		{2,3,0,1},
@@ -817,29 +802,30 @@ VIDEO_UPDATE( pteacher )
 		tilemap_mark_all_tiles_dirty( ALL_TILEMAPS );
 	}
 
-	/* bit 2 of blitter_bank stretches characters horizontally by 3/2,
-       so they look as if they were 12x8 instead of 8x8.
-
-       However, the visible area can be further reduced by fudging with the video
-       registers, but I haven't figured out how they work exactly.
-       In most games it's like this (note that register 4 controls fine
-       scrolling):
-
-       width      3  4  5  6
-       33*8    = a6 00 ef db (mjikaga)
-       35*8    = bc 0b ef f0
-       51*8    = a6 07 ef db (mjikaga)
-       54*8    = bc 07 ef e8
-
-       but in mjkinjas it's
-       42*8    = f0 ae df cc
-
-       note that mjkinjas has a 11MHz xtal instead of the 9MHz of all the others:
-       the two things are probably related, in fact 35 * 11 / 9 = 42.7777777.
-
-       and it also seems that
-       blanked = c1 c0 ff --
-      */
+	/*
+	 * bit 2 of blitter_bank stretches characters horizontally by 3/2,
+	 * so they look as if they were 12x8 instead of 8x8.
+	 *
+	 * However, the visible area can be further reduced by fudging with the video
+	 * registers, but I haven't figured out how they work exactly.
+	 * In most games it's like this (note that register 4 controls fine
+	 * scrolling):
+	 *
+	 * width      3  4  5  6
+	 * 33*8    = a6 00 ef db (mjikaga)
+	 * 35*8    = bc 0b ef f0
+	 * 51*8    = a6 07 ef db (mjikaga)
+	 * 54*8    = bc 07 ef e8
+	 *
+	 * but in mjkinjas it's
+	 * 42*8    = f0 ae df cc
+	 *
+	 * note that mjkinjas has a 11MHz xtal instead of the 9MHz of all the others:
+	 * the two things are probably related, in fact 35 * 11 / 9 = 42.7777777.
+	 *
+	 * and it also seems that
+	 * blanked = c1 c0 ff --
+	 */
 
 	if (blitter_bank & 0x04)
 	{

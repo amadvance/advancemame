@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Roberto Ventura, Leandro Dardini, Yochizo, Nicola Salmoria
-/***************************************************************************
-
-Mutant Night
-
-driver by Leandro Dardini
-
-TODO:
-- must do palette marking, it is overflowing at the moment
-
-***************************************************************************/
+/*
+ * Mutant Night
+ *
+ * driver by Leandro Dardini
+ *
+ * TODO:
+ * - must do palette marking, it is overflowing at the moment
+ */
 #include "driver.h"
 #include "sound/2203intf.h"
 
@@ -84,12 +82,12 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xc000, 0xd9ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0xda00, 0xdfff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
-	AM_RANGE(0xe000, 0xe7ff) AM_WRITE(mnight_bgvideoram_w) AM_BASE(&mnight_background_videoram) AM_SIZE(&mnight_backgroundram_size) // VFY
-	AM_RANGE(0xe800, 0xefff) AM_WRITE(mnight_fgvideoram_w) AM_BASE(&mnight_foreground_videoram) AM_SIZE(&mnight_foregroundram_size) //VFY
+	AM_RANGE(0xe000, 0xe7ff) AM_WRITE(mnight_bgvideoram_w) AM_BASE(&mnight_background_videoram) AM_SIZE(&mnight_backgroundram_size) /* VFY */
+	AM_RANGE(0xe800, 0xefff) AM_WRITE(mnight_fgvideoram_w) AM_BASE(&mnight_foreground_videoram) AM_SIZE(&mnight_foregroundram_size) /* VFY */
 	AM_RANGE(0xf000, 0xf5ff) AM_WRITE(paletteram_RRRRGGGGBBBBxxxx_be_w) AM_BASE(&paletteram)
 	AM_RANGE(0xf600, 0xf7ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0xfa00, 0xfa00) AM_WRITE(soundlatch_w)
-	AM_RANGE(0xfa01, 0xfa01) AM_WRITE(MWA8_RAM)		   // unknown but used
+	AM_RANGE(0xfa01, 0xfa01) AM_WRITE(MWA8_RAM)		   /* unknown but used */
 	AM_RANGE(0xfa02, 0xfa02) AM_WRITE(mnight_bankselect_w)
 	AM_RANGE(0xfa03, 0xfa03) AM_WRITE(mnight_sprite_overdraw_w) AM_BASE(&mnight_spoverdraw_ram)
 	AM_RANGE(0xfa08, 0xfa09) AM_WRITE(MWA8_RAM) AM_BASE(&mnight_scrollx_ram)
@@ -393,7 +391,7 @@ ROM_START( mnight )
 	ROM_LOAD( "mn1-j7.bin",   0x00000, 0x10000, CRC(a0782a31) SHA1(8abd2f0b0c2c2eb876f324f7a095a5cdc773c187) )
 
 	ROM_REGION( 0x30000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "mn11-b20.bin", 0x00000, 0x4000, CRC(4d37e0f4) SHA1(a6d9aaccd97769197622cda45474e223c2ee1d98) )   // background tiles
+	ROM_LOAD( "mn11-b20.bin", 0x00000, 0x4000, CRC(4d37e0f4) SHA1(a6d9aaccd97769197622cda45474e223c2ee1d98) )   /* background tiles */
 	ROM_CONTINUE(             0x18000, 0x4000 )
 	ROM_CONTINUE(             0x04000, 0x4000 )
 	ROM_CONTINUE(             0x1c000, 0x4000 )
@@ -407,7 +405,7 @@ ROM_START( mnight )
 	ROM_CONTINUE(             0x2c000, 0x4000 )
 
 	ROM_REGION( 0x30000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "mn7-e11.bin",  0x00000, 0x4000, CRC(4883059c) SHA1(53d4b9b0f0725c25e302ee1549a306778ec74d85) )	  // sprites tiles
+	ROM_LOAD( "mn7-e11.bin",  0x00000, 0x4000, CRC(4883059c) SHA1(53d4b9b0f0725c25e302ee1549a306778ec74d85) )	  /* sprites tiles */
 	ROM_CONTINUE(             0x18000, 0x4000 )
 	ROM_CONTINUE(             0x04000, 0x4000 )
 	ROM_CONTINUE(             0x1c000, 0x4000 )
@@ -421,7 +419,7 @@ ROM_START( mnight )
 	ROM_CONTINUE(             0x2c000, 0x4000 )
 
 	ROM_REGION( 0x08000, REGION_GFX3, ROMREGION_DISPOSE )
-	ROM_LOAD( "mn10-b10.bin", 0x00000, 0x2000, CRC(37b8221f) SHA1(ac86e0ae8039fd30a028a893d08ce099f7765615) )	// foreground tiles OK
+	ROM_LOAD( "mn10-b10.bin", 0x00000, 0x2000, CRC(37b8221f) SHA1(ac86e0ae8039fd30a028a893d08ce099f7765615) )	/* foreground tiles OK */
 	ROM_CONTINUE(             0x04000, 0x2000 )
 	ROM_CONTINUE(             0x02000, 0x2000 )
 	ROM_CONTINUE(             0x06000, 0x2000 )
@@ -439,7 +437,7 @@ ROM_START( arkarea )
 	ROM_LOAD( "arkarea.013",  0x00000, 0x8000, CRC(2d409d58) SHA1(6344b43db5459691728c3f843b643c84ea71dd8e) )
 
 	ROM_REGION( 0x30000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "arkarea.003",  0x00000, 0x4000, CRC(6f45a308) SHA1(b6994fe1f50d5e9cf38d3efbd69a2c5f76f33c56) )   // background tiles
+	ROM_LOAD( "arkarea.003",  0x00000, 0x4000, CRC(6f45a308) SHA1(b6994fe1f50d5e9cf38d3efbd69a2c5f76f33c56) )   /* background tiles */
 	ROM_CONTINUE(             0x18000, 0x4000 )
 	ROM_CONTINUE(             0x04000, 0x4000 )
 	ROM_CONTINUE(             0x1c000, 0x4000 )
@@ -453,7 +451,7 @@ ROM_START( arkarea )
 	ROM_CONTINUE(             0x2c000, 0x4000 )
 
 	ROM_REGION( 0x30000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "arkarea.007",  0x00000, 0x4000, CRC(d5684a27) SHA1(4961e8a5df2510afb1ef3e937d0a5d52e91893a3) )   // sprites tiles
+	ROM_LOAD( "arkarea.007",  0x00000, 0x4000, CRC(d5684a27) SHA1(4961e8a5df2510afb1ef3e937d0a5d52e91893a3) )   /* sprites tiles */
 	ROM_CONTINUE(             0x18000, 0x4000 )
 	ROM_CONTINUE(             0x04000, 0x4000 )
 	ROM_CONTINUE(             0x1c000, 0x4000 )
@@ -467,7 +465,7 @@ ROM_START( arkarea )
 	ROM_CONTINUE(             0x2c000, 0x4000 )
 
 	ROM_REGION( 0x08000, REGION_GFX3, ROMREGION_DISPOSE )
-	ROM_LOAD( "arkarea.004",  0x00000, 0x2000, CRC(69e36af2) SHA1(2bccef8f396dcb5261af0140af04c95ee8ecae11) ) // foreground tiles OK
+	ROM_LOAD( "arkarea.004",  0x00000, 0x2000, CRC(69e36af2) SHA1(2bccef8f396dcb5261af0140af04c95ee8ecae11) ) /* foreground tiles OK */
 	ROM_CONTINUE(             0x04000, 0x2000 )
 	ROM_CONTINUE(             0x02000, 0x2000 )
 	ROM_CONTINUE(             0x06000, 0x2000 )

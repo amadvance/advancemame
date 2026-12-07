@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	inputx.h
-
-	Secondary input related functions for MESS specific functionality
-
-*********************************************************************/
+/*
+ * Secondary input related functions for MESS specific functionality
+ */
 
 #include <ctype.h>
 #include <assert.h>
@@ -301,12 +297,6 @@ static const struct CharInfo charinfo[] =
 
 #define INVALID_CHAR '?'
 
-/***************************************************************************
-
-	Char info lookup
-
-***************************************************************************/
-
 static const struct CharInfo *find_charinfo(unicode_char_t target_char)
 {
 	int low = 0;
@@ -330,12 +320,6 @@ static const struct CharInfo *find_charinfo(unicode_char_t target_char)
 }
 
 
-
-/***************************************************************************
-
-	Code assembling
-
-***************************************************************************/
 
 static const char *charstr(unicode_char_t ch)
 {
@@ -462,12 +446,6 @@ done:
 
 
 
-/***************************************************************************
-
-	Validity checks
-
-***************************************************************************/
-
 int inputx_validitycheck(const game_driver *gamedrv, input_port_entry **memory)
 {
 	char buf[CODE_BUFFER_SIZE];
@@ -542,12 +520,6 @@ int inputx_validitycheck(const game_driver *gamedrv, input_port_entry **memory)
 }
 
 
-
-/***************************************************************************
-
-	Core
-
-***************************************************************************/
 
 static struct InputCode *codes;
 static struct KeyBuffer *keybuffer;
@@ -929,8 +901,6 @@ const char *inputx_key_name(unicode_char_t ch)
 
 
 
-/* --------------------------------------------------------------------- */
-
 int inputx_is_posting(void)
 {
 	const struct KeyBuffer *keybuf;
@@ -939,12 +909,6 @@ int inputx_is_posting(void)
 }
 
 
-
-/***************************************************************************
-
-	Coded input
-
-***************************************************************************/
 
 void inputx_postn_coded_rate(const char *text, size_t text_len, mame_time rate)
 {
@@ -1016,12 +980,6 @@ void inputx_postn_coded_rate(const char *text, size_t text_len, mame_time rate)
 }
 
 
-
-/***************************************************************************
-
-	Alternative calls
-
-***************************************************************************/
 
 void inputx_postn(const unicode_char_t *text, size_t text_len)
 {
@@ -1212,13 +1170,11 @@ void inputx_postn_coded(const char *text, size_t text_len)
 
 
 
-/***************************************************************************
-
-	Other stuff
-
-	This stuff is here more out of convienience than anything else
-***************************************************************************/
-
+/**
+ * Other stuff
+ *
+ * This stuff is here more out of convienience than anything else
+ */
 int input_classify_port(const input_port_entry *port)
 {
 	int result;

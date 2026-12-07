@@ -9,13 +9,11 @@ static int scroll_bit_8;
 
 static tilemap *bg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  I'm using Pac Man resistor values
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * I'm using Pac Man resistor values
+ */
 PALETTE_INIT( gotya )
 {
 	int i;
@@ -88,9 +86,11 @@ WRITE8_HANDLER( gotya_colorram_w )
 
 WRITE8_HANDLER( gotya_video_control_w )
 {
-	/* bit 0 - scroll bit 8
-       bit 1 - flip screen
-       bit 2 - sound disable ??? */
+	/*
+	 * bit 0 - scroll bit 8
+	 * bit 1 - flip screen
+	 * bit 2 - sound disable ???
+	 */
 
 	scroll_bit_8 = data & 0x01;
 

@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
+/*
+ * Atari Rampart hardware
+ */
 
-    Atari Rampart hardware
-
-*************************************************************************/
-
-
-/*----------- defined in vidhrdw/rampart.c -----------*/
 
 WRITE16_HANDLER( rampart_bitmap_w );
 

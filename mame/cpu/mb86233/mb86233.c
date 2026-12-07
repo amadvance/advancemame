@@ -1,58 +1,58 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
 /*
-  Driver based on the initial reverse-engineering of Elsemi, extended,
-  generalized and made to look more like a cpu since then thanks in
-  part to a "manual" that barely deserves the name.
-
-  The 86232 has 512 32-bits dwords of triple-port memory (1 write, 2
-  read).  The 86233/86234 have instead two normal (1 read, 1 write,
-  non-simultaneous) independent ram banks, one of 256 dwords and one
-  of 512.
-
-  The ram banks are mapped at 0x000-0x0ff and 0x200-0x3ff (proven by
-  geometrizer code that clears the ram at startup).  Move and load
-  instructions kind of target a specific ram, but do it by adding
-  0x200 to the address on one side of the other, which can then end up
-  anywhere.  In particular model1 coprocessor has the output fifo at
-  0x400, which is sometimes hit by having x1 at 0x200 and using the
-  automatic 0x200 adder.  Theorically external accesses to 100-1ff and
-  400+ seem to be routed externally, since they're used for the fifo
-  in model 1.
-
-  The cpu can theorically work in either floating point (32-bits ieee
-  flots) or fixed point (32/36/48 bits registers) modes.  All sega
-  programs start by activating floating point and staying there, so
-  fixed point is not implemented.
-
-  An interrupt is used to update the rf0 (status? leds?) registers in
-  the coprocessor programs.  It's on bit 1 of the mask (irq3?) and
-  vector 0x004.  It's probably periodic, maybe on vblank.  Note that
-  the copro programs never initialize the stack pointer.  Interrupts
-  are not implemented at this point.
-
-  The 86233 and 86234 dies are slightly different in the die shots,
-  but there's no known programming-level difference at this point.
-  It's unclear whether some register-file linked functionality is
-  internal or external though (fifos, banking in model2/86234), so
-  there may lie the actual differences.
-
-  Note: in the event of two writes occurring at the same register in a
-  single instruction, priority appears to vary depending on the ALU
-  operation. Transfers appear to take precedence over integer ops, while
-  floating point ops take precedence over transfers. This may be a result
-  of the ALU unit taking more than one cycle to execute floating point ops
-  (86232 datasheet), hence the register is updated after the transfer.
-*/
+ * Driver based on the initial reverse-engineering of Elsemi, extended,
+ * generalized and made to look more like a cpu since then thanks in
+ * part to a "manual" that barely deserves the name.
+ *
+ * The 86232 has 512 32-bits dwords of triple-port memory (1 write, 2
+ * read).  The 86233/86234 have instead two normal (1 read, 1 write,
+ * non-simultaneous) independent ram banks, one of 256 dwords and one
+ * of 512.
+ *
+ * The ram banks are mapped at 0x000-0x0ff and 0x200-0x3ff (proven by
+ * geometrizer code that clears the ram at startup).  Move and load
+ * instructions kind of target a specific ram, but do it by adding
+ * 0x200 to the address on one side of the other, which can then end up
+ * anywhere.  In particular model1 coprocessor has the output fifo at
+ * 0x400, which is sometimes hit by having x1 at 0x200 and using the
+ * automatic 0x200 adder.  Theorically external accesses to 100-1ff and
+ * 400+ seem to be routed externally, since they're used for the fifo
+ * in model 1.
+ *
+ * The cpu can theorically work in either floating point (32-bits ieee
+ * flots) or fixed point (32/36/48 bits registers) modes.  All sega
+ * programs start by activating floating point and staying there, so
+ * fixed point is not implemented.
+ *
+ * An interrupt is used to update the rf0 (status? leds?) registers in
+ * the coprocessor programs.  It's on bit 1 of the mask (irq3?) and
+ * vector 0x004.  It's probably periodic, maybe on vblank.  Note that
+ * the copro programs never initialize the stack pointer.  Interrupts
+ * are not implemented at this point.
+ *
+ * The 86233 and 86234 dies are slightly different in the die shots,
+ * but there's no known programming-level difference at this point.
+ * It's unclear whether some register-file linked functionality is
+ * internal or external though (fifos, banking in model2/86234), so
+ * there may lie the actual differences.
+ *
+ * Note: in the event of two writes occurring at the same register in a
+ * single instruction, priority appears to vary depending on the ALU
+ * operation. Transfers appear to take precedence over integer ops, while
+ * floating point ops take precedence over transfers. This may be a result
+ * of the ALU unit taking more than one cycle to execute floating point ops
+ * (86232 datasheet), hence the register is updated after the transfer.
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C. Floating point mode only, as in MAME. The program, data,
-    io and register file address spaces are the callbacks of struct
-    mb86233_config (given with MDRV_CPU_CONFIG) instead of memory maps. Only
-    one TGP per machine is supported (the state is static).
-*/
+ * Differences from MAME:
+ *
+ * Written in C. Floating point mode only, as in MAME. The program, data,
+ * io and register file address spaces are the callbacks of struct
+ * mb86233_config (given with MDRV_CPU_CONFIG) instead of memory maps. Only
+ * one TGP per machine is supported (the state is static).
+ */
 
 #include <math.h>
 #include <stdio.h>
@@ -127,7 +127,9 @@ int mb86233_icount;
 #define m_icount		mb86233_icount
 #define mb_cfg			mb.cfg
 
-/* roundf() in C89: half away from zero, exact for float inputs */
+/**
+ * roundf() in C89: half away from zero, exact for float inputs
+ */
 static double mb86233_round( double x ) { double a = fabs( x ), f = floor( a ); if( a - f >= 0.5 ) f += 1.0; return x < 0.0 ? -f : f; }
 
 #define mb_log logerror
@@ -1143,10 +1145,6 @@ static int mb86233_core_execute(int cycles)
 	return cycles - m_icount;
 }
 
-/***************************************************************************
-    CPU interface
-***************************************************************************/
-
 void mb86233_stall( void )
 {
 	m_stall = 1;
@@ -1223,9 +1221,11 @@ static unsigned mb86233_core_get_context( void *dst )
 	return sizeof( mb86233_regs );
 }
 
-/* single instance: the static state is always the live one (the host
-   changes it while another CPU runs, e.g. the FIFO pins). set_context never
-   copies back, so a stale context buffer cannot clobber those changes */
+/**
+ * Single instance: the static state is always the live one (the host
+ * changes it while another CPU runs, e.g. the FIFO pins). set_context never
+ * copies back, so a stale context buffer cannot clobber those changes
+ */
 static void mb86233_core_set_context( void *src )
 {
 	(void)src;
@@ -1260,10 +1260,10 @@ static offs_t mb86233_core_dasm_info( char *buffer, offs_t pc )
 }
 #endif
 
-/***************************************************************************
-    get_info interface (the core above keeps the state in a static context,
-    only one TGP per machine is supported)
-***************************************************************************/
+/*
+ * get_info interface (the core above keeps the state in a static context,
+ * only one TGP per machine is supported)
+ */
 
 static struct mb86233_config *mb86233_config_ptr;
 

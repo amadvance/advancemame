@@ -1,12 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-	commodore c64 home computer
-
-    peter.trauner@jk.uni-linz.ac.at
-    documentation
-     www.funet.fi
-***************************************************************************/
+/*
+ * commodore c64 home computer
+ *
+ * peter.trauner@jk.uni-linz.ac.at
+ * documentation
+ *  www.funet.fi
+ */
 #ifndef __C64_H_
 #define __C64_H_
 

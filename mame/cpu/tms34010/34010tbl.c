@@ -1,12 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn,Zsolt Vasvari
-/*** TMS34010: Portable TMS34010 emulator ***********************************
-
-    Copyright (C) Alex Pasadyn/Zsolt Vasvari 1998
-
-    Opcode Table
-
-*****************************************************************************/
+/*
+ * TMS34010: Portable TMS34010 emulator
+ *
+ * Copyright (C) Alex Pasadyn/Zsolt Vasvari 1998
+ *
+ * Opcode Table
+ */
 
 static void unimpl(void);
 
@@ -395,7 +395,9 @@ static void vfill_l(void);
 static void vlcol(void);
 
 
-/* Opcode Table */
+/**
+ * Opcode Table
+ */
 static void (*opcode_table[65536 >> 4])(void) =
 {
 	/* 0x0000 0x0010 0x0020 0x0030 ... 0x00f0 */

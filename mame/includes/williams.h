@@ -1,20 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Driver for early Williams games
-
-**************************************************************************/
+/*
+ * Driver for early Williams games
+ */
 
 
 #include "machine/6821pia.h"
 
-/*----------- defined in drivers/williams.c -----------*/
-
 void defender_install_io_space(void);
 
-
-/*----------- defined in machine/williams.c -----------*/
 
 /* Generic old-Williams PIA interfaces */
 extern const pia6821_interface williams_pia_0_intf;
@@ -70,8 +64,6 @@ extern UINT8 *mayday_protection;
 READ8_HANDLER( mayday_protection_r );
 
 WRITE8_HANDLER( defender_video_control_w );
-
-/*----------- defined in vidhrdw/williams.c -----------*/
 
 #define WILLIAMS_BLITTER_NONE		0		/* no blitter */
 #define WILLIAMS_BLITTER_SC01		1		/* SC-01 blitter */

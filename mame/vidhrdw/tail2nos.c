@@ -17,12 +17,6 @@ static unsigned char *dirtychar;
 #define TOTAL_CHARS 0x400
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info(int tile_index)
 {
 	UINT16 code = tail2nos_bgvideoram[tile_index];
@@ -34,24 +28,15 @@ static void get_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Callbacks for the K051316
-
-***************************************************************************/
-
 static void zoom_callback(int *code,int *color)
 {
 	*code |= ((*color & 0x03) << 8);
 	*color = 32 + ((*color & 0x38) >> 3);
 }
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( tail2nos )
 {
 	bg_tilemap = tilemap_create(get_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,32);
@@ -75,12 +60,6 @@ VIDEO_START( tail2nos )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( tail2nos_bgvideoram_w )
 {
@@ -138,12 +117,6 @@ WRITE16_HANDLER( tail2nos_gfxbank_w )
 	}
 }
 
-
-/***************************************************************************
-
-    Display Refresh
-
-***************************************************************************/
 
 static void drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

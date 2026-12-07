@@ -1,25 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/**********************************************************************
-
-    MOS 6526/8520 CIA interface and emulation
-
-    This function emulates all the functionality of up to 2 MOS6526 or
-    MOS8520 complex interface adapters.
-
-**********************************************************************/
+/*
+ * MOS 6526/8520 CIA interface and emulation
+ *
+ * This function emulates all the functionality of up to 2 MOS6526 or
+ * MOS8520 complex interface adapters.
+ */
 
 #include "mame.h"
 #include "timer.h"
 #include "6526cia.h"
 
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 /* CIA registers */
 #define CIA_PRA			0
@@ -40,12 +32,6 @@
 #define CIA_CRB			15
 
 
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 typedef struct _cia_timer cia_timer;
 typedef struct _cia_port cia_port;
@@ -97,38 +83,14 @@ struct _cia_state
 
 
 
-/*************************************
- *
- *  Globals
- *
- *************************************/
-
 static cia_state cia_array[2];
 
 
-
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
 
 static void cia_timer_proc(void *param);
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
-
-/***************************************************************************
-
-    Setup and reset
-
-***************************************************************************/
 
 static void cia_exit(void)
 {
@@ -227,12 +189,6 @@ void cia_reset(void)
 	}
 }
 
-
-/***************************************************************************
-
-    CIA runtime
-
-***************************************************************************/
 
 static void cia_update_interrupts(cia_state *cia)
 {
@@ -352,7 +308,9 @@ static UINT32 cia6526_increment(UINT32 value)
 }
 
 
-/* Update TOD on CIA A */
+/**
+ * Update TOD on CIA A
+ */
 void cia_clock_tod(int which)
 {
 	cia_state *cia;
@@ -364,8 +322,10 @@ void cia_clock_tod(int which)
 		switch(cia->type)
 		{
 			case CIA6526:
-				/* The 6526 split the value into hours, minutes, seconds and
-                 * subseconds */
+				/*
+				 * The 6526 split the value into hours, minutes, seconds and
+				 * subseconds
+				 */
 				cia->tod = cia6526_increment(cia->tod);
 				break;
 

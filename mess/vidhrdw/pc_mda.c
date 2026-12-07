@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Miodrag Milanovic
-/***************************************************************************
-
-  Monochrome Display Adapter (MDA) section
-
-***************************************************************************/
+/*
+ * Monochrome Display Adapter (MDA) section
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
 #include "includes/crtc6845.h"
 
 #include "vidhrdw/pc_mda.h"
-#include "vidhrdw/pc_cga.h" //for the cga palette hack
+#include "vidhrdw/pc_cga.h" /* for the cga palette hack */
 #include "mscommon.h"
 
 #define VERBOSE_MDA 0		/* MDA (Monochrome Display Adapter) */
@@ -54,11 +52,12 @@ gfx_decode pc_mda_gfxdecodeinfo[] =
     { -1 } /* end of array */
 };
 
-/* to be done:
-   only 2 digital color lines to mda/hercules monitor
-   (maximal 4 colors) 
-   PC200 uses different attributes from IBM.
-*/
+/*
+ * to be done:
+ * only 2 digital color lines to mda/hercules monitor
+ * (maximal 4 colors)
+ * PC200 uses different attributes from IBM.
+ */
 unsigned short mda_colortable[] =
 {
 	0, 0, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 0, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10,
@@ -69,11 +68,15 @@ unsigned short mda_colortable[] =
 	0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10,
 	0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10,
 	2, 0, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 2, 0, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10,
-/* nb: This---------------------------------------------^ should refer to a "dim" colour which
- * we don't do yet */
+/*
+ * nb: This---------------------------------------------^ should refer to a "dim" colour which
+ * we don't do yet
+ */
 
-/* flashing is done by dirtying the videoram buffer positions with attr bit #7 set 
- * These attributes are used for the flashing characters when they're visible. */
+/*
+ * flashing is done by dirtying the videoram buffer positions with attr bit #7 set
+ * These attributes are used for the flashing characters when they're visible.
+ */
 	0, 0, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 0, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10,
 	0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10,
 	0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10, 0,10,
@@ -87,7 +90,9 @@ unsigned short mda_colortable[] =
 	0, 10
 };
 
-/* Initialise the mda palette */
+/**
+ * Initialise the mda palette
+ */
 PALETTE_INIT( pc_mda )
 {
 	int i;
@@ -103,20 +108,14 @@ static struct
 	int pc_blink;
 	int pc_framecnt;
 
-	UINT8 mode_control, configuration_switch; //hercules
+	UINT8 mode_control, configuration_switch; /* hercules */
 
 	gfx_element *gfx_char[4];
 } mda;
 
-/***************************************************************************
-
-  Monochrome Display Adapter (MDA) section
-
-***************************************************************************/
-
-/***************************************************************************
-  Mark all text positions with attribute bit 7 set dirty
- ***************************************************************************/
+/**
+ * Mark all text positions with attribute bit 7 set dirty
+ */
 static void pc_mda_blink_textcolors(int on)
 {
 	int i, offs, size;
@@ -155,8 +154,10 @@ void pc_mda_cursor(struct crtc6845_cursor *cursor)
 static struct crtc6845_config config= { 14318180 /*?*/, pc_mda_cursor };
 
 
-/* This code seems to go through hoops to accomodate differing GfxElement
- * layouts.  What ugly crap */
+/**
+ * This code seems to go through hoops to accomodate differing GfxElement
+ * layouts.  What ugly crap
+ */
 static void pc_mda_init_video_internal(int gfx_char, int gfx_char_mask)
 {
 	int i, y;
@@ -216,8 +217,8 @@ VIDEO_START( pc_mda )
 	return pc_video_start(&config, pc_mda_choosevideomode, videoram_size) ? INIT_PASS : INIT_FAIL;
 }
 
-/*
- *	rW	MDA mode control register (see #P138)
+/**
+ * rW  MDA mode control register (see #P138)
  */
 static void hercules_mode_control_w(int data)
 {
@@ -227,16 +228,17 @@ static void hercules_mode_control_w(int data)
 	schedule_full_refresh();
 }
 
-/*	R-	CRT status register (see #P139)
- *		(EGA/VGA) input status 1 register
- *		7	 HGC vertical sync in progress
- *		6-4  adapter 000  hercules
- *					 001  hercules+
- *					 101  hercules InColor
- *					 else unknown
- *		3	 pixel stream (0 black, 1 white)
- *		2-1  reserved
- *		0	 horizontal drive enable
+/**
+ * R-  CRT status register (see #P139)
+ *     (EGA/VGA) input status 1 register
+ *     7    HGC vertical sync in progress
+ *     6-4  adapter 000  hercules
+ *                  001  hercules+
+ *                  101  hercules InColor
+ *                  else unknown
+ *     3    pixel stream (0 black, 1 white)
+ *     2-1  reserved
+ *     0    horizontal drive enable
  */
 static int pc_mda_status_r(void)
 {
@@ -252,12 +254,10 @@ static void hercules_config_w(int data)
 	schedule_full_refresh();
 }
 
-/*************************************************************************
- *
- *		MDA
- *		monochrome display adapter
- *
- *************************************************************************/
+/**
+ * MDA
+ * monochrome display adapter
+ */
 WRITE8_HANDLER ( pc_MDA_w )
 {
 	switch( offset )
@@ -296,11 +296,11 @@ WRITE8_HANDLER ( pc_MDA_w )
 	return data;
 }
 
-/***************************************************************************
-  Draw text mode with 80x25 characters (default) and intense background.
-  The character cell size is 9x15. Column 9 is column 8 repeated for
-  character codes 176 to 223.
-***************************************************************************/
+/**
+ * Draw text mode with 80x25 characters (default) and intense background.
+ * The character cell size is 9x15. Column 9 is column 8 repeated for
+ * character codes 176 to 223.
+ */
 static void mda_text_inten(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	int sx, sy;
@@ -352,11 +352,11 @@ static void mda_text_inten(mame_bitmap *bitmap, struct crtc6845 *crtc)
 }
 
 
-/***************************************************************************
-  Draw text mode with 80x25 characters (default) and blinking characters.
-  The character cell size is 9x15. Column 9 is column 8 repeated for
-  character codes 176 to 223.
-***************************************************************************/
+/**
+ * Draw text mode with 80x25 characters (default) and blinking characters.
+ * The character cell size is 9x15. Column 9 is column 8 repeated for
+ * character codes 176 to 223.
+ */
 static void mda_text_blink(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	int sx, sy;
@@ -393,7 +393,7 @@ static void mda_text_blink(mame_bitmap *bitmap, struct crtc6845 *crtc)
 					plot_box(bitmap, r.min_x, r.min_y + 12, char_width, 
 						1, Machine->pens[2 + (attr & 8)]);
 
-//				if ((cursor.on)&&(offs==cursor.pos*2)) {
+/* if ((cursor.on)&&(offs==cursor.pos*2)) { */
 				if (cursor.on&&(mda.pc_framecnt&32)&&(offs==cursor.pos*2)) {
 					int k=height-cursor.top;
 					rectangle rect2=r;
@@ -413,13 +413,12 @@ static void mda_text_blink(mame_bitmap *bitmap, struct crtc6845 *crtc)
 	}
 }
 
-/***************************************************************************
-  Draw graphics with 720x384 pixels (default); so called Hercules gfx.
-  The memory layout is divided into 4 banks where of size 0x2000.
-  Every bank holds data for every n'th scanline, 8 pixels per byte,
-  bit 7 being the leftmost.
-***************************************************************************/
-
+/**
+ * Draw graphics with 720x384 pixels (default); so called Hercules gfx.
+ * The memory layout is divided into 4 banks where of size 0x2000.
+ * Every bank holds data for every n'th scanline, 8 pixels per byte,
+ * bit 7 being the leftmost.
+ */
 static void hercules_gfx(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	const UINT8 *vram = videoram;
@@ -432,10 +431,6 @@ static void hercules_gfx(mame_bitmap *bitmap, struct crtc6845 *crtc)
 }
 
 
-
-/***************************************************************************
-  Choose the appropriate video mode
-***************************************************************************/
 
 pc_video_update_proc pc_mda_choosevideomode(int *width, int *height, struct crtc6845 *crtc)
 {

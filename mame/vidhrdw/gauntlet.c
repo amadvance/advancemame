@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Gauntlet hardware
-
-****************************************************************************/
+/*
+ * Atari Gauntlet hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
@@ -12,32 +10,14 @@
 
 
 
-/*************************************
- *
- *  Globals we own
- *
- *************************************/
-
 UINT8 vindctr2_screen_refresh;
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT8 playfield_tile_bank;
 static UINT8 playfield_color_bank;
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_alpha_tile_info(int tile_index)
 {
@@ -58,12 +38,6 @@ static void get_playfield_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( gauntlet )
 {
@@ -134,12 +108,6 @@ VIDEO_START( gauntlet )
 
 
 
-/*************************************
- *
- *  Horizontal scroll register
- *
- *************************************/
-
 WRITE16_HANDLER( gauntlet_xscroll_w )
 {
 	UINT16 oldxscroll = *atarigen_xscroll;
@@ -157,12 +125,6 @@ WRITE16_HANDLER( gauntlet_xscroll_w )
 }
 
 
-
-/*************************************
- *
- *  Vertical scroll/PF bank register
- *
- *************************************/
 
 WRITE16_HANDLER( gauntlet_yscroll_w )
 {
@@ -189,12 +151,6 @@ WRITE16_HANDLER( gauntlet_yscroll_w )
 
 
 
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
-
 VIDEO_UPDATE( gauntlet )
 {
 	struct atarimo_rect_list rectlist;
@@ -214,10 +170,11 @@ VIDEO_UPDATE( gauntlet )
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
 				if (mo[x])
 				{
-					/* verified via schematics:
-
-                        MO pen 1 clears PF color bit 0x80
-                    */
+					/*
+					 * verified via schematics:
+					 *
+					 *  MO pen 1 clears PF color bit 0x80
+					 */
 					if ((mo[x] & 0x0f) == 1)
 					{
 						/* Vindicators Part II has extra logic here for the bases */

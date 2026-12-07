@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles
-/***************************************************************************
-
-    mamecore.h
-
-    General core utilities and macros used throughout MAME.
-
-***************************************************************************/
+/*
+ * General core utilities and macros used throughout MAME.
+ */
 
 #ifndef __MAMECORE_H__
 #define __MAMECORE_H__
@@ -18,12 +14,6 @@
 
 
 
-/***************************************************************************
-
-    Common types
-
-***************************************************************************/
-
 /* FPTR is a type that can be used to cast a pointer to a scalar */
 /* 64-bit platforms should define __LP64__ */
 #ifdef __LP64__
@@ -33,13 +23,14 @@ typedef UINT32 FPTR;
 #endif
 
 
-/* ----- for generic function pointers ----- */
 typedef void genf(void);
 
 
 
-/* These are forward struct declarations that are used to break
-   circular dependencies in the code */
+/*
+ * These are forward struct declarations that are used to break
+ * circular dependencies in the code
+ */
 typedef struct _mame_display mame_display;
 typedef struct _game_driver game_driver;
 typedef struct _machine_config machine_config;
@@ -105,13 +96,13 @@ struct _ui_menu_item
    void *ref;
 };
 
-/***************************************************************************
+/*
  * Union of UINT8, UINT16 and UINT32 in native endianess of the target
  * This is used to access bytes and words in a machine independent manner.
  * The upper bytes h2 and h3 normally contain zero (16 bit CPU cores)
  * thus PAIR.d can be used to pass arguments to the memory system
  * which expects 'int' really.
-***************************************************************************/
+ */
 typedef union
 {
 #ifdef LSB_FIRST
@@ -127,11 +118,11 @@ typedef union
 
 
 
-/***************************************************************************
+/*
  * Union of UINT8, UINT16, UINT32, and UINT64 in native endianess of
  * the target.  This is used to access bytes and words in a machine
  * independent manner.
-***************************************************************************/
+ */
 typedef union
 {
 #ifdef LSB_FIRST
@@ -147,12 +138,6 @@ typedef union
 } PAIR64;
 
 
-
-/***************************************************************************
-
-    Common constants
-
-***************************************************************************/
 
 /* Ensure that TRUE/FALSE are defined */
 #ifndef TRUE
@@ -171,12 +156,6 @@ typedef union
 #endif
 
 
-
-/***************************************************************************
-
-    Common macros
-
-***************************************************************************/
 
 /* Standard MAME assertion macros */
 #undef assert
@@ -346,12 +325,6 @@ typedef union
 
 
 
-/***************************************************************************
-
-    Common functions
-
-***************************************************************************/
-
 /* since stricmp is not part of the standard, we use this instead */
 int mame_stricmp(const char *s1, const char *s2);
 
@@ -374,7 +347,9 @@ char *mame_strdup(const char *str);
 /* this macro prevents people from using strdup directly */
 
 
-/* compute the intersection of two rectangles */
+/**
+ * Compute the intersection of two rectangles
+ */
 INLINE void sect_rect(rectangle *dst, const rectangle *src)
 {
 	if (src->min_x > dst->min_x) dst->min_x = src->min_x;
@@ -384,7 +359,9 @@ INLINE void sect_rect(rectangle *dst, const rectangle *src)
 }
 
 
-/* convert a series of 32 bits into a float */
+/**
+ * Convert a series of 32 bits into a float
+ */
 INLINE float u2f(UINT32 v)
 {
 	union {
@@ -396,7 +373,9 @@ INLINE float u2f(UINT32 v)
 }
 
 
-/* convert a float into a series of 32 bits */
+/**
+ * Convert a float into a series of 32 bits
+ */
 INLINE UINT32 f2u(float f)
 {
 	union {
@@ -408,7 +387,9 @@ INLINE UINT32 f2u(float f)
 }
 
 
-/* convert a series of 64 bits into a double */
+/**
+ * Convert a series of 64 bits into a double
+ */
 INLINE double u2d(UINT64 v)
 {
 	union {
@@ -420,7 +401,9 @@ INLINE double u2d(UINT64 v)
 }
 
 
-/* convert a double into a series of 64 bits */
+/**
+ * Convert a double into a series of 64 bits
+ */
 INLINE UINT64 d2u(double d)
 {
 	union {
@@ -432,12 +415,6 @@ INLINE UINT64 d2u(double d)
 }
 
 
-
-/***************************************************************************
-
-    Inline math helpers
-
-***************************************************************************/
 
 /* If the OSD layer wants to override these in osd_cpu.h, they can by #defining */
 /* the function name to itself or to point to something else */
@@ -485,12 +462,6 @@ INLINE INT32 fixed_mul_shift(INT32 val1, INT32 val2, UINT8 shift)
 
 
 
-/***************************************************************************
-
-    Binary coded decimal
-
-***************************************************************************/
-
 INLINE int bcd_adjust(int value)
 {
 	if ((value & 0xf) >= 0xa)
@@ -514,19 +485,15 @@ INLINE int bcd_2_dec(int a)
 
 
 
-/***************************************************************************
-
-    Gregorian calendar code
-
-***************************************************************************/
-
 INLINE int gregorian_is_leap_year(int year)
 {
 	return !(year % 100 ? year % 4 : year % 400);
 }
 
 
-/* months are one counted */
+/**
+ * Months are one counted
+ */
 INLINE int gregorian_days_in_month(int month, int year)
 {
 	if (month == 2)
@@ -538,12 +505,6 @@ INLINE int gregorian_days_in_month(int month, int year)
 }
 
 
-
-/***************************************************************************
-
-    Compiler-specific nastiness
-
-***************************************************************************/
 
 /* Suppress warnings about redefining the macro 'PPC' on LinuxPPC. */
 #ifdef PPC
@@ -589,12 +550,6 @@ INLINE int gregorian_days_in_month(int month, int year)
 #endif
 
 
-
-/***************************************************************************
-
-    Function prototypes
-
-***************************************************************************/
 
 /* Used by assert(), so definition here instead of mame.h */
 DECL_NORETURN void CLIB_DECL fatalerror(const char *text,...) ATTR_PRINTF(1,2) ATTR_NORETURN;

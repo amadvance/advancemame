@@ -1,86 +1,86 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/*** DRIVER INFORMATION & NOTES ***********************************************
+/*
+ * DRIVER INFORMATION & NOTES
+ *
+ * Super Slams - Driver by David Haywood
+ *    Sound Information from R.Belmont
+ *    DSWs corrected by Stephh
+ *
+ * TODO :
+ *
+ * sprite offset control?
+ * priorities (see hi-score table during attract mode)
+ * unknown reads / writes (also KONAMI chip ..?)
+ *
+ * WORKING NOTES :
+ *
+ * 68k interrupts
+ * lev 1 : 0x64 : 0000 0406 - vblank?
+ * lev 2 : 0x68 : 0000 06ae - x
+ * lev 3 : 0x6c : 0000 06b4 - x
+ * lev 4 : 0x70 : 0000 06ba - x
+ * lev 5 : 0x74 : 0000 06c0 - x
+ * lev 6 : 0x78 : 0000 06c6 - x
+ * lev 7 : 0x7c : 0000 06cc - x
+ */
 
-Super Slams - Driver by David Haywood
-   Sound Information from R.Belmont
-   DSWs corrected by Stephh
 
-TODO :
-
-sprite offset control?
-priorities (see hi-score table during attract mode)
-unknown reads / writes (also KONAMI chip ..?)
-
-WORKING NOTES :
-
-68k interrupts
-lev 1 : 0x64 : 0000 0406 - vblank?
-lev 2 : 0x68 : 0000 06ae - x
-lev 3 : 0x6c : 0000 06b4 - x
-lev 4 : 0x70 : 0000 06ba - x
-lev 5 : 0x74 : 0000 06c0 - x
-lev 6 : 0x78 : 0000 06c6 - x
-lev 7 : 0x7c : 0000 06cc - x
-
-******************************************************************************/
-
-
-/*** README INFORMATION *******************************************************
-
-Super Slam
-(C) 1995 Banpresto
-
-(C) 1995 Banpresto / Toei Animation
-
-PCB: VSEP-26
-CPU: TMP68HC000P16 (68000, 64 pin DIP)
-SND: Z8400B (Z80B, 40 pin DIP), YM2610, YM3016
-OSC: 14.318180 MHz (Near VS920D & 053936), 24.000000 MHz, 32.000 MHz (Both near VS920F & EB26IC66)
-Other Chips:
-            Fujitsu CG10103 145 9520 Z14    (160 Pin PQFP)
-            VS9210 4L06F1056 JAPAN 9525EAI  (176 Pin PQFP)
-            VS920F 4L01F1435 JAPAN 9524EAI  (100 Pin PQFP)
-            VS920E 4L06F1057 JAPAN 9533EAI  (176 pin PQFP)
-            VS9209 4L01F1429 JAPAN 9523EAI  (64 pin PQFP)
-            VS920D 4L04F1689 JAPAN 9524EAI  (160 pin PQFP)
-            KONAMI KS10011-PF 053936 PSAC2 9522 Z02 (80 pin PQFP)
-
-RAM:
-            LGS GM76C28K-10 x 1 (Connected/Near Z80B)
-            LGS GM76C28K-10 x 2 (Connected/Near 053936)
-            SEC KM6264BLS-7 x 2 (Connected/Near VS920D)
-            SEC KM6264BLS-7 x 2 (Connected/Near VS9210)
-            UM61256FK-15 x 2 (Connected/Near VS9210)
-            CY7C195-25PC x 1     -\
-            UM61256FK-15 x 4       > (Connected/Near Fujitsu CG10103 145 9520 Z14)
-            SEC KM6264BLS-7 x 4  -/
-            LGS GM76C28K-10 x 2 (Connected/Near VS920F)
-            LGS GM76C28K-10 x 2 (Connected/Near VS920E)
-            UM61256FK-15 x 2 (Connected/Near 68000 & VS9209)
-
-PALs: (4 total, not dumped, 2 located near 68000, 1 near Z80B, 1 near VS9210)
-
-DIPs: 8 position x 3 (ALL DIPs linked to VS9209)
-
-Info taken from sheet supplied with PCB, no info for SW3.
-
-ROMs: (on ALL ROMs is written only "EB26")
-
-EB26_100.BIN    16M Mask    \
-EB26_101.BIN    16M Mask    |
-EB26IC09.BIN    16M Mask    |  GFX (near VS9210, 053936 & VS920D)
-EB26IC10.BIN    16M Mask    |
-EB26IC12.BIN    16M Mask    /
-EB26IC36.BIN    16M Mask
-EB26IC43.BIN    16M Mask       GFX (Near VS920F & VS920E)
-EB26IC59.BIN    8M Mask        Sound (Near YM2610)
-EB26IC66.BIN    16M Mask       Sound (Near YM2610)
-EB26IC38.BIN    27C1001            Sound Program (Near Z80B)
-EB26IC47.BIN    27C240      \
-EB26IC73.BIN    27C240      /  Main Program
-
-******************************************************************************/
+/*
+ * README INFORMATION
+ *
+ * Super Slam
+ * (C) 1995 Banpresto
+ *
+ * (C) 1995 Banpresto / Toei Animation
+ *
+ * PCB: VSEP-26
+ * CPU: TMP68HC000P16 (68000, 64 pin DIP)
+ * SND: Z8400B (Z80B, 40 pin DIP), YM2610, YM3016
+ * OSC: 14.318180 MHz (Near VS920D & 053936), 24.000000 MHz, 32.000 MHz (Both near VS920F & EB26IC66)
+ * Other Chips:
+ *             Fujitsu CG10103 145 9520 Z14    (160 Pin PQFP)
+ *             VS9210 4L06F1056 JAPAN 9525EAI  (176 Pin PQFP)
+ *             VS920F 4L01F1435 JAPAN 9524EAI  (100 Pin PQFP)
+ *             VS920E 4L06F1057 JAPAN 9533EAI  (176 pin PQFP)
+ *             VS9209 4L01F1429 JAPAN 9523EAI  (64 pin PQFP)
+ *             VS920D 4L04F1689 JAPAN 9524EAI  (160 pin PQFP)
+ *             KONAMI KS10011-PF 053936 PSAC2 9522 Z02 (80 pin PQFP)
+ *
+ * RAM:
+ *             LGS GM76C28K-10 x 1 (Connected/Near Z80B)
+ *             LGS GM76C28K-10 x 2 (Connected/Near 053936)
+ *             SEC KM6264BLS-7 x 2 (Connected/Near VS920D)
+ *             SEC KM6264BLS-7 x 2 (Connected/Near VS9210)
+ *             UM61256FK-15 x 2 (Connected/Near VS9210)
+ *             CY7C195-25PC x 1     -\
+ *             UM61256FK-15 x 4       > (Connected/Near Fujitsu CG10103 145 9520 Z14)
+ *             SEC KM6264BLS-7 x 4  -/
+ *             LGS GM76C28K-10 x 2 (Connected/Near VS920F)
+ *             LGS GM76C28K-10 x 2 (Connected/Near VS920E)
+ *             UM61256FK-15 x 2 (Connected/Near 68000 & VS9209)
+ *
+ * PALs: (4 total, not dumped, 2 located near 68000, 1 near Z80B, 1 near VS9210)
+ *
+ * DIPs: 8 position x 3 (ALL DIPs linked to VS9209)
+ *
+ * Info taken from sheet supplied with PCB, no info for SW3.
+ *
+ * ROMs: (on ALL ROMs is written only "EB26")
+ *
+ * EB26_100.BIN    16M Mask    \
+ * EB26_101.BIN    16M Mask    |
+ * EB26IC09.BIN    16M Mask    |  GFX (near VS9210, 053936 & VS920D)
+ * EB26IC10.BIN    16M Mask    |
+ * EB26IC12.BIN    16M Mask    /
+ * EB26IC36.BIN    16M Mask
+ * EB26IC43.BIN    16M Mask       GFX (Near VS920F & VS920E)
+ * EB26IC59.BIN    8M Mask        Sound (Near YM2610)
+ * EB26IC66.BIN    16M Mask       Sound (Near YM2610)
+ * EB26IC38.BIN    27C1001            Sound Program (Near Z80B)
+ * EB26IC47.BIN    27C240      \
+ * EB26IC73.BIN    27C240      /  Main Program
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -97,8 +97,6 @@ VIDEO_START( suprslam );
 VIDEO_UPDATE( suprslam );
 WRITE16_HANDLER (suprslam_bank_w);
 
-
-/*** SOUND *******************************************************************/
 
 static int pending_command;
 
@@ -127,8 +125,6 @@ static WRITE8_HANDLER( suprslam_sh_bankswitch_w )
 	memory_set_bankptr(1,&RAM[bankaddress]);
 }
 
-/*** MEMORY MAPS *************************************************************/
-
 static ADDRESS_MAP_START( suprslam_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0xfb0000, 0xfb1fff) AM_READ(MRA16_RAM)
@@ -152,7 +148,6 @@ static ADDRESS_MAP_START( suprslam_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xfd0000, 0xfdffff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0xfe0000, 0xfe0fff) AM_WRITE(suprslam_screen_videoram_w) AM_BASE(&suprslam_screen_videoram)
 	AM_RANGE(0xff0000, 0xff1fff) AM_WRITE(suprslam_bg_videoram_w) AM_BASE(&suprslam_bg_videoram)
-//  AM_RANGE(0xff2000, 0xff203f) AM_WRITE(MWA16_RAM) /* ?? */
 	AM_RANGE(0xff8000, 0xff8fff) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_linectrl)
 	AM_RANGE(0xff9000, 0xff9001) AM_WRITE(sound_command_w)
 	AM_RANGE(0xffa000, 0xffafff) AM_WRITE(paletteram16_xGGGGGBBBBBRRRRR_word_w) AM_BASE(&paletteram16)
@@ -189,8 +184,6 @@ static ADDRESS_MAP_START( suprslam_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x0b, 0x0b) AM_WRITE(YM2610_data_port_0_B_w)
 ADDRESS_MAP_END
 
-/*** INPUT PORTS *************************************************************/
-
 INPUT_PORTS_START( suprslam )
 
 	PORT_START      /* IN1 */
@@ -216,10 +209,10 @@ INPUT_PORTS_START( suprslam )
 	PORT_START		/* IN0 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_COIN3 )				// Only in "test mode"
+	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_COIN3 )				/* Only in "test mode" */
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE2 )				// "Test"
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SERVICE2 )				/* "Test" */
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_TILT )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SERVICE1 )
 
@@ -272,8 +265,6 @@ INPUT_PORTS_START( suprslam )
 	PORT_DIPSETTING(      0x0000, DEF_STR( World ) )
 INPUT_PORTS_END
 
-/*** GFX DECODE **************************************************************/
-
 static const gfx_layout suprslam_8x8x4_layout =
 {
 	8,8,
@@ -307,8 +298,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/*** MORE SOUND **************************************************************/
-
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -320,8 +309,6 @@ static struct YM2610interface ym2610_interface =
 	REGION_SOUND1,
 	REGION_SOUND2
 };
-
-/*** MACHINE DRIVER **********************************************************/
 
 static MACHINE_DRIVER_START( suprslam )
 	MDRV_CPU_ADD(M68000, 16000000)
@@ -356,8 +343,6 @@ static MACHINE_DRIVER_START( suprslam )
 	MDRV_SOUND_ROUTE(2, "right", 1.0)
 MACHINE_DRIVER_END
 
-/*** ROM LOADING *************************************************************/
-
 ROM_START( suprslam )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 Code */
 	ROM_LOAD16_WORD_SWAP( "eb26ic47.bin", 0x000000, 0x080000, CRC(8d051fd8) SHA1(1820209306116e5b09cc10a8b3661d232c688b24) )
@@ -386,8 +371,6 @@ ROM_START( suprslam )
 	ROM_LOAD( "eb26ic12.bin", 0x000000, 0x200000, CRC(14561bd7) SHA1(5f69f68a305aba9acb21b844c8aa5b1de60f89ff) )
 	ROM_LOAD( "eb26ic36.bin", 0x200000, 0x200000, CRC(92019d89) SHA1(dbf6f8384341707996e4b9e07a3d4f536cf4905b) )
 ROM_END
-
-/*** GAME DRIVERS ************************************************************/
 
 GAME( 1995, suprslam, 0, suprslam, suprslam, 0, ROT0, "Banpresto / Toei Animation", "Super Slams", GAME_IMPERFECT_GRAPHICS )
 

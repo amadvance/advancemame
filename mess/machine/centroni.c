@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
 /*
-  defines centronics/parallel port printer interface  
-
-  provides a centronics printer simulation (sends output to IO_PRINTER)
-*/
+ * defines centronics/parallel port printer interface
+ *
+ * provides a centronics printer simulation (sends output to IO_PRINTER)
+ */
 #include "includes/centroni.h"
 #include "devices/printer.h"
 
@@ -15,12 +15,16 @@ typedef struct {
 	double time_;
 	void *timer;
 
-	/* These bytes are used in the timer callback. When the timer callback
-	is executed, the control value is updated with the new data. The mask
-	defines the bits that are changing, and the data is the new data */
-	/* The user defined callback in CENTRONICS_CONFIG is called with the 
-	change. This allows systems that have interrupts triggered from the centronics
-	interface to function correctly. e.g. Amstrad NC100 */
+	/*
+	 * These bytes are used in the timer callback. When the timer callback
+	 * is executed, the control value is updated with the new data. The mask
+	 * defines the bits that are changing, and the data is the new data
+	 */
+	/*
+	 * The user defined callback in CENTRONICS_CONFIG is called with the
+	 * change. This allows systems that have interrupts triggered from the centronics
+	 * interface to function correctly. e.g. Amstrad NC100
+	 */
 	/* mask of data to set in timer callback */
 	UINT8 new_control_mask;
 	/* data to set in timer callback */
@@ -48,8 +52,10 @@ void centronics_write_data(int nr, UINT8 data)
 	This->data=data;
 }
 
-/* execute user callback in CENTRONICS_CONFIG when state of control from printer
-has changed */
+/**
+ * Execute user callback in CENTRONICS_CONFIG when state of control from printer
+ * has changed
+ */
 static void centronics_timer_callback(int nr)
 {
 	CENTRONICS *This=cent+nr;

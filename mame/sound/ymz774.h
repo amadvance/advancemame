@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, R. Belmont, MetalliC
-/* Yamaha YMZ774, converted from MAME 0.287 to C. */
+/*
+ * Yamaha YMZ774, converted from MAME 0.287 to C.
+ */
 #ifndef YMZ774_H
 #define YMZ774_H
 #include "sound/custom.h"

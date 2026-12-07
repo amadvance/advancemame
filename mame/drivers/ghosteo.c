@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Tim Schuerewegen, smf
-/* Eolith Ghost hardware: Samsung S3C2410, NAND flash and QS1000 audio. */
+/*
+ * Eolith Ghost hardware: Samsung S3C2410, NAND flash and QS1000 audio.
+ */
 #include "driver.h"
 #include "cpu/arm920t/arm920t.h"
 #include "cpu/i8051/i8051.h"

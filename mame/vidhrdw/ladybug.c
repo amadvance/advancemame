@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -19,24 +15,22 @@ extern void redclash_draw_stars( mame_bitmap *bitmap, UINT8 palette_offset, UINT
 static tilemap *bg_tilemap;
 static tilemap *grid_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Lady Bug has a 32 bytes palette PROM and a 32 bytes sprite color lookup
-  table PROM.
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- inverter -- 220 ohm resistor  -- BLUE
-        -- inverter -- 220 ohm resistor  -- GREEN
-        -- inverter -- 220 ohm resistor  -- RED
-        -- inverter -- 470 ohm resistor  -- BLUE
-        -- unused
-        -- inverter -- 470 ohm resistor  -- GREEN
-        -- unused
-  bit 0 -- inverter -- 470 ohm resistor  -- RED
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Lady Bug has a 32 bytes palette PROM and a 32 bytes sprite color lookup
+ * table PROM.
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- inverter -- 220 ohm resistor  -- BLUE
+ *       -- inverter -- 220 ohm resistor  -- GREEN
+ *       -- inverter -- 220 ohm resistor  -- RED
+ *       -- inverter -- 470 ohm resistor  -- BLUE
+ *       -- unused
+ *       -- inverter -- 470 ohm resistor  -- GREEN
+ *       -- unused
+ * bit 0 -- inverter -- 470 ohm resistor  -- RED
+ */
 PALETTE_INIT( ladybug )
 {
 	int i;
@@ -252,7 +246,6 @@ WRITE8_HANDLER( ladybug_flipscreen_w )
 	}
 }
 
-////////////////////////////////////////////////
 /* All this should probably go somewhere else */
 
 /* Sound comm between CPU's */
@@ -280,8 +273,9 @@ WRITE8_HANDLER( sraider_sound_high_w )
 	sraider_sound_high = data;
 }
 
-/* Protection? */
-
+/**
+ * Protection?
+ */
 READ8_HANDLER( sraider_8005_r )
 {
 	/* This must return X011111X or cpu #1 will hang */
@@ -323,7 +317,6 @@ WRITE8_HANDLER( sraider_misc_w )
 	}
 }
 
-////////////////////////////////////////////////////
 
 static UINT8 gridline[256];
 
@@ -342,12 +335,14 @@ WRITE8_HANDLER( sraider_grid_data_w )
 
 WRITE8_HANDLER( sraider_io_w )
 {
-	// bit7 = flip
-	// bit6 = grid red
-	// bit5 = grid green
-	// bit4 = grid blue
-	// bit3 = enable stars
-	// bit210 = stars speed/dir
+	/*
+	 * bit7 = flip
+	 * bit6 = grid red
+	 * bit5 = grid green
+	 * bit4 = grid blue
+	 * bit3 = enable stars
+	 * bit210 = stars speed/dir
+	 */
 
 	if (flip_screen != (data & 0x80))
 	{
@@ -363,20 +358,22 @@ WRITE8_HANDLER( sraider_io_w )
 	redclash_set_stars_enable((data&0x08)>>3);
 
 	/*
-     * There must be a subtle clocking difference between
-     * Space Raider and the other games using this star generator,
-     * hence the -1 here
-     */
+	 * There must be a subtle clocking difference between
+	 * Space Raider and the other games using this star generator,
+	 * hence the -1 here
+	 */
 
 	redclash_set_stars_speed((data&0x07) - 1);
 }
 
 WRITE8_HANDLER( mrsdyna_io_w )
 {
-	// bit7 = flip
-	// bit6 = grid red
-	// bit5 = grid green
-	// bit4 = grid blue
+	/*
+	 * bit7 = flip
+	 * bit6 = grid red
+	 * bit5 = grid green
+	 * bit4 = grid blue
+	 */
 
 	if (flip_screen != (data & 0x80))
 	{
@@ -463,18 +460,18 @@ static void ladybug_draw_sprites( mame_bitmap *bitmap )
 		while (i > 0)
 		{
 /*
- abccdddd eeeeeeee fffghhhh iiiiiiii
-
- a enable?
- b size (0 = 8x8, 1 = 16x16)
- cc flip
- dddd y offset
- eeeeeeee sprite code (shift right 2 bits for 16x16 sprites)
- fff unknown
- g sprite bank
- hhhh color
- iiiiiiii x position
-*/
+ * abccdddd eeeeeeee fffghhhh iiiiiiii
+ *
+ * a enable?
+ * b size (0 = 8x8, 1 = 16x16)
+ * cc flip
+ * dddd y offset
+ * eeeeeeee sprite code (shift right 2 bits for 16x16 sprites)
+ * fff unknown
+ * g sprite bank
+ * hhhh color
+ * iiiiiiii x position
+ */
 			i -= 4;
 
 			if (spriteram[offs + i] & 0x80)
@@ -526,8 +523,10 @@ VIDEO_EOF( sraider )	/* update starfield position */
 
 VIDEO_UPDATE( sraider )
 {
-	// this part is boilerplate from ladybug, not sure if hardware does this,
-	// since it's not used
+	/*
+	 * this part is boilerplate from ladybug, not sure if hardware does this,
+	 * since it's not used
+	 */
 
 	int offs;
 	int i;
@@ -543,16 +542,16 @@ VIDEO_UPDATE( sraider )
 			tilemap_set_scrollx(bg_tilemap, offs, videoram[32 * sx + sy]);
 	}
 
-	// clear the bg bitmap
+	/* clear the bg bitmap */
 	fillbitmap(bitmap,Machine->pens[0],&Machine->visible_area);
 
-	// draw the stars
+	/* draw the stars */
 	if (flip_screen)
 		redclash_draw_stars(bitmap,32,1,0x27,0xff);
 	else
 		redclash_draw_stars(bitmap,32,1,0x00,0xd8);
 
-	// draw the horizontal gridlines
+	/* draw the horizontal gridlines */
 	tilemap_draw(bitmap, &Machine->visible_area, grid_tilemap, 0, flip_screen);
 	for(i=0;i<256;i++)
 	{
@@ -565,23 +564,23 @@ VIDEO_UPDATE( sraider )
 		}
 	}
 
-	// now the chars
+	/* now the chars */
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, flip_screen);
 
-	// now the sprites
+	/* now the sprites */
 	ladybug_draw_sprites(bitmap);
 
 }
 
 VIDEO_UPDATE( mrsdyna )
 {
-	// clear the bg bitmap
+	/* clear the bg bitmap */
 	fillbitmap(bitmap,Machine->pens[0],&Machine->visible_area);
 
-	// now the chars
+	/* now the chars */
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, flip_screen);
 
-	// now the sprites
+	/* now the sprites */
 	ladybug_draw_sprites(bitmap);
 
 }

@@ -27,33 +27,33 @@ extern int m68k_ICount;
 
 struct m68k_memory_interface
 {
-	offs_t		opcode_xor;						// Address Calculation
-	UINT8		(*read8)(offs_t);				// Normal read 8 bit
-	UINT16	(*read16)(offs_t);				// Normal read 16 bit
-	UINT32	(*read32)(offs_t);				// Normal read 32 bit
-	void		(*write8)(offs_t, UINT8);		// Write 8 bit
-	void		(*write16)(offs_t, UINT16);	// Write 16 bit
-	void		(*write32)(offs_t, UINT32);	// Write 32 bit
-	void		(*changepc)(offs_t);			// Change PC
+	offs_t		opcode_xor;						/* Address Calculation */
+	UINT8		(*read8)(offs_t);				/* Normal read 8 bit */
+	UINT16	(*read16)(offs_t);				/* Normal read 16 bit */
+	UINT32	(*read32)(offs_t);				/* Normal read 32 bit */
+	void		(*write8)(offs_t, UINT8);		/* Write 8 bit */
+	void		(*write16)(offs_t, UINT16);	/* Write 16 bit */
+	void		(*write32)(offs_t, UINT32);	/* Write 32 bit */
+	void		(*changepc)(offs_t);			/* Change PC */
 
-    // For Encrypted Stuff
+    /* For Encrypted Stuff */
 
-	UINT8		(*read8pc)(offs_t);				// PC Relative read 8 bit
-	UINT16	(*read16pc)(offs_t);			// PC Relative read 16 bit
-	UINT32	(*read32pc)(offs_t);			// PC Relative read 32 bit
+	UINT8		(*read8pc)(offs_t);				/* PC Relative read 8 bit */
+	UINT16	(*read16pc)(offs_t);			/* PC Relative read 16 bit */
+	UINT32	(*read32pc)(offs_t);			/* PC Relative read 32 bit */
 
-	UINT16	(*read16d)(offs_t);				// Direct read 16 bit
-	UINT32	(*read32d)(offs_t);				// Direct read 32 bit
+	UINT16	(*read16d)(offs_t);				/* Direct read 16 bit */
+	UINT32	(*read32d)(offs_t);				/* Direct read 32 bit */
 };
 
 struct m68k_encryption_interface
 {
-	UINT8		(*read8pc)(offs_t);				// PC Relative read 8 bit
-	UINT16	(*read16pc)(offs_t);			// PC Relative read 16 bit
-	UINT32	(*read32pc)(offs_t);			// PC Relative read 32 bit
+	UINT8		(*read8pc)(offs_t);				/* PC Relative read 8 bit */
+	UINT16	(*read16pc)(offs_t);			/* PC Relative read 16 bit */
+	UINT32	(*read32pc)(offs_t);			/* PC Relative read 32 bit */
 
-	UINT16	(*read16d)(offs_t);				// Direct read 16 bit
-	UINT32	(*read32d)(offs_t);				// Direct read 32 bit
+	UINT16	(*read16d)(offs_t);				/* Direct read 16 bit */
+	UINT32	(*read32d)(offs_t);				/* Direct read 32 bit */
 };
 
 /* The MAME API for MC68000 */
@@ -72,9 +72,6 @@ struct m68k_encryption_interface
 void m68000_get_info(UINT32 state, union cpuinfo *info);
 extern void m68000_memory_interface_set(int Entry,void * memory_routine);
 
-/****************************************************************************
- * M68008 section
- ****************************************************************************/
 #if HAS_M68008
 #define MC68008_IRQ_1					MC68000_IRQ_1
 #define MC68008_IRQ_2					MC68000_IRQ_2
@@ -89,9 +86,6 @@ extern void m68000_memory_interface_set(int Entry,void * memory_routine);
 void m68008_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
-/****************************************************************************
- * M68010 section
- ****************************************************************************/
 #if HAS_M68010
 #define MC68010_IRQ_1					MC68000_IRQ_1
 #define MC68010_IRQ_2					MC68000_IRQ_2
@@ -106,9 +100,6 @@ void m68008_get_info(UINT32 state, union cpuinfo *info);
 void m68010_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
-/****************************************************************************
- * M68EC020 section
- ****************************************************************************/
 #if HAS_M68EC020
 #define MC68EC020_IRQ_1					MC68000_IRQ_1
 #define MC68EC020_IRQ_2					MC68000_IRQ_2
@@ -123,9 +114,6 @@ void m68010_get_info(UINT32 state, union cpuinfo *info);
 void m68ec020_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
-/****************************************************************************
- * M68020 section
- ****************************************************************************/
 #if HAS_M68020
 #define MC68020_IRQ_1					MC68000_IRQ_1
 #define MC68020_IRQ_2					MC68000_IRQ_2
@@ -140,9 +128,6 @@ void m68ec020_get_info(UINT32 state, union cpuinfo *info);
 void m68020_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
-/****************************************************************************
- * M68040 section
- ****************************************************************************/
 #if HAS_M68040
 #define MC68040_IRQ_1					MC68000_IRQ_1
 #define MC68040_IRQ_2					MC68000_IRQ_2
@@ -157,7 +142,7 @@ void m68020_get_info(UINT32 state, union cpuinfo *info);
 void m68040_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
-// C Core header
+/* C Core header */
 #include "m68kmame.h"
 
 #endif /* M68000__HEADER */

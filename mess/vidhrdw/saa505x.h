@@ -1,15 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder, Nigel Barnes
 
-/************************************************************************
-	saa505x
-
-	MESS Driver By:
-
- 	Gordon Jefferyes
- 	mess_bbc@gjeffery.dircon.co.uk
-
- ************************************************************************/
+/*
+ * saa505x
+ *
+ * MESS Driver By:
+ *
+ * Gordon Jefferyes
+ * mess_bbc@gjeffery.dircon.co.uk
+ */
 
 
 struct saa505x_interface

@@ -1,61 +1,58 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Couriersud
-/***************************************************************************
-
-Gyruss memory map (preliminary)
-
-Main processor memory map.
-0000-5fff ROM (6000-7fff diagnostics)
-8000-83ff Color RAM
-8400-87ff Video RAM
-9000-a7ff RAM
-a000-a17f \ sprites
-a200-a27f /
-
-memory mapped ports:
-
-read:
-c080      IN0
-c0a0      IN1
-c0c0      IN2
-c0e0      DSW0
-c000      DSW1
-c100      DSW2
-
-write:
-a000-a1ff  Odd frame spriteram
-a200-a3ff  Even frame spriteram
-a700       Frame odd or even?
-a701       Semaphore system:  tells 6809 to draw queued sprites
-a702       Semaphore system:  tells 6809 to queue sprites
-c000       watchdog reset
-c080       trigger interrupt on audio CPU
-c100       command for the audio CPU
-c180       interrupt enable
-c185       flip screen
-
-interrupts:
-standard NMI at 0x66
-
-
-SOUND BOARD:
-0000-3fff  Audio ROM (4000-5fff diagnostics)
-6000-63ff  Audio RAM
-8000       Read Sound Command
-
-I/O:
-
-Gyruss has 5 PSGs:
-1)  Control: 0x00    Read: 0x01    Write: 0x02
-2)  Control: 0x04    Read: 0x05    Write: 0x06
-3)  Control: 0x08    Read: 0x09    Write: 0x0a
-4)  Control: 0x0c    Read: 0x0d    Write: 0x0e
-5)  Control: 0x10    Read: 0x11    Write: 0x12
-
-and 1 SFX channel controlled by an 8039:
-1)  SoundOn: 0x14    SoundData: 0x18
-
-***************************************************************************/
+/*
+ * Gyruss memory map (preliminary)
+ *
+ * Main processor memory map.
+ * 0000-5fff ROM (6000-7fff diagnostics)
+ * 8000-83ff Color RAM
+ * 8400-87ff Video RAM
+ * 9000-a7ff RAM
+ * a000-a17f \ sprites
+ * a200-a27f /
+ *
+ * memory mapped ports:
+ *
+ * read:
+ * c080      IN0
+ * c0a0      IN1
+ * c0c0      IN2
+ * c0e0      DSW0
+ * c000      DSW1
+ * c100      DSW2
+ *
+ * write:
+ * a000-a1ff  Odd frame spriteram
+ * a200-a3ff  Even frame spriteram
+ * a700       Frame odd or even?
+ * a701       Semaphore system:  tells 6809 to draw queued sprites
+ * a702       Semaphore system:  tells 6809 to queue sprites
+ * c000       watchdog reset
+ * c080       trigger interrupt on audio CPU
+ * c100       command for the audio CPU
+ * c180       interrupt enable
+ * c185       flip screen
+ *
+ * interrupts:
+ * standard NMI at 0x66
+ *
+ * SOUND BOARD:
+ * 0000-3fff  Audio ROM (4000-5fff diagnostics)
+ * 6000-63ff  Audio RAM
+ * 8000       Read Sound Command
+ *
+ * I/O:
+ *
+ * Gyruss has 5 PSGs:
+ * 1)  Control: 0x00    Read: 0x01    Write: 0x02
+ * 2)  Control: 0x04    Read: 0x05    Write: 0x06
+ * 3)  Control: 0x08    Read: 0x09    Write: 0x0a
+ * 4)  Control: 0x0c    Read: 0x0d    Write: 0x0e
+ * 5)  Control: 0x10    Read: 0x11    Write: 0x12
+ *
+ * and 1 SFX channel controlled by an 8039:
+ * 1)  SoundOn: 0x14    SoundData: 0x18
+ */
 
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
@@ -284,8 +281,10 @@ GYRUSS_COMMON
 	/* other bits probably unused */
 INPUT_PORTS_END
 
-/* This is identical to gyruss except for the bonus that has different
-   values */
+/*
+ * This is identical to gyruss except for the bonus that has different
+ * values
+ */
 INPUT_PORTS_START( gyrussce )
 GYRUSS_COMMON
 
@@ -459,12 +458,6 @@ static MACHINE_DRIVER_START( gyruss )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( gyruss )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

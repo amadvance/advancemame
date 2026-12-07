@@ -1,23 +1,21 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina, Pierpaolo Prazzoli
-/***************************************************************************
-
-  - BG layer 32x128 , 8x8 tiles 4bpp , 2 palettes  (2nd is black )
-  - TXT layer 32x32 , 8x8 tiles 4bpp , 2 palettes (2nd is black)
-  - Sprites 16x16 3bpp, 8 palettes (0-3 are black)
-
-  'Special' effects :
-
-  - spotlight - gfx(BG+Sprites) outside spotlight is using black pals
-                spotlight masks are taken from ROM pr8
-                simulated using bitmaps and custom clipping rect
-
-  - lightning - BG color change (darkening ?) - simple analog circ.
-                            simulated by additional palette
-
-In debug build press 'w' for spotlight and 'e' for lightning
-
-***************************************************************************/
+/*
+ *   - BG layer 32x128 , 8x8 tiles 4bpp , 2 palettes  (2nd is black )
+ *   - TXT layer 32x32 , 8x8 tiles 4bpp , 2 palettes (2nd is black)
+ *   - Sprites 16x16 3bpp, 8 palettes (0-3 are black)
+ *
+ *   'Special' effects :
+ *
+ *   - spotlight - gfx(BG+Sprites) outside spotlight is using black pals
+ *                 spotlight masks are taken from ROM pr8
+ *                 simulated using bitmaps and custom clipping rect
+ *
+ *   - lightning - BG color change (darkening ?) - simple analog circ.
+ *                             simulated by additional palette
+ *
+ * In debug build press 'w' for spotlight and 'e' for lightning
+ */
 #include "driver.h"
 
 static int pitnrun_h_heed;
@@ -158,7 +156,7 @@ PALETTE_INIT (pitnrun)
 		palette_set_color(i,r,g,b);
 	}
 
-	/* fake bg palette for lightning effect*/
+	/* fake bg palette for lightning effect */
 	for(i=2*16;i<2*16+16;i++)
 	{
 		bit0 = (color_prom[i] >> 0) & 0x01;

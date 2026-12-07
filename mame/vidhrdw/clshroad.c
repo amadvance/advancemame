@@ -1,36 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -= Clash Road =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-    [ 2 Horizontally Scrolling Layers ]
-
-        Size :  512 x 256
-        Tiles:  16 x 16 x 4.
-
-        These 2 layers share the same graphics and X scroll value.
-        The tile codes are stuffed together in memory too: first one
-        layer's row, then the other's (and so on for all the rows).
-
-    [ 1 Fixed Layer ]
-
-        Size :  (256 + 32) x 256
-        Tiles:  8 x 8 x 4.
-
-        This is like a 32x32 tilemap, but the top and bottom rows (that
-        fall outside the visible area) are used to widen the tilemap
-        horizontally, adding 2 vertical columns both sides.
-
-        The result is a 36x28 visible tilemap.
-
-    [ 64? sprites ]
-
-        Sprites are 16 x 16 x 4.
-
-***************************************************************************/
+/*
+ *                         -= Clash Road =-
+ *
+ *                 driver by   Luca Elia (l.elia@tin.it)
+ *
+ * [ 2 Horizontally Scrolling Layers ]
+ *
+ *     Size :  512 x 256
+ *     Tiles:  16 x 16 x 4.
+ *
+ *     These 2 layers share the same graphics and X scroll value.
+ *     The tile codes are stuffed together in memory too: first one
+ *     layer's row, then the other's (and so on for all the rows).
+ *
+ * [ 1 Fixed Layer ]
+ *
+ *     Size :  (256 + 32) x 256
+ *     Tiles:  8 x 8 x 4.
+ *
+ *     This is like a 32x32 tilemap, but the top and bottom rows (that
+ *     fall outside the visible area) are used to widen the tilemap
+ *     horizontally, adding 2 vertical columns both sides.
+ *
+ *     The result is a 36x28 visible tilemap.
+ *
+ * [ 64? sprites ]
+ *
+ *     Sprites are 16 x 16 x 4.
+ */
 
 #include "driver.h"
 
@@ -109,26 +107,17 @@ PALETTE_INIT( firebatl )
 
 
 
-/***************************************************************************
-
-                        Callbacks for the TileMap code
-
-***************************************************************************/
-
-/***************************************************************************
-
-                          Layers 0 Tiles Format
-
-Offset:
-
-    00-3f:  Even bytes: Codes   Odd bytes: Colors   <- Layer B First Row
-    40-7f:  Even bytes: Codes   Odd bytes: Colors   <- Layer A First Row
-    ..                                      <- 2nd Row
-    ..                                      <- 3rd Row
-    etc.
-
-***************************************************************************/
-
+/**
+ *                           Layers 0 Tiles Format
+ *
+ * Offset:
+ *
+ *     00-3f:  Even bytes: Codes   Odd bytes: Colors   <- Layer B First Row
+ *     40-7f:  Even bytes: Codes   Odd bytes: Colors   <- Layer A First Row
+ *     ..                                      <- 2nd Row
+ *     ..                                      <- 3rd Row
+ *     etc.
+ */
 static void get_tile_info_0a( int tile_index )
 {
 	UINT8 code;
@@ -165,38 +154,40 @@ WRITE8_HANDLER( clshroad_vram_0_w )
 	}
 }
 
-/***************************************************************************
+/*
+ *                           Layer 1 Tiles Format
+ *
+ * Offset:
+ *
+ *     000-3ff     Code
+ *     400-7ff     7654----    Code (High bits)
+ *                 ----3210    Color
+ *
+ *     This is like a 32x32 tilemap, but the top and bottom rows (that
+ *     fall outside the visible area) are used to widen the tilemap
+ *     horizontally, adding 2 vertical columns both sides.
+ *
+ *     The result is a 36x28 visible tilemap.
+ */
 
-                          Layer 1 Tiles Format
-
-Offset:
-
-    000-3ff     Code
-    400-7ff     7654----    Code (High bits)
-                ----3210    Color
-
-    This is like a 32x32 tilemap, but the top and bottom rows (that
-    fall outside the visible area) are used to widen the tilemap
-    horizontally, adding 2 vertical columns both sides.
-
-    The result is a 36x28 visible tilemap.
-
-***************************************************************************/
-
-/* logical (col,row) -> memory offset */
+/**
+ * Logical (col,row) -> memory offset
+ */
 static UINT32 tilemap_scan_rows_extra( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
 {
-	// The leftmost columns come from the bottom rows
+	/* The leftmost columns come from the bottom rows */
 	if (col <= 0x01)	return row + (col + 0x1e) * 0x20;
-	// The rightmost columns come from the top rows
+	/* The rightmost columns come from the top rows */
 	if (col >= 0x22)	return row + (col - 0x22) * 0x20;
 
-	// These are not visible, but *must* be mapped to other tiles than
-	// those used by the leftmost and rightmost columns (tilemap "bug"?)
+	/*
+	 * These are not visible, but *must* be mapped to other tiles than
+	 * those used by the leftmost and rightmost columns (tilemap "bug"?)
+	 */
 	if (row <= 0x01)	return 0;
 	if (row >= 0x1e)	return 0;
 
-	// "normal" layout for the rest.
+	/* "normal" layout for the rest. */
 	return (col-2) + row * 0x20;
 }
 
@@ -291,35 +282,32 @@ VIDEO_START( clshroad )
 }
 
 
-/***************************************************************************
-
-                                Sprites Drawing
-
-Offset:     Format:     Value:
-
-    0
-
-    1                   Y (Bottom-up)
-
-    2       765432--
-            ------10    Code (high bits)
-
-    3       76------
-            --543210    Code (low bits)
-
-    4
-
-    5                   X (low bits)
-
-    6                   X (High bits)
-
-    7       7654----
-            ----3210    Color
-
-- Sprite flipping ?
-
-***************************************************************************/
-
+/**
+ *                                 Sprites Drawing
+ *
+ * Offset:     Format:     Value:
+ *
+ *     0
+ *
+ *     1                   Y (Bottom-up)
+ *
+ *     2       765432--
+ *             ------10    Code (high bits)
+ *
+ *     3       76------
+ *             --543210    Code (low bits)
+ *
+ *     4
+ *
+ *     5                   X (low bits)
+ *
+ *     6                   X (High bits)
+ *
+ *     7       7654----
+ *             ----3210    Color
+ *
+ * - Sprite flipping ?
+ */
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int i;
@@ -352,14 +340,6 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 }
 
 
-/***************************************************************************
-
-
-                                Screen Drawing
-
-
-***************************************************************************/
-
 VIDEO_UPDATE( clshroad )
 {
 	int scrollx  = clshroad_vregs[ 0 ] + (clshroad_vregs[ 1 ] << 8);
@@ -368,7 +348,7 @@ VIDEO_UPDATE( clshroad )
 	tilemap_set_scrollx(tilemap_0a, 0, scrollx);
 	tilemap_set_scrollx(tilemap_0b, 0, scrollx);
 
-	tilemap_draw(bitmap,cliprect,tilemap_0a,0,0);	// Opaque
+	tilemap_draw(bitmap,cliprect,tilemap_0a,0,0);	/* Opaque */
 	tilemap_draw(bitmap,cliprect,tilemap_0b,0,0);
 	draw_sprites(bitmap,cliprect);
 	tilemap_draw(bitmap,cliprect,tilemap_1,0,0);

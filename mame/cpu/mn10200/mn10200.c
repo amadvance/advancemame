@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, R. Belmont, hap
 
-/* Panasonic MN10200 CPU and its on-chip interrupt controller, timers and ports. */
+/*
+ * Panasonic MN10200 CPU and its on-chip interrupt controller, timers and ports.
+ */
 
 #include <stdio.h>
 #include <string.h>
@@ -371,7 +373,9 @@ static void refresh_all_timers(void)
 }
 
 
-/* A pending, masked timer can sleep if no downstream counter needs its ticks. */
+/**
+ * A pending, masked timer can sleep if no downstream counter needs its ticks.
+ */
 static int timer_unseen(int tmr)
 {
 	int g = 1 + (tmr >> 2), bit = 1 << (tmr & 3), next = tmr + 1;

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	coco_cas.h
-
-	Format code for CoCo CAS (*.cas) files
-
-*********************************************************************/
+/*
+ * Format code for CoCo CAS (*.cas) files
+ */
 
 #ifndef COCO_CAS_H
 #define COCO_CAS_H

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria,Aaron Giles
-/*********************************************************************
-
-    romload.h
-
-    ROM loading functions.
-
-*********************************************************************/
+/*
+ * ROM loading functions.
+ */
 
 #ifndef __ROMLOAD_H__
 #define __ROMLOAD_H__
@@ -15,11 +11,6 @@
 
 
 
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
-
-/* ----- per-entry constants ----- */
 #define ROMENTRYTYPE_REGION			1					/* this entry marks the start of a region */
 #define ROMENTRYTYPE_END			2					/* this entry marks the end of a region */
 #define ROMENTRYTYPE_RELOAD			3					/* this entry reloads the previous ROM */
@@ -34,7 +25,6 @@
 
 
 
-/* ----- per-region constants ----- */
 #define ROMREGION_WIDTHMASK			0x00000003			/* native width of region, as power of 2 */
 #define		ROMREGION_8BIT			0x00000000			/*    (non-CPU regions only) */
 #define		ROMREGION_16BIT			0x00000001
@@ -71,7 +61,6 @@
 #define		ROMREGION_DATATYPEDISK	0x00010000
 
 
-/* ----- per-ROM constants ----- */
 #define DISK_READONLYMASK			0x00000400			/* is the disk read-only? */
 #define		DISK_READWRITE			0x00000000
 #define		DISK_READONLY			0x00000400
@@ -114,10 +103,6 @@
 #define ROM_INHERITEDFLAGS			(ROM_GROUPMASK | ROM_SKIPMASK | ROM_REVERSEMASK | ROM_BITWIDTHMASK | ROM_BITSHIFTMASK | ROM_BIOSFLAGSMASK)
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 typedef struct _rom_entry rom_entry;
 struct _rom_entry
@@ -162,11 +147,6 @@ struct _rom_load_data
 
 
 
-/***************************************************************************
-    MACROS
-***************************************************************************/
-
-/* ----- per-entry macros ----- */
 #define ROMENTRY_REGION				((const char *)ROMENTRYTYPE_REGION)
 #define ROMENTRY_END				((const char *)ROMENTRYTYPE_END)
 #define ROMENTRY_RELOAD				((const char *)ROMENTRYTYPE_RELOAD)
@@ -196,7 +176,6 @@ struct _rom_load_data
 #define BIOSENTRY_ISEND(b)			((b)->_name == NULL)
 
 
-/* ----- per-region macros ----- */
 #define ROMREGION_GETTYPE(r)		((UINT32)(FPTR)(r)->_hashdata)
 #define ROMREGION_GETLENGTH(r)		((r)->_length)
 #define ROMREGION_GETFLAGS(r)		((r)->_flags)
@@ -213,7 +192,6 @@ struct _rom_load_data
 #define ROMREGION_ISDISKDATA(r)		(ROMREGION_GETDATATYPE(r) == ROMREGION_DATATYPEDISK)
 
 
-/* ----- per-ROM macros ----- */
 #define ROM_GETNAME(r)				((r)->_name)
 #define ROM_SAFEGETNAME(r)			(ROMENTRY_ISFILL(r) ? "fill" : ROMENTRY_ISCOPY(r) ? "copy" : ROMENTRY_ISBIOS_DEFAULT(r) ? "default_bios" : ROMENTRY_ISREGION(r) ? "region" : ROMENTRY_ISEND(r) ? "end" : ROM_GETNAME(r))
 #define ROM_GETOFFSET(r)			((r)->_offset)
@@ -232,19 +210,16 @@ struct _rom_load_data
 #define ROM_NOGOODDUMP(r)			(hash_data_has_info((r)->_hashdata, HASH_INFO_NO_DUMP))
 
 
-/* ----- per-disk macros ----- */
 #define DISK_GETINDEX(r)			((r)->_offset)
 #define DISK_ISREADONLY(r)			((ROM_GETFLAGS(r) & DISK_READONLYMASK) == DISK_READONLY)
 
 
-/* ----- start/stop macros ----- */
 #define ROM_START(name)								static const rom_entry rom_##name[] = {
 #define ROM_END										{ ROMENTRY_END, 0, 0, 0, NULL } };
 #define SYSTEM_BIOS_START(name)						static const bios_entry system_bios_##name[] = {
 #define SYSTEM_BIOS_END								{ 0, NULL } };
 
 
-/* ----- ROM region macros ----- */
 #define ROM_REGION(length,type,flags)				{ ROMENTRY_REGION, 0, length, flags, (const char*)type },
 #define ROM_REGION16_LE(length,type,flags)			ROM_REGION(length, type, (flags) | ROMREGION_16BIT | ROMREGION_LE)
 #define ROM_REGION16_BE(length,type,flags)			ROM_REGION(length, type, (flags) | ROMREGION_16BIT | ROMREGION_BE)
@@ -254,7 +229,6 @@ struct _rom_load_data
 #define ROM_REGION64_BE(length,type,flags)			ROM_REGION(length, type, (flags) | ROMREGION_64BIT | ROMREGION_BE)
 
 
-/* ----- core ROM loading macros ----- */
 #define ROMMD5_LOAD(name,offset,length,hash,flags)	{ name, offset, length, flags, hash },
 #define ROMX_LOAD(name,offset,length,hash,flags)	{ name, offset, length, flags, hash },
 #define ROM_LOAD(name,offset,length,hash)			ROMX_LOAD(name, offset, length, hash, 0)
@@ -266,7 +240,6 @@ struct _rom_load_data
 #define ROM_COPY(rgn,srcoffset,offset,length)		ROMX_LOAD(ROMENTRY_COPY, offset, length, (const char*)srcoffset, (rgn) << 24)
 
 
-/* ----- specialized loading macros ----- */
 #define ROM_LOAD_NIB_HIGH(name,offset,length,hash)	ROMX_LOAD(name, offset, length, hash, ROM_NIBBLE | ROM_SHIFT_NIBBLE_HI)
 #define ROM_LOAD_NIB_LOW(name,offset,length,hash)	ROMX_LOAD(name, offset, length, hash, ROM_NIBBLE | ROM_SHIFT_NIBBLE_LO)
 #define ROM_LOAD16_BYTE(name,offset,length,hash)	ROMX_LOAD(name, offset, length, hash, ROM_SKIP(1))
@@ -281,14 +254,15 @@ struct _rom_load_data
 #define ROM_LOAD64_WORD_SWAP(name,offset,length,hash)   ROMX_LOAD(name, offset, length, hash, ROM_GROUPWORD | ROM_REVERSE | ROM_SKIP(6))
 #define ROM_LOAD64_DWORD_SWAP(name,offset,length,hash)  ROMX_LOAD(name, offset, length, hash, ROM_GROUPDWORD | ROM_REVERSE | ROM_SKIP(4))
 
-/* ----- system BIOS macros ----- */
 #define SYSTEM_BIOS_ADD(value,name,description)		{ (int)value, (const char*)name, (const char*)description },
 #define BIOS_DEFAULT								"default"
 #define ROM_BIOS_DEFAULT(name)						{ ROMENTRY_BIOS_DEFAULT, 0, 0, 0, (name) },
 #define ROM_GETDEFAULTBIOS(r)						((r)->_hashdata)
 
-/* The archive prefix and file form one BIOS_LOAD/BIOSX_LOAD declaration. The prefix
-   never carries over to another ROM_LOAD; continuations/reloads share the file. */
+/*
+ * The archive prefix and file form one BIOS_LOAD/BIOSX_LOAD declaration. The prefix
+ * never carries over to another ROM_LOAD; continuations/reloads share the file.
+ */
 #define BIOS_LOAD(archive,name,offset,length,hash) \
 	BIOSX_LOAD(archive, name, offset, length, hash, 0)
 #define BIOSX_LOAD(archive,name,offset,length,hash,flags) \
@@ -298,13 +272,11 @@ struct _rom_load_data
 
 
 
-/* ----- disk loading macros ----- */
 #define DISK_REGION(type)							ROM_REGION(1, type, ROMREGION_DATATYPEDISK)
 #define DISK_IMAGE(name,idx,hash)					ROMMD5_LOAD(name, idx, 0, hash, DISK_READWRITE)
 #define DISK_IMAGE_READONLY(name,idx,hash)			ROMMD5_LOAD(name, idx, 0, hash, DISK_READONLY)
 
 
-/* ----- hash macros ----- */
 #define CRC(x)										"c:" #x "#"
 #define SHA1(x)										"s:" #x "#"
 #define MD5(x)										"m:" #x "#"
@@ -312,10 +284,6 @@ struct _rom_load_data
 #define BAD_DUMP									"$BD$"
 
 
-
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
 
 /* disk handling */
 chd_file *get_disk_handle(int diskindex);

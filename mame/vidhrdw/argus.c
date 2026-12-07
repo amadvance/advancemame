@@ -1,120 +1,100 @@
 // license:BSD-3-Clause
 // copyright-holders:Yochizo
-/***************************************************************************
-
-Functions to emulate the video hardware of the machine.
-
-
-BG RAM format [Argus and Butasan]
------------------------------------------------------------------------------
- +0         +1
- xxxx xxxx  ---- ---- = 1st - 8th bits of tile number
- ---- ----  xx-- ---- = 9th and 10th bit of tile number
- ---- ----  --x- ---- = flip y
- ---- ----  ---x ---- = flip x
- ---- ----  ---- xxxx = color
-
-BG RAM format [Valtric]
------------------------------------------------------------------------------
- +0         +1
- xxxx xxxx  ---- ---- = 1st - 8th bits of tile number
- ---- ----  xx-- ---- = 9th and 10th bit of tile number
- ---- ----  --x- ---- = 11th bit of tile number
- ---- ----  ---- xxxx = color
-
-
-Text RAM format [Argus, Valtric and Butasan]
------------------------------------------------------------------------------
- +0         +1
- xxxx xxxx  ---- ---- = low bits of tile number
- ---- ----  xx-- ---- = high bits of tile number
- ---- ----  --x- ---- = flip y
- ---- ----  ---x ---- = flip x
- ---- ----  ---- xxxx = color
-
-
-Sprite RAM format [Argus]
------------------------------------------------------------------------------
- +11        +12        +13        +14        +15
- xxxx xxxx  ---- ----  ---- ----  ---- ----  ---- ---- = sprite y
- ---- ----  xxxx xxxx  ---- ----  ---- ----  ---- ---- = low bits of sprite x
- ---- ----  ---- ----  xx-- ----  ---- ----  ---- ---- = high bits of tile number
- ---- ----  ---- ----  --x- ----  ---- ----  ---- ---- = flip y
- ---- ----  ---- ----  ---x ----  ---- ----  ---- ---- = flip x
- ---- ----  ---- ----  ---- --x-  ---- ----  ---- ---- = high bit of sprite y
- ---- ----  ---- ----  ---- ---x  ---- ----  ---- ---- = high bit of sprite x
- ---- ----  ---- ----  ---- ----  xxxx xxxx  ---- ---- = low bits of tile number
- ---- ----  ---- ----  ---- ----  ---- ----  ---- x--- = BG1 / sprite priority (Argus only)
- ---- ----  ---- ----  ---- ----  ---- ----  ---- -xxx = color
-
-Sprite RAM format [Valtric]
------------------------------------------------------------------------------
- +11        +12        +13        +14        +15
- xxxx xxxx  ---- ----  ---- ----  ---- ----  ---- ---- = sprite y
- ---- ----  xxxx xxxx  ---- ----  ---- ----  ---- ---- = low bits of sprite x
- ---- ----  ---- ----  xx-- ----  ---- ----  ---- ---- = high bits of tile number
- ---- ----  ---- ----  --x- ----  ---- ----  ---- ---- = flip y
- ---- ----  ---- ----  ---x ----  ---- ----  ---- ---- = flip x
- ---- ----  ---- ----  ---- --x-  ---- ----  ---- ---- = high bit of sprite y
- ---- ----  ---- ----  ---- ---x  ---- ----  ---- ---- = high bit of sprite x
- ---- ----  ---- ----  ---- ----  xxxx xxxx  ---- ---- = low bits of tile number
- ---- ----  ---- ----  ---- ----  ---- ----  ---- xxxx = color
-
-Sprite RAM format [Butasan]
------------------------------------------------------------------------------
- +8         +9         +10        +11        +12
- ---- -x--  ---- ----  ---- ----  ---- ----  ---- ---- = flip y
- ---- ---x  ---- ----  ---- ----  ---- ----  ---- ---- = flip x
- ---- ----  ---- xxxx  ---- ----  ---- ----  ---- ---- = color ($00 - $0B)
- ---- ----  ---- ----  xxxx xxxx  ---- ----  ---- ---- = low bits of sprite x
- ---- ----  ---- ----  ---- ----  ---- ---x  ---- ---- = top bit of sprite x
- ---- ----  ---- ----  ---- ----  ---- ----  xxxx xxxx = low bits of sprite y
- +13        +14        +15
- ---- ---x  ---- ----  ---- ---- = top bit of sprite y
- ---- ----  xxxx xxxx  ---- ---- = low bits of tile number
- ---- ----  ---- ----  ---- xxxx = top bits of tile number
-
-(*) Sprite size is defined by its offset.
-    $F000 - $F0FF : 16x32    $F100 - $F2FF : 16x16
-    $F300 - $F3FF : 16x32    $F400 - $F57F : 16x16
-    $F580 - $F61F : 32x32    $F620 - $F67F : 64x64
-
-
-Scroll RAM of X and Y coordinates [Argus, Valtric and Butasan]
------------------------------------------------------------------------------
- +0         +1
- xxxx xxxx  ---- ---- = scroll value
- ---- ----  ---- ---x = top bit of scroll value
-
-
-Video effect RAM ( $C30C )
------------------------------------------------------------------------------
- +0
- ---- ---x  = BG enable bit
- ---- --x-  = gray scale effect or tile bank select.
-
-
-Flip screen controller
------------------------------------------------------------------------------
- +0
- x--- ----  = flip screen
-
-
-BG0 palette intensity ( $C47F, $C4FF )
------------------------------------------------------------------------------
- +0 (c47f)  +1 (c4ff)
- xxxx ----  ---- ---- = red intensity
- ---- xxxx  ---- ---- = green intensity
- ---- ----  xxxx ---- = blue intensity
-
-
-(*) Things which are not emulated.
- - Color $000 - 00f, $01e, $02e ... are half transparent color.
- - Maybe, BG0 scroll value of Valtric is used for mosaic effect.
- - Sprite priority bit may be present in Butasan. But I don't know
-   what is happened when it is set.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ *
+ * BG RAM format [Argus and Butasan]
+ *  +0         +1
+ *  xxxx xxxx  ---- ---- = 1st - 8th bits of tile number
+ *  ---- ----  xx-- ---- = 9th and 10th bit of tile number
+ *  ---- ----  --x- ---- = flip y
+ *  ---- ----  ---x ---- = flip x
+ *  ---- ----  ---- xxxx = color
+ *
+ * BG RAM format [Valtric]
+ *  +0         +1
+ *  xxxx xxxx  ---- ---- = 1st - 8th bits of tile number
+ *  ---- ----  xx-- ---- = 9th and 10th bit of tile number
+ *  ---- ----  --x- ---- = 11th bit of tile number
+ *  ---- ----  ---- xxxx = color
+ *
+ * Text RAM format [Argus, Valtric and Butasan]
+ *  +0         +1
+ *  xxxx xxxx  ---- ---- = low bits of tile number
+ *  ---- ----  xx-- ---- = high bits of tile number
+ *  ---- ----  --x- ---- = flip y
+ *  ---- ----  ---x ---- = flip x
+ *  ---- ----  ---- xxxx = color
+ *
+ * Sprite RAM format [Argus]
+ *  +11        +12        +13        +14        +15
+ *  xxxx xxxx  ---- ----  ---- ----  ---- ----  ---- ---- = sprite y
+ *  ---- ----  xxxx xxxx  ---- ----  ---- ----  ---- ---- = low bits of sprite x
+ *  ---- ----  ---- ----  xx-- ----  ---- ----  ---- ---- = high bits of tile number
+ *  ---- ----  ---- ----  --x- ----  ---- ----  ---- ---- = flip y
+ *  ---- ----  ---- ----  ---x ----  ---- ----  ---- ---- = flip x
+ *  ---- ----  ---- ----  ---- --x-  ---- ----  ---- ---- = high bit of sprite y
+ *  ---- ----  ---- ----  ---- ---x  ---- ----  ---- ---- = high bit of sprite x
+ *  ---- ----  ---- ----  ---- ----  xxxx xxxx  ---- ---- = low bits of tile number
+ *  ---- ----  ---- ----  ---- ----  ---- ----  ---- x--- = BG1 / sprite priority (Argus only)
+ *  ---- ----  ---- ----  ---- ----  ---- ----  ---- -xxx = color
+ *
+ * Sprite RAM format [Valtric]
+ *  +11        +12        +13        +14        +15
+ *  xxxx xxxx  ---- ----  ---- ----  ---- ----  ---- ---- = sprite y
+ *  ---- ----  xxxx xxxx  ---- ----  ---- ----  ---- ---- = low bits of sprite x
+ *  ---- ----  ---- ----  xx-- ----  ---- ----  ---- ---- = high bits of tile number
+ *  ---- ----  ---- ----  --x- ----  ---- ----  ---- ---- = flip y
+ *  ---- ----  ---- ----  ---x ----  ---- ----  ---- ---- = flip x
+ *  ---- ----  ---- ----  ---- --x-  ---- ----  ---- ---- = high bit of sprite y
+ *  ---- ----  ---- ----  ---- ---x  ---- ----  ---- ---- = high bit of sprite x
+ *  ---- ----  ---- ----  ---- ----  xxxx xxxx  ---- ---- = low bits of tile number
+ *  ---- ----  ---- ----  ---- ----  ---- ----  ---- xxxx = color
+ *
+ * Sprite RAM format [Butasan]
+ *  +8         +9         +10        +11        +12
+ *  ---- -x--  ---- ----  ---- ----  ---- ----  ---- ---- = flip y
+ *  ---- ---x  ---- ----  ---- ----  ---- ----  ---- ---- = flip x
+ *  ---- ----  ---- xxxx  ---- ----  ---- ----  ---- ---- = color ($00 - $0B)
+ *  ---- ----  ---- ----  xxxx xxxx  ---- ----  ---- ---- = low bits of sprite x
+ *  ---- ----  ---- ----  ---- ----  ---- ---x  ---- ---- = top bit of sprite x
+ *  ---- ----  ---- ----  ---- ----  ---- ----  xxxx xxxx = low bits of sprite y
+ *  +13        +14        +15
+ *  ---- ---x  ---- ----  ---- ---- = top bit of sprite y
+ *  ---- ----  xxxx xxxx  ---- ---- = low bits of tile number
+ *  ---- ----  ---- ----  ---- xxxx = top bits of tile number
+ *
+ * (*) Sprite size is defined by its offset.
+ *     $F000 - $F0FF : 16x32    $F100 - $F2FF : 16x16
+ *     $F300 - $F3FF : 16x32    $F400 - $F57F : 16x16
+ *     $F580 - $F61F : 32x32    $F620 - $F67F : 64x64
+ *
+ * Scroll RAM of X and Y coordinates [Argus, Valtric and Butasan]
+ *  +0         +1
+ *  xxxx xxxx  ---- ---- = scroll value
+ *  ---- ----  ---- ---x = top bit of scroll value
+ *
+ * Video effect RAM ( $C30C )
+ *  +0
+ *  ---- ---x  = BG enable bit
+ *  ---- --x-  = gray scale effect or tile bank select.
+ *
+ * Flip screen controller
+ *  +0
+ *  x--- ----  = flip screen
+ *
+ * BG0 palette intensity ( $C47F, $C4FF )
+ *  +0 (c47f)  +1 (c4ff)
+ *  xxxx ----  ---- ---- = red intensity
+ *  ---- xxxx  ---- ---- = green intensity
+ *  ---- ----  xxxx ---- = blue intensity
+ *
+ * (*) Things which are not emulated.
+ *  - Color $000 - 00f, $01e, $02e ... are half transparent color.
+ *  - Maybe, BG0 scroll value of Valtric is used for mosaic effect.
+ *  - Sprite priority bit may be present in Butasan. But I don't know
+ *    what is happened when it is set.
+ */
 
 #include "driver.h"
 
@@ -156,10 +136,6 @@ static int argus_palette_intensity = 0;
 static int lowbitscroll = 0;
 static int prvscrollx = 0;
 
-
-/***************************************************************************
-  Callbacks for the tilemap code
-***************************************************************************/
 
 static void argus_get_tx_tile_info(int tile_index)
 {
@@ -289,14 +265,13 @@ static void butasan_get_bg1_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-  Initialize and destroy video hardware emulation
-***************************************************************************/
-
+/**
+ * Initialize and destroy video hardware emulation
+ */
 VIDEO_START( argus )
 {
 	lowbitscroll = 0;
-	/*                           info                      offset             type                  w   h  col  row */
+	/* info                      offset             type                  w   h  col  row */
 	bg0_tilemap = tilemap_create(argus_get_bg0_tile_info,  tilemap_scan_cols, TILEMAP_OPAQUE,      16, 16, 32, 32);
 	bg1_tilemap = tilemap_create(argus_get_bg1_tile_info,  tilemap_scan_cols, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
 	tx_tilemap  = tilemap_create(argus_get_tx_tile_info,   tilemap_scan_cols, TILEMAP_TRANSPARENT,  8,  8, 32, 32);
@@ -322,7 +297,7 @@ VIDEO_START( argus )
 
 VIDEO_START( valtric )
 {
-	/*                           info                       offset             type                 w   h  col  row */
+	/* info                       offset             type                 w   h  col  row */
 	bg1_tilemap = tilemap_create(valtric_get_bg_tile_info,  tilemap_scan_cols, TILEMAP_OPAQUE,      16, 16, 32, 32);
 	tx_tilemap  = tilemap_create(valtric_get_tx_tile_info,  tilemap_scan_cols, TILEMAP_TRANSPARENT,  8,  8, 32, 32);
 
@@ -340,7 +315,7 @@ VIDEO_START( valtric )
 
 VIDEO_START( butasan )
 {
-	/*                           info                       offset             type                 w   h  col  row */
+	/* info                       offset             type                 w   h  col  row */
 	bg0_tilemap = tilemap_create(butasan_get_bg0_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE,      16, 16, 32, 32);
 	bg1_tilemap = tilemap_create(butasan_get_bg1_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE,      16, 16, 32, 32);
 	tx_tilemap  = tilemap_create(butasan_get_tx_tile_info,  tilemap_scan_rows, TILEMAP_TRANSPARENT,  8,  8, 32, 32);
@@ -367,11 +342,11 @@ VIDEO_START( butasan )
 }
 
 
-/***************************************************************************
-  Functions for handler of MAP roms in Argus and palette color
-***************************************************************************/
+/* Functions for handler of MAP roms in Argus and palette color */
 
-/* Write bg0 pattern data to dummy bg0 ram */
+/**
+ * Write bg0 pattern data to dummy bg0 ram
+ */
 static void argus_write_dummy_rams( int dramoffs, int vromoffs )
 {
 	int i;
@@ -447,10 +422,6 @@ static void argus_change_bg_palette(int color, int data)
 	palette_set_color(color, r, g, b);
 }
 
-
-/***************************************************************************
-  Memory handler
-***************************************************************************/
 
 READ8_HANDLER( argus_txram_r )
 {
@@ -875,10 +846,6 @@ WRITE8_HANDLER( butasan_bg1_status_w )
 	}
 }
 
-
-/***************************************************************************
-  Screen refresh
-***************************************************************************/
 
 static void argus_bg0_scroll_handle( void )
 {

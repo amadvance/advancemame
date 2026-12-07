@@ -1,33 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega System 18 hardware
-
-****************************************************************************
-
-    Known bugs:
-        * lghost sprites seem to be slightly out of sync
-        * vdp gfx on 2nd attract level of lghost are corrupt at top of stairs
-          after attract mode loops
-        * pauses in lghost where all sprites vanish
-        * some minor gfx bugs in moonwalker (see mametesters)
-
-****************************************************************************
-
-**  MC68000 + Z80
-**  2xYM3438 + Custom PCM
-**
-**  Alien Storm
-**  Bloxeed
-**  Clutch Hitter
-**  D.D. Crew
-**  Laser Ghost
-**  Michael Jackson's Moonwalker
-**  Shadow Dancer
-**  Wally wo Sagase! (Where's Wally?)
-
-***************************************************************************/
+/*
+ *     Sega System 18 hardware
+ *
+ *     Known bugs:
+ *         * lghost sprites seem to be slightly out of sync
+ *         * vdp gfx on 2nd attract level of lghost are corrupt at top of stairs
+ *           after attract mode loops
+ *         * pauses in lghost where all sprites vanish
+ *         * some minor gfx bugs in moonwalker (see mametesters)
+ *
+ * **  MC68000 + Z80
+ * **  2xYM3438 + Custom PCM
+ * **  Alien Storm
+ * **  Bloxeed
+ * **  Clutch Hitter
+ * **  D.D. Crew
+ * **  Laser Ghost
+ * **  Michael Jackson's Moonwalker
+ * **  Shadow Dancer
+ * **  Wally wo Sagase! (Where's Wally?)
+ */
 
 #include "driver.h"
 #include "machine/segaic16.h"
@@ -38,24 +31,12 @@
 
 
 
-/*************************************
- *
- *  Constants
- *
- *************************************/
-
 #define ROM_BOARD_171_SHADOW	(0)		/* 171-???? -- used by shadow dancer */
 #define ROM_BOARD_171_5874		(1)		/* 171-5874 */
 #define ROM_BOARD_171_5987		(2)		/* 171-5987 */
 #define ROM_BOARD_171_5987_1MB		(3)		/* 171-5987 with more than 1MB of program ROM */
 #define ROM_BOARD_837_7525		(4)		        /* Hammer Away */
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT16 *workram;
 
@@ -71,12 +52,6 @@ static UINT8 lghost_value, lghost_select;
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 extern void fd1094_machine_init(void);
 extern void fd1094_driver_init(void);
 
@@ -86,12 +61,6 @@ static WRITE16_HANDLER( rom_5987_bank_w );
 static WRITE16_HANDLER( rom_837_7525_bank_w );
 
 
-
-/*************************************
- *
- *  Memory mapping tables
- *
- *************************************/
 
 static const struct segaic16_memory_map_entry rom_171_shad_info[] =
 {
@@ -174,12 +143,6 @@ static const struct segaic16_memory_map_entry *region_info_list[] =
 
 
 
-/*************************************
- *
- *  Configuration
- *
- *************************************/
-
 static void sound_w(UINT8 data)
 {
 	soundlatch_w(0, data & 0xff);
@@ -223,12 +186,6 @@ static void system18_generic_init(int _rom_board)
 
 
 
-/*************************************
- *
- *  Initialization & interrupts
- *
- *************************************/
-
 static void boost_interleave(int param)
 {
 	cpu_boost_interleave(0, TIME_IN_MSEC(10));
@@ -246,12 +203,6 @@ MACHINE_RESET( system18 )
 }
 
 
-
-/*************************************
- *
- *  I/O space
- *
- *************************************/
 
 static READ16_HANDLER( io_chip_r )
 {
@@ -406,12 +357,6 @@ static WRITE16_HANDLER( misc_io_w )
 
 
 
-/*************************************
- *
- *  Tile banking
- *
- *************************************/
-
 static WRITE16_HANDLER( rom_5987_bank_w )
 {
 	if (!ACCESSING_LSB)
@@ -457,19 +402,15 @@ static WRITE16_HANDLER( rom_837_7525_bank_w )
 	    segaic16_tilemap_set_bank(0, offset, data);
 	}
 
-	// sprite banking
+	/* sprite banking */
 	else
 	{
-		//printf("%02x %02x\n", offset, data);
-		// not needed?
+		/*
+		 * printf("%02x %02x\n", offset, data);
+		 *  not needed?
+		 */
 	}
 }
-
-/*************************************
- *
- *  D.D.Crew Custom I/O
- *
- *************************************/
 
 static READ16_HANDLER( ddcrew_custom_io_r )
 {
@@ -488,12 +429,6 @@ static READ16_HANDLER( ddcrew_custom_io_r )
 }
 
 
-
-/*************************************
- *
- *  Laser Ghost Custom I/O
- *
- *************************************/
 
 static READ16_HANDLER( lghost_custom_io_r )
 {
@@ -555,12 +490,6 @@ static VIDEO_UPDATE( lghost )
 
 
 
-/*************************************
- *
- *  Where's Wally Custom I/O
- *
- *************************************/
-
 static READ16_HANDLER( wwally_custom_io_r )
 {
 	switch (offset)
@@ -613,12 +542,6 @@ static WRITE16_HANDLER( wwally_custom_io_w )
 
 
 
-/*************************************
- *
- *  Sound handlers
- *
- *************************************/
-
 static WRITE8_HANDLER( soundbank_w )
 {
 	memory_set_bankptr(1, memory_region(REGION_CPU2) + 0x10000 + 0x2000 * data);
@@ -632,12 +555,6 @@ static WRITE8_HANDLER( mcu_data_w )
 }
 
 
-
-/*************************************
- *
- *  Capacitor-backed RAM
- *
- *************************************/
 
 static NVRAM_HANDLER( system18 )
 {
@@ -653,24 +570,12 @@ static NVRAM_HANDLER( system18 )
 
 
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( system18_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x000000, 0xffffff) AM_READWRITE(segaic16_memory_mapper_lsb_r, segaic16_memory_mapper_lsb_w)
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -697,12 +602,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  i8751 MCU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( mcu_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x0000, 0x0fff) AM_ROM
@@ -714,12 +613,6 @@ static ADDRESS_MAP_START( mcu_data_map, ADDRESS_SPACE_DATA, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Generic port definitions
- *
- *************************************/
 
 static INPUT_PORTS_START( system18_generic )
 	PORT_START_TAG("P1")
@@ -826,12 +719,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Game-specific port definitions
- *
- *************************************/
-
 static INPUT_PORTS_START( aquario )
 	PORT_INCLUDE( system18_generic )
 	PORT_MODIFY("DSW")
@@ -852,8 +739,10 @@ static INPUT_PORTS_START( aquario )
 	PORT_DIPNAME( 0x20, 0x20, "Switch to Start" ) 
 	PORT_DIPSETTING(    0x20, "Start" )
 	PORT_DIPSETTING(    0x00, "Attack" )
-	//"SW2:7" unused
-	//"SW2:8" unused
+	/*
+	 * "SW2:7" unused
+	 * "SW2:8" unused
+	 */
 INPUT_PORTS_END
 
 static INPUT_PORTS_START( astorm )
@@ -1040,8 +929,8 @@ static INPUT_PORTS_START( ddcrew )
 	PORT_START_TAG("P34START")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START3 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START4 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN3 ) // individual mode
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN4 ) // individual mode
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN3 ) /* individual mode */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN4 ) /* individual mode */
 	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
 
@@ -1090,14 +979,14 @@ static INPUT_PORTS_START( desertbr )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(3)
 
 	PORT_MODIFY("SERVICE")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN3 ) // individual mode
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN3 ) /* individual mode */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_SERVICE_NO_TOGGLE( 0x04, IP_ACTIVE_LOW )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE2 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 ) // individual mode
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 ) /* individual mode */
 
 	PORT_MODIFY("DSW")
 	PORT_DIPNAME( 0x01, 0x01, "Credits to Start" )
@@ -1202,14 +1091,14 @@ static INPUT_PORTS_START( mwalk )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(3)
 
 	PORT_MODIFY("SERVICE")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN3 ) // individual mode
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN3 ) /* individual mode */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_SERVICE_NO_TOGGLE( 0x04, IP_ACTIVE_LOW )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE2 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 ) // individual mode
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 ) /* individual mode */
 
 	PORT_MODIFY("DSW")
 	PORT_DIPNAME( 0x01, 0x01, "2 Credits to Start" )
@@ -1348,8 +1237,10 @@ static INPUT_PORTS_START( hamaway )
 	PORT_DIPSETTING(    0x04, "2" )
 	PORT_DIPSETTING(    0x0c, "3" )
 	PORT_DIPSETTING(    0x00, "5" )
-	//"SW2:5" is unknown - Not listed in the service mode
-	//"SW2:6" is unknown - Not listed in the service mode
+	/*
+	 * "SW2:5" is unknown - Not listed in the service mode
+	 * "SW2:6" is unknown - Not listed in the service mode
+	 */
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1357,12 +1248,6 @@ static INPUT_PORTS_START( hamaway )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
-
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
 
 static const gfx_layout charlayout =
 {
@@ -1382,7 +1267,9 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-/* Hammer Away sound requires an irq */
+/**
+ * Hammer Away sound requires an irq
+ */
 static void irq_handler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -1392,12 +1279,6 @@ struct YM3438interface hamaway_ym3438_interface =
 {
 	irq_handler
 };
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( system18 )
 
@@ -1507,19 +1388,11 @@ static MACHINE_DRIVER_START( hamaway )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 MACHINE_DRIVER_END
 
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
-
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Alien Storm (2 players World version), Sega System 18
-    CPU: FD1094 (317-0154)
-	ROM Board: 171-5873B
-*/
+/*
+ * Alien Storm (2 players World version), Sega System 18
+ * CPU: FD1094 (317-0154)
+ * ROM Board: 171-5873B
+ */
 ROM_START( astorm )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-13182.a6", 0x000000, 0x40000, CRC(e31f2a1c) SHA1(690ee10c36e5bb6175470fb5564527e0e4a94d2c) )
@@ -1550,12 +1423,12 @@ ROM_START( astorm )
 	ROM_LOAD( "epr-13078.bin", 0x190000, 0x40000, CRC(15684dc5) SHA1(595051006de24f791dae937584e502ff2fa31d9c) )
 ROM_END
 
-/**************************************************************************************************************************
-    Alien Storm (3 players version), Sega System 18
-    CPU: FD1094 (317-0148)
-    ROM Board: 171-5873B
-    Game numbers: 833-7379-02 (main pcb: 834-7381-02, rom pcb: 834-7380-02)
-*/
+/*
+ * Alien Storm (3 players version), Sega System 18
+ * CPU: FD1094 (317-0148)
+ * ROM Board: 171-5873B
+ * Game numbers: 833-7379-02 (main pcb: 834-7381-02, rom pcb: 834-7380-02)
+ */
 ROM_START( astorm3 )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-13165.a6", 0x000000, 0x40000, CRC(6efcd381) SHA1(547c6703a34c3b9b887f5a63ec59a7055067bf3b) )
@@ -1586,10 +1459,10 @@ ROM_START( astorm3 )
 	ROM_LOAD( "epr-13078.bin", 0x190000, 0x40000, CRC(15684dc5) SHA1(595051006de24f791dae937584e502ff2fa31d9c) )
 ROM_END
 
-/**************************************************************************************************************************
-    Alien Storm (3 players US version), Sega System 18
-    CPU: FD1094 (317-0147)
-*/
+/*
+ * Alien Storm (3 players US version), Sega System 18
+ * CPU: FD1094 (317-0147)
+ */
 ROM_START( astormu )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-13095.a6", 0x000000, 0x40000, CRC(55d40742) SHA1(c30fcd7da1fe062b1f00275dc8ac79c3c619b719) )
@@ -1620,11 +1493,11 @@ ROM_START( astormu )
 	ROM_LOAD( "epr-13078.bin", 0x190000, 0x40000, CRC(15684dc5) SHA1(595051006de24f791dae937584e502ff2fa31d9c) )
 ROM_END
 
-/**************************************************************************************************************************
-    Alien Storm, Sega System 18
-    CPU: FD1094 (317-0146)
-    ROM Board: 171-5873B
-*/
+/*
+ * Alien Storm, Sega System 18
+ * CPU: FD1094 (317-0146)
+ * ROM Board: 171-5873B
+ */
 ROM_START( astormj )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-13085.a6", 0x000000, 0x40000, CRC(15f74e2d) SHA1(30d9d099ec18907edd3d20df312565c3bd5a80de) )
@@ -1656,13 +1529,11 @@ ROM_START( astormj )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Bloxeed, Sega System 18, 834-7307
-    CPU: FD1094 (317-0139)
-    ROM Board: 171-5874B
-*/
+/*
+ * Bloxeed, Sega System 18, 834-7307
+ * CPU: FD1094 (317-0139)
+ * ROM Board: 171-5874B
+ */
 ROM_START( bloxeed )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12911.a6", 0x000000, 0x20000, CRC(a481581a)SHA1(5ce5a0a082622919d2fe0e7d52ec807b2e2c25a2) )
@@ -1684,11 +1555,11 @@ ROM_START( bloxeed )
 	ROM_LOAD( "epr-12888.a4", 0x010000, 0x20000, CRC(6f2fc63c)SHA1(3cce22c8f80013f05b5a2d36c42a61a81e4d6cbd) )
 ROM_END
 
-/**************************************************************************************************************************
-    Bloxeed (Japan, earlier), Sega System 18, 834-7307
-    CPU: FD1094 (317-0139)
-    ROM Board: 171-5874B
-*/
+/*
+ * Bloxeed (Japan, earlier), Sega System 18, 834-7307
+ * CPU: FD1094 (317-0139)
+ * ROM Board: 171-5874B
+ */
 ROM_START( bloxeeda )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12890.a6", 0x000000, 0x20000, CRC(b0b85294) SHA1(8d9142f593eb48a5b22a1b4b1ef7f6805e88f9bb) )
@@ -1710,12 +1581,10 @@ ROM_START( bloxeeda )
 	ROM_LOAD( "epr-12888.a4", 0x010000, 0x20000, CRC(6f2fc63c)SHA1(3cce22c8f80013f05b5a2d36c42a61a81e4d6cbd) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-	Clockwork Aquario, Sega / Westone System 18 
-	Unreleased prototype
-*/
+/*
+ * Clockwork Aquario, Sega / Westone System 18
+ * Unreleased prototype
+ */
 
 ROM_START( aquario )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* 68000 code */
@@ -1746,13 +1615,11 @@ ROM_START( aquario )
 	ROM_LOAD( "c4.bin",  0x190000, 0x80000, CRC(1bd081f8) SHA1(e5b0b5d8334486f813d7c430bb7fce3f69605a21) )
 ROM_END
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Clutch Hitter, Sega System 18
-    CPU: FD1094 (317-0176)
-    ROM Board: 171-5873B
-*/
+/*
+ * Clutch Hitter, Sega System 18
+ * CPU: FD1094 (317-0176)
+ * ROM Board: 171-5873B
+ */
 ROM_START( cltchitr )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-13794.a4", 0x000000, 0x40000, CRC(c8d80233) SHA1(69cdbb989f580abbb006820347becf8d233fa773) )
@@ -1782,11 +1649,11 @@ ROM_START( cltchitr )
 	ROM_LOAD( "epr-13791.c5",	0x110000, 0x80000, CRC(35c16d80) SHA1(7ed04600748c5efb63e25f066daa163e9c0d8038) )
 ROM_END
 
-/**************************************************************************************************************************
-    Clutch Hitter, Sega System 18
-    CPU: FD1094 (317-0175)
-    ROM Board: 171-????
-*/
+/*
+ * Clutch Hitter, Sega System 18
+ * CPU: FD1094 (317-0175)
+ * ROM Board: 171-????
+ */
 ROM_START( cltchitrj )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-13783.a4", 0x000000, 0x40000, CRC(e2a1d5af) SHA1(cb6710fe2093889d5d159eaf55a3bd95c6f2ef87) )
@@ -1809,7 +1676,7 @@ ROM_START( cltchitrj )
 	ROM_LOAD16_BYTE( "mpr-13788.a11", 0x200000, 0x80000, CRC(0106fea6) SHA1(e16e2a469ecbbc704021dee6264db30aa0898368) )
 	ROM_LOAD16_BYTE( "mpr-13781.c12", 0x400001, 0x80000, CRC(f33b13af) SHA1(d3eb64dcf12d532454bf3cd6c86528c0f11ee316) )
 	ROM_LOAD16_BYTE( "mpr-13789.a12", 0x400000, 0x80000, CRC(09ba8835) SHA1(72e83dd1793a7f4b2b881e71f262493e3d4992b3) )
-	/* extra gfx roms??*/
+	/* extra gfx roms?? */
 	ROM_LOAD16_BYTE( "epr-13782.c13", 0x600001, 0x40000, CRC(73790852) SHA1(891345cb8ce4b04bd293ee9bac9b1b9940d6bcb2) )
 	ROM_LOAD16_BYTE( "epr-13790.a13", 0x600000, 0x40000, CRC(23849101) SHA1(1aeb0fefb6688dfd841bd7d0b17ffdfce69f1dd9) )
 
@@ -1821,13 +1688,11 @@ ROM_START( cltchitrj )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    D.D. Crew, Sega System 18
-    CPU: FD1094 (317-0190)
-    ROM Board: 171-5873B
-*/
+/*
+ * D.D. Crew, Sega System 18
+ * CPU: FD1094 (317-0190)
+ * ROM Board: 171-5873B
+ */
 ROM_START( ddcrew )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-14160.a4", 0x000000, 0x40000, CRC(b9f897b7) SHA1(65cee6c8006f328eee648e144e11fa60b1433ff5) )
@@ -1860,11 +1725,11 @@ ROM_START( ddcrew )
 	ROM_LOAD( "epr-14130.c4",    0x190000, 0x80000, CRC(948f34a1) SHA1(d4c6728d5eea06cee6ac15a34ec8cccb4cc4b982) )
 ROM_END
 
-/**************************************************************************************************************************
-    D.D. Crew, Sega System 18
-    CPU: FD1094 (317-0186)
-    ROM Board: 171-5873B
-*/
+/*
+ * D.D. Crew, Sega System 18
+ * CPU: FD1094 (317-0186)
+ * ROM Board: 171-5873B
+ */
 ROM_START( ddcrewu )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-14152.a4", 0x000000, 0x40000, CRC(69c7b571) SHA1(9fe4815a1cff0a46a754a6bdee12abaf7beb6501) )
@@ -1897,11 +1762,11 @@ ROM_START( ddcrewu )
 	ROM_LOAD( "epr-14130.c4",    0x190000, 0x80000, CRC(948f34a1) SHA1(d4c6728d5eea06cee6ac15a34ec8cccb4cc4b982) )
 ROM_END
 
-/**************************************************************************************************************************
-    D.D. Crew, Sega System 18
-    CPU: FD1094 (317-0184)
-    ROM Board: 171-5873B
-*/
+/*
+ * D.D. Crew, Sega System 18
+ * CPU: FD1094 (317-0184)
+ * ROM Board: 171-5873B
+ */
 ROM_START( ddcrew2 )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-14148.a4", 0x000000, 0x40000, CRC(df4cb0cf) SHA1(153993997e9ceb06a9d4c73794ea66d0c585a291) )
@@ -1934,11 +1799,11 @@ ROM_START( ddcrew2 )
 	ROM_LOAD( "epr-14130.c4",    0x190000, 0x80000, CRC(948f34a1) SHA1(d4c6728d5eea06cee6ac15a34ec8cccb4cc4b982) )
 ROM_END
 
-/**************************************************************************************************************************
-    D.D. Crew, Sega System 18
-    CPU: FD1094 (317-????)
-    ROM Board: 171-5873B
-*/
+/*
+ * D.D. Crew, Sega System 18
+ * CPU: FD1094 (317-????)
+ * ROM Board: 171-5873B
+ */
 ROM_START( ddcrew1 )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-14154.a4", 0x000000, 0x40000, CRC(9a0dadf0) SHA1(b55c8cdd3158607ec8203bfebc9e7aba24d6d565) )
@@ -1971,11 +1836,11 @@ ROM_START( ddcrew1 )
 	ROM_LOAD( "epr-14130.c4",    0x190000, 0x80000, CRC(948f34a1) SHA1(d4c6728d5eea06cee6ac15a34ec8cccb4cc4b982) )
 ROM_END
 
-/**************************************************************************************************************************
-    D.D. Crew, Sega System 18
-    CPU: FD1094 (317-0182)
-    ROM Board: 171-5987A
-*/
+/*
+ * D.D. Crew, Sega System 18
+ * CPU: FD1094 (317-0182)
+ * ROM Board: 171-5987A
+ */
 ROM_START( ddcrewj2 )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-14138.a4", 0x000000, 0x40000, CRC(df280b1b) SHA1(581e8b6cbf3231d772de6b0e26b94541931215fd) )
@@ -2008,11 +1873,11 @@ ROM_START( ddcrewj2 )
 	ROM_LOAD( "epr-14130.c4",    0x190000, 0x80000, CRC(948f34a1) SHA1(d4c6728d5eea06cee6ac15a34ec8cccb4cc4b982) )
 ROM_END
 
-/**************************************************************************************************************************
-    D.D. Crew, Sega System 18
-    CPU: FD1094 (317-0185)
-    ROM Board: 171-5987A
-*/
+/*
+ * D.D. Crew, Sega System 18
+ * CPU: FD1094 (317-0185)
+ * ROM Board: 171-5987A
+ */
 ROM_START( ddcrewj )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-14150.a4", 0x000000, 0x40000, CRC(fc866b19) SHA1(1e59d23c25ac5e34c8982cb21e09d52cccc7aca7) )
@@ -2046,16 +1911,14 @@ ROM_START( ddcrewj )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Desert Breaker, Sega System 18
-
-    game No. 833-8830-02
-    pcb  No. 837-8832-02 (171-5873-02b)
-    rom  No. 834-8831-02 (171-5987a)
-    CPU Hiatchi FD1094 317-0196
-*/
+/*
+ * Desert Breaker, Sega System 18
+ *
+ * game No. 833-8830-02
+ * pcb  No. 837-8832-02 (171-5873-02b)
+ * rom  No. 834-8831-02 (171-5987a)
+ * CPU Hiatchi FD1094 317-0196
+ */
 ROM_START( desertbr )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* 68000 code - custom CPU 317-0196 */
 	ROM_LOAD16_BYTE( "epr-14802.a4", 0x000000, 0x80000, CRC(9ab93cbc) SHA1(a8d0013e17519c26c6ba7d28ec73e22ea5bde0e9) )
@@ -2088,11 +1951,11 @@ ROM_START( desertbr )
 	ROM_LOAD( "mpr-14784.c4", 0x190000, 0x80000, CRC(073878e4) SHA1(eff08080d06a16fccf4876e42b389fef599cceba) )
 ROM_END
 
-/**************************************************************************************************************************
-    Desert Breaker (Japan), Sega System 18
-    CPU: FD1094 (317-0194)
-    ROM Board: 171-5987A
-*/
+/*
+ * Desert Breaker (Japan), Sega System 18
+ * CPU: FD1094 (317-0194)
+ * ROM Board: 171-5987A
+ */
 ROM_START( desertbrj )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* 68000 code - custom CPU 317-0194 */
 	ROM_LOAD16_BYTE( "epr-14792.a4", 0x000000, 0x80000, CRC(453d9d02) SHA1(df5d85c2e1a25c18860aa96462ea4893bb633190) )
@@ -2126,13 +1989,11 @@ ROM_START( desertbrj )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Laser Ghost, Sega System 18
-    CPU: FD1094 (317-0166)
-    ROM Board: 171-5873B
-*/
+/*
+ * Laser Ghost, Sega System 18
+ * CPU: FD1094 (317-0166)
+ * ROM Board: 171-5873B
+ */
 ROM_START( lghost )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-13429.a4", 0x000000, 0x40000, CRC(09bd65c0) SHA1(f2b332a86d52af3c5270f668bdd43a0d44eca346) )
@@ -2166,11 +2027,11 @@ ROM_START( lghost )
 	ROM_LOAD( "mpr-13418.c4",   0x190000, 0x40000, CRC(0732594d) SHA1(9fbeae29f1a31d136ddc9a49c786b2a08a523e0d) )
 ROM_END
 
-/**************************************************************************************************************************
-    Laser Ghost, Sega System 18
-    CPU: FD1094 (317-0165)
-    ROM Board: 171-5873B
-*/
+/*
+ * Laser Ghost, Sega System 18
+ * CPU: FD1094 (317-0165)
+ * ROM Board: 171-5873B
+ */
 ROM_START( lghostu )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-13427.a4",  0x000000, 0x40000, CRC(5bf8fb6b) SHA1(587bbf45b5e470da7d9166b2cbf4ac58a1f2a825) )
@@ -2204,11 +2065,11 @@ ROM_START( lghostu )
 	ROM_LOAD( "mpr-13418.c4",   0x190000, 0x40000, CRC(0732594d) SHA1(9fbeae29f1a31d136ddc9a49c786b2a08a523e0d) )
 ROM_END
 
-/**************************************************************************************************************************
-    Laser Ghost, Sega System 18
-    CPU: FD1094 (317-0164)
-    ROM Board: 171-5873B
-*/
+/*
+ * Laser Ghost, Sega System 18
+ * CPU: FD1094 (317-0164)
+ * ROM Board: 171-5873B
+ */
 ROM_START( lghostj )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-13410.a4",  0x000000, 0x40000, CRC(9c1d672b) SHA1(d617b1fbdad1b42af6f1341e4556c3481c4a7031) )
@@ -2243,13 +2104,11 @@ ROM_START( lghostj )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Moonwalker, Sega System 18
-    CPU: FD1094 (317-0159)
-    ROM Board: 171-5873B
-*/
+/*
+ * Moonwalker, Sega System 18
+ * CPU: FD1094 (317-0159)
+ * ROM Board: 171-5873B
+ */
 ROM_START( mwalk )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code - custom cpu 317-0159 */
 	ROM_LOAD16_BYTE( "epr-13235.a6", 0x000000, 0x40000, CRC(6983e129) SHA1(a8dd430620ab8ce11df46aa208d762d47f510464) )
@@ -2283,11 +2142,11 @@ ROM_START( mwalk )
 	ROM_LOAD( "315-5437.ic4", 0x00000, 0x1000,  CRC(4bf63bc1) SHA1(2766ab30b466b079febb30c488adad9ea56813f7) )
 ROM_END
 
-/**************************************************************************************************************************
-    Moonwalker, Sega System 18
-    CPU: FD1094 (317-0158)
-    ROM Board: 171-5873B
-*/
+/*
+ * Moonwalker, Sega System 18
+ * CPU: FD1094 (317-0158)
+ * ROM Board: 171-5873B
+ */
 ROM_START( mwalku )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code - custom cpu 317-0158 */
 	ROM_LOAD16_BYTE( "epr-13233.a6", 0x000000, 0x40000, CRC(f3dac671) SHA1(cd9d372c7e272d2371bc1f9fb0167831c804423f) )
@@ -2321,11 +2180,11 @@ ROM_START( mwalku )
 	ROM_LOAD( "315-5437.ic4", 0x00000, 0x1000,  CRC(4bf63bc1) SHA1(2766ab30b466b079febb30c488adad9ea56813f7) )
 ROM_END
 
-/**************************************************************************************************************************
-    Moonwalker, Sega System 18
-    CPU: FD1094 (317-0157)
-    ROM Board: 171-5873B
-*/
+/*
+ * Moonwalker, Sega System 18
+ * CPU: FD1094 (317-0157)
+ * ROM Board: 171-5873B
+ */
 ROM_START( mwalkj )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code - custom cpu 317-0157 */
 	ROM_LOAD16_BYTE( "epr-13227.a6", 0x000000, 0x40000, CRC(6c0534b3) SHA1(23f35d1a15275cbc4b6d2f81f5634abac3832282) )
@@ -2361,13 +2220,11 @@ ROM_START( mwalkj )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Pontoon, Sega System 18
-    CPU: FD1094 317-0153
-    ROM Board: 171-5873B
-*/
+/*
+ * Pontoon, Sega System 18
+ * CPU: FD1094 317-0153
+ * ROM Board: 171-5873B
+ */
 ROM_START( pontoon )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-13175.a6", 0x000000, 0x40000, CRC(a2a5d0f5) SHA1(e22b13f152e0edadeb0f84b4a93ad366201cbae9) )
@@ -2390,13 +2247,11 @@ ROM_START( pontoon )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Shadow Dancer, Sega System 18
-    CPU: 68000
-    ROM Board: 171-5873B
-*/
+/*
+ * Shadow Dancer, Sega System 18
+ * CPU: 68000
+ * ROM Board: 171-5873B
+ */
 ROM_START( shdancer )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12774b.a6",  0x000000, 0x40000, CRC(3d5b3fa9) SHA1(370dd6e8ab9fb9e77eee9262d13fbdb4cf575abc) )
@@ -2422,11 +2277,11 @@ ROM_START( shdancer )
 	ROM_LOAD( "mpr-12715.b4",  0x90000, 0x40000, CRC(07051a52) SHA1(d48658497f4a34665d3e051f893ff057c38925ae) )
 ROM_END
 
-/**************************************************************************************************************************
-    Shadow Dancer, Sega System 18
-    CPU: 68000
-    ROM Board: 171-5873B
-*/
+/*
+ * Shadow Dancer, Sega System 18
+ * CPU: 68000
+ * ROM Board: 171-5873B
+ */
 ROM_START( shdancerj )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12722b.a6",  0x000000, 0x40000, CRC(c00552a2) SHA1(74fddfe596bc00bc11c4a06e2103417e8fd334f6) )
@@ -2452,11 +2307,11 @@ ROM_START( shdancerj )
 	ROM_LOAD( "mpr-12715.b4",  0x90000, 0x40000, CRC(07051a52) SHA1(d48658497f4a34665d3e051f893ff057c38925ae) )
 ROM_END
 
-/**************************************************************************************************************************
-    Shadow Dancer, Sega System 18
-    CPU: 68000
-    ROM Board: 171-5873B
-*/
+/*
+ * Shadow Dancer, Sega System 18
+ * CPU: 68000
+ * ROM Board: 171-5873B
+ */
 ROM_START( shdancer1 )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12772b.a6",  0x000000, 0x40000, CRC(6868a4d4) SHA1(f0d142c81fe1eba4f5c59a0163e25c80ccfe85d7) )
@@ -2483,13 +2338,11 @@ ROM_START( shdancer1 )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Wally wo Sagase! (Where's Wally?), Sega System 18
-    CPU: FD1094 317-0197B
-    ROM Board: 171-5873B
-*/
+/*
+ * Wally wo Sagase! (Where's Wally?), Sega System 18
+ * CPU: FD1094 317-0197B
+ * ROM Board: 171-5873B
+ */
 ROM_START( wwallyj )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code - custom CPU 317-0197 (?) */
 	ROM_LOAD16_BYTE( "epr-14730b.a4", 0x000000, 0x40000, CRC(e72bc17a) SHA1(ac3b7d86571a6f510c202735134c1bc4809aa26e) )
@@ -2518,11 +2371,11 @@ ROM_START( wwallyj )
 	ROM_LOAD( "mpr-14722.c4",   0x190000, 0x80000, CRC(1bd081f8) SHA1(e5b0b5d8334486f813d7c430bb7fce3f69605a21) )
 ROM_END
 
-/**************************************************************************************************************************
-    Wally wo Sagase! (Where's Wally?), Sega System 18
-    CPU: FD1094 317-0197A
-    ROM Board: 171-5873B
-*/
+/*
+ * Wally wo Sagase! (Where's Wally?), Sega System 18
+ * CPU: FD1094 317-0197A
+ * ROM Board: 171-5873B
+ */
 ROM_START( wwallyja )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code - custom CPU 317-0197a */
 	ROM_LOAD16_BYTE( "epr-14730a.a4", 0x000000, 0x40000, CRC(daa7880e) SHA1(9ea83e04c3e07d84afa67097c28b3951c9db8d00) )
@@ -2551,11 +2404,11 @@ ROM_START( wwallyja )
 	ROM_LOAD( "mpr-14722.c4",   0x190000, 0x80000, CRC(1bd081f8) SHA1(e5b0b5d8334486f813d7c430bb7fce3f69605a21) )
 ROM_END
 
-/**************************************************************************************************************************
-    Wally wo Sagase! (Where's Wally?), Sega System 18
-    CPU: FD1094 317-0198A
-    ROM Board: 171-5873B
-*/
+/*
+ * Wally wo Sagase! (Where's Wally?), Sega System 18
+ * CPU: FD1094 317-0198A
+ * ROM Board: 171-5873B
+ */
 ROM_START( wwallyja3p )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code - custom CPU 317-0197a */
 	ROM_LOAD16_BYTE( "epr-14736a.a4", 0x000000, 0x40000, CRC(d897bcc6) SHA1(15f0b602eb3ac870241f53246a4251c07b27fb27) )
@@ -2584,16 +2437,16 @@ ROM_START( wwallyja3p )
 	ROM_LOAD( "mpr-14722.c4",   0x190000, 0x80000, CRC(1bd081f8) SHA1(e5b0b5d8334486f813d7c430bb7fce3f69605a21) )
 ROM_END
 
-/**************************************************************************************************************************
-    Hammer Away, Sega System 18
-    CPU: M68000
-    ROM Board: 837-7525
-*/
+/*
+ * Hammer Away, Sega System 18
+ * CPU: M68000
+ * ROM Board: 837-7525
+ */
 
 ROM_START( hamaway )
-	ROM_REGION( 0x100000, REGION_CPU1, 0 ) // 68000 code
-	ROM_LOAD16_BYTE( "4.bin",  0x000000, 0x40000, CRC(cc0981e1) SHA1(63528bd36f27e62fdf40715101e6d05b73e48f16) ) // 1xxxxxxxxxxxxxxxxx = 0xFF
-	ROM_LOAD16_BYTE( "6.bin",  0x000001, 0x40000, CRC(e8599ee6) SHA1(3e32b025403aecbaecfcdd0325e4acd676e99c4e) ) // 1xxxxxxxxxxxxxxxxx = 0xFF
+	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 code */
+	ROM_LOAD16_BYTE( "4.bin",  0x000000, 0x40000, CRC(cc0981e1) SHA1(63528bd36f27e62fdf40715101e6d05b73e48f16) ) /* 1xxxxxxxxxxxxxxxxx = 0xFF */
+	ROM_LOAD16_BYTE( "6.bin",  0x000001, 0x40000, CRC(e8599ee6) SHA1(3e32b025403aecbaecfcdd0325e4acd676e99c4e) ) /* 1xxxxxxxxxxxxxxxxx = 0xFF */
 	ROM_LOAD16_BYTE( "5.bin",  0x080000, 0x40000, CRC(fdb247fd) SHA1(ee9db799fb5de27f81904f8ef792203415b6d4a6) )
 	ROM_LOAD16_BYTE( "7.bin",  0x080001, 0x40000, CRC(63711470) SHA1(6c4be3a0cf0f897c34ef0b3bf549f52b185bb915) )
 
@@ -2605,25 +2458,19 @@ ROM_START( hamaway )
 	ROM_LOAD( "c12.bin",  0x100000, 0x40000, CRC(f12f1cf3) SHA1(45e883029c58e617a2a20ac1ab5c5f598c95f4bd) )
 	ROM_LOAD( "3.bin",    0x140000, 0x40000, CRC(520aa7ae) SHA1(9584206aedd8be5ce9dca0ed370f8fe77aabaf76) )
 
-	ROM_REGION16_BE( 0x200000, REGION_GFX2, ROMREGION_ERASEFF ) // sprites
+	ROM_REGION16_BE( 0x200000, REGION_GFX2, ROMREGION_ERASEFF ) /* sprites */
 	ROM_LOAD16_BYTE( "c17.bin", 0x000001, 0x40000, CRC(aa28d7aa) SHA1(3dd5d95b05e408c023f9bd77753c37080714239d) )
 	ROM_LOAD16_BYTE( "10.bin",  0x000000, 0x40000, CRC(c4c95161) SHA1(2e313a4ca9506f53a2062b4a8e5ba7b381ba93ae) )
 	ROM_LOAD16_BYTE( "c18.bin", 0x080001, 0x40000, CRC(0f8fe8bb) SHA1(e6f68442b8d4def29b106458496a47344f70d511) )
 	ROM_LOAD16_BYTE( "11.bin",  0x080000, 0x40000, CRC(2b5eacbc) SHA1(ba3690501588b9c88a31022b44bc3c82b44ae26b) )
-	ROM_LOAD16_BYTE( "c19.bin", 0x100001, 0x40000, CRC(3c616caa) SHA1(d48a6239b7a52ac13971f7513a65a17af492bfdf) ) // 11xxxxxxxxxxxxxxxx = 0xFF
-	ROM_LOAD16_BYTE( "12.bin",  0x100000, 0x40000, CRC(c7bbd579) SHA1(ab87bfdad66ea241cb23c9bbfea05f5a1574d6c9) ) // 1ST AND 2ND HALF IDENTICAL (but ok, because pairing ROM has no data in the 2nd half anyway)
+	ROM_LOAD16_BYTE( "c19.bin", 0x100001, 0x40000, CRC(3c616caa) SHA1(d48a6239b7a52ac13971f7513a65a17af492bfdf) ) /* 11xxxxxxxxxxxxxxxx = 0xFF */
+	ROM_LOAD16_BYTE( "12.bin",  0x100000, 0x40000, CRC(c7bbd579) SHA1(ab87bfdad66ea241cb23c9bbfea05f5a1574d6c9) ) /* 1ST AND 2ND HALF IDENTICAL (but ok, because pairing ROM has no data in the 2nd half anyway) */
 
-	ROM_REGION( 0x210000, REGION_CPU2, ROMREGION_ERASEFF ) // sound CPU
+	ROM_REGION( 0x210000, REGION_CPU2, ROMREGION_ERASEFF ) /* sound CPU */
 	ROM_LOAD( "c16.bin", 0x010000, 0x40000, CRC(913cc18c) SHA1(4bf4ec14937586c3ae77fcad57dcb21f6433ef81) )
 	ROM_LOAD( "c15.bin", 0x090000, 0x40000, CRC(b53694fc) SHA1(0e42be2730abce1b52ea94a9fe61cbd1c9a0ccae) )
 ROM_END
 
-
-/*************************************
- *
- *  Generic driver initialization
- *
- *************************************/
 
 static DRIVER_INIT( generic_shad )
 {
@@ -2650,12 +2497,6 @@ static DRIVER_INIT( hamaway )
 	system18_generic_init(ROM_BOARD_837_7525);
 }
 
-/*************************************
- *
- *  Game-specific driver inits
- *
- *************************************/
-
 static DRIVER_INIT( ddcrew )
 {
 	init_generic_5987();
@@ -2678,15 +2519,7 @@ static DRIVER_INIT( wwally )
 
 
 
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
-
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1990, astorm,   0,        system18,      astorm2p, generic_5874, ROT0,   "Sega",    "Alien Storm (World, 2 Players) (FD1094 317-0154)", 0 )
 GAME( 1990, astorm3,  astorm,   system18,      astorm,   generic_5874, ROT0,   "Sega",    "Alien Storm (World, 3 Players) (FD1094 317-0148)", 0 )
@@ -2721,8 +2554,6 @@ GAME( 1992, wwallyja3p, wwallyj,  system18,      wwally3p, wwally,       ROT0,  
 /* Unreleased Prototypes */
 GAME( 1991, hamaway,  0,        hamaway,       hamaway,  hamaway,      ROT90,  "Sega / Santos", "Hammer Away (Japan, prototype)", 0 )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2021, aquario,  0,        system18,      aquario,  aquario,      ROT0,   "Sega / Westone", "Clockwork Aquario (prototype)", 0 )

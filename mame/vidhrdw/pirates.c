@@ -11,8 +11,9 @@ static tilemap *tx_tilemap, *fg_tilemap, *bg_tilemap;
 
 /* Video Hardware */
 
-/* tilemaps */
-
+/**
+ * Tilemaps
+ */
 static void get_tx_tile_info(int tile_index)
 {
 	int code = pirates_tx_tileram[tile_index*2];
@@ -38,8 +39,9 @@ static void get_bg_tile_info(int tile_index)
 }
 
 
-/* video start / update */
-
+/**
+ * Video start / update
+ */
 VIDEO_START(pirates)
 {
 	tx_tilemap = tilemap_create(get_tx_tile_info,tilemap_scan_cols,TILEMAP_TRANSPARENT,8,8,36,32);
@@ -90,7 +92,7 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		int xpos, ypos, flipx, flipy, code, color;
 
 		xpos = source[1] - 32;
-		ypos = source[-1];	// indeed...
+		ypos = source[-1];	/* indeed... */
 
 		if (ypos & 0x8000) break;	/* end-of-list marker */
 

@@ -3,10 +3,6 @@
 #ifndef M68KMAME__HEADER
 #define M68KMAME__HEADER
 
-/* ======================================================================== */
-/* ============================== MAME STUFF ============================== */
-/* ======================================================================== */
-
 #include "driver.h"
 #include "debugger.h"
 #include "m68000.h"
@@ -125,7 +121,8 @@ INLINE unsigned int m68kx_read_pcrelative_32(unsigned int address)
 }
 
 
-/* Special call to simulate undocumented 68k behavior when move.l with a
+/**
+ * Special call to simulate undocumented 68k behavior when move.l with a
  * predecrement destination mode is executed.
  * A real 68k first writes the high word to [address+2], and then writes the
  * low word to [address].
@@ -156,7 +153,7 @@ void m68k_set_encrypted_opcode_range(int cpunum, offs_t start, offs_t end);
 #define M68K_EMULATE_010            OPT_OFF
 #endif
 
-#endif	// A68K0
+#endif	/* A68K0 */
 
 #ifdef A68K2
 #define M68K_EMULATE_EC020          OPT_OFF
@@ -177,16 +174,12 @@ void m68k_set_encrypted_opcode_range(int cpunum, offs_t start, offs_t end);
 #define M68K_EMULATE_020            OPT_OFF
 #endif
 
-#endif // A68K2
+#endif /* A68K2 */
 
 #if HAS_M68040
 #define M68K_EMULATE_040			OPT_ON
 #else
 #define M68K_EMULATE_040			OPT_OFF
 #endif
-
-/* ======================================================================== */
-/* ============================== END OF FILE ============================= */
-/* ======================================================================== */
 
 #endif /* M68KMAME__HEADER */

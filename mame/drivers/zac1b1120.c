@@ -320,17 +320,15 @@ static PALETTE_INIT( zac2650 )
 	colortable[3] = 0;
 }
 
-/************************************************************************************************
-
- Video is slightly odd on these zac boards
-
- background is 256 x 240 pixels, but the sprite chips run at a different frequency, which means
- that the output of 196x240 is stretched to fill the same screen space.
-
- to 'properly' accomplish this, we set the screen up as 768x720 and do the background at 3 times
- the size, and the sprites as 4 times the size - everything then matches up correctly.
-
-************************************************************************************************/
+/*
+ * Video is slightly odd on these zac boards
+ *
+ * background is 256 x 240 pixels, but the sprite chips run at a different frequency, which means
+ * that the output of 196x240 is stretched to fill the same screen space.
+ *
+ * to 'properly' accomplish this, we set the screen up as 768x720 and do the background at 3 times
+ * the size, and the sprites as 4 times the size - everything then matches up correctly.
+ */
 
 
 static const gfx_layout tinvader_character =

@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi. Bryan McPhail, Nicola Salmoria, Aaron Giles
-/******************************************************************************
-
-    Video Hardware for Video System Mahjong series and Pipe Dream.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2001/02/04 -
-    and Bryan McPhail, Nicola Salmoria, Aaron Giles
-
-******************************************************************************/
+/*
+ * Video Hardware for Video System Mahjong series and Pipe Dream.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2001/02/04 -
+ * and Bryan McPhail, Nicola Salmoria, Aaron Giles
+ */
 
 #include "driver.h"
 #include "fromance.h"
@@ -32,12 +30,6 @@ static tilemap *bg_tilemap, *fg_tilemap;
 
 static void crtc_interrupt_gen(int param);
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 INLINE void get_fromance_tile_info(int tile_index,int layer)
 {
@@ -65,12 +57,6 @@ static void get_nekkyoku_bg_tile_info(int tile_index) { get_nekkyoku_tile_info(t
 static void get_nekkyoku_fg_tile_info(int tile_index) { get_nekkyoku_tile_info(tile_index, 1); }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( fromance )
 {
@@ -124,12 +110,6 @@ VIDEO_START( nekkyoku )
 
 
 
-/*************************************
- *
- *  Graphics control register
- *
- *************************************/
-
 WRITE8_HANDLER( fromance_gfxreg_w )
 {
 	static int flipscreen_old = -1;
@@ -147,12 +127,6 @@ WRITE8_HANDLER( fromance_gfxreg_w )
 }
 
 
-
-/*************************************
- *
- *  Banked palette RAM
- *
- *************************************/
 
 READ8_HANDLER( fromance_paletteram_r )
 {
@@ -186,12 +160,6 @@ WRITE8_HANDLER( fromance_paletteram_w )
 
 
 
-/*************************************
- *
- *  Video RAM read/write
- *
- *************************************/
-
 READ8_HANDLER( fromance_videoram_r )
 {
 	return local_videoram[selected_videoram][offset];
@@ -205,12 +173,6 @@ WRITE8_HANDLER( fromance_videoram_w )
 }
 
 
-
-/*************************************
- *
- *  Scroll registers
- *
- *************************************/
 
 WRITE8_HANDLER( fromance_scroll_w )
 {
@@ -254,12 +216,6 @@ WRITE8_HANDLER( fromance_scroll_w )
 
 
 
-/*************************************
- *
- *  Fake video controller
- *
- *************************************/
-
 static void crtc_interrupt_gen(int param)
 {
 	cpunum_set_input_line(1, 0, HOLD_LINE);
@@ -292,12 +248,6 @@ WRITE8_HANDLER( fromance_crtc_register_w )
 }
 
 
-
-/*************************************
- *
- *  Sprite routines (Pipe Dream)
- *
- *************************************/
 
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int draw_priority)
 {
@@ -397,12 +347,6 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int dra
 }
 
 
-
-/*************************************
- *
- *  Main screen refresh
- *
- *************************************/
 
 VIDEO_UPDATE( fromance )
 {

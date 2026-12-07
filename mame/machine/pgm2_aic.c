@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, MetalliC
-/* Atmel ARM AIC, converted from MAME 0.287 to C. */
+/*
+ * Atmel ARM AIC, converted from MAME 0.287 to C.
+ */
 #include "driver.h"
 #include "pgm2_aic.h"
 static UINT32 enabled, pending, vector, status, core_status, spurious, debug, fast;

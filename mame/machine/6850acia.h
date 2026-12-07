@@ -2,13 +2,13 @@
 // copyright-holders:smf
 #include "driver.h"
 
-extern UINT8 m6850_irq_state; // referenced from machine/mpu4.c
-extern int uart1_status;	  // MC6850 status
-extern int uart2_status;	  // MC6850 status
+extern UINT8 m6850_irq_state; /* referenced from machine/mpu4.c */
+extern int uart1_status;	  /* MC6850 status */
+extern int uart2_status;	  /* MC6850 status */
 extern int vid_rx;
-extern int vid_acia_triggered; // flag <>0, ACIA receive IRQ
-extern int norm_data_from_vid;	// data available for MPU4 from vid
-extern int vid_data_from_norm;	// data available for vid from MPU4
+extern int vid_acia_triggered; /* flag <>0, ACIA receive IRQ */
+extern int norm_data_from_vid;	/* data available for MPU4 from vid */
+extern int vid_data_from_norm;	/* data available for vid from MPU4 */
 
 READ8_HANDLER( uart1stat_r );
 READ8_HANDLER( uart1data_r );

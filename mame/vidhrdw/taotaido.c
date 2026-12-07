@@ -1,14 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Tao Taido Video Hardware */
+/*
+ * Tao Taido Video Hardware
+ */
 
 /*
-
-its similar to other video system games
-
-zooming might be wrong (only used on title logo?)
-
-*/
+ * its similar to other video system games
+ *
+ * zooming might be wrong (only used on title logo?)
+ */
 
 #include "driver.h"
 
@@ -24,7 +24,9 @@ extern UINT16 *taotaido_bgram;
 static UINT16 *taotaido_spriteram_old, *taotaido_spriteram_older;
 static UINT16 *taotaido_spriteram2_old, *taotaido_spriteram2_older;
 
-/* sprite tile codes 0x4000 - 0x7fff get remapped according to the content of these registers */
+/**
+ * Sprite tile codes 0x4000 - 0x7fff get remapped according to the content of these registers
+ */
 WRITE16_HANDLER( taotaido_sprite_character_bank_select_w )
 {
 	if(ACCESSING_MSB)
@@ -33,21 +35,22 @@ WRITE16_HANDLER( taotaido_sprite_character_bank_select_w )
 		taotaido_sprite_character_bank_select[offset*2+1] = data &0xff;
 }
 
-/* sprites are like the other video system / psikyo games, we can merge this with aerofgt and plenty of other
-   things eventually */
-
+/**
+ * Sprites are like the other video system / psikyo games, we can merge this with aerofgt and plenty of other
+ * things eventually
+ */
 static void taotaido_drawsprite( UINT16 spriteno, mame_bitmap *bitmap, const rectangle *cliprect )
 {
-	/*- SPR RAM Format -**
-
-      4 words per sprite
-
-      zzzz sssp  pppp pppp (y zoom, y size, y position)
-      zzzz sssp  pppp pppp (x zoom, x size, x position)
-      yxpc cccc  ---- ---- (flipy, flipx, priority?, colour)
-      -nnn nnnn  nnnn nnnn (tile lookup)
-
-    */
+	/*
+	 * - SPR RAM Format -**
+	 *
+	 * 4 words per sprite
+	 *
+	 * zzzz sssp  pppp pppp (y zoom, y size, y position)
+	 * zzzz sssp  pppp pppp (x zoom, x size, x position)
+	 * yxpc cccc  ---- ---- (flipy, flipx, priority?, colour)
+	 * -nnn nnnn  nnnn nnnn (tile lookup)
+	 */
 
 	int x,y;
 
@@ -139,14 +142,15 @@ static void taotaido_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 }
 
 
-/* the tilemap */
-
+/**
+ * The tilemap
+ */
 WRITE16_HANDLER( taotaido_tileregs_w )
 {
 	switch (offset)
 	{
-		case 0: // would normally be x scroll?
-		case 1: // would normally be y scroll?
+		case 0: /* would normally be x scroll? */
+		case 1: /* would normally be y scroll? */
 		case 2:
 		case 3:
 			logerror ("unhanded tilemap register write offset %02x data %04x \n",offset,data);
@@ -212,8 +216,10 @@ VIDEO_START(taotaido)
 
 VIDEO_UPDATE(taotaido)
 {
-//  tilemap_set_scrollx(bg_tilemap,0,(taotaido_scrollram[0x380/2]>>4)); // the values put here end up being wrong every other frame
-//  tilemap_set_scrolly(bg_tilemap,0,(taotaido_scrollram[0x382/2]>>4)); // the values put here end up being wrong every other frame
+/*
+ * tilemap_set_scrollx(bg_tilemap,0,(taotaido_scrollram[0x380/2]>>4)); // the values put here end up being wrong every other frame
+ * tilemap_set_scrolly(bg_tilemap,0,(taotaido_scrollram[0x382/2]>>4)); // the values put here end up being wrong every other frame
+ */
 
 	/* not amazingly efficient however it should be functional for row select and linescroll */
 	int line;

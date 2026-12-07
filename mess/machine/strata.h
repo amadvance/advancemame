@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Raphael Nabet, Michael Zapf
 /*
-	strata.h: header file for strata.c
-*/
+ * Header file for strata.c
+ */
 
 int strataflash_init(int id);
 int strataflash_load(int id, mame_file *f);

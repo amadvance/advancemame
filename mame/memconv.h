@@ -1,19 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, MAME Team
-/***************************************************************************
+/*
+ * Functions which help convert between different handlers.
+ */
 
-    memconv.h
-
-    Functions which help convert between different handlers.
-
-***************************************************************************/
-
-
-/*************************************
- *
- *  16-bit LE using 8-bit handlers
- *
- *************************************/
 
 INLINE UINT16 read16le_with_read8_handler(read8_handler handler, offs_t offset, UINT16 mem_mask)
 {
@@ -36,12 +26,6 @@ INLINE void write16le_with_write8_handler(write8_handler handler, offs_t offset,
 
 
 
-/*************************************
- *
- *  32-bit LE using 8-bit handlers
- *
- *************************************/
-
 INLINE UINT32 read32le_with_read8_handler(read8_handler handler, offs_t offset, UINT32 mem_mask)
 {
 	UINT32 result = 0;
@@ -62,12 +46,6 @@ INLINE void write32le_with_write8_handler(write8_handler handler, offs_t offset,
 }
 
 
-
-/*************************************
- *
- *  64-bit BE using 8-bit handlers
- *
- *************************************/
 
 INLINE UINT64 read64be_with_read8_handler(read8_handler handler, offs_t offset, UINT64 mem_mask)
 {
@@ -95,12 +73,6 @@ INLINE void write64be_with_write8_handler(write8_handler handler, offs_t offset,
 
 
 
-/*************************************
- *
- *  64-bit LE using 32-bit LE handlers
- *
- *************************************/
-
 INLINE UINT64 read64le_with_32le_handler(read32_handler handler, offs_t offset, UINT64 mem_mask)
 {
 	UINT64 result = 0;
@@ -120,12 +92,6 @@ INLINE void write64le_with_32le_handler(write32_handler handler, offs_t offset, 
 }
 
 
-
-/*************************************
- *
- *  64-bit BE using 32-bit LE handlers
- *
- *************************************/
 
 INLINE UINT64 read64be_with_32le_handler(read32_handler handler, offs_t offset, UINT64 mem_mask)
 {

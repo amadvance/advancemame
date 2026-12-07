@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:smf, Carl
-/**********************************************************************
-
-	8250 UART interface and emulation
-
-**********************************************************************/
+/*
+ * 8250 UART interface and emulation
+ */
 
 #ifndef UART8250_H
 #define UART8250_H
@@ -22,7 +20,7 @@ typedef struct
 	void (*transmit)(int id, int data);
 	void (*handshake_out)(int id, int data);
 
-	// refresh object connected to this port
+	/* refresh object connected to this port */
 	void (*refresh_connected)(int id);
 } uart8250_interface;
 

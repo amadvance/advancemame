@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Hiromitsu Shioya, Olivier Galibert
-/*********************************************************/
-/*    SEGA 16ch 8bit PCM                                 */
-/*********************************************************/
+/*
+ * SEGA 16ch 8bit PCM
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -130,10 +130,6 @@ READ8_HANDLER( SegaPCM_r )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void segapcm_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -147,15 +143,15 @@ void segapcm_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = segapcm_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = segapcm_start;			break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Sega PCM";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Sega custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

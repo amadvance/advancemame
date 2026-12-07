@@ -1,28 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
 /*
-  Sega system24 hardware
-
-System 24      68000x2  315-5292   315-5293  315-5294  315-5242        ym2151 dac           315-5195(x3) 315-5296(IO)
-
-  System24:
-    The odd one out.  Medium resolution. Entirely ram-based, no
-    graphics roms.  4-layer tilemap hardware in two pairs, selection
-    on a 8-pixels basis.  Tile-based sprites(!) organised as a linked
-    list.  The tilemap chip has been reused for model1 and model2,
-    probably because they had it handy and it handles medium res.
-
-*/
-
-/*
- * System 16 color palette formats
+ *   Sega system24 hardware
+ *
+ * System 24      68000x2  315-5292   315-5293  315-5294  315-5242        ym2151 dac           315-5195(x3) 315-5296(IO)
+ *
+ *   System24:
+ *     The odd one out.  Medium resolution. Entirely ram-based, no
+ *     graphics roms.  4-layer tilemap hardware in two pairs, selection
+ *     on a 8-pixels basis.  Tile-based sprites(!) organised as a linked
+ *     list.  The tilemap chip has been reused for model1 and model2,
+ *     probably because they had it handy and it handles medium res.
  */
 
+/* System 16 color palette formats */
 
-/* system24temp_ functions / variables are from shared rewrite files,
-   once the rest of the rewrite is complete they can be removed, I
-   just made a copy & renamed them for now to avoid any conflicts
-*/
+
+/*
+ * system24temp_ functions / variables are from shared rewrite files,
+ * once the rest of the rewrite is complete they can be removed, I
+ * just made a copy & renamed them for now to avoid any conflicts
+ */
 
 #include "driver.h"
 #include "segaic24.h"
@@ -45,7 +43,9 @@ static void set_color(int color, unsigned char r, unsigned char g, unsigned char
 	palette_set_color (color+Machine->drv->total_colors/2, r, g, b);
 }
 
-// 315-5242
+/**
+ * 315-5242
+ */
 WRITE16_HANDLER (system24temp_sys16_paletteram1_w)
 {
 	int r, g, b;
@@ -70,7 +70,7 @@ WRITE16_HANDLER (system24temp_sys16_paletteram1_w)
 	set_color (offset, r, g, b, data & 0x8000);
 }
 
-// - System 24
+/* - System 24 */
 
 enum {SYS24_TILES = 0x4000};
 
@@ -213,18 +213,20 @@ void sys24_tile_update(void)
 }
 
 /*
-  Groups of eight pixels (SWAR, from mame2003-plus 7ed1af53): the eight
-  bytes of the transparency bitmap of a group are read as a single 64-bit
-  word and compared with 'pat', the tile priority byte repeated in every
-  lane. A group without pixels of the layer is skipped with one test, a
-  group all of the layer is copied without a test for each pixel. The
-  tile priority is (layer & 1) | TILE_FLAG_FG_OPAQUE, so it always fits in
-  a byte.
-*/
+ * Groups of eight pixels (SWAR, from mame2003-plus 7ed1af53): the eight
+ * bytes of the transparency bitmap of a group are read as a single 64-bit
+ * word and compared with 'pat', the tile priority byte repeated in every
+ * lane. A group without pixels of the layer is skipped with one test, a
+ * group all of the layer is copied without a test for each pixel. The
+ * tile priority is (layer & 1) | TILE_FLAG_FG_OPAQUE, so it always fits in
+ * a byte.
+ */
 
 #define SYS24_ONES8 U64(0x0101010101010101)
 
-/* nonzero when one of the eight bytes is the byte of 'pat' (the usual zero byte test) */
+/**
+ * Nonzero when one of the eight bytes is the byte of 'pat' (the usual zero byte test)
+ */
 INLINE int sys24_trans8_has(const UINT8 *p, UINT64 pat)
 {
 	UINT64 w;
@@ -233,7 +235,9 @@ INLINE int sys24_trans8_has(const UINT8 *p, UINT64 pat)
 	return ((w - SYS24_ONES8) & ~w & (SYS24_ONES8 << 7)) != 0;
 }
 
-/* nonzero when all the eight bytes are the byte of 'pat' */
+/**
+ * Nonzero when all the eight bytes are the byte of 'pat'
+ */
 INLINE int sys24_trans8_all(const UINT8 *p, UINT64 pat)
 {
 	UINT64 w;
@@ -241,7 +245,9 @@ INLINE int sys24_trans8_all(const UINT8 *p, UINT64 pat)
 	return w == pat;
 }
 
-/* eight pixels of the indexed version, 'ign' set with TILEMAP_IGNORE_TRANSPARENCY */
+/**
+ * Eight pixels of the indexed version, 'ign' set with TILEMAP_IGNORE_TRANSPARENCY
+ */
 INLINE void sys24_tile_draw8(UINT16 *dst, UINT8 *pr, const UINT16 *src, const UINT8 *srct, UINT16 tpri, UINT64 tpat, UINT8 lpri, int ign)
 {
 	int xx;
@@ -259,7 +265,9 @@ INLINE void sys24_tile_draw8(UINT16 *dst, UINT8 *pr, const UINT16 *src, const UI
 	}
 }
 
-/* eight pixels of the rgb version, 'ign' set with TILEMAP_IGNORE_TRANSPARENCY */
+/**
+ * Eight pixels of the rgb version, 'ign' set with TILEMAP_IGNORE_TRANSPARENCY
+ */
 INLINE void sys24_tile_draw8_rgb(UINT16 *dst, const UINT16 *src, const UINT8 *srct, const pen_t *pens, UINT16 tpri, UINT64 tpat, int ign)
 {
 	int xx;
@@ -314,10 +322,10 @@ static void sys24_tile_draw_rect(mame_bitmap *bm, mame_bitmap *tm, mame_bitmap *
 				m = ~m;
 
 			if(!cur_x && llx>=128) {
-				// Fast paths for the 128-pixels without side clipping case
+				/* Fast paths for the 128-pixels without side clipping case */
 
 				if(!m) {
-					// 1- 128 pixels from this layer, eight at a time
+					/* 1- 128 pixels from this layer, eight at a time */
 					int x;
 					for(x=0; x<128; x+=8) {
 						sys24_tile_draw8(dst, pr, src, srct, tpri, tpat, lpri, ign);
@@ -328,14 +336,14 @@ static void sys24_tile_draw_rect(mame_bitmap *bm, mame_bitmap *tm, mame_bitmap *
 					}
 
 				} else if(m == 0xffff) {
-					// 2- 128 pixels from the other layer
+					/* 2- 128 pixels from the other layer */
 					src += 128;
 					srct += 128;
 					dst += 128;
 					pr += 128;
 
 				} else {
-					// 3- 128 pixels from both layers
+					/* 3- 128 pixels from both layers */
 					int x;
 					for(x=0; x<128; x+=8) {
 						if(!(m & 0x8000))
@@ -348,11 +356,11 @@ static void sys24_tile_draw_rect(mame_bitmap *bm, mame_bitmap *tm, mame_bitmap *
 					}
 				}
 			} else {
-				// Clipped path
+				/* Clipped path */
 				int llx1 = llx >= 128 ? 128 : llx;
 
 				if(!m && !((cur_x | llx1) & 7)) {
-					// 1- pixels from this layer in whole groups of eight, as the fast path
+					/* 1- pixels from this layer in whole groups of eight, as the fast path */
 					int x;
 					for(x = cur_x; x<llx1; x+=8) {
 						sys24_tile_draw8(dst, pr, src, srct, tpri, tpat, lpri, ign);
@@ -363,7 +371,7 @@ static void sys24_tile_draw_rect(mame_bitmap *bm, mame_bitmap *tm, mame_bitmap *
 					}
 
 				} else if(!m) {
-					// 1- 128 pixels from this layer
+					/* 1- 128 pixels from this layer */
 					int x;
 					for(x = cur_x; x<llx1; x++) {
 						if((*srct++ == tpri || (flags & TILEMAP_IGNORE_TRANSPARENCY))) {
@@ -376,14 +384,14 @@ static void sys24_tile_draw_rect(mame_bitmap *bm, mame_bitmap *tm, mame_bitmap *
 					}
 
 				} else if(m == 0xffff) {
-					// 2- 128 pixels from the other layer
+					/* 2- 128 pixels from the other layer */
 					src += 128 - cur_x;
 					srct += 128 - cur_x;
 					dst += 128 - cur_x;
 					pr += 128 - cur_x;
 
 				} else {
-					// 3- 128 pixels from both layers
+					/* 3- 128 pixels from both layers */
 					int x;
 					for(x=cur_x; x<llx1; x++) {
 						if((*srct++ == tpri || (flags & TILEMAP_IGNORE_TRANSPARENCY)) && !(m & (0x8000 >> (x >> 3)))) {
@@ -409,10 +417,11 @@ static void sys24_tile_draw_rect(mame_bitmap *bm, mame_bitmap *tm, mame_bitmap *
 }
 
 
-// The rgb version is used by model 1 & 2 which do not need to care
-// about sprite priority hence the lack of support for the
-// priority_bitmap
-
+/**
+ * The rgb version is used by model 1 & 2 which do not need to care
+ * about sprite priority hence the lack of support for the
+ * priority_bitmap
+ */
 static void sys24_tile_draw_rect_rgb(mame_bitmap *bm, mame_bitmap *tm, mame_bitmap *dm, const UINT16 *mask,
 									 UINT16 tpri, UINT8 lpri, int flags, int win, int sx, int sy, int xx1, int yy1, int xx2, int yy2)
 {
@@ -452,10 +461,10 @@ static void sys24_tile_draw_rect_rgb(mame_bitmap *bm, mame_bitmap *tm, mame_bitm
 				m = ~m;
 
 			if(!cur_x && llx>=128) {
-				// Fast paths for the 128-pixels without side clipping case
+				/* Fast paths for the 128-pixels without side clipping case */
 
 				if(!m) {
-					// 1- 128 pixels from this layer, eight at a time
+					/* 1- 128 pixels from this layer, eight at a time */
 					int x;
 					for(x=0; x<128; x+=8) {
 						sys24_tile_draw8_rgb(dst, src, srct, pens, tpri, tpat, ign);
@@ -465,13 +474,13 @@ static void sys24_tile_draw_rect_rgb(mame_bitmap *bm, mame_bitmap *tm, mame_bitm
 					}
 
 				} else if(m == 0xffff) {
-					// 2- 128 pixels from the other layer
+					/* 2- 128 pixels from the other layer */
 					src += 128;
 					srct += 128;
 					dst += 128;
 
 				} else {
-					// 3- 128 pixels from both layers
+					/* 3- 128 pixels from both layers */
 					int x;
 					for(x=0; x<128; x+=8) {
 						if(!(m & 0x8000))
@@ -483,11 +492,11 @@ static void sys24_tile_draw_rect_rgb(mame_bitmap *bm, mame_bitmap *tm, mame_bitm
 					}
 				}
 			} else {
-				// Clipped path
+				/* Clipped path */
 				int llx1 = llx >= 128 ? 128 : llx;
 
 				if(!m && !((cur_x | llx1) & 7)) {
-					// 1- pixels from this layer in whole groups of eight, as the fast path
+					/* 1- pixels from this layer in whole groups of eight, as the fast path */
 					int x;
 					for(x = cur_x; x<llx1; x+=8) {
 						sys24_tile_draw8_rgb(dst, src, srct, pens, tpri, tpat, ign);
@@ -497,7 +506,7 @@ static void sys24_tile_draw_rect_rgb(mame_bitmap *bm, mame_bitmap *tm, mame_bitm
 					}
 
 				} else if(!m) {
-					// 1- 128 pixels from this layer
+					/* 1- 128 pixels from this layer */
 					int x;
 					for(x = cur_x; x<llx1; x++) {
 						if((*srct++ == tpri || (flags & TILEMAP_IGNORE_TRANSPARENCY)))
@@ -507,13 +516,13 @@ static void sys24_tile_draw_rect_rgb(mame_bitmap *bm, mame_bitmap *tm, mame_bitm
 					}
 
 				} else if(m == 0xffff) {
-					// 2- 128 pixels from the other layer
+					/* 2- 128 pixels from the other layer */
 					src += 128 - cur_x;
 					srct += 128 - cur_x;
 					dst += 128 - cur_x;
 
 				} else {
-					// 3- 128 pixels from both layers
+					/* 3- 128 pixels from both layers */
 					int x;
 					for(x=cur_x; x<llx1; x++) {
 						if((*srct++ == tpri || (flags & TILEMAP_IGNORE_TRANSPARENCY)) && !(m & (0x8000 >> (x >> 3))))
@@ -545,12 +554,12 @@ void sys24_tile_draw(mame_bitmap *bitmap, const rectangle *cliprect, int layer, 
 	lpri = 1 << lpri;
 	layer >>= 1;
 
-	// Layer disable
+	/* Layer disable */
 	if(vscr & 0x8000)
 		return;
 
 	if(ctrl & 0x6000) {
-		// Special window/scroll modes
+		/* Special window/scroll modes */
 		if(layer & 1)
 			return;
 
@@ -558,7 +567,7 @@ void sys24_tile_draw(mame_bitmap *bitmap, const rectangle *cliprect, int layer, 
 		tilemap_set_scrolly(sys24_tile_layer[layer|1], 0, +(vscr & 0x1ff));
 
 		if(hscr & 0x8000) {
-			// Line scroll in the window modes
+			/* Line scroll in the window modes */
 			UINT16 *hscrtb = sys24_tile_ram + 0x4000 + 0x200*layer;
 			int y;
 
@@ -667,13 +676,13 @@ void sys24_tile_draw(mame_bitmap *bitmap, const rectangle *cliprect, int layer, 
 			vscr &= 0x1ff;
 
 			for(y=0; y<384; y++) {
-				// Whether it's tilemap-relative or screen-relative is unknown
+				/* Whether it's tilemap-relative or screen-relative is unknown */
 				hscr = (-hscrtb[vscr]) & 0x1ff;
 				if(hscr + 496 <= 512) {
-					// Horizontal split unnecessary
+					/* Horizontal split unnecessary */
 					draw(bm, tm, bitmap, mask, tpri, lpri, flags, win, hscr, vscr,        0,        y,      496,      y+1);
 				} else {
-					// Horizontal split necessary
+					/* Horizontal split necessary */
 					draw(bm, tm, bitmap, mask, tpri, lpri, flags, win, hscr, vscr,        0,        y, 512-hscr,      y+1);
 					draw(bm, tm, bitmap, mask, tpri, lpri, flags, win,    0, vscr, 512-hscr,        y,      496,      y+1);
 				}
@@ -684,24 +693,24 @@ void sys24_tile_draw(mame_bitmap *bitmap, const rectangle *cliprect, int layer, 
 			vscr = (+vscr) & 0x1ff;
 
 			if(hscr + 496 <= 512) {
-				// Horizontal split unnecessary
+				/* Horizontal split unnecessary */
 				if(vscr + 384 <= 512) {
-					// Vertical split unnecessary
+					/* Vertical split unnecessary */
 					draw(bm, tm, bitmap, mask, tpri, lpri, flags, win, hscr, vscr,        0,        0,      496,      384);
 				} else {
-					// Vertical split necessary
+					/* Vertical split necessary */
 					draw(bm, tm, bitmap, mask, tpri, lpri, flags, win, hscr, vscr,        0,        0,      496, 512-vscr);
 					draw(bm, tm, bitmap, mask, tpri, lpri, flags, win, hscr,    0,        0, 512-vscr,      496,      384);
 
 				}
 			} else {
-				// Horizontal split necessary
+				/* Horizontal split necessary */
 				if(vscr + 384 <= 512) {
-					// Vertical split unnecessary
+					/* Vertical split unnecessary */
 					draw(bm, tm, bitmap, mask, tpri, lpri, flags, win, hscr, vscr,        0,        0, 512-hscr,      384);
 					draw(bm, tm, bitmap, mask, tpri, lpri, flags, win,    0, vscr, 512-hscr,        0,      496,      384);
 				} else {
-					// Vertical split necessary
+					/* Vertical split necessary */
 					draw(bm, tm, bitmap, mask, tpri, lpri, flags, win, hscr, vscr,        0,        0, 512-hscr, 512-vscr);
 					draw(bm, tm, bitmap, mask, tpri, lpri, flags, win,    0, vscr, 512-hscr,        0,      496, 512-vscr);
 					draw(bm, tm, bitmap, mask, tpri, lpri, flags, win, hscr,    0,        0, 512-vscr, 512-hscr,      384);
@@ -762,7 +771,7 @@ WRITE32_HANDLER(sys24_char32_w)
 	sys24_char_w((offset*2)+1, data>>16, mem_mask>>16);
 }
 
-// - System 24
+/* - System 24 */
 
 static UINT16 *sys24_sprite_ram;
 
@@ -774,26 +783,26 @@ int sys24_sprite_vh_start(void)
 	return 0;
 }
 
-/* System24 sprites
-      Normal sprite:
-    0   00Znnnnn    nnnnnnnn    zoom mode (1 = separate x and y), next sprite
-    1   xxxxxxxx    yyyyyyyy    zoom x, zoom y (zoom y is used for both when mode = 0)
-    2   --TTTTTT    TTTTTTTT    sprite number
-    3   -CCCCCCC    CCCCCCCC    indirect palette base
-    4   FSSSYYYY    YYYYYYYY    flipy, y size, top
-    5   FSSSXXXX    XXXXXXXX    flipx, x size, left
-
-      Clip?
-    0   01-nnnnn    nnnnnnnn    next sprite
-    1   ????????    ????????
-
-      Skipped entry
-    0   10-nnnnn    nnnnnnnn    next sprite
-
-      End of sprite list
-    0   11------    --------
-*/
-
+/**
+ * System24 sprites
+ *    Normal sprite:
+ *  0   00Znnnnn    nnnnnnnn    zoom mode (1 = separate x and y), next sprite
+ *  1   xxxxxxxx    yyyyyyyy    zoom x, zoom y (zoom y is used for both when mode = 0)
+ *  2   --TTTTTT    TTTTTTTT    sprite number
+ *  3   -CCCCCCC    CCCCCCCC    indirect palette base
+ *  4   FSSSYYYY    YYYYYYYY    flipy, y size, top
+ *  5   FSSSXXXX    XXXXXXXX    flipx, x size, left
+ *
+ *    Clip?
+ *  0   01-nnnnn    nnnnnnnn    next sprite
+ *  1   ????????    ????????
+ *
+ *    Skipped entry
+ *  0   10-nnnnn    nnnnnnnn    next sprite
+ *
+ *    End of sprite list
+ *  0   11------    --------
+ */
 void sys24_sprite_draw(mame_bitmap *bitmap, const rectangle *cliprect, const int *spri)
 {
 	UINT16 curspr = 0;
@@ -847,7 +856,7 @@ void sys24_sprite_draw(mame_bitmap *bitmap, const rectangle *cliprect, const int
 		int flipx, flipy;
 		int zoomx, zoomy;
 		UINT8 pm[16];
-		//      int dump;
+		/* int dump; */
 		int xmod, ymod;
 		int min_x, min_y, max_x, max_y;
 
@@ -954,7 +963,7 @@ void sys24_sprite_draw(mame_bitmap *bitmap, const rectangle *cliprect, const int
 								while(xmod2 >= 0x40) {
 									if(xpos2 >= min_x && xpos2 <= max_x) {
 										int zx1 = flipx ? 7-zx : zx;
-										UINT32 neweroffset = (newoffset+(zx1>>2))&0x1ffff; // crackdown sometimes attempts to use data past the end of spriteram
+										UINT32 neweroffset = (newoffset+(zx1>>2))&0x1ffff; /* crackdown sometimes attempts to use data past the end of spriteram */
 										int c = (sys24_sprite_ram[neweroffset] >> (((~zx1) & 3) << 2)) & 0xf;
 										UINT8 *pri = ((UINT8 *)priority_bitmap->line[ypos1]) + xpos2;
 										if(!(*pri & pm[c])) {
@@ -1003,8 +1012,10 @@ READ16_HANDLER(sys24_sprite_r)
 	return sys24_sprite_ram[offset];
 }
 
-// Programmable mixers
-//   System 24
+/*
+ * Programmable mixers
+ *   System 24
+ */
 
 static UINT16 sys24_mixer_reg[0x10];
 

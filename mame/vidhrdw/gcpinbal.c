@@ -17,8 +17,6 @@ static UINT16 bg1_gfxset = 0;
 
 
 
-/*******************************************************************/
-
 
 static void get_bg0_tile_info(int tile_index)
 {
@@ -89,10 +87,6 @@ VIDEO_START( gcpinbal )
 }
 
 
-/******************************************************************
-                   TILEMAP READ AND WRITE HANDLERS
-*******************************************************************/
-
 READ16_HANDLER( gcpinbal_tilemaps_word_r )
 {
 	return gcpinbal_tilemapram[offset];
@@ -123,27 +117,25 @@ WRITE16_HANDLER( gcpinbal_tilemaps_word_w )
 
 
 
-/****************************************************************
-                     SPRITE DRAW ROUTINE
-
-    Word |     Bit(s)      | Use
-    -----+-----------------+-----------------
-      0  |........ xxxxxxxx| X lo
-      1  |........ xxxxxxxx| X hi
-      2  |........ xxxxxxxx| Y lo
-      3  |........ xxxxxxxx| Y hi
-      4  |........ x.......| Disable
-      4  |........ ...x....| Flip Y
-      4  |........ ....x...| 1 = Y chain, 0 = X chain
-      4  |........ .....xxx| Chain size
-      5  |........ ??xxxxxx| Tile (low)
-      6  |........ xxxxxxxx| Tile (high)
-      7  |........ ....xxxx| Color Bank
-
-    Modified table from Raine
-
-****************************************************************/
-
+/**
+ *                  SPRITE DRAW ROUTINE
+ *
+ * Word |     Bit(s)      | Use
+ * -----+-----------------+-----------------
+ *   0  |........ xxxxxxxx| X lo
+ *   1  |........ xxxxxxxx| X hi
+ *   2  |........ xxxxxxxx| Y lo
+ *   3  |........ xxxxxxxx| Y hi
+ *   4  |........ x.......| Disable
+ *   4  |........ ...x....| Flip Y
+ *   4  |........ ....x...| 1 = Y chain, 0 = X chain
+ *   4  |........ .....xxx| Chain size
+ *   5  |........ ??xxxxxx| Tile (low)
+ *   6  |........ xxxxxxxx| Tile (high)
+ *   7  |........ ....xxxx| Color Bank
+ *
+ * Modified table from Raine
+ */
 static void gcpinbal_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs)
 {
 	int offs,chain_pos;
@@ -208,10 +200,6 @@ static void gcpinbal_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,
 
 
 
-
-/**************************************************************
-                        SCREEN REFRESH
-**************************************************************/
 
 VIDEO_UPDATE( gcpinbal )
 {

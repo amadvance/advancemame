@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/***************************************************************************
-
-Atari Fire Truck + Super Bug + Monte Carlo video emulation
-
-***************************************************************************/
+/*
+ * Atari Fire Truck + Super Bug + Monte Carlo video emulation
+ */
 
 #include "driver.h"
 #include "firetrk.h"

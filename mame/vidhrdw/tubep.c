@@ -1,12 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "includes/tubep.h"
@@ -23,25 +19,23 @@ static UINT8 prom2[32];
 
 #include "res_net.h"
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Roller Jammer has two 32 bytes palette PROMs, connected to the RGB
-  output this way:
-
-  bit 7 -- 220 ohm resistor  -- \
-        -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- BLUE
-
-        -- 220 ohm resistor  -- \
-        -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- GREEN
-        -- 1  kohm resistor  -- /
-
-        -- 220 ohm resistor  -- \
-        -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- RED
-  bit 0 -- 1  kohm resistor  -- /
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Roller Jammer has two 32 bytes palette PROMs, connected to the RGB
+ * output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- \
+ *       -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- BLUE
+ *
+ *       -- 220 ohm resistor  -- \
+ *       -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- GREEN
+ *       -- 1  kohm resistor  -- /
+ *
+ *       -- 220 ohm resistor  -- \
+ *       -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- RED
+ * bit 0 -- 1  kohm resistor  -- /
+ */
 PALETTE_INIT( rjammer )
 {
 	int i;
@@ -93,126 +87,116 @@ PALETTE_INIT( rjammer )
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-
-  Tube Panic has two 32 bytes palette control PROMs.
-
-  First one is connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- \
-        -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- BLUE
-
-        -- 220 ohm resistor  -- \
-        -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- GREEN
-        -- 1  kohm resistor  -- /
-
-        -- 220 ohm resistor  -- \
-        -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- RED
-  bit 0 -- 1  kohm resistor  -- /
-
-
-
-  The second PROM is used to control eight 74LS368s in following way:
-  (see the schematics for more comprehensible picture)
-
-  BLUE CONTROL:
-
-  PROM bit 7 -- /enable on LS368 @E16
-  PROM bit 6 -- /enable on LS368 @E15
-
-    6 outputs (Q1 to Q6) from E16 go to BLUE output (the same line as
-    the first PROM) via 6 resistors:
-    Q1 -- 8200 -- BLUE
-    Q2 -- 4700 -- BLUE
-    Q3 -- 2200 -- BLUE
-    Q4 -- 1000 -- BLUE
-    Q5 --  470 -- BLUE
-    Q6 --  220 -- BLUE
-
-    6 outputs (Q1 to Q6) from E15 go to BLUE output (the same line as
-    the first PROM) via 6 resistors:
-    Q1 --15000 -- BLUE
-    Q2 -- 8200 -- BLUE
-    Q3 -- 4700 -- BLUE
-    Q4 -- 2200 -- BLUE
-    Q5 -- 1000 -- BLUE
-    Q6 --  470 -- BLUE
-
-
-  GREEN CONTROL:
-
-  PROM bit 5 -- /enable on LS368 @E14
-  PROM bit 4 -- /enable on LS368 @E13
-  PROM bit 3 -- /enable on LS368 @E12
-
-    6 outputs (Q1 to Q6) from E14 go to GREEN output (the same line as
-    the first PROM) via 6 resistors:
-    Q1 -- 8200 -- GREEN
-    Q2 -- 4700 -- GREEN
-    Q3 -- 2200 -- GREEN
-    Q4 -- 1000 -- GREEN
-    Q5 --  470 -- GREEN
-    Q6 --  220 -- GREEN
-
-    6 outputs (Q1 to Q6) from E13 go to GREEN output (the same line as
-    the first PROM) via 6 resistors:
-    Q1 --15000 -- GREEN
-    Q2 -- 8200 -- GREEN
-    Q3 -- 4700 -- GREEN
-    Q4 -- 2200 -- GREEN
-    Q5 -- 1000 -- GREEN
-    Q6 --  470 -- GREEN
-
-    6 outputs (Q1 to Q6) from E12 go to GREEN output (the same line as
-    the first PROM) via 6 resistors:
-    Q1 --33000 -- GREEN
-    Q2 --15000 -- GREEN
-    Q3 -- 8200 -- GREEN
-    Q4 -- 4700 -- GREEN
-    Q5 -- 2200 -- GREEN
-    Q6 -- 1000 -- GREEN
-
-
-  RED CONTROL:
-
-  PROM bit 2 -- /enable on LS368 @E11
-  PROM bit 1 -- /enable on LS368 @E10
-  PROM bit 0 -- /enable on LS368 @E9
-
-    6 outputs (Q1 to Q6) from E11 go to RED output (the same line as
-    the first PROM) via 6 resistors:
-    Q1 -- 8200 -- RED
-    Q2 -- 4700 -- RED
-    Q3 -- 2200 -- RED
-    Q4 -- 1000 -- RED
-    Q5 --  470 -- RED
-    Q6 --  220 -- RED
-
-    6 outputs (Q1 to Q6) from E10 go to RED output (the same line as
-    the first PROM) via 6 resistors:
-    Q1 --15000 -- RED
-    Q2 -- 8200 -- RED
-    Q3 -- 4700 -- RED
-    Q4 -- 2200 -- RED
-    Q5 -- 1000 -- RED
-    Q6 --  470 -- RED
-
-    6 outputs (Q1 to Q6) from E9 go to RED output (the same line as
-    the first PROM) via 6 resistors:
-    Q1 --33000 -- RED
-    Q2 --15000 -- RED
-    Q3 -- 8200 -- RED
-    Q4 -- 4700 -- RED
-    Q5 -- 2200 -- RED
-    Q6 -- 1000 -- RED
-
-
-***************************************************************************/
-
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Tube Panic has two 32 bytes palette control PROMs.
+ *
+ * First one is connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- \
+ *       -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- BLUE
+ *
+ *       -- 220 ohm resistor  -- \
+ *       -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- GREEN
+ *       -- 1  kohm resistor  -- /
+ *
+ *       -- 220 ohm resistor  -- \
+ *       -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- RED
+ * bit 0 -- 1  kohm resistor  -- /
+ *
+ * The second PROM is used to control eight 74LS368s in following way:
+ * (see the schematics for more comprehensible picture)
+ *
+ * BLUE CONTROL:
+ *
+ * PROM bit 7 -- /enable on LS368 @E16
+ * PROM bit 6 -- /enable on LS368 @E15
+ *
+ *   6 outputs (Q1 to Q6) from E16 go to BLUE output (the same line as
+ *   the first PROM) via 6 resistors:
+ *   Q1 -- 8200 -- BLUE
+ *   Q2 -- 4700 -- BLUE
+ *   Q3 -- 2200 -- BLUE
+ *   Q4 -- 1000 -- BLUE
+ *   Q5 --  470 -- BLUE
+ *   Q6 --  220 -- BLUE
+ *
+ *   6 outputs (Q1 to Q6) from E15 go to BLUE output (the same line as
+ *   the first PROM) via 6 resistors:
+ *   Q1 --15000 -- BLUE
+ *   Q2 -- 8200 -- BLUE
+ *   Q3 -- 4700 -- BLUE
+ *   Q4 -- 2200 -- BLUE
+ *   Q5 -- 1000 -- BLUE
+ *   Q6 --  470 -- BLUE
+ *
+ * GREEN CONTROL:
+ *
+ * PROM bit 5 -- /enable on LS368 @E14
+ * PROM bit 4 -- /enable on LS368 @E13
+ * PROM bit 3 -- /enable on LS368 @E12
+ *
+ *   6 outputs (Q1 to Q6) from E14 go to GREEN output (the same line as
+ *   the first PROM) via 6 resistors:
+ *   Q1 -- 8200 -- GREEN
+ *   Q2 -- 4700 -- GREEN
+ *   Q3 -- 2200 -- GREEN
+ *   Q4 -- 1000 -- GREEN
+ *   Q5 --  470 -- GREEN
+ *   Q6 --  220 -- GREEN
+ *
+ *   6 outputs (Q1 to Q6) from E13 go to GREEN output (the same line as
+ *   the first PROM) via 6 resistors:
+ *   Q1 --15000 -- GREEN
+ *   Q2 -- 8200 -- GREEN
+ *   Q3 -- 4700 -- GREEN
+ *   Q4 -- 2200 -- GREEN
+ *   Q5 -- 1000 -- GREEN
+ *   Q6 --  470 -- GREEN
+ *
+ *   6 outputs (Q1 to Q6) from E12 go to GREEN output (the same line as
+ *   the first PROM) via 6 resistors:
+ *   Q1 --33000 -- GREEN
+ *   Q2 --15000 -- GREEN
+ *   Q3 -- 8200 -- GREEN
+ *   Q4 -- 4700 -- GREEN
+ *   Q5 -- 2200 -- GREEN
+ *   Q6 -- 1000 -- GREEN
+ *
+ * RED CONTROL:
+ *
+ * PROM bit 2 -- /enable on LS368 @E11
+ * PROM bit 1 -- /enable on LS368 @E10
+ * PROM bit 0 -- /enable on LS368 @E9
+ *
+ *   6 outputs (Q1 to Q6) from E11 go to RED output (the same line as
+ *   the first PROM) via 6 resistors:
+ *   Q1 -- 8200 -- RED
+ *   Q2 -- 4700 -- RED
+ *   Q3 -- 2200 -- RED
+ *   Q4 -- 1000 -- RED
+ *   Q5 --  470 -- RED
+ *   Q6 --  220 -- RED
+ *
+ *   6 outputs (Q1 to Q6) from E10 go to RED output (the same line as
+ *   the first PROM) via 6 resistors:
+ *   Q1 --15000 -- RED
+ *   Q2 -- 8200 -- RED
+ *   Q3 -- 4700 -- RED
+ *   Q4 -- 2200 -- RED
+ *   Q5 -- 1000 -- RED
+ *   Q6 --  470 -- RED
+ *
+ *   6 outputs (Q1 to Q6) from E9 go to RED output (the same line as
+ *   the first PROM) via 6 resistors:
+ *   Q1 --33000 -- RED
+ *   Q2 --15000 -- RED
+ *   Q3 -- 8200 -- RED
+ *   Q4 -- 4700 -- RED
+ *   Q5 -- 2200 -- RED
+ *   Q6 -- 1000 -- RED
+ */
 PALETTE_INIT( tubep )
 {
 	int i,r,g,b;
@@ -292,9 +276,10 @@ PALETTE_INIT( tubep )
 
 	/* create background/sprites palette */
 
-	/* find the output scaler
-       in order to do this we need to calculate the output with everything enabled.
-    */
+	/*
+	 * find the output scaler
+	 * in order to do this we need to calculate the output with everything enabled.
+	 */
 
 	/* red component */
 	for (i=0; i<6; i++) active_resistors_r[ 0+i] = resistors_0[i];
@@ -314,11 +299,12 @@ PALETTE_INIT( tubep )
 				3*6,	active_resistors_g,	weights_g,	470,	0,
 				2*6,	active_resistors_b,	weights_b,	470,	0);
 
-/*  compute_resistor_weights(0, 255,    output_scaler,
-                3*6,    active_resistors_r, weights_r,  470,    0,
-                3*6,    active_resistors_g, weights_g,  470,    0,
-                2*6,    active_resistors_b, weights_b,  470,    0);
-*/
+/*
+ * compute_resistor_weights(0, 255,    output_scaler,
+ *             3*6,    active_resistors_r, weights_r,  470,    0,
+ *             3*6,    active_resistors_g, weights_g,  470,    0,
+ *             2*6,    active_resistors_b, weights_b,  470,    0);
+ */
 	/* now calculate all possible outputs from the circuit */
 
 	for (i=0; i<256; i++)
@@ -354,7 +340,6 @@ PALETTE_INIT( tubep )
 				bits_b[6 + c] = (shade>>c) & 1;
 			}
 
-			//j &= 0x7; /* only red; debug */
 
 			/* red component */
 			if ((j >> 0) & 0x01)	/* if LS368 @E9  is disabled */
@@ -490,7 +475,7 @@ static void sprite_timer_callback(int n)
 	cpunum_set_input_line(3,0,ASSERT_LINE);
 }
 
-/*static UINT8 graph_ctrl[10];*/
+/* static UINT8 graph_ctrl[10]; */
 
 static UINT32	romD_addr =0;
 static UINT32	romEF_addr =0;
@@ -583,7 +568,7 @@ WRITE8_HANDLER( tubep_sprite_control_w )
 {
 	if (offset < 10)
 	{
-		/*graph_ctrl[offset] = data;*/
+		/* graph_ctrl[offset] = data; */
 		switch(offset)
 		{
 		case 0:	/*a*/
@@ -628,12 +613,13 @@ WRITE8_HANDLER( tubep_sprite_control_w )
 			break;
 
 		case 9:	/*K*/
-			/*write to: LS174 @J3 to set color bank (hi address lines to 2114 colorram @J1 ) */
+			/* write to: LS174 @J3 to set color bank (hi address lines to 2114 colorram @J1 ) */
 			colorram_addr_hi = (data & 0x3f) << 4;
 
-			/*write to: LS74 @D13 to clear the interrupt line /SINT
-            /SINT line will be reasserted in XSize * YSize cycles (RH0 signal cycles)
-            */
+			/*
+			 * write to: LS74 @D13 to clear the interrupt line /SINT
+			 * /SINT line will be reasserted in XSize * YSize cycles (RH0 signal cycles)
+			 */
 			/* 1.clear the /SINT interrupt line */
 			cpunum_set_input_line(3,0,CLEAR_LINE);
 
@@ -681,7 +667,7 @@ VIDEO_UPDATE( tubep )
 
 	/* draw background ram */
 	{
-		pen_t *pens = &Machine->pens[ 32 ]; //change it later
+		pen_t *pens = &Machine->pens[ 32 ]; /* change it later */
 
 		UINT32 h,v;
 		unsigned char * romBxx = memory_region(REGION_USER1) + 0x2000*background_romsel;
@@ -810,7 +796,7 @@ VIDEO_UPDATE( rjammer )
 
 
 	/* this can be optimized further by extracting constants out of the loop */
-	/* especially read from ROM19C can be done once per 8 pixels*/
+	/* especially read from ROM19C can be done once per 8 pixels */
 	/* and the data could be bitswapped beforehand */
 
 		for (v = 2*8; v < 30*8; v++)	/* only for visible area */
@@ -883,33 +869,31 @@ VIDEO_UPDATE( rjammer )
 					pal14h4_pin18 = (rom19C[addr] >> ((h&7)^7) ) &1;
 
 /*
-    PAL14H4 @15A functions:
-
-        PIN6 = disable color on offscreen area
-
-        PIN19,PIN18,PIN13 = arguments for PIN17 function
-
-        PIN17 = background color bank (goes to A4 line on PROM @16A)
-        formula for PIN17 is:
-
-        PIN17 =  ( PIN13 & PIN8 & PIN9 & !PIN11 &  PIN12 )
-               | ( PIN18 & PIN8 & PIN9 &  PIN11 & !PIN12 )
-               | ( PIN19 )
-
-            where:
-        PIN 8 = bit 3 of bg_data
-        PIN 9 = bit 2 of bg_data
-        PIN 11= bit 1 of bg_data
-        PIN 12= bit 0 of bg_data
-
-
-        not used by now, but for the record:
-
-        PIN15 = select prom @16B (active low)
-        PIN16 = select prom @16A (active low)
-        PINs: 1,2,3,4,5 and 7,14 are used for priority system
-
-*/
+ * PAL14H4 @15A functions:
+ *
+ *     PIN6 = disable color on offscreen area
+ *
+ *     PIN19,PIN18,PIN13 = arguments for PIN17 function
+ *
+ *     PIN17 = background color bank (goes to A4 line on PROM @16A)
+ *     formula for PIN17 is:
+ *
+ *     PIN17 =  ( PIN13 & PIN8 & PIN9 & !PIN11 &  PIN12 )
+ *            | ( PIN18 & PIN8 & PIN9 &  PIN11 & !PIN12 )
+ *            | ( PIN19 )
+ *
+ *         where:
+ *     PIN 8 = bit 3 of bg_data
+ *     PIN 9 = bit 2 of bg_data
+ *     PIN 11= bit 1 of bg_data
+ *     PIN 12= bit 0 of bg_data
+ *
+ *     not used by now, but for the record:
+ *
+ *     PIN15 = select prom @16B (active low)
+ *     PIN16 = select prom @16A (active low)
+ *     PINs: 1,2,3,4,5 and 7,14 are used for priority system
+ */
 					color_bank =  (pal14h4_pin13 & ((bg_data&0x08)>>3) & ((bg_data&0x04)>>2) & (((bg_data&0x02)>>1)^1) &  (bg_data&0x01)    )
 								| (pal14h4_pin18 & ((bg_data&0x08)>>3) & ((bg_data&0x04)>>2) &  ((bg_data&0x02)>>1)    & ((bg_data&0x01)^1) )
 								| (pal14h4_pin19);

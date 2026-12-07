@@ -1,22 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Raphael Nabet
 /*
-	smartmed.c: SmartMedia Flash ROM emulation
-
-	The SmartMedia is a Flash ROM in a fancy card.  It is used in a variety of
-	digital devices (still cameras...) and can be interfaced with a computer.
-
-	References:
-	Datasheets for various SmartMedia chips were found on Samsung and Toshiba's
-	sites (http://www.toshiba.com/taec and
-	http://www.samsung.com/Products/Semiconductor/Flash/FlashCard/SmartMedia)
-
-	TODO:
-	* support multi-plane mode?
-	* use HD-format images instead of our experimental custom format?
-
-	Raphael Nabet 2004
-*/
+ * SmartMedia Flash ROM emulation
+ *
+ * The SmartMedia is a Flash ROM in a fancy card.  It is used in a variety of
+ * digital devices (still cameras...) and can be interfaced with a computer.
+ *
+ * References:
+ * Datasheets for various SmartMedia chips were found on Samsung and Toshiba's
+ * sites (http://www.toshiba.com/taec and
+ * http://www.samsung.com/Products/Semiconductor/Flash/FlashCard/SmartMedia)
+ *
+ * TODO:
+ * * support multi-plane mode?
+ * * use HD-format images instead of our experimental custom format?
+ *
+ * Raphael Nabet 2004
+ */
 
 #include "driver.h"
 
@@ -56,46 +56,48 @@ enum
 
 static struct
 {
-	int page_data_size;	// 256 for a 2MB card, 512 otherwise
-	int page_total_size;// 264 for a 2MB card, 528 otherwise
-	int num_pages;		// 8192 for a 4MB card, 16184 for 8MB, 32768 for 16MB,
-						// 65536 for 32MB, 131072 for 64MB, 262144 for 128MB...
-						// 0 means no card loaded
-	int log2_pages_per_block;	// log2 of number of pages per erase block (usually 4 or 5)
+	int page_data_size;	/* 256 for a 2MB card, 512 otherwise */
+	int page_total_size; /* 264 for a 2MB card, 528 otherwise */
+	int num_pages;		/* 8192 for a 4MB card, 16184 for 8MB, 32768 for 16MB, */
+						/*
+						 * 65536 for 32MB, 131072 for 64MB, 262144 for 128MB...
+						 * 0 means no card loaded
+						 */
+	int log2_pages_per_block;	/* log2 of number of pages per erase block (usually 4 or 5) */
 
-	UINT8 *data_ptr;	// FEEPROM data area
+	UINT8 *data_ptr;	/* FEEPROM data area */
 
 	enum
 	{
-		SM_M_INIT,		// initial state
-		SM_M_READ,		// read page data
-		SM_M_PROGRAM,	// program page data
-		SM_M_ERASE,		// erase block data
-		SM_M_READSTATUS,// read status
-		SM_M_READID		// read ID
-	} mode;				// current operation mode
+		SM_M_INIT,		/* initial state */
+		SM_M_READ,		/* read page data */
+		SM_M_PROGRAM,	/* program page data */
+		SM_M_ERASE,		/* erase block data */
+		SM_M_READSTATUS, /* read status */
+		SM_M_READID		/* read ID */
+	} mode;				/* current operation mode */
 	enum
 	{
-		SM_PM_A,		// accessing first 256-byte half of 512-byte data field
-		SM_PM_B,		// accessing second 256-byte half of 512-byte data field
-		SM_PM_C			// accessing spare field
-	} pointer_mode;		// pointer mode
+		SM_PM_A,		/* accessing first 256-byte half of 512-byte data field */
+		SM_PM_B,		/* accessing second 256-byte half of 512-byte data field */
+		SM_PM_C			/* accessing spare field */
+	} pointer_mode;		/* pointer mode */
 
-	int page_addr;		// page address pointer
-	int byte_addr;		// byte address pointer
-	int addr_load_ptr;	// address load pointer
+	int page_addr;		/* page address pointer */
+	int byte_addr;		/* byte address pointer */
+	int addr_load_ptr;	/* address load pointer */
 
-	int status;			// current status
-	int accumulated_status;	// accumulated status
+	int status;			/* current status */
+	int accumulated_status;	/* accumulated status */
 
-	UINT8 *pagereg;	// page register used by program command
-	UINT8 id[2];		// chip ID
-	UINT8 mp_opcode;	// multi-plane operation code
+	UINT8 *pagereg;	/* page register used by program command */
+	UINT8 id[2];		/* chip ID */
+	UINT8 mp_opcode;	/* multi-plane operation code */
 } smartmedia[MAX_SMARTMEDIA];
 
-/*
-	Init a SmartMedia image
-*/
+/**
+ * Init a SmartMedia image
+ */
 DEVICE_INIT( smartmedia )
 {
 	int id = image_index_in_device(image);
@@ -124,9 +126,9 @@ DEVICE_INIT( smartmedia )
 	return INIT_PASS;
 }
 
-/*
-	Load a SmartMedia image
-*/
+/**
+ * Load a SmartMedia image
+ */
 DEVICE_LOAD( smartmedia )
 {
 	int id = image_index_in_device(image);
@@ -139,10 +141,12 @@ DEVICE_LOAD( smartmedia )
 		return INIT_FAIL;
 	}
 
-	/*if (device_load_mess_hd(image, file))
-		return INIT_FAIL;*/
+	/*
+	 * if (device_load_mess_hd(image, file))
+	 *   return INIT_FAIL;
+	 */
 
-	//mess_hd_get_hard_disk_file(image)
+	/* mess_hd_get_hard_disk_file(image) */
 
 	bytes_read = mame_fread(file, &custom_header, sizeof(custom_header));
 	if (bytes_read != sizeof(custom_header))
@@ -178,9 +182,9 @@ DEVICE_LOAD( smartmedia )
 	return INIT_PASS;
 }
 
-/*
-	Unload a SmartMedia image
-*/
+/**
+ * Unload a SmartMedia image
+ */
 DEVICE_UNLOAD( smartmedia )
 {
 	int id = image_index_in_device(image);
@@ -210,10 +214,10 @@ DEVICE_UNLOAD( smartmedia )
 	return;
 }
 
-/*
-	Initialize one SmartMedia chip: may be called at driver init or image load
-	time (or machine init time if you don't use MESS image core)
-*/
+/**
+ * Initialize one SmartMedia chip: may be called at driver init or image load
+ * time (or machine init time if you don't use MESS image core)
+ */
 int smartmedia_machine_init(int id)
 {
 	if (id >= MAX_SMARTMEDIA)
@@ -240,9 +244,9 @@ int smartmedia_protected(int id)
 	return (smartmedia[id].status & 0x80) != 0;
 }
 
-/*
-	write a byte to SmartMedia command port
-*/
+/**
+ * Write a byte to SmartMedia command port
+ */
 void smartmedia_command_w(int id, UINT8 data)
 {
 	if (id >= MAX_SMARTMEDIA)
@@ -349,9 +353,9 @@ void smartmedia_command_w(int id, UINT8 data)
 	}
 }
 
-/*
-	write a byte to SmartMedia address port
-*/
+/**
+ * Write a byte to SmartMedia address port
+ */
 void smartmedia_address_w(int id, UINT8 data)
 {
 	if (id >= MAX_SMARTMEDIA)
@@ -407,9 +411,9 @@ void smartmedia_address_w(int id, UINT8 data)
 	}
 }
 
-/*
-	read a byte from SmartMedia data port
-*/
+/**
+ * Read a byte from SmartMedia data port
+ */
 UINT8 smartmedia_data_r(int id)
 {
 	UINT8 reply = 0;
@@ -457,9 +461,9 @@ UINT8 smartmedia_data_r(int id)
 	return reply;
 }
 
-/*
-	write a byte to SmartMedia data port
-*/
+/**
+ * Write a byte to SmartMedia data port
+ */
 void smartmedia_data_w(int id, UINT8 data)
 {
 	if (id >= MAX_SMARTMEDIA)

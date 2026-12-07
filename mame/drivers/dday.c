@@ -1,55 +1,51 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-D-Day
-
-driver by Zsolt Vasvari
-
-
-Convention: "sl" stands for "searchlight"
-
-Note: This game doesn't seem to support cocktail mode, which is not too
-      suprising for a gun game.
-
-0000-3fff ROM
-5000-53ff Text layer videoram
-5400-57ff Foreground (vehicle) layer videoram
-5800-5bff Background videoram
-5c00-5fff Attributes RAM for vehicle layer
-          A0-A4 seem to be ignored.
-          D0 - X Flip
-          D2 - Used by the software to separate area that the short shots
-               cannot penetrate
-          Others unknown, they don't seem to be used by this game
-6000-63ff RAM
-
-read:
-
-6c00  Input Port #1
-7000  Dip Sw #1
-7400  Dip Sw #2
-7800  Timer
-7c00  Analog Control
-
-write:
-
-4000 Search light image and flip
-6400 AY8910 #1 Control Port
-6401 AY8910 #1 Write Port
-6800 AY8910 #2 Control Port
-6801 AY8910 #2 Write Port
-7800 Bit 0 - Coin Counter 1
-     Bit 1 - Coin Counter 2
-     Bit 2 - ??? Pulsated when the player is hit
-     Bit 3 - ??? Seems to be unused
-     Bit 4 - Tied to AY8910 RST. Used to turn off sound
-     Bit 5 - ??? Seem to be always on
-     Bit 6 - Search light enable
-     Bit 7 - ???
-
-
-***************************************************************************/
+/*
+ * D-Day
+ *
+ * driver by Zsolt Vasvari
+ *
+ * Convention: "sl" stands for "searchlight"
+ *
+ * Note: This game doesn't seem to support cocktail mode, which is not too
+ *       suprising for a gun game.
+ *
+ * 0000-3fff ROM
+ * 5000-53ff Text layer videoram
+ * 5400-57ff Foreground (vehicle) layer videoram
+ * 5800-5bff Background videoram
+ * 5c00-5fff Attributes RAM for vehicle layer
+ *           A0-A4 seem to be ignored.
+ *           D0 - X Flip
+ *           D2 - Used by the software to separate area that the short shots
+ *                cannot penetrate
+ *           Others unknown, they don't seem to be used by this game
+ * 6000-63ff RAM
+ *
+ * read:
+ *
+ * 6c00  Input Port #1
+ * 7000  Dip Sw #1
+ * 7400  Dip Sw #2
+ * 7800  Timer
+ * 7c00  Analog Control
+ *
+ * write:
+ *
+ * 4000 Search light image and flip
+ * 6400 AY8910 #1 Control Port
+ * 6401 AY8910 #1 Write Port
+ * 6800 AY8910 #2 Control Port
+ * 6801 AY8910 #2 Write Port
+ * 7800 Bit 0 - Coin Counter 1
+ *      Bit 1 - Coin Counter 2
+ *      Bit 2 - ??? Pulsated when the player is hit
+ *      Bit 3 - ??? Seems to be unused
+ *      Bit 4 - Tied to AY8910 RST. Used to turn off sound
+ *      Bit 5 - ??? Seem to be always on
+ *      Bit 6 - Search light enable
+ *      Bit 7 - ???
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -139,8 +135,8 @@ INPUT_PORTS_START( dday )
 	PORT_DIPSETTING(    0x04, "15000" )
 	PORT_DIPSETTING(    0x08, "20000" )
 	PORT_DIPSETTING(    0x0c, "25000" )
-	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) )//No Difficulty setting?
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )// Clearly old code revision, ddayc works much better
+	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) ) /* No Difficulty setting? */
+	PORT_DIPSETTING(    0x00, DEF_STR( Off ) ) /* Clearly old code revision, ddayc works much better */
 	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
@@ -148,9 +144,9 @@ INPUT_PORTS_START( dday )
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "Start with 20000 Pts" )//Works the same as Centuri License, but not as well
-	PORT_DIPSETTING(    0x80, DEF_STR( No ) )// Doesn't mention extended play, just gives lives
-	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )// Also alters table for Extended Play
+	PORT_DIPNAME( 0x80, 0x80, "Start with 20000 Pts" ) /* Works the same as Centuri License, but not as well */
+	PORT_DIPSETTING(    0x80, DEF_STR( No ) ) /* Doesn't mention extended play, just gives lives */
+	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) ) /* Also alters table for Extended Play */
 
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_A ) )
@@ -203,11 +199,11 @@ PORT_INCLUDE(dday)
 	PORT_DIPSETTING(    0x08, "8000" )
 	PORT_DIPSETTING(    0x0c, "10000" )
 	PORT_DIPNAME( 0x30, 0x10, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(    0x30, DEF_STR( Easy ) )   // Easy   - No Bombs, No Troop Carriers
-	PORT_DIPSETTING(    0x20, DEF_STR( Normal ) ) // Normal - No Bombs, Troop Carriers
-	PORT_DIPSETTING(    0x10, DEF_STR( Hard ) )   // Hard   - Bombs, Troop Carriers
-	//PORT_DIPSETTING(    0x00, DEF_STR( Hard ) ) // Same as 0x10
-	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) ) // Doesn't seem to be used
+	PORT_DIPSETTING(    0x30, DEF_STR( Easy ) )   /* Easy   - No Bombs, No Troop Carriers */
+	PORT_DIPSETTING(    0x20, DEF_STR( Normal ) ) /* Normal - No Bombs, Troop Carriers */
+	PORT_DIPSETTING(    0x10, DEF_STR( Hard ) )   /* Hard   - Bombs, Troop Carriers */
+	/* PORT_DIPSETTING(    0x00, DEF_STR( Hard ) ) // Same as 0x10 */
+	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) ) /* Doesn't seem to be used */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
 
@@ -273,7 +269,7 @@ static MACHINE_DRIVER_START( dday )
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 0*8, 28*8-1)
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(256)
-	MDRV_COLORTABLE_LENGTH(256)//8*8+8*4+8*4,
+	MDRV_COLORTABLE_LENGTH(256) /* 8*8+8*4+8*4, */
 	MDRV_PALETTE_INIT(dday)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
@@ -291,12 +287,6 @@ static MACHINE_DRIVER_START( dday )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( dday )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */

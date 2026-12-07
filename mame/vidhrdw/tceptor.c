@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:BUT
 /*
- *  Thunder Ceptor board
- *  emulate video hardware
+ * Thunder Ceptor board
+ * emulate video hardware
  */
 
 #include "driver.h"
@@ -36,8 +36,6 @@ static INT32 bg2_scroll_x, bg2_scroll_y;
 static mame_bitmap *temp_bitmap;
 
 static int is_mask_spr[1024/16];
-
-/*******************************************************************/
 
 PALETTE_INIT( tceptor )
 {
@@ -75,12 +73,12 @@ PALETTE_INIT( tceptor )
 	/* color_prom now points to the beginning of the lookup table */
 
 	/*
-      color lookup table:
-        0-    +1024 ( 4 * 256) colors: text   (use 0-   256 colors)
-        1024- +1024 (16 *  64) colors: sprite (use 768- 256 colors)
-        2048-  +512 ( 8 *  64) colors: bg     (use 0-   512 colors)
-        3840-  +256 ( 4 *  64) colors: road   (use 512- 256 colors)
-    */
+	 * color lookup table:
+	 *   0-    +1024 ( 4 * 256) colors: text   (use 0-   256 colors)
+	 *   1024- +1024 (16 *  64) colors: sprite (use 768- 256 colors)
+	 *   2048-  +512 ( 8 *  64) colors: bg     (use 0-   512 colors)
+	 *   3840-  +256 ( 4 *  64) colors: road   (use 512- 256 colors)
+	 */
 
 	/* tiles lookup table (1024 colors) */
 	for (i = 0; i < 1024;i++)
@@ -106,8 +104,6 @@ PALETTE_INIT( tceptor )
 			is_mask_spr[i / 16] = 1;
 }
 
-
-/*******************************************************************/
 
 INLINE int get_tile_addr(int tile_index)
 {
@@ -190,8 +186,6 @@ WRITE8_HANDLER( tceptor_tile_attr_w )
 }
 
 
-/*******************************************************************/
-
 static void get_bg1_tile_info(int tile_index)
 {
 	UINT16 data = tceptor_bg_ram[tile_index * 2] | (tceptor_bg_ram[tile_index * 2 + 1] << 8);
@@ -260,8 +254,6 @@ WRITE8_HANDLER( tceptor_bg_scroll_w )
 }
 
 
-/*******************************************************************/
-
 static int decode_bg(int region)
 {
 	static const gfx_layout bg_layout =
@@ -322,7 +314,9 @@ static int decode_sprite(int gfx_index, const gfx_layout *layout, const void *da
 	return 0;
 }
 
-// fix sprite order
+/**
+ * Fix sprite order
+ */
 static int decode_sprite16(int region)
 {
 	static const gfx_layout spr16_layout =
@@ -376,7 +370,9 @@ static int decode_sprite16(int region)
 	return 0;
 }
 
-// fix sprite order
+/**
+ * Fix sprite order
+ */
 static int decode_sprite32(int region)
 {
 	static const gfx_layout spr32_layout =
@@ -499,29 +495,26 @@ VIDEO_START( tceptor )
 }
 
 
-/*******************************************************************/
-
-/*
-    Sprite data format
-
-    000: zzzzzzBB BTTTTTTT
-    002: ZZZZZZPP PPCCCCCC
-    100: fFL---YY YYYYYYYY
-    102: ------XX XXXXXXXX
-
-    B: bank
-    T: number
-    P: priority
-    C: color
-    X: x
-    Y: y
-    L: large sprite
-    F: flip x
-    f: flip y
-    Z: zoom x
-    z: zoom y
-*/
-
+/**
+ * Sprite data format
+ *
+ * 000: zzzzzzBB BTTTTTTT
+ * 002: ZZZZZZPP PPCCCCCC
+ * 100: fFL---YY YYYYYYYY
+ * 102: ------XX XXXXXXXX
+ *
+ * B: bank
+ * T: number
+ * P: priority
+ * C: color
+ * X: x
+ * Y: y
+ * L: large sprite
+ * F: flip x
+ * f: flip y
+ * Z: zoom x
+ * z: zoom y
+ */
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int sprite_priority)
 {
 	UINT16 *mem1 = &tceptor_sprite_ram[0x000/2];
@@ -562,14 +555,14 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int spr
 			{
 				if (!need_mask)
 				{
-					// backup previous bitmap
+					/* backup previous bitmap */
 					copybitmap(temp_bitmap, bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
 				}
 
 				need_mask = 1;
 			}
 
-			// round off
+			/* round off */
 			scalex += 0x800;
 			scaley += 0x800;
 
@@ -600,7 +593,7 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int spr
 				{
 					int color = read_pixel(temp_bitmap, x, y);
 
-					// restore pixel
+					/* restore pixel */
 					plot_pixel(bitmap, x, y, color);
 				}
 	}
@@ -613,18 +606,18 @@ VIDEO_UPDATE( tceptor )
 	int pri;
 	int bg_center = 144 - ((((bg1_scroll_x + bg2_scroll_x ) & 0x1ff) - 288) / 2);
 
-	// left background
+	/* left background */
 	rect = *cliprect;
 	rect.max_x = bg_center;
 	tilemap_set_scrollx(bg1_tilemap, 0, bg1_scroll_x + 12);
-	tilemap_set_scrolly(bg1_tilemap, 0, bg1_scroll_y + 20); //32?
+	tilemap_set_scrolly(bg1_tilemap, 0, bg1_scroll_y + 20); /* 32? */
 	tilemap_draw(bitmap, &rect, bg1_tilemap, 0, 0);
 
-	// right background
+	/* right background */
 	rect.min_x = bg_center;
 	rect.max_x = cliprect->max_x;
 	tilemap_set_scrollx(bg2_tilemap, 0, bg2_scroll_x + 20);
-	tilemap_set_scrolly(bg2_tilemap, 0, bg2_scroll_y + 20); // 32?
+	tilemap_set_scrolly(bg2_tilemap, 0, bg2_scroll_y + 20); /* 32? */
 	tilemap_draw(bitmap, &rect, bg2_tilemap, 0, 0);
 
 	for (pri = 0; pri < 8; pri++)

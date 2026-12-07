@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Phil Bennett
 /*
-    Atari Cyberstorm hardware
-*/
+ * Atari Cyberstorm hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"

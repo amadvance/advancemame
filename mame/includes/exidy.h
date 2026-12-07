@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Exidy 6502 hardware
-
-*************************************************************************/
+/*
+ * Exidy 6502 hardware
+ */
 
 #include "sound/custom.h"
-
-/*----------- defined in sndhrdw/exidy.c -----------*/
 
 void *exidy_effects_start(int clock, const struct CustomSound_interface *config);
 void *exidy_sh_start(int clock, const struct CustomSound_interface *config);
@@ -27,16 +23,12 @@ WRITE8_HANDLER( mtrap_voiceio_w );
 READ8_HANDLER( mtrap_voiceio_r );
 
 
-/*----------- defined in sndhrdw/targ.c -----------*/
-
 extern UINT8 targ_spec_flag;
 
 void targ_sh_start(void);
 
 WRITE8_HANDLER( targ_sh_w );
 
-
-/*----------- defined in vidhrdw/exidy.c -----------*/
 
 #define PALETTE_LEN 8
 #define COLORTABLE_LEN 20

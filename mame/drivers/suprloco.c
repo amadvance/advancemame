@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/******************************************************************************
-
-Super Locomotive
-
-driver by Zsolt Vasvari
-
-TODO:
-- Bit 5 in suprloco_control_w is pulsed when loco turns "super". This is supposed
-  to make red parts of sprites blink to purple, it's not clear how this is
-  implemented in hardware, there's a hack to support it.
-
-******************************************************************************/
+/*
+ * Super Locomotive
+ *
+ * driver by Zsolt Vasvari
+ *
+ * TODO:
+ * - Bit 5 in suprloco_control_w is pulsed when loco turns "super". This is supposed
+ *   to make red parts of sprites blink to purple, it's not clear how this is
+ *   implemented in hardware, there's a hack to support it.
+ */
 
 #include "driver.h"
 #include "vidhrdw/system1.h"
@@ -221,12 +219,6 @@ static MACHINE_DRIVER_START( suprloco )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( suprloco )
 	ROM_REGION( 2*0x10000, REGION_CPU1, 0 )	/* 64k for code + 64k for decrypted opcodes */
 	ROM_LOAD( "ic37.bin",     0x0000, 0x4000, CRC(57f514dd) SHA1(707800b90a22547a56b01d1e11775e9ee5555d23) )	/* encrypted */
@@ -240,12 +232,12 @@ ROM_START( suprloco )
 	ROM_LOAD( "ic63.bin",     0x0000, 0x2000, CRC(e571fe81) SHA1(ac2b5914a445b89b7456b2c4290e4630b525f05d) )
 	ROM_LOAD( "ic62.bin",     0x2000, 0x2000, CRC(6130f93c) SHA1(ae0657f46c10e75eec994e75359a89b5d61baf68) )
 	ROM_LOAD( "ic61.bin",     0x4000, 0x2000, CRC(3b03004e) SHA1(805b51cb14d3ace97f2e0f306db28921b2f5e322) )
-							/*0x6000- 0xe000 will be created by init_suprloco */
+							/* 0x6000- 0xe000 will be created by init_suprloco */
 
 	ROM_REGION( 0x8000, REGION_GFX2, 0 )	/* 32k for sprites data used at runtime */
 	ROM_LOAD( "ic55.bin",     0x0000, 0x4000, CRC(ee2d3ed3) SHA1(593f3cd5c4e7f20b5e31e6bac8864774442e4b75) )
 	ROM_LOAD( "ic56.bin",     0x4000, 0x2000, CRC(f04a4b50) SHA1(80363f0c508fb2a755bf684f9a6862c1e7285495) )
-							/*0x6000 empty */
+							/* 0x6000 empty */
 
 	ROM_REGION( 0x0620, REGION_PROMS, 0 )
 	ROM_LOAD( "ic100.bin",    0x0100, 0x0080, CRC(7b0c8ce5) SHA1(4e1ea5ce38198a3965dfeb609ba0c7e8211531c3) )  /* color PROM */

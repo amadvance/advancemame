@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari, Aaron Giles, R. Belmont, Jonathan Gevaryahu
-/***************************************************************************
-
- Berzerk Driver by Zsolt Vasvari
- Sound Driver by Alex Judd
-
-***************************************************************************/
+/*
+ * Berzerk Driver by Zsolt Vasvari
+ * Sound Driver by Alex Judd
+ */
 
 #include "driver.h"
 #include "includes/berzerk.h"
@@ -222,7 +220,7 @@ INPUT_PORTS_START( frenzy )
 	/* The following 3 ports use all 8 bits, but I didn't feel like adding all 256 values :-) */
 	PORT_START      /* IN6 */
 	PORT_DIPNAME( 0x0f, 0x01, "Coins/Credit B" )
-	/*PORT_DIPSETTING(    0x00, "0" )    Can't insert coins  */
+	/* PORT_DIPSETTING(    0x00, "0" )    Can't insert coins */
 	PORT_DIPSETTING(    0x01, "1" )
 	PORT_DIPSETTING(    0x02, "2" )
 	PORT_DIPSETTING(    0x03, "3" )
@@ -242,7 +240,7 @@ INPUT_PORTS_START( frenzy )
 
 	PORT_START      /* IN7 */
 	PORT_DIPNAME( 0x0f, 0x01, "Coins/Credit A" )
-	/*PORT_DIPSETTING(    0x00, "0" )    Can't insert coins  */
+	/* PORT_DIPSETTING(    0x00, "0" )    Can't insert coins */
 	PORT_DIPSETTING(    0x01, "1" )
 	PORT_DIPSETTING(    0x02, "2" )
 	PORT_DIPSETTING(    0x03, "3" )
@@ -539,12 +537,6 @@ static MACHINE_DRIVER_START( frenzy )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 static MACHINE_DRIVER_START( moonwarp )
 	MDRV_IMPORT_FROM(frenzy)

@@ -1,106 +1,103 @@
 // license:LGPL-2.1+
 // copyright-holders:Angelo Salese, Uki
-/*******************************************************************************************
-
-MJ-8956 HW games (c) 1989 Jaleco / NMK
-
-driver by Angelo Salese, based on early work by David Haywood
-
-Similar to the NMK16 board,but without sprites.
-
-Notes(general):
--I think that the 0xf0000-0xfffff area is shared with the MCU because:
-\-The first version of the MCU programs (daireika/mjzoomin) jump in that area.
-  Then the MCU upload a 68k code;the programs are likely to be the same for all the games,
-  for example if the program jumps to $f0020 it means a sample request.
-\-input ports located there.Program doesn't check these locations at P.O.S.T. and doesn't
-  give any work ram error.
-\-Additionally all the games have a MCU protection which involves various RAM areas,
-  that controls mahjong panel inputs.Protection is simulated by
-  adding a value to these RAM areas according to what button is pressed.
-
--Understand what are RANGE registers for.They seems to be related to the scroll
- registers.
--In all the games there are square gaps during gameplay.
--Fix kakumei2 GFX3 rom region,maybe bad dump (half length)?
--Fully understand priorities...
--Fix daireika/urashima GFX rom loading.
--Fix the dip-switches in the first version of this board.
--There could be timing issues caused by MCU simulation at $80004.
--daireika/kakumei2 have problems with the tx layer vertical scrolling during the attract
- mode, likely to be a paging issue...
-
-Notes (1st MCU ver.):
--$f000e is bogus,maybe the program snippets can modify this value,or the MCU itself can
- do that,returning the contents of D0 register seems enough for now...
- Update: Improved it for the new mcu simulation,now it pulls all the values from 0x00 to
- 0x0f,it seems
--$f030e is a mirror for $f000e in urashima.
--Why urashima A0/7 registers parameters seems to have wrong source/destination addresses
- during MCU operations?Different HW?
--I need more space for MCU code...that's why I've used an extra jmp when entering
- into mcu code,so we can debug the first version freely without being teased about
- memory space...
- BTW,the real HW is using a sort of bankswitch or I'm missing something?
--$f0020 is for the sound program,same for all games,for example mjzoomin hasn't any clear
- write to $80040 area and the program jumps to $f0020 when there should be a sample.
--urashima scroll registers aren't used at all.Investigate on it...
--mjzoomin controls during the gameplay don't react as expected,something to do
- with the protection(it probably reads a button pressed).
-
-============================================================================================
-Debug cheats:
-
--(suchipi)
-*
-$fe87e: bonus timer,used as a count-down.
-*
-$f079a: finish match now
-*
-During gameplay,set $f0400 to 6 then set $f07d4 to 1 to advance to next
-level.
-*
-$f06a6-$f06c0: Your tiles
-$f06c6-$f06e0: COM tiles
----- ---- --xx ----: Defines kind
----- ---- ---- xxxx: Defines number
-
-============================================================================================
-daireika 68k irq table vectors
-lev 1 : 0x64 : 0000 049e -
-lev 2 : 0x68 : 0000 04ae -
-lev 3 : 0x6c : 0000 049e -
-lev 4 : 0x70 : 0000 091a -
-lev 5 : 0x74 : 0000 0924 -
-lev 6 : 0x78 : 0000 092e -
-lev 7 : 0x7c : 0000 0938 -
-
-mjzoomin 68k irq table vectors
-lev 1 : 0x64 : 0000 048a -
-lev 2 : 0x68 : 0000 049a - vblank
-lev 3 : 0x6c : 0000 048a -
-lev 4 : 0x70 : 0000 09ba - "write to Text RAM" (?)
-lev 5 : 0x74 : 0000 09c4 - "write to Text RAM" (?)
-lev 6 : 0x78 : 0000 09ce - "write to Text RAM" (?)
-lev 7 : 0x7c : 0000 09d8 - "write to Text RAM" (?)
-
-kakumei/kakumei2/suchipi 68k irq table vectors
-lev 1 : 0x64 : 0000 0506 - rte
-lev 2 : 0x68 : 0000 050a - vblank
-lev 3 : 0x6c : 0000 051c - rte
-lev 4 : 0x70 : 0000 0520 - rte
-lev 5 : 0x74 : 0000 0524 - rte
-lev 6 : 0x78 : 0000 0524 - rte
-lev 7 : 0x7c : 0000 0524 - rte
-
-Board:  MJ-8956
-
-CPU:    68000-8
-        M50747 (not dumped)
-Sound:  M6295
-OSC:    12.000MHz
-        4.000MHz
-*******************************************************************************************/
+/*
+ * MJ-8956 HW games (c) 1989 Jaleco / NMK
+ *
+ * driver by Angelo Salese, based on early work by David Haywood
+ *
+ * Similar to the NMK16 board,but without sprites.
+ *
+ * Notes(general):
+ * -I think that the 0xf0000-0xfffff area is shared with the MCU because:
+ * \-The first version of the MCU programs (daireika/mjzoomin) jump in that area.
+ *   Then the MCU upload a 68k code;the programs are likely to be the same for all the games,
+ *   for example if the program jumps to $f0020 it means a sample request.
+ * \-input ports located there.Program doesn't check these locations at P.O.S.T. and doesn't
+ *   give any work ram error.
+ * \-Additionally all the games have a MCU protection which involves various RAM areas,
+ *   that controls mahjong panel inputs.Protection is simulated by
+ *   adding a value to these RAM areas according to what button is pressed.
+ *
+ * -Understand what are RANGE registers for.They seems to be related to the scroll
+ *  registers.
+ * -In all the games there are square gaps during gameplay.
+ * -Fix kakumei2 GFX3 rom region,maybe bad dump (half length)?
+ * -Fully understand priorities...
+ * -Fix daireika/urashima GFX rom loading.
+ * -Fix the dip-switches in the first version of this board.
+ * -There could be timing issues caused by MCU simulation at $80004.
+ * -daireika/kakumei2 have problems with the tx layer vertical scrolling during the attract
+ *  mode, likely to be a paging issue...
+ *
+ * Notes (1st MCU ver.):
+ * -$f000e is bogus,maybe the program snippets can modify this value,or the MCU itself can
+ *  do that,returning the contents of D0 register seems enough for now...
+ *  Update: Improved it for the new mcu simulation,now it pulls all the values from 0x00 to
+ *  0x0f,it seems
+ * -$f030e is a mirror for $f000e in urashima.
+ * -Why urashima A0/7 registers parameters seems to have wrong source/destination addresses
+ *  during MCU operations?Different HW?
+ * -I need more space for MCU code...that's why I've used an extra jmp when entering
+ *  into mcu code,so we can debug the first version freely without being teased about
+ *  memory space...
+ *  BTW,the real HW is using a sort of bankswitch or I'm missing something?
+ * -$f0020 is for the sound program,same for all games,for example mjzoomin hasn't any clear
+ *  write to $80040 area and the program jumps to $f0020 when there should be a sample.
+ * -urashima scroll registers aren't used at all.Investigate on it...
+ * -mjzoomin controls during the gameplay don't react as expected,something to do
+ *  with the protection(it probably reads a button pressed).
+ *
+ * Debug cheats:
+ *
+ * -(suchipi)
+ *
+ * $fe87e: bonus timer,used as a count-down.
+ *
+ * $f079a: finish match now
+ *
+ * During gameplay,set $f0400 to 6 then set $f07d4 to 1 to advance to next
+ * level.
+ *
+ * $f06a6-$f06c0: Your tiles
+ * $f06c6-$f06e0: COM tiles
+ * ---- ---- --xx ----: Defines kind
+ * ---- ---- ---- xxxx: Defines number
+ *
+ * daireika 68k irq table vectors
+ * lev 1 : 0x64 : 0000 049e -
+ * lev 2 : 0x68 : 0000 04ae -
+ * lev 3 : 0x6c : 0000 049e -
+ * lev 4 : 0x70 : 0000 091a -
+ * lev 5 : 0x74 : 0000 0924 -
+ * lev 6 : 0x78 : 0000 092e -
+ * lev 7 : 0x7c : 0000 0938 -
+ *
+ * mjzoomin 68k irq table vectors
+ * lev 1 : 0x64 : 0000 048a -
+ * lev 2 : 0x68 : 0000 049a - vblank
+ * lev 3 : 0x6c : 0000 048a -
+ * lev 4 : 0x70 : 0000 09ba - "write to Text RAM" (?)
+ * lev 5 : 0x74 : 0000 09c4 - "write to Text RAM" (?)
+ * lev 6 : 0x78 : 0000 09ce - "write to Text RAM" (?)
+ * lev 7 : 0x7c : 0000 09d8 - "write to Text RAM" (?)
+ *
+ * kakumei/kakumei2/suchipi 68k irq table vectors
+ * lev 1 : 0x64 : 0000 0506 - rte
+ * lev 2 : 0x68 : 0000 050a - vblank
+ * lev 3 : 0x6c : 0000 051c - rte
+ * lev 4 : 0x70 : 0000 0520 - rte
+ * lev 5 : 0x74 : 0000 0524 - rte
+ * lev 6 : 0x78 : 0000 0524 - rte
+ * lev 7 : 0x7c : 0000 0524 - rte
+ *
+ * Board:  MJ-8956
+ *
+ * CPU:    68000-8
+ *         M50747 (not dumped)
+ * Sound:  M6295
+ * OSC:    12.000MHz
+ *         4.000MHz
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -112,18 +109,18 @@ static UINT16 *jm_regs,*jm_ram,*jm_mcu_code;
 static UINT16 *jm_scrollram,*jm_vregs;
 static UINT16 sc0bank,pri;
 /*
-MCU program number,different for each game(n.b. the numbering scheme is *mine*,do not
-take it seriously...):
-0x11 = daireika
-0x12 = urashima
-0x13 = mjzoomin
-0x21 = kakumei
-0x22 = kakumei2
-0x23 = suchipi
-
-xxxx ---- MCU program revision
----- xxxx MCU program number assignment for each game.
-*/
+ * MCU program number,different for each game(n.b. the numbering scheme is *mine*,do not
+ * take it seriously...):
+ * 0x11 = daireika
+ * 0x12 = urashima
+ * 0x13 = mjzoomin
+ * 0x21 = kakumei
+ * 0x22 = kakumei2
+ * 0x23 = suchipi
+ *
+ * xxxx ---- MCU program revision
+ * ---- xxxx MCU program number assignment for each game.
+ */
 static UINT8 mcu_prg;
 #define DAIREIKA_MCU (0x11)
 #define URASHIMA_MCU (0x12)
@@ -207,12 +204,14 @@ VIDEO_START( jalmah )
 #define MCU_READ(_number_,_bit_,_offset_,_retval_)\
 if((0xffff - input_port_##_number_##_word_r(0,0)) & _bit_) { jm_regs[_offset_] = _retval_; }
 
-/*RAM-based protection handlings*/
+/**
+ * RAM-based protection handlings
+ */
 static void daireika_mcu_run(void)
 {
 	static UINT16 prg_prot;
 
-	if((0xffff - input_port_0_word_r(0,0)) & 0x0008)//service_mode
+	if((0xffff - input_port_0_word_r(0,0)) & 0x0008) /* service_mode */
 	{
 		jm_regs[0x000/2] = input_port_2_word_r(0,0);
 		jm_regs[0x002/2] = input_port_3_word_r(0,0);
@@ -257,7 +256,7 @@ static void urashima_mcu_run(void)
 {
 	static UINT16 prg_prot;
 
-	if((0xffff - input_port_0_word_r(0,0)) & 0x0008)//service_mode
+	if((0xffff - input_port_0_word_r(0,0)) & 0x0008) /* service_mode */
 	{
 		jm_regs[0x300/2] = input_port_2_word_r(0,0);
 		jm_regs[0x302/2] = input_port_3_word_r(0,0);
@@ -299,7 +298,7 @@ static void urashima_mcu_run(void)
 
 static void second_mcu_run(void)
 {
-	if((0xffff - input_port_1_word_r(0,0)) & 0x0004)//service_mode
+	if((0xffff - input_port_1_word_r(0,0)) & 0x0004) /* service_mode */
 	{
 		jm_regs[0x200/2] = input_port_2_word_r(0,0);
 		jm_regs[0x202/2] = input_port_3_word_r(0,0);
@@ -330,9 +329,8 @@ static void second_mcu_run(void)
 		MCU_READ(3,0x0002,0x200/2,0x13);/*CHI*/
 		MCU_READ(2,0x0004,0x200/2,0x14);/*START1*/
 
-//      MCU_READ(2,0x0004,0x7b8/2,0x03);/*START1(correct?)  */
 	}
-	jm_regs[0x20c/2] = mame_rand() & 0xffff; //kakumei2
+	jm_regs[0x20c/2] = mame_rand() & 0xffff; /* kakumei2 */
 
 }
 
@@ -350,13 +348,13 @@ VIDEO_UPDATE( jalmah )
 	switch(mcu_prg)
 	{
 		/*
-        #define DAIREIKA_MCU (0x11)
-        #define URASHIMA_MCU (0x12)
-        #define MJZOOMIN_MCU (0x13)
-        #define KAKUMEI_MCU  (0x21)
-        #define KAKUMEI2_MCU (0x22)
-        #define SUCHIPI_MCU  (0x23)
-        */
+		 * #define DAIREIKA_MCU (0x11)
+		 * #define URASHIMA_MCU (0x12)
+		 * #define MJZOOMIN_MCU (0x13)
+		 * #define KAKUMEI_MCU  (0x21)
+		 * #define KAKUMEI2_MCU (0x22)
+		 * #define SUCHIPI_MCU  (0x23)
+		 */
 		case MJZOOMIN_MCU:
 		case DAIREIKA_MCU: daireika_mcu_run(); break;
 		case URASHIMA_MCU: urashima_mcu_run(); break;
@@ -383,31 +381,31 @@ VIDEO_UPDATE( jalmah )
 	ui_popup("%04d %04d %04x %02x %01x",jm_scrollram[0+sc_db],jm_scrollram[4+sc_db],jm_vregs[0+sc_db],sc_db,pri);
 	#endif
 	/*
-    Case by case priorities:
-    kakumei: title screen     = 0/23  (0-1 unused)
-             attract mode     = 0/0123 (?)
-             card table       = 0/013 (2 unused)
-             gameplay         = 0/0123
-    kakumei2:title screen     = 0/0123
-             attract mode     = 4/013 (2 unused) also 4/0213
-             card table       = 9/013 (2 unused)
-             character screen = 9/013 (2 unused)
-             gameplay         = 2/03  (1-2 unused) also 2/013 (2 unused)
-             continue screen  = 9/013 (2 unused)
-    suchipi: title screen     = 0/03  (1-2 unused)
-             attract mode     = 6/103 (2 unused) also 6/1023
-             card table       = 1/013 (2 unused)
-             character screen = 4/0213
-             victory screen   = 6/0123 also 6/1023
-             gameplay         = d/0123
-    mjzoomin doesn't seem to use the priority number (0/0123)
-    daireika/urashima uses priority number with the protection device
-    daireika: gameplay        = x/103 (2 unused),might be 6
-    good results:
-    0/0123
-    4/0213
-    6/1023
-    */
+	 * Case by case priorities:
+	 * kakumei: title screen     = 0/23  (0-1 unused)
+	 *          attract mode     = 0/0123 (?)
+	 *          card table       = 0/013 (2 unused)
+	 *          gameplay         = 0/0123
+	 * kakumei2:title screen     = 0/0123
+	 *          attract mode     = 4/013 (2 unused) also 4/0213
+	 *          card table       = 9/013 (2 unused)
+	 *          character screen = 9/013 (2 unused)
+	 *          gameplay         = 2/03  (1-2 unused) also 2/013 (2 unused)
+	 *          continue screen  = 9/013 (2 unused)
+	 * suchipi: title screen     = 0/03  (1-2 unused)
+	 *          attract mode     = 6/103 (2 unused) also 6/1023
+	 *          card table       = 1/013 (2 unused)
+	 *          character screen = 4/0213
+	 *          victory screen   = 6/0123 also 6/1023
+	 *          gameplay         = d/0123
+	 * mjzoomin doesn't seem to use the priority number (0/0123)
+	 * daireika/urashima uses priority number with the protection device
+	 * daireika: gameplay        = x/103 (2 unused),might be 6
+	 * good results:
+	 * 0/0123
+	 * 4/0213
+	 * 6/1023
+	 */
 	if(!(pri & 2) || (pri & 0x8)) { jalmah_tilemap_draw(sc0_tilemap); }
 	if(!(pri & 4) || (pri & 0x8)) { jalmah_tilemap_draw(sc1_tilemap); }
 	if(!(pri & 2) || (pri & 0x8)) { jalmah_tilemap_draw(sc2_tilemap); }
@@ -474,9 +472,9 @@ static WRITE16_HANDLER( sc2_vram_w )
 WRITE16_HANDLER( jalmah_tilebank_w )
 {
 	/*
-     xxxx ---- fg bank (used by suchipi)
-     ---- xxxx Priority number (trusted,see mjzoomin)
-    */
+	 * xxxx ---- fg bank (used by suchipi)
+	 * ---- xxxx Priority number (trusted,see mjzoomin)
+	 */
 	if (ACCESSING_LSB)
 	{
 		if (sc0bank != ((data & 0xf0) >> 4))
@@ -499,11 +497,11 @@ static WRITE16_HANDLER( jalmah_scroll_w )
 	logerror("[%04x]<-%04x\n",(offset+0x10)*2,data);
 	switch(offset+(0x10))
 	{
-		/*These 4 are just video regs,see mjzoomin test*/
+		/* These 4 are just video regs,see mjzoomin test */
 		/*
-            ---x ---- Always on,8x8 tiles switch?
-            ---- --xx RANGE registers
-        */
+		 * ---x ---- Always on,8x8 tiles switch?
+		 * ---- --xx RANGE registers
+		 */
 		case (0x24/2): jm_vregs[0] = data; break;
 		case (0x2c/2): jm_vregs[1] = data; break;
 		case (0x34/2): jm_vregs[2] = data; break;
@@ -531,7 +529,7 @@ WRITE16_HANDLER( jalmah_okirom_w )
 		memcpy(&oki[0x20000], &oki[(oki_rom * 0x80000) + (oki_bank * 0x20000) + 0x40000], 0x20000);
 	}
 
-	/*No game can use this,and btw what "ZA" stands for?*/
+	/* No game can use this,and btw what "ZA" stands for? */
 	if(data & 2)
 		printf("ZA = 2\n");
 }
@@ -548,7 +546,7 @@ static WRITE16_HANDLER( jalmah_okibank_w )
 
 WRITE16_HANDLER( jalmah_flip_screen_w )
 {
-	/*---- ----x flip screen*/
+	/* ----x flip screen */
 	flip_screen_set(data & 1);
 
 }
@@ -557,17 +555,19 @@ static ADDRESS_MAP_START( jalmah, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
 	AM_RANGE(0x080000, 0x080001) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x080002, 0x080003) AM_READ(input_port_1_word_r)
-	//       0x080004, 0x080005  MCU read,different for each game
+	/* 0x080004, 0x080005  MCU read,different for each game */
 	AM_RANGE(0x080010, 0x080011) AM_WRITE(jalmah_flip_screen_w)
-	//       0x080012, 0x080013  MCU write related,same for each game
-	//       0x080014, 0x080015  MCU write related,same for each game
+	/*
+	 * 0x080012, 0x080013  MCU write related,same for each game
+	 * 0x080014, 0x080015  MCU write related,same for each game
+	 */
 /**/AM_RANGE(0x080016, 0x080017) AM_READ(MRA16_RAM) AM_WRITE(jalmah_tilebank_w)
 	AM_RANGE(0x080018, 0x080019) AM_WRITE(jalmah_okibank_w)
 	AM_RANGE(0x08001a, 0x08001b) AM_WRITE(jalmah_okirom_w)
-	//       0x08001c, 0x08001d  write 1 by urashima (?)
+	/* 0x08001c, 0x08001d  write 1 by urashima (?) */
 /**/AM_RANGE(0x080020, 0x08003f) AM_READ(MRA16_RAM) AM_WRITE(jalmah_scroll_w)
 	AM_RANGE(0x080040, 0x080041) AM_READWRITE(OKIM6295_status_0_lsb_r, OKIM6295_data_0_lsb_w)
-	//       0x084000, 0x084001  ?
+	/* 0x084000, 0x084001  ? */
 	AM_RANGE(0x088000, 0x0887ff) AM_READWRITE(MRA16_RAM, paletteram16_RRRRGGGGBBBBRGBx_word_w) AM_BASE(&paletteram16) /* Palette RAM */
 	AM_RANGE(0x090000, 0x093fff) AM_READWRITE(MRA16_RAM, sc0_vram_w) AM_BASE(&sc0_vram)
 	AM_RANGE(0x094000, 0x097fff) AM_READWRITE(MRA16_RAM, sc1_vram_w) AM_BASE(&sc1_vram)
@@ -583,7 +583,7 @@ ADDRESS_MAP_END
 
 
 INPUT_PORTS_START( jalmah )
-	/*System port*/
+	/* System port */
 	PORT_START
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
@@ -628,7 +628,7 @@ INPUT_PORTS_START( jalmah )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	/*Dip-SW port*/
+	/* Dip-SW port */
 	PORT_START
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
@@ -677,7 +677,7 @@ INPUT_PORTS_START( jalmah )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	/*Mahjong Panel ports*/
+	/* Mahjong Panel ports */
 	PORT_START
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_MAHJONG_RON )
@@ -741,7 +741,7 @@ INPUT_PORTS_END
 
 
 INPUT_PORTS_START( jalmah2 )
-	/*System port*/
+	/* System port */
 	PORT_START
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
@@ -786,7 +786,7 @@ INPUT_PORTS_START( jalmah2 )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	/*Dip-SW port*/
+	/* Dip-SW port */
 	PORT_START
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
@@ -835,7 +835,7 @@ INPUT_PORTS_START( jalmah2 )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	/*Mahjong Panel ports*/
+	/* Mahjong Panel ports */
 	PORT_START
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_MAHJONG_RON )
@@ -844,7 +844,7 @@ INPUT_PORTS_START( jalmah2 )
 	PORT_BIT( 0xe9fb, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_FLIP_FLOP ) PORT_NAME("P1 Mahjong Flip Flop?")	PORT_CODE(KEYCODE_2) //? seems a button,affects continue countdown
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_FLIP_FLOP ) PORT_NAME("P1 Mahjong Flip Flop?")	PORT_CODE(KEYCODE_2) /* ? seems a button,affects continue countdown */
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_CHI )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_M )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_MAHJONG_PON )
@@ -932,11 +932,9 @@ static MACHINE_DRIVER_START( jalmah )
 MACHINE_DRIVER_END
 
 /*
-
-Urashima Mahjong
-(c) 1989 UPL
-
-*/
+ * Urashima Mahjong
+ * (c) 1989 UPL
+ */
 
 ROM_START ( urashima )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 code */
@@ -968,11 +966,9 @@ ROM_START ( urashima )
 ROM_END
 
 /*
-
-Mahjong Daireikai (JPN Ver.)
-(c)1989 Jaleco / NMK
-
-*/
+ * Mahjong Daireikai (JPN Ver.)
+ * (c)1989 Jaleco / NMK
+ */
 
 ROM_START( daireika )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -1007,11 +1003,9 @@ ROM_START( daireika )
 ROM_END
 
 /*
-
-Mahjong Channel Zoom In (JPN Ver.)
-(c)1990 Jaleco
-
-*/
+ * Mahjong Channel Zoom In (JPN Ver.)
+ * (c)1990 Jaleco
+ */
 
 ROM_START( mjzoomin )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -1043,12 +1037,9 @@ ROM_START( mjzoomin )
 ROM_END
 
 /*
-
-Mahjong Kakumei (JPN Ver.)
-(c)1990 Jaleco
-
-
-*/
+ * Mahjong Kakumei (JPN Ver.)
+ * (c)1990 Jaleco
+ */
 
 ROM_START( kakumei )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -1080,11 +1071,9 @@ ROM_START( kakumei )
 ROM_END
 
 /*
-
-Mahjong Kakumei2 Princess League (JPN Ver.)
-(c)1992 Jaleco
-
-*/
+ * Mahjong Kakumei2 Princess League (JPN Ver.)
+ * (c)1992 Jaleco
+ */
 
 ROM_START( kakumei2 )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -1114,47 +1103,45 @@ ROM_START( kakumei2 )
 ROM_END
 
 /*
-
-Idol Janshi Su-Chi-Pi Special
-(c)Jaleco 1994
-
-CPU  : M68000P10
-Sound: OKI M6295
-OSC  : 12.000MHz 4.000MHz
-
-MJ-8956
-YSP-40101 171
-
-1.bin - Main program ver.1.2 (27c2001)
-2.bin - Main program ver.1.2 (27c2001)
-
-3.bin - Sound data (27c4000)
-4.bin - Sound data (27c4000)
-
-7.bin  (27c4000) \
-8.bin  (27c4000) |
-9.bin  (27c4000) |
-10.bin (27c4000) |
-                 |- Graphics
-12.bin (27c2001) |
-                 |
-13.bin (27c1001) |
-                 |
-14.bin (27c1001) /
-
-pr92000a.prm (82s129) \
-pr92000b.prm (82s129) |- Not dumped
-pr93035.prm  (82s123) /
-
-Custom chips:
-GS-9000406 9345K5005 (80pin QFP) x4
-GS-9000404 9248EP004 (44pin QFP)
-
-Other chips:
-MO-92000 (64pin DIP)
-NEC D65012GF303 9050KX016 (80pin QFP) x4
-
-*/
+ * Idol Janshi Su-Chi-Pi Special
+ * (c)Jaleco 1994
+ *
+ * CPU  : M68000P10
+ * Sound: OKI M6295
+ * OSC  : 12.000MHz 4.000MHz
+ *
+ * MJ-8956
+ * YSP-40101 171
+ *
+ * 1.bin - Main program ver.1.2 (27c2001)
+ * 2.bin - Main program ver.1.2 (27c2001)
+ *
+ * 3.bin - Sound data (27c4000)
+ * 4.bin - Sound data (27c4000)
+ *
+ * 7.bin  (27c4000) \
+ * 8.bin  (27c4000) |
+ * 9.bin  (27c4000) |
+ * 10.bin (27c4000) |
+ *                  |- Graphics
+ * 12.bin (27c2001) |
+ *                  |
+ * 13.bin (27c1001) |
+ *                  |
+ * 14.bin (27c1001) /
+ *
+ * pr92000a.prm (82s129) \
+ * pr92000b.prm (82s129) |- Not dumped
+ * pr93035.prm  (82s123) /
+ *
+ * Custom chips:
+ * GS-9000406 9345K5005 (80pin QFP) x4
+ * GS-9000404 9248EP004 (44pin QFP)
+ *
+ * Other chips:
+ * MO-92000 (64pin DIP)
+ * NEC D65012GF303 9050KX016 (80pin QFP) x4
+ */
 
 ROM_START( suchiesp )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -1189,12 +1176,6 @@ ROM_START( suchiesp )
 ROM_END
 
 
-/******************************************************************************************
-
-MCU simulations
-
-******************************************************************************************/
-
 static READ16_HANDLER( urashima_mcu_r )
 {
 	static int resp[] = {	0x99, 0xd8, 0x00,
@@ -1217,30 +1198,28 @@ logerror("%04x: mcu_r %02x\n",activecpu_get_pc(),res);
 	return res;
 }
 
-/*
-data value is REQ under mjzoomin video test menu.It is related to the MCU?
-*/
+/**
+ * Data value is REQ under mjzoomin video test menu.It is related to the MCU?
+ */
 static WRITE16_HANDLER( urashima_mcu_w )
 {
 	if(ACCESSING_LSB && data)
 	{
-		//jm_regs[0x30e/2] = ?
+		/* jm_regs[0x30e/2] = ? */
 
 
-		/*******************************************************
-        1st M68k code uploaded by the MCU (sound prg)
-        *******************************************************/
+		/* 1st M68k code uploaded by the MCU (sound prg) */
 		jm_regs[0x0320/2] = 0x4ef9;
 		jm_regs[0x0322/2] = 0x0010;
-		jm_regs[0x0324/2] = 0x2000;//jmp $102000
+		jm_regs[0x0324/2] = 0x2000; /* jmp $102000 */
 
 		jm_mcu_code[0x2000/2] = 0x0040;
-		jm_mcu_code[0x2002/2] = 0x0080;//ori $80,D0
+		jm_mcu_code[0x2002/2] = 0x0080; /* ori $80,D0 */
 		jm_mcu_code[0x2004/2] = 0x33c0;
 		jm_mcu_code[0x2006/2] = 0x0008;
 		jm_mcu_code[0x2008/2] = 0x0040;
-		jm_mcu_code[0x200a/2] = 0x4e71;//0x6100;
-		jm_mcu_code[0x200c/2] = 0x4e71;//0x000c;
+		jm_mcu_code[0x200a/2] = 0x4e71; /* 0x6100; */
+		jm_mcu_code[0x200c/2] = 0x4e71; /* 0x000c; */
 		jm_mcu_code[0x200e/2] = 0x33fc;
 		jm_mcu_code[0x2010/2] = 0x0010;
 		jm_mcu_code[0x2012/2] = 0x0008;
@@ -1253,57 +1232,51 @@ static WRITE16_HANDLER( urashima_mcu_w )
 		jm_mcu_code[0x2020/2] = 0x0001;
 		jm_mcu_code[0x2022/2] = 0x66f4;
 		jm_mcu_code[0x2024/2] = 0x4e75;
-		/*******************************************************
-        1st alt M68k code uploaded by the MCU (Input test mode)
-        *******************************************************/
-		/*similar to mjzoomin but with offset summed with 0x300?*/
-		/*tx scrollx = $200*/
-		jm_regs[0x03c6/2] = 0x6008;//bra $+10
+		/* 1st alt M68k code uploaded by the MCU (Input test mode) */
+		/* similar to mjzoomin but with offset summed with 0x300? */
+		/* tx scrollx = $200 */
+		jm_regs[0x03c6/2] = 0x6008; /* bra $+10 */
 		jm_regs[0x03d0/2] = 0x4ef9;
 		jm_regs[0x03d2/2] = 0x0010;
-		jm_regs[0x03d4/2] = 0x0000;//jmp $100000
+		jm_regs[0x03d4/2] = 0x0000; /* jmp $100000 */
 		jm_mcu_code[0x0000/2] = 0x33fc;
 		jm_mcu_code[0x0002/2] = 0x0400;
 		jm_mcu_code[0x0004/2] = 0x0008;
 		jm_mcu_code[0x0006/2] = 0x0038;
-		/*priority = 5(Something that shows the text layer,to be checked after that the priority works )*/
+		/* priority = 5(Something that shows the text layer,to be checked after that the priority works ) */
 		jm_mcu_code[0x0008/2] = 0x33fc;
 		jm_mcu_code[0x000a/2] = 0x0005;
 		jm_mcu_code[0x000c/2] = 0x0008;
-		jm_mcu_code[0x000e/2] = 0x0016;//move.w #
+		jm_mcu_code[0x000e/2] = 0x0016; /* move.w # */
 		jm_mcu_code[0x0010/2] = 0xd0fc;
-		jm_mcu_code[0x0012/2] = 0x0060;//adda.w $60,A0
+		jm_mcu_code[0x0012/2] = 0x0060; /* adda.w $60,A0 */
 		jm_mcu_code[0x0014/2] = 0x92fc;
-		jm_mcu_code[0x0016/2] = 0x0200;//suba.w $200,A1
-		jm_mcu_code[0x0018/2] = 0x32d8;//move.w (A0)+,(A1)+
+		jm_mcu_code[0x0016/2] = 0x0200; /* suba.w $200,A1 */
+		jm_mcu_code[0x0018/2] = 0x32d8; /* move.w (A0)+,(A1)+ */
 		jm_mcu_code[0x001a/2] = 0x51c9;
-		jm_mcu_code[0x001c/2] = 0xfffc;//dbra D1,f00ca
-		jm_mcu_code[0x001e/2] = 0x4e75;//rts
+		jm_mcu_code[0x001c/2] = 0xfffc; /* dbra D1,f00ca */
+		jm_mcu_code[0x001e/2] = 0x4e75; /* rts */
 
-		/*******************************************************
-        2nd M68k code uploaded by the MCU (tile upload)
-        *******************************************************/
+		/* 2nd M68k code uploaded by the MCU (tile upload) */
 		jm_regs[0x03ca/2] = 0x4ef9;
 		jm_regs[0x03cc/2] = 0x0010;
-		jm_regs[0x03ce/2] = 0x0800;//jmp $100800
+		jm_regs[0x03ce/2] = 0x0800; /* jmp $100800 */
 		jm_mcu_code[0x0800/2] = 0x32da;
 		jm_mcu_code[0x0802/2] = 0x51c8;
 		jm_mcu_code[0x0804/2] = 0xfffc;
 		jm_mcu_code[0x0806/2] = 0x4e75;
-		/*******************************************************
-        3rd M68k code uploaded by the MCU (palette upload)
-        *******************************************************/
+		/* 3rd M68k code uploaded by the MCU (palette upload) */
 		jm_regs[0x03c0/2] = 0x4ef9;
 		jm_regs[0x03c2/2] = 0x0010;
-		jm_regs[0x03c4/2] = 0x1000;//jmp $101000
+		jm_regs[0x03c4/2] = 0x1000; /* jmp $101000 */
 		/*
-        palette additional protection:
-        A1:88200 = x:88000
-        A1:88000 = x:88600
-        TODO: optimize this...
-        */
+		 * palette additional protection:
+		 * A1:88200 = x:88000
+		 * A1:88000 = x:88600
+		 * TODO: optimize this...
+		 */
 		jm_mcu_code[0x1000/2] = 0x92fc;
-		jm_mcu_code[0x1002/2] = 0x0200;//suba.w $200,A1
+		jm_mcu_code[0x1002/2] = 0x0200; /* suba.w $200,A1 */
 		jm_mcu_code[0x1004/2] = 0xb3fc;
 		jm_mcu_code[0x1006/2] = 0x0008;
 		jm_mcu_code[0x1008/2] = 0x8000;
@@ -1311,16 +1284,16 @@ static WRITE16_HANDLER( urashima_mcu_w )
 		jm_mcu_code[0x100c/2] = 0x003c;
 		jm_mcu_code[0x100e/2] = 0x33c2;
 		jm_mcu_code[0x1010/2] = 0x0010;
-		jm_mcu_code[0x1012/2] = 0x17fe; //move.w D2,$1017fe
+		jm_mcu_code[0x1012/2] = 0x17fe; /* move.w D2,$1017fe */
 		jm_mcu_code[0x1014/2] = 0x33c1;
 		jm_mcu_code[0x1016/2] = 0x0010;
-		jm_mcu_code[0x1018/2] = 0x17fc; //move.w D1,$1017fc
+		jm_mcu_code[0x1018/2] = 0x17fc; /* move.w D1,$1017fc */
 		jm_mcu_code[0x101a/2] = 0x720f;
-		jm_mcu_code[0x101c/2] = 0x740f; //moveq $07,D2
+		jm_mcu_code[0x101c/2] = 0x740f; /* moveq $07,D2 */
 		jm_mcu_code[0x101e/2] = 0x23c8;
 		jm_mcu_code[0x1020/2] = 0x0010;
 		jm_mcu_code[0x1022/2] = 0x17f0;
-		jm_mcu_code[0x1024/2] = 0x2050; //movea (A0),A0
+		jm_mcu_code[0x1024/2] = 0x2050; /* movea (A0),A0 */
 		jm_mcu_code[0x1026/2] = 0x32d8;
 		jm_mcu_code[0x1028/2] = 0x51ca;
 		jm_mcu_code[0x102a/2] = 0xfffc;
@@ -1328,7 +1301,7 @@ static WRITE16_HANDLER( urashima_mcu_w )
 		jm_mcu_code[0x102e/2] = 0x0010;
 		jm_mcu_code[0x1030/2] = 0x17f0;
 		jm_mcu_code[0x1032/2] = 0xd0fc;
-		jm_mcu_code[0x1034/2] = 0x0004;//adda.w $4,A0
+		jm_mcu_code[0x1034/2] = 0x0004; /* adda.w $4,A0 */
 		jm_mcu_code[0x1036/2] = 0x51c9;
 		jm_mcu_code[0x1038/2] = 0xffe4;
 		jm_mcu_code[0x103a/2] = 0x3439;
@@ -1367,29 +1340,25 @@ static READ16_HANDLER( daireika_mcu_r )
 	return res;
 }
 
-/*
-data value is REQ under mjzoomin video test menu.It is related to the MCU?
-*/
+/**
+ * Data value is REQ under mjzoomin video test menu.It is related to the MCU?
+ */
 static WRITE16_HANDLER( daireika_mcu_w )
 {
 	if(ACCESSING_LSB && data)
 	{
-		/*MCU program upload complete/upload kind*/
-		//jm_regs[0x000e/2] = 0x0005;
+		/* MCU program upload complete/upload kind */
+		/* jm_regs[0x000e/2] = 0x0005; */
 
-		/*******************************************************
-        1st M68k code uploaded by the MCU.
-        *******************************************************/
-		jm_regs[0x0140/2] = 0x4e75; 	//rts
+		/* 1st M68k code uploaded by the MCU. */
+		jm_regs[0x0140/2] = 0x4e75; 	/* rts */
 
-		/*******************************************************
-        2nd M68k code uploaded by the MCU.
-        *******************************************************/
+		/* 2nd M68k code uploaded by the MCU. */
 		jm_regs[0x0020/2] = 0x4ef9;
 		jm_regs[0x0022/2] = 0x0010;
-		jm_regs[0x0024/2] = 0x2000;//jmp $102000
+		jm_regs[0x0024/2] = 0x2000; /* jmp $102000 */
 		jm_mcu_code[0x2000/2] = 0x0040;
-		jm_mcu_code[0x2002/2] = 0x0080;//ori $80,D0
+		jm_mcu_code[0x2002/2] = 0x0080; /* ori $80,D0 */
 		jm_mcu_code[0x2004/2] = 0x33c0;
 		jm_mcu_code[0x2006/2] = 0x0008;
 		jm_mcu_code[0x2008/2] = 0x0040;
@@ -1407,142 +1376,140 @@ static WRITE16_HANDLER( daireika_mcu_w )
 		jm_mcu_code[0x2020/2] = 0x0001;
 		jm_mcu_code[0x2022/2] = 0x66f4;
 		jm_mcu_code[0x2024/2] = 0x4e75;
-		/*******************************************************
-        3rd M68k code uploaded by the MCU.
-        see mjzoomin_mcu_w
-        *******************************************************/
+		/*
+		 * 3rd M68k code uploaded by the MCU.
+		 * see mjzoomin_mcu_w
+		 */
 		jm_regs[0x00c6/2] = 0x6000;
-		jm_regs[0x00c8/2] = 0x0008;//bra +$8,needed because we have only two bytes here
-		             			   //and we need three...
+		jm_regs[0x00c8/2] = 0x0008; /* bra +$8,needed because we have only two bytes here */
+		             			   /* and we need three... */
 		jm_regs[0x00d0/2] = 0x4ef9;
 		jm_regs[0x00d2/2] = 0x0010;
-		jm_regs[0x00d4/2] = 0x0000;//jmp $100000
-		//jm_regs[0x00cc/2] = 0x4e75;//rts //needed? we can use jmp instead of jsr...
-		jm_mcu_code[0x0000/2] = 0x2050;//movea.l (A0),A0
-		jm_mcu_code[0x0002/2] = 0x32d8;//move.w (A0)+,(A1)+
+		jm_regs[0x00d4/2] = 0x0000; /* jmp $100000 */
+		/* jm_regs[0x00cc/2] = 0x4e75;//rts //needed? we can use jmp instead of jsr... */
+		jm_mcu_code[0x0000/2] = 0x2050; /* movea.l (A0),A0 */
+		jm_mcu_code[0x0002/2] = 0x32d8; /* move.w (A0)+,(A1)+ */
 		jm_mcu_code[0x0004/2] = 0x51c9;
-		jm_mcu_code[0x0006/2] = 0xfffc;//dbra D1,f00ca
-		jm_mcu_code[0x0008/2] = 0x4e75;//rts
-		/*******************************************************
-        4th M68k code uploaded by the MCU
-        They seem video code cleaning functions
-        *******************************************************/
-		//108800
+		jm_mcu_code[0x0006/2] = 0xfffc; /* dbra D1,f00ca */
+		jm_mcu_code[0x0008/2] = 0x4e75; /* rts */
+		/*
+		 * 4th M68k code uploaded by the MCU
+		 * They seem video code cleaning functions
+		 */
+		/* 108800 */
 		jm_regs[0x0100/2] = 0x4ef9;
 		jm_regs[0x0102/2] = 0x0010;
 		jm_regs[0x0104/2] = 0x8800;
 
 		jm_mcu_code[0x8800/2] = 0x4df9;
 		jm_mcu_code[0x8802/2] = 0x0009;
-		jm_mcu_code[0x8804/2] = 0x0000; //lea.w #90000,A6
+		jm_mcu_code[0x8804/2] = 0x0000; /* lea.w #90000,A6 */
 		jm_mcu_code[0x8806/2] = 0x323c;
-		jm_mcu_code[0x8808/2] = 0x1fff; //move.w #$1fff,D1
+		jm_mcu_code[0x8808/2] = 0x1fff; /* move.w #$1fff,D1 */
 		jm_mcu_code[0x880a/2] = 0x3cbc;
-		jm_mcu_code[0x880c/2] = 0x0000; //move.w #$0000,(A6)
+		jm_mcu_code[0x880c/2] = 0x0000; /* move.w #$0000,(A6) */
 		jm_mcu_code[0x880e/2] = 0xdcfc;
-		jm_mcu_code[0x8810/2] = 0x0002; //adda.w #$0002,A6
+		jm_mcu_code[0x8810/2] = 0x0002; /* adda.w #$0002,A6 */
 		jm_mcu_code[0x8812/2] = 0x51c9;
-		jm_mcu_code[0x8814/2] = 0xfff6; //dbra D1
+		jm_mcu_code[0x8814/2] = 0xfff6; /* dbra D1 */
 		jm_mcu_code[0x8816/2] = 0x4df9;
 		jm_mcu_code[0x8818/2] = 0x0000;
-		jm_mcu_code[0x881a/2] = 0x0000; //lea.w #0,A6
+		jm_mcu_code[0x881a/2] = 0x0000; /* lea.w #0,A6 */
 		jm_mcu_code[0x881c/2] = 0x323c;
-		jm_mcu_code[0x881e/2] = 0x0000; //move.w #$0,D1
-		jm_mcu_code[0x8820/2] = 0x4e75; //rts
+		jm_mcu_code[0x881e/2] = 0x0000; /* move.w #$0,D1 */
+		jm_mcu_code[0x8820/2] = 0x4e75; /* rts */
 
-		//108880
+		/* 108880 */
 		jm_regs[0x0108/2] = 0x4ef9;
 		jm_regs[0x010a/2] = 0x0010;
 		jm_regs[0x010c/2] = 0x8880;
 
 		jm_mcu_code[0x8880/2] = 0x4df9;
 		jm_mcu_code[0x8882/2] = 0x0009;
-		jm_mcu_code[0x8884/2] = 0x4000; //lea.w #94000,A6
+		jm_mcu_code[0x8884/2] = 0x4000; /* lea.w #94000,A6 */
 		jm_mcu_code[0x8886/2] = 0x323c;
-		jm_mcu_code[0x8888/2] = 0x1fff; //move.w #$1fff,D1
+		jm_mcu_code[0x8888/2] = 0x1fff; /* move.w #$1fff,D1 */
 		jm_mcu_code[0x888a/2] = 0x3cbc;
-		jm_mcu_code[0x888c/2] = 0x0000; //move.w #$0000,(A6)
+		jm_mcu_code[0x888c/2] = 0x0000; /* move.w #$0000,(A6) */
 		jm_mcu_code[0x888e/2] = 0xdcfc;
-		jm_mcu_code[0x8890/2] = 0x0002; //adda.w #$0002,A6
+		jm_mcu_code[0x8890/2] = 0x0002; /* adda.w #$0002,A6 */
 		jm_mcu_code[0x8892/2] = 0x51c9;
-		jm_mcu_code[0x8894/2] = 0xfff6; //dbra D1
+		jm_mcu_code[0x8894/2] = 0xfff6; /* dbra D1 */
 		jm_mcu_code[0x8896/2] = 0x4df9;
 		jm_mcu_code[0x8898/2] = 0x0000;
-		jm_mcu_code[0x889a/2] = 0x0000; //lea.w #0,A6
+		jm_mcu_code[0x889a/2] = 0x0000; /* lea.w #0,A6 */
 		jm_mcu_code[0x889c/2] = 0x323c;
-		jm_mcu_code[0x889e/2] = 0x0000; //move.w #$0,D1
-		jm_mcu_code[0x88a0/2] = 0x4e75; //rts
+		jm_mcu_code[0x889e/2] = 0x0000; /* move.w #$0,D1 */
+		jm_mcu_code[0x88a0/2] = 0x4e75; /* rts */
 
-		//108900
+		/* 108900 */
 		jm_regs[0x0110/2] = 0x4ef9;
 		jm_regs[0x0112/2] = 0x0010;
 		jm_regs[0x0114/2] = 0x8900;
 
 		jm_mcu_code[0x8900/2] = 0x4df9;
 		jm_mcu_code[0x8902/2] = 0x0009;
-		jm_mcu_code[0x8904/2] = 0x8000; //lea.w #98000,A6
+		jm_mcu_code[0x8904/2] = 0x8000; /* lea.w #98000,A6 */
 		jm_mcu_code[0x8906/2] = 0x323c;
-		jm_mcu_code[0x8908/2] = 0x1fff; //move.w #$1fff,D1
+		jm_mcu_code[0x8908/2] = 0x1fff; /* move.w #$1fff,D1 */
 		jm_mcu_code[0x890a/2] = 0x3cbc;
-		jm_mcu_code[0x890c/2] = 0xf0ff; //move.w #$f0ff,(A6)
+		jm_mcu_code[0x890c/2] = 0xf0ff; /* move.w #$f0ff,(A6) */
 		jm_mcu_code[0x890e/2] = 0xdcfc;
-		jm_mcu_code[0x8910/2] = 0x0002; //adda.w #$0002,A6
+		jm_mcu_code[0x8910/2] = 0x0002; /* adda.w #$0002,A6 */
 		jm_mcu_code[0x8912/2] = 0x51c9;
-		jm_mcu_code[0x8914/2] = 0xfff6; //dbra D1
+		jm_mcu_code[0x8914/2] = 0xfff6; /* dbra D1 */
 		jm_mcu_code[0x8916/2] = 0x4df9;
 		jm_mcu_code[0x8918/2] = 0x0000;
-		jm_mcu_code[0x891a/2] = 0x0000; //lea.w #0,A6
+		jm_mcu_code[0x891a/2] = 0x0000; /* lea.w #0,A6 */
 		jm_mcu_code[0x891c/2] = 0x323c;
-		jm_mcu_code[0x891e/2] = 0x0000; //move.w #$0,D1
-		jm_mcu_code[0x8920/2] = 0x4e75; //rts
+		jm_mcu_code[0x891e/2] = 0x0000; /* move.w #$0,D1 */
+		jm_mcu_code[0x8920/2] = 0x4e75; /* rts */
 
-		/*TX function?*/
+		/* TX function? */
 		jm_regs[0x0126/2] = 0x4ef9;
 		jm_regs[0x0128/2] = 0x0010;
 		jm_regs[0x012a/2] = 0x8980;
 
-		//pri $f0590
+		/* pri $f0590 */
 		jm_mcu_code[0x8980/2] = 0x33fc;
 		jm_mcu_code[0x8982/2] = 0x0006;
 		jm_mcu_code[0x8984/2] = 0x000f;
-		jm_mcu_code[0x8986/2] = 0x0590; //move.w #$6,$f0590 (pri n)
+		jm_mcu_code[0x8986/2] = 0x0590; /* move.w #$6,$f0590 (pri n) */
 		jm_mcu_code[0x8988/2] = 0x4df9;
 		jm_mcu_code[0x898a/2] = 0x0009;
-		jm_mcu_code[0x898c/2] = 0xc000; //lea.w #9c000,A6
+		jm_mcu_code[0x898c/2] = 0xc000; /* lea.w #9c000,A6 */
 		jm_mcu_code[0x898e/2] = 0x323c;
-		jm_mcu_code[0x8990/2] = 0x1fff; //move.w #$1fff,D1
+		jm_mcu_code[0x8990/2] = 0x1fff; /* move.w #$1fff,D1 */
 		jm_mcu_code[0x8992/2] = 0x3cbc;
-		jm_mcu_code[0x8994/2] = 0x0020; //move.w #$0020,(A6)
+		jm_mcu_code[0x8994/2] = 0x0020; /* move.w #$0020,(A6) */
 		jm_mcu_code[0x8996/2] = 0xdcfc;
-		jm_mcu_code[0x8998/2] = 0x0002; //adda.w #$0002,A6
+		jm_mcu_code[0x8998/2] = 0x0002; /* adda.w #$0002,A6 */
 		jm_mcu_code[0x899a/2] = 0x51c9;
-		jm_mcu_code[0x899c/2] = 0xfff6; //dbra D1
+		jm_mcu_code[0x899c/2] = 0xfff6; /* dbra D1 */
 		jm_mcu_code[0x899e/2] = 0x4df9;
 		jm_mcu_code[0x89a0/2] = 0x0000;
-		jm_mcu_code[0x89a2/2] = 0x0000; //lea.w #0,A6
+		jm_mcu_code[0x89a2/2] = 0x0000; /* lea.w #0,A6 */
 		jm_mcu_code[0x89a4/2] = 0x323c;
-		jm_mcu_code[0x89a6/2] = 0x0000; //move.w #$0,D1
-		jm_mcu_code[0x89a8/2] = 0x4e75; //rts
+		jm_mcu_code[0x89a6/2] = 0x0000; /* move.w #$0,D1 */
+		jm_mcu_code[0x89a8/2] = 0x4e75; /* rts */
 
-		/*******************************************************
-        5th M68k code uploaded by the MCU
-        *******************************************************/
+		/* 5th M68k code uploaded by the MCU */
 		jm_regs[0x00c0/2] = 0x4ef9;
 		jm_regs[0x00c2/2] = 0x0010;
-		jm_regs[0x00c4/2] = 0x1000;//jmp $101000
-		//jm_regs[0x00c6/2] = 0x4e75;//rts
+		jm_regs[0x00c4/2] = 0x1000; /* jmp $101000 */
+		/* jm_regs[0x00c6/2] = 0x4e75;//rts */
 		jm_mcu_code[0x1000/2] = 0x33c2;
 		jm_mcu_code[0x1002/2] = 0x0010;
-		jm_mcu_code[0x1004/2] = 0x17fe; //move.w D2,$1017fe
+		jm_mcu_code[0x1004/2] = 0x17fe; /* move.w D2,$1017fe */
 		jm_mcu_code[0x1006/2] = 0x33c1;
 		jm_mcu_code[0x1008/2] = 0x0010;
-		jm_mcu_code[0x100a/2] = 0x17fc; //move.w D1,$1017fc
+		jm_mcu_code[0x100a/2] = 0x17fc; /* move.w D1,$1017fc */
 		jm_mcu_code[0x100c/2] = 0x720f;
-		jm_mcu_code[0x100e/2] = 0x740f; //moveq $07,D2
+		jm_mcu_code[0x100e/2] = 0x740f; /* moveq $07,D2 */
 		jm_mcu_code[0x1010/2] = 0x23c8;
 		jm_mcu_code[0x1012/2] = 0x0010;
 		jm_mcu_code[0x1014/2] = 0x17f0;
-		jm_mcu_code[0x1016/2] = 0x2050; //movea (A0),A0
+		jm_mcu_code[0x1016/2] = 0x2050; /* movea (A0),A0 */
 		jm_mcu_code[0x1018/2] = 0x32d8;
 		jm_mcu_code[0x101a/2] = 0x51ca;
 		jm_mcu_code[0x101c/2] = 0xfffc;
@@ -1550,7 +1517,7 @@ static WRITE16_HANDLER( daireika_mcu_w )
 		jm_mcu_code[0x1020/2] = 0x0010;
 		jm_mcu_code[0x1022/2] = 0x17f0;
 		jm_mcu_code[0x1024/2] = 0xd0fc;
-		jm_mcu_code[0x1026/2] = 0x0004;//adda.w $4,A0
+		jm_mcu_code[0x1026/2] = 0x0004; /* adda.w $4,A0 */
 		jm_mcu_code[0x1028/2] = 0x51c9;
 		jm_mcu_code[0x102a/2] = 0xffe4;
 		jm_mcu_code[0x102c/2] = 0x3439;
@@ -1560,22 +1527,20 @@ static WRITE16_HANDLER( daireika_mcu_w )
 		jm_mcu_code[0x1034/2] = 0x0010;
 		jm_mcu_code[0x1036/2] = 0x17fc;
 		jm_mcu_code[0x1038/2] = 0x4e75;
-		/*******************************************************
-        6th M68k code uploaded by the MCU (tile upload)
-        *******************************************************/
+		/* 6th M68k code uploaded by the MCU (tile upload) */
 		jm_regs[0x00ca/2] = 0x4ef9;
 		jm_regs[0x00cc/2] = 0x0010;
-		jm_regs[0x00ce/2] = 0x1800;//jmp $101800
-		//jm_regs[0x00c6/2] = 0x4e75;//rts
+		jm_regs[0x00ce/2] = 0x1800; /* jmp $101800 */
+		/* jm_regs[0x00c6/2] = 0x4e75;//rts */
 
-		jm_mcu_code[0x1800/2] = 0x22da;//move.l (A2)+,(A1)+
+		jm_mcu_code[0x1800/2] = 0x22da; /* move.l (A2)+,(A1)+ */
 		jm_mcu_code[0x1802/2] = 0xb5fc;
 		jm_mcu_code[0x1804/2] = 0x0002;
 		jm_mcu_code[0x1806/2] = 0x6600;
 		jm_mcu_code[0x1808/2] = 0x6706;
 		jm_mcu_code[0x180a/2] = 0x51c8;
-		jm_mcu_code[0x180c/2] = 0xfff4;//dbra D0,f00ca
-		jm_mcu_code[0x180e/2] = 0x4e75;//rts
+		jm_mcu_code[0x180c/2] = 0xfff4; /* dbra D0,f00ca */
+		jm_mcu_code[0x180e/2] = 0x4e75; /* rts */
 		jm_mcu_code[0x1810/2] = 0xd4fc;
 		jm_mcu_code[0x1812/2] = 0x0a00;
 		jm_mcu_code[0x1814/2] = 0x60ea;
@@ -1603,46 +1568,46 @@ static READ16_HANDLER( mjzoomin_mcu_r )
 	return res;
 }
 
-/*4eb9*/
-/*
-data value is REQ under mjzoomin video test menu.It is related to the MCU?
-*/
+/* 4eb9 */
+/**
+ * Data value is REQ under mjzoomin video test menu.It is related to the MCU?
+ */
 static WRITE16_HANDLER( mjzoomin_mcu_w )
 {
 	if(ACCESSING_LSB && data)
 	{
-		/*******************************************************
-        1st M68k code uploaded by the MCU(Service Mode PC=2a56).
-        Program passes some parameters before entering into the sub-routine (jsr)
-        D1 = 0xf
-        A0 = 1026e
-        A1 = 88600
-        (A0) is the vector number for take the real palette address.
-        *******************************************************/
+		/*
+		 * 1st M68k code uploaded by the MCU(Service Mode PC=2a56).
+		 * Program passes some parameters before entering into the sub-routine (jsr)
+		 * D1 = 0xf
+		 * A0 = 1026e
+		 * A1 = 88600
+		 * (A0) is the vector number for take the real palette address.
+		 */
 		jm_regs[0x00c6/2] = 0x4ef9;
 		jm_regs[0x00c8/2] = 0x0010;
-		jm_regs[0x00ca/2] = 0x0000;//jsr $100000
-		//jm_regs[0x00cc/2] = 0x4e75;//rts //needed? we can use jmp instead of jsr...
-		jm_mcu_code[0x0000/2] = 0x2050;//movea.l (A0),A0
-		jm_mcu_code[0x0002/2] = 0x32d8;//move.w (A0)+,(A1)+
+		jm_regs[0x00ca/2] = 0x0000; /* jsr $100000 */
+		/* jm_regs[0x00cc/2] = 0x4e75;//rts //needed? we can use jmp instead of jsr... */
+		jm_mcu_code[0x0000/2] = 0x2050; /* movea.l (A0),A0 */
+		jm_mcu_code[0x0002/2] = 0x32d8; /* move.w (A0)+,(A1)+ */
 		jm_mcu_code[0x0004/2] = 0x51c9;
-		jm_mcu_code[0x0006/2] = 0xfffc;//dbra D1,f00ca
-		jm_mcu_code[0x0008/2] = 0x4e75;//rts
-		/*******************************************************
-        2nd M68k code uploaded by the MCU (Sound read/write)
-        (Note:copied from suchipi,sound makes the game slower
-        so I think I'm missing something here)
-        *******************************************************/
+		jm_mcu_code[0x0006/2] = 0xfffc; /* dbra D1,f00ca */
+		jm_mcu_code[0x0008/2] = 0x4e75; /* rts */
+		/*
+		 * 2nd M68k code uploaded by the MCU (Sound read/write)
+		 * (Note:copied from suchipi,sound makes the game slower
+		 * so I think I'm missing something here)
+		 */
 		jm_regs[0x0020/2] = 0x4ef9;
 		jm_regs[0x0022/2] = 0x0010;
-		jm_regs[0x0024/2] = 0x1800;//jmp $101800
+		jm_regs[0x0024/2] = 0x1800; /* jmp $101800 */
 		jm_mcu_code[0x1800/2] = 0x0040;
-		jm_mcu_code[0x1802/2] = 0x0080;//ori $80,D0
+		jm_mcu_code[0x1802/2] = 0x0080; /* ori $80,D0 */
 		jm_mcu_code[0x1804/2] = 0x33c0;
 		jm_mcu_code[0x1806/2] = 0x0008;
 		jm_mcu_code[0x1808/2] = 0x0040;
-		jm_mcu_code[0x180a/2] = 0x4e71;//= 0x6100;
-		jm_mcu_code[0x180c/2] = 0x4e71;//= 0x000c;
+		jm_mcu_code[0x180a/2] = 0x4e71; /* = 0x6100; */
+		jm_mcu_code[0x180c/2] = 0x4e71; /* = 0x000c; */
 		jm_mcu_code[0x180e/2] = 0x33fc;
 		jm_mcu_code[0x1810/2] = 0x0010;
 		jm_mcu_code[0x1812/2] = 0x0008;
@@ -1655,26 +1620,26 @@ static WRITE16_HANDLER( mjzoomin_mcu_w )
 		jm_mcu_code[0x1820/2] = 0x0001;
 		jm_mcu_code[0x1822/2] = 0x66f4;
 		jm_mcu_code[0x1824/2] = 0x4e75;
-		/*******************************************************
-        3rd M68k code uploaded by the MCU(palette upload, 99,(9)%
-        sure on this ;-)
-        *******************************************************/
+		/*
+		 * 3rd M68k code uploaded by the MCU(palette upload, 99,(9)%
+		 * sure on this ;-)
+		 */
 		jm_regs[0x00c0/2] = 0x4ef9;
 		jm_regs[0x00c2/2] = 0x0010;
-		jm_regs[0x00c4/2] = 0x1000;//jmp $101000
-		//jm_regs[0x00c6/2] = 0x4e75;//rts
+		jm_regs[0x00c4/2] = 0x1000; /* jmp $101000 */
+		/* jm_regs[0x00c6/2] = 0x4e75;//rts */
 		jm_mcu_code[0x1000/2] = 0x33c2;
 		jm_mcu_code[0x1002/2] = 0x0010;
-		jm_mcu_code[0x1004/2] = 0x17fe; //move.w D2,$1017fe
+		jm_mcu_code[0x1004/2] = 0x17fe; /* move.w D2,$1017fe */
 		jm_mcu_code[0x1006/2] = 0x33c1;
 		jm_mcu_code[0x1008/2] = 0x0010;
-		jm_mcu_code[0x100a/2] = 0x17fc; //move.w D1,$1017fc
+		jm_mcu_code[0x100a/2] = 0x17fc; /* move.w D1,$1017fc */
 		jm_mcu_code[0x100c/2] = 0x720f;
-		jm_mcu_code[0x100e/2] = 0x740f; //moveq $07,D2
+		jm_mcu_code[0x100e/2] = 0x740f; /* moveq $07,D2 */
 		jm_mcu_code[0x1010/2] = 0x23c8;
 		jm_mcu_code[0x1012/2] = 0x0010;
 		jm_mcu_code[0x1014/2] = 0x17f0;
-		jm_mcu_code[0x1016/2] = 0x2050; //movea (A0),A0
+		jm_mcu_code[0x1016/2] = 0x2050; /* movea (A0),A0 */
 		jm_mcu_code[0x1018/2] = 0x32d8;
 		jm_mcu_code[0x101a/2] = 0x51ca;
 		jm_mcu_code[0x101c/2] = 0xfffc;
@@ -1682,7 +1647,7 @@ static WRITE16_HANDLER( mjzoomin_mcu_w )
 		jm_mcu_code[0x1020/2] = 0x0010;
 		jm_mcu_code[0x1022/2] = 0x17f0;
 		jm_mcu_code[0x1024/2] = 0xd0fc;
-		jm_mcu_code[0x1026/2] = 0x0004;//adda.w $4,A0
+		jm_mcu_code[0x1026/2] = 0x0004; /* adda.w $4,A0 */
 		jm_mcu_code[0x1028/2] = 0x51c9;
 		jm_mcu_code[0x102a/2] = 0xffe4;
 		jm_mcu_code[0x102c/2] = 0x3439;
@@ -1794,15 +1759,15 @@ static DRIVER_INIT( suchipi )
 	mcu_prg = 0x23;
 }
 
-/*First version of the MCU*/
-/*Pseudo-random stuff is not 100% working*/
+/* First version of the MCU */
+/* Pseudo-random stuff is not 100% working */
 GAME( 1989, daireika, 0, jalmah, jalmah, daireika, ROT0, "Jaleco / NMK", "Mahjong Daireikai (Japan)",			        GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING )
-/*Protection controls tilemap scrolling on this,you can't see anything unless you use fake scroll register values...*/
+/* Protection controls tilemap scrolling on this,you can't see anything unless you use fake scroll register values... */
 GAME( 1989, urashima, 0, jalmah, jalmah, urashima, ROT0, "UPL",	      "Otogizoushi Urashima Mahjong (Japan)", 					GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING )
 
-/*No known gameplay bugs for the following games:*/
+/* No known gameplay bugs for the following games: */
 GAME( 1990, mjzoomin, 0, jalmah, jalmah, mjzoomin, ROT0, "Jaleco",       "Mahjong Channel Zoom In (Japan)",            GAME_IMPERFECT_GRAPHICS )
-/*Second version of the MCU*/
+/* Second version of the MCU */
 GAME( 1990, kakumei,  0, jalmah, jalmah2, kakumei,  ROT0, "Jaleco",       "Mahjong Kakumei (Japan)",                      GAME_IMPERFECT_GRAPHICS )
 GAME( 1992, kakumei2, 0, jalmah, jalmah2, kakumei2, ROT0, "Jaleco",       "Mahjong Kakumei 2 - Princess League (Japan)",  GAME_IMPERFECT_GRAPHICS )
 GAME( 1993, suchiesp,  0, jalmah, jalmah2, suchipi,  ROT0, "Jaleco",       "Idol Janshi Suchie-Pai Special (Japan)",       GAME_IMPERFECT_GRAPHICS )

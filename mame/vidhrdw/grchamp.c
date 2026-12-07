@@ -1,8 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Phil Stroffolino,Hans Andersson
-/*  Video hardware for Taito Grand Champion */
+/*
+ * Video hardware for Taito Grand Champion
+ */
 
-/* updated by Hans Andersson, dec 2005     */
+/* updated by Hans Andersson, dec 2005 */
 #include <math.h>
 #include "driver.h"
 #include "includes/grchamp.h"
@@ -67,8 +69,8 @@ PALETTE_INIT( grchamp )
 {
 	int i,j;
 	UINT8 r,g,b;
-	static const UINT8 rg_bits[8] = {0,42,67,92,126,139,148,156}; // Calculated values as below
-	static const UINT8 b_bits[4]  = {0,67,126,148}; // Calculated values as below
+	static const UINT8 rg_bits[8] = {0,42,67,92,126,139,148,156}; /* Calculated values as below */
+	static const UINT8 b_bits[4]  = {0,67,126,148}; /* Calculated values as below */
 
 	/* for r & g DAC is 100, 270, 470 Ohm wired together, connected to 100 Ohm pull-up and finally 100 Ohm in series */
     /* for b DAC is 100, 270 Ohm wired together, connected to 100 Ohm pull-up and finally 100 Ohm in series */
@@ -76,7 +78,7 @@ PALETTE_INIT( grchamp )
 	for( i=0; i<0x20; i++ )
 	{
 		UINT8 data = *color_prom++;
-		// data = BBGGGRRR
+		/* data = BBGGGRRR */
 		/* red component */
 		r = rg_bits[data & 7];
 		/* green component */
@@ -96,14 +98,16 @@ PALETTE_INIT( grchamp )
 		g = (data&2)?0:rg_bits[7];
 		b = (data&1)?0:b_bits[3];
 
-		//Bit 3 indicate that the pixel is an object
-		//and is used in the collision check (on the real board)
-		//objects[i]=(data&8)?0:1;
+		/*
+		 * Bit 3 indicate that the pixel is an object
+		 * and is used in the collision check (on the real board)
+		 * objects[i]=(data&8)?0:1;
+		 */
 
 		palette_set_color(i+0x20,r,g,b);
 	}
 
-	/* Fog pens*/
+	/* Fog pens */
 	for ( j=0; j<FOG_SIZE; j++ )
 	{
 		int fog_level;
@@ -119,12 +123,12 @@ PALETTE_INIT( grchamp )
 		}
 	}
 
-	palette_set_shadow_mode(1); // highlights
-	palette_set_highlight_method(2); // 2=addition
+	palette_set_shadow_mode(1); /* highlights */
+	palette_set_highlight_method(2); /* 2=addition */
 
-	gfx_drawmode_table[0] = DRAWMODE_NONE; // - transparent
+	gfx_drawmode_table[0] = DRAWMODE_NONE; /* - transparent */
 	for( i=1; i<0x20; i++ )
-		gfx_drawmode_table[i] = DRAWMODE_SHADOW; // destination is changed through palette_shadow_table[]
+		gfx_drawmode_table[i] = DRAWMODE_SHADOW; /* destination is changed through palette_shadow_table[] */
 }
 
 WRITE8_HANDLER( grchamp_videoram_w )
@@ -227,11 +231,12 @@ static void draw_background( mame_bitmap *bitmap, const rectangle *cliprect)
 	int dx = -48;
 	int dy = 16;
 	int attributes = grchamp_vreg1[0x3];
-		/*  ----xxxx    Analog Tachometer output
-        **  ---x----    palette select
-        **  --x-----    enables msb of bg#3 xscroll
-        **  xx------    unused
-        */
+		/*
+		 * ----xxxx    Analog Tachometer output
+		 * *  ---x----    palette select
+		 * *  --x-----    enables msb of bg#3 xscroll
+		 * *  xx------    unused
+		 */
 
 	int color = (attributes&0x10)?1:0;
 	if( color != bg_palette_bank )
@@ -247,9 +252,9 @@ static void draw_background( mame_bitmap *bitmap, const rectangle *cliprect)
 	tilemap_set_scrollx( bg_tilemap[2], 0, dx-(grchamp_vreg1[0x9]+ ((attributes&0x20)?256:(grchamp_vreg1[0xa]*256))));
 	tilemap_set_scrolly( bg_tilemap[2], 0, dy - grchamp_vreg1[0xb] );
 
-	tilemap_draw(bitmap,cliprect,bg_tilemap[0],0,0); //Left lane
-	tilemap_draw(bitmap,cliprect,bg_tilemap[1],0,0); //Right lane
-	tilemap_draw(bitmap,cliprect,bg_tilemap[2],0,0); //Center lane
+	tilemap_draw(bitmap,cliprect,bg_tilemap[0],0,0); /* Left lane */
+	tilemap_draw(bitmap,cliprect,bg_tilemap[1],0,0); /* Right lane */
+	tilemap_draw(bitmap,cliprect,bg_tilemap[2],0,0); /* Center lane */
 }
 
 static void draw_player_car( mame_bitmap *bitmap, const rectangle *cliprect )
@@ -300,13 +305,15 @@ static int collision_check( mame_bitmap *bitmap, int which )
 				if( (sx >= clip->min_x) && (sx <= clip->max_x) &&
 					(sy >= clip->min_y) && (sy <= clip->max_y) )
 				{
-					// Collision check uses only 16 pens!
+					/* Collision check uses only 16 pens! */
 					pixel = read_pixel(bitmap, sx, sy) % 16;
 					if( pixel != bgcolor )
 					{
 						result = 1; /* flag collision */
-						/*  wipe this pixel, so collision checks with the
-                        **  next layer work */
+						/*
+						 * wipe this pixel, so collision checks with the
+						 * *  next layer work
+						 */
 						plot_pixel( bitmap, sx, sy, bgcolor );
 					}
 				}
@@ -345,7 +352,7 @@ static void draw_rain( mame_bitmap *bitmap, const rectangle *cliprect ){
 static void draw_fog( mame_bitmap *bitmap, const rectangle *cliprect, int fog ){
 	int x,y,pen,offs;
 
-	// Emulation of analog fog effect
+	/* Emulation of analog fog effect */
 	for(x=0;x<100;x++)
 	{
 		offs = 0x40;
@@ -375,9 +382,11 @@ static void draw_headlights( mame_bitmap *bitmap, const rectangle *cliprect, int
 	else
 		palette_set_highlight_factor32(1.3);
 
-	// TODO - fog headlights should have highlights without blue component
-	// i.e if(fog) palette_set_shadow_dRGB32(1,10,10,0,0);, but that appears
-	// not to be supported.
+	/*
+	 * TODO - fog headlights should have highlights without blue component
+	 * i.e if(fog) palette_set_shadow_dRGB32(1,10,10,0,0);, but that appears
+	 * not to be supported.
+	 */
 
 	drawgfx( bitmap,
 			gfx,
@@ -424,18 +433,18 @@ static void draw_radar( mame_bitmap *bitmap, const rectangle *cliprect ){
 
 static void draw_tachometer( mame_bitmap *bitmap, const rectangle *cliprect ){
 /*
-    int value = grchamp_vreg1[0x03]&0xf;
-    int i;
-    for( i=0; i<value; i++ ){
-        drawgfx( bitmap, olduifont,
-            '*',
-            0,
-            0,0,
-            i*6+32,64,
-            0,
-            TRANSPARENCY_NONE, 0 );
-    }
-*/
+ * int value = grchamp_vreg1[0x03]&0xf;
+ * int i;
+ * for( i=0; i<value; i++ ){
+ *     drawgfx( bitmap, olduifont,
+ *         '*',
+ *         0,
+ *         0,0,
+ *         i*6+32,64,
+ *         0,
+ *         TRANSPARENCY_NONE, 0 );
+ * }
+ */
 }
 
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect){

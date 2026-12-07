@@ -211,7 +211,7 @@ static void konami_execute_one(void)
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
 MAIN:
-	// check interrupt lines
+	/* check interrupt lines */
 	switch(get_pending_interrupt())
 	{
 		case VECTOR_NMI:	goto NMI;
@@ -219,26 +219,26 @@ MAIN:
 		case VECTOR_IRQ:	goto IRQ;
 	}
 
-	// debugger hook
+	/* debugger hook */
 	m_ppc = m_pc;
 	change_pc(m_pc.w);
 	CALL_MAME_DEBUG;
 
-	// opcode fetch
+	/* opcode fetch */
 	m_opcode = read_opcode_next();
 	if (UNEXPECTED(m_icount <= 0)) { push_state(1); return; }
 state_1:
 
-	// dispatch opcode
+	/* dispatch opcode */
 	switch(m_opcode)
 	{
-		case 0x08:				set_regop16(m_x);		push_state(2);	// LEA_xy
+		case 0x08:				set_regop16(m_x);		push_state(2);	/* LEA_xy */
 		goto INDEXED;
-		case 0x09:				set_regop16(m_y);		push_state(2);	// LEA_xy
+		case 0x09:				set_regop16(m_y);		push_state(2);	/* LEA_xy */
 		goto INDEXED;
-		case 0x0A:				set_regop16(m_u);		push_state(3);	// LEA_us
+		case 0x0A:				set_regop16(m_u);		push_state(3);	/* LEA_us */
 		goto INDEXED;
-		case 0x0B:				set_regop16(m_s);		push_state(3);	// LEA_us
+		case 0x0B:				set_regop16(m_s);		push_state(3);	/* LEA_us */
 		goto INDEXED;
 		case 0x0C:
 			goto PSHS;
@@ -251,73 +251,73 @@ state_1:
 
 		case 0x10:				set_regop8(m_d.b.h);	set_imm();	goto LD8;
 		case 0x11:				set_regop8(m_d.b.l);	set_imm();	goto LD8;
-		case 0x12:				set_regop8(m_d.b.h);	push_state(4);	// LD8
+		case 0x12:				set_regop8(m_d.b.h);	push_state(4);	/* LD8 */
 	goto INDEXED;
-		case 0x13:				set_regop8(m_d.b.l);	push_state(4);	// LD8
+		case 0x13:				set_regop8(m_d.b.l);	push_state(4);	/* LD8 */
 	goto INDEXED;
 		case 0x14:				set_regop8(m_d.b.h);	set_imm();	goto ADD8;
 		case 0x15:				set_regop8(m_d.b.l);	set_imm();	goto ADD8;
-		case 0x16:				set_regop8(m_d.b.h);	push_state(5);	// ADD8
+		case 0x16:				set_regop8(m_d.b.h);	push_state(5);	/* ADD8 */
 	goto INDEXED;
-		case 0x17:				set_regop8(m_d.b.l);	push_state(5);	// ADD8
+		case 0x17:				set_regop8(m_d.b.l);	push_state(5);	/* ADD8 */
 	goto INDEXED;
 		case 0x18:				set_regop8(m_d.b.h);	set_imm();	goto ADC8;
 		case 0x19:				set_regop8(m_d.b.l);	set_imm();	goto ADC8;
-		case 0x1A:				set_regop8(m_d.b.h);	push_state(6);	// ADC8
+		case 0x1A:				set_regop8(m_d.b.h);	push_state(6);	/* ADC8 */
 	goto INDEXED;
-		case 0x1B:				set_regop8(m_d.b.l);	push_state(6);	// ADC8
+		case 0x1B:				set_regop8(m_d.b.l);	push_state(6);	/* ADC8 */
 	goto INDEXED;
 		case 0x1C:				set_regop8(m_d.b.h);	set_imm();	goto SUB8;
 		case 0x1D:				set_regop8(m_d.b.l);	set_imm();	goto SUB8;
-		case 0x1E:				set_regop8(m_d.b.h);	push_state(7);	// SUB8
+		case 0x1E:				set_regop8(m_d.b.h);	push_state(7);	/* SUB8 */
 	goto INDEXED;
-		case 0x1F:				set_regop8(m_d.b.l);	push_state(7);	// SUB8
+		case 0x1F:				set_regop8(m_d.b.l);	push_state(7);	/* SUB8 */
 	goto INDEXED;
 
 		case 0x20:				set_regop8(m_d.b.h);	set_imm();	goto SBC8;
 		case 0x21:				set_regop8(m_d.b.l);	set_imm();	goto SBC8;
-		case 0x22:				set_regop8(m_d.b.h);	push_state(8);	// SBC8
+		case 0x22:				set_regop8(m_d.b.h);	push_state(8);	/* SBC8 */
 	goto INDEXED;
-		case 0x23:				set_regop8(m_d.b.l);	push_state(8);	// SBC8
+		case 0x23:				set_regop8(m_d.b.l);	push_state(8);	/* SBC8 */
 	goto INDEXED;
 		case 0x24:				set_regop8(m_d.b.h);	set_imm();	goto AND8;
 		case 0x25:				set_regop8(m_d.b.l);	set_imm();	goto AND8;
-		case 0x26:				set_regop8(m_d.b.h);	push_state(9);	// AND8
+		case 0x26:				set_regop8(m_d.b.h);	push_state(9);	/* AND8 */
 	goto INDEXED;
-		case 0x27:				set_regop8(m_d.b.l);	push_state(9);	// AND8
+		case 0x27:				set_regop8(m_d.b.l);	push_state(9);	/* AND8 */
 	goto INDEXED;
 		case 0x28:				set_regop8(m_d.b.h);	set_imm();	goto BIT8;
 		case 0x29:				set_regop8(m_d.b.l);	set_imm();	goto BIT8;
-		case 0x2A:				set_regop8(m_d.b.h);	push_state(10);	// BIT8
+		case 0x2A:				set_regop8(m_d.b.h);	push_state(10);	/* BIT8 */
 	goto INDEXED;
-		case 0x2B:				set_regop8(m_d.b.l);	push_state(10);	// BIT8
+		case 0x2B:				set_regop8(m_d.b.l);	push_state(10);	/* BIT8 */
 	goto INDEXED;
 		case 0x2C:				set_regop8(m_d.b.h);	set_imm();	goto EOR8;
 		case 0x2D:				set_regop8(m_d.b.l);	set_imm();	goto EOR8;
-		case 0x2E:				set_regop8(m_d.b.h);	push_state(11);	// EOR8
+		case 0x2E:				set_regop8(m_d.b.h);	push_state(11);	/* EOR8 */
 	goto INDEXED;
-		case 0x2F:				set_regop8(m_d.b.l);	push_state(11);	// EOR8
+		case 0x2F:				set_regop8(m_d.b.l);	push_state(11);	/* EOR8 */
 	goto INDEXED;
 
 		case 0x30:				set_regop8(m_d.b.h);	set_imm();	goto OR8;
 		case 0x31:				set_regop8(m_d.b.l);	set_imm();	goto OR8;
-		case 0x32:				set_regop8(m_d.b.h);	push_state(12);	// OR8
+		case 0x32:				set_regop8(m_d.b.h);	push_state(12);	/* OR8 */
 	goto INDEXED;
-		case 0x33:				set_regop8(m_d.b.l);	push_state(12);	// OR8
+		case 0x33:				set_regop8(m_d.b.l);	push_state(12);	/* OR8 */
 	goto INDEXED;
 		case 0x34:				set_regop8(m_d.b.h);	set_imm();	goto CMP8;
 		case 0x35:				set_regop8(m_d.b.l);	set_imm();	goto CMP8;
-		case 0x36:				set_regop8(m_d.b.h);	push_state(13);	// CMP8
+		case 0x36:				set_regop8(m_d.b.h);	push_state(13);	/* CMP8 */
 	goto INDEXED;
-		case 0x37:				set_regop8(m_d.b.l);	push_state(13);	// CMP8
+		case 0x37:				set_regop8(m_d.b.l);	push_state(13);	/* CMP8 */
 	goto INDEXED;
 		case 0x38:										set_imm();	goto SETLINE;
 		case 0x39:
-			push_state(14);	// SETLINE
+			push_state(14);	/* SETLINE */
 			goto INDEXED;
-		case 0x3A:				set_regop8(m_d.b.h);	push_state(15);	// ST8
+		case 0x3A:				set_regop8(m_d.b.h);	push_state(15);	/* ST8 */
 	goto INDEXED;
-		case 0x3B:				set_regop8(m_d.b.l);	push_state(15);	// ST8
+		case 0x3B:				set_regop8(m_d.b.l);	push_state(15);	/* ST8 */
 	goto INDEXED;
 		case 0x3C:				set_imm();							goto ANDCC;
 		case 0x3D:				set_imm();							goto ORCC;
@@ -327,51 +327,51 @@ state_1:
 			goto TFR;
 
 		case 0x40:				set_regop16(m_d);		set_imm();	goto LD16;
-		case 0x41:				set_regop16(m_d);		push_state(16);	// LD16
+		case 0x41:				set_regop16(m_d);		push_state(16);	/* LD16 */
 		goto INDEXED;
 		case 0x42:				set_regop16(m_x);		set_imm();	goto LD16;
-		case 0x43:				set_regop16(m_x);		push_state(16);	// LD16
+		case 0x43:				set_regop16(m_x);		push_state(16);	/* LD16 */
 		goto INDEXED;
 		case 0x44:				set_regop16(m_y);		set_imm();	goto LD16;
-		case 0x45:				set_regop16(m_y);		push_state(16);	// LD16
+		case 0x45:				set_regop16(m_y);		push_state(16);	/* LD16 */
 		goto INDEXED;
 		case 0x46:				set_regop16(m_u);		set_imm();	goto LD16;
-		case 0x47:				set_regop16(m_u);		push_state(16);	// LD16
+		case 0x47:				set_regop16(m_u);		push_state(16);	/* LD16 */
 		goto INDEXED;
 		case 0x48:				set_regop16(m_s);		set_imm();	goto LD16;
-		case 0x49:				set_regop16(m_s);		push_state(16);	// LD16
+		case 0x49:				set_regop16(m_s);		push_state(16);	/* LD16 */
 		goto INDEXED;
 		case 0x4A:				set_regop16(m_d);		set_imm();	goto CMP16;
-		case 0x4B:				set_regop16(m_d);		push_state(17);	// CMP16
+		case 0x4B:				set_regop16(m_d);		push_state(17);	/* CMP16 */
 		goto INDEXED;
 		case 0x4C:				set_regop16(m_x);		set_imm();	goto CMP16;
-		case 0x4D:				set_regop16(m_x);		push_state(17);	// CMP16
+		case 0x4D:				set_regop16(m_x);		push_state(17);	/* CMP16 */
 		goto INDEXED;
 		case 0x4E:				set_regop16(m_y);		set_imm();	goto CMP16;
-		case 0x4F:				set_regop16(m_y);		push_state(17);	// CMP16
+		case 0x4F:				set_regop16(m_y);		push_state(17);	/* CMP16 */
 		goto INDEXED;
 
 		case 0x50:				set_regop16(m_u);		set_imm();	goto CMP16;
-		case 0x51:				set_regop16(m_u);		push_state(17);	// CMP16
+		case 0x51:				set_regop16(m_u);		push_state(17);	/* CMP16 */
 		goto INDEXED;
 		case 0x52:				set_regop16(m_s);		set_imm();	goto CMP16;
-		case 0x53:				set_regop16(m_s);		push_state(17);	// CMP16
+		case 0x53:				set_regop16(m_s);		push_state(17);	/* CMP16 */
 		goto INDEXED;
 		case 0x54:				set_regop16(m_d);		set_imm();	goto ADD16;
-		case 0x55:				set_regop16(m_d);		push_state(18);	// ADD16
+		case 0x55:				set_regop16(m_d);		push_state(18);	/* ADD16 */
 		goto INDEXED;
 		case 0x56:				set_regop16(m_d);		set_imm();	goto SUB16;
-		case 0x57:				set_regop16(m_d);		push_state(19);	// SUB16
+		case 0x57:				set_regop16(m_d);		push_state(19);	/* SUB16 */
 		goto INDEXED;
-		case 0x58:				set_regop16(m_d);		push_state(20);	// ST16
+		case 0x58:				set_regop16(m_d);		push_state(20);	/* ST16 */
 		goto INDEXED;
-		case 0x59:				set_regop16(m_x);		push_state(20);	// ST16
+		case 0x59:				set_regop16(m_x);		push_state(20);	/* ST16 */
 		goto INDEXED;
-		case 0x5A:				set_regop16(m_y);		push_state(20);	// ST16
+		case 0x5A:				set_regop16(m_y);		push_state(20);	/* ST16 */
 		goto INDEXED;
-		case 0x5B:				set_regop16(m_u);		push_state(20);	// ST16
+		case 0x5B:				set_regop16(m_u);		push_state(20);	/* ST16 */
 		goto INDEXED;
-		case 0x5C:				set_regop16(m_s);		push_state(20);	// ST16
+		case 0x5C:				set_regop16(m_s);		push_state(20);	/* ST16 */
 		goto INDEXED;
 
 		case 0x60:				set_cond(true);						goto BRANCH;
@@ -411,27 +411,27 @@ state_1:
 		case 0x80:										set_a();	goto CLR8;
 		case 0x81:										set_b();	goto CLR8;
 		case 0x82:
-			push_state(21);	// CLR8
+			push_state(21);	/* CLR8 */
 			goto INDEXED;
 		case 0x83:										set_a();	goto COM8;
 		case 0x84:										set_b();	goto COM8;
 		case 0x85:
-			push_state(22);	// COM8
+			push_state(22);	/* COM8 */
 			goto INDEXED;
 		case 0x86:										set_a();	goto NEG8;
 		case 0x87:										set_b();	goto NEG8;
 		case 0x88:
-			push_state(23);	// NEG8
+			push_state(23);	/* NEG8 */
 			goto INDEXED;
 		case 0x89:										set_a();	goto INC8;
 		case 0x8A:										set_b();	goto INC8;
 		case 0x8B:
-			push_state(24);	// INC8
+			push_state(24);	/* INC8 */
 			goto INDEXED;
 		case 0x8C:										set_a();	goto DEC8;
 		case 0x8D:										set_b();	goto DEC8;
 		case 0x8E:
-			push_state(25);	// DEC8
+			push_state(25);	/* DEC8 */
 			goto INDEXED;
 		case 0x8F:
 			goto RTS;
@@ -439,27 +439,27 @@ state_1:
 		case 0x90:										set_a();	goto TST8;
 		case 0x91:										set_b();	goto TST8;
 		case 0x92:
-			push_state(26);	// TST8
+			push_state(26);	/* TST8 */
 			goto INDEXED;
 		case 0x93:										set_a();	goto LSR8;
 		case 0x94:										set_b();	goto LSR8;
 		case 0x95:
-			push_state(27);	// LSR8
+			push_state(27);	/* LSR8 */
 			goto INDEXED;
 		case 0x96:										set_a();	goto ROR8;
 		case 0x97:										set_b();	goto ROR8;
 		case 0x98:
-			push_state(28);	// ROR8
+			push_state(28);	/* ROR8 */
 			goto INDEXED;
 		case 0x99:										set_a();	goto ASR8;
 		case 0x9A:										set_b();	goto ASR8;
 		case 0x9B:
-			push_state(29);	// ASR8
+			push_state(29);	/* ASR8 */
 			goto INDEXED;
 		case 0x9C:										set_a();	goto ASL8;
 		case 0x9D:										set_b();	goto ASL8;
 		case 0x9E:
-			push_state(30);	// ASL8
+			push_state(30);	/* ASL8 */
 			goto INDEXED;
 		case 0x9F:
 			goto RTI;
@@ -467,28 +467,28 @@ state_1:
 		case 0xA0:										set_a();	goto ROL8;
 		case 0xA1:										set_b();	goto ROL8;
 		case 0xA2:
-			push_state(31);	// ROL8
+			push_state(31);	/* ROL8 */
 			goto INDEXED;
 		case 0xA3:
-			push_state(32);	// LSR16
+			push_state(32);	/* LSR16 */
 			goto INDEXED;
 		case 0xA4:
-			push_state(33);	// ROR16
+			push_state(33);	/* ROR16 */
 			goto INDEXED;
 		case 0xA5:
-			push_state(34);	// ASR16
+			push_state(34);	/* ASR16 */
 			goto INDEXED;
 		case 0xA6:
-			push_state(35);	// ASL16
+			push_state(35);	/* ASL16 */
 			goto INDEXED;
 		case 0xA7:
-			push_state(36);	// ROL16
+			push_state(36);	/* ROL16 */
 			goto INDEXED;
 		case 0xA8:
-			push_state(37);	// JMP
+			push_state(37);	/* JMP */
 			goto INDEXED;
 		case 0xA9:
-			push_state(38);	// JSR
+			push_state(38);	/* JSR */
 			goto INDEXED;
 		case 0xAA:
 			goto BSR;
@@ -519,44 +519,44 @@ state_1:
 			goto MOVE;
 		case 0xB8:										set_imm();	goto LSRD;
 		case 0xB9:
-			push_state(39);	// LSRD
+			push_state(39);	/* LSRD */
 			goto INDEXED;
 		case 0xBA:										set_imm();	goto RORD;
 		case 0xBB:
-			push_state(40);	// RORD
+			push_state(40);	/* RORD */
 			goto INDEXED;
 		case 0xBC:										set_imm();	goto ASRD;
 		case 0xBD:
-			push_state(41);	// ASRD
+			push_state(41);	/* ASRD */
 			goto INDEXED;
 		case 0xBE:										set_imm();	goto ASLD;
 		case 0xBF:
-			push_state(42);	// ASLD
+			push_state(42);	/* ASLD */
 			goto INDEXED;
 
 		case 0xC0:										set_imm();	goto ROLD;
 		case 0xC1:
-			push_state(43);	// ROLD
+			push_state(43);	/* ROLD */
 			goto INDEXED;
 		case 0xC2:										set_d();	goto CLR16;
 		case 0xC3:
-			push_state(44);	// CLR16
+			push_state(44);	/* CLR16 */
 			goto INDEXED;
 		case 0xC4:										set_d();	goto NEG16;
 		case 0xC5:
-			push_state(45);	// NEG16
+			push_state(45);	/* NEG16 */
 			goto INDEXED;
 		case 0xC6:										set_d();	goto INC16;
 		case 0xC7:
-			push_state(46);	// INC16
+			push_state(46);	/* INC16 */
 			goto INDEXED;
 		case 0xC8:										set_d();	goto DEC16;
 		case 0xC9:
-			push_state(47);	// DEC16
+			push_state(47);	/* DEC16 */
 			goto INDEXED;
 		case 0xCA:										set_d();	goto TST16;
 		case 0xCB:
-			push_state(48);	// TST16
+			push_state(48);	/* TST16 */
 			goto INDEXED;
 		case 0xCC:										set_a();	goto ABS8;
 		case 0xCD:										set_b();	goto ABS8;
@@ -627,10 +627,10 @@ INTERRUPT_VECTOR:
 state_52:
 	m_pc.b.h = read_operand_ord(0);	if (UNEXPECTED(m_icount <= 0)) { push_state(53); return; }
 state_53:
-	// Not sure if this is cycle exact
+	/* Not sure if this is cycle exact */
 	m_pc.b.l = read_operand_ord(1);	if (UNEXPECTED(m_icount <= 0)) { push_state(54); return; }
 state_54:
-	// Not sure if this is cycle exact
+	/* Not sure if this is cycle exact */
 	change_pc(m_pc.w);
 	return;
 
@@ -1011,22 +1011,26 @@ NOP:
 	return;
 
 SYNC:
-	// SYNC stops processing instructions until an interrupt request happens.
-	// This doesn't require the corresponding interrupt to be enabled: if it
-	// is disabled, execution continues with the next instruction.
+	/*
+	 * SYNC stops processing instructions until an interrupt request happens.
+	 * This doesn't require the corresponding interrupt to be enabled: if it
+	 * is disabled, execution continues with the next instruction.
+	 */
 	eat(3);
 
 	while(!m_nmi_asserted && !m_firq_line && !m_irq_line)
 	{
-		// massaging the PC this way makes the debugger's behavior more
-		// intuitive
+		/*
+		 * massaging the PC this way makes the debugger's behavior more
+		 * intuitive
+		 */
 		m_pc.w--;
 		
 		eat_remaining();
 		if (UNEXPECTED(m_icount <= 0)) { push_state(106); return; }
 state_106:
 		
-		// unmassage...
+		/* unmassage... */
 		m_pc.w++;
 	}
 	return;
@@ -1120,7 +1124,7 @@ state_117:
 	return;
 
 RTS:
-	m_temp.w = 0x80;	// RTS is equivalent to "PULS PC"
+	m_temp.w = 0x80;	/* RTS is equivalent to "PULS PC" */
 	eat(hd6309_native_mode() ? 0 : 1);
 	set_regop16(m_s);
 	goto PULL_REGISTERS;
@@ -1137,7 +1141,7 @@ MUL:
 
 RTI:
 	set_regop16(m_s);
-	m_temp.w = 0x01;	// PULS CC
+	m_temp.w = 0x01;	/* PULS CC */
 	push_state(118);
 	goto PULL_REGISTERS;
 state_118:
@@ -1161,25 +1165,27 @@ state_121:
 
 	while((m_ea.w = get_pending_interrupt()) == 0)
 	{
-		// massaging the PC this way makes the debugger's behavior more
-		// intuitive
+		/*
+		 * massaging the PC this way makes the debugger's behavior more
+		 * intuitive
+		 */
 		m_pc.w -= 2;
 
 		eat_remaining();
 		if (UNEXPECTED(m_icount <= 0)) { push_state(122); return; }
 state_122:
 		
-		// unmassage...
+		/* unmassage... */
 		m_pc.w += 2;
 	}
 
 	if (m_nmi_asserted)
 		m_nmi_asserted = false;
 
-	set_ea(m_ea.w);	// need to do this to set the addressing mode
+	set_ea(m_ea.w);	/* need to do this to set the addressing mode */
 	m_cc |= CC_I | (m_ea.w != VECTOR_IRQ ? CC_F : 0);
 
-	// invoke standard interrupt callback for MAME core
+	/* invoke standard interrupt callback for MAME core */
 	switch (m_ea.w)
 	{
 		case VECTOR_NMI:	standard_irq_callback(INPUT_LINE_NMI); break;
@@ -1243,8 +1249,10 @@ state_130:
 	goto PULL_REGISTERS;
 
 SWI:
-	// doesn't use SOFTWARE_INTERRUPT label because SWI will
-	// inhibit IRQ/FIRQ
+	/*
+	 * doesn't use SOFTWARE_INTERRUPT label because SWI will
+	 * inhibit IRQ/FIRQ
+	 */
 	set_ea(VECTOR_SWI);
 	m_cc |= CC_E;
 	set_regop16(m_s);
@@ -1264,7 +1272,7 @@ SWI3:
 	goto SOFTWARE_INTERRUPT;
 
 SOFTWARE_INTERRUPT:
-	// used for SWI2/SWI3 and illegal/div0 on 6309
+	/* used for SWI2/SWI3 and illegal/div0 on 6309 */
 	m_cc |= CC_E;
 	set_regop16(m_s);
 	m_temp.w = entire_state_registers();
@@ -1441,7 +1449,7 @@ state_160:
 	switch(m_opcode & 0xF7)
 	{
 		case 0x07:
-			// extended addressing mode
+			/* extended addressing mode */
 			m_temp.b.h = read_opcode_arg_next();
 			if (UNEXPECTED(m_icount <= 0)) { push_state(161); return; }
 state_161:
@@ -1451,36 +1459,36 @@ state_162:
 			break;
 
 		case 0x20: case 0x30: case 0x50: case 0x60: case 0x70:
-			// auto increment
+			/* auto increment */
 			m_temp.w = ireg();
 			ireg()++;
 			eat(2);
 			break;
 
 		case 0x21: case 0x31: case 0x51: case 0x61: case 0x71:
-			// double auto increment
+			/* double auto increment */
 			m_temp.w = ireg();
 			ireg() += 2;
 			eat(3);
 			break;
 
 		case 0x22: case 0x32: case 0x52: case 0x62: case 0x72:
-			// auto decrement
+			/* auto decrement */
 			ireg()--;
 			m_temp.w = ireg();
 			eat(2);
 			break;
 
 		case 0x23: case 0x33: case 0x53: case 0x63: case 0x73:
-			// double auto decrement
+			/* double auto decrement */
 			ireg() -= 2;
 			m_temp.w = ireg();
 			eat(3);
 			break;
 
 		case 0x24: case 0x34: case 0x54: case 0x64: case 0x74:
-			// postbyte offset
-			m_ea.w = ireg();	// need to do this now because ireg() might be PC
+			/* postbyte offset */
+			m_ea.w = ireg();	/* need to do this now because ireg() might be PC */
 			m_temp.b.l = read_opcode_arg_next();
 			if (UNEXPECTED(m_icount <= 0)) { push_state(163); return; }
 state_163:
@@ -1489,8 +1497,8 @@ state_163:
 			break;
 
 		case 0x25: case 0x35: case 0x55: case 0x65: case 0x75:
-			// postword offset
-			m_ea.w = ireg();	// need to do this now because ireg() might be PC
+			/* postword offset */
+			m_ea.w = ireg();	/* need to do this now because ireg() might be PC */
 			m_temp.b.h = read_opcode_arg_next();
 			if (UNEXPECTED(m_icount <= 0)) { push_state(164); return; }
 state_164:
@@ -1506,7 +1514,7 @@ state_165:
 			break;
 
 		case 0xC4:
-			// direct addressing mode
+			/* direct addressing mode */
 			m_temp.b.h = m_dp;
 			m_temp.b.l = read_opcode_arg_next();
 			if (UNEXPECTED(m_icount <= 0)) { push_state(166); return; }
@@ -1514,7 +1522,7 @@ state_166:
 			break;
 
 		case 0xA0: case 0xB0: case 0xD0: case 0xE0: case 0xF0:
-			// relative to register A
+			/* relative to register A */
 			m_temp.w = ireg() + (INT8) m_d.b.h;
 			eat(1);
 			if (UNEXPECTED(m_icount <= 0)) { push_state(167); return; }
@@ -1522,7 +1530,7 @@ state_167:
 			break;
 
 		case 0xA1: case 0xB1: case 0xD1: case 0xE1: case 0xF1:
-			// relative to register B
+			/* relative to register B */
 			m_temp.w = ireg() + (INT8) m_d.b.l;
 			eat(1);
 			if (UNEXPECTED(m_icount <= 0)) { push_state(168); return; }
@@ -1530,7 +1538,7 @@ state_168:
 			break;
 
 		case 0xA7: case 0xB7: case 0xD7: case 0xE7: case 0xF7:
-			// relative to register D
+			/* relative to register D */
 			m_temp.w = ireg() + (INT16) m_d.w;
 			eat(4);
 			if (UNEXPECTED(m_icount <= 0)) { push_state(169); return; }
@@ -1545,7 +1553,7 @@ state_169:
 
 	if (m_opcode & 0x08)
 	{
-		// indirect mode
+		/* indirect mode */
 		set_ea(m_temp.w);
 		m_temp.b.h = read_operand_ord(0);
 		if (UNEXPECTED(m_icount <= 0)) { push_state(170); return; }
@@ -1561,7 +1569,7 @@ state_171:
 
 EXG:
 	{
-		// konami's EXG instruction differs enough from 6809 to fork the code
+		/* konami's EXG instruction differs enough from 6809 to fork the code */
 		UINT8 param = read_opcode_arg_next();
 		exgtfr_register reg1 = read_exgtfr_register(param >> 0);
 		exgtfr_register reg2 = read_exgtfr_register(param >> 4);
@@ -1573,7 +1581,7 @@ EXG:
 
 TFR:
 	{
-		// konami's TFR instruction differs enough from 6809 to fork the code
+		/* konami's TFR instruction differs enough from 6809 to fork the code */
 		UINT8 param = read_opcode_arg_next();
 		exgtfr_register reg = read_exgtfr_register(param >> 0);
 		write_exgtfr_register(param >> 4, reg);
@@ -1596,8 +1604,10 @@ state_173:
 	return;
 
 BMOVE:
-	// BMOVE does not appear to be interruptable, at least judging from the
-	// old implementation
+	/*
+	 * BMOVE does not appear to be interruptable, at least judging from the
+	 * old implementation
+	 */
 	while(m_u.w != 0)
 	{
 		m_temp.b.l = read_memory(m_y.w++);
@@ -1611,8 +1621,10 @@ state_175:
 	return;
 
 BSET:
-	// BSET does not appear to be interruptable, at least judging from the
-	// old implementation
+	/*
+	 * BSET does not appear to be interruptable, at least judging from the
+	 * old implementation
+	 */
 	while(m_u.w != 0)
 	{
 		eat(1);
@@ -1626,8 +1638,10 @@ state_177:
 	return;
 
 BSET2:
-	// BSET2 does not appear to be interruptable, at least judging from the
-	// old implementation
+	/*
+	 * BSET2 does not appear to be interruptable, at least judging from the
+	 * old implementation
+	 */
 	while(m_u.w != 0)
 	{
 		eat(1);
@@ -1644,7 +1658,7 @@ state_180:
 	return;
 
 DECXJNZ:
-	// not sure if this affects V?
+	/* not sure if this affects V? */
 	m_x.w = set_flags16(CC_NZV, m_x.w, 1, m_x.w - 1);
 	eat(1);
 	if (UNEXPECTED(m_icount <= 0)) { push_state(181); return; }
@@ -1653,7 +1667,7 @@ state_181:
 	goto BRANCH;
 
 DECBJNZ:
-	// not sure if this affects V?
+	/* not sure if this affects V? */
 	m_d.b.l = set_flags8(CC_NZV, m_d.b.l, 1, m_d.b.l - 1);
 	eat(1);
 	if (UNEXPECTED(m_icount <= 0)) { push_state(182); return; }
@@ -1667,7 +1681,7 @@ LSRD:
 state_183:
 	if (m_temp.b.l != 0x00)
 	{
-		// set C condition code
+		/* set C condition code */
 		if (m_d.w & safe_shift_left(1, m_temp.b.l))
 			m_cc |= CC_C;
 		else
@@ -1684,7 +1698,7 @@ ASLD:
 state_184:
 	if (m_temp.b.l != 0x00)
 	{
-		// set C condition code
+		/* set C condition code */
 		if (m_d.w & safe_shift_right(0x10000, m_temp.b.l))
 			m_cc |= CC_C;
 		else
@@ -1701,7 +1715,7 @@ ASRD:
 state_185:
 	if (m_temp.b.l != 0x00)
 	{
-		// set C condition code
+		/* set C condition code */
 		if (m_d.w & safe_shift_left(1, m_temp.b.l))
 			m_cc |= CC_C;
 		else
@@ -1717,7 +1731,7 @@ ROLD:
 	if (UNEXPECTED(m_icount <= 0)) { push_state(186); return; }
 state_186:
 
-	// doing this as a loop is lame
+	/* doing this as a loop is lame */
 	while(m_temp.b.l--)
 		m_temp.w = set_flags16(CC_NZ, rotate_left(m_temp.w));
 
@@ -1729,7 +1743,7 @@ RORD:
 	if (UNEXPECTED(m_icount <= 0)) { push_state(187); return; }
 state_187:
 
-	// doing this as a loop is lame
+	/* doing this as a loop is lame */
 	while(m_temp.b.l--)
 		m_temp.w = set_flags16(CC_NZ, rotate_right(m_temp.w));
 

@@ -1,20 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, David Haywood
-/***************************************************************************
-
-    Dead Angle                          (c) 1988 Seibu Kaihatsu
-    Gang Hunter                         (c) 1988 Seibu Kaihatsu
-
-***************************************************************************/
+/*
+ * Dead Angle                          (c) 1988 Seibu Kaihatsu
+ * Gang Hunter                         (c) 1988 Seibu Kaihatsu
+ */
 
 /*
-
-    TODO:
-
-    - ghunter trackball input is broken
-    - coin lockouts
-
-*/
+ * TODO:
+ *
+ * - ghunter trackball input is broken
+ * - coin lockouts
+ */
 
 #include "driver.h"
 #include "sndhrdw/seibu.h"
@@ -31,8 +27,9 @@ extern WRITE8_HANDLER( deadang_bank_w );
 extern VIDEO_START( deadang );
 extern VIDEO_UPDATE( deadang );
 
-/* Read/Write Handlers */
-
+/**
+ * Read/Write Handlers
+ */
 static READ8_HANDLER( deadang_shared_r )
 {
 	return deadang_shared_ram[offset];
@@ -300,8 +297,9 @@ SEIBU_SOUND_SYSTEM_YM2203_HARDWARE
 
 SEIBU_SOUND_SYSTEM_ADPCM_HARDWARE
 
-/* Interrupt Generators */
-
+/**
+ * Interrupt Generators
+ */
 static INTERRUPT_GEN( deadang_interrupt )
 {
 	if (cpu_getiloops())
@@ -371,14 +369,14 @@ ROM_START( deadang )
 	ROM_LOAD( "l12", 0x000000, 0x80000, CRC(c94d5cd2) SHA1(25ded13faaed90886c9fe40f85969dab2f511e31) )
 
 	ROM_REGION( 0x100000, REGION_GFX3, ROMREGION_DISPOSE ) /* pf1 layer */
-	ROM_LOAD( "16n", 0x000000, 0x80000, CRC(fd70e1a5) SHA1(c3d1233f4dfe08f686ec99a556889f9ed6a21da3) ) // bank 0 (0x1000 tiles)
-	ROM_LOAD( "16r", 0x080000, 0x80000, CRC(92f5e382) SHA1(2097b9e9bf3cd37c8613847e7aed677b5aeab7f9) ) // bank 1 (0x1000 tiles)
+	ROM_LOAD( "16n", 0x000000, 0x80000, CRC(fd70e1a5) SHA1(c3d1233f4dfe08f686ec99a556889f9ed6a21da3) ) /* bank 0 (0x1000 tiles) */
+	ROM_LOAD( "16r", 0x080000, 0x80000, CRC(92f5e382) SHA1(2097b9e9bf3cd37c8613847e7aed677b5aeab7f9) ) /* bank 1 (0x1000 tiles) */
 
-	ROM_REGION( 0x40000, REGION_GFX4, ROMREGION_DISPOSE ) // pf2 layer
-	ROM_LOAD( "11m", 0x000000, 0x40000, CRC(a366659a) SHA1(e2fcd82b0b2d4e3adcdf50c710984907d26acd04) ) // fixed (0x800 tiles)
+	ROM_REGION( 0x40000, REGION_GFX4, ROMREGION_DISPOSE ) /* pf2 layer */
+	ROM_LOAD( "11m", 0x000000, 0x40000, CRC(a366659a) SHA1(e2fcd82b0b2d4e3adcdf50c710984907d26acd04) ) /* fixed (0x800 tiles) */
 
-	ROM_REGION( 0x40000, REGION_GFX5, ROMREGION_DISPOSE ) // pf3 layer
-	ROM_LOAD( "11k", 0x000000, 0x40000, CRC(9cf5bcc7) SHA1(cf96592e601fc373b1bf322d9b576668799130a5) ) // fixed (0x800 tiles)
+	ROM_REGION( 0x40000, REGION_GFX5, ROMREGION_DISPOSE ) /* pf3 layer */
+	ROM_LOAD( "11k", 0x000000, 0x40000, CRC(9cf5bcc7) SHA1(cf96592e601fc373b1bf322d9b576668799130a5) ) /* fixed (0x800 tiles) */
 
 	ROM_REGION( 0x10000, REGION_GFX6, 0 )	/* background map data */
 	ROM_LOAD16_BYTE( "10.6l",  0x00000, 0x8000, CRC(ca99176b) SHA1(283e3769a1ff579c78a008b65cb8267e5770ba1f) )
@@ -416,14 +414,14 @@ ROM_START( ghunter )
 	ROM_LOAD( "l12", 0x000000, 0x80000, CRC(c94d5cd2) SHA1(25ded13faaed90886c9fe40f85969dab2f511e31) )
 
 	ROM_REGION( 0x100000, REGION_GFX3, ROMREGION_DISPOSE ) /* pf1 layer */
-	ROM_LOAD( "16n", 0x000000, 0x80000, CRC(fd70e1a5) SHA1(c3d1233f4dfe08f686ec99a556889f9ed6a21da3) ) // bank 0 (0x1000 tiles)
-	ROM_LOAD( "16r", 0x080000, 0x80000, CRC(92f5e382) SHA1(2097b9e9bf3cd37c8613847e7aed677b5aeab7f9) ) // bank 1 (0x1000 tiles)
+	ROM_LOAD( "16n", 0x000000, 0x80000, CRC(fd70e1a5) SHA1(c3d1233f4dfe08f686ec99a556889f9ed6a21da3) ) /* bank 0 (0x1000 tiles) */
+	ROM_LOAD( "16r", 0x080000, 0x80000, CRC(92f5e382) SHA1(2097b9e9bf3cd37c8613847e7aed677b5aeab7f9) ) /* bank 1 (0x1000 tiles) */
 
-	ROM_REGION( 0x40000, REGION_GFX4, ROMREGION_DISPOSE ) // pf2 layer
-	ROM_LOAD( "11m", 0x000000, 0x40000, CRC(a366659a) SHA1(e2fcd82b0b2d4e3adcdf50c710984907d26acd04) ) // fixed (0x800 tiles)
+	ROM_REGION( 0x40000, REGION_GFX4, ROMREGION_DISPOSE ) /* pf2 layer */
+	ROM_LOAD( "11m", 0x000000, 0x40000, CRC(a366659a) SHA1(e2fcd82b0b2d4e3adcdf50c710984907d26acd04) ) /* fixed (0x800 tiles) */
 
-	ROM_REGION( 0x40000, REGION_GFX5, ROMREGION_DISPOSE ) // pf3 layer
-	ROM_LOAD( "11k", 0x000000, 0x40000, CRC(9cf5bcc7) SHA1(cf96592e601fc373b1bf322d9b576668799130a5) ) // fixed (0x800 tiles)
+	ROM_REGION( 0x40000, REGION_GFX5, ROMREGION_DISPOSE ) /* pf3 layer */
+	ROM_LOAD( "11k", 0x000000, 0x40000, CRC(9cf5bcc7) SHA1(cf96592e601fc373b1bf322d9b576668799130a5) ) /* fixed (0x800 tiles) */
 
 	ROM_REGION( 0x10000, REGION_GFX6, 0 )	/* background map data */
 	ROM_LOAD16_BYTE( "10.6l",  0x00000, 0x8000, CRC(ca99176b) SHA1(283e3769a1ff579c78a008b65cb8267e5770ba1f) )
@@ -438,8 +436,9 @@ ROM_START( ghunter )
 	ROM_LOAD( "16.11a", 0x010000, 0x10000, CRC(a8d46fc9) SHA1(3ba51bdec4057413396a152b35015f9d95253e3f) )
 ROM_END
 
-/* Driver Initialization */
-
+/**
+ * Driver Initialization
+ */
 static DRIVER_INIT( deadang )
 {
 	seibu_sound_decrypt(REGION_CPU3, 0x2000);

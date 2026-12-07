@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Pierpaolo Prazzoli
 /*
-
-Power Balls  (c) 1994 Playmark
-Magic Sticks (c) 1995 Playmark
-
-driver by David Haywood & Pierpaolo Prazzoli
-
-TODO:
-
-Magic Sticks:
- - ticket dispenser
- - other inputs ?
-
-*/
+ * Power Balls  (c) 1994 Playmark
+ * Magic Sticks (c) 1995 Playmark
+ *
+ * driver by David Haywood & Pierpaolo Prazzoli
+ *
+ * TODO:
+ *
+ * Magic Sticks:
+ *  - ticket dispenser
+ *  - other inputs ?
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -132,7 +130,7 @@ static ADDRESS_MAP_START( powerbal_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x094002, 0x094003) AM_WRITENOP
 	AM_RANGE(0x094004, 0x094005) AM_WRITE(tile_banking_w)
 	AM_RANGE(0x098000, 0x098fff) AM_READWRITE(MRA16_RAM, magicstk_bgvideoram_w) AM_BASE(&magicstk_videoram)
-	AM_RANGE(0x099000, 0x09bfff) AM_RAM // not used
+	AM_RANGE(0x099000, 0x09bfff) AM_RAM /* not used */
 	AM_RANGE(0x0c2010, 0x0c2011) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x0c2012, 0x0c2013) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x0c2014, 0x0c2015) AM_READ(input_port_2_word_r)
@@ -143,7 +141,7 @@ static ADDRESS_MAP_START( powerbal_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0c4000, 0x0c4001) AM_WRITENOP
 	AM_RANGE(0x0f0000, 0x0fffff) AM_RAM
 	AM_RANGE(0x101000, 0x101fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
-	AM_RANGE(0x102000, 0x10200d) AM_WRITENOP // not used scroll regs?
+	AM_RANGE(0x102000, 0x10200d) AM_WRITENOP /* not used scroll regs? */
 	AM_RANGE(0x103000, 0x103fff) AM_RAM
 ADDRESS_MAP_END
 
@@ -320,8 +318,10 @@ INPUT_PORTS_START( magicstk )
 	PORT_DIPSETTING(    0xa0, "Hard 7" )
 	PORT_DIPSETTING(    0x20, "Very Hard 6" )
 	PORT_DIPSETTING(    0xc0, "Very Hard 5" )
-//  PORT_DIPSETTING(    0x80, "Very Hard 4" )
-//  PORT_DIPSETTING(    0x40, "Very Hard 4" )
+/*
+ * PORT_DIPSETTING(    0x80, "Very Hard 4" )
+ * PORT_DIPSETTING(    0x40, "Very Hard 4" )
+ */
 	PORT_DIPSETTING(    0x00, "Very Hard 4" )
 	PORT_DIPSETTING(    0x60, "Normal 8" )
 	PORT_DIPSETTING(    0xe0, "Easy 9" )
@@ -475,53 +475,52 @@ MACHINE_DRIVER_END
 
 
 /*
-Power Balls
-Playmark, 1994
-
-PCB Layout
-----------
-
-1-6-93
-LC BMJ
-|------------------------------------------------------------|
-|     1                        6116                          |
-|      M6295  1MHz                                     4     |
-| VOL                          6116                          |
-|                                                      5     |
-|                                                            |
-|                                      |--------|      6     |
-|      2018                            |TPC1020 |            |
-|                                      |        |      7     |
-|J     2018                            |        |            |
-|A                                     |--------|      8     |
-|M                                                           |
-|M         GAL16V8                                     9     |
-|A                                                           |
-|                                                      10    |
-|                                                            |
-|                                                      11    |
-|  DIPSW                          GAL22V10                   |
-|                                                            |
-|                                 2018                       |
-|  DIPSW                                                     |
-|                                 2018              2018     |
-|        62256     62256                                     |
-|12MHz     2         3          GAL16V8             2018     |
-|                                                            |
-|            68000          26MHz                            |
-|------------------------------------------------------------|
-Notes:
-      HSync - 15.45kHz
-      VSync - 61Hz
-      68000 clock - 12MHz
-      6295 clock - 1.000MHz, sample rate = 1000000 / 132
-      2018 - 2k x8 SRAM
-      6116 - 2k x8 SRAM
-      62256 - 32k x8 SRAM
-
-      ROMs - 2, 3 - 27C020
-             1, 4-11 - 27C040
-*/
+ * Power Balls
+ * Playmark, 1994
+ *
+ * PCB Layout
+ *
+ * 1-6-93
+ * LC BMJ
+ * |------------------------------------------------------------|
+ * |     1                        6116                          |
+ * |      M6295  1MHz                                     4     |
+ * | VOL                          6116                          |
+ * |                                                      5     |
+ * |                                                            |
+ * |                                      |--------|      6     |
+ * |      2018                            |TPC1020 |            |
+ * |                                      |        |      7     |
+ * |J     2018                            |        |            |
+ * |A                                     |--------|      8     |
+ * |M                                                           |
+ * |M         GAL16V8                                     9     |
+ * |A                                                           |
+ * |                                                      10    |
+ * |                                                            |
+ * |                                                      11    |
+ * |  DIPSW                          GAL22V10                   |
+ * |                                                            |
+ * |                                 2018                       |
+ * |  DIPSW                                                     |
+ * |                                 2018              2018     |
+ * |        62256     62256                                     |
+ * |12MHz     2         3          GAL16V8             2018     |
+ * |                                                            |
+ * |            68000          26MHz                            |
+ * |------------------------------------------------------------|
+ * Notes:
+ *       HSync - 15.45kHz
+ *       VSync - 61Hz
+ *       68000 clock - 12MHz
+ *       6295 clock - 1.000MHz, sample rate = 1000000 / 132
+ *       2018 - 2k x8 SRAM
+ *       6116 - 2k x8 SRAM
+ *       62256 - 32k x8 SRAM
+ *
+ *       ROMs - 2, 3 - 27C020
+ *              1, 4-11 - 27C040
+ */
 
 ROM_START( powerbal )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )	/* 68000 code */

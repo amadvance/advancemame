@@ -1,16 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, R. Belmont
 /*
-    namcoc7x.c - sound hardware for mid-90s Namco systems
-
-    System      MCU Synthesizer
-    ------------------------------------
-    NB-1        C351    C352
-    NB-2        C351    C352
-    System 22   C74 C352
-    FL      C75 C352
-    System 11   C76 C352
-*/
+ * Sound hardware for mid-90s Namco systems
+ *
+ * System      MCU Synthesizer
+ * NB-1        C351    C352
+ * NB-2        C351    C352
+ * System 22   C74 C352
+ * FL      C75 C352
+ * System 11   C76 C352
+ */
 
 #include "sound/c352.h"
 #include "cpu/m37710/m37710.h"

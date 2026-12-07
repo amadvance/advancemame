@@ -1,27 +1,25 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, Tomasz Slanina
-/********************************************************************
-
-Enigma 2 (c) Zilec Electronics
-
-driver by Pierpaolo Prazzoli and Tomasz Slanina
-
-Two sets:
-
-Enigma2 (1981)
- 2xZ80 + AY8910
-
-Enigma2a (1984?)
- Conversion applied to a Taito Space Invaders Part II board set. Bootleg ?
-
-Writes to ROM/unmapped area = only durning gfx scrolling
-                      (enigma and zilec logo, big spaceships)
-                        Probably a bit buggy game code
-TODO:
- - enigma2  - More accurate starfield emulation (screen flipping , blinking freq measured at 0.001 kHz)
- - enigma2a - bad sound ROM
-
-*********************************************************************/
+/*
+ * Enigma 2 (c) Zilec Electronics
+ *
+ * driver by Pierpaolo Prazzoli and Tomasz Slanina
+ *
+ * Two sets:
+ *
+ * Enigma2 (1981)
+ *  2xZ80 + AY8910
+ *
+ * Enigma2a (1984?)
+ *  Conversion applied to a Taito Space Invaders Part II board set. Bootleg ?
+ *
+ * Writes to ROM/unmapped area = only durning gfx scrolling
+ *                       (enigma and zilec logo, big spaceships)
+ *                         Probably a bit buggy game code
+ * TODO:
+ *  - enigma2  - More accurate starfield emulation (screen flipping , blinking freq measured at 0.001 kHz)
+ *  - enigma2a - bad sound ROM
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -42,7 +40,7 @@ static READ8_HANDLER( dipsw_r )
 
 static WRITE8_HANDLER(sound_w)
 {
-	if((!(data&4)) && (prevdata&4)) // 0->1
+	if((!(data&4)) && (prevdata&4)) /* 0->1 */
 		sndlatch=((sndlatch<<1)|((data&1)^1))&0xff;
 
 	if(data&2)
@@ -106,8 +104,9 @@ WRITE8_HANDLER( enigma2a_videoram_w )
 	}
 }
 
-/* unknown reads - protection ? mirrors ? */
-
+/**
+ * Unknown reads - protection ? mirrors ?
+ */
 static READ8_HANDLER( unknown_r1 )
 {
 	if( activecpu_get_pc() == 0x7e5 )

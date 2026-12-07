@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Carlos A. Lozano
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -56,8 +52,6 @@ VIDEO_START( cabal )
 }
 
 
-/**************************************************************************/
-
 WRITE16_HANDLER( cabal_flipscreen_w )
 {
 	if (ACCESSING_LSB)
@@ -87,27 +81,23 @@ WRITE16_HANDLER( cabal_text_videoram16_w )
 }
 
 
-/********************************************************************
-
-    Cabal Spriteram
-    ---------------
-
-    +0   .......x ........  Sprite enable bit
-    +0   ........ xxxxxxxx  Sprite Y coordinate
-    +1   ..??.... ........  ??? unknown ???
-    +1   ....xxxx xxxxxxxx  Sprite tile number
-    +2   .xxxx... ........  Sprite color bank
-    +2   .....x.. ........  Sprite flip x
-    +2   .......x xxxxxxxx  Sprite X coordinate
-    +3   (unused)
-
-            -------E YYYYYYYY
-            ----BBTT TTTTTTTT
-            -CCCCF-X XXXXXXXX
-            -------- --------
-
-********************************************************************/
-
+/**
+ * Cabal Spriteram
+ *
+ * +0   .......x ........  Sprite enable bit
+ * +0   ........ xxxxxxxx  Sprite Y coordinate
+ * +1   ..??.... ........  ??? unknown ???
+ * +1   ....xxxx xxxxxxxx  Sprite tile number
+ * +2   .xxxx... ........  Sprite color bank
+ * +2   .....x.. ........  Sprite flip x
+ * +2   .......x xxxxxxxx  Sprite X coordinate
+ * +3   (unused)
+ *
+ *         -------E YYYYYYYY
+ *         ----BBTT TTTTTTTT
+ *         -CCCCF-X XXXXXXXX
+ *         -------- --------
+ */
 static void cabal_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 	int offs,data0,data1,data2;

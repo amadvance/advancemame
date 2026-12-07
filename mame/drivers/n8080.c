@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
-/***************************************************************************
-
-  Nintendo 8080 hardware
-
-    - Space Fever
-    - Space Fever High Splitter
-    - Space Launcher
-    - Sheriff / Bandido
-    - Helifire
-
-***************************************************************************/
+/*
+ * Nintendo 8080 hardware
+ *
+ *   - Space Fever
+ *   - Space Fever High Splitter
+ *   - Space Launcher
+ *   - Sheriff / Bandido
+ *   - Helifire
+ */
 
 #include "driver.h"
 

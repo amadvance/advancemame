@@ -1,57 +1,54 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, Charles MacDonald, David Haywood
-/***************************************************************************
-
-  Super Shanghai Dragon's Eye             (c) 1992 Hot-B
-
-  PCB is manufactured by either Hot-B or Taito, but uses Data East custom
-  chips.
-
-  HB-PCB-A4
-  M6100691A (distributed by Taito)
-
-  CPU  : 68000
-  Sound: Z80B YM2203 Y3014 M6295
-  OSC  : 28.0000MHz 16.0000MHz
-
-  The original uses a protection chip which isn't fully worked out yet.
-  Sound doesn't work.  The bootleg never seems to write to a sound latch
-  (Not sure the bootleg even has the same sound hardware as the original).
-
-  Emulation by Bryan McPhail, mish@tendril.co.uk
-
-
-Stephh's notes (based on the games M68000 code and some tests) :
-
-0) all games
-
-  - There is no confirmation yet that the "Demo Sounds" Dip Switch does
-    something as I don't see where bit 0 of 0xfec04a is tested 8(
-
-  - The First "Unused" Dip Switch is probably used in other (older ?) versions
-    to act as a "Debug Mode" Dip Switch. When it's ON, you have these features :
-
-      * there is an extended "test mode" that also allows you to test the
-        BG and Object ROMS via a menu.
-      * You can end a level by pressing BUTTON3 from player 2 8)
-
-  - The "Adult Mode" Dip Switch determines if "Shanghai Paradise" is available.
-  - The "Quest Mode" Dip Switch determines if "Shanghai Quest" is available.
-  - The "Use Mahjong Tiles" Dip Switch only has an effect when playing
-    "Shanghai Advanced".
-
-1) 'sshangha'
-
-  - There are writes to 0x100000-0x10000f (code from 0x000964 to 0x000a8c),
-    but their effect is unknown.
-
-2) 'sshanghb'
-
-  - There are writes to 0x101000-0x10100f (code from 0x000964 to 0x000a8c),
-    but their effect is unknown. Note that the code is the SAME as the one
-    in 'sshangha' (only the 0x10?00? addresses are different).
-
-***************************************************************************/
+/*
+ *   Super Shanghai Dragon's Eye             (c) 1992 Hot-B
+ *
+ *   PCB is manufactured by either Hot-B or Taito, but uses Data East custom
+ *   chips.
+ *
+ *   HB-PCB-A4
+ *   M6100691A (distributed by Taito)
+ *
+ *   CPU  : 68000
+ *   Sound: Z80B YM2203 Y3014 M6295
+ *   OSC  : 28.0000MHz 16.0000MHz
+ *
+ *   The original uses a protection chip which isn't fully worked out yet.
+ *   Sound doesn't work.  The bootleg never seems to write to a sound latch
+ *   (Not sure the bootleg even has the same sound hardware as the original).
+ *
+ *   Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * Stephh's notes (based on the games M68000 code and some tests) :
+ *
+ * 0) all games
+ *
+ *   - There is no confirmation yet that the "Demo Sounds" Dip Switch does
+ *     something as I don't see where bit 0 of 0xfec04a is tested 8(
+ *
+ *   - The First "Unused" Dip Switch is probably used in other (older ?) versions
+ *     to act as a "Debug Mode" Dip Switch. When it's ON, you have these features :
+ *
+ *       * there is an extended "test mode" that also allows you to test the
+ *         BG and Object ROMS via a menu.
+ *       * You can end a level by pressing BUTTON3 from player 2 8)
+ *
+ *   - The "Adult Mode" Dip Switch determines if "Shanghai Paradise" is available.
+ *   - The "Quest Mode" Dip Switch determines if "Shanghai Quest" is available.
+ *   - The "Use Mahjong Tiles" Dip Switch only has an effect when playing
+ *     "Shanghai Advanced".
+ *
+ * 1) 'sshangha'
+ *
+ *   - There are writes to 0x100000-0x10000f (code from 0x000964 to 0x000a8c),
+ *     but their effect is unknown.
+ *
+ * 2) 'sshanghb'
+ *
+ *   - There are writes to 0x101000-0x10100f (code from 0x000964 to 0x000a8c),
+ *     but their effect is unknown. Note that the code is the SAME as the one
+ *     in 'sshangha' (only the 0x10?00? addresses are different).
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -74,8 +71,6 @@ extern UINT16 *sshangha_pf1_rowscroll, *sshangha_pf2_rowscroll;
 
 static UINT16 *sshangha_prot_data;
 
-/******************************************************************************/
-
 static WRITE16_HANDLER( sshangha_protection16_w )
 {
 	COMBINE_DATA(&sshangha_prot_data[offset]);
@@ -92,7 +87,9 @@ static WRITE16_HANDLER( sshangha_sound_w )
 	cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-/* Protection/IO chip 146 */
+/**
+ * Protection/IO chip 146
+ */
 static READ16_HANDLER( sshangha_protection16_r )
 {
 	switch (offset)
@@ -104,7 +101,7 @@ static READ16_HANDLER( sshangha_protection16_r )
 		case 0x0ac >> 1: /* DIPS */
 			return (readinputport(3) + (readinputport(4) << 8));
 
-		// Protection TODO
+		/* Protection TODO */
 	}
 
 	logerror("CPU #0 PC %06x: warning - read unmapped control address %06x\n",activecpu_get_pc(),offset<<1);
@@ -125,32 +122,32 @@ static READ16_HANDLER( sshanghb_protection16_r )
 	return sshangha_prot_data[offset];
 }
 
-/* Probably returns 0xffff when sprite DMA is complete, the game waits on it */
+/**
+ * Probably returns 0xffff when sprite DMA is complete, the game waits on it
+ */
 static READ16_HANDLER( deco_71_r )
 {
 	return 0xffff;
 }
 
-/******************************************************************************/
-
 static MACHINE_RESET( sshangha )
 {
-	/* Such thing is needed as there is no code to turn the screen
-       to normal orientation when the game is reset.
-       I'm using the value that forces the screen to be in normal
-         orientation when entering the "test mode"
-         (check the game code from 0x0006b8 to 0x0006f0).
-       I can't tell however if this is accurate or not. */
+	/*
+	 * Such thing is needed as there is no code to turn the screen
+	 * to normal orientation when the game is reset.
+	 * I'm using the value that forces the screen to be in normal
+	 *   orientation when entering the "test mode"
+	 *   (check the game code from 0x0006b8 to 0x0006f0).
+	 * I can't tell however if this is accurate or not.
+	 */
 	sshangha_control_0_w(0, 0x10, 0xff00);
 }
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( sshangha_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
 
 	AM_RANGE(0x084000, 0x0847ff) AM_READ(sshanghb_protection16_r)
-	AM_RANGE(0x101000, 0x101001) AM_READ(deco_71_r)//bootleg hack
+	AM_RANGE(0x101000, 0x101001) AM_READ(deco_71_r) /* bootleg hack */
 
 	AM_RANGE(0x200000, 0x207fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x340000, 0x340fff) AM_READ(MRA16_RAM)
@@ -183,13 +180,11 @@ static ADDRESS_MAP_START( sshangha_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xff4000, 0xff47ff) AM_WRITE(sshangha_protection16_w) AM_BASE(&sshangha_prot_data)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xc000, 0xc000) AM_READ(YM2203_status_port_0_r)
 	AM_RANGE(0xf800, 0xffff) AM_READ(MRA8_RAM)
-//  AM_RANGE(0xf800, 0xf800) AM_READ(soundlatch_r)
+/* AM_RANGE(0xf800, 0xf800) AM_READ(soundlatch_r) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -198,8 +193,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc001, 0xc001) AM_WRITE(YM2203_write_port_0_w)
 	AM_RANGE(0xf800, 0xffff) AM_WRITE(MWA8_RAM)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( sshangha )
 	PORT_START_TAG("IN0")	/* Player 1 controls (0xfec047.b) */
@@ -235,34 +228,34 @@ INPUT_PORTS_START( sshangha )
 	/* Dips seem inverted with respect to other Deco games */
 
 	PORT_START_TAG("DSW1")	/* Dip switch bank 1 (0xfec04a.b, inverted bits order) */
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Demo_Sounds ) )	// To be confirmed
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Demo_Sounds ) )	/* To be confirmed */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x20, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x10, 0x10, "Coin Mode" )			// Check code at 0x0010f2
+	PORT_DIPNAME( 0x10, 0x10, "Coin Mode" )			/* Check code at 0x0010f2 */
 	PORT_DIPSETTING(    0x10, "Mode 1" )
 	PORT_DIPSETTING(    0x00, "Mode 2" )
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Coin_A ) )
-	PORT_DIPSETTING(    0x08, DEF_STR( 2C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10)//Mode 1
-	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10)//Mode 1
-	PORT_DIPSETTING(    0x00, DEF_STR( 2C_3C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10)//Mode 1
-	PORT_DIPSETTING(    0x04, DEF_STR( 1C_2C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10)//Mode 1
-	PORT_DIPSETTING(    0x00, DEF_STR( 4C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10)//Mode 2
-	PORT_DIPSETTING(    0x08, DEF_STR( 3C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10)//Mode 2
-	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10)//Mode 2
-	PORT_DIPSETTING(    0x04, DEF_STR( 1C_4C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10)//Mode 2
+	PORT_DIPSETTING(    0x08, DEF_STR( 2C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10) /* Mode 1 */
+	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10) /* Mode 1 */
+	PORT_DIPSETTING(    0x00, DEF_STR( 2C_3C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10) /* Mode 1 */
+	PORT_DIPSETTING(    0x04, DEF_STR( 1C_2C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10) /* Mode 1 */
+	PORT_DIPSETTING(    0x00, DEF_STR( 4C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10) /* Mode 2 */
+	PORT_DIPSETTING(    0x08, DEF_STR( 3C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10) /* Mode 2 */
+	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10) /* Mode 2 */
+	PORT_DIPSETTING(    0x04, DEF_STR( 1C_4C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10) /* Mode 2 */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Coin_B ) )
-	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10)//Mode 1
-	PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10)//Mode 1
-	PORT_DIPSETTING(    0x00, DEF_STR( 2C_3C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10)//Mode 1
-	PORT_DIPSETTING(    0x01, DEF_STR( 1C_2C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10)//Mode 1
-	PORT_DIPSETTING(    0x00, DEF_STR( 4C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10)//Mode 2
-	PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10)//Mode 2
-	PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10)//Mode 2
-	PORT_DIPSETTING(    0x01, DEF_STR( 1C_4C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10)//Mode 2
+	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10) /* Mode 1 */
+	PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10) /* Mode 1 */
+	PORT_DIPSETTING(    0x00, DEF_STR( 2C_3C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10) /* Mode 1 */
+	PORT_DIPSETTING(    0x01, DEF_STR( 1C_2C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_EQUALS,0x10) /* Mode 1 */
+	PORT_DIPSETTING(    0x00, DEF_STR( 4C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10) /* Mode 2 */
+	PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10) /* Mode 2 */
+	PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10) /* Mode 2 */
+	PORT_DIPSETTING(    0x01, DEF_STR( 1C_4C ) )PORT_CONDITION("DSW1",0x10,PORTCOND_NOTEQUALS,0x10) /* Mode 2 */
 
 	PORT_START_TAG("DSW2")	/* Dip switch bank 2 (0xfec04b.b, inverted bits order) */
 	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Difficulty ) )
@@ -273,7 +266,7 @@ INPUT_PORTS_START( sshangha )
 #if SSHANGHA_HACK
 	PORT_DIPNAME( 0x20, 0x20, "Debug Mode" )
 #else
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )		// See notes
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )		/* See notes */
 #endif
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -293,8 +286,6 @@ INPUT_PORTS_START( sshangha )
 	PORT_DIPSETTING(    0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Yes ) )
 INPUT_PORTS_END
-
-/******************************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -327,8 +318,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX2, 0, &tilelayout,    0, 32 }, /* Sprites 16x16 */
 	{ -1 } /* end of array */
 };
-
-/******************************************************************************/
 
 static void irqhandler(int state)
 {
@@ -379,8 +368,6 @@ static MACHINE_DRIVER_START( sshangha )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.50)
 MACHINE_DRIVER_END
 
-/******************************************************************************/
-
 ROM_START( sshangha )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "ss007-1.u28", 0x00000, 0x20000, CRC(bc466edf) SHA1(b96525b2c879d15b46a7753fa6ebf12a851cd019) )
@@ -425,8 +412,10 @@ ROM_END
 static DRIVER_INIT( sshangha )
 {
 #if SSHANGHA_HACK
-	/* This is a hack to allow you to use the extra features
-         of the first "Unused" Dip Switch (see notes above). */
+	/*
+	 * This is a hack to allow you to use the extra features
+	 *   of the first "Unused" Dip Switch (see notes above).
+	 */
 	UINT16 *RAM = (UINT16 *)memory_region(REGION_CPU1);
 	RAM[0x000384/2] = 0x4e71;
 	RAM[0x000386/2] = 0x4e71;

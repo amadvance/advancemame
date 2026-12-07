@@ -1,8 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Farfetch'd, R. Belmont
 
-// AM3 Functions (for ReadAM)
-// **************************
+/*
+ * AM3 Functions (for ReadAM)
+ */
 
 static UINT32 am3Register(void)
 {
@@ -731,9 +732,6 @@ static UINT32 am3ImmediateQuick(void)
 }
 
 
-
-// AM3 Tables (for ReadAMAddress)
-// ******************************
 
 static UINT32 am3Error1(void)
 {

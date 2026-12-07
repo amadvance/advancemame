@@ -5,11 +5,11 @@
 
 typedef struct
 {
-	char		*buffer;	// output buffer
+	char		*buffer;	/* output buffer */
 	UINT32	IP;
 	UINT32	IPinc;
 } disassemble_t;
 
 char *i960_disassemble(disassemble_t *diss);
 
-#endif // _I960DISASSEMBLER_H
+#endif /* _I960DISASSEMBLER_H */

@@ -1,44 +1,40 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
 /*
-
-Mighty Warrior
-Elettronica Video-Games S.R.L, 19??
-
-PCB Layout
-----------
-
-|----------------------------------------------|      |---------------------------|
-|     M6295  OKI0      PAL          CN1        |      | SF2-0    SF2-1     SF4-1  |
-|     M6295  OKI1      PAL     |------------|  |      |                           |
-|         PAL                  |------------|  |      | DW-0     SF3-1     SF4-0  |
-|                         6264                 |      |                           |
-|      2018               6264                 |      |          DW-1      SF3-0  |
-|J     2018         |-------|    PAL           |      |                           |
-|A            PAL   |ACTEL  |                  |      | OBM-12   OBM-17    OBM-15 |
-|M     |-------|    |A1020A |45MHz             |      |                           |
-|M PAL |ACTEL  |    |PL84C  |    PAL           |      | OBM-6    OBM-11    OBM-9  |
-|A     |A1020A |2018|-------|PAL               |      |                           |
-|62256 |PL84C  |2018                           |      | OBM-0    OBM-5     OBM-3  |
-|62256 |-------|                               |      |                           |
-|DSW1  62256   62256                           |      | OBM-13   OBM-14    OBM-16 |
-|DSW2  PRG_OD  PRG_EV                          |      |                           |
-|  |------------|PAL               CN2         |      | OBM-7    OBM-8     OBM-10 |
-|  |MC68000P10  |          2018|------------|  |      |                           |
-|  |------------|   2018   2018|------------|  |      | OBM-1    OBM-2     OBM-4  |
-|12MHz              2018        PAL            |      |                           |
-|----------------------------------------------|      |---------------------------|
-Notes:
-      68000 clock : 12.000MHz
-      M6295 clocks: 0.9375MHz (45/48). Sample Rate = 937500 / 132
-      VSync       : 54Hz
-      CN1/2       : Connector for plug-in ROM daughterboard. The board
-                    contains only 26x 27C4001 EPROMs and 2x 74LS139 logic IC's.
-
-
- driver by Pierpaolo Prazzoli
-
-*/
+ * Mighty Warrior
+ * Elettronica Video-Games S.R.L, 19??
+ *
+ * PCB Layout
+ *
+ * |----------------------------------------------|      |---------------------------|
+ * |     M6295  OKI0      PAL          CN1        |      | SF2-0    SF2-1     SF4-1  |
+ * |     M6295  OKI1      PAL     |------------|  |      |                           |
+ * |         PAL                  |------------|  |      | DW-0     SF3-1     SF4-0  |
+ * |                         6264                 |      |                           |
+ * |      2018               6264                 |      |          DW-1      SF3-0  |
+ * |J     2018         |-------|    PAL           |      |                           |
+ * |A            PAL   |ACTEL  |                  |      | OBM-12   OBM-17    OBM-15 |
+ * |M     |-------|    |A1020A |45MHz             |      |                           |
+ * |M PAL |ACTEL  |    |PL84C  |    PAL           |      | OBM-6    OBM-11    OBM-9  |
+ * |A     |A1020A |2018|-------|PAL               |      |                           |
+ * |62256 |PL84C  |2018                           |      | OBM-0    OBM-5     OBM-3  |
+ * |62256 |-------|                               |      |                           |
+ * |DSW1  62256   62256                           |      | OBM-13   OBM-14    OBM-16 |
+ * |DSW2  PRG_OD  PRG_EV                          |      |                           |
+ * |  |------------|PAL               CN2         |      | OBM-7    OBM-8     OBM-10 |
+ * |  |MC68000P10  |          2018|------------|  |      |                           |
+ * |  |------------|   2018   2018|------------|  |      | OBM-1    OBM-2     OBM-4  |
+ * |12MHz              2018        PAL            |      |                           |
+ * |----------------------------------------------|      |---------------------------|
+ * Notes:
+ *       68000 clock : 12.000MHz
+ *       M6295 clocks: 0.9375MHz (45/48). Sample Rate = 937500 / 132
+ *       VSync       : 54Hz
+ *       CN1/2       : Connector for plug-in ROM daughterboard. The board
+ *                     contains only 26x 27C4001 EPROMs and 2x 74LS139 logic IC's.
+ *
+ *  driver by Pierpaolo Prazzoli
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -184,7 +180,7 @@ INPUT_PORTS_START( mwarr )
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_VBLANK )
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_SPECIAL ) // otherwise it doesn't boot
+	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_SPECIAL ) /* otherwise it doesn't boot */
 	PORT_BIT( 0xfff0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START
@@ -362,8 +358,8 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 
 			dy = (source[0] & 0xf000)>>12;
 
-			pri		 =	((source[1] & 0x3c00)>>10);	// Priority (1 = Low)
-			pri_mask =	~((1 << (pri+1)) - 1);		// Above the first "pri" levels
+			pri		 =	((source[1] & 0x3c00)>>10);	/* Priority (1 = Low) */
+			pri_mask =	~((1 << (pri+1)) - 1);		/* Above the first "pri" levels */
 
 			for(i=0;i<=dy;i++)
 			{

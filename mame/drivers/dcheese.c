@@ -1,25 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    HAR MadMax hardware
-
-****************************************************************************
-
-    Games supported:
-        * Double Cheese
-        * Lotto Fun 2
-        * Fred Flintstones' Memory Match
-
-    Known bugs:
-        * Test/tilt buttons seem to be swapped compared to test mode
-        * Don't know what the opto switches do
-
-    [fredmem]
-    * Controls are set up as a 3 x 3 matrix of buttons that match the 9
-      positions on the screen.
-
-**************************************************************************/
+/*
+ * HAR MadMax hardware
+ *
+ * Games supported:
+ *     * Double Cheese
+ *     * Lotto Fun 2
+ *     * Fred Flintstones' Memory Match
+ *
+ * Known bugs:
+ *     * Test/tilt buttons seem to be swapped compared to test mode
+ *     * Don't know what the opto switches do
+ *
+ * [fredmem]
+ * * Controls are set up as a 3 x 3 matrix of buttons that match the 9
+ *   positions on the screen.
+ */
 
 
 #include "driver.h"
@@ -34,22 +30,10 @@
 
 
 
-/*************************************
- *
- *  Local variables
- *
- *************************************/
-
 static UINT8 irq_state[5];
 static UINT8 soundlatch_full;
 
 
-
-/*************************************
- *
- *  Interrupts
- *
- *************************************/
 
 static void update_irq_state(void)
 {
@@ -94,12 +78,6 @@ static INTERRUPT_GEN( dcheese_vblank )
 
 
 
-/*************************************
- *
- *  Machine init
- *
- *************************************/
-
 static MACHINE_START( dcheese )
 {
 	cpunum_set_irq_callback(0, irq_callback);
@@ -111,12 +89,6 @@ static MACHINE_START( dcheese )
 }
 
 
-
-/*************************************
- *
- *  I/O ports
- *
- *************************************/
 
 static READ16_HANDLER( port_0_r )
 {
@@ -157,12 +129,6 @@ static WRITE16_HANDLER( sound_command_w )
 
 
 
-/*************************************
- *
- *  Sound CPU handlers
- *
- *************************************/
-
 static READ8_HANDLER( sound_command_r )
 {
 	/* read the latch and clear the IRQ */
@@ -200,12 +166,6 @@ static WRITE8_HANDLER( bsmt_data_w )
 
 
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( main_cpu_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
@@ -222,12 +182,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( sound_cpu_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x0000, 0x07ff) AM_READWRITE(sound_status_r, sound_control_w)
@@ -238,12 +192,6 @@ static ADDRESS_MAP_START( sound_cpu_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( dcheese )
 	PORT_START	/* 200000 */
@@ -277,11 +225,11 @@ INPUT_PORTS_START( dcheese )
 	PORT_BIT( 0xf000, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START	/* 2a0002 */
-	PORT_BIT( 0x000f, IP_ACTIVE_LOW, IPT_UNKNOWN )	// read as a unit
+	PORT_BIT( 0x000f, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* read as a unit */
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)	// opto 1
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)	// opto 2
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)	/* opto 1 */
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)	/* opto 2 */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_SPECIAL )
 	PORT_BIT( 0xfc00, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -381,12 +329,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct BSMT2000interface bsmt2000_interface =
 {
 	11,
@@ -394,12 +336,6 @@ static struct BSMT2000interface bsmt2000_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( dcheese )
 
@@ -445,23 +381,17 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
-
 /*
-    Double Cheese (c) 1993 HAR
-
-    CPU: 68000
-    Sound: 6809, BSMt2000 D15505N
-    RAM: 84256 (x2), 5116
-    Other: TRW9312HH (x2), LSI L1A6017 (MAX1 EXIT)
-
-    Notes: PCB labeled "Exit Entertainment MADMAX version 5". Title screen reports
-    (c)1993 Midway Manufacturing. ROM labels (c) 1993 HAR
-*/
+ * Double Cheese (c) 1993 HAR
+ *
+ * CPU: 68000
+ * Sound: 6809, BSMt2000 D15505N
+ * RAM: 84256 (x2), 5116
+ * Other: TRW9312HH (x2), LSI L1A6017 (MAX1 EXIT)
+ *
+ * Notes: PCB labeled "Exit Entertainment MADMAX version 5". Title screen reports
+ * (c)1993 Midway Manufacturing. ROM labels (c) 1993 HAR
+ */
 ROM_START( dcheese )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68k */
 	ROM_LOAD16_BYTE( "dchez.104", 0x00000, 0x20000, CRC(5b6233d8) SHA1(7fdb606b5780dd8f45db07d3ee50e14a27f39533) )
@@ -629,24 +559,12 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver configuration
- *
- *************************************/
-
 static DRIVER_INIT( dcheese )
 {
 	ticket_dispenser_init(200, TICKET_MOTOR_ACTIVE_HIGH, TICKET_STATUS_ACTIVE_LOW);
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1993, dcheese, 0, dcheese, dcheese, dcheese, ROT90, "HAR", "Double Cheese", GAME_SUPPORTS_SAVE )
 GAME( 1993, lottof2, 0, dcheese, lottof2, dcheese, ROT0,  "HAR", "Lotto Fun 2", GAME_SUPPORTS_SAVE )

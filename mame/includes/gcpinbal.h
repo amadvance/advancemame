@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves, R. Belmont
-/*----------- defined in vidhrdw/gcpinbal.c -----------*/
+/*
+ * defined in vidhrdw/gcpinbal.c
+ */
 
 VIDEO_START( gcpinbal );
 VIDEO_UPDATE( gcpinbal );

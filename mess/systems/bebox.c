@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, R. Belmont
-/***************************************************************************
-
-	systems/bebox.c
-
-	BeBox
-
-***************************************************************************/
+/*
+ * BeBox
+ */
 
 #include "includes/bebox.h"
 #include "vidhrdw/pc_vga.h"
@@ -145,10 +141,10 @@ static void bebox_floppy_getinfo(const device_class *devclass, UINT32 state, uni
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_pc; break;
 
 		default:										floppy_device_getinfo(devclass, state, info); break;
@@ -160,7 +156,7 @@ static void bebox_cdrom_getinfo(const device_class *devclass, UINT32 state, unio
 	/* cdrom */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										cdrom_device_getinfo(devclass, state, info); break;
@@ -172,7 +168,7 @@ static void bebox_harddisk_getinfo(const device_class *devclass, UINT32 state, u
 	/* harddisk */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										harddisk_device_getinfo(devclass, state, info); break;
@@ -189,6 +185,6 @@ SYSTEM_CONFIG_START(bebox)
 SYSTEM_CONFIG_END
 
 
-/*     YEAR   NAME      PARENT  COMPAT  MACHINE   INPUT     INIT    CONFIG  COMPANY             FULLNAME */
+/* YEAR   NAME      PARENT  COMPAT  MACHINE   INPUT     INIT    CONFIG  COMPANY             FULLNAME */
 COMP( 1995,  bebox,    0,      0,      bebox,    bebox,    bebox,  bebox,  "Be Incorporated",  "BeBox Dual603-66", GAME_NOT_WORKING )
 COMP( 1996,  bebox2,   bebox,  0,      bebox2,   bebox,    bebox,  bebox,  "Be Incorporated",  "BeBox Dual603-133", GAME_NOT_WORKING )

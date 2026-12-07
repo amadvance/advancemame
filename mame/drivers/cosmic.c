@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Lee Taylor
-/***************************************************************************
-
-Universal board numbers (found on the schematics)
-
-Cosmic Guerilla - 7907A
-Cosmic Alien    - 7910
-Magical Spot    - 8013
-Magical Spot II - 8013
-Devil Zone      - 8022
-
-***************************************************************************/
+/*
+ * Universal board numbers (found on the schematics)
+ *
+ * Cosmic Guerilla - 7907A
+ * Cosmic Alien    - 7910
+ * Magical Spot    - 8013
+ * Magical Spot II - 8013
+ * Devil Zone      - 8022
+ */
 
 
 #include "driver.h"
@@ -38,8 +36,9 @@ static unsigned int pixel_clock = 0;
 
 
 
-/* Schematics show 12 triggers for discrete sound circuits */
-
+/**
+ * Schematics show 12 triggers for discrete sound circuits
+ */
 static WRITE8_HANDLER( panic_sound_output_w )
 {
 	static int sound_enabled=1;
@@ -142,10 +141,10 @@ WRITE8_HANDLER( cosmicg_output_w )
 	{
 		switch (offset)
 		{
-		/* The schematics show a direct link to the sound amp  */
+		/* The schematics show a direct link to the sound amp */
 		/* as other cosmic series games, but it never seems to */
 		/* be used for anything. It is implemented for sake of */
-		/* completness. Maybe it plays a tune if you win ?     */
+		/* completness. Maybe it plays a tune if you win ? */
 		case 1:  DAC_data_w(0, -data); break;
 		case 2:  if (data) sample_start (0, march_select, 0); break;	/* March Sound */
 		case 3:  march_select = (march_select & 0xfe) | data; break;
@@ -177,7 +176,6 @@ WRITE8_HANDLER( cosmicg_output_w )
 			break;
 
 		case 9:  if (data) sample_start(3, 11, 0); break;	/* Got Ship */
-//		case 11: watchdog_reset_w(0, 0); break;			/* Watchdog */
 		case 13: if (data) sample_start(8, 13-gun_die_select, 0); break;  /* Got Monster / Gunshot */
 		case 14: gun_die_select = data; break;
 		case 15: if (data) sample_start(5, 14, 0); break;	/* Coin Extend (extra base) */
@@ -339,10 +337,12 @@ static INTERRUPT_GEN( cosmicg_interrupt )
 {
 	/* Insert Coin */
 
-	/* R Nabet : fixed to make this piece of code sensible.
-	I assumed that the interrupt request lasted for as long as the coin was "sensed".
-	It makes sense and works fine, but I cannot be 100% sure this is correct,
-	as I have no Cosmic Guerilla console :-) . */
+	/*
+	 * R Nabet : fixed to make this piece of code sensible.
+	 * I assumed that the interrupt request lasted for as long as the coin was "sensed".
+	 * It makes sense and works fine, but I cannot be 100% sure this is correct,
+	 * as I have no Cosmic Guerilla console :-) .
+	 */
 
 	if ((readinputport(2) & 1)) /* Coin */
 	{
@@ -397,8 +397,9 @@ static READ8_HANDLER( magspot2_coinage_dip_r )
 }
 
 
-/* Has 8 way joystick, remap combinations to missing directions */
-
+/**
+ * Has 8 way joystick, remap combinations to missing directions
+ */
 static READ8_HANDLER( nomnlnd_port_0_1_r )
 {
 	int control;
@@ -600,7 +601,7 @@ INPUT_PORTS_START( cosmica )
 	PORT_DIPSETTING(    0x08, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 1C_2C ) )
-  //PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+  /* PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) ) */
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x30, "5000" )
 	PORT_DIPSETTING(    0x20, "10000" )
@@ -623,7 +624,7 @@ INPUT_PORTS_END
 /* These are used for the CR handling - This can be used to */
 /* from 1 to 16 bits from any bit offset between 0 and 4096 */
 
-/* Offsets are in BYTES, so bits 0-7 are at offset 0 etc.   */
+/* Offsets are in BYTES, so bits 0-7 are at offset 0 etc. */
 
 INPUT_PORTS_START( cosmicg )
 	PORT_START /* 4-7 */
@@ -652,21 +653,21 @@ INPUT_PORTS_START( cosmicg )
 
 	PORT_START      /* Hard wired settings */
 
-	/* The coin slots are not memory mapped. Coin causes INT 4  */
-	/* This fake input port is used by the interrupt handler    */
+	/* The coin slots are not memory mapped. Coin causes INT 4 */
+	/* This fake input port is used by the interrupt handler */
 	/* to be notified of coin insertions. */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 )
 
-	/* This dip switch is not read by the program at any time   */
+	/* This dip switch is not read by the program at any time */
 	/* but is wired to enable or disable the flip screen output */
 
 	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Cocktail ) )
 
-	/* This odd setting is marked as shown on the schematic,    */
-	/* and again, is not read by the program, but wired into    */
-	/* the watchdog circuit. The book says to leave it off      */
+	/* This odd setting is marked as shown on the schematic, */
+	/* and again, is not read by the program, but wired into */
+	/* the watchdog circuit. The book says to leave it off */
 
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
@@ -955,7 +956,7 @@ INPUT_PORTS_START( nomnlnd )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
 	PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
-//  PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) )
+/* PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 1C_2C ) )
 	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Lives ) )
@@ -1003,7 +1004,7 @@ INPUT_PORTS_START( nomnlndg )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
 	PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
-//  PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) )
+/* PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 1C_2C ) )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Lives ) )
@@ -1227,9 +1228,11 @@ static MACHINE_DRIVER_START( cosmicg )
 	/* basic machine hardware */
 	MDRV_CPU_ADD(TMS9980, 1228500)
 	/* 9.828 MHz Crystal */
-	/* R Nabet : huh ? This would imply the crystal frequency is somehow divided by 2 before being
-		fed to the tms9904 or tms9980.  Also, I have never heard of a tms9900/9980 operating under
-		1.5MHz.  So, if someone can check this... */
+	/*
+	 * R Nabet : huh ? This would imply the crystal frequency is somehow divided by 2 before being
+	 *  fed to the tms9904 or tms9980.  Also, I have never heard of a tms9900/9980 operating under
+	 *  1.5MHz.  So, if someone can check this...
+	 */
 	MDRV_CPU_PROGRAM_MAP(cosmicg_readmem,cosmicg_writemem)
 	MDRV_CPU_IO_MAP(cosmicg_readport,cosmicg_writeport)
 	MDRV_CPU_VBLANK_INT(cosmicg_interrupt,1)
@@ -1656,8 +1659,8 @@ static DRIVER_INIT( cosmicg )
 
 
 	/* Patch to avoid crash - Seems like duff romcheck routine */
-	/* I would expect it to be bitrot, but have two romsets    */
-	/* from different sources with the same problem!           */
+	/* I would expect it to be bitrot, but have two romsets */
+	/* from different sources with the same problem! */
 	memory_region(REGION_CPU1)[0x1e9e] = 0x04;
 	memory_region(REGION_CPU1)[0x1e9f] = 0xc0;
 }

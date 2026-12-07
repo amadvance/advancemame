@@ -1,195 +1,188 @@
 // license:BSD-3-Clause
 // copyright-holders:Quench
-/****************************************************************************
-
-        ToaPlan game hardware from 1987
-        -------------------------------
-        Driver by: Quench
-        Flying Shark details: Carl-Henrik Skarstedt  &  Magnus Danielsson
-        Flying Shark bootleg info: Ruben Panossian
-
-        Both bootlegs, while sharing a lot of code with the original sets
-        are probably based off undumped versions.
-
-
-Supported games:
-
-    Toaplan Board Number:   TP-007
-    Taito game number:      B02
-        Flying Shark (World)
-        Sky Shark (USA Romstar license)
-        Hishou Zame (Flying Shark Japan license)
-        Flying Shark bootleg (USA Romstar license)
-
-    Toaplan Board Number:   TP-011
-    Taito game number:      B30
-        Twin Cobra (World)
-        Twin Cobra (USA license)
-        Kyukyoku Tiger (Japan license, two sets)
-
-    Comad Board Number:     ??????
-    Comad game number:      ???
-        GulfWar II (Game play very similar to Twin cobra)
-
-Difference between Twin Cobra and Kyukyoko Tiger:
-    T.C. supports two simultaneous players.
-    K.T. supports two players, but only one at a time.
-         for this reason, it also supports Table Top cabinets.
-    T.C. stores 3 characters for high scores.
-    K.T. stores 6 characters for high scores.
-    T.C. heros are Red and Blue for player 1 and 2 respectively.
-    K.T. heros are grey for both players.
-    T.C. dead remains of ground tanks are circular.
-    K.T. dead remains of ground tanks always vary in shape.
-    T.C. does not use DSW1-1 and DSW2-8.
-    K.T. uses DSW1-1 for cabinet type, and DSW2-8 for allow game continue.
-    T.C. continues new hero and continued game at current position.
-    K.T. continues new hero and continued game at predefined positions.
-         After dying, and your new hero appears, if you do not travel more
-         than your helicopter length forward, you are penalised and moved
-         back further when your next hero appears.
-    K.T. Due to this difference in continue sequence, Kyukyoko Tiger is MUCH
-         harder, challenging, and nearly impossible to complete !
-
-**************************** Memory & I/O Maps *****************************
-68000: Main CPU
-
-00000-1ffff ROM for Flying Shark
-00000-2ffff ROM for Twin Cobra
-30000-33fff RAM shared with TMS320C10NL-14 protection microcontroller
-40000-40fff RAM sprite display properties (co-ordinates, character, color - etc)
-50000-50dff Palette RAM
-7a000-7abff RAM shared with Z80; 16-bit on this side, 8-bit on Z80 side
-
-read:
-78001       DSW1 (Flying Shark)
-78003       DSW2 (Flying Shark)
-
-78005       Player 1 Joystick and Buttons input port
-78007       Player 2 Joystick and Buttons input port
-78009       bit 7 vblank, coin and control/service inputs (Flying shark)
-                Flying Shark implements Tilt as 'freeze system' and also has
-                a reset button, but its not implelemted here (not needed)
-
-7e000-7e005 read data from video RAM (see below)
-
-write:
-60000-60003 CRT 6845 controller. 0 = register offset , 2 = register data
-70000-70001 scroll   y   for character page (centre normally 0x01c9)
-70002-70003 scroll < x > for character page (centre normally 0x00e2)
-70004-70005 offset in character page to write character (7e000)
-
-72000-72001 scroll   y   for foreground page (starts from     0x03c9)
-72002-72003 scroll < x > for foreground page (centre normally 0x002a)
-72004-72005 offset in character page to write character (7e002)
-
-74000-74001 scroll   y   for background page (starts from     0x03c9)
-74002-74003 scroll < x > for background page (centre normally 0x002a)
-74004-74005 offset in character page to write character (7e004)
-
-76000-76003 as above but for another layer maybe ??? (Not used here)
-7800a       This activates INT line for Flying shark. (Not via 7800C)
-            00      Activate INTerrupt line to the TMS320C10 DSP.
-            01      Inhibit  INTerrupt line to the TMS320C10 DSP.
-
-7800c       Control register (Byte write access).
-            bits 7-4 always 0
-            bits 3-1 select the control signal to drive.
-            bit   0  is the value passed to the control signal.
-
-            Value (hex):
-            00-03   ????
-            04      Clear IPL2 line to 68000 inactive hi (Interrupt priority 4)
-            05      Set   IPL2 line to 68000 active  low (Interrupt priority 4)
-            06      Dont flip display
-            07      Flip display
-            08      Switch to background layer ram bank 0
-            09      Switch to background layer ram bank 1
-            0A      Switch to foreground layer rom bank 0
-            0B      Switch to foreground layer rom bank 1
-            0C      Activate INTerrupt line to the TMS320C10 DSP  (Twin Cobra)
-            0D      Inhibit  INTerrupt line to the TMS320C10 DSP  (Twin Cobra)
-            0E      Turn screen off
-            0F      Turn screen on
-
-7e000-7e001 data to write in text video RAM (70000)
-7e002-7e003 data to write in bg video RAM (72004)
-7e004-7e005 data to write in fg video RAM (74004)
-
-Z80: Sound CPU
-0000-7fff ROM
-8000-87ff shared with 68000; 8-bit on this side, 16-bit on 68000 side
-
-in:
-00        YM3812 status
-10        Coin inputs and control/service inputs (Twin Cobra)
-40        DSW1 (Twin Cobra)
-50        DSW2 (Twin Cobra)
-
-out:
-00        YM3812 control
-01        YM3812 data
-20        Coin counters / Coin lockouts
-
-TMS320C10 DSP: Harvard type architecture. RAM and ROM on seperate data buses.
-0000-07ff ROM 16-bit opcodes (word access only). Moved to $8000-8fff for
-                 MAME compatibility. View this ROM in the debugger at $8000h
-0000-0090 Internal RAM (words).
-
-
-in:
-01        data read from addressed 68K address space (Main RAM/Sprite RAM)
-
-out:
-00        address of 68K to read/write to
-01        data to write to addressed 68K address space (Main RAM/Sprite RAM)
-03        bit 15 goes to BIO line of TMS320C10. BIO is a polled input line.
-
-
-MCUs used with this hardware: (TMS320C10 in custom Toaplan/Taito disguise)
-
-Twin Cobra                  Sky Shark                   Wardner
-D70016U                     D70012U                     D70012U
-GXC-04                      GXC-02                      GXC-02
-MCU (delta) 74000           MCU 71400                   MCU (delta) 71900
-
-
-
-68K writes the following to $30000 to tell DSP to do the following:
-Twin  Kyukyoku
-Cobra Tiger
-00      00   do nothing
-01      0C   run self test, and report DSP ROM checksum     from 68K PC:23CA6
-02      07   control all enemy shots                        from 68K PC:23BFA
-04      0B   start the enemy helicopters                    from 68K PC:23C66
-05      08   check for colision with enemy fire ???         from 68K PC:23C20
-06      09   check for colision with enemy ???              from 68K PC:23C44
-07      01   control enemy helicopter shots                 from 68K PC:23AB2
-08      02   control all ground enemy shots
-0A      04   read hero position and send enemy to it ?      from 68K PC:23B58
-
-03      0A  \
-09      03   \ These functions within the DSP never seem to be called ????
-0B      05   /
-0C      06  /
-
-68K writes the following to $30004 to tell DSP to do the following:
-Flying  Hishou
-Shark   Zame
-00      00   do nothing
-03      0B   Write sprite to sprite RAM
-05      01   Get angle
-06      02   Rotate towards direction
-09      05   Check collision between 2 spheres!??
-0A      06   Polar coordinates add
-0B      07   run self test, and report DSP ROM checksum
-
-01      09  \
-02      0A   \
-04      08    > These functions within the DSP never seem to be called ????
-07      03   /
-08      04  /
-*****************************************************************************/
+/*
+ *         ToaPlan game hardware from 1987
+ *         Driver by: Quench
+ *         Flying Shark details: Carl-Henrik Skarstedt  &  Magnus Danielsson
+ *         Flying Shark bootleg info: Ruben Panossian
+ *
+ *         Both bootlegs, while sharing a lot of code with the original sets
+ *         are probably based off undumped versions.
+ *
+ * Supported games:
+ *
+ *     Toaplan Board Number:   TP-007
+ *     Taito game number:      B02
+ *         Flying Shark (World)
+ *         Sky Shark (USA Romstar license)
+ *         Hishou Zame (Flying Shark Japan license)
+ *         Flying Shark bootleg (USA Romstar license)
+ *
+ *     Toaplan Board Number:   TP-011
+ *     Taito game number:      B30
+ *         Twin Cobra (World)
+ *         Twin Cobra (USA license)
+ *         Kyukyoku Tiger (Japan license, two sets)
+ *
+ *     Comad Board Number:     ??????
+ *     Comad game number:      ???
+ *         GulfWar II (Game play very similar to Twin cobra)
+ *
+ * Difference between Twin Cobra and Kyukyoko Tiger:
+ *     T.C. supports two simultaneous players.
+ *     K.T. supports two players, but only one at a time.
+ *          for this reason, it also supports Table Top cabinets.
+ *     T.C. stores 3 characters for high scores.
+ *     K.T. stores 6 characters for high scores.
+ *     T.C. heros are Red and Blue for player 1 and 2 respectively.
+ *     K.T. heros are grey for both players.
+ *     T.C. dead remains of ground tanks are circular.
+ *     K.T. dead remains of ground tanks always vary in shape.
+ *     T.C. does not use DSW1-1 and DSW2-8.
+ *     K.T. uses DSW1-1 for cabinet type, and DSW2-8 for allow game continue.
+ *     T.C. continues new hero and continued game at current position.
+ *     K.T. continues new hero and continued game at predefined positions.
+ *          After dying, and your new hero appears, if you do not travel more
+ *          than your helicopter length forward, you are penalised and moved
+ *          back further when your next hero appears.
+ *     K.T. Due to this difference in continue sequence, Kyukyoko Tiger is MUCH
+ *          harder, challenging, and nearly impossible to complete !
+ *
+ * Memory & I/O Maps
+ * 68000: Main CPU
+ *
+ * 00000-1ffff ROM for Flying Shark
+ * 00000-2ffff ROM for Twin Cobra
+ * 30000-33fff RAM shared with TMS320C10NL-14 protection microcontroller
+ * 40000-40fff RAM sprite display properties (co-ordinates, character, color - etc)
+ * 50000-50dff Palette RAM
+ * 7a000-7abff RAM shared with Z80; 16-bit on this side, 8-bit on Z80 side
+ *
+ * read:
+ * 78001       DSW1 (Flying Shark)
+ * 78003       DSW2 (Flying Shark)
+ *
+ * 78005       Player 1 Joystick and Buttons input port
+ * 78007       Player 2 Joystick and Buttons input port
+ * 78009       bit 7 vblank, coin and control/service inputs (Flying shark)
+ *                 Flying Shark implements Tilt as 'freeze system' and also has
+ *                 a reset button, but its not implelemted here (not needed)
+ *
+ * 7e000-7e005 read data from video RAM (see below)
+ *
+ * write:
+ * 60000-60003 CRT 6845 controller. 0 = register offset , 2 = register data
+ * 70000-70001 scroll   y   for character page (centre normally 0x01c9)
+ * 70002-70003 scroll < x > for character page (centre normally 0x00e2)
+ * 70004-70005 offset in character page to write character (7e000)
+ *
+ * 72000-72001 scroll   y   for foreground page (starts from     0x03c9)
+ * 72002-72003 scroll < x > for foreground page (centre normally 0x002a)
+ * 72004-72005 offset in character page to write character (7e002)
+ *
+ * 74000-74001 scroll   y   for background page (starts from     0x03c9)
+ * 74002-74003 scroll < x > for background page (centre normally 0x002a)
+ * 74004-74005 offset in character page to write character (7e004)
+ *
+ * 76000-76003 as above but for another layer maybe ??? (Not used here)
+ * 7800a       This activates INT line for Flying shark. (Not via 7800C)
+ *             00      Activate INTerrupt line to the TMS320C10 DSP.
+ *             01      Inhibit  INTerrupt line to the TMS320C10 DSP.
+ *
+ * 7800c       Control register (Byte write access).
+ *             bits 7-4 always 0
+ *             bits 3-1 select the control signal to drive.
+ *             bit   0  is the value passed to the control signal.
+ *
+ *             Value (hex):
+ *             00-03   ????
+ *             04      Clear IPL2 line to 68000 inactive hi (Interrupt priority 4)
+ *             05      Set   IPL2 line to 68000 active  low (Interrupt priority 4)
+ *             06      Dont flip display
+ *             07      Flip display
+ *             08      Switch to background layer ram bank 0
+ *             09      Switch to background layer ram bank 1
+ *             0A      Switch to foreground layer rom bank 0
+ *             0B      Switch to foreground layer rom bank 1
+ *             0C      Activate INTerrupt line to the TMS320C10 DSP  (Twin Cobra)
+ *             0D      Inhibit  INTerrupt line to the TMS320C10 DSP  (Twin Cobra)
+ *             0E      Turn screen off
+ *             0F      Turn screen on
+ *
+ * 7e000-7e001 data to write in text video RAM (70000)
+ * 7e002-7e003 data to write in bg video RAM (72004)
+ * 7e004-7e005 data to write in fg video RAM (74004)
+ *
+ * Z80: Sound CPU
+ * 0000-7fff ROM
+ * 8000-87ff shared with 68000; 8-bit on this side, 16-bit on 68000 side
+ *
+ * in:
+ * 00        YM3812 status
+ * 10        Coin inputs and control/service inputs (Twin Cobra)
+ * 40        DSW1 (Twin Cobra)
+ * 50        DSW2 (Twin Cobra)
+ *
+ * out:
+ * 00        YM3812 control
+ * 01        YM3812 data
+ * 20        Coin counters / Coin lockouts
+ *
+ * TMS320C10 DSP: Harvard type architecture. RAM and ROM on seperate data buses.
+ * 0000-07ff ROM 16-bit opcodes (word access only). Moved to $8000-8fff for
+ *                  MAME compatibility. View this ROM in the debugger at $8000h
+ * 0000-0090 Internal RAM (words).
+ *
+ * in:
+ * 01        data read from addressed 68K address space (Main RAM/Sprite RAM)
+ *
+ * out:
+ * 00        address of 68K to read/write to
+ * 01        data to write to addressed 68K address space (Main RAM/Sprite RAM)
+ * 03        bit 15 goes to BIO line of TMS320C10. BIO is a polled input line.
+ *
+ * MCUs used with this hardware: (TMS320C10 in custom Toaplan/Taito disguise)
+ *
+ * Twin Cobra                  Sky Shark                   Wardner
+ * D70016U                     D70012U                     D70012U
+ * GXC-04                      GXC-02                      GXC-02
+ * MCU (delta) 74000           MCU 71400                   MCU (delta) 71900
+ *
+ * 68K writes the following to $30000 to tell DSP to do the following:
+ * Twin  Kyukyoku
+ * Cobra Tiger
+ * 00      00   do nothing
+ * 01      0C   run self test, and report DSP ROM checksum     from 68K PC:23CA6
+ * 02      07   control all enemy shots                        from 68K PC:23BFA
+ * 04      0B   start the enemy helicopters                    from 68K PC:23C66
+ * 05      08   check for colision with enemy fire ???         from 68K PC:23C20
+ * 06      09   check for colision with enemy ???              from 68K PC:23C44
+ * 07      01   control enemy helicopter shots                 from 68K PC:23AB2
+ * 08      02   control all ground enemy shots
+ * 0A      04   read hero position and send enemy to it ?      from 68K PC:23B58
+ *
+ * 03      0A  \
+ * 09      03   \ These functions within the DSP never seem to be called ????
+ * 0B      05   /
+ * 0C      06  /
+ *
+ * 68K writes the following to $30004 to tell DSP to do the following:
+ * Flying  Hishou
+ * Shark   Zame
+ * 00      00   do nothing
+ * 03      0B   Write sprite to sprite RAM
+ * 05      01   Get angle
+ * 06      02   Rotate towards direction
+ * 09      05   Check collision between 2 spheres!??
+ * 0A      06   Polar coordinates add
+ * 0B      07   run self test, and report DSP ROM checksum
+ *
+ * 01      09  \
+ * 02      0A   \
+ * 04      08    > These functions within the DSP never seem to be called ????
+ * 07      03   /
+ * 08      04  /
+ */
 
 
 #include "driver.h"
@@ -201,8 +194,6 @@ Shark   Zame
 
 
 
-
-/***************************** 68000 Memory Map *****************************/
 
 static ADDRESS_MAP_START( main_program_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x02ffff) AM_ROM
@@ -232,8 +223,6 @@ static ADDRESS_MAP_START( main_program_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/***************************** Z80 Memory Map *******************************/
-
 static ADDRESS_MAP_START( sound_program_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
 	AM_RANGE(0x8000, 0x87ff) AM_RAM AM_BASE(&twincobr_sharedram)
@@ -260,8 +249,6 @@ static ADDRESS_MAP_START( fnshark_sound_io_map, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-/***************************** TMS32010 Memory Map **************************/
-
 static ADDRESS_MAP_START( DSP_program_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000, 0x7ff) AM_ROM
 ADDRESS_MAP_END
@@ -278,10 +265,6 @@ ADDRESS_MAP_END
 
 
 
-
-/*****************************************************************************
-    Input Port definitions
-*****************************************************************************/
 
 #define  TOAPLAN_PLAYER_INPUT( player )										 \
 	PORT_START 																 \
@@ -531,12 +514,12 @@ INPUT_PORTS_START( skyshark )
 	PORT_DIPSETTING(	0x10, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(	0x20, DEF_STR( 1C_2C ) )
-/*  PORT_DIPSETTING(    0x30, DEF_STR( 1C_2C ) )    Same as previous */
+/* PORT_DIPSETTING(    0x30, DEF_STR( 1C_2C ) )    Same as previous */
 	PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Coin_B ) )
 	PORT_DIPSETTING(	0x40, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(	0x80, DEF_STR( 1C_2C ) )
-/*  PORT_DIPSETTING(    0xc0, DEF_STR( 1C_2C ) )    Same as previous */
+/* PORT_DIPSETTING(    0xc0, DEF_STR( 1C_2C ) )    Same as previous */
 
 	FSHARK_DSW_B( 0x80 )
 INPUT_PORTS_END
@@ -601,7 +584,9 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/* handler called by the 3812 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 3812 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int linestate)
 {
 	cpunum_set_input_line(1,0,linestate);
@@ -670,12 +655,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( twincobr )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )	/* Main 68K code */
 	ROM_LOAD16_BYTE( "b30_01.7j", 0x00000, 0x10000, CRC(07f64d13) SHA1(864ce0f9369c40c3ae792fc4ab2444a168214749) )
@@ -689,11 +668,12 @@ ROM_START( twincobr )
 	ROM_REGION( 0x2000, REGION_CPU3, 0 )	/* Co-Processor TMS320C10 MCU code */
 	ROM_LOAD16_BYTE( "dsp_22.bin",  0x0001, 0x0800, CRC(79389a71) SHA1(14ec4c1c9b06702319e89a7a250d0038393437f4) )
 	ROM_LOAD16_BYTE( "dsp_21.bin",  0x0000, 0x0800, CRC(2d135376) SHA1(67a2cc774d272ee1cd6e6bc1c5fc33fc6968837e) )
-	/****** The following are from a bootleg board. ******
-	A0 and A1 are swapped between the TMS320C10 and these BPROMs on the board.
-	ROM_LOAD16_BYTE( "tc1b",        0x0000, 0x0800, CRC(1757cc33) SHA1(1f54e9ddac1a644e9459415a51a0d516008cd4c6) )
-	ROM_LOAD16_BYTE( "tc2a",        0x0001, 0x0800, CRC(d6d878c9) SHA1(fb2dd8dba0b1ce1959e1b6e62840fdd7a97ceb92) )
-	*/
+	/*
+	 * The following are from a bootleg board.
+	 * A0 and A1 are swapped between the TMS320C10 and these BPROMs on the board.
+	 * ROM_LOAD16_BYTE( "tc1b",        0x0000, 0x0800, CRC(1757cc33) SHA1(1f54e9ddac1a644e9459415a51a0d516008cd4c6) )
+	 * ROM_LOAD16_BYTE( "tc2a",        0x0001, 0x0800, CRC(d6d878c9) SHA1(fb2dd8dba0b1ce1959e1b6e62840fdd7a97ceb92) )
+	 */
 
 	ROM_REGION( 0x0c000, REGION_GFX1, ROMREGION_DISPOSE )	/* chars */
 	ROM_LOAD( "b30_08.8c",  0x00000, 0x04000, CRC(0a254133) SHA1(17e9cc5e36fb4696012d0f9229fa172034cd843a) )

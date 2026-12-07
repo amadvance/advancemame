@@ -1,30 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*****************************************************************************
-
-    Irem M90 system.  There is 1 video chip - NANAO GA-25, it produces
-    2 tilemaps and sprites.  16 control bytes:
-
-    0:  Playfield 1 X scroll
-    2:  Playfield 1 Y scroll
-    4:  Playfield 2 X scroll
-    6:  Playfield 2 Y scroll
-    8:  Bit 0x01 - unknown (set by hasamu)
-    10: Playfield 1 control
-        Bits0x03 - Playfield 1 VRAM base
-        Bit 0x04 - Playfield 1 width (0 is 64 tiles, 0x4 is 128 tiles)
-        Bit 0x10 - Playfield 1 disable
-        Bit 0x20 - Playfield 1 rowscroll enable
-    12: Playfield 2 control
-        Bits0x03 - Playfield 2 VRAM base
-        Bit 0x04 - Playfield 2 width (0 is 64 tiles, 0x4 is 128 tiles)
-        Bit 0x10 - Playfield 2 disable
-        Bit 0x20 - Playfield 2 rowscroll enable
-    14: Bit 0x02 - unknown (set by hasamu)
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk, thanks to Chris Hardy!
-
-*****************************************************************************/
+/*
+ * Irem M90 system.  There is 1 video chip - NANAO GA-25, it produces
+ * 2 tilemaps and sprites.  16 control bytes:
+ *
+ * 0:  Playfield 1 X scroll
+ * 2:  Playfield 1 Y scroll
+ * 4:  Playfield 2 X scroll
+ * 6:  Playfield 2 Y scroll
+ * 8:  Bit 0x01 - unknown (set by hasamu)
+ * 10: Playfield 1 control
+ *     Bits0x03 - Playfield 1 VRAM base
+ *     Bit 0x04 - Playfield 1 width (0 is 64 tiles, 0x4 is 128 tiles)
+ *     Bit 0x10 - Playfield 1 disable
+ *     Bit 0x20 - Playfield 1 rowscroll enable
+ * 12: Playfield 2 control
+ *     Bits0x03 - Playfield 2 VRAM base
+ *     Bit 0x04 - Playfield 2 width (0 is 64 tiles, 0x4 is 128 tiles)
+ *     Bit 0x10 - Playfield 2 disable
+ *     Bit 0x20 - Playfield 2 rowscroll enable
+ * 14: Bit 0x02 - unknown (set by hasamu)
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk, thanks to Chris Hardy!
+ */
 
 #include "driver.h"
 
@@ -49,7 +47,9 @@ static void get_tile_info(int tile_index,int layer,int page_mask)
 }
 
 
-/* the bootleg boards use fixed VRAM bases: playfield 1 at 0x0000, playfield 2 at 0x8000 */
+/**
+ * The bootleg boards use fixed VRAM bases: playfield 1 at 0x0000, playfield 2 at 0x8000
+ */
 static void get_bootleg_tile_info(int tile_index,int base)
 {
 	int tile,color;
@@ -174,7 +174,9 @@ static void m90_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 #define BOOTLEG_SPRITE(offs) (spriteram[2*(offs)] | (spriteram[2*(offs)+1] << 8))
 
-/* the sprite list starts at word 7 and is terminated by end_mark */
+/**
+ * The sprite list starts at word 7 and is terminated by end_mark
+ */
 static void bootleg_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,int end_mark,int x_offset,int y_offset)
 {
 	int offs = 7, last_sprite = 0;
@@ -413,7 +415,7 @@ VIDEO_UPDATE( m90 )
 
 		if (pf2_enable)
 		{
-			// use the playfield 2 y-offset table for each scanline
+			/* use the playfield 2 y-offset table for each scanline */
 			if (m90_video_control_data[0xc] & 0x40) {
 
 				int line;
@@ -452,7 +454,7 @@ VIDEO_UPDATE( m90 )
 
 		if (pf1_enable)
 		{
-			// use the playfield 1 y-offset table for each scanline
+			/* use the playfield 1 y-offset table for each scanline */
 			if (m90_video_control_data[0xa] & 0x40) {
 
 				int line;

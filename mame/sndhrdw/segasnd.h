@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Sega g80 common sound hardware
-
-*************************************************************************/
+/*
+ * Sega g80 common sound hardware
+ */
 
 MACHINE_DRIVER_EXTERN( sega_speech_board );
 

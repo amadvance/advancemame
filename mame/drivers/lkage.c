@@ -1,32 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/***************************************************************************
-
-Legend of Kage / Bygone
-(C)1985 Taito
-CPU: Z80 (x2), MC68705
-Sound: YM2203 (x2)
-
-Phil Stroffolino
-ptroffo@yahoo.com
-
-TODO:
-
-- The high score display uses a video attribute flag whose pupose isn't known.
-
-- purpose of the 0x200 byte prom, "a54-10.2" is unknown.  It contains values in range 0x0..0xf.
-
-- SOUND: lots of unknown writes to the YM2203 I/O ports
-
-- Note that all the bootlegs are derived from a different version of the
-  original which hasn't been found yet.
-
-- lkage is verfied to be an original set, but it seems to work regardless of what
-  the mcu does. Moreover, the mcu returns a checksum which is different from what
-  is expected - the MCU computes 0x89, but the main CPU expects 0x5d.
-  The game works anyway, it never gives the usual Taito "BAD HW" message.
-
-***************************************************************************/
+/*
+ * Legend of Kage / Bygone
+ * (C)1985 Taito
+ * CPU: Z80 (x2), MC68705
+ * Sound: YM2203 (x2)
+ *
+ * Phil Stroffolino
+ * ptroffo@yahoo.com
+ *
+ * TODO:
+ *
+ * - The high score display uses a video attribute flag whose pupose isn't known.
+ *
+ * - purpose of the 0x200 byte prom, "a54-10.2" is unknown.  It contains values in range 0x0..0xf.
+ *
+ * - SOUND: lots of unknown writes to the YM2203 I/O ports
+ *
+ * - Note that all the bootlegs are derived from a different version of the
+ *   original which hasn't been found yet.
+ *
+ * - lkage is verfied to be an original set, but it seems to work regardless of what
+ *   the mcu does. Moreover, the mcu returns a checksum which is different from what
+ *   is expected - the MCU computes 0x89, but the main CPU expects 0x5d.
+ *   The game works anyway, it never gives the usual Taito "BAD HW" message.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -148,8 +146,6 @@ static ADDRESS_MAP_START( m68705_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0080, 0x07ff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
-/***************************************************************************/
-
 /* sound section is almost identical to Bubble Bobble, YM2203 instead of YM3526 */
 
 static ADDRESS_MAP_START( readmem_sound, ADDRESS_SPACE_PROGRAM, 8 )
@@ -175,8 +171,6 @@ static ADDRESS_MAP_START( writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xb003, 0xb003) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0xe000, 0xefff) AM_WRITE(MWA8_ROM)	/* space for diagnostic ROM? */
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 INPUT_PORTS_START( lkage )
 	PORT_START_TAG("DSW1")
@@ -669,15 +663,16 @@ ROM_END
 
 static unsigned char mcu_val;
 
-/*Note: This probably uses another MCU dump,which is undumped.*/
-
+/**
+ * Note: This probably uses another MCU dump,which is undumped.
+ */
 static READ8_HANDLER( fake_mcu_r )
 {
 	int result = 0;
 
 	switch(mcu_val)
 	{
-		/*These are for the attract mode*/
+		/* These are for the attract mode */
 		case 0x01:
 			result = mcu_val-1;
 			break;
@@ -686,7 +681,7 @@ static READ8_HANDLER( fake_mcu_r )
 			result = mcu_val+0x43;
 			break;
 
-		/*Gameplay Protection,checked in this order at a start of a play*/
+		/* Gameplay Protection,checked in this order at a start of a play */
 		case 0xa6:
 			result = mcu_val+0x27;
 			break;

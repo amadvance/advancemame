@@ -1,42 +1,39 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
 /*
-Taiwan Chess Legend
-Uniwang, 1995
-
-Preliminary driver by Tomasz Slanina
-
-PCB Layout
-----------
-
-
-|-----------------------------------------------|
-|  AY8930   DSW5  TCL.1E                        |
-|           DSW4  TCL.3E   TCL.3F  TCL.3H       |
-|           DSW3  TCL.4E   TCL.4F  TCL.4H       |
-|           DSW2  6116                          |
-|           DSW1  6116          6116            |
-|                               6116            |
-|  8255                               12MHz     |
-|                                               |
-|                                               |
-|                 TCL_PR3.9E                    |
-|                                               |
-|  8255                     PAL                 |
-|                                               |
-|                           PAL                 |
-|  BATTERY                    LATTICE           |
-|                       PAL   PLSI 1016 Z80 PAL |
-|           TCL_PR1.15C                     PAL |
-|  SW1      TCL_PR2.16C 6116      TCL.16F       |
-|-----------------------------------------------|
-
-Notes:
-      Z80 Clock: 3.000MHz
-          VSync: 60Hz
-          HSync: 15.15kHz
-
-*/
+ * Taiwan Chess Legend
+ * Uniwang, 1995
+ *
+ * Preliminary driver by Tomasz Slanina
+ *
+ * PCB Layout
+ *
+ * |-----------------------------------------------|
+ * |  AY8930   DSW5  TCL.1E                        |
+ * |           DSW4  TCL.3E   TCL.3F  TCL.3H       |
+ * |           DSW3  TCL.4E   TCL.4F  TCL.4H       |
+ * |           DSW2  6116                          |
+ * |           DSW1  6116          6116            |
+ * |                               6116            |
+ * |  8255                               12MHz     |
+ * |                                               |
+ * |                                               |
+ * |                 TCL_PR3.9E                    |
+ * |                                               |
+ * |  8255                     PAL                 |
+ * |                                               |
+ * |                           PAL                 |
+ * |  BATTERY                    LATTICE           |
+ * |                       PAL   PLSI 1016 Z80 PAL |
+ * |           TCL_PR1.15C                     PAL |
+ * |  SW1      TCL_PR2.16C 6116      TCL.16F       |
+ * |-----------------------------------------------|
+ *
+ * Notes:
+ *       Z80 Clock: 3.000MHz
+ *           VSync: 60Hz
+ *           HSync: 15.15kHz
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -135,12 +132,6 @@ static MACHINE_DRIVER_START( tcl )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.30)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( tcl )
 	ROM_REGION( 0x10000*2, REGION_CPU1, 0 )
 	ROM_LOAD( "tcl.16f",   0x00000, 0x20000, CRC(8e694a58) SHA1(7a3c20a7c740065b71fe66ec581edce0dd32f145) )
@@ -171,7 +162,7 @@ ROM_END
 
 DRIVER_INIT(tcl)
 {
-	/* only the first part is decrypted (and verified)*/
+	/* only the first part is decrypted (and verified) */
 
 	UINT8 *dest = memory_region(REGION_CPU1);
 	UINT8 *src = malloc_or_die(memory_region_length(REGION_CPU1));
@@ -182,17 +173,17 @@ DRIVER_INIT(tcl)
 	{
 		if(i&0x8000)
 		{
-			WRITEDEST(ROL(src[idx]^0x44,4)); // abcdefgh -> aFghaBcd
-		 	WRITEDEST(ROL(src[idx]^0x44,7)); // abcdefgh -> haBcdeFg
-		 	WRITEDEST(ROL(src[idx]^0x44,2)); // abcdefgh -> cdeFghaB
-		 	WRITEDEST((src[idx]^0x44)^0xf0); // abcdefgh -> AbCEeFgh
+			WRITEDEST(ROL(src[idx]^0x44,4)); /* abcdefgh -> aFghaBcd */
+		 	WRITEDEST(ROL(src[idx]^0x44,7)); /* abcdefgh -> haBcdeFg */
+		 	WRITEDEST(ROL(src[idx]^0x44,2)); /* abcdefgh -> cdeFghaB */
+		 	WRITEDEST((src[idx]^0x44)^0xf0); /* abcdefgh -> AbCEeFgh */
 		}
 		else
 		{
-		 	WRITEDEST(ROL(src[idx]^0x11,4)); // abcdefgh -> efgHabcD
-			WRITEDEST(ROL(src[idx]^0x11,7)); // abcdefgh -> HabcDefg
-			WRITEDEST(ROL(src[idx]^0x11,2)); // abcdefgh -> cDefgHab
-			WRITEDEST((src[idx]^0x11)^0xf0); // abcdefgh -> ABCdefgH
+		 	WRITEDEST(ROL(src[idx]^0x11,4)); /* abcdefgh -> efgHabcD */
+			WRITEDEST(ROL(src[idx]^0x11,7)); /* abcdefgh -> HabcDefg */
+			WRITEDEST(ROL(src[idx]^0x11,2)); /* abcdefgh -> cDefgHab */
+			WRITEDEST((src[idx]^0x11)^0xf0); /* abcdefgh -> ABCdefgH */
 		}
 	}
 	free(src);

@@ -1,62 +1,58 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Bagman memory map
-
-driver by Nicola Salmoria
-protection and speech emulation by Jarek Burczynski
-protection info Andrew Deschenes
-
-memory map:
-
-0000-5fff ROM
-6000-67ff RAM
-9000-93ff Video RAM
-9800-9bff Color RAM
-9800-981f Sprites (hidden portion of color RAM)
-9c00-9fff ? (filled with 3f, not used otherwise)
-c000-ffff ROM (Super Bagman only)
-
-memory mapped ports:
-
-read:
-a000      PAL16r6 output. (RD4 line)
-a800      ? (read only in one place, not used) (RD5 line)
-b000      DSW (RD6 line)
-b800      watchdog reset (RD7 line)
-
-write:
-a000      interrupt enable
-a001      horizontal flip
-a002      vertical flip
-a003      video enable?? (seems to be unused in the schems)
-a004      coin counter
-a007      ? /SCS line in the schems connected to AY8910 pin A4 or AA (schems are unreadable)
-
-a800-a805 these lines control the state machine driving TMS5110 (only bit 0 matters)
-          a800,a801,a802 - speech roms BIT select (000 bit 7, 001 bit 4, 010 bit 2)
-          a803 - 0 keeps the state machine in reset state; 1 starts speech
-          a804 - connected to speech rom 11 (QS) chip enable
-          a805 - connected to speech rom 12 (QT) chip enable
-b000      ?
-b800      ?
-
-
-PAL16r6 This chip is custom logic used for guards controlling.
-        Inputs are connected to buffered address(!!!) lines AB0,AB1,AB2,AB3,AB4,AB5,AB6
-        We simulate this writing a800 to a805 there (which is wrong but works)
-
-
-I/O ports:
-
-I/O 8  ;AY-3-8910 Control Reg.
-I/O 9  ;AY-3-8910 Data Write Reg.
-I/O C  ;AY-3-8910 Data Read Reg.
-        Port A of the 8910 is connected to IN0
-        Port B of the 8910 is connected to IN1
-
-***************************************************************************/
+/*
+ * Bagman memory map
+ *
+ * driver by Nicola Salmoria
+ * protection and speech emulation by Jarek Burczynski
+ * protection info Andrew Deschenes
+ *
+ * memory map:
+ *
+ * 0000-5fff ROM
+ * 6000-67ff RAM
+ * 9000-93ff Video RAM
+ * 9800-9bff Color RAM
+ * 9800-981f Sprites (hidden portion of color RAM)
+ * 9c00-9fff ? (filled with 3f, not used otherwise)
+ * c000-ffff ROM (Super Bagman only)
+ *
+ * memory mapped ports:
+ *
+ * read:
+ * a000      PAL16r6 output. (RD4 line)
+ * a800      ? (read only in one place, not used) (RD5 line)
+ * b000      DSW (RD6 line)
+ * b800      watchdog reset (RD7 line)
+ *
+ * write:
+ * a000      interrupt enable
+ * a001      horizontal flip
+ * a002      vertical flip
+ * a003      video enable?? (seems to be unused in the schems)
+ * a004      coin counter
+ * a007      ? /SCS line in the schems connected to AY8910 pin A4 or AA (schems are unreadable)
+ *
+ * a800-a805 these lines control the state machine driving TMS5110 (only bit 0 matters)
+ *           a800,a801,a802 - speech roms BIT select (000 bit 7, 001 bit 4, 010 bit 2)
+ *           a803 - 0 keeps the state machine in reset state; 1 starts speech
+ *           a804 - connected to speech rom 11 (QS) chip enable
+ *           a805 - connected to speech rom 12 (QT) chip enable
+ * b000      ?
+ * b800      ?
+ *
+ * PAL16r6 This chip is custom logic used for guards controlling.
+ *         Inputs are connected to buffered address(!!!) lines AB0,AB1,AB2,AB3,AB4,AB5,AB6
+ *         We simulate this writing a800 to a805 there (which is wrong but works)
+ *
+ * I/O ports:
+ *
+ * I/O 8  ;AY-3-8910 Control Reg.
+ * I/O 9  ;AY-3-8910 Data Write Reg.
+ * I/O C  ;AY-3-8910 Data Read Reg.
+ *         Port A of the 8910 is connected to IN0
+ *         Port B of the 8910 is connected to IN1
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -97,9 +93,10 @@ static void start_talking (void)
 
 static void reset_talking (void)
 {
-/*To be extremely accurate there should be a delays between each of
-  the function calls below. In real they happen with the frequency of 160 kHz.
-*/
+/*
+ * To be extremely accurate there should be a delays between each of
+ * the function calls below. In real they happen with the frequency of 160 kHz.
+ */
 
 	tms5110_CTL_w(0,TMS5110_CMD_RESET);
 	tms5110_PDC_w(0,0);
@@ -176,7 +173,6 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9000, 0x93ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x9800, 0x9bff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xa000, 0xa000) AM_READ(bagman_pal16r6_r)
-	//AM_RANGE(0xa800, 0xa805) AM_READ(bagman_ls259_r) /*just for debugging purposes*/
 	AM_RANGE(0xb000, 0xb000) AM_READ(input_port_2_r) /* DSW */
 	AM_RANGE(0xb800, 0xb800) AM_READ(MRA8_NOP)
 	AM_RANGE(0xc000, 0xffff) AM_READ(MRA8_ROM)	/* Super Bagman only */
@@ -233,7 +229,7 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x08, 0x08) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x09, 0x09) AM_WRITE(AY8910_write_port_0_w)
-	//AM_RANGE(0x56, 0x56) AM_WRITE(MWA8_NOP)
+	/* AM_RANGE(0x56, 0x56) AM_WRITE(MWA8_NOP) */
 ADDRESS_MAP_END
 
 
@@ -366,8 +362,10 @@ INPUT_PORTS_START( bagman )
 	PORT_DIPSETTING(	0x00, DEF_STR( Cocktail ) )
 INPUT_PORTS_END
 
-/* EXACTLY the same as bagman, the only difference is that
-Languade dip is replaced by Demo Sounds */
+/*
+ * EXACTLY the same as bagman, the only difference is that
+ * Languade dip is replaced by Demo Sounds
+ */
 INPUT_PORTS_START( bagmans )
 	PORT_START	/* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -688,21 +686,19 @@ static MACHINE_DRIVER_START( pickin )
 MACHINE_DRIVER_END
 
 /*
-
-Botanic
-Valadon Automation 1983
-
-z80
-6116 - work ram
-2x 2114 - screen ram
-2x 2114
-6x 27ls00 - sprite buffer ram
-
-2x ay8910
-
-18.432mhz crystal
-
-*/
+ * Botanic
+ * Valadon Automation 1983
+ *
+ * z80
+ * 6116 - work ram
+ * 2x 2114 - screen ram
+ * 2x 2114
+ * 6x 27ls00 - sprite buffer ram
+ *
+ * 2x ay8910
+ *
+ * 18.432mhz crystal
+ */
 
 
 static MACHINE_DRIVER_START( botanic )
@@ -736,12 +732,6 @@ static MACHINE_DRIVER_START( botanic )
 	MDRV_SOUND_CONFIG(ay8910_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.10)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 static struct AY8910interface squaitsa_ay_interface =
 {

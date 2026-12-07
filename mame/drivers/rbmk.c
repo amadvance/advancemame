@@ -1,61 +1,59 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina, David Haywood
 /*
-Real Battle Mahjong King by 'Game Men System Co. Ltd.'
-
-PCB Layout
-----------
-
-No.6899-B
-|--------------------------------------------------------|
-|UPC1241H          YM3014  YM2151    14.31818MHz         |
-|     VOL       358                  89C51        B1     |
-|          M6295                                         |
-|                  S1      PAL                           |
-|                                             A1         |
-|                                                        |
-|J                                           6116        |
-|A                 P1                        6116        |
-|M   DSW3                                                |
-|M   DSW2                                                |
-|A   DSW1   DSW4                                         |
-|                               |-------|    6116        |
-|                               |LATTICE|    6116  PAL   |
-|               62256    62256  |1032E  |                |
-|                               |       |    T1          |
-|                    68000      |-------|                |
-| 3.6V_BATT     |-------------|                          |
-|               |        93C46|                          |
-|               |             |                          |
-|               |  *          |              6116        |
-|               |             |  22MHz       6116        |
-|---------------|PLASTIC COVER|--------------------------|
-Notes:
-      68000 clock - 11.000MHz [22/2]
-      VSync       - 58Hz
-      Hsync       - none (dead board, no signal)
-      M6295 clock - 1.100MHz [22/20], sample rate = 1100000 / 165, chip is
-printed 'AD-65'
-      YM2151 clock- 2.750MHz [22/8], chip is printed 'K-666'. YM3014 chip is
-printed 'K-664'
-                * - Unpopulated position for PIC16F84
-        3.6V_BATT - Purpose of battery unknown, does not appear to be used
-for backup of suicide RAM,
-                    and there's no RTC on the board.
-            93C46 - 128 x8 EEPROM. This chip was covered by a plactic cover.
-There's nothing else under
-                    the cover, but there was an unpopulated position for a
-PIC16F84
-            89C51 - Atmel 89C51 Microcontroller (protected)
-
-      ROMs -
-            P1 - Hitachi HN27C4096  (Main PRG)
-            T1 - Macronix MX27C4000 (GFX)
-            A1 - Atmel AT27C080     (GFX)
-            B1 - Macronix MX261000  (GFX?? or PRG/data for 89C51?)
-            S1 - Macronix MX27C2000 (OKI samples)
-
-*/
+ * Real Battle Mahjong King by 'Game Men System Co. Ltd.'
+ *
+ * PCB Layout
+ *
+ * No.6899-B
+ * |--------------------------------------------------------|
+ * |UPC1241H          YM3014  YM2151    14.31818MHz         |
+ * |     VOL       358                  89C51        B1     |
+ * |          M6295                                         |
+ * |                  S1      PAL                           |
+ * |                                             A1         |
+ * |                                                        |
+ * |J                                           6116        |
+ * |A                 P1                        6116        |
+ * |M   DSW3                                                |
+ * |M   DSW2                                                |
+ * |A   DSW1   DSW4                                         |
+ * |                               |-------|    6116        |
+ * |                               |LATTICE|    6116  PAL   |
+ * |               62256    62256  |1032E  |                |
+ * |                               |       |    T1          |
+ * |                    68000      |-------|                |
+ * | 3.6V_BATT     |-------------|                          |
+ * |               |        93C46|                          |
+ * |               |             |                          |
+ * |               |  *          |              6116        |
+ * |               |             |  22MHz       6116        |
+ * |---------------|PLASTIC COVER|--------------------------|
+ * Notes:
+ *       68000 clock - 11.000MHz [22/2]
+ *       VSync       - 58Hz
+ *       Hsync       - none (dead board, no signal)
+ *       M6295 clock - 1.100MHz [22/20], sample rate = 1100000 / 165, chip is
+ * printed 'AD-65'
+ *       YM2151 clock- 2.750MHz [22/8], chip is printed 'K-666'. YM3014 chip is
+ * printed 'K-664'
+ *                 * - Unpopulated position for PIC16F84
+ *         3.6V_BATT - Purpose of battery unknown, does not appear to be used
+ * for backup of suicide RAM,
+ *                     and there's no RTC on the board.
+ *             93C46 - 128 x8 EEPROM. This chip was covered by a plactic cover.
+ * There's nothing else under
+ *                     the cover, but there was an unpopulated position for a
+ * PIC16F84
+ *             89C51 - Atmel 89C51 Microcontroller (protected)
+ *
+ *       ROMs -
+ *             P1 - Hitachi HN27C4096  (Main PRG)
+ *             T1 - Macronix MX27C4000 (GFX)
+ *             A1 - Atmel AT27C080     (GFX)
+ *             B1 - Macronix MX261000  (GFX?? or PRG/data for 89C51?)
+ *             S1 - Macronix MX27C2000 (OKI samples)
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -94,7 +92,7 @@ static READ16_HANDLER( eeprom_r )
 
 static WRITE16_HANDLER( eeprom_w )
 {
-	//bad ?
+	/* bad ? */
 	if( ACCESSING_LSB )
 	{
 		EEPROM_write_bit(data & 0x04);
@@ -110,7 +108,7 @@ static ADDRESS_MAP_START( rbmk_mem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100000, 0x10ffff) AM_RAM
 	AM_RANGE(0x500000, 0x50ffff) AM_RAM
 	AM_RANGE(0x940000, 0x940fff) AM_RAM AM_BASE(&gms_vidram2)
-	AM_RANGE(0x980300, 0x983fff) AM_RAM // 0x2048  words ???, byte access
+	AM_RANGE(0x980300, 0x983fff) AM_RAM /* 0x2048  words ???, byte access */
 	AM_RANGE(0x900000, 0x900fff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w)
 AM_READ(paletteram16_word_r) AM_BASE(&paletteram16)
 	AM_RANGE(0x9c0000, 0x9c0fff) AM_RAM AM_BASE(&gms_vidram)
@@ -537,7 +535,7 @@ ROM_START( rbmk )
 	ROM_LOAD( "p1.u64", 0x00000, 0x80000, CRC(83b3c505) SHA1(b943d7312dacdf46d4a55f9dc3cf92e291c40ce7) )
 
 	ROM_REGION( 0x2, REGION_CPU2, 0 ) /* protected MCU? */
-	ROM_LOAD( "89c51.mcu", 0x0, 0x2, NO_DUMP ) // unless it has external rom only?
+	ROM_LOAD( "89c51.mcu", 0x0, 0x2, NO_DUMP ) /* unless it has external rom only? */
 
 	ROM_REGION( 0x20000, REGION_USER1, 0 ) /* ??? mcu data / code */
 	ROM_LOAD( "b1.u72", 0x00000, 0x20000,  CRC(1a4991ac) SHA1(523b58caa21b4a073c664c076d2d7bb07a4253cd) )

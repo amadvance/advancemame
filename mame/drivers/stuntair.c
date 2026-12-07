@@ -1,16 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
- Stunt Air by Nuova Videotron 1983
-
- Main CPU: Z80A
- Sound CPU: Z80A
- Sound IC: AY-3-8910 x2 @ 1.536MHz
- Oscillator: 18.432 MHz
-
- Remaining issues: palette resistor weights, foreground colours,
- sprite flicker/timing and discrete sound circuitry.
-*/
+ * Stunt Air by Nuova Videotron 1983
+ *
+ * Main CPU: Z80A
+ * Sound CPU: Z80A
+ * Sound IC: AY-3-8910 x2 @ 1.536MHz
+ * Oscillator: 18.432 MHz
+ *
+ * Remaining issues: palette resistor weights, foreground colours,
+ * sprite flicker/timing and discrete sound circuitry.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"

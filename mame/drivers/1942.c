@@ -1,64 +1,57 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman, Couriersud
-/***************************************************************************
-
-1942
-
-driver by Paul Leaman
-
-
-MAIN CPU:
-
-0000-bfff ROM (8000-bfff banked)
-cc00-cc7f Sprites
-d000-d3ff Video RAM
-d400-d7ff Color RAM
-d800-dbff Background RAM (groups of 32 bytes, 16 code, 16 color/attribute)
-e000-efff RAM
-
-read:
-c000      IN0
-c001      IN1
-c002      IN2
-c003      DSW0
-c004      DSW1
-
-write:
-c800      command for the audio CPU
-c802-c803 background scroll
-c804      bit 7: flip screen
-          bit 4: cpu B reset
-          bit 0: coin counter
-c805      background palette bank selector
-c806      bit 0-1 ROM bank selector 00=1-N5.BIN
-                                    01=1-N6.BIN
-                                    10=1-N7.BIN
-
-
-
-SOUND CPU:
-
-0000-3fff ROM
-4000-47ff RAM
-6000      command from the main CPU
-8000      8910 #1 control
-8001      8910 #1 write
-c000      8910 #2 control
-c001      8910 #2 write
-
-
-
-Game runs in interrupt mode 0 (the devices supply the interrupt number).
-
-Two interrupts must be triggered per refresh for the game to function
-correctly.
-
-0x10 is the video retrace. This controls the speed of the game and generally
-     drives the code. This must be triggerd for each video retrace.
-0x08 is the sound card service interupt. The game uses this to throw sounds
-     at the sound CPU.
-
-***************************************************************************/
+/*
+ * 1942
+ *
+ * driver by Paul Leaman
+ *
+ * MAIN CPU:
+ *
+ * 0000-bfff ROM (8000-bfff banked)
+ * cc00-cc7f Sprites
+ * d000-d3ff Video RAM
+ * d400-d7ff Color RAM
+ * d800-dbff Background RAM (groups of 32 bytes, 16 code, 16 color/attribute)
+ * e000-efff RAM
+ *
+ * read:
+ * c000      IN0
+ * c001      IN1
+ * c002      IN2
+ * c003      DSW0
+ * c004      DSW1
+ *
+ * write:
+ * c800      command for the audio CPU
+ * c802-c803 background scroll
+ * c804      bit 7: flip screen
+ *           bit 4: cpu B reset
+ *           bit 0: coin counter
+ * c805      background palette bank selector
+ * c806      bit 0-1 ROM bank selector 00=1-N5.BIN
+ *                                     01=1-N6.BIN
+ *                                     10=1-N7.BIN
+ *
+ * SOUND CPU:
+ *
+ * 0000-3fff ROM
+ * 4000-47ff RAM
+ * 6000      command from the main CPU
+ * 8000      8910 #1 control
+ * 8001      8910 #1 write
+ * c000      8910 #2 control
+ * c001      8910 #2 write
+ *
+ * Game runs in interrupt mode 0 (the devices supply the interrupt number).
+ *
+ * Two interrupts must be triggered per refresh for the game to function
+ * correctly.
+ *
+ * 0x10 is the video retrace. This controls the speed of the game and generally
+ *      drives the code. This must be triggerd for each video retrace.
+ * 0x08 is the sound card service interupt. The game uses this to throw sounds
+ *      at the sound CPU.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -289,12 +282,6 @@ static MACHINE_DRIVER_START( 1942 )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( 1942 )
 	ROM_REGION( 0x1c000, REGION_CPU1, 0 )	/* 64k for code + 3*16k for the banked ROMs images */

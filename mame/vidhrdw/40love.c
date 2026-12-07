@@ -1,14 +1,12 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
 /*
-*   Video Driver for Forty-Love
-*/
+ * Video Driver for Forty-Love
+ */
 
 #include "driver.h"
 
-/*
-*   variables
-*/
+/* variables */
 
 unsigned char *fortyl_video_ctrl;
 
@@ -25,10 +23,9 @@ static tilemap *background;
 
 int fortyl_pix_color[4];
 
-/*
-*   color prom decoding
-*/
-
+/**
+ * Color prom decoding
+ */
 PALETTE_INIT( fortyl )
 {
 	int i;
@@ -64,22 +61,15 @@ PALETTE_INIT( fortyl )
 	}
 }
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
-/*
-colorram format (2 bytes per one tilemap character line, 8 pixels height):
-
-    offset 0    x... ....   x scroll (1 MSB bit)
-    offset 0    .xxx x...   tile bank (see code below for banking formula)
-    offset 0    .... .xxx   tiles color (one color code per whole tilemap line)
-
-    offset 1    xxxx xxxx   x scroll (8 LSB bits)
-*/
-
+/**
+ * Colorram format (2 bytes per one tilemap character line, 8 pixels height):
+ *
+ *     offset 0    x... ....   x scroll (1 MSB bit)
+ *     offset 0    .xxx x...   tile bank (see code below for banking formula)
+ *     offset 0    .... .xxx   tiles color (one color code per whole tilemap line)
+ *
+ *     offset 1    xxxx xxxx   x scroll (8 LSB bits)
+ */
 static void get_bg_tile_info(int tile_index)
 {
 	int tile_number = videoram[tile_index];
@@ -98,12 +88,9 @@ static void get_bg_tile_info(int tile_index)
 			0);
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( fortyl )
 {
 	fortyl_pixram1 = auto_malloc(0x4000);
@@ -123,12 +110,6 @@ VIDEO_START( fortyl )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 static int pixram_sel;
 
@@ -245,27 +226,21 @@ READ8_HANDLER( fortyl_bg_colorram_r )
 	return colorram[offset];
 }
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-/*
-spriteram format (4 bytes per sprite):
-
-    offset  0   xxxxxxxx    y position
-
-    offset  1   x.......    flip Y
-    offset  1   .x......    flip X
-    offset  1   ..xxxxxx    gfx code (6 LSB bits)
-
-    offset  2   ...xx...    gfx code (2 MSB bits)
-    offset  2   .....xxx    color code
-    offset  2   ???.....    ??? (not used, always 0)
-
-    offset  3   xxxxxxxx    x position
-*/
-
+/**
+ * Spriteram format (4 bytes per sprite):
+ *
+ *     offset  0   xxxxxxxx    y position
+ *
+ *     offset  1   x.......    flip Y
+ *     offset  1   .x......    flip X
+ *     offset  1   ..xxxxxx    gfx code (6 LSB bits)
+ *
+ *     offset  2   ...xx...    gfx code (2 MSB bits)
+ *     offset  2   .....xxx    color code
+ *     offset  2   ???.....    ??? (not used, always 0)
+ *
+ *     offset  3   xxxxxxxx    x position
+ */
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 	int offs;

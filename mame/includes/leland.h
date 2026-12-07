@@ -1,18 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Cinemat/Leland driver
-
-*************************************************************************/
+/*
+ * Cinemat/Leland driver
+ */
 
 #include "sound/custom.h"
 
 #define LELAND_BATTERY_RAM_SIZE 0x4000
 #define ATAXX_EXTRA_TRAM_SIZE 0x800
 
-
-/*----------- defined in machine/leland.c -----------*/
 
 #define SERIAL_TYPE_NONE		0
 #define SERIAL_TYPE_ADD			1
@@ -101,8 +97,6 @@ READ8_HANDLER( leland_raster_r );
 void leland_rotate_memory(int cpunum);
 
 
-/*----------- defined in sndhrdw/leland.c -----------*/
-
 void *leland_sh_start(int clock, const struct CustomSound_interface *config);
 
 void *leland_i186_sh_start(int clock, const struct CustomSound_interface *config);
@@ -123,8 +117,6 @@ ADDRESS_MAP_EXTERN(leland_i86_map_io);
 ADDRESS_MAP_EXTERN(redline_i86_map_io);
 ADDRESS_MAP_EXTERN(ataxx_i86_map_io);
 
-
-/*----------- defined in vidhrdw/leland.c -----------*/
 
 extern UINT8 *ataxx_qram;
 extern UINT8 leland_last_scanline_int;

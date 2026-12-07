@@ -6,8 +6,6 @@
 UINT16 *topspeed_spritemap;
 UINT16 *topspeed_raster_ctrl;
 
-/****************************************************************************/
-
 VIDEO_START( topspeed )
 {
 	/* (chips, gfxnum, x_offs, y_offs, y_invert, opaque, dblwidth) */
@@ -18,28 +16,25 @@ VIDEO_START( topspeed )
 }
 
 
-/********************************************************************************
-                                     SPRITES
-
-    Layout 8 bytes per sprite
-    -------------------------
-
-    +0x00   xxxxxxx. ........   Zoom Y
-            .......x xxxxxxxx   Y
-
-    +0x02   x....... ........   Flip Y
-            ........ .xxxxxxx   Zoom X
-
-    +0x04   x....... ........   Priority
-            .x...... ........   Flip X
-            ..x..... ........   Unknown
-            .......x xxxxxxxx   X
-
-    +0x06   xxxxxxxx ........   Color
-            ........ xxxxxxxx   Tile number
-
-********************************************************************************/
-
+/**
+ *                                  SPRITES
+ *
+ * Layout 8 bytes per sprite
+ *
+ * +0x00   xxxxxxx. ........   Zoom Y
+ *         .......x xxxxxxxx   Y
+ *
+ * +0x02   x....... ........   Flip Y
+ *         ........ .xxxxxxx   Zoom X
+ *
+ * +0x04   x....... ........   Priority
+ *         .x...... ........   Flip X
+ *         ..x..... ........   Unknown
+ *         .......x xxxxxxxx   X
+ *
+ * +0x06   xxxxxxxx ........   Color
+ *         ........ xxxxxxxx   Tile number
+ */
 void topspeed_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int offs,map_offset,x,y,curx,cury,sprite_chunk;
@@ -118,8 +113,6 @@ logerror("Sprite number %04x had %02x invalid chunks\n",tilenum,bad_chunks);
 	}
 }
 
-
-/***************************************************************************/
 
 VIDEO_UPDATE( topspeed )
 {

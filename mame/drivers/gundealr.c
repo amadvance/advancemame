@@ -1,52 +1,50 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Gun Dealer memory map
-
-driver by Nicola Salmoria
-
-Yam! Yam!? runs on the same hardware but has a protection device which can
-           access RAM at e000. Program writes to e000 and expects a value back
-           at e001, then jumps to subroutines at e010 and e020. Also, the
-           player and coin inputs appear magically at e004-e006.
-
-0000-7fff ROM
-8000-bfff ROM (banked)
-c400-c7ff palette RAM
-c800-cfff background video RAM
-d000-dfff foreground (scrollable) video RAM.
-e000-ffff work RAM
-
-read:
-c000      DSW0
-c001      DSW1
-c004      COIN (Gun Dealer only)
-c005      IN1 (Gun Dealer only)
-c006      IN0 (Gun Dealer only)
-
-write:
-c010-c011 foreground scroll x lo-hi (Yam Yam)
-c012-c013 foreground scroll y lo-hi (Yam Yam)
-c014      flip screen
-c015      Yam Yam only, maybe reset protection device
-c016      ROM bank selector
-c020-c021 foreground scroll x hi-lo (Gun Dealer)
-c022-c023 foreground scroll y hi-lo (Gun Dealer)
-
-I/O:
-read:
-01        YM2203 read
-
-write:
-00        YM2203 control
-01        YM2203 write
-
-Interrupts:
-Runs in interrupt mode 0, the interrupt vectors are 0xcf (RST 08h) and
-0xd7 (RST 10h)
-
-***************************************************************************/
+/*
+ * Gun Dealer memory map
+ *
+ * driver by Nicola Salmoria
+ *
+ * Yam! Yam!? runs on the same hardware but has a protection device which can
+ *            access RAM at e000. Program writes to e000 and expects a value back
+ *            at e001, then jumps to subroutines at e010 and e020. Also, the
+ *            player and coin inputs appear magically at e004-e006.
+ *
+ * 0000-7fff ROM
+ * 8000-bfff ROM (banked)
+ * c400-c7ff palette RAM
+ * c800-cfff background video RAM
+ * d000-dfff foreground (scrollable) video RAM.
+ * e000-ffff work RAM
+ *
+ * read:
+ * c000      DSW0
+ * c001      DSW1
+ * c004      COIN (Gun Dealer only)
+ * c005      IN1 (Gun Dealer only)
+ * c006      IN0 (Gun Dealer only)
+ *
+ * write:
+ * c010-c011 foreground scroll x lo-hi (Yam Yam)
+ * c012-c013 foreground scroll y lo-hi (Yam Yam)
+ * c014      flip screen
+ * c015      Yam Yam only, maybe reset protection device
+ * c016      ROM bank selector
+ * c020-c021 foreground scroll x hi-lo (Gun Dealer)
+ * c022-c023 foreground scroll y hi-lo (Gun Dealer)
+ *
+ * I/O:
+ * read:
+ * 01        YM2203 read
+ *
+ * write:
+ * 00        YM2203 control
+ * 01        YM2203 write
+ *
+ * Interrupts:
+ * Runs in interrupt mode 0, the interrupt vectors are 0xcf (RST 08h) and
+ * 0xd7 (RST 10h)
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -106,12 +104,12 @@ logerror("e000 = %02x\n",rambase[0x000]);
 	if (data == 0x03)
 	{
 		/*
-        read dip switches
-        3a 00 c0  ld   a,($c000)
-        47        ld   b,a
-        3a 01 c0  ld   a,($c001)
-        c9        ret
-        */
+		 * read dip switches
+		 * 3a 00 c0  ld   a,($c000)
+		 * 47        ld   b,a
+		 * 3a 01 c0  ld   a,($c001)
+		 * c9        ret
+		 */
 		rambase[0x010] = 0x3a;
 		rambase[0x011] = 0x00;
 		rambase[0x012] = 0xc0;
@@ -124,14 +122,14 @@ logerror("e000 = %02x\n",rambase[0x000]);
 	if (data == 0x05)
 	{
 		/*
-        add a to hl
-        c5        push    bc
-        010000    ld      bc,#0000
-        4f        ld      c,a
-        09        add     hl,bc
-        c1        pop     bc
-        c9        ret
-        */
+		 * add a to hl
+		 * c5        push    bc
+		 * 010000    ld      bc,#0000
+		 * 4f        ld      c,a
+		 * 09        add     hl,bc
+		 * c1        pop     bc
+		 * c9        ret
+		 */
 		rambase[0x020] = 0xc5;
 		rambase[0x021] = 0x01;
 		rambase[0x022] = 0x00;
@@ -141,11 +139,11 @@ logerror("e000 = %02x\n",rambase[0x000]);
 		rambase[0x026] = 0xc1;
 		rambase[0x027] = 0xc9;
 		/*
-        lookup data in table
-        cd20e0    call    #e020
-        7e        ld      a,(hl)
-        c9        ret
-        */
+		 * lookup data in table
+		 * cd20e0    call    #e020
+		 * 7e        ld      a,(hl)
+		 * c9        ret
+		 */
 		rambase[0x010] = 0xcd;
 		rambase[0x011] = 0x20;
 		rambase[0x012] = 0xe0;
@@ -377,18 +375,18 @@ INPUT_PORTS_START( yamyam )
 	PORT_DIPSETTING(    0x06, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
-/*  PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) ) */
-/*  PORT_DIPSETTING(    0x02, DEF_STR( 1C_1C ) ) */
-/*  PORT_DIPSETTING(    0x01, DEF_STR( 1C_1C ) ) */
+/* PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) ) */
+/* PORT_DIPSETTING(    0x02, DEF_STR( 1C_1C ) ) */
+/* PORT_DIPSETTING(    0x01, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPNAME( 0x38, 0x00, DEF_STR( Coin_B ) )
 	PORT_DIPSETTING(    0x38, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0x30, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x28, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( 2C_1C ) )
-/*  PORT_DIPSETTING(    0x18, DEF_STR( 1C_1C ) ) */
-/*  PORT_DIPSETTING(    0x10, DEF_STR( 1C_1C ) ) */
-/*  PORT_DIPSETTING(    0x08, DEF_STR( 1C_1C ) ) */
+/* PORT_DIPSETTING(    0x18, DEF_STR( 1C_1C ) ) */
+/* PORT_DIPSETTING(    0x10, DEF_STR( 1C_1C ) ) */
+/* PORT_DIPSETTING(    0x08, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Free_Play ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
@@ -491,12 +489,6 @@ static MACHINE_DRIVER_START( gundealr )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( gundealr )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )	/* 64k for code + 128k for banks */

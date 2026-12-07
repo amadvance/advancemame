@@ -10,12 +10,6 @@ static tilemap *bg_tilemap;
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info(int tile_index)
 {
 	UINT16 code = ohmygod_videoram[2*tile_index+1];
@@ -29,12 +23,9 @@ static void get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( ohmygod )
 {
 	bg_tilemap = tilemap_create(get_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,64,64);
@@ -46,12 +37,6 @@ VIDEO_START( ohmygod )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( ohmygod_videoram_w )
 {
@@ -81,12 +66,6 @@ WRITE16_HANDLER( ohmygod_scrolly_w )
 	tilemap_set_scrolly(bg_tilemap,0,scroll - 0x81ef);
 }
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

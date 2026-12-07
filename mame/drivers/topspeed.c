@@ -1,197 +1,182 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves
-/***************************************************************************
-
-Top Speed / Full Throttle    (c) Taito 1987
--------------------------
-
-David Graves
-
-Sources:        Rastan driver by Jarek Burczynski
-            MAME Taito F2 & Z drivers
-            Raine source - special thanks to Richard Bush
-              and the Raine Team.
-
-                *****
-
-Top Speed / Full Throttle is the forerunner of the Taito Z system on
-which Taito's driving games were based from 1988-91. (You can spot some
-similarities with Continental Circus, the first of the TaitoZ games.)
-
-The game hardware has 5 separate layers of graphics - four 64x64 tiled
-scrolling background planes of 8x8 tiles (two of which are used for
-drawing the road), and a sprite plane.
-
-Taito got round the limitations of the tilemap generator they were using
-(which only supports two layers) by using a pair of them.
-
-[Trivia: Taito employed the same trick three years later, this time with
-the TC0100SCN in "Thunderfox".]
-
-Top Speed's sprites are 16x8 tiles aggregated through a RAM sprite map
-area into 128x128 big sprites. (The TaitoZ system also used a similar
-sprite map system, but moved the sprite map from RAM to ROM.)
-
-Top Speed has twin 68K CPUs which communicate via $10000 bytes of
-shared ram. The first 68000 handles screen, palette and sprites, and
-the road. The second 68000 handles inputs/dips, and does data processing
-in shared ram to relieve CPUA. There is also a Z80, which takes over
-sound duties.
-
-
-Dumper's info (topspedu)
--------------
-
-Main CPUs: Dual 68000
-Sound: YM2151, OKI M5205
-
-Some of the custom Taito chips look like Rastan Hardware
-
-Comments: Note b14-06, and b14-07, are duplicated twice on this board
-for some type of hardware graphics reasons. (DG: that's because of
-the twin tilemap generator chips. Can someone confirm they are
-PC080SN's please...?)
-
-There is a weird chip that is probably a Microcontroller made by Sharp.
-Part number: b14-31 - Sharp LH763J-70
-
-
-TODO Lists
-==========
-
-(Want to verify 68000 clocks)
-
-I don't know about the MSM5205 playback frequency, I set it to 4kHz because
-otherwise the samples plays at the beginning of a game would play past the end.
-The samples are stopped by the Z80, they don't stop automatically. So, if they
-should play at a higher frequency, the Z80 should stop them sooner - which
-would mean a higher interrupt rate, therefore a higher YM2151 clock rate.
-
-I haven't found how the second MSM5205 ROM is selected (I haven't even found
-when samples from that ROM should be played)
-
-Many unknown writes from the Z80: c000, c400, c800, cc00, d000, d200, d400, d600, b400.
-
-Accel and brake bits work differently depending on cab DSW
-Mame cannot yet support this, so accel/brake are not hooked up
-sensibly when upright cabinet is selected.
-
-The 8 level brake and accel inputs for the cockpit version
-should be mapped to a pedal for analogue pedal control.
-(Warlock did this but his changes need remerging.)
-
-Minor black glitches on the road: these are all on the right
-hand edge of the tilemap making up the "left" half: this is
-the upper of the two road tilemaps so any gunk will be visible.
-
-'Tearing' effect between the two road tilemaps is visible when
-single-stepping. A sync issue?
-
-*Loads* of complaints from the Taito sound system in the log.
-
-CPUA (on all variants) could have a spin_until_int at $63a.
-
-Motor CPU: appears to be identical to one in ChaseHQ.
-
-DIPs
-
-
-Raster line color control
--------------------------
-
-Used to make the road move. Each word controls one pixel row.
-
-0x800000 - 0x1ff  raster color control for one road tilemap
-0x800200 - 0x3ff  raster color control for the other
-
-Road tile colors are (all?) in the range 0x100-103. Top road section
-(tilemap at 0xa08000) uses 0x100 and 0x101. Bottom section
-(tilemap at 0xb00000) uses 0x102 and 0x103. This would allow colors
-on left and right side of road to be different. In practice it seems
-Taito didn't take advantage of this.
-
-Each tilemap is usually all one color value. Every now and then (10s
-or so) the value alternates. This seems to be determined by whether
-the current section of road has white lines in the middle. (0x101/3
-gives white lines.)
-
-The raster line color control area has groups of four values which
-cascade down through it so the road colors cascade down the screen.
-
-There are three known groups (start is arbitrary; the cycles repeat ad
-infinitum or until a different cycle starts; values given are from bottom
-to top of screen):
-
-(i) White lines in center of road
-
-12  %10010
-1f  %11111
-00  %00000
-0d  %01101
-
-(ii) No lines in center of road
-
-08  %01000
-0c  %01100
-1a  %11010
-1e  %11110
-
-(iii) Under bridge or in tunnel [note almost identical to (i)]
-
-ffe0    %00000
-ffed    %01101
-fff2    %10010
-ffef    %01111
-
-(iv) Unknown 4th group for tunnels in later parts of the game that have
-no white lines, analogous to (ii) ?
-
-
-Correlating with screenshots suggests that these bits refer to:
-
-x....  road body ?
-.x...  lines in road center and inner edge
-..x..  lines at road outer edge
-...x.  outside road ?
-....x  ???
-
-
-Actual gfx tiles used for the road only use colors 1-5. Palette offsets:
-
-(0 = transparency)
-1 = lines in road center
-2 = road edge (inner)
-3 = road edge (outer)
-4 = road body
-5 = outside road
-
-Each palette block contains three possible sets of 5 colors. Entries 1-5
-(standard), 6-10 (alternate), 11-15 (tunnels).
-
-In tunnels only 11-15 are used. Outside tunnels there is a choice between
-the standard colors and the alternate colors. The road body could in theory
-take a standard color while 'outside the road' took on an alternate. But
-in practice the game is using a very limited choice of raster control words,
-so we don't know.
-
-Need to test whether sections of the road with unknown raster control words
-(tunnels late in the game without central white lines) are correct against
-a real machine.
-
-Also are the 'prelines' shortly before white road lines appear correct?
-
-
-
-CHECK screen inits at $1692
-
-These suggest that rowscroll areas are all 0x1000 long and there are TWO
-for each tilemap layer.
-
-256 rows => 256 words => 0x200 bytes. So probably the inits are far too long.
-
-Maybe the second area for each layer contains colscroll ?
-
-***************************************************************************/
+/*
+ * Top Speed / Full Throttle    (c) Taito 1987
+ *
+ * David Graves
+ *
+ * Sources:        Rastan driver by Jarek Burczynski
+ *             MAME Taito F2 & Z drivers
+ *             Raine source - special thanks to Richard Bush
+ *               and the Raine Team.
+ *
+ * Top Speed / Full Throttle is the forerunner of the Taito Z system on
+ * which Taito's driving games were based from 1988-91. (You can spot some
+ * similarities with Continental Circus, the first of the TaitoZ games.)
+ *
+ * The game hardware has 5 separate layers of graphics - four 64x64 tiled
+ * scrolling background planes of 8x8 tiles (two of which are used for
+ * drawing the road), and a sprite plane.
+ *
+ * Taito got round the limitations of the tilemap generator they were using
+ * (which only supports two layers) by using a pair of them.
+ *
+ * [Trivia: Taito employed the same trick three years later, this time with
+ * the TC0100SCN in "Thunderfox".]
+ *
+ * Top Speed's sprites are 16x8 tiles aggregated through a RAM sprite map
+ * area into 128x128 big sprites. (The TaitoZ system also used a similar
+ * sprite map system, but moved the sprite map from RAM to ROM.)
+ *
+ * Top Speed has twin 68K CPUs which communicate via $10000 bytes of
+ * shared ram. The first 68000 handles screen, palette and sprites, and
+ * the road. The second 68000 handles inputs/dips, and does data processing
+ * in shared ram to relieve CPUA. There is also a Z80, which takes over
+ * sound duties.
+ *
+ * Dumper's info (topspedu)
+ *
+ * Main CPUs: Dual 68000
+ * Sound: YM2151, OKI M5205
+ *
+ * Some of the custom Taito chips look like Rastan Hardware
+ *
+ * Comments: Note b14-06, and b14-07, are duplicated twice on this board
+ * for some type of hardware graphics reasons. (DG: that's because of
+ * the twin tilemap generator chips. Can someone confirm they are
+ * PC080SN's please...?)
+ *
+ * There is a weird chip that is probably a Microcontroller made by Sharp.
+ * Part number: b14-31 - Sharp LH763J-70
+ *
+ * TODO Lists
+ *
+ * (Want to verify 68000 clocks)
+ *
+ * I don't know about the MSM5205 playback frequency, I set it to 4kHz because
+ * otherwise the samples plays at the beginning of a game would play past the end.
+ * The samples are stopped by the Z80, they don't stop automatically. So, if they
+ * should play at a higher frequency, the Z80 should stop them sooner - which
+ * would mean a higher interrupt rate, therefore a higher YM2151 clock rate.
+ *
+ * I haven't found how the second MSM5205 ROM is selected (I haven't even found
+ * when samples from that ROM should be played)
+ *
+ * Many unknown writes from the Z80: c000, c400, c800, cc00, d000, d200, d400, d600, b400.
+ *
+ * Accel and brake bits work differently depending on cab DSW
+ * Mame cannot yet support this, so accel/brake are not hooked up
+ * sensibly when upright cabinet is selected.
+ *
+ * The 8 level brake and accel inputs for the cockpit version
+ * should be mapped to a pedal for analogue pedal control.
+ * (Warlock did this but his changes need remerging.)
+ *
+ * Minor black glitches on the road: these are all on the right
+ * hand edge of the tilemap making up the "left" half: this is
+ * the upper of the two road tilemaps so any gunk will be visible.
+ *
+ * 'Tearing' effect between the two road tilemaps is visible when
+ * single-stepping. A sync issue?
+ *
+ * *Loads* of complaints from the Taito sound system in the log.
+ *
+ * CPUA (on all variants) could have a spin_until_int at $63a.
+ *
+ * Motor CPU: appears to be identical to one in ChaseHQ.
+ *
+ * DIPs
+ *
+ * Raster line color control
+ *
+ * Used to make the road move. Each word controls one pixel row.
+ *
+ * 0x800000 - 0x1ff  raster color control for one road tilemap
+ * 0x800200 - 0x3ff  raster color control for the other
+ *
+ * Road tile colors are (all?) in the range 0x100-103. Top road section
+ * (tilemap at 0xa08000) uses 0x100 and 0x101. Bottom section
+ * (tilemap at 0xb00000) uses 0x102 and 0x103. This would allow colors
+ * on left and right side of road to be different. In practice it seems
+ * Taito didn't take advantage of this.
+ *
+ * Each tilemap is usually all one color value. Every now and then (10s
+ * or so) the value alternates. This seems to be determined by whether
+ * the current section of road has white lines in the middle. (0x101/3
+ * gives white lines.)
+ *
+ * The raster line color control area has groups of four values which
+ * cascade down through it so the road colors cascade down the screen.
+ *
+ * There are three known groups (start is arbitrary; the cycles repeat ad
+ * infinitum or until a different cycle starts; values given are from bottom
+ * to top of screen):
+ *
+ * (i) White lines in center of road
+ *
+ * 12  %10010
+ * 1f  %11111
+ * 00  %00000
+ * 0d  %01101
+ *
+ * (ii) No lines in center of road
+ *
+ * 08  %01000
+ * 0c  %01100
+ * 1a  %11010
+ * 1e  %11110
+ *
+ * (iii) Under bridge or in tunnel [note almost identical to (i)]
+ *
+ * ffe0    %00000
+ * ffed    %01101
+ * fff2    %10010
+ * ffef    %01111
+ *
+ * (iv) Unknown 4th group for tunnels in later parts of the game that have
+ * no white lines, analogous to (ii) ?
+ *
+ * Correlating with screenshots suggests that these bits refer to:
+ *
+ * x....  road body ?
+ * .x...  lines in road center and inner edge
+ * ..x..  lines at road outer edge
+ * ...x.  outside road ?
+ * ....x  ???
+ *
+ * Actual gfx tiles used for the road only use colors 1-5. Palette offsets:
+ *
+ * (0 = transparency)
+ * 1 = lines in road center
+ * 2 = road edge (inner)
+ * 3 = road edge (outer)
+ * 4 = road body
+ * 5 = outside road
+ *
+ * Each palette block contains three possible sets of 5 colors. Entries 1-5
+ * (standard), 6-10 (alternate), 11-15 (tunnels).
+ *
+ * In tunnels only 11-15 are used. Outside tunnels there is a choice between
+ * the standard colors and the alternate colors. The road body could in theory
+ * take a standard color while 'outside the road' took on an alternate. But
+ * in practice the game is using a very limited choice of raster control words,
+ * so we don't know.
+ *
+ * Need to test whether sections of the road with unknown raster control words
+ * (tunnels late in the game without central white lines) are correct against
+ * a real machine.
+ *
+ * Also are the 'prelines' shortly before white road lines appear correct?
+ *
+ * CHECK screen inits at $1692
+ *
+ * These suggest that rowscroll areas are all 0x1000 long and there are TWO
+ * for each tilemap layer.
+ *
+ * 256 rows => 256 words => 0x200 bytes. So probably the inits are far too long.
+ *
+ * Maybe the second area for each layer contains colscroll ?
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -230,8 +215,10 @@ static WRITE16_HANDLER( sharedram_w )
 static void parse_control(void)	/* assumes Z80 sandwiched between 68Ks */
 {
 	/* bit 0 enables cpu B */
-	/* however this fails when recovering from a save state
-       if cpu B is disabled !! */
+	/*
+	 * however this fails when recovering from a save state
+	 * if cpu B is disabled !!
+	 */
 	cpunum_set_input_line(2, INPUT_LINE_RESET, (cpua_ctrl &0x1) ? CLEAR_LINE : ASSERT_LINE);
 
 }
@@ -248,19 +235,17 @@ static WRITE16_HANDLER( cpua_ctrl_w )
 }
 
 
-/***********************************************************
-                        INTERRUPTS
-***********************************************************/
-
-/* 68000 A */
-
+/**
+ * 68000 A
+ */
 void topspeed_interrupt6(int x)
 {
 	cpunum_set_input_line(0,6,HOLD_LINE);
 }
 
-/* 68000 B */
-
+/**
+ * 68000 B
+ */
 void topspeed_cpub_interrupt6(int x)
 {
 	cpunum_set_input_line(2,6,HOLD_LINE);	/* assumes Z80 sandwiched between the 68Ks */
@@ -282,10 +267,6 @@ static INTERRUPT_GEN( topspeed_cpub_interrupt )
 }
 
 
-
-/**********************************************************
-                       GAME INPUTS
-**********************************************************/
 
 static READ16_HANDLER( topspeed_input_bypass_r )
 {
@@ -310,8 +291,10 @@ static READ16_HANDLER( topspeed_input_bypass_r )
 		if (fake & 0x1)	/* pressing left */
 			steer = 0xff80;
 
-		/* To allow hiscore input we must let you return to
-           continuous input type while you press up */
+		/*
+		 * To allow hiscore input we must let you return to
+		 * continuous input type while you press up
+		 */
 
 		if (fake & 0x4)	/* pressing up */
 			steer = analogue_steer;
@@ -355,10 +338,6 @@ logerror("CPU #0 PC %06x: warning - write %04x to motor cpu %03x\n",activecpu_ge
 
 }
 
-
-/*****************************************************
-                        SOUND
-*****************************************************/
 
 static INT32 banknum = -1;
 
@@ -405,14 +384,10 @@ static WRITE8_HANDLER( topspeed_msm5205_stop_w )
 }
 
 
-/***********************************************************
-                      MEMORY STRUCTURES
-***********************************************************/
-
 
 static ADDRESS_MAP_START( topspeed_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
-	AM_RANGE(0x400000, 0x40ffff) AM_READ(sharedram_r)	// all shared ??
+	AM_RANGE(0x400000, 0x40ffff) AM_READ(sharedram_r)	/* all shared ?? */
 	AM_RANGE(0x500000, 0x503fff) AM_READ(paletteram16_word_r)
 	AM_RANGE(0x7e0000, 0x7e0001) AM_READ(MRA16_NOP)
 	AM_RANGE(0x7e0002, 0x7e0003) AM_READ(taitosound_comm16_lsb_r)
@@ -462,8 +437,6 @@ static ADDRESS_MAP_START( topspeed_cpub_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************/
-
 static ADDRESS_MAP_START( z80_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK10)
@@ -480,19 +453,17 @@ static ADDRESS_MAP_START( z80_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa000, 0xa000) AM_WRITE(taitosound_slave_port_w)
 	AM_RANGE(0xa001, 0xa001) AM_WRITE(taitosound_slave_comm_w)
 	AM_RANGE(0xb000, 0xb000) AM_WRITE(topspeed_msm5205_address_w)
-//  AM_RANGE(0xb400, 0xb400) // msm5205 start? doesn't seem to work right
+/* AM_RANGE(0xb400, 0xb400) // msm5205 start? doesn't seem to work right */
 	AM_RANGE(0xb800, 0xb800) AM_WRITE(topspeed_msm5205_stop_w)
-//  AM_RANGE(0xc000, 0xc000) // ??
-//  AM_RANGE(0xc400, 0xc400) // ??
-//  AM_RANGE(0xc800, 0xc800) // ??
-//  AM_RANGE(0xcc00, 0xcc00) // ??
-//  AM_RANGE(0xd000, 0xd000) // ??
+/*
+ * AM_RANGE(0xc000, 0xc000) // ??
+ * AM_RANGE(0xc400, 0xc400) // ??
+ * AM_RANGE(0xc800, 0xc800) // ??
+ * AM_RANGE(0xcc00, 0xcc00) // ??
+ * AM_RANGE(0xd000, 0xd000) // ??
+ */
 ADDRESS_MAP_END
 
-
-/***********************************************************
-                    INPUT PORTS, DIPs
-***********************************************************/
 
 #define TAITO_COINAGE_WORLD_8 \
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) ) \
@@ -593,9 +564,11 @@ INPUT_PORTS_START( topspeed )
 
 	PORT_START      /* IN2, unused */
 
-	/* Note that sensitivity is chosen to suit keyboard control (for
-       sound selection in test mode and hi score name entry). With
-       an analogue wheel, the user will need to adjust this. */
+	/*
+	 * Note that sensitivity is chosen to suit keyboard control (for
+	 * sound selection in test mode and hi score name entry). With
+	 * an analogue wheel, the user will need to adjust this.
+	 */
 
 	PORT_START	/* continuous steer */
 	PORT_BIT( 0xffff, 0x00, IPT_AD_STICK_X ) PORT_MINMAX(0xff7f,0x80) PORT_SENSITIVITY(10) PORT_KEYDELTA(2) PORT_PLAYER(1)
@@ -666,9 +639,11 @@ INPUT_PORTS_START( topspedu )
 
 	PORT_START      /* IN2, unused */
 
-	/* Note that sensitivity is chosen to suit keyboard control (for
-       sound selection in test mode and hi score name entry). With
-       an analogue wheel, the user will need to adjust this. */
+	/*
+	 * Note that sensitivity is chosen to suit keyboard control (for
+	 * sound selection in test mode and hi score name entry). With
+	 * an analogue wheel, the user will need to adjust this.
+	 */
 
 	PORT_START	/* continuous steer */
 	PORT_BIT( 0xffff, 0x00, IPT_AD_STICK_X ) PORT_MINMAX(0xff7f,0x80) PORT_SENSITIVITY(10) PORT_KEYDELTA(2) PORT_PLAYER(1)
@@ -739,9 +714,11 @@ INPUT_PORTS_START( fullthrl )
 
 	PORT_START      /* IN2, unused */
 
-	/* Note that sensitivity is chosen to suit keyboard control (for
-       sound selection in test mode and hi score name entry). With
-       an analogue wheel, the user will need to adjust this. */
+	/*
+	 * Note that sensitivity is chosen to suit keyboard control (for
+	 * sound selection in test mode and hi score name entry). With
+	 * an analogue wheel, the user will need to adjust this.
+	 */
 
 	PORT_START	/* continuous steer */
 	PORT_BIT( 0xffff, 0x00, IPT_AD_STICK_X ) PORT_MINMAX(0xff7f,0x80) PORT_SENSITIVITY(10) PORT_KEYDELTA(2) PORT_PLAYER(1)
@@ -756,10 +733,6 @@ INPUT_PORTS_START( fullthrl )
 	PORT_DIPSETTING(    0x00, "Analogue" )
 INPUT_PORTS_END
 
-
-/**************************************************************
-                        GFX DECODING
-**************************************************************/
 
 static const gfx_layout tile16x8_layout =
 {
@@ -787,17 +760,14 @@ static const gfx_decode topspeed_gfxdecodeinfo[] =
 {
 	{ REGION_GFX2, 0x0, &tile16x8_layout,  0, 256 },	/* sprite parts */
 	{ REGION_GFX1, 0x0, &charlayout,  0, 256 },		/* sprites & playfield */
-	// Road Lines gfxdecodable ?
+	/* Road Lines gfxdecodable ? */
 	{ -1 } /* end of array */
 };
 
 
-/**************************************************************
-                        YM2151 (SOUND)
-**************************************************************/
-
-/* handler called by the YM2151 emulator when the internal timers cause an IRQ */
-
+/**
+ * Handler called by the YM2151 emulator when the internal timers cause an IRQ
+ */
 static void irq_handler(int irq)	/* assumes Z80 sandwiched between 68Ks */
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -815,10 +785,6 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B			/* 8 kHz */
 };
 
-
-/***********************************************************
-                     MACHINE DRIVERS
-***********************************************************/
 
 static MACHINE_START( topspeed )
 {
@@ -877,11 +843,11 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-                                DRIVERS
-
-Note: driver does NOT make use of the zoom sprite tables rom.
-***************************************************************************/
+/*
+ *                                 DRIVERS
+ *
+ * Note: driver does NOT make use of the zoom sprite tables rom.
+ */
 
 ROM_START( topspeed )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 128K for 68000 code (CPU A) */
@@ -928,7 +894,7 @@ ROM_START( topspeed )
 	ROM_REGION( 0x10000, REGION_USER1, 0 )
 	ROM_LOAD( "b14-30.88", 0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	/* zoom tables for zoom sprite h/w */
 
-// One dump has this 0x10000 long, but just contains the same stuff repeated 8 times //
+/* One dump has this 0x10000 long, but just contains the same stuff repeated 8 times // */
 	ROM_REGION( 0x2000, REGION_USER2, 0 )
 	ROM_LOAD( "b14-31.90",  0x0000,  0x2000,  CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	/* microcontroller */
 
@@ -974,7 +940,7 @@ ROM_END
 
 ROM_START( fullthrl )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 128K for 68000 code (CPU A) */
-	ROM_LOAD16_BYTE     ( "b14-67", 0x00000, 0x10000, CRC(284c943f) SHA1(e4720b138052d9cbf1290aeca8f9dd7fe2cffcc5) )	// Later rev?
+	ROM_LOAD16_BYTE     ( "b14-67", 0x00000, 0x10000, CRC(284c943f) SHA1(e4720b138052d9cbf1290aeca8f9dd7fe2cffcc5) )	/* Later rev? */
 	ROM_LOAD16_BYTE     ( "b14-68", 0x00001, 0x10000, CRC(54cf6196) SHA1(0e86a7bf7d43526222160f4cd09f8d29fa9abdc4) )
 	ROM_LOAD16_WORD_SWAP( "b14-05", 0x80000, 0x80000, CRC(6557e9d8) SHA1(ff528b27fcaef5c181f5f3a56d6a41b935cf07e1) )	/* data rom */
 

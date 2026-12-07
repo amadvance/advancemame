@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Derrick Renaud,Couriersud
-/*************************************************************************
-
-    sndhrdw\qix.c
-
-*************************************************************************/
+/*
+ * sndhrdw\qix.c
+ */
 #include "driver.h"
 #include "qix.h"
 #include "sound/discrete.h"
@@ -15,10 +13,6 @@
 #define QIX_VOL_DATA_L		NODE_03
 #define QIX_VOL_DATA_R		NODE_04
 
-
-/***************************************************************************
-Sound handlers
-***************************************************************************/
 
 WRITE8_HANDLER( qix_dac_w )
 {
@@ -31,9 +25,6 @@ WRITE8_HANDLER( qix_vol_w )
 }
 
 
-/************************************************************************/
-/* qix Sound System Analog emulation                                    */
-/************************************************************************/
 /*
  * This hardware is capable of independant L/R volume control,
  * but only sdungeon uses it for a stereo effect.
@@ -51,7 +42,7 @@ static struct discrete_comp_adder_table qix_attn_table =
 };
 
 DISCRETE_SOUND_START(qix_discrete_interface)
-	/*                    NODE                      */
+	/* NODE */
 	DISCRETE_INPUTX_DATA(QIX_DAC_DATA, 128, -128*128, 128)
 	DISCRETE_INPUT_DATA (QIX_VOL_DATA)
 

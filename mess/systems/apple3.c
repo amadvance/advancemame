@@ -1,16 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods,R. Belmont
-/***************************************************************************
-
-	systems/apple3.c
-
-	Apple ///
-
-	Driver is not working yet; seems to get caught in an infinite loop on
-	startup.  Special thanks to Chris Smolinski (author of the Sara emulator)
-	for his input about this poorly known system.
-
-***************************************************************************/
+/*
+ * Apple ///
+ *
+ * Driver is not working yet; seems to get caught in an infinite loop on
+ * startup.  Special thanks to Chris Smolinski (author of the Sara emulator)
+ * for his input about this poorly known system.
+ */
 
 #include "driver.h"
 #include "includes/apple3.h"
@@ -150,14 +146,14 @@ static void apple3_floppy_getinfo(const device_class *devclass, UINT32 state, un
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_APPLE525_SPINFRACT_DIVIDEND:	info->i = 1; break;
 		case DEVINFO_INT_APPLE525_SPINFRACT_DIVISOR:	info->i = 4; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_NAME+0:						strcpy(info->s = device_temp_str(), "slot6disk1"); break;
 		case DEVINFO_STR_NAME+1:						strcpy(info->s = device_temp_str(), "slot6disk2"); break;
 		case DEVINFO_STR_SHORT_NAME+0:					strcpy(info->s = device_temp_str(), "s6d1"); break;
@@ -174,6 +170,6 @@ SYSTEM_CONFIG_START(apple3)
 	CONFIG_DEVICE(apple3_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/*     YEAR		NAME		PARENT	COMPAT	MACHINE    INPUT	INIT    CONFIG	COMPANY				FULLNAME */
+/* YEAR		NAME		PARENT	COMPAT	MACHINE    INPUT	INIT    CONFIG	COMPANY				FULLNAME */
 COMP( 1980,	apple3,		0,		0,		apple3,    apple3,	apple3,	apple3,	"Apple Computer",	"Apple ///", GAME_NOT_WORKING )
 

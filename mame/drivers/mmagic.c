@@ -1,16 +1,14 @@
 // license:GPL-2.0+
 // copyright-holders:Dirk Best
-/***************************************************************************
-
-    "Monkey Magic" (c) 1979 Nintendo
-
-    TZF-MP  - Main Board
-    TZF-SOU - Sound Board
-
-    CPU is an NEC D8085A, crystal is marked 6.1440.
-    Horizontal sync 15.9982 kHz, vertical sync 60.5992 Hz.
-
-***************************************************************************/
+/*
+ * "Monkey Magic" (c) 1979 Nintendo
+ *
+ * TZF-MP  - Main Board
+ * TZF-SOU - Sound Board
+ *
+ * CPU is an NEC D8085A, crystal is marked 6.1440.
+ * Horizontal sync 15.9982 kHz, vertical sync 60.5992 Hz.
+ */
 
 #include "driver.h"
 #include "sound/samples.h"
@@ -19,12 +17,6 @@ static UINT8 ball_x, ball_y;
 static UINT8 tile_color_base;
 static UINT8 audio_state;
 static tilemap *bg_tilemap;
-
-/*************************************
- *
- *  Sound
- *
- *************************************/
 
 static const char *mmagic_sample_names[] =
 {
@@ -58,12 +50,6 @@ static WRITE8_HANDLER( mmagic_audio_w )
 		audio_state = data;
 	}
 }
-
-/*************************************
- *
- *  Video
- *
- *************************************/
 
 static void get_tile_info(int tile_index)
 {
@@ -117,12 +103,6 @@ static PALETTE_INIT( mmagic )
 	/* ball */
 	palette_set_color(16, 0xff, 0xff, 0xff);
 }
-
-/*************************************
- *
- *  Memory handlers
- *
- *************************************/
 
 static WRITE8_HANDLER( mmagic_videoram_w )
 {

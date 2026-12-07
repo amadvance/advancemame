@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari, Aaron Giles, R. Belmont, Jonathan Gevaryahu
-/*----------- defined in machine/berzerk.c -----------*/
+/*
+ * defined in machine/berzerk.c
+ */
 
 MACHINE_RESET( berzerk );
 INTERRUPT_GEN( berzerk_interrupt );
@@ -13,8 +15,6 @@ READ8_HANDLER( berzerk_led_on_r );
 READ8_HANDLER( berzerk_led_off_r );
 
 
-/*----------- defined in vidhrdw/berzerk.c -----------*/
-
 PALETTE_INIT( berzerk );
 VIDEO_START( berzerk );
 WRITE8_HANDLER( berzerk_videoram_w );
@@ -23,8 +23,6 @@ WRITE8_HANDLER( berzerk_magicram_w );
 WRITE8_HANDLER( berzerk_magicram_control_w );
 READ8_HANDLER( berzerk_port_4e_r );
 
-
-/*----------- defined in sndhrdw/berzerk.c -----------*/
 
 extern struct Samplesinterface berzerk_samples_interface;
 WRITE8_HANDLER( berzerk_sound_w );

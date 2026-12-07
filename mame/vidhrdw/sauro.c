@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -17,8 +13,9 @@ UINT8 *tecfri_colorram2;
 
 static tilemap *bg_tilemap, *fg_tilemap;
 
-/* General */
-
+/**
+ * General
+ */
 WRITE8_HANDLER( tecfri_videoram_w )
 {
 	if (tecfri_videoram[offset] != data)
@@ -129,12 +126,12 @@ static void sauro_draw_sprites( mame_bitmap *bitmap )
 		sy = 236 - sy;
 		color = (spriteram[offs+3] >> 4) & 0x0f;
 
-		// I'm not really sure how this bit works
+		/* I'm not really sure how this bit works */
 		if (spriteram[offs+3] & 0x08)
 		{
 			if (sx > 0xc0)
 			{
-				// Sign extend
+				/* Sign extend */
 				sx = (signed int)(signed char)sx;
 			}
 		}
@@ -148,7 +145,7 @@ static void sauro_draw_sprites( mame_bitmap *bitmap )
 		if (flip_screen)
 		{
 			flipx = !flipx;
-			sx = (235 - sx) & 0xff;  // The &0xff is not 100% percent correct
+			sx = (235 - sx) & 0xff;  /* The &0xff is not 100% percent correct */
 			sy = 240 - sy;
 		}
 
@@ -168,8 +165,9 @@ VIDEO_UPDATE( sauro )
 	sauro_draw_sprites(bitmap);
 }
 
-/* Tricky Doc */
-
+/**
+ * Tricky Doc
+ */
 WRITE8_HANDLER ( trckydoc_spriteram_mirror_w )
 {
 	spriteram[offset] = data;

@@ -2,13 +2,11 @@
 // copyright-holders:Peter Trauner
 #ifndef __VDC8563_H_
 #define __VDC8563_H_
-/***************************************************************************
-
-  CBM Video Device Chip 8563
-
-  copyright 2000 peter.trauner@jk.uni-linz.ac.at
-
-***************************************************************************/
+/*
+ * CBM Video Device Chip 8563
+ *
+ * copyright 2000 peter.trauner@jk.uni-linz.ac.at
+ */
 
 /* call to init videodriver */
 extern void vdc8563_init (int ram16konly);

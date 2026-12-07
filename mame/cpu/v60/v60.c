@@ -1,22 +1,25 @@
 // license:BSD-3-Clause
 // copyright-holders:Farfetch'd, R. Belmont
-// V60.C
-// Undiscover the beast!
-// Main hacking and coding by Farfetch'd
-// Portability fixes by Richter Belmont
+/*
+ * Undiscover the beast!
+ * Main hacking and coding by Farfetch'd
+ * Portability fixes by Richter Belmont
+ */
 #include <math.h>
 #include "debugger.h"
 #include "v60.h"
 
-// memory accessors
+/* memory accessors */
 #include "v60mem.c"
 
 
-// macros stolen from MAME for flags calc
-// note that these types are in x86 naming:
-// byte = 8 bit, word = 16 bit, long = 32 bit
+/*
+ * macros stolen from MAME for flags calc
+ * note that these types are in x86 naming:
+ * byte = 8 bit, word = 16 bit, long = 32 bit
+ */
 
-// parameter x = result, y = source 1, z = source 2
+/* parameter x = result, y = source 1, z = source 2 */
 
 #define SetOFL_Add(x,y,z)	(_OV = (((x) ^ (y)) & ((x) ^ (z)) & 0x80000000) ? 1: 0)
 #define SetOFW_Add(x,y,z)	(_OV = (((x) ^ (y)) & ((x) ^ (z)) & 0x8000) ? 1 : 0)
@@ -68,7 +71,7 @@ typedef struct
 	UINT8 Z;
 } Flags;
 
-// v60 Register Inside (Hm... It's not a pentium inside :-))) )
+/* v60 Register Inside (Hm... It's not a pentium inside :-))) ) */
 static struct v60info {
 	struct cpu_info info;
 	UINT32 reg[68];
@@ -95,7 +98,7 @@ static int v60_stall_io;
 #define _Z v60.flags.Z
 
 
-// Defines of all v60 register...
+/* Defines of all v60 register... */
 #define R0 v60.reg[0]
 #define R1 v60.reg[1]
 #define R2 v60.reg[2]
@@ -134,7 +137,7 @@ static int v60_stall_io;
 
 #define PPC		v60.PPC
 
-// Privileged registers
+/* Privileged registers */
 #define ISP		v60.reg[36]
 #define L0SP	v60.reg[37]
 #define L1SP	v60.reg[38]
@@ -145,7 +148,7 @@ static int v60_stall_io;
 #define SYCW	v60.reg[43]
 #define TKCW	v60.reg[44]
 #define PIR		v60.reg[45]
-//10-14 reserved
+/* 10-14 reserved */
 #define PSW2	v60.reg[51]
 #define ATBR0	v60.reg[52]
 #define ATLR0	v60.reg[53]
@@ -160,9 +163,9 @@ static int v60_stall_io;
 #define ADTR1	v60.reg[62]
 #define ADTMR0	v60.reg[63]
 #define ADTMR1	v60.reg[64]
-//29-31 reserved
+/* 29-31 reserved */
 
-// Register names
+/* Register names */
 const char *v60_reg_names[69] = {
 	"R0", "R1", "R2", "R3",
 	"R4", "R5", "R6", "R7",
@@ -183,7 +186,7 @@ const char *v60_reg_names[69] = {
 	"ADTMR1","Reserved","Reserved","Reserved"
 };
 
-// Defines...
+/* Defines... */
 #define NORMALIZEFLAGS() \
 { \
 	_S	= _S  ? 1 : 0; \
@@ -253,17 +256,17 @@ INLINE UINT32 v60_update_psw_for_exception(int is_interrupt, int target_level)
 	UINT32 oldPSW = v60ReadPSW();
 	UINT32 newPSW = oldPSW;
 
-	// Change to interrupt context
-	newPSW &= ~(3 << 24);  // PSW.EL = 0
-	newPSW |= target_level << 24; // set target level
-	newPSW &= ~(1 << 18);  // PSW.IE = 0
-	newPSW &= ~(1 << 16);  // PSW.TE = 0
-	newPSW &= ~(1 << 27);  // PSW.TP = 0
-	newPSW &= ~(1 << 17);  // PSW.AE = 0
-	newPSW &= ~(1 << 29);  // PSW.EM = 0
+	/* Change to interrupt context */
+	newPSW &= ~(3 << 24);  /* PSW.EL = 0 */
+	newPSW |= target_level << 24; /* set target level */
+	newPSW &= ~(1 << 18);  /* PSW.IE = 0 */
+	newPSW &= ~(1 << 16);  /* PSW.TE = 0 */
+	newPSW &= ~(1 << 27);  /* PSW.TP = 0 */
+	newPSW &= ~(1 << 17);  /* PSW.AE = 0 */
+	newPSW &= ~(1 << 29);  /* PSW.EM = 0 */
 	if (is_interrupt)
-		newPSW |=  (1 << 28);// PSW.IS = 1
-	newPSW |=  (1 << 31);  // PSW.ASA = 1
+		newPSW |=  (1 << 28); /* PSW.IS = 1 */
+	newPSW |=  (1 << 31);  /* PSW.ASA = 1 */
 	v60WritePSW(newPSW);
 
 	return oldPSW;
@@ -274,10 +277,10 @@ INLINE UINT32 v60_update_psw_for_exception(int is_interrupt, int target_level)
 #define EXCEPTION_CODE_AND_SIZE(code, size)	(((code) << 16) | (size))
 
 
-// Addressing mode decoding functions
+/* Addressing mode decoding functions */
 #include "am.c"
 
-// Opcode functions
+/* Opcode functions */
 #include "op12.c"
 #include "op2.c"
 #include "op3.c"
@@ -292,7 +295,7 @@ static UINT32 opUNHANDLED(void)
 	return 0; /* never reached, fatalerror won't return */
 }
 
-// Opcode jump table
+/* Opcode jump table */
 #include "optable.c"
 
 static int v60_default_irq_cb(int irqline)
@@ -321,8 +324,10 @@ static void base_init(const char *type, int index, int (*irqcallback)(int))
 static void v60_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
 	base_init("v60", index, irqcallback);
-	// Set PIR (Processor ID) for NEC v60. LSB is reserved to NEC,
-	// so I don't know what it contains.
+	/*
+	 * Set PIR (Processor ID) for NEC v60. LSB is reserved to NEC,
+	 * so I don't know what it contains.
+	 */
 	PIR = 0x00006000;
 	v60.info = v60_i;
 }
@@ -330,8 +335,10 @@ static void v60_init(int index, int clock, const void *config, int (*irqcallback
 static void v70_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
 	base_init("v70", index, irqcallback);
-	// Set PIR (Processor ID) for NEC v70. LSB is reserved to NEC,
-	// so I don't know what it contains.
+	/*
+	 * Set PIR (Processor ID) for NEC v70. LSB is reserved to NEC,
+	 * so I don't know what it contains.
+	 */
 	PIR = 0x00007000;
 	v60.info = v70_i;
 }
@@ -366,13 +373,13 @@ static void v60_do_irq(int vector)
 {
 	UINT32 oldPSW = v60_update_psw_for_exception(1, 0);
 
-	// Push PC and PSW onto the stack
+	/* Push PC and PSW onto the stack */
 	SP-=4;
 	MemWrite32(SP, oldPSW);
 	SP-=4;
 	MemWrite32(SP, PC);
 
-	// Jump to vector for user interrupt
+	/* Jump to vector for user interrupt */
 	PC = GETINTVECT(vector);
 }
 
@@ -417,26 +424,26 @@ static void set_irq_line(int irqline, int state)
 	}
 }
 
-// Actual cycles/instruction is unknown
+/* Actual cycles/instruction is unknown */
 
 /*
-	Idle loop fast-forward (opt-in, set by the driver with v60_set_idle_loops)
-
-	A game that waits for an interrupt by polling RAM spends most of its time
-	in a loop like "[inc counter] / test mem / branch back". Only the CPU
-	itself can change that RAM, and the interrupt line does not change while
-	the CPU runs its slice. So once a whole iteration has run without an
-	interrupt (the branch back came exactly one iteration of cycles after the
-	previous one), every further iteration of the slice is the same: the
-	counter goes up by one and 8 cycles are spent per instruction. This runs
-	those iterations at once, leaving the last one and the end of the slice
-	to the interpreter, so the CPU state, the counter and the cycle count are
-	exactly what the instruction-by-instruction run gives.
-
-	The whole uninterrupted iteration is needed: an interrupt taken between
-	the test and the branch returns to the branch with the flags of the old
-	test, so a branch back alone does not prove that the loop goes on.
-*/
+ * Idle loop fast-forward (opt-in, set by the driver with v60_set_idle_loops)
+ *
+ * A game that waits for an interrupt by polling RAM spends most of its time
+ * in a loop like "[inc counter] / test mem / branch back". Only the CPU
+ * itself can change that RAM, and the interrupt line does not change while
+ * the CPU runs its slice. So once a whole iteration has run without an
+ * interrupt (the branch back came exactly one iteration of cycles after the
+ * previous one), every further iteration of the slice is the same: the
+ * counter goes up by one and 8 cycles are spent per instruction. This runs
+ * those iterations at once, leaving the last one and the end of the slice
+ * to the interpreter, so the CPU state, the counter and the cycle count are
+ * exactly what the instruction-by-instruction run gives.
+ *
+ * The whole uninterrupted iteration is needed: an interrupt taken between
+ * the test and the branch returns to the branch with the flags of the old
+ * test, so a branch back alone does not prove that the loop goes on.
+ */
 
 static const struct v60_idle_loop *v60_idle;
 static int v60_idle_count;
@@ -574,15 +581,11 @@ offs_t v70_dasm(char *buffer,  offs_t pc);
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void v60_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:				set_irq_line(0, info->i);				break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	set_irq_line(INPUT_LINE_NMI, info->i);	break;
 
@@ -652,15 +655,11 @@ static void v60_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void v60_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(v60);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -747,7 +746,7 @@ void v60_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + V60_ADTMR0:			info->i = ADTMR0;						break;
 		case CPUINFO_INT_REGISTER + V60_ADTMR1:			info->i = ADTMR1;						break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = v60_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = v60_get_context;		break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = v60_set_context;		break;
@@ -761,7 +760,7 @@ void v60_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = v60_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = v60_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "V60"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "NEC V60"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
@@ -832,24 +831,20 @@ void v60_get_info(UINT32 state, union cpuinfo *info)
 }
 
 
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
-
 void v70_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 32;					break;
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 32;					break;
 		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = 0;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = v70_init;					break;
 		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = v70_dasm;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "V70"); break;
 
 		default:

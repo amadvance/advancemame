@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -17,37 +13,35 @@ static int flipscreen;
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Mr. Do! has two 32 bytes palette PROM and a 32 bytes sprite color lookup
-  table PROM.
-  The palette PROMs are connected to the RGB output this way:
-
-  U2:
-  bit 7 -- unused
-        -- unused
-        -- 100 ohm resistor  -diode- BLUE
-        --  75 ohm resistor  -diode- BLUE
-        -- 100 ohm resistor  -diode- GREEN
-        --  75 ohm resistor  -diode- GREEN
-        -- 100 ohm resistor  -diode- RED
-  bit 0 --  75 ohm resistor  -diode- RED
-
-  T2:
-  bit 7 -- unused
-        -- unused
-        -- 150 ohm resistor  -diode- BLUE
-        -- 120 ohm resistor  -diode- BLUE
-        -- 150 ohm resistor  -diode- GREEN
-        -- 120 ohm resistor  -diode- GREEN
-        -- 150 ohm resistor  -diode- RED
-  bit 0 -- 120 ohm resistor  -diode- RED
-
-  200 ohm pulldown on all three components
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Mr. Do! has two 32 bytes palette PROM and a 32 bytes sprite color lookup
+ * table PROM.
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * U2:
+ * bit 7 -- unused
+ *       -- unused
+ *       -- 100 ohm resistor  -diode- BLUE
+ *       --  75 ohm resistor  -diode- BLUE
+ *       -- 100 ohm resistor  -diode- GREEN
+ *       --  75 ohm resistor  -diode- GREEN
+ *       -- 100 ohm resistor  -diode- RED
+ * bit 0 --  75 ohm resistor  -diode- RED
+ *
+ * T2:
+ * bit 7 -- unused
+ *       -- unused
+ *       -- 150 ohm resistor  -diode- BLUE
+ *       -- 120 ohm resistor  -diode- BLUE
+ *       -- 150 ohm resistor  -diode- GREEN
+ *       -- 120 ohm resistor  -diode- GREEN
+ *       -- 150 ohm resistor  -diode- RED
+ * bit 0 -- 120 ohm resistor  -diode- RED
+ *
+ * 200 ohm pulldown on all three components
+ */
 PALETTE_INIT( mrdo )
 {
 	int i;
@@ -123,12 +117,6 @@ PALETTE_INIT( mrdo )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_bg_tile_info(int tile_index)
 {
 	unsigned char attr = mrdo_bgvideoram[tile_index];
@@ -151,12 +139,9 @@ static void get_fg_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( mrdo )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
@@ -172,12 +157,6 @@ VIDEO_START( mrdo )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( mrdo_bgvideoram_w )
 {
@@ -222,12 +201,6 @@ WRITE8_HANDLER( mrdo_flipscreen_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

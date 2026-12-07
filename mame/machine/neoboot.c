@@ -1,24 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, Ernesto Corvi, Andrew Prime, Zsolt Vasvari, David Haywood
-/***************************************************************************
-
-    NeoGeo *bootleg* Encryption (& Some Protection)
-
-    Many of the NeoGeo bootlegs use their own form of encryption and
-    protection, presumably to make them harder for other bootleggser to
-    copy.  This encryption often involves non-trivial scrambling of the
-    program roms and the games are protected using an Altera chip which
-    provides some kind of rom overlay, patching parts of the code.
-    The graphics roms are usually scrambled in a different way to the
-    official SNK cartridges too.
-
-***************************************************************************/
+/*
+ * NeoGeo *bootleg* Encryption (& Some Protection)
+ *
+ * Many of the NeoGeo bootlegs use their own form of encryption and
+ * protection, presumably to make them harder for other bootleggser to
+ * copy.  This encryption often involves non-trivial scrambling of the
+ * program roms and the games are protected using an Altera chip which
+ * provides some kind of rom overlay, patching parts of the code.
+ * The graphics roms are usually scrambled in a different way to the
+ * official SNK cartridges too.
+ */
 
 #include "driver.h"
 #include "neogeo.h"
 
-/* General Bootleg Functions - used by more than 1 game */
-
+/**
+ * General Bootleg Functions - used by more than 1 game
+ */
 void neogeo_bootleg_cx_decrypt( void )
 {
 	int i;
@@ -65,8 +64,9 @@ void neogeo_bootleg_sx_decrypt( int value )
 
 /* the protection patching here may be incomplete */
 
-// Thanks to Razoola for the info
-
+/**
+ * Thanks to Razoola for the info
+ */
 void kog_px_decrypt( void )
 {
 	/* the protection chip does some *very* strange things to the rom */
@@ -130,9 +130,11 @@ void kog_px_decrypt( void )
 
 /* Kof 10th Anniversary (bootleg of King of Fighters 2002 */
 
-/* this uses RAM based tiles for the text layer, however the implementation
-  is incomplete, at the moment the S data is copied from the program rom on
-  start-up instead */
+/*
+ * this uses RAM based tiles for the text layer, however the implementation
+ * is incomplete, at the moment the S data is copied from the program rom on
+ * start-up instead
+ */
 
 static UINT16 kof10thExtraRAMB[0x01000];
 
@@ -151,10 +153,10 @@ READ16_HANDLER( kof10th_RAMB_r )
 
 WRITE16_HANDLER( kof10th_custom_w )
 {
-	if (!kof10thExtraRAMB[0xFFE]) { // Write to RAM bank A
+	if (!kof10thExtraRAMB[0xFFE]) { /* Write to RAM bank A */
 		UINT16 *prom = (UINT16*)memory_region( REGION_CPU1 );
 		COMBINE_DATA(&prom[(0xE0000/2) + (offset & 0xFFFF)]);
-	} else { // Write S data on-the-fly
+	} else { /* Write S data on-the-fly */
 		UINT8 *srom = memory_region( REGION_GFX1 );
 		srom[offset] = BITSWAP8(data,7,6,0,4,3,2,1,5);
 		decodechar(Machine->gfx[0], offset>>5, srom, Machine->drv->gfxdecodeinfo[0].gfxlayout);
@@ -164,9 +166,9 @@ WRITE16_HANDLER( kof10th_custom_w )
 static WRITE16_HANDLER( kof10th_bankswitch_w )
 {
 	if (offset >= 0x5F000) {
-		if (offset == 0x5FFF8) { // Standard bankswitch
+		if (offset == 0x5FFF8) { /* Standard bankswitch */
 			kof10thBankswitch(data);
-		} else if (offset == 0x5FFFC && kof10thExtraRAMB[0xFFC] != data) { // Special bankswitch
+		} else if (offset == 0x5FFFC && kof10thExtraRAMB[0xFFC] != data) { /* Special bankswitch */
 			UINT8 *src = memory_region( REGION_CPU1 );
 			memcpy (src + 0x10000,  src + ((data & 1) ? 0x810000 : 0x710000), 0xcffff);
 		}
@@ -188,7 +190,7 @@ void decrypt_kof10th( void )
 	UINT8 *src = memory_region( REGION_CPU1 );
 
 	if (dst) {
-		memcpy(dst + 0x000000, src + 0x700000, 0x100000); // Correct (Verified in Uni-bios)
+		memcpy(dst + 0x000000, src + 0x700000, 0x100000); /* Correct (Verified in Uni-bios) */
 		memcpy(dst + 0x100000, src + 0x000000, 0x800000);
 
 		for (i = 0; i < 0x900000; i++) {
@@ -199,11 +201,11 @@ void decrypt_kof10th( void )
 		free(dst);
 	}
 
-	// Altera protection chip patches these over P ROM
-	((UINT16*)src)[0x0124/2] = 0x000d; // Enables XOR for RAM moves, forces SoftDIPs, and USA region
+	/* Altera protection chip patches these over P ROM */
+	((UINT16*)src)[0x0124/2] = 0x000d; /* Enables XOR for RAM moves, forces SoftDIPs, and USA region */
 	((UINT16*)src)[0x0126/2] = 0xf7a8;
 
-	((UINT16*)src)[0x8bf4/2] = 0x4ef9; // Run code to change "S" data
+	((UINT16*)src)[0x8bf4/2] = 0x4ef9; /* Run code to change "S" data */
 	((UINT16*)src)[0x8bf6/2] = 0x000d;
 	((UINT16*)src)[0x8bf8/2] = 0xf980;
 }
@@ -228,12 +230,12 @@ void decrypt_kf10thep(void)
 	memcpy(src+0x0a0000,dst+0x140000,0x20000);
 	memcpy(src+0x0c0000,dst+0x0c0000,0x20000);
 	memcpy(src+0x0e0000,dst+0x1a0000,0x20000);
-	memcpy(src+0x0002e0,dst+0x0402e0,0x6a); // copy banked code to a new memory region
-	memcpy(src+0x0f92bc,dst+0x0492bc,0xb9e); // copy banked code to a new memory region
+	memcpy(src+0x0002e0,dst+0x0402e0,0x6a); /* copy banked code to a new memory region */
+	memcpy(src+0x0f92bc,dst+0x0492bc,0xb9e); /* copy banked code to a new memory region */
 	for (i=0xf92bc/2;i < 0xf9e58/2 ;i++)
 	{
-		if (rom[i+0] == 0x4eb9 && rom[i+1] == 0x0000) rom[i+1] = 0x000F; // correct JSR in moved code
-		if (rom[i+0] == 0x4ef9 && rom[i+1] == 0x0000) rom[i+1] = 0x000F; // correct JMP in moved code
+		if (rom[i+0] == 0x4eb9 && rom[i+1] == 0x0000) rom[i+1] = 0x000F; /* correct JSR in moved code */
+		if (rom[i+0] == 0x4ef9 && rom[i+1] == 0x0000) rom[i+1] = 0x000F; /* correct JMP in moved code */
 	}
 	rom[0x00342/2] = 0x000f;
 	free(dst);
@@ -262,7 +264,7 @@ static void kf2k5uni_px_decrypt( void )
 	}
 	free(dst);
 
-	memcpy(src, src + 0x600000, 0x100000); // Seems to be the same as kof10th
+	memcpy(src, src + 0x600000, 0x100000); /* Seems to be the same as kof10th */
 }
 
 static void kf2k5uni_sx_decrypt( void )
@@ -290,8 +292,9 @@ void decrypt_kf2k5uni(void)
 	kf2k5uni_mx_decrypt();
 }
 
-/* Kof2002 Magic Plus */
-
+/**
+ * Kof2002 Magic Plus
+ */
 void kf2k2mp_decrypt( void )
 {
 	int i,j;
@@ -316,9 +319,9 @@ void kf2k2mp_decrypt( void )
 	free(dst);
 }
 
-/* Kof2002 Magic Plus 2 */
-
-
+/**
+ * Kof2002 Magic Plus 2
+ */
 void kof2km2_px_decrypt( void )
 {
 	unsigned char *src = memory_region(REGION_CPU1);
@@ -335,13 +338,15 @@ void kof2km2_px_decrypt( void )
 
 /* Crouching Tiger Hidden Dragon 2003 (bootleg of King of Fighters 2001 */
 
-/* descrambling information from razoola */
+/**
+ * Descrambling information from razoola
+ */
 static void cthd2003_neogeo_gfx_address_fix_do(int start, int end, int bit3shift, int bit2shift, int bit1shift, int bit0shift)
 {
 	int i,j;
 	int tilesize=128;
 
-	UINT8* rom = (UINT8*)malloc(16*tilesize);	// 16 tiles buffer
+	UINT8* rom = (UINT8*)malloc(16*tilesize);	/* 16 tiles buffer */
 	UINT8* realrom = memory_region(REGION_GFX3) + start*tilesize;
 
 	for (i = 0; i < (end-start)/16; i++) {
@@ -364,7 +369,7 @@ static void cthd2003_neogeo_gfx_address_fix(int start, int end)
 	cthd2003_neogeo_gfx_address_fix_do(start+512*0, end+512*0, 0,3,2,1);
 	cthd2003_neogeo_gfx_address_fix_do(start+512*1, end+512*1, 1,0,3,2);
 	cthd2003_neogeo_gfx_address_fix_do(start+512*2, end+512*2, 2,1,0,3);
-	// skip 3 & 4
+	/* skip 3 & 4 */
 	cthd2003_neogeo_gfx_address_fix_do(start+512*5, end+512*5, 0,1,2,3);
 	cthd2003_neogeo_gfx_address_fix_do(start+512*6, end+512*6, 0,1,2,3);
 	cthd2003_neogeo_gfx_address_fix_do(start+512*7, end+512*7, 0,2,3,1);
@@ -441,32 +446,34 @@ void patch_cthd2003( void )
 	/* special ROM banking handler */
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2ffff0, 0x2fffff, 0, 0, cthd2003_bankswitch_w);
 
-	// theres still a problem on the character select screen but it seems to be related to cpu core timing issues,
-	// overclocking the 68k prevents it.
+	/*
+	 * theres still a problem on the character select screen but it seems to be related to cpu core timing issues,
+	 * overclocking the 68k prevents it.
+	 */
 
-	// fix garbage on s1 layer over everything
+	/* fix garbage on s1 layer over everything */
 	mem16[0xf415a/2] = 0x4ef9;
 	mem16[0xf415c/2] = 0x000f;
 	mem16[0xf415e/2] = 0x4cf2;
-	// Fix corruption in attract mode before title screen
+	/* Fix corruption in attract mode before title screen */
 	for (i=0x1ae290/2;i < 0x1ae8d0/2; i=i+1)
 	{
 		mem16[i] = 0x0000;
 	}
 
-	// Fix for title page
+	/* Fix for title page */
 	for (i=0x1f8ef0/2;i < 0x1fa1f0/2; i=i+2)
 	{
 		mem16[i] -= 0x7000;
 		mem16[i+1] -= 0x0010;
  	}
 
-	// Fix for green dots on title page
+	/* Fix for green dots on title page */
 	for (i=0xac500/2;i < 0xac520/2; i=i+1)
 	{
 		mem16[i] = 0xFFFF;
 	}
- 	// Fix for blanks as screen change level end clear
+ 	/* Fix for blanks as screen change level end clear */
 	mem16[0x991d0/2] = 0xdd03;
 	mem16[0x99306/2] = 0xdd03;
 	mem16[0x99354/2] = 0xdd03;
@@ -521,8 +528,9 @@ void decrypt_ct2k3sp(void)
 }
 
 
-/* King of Fighters Special Edition 2004 (bootleg of King of Fighters 2002) */
-
+/**
+ * King of Fighters Special Edition 2004 (bootleg of King of Fighters 2002)
+ */
 void decrypt_kof2k4se_68k( void )
 {
 	UINT8 *src = memory_region(REGION_CPU1)+0x100000;
@@ -541,8 +549,9 @@ void decrypt_kof2k4se_68k( void )
 	}
 }
 
-/* Lans2004 (bootleg of Shock Troopers 2) */
-
+/**
+ * Lans2004 (bootleg of Shock Troopers 2)
+ */
 void lans2004_vx_decrypt( void )
 {
 	int i;
@@ -616,9 +625,9 @@ static WRITE16_HANDLER ( ms5plus_bankswitch_w )
 
 void install_ms5plus_protection(void)
 {
-	// special ROM banking handler
+	/* special ROM banking handler */
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM,0x2ffff0, 0x2fffff,0, 0, ms5plus_bankswitch_w);
-	// additional protection
+	/* additional protection */
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2ffff0, 0x2fffff, 0,0, mslug5_prot_r);
 }
 
@@ -792,10 +801,6 @@ static WRITE16_HANDLER( mv0_bankswitch_w )
 
 /* I think the code for the kof2003 bootlegs is wrong, they don't work */
 
-/***************************************************************************
- kof2003b
-****************************************************************************/
-
 /* kof2003 bootleg init info */
 static UINT16 kof2003_tbl[4096];
 
@@ -864,10 +869,6 @@ void kof2003b_install_protection(void)
 }
 
 
-/***************************************************************************
- kof2k3pl
-***************************************************************************/
-
 void kof2k3pl_px_decrypt( void )
 {
 	UINT16*tmp = (UINT16*)malloc(0x100000);
@@ -893,10 +894,6 @@ void kf2k3pl_install_protection(void)
     memory_install_write16_handler( 0, ADDRESS_SPACE_PROGRAM, 0x2fe000, 0x2fffff, 0, 0, kof2003p_w );
 }
 
-
-/***************************************************************************
- kof2k3up
-***************************************************************************/
 
 
 void kof2k3up_px_decrypt( void )
@@ -927,8 +924,9 @@ void kof2k3up_install_protection(void)
     memory_install_write16_handler( 0, ADDRESS_SPACE_PROGRAM, 0x2fe000, 0x2fffff, 0, 0, kof2003_w );
 }
 
-/* samsho5bl */
-
+/**
+ * samsho5bl
+ */
 void samsh5bl_px_decrypt( void )
 {
 	int px_size = memory_region_length( REGION_CPU1 );

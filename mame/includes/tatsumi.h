@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*----------- defined in drivers/tatsumi.c -----------*/
+/*
+ * defined in drivers/tatsumi.c
+ */
 
 extern UINT8* tatsumi_rom_sprite_lookup1;
 extern UINT8* tatsumi_rom_sprite_lookup2;
@@ -9,8 +11,6 @@ extern UINT8* tatsumi_rom_clut1;
 
 extern UINT16 *roundup5_d0000_ram, *roundup5_e0000_ram;
 extern UINT8 *roundup5_unknown0, *roundup5_unknown1, *roundup5_unknown2;
-
-/*----------- defined in machine/tatsumi.c -----------*/
 
 READ8_HANDLER( apache3_bank_r );
 WRITE8_HANDLER( apache3_bank_w );
@@ -41,8 +41,6 @@ extern UINT16 tatsumi_control_word;
 extern UINT16 apache3_a0000[16];
 
 void tatsumi_reset(void);
-
-/*----------- defined in vidhrdw/tatsumi.c -----------*/
 
 WRITE8_HANDLER(roundup5_palette_w);
 WRITE16_HANDLER(tatsumi_sprite_control_w);

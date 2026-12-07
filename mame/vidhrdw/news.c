@@ -12,12 +12,6 @@ static tilemap *fg_tilemap, *bg_tilemap;
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_fg_tile_info(int tile_index)
 {
 	int code = (news_fgram[tile_index*2] << 8) | news_fgram[tile_index*2+1];
@@ -45,12 +39,9 @@ static void get_bg_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( news )
 {
 
@@ -63,12 +54,6 @@ VIDEO_START( news )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( news_fgram_w )
 {
@@ -92,12 +77,6 @@ WRITE8_HANDLER( news_bgpic_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( news )
 {

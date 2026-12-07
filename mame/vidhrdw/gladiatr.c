@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Victor Trucco,Steve Ellenoff,Phil Stroffolino,Tatsuyuki Satoh,Tomasz Slanina,Nicola Salmoria,Angelo Salese
-/***************************************************************************
-
-    Video Hardware description for Taito Gladiator
-
-***************************************************************************/
+/*
+ * Video Hardware description for Taito Gladiator
+ */
 
 #include "driver.h"
 
@@ -18,12 +16,6 @@ static int sprite_bank, sprite_buffer;
 static tilemap *fg_tilemap, *bg_tilemap;
 static int fg_tile_bank, bg_tile_bank;
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void bg_get_tile_info(int tile_index)
 {
@@ -47,12 +39,9 @@ static void fg_get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( ppking )
 {
 	bg_tilemap = tilemap_create(bg_get_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,64);
@@ -89,12 +78,6 @@ VIDEO_START( gladiatr )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( gladiatr_videoram_w )
 {
@@ -216,12 +199,6 @@ WRITE8_HANDLER( gladiatr_video_registers_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int offs;
@@ -321,7 +298,7 @@ VIDEO_UPDATE( gladiatr )
 		scroll = fg_scrollx + ((video_attributes & 0x08) << 5);
 		tilemap_set_scrollx(fg_tilemap, 0, scroll ^ (flip_screen ? 0x0f : 0));
 
-		// always 0 anyway
+		/* always 0 anyway */
 		tilemap_set_scrolly(bg_tilemap, 0, bg_scrolly);
 		tilemap_set_scrolly(fg_tilemap, 0, fg_scrolly);
 

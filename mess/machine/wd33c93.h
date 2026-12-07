@@ -1,9 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:ElSemi, R. Belmont, Ryan Holtz
-/*
- * wd33c93.h
- *
- */
 
 #ifndef _WD33C93_H_
 #define _WD33C93_H_

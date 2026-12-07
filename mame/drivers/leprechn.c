@@ -1,28 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Moore
-/***************************************************************************
-
- Leprechaun/Pot of Gold
-
- driver by Zsolt Vasvari
-
- Hold down F2 while pressing F3 to enter test mode. Hit Advance (F1) to
- cycle through test and hit F2 to execute.
-
-
- TODO:
- -----
-
- - Is the 0800-081e range on the sound board mapped to a VIA?
-   I don't think so, but needs to be checked.
-
- - The following VIA lines appear to be used but aren't mapped:
-
-   VIA #0 CA2
-   VIA #0 IRQ
-   VIA #2 CB2 - This is probably a sound CPU halt or reset.  See potogold $8a5a
-
- ***************************************************************************/
+/*
+ * Leprechaun/Pot of Gold
+ *
+ * driver by Zsolt Vasvari
+ *
+ * Hold down F2 while pressing F3 to enter test mode. Hit Advance (F1) to
+ * cycle through test and hit F2 to execute.
+ *
+ * TODO:
+ *
+ * - Is the 0800-081e range on the sound board mapped to a VIA?
+ *   I don't think so, but needs to be checked.
+ *
+ * - The following VIA lines appear to be used but aren't mapped:
+ *
+ *   VIA #0 CA2
+ *   VIA #0 IRQ
+ *   VIA #2 CB2 - This is probably a sound CPU halt or reset.  See potogold $8a5a
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -52,18 +48,18 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
     AM_RANGE(0x0000, 0x01ff) AM_READ(MRA8_RAM)
     AM_RANGE(0x0800, 0x0800) AM_READ(soundlatch_r)
-    AM_RANGE(0x0804, 0x0804) AM_READ(MRA8_RAM)   // ???
-    AM_RANGE(0x0805, 0x0805) AM_READ(leprechn_sh_0805_r)   // ???
-    AM_RANGE(0x080c, 0x080c) AM_READ(MRA8_RAM)   // ???
-    AM_RANGE(0xa001, 0xa001) AM_READ(AY8910_read_port_0_r) // ???
+    AM_RANGE(0x0804, 0x0804) AM_READ(MRA8_RAM)   /* ??? */
+    AM_RANGE(0x0805, 0x0805) AM_READ(leprechn_sh_0805_r)   /* ??? */
+    AM_RANGE(0x080c, 0x080c) AM_READ(MRA8_RAM)   /* ??? */
+    AM_RANGE(0xa001, 0xa001) AM_READ(AY8910_read_port_0_r) /* ??? */
     AM_RANGE(0xf000, 0xffff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
     AM_RANGE(0x0000, 0x01ff) AM_WRITE(MWA8_RAM)
-    AM_RANGE(0x0801, 0x0803) AM_WRITE(MWA8_RAM)   // ???
-    AM_RANGE(0x0806, 0x0806) AM_WRITE(MWA8_RAM)   // ???
-    AM_RANGE(0x081e, 0x081e) AM_WRITE(MWA8_RAM)   // ???
+    AM_RANGE(0x0801, 0x0803) AM_WRITE(MWA8_RAM)   /* ??? */
+    AM_RANGE(0x0806, 0x0806) AM_WRITE(MWA8_RAM)   /* ??? */
+    AM_RANGE(0x081e, 0x081e) AM_WRITE(MWA8_RAM)   /* ??? */
     AM_RANGE(0xa000, 0xa000) AM_WRITE(AY8910_control_port_0_w)
     AM_RANGE(0xa002, 0xa002) AM_WRITE(AY8910_write_port_0_w)
     AM_RANGE(0xf000, 0xffff) AM_WRITE(MWA8_ROM)
@@ -71,9 +67,9 @@ ADDRESS_MAP_END
 
 
 INPUT_PORTS_START( leprechn )
-    // All of these ports are read indirectly through a VIA mapped at 0x2800
+    /* All of these ports are read indirectly through a VIA mapped at 0x2800 */
     PORT_START      /* Input Port 0 */
-    PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_TILT ) // This is called "Slam" in the game
+    PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_TILT ) /* This is called "Slam" in the game */
     PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
     PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("Advance") PORT_CODE(KEYCODE_F1)
     PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN2 )
@@ -150,9 +146,9 @@ INPUT_PORTS_END
 
 
 INPUT_PORTS_START( piratetr )
-    // All of these ports are read indirectly through a VIA mapped at 0x2800
+    /* All of these ports are read indirectly through a VIA mapped at 0x2800 */
     PORT_START      /* Input Port 0 */
-    PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_TILT ) // This is called "Slam" in the game
+    PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_TILT ) /* This is called "Slam" in the game */
     PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
     PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("Advance") PORT_CODE(KEYCODE_F1)
     PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN2 )
@@ -231,10 +227,12 @@ INPUT_PORTS_END
 static MACHINE_DRIVER_START( leprechn )
 
 	/* basic machine hardware */
-	// A good test to verify that the relative CPU speeds of the main
-	// and sound are correct, is when you finish a level, the sound
-	// should stop before the display switches to the name of the
-	// next level
+	/*
+	 * A good test to verify that the relative CPU speeds of the main
+	 * and sound are correct, is when you finish a level, the sound
+	 * should stop before the display switches to the name of the
+	 * next level
+	 */
 	MDRV_CPU_ADD(M6502, 1250000)    /* 1.25 MHz ??? */
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
@@ -263,12 +261,6 @@ static MACHINE_DRIVER_START( leprechn )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( leprechn )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )  /* 64k for the main CPU */

@@ -1,30 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Daikaiju no Gyakushu / Land Sea Air Squad / Storming Party  (c) 1986 Taito
-
-driver by Nicola Salmoria
-
-TODO:
-- I think storming is supposed to be a bootleg without mcu, so I should verify
-  if it works with the mcu not hooked up.
-- Wrong sprite/tilemap priority. Sprites can appear above and below the middle
-  layer, it's not clear how this is selected since there are no free attribute
-  bits.
-  The priority seems to involve split transparency on the tilemap and also
-  priority on sprites (so that people pass below doors but airplanes above).
-  It is confirmed that priority is controlled by PROM a64-06.9 (grounding A9
-  makes sprites disappear).
-- Scrollram not entirely understood - it's most likely wrong, but more than
-  enough to run this particular game.
-- The video driver is pretty slow and could be optimized using temporary bitmaps
-  (or tilemaps), however I haven't done that because the video circuitry is not
-  entirely understood and if other games are found running on this hardware, they
-  might not like the optimizations.
-- Unknown writes to YM2203 output ports (filters?)
-
-***************************************************************************/
+/*
+ * Daikaiju no Gyakushu / Land Sea Air Squad / Storming Party  (c) 1986 Taito
+ *
+ * driver by Nicola Salmoria
+ *
+ * TODO:
+ * - I think storming is supposed to be a bootleg without mcu, so I should verify
+ *   if it works with the mcu not hooked up.
+ * - Wrong sprite/tilemap priority. Sprites can appear above and below the middle
+ *   layer, it's not clear how this is selected since there are no free attribute
+ *   bits.
+ *   The priority seems to involve split transparency on the tilemap and also
+ *   priority on sprites (so that people pass below doors but airplanes above).
+ *   It is confirmed that priority is controlled by PROM a64-06.9 (grounding A9
+ *   makes sprites disappear).
+ * - Scrollram not entirely understood - it's most likely wrong, but more than
+ *   enough to run this particular game.
+ * - The video driver is pretty slow and could be optimized using temporary bitmaps
+ *   (or tilemaps), however I haven't done that because the video circuitry is not
+ *   entirely understood and if other games are found running on this hardware, they
+ *   might not like the optimizations.
+ * - Unknown writes to YM2203 output ports (filters?)
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -316,7 +314,7 @@ INPUT_PORTS_START( daikaiju )
 	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( On ) )
-	PORT_SERVICE( 0x04, IP_ACTIVE_LOW ) //test mode
+	PORT_SERVICE( 0x04, IP_ACTIVE_LOW ) /* test mode */
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( On ) )
@@ -332,7 +330,7 @@ INPUT_PORTS_START( daikaiju )
 	PORT_DIPSETTING(    0x80, DEF_STR( 1C_2C ) )
 
 	PORT_START_TAG("DSWB")
-	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) ) // detailed description at the top of file
+	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) ) /* detailed description at the top of file */
 	PORT_DIPSETTING(    0x01, "Easy" )
 	PORT_DIPSETTING(    0x03, "Medium" )
 	PORT_DIPSETTING(    0x02, "Hard" )
@@ -350,12 +348,12 @@ INPUT_PORTS_START( daikaiju )
 	PORT_DIPNAME( 0x40, 0x40, "Invulnerability (Cheat)")
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "Freeze" ) //stop mode
+	PORT_DIPNAME( 0x80, 0x80, "Freeze" ) /* stop mode */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("DSWC")
-	//unused
+	/* unused */
 
 
 	PORT_START_TAG("MCU?")
@@ -554,12 +552,6 @@ static MACHINE_DRIVER_START( daikaiju )
 	MDRV_SOUND_ROUTE(3, "mono", 1.0)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( lsasquad )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )
 	ROM_LOAD( "a64-21.4",     0x00000, 0x8000, CRC(5ff6b017) SHA1(96cc74edba1208bb8e82f93d2d3a88ea24922dc0) )
@@ -660,13 +652,17 @@ static void init_common(void)
 {
 	unsigned char *ROM = memory_region(REGION_CPU1);
 
-	/* an instruction at $7FFF straddles the bank switch boundary at
-       $8000 into rom bank #0 and then continues into the bank so
-       copy this bank as the CPU bank switching won't catch it */
+	/*
+	 * an instruction at $7FFF straddles the bank switch boundary at
+	 * $8000 into rom bank #0 and then continues into the bank so
+	 * copy this bank as the CPU bank switching won't catch it
+	 */
 	memcpy(&ROM[0x08000], &ROM[0x10000], 0x2000);
 }
 
-/* coin inputs are inverted in storming */
+/**
+ * Coin inputs are inverted in storming
+ */
 static DRIVER_INIT( lsasquad ) { lsasquad_invertcoin = 0x00; init_common(); }
 static DRIVER_INIT( storming ) { lsasquad_invertcoin = 0x0c; init_common(); }
 static DRIVER_INIT( daikaiju ) { init_common(); }

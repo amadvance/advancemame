@@ -1,14 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins
-/************************************************************************
- *
+/*
  *  MAME - Discrete sound system emulation library
  *
  *  Written by Keith Wilkins (mame@esplexo.co.uk)
  *
  *  (c) K.Wilkins 2000
- *
- ************************************************************************
  *
  * DSS_COUNTER        - External clock Binary Counter
  * DSS_LFSR_NOISE     - Linear Feedback Shift Register Noise
@@ -22,8 +19,7 @@
  * DSS_SQUAREWFIX     - Squarewave generator - fixed frequency
  * DSS_SQUAREWAVE2    - Squarewave generator - by tOn/tOff
  * DSS_TRIANGLEWAVE   - Triangle waveform generator
- *
- ************************************************************************/
+ */
 
 struct dss_adsr_context
 {
@@ -35,18 +31,18 @@ struct dss_counter_context
 	int		clock_type;
 	int		out_type;
 	int		is_7492;
-	int		last;		// Last clock state
-	int		count;		// current count
-	double	t_clock;	// fixed counter clock in seconds
-	double	t_left;		// time unused during last sample in seconds
+	int		last;		/* Last clock state */
+	int		count;		/* current count */
+	double	t_clock;	/* fixed counter clock in seconds */
+	double	t_left;		/* time unused during last sample in seconds */
 };
 
 struct dss_lfsr_context
 {
 	unsigned int	lfsr_reg;
-	int				last;		// Last clock state
-	double			t_clock;	// fixed counter clock in seconds
-	double			t_left;		// time unused during last sample in seconds
+	int				last;		/* Last clock state */
+	double			t_clock;	/* fixed counter clock in seconds */
+	double			t_left;		/* time unused during last sample in seconds */
 	double			sampleStep;
 	double			shiftStep;
 	double			t;
@@ -61,30 +57,30 @@ struct dss_note_context
 {
 	int		clock_type;
 	int		out_type;
-	int		last;		// Last clock state
-	double	t_clock;	// fixed counter clock in seconds
-	double	t_left;		// time unused during last sample in seconds
-	int		max1;		// Max 1 Count stored as int for easy use.
-	int		max2;		// Max 2 Count stored as int for easy use.
-	int		count1;		// current count1
-	int		count2;		// current count2
+	int		last;		/* Last clock state */
+	double	t_clock;	/* fixed counter clock in seconds */
+	double	t_left;		/* time unused during last sample in seconds */
+	int		max1;		/* Max 1 Count stored as int for easy use. */
+	int		max2;		/* Max 2 Count stored as int for easy use. */
+	int		count1;		/* current count1 */
+	int		count2;		/* current count2 */
 };
 
 struct dss_op_amp_osc_context
 {
-	int		flip_flop;		// flip/flop output state
-	int		flip_flopXOR;	// flip_flop ^ flip_flopXOR, 0 = discharge, 1 = charge
+	int		flip_flop;		/* flip/flop output state */
+	int		flip_flopXOR;	/* flip_flop ^ flip_flopXOR, 0 = discharge, 1 = charge */
 	int		type;
 	int		is_squarewave;
-	double	thresholdLow;	// falling threshold
-	double	thresholdHigh;	// rising threshold
-	double	iCharge[2];		// charge/discharge currents
-	double	vCap;			// current capacitor voltage
-	double	rTotal;			// all input resistors in parallel
-	double	iFixed;			// fixed current athe the input
-	double	temp1;			// Multi purpose
-	double	temp2;			// Multi purpose
-	double	temp3;			// Multi purpose
+	double	thresholdLow;	/* falling threshold */
+	double	thresholdHigh;	/* rising threshold */
+	double	iCharge[2];		/* charge/discharge currents */
+	double	vCap;			/* current capacitor voltage */
+	double	rTotal;			/* all input resistors in parallel */
+	double	iFixed;			/* fixed current athe the input */
+	double	temp1;			/* Multi purpose */
+	double	temp2;			/* Multi purpose */
+	double	temp3;			/* Multi purpose */
 };
 
 struct dss_sawtoothwave_context
@@ -95,12 +91,12 @@ struct dss_sawtoothwave_context
 
 struct dss_schmitt_osc_context
 {
-	double	ratioIn;		// ratio of total charging voltage that comes from the input
-	double	ratioFeedback;	// ratio of total charging voltage that comes from the feedback
-	double	vCap;			// current capacitor voltage
-	double	rc;				// r*c
+	double	ratioIn;		/* ratio of total charging voltage that comes from the input */
+	double	ratioFeedback;	/* ratio of total charging voltage that comes from the feedback */
+	double	vCap;			/* current capacitor voltage */
+	double	rc;				/* r*c */
 	double	exponent;
-	int		state;			// state of the output
+	int		state;			/* state of the output */
 };
 
 struct dss_sinewave_context
@@ -129,8 +125,7 @@ struct dss_trianglewave_context
 };
 
 
-/************************************************************************
- *
+/*
  * DSS_COUNTER - External clock Binary Counter
  *
  * input0    - Enable input value
@@ -142,7 +137,7 @@ struct dss_trianglewave_context
  * input6    - Clock type
  *
  * Jan 2004, D Renaud.
- ************************************************************************/
+ */
 #define DSS_COUNTER__ENABLE		(*(node->input[0]))
 #define DSS_COUNTER__RESET		(*(node->input[1]))
 #define DSS_COUNTER__CLOCK		(*(node->input[2]))
@@ -185,9 +180,9 @@ void dss_counter_step(struct node_description *node)
 	}
 
 	/*
-     * Only count if module is enabled.
-     * This has the effect of holding the output at it's current value.
-     */
+	 * Only count if module is enabled.
+	 * This has the effect of holding the output at it's current value.
+	 */
 	if (DSS_COUNTER__ENABLE)
 	{
 		last_count = context->count;
@@ -217,7 +212,7 @@ void dss_counter_step(struct node_description *node)
 
 		for (clock = 0; clock < inc; clock++)
 		{
-			context->count += DSS_COUNTER__DIR ? 1 : -1; // up/down
+			context->count += DSS_COUNTER__DIR ? 1 : -1; /* up/down */
 			if (context->count < 0) context->count = max;
 			if (context->count > max) context->count = 0;
 		}
@@ -259,8 +254,7 @@ void dss_counter_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DSS_LFSR_NOISE - Usage of node_description values for LFSR noise gen
  *
  * input0    - Enable input value
@@ -271,8 +265,7 @@ void dss_counter_reset(struct node_description *node)
  * input5    - Bias
  *
  * also passed dss_lfsr_context structure
- *
- ************************************************************************/
+ */
 #define DSS_LFSR_NOISE__ENABLE	(*(node->input[0]))
 #define DSS_LFSR_NOISE__RESET	(*(node->input[1]))
 #define DSS_LFSR_NOISE__CLOCK	(*(node->input[2]))
@@ -467,16 +460,14 @@ void dss_lfsr_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DSS_NOISE - Usage of node_description values for white nose generator
  *
  * input0    - Enable input value
  * input1    - Noise sample frequency
  * input2    - Amplitude input value
  * input3    - DC Bias value
- *
- ************************************************************************/
+ */
 #define DSS_NOISE__ENABLE	(*(node->input[0]))
 #define DSS_NOISE__FREQ		(*(node->input[1]))
 #define DSS_NOISE__AMP		(*(node->input[2]))
@@ -504,12 +495,12 @@ void dss_noise_step(struct node_description *node)
 	}
 
 	/* Work out the phase step based on phase/freq & sample rate */
-	/* The enable input only curtails output, phase rotation     */
-	/* still occurs                                              */
-	/*     phase step = 2Pi/(output period/sample period)        */
-	/*                    boils out to                           */
-	/*     phase step = (2Pi*output freq)/sample freq)           */
-	/* Also keep the new phasor in the 2Pi range.                */
+	/* The enable input only curtails output, phase rotation */
+	/* still occurs */
+	/* phase step = 2Pi/(output period/sample period) */
+	/* boils out to */
+	/* phase step = (2Pi*output freq)/sample freq) */
+	/* Also keep the new phasor in the 2Pi range. */
 	context->phase=fmod((context->phase+((2.0*M_PI*DSS_NOISE__FREQ)/discrete_current_context->sample_rate)),2.0*M_PI);
 }
 
@@ -522,8 +513,7 @@ void dss_noise_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DSS_NOTE - Note/tone generator
  *
  * input0    - Enable input value
@@ -534,7 +524,7 @@ void dss_noise_reset(struct node_description *node)
  * input5    - Clock type
  *
  * Mar 2004, D Renaud.
- ************************************************************************/
+ */
  #define DSS_NOTE__ENABLE		(*(node->input[0]))
  #define DSS_NOTE__CLOCK		(*(node->input[1]))
  #define DSS_NOTE__DATA			(*(node->input[2]))
@@ -645,8 +635,7 @@ void dss_note_reset(struct node_description *node)
 	node->output = 0;
 }
 
-/************************************************************************
- *
+/*
  * DSS_OP_AMP_OSC - Op Amp Oscillators
  *
  * input0    - Enable input value
@@ -656,7 +645,7 @@ void dss_note_reset(struct node_description *node)
  * also passed discrete_op_amp_osc_info structure
  *
  * Mar 2004, D Renaud.
- ************************************************************************/
+ */
 #define DSS_OP_AMP_OSC__ENABLE	(*(node->input[0]))
 #define DSS_OP_AMP_OSC__VMOD1	(*(node->input[1]))
 #define DSS_OP_AMP_OSC__VMOD2	(*(node->input[2]))
@@ -667,14 +656,14 @@ void dss_op_amp_osc_step(struct node_description *node)
 	struct dss_op_amp_osc_context *context = node->context;
 
 
-	double i;			// Charging current created by vIn
-	double v = 0;		// all input voltages mixed
-	double dt;			// change in time
-	double vC;			// Current voltage on capacitor, before dt
-	double vCnext = 0;	// Voltage on capacitor, after dt
+	double i;			/* Charging current created by vIn */
+	double v = 0;		/* all input voltages mixed */
+	double dt;			/* change in time */
+	double vC;			/* Current voltage on capacitor, before dt */
+	double vCnext = 0;	/* Voltage on capacitor, after dt */
 
-	dt = discrete_current_context->sample_time;	// Change in time
-	vC = context->vCap;	// Set to voltage before change
+	dt = discrete_current_context->sample_time;	/* Change in time */
+	vC = context->vCap;	/* Set to voltage before change */
 
 	/* work out the charge currents for the VCOs. */
 	switch (context->type)
@@ -703,7 +692,7 @@ void dss_op_amp_osc_step(struct node_description *node)
 
 		case DISC_OP_AMP_OSCILLATOR_VCO_1:
 			/* Work out the charge rates. */
-			i = DSS_OP_AMP_OSC__VMOD1 * context->temp1;		// i is not a current.  It is being used as a temp variable.
+			i = DSS_OP_AMP_OSC__VMOD1 * context->temp1;		/* i is not a current.  It is being used as a temp variable. */
 			context->iCharge[0] = (DSS_OP_AMP_OSC__VMOD1 - i) / info->r1;
 			context->iCharge[1] = (i - (DSS_OP_AMP_OSC__VMOD1 * context->temp2)) / context->temp3;
 			break;
@@ -787,8 +776,8 @@ void dss_op_amp_osc_reset(struct node_description *node)
 	const struct discrete_op_amp_osc_info *info = node->custom;
 	struct dss_op_amp_osc_context *context = node->context;
 
-	double i1 = 0;	// inverting input current
-	double i2 = 0;	// non-inverting input current
+	double i1 = 0;	/* inverting input current */
+	double i2 = 0;	/* non-inverting input current */
 
 	context->is_squarewave = (info->type & DISC_OP_AMP_OSCILLATOR_OUT_SQW) * (info->vP - OP_AMP_NORTON_VBE);
 	context->type = info->type & DISC_OP_AMP_OSCILLATOR_TYPE_MASK;
@@ -847,9 +836,9 @@ void dss_op_amp_osc_reset(struct node_description *node)
 			/* There is no charge on the cap so the schmitt goes high at init. */
 			context->flip_flop = 1;
 			/* Setup some commonly used stuff */
-			context->temp1 = info->r5 / (info->r2 + info->r5);			// voltage ratio across r5
-			context->temp2 = info->r6 / (info->r1 + info->r6);			// voltage ratio across r6
-			context->temp3 = 1.0 / (1.0 / info->r1 + 1.0 / info->r6);	// input resistance when r6 switched in
+			context->temp1 = info->r5 / (info->r2 + info->r5);			/* voltage ratio across r5 */
+			context->temp2 = info->r6 / (info->r1 + info->r6);			/* voltage ratio across r6 */
+			context->temp3 = 1.0 / (1.0 / info->r1 + 1.0 / info->r6);	/* input resistance when r6 switched in */
 			break;
 	}
 
@@ -859,8 +848,7 @@ void dss_op_amp_osc_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DSS_SAWTOOTHWAVE - Usage of node_description values for step function
  *
  * input0    - Enable input value
@@ -869,8 +857,7 @@ void dss_op_amp_osc_reset(struct node_description *node)
  * input3    - DC Bias Value
  * input4    - Gradient
  * input5    - Initial Phase
- *
- ************************************************************************/
+ */
 #define DSS_SAWTOOTHWAVE__ENABLE	(*(node->input[0]))
 #define DSS_SAWTOOTHWAVE__FREQ		(*(node->input[1]))
 #define DSS_SAWTOOTHWAVE__AMP		(*(node->input[2]))
@@ -895,12 +882,12 @@ void dss_sawtoothwave_step(struct node_description *node)
 	}
 
 	/* Work out the phase step based on phase/freq & sample rate */
-	/* The enable input only curtails output, phase rotation     */
-	/* still occurs                                              */
-	/*     phase step = 2Pi/(output period/sample period)        */
-	/*                    boils out to                           */
-	/*     phase step = (2Pi*output freq)/sample freq)           */
-	/* Also keep the new phasor in the 2Pi range.                */
+	/* The enable input only curtails output, phase rotation */
+	/* still occurs */
+	/* phase step = 2Pi/(output period/sample period) */
+	/* boils out to */
+	/* phase step = (2Pi*output freq)/sample freq) */
+	/* Also keep the new phasor in the 2Pi range. */
 	context->phase=fmod((context->phase+((2.0*M_PI*DSS_SAWTOOTHWAVE__FREQ)/discrete_current_context->sample_rate)),2.0*M_PI);
 }
 
@@ -922,8 +909,7 @@ void dss_sawtoothwave_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DSS_SCHMITT_OSC - Schmitt feedback oscillator
  *
  * input0    - Enable input value
@@ -933,7 +919,7 @@ void dss_sawtoothwave_reset(struct node_description *node)
  * also passed discrete_schmitt_osc_disc structure
  *
  * Mar 2004, D Renaud.
- ************************************************************************/
+ */
 #define DSS_SCHMITT_OSC__ENABLE	(int)(*(node->input[0]))
 #define DSS_SCHMITT_OSC__VIN	(*(node->input[1]))
 #define DSS_SCHMITT_OSC__AMP	(*(node->input[2]))
@@ -953,12 +939,14 @@ void dss_schmitt_osc_step(struct node_description *node)
 	do
 	{
 		t = 0;
-		/* The charging voltage to the cap is the sum of the input voltage and the gate
-         * output voltage in the ratios determined by their resistors in a divider network.
-         * The input voltage is selectable as straight voltage in or logic level that will
-         * use vGate as its voltage.  Note that ratioIn is just the ratio of the total
-         * voltage and needs to be multipled by the input voltage.  ratioFeedback has
-         * already been multiplied by vGate to save time because that voltage never changes. */
+		/*
+		 * The charging voltage to the cap is the sum of the input voltage and the gate
+		 * output voltage in the ratios determined by their resistors in a divider network.
+		 * The input voltage is selectable as straight voltage in or logic level that will
+		 * use vGate as its voltage.  Note that ratioIn is just the ratio of the total
+		 * voltage and needs to be multipled by the input voltage.  ratioFeedback has
+		 * already been multiplied by vGate to save time because that voltage never changes.
+		 */
 		supply = (info->options & DISC_SCHMITT_OSC_IN_IS_VOLTAGE) ? context->ratioIn * DSS_SCHMITT_OSC__VIN : (DSS_SCHMITT_OSC__VIN ? context->ratioIn * info->vGate : 0);
 		supply += (context->state ? context->ratioFeedback : 0);
 		new_vCap = vCap + ((supply - vCap) * exponent);
@@ -1026,13 +1014,17 @@ void dss_schmitt_osc_reset(struct node_description *node)
 	struct dss_schmitt_osc_context *context = node->context;
 	double rSource;
 
-	/* The 2 resistors make a voltage divider, so their ratios add together
-     * to make the charging voltage. */
+	/*
+	 * The 2 resistors make a voltage divider, so their ratios add together
+	 * to make the charging voltage.
+	 */
 	context->ratioIn = info->rFeedback / (info->rIn + info->rFeedback);
 	context->ratioFeedback = info->rIn / (info->rIn + info->rFeedback) * info->vGate;
 
-	/* The voltage source resistance works out to the 2 resistors in parallel.
-     * So use this for the RC charge constant. */
+	/*
+	 * The voltage source resistance works out to the 2 resistors in parallel.
+	 * So use this for the RC charge constant.
+	 */
 	rSource = 1.0 / ((1.0 / info->rIn) + (1.0 / info->rFeedback));
 	context->rc = rSource * info->c;
 	context->exponent = -1.0 / (context->rc  * discrete_current_context->sample_rate);
@@ -1046,8 +1038,7 @@ void dss_schmitt_osc_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DSS_SINEWAVE - Usage of node_description values for step function
  *
  * input0    - Enable input value
@@ -1055,8 +1046,7 @@ void dss_schmitt_osc_reset(struct node_description *node)
  * input2    - Amplitude input value
  * input3    - DC Bias
  * input4    - Starting phase
- *
- ************************************************************************/
+ */
 #define DSS_SINEWAVE__ENABLE	(*(node->input[0]))
 #define DSS_SINEWAVE__FREQ		(*(node->input[1]))
 #define DSS_SINEWAVE__AMPL		(*(node->input[2]))
@@ -1080,12 +1070,12 @@ void dss_sinewave_step(struct node_description *node)
 	}
 
 	/* Work out the phase step based on phase/freq & sample rate */
-	/* The enable input only curtails output, phase rotation     */
-	/* still occurs                                              */
-	/*     phase step = 2Pi/(output period/sample period)        */
-	/*                    boils out to                           */
-	/*     phase step = (2Pi*output freq)/sample freq)           */
-	/* Also keep the new phasor in the 2Pi range.                */
+	/* The enable input only curtails output, phase rotation */
+	/* still occurs */
+	/* phase step = 2Pi/(output period/sample period) */
+	/* boils out to */
+	/* phase step = (2Pi*output freq)/sample freq) */
+	/* Also keep the new phasor in the 2Pi range. */
 	context->phase=fmod((context->phase+((2.0*M_PI*DSS_SINEWAVE__FREQ)/discrete_current_context->sample_rate)),2.0*M_PI);
 }
 
@@ -1103,8 +1093,7 @@ void dss_sinewave_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DSS_SQUAREWAVE - Usage of node_description values for step function
  *
  * input0    - Enable input value
@@ -1113,8 +1102,7 @@ void dss_sinewave_reset(struct node_description *node)
  * input3    - Duty Cycle
  * input4    - DC Bias level
  * input5    - Start Phase
- *
- ************************************************************************/
+ */
 #define DSS_SQUAREWAVE__ENABLE	(*(node->input[0]))
 #define DSS_SQUAREWAVE__FREQ	(*(node->input[1]))
 #define DSS_SQUAREWAVE__AMP		(*(node->input[2]))
@@ -1146,12 +1134,12 @@ void dss_squarewave_step(struct node_description *node)
 	}
 
 	/* Work out the phase step based on phase/freq & sample rate */
-	/* The enable input only curtails output, phase rotation     */
-	/* still occurs                                              */
-	/*     phase step = 2Pi/(output period/sample period)        */
-	/*                    boils out to                           */
-	/*     phase step = (2Pi*output freq)/sample freq)           */
-	/* Also keep the new phasor in the 2Pi range.                */
+	/* The enable input only curtails output, phase rotation */
+	/* still occurs */
+	/* phase step = 2Pi/(output period/sample period) */
+	/* boils out to */
+	/* phase step = (2Pi*output freq)/sample freq) */
+	/* Also keep the new phasor in the 2Pi range. */
 	context->phase=fmod((context->phase+((2.0*M_PI*DSS_SQUAREWAVE__FREQ)/discrete_current_context->sample_rate)),2.0*M_PI);
 }
 
@@ -1169,8 +1157,7 @@ void dss_squarewave_reset(struct node_description *node)
 	dss_squarewave_step(node);
 }
 
-/************************************************************************
- *
+/*
  * DSS_SQUAREWFIX - Usage of node_description values for step function
  *
  * input0    - Enable input value
@@ -1179,8 +1166,7 @@ void dss_squarewave_reset(struct node_description *node)
  * input3    - Duty Cycle
  * input4    - DC Bias level
  * input5    - Start Phase
- *
- ************************************************************************/
+ */
 #define DSS_SQUAREWFIX__ENABLE	(*(node->input[0]))
 #define DSS_SQUAREWFIX__FREQ	(*(node->input[1]))
 #define DSS_SQUAREWFIX__AMP		(*(node->input[2]))
@@ -1247,8 +1233,7 @@ void dss_squarewfix_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DSS_SQUAREWAVE2 - Usage of node_description values
  *
  * input0    - Enable input value
@@ -1257,8 +1242,7 @@ void dss_squarewfix_reset(struct node_description *node)
  * input3    - ON Time
  * input4    - DC Bias level
  * input5    - Initial Time Shift
- *
- ************************************************************************/
+ */
 #define DSS_SQUAREWAVE2__ENABLE	(*(node->input[0]))
 #define DSS_SQUAREWAVE2__AMP	(*(node->input[1]))
 #define DSS_SQUAREWAVE2__T_OFF	(*(node->input[2]))
@@ -1277,14 +1261,14 @@ void dss_squarewave2_step(struct node_description *node)
 		context->trigger=(DSS_SQUAREWAVE2__T_OFF / (DSS_SQUAREWAVE2__T_OFF + DSS_SQUAREWAVE2__T_ON)) * (2.0 * M_PI);
 
 		/* Work out the phase step based on phase/freq & sample rate */
-		/* The enable input only curtails output, phase rotation     */
-		/* still occurs                                              */
+		/* The enable input only curtails output, phase rotation */
+		/* still occurs */
 
-		/*     phase step = 2Pi/(output period/sample period)        */
-		/*                    boils out to                           */
-		/*     phase step = 2Pi/(output period*sample freq)          */
+		/* phase step = 2Pi/(output period/sample period) */
+		/* boils out to */
+		/* phase step = 2Pi/(output period*sample freq) */
 		newphase = context->phase + ((2.0 * M_PI) / ((DSS_SQUAREWAVE2__T_OFF + DSS_SQUAREWAVE2__T_ON) * discrete_current_context->sample_rate));
-		/* Keep the new phasor in the 2Pi range.*/
+		/* Keep the new phasor in the 2Pi range. */
 		context->phase = fmod(newphase, 2.0 * M_PI);
 
 		if(context->phase>context->trigger)
@@ -1307,7 +1291,7 @@ void dss_squarewave2_reset(struct node_description *node)
 	double start;
 
 	/* Establish starting phase, convert from degrees to radians */
-	/* Only valid if we have set the on/off time                 */
+	/* Only valid if we have set the on/off time */
 	if((DSS_SQUAREWAVE2__T_OFF + DSS_SQUAREWAVE2__T_ON) != 0.0)
 		start = (DSS_SQUAREWAVE2__SHIFT / (DSS_SQUAREWAVE2__T_OFF + DSS_SQUAREWAVE2__T_ON)) * (2.0 * M_PI);
 	else
@@ -1320,8 +1304,7 @@ void dss_squarewave2_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DSS_TRIANGLEWAVE - Usage of node_description values for step function
  *
  * input0    - Enable input value
@@ -1329,8 +1312,7 @@ void dss_squarewave2_reset(struct node_description *node)
  * input2    - Amplitde input value
  * input3    - DC Bias value
  * input4    - Initial Phase
- *
- ************************************************************************/
+ */
 #define DSS_TRIANGLEWAVE__ENABLE	(*(node->input[0]))
 #define DSS_TRIANGLEWAVE__FREQ		(*(node->input[1]))
 #define DSS_TRIANGLEWAVE__AMP		(*(node->input[2]))
@@ -1355,12 +1337,12 @@ void dss_trianglewave_step(struct node_description *node)
 	}
 
 	/* Work out the phase step based on phase/freq & sample rate */
-	/* The enable input only curtails output, phase rotation     */
-	/* still occurs                                              */
-	/*     phase step = 2Pi/(output period/sample period)        */
-	/*                    boils out to                           */
-	/*     phase step = (2Pi*output freq)/sample freq)           */
-	/* Also keep the new phasor in the 2Pi range.                */
+	/* The enable input only curtails output, phase rotation */
+	/* still occurs */
+	/* phase step = 2Pi/(output period/sample period) */
+	/* boils out to */
+	/* phase step = (2Pi*output freq)/sample freq) */
+	/* Also keep the new phasor in the 2Pi range. */
 	context->phase=fmod((context->phase+((2.0*M_PI*DSS_TRIANGLEWAVE__FREQ)/discrete_current_context->sample_rate)),2.0*M_PI);
 }
 
@@ -1379,15 +1361,13 @@ void dss_trianglewave_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DSS_ADSR - Attack Decay Sustain Release
  *
  * input0    - Enable input value
  * input1    - Trigger value
  * input2    - gain scaling factor
- *
- ************************************************************************/
+ */
 #define DSS_ADSR__ENABLE	(*(node->input[0]))
 
 void dss_adsrenv_step(struct node_description *node)

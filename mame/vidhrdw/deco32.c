@@ -25,8 +25,6 @@ static int deco32_ace_ram_dirty, has_ace_ram;
 int deco32_raster_display_position;
 UINT16 *deco32_raster_display_list;
 
-/******************************************************************************/
-
 WRITE32_HANDLER( deco32_pf1_data_w )
 {
 	const UINT32 oldword=deco32_pf1_data[offset];
@@ -66,8 +64,6 @@ WRITE32_HANDLER( deco32_pf4_data_w )
 		tilemap_mark_tile_dirty(pf4_tilemap,offset);
 }
 
-/******************************************************************************/
-
 WRITE32_HANDLER( deco32_pri_w )
 {
 	deco32_pri=data;
@@ -87,37 +83,38 @@ WRITE32_HANDLER( dragngun_spriteram_dma_w )
 
 WRITE32_HANDLER( deco32_ace_ram_w )
 {
-	/* Some notes pieced together from Tattoo Assassins info:
-
-        Bytes 0 to 0x58 - object alpha control?
-        Bytes 0x5c to 0x7c - tilemap alpha control
-
-        0 = opaque, 0x10 = 50% transparent, 0x20 = fully transparent
-
-        Byte 0x00: ACEO000P0
-                            P8
-                            1P0
-                            1P8
-                            O010C1
-                            o010C8
-                            ??
-
-        Hardware fade registers:
-
-        Byte 0x80: fadeptred
-        Byte 0x84: fadeptgreen
-        Byte 0x88: fadeptblue
-        Byte 0x8c: fadestred
-        Byte 0x90: fadestgreen
-        Byte 0x94: fadestblue
-        Byte 0x98: fadetype
-
-        The 'ST' value lerps between the 'PT' value and the palette entries.  So, if PT==0,
-        then ST ranging from 0 to 255 will cause a fade to black (when ST==255 the palette
-        becomes zero).
-
-        'fadetype' - 1100 for multiplicative fade, 1000 for additive
-    */
+	/*
+	 * Some notes pieced together from Tattoo Assassins info:
+	 *
+	 *  Bytes 0 to 0x58 - object alpha control?
+	 *  Bytes 0x5c to 0x7c - tilemap alpha control
+	 *
+	 *  0 = opaque, 0x10 = 50% transparent, 0x20 = fully transparent
+	 *
+	 *  Byte 0x00: ACEO000P0
+	 *                      P8
+	 *                      1P0
+	 *                      1P8
+	 *                      O010C1
+	 *                      o010C8
+	 *                      ??
+	 *
+	 *  Hardware fade registers:
+	 *
+	 *  Byte 0x80: fadeptred
+	 *  Byte 0x84: fadeptgreen
+	 *  Byte 0x88: fadeptblue
+	 *  Byte 0x8c: fadestred
+	 *  Byte 0x90: fadestgreen
+	 *  Byte 0x94: fadestblue
+	 *  Byte 0x98: fadetype
+	 *
+	 *  The 'ST' value lerps between the 'PT' value and the palette entries.  So, if PT==0,
+	 *  then ST ranging from 0 to 255 will cause a fade to black (when ST==255 the palette
+	 *  becomes zero).
+	 *
+	 *  'fadetype' - 1100 for multiplicative fade, 1000 for additive
+	 */
 	if (offset>=(0x80/4) && (data!=deco32_ace_ram[offset]))
 		deco32_ace_ram_dirty=1;
 
@@ -155,11 +152,10 @@ static void updateAceRam(void)
 	}
 }
 
-/******************************************************************************/
-
-/* Later games have double buffered paletteram - the real palette ram is
-only updated on a DMA call */
-
+/**
+ * Later games have double buffered paletteram - the real palette ram is
+ * only updated on a DMA call
+ */
 WRITE32_HANDLER( deco32_nonbuffered_palette_w )
 {
 	int r,g,b;
@@ -204,29 +200,27 @@ WRITE32_HANDLER( deco32_palette_dma_w )
 	}
 }
 
-/******************************************************************************/
-
 static void captaven_drawsprites(mame_bitmap *bitmap, const UINT32 *spritedata, int gfxbank)
 {
 	int offs;
 
 	/*
-        Word 0:
-            0x8000: Y flip
-            0x4000: X flip
-            0x2000: Flash (Sprite toggles on/off every frame)
-            0x1fff: Y value
-        Word 1:
-            0xffff: X value
-        Word 2:
-            0xf000: Block height
-            0x0f00: Block width
-            0x00c0: Unused?
-            0x0020: Priority
-            0x001f: Colour
-        Word 3:
-            0xffff: Sprite value
-    */
+	 * Word 0:
+	 *     0x8000: Y flip
+	 *     0x4000: X flip
+	 *     0x2000: Flash (Sprite toggles on/off every frame)
+	 *     0x1fff: Y value
+	 * Word 1:
+	 *     0xffff: X value
+	 * Word 2:
+	 *     0xf000: Block height
+	 *     0x0f00: Block width
+	 *     0x00c0: Unused?
+	 *     0x0020: Priority
+	 *     0x001f: Colour
+	 * Word 3:
+	 *     0xffff: Sprite value
+	 */
 
 	for (offs = 0x400-4;offs >=0;offs -= 4)
 	{
@@ -236,7 +230,7 @@ static void captaven_drawsprites(mame_bitmap *bitmap, const UINT32 *spritedata, 
 		sprite = spritedata[offs+3] & 0xffff;
 
 		if (sy==0x00000108 && !sprite)
-			continue; //fix!!!!!
+			continue; /* fix!!!!! */
 
 		if (spritedata[offs+2]&0x20)
 			prival=0;
@@ -352,11 +346,11 @@ static void fghthist_drawsprites(mame_bitmap *bitmap, const UINT32 *spritedata, 
 	}
 }
 
-/*
-    This renders sprites to a 16 bit bitmap, for later mixing.
-    Bottom 8 bits per pixel is palettised sprite data, top 8 is
-    colour/alpha/priority.
-*/
+/**
+ * This renders sprites to a 16 bit bitmap, for later mixing.
+ * Bottom 8 bits per pixel is palettised sprite data, top 8 is
+ * colour/alpha/priority.
+ */
 void deco32_drawsprite(mame_bitmap *dest,const gfx_element *gfx,
 		unsigned int code,unsigned int priority,int flipx,int flipy,int sx,int sy,
 		const rectangle *clip)
@@ -405,12 +399,14 @@ void deco32_drawsprite(mame_bitmap *dest,const gfx_element *gfx,
 	}
 }
 
-// Merge with Tattass & Fghthist sprite routines later
+/**
+ * Merge with Tattass & Fghthist sprite routines later
+ */
 static void nslasher_drawsprites(mame_bitmap *bitmap, const UINT32 *spritedata, int gfxbank)
 {
 	int offs;
 
-	// Draw sprites back to front saving priority & alpha data per pixel for later mixing
+	/* Draw sprites back to front saving priority & alpha data per pixel for later mixing */
 	for (offs = 0; offs<0x400; offs+=4)
 	{
 		int x,y,sprite,colour,multi,fx,fy,inc,flash,mult;
@@ -425,7 +421,7 @@ static void nslasher_drawsprites(mame_bitmap *bitmap, const UINT32 *spritedata, 
 		trans=TRANSPARENCY_PEN;
 		x = spritedata[offs+2];
 
-		// Prepare colour, priority and alpha info
+		/* Prepare colour, priority and alpha info */
 		colour = (x>>9) & 0x7f;
 		if (y&0x8000)
 			colour|=0x80;
@@ -478,11 +474,11 @@ INLINE void dragngun_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 	if (!scalex || !scaley) return;
 
 	/*
-    scalex and scaley are 16.16 fixed point numbers
-    1<<15 : shrink to 50%
-    1<<16 : uniform scale
-    1<<17 : double to 200%
-    */
+	 * scalex and scaley are 16.16 fixed point numbers
+	 * 1<<15 : shrink to 50%
+	 * 1<<16 : uniform scale
+	 * 1<<17 : double to 200%
+	 */
 
 	/* KW 991012 -- Added code to force clip to bitmap boundary */
 	if(clip)
@@ -675,49 +671,47 @@ static void dragngun_drawsprites(mame_bitmap *bitmap, const UINT32 *spritedata)
 	int offs;
 
 	/*
-        Sprites are built from main control ram, which references tile
-        layout ram, which finally references tile lookup ram which holds
-        the actual tile indices to draw and index into the banking
-        control.  Tile lookup and tile layout ram are double buffered.
-
-
-        Main sprite control ram, 8 * 32 bit words per sprite, so
-
-        Word 0:
-            0x0400 - Banking control for tile layout RAM + tile lookup ram
-            0x0200 - ?
-            0x01ff - Index into tile layout RAM
-        Word 1 :
-        Word 2 : X base position
-        Word 3 : Y base position
-        Word 4 :
-            0x8000: X flip
-            0x03ff: X size of block in pixels (for scaling)
-        Word 5 :
-            0x8000: Y flip
-            0x03ff: Y size of block in pixels (for scaling)
-        Word 6 :
-            0x1f - colour.
-            0x20 - ?  Used for background at 'frog' boss and title screen dragon.
-            0x40 - ?  priority?
-            0x80 - Alpha blending enable
-        Word 7 :
-
-
-        Tile layout ram, 4 * 32 bit words per sprite, so
-
-        Word 0:
-            0x2000 - Selector for tile lookup bank!?!?!?!?!?!?
-            0x1fff - Index into tile lookup ram (16 bit word based, NOT 32)
-        Word 1:
-            0xff00 - ?
-            0x00f0 - Width
-            0x000f - Height
-        Word 2:
-            0x01ff - X block offset
-        Word 3:
-            0x01ff - Y block offset
-    */
+	 * Sprites are built from main control ram, which references tile
+	 * layout ram, which finally references tile lookup ram which holds
+	 * the actual tile indices to draw and index into the banking
+	 * control.  Tile lookup and tile layout ram are double buffered.
+	 *
+	 * Main sprite control ram, 8 * 32 bit words per sprite, so
+	 *
+	 * Word 0:
+	 *     0x0400 - Banking control for tile layout RAM + tile lookup ram
+	 *     0x0200 - ?
+	 *     0x01ff - Index into tile layout RAM
+	 * Word 1 :
+	 * Word 2 : X base position
+	 * Word 3 : Y base position
+	 * Word 4 :
+	 *     0x8000: X flip
+	 *     0x03ff: X size of block in pixels (for scaling)
+	 * Word 5 :
+	 *     0x8000: Y flip
+	 *     0x03ff: Y size of block in pixels (for scaling)
+	 * Word 6 :
+	 *     0x1f - colour.
+	 *     0x20 - ?  Used for background at 'frog' boss and title screen dragon.
+	 *     0x40 - ?  priority?
+	 *     0x80 - Alpha blending enable
+	 * Word 7 :
+	 *
+	 * Tile layout ram, 4 * 32 bit words per sprite, so
+	 *
+	 * Word 0:
+	 *     0x2000 - Selector for tile lookup bank!?!?!?!?!?!?
+	 *     0x1fff - Index into tile lookup ram (16 bit word based, NOT 32)
+	 * Word 1:
+	 *     0xff00 - ?
+	 *     0x00f0 - Width
+	 *     0x000f - Height
+	 * Word 2:
+	 *     0x01ff - X block offset
+	 * Word 3:
+	 *     0x01ff - Y block offset
+	 */
 
 	/* Sprite global disable bit */
 	if (dragngun_sprite_ctrl&0x40000000)
@@ -735,9 +729,9 @@ static void dragngun_drawsprites(mame_bitmap *bitmap, const UINT32 *spritedata)
 			continue;
 
 		if (spritedata[offs+0]&0x400)
-			layout_ram = dragngun_sprite_layout_1_ram + ((spritedata[offs+0]&0x1ff)*4); //CHECK!
+			layout_ram = dragngun_sprite_layout_1_ram + ((spritedata[offs+0]&0x1ff)*4); /* CHECK! */
 		else
-			layout_ram = dragngun_sprite_layout_0_ram + ((spritedata[offs+0]&0x1ff)*4); //1ff in drag gun code??
+			layout_ram = dragngun_sprite_layout_0_ram + ((spritedata[offs+0]&0x1ff)*4); /* 1ff in drag gun code?? */
 		h = (layout_ram[1]>>0)&0xf;
 		w = (layout_ram[1]>>4)&0xf;
 		if (!h || !w)
@@ -762,7 +756,6 @@ static void dragngun_drawsprites(mame_bitmap *bitmap, const UINT32 *spritedata)
 		fx = spritedata[offs+4]&0x8000;
 		fy = spritedata[offs+5]&0x8000;
 
-//      if (spritedata[offs+0]&0x400)
 		if (layout_ram[0]&0x2000)
 			lookup_ram = dragngun_sprite_lookup_1_ram + (layout_ram[0]&0x1fff);
 		else
@@ -796,8 +789,10 @@ static void dragngun_drawsprites(mame_bitmap *bitmap, const UINT32 *spritedata)
 				case 0x3000: sprite=(sprite&0xfff) | ((dragngun_sprite_ctrl&0xf000)<< 0); break;
 				}
 
-				/* Because of the unusual interleaved rom layout, we have to mangle the bank bits
-                even further to suit our gfx decode */
+				/*
+				 * Because of the unusual interleaved rom layout, we have to mangle the bank bits
+				 * even further to suit our gfx decode
+				 */
 				switch (sprite&0xf000) {
 				case 0x0000: sprite=0xc000 | (sprite&0xfff); break;
 				case 0x1000: sprite=0xd000 | (sprite&0xfff); break;
@@ -841,8 +836,6 @@ static void dragngun_drawsprites(mame_bitmap *bitmap, const UINT32 *spritedata)
 		}
 	}
 }
-
-/******************************************************************************/
 
 static UINT32 deco16_scan_rows(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
@@ -923,7 +916,9 @@ static void get_pf4_tile_info(int tile_index)
 	SET_TILE_INFO(2,(tile&0xfff)|deco32_pf4_bank,colour+deco32_pf4_colourbank,flags);
 }
 
-/* Captain America tilemap chip 2 has different banking and colour from normal */
+/**
+ * Captain America tilemap chip 2 has different banking and colour from normal
+ */
 static void get_ca_pf3_tile_info(int tile_index)
 {
 	int tile=deco32_pf3_data[tile_index];
@@ -1094,8 +1089,6 @@ VIDEO_START( nslasher )
 	return 0;
 }
 
-/******************************************************************************/
-
 VIDEO_EOF( captaven )
 {
 	memcpy(buffered_spriteram32,spriteram32,spriteram_size);
@@ -1220,8 +1213,6 @@ static void deco32_setup_scroll(tilemap *pf_tilemap, UINT16 height, UINT8 contro
 	}
 }
 
-/******************************************************************************/
-
 VIDEO_UPDATE( captaven )
 {
 	int pf1_enable,pf2_enable,pf3_enable;
@@ -1236,8 +1227,8 @@ VIDEO_UPDATE( captaven )
 	deco32_setup_scroll(pf3_tilemap, 512,(deco32_pf34_control[5]>>0)&0xff,(deco32_pf34_control[6]>>0)&0xff,deco32_pf34_control[4],deco32_pf34_control[3],deco32_pf3_rowscroll,deco32_pf3_rowscroll+0x200);
 
 	/* PF1 & PF2 only have enough roms for 1 bank */
-	deco32_pf1_bank=0;//(deco32_pf12_control[7]>> 4)&0xf;
-	deco32_pf2_bank=0;//(deco32_pf12_control[7]>>12)&0xf;
+	deco32_pf1_bank=0; /* (deco32_pf12_control[7]>> 4)&0xf; */
+	deco32_pf2_bank=0; /* (deco32_pf12_control[7]>>12)&0xf; */
 	deco32_pf3_bank=(deco32_pf34_control[7]>> 4)&0xf;
 
 	if (deco32_pf34_control[7]&0x0020) deco32_pf3_bank=0x4000; else deco32_pf3_bank=0;
@@ -1386,7 +1377,7 @@ VIDEO_UPDATE( fghthist )
 		tilemap_mark_all_tiles_dirty(pf4_tilemap);
 
 	deco32_pf2_bank=((deco32_pf12_control[7]>>12)&0x3)<<12;
-	deco32_pf3_bank=((deco32_pf34_control[7]>> 5)&0x3)<<12;  //WRONG WRONG WRONG  check masks
+	deco32_pf3_bank=((deco32_pf34_control[7]>> 5)&0x3)<<12;  /* WRONG WRONG WRONG  check masks */
 	deco32_pf4_bank=((deco32_pf34_control[7]>>12)&0x3)<<12;
 	deco32_pf1_flip=(deco32_pf12_control[6]>>0)&0x3;
 	deco32_pf2_flip=(deco32_pf12_control[6]>>8)&0x3;
@@ -1408,7 +1399,7 @@ VIDEO_UPDATE( fghthist )
 	/* Draw screen */
 	deco16_clear_sprite_priority_bitmap();
 	fillbitmap(priority_bitmap,0,cliprect);
-	fillbitmap(bitmap,Machine->pens[0x000],cliprect); // Palette index not confirmed
+	fillbitmap(bitmap,Machine->pens[0x000],cliprect); /* Palette index not confirmed */
 	tilemap_draw(bitmap,cliprect,pf4_tilemap,0,0);
 	if(deco32_pri&1)
 	{
@@ -1424,14 +1415,14 @@ VIDEO_UPDATE( fghthist )
 	tilemap_draw(bitmap,cliprect,pf1_tilemap,0,0);
 }
 
-/*
-    This function mimics the priority PROM/circuit on the pcb.  It takes
-    the tilemaps & sprite bitmaps as inputs, and outputs a final pixel
-    based on alpha & priority values.  Rendering sprites to temporary
-    bitmaps is the only reasonable way to implement proper priority &
-    blending support - it can't be done in-place on the final framebuffer
-    without a lot of support bitmaps.
-*/
+/**
+ * This function mimics the priority PROM/circuit on the pcb.  It takes
+ * the tilemaps & sprite bitmaps as inputs, and outputs a final pixel
+ * based on alpha & priority values.  Rendering sprites to temporary
+ * bitmaps is the only reasonable way to implement proper priority &
+ * blending support - it can't be done in-place on the final framebuffer
+ * without a lot of support bitmaps.
+ */
 static void mixDualAlphaSprites(mame_bitmap *bitmap, const gfx_element *gfx0, const gfx_element *gfx1, int mixAlphaTilemap)
 {
 	const pen_t *pal0 = gfx0->colortable;
@@ -1456,53 +1447,55 @@ static void mixDualAlphaSprites(mame_bitmap *bitmap, const gfx_element *gfx0, co
 			UINT16 col1=(priColAlphaPal1&0x0f00)>>8;
 			UINT16 alpha1=priColAlphaPal1&0x8000;
 
-			// Apply sprite bitmap 0 according to priority rules
+			/* Apply sprite bitmap 0 according to priority rules */
 			if ((priColAlphaPal0&0xff)!=0)
 			{
 				/*
-                    Sprite 0 priority rules:
-
-                    0 = Sprite above all layers
-                    1 = Sprite under top playfield
-                    2 = Sprite under top two playfields
-                    3 = Sprite under all playfields
-                */
-				if ((pri0&0x3)==0 || (pri0&0x3)==1 || ((pri0&0x3)==2 && mixAlphaTilemap)) // Spri0 on top of everything, or under alpha playfield
+				 * Sprite 0 priority rules:
+				 *
+				 * 0 = Sprite above all layers
+				 * 1 = Sprite under top playfield
+				 * 2 = Sprite under top two playfields
+				 * 3 = Sprite under all playfields
+				 */
+				if ((pri0&0x3)==0 || (pri0&0x3)==1 || ((pri0&0x3)==2 && mixAlphaTilemap)) /* Spri0 on top of everything, or under alpha playfield */
 				{
 					destLine[x]=pal0[(priColAlphaPal0&0xff) + (gfx0->color_granularity * col0)];
 				}
-				else if ((pri0&0x3)==2) // Spri0 under top playfield
+				else if ((pri0&0x3)==2) /* Spri0 under top playfield */
 				{
 					if (tilemapPri[x]<4)
 						destLine[x]=pal0[(priColAlphaPal0&0xff) + (gfx0->color_granularity * col0)];
 				}
-				else // Spri0 under top & middle playfields
+				else /* Spri0 under top & middle playfields */
 				{
 					if (tilemapPri[x]<2)
 						destLine[x]=pal0[(priColAlphaPal0&0xff) + (gfx0->color_granularity * col0)];
 				}
 			}
 
-			// Apply sprite bitmap 1 according to priority rules
+			/* Apply sprite bitmap 1 according to priority rules */
 			if ((priColAlphaPal1&0xff)!=0)
 			{
-				// Apply alpha for this pixel based on Ace setting
+				/* Apply alpha for this pixel based on Ace setting */
 				if (alpha1)
 				{
 					/*
-                        Alpha rules:
-
-                        Pri 0 - Over all tilemaps, but under sprite 0 pri 0, pri 1, pri 2
-                        Pri 1 -
-                        Pri 2 -
-                        Pri 3 -
-                    */
+					 * Alpha rules:
+					 *
+					 * Pri 0 - Over all tilemaps, but under sprite 0 pri 0, pri 1, pri 2
+					 * Pri 1 -
+					 * Pri 2 -
+					 * Pri 3 -
+					 */
 					alpha_set_level(0x80);
 
 					/* Alpha values are tied to ACE ram... */
 
-					/* I don't really understand how object ACE ram is really hooked up,
-                        the only obvious place in Night Slashers is the stagecoach in level 2 */
+					/*
+					 * I don't really understand how object ACE ram is really hooked up,
+					 *  the only obvious place in Night Slashers is the stagecoach in level 2
+					 */
 
 					if (pri1==0 && (((priColAlphaPal0&0xff)==0 || ((pri0&0x3)!=0 && (pri0&0x3)!=1 && (pri0&0x3)!=2))))
 					{
@@ -1511,25 +1504,25 @@ static void mixDualAlphaSprites(mame_bitmap *bitmap, const gfx_element *gfx0, co
 					}
 					else if (pri1==1 && ((priColAlphaPal0&0xff)==0 || ((pri0&0x3)!=0 && (pri0&0x3)!=1 && (pri0&0x3)!=2)))
 						destLine[x]=alpha_blend32(destLine[x], pal1[(priColAlphaPal1&0xff) + (gfx1->color_granularity * col1)]);
-					else if (pri1==2)// TOdo
+					else if (pri1==2) /* TOdo */
 						destLine[x]=alpha_blend32(destLine[x], pal1[(priColAlphaPal1&0xff) + (gfx1->color_granularity * col1)]);
-					else if (pri1==3)// TOdo
+					else if (pri1==3) /* TOdo */
 						destLine[x]=alpha_blend32(destLine[x], pal1[(priColAlphaPal1&0xff) + (gfx1->color_granularity * col1)]);
 				}
 				else
 				{
 					/*
-                        Non alpha rules:
-
-                        Pri 0 - Under sprite 0 pri 0, over all tilemaps
-                    */
+					 * Non alpha rules:
+					 *
+					 * Pri 0 - Under sprite 0 pri 0, over all tilemaps
+					 */
 					if (pri1==0 && ((priColAlphaPal0&0xff)==0 || ((pri0&0x3)!=0)))
 						destLine[x]=pal1[(priColAlphaPal1&0xff) + (gfx1->color_granularity * col1)];
-					else if (pri1==1) // todo
+					else if (pri1==1) /* todo */
 						destLine[x]=pal1[(priColAlphaPal1&0xff) + (gfx1->color_granularity * col1)];
-					else if (pri1==2) // todo
+					else if (pri1==2) /* todo */
 						destLine[x]=pal1[(priColAlphaPal1&0xff) + (gfx1->color_granularity * col1)];
-					else if (pri1==3) // todo
+					else if (pri1==3) /* todo */
 						destLine[x]=pal1[(priColAlphaPal1&0xff) + (gfx1->color_granularity * col1)];
 				}
 			}

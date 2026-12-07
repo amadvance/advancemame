@@ -1,7 +1,7 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
 /*
- *  Depth Charge sound routines
+ * Depth Charge sound routines
  */
 
 #include "driver.h"

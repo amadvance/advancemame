@@ -1,46 +1,39 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                      -= Billiard Academy Real Break =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-CPU    :    TMP68301
-
-Sound  :    YMZ280b + YM2413
-
-Chips  :    4L10F2467 (QFP160)
-            4L10F2468 (QFP160)
-            ACTEL A1010A
-            PST532 (system reset and battery backup switching)
-
-
----------------------------------------------------------------------------
-Year + Game                                 Board
----------------------------------------------------------------------------
-98  Pachinko Gindama Shoubu (Japan)         NM5050905-1
-98  Pachinko Gindama Shoubu DX (Japan)      NM522-1-9803
-98  Billiard Academy Real Break (Japan)     NM523-1-9805
-98  Billiard Academy Real Break (Europe)    MM600-1-9807
-98  Billiard Academy Real Break (Korea)     MM600-1-9807
----------------------------------------------------------------------------
-
-Notes:
-
-- To reach the (hidden?) test modes put a breakpoint at 9f80, go in service
-  mode and select "results" from the menu - this hits the breakpoint - then
-  set ($3,a2) to non zero.
-
-To Do:
-
-- Priorities (e.g during the intro, there are two black bands in the backround
-  that should obscure sprites).
-- Sometimes sprites are shrinked to end up overlapping the background image
-  in the tilemaps, but they are a few pixels off
-
-***************************************************************************/
+/*
+ *                       -= Billiard Academy Real Break =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * CPU    :    TMP68301
+ *
+ * Sound  :    YMZ280b + YM2413
+ *
+ * Chips  :    4L10F2467 (QFP160)
+ *             4L10F2468 (QFP160)
+ *             ACTEL A1010A
+ *             PST532 (system reset and battery backup switching)
+ *
+ * Year + Game                                 Board
+ * 98  Pachinko Gindama Shoubu (Japan)         NM5050905-1
+ * 98  Pachinko Gindama Shoubu DX (Japan)      NM522-1-9803
+ * 98  Billiard Academy Real Break (Japan)     NM523-1-9805
+ * 98  Billiard Academy Real Break (Europe)    MM600-1-9807
+ * 98  Billiard Academy Real Break (Korea)     MM600-1-9807
+ *
+ * Notes:
+ *
+ * - To reach the (hidden?) test modes put a breakpoint at 9f80, go in service
+ *   mode and select "results" from the menu - this hits the breakpoint - then
+ *   set ($3,a2) to non zero.
+ *
+ * To Do:
+ *
+ * - Priorities (e.g during the intro, there are two black bands in the backround
+ *   that should obscure sprites).
+ * - Sometimes sprites are shrinked to end up overlapping the background image
+ *   in the tilemaps, but they are a few pixels off
+ */
 
 #include "driver.h"
 #include "machine/tmp68301.h"
@@ -50,16 +43,18 @@ To Do:
 
 static UINT16 *realbrk_dsw_select;
 
-/* Read 4 ten bit dip switches */
+/**
+ * Read 4 ten bit dip switches
+ */
 static READ16_HANDLER( realbrk_dsw_r )
 {
 	UINT16 sel = ~realbrk_dsw_select[0];
-	if (sel & 0x01)	return	(readinputport(2) & 0x00ff) << 8;		// DSW1 low bits
-	if (sel & 0x02)	return	(readinputport(3) & 0x00ff) << 8;		// DSW2 low bits
-	if (sel & 0x04)	return	(readinputport(4) & 0x00ff) << 8;		// DSW3 low bits
-	if (sel & 0x08)	return	(readinputport(5) & 0x00ff) << 8;		// DSW4 low bits
+	if (sel & 0x01)	return	(readinputport(2) & 0x00ff) << 8;		/* DSW1 low bits */
+	if (sel & 0x02)	return	(readinputport(3) & 0x00ff) << 8;		/* DSW2 low bits */
+	if (sel & 0x04)	return	(readinputport(4) & 0x00ff) << 8;		/* DSW3 low bits */
+	if (sel & 0x08)	return	(readinputport(5) & 0x00ff) << 8;		/* DSW4 low bits */
 
-	if (sel & 0x10)	return	((readinputport(2) & 0x0300) << 0) |	// DSWs high 2 bits
+	if (sel & 0x10)	return	((readinputport(2) & 0x0300) << 0) |	/* DSWs high 2 bits */
 							((readinputport(3) & 0x0300) << 2) |
 							((readinputport(4) & 0x0300) << 4) |
 							((readinputport(5) & 0x0300) << 6) ;
@@ -94,14 +89,14 @@ static READ16_HANDLER( pkgnshdx_input_r )
 	{
 		case 0x00/2: return 0xffff;
 		case 0x02/2: return input_port_0_word_r(0,0);/*Service buttons*/
-		/*DSW,same handling as realbrk*/
+		/* DSW,same handling as realbrk */
 		case 0x04/2:
-			if (sel & 0x01)	return	(input_port_1_word_r(0,0) & 0x00ff) << 8;		// DSW1 low bits
-			if (sel & 0x02)	return	(input_port_2_word_r(0,0) & 0x00ff) << 8;		// DSW2 low bits
-			if (sel & 0x04)	return	(input_port_3_word_r(0,0) & 0x00ff) << 8;		// DSW3 low bits
-			if (sel & 0x08)	return	(input_port_4_word_r(0,0) & 0x00ff) << 8;		// DSW4 low bits
+			if (sel & 0x01)	return	(input_port_1_word_r(0,0) & 0x00ff) << 8;		/* DSW1 low bits */
+			if (sel & 0x02)	return	(input_port_2_word_r(0,0) & 0x00ff) << 8;		/* DSW2 low bits */
+			if (sel & 0x04)	return	(input_port_3_word_r(0,0) & 0x00ff) << 8;		/* DSW3 low bits */
+			if (sel & 0x08)	return	(input_port_4_word_r(0,0) & 0x00ff) << 8;		/* DSW4 low bits */
 
-			if (sel & 0x10)	return	((input_port_1_word_r(0,0) & 0x0300) << 0) |	// DSWs high 2 bits
+			if (sel & 0x10)	return	((input_port_1_word_r(0,0) & 0x0300) << 0) |	/* DSWs high 2 bits */
 									((input_port_2_word_r(0,0) & 0x0300) << 2) |
 									((input_port_3_word_r(0,0) & 0x0300) << 4) |
 									((input_port_4_word_r(0,0) & 0x0300) << 6) ;
@@ -123,8 +118,10 @@ static UINT16 *backup_ram;
 
 static READ16_HANDLER( backup_ram_r )
 {
-	/*TODO: understand the format & cmds of the backup-ram,maybe it's an
-            unemulated tmp68301 feature?*/
+	/*
+	 * TODO: understand the format & cmds of the backup-ram,maybe it's an
+	 *       unemulated tmp68301 feature?
+	 */
 	if(activecpu_get_previouspc() == 0x02c08e)
 		return 0xffff;
 	else
@@ -134,8 +131,10 @@ static READ16_HANDLER( backup_ram_r )
 
 static READ16_HANDLER( backup_ram_dx_r )
 {
-	/*TODO: understand the format & cmds of the backup-ram,maybe it's an
-            unemulated tmp68301 feature?*/
+	/*
+	 * TODO: understand the format & cmds of the backup-ram,maybe it's an
+	 *       unemulated tmp68301 feature?
+	 */
 	if(activecpu_get_previouspc() == 0x02f046)
 		return 0xffff;
 	else
@@ -147,75 +146,59 @@ static WRITE16_HANDLER( backup_ram_w )
 	COMBINE_DATA(&backup_ram[offset]);
 }
 
-/***************************************************************************
-
-                                Memory Maps
-
-***************************************************************************/
-
-/*Basic memory map for this HW*/
+/* Basic memory map for this HW */
 static ADDRESS_MAP_START( base_mem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_ROM							    			// ROM
-	AM_RANGE(0x200000, 0x203fff) AM_RAM                   AM_BASE(&spriteram16)	// Sprites
-	AM_RANGE(0x400000, 0x40ffff) AM_READWRITE(MRA16_RAM,paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x600000, 0x601fff) AM_READWRITE(MRA16_RAM,realbrk_vram_0_w) AM_BASE(&realbrk_vram_0	)	// Background   (0)
-	AM_RANGE(0x602000, 0x603fff) AM_READWRITE(MRA16_RAM,realbrk_vram_1_w) AM_BASE(&realbrk_vram_1	)	// Background   (1)
-	AM_RANGE(0x604000, 0x604fff) AM_READWRITE(MRA16_RAM,realbrk_vram_2_w) AM_BASE(&realbrk_vram_2	)	// Text         (2)
-	AM_RANGE(0x606000, 0x60600f) AM_READWRITE(MRA16_RAM,realbrk_vregs_w) AM_BASE(&realbrk_vregs 	)	// Scroll + Video Regs
-	AM_RANGE(0x605000, 0x61ffff) AM_RAM							               	//
-	AM_RANGE(0x800000, 0x800001) AM_WRITE(YMZ280B_register_0_msb_w			)	// YMZ280
-	AM_RANGE(0x800002, 0x800003) AM_READWRITE(YMZ280B_status_0_msb_r,YMZ280B_data_0_msb_w)	//
-	AM_RANGE(0xfe0000, 0xfeffff) AM_RAM						                 	// RAM
-	AM_RANGE(0xfffc00, 0xffffff) AM_READWRITE(MRA16_RAM,tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	// TMP68301 Registers
+	AM_RANGE(0x000000, 0x0fffff) AM_ROM							    			/* ROM */
+	AM_RANGE(0x200000, 0x203fff) AM_RAM                   AM_BASE(&spriteram16)	/* Sprites */
+	AM_RANGE(0x400000, 0x40ffff) AM_READWRITE(MRA16_RAM,paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x600000, 0x601fff) AM_READWRITE(MRA16_RAM,realbrk_vram_0_w) AM_BASE(&realbrk_vram_0	)	/* Background   (0) */
+	AM_RANGE(0x602000, 0x603fff) AM_READWRITE(MRA16_RAM,realbrk_vram_1_w) AM_BASE(&realbrk_vram_1	)	/* Background   (1) */
+	AM_RANGE(0x604000, 0x604fff) AM_READWRITE(MRA16_RAM,realbrk_vram_2_w) AM_BASE(&realbrk_vram_2	)	/* Text         (2) */
+	AM_RANGE(0x606000, 0x60600f) AM_READWRITE(MRA16_RAM,realbrk_vregs_w) AM_BASE(&realbrk_vregs 	)	/* Scroll + Video Regs */
+	AM_RANGE(0x605000, 0x61ffff) AM_RAM
+	AM_RANGE(0x800000, 0x800001) AM_WRITE(YMZ280B_register_0_msb_w			)	/* YMZ280 */
+	AM_RANGE(0x800002, 0x800003) AM_READWRITE(YMZ280B_status_0_msb_r,YMZ280B_data_0_msb_w)
+	AM_RANGE(0xfe0000, 0xfeffff) AM_RAM						                 	/* RAM */
+	AM_RANGE(0xfffc00, 0xffffff) AM_READWRITE(MRA16_RAM,tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	/* TMP68301 Registers */
 ADDRESS_MAP_END
 
-/*realbrk specific memory map*/
+/* realbrk specific memory map */
 static ADDRESS_MAP_START( realbrk_mem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x800008, 0x800009) AM_WRITE(YM2413_register_port_0_lsb_w		)	// YM2413
-	AM_RANGE(0x80000a, 0x80000b) AM_WRITE(YM2413_data_port_0_lsb_w			)	//
-	AM_RANGE(0xc00000, 0xc00001) AM_READ(input_port_0_word_r		)	// P1 & P2 (Inputs)
-	AM_RANGE(0xc00002, 0xc00003) AM_READ(input_port_1_word_r		)	// Coins
-	AM_RANGE(0xc00004, 0xc00005) AM_READWRITE(realbrk_dsw_r,MWA16_RAM) AM_BASE(&realbrk_dsw_select	)	// DSW select
-	AM_RANGE(0xff0000, 0xfffbff) AM_RAM											// RAM
-	AM_RANGE(0xfffd0a, 0xfffd0b) AM_WRITE(realbrk_flipscreen_w				)	// Hack! Parallel port data register
+	AM_RANGE(0x800008, 0x800009) AM_WRITE(YM2413_register_port_0_lsb_w		)	/* YM2413 */
+	AM_RANGE(0x80000a, 0x80000b) AM_WRITE(YM2413_data_port_0_lsb_w			)
+	AM_RANGE(0xc00000, 0xc00001) AM_READ(input_port_0_word_r		)	/* P1 & P2 (Inputs) */
+	AM_RANGE(0xc00002, 0xc00003) AM_READ(input_port_1_word_r		)	/* Coins */
+	AM_RANGE(0xc00004, 0xc00005) AM_READWRITE(realbrk_dsw_r,MWA16_RAM) AM_BASE(&realbrk_dsw_select	)	/* DSW select */
+	AM_RANGE(0xff0000, 0xfffbff) AM_RAM											/* RAM */
+	AM_RANGE(0xfffd0a, 0xfffd0b) AM_WRITE(realbrk_flipscreen_w				)	/* Hack! Parallel port data register */
 ADDRESS_MAP_END
 
-/*pkgnsh specific memory map*/
+/* pkgnsh specific memory map */
 static ADDRESS_MAP_START( pkgnsh_mem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x800008, 0x800009) AM_WRITE(YM2413_register_port_0_msb_w		)	// YM2413
-	AM_RANGE(0x80000a, 0x80000b) AM_WRITE(YM2413_data_port_0_msb_w			)	//
-	AM_RANGE(0xc00000, 0xc00013) AM_READ(pkgnsh_input_r		        )	// P1 & P2 (Inputs)
-	AM_RANGE(0xff0000, 0xfffbff) AM_READWRITE(backup_ram_r,backup_ram_w) AM_BASE(&backup_ram)	// RAM
+	AM_RANGE(0x800008, 0x800009) AM_WRITE(YM2413_register_port_0_msb_w		)	/* YM2413 */
+	AM_RANGE(0x80000a, 0x80000b) AM_WRITE(YM2413_data_port_0_msb_w			)
+	AM_RANGE(0xc00000, 0xc00013) AM_READ(pkgnsh_input_r		        )	/* P1 & P2 (Inputs) */
+	AM_RANGE(0xff0000, 0xfffbff) AM_READWRITE(backup_ram_r,backup_ram_w) AM_BASE(&backup_ram)	/* RAM */
 ADDRESS_MAP_END
 
-/*pkgnshdx specific memory map*/
+/* pkgnshdx specific memory map */
 static ADDRESS_MAP_START( pkgnshdx_mem, ADDRESS_SPACE_PROGRAM, 16)
-	AM_RANGE(0x800008, 0x800009) AM_WRITE(YM2413_register_port_0_lsb_w		)	// YM2413
-	AM_RANGE(0x80000a, 0x80000b) AM_WRITE(YM2413_data_port_0_lsb_w			)	//
-	AM_RANGE(0xc00000, 0xc00013) AM_READ(pkgnshdx_input_r		        )	// P1 & P2 (Inputs)
-	AM_RANGE(0xc00004, 0xc00005) AM_WRITE(MWA16_RAM) AM_BASE(&realbrk_dsw_select) // DSW select
-	AM_RANGE(0xff0000, 0xfffbff) AM_READWRITE(backup_ram_dx_r,backup_ram_w) AM_BASE(&backup_ram)	// RAM
+	AM_RANGE(0x800008, 0x800009) AM_WRITE(YM2413_register_port_0_lsb_w		)	/* YM2413 */
+	AM_RANGE(0x80000a, 0x80000b) AM_WRITE(YM2413_data_port_0_lsb_w			)
+	AM_RANGE(0xc00000, 0xc00013) AM_READ(pkgnshdx_input_r		        )	/* P1 & P2 (Inputs) */
+	AM_RANGE(0xc00004, 0xc00005) AM_WRITE(MWA16_RAM) AM_BASE(&realbrk_dsw_select) /* DSW select */
+	AM_RANGE(0xff0000, 0xfffbff) AM_READWRITE(backup_ram_dx_r,backup_ram_w) AM_BASE(&backup_ram)	/* RAM */
 ADDRESS_MAP_END
-
-/***************************************************************************
-
-                                Input Ports
-
-***************************************************************************/
-
-/***************************************************************************
-                        Billiard Academy Real Break
-***************************************************************************/
 
 INPUT_PORTS_START( realbrk )
-	PORT_START	// IN0 - $c00000.w
+	PORT_START	/* IN0 - $c00000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNUSED )	// BUTTON3 in test mode
+	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNUSED )	/* BUTTON3 in test mode */
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_START2 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -223,10 +206,10 @@ INPUT_PORTS_START( realbrk )
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNUSED )	// BUTTON3 in test mode
+	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNUSED )	/* BUTTON3 in test mode */
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_START1 ) PORT_PLAYER(1)
 
-	PORT_START	// IN1 - $c00002.w
+	PORT_START	/* IN1 - $c00002.w */
 	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW,  IPT_COIN1 )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW,  IPT_COIN2 )
@@ -234,10 +217,10 @@ INPUT_PORTS_START( realbrk )
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW,  IPT_SERVICE ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1)
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT(  0x4000, IP_ACTIVE_HIGH, IPT_UNKNOWN )	// the vblank routine wants these 2 bits high
+	PORT_BIT(  0x4000, IP_ACTIVE_HIGH, IPT_UNKNOWN )	/* the vblank routine wants these 2 bits high */
 	PORT_BIT(  0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
-	PORT_START	// IN2 - $c00004.w (DSW1)
+	PORT_START	/* IN2 - $c00004.w (DSW1) */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( 4C_1C ) )
@@ -267,7 +250,7 @@ INPUT_PORTS_START( realbrk )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_SERVICE( 0x0200, IP_ACTIVE_LOW )
 
-	PORT_START	// IN3 - $c00004.w (DSW2)
+	PORT_START	/* IN3 - $c00004.w (DSW2) */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Lives ) )
 	PORT_DIPSETTING(      0x0000, "4" )
 	PORT_DIPSETTING(      0x0001, "5" )
@@ -296,15 +279,15 @@ INPUT_PORTS_START( realbrk )
 	PORT_DIPSETTING(      0x0200, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN4 - $c00004.w (DSW3) - Unused
+	PORT_START	/* IN4 - $c00004.w (DSW3) - Unused */
 	PORT_BIT(  0xffff, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 
-	PORT_START	// IN5 - $c00004.w (DSW4) - Unused
+	PORT_START	/* IN5 - $c00004.w (DSW4) - Unused */
 	PORT_BIT(  0xffff, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( pkgnsh )
-	PORT_START	// IN0 - $c00002.w
+	PORT_START	/* IN0 - $c00002.w */
 	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW,  IPT_COIN1 )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW,  IPT_COIN2 )
@@ -312,7 +295,7 @@ INPUT_PORTS_START( pkgnsh )
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW,  IPT_SERVICE ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1)
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT(  0x4000, IP_ACTIVE_HIGH, IPT_UNKNOWN )	// the vblank routine wants these 2 bits high
+	PORT_BIT(  0x4000, IP_ACTIVE_HIGH, IPT_UNKNOWN )	/* the vblank routine wants these 2 bits high */
 	PORT_BIT(  0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START
@@ -343,7 +326,7 @@ INPUT_PORTS_START( pkgnsh )
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START	// IN3 - $c00004.w (DSW2)
+	PORT_START	/* IN3 - $c00004.w (DSW2) */
 	PORT_BIT(     0x00ff, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_DIPNAME( 0x0100, 0x0100, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
@@ -388,14 +371,14 @@ INPUT_PORTS_START( pkgnsh )
 
 	PORT_START
 	PORT_BIT(     0x00ff, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT(     0xff00, 0x0000, IPT_PADDLE ) PORT_PLAYER(1) PORT_MINMAX(0,0x64) PORT_SENSITIVITY(15) PORT_KEYDELTA(15) PORT_CENTERDELTA(0) //PORT_CODE_DEC(KEYCODE_N) PORT_CODE_INC(KEYCODE_M)
+	PORT_BIT(     0xff00, 0x0000, IPT_PADDLE ) PORT_PLAYER(1) PORT_MINMAX(0,0x64) PORT_SENSITIVITY(15) PORT_KEYDELTA(15) PORT_CENTERDELTA(0) /* PORT_CODE_DEC(KEYCODE_N) PORT_CODE_INC(KEYCODE_M) */
 
 	PORT_START
 	PORT_BIT(     0x00ff, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT(     0x0100, IP_ACTIVE_LOW, IPT_START1 ) PORT_PLAYER(1)
 	PORT_BIT(     0x0200, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT(     0x0400, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) //F/F
-	PORT_BIT(     0x0800, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) //Stop
+	PORT_BIT(     0x0400, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) /* F/F */
+	PORT_BIT(     0x0800, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) /* Stop */
 	PORT_BIT(     0xf000, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START
@@ -406,13 +389,13 @@ INPUT_PORTS_START( pkgnsh )
 	PORT_BIT(     0x00ff, IP_ACTIVE_LOW, IPT_UNUSED )/*There's the Pay Out SW here IIRC*/
 	PORT_BIT(     0x0100, IP_ACTIVE_LOW, IPT_START2 ) PORT_PLAYER(2)
 	PORT_BIT(     0x0200, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT(     0x0400, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) //F/F
-	PORT_BIT(     0x0800, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) //Stop
+	PORT_BIT(     0x0400, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) /* F/F */
+	PORT_BIT(     0x0800, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) /* Stop */
 	PORT_BIT(     0xf000, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( pkgnshdx )
-	PORT_START	// IN0 - $c00002.w
+	PORT_START	/* IN0 - $c00002.w */
 	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW,  IPT_COIN1 )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW,  IPT_COIN2 )
@@ -420,10 +403,10 @@ INPUT_PORTS_START( pkgnshdx )
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW,  IPT_SERVICE ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1)
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x2000, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT(  0x4000, IP_ACTIVE_HIGH, IPT_UNKNOWN )	// the vblank routine wants these 2 bits high
+	PORT_BIT(  0x4000, IP_ACTIVE_HIGH, IPT_UNKNOWN )	/* the vblank routine wants these 2 bits high */
 	PORT_BIT(  0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
-	PORT_START // IN1
+	PORT_START /* IN1 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -455,7 +438,7 @@ INPUT_PORTS_START( pkgnshdx )
 	PORT_DIPSETTING(      0x0200, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START //IN2
+	PORT_START /* IN2 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -487,7 +470,7 @@ INPUT_PORTS_START( pkgnshdx )
 	PORT_DIPSETTING(      0x0200, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START //IN3
+	PORT_START /* IN3 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -519,7 +502,7 @@ INPUT_PORTS_START( pkgnshdx )
 	PORT_DIPSETTING(      0x0200, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START //IN4
+	PORT_START /* IN4 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -551,40 +534,34 @@ INPUT_PORTS_START( pkgnshdx )
 	PORT_DIPSETTING(      0x0200, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
-	PORT_START //IN5
+	PORT_START /* IN5 */
 	PORT_BIT(     0x0001, IP_ACTIVE_LOW, IPT_START1 ) PORT_PLAYER(1)
-	PORT_DIPNAME( 0x0002, 0x0002, "Pay-Out SW" )//Not a real DIP-Switch
+	PORT_DIPNAME( 0x0002, 0x0002, "Pay-Out SW" ) /* Not a real DIP-Switch */
 	PORT_DIPSETTING(      0x0002, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_BIT(     0x0004, IP_ACTIVE_LOW, IPT_UNUSED ) //F/F
-	PORT_BIT(     0x0008, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) //Stop
+	PORT_BIT(     0x0004, IP_ACTIVE_LOW, IPT_UNUSED ) /* F/F */
+	PORT_BIT(     0x0008, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) /* Stop */
 	PORT_BIT(     0x0010, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT(     0x0020, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_DIPNAME( 0x0040, 0x0040, "Analize SW" )//Not a real DIP-Switch
+	PORT_DIPNAME( 0x0040, 0x0040, "Analize SW" ) /* Not a real DIP-Switch */
 	PORT_DIPSETTING(      0x0040, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_BIT(     0x0080, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT(     0xff00, 0x0000, IPT_PADDLE ) PORT_PLAYER(1) PORT_MINMAX(0,0x64) PORT_SENSITIVITY(15) PORT_KEYDELTA(15) PORT_CENTERDELTA(0) PORT_CODE_DEC(KEYCODE_N) PORT_CODE_INC(KEYCODE_M)
 
-	PORT_START //IN6
+	PORT_START /* IN6 */
 	PORT_BIT(     0x0001, IP_ACTIVE_LOW, IPT_START2 ) PORT_PLAYER(2)
-	PORT_BIT(	  0x0002, IP_ACTIVE_LOW, IPT_UNUSED ) //Again Pay-Out SW in test mode,but it doesn't work,maybe it is for Player-2?
-	PORT_BIT(     0x0004, IP_ACTIVE_LOW, IPT_UNUSED ) //F/F
-	PORT_BIT(     0x0008, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) //Stop
+	PORT_BIT(	  0x0002, IP_ACTIVE_LOW, IPT_UNUSED ) /* Again Pay-Out SW in test mode,but it doesn't work,maybe it is for Player-2? */
+	PORT_BIT(     0x0004, IP_ACTIVE_LOW, IPT_UNUSED ) /* F/F */
+	PORT_BIT(     0x0008, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) /* Stop */
 	PORT_BIT(     0x0010, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT(     0x0020, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_DIPNAME( 0x0040, 0x0040, "Mem Clear SW" )//Not a real DIP-Switch
+	PORT_DIPNAME( 0x0040, 0x0040, "Mem Clear SW" ) /* Not a real DIP-Switch */
 	PORT_DIPSETTING(      0x0040, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_BIT(     0x0080, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT(     0xff00, 0x0000, IPT_PADDLE ) PORT_PLAYER(2) PORT_MINMAX(0,0x64) PORT_SENSITIVITY(15) PORT_KEYDELTA(15) PORT_CENTERDELTA(0) PORT_CODE_DEC(KEYCODE_N) PORT_CODE_INC(KEYCODE_M)
 INPUT_PORTS_END
-
-/***************************************************************************
-
-                            Graphics Layouts
-
-***************************************************************************/
 
 static const gfx_layout layout_8x8x4 =
 {
@@ -621,23 +598,13 @@ static const gfx_layout layout_16x16x8 =
 
 static const gfx_decode realbrk_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x8,		0, 0x80		},	// [0] Backgrounds
-	{ REGION_GFX2, 0, &layout_8x8x4,		0, 0x800	},	// [1] Text
-	{ REGION_GFX3, 0, &layout_16x16x8,		0, 0x80		},	// [2] Sprites (256 colors)
-	{ REGION_GFX4, 0, &layout_16x16x4,		0, 0x800	},	// [3] Sprites (16 colors)
+	{ REGION_GFX1, 0, &layout_16x16x8,		0, 0x80		},	/* [0] Backgrounds */
+	{ REGION_GFX2, 0, &layout_8x8x4,		0, 0x800	},	/* [1] Text */
+	{ REGION_GFX3, 0, &layout_16x16x8,		0, 0x80		},	/* [2] Sprites (256 colors) */
+	{ REGION_GFX4, 0, &layout_16x16x4,		0, 0x800	},	/* [3] Sprites (16 colors) */
 	{ -1 }
 };
 
-
-/***************************************************************************
-
-                                Machine Drivers
-
-***************************************************************************/
-
-/***************************************************************************
-                        Billiard Academy Real Break
-***************************************************************************/
 
 static struct YMZ280Binterface realbrk_ymz280b_intf =
 {
@@ -703,96 +670,85 @@ static MACHINE_DRIVER_START( pkgnshdx )
 	MDRV_CPU_PROGRAM_MAP(base_mem,pkgnshdx_mem)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-                                ROMs Loading
-
-***************************************************************************/
-
-/***************************************************************************
-
-Pachinko Gindama Shoubu
-Nakanihon Inc. / Dynax, 1998
-
-PCB Layout
-----------
-
-NM5050905-1
-|----------------------------------------------------------------------|
-| TA8201 75074 YM2413          |-----|     |------------------------|  |
-|   PST532A  3V_BATT 32.768kHz |68301|  CN2|------------------------|  |
-|        75074  M6242B         |     |     TC55257   YMZ280B           |
-|  YAC513      3.579545MHz     |-----|     TC55257             TC55257 |
-|                              |--------|                              |
-|                              |ACTEL   |                      TC55257 |
-|                              |A1010B  |                              |
-|                              |(PLCC68)|                      TC55257 |
-|                              |--------|                              |
-|J         TC55257                                             TC55257 |
-|A                                                                     |
-|M         TC55257                                                     |
-|M                                  M548262                            |
-|A                                  M548262         32.000MHz          |
-|                                               TC55257                |
-|                                  |---------|             |---------| |
-|    DSW1(10)                      |NIKANIHON|  TC55257    |NIKANIHON| |
-|                                  |4L10F2468|             |4L10F2467| |
-|    DSW2(10)     TC55257          |         |             |         | |
-|                                  |(QFP160) |             |(QFP160) | |
-|                 TC55257          |---------|             |---------| |
-|   CN6                                    |------------------------|  |
-|   CN7              33.8688MHz         CN3|------------------------|  |
-|----------------------------------------------------------------------|
-Notes:
-              *: unpopulated 32 pin sockets
-         PST532: IC for system reset and battery backup switching
-        DIPSW's: Each have 10 switches.
-        CN2/CN3: ROM daughterboard connectors
-        CN6/CN7: Connectors for player 3 & 4 controls
-        TC55257: 32K x8 SRAM
-        M548262: 256K x8 fastpage VRAM
-
-  Vertical Sync: 60Hz
-    Horiz. Sync: 15.81kHz
-    68301 clock: 16.000MHz (32 / 2)
-  YMZ280B clock: 16.9344MHz (33.8688 / 2)
-   YM2413 clock: 3.579545MHz
-OKI M6242 clock: 32.768kHz
-
-
-ROM Daughterboard
------------------
-
-NS5050905-2
-|----------------------------------------|
-|            |------------------------|  |
-|         CN1|------------------------|  |
-|                                        |
-|  50505.1K     50507.1F    50510.1C     |
-|     50506.1H      50508.1E    50511.1B |
-|                                        |
-|              PAL   50509.2D    50512.2A|
-|                                        |
-|              PAL                       |
-|                                        |
-|                                        |
-|50503.3L          *    *    *    *      |
-|      50504.3K                          |
-|                                        |
-|                                        |
-|                                        |
-|                                        |
-|50501.4L          *    *    *    *      |
-|      50502.4K                          |
-|                                        |
-|                                        |
-|            |------------------------|  |
-|         CN2|------------------------|  |
-|----------------------------------------|
-Notes:
-      *: Unpopulated 32pin sockets
-
-***************************************************************************/
+/*
+ * Pachinko Gindama Shoubu
+ * Nakanihon Inc. / Dynax, 1998
+ *
+ * PCB Layout
+ *
+ * NM5050905-1
+ * |----------------------------------------------------------------------|
+ * | TA8201 75074 YM2413          |-----|     |------------------------|  |
+ * |   PST532A  3V_BATT 32.768kHz |68301|  CN2|------------------------|  |
+ * |        75074  M6242B         |     |     TC55257   YMZ280B           |
+ * |  YAC513      3.579545MHz     |-----|     TC55257             TC55257 |
+ * |                              |--------|                              |
+ * |                              |ACTEL   |                      TC55257 |
+ * |                              |A1010B  |                              |
+ * |                              |(PLCC68)|                      TC55257 |
+ * |                              |--------|                              |
+ * |J         TC55257                                             TC55257 |
+ * |A                                                                     |
+ * |M         TC55257                                                     |
+ * |M                                  M548262                            |
+ * |A                                  M548262         32.000MHz          |
+ * |                                               TC55257                |
+ * |                                  |---------|             |---------| |
+ * |    DSW1(10)                      |NIKANIHON|  TC55257    |NIKANIHON| |
+ * |                                  |4L10F2468|             |4L10F2467| |
+ * |    DSW2(10)     TC55257          |         |             |         | |
+ * |                                  |(QFP160) |             |(QFP160) | |
+ * |                 TC55257          |---------|             |---------| |
+ * |   CN6                                    |------------------------|  |
+ * |   CN7              33.8688MHz         CN3|------------------------|  |
+ * |----------------------------------------------------------------------|
+ * Notes:
+ *               *: unpopulated 32 pin sockets
+ *          PST532: IC for system reset and battery backup switching
+ *         DIPSW's: Each have 10 switches.
+ *         CN2/CN3: ROM daughterboard connectors
+ *         CN6/CN7: Connectors for player 3 & 4 controls
+ *         TC55257: 32K x8 SRAM
+ *         M548262: 256K x8 fastpage VRAM
+ *
+ *   Vertical Sync: 60Hz
+ *     Horiz. Sync: 15.81kHz
+ *     68301 clock: 16.000MHz (32 / 2)
+ *   YMZ280B clock: 16.9344MHz (33.8688 / 2)
+ *    YM2413 clock: 3.579545MHz
+ * OKI M6242 clock: 32.768kHz
+ *
+ * ROM Daughterboard
+ *
+ * NS5050905-2
+ * |----------------------------------------|
+ * |            |------------------------|  |
+ * |         CN1|------------------------|  |
+ * |                                        |
+ * |  50505.1K     50507.1F    50510.1C     |
+ * |     50506.1H      50508.1E    50511.1B |
+ * |                                        |
+ * |              PAL   50509.2D    50512.2A|
+ * |                                        |
+ * |              PAL                       |
+ * |                                        |
+ * |                                        |
+ * |50503.3L          *    *    *    *      |
+ * |      50504.3K                          |
+ * |                                        |
+ * |                                        |
+ * |                                        |
+ * |                                        |
+ * |50501.4L          *    *    *    *      |
+ * |      50502.4K                          |
+ * |                                        |
+ * |                                        |
+ * |            |------------------------|  |
+ * |         CN2|------------------------|  |
+ * |----------------------------------------|
+ * Notes:
+ *       *: Unpopulated 32pin sockets
+ */
 
 ROM_START( pkgnsh )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* TMP68301 Code */
@@ -808,8 +764,8 @@ ROM_START( pkgnsh )
 	ROM_LOAD16_BYTE( "50511.1b", 0x000000, 0x020000, CRC(3da9af01) SHA1(21313fd5c8cf7ccb72c85422dbddfceedab2542f) )
 
 	ROM_REGION( 0xc00000, REGION_GFX3, ROMREGION_DISPOSE )	/* Sprites (256 colors) */
-	ROM_LOAD32_WORD( "50502.4k", 0x0000000, 0x400000, CRC(f7c04779) SHA1(fcbc2d166d405d0fe2a4ca67950fe6ec060b9fc1) ) // same as 52206.9f on dx
-	ROM_LOAD32_WORD( "50504.3k", 0x0000002, 0x400000, CRC(8e872be5) SHA1(0568a70ca640624f665b8b92ca5e9239b13ed116) ) // same as 52208.9d on dx
+	ROM_LOAD32_WORD( "50502.4k", 0x0000000, 0x400000, CRC(f7c04779) SHA1(fcbc2d166d405d0fe2a4ca67950fe6ec060b9fc1) ) /* same as 52206.9f on dx */
+	ROM_LOAD32_WORD( "50504.3k", 0x0000002, 0x400000, CRC(8e872be5) SHA1(0568a70ca640624f665b8b92ca5e9239b13ed116) ) /* same as 52208.9d on dx */
 	ROM_LOAD32_WORD( "50501.4l", 0x0800000, 0x200000, CRC(ca31e1ad) SHA1(7508547de5617f6091fc46f6eb1b45673419c483) )
 	ROM_LOAD32_WORD( "50503.3l", 0x0800002, 0x200000, CRC(80b5e8d0) SHA1(27359affaa84c7cb4dfc019bbfeae0f384602faa) )
 
@@ -820,60 +776,57 @@ ROM_START( pkgnsh )
 	ROM_LOAD( "50507.1f", 0x080000, 0x080000, CRC(34a003a1) SHA1(f3fa4de1f75e8fa18a8431a8c2ce495aa47989b9) )
 ROM_END
 
-/***************************************************************************
-
-Pachinko Gindama Shoubu DX
-Nakanihon Inc. / Dynax, 1998
-
-PCB Layout
-----------
-
-NM522-1-9803
-|----------------------------------------------------------------------|
-||-----|              |--------|                                       |
-||68301| 52202B       |ACTEL   | M548262   YMZ280B          52204      |
-||     | 52201B       |TPC1010 | M548262   32.768kHz 52203  52205      |
-||-----|              |(PLCC68)|           M6242B   3V_BATT            |
-|                     |--------||---------|  PST532A      |---------|  |
-|            TC55257 33.8688MHz |NIKANIHON|               |NIKANIHON|  |
-|            TC55257            |4L10F2468|    32.000MHz  |4L10F2467|  |
-|2            TC55257           |         |               |         |  |
-|8            TC55257           |(QFP160) |               |(QFP160) |  |
-|W                              |---------| PAL           |---------|  |
-|A                           LC3664     52206     52208     52210      |
-|Y      VOL1                 LC3664          52207     52209     52211 |
-|       VOL2                     LC3664                                |
-| TA7252      3404               LC3664                                |
-|     3404                                                             |
-|  YAC516  YM2413        TC55257                                       |
-|            3.579545MHz TC55257                                       |
-| DSW2(10) DSW1(10)                                                    |
-| DSW3(10) DSW4(10)             *    *    *    *    *    *    *    *   |
-|                        TC55257                                       |
-| CN3                    TC55257                                       |
-| CN4                                                                  |
-|----------------------------------------------------------------------|
-
-Notes:
-              *: unpopulated 32 pin sockets
-         PST532: IC for system reset and battery backup switching
-        DIPSW's: Each have 10 switches.
-      VOL1/VOL2: Separate volume levels for sound and voice
-        CN3/CN4: Connectors for player 3 & 4 controls
-        TC55257: 32K x8 SRAM
-         LC3664: 8K x8 SRAM
-        M548262: 256K x8 fastpage VRAM
-          28WAY: Edge connector is JAMMA backwards (GND is pin 28,27; +5V is pins 26,25 etc)
-                 and with RBG locations moved (i.e. not standard JAMMA)
-
-  Vertical Sync: 60Hz
-    Horiz. Sync: 15.81kHz
-    68301 clock: 16.000MHz (32 / 2)
-  YMZ280B clock: 16.9344MHz (33.8688 / 2)
-   YM2413 clock: 3.579545MHz
-OKI M6242 clock: 32.768kHz
-
-***************************************************************************/
+/*
+ * Pachinko Gindama Shoubu DX
+ * Nakanihon Inc. / Dynax, 1998
+ *
+ * PCB Layout
+ *
+ * NM522-1-9803
+ * |----------------------------------------------------------------------|
+ * ||-----|              |--------|                                       |
+ * ||68301| 52202B       |ACTEL   | M548262   YMZ280B          52204      |
+ * ||     | 52201B       |TPC1010 | M548262   32.768kHz 52203  52205      |
+ * ||-----|              |(PLCC68)|           M6242B   3V_BATT            |
+ * |                     |--------||---------|  PST532A      |---------|  |
+ * |            TC55257 33.8688MHz |NIKANIHON|               |NIKANIHON|  |
+ * |            TC55257            |4L10F2468|    32.000MHz  |4L10F2467|  |
+ * |2            TC55257           |         |               |         |  |
+ * |8            TC55257           |(QFP160) |               |(QFP160) |  |
+ * |W                              |---------| PAL           |---------|  |
+ * |A                           LC3664     52206     52208     52210      |
+ * |Y      VOL1                 LC3664          52207     52209     52211 |
+ * |       VOL2                     LC3664                                |
+ * | TA7252      3404               LC3664                                |
+ * |     3404                                                             |
+ * |  YAC516  YM2413        TC55257                                       |
+ * |            3.579545MHz TC55257                                       |
+ * | DSW2(10) DSW1(10)                                                    |
+ * | DSW3(10) DSW4(10)             *    *    *    *    *    *    *    *   |
+ * |                        TC55257                                       |
+ * | CN3                    TC55257                                       |
+ * | CN4                                                                  |
+ * |----------------------------------------------------------------------|
+ *
+ * Notes:
+ *               *: unpopulated 32 pin sockets
+ *          PST532: IC for system reset and battery backup switching
+ *         DIPSW's: Each have 10 switches.
+ *       VOL1/VOL2: Separate volume levels for sound and voice
+ *         CN3/CN4: Connectors for player 3 & 4 controls
+ *         TC55257: 32K x8 SRAM
+ *          LC3664: 8K x8 SRAM
+ *         M548262: 256K x8 fastpage VRAM
+ *           28WAY: Edge connector is JAMMA backwards (GND is pin 28,27; +5V is pins 26,25 etc)
+ *                  and with RBG locations moved (i.e. not standard JAMMA)
+ *
+ *   Vertical Sync: 60Hz
+ *     Horiz. Sync: 15.81kHz
+ *     68301 clock: 16.000MHz (32 / 2)
+ *   YMZ280B clock: 16.9344MHz (33.8688 / 2)
+ *    YM2413 clock: 3.579545MHz
+ * OKI M6242 clock: 32.768kHz
+ */
 
 ROM_START( pkgnshdx )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* TMP68301 Code */
@@ -900,52 +853,46 @@ ROM_START( pkgnshdx )
 	ROM_LOAD( "52203.2e", 0x000000, 0x100000, CRC(342a193d) SHA1(1e75ec7ac48dcc8396a0fa6db14f2661c28f671c) )
 ROM_END
 
-/***************************************************************************
-
-                        Billiard Academy Real Break
-
-Dynax, 1998
-
-PCB Layout
-----------
-
-
-NM523-1-9805
-------------------------------------------------------------------------
-|                                                                      |
-|  68301-16    52302    ACTEL    M548262   YMZ280B     *    52304      |
-|              52301    A1010A   M548262             52303  52305      |
-|                             33.8688MHz                               |
-|                      TC55257               PST532A   %               |
-|                      TC55257   4L10F2468                4L10F2467    |
-|                      TC55257   (QFP160)      32.000MHz  (QFP160)     |
-| J                    TC55257                                         |
-| A                                     PAL                            |
-| M                                                                    |
-| M                              LH5160 52306     52308     52310      |
-| A     VOL1                     LH5160      52307     52309     52311 |
-|       VOL2                     LH5160                                |
-|                                LH5160                                |
-|                                                                      |
-|          YM2413                TC55257                               |
-|                    3.579MHz    TC55257  *  52312  *    *    *    *   |
-|                                                                      |
-|   YAC516                                                             |
-|                             TC55257  TC55257                         |
-|   DSW2(10) DSW1(10)         TC55257  TC55257                         |
-|                                                                      |
-------------------------------------------------------------------------
-
-Notes:
-            *: unpopulated 42 pin sockets.
-            %: unpopulated position for coin battery.
-       PST532: IC for system reset and battery backup switching
-      DIPSW's: Each have 10 switches.
-    VOL1/VOL2: Separate volume levels for sound and voice
-Vertical Sync: 60Hz
-  Horiz. Sync: 15.81kHz
-
-***************************************************************************/
+/*
+ *                         Billiard Academy Real Break
+ *
+ * Dynax, 1998
+ *
+ * PCB Layout
+ *
+ * NM523-1-9805
+ * |                                                                      |
+ * |  68301-16    52302    ACTEL    M548262   YMZ280B     *    52304      |
+ * |              52301    A1010A   M548262             52303  52305      |
+ * |                             33.8688MHz                               |
+ * |                      TC55257               PST532A   %               |
+ * |                      TC55257   4L10F2468                4L10F2467    |
+ * |                      TC55257   (QFP160)      32.000MHz  (QFP160)     |
+ * | J                    TC55257                                         |
+ * | A                                     PAL                            |
+ * | M                                                                    |
+ * | M                              LH5160 52306     52308     52310      |
+ * | A     VOL1                     LH5160      52307     52309     52311 |
+ * |       VOL2                     LH5160                                |
+ * |                                LH5160                                |
+ * |                                                                      |
+ * |          YM2413                TC55257                               |
+ * |                    3.579MHz    TC55257  *  52312  *    *    *    *   |
+ * |                                                                      |
+ * |   YAC516                                                             |
+ * |                             TC55257  TC55257                         |
+ * |   DSW2(10) DSW1(10)         TC55257  TC55257                         |
+ * |                                                                      |
+ *
+ * Notes:
+ *             *: unpopulated 42 pin sockets.
+ *             %: unpopulated position for coin battery.
+ *        PST532: IC for system reset and battery backup switching
+ *       DIPSW's: Each have 10 switches.
+ *     VOL1/VOL2: Separate volume levels for sound and voice
+ * Vertical Sync: 60Hz
+ *   Horiz. Sync: 15.81kHz
+ */
 
 ROM_START( realbrk )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* TMP68301 Code */
@@ -957,8 +904,8 @@ ROM_START( realbrk )
 	ROM_LOAD32_WORD( "52311.9a", 0x0000002, 0x400000, CRC(136a93a4) SHA1(b4bd46ba6c2b367aaf362f67d8be4757f1160864) )
 
 	ROM_REGION( 0x40000, REGION_GFX2, ROMREGION_DISPOSE )	/* Text Layer */
-	ROM_LOAD16_BYTE( "52305.1a", 0x000000, 0x020000, CRC(56546fb4) SHA1(5e4dc1665ca96bf24b89d92c24f5ff8420cb465e) )	// 1xxxxxxxxxxxxxxxx = 0xFF
-	ROM_LOAD16_BYTE( "52304.1b", 0x000001, 0x020000, CRC(b22b0aac) SHA1(8c62e19071a4031d0dcad621cce0ba550702659b) )	// 1xxxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD16_BYTE( "52305.1a", 0x000000, 0x020000, CRC(56546fb4) SHA1(5e4dc1665ca96bf24b89d92c24f5ff8420cb465e) )	/* 1xxxxxxxxxxxxxxxx = 0xFF */
+	ROM_LOAD16_BYTE( "52304.1b", 0x000001, 0x020000, CRC(b22b0aac) SHA1(8c62e19071a4031d0dcad621cce0ba550702659b) )	/* 1xxxxxxxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0xc00000, REGION_GFX3, ROMREGION_DISPOSE )	/* Sprites (256 colors) */
 	ROM_LOAD32_WORD( "52306.9f",   0x0000000, 0x400000, CRC(5ff0f666) SHA1(e3f1d9dc84fbef73af37cefd90bdf87a35f59e0e) )
@@ -983,8 +930,8 @@ ROM_START( realbrkj )
 	ROM_LOAD32_WORD( "52311.9a", 0x0000002, 0x400000, CRC(136a93a4) SHA1(b4bd46ba6c2b367aaf362f67d8be4757f1160864) )
 
 	ROM_REGION( 0x40000, REGION_GFX2, ROMREGION_DISPOSE )	/* Text Layer */
-	ROM_LOAD16_BYTE( "52305.1a", 0x000000, 0x020000, CRC(56546fb4) SHA1(5e4dc1665ca96bf24b89d92c24f5ff8420cb465e) )	// 1xxxxxxxxxxxxxxxx = 0xFF
-	ROM_LOAD16_BYTE( "52304.1b", 0x000001, 0x020000, CRC(b22b0aac) SHA1(8c62e19071a4031d0dcad621cce0ba550702659b) )	// 1xxxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD16_BYTE( "52305.1a", 0x000000, 0x020000, CRC(56546fb4) SHA1(5e4dc1665ca96bf24b89d92c24f5ff8420cb465e) )	/* 1xxxxxxxxxxxxxxxx = 0xFF */
+	ROM_LOAD16_BYTE( "52304.1b", 0x000001, 0x020000, CRC(b22b0aac) SHA1(8c62e19071a4031d0dcad621cce0ba550702659b) )	/* 1xxxxxxxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0xc00000, REGION_GFX3, ROMREGION_DISPOSE )	/* Sprites (256 colors) */
 	ROM_LOAD32_WORD( "52306.9f", 0x0000000, 0x400000, CRC(5ff0f666) SHA1(e3f1d9dc84fbef73af37cefd90bdf87a35f59e0e) )
@@ -1011,8 +958,8 @@ ROM_START( realbrkk )
 
 	ROM_REGION( 0x40000, REGION_GFX2, ROMREGION_DISPOSE )	/* Text Layer */
 	ROM_LOAD16_BYTE( "600k_05", 0x000000, 0x020000, CRC(4de1d95e) SHA1(093d6d229b0e43e35f84a8d1bd707ccd1452fa91
-) )	// 1xxxxxxxxxxxxxxxx = 0xFF
-	ROM_LOAD16_BYTE( "600k_04", 0x000001, 0x020000, CRC(70f2cf3d) SHA1(214550b1a838243fadf5c6b8ba6cbecef2031985) )	// 1xxxxxxxxxxxxxxxx = 0xFF
+) )	/* 1xxxxxxxxxxxxxxxx = 0xFF */
+	ROM_LOAD16_BYTE( "600k_04", 0x000001, 0x020000, CRC(70f2cf3d) SHA1(214550b1a838243fadf5c6b8ba6cbecef2031985) )	/* 1xxxxxxxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0xc00000, REGION_GFX3, ROMREGION_DISPOSE )	/* Sprites (256 colors) */
 	ROM_LOAD32_WORD( "52306.9f",   0x0000000, 0x400000, CRC(5ff0f666) SHA1(e3f1d9dc84fbef73af37cefd90bdf87a35f59e0e) )

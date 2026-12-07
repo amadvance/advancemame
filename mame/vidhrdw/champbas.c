@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Jarek Parchanski, Nicola Salmoria, hap
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -14,27 +10,25 @@ static int gfxbank;
 
 static tilemap *bg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Pac Man has a 16 bytes palette PROM and a 128 bytes color lookup table PROM.
-
-  Pengo has a 32 bytes palette PROM and a 256 bytes color lookup table PROM
-  (actually that's 512 bytes, but the high address bit is grounded).
-
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Pac Man has a 16 bytes palette PROM and a 128 bytes color lookup table PROM.
+ *
+ * Pengo has a 32 bytes palette PROM and a 256 bytes color lookup table PROM
+ * (actually that's 512 bytes, but the high address bit is grounded).
+ *
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( champbas )
 {
 	int i;

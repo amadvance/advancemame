@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Luca Elia, MetalliC, Andrea Mazzoleni, zanac
-/***************************************************************************
-
-	Cave CV1000 blitter (Altera Cyclone EP1C12 FPGA)
-
-	Optimized with 16-bit VRAM, row-based uploads, exact fixed-point
-	arithmetic and SSE2/NEON vector blitters.
-
-***************************************************************************/
+/*
+ * Cave CV1000 blitter (Altera Cyclone EP1C12 FPGA)
+ *
+ * Optimized with 16-bit VRAM, row-based uploads, exact fixed-point
+ * arithmetic and SSE2/NEON vector blitters.
+ */
 
 #include <string.h>
 #include "driver.h"
@@ -53,12 +51,12 @@ static UINT32 blit_delay_ns;
 static UINT16 blit_idle_op_bytes;
 static mame_timer *blit_timer;
 
-/***************************************************************************
-	SIMD: 8 pixels at a time with SSE2 (x86) or NEON (ARM), the same
-	results as the tables: T(a, b) = (a * b) / 31 is mulhi(a * b, 2115)
-	for every a * b up to 31 * 63, TR(a, b) = T(a ^ 31, b) and
-	A(a, b) = min(a + b, 31).
-***************************************************************************/
+/*
+ * SIMD: 8 pixels at a time with SSE2 (x86) or NEON (ARM), the same
+ * results as the tables: T(a, b) = (a * b) / 31 is mulhi(a * b, 2115)
+ * for every a * b up to 31 * 63, TR(a, b) = T(a ^ 31, b) and
+ * A(a, b) = min(a + b, 31).
+ */
 
 #if defined(__SSE2__) || defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
 #include <emmintrin.h>
@@ -107,7 +105,9 @@ typedef uint16x8_t v16;
 #define VA(a, b)			V_MIN(V_ADD((a), (b)), v_1f)
 #endif
 
-/* Exact fixed-point arithmetic for fast multiplication architectures */
+/**
+ * Exact fixed-point arithmetic for fast multiplication architectures
+ */
 static inline int C_T(int a, int b)
 {
 	int v = (a * b * 2115) >> 16;
@@ -135,8 +135,10 @@ static inline int C_A(int a, int b)
 
 typedef void (*blitfunction)(BLIT_PARAMS);
 
-/* s = source, d = destination, c = clr0; the modes are constants,
-   the compiler keeps only the code of one */
+/*
+ * s = source, d = destination, c = clr0; the modes are constants,
+ * the compiler keeps only the code of one
+ */
 #define BLEND_G(SMODE, DMODE, T, TR, A, SA, DA)															\
 	if (SMODE == 0)																						\
 	{																									\
@@ -200,8 +202,10 @@ typedef void (*blitfunction)(BLIT_PARAMS);
 			BLEND_DEST_G(DMODE, T, TR, A, DA)															\
 	}
 
-/* the destination part shared by the modes with a clr0; mode 2 uses the
-   red of clr0 for the three guns, as MAME does */
+/*
+ * the destination part shared by the modes with a clr0; mode 2 uses the
+ * red of clr0 for the three guns, as MAME does
+ */
 #define BLEND_DEST_G(DMODE, T, TR, A, DA)																\
 	if (DMODE == 1)																						\
 	{																									\
@@ -246,8 +250,10 @@ typedef void (*blitfunction)(BLIT_PARAMS);
 #endif
 
 #if CV1K_SIMD
-/* 8 pixels of a row, as the pixel loop of DEFINE_BLIT does them one by one;
-   s_alpha, d_alpha and the tints are vectors here */
+/*
+ * 8 pixels of a row, as the pixel loop of DEFINE_BLIT does them one by one;
+ * s_alpha, d_alpha and the tints are vectors here
+ */
 #define VPIXELS(TINT, TRANSPARENT, BLENDED, SMODE, DMODE, SIMPLE)										\
 	{																									\
 		const v16 pen = V_LOAD(gfx2);																	\
@@ -281,9 +287,11 @@ typedef void (*blitfunction)(BLIT_PARAMS);
 		V_STORE(bmp, out);																				\
 	}
 
-/* the vector loop of a row: not with flip x, nor when the destination is
-   1 to 7 pixels after the source on the same row (a pixel written would be
-   read again as source in the same 8) */
+/*
+ * the vector loop of a row: not with flip x, nor when the destination is
+ * 1 to 7 pixels after the source on the same row (a pixel written would be
+ * read again as source in the same 8)
+ */
 #define VROW(FLIPX, TINT, TRANSPARENT, BLENDED, SMODE, DMODE, SIMPLE)									\
 	if (!FLIPX && use_simd && count >= 8)																\
 	{																									\
@@ -447,10 +455,6 @@ DEFINE_BLIT(draw_sprite_f0_ti0_tr0_simple, 0, 0, 0, 0, 0, 0, 1)
 DEFINE_BLIT(draw_sprite_f1_ti0_tr1_simple, 1, 0, 1, 0, 0, 0, 1)
 DEFINE_BLIT(draw_sprite_f1_ti0_tr0_simple, 1, 0, 0, 0, 0, 0, 1)
 
-/***************************************************************************
-	blit list
-***************************************************************************/
-
 INLINE UINT16 read_next_word(offs_t *addr)
 {
 	UINT16 data = m_use_ram[((*addr & m_main_rammask) >> 1) ^ NATIVE_ENDIAN_VALUE_LE_BE(1, 0)];
@@ -491,7 +495,9 @@ static void idle_blitter(UINT8 operation_size_bytes)
 	}
 }
 
-/* the number of VRAM rows (32 x 32 pixels) a draw touches */
+/**
+ * The number of VRAM rows (32 x 32 pixels) a draw touches
+ */
 static UINT16 calculate_vram_accesses(UINT16 start_x, UINT16 start_y, UINT16 dimx, UINT16 dimy)
 {
 	int x_rows = 0;
@@ -513,7 +519,9 @@ static UINT16 calculate_vram_accesses(UINT16 start_x, UINT16 start_y, UINT16 dim
 	return num_vram_rows;
 }
 
-/* upload: the timing (gfx_upload_shadow_copy of MAME) */
+/**
+ * Upload: the timing (gfx_upload_shadow_copy of MAME)
+ */
 static void gfx_upload_timing(UINT32 *addr)
 {
 	const UINT32 chunk_offset = (*addr - (m_gfx_addr & 0x1fffffff)) & (OPERATION_CHUNK_SIZE_BYTES - 1);
@@ -573,7 +581,9 @@ static void gfx_upload(UINT32 *addr)
 	}
 }
 
-/* draw: the timing (gfx_draw_shadow_copy of MAME) */
+/**
+ * Draw: the timing (gfx_draw_shadow_copy of MAME)
+ */
 static void gfx_draw_timing(UINT32 *addr)
 {
 	UINT16 src_x_start, src_y_start, dst_x_start, dst_y_start, src_dimx, src_dimy;
@@ -724,7 +734,9 @@ static void gfx_draw(UINT32 *addr)
 #undef DRAW_PARAMS
 }
 
-/* the timing pass (gfx_create_shadow_copy of MAME) */
+/**
+ * The timing pass (gfx_create_shadow_copy of MAME)
+ */
 static void gfx_create_timing(void)
 {
 	UINT32 addr = m_gfx_addr & 0x1fffffff;
@@ -801,10 +813,6 @@ static void blit_done(int param)
 	m_blitter_busy = 0;
 }
 
-/***************************************************************************
-	registers
-***************************************************************************/
-
 static READ32_HANDLER(blitter_r)
 {
 	sh3_update_access_cycles(0xb8000000 + offset * 4, 0);
@@ -864,10 +872,6 @@ WRITE32_HANDLER(cv1k_blitter_w)
 {
 	blitter_w(offset, data, mem_mask);
 }
-
-/***************************************************************************
-	video initialization & update
-***************************************************************************/
 
 void cv1k_video_init(UINT32 *ram, int size)
 {
@@ -931,8 +935,10 @@ VIDEO_UPDATE(cv1k)
 			d = &dst[x];
 			s = &src[srcx];
 			x += count;
-			/* the bitmap is the native xRGB 555 of the VRAM, without the
-			   transparency bit of the blitter */
+			/*
+			 * the bitmap is the native xRGB 555 of the VRAM, without the
+			 * transparency bit of the blitter
+			 */
 #if CV1K_SIMD
 			{
 				const v16 v_7fff = V_SET(0x7fff);

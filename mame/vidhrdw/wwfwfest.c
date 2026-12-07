@@ -1,12 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, David Haywood
-/*******************************************************************************
- WWF Wrestlefest (C) 1991 Technos Japan  (vidhrdw/wwfwfest.c)
-********************************************************************************
- driver by David Haywood
-
- see (drivers/wwfwfest.c) for more notes
-*******************************************************************************/
+/*
+ * WWF Wrestlefest (C) 1991 Technos Japan  (vidhrdw/wwfwfest.c)
+ * driver by David Haywood
+ *
+ * see (drivers/wwfwfest.c) for more notes
+ */
 
 #include "driver.h"
 #include "includes/wwfwfest.h"
@@ -17,12 +16,10 @@ int wwfwfest_bg0_scrollx, wwfwfest_bg0_scrolly, wwfwfest_bg1_scrollx, wwfwfest_b
 UINT16 *wwfwfest_fg0_videoram, *wwfwfest_bg0_videoram, *wwfwfest_bg1_videoram;
 static int sprite_xoff, bg0_dx, bg1_dx[2];
 
-/*******************************************************************************
- Write Handlers
-********************************************************************************
- for writes to Video Ram
-*******************************************************************************/
-
+/**
+ * Write Handlers
+ * for writes to Video Ram
+ */
 WRITE16_HANDLER( wwfwfest_fg0_videoram_w )
 {
 	int oldword = wwfwfest_fg0_videoram[offset];
@@ -56,26 +53,25 @@ WRITE16_HANDLER( wwfwfest_bg1_videoram_w )
 		tilemap_mark_tile_dirty(bg1_tilemap,offset);
 }
 
-/*******************************************************************************
- Tilemap Related Functions
-*******************************************************************************/
 static void get_fg0_tile_info(int tile_index)
 {
-	/*- FG0 RAM Format -**
-
-      4 bytes per tile
-
-      ---- ----  tttt tttt  ---- ----  ???? TTTT
-
-      C = Colour Bank (0-15)
-      T = Tile Number (0 - 4095)
-
-      other bits unknown / unused
-
-      basically the same as WWF Superstar's FG0 Ram but
-      more of it and the used bytes the other way around
-
-    **- End of Comments -*/
+	/*
+	 * - FG0 RAM Format -**
+	 *
+	 *   4 bytes per tile
+	 *
+	 *   ---- ----  tttt tttt  ---- ----  ???? TTTT
+	 *
+	 *   C = Colour Bank (0-15)
+	 *   T = Tile Number (0 - 4095)
+	 *
+	 *   other bits unknown / unused
+	 *
+	 *   basically the same as WWF Superstar's FG0 Ram but
+	 *   more of it and the used bytes the other way around
+	 *
+	 * **- End of Comments -
+	 */
 
 	UINT16 *tilebase;
 	int tileno;
@@ -92,20 +88,22 @@ static void get_fg0_tile_info(int tile_index)
 
 static void get_bg0_tile_info(int tile_index)
 {
-	/*- BG0 RAM Format -**
-
-      4 bytes per tile
-
-      ---- ----  fF-- CCCC  ---- TTTT tttt tttt
-
-      C = Colour Bank (0-15)
-      T = Tile Number (0 - 4095)
-      f = Flip Y
-      F = Flip X
-
-      other bits unknown / unused
-
-    **- End of Comments -*/
+	/*
+	 * - BG0 RAM Format -**
+	 *
+	 *   4 bytes per tile
+	 *
+	 *   ---- ----  fF-- CCCC  ---- TTTT tttt tttt
+	 *
+	 *   C = Colour Bank (0-15)
+	 *   T = Tile Number (0 - 4095)
+	 *   f = Flip Y
+	 *   F = Flip X
+	 *
+	 *   other bits unknown / unused
+	 *
+	 * **- End of Comments -
+	 */
 
 	UINT16 *tilebase;
 	int tileno,colbank;
@@ -122,16 +120,18 @@ static void get_bg0_tile_info(int tile_index)
 
 static void get_bg1_tile_info(int tile_index)
 {
-	/*- BG1 RAM Format -**
-
-      2 bytes per tile
-
-      CCCC TTTT tttt tttt
-
-      C = Colour Bank (0-15)
-      T = Tile Number (0 - 4095)
-
-    **- End of Comments -*/
+	/*
+	 * - BG1 RAM Format -**
+	 *
+	 *   2 bytes per tile
+	 *
+	 *   CCCC TTTT tttt tttt
+	 *
+	 *   C = Colour Bank (0-15)
+	 *   T = Tile Number (0 - 4095)
+	 *
+	 * **- End of Comments -
+	 */
 
 	UINT16 *tilebase;
 	int tileno;
@@ -146,33 +146,33 @@ static void get_bg1_tile_info(int tile_index)
 			0);
 }
 
-/*******************************************************************************
- Sprite Related Functions
-********************************************************************************
- sprite drawing could probably be improved a bit
-*******************************************************************************/
-
+/**
+ * Sprite Related Functions
+ * sprite drawing could probably be improved a bit
+ */
 static void wwfwfest_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
-	/*- SPR RAM Format -**
-
-      16 bytes per sprite
-
-      ---- ----  yyyy yyyy  ---- ----  lllF fXYE  ---- ----  nnnn nnnn  ---- ----  NNNN NNNN
-      ---- ----  ---- CCCC  ---- ----  xxxx xxxx  ---- ----  ---- ----  ---- ----  ---- ----
-
-      Yy = sprite Y Position
-      Xx = sprite X Position
-      C  = colour bank
-      f  = flip Y
-      F  = flip X
-      l  = chain sprite
-      E  = sprite enable
-      Nn = Sprite Number
-
-      other bits unused
-
-    **- End of Comments -*/
+	/*
+	 * - SPR RAM Format -**
+	 *
+	 *   16 bytes per sprite
+	 *
+	 *   ---- ----  yyyy yyyy  ---- ----  lllF fXYE  ---- ----  nnnn nnnn  ---- ----  NNNN NNNN
+	 *   ---- ----  ---- CCCC  ---- ----  xxxx xxxx  ---- ----  ---- ----  ---- ----  ---- ----
+	 *
+	 *   Yy = sprite Y Position
+	 *   Xx = sprite X Position
+	 *   C  = colour bank
+	 *   f  = flip Y
+	 *   F  = flip X
+	 *   l  = chain sprite
+	 *   E  = sprite enable
+	 *   Nn = Sprite Number
+	 *
+	 *   other bits unused
+	 *
+	 * **- End of Comments -
+	 */
 
 	const gfx_element *gfx = Machine->gfx[1];
 	UINT16 *source = buffered_spriteram16;
@@ -225,12 +225,10 @@ static void wwfwfest_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 	}
 }
 
-/*******************************************************************************
- Video Start and Refresh Functions
-********************************************************************************
- Draw Order / Priority seems to affect where the scroll values are used also.
-*******************************************************************************/
-
+/**
+ * Video Start and Refresh Functions
+ * Draw Order / Priority seems to affect where the scroll values are used also.
+ */
 VIDEO_START( wwfwfest )
 {
 	fg0_tilemap = tilemap_create(get_fg0_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT, 8, 8,64,32);

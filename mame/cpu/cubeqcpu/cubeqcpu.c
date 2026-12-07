@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/* Cube Quest AM2901-based sound, rotation and line processors. */
+/*
+ * Cube Quest AM2901-based sound, rotation and line processors.
+ */
 
 #include "driver.h"
 #include "debugger.h"
@@ -1415,7 +1417,9 @@ static offs_t lin_dasm(char *buffer, offs_t pc)
 	return 8 | DASMFLAG_SUPPORTED;
 }
 #endif
-/* Keep each engine in a distinct scheduler family; contexts are keyed by the core-file string. */
+/**
+ * Keep each engine in a distinct scheduler family; contexts are keyed by the core-file string.
+ */
 static void snd_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
 	memset(&snd, 0, sizeof(snd));

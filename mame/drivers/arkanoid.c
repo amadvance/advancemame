@@ -1,51 +1,46 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver,Stephane Humbert
-/***************************************************************************
-
-    Arkanoid driver (Preliminary)
-
-
-    Japanese version support cocktail mode (DSW #7), the others don't.
-
-    Here are the versions we have:
-
-    arkanoid    World version, probably an earlier revision
-    arknoidu    USA version, probably a later revision; There has been code
-                inserted, NOT patched, so I don't think it's a bootleg
-                The 68705 code for this one was not available; I made it up from
-                the World version changing the level data pointer table.
-    arknoiuo    USA version, probably an earlier revision
-                ROM a75-10.bin should be identical to the real World one.
-                (It only differs in the country byte from A75-11.ROM)
-                This version works fine with the real MCU ROM
-    arkatour    Tournament version
-                The 68705 code for this one was not available; I made it up from
-                the World version changing the level data pointer table.
-    arknoidj    Japanese version with level selector.
-                The 68705 code for this one was not available; I made it up from
-                the World version changing the level data pointer table.
-    arkbl2      Bootleg of the early Japanese version.
-                The only difference is that the warning text has been replaced
-                by "WAIT"
-                ROM E2.6F should be identical to the real Japanese one.
-                (It only differs in the country byte from A75-11.ROM)
-                This version works fine with the real MCU ROM
-    arkatayt    Another bootleg of the early Japanese one, more heavily modified
-    arkblock    Another bootleg of the early Japanese one, more heavily modified
-    arkbloc2    Another bootleg
-    arkbl3      Another bootleg of the early Japanese one, more heavily modified
-    paddle2     Another bootleg of the early Japanese one, more heavily modified
-    arkangc     Game Corporation bootleg with level selector
-
-
-    Most if not all Arkanoid sets have a bug in their game code. It occurs on the
-    final level where the player has to dodge falling objects. The bug resides in
-    the collision detection routine which sometimes reads from unmapped addresses
-    above $F000. For these addresses it is vital to read zero values, or else the
-    player will die for no reason.
-
-
-***************************************************************************/
+/*
+ * Arkanoid driver (Preliminary)
+ *
+ * Japanese version support cocktail mode (DSW #7), the others don't.
+ *
+ * Here are the versions we have:
+ *
+ * arkanoid    World version, probably an earlier revision
+ * arknoidu    USA version, probably a later revision; There has been code
+ *             inserted, NOT patched, so I don't think it's a bootleg
+ *             The 68705 code for this one was not available; I made it up from
+ *             the World version changing the level data pointer table.
+ * arknoiuo    USA version, probably an earlier revision
+ *             ROM a75-10.bin should be identical to the real World one.
+ *             (It only differs in the country byte from A75-11.ROM)
+ *             This version works fine with the real MCU ROM
+ * arkatour    Tournament version
+ *             The 68705 code for this one was not available; I made it up from
+ *             the World version changing the level data pointer table.
+ * arknoidj    Japanese version with level selector.
+ *             The 68705 code for this one was not available; I made it up from
+ *             the World version changing the level data pointer table.
+ * arkbl2      Bootleg of the early Japanese version.
+ *             The only difference is that the warning text has been replaced
+ *             by "WAIT"
+ *             ROM E2.6F should be identical to the real Japanese one.
+ *             (It only differs in the country byte from A75-11.ROM)
+ *             This version works fine with the real MCU ROM
+ * arkatayt    Another bootleg of the early Japanese one, more heavily modified
+ * arkblock    Another bootleg of the early Japanese one, more heavily modified
+ * arkbloc2    Another bootleg
+ * arkbl3      Another bootleg of the early Japanese one, more heavily modified
+ * paddle2     Another bootleg of the early Japanese one, more heavily modified
+ * arkangc     Game Corporation bootleg with level selector
+ *
+ * Most if not all Arkanoid sets have a bug in their game code. It occurs on the
+ * final level where the player has to dodge falling objects. The bug resides in
+ * the collision detection routine which sometimes reads from unmapped addresses
+ * above $F000. For these addresses it is vital to read zero values, or else the
+ * player will die for no reason.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -199,9 +194,9 @@ INPUT_PORTS_START( arkanoid )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_6C ) )
 INPUT_PORTS_END
 
-/* These are the input ports of the real Japanese ROM set                        */
-/* 'Block' uses the these ones as well. The Tayto bootleg is different           */
-/*  in coinage and # of lives.                                                   */
+/* These are the input ports of the real Japanese ROM set */
+/* 'Block' uses the these ones as well. The Tayto bootleg is different */
+/* in coinage and # of lives. */
 
 INPUT_PORTS_START( arknoidj )
 	ARKNOI_IN0
@@ -241,8 +236,10 @@ static INPUT_PORTS_START( akgcdx )
 	PORT_DIPSETTING(    0x00, "Faster" )
 INPUT_PORTS_END
 
-/* Is the same as arkanoij, but the Coinage,
-  Lives and Bonus_Life dips are different */
+/*
+ * Is the same as arkanoij, but the Coinage,
+ * Lives and Bonus_Life dips are different
+ */
 INPUT_PORTS_START( arkatayt )
 	ARKNOI_IN0
 	ARKNOI_IN1
@@ -394,7 +391,7 @@ static const gfx_layout charlayout =
 static const gfx_decode gfxdecodeinfo[] =
 {
 	{ REGION_GFX1, 0, &charlayout,  0, 64 },
-	// sprites use the same characters above, but are 16x8
+	/* sprites use the same characters above, but are 16x8 */
 	{ -1 }
 };
 
@@ -409,8 +406,8 @@ static struct AY8910interface ay8910_interface =
 /* Machine Drivers */
 
 static MACHINE_DRIVER_START( arkanoid )
-	// basic machine hardware
-	MDRV_CPU_ADD_TAG("main", Z80, 6000000)	// 6 MHz ???
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG("main", Z80, 6000000)	/* 6 MHz ??? */
 	MDRV_CPU_PROGRAM_MAP(arkanoid_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
@@ -419,12 +416,12 @@ static MACHINE_DRIVER_START( arkanoid )
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-	MDRV_INTERLEAVE(100)					// 100 CPU slices per second to synchronize between the MCU and the main CPU
+	MDRV_INTERLEAVE(100)					/* 100 CPU slices per second to synchronize between the MCU and the main CPU */
 
 	MDRV_MACHINE_START(arkanoid)
 	MDRV_MACHINE_RESET(arkanoid)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
@@ -435,7 +432,7 @@ static MACHINE_DRIVER_START( arkanoid )
 	MDRV_VIDEO_START(arkanoid)
 	MDRV_VIDEO_UPDATE(arkanoid)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD_TAG("aysnd", AY8910, 1500000)
@@ -446,7 +443,7 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START( bootleg )
 	MDRV_IMPORT_FROM(arkanoid)
 
-	// basic machine hardware
+	/* basic machine hardware */
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(bootleg_map, 0)
 
@@ -459,8 +456,10 @@ static struct AY8910interface brixian_ay8910_interface =
 	input_port_1_r
 };
 
-/* Cruisin 5 multiplexes the sprites during the frame, so the screen is drawn
-   scanline by scanline and the interrupt is raised at the end of the vblank */
+/*
+ * Cruisin 5 multiplexes the sprites during the frame, so the screen is drawn
+ * scanline by scanline and the interrupt is raised at the end of the vblank
+ */
 static mame_timer *cruisin5_timer;
 
 static void cruisin5_scanline(int scanline)
@@ -754,7 +753,7 @@ ROM_END
 ROM_START( tetrsark )
 	ROM_REGION( 0x18000, REGION_CPU1, 0 )		/* 64k for code + 32k for banked ROM */
 	ROM_LOAD( "ic17.1",      0x00000, 0x8000, CRC(1a505eda) SHA1(92f171a12cf0c326d29c244514718df04b998426) )
-	ROM_LOAD( "ic16.2",      0x08000, 0x8000, CRC(157bc4df) SHA1(b2c704148e7e3ca61ab51308ee0d66ea1088bff3) ) // it doens't care if this is here??
+	ROM_LOAD( "ic16.2",      0x08000, 0x8000, CRC(157bc4df) SHA1(b2c704148e7e3ca61ab51308ee0d66ea1088bff3) ) /* it doens't care if this is here?? */
 
 	ROM_REGION( 0x18000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "ic64.3",      0x00000, 0x8000, CRC(c3e9b290) SHA1(6e99520606c654e531dbeb9a598cfbb443c24dff) )
@@ -841,8 +840,9 @@ static DRIVER_INIT( akgcdx )
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xd008, 0xd008, 0, 0, akgcdx_paddle_r);
 }
 
-/* Driver Initialization */
-
+/**
+ * Driver Initialization
+ */
 static DRIVER_INIT( brixian )
 {
 	memcpy(brixian_ram + 0x600, memory_region(REGION_USER1), 0x200);
@@ -871,9 +871,7 @@ static DRIVER_INIT( tetrsark )
 
 /* Game Drivers */
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1986, arkanoid, 0,        arkanoid, arkanoid, 0,       ROT90, "Taito Corporation Japan", "Arkanoid (World, older)", GAME_SUPPORTS_SAVE )
 GAME( 1986, arkanoidu, arkanoid, arkanoid, arkanoid, 0,       ROT90, "Taito America Corporation (Romstar license)", "Arkanoid (US, newer)", GAME_SUPPORTS_SAVE )
@@ -891,8 +889,6 @@ GAME( 19??, tetrsark, 0,        bootleg,  tetrsark, tetrsark,ROT0,  "D.R. Korea"
 GAME( 2023, cruisin5, 0,        cruisin5,  cruisin5, 0,       ROT90, "Abyss", "Cruisin 5: Cruise Back", GAME_SUPPORTS_SAVE )
 GAME( 1993, brixian,  0,        brixian,  brixian,  brixian, ROT0, "Cheil Computer System", "Brixian", GAME_SUPPORTS_SAVE )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2000, akgcdx, arkanoid, bootleg, akgcdx, akgcdx, ROT90, "hack", "Arkanoid Deluxe (Game Corporation)", 0 )

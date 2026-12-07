@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/***************************************************************************
-
-       commodore vc1541 floppy disk drive
-
-***************************************************************************/
+/*
+ * commodore vc1541 floppy disk drive
+ */
 #include "machine/6522via.h"
 #include "driver.h"
 
 #ifdef PET_TEST_CODE
 /* test with preliminary VC1541 emulation */
 #define VC1541
-/*#define CPU_SYNC */
+/* #define CPU_SYNC */
 #endif
 
 

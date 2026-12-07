@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-Konami Battlantis Hardware
-
-Supports:
- GX765 - Rack 'em Up/The Hustler (c) 1987 Konami
- GX777 - Battlantis (c) 1987 Konami
-
-Preliminary driver by: Manuel Abadia <manu@teleline.es>
-
-***************************************************************************/
+/*
+ * Konami Battlantis Hardware
+ *
+ * Supports:
+ *  GX765 - Rack 'em Up/The Hustler (c) 1987 Konami
+ *  GX777 - Battlantis (c) 1987 Konami
+ *
+ * Preliminary driver by: Manuel Abadia <manu@teleline.es>
+ */
 
 #include "driver.h"
 #include "cpu/hd6309/hd6309.h"
@@ -96,12 +94,6 @@ static ADDRESS_MAP_START( battlnts_writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc001, 0xc001) AM_WRITE(YM3812_write_port_1_w)		/* YM3812 (chip 2) */
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-    Input Ports
-
-***************************************************************************/
-
 INPUT_PORTS_START( battlnts )
 	PORT_START	/* DSW #1 */
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_A ) )
@@ -137,7 +129,7 @@ INPUT_PORTS_START( battlnts )
 	PORT_DIPSETTING(	0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(	0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(	0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START	/* DSW #2 */
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -234,7 +226,7 @@ INPUT_PORTS_START( thehustj )
 	PORT_DIPSETTING(	0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(	0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(	0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START	/* DSW #2 */
 	PORT_DIPNAME( 0x03, 0x02, "Balls" )
@@ -328,12 +320,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/***************************************************************************
-
-    Machine Driver
-
-***************************************************************************/
-
 static MACHINE_DRIVER_START( battlnts )
 
 	/* basic machine hardware */
@@ -368,12 +354,6 @@ static MACHINE_DRIVER_START( battlnts )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
 
 ROM_START( battlnts )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 ) /* code + banked roms */
@@ -451,11 +431,11 @@ ROM_START( thehustj )
 ROM_END
 
 
-/*
-    This recursive function doesn't use additional memory
-    (it could be easily converted into an iterative one).
-    It's called shuffle because it mimics the shuffling of a deck of cards.
-*/
+/**
+ * This recursive function doesn't use additional memory
+ * (it could be easily converted into an iterative one).
+ * It's called shuffle because it mimics the shuffling of a deck of cards.
+ */
 static void shuffle(UINT8 *buf,int len)
 {
 	int i;

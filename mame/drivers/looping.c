@@ -1,64 +1,57 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
 /*
-To Do:
-- get sound working
-- map and test any remaining input ports
-
-Looping
-(C)1981 Venture Line
-
-    Main CPU
-        TMS9995
-
-    COP420 Microcontroller
-        manages CPU communnication?
-
-    Sound CPU
-        TMS9980
-        AY-3-8910
-        TMS5220 (SPEECH)
-
----------------------------------------------------------------
-
-Sky Bumper
-(C)1982 Venture Line
-
-    This is a ROM swap for Looping.  There are two 6116's on
-    the CPU board, where there is only one on Looping.
-
----------------------------------------------------------------
-
-Super Tank
-(C)19?? Venture Line
-
-Runs on simpler hardware; not yet emulated.
-
-===============================================================
-
-LOOPING CHIP PLACEMENT
-
-THERE ARE AT LEAST TWO VERSIONS OF THIS GAME
-VERSION NUMBERS FOR THIS PURPOSE ARE CHOSEN AT RANDOM
-
-IC NAME   POSITION   BOARD  TYPE   IC NAME  POSITION  TYPE
-VER-1                         VER-2
----------------------------------------------------------------
-LOS-2-7   13A        I/O    2532    SAME    13A       2532
-LOS-1-1-2 11A         "      "      SAME    11A        "
-LOS-3-1   13C         "      "      I-O-V2  13C        "
-
-VLI1      2A         ROM    2764    VLI-7-1 2A         "
-VLI3      5A          "      "      VLI-7-2 4A         "
-VLI9-5    8A          "      "      VLI-4-3 5A         "
-L056-6    9A          "      "      VLI-8-4 7A         "
-                      "             LO56-5  8A         "
-                      "             LO56-6  9A         "
-                      "             VLI-8-7 10A        "
-                  ON RIBBON CABLE   18S030  11B             color prom?
-                     REAR BD      LOG.1-9-3 6A        2716  tiles
-                                  LOG.3     8A         "    tiles
-*/
+ * To Do:
+ * - get sound working
+ * - map and test any remaining input ports
+ *
+ * Looping
+ * (C)1981 Venture Line
+ *
+ *     Main CPU
+ *         TMS9995
+ *
+ *     COP420 Microcontroller
+ *         manages CPU communnication?
+ *
+ *     Sound CPU
+ *         TMS9980
+ *         AY-3-8910
+ *         TMS5220 (SPEECH)
+ *
+ * Sky Bumper
+ * (C)1982 Venture Line
+ *
+ *     This is a ROM swap for Looping.  There are two 6116's on
+ *     the CPU board, where there is only one on Looping.
+ *
+ * Super Tank
+ * (C)19?? Venture Line
+ *
+ * Runs on simpler hardware; not yet emulated.
+ *
+ * LOOPING CHIP PLACEMENT
+ *
+ * THERE ARE AT LEAST TWO VERSIONS OF THIS GAME
+ * VERSION NUMBERS FOR THIS PURPOSE ARE CHOSEN AT RANDOM
+ *
+ * IC NAME   POSITION   BOARD  TYPE   IC NAME  POSITION  TYPE
+ * VER-1                         VER-2
+ * LOS-2-7   13A        I/O    2532    SAME    13A       2532
+ * LOS-1-1-2 11A         "      "      SAME    11A        "
+ * LOS-3-1   13C         "      "      I-O-V2  13C        "
+ *
+ * VLI1      2A         ROM    2764    VLI-7-1 2A         "
+ * VLI3      5A          "      "      VLI-7-2 4A         "
+ * VLI9-5    8A          "      "      VLI-4-3 5A         "
+ * L056-6    9A          "      "      VLI-8-4 7A         "
+ *                       "             LO56-5  8A         "
+ *                       "             LO56-6  9A         "
+ *                       "             VLI-8-7 10A        "
+ *                   ON RIBBON CABLE   18S030  11B             color prom?
+ *                      REAR BD      LOG.1-9-3 6A        2716  tiles
+ *                                   LOG.3     8A         "    tiles
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -219,8 +212,6 @@ INTERRUPT_GEN( looping_interrupt )
 	cpunum_set_input_line(0, 0, ASSERT_LINE);
 }
 
-/****** sound *******/
-
 WRITE8_HANDLER( looping_soundlatch_w )
 {
 	soundlatch_w(offset, data);
@@ -245,8 +236,10 @@ void looping_spcint(int state)
 
 WRITE8_HANDLER( looping_sound_sw )
 {
-	/* this can be improved by adding the missing
-       signals for decay etc. (see schematics) */
+	/*
+	 * this can be improved by adding the missing
+	 * signals for decay etc. (see schematics)
+	 */
 	static int r[8];
 	r[offset]=data^1;
 	DAC_data_w(0, ((r[1]<<7) + (r[2]<<6))*r[6]);
@@ -256,7 +249,7 @@ static ADDRESS_MAP_START( looping_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x9000, 0x93ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x9800, 0x983f) AM_READ(MRA8_RAM)
-/*  AM_RANGE(0x9000, 0x9fff) AM_READ(MRA8_RAM) videoram is write only? */
+/* AM_RANGE(0x9000, 0x9fff) AM_READ(MRA8_RAM) videoram is write only? */
 	AM_RANGE(0xe000, 0xefff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xf800, 0xf800) AM_READ(input_port_0_r)	/* inp */
 	AM_RANGE(0xf801, 0xf801) AM_READ(input_port_1_r)
@@ -353,7 +346,7 @@ static MACHINE_DRIVER_START( looping )
 	MDRV_CPU_IO_MAP(0,looping_writeport)
 	MDRV_CPU_VBLANK_INT(looping_interrupt,1)
 
-	MDRV_CPU_ADD(TMS9980, 2000000) // ?
+	MDRV_CPU_ADD(TMS9980, 2000000) /* ? */
 	MDRV_CPU_PROGRAM_MAP(looping_io_readmem,looping_io_writemem)
 	MDRV_CPU_IO_MAP(0,looping_io_writeport)
 
@@ -424,7 +417,7 @@ LOOPIN1
 	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x0e, DEF_STR( 1C_7C ) )
 	PORT_DIPSETTING(    0x00, "1 Coin/10 Credits" )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )		// Check code at 0x2c00
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )		/* Check code at 0x2c00 */
 	PORT_DIPSETTING(	0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(	0x10, DEF_STR( Yes ) )
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Lives ) )
@@ -454,14 +447,14 @@ LOOPIN1
 	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x0e, DEF_STR( 1C_7C ) )
 	PORT_DIPSETTING(    0x00, "1 Coin/10 Credits" )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )		// Check code at 0x2c00
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )		/* Check code at 0x2c00 */
 	PORT_DIPSETTING(	0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(	0x10, DEF_STR( Yes ) )
 	PORT_DIPNAME( 0x60, 0x40, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x40, "3" )
 	PORT_DIPSETTING(    0x60, "5" )
 	PORT_DIPSETTING(    0x00, "Infinite (Cheat)")
-//  PORT_DIPSETTING(    0x20, "Infinite (Cheat)")
+/* PORT_DIPSETTING(    0x20, "Infinite (Cheat)") */
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
@@ -610,7 +603,7 @@ DRIVER_INIT( looping ){
 	}
 }
 
-/*          rom       parent    machine   inp       init */
+/* rom       parent    machine   inp       init */
 GAME( 1982, looping,   0,        looping, looping, looping, ROT90, "Video Games GmbH", "Looping (Europe)", 0 )
 GAME( 1982, loopingu,  looping,  looping, looping, looping, ROT90, "Video Games GmbH (Venture Line license)", "Looping (US, set 1)", 0 )
 GAME( 1982, loopingua, looping,  looping, looping, looping, ROT90, "Video Games GmbH (Venture Line license)", "Looping (US, set 2)", 0 )

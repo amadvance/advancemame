@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari ThunderJaws hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/thunderj.c -----------*/
+/*
+ * Atari ThunderJaws hardware
+ */
 
 extern UINT8 thunderj_alpha_tile_bank;
 

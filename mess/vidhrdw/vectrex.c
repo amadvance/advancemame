@@ -26,9 +26,6 @@
 #define M_SQRT1_2 0.70710678118654752440
 #endif
 
-/*********************************************************************
-  Local variables
- *********************************************************************/
 static WRITE8_HANDLER ( v_via_pa_w );
 static WRITE8_HANDLER( v_via_pb_w );
 static WRITE8_HANDLER ( v_via_ca2_w );
@@ -49,7 +46,8 @@ static int lightpen_down=0, pen_x, pen_y; /* Lightpen position */
 static mame_timer *lp_t;
 static int blank;
 
-/* Analog signals: 0 : X-axis sample and hold IC LF347
+/*
+ * Analog signals: 0 : X-axis sample and hold IC LF347
  *                 coupled by the MUX CD4052
  *                 1 : Y-axis sample and hold IC LF347
  *                 2 : "0" reference charge capacitor
@@ -97,9 +95,6 @@ void vectrex_add_point (int x, int y, rgb_t color, int intensity)
 	newpoint->time = timer_get_time();
 }
 
-/*********************************************************************
-  Lightpen
- *********************************************************************/
 static void lightpen_trigger (int param)
 {
 	if (vectrex_lightpen_port & 1)
@@ -155,9 +150,6 @@ static void lightpen_show (void)
 		lightpen_down=0;	
 }
 
-/*********************************************************************
-  Screen updating
- *********************************************************************/
 VIDEO_UPDATE( vectrex )
 {
 	int i, v, intensity;
@@ -194,9 +186,6 @@ VIDEO_UPDATE( vectrex )
 	vector_clear_list();
 }
 
-/*********************************************************************
-  Vector functions
- *********************************************************************/
 void vectrex_add_point_stereo (int x, int y, rgb_t color, int intensity)
 {
 	if (vectrex_imager_status == 2) /* left = 1, right = 2 */
@@ -234,11 +223,13 @@ INLINE void vectrex_solid_line(double int_time, int blank)
 	int z = analog_sig[ASIG_Z] > 0? (int)(analog_sig[ASIG_Z]*z_factor): 0;
     int length = (int)(VECTREX_CLOCK * INT_PER_CLOCK * int_time);
 
-	/* The BIOS draws lines as follows: First put a pattern in the VIA SR (this causes a dot). Then
+	/*
+	 * The BIOS draws lines as follows: First put a pattern in the VIA SR (this causes a dot). Then
 	 * turn on RAMP and let the integrators do their job (this causes a line to be drawn).
 	 * Obviously this first dot isn't needed so we optimize it away :) but we have to take care
 	 * not to optimize _all_ dots, that's why we do draw the dot if the following line is
-	 * black (a move). */
+	 * black (a move).
+	 */
 	if (last_point && (!blank || !z))
 		vector_add_point_function(last_point_x, last_point_y, vectrex_beam_color,
 				  MIN((int)(last_point_z*((timer_get_time()-last_point_starttime)*3E4)),255));
@@ -249,9 +240,6 @@ INLINE void vectrex_solid_line(double int_time, int blank)
 	vector_add_point_function(x_int, y_int, vectrex_beam_color, z * blank);
 }
 
-/*********************************************************************
-  Startup and stop
- *********************************************************************/
 VIDEO_START( vectrex )
 {
 	int width, height;
@@ -287,9 +275,6 @@ VIDEO_START( vectrex )
 }
 
 
-/*********************************************************************
-  VIA interface functions
- *********************************************************************/
 INLINE void vectrex_multiplexer (int mux)
 {
 	analog_sig[mux + 1]=(signed char)vectrex_via_out[PORTA];
@@ -309,13 +294,14 @@ static WRITE8_HANDLER ( v_via_pb_w )
 
 			if (lightpen_down)
 			{
-				/* Simple lin. algebra to check if pen is near
+				/*
+				 * Simple lin. algebra to check if pen is near
 				 * the line defined by (ASIG_X,ASIG_Y).
 				 * If that is the case, set a timer which goes
 				 * off when the beam reaches the pen. Exact
 				 * timing is important here.
 				 *
-				 *    lightpen 
+				 *    lightpen
 				 *       ^
 				 *  _   /|
 				 *  b  / |
@@ -376,8 +362,10 @@ static WRITE8_HANDLER ( v_via_pb_w )
 	}
 
 	if (!(data & 0x1) && (vectrex_via_out[PORTB] & 0x1))
-		/* MUX has been enabled, so check with which signal the MUX
-		 * coulpes the DAC output.  */
+		/*
+		 * MUX has been enabled, so check with which signal the MUX
+		 * coulpes the DAC output.
+		 */
 		vectrex_multiplexer ((data >> 1) & 0x3);
 
 	vectrex_via_out[PORTB] = data;
@@ -389,7 +377,8 @@ static WRITE8_HANDLER ( v_via_pa_w )
 
 	if (!(vectrex_via_out[PORTB] & 0x80))  /* RAMP active (low) ? */
 	{
-		/* The game changes the sample and hold ICs (X/Y axis)
+		/*
+		 * The game changes the sample and hold ICs (X/Y axis)
 		 * during line draw (curved vectors)
 		 * Draw the vector with the current settings
 		 * before updating the signals.
@@ -402,8 +391,10 @@ static WRITE8_HANDLER ( v_via_pa_w )
 	vectrex_via_out[PORTA] = analog_sig[ASIG_X] = (signed char)data;
 
 	if (!(vectrex_via_out[PORTB] & 0x1))
-		/* MUX is enabled, so check with which signal the MUX
-		 * coulpes the DAC output.  */
+		/*
+		 * MUX is enabled, so check with which signal the MUX
+		 * coulpes the DAC output.
+		 */
 		vectrex_multiplexer ((vectrex_via_out[PORTB] >> 1) & 0x3);
 }
 
@@ -428,7 +419,8 @@ static WRITE8_HANDLER ( v_via_cb2_w )
 		}
 		else
 		{
-			/* RAMP active 
+			/*
+			 * RAMP active
 			 * Take MAX because RAMP is slower than BLANK
 			 */
 			time_now = MAX(timer_get_time(),start_time);
@@ -442,38 +434,31 @@ static WRITE8_HANDLER ( v_via_cb2_w )
 	}
 }
 
-/*****************************************************************
-
-  RA+A Spectrum I+
-
-*****************************************************************/
-
 static struct via6522_interface spectrum1_via6522_interface =
 {
 	/*inputs : A/B,CA/B1,CA/B2 */ v_via_pa_r, s1_via_pb_r, 0, 0, 0, 0,
 	/*outputs: A/B,CA/B1,CA/B2 */ v_via_pa_w, v_via_pb_w, 0, 0, v_via_ca2_w, v_via_cb2_w,
 	/*irq                      */ v_via_irq,
 };
-/*
-static const char *radius_8_led =
-	"     111111     \r"
-	"   1111111111   \r"
-	"  111111111111  \r"
-	" 11111111111111 \r"
-	" 11111111111111 \r"
-	"1111111111111111\r"
-	"1111111111111111\r"
-	"1111111111111111\r"
-	"1111111111111111\r"
-	"1111111111111111\r"
-	"1111111111111111\r"
-	" 11111111111111 \r"
-	" 11111111111111 \r"
-	"  111111111111  \r"
-	"   1111111111   \r"
-	"     111111     \r";
-*/
-
+/**
+ * Static const char *radius_8_led =
+ *     "     111111     \r"
+ *     "   1111111111   \r"
+ *     "  111111111111  \r"
+ *     " 11111111111111 \r"
+ *     " 11111111111111 \r"
+ *     "1111111111111111\r"
+ *     "1111111111111111\r"
+ *     "1111111111111111\r"
+ *     "1111111111111111\r"
+ *     "1111111111111111\r"
+ *     "1111111111111111\r"
+ *     " 11111111111111 \r"
+ *     " 11111111111111 \r"
+ *     "  111111111111  \r"
+ *     "   1111111111   \r"
+ *     "     111111     \r";
+ */
 WRITE8_HANDLER( raaspec_led_w )
 {
 	logerror("Spectrum I+ LED: %i%i%i%i%i%i%i%i\n",

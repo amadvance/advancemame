@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Moore, Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 #include "driver.h"
 #include <ctype.h>
 
@@ -17,13 +13,11 @@ size_t bublbobl_objectram_size;
 int bublbobl_video_enable;
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( bublbobl )
 {
 	int offs;

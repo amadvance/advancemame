@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/* RCA CDP1869/70/76 Video Interface System */
+/*
+ * RCA CDP1869/70/76 Video Interface System
+ */
 
 #ifndef __CDP1869_SOUND__
 #define __CDP1869_SOUND__

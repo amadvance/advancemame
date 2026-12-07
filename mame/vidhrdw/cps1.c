@@ -1,182 +1,174 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman
-/***************************************************************************
-
-These are some of the CPS-B chip numbers:
-
-NAME                                        CPS-B #                     C-board PAL's  B-board PAL's
-Forgotten Worlds / Lost Worlds              CPS-B-01  DL-0411-10001     None           LWCH1 & LW10
-Ghouls 'n Ghosts                            CPS-B-01  DL-0411-10001     None           DM620, LW10
-Strider                                     CPS-B-01  DL-0411-10001     None           ST24N1 & LW10 or ST22B
-Dynasty Wars                                CPS-B-02  DL-0411-10002     ?              ?
-Willow                                      CPS-B-03  DL-0411-10003     None           WL24B & LW10
-UN Squadron / Area 88                       CPS-B-11  DL-0411-10004     None           AR24B & LW10
-Street Fighter II (ETC Rev G)               CPS-B-11  DL-0411-10004     None           STF29 & IOB1
-Final Fight (World / Japan)                 CPS-B-04  DL-0411-10005     None           S224B & LW10
-Final Fight (US)                            CPS-B-04* DL-0411-10001     None           S224B & LW10
-                                            *actually CPS-B-01, the original number was scratched out and "04" stamped over it
-Varth                                       CPS-B-04  DL-0411-10005     None           VA24B & LW10
-1941                                        CPS-B-05  DL-0411-10006     ?              YI24B & ?
-Street Fighter II (US Rev D)                CPS-B-05  DL-0411-10006     C632           STF29 & IOB1
-Mercs (US)                                  CPS-B-12  DL-0411-10007     C628           0224B & IOB1
-Street Fighter II (Japan Rev C)             CPS-B-12  DL-0411-10007     C632           STF29 & IOB1
-Magic Sword (US)                            CPS-B-13  DL-0411-10008     None           MS24B & IOB1
-Street Fighter II (Japan)                   CPS-B-13  DL-0411-10008     C632           STF29 & IOB1
-Chiki Chiki Boys / Mega Twins               CPS-B-14  DL-0411-10009     ?              ?
-Street Fighter II (US Rev I)                CPS-B-14  DL-0411-10009     C632           STF29 & IOB1
-Nemo                                        CPS-B-15  DL-0411-10010     ?              NM24B & ?
-Carrier Air Wing                            CPS-B-16  DL-0411-10011     None           CA24B & IOB1
-Street Fighter II                           CPS-B-17  DL-0411-10012     C632           STF29 & IOB1
-Three Wonders*                              CPS-B-21  DL-0921-10014     IOC1 & C632    RT24B & IOB1
-King of Dragons*                            CPS-B-21  DL-0921-10014     IOC1 & C632    KD29B & IOB1
-Captain Commando* (US)                      CPS-B-21  DL-0921-10014     IOC1 & C632    CC63B, CCPRG & IOB1
-Knights of the Round*                       CPS-B-21  DL-0921-10014     IOC1 & C632    KR63B, BPRG1 & IOB1
-Street Fighter II' Champion Edition         CPS-B-21  DL-0921-10014     IOC1 & C632    S9263B, BPRG1 & IOB1
-Capcom World 2*                             CPS-B-21  DL-0921-10014     IOC1           Q522B & IOB1
-Quiz and Dragons*                           CPS-B-21  DL-0921-10014     IOC1           QD22B & IOB1
-Warriors of Fate*                           CPS-B-21  DL-0921-10014     IOC1           TK263B, BPRG1 & IOB1
-Street Fighter II Turbo Hyper Fighting      CPS-B-21  DL-0921-10014     IOC1 & C632    S9263B, BPRG1 & IOB1
-Cadillacs and Dinosaurs*                    CPS-B-21  DL-0921-10014     IOC1           CD63B, BPRG1 & IOB1
-Punisher*                                   CPS-B-21  DL-0921-10014     IOC1           PS63B, BPRG1 & IOB1
-Saturday Night Slam Masters*                CPS-B-21  DL-0921-10014     IOC1           MB63B, BPRG1 & IOB1
-Muscle Bomber Duo*                          CPS-B-21  DL-0921-10014     ?              ?
-Pnickies                                    CPS-B-21? DL-0921-10014?    ?              ?
-Pang 3                                      CPS-B-21  DL-0921-10014     IOC1 & C632    CP1B1F, CP1B8K & CP1B9KA
-Megaman the Power Battle                    CPS-B-21  DL-0921-10014     IOC1 & C632    RCM63B, BPRG1 & IOB1
-
-Street Fighter Zero changer system (Japan)  CPS-B-21  DL-0921-10014     ?              ?
-
-*denotes Suicide Battery
-
-You can set the suicide CPS-B-21 chips to their default layer register and priority bit values
-if you pull pins 45 and 46 high (floating the pins seems to work, too). The default is the same
-values as Street Fighter 2 CE/Turbo.
-
-
-
-OUTPUT PORTS
-0x00-0x01     OBJ RAM base (/256)
-0x02-0x03     Scroll1 (8x8) RAM base (/256)
-0x04-0x05     Scroll2 (16x16) RAM base (/256)
-0x06-0x07     Scroll3 (32x32) RAM base (/256)
-0x08-0x09     rowscroll RAM base (/256)
-0x0a-0x0b     Palette base (/256)
-0x0c-0x0d     Scroll 1 X
-0x0e-0x0f     Scroll 1 Y
-0x10-0x11     Scroll 2 X
-0x12-0x13     Scroll 2 Y
-0x14-0x15     Scroll 3 X
-0x16-0x17     Scroll 3 Y
-0x18-0x19     Starfield 1 X
-0x1a-0x1b     Starfield 1 Y
-0x1c-0x1d     Starfield 2 X
-0x1e-0x1f     Starfield 2 Y
-0x20-0x21     start offset for the rowscroll matrix
-0x22-0x23     unknown but widely used - usually 0x0e. bit 0 enables rowscroll
-              on layer 2. bit 15 is flip screen.
-
-
-Some registers move from game to game.. following example strider
-0x66-0x67   Layer control register
-            bits 14-15 seem to be unused
-                ghouls sets bits 15 in service mode when you press button 2 in
-                the input test
-            bits 6-13 (4 groups of 2 bits) select layer draw order
-            bits 1-5 enable the three tilemap layers and the two starfield
-                layers (the bit order changes from game to game).
-                Only Forgotten Worlds and Strider use the starfield.
-            bit 0 could be rowscroll related. It is set by captain commando,
-                varth, mtwins, mssword, cawing while rowscroll is active. However
-                kodj and sf2 do NOT set this bit while they are using rowscroll.
-                Games known to use row scrolling:
-                SF2
-                Mega Twins (underwater, cave)
-                Carrier Air Wing (hazy background at beginning of mission 8, put 07 at ff8501 to jump there)
-                Magic Sword (fire on floor 3; screen distort after continue)
-                Varth (title screen)
-                Captain Commando (end game sequence)
-0x68-0x69   Priority mask \   Tiles in the layer just below sprites can have
-0x6a-0x6b   Priority mask |   four priority levels, each one associated with one
-0x6c-0x6d   Priority mask |   of these masks. The masks indicate pens in the tile
-0x6e-0x6f   Priority mask /   that have priority over sprites.
-0x70-0x71   Control register (usually 0x003f). The details of how this register
-            works are unknown, but it definitely affects the palette; experiments
-            on the real board show that values different from 0x3f in the low 6
-            bits cause wrong colors. The other bits seem to be unused.
-            There is one CPS2 game (Slammasters II) setting this to 0x2f: the
-            purpose is unknown.
-            The only other places where this register seems to be set to a value
-            different from 0x3f is during startup tests. Examples:
-            ghouls  0x02
-            strider 0x02
-            unsquad 0x0f
-            kod     0x0f
-            mtwins  0x0f
-
-Fixed registers
-0x80-0x81     Sound command
-0x88-0x89     Sound fade
-
-Known Bug List
-==============
-CPS2:
-* CPS2 can do raster effects, certainly used by ssf2 (Cammy, DeeJay, T.Hawk levels),
-  msh (lava level, early in attract mode) and maybe others (xmcotaj, vsavj).
-  IRQ4 is some sort of scanline interrupt used for that purpose.
-
-* Its unknown what CPS2_OBJ_BASE register (0x400000) does but it is not a object base
-  register. All games use 0x7000 even if 0x7080 is used at this register (checked on
-  real HW). Maybe it sets the object bank used when cps2_objram_bank is set.
-
-* Sprites are currently lagged by one frame to keep sync with backgrounds. This causes
-  sprites to stay on screen one frame longer (visable in VSAV attract mode).
-
-Marvel Vs. Capcom
-* Sometimes currupt gfx are displayed on the 32x32 layer as the screen flashes at the
-  start of super combo moves. The problem seems to be due to tiles being fetched before
-  the first 32x32 tile offset and results in data coming from 16x16 or 8x8 tiles instead.
-
-CPS1:
-SF2
-* Missing chain in the foreground in Ken's level, and sign in Cun Li's level.
-  Those graphics are in the backmost layer.
-
-UN Squadron
-* DOT TEST in service mode shows garbage chars
-
-Magic Sword.
-* during attract mode, characters are shown with a black background. There is
-a background, but the layers are disabled. I think this IS the correct
-behaviour.
-
-King of Dragons (World).
-* Distortion effect missing on character description screen during attract
-mode. The game rapidly toggles on and off the layer enable bit. Again, I
-think this IS the correct behaviour. The Japanese version does the
-distortion as expected.
-
-3wonders
-* one bad tile at the end of level 1
-* writes to output ports 42, 44, 46.
-
-qad
-* layer enable mask incomplete
-
-wof
-* In round 8, when the player goes over a bridge, there is a problem with
-some sprites. When an enemy falls to the floor near the edge of the bridge,
-parts of it become visible under the bridge.
-
-
-Unknown issues
-==============
-
-There are often some redundant high bits in the scroll layer's attributes.
-I think that these are spare bits that the game uses for to store additional
-information, not used by the hardware.
-The games seem to use them to mark platforms, kill zones and no-go areas.
-
-***************************************************************************/
+/*
+ * These are some of the CPS-B chip numbers:
+ *
+ * NAME                                        CPS-B #                     C-board PAL's  B-board PAL's
+ * Forgotten Worlds / Lost Worlds              CPS-B-01  DL-0411-10001     None           LWCH1 & LW10
+ * Ghouls 'n Ghosts                            CPS-B-01  DL-0411-10001     None           DM620, LW10
+ * Strider                                     CPS-B-01  DL-0411-10001     None           ST24N1 & LW10 or ST22B
+ * Dynasty Wars                                CPS-B-02  DL-0411-10002     ?              ?
+ * Willow                                      CPS-B-03  DL-0411-10003     None           WL24B & LW10
+ * UN Squadron / Area 88                       CPS-B-11  DL-0411-10004     None           AR24B & LW10
+ * Street Fighter II (ETC Rev G)               CPS-B-11  DL-0411-10004     None           STF29 & IOB1
+ * Final Fight (World / Japan)                 CPS-B-04  DL-0411-10005     None           S224B & LW10
+ * Final Fight (US)                            CPS-B-04* DL-0411-10001     None           S224B & LW10
+ *                                             *actually CPS-B-01, the original number was scratched out and "04" stamped over it
+ * Varth                                       CPS-B-04  DL-0411-10005     None           VA24B & LW10
+ * 1941                                        CPS-B-05  DL-0411-10006     ?              YI24B & ?
+ * Street Fighter II (US Rev D)                CPS-B-05  DL-0411-10006     C632           STF29 & IOB1
+ * Mercs (US)                                  CPS-B-12  DL-0411-10007     C628           0224B & IOB1
+ * Street Fighter II (Japan Rev C)             CPS-B-12  DL-0411-10007     C632           STF29 & IOB1
+ * Magic Sword (US)                            CPS-B-13  DL-0411-10008     None           MS24B & IOB1
+ * Street Fighter II (Japan)                   CPS-B-13  DL-0411-10008     C632           STF29 & IOB1
+ * Chiki Chiki Boys / Mega Twins               CPS-B-14  DL-0411-10009     ?              ?
+ * Street Fighter II (US Rev I)                CPS-B-14  DL-0411-10009     C632           STF29 & IOB1
+ * Nemo                                        CPS-B-15  DL-0411-10010     ?              NM24B & ?
+ * Carrier Air Wing                            CPS-B-16  DL-0411-10011     None           CA24B & IOB1
+ * Street Fighter II                           CPS-B-17  DL-0411-10012     C632           STF29 & IOB1
+ * Three Wonders*                              CPS-B-21  DL-0921-10014     IOC1 & C632    RT24B & IOB1
+ * King of Dragons*                            CPS-B-21  DL-0921-10014     IOC1 & C632    KD29B & IOB1
+ * Captain Commando* (US)                      CPS-B-21  DL-0921-10014     IOC1 & C632    CC63B, CCPRG & IOB1
+ * Knights of the Round*                       CPS-B-21  DL-0921-10014     IOC1 & C632    KR63B, BPRG1 & IOB1
+ * Street Fighter II' Champion Edition         CPS-B-21  DL-0921-10014     IOC1 & C632    S9263B, BPRG1 & IOB1
+ * Capcom World 2*                             CPS-B-21  DL-0921-10014     IOC1           Q522B & IOB1
+ * Quiz and Dragons*                           CPS-B-21  DL-0921-10014     IOC1           QD22B & IOB1
+ * Warriors of Fate*                           CPS-B-21  DL-0921-10014     IOC1           TK263B, BPRG1 & IOB1
+ * Street Fighter II Turbo Hyper Fighting      CPS-B-21  DL-0921-10014     IOC1 & C632    S9263B, BPRG1 & IOB1
+ * Cadillacs and Dinosaurs*                    CPS-B-21  DL-0921-10014     IOC1           CD63B, BPRG1 & IOB1
+ * Punisher*                                   CPS-B-21  DL-0921-10014     IOC1           PS63B, BPRG1 & IOB1
+ * Saturday Night Slam Masters*                CPS-B-21  DL-0921-10014     IOC1           MB63B, BPRG1 & IOB1
+ * Muscle Bomber Duo*                          CPS-B-21  DL-0921-10014     ?              ?
+ * Pnickies                                    CPS-B-21? DL-0921-10014?    ?              ?
+ * Pang 3                                      CPS-B-21  DL-0921-10014     IOC1 & C632    CP1B1F, CP1B8K & CP1B9KA
+ * Megaman the Power Battle                    CPS-B-21  DL-0921-10014     IOC1 & C632    RCM63B, BPRG1 & IOB1
+ *
+ * Street Fighter Zero changer system (Japan)  CPS-B-21  DL-0921-10014     ?              ?
+ *
+ * *denotes Suicide Battery
+ *
+ * You can set the suicide CPS-B-21 chips to their default layer register and priority bit values
+ * if you pull pins 45 and 46 high (floating the pins seems to work, too). The default is the same
+ * values as Street Fighter 2 CE/Turbo.
+ *
+ * OUTPUT PORTS
+ * 0x00-0x01     OBJ RAM base (/256)
+ * 0x02-0x03     Scroll1 (8x8) RAM base (/256)
+ * 0x04-0x05     Scroll2 (16x16) RAM base (/256)
+ * 0x06-0x07     Scroll3 (32x32) RAM base (/256)
+ * 0x08-0x09     rowscroll RAM base (/256)
+ * 0x0a-0x0b     Palette base (/256)
+ * 0x0c-0x0d     Scroll 1 X
+ * 0x0e-0x0f     Scroll 1 Y
+ * 0x10-0x11     Scroll 2 X
+ * 0x12-0x13     Scroll 2 Y
+ * 0x14-0x15     Scroll 3 X
+ * 0x16-0x17     Scroll 3 Y
+ * 0x18-0x19     Starfield 1 X
+ * 0x1a-0x1b     Starfield 1 Y
+ * 0x1c-0x1d     Starfield 2 X
+ * 0x1e-0x1f     Starfield 2 Y
+ * 0x20-0x21     start offset for the rowscroll matrix
+ * 0x22-0x23     unknown but widely used - usually 0x0e. bit 0 enables rowscroll
+ *               on layer 2. bit 15 is flip screen.
+ *
+ * Some registers move from game to game.. following example strider
+ * 0x66-0x67   Layer control register
+ *             bits 14-15 seem to be unused
+ *                 ghouls sets bits 15 in service mode when you press button 2 in
+ *                 the input test
+ *             bits 6-13 (4 groups of 2 bits) select layer draw order
+ *             bits 1-5 enable the three tilemap layers and the two starfield
+ *                 layers (the bit order changes from game to game).
+ *                 Only Forgotten Worlds and Strider use the starfield.
+ *             bit 0 could be rowscroll related. It is set by captain commando,
+ *                 varth, mtwins, mssword, cawing while rowscroll is active. However
+ *                 kodj and sf2 do NOT set this bit while they are using rowscroll.
+ *                 Games known to use row scrolling:
+ *                 SF2
+ *                 Mega Twins (underwater, cave)
+ *                 Carrier Air Wing (hazy background at beginning of mission 8, put 07 at ff8501 to jump there)
+ *                 Magic Sword (fire on floor 3; screen distort after continue)
+ *                 Varth (title screen)
+ *                 Captain Commando (end game sequence)
+ * 0x68-0x69   Priority mask \   Tiles in the layer just below sprites can have
+ * 0x6a-0x6b   Priority mask |   four priority levels, each one associated with one
+ * 0x6c-0x6d   Priority mask |   of these masks. The masks indicate pens in the tile
+ * 0x6e-0x6f   Priority mask /   that have priority over sprites.
+ * 0x70-0x71   Control register (usually 0x003f). The details of how this register
+ *             works are unknown, but it definitely affects the palette; experiments
+ *             on the real board show that values different from 0x3f in the low 6
+ *             bits cause wrong colors. The other bits seem to be unused.
+ *             There is one CPS2 game (Slammasters II) setting this to 0x2f: the
+ *             purpose is unknown.
+ *             The only other places where this register seems to be set to a value
+ *             different from 0x3f is during startup tests. Examples:
+ *             ghouls  0x02
+ *             strider 0x02
+ *             unsquad 0x0f
+ *             kod     0x0f
+ *             mtwins  0x0f
+ *
+ * Fixed registers
+ * 0x80-0x81     Sound command
+ * 0x88-0x89     Sound fade
+ *
+ * Known Bug List
+ * CPS2:
+ * * CPS2 can do raster effects, certainly used by ssf2 (Cammy, DeeJay, T.Hawk levels),
+ *   msh (lava level, early in attract mode) and maybe others (xmcotaj, vsavj).
+ *   IRQ4 is some sort of scanline interrupt used for that purpose.
+ *
+ * * Its unknown what CPS2_OBJ_BASE register (0x400000) does but it is not a object base
+ *   register. All games use 0x7000 even if 0x7080 is used at this register (checked on
+ *   real HW). Maybe it sets the object bank used when cps2_objram_bank is set.
+ *
+ * * Sprites are currently lagged by one frame to keep sync with backgrounds. This causes
+ *   sprites to stay on screen one frame longer (visable in VSAV attract mode).
+ *
+ * Marvel Vs. Capcom
+ * * Sometimes currupt gfx are displayed on the 32x32 layer as the screen flashes at the
+ *   start of super combo moves. The problem seems to be due to tiles being fetched before
+ *   the first 32x32 tile offset and results in data coming from 16x16 or 8x8 tiles instead.
+ *
+ * CPS1:
+ * SF2
+ * * Missing chain in the foreground in Ken's level, and sign in Cun Li's level.
+ *   Those graphics are in the backmost layer.
+ *
+ * UN Squadron
+ * * DOT TEST in service mode shows garbage chars
+ *
+ * Magic Sword.
+ * * during attract mode, characters are shown with a black background. There is
+ * a background, but the layers are disabled. I think this IS the correct
+ * behaviour.
+ *
+ * King of Dragons (World).
+ * * Distortion effect missing on character description screen during attract
+ * mode. The game rapidly toggles on and off the layer enable bit. Again, I
+ * think this IS the correct behaviour. The Japanese version does the
+ * distortion as expected.
+ *
+ * 3wonders
+ * * one bad tile at the end of level 1
+ * * writes to output ports 42, 44, 46.
+ *
+ * qad
+ * * layer enable mask incomplete
+ *
+ * wof
+ * * In round 8, when the player goes over a bridge, there is a problem with
+ * some sprites. When an enemy falls to the floor near the edge of the bridge,
+ * parts of it become visible under the bridge.
+ *
+ * Unknown issues
+ *
+ * There are often some redundant high bits in the scroll layer's attributes.
+ * I think that these are spare bits that the game uses for to store additional
+ * information, not used by the hardware.
+ * The games seem to use them to mark platforms, kill zones and no-go areas.
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68kmame.h"
@@ -185,12 +177,6 @@ The games seem to use them to mark platforms, kill zones and no-go areas.
 #define VERBOSE 0
 
 #define CPS1_DUMP_VIDEO 0
-
-/********************************************************************
-
-            Configuration table:
-
-********************************************************************/
 
 /* Game specific data */
 struct CPS1config
@@ -235,7 +221,7 @@ struct CPS1config
 
 struct CPS1config *cps1_game_config;
 
-/*                 CPSB ID    multiply protection  ctrl     priority masks   unknwn     layer enable masks  */
+/* CPSB ID    multiply protection  ctrl     priority masks   unknwn     layer enable masks */
 #define CPS_B_01 0x00,0x0000, 0,0,0,0, /* n/a */   0x66,{0x68,0x6a,0x6c,0x6e},0x70, {0x02,0x04,0x08,0x30,0x30}
 #define CPS_B_02 0x60,0x0002, 0,0,0,0, /* n/a */   0x6c,{0x6a,0x68,0x66,0x64},0x62, {0x02,0x04,0x08,0x00,0x00}
 #define CPS_B_03 0x00,0x0000, 0,0,0,0, /* n/a */   0x70,{0x6e,0x6c,0x6a,0x68},0x66, {0x20,0x10,0x08,0x00,0x00}
@@ -249,7 +235,7 @@ struct CPS1config *cps1_game_config;
 #define CPS_B_16 0x40,0x0406, 0,0,0,0, /* n/a */   0x4c,{0x4a,0x48,0x46,0x44},0x42, {0x10,0x0a,0x0a,0x00,0x00}
 #define CPS_B_17 0x48,0x0407, 0,0,0,0, /* n/a */   0x54,{0x52,0x50,0x4e,0x4c},0x4a, {0x08,0x10,0x02,0x00,0x00}
 #define CPS_B_18 0xd0,0x0408, 0,0,0,0, /* n/a */   0xdc,{0xda,0xd8,0xd6,0xd4},0xd2, {0x10,0x08,0x02,0x00,0x00}
-#define NOBATTRY 0x00,0x0000, 0x40,0x42,0x44,0x46, 0x66,{0x68,0x6a,0x6c,0x6e},0x70, {0x02,0x04,0x08,0x30,0x30}	// pang3 sets layer enable to 0x26 on startup
+#define NOBATTRY 0x00,0x0000, 0x40,0x42,0x44,0x46, 0x66,{0x68,0x6a,0x6c,0x6e},0x70, {0x02,0x04,0x08,0x30,0x30}	/* pang3 sets layer enable to 0x26 on startup */
 #define BATTRY_1 0x72,0x0800, 0x4e,0x4c,0x4a,0x48, 0x68,{0x66,0x64,0x62,0x60},0x70, {0x20,0x04,0x08,0x12,0x12}
 #define BATTRY_2 0x00,0x0000, 0x5e,0x5c,0x5a,0x58, 0x60,{0x6e,0x6c,0x6a,0x68},0x70, {0x30,0x08,0x30,0x00,0x00}
 #define BATTRY_3 0x00,0x0000, 0x46,0x44,0x42,0x40, 0x60,{0x6e,0x6c,0x6a,0x68},0x70, {0x20,0x12,0x12,0x00,0x00}
@@ -284,7 +270,7 @@ static struct CPS1config cps1_config_table[]=
 	{"willowje",CPS_B_03, 0,1,0, 0x0000,0xffff,0x0000,0xffff },
 	{"ffight",  CPS_B_04, 0,0,0, 0x0001,0xffff,0x0001,0xffff },
 	{"ffightu", CPS_B_01, 0,0,0, 0x0001,0xffff,0x0001,0xffff },
-	{"ffightua",CPS_B_05, 0,0,0, 0x0001,0xffff,0x0001,0xffff }, // I think
+	{"ffightua",CPS_B_05, 0,0,0, 0x0001,0xffff,0x0001,0xffff }, /* I think */
 	{"ffightj", CPS_B_04, 0,0,0, 0x0001,0xffff,0x0001,0xffff },
 	{"ffightj1",CPS_B_02, 0,0,0, 0x0001,0xffff,0x0001,0xffff },
 	{"ffightae",NOBATTRY, 0,0,0, 0x0001,0xffff,0x0001,0xffff },
@@ -316,7 +302,7 @@ static struct CPS1config cps1_config_table[]=
 	{"sf2ue",   CPS_B_18, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
 	{"sf2uf",   CPS_B_15, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
 	{"sf2ui",   CPS_B_14, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2uk",   CPS_B_17, 2,2,2, 0x0000,0xffff,0x0000,0xffff }, // check CPS_B
+	{"sf2uk",   CPS_B_17, 2,2,2, 0x0000,0xffff,0x0000,0xffff }, /* check CPS_B */
 	{"sf2j",    CPS_B_13, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
 	{"sf2ja",   CPS_B_17, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
 	{"sf2jc",   CPS_B_12, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
@@ -507,13 +493,13 @@ INLINE UINT16 *cps1_base(int offset,int boundary)
 {
 	int base=cps1_port(offset)*256;
 	/*
-    The scroll RAM must start on a 0x4000 boundary.
-    Some games do not do this.
-    For example:
-       Captain commando     - continue screen will not display
-       Muscle bomber games  - will animate garbage during gameplay
-    Mask out the irrelevant bits.
-    */
+	 * The scroll RAM must start on a 0x4000 boundary.
+	 * Some games do not do this.
+	 * For example:
+	 *    Captain commando     - continue screen will not display
+	 *    Muscle bomber games  - will animate garbage during gameplay
+	 * Mask out the irrelevant bits.
+	 */
 	base &= ~(boundary-1);
  	return &cps1_gfxram[(base&0x3ffff)/2];
 }
@@ -659,10 +645,7 @@ static int stars1x, stars1y, stars2x, stars2y;
 #define CPS1_SCROLL2_HEIGHT     0x40
 
 
-/*
-CPS1 VIDEO RENDERER
-
-*/
+/* CPS1 VIDEO RENDERER */
 /* first 0x4000 of gfx ROM are used, but 0x0000-0x1fff is == 0x2000-0x3fff */
 const int stars_rom_size = 0x2000;
 
@@ -678,8 +661,10 @@ static int cps2_objram_bank;
 static int cps2_turbo;
 static int cps2_last_sprite_offset;     /* Offset of the last sprite */
 
-/* vsav2e: bits 0-2 make scroll 1-3 take their tiles from the scroll bank, the
-   16MB of graphics after the 64MB of sprites (its endings) */
+/*
+ * vsav2e: bits 0-2 make scroll 1-3 take their tiles from the scroll bank, the
+ * 16MB of graphics after the 64MB of sprites (its endings)
+ */
 static int vsav2e_scroll_bank;
 #define VSAV2E_SCROLL_BANK_START 0x4000000
 
@@ -984,12 +969,9 @@ WRITE16_HANDLER( cps1_gfxram_w )
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 static UINT32 tilemap0_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
@@ -1019,15 +1001,17 @@ static void get_tile0_info(int tile_index)
 
 	if (vsav2e_scroll_bank & 1) base = VSAV2E_SCROLL_BANK_START / 64;
 
-	/* allows us to reproduce a problem seen with a ffight board where USA and Japanese
-       roms have been mixed to be reproduced (ffightua) -- it looks like each column
-       should alternate between the left and right side of the 16x16 tiles */
+	/*
+	 * allows us to reproduce a problem seen with a ffight board where USA and Japanese
+	 * roms have been mixed to be reproduced (ffightua) -- it looks like each column
+	 * should alternate between the left and right side of the 16x16 tiles
+	 */
 	if (tile_index&0x20) gfxset = 1;
 	else gfxset = 0;
 
 	/* knights & msword */
 	if (cps1_game_config->kludge == 3)
-		if (code == 0xf020) { gfxset = 4; code = 0; } // use a blank tile (see startup text..)
+		if (code == 0xf020) { gfxset = 4; code = 0; } /* use a blank tile (see startup text..) */
 
 	/* 0x0020 appears to never be drawn for CPS1 games (it is drawn for CPS2 games though, see gigawing '0' in score for example) */
 	if (cps_version == 1 && code == 0x0020) { gfxset = 4; code = 0; tile_info.pen_usage = 0x8000; }
@@ -1057,8 +1041,9 @@ static void get_tile1_info(int tile_index)
 
 	if (code < startcode || code > endcode
 	/*
-    MERCS has an gap in the scroll 2 layout
-    (bad tiles at start of level 2)*/
+	 * MERCS has an gap in the scroll 2 layout
+	 * (bad tiles at start of level 2)
+	 */
 		|| (cps1_game_config->kludge == 4 && (code >= 0x1e00 && code < 0x5400))
 	)
 	{
@@ -1126,8 +1111,10 @@ void cps1_update_transmasks(void)
 
 void cps1_create_empty_8x8_tile(void)
 {
-	/* for the 8x8 layer we can't use GFX_RAW so we need to create an empty tile
-       so that the 'don't draw tile' kludges work */
+	/*
+	 * for the 8x8 layer we can't use GFX_RAW so we need to create an empty tile
+	 * so that the 'don't draw tile' kludges work
+	 */
 	static const gfx_layout empty_layout8x8 =
 	{
 		8,8,
@@ -1235,7 +1222,9 @@ VIDEO_START( cps2 )
     return video_start_cps();
 }
 
-/* CPS2Turbo uses an extra sprite bank selected by bit 12 of Y. */
+/**
+ * CPS2Turbo uses an extra sprite bank selected by bit 12 of Y.
+ */
 VIDEO_START( cps2turbo )
 {
     cps_version = 2;
@@ -1245,14 +1234,11 @@ VIDEO_START( cps2turbo )
     return video_start_cps();
 }
 
-/***************************************************************************
-
-  Build palette from palette RAM
-
-  12 bit RGB with a 4 bit brightness value.
-
-***************************************************************************/
-
+/**
+ * Build palette from palette RAM
+ *
+ * 12 bit RGB with a 4 bit brightness value.
+ */
 void cps1_build_palette(void)
 {
 	int offset;
@@ -1291,40 +1277,36 @@ void cps1_build_palette(void)
 
 
 
-/***************************************************************************
-
-                                Sprites
-                                =======
-
-  Sprites are represented by a number of 8 byte values
-
-  xx xx yy yy nn nn aa aa
-
-  where xxxx = x position
-        yyyy = y position
-        nnnn = tile number
-        aaaa = attribute word
-                    0x0001  colour
-                    0x0002  colour
-                    0x0004  colour
-                    0x0008  colour
-                    0x0010  colour
-                    0x0020  X Flip
-                    0x0040  Y Flip
-                    0x0080  X & Y offset toggle (used in Marvel vs. Capcom.)
-                    0x0100  X block size (in sprites)
-                    0x0200  X block size
-                    0x0400  X block size
-                    0x0800  X block size
-                    0x1000  Y block size (in sprites)
-                    0x2000  Y block size
-                    0x4000  Y block size
-                    0x8000  Y block size
-
-  The end of the table (may) be marked by an attribute value of 0xff00.
-
-***************************************************************************/
-
+/**
+ *                               Sprites
+ *
+ * Sprites are represented by a number of 8 byte values
+ *
+ * xx xx yy yy nn nn aa aa
+ *
+ * where xxxx = x position
+ *       yyyy = y position
+ *       nnnn = tile number
+ *       aaaa = attribute word
+ *                   0x0001  colour
+ *                   0x0002  colour
+ *                   0x0004  colour
+ *                   0x0008  colour
+ *                   0x0010  colour
+ *                   0x0020  X Flip
+ *                   0x0040  Y Flip
+ *                   0x0080  X & Y offset toggle (used in Marvel vs. Capcom.)
+ *                   0x0100  X block size (in sprites)
+ *                   0x0200  X block size
+ *                   0x0400  X block size
+ *                   0x0800  X block size
+ *                   0x1000  Y block size (in sprites)
+ *                   0x2000  Y block size
+ *                   0x4000  Y block size
+ *                   0x8000  Y block size
+ *
+ * The end of the table (may) be marked by an attribute value of 0xff00.
+ */
 void cps1_find_last_sprite(void)    /* Find the offset of last sprite */
 {
     int offset=0;
@@ -1557,7 +1539,7 @@ static UINT16 *cps2_objbase(void)
 
 	if (baseptr == 0x7000)
 		return cps2_objram1;
-	else //if (baseptr == 0x7080)
+	else
 		return cps2_objram2;
 }
 
@@ -1711,8 +1693,8 @@ void cps2_render_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int *prim
 							sy = (y+nys*16+yoffs) & 0x3ff;
 
 							DRAWSPRITE(
-//                                      code+nxs+0x10*nys,
-									(code & ~0xf) + ((code + nxs) & 0xf) + 0x10*nys,	//  pgear fix
+/* code+nxs+0x10*nys, */
+									(code & ~0xf) + ((code + nxs) & 0xf) + 0x10*nys,	/* pgear fix */
 									(col&0x1f) + palette_basecolor[0],
 									0,0,
 									sx,sy);
@@ -1836,12 +1818,6 @@ void cps1_render_high_layer(mame_bitmap *bitmap, const rectangle *cliprect, int 
 	}
 }
 
-
-/***************************************************************************
-
-    Refresh screen
-
-***************************************************************************/
 
 VIDEO_UPDATE( cps1 )
 {

@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/**********************************************************************************************
- *
- *   Yamaha YMZ280B driver
- *   by Aaron Giles
- *
- **********************************************************************************************/
+/*
+ * Yamaha YMZ280B driver
+ * by Aaron Giles
+ */
 
 #ifndef YMZ280B_H
 #define YMZ280B_H

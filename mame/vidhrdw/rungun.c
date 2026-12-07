@@ -1,13 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
 /*
-   Run and Gun
-   (c) 1993 Konami
-
-   Video hardware emulation.
-
-   Driver by R. Belmont
-*/
+ * Run and Gun
+ * (c) 1993 Konami
+ *
+ * Video hardware emulation.
+ *
+ * Driver by R. Belmont
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -19,8 +19,9 @@ static UINT16 ttl_vram[0x1000];
 static int sprite_colorbase;
 extern UINT16 *rng_936_videoram;
 
-/* TTL text plane stuff */
-
+/**
+ * TTL text plane stuff
+ */
 INLINE void ttl_get_tile_info(int tile_index)
 {
 	UINT32 *lvram = (UINT32 *)ttl_vram;
@@ -55,8 +56,9 @@ WRITE16_HANDLER( ttl_ram_w )
 	COMBINE_DATA(&ttl_vram[offset]);
 }
 
-/* 53936 (PSAC2) rotation/zoom plane */
-
+/**
+ * 53936 (PSAC2) rotation/zoom plane
+ */
 WRITE16_HANDLER(rng_936_videoram_w)
 {
 	COMBINE_DATA(&rng_936_videoram[offset]);
@@ -80,12 +82,12 @@ VIDEO_START(rng)
 {
 	static const gfx_layout charlayout =
 	{
-		8, 8,	// 8x8
-		4096,	// # of tiles
-		4,		// 4bpp
-		{ 0, 1, 2, 3 },	// plane offsets
-		{ 0*4, 1*4, 2*4, 3*4, 4*4, 5*4, 6*4, 7*4 },	// X offsets
-		{ 0*8*4, 1*8*4, 2*8*4, 3*8*4, 4*8*4, 5*8*4, 6*8*4, 7*8*4 },	// Y offsets
+		8, 8,	/* 8x8 */
+		4096,	/* # of tiles */
+		4,		/* 4bpp */
+		{ 0, 1, 2, 3 },	/* plane offsets */
+		{ 0*4, 1*4, 2*4, 3*4, 4*4, 5*4, 6*4, 7*4 },	/* X offsets */
+		{ 0*8*4, 1*8*4, 2*8*4, 3*8*4, 4*8*4, 5*8*4, 6*8*4, 7*8*4 },	/* Y offsets */
 		8*8*4
 	};
 
@@ -108,7 +110,7 @@ VIDEO_START(rng)
 	if (ttl_gfx_index == MAX_GFX_ELEMENTS)
 		return(1);
 
-	// decode the ttl layer's gfx
+	/* decode the ttl layer's gfx */
 	Machine->gfx[ttl_gfx_index] = allocgfx(&charlayout);
 	decodegfx(Machine->gfx[ttl_gfx_index], memory_region(REGION_GFX3), 0, Machine->gfx[ttl_gfx_index]->total_elements);
 
@@ -123,7 +125,7 @@ VIDEO_START(rng)
 	        Machine->gfx[ttl_gfx_index]->total_colors = Machine->drv->total_colors / 16;
 	}
 
-	// create the tilemap
+	/* create the tilemap */
 	ttl_tilemap = tilemap_create(ttl_get_tile_info, ttl_scan, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 
 	tilemap_set_transparent_pen(ttl_tilemap, 0);

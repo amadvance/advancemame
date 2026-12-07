@@ -1,17 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:James Wallace
-/**********************************************************************
-
-
-    Motorola 6840 PTM interface and emulation
-
-    This function is a simple emulation of up to 4 MC6840
-    Programmable Timer Module
-
-    Todo:
-         everything and more
-
-**********************************************************************/
+/*
+ * Motorola 6840 PTM interface and emulation
+ *
+ * This function is a simple emulation of up to 4 MC6840
+ * Programmable Timer Module
+ *
+ * Todo:
+ *      everything and more
+ */
 
 #include "driver.h"
 #include "timer.h"
@@ -48,15 +45,15 @@ struct _ptm6840
 			lsb_counter[3],
 			msb_counter[3],
 
-			output[3],		// output states
-			input[3],		// input  gate states
-			clock[3],		// clock  states
+			output[3],		/* output states */
+			input[3],		/* input  gate states */
+			clock[3],		/* clock  states */
 
 			status_reg,
 			lsb_buffer,
 			msb_buffer;
 
-  // each PTM has 3 timers
+  /* each PTM has 3 timers */
 
 	mame_timer	*timer1,
 				*timer2,
@@ -65,13 +62,13 @@ struct _ptm6840
 };
 
 
-// local prototypes ///////////////////////////////////////////////////////
+/* local prototypes /////////////////////////////////////////////////////// */
 
 static void ptm6840_t1_timeout(int which);
 static void ptm6840_t2_timeout(int which);
 static void ptm6840_t3_timeout(int which);
 
-// local vars /////////////////////////////////////////////////////////////
+/* local vars ///////////////////////////////////////////////////////////// */
 
 static ptm6840 ptm[PTM_6840_MAX];
 
@@ -89,12 +86,11 @@ static const char *opmode[] =
 };
 #endif
 
-///////////////////////////////////////////////////////////////////////////
-//                                                                       //
-//                                                                       //
-//                                                                       //
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * //
+ * //
+ * //
+ */
 void ptm6840_unconfig(void)
 {
 	int i;
@@ -119,12 +115,11 @@ void ptm6840_unconfig(void)
 	memset (&ptm, 0, sizeof (ptm));
 }
 
-///////////////////////////////////////////////////////////////////////////
-//                                                                       //
-//                                                                       //
-//                                                                       //
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * //
+ * //
+ * //
+ */
 void ptm6840_config(int which, const ptm6840_interface *intf)
 {
 	assert_always(mame_get_phase() == MAME_PHASE_INIT, "Can only call ptm6840_config at init time!");
@@ -138,12 +133,11 @@ void ptm6840_config(int which, const ptm6840_interface *intf)
 	ptm6840_reset(which);
 }
 
-///////////////////////////////////////////////////////////////////////////
-//                                                                       //
-//                                                                       //
-//                                                                       //
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * //
+ * //
+ * //
+ */
 void ptm6840_reset(int which)
 {
 	int i;
@@ -159,12 +153,11 @@ void ptm6840_reset(int which)
 	}
 }
 
-///////////////////////////////////////////////////////////////////////////
-//                                                                       //
-//                                                                       //
-//                                                                       //
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * //
+ * //
+ * //
+ */
 int ptm6840_read(int which, int offset)
 {
 	int	val = 0;
@@ -173,43 +166,43 @@ int ptm6840_read(int which, int offset)
 
 	switch ( offset )
 	{
-		case PTM_6840_CTRL1 ://0
+		case PTM_6840_CTRL1 : /* 0 */
 
 		break;
 
-		case PTM_6840_CTRL2 ://1
+		case PTM_6840_CTRL2 : /* 1 */
 
 		if ( currptr->status_reg & 0x07 ) currptr->status_reg |=  0x80;
 		else                              currptr->status_reg &= ~0x80;
 		val = currptr->status_reg;
 		break;
 
-		case PTM_6840_MSBBUF1://2
+		case PTM_6840_MSBBUF1: /* 2 */
 
 		currptr->status_reg &= ~0x01;
 		break;
 
-		case PTM_6840_LSB1://3
+		case PTM_6840_LSB1: /* 3 */
 
 		currptr->status_reg &= ~0x01;
 		break;
 
-		case PTM_6840_MSBBUF2://4
+		case PTM_6840_MSBBUF2: /* 4 */
 
 		currptr->status_reg &= ~0x02;
 		break;
 
-		case PTM_6840_LSB2://5
+		case PTM_6840_LSB2: /* 5 */
 
 		currptr->status_reg &= ~0x02;
 		break;
 
-		case PTM_6840_MSBBUF3://6
+		case PTM_6840_MSBBUF3: /* 6 */
 
 		currptr->status_reg &= ~0x04;
 		break;
 
-		case PTM_6840_LSB3://7
+		case PTM_6840_LSB3: /* 7 */
 
 		currptr->status_reg &= ~0x04;
 		break;
@@ -218,12 +211,11 @@ int ptm6840_read(int which, int offset)
 	return val;
 }
 
-///////////////////////////////////////////////////////////////////////////
-//                                                                       //
-//                                                                       //
-//                                                                       //
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * //
+ * //
+ * //
+ */
 void ptm6840_write (int which, int offset, int data)
 {
 	ptm6840 *currptr = ptm + which;
@@ -238,62 +230,63 @@ void ptm6840_write (int which, int offset, int data)
 
 		currptr->control_reg[idx] = data;
 
-/* bit 1 - 7  are the same for all timer control registers
-
-            bit 1 --> 0 = timer uses external clock line
-                      1 = timer uses internal E clock ( CPU Clock / 10, most likely 1 Mhz)
-
-            bit 2 --> counting mode
-                      0 = normal 16 bit counts down (msb*256 + lsb)+1 ticks
-                      1 = dual    8 bit counts down (lsb+1)*(msb+1)   ticks
-
-            bit 5 4 3 --> operation mode
-
-                      0 0 0 --> continous mode
-                      0 0 1 --> freq comparison mode
-                      0 1 0 --> continous mode
-                      0 1 1 --> pulse width comparison mode
-                      1 0 0 --> single shot mode
-                      1 0 1 --> freq comparison mode
-                      1 1 0 --> single shot mode
-                      1 1 1 --> pulse width comparison mode
-
-            bit 6 --> IRQ enable,     1 = enabled, 0 = disabled
-            bit 7 --> Output enable,  1 = enabled, 0 = disabled
-
-  // 0100 0010 --> IRQ enable,
-*/
+/*
+ * bit 1 - 7  are the same for all timer control registers
+ *
+ *           bit 1 --> 0 = timer uses external clock line
+ *                     1 = timer uses internal E clock ( CPU Clock / 10, most likely 1 Mhz)
+ *
+ *           bit 2 --> counting mode
+ *                     0 = normal 16 bit counts down (msb*256 + lsb)+1 ticks
+ *                     1 = dual    8 bit counts down (lsb+1)*(msb+1)   ticks
+ *
+ *           bit 5 4 3 --> operation mode
+ *
+ *                     0 0 0 --> continous mode
+ *                     0 0 1 --> freq comparison mode
+ *                     0 1 0 --> continous mode
+ *                     0 1 1 --> pulse width comparison mode
+ *                     1 0 0 --> single shot mode
+ *                     1 0 1 --> freq comparison mode
+ *                     1 1 0 --> single shot mode
+ *                     1 1 1 --> pulse width comparison mode
+ *
+ *           bit 6 --> IRQ enable,     1 = enabled, 0 = disabled
+ *           bit 7 --> Output enable,  1 = enabled, 0 = disabled
+ *
+ * // 0100 0010 --> IRQ enable,
+ */
 
 		if ( data & 0x04 )
-		{ // dual    8 bit counts down (lsb+1)*(msb+1)   ticks
+		{ /* dual    8 bit counts down (lsb+1)*(msb+1)   ticks */
 			time = ( currptr->lsb_latch[idx] + 1 ) * ( currptr->msb_latch[idx] + 1 );
 		}
 		else
-		{ // normal 16 bit counts down (msb*256 + lsb)+1 ticks
+		{ /* normal 16 bit counts down (msb*256 + lsb)+1 ticks */
 			time = ( currptr->msb_latch[idx] * 256  + currptr->lsb_latch[idx] ) + 1;
 		}
 		if ( data & 0x02 )
-		{ // clock select = 1, use E-clock
+		{ /* clock select = 1, use E-clock */
 			time = PTM6840_CYCLES_TO_TIME(time);
 		}
 		else
-		{ // clock select = 0, use external clock
-		// ????damn
+		{ /* clock select = 0, use external clock */
+		/* ????damn */
 		}
 
 		switch ( idx )
 		{
-			case 0: // control reg 1
+			case 0: /* control reg 1 */
 
 			timer_adjust(currptr->timer1, TIME_IN_NSEC(time), 0, 0);
 			break;
 
-			case 1: // control reg 2
+			case 1: /* control reg 2 */
 
 			timer_adjust(currptr->timer2, TIME_IN_NSEC(time), 0, 0);
 			break;
 
-			case 2: // control reg 3
+			case 2: /* control reg 3 */
 
 			timer_adjust(currptr->timer3, TIME_IN_NSEC(time), 0, 0);
 			break;
@@ -315,7 +308,7 @@ void ptm6840_write (int which, int offset, int data)
 
 	switch ( offset )
 	{
-		case PTM_6840_MSBBUF1://2
+		case PTM_6840_MSBBUF1: /* 2 */
 
 		PLOG(("6840PTM #%d msbbuf1 = %02X\n", which, data));
 
@@ -323,7 +316,7 @@ void ptm6840_write (int which, int offset, int data)
 		currptr->msb_buffer = data;
 		break;
 
-		case PTM_6840_LSB1://3
+		case PTM_6840_LSB1: /* 3 */
 
 		PLOG(("6840PTM #%d lsb latch 1 = %02X\n", which, data));
 
@@ -332,7 +325,7 @@ void ptm6840_write (int which, int offset, int data)
 		break;
 
 
-		case PTM_6840_MSBBUF2://4
+		case PTM_6840_MSBBUF2: /* 4 */
 
 		PLOG(("6840PTM #%d msbbuf2 = %02X\n", which, data));
 
@@ -340,7 +333,7 @@ void ptm6840_write (int which, int offset, int data)
 		currptr->msb_buffer = data;
 		break;
 
-		case PTM_6840_LSB2://5
+		case PTM_6840_LSB2: /* 5 */
 
 		PLOG(("6840PTM #%d lsb latch 2 = %02X\n", which, data));
 
@@ -348,7 +341,7 @@ void ptm6840_write (int which, int offset, int data)
 		currptr->lsb_latch[1] = data;
 		break;
 
-		case PTM_6840_MSBBUF3://6
+		case PTM_6840_MSBBUF3: /* 6 */
 
 		PLOG(("6840PTM #%d msbbuf3 = %02X\n", which, data));
 
@@ -356,7 +349,7 @@ void ptm6840_write (int which, int offset, int data)
 		currptr->msb_buffer = data;
 		break;
 
-		case PTM_6840_LSB3://7
+		case PTM_6840_LSB3: /* 7 */
 
 		PLOG(("6840PTM #%d lsb latch 3 = %02X\n", which, data));
 
@@ -364,15 +357,14 @@ void ptm6840_write (int which, int offset, int data)
 		currptr->lsb_latch[2] = data;
 		break;
 
-		//case PTM_6840_CTRL2://1
+		/* case PTM_6840_CTRL2://1 */
 	}
 }
-///////////////////////////////////////////////////////////////////////////
-//                                                                       //
-// ptm6840_t1_timeout: called if timer1 is mature                        //
-//                                                                       //
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ *                                                                       //
+ * ptm6840_t1_timeout: called if timer1 is mature                        //
+ *                                                                       //
+ */
 static void ptm6840_t1_timeout(int which)
 {
 	ptm6840 *p = ptm + which;
@@ -380,7 +372,7 @@ static void ptm6840_t1_timeout(int which)
 	logerror("**ptm6840 %d t1 timeout**\n", which);
 
 	if ( p->control_reg[0] & 0x40 )
-	{ // interrupt enabled
+	{ /* interrupt enabled */
 		p->status_reg |= 0x01;
 		if ( p->intf->irq_func  ) p->intf->irq_func(0);
 	}
@@ -391,12 +383,11 @@ static void ptm6840_t1_timeout(int which)
 	}
 }
 
-///////////////////////////////////////////////////////////////////////////
-//                                                                       //
-// ptm6840_t2_timeout: called if timer2 is mature                        //
-//                                                                       //
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ *                                                                       //
+ * ptm6840_t2_timeout: called if timer2 is mature                        //
+ *                                                                       //
+ */
 static void ptm6840_t2_timeout(int which)
 {
 	ptm6840 *p = ptm + which;
@@ -404,7 +395,7 @@ static void ptm6840_t2_timeout(int which)
 	logerror("**ptm6840 %d t2 timeout**\n", which);
 
 	if ( p->control_reg[1] & 0x40 )
-	{ // interrupt enabled
+	{ /* interrupt enabled */
 		p->status_reg |= 0x02;
 		if ( p->intf->irq_func  ) p->intf->irq_func(0);
 	}
@@ -415,12 +406,11 @@ static void ptm6840_t2_timeout(int which)
 	}
 }
 
-///////////////////////////////////////////////////////////////////////////
-//                                                                       //
-// ptm6840_t3_timeout: called if timer3 is mature                        //
-//                                                                       //
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ *                                                                       //
+ * ptm6840_t3_timeout: called if timer3 is mature                        //
+ *                                                                       //
+ */
 static void ptm6840_t3_timeout(int which)
 {
 	ptm6840 *p = ptm + which;
@@ -428,7 +418,7 @@ static void ptm6840_t3_timeout(int which)
 	logerror("**ptm6840 %d t3 timeout**\n", which);
 
 	if ( p->control_reg[1] & 0x40 )
-	{ // interrupt enabled
+	{ /* interrupt enabled */
 		p->status_reg |= 0x04;
 		if ( p->intf->irq_func  ) p->intf->irq_func(0);
 	}
@@ -439,12 +429,11 @@ static void ptm6840_t3_timeout(int which)
 	}
 }
 
-///////////////////////////////////////////////////////////////////////////
-//                                                                       //
-// ptm6840_set_g1: set gate1 status (0 Or 1)                             //
-//                                                                       //
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ *                                                                       //
+ * ptm6840_set_g1: set gate1 status (0 Or 1)                             //
+ *                                                                       //
+ */
 void ptm6840_set_g1(int which, int state)
 {
 	ptm6840 *p = ptm + which;
@@ -459,12 +448,11 @@ void ptm6840_set_c1(int which, int state)
 	p->input[0] = state;
 }
 
-///////////////////////////////////////////////////////////////////////////
-//                                                                       //
-// ptm6840_set_g2: set gate2 status (0 Or 1)                             //
-//                                                                       //
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ *                                                                       //
+ * ptm6840_set_g2: set gate2 status (0 Or 1)                             //
+ *                                                                       //
+ */
 void ptm6840_set_g2(int which, int state)
 {
 	ptm6840 *p = ptm + which;
@@ -478,12 +466,11 @@ void ptm6840_set_c2(int which, int state)
 	p->input[1] = state;
 }
 
-///////////////////////////////////////////////////////////////////////////
-//                                                                       //
-// ptm6840_set_g3: set gate3 status (0 Or 1)                             //
-//                                                                       //
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ *                                                                       //
+ * ptm6840_set_g3: set gate3 status (0 Or 1)                             //
+ *                                                                       //
+ */
 void ptm6840_set_g3(int which, int state)
 {
 	ptm6840 *p = ptm + which;
@@ -497,7 +484,6 @@ void ptm6840_set_c3(int which, int state)
 	p->input[2] = state;
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 READ8_HANDLER( ptm6840_0_r ) { return ptm6840_read(0, offset); }
 READ8_HANDLER( ptm6840_1_r ) { return ptm6840_read(1, offset); }

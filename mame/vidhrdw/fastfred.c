@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "fastfred.h"
@@ -40,17 +36,14 @@ int fastfred_hardware_type;
 static const UINT8 *fastfred_color_prom;
 static tilemap *bg_tilemap, *fg_tilemap, *web_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  bit 0 -- 1  kohm resistor  -- RED/GREEN/BLUE
-        -- 470 ohm resistor  -- RED/GREEN/BLUE
-        -- 220 ohm resistor  -- RED/GREEN/BLUE
-  bit 3 -- 100 ohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * bit 0 -- 1  kohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 220 ohm resistor  -- RED/GREEN/BLUE
+ * bit 3 -- 100 ohm resistor  -- RED/GREEN/BLUE
+ */
 static void set_color(pen_t pen, int i)
 {
 	UINT8 r,g,b;
@@ -104,12 +97,6 @@ PALETTE_INIT( fastfred )
 	}
 }
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info(int tile_index)
 {
 	UINT8 x = tile_index & 0x1f;
@@ -121,12 +108,6 @@ static void get_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( fastfred )
 {
@@ -140,12 +121,6 @@ VIDEO_START( fastfred )
 	return 0;
 }
 
-
-/*************************************
- *
- *  Memory handlers
- *
- *************************************/
 
 WRITE8_HANDLER( fastfred_videoram_w )
 {
@@ -259,12 +234,6 @@ WRITE8_HANDLER( fastfred_flip_screen_y_w )
 
 
 
-/*************************************
- *
- *  Video update
- *
- *************************************/
-
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int offs;
@@ -279,10 +248,12 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 
 		if (fastfred_hardware_type == 3)
 		{
-			// Imago
+			/* Imago */
 
-			//fastfred_spriteram[offs + 2] & 0xf8 get only set at startup
-			//the code is greater than 0x3f only at startup
+			/*
+			 * fastfred_spriteram[offs + 2] & 0xf8 get only set at startup
+			 * the code is greater than 0x3f only at startup
+			 */
 
 			/* TODO: find correct sprites banking */
 
@@ -298,21 +269,21 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		}
 		else if (fastfred_hardware_type == 2)
 		{
-			// Boggy 84
+			/* Boggy 84 */
 			code  =  fastfred_spriteram[offs + 1] & 0x7f;
 			flipx =  0;
 			flipy =  fastfred_spriteram[offs + 1] & 0x80;
 		}
 		else if (fastfred_hardware_type == 1)
 		{
-			// Fly-Boy/Fast Freddie/Red Robin
+			/* Fly-Boy/Fast Freddie/Red Robin */
 			code  =  fastfred_spriteram[offs + 1] & 0x7f;
 			flipx =  0;
 			flipy = ~fastfred_spriteram[offs + 1] & 0x80;
 		}
 		else
 		{
-			// Jump Coaster
+			/* Jump Coaster */
 			code  = (fastfred_spriteram[offs + 1] & 0x3f) | 0x40;
 			flipx = ~fastfred_spriteram[offs + 1] & 0x40;
 			flipy =  fastfred_spriteram[offs + 1] & 0x80;

@@ -1,17 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari Slapstic decoding helper
-
-**************************************************************************
-
-    For more information on the slapstic, see slapstic.html, or go to
-    http://www.aarongiles.com/slapstic.html
-
-*************************************************************************/
-
-/*----------- defined in machine/slapstic.c -----------*/
+/*
+ * Atari Slapstic decoding helper
+ *
+ * For more information on the slapstic, see slapstic.html, or go to
+ * http://www.aarongiles.com/slapstic.html
+ */
 
 void slapstic_init(int chip);
 void slapstic_reset(void);

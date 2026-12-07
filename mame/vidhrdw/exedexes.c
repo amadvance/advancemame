@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Richard Davies
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -22,22 +18,20 @@ static int chon,objon,sc1on,sc2on;
 
 static tilemap *bg_tilemap, *fg_tilemap, *tx_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Exed Exes has three 256x4 palette PROMs (one per gun), three 256x4 lookup
-  table PROMs (one for characters, one for sprites, one for background tiles)
-  and one 256x4 sprite palette bank selector PROM.
-
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
-        -- 470 ohm resistor  -- RED/GREEN/BLUE
-        -- 1  kohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Exed Exes has three 256x4 palette PROMs (one per gun), three 256x4 lookup
+ * table PROMs (one for characters, one for sprites, one for background tiles)
+ * and one 256x4 sprite palette bank selector PROM.
+ *
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( exedexes )
 {
 	int i;

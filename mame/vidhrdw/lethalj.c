@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    The Game Room Lethal Justice hardware
-
-***************************************************************************/
+/*
+ * The Game Room Lethal Justice hardware
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -28,12 +26,9 @@ static UINT8 blank_palette;
 
 
 
-/*************************************
- *
- *  Compute X/Y coordinates
- *
- *************************************/
-
+/**
+ * Compute X/Y coordinates
+ */
 INLINE void get_crosshair_xy(int player, int *x, int *y)
 {
 	*x = ((readinputport(2 + player * 2) & 0xff) * Machine->drv->screen_width) / 255;
@@ -41,12 +36,6 @@ INLINE void get_crosshair_xy(int player, int *x, int *y)
 }
 
 
-
-/*************************************
- *
- *  Gun input handling
- *
- *************************************/
 
 READ16_HANDLER( lethalj_gun_r )
 {
@@ -77,12 +66,6 @@ READ16_HANDLER( lethalj_gun_r )
 
 
 
-/*************************************
- *
- *  video startup
- *
- *************************************/
-
 static int has_guns;
 
 VIDEO_START( lethalj )
@@ -112,12 +95,6 @@ VIDEO_START( lethalj )
 }
 
 
-
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
 
 static void gen_ext1_int(int param)
 {
@@ -184,12 +161,6 @@ WRITE16_HANDLER( lethalj_blitter_w )
 }
 
 
-
-/*************************************
- *
- *  video update
- *
- *************************************/
 
 VIDEO_UPDATE( lethalj )
 {

@@ -1,12 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/*----------- defined in drivers/namconb1.c -----------*/
+/*
+ * defined in drivers/namconb1.c
+ */
 
 extern UINT32 *namconb1_workram32;
 extern UINT32 *namconb1_spritebank32;
 extern UINT32 *namconb1_tilebank32;
-
-/*----------- defined in vidhrdw/namconb1.c -----------*/
 
 #define NAMCONB1_COLS		36
 #define NAMCONB1_ROWS		28

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/***************************************************************************
-
-  /systems/odyssey2.c
-
-  Driver file to handle emulation of the Odyssey2.
-
-***************************************************************************/
+/*
+ * Driver file to handle emulation of the Odyssey2.
+ */
 
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
@@ -159,8 +155,10 @@ static MACHINE_DRIVER_START( odyssey2 )
 
     /* video hardware */
 	
-	/* NPW 23-Nov-2002 - added VIDEO_PIXEL_ASPECT_RATIO_2_1 on behalf of Dopefish
-	 * Justin */
+	/*
+	 * NPW 23-Nov-2002 - added VIDEO_PIXEL_ASPECT_RATIO_2_1 on behalf of Dopefish
+	 * Justin
+	 */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_PIXEL_ASPECT_RATIO_2_1)
 
 	MDRV_SCREEN_SIZE(320,300)
@@ -193,6 +191,6 @@ SYSTEM_CONFIG_START(odyssey2)
 	CONFIG_DEVICE(cartslot_device_getinfo)
 SYSTEM_CONFIG_END
 
-/*     YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT      CONFIG    COMPANY     FULLNAME     FLAGS */
+/* YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT      CONFIG    COMPANY     FULLNAME     FLAGS */
 COMP( 1982, odyssey2, 0,		0,		odyssey2, odyssey2, odyssey2, odyssey2, "Magnavox", "Odyssey 2", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND )
 /* philips g7000/videopac */

@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha
-/***************************************************************************
-
-  pmd85.c
-
-  Functions to emulate the video hardware of PMD-85.
-
-  Krzysztof Strzecha
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of PMD-85.
+ *
+ * Krzysztof Strzecha
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"

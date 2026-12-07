@@ -1,21 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/***************************************************************************
-
-    Generic (PC-style) IDE controller implementation
-
-***************************************************************************/
+/*
+ * Generic (PC-style) IDE controller implementation
+ */
 
 #include "driver.h"
 #include "idectrl.h"
 #include "debugger.h"
 
-
-/*************************************
- *
- *  Debugging
- *
- *************************************/
 
 #define VERBOSE						0
 #define PRINTF_IDE_COMMANDS			0
@@ -37,19 +29,15 @@
 
 
 
-/*************************************
- *
- *  Constants
- *
- *************************************/
-
 #define IDE_DISK_SECTOR_SIZE			512
 
 #define MINIMUM_COMMAND_TIME			(TIME_IN_USEC(10))
 
-/* Consecutive reads only need the ATA turnaround delay; a write still waits
-   for the sector to be committed.  Sharing the write delay makes bulk reads
-   spend most of their emulated time waiting for the controller. */
+/*
+ * Consecutive reads only need the ATA turnaround delay; a write still waits
+ * for the sector to be committed.  Sharing the write delay makes bulk reads
+ * spend most of their emulated time waiting for the controller.
+ */
 #define TIME_PER_SECTOR_READ				(TIME_IN_NSEC(400))
 #define TIME_PER_SECTOR_WRITE				(TIME_IN_USEC(100))
 #define TIME_PER_ROTATION				(TIME_IN_HZ(5400/60))
@@ -112,12 +100,6 @@
 #define IDE_BUSMASTER_STATUS_IRQ		0x04
 
 
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 struct ide_state
 {
@@ -182,21 +164,9 @@ struct ide_state
 
 
 
-/*************************************
- *
- *  Local variables
- *
- *************************************/
-
 static struct ide_state idestate[MAX_IDE_CONTROLLERS];
 
 
-
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
 
 static void reset_callback(int param);
 
@@ -217,12 +187,6 @@ static UINT32 ide_controller_read(struct ide_state *ide, offs_t offset, int size
 static void ide_controller_write(struct ide_state *ide, offs_t offset, int size, UINT32 data);
 
 
-
-/*************************************
- *
- *  Interrupts
- *
- *************************************/
 
 INLINE void signal_interrupt(struct ide_state *ide)
 {
@@ -247,12 +211,6 @@ INLINE void clear_interrupt(struct ide_state *ide)
 }
 
 
-
-/*************************************
- *
- *  Delayed interrupt handling
- *
- *************************************/
 
 static void delayed_interrupt(int which)
 {
@@ -282,12 +240,6 @@ INLINE void signal_delayed_interrupt(struct ide_state *ide, double time, int buf
 }
 
 
-
-/*************************************
- *
- *  Initialization & reset
- *
- *************************************/
 
 static void ide_controller_exit(void)
 {
@@ -345,8 +297,10 @@ int ide_controller_init_custom(int which, struct ide_interface *intf, chd_file *
 	/* create a timer for timing status */
 	ide->last_status_timer = timer_alloc(NULL);
 	ide->reset_timer = timer_alloc(reset_callback);
-	/* Allocated timers retain their exact deadlines in native save states;
-	   anonymous timer_set events would disappear on loading a state. */
+	/*
+	 * Allocated timers retain their exact deadlines in native save states;
+	 * anonymous timer_set events would disappear on loading a state.
+	 */
 	ide->event_timer[0] = timer_alloc(ide_event_fired);
 	ide->event_timer[1] = timer_alloc(ide_event_fired);
 	state_save_register_item_array("ide", which, ide->event_kind);
@@ -407,14 +361,18 @@ int ide_controller_init(int which, struct ide_interface *intf)
 }
 
 
-/* Set the per-sector DMA delay in emulated seconds. */
+/**
+ * Set the per-sector DMA delay in emulated seconds.
+ */
 void ide_set_dma_read_time(int which, double time)
 {
 	idestate[which].dma_read_time = time;
 }
 
 
-/* some boards address the disk with an LBA shifted by a fixed number of sectors */
+/**
+ * Some boards address the disk with an LBA shifted by a fixed number of sectors
+ */
 void ide_set_lba_offset(int which, UINT32 offset)
 {
 	idestate[which].lba_offset = offset;
@@ -431,8 +389,10 @@ void ide_controller_reset(int which)
 	struct ide_state *ide = &idestate[which];
 
 	int slot;
-	/* A reset cancels the previous command, including events that have not
-	   fired yet; otherwise a stale sector completion can raise an IRQ. */
+	/*
+	 * A reset cancels the previous command, including events that have not
+	 * fired yet; otherwise a stale sector completion can raise an IRQ.
+	 */
 	for (slot = 0; slot < 2; slot++)
 	{
 		ide->event_kind[slot] = IDE_EVENT_NONE;
@@ -484,13 +444,10 @@ static void reset_callback(int param)
 
 
 
-/*************************************
- *
- *  Convert offset/mem_mask to offset
- *  and size
- *
- *************************************/
-
+/**
+ * Convert offset/mem_mask to offset
+ * and size
+ */
 INLINE int convert_to_offset_and_size32(offs_t *offset, UINT32 mem_mask)
 {
 	int size = 4;
@@ -536,12 +493,9 @@ INLINE int convert_to_offset_and_size16(offs_t *offset, UINT32 mem_mask)
 
 
 
-/*************************************
- *
- *  Compute the LBA address
- *
- *************************************/
-
+/**
+ * Compute the LBA address
+ */
 INLINE UINT32 lba_address(struct ide_state *ide)
 {
 	/* LBA direct? */
@@ -554,12 +508,6 @@ INLINE UINT32 lba_address(struct ide_state *ide)
 }
 
 
-
-/*************************************
- *
- *  Advance to the next sector
- *
- *************************************/
 
 INLINE void next_sector(struct ide_state *ide)
 {
@@ -598,12 +546,9 @@ INLINE void next_sector(struct ide_state *ide)
 
 
 
-/*************************************
- *
- *  Build a features page
- *
- *************************************/
-
+/**
+ * Build a features page
+ */
 static void swap_strncpy(UINT8 *dst, const char *src, int field_size_in_words)
 {
 	int i;
@@ -775,12 +720,6 @@ static void ide_build_features(struct ide_state *ide)
 
 
 
-/*************************************
- *
- *  security error handling
- *
- *************************************/
-
 static void security_error_done(int which)
 {
 	struct ide_state *ide = &idestate[which];
@@ -801,12 +740,6 @@ static void security_error(struct ide_state *ide)
 }
 
 
-
-/*************************************
- *
- *  Sector reading
- *
- *************************************/
 
 static void continue_read(struct ide_state *ide)
 {
@@ -996,12 +929,6 @@ static void read_next_sector(struct ide_state *ide)
 
 
 
-/*************************************
- *
- *  Sector writing
- *
- *************************************/
-
 static void write_sector_done(int which);
 
 static void continue_write(struct ide_state *ide)
@@ -1146,12 +1073,9 @@ static void write_sector_done(int which)
 
 
 
-/*************************************
- *
- *  Handle IDE commands
- *
- *************************************/
-
+/**
+ * Handle IDE commands
+ */
 void handle_command(struct ide_state *ide, UINT8 command)
 {
 	/* implicitly clear interrupts here */
@@ -1330,7 +1254,7 @@ void handle_command(struct ide_state *ide, UINT8 command)
 			LOGPRINT(("IDE Set block count (%02X)\n", ide->sector_count));
 
 			ide->block_count = ide->sector_count;
-			// judge dredd wants 'drive ready' on this command
+			/* judge dredd wants 'drive ready' on this command */
 			ide->status |= IDE_STATUS_DRIVE_READY;
 
 			/* signal an interrupt */
@@ -1346,19 +1270,11 @@ void handle_command(struct ide_state *ide, UINT8 command)
 
 
 
-/*************************************
- *
- *  IDE controller read
- *
- *************************************/
-
 static UINT32 ide_controller_read(struct ide_state *ide, offs_t offset, int size)
 {
 	UINT32 result = 0;
 
-	/* logit */
-//  if (offset != IDE_ADDR_DATA && offset != IDE_ADDR_STATUS_COMMAND && offset != IDE_ADDR_STATUS_CONTROL)
-		LOG(("%08X:IDE read at %03X, size=%d\n", activecpu_get_previouspc(), offset, size));
+	LOG(("%08X:IDE read at %03X, size=%d\n", activecpu_get_previouspc(), offset, size));
 
 	switch (offset)
 	{
@@ -1456,12 +1372,6 @@ static UINT32 ide_controller_read(struct ide_state *ide, offs_t offset, int size
 }
 
 
-
-/*************************************
- *
- *  IDE controller write
- *
- *************************************/
 
 static void ide_controller_write(struct ide_state *ide, offs_t offset, int size, UINT32 data)
 {
@@ -1577,8 +1487,10 @@ static void ide_controller_write(struct ide_state *ide, offs_t offset, int size,
 		case IDE_ADDR_HEAD_NUMBER:
 			ide->cur_head = data & 0x0f;
 			ide->cur_head_reg = data;
-			// drive index = data & 0x10
-			// LBA mode = data & 0x40
+			/*
+			 * drive index = data & 0x10
+			 * LBA mode = data & 0x40
+			 */
 			break;
 
 		/* command */
@@ -1591,7 +1503,7 @@ static void ide_controller_write(struct ide_state *ide, offs_t offset, int size,
 			ide->adapter_control = data;
 
 			/* handle controller reset */
-			//if (data == 0x04)
+			/* if (data == 0x04) */
 			if (data & 0x04)
 			{
 				ide->status |= IDE_STATUS_BUSY;
@@ -1603,12 +1515,6 @@ static void ide_controller_write(struct ide_state *ide, offs_t offset, int size,
 }
 
 
-
-/*************************************
- *
- *  Bus master read
- *
- *************************************/
 
 static UINT32 ide_bus_master_read(struct ide_state *ide, offs_t offset, int size)
 {
@@ -1630,12 +1536,6 @@ static UINT32 ide_bus_master_read(struct ide_state *ide, offs_t offset, int size
 }
 
 
-
-/*************************************
- *
- *  Bus master write
- *
- *************************************/
 
 static void ide_bus_master_write(struct ide_state *ide, offs_t offset, int size, UINT32 data)
 {
@@ -1698,35 +1598,29 @@ static void ide_bus_master_write(struct ide_state *ide, offs_t offset, int size,
 
 
 
-/*************************************
+/**
+ * ide_bus_0_r()
  *
- *  IDE direct handlers (16-bit)
+ * Read a 16-bit word from the IDE bus directly.
  *
- *************************************/
-
-/*
-    ide_bus_0_r()
-
-    Read a 16-bit word from the IDE bus directly.
-
-    select: 0->CS1Fx active, 1->CS3Fx active
-    offset: register offset (state of DA2-DA0)
-*/
+ * select: 0->CS1Fx active, 1->CS3Fx active
+ * offset: register offset (state of DA2-DA0)
+ */
 int ide_bus_0_r(int select, int offset)
 {
 	offset += select ? 0x3f0 : 0x1f0;
 	return ide_controller_read(&idestate[0], offset, (offset == 0x1f0) ? 2 : 1);
 }
 
-/*
-    ide_bus_0_w()
-
-    Write a 16-bit word to the IDE bus directly.
-
-    select: 0->CS1Fx active, 1->CS3Fx active
-    offset: register offset (state of DA2-DA0)
-    data: data written (state of D0-D15 or D0-D7)
-*/
+/**
+ * ide_bus_0_w()
+ *
+ * Write a 16-bit word to the IDE bus directly.
+ *
+ * select: 0->CS1Fx active, 1->CS3Fx active
+ * offset: register offset (state of DA2-DA0)
+ * data: data written (state of D0-D15 or D0-D7)
+ */
 void ide_bus_0_w(int select, int offset, int data)
 {
 	offset += select ? 0x3f0 : 0x1f0;
@@ -1746,12 +1640,6 @@ void ide_controller_0_w(int reg, int data)
 	ide_controller_write(&idestate[0], reg, 1, data);
 }
 
-
-/*************************************
- *
- *  32-bit IDE handlers
- *
- *************************************/
 
 READ32_HANDLER( ide_controller32_0_r )
 {
@@ -1798,12 +1686,6 @@ WRITE32_HANDLER( ide_bus_master32_0_w )
 
 
 
-/*************************************
- *
- *  16-bit IDE handlers
- *
- *************************************/
-
 READ16_HANDLER( ide_controller16_0_r )
 {
 	int size;
@@ -1825,7 +1707,9 @@ WRITE16_HANDLER( ide_controller16_0_w )
 	ide_controller_write(&idestate[0], offset, size, data >> ((offset & 1) * 8));
 }
 
-/* Slot zero serializes command interrupts; slot one serializes media events. */
+/**
+ * Slot zero serializes command interrupts; slot one serializes media events.
+ */
 static void ide_event_fired(int param)
 {
 	int which = param >> 1;

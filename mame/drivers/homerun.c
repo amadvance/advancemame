@@ -1,20 +1,19 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
 /*
- Moero Pro Yakyuu Homerun - (c) 1988 Jaleco
- Driver by Tomasz Slanina
-
- *weird* hardware - based on NES version
- (gfx bank changed in the middle of screen,
-  sprites in NES format etc)
-
-Todo :
- - missing homerun voice ROM
- - controls/dips
- - sprite glitches in Hop Step & Jump
- - is there 2 player mode ?
-
-*/
+ *  Moero Pro Yakyuu Homerun - (c) 1988 Jaleco
+ *  Driver by Tomasz Slanina
+ *
+ *  *weird* hardware - based on NES version
+ *  (gfx bank changed in the middle of screen,
+ *   sprites in NES format etc)
+ *
+ * Todo :
+ *  - missing homerun voice ROM
+ *  - controls/dips
+ *  - sprite glitches in Hop Step & Jump
+ *  - is there 2 player mode ?
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"

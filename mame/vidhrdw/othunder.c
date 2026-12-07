@@ -22,13 +22,13 @@ static int taito_hide_pixels;
 
 
 
-/**********************************************************/
-
 static VIDEO_START( othunder_core )
 {
-	/* Up to $800/8 big sprites, requires 0x100 * sizeof(*spritelist)
-       Multiply this by 32 to give room for the number of small sprites,
-       which are what actually get put in the structure. */
+	/*
+	 * Up to $800/8 big sprites, requires 0x100 * sizeof(*spritelist)
+	 * Multiply this by 32 to give room for the number of small sprites,
+	 * which are what actually get put in the structure.
+	 */
 
 	spritelist = auto_malloc(0x2000 * sizeof(*spritelist));
 
@@ -44,64 +44,60 @@ static VIDEO_START( othunder_core )
 
 VIDEO_START( othunder )
 {
-	/* There is a problem here. 4 is correct for text layer/sprite
-       alignment, but the bg layers [or one of them] are wrong */
+	/*
+	 * There is a problem here. 4 is correct for text layer/sprite
+	 * alignment, but the bg layers [or one of them] are wrong
+	 */
 
 	taito_hide_pixels = 4;
 	return video_start_othunder_core();
 }
 
 
-/************************************************************
-            SPRITE DRAW ROUTINE
-
-It draws a series of small tiles ("chunks") together to
-create a big sprite. The spritemap rom provides the lookup
-table for this. We look up the 16x8 sprite chunks from
-the spritemap rom, creating each 64x64 sprite as follows:
-
-     0  1  2  3
-     4  5  6  7
-     8  9 10 11
-    12 13 14 15
-    16 17 18 19
-    20 21 22 23
-    24 25 26 27
-    28 29 30 31
-
-The game makes heavy use of sprite zooming.
-
-        ***
-
-NB: unused portions of the spritemap rom contain hex FF's.
-It is a useful coding check to warn in the log if these
-are being accessed. [They can be inadvertently while
-spriteram is being tested, take no notice of that.]
-
-
-        Othunder (modified table from Raine)
-
-        Byte | Bit(s) | Description
-        -----+76543210+-------------------------------------
-          0  |xxxxxxx.| ZoomY (0 min, 63 max - msb unused as sprites are 64x64)
-          0  |.......x| Y position (High)
-          1  |xxxxxxxx| Y position (Low)
-          2  |x.......| Sprite/BG Priority (0=sprites high)
-          2  |.x......| Flip X
-          2  |..?????.| unknown/unused ?
-          2  |.......x| X position (High)
-          3  |xxxxxxxx| X position (Low)
-          4  |xxxxxxxx| Palette bank
-          5  |?.......| unknown/unused ?
-          5  |.xxxxxxx| ZoomX (0 min, 63 max - msb unused as sprites are 64x64)
-          6  |x.......| Flip Y
-          6  |.??.....| unknown/unused ?
-          6  |...xxxxx| Sprite Tile high (2 msbs unused - 3/4 of spritemap rom empty)
-          7  |xxxxxxxx| Sprite Tile low
-
-********************************************************/
-
-
+/**
+ *             SPRITE DRAW ROUTINE
+ *
+ * It draws a series of small tiles ("chunks") together to
+ * create a big sprite. The spritemap rom provides the lookup
+ * table for this. We look up the 16x8 sprite chunks from
+ * the spritemap rom, creating each 64x64 sprite as follows:
+ *
+ *      0  1  2  3
+ *      4  5  6  7
+ *      8  9 10 11
+ *     12 13 14 15
+ *     16 17 18 19
+ *     20 21 22 23
+ *     24 25 26 27
+ *     28 29 30 31
+ *
+ * The game makes heavy use of sprite zooming.
+ *
+ * NB: unused portions of the spritemap rom contain hex FF's.
+ * It is a useful coding check to warn in the log if these
+ * are being accessed. [They can be inadvertently while
+ * spriteram is being tested, take no notice of that.]
+ *
+ *         Othunder (modified table from Raine)
+ *
+ *         Byte | Bit(s) | Description
+ *         -----+76543210+-------------------------------------
+ *           0  |xxxxxxx.| ZoomY (0 min, 63 max - msb unused as sprites are 64x64)
+ *           0  |.......x| Y position (High)
+ *           1  |xxxxxxxx| Y position (Low)
+ *           2  |x.......| Sprite/BG Priority (0=sprites high)
+ *           2  |.x......| Flip X
+ *           2  |..?????.| unknown/unused ?
+ *           2  |.......x| X position (High)
+ *           3  |xxxxxxxx| X position (Low)
+ *           4  |xxxxxxxx| Palette bank
+ *           5  |?.......| unknown/unused ?
+ *           5  |.xxxxxxx| ZoomX (0 min, 63 max - msb unused as sprites are 64x64)
+ *           6  |x.......| Flip Y
+ *           6  |.??.....| unknown/unused ?
+ *           6  |...xxxxx| Sprite Tile high (2 msbs unused - 3/4 of spritemap rom empty)
+ *           7  |xxxxxxxx| Sprite Tile low
+ */
 static void othunder_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *cliprect,const int *primasks,int y_offs)
 {
 	UINT16 *spritemap = (UINT16 *)memory_region(REGION_USER1);
@@ -113,8 +109,10 @@ static void othunder_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *clip
 	int sprite_chunk,map_offset,code,j,k,px,py;
 	int bad_chunks;
 
-	/* pdrawgfx() needs us to draw sprites front to back, so we have to build a list
-       while processing sprite ram and then draw them all at the end */
+	/*
+	 * pdrawgfx() needs us to draw sprites front to back, so we have to build a list
+	 * while processing sprite ram and then draw them all at the end
+	 */
 	struct tempsprite *sprite_ptr = spritelist;
 
 	for (offs = (spriteram_size/2)-4;offs >=0;offs -= 4)
@@ -133,7 +131,7 @@ static void othunder_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *clip
 		zoomx = (data & 0x7f);
 
 		data = spriteram16[offs+3];
-		tilenum = data & 0x1fff;	// $80000 spritemap rom maps up to $2000 64x64 sprites
+		tilenum = data & 0x1fff;	/* $80000 spritemap rom maps up to $2000 64x64 sprites */
 		flipy = (data & 0x8000) >> 15;
 
 		if (!tilenum) continue;
@@ -177,9 +175,11 @@ static void othunder_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *clip
 
 			if (sprites_flipscreen)
 			{
-				/* -zx/y is there to fix zoomed sprite coords in screenflip.
-                   drawgfxzoom does not know to draw from flip-side of sprites when
-                   screen is flipped; so we must correct the coords ourselves. */
+				/*
+				 * -zx/y is there to fix zoomed sprite coords in screenflip.
+				 * drawgfxzoom does not know to draw from flip-side of sprites when
+				 * screen is flipped; so we must correct the coords ourselves.
+				 */
 
 				curx = 320 - curx - zx;
 				cury = 256 - cury - zy;
@@ -233,10 +233,6 @@ logerror("Sprite number %04x had %02x invalid chunks\n",tilenum,bad_chunks);
 	}
 }
 
-
-/**************************************************************
-                SCREEN REFRESH
-**************************************************************/
 
 VIDEO_UPDATE( othunder )
 {
@@ -303,8 +299,10 @@ VIDEO_UPDATE( othunder )
 			if (screeny > 0xf0) screeny = 0xf0;
 		}
 
-		// fudge y to show in centre of scope/hit sprite, note that screenx, screeny
-		// were confirmed to match those stored by the game at $82732, $82734
+		/*
+		 * fudge y to show in centre of scope/hit sprite, note that screenx, screeny
+		 * were confirmed to match those stored by the game at $82732, $82734
+		 */
 		screeny += 2;
 
 		/* player 1 */
@@ -346,8 +344,10 @@ VIDEO_UPDATE( othunder )
 			if (screeny > 0xf0) screeny = 0xf0;
 		}
 
-		// fudge y to show in centre of scope/hit sprite, note that screenx, screeny
-		// were confirmed to match those stored by the game at $82736, $82738
+		/*
+		 * fudge y to show in centre of scope/hit sprite, note that screenx, screeny
+		 * were confirmed to match those stored by the game at $82736, $82738
+		 */
 		screeny += 2;
 
 		/* player 2 */

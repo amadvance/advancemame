@@ -1,17 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-  2610intf.c
-
-  The YM2610 emulator supports up to 2 chips.
-  Each chip has the following connections:
-  - Status Read / Control Write A
-  - Port Read / Data Write A
-  - Control Write B
-  - Data Write B
-
-***************************************************************************/
+/*
+ * The YM2610 emulator supports up to 2 chips.
+ * Each chip has the following connections:
+ * - Status Read / Control Write A
+ * - Port Read / Data Write A
+ * - Control Write B
+ * - Data Write B
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -64,15 +60,18 @@ static const struct ssg_callbacks psgintf =
 	psg_reset
 };
 
-/*------------------------- TM2610 -------------------------------*/
-/* IRQ Handler */
+/**
+ * IRQ Handler
+ */
 static void IRQHandler(void *param,int irq)
 {
 	struct ym2610_info *info = param;
 	if(info->intf->handler) info->intf->handler(irq);
 }
 
-/* Timer overflow callback from timer.c */
+/**
+ * Timer overflow callback from timer.c
+ */
 static void timer_callback_0(void *param)
 {
 	struct ym2610_info *info = param;
@@ -85,7 +84,9 @@ static void timer_callback_1(void *param)
 	YM2610TimerOver(info->chip,1);
 }
 
-/* TimerHandler from fm.c */
+/**
+ * TimerHandler from fm.c
+ */
 static void TimerHandler(void *param,int c,int count,double stepTime)
 {
 	struct ym2610_info *info = param;
@@ -101,7 +102,9 @@ static void TimerHandler(void *param,int c,int count,double stepTime)
 	}
 }
 
-/* update request from fm.c */
+/**
+ * Update request from fm.c
+ */
 void YM2610UpdateRequest(void *param)
 {
 	struct ym2610_info *info = param;
@@ -152,7 +155,7 @@ static void *ym2610_start(int sndindex, int clock, const void *config)
 	pcmbufb  = (void *)(memory_region(info->intf->pcmromb));
 	pcmsizeb = memory_region_length(info->intf->pcmromb);
 
-	/**** initialize YM2610 ****/
+	/* initialize YM2610 */
 	info->chip = YM2610Init(info,sndindex,clock,rate,
 		           pcmbufa,pcmsizea,pcmbufb,pcmsizeb,
 		           TimerHandler,IRQHandler,&psgintf);
@@ -203,7 +206,7 @@ static void *ym2610b_start(int sndindex, int clock, const void *config)
 	pcmbufb  = (void *)(memory_region(info->intf->pcmromb));
 	pcmsizeb = memory_region_length(info->intf->pcmromb);
 
-	/**** initialize YM2610 ****/
+	/* initialize YM2610 */
 	info->chip = YM2610Init(info,sndindex,clock,rate,
 		           pcmbufa,pcmsizea,pcmbufb,pcmsizeb,
 		           TimerHandler,IRQHandler,&psgintf);
@@ -228,9 +231,6 @@ static void ym2610_reset(void *token)
 	YM2610ResetChip(info->chip);
 }
 
-/************************************************/
-/* Status Read for YM2610 - Chip 0              */
-/************************************************/
 READ8_HANDLER( YM2610_status_port_0_A_r )
 {
 	struct ym2610_info *info = sndti_token(sound_type,0);
@@ -255,9 +255,6 @@ READ16_HANDLER( YM2610_status_port_0_B_lsb_r )
 	return YM2610Read(info->chip,2);
 }
 
-/************************************************/
-/* Status Read for YM2610 - Chip 1              */
-/************************************************/
 READ8_HANDLER( YM2610_status_port_1_A_r ) {
 	struct ym2610_info *info = sndti_token(sound_type,1);
 	return YM2610Read(info->chip,0);
@@ -278,9 +275,6 @@ READ16_HANDLER( YM2610_status_port_1_B_lsb_r ) {
 	return YM2610Read(info->chip,2);
 }
 
-/************************************************/
-/* Port Read for YM2610 - Chip 0                */
-/************************************************/
 READ8_HANDLER( YM2610_read_port_0_r ){
 	struct ym2610_info *info = sndti_token(sound_type,0);
 	return YM2610Read(info->chip,1);
@@ -291,9 +285,6 @@ READ16_HANDLER( YM2610_read_port_0_lsb_r ){
 	return YM2610Read(info->chip,1);
 }
 
-/************************************************/
-/* Port Read for YM2610 - Chip 1                */
-/************************************************/
 READ8_HANDLER( YM2610_read_port_1_r ){
 	struct ym2610_info *info = sndti_token(sound_type,1);
 	return YM2610Read(info->chip,1);
@@ -304,10 +295,10 @@ READ16_HANDLER( YM2610_read_port_1_lsb_r ){
 	return YM2610Read(info->chip,1);
 }
 
-/************************************************/
-/* Control Write for YM2610 - Chip 0            */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Control Write for YM2610 - Chip 0
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM2610_control_port_0_A_w )
 {
 	struct ym2610_info *info = sndti_token(sound_type,0);
@@ -338,10 +329,10 @@ WRITE16_HANDLER( YM2610_control_port_0_B_lsb_w )
 	}
 }
 
-/************************************************/
-/* Control Write for YM2610 - Chip 1            */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Control Write for YM2610 - Chip 1
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM2610_control_port_1_A_w ){
 	struct ym2610_info *info = sndti_token(sound_type,1);
 	YM2610Write(info->chip,0,data);
@@ -368,10 +359,10 @@ WRITE16_HANDLER( YM2610_control_port_1_B_lsb_w ){
 	}
 }
 
-/************************************************/
-/* Data Write for YM2610 - Chip 0               */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Data Write for YM2610 - Chip 0
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM2610_data_port_0_A_w )
 {
 	struct ym2610_info *info = sndti_token(sound_type,0);
@@ -402,10 +393,10 @@ WRITE16_HANDLER( YM2610_data_port_0_B_lsb_w )
 	}
 }
 
-/************************************************/
-/* Data Write for YM2610 - Chip 1               */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Data Write for YM2610 - Chip 1
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM2610_data_port_1_A_w ){
 	struct ym2610_info *info = sndti_token(sound_type,1);
 	YM2610Write(info->chip,1,data);
@@ -432,12 +423,6 @@ WRITE16_HANDLER( YM2610_data_port_1_B_lsb_w ){
 	}
 }
 
-/**************** end of file ****************/
-
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 static void ym2610_set_info(void *token, UINT32 state, sndinfo *info)
 {
@@ -452,15 +437,15 @@ void ym2610_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ym2610_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ym2610_start;				break;
 		case SNDINFO_PTR_STOP:							info->stop = ym2610_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = ym2610_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "YM2610";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha FM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
@@ -469,10 +454,6 @@ void ym2610_get_info(void *token, UINT32 state, sndinfo *info)
 	}
 }
 
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 static void ym2610b_set_info(void *token, UINT32 state, sndinfo *info)
 {
@@ -487,15 +468,15 @@ void ym2610b_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ym2610b_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ym2610b_start;			break;
 		case SNDINFO_PTR_STOP:							info->stop = ym2610_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = ym2610_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "YM2610B";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha FM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

@@ -1,183 +1,174 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/***************************************************************************
-
-Tutankham :  memory map (preliminary)
-
-driver by Mirko Buffoni
-
-I include here the document based on Rob Jarrett's research because it's
-really exaustive.
-
-
-
-Tutankham Emu Info
-------------------
-
-By Rob Jarrett
-robj@astound.com (until June 20, 1997)
-or robncait@inforamp.net
-
-Special thanks go to Pete Custerson for the schematics!!
-
-
-I've recently been working on an emulator for Tutankham. Unfortunately,
-time and resources are not on my side so I'd like to provide anyone with
-the technical information I've gathered so far, that way someone can
-finish the project.
-
-First of all, I'd like to say that I've had no prior experience in
-writing an emulator, and my hardware knowledge is weak. I've managed to
-find out a fair amount by looking at the schematics of the game and the
-disassembled ROMs. Using the USim C++ 6809 core I have the game sort of
-up and running, albeit in a pathetic state. It's not playable, and
-crashes after a short amount of time. I don't feel the source code is
-worth releasing because of the bad design; I was using it as a testing
-bed and anticipated rewriting everything in the future.
-
-Here's all the info I know about Tutankham:
-
-Processor: 6809
-Sound: Z80 slave w/2 AY3910 sound chips
-Graphics: Bitmapped display, no sprites (!)
-Memory Map:
-
-Address     R/W Bits        Function
-------------------------------------------------------------------------------------------------------
-$0000-$7fff             Video RAM
-                    - Screen is stored sideways, 256x256 pixels
-                    - 1 byte=2 pixels
-        R/W aaaaxxxx    - leftmost pixel palette index
-        R/W xxxxbbbb    - rightmost pixel palette index
-                    - **** not correct **** Looks like some of this memory is for I/O state, (I think < $0100)
-                      so you might want to blit from $0100-$7fff
-
-$8000-$800f R/W     aaaaaaaa    Palette colors
-                    - Don't know how to decode them into RGB values
-
-$8100       W           Not sure
-                    - Video chip function of some sort
-                    ( split screen y pan position -- TT )
-
-$8120       R           Not sure
-                    - Read from quite frequently
-                    - Some sort of video or interrupt thing?
-                    - Or a random number seed?
-                    ( watchdog reset -- NS )
-
-$8160                   Dip Switch 2
-                    - Inverted bits (ie. 1=off)
-        R   xxxxxxxa    DSWI1
-        R
-        R           .
-        R           .
-        R           .
-        R
-        R
-        R   axxxxxxx    DSWI8
-
-$8180                   I/O: Coin slots, service, 1P/2P buttons
-        R
-
-$81a0                   Player 1 I/O
-        R
-
-$81c0                   Player 2 I/O
-        R
-
-$81e0                   Dip Switch 1
-                    - Inverted bits
-        R   xxxxxxxa    DSWI1
-        R
-        R           .
-        R           .
-        R           .
-        R
-        R
-        R   axxxxxxx    DSWI8
-
-$8200                   IST on schematics
-                    - Enable/disable IRQ
-        R/W xxxxxxxa    - a=1 IRQ can be fired, a=0 IRQ can't be fired
-
-$8202                   OUT2 (Coin counter)
-        W   xxxxxxxa    - Increment coin counter
-
-$8203                   OUT1 (Coin counter)
-        W   xxxxxxxa    - Increment coin counter
-
-$8204                   Not sure - 401 on schematics
-        W
-
-$8205                   MUT on schematics
-        R/W xxxxxxxa    - Sound amplification on/off?
-
-$8206                   HFF on schematics
-        W           - Don't know what it does
-                    ( horizontal screen flip -- NS )
-
-$8207                   Not sure - can't resolve on schematics
-        W
-                    ( vertical screen flip -- NS )
-
-$8300                   Graphics bank select
-        W   xxxxxaaa    - Selects graphics ROM 0-11 that appears at $9000-9fff
-                    - But wait! There's only 9 ROMs not 12! I think the PCB allows 12
-                      ROMs for patches/mods to the game. Just make 9-11 return 0's
-
-$8600       W           SON on schematics
-                    ( trigger interrupt on audio CPU -- NS )
-$8608       R/W         SON on schematics
-                    - Sound on/off? i.e. Run/halt Z80 sound CPU?
-
-$8700       W   aaaaaaaa    SDA on schematics
-                    - Sound data? Maybe Z80 polls here and plays the appropriate sound?
-                    - If so, easy to trigger samples here
-
-$8800-$8fff             RAM
-        R/W         - Memory for the program ROMs
-
-$9000-$9fff             Graphics ROMs ra1_1i.cpu - ra1_9i.cpu
-        R   aaaaaaaa    - See address $8300 for usage
-
-$a000-$afff             ROM ra1_1h.cpu
-        R   aaaaaaaa    - 6809 Code
-
-$b000-$bfff             ROM ra1_2h.cpu
-        R   aaaaaaaa    - 6809 Code
-
-$c000-$cfff             ROM ra1_3h.cpu
-        R   aaaaaaaa    - 6809 Code
-
-$d000-$dfff             ROM ra1_4h.cpu
-        R   aaaaaaaa    - 6809 Code
-
-$e000-$efff             ROM ra1_5h.cpu
-        R   aaaaaaaa    - 6809 Code
-
-$f000-$ffff             ROM ra1_6h.cpu
-        R   aaaaaaaa    - 6809 Code
-
-Programming notes:
-
-I found that generating an IRQ every 4096 instructions seemed to kinda work. Again, I know
-little about emu writing and I think some fooling with this number might be needed.
-
-Sorry I didn't supply the DSW and I/O bits, this info is available elsewhere on the net, I
-think at tant or something. I just couldn't remember what they were at this writing!!
-
-If there are any questions at all, please feel free to email me at robj@astound.com (until
-June 20, 1997) or robncait@inforamp.net.
-
-
-BTW, this information is completely free - do as you wish with it. I'm not even sure if it's
-correct! (Most of it seems to be). Giving me some credit if credit is due would be nice,
-and please let me know about your emulator if you release it.
-
-
-Sound board: uses the same board as Pooyan.
-
-***************************************************************************/
+/*
+ * Tutankham :  memory map (preliminary)
+ *
+ * driver by Mirko Buffoni
+ *
+ * I include here the document based on Rob Jarrett's research because it's
+ * really exaustive.
+ *
+ * Tutankham Emu Info
+ *
+ * By Rob Jarrett
+ * robj@astound.com (until June 20, 1997)
+ * or robncait@inforamp.net
+ *
+ * Special thanks go to Pete Custerson for the schematics!!
+ *
+ * I've recently been working on an emulator for Tutankham. Unfortunately,
+ * time and resources are not on my side so I'd like to provide anyone with
+ * the technical information I've gathered so far, that way someone can
+ * finish the project.
+ *
+ * First of all, I'd like to say that I've had no prior experience in
+ * writing an emulator, and my hardware knowledge is weak. I've managed to
+ * find out a fair amount by looking at the schematics of the game and the
+ * disassembled ROMs. Using the USim C++ 6809 core I have the game sort of
+ * up and running, albeit in a pathetic state. It's not playable, and
+ * crashes after a short amount of time. I don't feel the source code is
+ * worth releasing because of the bad design; I was using it as a testing
+ * bed and anticipated rewriting everything in the future.
+ *
+ * Here's all the info I know about Tutankham:
+ *
+ * Processor: 6809
+ * Sound: Z80 slave w/2 AY3910 sound chips
+ * Graphics: Bitmapped display, no sprites (!)
+ * Memory Map:
+ *
+ * Address     R/W Bits        Function
+ * $0000-$7fff             Video RAM
+ *                     - Screen is stored sideways, 256x256 pixels
+ *                     - 1 byte=2 pixels
+ *         R/W aaaaxxxx    - leftmost pixel palette index
+ *         R/W xxxxbbbb    - rightmost pixel palette index
+ *                     - **** not correct **** Looks like some of this memory is for I/O state, (I think < $0100)
+ *                       so you might want to blit from $0100-$7fff
+ *
+ * $8000-$800f R/W     aaaaaaaa    Palette colors
+ *                     - Don't know how to decode them into RGB values
+ *
+ * $8100       W           Not sure
+ *                     - Video chip function of some sort
+ *                     ( split screen y pan position -- TT )
+ *
+ * $8120       R           Not sure
+ *                     - Read from quite frequently
+ *                     - Some sort of video or interrupt thing?
+ *                     - Or a random number seed?
+ *                     ( watchdog reset -- NS )
+ *
+ * $8160                   Dip Switch 2
+ *                     - Inverted bits (ie. 1=off)
+ *         R   xxxxxxxa    DSWI1
+ *         R
+ *         R           .
+ *         R           .
+ *         R           .
+ *         R
+ *         R
+ *         R   axxxxxxx    DSWI8
+ *
+ * $8180                   I/O: Coin slots, service, 1P/2P buttons
+ *         R
+ *
+ * $81a0                   Player 1 I/O
+ *         R
+ *
+ * $81c0                   Player 2 I/O
+ *         R
+ *
+ * $81e0                   Dip Switch 1
+ *                     - Inverted bits
+ *         R   xxxxxxxa    DSWI1
+ *         R
+ *         R           .
+ *         R           .
+ *         R           .
+ *         R
+ *         R
+ *         R   axxxxxxx    DSWI8
+ *
+ * $8200                   IST on schematics
+ *                     - Enable/disable IRQ
+ *         R/W xxxxxxxa    - a=1 IRQ can be fired, a=0 IRQ can't be fired
+ *
+ * $8202                   OUT2 (Coin counter)
+ *         W   xxxxxxxa    - Increment coin counter
+ *
+ * $8203                   OUT1 (Coin counter)
+ *         W   xxxxxxxa    - Increment coin counter
+ *
+ * $8204                   Not sure - 401 on schematics
+ *         W
+ *
+ * $8205                   MUT on schematics
+ *         R/W xxxxxxxa    - Sound amplification on/off?
+ *
+ * $8206                   HFF on schematics
+ *         W           - Don't know what it does
+ *                     ( horizontal screen flip -- NS )
+ *
+ * $8207                   Not sure - can't resolve on schematics
+ *         W
+ *                     ( vertical screen flip -- NS )
+ *
+ * $8300                   Graphics bank select
+ *         W   xxxxxaaa    - Selects graphics ROM 0-11 that appears at $9000-9fff
+ *                     - But wait! There's only 9 ROMs not 12! I think the PCB allows 12
+ *                       ROMs for patches/mods to the game. Just make 9-11 return 0's
+ *
+ * $8600       W           SON on schematics
+ *                     ( trigger interrupt on audio CPU -- NS )
+ * $8608       R/W         SON on schematics
+ *                     - Sound on/off? i.e. Run/halt Z80 sound CPU?
+ *
+ * $8700       W   aaaaaaaa    SDA on schematics
+ *                     - Sound data? Maybe Z80 polls here and plays the appropriate sound?
+ *                     - If so, easy to trigger samples here
+ *
+ * $8800-$8fff             RAM
+ *         R/W         - Memory for the program ROMs
+ *
+ * $9000-$9fff             Graphics ROMs ra1_1i.cpu - ra1_9i.cpu
+ *         R   aaaaaaaa    - See address $8300 for usage
+ *
+ * $a000-$afff             ROM ra1_1h.cpu
+ *         R   aaaaaaaa    - 6809 Code
+ *
+ * $b000-$bfff             ROM ra1_2h.cpu
+ *         R   aaaaaaaa    - 6809 Code
+ *
+ * $c000-$cfff             ROM ra1_3h.cpu
+ *         R   aaaaaaaa    - 6809 Code
+ *
+ * $d000-$dfff             ROM ra1_4h.cpu
+ *         R   aaaaaaaa    - 6809 Code
+ *
+ * $e000-$efff             ROM ra1_5h.cpu
+ *         R   aaaaaaaa    - 6809 Code
+ *
+ * $f000-$ffff             ROM ra1_6h.cpu
+ *         R   aaaaaaaa    - 6809 Code
+ *
+ * Programming notes:
+ *
+ * I found that generating an IRQ every 4096 instructions seemed to kinda work. Again, I know
+ * little about emu writing and I think some fooling with this number might be needed.
+ *
+ * Sorry I didn't supply the DSW and I/O bits, this info is available elsewhere on the net, I
+ * think at tant or something. I just couldn't remember what they were at this writing!!
+ *
+ * If there are any questions at all, please feel free to email me at robj@astound.com (until
+ * June 20, 1997) or robncait@inforamp.net.
+ *
+ * BTW, this information is completely free - do as you wish with it. I'm not even sure if it's
+ * correct! (Most of it seems to be). Giving me some credit if credit is due would be nice,
+ * and please let me know about your emulator if you release it.
+ *
+ * Sound board: uses the same board as Pooyan.
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"

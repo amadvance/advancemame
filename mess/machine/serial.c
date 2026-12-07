@@ -1,41 +1,46 @@
 // license:BSD-3-Clause
 // copyright-holders:Kevin Thacker
-/* internal serial transmission */
+/*
+ * internal serial transmission
+ */
 
-/* select a file on host filesystem to transfer using serial method,
-setup serial interface software in driver and let the transfer begin */
+/*
+ * select a file on host filesystem to transfer using serial method,
+ * setup serial interface software in driver and let the transfer begin
+ */
 
 /* this is used in the Amstrad NC Notepad emulation */
 
 
 
 /*
-
-	the output starts at 1 level. It changes to 0 when the start bit has been transmitted.
-	This therefore signals that data is following.
-	When all data bits have been received, stop bits are transmitted with a value of 1.
-
-	msm8251 expects this in asynchronous mode:
-	packet format:
-
-	bit count			function		value
-	1					start bit		0
-	note 1				data bits		x
-	note 2				parity bit		x
-	note 3				stop bits		1
-
-	Note:
-	1. Data size can be defined (usual value is 8)
-	2. Parity bit (if parity is set to odd or even). Value of bit
-		is defined by data parity.
-	3. There should be at least 1 stop bit.
-*/
+ * the output starts at 1 level. It changes to 0 when the start bit has been transmitted.
+ * This therefore signals that data is following.
+ * When all data bits have been received, stop bits are transmitted with a value of 1.
+ *
+ * msm8251 expects this in asynchronous mode:
+ * packet format:
+ *
+ * bit count           function        value
+ * 1                   start bit       0
+ * note 1              data bits       x
+ * note 2              parity bit      x
+ * note 3              stop bits       1
+ *
+ * Note:
+ * 1. Data size can be defined (usual value is 8)
+ * 2. Parity bit (if parity is set to odd or even). Value of bit
+ *     is defined by data parity.
+ * 3. There should be at least 1 stop bit.
+ */
 
 #include "driver.h"
 #include "includes/serial.h"
 
-/* number of serial streams supported. This is also the number
-of serial ports supported */
+/*
+ * number of serial streams supported. This is also the number
+ * of serial ports supported
+ */
 #define MAX_SERIAL_DEVICES	4
 
 /* the serial streams */
@@ -44,16 +49,16 @@ static void	serial_device_baud_rate_callback(int id);
 static void xmodem_init(void);
 
 
-/*********************************************************/
-
 static unsigned char serial_parity_table[256];
 
 void serial_helper_setup(void)
 {
 	int i;
 
-	/* if sum of all bits in the byte is even, then the data
-	has even parity, otherwise it has odd parity */
+	/*
+	 * if sum of all bits in the byte is even, then the data
+	 * has even parity, otherwise it has odd parity
+	 */
 	for (i=0; i<256; i++)
 	{
 		int data;
@@ -84,8 +89,6 @@ static void serial_device_in_callback(int id, unsigned long status)
 	serial_devices[id].connection.input_state = status;
 }
 
-/*********************************************************/
-
 static void serial_protocol_none_sent_char(int id);
 
 static struct serial_protocol_interface serial_protocol_none_interface=
@@ -105,9 +108,6 @@ static struct serial_protocol_interface serial_protocol_xmodem_interface=
 };
 
 
-/**********************************************************/
-
-/***** SERIAL DEVICE ******/
 void serial_device_setup(mess_image *image, int baud_rate, int num_data_bits, int stop_bit_count, int parity_code)
 {
 	int id = image_index_in_device(image);
@@ -157,7 +157,9 @@ static const char *protocol_names[]=
 	"XModem"
 };
 
-/* get name of current protocol */
+/**
+ * Get name of current protocol
+ */
 const char *serial_device_get_protocol_name(int protocol_id)
 {
 	return protocol_names[protocol_id];
@@ -218,7 +220,9 @@ void serial_device_set_transmit_state(mess_image *image, int state)
 
 }
 
-/* get a bit from input stream */
+/**
+ * Get a bit from input stream
+ */
 static int	data_stream_get_data_bit_from_data_byte(struct data_stream *stream)
 {
 	int data_bit;
@@ -284,14 +288,16 @@ void	receive_register_setup(struct serial_receive_register *receive, struct data
 /* the majority of serial chips work in the same way and this code will work */
 /* for them */
 
-/* receive a bit */
+/**
+ * Receive a bit
+ */
 void	receive_register_update_bit(struct serial_receive_register *receive, int bit)
 {
 	int previous_bit;
 
-//#ifdef VERBOSE
-	//logerror("receive register receive bit: %1x\n",bit);
-//#endif
+/* #ifdef VERBOSE */
+	/* logerror("receive register receive bit: %1x\n",bit); */
+/* #endif */
 	previous_bit = receive->register_data & 1;
 
 	/* shift previous bit 7 out */
@@ -407,14 +413,14 @@ void	receive_register_extract(struct serial_receive_register *receive_reg, struc
 	}
 }
 
-/***** TRANSMIT REGISTER *****/
-
 void	transmit_register_reset(struct serial_transmit_register *transmit_reg)
 {
 	transmit_reg->flags |=TRANSMIT_REGISTER_EMPTY;
 }
 
-/* used to construct data in stream format */
+/**
+ * Used to construct data in stream format
+ */
 static void transmit_register_add_bit(struct serial_transmit_register *transmit_reg, int bit)
 {
 	/* combine bit */
@@ -425,7 +431,9 @@ static void transmit_register_add_bit(struct serial_transmit_register *transmit_
 }
 
 
-/* generate data in stream format ready for transfer */
+/**
+ * Generate data in stream format ready for transfer
+ */
 void transmit_register_setup(struct serial_transmit_register *transmit_reg, struct data_form *data_form,unsigned char data_byte)
 {
 	int i;
@@ -558,7 +566,9 @@ static void	serial_device_baud_rate_callback(int id)
 	}
 }
 
-/* connect the specified connection to this serial device */
+/**
+ * Connect the specified connection to this serial device
+ */
 void serial_device_connect(mess_image *image, struct serial_connection *connection)
 {
 	int id = image_index_in_device(image);
@@ -571,7 +581,9 @@ void serial_device_connect(mess_image *image, struct serial_connection *connecti
 }
 
 
-/* load image */
+/**
+ * Load image
+ */
 static int serial_device_load_internal(mess_image *image, mame_file *file, unsigned char **ptr, int *pDataSize)
 {
 	int datasize;
@@ -605,7 +617,9 @@ static int serial_device_load_internal(mess_image *image, mame_file *file, unsig
 	return 0;
 }
 
-/* reset position in stream */
+/**
+ * Reset position in stream
+ */
 static void data_stream_reset(struct data_stream *stream)
 {
 	/* reset byte offset */
@@ -614,7 +628,9 @@ static void data_stream_reset(struct data_stream *stream)
 	stream->BitCount = 0;
 }
 
-/* free stream */
+/**
+ * Free stream
+ */
 static void data_stream_free(struct data_stream *stream)
 {
 	if (stream->pData!=NULL)
@@ -625,7 +641,9 @@ static void data_stream_free(struct data_stream *stream)
 	stream->DataLength = 0;
 }
 
-/* initialise stream */
+/**
+ * Initialise stream
+ */
 static void data_stream_init(struct data_stream *stream, unsigned char *pData, unsigned long DataLength)
 {
 	stream->pData = pData;
@@ -672,9 +690,6 @@ void serial_device_unload(mess_image *image)
 	data_stream_free(&serial_devices[id].transmit);
 	data_stream_free(&serial_devices[id].receive);
 }
-
-/********************************************************************************************************/
-/***** XMODEM protocol ****/
 
 static void serial_update_crc(unsigned short *crc, unsigned char value)
 {
@@ -738,15 +753,15 @@ static void xmodem_setup_packet(int id)
 
 
 	/*
-	packet:
-
-	1 byte			SOH
-	1 byte			packet id
-	1 byte			packet id (stored 1's complemented)
-	128 bytes		data
-	1 byte			CRC-16 upper byte
-	1 byte			CRC-16 lower byte
-	*/
+	 * packet:
+	 *
+	 * 1 byte          SOH
+	 * 1 byte          packet id
+	 * 1 byte          packet id (stored 1's complemented)
+	 * 128 bytes       data
+	 * 1 byte          CRC-16 upper byte
+	 * 1 byte          CRC-16 lower byte
+	 */
 
 	/* soh */
 	xmodem_transfer.packet[count] = XMODEM_SOH;
@@ -872,19 +887,17 @@ static void serial_protocol_xmodem_sent_char(int id)
 	}
 }
 
-/*******************************************************************************/
-/********* SERIAL CONNECTION ***********/
-
 
 /* this converts state at this end to a state the other end can accept */
-/* e.g. CTS at this end becomes RTS at other end.
-		RTS at this end becomes CTS at other end.
-		TX at this end becomes RX at other end.
-		RX at this end becomes TX at other end.
-		etc
-
-		The same thing is done inside the serial null-terminal lead */
-
+/**
+ * e.g. CTS at this end becomes RTS at other end.
+ *      RTS at this end becomes CTS at other end.
+ *      TX at this end becomes RX at other end.
+ *      RX at this end becomes TX at other end.
+ *      etc
+ *
+ *      The same thing is done inside the serial null-terminal lead
+ */
 static unsigned long serial_connection_spin_bits(unsigned long input_status)
 {
 
@@ -904,26 +917,34 @@ static unsigned long serial_connection_spin_bits(unsigned long input_status)
 }
 
 
-/* setup callbacks for connection */
+/**
+ * Setup callbacks for connection
+ */
 void	serial_connection_init(struct serial_connection *connection)
 {
 	connection->out_callback = NULL;
 	connection->in_callback = NULL;
 }
 
-/* set callback which will be executed when out status has changed */
+/**
+ * Set callback which will be executed when out status has changed
+ */
 void	serial_connection_set_out_callback(struct serial_connection *connection, void (*out_cb)(int id, unsigned long state))
 {
 	connection->out_callback = out_cb;
 }
 
-/* set callback which will be executed when in status has changed */
+/**
+ * Set callback which will be executed when in status has changed
+ */
 void	serial_connection_set_in_callback(struct serial_connection *connection, void (*in_cb)(int id, unsigned long state))
 {
 	connection->in_callback = in_cb;
 }
 
-/* output new state through connection */
+/**
+ * Output new state through connection
+ */
 void	serial_connection_out(struct serial_connection *connection)
 {
 	if (connection->out_callback!=NULL)
@@ -936,12 +957,16 @@ void	serial_connection_out(struct serial_connection *connection)
 	}
 }
 
-/* join two serial connections together */
+/**
+ * Join two serial connections together
+ */
 void	serial_connection_link(struct serial_connection *connection_a, struct serial_connection *connection_b)
 {
 	/* both connections should have their in connection setup! */
-	/* the in connection is the callback they use to update their state based
-	on the output from the other side */
+	/*
+	 * the in connection is the callback they use to update their state based
+	 * on the output from the other side
+	 */
 	connection_a->out_callback = connection_b->in_callback;
 	connection_b->out_callback = connection_a->in_callback;
 

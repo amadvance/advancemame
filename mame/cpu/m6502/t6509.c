@@ -1,17 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * 6509 opcode functions and function pointer table
  *
- *   tbl6509.c
- *   6509 opcode functions and function pointer table
+ * Copyright (c) 2000 Peter Trauner, all rights reserved.
  *
- *   Copyright (c) 2000 Peter Trauner, all rights reserved.
- *
- *   - Opcode information based on an Intel 386 '6510.asm' core
- *     written by R.F. van Ee (1993)
- *   - Cycle counts are guesswork :-)
- *
- *****************************************************************************/
+ * - Opcode information based on an Intel 386 '6510.asm' core
+ *   written by R.F. van Ee (1993)
+ * - Cycle counts are guesswork :-)
+ */
 
 #undef	OP
 #define OP(nn) INLINE void m6509_##nn(void)

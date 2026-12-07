@@ -3,9 +3,6 @@
 #ifndef M68K__HEADER
 #define M68K__HEADER
 
-/* ======================================================================== */
-/* ========================= LICENSING & COPYRIGHT ======================== */
-/* ======================================================================== */
 /*
  *                                  MUSASHI
  *                                Version 3.3
@@ -17,20 +14,12 @@
  * http://kstenerud.cjb.net
  */
 
-/* ======================================================================== */
-/* ============================= CONFIGURATION ============================ */
-/* ======================================================================== */
-
 /* Import the configuration for this build */
 #include "m68kconf.h"
 
 
-/* ======================================================================== */
-/* ============================ GENERAL DEFINES =========================== */
-
-/* ======================================================================== */
-
-/* There are 7 levels of interrupt to the 68K.
+/*
+ * There are 7 levels of interrupt to the 68K.
  * A transition from < 7 to 7 will cause a non-maskable interrupt (NMI).
  */
 #define M68K_IRQ_NONE 0
@@ -43,18 +32,21 @@
 #define M68K_IRQ_7    7
 
 
-/* Special interrupt acknowledge values.
+/*
+ * Special interrupt acknowledge values.
  * Use these as special returns from the interrupt acknowledge callback
  * (specified later in this header).
  */
 
-/* Causes an interrupt autovector (0x18 + interrupt level) to be taken.
+/*
+ * Causes an interrupt autovector (0x18 + interrupt level) to be taken.
  * This happens in a real 68K if VPA or AVEC is asserted during an interrupt
  * acknowledge cycle instead of DTACK.
  */
 #define M68K_INT_ACK_AUTOVECTOR    0xffffffff
 
-/* Causes the spurious interrupt vector (0x18) to be taken
+/*
+ * Causes the spurious interrupt vector (0x18) to be taken
  * This happens in a real 68K if BERR is asserted during the interrupt
  * acknowledge cycle (i.e. no devices responded to the acknowledge).
  */
@@ -107,9 +99,10 @@ typedef enum
 	M68K_REG_CAAR,		/* Cache Address Register */
 
 	/* Assumed registers */
-	/* These are cheat registers which emulate the 1-longword prefetch
-     * present in the 68000 and 68010.
-     */
+	/*
+	 * These are cheat registers which emulate the 1-longword prefetch
+	 * present in the 68000 and 68010.
+	 */
 	M68K_REG_PREF_ADDR,	/* Last prefetch address */
 	M68K_REG_PREF_DATA,	/* Last prefetch data */
 
@@ -119,13 +112,10 @@ typedef enum
 	M68K_REG_CPU_TYPE	/* Type of CPU being run */
 } m68k_register_t;
 
-/* ======================================================================== */
-/* ====================== FUNCTIONS CALLED BY THE CPU ===================== */
-/* ======================================================================== */
-
 /* You will have to implement these functions */
 
-/* read/write functions called by the CPU to access memory.
+/*
+ * read/write functions called by the CPU to access memory.
  * while values used are 32 bits, only the appropriate number
  * of bits are relevant (i.e. in write_memory_8, only the lower 8 bits
  * of value should be written to memory).
@@ -167,7 +157,8 @@ void m68k_write_memory_8(unsigned int address, unsigned int value);
 void m68k_write_memory_16(unsigned int address, unsigned int value);
 void m68k_write_memory_32(unsigned int address, unsigned int value);
 
-/* Special call to simulate undocumented 68k behavior when move.l with a
+/*
+ * Special call to simulate undocumented 68k behavior when move.l with a
  * predecrement destination mode is executed.
  * To simulate real 68k behavior, first write the high word to
  * [address+2], and then write the low word to [address].
@@ -178,11 +169,8 @@ void m68k_write_memory_32_pd(unsigned int address, unsigned int value);
 
 
 
-/* ======================================================================== */
-/* ============================== CALLBACKS =============================== */
-/* ======================================================================== */
-
-/* These functions allow you to set callbacks to the host when specific events
+/*
+ * These functions allow you to set callbacks to the host when specific events
  * occur.  Note that you must enable the corresponding value in m68kconf.h
  * in order for these to do anything useful.
  * Note: I have defined default callbacks which are used if you have enabled
@@ -190,7 +178,8 @@ void m68k_write_memory_32_pd(unsigned int address, unsigned int value);
  * callback or have assigned a callback of NULL.
  */
 
-/* Set the callback for an interrupt acknowledge.
+/*
+ * Set the callback for an interrupt acknowledge.
  * You must enable M68K_EMULATE_INT_ACK in m68kconf.h.
  * The CPU will call the callback with the interrupt level being acknowledged.
  * The host program must return either a vector from 0x02-0xff, or one of the
@@ -203,7 +192,8 @@ void m68k_write_memory_32_pd(unsigned int address, unsigned int value);
 void m68k_set_int_ack_callback(int  (*callback)(int int_level));
 
 
-/* Set the callback for a breakpoint acknowledge (68010+).
+/*
+ * Set the callback for a breakpoint acknowledge (68010+).
  * You must enable M68K_EMULATE_BKPT_ACK in m68kconf.h.
  * The CPU will call the callback with whatever was in the data field of the
  * BKPT instruction for 68020+, or 0 for 68010.
@@ -212,7 +202,8 @@ void m68k_set_int_ack_callback(int  (*callback)(int int_level));
 void m68k_set_bkpt_ack_callback(void (*callback)(unsigned int data));
 
 
-/* Set the callback for the RESET instruction.
+/*
+ * Set the callback for the RESET instruction.
  * You must enable M68K_EMULATE_RESET in m68kconf.h.
  * The CPU calls this callback every time it encounters a RESET instruction.
  * Default behavior: do nothing.
@@ -220,7 +211,8 @@ void m68k_set_bkpt_ack_callback(void (*callback)(unsigned int data));
 void m68k_set_reset_instr_callback(void  (*callback)(void));
 
 
-/* Set the callback for the CMPI.L #v, Dn instruction.
+/*
+ * Set the callback for the CMPI.L #v, Dn instruction.
  * You must enable M68K_CMPILD_HAS_CALLBACK in m68kconf.h.
  * The CPU calls this callback every time it encounters a CMPI.L #v, Dn instruction.
  * Default behavior: do nothing.
@@ -228,7 +220,8 @@ void m68k_set_reset_instr_callback(void  (*callback)(void));
 void m68k_set_cmpild_instr_callback(void  (*callback)(unsigned int val, int reg));
 
 
-/* Set the callback for the RTE instruction.
+/*
+ * Set the callback for the RTE instruction.
  * You must enable M68K_RTE_HAS_CALLBACK in m68kconf.h.
  * The CPU calls this callback every time it encounters a RTE instruction.
  * Default behavior: do nothing.
@@ -236,7 +229,8 @@ void m68k_set_cmpild_instr_callback(void  (*callback)(unsigned int val, int reg)
 void m68k_set_rte_instr_callback(void  (*callback)(void));
 
 
-/* Set the callback for informing of a large PC change.
+/*
+ * Set the callback for informing of a large PC change.
  * You must enable M68K_MONITOR_PC in m68kconf.h.
  * The CPU calls this callback with the new PC value every time the PC changes
  * by a large value (currently set for changes by longwords).
@@ -245,7 +239,8 @@ void m68k_set_rte_instr_callback(void  (*callback)(void));
 void m68k_set_pc_changed_callback(void  (*callback)(unsigned int new_pc));
 
 
-/* Set the callback for CPU function code changes.
+/*
+ * Set the callback for CPU function code changes.
  * You must enable M68K_EMULATE_FC in m68kconf.h.
  * The CPU calls this callback with the function code before every memory
  * access to set the CPU's function code according to what kind of memory
@@ -255,7 +250,8 @@ void m68k_set_pc_changed_callback(void  (*callback)(unsigned int new_pc));
 void m68k_set_fc_callback(void  (*callback)(unsigned int new_fc));
 
 
-/* Set a callback for the instruction cycle of the CPU.
+/*
+ * Set a callback for the instruction cycle of the CPU.
  * You must enable M68K_INSTRUCTION_HOOK in m68kconf.h.
  * The CPU calls this callback just before fetching the opcode in the
  * instruction cycle.
@@ -265,22 +261,21 @@ void m68k_set_instr_hook_callback(void  (*callback)(void));
 
 
 
-/* ======================================================================== */
-/* ====================== FUNCTIONS TO ACCESS THE CPU ===================== */
-/* ======================================================================== */
-
-/* Use this function to set the CPU type you want to emulate.
+/*
+ * Use this function to set the CPU type you want to emulate.
  * Currently supported types are: M68K_CPU_TYPE_68000, M68K_CPU_TYPE_68008,
  * M68K_CPU_TYPE_68010, M68K_CPU_TYPE_EC020, and M68K_CPU_TYPE_68020.
  */
 void m68k_set_cpu_type(unsigned int cpu_type);
 
-/* Do whatever initialisations the core requires.  Should be called
+/*
+ * Do whatever initialisations the core requires.  Should be called
  * at least once at init time.
  */
 void m68k_init(void);
 
-/* Pulse the RESET pin on the CPU.
+/*
+ * Pulse the RESET pin on the CPU.
  * You *MUST* reset the CPU at least once to initialize the emulation
  * Note: If you didn't call m68k_set_cpu_type() before resetting
  *       the CPU for the first time, the CPU will be set to
@@ -291,7 +286,8 @@ void m68k_pulse_reset(void);
 /* execute num_cycles worth of instructions.  returns number of cycles used */
 int m68k_execute(int num_cycles);
 
-/* These functions let you read/write/modify the number of cycles left to run
+/*
+ * These functions let you read/write/modify the number of cycles left to run
  * while m68k_execute() is running.
  * These are useful if the 68k accesses a memory-mapped port on another device
  * that requires immediate processing by another CPU.
@@ -301,7 +297,8 @@ int m68k_cycles_remaining(void);        /* Number of cycles left */
 void m68k_modify_timeslice(int cycles); /* Modify cycles left */
 void m68k_end_timeslice(void);          /* End timeslice now */
 
-/* Set the IPL0-IPL2 pins on the CPU (IRQ).
+/*
+ * Set the IPL0-IPL2 pins on the CPU (IRQ).
  * A transition from < 7 to 7 will cause a non-maskable interrupt (NMI).
  * Setting IRQ to 0 will clear an interrupt request.
  */
@@ -327,7 +324,8 @@ void m68k_set_context(void* dst);
 void m68k_state_register(const char *type, int index);
 
 
-/* Peek at the internals of a CPU context.  This can either be a context
+/*
+ * Peek at the internals of a CPU context.  This can either be a context
  * retrieved using m68k_get_context() or the currently running context.
  * If context is NULL, the currently running CPU context will be used.
  */
@@ -339,28 +337,22 @@ void m68k_set_reg(m68k_register_t reg, unsigned int value);
 /* Check if an instruction is valid for the specified CPU type */
 unsigned int m68k_is_valid_instruction(unsigned int instruction, unsigned int cpu_type);
 
-/* Disassemble 1 instruction using the epecified CPU type at pc.  Stores
+/*
+ * Disassemble 1 instruction using the epecified CPU type at pc.  Stores
  * disassembly in str_buff and returns the size of the instruction in bytes.
  */
 unsigned int m68k_disassemble(char* str_buff, unsigned int pc, unsigned int cpu_type);
 
-/* Same as above but accepts raw opcode data directly rather than fetching
+/*
+ * Same as above but accepts raw opcode data directly rather than fetching
  * via the read/write interfaces.
  */
 unsigned int m68k_disassemble_raw(char* str_buff, unsigned int pc, unsigned char* opdata, unsigned char* argdata, int length, unsigned int cpu_type);
 
 
-/* ======================================================================== */
-/* ============================== MAME STUFF ============================== */
-/* ======================================================================== */
-
 #if M68K_COMPILE_FOR_MAME == OPT_ON
 #include "m68kmame.h"
 #endif /* M68K_COMPILE_FOR_MAME */
 
-
-/* ======================================================================== */
-/* ============================== END OF FILE ============================= */
-/* ======================================================================== */
 
 #endif /* M68K__HEADER */

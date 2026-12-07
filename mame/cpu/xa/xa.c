@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Philips MX10EXA, page-zero execution and on-chip RAM for sound firmware. */
+/*
+ * Philips MX10EXA, page-zero execution and on-chip RAM for sound firmware.
+ */
 
 #include "driver.h"
 #include "debugger.h"

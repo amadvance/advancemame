@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha, Miodrag Milanovic
-/***************************************************************************
-
-  galaxy.c
-
-  Functions to emulate the video hardware of the Galaksija.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the Galaksija.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"

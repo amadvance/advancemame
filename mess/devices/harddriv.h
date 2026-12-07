@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Raphael Nabet, Miodrag Milanovic
-/*********************************************************************
-
-	harddriv.h
-
-	MESS interface to the MAME CHD code
-
-*********************************************************************/
+/*
+ * MESS interface to the MAME CHD code
+ */
 
 #ifndef MESS_HD_H
 #define MESS_HD_H

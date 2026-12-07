@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
 /*
-
-    SunA 8 Bit Games samples
-
-    Formats: unsigned 8-bit PCM at 4 kHz, packed 4-bit PCM at 8 kHz
-
-*/
+ * SunA 8 Bit Games samples
+ *
+ * Formats: unsigned 8-bit PCM at 4 kHz, packed 4-bit PCM at 8 kHz
+ */
 
 #include "driver.h"
 #include "sound/samples.h"

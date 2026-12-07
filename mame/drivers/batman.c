@@ -1,23 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Batman hardware
-
-    driver by Aaron Giles
-
-	Games supported:
-		* Batman (1991)
-		* Marble Madness II (prototype)
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari Batman hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Batman (1991)
+ *     * Marble Madness II (prototype)
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -27,21 +23,9 @@
 
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static UINT16 latch_data;
 
 
-
-/*************************************
- *
- *  Initialization
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -81,12 +65,6 @@ static MACHINE_RESET( marblmd2 )
 	atarijsa_reset();
 	mm2_startup = 0;
 }
-
-/*************************************
- *
- *  I/O handling
- *
- *************************************/
 
 static READ16_HANDLER( special_port2_r )
 {
@@ -131,12 +109,6 @@ static WRITE16_HANDLER( mm2_latch_w )
 		cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
 
 }
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 /* full map verified from schematics and GALs */
 /* addresses in the 1xxxxx region map to /WAIT */
@@ -203,23 +175,17 @@ static ADDRESS_MAP_START( mm2_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x7f8000, 0x7fbfff) AM_WRITE(MWA16_RAM)
 ADDRESS_MAP_END
 
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
-
 INPUT_PORTS_START( marblmd2 )
 	PORT_START /* 600000 input_port_0_word_r */
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(3)  // also acts as START3
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(3)  /* also acts as START3 */
 	PORT_BIT( 0x00fe, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) // also acts as START1
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) /* also acts as START1 */
 	PORT_BIT( 0xfe00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START /* 600002 input_port_1_word_r */
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN ) // acts as a 'freeze' input, probably not connected
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* acts as a 'freeze' input, probably not connected */
 	PORT_BIT( 0x00fe, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) // also acts as START2
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) /* also acts as START2 */
 	PORT_BIT( 0xfe00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START /* 600010 input_port_2_word_r */
@@ -246,7 +212,7 @@ INPUT_PORTS_START( marblmd2 )
 	PORT_DIPNAME( 0x0010, 0x0010, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0010, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0020, 0x0020, "Number of Players (Test Mode)" ) // this one controls 'number of players' in Control Test
+	PORT_DIPNAME( 0x0020, 0x0020, "Number of Players (Test Mode)" ) /* this one controls 'number of players' in Control Test */
 	PORT_DIPSETTING(      0x0000, "2" )
 	PORT_DIPSETTING(      0x0020, "3" )
 	PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Unknown ) )
@@ -303,12 +269,6 @@ INPUT_PORTS_START( batman )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
 
 static const gfx_layout anlayout =
 {
@@ -375,12 +335,6 @@ static const gfx_decode mm2_gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( batman )
 
 	/* basic machine hardware */
@@ -436,12 +390,6 @@ static MACHINE_DRIVER_START( marblmd2 )
 	/* sound hardware */
 	MDRV_IMPORT_FROM(jsa_iii_mono )
 MACHINE_DRIVER_END
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( batman )
 	ROM_REGION( 0xc0000, REGION_CPU1, 0 )	/* 6*128k for 68000 code */
@@ -524,17 +472,11 @@ ROM_START( marblmd2 )
 	ROM_LOAD( "mo0h.12p", 0x40000, 0x20000, CRC(e47d92b0) SHA1(7953e8342450c02408e4d90f132144d55de2f491) )
 	ROM_LOAD( "mo1h.14p", 0x60000, 0x20000, CRC(317a03fb) SHA1(23a7cfe7c5601c858e8b346de31441788c7a8e97) )
 
-	// loading based on batman, there are 2 unpopulated positions on the PCB
+	/* loading based on batman, there are 2 unpopulated positions on the PCB */
 	ROM_REGION( 0x200000, REGION_SOUND1, 0 )	/* 1MB for ADPCM */
 	ROM_LOAD( "sound.19e",  0x80000, 0x20000, CRC(e916bef7) SHA1(e07ddc8a3e1656d7307b767e692cf4a575ca47a3) )
 	ROM_LOAD( "sound.12e",  0xe0000, 0x20000, CRC(bab2f8e5) SHA1(bbe2d693d40e5eeba315fe7b6380a2030b66f23e) )
 ROM_END
-
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
 
 static DRIVER_INIT( batman )
 {
@@ -564,12 +506,6 @@ static DRIVER_INIT( marblmd2 )
 	atarijsa_init(1, 5, 2, 0x0040);
 	atarijsa3_init_adpcm(REGION_SOUND1);
 }
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1991, batman,   0, batman,   batman,   batman,   ROT0, "Atari Games", "Batman", 0 )
 GAME( 1991, marblmd2, 0, marblmd2, marblmd2, marblmd2, ROT0, "Atari Games", "Marble Madness II (prototype)", 0 )

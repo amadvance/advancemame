@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Sky Raider video emulation
-
-***************************************************************************/
+/*
+ * Atari Sky Raider video emulation
+ */
 
 #include "driver.h"
 

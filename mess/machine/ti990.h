@@ -1,8 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	ti990.h: header file for ti990.c
-*/
+ * Header file for ti990.c
+ */
 
 void ti990_reset_int(void);
 void ti990_set_int_line(int line, int state);

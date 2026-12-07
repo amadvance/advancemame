@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Tormod Tjaberg, Mirko Buffoni,Lee Taylor, Valerio Verrando, Zsolt Vasvari,Aaron Giles,Jonathan Gevaryahu,hap,Robbbert
-/* 8080bw.c *********************************
- updated: 1997-04-09 08:46 TT
- updated  20-3-1998 LT Added color changes on base explosion
+/*
+ * Updated: 1997-04-09 08:46 TT
+ * updated  20-3-1998 LT Added color changes on base explosion
  *
  * Author      : Tormod Tjaberg
  * Created     : 1997-04-09
@@ -239,13 +239,11 @@ MACHINE_RESET( invad2ct )
 }
 
 
-/*
-   Note: For invad2ct, the Player 1 sounds are the same as for the
-         original and deluxe versions.  Player 2 sounds are all
-         different, and are triggered by writes to port 1 and port 7.
-
-*/
-
+/**
+ * Note: For invad2ct, the Player 1 sounds are the same as for the
+ *       original and deluxe versions.  Player 2 sounds are all
+ *       different, and are triggered by writes to port 1 and port 7.
+ */
 static void invaders_sh_1_w(int board, int data, unsigned char *last)
 {
 	int base_channel, base_sample;
@@ -332,24 +330,12 @@ static WRITE8_HANDLER( invad2ct_sh_port7_w )
 }
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "Gun Fight"                                  */
-/*                                                     */
-/*******************************************************/
-
 MACHINE_RESET( gunfight )
 {
 	memory_install_read8_handler(0, ADDRESS_SPACE_IO, 0x00, 0x00, 0, 0, gunfight_port_0_r);
 	memory_install_read8_handler(0, ADDRESS_SPACE_IO, 0x01, 0x01, 0, 0, gunfight_port_1_r);
 }
 
-
-/*******************************************************/
-/*                                                     */
-/* Midway "Boot Hill"                                  */
-/*                                                     */
-/*******************************************************/
 
 static const char *boothill_sample_names[] =
 {
@@ -368,9 +354,10 @@ struct Samplesinterface boothill_samples_interface =
 };
 
 
-/* HC 4/14/98 NOTE: *I* THINK there are sounds missing...
-i dont know for sure... but that is my guess....... */
-
+/**
+ * HC 4/14/98 NOTE: *I* THINK there are sounds missing...
+ * i dont know for sure... but that is my guess.......
+ */
 MACHINE_RESET( boothill )
 {
 	memory_install_read8_handler(0, ADDRESS_SPACE_IO, 0x00, 0x00, 0, 0, boothill_port_0_r);
@@ -400,7 +387,9 @@ static WRITE8_HANDLER( boothill_sh_port3_w )
 	}
 }
 
-/* HC 4/14/98 */
+/**
+ * HC 4/14/98
+ */
 static WRITE8_HANDLER( boothill_sh_port5_w )
 {
 	switch (data)
@@ -411,12 +400,6 @@ static WRITE8_HANDLER( boothill_sh_port5_w )
 	}
 }
 
-
-/*******************************************************/
-/*                                                     */
-/* Taito "Balloon Bomber"                              */
-/*                                                     */
-/*******************************************************/
 
 
 MACHINE_RESET( ballbomb )
@@ -451,11 +434,10 @@ static WRITE8_HANDLER( ballbomb_sh_port5_w )
 }
 
 
-/*******************************************************/
-/*                                                     */
-/* Taito "Indian Battle"                               */
-/* Sept 2005, D.R.                                     */
-/*******************************************************/
+/*
+ * Taito "Indian Battle"
+ * Sept 2005, D.R.
+ */
 const struct discrete_dac_r1_ladder indianbt_music_dac =
 	{3, {0, RES_K(47), RES_K(12)}, 0, 0, 0, CAP_U(0.1)};
 
@@ -470,23 +452,13 @@ DISCRETE_SOUND_START(indianbt_discrete_interface)
 
 	DISCRETE_INPUT_DATA (INDIANBT_MUSIC_DATA)
 
-/******************************************************************************
- *
- * Music Generator
- *
- ******************************************************************************/
 	DISCRETE_NOTE(NODE_20, 1, INDIANBT_MUSIC_CLK, INDIANBT_MUSIC_DATA, 255, 5, DISC_CLK_IS_FREQ)
 
-	// Convert count to 7492 output
+	/* Convert count to 7492 output */
 	DISCRETE_TRANSFORM2(NODE_21, 1, NODE_20, 2, "01>0+")
 
 	DISCRETE_DAC_R1(NODE_22, 1, NODE_21, DEFAULT_TTL_V_LOGIC_1, &indianbt_music_dac)
 
-/******************************************************************************
- *
- * Final Mixing and Output
- *
- ******************************************************************************/
 	DISCRETE_CRFILTER(NODE_90, 1, NODE_22, RES_K(10), CAP_U(0.1))
 
 	DISCRETE_OUTPUT(NODE_90, 21000)
@@ -499,13 +471,14 @@ WRITE8_HANDLER( indianbt_sh_port7_w )
 }
 
 
-/*******************************************************/
-/*                                                     */
-/* Taito "Polaris"                                     */
-/* D.R.                                                */
-/*******************************************************/
-// The R/C values in the schematic may have no bearing in reality.
-// I have noted some differences from a real board.
+/*
+ * Taito "Polaris"
+ * D.R.
+ */
+/*
+ * The R/C values in the schematic may have no bearing in reality.
+ * I have noted some differences from a real board.
+ */
 
 const struct discrete_lfsr_desc polaris_lfsr={
 	DISC_CLK_IS_FREQ,
@@ -554,41 +527,45 @@ const struct discrete_op_amp_tvca_info polaris_shiphit_tvca_info =
 const struct discrete_op_amp_tvca_info polaris_exp_tvca_info =
 	{ RES_M(2.7), RES_K(680), 0, RES_K(680), RES_K(1), 0, RES_K(680), 0, 0, 0, 0, CAP_U(.33), 0, 0, 12, DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_TRG0, DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_NONE};
 
-// The schematic shows a .22uF cap but Guru's board has a 1uF
+/* The schematic shows a .22uF cap but Guru's board has a 1uF */
 const struct discrete_op_amp_tvca_info polaris_hit_tvca_info =
 	{ RES_M(2.7), RES_K(1360), RES_K(1360), RES_K(680), RES_K(1), 0, RES_K(680), 0, 0, 0, 0, CAP_U(1), 0, 0, 12, DISC_OP_AMP_TRIGGER_FUNCTION_TRG0, DISC_OP_AMP_TRIGGER_FUNCTION_TRG1, DISC_OP_AMP_TRIGGER_FUNCTION_TRG01_NAND, DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_NONE};
 
-// The schematic shows a 1uF cap but Guru's board has a 2.2uF
+/* The schematic shows a 1uF cap but Guru's board has a 2.2uF */
 const struct discrete_integrate_info polaris_plane_integrate_info =
 	{DISC_INTEGRATE_OP_AMP_2 | DISC_OP_AMP_IS_NORTON, RES_K(1001), RES_K(1001), RES_K(101), CAP_U(2.2), 12, 12, DISC_OP_AMP_TRIGGER_FUNCTION_TRG0, DISC_OP_AMP_TRIGGER_FUNCTION_TRG0_INV, DISC_OP_AMP_TRIGGER_FUNCTION_TRG1_INV};
 
-// A bit of a cheat.  The schematic show the cap as 47p, but that makes the frequency too high.
-// Guru's board has a .01 cap, which would make the freq sub-sonic using the other schematic values.
-// I will use 2000p until the proper value can be confirmed.
+/*
+ * A bit of a cheat.  The schematic show the cap as 47p, but that makes the frequency too high.
+ * Guru's board has a .01 cap, which would make the freq sub-sonic using the other schematic values.
+ * I will use 2000p until the proper value can be confirmed.
+ */
 const struct discrete_op_amp_osc_info polaris_plane_vco_info =
 	{DISC_OP_AMP_OSCILLATOR_VCO_1 | DISC_OP_AMP_IS_NORTON, RES_M(1), RES_K(680), RES_K(680), RES_M(1), RES_M(1), RES_K(100), RES_K(10), RES_K(100), CAP_U(0.002), 12};
 
 const struct discrete_mixer_desc polaris_mixer_vr1_desc =
 	{DISC_MIXER_IS_RESISTOR,
 		{RES_K(66), RES_K(43), RES_K(20), RES_K(43)},
-		{0},	// no variable resistors
+		{0},	/* no variable resistors */
 		{CAP_U(1), CAP_U(1), CAP_U(1), CAP_U(1)},
 		0, RES_K(50), 0, 0, 0, 1};
 
 const struct discrete_mixer_desc polaris_mixer_vr2_desc =
 	{DISC_MIXER_IS_RESISTOR,
 		{RES_K(66), RES_K(110)},
-		{0},	// no variable resistors
+		{0},	/* no variable resistors */
 		{CAP_U(1), CAP_U(1)},
 		0, RES_K(50), 0, 0, 0, 1};
 
-// Note: the final gain leaves the explosions (SX3) at a level
-// where they clip.  From the schematics, this is how they wanted it.
-// This makes them have more bass and distortion.
+/*
+ * Note: the final gain leaves the explosions (SX3) at a level
+ * where they clip.  From the schematics, this is how they wanted it.
+ * This makes them have more bass and distortion.
+ */
 const struct discrete_mixer_desc polaris_mixer_vr4_desc =
 	{DISC_MIXER_IS_RESISTOR,
 		{RES_K(22), RES_K(20), RES_K(22), RES_K(22)},
-		{0},	// no variable resistors
+		{0},	/* no variable resistors */
 		{0, CAP_U(1), 0, 0},
 		0, RES_K(50), 0, CAP_U(1), 0, 40000};
 
@@ -622,16 +599,12 @@ const struct discrete_mixer_desc polaris_mixer_vr4_desc =
 
 DISCRETE_SOUND_START(polaris_discrete_interface)
 
-	/************************************************/
-	/* Polaris sound system: 8 Sound Sources        */
+	/* Polaris sound system: 8 Sound Sources */
 	/*                                              */
-	/* Relative volumes are adjustable              */
+	/* Relative volumes are adjustable */
 	/*                                              */
-	/************************************************/
 
-	/************************************************/
-	/* Input register mapping for polaris           */
-	/************************************************/
+	/* Input register mapping for polaris */
 	DISCRETE_INPUT_DATA (POLARIS_MUSIC_DATA)
 	DISCRETE_INPUT_LOGIC(POLARIS_SX0_EN)
 	DISCRETE_INPUT_LOGIC(POLARIS_SX1_EN)
@@ -650,8 +623,7 @@ DISCRETE_SOUND_START(polaris_discrete_interface)
 	/* Extra cheating for VR3.  We will include the resistor scaling. */
 	DISCRETE_ADJUSTMENT(POLARIS_ADJ_VR3, 1, 0, 0.5376, DISC_LINADJ, 6)
 
-/******************************************************************************
- *
+/*
  * Music Generator
  *
  * This is a simulation of the following circuit:
@@ -665,15 +637,13 @@ DISCRETE_SOUND_START(polaris_discrete_interface)
  *
  * Note that there is no music disable line.  When there is no music, the game
  * sets the oscillator to 0Hz.  (Port 2 = FF)
- *
- ******************************************************************************/
+ */
 	DISCRETE_NOTE(NODE_30, 1, 23396, POLARIS_MUSIC_DATA, 255, 3, DISC_CLK_IS_FREQ)
 	DISCRETE_DAC_R1(NODE_31, 1, NODE_30, DEFAULT_TTL_V_LOGIC_1, &polaris_music_dac)
 	DISCRETE_OP_AMP_FILTER(NODE_32, 1, NODE_31, 0, DISC_OP_AMP_FILTER_IS_HIGH_PASS_0 | DISC_OP_AMP_IS_NORTON, &polaris_music_op_amp_filt_info)
 	DISCRETE_MULTIPLY(POLARIS_MUSIC, 1, NODE_32, POLARIS_ADJ_VR3)
 
-/******************************************************************************
- *
+/*
  * Background Sonar Sound
  *
  * This is a background sonar that plays at all times during the game.
@@ -685,12 +655,11 @@ DISCRETE_SOUND_START(polaris_discrete_interface)
  * 5L pin 6 divides 60Hz by 16.  This clocks the sonar.
  * 5K pin 9 is inverted by 5F, and then the 0.1uF;1M;270k;1S1588 diode circuit
  * makes a one shot pulse of approx. 15ms to keep the noise working.
- *
- ******************************************************************************/
-	DISCRETE_SQUAREWFIX(NODE_40, 1, 60.0/16, 1, 50, 1.0/2, 0)	// IC 5L, pin 6
-	DISCRETE_COUNTER(NODE_41, 1, 0, NODE_40, 31, 1, 0, DISC_CLK_ON_F_EDGE)	// IC 5L & 5F
-	DISCRETE_TRANSFORM2(NODE_42, 1, NODE_41, 4, "01&")			// IC 5L, pin 9
-	DISCRETE_TRANSFORM2(NODE_43, 1, NODE_41, 16, "01&!")		// IC 5F, pin 8
+ */
+	DISCRETE_SQUAREWFIX(NODE_40, 1, 60.0/16, 1, 50, 1.0/2, 0)	/* IC 5L, pin 6 */
+	DISCRETE_COUNTER(NODE_41, 1, 0, NODE_40, 31, 1, 0, DISC_CLK_ON_F_EDGE)	/* IC 5L & 5F */
+	DISCRETE_TRANSFORM2(NODE_42, 1, NODE_41, 4, "01&")			/* IC 5L, pin 9 */
+	DISCRETE_TRANSFORM2(NODE_43, 1, NODE_41, 16, "01&!")		/* IC 5F, pin 8 */
 	DISCRETE_ONESHOT(NODE_44, NODE_43, 1, TIME_IN_MSEC(15), DISC_ONESHOT_REDGE | DISC_ONESHOT_NORETRIG | DISC_OUT_ACTIVE_HIGH)
 
 	DISCRETE_LOGIC_OR(NODE_45, 1, NODE_42, POLARIS_SX3_EN)
@@ -699,60 +668,51 @@ DISCRETE_SOUND_START(polaris_discrete_interface)
 	DISCRETE_OP_AMP_VCO1(NODE_47, 1, POLARIS_NOISE_LO_FILT, &polaris_sonar_vco_info)
 	DISCRETE_OP_AMP_TRIG_VCA(POLARIS_SONARSND, NODE_45, NODE_46, 0, NODE_47, 0, &polaris_sonar_tvca_info)
 
-/******************************************************************************
- *
+/*
  * Noise sources
  *
  * The frequencies for the noise sources were Measured by Guru.
  *
  * The output of the shift register is buffered by an op-amp which limits
  * the output to 0V and (12V - OP_AMP_NORTON_VBE)
- *
- ******************************************************************************/
-	DISCRETE_LFSR_NOISE(POLARIS_NOISE_LO, 1, 1, 800.8, (12.0 - OP_AMP_NORTON_VBE), NODE_44, (12.0 - OP_AMP_NORTON_VBE)/2, &polaris_lfsr)  // Unfiltered Lo noise. 7K pin 4.
-	// Filtered Lo noise.  7K pin 5.
+ */
+	DISCRETE_LFSR_NOISE(POLARIS_NOISE_LO, 1, 1, 800.8, (12.0 - OP_AMP_NORTON_VBE), NODE_44, (12.0 - OP_AMP_NORTON_VBE)/2, &polaris_lfsr)  /* Unfiltered Lo noise. 7K pin 4. */
+	/* Filtered Lo noise.  7K pin 5. */
 	DISCRETE_OP_AMP_FILTER(POLARIS_NOISE_LO_FILT, 1, POLARIS_NOISE_LO, 0, DISC_OP_AMP_FILTER_IS_BAND_PASS_0 | DISC_OP_AMP_IS_NORTON, &polaris_nol_op_amp_filt_info)
 
-	DISCRETE_LFSR_NOISE(NODE_50, 1, 1, 23396, (12.0 - OP_AMP_NORTON_VBE), NODE_44, (12.0 - OP_AMP_NORTON_VBE)/2, &polaris_lfsr)	// 7K pin 10
-	// Filtered Hi noise.  6B pin 10. - This does not really do much.  Sample rates of 98k+ are needed for this high of filtering.
+	DISCRETE_LFSR_NOISE(NODE_50, 1, 1, 23396, (12.0 - OP_AMP_NORTON_VBE), NODE_44, (12.0 - OP_AMP_NORTON_VBE)/2, &polaris_lfsr)	/* 7K pin 10 */
+	/* Filtered Hi noise.  6B pin 10. - This does not really do much.  Sample rates of 98k+ are needed for this high of filtering. */
 	DISCRETE_OP_AMP_FILTER(POLARIS_NOISE_HI_FILT, 1, NODE_50, 0, DISC_OP_AMP_FILTER_IS_BAND_PASS_0 | DISC_OP_AMP_IS_NORTON, &polaris_noh_op_amp_filt_info)
 
-/******************************************************************************
- *
+/*
  * Shot - SX0 (When player shoots)
  *
  * When Enabled it makes a low frequency RC filtered noise.  As soon as it
  * disables, it switches to a high frequency RC filtered noise with the volume
  * decaying based on the RC values of 680k and 1uF.
- *
- ******************************************************************************/
+ */
 	DISCRETE_OP_AMP_TRIG_VCA(POLARIS_SHOTSND, POLARIS_SX0_EN, 0, 0, POLARIS_NOISE_HI_FILT, POLARIS_NOISE_LO_FILT, &polaris_shot_tvca_info)
 
-/******************************************************************************
- *
+/*
  * Ship Hit - SX1 (When sub is hit)
  *
  * When Enabled it makes a low frequency RC filtered noise.  As soon as it
  * disables, it's  volume starts decaying based on the RC values of 680k and
  * 1uF.  Also as it decays, a decaying high frequency RC filtered noise is
  * mixed in.
- *
- ******************************************************************************/
+ */
 	DISCRETE_OP_AMP_TRIG_VCA(POLARIS_SHIP_HITSND, POLARIS_SX1_EN, 0, 0, POLARIS_NOISE_HI_FILT, POLARIS_NOISE_LO_FILT, &polaris_shiphit_tvca_info)
 
-/******************************************************************************
- *
+/*
  * Ship - SX2 (When boat moves across screen)
  *
  * This uses a 5.75Hz |\|\ sawtooth to modulate the frequency of a
  * voltage controlled triangle wave oscillator. *
- *
- ******************************************************************************/
+ */
 	DISCRETE_OP_AMP_OSCILLATOR(NODE_60, 1, &polaris_boat_mod_info)
 	DISCRETE_OP_AMP_VCO1(POLARIS_SHIPSND, POLARIS_SX2_EN, NODE_60, &polaris_boat_vco_info)
 
-/******************************************************************************
- *
+/*
  * Explosion - SX3 (When player, boat or boss plane is hit)
  *
  * When Enabled it makes a low frequency noise.  As soon as it disables, it's
@@ -760,28 +720,24 @@ DISCRETE_SOUND_START(polaris_discrete_interface)
  * final output is RC filtered.
  *
  * Note that when this is triggered, the sonar sound clock is disabled.
- *
- ******************************************************************************/
+ */
 	DISCRETE_OP_AMP_TRIG_VCA(NODE_70, POLARIS_SX3_EN, 0, 0, POLARIS_NOISE_LO, 0, &polaris_exp_tvca_info)
 
 	DISCRETE_RCFILTER(NODE_71, 1, NODE_70, 560.0, CAP_U(.22))
 	DISCRETE_RCFILTER(POLARIS_EXPLOSIONSND, 1, NODE_71, RES_K(6.8), CAP_U(.22))
 
-/******************************************************************************
- *
+/*
  * Plane Down - SX6
  * Plane Up   - SX7
  *
  * The oscillator is enabled when SX7 goes high. When SX6 is enabled the
  * frequency lowers.  When SX6 is disabled the frequency ramps back up.
  * Also some NOISE_HI_FILT is mixed in so the frequency varies some.
- *
- ******************************************************************************/
+ */
 	DISCRETE_INTEGRATE(NODE_80, POLARIS_SX6_EN, POLARIS_SX7_EN, &polaris_plane_integrate_info)
 	DISCRETE_OP_AMP_VCO2(POLARIS_PLANESND, POLARIS_SX7_EN, NODE_80, POLARIS_NOISE_HI_FILT, &polaris_plane_vco_info)
 
-/******************************************************************************
- *
+/*
  * HIT - SX9 & SX10
  *
  * Following the schematic, 3 different sounds are produced.
@@ -790,15 +746,9 @@ DISCRETE_SOUND_START(polaris_discrete_interface)
  *  0     1   NOISE_HI_FILT while enabled
  *  1     0   NOISE_LO_FILT while enabled (When a regular plane is hit)
  *  1     1   NOISE_HI_FILT & NOISE_LO_FILT decaying imediately @ 680k, 0.22uF
- *
- ******************************************************************************/
+ */
 	DISCRETE_OP_AMP_TRIG_VCA(POLARIS_HITSND, POLARIS_SX10_EN, POLARIS_SX9_EN, 0, POLARIS_NOISE_LO_FILT, POLARIS_NOISE_HI_FILT, &polaris_hit_tvca_info)
 
-/******************************************************************************
- *
- * Final Mixing and Output
- *
- ******************************************************************************/
 	DISCRETE_MIXER4(NODE_90, 1, POLARIS_SHOTSND, POLARIS_SONARSND, POLARIS_HITSND, POLARIS_PLANESND, &polaris_mixer_vr1_desc)
 	DISCRETE_MULTIPLY(NODE_91, 1, NODE_90, POLARIS_ADJ_VR1)
 	DISCRETE_MIXER2(NODE_92, 1, POLARIS_SHIPSND, POLARIS_SHIP_HITSND, &polaris_mixer_vr2_desc)
@@ -814,12 +764,14 @@ MACHINE_RESET( polaris )
 	memory_install_write8_handler(0, ADDRESS_SPACE_IO, 0x02, 0x02, 0, 0, polaris_sh_port2_w);
 	memory_install_write8_handler(0, ADDRESS_SPACE_IO, 0x04, 0x04, 0, 0, polaris_sh_port4_w);
 	memory_install_write8_handler(0, ADDRESS_SPACE_IO, 0x06, 0x06, 0, 0, polaris_sh_port6_w);
-	// Port 5 is used to reset the watchdog timer.
-	// This port is also written to when the boss plane is going up and down.
-	// If you write this value to a note ciruit similar to the music,
-	// you will get a nice sound that accurately follows the plane.
-	// It sounds better then the actual circuit used.
-	// Probably an unfinished feature.
+	/*
+	 * Port 5 is used to reset the watchdog timer.
+	 * This port is also written to when the boss plane is going up and down.
+	 * If you write this value to a note ciruit similar to the music,
+	 * you will get a nice sound that accurately follows the plane.
+	 * It sounds better then the actual circuit used.
+	 * Probably an unfinished feature.
+	 */
 	memory_install_write8_handler(0, ADDRESS_SPACE_IO, 0x05, 0x05, 0, 0, watchdog_reset_w);
 }
 
@@ -868,23 +820,11 @@ static WRITE8_HANDLER( polaris_sh_port6_w )
 }
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "Phantom II"                                 */
-/*                                                     */
-/*******************************************************/
-
 MACHINE_RESET( phantom2 )
 {
 	memory_install_write8_handler(0, ADDRESS_SPACE_IO, 0x04, 0x04, 0, 0, watchdog_reset_w);
 }
 
-
-/*******************************************************/
-/*                                                     */
-/* Midway "4 Player Bowling Alley"                     */
-/*                                                     */
-/*******************************************************/
 
 MACHINE_RESET( bowler )
 {
@@ -892,12 +832,6 @@ MACHINE_RESET( bowler )
 	memory_install_write8_handler(0, ADDRESS_SPACE_IO, 0x07, 0x07, 0, 0, bowler_bonus_display_w);
 }
 
-
-/*******************************************************/
-/*                                                     */
-/* Midway "Sea Wolf"                                   */
-/*                                                     */
-/*******************************************************/
 
 static const char *seawolf_sample_names[] =
 {
@@ -918,42 +852,40 @@ struct Samplesinterface seawolf_samples_interface =
 
 MACHINE_RESET( seawolf )
 {
-/*  Lamp Display Output (write) Ports are as follows:
-
-Port 1:
-  Basically D0-D3 are column drivers and D4-D7 are row drivers.
-  The folowing table shows values that light up individual lamps.
-
-    D7 D6 D5 D4 D3 D2 D1 D0   Function
-    --------------------------------------------------------------------------------------
-     0  0  0  1  1  0  0  0   Explosion Lamp 0
-     0  0  0  1  0  1  0  0   Explosion Lamp 1
-     0  0  0  1  0  0  1  0   Explosion Lamp 2
-     0  0  0  1  0  0  0  1   Explosion Lamp 3
-     0  0  1  0  1  0  0  0   Explosion Lamp 4
-     0  0  1  0  0  1  0  0   Explosion Lamp 5
-     0  0  1  0  0  0  1  0   Explosion Lamp 6
-     0  0  1  0  0  0  0  1   Explosion Lamp 7
-     0  1  0  0  1  0  0  0   Explosion Lamp 8
-     0  1  0  0  0  1  0  0   Explosion Lamp 9
-     0  1  0  0  0  0  1  0   Explosion Lamp A
-     0  1  0  0  0  0  0  1   Explosion Lamp B
-     1  0  0  0  1  0  0  0   Explosion Lamp C
-     1  0  0  0  0  1  0  0   Explosion Lamp D
-     1  0  0  0  0  0  1  0   Explosion Lamp E
-     1  0  0  0  0  0  0  1   Explosion Lamp F
-
-Port 2:
-    D7 D6 D5 D4 D3 D2 D1 D0   Function
-    --------------------------------------------------------------------------------------
-     x  x  x  x  x  x  x  1   Torpedo 1
-     x  x  x  x  x  x  1  x   Torpedo 2
-     x  x  x  x  x  1  x  x   Torpedo 3
-     x  x  x  x  1  x  x  x   Torpedo 4
-     x  x  x  1  x  x  x  x   Ready
-     x  x  1  x  x  x  x  x   Reload
-
-*/
+/*
+ * Lamp Display Output (write) Ports are as follows:
+ *
+ * Port 1:
+ *   Basically D0-D3 are column drivers and D4-D7 are row drivers.
+ *   The folowing table shows values that light up individual lamps.
+ *
+ *     D7 D6 D5 D4 D3 D2 D1 D0   Function
+ *      0  0  0  1  1  0  0  0   Explosion Lamp 0
+ *      0  0  0  1  0  1  0  0   Explosion Lamp 1
+ *      0  0  0  1  0  0  1  0   Explosion Lamp 2
+ *      0  0  0  1  0  0  0  1   Explosion Lamp 3
+ *      0  0  1  0  1  0  0  0   Explosion Lamp 4
+ *      0  0  1  0  0  1  0  0   Explosion Lamp 5
+ *      0  0  1  0  0  0  1  0   Explosion Lamp 6
+ *      0  0  1  0  0  0  0  1   Explosion Lamp 7
+ *      0  1  0  0  1  0  0  0   Explosion Lamp 8
+ *      0  1  0  0  0  1  0  0   Explosion Lamp 9
+ *      0  1  0  0  0  0  1  0   Explosion Lamp A
+ *      0  1  0  0  0  0  0  1   Explosion Lamp B
+ *      1  0  0  0  1  0  0  0   Explosion Lamp C
+ *      1  0  0  0  0  1  0  0   Explosion Lamp D
+ *      1  0  0  0  0  0  1  0   Explosion Lamp E
+ *      1  0  0  0  0  0  0  1   Explosion Lamp F
+ *
+ * Port 2:
+ *     D7 D6 D5 D4 D3 D2 D1 D0   Function
+ *      x  x  x  x  x  x  x  1   Torpedo 1
+ *      x  x  x  x  x  x  1  x   Torpedo 2
+ *      x  x  x  x  x  1  x  x   Torpedo 3
+ *      x  x  x  x  1  x  x  x   Torpedo 4
+ *      x  x  x  1  x  x  x  x   Ready
+ *      x  x  1  x  x  x  x  x   Reload
+ */
 
 	memory_install_read8_handler(0, ADDRESS_SPACE_IO, 0x01, 0x01, 0, 0, seawolf_port_1_r);
 
@@ -978,12 +910,6 @@ static WRITE8_HANDLER( seawolf_sh_port5_w )
 }
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "Desert Gun"                                 */
-/*                                                     */
-/*******************************************************/
-
 MACHINE_RESET( desertgu )
 {
 	memory_install_read8_handler(0, ADDRESS_SPACE_IO, 0x01, 0x01, 0, 0, desertgu_port_1_r);
@@ -992,27 +918,26 @@ MACHINE_RESET( desertgu )
 }
 
 
-/*******************************************************/
-/*                                                     */
-/* Taito "Space Chaser"                                */
-/*                                                     */
-/* The SN76477 still needs to be routed to the         */
-/* discrete system for filtering.                      */
-/*******************************************************/
+/*
+ * Taito "Space Chaser"
+ *
+ * The SN76477 still needs to be routed to the
+ * discrete system for filtering.
+ */
 
 /*
- *  The dot sound is a square wave clocked by either the
- *  the 8V or 4V signals
+ * The dot sound is a square wave clocked by either the
+ * the 8V or 4V signals
  *
- *  The frequencies are (for the 8V signal):
+ * The frequencies are (for the 8V signal):
  *
- *  19.968 MHz crystal / 2 (Qa of 74160 #10) -> 9.984MHz
- *                     / 2 (7474 #14) -> 4.992MHz
- *                     / 256+16 (74161 #5 and #8) -> 18352.94Hz
- *                     / 8 (8V) -> 2294.12 Hz
- *                     / 2 the final freq. is 2 toggles -> 1147.06Hz
+ * 19.968 MHz crystal / 2 (Qa of 74160 #10) -> 9.984MHz
+ *                    / 2 (7474 #14) -> 4.992MHz
+ *                    / 256+16 (74161 #5 and #8) -> 18352.94Hz
+ *                    / 8 (8V) -> 2294.12 Hz
+ *                    / 2 the final freq. is 2 toggles -> 1147.06Hz
  *
- *  for 4V, it's double at 2294.12Hz
+ * for 4V, it's double at 2294.12Hz
  */
 #define SCHASER_HSYNC	18352.94
 #define SCHASER_4V		SCHASER_HSYNC /2 /4
@@ -1054,29 +979,23 @@ struct SN76477interface schaser_sn76477_interface =
 #define SCHASER_MUSIC_SND	NODE_12
 
 DISCRETE_SOUND_START(schaser_discrete_interface)
-	/************************************************/
-	/* Input register mapping for schaser           */
-	/************************************************/
+	/* Input register mapping for schaser */
 	DISCRETE_INPUT_LOGIC  (SCHASER_DOT_EN)
 	DISCRETE_INPUT_LOGIC  (SCHASER_DOT_SEL)
-//  Change the constant to the stream input when working.
+/* Change the constant to the stream input when working. */
 	DISCRETE_CONSTANT(SCHASER_EXP_STREAM, 0)
-//  DISCRETE_INPUTX_STREAM(SCHASER_EXP_STREAM,   5.0/36764,              0)
+/* DISCRETE_INPUTX_STREAM(SCHASER_EXP_STREAM,   5.0/36764,              0) */
 	DISCRETE_INPUTX_LOGIC (SCHASER_MUSIC_BIT,    DEFAULT_TTL_V_LOGIC_1,  0,      0.0)
 	DISCRETE_INPUT_LOGIC  (SCHASER_SND_EN)
 
-	/************************************************/
-	/* Volume adjusters.                            */
-	/* We will set them to adjust the realitive     */
-	/* gains.                                       */
-	/************************************************/
+	/* Volume adjusters. */
+	/* We will set them to adjust the realitive */
+	/* gains. */
 	DISCRETE_ADJUSTMENT(SCHASER_VR1, 1, 0, RES_K(50)/(RES_K(50) + RES_K(470)), DISC_LINADJ, 4)
 	DISCRETE_ADJUSTMENT(SCHASER_VR2, 1, 0, RES_K(50)/(RES_K(50) + 560 + RES_K(6.8) + RES_K(2)), DISC_LINADJ, 5)
 	DISCRETE_ADJUSTMENT(SCHASER_VR3, 1, 0, RES_K(50)/(RES_K(50) + 560 + RES_K(6.8) + RES_K(10)), DISC_LINADJ, 6)
 
-	/************************************************/
 	/* Dot selection just selects between 4V and 8V */
-	/************************************************/
 	DISCRETE_SQUAREWFIX(NODE_20, 1, SCHASER_4V, DEFAULT_TTL_V_LOGIC_1, 50, 0, 0)
 	DISCRETE_SQUAREWFIX(NODE_21, 1, SCHASER_8V, DEFAULT_TTL_V_LOGIC_1, 50, 0, 0)
 	DISCRETE_SWITCH(NODE_22, SCHASER_DOT_EN, SCHASER_DOT_SEL, NODE_20, NODE_21)
@@ -1084,23 +1003,17 @@ DISCRETE_SOUND_START(schaser_discrete_interface)
 	DISCRETE_RCFILTER(NODE_24, 1, NODE_23, RES_K(6.8) + 560, CAP_U(.1))
 	DISCRETE_MULTIPLY(SCHASER_DOT_SND, 1, NODE_24, SCHASER_VR3)
 
-	/************************************************/
-	/* Explosion/Effect filtering                   */
-	/************************************************/
+	/* Explosion/Effect filtering */
 	DISCRETE_RCFILTER(NODE_30, 1, SCHASER_EXP_STREAM, 560, CAP_U(.1))
 	DISCRETE_RCFILTER(NODE_31, 1, NODE_30, RES_K(6.8) + 560, CAP_U(.1))
 	DISCRETE_CRFILTER(NODE_32, 1, NODE_31, RES_K(6.8) + 560 + RES_K(2) + RES_K(50), CAP_U(1))
 	DISCRETE_MULTIPLY(SCHASER_EXP_SND, 1, NODE_32, SCHASER_VR2)
 
-	/************************************************/
-	/* Music is just a 1 bit DAC                    */
-	/************************************************/
+	/* Music is just a 1 bit DAC */
 	DISCRETE_CRFILTER(NODE_40, 1, SCHASER_MUSIC_BIT, RES_K(470) + RES_K(50), CAP_U(.01))
 	DISCRETE_MULTIPLY(SCHASER_MUSIC_SND, 1, NODE_40, SCHASER_VR1)
 
-	/************************************************/
-	/* Final mix with gain                          */
-	/************************************************/
+	/* Final mix with gain */
 	DISCRETE_ADDER3(NODE_90, SCHASER_SND_EN, SCHASER_DOT_SND, SCHASER_EXP_SND, SCHASER_MUSIC_SND)
 
 	DISCRETE_OUTPUT(NODE_90, 60000)
@@ -1123,22 +1036,26 @@ static WRITE8_HANDLER( schaser_sh_port3_w )
 	static int last_effect = 0;
 	int effect;
 
-	/* bit 0 - Dot Sound Enable (SX0)
-       bit 1 - Dot Sound Pitch (SX1)
-       bit 2 - Effect Sound A (SX2)
-       bit 3 - Effect Sound B (SX3)
-       bit 4 - Effect Sound C (SX4)
-       bit 5 - Explosion (SX5) */
+	/*
+	 * bit 0 - Dot Sound Enable (SX0)
+	 * bit 1 - Dot Sound Pitch (SX1)
+	 * bit 2 - Effect Sound A (SX2)
+	 * bit 3 - Effect Sound B (SX3)
+	 * bit 4 - Effect Sound C (SX4)
+	 * bit 5 - Explosion (SX5)
+	 */
 
 	discrete_sound_w(SCHASER_DOT_EN, data & 0x01);
 	discrete_sound_w(SCHASER_DOT_SEL, data & 0x02);
 
-	/* The effect is a variable rate 555 timer.  A diode/resistor array is used to
-     * select the frequency.  Because of the diode voltage drop, we can not use the
-     * standard 555 time formulas.  Also, when effect=0, the charge resistor
-     * is disconnected.  This causes the charge on the cap to slowly bleed off, but
-     * but the bleed time is so long, that we can just cheat and put the time on hold
-     * when effect = 0. */
+	/*
+	 * The effect is a variable rate 555 timer.  A diode/resistor array is used to
+	 * select the frequency.  Because of the diode voltage drop, we can not use the
+	 * standard 555 time formulas.  Also, when effect=0, the charge resistor
+	 * is disconnected.  This causes the charge on the cap to slowly bleed off, but
+	 * but the bleed time is so long, that we can just cheat and put the time on hold
+	 * when effect = 0.
+	 */
 	effect = (data >> 2) & 0x07;
 	if (last_effect != effect)
 	{
@@ -1182,12 +1099,14 @@ static WRITE8_HANDLER( schaser_sh_port3_w )
 
 static WRITE8_HANDLER( schaser_sh_port5_w )
 {
-	/* bit 0 - Music (DAC) (SX6)
-       bit 1 - Sound Enable (SX7)
-       bit 2 - Coin Lockout (SX8)
-       bit 3 - Field Control A (SX9)
-       bit 4 - Field Control B (SX10)
-       bit 5 - Flip Screen */
+	/*
+	 * bit 0 - Music (DAC) (SX6)
+	 * bit 1 - Sound Enable (SX7)
+	 * bit 2 - Coin Lockout (SX8)
+	 * bit 3 - Field Control A (SX9)
+	 * bit 4 - Field Control B (SX10)
+	 * bit 5 - Flip Screen
+	 */
 
 	discrete_sound_w(SCHASER_MUSIC_BIT, data & 0x01);
 
@@ -1240,12 +1159,11 @@ MACHINE_RESET( schaser )
 }
 
 
-/*******************************************************/
-/*                                                     */
-/* Midway "Clowns"                                     */
-/*                                                     */
-/* Mar 2005, D.R.                                      */
-/*******************************************************/
+/*
+ * Midway "Clowns"
+ *
+ * Mar 2005, D.R.
+ */
 
 /* Nodes - Inputs */
 #define CLOWNS_POP_B_EN			NODE_01
@@ -1278,15 +1196,15 @@ const struct discrete_lfsr_desc clowns_lfsr={
 
 const struct discrete_op_amp_tvca_info clowns_music_tvca_info =
 {
-	RES_M(3.3),				// r502
-	RES_K(10) + RES_K(680),	// r505 + r506
+	RES_M(3.3),				/* r502 */
+	RES_K(10) + RES_K(680),	/* r505 + r506 */
 	0,
-	RES_K(680),				// r503
-	RES_K(10),				// r500
+	RES_K(680),				/* r503 */
+	RES_K(10),				/* r500 */
 	0,
-	RES_K(680),				// r501
+	RES_K(680),				/* r501 */
 	0, 0, 0, 0,
-	CAP_U(.001),			// c500
+	CAP_U(.001),			/* c500 */
 	0, 0,
 	12,
 	DISC_OP_AMP_TRIGGER_FUNCTION_TRG0, DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_TRG1, DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_NONE
@@ -1294,20 +1212,20 @@ const struct discrete_op_amp_tvca_info clowns_music_tvca_info =
 
 const struct discrete_op_amp_tvca_info clowns_pop_tvca_info =
 {
-	RES_M(2.7),		// r304
-	RES_K(680),		// r303
+	RES_M(2.7),		/* r304 */
+	RES_K(680),		/* r303 */
 	0,
-	RES_K(680),		// r305
-	RES_K(1),		// j3
+	RES_K(680),		/* r305 */
+	RES_K(1),		/* j3 */
 	0,
-	RES_K(470),		// r300
-	RES_K(1),		// j3
-	RES_K(510),		// r301
-	RES_K(1),		// j3
-	RES_K(680),		// r302
-	CAP_U(.015),	// c300
-	CAP_U(.1),		// c301
-	CAP_U(.082),	// c302
+	RES_K(470),		/* r300 */
+	RES_K(1),		/* j3 */
+	RES_K(510),		/* r301 */
+	RES_K(1),		/* j3 */
+	RES_K(680),		/* r302 */
+	CAP_U(.015),	/* c300 */
+	CAP_U(.1),		/* c301 */
+	CAP_U(.082),	/* c302 */
 	12,
 	DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_TRG0, DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_TRG1, DISC_OP_AMP_TRIGGER_FUNCTION_TRG2
 };
@@ -1315,36 +1233,34 @@ const struct discrete_op_amp_tvca_info clowns_pop_tvca_info =
 const struct discrete_op_amp_osc_info clowns_sb_hit_osc_info =
 {
 	DISC_OP_AMP_OSCILLATOR_1 | DISC_OP_AMP_IS_NORTON,
-	RES_K(820),		// r200
-	RES_K(33),		// r203
-	RES_K(150),		// r201
-	RES_K(240),		// r204
-	RES_M(1),		// r202
+	RES_K(820),		/* r200 */
+	RES_K(33),		/* r203 */
+	RES_K(150),		/* r201 */
+	RES_K(240),		/* r204 */
+	RES_M(1),		/* r202 */
 	0,0,0,
-	CAP_U(0.01),	// c200
+	CAP_U(0.01),	/* c200 */
 	12
 };
 
 const struct discrete_op_amp_tvca_info clowns_sb_hit_tvca_info =
 {
-	RES_M(2.7),		// r207
-	RES_K(680),		// r205
+	RES_M(2.7),		/* r207 */
+	RES_K(680),		/* r205 */
 	0,
-	RES_K(680),		// r208
-	RES_K(1),		// j3
+	RES_K(680),		/* r208 */
+	RES_K(1),		/* j3 */
 	0,
-	RES_K(680),		// r206
+	RES_K(680),		/* r206 */
 	0,0,0,0,
-	CAP_U(1),		// c201
+	CAP_U(1),		/* c201 */
 	0,0,
 	12,
 	DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_TRG0, DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_NONE, DISC_OP_AMP_TRIGGER_FUNCTION_NONE
 };
 
 DISCRETE_SOUND_START(clowns_discrete_interface)
-	/************************************************/
-	/* Input register mapping for clowns            */
-	/************************************************/
+	/* Input register mapping for clowns */
 	DISCRETE_INPUT_LOGIC(CLOWNS_POP_B_EN)
 	DISCRETE_INPUT_LOGIC(CLOWNS_POP_M_EN)
 	DISCRETE_INPUT_LOGIC(CLOWNS_POP_T_EN)
@@ -1353,29 +1269,23 @@ DISCRETE_SOUND_START(clowns_discrete_interface)
 	DISCRETE_INPUT_DATA (CLOWNS_MUSIC_DATA_H)
 	DISCRETE_INPUT_LOGIC(CLOWNS_SB_HIT_EN)
 
-	/************************************************/
-	/* Music Generator                              */
-	/************************************************/
+	/* Music Generator */
 	DISCRETE_MULTADD(NODE_20, 1, CLOWNS_MUSIC_DATA_H, 0x40, CLOWNS_MUSIC_DATA_L)
 	DISCRETE_NOTE(NODE_21, 1, 19968000.0/10/2, NODE_20, 0xfff, 1, DISC_CLK_IS_FREQ)
 	DISCRETE_OP_AMP_TRIG_VCA(NODE_22, NODE_21, CLOWNS_MUSIC_EN, 0, 12, 0, &clowns_music_tvca_info)
 	DISCRETE_GAIN(CLOWNS_MUSIC_SND, NODE_22, .6)
 
-	/************************************************/
-	/* Balloon hit sounds                           */
+	/* Balloon hit sounds */
 	/* Noise freq is a guess based on the fact that */
-	/* the circuit is the same as polaris but the   */
-	/* cap is .001 instead of .01.                  */
-	/************************************************/
+	/* the circuit is the same as polaris but the */
+	/* cap is .001 instead of .01. */
 	DISCRETE_LFSR_NOISE(CLOWNS_NOISE, 1, 1, 8000, 12.0, 0, 12.0/2, &clowns_lfsr)
 	DISCRETE_OP_AMP_TRIG_VCA(NODE_30, CLOWNS_POP_T_EN, CLOWNS_POP_M_EN, CLOWNS_POP_B_EN, CLOWNS_NOISE, 0, &clowns_pop_tvca_info)
 	DISCRETE_RCFILTER(NODE_31, 1, NODE_30, RES_K(15), CAP_U(.01))
 	DISCRETE_CRFILTER(NODE_32, 1, NODE_31, RES_K(15) + RES_K(39), CAP_U(.01))
 	DISCRETE_GAIN(CLOWNS_POP_SND, NODE_32, RES_K(39)/(RES_K(15) + RES_K(39)))
 
-	/************************************************/
-	/* Springboard Hit                              */
-	/************************************************/
+	/* Springboard Hit */
 	DISCRETE_OP_AMP_OSCILLATOR(NODE_40, 1, &clowns_sb_hit_osc_info)
 	DISCRETE_OP_AMP_TRIG_VCA(NODE_41, CLOWNS_SB_HIT_EN, 0, 0, NODE_40, 0, &clowns_sb_hit_tvca_info)
 	/* The rest of the circuit is a filter.  The frequency response was calculated with SPICE. */
@@ -1383,11 +1293,9 @@ DISCRETE_SOUND_START(clowns_discrete_interface)
 	/* The filter has a gain of 0.5 */
 	DISCRETE_GAIN(CLOWNS_SB_HIT_SND, NODE_42, .5)
 
-	/************************************************/
-	/* Combine all sound sources.                   */
-	/* Add some final gain to get to a good sound   */
-	/* level.                                       */
-	/************************************************/
+	/* Combine all sound sources. */
+	/* Add some final gain to get to a good sound */
+	/* level. */
 	DISCRETE_ADDER3(NODE_90, 1, CLOWNS_MUSIC_SND, CLOWNS_POP_SND, CLOWNS_SB_HIT_SND)
 	DISCRETE_CRFILTER(NODE_91, 1, NODE_90, RES_K(100), CAP_U(.1))
 

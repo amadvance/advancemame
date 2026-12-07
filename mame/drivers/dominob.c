@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Tomasz Slanina, David Haywood
 /*
-  Domino Block, Wonwoo Systems, 1996.
-  Custom Korean Arkanoid hardware with high colour backgrounds.
-  Z80 6 MHz, YM2149 3 MHz, 12 MHz oscillator, 59.1524 Hz VSync.
-*/
+ * Domino Block, Wonwoo Systems, 1996.
+ * Custom Korean Arkanoid hardware with high colour backgrounds.
+ * Z80 6 MHz, YM2149 3 MHz, 12 MHz oscillator, 59.1524 Hz VSync.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"

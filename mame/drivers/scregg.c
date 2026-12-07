@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Eggs & Dommy
-
-Very similar to Burger Time hardware (and uses its video driver)
-
-driver by Nicola Salmoria
-
-To Do:
-Sprite Priorities in Dommy
-
-***************************************************************************/
+/*
+ * Eggs & Dommy
+ *
+ * Very similar to Burger Time hardware (and uses its video driver)
+ *
+ * driver by Nicola Salmoria
+ *
+ * To Do:
+ * Sprite Priorities in Dommy
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"

@@ -1,117 +1,112 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-	commodore pet series computer
-
-	PeT mess@utanet.at
-
-	documentation
-	 vice emulator
-     www.funet.fi
-	 andre fachat (vice emulator, docu, web site, excellent keyboard pictures)
-
-***************************************************************************/
+/*
+ * commodore pet series computer
+ *
+ * PeT mess@utanet.at
+ *
+ * documentation
+ *  vice emulator
+ *  www.funet.fi
+ *  andre fachat (vice emulator, docu, web site, excellent keyboard pictures)
+ */
 
 /*
-PET 2000 Series:Renamed to CBM 20XX, XX = RAM, when Philips forbid PET use.
-                Most CBM renamed units powered up in lowercase and had a
-                different keyboard config, while the PET machines booted in
-                uppercase. B and N notation alternately put after RAM amount
-                in name (PET 2001B-32 = PET 2001-32B)
-                Black (B) or Blue (N) Trim, 9" (9) or 12" (2) screen,
-                Built-In Cassette with Chiclet Keys (C),
-                Business Style Keyboard with No Graphics on Keys (K), or
-                Home Computer with Number Keys and Graphics on Keys (H),
-                Green/White screen (G) or Black/White screen (W)
-* PET 2001-4K   4kB, CB                                                     GP
-* PET 2001-8K   8kB, CN9                                                    GP
-* PET 2001-8C   8kB, CN9W, SN#0620733, No "WAIT 6502,X"                     GL
-* PET 2001-8C   8kB, CB9G, SN#0629836, No "WAIT 6502,X"                     GL
-  PET 2001-16K  16kB, CN9
-  PET 2001-32K  32kB, CN9
-  PET 2001B-8   8kB, K2
-  PET 2001B-16  16kB, K2
-  PET 2001B-32  32kB, BK9W, boots in lowercase                              RB
-  PET 2001B-32  32kB, K2
-  PET 2001N-8   8kB, H2
-* PET 2001N-16  16kB, H9                                                    CH
-  PET 2001N-16  16kB, H2
-* PET 2001N-32  32kB, H, BASIC 4.0,                                         CS
-* PET 2001NT    Teacher's PET.  Same as 2001N, just rebadged
-* MDS 6500      Modified 2001N-32 with matching 2040 drive.  500 made.      GP
-
-CBM 3000 Series: 40 Col. Screen, BASIC 2.0-2.3, Same Board as Thin 4000
-                 3001 series in Germany were just 2001's with big Keyboard.
-* CBM 3008      8kB, 9" Screen.                                             EG
-* CBM 3016      16kB
-* CBM 3032      32kB.                                                       SL
-
-CBM 4000 Thin Series: 9" Screen, 40 Column Only, Basic 4.0.
-CBM 4000 Fat Series:  12" Screen, Upgradeable to 80 Column, When upgraded
-                      to 80 Columns, the systems were 8000's.
-  CBM 4004      4kB, One Piece.
-* CBM 4008      8kB, One Piece.                                             SF
-* CBM 4016      16kB, One Piece.                                            KK
-* CBM 4032      32kB, One Piece                                             JB
-* CBM 4064      Educator 64 in 40XX case. green screen (no Fat option)      GP
-CBM 8000 Series:12" Screen, 80 Column, BASIC 4.0
-                SK means "SoftKey", or "Separated Keyboard"  All -SK and d
-                units were enclosed in CBM 700/B series HP cases.
-  CBM 8008      8kB, One Piece
-  CBM 8016      16kB, One Piece
-* CBM 8032      32kB, One Piece                                             GP
-* CBM 8032-32 B 8032 in Higher Profile case (HP).  Could install LP drives. GP
-* CBM 8032 SK   32kB, Detached Keyboard, SK = SoftKey or Separated Keyboard.EG
-  CBM 8096      96kB, 8032 with 64kB ram card
-* CBM 8096 SK   96kB, Detached Keyboard.
-* CBM 8096d     8096 + 8250LP                                               SL
-* CBM 8296      128kB, Detached Keyboard, Brown like 64, LOS-96 OS          TL
-* CBM 8296d     8296 + 8250LP                                               SL
-* "CASSIE"      Synergistics Inc. rebadged 8032                             AH
-
-SuperPet Series:Sold in Germany as MMF (MicroMainFrame) 9000
-                Machines sold in Italy had 134kB of RAM.
-* CBM SP9000    Dual uP 6502/6809, 96kB RAM, business keyboard.             GP
-
-CBM 200 Series
-* CBM 200       CBM 8032 SK                                                 VM
-  CBM 210       ???
-* CBM 220       CBM 8096 SK
-
-
-
-basically 3 types of motherboards
-no crtc (only 60 hz?)
-crtc 40 columns ( 50 or 60 hz )
-crtc 80 columns ( 60 or 60 hz )
-(board version able to do 40 and 80 columns)
-
-3 types of basic roms
-basic 1 (only 40 columns, no crtc, with graphics)
-basic 2 (only 40 columns version, no crtc)
-basic 4
-
-2 types of keyboard and roms
-normal (with graphic) (80 columns versions only by 3 parties)
-business
-different mapping/system roms!
-
-state
------
-keyboard
-no sound (were available)
-no tape drives
-no ieee488 interface
- no floppy disk support
-quickloader
-
-Keys
-----
-Some PC-Keyboards does not behave well when special two or more keys are
-pressed at the same time
-(with my keyboard printscreen clears the pressed pause key!)
-
-when problems start with -log and look into error.log file
+ * PET 2000 Series:Renamed to CBM 20XX, XX = RAM, when Philips forbid PET use.
+ *                 Most CBM renamed units powered up in lowercase and had a
+ *                 different keyboard config, while the PET machines booted in
+ *                 uppercase. B and N notation alternately put after RAM amount
+ *                 in name (PET 2001B-32 = PET 2001-32B)
+ *                 Black (B) or Blue (N) Trim, 9" (9) or 12" (2) screen,
+ *                 Built-In Cassette with Chiclet Keys (C),
+ *                 Business Style Keyboard with No Graphics on Keys (K), or
+ *                 Home Computer with Number Keys and Graphics on Keys (H),
+ *                 Green/White screen (G) or Black/White screen (W)
+ * * PET 2001-4K   4kB, CB                                                     GP
+ * * PET 2001-8K   8kB, CN9                                                    GP
+ * * PET 2001-8C   8kB, CN9W, SN#0620733, No "WAIT 6502,X"                     GL
+ * * PET 2001-8C   8kB, CB9G, SN#0629836, No "WAIT 6502,X"                     GL
+ *   PET 2001-16K  16kB, CN9
+ *   PET 2001-32K  32kB, CN9
+ *   PET 2001B-8   8kB, K2
+ *   PET 2001B-16  16kB, K2
+ *   PET 2001B-32  32kB, BK9W, boots in lowercase                              RB
+ *   PET 2001B-32  32kB, K2
+ *   PET 2001N-8   8kB, H2
+ * * PET 2001N-16  16kB, H9                                                    CH
+ *   PET 2001N-16  16kB, H2
+ * * PET 2001N-32  32kB, H, BASIC 4.0,                                         CS
+ * * PET 2001NT    Teacher's PET.  Same as 2001N, just rebadged
+ * * MDS 6500      Modified 2001N-32 with matching 2040 drive.  500 made.      GP
+ *
+ * CBM 3000 Series: 40 Col. Screen, BASIC 2.0-2.3, Same Board as Thin 4000
+ *                  3001 series in Germany were just 2001's with big Keyboard.
+ * * CBM 3008      8kB, 9" Screen.                                             EG
+ * * CBM 3016      16kB
+ * * CBM 3032      32kB.                                                       SL
+ *
+ * CBM 4000 Thin Series: 9" Screen, 40 Column Only, Basic 4.0.
+ * CBM 4000 Fat Series:  12" Screen, Upgradeable to 80 Column, When upgraded
+ *                       to 80 Columns, the systems were 8000's.
+ *   CBM 4004      4kB, One Piece.
+ * * CBM 4008      8kB, One Piece.                                             SF
+ * * CBM 4016      16kB, One Piece.                                            KK
+ * * CBM 4032      32kB, One Piece                                             JB
+ * * CBM 4064      Educator 64 in 40XX case. green screen (no Fat option)      GP
+ * CBM 8000 Series:12" Screen, 80 Column, BASIC 4.0
+ *                 SK means "SoftKey", or "Separated Keyboard"  All -SK and d
+ *                 units were enclosed in CBM 700/B series HP cases.
+ *   CBM 8008      8kB, One Piece
+ *   CBM 8016      16kB, One Piece
+ * * CBM 8032      32kB, One Piece                                             GP
+ * * CBM 8032-32 B 8032 in Higher Profile case (HP).  Could install LP drives. GP
+ * * CBM 8032 SK   32kB, Detached Keyboard, SK = SoftKey or Separated Keyboard.EG
+ *   CBM 8096      96kB, 8032 with 64kB ram card
+ * * CBM 8096 SK   96kB, Detached Keyboard.
+ * * CBM 8096d     8096 + 8250LP                                               SL
+ * * CBM 8296      128kB, Detached Keyboard, Brown like 64, LOS-96 OS          TL
+ * * CBM 8296d     8296 + 8250LP                                               SL
+ * * "CASSIE"      Synergistics Inc. rebadged 8032                             AH
+ *
+ * SuperPet Series:Sold in Germany as MMF (MicroMainFrame) 9000
+ *                 Machines sold in Italy had 134kB of RAM.
+ * * CBM SP9000    Dual uP 6502/6809, 96kB RAM, business keyboard.             GP
+ *
+ * CBM 200 Series
+ * * CBM 200       CBM 8032 SK                                                 VM
+ *   CBM 210       ???
+ * * CBM 220       CBM 8096 SK
+ *
+ * basically 3 types of motherboards
+ * no crtc (only 60 hz?)
+ * crtc 40 columns ( 50 or 60 hz )
+ * crtc 80 columns ( 60 or 60 hz )
+ * (board version able to do 40 and 80 columns)
+ *
+ * 3 types of basic roms
+ * basic 1 (only 40 columns, no crtc, with graphics)
+ * basic 2 (only 40 columns version, no crtc)
+ * basic 4
+ *
+ * 2 types of keyboard and roms
+ * normal (with graphic) (80 columns versions only by 3 parties)
+ * business
+ * different mapping/system roms!
+ *
+ * state
+ * keyboard
+ * no sound (were available)
+ * no tape drives
+ * no ieee488 interface
+ *  no floppy disk support
+ * quickloader
+ *
+ * Keys
+ * Some PC-Keyboards does not behave well when special two or more keys are
+ * pressed at the same time
+ * (with my keyboard printscreen clears the pressed pause key!)
+ *
+ * when problems start with -log and look into error.log file
  */
 
 #include "driver.h"
@@ -125,7 +120,7 @@ when problems start with -log and look into error.log file
 #include "includes/crtc6845.h"
 #include "includes/cbmserb.h"
 #include "includes/cbmieeeb.h"
-/*#include "includes/vc1541.h" */
+/* #include "includes/vc1541.h" */
 
 static ADDRESS_MAP_START(pet_mem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x8000, 0x83ff) AM_RAM AM_BASE(&videoram) AM_SIZE(&videoram_size )
@@ -133,7 +128,7 @@ static ADDRESS_MAP_START(pet_mem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xe810, 0xe813) AM_READWRITE(pia_0_r, pia_0_w)
 	AM_RANGE(0xe820, 0xe823) AM_READWRITE(pia_1_r, pia_1_w)
 	AM_RANGE(0xe840, 0xe84f) AM_READWRITE(via_0_r, via_0_w)
-/*	{0xe900, 0xe91f, cbm_ieee_state }, // for debugging */
+/* {0xe900, 0xe91f, cbm_ieee_state }, // for debugging */
 	AM_RANGE(0xf000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
@@ -167,21 +162,21 @@ static ADDRESS_MAP_START( pet80_mem , ADDRESS_SPACE_PROGRAM, 8)
 ADDRESS_MAP_END
 
 
-/* 0xe880 crtc
-   0xefe0 6702 encoder
-   0xeff0 acia6551
-
-   0xeff8 super pet system latch
-61432        SuperPET system latch
-        bit 0    1=6502, 0=6809
-        bit 1    0=read only
-        bit 3    diagnostic sense: set to 1 to switch to 6502
-
-61436        SuperPET bank select latch
-        bit 0-3  bank
-        bit 7    1=enable system latch
-
-*/
+/*
+ * 0xe880 crtc
+ *    0xefe0 6702 encoder
+ *    0xeff0 acia6551
+ *
+ *    0xeff8 super pet system latch
+ * 61432        SuperPET system latch
+ *         bit 0    1=6502, 0=6809
+ *         bit 1    0=read only
+ *         bit 3    diagnostic sense: set to 1 to switch to 6502
+ *
+ * 61436        SuperPET bank select latch
+ *         bit 0-3  bank
+ *         bit 7    1=enable system latch
+ */
 static ADDRESS_MAP_START( superpet_mem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x7fff) AM_RAM AM_SHARE(1) AM_BASE(&pet_memory)
 	AM_RANGE(0x8000, 0x87ff) AM_RAM AM_SHARE(2) AM_BASE(&videoram) AM_SIZE(&videoram_size)
@@ -616,7 +611,7 @@ ROM_START (pet4b)
     ROM_LOAD ("901447.10", 0x0000, 0x800, CRC(d8408674) SHA1(0157a2d55b7ac4eaeb38475889ebeea52e2593db))
 ROM_END
 
-/* basic 4 crtc*/
+/* basic 4 crtc */
 ROM_START (pet4)
 	ROM_REGION (0x10000, REGION_CPU1, 0)
     ROM_LOAD ("901465.23", 0xb000, 0x1000, CRC(ae3deac0) SHA1(975ee25e28ff302879424587e5fb4ba19f403adc))
@@ -816,7 +811,7 @@ static void pet_cbmcartslot_getinfo(const device_class *devclass, UINT32 state, 
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "crt,a0,b0"); break;
 
 		default:										cbmcartslot_device_getinfo(devclass, state, info); break;
@@ -827,13 +822,13 @@ static void pet_quickload_getinfo(const device_class *devclass, UINT32 state, un
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "p00,prg"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_cbm_pet; break;
 
-		/* --- the following bits of info are returned as doubles --- */
+		/* the following bits of info are returned as doubles */
 		case DEVINFO_FLOAT_QUICKLOAD_DELAY:				info->d = CBM_QUICKLOAD_DELAY; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -844,13 +839,13 @@ static void pet1_quickload_getinfo(const device_class *devclass, UINT32 state, u
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "p00,prg"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_cbm_pet1; break;
 
-		/* --- the following bits of info are returned as doubles --- */
+		/* the following bits of info are returned as doubles */
 		case DEVINFO_FLOAT_QUICKLOAD_DELAY:				info->d = CBM_QUICKLOAD_DELAY; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -881,7 +876,7 @@ static void pet4_cbmcartslot_getinfo(const device_class *devclass, UINT32 state,
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "crt,a0"); break;
 
 		default:										cbmcartslot_device_getinfo(devclass, state, info); break;
@@ -905,7 +900,7 @@ SYSTEM_CONFIG_START(pet4_32)
 	CONFIG_RAM_DEFAULT(32 * 1024)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME		COMPAT	PARENT	MACHINE 	INPUT	 INIT	  CONFIG	COMPANY							  FULLNAME */
+/* YEAR  NAME		COMPAT	PARENT	MACHINE 	INPUT	 INIT	  CONFIG	COMPANY							  FULLNAME */
 COMP (1977,	pet,		0,		0,		pet,		pet,	 pet1,	  pet,		"Commodore Business Machines Co.",  "PET2001/CBM20xx Series (Basic 1)",            GAME_NO_SOUND)
 COMP (1979,	cbm30,		0,		pet,	pet,		pet,	 pet,	  pet2,		"Commodore Business Machines Co.",  "Commodore 30xx (Basic 2)",                    GAME_NO_SOUND)
 COMP (1979,	cbm30b, 	0,		pet,	pet,		petb,	 pet,	  pet2,		"Commodore Business Machines Co.",  "Commodore 30xx (Basic 2) (business keyboard)",GAME_NO_SOUND)
@@ -918,5 +913,5 @@ COMP (1981,	cbm80ger,	0,		pet,	pet80pal,	cbm8096, cbm80,   pet4_32,	"Commodore B
 COMP (1981,	cbm80swe,	0,		pet,	pet80pal,	cbm8096, cbm80,   pet4_32,	"Commodore Business Machines Co.",  "Commodore 80xx Swedish (50Hz)",               GAME_NO_SOUND)
 COMP (1981,	superpet,	0,		pet,	superpet,	superpet,superpet,pet4_32,	"Commodore Business Machines Co.",  "Commodore SP9000/MMF9000 (50Hz)",             GAME_NO_SOUND|GAME_NOT_WORKING)
 
-// please leave the following as testdriver only
+/* please leave the following as testdriver only */
 COMP (198?, 	mmf9000,	0,		pet,	superpet,	superpet,superpet,pet4,		"Commodore Business Machines Co.",  "MMF9000 (50Hz) Swedish", 0)

@@ -1,20 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    driver.h
-
-    Include this with all MAME files. Includes all the core system pieces.
-
-***************************************************************************/
+/*
+ * Include this with all MAME files. Includes all the core system pieces.
+ */
 
 #ifndef __DRIVER_H__
 #define __DRIVER_H__
 
-
-/***************************************************************************
-    MACROS (must be *before* the includes below)
-***************************************************************************/
 
 #define DRIVER_INIT(name)		void init_##name(void)
 
@@ -55,10 +47,6 @@
 
 
 
-/***************************************************************************
-    INCLUDES
-***************************************************************************/
-
 #include "mamecore.h"
 #include "memory.h"
 #include "mame.h"
@@ -85,10 +73,6 @@
 
 
 
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
-
 /* maxima */
 #define MAX_CPU			8
 #define MAX_SOUND		32
@@ -100,20 +84,18 @@
 
 
 
-/* ----- VBLANK constants ----- */
-
 /*
-    VBLANK is the period when the video beam is outside of the visible area
-    and returns from the bottom-right to the top-left of the screen to
-    prepare for a new video frame. The duration of VBLANK is an important
-    factor in how the game renders itself. In many cases, the game does
-    video-related operations during this time, such as swapping buffers or
-    updating sprite lists.
-
-    Below are some predefined, TOTALLY ARBITRARY values for vblank_duration,
-    which should be OK for most cases. I have NO IDEA how accurate they are
-    compared to the real hardware, they could be completely wrong.
-*/
+ * VBLANK is the period when the video beam is outside of the visible area
+ * and returns from the bottom-right to the top-left of the screen to
+ * prepare for a new video frame. The duration of VBLANK is an important
+ * factor in how the game renders itself. In many cases, the game does
+ * video-related operations during this time, such as swapping buffers or
+ * updating sprite lists.
+ *
+ * Below are some predefined, TOTALLY ARBITRARY values for vblank_duration,
+ * which should be OK for most cases. I have NO IDEA how accurate they are
+ * compared to the real hardware, they could be completely wrong.
+ */
 
 /* The default is to have no VBLANK timing -- this is historical, and a bad idea */
 #define DEFAULT_60HZ_VBLANK_DURATION		0
@@ -124,8 +106,6 @@
 #define DEFAULT_REAL_30HZ_VBLANK_DURATION	2500
 
 
-
-/* ----- flags for video_attributes ----- */
 
 /* is the video hardware raser or vector base? */
 #define	VIDEO_TYPE_RASTER				0x0000
@@ -159,8 +139,6 @@
 
 
 
-/* ----- flags for game drivers ----- */
-
 #define ORIENTATION_MASK        		0x0007
 #define	ORIENTATION_FLIP_X				0x0001	/* mirror everything in the X direction */
 #define	ORIENTATION_FLIP_Y				0x0002	/* mirror everything in the Y direction */
@@ -193,10 +171,6 @@
 #endif
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 /* In mamecore.h: typedef struct _machine_config machine_config; */
 struct _machine_config
@@ -264,16 +238,6 @@ struct _game_driver
 };
 
 
-
-/***************************************************************************
-    MACROS
-***************************************************************************/
-
-/***************************************************************************
-
-    Macros for building machine drivers
-
-***************************************************************************/
 
 /* use this to declare external references to a machine driver */
 #define MACHINE_DRIVER_EXTERN(game)										\
@@ -505,12 +469,6 @@ struct _game_driver
 
 
 
-/***************************************************************************
-
-    Macros for building game drivers
-
-***************************************************************************/
-
 #ifdef MESS
 #define DEVICE_MESS_FIELDS 0, 0,
 #else
@@ -571,17 +529,9 @@ game_driver driver_##NAME =					\
 
 
 
-/***************************************************************************
-    GLOBAL VARIABLES
-***************************************************************************/
-
 extern const game_driver * const drivers[];
 
 
-
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
 
 void expand_machine_driver(void (*constructor)(machine_config *), machine_config *output);
 

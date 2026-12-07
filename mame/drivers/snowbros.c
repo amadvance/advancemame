@@ -1,70 +1,65 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Mike Coates
-/***************************************************************************
-
-  Snow Brothers (Toaplan) / SemiCom Hardware
-  uses Kaneko's Pandora sprite chip (also used in DJ Boy, Air Buster ..)
-
-Snow Bros Nick & Tom
-Toaplan, 1990
-
-    PCB Layout
-    ----------
-    MIN16-02
-
-    |------------------------------------------|
-    | VOL     YM3812  6116  4464  4464         |
-    | LA4460  YM3014        4464  4464         |
-    |       458   SBROS-4.29         SBROS1.40 |
-    |   2003       Z80B     PANDORA            |
-    |J                    D41101C-1 LS07  LS32 |
-    |A SBROS-3A.5 SBROS-2A.6        LS139 LS174|
-    |M                  LS245 LS74  LS04  16MHz|
-    |M   6264     6264  F32   LS74  LS74       |
-    |A      68000       LS20  F138  LS04  12MHz|
-    |                   LS04  LS148 LS251 LS00 |
-    | LS273 LS245 LS245 LS158 LS257 LS257 LS32 |
-    |                                          |
-    | LS273  6116  6116 LS157   DSW2  DSW1     |
-    |------------------------------------------|
-
-    Notes:
-           68k clock: 8.000MHz
-          Z80B clock: 6.000MHz
-        YM3812 clock: 3.000MHz
-               VSync: 57.5Hz
-               HSync: 15.68kHz
-
-  driver by Mike Coates
-
-  Hyper Pacman addition by David Haywood
-   + some bits by Nicola Salmoria
-
-
-Stephh's notes (hyperpac):
-
-  - According to the "Language" Dip Switch, this game is a Korean game.
-     (although the Language Dipswitch doesn't affect language, but yes
-      I believe SemiCom to be a Korean Company)
-  - There is no "cocktail mode", nor way to flip the screen.
-
-todo:
-
-Finish off Honey Doll
- -- palette problems (sprite attributes)
- -- sprite list is strange, 2 sprite lists interleaved?
- -- sound not hooked up
-
-Notes:
-
-Cookie & Bibi 3
-This game is quite buggy.  The test mode is incomplete and displays garbage
-on the 'Dipswitch settings' screens, and during some of the attract mode
-scenes the credit counter is not updated when you insert coins until the next
-scene.  Both these bugs are verified as occuring on the original hardware.
-
-
-***************************************************************************/
+/*
+ *   Snow Brothers (Toaplan) / SemiCom Hardware
+ *   uses Kaneko's Pandora sprite chip (also used in DJ Boy, Air Buster ..)
+ *
+ * Snow Bros Nick & Tom
+ * Toaplan, 1990
+ *
+ *     PCB Layout
+ *     MIN16-02
+ *
+ *     |------------------------------------------|
+ *     | VOL     YM3812  6116  4464  4464         |
+ *     | LA4460  YM3014        4464  4464         |
+ *     |       458   SBROS-4.29         SBROS1.40 |
+ *     |   2003       Z80B     PANDORA            |
+ *     |J                    D41101C-1 LS07  LS32 |
+ *     |A SBROS-3A.5 SBROS-2A.6        LS139 LS174|
+ *     |M                  LS245 LS74  LS04  16MHz|
+ *     |M   6264     6264  F32   LS74  LS74       |
+ *     |A      68000       LS20  F138  LS04  12MHz|
+ *     |                   LS04  LS148 LS251 LS00 |
+ *     | LS273 LS245 LS245 LS158 LS257 LS257 LS32 |
+ *     |                                          |
+ *     | LS273  6116  6116 LS157   DSW2  DSW1     |
+ *     |------------------------------------------|
+ *
+ *     Notes:
+ *            68k clock: 8.000MHz
+ *           Z80B clock: 6.000MHz
+ *         YM3812 clock: 3.000MHz
+ *                VSync: 57.5Hz
+ *                HSync: 15.68kHz
+ *
+ *   driver by Mike Coates
+ *
+ *   Hyper Pacman addition by David Haywood
+ *    + some bits by Nicola Salmoria
+ *
+ * Stephh's notes (hyperpac):
+ *
+ *   - According to the "Language" Dip Switch, this game is a Korean game.
+ *      (although the Language Dipswitch doesn't affect language, but yes
+ *       I believe SemiCom to be a Korean Company)
+ *   - There is no "cocktail mode", nor way to flip the screen.
+ *
+ * todo:
+ *
+ * Finish off Honey Doll
+ *  -- palette problems (sprite attributes)
+ *  -- sprite list is strange, 2 sprite lists interleaved?
+ *  -- sound not hooked up
+ *
+ * Notes:
+ *
+ * Cookie & Bibi 3
+ * This game is quite buggy.  The test mode is incomplete and displays garbage
+ * on the 'Dipswitch settings' screens, and during some of the attract mode
+ * scenes the credit counter is not updated when you insert coins until the next
+ * scene.  Both these bugs are verified as occuring on the original hardware.
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -115,8 +110,9 @@ static INTERRUPT_GEN( snowbro3_interrupt )
 }
 
 
-/* Sound Routines */
-
+/**
+ * Sound Routines
+ */
 READ16_HANDLER( snowbros_68000_sound_r )
 {
 	return soundlatch_r(offset);
@@ -236,24 +232,24 @@ static ADDRESS_MAP_START( honeydol_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 
 static ADDRESS_MAP_START( honeydol_sound_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x02, 0x02) AM_READ(YM3812_status_port_0_r) // not connected?
+	AM_RANGE(0x02, 0x02) AM_READ(YM3812_status_port_0_r) /* not connected? */
 	AM_RANGE(0x04, 0x04) AM_READ(soundlatch_r)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( honeydol_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x02, 0x02) AM_WRITE(YM3812_control_port_0_w) // not connected?
-	AM_RANGE(0x03, 0x03) AM_WRITE(YM3812_write_port_0_w) // not connected?
+	AM_RANGE(0x02, 0x02) AM_WRITE(YM3812_control_port_0_w) /* not connected? */
+	AM_RANGE(0x03, 0x03) AM_WRITE(YM3812_write_port_0_w) /* not connected? */
 	AM_RANGE(0x04, 0x04) AM_WRITE(soundlatch_w)	/* goes back to the main CPU, checked during boot */
 ADDRESS_MAP_END
 
 
-/* SemiCom Memory Map
-
-the SemiCom games have slightly more ram and are protected
-sound hardware is also different
-
-*/
+/*
+ * SemiCom Memory Map
+ *
+ * the SemiCom games have slightly more ram and are protected
+ * sound hardware is also different
+ */
 
 static ADDRESS_MAP_START( hyperpac_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
@@ -271,7 +267,7 @@ static ADDRESS_MAP_START( hyperpac_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM) AM_BASE(&hyperpac_ram)
 	AM_RANGE(0x300000, 0x300001) AM_WRITE(semicom_soundcmd_w)
-//  AM_RANGE(0x400000, 0x400001) ???
+/* AM_RANGE(0x400000, 0x400001) ??? */
 	AM_RANGE(0x600000, 0x6001ff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x700000, 0x701fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
 
@@ -293,11 +289,13 @@ static ADDRESS_MAP_START( hyperpac_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf000, 0xf000) AM_WRITE(YM2151_register_port_0_w)
 	AM_RANGE(0xf001, 0xf001) AM_WRITE(YM2151_data_port_0_w)
 	AM_RANGE(0xf002, 0xf002) AM_WRITE(OKIM6295_data_0_w)
-//  AM_RANGE(0xf006, 0xf006) ???
+/* AM_RANGE(0xf006, 0xf006) ??? */
 ADDRESS_MAP_END
 
-/* Same volume used for all samples at the Moment, could be right, we have no
-   way of knowing .. */
+/**
+ * Same volume used for all samples at the Moment, could be right, we have no
+ * way of knowing ..
+ */
 READ16_HANDLER( sb3_sound_r )
 {
 	return 0x0003;
@@ -409,7 +407,7 @@ WRITE16_HANDLER( sb3_sound_w )
 static ADDRESS_MAP_START( readmem3, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE( 0x000000, 0x03ffff) AM_READ(MRA16_ROM)
 	AM_RANGE( 0x100000, 0x103fff) AM_READ(MRA16_RAM)
-	AM_RANGE( 0x300000, 0x300001) AM_READ(sb3_sound_r) // ?
+	AM_RANGE( 0x300000, 0x300001) AM_READ(sb3_sound_r) /* ? */
 	AM_RANGE( 0x500000, 0x500001) AM_READ(input_port_0_word_r)
 	AM_RANGE( 0x500002, 0x500003) AM_READ(input_port_1_word_r)
 	AM_RANGE( 0x500004, 0x500005) AM_READ(input_port_2_word_r)
@@ -421,7 +419,7 @@ static ADDRESS_MAP_START( writemem3, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE( 0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE( 0x100000, 0x103fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE( 0x200000, 0x200001) AM_WRITE(watchdog_reset16_w)
-	AM_RANGE( 0x300000, 0x300001) AM_WRITE(sb3_sound_w)  // ?
+	AM_RANGE( 0x300000, 0x300001) AM_WRITE(sb3_sound_w)  /* ? */
 	AM_RANGE( 0x400000, 0x400001) AM_WRITE(snowbros_flipscreen_w)
 	AM_RANGE( 0x600000, 0x6003ff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE (&paletteram16)
 	AM_RANGE( 0x700000, 0x7021ff) AM_WRITE(MWA16_RAM) AM_BASE( &spriteram16) AM_SIZE( &spriteram_size )
@@ -447,7 +445,7 @@ static ADDRESS_MAP_START( finalttr_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x100000, 0x103fff) AM_WRITE(MWA16_RAM) AM_BASE(&hyperpac_ram)
 	AM_RANGE(0x300000, 0x300001) AM_WRITE(semicom_soundcmd_w)
-//  AM_RANGE(0x400000, 0x400001) ???
+/* AM_RANGE(0x400000, 0x400001) ??? */
 	AM_RANGE(0x600000, 0x6001ff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x700000, 0x701fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
 
@@ -775,9 +773,9 @@ INPUT_PORTS_START( hyperpac )
 	PORT_DIPNAME( 0x0001, 0x0000, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Lives ) )	// "Language" in the "test mode"
-	PORT_DIPSETTING(      0x0002, "3" )					// "Korean"
-	PORT_DIPSETTING(      0x0000, "5" )					// "English"
+	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Lives ) )	/* "Language" in the "test mode" */
+	PORT_DIPSETTING(      0x0002, "3" )					/* "Korean" */
+	PORT_DIPSETTING(      0x0000, "5" )					/* "English" */
 	PORT_DIPNAME( 0x001c, 0x001c, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( 4C_1C ) )
@@ -791,15 +789,15 @@ INPUT_PORTS_START( hyperpac )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0060, DEF_STR( Normal ) )
 	PORT_DIPSETTING(      0x0040, DEF_STR( Hard ) )
-	PORT_DIPSETTING(      0x0020, DEF_STR( Hardest ) )			// DEF_STR( Very_Hard )
+	PORT_DIPSETTING(      0x0020, DEF_STR( Hardest ) )			/* DEF_STR( Very_Hard ) */
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	// jump
-	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	// fire
-	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	// test mode only?
+	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	/* jump */
+	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	/* fire */
+	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	/* test mode only? */
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START	/* 500002.w */
@@ -831,9 +829,9 @@ INPUT_PORTS_START( hyperpac )
 	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)	// jump
-	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)	// fire
-	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(2)	// test mode only?
+	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)	/* jump */
+	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)	/* fire */
+	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(2)	/* test mode only? */
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START	/* 500004.w */
@@ -852,7 +850,7 @@ INPUT_PORTS_START( cookbib2 )
 	PORT_DIPNAME( 0x0001, 0x0000, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0002, 0x0002, "Max Vs Round" )	// "Language" in the "test mode"
+	PORT_DIPNAME( 0x0002, 0x0002, "Max Vs Round" )	/* "Language" in the "test mode" */
 	PORT_DIPSETTING(      0x0002, "3" )
 	PORT_DIPSETTING(      0x0000, "1" )
 	PORT_DIPNAME( 0x001c, 0x001c, DEF_STR( Coinage ) )
@@ -868,15 +866,15 @@ INPUT_PORTS_START( cookbib2 )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0060, DEF_STR( Normal ) )
 	PORT_DIPSETTING(      0x0040, DEF_STR( Hard ) )
-	PORT_DIPSETTING(      0x0020, DEF_STR( Hardest ) )			// DEF_STR( Very_Hard )
+	PORT_DIPSETTING(      0x0020, DEF_STR( Hardest ) )			/* DEF_STR( Very_Hard ) */
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	// jump
-	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	// fire
-	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	// test mode only?
+	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	/* jump */
+	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	/* fire */
+	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	/* test mode only? */
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START	/* 500002.w */
@@ -908,9 +906,9 @@ INPUT_PORTS_START( cookbib2 )
 	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)	// jump
-	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)	// fire
-	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(2)	// test mode only?
+	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)	/* jump */
+	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)	/* fire */
+	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(2)	/* test mode only? */
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START	/* 500004.w */
@@ -952,9 +950,9 @@ INPUT_PORTS_START( cookbib3 )
 	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	// jump
-	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	// fire
-	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	// test mode only?
+	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	/* jump */
+	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	/* fire */
+	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	/* test mode only? */
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START	/* 500002.w */
@@ -986,9 +984,9 @@ INPUT_PORTS_START( cookbib3 )
 	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)	// jump
-	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)	// fire
-	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(2)	// test mode only?
+	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)	/* jump */
+	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)	/* fire */
+	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(2)	/* test mode only? */
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START	/* 500004.w */
@@ -1030,9 +1028,9 @@ INPUT_PORTS_START( moremore )
 	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	// jump
-	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	// fire
-	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	// test mode only?
+	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	/* jump */
+	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	/* fire */
+	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	/* test mode only? */
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START	/* 500002.w */
@@ -1064,9 +1062,9 @@ INPUT_PORTS_START( moremore )
 	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)	// jump
-	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)	// fire
-	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(2)	// test mode only?
+	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)	/* jump */
+	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)	/* fire */
+	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(2)	/* test mode only? */
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START	/* 500004.w */
@@ -1107,9 +1105,9 @@ INPUT_PORTS_START( toppyrap )
 	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	// jump
-	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	// fire
-	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	// test mode only?
+	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	/* jump */
+	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	/* fire */
+	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	/* test mode only? */
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START	/* 500002.w */
@@ -1139,9 +1137,9 @@ INPUT_PORTS_START( toppyrap )
 	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)	// jump
-	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)	// fire
-	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(2)	// test mode only?
+	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)	/* jump */
+	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)	/* fire */
+	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(2)	/* test mode only? */
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START	/* 500004.w */
@@ -1171,7 +1169,7 @@ INPUT_PORTS_START( finalttr )
 	PORT_DIPSETTING(      0x0010, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0030, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(      0x0038, DEF_STR( 1C_1C ) )
-/*  PORT_DIPSETTING(      0x0018, DEF_STR( 1C_1C ) ) Duplicate setting? */
+/* PORT_DIPSETTING(      0x0018, DEF_STR( 1C_1C ) ) Duplicate setting? */
 	PORT_DIPSETTING(      0x0020, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(      0x0028, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x0008, DEF_STR( 1C_4C ) )
@@ -1269,7 +1267,7 @@ static const gfx_layout honeydol_tilelayout8bpp =
 
 static const gfx_decode honeydol_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &tilelayout,  16, 32 }, // how does it use 0-15
+	{ REGION_GFX1, 0, &tilelayout,  16, 32 }, /* how does it use 0-15 */
 	{ REGION_GFX2, 0, &honeydol_tilelayout8bpp,  0, 4 },
 
 	{ -1 } /* end of array */
@@ -1338,7 +1336,9 @@ static const gfx_decode hyperpac_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/* handler called by the 3812/2151 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 3812/2151 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -1368,10 +1368,12 @@ MACHINE_RESET (semiprot)
 	hyperpac_ram[0xf000/2 + i] = PROTDATA[i];
 }
 
-/* Data that the 8052 MCU copies into the 68000 shared RAM at boot. The set
-   doesn't contain it anymore as the real MCU dump is now used by MAME, but
-   the MCU isn't emulated, so it's embedded here (extracted from the original
-   hardware, same data as the old protdata.bin ROM, CRC ae6d8ed5). */
+/*
+ * Data that the 8052 MCU copies into the 68000 shared RAM at boot. The set
+ * doesn't contain it anymore as the real MCU dump is now used by MAME, but
+ * the MCU isn't emulated, so it's embedded here (extracted from the original
+ * hardware, same data as the old protdata.bin ROM, CRC ae6d8ed5).
+ */
 static const UINT16 cookbib2_protdata[0x200/2] =
 {
 	0x46fc, 0x2700, 0x4279, 0x0080, 0x0000, 0x52b9, 0x0010, 0x2484,
@@ -1504,24 +1506,22 @@ static MACHINE_DRIVER_START( cookbib2 )
 MACHINE_DRIVER_END
 
 /*
-
-Honey Doll - Barko Corp 1995
-
-Rom Board include a Cypress cy7C382-0JC chip
-
-Main Board :
-
-CPU : 1 X MC68000P12
-      1 X Z80B
-
-1 X Oki M6295
-2 X Cypress CY7C384A-XJC
-
-2 x quartz - 12Mhz and 16Mhz
-
-
-See included pics
-*/
+ * Honey Doll - Barko Corp 1995
+ *
+ * Rom Board include a Cypress cy7C382-0JC chip
+ *
+ * Main Board :
+ *
+ * CPU : 1 X MC68000P12
+ *       1 X Z80B
+ *
+ * 1 X Oki M6295
+ * 2 X Cypress CY7C384A-XJC
+ *
+ * 2 x quartz - 12Mhz and 16Mhz
+ *
+ * See included pics
+ */
 
 static MACHINE_DRIVER_START( honeydol )
 
@@ -1563,22 +1563,20 @@ static MACHINE_DRIVER_START( honeydol )
 MACHINE_DRIVER_END
 
 /*
-
-Final Tetris
-
-the pcb is korean and probably original even if it's very cheap.
-
-osc 12mhz
-osc 3.579545mhz
-68000
-z8004b
-CA5101 (sound chip)
-OKI M6295 (sound chip)
-Intel P8752 (mcu)
-
-2x dips banks
-
-*/
+ * Final Tetris
+ *
+ * the pcb is korean and probably original even if it's very cheap.
+ *
+ * osc 12mhz
+ * osc 3.579545mhz
+ * 68000
+ * z8004b
+ * CA5101 (sound chip)
+ * OKI M6295 (sound chip)
+ * Intel P8752 (mcu)
+ *
+ * 2x dips banks
+ */
 
 static MACHINE_DRIVER_START( finalttr )
 	MDRV_IMPORT_FROM(semicom)
@@ -1634,12 +1632,6 @@ static MACHINE_DRIVER_START( snowbro3 )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( snowbros )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 6*64k for 68000 code */
 	ROM_LOAD16_BYTE( "sn6.bin",  0x00000, 0x20000, CRC(4899ddcf) SHA1(47d750d3022a80e47ffabe47566bb2556cc8d477) )
@@ -1651,10 +1643,12 @@ ROM_START( snowbros )
 	ROM_REGION( 0x80000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "sbros-1.41",   0x00000, 0x80000, CRC(16f06b3a) SHA1(c64d3b2d32f0f0fcf1d8c5f02f8589d59ddfd428) )
 	/* where were these from, a bootleg? */
-//  ROM_LOAD( "ch0",          0x00000, 0x20000, CRC(36d84dfe) SHA1(5d45a750220930bc409de30f19282bb143fbf94f) )
-//  ROM_LOAD( "ch1",          0x20000, 0x20000, CRC(76347256) SHA1(48ec03965905adaba5e50eb3e42a2813f7883bb4) )
-//  ROM_LOAD( "ch2",          0x40000, 0x20000, CRC(fdaa634c) SHA1(1271c74df7da7596caf67caae3c51b4c163a49f4) )
-//  ROM_LOAD( "ch3",          0x60000, 0x20000, CRC(34024aef) SHA1(003a9b9ee3aaab3d787894d3d4126d372b19d2a8) )
+/*
+ * ROM_LOAD( "ch0",          0x00000, 0x20000, CRC(36d84dfe) SHA1(5d45a750220930bc409de30f19282bb143fbf94f) )
+ * ROM_LOAD( "ch1",          0x20000, 0x20000, CRC(76347256) SHA1(48ec03965905adaba5e50eb3e42a2813f7883bb4) )
+ * ROM_LOAD( "ch2",          0x40000, 0x20000, CRC(fdaa634c) SHA1(1271c74df7da7596caf67caae3c51b4c163a49f4) )
+ * ROM_LOAD( "ch3",          0x60000, 0x20000, CRC(34024aef) SHA1(003a9b9ee3aaab3d787894d3d4126d372b19d2a8) )
+ */
 ROM_END
 
 ROM_START( snowbrosa )
@@ -1738,7 +1732,7 @@ ROM_START( honeydol )
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* 64k for z80 sound code */
 	ROM_LOAD( "d-12.uh15",   0x0000, 0x8000, CRC(386f1b63) SHA1(d719875226cd3d380e2ebec49209590d91b6f07b) )
 
-	ROM_REGION( 0x80000, REGION_GFX1, ROMREGION_DISPOSE ) // 4 bpp gfx
+	ROM_REGION( 0x80000, REGION_GFX1, ROMREGION_DISPOSE ) /* 4 bpp gfx */
 	ROM_LOAD( "d-13.1",          0x000000, 0x80000, CRC(ff6a57fb) SHA1(2fbf61f4ac2655a60b1fa82bb6d001f0ef8b4654) )
 
 	ROM_REGION( 0x200000, REGION_GFX2, ROMREGION_DISPOSE )
@@ -1780,7 +1774,7 @@ ROM_START( hyperpacb )
 	ROM_LOAD16_BYTE( "hpacui12.bin", 0x00000, 0x20000, CRC(23dc00d1) SHA1(8d4d00f450b94912adcbb24073f9b3b01eab0450) )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* Z80 Code */
-	ROM_LOAD( "hyperpac.u1", 0x00000, 0x10000 , CRC(03faf88e) SHA1(a8da883d4b765b809452bbffca37ff224edbe86d) ) // was missing from this set, using the one from the original
+	ROM_LOAD( "hyperpac.u1", 0x00000, 0x10000 , CRC(03faf88e) SHA1(a8da883d4b765b809452bbffca37ff224edbe86d) ) /* was missing from this set, using the one from the original */
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 ) /* Samples */
 	ROM_LOAD( "hyperpac.j15", 0x00000, 0x40000, CRC(fb9f468d) SHA1(52857b1a04c64ac853340ebb8e92d98eabea8bc1) )
@@ -1803,8 +1797,10 @@ ROM_START( twinkle )
 	ROM_LOAD( "87c52.mcu", 0x00000, 0x10000 , NO_DUMP ) /* can't be dumped */
 
 	ROM_REGION16_BE( 0x200, REGION_USER1, 0 ) /* Data from Shared RAM */
-	/* this is not a real rom but instead the data extracted from
-       shared ram, the MCU puts it there */
+	/*
+	 * this is not a real rom but instead the data extracted from
+	 * shared ram, the MCU puts it there
+	 */
 	ROM_LOAD16_WORD( "protdata.bin", 0x00000, 0x200, CRC(00d3e4b4) SHA1(afa359a8b48605ff034133bad2a0a182429dec71) )
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 ) /* Samples */
@@ -1827,9 +1823,11 @@ ROM_START( toppyrap )
 	ROM_LOAD( "87c52.mcu", 0x00000, 0x10000 , NO_DUMP ) /* can't be dumped */
 
 	ROM_REGION16_BE( 0x200, REGION_USER1, 0 ) /* Data from Shared RAM */
-	/* this contains the code for 2 of the IRQ functions, but the game only uses one of them, the other is
-       executed from ROM.  The version in ROM is slightly patched version so maybe there is an earlier revision
-       which uses the code provided by the MCU instead */
+	/*
+	 * this contains the code for 2 of the IRQ functions, but the game only uses one of them, the other is
+	 * executed from ROM.  The version in ROM is slightly patched version so maybe there is an earlier revision
+	 * which uses the code provided by the MCU instead
+	 */
 	ROM_LOAD16_WORD( "protdata.bin", 0x00000, 0x200, CRC(0704e6c7) SHA1(22387257db569990378c304af9677e6dc1436207) )
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 ) /* Samples */
@@ -1854,8 +1852,10 @@ ROM_START( moremore )
 	ROM_LOAD( "87c52.mcu", 0x00000, 0x10000 , NO_DUMP ) /* can't be dumped */
 
 	ROM_REGION16_BE( 0x200, REGION_USER1, 0 ) /* Data from Shared RAM */
-	/* this is not a real rom but instead the data extracted from
-       shared ram, the MCU puts it there */
+	/*
+	 * this is not a real rom but instead the data extracted from
+	 * shared ram, the MCU puts it there
+	 */
 	ROM_LOAD16_WORD( "protdata.bin", 0x00000, 0x200 , CRC(782dd2aa) SHA1(2587734271e0c85cb76bcdee171366c4e6fc9f81) )
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 ) /* Samples */
@@ -1880,8 +1880,10 @@ ROM_START( moremorp )
 	ROM_LOAD( "87c52.mcu", 0x00000, 0x10000 , NO_DUMP ) /* can't be dumped */
 
 	ROM_REGION16_BE( 0x200, REGION_USER1, 0 ) /* Data from Shared RAM */
-	/* this is not a real rom but instead the data extracted from
-       shared ram, the MCU puts it there */
+	/*
+	 * this is not a real rom but instead the data extracted from
+	 * shared ram, the MCU puts it there
+	 */
 	ROM_LOAD16_WORD( "protdata.bin", 0x00000, 0x200 , CRC(782dd2aa) SHA1(2587734271e0c85cb76bcdee171366c4e6fc9f81) )
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 ) /* Samples */
@@ -1906,8 +1908,10 @@ ROM_START( 3in1semi )
 	ROM_LOAD( "87c52.mcu", 0x00000, 0x10000 , NO_DUMP ) /* can't be dumped */
 
 	ROM_REGION16_BE( 0x200, REGION_USER1, 0 ) /* Data from Shared RAM */
-	/* this is not a real rom but instead the data extracted from
-       shared ram, the MCU puts it there */
+	/*
+	 * this is not a real rom but instead the data extracted from
+	 * shared ram, the MCU puts it there
+	 */
 	ROM_LOAD16_WORD( "protdata.bin", 0x00000, 0x200 , CRC(85deba7c) SHA1(44c6d9306b4f8e47182f4740a18971c49a8df8db) )
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 ) /* Samples */
@@ -1955,8 +1959,10 @@ ROM_START( cookbib3 )
 	ROM_LOAD( "87c52.mcu", 0x00000, 0x10000 , NO_DUMP ) /* can't be dumped */
 
 	ROM_REGION16_BE( 0x200, REGION_USER1, 0 ) /* Data from Shared RAM */
-	/* this is not a real rom but instead the data extracted from
-       shared ram, the MCU puts it there */
+	/*
+	 * this is not a real rom but instead the data extracted from
+	 * shared ram, the MCU puts it there
+	 */
 	ROM_LOAD16_WORD( "protdata.bin", 0x00000, 0x200 , CRC(c819b9a8) SHA1(1d425e8c9940c0e691149e5406dd71808bd73832) )
 	/* the 'empty' pattern continued after 0x200 but the game doesn't use it or attempt to decrypt it */
 
@@ -1981,8 +1987,10 @@ ROM_START( pzlbreak )
 /*	ROM_LOAD( "87c52.mcu", 0x00000, 0x10000 , NO_DUMP )  */ /* can't be dumped */
 
 	ROM_REGION16_BE( 0x200, REGION_USER1, ROMREGION_ERASEFF ) /* Data from Shared RAM */
-	/* this is not a real rom but instead the data extracted from
-       shared ram, the MCU puts it there */
+	/*
+	 * this is not a real rom but instead the data extracted from
+	 * shared ram, the MCU puts it there
+	 */
     ROM_LOAD16_WORD( "protdata.bin", 0x00000, 0x200, CRC(092cb794) SHA1(eb2b336d97b440453ca37ee7605654b35dfb6bad) )
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 ) /* Samples */
@@ -2043,14 +2051,12 @@ ROM_START( snowbro3 )
 ROM_END
 
 /*
-
-Information from Korean arcade gaming magazine
-
-name : Final Tetris
-author : Jeil computer system
-year : 1993.08.24
-
-*/
+ * Information from Korean arcade gaming magazine
+ *
+ * name : Final Tetris
+ * author : Jeil computer system
+ * year : 1993.08.24
+ */
 
 ROM_START( finalttr )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 Code */
@@ -2064,12 +2070,16 @@ ROM_START( finalttr )
 	ROM_LOAD( "87c52.mcu", 0x00000, 0x10000 , NO_DUMP ) /* can't be dumped */
 
 	ROM_REGION( 0x200, REGION_USER1, 0 ) /* Data from Shared RAM */
-	/* this is not a real rom but instead the data extracted from
-       shared ram, the MCU puts it there */
+	/*
+	 * this is not a real rom but instead the data extracted from
+	 * shared ram, the MCU puts it there
+	 */
 	ROM_LOAD16_WORD_SWAP( "protdata.bin", 0x00000, 0x200 , CRC(d5bbb006) SHA1(2f9ce6c4f4f5a304a807134da9c85c68a7b49200) )
-	/* after 0xc7 the data read seems meaningless garbage, it doesn't appear to
-       stop at 0x102200, might be worth going back and checking if its simply random
-       values due to ram not being cleared, or actual data */
+	/*
+	 * after 0xc7 the data read seems meaningless garbage, it doesn't appear to
+	 * stop at 0x102200, might be worth going back and checking if its simply random
+	 * values due to ram not being cleared, or actual data
+	 */
 
 	ROM_REGION( 0x020000, REGION_SOUND1, 0 ) /* Samples */
 	ROM_LOAD( "11.7p",    0x00000, 0x20000, CRC(2e331022) SHA1(1e74c66d16eb9c8ae04acecbb4040dea037492cc) )
@@ -2098,7 +2108,7 @@ static DRIVER_INIT( moremorp )
 static DRIVER_INIT( cookbib2 )
 {
 
-// verified on real hardware, need to move this to a file really
+/* verified on real hardware, need to move this to a file really */
 
 
 
@@ -2107,9 +2117,11 @@ static DRIVER_INIT( cookbib2 )
 
 
 
-	// trojan is actually buggy and gfx flicker like crazy
-	// but we can pause the system after bootup with HALT line of 68k to get the table before
-	// it goes nuts
+	/*
+	 * trojan is actually buggy and gfx flicker like crazy
+	 * but we can pause the system after bootup with HALT line of 68k to get the table before
+	 * it goes nuts
+	 */
 
 
 }
@@ -2251,9 +2263,9 @@ GAME( 1990, snowbrosj, snowbros, snowbros, snowbrosj, 0, ROT0, "Toaplan", "Snow 
 GAME( 1990, wintbob,  snowbros, wintbob,  snowbros, 0, ROT0, "bootleg (Sakowa Project Korea)", "The Winter Bobble (bootleg of Snow Bros.)", 0 )
 
 /* Cloned snow bros hardware */
-GAME( 1995, honeydol, 0,        honeydol, honeydol, 0,        ROT0, "Barko Corp.", "Honey Doll", GAME_IMPERFECT_GRAPHICS ) // based on snowbros code..
+GAME( 1995, honeydol, 0,        honeydol, honeydol, 0,        ROT0, "Barko Corp.", "Honey Doll", GAME_IMPERFECT_GRAPHICS ) /* based on snowbros code.. */
 GAME( 1996, toto,     0,        snowbros, snowbros, toto,     ROT0, "SoftClub","Come Back Toto", 0 ) /* modified from 'snowbros' code */
-GAME( 2002, snowbro3, 0,        snowbro3, snowbrosj, snowbro3, ROT0, "Syrmex", "Snow Brothers 3 - Magical Adventure", GAME_IMPERFECT_SOUND ) // its basically snowbros code?...
+GAME( 2002, snowbro3, 0,        snowbro3, snowbrosj, snowbro3, ROT0, "Syrmex", "Snow Brothers 3 - Magical Adventure", GAME_IMPERFECT_SOUND ) /* its basically snowbros code?... */
 
 /* SemiCom Games */
 GAME( 1995, hyperpac, 0,        semicom,  hyperpac, hyperpac, ROT0, "SemiCom", "Hyper Pacman", 0 )

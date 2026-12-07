@@ -1,23 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-   Super Burger Time Video emulation - Bryan McPhail, mish@tendril.co.uk
-
-*********************************************************************
-
-Uses Data East custom chip 55 for backgrounds, custom chip 52 for sprites.
-
-See Dark Seal & Caveman Ninja drivers for info on these chips.
-
-End sequence uses rowscroll '98 c0' on pf1 (jmp to 1d61a on supbtimj)
-
-***************************************************************************/
+/*
+ *    Super Burger Time Video emulation - Bryan McPhail, mish@tendril.co.uk
+ *
+ * Uses Data East custom chip 55 for backgrounds, custom chip 52 for sprites.
+ *
+ * See Dark Seal & Caveman Ninja drivers for info on these chips.
+ *
+ * End sequence uses rowscroll '98 c0' on pf1 (jmp to 1d61a on supbtimj)
+ */
 
 #include "driver.h"
 #include "deco16ic.h"
-
-/******************************************************************************/
 
 static void supbtime_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
@@ -82,8 +76,6 @@ static void supbtime_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		}
 	}
 }
-
-/******************************************************************************/
 
 VIDEO_START(supbtime)
 {

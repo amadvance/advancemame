@@ -4,7 +4,6 @@
  * 74181
  *
  * 4-bit arithmetic Logic Unit
- *
  */
 
 #include "driver.h"

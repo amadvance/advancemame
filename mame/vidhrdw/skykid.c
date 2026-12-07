@@ -8,19 +8,16 @@ static tilemap *bg_tilemap,*tx_tilemap;
 static int priority,scroll_x,scroll_y;
 
 
-/***************************************************************************
-
-    Convert the color PROMs.
-
-    The palette PROMs are connected to the RGB output this way:
-
-    bit 3   -- 220 ohm resistor  -- RED/GREEN/BLUE
-            -- 470 ohm resistor  -- RED/GREEN/BLUE
-            -- 1  kohm resistor  -- RED/GREEN/BLUE
-    bit 0   -- 2.2kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs.
+ *
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3   -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *         -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *         -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0   -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( skykid )
 {
 	int i;
@@ -72,13 +69,9 @@ PALETTE_INIT( skykid )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
-/* convert from 32x32 to 36x28 */
+/**
+ * Convert from 32x32 to 36x28
+ */
 static UINT32 tx_tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	int offs;
@@ -95,10 +88,12 @@ static UINT32 tx_tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_r
 
 static void tx_get_tile_info(int tile_index)
 {
-	/* the hardware has two character sets, one normal and one flipped. When
-       screen is flipped, character flip is done by selecting the 2nd character set.
-       We reproduce this here, but since the tilemap system automatically flips
-       characters when screen is flipped, we have to flip them back. */
+	/*
+	 * the hardware has two character sets, one normal and one flipped. When
+	 * screen is flipped, character flip is done by selecting the 2nd character set.
+	 * We reproduce this here, but since the tilemap system automatically flips
+	 * characters when screen is flipped, we have to flip them back.
+	 */
 	SET_TILE_INFO(
 			0,
 			skykid_textram[tile_index] | (flip_screen ? 0x100 : 0),
@@ -121,12 +116,9 @@ static void bg_get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( skykid )
 {
 	tx_tilemap = tilemap_create(tx_get_tile_info,tx_tilemap_scan,  TILEMAP_TRANSPARENT,8,8,36,28);
@@ -145,12 +137,6 @@ VIDEO_START( skykid )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 READ8_HANDLER( skykid_videoram_r )
 {
@@ -198,13 +184,9 @@ WRITE8_HANDLER( skykid_flipscreen_priority_w )
 
 
 
-/***************************************************************************
-
-  Display Refresh
-
-***************************************************************************/
-
-/* the sprite generator IC is the same as Mappy */
+/**
+ * The sprite generator IC is the same as Mappy
+ */
 static void skykid_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int offs;
@@ -236,7 +218,7 @@ static void skykid_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		}
 
 		sy -= 16 * sizey;
-		sy = (sy & 0xff) - 32;	// fix wraparound
+		sy = (sy & 0xff) - 32;	/* fix wraparound */
 
 		for (y = 0;y <= sizey;y++)
 		{

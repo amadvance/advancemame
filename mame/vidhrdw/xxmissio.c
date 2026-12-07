@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/*******************************************************************************
-
-XX Mission (c) 1986 UPL
-
-Video hardware driver by Uki
-
-    31/Mar/2001 -
-
-*******************************************************************************/
+/*
+ * XX Mission (c) 1986 UPL
+ *
+ * Video hardware driver by Uki
+ *
+ *     31/Mar/2001 -
+ */
 
 #include "driver.h"
 
@@ -75,8 +73,6 @@ WRITE8_HANDLER( xxmissio_paletteram_w )
 			xxmissio_bg_redraw = 1;
 	}
 }
-
-/****************************************************************************/
 
 VIDEO_UPDATE( xxmissio )
 {

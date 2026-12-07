@@ -26,12 +26,6 @@ void armedf_setgfxtype( int type )
 	old_mcu_mode = 0;
 }
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static UINT32 armedf_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 { /* col: 0..63; row: 0..31 */
 	switch( scroll_type )
@@ -122,12 +116,9 @@ static void get_bg_tile_info( int tile_index )
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( armedf )
 {
 	if( scroll_type == 4 || /* cclimbr2 */
@@ -191,12 +182,6 @@ VIDEO_START( legion )
 
 	return 0;
 }
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( armedf_text_videoram_w )
 {
@@ -292,13 +277,9 @@ WRITE16_HANDLER( armedf_mcu_cmd )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
-/* custom code to handle color cycling effect, handled by m_spr_pal_clut */
+/**
+ * Custom code to handle color cycling effect, handled by m_spr_pal_clut
+ */
 static void armedf_drawgfx(mame_bitmap *dest_bmp, const rectangle *clip, const gfx_element *gfx,
 							UINT32 code,UINT32 color, UINT32 clut,int flipx,int flipy,int offsx,int offsy,
 							int transparent_color)
@@ -405,18 +386,17 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int pr
 static void copy_textmap(int index)
 {
 	/*
-		(not simulated)
-		1st half of the MCU ROM contains various strings and
-		gfx elements (copied by MCU to textram)
-				
-		
-		(partially simulated)
-		2nd half of the MCu external ROM contains text tilemaps:
-		 4 - title screen
-		 5 - ??? - should be (when comapred with legiono set) displayed(? inivisble? different prority?) during game 
-		 6 - test mode screen
-		 7 - portraits (title)
-	*/
+	 * (not simulated)
+	 * 1st half of the MCU ROM contains various strings and
+	 * gfx elements (copied by MCU to textram)
+	 *
+	 * (partially simulated)
+	 * 2nd half of the MCu external ROM contains text tilemaps:
+	 *  4 - title screen
+	 *  5 - ??? - should be (when comapred with legiono set) displayed(? inivisble? different prority?) during game
+	 *  6 - test mode screen
+	 *  7 - portraits (title)
+	 */
 
 	UINT8 * data = (UINT8 *)memory_region(REGION_GFX5);
 	int bank;
@@ -453,11 +433,11 @@ VIDEO_UPDATE( armedf )
 
 	if ((scroll_type == 0)||(scroll_type == 5 )) {
 		if (old_mcu_mode!=mcu_mode) {
-			if ((mcu_mode&0x000f)==0x0004) {		// transparent tx
+			if ((mcu_mode&0x000f)==0x0004) {		/* transparent tx */
 				tilemap_set_transparent_pen(armedf_tx_tilemap, 0x0f);
 				tilemap_mark_all_tiles_dirty( armedf_tx_tilemap );
 			}
-			if ((mcu_mode&0x000f)==0x000f) {		// opaque tx
+			if ((mcu_mode&0x000f)==0x000f) {		/* opaque tx */
 				tilemap_set_transparent_pen(armedf_tx_tilemap, 0x10);
 				tilemap_mark_all_tiles_dirty( armedf_tx_tilemap );
 			}

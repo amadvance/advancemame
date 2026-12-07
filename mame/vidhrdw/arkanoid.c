@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -124,13 +120,11 @@ static void arkanoid_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprec
 	}
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( arkanoid )
 {
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);

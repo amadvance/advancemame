@@ -148,8 +148,8 @@ extern int hyp_type_16bit;
 #define PRIVILEGE_ERROR		RANGE_ERROR
 #define FRAME_ERROR			RANGE_ERROR
 #define RESERVED2			61
-#define RESET				62	// reserved if not mapped @ MEM3
-#define ERROR_ENTRY			63	// for instruction code of all ones
+#define RESET				62	/* reserved if not mapped @ MEM3 */
+#define ERROR_ENTRY			63	/* for instruction code of all ones */
 
 /* Traps code */
 #define	TRAPLE		4

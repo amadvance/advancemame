@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Bad Lands hardware
-
-***************************************************************************/
+/*
+ * Atari Bad Lands hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
@@ -12,21 +10,9 @@
 
 
 
-/*************************************
- *
- *  Local variables
- *
- *************************************/
-
 static UINT8 playfield_tile_bank;
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_playfield_tile_info(int tile_index)
 {
@@ -37,12 +23,6 @@ static void get_playfield_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Generic video system start
- *
- *************************************/
 
 VIDEO_START( badlands )
 {
@@ -97,12 +77,6 @@ VIDEO_START( badlands )
 
 
 
-/*************************************
- *
- *  Playfield bank write handler
- *
- *************************************/
-
 WRITE16_HANDLER( badlands_pf_bank_w )
 {
 	if (ACCESSING_LSB)
@@ -115,12 +89,6 @@ WRITE16_HANDLER( badlands_pf_bank_w )
 }
 
 
-
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
 
 VIDEO_UPDATE( badlands )
 {
@@ -141,8 +109,7 @@ VIDEO_UPDATE( badlands )
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
 				if (mo[x])
 				{
-					/* not yet verified
-                    */
+					/* not yet verified */
 					if ((mo[x] & ATARIMO_PRIORITY_MASK) || !(pf[x] & 8))
 						pf[x] = mo[x] & ATARIMO_DATA_MASK;
 

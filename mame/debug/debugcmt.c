@@ -1,23 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, MAME Team
-/***************************************************************************
-
-    debugcmt.c
-
-    Debugger code-comment management functions.
-
-****************************************************************************
-
-    Debugger comment file format:
-
-    (from comment struct - assuming (MAX_COMMENT_LINE_LENGTH == 128))
-    0           - valid byte
-    1:4         - address
-    5:133       - comment
-    134:138     - color
-    139:142     - instruction crc
-
-***************************************************************************/
+/*
+ * Debugger code-comment management functions.
+ *
+ * Debugger comment file format:
+ *
+ * (from comment struct - assuming (MAX_COMMENT_LINE_LENGTH == 128))
+ * 0           - valid byte
+ * 1:4         - address
+ * 5:133       - comment
+ * 134:138     - color
+ * 139:142     - instruction crc
+ */
 
 #include "driver.h"
 #include "xmlfile.h"
@@ -28,11 +22,7 @@
 
 
 
-/***************************************************************************
-    DEBUGGING
-***************************************************************************/
-
-//#define VERBOSE
+/* #define VERBOSE */
 
 #ifdef VERBOSE
 #define TRACE(x) do {x;} while (0)
@@ -42,17 +32,9 @@
 
 
 
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
-
 #define COMMENT_VERSION	(1)
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 typedef struct _debug_comment debug_comment;
 struct _debug_comment
@@ -74,34 +56,19 @@ struct _comment_group
 
 
 
-/***************************************************************************
-    GLOBAL VARIABLES
-***************************************************************************/
-
 static comment_group *debug_comments;
 
 
-
-/***************************************************************************
-    PROTOTYPES
-***************************************************************************/
 
 static void debug_comment_exit(void);
 static void debug_comment_free(void);
 
 
 
-/***************************************************************************
-
-    Initialization
-
-***************************************************************************/
-
-/*-------------------------------------------------------------------------
-    debug_comment_init - initializes the comment memory and
-                         loads any existing comment file
--------------------------------------------------------------------------*/
-
+/**
+ * Initializes the comment memory and
+ *                      loads any existing comment file
+ */
 int debug_comment_init(void)
 {
 	/* allocate enough comment groups for the total # of cpu's */
@@ -116,12 +83,11 @@ int debug_comment_init(void)
 }
 
 
-/*-------------------------------------------------------------------------
-    debug_comment_add - adds a comment to the list at the given address.
-                        use debug_comment_get_opcode_crc32(addr) to get
-                        the proper crc32
--------------------------------------------------------------------------*/
-
+/**
+ * Adds a comment to the list at the given address.
+ *                     use debug_comment_get_opcode_crc32(addr) to get
+ *                     the proper crc32
+ */
 int debug_comment_add(int cpu_num, offs_t addr, const char *comment, rgb_t color, UINT32 c_crc)
 {
 	int i = 0;
@@ -182,12 +148,11 @@ int debug_comment_add(int cpu_num, offs_t addr, const char *comment, rgb_t color
 }
 
 
-/*-------------------------------------------------------------------------
-    debug_comment_remove - removes a comment at a given address
-                        use debug_comment_get_opcode_crc32(addr) to get
-                        the proper crc32
--------------------------------------------------------------------------*/
-
+/**
+ * Removes a comment at a given address
+ *                     use debug_comment_get_opcode_crc32(addr) to get
+ *                     the proper crc32
+ */
 int debug_comment_remove(int cpu_num, offs_t addr, UINT32 c_crc)
 {
 	int i;
@@ -226,12 +191,11 @@ int debug_comment_remove(int cpu_num, offs_t addr, UINT32 c_crc)
 }
 
 
-/*-------------------------------------------------------------------------
-    debug_comment_get_text - returns the comment for a given addresses
-                        use debug_comment_get_opcode_crc32(addr) to get
-                        the proper crc32
--------------------------------------------------------------------------*/
-
+/**
+ * Returns the comment for a given addresses
+ *                     use debug_comment_get_opcode_crc32(addr) to get
+ *                     the proper crc32
+ */
 const char *debug_comment_get_text(int cpu_num, offs_t addr, UINT32 c_crc)
 {
 	int i;
@@ -253,34 +217,29 @@ const char *debug_comment_get_text(int cpu_num, offs_t addr, UINT32 c_crc)
 }
 
 
-/*-------------------------------------------------------------------------
-    debug_comment_get_count - returns the number of comments
-    for a given cpu number
--------------------------------------------------------------------------*/
-
+/**
+ * Returns the number of comments for a given cpu number
+ */
 int debug_comment_get_count(int cpu_num)
 {
 	return debug_comments[cpu_num].comment_count;
 }
 
 
-/*-------------------------------------------------------------------------
-    debug_comment_get_change_count - returns the change counter
-    for a given cpu number
--------------------------------------------------------------------------*/
-
+/**
+ * Returns the change counter for a given cpu number
+ */
 UINT32 debug_comment_get_change_count(int cpu_num)
 {
 	return debug_comments[cpu_num].change_count;
 }
 
 
-/*-------------------------------------------------------------------------
-    debug_comment_get_opcode_crc32 - magic function that takes all the
-                        current state of the debugger and returns a crc32
-                        for the opcode at the requested address.
--------------------------------------------------------------------------*/
-
+/**
+ * Magic function that takes all the
+ *                     current state of the debugger and returns a crc32
+ *                     for the opcode at the requested address.
+ */
 UINT32 debug_comment_get_opcode_crc32(offs_t address)
 {
 	int i;
@@ -296,7 +255,7 @@ UINT32 debug_comment_get_opcode_crc32(offs_t address)
 	memset(opbuf, 0x00, sizeof(opbuf));
 	memset(argbuf, 0x00, sizeof(argbuf));
 
-	// fetch the bytes up to the maximum
+	/* fetch the bytes up to the maximum */
 	for (i = 0; i < maxbytes; i++)
 	{
 		opbuf[i] = debug_read_opcode(address + i, 1, FALSE);
@@ -318,10 +277,9 @@ UINT32 debug_comment_get_opcode_crc32(offs_t address)
 }
 
 
-/*-------------------------------------------------------------------------
-    debug_comment_dump - debugging function to dump junk to the command line
--------------------------------------------------------------------------*/
-
+/**
+ * Debugging function to dump junk to the command line
+ */
 void debug_comment_dump(int cpu_num, offs_t addr)
 {
 	int i;
@@ -364,10 +322,9 @@ void debug_comment_dump(int cpu_num, offs_t addr)
 }
 
 
-/*-------------------------------------------------------------------------
-    debug_comment_save - comment file saving
--------------------------------------------------------------------------*/
-
+/**
+ * Comment file saving
+ */
 int debug_comment_save(void)
 {
 	int i, j;
@@ -431,10 +388,9 @@ error:
 }
 
 
-/*-------------------------------------------------------------------------
-    debug_comment_load(_xml) - comment file loading
--------------------------------------------------------------------------*/
-
+/**
+ * debug_comment_load(_xml) - comment file loading
+ */
 int debug_comment_load(void)
 {
 	mame_file *fp = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_COMMENT, 0);
@@ -510,10 +466,9 @@ error:
 }
 
 
-/*-------------------------------------------------------------------------
-    debug_comment_exit - saves the comments and frees memory
--------------------------------------------------------------------------*/
-
+/**
+ * Saves the comments and frees memory
+ */
 static void debug_comment_exit(void)
 {
 	debug_comment_save();
@@ -521,10 +476,9 @@ static void debug_comment_exit(void)
 }
 
 
-/*-------------------------------------------------------------------------
-    debug_comment_free - cleans up memory
--------------------------------------------------------------------------*/
-
+/**
+ * Cleans up memory
+ */
 static void debug_comment_free(void)
 {
 	int i, j;

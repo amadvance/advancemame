@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins
-/* video hardware for Namco System II */
+/*
+ * video hardware for Namco System II
+ */
 
 #include "driver.h"
 #include "namcos2.h"
@@ -34,7 +36,7 @@ TilemapCB( UINT16 code, int *tile, int *mask )
 	}
 } /* TilemapCB */
 
-/**
+/*
  * namcos2_gfx_ctrl selects a bank of 128 sprites within spriteram
  *
  * namcos2_gfx_ctrl also supplies palette and priority information that is applied to the output of the
@@ -134,7 +136,7 @@ L_SkipPixel:
 			rozInfo->startx, rozInfo->starty,
 			rozInfo->incxx, rozInfo->incxy,
 			rozInfo->incyx, rozInfo->incyy,
-			rozInfo->wrap,0,0); // wrap, flags, pri
+			rozInfo->wrap,0,0); /* wrap, flags, pri */
 	}
 } /* DrawRozHelper */
 
@@ -214,8 +216,6 @@ WRITE16_HANDLER( namcos2_68k_roz_ram_w )
 	}
 }
 
-/**************************************************************************/
-
 READ16_HANDLER( namcos2_68k_video_palette_r )
 {
 	if( (offset&0x1800) == 0x1800 )
@@ -290,8 +290,6 @@ UpdatePalette( void )
 	}
 } /* UpdatePalette */
 
-/**************************************************************************/
-
 static void
 DrawSpriteInit( void )
 {
@@ -318,8 +316,6 @@ READ16_HANDLER( namcos2_sprite_ram_r )
 {
 	return namcos2_sprite_ram[offset];
 }
-
-/**************************************************************************/
 
 static void
 DrawCrossshair( mame_bitmap *bitmap, const rectangle *cliprect )
@@ -365,8 +361,6 @@ DrawCrossshair( mame_bitmap *bitmap, const rectangle *cliprect )
 	beamy = readinputport(2+y2port)*bitmap->height/256;
 	draw_crosshair( bitmap, beamx, beamy, cliprect, 1 );
 }
-
-/**************************************************************************/
 
 VIDEO_START( namcos2 )
 {
@@ -424,8 +418,6 @@ VIDEO_UPDATE( namcos2_default )
 	}
 	DrawCrossshair( bitmap,&clip );
 } /* namcos2_default */
-
-/**************************************************************************/
 
 /* The indicator uses two pens beyond the hardware palette. */
 #define FINAL_LAP_GEAR_RED   0x2000
@@ -488,8 +480,6 @@ VIDEO_UPDATE( finallap )
 		DrawFinalLapGear(bitmap, cliprect);
 } /* finallap */
 
-/**************************************************************************/
-
 VIDEO_START( luckywld )
 {
 	if( namco_tilemap_init(2,memory_region(REGION_GFX4),TilemapCB)==0 )
@@ -533,8 +523,6 @@ VIDEO_UPDATE( luckywld )
 	DrawCrossshair( bitmap,&clip );
 } /* luckywld */
 
-/**************************************************************************/
-
 VIDEO_START( sgunner )
 {
 	if( namco_tilemap_init(2,memory_region(REGION_GFX4),TilemapCB)==0 )
@@ -562,8 +550,6 @@ VIDEO_UPDATE( sgunner )
 	DrawCrossshair( bitmap,&clip );
 }
 
-
-/**************************************************************************/
 
 VIDEO_START( metlhawk )
 {

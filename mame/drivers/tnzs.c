@@ -1,223 +1,202 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, Mirko Buffoni, Takahiro Nogi, David Haywood, Robin Cooper
-/***************************************************************************
-
-
-Notes:
-- There are three versions of TNZS supported.
-  1) "tnzs". New hardware revision. 3 Z80 and no M-Chip (8742 MPU).
-  2) "tnzsj". Standard hardware. 2 Z80 and the M-Chip.
-  3) "tnzso". Standard hardware. Harder gameplay, old Taito logo. Maybe a prototype?
-  The three versions all have different levels!
-
-- TNZS hidden level select: keep service coin pressed (default:9) and reset the game.
-  When SERVICE SWITCH ERROR appears, release service coin and press 1 player start
-  three times, service coin again, and 1 player start. Use up/down to select the
-  starting level and press 1 player start to start. You'll also get 255 lives.
-  If you have enough patience and go up until the level reads "Q-1" (which corresponds
-  to 1-1), AND the "Invulnerability" dip switch is On, you'll be invulnerable.
-
-
-Hardware datails for the newer tnzs board (from pictures):
-
-  Main board
-  M6100409A N.ZEALAND STORY (written on label)
-  M6100356A (written on pcb)
-  (note: Taito logo is the old version)
-  SETA X1-001A 8740KX
-  SETA X1-002A 8712KX
-  SETA X1-004  815100
-  SETA X1-006  8136KX
-  SETA X1-007  805100
-  these custom ics are also used in many other games (see drivers/seta.c, drivers/taito_x.c)
-  Main xtal 12.0000 MHZ
-  2xZ80-B
-  YM2203C
-  sockets for U2 (Z80-B) and U35/U39/U43/U46 (LH534000) are empty and the sub board
-  connects to them.
-
-  SUB PCB
-  K9100209A N.Z.LAND STORY (written on label)
-  K9100209A (written on pcb)
-  J9100159A (written on pcb)
-  (note: Taito logo is the new version)
-  Z80-B
-
-
-
-TODO:
------
-- Find out how the hardware credit-counter works (MPU)
-- Verify dip switches
-- Fix video offsets (See Dr Toppel in Flip-Screen - also affects Chuka Taisen)
-- Video scroll side flicker in Chuka Taisen, Insector X, Dr Toppel, Kabuki Z
-- Sprite/background sync during scrolling, e.g. insectorx, kabukiz.
-- Merge video driver with seta.c (it's the same thing but seta.c assumes a 16-bit CPU)
-
-Arkanoid 2:
-  - What do writes at $f400 do ?
-  - Why does the game zero the $fd00 area ?
-Extrmatn:
-  - What do reads from $f600 do ? (discarded)
-Chuka Taisen:
-  - What do writes at  $f400 do ? (value 40h)
-  - What do reads from $f600 do in service mode ?
-Dr Toppel:
-  - What do writes at  $f400 do ? (value 40h)
-  - What do reads from $f600 do in service mode ?
-
-****************************************************************************
-
-extrmatn and arknoid2 have a special test mode. The correct procedure to make
-it succeed is as follows:
-- enter service mode
-- on the color test screen, press 2 (player 2 start)
-- set dip switch 1 and dip switch 2 so that they read 00000001
-- reset the emulation, and skip the previous step.
-- press 5 (coin 1). Text at the bottom will change to "CHECKING NOW".
-- use all the inputs, including tilt, until all inputs are OK
-- press 5 (coin 1) - to confirm that coin lockout 1 works
-- press 5 (coin 1) - to confirm that coin lockout 2 works
-- set dip switch 1 to 00000000
-- set dip switch 1 to 10101010
-- set dip switch 1 to 11111111
-- set dip switch 2 to 00000000
-- set dip switch 2 to 10101010
-- set dip switch 2 to 11111111
-- speaker should now output a tone
-- press 5 (coin 1) , to confirm that OPN works
-- press 5 (coin 1) , to confirm that SSGCH1 works
-- press 5 (coin 1) , to confirm that SSGCH2 works
-- press 5 (coin 1) , to confirm that SSGCH3 works
-- finished ("CHECK ALL OK!")
-
-****************************************************************************
-
-The New Zealand Story memory map (preliminary)
-
-CPU #1
-0000-7fff ROM
-8000-bfff banked - banks 0-1 RAM; banks 2-7 ROM
-c000-dfff object RAM, including:
-  c000-c1ff sprites (code, low byte)
-  c200-c3ff sprites (x-coord, low byte)
-  c400-c5ff tiles (code, low byte)
-
-  d000-d1ff sprites (code, high byte)
-  d200-d3ff sprites (x-coord and colour, high byte)
-  d400-d5ff tiles (code, high byte)
-  d600-d7ff tiles (colour)
-e000-efff RAM shared with CPU #2
-f000-ffff VDC RAM, including:
-  f000-f1ff sprites (y-coord)
-  f200-f2ff scrolling info
-  f300-f301 vdc controller
-  f302-f303 scroll x-coords (high bits)
-  f600      bankswitch
-  f800-fbff palette
-
-CPU #2
-0000-7fff ROM
-8000-9fff banked ROM
-a000      bankswitch
-b000-b001 YM2203 interface (with DIPs on YM2203 ports)
-c000-c001 I8742 MCU
-e000-efff RAM shared with CPU #1
-f000-f003 inputs (used only by Arkanoid 2)
-
-****************************************************************************/
-/***************************************************************************
-
-                Arkanoid 2 - Revenge of Doh!
-                    (C) 1987 Taito
-
-                        driver by
-
-                Luca Elia (l.elia@tin.it)
-                Mirko Buffoni
-
-- The game doesn't write to f800-fbff (static palette)
-
-
-
-            Interesting routines (main cpu)
-            -------------------------------
-
-1ed prints the test screen (first string at 206)
-
-47a prints dipsw1&2 e 1p&2p paddleL values:
-    e821        IN DIPSW1       e823-4  1P PaddleL (lo-hi)
-    e822        IN DIPSW2       e825-6  2P PaddleL (lo-hi)
-
-584 prints OK or NG on each entry:
-    if (*addr)!=0 { if (*addr)!=2 OK else NG }
-    e880    1P PADDLEL      e88a    IN SERVICE
-    e881    1P PADDLER      e88b    IN TILT
-    e882    1P BUTTON       e88c    OUT LOCKOUT1
-    e883    1P START        e88d    OUT LOCKOUT2
-    e884    2P PADDLEL      e88e    IN DIP-SW1
-    e885    2P PADDLER      e88f    IN DIP-SW2
-    e886    2P BUTTON       e890    SND OPN
-    e887    2P START        e891    SND SSGCH1
-    e888    IN COIN1        e892    SND SSGCH2
-    e889    IN COIN2        e893    SND SSGCH3
-
-672 prints a char
-715 prints a string (0 terminated)
-
-        Shared Memory (values written mainly by the sound cpu)
-        ------------------------------------------------------
-
-e001=dip-sw A   e399=coin counter value     e72c-d=1P paddle (lo-hi)
-e002=dip-sw B   e3a0-2=1P score/10 (BCD)    e72e-f=2P paddle (lo-hi)
-e008=level=2*(shown_level-1)+x <- remember it's a binary tree (42 last)
-e7f0=country code(from 9fde in sound rom)
-e807=counter, reset by sound cpu, increased by main cpu each vblank
-e80b=test progress=0(start) 1(first 8) 2(all ok) 3(error)
-ec09-a~=ed05-6=xy pos of cursor in hi-scores
-ec81-eca8=hi-scores(8bytes*5entries)
-
-addr    bit name        active  addr    bit name        active
-e72d    6   coin[1]     low     e729    1   2p select   low
-        5   service     high            0   1p select   low
-        4   coin[2]     low
-
-addr    bit name        active  addr    bit name        active
-e730    7   tilt        low     e7e7    4   1p fire     low
-                                        0   2p fire     low
-
-            Interesting routines (sound cpu)
-            --------------------------------
-
-4ae check starts    B73,B7a,B81,B99 coin related
-8c1 check coins     62e lockout check       664 dsw check
-
-            Interesting locations (sound cpu)
-            ---------------------------------
-
-d006=each bit is on if a corresponding location (e880-e887) has changed
-d00b=(c001)>>4=tilt if 0E (security sequence must be reset?)
-addr    bit name        active
-d00c    7   tilt
-        6   ?service?
-        5   coin2       low
-        4   coin1       low
-
-d00d=each bit is on if the corresponding location (e880-e887) is 1 (OK)
-d00e=each of the 4 MSBs is on if ..
-d00f=FF if tilt, 00 otherwise
-d011=if 00 checks counter, if FF doesn't
-d23f=input port 1 value
-
-***************************************************************************/
-/***************************************************************************
-
-Kageki
-(c) 1988 Taito Corporation
-
-Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/11/06
-
-***************************************************************************/
+/*
+ * Notes:
+ * - There are three versions of TNZS supported.
+ *   1) "tnzs". New hardware revision. 3 Z80 and no M-Chip (8742 MPU).
+ *   2) "tnzsj". Standard hardware. 2 Z80 and the M-Chip.
+ *   3) "tnzso". Standard hardware. Harder gameplay, old Taito logo. Maybe a prototype?
+ *   The three versions all have different levels!
+ *
+ * - TNZS hidden level select: keep service coin pressed (default:9) and reset the game.
+ *   When SERVICE SWITCH ERROR appears, release service coin and press 1 player start
+ *   three times, service coin again, and 1 player start. Use up/down to select the
+ *   starting level and press 1 player start to start. You'll also get 255 lives.
+ *   If you have enough patience and go up until the level reads "Q-1" (which corresponds
+ *   to 1-1), AND the "Invulnerability" dip switch is On, you'll be invulnerable.
+ *
+ * Hardware datails for the newer tnzs board (from pictures):
+ *
+ *   Main board
+ *   M6100409A N.ZEALAND STORY (written on label)
+ *   M6100356A (written on pcb)
+ *   (note: Taito logo is the old version)
+ *   SETA X1-001A 8740KX
+ *   SETA X1-002A 8712KX
+ *   SETA X1-004  815100
+ *   SETA X1-006  8136KX
+ *   SETA X1-007  805100
+ *   these custom ics are also used in many other games (see drivers/seta.c, drivers/taito_x.c)
+ *   Main xtal 12.0000 MHZ
+ *   2xZ80-B
+ *   YM2203C
+ *   sockets for U2 (Z80-B) and U35/U39/U43/U46 (LH534000) are empty and the sub board
+ *   connects to them.
+ *
+ *   SUB PCB
+ *   K9100209A N.Z.LAND STORY (written on label)
+ *   K9100209A (written on pcb)
+ *   J9100159A (written on pcb)
+ *   (note: Taito logo is the new version)
+ *   Z80-B
+ *
+ * TODO:
+ * - Find out how the hardware credit-counter works (MPU)
+ * - Verify dip switches
+ * - Fix video offsets (See Dr Toppel in Flip-Screen - also affects Chuka Taisen)
+ * - Video scroll side flicker in Chuka Taisen, Insector X, Dr Toppel, Kabuki Z
+ * - Sprite/background sync during scrolling, e.g. insectorx, kabukiz.
+ * - Merge video driver with seta.c (it's the same thing but seta.c assumes a 16-bit CPU)
+ *
+ * Arkanoid 2:
+ *   - What do writes at $f400 do ?
+ *   - Why does the game zero the $fd00 area ?
+ * Extrmatn:
+ *   - What do reads from $f600 do ? (discarded)
+ * Chuka Taisen:
+ *   - What do writes at  $f400 do ? (value 40h)
+ *   - What do reads from $f600 do in service mode ?
+ * Dr Toppel:
+ *   - What do writes at  $f400 do ? (value 40h)
+ *   - What do reads from $f600 do in service mode ?
+ *
+ * extrmatn and arknoid2 have a special test mode. The correct procedure to make
+ * it succeed is as follows:
+ * - enter service mode
+ * - on the color test screen, press 2 (player 2 start)
+ * - set dip switch 1 and dip switch 2 so that they read 00000001
+ * - reset the emulation, and skip the previous step.
+ * - press 5 (coin 1). Text at the bottom will change to "CHECKING NOW".
+ * - use all the inputs, including tilt, until all inputs are OK
+ * - press 5 (coin 1) - to confirm that coin lockout 1 works
+ * - press 5 (coin 1) - to confirm that coin lockout 2 works
+ * - set dip switch 1 to 00000000
+ * - set dip switch 1 to 10101010
+ * - set dip switch 1 to 11111111
+ * - set dip switch 2 to 00000000
+ * - set dip switch 2 to 10101010
+ * - set dip switch 2 to 11111111
+ * - speaker should now output a tone
+ * - press 5 (coin 1) , to confirm that OPN works
+ * - press 5 (coin 1) , to confirm that SSGCH1 works
+ * - press 5 (coin 1) , to confirm that SSGCH2 works
+ * - press 5 (coin 1) , to confirm that SSGCH3 works
+ * - finished ("CHECK ALL OK!")
+ *
+ * The New Zealand Story memory map (preliminary)
+ *
+ * CPU #1
+ * 0000-7fff ROM
+ * 8000-bfff banked - banks 0-1 RAM; banks 2-7 ROM
+ * c000-dfff object RAM, including:
+ *   c000-c1ff sprites (code, low byte)
+ *   c200-c3ff sprites (x-coord, low byte)
+ *   c400-c5ff tiles (code, low byte)
+ *
+ *   d000-d1ff sprites (code, high byte)
+ *   d200-d3ff sprites (x-coord and colour, high byte)
+ *   d400-d5ff tiles (code, high byte)
+ *   d600-d7ff tiles (colour)
+ * e000-efff RAM shared with CPU #2
+ * f000-ffff VDC RAM, including:
+ *   f000-f1ff sprites (y-coord)
+ *   f200-f2ff scrolling info
+ *   f300-f301 vdc controller
+ *   f302-f303 scroll x-coords (high bits)
+ *   f600      bankswitch
+ *   f800-fbff palette
+ *
+ * CPU #2
+ * 0000-7fff ROM
+ * 8000-9fff banked ROM
+ * a000      bankswitch
+ * b000-b001 YM2203 interface (with DIPs on YM2203 ports)
+ * c000-c001 I8742 MCU
+ * e000-efff RAM shared with CPU #1
+ * f000-f003 inputs (used only by Arkanoid 2)
+ */
+/*
+ *                 Arkanoid 2 - Revenge of Doh!
+ *                     (C) 1987 Taito
+ *
+ *                         driver by
+ *
+ *                 Luca Elia (l.elia@tin.it)
+ *                 Mirko Buffoni
+ *
+ * - The game doesn't write to f800-fbff (static palette)
+ *
+ *             Interesting routines (main cpu)
+ *
+ * 1ed prints the test screen (first string at 206)
+ *
+ * 47a prints dipsw1&2 e 1p&2p paddleL values:
+ *     e821        IN DIPSW1       e823-4  1P PaddleL (lo-hi)
+ *     e822        IN DIPSW2       e825-6  2P PaddleL (lo-hi)
+ *
+ * 584 prints OK or NG on each entry:
+ *     if (*addr)!=0 { if (*addr)!=2 OK else NG }
+ *     e880    1P PADDLEL      e88a    IN SERVICE
+ *     e881    1P PADDLER      e88b    IN TILT
+ *     e882    1P BUTTON       e88c    OUT LOCKOUT1
+ *     e883    1P START        e88d    OUT LOCKOUT2
+ *     e884    2P PADDLEL      e88e    IN DIP-SW1
+ *     e885    2P PADDLER      e88f    IN DIP-SW2
+ *     e886    2P BUTTON       e890    SND OPN
+ *     e887    2P START        e891    SND SSGCH1
+ *     e888    IN COIN1        e892    SND SSGCH2
+ *     e889    IN COIN2        e893    SND SSGCH3
+ *
+ * 672 prints a char
+ * 715 prints a string (0 terminated)
+ *
+ *         Shared Memory (values written mainly by the sound cpu)
+ *
+ * e001=dip-sw A   e399=coin counter value     e72c-d=1P paddle (lo-hi)
+ * e002=dip-sw B   e3a0-2=1P score/10 (BCD)    e72e-f=2P paddle (lo-hi)
+ * e008=level=2*(shown_level-1)+x <- remember it's a binary tree (42 last)
+ * e7f0=country code(from 9fde in sound rom)
+ * e807=counter, reset by sound cpu, increased by main cpu each vblank
+ * e80b=test progress=0(start) 1(first 8) 2(all ok) 3(error)
+ * ec09-a~=ed05-6=xy pos of cursor in hi-scores
+ * ec81-eca8=hi-scores(8bytes*5entries)
+ *
+ * addr    bit name        active  addr    bit name        active
+ * e72d    6   coin[1]     low     e729    1   2p select   low
+ *         5   service     high            0   1p select   low
+ *         4   coin[2]     low
+ *
+ * addr    bit name        active  addr    bit name        active
+ * e730    7   tilt        low     e7e7    4   1p fire     low
+ *                                         0   2p fire     low
+ *
+ *             Interesting routines (sound cpu)
+ *
+ * 4ae check starts    B73,B7a,B81,B99 coin related
+ * 8c1 check coins     62e lockout check       664 dsw check
+ *
+ *             Interesting locations (sound cpu)
+ *
+ * d006=each bit is on if a corresponding location (e880-e887) has changed
+ * d00b=(c001)>>4=tilt if 0E (security sequence must be reset?)
+ * addr    bit name        active
+ * d00c    7   tilt
+ *         6   ?service?
+ *         5   coin2       low
+ *         4   coin1       low
+ *
+ * d00d=each bit is on if the corresponding location (e880-e887) is 1 (OK)
+ * d00e=each of the 4 MSBs is on if ..
+ * d00f=FF if tilt, 00 otherwise
+ * d011=if 00 checks counter, if FF doesn't
+ * d23f=input port 1 value
+ */
+/*
+ * Kageki
+ * (c) 1988 Taito Corporation
+ *
+ * Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/11/06
+ */
 
 #include "driver.h"
 #include "cpu/i8x41/i8x41.h"
@@ -280,7 +259,7 @@ void kageki_init_samples(void)
 		scan = &src[start];
 		size = 0;
 
-		// check sample length
+		/* check sample length */
 		while (1)
 		{
 			if (*scan++ == 0x00)
@@ -295,7 +274,7 @@ void kageki_init_samples(void)
 
 		if (start < 0x100) start = size = 0;
 
-		// signed 8-bit sample to unsigned 8-bit sample convert
+		/* signed 8-bit sample to unsigned 8-bit sample convert */
 		dest = sampledata[i];
 		scan = &src[start];
 		for (n = 0; n < size; n++)
@@ -316,16 +295,16 @@ static READ8_HANDLER( kageki_csport_r )
 
 	switch (kageki_csport_sel)
 	{
-		case	0x00:			// DSW2 5,1 / DSW1 5,1
+		case	0x00:			/* DSW2 5,1 / DSW1 5,1 */
 			dsw = (((dsw2 & 0x10) >> 1) | ((dsw2 & 0x01) << 2) | ((dsw1 & 0x10) >> 3) | ((dsw1 & 0x01) >> 0));
 			break;
-		case	0x01:			// DSW2 7,3 / DSW1 7,3
+		case	0x01:			/* DSW2 7,3 / DSW1 7,3 */
 			dsw = (((dsw2 & 0x40) >> 3) | ((dsw2 & 0x04) >> 0) | ((dsw1 & 0x40) >> 5) | ((dsw1 & 0x04) >> 2));
 			break;
-		case	0x02:			// DSW2 6,2 / DSW1 6,2
+		case	0x02:			/* DSW2 6,2 / DSW1 6,2 */
 			dsw = (((dsw2 & 0x20) >> 2) | ((dsw2 & 0x02) << 1) | ((dsw1 & 0x20) >> 4) | ((dsw1 & 0x02) >> 1));
 			break;
-		case	0x03:			// DSW2 8,4 / DSW1 8,4
+		case	0x03:			/* DSW2 8,4 / DSW1 8,4 */
 			dsw = (((dsw2 & 0x80) >> 4) | ((dsw2 & 0x08) >> 1) | ((dsw1 & 0x80) >> 6) | ((dsw1 & 0x08) >> 3));
 			break;
 		default:
@@ -341,16 +320,16 @@ static WRITE8_HANDLER( kageki_csport_w )
 
 	if (data > 0x3f)
 	{
-		// read dipsw port
+		/* read dipsw port */
 		kageki_csport_sel = (data & 0x03);
 	} else {
 		if (data > MAX_SAMPLES)
 		{
-			// stop samples
+			/* stop samples */
 			sample_stop(0);
 			sprintf(mess, "VOICE:%02X STOP", data);
 		} else {
-			// play samples
+			/* play samples */
 			sample_start_raw(0, sampledata[data], samplesize[data], 7000, 0);
 			sprintf(mess, "VOICE:%02X PLAY", data);
 		}
@@ -359,7 +338,7 @@ static WRITE8_HANDLER( kageki_csport_w )
 
 static WRITE8_HANDLER( kabukiz_sound_bank_w )
 {
-	// to avoid the write when the sound chip is initialized
+	/* to avoid the write when the sound chip is initialized */
 	if(data != 0xff)
 	{
 		UINT8 *ROM = memory_region(REGION_CPU3);
@@ -369,7 +348,7 @@ static WRITE8_HANDLER( kabukiz_sound_bank_w )
 
 static WRITE8_HANDLER( kabukiz_sample_w )
 {
-	// to avoid the write when the sound chip is initialized
+	/* to avoid the write when the sound chip is initialized */
 	if(data != 0xff)
 		DAC_0_data_w(0, data );
 }
@@ -459,8 +438,9 @@ static ADDRESS_MAP_START( kageki_sub_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xefff) AM_WRITE(tnzs_sharedram_w)
 ADDRESS_MAP_END
 
-/* the later board is different, it has a third CPU (and of course no mcu) */
-
+/**
+ * The later board is different, it has a third CPU (and of course no mcu)
+ */
 static WRITE8_HANDLER( tnzsb_sound_command_w )
 {
 	soundlatch_w(offset,data);
@@ -826,7 +806,7 @@ INPUT_PORTS_START( plumppop )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME("P1 Button 2 (Cheat)")// Cop out, I know, but I've never played this (EC)
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME("P1 Button 2 (Cheat)") /* Cop out, I know, but I've never played this (EC) */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START1 )
 
@@ -1087,7 +1067,7 @@ INPUT_PORTS_START( tnzs )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x08, 0x08, "Invulnerability (Debug)" )	// see notes
+	PORT_DIPNAME( 0x08, 0x08, "Invulnerability (Debug)" )	/* see notes */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	TAITO_COINAGE_JAPAN_8
@@ -1112,7 +1092,7 @@ INPUT_PORTS_START( tnzsb )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x08, 0x08, "Invulnerability (Debug)" )	// see notes
+	PORT_DIPNAME( 0x08, 0x08, "Invulnerability (Debug)" )	/* see notes */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	TAITO_COINAGE_WORLD_8
@@ -1407,7 +1387,9 @@ static struct YM2203interface ym2203_interface =
 };
 
 
-/* handler called by the 2203 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 2203 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(2, INPUT_LINE_NMI, irq ? ASSERT_LINE : CLEAR_LINE);
@@ -1732,12 +1714,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( plumppop )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )	/* 64k + bankswitch areas for the first CPU */
 	ROM_LOAD( "a98-09.bin", 0x00000, 0x08000, CRC(107f9e06) SHA1(0aa7f32721c3cab96eccc7c831b9f57877c4e1dc) )
@@ -2023,9 +1999,10 @@ ROM_START( kagekij )
 	ROM_LOAD( "b35-12j.98g", 0x00000, 0x10000, CRC(184409f1) SHA1(711bdd499670e86630ebb6820262b1d8d651c987) )	/* JP ver */
 ROM_END
 
-/* Board ID is M6100309A - program rom has been hacked to say 1992 :/
-    supported because it appears to be a different code revision to the other supported sets
-*/
+/*
+ * Board ID is M6100309A - program rom has been hacked to say 1992 :/
+ *  supported because it appears to be a different code revision to the other supported sets
+ */
 
 ROM_START( kagekia )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )
@@ -2137,14 +2114,14 @@ ROM_START( tnzs )
 	ROM_LOAD( "b53-26.34",  0x00000, 0x10000, CRC(cfd5649c) SHA1(4f6afccd535d39b41661dc3ccd17af125bfac015) )
 
 	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "b53-08.8",	0x00000, 0x20000, CRC(c3519c2a) SHA1(30fe7946fbc95ab6b3ccb6944fb24bf47bf3d743) )	// b53-16
-	ROM_LOAD( "b53-07.7",	0x20000, 0x20000, CRC(2bf199e8) SHA1(4ed73e4f00ae2f5f4028a0ea5ae3cd238863a370) )	// b53-17
-	ROM_LOAD( "b53-06.6",	0x40000, 0x20000, CRC(92f35ed9) SHA1(5fdd8d6ddbb7be9887af3c8dea9ad3b58c4e86f9) )	// b53-18
-	ROM_LOAD( "b53-05.5",	0x60000, 0x20000, CRC(edbb9581) SHA1(539396a01ca0b69455f000d446759b232530b542) )	// b53-19
-	ROM_LOAD( "b53-04.4",	0x80000, 0x20000, CRC(59d2aef6) SHA1(b657b7603c3eb5f169000d38497ebb93f26f7832) )	// b53-22
-	ROM_LOAD( "b53-03.3",	0xa0000, 0x20000, CRC(74acfb9b) SHA1(90b544ed7ede7565660bdd13c94c15c54423cda9) )	// b53-23
-	ROM_LOAD( "b53-02.2",	0xc0000, 0x20000, CRC(095d0dc0) SHA1(ced2937d0594fa00ae344a4e3a3cba23772dc160) )	// b53-20
-	ROM_LOAD( "b53-01.1",	0xe0000, 0x20000, CRC(9800c54d) SHA1(761647177d621ac2cdd8b009876eed35809f3c92) )	// b53-21
+	ROM_LOAD( "b53-08.8",	0x00000, 0x20000, CRC(c3519c2a) SHA1(30fe7946fbc95ab6b3ccb6944fb24bf47bf3d743) )	/* b53-16 */
+	ROM_LOAD( "b53-07.7",	0x20000, 0x20000, CRC(2bf199e8) SHA1(4ed73e4f00ae2f5f4028a0ea5ae3cd238863a370) )	/* b53-17 */
+	ROM_LOAD( "b53-06.6",	0x40000, 0x20000, CRC(92f35ed9) SHA1(5fdd8d6ddbb7be9887af3c8dea9ad3b58c4e86f9) )	/* b53-18 */
+	ROM_LOAD( "b53-05.5",	0x60000, 0x20000, CRC(edbb9581) SHA1(539396a01ca0b69455f000d446759b232530b542) )	/* b53-19 */
+	ROM_LOAD( "b53-04.4",	0x80000, 0x20000, CRC(59d2aef6) SHA1(b657b7603c3eb5f169000d38497ebb93f26f7832) )	/* b53-22 */
+	ROM_LOAD( "b53-03.3",	0xa0000, 0x20000, CRC(74acfb9b) SHA1(90b544ed7ede7565660bdd13c94c15c54423cda9) )	/* b53-23 */
+	ROM_LOAD( "b53-02.2",	0xc0000, 0x20000, CRC(095d0dc0) SHA1(ced2937d0594fa00ae344a4e3a3cba23772dc160) )	/* b53-20 */
+	ROM_LOAD( "b53-01.1",	0xe0000, 0x20000, CRC(9800c54d) SHA1(761647177d621ac2cdd8b009876eed35809f3c92) )	/* b53-21 */
 ROM_END
 
 ROM_START( tnzsj )
@@ -2195,49 +2172,48 @@ ROM_START( tnzso )
 ROM_END
 
 /*
-Kabuki Z
-Taito, 1988
-
-This PCB runs on Taito/Seta hardware and the exact same PCB as The New Zealand Story.
-As such, everything here also applies to The New Zealand Story.
-
-PCB Layout
-----------
-
-M6100356A (on PCB)
-M6100356A (on sticker)
-PO-043A (Seta number; on PCB)
-|---------------------------------------------------|
-|     VOL  HA17408           B50-07.U34  DSWB DSWA  |
-|      4558       YM2203 Z80  62256              Z80|
-|      4558 YM3014                                  |
-|                                                   |
-|                                  B06-13           |
-|                                   (PAL)           |
-|                                                   |
-|                                                   |
-|                               6264       B50-06.U3|
-|J     TESTSW                                       |
-|A                                                  |
-|M                                                  |
-|M                                                  |
-|A                                 B06-101          |
-|                                    (PAL)          |
-|                                                Z80|
-|               X1-001A                             |
-|                                                   |
-|    X1-004                                         |
-|               X1-002A       12MHz                 |
-|                                                   |
-|         B50-01.U46    B50-03.U39                  |
-|   X1-006                         6264             |
-|X1-007        B50-02.U43   B50-04.U35     B50-05.U1|
-|---------------------------------------------------|
-Notes:
-      All Z80 CPU's running at 6.000MHz (12/2)
-      YM2203 running at 3.000Mz (12/4)
-      VSync 60Hz
-*/
+ * Kabuki Z
+ * Taito, 1988
+ *
+ * This PCB runs on Taito/Seta hardware and the exact same PCB as The New Zealand Story.
+ * As such, everything here also applies to The New Zealand Story.
+ *
+ * PCB Layout
+ *
+ * M6100356A (on PCB)
+ * M6100356A (on sticker)
+ * PO-043A (Seta number; on PCB)
+ * |---------------------------------------------------|
+ * |     VOL  HA17408           B50-07.U34  DSWB DSWA  |
+ * |      4558       YM2203 Z80  62256              Z80|
+ * |      4558 YM3014                                  |
+ * |                                                   |
+ * |                                  B06-13           |
+ * |                                   (PAL)           |
+ * |                                                   |
+ * |                                                   |
+ * |                               6264       B50-06.U3|
+ * |J     TESTSW                                       |
+ * |A                                                  |
+ * |M                                                  |
+ * |M                                                  |
+ * |A                                 B06-101          |
+ * |                                    (PAL)          |
+ * |                                                Z80|
+ * |               X1-001A                             |
+ * |                                                   |
+ * |    X1-004                                         |
+ * |               X1-002A       12MHz                 |
+ * |                                                   |
+ * |         B50-01.U46    B50-03.U39                  |
+ * |   X1-006                         6264             |
+ * |X1-007        B50-02.U43   B50-04.U35     B50-05.U1|
+ * |---------------------------------------------------|
+ * Notes:
+ *       All Z80 CPU's running at 6.000MHz (12/2)
+ *       YM2203 running at 3.000Mz (12/4)
+ *       VSync 60Hz
+ */
 
 ROM_START( kabukiz )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )	/* 64k + bankswitch areas for the first CPU */
@@ -2294,7 +2270,7 @@ ROM_START( insectx )
 ROM_END
 
 
-/*  ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT      MONITOR COMPANY    FULLNAME     FLAGS ) */
+/* ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT      MONITOR COMPANY    FULLNAME     FLAGS ) */
 GAME( 1987, plumppop, 0,        drtoppel, plumppop, plumpop,  ROT0,   "Taito Corporation", "Plump Pop (Japan)", 0 )
 GAME( 1992, jpopnics, 0,        jpopnics, jpopnics, 0,        ROT0,   "Nics", "Jumping Pop (Nics, Korean hack of Plump Pop)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1987, extrmatn, 0,        arknoid2, extrmatn, extrmatn, ROT270, "[Taito] World Games", "Extermination (US)", 0 )
@@ -2306,7 +2282,7 @@ GAME( 1987, drtopplu, drtoppel, drtoppel, drtopplu, drtoppel, ROT90,  "Taito Ame
 GAME( 1987, drtopplj, drtoppel, drtoppel, drtopplu, drtoppel, ROT90,  "Taito Corporation", "Dr. Toppel's Tankentai (Japan)", 0 )
 GAME( 1988, kageki,   0,        kageki,   kageki,   kageki,   ROT90,  "Taito America Corporation (Romstar license)", "Kageki (US)", 0 )
 GAME( 1988, kagekij,  kageki,   kageki,   kageki,   kageki,   ROT90,  "Taito Corporation", "Kageki (Japan)", 0 )
-GAME( 1992, kagekia,  kageki,   kageki,   kageki,   kageki,   ROT90,  "Taito Corporation", "Kageki (World?, hack)", 0 ) // date is hacked at least, might also be a Japan set hacked to show english
+GAME( 1992, kagekia,  kageki,   kageki,   kageki,   kageki,   ROT90,  "Taito Corporation", "Kageki (World?, hack)", 0 ) /* date is hacked at least, might also be a Japan set hacked to show english */
 GAME( 1988, chukatai, 0,        tnzs,     chukatai, chukatai, ROT0,   "Taito Corporation Japan", "Chuka Taisen (World)", 0 )
 GAME( 1988, chukatau, chukatai, tnzs,     chukatau, chukatai, ROT0,   "Taito America Corporation", "Chuka Taisen (US)", 0 )
 GAME( 1988, chukataj, chukatai, tnzs,     chukatau, chukatai, ROT0,   "Taito Corporation", "Chuka Taisen (Japan)", 0 )

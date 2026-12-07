@@ -1,30 +1,27 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                          -= Power Instinct =-
-                            (C) 1993 Atlus
-
-                driver by   Luca Elia (l.elia@tin.it)
-
-Set 1
-    CPU:    MC68000, Z80 (for sound)
-    Sound:  2x OKI6295 + 1x YM2203
-Set 2
-    CPU:    MC68000
-    Sound:  OKIM6295
-Set 3
-    CPU:    MC68000, Z80 (for sound)
-    Sound:  2x OKI6295 (Sound code supports an additional YM2203, but it's not fitted)
-
-- Note: To enter test mode press F2 (Test)
-        Use 9 (Service Coin) to change page.
-
-TODO:
-- sprites flip y (not used by the game)
-
-
-***************************************************************************/
+/*
+ *                           -= Power Instinct =-
+ *                             (C) 1993 Atlus
+ *
+ *                 driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Set 1
+ *     CPU:    MC68000, Z80 (for sound)
+ *     Sound:  2x OKI6295 + 1x YM2203
+ * Set 2
+ *     CPU:    MC68000
+ *     Sound:  OKIM6295
+ * Set 3
+ *     CPU:    MC68000, Z80 (for sound)
+ *     Sound:  2x OKI6295 (Sound code supports an additional YM2203, but it's not fitted)
+ *
+ * - Note: To enter test mode press F2 (Test)
+ *         Use 9 (Service Coin) to change page.
+ *
+ * TODO:
+ * - sprites flip y (not used by the game)
+ */
 
 #include "driver.h"
 #include "machine/nmk112.h"
@@ -50,12 +47,6 @@ WRITE16_HANDLER( powerins_vram_1_w );
 VIDEO_START( powerins );
 VIDEO_UPDATE( powerins );
 
-
-/***************************************************************************
-
-                                Memory Maps
-
-***************************************************************************/
 
 static int oki_bank;
 
@@ -88,38 +79,40 @@ static READ8_HANDLER( powerinb_fake_ym2203_r )
 
 
 static ADDRESS_MAP_START( powerins_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	// ROM
-	AM_RANGE(0x100000, 0x100001) AM_READ(input_port_0_word_r		)	// Coins + Start Buttons
-	AM_RANGE(0x100002, 0x100003) AM_READ(input_port_1_word_r		)	// P1 + P2
-	AM_RANGE(0x100008, 0x100009) AM_READ(input_port_2_word_r		)	// DSW 1
-	AM_RANGE(0x10000a, 0x10000b) AM_READ(input_port_3_word_r		)	// DSW 2
-	AM_RANGE(0x10003e, 0x10003f) AM_READ(OKIM6295_status_0_lsb_r	)	// OKI Status (used by powerinsa)
-	AM_RANGE(0x120000, 0x120fff) AM_READ(MRA16_RAM				)	// Palette
-/**/AM_RANGE(0x130000, 0x130007) AM_READ(MRA16_RAM				)	// VRAM 0 Control
-	AM_RANGE(0x140000, 0x143fff) AM_READ(MRA16_RAM				)	// VRAM 0
-	AM_RANGE(0x170000, 0x170fff) AM_READ(MRA16_RAM				)	// VRAM 1
-	AM_RANGE(0x180000, 0x18ffff) AM_READ(MRA16_RAM				)	// RAM + Sprites
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM				)	/* ROM */
+	AM_RANGE(0x100000, 0x100001) AM_READ(input_port_0_word_r		)	/* Coins + Start Buttons */
+	AM_RANGE(0x100002, 0x100003) AM_READ(input_port_1_word_r		)	/* P1 + P2 */
+	AM_RANGE(0x100008, 0x100009) AM_READ(input_port_2_word_r		)	/* DSW 1 */
+	AM_RANGE(0x10000a, 0x10000b) AM_READ(input_port_3_word_r		)	/* DSW 2 */
+	AM_RANGE(0x10003e, 0x10003f) AM_READ(OKIM6295_status_0_lsb_r	)	/* OKI Status (used by powerinsa) */
+	AM_RANGE(0x120000, 0x120fff) AM_READ(MRA16_RAM				)	/* Palette */
+/**/AM_RANGE(0x130000, 0x130007) AM_READ(MRA16_RAM				)	/* VRAM 0 Control */
+	AM_RANGE(0x140000, 0x143fff) AM_READ(MRA16_RAM				)	/* VRAM 0 */
+	AM_RANGE(0x170000, 0x170fff) AM_READ(MRA16_RAM				)	/* VRAM 1 */
+	AM_RANGE(0x180000, 0x18ffff) AM_READ(MRA16_RAM				)	/* RAM + Sprites */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( powerins_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM								)	// ROM
-	AM_RANGE(0x100014, 0x100015) AM_WRITE(powerins_flipscreen_w					)	// Flip Screen
-	AM_RANGE(0x100016, 0x100017) AM_WRITE(MWA16_NOP								)	// ? always 1
-	AM_RANGE(0x100018, 0x100019) AM_WRITE(powerins_tilebank_w						)	// Tiles Banking (VRAM 0)
-	AM_RANGE(0x10001e, 0x10001f) AM_WRITE(powerins_soundlatch_w					)	// Sound Latch
-	AM_RANGE(0x100030, 0x100031) AM_WRITE(powerins_okibank_w						)	// Sound
-	AM_RANGE(0x10003e, 0x10003f) AM_WRITE(OKIM6295_data_0_lsb_w					)	// used by powerinsa
-	AM_RANGE(0x120000, 0x120fff) AM_WRITE(powerins_paletteram16_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x130000, 0x130007) AM_WRITE(MWA16_RAM) AM_BASE(&powerins_vctrl_0			)	// VRAM 0 Control
-	AM_RANGE(0x140000, 0x143fff) AM_WRITE(powerins_vram_0_w) AM_BASE(&powerins_vram_0		)	// VRAM 0
-	AM_RANGE(0x170000, 0x170fff) AM_WRITE(powerins_vram_1_w) AM_BASE(&powerins_vram_1		)	// VRAM 1
-	AM_RANGE(0x171000, 0x171fff) AM_WRITE(powerins_vram_1_w						)	// Mirror of VRAM 1?
-	AM_RANGE(0x180000, 0x18ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16					)	// RAM + Sprites
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM								)	/* ROM */
+	AM_RANGE(0x100014, 0x100015) AM_WRITE(powerins_flipscreen_w					)	/* Flip Screen */
+	AM_RANGE(0x100016, 0x100017) AM_WRITE(MWA16_NOP								)	/* ? always 1 */
+	AM_RANGE(0x100018, 0x100019) AM_WRITE(powerins_tilebank_w						)	/* Tiles Banking (VRAM 0) */
+	AM_RANGE(0x10001e, 0x10001f) AM_WRITE(powerins_soundlatch_w					)	/* Sound Latch */
+	AM_RANGE(0x100030, 0x100031) AM_WRITE(powerins_okibank_w						)	/* Sound */
+	AM_RANGE(0x10003e, 0x10003f) AM_WRITE(OKIM6295_data_0_lsb_w					)	/* used by powerinsa */
+	AM_RANGE(0x120000, 0x120fff) AM_WRITE(powerins_paletteram16_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x130000, 0x130007) AM_WRITE(MWA16_RAM) AM_BASE(&powerins_vctrl_0			)	/* VRAM 0 Control */
+	AM_RANGE(0x140000, 0x143fff) AM_WRITE(powerins_vram_0_w) AM_BASE(&powerins_vram_0		)	/* VRAM 0 */
+	AM_RANGE(0x170000, 0x170fff) AM_WRITE(powerins_vram_1_w) AM_BASE(&powerins_vram_1		)	/* VRAM 1 */
+	AM_RANGE(0x171000, 0x171fff) AM_WRITE(powerins_vram_1_w						)	/* Mirror of VRAM 1? */
+	AM_RANGE(0x180000, 0x18ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16					)	/* RAM + Sprites */
 ADDRESS_MAP_END
 
-/* In powerinsa there is a hidden test mode screen because it's a bootleg
-   without a sound CPU. Set 18ff08 to 4 during test mode that calls the
-   data written to $10001e "sound code". */
+/*
+ * In powerinsa there is a hidden test mode screen because it's a bootleg
+ * without a sound CPU. Set 18ff08 to 4 during test mode that calls the
+ * data written to $10001e "sound code".
+ */
 
 static ADDRESS_MAP_START( readmem_snd, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_READ(MRA8_ROM)
@@ -130,8 +123,10 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( writemem_snd, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xc000, 0xdfff) AM_WRITE(MWA8_RAM)
-//  AM_RANGE(0xe000, 0xe000) AM_WRITE(MWA8_NOP) // ? written only once ?
-//  AM_RANGE(0xe001, 0xe001) AM_WRITE(MWA8_NOP) // ?
+/*
+ * AM_RANGE(0xe000, 0xe000) AM_WRITE(MWA8_NOP) // ? written only once ?
+ * AM_RANGE(0xe001, 0xe001) AM_WRITE(MWA8_NOP) // ?
+ */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( powerins_io_snd, ADDRESS_SPACE_IO, 8 )
@@ -152,14 +147,8 @@ static ADDRESS_MAP_START( powerinb_io_snd, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x90, 0x97) AM_WRITE(NMK112_okibank_w)
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-                                Input Ports
-
-***************************************************************************/
-
 INPUT_PORTS_START( powerins )
-	PORT_START	// IN0 - $100000 - Coins
+	PORT_START	/* IN0 - $100000 - Coins */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2    )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -169,7 +158,7 @@ INPUT_PORTS_START( powerins )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 
-	PORT_START	// IN1 - $100002 - Player 1 & 2
+	PORT_START	/* IN1 - $100002 - Player 1 & 2 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT	 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
@@ -188,7 +177,7 @@ INPUT_PORTS_START( powerins )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
 
-	PORT_START	// IN2 - $100008 - DSW 1
+	PORT_START	/* IN2 - $100008 - DSW 1 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Free_Play ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -214,7 +203,7 @@ INPUT_PORTS_START( powerins )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On )  )
 
-	PORT_START_TAG("DSW2")	// IN3 - $10000a - DSW 2
+	PORT_START_TAG("DSW2")	/* IN3 - $10000a - DSW 2 */
 	PORT_DIPNAME( 0x0001, 0x0001, "Coin Chutes" )
 	PORT_DIPSETTING(      0x0001, "1 Chute" )
 	PORT_DIPSETTING(      0x0000, "2 Chutes" )
@@ -222,15 +211,13 @@ INPUT_PORTS_START( powerins )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 /*
-    In "Join In" mode, a second player can join even if one player has aready
-    begun to play.  Please refer to chart below:
-
-    Join In Mode    Credit          Join In     Game Over
-    -----------------------------------------------------------------------------------------------
-    Join In ON  1C per Player       Anytime     Winner of VS Plays Computer
-    Join In OFF 1C = VS Mode 2 players  Cannot      After win VS Game Over for both players
-
-*/
+ * In "Join In" mode, a second player can join even if one player has aready
+ * begun to play.  Please refer to chart below:
+ *
+ * Join In Mode    Credit          Join In     Game Over
+ * Join In ON  1C per Player       Anytime     Winner of VS Plays Computer
+ * Join In OFF 1C = VS Mode 2 players  Cannot      After win VS Game Over for both players
+ */
 	PORT_DIPNAME( 0x0004, 0x0000, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -260,12 +247,6 @@ INPUT_PORTS_START( powerinj )
 INPUT_PORTS_END
 
 
-
-/***************************************************************************
-
-                                Graphics Layouts
-
-***************************************************************************/
 
 /* 8x8x4 tiles */
 static const gfx_layout layout_8x8x4 =
@@ -312,9 +293,9 @@ static const gfx_layout layout_16x16x4_swap =
 
 static const gfx_decode powerins_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x4,      0x000, 0x20 }, // [0] Tiles
-	{ REGION_GFX2, 0, &layout_8x8x4,        0x200, 0x10 }, // [1] Tiles
-	{ REGION_GFX3, 0, &layout_16x16x4_swap, 0x400, 0x40 }, // [2] Sprites
+	{ REGION_GFX1, 0, &layout_16x16x4,      0x000, 0x20 }, /* [0] Tiles */
+	{ REGION_GFX2, 0, &layout_8x8x4,        0x200, 0x10 }, /* [1] Tiles */
+	{ REGION_GFX3, 0, &layout_16x16x4_swap, 0x400, 0x40 }, /* [2] Sprites */
 	{ -1 }
 };
 
@@ -323,15 +304,9 @@ static const gfx_decode powerins_gfxdecodeinfo[] =
 
 
 
-/***************************************************************************
-
-                                Machine Drivers
-
-***************************************************************************/
-
 MACHINE_RESET( powerins )
 {
-	oki_bank = -1;	// samples bank "unitialised"
+	oki_bank = -1;	/* samples bank "unitialised" */
 }
 
 
@@ -416,73 +391,64 @@ static MACHINE_DRIVER_START( powerinb )
 	MDRV_CPU_MODIFY("sound") /* 6 MHz */
 	/* audio CPU */
 	MDRV_CPU_IO_MAP(powerinb_io_snd,0)
-	MDRV_CPU_PERIODIC_INT(irq0_line_hold, TIME_IN_HZ(120))	// YM2203 rate is at 150??
+	MDRV_CPU_PERIODIC_INT(irq0_line_hold, TIME_IN_HZ(120))	/* YM2203 rate is at 150?? */
 
-	MDRV_SOUND_REMOVE("ym2203")	// Sound code talks to one, but it's not fitted on the board
+	MDRV_SOUND_REMOVE("ym2203")	/* Sound code talks to one, but it's not fitted on the board */
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-                                ROMs Loading
-
-***************************************************************************/
-
 /*
-
-Gouketsuji Ichizoku (Power Instinct Japan)
-Atlus, 1993
-
-PCB Layout
-----------
-
-OS93095 (C) ATLUS 1993 MADE IN JAPAN
-|---------------------------------------------------------------|
-|LA4460  VOL  YM2203 Z80   93095-2  12MHz      AAA64K1P-35(x8)  |
-|4558 YM3014  M6295          6264                               |
-|                  93095-11 |------|          CXK58258BP-35L(x8)|
-|          M6295   93095-10 |NMK112|                            |
-|                  93095-9  |      |                            |
-|   16MHz          93095-8  |------|           |------||------| |
-|    DSW1  DSW2   |------|    22               |NMK009||NMK009| |
-|J                |NMK005|                     |      ||      | |
-|A                |      |                     |------||------| |
-|M                |------|            |------|                  |
-|M                            6116    |NMK008|         93095-19 |
-|A |------|6116               6116    |      |                  |
-|  |NMK111|6116                       |------|         93095-18 |
-|  |      |       |------|                                      |
-|  |------|       |NMK901|    62256    93095-4         93095-17 |
-| 6264            |      |    62256    93095-3J                 |
-| 6264    93095-7 |------|          |------------|     93095-16 |
-||------|                    20     |   68000    |              |
-||NMK111| 93095-6 |---| |---|       |------------|     93095-15 |
-||      |         |NMK| |NMK|                                   |
-||------| 93095-5 |903| |903|                          93095-14 |
-||------|         |---| |---||---| 21                           |
-||NMK111| 93095-1            |NMK|                     93095-13 |
-||      |          6116      |902|    14MHz                     |
-||------|          6116      |---|                     93095-12 |
-|---------------------------------------------------------------|
-Notes:
-      68000 clock - 12.000MHz
-      Z80 clock   - 6.000MHz [12/2]
-      6295 clocks - 4.000MHz [16/4], sample rate = 4000000 / 165
-      YM2203 clock- 1.500MHz [12/8]
-      VSync       - 56Hz
-      HSync       - 15.35kHz
-
-      ROMs -
-            -1, -2   : 27C1001 EPROM
-            -3, -4   : 27C4096 EPROM
-            -5, -6   : 8M 42 pin MASKROM (578200)
-            -7       : 4M 40 pin MASKROM (574200)
-            -8 to -19: 8M 42 pin MASKROM (578200)
-            20       : 82S129 PROM
-            21       : 82S135 PROM
-            22       : 82S123 PROM
-
-*/
+ * Gouketsuji Ichizoku (Power Instinct Japan)
+ * Atlus, 1993
+ *
+ * PCB Layout
+ *
+ * OS93095 (C) ATLUS 1993 MADE IN JAPAN
+ * |---------------------------------------------------------------|
+ * |LA4460  VOL  YM2203 Z80   93095-2  12MHz      AAA64K1P-35(x8)  |
+ * |4558 YM3014  M6295          6264                               |
+ * |                  93095-11 |------|          CXK58258BP-35L(x8)|
+ * |          M6295   93095-10 |NMK112|                            |
+ * |                  93095-9  |      |                            |
+ * |   16MHz          93095-8  |------|           |------||------| |
+ * |    DSW1  DSW2   |------|    22               |NMK009||NMK009| |
+ * |J                |NMK005|                     |      ||      | |
+ * |A                |      |                     |------||------| |
+ * |M                |------|            |------|                  |
+ * |M                            6116    |NMK008|         93095-19 |
+ * |A |------|6116               6116    |      |                  |
+ * |  |NMK111|6116                       |------|         93095-18 |
+ * |  |      |       |------|                                      |
+ * |  |------|       |NMK901|    62256    93095-4         93095-17 |
+ * | 6264            |      |    62256    93095-3J                 |
+ * | 6264    93095-7 |------|          |------------|     93095-16 |
+ * ||------|                    20     |   68000    |              |
+ * ||NMK111| 93095-6 |---| |---|       |------------|     93095-15 |
+ * ||      |         |NMK| |NMK|                                   |
+ * ||------| 93095-5 |903| |903|                          93095-14 |
+ * ||------|         |---| |---||---| 21                           |
+ * ||NMK111| 93095-1            |NMK|                     93095-13 |
+ * ||      |          6116      |902|    14MHz                     |
+ * ||------|          6116      |---|                     93095-12 |
+ * |---------------------------------------------------------------|
+ * Notes:
+ *       68000 clock - 12.000MHz
+ *       Z80 clock   - 6.000MHz [12/2]
+ *       6295 clocks - 4.000MHz [16/4], sample rate = 4000000 / 165
+ *       YM2203 clock- 1.500MHz [12/8]
+ *       VSync       - 56Hz
+ *       HSync       - 15.35kHz
+ *
+ *       ROMs -
+ *             -1, -2   : 27C1001 EPROM
+ *             -3, -4   : 27C4096 EPROM
+ *             -5, -6   : 8M 42 pin MASKROM (578200)
+ *             -7       : 4M 40 pin MASKROM (574200)
+ *             -8 to -19: 8M 42 pin MASKROM (578200)
+ *             20       : 82S129 PROM
+ *             21       : 82S135 PROM
+ *             22       : 82S123 PROM
+ */
 
 ROM_START( powerins )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -564,35 +530,31 @@ ROM_START( powerinsj )
 	ROM_LOAD( "20.u54",       0x000100, 0x0100, CRC(38bd0e2f) SHA1(20d311869642cd96bb831fdf4a458e0d872f03eb) )
 ROM_END
 
-/***************************************************************************
-
-                                Power Instinct
-
-Location     Device       File ID     Checksum
-----------------------------------------------
-             27C240        ROM1         4EA1    [ MAIN PROGRAM ]
-             27C240        ROM2         FE60    [ PROGRAM DATA ]
-             27C010        ROM3         B9F7    [  CHARACTER   ]
-             27C040        ROM4         2780    [  BACKGROUND  ]
-             27C040        ROM5         98E0    [   PCM DATA   ]
-            23C1600        ROM6         D9E9    [  BACKGROUND  ]
-            23C1600        ROM7         8B04    [  MOTION OBJ  ]
-            23C1600        ROM8         54B2    [  MOTION OBJ  ]
-            23C1600        ROM9         C7C8    [  MOTION OBJ  ]
-            23C1600        ROM10        852A    [  MOTION OBJ  ]
-
-Notes:  This archive is of a bootleg version
-
-Brief hardware overview
------------------------
-
-Main processor  -  68000
-                -  TPC1020AFN-084C (CPLD)
-
-Sound processor -  Main processor
-                -  K-665-9249      (M6295)
-
-***************************************************************************/
+/*
+ *                                 Power Instinct
+ *
+ * Location     Device       File ID     Checksum
+ *              27C240        ROM1         4EA1    [ MAIN PROGRAM ]
+ *              27C240        ROM2         FE60    [ PROGRAM DATA ]
+ *              27C010        ROM3         B9F7    [  CHARACTER   ]
+ *              27C040        ROM4         2780    [  BACKGROUND  ]
+ *              27C040        ROM5         98E0    [   PCM DATA   ]
+ *             23C1600        ROM6         D9E9    [  BACKGROUND  ]
+ *             23C1600        ROM7         8B04    [  MOTION OBJ  ]
+ *             23C1600        ROM8         54B2    [  MOTION OBJ  ]
+ *             23C1600        ROM9         C7C8    [  MOTION OBJ  ]
+ *             23C1600        ROM10        852A    [  MOTION OBJ  ]
+ *
+ * Notes:  This archive is of a bootleg version
+ *
+ * Brief hardware overview
+ *
+ * Main processor  -  68000
+ *                 -  TPC1020AFN-084C (CPLD)
+ *
+ * Sound processor -  Main processor
+ *                 -  K-665-9249      (M6295)
+ */
 
 ROM_START( powerinsa )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* 68000 Code */
@@ -617,56 +579,54 @@ ROM_START( powerinsa )
 	ROM_CONTINUE(     0x040000, 0x050000 )
 ROM_END
 
-/***************************************************************************
-
-Power Instinct
-Atlus, 1993
-
-This is a bootleg US version with different sound hardware to the existing bootleg set.
-The PCB is very large and has 2 plug-in daughterboards and many MASK ROMs.
-The addition of the contents of the MASK ROMs would probably equal the contents of presumably
-larger MASK ROMs found on the original PCB....
-
-PCB Layout
-
-|-------------------------------------------------------------|
-|   M6295    4A 5A                             62256  62256   |
-|   M6295    4B 5B                             62256  62256   |
-|            4C 5C                             62256  62256   |
-|            4D 5D                             62256  62256   |
-| Z80        16MHz                             62256  62256   |
-| 1F                                           62256  62256   |
-| 6264       6116                              62256  62256   |
-|            6116                              62256  62256   |
-|J                                                            |
-|A                                                            |
-|M                                                            |
-|M                                                            |
-|A                                    82S123  11G 12G 13G  14G|
-|                                             11I             |
-|                           TPC1020  6116     11J             |
-|DSW1        6116  6N                6116     11K     13K     |
-|DSW2        6116              6264           11L     13L  14M|
-|                      82S147  6264           11O     13O  14N|
-|                                             11P 12P 13P  14P|
-|      2Q    62256                            11Q     13Q     |
-|      2R    62256                                    13R     |
-|      68000                                                  |
-| 12MHz              14.31818MHz                              |
-|-------------------------------------------------------------|
-
-Notes:
-      68000 clock: 12.000MHz
-      Z80 clock  :  6.000MHz
-      M6295 clock:  4.000MHz (both); sample rate = 4000000/165 (both)
-      VSync      :  60Hz
-
-      ROMs 1F and 6N are 1M MASK (MX27C1000), all other ROMs are 4M MASK (MX27C4000).
-      ROMS at 5* are located on a plug-in daughterboard.
-      ROMS at 11*, 12*, 13G, 13P and 14* are located on a plug-in daughterboard.
-      82S123 and 82S147 are PROMs.
-
-***************************************************************************/
+/*
+ * Power Instinct
+ * Atlus, 1993
+ *
+ * This is a bootleg US version with different sound hardware to the existing bootleg set.
+ * The PCB is very large and has 2 plug-in daughterboards and many MASK ROMs.
+ * The addition of the contents of the MASK ROMs would probably equal the contents of presumably
+ * larger MASK ROMs found on the original PCB....
+ *
+ * PCB Layout
+ *
+ * |-------------------------------------------------------------|
+ * |   M6295    4A 5A                             62256  62256   |
+ * |   M6295    4B 5B                             62256  62256   |
+ * |            4C 5C                             62256  62256   |
+ * |            4D 5D                             62256  62256   |
+ * | Z80        16MHz                             62256  62256   |
+ * | 1F                                           62256  62256   |
+ * | 6264       6116                              62256  62256   |
+ * |            6116                              62256  62256   |
+ * |J                                                            |
+ * |A                                                            |
+ * |M                                                            |
+ * |M                                                            |
+ * |A                                    82S123  11G 12G 13G  14G|
+ * |                                             11I             |
+ * |                           TPC1020  6116     11J             |
+ * |DSW1        6116  6N                6116     11K     13K     |
+ * |DSW2        6116              6264           11L     13L  14M|
+ * |                      82S147  6264           11O     13O  14N|
+ * |                                             11P 12P 13P  14P|
+ * |      2Q    62256                            11Q     13Q     |
+ * |      2R    62256                                    13R     |
+ * |      68000                                                  |
+ * | 12MHz              14.31818MHz                              |
+ * |-------------------------------------------------------------|
+ *
+ * Notes:
+ *       68000 clock: 12.000MHz
+ *       Z80 clock  :  6.000MHz
+ *       M6295 clock:  4.000MHz (both); sample rate = 4000000/165 (both)
+ *       VSync      :  60Hz
+ *
+ *       ROMs 1F and 6N are 1M MASK (MX27C1000), all other ROMs are 4M MASK (MX27C4000).
+ *       ROMS at 5* are located on a plug-in daughterboard.
+ *       ROMS at 11*, 12*, 13G, 13P and 14* are located on a plug-in daughterboard.
+ *       82S123 and 82S147 are PROMs.
+ */
 
 ROM_START( powerinsb )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )		/* 68000 Code */

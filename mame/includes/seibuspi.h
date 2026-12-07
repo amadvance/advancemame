@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, hap, Nicola Salmoria
-/***************************************************************************
-
-  Seibu SPI hardware
-
-***************************************************************************/
+/*
+ * Seibu SPI hardware
+ */
 
 /*
-    Differences from MAME:
-
-    The declarations shared by drivers/seibuspi.c, machine/seibuspi.c and
-    vidhrdw/seibuspi.c, from the C backport of mame2003-plus (14e3abc89f)
-    of seibuspi.h, seibuspi_m.h and seibuspi_v.cpp.
-*/
+ * Differences from MAME:
+ *
+ * The declarations shared by drivers/seibuspi.c, machine/seibuspi.c and
+ * vidhrdw/seibuspi.c, from the C backport of mame2003-plus (14e3abc89f)
+ * of seibuspi.h, seibuspi_m.h and seibuspi_v.cpp.
+ */
 
 #ifndef SEIBUSPI_H
 #define SEIBUSPI_H

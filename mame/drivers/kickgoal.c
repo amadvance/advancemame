@@ -1,34 +1,31 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Driver Info
+/*
+ * Driver Info
+ *
+ * Kick Goal (c)1995 TCH
+ * Action Hollywood (c)1995 TCH
+ * Top Driving (c)1995 Proyesel
+ *
+ *  prelim driver by David Haywood
+ *
+ * todo:
+ *
+ * Both games have problems with the Eeprom (settings are not saved)
+ */
 
-
-Kick Goal (c)1995 TCH
-Action Hollywood (c)1995 TCH
-Top Driving (c)1995 Proyesel
-
- prelim driver by David Haywood
-
-
-todo:
-
-Both games have problems with the Eeprom (settings are not saved)
-
-
-*/
-
-/* Notes
-
-68k interrupts
-lev 1 : 0x64 : 0000 0000 - x
-lev 2 : 0x68 : 0000 0000 - x
-lev 3 : 0x6c : 0000 0000 - x
-lev 4 : 0x70 : 0000 0000 - x
-lev 5 : 0x74 : 0000 0000 - x
-lev 6 : 0x78 : 0000 0510 - vblank?
-lev 7 : 0x7c : 0000 0000 - x
-
-*/
+/*
+ * Notes
+ *
+ * 68k interrupts
+ * lev 1 : 0x64 : 0000 0000 - x
+ * lev 2 : 0x68 : 0000 0000 - x
+ * lev 3 : 0x6c : 0000 0000 - x
+ * lev 4 : 0x70 : 0000 0000 - x
+ * lev 5 : 0x74 : 0000 0000 - x
+ * lev 6 : 0x78 : 0000 0510 - vblank?
+ * lev 7 : 0x7c : 0000 0000 - x
+ */
 
 #include "driver.h"
 #include "cpu/pic16c5x/pic16c5x.h"
@@ -143,10 +140,12 @@ WRITE16_HANDLER( actionhw_snd_w )
 
 WRITE16_HANDLER( topdrive_snd_w )
 {
-		// In theory this would be sample banking (it writes a value of 01 on startup)
-		// however all samples addresses in header are sequential, and data after
-		// the last used sample doesn't appear to be sound data anyway.
-		// Furthermore no other values are ever written here
+		/*
+		 * In theory this would be sample banking (it writes a value of 01 on startup)
+		 * however all samples addresses in header are sequential, and data after
+		 * the last used sample doesn't appear to be sound data anyway.
+		 * Furthermore no other values are ever written here
+		 */
 }
 
 
@@ -271,8 +270,6 @@ static WRITE16_HANDLER( kickgoal_eeprom_w )
 }
 
 
-/* Memory Maps *****************************************************************/
-
 static ADDRESS_MAP_START( kickgoal_program_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_ROM
 	AM_RANGE(0x800000, 0x800001) AM_READ(input_port_0_word_r)
@@ -283,10 +280,10 @@ static ADDRESS_MAP_START( kickgoal_program_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xa00000, 0xa03fff) AM_READWRITE(MRA16_RAM, kickgoal_fgram_w) AM_BASE(&kickgoal_fgram) /* FG Layer */
 	AM_RANGE(0xa04000, 0xa07fff) AM_READWRITE(MRA16_RAM, kickgoal_bgram_w) AM_BASE(&kickgoal_bgram) /* Higher BG Layer */
 	AM_RANGE(0xa08000, 0xa0bfff) AM_READWRITE(MRA16_RAM, kickgoal_bg2ram_w) AM_BASE(&kickgoal_bg2ram) /* Lower BG Layer */
-	AM_RANGE(0xa0c000, 0xa0ffff) AM_READWRITE(MRA16_RAM, MWA16_RAM) // more tilemap?
+	AM_RANGE(0xa0c000, 0xa0ffff) AM_READWRITE(MRA16_RAM, MWA16_RAM) /* more tilemap? */
 	AM_RANGE(0xa10000, 0xa1000f) AM_WRITE(MWA16_RAM) AM_BASE(&kickgoal_scrram) /* Scroll Registers */
 	AM_RANGE(0xb00000, 0xb007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size) /* Sprites */
-	AM_RANGE(0xc00000, 0xc007ff) AM_READWRITE(MRA16_RAM, paletteram16_xxxxBBBBGGGGRRRR_word_w) AM_BASE(&paletteram16) /* Palette */ // actionhw reads this
+	AM_RANGE(0xc00000, 0xc007ff) AM_READWRITE(MRA16_RAM, paletteram16_xxxxBBBBGGGGRRRR_word_w) AM_BASE(&paletteram16) /* Palette */ /* actionhw reads this */
 	AM_RANGE(0xff0000, 0xffffff) AM_RAM
 ADDRESS_MAP_END
 
@@ -300,10 +297,10 @@ static ADDRESS_MAP_START( actionhw_program_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xa00000, 0xa03fff) AM_READWRITE(MRA16_RAM, kickgoal_fgram_w) AM_BASE(&kickgoal_fgram) /* FG Layer */
 	AM_RANGE(0xa04000, 0xa07fff) AM_READWRITE(MRA16_RAM, kickgoal_bgram_w) AM_BASE(&kickgoal_bgram) /* Higher BG Layer */
 	AM_RANGE(0xa08000, 0xa0bfff) AM_READWRITE(MRA16_RAM, kickgoal_bg2ram_w) AM_BASE(&kickgoal_bg2ram) /* Lower BG Layer */
-	AM_RANGE(0xa0c000, 0xa0ffff) AM_READWRITE(MRA16_RAM, MWA16_RAM) // more tilemap?
+	AM_RANGE(0xa0c000, 0xa0ffff) AM_READWRITE(MRA16_RAM, MWA16_RAM) /* more tilemap? */
 	AM_RANGE(0xa10000, 0xa1000f) AM_WRITE(MWA16_RAM) AM_BASE(&kickgoal_scrram) /* Scroll Registers */
 	AM_RANGE(0xb00000, 0xb007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size) /* Sprites */
-	AM_RANGE(0xc00000, 0xc007ff) AM_READWRITE(MRA16_RAM, paletteram16_xxxxBBBBGGGGRRRR_word_w) AM_BASE(&paletteram16) /* Palette */ // actionhw reads this
+	AM_RANGE(0xc00000, 0xc007ff) AM_READWRITE(MRA16_RAM, paletteram16_xxxxBBBBGGGGRRRR_word_w) AM_BASE(&paletteram16) /* Palette */ /* actionhw reads this */
 	AM_RANGE(0xff0000, 0xffffff) AM_RAM
 ADDRESS_MAP_END
 
@@ -311,28 +308,26 @@ static ADDRESS_MAP_START( topdrive_program_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_ROM
 	AM_RANGE(0x800000, 0x800001) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x800002, 0x800003) AM_READ(input_port_1_word_r)
-	// map(0x800006, 0x800007) // accessed in service menu, wheel maybe?
+	/* map(0x800006, 0x800007) // accessed in service menu, wheel maybe? */
 	AM_RANGE(0x900000, 0x900005) AM_WRITE(kickgoal_eeprom_w)
 	AM_RANGE(0x900006, 0x900007) AM_READ(kickgoal_eeprom_r)
 	AM_RANGE(0xa00000, 0xa03fff) AM_READWRITE(MRA16_RAM, topdrive_fgram_w) AM_BASE(&topdrive_fgram) /* FG Layer */
 	AM_RANGE(0xa00400, 0xa01fff) AM_RAM
-	AM_RANGE(0xa02000, 0xa03fff) AM_RAM // buffer for scroll regs? or layer configs?
+	AM_RANGE(0xa02000, 0xa03fff) AM_RAM /* buffer for scroll regs? or layer configs? */
 	AM_RANGE(0xa04000, 0xa043ff) AM_READWRITE(MRA16_RAM, topdrive_bgram_w) AM_BASE(&topdrive_bgram) /* Higher BG Layer */
 	AM_RANGE(0xa04400, 0xa07fff) AM_RAM
 	AM_RANGE(0xa08000, 0xa083ff) AM_READWRITE(MRA16_RAM, topdrive_bg2ram_w) AM_BASE(&topdrive_bg2ram) /* Lower BG Layer */
 	AM_RANGE(0xa08400, 0xa0bfff) AM_RAM
-	AM_RANGE(0xa0c000, 0xa0c3ff) AM_RAM // seems to be a buffer for data that gets put at 0xa00000?
+	AM_RANGE(0xa0c000, 0xa0c3ff) AM_RAM /* seems to be a buffer for data that gets put at 0xa00000? */
 	AM_RANGE(0xa0c400, 0xa0ffff) AM_RAM
 	AM_RANGE(0xa10000, 0xa1000f) AM_WRITE(MWA16_RAM) AM_BASE(&topdrive_scrram) /* Scroll Registers */
 	AM_RANGE(0xb00000, 0xb007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size) /* Sprites */
-	AM_RANGE(0xc00000, 0xc007ff) AM_READWRITE(MRA16_RAM, paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16) /* Palette */ // actionhw reads this
-	AM_RANGE(0xe00003, 0xe00003) AM_READWRITE(OKIM6295_status_0_msb_r, OKIM6295_data_0_msb_w) // try msb 
+	AM_RANGE(0xc00000, 0xc007ff) AM_READWRITE(MRA16_RAM, paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16) /* Palette */ /* actionhw reads this */
+	AM_RANGE(0xe00003, 0xe00003) AM_READWRITE(OKIM6295_status_0_msb_r, OKIM6295_data_0_msb_w) /* try msb */
 	AM_RANGE(0xe00004, 0xe00005) AM_WRITE(topdrive_snd_w)
 	AM_RANGE(0xf00000, 0xf2ffff) AM_RAM
 	AM_RANGE(0xff0000, 0xffffff) AM_RAM
 ADDRESS_MAP_END
-
-/***************************** PIC16C57 Memory Map **************************/
 
 	/* $000 - 7FF  PIC16C57 Internal Program ROM. Note: code is 12bits wide */
 	/* $000 - 07F  PIC16C57 Internal Data RAM */
@@ -347,8 +342,6 @@ static ADDRESS_MAP_START( actionhw_io_map, ADDRESS_SPACE_IO, 8 )
 	/* Unknown without the PIC dump */
 ADDRESS_MAP_END
 
-
-/* INPUT ports ***************************************************************/
 
 INPUT_PORTS_START( kickgoal )
 	PORT_START_TAG("IN0")
@@ -429,8 +422,6 @@ INPUT_PORTS_START( topdrive )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
-
-/* GFX Decodes ***************************************************************/
 
 static const gfx_layout fg816_charlayout =
 {
@@ -540,8 +531,6 @@ static const gfx_decode topdrive_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/* MACHINE drivers ***********************************************************/
-
 
 
 static MACHINE_DRIVER_START( kickgoal )
@@ -594,7 +583,7 @@ static MACHINE_DRIVER_START( actionhw )
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	MDRV_NVRAM_HANDLER(kickgoal) // 93C46 really
+	MDRV_NVRAM_HANDLER(kickgoal) /* 93C46 really */
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -623,7 +612,7 @@ static MACHINE_DRIVER_START( topdrive )
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	MDRV_NVRAM_HANDLER(kickgoal) // 93C46 really
+	MDRV_NVRAM_HANDLER(kickgoal) /* 93C46 really */
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -643,8 +632,6 @@ static MACHINE_DRIVER_START( topdrive )
 MACHINE_DRIVER_END
 
 
-
-/* Rom Loading ***************************************************************/
 
 ROM_START( kickgoal )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 68000 code */
@@ -720,8 +707,6 @@ ROM_START( topdrive )
 	ROM_REGION( 0x80000, REGION_SOUND1, 0 )
 	ROM_LOAD( "3-27c040.bin",      0x00000, 0x80000, CRC(2894b89b) SHA1(cf884042edd2fc05e04d21ccd36f5183f9a7ec5c) )
 ROM_END
-
-/* GAME drivers **************************************************************/
 
 DRIVER_INIT( actionhw )
 {

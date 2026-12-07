@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Hard Drivin' video hardware
-
-****************************************************************************/
+/*
+ * Hard Drivin' video hardware
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -12,12 +10,6 @@
 #include "harddriv.h"
 
 
-
-/*************************************
- *
- *  Constants and macros
- *
- *************************************/
 
 #define DISPLAY_SPEEDUPS			0
 
@@ -27,12 +19,6 @@
 #define MASK(n)			(0xff000000UL >> (((n) ^ 1) * 8))
 #endif
 
-
-/*************************************
- *
- *  External definitions
- *
- *************************************/
 
 /* externally accessible */
 UINT8 hdgsp_multisync;
@@ -44,12 +30,6 @@ UINT16 *hdgsp_paletteram_hi;
 size_t hdgsp_vram_size;
 
 
-
-/*************************************
- *
- *  Static globals
- *
- *************************************/
 
 static offs_t vram_mask;
 
@@ -67,12 +47,6 @@ static UINT8 gfx_palettebank;
 static int last_rendered_scanline;
 
 
-
-/*************************************
- *
- *  Start/stop routines
- *
- *************************************/
 
 VIDEO_START( harddriv )
 {
@@ -148,12 +122,6 @@ VIDEO_START( harddriv )
 
 
 
-/*************************************
- *
- *  Shift register access
- *
- *************************************/
-
 void hdgsp_write_to_shiftreg(UINT32 address, UINT16 *shiftreg)
 {
 	/* access to the 1bpp/2bpp area */
@@ -210,12 +178,6 @@ void hdgsp_read_from_shiftreg(UINT32 address, UINT16 *shiftreg)
 
 
 
-/*************************************
- *
- *  TMS34010 update callback
- *
- *************************************/
-
 void hdgsp_display_update(UINT32 offs, int rowbytes, int scanline)
 {
 	if (scanline == 0) scanline--;
@@ -230,12 +192,6 @@ void hdgsp_display_update(UINT32 offs, int rowbytes, int scanline)
 
 
 
-/*************************************
- *
- *  Palette bank updating
- *
- *************************************/
-
 static void update_palette_bank(int newbank)
 {
 	if (gfx_palettebank != newbank)
@@ -246,12 +202,6 @@ static void update_palette_bank(int newbank)
 }
 
 
-
-/*************************************
- *
- *  Video control registers (lo)
- *
- *************************************/
 
 READ16_HANDLER( hdgsp_control_lo_r )
 {
@@ -272,12 +222,6 @@ WRITE16_HANDLER( hdgsp_control_lo_w )
 }
 
 
-
-/*************************************
- *
- *  Video control registers (hi)
- *
- *************************************/
 
 READ16_HANDLER( hdgsp_control_hi_r )
 {
@@ -336,12 +280,6 @@ WRITE16_HANDLER( hdgsp_control_hi_w )
 
 
 
-/*************************************
- *
- *  Video RAM expanders
- *
- *************************************/
-
 READ16_HANDLER( hdgsp_vram_2bpp_r )
 {
 	return 0;
@@ -396,12 +334,6 @@ WRITE16_HANDLER( hdgsp_vram_2bpp_w )
 
 
 
-/*************************************
- *
- *  Palette registers (lo)
- *
- *************************************/
-
 INLINE void gsp_palette_change(int offset)
 {
 	int red = (hdgsp_paletteram_lo[offset] >> 8) & 0xff;
@@ -433,12 +365,6 @@ WRITE16_HANDLER( hdgsp_paletteram_lo_w )
 
 
 
-/*************************************
- *
- *  Palette registers (hi)
- *
- *************************************/
-
 READ16_HANDLER( hdgsp_paletteram_hi_r )
 {
 	/* note that the palette is only accessed via the first 256 entries */
@@ -461,12 +387,6 @@ WRITE16_HANDLER( hdgsp_paletteram_hi_w )
 
 
 
-/*************************************
- *
- *  End of frame routine
- *
- *************************************/
-
 VIDEO_EOF( harddriv )
 {
 	/* reset the display offset */
@@ -474,12 +394,6 @@ VIDEO_EOF( harddriv )
 }
 
 
-
-/*************************************
- *
- *  Core refresh routine
- *
- *************************************/
 
 VIDEO_UPDATE( harddriv )
 {

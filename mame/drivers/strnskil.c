@@ -1,21 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/*****************************************************************************
-
-Strength & Skill (c) 1984 Sun Electronics
-
-    Driver by Uki
-
-    19/Jun/2001 -
-
-*****************************************************************************/
+/*
+ * Strength & Skill (c) 1984 Sun Electronics
+ *
+ *     Driver by Uki
+ *
+ *     19/Jun/2001 -
+ */
 
 #include "driver.h"
 #include "sound/sn76496.h"
 
 static UINT8 *strnskil_sharedram;
-
-/****************************************************************************/
 
 extern WRITE8_HANDLER( strnskil_videoram_w );
 extern WRITE8_HANDLER( strnskil_scroll_x_w );
@@ -43,8 +39,6 @@ READ8_HANDLER( strnskil_d800_r )
 		return 0;
 	return 1;
 }
-
-/****************************************************************************/
 
 /* banbam/pettanp protection simulation: the SUN 8212 MCU is not emulated */
 static UINT8 packet_buffer[2];
@@ -114,8 +108,6 @@ static WRITE8_HANDLER( protection_w )
 	packet_write_pos = (packet_write_pos + 1) & 1;
 }
 
-/****************************************************************************/
-
 static ADDRESS_MAP_START( strnskil_readmem1, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x9fff) AM_READ(MRA8_ROM)
 
@@ -144,7 +136,6 @@ static ADDRESS_MAP_START( strnskil_writemem1, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd809, 0xd809) AM_WRITE(MWA8_NOP) /* coin counter? */
 	AM_RANGE(0xd80a, 0xd80b) AM_WRITE(strnskil_scroll_x_w)
 
-//  AM_RANGE(0xd80c, 0xd80c) AM_WRITE(MWA8_NOP)     /* protection reset? */
 	AM_RANGE(0xd80d, 0xd80d) AM_WRITE(protection_w)	/* protection data write (pettanp) */
 ADDRESS_MAP_END
 
@@ -163,8 +154,6 @@ static ADDRESS_MAP_START( strnskil_writemem2, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd802, 0xd802) AM_WRITE(SN76496_1_w)
 ADDRESS_MAP_END
 
-
-/****************************************************************************/
 
 INPUT_PORTS_START( strnskil )
 	PORT_START  /* dsw1 */
@@ -343,8 +332,6 @@ INPUT_PORTS_START( banbam )
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 )
 INPUT_PORTS_END
 
-/****************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,    /* 8*8 characters */
@@ -415,8 +402,6 @@ static MACHINE_DRIVER_START( strnskil )
 	MDRV_SOUND_ADD(SN76496, 8000000/2)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.75)
 MACHINE_DRIVER_END
-
-/****************************************************************************/
 
 ROM_START( strnskil )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* main CPU */

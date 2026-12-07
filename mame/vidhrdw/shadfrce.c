@@ -12,7 +12,7 @@ static UINT16 *shadfrce_spvideoram_old; /* I *think* the sprites need to be dela
 static void get_shadfrce_fgtile_info(int tile_index)
 {
 
-	/* ---- ----  tttt tttt  ---- ----  pppp TTTT */
+	/* tttt tttt  ---- ----  pppp TTTT */
 	int tileno, colour;
 
 	tileno = (shadfrce_fgvideoram[tile_index *2] & 0x00ff) | ((shadfrce_fgvideoram[tile_index *2+1] & 0x000f) << 8);
@@ -33,7 +33,7 @@ WRITE16_HANDLER( shadfrce_fgvideoram_w )
 static void get_shadfrce_bg0tile_info(int tile_index)
 {
 
-	/* ---- ----  ---- cccc  --TT TTTT TTTT TTTT */
+	/* cccc  --TT TTTT TTTT TTTT */
 	int tileno, colour,fyx;
 
 	tileno = (shadfrce_bg0videoram[tile_index *2+1] & 0x3fff);
@@ -116,19 +116,22 @@ WRITE16_HANDLER ( shadfrce_bg1scrolly_w )
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 
-	/* | ---- ---- hhhf Fe-Y | ---- ---- yyyy yyyy | ---- ---- TTTT TTTT | ---- ---- tttt tttt |
-       | ---- ---- -pCc cccX | ---- ---- xxxx xxxx | ---- ---- ---- ---- | ---- ---- ---- ---- | */
+	/*
+	 * | ---- ---- hhhf Fe-Y | ---- ---- yyyy yyyy | ---- ---- TTTT TTTT | ---- ---- tttt tttt |
+	 * | ---- ---- -pCc cccX | ---- ---- xxxx xxxx | ---- ---- ---- ---- | ---- ---- ---- ---- |
+	 */
 
-	/* h  = height
-       f  = flipx
-       F  = flipy
-       e  = enable
-       Yy = Y Position
-       Tt = Tile No.
-       Xx = X Position
-       Cc = color
-       P = priority
-    */
+	/*
+	 * h  = height
+	 * f  = flipx
+	 * F  = flipy
+	 * e  = enable
+	 * Yy = Y Position
+	 * Tt = Tile No.
+	 * Xx = X Position
+	 * Cc = color
+	 * P = priority
+	 */
 
 	const gfx_element *gfx = Machine->gfx[1];
 	UINT16 *finish = shadfrce_spvideoram_old;
@@ -171,18 +174,6 @@ VIDEO_UPDATE( shadfrce )
 	draw_sprites(bitmap,cliprect);
 
 	tilemap_draw(bitmap,cliprect,shadfrce_fgtilemap, 0,0);
-
-/*
-    ui_popup ("Regs %04x %04x %04x %04x %04x %04x %04x",
-    shadfrce_videoregs[0],
-    shadfrce_videoregs[1],
-    shadfrce_videoregs[2],
-    shadfrce_videoregs[3],
-    shadfrce_videoregs[4],
-    shadfrce_videoregs[5],
-    shadfrce_videoregs[6]);
-*/
-
 }
 
 VIDEO_EOF( shadfrce )

@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Midway X-unit system
-
-    driver by Aaron Giles
-    based on older drivers by Ernesto Corvi, Alex Pasadyn, Zsolt Vasvari
-
-    Games supported:
-        * Revolution X
-
-    Known bugs:
-        * none at this time
-
-**************************************************************************/
+/*
+ * Midway X-unit system
+ *
+ * driver by Aaron Giles
+ * based on older drivers by Ernesto Corvi, Alex Pasadyn, Zsolt Vasvari
+ *
+ * Games supported:
+ *     * Revolution X
+ *
+ * Known bugs:
+ *     * none at this time
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -22,12 +20,6 @@
 #include "midwunit.h"
 
 
-
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x00000000, 0x003fffff) AM_READWRITE(midtunit_vram_data_r, midtunit_vram_data_w)
@@ -49,12 +41,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( revx )
 	PORT_START_TAG("IN0")
@@ -115,7 +101,7 @@ INPUT_PORTS_START( revx )
 	PORT_DIPSETTING(      0x0300, DEF_STR( USA ) )
 	PORT_DIPSETTING(      0x0100, DEF_STR( French ) )
 	PORT_DIPSETTING(      0x0200, DEF_STR( German ) )
-//  PORT_DIPSETTING(      0x0000, DEF_STR( Unused ))
+/* PORT_DIPSETTING(      0x0000, DEF_STR( Unused )) */
 	PORT_DIPNAME( 0x0400, 0x0400, "Bill Validator" )
 	PORT_DIPSETTING(      0x0400, DEF_STR( Off ))
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ))
@@ -162,12 +148,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  34010 configuration
- *
- *************************************/
-
 static struct tms34010_config tms_config =
 {
 	0,								/* halt on reset */
@@ -180,18 +160,12 @@ static struct tms34010_config tms_config =
 
 
 
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
-
 /*
-    visible areas and VBLANK timing based on these video params:
-
-              VERTICAL                   HORIZONTAL
-    revx:     0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
-*/
+ * visible areas and VBLANK timing based on these video params:
+ *
+ *           VERTICAL                   HORIZONTAL
+ * revx:     0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
+ */
 
 static MACHINE_DRIVER_START( midxunit )
 
@@ -219,12 +193,6 @@ static MACHINE_DRIVER_START( midxunit )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( revx )
 	ROM_REGION16_LE( 0x1000000, REGION_SOUND1, ROMREGION_ERASEFF )	/* sound data */
@@ -286,11 +254,5 @@ ROM_START( revx )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1994, revx,   0,         midxunit, revx, revx, ROT0, "Midway",   "Revolution X (Rev. 1.0 6/16/94)", 0 )

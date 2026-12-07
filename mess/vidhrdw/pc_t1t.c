@@ -1,21 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/***************************************************************************
-
-	IBM PC junior
-	Tandy 1000 Graphics Adapter (T1T) section
-
-	Note that in the IBM PC Junior world, the term 'vga' is not the 'vga' that
-	most people think of
-
-***************************************************************************/
+/*
+ * IBM PC junior
+ * Tandy 1000 Graphics Adapter (T1T) section
+ *
+ * Note that in the IBM PC Junior world, the term 'vga' is not the 'vga' that
+ * most people think of
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
 
 #include "includes/crtc6845.h"
-#include "vidhrdw/pc_cga.h" // cga monitor palette
-#include "vidhrdw/pc_aga.h" //europc charset
+#include "vidhrdw/pc_cga.h" /* cga monitor palette */
+#include "vidhrdw/pc_aga.h" /* europc charset */
 #include "vidhrdw/pc_t1t.h"
 #include "mscommon.h"
 
@@ -28,21 +26,9 @@
 #define T1T_LOG(n,m,a)
 #endif
 
-/***************************************************************************
-
-	Static declarations
-
-***************************************************************************/
-
 static PALETTE_INIT( pcjr );
 static VIDEO_START( pc_t1t );
 static pc_video_update_proc pc_t1t_choosevideomode(int *width, int *height, struct crtc6845 *crtc);
-
-/***************************************************************************
-
-	MachineDriver stuff
-
-**************************************************************************/
 
 static unsigned short pcjr_colortable[] =
 {
@@ -68,7 +54,7 @@ static unsigned short pcjr_colortable[] =
 	 0,8, 0,9, 0,10, 0,11, 0,12, 0,13, 0,14, 0,15,
 /* the color sets for 2bpp graphics mode */
      /*0, 2, 4, 6,*/  0,10,12,14,
-     /*0, 3, 5, 7,*/  0,11,13,15, // only 2 sets!?
+     /*0, 3, 5, 7,*/  0,11,13,15, /* only 2 sets!? */
 /* color sets for 4bpp graphics mode */
 	 0,1,2,3, 4,5,6,7, 8,9,0xa,0xb, 0xc,0xd,0xe,0xf
 };
@@ -134,13 +120,9 @@ MACHINE_DRIVER_START( pcvideo_t1000sx )
 	MDRV_GFXDECODE( t1000sx_gfxdecodeinfo )
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-	Methods
-
-***************************************************************************/
-
-/* Initialise the cga palette */
+/**
+ * Initialise the cga palette
+ */
 static PALETTE_INIT( pcjr )
 {
 	int i;
@@ -155,18 +137,19 @@ static struct {
 
 	int full_refresh;
 	
-	// used in tandy1000hx; used in pcjr???
+	/* used in tandy1000hx; used in pcjr??? */
 	struct {
 		UINT8 index;
 		UINT8 data[0x20];
-		/* see vgadoc
-		   0 mode control 1
-		   1 palette mask
-		   2 border color
-		   3 mode control 2
-		   4 reset
-		   0x10-0x1f palette registers 
-		*/
+		/*
+		 * see vgadoc
+		 * 0 mode control 1
+		 * 1 palette mask
+		 * 2 border color
+		 * 3 mode control 2
+		 * 4 reset
+		 * 0x10-0x1f palette registers
+		 */
 	} reg;
 
 	UINT8 bank;
@@ -177,10 +160,11 @@ static struct {
 	UINT8 *displayram;
 } pcjr = { 0 };
 
-/* crtc address line allow only decoding of 8kbyte memory
-   so are in graphics mode 2 or 4 of such banks distinquished
-   by line */
-
+/**
+ * Crtc address line allow only decoding of 8kbyte memory
+ * so are in graphics mode 2 or 4 of such banks distinquished
+ * by line
+ */
 void pc_t1t_reset(void)
 {
 	videoram=NULL;
@@ -188,9 +172,9 @@ void pc_t1t_reset(void)
 }
 
 
-/***************************************************************************
-  Mark all text positions with attribute bit 7 set dirty
- ***************************************************************************/
+/**
+ * Mark all text positions with attribute bit 7 set dirty
+ */
 static void pc_t1t_blink_textcolors(int on)
 {
 	int i, offs, size;
@@ -244,8 +228,8 @@ static VIDEO_START( pc_t1t )
 	return data;
 }
 
-/*
- * 3d8 rW	T1T mode control register (see #P138)
+/**
+ * 3d8 rW   T1T mode control register (see #P138)
  */
 static void pc_t1t_mode_control_w(int data)
 {
@@ -262,8 +246,8 @@ static int pc_t1t_mode_control_r(void)
     return data;
 }
 
-/*
- * 3d9 ?W	color select register on color adapter
+/**
+ * 3d9 ?W   color select register on color adapter
  */
 static void pc_t1t_color_select_w(int data)
 {
@@ -281,20 +265,21 @@ static int pc_t1t_color_select_r(void)
     return data;
 }
 
-/*  Bitfields for T1T status register:
- *  Bit(s)  Description (Table P179)
- *  7-6 not used
- *  5-4 color EGA, color ET4000: diagnose video display feedback, select
- *      from color plane enable
- *  3   in vertical retrace
- *  2   (CGA,color EGA) light pen switch is off
- *      (MCGA,color ET4000) reserved (0)
- *  1   (CGA,color EGA) positive edge from light pen has set trigger
- *      (MCGA,color ET4000) reserved (0)
- *  0   horizontal retrace in progress
- *      =0  do not use memory
- *      =1  memory access without interfering with display
- *      (Genoa SuperEGA) horizontal or vertical retrace
+/**
+ * Bitfields for T1T status register:
+ * Bit(s)  Description (Table P179)
+ * 7-6 not used
+ * 5-4 color EGA, color ET4000: diagnose video display feedback, select
+ *     from color plane enable
+ * 3   in vertical retrace
+ * 2   (CGA,color EGA) light pen switch is off
+ *     (MCGA,color ET4000) reserved (0)
+ * 1   (CGA,color EGA) positive edge from light pen has set trigger
+ *     (MCGA,color ET4000) reserved (0)
+ * 0   horizontal retrace in progress
+ *     =0  do not use memory
+ *     =1  memory access without interfering with display
+ *     (Genoa SuperEGA) horizontal or vertical retrace
  */
 static int pc_t1t_status_r(void)
 {
@@ -303,19 +288,19 @@ static int pc_t1t_status_r(void)
     return data;
 }
 
-/*
- * 3db -W	light pen strobe reset (on any value)
+/**
+ * 3db -W   light pen strobe reset (on any value)
  */
 static void pc_t1t_lightpen_strobe_w(int data)
 {
 	T1T_LOG(1,"T1T_lightpen_strobe_w",("$%02x\n", data));
-//	pc_port[0x3db] = data;
+/* pc_port[0x3db] = data; */
 }
 
 
-/*
- * 3da -W	(mono EGA/mono VGA) feature control register
- *			(see PORT 03DAh-W for details; VGA, see PORT 03CAh-R)
+/**
+ * 3da -W   (mono EGA/mono VGA) feature control register
+ *          (see PORT 03DAh-W for details; VGA, see PORT 03CAh-R)
  */
 static void pc_t1t_vga_index_w(int data)
 {
@@ -390,16 +375,16 @@ static int pc_t1t_vga_data_r(void)
 	return data;
 }
 
-/*
- * 3df RW	display bank, access bank, mode
- * bit 0-2	Identifies the page of main memory being displayed in units of 16K.
- *			0: 0K, 1: 16K...7: 112K. In 32K modes (bits 6-7 = 2) only 0,2,4 and
- *			6 are valid, as the next page will also be used.
- *	   3-5	Identifies the page of main memory that can be read/written at B8000h
- *			in units of 16K. 0: 0K, 1: 16K...7: 112K. In 32K modes (bits 6-7 = 2)
- *			only 0,2,4 and 6 are valid, as the next page will also be used.
- *	   6-7	Display mode. 0: Text, 1: 16K graphics mode (4,5,6,8)
- *			2: 32K graphics mode (9,Ah)
+/**
+ * 3df RW   display bank, access bank, mode
+ * bit 0-2  Identifies the page of main memory being displayed in units of 16K.
+ *          0: 0K, 1: 16K...7: 112K. In 32K modes (bits 6-7 = 2) only 0,2,4 and
+ *          6 are valid, as the next page will also be used.
+ *     3-5  Identifies the page of main memory that can be read/written at B8000h
+ *          in units of 16K. 0: 0K, 1: 16K...7: 112K. In 32K modes (bits 6-7 = 2)
+ *          only 0,2,4 and 6 are valid, as the next page will also be used.
+ *     6-7  Display mode. 0: Text, 1: 16K graphics mode (4,5,6,8)
+ *          2: 32K graphics mode (9,Ah)
  */
 static void pc_t1t_bank_w(int data)
 {
@@ -435,13 +420,10 @@ static int pc_t1t_bank_r(void)
     return data;
 }
 
-/*************************************************************************
- *
- *		T1T
- *		Tandy 1000 / PCjr
- *
- *************************************************************************/
-
+/**
+ * T1T
+ * Tandy 1000 / PCjr
+ */
 WRITE8_HANDLER ( pc_T1T_w )
 {
 	switch( offset )
@@ -521,10 +503,6 @@ WRITE8_HANDLER ( pc_T1T_w )
 	return data;
 }
 
-/***************************************************************************
-  Plot single text character
-***************************************************************************/
-
 static void t1t_plot_char(mame_bitmap *bitmap, const rectangle *r, UINT8 ch, UINT8 attr)
 {
 	int width;
@@ -548,10 +526,9 @@ static void t1t_plot_char(mame_bitmap *bitmap, const rectangle *r, UINT8 ch, UIN
 
 
 
-/***************************************************************************
-  Draw text mode with 40x25 characters (default) with high intensity bg.
-***************************************************************************/
-
+/**
+ * Draw text mode with 40x25 characters (default) with high intensity bg.
+ */
 static void t1t_text_inten(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	int sx, sy;
@@ -600,10 +577,9 @@ static void t1t_text_inten(mame_bitmap *bitmap, struct crtc6845 *crtc)
 
 
 
-/***************************************************************************
-  Draw text mode with 40x25 characters (default) and blinking colors.
-***************************************************************************/
-
+/**
+ * Draw text mode with 40x25 characters (default) and blinking colors.
+ */
 static void t1t_text_blink(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	int sx, sy;
@@ -661,13 +637,12 @@ static void t1t_text_blink(mame_bitmap *bitmap, struct crtc6845 *crtc)
 
 
 
-/***************************************************************************
-  Draw graphics mode with 320x200 pixels (default) with 2 bits/pixel.
-  The cell size is 2x1 (double width pixels, 1 scanline is the real
-  default but up to 32 are possible).
-  Even scanlines are from T1T_base + 0x0000, odd from T1T_base + 0x2000
-***************************************************************************/
-
+/**
+ * Draw graphics mode with 320x200 pixels (default) with 2 bits/pixel.
+ * The cell size is 2x1 (double width pixels, 1 scanline is the real
+ * default but up to 32 are possible).
+ * Even scanlines are from T1T_base + 0x0000, odd from T1T_base + 0x2000
+ */
 static void t1t_gfx_2bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	static const UINT16 palette[] =
@@ -681,11 +656,11 @@ static void t1t_gfx_2bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 
 
 
-/***************************************************************************
-  Draw graphics mode with 640x200 pixels (default).
-  The cell size is 1x1 (1 scanline is the real default)
-  Even scanlines are from T1T_base + 0x0000, odd from T1T_base + 0x2000
-***************************************************************************/
+/**
+ * Draw graphics mode with 640x200 pixels (default).
+ * The cell size is 1x1 (1 scanline is the real default)
+ * Even scanlines are from T1T_base + 0x0000, odd from T1T_base + 0x2000
+ */
 static void t1t_gfx_1bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	int i, sx, sy, sh;
@@ -696,8 +671,8 @@ static void t1t_gfx_1bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 
 	for (sy=0; sy<lines; sy++,offs=(offs+columns)&0x1fff) {
 
-		for (sh=0; sh<height; sh++, offs|=0x2000) { // char line 0 used as a12 line in graphic mode
-			if (!(sh&1)) { // char line 0 used as a12 line in graphic mode
+		for (sh=0; sh<height; sh++, offs|=0x2000) { /* char line 0 used as a12 line in graphic mode */
+			if (!(sh&1)) { /* char line 0 used as a12 line in graphic mode */
 				for (i=offs, sx=0; sx<columns; sx++, i=(i+1)&0x1fff) {
 					if (dirtybuffer[i]) {
 						drawgfx(bitmap, Machine->gfx[2], pcjr.displayram[i], pcjr.color_select&0xf, 0,0,sx*8,sy*height+sh,
@@ -720,24 +695,19 @@ static void t1t_gfx_1bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 
 
 
-/***************************************************************************
-  Draw graphics mode with 160x200 pixels (default) and 4 bits/pixel.
-  The cell size is 4x1 (quadruple width pixels, 1 scanline is the real
-  default but up to 32 are possible).
-  Scanlines (scanline % 4) are from CGA_base + 0x0000,
-  CGA_base + 0x2000
-***************************************************************************/
-
+/**
+ * Draw graphics mode with 160x200 pixels (default) and 4 bits/pixel.
+ * The cell size is 4x1 (quadruple width pixels, 1 scanline is the real
+ * default but up to 32 are possible).
+ * Scanlines (scanline % 4) are from CGA_base + 0x0000,
+ * CGA_base + 0x2000
+ */
 static void t1t_gfx_4bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	pc_render_gfx_4bpp(bitmap, crtc, pcjr.displayram, NULL, 4);
 }
 
 
-
-/***************************************************************************
-  Choose the appropriate video mode
-***************************************************************************/
 
 static pc_video_update_proc pc_t1t_choosevideomode(int *width, int *height, struct crtc6845 *crtc)
 {

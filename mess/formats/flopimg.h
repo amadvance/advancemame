@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	flopimg.h
-
-	Floppy disk image abstraction code
-
-*********************************************************************/
+/*
+ * Floppy disk image abstraction code
+ */
 
 #ifndef FLOPIMG_H
 #define FLOPIMG_H
@@ -15,22 +11,10 @@
 #include "opresolv.h"
 
 
-/***************************************************************************
-
-	Constants
-
-***************************************************************************/
-
 #define FLOPPY_FLAGS_READWRITE		0
 #define FLOPPY_FLAGS_READONLY		1
 
 
-
-/***************************************************************************
-
-	Type definitions
-
-***************************************************************************/
 
 typedef enum
 {
@@ -114,12 +98,6 @@ struct FloppyFormat
 
 #define FLOPPY_IDENTIFY(name)	floperr_t name(floppy_image *floppy, const struct FloppyFormat *format, int *vote)
 #define FLOPPY_CONSTRUCT(name)	floperr_t name(floppy_image *floppy, const struct FloppyFormat *format, option_resolution *params)
-
-/***************************************************************************
-
-	Prototypes
-
-***************************************************************************/
 
 OPTION_GUIDE_EXTERN(floppy_option_guide);
 

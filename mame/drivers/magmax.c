@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/***************************************************************************
-
-MAGMAX
-(c)1985 NihonBussan Co.,Ltd.
-
-Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/11/05 -
-Additional tweaking by Jarek Burczynski
-
-***************************************************************************/
+/*
+ * MAGMAX
+ * (c)1985 NihonBussan Co.,Ltd.
+ *
+ * Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/11/05 -
+ * Additional tweaking by Jarek Burczynski
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -49,7 +47,7 @@ static READ8_HANDLER( magmax_sound_r )
 
 WRITE8_HANDLER( ay8910_portB_0_w )
 {
-	/*bit 0 is input to CLR line of the LS74*/
+	/* bit 0 is input to CLR line of the LS74 */
 	LS74_clr = data & 1;
 	if (LS74_clr == 0)
 		LS74_q = 0;
@@ -80,49 +78,50 @@ WRITE8_HANDLER( ay8910_portA_0_w )
 {
 float percent;
 
-/*There are three AY8910 chips and four(!) separate amplifiers on the board
-* Each of AY channels is hardware mapped in following way:
-* amplifier 0 gain x 1.00 <- AY0 CHA
-* amplifier 1 gain x 1.00 <- AY0 CHB + AY0 CHC + AY1 CHA + AY1 CHB
-* amplifier 2 gain x 4.54 (150K/33K) <- AY1 CHC + AY2 CHA
-* amplifier 3 gain x 4.54 (150K/33K) <- AY2 CHB + AY2 CHC
-*
-* Each of the amps has its own analog cuircit:
-* amp0, amp1 and amp2 are different from each other; amp3 is the same as amp2
-*
-* Outputs of those amps are inputs to post amps, each having own cuircit
-* that is partially controlled by AY #0 port A.
-* PORT A BIT 0 - control postamp 0 (gain x10.0 | gain x 5.00)
-* PORT A BIT 1 - control postamp 1 (gain x4.54 | gain x 2.27)
-* PORT A BIT 2 - control postamp 2 (gain x1.00 | gain x 0.50)
-* PORT A BIT 3 - control postamp 3 (gain x1.00 | gain x 0.50)
-*
-* The "control" means assert/clear input pins on chip called 4066 (it is analog switch)
-* which results in volume gain (exactly 2 times).
-* I use mixer_set_volume() to emulate the effect.
-
-gain summary:
-port A control ON         OFF
-amp0 = *1*10.0=10.0  *1*5.0   = 5.0
-amp1 = *1*4.54=4.54  *1*2.27  = 2.27
-amp2 = *4.54*1=4.54  *4.54*0.5= 2.27
-amp3 = *4.54*1=4.54  *4.54*0.5= 2.27
-*/
+/*
+ * There are three AY8910 chips and four(!) separate amplifiers on the board
+ * * Each of AY channels is hardware mapped in following way:
+ * * amplifier 0 gain x 1.00 <- AY0 CHA
+ * * amplifier 1 gain x 1.00 <- AY0 CHB + AY0 CHC + AY1 CHA + AY1 CHB
+ * * amplifier 2 gain x 4.54 (150K/33K) <- AY1 CHC + AY2 CHA
+ * * amplifier 3 gain x 4.54 (150K/33K) <- AY2 CHB + AY2 CHC
+ *
+ * * Each of the amps has its own analog cuircit:
+ * * amp0, amp1 and amp2 are different from each other; amp3 is the same as amp2
+ *
+ * * Outputs of those amps are inputs to post amps, each having own cuircit
+ * * that is partially controlled by AY #0 port A.
+ * * PORT A BIT 0 - control postamp 0 (gain x10.0 | gain x 5.00)
+ * * PORT A BIT 1 - control postamp 1 (gain x4.54 | gain x 2.27)
+ * * PORT A BIT 2 - control postamp 2 (gain x1.00 | gain x 0.50)
+ * * PORT A BIT 3 - control postamp 3 (gain x1.00 | gain x 0.50)
+ *
+ * * The "control" means assert/clear input pins on chip called 4066 (it is analog switch)
+ * * which results in volume gain (exactly 2 times).
+ * * I use mixer_set_volume() to emulate the effect.
+ *
+ * gain summary:
+ * port A control ON         OFF
+ * amp0 = *1*10.0=10.0  *1*5.0   = 5.0
+ * amp1 = *1*4.54=4.54  *1*2.27  = 2.27
+ * amp2 = *4.54*1=4.54  *4.54*0.5= 2.27
+ * amp3 = *4.54*1=4.54  *4.54*0.5= 2.27
+ */
 
 /*
-bit0 - SOUND Chan#0 name=AY-3-8910 #0 Ch A
-
-bit1 - SOUND Chan#1 name=AY-3-8910 #0 Ch B
-bit1 - SOUND Chan#2 name=AY-3-8910 #0 Ch C
-bit1 - SOUND Chan#3 name=AY-3-8910 #1 Ch A
-bit1 - SOUND Chan#4 name=AY-3-8910 #1 Ch B
-
-bit2 - SOUND Chan#5 name=AY-3-8910 #1 Ch C
-bit2 - SOUND Chan#6 name=AY-3-8910 #2 Ch A
-
-bit3 - SOUND Chan#7 name=AY-3-8910 #2 Ch B
-bit3 - SOUND Chan#8 name=AY-3-8910 #2 Ch C
-*/
+ * bit0 - SOUND Chan#0 name=AY-3-8910 #0 Ch A
+ *
+ * bit1 - SOUND Chan#1 name=AY-3-8910 #0 Ch B
+ * bit1 - SOUND Chan#2 name=AY-3-8910 #0 Ch C
+ * bit1 - SOUND Chan#3 name=AY-3-8910 #1 Ch A
+ * bit1 - SOUND Chan#4 name=AY-3-8910 #1 Ch B
+ *
+ * bit2 - SOUND Chan#5 name=AY-3-8910 #1 Ch C
+ * bit2 - SOUND Chan#6 name=AY-3-8910 #2 Ch A
+ *
+ * bit3 - SOUND Chan#7 name=AY-3-8910 #2 Ch B
+ * bit3 - SOUND Chan#8 name=AY-3-8910 #2 Ch C
+ */
 
 	if (gain_control == (data & 0x0f))
 		return;
@@ -132,7 +131,6 @@ bit3 - SOUND Chan#8 name=AY-3-8910 #2 Ch C
 
 	percent = (gain_control & 1) ? 1.0 : 0.50;
 	sndti_set_output_gain(SOUND_AY8910, 0, 0, percent);
-//fixme:    set_RC_filter(0,10000,100000000,0,10000);   /* 10K, 10000pF = 0.010uF */
 
 	percent = (gain_control & 2) ? 0.45 : 0.23;
 	sndti_set_output_gain(SOUND_AY8910, 0, 1, percent);
@@ -152,13 +150,13 @@ bit3 - SOUND Chan#8 name=AY-3-8910 #2 Ch C
 static WRITE16_HANDLER( magmax_vreg_w )
 {
 	/* VRAM CONTROL REGISTER */
-	/* bit0 - coin counter 1    */
-	/* bit1 - coin counter 2    */
+	/* bit0 - coin counter 1 */
+	/* bit1 - coin counter 2 */
 	/* bit2 - flip screen (INV) */
 	/* bit3 - page bank to be displayed (PG) */
 	/* bit4 - sprite bank LSB (DP0) */
 	/* bit5 - sprite bank MSB (DP1) */
-	/* bit6 - BG display enable (BE)*/
+	/* bit6 - BG display enable (BE) */
 	COMBINE_DATA(&magmax_vreg);
 }
 

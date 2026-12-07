@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega G-80 raster hardware
-
-***************************************************************************/
+/*
+ * Sega G-80 raster hardware
+ */
 
 #include "driver.h"
 #include "segar.h"
@@ -17,27 +15,27 @@ UINT8 *segar_mem_bcolortable;
 
 typedef struct
 {
-	unsigned char dirtychar[256];		// graphics defined in RAM, mark when changed
+	unsigned char dirtychar[256];		/* graphics defined in RAM, mark when changed */
 
-	unsigned char colorRAM[0x40];		// stored in a 93419 (vid board)
-	unsigned char bcolorRAM[0x40];		// stored in a 93419 (background board)
-	unsigned char color_write_enable;	// write-enable the 93419 (vid board)
-	unsigned char flip;					// cocktail flip mode (vid board)
-	unsigned char bflip;				// cocktail flip mode (background board)
+	unsigned char colorRAM[0x40];		/* stored in a 93419 (vid board) */
+	unsigned char bcolorRAM[0x40];		/* stored in a 93419 (background board) */
+	unsigned char color_write_enable;	/* write-enable the 93419 (vid board) */
+	unsigned char flip;					/* cocktail flip mode (vid board) */
+	unsigned char bflip;				/* cocktail flip mode (background board) */
 
-	unsigned char refresh;				// refresh the screen
-	unsigned char brefresh;				// refresh the background
-	unsigned char char_refresh;			// refresh the character graphics
+	unsigned char refresh;				/* refresh the screen */
+	unsigned char brefresh;				/* refresh the background */
+	unsigned char char_refresh;			/* refresh the character graphics */
 
-	unsigned char has_bcolorRAM;		// do we have background color RAM?
-	unsigned char background_enable;	// draw the background?
+	unsigned char has_bcolorRAM;		/* do we have background color RAM? */
+	unsigned char background_enable;	/* draw the background? */
 	unsigned int back_scene;
 	unsigned int back_charset;
 
-	// used for Pig Newton
+	/* used for Pig Newton */
 	unsigned int bcolor_offset;
 
-	// used for Space Odyssey
+	/* used for Space Odyssey */
 	unsigned char backfill;
 	unsigned char fill_background;
 	unsigned int backshift;
@@ -47,16 +45,13 @@ typedef struct
 
 static SEGAR_VID_STRUCT sv;
 
-/***************************************************************************
-
-  The Sega raster games don't have a color PROM.  Instead, it has a color RAM
-  that can be filled with bytes of the form BBGGGRRR.  We'll still build up
-  an initial palette, and set our colortable to point to a different color
-  for each entry in the colortable, which we'll adjust later using
-  palette_set_color.
-
-***************************************************************************/
-
+/**
+ * The Sega raster games don't have a color PROM.  Instead, it has a color RAM
+ * that can be filled with bytes of the form BBGGGRRR.  We'll still build up
+ * an initial palette, and set our colortable to point to a different color
+ * for each entry in the colortable, which we'll adjust later using
+ * palette_set_color.
+ */
 PALETTE_INIT( segar )
 {
 	static unsigned char color_scale[] = {0x00, 0x40, 0x80, 0xC0 };
@@ -65,13 +60,14 @@ PALETTE_INIT( segar )
 	/* Our first color needs to be black (transparent) */
 	palette_set_color(0,0,0,0);
 
-	/* Space Odyssey uses a static palette for the background, so
-       our choice of colors isn't exactly arbitrary.  S.O. uses a
-       6-bit color setup, so we make sure that every 0x40 colors
-       gets a nice 6-bit palette.
-
-       (All of the other G80 games overwrite the default colors on startup)
-    */
+	/*
+	 * Space Odyssey uses a static palette for the background, so
+	 * our choice of colors isn't exactly arbitrary.  S.O. uses a
+	 * 6-bit color setup, so we make sure that every 0x40 colors
+	 * gets a nice 6-bit palette.
+	 *
+	 * (All of the other G80 games overwrite the default colors on startup)
+	 */
 	for (i = 0;i < (Machine->drv->total_colors - 1);i++)
 	{
 		int r = color_scale[((i & 0x30) >> 4)];
@@ -86,11 +82,10 @@ PALETTE_INIT( segar )
 }
 
 
-/***************************************************************************
-The two bit planes are separated in memory.  If either bit plane changes,
-mark the character as modified.
-***************************************************************************/
-
+/**
+ * The two bit planes are separated in memory.  If either bit plane changes,
+ * mark the character as modified.
+ */
 WRITE8_HANDLER( segar_characterram_w )
 {
 	sv.dirtychar[offset / 8] = 1;
@@ -105,15 +100,14 @@ WRITE8_HANDLER( segar_characterram2_w )
 	segar_characterram2[offset] = data;
 }
 
-/***************************************************************************
-The video port is not entirely understood.
-D0 = FLIP
-D1 = Color Write Enable (vid board)
-D2 = ??? (we seem to need a char_refresh when this is set)
-D3 = ??? (looks to be unused on the schems)
-D4-D7 = unused?
-***************************************************************************/
-
+/**
+ * The video port is not entirely understood.
+ * D0 = FLIP
+ * D1 = Color Write Enable (vid board)
+ * D2 = ??? (we seem to need a char_refresh when this is set)
+ * D3 = ??? (looks to be unused on the schems)
+ * D4-D7 = unused?
+ */
 WRITE8_HANDLER( segar_video_port_w )
 {
 	logerror("VPort = %02X\n",data);
@@ -133,10 +127,10 @@ WRITE8_HANDLER( segar_video_port_w )
 		sv.char_refresh=1;
 }
 
-/***************************************************************************
-If a color changes, refresh the entire screen because it's possible that the
-color change affected the transparency (switched either to or from black)
-***************************************************************************/
+/**
+ * If a color changes, refresh the entire screen because it's possible that the
+ * color change affected the transparency (switched either to or from black)
+ */
 WRITE8_HANDLER( segar_colortable_w )
 {
 	static unsigned char red[] = {0x00, 0x24, 0x49, 0x6D, 0x92, 0xB6, 0xDB, 0xFF };
@@ -158,7 +152,7 @@ WRITE8_HANDLER( segar_colortable_w )
 		else
 			Machine->gfx[0]->colortable[offset] = Machine->pens[offset+1];
 
-		// refresh the screen if the color switched to or from black
+		/* refresh the screen if the color switched to or from black */
 		if (sv.colorRAM[offset] != data)
 		{
 			if ((sv.colorRAM[offset] == 0) || (data == 0))
@@ -195,33 +189,30 @@ WRITE8_HANDLER( segar_bcolortable_w )
 		palette_set_color(offset+0x40+1,r,g,b);
 	}
 
-	// Needed to pass the self-tests
+	/* Needed to pass the self-tests */
 	segar_mem_bcolortable[offset] = data;
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_START( segar )
 {
 	if (video_start_generic()!=0)
 		return 1;
 
-	// Init our vid struct, everything defaults to 0
+	/* Init our vid struct, everything defaults to 0 */
 	memset(&sv, 0, sizeof(SEGAR_VID_STRUCT));
 
 	return 0;
 }
 
-/***************************************************************************
-This is the refresh code that is common across all the G80 games.  This
-corresponds to the VIDEO I board.
-***************************************************************************/
+/**
+ * This is the refresh code that is common across all the G80 games.  This
+ * corresponds to the VIDEO I board.
+ */
 static void segar_common_screenrefresh(mame_bitmap *bitmap, int sprite_transparency, int copy_transparency)
 {
 	int offs;
@@ -280,10 +271,9 @@ static void segar_common_screenrefresh(mame_bitmap *bitmap, int sprite_transpare
 }
 
 
-/***************************************************************************
-"Standard" refresh for games without special background boards.
-***************************************************************************/
-
+/**
+ * "Standard" refresh for games without special background boards.
+ */
 VIDEO_UPDATE( segar )
 {
 	if (get_vh_global_attribute_changed())
@@ -293,20 +283,11 @@ VIDEO_UPDATE( segar )
 }
 
 
-/***************************************************************************
- ---------------------------------------------------------------------------
- Space Odyssey Functions
- ---------------------------------------------------------------------------
-***************************************************************************/
-
-/***************************************************************************
-
-Create two background bitmaps for Space Odyssey - one for the horizontal
-scrolls that's 4 times wider than the screen, and one for the vertical
-scrolls that's 4 times taller than the screen.
-
-***************************************************************************/
-
+/**
+ * Create two background bitmaps for Space Odyssey - one for the horizontal
+ * scrolls that's 4 times wider than the screen, and one for the vertical
+ * scrolls that's 4 times taller than the screen.
+ */
 VIDEO_START( spaceod )
 {
 	if (video_start_segar())
@@ -322,12 +303,11 @@ VIDEO_START( spaceod )
 }
 
 
-/***************************************************************************
-This port controls which background to draw for Space Odyssey.  The temp_scene
-and temp_charset are analogous to control lines used to select the background.
-If the background changed, refresh the screen.
-***************************************************************************/
-
+/**
+ * This port controls which background to draw for Space Odyssey.  The temp_scene
+ * and temp_charset are analogous to control lines used to select the background.
+ * If the background changed, refresh the screen.
+ */
 WRITE8_HANDLER( spaceod_back_port_w )
 {
 	unsigned int temp_scene, temp_charset;
@@ -357,13 +337,13 @@ WRITE8_HANDLER( spaceod_back_port_w )
 	sv.fill_background=0;
 }
 
-/***************************************************************************
-This port controls the Space Odyssey background scrolling.  Each write to
-this port scrolls the background by one bit.  Faster speeds are achieved
-by the program writing more often to this port.  Oddly enough, the value
-sent to this port also seems to indicate the speed, but the value itself
-is never checked.
-***************************************************************************/
+/**
+ * This port controls the Space Odyssey background scrolling.  Each write to
+ * this port scrolls the background by one bit.  Faster speeds are achieved
+ * by the program writing more often to this port.  Oddly enough, the value
+ * sent to this port also seems to indicate the speed, but the value itself
+ * is never checked.
+ */
 WRITE8_HANDLER( spaceod_backshift_w )
 {
 	sv.backshift= (sv.backshift + 1) % 0x400;
@@ -371,12 +351,12 @@ WRITE8_HANDLER( spaceod_backshift_w )
 	sv.fill_background=0;
 }
 
-/***************************************************************************
-This port resets the Space Odyssey background to the "top".  This is only
-really important for the Black Hole level, since the only way the program
-can line up the background's Black Hole with knowing when to spin the ship
-is to force the background to restart every time you die.
-***************************************************************************/
+/**
+ * This port resets the Space Odyssey background to the "top".  This is only
+ * really important for the Black Hole level, since the only way the program
+ * can line up the background's Black Hole with knowing when to spin the ship
+ * is to force the background to restart every time you die.
+ */
 WRITE8_HANDLER( spaceod_backshift_clear_w )
 {
 	sv.backshift=0;
@@ -384,17 +364,15 @@ WRITE8_HANDLER( spaceod_backshift_clear_w )
 	sv.fill_background=0;
 }
 
-/***************************************************************************
-Space Odyssey also lets you fill the background with a specific color.
-***************************************************************************/
+/**
+ * Space Odyssey also lets you fill the background with a specific color.
+ */
 WRITE8_HANDLER( spaceod_backfill_w )
 {
 	sv.backfill=data + 0x40 + 1;
 	sv.fill_background=1;
 }
 
-/***************************************************************************
-***************************************************************************/
 WRITE8_HANDLER( spaceod_nobackfill_w )
 {
 	sv.backfill=0;
@@ -402,10 +380,9 @@ WRITE8_HANDLER( spaceod_nobackfill_w )
 }
 
 
-/***************************************************************************
-Special refresh for Space Odyssey, this code refreshes the static background.
-***************************************************************************/
-
+/**
+ * Special refresh for Space Odyssey, this code refreshes the static background.
+ */
 VIDEO_UPDATE( spaceod )
 {
 	int offs;
@@ -418,7 +395,7 @@ VIDEO_UPDATE( spaceod )
 	if (get_vh_global_attribute_changed())
 		sv.refresh = 1;
 
-	// scenes 0,1 are horiz.  scenes 2,3 are vert.
+	/* scenes 0,1 are horiz.  scenes 2,3 are vert. */
 	vert_scene = !(sv.back_scene & 0x02);
 
 	sprite_transparency=TRANSPARENCY_PEN;
@@ -513,12 +490,6 @@ VIDEO_UPDATE( spaceod )
 }
 
 
-/***************************************************************************
- ---------------------------------------------------------------------------
- Monster Bash Functions
- ---------------------------------------------------------------------------
-***************************************************************************/
-
 VIDEO_START( monsterb )
 {
 	if (video_start_segar())
@@ -528,12 +499,11 @@ VIDEO_START( monsterb )
 	return 0;
 }
 
-/***************************************************************************
-This port controls which background to draw for Monster Bash.  The tempscene
-and tempoffset are analogous to control lines used to bank switch the
-background ROMs.  If the background changed, refresh the screen.
-***************************************************************************/
-
+/**
+ * This port controls which background to draw for Monster Bash.  The tempscene
+ * and tempoffset are analogous to control lines used to bank switch the
+ * background ROMs.  If the background changed, refresh the screen.
+ */
 WRITE8_HANDLER( monsterb_back_port_w )
 {
 	unsigned int temp_scene, temp_charset;
@@ -627,10 +597,9 @@ WRITE8_HANDLER( monster2_b9_back_port_w )
 	}
 }
 
-/***************************************************************************
-Special refresh for Monster Bash, this code refreshes the static background.
-***************************************************************************/
-
+/**
+ * Special refresh for Monster Bash, this code refreshes the static background.
+ */
 VIDEO_UPDATE( monsterb )
 {
 	int offs;
@@ -683,16 +652,9 @@ VIDEO_UPDATE( monsterb )
 	segar_common_screenrefresh(bitmap, sprite_transparency, TRANSPARENCY_NONE);
 }
 
-/***************************************************************************
- ---------------------------------------------------------------------------
- Pig Newton Functions
- ---------------------------------------------------------------------------
-***************************************************************************/
-
-/***************************************************************************
-This port seems to control the background colors for Pig Newton.
-***************************************************************************/
-
+/**
+ * This port seems to control the background colors for Pig Newton.
+ */
 WRITE8_HANDLER( pignewt_back_color_w )
 {
 	if (offset == 0)
@@ -705,15 +667,14 @@ WRITE8_HANDLER( pignewt_back_color_w )
 	}
 }
 
-/***************************************************************************
-These ports control which background to draw for Pig Newton.  They might
-also control other video aspects, since without schematics the usage of
-many of the data lines is indeterminate.  Segar_back_scene and segar_backoffset
-are analogous to registers used to control bank-switching of the background
-"videorom" ROMs and the background graphics ROMs, respectively.
-If the background changed, refresh the screen.
-***************************************************************************/
-
+/**
+ * These ports control which background to draw for Pig Newton.  They might
+ * also control other video aspects, since without schematics the usage of
+ * many of the data lines is indeterminate.  Segar_back_scene and segar_backoffset
+ * are analogous to registers used to control bank-switching of the background
+ * "videorom" ROMs and the background graphics ROMs, respectively.
+ * If the background changed, refresh the screen.
+ */
 WRITE8_HANDLER( pignewt_back_ports_w )
 {
 	unsigned int tempscene;
@@ -762,16 +723,6 @@ WRITE8_HANDLER( pignewt_back_ports_w )
 	}
 }
 
-/***************************************************************************
- ---------------------------------------------------------------------------
- Sinbad Mystery Functions
- ---------------------------------------------------------------------------
-***************************************************************************/
-
-/***************************************************************************
-Controls the background image
-***************************************************************************/
-
 WRITE8_HANDLER( sindbadm_back_port_w )
 {
 	unsigned int tempscene;
@@ -802,10 +753,9 @@ WRITE8_HANDLER( sindbadm_back_port_w )
 	}
 }
 
-/***************************************************************************
-Special refresh for Sinbad Mystery, this code refreshes the static background.
-***************************************************************************/
-
+/**
+ * Special refresh for Sinbad Mystery, this code refreshes the static background.
+ */
 VIDEO_UPDATE( sindbadm )
 {
 	int offs;
@@ -845,7 +795,7 @@ VIDEO_UPDATE( sindbadm )
 					sy = 27*8 - sy;
 				}
 
-				// NOTE: Pig Newton has 16 backgrounds, Sinbad Mystery has 32
+				/* NOTE: Pig Newton has 16 backgrounds, Sinbad Mystery has 32 */
 				back_scene = (sv.back_scene & 0x1C) << 10;
 
 				backoffs = (offs & 0x01F) + ((offs & 0x3E0) << 2) + ((sv.back_scene & 0x03) << 5);

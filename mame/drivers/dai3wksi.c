@@ -1,69 +1,56 @@
 // license:BSD-3-Clause
 // copyright-holders:Hau, Derrick Renaud
 /*
-
---------------------------
-Galaxy Force
-PCB: SIV-01-A
-Runaway
-PCB: SIV-01-B
---------------------------
-Dai 3 Wakusei
-(c)1979 Sun Electronics
-
-PCB: SIV-01-B
-TVG_13.6     [8e8b40b1]
-TVG_14.7     [d48cbabe]
-TVG_15.8     [cf44bd60]
-TVG_16.9     [ae723f56]
---------------------------
-Warp 1
-(c)1979 Sun Electronics
-
-PCB: SIV-01-C
-TVG_23.6     [c956b3a8]
-TVG_24.7     [6cca323d]
-TVG_25.8     [5aa6eb1e]
-TVG_26.9     [840c1a75]
---------------------------
-Warp 1
-PCB: SIV-01-C, Taito logo
-
-Z80 @ 2.5MHz
-1KB SRAM (2*MB8114)
-16KB(nibbles) DRAM (4*UPD416C)
-5*SN76477, dai3wksi has 6
---------------------------
-
-TODO:
-- Get rid of those big lookup tables, I see no proms on the PCB so it's hardcoded
-  logic somehow? it's 3bpp colors, not b&w + color overlay.
-  Note: warp1 colors match the ones of dai3wksi according to flyer and game photos.
-  DIP switch for changing cyan to white does not make sense.
-  PCB video of warp1 does not red-blink the 'fuel low' message.
-- runaways colors are wrong (video is available).
-- Two player games are automatically displayed in cocktail mode.
-  Is this by design (a cocktail only romset)?
-- Discrete audio needs adding to replace hardcoded samples
-- Is warp1 sound same as dai3wksi?
-- runaways uses less SN76477, it has different sound and should use different samples
-  (until it's done via netlist).
-- Dips need identifying
-- warp1 service mode is started by booting with coin1 held down,
-  the service switch can still be tested there but otherwise has no function?
-  In warp1bl, it is a service coin input.
-
-*/
+ * Galaxy Force
+ * PCB: SIV-01-A
+ * Runaway
+ * PCB: SIV-01-B
+ * Dai 3 Wakusei
+ * (c)1979 Sun Electronics
+ *
+ * PCB: SIV-01-B
+ * TVG_13.6     [8e8b40b1]
+ * TVG_14.7     [d48cbabe]
+ * TVG_15.8     [cf44bd60]
+ * TVG_16.9     [ae723f56]
+ * Warp 1
+ * (c)1979 Sun Electronics
+ *
+ * PCB: SIV-01-C
+ * TVG_23.6     [c956b3a8]
+ * TVG_24.7     [6cca323d]
+ * TVG_25.8     [5aa6eb1e]
+ * TVG_26.9     [840c1a75]
+ * Warp 1
+ * PCB: SIV-01-C, Taito logo
+ *
+ * Z80 @ 2.5MHz
+ * 1KB SRAM (2*MB8114)
+ * 16KB(nibbles) DRAM (4*UPD416C)
+ * 5*SN76477, dai3wksi has 6
+ *
+ * TODO:
+ * - Get rid of those big lookup tables, I see no proms on the PCB so it's hardcoded
+ *   logic somehow? it's 3bpp colors, not b&w + color overlay.
+ *   Note: warp1 colors match the ones of dai3wksi according to flyer and game photos.
+ *   DIP switch for changing cyan to white does not make sense.
+ *   PCB video of warp1 does not red-blink the 'fuel low' message.
+ * - runaways colors are wrong (video is available).
+ * - Two player games are automatically displayed in cocktail mode.
+ *   Is this by design (a cocktail only romset)?
+ * - Discrete audio needs adding to replace hardcoded samples
+ * - Is warp1 sound same as dai3wksi?
+ * - runaways uses less SN76477, it has different sound and should use different samples
+ *   (until it's done via netlist).
+ * - Dips need identifying
+ * - warp1 service mode is started by booting with coin1 held down,
+ *   the service switch can still be tested there but otherwise has no function?
+ *   In warp1bl, it is a service coin input.
+ */
 
 #include "driver.h"
 #include "sound/samples.h"
 
-
-/*************************************
- *
- *  Video system
- *
- *************************************/
 
 static UINT8 *dai3wksi_videoram;
 static size_t dai3wksi_videoram_size;
@@ -175,12 +162,6 @@ static VIDEO_UPDATE( warp1bl )
 }
 
 
-/*************************************
- *
- *  Audio system
- *
- *************************************/
-
 #define SAMPLE_SOUND1		0
 #define SAMPLE_SOUND2		1
 #define SAMPLE_SOUND3_1		2
@@ -290,13 +271,9 @@ static struct Samplesinterface dai3wksi_samples_interface =
 };
 
 
-/*************************************
- *
- *  Memory handlers
- *
- *************************************/
-
-/* the protection of warp1 echoes the first bit of the audio latch */
+/**
+ * The protection of warp1 echoes the first bit of the audio latch
+ */
 static READ8_HANDLER( warp1_in0_r )
 {
 	UINT8 data = readinputport(0) & ~0x10;
@@ -332,12 +309,6 @@ static ADDRESS_MAP_START( warp1_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_RAM)
 ADDRESS_MAP_END
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( dai3wksi )
 	PORT_START	/* IN0 */
@@ -460,12 +431,6 @@ INPUT_PORTS_START( runaways )
 INPUT_PORTS_END
 
 
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
-
 static MACHINE_DRIVER_START( dai3wksi )
 
 	/* basic machine hardware */
@@ -511,12 +476,6 @@ static MACHINE_DRIVER_START( warp1bl )
 MACHINE_DRIVER_END
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( dai3wksi )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "tvg_13.6",  0x0000, 0x0800, CRC(8e8b40b1) SHA1(25b9223486dd348ea302e8e8f1d47c804a88b142) )
@@ -559,12 +518,6 @@ ROM_START( runaways )
 	ROM_LOAD( "gf12",  0x1000, 0x0800, CRC(10350c4c) SHA1(32a505180d3212eb4c7abbe1459b3a3b6a55fe20) )
 ROM_END
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1979, runaways, 0,     dai3wksi, runaways, 0, ROT270, "Sun Electronics", "Runaway (Sun Electronics, Japan)", GAME_WRONG_COLORS | GAME_IMPERFECT_SOUND )
 

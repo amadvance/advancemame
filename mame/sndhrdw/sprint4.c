@@ -1,18 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Derrick Renaud
-/*************************************************************************
-
-    sndhrdw\sprint4.c
-
-*************************************************************************/
+/*
+ * sndhrdw\sprint4.c
+ */
 #include "driver.h"
 #include "sprint4.h"
 #include "sound/discrete.h"
 
-
-/************************************************************************/
-/* sprint4 Sound System Analog emulation                                */
-/************************************************************************/
 
 const struct discrete_lfsr_desc sprint4_lfsr={
 	DISC_CLK_IS_FREQ,
@@ -41,21 +35,17 @@ const struct discrete_lfsr_desc sprint4_lfsr={
 #define SPRINT4_NOISE       NODE_29
 
 DISCRETE_SOUND_START(sprint4_discrete_interface)
-	/************************************************/
-	/* sprint4 sound system: 5 sources per speaker  */
-	/*                     Relative Volume          */
-	/*    1/2) motor           77.72%               */
-	/*      3) crash          100.00%               */
-	/*    4/5) skid            29.89%               */
-	/* Relative volumes calculated from resitor     */
-	/* network in combiner circuit                  */
+	/* sprint4 sound system: 5 sources per speaker */
+	/* Relative Volume */
+	/* 1/2) motor           77.72% */
+	/* 3) crash          100.00% */
+	/* 4/5) skid            29.89% */
+	/* Relative volumes calculated from resitor */
+	/* network in combiner circuit */
 	/*                                              */
-	/************************************************/
 
-	/************************************************/
-	/* Input register mapping for sprint4           */
-	/************************************************/
-	/*                   NODE                GAIN    OFFSET  INIT */
+	/* Input register mapping for sprint4 */
+	/* NODE                GAIN    OFFSET  INIT */
 	DISCRETE_INPUT_LOGIC(SPRINT4_SKID1_EN)
 	DISCRETE_INPUT_LOGIC(SPRINT4_SKID2_EN)
 	DISCRETE_INPUT_LOGIC(SPRINT4_SKID3_EN)
@@ -67,28 +57,26 @@ DISCRETE_SOUND_START(sprint4_discrete_interface)
 	DISCRETE_INPUTX_DATA(SPRINT4_CRASH_DATA, 1000.0/15.0, 0,  0.0)
 	DISCRETE_INPUT_LOGIC(SPRINT4_ATTRACT_EN)
 
-	/************************************************/
-	/* Motor sound circuit is based on a 556 VCO    */
+	/* Motor sound circuit is based on a 556 VCO */
 	/* with the input frequency set by the MotorSND */
 	/* latch (4 bit). This freqency is then used to */
 	/* driver a modulo 12 counter, with div6, 4 & 3 */
-	/* summed as the output of the circuit.         */
-	/* VCO Output is Sq wave = 27-382Hz             */
-	/*  F1 freq - (Div6)                            */
-	/*  F2 freq = (Div4)                            */
-	/*  F3 freq = (Div3) 33.3% duty, 33.3 deg phase */
-	/* To generate the frequency we take the freq.  */
-	/* diff. and /15 to get all the steps between   */
+	/* summed as the output of the circuit. */
+	/* VCO Output is Sq wave = 27-382Hz */
+	/* F1 freq - (Div6) */
+	/* F2 freq = (Div4) */
+	/* F3 freq = (Div3) 33.3% duty, 33.3 deg phase */
+	/* To generate the frequency we take the freq. */
+	/* diff. and /15 to get all the steps between */
 	/* 0 - 15.  Then add the low frequency and send */
-	/* that value to a squarewave generator.        */
-	/* Also as the frequency changes, it ramps due  */
-	/* to a 2.2uf capacitor on the R-ladder.        */
-	/* Note the VCO freq. is controlled by a 250k   */
+	/* that value to a squarewave generator. */
+	/* Also as the frequency changes, it ramps due */
+	/* to a 2.2uf capacitor on the R-ladder. */
+	/* Note the VCO freq. is controlled by a 250k */
 	/* pot.  The freq. used here is for the pot set */
-	/* to 125k.  The low freq is allways the same.  */
-	/* This adjusts the high end.                   */
-	/* 0k = 214Hz.   250k = 4416Hz                  */
-	/************************************************/
+	/* to 125k.  The low freq is allways the same. */
+	/* This adjusts the high end. */
+	/* 0k = 214Hz.   250k = 4416Hz */
 	DISCRETE_RCFILTER(NODE_40, 1, SPRINT4_MOTOR1_DATA, 123000, 2.2e-6)
 	DISCRETE_ADJUSTMENT(NODE_41, 1, (214.0-27.0)/12/15, (4416.0-27.0)/12/15, DISC_LOGADJ, 5)
 	DISCRETE_MULTIPLY(NODE_42, 1, NODE_40, NODE_41)
@@ -107,9 +95,7 @@ DISCRETE_SOUND_START(sprint4_discrete_interface)
 
 	DISCRETE_ADDER3(SPRINT4_MOTORSND1, SPRINT4_ATTRACT_EN, NODE_45, NODE_48, NODE_51)
 
-	/******************/
 	/* motor sound #2 */
-	/******************/
 	DISCRETE_RCFILTER(NODE_60, 1, SPRINT4_MOTOR2_DATA, 123000, 2.2e-6)
 	DISCRETE_ADJUSTMENT(NODE_61, 1, (214.0-27.0)/12/15, (4416.0-27.0)/12/15, DISC_LOGADJ, 6)
 	DISCRETE_MULTIPLY(NODE_62, 1, NODE_60, NODE_61)
@@ -128,9 +114,7 @@ DISCRETE_SOUND_START(sprint4_discrete_interface)
 
 	DISCRETE_ADDER3(SPRINT4_MOTORSND2, SPRINT4_ATTRACT_EN, NODE_65, NODE_68, NODE_71)
 
-	/******************/
 	/* motor sound #3 */
-	/******************/
 	DISCRETE_RCFILTER(NODE_80, 1, SPRINT4_MOTOR3_DATA, 123000, 2.2e-6)
 	DISCRETE_ADJUSTMENT(NODE_81, 1, (214.0-27.0)/12/15, (4416.0-27.0)/12/15, DISC_LOGADJ, 7)
 	DISCRETE_MULTIPLY(NODE_82, 1, NODE_80, NODE_81)
@@ -149,9 +133,7 @@ DISCRETE_SOUND_START(sprint4_discrete_interface)
 
 	DISCRETE_ADDER3(SPRINT4_MOTORSND3, SPRINT4_ATTRACT_EN, NODE_85, NODE_88, NODE_91)
 
-	/******************/
 	/* motor sound #4 */
-	/******************/
 	DISCRETE_RCFILTER(NODE_100, 1, SPRINT4_MOTOR4_DATA, 123000, 2.2e-6)
 	DISCRETE_ADJUSTMENT(NODE_101, 1, (214.0-27.0)/12/15, (4416.0-27.0)/12/15, DISC_LOGADJ, 8)
 	DISCRETE_MULTIPLY(NODE_102, 1, NODE_100, NODE_101)
@@ -170,33 +152,29 @@ DISCRETE_SOUND_START(sprint4_discrete_interface)
 
 	DISCRETE_ADDER3(SPRINT4_MOTORSND4, SPRINT4_ATTRACT_EN, NODE_105, NODE_108, NODE_111)
 
-	/************************************************/
-	/* Crash circuit is built around a noise        */
-	/* generator built from 2 shift registers that  */
-	/* are clocked by the 2V signal.                */
-	/* 2V = HSYNC/4                                 */
-	/*    = 15750/4                                 */
-	/* Output is binary weighted with 4 bits of     */
-	/* crash volume.                                */
-	/************************************************/
+	/* Crash circuit is built around a noise */
+	/* generator built from 2 shift registers that */
+	/* are clocked by the 2V signal. */
+	/* 2V = HSYNC/4 */
+	/* = 15750/4 */
+	/* Output is binary weighted with 4 bits of */
+	/* crash volume. */
 	DISCRETE_LFSR_NOISE(SPRINT4_NOISE, SPRINT4_ATTRACT_EN, SPRINT4_ATTRACT_EN, 15750.0/4, 1.0, 0, 0, &sprint4_lfsr)
 
 	DISCRETE_MULTIPLY(NODE_120, 1, SPRINT4_NOISE, SPRINT4_CRASH_DATA)
 	DISCRETE_RCFILTER(SPRINT4_CRASHSND, 1, NODE_120, 545, 1e-7)
 
-	/************************************************/
-	/* Skid circuit takes the noise output from     */
-	/* the crash circuit and applies +ve feedback   */
-	/* to cause oscillation. There is also an RC    */
+	/* Skid circuit takes the noise output from */
+	/* the crash circuit and applies +ve feedback */
+	/* to cause oscillation. There is also an RC */
 	/* filter on the input to the feedback circuit. */
-	/* RC is 1K & 10uF                              */
+	/* RC is 1K & 10uF */
 	/* Feedback cct is modelled by using the RC out */
-	/* as the frequency input on a VCO,             */
-	/* breadboarded freq range as:                  */
-	/*  0 = 940Hz, 34% duty                         */
-	/*  1 = 630Hz, 29% duty                         */
-	/*  the duty variance is so small we ignore it  */
-	/************************************************/
+	/* as the frequency input on a VCO, */
+	/* breadboarded freq range as: */
+	/* 0 = 940Hz, 34% duty */
+	/* 1 = 630Hz, 29% duty */
+	/* the duty variance is so small we ignore it */
 	DISCRETE_INVERT(NODE_130, SPRINT4_NOISE)
 	DISCRETE_MULTADD(NODE_131, 1, NODE_130, 940.0-630.0, ((940.0-630.0)/2)+630.0)
 	DISCRETE_RCFILTER(NODE_132, 1, NODE_131, 1000, 1e-5)
@@ -206,11 +184,9 @@ DISCRETE_SOUND_START(sprint4_discrete_interface)
 	DISCRETE_ONOFF(SPRINT4_SKIDSND3, SPRINT4_SKID3_EN, NODE_133)
 	DISCRETE_ONOFF(SPRINT4_SKIDSND4, SPRINT4_SKID4_EN, NODE_133)
 
-	/************************************************/
-	/* Combine 5 sound sources.per speaker          */
-	/* Add some final gain to get to a good sound   */
-	/* level.                                       */
-	/************************************************/
+	/* Combine 5 sound sources.per speaker */
+	/* Add some final gain to get to a good sound */
+	/* level. */
 	DISCRETE_ADDER3(NODE_140, 1, SPRINT4_MOTORSND1, SPRINT4_CRASHSND, SPRINT4_SKIDSND1)
 	DISCRETE_ADDER3(NODE_141, 1, NODE_140, SPRINT4_MOTORSND2, SPRINT4_SKIDSND2)
 

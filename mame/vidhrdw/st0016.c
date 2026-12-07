@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Tomasz Slanina, David Haywood
-/************************************
-      Seta custom ST-0016 chip
-    driver by Tomasz Slanina
-************************************/
+/*
+ *   Seta custom ST-0016 chip
+ * driver by Tomasz Slanina
+ */
 
 #include "driver.h"
 #include "st0016.h"
@@ -39,10 +39,10 @@ static const gfx_layout charlayout =
 WRITE8_HANDLER(st0016_sprite_bank_w)
 {
 /*
-    76543210
-        xxxx - spriteram  bank1
-    xxxx     - spriteram  bank2
-*/
+ * 76543210
+ *     xxxx - spriteram  bank1
+ * xxxx     - spriteram  bank2
+ */
 	st0016_spr_bank=data&ST0016_SPR_BANK_MASK;
 	st0016_spr2_bank=(data>>4)&ST0016_SPR_BANK_MASK;
 }
@@ -50,19 +50,19 @@ WRITE8_HANDLER(st0016_sprite_bank_w)
 WRITE8_HANDLER(st0016_palette_bank_w)
 {
 /*
-    76543210
-          xx - palram  bank
-    xxxxxx   - unknown/unused
-*/
+ * 76543210
+ *       xx - palram  bank
+ * xxxxxx   - unknown/unused
+ */
 	st0016_pal_bank=data&ST0016_PAL_BANK_MASK;
 }
 
 WRITE8_HANDLER(st0016_character_bank_w)
 {
 /*
-    fedcba9876543210
-    xxxxxxxxxxxxxxxx - character (bank )
-*/
+ * fedcba9876543210
+ * xxxxxxxxxxxxxxxx - character (bank )
+ */
 
 	if(offset&1)
 		st0016_char_bank=(st0016_char_bank&0xff)|(data<<8);
@@ -129,22 +129,20 @@ WRITE8_HANDLER(st0016_character_ram_w)
 READ8_HANDLER(st0016_vregs_r)
 {
 /*
-        $0, $1 = max scanline(including vblank)/timer? ($3e7)
-
-        $8-$40 = bg tilemaps  (8 bytes each) :
-                   0 - ? = usually 0/20/ba*
-                   1 - 0 = disabled , !zero = address of tilemap in spriteram /$1000  (for example: 3 -> tilemap at $3000 )
-                   2 - ? = usually ff/1f/af*
-                   3 - priority ? = 0 - under sprites , $ff - over sprites \
-                   4 - ? = $7f/$ff
-                   5 - ? = $29/$20 (29 when tilemap must be drawn over sprites . maybe this is real priority ?)
-                   6 - ? = 0
-                   7 - ? =$20/$10/$12*
-
-
-        $40-$60 = scroll registers , X.w, Y.w
-
-*/
+ * $0, $1 = max scanline(including vblank)/timer? ($3e7)
+ *
+ * $8-$40 = bg tilemaps  (8 bytes each) :
+ *            0 - ? = usually 0/20/ba*
+ *            1 - 0 = disabled , !zero = address of tilemap in spriteram /$1000  (for example: 3 -> tilemap at $3000 )
+ *            2 - ? = usually ff/1f/af*
+ *            3 - priority ? = 0 - under sprites , $ff - over sprites \
+ *            4 - ? = $7f/$ff
+ *            5 - ? = $29/$20 (29 when tilemap must be drawn over sprites . maybe this is real priority ?)
+ *            6 - ? = 0
+ *            7 - ? =$20/$10/$12*
+ *
+ * $40-$60 = scroll registers , X.w, Y.w
+ */
 
 	switch (offset)
 	{
@@ -169,27 +167,25 @@ READ8_HANDLER(st0016_dma_r)
 WRITE8_HANDLER(st0016_vregs_w)
 {
 	/*
-
-       I/O ports:
-
-        $a0 \
-        $a1 - source address >> 1
-        $a2 /
-
-        $a3 \
-        $a4 - destination address >> 1  (inside character ram)
-        $a5 /
-
-        $a6 \
-        &a7 - (length inbytes - 1 ) >> 1
-
-        $a8 - 76543210
-              ??faaaaa
-
-              a - most sign. bits of length
-              f - DMA start latch
-
-    */
+	 * I/O ports:
+	 *
+	 *  $a0 \
+	 *  $a1 - source address >> 1
+	 *  $a2 /
+	 *
+	 *  $a3 \
+	 *  $a4 - destination address >> 1  (inside character ram)
+	 *  $a5 /
+	 *
+	 *  $a6 \
+	 *  &a7 - (length inbytes - 1 ) >> 1
+	 *
+	 *  $a8 - 76543210
+	 *        ??faaaaa
+	 *
+	 *        a - most sign. bits of length
+	 *        f - DMA start latch
+	 */
 
 	st0016_vregs[offset]=data;
 	if(offset==0xa8 && (data&0x20))
@@ -220,47 +216,46 @@ WRITE8_HANDLER(st0016_vregs_w)
 static void drawsprites( mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	/*
-    object ram :
-
-     each entry is 8 bytes:
-
-       76543210 (bit)
-     0 llllllll
-     1 ---1SSSl
-     2 oooooooo
-     3 fooooooo
-     4 xxxxxxxx
-     5 ------xx
-     6 yyyyyyyy
-     7 ------yy
-
-       1 - always(?) set
-       S - scroll index ? (ports $40-$60, X(word),Y(word) )
-       l - sublist length (8 byte entries -1)
-       o - sublist offset (*8 to get real offset)
-       f - end of list  flag
-       x,y - sprite coords
-
-     sublist format (8 bytes/entry):
-
-       76543210
-     0 cccccccc
-     1 cccccccc
-     2 --kkkkkk
-     3 QW------
-     4 xxxxxxxx
-     5 -B---XXx
-     6 yyyyyyyy
-     7 -----YYy
-
-      c - character code
-      k - palette
-      QW - flips
-      x,y - coords
-      XX,YY - size (1<<size)
-      B - merge pixel data with prevoius one (8bpp mode - neratte: seta logo and title screen)
-
-    */
+	 * object ram :
+	 *
+	 *  each entry is 8 bytes:
+	 *
+	 *    76543210 (bit)
+	 *  0 llllllll
+	 *  1 ---1SSSl
+	 *  2 oooooooo
+	 *  3 fooooooo
+	 *  4 xxxxxxxx
+	 *  5 ------xx
+	 *  6 yyyyyyyy
+	 *  7 ------yy
+	 *
+	 *    1 - always(?) set
+	 *    S - scroll index ? (ports $40-$60, X(word),Y(word) )
+	 *    l - sublist length (8 byte entries -1)
+	 *    o - sublist offset (*8 to get real offset)
+	 *    f - end of list  flag
+	 *    x,y - sprite coords
+	 *
+	 *  sublist format (8 bytes/entry):
+	 *
+	 *    76543210
+	 *  0 cccccccc
+	 *  1 cccccccc
+	 *  2 --kkkkkk
+	 *  3 QW------
+	 *  4 xxxxxxxx
+	 *  5 -B---XXx
+	 *  6 yyyyyyyy
+	 *  7 -----YYy
+	 *
+	 *   c - character code
+	 *   k - palette
+	 *   QW - flips
+	 *   x,y - coords
+	 *   XX,YY - size (1<<size)
+	 *   B - merge pixel data with prevoius one (8bpp mode - neratte: seta logo and title screen)
+	 */
 
 	int i,j,lx,ly,x,y,code,offset,length,sx,sy,color,flipx,flipy,scrollx,scrolly,plx,ply;
 
@@ -275,19 +270,19 @@ static void drawsprites( mame_bitmap *bitmap, const rectangle *cliprect)
 
 	if(!ISMACS)
 	{
-	  	if (x & 0x200) x-= 0x400; //sign
+	  	if (x & 0x200) x-= 0x400; /* sign */
   		if (y & 0x200) y-= 0x400;
 
-  		if (scrollx & 0x200) scrollx-= 0x400; //sign
+  		if (scrollx & 0x200) scrollx-= 0x400; /* sign */
   		if (scrolly & 0x200) scrolly-= 0x400;
   	}
 
   	if(ISMACS1)
 	{
-	  	if (x & 0x200) x-= 0x400; //sign
-  		if (y & 0x200) y-= 0x2b0;//0x400;
+	  	if (x & 0x200) x-= 0x400; /* sign */
+  		if (y & 0x200) y-= 0x2b0; /* 0x400; */
 
-  		if (scrollx & 0x200) scrollx-= 0x400; //sign
+  		if (scrollx & 0x200) scrollx-= 0x400; /* sign */
   		if (scrolly & 0x200) scrolly-= 0x400;
   	}
 
@@ -320,7 +315,7 @@ static void drawsprites( mame_bitmap *bitmap, const rectangle *cliprect)
 
 				if(ISMACS && !(ISMACS1))
 				{
-					if (sy & 0x100) sy-= 0x200; //yuka & yujan
+					if (sy & 0x100) sy-= 0x200; /* yuka & yujan */
 				}
 
 				if(ISMACS)
@@ -376,7 +371,7 @@ static void drawsprites( mame_bitmap *bitmap, const rectangle *cliprect)
 									if (!flipx) { drawxpos = xpos+xloop; } else { drawxpos = (xpos+8-1)-xloop; }
 
 									if (drawxpos > cliprect->max_x)
-										drawxpos -= 512; // wrap around
+										drawxpos -= 512; /* wrap around */
 
 									if ((drawxpos >= cliprect->min_x) && (drawxpos <= cliprect->max_x) && (drawypos >= cliprect->min_y) && (drawypos <= cliprect->max_y) )
 									{
@@ -388,7 +383,7 @@ static void drawsprites( mame_bitmap *bitmap, const rectangle *cliprect)
 										{
 											if(ISMACS2)
 											{
-												if(pixdata )//|| destline[drawxpos]==UNUSED_PEN)
+												if(pixdata ) /* || destline[drawxpos]==UNUSED_PEN) */
 												{
 													destline[drawxpos] = pixdata + (color*16);
 												}
@@ -468,19 +463,19 @@ VIDEO_START( st0016 )
 
 	switch(st0016_game&0x3f)
 	{
-		case 0: //renju kizoku
+		case 0: /* renju kizoku */
 			set_visible_area(0, 40*8-1, 0, 30*8-1);
 			spr_dx=0;
 			spr_dy=0;
 		break;
 
-		case 1: //neratte chu!
+		case 1: /* neratte chu! */
 			set_visible_area(8,41*8-1,0,30*8-1);
 			spr_dx=0;
 			spr_dy=8;
 		break;
 
-		case 4: //mayjinsen 1&2
+		case 4: /* mayjinsen 1&2 */
 			set_visible_area(0,32*8-1,0,28*8-1);
 		break;
 
@@ -507,7 +502,7 @@ VIDEO_START( st0016 )
 static void drawbgmap(mame_bitmap *bitmap,const rectangle *cliprect, int priority)
 {
 	int j;
-	//for(j=0x40-8;j>=0;j-=8)
+	/* for(j=0x40-8;j>=0;j-=8) */
 	for(j=0;j<0x40;j+=8)
 	{
 		if(st0016_vregs[j+1] && ((priority && (st0016_vregs[j+3]==0xff))||((!priority)&&(st0016_vregs[j+3]!=0xff))))
@@ -540,7 +535,7 @@ static void drawbgmap(mame_bitmap *bitmap,const rectangle *cliprect, int priorit
 							const gfx_element *gfx = Machine->gfx[0];
 							UINT8 *srcgfx;
 							int gfxoffs;
-							ypos = y*8+spr_dy;//+((st0016_vregs[j+2]==0xaf)?0x50:0);//hack for mayjinsen title screen
+							ypos = y*8+spr_dy; /* +((st0016_vregs[j+2]==0xaf)?0x50:0);//hack for mayjinsen title screen */
 							xpos = x*8+spr_dx;
 							gfxoffs = 0;
 							srcgfx= gfx->gfxdata+(64*code);
@@ -561,7 +556,7 @@ static void drawbgmap(mame_bitmap *bitmap,const rectangle *cliprect, int priorit
 									if (!flipx) { drawxpos = xpos+xloop; } else { drawxpos = (xpos+8-1)-xloop; }
 
 									if (drawxpos > cliprect->max_x)
-										drawxpos -= 512; // wrap around
+										drawxpos -= 512; /* wrap around */
 
 									if ((drawxpos >= cliprect->min_x) && (drawxpos <= cliprect->max_x) && (drawypos >= cliprect->min_y) && (drawypos <= cliprect->max_y) )
 									{
@@ -573,7 +568,7 @@ static void drawbgmap(mame_bitmap *bitmap,const rectangle *cliprect, int priorit
 
 											if(ISMACS2)
 											{
-												if(pixdata)// || destline[drawxpos]==UNUSED_PEN)
+												if(pixdata) /* || destline[drawxpos]==UNUSED_PEN) */
 												{
 													destline[drawxpos] = pixdata + (color*16);
 												}
@@ -627,7 +622,7 @@ VIDEO_UPDATE( st0016 )
 
 	if(ISMACS1)
 	{
-		if(!(readinputportbytag("SYS1")&1))	//fake coins - MACS2 system
+		if(!(readinputportbytag("SYS1")&1))	/* fake coins - MACS2 system */
 		{
 			macs_ram2[0]++;
 		}

@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*************************************************************************
+/*
+ *     Portable Signetics 2650 cpu emulation
  *
- *      Portable Signetics 2650 cpu emulation
+ *     Written by Juergen Buchmueller for use with MAME
  *
- *      Written by Juergen Buchmueller for use with MAME
- *
- *  Version 1.2
- *  - changed to clock cycle counts from machine cycles
- *  - replaced cycle table with inline code (M_RET conditional case)
- *  - removed wrong distinct add/sub CC and OVF handling
- *  - cosmetics, readability
- *
- *************************************************************************/
+ * Version 1.2
+ * - changed to clock cycle counts from machine cycles
+ * - replaced cycle table with inline code (M_RET conditional case)
+ * - removed wrong distinct add/sub CC and OVF handling
+ * - cosmetics, readability
+ */
 
 #include "debugger.h"
 #include "s2650.h"
@@ -167,17 +165,11 @@ static void s2650_set_sense(int state);
 		}														\
 	}
 
-/***************************************************************
- *
- * set condition code (zero,plus,minus) from result
- ***************************************************************/
+/* set condition code (zero,plus,minus) from result */
 #define SET_CC(result)                                          \
 	S.psl = (S.psl & ~CC) | ccc[result]
 
-/***************************************************************
- *
- * set condition code (zero,plus,minus) and overflow
- ***************************************************************/
+/* set condition code (zero,plus,minus) and overflow */
 #define SET_CC_OVF(result,value)                                \
 	S.psl = (S.psl & ~(OVF+CC)) |								\
 		ccc[result + ( ( (result^value) << 1) & 256 )]
@@ -185,10 +177,10 @@ static void s2650_set_sense(int state);
 #define SET_CC_OVF_ADD(result,value1,value2) SET_CC_OVF(result,value1)
 #define SET_CC_OVF_SUB(result,value1,value2) SET_CC_OVF(result,value1)
 
-/***************************************************************
+/**
  * ROP
  * read next opcode
- ***************************************************************/
+ */
 INLINE UINT8 ROP(void)
 {
 	UINT8 result = cpu_readop(S.page + S.iar);
@@ -196,10 +188,10 @@ INLINE UINT8 ROP(void)
 	return result;
 }
 
-/***************************************************************
+/**
  * ARG
  * read next opcode argument
- ***************************************************************/
+ */
 INLINE UINT8 ARG(void)
 {
 	UINT8 result = cpu_readop_arg(S.page + S.iar);
@@ -207,16 +199,16 @@ INLINE UINT8 ARG(void)
 	return result;
 }
 
-/***************************************************************
+/*
  * RDMEM
  * read memory byte from addr
- ***************************************************************/
+ */
 #define RDMEM(addr) program_read_byte_8(addr)
 
-/***************************************************************
+/*
  * handy table to build PC relative offsets
  * from HR (holding register)
- ***************************************************************/
+ */
 static	int 	S2650_relative[0x100] =
 {
 	  0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15,
@@ -237,10 +229,10 @@ static	int 	S2650_relative[0x100] =
 	-16,-15,-14,-13,-12,-11,-10, -9, -8, -7, -6, -5, -4, -3, -2, -1,
 };
 
-/***************************************************************
+/*
  * _REL_EA
  * build effective address with relative addressing
- ***************************************************************/
+ */
 #define _REL_EA(page)											\
 {																\
 	UINT8 hr = ARG();	/* get 'holding register' */            \
@@ -256,10 +248,10 @@ static	int 	S2650_relative[0x100] =
 	}															\
 }
 
-/***************************************************************
+/*
  * _REL_ZERO
  * build effective address with zero relative addressing
- ***************************************************************/
+ */
 #define _REL_ZERO(page)											\
 {																\
 	UINT8 hr = ARG();	/* get 'holding register' */            \
@@ -275,10 +267,10 @@ static	int 	S2650_relative[0x100] =
 	}															\
 }
 
-/***************************************************************
+/*
  * _ABS_EA
  * build effective address with absolute addressing
- ***************************************************************/
+ */
 #define _ABS_EA()												\
 {																\
 	UINT8 hr, dr;												\
@@ -317,10 +309,10 @@ static	int 	S2650_relative[0x100] =
 	}															\
 }
 
-/***************************************************************
+/*
  * _BRA_EA
  * build effective address with absolute addressing (branch)
- ***************************************************************/
+ */
 #define _BRA_EA()												\
 {																\
 	UINT8 hr, dr;												\
@@ -339,11 +331,11 @@ static	int 	S2650_relative[0x100] =
 	}															\
 }
 
-/***************************************************************
+/*
  * SWAP_REGS
  * Swap registers r1-r3 with r4-r6 (the second set)
  * This is done everytime the RS bit in PSL changes
- ***************************************************************/
+ */
 #define SWAP_REGS												\
 {																\
 	UINT8 tmp;													\
@@ -358,10 +350,10 @@ static	int 	S2650_relative[0x100] =
 	S.reg[6] = tmp; 											\
 }
 
-/***************************************************************
+/*
  * M_BRR
  * Branch relative if cond is true
- ***************************************************************/
+ */
 #define M_BRR(cond) 											\
 {																\
 	if (cond)													\
@@ -373,10 +365,10 @@ static	int 	S2650_relative[0x100] =
 	} else S.iar = (S.iar + 1) & PMSK;							\
 }
 
-/***************************************************************
+/*
  * M_ZBRR
  * Branch relative to page zero
- ***************************************************************/
+ */
 #define M_ZBRR()												\
 {																\
 	REL_ZERO( 0 );												\
@@ -385,10 +377,10 @@ static	int 	S2650_relative[0x100] =
 	change_pc(S.ea);											\
 }
 
-/***************************************************************
+/*
  * M_BRA
  * Branch absolute if cond is true
- ***************************************************************/
+ */
 #define M_BRA(cond) 											\
 {																\
 	if( cond )													\
@@ -400,10 +392,10 @@ static	int 	S2650_relative[0x100] =
 	} else S.iar = (S.iar + 2) & PMSK;							\
 }
 
-/***************************************************************
+/*
  * M_BXA
  * Branch indexed absolute (EA + R3)
- ***************************************************************/
+ */
 #define M_BXA() 												\
 {																\
 	BRA_EA();													\
@@ -413,10 +405,10 @@ static	int 	S2650_relative[0x100] =
 	change_pc(S.ea);											\
 }
 
-/***************************************************************
+/*
  * M_BSR
  * Branch to subroutine relative if cond is true
- ***************************************************************/
+ */
 #define M_BSR(cond) 											\
 {																\
 	if( cond )													\
@@ -430,10 +422,10 @@ static	int 	S2650_relative[0x100] =
 	} else	S.iar = (S.iar + 1) & PMSK; 						\
 }
 
-/***************************************************************
+/*
  * M_ZBSR
  * Branch to subroutine relative to page zero
- ***************************************************************/
+ */
 #define M_ZBSR()												\
 {																\
 	REL_ZERO(0); 											    \
@@ -444,10 +436,10 @@ static	int 	S2650_relative[0x100] =
 	change_pc(S.ea);											\
 }
 
-/***************************************************************
+/*
  * M_BSA
  * Branch to subroutine absolute
- ***************************************************************/
+ */
 #define M_BSA(cond) 											\
 {																\
 	if( cond )													\
@@ -461,10 +453,10 @@ static	int 	S2650_relative[0x100] =
 	} else S.iar = (S.iar + 2) & PMSK;							\
 }
 
-/***************************************************************
+/*
  * M_BSXA
  * Branch to subroutine indexed absolute (EA + R3)
- ***************************************************************/
+ */
 #define M_BSXA()												\
 {																\
 	BRA_EA();													\
@@ -476,10 +468,10 @@ static	int 	S2650_relative[0x100] =
 	change_pc(S.ea);											\
 }
 
-/***************************************************************
+/*
  * M_RET
  * Return from subroutine if cond is true
- ***************************************************************/
+ */
 #define M_RET(cond) 											\
 {																\
 	if( cond )													\
@@ -493,12 +485,12 @@ static	int 	S2650_relative[0x100] =
 	}															\
 }
 
-/***************************************************************
+/*
  * M_RETE
  * Return from subroutine if cond is true
  * and enable interrupts; afterwards check IRQ line
  * state and eventually take next interrupt
- ***************************************************************/
+ */
 #define M_RETE(cond)											\
 {																\
 	if( cond )													\
@@ -513,58 +505,58 @@ static	int 	S2650_relative[0x100] =
 	}															\
 }
 
-/***************************************************************
+/*
  * M_LOD
  * Load destination with source register
- ***************************************************************/
+ */
 #define M_LOD(dest,source)										\
 {																\
 	dest = source;												\
 	SET_CC(dest);												\
 }
 
-/***************************************************************
+/*
  * M_STR
  * Store source register to memory addr (CC unchanged)
- ***************************************************************/
+ */
 #define M_STR(address,source)									\
 	program_write_byte_8(address, source)
 
-/***************************************************************
+/*
  * M_AND
  * Logical and destination with source
- ***************************************************************/
+ */
 #define M_AND(dest,source)										\
 {																\
 	dest &= source; 											\
 	SET_CC(dest);												\
 }
 
-/***************************************************************
+/*
  * M_IOR
  * Logical inclusive or destination with source
- ***************************************************************/
+ */
 #define M_IOR(dest,source)										\
 {																\
 	dest |= source; 											\
 	SET_CC(dest);												\
 }
 
-/***************************************************************
+/*
  * M_EOR
  * Logical exclusive or destination with source
- ***************************************************************/
+ */
 #define M_EOR(dest,source)										\
 {																\
 	dest ^= source; 											\
 	SET_CC(dest);												\
 }
 
-/***************************************************************
+/*
  * M_ADD
  * Add source to destination
  * Add with carry if WC flag of PSL is set
- ***************************************************************/
+ */
 #define M_ADD(dest,source)										\
 {																\
 	UINT8 before = dest;										\
@@ -577,11 +569,11 @@ static	int 	S2650_relative[0x100] =
 	SET_CC_OVF_ADD(dest,before,source);							\
 }
 
-/***************************************************************
+/*
  * M_SUB
  * Subtract source from destination
  * Subtract with borrow if WC flag of PSL is set
- ***************************************************************/
+ */
 #define M_SUB(dest,source)										\
 {																\
 	UINT8 before = dest;										\
@@ -594,11 +586,11 @@ static	int 	S2650_relative[0x100] =
 	SET_CC_OVF_SUB(dest,before,source);							\
 }
 
-/***************************************************************
+/*
  * M_COM
  * Compare register against value. If COM of PSL is set,
  * use unsigned, else signed comparison
- ***************************************************************/
+ */
 #define M_COM(reg,val)											\
 {																\
 	int d;														\
@@ -610,21 +602,21 @@ static	int 	S2650_relative[0x100] =
 	if( d > 0 ) S.psl |= 0x40;									\
 }
 
-/***************************************************************
+/*
  * M_DAR
  * Decimal adjust register
- ***************************************************************/
+ */
 #define M_DAR(dest)												\
 {																\
 	if ((S.psl & C) == 0) dest += 0xA0;							\
 	if ((S.psl & IDC) == 0) dest = (dest & 0xF0) | ((dest + 0x0A) & 0x0F);\
 }
 
-/***************************************************************
+/*
  * M_RRL
  * Rotate register left; If WC of PSL is set, rotate
  * through carry, else rotate circular
- ***************************************************************/
+ */
 #define M_RRL(dest) 											\
 {																\
 	UINT8 before = dest;										\
@@ -642,11 +634,11 @@ static	int 	S2650_relative[0x100] =
 	SET_CC_OVF(dest,before);									\
 }
 
-/***************************************************************
+/*
  * M_RRR
  * Rotate register right; If WC of PSL is set, rotate
  * through carry, else rotate circular
- ***************************************************************/
+ */
 #define M_RRR(dest) 											\
 {																\
 	UINT8 before = dest;										\
@@ -660,31 +652,31 @@ static	int 	S2650_relative[0x100] =
 	SET_CC_OVF(dest,before);									\
 }
 
-/***************************************************************
+/*
  * M_SPSU
  * Store processor status upper (PSU) to register R0
  * Checks for External Sense IO port
- ***************************************************************/
+ */
 #define M_SPSU()												\
 {																\
 	R0 = ((S.psu & ~PSU34) | (io_read_byte_8(S2650_SENSE_PORT) & SI)); \
 	SET_CC(R0); 												\
 }
 
-/***************************************************************
+/*
  * M_SPSL
  * Store processor status lower (PSL) to register R0
- ***************************************************************/
+ */
 #define M_SPSL()												\
 {																\
 	R0 = S.psl; 												\
 	SET_CC(R0); 												\
 }
 
-/***************************************************************
+/*
  * M_CPSU
  * Clear processor status upper (PSU), selective
- ***************************************************************/
+ */
 #define M_CPSU()												\
 {																\
 	UINT8 cpsu = ARG(); 										\
@@ -692,10 +684,10 @@ static	int 	S2650_relative[0x100] =
 	CHECK_IRQ_LINE; 											\
 }
 
-/***************************************************************
+/*
  * M_CPSL
  * Clear processor status lower (PSL), selective
- ***************************************************************/
+ */
 #define M_CPSL()												\
 {																\
 	UINT8 cpsl = ARG(); 										\
@@ -706,21 +698,21 @@ static	int 	S2650_relative[0x100] =
 	CHECK_IRQ_LINE; 											\
 }
 
-/***************************************************************
+/*
  * M_PPSU
  * Preset processor status upper (PSU), selective
  * Unused bits 3 and 4 can't be set
- ***************************************************************/
+ */
 #define M_PPSU()												\
 {																\
 	UINT8 ppsu = (ARG() & ~PSU34) & ~SI;						\
 	S.psu = S.psu | ppsu;										\
 }
 
-/***************************************************************
+/*
  * M_PPSL
  * Preset processor status lower (PSL), selective
- ***************************************************************/
+ */
 #define M_PPSL()												\
 {																\
 	UINT8 ppsl = ARG(); 										\
@@ -730,10 +722,10 @@ static	int 	S2650_relative[0x100] =
 	S.psl = S.psl | ppsl;										\
 }
 
-/***************************************************************
+/*
  * M_TPSU
  * Test processor status upper (PSU)
- ***************************************************************/
+ */
 #define M_TPSU()												\
 {																\
 	UINT8 tpsu = ARG(); 										\
@@ -743,10 +735,10 @@ static	int 	S2650_relative[0x100] =
 		S.psl |= 0x80;											\
 }
 
-/***************************************************************
+/*
  * M_TPSL
  * Test processor status lower (PSL)
- ***************************************************************/
+ */
 #define M_TPSL()												\
 {																\
 	UINT8 tpsl = ARG(); 										\
@@ -756,10 +748,10 @@ static	int 	S2650_relative[0x100] =
 		S.psl &= ~CC;											\
 }
 
-/***************************************************************
+/*
  * M_TMI
  * Test under mask immediate
- ***************************************************************/
+ */
 #define M_TMI(value)											\
 {																\
 	UINT8 tmi = ARG();											\
@@ -1496,15 +1488,11 @@ static offs_t s2650_dasm(char *buffer, offs_t pc)
 }
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void s2650_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:				set_irq_line(0, info->i);				break;
 		case CPUINFO_INT_INPUT_STATE + 1:				set_irq_line(1, info->i);				break;
 
@@ -1531,15 +1519,11 @@ static void s2650_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void s2650_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:
 				info->i = sizeof(S);
 				break;
@@ -1650,7 +1634,7 @@ void s2650_get_info(UINT32 state, union cpuinfo *info)
 				info->i = s2650_get_flag();
 				break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:
 				info->setinfo = s2650_set_info;
 				break;
@@ -1688,7 +1672,7 @@ void s2650_get_info(UINT32 state, union cpuinfo *info)
 				info->p = s2650_win_layout;
 				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:
 				strcpy(info->s = cpuintrf_temp_str(), "S2650");
 				break;

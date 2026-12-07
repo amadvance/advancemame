@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Sprint 8 video emulation
-
-***************************************************************************/
+/*
+ * Atari Sprint 8 video emulation
+ */
 
 #include "driver.h"
 

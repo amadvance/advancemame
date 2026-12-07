@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "res_net.h"
@@ -35,25 +31,23 @@ WRITE8_HANDLER( bagman_colorram_w )
 	}
 }
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Bagman has two 32 bytes palette PROMs, connected to the RGB output this
-  way:
-
-  bit 7 -- 220 ohm resistor  -- \
-        -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- BLUE
-
-        -- 220 ohm resistor  -- \
-        -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- GREEN
-        -- 1  kohm resistor  -- /
-
-        -- 220 ohm resistor  -- \
-        -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- RED
-  bit 0 -- 1  kohm resistor  -- /
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Bagman has two 32 bytes palette PROMs, connected to the RGB output this
+ * way:
+ *
+ * bit 7 -- 220 ohm resistor  -- \
+ *       -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- BLUE
+ *
+ *       -- 220 ohm resistor  -- \
+ *       -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- GREEN
+ *       -- 1  kohm resistor  -- /
+ *
+ *       -- 220 ohm resistor  -- \
+ *       -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- RED
+ * bit 0 -- 1  kohm resistor  -- /
+ */
 PALETTE_INIT( bagman )
 {
 	int i;
@@ -154,13 +148,11 @@ static void bagman_draw_sprites( mame_bitmap *bitmap )
 	}
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( bagman )
 {
 	if (*bagman_video_enable == 0)

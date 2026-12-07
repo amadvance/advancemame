@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-  2151intf.c
-
-  Support interface YM2151(OPM)
-
-***************************************************************************/
+/*
+ * Support interface YM2151(OPM)
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -210,10 +206,6 @@ WRITE16_HANDLER( YM2151_data_port_2_lsb_w )
 }
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void ym2151_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -227,15 +219,15 @@ void ym2151_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ym2151_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ym2151_start;				break;
 		case SNDINFO_PTR_STOP:							info->stop = ym2151_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = ym2151_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "YM2151";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha FM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

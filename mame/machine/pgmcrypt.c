@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, ElSemi
-/* IGS PGM System Encryptions */
+/*
+ * IGS PGM System Encryptions
+ */
 
 #include "driver.h"
 
@@ -667,7 +669,7 @@ static const UINT8 py2k2_tab[256] = {
 	0x19, 0xc6, 0x75, 0xe8, 0x6c, 0x54, 0x7e, 0x63, 0xdd, 0xae, 0x07, 0x5a, 0xb7, 0x00, 0xb5, 0x5e
 };
 
-void pgm_py2k2_decrypt(void) // and ddpdoj/ddpdojbl
+void pgm_py2k2_decrypt(void) /* and ddpdoj/ddpdojbl */
 {
 	int i;
 	UINT16 *src = (UINT16 *) (memory_region(REGION_CPU1)+0x100000);
@@ -726,7 +728,7 @@ void pgm_ket_decrypt(void)
 
 		if ((i & 0x040480) != 0x000080) x ^= 0x0001;
 		if ((i & 0x004008) == 0x004008) x ^= 0x0002;
-		if ((i & 0x080030) == 0x000010) x ^= 0x0004; // due to address starting at 0 and not 100000/2!
+		if ((i & 0x080030) == 0x000010) x ^= 0x0004; /* due to address starting at 0 and not 100000/2! */
 		if ((i & 0x000042) != 0x000042) x ^= 0x0008;
 		if ((i & 0x008100) == 0x008000) x ^= 0x0010;
 		if ((i & 0x002004) != 0x000004) x ^= 0x0020;
@@ -771,7 +773,7 @@ void pgm_espgal_decrypt(void)
 		UINT16 x = src[i];
 
 		if ((i & 0x040480) != 0x000080) x ^= 0x0001;
-		if ((i & 0x084008) == 0x084008) x ^= 0x0002; // correct?
+		if ((i & 0x084008) == 0x084008) x ^= 0x0002; /* correct? */
 		if ((i & 0x000030) == 0x000010) x ^= 0x0004;
 		if ((i & 0x000042) != 0x000042) x ^= 0x0008;
 		if ((i & 0x048100) == 0x048000) x ^= 0x0010;

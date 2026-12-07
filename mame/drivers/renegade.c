@@ -1,105 +1,103 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino, Carlos A. Lozano, Rob Rosenbrock
-/***************************************************************************
-
-Renegade
-(c)1986 Taito
-
-Nekketsu Kouha Kunio Kun
-(c)1986 Technos Japan
-
-Nekketsu Kouha Kunio Kun (bootleg)
-
-driver by Phil Stroffolino, Carlos A. Lozano, Rob Rosenbrock
-
-to enter test mode, hold down P1+P2 and press reset
-
-NMI is used to refresh the sprites
-IRQ is used to handle coin inputs
-
-Known issues:
-- coin counter isn't working properly (interrupt related?)
-
-Memory Map (Preliminary):
-
-Working RAM
-  $24       used to mirror bankswitch state
-  $25       coin trigger state
-  $26       #credits (decimal)
-  $27 -  $28    partial credits
-  $2C -  $2D    sprite refresh trigger (used by NMI)
-  $31       live/demo (if live, player controls are read from input ports)
-  $32       indicates 2 player (alternating) game, or 1 player game
-  $33       active player
-  $37       stage number
-  $38       stage state (for stages with more than one part)
-  $40       game status flags; 0x80 indicates time over, 0x40 indicates player dead
- $220       player health
- $222 -  $223   stage timer
- $48a -  $48b   horizontal scroll buffer
- $511 -  $690   sprite RAM buffer
- $693       num pending sound commands
- $694 -  $698   sound command queue
-
-$1002       #lives
-$1014 - $1015   stage timer - separated digits
-$1017 - $1019   stage timer: (ticks,seconds,minutes)
-$101a       timer for palette animation
-$1020 - $1048   high score table
-$10e5 - $10ff   68705 data buffer
-
-Video RAM
-$1800 - $1bff   text layer, characters
-$1c00 - $1fff   text layer, character attributes
-$2000 - $217f   MIX RAM (96 sprites)
-$2800 - $2bff   BACK LOW MAP RAM (background tiles)
-$2C00 - $2fff   BACK HIGH MAP RAM (background attributes)
-$3000 - $30ff   COLOR RG RAM
-$3100 - $31ff   COLOR B RAM
-
-Registers
-$3800w  scroll(0ff)
-$3801w  scroll(300)
-$3802w  sound command
-$3803w  screen flip (0=flip; 1=noflip)
-
-$3804w  send data to 68705
-$3804r  receive data from 68705
-
-$3805w  bankswitch
-$3806w  watchdog?
-$3807w  coin counter
-
-$3800r  'player1'
-    xx      start buttons
-      xx    fire buttons
-        xxxx    joystick state
-
-$3801r  'player2'
-    xx      coin inputs
-      xx    fire buttons
-        xxxx    joystick state
-
-$3802r  'DIP2'
-    x       unused?
-     x      vblank
-      x     0: 68705 is ready to send information
-       x    1: 68705 is ready to receive information
-        xx  3rd fire buttons for player 2,1
-          xx    difficulty
-
-$3803r 'DIP1'
-    x       screen flip
-     x      cabinet type
-      x     bonus (extra life for high score)
-       x    starting lives: 1 or 2
-        xxxx    coins per play
-
-ROM
-$4000 - $7fff   bankswitched ROM
-$8000 - $ffff   ROM
-
-***************************************************************************/
+/*
+ * Renegade
+ * (c)1986 Taito
+ *
+ * Nekketsu Kouha Kunio Kun
+ * (c)1986 Technos Japan
+ *
+ * Nekketsu Kouha Kunio Kun (bootleg)
+ *
+ * driver by Phil Stroffolino, Carlos A. Lozano, Rob Rosenbrock
+ *
+ * to enter test mode, hold down P1+P2 and press reset
+ *
+ * NMI is used to refresh the sprites
+ * IRQ is used to handle coin inputs
+ *
+ * Known issues:
+ * - coin counter isn't working properly (interrupt related?)
+ *
+ * Memory Map (Preliminary):
+ *
+ * Working RAM
+ *   $24       used to mirror bankswitch state
+ *   $25       coin trigger state
+ *   $26       #credits (decimal)
+ *   $27 -  $28    partial credits
+ *   $2C -  $2D    sprite refresh trigger (used by NMI)
+ *   $31       live/demo (if live, player controls are read from input ports)
+ *   $32       indicates 2 player (alternating) game, or 1 player game
+ *   $33       active player
+ *   $37       stage number
+ *   $38       stage state (for stages with more than one part)
+ *   $40       game status flags; 0x80 indicates time over, 0x40 indicates player dead
+ *  $220       player health
+ *  $222 -  $223   stage timer
+ *  $48a -  $48b   horizontal scroll buffer
+ *  $511 -  $690   sprite RAM buffer
+ *  $693       num pending sound commands
+ *  $694 -  $698   sound command queue
+ *
+ * $1002       #lives
+ * $1014 - $1015   stage timer - separated digits
+ * $1017 - $1019   stage timer: (ticks,seconds,minutes)
+ * $101a       timer for palette animation
+ * $1020 - $1048   high score table
+ * $10e5 - $10ff   68705 data buffer
+ *
+ * Video RAM
+ * $1800 - $1bff   text layer, characters
+ * $1c00 - $1fff   text layer, character attributes
+ * $2000 - $217f   MIX RAM (96 sprites)
+ * $2800 - $2bff   BACK LOW MAP RAM (background tiles)
+ * $2C00 - $2fff   BACK HIGH MAP RAM (background attributes)
+ * $3000 - $30ff   COLOR RG RAM
+ * $3100 - $31ff   COLOR B RAM
+ *
+ * Registers
+ * $3800w  scroll(0ff)
+ * $3801w  scroll(300)
+ * $3802w  sound command
+ * $3803w  screen flip (0=flip; 1=noflip)
+ *
+ * $3804w  send data to 68705
+ * $3804r  receive data from 68705
+ *
+ * $3805w  bankswitch
+ * $3806w  watchdog?
+ * $3807w  coin counter
+ *
+ * $3800r  'player1'
+ *     xx      start buttons
+ *       xx    fire buttons
+ *         xxxx    joystick state
+ *
+ * $3801r  'player2'
+ *     xx      coin inputs
+ *       xx    fire buttons
+ *         xxxx    joystick state
+ *
+ * $3802r  'DIP2'
+ *     x       unused?
+ *      x      vblank
+ *       x     0: 68705 is ready to send information
+ *        x    1: 68705 is ready to receive information
+ *         xx  3rd fire buttons for player 2,1
+ *           xx    difficulty
+ *
+ * $3803r 'DIP1'
+ *     x       screen flip
+ *      x      cabinet type
+ *       x     bonus (extra life for high score)
+ *        x    starting lives: 1 or 2
+ *         xxxx    coins per play
+ *
+ * ROM
+ * $4000 - $7fff   bankswitched ROM
+ * $8000 - $ffff   ROM
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -130,8 +128,6 @@ static int mcu_sent;
 static UINT8 ddr_a, ddr_b, ddr_c;
 static UINT8 port_a_out, port_b_out, port_c_out;
 static UINT8 port_a_in, port_b_in, port_c_in;
-
-/********************************************************************************************/
 
 static struct renegade_adpcm_state
 {
@@ -224,10 +220,6 @@ static MACHINE_START( renegade )
 }
 
 
-/***************************************************************************
-    MC68705P5 I/O
-***************************************************************************/
-
 READ8_HANDLER( renegade_68705_port_a_r )
 {
 	return (port_a_out & ddr_a) | (port_a_in & ~ddr_a);
@@ -296,10 +288,6 @@ WRITE8_HANDLER( renegade_68705_ddr_c_w )
 }
 
 
-/***************************************************************************
-    MCU interface
-***************************************************************************/
-
 static READ8_HANDLER( mcu_reset_r )
 {
 	cpunum_set_input_line(2, INPUT_LINE_RESET, PULSE_LINE);			
@@ -335,8 +323,6 @@ static READ8_HANDLER( renegade_status_r )
     return res;
 }
 
-/********************************************************************************************/
-
 static WRITE8_HANDLER( bankswitch_w )
 {
 	if ((data & 1) != bank)
@@ -361,8 +347,6 @@ static WRITE8_HANDLER( renegade_coin_counter_w )
 {
 }
 
-
-/********************************************************************************************/
 
 static ADDRESS_MAP_START( main_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x37ff) AM_READ(MRA8_RAM)
@@ -389,7 +373,7 @@ static ADDRESS_MAP_START( main_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x3803, 0x3803) AM_WRITE(renegade_flipscreen_w)
 	AM_RANGE(0x3804, 0x3804) AM_WRITE(mcu_w)
 	AM_RANGE(0x3805, 0x3805) AM_WRITE(bankswitch_w)
-	AM_RANGE(0x3806, 0x3806) AM_WRITE(MWA8_NOP) // ?? watchdog
+	AM_RANGE(0x3806, 0x3806) AM_WRITE(MWA8_NOP) /* ?? watchdog */
 	AM_RANGE(0x3807, 0x3807) AM_WRITE(renegade_coin_counter_w)
 	AM_RANGE(0x4000, 0x7fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)
@@ -417,7 +401,7 @@ static ADDRESS_MAP_START( bootleg_main_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x3802, 0x3802) AM_WRITE(sound_w)
 	AM_RANGE(0x3803, 0x3803) AM_WRITE(renegade_flipscreen_w)
 	AM_RANGE(0x3805, 0x3805) AM_WRITE(bankswitch_w)
-	AM_RANGE(0x3806, 0x3806) AM_WRITE(MWA8_NOP) // ?? watchdog
+	AM_RANGE(0x3806, 0x3806) AM_WRITE(MWA8_NOP) /* ?? watchdog */
 	AM_RANGE(0x3807, 0x3807) AM_WRITE(renegade_coin_counter_w)
 	AM_RANGE(0x4000, 0x7fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)
@@ -432,7 +416,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0fff) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0x1800, 0x1800) AM_WRITE(MWA8_NOP) // this gets written the same values as 0x2000
+	AM_RANGE(0x1800, 0x1800) AM_WRITE(MWA8_NOP) /* this gets written the same values as 0x2000 */
 	AM_RANGE(0x2000, 0x2000) AM_WRITE(adpcm_play_w)
 	AM_RANGE(0x2800, 0x2800) AM_WRITE(YM3526_control_port_0_w)
 	AM_RANGE(0x2801, 0x2801) AM_WRITE(YM3526_write_port_0_w)
@@ -657,7 +641,9 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/* handler called by the 3526 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 3526 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int linestate)
 {
 	cpunum_set_input_line(1, M6809_FIRQ_LINE, linestate);
@@ -847,7 +833,7 @@ ROM_END
 
 ROM_START( kuniokun )
 	ROM_REGION( 0x14000, REGION_CPU1, 0 )	/* 64k for code + bank switched ROM */
-	ROM_LOAD( "nb-01.bin",    0x08000, 0x8000, CRC(93fcfdf5) SHA1(51cdb9377544ae17895e427f21d150ce195ab8e7) ) // original
+	ROM_LOAD( "nb-01.bin",    0x08000, 0x8000, CRC(93fcfdf5) SHA1(51cdb9377544ae17895e427f21d150ce195ab8e7) ) /* original */
 	ROM_LOAD( "ta18-11.bin",  0x04000, 0x4000, CRC(f240f5cd) SHA1(ed6875e8ad2988e88389d4f63ff448d0823c195f) )
 	ROM_CONTINUE(		  0x10000, 0x4000 )
 
@@ -890,7 +876,7 @@ ROM_END
 
 ROM_START( kuniokub )
 	ROM_REGION( 0x14000, REGION_CPU1, 0 )	/* 64k for code + bank switched ROM */
-	ROM_LOAD( "ta18-10.bin",  0x08000, 0x8000, CRC(a90cf44a) SHA1(6d63d9c29da7b8c5bc391e074b6b8fe6ae3892ae) ) // bootleg
+	ROM_LOAD( "ta18-10.bin",  0x08000, 0x8000, CRC(a90cf44a) SHA1(6d63d9c29da7b8c5bc391e074b6b8fe6ae3892ae) ) /* bootleg */
 	ROM_LOAD( "ta18-11.bin",  0x04000, 0x4000, CRC(f240f5cd) SHA1(ed6875e8ad2988e88389d4f63ff448d0823c195f) )
 	ROM_CONTINUE(		  0x10000, 0x4000 )
 

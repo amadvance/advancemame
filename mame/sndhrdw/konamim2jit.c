@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett, Ryan Holtz, Andrea Mazzoleni
-/* Native blocks for the Bulldog DSP's side-effect-free arithmetic, RAM moves and branches. */
+/*
+ * Native blocks for the Bulldog DSP's side-effect-free arithmetic, RAM moves and branches.
+ */
 
 #define DSPP_JIT_MAX_BLOCK 16
 
@@ -216,7 +218,9 @@ static void dspp_jit_clear(void)
 	m_jit_dirty = false;
 }
 
-/* Decode the operand words that follow the opcode at pc, as dspp_parse_operands() does. */
+/**
+ * Decode the operand words that follow the opcode at pc, as dspp_parse_operands() does.
+ */
 static bool dspp_jit_decode_operands(UINT16 pc, unsigned numops, struct dspp_jit_operand *operands,
 	struct dspp_jit_instruction *inst)
 {
@@ -272,7 +276,9 @@ static bool dspp_jit_decode_operands(UINT16 pc, unsigned numops, struct dspp_jit
 	return true;
 }
 
-/* Control instructions without calls, returns, sleep, RBASE or I/O, as dspp_exec_control() runs them. */
+/**
+ * Control instructions without calls, returns, sleep, RBASE or I/O, as dspp_exec_control() runs them.
+ */
 static bool dspp_jit_decode_control(UINT16 pc, UINT16 op, struct dspp_jit_instruction *inst)
 {
 	struct dspp_jit_operand operands[MAX_OPERANDS];
@@ -373,7 +379,9 @@ static bool dspp_jit_decode(UINT16 pc, struct dspp_jit_instruction *inst)
 #define DSPP_JIT_MEM(field) SLJIT_MEM0(), (sljit_sw)&m_core.field
 #define DSPP_JIT_RAM_WORD(addr) SLJIT_MEM0(), (sljit_sw)&m_data_ram[addr]
 
-/* The dispatcher checks every register group used by the block before it runs. */
+/**
+ * The dispatcher checks every register group used by the block before it runs.
+ */
 static void dspp_jit_reg_index(struct sljit_compiler *c, sljit_s32 dst, unsigned reg)
 {
 	sljit_emit_op1(c, SLJIT_MOV_U16, dst, 0, DSPP_JIT_MEM(m_rbase[reg >> 2]));
@@ -516,8 +524,10 @@ static void dspp_jit_emit_move(struct sljit_compiler *c, const struct dspp_jit_i
 	sljit_emit_op1(c, SLJIT_MOV_U16, DSPP_JIT_RAM_WORD(inst->dest.value), SLJIT_R0, 0);
 }
 
-/* Compute the condition in R0 as 0 or 1 and store the target PC when it holds.
- * The dispatcher has already advanced the PC past the block for the fallthrough. */
+/**
+ * Compute the condition in R0 as 0 or 1 and store the target PC when it holds.
+ * The dispatcher has already advanced the PC past the block for the fallthrough.
+ */
 static void dspp_jit_emit_branch(struct sljit_compiler *c, const struct dspp_jit_instruction *inst)
 {
 	const UINT16 op = inst->opcode;
@@ -652,8 +662,10 @@ static bool dspp_jit_run(UINT64 remaining)
 			return DSPP_JIT_SKIP(DSPP_JIT_REGISTER_RANGE);
 	}
 
-	/* Each consumed program word costs one cycle, including operand words.
-	 * Advance the PC before the call, so a taken branch at the end of the block replaces it. */
+	/*
+	 * Each consumed program word costs one cycle, including operand words.
+	 * Advance the PC before the call, so a taken branch at the end of the block replaces it.
+	 */
 	cycles = block->cycles;
 	m_core.m_pc += cycles;
 	block->code();

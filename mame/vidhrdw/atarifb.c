@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour, Patrick Lawrence, Brad Oliver
-/*************************************************************************
-
-    Atari Football hardware
-
-*************************************************************************/
+/*
+ * Atari Football hardware
+ */
 
 #include "driver.h"
 #include "atarifb.h"
@@ -21,8 +19,6 @@ static const rectangle bigfield_area = {  4*8, 34*8-1, 0*8, 32*8-1 };
 static const rectangle left_area =     {  0*8,  3*8-1, 0*8, 32*8-1 };
 static const rectangle right_area =    { 34*8, 38*8-1, 0*8, 32*8-1 };
 
-/***************************************************************************
-***************************************************************************/
 WRITE8_HANDLER( atarifb_alphap1_vram_w )
 {
 	atarifb_alphap1_vram[offset] = data;
@@ -33,8 +29,6 @@ WRITE8_HANDLER( atarifb_alphap2_vram_w )
 	atarifb_alphap2_vram[offset] = data;
 }
 
-/***************************************************************************
-***************************************************************************/
 WRITE8_HANDLER( atarifb_scroll_w )
 {
 	if (data - 8 != *atarifb_scroll_register)
@@ -43,9 +37,6 @@ WRITE8_HANDLER( atarifb_scroll_w )
 		memset(dirtybuffer,1,videoram_size);
 	}
 }
-
-/***************************************************************************
-***************************************************************************/
 
 VIDEO_START( atarifb )
 {
@@ -57,14 +48,11 @@ VIDEO_START( atarifb )
 	return 0;
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( atarifb )
 {
 	int offs,obj;

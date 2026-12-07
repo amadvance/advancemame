@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-
-	commodore c128 home computer
-
-	peter.trauner@jk.uni-linz.ac.at
-    documentation:
- 	 iDOC (http://www.softwolves.pp.se/idoc)
-           Christian Janoff  mepk@c64.org
-
-***************************************************************************/
+/*
+ * commodore c128 home computer
+ *
+ * peter.trauner@jk.uni-linz.ac.at
+ * documentation:
+ *  iDOC (http://www.softwolves.pp.se/idoc)
+ *        Christian Janoff  mepk@c64.org
+ */
 #include <ctype.h>
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -29,21 +27,22 @@
 
 
 /*
- two cpus share 1 memory system, only 1 cpu can run
- controller is the mmu
+ * two cpus share 1 memory system, only 1 cpu can run
+ * controller is the mmu
+ *
+ * mame has different memory subsystems for each cpu
+ */
 
- mame has different memory subsystems for each cpu
-*/
 
-
-/* m8502 port
- in c128 mode
- bit 0 color
- bit 1 lores
- bit 2 hires
- 3 textmode
- 5 graphics (turned on ram at 0x1000 for video chip
-*/
+/*
+ * m8502 port
+ * in c128 mode
+ * bit 0 color
+ * bit 1 lores
+ * bit 2 hires
+ * 3 textmode
+ * 5 graphics (turned on ram at 0x1000 for video chip
+ */
 
 UINT8 *c128_basic;
 UINT8 *c128_kernal;
@@ -118,7 +117,7 @@ WRITE8_HANDLER( c128_write_d000 )
 		    if (c64mode)
 				c64_colorram[(offset & 0x3ff)] = data | 0xf0;
 		    else
-				c64_colorram[(offset & 0x3ff)|((c64_port6510&3)<<10)] = data | 0xf0; // maybe all 8 bit connected!
+				c64_colorram[(offset & 0x3ff)|((c64_port6510&3)<<10)] = data | 0xf0; /* maybe all 8 bit connected! */
 		    break;
 		case 0xc:
 			cia_0_w(offset, data);
@@ -283,8 +282,10 @@ static int mmu_page0, mmu_page1;
 
 #define MMU_RAM_ADDR (MMU_RAM_RCR_ADDR|MMU_RAM_CR_ADDR)
 
-/* typical z80 configuration
-   0x3f 0x3f 0x7f 0x3e 0x7e 0xb0 0x0b 0x00 0x00 0x01 0x00 */
+/*
+ * typical z80 configuration
+ * 0x3f 0x3f 0x7f 0x3e 0x7e 0xb0 0x0b 0x00 0x00 0x01 0x00
+ */
  static void c128_bankswitch_z80 (void)
  {
 	 c128_ram = c64_memory + MMU_RAM_ADDR;
@@ -525,13 +526,14 @@ static void c128_bankswitch (int reset)
 			cpunum_set_input_line(0, INPUT_LINE_HALT, ASSERT_LINE);
 			cpunum_set_input_line(1, INPUT_LINE_HALT, CLEAR_LINE);
 
-			/* NPW 19-Nov-2005 - In the C128, CPU #0 starts out and hands over
+			/*
+			 * NPW 19-Nov-2005 - In the C128, CPU #0 starts out and hands over
 			 * control to CPU #1.  CPU #1 seems to execute garbage from 0x0000
 			 * up to 0x1100, at which point it finally hits some code
 			 * (presumably set up by CPU #1.) This always worked, but when I
 			 * changed the m8502 CPU core to use an internal memory map, it
 			 * started BRK-ing forever when trying to execute 0x0000.
-			 * 
+			 *
 			 * I am not sure whether the C128 actually executes this invalid
 			 * memory or if this is a bug in the C128 driver.  In any case, the
 			 * driver used to work with this behavior, so I am doing this hack
@@ -721,8 +723,8 @@ WRITE8_HANDLER( c128_write_ff05 )
 		c128_ram[0xff05 + offset] = data;
 }
 
-/*
- * only 14 address lines
+/**
+ * Only 14 address lines
  * a15 and a14 portlines
  * 0x1000-0x1fff, 0x9000-0x9fff char rom
  */

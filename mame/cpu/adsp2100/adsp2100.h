@@ -1,12 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    ADSP2100.h
-    Interface file for the portable Analog ADSP-2100 emulator.
-    Written by Aaron Giles
-
-***************************************************************************/
+/*
+ * Interface file for the portable Analog ADSP-2100 emulator.
+ * Written by Aaron Giles
+ */
 
 #ifndef _ADSP2100_H
 #define _ADSP2100_H
@@ -14,19 +11,11 @@
 #include "cpuintrf.h"
 
 
-/***************************************************************************
-    GLOBAL CONSTANTS
-***************************************************************************/
-
 /* transmit and receive data callbacks types */
 typedef INT32 (*RX_CALLBACK)(int port);
 typedef void  (*TX_CALLBACK)(int port, INT32 data);
 typedef void  (*TIMER_CALLBACK)(int enable);
 
-
-/***************************************************************************
-    REGISTER ENUMERATION
-***************************************************************************/
 
 enum
 {
@@ -56,10 +45,6 @@ enum
 };
 
 
-/***************************************************************************
-    PUBLIC FUNCTIONS
-***************************************************************************/
-
 /* exact skip of one-instruction NOP delay loops: off unless a driver enables it */
 extern void adsp2100_set_nop_loop_skip(int enable);
 /* optional recompiler (adsp2100jit.c): off unless a driver enables it */
@@ -82,9 +67,6 @@ extern void adsp2100_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
 #if (HAS_ADSP2101)
-/**************************************************************************
- * ADSP2101 section
- **************************************************************************/
 
 #define ADSP2101_IRQ0		0		/* IRQ0 */
 #define ADSP2101_SPORT1_RX	0		/* SPORT1 receive IRQ */
@@ -99,9 +81,6 @@ extern void adsp2101_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
 #if (HAS_ADSP2104)
-/**************************************************************************
- * ADSP2104 section
- **************************************************************************/
 
 #define ADSP2104_IRQ0		0		/* IRQ0 */
 #define ADSP2104_SPORT1_RX	0		/* SPORT1 receive IRQ */
@@ -117,9 +96,6 @@ extern void adsp2104_load_boot_data(UINT8 *srcdata, UINT32 *dstdata);
 #endif
 
 #if (HAS_ADSP2105)
-/**************************************************************************
- * ADSP2105 section
- **************************************************************************/
 
 #define ADSP2105_IRQ0		0		/* IRQ0 */
 #define ADSP2105_SPORT1_RX	0		/* SPORT1 receive IRQ */
@@ -133,9 +109,6 @@ extern void adsp2105_load_boot_data(UINT8 *srcdata, UINT32 *dstdata);
 #endif
 
 #if (HAS_ADSP2115)
-/**************************************************************************
- * ADSP2115 section
- **************************************************************************/
 
 #define ADSP2115_IRQ0		0		/* IRQ0 */
 #define ADSP2115_SPORT1_RX	0		/* SPORT1 receive IRQ */
@@ -151,9 +124,6 @@ extern void adsp2115_load_boot_data(UINT8 *srcdata, UINT32 *dstdata);
 #endif
 
 #if (HAS_ADSP2181)
-/**************************************************************************
- * ADSP2181 section
- **************************************************************************/
 
 #define ADSP2181_BDMA 9
 #define ADSP2181_IRQL0 8

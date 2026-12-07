@@ -1,26 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris, Fabio Priuli, Mike Saarna, Robert Tuccitto
-/***************************************************************************
-
-  vidhrdw/a7800.c
-
-  Routines to control the Atari 7800 video hardware
-
-  TODO:
-	precise DMA cycle stealing
-
-	2003-06-23 ericball Kangaroo mode & 320 mode & other stuff
-
-	2002-05-14 kubecj vblank dma stop fix
-
-	2002-05-13 kubecj	fixed 320C mode (displayed 2 pixels instead of one!)
-							noticed that Jinks uses 0x02-320D mode
-							implemented the mode - completely unsure if good!
-							implemented some Maria CTRL variables
-
-	2002-05-12 kubecj added cases for 0x01-160A, 0x05-160B as stated by docs
-
-***************************************************************************/
+/*
+ * Routines to control the Atari 7800 video hardware
+ *
+ * TODO:
+ *   precise DMA cycle stealing
+ *
+ *   2003-06-23 ericball Kangaroo mode & 320 mode & other stuff
+ *
+ *   2002-05-14 kubecj vblank dma stop fix
+ *
+ *   2002-05-13 kubecj   fixed 320C mode (displayed 2 pixels instead of one!)
+ *                           noticed that Jinks uses 0x02-320D mode
+ *                           implemented the mode - completely unsure if good!
+ *                           implemented some Maria CTRL variables
+ *
+ *   2002-05-12 kubecj added cases for 0x01-160A, 0x05-160B as stated by docs
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -33,9 +29,7 @@
 
 #define READ_MEM(x) program_read_byte(x)
 
-/*static unsigned char *ROM; */
-
-/********** Maria ***********/
+/* static unsigned char *ROM; */
 
 #define DPPH 0x2c
 #define DPPL 0x30
@@ -63,15 +57,13 @@ int maria_rm;
 
 unsigned int maria_charbase;
 
-// 20030621 ericball define using logical operations
+/* 20030621 ericball define using logical operations */
 #define inc_hpos() { hpos = (hpos + 1) & 0x1FF; }
 #define inc_hpos_by_2() { hpos = (hpos + 2) & 0x1FF; }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( a7800 )
 {
 	int i;
@@ -104,12 +96,9 @@ VIDEO_START( a7800 )
 	return 0;
 }
 
-/***************************************************************************
-
-  Stop the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Stop the video hardware emulation.
+ */
 static void maria_draw_scanline(void)
 {
 	unsigned int graph_adr,data_addr;
@@ -156,7 +145,7 @@ static void maria_draw_scanline(void)
 	 	mode = maria_rm | maria_write_mode;
 
 
-		for (x=0; x<width; x++) // 20030621 ericball get graphic data first, then switch (mode)
+		for (x=0; x<width; x++) /* 20030621 ericball get graphic data first, then switch (mode) */
 		{
 			ind_bytes = 1;
 
@@ -378,30 +367,33 @@ void a7800_interrupt(void)
 
 	}
 
-	/*	moved start of vblank up (to prevent dma/dli happen on line -4)
-		this fix made PR Baseball happy
-		Kung-Fu Master looks worse
-		don't know about others yet */
+	/*
+	 * moved start of vblank up (to prevent dma/dli happen on line -4)
+	 * this fix made PR Baseball happy
+	 * Kung-Fu Master looks worse
+	 * don't know about others yet
+	 */
 	if( frame_scanline == ( a7800_lines - 4 ) )
 	{
 		/* vblank starts 4 scanlines before end of screen */
 
 		maria_vblank = 0x80;
 
-		/* fixed 2002/05/14 kubecj
-				when going vblank, dma must be stopped
-				otherwise system tries to read past end of dll
-				causing false dlis to occur, mainly causing wild
-				screen flickering
-
-				games fixed:
-				Ace of Aces
-				Mean 18
-				Ninja Golf (end of levels)
-				Choplifter
-				Impossible Mission
-				Jinks
-		*/
+		/*
+		 * fixed 2002/05/14 kubecj
+		 *      when going vblank, dma must be stopped
+		 *      otherwise system tries to read past end of dll
+		 *      causing false dlis to occur, mainly causing wild
+		 *      screen flickering
+		 *
+		 *      games fixed:
+		 *      Ace of Aces
+		 *      Mean 18
+		 *      Ninja Golf (end of levels)
+		 *      Choplifter
+		 *      Impossible Mission
+		 *      Jinks
+		 */
 
 		maria_dodma = 0;
 	}
@@ -438,20 +430,15 @@ void a7800_interrupt(void)
 
 }
 
-/***************************************************************************
-
-  Refresh the video screen
-
-***************************************************************************/
-/* This routine is called at the start of vblank to refresh the screen */
+/**
+ * This routine is called at the start of vblank to refresh the screen
+ */
 VIDEO_UPDATE( a7800 )
 {
 	maria_scanline = 0;
 	video_update_generic_bitmapped(screen, bitmap, cliprect, do_skip);
 }
 
-
-/****** MARIA ***************************************/
 
  READ8_HANDLER( a7800_MARIA_r )
 {
@@ -474,7 +461,7 @@ WRITE8_HANDLER( a7800_MARIA_w )
 	{
 		case 0x00:
 			maria_backcolor = Machine->pens[data];
-			// 20030621 ericball added maria_palette[pal][0] to make kanagroo mode easier
+			/* 20030621 ericball added maria_palette[pal][0] to make kanagroo mode easier */
 			maria_palette[0][0]=maria_backcolor;
 			maria_palette[1][0]=maria_backcolor;
 			maria_palette[2][0]=maria_backcolor;
@@ -572,13 +559,15 @@ WRITE8_HANDLER( a7800_MARIA_w )
 			maria_kangaroo = data & 0x04;
 			maria_rm = data & 0x03;
 
-			/*logerror( "MARIA CTRL: CK:%d DMA:%d CW:%d BC:%d KM:%d RM:%d\n",
-					maria_color_kill ? 1 : 0,
-					( data & 0x60 ) >> 5,
-					maria_cwidth ? 1 : 0,
-					maria_bcntl ? 1 : 0,
-					maria_kangaroo ? 1 : 0,
-					maria_rm );*/
+			/*
+			 * logerror( "MARIA CTRL: CK:%d DMA:%d CW:%d BC:%d KM:%d RM:%d\n",
+			 *       maria_color_kill ? 1 : 0,
+			 *       ( data & 0x60 ) >> 5,
+			 *       maria_cwidth ? 1 : 0,
+			 *       maria_bcntl ? 1 : 0,
+			 *       maria_kangaroo ? 1 : 0,
+			 *       maria_rm );
+			 */
 
 			break;
 		case 0x1D:

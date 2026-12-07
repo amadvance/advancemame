@@ -1,24 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
+/*
+ * Driver file to handle emulation of the Entex Adventurevision.
+ */
 
-  /systems/advision.c
-
-  Driver file to handle emulation of the Entex Adventurevision.
-
-***************************************************************************/
-
-/**********************************************
-8048 Ports:
-P1 	Bit 0..1  - RAM bank select
-	Bit 3..7  - Keypad input
-
-P2 	Bit 0..3  - A8-A11
-	Bit 4..7  - Sound control/Video write address
-
-T1	Mirror sync pulse
-
-***********************************************/
+/*
+ * 8048 Ports:
+ * P1  Bit 0..1  - RAM bank select
+ *     Bit 3..7  - Keypad input
+ *
+ * P2  Bit 0..3  - A8-A11
+ *     Bit 4..7  - Sound control/Video write address
+ *
+ * T1  Mirror sync pulse
+ */
 
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
@@ -110,12 +105,6 @@ SYSTEM_CONFIG_START(advision)
 	CONFIG_DEVICE(cartslot_device_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*    YEAR  NAME		PARENT	COMPAT	MACHINE   INPUT     INIT	CONFIG		COMPANY   FULLNAME */
+/* YEAR  NAME		PARENT	COMPAT	MACHINE   INPUT     INIT	CONFIG		COMPANY   FULLNAME */
 CONS(1982, advision,	0,		0,		advision, advision,	0,		advision,	"Entex",  "Adventurevision", 0 )
 

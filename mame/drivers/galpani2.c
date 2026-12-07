@@ -1,40 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -= Gals Panic II =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-CPU     :   2 x 68000  +  MCU
-SOUND   :   2 x OKIM6295
-OTHER   :   EEPROM
-CUSTOM  :   ?
-
-To Do:
-
-- Simulation of the MCU: it sits between the 2 68000's and passes
-  messages along. It is currently incomplete, thus no backgrounds
-  and the game is unplayable
-
-- The layers are offset
-
-- Sound banking's not correct
-
-***************************************************************************/
+/*
+ *                             -= Gals Panic II =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * CPU     :   2 x 68000  +  MCU
+ * SOUND   :   2 x OKIM6295
+ * OTHER   :   EEPROM
+ * CUSTOM  :   ?
+ *
+ * To Do:
+ *
+ * - Simulation of the MCU: it sits between the 2 68000's and passes
+ *   messages along. It is currently incomplete, thus no backgrounds
+ *   and the game is unplayable
+ *
+ * - The layers are offset
+ *
+ * - Sound banking's not correct
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
 #include "kaneko16.h"
 #include "sound/okim6295.h"
-
-/***************************************************************************
-
-
-                                    EEPROM
-
-
-***************************************************************************/
 
 static UINT16 eeprom_word;
 READ16_HANDLER(galpani2_eeprom_r)
@@ -47,27 +37,24 @@ WRITE16_HANDLER(galpani2_eeprom_w)
 	COMBINE_DATA( &eeprom_word );
 	if ( ACCESSING_LSB )
 	{
-		// latch the bit
+		/* latch the bit */
 		EEPROM_write_bit(data & 0x02);
 
-		// reset line asserted: reset.
+		/* reset line asserted: reset. */
 		EEPROM_set_cs_line((data & 0x08) ? CLEAR_LINE : ASSERT_LINE );
 
-		// clock line asserted: write latch or select next bit to read
+		/* clock line asserted: write latch or select next bit to read */
 		EEPROM_set_clock_line((data & 0x04) ? ASSERT_LINE : CLEAR_LINE );
 	}
 }
 
 
-/***************************************************************************
-
-
-                                MCU Simulation
-
-100010.w    software watchdog?
-100020.b    number of tasks for the mcu
-
-***************************************************************************/
+/*
+ *                                 MCU Simulation
+ *
+ * 100010.w    software watchdog?
+ * 100020.b    number of tasks for the mcu
+ */
 
 static UINT16 *galpani2_ram, *galpani2_ram2;
 
@@ -130,7 +117,7 @@ static void galpani2_mcu_nmi(void)
 		case 0x00:
 			break;
 
-		case 0x0a:	// Copy N bytes from RAM1 to RAM2
+		case 0x0a:	/* Copy N bytes from RAM1 to RAM2 */
 			mcu_src		=	(cpunum_read_byte(0, mcu_address + 2)<<8) +
 							(cpunum_read_byte(0, mcu_address + 3)<<0) ;
 
@@ -177,14 +164,6 @@ static WRITE16_HANDLER( galpani2_mcu_nmi_w )
 
 
 
-/***************************************************************************
-
-
-                            CPU#1 - Main + Sound
-
-
-***************************************************************************/
-
 WRITE16_HANDLER( galpani2_coin_lockout_w )
 {
 	if (ACCESSING_MSB)
@@ -193,9 +172,11 @@ WRITE16_HANDLER( galpani2_coin_lockout_w )
 		coin_counter_w(1, data & 0x0200);
 		coin_lockout_w(0,~data & 0x0400);
 		coin_lockout_w(1,~data & 0x0800);
-		// & 0x1000     CARD in lockout?
-		// & 0x2000     CARD in lockout?
-		// & 0x4000     CARD out
+		/*
+		 * & 0x1000     CARD in lockout?
+		 * & 0x2000     CARD in lockout?
+		 * & 0x4000     CARD out
+		 */
 	}
 }
 
@@ -220,67 +201,61 @@ WRITE16_HANDLER( galpani2_oki_1_bank_w )
 
 
 static ADDRESS_MAP_START( galpani2_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM					)	// Work RAM
-	AM_RANGE(0x300000, 0x301fff) AM_READ(MRA16_RAM					)	// ?
-	AM_RANGE(0x302000, 0x303fff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0x304000, 0x30401f) AM_READ(MRA16_RAM					)	// Sprites Regs
-	AM_RANGE(0x310000, 0x3101ff) AM_READ(MRA16_RAM					)	// Background Palette
-	AM_RANGE(0x318000, 0x318001) AM_READ(galpani2_eeprom_r			)	// EEPROM
-	AM_RANGE(0x380000, 0x38ffff) AM_READ(MRA16_RAM					)	// ? + Sprites Palette
-	AM_RANGE(0x400000, 0x43ffff) AM_READ(MRA16_RAM					)	// Background 0
-	AM_RANGE(0x440000, 0x440001) AM_READ(MRA16_RAM					)	// Background 0 Scroll X
-	AM_RANGE(0x480000, 0x480001) AM_READ(MRA16_RAM					)	// Background 0 Scroll Y
-	AM_RANGE(0x500000, 0x53ffff) AM_READ(MRA16_RAM					)	// Background 1
-	AM_RANGE(0x540000, 0x540001) AM_READ(MRA16_RAM					)	// Background 1 Scroll X
-	AM_RANGE(0x580000, 0x580001) AM_READ(MRA16_RAM					)	// Background 1 Scroll Y
-	AM_RANGE(0x780000, 0x780001) AM_READ(input_port_0_word_r		)	// Input Ports
-	AM_RANGE(0x780002, 0x780003) AM_READ(input_port_1_word_r		)	//
-	AM_RANGE(0x780004, 0x780005) AM_READ(input_port_2_word_r		)	//
-	AM_RANGE(0x780006, 0x780007) AM_READ(input_port_3_word_r		)	//
-	AM_RANGE(0xc00000, 0xc00001) AM_READ(OKIM6295_status_0_lsb_r	)	// 2 x OKIM6295
-	AM_RANGE(0xc40000, 0xc40001) AM_READ(OKIM6295_status_1_lsb_r	)	//
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM					)	/* Work RAM */
+	AM_RANGE(0x300000, 0x301fff) AM_READ(MRA16_RAM					)	/* ? */
+	AM_RANGE(0x302000, 0x303fff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0x304000, 0x30401f) AM_READ(MRA16_RAM					)	/* Sprites Regs */
+	AM_RANGE(0x310000, 0x3101ff) AM_READ(MRA16_RAM					)	/* Background Palette */
+	AM_RANGE(0x318000, 0x318001) AM_READ(galpani2_eeprom_r			)	/* EEPROM */
+	AM_RANGE(0x380000, 0x38ffff) AM_READ(MRA16_RAM					)	/* ? + Sprites Palette */
+	AM_RANGE(0x400000, 0x43ffff) AM_READ(MRA16_RAM					)	/* Background 0 */
+	AM_RANGE(0x440000, 0x440001) AM_READ(MRA16_RAM					)	/* Background 0 Scroll X */
+	AM_RANGE(0x480000, 0x480001) AM_READ(MRA16_RAM					)	/* Background 0 Scroll Y */
+	AM_RANGE(0x500000, 0x53ffff) AM_READ(MRA16_RAM					)	/* Background 1 */
+	AM_RANGE(0x540000, 0x540001) AM_READ(MRA16_RAM					)	/* Background 1 Scroll X */
+	AM_RANGE(0x580000, 0x580001) AM_READ(MRA16_RAM					)	/* Background 1 Scroll Y */
+	AM_RANGE(0x780000, 0x780001) AM_READ(input_port_0_word_r		)	/* Input Ports */
+	AM_RANGE(0x780002, 0x780003) AM_READ(input_port_1_word_r		)
+	AM_RANGE(0x780004, 0x780005) AM_READ(input_port_2_word_r		)
+	AM_RANGE(0x780006, 0x780007) AM_READ(input_port_3_word_r		)
+	AM_RANGE(0xc00000, 0xc00001) AM_READ(OKIM6295_status_0_lsb_r	)	/* 2 x OKIM6295 */
+	AM_RANGE(0xc40000, 0xc40001) AM_READ(OKIM6295_status_1_lsb_r	)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( galpani2_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM								)	// ROM
-	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM) AM_BASE(&galpani2_ram				)	// Work RAM
-	AM_RANGE(0x300000, 0x301fff) AM_WRITE(MWA16_RAM								)	// ?
-	AM_RANGE(0x302000, 0x303fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size			)	// Sprites
-	AM_RANGE(0x304000, 0x30401f) AM_WRITE(kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs	)	// Sprites Regs
-	AM_RANGE(0x30c000, 0x30c001) AM_WRITE(MWA16_NOP								)	// ? hblank effect ?
-	AM_RANGE(0x310000, 0x3101ff) AM_WRITE(galpani2_palette_0_w) AM_BASE(&galpani2_palette_0		)	// ?
-	AM_RANGE(0x314000, 0x314001) AM_WRITE(MWA16_NOP								)	// ? flip backgrounds ?
-	AM_RANGE(0x318000, 0x318001) AM_WRITE(galpani2_eeprom_w						)	// EEPROM
-	AM_RANGE(0x380000, 0x387fff) AM_WRITE(MWA16_RAM								)	// Palette?
-	AM_RANGE(0x388000, 0x38ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x400000, 0x43ffff) AM_WRITE(galpani2_bg8_0_w) AM_BASE(&galpani2_bg8_0		)	// Background 0
-	AM_RANGE(0x440000, 0x440001) AM_WRITE(MWA16_RAM) AM_BASE(&galpani2_bg8_0_scrollx	)	// Background 0 Scroll X
-	AM_RANGE(0x480000, 0x480001) AM_WRITE(MWA16_RAM) AM_BASE(&galpani2_bg8_0_scrolly	)	// Background 0 Scroll Y
-	AM_RANGE(0x4c0000, 0x4c0001) AM_WRITE(MWA16_NOP								)	// ? 0 at startup only
-	AM_RANGE(0x500000, 0x53ffff) AM_WRITE(galpani2_bg8_1_w) AM_BASE(&galpani2_bg8_1		)	// Background 1
-	AM_RANGE(0x540000, 0x540001) AM_WRITE(MWA16_RAM) AM_BASE(&galpani2_bg8_1_scrollx	)	// Background 1 Scroll X
-	AM_RANGE(0x580000, 0x580001) AM_WRITE(MWA16_RAM) AM_BASE(&galpani2_bg8_1_scrolly	)	// Background 1 Scroll Y
-	AM_RANGE(0x5c0000, 0x5c0001) AM_WRITE(MWA16_NOP								)	// ? 0 at startup only
-	AM_RANGE(0x600000, 0x600001) AM_WRITE(MWA16_NOP								)	// Watchdog
-//  AM_RANGE(0x640000, 0x640001) AM_WRITE(MWA16_NOP                             )   // ? 0 before resetting and at startup
-//  AM_RANGE(0x680000, 0x680001) AM_WRITE(MWA16_NOP                             )   // ? 0 -> 1 -> 0 (lev 5) / 0 -> $10 -> 0
-AM_RANGE(0x680000, 0x680001) AM_WRITE(galpani2_mcu_nmi_w	)	// ? 0 -> 1 -> 0 (lev 5) / 0 -> $10 -> 0
-	AM_RANGE(0x6c0000, 0x6c0001) AM_WRITE(galpani2_coin_lockout_w				)	// Coin + Card Lockout
-	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(OKIM6295_data_0_lsb_w					)	// 2 x OKIM6295
-	AM_RANGE(0xc40000, 0xc40001) AM_WRITE(OKIM6295_data_1_lsb_w					)	//
-	AM_RANGE(0xc80000, 0xc80001) AM_WRITE(galpani2_oki_0_bank_w					)	//
-	AM_RANGE(0xcc0000, 0xcc0001) AM_WRITE(galpani2_oki_1_bank_w					)	//
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM								)	/* ROM */
+	AM_RANGE(0x100000, 0x10ffff) AM_WRITE(MWA16_RAM) AM_BASE(&galpani2_ram				)	/* Work RAM */
+	AM_RANGE(0x300000, 0x301fff) AM_WRITE(MWA16_RAM								)	/* ? */
+	AM_RANGE(0x302000, 0x303fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size			)	/* Sprites */
+	AM_RANGE(0x304000, 0x30401f) AM_WRITE(kaneko16_sprites_regs_w) AM_BASE(&kaneko16_sprites_regs	)	/* Sprites Regs */
+	AM_RANGE(0x30c000, 0x30c001) AM_WRITE(MWA16_NOP								)	/* ? hblank effect ? */
+	AM_RANGE(0x310000, 0x3101ff) AM_WRITE(galpani2_palette_0_w) AM_BASE(&galpani2_palette_0		)	/* ? */
+	AM_RANGE(0x314000, 0x314001) AM_WRITE(MWA16_NOP								)	/* ? flip backgrounds ? */
+	AM_RANGE(0x318000, 0x318001) AM_WRITE(galpani2_eeprom_w						)	/* EEPROM */
+	AM_RANGE(0x380000, 0x387fff) AM_WRITE(MWA16_RAM								)	/* Palette? */
+	AM_RANGE(0x388000, 0x38ffff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x400000, 0x43ffff) AM_WRITE(galpani2_bg8_0_w) AM_BASE(&galpani2_bg8_0		)	/* Background 0 */
+	AM_RANGE(0x440000, 0x440001) AM_WRITE(MWA16_RAM) AM_BASE(&galpani2_bg8_0_scrollx	)	/* Background 0 Scroll X */
+	AM_RANGE(0x480000, 0x480001) AM_WRITE(MWA16_RAM) AM_BASE(&galpani2_bg8_0_scrolly	)	/* Background 0 Scroll Y */
+	AM_RANGE(0x4c0000, 0x4c0001) AM_WRITE(MWA16_NOP								)	/* ? 0 at startup only */
+	AM_RANGE(0x500000, 0x53ffff) AM_WRITE(galpani2_bg8_1_w) AM_BASE(&galpani2_bg8_1		)	/* Background 1 */
+	AM_RANGE(0x540000, 0x540001) AM_WRITE(MWA16_RAM) AM_BASE(&galpani2_bg8_1_scrollx	)	/* Background 1 Scroll X */
+	AM_RANGE(0x580000, 0x580001) AM_WRITE(MWA16_RAM) AM_BASE(&galpani2_bg8_1_scrolly	)	/* Background 1 Scroll Y */
+	AM_RANGE(0x5c0000, 0x5c0001) AM_WRITE(MWA16_NOP								)	/* ? 0 at startup only */
+	AM_RANGE(0x600000, 0x600001) AM_WRITE(MWA16_NOP								)	/* Watchdog */
+/*
+ * AM_RANGE(0x640000, 0x640001) AM_WRITE(MWA16_NOP                             )   // ? 0 before resetting and at startup
+ * AM_RANGE(0x680000, 0x680001) AM_WRITE(MWA16_NOP                             )   // ? 0 -> 1 -> 0 (lev 5) / 0 -> $10 -> 0
+ */
+AM_RANGE(0x680000, 0x680001) AM_WRITE(galpani2_mcu_nmi_w	)	/* ? 0 -> 1 -> 0 (lev 5) / 0 -> $10 -> 0 */
+	AM_RANGE(0x6c0000, 0x6c0001) AM_WRITE(galpani2_coin_lockout_w				)	/* Coin + Card Lockout */
+	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(OKIM6295_data_0_lsb_w					)	/* 2 x OKIM6295 */
+	AM_RANGE(0xc40000, 0xc40001) AM_WRITE(OKIM6295_data_1_lsb_w					)
+	AM_RANGE(0xc80000, 0xc80001) AM_WRITE(galpani2_oki_0_bank_w					)
+	AM_RANGE(0xcc0000, 0xcc0001) AM_WRITE(galpani2_oki_1_bank_w					)
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-
-
-                            CPU#2 - Backgrounds
-
-
-***************************************************************************/
 
 static UINT16 *galpani2_rombank;
 
@@ -297,38 +272,30 @@ READ16_HANDLER( galpani2_bankedrom_r )
 
 
 static ADDRESS_MAP_START( galpani2_readmem2, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x100000, 0x13ffff) AM_READ(MRA16_RAM					)	// Work RAM
-	AM_RANGE(0x400000, 0x4fffff) AM_READ(MRA16_RAM					)	// bg15
-	AM_RANGE(0x500000, 0x5fffff) AM_READ(MRA16_RAM					)	// bg15
-	AM_RANGE(0x800000, 0xffffff) AM_READ(galpani2_bankedrom_r		)	// Banked ROM
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x100000, 0x13ffff) AM_READ(MRA16_RAM					)	/* Work RAM */
+	AM_RANGE(0x400000, 0x4fffff) AM_READ(MRA16_RAM					)	/* bg15 */
+	AM_RANGE(0x500000, 0x5fffff) AM_READ(MRA16_RAM					)	/* bg15 */
+	AM_RANGE(0x800000, 0xffffff) AM_READ(galpani2_bankedrom_r		)	/* Banked ROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( galpani2_writemem2, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x100000, 0x13ffff) AM_WRITE(MWA16_RAM) AM_BASE(&galpani2_ram2		)	// Work RAM
-	AM_RANGE(0x400000, 0x4fffff) AM_WRITE(galpani2_bg15_w) AM_BASE(&galpani2_bg15	)	// bg15
-	AM_RANGE(0x500000, 0x5fffff) AM_WRITE(MWA16_RAM							)	// bg15
-	AM_RANGE(0x600000, 0x600001) AM_WRITE(MWA16_NOP						)	// ? 0 at startup only
-	AM_RANGE(0x640000, 0x640001) AM_WRITE(MWA16_NOP						)	// ? 0 at startup only
-	AM_RANGE(0x680000, 0x680001) AM_WRITE(MWA16_NOP						)	// ? 0 at startup only
-	AM_RANGE(0x6c0000, 0x6c0001) AM_WRITE(MWA16_NOP						)	// ? 0 at startup only
-	AM_RANGE(0x700000, 0x700001) AM_WRITE(MWA16_NOP						)	// Watchdog
-	AM_RANGE(0x780000, 0x780001) AM_WRITE(MWA16_NOP						)	// ? 0 -> 1 -> 0 (lev 5)
-	AM_RANGE(0x7c0000, 0x7c0001) AM_WRITE(MWA16_RAM) AM_BASE(&galpani2_rombank	)	// Rom Bank
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x100000, 0x13ffff) AM_WRITE(MWA16_RAM) AM_BASE(&galpani2_ram2		)	/* Work RAM */
+	AM_RANGE(0x400000, 0x4fffff) AM_WRITE(galpani2_bg15_w) AM_BASE(&galpani2_bg15	)	/* bg15 */
+	AM_RANGE(0x500000, 0x5fffff) AM_WRITE(MWA16_RAM							)	/* bg15 */
+	AM_RANGE(0x600000, 0x600001) AM_WRITE(MWA16_NOP						)	/* ? 0 at startup only */
+	AM_RANGE(0x640000, 0x640001) AM_WRITE(MWA16_NOP						)	/* ? 0 at startup only */
+	AM_RANGE(0x680000, 0x680001) AM_WRITE(MWA16_NOP						)	/* ? 0 at startup only */
+	AM_RANGE(0x6c0000, 0x6c0001) AM_WRITE(MWA16_NOP						)	/* ? 0 at startup only */
+	AM_RANGE(0x700000, 0x700001) AM_WRITE(MWA16_NOP						)	/* Watchdog */
+	AM_RANGE(0x780000, 0x780001) AM_WRITE(MWA16_NOP						)	/* ? 0 -> 1 -> 0 (lev 5) */
+	AM_RANGE(0x7c0000, 0x7c0001) AM_WRITE(MWA16_RAM) AM_BASE(&galpani2_rombank	)	/* Rom Bank */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
-
 INPUT_PORTS_START( galpani2 )
-	PORT_START_TAG("IN0")	// IN0 - DSW + Player - 780000.w
+	PORT_START_TAG("IN0")	/* IN0 - DSW + Player - 780000.w */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0007, DEF_STR( Normal ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( Very_Easy ) )
@@ -361,7 +328,7 @@ INPUT_PORTS_START( galpani2 )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_START1  )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(1)
 
-	PORT_START_TAG("IN1")	// IN1 - DSW + Player - 780002.w
+	PORT_START_TAG("IN1")	/* IN1 - DSW + Player - 780002.w */
 	PORT_DIPNAME( 0x000f, 0x000f, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(      0x000f, "1 Coin/1 Credit  1/1" )
 	PORT_DIPSETTING(      0x000e, "2 Coin/1 Credit  2/1" )
@@ -399,18 +366,18 @@ INPUT_PORTS_START( galpani2 )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_START2  )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(1)
 
-	PORT_START_TAG("IN2")	// IN2 - Coins - 780004.w
+	PORT_START_TAG("IN2")	/* IN2 - Coins - 780004.w */
 	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_SPECIAL )	// CARD full
-	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_SPECIAL )	// CARD full
-	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_SPECIAL )	// CARD empty
+	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_SPECIAL )	/* CARD full */
+	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_SPECIAL )	/* CARD full */
+	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_SPECIAL )	/* CARD empty */
 
-	PORT_START_TAG("IN3")	// IN3 - ? - 780006.w
+	PORT_START_TAG("IN3")	/* IN3 - ? - 780006.w */
 	PORT_BIT(  0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN  )
@@ -424,18 +391,10 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-
-
-                                Graphics Layouts
-
-
-***************************************************************************/
-
 /*
-    16x16x8 made of four 8x8x8 tiles arrenged like: 01
-                                                    23
-*/
+ * 16x16x8 made of four 8x8x8 tiles arrenged like: 01
+ *                                                 23
+ */
 static const gfx_layout layout_16x16x8 =
 {
 	16,16,
@@ -449,17 +408,9 @@ static const gfx_layout layout_16x16x8 =
 
 static const gfx_decode galpani2_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_16x16x8,	0,	0x40	}, // [0] Sprites
+	{ REGION_GFX1, 0, &layout_16x16x8,	0,	0x40	}, /* [0] Sprites */
 	{ -1 }
 };
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
 
 
 /* CPU#1 Interrups */
@@ -470,8 +421,8 @@ INTERRUPT_GEN( galpani2_interrupt )
 	{
 		case 3:  cpunum_set_input_line(0, 3, HOLD_LINE); break;
 		case 2:  cpunum_set_input_line(0, 4, HOLD_LINE); break;
-		case 1:  cpunum_set_input_line(0, 5, HOLD_LINE); break;	// vblank?
-		case 0:  cpunum_set_input_line(0, 6, HOLD_LINE); break;	// hblank?
+		case 1:  cpunum_set_input_line(0, 5, HOLD_LINE); break;	/* vblank? */
+		case 0:  cpunum_set_input_line(0, 6, HOLD_LINE); break;	/* hblank? */
 	}
 }
 
@@ -510,7 +461,7 @@ static MACHINE_DRIVER_START( galpani2 )
 	MDRV_SCREEN_SIZE(320, 256)
 	MDRV_VISIBLE_AREA(0, 320-1, 0, 256-1-16)
 	MDRV_GFXDECODE(galpani2_gfxdecodeinfo)
-	MDRV_PALETTE_LENGTH(0x4000 + 0x200 + 0x8000)	// sprites, bg8, bg15
+	MDRV_PALETTE_LENGTH(0x4000 + 0x200 + 0x8000)	/* sprites, bg8, bg15 */
 	MDRV_COLORTABLE_LENGTH(0x4000)
 
 	MDRV_PALETTE_INIT(galpani2)
@@ -530,68 +481,54 @@ static MACHINE_DRIVER_START( galpani2 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-
-                                Roms Loading
-
-
-***************************************************************************/
-
-/***************************************************************************
-
-                                Gals Panic II
-
-
-Location      Device         File ID       Checksum
----------------------------------------------------
-CPU U134      27C4001      G001T1-U134-0     21A3   [ CPU 2 PROG ]
-CPU U125       27C010      G002T1-U125-0     8072   [ CPU 1 PROG ]
-CPU U126       27C010      G003T1-U126-0     C9C4   [ CPU 1 PROG ]
-CPU U133      27C4001      G204T1-U133-0     9EF7   [ CPU 2 PROG ]
-ROM U27        27C020      G204T1-U27-00     CA1D
-ROM U33        27C020      G204T1-U33-00     AF5D
-ROM U3       LH538500      GP2-100-0043      C90A   [ SOUND DATA ]
-ROM U7       LH538500      GP2-101-0044      CFEF   [ SOUND DATA ]
-ROM U10     KM2316000      GP2-102-0045      1558   [ SOUND DATA ]
-ROM U21      LM538500      GP2-200-0046      2E2E
-ROM U20      LH538500      GP2-201-0047      DB6E
-ROM U19      LH538500      GP2-202-0048      E181
-ROM U18      LH538500      GP2-203-0049      E520
-ROM U51      LH538500      GP2-300A-0052     50E9
-ROM U52      LH538500      GP2-300B-0053     DC51
-ROM U60     KM2316000      GP2-301-0035      35F6
-ROM U59     KM2316000      GP2-302-0036      BFF5
-ROM U58     KM2316000      GP2-303-0037      B860
-ROM U57     KM2316000      GP2-304-0038      BD55
-ROM U56     KM2316000      GP2-305-0039      D0F4
-ROM U55     KM2316000      GP2-306-0040      1311
-ROM U54     KM2316000      GP2-307-0041      1874
-ROM U53     KM2316000      GP2-308-0042      375F
-ROM U46      LH538500      GP2-309A-0050     97ED
-ROM U47      LH538500      GP2-309B-0051     2C13
-ROM U48      LH538500      GP2-309A-0055     2059
-ROM U75      GAL16V8A      S075.JED          08F9
-ROM U76      GAL16V8A      S076.JED          0878
-ROM U1      PEEL18CV8      S001.JED          03CA
-ROM U14     PEEL18CV8      S014.JED          039A
-
-
-Notes:  CPU - Main PCB   Z04G2-003
-        ROM - ROM PCB    Z04G2-SUB3
-
-        Checksums for the PLDs are the JEDEC checksums, not the file checksums
-
-Brief Hardware Overview
------------------------
-
-CPU1         - 68HC000-16
-CPU2         - 68HC000-16
-Sound     2x - M6295
-
-Custom ICs   - 10x PQFPs
-
-***************************************************************************/
+/*
+ *                                 Gals Panic II
+ *
+ * Location      Device         File ID       Checksum
+ * CPU U134      27C4001      G001T1-U134-0     21A3   [ CPU 2 PROG ]
+ * CPU U125       27C010      G002T1-U125-0     8072   [ CPU 1 PROG ]
+ * CPU U126       27C010      G003T1-U126-0     C9C4   [ CPU 1 PROG ]
+ * CPU U133      27C4001      G204T1-U133-0     9EF7   [ CPU 2 PROG ]
+ * ROM U27        27C020      G204T1-U27-00     CA1D
+ * ROM U33        27C020      G204T1-U33-00     AF5D
+ * ROM U3       LH538500      GP2-100-0043      C90A   [ SOUND DATA ]
+ * ROM U7       LH538500      GP2-101-0044      CFEF   [ SOUND DATA ]
+ * ROM U10     KM2316000      GP2-102-0045      1558   [ SOUND DATA ]
+ * ROM U21      LM538500      GP2-200-0046      2E2E
+ * ROM U20      LH538500      GP2-201-0047      DB6E
+ * ROM U19      LH538500      GP2-202-0048      E181
+ * ROM U18      LH538500      GP2-203-0049      E520
+ * ROM U51      LH538500      GP2-300A-0052     50E9
+ * ROM U52      LH538500      GP2-300B-0053     DC51
+ * ROM U60     KM2316000      GP2-301-0035      35F6
+ * ROM U59     KM2316000      GP2-302-0036      BFF5
+ * ROM U58     KM2316000      GP2-303-0037      B860
+ * ROM U57     KM2316000      GP2-304-0038      BD55
+ * ROM U56     KM2316000      GP2-305-0039      D0F4
+ * ROM U55     KM2316000      GP2-306-0040      1311
+ * ROM U54     KM2316000      GP2-307-0041      1874
+ * ROM U53     KM2316000      GP2-308-0042      375F
+ * ROM U46      LH538500      GP2-309A-0050     97ED
+ * ROM U47      LH538500      GP2-309B-0051     2C13
+ * ROM U48      LH538500      GP2-309A-0055     2059
+ * ROM U75      GAL16V8A      S075.JED          08F9
+ * ROM U76      GAL16V8A      S076.JED          0878
+ * ROM U1      PEEL18CV8      S001.JED          03CA
+ * ROM U14     PEEL18CV8      S014.JED          039A
+ *
+ * Notes:  CPU - Main PCB   Z04G2-003
+ *         ROM - ROM PCB    Z04G2-SUB3
+ *
+ *         Checksums for the PLDs are the JEDEC checksums, not the file checksums
+ *
+ * Brief Hardware Overview
+ *
+ * CPU1         - 68HC000-16
+ * CPU2         - 68HC000-16
+ * Sound     2x - M6295
+ *
+ * Custom ICs   - 10x PQFPs
+ */
 
 ROM_START( galpani2 )
  	ROM_REGION( 0x100000, REGION_CPU1, 0 )			/* CPU#1 Code */
@@ -629,13 +566,13 @@ ROM_START( galpani2 )
 	ROM_LOAD( "gp2-204a.188", 0x400000, 0x080000, CRC(613ad1d5) SHA1(0ea1d4306c3e1eca3d207be2f72214fb36db0d75) )
 
 	ROM_REGION( 0x140000, REGION_SOUND1, 0 )	/* Samples */
-	ROM_LOAD( "gp2-100.043", 0x040000, 0x100000, CRC(4235ac5b) SHA1(7e35831523fbb2d0587b9ab93c13b2b43dc481a8) )	// $10 x $10000
+	ROM_LOAD( "gp2-100.043", 0x040000, 0x100000, CRC(4235ac5b) SHA1(7e35831523fbb2d0587b9ab93c13b2b43dc481a8) )	/* $10 x $10000 */
 	ROM_COPY( REGION_SOUND1, 0x0c0000, 0, 0x40000 )
 
 	ROM_REGION( 0x400000, REGION_SOUND2, 0 )	/* Samples */
-	ROM_LOAD( "gp2-102.045", 0x000000, 0x100000, CRC(b4bee779) SHA1(a41098e4b8e48577719dc4bd7f09f5e893e8b388) )	//  $8 x $40000
+	ROM_LOAD( "gp2-102.045", 0x000000, 0x100000, CRC(b4bee779) SHA1(a41098e4b8e48577719dc4bd7f09f5e893e8b388) )	/* $8 x $40000 */
 	ROM_CONTINUE(            0x200000, 0x100000 )
-	ROM_LOAD( "gp2-101.044", 0x100000, 0x100000, CRC(f75ba6a0) SHA1(91cc0c019a7ebfa2562bbe570af029f00b5e0699) )	//  $4 x $40000
+	ROM_LOAD( "gp2-101.044", 0x100000, 0x100000, CRC(f75ba6a0) SHA1(91cc0c019a7ebfa2562bbe570af029f00b5e0699) )	/* $4 x $40000 */
 	ROM_RELOAD(              0x300000, 0x100000 )
 ROM_END
 
@@ -676,42 +613,40 @@ ROM_START( galpani2t )
 	ROM_LOAD16_BYTE( "g204t1.27", 0x400001, 0x040000, CRC(39059f66) SHA1(6bf41738033a13b63d96babf827c73c914323425) )
 
 	ROM_REGION( 0x140000, REGION_SOUND1, 0 )	/* Samples */
-	ROM_LOAD( "gp2-100.043", 0x040000, 0x100000, CRC(4235ac5b) SHA1(7e35831523fbb2d0587b9ab93c13b2b43dc481a8) )	// $10 x $10000
+	ROM_LOAD( "gp2-100.043", 0x040000, 0x100000, CRC(4235ac5b) SHA1(7e35831523fbb2d0587b9ab93c13b2b43dc481a8) )	/* $10 x $10000 */
 	ROM_COPY( REGION_SOUND1, 0x0c0000, 0, 0x40000 )
 
 	ROM_REGION( 0x400000, REGION_SOUND2, 0 )	/* Samples */
-	ROM_LOAD( "gp2-102.045", 0x000000, 0x100000, CRC(b4bee779) SHA1(a41098e4b8e48577719dc4bd7f09f5e893e8b388) )	//  $8 x $40000
+	ROM_LOAD( "gp2-102.045", 0x000000, 0x100000, CRC(b4bee779) SHA1(a41098e4b8e48577719dc4bd7f09f5e893e8b388) )	/* $8 x $40000 */
 	ROM_CONTINUE(            0x200000, 0x100000 )
-	ROM_LOAD( "gp2-101.044", 0x100000, 0x100000, CRC(f75ba6a0) SHA1(91cc0c019a7ebfa2562bbe570af029f00b5e0699) )	//  $4 x $40000
+	ROM_LOAD( "gp2-101.044", 0x100000, 0x100000, CRC(f75ba6a0) SHA1(91cc0c019a7ebfa2562bbe570af029f00b5e0699) )	/* $4 x $40000 */
 	ROM_RELOAD(              0x300000, 0x100000 )
 ROM_END
 /*
-CPU #0 PC 02F8F4 : OKI 1 bank 00000007
-CPU #0 PC 02F918 : OKI 1 (030)000000-000000
-043(16 banks):  0x10000 *: 2,8,
-044(4 banks):   0x40000 *: 1,3,
-045(8 banks):   0x40000 *: 1,
-CPU #0 PC 02F8D6 : OKI 0 bank 0000000A
-CPU #0 PC 02F918 : OKI 0 (380)000000-000000
-043(16 banks):  0x10000 *: 5,8,
-044(4 banks):   0x40000 *: -
-045(8 banks):   0x40000 *: -
-*/
+ * CPU #0 PC 02F8F4 : OKI 1 bank 00000007
+ * CPU #0 PC 02F918 : OKI 1 (030)000000-000000
+ * 043(16 banks):  0x10000 *: 2,8,
+ * 044(4 banks):   0x40000 *: 1,3,
+ * 045(8 banks):   0x40000 *: 1,
+ * CPU #0 PC 02F8D6 : OKI 0 bank 0000000A
+ * CPU #0 PC 02F918 : OKI 0 (380)000000-000000
+ * 043(16 banks):  0x10000 *: 5,8,
+ * 044(4 banks):   0x40000 *: -
+ * 045(8 banks):   0x40000 *: -
+ */
 
 /*
-
-Gals Panic II - Quiz Version (c) 1993 Kaneko
-
-CPUs: 68HC000-16 (x2)
-Sound: OKI6295 (x2)
-Customs: KC-BYO KA05-1068 (x2), KC-TAS KA07-1209, KC-YUU KA06-0041, KC-SHU KA03-1849 (x2), KC-001 (x2), PISCES, KC-002
-RAM: 6116 (x6), 52B256 (x4), 42101 (x2), 42426 (x2), 6264 (x2), 431000 (x8)
-X1: 27 MHz
-X2: 16 MHz
-X3: 33.333 MHz
-X4: 20 MHz
-
-*/
+ * Gals Panic II - Quiz Version (c) 1993 Kaneko
+ *
+ * CPUs: 68HC000-16 (x2)
+ * Sound: OKI6295 (x2)
+ * Customs: KC-BYO KA05-1068 (x2), KC-TAS KA07-1209, KC-YUU KA06-0041, KC-SHU KA03-1849 (x2), KC-001 (x2), PISCES, KC-002
+ * RAM: 6116 (x6), 52B256 (x4), 42101 (x2), 42426 (x2), 6264 (x2), 431000 (x8)
+ * X1: 27 MHz
+ * X2: 16 MHz
+ * X3: 33.333 MHz
+ * X4: 20 MHz
+ */
 
 ROM_START( galpani2j )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )			/* CPU#1 Code */

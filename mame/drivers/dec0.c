@@ -1,41 +1,39 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-  Data East 16 bit games - Bryan McPhail, mish@tendril.co.uk
-
-  This file contains drivers for:
-
-    * Heavy Barrel                            (USA set)
-    * Heavy Barrel                            (World set)
-    * Bad Dudes vs. Dragonninja               (USA set)
-    * Dragonninja                             (Japanese version of above)
-    * Birdie Try                              (Japanese set)
-    * Robocop                                 (World bootleg rom set)
-    * Robocop                                 (World rev 3)
-    * Robocop                                 (USA rev 1)
-    * Robocop                                 (USA rev 0)
-    * Hippodrome                              (USA set)
-    * Fighting Fantasy                        (Japanese version of above)
-    * Sly Spy                                 (USA rev 3)
-    * Sly Spy                                 (USA rev 2)
-    * Secret Agent                            (World set)
-    * Midnight Resistance                     (World set)
-    * Midnight Resistance                     (USA set)
-    * Midnight Resistance                     (Japanese set)
-    * Boulderdash                             (World set)
-
-    Heavy Barrel, Bad Dudes, Robocop, Birdie Try & Hippodrome use the 'MEC-M1'
-motherboard and varying game boards.  Sly Spy, Midnight Resistance and
-Boulderdash use the same graphics chips but are different pcbs.
-
-    There are Secret Agent (bootleg) and Robocop (bootleg) sets to add.
-
-    Thanks to Gouky & Richard Bush for information along the way, especially
-    Gouky's patch for Bad Dudes & YM3812 information!
-    Thanks to JC Alexander for fix to Robocop ending!
-
-***************************************************************************/
+/*
+ *   Data East 16 bit games - Bryan McPhail, mish@tendril.co.uk
+ *
+ *   This file contains drivers for:
+ *
+ *     * Heavy Barrel                            (USA set)
+ *     * Heavy Barrel                            (World set)
+ *     * Bad Dudes vs. Dragonninja               (USA set)
+ *     * Dragonninja                             (Japanese version of above)
+ *     * Birdie Try                              (Japanese set)
+ *     * Robocop                                 (World bootleg rom set)
+ *     * Robocop                                 (World rev 3)
+ *     * Robocop                                 (USA rev 1)
+ *     * Robocop                                 (USA rev 0)
+ *     * Hippodrome                              (USA set)
+ *     * Fighting Fantasy                        (Japanese version of above)
+ *     * Sly Spy                                 (USA rev 3)
+ *     * Sly Spy                                 (USA rev 2)
+ *     * Secret Agent                            (World set)
+ *     * Midnight Resistance                     (World set)
+ *     * Midnight Resistance                     (USA set)
+ *     * Midnight Resistance                     (Japanese set)
+ *     * Boulderdash                             (World set)
+ *
+ *     Heavy Barrel, Bad Dudes, Robocop, Birdie Try & Hippodrome use the 'MEC-M1'
+ * motherboard and varying game boards.  Sly Spy, Midnight Resistance and
+ * Boulderdash use the same graphics chips but are different pcbs.
+ *
+ *     There are Secret Agent (bootleg) and Robocop (bootleg) sets to add.
+ *
+ *     Thanks to Gouky & Richard Bush for information along the way, especially
+ *     Gouky's patch for Bad Dudes & YM3812 information!
+ *     Thanks to JC Alexander for fix to Robocop ending!
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -48,8 +46,6 @@ Boulderdash use the same graphics chips but are different pcbs.
 
 UINT16 *dec0_ram;
 UINT8 *robocop_shared_ram;
-
-/******************************************************************************/
 
 static WRITE16_HANDLER( dec0_control_w )
 {
@@ -120,8 +116,6 @@ static WRITE16_HANDLER( midres_sound_w )
 		cpunum_set_input_line(1,INPUT_LINE_NMI,PULSE_LINE);
 	}
 }
-
-/******************************************************************************/
 
 static UINT16 bandit_mcu_command, bandit_mcu_return;
 static UINT8 bandit_mcu_ports[4];
@@ -385,8 +379,6 @@ static ADDRESS_MAP_START( midres_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x340400, 0x3407ff) AM_WRITE(MWA16_RAM) AM_BASE(&dec0_pf1_rowscroll)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static WRITE8_HANDLER( YM3812_w )
 {
 	switch (offset) {
@@ -477,8 +469,6 @@ static ADDRESS_MAP_START( midres_s_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1f0000, 0x1f1fff) AM_WRITE(MWA8_BANK8) /* Main ram */
 	AM_RANGE(0x1ff400, 0x1ff403) AM_WRITE(H6280_irq_status_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 #define DEC0_PLAYER1_CONTROL \
 	PORT_START_TAG("IN0") /* Player 1 controls */ \
@@ -619,7 +609,7 @@ INPUT_PORTS_START( hbarrel )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -642,7 +632,7 @@ INPUT_PORTS_START( hbarrel )
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Allow_Continue ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -718,7 +708,7 @@ INPUT_PORTS_START( baddudes )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )	// According to some technical sources should be "Cabinet"
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )	/* According to some technical sources should be "Cabinet" */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -736,13 +726,13 @@ INPUT_PORTS_START( baddudes )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Allow_Continue ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -760,7 +750,7 @@ INPUT_PORTS_START( robocop )
 
 	PORT_START_TAG("DSW0")
 	DEC0_COIN_SETTING
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Demo_Sounds ) )
@@ -793,7 +783,7 @@ INPUT_PORTS_START( robocop )
 	PORT_DIPNAME( 0x40, 0x40, "Brink Time" )
 	PORT_DIPSETTING(    0x40, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x00, "Less" )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
@@ -805,7 +795,7 @@ INPUT_PORTS_START( hippodrm )
 
 	PORT_START_TAG("DSW0")
 	DEC0_COIN_SETTING
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Demo_Sounds ) )
@@ -814,7 +804,7 @@ INPUT_PORTS_START( hippodrm )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -835,9 +825,9 @@ INPUT_PORTS_START( hippodrm )
 	PORT_DIPSETTING(    0x30, DEF_STR( High ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Very_High ) )
 	PORT_DIPNAME( 0x40, 0x40, "Enemy Power on Continue" )
-	PORT_DIPSETTING(    0x40, "3 Dots" )	// 3 Dots less
-	PORT_DIPSETTING(    0x00, "2 Dots" )	// 2 Dots less
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPSETTING(    0x40, "3 Dots" )	/* 3 Dots less */
+	PORT_DIPSETTING(    0x00, "2 Dots" )	/* 2 Dots less */
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -909,13 +899,13 @@ INPUT_PORTS_START( slyspy )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Allow_Continue ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
@@ -936,7 +926,7 @@ INPUT_PORTS_START( midres )
 
 	PORT_START_TAG("DSW0")
 	DEC0_COIN_SETTING
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Demo_Sounds ) )
@@ -945,7 +935,7 @@ INPUT_PORTS_START( midres )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -960,16 +950,16 @@ INPUT_PORTS_START( midres )
 	PORT_DIPSETTING(    0x0c, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )	// Extra Lives?
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )	/* Extra Lives? */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	// Extra Lives?
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	/* Extra Lives? */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Allow_Continue ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -1032,7 +1022,7 @@ INPUT_PORTS_START( bouldash )
 	PORT_DIPSETTING(    0x0c, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )	// Always OFF
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )	/* Always OFF */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x20, 0x20, "Game Change Mode" )
@@ -1045,8 +1035,6 @@ INPUT_PORTS_START( bouldash )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
-
-/******************************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -1090,8 +1078,6 @@ static const gfx_decode midres_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/******************************************************************************/
-
 static void sound_irq(int linestate)
 {
 	cpunum_set_input_line(1,0,linestate); /* IRQ */
@@ -1111,8 +1097,6 @@ static struct YM3812interface ym3812b_interface =
 {
 	sound_irq2
 };
-
-/******************************************************************************/
 
 static void bandit_ym2203_irq_w(int state)
 {
@@ -1521,8 +1505,6 @@ static MACHINE_DRIVER_START( midres )
 	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.40)
 MACHINE_DRIVER_END
-
-/******************************************************************************/
 
 ROM_START( hbarrel )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )	/* 6*64k for 68000 code */
@@ -2285,26 +2267,24 @@ ROM_START( secretag )
 ROM_END
 
 /*
-
-secret agent - deco (clone)
-
-(snd)
-1 x z80
-1 x ym2203c
-1 x ym3812
-sa_01 and sa_02
-
-(prg)
-1 x 68000
-from sa_03 to sa_06
-
-(gfx)
-from sa_07 to sa_14
-from sa_15 to sa_22
-
-[dump.it]
-
-*/
+ * secret agent - deco (clone)
+ *
+ * (snd)
+ * 1 x z80
+ * 1 x ym2203c
+ * 1 x ym3812
+ * sa_01 and sa_02
+ *
+ * (prg)
+ * 1 x 68000
+ * from sa_03 to sa_06
+ *
+ * (gfx)
+ * from sa_07 to sa_14
+ * from sa_15 to sa_22
+ *
+ * [dump.it]
+ */
 
 ROM_START( secretab )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 ) /* 68000 code */
@@ -2325,7 +2305,7 @@ ROM_START( secretab )
 	ROM_REGION( 0x80000, REGION_GFX4, ROMREGION_DISPOSE ) /* sprites */
 
 	ROM_REGION( 0x20000, REGION_SOUND1, 0 )	/* ADPCM samples */
-	ROM_LOAD( "sa_02.bin",      0x00000, 0x10000,CRC(439eb5a9) SHA1(8d6baad8a1e89279ef0a378941d3d9b49a606864) ) // both halves identical
+	ROM_LOAD( "sa_02.bin",      0x00000, 0x10000,CRC(439eb5a9) SHA1(8d6baad8a1e89279ef0a378941d3d9b49a606864) ) /* both halves identical */
 
 	ROM_REGION( 0x10000, REGION_USER1, 0 )	/* Other Roms, work out what they're equivalent to and the correct decodes */
 	ROM_LOAD( "sa_07.bin",      0x00000, 0x10000,CRC(6ad2e575) SHA1(b6b159cb36e222fe62fc10271602226f027440e4) )
@@ -2540,8 +2520,6 @@ ROM_START( bouldshj )
 	ROM_REGION( 0x0100, REGION_PROMS, 0 )
 	ROM_LOAD( "ta-16.21k",          0x0000, 0x0100, CRC(ad26e8d4) SHA1(827337aeb8904429a1c050279240ae38aa6ce064) )	/* Priority (not used) */
 ROM_END
-
-/******************************************************************************/
 
 GAME( 1987, hbarrel,  0,        hbarrel,  hbarrel,  hbarrel,  ROT270, "Data East USA",         "Heavy Barrel (US)", 0 )
 GAME( 1987, hbarrelw, hbarrel,  hbarrel,  hbarrel,  hbarrelw, ROT270, "Data East Corporation", "Heavy Barrel (World)", 0 )

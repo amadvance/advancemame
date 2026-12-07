@@ -1,55 +1,47 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/*******************************************************************************
- WWF Superstars (C) 1989 Technos Japan  (drivers/wwfsstar.c)
-********************************************************************************
- driver by David Haywood
-
- Special Thanks to:
-
- Richard Bush & the Rest of the Raine Team - Raine's WWF Superstars driver on
- which most of this driver has been based.
-
-********************************************************************************
-
- Hardware:
-
- Primary CPU : 68000
-
- Sound CPUs : Z80
-
- Sound Chips : YM2151, M6295
-
- 3 Layers from now on if mentioned will be refered to as
-
- BG0 - Background
- SPR - Sprites
- FG0 - Foreground / Text Layer
-
-********************************************************************************
-
- Change Log:
- 03 Jun 2005 - Pierpaolo Prazzoli
-             | Fixed VBlank (i disagree ;-)
-             | Fixed some bad sprites
- 04 Mar 2002 | Fixed Dip Switches and Inputs    (Steph)
-             | Fixed screen flipping by using similar routine to the one
-             | in mame/vidhrdw/wwfwfest.c        (Steph)
- 18 Jun 2001 | Changed Interrupt Function .. its not fully understood whats
-             | is meant to be going on ..
- 15 Jun 2001 | Cleaned up Sprite Drawing a bit, correcting some clipping probs,
-             | mapped DSW's
- 15 Jun 2001 | First Submission of Driver,
- 14 Jun 2001 | Started Driver, using Raine Source as a reference for getting it
-             | up and running
-
-********************************************************************************
-
- Notes:
-
- - Scrolling *might* be slightly off, i'm not sure
-
-*******************************************************************************/
+/*
+ * WWF Superstars (C) 1989 Technos Japan  (drivers/wwfsstar.c)
+ * driver by David Haywood
+ *
+ * Special Thanks to:
+ *
+ * Richard Bush & the Rest of the Raine Team - Raine's WWF Superstars driver on
+ * which most of this driver has been based.
+ *
+ * Hardware:
+ *
+ * Primary CPU : 68000
+ *
+ * Sound CPUs : Z80
+ *
+ * Sound Chips : YM2151, M6295
+ *
+ * 3 Layers from now on if mentioned will be refered to as
+ *
+ * BG0 - Background
+ * SPR - Sprites
+ * FG0 - Foreground / Text Layer
+ *
+ * Change Log:
+ * 03 Jun 2005 - Pierpaolo Prazzoli
+ *             | Fixed VBlank (i disagree ;-)
+ *             | Fixed some bad sprites
+ * 04 Mar 2002 | Fixed Dip Switches and Inputs    (Steph)
+ *             | Fixed screen flipping by using similar routine to the one
+ *             | in mame/vidhrdw/wwfwfest.c        (Steph)
+ * 18 Jun 2001 | Changed Interrupt Function .. its not fully understood whats
+ *             | is meant to be going on ..
+ * 15 Jun 2001 | Cleaned up Sprite Drawing a bit, correcting some clipping probs,
+ *             | mapped DSW's
+ * 15 Jun 2001 | First Submission of Driver,
+ * 14 Jun 2001 | Started Driver, using Raine Source as a reference for getting it
+ *             | up and running
+ *
+ * Notes:
+ *
+ * - Scrolling *might* be slightly off, i'm not sure
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -74,11 +66,10 @@ static WRITE16_HANDLER ( wwfsstar_scrollwrite );
 
 static int vblank;
 
-/*******************************************************************************
- Memory Maps
-********************************************************************************
- Pretty Straightforward
-*******************************************************************************/
+/*
+ * Memory Maps
+ * Pretty Straightforward
+ */
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)	/* Rom */
@@ -146,11 +137,10 @@ static ADDRESS_MAP_START( writemem_sound_bootleg, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9800, 0x9800) AM_WRITE(OKIM6295_data_0_w)
 ADDRESS_MAP_END
 
-/*******************************************************************************
- Read / Write Handlers
-********************************************************************************
- as used by the above memory map
-*******************************************************************************/
+/*
+ * Read / Write Handlers
+ * as used by the above memory map
+ */
 
 int wwfsstar_scrollx, wwfsstar_scrolly; /* used in (vidhrdw/wwfsstar.c) */
 
@@ -187,19 +177,18 @@ static WRITE16_HANDLER( wwfsstar_irqack_w )
 		cpunum_set_input_line(0, 5, CLEAR_LINE);
 }
 
-/*
-    Interrupt behaviour verified from actual PCB.
-
-    After the post third match intermission, there's a tight loop
-    which polls the vblank input bit until it is active.
-    The subsequent vblank ISR does not complete during the vblank
-    duration. On the real PCB, the 68000 would catch the active
-    vblank value before the interrupt was taken. The MAME
-    implementation does not and thus hangs.
-
-    A hack is required: raise the vblank bit a scanline early.
-*/
-
+/**
+ * Interrupt behaviour verified from actual PCB.
+ *
+ * After the post third match intermission, there's a tight loop
+ * which polls the vblank input bit until it is active.
+ * The subsequent vblank ISR does not complete during the vblank
+ * duration. On the real PCB, the 68000 would catch the active
+ * vblank value before the interrupt was taken. The MAME
+ * implementation does not and thus hangs.
+ *
+ * A hack is required: raise the vblank bit a scanline early.
+ */
 static INTERRUPT_GEN( wwfsstars_interrupt )
 {
 	int scanline = 271 - cpu_getiloops();
@@ -234,13 +223,12 @@ static READ16_HANDLER( input_port_2_word_r_cust )
 	return readinputport(2) | vblank;
 }
 
-/*******************************************************************************
- Input Ports
-********************************************************************************
- 2 Sets of Player Controls
- A Misc Inputs inc. Coins
- 2 Sets of Dipswitches
-*******************************************************************************/
+/*
+ * Input Ports
+ * 2 Sets of Player Controls
+ * A Misc Inputs inc. Coins
+ * 2 Sets of Dipswitches
+ */
 
 INPUT_PORTS_START( wwfsstar )
 	PORT_START
@@ -308,7 +296,7 @@ INPUT_PORTS_START( wwfsstar )
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( On ) )
-	PORT_DIPNAME( 0x08, 0x08, "Super Techniques" )			// Check code at 0x014272
+	PORT_DIPNAME( 0x08, 0x08, "Super Techniques" )			/* Check code at 0x014272 */
 	PORT_DIPSETTING(    0x08, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hard ) )
 	PORT_DIPNAME( 0x30, 0x30, "Time" )
@@ -324,12 +312,11 @@ INPUT_PORTS_START( wwfsstar )
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
 INPUT_PORTS_END
 
-/*******************************************************************************
- Graphic Decoding
-********************************************************************************
- Tiles are decoded the same as Double Dragon, Strangely Enough another
- Technos Game ;)
-*******************************************************************************/
+/*
+ * Graphic Decoding
+ * Tiles are decoded the same as Double Dragon, Strangely Enough another
+ * Technos Game ;)
+ */
 
 static const gfx_layout tiles8x8_layout =
 {
@@ -364,12 +351,10 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-/*******************************************************************************
- Sound Stuff..
-********************************************************************************
- Straight from Ddragon 3
-*******************************************************************************/
-
+/**
+ * Sound Stuff..
+ * Straight from Ddragon 3
+ */
 static void wwfsstar_ymirq_handler(int irq)
 {
 	cpunum_set_input_line( 1, 0 , irq ? ASSERT_LINE : CLEAR_LINE );
@@ -392,10 +377,6 @@ static struct YM2203interface ym2203_interface_1 =
 	0, 0, 0, 0,
 	0
 };
-
-/*******************************************************************************
- Machine Driver(s)
-*******************************************************************************/
 
 static MACHINE_DRIVER_START( wwfsstar )
 
@@ -434,9 +415,7 @@ static MACHINE_DRIVER_START( wwfsstar )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.47)
 MACHINE_DRIVER_END
 
-/*
-    The bootleg replaces the YM2151 with two YM2203, and the sound hardware is mono.
-*/
+/* The bootleg replaces the YM2151 with two YM2203, and the sound hardware is mono. */
 static MACHINE_DRIVER_START( wwfsstarb2 )
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68000, 10000000)
@@ -474,10 +453,6 @@ static MACHINE_DRIVER_START( wwfsstarb2 )
 	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.47)
 MACHINE_DRIVER_END
-
-/*******************************************************************************
- Rom Loaders / Game Drivers
-*******************************************************************************/
 
 ROM_START( wwfsstar )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* Main CPU  (68000) */
@@ -712,7 +687,7 @@ ROM_START( wwfsstarb )
 	ROM_LOAD( "wwfs44.bin", 0x70000, 0x10000, CRC(4f965fa9) SHA1(4312838e216d2a90fe413d027f46d77c74a0aa07) )
 ROM_END
 
-/**
+/*
  * WWF Superstars (bootleg with 2xYM2203)
  *
  * This is a three board stack consisting of:

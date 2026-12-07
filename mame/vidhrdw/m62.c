@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:smf, David Haywood
-/***************************************************************************
-
-Video Hardware for Irem Games:
-Battle Road, Lode Runner, Kid Niki, Spelunker
-
-Tile/sprite priority system (for the Kung Fu Master M62 board):
-- Tiles with color code >= N (where N is set by jumpers) have priority over
-  sprites. Only bits 1-4 of the color code are used, bit 0 is ignored.
-
-- Two jumpers select whether bit 5 of the sprite color code should be used
-  to index the high address pin of the color PROMs, or to select high
-  priority over tiles (or both, but is this used by any game?)
-
-***************************************************************************/
+/*
+ * Video Hardware for Irem Games:
+ * Battle Road, Lode Runner, Kid Niki, Spelunker
+ *
+ * Tile/sprite priority system (for the Kung Fu Master M62 board):
+ * - Tiles with color code >= N (where N is set by jumpers) have priority over
+ *   sprites. Only bits 1-4 of the color code are used, bit 0 is ignored.
+ *
+ * - Two jumpers select whether bit 5 of the sprite color code should be used
+ *   to index the high address pin of the color PROMs, or to select high
+ *   priority over tiles (or both, but is this used by any game?)
+ */
 
 #include "driver.h"
 
@@ -36,21 +34,19 @@ static INT32 kidniki_text_vscroll;
 
 static INT32 spelunkr_palbank;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Kung Fu Master has a six 256x4 palette PROMs (one per gun; three for
-  characters, three for sprites).
-  I don't know the exact values of the resistors between the RAM and the
-  RGB output. I assumed these values (the same as Commando)
-
-  bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
-        -- 470 ohm resistor  -- RED/GREEN/BLUE
-        -- 1  kohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Kung Fu Master has a six 256x4 palette PROMs (one per gun; three for
+ * characters, three for sprites).
+ * I don't know the exact values of the resistors between the RAM and the
+ * RGB output. I assumed these values (the same as Commando)
+ *
+ * bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( irem )
 {
 	int i;
@@ -285,13 +281,11 @@ WRITE8_HANDLER( m62_textram_w )
 	tilemap_mark_tile_dirty( m62_foreground, offset >> 1 );
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void draw_sprites(mame_bitmap *bitmap, int colormask, int prioritymask, int priority)
 {
 	int offs;
@@ -544,7 +538,9 @@ VIDEO_START( battroad )
 
 
 /* almost identical but scrolling background, more characters, */
-/* no char x flip, and more sprites */
+/**
+ * No char x flip, and more sprites
+ */
 static void get_ldrun4_bg_tile_info( int offs )
 {
 	int code;

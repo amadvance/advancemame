@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Williams 6809 system
-
-***************************************************************************/
+/*
+ * Williams 6809 system
+ */
 
 #include "driver.h"
 #include "sndhrdw/williams.h"
@@ -64,12 +62,6 @@ static WRITE8_HANDLER( joust2_pia_3_cb1_w );
 
 
 
-/*************************************
- *
- *  Generic old-Williams PIA interfaces
- *
- *************************************/
-
 /* Generic PIA 0, maps to input ports 0 and 1 */
 const pia6821_interface williams_pia_0_intf =
 {
@@ -128,12 +120,6 @@ const pia6821_interface williams_snd_pia_intf =
 
 
 
-/*************************************
- *
- *  Game-specific old-Williams PIA interfaces
- *
- *************************************/
-
 /* Special PIA 0 for Lotto Fun, to handle the controls and ticket dispenser */
 const pia6821_interface lottofun_pia_0_intf =
 {
@@ -168,12 +154,6 @@ const pia6821_interface spdball_pia_3_intf =
 
 
 
-/*************************************
- *
- *  Generic later-Williams PIA interfaces
- *
- *************************************/
-
 /* Generic muxing PIA 0, maps to input ports 0/3 and 1; port select is CA2 */
 const pia6821_interface williams2_muxed_pia_0_intf =
 {
@@ -199,12 +179,6 @@ const pia6821_interface williams2_snd_pia_intf =
 };
 
 
-
-/*************************************
- *
- *  Game-specific later-Williams PIA interfaces
- *
- *************************************/
 
 /* Mystic Marathon PIA 0 */
 const pia6821_interface mysticm_pia_0_intf =
@@ -239,12 +213,6 @@ const pia6821_interface joust2_pia_1_intf =
 };
 
 
-
-/*************************************
- *
- *  Older Williams interrupts
- *
- *************************************/
 
 static void williams_va11_callback(int scanline)
 {
@@ -303,12 +271,6 @@ static void williams_snd_irq(int state)
 
 
 
-/*************************************
- *
- *  Older Williams initialization
- *
- *************************************/
-
 static void williams_common_init(void)
 {
 	/* reset the PIAs */
@@ -339,12 +301,6 @@ MACHINE_RESET( williams )
 }
 
 
-
-/*************************************
- *
- *  Newer Williams interrupts
- *
- *************************************/
 
 static void williams2_va11_callback(int scanline)
 {
@@ -383,12 +339,6 @@ static void williams2_endscreen_callback(int param)
 
 
 
-/*************************************
- *
- *  Newer Williams initialization
- *
- *************************************/
-
 static void williams2_postload(void)
 {
 	williams2_bank_select_w(0, vram_bank);
@@ -420,12 +370,6 @@ MACHINE_RESET( williams2 )
 }
 
 
-
-/*************************************
- *
- *  VRAM/ROM banking
- *
- *************************************/
 
 WRITE8_HANDLER( williams_vram_select_w )
 {
@@ -473,12 +417,6 @@ WRITE8_HANDLER( williams2_bank_select_w )
 
 
 
-/*************************************
- *
- *  Sound commands
- *
- *************************************/
-
 static void williams_deferred_snd_cmd_w(int param)
 {
 	pia_2_portb_w(0, param);
@@ -509,12 +447,6 @@ static WRITE8_HANDLER( williams2_snd_cmd_w )
 
 
 
-/*************************************
- *
- *  General input port handlers
- *
- *************************************/
-
 WRITE8_HANDLER( williams_port_select_w )
 {
 	port_select = data;
@@ -533,31 +465,30 @@ READ8_HANDLER( williams_input_port_1_4_r )
 }
 
 
-/*
- *  Williams 49-way joystick
+/**
+ * Williams 49-way joystick
  *
- *  The joystick works on a 7x7 grid system:
+ * The joystick works on a 7x7 grid system:
  *
- *      + + + | + + +
- *      + + + | + + +
- *      + + + | + + +
- *      ------+------
- *      + + + | + + +
- *      + + + | + + +
- *      + + + | + + +
+ *     + + + | + + +
+ *     + + + | + + +
+ *     + + + | + + +
+ *     ------+------
+ *     + + + | + + +
+ *     + + + | + + +
+ *     + + + | + + +
  *
- *  Each axis has 7 positions, reported as follows
- *  in 4 bits/axis:
+ * Each axis has 7 positions, reported as follows
+ * in 4 bits/axis:
  *
- *      0000 = left/up full
- *      0100 = left/up 2/3
- *      0110 = left/up 1/3
- *      0111 = center
- *      1011 = right/down 1/3
- *      1001 = right/down 2/3
- *      1000 = right/down full
+ *     0000 = left/up full
+ *     0100 = left/up 2/3
+ *     0110 = left/up 1/3
+ *     0111 = center
+ *     1011 = right/down 1/3
+ *     1001 = right/down 2/3
+ *     1000 = right/down full
  */
-
 READ8_HANDLER( williams_49way_port_0_r )
 {
 	static const UINT8 translate49[7] = { 0x0, 0x4, 0x6, 0x7, 0xb, 0x9, 0x8 };
@@ -575,12 +506,6 @@ READ8_HANDLER( williams_input_port_49way_0_5_r )
 
 
 
-/*************************************
- *
- *  CMOS access
- *
- *************************************/
-
 WRITE8_HANDLER( williams_cmos_w )
 {
 	/* only 4 bits are valid */
@@ -595,12 +520,6 @@ WRITE8_HANDLER( bubbles_cmos_w )
 }
 
 
-
-/*************************************
- *
- *  Watchdog
- *
- *************************************/
 
 WRITE8_HANDLER( williams_watchdog_reset_w )
 {
@@ -618,12 +537,6 @@ WRITE8_HANDLER( williams2_watchdog_reset_w )
 }
 
 
-
-/*************************************
- *
- *  Diagnostic controls
- *
- *************************************/
 
 WRITE8_HANDLER( williams2_7segment_w )
 {
@@ -659,12 +572,6 @@ WRITE8_HANDLER( williams2_7segment_w )
 }
 
 
-
-/*************************************
- *
- *  Defender-specific routines
- *
- *************************************/
 
 static void defender_postload(void)
 {
@@ -727,29 +634,17 @@ WRITE8_HANDLER( defender_bank_select_w )
 
 
 
-/*************************************
- *
- *  Mayday-specific routines
- *
- *************************************/
-
 READ8_HANDLER( mayday_protection_r )
 {
-	/* Mayday does some kind of protection check that is not currently understood  */
+	/* Mayday does some kind of protection check that is not currently understood */
 	/* However, the results of that protection check are stored at $a190 and $a191 */
-	/* These are compared against $a193 and $a194, respectively. Thus, to prevent  */
-	/* the protection from resetting the machine, we just return $a193 for $a190,  */
+	/* These are compared against $a193 and $a194, respectively. Thus, to prevent */
+	/* the protection from resetting the machine, we just return $a193 for $a190, */
 	/* and $a194 for $a191. */
 	return mayday_protection[offset + 3];
 }
 
 
-
-/*************************************
- *
- *  Sinistar-specific routines
- *
- *************************************/
 
 WRITE8_HANDLER( sinistar_vram_select_w )
 {
@@ -761,12 +656,6 @@ WRITE8_HANDLER( sinistar_vram_select_w )
 }
 
 
-
-/*************************************
- *
- *  Blaster-specific routines
- *
- *************************************/
 
 MACHINE_RESET( blaster )
 {
@@ -812,12 +701,6 @@ WRITE8_HANDLER( blaster_bank_select_w )
 
 
 
-/*************************************
- *
- *  Lotto Fun-specific routines
- *
- *************************************/
-
 static READ8_HANDLER( lottofun_input_port_0_r )
 {
 	/* merge in the ticket dispenser status */
@@ -825,12 +708,6 @@ static READ8_HANDLER( lottofun_input_port_0_r )
 }
 
 
-
-/*************************************
- *
- *  Turkey Shoot-specific routines
- *
- *************************************/
 
 static READ8_HANDLER( tshoot_input_port_0_3_r )
 {
@@ -859,12 +736,6 @@ static WRITE8_HANDLER( tshoot_lamp_w )
 }
 
 
-
-/*************************************
- *
- *  Joust 2-specific routines
- *
- *************************************/
 
 MACHINE_START( joust2 )
 {

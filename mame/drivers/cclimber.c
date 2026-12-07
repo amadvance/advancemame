@@ -1,131 +1,127 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Crazy Climber memory map (preliminary)
-as described by Lionel Theunissen (lionelth@ozemail.com.au)
-
-Crazy Kong is very similar to Crazy Climber, there is an additional ROM at
-5000-5fff and RAM is at 6000-6bff. Dip switches and input connections are
-different as well.
-
-Swimmer is similar but also different (e.g. it has two CPUs and two 8910,
-graphics are 3bpp instead of 2)
-
-0000h-4fffh ;20k program ROMs. ROM11=0000h
-                               ROM10=1000h
-                               ROM09=2000h
-                               ROM08=3000h
-                               ROM07=4000h
-
-8000h-83ffh ;1k scratchpad RAM.
-8800h-88ffh ;256 bytes Bigsprite RAM.
-9000h-93ffh ;1k screen RAM.
-9800h-981fh ;Column smooth scroll position. Corresponds to each char
-             column.
-
-9880h-989fh ;Sprite controls. 8 groups of 4 bytes:
-  1st byte; code/attribute.
-            Bits 0-5: sprite code.
-            Bit    6: x invert.
-            Bit    7: y invert.
-  2nd byte ;color.
-            Bits 0-3: colour. (palette scheme 0-15)
-            Bit    4: 0=charset1, 1 =charset 2.
-  3rd byte ;y position
-  4th byte ;x position
-
-98dc        bit 0  big sprite priority over sprites? (1 = less priority)
-98ddh ;Bigsprite colour/attribute.
-            Bit 0-2: Big sprite colour.
-            bit 3  ??
-            Bit   4: x invert.
-            Bit   5: y invert.
-98deh ;Bigsprite y position.
-98dfh ;Bigsprite x position.
-
-9c00h-9fffh ;1/2k colour RAM: Bits 0-3: colour. (palette scheme 0-15)
-                              Bit    4: 0=charset1, 1=charset2.
-                              Bit    5: (not used by CC)
-                              Bit    6: x invert.
-                              Bit    7: y invert. (not used by CC)
-
-a000h ;RD: Player 1 controls.
-            Bit 0: Left up
-                1: Left down
-                2: Left left
-                3: Left right
-                4: Right up
-                5: Right down
-                6: Right left
-                7: Right right
-
-a000h ;WR: Non Maskable interrupt.
-            Bit 0: 0=NMI disable, 1=NMI enable.
-
-a001h ;WR: Horizontal video direction (Crazy Kong sets it to 1).
-            Bit 0: 0=Normal, 1=invert.
-
-a002h ;WR: Vertical video direction (Crazy Kong sets it to 1).
-            Bit 0: 0=Normal, 1=invert.
-
-a004h ;WR: Sample trigger.
-            Bit 0: 0=Trigger.
-
-a800h ;RD: Player 2 controls (table model only).
-            Bit 0: Left up
-                1: Left down
-                2: Left left
-                3: Left right
-                4: Right up
-                5: Right down
-                6: Right left
-                7: Right right
-
-
-a800h ;WR: Sample rate speed.
-              Full byte value (0-255).
-
-b000h ;RD: DIP switches.
-            Bit 1,0: Number of climbers.
-                     00=3, 01=4, 10=5, 11=6.
-            Bit   2: Extra climber bonus.
-                     0=30000, 1=50000.
-            Bit   3: 1=Test Pattern
-            Bit 5,4: Coins per credit.
-                     00=1, 01=2, 10=3 11=4.
-            Bit 7,6: Plays per credit.
-                     00=1, 01=2, 10=3, 11=Freeplay.
-
-b000h ;WR: Sample volume.
-            Bits 0-5: Volume (0-31).
-
-b800h ;RD: Machine switches.
-            Bit 0: Coin 1.
-            Bit 1: Coin 2.
-            Bit 2: 1 Player start.
-            Bit 3: 2 Player start.
-            Bit 4: Upright/table select.
-                   0=table, 1=upright.
-
-
-I/O 8  ;AY-3-8910 Control Reg.
-I/O 9  ;AY-3-8910 Data Write Reg.
-I/O C  ;AY-3-8910 Data Read Reg.
-        Port A of the 8910 selects the digital sample to play
-
-Changes:
-25 Jan 98 LBO
-        * Added support for the real Swimmer bigsprite ROMs, courtesy of Gary Walton.
-        * Increased the IRQs for the Swimmer audio CPU to 4 to make it more "jaunty".
-          Not sure if this is accurate, but it should be closer.
-3 Mar 98 LBO
-        * Added alternate version of Swimmer.
-
-TODO:
-        * Verify timings of sound/music on Swimmer.
-
-***************************************************************************/
+/*
+ * Crazy Climber memory map (preliminary)
+ * as described by Lionel Theunissen (lionelth@ozemail.com.au)
+ *
+ * Crazy Kong is very similar to Crazy Climber, there is an additional ROM at
+ * 5000-5fff and RAM is at 6000-6bff. Dip switches and input connections are
+ * different as well.
+ *
+ * Swimmer is similar but also different (e.g. it has two CPUs and two 8910,
+ * graphics are 3bpp instead of 2)
+ *
+ * 0000h-4fffh ;20k program ROMs. ROM11=0000h
+ *                                ROM10=1000h
+ *                                ROM09=2000h
+ *                                ROM08=3000h
+ *                                ROM07=4000h
+ *
+ * 8000h-83ffh ;1k scratchpad RAM.
+ * 8800h-88ffh ;256 bytes Bigsprite RAM.
+ * 9000h-93ffh ;1k screen RAM.
+ * 9800h-981fh ;Column smooth scroll position. Corresponds to each char
+ *              column.
+ *
+ * 9880h-989fh ;Sprite controls. 8 groups of 4 bytes:
+ *   1st byte; code/attribute.
+ *             Bits 0-5: sprite code.
+ *             Bit    6: x invert.
+ *             Bit    7: y invert.
+ *   2nd byte ;color.
+ *             Bits 0-3: colour. (palette scheme 0-15)
+ *             Bit    4: 0=charset1, 1 =charset 2.
+ *   3rd byte ;y position
+ *   4th byte ;x position
+ *
+ * 98dc        bit 0  big sprite priority over sprites? (1 = less priority)
+ * 98ddh ;Bigsprite colour/attribute.
+ *             Bit 0-2: Big sprite colour.
+ *             bit 3  ??
+ *             Bit   4: x invert.
+ *             Bit   5: y invert.
+ * 98deh ;Bigsprite y position.
+ * 98dfh ;Bigsprite x position.
+ *
+ * 9c00h-9fffh ;1/2k colour RAM: Bits 0-3: colour. (palette scheme 0-15)
+ *                               Bit    4: 0=charset1, 1=charset2.
+ *                               Bit    5: (not used by CC)
+ *                               Bit    6: x invert.
+ *                               Bit    7: y invert. (not used by CC)
+ *
+ * a000h ;RD: Player 1 controls.
+ *             Bit 0: Left up
+ *                 1: Left down
+ *                 2: Left left
+ *                 3: Left right
+ *                 4: Right up
+ *                 5: Right down
+ *                 6: Right left
+ *                 7: Right right
+ *
+ * a000h ;WR: Non Maskable interrupt.
+ *             Bit 0: 0=NMI disable, 1=NMI enable.
+ *
+ * a001h ;WR: Horizontal video direction (Crazy Kong sets it to 1).
+ *             Bit 0: 0=Normal, 1=invert.
+ *
+ * a002h ;WR: Vertical video direction (Crazy Kong sets it to 1).
+ *             Bit 0: 0=Normal, 1=invert.
+ *
+ * a004h ;WR: Sample trigger.
+ *             Bit 0: 0=Trigger.
+ *
+ * a800h ;RD: Player 2 controls (table model only).
+ *             Bit 0: Left up
+ *                 1: Left down
+ *                 2: Left left
+ *                 3: Left right
+ *                 4: Right up
+ *                 5: Right down
+ *                 6: Right left
+ *                 7: Right right
+ *
+ * a800h ;WR: Sample rate speed.
+ *               Full byte value (0-255).
+ *
+ * b000h ;RD: DIP switches.
+ *             Bit 1,0: Number of climbers.
+ *                      00=3, 01=4, 10=5, 11=6.
+ *             Bit   2: Extra climber bonus.
+ *                      0=30000, 1=50000.
+ *             Bit   3: 1=Test Pattern
+ *             Bit 5,4: Coins per credit.
+ *                      00=1, 01=2, 10=3 11=4.
+ *             Bit 7,6: Plays per credit.
+ *                      00=1, 01=2, 10=3, 11=Freeplay.
+ *
+ * b000h ;WR: Sample volume.
+ *             Bits 0-5: Volume (0-31).
+ *
+ * b800h ;RD: Machine switches.
+ *             Bit 0: Coin 1.
+ *             Bit 1: Coin 2.
+ *             Bit 2: 1 Player start.
+ *             Bit 3: 2 Player start.
+ *             Bit 4: Upright/table select.
+ *                    0=table, 1=upright.
+ *
+ * I/O 8  ;AY-3-8910 Control Reg.
+ * I/O 9  ;AY-3-8910 Data Write Reg.
+ * I/O C  ;AY-3-8910 Data Read Reg.
+ *         Port A of the 8910 selects the digital sample to play
+ *
+ * Changes:
+ * 25 Jan 98 LBO
+ *         * Added support for the real Swimmer bigsprite ROMs, courtesy of Gary Walton.
+ *         * Increased the IRQs for the Swimmer audio CPU to 4 to make it more "jaunty".
+ *           Not sure if this is accurate, but it should be closer.
+ * 3 Mar 98 LBO
+ *         * Added alternate version of Swimmer.
+ *
+ * TODO:
+ *         * Verify timings of sound/music on Swimmer.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -165,7 +161,7 @@ static WRITE8_HANDLER( cannonb_spritewrite )
 {
 
 	unsigned char *ram = memory_region(REGION_CPU1);
-	/*Need to force it to use the sprite rom instead of tile rom for sprites*/
+	/* Need to force it to use the sprite rom instead of tile rom for sprites */
 	ram[0x9880+offset]=data;
 	if ((offset & 0x03)==1)
 		{
@@ -175,8 +171,10 @@ static WRITE8_HANDLER( cannonb_spritewrite )
 }
 
 
-/* Note that River Patrol reads/writes to a000-a4f0. This is a bug in the code.
-   The instruction at 0x0593 should say LD DE,$8000 */
+/*
+ * Note that River Patrol reads/writes to a000-a4f0. This is a bug in the code.
+ * The instruction at 0x0593 should say LD DE,$8000
+ */
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x5fff) AM_READ(MRA8_ROM)
@@ -210,7 +208,7 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa000, 0xa000) AM_WRITE(interrupt_enable_w)
 	AM_RANGE(0xa001, 0xa001) AM_WRITE(flip_screen_x_w)
 	AM_RANGE(0xa002, 0xa002) AM_WRITE(flip_screen_y_w)
-	AM_RANGE(0xa003, 0xa003) AM_WRITE(interrupt_enable_w) //used by Crazy Kong Bootleg with alt levels and speed up
+	AM_RANGE(0xa003, 0xa003) AM_WRITE(interrupt_enable_w) /* used by Crazy Kong Bootleg with alt levels and speed up */
 	AM_RANGE(0xa004, 0xa004) AM_WRITE(cclimber_sample_trigger_w)
 	AM_RANGE(0xa800, 0xa800) AM_WRITE(cclimber_sample_rate_w)
 	AM_RANGE(0xb000, 0xb000) AM_WRITE(cclimber_sample_volume_w)
@@ -223,7 +221,7 @@ static ADDRESS_MAP_START( cannonb_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 
 	AM_RANGE(0x8800, 0x8800) AM_READ(MRA8_NOP) /* must not return what's written (game will reset after coin insert if it returns 0xff)*/
 
-//AM_RANGE(0x8800, 0x8bff) AM_READ(MRA8_RAM)
+/* AM_RANGE(0x8800, 0x8bff) AM_READ(MRA8_RAM) */
 
 	AM_RANGE(0x9000, 0x93ff) AM_READ(MRA8_RAM)	/* video RAM */
 	AM_RANGE(0x9800, 0x981f) AM_READ(MRA8_RAM)	/* column scroll registers */
@@ -246,7 +244,6 @@ static ADDRESS_MAP_START( cannonb_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0x83ff) AM_WRITE(MWA8_RAM)
 
 	AM_RANGE(0x8800, 0x88ff) AM_WRITE(cclimber_bigsprite_videoram_w) AM_BASE(&cclimber_bsvideoram) AM_SIZE(&cclimber_bsvideoram_size)
-//AM_RANGE(0x8900, 0x8bff) AM_WRITE(MWA8_RAM)  /* not used, but initialized */
 	AM_RANGE(0x9000, 0x93ff) AM_WRITE(videoram_w) AM_BASE(&videoram) AM_SIZE(&videoram_size)
 	AM_RANGE(0x9400, 0x97ff) AM_WRITE(videoram_w) /* mirror address, used by Crazy Climber to draw windows */
 	/* 9800-9bff and 9c00-9fff share the same RAM, interleaved */
@@ -320,7 +317,7 @@ CCIN1
 	PORT_DIPSETTING(    0x01, "4" )
 	PORT_DIPSETTING(    0x02, "5" )
 	PORT_DIPSETTING(    0x03, "6" )
-	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unknown ) )		// Look code at 0x03c4 : 0x8076 is never tested !
+	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unknown ) )		/* Look code at 0x03c4 : 0x8076 is never tested ! */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( On ) )
 	PORT_BIT(    0x08, 0x00, IPT_DIPSWITCH_NAME ) PORT_NAME("Rack Test (Cheat)") PORT_CODE(KEYCODE_F1)
@@ -331,11 +328,11 @@ CCIN1
 	PORT_DIPSETTING(    0x20, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-	PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Coin_B ) )		// Also "Bonus Life" due to code at 0x03d4
-	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )		// Bonus life : 30000 points
-	PORT_DIPSETTING(    0x40, DEF_STR( 1C_2C ) )		// Bonus life : 50000 points
-	PORT_DIPSETTING(    0x80, DEF_STR( 1C_3C ) )		// Bonus life : 30000 points
-	PORT_DIPSETTING(    0xc0, DEF_STR( Free_Play ) )	// Bonus life : 50000 points
+	PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Coin_B ) )		/* Also "Bonus Life" due to code at 0x03d4 */
+	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )		/* Bonus life : 30000 points */
+	PORT_DIPSETTING(    0x40, DEF_STR( 1C_2C ) )		/* Bonus life : 50000 points */
+	PORT_DIPSETTING(    0x80, DEF_STR( 1C_3C ) )		/* Bonus life : 30000 points */
+	PORT_DIPSETTING(    0xc0, DEF_STR( Free_Play ) )	/* Bonus life : 50000 points */
 
 CCIN2
 INPUT_PORTS_END
@@ -421,11 +418,11 @@ INPUT_PORTS_START( cannonb )
 	PORT_DIPNAME( 0x02, 0x00, "Player title" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Bonus_Life ) ) //there is cocktail mode around here
-	PORT_DIPSETTING(    0x00, "7000" )//on
-	PORT_DIPSETTING(    0x04, "10000" )//cocktail off
-	PORT_DIPSETTING(    0x08, "15000" )//on
-	PORT_DIPSETTING(    0x0c, "20000" )//cocktail off
+	PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Bonus_Life ) ) /* there is cocktail mode around here */
+	PORT_DIPSETTING(    0x00, "7000" ) /* on */
+	PORT_DIPSETTING(    0x04, "10000" ) /* cocktail off */
+	PORT_DIPSETTING(    0x08, "15000" ) /* on */
+	PORT_DIPSETTING(    0x0c, "20000" ) /* cocktail off */
 	PORT_DIPNAME( 0x70, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x70, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0x50, DEF_STR( 4C_1C ) )
@@ -674,12 +671,6 @@ static MACHINE_DRIVER_START( cannonb )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( cclimber )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -1081,12 +1072,13 @@ ROM_START( silvland )
 	/* no samples */
 ROM_END
 
-/* This set came from a 'Silver Land' board with Silver Land GFX roms, however, the program roms are nearly
-   the same as River Patrol but appear to have an original ORCA copyright
-
-   I think the board was a half-converted board as 'Water Gage' and 'Bon Voyage' don't really fit the theme
-   of Silver Land so I'm loading the River Patrol GFX instead as they fit better
-*/
+/*
+ * This set came from a 'Silver Land' board with Silver Land GFX roms, however, the program roms are nearly
+ * the same as River Patrol but appear to have an original ORCA copyright
+ *
+ * I think the board was a half-converted board as 'Water Gage' and 'Bon Voyage' don't really fit the theme
+ * of Silver Land so I'm loading the River Patrol GFX instead as they fit better
+ */
 ROM_START( rpatrolo )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */
 	ROM_LOAD( "sci1.bin",       0x0000, 0x1000, CRC(33b01c90) SHA1(9c8da6dd963bfb0544ef99b8fdedcf86c32cdb6b) )
@@ -1114,14 +1106,16 @@ ROM_START( rpatrolo )
 	ROM_LOAD( "bprom2.9p",    0x0020, 0x0020, CRC(1743bd26) SHA1(9bb50f6e24a7ac3c9ddf3923e57c5532603009e5) )
 	ROM_LOAD( "bprom3.9c",    0x0040, 0x0020, CRC(ee03bc96) SHA1(45e33e750a536a904f30136d84dd7993d97e8e54) )
 
-	// these are the GFX Roms found on the board, from Silver Land, but IMO not correct for this program
+	/* these are the GFX Roms found on the board, from Silver Land, but IMO not correct for this program */
 	/* no samples */
 ROM_END
 
 
-/*This dump is a mess.  11n and 11k seem to be bad dumps, the second half should probably be sprite data
-  Comparing to set 2 11l and 11h are unnecessary, and are actually from Le Bagnard(set1), as is 5m.
-  5n ID'd as unknown, but it also is from bagnard with some patches.*/
+/*
+ * This dump is a mess.  11n and 11k seem to be bad dumps, the second half should probably be sprite data
+ * Comparing to set 2 11l and 11h are unnecessary, and are actually from Le Bagnard(set1), as is 5m.
+ * 5n ID'd as unknown, but it also is from bagnard with some patches.
+ */
 ROM_START( cannonbp )
 	ROM_REGION( 0x11000, REGION_CPU1, 0 )     /* 64k for code */
 	ROM_LOAD( "canballs.5d", 0x10000, 0x1000, CRC(43ad0d16) SHA1(682f1ee15e41bb5a161287536bb97704c0d3be9c) ) /* only this one ROM is encrypted */
@@ -1242,12 +1236,6 @@ static DRIVER_INIT( ckongb )
 	}
 }
 
-
-/***************************************************************************
-
-  Swimmer driver
-
-***************************************************************************/
 
 WRITE8_HANDLER( swimmer_bgcolor_w );
 WRITE8_HANDLER( swimmer_palettebank_w );
@@ -1576,8 +1564,8 @@ SWIMDSW1
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( On ) )
 	PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )		// labeled this way for similarities with 'swimmerb'
-	PORT_DIPSETTING(    0x40, DEF_STR( Hard ) )		// labeled this way for similarities with 'swimmerb'
+	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )		/* labeled this way for similarities with 'swimmerb' */
+	PORT_DIPSETTING(    0x40, DEF_STR( Hard ) )		/* labeled this way for similarities with 'swimmerb' */
 	PORT_DIPSETTING(    0x80, DEF_STR( Harder ) )
 	PORT_DIPSETTING(    0xc0, DEF_STR( Hardest ) )
 

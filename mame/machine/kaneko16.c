@@ -1,22 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, David Haywood
-/***************************************************************************
-
-
-                            MCU Code Simulation
-
-  CALC1 is a 40 pin DIP MCU of unknown type with unknown internal rom
-  CALC3 is a NEC uPD78322 series MCU with 16K internal rom & 640 bytes of ram
-TBSOP01 is a NEC uPD78324 series MCU with 32K internal rom & 1024 bytes of ram
-TBSOP02 is likely the same NEC uPD78324 series MCU as the TBS0P01
-
-Currently none of the MCUs' internal roms are dumped so simulation is used
-
-***************************************************************************/
+/*
+ *                             MCU Code Simulation
+ *
+ *   CALC1 is a 40 pin DIP MCU of unknown type with unknown internal rom
+ *   CALC3 is a NEC uPD78322 series MCU with 16K internal rom & 640 bytes of ram
+ * TBSOP01 is a NEC uPD78324 series MCU with 32K internal rom & 1024 bytes of ram
+ * TBSOP02 is likely the same NEC uPD78324 series MCU as the TBS0P01
+ *
+ * Currently none of the MCUs' internal roms are dumped so simulation is used
+ */
 
 #include "driver.h"
 #include "includes/kaneko16.h"
-#include "kanekotb.h"	// TOYBOX MCU trojaning results
+#include "kanekotb.h"	/* TOYBOX MCU trojaning results */
 #include "machine/eeprom.h"
 
 
@@ -26,18 +23,18 @@ Currently none of the MCUs' internal roms are dumped so simulation is used
 
 UINT16 *kaneko16_mcu_ram;
 
-/***************************************************************************
-                                Gals Panic (set 2)
-                                Gals Panic (set 3)
-                                Sand Scorpion
-                                Bonk's Adventure
-                                Blood Warrior
-***************************************************************************/
+/*
+ * Gals Panic (set 2)
+ * Gals Panic (set 3)
+ * Sand Scorpion
+ * Bonk's Adventure
+ * Blood Warrior
+ */
 
 /*
-    - see notes about this "calculator" implementation in drivers\galpanic.c
-    - bonkadv only uses Random Number, XY Overlap Collision bit and register '0x02'
-*/
+ * - see notes about this "calculator" implementation in drivers\galpanic.c
+ * - bonkadv only uses Random Number, XY Overlap Collision bit and register '0x02'
+ */
 static READ16_HANDLER(shogwarr_calc_r);
 static WRITE16_HANDLER(shogwarr_calc_w);
 
@@ -56,26 +53,26 @@ READ16_HANDLER(galpanib_calc_r) /* Simulation of the CALC1 MCU */
 
 	switch (offset)
 	{
-		case 0x00/2: // watchdog
+		case 0x00/2: /* watchdog */
 			return watchdog_reset_r(0);
 
-		case 0x02/2: // unknown (yet!), used by *MANY* games !!!
-			//popmessage("unknown collision reg");
+		case 0x02/2: /* unknown (yet!), used by *MANY* games !!! */
+			/* popmessage("unknown collision reg"); */
 			break;
 
-		case 0x04/2: // similar to the hit detection from SuperNova, but much simpler
+		case 0x04/2: /* similar to the hit detection from SuperNova, but much simpler */
 
-			// X Absolute Collision
+			/* X Absolute Collision */
 			if      (hit.x1p >  hit.x2p)	data |= 0x0200;
 			else if (hit.x1p == hit.x2p)	data |= 0x0400;
 			else if (hit.x1p <  hit.x2p)	data |= 0x0800;
 
-			// Y Absolute Collision
+			/* Y Absolute Collision */
 			if      (hit.y1p >  hit.y2p)	data |= 0x2000;
 			else if (hit.y1p == hit.y2p)	data |= 0x4000;
 			else if (hit.y1p <  hit.y2p)	data |= 0x8000;
 
-			// XY Overlap Collision
+			/* XY Overlap Collision */
 			hit.x12 = (hit.x1p) - (hit.x2p + hit.x2s);
 			hit.y12 = (hit.y1p) - (hit.y2p + hit.y2s);
 			hit.x21 = (hit.x1p + hit.x1s) - (hit.x2p);
@@ -106,7 +103,7 @@ WRITE16_HANDLER(galpanib_calc_w)
 {
 	switch (offset)
 	{
-		// p is position, s is size
+		/* p is position, s is size */
 		case 0x00/2: hit.x1p    = data; break;
 		case 0x02/2: hit.x1s    = data; break;
 		case 0x04/2: hit.y1p    = data; break;
@@ -137,7 +134,7 @@ WRITE16_HANDLER(bloodwar_calc_w)
 
 	switch (offset)
 	{
-		// p is position, s is size
+		/* p is position, s is size */
 		case 0x20/2: hit.x1p = data; break;
 		case 0x22/2: hit.x1s = data; break;
 		case 0x24/2: hit.y1p = data; break;
@@ -148,8 +145,10 @@ WRITE16_HANDLER(bloodwar_calc_w)
 		case 0x30/2: hit.y2p = data; break;
 		case 0x32/2: hit.y2s = data; break;
 
-		// this register is set to zero before any computation,
-		// but it has no effect on inputs or result registers
+		/*
+		 * this register is set to zero before any computation,
+		 * but it has no effect on inputs or result registers
+		 */
 		case 0x38/2: break;
 
 		default:
@@ -157,24 +156,23 @@ WRITE16_HANDLER(bloodwar_calc_w)
 	}
 }
 
-/*
- collision detection: absolute "distance", negative if no overlap
-         [one inside other] | [ normal overlap ] | [   no overlap   ]
-  rect1   <-------------->  |  <----------->     |  <--->
-  rect2       <----->       |     <----------->  |             <--->
-  result      <---------->  |     <-------->     |       <---->
-*/
-
+/**
+ * Collision detection: absolute "distance", negative if no overlap
+ *         [one inside other] | [ normal overlap ] | [   no overlap   ]
+ *  rect1   <-------------->  |  <----------->     |  <--->
+ *  rect2       <----->       |     <----------->  |             <--->
+ *  result      <---------->  |     <-------->     |       <---->
+ */
 static INT16 calc_compute_x(void)
 {
 	INT16 x_coll;
 
-	// X distance
-	if ((hit.x2p >= hit.x1p) && (hit.x2p < (hit.x1p + hit.x1s)))		// x2p inside x1
+	/* X distance */
+	if ((hit.x2p >= hit.x1p) && (hit.x2p < (hit.x1p + hit.x1s)))		/* x2p inside x1 */
 		x_coll = (hit.x1s - (hit.x2p - hit.x1p));
-	else if ((hit.x1p >= hit.x2p) && (hit.x1p < (hit.x2p + hit.x2s)))	// x1p inside x2
+	else if ((hit.x1p >= hit.x2p) && (hit.x1p < (hit.x2p + hit.x2s)))	/* x1p inside x2 */
 		x_coll = (hit.x2s - (hit.x1p - hit.x2p));
-	else																// normal/no overlap
+	else																/* normal/no overlap */
 	 	x_coll = ((hit.x1s + hit.x2s)/2) - abs((hit.x1p + hit.x1s/2) - (hit.x2p + hit.x2s/2));
 
 	return x_coll;
@@ -184,12 +182,12 @@ static INT16 calc_compute_y(void)
 {
 	INT16 y_coll;
 
-	// Y distance
-	if ((hit.y2p >= hit.y1p) && (hit.y2p < (hit.y1p + hit.y1s)))		// y2p inside y1
+	/* Y distance */
+	if ((hit.y2p >= hit.y1p) && (hit.y2p < (hit.y1p + hit.y1s)))		/* y2p inside y1 */
 		y_coll = (hit.y1s - (hit.y2p - hit.y1p));
-	else if ((hit.y1p >= hit.y2p) && (hit.y1p < (hit.y2p + hit.y2s)))	// y1p inside y2
+	else if ((hit.y1p >= hit.y2p) && (hit.y1p < (hit.y2p + hit.y2s)))	/* y1p inside y2 */
 		y_coll = (hit.y2s - (hit.y1p - hit.y2p));
-	else																// normal/no overlap
+	else																/* normal/no overlap */
 		y_coll = ((hit.y1s + hit.y2s)/2) - abs((hit.y1p + hit.y1s/2) - (hit.y2p + hit.y2s/2));
 
 	return y_coll;
@@ -213,30 +211,30 @@ READ16_HANDLER(bloodwar_calc_r)
 
 	switch (offset)
 	{
-		case 0x00/2: // X distance
+		case 0x00/2: /* X distance */
 			return x_coll;
 
-		case 0x02/2: // Y distance
+		case 0x02/2: /* Y distance */
 			return y_coll;
 
-		case 0x04/2: // similar to the hit detection from SuperNova, but much simpler
+		case 0x04/2: /* similar to the hit detection from SuperNova, but much simpler */
 
-			// 4th nibble: Y Absolute Collision -> possible values = 9,8,4,3,2
+			/* 4th nibble: Y Absolute Collision -> possible values = 9,8,4,3,2 */
 			if      (hit.y1p >  hit.y2p)	data |= 0x2000;
 			else if (hit.y1p == hit.y2p)	data |= 0x4000;
 			else if (hit.y1p <  hit.y2p)	data |= 0x8000;
 			if (y_coll<0) data |= 0x1000;
 
-			// 3rd nibble: X Absolute Collision -> possible values = 9,8,4,3,2
+			/* 3rd nibble: X Absolute Collision -> possible values = 9,8,4,3,2 */
 			if      (hit.x1p >  hit.x2p)	data |= 0x0200;
 			else if (hit.x1p == hit.x2p)	data |= 0x0400;
 			else if (hit.x1p <  hit.x2p)	data |= 0x0800;
 			if (x_coll<0) data |= 0x0100;
 
-			// 2nd nibble: always set to 4
+			/* 2nd nibble: always set to 4 */
 			data |= 0x0040;
 
-			// 1st nibble: XY Overlap Collision -> possible values = 0,2,4,f
+			/* 1st nibble: XY Overlap Collision -> possible values = 0,2,4,f */
 			if (x_coll>=0) data |= 0x0004;
 			if (y_coll>=0) data |= 0x0002;
 			if ((x_coll>=0)&&(y_coll>=0)) data |= 0x000F;
@@ -264,10 +262,9 @@ READ16_HANDLER(bloodwar_calc_r)
 }
 
 /*
-    B Rap Boys
-    Shogun Warriors
-
-*/
+ * B Rap Boys
+ * Shogun Warriors
+ */
 
 
 static struct {
@@ -291,29 +288,30 @@ static struct {
 } shogwarr_hit;
 
 
-//calculate simple intersection of two segments
-
+/**
+ * Calculate simple intersection of two segments
+ */
 static int shogwarr_calc_compute(int x1, int w1, int x2, int w2)
 {
 	int dist;
 
 	if(x2>=x1 && x2+w2<=(x1+w1))
 	{
-		//x2 inside x1
+		/* x2 inside x1 */
 		dist=w2;
 	}
 	else
 	{
 		if(x1>=x2 && x1+w1<=(x2+w2))
 		{
-			//x1 inside x2
+			/* x1 inside x2 */
 			dist=w1;
 		}
 		else
 		{
 			if(x2<x1)
 			{
-				//swap
+				/* swap */
 				int tmp=x1;
 				x1=x2;
 				x2=tmp;
@@ -327,8 +325,9 @@ static int shogwarr_calc_compute(int x1, int w1, int x2, int w2)
 	return dist;
 }
 
-//calc segment coordinates
-
+/**
+ * Calc segment coordinates
+ */
 static void shogwarr_calc_org(int mode, int x0, int s0,  int* x1, int* s1)
 {
 	switch(mode)
@@ -338,12 +337,12 @@ static void shogwarr_calc_org(int mode, int x0, int s0,  int* x1, int* s1)
 		case 2: *x1=x0-s0; *s1=s0; break;
 		case 3:	*x1=x0-s0; *s1=2*s0; break;
 	}
-	//x1 is the left most coord, s1 = width
+	/* x1 is the left most coord, s1 = width */
 }
 
 static void shogwarr_recalc_collisions(void)
 {
-	//calculate positions and sizes
+	/* calculate positions and sizes */
 
 	int mode=shogwarr_hit.mode;
 
@@ -374,25 +373,25 @@ static void shogwarr_recalc_collisions(void)
 	shogwarr_hit.z_coll = shogwarr_calc_compute(shogwarr_hit.z1p, shogwarr_hit.z1s, shogwarr_hit.z2p, shogwarr_hit.z2s);
 
 
-	// 4th nibble: Y Absolute Collision -> possible values = 9,8,4,3,2
+	/* 4th nibble: Y Absolute Collision -> possible values = 9,8,4,3,2 */
 	if      (shogwarr_hit.y1p >  shogwarr_hit.y2p)	shogwarr_hit.flags |= 0x2000;
 	else if (shogwarr_hit.y1p == shogwarr_hit.y2p)	shogwarr_hit.flags |= 0x4000;
 	else if (shogwarr_hit.y1p <  shogwarr_hit.y2p)	shogwarr_hit.flags |= 0x8000;
 	if (shogwarr_hit.y_coll<0) shogwarr_hit.flags |= 0x1000;
 
-	// 3rd nibble: X Absolute Collision -> possible values = 9,8,4,3,2
+	/* 3rd nibble: X Absolute Collision -> possible values = 9,8,4,3,2 */
 	if      (shogwarr_hit.x1p >  shogwarr_hit.x2p)	shogwarr_hit.flags |= 0x0200;
 	else if (shogwarr_hit.x1p == shogwarr_hit.x2p)	shogwarr_hit.flags |= 0x0400;
 	else if (shogwarr_hit.x1p <  shogwarr_hit.x2p)	shogwarr_hit.flags |= 0x0800;
 	if (shogwarr_hit.x_coll<0) shogwarr_hit.flags |= 0x0100;
 
-	// 2nd nibble: Z Absolute Collision -> possible values = 9,8,4,3,2
+	/* 2nd nibble: Z Absolute Collision -> possible values = 9,8,4,3,2 */
 	if      (shogwarr_hit.z1p >  shogwarr_hit.z2p)	shogwarr_hit.flags |= 0x0020;
 	else if (shogwarr_hit.z1p == shogwarr_hit.z2p)	shogwarr_hit.flags |= 0x0040;
 	else if (shogwarr_hit.z1p <  shogwarr_hit.z2p)	shogwarr_hit.flags |= 0x0080;
 	if (shogwarr_hit.z_coll<0) shogwarr_hit.flags |= 0x0010;
 
-	// 1st nibble: XYZ Overlap Collision
+	/* 1st nibble: XYZ Overlap Collision */
 	if ((shogwarr_hit.x_coll>=0)&&(shogwarr_hit.y_coll>=0)&&(shogwarr_hit.z_coll>=0)) shogwarr_hit.flags |= 0x0008;
 	if ((shogwarr_hit.x_coll>=0)&&(shogwarr_hit.z_coll>=0)) shogwarr_hit.flags |= 0x0004;
 	if ((shogwarr_hit.y_coll>=0)&&(shogwarr_hit.z_coll>=0)) shogwarr_hit.flags |= 0x0002;
@@ -405,7 +404,7 @@ static WRITE16_HANDLER(shogwarr_calc_w)
 	int idx=offset*4;
 	switch (idx)
 	{
-		// p is position, s is size
+		/* p is position, s is size */
 		case 0x00:
 		case 0x28:
 
@@ -472,15 +471,15 @@ static READ16_HANDLER(shogwarr_calc_r)
 
 	switch (idx)
 	{
-		case 0x00: // X distance
+		case 0x00: /* X distance */
 		case 0x10:
 			return shogwarr_hit.x_coll;
 
-		case 0x04: // Y distance
+		case 0x04: /* Y distance */
 		case 0x14:
 			return shogwarr_hit.y_coll;
 
-		case 0x18: // Z distance
+		case 0x18: /* Z distance */
 			return shogwarr_hit.z_coll;
 
 		case 0x08:
@@ -517,38 +516,36 @@ static READ16_HANDLER(shogwarr_calc_r)
 }
 
 
-/***************************************************************************
-                                CALC3 MCU:
-
-                                Shogun Warriors
-                                Fujiyama Buster
-                                B.Rap Boys
-***************************************************************************/
 /*
----------------------------------------------------------------------------
-                                CALC 3
-
-92  B.Rap Boys              KANEKO CALC3 508 (74 PIN PQFP)
-92  Shogun Warriors
-    Fujiyama Buster         KANEKO CALC3 508 (74 Pin PQFP)
----------------------------------------------------------------------------
-
-MCU Initialization command:
-
-shogwarr: CPU #0 PC 00037A : MCU executed command: 00FF 0059 019E 030A FFFE 0042 0020 7FE0
-fjbuster: CPU #0 PC 00037A : MCU executed command: 00FF 0059 019E 030A FFFE 0042 0020 7FE0
-brapboys: CPU #0 PC 000BAE : MCU executed command: 00FF 00C2 0042 0830 082E 00C8 0020 0872
-
-shogwarr/fjbuster:
-
-00FF : busy flag, MCU clears it when cmd finished (main program loops until it's cleared)
-0059 : MCU writes DSW -> $102e15
-019E : Eeprom data address - dumps the 0x80 bytes of Eeprom here
-030A : location where MCU will get its parameters from now on
-FFFE : probably polled by MCU, needs to be kept alive (cleared by main cpu - IT2)
-0042 : MCU writes its checksum
-00207FE0 : base of 'stack' used when transfering tables out of MCU
-*/
+ * CALC3 MCU:
+ *
+ * Shogun Warriors
+ * Fujiyama Buster
+ * B.Rap Boys
+ */
+/*
+ *                                 CALC 3
+ *
+ * 92  B.Rap Boys              KANEKO CALC3 508 (74 PIN PQFP)
+ * 92  Shogun Warriors
+ *     Fujiyama Buster         KANEKO CALC3 508 (74 Pin PQFP)
+ *
+ * MCU Initialization command:
+ *
+ * shogwarr: CPU #0 PC 00037A : MCU executed command: 00FF 0059 019E 030A FFFE 0042 0020 7FE0
+ * fjbuster: CPU #0 PC 00037A : MCU executed command: 00FF 0059 019E 030A FFFE 0042 0020 7FE0
+ * brapboys: CPU #0 PC 000BAE : MCU executed command: 00FF 00C2 0042 0830 082E 00C8 0020 0872
+ *
+ * shogwarr/fjbuster:
+ *
+ * 00FF : busy flag, MCU clears it when cmd finished (main program loops until it's cleared)
+ * 0059 : MCU writes DSW -> $102e15
+ * 019E : Eeprom data address - dumps the 0x80 bytes of Eeprom here
+ * 030A : location where MCU will get its parameters from now on
+ * FFFE : probably polled by MCU, needs to be kept alive (cleared by main cpu - IT2)
+ * 0042 : MCU writes its checksum
+ * 00207FE0 : base of 'stack' used when transfering tables out of MCU
+ */
 
 void calc3_mcu_run(void);
 static int calc3_mcu_status, calc3_mcu_command_offset;
@@ -584,14 +581,15 @@ static UINT16 calc3_mcu_crc;
 
 /* decryption tables */
 
-/* this should probably be derived from the final block at the end of the MCU rom somehow ...
-    (see 'finalblock' debug output when verbose = 1)
-   for now just putting it in a bit table, only used keys are filled in as nothing else was
-   extracted when getting the tables, unknown values are filled in as -1
-
-   key 0 means no decryption, this could be done in logic rather than expecting the first
-   part of the table to be 0
-*/
+/*
+ * this should probably be derived from the final block at the end of the MCU rom somehow ...
+ *  (see 'finalblock' debug output when verbose = 1)
+ * for now just putting it in a bit table, only used keys are filled in as nothing else was
+ * extracted when getting the tables, unknown values are filled in as -1
+ *
+ * key 0 means no decryption, this could be done in logic rather than expecting the first
+ * part of the table to be 0
+ */
 
 static const INT16 calc3_keydata[0x40*0x100] = {
 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
@@ -1620,7 +1618,7 @@ static const INT16 calc3_keydata[0x40*0x100] = {
   -1,  -1,  -1,  -1,  -1,  -1,  -1,  -1,  -1,  -1,  -1,  -1,  -1,  -1,  -1,  -1,
  };
 
-// global so we can use them in the filename when we save out the data (debug..)
+/* global so we can use them in the filename when we save out the data (debug..) */
 static UINT8 calc3_decryption_key_byte;
 static UINT8 calc3_alternateswaps;
 static UINT8 calc3_shift;
@@ -1655,7 +1653,9 @@ static UINT8 shift_bits(UINT8 dat, int bits)
 	return dat;
 }
 
-// endian safe? you're having a laugh
+/**
+ * Endian safe? you're having a laugh
+ */
 static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 {
 	UINT8* rom = memory_region(REGION_CPU2);
@@ -1675,21 +1675,21 @@ static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 
 	rom++;
 
-	// scan through the linked list to find the start of the requested table info
+	/* scan through the linked list to find the start of the requested table info */
 	for (x=0;x<tabnum;x++)
 	{
-		UINT8 blocksize_offset = rom[offset+0]; // location of the 'block length'
+		UINT8 blocksize_offset = rom[offset+0]; /* location of the 'block length' */
 		offset+= blocksize_offset+1;
 		length = rom[offset+0] | (rom[offset+1]<<8);
 		offset+=length+2;
 	}
 
-	// we're at the start of the block, get the info about it
+	/* we're at the start of the block, get the info about it */
 	{
 		UINT16 inline_table_base = 0;
 		UINT16 inline_table_size = 0;
 		calc3_database = offset;
-		calc3_blocksize_offset =    rom[offset+0]; // location of the 'block length'
+		calc3_blocksize_offset =    rom[offset+0]; /* location of the 'block length' */
 		calc3_mode =                rom[offset+1];
 		calc3_alternateswaps =             rom[offset+2];
 		calc3_shift = (calc3_alternateswaps &0xf0)>>4;
@@ -1699,8 +1699,10 @@ static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 
 		calc3_decryption_key_byte = rom[offset+3];
 
-		// if blocksize_offset > 3, it appears to specify the encryption table as 'inline' which can be of any size (odd or even) and loops over the bytes to decrypt
-		// the decryption key specified seems to be ignored?
+		/*
+		 * if blocksize_offset > 3, it appears to specify the encryption table as 'inline' which can be of any size (odd or even) and loops over the bytes to decrypt
+		 * the decryption key specified seems to be ignored?
+		 */
 		if (calc3_blocksize_offset>3)
 		{
 			inline_table_base = offset+4;
@@ -1711,41 +1713,50 @@ static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 		length = rom[offset+0] | (rom[offset+1]<<8);
 		offset+=2;
 
-		// copy + decrypt the table to the specified memory area
-		//if (dstram)
+		/*
+		 *  copy + decrypt the table to the specified memory area
+		 */
 		{
 			int i;
 
 			if (length==0x00)
 			{
-				// shogwarr does this with 'mode' as 0x08, which probably has some special meaning
-				//printf("CALC3: requested 0 length table!\n");
-				// -- seems to be 'reset stack' to default for the protection table writes
+				/*
+				 *  shogwarr does this with 'mode' as 0x08, which probably has some special meaning
+				 * printf("CALC3: requested 0 length table!\n");
+				 *  -- seems to be 'reset stack' to default for the protection table writes
+				 */
 
-				// except this will break shogun going into game, must be specific conditions for
-				// this, or it can remember addresses and restore those
+				/*
+				 * except this will break shogun going into game, must be specific conditions for
+				 * this, or it can remember addresses and restore those
+				 */
 
-				// hack, set it to a known address instead of trying to restore to anywhere specific..
-				// might break at some point tho, eg if it doesn't write command 06 often enough because it trys to use another one like 07...
-				// need to understand the meaning of this (test hw?)
+				/*
+				 * hack, set it to a known address instead of trying to restore to anywhere specific..
+				 * might break at some point tho, eg if it doesn't write command 06 often enough because it trys to use another one like 07...
+				 * need to understand the meaning of this (test hw?)
+				 */
 
-				// !dstram is used because we don't want to process these during our initial table scan, only when the game asks!
+				/* !dstram is used because we don't want to process these during our initial table scan, only when the game asks! */
 
 				if (calc3_mode==0x06)
 				{
-					calc3_writeaddress_current = 0x202000; // this is reasoanble for brapboys, not sure about shogun, needs emulating properly!
-					//calc3_writeaddress_current = 0x20c000;
+					calc3_writeaddress_current = 0x202000; /* this is reasoanble for brapboys, not sure about shogun, needs emulating properly! */
+					/* calc3_writeaddress_current = 0x20c000; */
 				}
 				else if (calc3_mode==0x07)
 				{
-					// also calls empty table with Mode? 07
-					// maybe they reset to different points?
+					/*
+					 * also calls empty table with Mode? 07
+					 * maybe they reset to different points?
+					 */
 				}
 				else if (calc3_mode==0x08 && !dstram)
 				{
 
 					{
-						int length;//, size;
+						int length; /* , size; */
 						UINT8 *dat;
 
 						dat = (UINT8 *)EEPROM_get_data_pointer(&length);
@@ -1767,7 +1778,7 @@ static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 
 			if (inline_table_size)
 			{
-			// these should be derived from the inline table somehow, probably just a +/- swap like the normal stuff.. maybe
+			/* these should be derived from the inline table somehow, probably just a +/- swap like the normal stuff.. maybe */
 				UINT8 extra[]  = { 0x14,0xf0,0xf8,0xd2,0xbe,0xfc,0xac,0x86,0x64,0x08,0x0c,0x74,0xd6,0x6a,0x24,0x12,0x1a,0x72,0xba,0x48,0x76,0x66,0x4a,0x7c,0x5c,0x82,0x0a,0x86,0x82,0x02,0xe6 };
 				UINT8 extra2[] = { 0x2f,0x04,0xd1,0x69,0xad,0xeb,0x10,0x95,0xb0,0x2f,0x0a,0x83,0x7d,0x4e,0x2a,0x07,0x89,0x52,0xca,0x41,0xf1,0x4f,0xaf,0x1c,0x01,0xe9,0x89,0xd2,0xaf,0xcd };
 
@@ -1853,7 +1864,7 @@ static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 							program_write_byte(dstoffset+i, dat);
 						}
 
-						// debug, used to output tables at the start
+						/* debug, used to output tables at the start */
 						if (dstram)
 						{
 							dstram[(dstoffset+i)^1] = dat;
@@ -1912,7 +1923,7 @@ static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 						}
 						else if (calc3_alternateswaps==3)
 						{
-							// same as 0
+							/* same as 0 */
 							if ((i&1)==0) dat = shift_bits(dat, 8-calc3_shift);
 							else          dat = shift_bits(dat, calc3_shift);
 						}
@@ -1926,7 +1937,7 @@ static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 							program_write_byte(dstoffset+i, dat);
 						}
 
-						// debug, used to output tables at the start
+						/* debug, used to output tables at the start */
 						if (dstram)
 						
 						{
@@ -1987,7 +1998,7 @@ void calc3_mcu_run(void)
 
 	if ( calc3_mcu_status != (1|2|4|8) )	return;
 
-	if (calc3_dsw_addr) program_write_byte(calc3_dsw_addr+0x200000, ( ~readinputport(4))&0xff); // // DSW // dsw actually updates in realtime - mcu reads+writes it every frame
+	if (calc3_dsw_addr) program_write_byte(calc3_dsw_addr+0x200000, ( ~readinputport(4))&0xff); /* // DSW // dsw actually updates in realtime - mcu reads+writes it every frame */
 
 
 	mcu_command = kaneko16_mcu_ram[calc3_mcu_command_offset/2 + 0];
@@ -2000,7 +2011,7 @@ void calc3_mcu_run(void)
 		if (mcu_command == 0xff)
 		{
 
-			// clear old command (handshake to main cpu)
+			/* clear old command (handshake to main cpu) */
 			kaneko16_mcu_ram[(calc3_mcu_command_offset>>1)+0] = 0x0000;
 
 			calc3_dsw_addr =           kaneko16_mcu_ram[(0>>1) + 1];
@@ -2011,13 +2022,13 @@ void calc3_mcu_run(void)
 			calc3_writeaddress =      (kaneko16_mcu_ram[(0>>1) + 6] << 16) |
 			                          (kaneko16_mcu_ram[(0>>1) + 7]);
 
-			// set our current write / stack pointer to the address specified
+			/* set our current write / stack pointer to the address specified */
 			calc3_writeaddress_current = calc3_writeaddress;
 
-			kaneko16_mcu_ram[cakc3_checkumaddress / 2] = calc3_mcu_crc;				// MCU Rom Checksum!
+			kaneko16_mcu_ram[cakc3_checkumaddress / 2] = calc3_mcu_crc;				/* MCU Rom Checksum! */
 
 			{
-				int length;//, size;
+				int length; /* , size; */
 				UINT8 *dat;
 
 				dat = (UINT8 *)EEPROM_get_data_pointer(&length);
@@ -2036,7 +2047,7 @@ void calc3_mcu_run(void)
 			int num_transfers = mcu_command;
 			int i;
 
-			// clear old command (handshake to main cpu)
+			/* clear old command (handshake to main cpu) */
 			kaneko16_mcu_ram[calc3_mcu_command_offset>>1] = 0x0000;;
 
 			for (i=0;i<num_transfers;i++)
@@ -2044,8 +2055,8 @@ void calc3_mcu_run(void)
 				int param1 = kaneko16_mcu_ram[(calc3_mcu_command_offset>>1) + 1 + (2*i)];
 				int param2 = kaneko16_mcu_ram[(calc3_mcu_command_offset>>1) + 2 + (2*i)];
 				UINT8  commandtabl = (param1&0xff00) >> 8;
-				UINT16 commandaddr =param2;// (param1&0x00ff) | (param2&0xff00);
-				UINT8  commandunk =  (param1&0x00ff); // brap boys sets.. seems to cause further writebasck address displacement?? (when tested on hw it looked like a simple +, but that doesn't work for brapboys...)
+				UINT16 commandaddr =param2; /* (param1&0x00ff) | (param2&0xff00); */
+				UINT8  commandunk =  (param1&0x00ff); /* brap boys sets.. seems to cause further writebasck address displacement?? (when tested on hw it looked like a simple +, but that doesn't work for brapboys...) */
 				{
 					int length;
 
@@ -2072,72 +2083,64 @@ void calc3_mcu_run(void)
 }
 
 
-/***************************************************************************
-                                TOYBOX MCU:
-
-                                Bonk's Adventure
-                                Blood Warrior
-                                Great 1000 Miles Rally
-                                ...
-***************************************************************************/
 /*
----------------------------------------------------------------------------
-                                TOYBOX
-
-94  Bonk's Adventure            TOYBOX?            TBSOP01
-94  Blood Warrior               TOYBOX?            TBS0P01 452 9339PK001
-94  Great 1000 Miles Rally      TOYBOX                                                  "MM0525-TOYBOX199","USMM0713-TB1994 "
-95  Great 1000 Miles Rally 2    TOYBOX      KANEKO TBSOP02 454 9451MK002 (74 pin PQFP)  "USMM0713-TB1994 "
-95  Jackie Chan                 TOYBOX                                                  "USMM0713-TB1994 "
-95  Gals Panic 3                TOYBOX?            TBSOP01
----------------------------------------------------------------------------
-
-All the considerations are based on the analysis of jchan, and to a fewer extent galpani3, and make references to the current driver sources:
-
-MCU triggering:
----------------
-
-the 4 JCHAN_MCU_COM_W(...) are in fact 2 groups:
-
-AM_RANGE(0x330000, 0x330001) AM_WRITE(jchan_mcu_com0_w) // _[ these 2 are set to 0xFFFF
-AM_RANGE(0x340000, 0x340001) AM_WRITE(jchan_mcu_com1_w) //  [ for MCU to execute cmd
-
-AM_RANGE(0x350000, 0x350001) AM_WRITE(jchan_mcu_com2_w) // _[ these 2 are set to 0xFFFF
-AM_RANGE(0x360000, 0x360001) AM_WRITE(jchan_mcu_com3_w) //  [ for MCU to return its status
-
-
-MCU parameters:
----------------
-
-mcu_command = kaneko16_mcu_ram[0x0010/2];    // command nb
-mcu_offset  = kaneko16_mcu_ram[0x0012/2]/2;  // offset in shared RAM where MCU will write
-mcu_subcmd  = kaneko16_mcu_ram[0x0014/2];    // sub-command parameter, happens only for command #4
-
-
-    the only MCU commands found in program code are:
-    - 0x04: protection: provide data (see below) and code <<<---!!!
-    - 0x03: read DSW
-    - 0x02: load game settings \ stored in ATMEL AT93C46 chip,
-    - 0x42: save game settings / 128 bytes serial EEPROM
-
-
-Current feeling of devs is that this EEPROM might also play a role in the protection scheme,
-but I (SV) feel that it is very unlikely because of the following, which has been verified:
-if the checksum test fails at most 3 times, then the initial settings, stored in main68k ROM,
-are loaded in RAM then saved with cmd 0x42 (see code @ $5196 & $50d4)
-Note that this is valid for jchan only, other games haven't been looked at.
-
-Others:
--------
-
-There is one interesting MCU cmd $4 in jchan:
--> sub-cmd $3d, MCU writes the string "USMM0713-TB1994 "
-
-The very same string is written by gtmr games (gtmre/gtmrusa/gtmr2) but apparently with no sub-cmd: this string is
-probably the MCU model string, so this one should be in internal MCU ROM (another one for gtmr is "MM0525-TOYBOX199")
-
-TODO: look at this one since this remark is only driver-based.
-*/
+ * TOYBOX MCU:
+ *
+ * Bonk's Adventure
+ * Blood Warrior
+ * Great 1000 Miles Rally
+ * ...
+ */
+/*
+ *                                 TOYBOX
+ *
+ * 94  Bonk's Adventure            TOYBOX?            TBSOP01
+ * 94  Blood Warrior               TOYBOX?            TBS0P01 452 9339PK001
+ * 94  Great 1000 Miles Rally      TOYBOX                                                  "MM0525-TOYBOX199","USMM0713-TB1994 "
+ * 95  Great 1000 Miles Rally 2    TOYBOX      KANEKO TBSOP02 454 9451MK002 (74 pin PQFP)  "USMM0713-TB1994 "
+ * 95  Jackie Chan                 TOYBOX                                                  "USMM0713-TB1994 "
+ * 95  Gals Panic 3                TOYBOX?            TBSOP01
+ *
+ * All the considerations are based on the analysis of jchan, and to a fewer extent galpani3, and make references to the current driver sources:
+ *
+ * MCU triggering:
+ *
+ * the 4 JCHAN_MCU_COM_W(...) are in fact 2 groups:
+ *
+ * AM_RANGE(0x330000, 0x330001) AM_WRITE(jchan_mcu_com0_w) // _[ these 2 are set to 0xFFFF
+ * AM_RANGE(0x340000, 0x340001) AM_WRITE(jchan_mcu_com1_w) //  [ for MCU to execute cmd
+ *
+ * AM_RANGE(0x350000, 0x350001) AM_WRITE(jchan_mcu_com2_w) // _[ these 2 are set to 0xFFFF
+ * AM_RANGE(0x360000, 0x360001) AM_WRITE(jchan_mcu_com3_w) //  [ for MCU to return its status
+ *
+ * MCU parameters:
+ *
+ * mcu_command = kaneko16_mcu_ram[0x0010/2];    // command nb
+ * mcu_offset  = kaneko16_mcu_ram[0x0012/2]/2;  // offset in shared RAM where MCU will write
+ * mcu_subcmd  = kaneko16_mcu_ram[0x0014/2];    // sub-command parameter, happens only for command #4
+ *
+ *     the only MCU commands found in program code are:
+ *     - 0x04: protection: provide data (see below) and code <<<---!!!
+ *     - 0x03: read DSW
+ *     - 0x02: load game settings \ stored in ATMEL AT93C46 chip,
+ *     - 0x42: save game settings / 128 bytes serial EEPROM
+ *
+ * Current feeling of devs is that this EEPROM might also play a role in the protection scheme,
+ * but I (SV) feel that it is very unlikely because of the following, which has been verified:
+ * if the checksum test fails at most 3 times, then the initial settings, stored in main68k ROM,
+ * are loaded in RAM then saved with cmd 0x42 (see code @ $5196 & $50d4)
+ * Note that this is valid for jchan only, other games haven't been looked at.
+ *
+ * Others:
+ *
+ * There is one interesting MCU cmd $4 in jchan:
+ * -> sub-cmd $3d, MCU writes the string "USMM0713-TB1994 "
+ *
+ * The very same string is written by gtmr games (gtmre/gtmrusa/gtmr2) but apparently with no sub-cmd: this string is
+ * probably the MCU model string, so this one should be in internal MCU ROM (another one for gtmr is "MM0525-TOYBOX199")
+ *
+ * TODO: look at this one since this remark is only driver-based.
+ */
 
 static const UINT8 toybox_mcu_decryption_table[0x100] = {
 0x7b,0x82,0xf0,0xbc,0x7f,0x1d,0xa2,0xc5,0x2a,0xfa,0x55,0xee,0x1a,0xd0,0x59,0x76,
@@ -2178,8 +2181,10 @@ static const UINT8 toybox_mcu_decryption_table_alt[0x100] = {
 0x47,0xaa,0xda,0x07,0x92,0x8d,0xfd,0x1f,0xee,0x48,0x1a,0x53,0x3b,0x98,0x6a,0x72,
 };
 
-// I use a byteswapped MCU data rom to make the transfers to the 68k side easier
-//  not sure if it's all 100% endian safe
+/**
+ * I use a byteswapped MCU data rom to make the transfers to the 68k side easier
+ *  not sure if it's all 100% endian safe
+ */
 void toybox_decrypt_region(int region)
 {
 
@@ -2221,7 +2226,7 @@ void toybox_handle_04_region(UINT8 mcu_subcmd, UINT16 *mcu_ram, int region)
 	UINT16 romstart = src[offs+2] | (src[offs+3]<<8);
 	UINT16 romlength = src[offs+4] | (src[offs+5]<<8);
 	UINT16 ramdest = mcu_ram[0x0012/2];
-	//UINT16 extra = src[offs+6] | (src[offs+7]<<8); // BONK .. important :-(
+	/* UINT16 extra = src[offs+6] | (src[offs+7]<<8); // BONK .. important :-( */
 
 
 	for (x=0;x<romlength;x++)
@@ -2264,18 +2269,14 @@ TOYBOX_MCU_COM_W(1)
 TOYBOX_MCU_COM_W(2)
 TOYBOX_MCU_COM_W(3)
 
-/*
-    bonkadv and bloodwar test bit 0
-*/
+/**
+ * Bonkadv and bloodwar test bit 0
+ */
 READ16_HANDLER( toybox_mcu_status_r )
 {
-	return 0; // most games test bit 0 for failure
+	return 0; /* most games test bit 0 for failure */
 }
 
-
-/***************************************************************************
-                                Blood Warrior
-***************************************************************************/
 
 void bloodwar_mcu_run(void)
 {
@@ -2285,7 +2286,7 @@ void bloodwar_mcu_run(void)
 
 	switch (mcu_command >> 8)
 	{
-		case 0x02:	// Read from NVRAM
+		case 0x02:	/* Read from NVRAM */
 		{
 			mame_file *f;
 			if ((f = mame_fopen(Machine->gamedrv->name,0,FILETYPE_NVRAM,0)) != 0)
@@ -2296,7 +2297,7 @@ void bloodwar_mcu_run(void)
 		}
 		break;
 
-		case 0x42:	// Write to NVRAM
+		case 0x42:	/* Write to NVRAM */
 		{
 			mame_file *f;
 			if ((f = mame_fopen(Machine->gamedrv->name,0,FILETYPE_NVRAM,1)) != 0)
@@ -2307,13 +2308,13 @@ void bloodwar_mcu_run(void)
 		}
 		break;
 
-		case 0x03:	// DSW
+		case 0x03:	/* DSW */
 		{
 			kaneko16_mcu_ram[mcu_offset] = readinputport(4);
 		}
 		break;
 
-		case 0x04:	// Protection
+		case 0x04:	/* Protection */
 		{
 			toxboy_handle_04_subcommand(mcu_data, kaneko16_mcu_ram);
 
@@ -2325,10 +2326,6 @@ void bloodwar_mcu_run(void)
 	}
 }
 
-/***************************************************************************
-                                Bonk's Adventure
-***************************************************************************/
-
 void bonkadv_mcu_run(void)
 {
 	UINT16 mcu_command	=	kaneko16_mcu_ram[0x0010/2];
@@ -2337,7 +2334,7 @@ void bonkadv_mcu_run(void)
 
 	switch (mcu_command >> 8)
 	{
-		case 0x02:	// Read from NVRAM
+		case 0x02:	/* Read from NVRAM */
 		{
 			mame_file *f;
 			if ((f = mame_fopen(Machine->gamedrv->name,0,FILETYPE_NVRAM,0)) != 0)
@@ -2348,7 +2345,7 @@ void bonkadv_mcu_run(void)
 		}
 		break;
 
-		case 0x42:	// Write to NVRAM
+		case 0x42:	/* Write to NVRAM */
 		{
 			mame_file *f;
 			if ((f = mame_fopen(Machine->gamedrv->name,0,FILETYPE_NVRAM,1)) != 0)
@@ -2359,7 +2356,7 @@ void bonkadv_mcu_run(void)
 		}
 		break;
 
-		case 0x43:	// Initialize NVRAM - MCU writes Default Data Set directly to NVRAM
+		case 0x43:	/* Initialize NVRAM - MCU writes Default Data Set directly to NVRAM */
 		{
 			mame_file *f;
 			if ((f = mame_fopen(Machine->gamedrv->name,0,FILETYPE_NVRAM,1)) != 0)
@@ -2370,24 +2367,24 @@ void bonkadv_mcu_run(void)
 		}
 		break;
 
-		case 0x03:	// DSW
+		case 0x03:	/* DSW */
 		{
 			kaneko16_mcu_ram[mcu_offset] = readinputport(4);
 		}
 		break;
 
-		case 0x04:	// Protection
+		case 0x04:	/* Protection */
 		{
 			switch(mcu_data)
 			{
-				// static, in this order, at boot/reset - these aren't understood, different params in Mcu data rom, data can't be found
+				/* static, in this order, at boot/reset - these aren't understood, different params in Mcu data rom, data can't be found */
 				case 0x34: MCU_RESPONSE(bonkadv_mcu_4_34); break;
 				case 0x30: MCU_RESPONSE(bonkadv_mcu_4_30); break;
 				case 0x31: MCU_RESPONSE(bonkadv_mcu_4_31); break;
 				case 0x32: MCU_RESPONSE(bonkadv_mcu_4_32); break;
 				case 0x33: MCU_RESPONSE(bonkadv_mcu_4_33); break;
 
-				// dynamic, per-level (29), in level order
+				/* dynamic, per-level (29), in level order */
 				default:
 					toxboy_handle_04_subcommand(mcu_data, kaneko16_mcu_ram);
 					break;
@@ -2401,18 +2398,13 @@ void bonkadv_mcu_run(void)
 	}
 }
 
-/***************************************************************************
-                            Great 1000 Miles Rally
-***************************************************************************/
-
-/*
-    MCU Tasks:
-
-    - Write and ID string to shared RAM.
-    - Access the EEPROM
-    - Read the DSWs
-*/
-
+/**
+ * MCU Tasks:
+ *
+ * - Write and ID string to shared RAM.
+ * - Access the EEPROM
+ * - Read the DSWs
+ */
 void gtmr_mcu_run(void)
 {
 	UINT16 mcu_command	=	kaneko16_mcu_ram[0x0010/2];
@@ -2424,7 +2416,7 @@ void gtmr_mcu_run(void)
 	switch (mcu_command >> 8)
 	{
 
-		case 0x02:	// Read from NVRAM
+		case 0x02:	/* Read from NVRAM */
 		{
 			mame_file *f;
 			if ((f = mame_fopen(Machine->gamedrv->name,0,FILETYPE_NVRAM,0)) != 0)
@@ -2435,7 +2427,7 @@ void gtmr_mcu_run(void)
 		}
 		break;
 
-		case 0x42:	// Write to NVRAM
+		case 0x42:	/* Write to NVRAM */
 		{
 			mame_file *f;
 			if ((f = mame_fopen(Machine->gamedrv->name,0,FILETYPE_NVRAM,1)) != 0)
@@ -2446,13 +2438,13 @@ void gtmr_mcu_run(void)
 		}
 		break;
 
-		case 0x03:	// DSW
+		case 0x03:	/* DSW */
 		{
 			kaneko16_mcu_ram[mcu_offset] = readinputport(4);
 		}
 		break;
 		
-		case 0x04:	// TEST (2 versions)
+		case 0x04:	/* TEST (2 versions) */
 		{
 			if (strcmp(Machine->gamedrv->name, "gtmr") == 0 ||
 				strcmp(Machine->gamedrv->name, "gtmra") == 0)

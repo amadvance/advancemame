@@ -1,14 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour, Ben Bruscella, Sean Young
-/***************************************************************************
-
-  coleco.c
-
-  Machine file to handle emulation of the Colecovision.
-
-  TODO:
-	- Extra controller support
-***************************************************************************/
+/*
+ * Machine file to handle emulation of the Colecovision.
+ *
+ * TODO:
+ *   - Extra controller support
+ */
 
 #include "driver.h"
 #include "vidhrdw/tms9928a.h"
@@ -46,9 +43,11 @@ READ8_HANDLER ( coleco_paddle_r )
 			inport1 = input_port_1_r(0);
 			inport6 = input_port_6_r(0);
 			
-			/* Numeric pad buttons are not independent on a real ColecoVision, if you push more 
-			than one, a real ColecoVision think that it is a third button, so we are going to emulate
-			the right behaviour */
+			/*
+			 * Numeric pad buttons are not independent on a real ColecoVision, if you push more
+			 * than one, a real ColecoVision think that it is a third button, so we are going to emulate
+			 * the right behaviour
+			 */
 			
 			data = 0x0F;	/* No key pressed by default */
 			if (!(inport6&0x01)) /* If Driving Controller enabled -> no keypad 1*/
@@ -93,9 +92,11 @@ READ8_HANDLER ( coleco_paddle_r )
 			inport3 = input_port_3_r(0);
 			inport4 = input_port_4_r(0);
 
-			/* Numeric pad buttons are not independent on a real ColecoVision, if you push more 
-			than one, a real ColecoVision think that it is a third button, so we are going to emulate
-			the right behaviour */
+			/*
+			 * Numeric pad buttons are not independent on a real ColecoVision, if you push more
+			 * than one, a real ColecoVision think that it is a third button, so we are going to emulate
+			 * the right behaviour
+			 */
 			
 			data = 0x0F;	/* No key pressed by default */
 			if (!(inport3 & 0x01)) data &= 0x0A; /* 0 */
@@ -113,7 +114,7 @@ READ8_HANDLER ( coleco_paddle_r )
 
 			return (inport4 & 0x70) | (data);
 		}
-		/* Joystick and fire 2*/
+		/* Joystick and fire 2 */
 		else
 		{
 			int data = input_port_5_r(0) & 0xCF;

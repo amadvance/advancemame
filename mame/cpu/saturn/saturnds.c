@@ -1,14 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner,Antoine Mine
-/*****************************************************************************
+/*
+ * Portable saturn emulator interface
+ * (hp calculators)
  *
- *	 saturn.c
- *	 portable saturn emulator interface
- *   (hp calculators)
- *
- *	 Copyright (c) 2000 Peter Trauner, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2000 Peter Trauner, all rights reserved.
+ */
 
 #include <stdio.h>
 #include <assert.h>
@@ -20,10 +17,10 @@
 #include "sat.h"
 
 #if defined SATURN_HP_MNEMONICS
-// class/hp mnemonics
+/* class/hp mnemonics */
 static int set=0;
 #else
-// readable/normal mnemonics
+/* readable/normal mnemonics */
 static int set=1;
 #endif
 
@@ -73,7 +70,7 @@ static int saturn_peekop_adr(int pc)
 		|(cpu_readop(pc+3)<<12)|(cpu_readop(pc+4)<<16);
 }
 
-// don't split branch and return, source relies on this ordering
+/* don't split branch and return, source relies on this ordering */
 typedef enum {
 	Return, ReturnSetXM, ReturnSetCarry, ReturnClearCarry, ReturnFromInterrupt,
 	jump3,jump4,jump,
@@ -157,13 +154,13 @@ typedef enum {
 	CcopyR0, CcopyR1, CcopyR2, CcopyR3, CcopyR4,
 
 	D0copyA, D1copyA, D0copyC, D1copyC,
-	D0copyAShort, D1copyAShort, D0copyCShort, D1copyCShort, // other class mnemonic
+	D0copyAShort, D1copyAShort, D0copyCShort, D1copyCShort, /* other class mnemonic */
 
 	SwapAR0, SwapAR1, SwapAR2, SwapAR3, SwapAR4,
 	SwapCR0, SwapCR1, SwapCR2, SwapCR3, SwapCR4,
 
 	SwapAD0, SwapAD1, SwapCD0, SwapCD1,
-	SwapAD0Short, SwapAD1Short, SwapCD0Short, SwapCD1Short, // other class mnemonic
+	SwapAD0Short, SwapAD1Short, SwapCD0Short, SwapCD1Short, /* other class mnemonic */
 
 	D0storeA, D1storeA, D0storeC, D1storeC,
 	AloadD0, AloadD1, CloadD0, CloadD1,
@@ -341,7 +338,7 @@ static struct {
 	{ { "RSTK=C",				"PUSH.A   C" } },
 	{ { "C=RSTK",				"POP.A    C" } },
 
-	// load immediate
+	/* load immediate */
 	{ { "D0=     %02x",			"MOVE.2   %02x,D0" } },
 	{ { "D0=     %04x",			"MOVE.4   %04x,D0" } },
 	{ { "D0=     %05x",			"MOVE.5   %05x,D0" } },
@@ -361,7 +358,7 @@ static struct {
 	{ { "P=P+1",				"INC      P" } },
 	{ { "P=P-1",				"DEC      P" } },
 
-	// copy
+	/* copy */
 	{ { "R0=A    %s",			"MOVE.%-2s  A,R0" } },
 	{ { "R1=A    %s",			"MOVE.%-2s  A,R1" } },
 	{ { "R2=A    %s",			"MOVE.%-2s  A,R2" } },
@@ -395,7 +392,7 @@ static struct {
 	{ { "D0=Cs",				"MOVE.S   C,D0" } },
 	{ { "D1=Cs",				"MOVE.S   C,D1" } },
 
-	// swap operations
+	/* swap operations */
 	{ { "AR0ex   %s",			"SWAP.%-2s  A,R0" } },
 	{ { "AR1ex   %s",			"SWAP.%-2s  A,R1" } },
 	{ { "AR2ex   %s",			"SWAP.%-2s  A,R2" } },
@@ -417,19 +414,19 @@ static struct {
 	{ { "CD0xs",				"SWAP.S   C,D0" } },
 	{ { "CD1xs",				"SWAP.S   C,D1" } },
 
-	// store
+	/* store */
 	{ { "Dat0=A  %s",			"MOVE.%-2s  A,@D0" } },
 	{ { "Dat1=A  %s",			"MOVE.%-2s  A,@D0" } },
 	{ { "Dat0=C  %s",			"MOVE.%-2s  C,@D0" } },
 	{ { "Dat1=C  %s",			"MOVE.%-2s  C,@D0" } },
 
-	// load
+	/* load */
 	{ { "A=Dat0  %s",			"MOVE.%-2s  @D0,A" } },
 	{ { "A=Dat1  %s",			"MOVE.%-2s  @D0,A" } },
 	{ { "C=Dat0  %s",			"MOVE.%-2s  @D0,C" } },
 	{ { "C=Dat1  %s",			"MOVE.%-2s  @D0,C" } },
 
-	// add/sub immediate
+	/* add/sub immediate */
 	{ { "D0=D0+  %x",			"ADD.A    %x,D0" } },
 	{ { "D1=D1+  %x",			"ADD.A    %x,D1" } },
 	{ { "D0=D0-  %x",			"SUB.A    %x,D0" } },
@@ -568,8 +565,8 @@ typedef struct {
 		AdrNone,
 		AdrAF, AdrA, AdrB, AdrCount,
 		BranchReturn, TestBranchRet, ImmBranch,
-		ABranchReturn, // address field A
-		xBranchReturn, // address field specified in previous opcode entry
+		ABranchReturn, /* address field A */
+		xBranchReturn, /* address field specified in previous opcode entry */
 		Imm, ImmCount, ImmCload, Imm2, Imm4, Imm5,
 		Dis3, Dis3Call, Dis4, Dis4Call, Abs,
 		FieldP, FieldWP, FieldXS, FieldX, FieldS, FieldM, FieldB, FieldW, FieldA
@@ -595,7 +592,7 @@ static const char *field_2_string(int adr_enum)
 
 static OPCODE opcodes[][0x10]= {
 	{
-		// first digit
+		/* first digit */
 		{ Opcode0 },
 		{ Opcode1 },
 		{ Complete,		Imm,			PloadImm }, 
@@ -612,7 +609,7 @@ static OPCODE opcodes[][0x10]= {
 		{ OpcodeD },
 		{ OpcodeE },
 		{ OpcodeF }
-	}, { // 0
+	}, { /* 0 */
 		{ Complete,		AdrNone,		ReturnSetXM }, 
 		{ Complete,		AdrNone,		Return }, 
 		{ Complete,		AdrNone,		ReturnSetCarry },
@@ -629,7 +626,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		AdrNone,		decP },
 		{ Opcode0E },
 		{ Complete,		AdrNone,		ReturnFromInterrupt }
-	}, { //0E
+	}, { /* 0E */
 		{ Opcode0Ea,	AdrAF },
 		{ Opcode0Ea,	AdrAF },
 		{ Opcode0Ea,	AdrAF },
@@ -646,7 +643,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Illegal },
 		{ Illegal },
 		{ Opcode0Ea,	AdrAF }
-	}, { //0Ea
+	}, { /* 0Ea */
 		{ Complete,		AdrNone,		AandB }, 
 		{ Complete,		AdrNone,		BandC }, 
 		{ Complete,		AdrNone,		CandA }, 
@@ -663,7 +660,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		AdrNone,		CorB },
 		{ Complete,		AdrNone,		AorC },
 		{ Complete,		AdrNone,		CorD }
-	}, { //1
+	}, { /* 1 */
 		{ Opcode10 },
 		{ Opcode11 },
 		{ Opcode12 },
@@ -680,7 +677,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		Imm2,			D1loadImm2 },
 		{ Complete,		Imm4,			D1loadImm4 },
 		{ Complete,		Imm5,			D1loadImm5 }
-	}, { //10
+	}, { /* 10 */
 		{ Complete,		FieldW,			R0copyA }, 
 		{ Complete,		FieldW,			R1copyA }, 
 		{ Complete,		FieldW,			R2copyA }, 
@@ -697,7 +694,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Illegal },
 		{ Illegal },
 		{ Illegal }
-	}, { //11
+	}, { /* 11 */
 		{ Complete,		FieldW,			AcopyR0 },
 		{ Complete,		FieldW,			AcopyR1 },
 		{ Complete,		FieldW,			AcopyR2 },
@@ -714,7 +711,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Illegal },
 		{ Illegal },
 		{ Illegal }
-	}, { //12
+	}, { /* 12 */
 		{ Complete,		FieldW,			SwapAR0 }, 
 		{ Complete,		FieldW,			SwapAR1 }, 
 		{ Complete,		FieldW,			SwapAR2 }, 
@@ -731,7 +728,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Illegal },
 		{ Illegal },
 		{ Illegal }
-	}, { //13
+	}, { /* 13 */
 		{ Complete,		FieldA,			D0copyA }, 
 		{ Complete,		FieldA,			D1copyA }, 
 		{ Complete,		FieldA,			SwapAD0 },
@@ -748,7 +745,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		FieldS,			D1copyCShort },
 		{ Complete,		FieldS,			SwapCD0Short },
 		{ Complete,		FieldS,			SwapCD1Short }
-	}, { //14
+	}, { /* 14 */
 		{ Complete,		FieldA,			D0storeA },
 		{ Complete,		FieldA,			D1storeA },
 		{ Complete,		FieldA,			AloadD0 },
@@ -765,7 +762,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		FieldB,			D1storeC },
 		{ Complete,		FieldB,			CloadD0 },
 		{ Complete,		FieldB,			CloadD1 }
-	}, { //15
+	}, { /* 15 */
 		{ Complete,		AdrA,			D0storeA },
 		{ Complete,		AdrA,			D1storeA },
 		{ Complete,		AdrA,			AloadD0 },
@@ -782,7 +779,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		AdrCount,		D1storeC },
 		{ Complete,		AdrCount,		CloadD0 },
 		{ Complete,		AdrCount,		CloadD1 },
-	}, { //8
+	}, { /* 8 */
 		{ Opcode80 },
 		{ Opcode81 },
 		{ Complete,		Imm,			clearHST },
@@ -799,7 +796,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		Abs,			jump },
 		{ Complete,     Dis4Call,		call4 },
 		{ Complete,		Abs,			call }
-	}, { //80
+	}, { /* 80 */
 		{ Complete,		AdrNone,		outCS },
 		{ Complete,		AdrNone,		outC },
 		{ Complete,		AdrNone,		inA },
@@ -816,7 +813,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		Imm,			PcopyC },
 		{ Complete,		AdrNone,		sreq },
 		{ Complete,		Imm,			CswapP }
-	}, { //808
+	}, { /* 808 */
 		{ Complete,		AdrNone,		inton },
 		{ Opcode8081 },
 		{ Complete,		ImmCload,		AloadImm },
@@ -833,10 +830,10 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		AdrNone,		buscd },
 		{ Complete,		AdrNone,		PCloadC },
 		{ Complete,		AdrNone,		intoff }
-	}, { //8081
+	}, { /* 8081 */
 		{ Complete,		AdrNone,		rsi },
-		//! rest illegal
-	}, { //81
+		/* ! rest illegal */
+	}, { /* 81 */
 		{ Complete,		FieldW,			AshiftleftCarry },
 		{ Complete,		FieldW,			BshiftleftCarry },
 		{ Complete,		FieldW,			DshiftleftCarry },
@@ -853,7 +850,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		FieldW,			Bshiftrightbit },
 		{ Complete,		FieldW,			Cshiftrightbit },
 		{ Complete,		FieldW,			Dshiftrightbit }
-	}, { //818
+	}, { /* 818 */
 		{ Opcode818a,	AdrAF },
 		{ Opcode818a,	AdrAF },
 		{ Opcode818a,	AdrAF },
@@ -870,7 +867,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Illegal },
 		{ Illegal },
 		{ Opcode818a,	AdrAF },
-	}, { //818a
+	}, { /* 818a */
 		{ Complete,		AdrNone,		AaddImm },
 		{ Complete,		AdrNone,		BaddImm },
 		{ Complete,		AdrNone,		CaddImm },
@@ -879,8 +876,8 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		AdrNone,		BsubImm },
 		{ Complete,		AdrNone,		CsubImm },
 		{ Complete,		AdrNone,		DsubImm }
-		//! rest illegal		
-	}, { //819
+		/* ! rest illegal */
+	}, { /* 819 */
 		{ Opcode819a,	AdrAF },
 		{ Opcode819a,	AdrAF },
 		{ Opcode819a,	AdrAF },
@@ -888,7 +885,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Opcode819a,	AdrAF },
 		{ Opcode819a,	AdrAF },
 		{ Opcode819a,	AdrAF },
-		{ Opcode819a,	AdrAF }, //?
+		{ Opcode819a,	AdrAF }, /* ? */
 		{ Illegal },
 		{ Illegal },
 		{ Illegal },
@@ -897,13 +894,13 @@ static OPCODE opcodes[][0x10]= {
 		{ Illegal },
 		{ Illegal },
 		{ Opcode819a,	AdrAF },
-	}, { //819a }
+	}, { /* 819a } */
 		{ Complete,		AdrNone,		Ashiftright },
 		{ Complete,		AdrNone,		Bshiftright },
 		{ Complete,		AdrNone,		Cshiftright },
 		{ Complete,		AdrNone,		Dshiftright },
-		//! rest illegal		
-	}, { //81A
+		/* ! rest illegal */
+	}, { /* 81A */
 		{ Opcode81Aa,	AdrAF },
 		{ Opcode81Aa,	AdrAF },
 		{ Opcode81Aa,	AdrAF },
@@ -920,12 +917,12 @@ static OPCODE opcodes[][0x10]= {
 		{ Illegal },
 		{ Illegal },
 		{ Opcode81Aa,	AdrAF },		
-	}, { //81Aa
+	}, { /* 81Aa */
 		{ Opcode81Aa0 },
 		{ Opcode81Aa1 },
 		{ Opcode81Aa2 },
-		//! rest illegal		
-	}, { //81Aa0
+		/* ! rest illegal */
+	}, { /* 81Aa0 */
 		{ Complete,		AdrNone,		R0copyA }, 
 		{ Complete,		AdrNone,		R1copyA }, 
 		{ Complete,		AdrNone,		R2copyA }, 
@@ -942,7 +939,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Illegal },
 		{ Illegal },
 		{ Illegal }
-	}, { //81Aa1
+	}, { /* 81Aa1 */
 		{ Complete,		AdrNone,		AcopyR0 },
 		{ Complete,		AdrNone,		AcopyR1 },
 		{ Complete,		AdrNone,		AcopyR2 },
@@ -959,7 +956,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Illegal },
 		{ Illegal },
 		{ Illegal }
-	}, { //81Aa2
+	}, { /* 81Aa2 */
 		{ Complete,		AdrNone,		SwapAR0 }, 
 		{ Complete,		AdrNone,		SwapAR1 }, 
 		{ Complete,		AdrNone,		SwapAR2 }, 
@@ -976,7 +973,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Illegal },
 		{ Illegal },
 		{ Illegal }
-	}, { //81B
+	}, { /* 81B */
 		{ Illegal },
 		{ Illegal },
 		{ Complete,		AdrNone,		jumpA },
@@ -993,7 +990,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Illegal },
 		{ Illegal },
 		{ Illegal }
-	}, { //8A
+	}, { /* 8A */
 		{ Complete,		ABranchReturn,	branchAequalsB },
 		{ Complete,		ABranchReturn,	branchBequalsC },
 		{ Complete,		ABranchReturn,	branchAequalsC },
@@ -1010,7 +1007,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		ABranchReturn,	branchBnotzero },
 		{ Complete,		ABranchReturn,	branchCnotzero },
 		{ Complete,		ABranchReturn,	branchDnotzero }
-	}, { //8B
+	}, { /* 8B */
 		{ Complete,		ABranchReturn,	branchAgreaterB },
 		{ Complete,		ABranchReturn,	branchBgreaterC },
 		{ Complete,		ABranchReturn,	branchCgreaterA },
@@ -1027,7 +1024,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		ABranchReturn,	branchBnotgreaterC },
 		{ Complete,		ABranchReturn,	branchCnotgreaterA },
 		{ Complete,		ABranchReturn,	branchDnotgreaterC }
-	}, { //9
+	}, { /* 9 */
 		{ Opcode9a,		AdrA },
 		{ Opcode9a,		AdrA },
 		{ Opcode9a,		AdrA },
@@ -1044,7 +1041,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Opcode9b,		AdrB },
 		{ Opcode9b,		AdrB },
 		{ Opcode9b,		AdrB },
-	}, { //9a
+	}, { /* 9a */
 		{ Complete,		xBranchReturn,	branchAequalsB },
 		{ Complete,		xBranchReturn,	branchBequalsC },
 		{ Complete,		xBranchReturn,	branchAequalsC },
@@ -1061,7 +1058,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		xBranchReturn,	branchBnotzero },
 		{ Complete,		xBranchReturn,	branchCnotzero },
 		{ Complete,	    xBranchReturn,	branchDnotzero }
-	}, { //9b
+	}, { /* 9b */
 		{ Complete,		xBranchReturn,	branchAgreaterB },
 		{ Complete,		xBranchReturn,	branchBgreaterC },
 		{ Complete,		xBranchReturn,	branchCgreaterA },
@@ -1078,7 +1075,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		xBranchReturn,	branchBnotgreaterC },
 		{ Complete,		xBranchReturn,	branchCnotgreaterA },
 		{ Complete,		xBranchReturn,	branchDnotgreaterC }
-	}, { //A
+	}, { /* A */
 		{ OpcodeAa,		AdrA },
 		{ OpcodeAa,		AdrA },
 		{ OpcodeAa,		AdrA },
@@ -1095,7 +1092,7 @@ static OPCODE opcodes[][0x10]= {
 		{ OpcodeAb,		AdrB },
 		{ OpcodeAb,		AdrB },
 		{ OpcodeAb,		AdrB },
-	}, { //Aa
+	}, { /* Aa */
 		{ Complete,		AdrNone,		AaddB },
 		{ Complete,		AdrNone,		BaddC },
 		{ Complete,		AdrNone,		CaddA },
@@ -1112,7 +1109,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		AdrNone,		decB },
 		{ Complete,		AdrNone,		decC },
 		{ Complete,		AdrNone,		decD },
-	}, { //Ab
+	}, { /* Ab */
 		{ Complete,		AdrNone,		clearA },
 		{ Complete,		AdrNone,		clearB },
 		{ Complete,		AdrNone,		clearC },
@@ -1129,7 +1126,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		AdrNone,		BswapC },
 		{ Complete,		AdrNone,		CswapA },
 		{ Complete,		AdrNone,		DswapC }
-	}, { //B
+	}, { /* B */
 		{ OpcodeBa,		AdrA },
 		{ OpcodeBa,		AdrA },
 		{ OpcodeBa,		AdrA },
@@ -1146,7 +1143,7 @@ static OPCODE opcodes[][0x10]= {
 		{ OpcodeBb,		AdrB },
 		{ OpcodeBb,		AdrB },
 		{ OpcodeBb,		AdrB },
-	}, { //Ba
+	}, { /* Ba */
 		{ Complete,		AdrNone,		AsubB },
 		{ Complete,		AdrNone,		BsubC },
 		{ Complete,		AdrNone,		CsubA },
@@ -1163,7 +1160,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		AdrNone,		BsubnC },
 		{ Complete,		AdrNone,		CsubnA },
 		{ Complete,		AdrNone,		DsubnC },
-	}, { //Bb
+	}, { /* Bb */
 		{ Complete,		AdrNone,		Ashiftleft },
 		{ Complete,		AdrNone,		Bshiftleft },
 		{ Complete,		AdrNone,		Cshiftleft },
@@ -1180,7 +1177,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		AdrNone,		notB },
 		{ Complete,		AdrNone,		notC },
 		{ Complete,		AdrNone,		notD }
-	}, { //C
+	}, { /* C */
 		{ Complete,		FieldA,		AaddB },
 		{ Complete,		FieldA,		BaddC },
 		{ Complete,		FieldA,		CaddA },
@@ -1197,7 +1194,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		FieldA,		decB },
 		{ Complete,		FieldA,		decC },
 		{ Complete,		FieldA,		decD }
-	}, { //D
+	}, { /* D */
 		{ Complete,		FieldA,		clearA },
 		{ Complete,		FieldA,		clearB },
 		{ Complete,		FieldA,		clearC },
@@ -1214,7 +1211,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		FieldA,		BswapC },
 		{ Complete,		FieldA,		CswapA },
 		{ Complete,		FieldA,		DswapC }
-	}, { //E
+	}, { /* E */
 		{ Complete,		FieldA,		AsubB },
 		{ Complete,		FieldA,		BsubC },
 		{ Complete,		FieldA,		CsubA },
@@ -1231,7 +1228,7 @@ static OPCODE opcodes[][0x10]= {
 		{ Complete,		FieldA,		BsubnC },
 		{ Complete,		FieldA,		CsubnA },
 		{ Complete,		FieldA,		DsubnC }
-	}, { //F
+	}, { /* F */
 		{ Complete,		FieldA,		Ashiftleft },
 		{ Complete,		FieldA,		Bshiftleft },
 		{ Complete,		FieldA,		Cshiftleft },
@@ -1265,11 +1262,11 @@ unsigned saturn_dasm(char *dst, unsigned oldpc)
 	int adr=0;
 	int pc=oldpc;
 
-	int cont=1; // operation still not complete disassembled
-	char bin[10]; int binsize=0; // protocollizing fetched nibbles
+	int cont=1; /* operation still not complete disassembled */
+	char bin[10]; int binsize=0; /* protocollizing fetched nibbles */
 	char number[17];
-	OPCODE *level=opcodes[0]; //pointer to current digit
-	int op; // currently fetched nibble
+	OPCODE *level=opcodes[0]; /* pointer to current digit */
+	int op; /* currently fetched nibble */
 
 	int i,c,v;
 	
@@ -1312,7 +1309,7 @@ unsigned saturn_dasm(char *dst, unsigned oldpc)
 			case ImmCount: 
 				sprintf(dst, mnemonics[level->mnemonic].name[set], PEEK_OP(pc++)+1);
 				break;
-			case AdrCount: // mnemonics have string %s for address field
+			case AdrCount: /* mnemonics have string %s for address field */
 				snprintf(number,sizeof(number),"%x",PEEK_OP(pc++)+1);
 				sprintf(dst, mnemonics[level->mnemonic].name[set], number);
 				break;
@@ -1427,7 +1424,7 @@ unsigned saturn_dasm(char *dst, unsigned oldpc)
 				c=(pc+v)&0xfffff;
 				set_ea_info( 0, c, EA_DEFAULT, EA_ABS_PC );
 				sprintf(dst, mnemonics[level->mnemonic].name[set], i, c);
-				pc+=2; // hp48s 13413
+				pc+=2; /* hp48s 13413 */
 				break;
 			case FieldP:
 				sprintf(dst, mnemonics[level->mnemonic].name[set], P );

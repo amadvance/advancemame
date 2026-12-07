@@ -1,23 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    timer.h
-
-    Functions needed to generate timing and synchronization between several
-    CPUs.
-
-***************************************************************************/
+/*
+ * Functions needed to generate timing and synchronization between several
+ * CPUs.
+ */
 
 #ifndef __TIMER_H__
 #define __TIMER_H__
 
 #include "mamecore.h"
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 /* subseconds are tracked in attosecond (10^-18) increments */
 #define MAX_SUBSECONDS				((subseconds_t)1000000000 * (subseconds_t)1000000000)
@@ -28,10 +20,6 @@
 #define TIME_NEVER            		(1.0e30)
 
 
-
-/***************************************************************************
-    MACROS
-***************************************************************************/
 
 /* convert between a double and subseconds */
 #define SUBSECONDS_TO_DOUBLE(x)		((double)(x) * (1.0 / (double)MAX_SUBSECONDS))
@@ -83,10 +71,6 @@
 
 
 
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
-
 /* opaque type for representing a timer */
 typedef struct _mame_timer mame_timer;
 
@@ -103,10 +87,6 @@ struct _mame_time
 
 
 
-/***************************************************************************
-    GLOBAL VARIABLES
-***************************************************************************/
-
 /* constant times for zero and never */
 extern mame_time time_zero;
 extern mame_time time_never;
@@ -118,10 +98,6 @@ extern double cycles_to_sec[];
 extern double sec_to_cycles[];
 
 
-
-/***************************************************************************
-    PROTOTYPES
-***************************************************************************/
 
 void timer_init(void);
 void timer_free(void);
@@ -147,15 +123,9 @@ mame_time mame_timer_firetime(mame_timer *which);
 
 
 
-/***************************************************************************
-    INLINES
-***************************************************************************/
-
-/*-------------------------------------------------
-    make_mame_time - assemble a mame_time from
-    seconds and subseconds components
--------------------------------------------------*/
-
+/**
+ * Assemble a mame_time from seconds and subseconds components
+ */
 INLINE mame_time make_mame_time(seconds_t _secs, subseconds_t _subsecs)
 {
 	mame_time result;
@@ -165,22 +135,18 @@ INLINE mame_time make_mame_time(seconds_t _secs, subseconds_t _subsecs)
 }
 
 
-/*-------------------------------------------------
-    mame_time_to_double - convert from mame_time
-    to double
--------------------------------------------------*/
-
+/**
+ * Convert from mame_time to double
+ */
 INLINE double mame_time_to_double(mame_time _time)
 {
 	return (double)_time.seconds + SUBSECONDS_TO_DOUBLE(_time.subseconds);
 }
 
 
-/*-------------------------------------------------
-    double_to_mame_time - convert from double to
-    mame_time
--------------------------------------------------*/
-
+/**
+ * Convert from double to mame_time
+ */
 INLINE mame_time double_to_mame_time(double _time)
 {
 	mame_time abstime;
@@ -199,10 +165,9 @@ INLINE mame_time double_to_mame_time(double _time)
 }
 
 
-/*-------------------------------------------------
-    add_mame_times - add two mame_times
--------------------------------------------------*/
-
+/**
+ * Add two mame_times
+ */
 INLINE mame_time add_mame_times(mame_time _time1, mame_time _time2)
 {
 	mame_time result;
@@ -225,11 +190,9 @@ INLINE mame_time add_mame_times(mame_time _time1, mame_time _time2)
 }
 
 
-/*-------------------------------------------------
-    add_subseconds_to_mame_time - add subseconds
-    to a mame_time
--------------------------------------------------*/
-
+/**
+ * Add subseconds to a mame_time
+ */
 INLINE mame_time add_subseconds_to_mame_time(mame_time _time1, subseconds_t _subseconds)
 {
 	mame_time result;
@@ -252,10 +215,9 @@ INLINE mame_time add_subseconds_to_mame_time(mame_time _time1, subseconds_t _sub
 }
 
 
-/*-------------------------------------------------
-    sub_mame_times - subtract two mame_times
--------------------------------------------------*/
-
+/**
+ * Subtract two mame_times
+ */
 INLINE mame_time sub_mame_times(mame_time _time1, mame_time _time2)
 {
 	mame_time result;
@@ -278,11 +240,9 @@ INLINE mame_time sub_mame_times(mame_time _time1, mame_time _time2)
 }
 
 
-/*-------------------------------------------------
-    sub_subseconds_from_mame_time - subtract
-    subseconds from a mame_time
--------------------------------------------------*/
-
+/**
+ * Subtract subseconds from a mame_time
+ */
 INLINE mame_time sub_subseconds_from_mame_time(mame_time _time1, subseconds_t _subseconds)
 {
 	mame_time result;
@@ -305,10 +265,9 @@ INLINE mame_time sub_subseconds_from_mame_time(mame_time _time1, subseconds_t _s
 }
 
 
-/*-------------------------------------------------
-    compare_mame_times - compare two mame_times
--------------------------------------------------*/
-
+/**
+ * Compare two mame_times
+ */
 INLINE int compare_mame_times(mame_time _time1, mame_time _time2)
 {
 	if (_time1.seconds > _time2.seconds)

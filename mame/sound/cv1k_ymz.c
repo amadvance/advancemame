@@ -1,26 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, R. Belmont
 /*
-license:BSD-3-Clause
-copyright-holders:Olivier Galibert, R. Belmont
-***************************************************************************
-
-    ymz770.c
-
-    Emulation by R. Belmont
-    AMM decode by Olivier Galibert
-
------
-TODO:
-- A lot of unimplemented features, even simple ones like panning,
-  these should be added once we find out any software that uses it.
-- Is channel volume linear(current implementation) or logarithmic?
-- Sequencer is very preliminary
-- What does channel ATBL mean?
-- Is YMZ774(and other variants) the same family as this chip?
-  What are the differences?
-
-***************************************************************************/
+ * license:BSD-3-Clause
+ * copyright-holders:Olivier Galibert, R. Belmont
+ *
+ *     ymz770.c
+ *
+ *     Emulation by R. Belmont
+ *     AMM decode by Olivier Galibert
+ *
+ * TODO:
+ * - A lot of unimplemented features, even simple ones like panning,
+ *   these should be added once we find out any software that uses it.
+ * - Is channel volume linear(current implementation) or logarithmic?
+ * - Sequencer is very preliminary
+ * - What does channel ATBL mean?
+ * - Is YMZ774(and other variants) the same family as this chip?
+ *   What are the differences?
+ */
 
 #include "driver.h"
 #include "streams.h"

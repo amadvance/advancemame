@@ -1,16 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Andrea Mazzoleni
-/* Primary data cache. */
-
 /*
-    Differences from MAME:
+ * Primary data cache.
+ */
 
-    Only VR5500 lines explicitly allocated by Create Dirty Exclusive are
-    stored. While these lines exist, compiled blocks with memory
-    instructions are not entered, so accesses use the cache-aware
-    interpreter memory functions.
-*/
-
+/**
+ * Differences from MAME:
+ *
+ * Only VR5500 lines explicitly allocated by Create Dirty Exclusive are
+ * stored. While these lines exist, compiled blocks with memory
+ * instructions are not entered, so accesses use the cache-aware
+ * interpreter memory functions.
+ */
 static int vr5500_cache_find(offs_t address, offs_t physical)
 {
 	unsigned first, way;

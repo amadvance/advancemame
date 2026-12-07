@@ -1,23 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-S.P.Y. (c) 1989 Konami
-
-Similar to Bottom of the Ninth
-
-driver by Nicola Salmoria
-
-
-Revisions:
-
-05-10-2002 Acho A. Tang
-- simulated PMCU protection(guess only)
-- changed priority scheme to fix graphics in 3D levels
-- fixed crashes caused by bank switching
-- disabled logging and debug messages
-
-***************************************************************************/
+/*
+ * S.P.Y. (c) 1989 Konami
+ *
+ * Similar to Bottom of the Ninth
+ *
+ * driver by Nicola Salmoria
+ *
+ * Revisions:
+ *
+ * 05-10-2002 Acho A. Tang
+ * - simulated PMCU protection(guess only)
+ * - changed priority scheme to fix graphics in 3D levels
+ * - fixed crashes caused by bank switching
+ * - disabled logging and debug messages
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -75,81 +72,78 @@ static WRITE8_HANDLER( spy_bankedram1_w )
 		{
 			pmcram[offset] = data;
 		}
-		//else
-			//logerror("%04x pmc internal ram %04x = %02x\n",activecpu_get_pc(),offset,data);
 	}
 	else
 		ram[offset] = data;
 }
 
-/*
-this is the data written to internal ram on startup:
-00: e7 7e 38 fc 08
-01: df 36 38 dc 00
-02: df 12 3a dc 00
-03: df 00 38 dc 08
-04: 1f 7e 00 db 00
-05: 26 fe 00 ff 0c
-06: 89 03 34 fc 0d
-07: 81 03 34 fc 09
-08: 81 03 34 fc 09
-09: 81 03 34 fc 09
-0a: 81 03 2f fc 09
-0b: cc 36 0e d9 08
-0c: 84 7e 00 ab 0c
-0d: 5f 7e 03 cd 08
-0e: 7f 80 fe ef 08
-0f: 5f 7e 0f fd 08
-10: e7 7e 38 fc 08
-11: df 00 3a dc 00
-12: df 12 0e d9 08
-13: df ec 10 e0 0c
-14: 1f fe 03 e0 0c
-15: df fe 03 e0 0c
-16: dc 5e 3e fc 08
-17: df 12 2b d9 08
-18: 67 25 38 fc 0c
-19: df 12 3c dc 00
-1a: df 36 00 db 00
-1b: c1 14 00 fb 08
-1c: c1 34 38 fc 08
-1d: c5 22 37 dc 00
-1e: cd 12 3c dc 04
-1f: c5 46 3b dc 00
-20: cd 36 00 db 04
-21: 49 16 ed f9 0c
-22: c9 18 ea f9 0c
-23: dc 12 2a f9 08
-24: cc 5a 26 f9 08
-25: 5f 7e 18 fd 08
-26: 5a 7e 32 f8 08
-27: 84 6c 33 9c 0c
-28: cc 00 0e d9 08
-29: 5f 7e 14 fd 08
-2a: 0a 7e 24 fd 08
-2b: c5 ec 0d e0 0c
-2c: 5f 7e 28 fd 08
-2d: dc 16 00 fb 08
-2e: dc 44 22 fd 08
-2f: cd fe 02 e0 0c
-30: 84 7e 00 bb 0c
-31: 5a 7e 00 73 08
-32: 84 7e 00 9b 0c
-33: 5a 7e 00 36 08
-34: 81 03 00 fb 09
-35: 81 03 00 fb 09
-36: 81 03 00 fe 09
-37: cd fe 01 e0 0c
-38: 84 7e 00 ab 0c
-39: 5f 7e 00 db 00
-3a: 84 7e 3f ad 0c
-3b: cd ec 01 e0 0c
-3c: 84 6c 00 ab 0c
-3d: 5f 7e 00 db 00
-3e: 84 6c 00 ab 0c
-3f: 5f 7e 00 ce 08
-*/
-
+/**
+ * This is the data written to internal ram on startup:
+ * 00: e7 7e 38 fc 08
+ * 01: df 36 38 dc 00
+ * 02: df 12 3a dc 00
+ * 03: df 00 38 dc 08
+ * 04: 1f 7e 00 db 00
+ * 05: 26 fe 00 ff 0c
+ * 06: 89 03 34 fc 0d
+ * 07: 81 03 34 fc 09
+ * 08: 81 03 34 fc 09
+ * 09: 81 03 34 fc 09
+ * 0a: 81 03 2f fc 09
+ * 0b: cc 36 0e d9 08
+ * 0c: 84 7e 00 ab 0c
+ * 0d: 5f 7e 03 cd 08
+ * 0e: 7f 80 fe ef 08
+ * 0f: 5f 7e 0f fd 08
+ * 10: e7 7e 38 fc 08
+ * 11: df 00 3a dc 00
+ * 12: df 12 0e d9 08
+ * 13: df ec 10 e0 0c
+ * 14: 1f fe 03 e0 0c
+ * 15: df fe 03 e0 0c
+ * 16: dc 5e 3e fc 08
+ * 17: df 12 2b d9 08
+ * 18: 67 25 38 fc 0c
+ * 19: df 12 3c dc 00
+ * 1a: df 36 00 db 00
+ * 1b: c1 14 00 fb 08
+ * 1c: c1 34 38 fc 08
+ * 1d: c5 22 37 dc 00
+ * 1e: cd 12 3c dc 04
+ * 1f: c5 46 3b dc 00
+ * 20: cd 36 00 db 04
+ * 21: 49 16 ed f9 0c
+ * 22: c9 18 ea f9 0c
+ * 23: dc 12 2a f9 08
+ * 24: cc 5a 26 f9 08
+ * 25: 5f 7e 18 fd 08
+ * 26: 5a 7e 32 f8 08
+ * 27: 84 6c 33 9c 0c
+ * 28: cc 00 0e d9 08
+ * 29: 5f 7e 14 fd 08
+ * 2a: 0a 7e 24 fd 08
+ * 2b: c5 ec 0d e0 0c
+ * 2c: 5f 7e 28 fd 08
+ * 2d: dc 16 00 fb 08
+ * 2e: dc 44 22 fd 08
+ * 2f: cd fe 02 e0 0c
+ * 30: 84 7e 00 bb 0c
+ * 31: 5a 7e 00 73 08
+ * 32: 84 7e 00 9b 0c
+ * 33: 5a 7e 00 36 08
+ * 34: 81 03 00 fb 09
+ * 35: 81 03 00 fb 09
+ * 36: 81 03 00 fe 09
+ * 37: cd fe 01 e0 0c
+ * 38: 84 7e 00 ab 0c
+ * 39: 5f 7e 00 db 00
+ * 3a: 84 7e 3f ad 0c
+ * 3b: cd ec 01 e0 0c
+ * 3c: 84 6c 00 ab 0c
+ * 3d: 5f 7e 00 db 00
+ * 3e: 84 6c 00 ab 0c
+ * 3f: 5f 7e 00 ce 08
+ */
 static WRITE8_HANDLER( bankswitch_w )
 {
 	unsigned char *rom = memory_region(REGION_CPU1);
@@ -164,7 +158,9 @@ if ((data & 1) == 0) ui_popup("bankswitch RAM bank 0");
 	memory_set_bankptr(1,&rom[offs]);
 }
 
-//AT
+/**
+ * AT
+ */
 void spy_collision(void)
 {
 #define MAX_SPRITES 64
@@ -199,12 +195,12 @@ void spy_collision(void)
 				y2 = (pmcram[i+0x9]<<8) + pmcram[i+0xa];
 				h2 = (pmcram[i+0xb]<<8) + pmcram[i+0xc];
 /*
-    The mad scientist's laser truck has both a high sprite center and a small height value.
-    It has to be measured from the ground to detect correctly.
-*/
+ * The mad scientist's laser truck has both a high sprite center and a small height value.
+ * It has to be measured from the ground to detect correctly.
+ */
 				if (w2==0x58 && d2==0x04 && h2==0x10 && y2==0x30) h2 = y2;
 
-				// what other sprites fall into:
+				/* what other sprites fall into: */
 				if ( (abs(x1-x2)<w1+w2) && (abs(z1-z2)<d1+d2) && (abs(y1-y2)<h1+h2) )
 				{
 					pmcram[0xf] = 0;
@@ -218,14 +214,14 @@ void spy_collision(void)
 	else if (op1 > 1)
 	{
 /*
-    The PMCU also projects geometries to screen coordinates. Unfortunately I'm unable to figure
-    the scale factors from the PMCU code. Plugging 0 and 0x100 to the far and near planes seems
-    to do the trick though.
-*/
+ * The PMCU also projects geometries to screen coordinates. Unfortunately I'm unable to figure
+ * the scale factors from the PMCU code. Plugging 0 and 0x100 to the far and near planes seems
+ * to do the trick though.
+ */
 		loopend = (pmcram[0]<<8) + pmcram[1];
 		nearplane = (pmcram[2]<<8) + pmcram[3];
 
-		// fail safe
+		/* fail safe */
 		if (loopend > MAX_SPRITES) loopend = MAX_SPRITES;
 		if (!nearplane) nearplane = DEF_NEAR_PLANE;
 
@@ -239,53 +235,52 @@ void spy_collision(void)
 			pmcram[i+1] = op2 & 0xff;
 		}
 
-		memset(pmcram+loopend, 0, 0x800-loopend); // clean up for next frame
+		memset(pmcram+loopend, 0, 0x800-loopend); /* clean up for next frame */
 	}
 }
-//ZT
-
+/**
+ * ZT
+ */
 static WRITE8_HANDLER( spy_3f90_w )
 {
 	extern int spy_video_enable;
 	static int old;
 
-	/*********************************************************************
-    *
-    * Signals, from schematic:
-    *   Bit 0 - CTR1 0x01
-    *   Bit 1 - CTR2 0x02
-    *   Bit 2 - CHA-RD 0x04
-    *   Bit 3 - TV-KILL 0x08  +TV-KILL & COLORBLK to pin 7 of
-    *                                    052535 video chips
-    *
-    *   Bit 4 - COLORBK/RVBK 0x10
-    *   Bit 5 - PMCBK 0x20  GX857 053180 PAL20P Pin 7 (MCE1)
-    *   Bit 6 - PMC-START 0x40  PMC START
-    *   Bit 7 - PMC-BK 0x80  PMC BK
-    *
-    *   PMC takes AB0-AB12, D0-D7 from 6809E, outputs EA0-EA10, ED0-ED7,
-    *   tied to A and D bus of 2128SL
-    *
-    *   See "MCPU" page of S.P.Y schematics for more...
-    *
-    *    PMC ERWE -> ~WR of 2128SL
-    *    PMC ERCS -> ~CE of 2128SL
-    *    PMC EROE -> ~OE of 2128SL
-    *
-    *    PMCOUTO -> PMCFIRQ -> 6809E ~FIRQ and PORT4, bit 0x08
-    *
-    *   PMC selected by PMC/RVRAMCS signal: pin 16 of PAL20P 05318
-    *
-    *    AB0xC -> 0x1000, so if address & 0x1000, appears PMC is selected.
-    *
-    *   Other apparent selects:
-    *
-    *    0x0800 -> COLORCS (color enable?)
-    *    0x2000 -> ~CS1 on 6264W
-    *    0x4000 -> ~OE on S63 27512
-    *    0x8000 -> ~OE on S22 27512
-    *
-    ********************************************************************/
+	/*
+	 * Signals, from schematic:
+	 *   Bit 0 - CTR1 0x01
+	 *   Bit 1 - CTR2 0x02
+	 *   Bit 2 - CHA-RD 0x04
+	 *   Bit 3 - TV-KILL 0x08  +TV-KILL & COLORBLK to pin 7 of
+	 *                                    052535 video chips
+	 *
+	 *   Bit 4 - COLORBK/RVBK 0x10
+	 *   Bit 5 - PMCBK 0x20  GX857 053180 PAL20P Pin 7 (MCE1)
+	 *   Bit 6 - PMC-START 0x40  PMC START
+	 *   Bit 7 - PMC-BK 0x80  PMC BK
+	 *
+	 *   PMC takes AB0-AB12, D0-D7 from 6809E, outputs EA0-EA10, ED0-ED7,
+	 *   tied to A and D bus of 2128SL
+	 *
+	 *   See "MCPU" page of S.P.Y schematics for more...
+	 *
+	 *    PMC ERWE -> ~WR of 2128SL
+	 *    PMC ERCS -> ~CE of 2128SL
+	 *    PMC EROE -> ~OE of 2128SL
+	 *
+	 *    PMCOUTO -> PMCFIRQ -> 6809E ~FIRQ and PORT4, bit 0x08
+	 *
+	 *   PMC selected by PMC/RVRAMCS signal: pin 16 of PAL20P 05318
+	 *
+	 *    AB0xC -> 0x1000, so if address & 0x1000, appears PMC is selected.
+	 *
+	 *   Other apparent selects:
+	 *
+	 *    0x0800 -> COLORCS (color enable?)
+	 *    0x2000 -> ~CS1 on 6264W
+	 *    0x4000 -> ~OE on S63 27512
+	 *    0x8000 -> ~OE on S22 27512
+	 */
 
 	/* bits 0/1 = coin counters */
 	coin_counter_w(0,data & 0x01);
@@ -307,9 +302,9 @@ static WRITE8_HANDLER( spy_3f90_w )
 	if ((data & 0x40) && !(old & 0x40))
 	{
 		/* we should handle collision here */
-//AT
+/* AT */
 		spy_collision();
-//ZT
+/* ZT */
 		cpunum_set_input_line(0,M6809_FIRQ_LINE,HOLD_LINE);
 	}
 
@@ -438,7 +433,7 @@ INPUT_PORTS_START( spy )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -560,12 +555,6 @@ static MACHINE_DRIVER_START( spy )
 	MDRV_SOUND_ROUTE(1, "mono", 0.20)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
 
 ROM_START( spy )
 	ROM_REGION( 0x29000, REGION_CPU1, 0 ) /* code + banked roms + space for banked ram */

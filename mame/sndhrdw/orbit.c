@@ -1,20 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Derrick Renaud
-/*************************************************************************
-
-    sndhrdw\orbit.c
-
-*************************************************************************/
+/*
+ * sndhrdw\orbit.c
+ */
 #include "driver.h"
 #include "orbit.h"
 #include "sound/discrete.h"
 
-/*************************************
- *
- *  Write handlers
- *
- *************************************/
-
+/**
+ * Write handlers
+ */
 WRITE8_HANDLER( orbit_note_w )
 {
 	discrete_sound_w(ORBIT_NOTE_FREQ, (~data) & 0xff);
@@ -37,10 +32,6 @@ WRITE8_HANDLER( orbit_noise_rst_w )
 	discrete_sound_w(ORBIT_NOISE_EN, 0);
 }
 
-
-/************************************************************************/
-/* orbit Sound System Analog emulation                                  */
-/************************************************************************/
 
 const struct discrete_lfsr_desc orbit_lfsr = {
 	DISC_CLK_IS_FREQ,
@@ -65,19 +56,15 @@ const struct discrete_lfsr_desc orbit_lfsr = {
 #define ORBIT_WARNING_SND	NODE_15
 
 DISCRETE_SOUND_START(orbit_discrete_interface)
-	/************************************************/
-	/* orbit  Effects Relataive Gain Table          */
+	/* orbit  Effects Relataive Gain Table */
 	/*                                              */
-	/* Effect  V-ampIn  Gain ratio        Relative  */
-	/* Note     3.8     10/(20.1+.47+.55)   962.1   */
-	/* Warning  3.8     10/(20.1+6.8)       755.4   */
-	/* Noise    3.8     10/(20.1+.22)      1000.0   */
-	/************************************************/
+	/* Effect  V-ampIn  Gain ratio        Relative */
+	/* Note     3.8     10/(20.1+.47+.55)   962.1 */
+	/* Warning  3.8     10/(20.1+6.8)       755.4 */
+	/* Noise    3.8     10/(20.1+.22)      1000.0 */
 
-	/************************************************/
-	/* Input register mapping for orbit             */
-	/************************************************/
-	/*                   NODE              GAIN      OFFSET  INIT */
+	/* Input register mapping for orbit */
+	/* NODE              GAIN      OFFSET  INIT */
 	DISCRETE_INPUT_DATA (ORBIT_NOTE_FREQ)
 	DISCRETE_INPUTX_DATA(ORBIT_ANOTE1_AMP, 962.1/15,  0,     0.0)
 	DISCRETE_INPUTX_DATA(ORBIT_ANOTE2_AMP, 962.1/15,  0,     0.0)
@@ -86,43 +73,35 @@ DISCRETE_SOUND_START(orbit_discrete_interface)
 	DISCRETE_INPUT_LOGIC(ORBIT_WARNING_EN)
 	DISCRETE_INPUT_PULSE(ORBIT_NOISE_EN, 1)
 
-	/************************************************/
-	/* Warning is just a triggered 2V signal        */
-	/************************************************/
+	/* Warning is just a triggered 2V signal */
 	DISCRETE_SQUAREWFIX(ORBIT_WARNING_SND, ORBIT_WARNING_EN, 15750.0/4, 755.4, 50.0, 0, 0.0)
 
-	/************************************************/
 	/* Noise effect is variable amplitude, filtered */
-	/* random noise.                                */
-	/* LFSR clk = 32V= 15750.0Hz/2/32               */
-	/************************************************/
+	/* random noise. */
+	/* LFSR clk = 32V= 15750.0Hz/2/32 */
 	DISCRETE_LFSR_NOISE(ORBIT_NOISE, ORBIT_NOISE_EN, ORBIT_NOISE_EN, 15750.0/2/32, 1, 0, 0, &orbit_lfsr)
 	DISCRETE_MULTIPLY(NODE_20, 1, ORBIT_NOISE, ORBIT_NOISE1_AMP)
 	DISCRETE_MULTIPLY(NODE_21, 1, ORBIT_NOISE, ORBIT_NOISE2_AMP)
 	DISCRETE_FILTER2(ORBIT_NOISE1_SND, 1, NODE_20, 160.0, (1.0 / 10.0), DISC_FILTER_BANDPASS)
 	DISCRETE_FILTER2(ORBIT_NOISE2_SND, 1, NODE_21, 160.0, (1.0 / 10.0), DISC_FILTER_BANDPASS)
 
-	/************************************************/
-	/* Note sound is created by a divider circuit.  */
+	/* Note sound is created by a divider circuit. */
 	/* The master clock is the 64H signal, which is */
-	/* 12.096MHz/256.  This is then sent to a       */
-	/* preloadable 8 bit counter, which loads the   */
+	/* 12.096MHz/256.  This is then sent to a */
+	/* preloadable 8 bit counter, which loads the */
 	/* value from NOTELD when overflowing from 0xFF */
-	/* to 0x00.  Therefore it divides by 2 (NOTELD  */
-	/* = FE) to 256 (NOTELD = 00).                  */
-	/* There is also a final /2 stage.              */
-	/* Note that there is no music disable line.    */
-	/* When there is no music, the game sets the    */
-	/* oscillator to 0Hz.  (NOTELD = FF)            */
-	/************************************************/
+	/* to 0x00.  Therefore it divides by 2 (NOTELD */
+	/* = FE) to 256 (NOTELD = 00). */
+	/* There is also a final /2 stage. */
+	/* Note that there is no music disable line. */
+	/* When there is no music, the game sets the */
+	/* oscillator to 0Hz.  (NOTELD = FF) */
 	DISCRETE_ADDER2(NODE_30, 1, ORBIT_NOTE_FREQ, 1)	/* To get values of 1 - 256 */
 	DISCRETE_DIVIDE(NODE_31, 1, 12096000.0/256/2, NODE_30)
 	DISCRETE_SQUAREWAVE(ORBIT_ANOTE1_SND, ORBIT_NOTE_FREQ, NODE_31, ORBIT_ANOTE1_AMP, 50.0, 0, 0.0)	/* NOTE=FF Disables audio */
 	DISCRETE_SQUAREWAVE(ORBIT_ANOTE2_SND, ORBIT_NOTE_FREQ, NODE_31, ORBIT_ANOTE2_AMP, 50.0, 0, 0.0)	/* NOTE=FF Disables audio */
 
-	/************************************************/
-	/* Final mix and output.                        */
-	/************************************************/
+	/* Final mix and output. */
 	DISCRETE_ADDER3(NODE_90, 1, ORBIT_WARNING_SND, ORBIT_NOISE1_SND, ORBIT_ANOTE1_SND)
 	DISCRETE_ADDER3(NODE_91, 1, ORBIT_WARNING_SND, ORBIT_NOISE2_SND, ORBIT_ANOTE2_SND)
 

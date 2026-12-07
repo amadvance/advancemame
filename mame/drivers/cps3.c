@@ -1,313 +1,299 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Andreas Naive, Tomasz Slanina, ElSemi
 /*
-
-CPS3 Driver (preliminary)
-
-Decryption by Andreas Naive
-
-Driver by David Haywood
- with help from Tomasz Slanina and ElSemi
-
-Sound emulation by Philip Bennett
-
-
-
-Emulation Notes:
-
-  sets are region hacked for now, to make the test modes readable, don't take the regions
-  you see on bootup as being correct.
-
-ToDo: (in order or priority?)
-
-Convert to custom rendering.  There are just too many colours to use MAME's palettes, and the ram based tiles
-make tilemap management more complex than it needs to be.  Currently we're having to overwrite palettes to
-display the text layer.
-
-SFIII2 seems to crash sometimes, it's probably reading past the end of memory somewhere
-
-Fix sprite attributes, palette select (seems to be per sprite and per cell), y flip, zoom
-
-Fix backgrounds - palettes, zooming, linescroll, see 'write custom rendering'
-
-Emulate CD-Controller (not too important right now, games can be run as no-cd)  Note, due to the
-flash roms region being split over 4 interleaved regions this will require a bit of code to copy
-anything written to the flash roms into an area we can map opbase to.
-
-update to use Nicola's newer decryption function
-
----
-
-Capcom CP SYSTEM III Hardware Overview
-Capcom, 1996-1999
-
-From late 1996 to 1999 Capcom developed another hardware platform to rival the CPS2 System and called
-it CP SYSTEM III. Only 6 games were produced....
-
-Game                                                 Date   S/W Rev        CD Part#     Label         Cart Part#
-----------------------------------------------------------------------------------------------------------------
-JoJo no Kimyouna Bouken / JoJo's Venture             1998   98/12/02       CAP-JJK000   CAP-JJK-140   JJK98c00F
-                                                            99/01/08                    CAP-JJK-160
-                                                            99/01/28 **
-JoJo no Kimyouna Bouken  Miraie no Isan
-/ JoJo's Bizarre Adventure Heritage for the Future   1999   99/09/13       CAP-JJM000   CAP-JJM-110   JJM99900F
-                                                            99/09/27 **
-
-Street Fighter III New Generation                    1997   97/02/04       CAP-SF3000   CAP-SF3-3     SF397200F
-
-Street Fighter III 2nd Impact Giant Attack           1997   97/09/30       CAP-3GA000   CAP-3GA-1     3GA97a00F
-
-Street Fighter III 3rd Strike Fight for the Future   1999   99/05/12       CAP-33S000   CAP-33S-1     33S99400F
-                                                            99/06/08                    CAP-33S-2
-
-Warzard / Red Earth                                  1996   96/11/21       CAP-WZD000   CAP-WZD-5     WZD96a00F
-
-** NOT DUMPED but known to exist
-
-The Game Region / No CD Flags / Development flags etc. are controlled by a byte in the bios roms.  The CDs
-contain revisions of the game code and are independant of the region.
-
-The CP SYSTEM III comprises a main board with several custom ASICs, custom 72-pin SIMMs for program
-and graphics storage (the same SIMMs are also used in some CPS2 titles), SCSI CDROM and CDROM disc,
-and a plug-in security cart containing a boot ROM, an NVRAM and another custom ASIC containing vital
-decryption information held by a [suicide] battery.
-
-Not much is known about the actual CPU used in this system due to the extensive use of encryption,
-and the volatile nature of the security information. There appears to be a custom Hitachi SH-2
-CPU on the mainboard and there has been confirmed to be one in the cart. Tests were done by decrypting
-the BIOS and code and running it on the PCB. It is known that neither of these CPU's will run standard
-(i.e. unencrypted) SH2 code.
-
-The security cart is thought to work like this....  the flashROM in the cart contains a program BIOS which is
-decrypted by the CPU in the cart (the CPU has built-in decryption) then executed by that CPU to boot the BIOS
-code.  Even though the code in the flashROM is encrypted, the cart can run it even if it is dead/suicided because
-it has been discovered that the BIOS contains a hidden security menu allowing the cart to be loaded with the
-security data. This proves the cart runs the BIOS even if it is dead. The special security menu is not
-normally available but is likely accessed with a special key/button combination which is unknown ATM.
-The cart contains a FM1208S NVRAM which appears to either be unused or holds game settings. Because the CPU
-in the cart is always powered by a battery, it has stealth capability that allows it to continually monitor
-the situation. If the custom CPU detects any tampering (generally things such as voltage fluctuation or
-voltage dropping or even removal of the cart with the power on), it immediately erases the SRAM inside the
-CPU (and thus the key) which effectively kills the security cart dead. This also suggests that the custom
-Capcom CPU contains some additional internal code to initiate the boot process which is battery-backed
-as well. It is known (from decapping it) that the CPU in the security cart does contain an amount of static
-RAM for data storage and a SH2 core.
-
-The main board uses the familiar Capcom SIMM modules to hold the data from the CDROM so that the life of
-the CD drive is maximized. The SIMMs don't contain RAM, but instead TSOP48 surface mounted flashROMs
-that can be updated with different games on bootup using a built-in software updating system.
-The SIMMs that hold the program code are located in positions 1 & 2 and are 64MBit.
-The SIMMs that hold the graphics are located in positions 3, 4, 5, 6 & 7 and are 128MBit.
-The data in the SIMMs is not decrypted, it is merely taken directly from the CDROM and shuffled slightly
-then programmed to the flashROMs. The SIMMs hold the entire contents of the CDROM.
-
-To swap games requires the security cart for the game, it's CDROM disc and the correctly populated type
-and number of SIMMs on the main board.
-On first power-up after switching the cart and CD, you're presented with a screen asking if you want to
-re-program the SIMMs with the new game. Pressing player 1 button 2 cancels it. Pressing player 1 button 1
-allows it to proceed whereby you wait about 25 minutes then the game boots up almost immediately. On
-subsequent power-ups, the game boots immediately.
-If the CDROM is not present in the drive on a normal bootup, a message tells you to insert the CDROM.
-Then you press button 1 to continue and the game boots immediately.
-Note that not all of the SIMMs are populated on the PCB for each game. Some games have more, some less,
-depending on game requirements, so flash times can vary per game. See the table below for details.
-
-                                                     |----------- Required SIMM Locations & Types -----------|
-Game                                                 1       2       3        4        5         6         7
---------------------------------------------------------------------------------------------------------------
-JoJo's Venture                                       64MBit  64MBit  128MBit  128MBit  32MBit    -         -
-JoJo's Bizarre Adventure                             64MBit  64MBit  128MBit  128MBit  128MBit   -         -
-Street Fighter III New Generation                    64MBit  -       128MBit  128MBit  32MBit*   -         -
-Street Fighter III 2nd Impact Giant Attack           64MBit  64MBit  128MBit  128MBit  128MBit   -         -
-Street Fighter III 3rd Strike Fight for the Future   64MBit  64MBit  128MBit  128MBit  128MBit   128MBit   -
-Warzard / Red Earth                                  64MBit  -       128MBit  128MBit  32MBit*   -         -
-
-                                                     Notes:
-                                                           - denotes not populated
-                                                           * 32MBit SIMMs have only 2 FlashROMs populated on them.
-                                                             128MBit SIMMs can also be used.
-                                                           No game uses a SIMM at 7
-                                                           See main board diagram below for SIMM locations.
-
-Due to the built-in upgradability of the hardware, and the higher frame-rates the hardware seems to have,
-it appears Capcom had big plans for this system and possibly intended to create many games on it, as they
-did with CPS2. Unfortunately for Capcom, CP SYSTEM III was an absolute flop in the arcades so those plans
-were cancelled. Possible reasons include...
-- The games were essentially just 2D, and already there were many 3D games coming out onto the market that
-  interested operators more than this.
-- The cost of the system was quite expensive when compared to other games on the market.
-- It is rumoured that the system was difficult to program for developers.
-- These PCBs were not popular with operators because the security carts are extremely static-sensitive and most
-  of them failed due to the decryption information being zapped by simple handling of the PCBs or by touching
-  the security cart edge connector underneath the PCB while the security cart was plugged in, or by power
-  fluctuations while flashing the SIMMs. You will know if your cart has been zapped because on bootup, you get
-  a screen full of garbage coloured pixels instead of the game booting up, or just a black or single-coloured
-  screen. You should also not touch the inside of the security cart because it will be immediately zapped
-  when you touch it! The PCB can detect the presence of the security cart and if it is removed on a working game,
-  the game will freeze immediately and it will also erase the security cart battery-backed data.
-
-
-PCB Layouts
------------
-
-CAPCOM
-CP SYSTEMIII
-95682A-4 (older rev 95682A-3)
-   |----------------------------------------------------------------------|
-  |= J1             HM514260     |------------|      |  |  |  |  |        |
-   |                             |CAPCOM      |      |  |  |  |  |        |
-  |= J2     TA8201  TC5118160    |DL-2729 PPU |      |  |  |  |  |        |
-   |                             |(QFP304)    |      |  |  |  |  |        |
-|--|          VOL   TC5118160    |            |      |  |  |  |  |        |
-|    LM833N                      |            |      S  S  S  S  S        |
-|    LM833N         TC5118160    |------------|      I  I  I  I  I        |
-|           TDA1306T                      |--------| M  M  M  M  M        |
-|                   TC5118160  60MHz      |CAPCOM  | M  M  M  M  M       |-|
-|                              42.9545MHz |DL-3329 | 7  6  5  4  3       | |
-|           LM385                         |SSU     | |  |  |  |  |       | |
-|J                         KM681002       |--------| |  |  |  |  |       | |
-|A                         KM681002  62256 |-------| |  |  |  |  |       | |
-|M                                         |DL3529 | |  |  |  |  |       | |
-|M          MC44200FU                      |GLL2   | |  |  |  |  |       | |
-|A                              3.6864MHz  |-------|                  CN6| |
-|                                                             |  |       | |
-|                               |--------|   |-|              |  |       | |
-|                               |CAPCOM  |   | |   |-------|  |  |       | |
-|        TD62064                |DL-2929 |   | |   |CAPCOM |  |  |       | |
-|                               |IOU     |   | |   |DL-3429|  |  |       | |
-|        TD62064                |--------|   | |   |GLL1   |  S  S       | |
-|--|                            *HA16103FPJ  | |   |-------|  I  I       |-|
-   |                                         | |CN5           M  M        |
-   |                                         | |   |-------|  M  M        |
-  |-|                        93C46           | |   |CAPCOM |  2  1        |
-  | |      PS2501                            | |   |DL-2829|  |  | |-----||
-  | |CN1                                     | |   |CCU    |  |  | |AMD  ||
-  | |      PS2501                            | |   |-------|  |  | |33C93||
-  |-|                                        |-|              |  | |-----||
-   |   SW1                                         HM514260   |  |        |
-   |----------------------------------------------------------------------|
-Notes:
-      TA8201     - Toshiba TA8201 18W BTL x 2-Channel Audio Power Amplifier
-      PS2501     - NEC PS2501 High Isolation Voltage Single Transistor Type Multi Photocoupler (DIP16)
-      TDA1306T   - Philips TDA1306T Noise Shaping Filter DAC (SOIC24). The clock (on pin 12) measures
-                   14.3181667MHz (42.9545/3)
-      MC44200FU  - Motorola MC44200FU Triple 8-bit Video DAC (QFP44)
-      LM833N     - ST Microelectronics LM833N Low Noise Audio Dual Op-Amp (DIP8)
-      TD62064    - Toshiba TD62064AP NPN 50V 1.5A Quad Darlington Driver (DIP16)
-      HA16103FPJ - Hitachi HA16103FPJ Watchdog Timer (SOIC20)
-                   *Note this IC is not populated on the rev -4 board
-      93C46      - National Semiconductor NM93C46A 128bytes x8 Serial EEPROM (SOIC8)
-                   Note this IC is covered by a plastic housing on the PCB. The chip is just a normal
-                   (unsecured) EEPROM so why it was covered is not known.
-      LM385      - National Semiconductor LM385 Adjustable Micropower Voltage Reference Diode (SOIC8)
-      33C93      - AMD 33C93A-16 SCSI Controller (PLCC44)
-      KM681002   - Samsung Electronics KM681002 128k x8 SRAM (SOJ32)
-      62256      - 8k x8 SRAM (SOJ28)
-      HM514260   - Hitachi HM514260CJ7 1M x16 DRAM (SOJ42)
-      TC5118160  - Toshiba TC5118160BJ-60 256k x16 DRAM (SOJ42)
-      SW1        - Push-button Test Switch
-      VOL        - Master Volume Potentiometer
-      J1/J2      - Optional RCA Left/Right Audio Out Connectors
-      CN1        - 34-Pin Capcom Kick Button Harness Connector
-      CN5        - Security Cartridge Slot
-      CN6        - 4-Pin Power Connector and 50-pin SCSI Data Cable Connector
-                   CDROM Drive is a CR504-KCM 4X SCSI drive manufactured By Panasonic / Matsushita
-      SIMM 1-2   - 72-Pin SIMM Connector, holds single sided SIMMs containing 4x Fujitsu 29F016A
-                   surface mounted TSOP48 FlashROMs
-      SIMM 3-7   - 72-Pin SIMM Connector, holds double sided SIMMs containing 8x Fujitsu 29F016A
-                   surface mounted TSOP48 FlashROMs
-
-                   SIMM Layout -
-                          |----------------------------------------------------|
-                          |                                                    |
-                          |   |-------|   |-------|   |-------|   |-------|    |
-                          |   |Flash_A|   |Flash_B|   |Flash_C|   |Flash_D|    |
-                          |   |-------|   |-------|   |-------|   |-------|    |
-                          |-                                                   |
-                           |-------------------------/\------------------------|
-                           Notes:
-                                  For SIMMs 1-2, Flash_A & Flash_C and regular pinout (Fujitsu 29F016A-90PFTN)
-                                  Flash_B & Flash_D are reverse pinout (Fujitsu 29F016A-90PFTR)
-                                  and are mounted upside down also so that pin1 lines up with
-                                  the normal pinout of FlashROMs A & C.
-                                  For SIMMs 3-7, the 8 FlashROMs are populated on both sides using a similar layout.
-
-      Capcom Custom ASICs -
-                           DL-2729 PPU SD10-505   (QFP304). Decapping reveals this is the main graphics chip.
-                           DL-2829 CCU SD07-1514  (QFP208). Decapping reveals this to be a custom Toshiba ASIC.
-                           DL-2929 IOU SD08-1513  (QFP208). This is the I/O controller.
-                           DL-3329 SSU SD04-1536  (QFP144). This is might be the main CPU. It appears to be a SH2
-                                                            variant with built-in encryption. It is clocked at
-                                                            21.47725MHz (42.9545/2)
-                           DL-3429 GLL1 SD06-1537 (QFP144). Unknown, possibly a DMA or bus controller.
-                           DL-3529 GLL2 SD11-1755 (QFP80).  This might be the sound chip (it has 32k SRAM connected to it).
-
-
-Connector Pinouts
------------------
-
-                       JAMMA Connector                                       Extra Button Connector
-                       ---------------                                       ----------------------
-                    PART SIDE    SOLDER SIDE                                       TOP    BOTTOM
-                ----------------------------                               --------------------------
-                      GND  01    A  GND                                        GND  01    02  GND
-                      GND  02    B  GND                                        +5V  03    04  +5V
-                      +5V  03    C  +5V                                       +12V  05    06  +12V
-                      +5V  04    D  +5V                                             07    08
-                       NC  05    E  NC                           Player 2 Button 4  09    10
-                     +12V  06    F  +12V                                            11    12
-                           07    H                                                  13    14
-           Coin Counter 1  08    J  NC                           Player 1 Button 4  15    16
-             Coin Lockout  09    K  Coin Lockout                 Player 1 Button 5  17    18
-               Speaker (+) 10    L  Speaker (-)                  Player 1 Button 6  19    20
-                       NC  11    M  NC                           Player 2 Button 5  21    22
-                Video Red  12    N  Video Green                  Player 2 Button 6  23    24
-               Video Blue  13    P  Video Composite Sync                            25    26
-             Video Ground  14    R  Service Switch                                  27    28
-                     Test  15    S  NC                                 Volume Down  29    30  Volume UP
-                   Coin A  16    T  Coin B                                     GND  31    32  GND
-           Player 1 Start  17    U  Player 2 Start                             GND  33    34  GND
-              Player 1 Up  18    V  Player 2 Up
-            Player 1 Down  19    W  Player 2 Down
-            Player 1 Left  20    X  Player 2 Left
-           Player 1 Right  21    Y  Player 2 Right
-        Player 1 Button 1  22    Z  Player 2 Button 1
-        Player 1 Button 2  23    a  Player 2 Button 2
-        Player 1 Button 3  24    b  Player 2 Button 3
-                       NC  25    c  NC
-                       NC  26    d  NC
-                      GND  27    e  GND
-                      GND  28    f  GND
-
-
-Security Cartridge PCB Layout
------------------------------
-
-CAPCOM 95682B-3 TORNADE
-|------------------------------------------------|
-|      BATTERY                                   |
-|                          |-------|             |
-|                          |CAPCOM |   29F400    |
-|                          |DL-3229|   *28F400   |
-|                          |SCU    |     *FM1208S|
-| 74HC00                   |-------|             |
-|               6.25MHz                    74F00 |
-|---|     |-|                             |------|
-    |     | |                             |
-    |-----| |-----------------------------|
-Notes:
-      74F00        - 74F00 Quad 2-Input NAND Gate (SOIC14)
-      74HC00       - Philips 74HC00N Quad 2-Input NAND Gate (DIP14)
-      29F400       - Fujitsu 29F400TA-90PFTN 512k x8 FlashROM (TSOP48)
-      Custom ASIC  - CAPCOM DL-3229 SCU (QFP144). Decapping reveals this is a Hitachi HD6417099 SH2 variant
-                     with built-in encryption, clocked at 6.250MHz
-      FM1208S      - RAMTRON FM1208S 4k (512bytes x8) Nonvolatile Ferroelectric RAM (SOIC24)
-      28F400       - 28F400 SOP44 FlashROM (not populated)
-      *            - These components located on the other side of the PCB
-      The battery powers the CPU only. A small board containing some transistors is wired to the 74HC00
-      to switch the CPU from battery power to main power to increase the life of the battery.
-
-*/
+ * CPS3 Driver (preliminary)
+ *
+ * Decryption by Andreas Naive
+ *
+ * Driver by David Haywood
+ *  with help from Tomasz Slanina and ElSemi
+ *
+ * Sound emulation by Philip Bennett
+ *
+ * Emulation Notes:
+ *
+ *   sets are region hacked for now, to make the test modes readable, don't take the regions
+ *   you see on bootup as being correct.
+ *
+ * ToDo: (in order or priority?)
+ *
+ * Convert to custom rendering.  There are just too many colours to use MAME's palettes, and the ram based tiles
+ * make tilemap management more complex than it needs to be.  Currently we're having to overwrite palettes to
+ * display the text layer.
+ *
+ * SFIII2 seems to crash sometimes, it's probably reading past the end of memory somewhere
+ *
+ * Fix sprite attributes, palette select (seems to be per sprite and per cell), y flip, zoom
+ *
+ * Fix backgrounds - palettes, zooming, linescroll, see 'write custom rendering'
+ *
+ * Emulate CD-Controller (not too important right now, games can be run as no-cd)  Note, due to the
+ * flash roms region being split over 4 interleaved regions this will require a bit of code to copy
+ * anything written to the flash roms into an area we can map opbase to.
+ *
+ * update to use Nicola's newer decryption function
+ *
+ * Capcom CP SYSTEM III Hardware Overview
+ * Capcom, 1996-1999
+ *
+ * From late 1996 to 1999 Capcom developed another hardware platform to rival the CPS2 System and called
+ * it CP SYSTEM III. Only 6 games were produced....
+ *
+ * Game                                                 Date   S/W Rev        CD Part#     Label         Cart Part#
+ * JoJo no Kimyouna Bouken / JoJo's Venture             1998   98/12/02       CAP-JJK000   CAP-JJK-140   JJK98c00F
+ *                                                             99/01/08                    CAP-JJK-160
+ *                                                             99/01/28 **
+ * JoJo no Kimyouna Bouken  Miraie no Isan
+ * / JoJo's Bizarre Adventure Heritage for the Future   1999   99/09/13       CAP-JJM000   CAP-JJM-110   JJM99900F
+ *                                                             99/09/27 **
+ *
+ * Street Fighter III New Generation                    1997   97/02/04       CAP-SF3000   CAP-SF3-3     SF397200F
+ *
+ * Street Fighter III 2nd Impact Giant Attack           1997   97/09/30       CAP-3GA000   CAP-3GA-1     3GA97a00F
+ *
+ * Street Fighter III 3rd Strike Fight for the Future   1999   99/05/12       CAP-33S000   CAP-33S-1     33S99400F
+ *                                                             99/06/08                    CAP-33S-2
+ *
+ * Warzard / Red Earth                                  1996   96/11/21       CAP-WZD000   CAP-WZD-5     WZD96a00F
+ *
+ * ** NOT DUMPED but known to exist
+ *
+ * The Game Region / No CD Flags / Development flags etc. are controlled by a byte in the bios roms.  The CDs
+ * contain revisions of the game code and are independant of the region.
+ *
+ * The CP SYSTEM III comprises a main board with several custom ASICs, custom 72-pin SIMMs for program
+ * and graphics storage (the same SIMMs are also used in some CPS2 titles), SCSI CDROM and CDROM disc,
+ * and a plug-in security cart containing a boot ROM, an NVRAM and another custom ASIC containing vital
+ * decryption information held by a [suicide] battery.
+ *
+ * Not much is known about the actual CPU used in this system due to the extensive use of encryption,
+ * and the volatile nature of the security information. There appears to be a custom Hitachi SH-2
+ * CPU on the mainboard and there has been confirmed to be one in the cart. Tests were done by decrypting
+ * the BIOS and code and running it on the PCB. It is known that neither of these CPU's will run standard
+ * (i.e. unencrypted) SH2 code.
+ *
+ * The security cart is thought to work like this....  the flashROM in the cart contains a program BIOS which is
+ * decrypted by the CPU in the cart (the CPU has built-in decryption) then executed by that CPU to boot the BIOS
+ * code.  Even though the code in the flashROM is encrypted, the cart can run it even if it is dead/suicided because
+ * it has been discovered that the BIOS contains a hidden security menu allowing the cart to be loaded with the
+ * security data. This proves the cart runs the BIOS even if it is dead. The special security menu is not
+ * normally available but is likely accessed with a special key/button combination which is unknown ATM.
+ * The cart contains a FM1208S NVRAM which appears to either be unused or holds game settings. Because the CPU
+ * in the cart is always powered by a battery, it has stealth capability that allows it to continually monitor
+ * the situation. If the custom CPU detects any tampering (generally things such as voltage fluctuation or
+ * voltage dropping or even removal of the cart with the power on), it immediately erases the SRAM inside the
+ * CPU (and thus the key) which effectively kills the security cart dead. This also suggests that the custom
+ * Capcom CPU contains some additional internal code to initiate the boot process which is battery-backed
+ * as well. It is known (from decapping it) that the CPU in the security cart does contain an amount of static
+ * RAM for data storage and a SH2 core.
+ *
+ * The main board uses the familiar Capcom SIMM modules to hold the data from the CDROM so that the life of
+ * the CD drive is maximized. The SIMMs don't contain RAM, but instead TSOP48 surface mounted flashROMs
+ * that can be updated with different games on bootup using a built-in software updating system.
+ * The SIMMs that hold the program code are located in positions 1 & 2 and are 64MBit.
+ * The SIMMs that hold the graphics are located in positions 3, 4, 5, 6 & 7 and are 128MBit.
+ * The data in the SIMMs is not decrypted, it is merely taken directly from the CDROM and shuffled slightly
+ * then programmed to the flashROMs. The SIMMs hold the entire contents of the CDROM.
+ *
+ * To swap games requires the security cart for the game, it's CDROM disc and the correctly populated type
+ * and number of SIMMs on the main board.
+ * On first power-up after switching the cart and CD, you're presented with a screen asking if you want to
+ * re-program the SIMMs with the new game. Pressing player 1 button 2 cancels it. Pressing player 1 button 1
+ * allows it to proceed whereby you wait about 25 minutes then the game boots up almost immediately. On
+ * subsequent power-ups, the game boots immediately.
+ * If the CDROM is not present in the drive on a normal bootup, a message tells you to insert the CDROM.
+ * Then you press button 1 to continue and the game boots immediately.
+ * Note that not all of the SIMMs are populated on the PCB for each game. Some games have more, some less,
+ * depending on game requirements, so flash times can vary per game. See the table below for details.
+ *
+ *                                                      |----------- Required SIMM Locations & Types -----------|
+ * Game                                                 1       2       3        4        5         6         7
+ * JoJo's Venture                                       64MBit  64MBit  128MBit  128MBit  32MBit    -         -
+ * JoJo's Bizarre Adventure                             64MBit  64MBit  128MBit  128MBit  128MBit   -         -
+ * Street Fighter III New Generation                    64MBit  -       128MBit  128MBit  32MBit*   -         -
+ * Street Fighter III 2nd Impact Giant Attack           64MBit  64MBit  128MBit  128MBit  128MBit   -         -
+ * Street Fighter III 3rd Strike Fight for the Future   64MBit  64MBit  128MBit  128MBit  128MBit   128MBit   -
+ * Warzard / Red Earth                                  64MBit  -       128MBit  128MBit  32MBit*   -         -
+ *
+ *                                                      Notes:
+ *                                                            - denotes not populated
+ *                                                            * 32MBit SIMMs have only 2 FlashROMs populated on them.
+ *                                                              128MBit SIMMs can also be used.
+ *                                                            No game uses a SIMM at 7
+ *                                                            See main board diagram below for SIMM locations.
+ *
+ * Due to the built-in upgradability of the hardware, and the higher frame-rates the hardware seems to have,
+ * it appears Capcom had big plans for this system and possibly intended to create many games on it, as they
+ * did with CPS2. Unfortunately for Capcom, CP SYSTEM III was an absolute flop in the arcades so those plans
+ * were cancelled. Possible reasons include...
+ * - The games were essentially just 2D, and already there were many 3D games coming out onto the market that
+ *   interested operators more than this.
+ * - The cost of the system was quite expensive when compared to other games on the market.
+ * - It is rumoured that the system was difficult to program for developers.
+ * - These PCBs were not popular with operators because the security carts are extremely static-sensitive and most
+ *   of them failed due to the decryption information being zapped by simple handling of the PCBs or by touching
+ *   the security cart edge connector underneath the PCB while the security cart was plugged in, or by power
+ *   fluctuations while flashing the SIMMs. You will know if your cart has been zapped because on bootup, you get
+ *   a screen full of garbage coloured pixels instead of the game booting up, or just a black or single-coloured
+ *   screen. You should also not touch the inside of the security cart because it will be immediately zapped
+ *   when you touch it! The PCB can detect the presence of the security cart and if it is removed on a working game,
+ *   the game will freeze immediately and it will also erase the security cart battery-backed data.
+ *
+ * PCB Layouts
+ *
+ * CAPCOM
+ * CP SYSTEMIII
+ * 95682A-4 (older rev 95682A-3)
+ *    |----------------------------------------------------------------------|
+ *   |= J1             HM514260     |------------|      |  |  |  |  |        |
+ *    |                             |CAPCOM      |      |  |  |  |  |        |
+ *   |= J2     TA8201  TC5118160    |DL-2729 PPU |      |  |  |  |  |        |
+ *    |                             |(QFP304)    |      |  |  |  |  |        |
+ * |--|          VOL   TC5118160    |            |      |  |  |  |  |        |
+ * |    LM833N                      |            |      S  S  S  S  S        |
+ * |    LM833N         TC5118160    |------------|      I  I  I  I  I        |
+ * |           TDA1306T                      |--------| M  M  M  M  M        |
+ * |                   TC5118160  60MHz      |CAPCOM  | M  M  M  M  M       |-|
+ * |                              42.9545MHz |DL-3329 | 7  6  5  4  3       | |
+ * |           LM385                         |SSU     | |  |  |  |  |       | |
+ * |J                         KM681002       |--------| |  |  |  |  |       | |
+ * |A                         KM681002  62256 |-------| |  |  |  |  |       | |
+ * |M                                         |DL3529 | |  |  |  |  |       | |
+ * |M          MC44200FU                      |GLL2   | |  |  |  |  |       | |
+ * |A                              3.6864MHz  |-------|                  CN6| |
+ * |                                                             |  |       | |
+ * |                               |--------|   |-|              |  |       | |
+ * |                               |CAPCOM  |   | |   |-------|  |  |       | |
+ * |        TD62064                |DL-2929 |   | |   |CAPCOM |  |  |       | |
+ * |                               |IOU     |   | |   |DL-3429|  |  |       | |
+ * |        TD62064                |--------|   | |   |GLL1   |  S  S       | |
+ * |--|                            *HA16103FPJ  | |   |-------|  I  I       |-|
+ *    |                                         | |CN5           M  M        |
+ *    |                                         | |   |-------|  M  M        |
+ *   |-|                        93C46           | |   |CAPCOM |  2  1        |
+ *   | |      PS2501                            | |   |DL-2829|  |  | |-----||
+ *   | |CN1                                     | |   |CCU    |  |  | |AMD  ||
+ *   | |      PS2501                            | |   |-------|  |  | |33C93||
+ *   |-|                                        |-|              |  | |-----||
+ *    |   SW1                                         HM514260   |  |        |
+ *    |----------------------------------------------------------------------|
+ * Notes:
+ *       TA8201     - Toshiba TA8201 18W BTL x 2-Channel Audio Power Amplifier
+ *       PS2501     - NEC PS2501 High Isolation Voltage Single Transistor Type Multi Photocoupler (DIP16)
+ *       TDA1306T   - Philips TDA1306T Noise Shaping Filter DAC (SOIC24). The clock (on pin 12) measures
+ *                    14.3181667MHz (42.9545/3)
+ *       MC44200FU  - Motorola MC44200FU Triple 8-bit Video DAC (QFP44)
+ *       LM833N     - ST Microelectronics LM833N Low Noise Audio Dual Op-Amp (DIP8)
+ *       TD62064    - Toshiba TD62064AP NPN 50V 1.5A Quad Darlington Driver (DIP16)
+ *       HA16103FPJ - Hitachi HA16103FPJ Watchdog Timer (SOIC20)
+ *                    *Note this IC is not populated on the rev -4 board
+ *       93C46      - National Semiconductor NM93C46A 128bytes x8 Serial EEPROM (SOIC8)
+ *                    Note this IC is covered by a plastic housing on the PCB. The chip is just a normal
+ *                    (unsecured) EEPROM so why it was covered is not known.
+ *       LM385      - National Semiconductor LM385 Adjustable Micropower Voltage Reference Diode (SOIC8)
+ *       33C93      - AMD 33C93A-16 SCSI Controller (PLCC44)
+ *       KM681002   - Samsung Electronics KM681002 128k x8 SRAM (SOJ32)
+ *       62256      - 8k x8 SRAM (SOJ28)
+ *       HM514260   - Hitachi HM514260CJ7 1M x16 DRAM (SOJ42)
+ *       TC5118160  - Toshiba TC5118160BJ-60 256k x16 DRAM (SOJ42)
+ *       SW1        - Push-button Test Switch
+ *       VOL        - Master Volume Potentiometer
+ *       J1/J2      - Optional RCA Left/Right Audio Out Connectors
+ *       CN1        - 34-Pin Capcom Kick Button Harness Connector
+ *       CN5        - Security Cartridge Slot
+ *       CN6        - 4-Pin Power Connector and 50-pin SCSI Data Cable Connector
+ *                    CDROM Drive is a CR504-KCM 4X SCSI drive manufactured By Panasonic / Matsushita
+ *       SIMM 1-2   - 72-Pin SIMM Connector, holds single sided SIMMs containing 4x Fujitsu 29F016A
+ *                    surface mounted TSOP48 FlashROMs
+ *       SIMM 3-7   - 72-Pin SIMM Connector, holds double sided SIMMs containing 8x Fujitsu 29F016A
+ *                    surface mounted TSOP48 FlashROMs
+ *
+ *                    SIMM Layout -
+ *                           |----------------------------------------------------|
+ *                           |                                                    |
+ *                           |   |-------|   |-------|   |-------|   |-------|    |
+ *                           |   |Flash_A|   |Flash_B|   |Flash_C|   |Flash_D|    |
+ *                           |   |-------|   |-------|   |-------|   |-------|    |
+ *                           |-                                                   |
+ *                            |-------------------------/\------------------------|
+ *                            Notes:
+ *                                   For SIMMs 1-2, Flash_A & Flash_C and regular pinout (Fujitsu 29F016A-90PFTN)
+ *                                   Flash_B & Flash_D are reverse pinout (Fujitsu 29F016A-90PFTR)
+ *                                   and are mounted upside down also so that pin1 lines up with
+ *                                   the normal pinout of FlashROMs A & C.
+ *                                   For SIMMs 3-7, the 8 FlashROMs are populated on both sides using a similar layout.
+ *
+ *       Capcom Custom ASICs -
+ *                            DL-2729 PPU SD10-505   (QFP304). Decapping reveals this is the main graphics chip.
+ *                            DL-2829 CCU SD07-1514  (QFP208). Decapping reveals this to be a custom Toshiba ASIC.
+ *                            DL-2929 IOU SD08-1513  (QFP208). This is the I/O controller.
+ *                            DL-3329 SSU SD04-1536  (QFP144). This is might be the main CPU. It appears to be a SH2
+ *                                                             variant with built-in encryption. It is clocked at
+ *                                                             21.47725MHz (42.9545/2)
+ *                            DL-3429 GLL1 SD06-1537 (QFP144). Unknown, possibly a DMA or bus controller.
+ *                            DL-3529 GLL2 SD11-1755 (QFP80).  This might be the sound chip (it has 32k SRAM connected to it).
+ *
+ * Connector Pinouts
+ *
+ *                        JAMMA Connector                                       Extra Button Connector
+ *                        ---------------                                       ----------------------
+ *                     PART SIDE    SOLDER SIDE                                       TOP    BOTTOM
+ *                 ----------------------------                               --------------------------
+ *                       GND  01    A  GND                                        GND  01    02  GND
+ *                       GND  02    B  GND                                        +5V  03    04  +5V
+ *                       +5V  03    C  +5V                                       +12V  05    06  +12V
+ *                       +5V  04    D  +5V                                             07    08
+ *                        NC  05    E  NC                           Player 2 Button 4  09    10
+ *                      +12V  06    F  +12V                                            11    12
+ *                            07    H                                                  13    14
+ *            Coin Counter 1  08    J  NC                           Player 1 Button 4  15    16
+ *              Coin Lockout  09    K  Coin Lockout                 Player 1 Button 5  17    18
+ *                Speaker (+) 10    L  Speaker (-)                  Player 1 Button 6  19    20
+ *                        NC  11    M  NC                           Player 2 Button 5  21    22
+ *                 Video Red  12    N  Video Green                  Player 2 Button 6  23    24
+ *                Video Blue  13    P  Video Composite Sync                            25    26
+ *              Video Ground  14    R  Service Switch                                  27    28
+ *                      Test  15    S  NC                                 Volume Down  29    30  Volume UP
+ *                    Coin A  16    T  Coin B                                     GND  31    32  GND
+ *            Player 1 Start  17    U  Player 2 Start                             GND  33    34  GND
+ *               Player 1 Up  18    V  Player 2 Up
+ *             Player 1 Down  19    W  Player 2 Down
+ *             Player 1 Left  20    X  Player 2 Left
+ *            Player 1 Right  21    Y  Player 2 Right
+ *         Player 1 Button 1  22    Z  Player 2 Button 1
+ *         Player 1 Button 2  23    a  Player 2 Button 2
+ *         Player 1 Button 3  24    b  Player 2 Button 3
+ *                        NC  25    c  NC
+ *                        NC  26    d  NC
+ *                       GND  27    e  GND
+ *                       GND  28    f  GND
+ *
+ * Security Cartridge PCB Layout
+ *
+ * CAPCOM 95682B-3 TORNADE
+ * |------------------------------------------------|
+ * |      BATTERY                                   |
+ * |                          |-------|             |
+ * |                          |CAPCOM |   29F400    |
+ * |                          |DL-3229|   *28F400   |
+ * |                          |SCU    |     *FM1208S|
+ * | 74HC00                   |-------|             |
+ * |               6.25MHz                    74F00 |
+ * |---|     |-|                             |------|
+ *     |     | |                             |
+ *     |-----| |-----------------------------|
+ * Notes:
+ *       74F00        - 74F00 Quad 2-Input NAND Gate (SOIC14)
+ *       74HC00       - Philips 74HC00N Quad 2-Input NAND Gate (DIP14)
+ *       29F400       - Fujitsu 29F400TA-90PFTN 512k x8 FlashROM (TSOP48)
+ *       Custom ASIC  - CAPCOM DL-3229 SCU (QFP144). Decapping reveals this is a Hitachi HD6417099 SH2 variant
+ *                      with built-in encryption, clocked at 6.250MHz
+ *       FM1208S      - RAMTRON FM1208S 4k (512bytes x8) Nonvolatile Ferroelectric RAM (SOIC24)
+ *       28F400       - 28F400 SOP44 FlashROM (not populated)
+ *       *            - These components located on the other side of the PCB
+ *       The battery powers the CPU only. A small board containing some transistors is wired to the 74HC00
+ *       to switch the CPU from battery power to main power to increase the life of the battery.
+ */
 
 #include "driver.h"
 #include "machine/intelfsh.h"
@@ -354,7 +340,7 @@ UINT32* cps3_colourram;
 UINT32 cps3_unk_vidregs[0x20/4];
 UINT32 cps3_ss_bank_base = 0;
 
-UINT32* cps3_mame_colours;//[0x20000]; // actual values to write to 32-bit bitmap
+UINT32* cps3_mame_colours; /* [0x20000]; // actual values to write to 32-bit bitmap */
 
 static mame_bitmap *renderbuffer_bitmap;
 static rectangle renderbuffer_clip;
@@ -398,18 +384,18 @@ INLINE void cps3_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 {
 	rectangle myclip;
 
-//  UINT8 al;
+/* UINT8 al; */
 
 
 	if (!scalex || !scaley) return;
 
 
 	/*
-    scalex and scaley are 16.16 fixed point numbers
-    1<<15 : shrink to 50%
-    1<<16 : uniform scale
-    1<<17 : double to 200%
-    */
+	 * scalex and scaley are 16.16 fixed point numbers
+	 * 1<<15 : shrink to 50%
+	 * 1<<16 : uniform scale
+	 * 1<<17 : double to 200%
+	 */
 
 
 	/* force clip to bitmap boundary */
@@ -433,7 +419,6 @@ INLINE void cps3_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 	{
 		if( gfx )
 		{
-//          const pen_t *pal = &gfx->colortable[gfx->color_granularity * (color % gfx->total_colors)]; /* ASG 980209 */
 			UINT32 palbase = (gfx->color_granularity * color) & 0x1ffff;
 			const pen_t *pal = &cps3_mame_colours[palbase];
 			UINT8 *source_base = gfx->gfxdata + (code % gfx->total_elements) * gfx->char_modulo;
@@ -580,16 +565,16 @@ INLINE void cps3_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 										/* blending isn't 100% understood */
 										if (gfx->color_granularity == 64)
 										{
-											// OK for sfiii2 spotlight
+											/* OK for sfiii2 spotlight */
 											if (c&0x01) dest[x] |= 0x2000;
 											if (c&0x02) dest[x] |= 0x4000;
 											if (c&0x04) dest[x] |= 0x8000;
 											if (c&0x08) dest[x] |= 0x10000;
-											if (c&0xf0) dest[x] |= mame_rand(); // ?? not used?
+											if (c&0xf0) dest[x] |= mame_rand(); /* ?? not used? */
 										}
 										else
 										{
-											// OK for jojo intro, and warzard swords, and various shadows in sf games
+											/* OK for jojo intro, and warzard swords, and various shadows in sf games */
 											if (c&0x01) dest[x] |= 0x8000;
 											if (color&0x100) dest[x]|=0x10000;
 										}
@@ -658,7 +643,7 @@ struct game_keys2
 
 static const struct game_keys2 keys_table2[] =
 {
-	// name         key1       key2
+	/* name         key1       key2 */
 	{ "jojo",     { 0x02203ee3, 0x01301972 },0 },
 	{ "jojojr2",     { 0x02203ee3, 0x01301972 },0 },
 	{ "jojojr1",  { 0x02203ee3, 0x01301972 },0 },
@@ -675,7 +660,7 @@ static const struct game_keys2 keys_table2[] =
 	{ "sfiii4n",  { 0xa55432b4, 0x0c129981 },0 },
 	{ "redearth",  { 0x9e300ab1, 0xa175b82c },0 },
 	{ "warzard",  { 0x9e300ab1, 0xa175b82c },0 },
-	{ 0 }	// end of table
+	{ 0 }	/* end of table */
 };
 
 static void cps3_stream_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
@@ -761,7 +746,7 @@ WRITE32_HANDLER( cps3_sound_w )
 
 		for (i = 0; i < CPS3_VOICES; i++)
 		{
-			// Key off -> Key on
+			/* Key off -> Key on */
 			if ((key & (1 << i)) && !(chip.key & (1 << i)))
 			{
 				chip.voice[i].frac = 0;
@@ -847,7 +832,7 @@ DRIVER_INIT( cps3crpt )
 	{
 		if (strcmp(k->name, gamename) == 0)
 		{
-			// we have a proper key set the global variables to it (so that we can decrypt code in ram etc.)
+			/* we have a proper key set the global variables to it (so that we can decrypt code in ram etc.) */
 			cps3_key1 = k->keys[0];
 			cps3_key2 = k->keys[1];
 			cps3_isSpecial = k->isSpecial;
@@ -859,15 +844,17 @@ DRIVER_INIT( cps3crpt )
 	cps3_decrypt_bios();
 	cps3_decrypt_gamerom();
 
-	/* just some NOPs for the game to execute if it crashes and starts executing unmapped addresses
-     - this prevents MAME from crashing */
+	/*
+	 * just some NOPs for the game to execute if it crashes and starts executing unmapped addresses
+	 * - this prevents MAME from crashing
+	 */
 	cps3_nops = auto_malloc(0x4);
 	cps3_nops[0] = 0x00090009;
 
 	cps3_ram_decrypted = auto_malloc(0x400);
 	memory_set_opbase_handler(0, cps3_opbase_handler);
 
-	// flash roms
+	/* flash roms */
 
 	for (i=0;i<48;i++)
 		intelflash_init( i, FLASH_FUJITSU_29F016A, NULL );
@@ -1041,8 +1028,10 @@ VIDEO_START(cps3)
 	cps3_mame_colours = auto_malloc(0x80000);
 	memset(cps3_mame_colours, 0x00, 0x80000);
 
-	// the renderbuffer can be twice the size of the screen, this allows us to handle framebuffer zoom values
-	// between 0x00 and 0x80 (0x40 is normal, 0x80 would be 'view twice as much', 0x20 is 'view half as much')
+	/*
+	 * the renderbuffer can be twice the size of the screen, this allows us to handle framebuffer zoom values
+	 * between 0x00 and 0x80 (0x40 is normal, 0x80 would be 'view twice as much', 0x20 is 'view half as much')
+	 */
 	renderbuffer_bitmap = auto_bitmap_alloc(Machine->drv->screen_width*2,Machine->drv->screen_height*2);
 
 	renderbuffer_clip.min_x = 0;
@@ -1153,7 +1142,7 @@ void cps3_draw_tilemapsprite_line(int tmnum, int drawline, mame_bitmap *bitmap, 
 VIDEO_UPDATE(cps3)
 {
 	int x, count;
-//	int offset;
+/* int offset; */
 
 	int bg_drawn[4] = { 0, 0, 0, 0 };
 
@@ -1187,14 +1176,14 @@ VIDEO_UPDATE(cps3)
 			int ypos =  	cps3_spriteram[i+1]&0x000003ff;
 			int j;
 			int gscroll =      (cps3_spriteram[i+0]&0x70000000)>>28;
-			int length =       (cps3_spriteram[i+0]&0x01ff0000)>>16; // how many entries in the sprite table
+			int length =       (cps3_spriteram[i+0]&0x01ff0000)>>16; /* how many entries in the sprite table */
 			UINT32 start  =    (cps3_spriteram[i+0]&0x00007ff0)>>4;
 
-			int whichbpp =     (cps3_spriteram[i+2]&0x40000000)>>30; // not 100% sure if this is right, jojo title / characters
+			int whichbpp =     (cps3_spriteram[i+2]&0x40000000)>>30; /* not 100% sure if this is right, jojo title / characters */
 			int whichpal =     (cps3_spriteram[i+2]&0x20000000)>>29;
 			int global_xflip = (cps3_spriteram[i+2]&0x10000000)>>28;
 			int global_yflip = (cps3_spriteram[i+2]&0x08000000)>>27;
-			int global_alpha = (cps3_spriteram[i+2]&0x04000000)>>26; // alpha / shadow? set on sfiii2 shadows, and big black image in jojo intro
+			int global_alpha = (cps3_spriteram[i+2]&0x04000000)>>26; /* alpha / shadow? set on sfiii2 shadows, and big black image in jojo intro */
 			int global_bpp =   (cps3_spriteram[i+2]&0x02000000)>>25;
 			int global_pal =   (cps3_spriteram[i+2]&0x01ff0000)>>16;
 
@@ -1221,7 +1210,7 @@ VIDEO_UPDATE(cps3)
 				int ypos2 = (value2 & 0x000003ff)>>0;
 				int flipx = (value1 & 0x00001000)>>12;
 				int flipy = (value1 & 0x00000800)>>11;
-				int alpha = (value1 & 0x00000400)>>10; //? this one is used for alpha effects on warzard
+				int alpha = (value1 & 0x00000400)>>10; /* ? this one is used for alpha effects on warzard */
 				int bpp =   (value1 & 0x00000200)>>9;
 				int pal =  (value1  & 0x000001ff);
 
@@ -1241,10 +1230,10 @@ VIDEO_UPDATE(cps3)
 					continue;
 				}
 
-				if (xsize2==0) // xsize of 0 tiles seems to be a special command to draw tilemaps
+				if (xsize2==0) /* xsize of 0 tiles seems to be a special command to draw tilemaps */
 				{
 					int tilemapnum = ((value3 & 0x00000030)>>4);
-					int startline;// = value2 & 0x3ff;
+					int startline; /* = value2 & 0x3ff; */
 					int endline;
 					int height = (value3 & 0x7f000000)>>24;
 					int uu;
@@ -1260,9 +1249,11 @@ VIDEO_UPDATE(cps3)
 
 	
 
-					/* Urgh, the startline / endline seem to be direct screen co-ordinates regardless of fullscreen zoom
-					   which probably means the fullscreen zoom is applied when rendering everything, not aftewards */
-					//for (uu=startline;uu<endline+1;uu++)
+					/*
+					 * Urgh, the startline / endline seem to be direct screen co-ordinates regardless of fullscreen zoom
+					 * which probably means the fullscreen zoom is applied when rendering everything, not aftewards
+					 */
+					/* for (uu=startline;uu<endline+1;uu++) */
 					
 					if (bg_drawn[tilemapnum]==0)
 					{
@@ -1305,7 +1296,7 @@ VIDEO_UPDATE(cps3)
 
 							if (!flipx) current_xpos = (xpos+xpos2+((xx*16*xinc)>>16)  );
 							else current_xpos = (xpos+xpos2-((xx*16*xinc)>>16));
-							//current_xpos +=  mame_rand()&0x3ff;
+							/* current_xpos +=  mame_rand()&0x3ff; */
 							current_xpos += gscrollx;
 							current_xpos += 1;
 							current_xpos &=0x3ff;
@@ -1325,8 +1316,6 @@ VIDEO_UPDATE(cps3)
 								current_ypos &=0x3ff;
 
 								if (current_ypos&0x200) current_ypos-=0x400;
-
-								//if ( (whichbpp) && (cpu_getcurrentframe() & 1)) continue;
 
 								/* use the palette value from the main list or the sublists? */
 								if (whichpal)
@@ -1372,7 +1361,6 @@ VIDEO_UPDATE(cps3)
 							}
 						}
 					}
-	//              */
 
 				}
 			}
@@ -1467,7 +1455,7 @@ WRITE32_HANDLER( cps3_ssram_w )
 {
 	if (offset>0x8000/4)
 	{
-		// we only want to endian-flip the character data, the tilemap info is fine
+		/* we only want to endian-flip the character data, the tilemap info is fine */
 		data = LE32(data);
 		mem_mask = LE32(mem_mask);
 
@@ -1481,7 +1469,7 @@ WRITE32_HANDLER( cps3_ssram_w )
 WRITE32_HANDLER( cps3_ram_w )
 {
 	COMBINE_DATA( &cps3_ram[offset] );
-	// store a decrypted copy
+	/* store a decrypted copy */
 	cps3_ram_decrypted[offset] = cps3_ram[offset]^cps3_mask(offset*4+0xc0000000, cps3_key1, cps3_key2);
 }
 
@@ -1524,20 +1512,22 @@ WRITE32_HANDLER( cram_bank_w )
 {
 	if (ACCESSING_LSB)
 	{
-		// this seems to be related to accesses to the 0x04100000 region
+		/* this seems to be related to accesses to the 0x04100000 region */
 		if (cram_bank != data)
 		{
 			cram_bank = data;
-		//if(data&0xfffffff0)
-		//bank_w 00000000, ffff0000
-		//bank_w 00000001, ffff0000
-		//bank_w 00000002, ffff0000
-		//bank_w 00000003, ffff0000
-		//bank_w 00000004, ffff0000
-		//bank_w 00000005, ffff0000
-		//bank_w 00000006, ffff0000
-		//bank_w 00000007, ffff0000
-		// during CHARACTER RAM test..
+		/*
+		 * if(data&0xfffffff0)
+		 * bank_w 00000000, ffff0000
+		 * bank_w 00000001, ffff0000
+		 * bank_w 00000002, ffff0000
+		 * bank_w 00000003, ffff0000
+		 * bank_w 00000004, ffff0000
+		 * bank_w 00000005, ffff0000
+		 * bank_w 00000006, ffff0000
+		 * bank_w 00000007, ffff0000
+		 *  during CHARACTER RAM test..
+		 */
 			if(DEBUG_PRINTF) printf("bank_w %08x, %08x\n",data,mem_mask);
 
 		}
@@ -1566,30 +1556,31 @@ WRITE32_HANDLER( cram_data_w )
 	cps3_char_ram_is_dirty = 1;
 }
 
-/* FLASH ROM ACCESS */
-
+/**
+ * FLASH ROM ACCESS
+ */
 READ32_HANDLER( cps3_gfxflash_r )
 {
 	UINT32 result = 0;
 
 	if(DEBUG_PRINTF) printf("gfxflash_r\n");
 
-	if (!(mem_mask & 0xff000000))	// GFX Flash 1
+	if (!(mem_mask & 0xff000000))	/* GFX Flash 1 */
 	{
 		logerror("read GFX flash chip 1 addr %02x\n", (offset<<1));
 		result |= intelflash_read(8, (offset<<1) ) << 24;
 	}
-	if (!(mem_mask & 0x00ff0000))	// GFX Flash 2
+	if (!(mem_mask & 0x00ff0000))	/* GFX Flash 2 */
 	{
 		logerror("read GFX flash chip 1 addr %02x\n", (offset<<1));
 		result |= intelflash_read(9, (offset<<1) ) << 16;
 	}
-	if (!(mem_mask & 0x0000ff00))	// GFX Flash 1
+	if (!(mem_mask & 0x0000ff00))	/* GFX Flash 1 */
 	{
 		logerror("read GFX flash chip 1 addr %02x\n", (offset<<1)+1);
 		result |= intelflash_read(8, (offset<<1)+0x1 ) << 8;
 	}
-	if (!(mem_mask & 0x000000ff))	// GFX Flash 2
+	if (!(mem_mask & 0x000000ff))	/* GFX Flash 2 */
 	{
 		logerror("read GFX flash chip 1 addr %02x\n", (offset<<1)+1);
 		result |= intelflash_read(9, (offset<<1)+0x1 ) << 0;
@@ -1608,25 +1599,25 @@ WRITE32_HANDLER( cps3_gfxflash_w )
 	if(DEBUG_PRINTF) printf("cps3_gfxflash_w %08x %08x %08x\n", offset *2, data, mem_mask);
 
 
-	if (!(mem_mask & 0xff000000))	// GFX Flash 1
+	if (!(mem_mask & 0xff000000))	/* GFX Flash 1 */
 	{
 		command = (data >> 24) & 0xff;
 		logerror("write to GFX flash chip 1 addr %02x cmd %02x\n", (offset<<1), command);
 		intelflash_write(8, (offset<<1), command);
 	}
-	if (!(mem_mask & 0x00ff0000))	// GFX Flash 2
+	if (!(mem_mask & 0x00ff0000))	/* GFX Flash 2 */
 	{
 		command = (data >> 16) & 0xff;
 		logerror("write to GFX flash chip 2 addr %02x cmd %02x\n", (offset<<1), command);
 		intelflash_write(9, (offset<<1), command);
 	}
-	if (!(mem_mask & 0x0000ff00))	// GFX Flash 1
+	if (!(mem_mask & 0x0000ff00))	/* GFX Flash 1 */
 	{
 		command = (data >> 8) & 0xff;
 		logerror("write to GFX flash chip 1 addr %02x cmd %02x\n", (offset<<1)+1, command);
 		intelflash_write(8, (offset<<1)+0x1, command);
 	}
-	if (!(mem_mask & 0x000000ff))	// GFX Flash 2
+	if (!(mem_mask & 0x000000ff))	/* GFX Flash 2 */
 	{
 		command = (data >> 0) & 0xff;
 		logerror("write to GFX flash chip 2 addr %02x cmd %02x\n", (offset<<1)+1, command);
@@ -1640,19 +1631,19 @@ UINT32 cps3_flashmain_r(int base, UINT32 offset, UINT32 mem_mask)
 {
 	UINT32 result = 0;
 
-	if (!(mem_mask & 0xff000000))	// Flash 1
+	if (!(mem_mask & 0xff000000))	/* Flash 1 */
 	{
 		result |= (intelflash_read(base+0, offset)<<24);
 	}
-	if (!(mem_mask & 0x00ff0000))	// Flash 1
+	if (!(mem_mask & 0x00ff0000))	/* Flash 1 */
 	{
 		result |= (intelflash_read(base+1, offset)<<16);
 	}
-	if (!(mem_mask & 0x0000ff00))	// Flash 1
+	if (!(mem_mask & 0x0000ff00))	/* Flash 1 */
 	{
 		result |= (intelflash_read(base+2, offset)<<8);
 	}
-	if (!(mem_mask & 0x000000ff))	// Flash 1
+	if (!(mem_mask & 0x000000ff))	/* Flash 1 */
 	{
 		result |= (intelflash_read(base+3, offset)<<0);
 	}
@@ -1675,25 +1666,25 @@ READ32_HANDLER( cps3_flash2_r )
 void cps3_flashmain_w(int base, UINT32 offset, UINT32 data, UINT32 mem_mask)
 {
 	int command;
-	if (!(mem_mask & 0xff000000))	// Flash 1
+	if (!(mem_mask & 0xff000000))	/* Flash 1 */
 	{
 		command = (data >> 24) & 0xff;
 		logerror("write to flash chip %d addr %02x cmd %02x\n", base+0, offset, command);
 		intelflash_write(base+0, offset, command);
 	}
-	if (!(mem_mask & 0x00ff0000))	// Flash 2
+	if (!(mem_mask & 0x00ff0000))	/* Flash 2 */
 	{
 		command = (data >> 16) & 0xff;
 		logerror("write to flash chip %d addr %02x cmd %02x\n", base+1, offset, command);
 		intelflash_write(base+1, offset, command);
 	}
-	if (!(mem_mask & 0x0000ff00))	// Flash 2
+	if (!(mem_mask & 0x0000ff00))	/* Flash 2 */
 	{
 		command = (data >> 8) & 0xff;
 		logerror("write to flash chip %d addr %02x cmd %02x\n", base+2, offset, command);
 		intelflash_write(base+2, offset, command);
 	}
-	if (!(mem_mask & 0x000000ff))	// Flash 2
+	if (!(mem_mask & 0x000000ff))	/* Flash 2 */
 	{
 		command = (data >> 0) & 0xff;
 		logerror("write to flash chip %d addr %02x cmd %02x\n", base+3, offset, command);
@@ -1715,7 +1706,7 @@ WRITE32_HANDLER( cram_gfxflash_bank_w )
 	if (ACCESSING_MSB32)
 	{
 		cram_gfxflash_bank = (data & 0xffff0000) >> 16;
-		cram_gfxflash_bank-= 0x0002;// as with sound access etc. first 4 meg is 'special' and skipped
+		cram_gfxflash_bank-= 0x0002; /* as with sound access etc. first 4 meg is 'special' and skipped */
 	}
 
 	if (ACCESSING_LSB32)
@@ -1734,7 +1725,9 @@ READ32_HANDLER( cps3_io2_r )
 	return readinputport(1);
 }
 
-// this seems to be dma active flags, and maybe vblank... not if it is anything else
+/**
+ * This seems to be dma active flags, and maybe vblank... not if it is anything else
+ */
 READ32_HANDLER( cps3_vbl_r )
 {
 	return 0x00000000;
@@ -1742,7 +1735,7 @@ READ32_HANDLER( cps3_vbl_r )
 
 READ32_HANDLER( cps3_unk_io_r )
 {
-	//  warzard will crash before booting if you return anything here
+	/* warzard will crash before booting if you return anything here */
 	return 0xffffffff;
 }
 
@@ -1756,8 +1749,10 @@ READ32_HANDLER( cps3_40C0004_r )
 	return 0x00000000;
 }
 
-/* EEPROM access is a little odd, I think it accesses eeprom through some kind of
-   additional interface, as these writes aren't normal for the type of eeprom we have */
+/*
+ * EEPROM access is a little odd, I think it accesses eeprom through some kind of
+ * additional interface, as these writes aren't normal for the type of eeprom we have
+ */
 UINT16 cps3_current_eeprom_read;
 
 READ32_HANDLER( cps3_eeprom_r )
@@ -1768,12 +1763,12 @@ READ32_HANDLER( cps3_eeprom_r )
 	{
 		if (ACCESSING_MSB32) cps3_current_eeprom_read = (cps3_eeprom[offset-0x100/4] & 0xffff0000)>>16;
 		else cps3_current_eeprom_read = (cps3_eeprom[offset-0x100/4] & 0x0000ffff)>>0;
-		// read word to latch...
+		/* read word to latch... */
 		return 0x00000000;
 	}
 	else if (addr == 0x200)
 	{
-		// busy flag / read data..
+		/* busy flag / read data.. */
 		if (ACCESSING_MSB32) return 0;
 		else
 		{
@@ -1795,12 +1790,12 @@ WRITE32_HANDLER( cps3_eeprom_w )
 	{
 		offset -= 0x80/4;
 		COMBINE_DATA(&cps3_eeprom[offset]);
-		// write word to storage
+		/* write word to storage */
 
 	}
 	else if (addr>=0x180 && addr<=0x1ff)
 	{
-		// always 00000000 ? incrememnt access?
+		/* always 00000000 ? incrememnt access? */
 	}
 	else
 	{
@@ -1815,8 +1810,10 @@ READ32_HANDLER( cps3_cdrom_r )
 
 WRITE32_HANDLER( cps3_ss_bank_base_w )
 {
-	// might be scroll registers or something else..
-	// used to display bank with 'insert coin' on during sfiii2 attract intro
+	/*
+	 * might be scroll registers or something else..
+	 * used to display bank with 'insert coin' on during sfiii2 attract intro
+	 */
 	COMBINE_DATA(&cps3_ss_bank_base);
 
 }
@@ -1841,8 +1838,10 @@ UINT32*tilemap30_regs_base;
 UINT32*tilemap40_regs_base;
 UINT32*tilemap50_regs_base;
 
-//<ElSemi> +0 X  +2 Y +4 unknown +6 enable (&0x8000) +8 low part tilemap base, high part linescroll base
-//<ElSemi> (a word each)
+/*
+ * <ElSemi> +0 X  +2 Y +4 unknown +6 enable (&0x8000) +8 low part tilemap base, high part linescroll base
+ * <ElSemi> (a word each)
+ */
 
 UINT32 paldma_source;
 UINT32 paldma_realsource;
@@ -1934,8 +1933,6 @@ UINT32 process_byte( UINT8 real_byte, UINT32 destination, int max_length )
 			max_length--;
 
 			if ((destination+tranfercount) > 0x7fffff)  return max_length;
-
-	//      if (max_length==0) return max_length; // this is meant to abort the transfer if we exceed dest length,, not working
 		}
 		return tranfercount;
 	}
@@ -1971,32 +1968,30 @@ void cps3_do_char_dma( UINT32 real_source, UINT32 real_destination, UINT32 real_
 			current_byte &= 0x7f;
 
 			real_byte = sourcedata[DMA_XOR((current_table_address+current_byte*2+0))];
-			//if (real_byte&0x80) return;
 			length_processed = process_byte( real_byte, real_destination, length_remaining );
-			length_remaining-=length_processed; // subtract the number of bytes the operation has taken
-			real_destination+=length_processed; // add it onto the destination
+			length_remaining-=length_processed; /* subtract the number of bytes the operation has taken */
+			real_destination+=length_processed; /* add it onto the destination */
 			if (real_destination>0x7fffff) return;
-			if (length_remaining<=0) return; // if we've expired, exit
+			if (length_remaining<=0) return; /* if we've expired, exit */
 
 			real_byte = sourcedata[DMA_XOR((current_table_address+current_byte*2+1))];
-			//if (real_byte&0x80) return;
 			length_processed = process_byte( real_byte, real_destination, length_remaining );
-			length_remaining-=length_processed; // subtract the number of bytes the operation has taken
-			real_destination+=length_processed; // add it onto the destination
+			length_remaining-=length_processed; /* subtract the number of bytes the operation has taken */
+			real_destination+=length_processed; /* add it onto the destination */
 			if (real_destination>0x7fffff) return;
-			if (length_remaining<=0) return;  // if we've expired, exit
+			if (length_remaining<=0) return;  /* if we've expired, exit */
 		}
 		else
 		{
 			UINT32 length_processed;
 			length_processed = process_byte( current_byte, real_destination, length_remaining );
-			length_remaining-=length_processed; // subtract the number of bytes the operation has taken
-			real_destination+=length_processed; // add it onto the destination
+			length_remaining-=length_processed; /* subtract the number of bytes the operation has taken */
+			real_destination+=length_processed; /* add it onto the destination */
 			if (real_destination>0x7fffff) return;
-			if (length_remaining<=0) return;  // if we've expired, exit
+			if (length_remaining<=0) return;  /* if we've expired, exit */
 		}
 
-//      length_remaining--;
+/* length_remaining--; */
 	}
 }
 
@@ -2007,7 +2002,7 @@ unsigned int ProcessByte8(unsigned char b,UINT32 dst_offset)
 	UINT8* destRAM = (UINT8*)cps3_char_ram;
  	int l=0;
 
- 	if(lastb==lastb2)	//rle
+ 	if(lastb==lastb2)	/* rle */
  	{
 		int i;
  		int rle=(b+1)&0xff;
@@ -2106,22 +2101,26 @@ void cps3_process_character_dma(UINT32 address)
 		}
 		else if  ( (dat1&0x00e00000) ==0x00400000 )
 		{
-			/* 6bpp DMA decompression
-              - this is used for the majority of sprites and backgrounds */
+			/*
+			 * 6bpp DMA decompression
+			 * - this is used for the majority of sprites and backgrounds
+			 */
 			cps3_do_char_dma( real_source, real_destination, real_length );
 			cpunum_set_input_line(0,10, ASSERT_LINE);
 
 		}
 		else if  ( (dat1&0x00e00000) ==0x00600000 )
 		{
-			/* 8bpp DMA decompression
-              - this is used on SFIII NG Sean's Stage ONLY */
+			/*
+			 * 8bpp DMA decompression
+			 * - this is used on SFIII NG Sean's Stage ONLY
+			 */
 			cps3_do_alt_char_dma( real_source, real_destination, real_length);
 			cpunum_set_input_line(0,10, ASSERT_LINE);
 		}
 		else
 		{
-			printf("Unknown DMA List Command Type\n"); // warzard uses command 0, uncompressed? but for what?
+			printf("Unknown DMA List Command Type\n"); /* warzard uses command 0, uncompressed? but for what? */
 		}
 
 	}
@@ -2210,21 +2209,21 @@ UINT32* cps3_mainram;
 
 /* there are more unknown writes, but you get the idea */
 static ADDRESS_MAP_START( cps3_map, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x00000000, 0x0007ffff) AM_ROM AM_REGION(REGION_USER1, 0) // Bios ROM
-	AM_RANGE(0x02000000, 0x0207ffff) AM_RAM AM_BASE(&cps3_mainram) // Main RAM
+	AM_RANGE(0x00000000, 0x0007ffff) AM_ROM AM_REGION(REGION_USER1, 0) /* Bios ROM */
+	AM_RANGE(0x02000000, 0x0207ffff) AM_RAM AM_BASE(&cps3_mainram) /* Main RAM */
 
-	AM_RANGE(0x03000000, 0x030003ff) AM_RAM // 'FRAM' (SFIII memory test mode ONLY)
+	AM_RANGE(0x03000000, 0x030003ff) AM_RAM /* 'FRAM' (SFIII memory test mode ONLY) */
 
-//	AM_RANGE(0x04000000, 0x0407dfff) AM_RAM AM_BASE(&cps3_spriteram)//AM_WRITE(MWA32_RAM) // Sprite RAM (jojoba tests this size)
-	AM_RANGE(0x04000000, 0x0407ffff) AM_RAM AM_BASE(&cps3_spriteram)//AM_WRITE(MWA32_RAM) // Sprite RAM 
+/* AM_RANGE(0x04000000, 0x0407dfff) AM_RAM AM_BASE(&cps3_spriteram)//AM_WRITE(MWA32_RAM) // Sprite RAM (jojoba tests this size) */
+	AM_RANGE(0x04000000, 0x0407ffff) AM_RAM AM_BASE(&cps3_spriteram) /* AM_WRITE(MWA32_RAM) // Sprite RAM */
 
-	AM_RANGE(0x04080000, 0x040bffff) AM_RAM AM_READWRITE(cps3_colourram_r, cps3_colourram_w) AM_BASE(&cps3_colourram)  // Colour RAM (jojoba tests this size) 0x20000 colours?!
+	AM_RANGE(0x04080000, 0x040bffff) AM_RAM AM_READWRITE(cps3_colourram_r, cps3_colourram_w) AM_BASE(&cps3_colourram)  /* Colour RAM (jojoba tests this size) 0x20000 colours?! */
 
-	// video registers of some kind probably
-	AM_RANGE(0x040C0000, 0x040C0003) AM_READ(cps3_40C0000_r)//?? every frame
-	AM_RANGE(0x040C0004, 0x040C0007) AM_READ(cps3_40C0004_r)//AM_READ(cps3_40C0004_r) // warzard reads this!
-//  AM_RANGE(0x040C0008, 0x040C000b) AM_WRITE(MWA32_NOP)//??
-    AM_RANGE(0x040C000c, 0x040C000f) AM_READ(cps3_vbl_r)// AM_WRITE(MWA32_NOP)/
+	/* video registers of some kind probably */
+	AM_RANGE(0x040C0000, 0x040C0003) AM_READ(cps3_40C0000_r) /* ?? every frame */
+	AM_RANGE(0x040C0004, 0x040C0007) AM_READ(cps3_40C0004_r) /* AM_READ(cps3_40C0004_r) // warzard reads this! */
+/* AM_RANGE(0x040C0008, 0x040C000b) AM_WRITE(MWA32_NOP)//?? */
+    AM_RANGE(0x040C000c, 0x040C000f) AM_READ(cps3_vbl_r) /* AM_WRITE(MWA32_NOP)/ */
 
 	AM_RANGE(0x040C0000, 0x040C001f) AM_WRITE(cps3_unk_vidregs_w)
 	AM_RANGE(0x040C0020, 0x040C002b) AM_WRITE(MWA32_RAM) AM_BASE(&tilemap20_regs_base)
@@ -2247,19 +2246,19 @@ static ADDRESS_MAP_START( cps3_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x040e0000, 0x040e02ff) AM_READWRITE(cps3_sound_r, cps3_sound_w)
 
 	AM_RANGE(0x04100000, 0x041fffff) AM_READWRITE(cram_data_r, cram_data_w)
-	AM_RANGE(0x04200000, 0x043fffff) AM_READWRITE(cps3_gfxflash_r, cps3_gfxflash_w) // GFX Flash ROMS
+	AM_RANGE(0x04200000, 0x043fffff) AM_READWRITE(cps3_gfxflash_r, cps3_gfxflash_w) /* GFX Flash ROMS */
 
 	AM_RANGE(0x05000000, 0x05000003) AM_READ( cps3_io1_r )
 	AM_RANGE(0x05000004, 0x05000007) AM_READ( cps3_io2_r )
 
-	AM_RANGE(0x05000008, 0x0500000b) AM_WRITE( MWA32_NOP ) // ?? every frame
+	AM_RANGE(0x05000008, 0x0500000b) AM_WRITE( MWA32_NOP ) /* ?? every frame */
 
-	AM_RANGE(0x05000a00, 0x05000a1f) AM_READ( cps3_unk_io_r ) // ?? every frame
+	AM_RANGE(0x05000a00, 0x05000a1f) AM_READ( cps3_unk_io_r ) /* ?? every frame */
 
 	AM_RANGE(0x05001000, 0x05001203) AM_READWRITE( cps3_eeprom_r, cps3_eeprom_w )
 
-	AM_RANGE(0x05040000, 0x0504ffff) AM_RAM AM_READWRITE(cps3_ssram_r,cps3_ssram_w) // 'SS' RAM (Score Screen) (text tilemap + toles)
-	//0x25050020
+	AM_RANGE(0x05040000, 0x0504ffff) AM_RAM AM_READWRITE(cps3_ssram_r,cps3_ssram_w) /* 'SS' RAM (Score Screen) (text tilemap + toles) */
+	/* 0x25050020 */
 	AM_RANGE(0x05050020, 0x05050023) AM_WRITE( cps3_ss_bank_base_w )
 	AM_RANGE(0x05050024, 0x05050027) AM_WRITE( cps3_ss_pal_base_w )
 
@@ -2277,11 +2276,8 @@ ADDRESS_MAP_END
 
 
 
-/* ------------------------------------------------------------------------- */
-/* 置き換え用：INPUT_PORTS_START(cps3) 全体                                  */
-/* ------------------------------------------------------------------------- */
 INPUT_PORTS_START( cps3 )
-    /* ---------- PLAYERS 1 & 2 COMMON (PORT 0) ---------- */
+    /* PLAYERS 1 & 2 COMMON (PORT 0) */
     PORT_START
     PORT_BIT( 0x00000001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP    ) PORT_PLAYER(1)
     PORT_BIT( 0x00000002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN  ) PORT_PLAYER(1)
@@ -2310,7 +2306,7 @@ INPUT_PORTS_START( cps3 )
     PORT_BIT( 0x20000000, IP_ACTIVE_LOW, IPT_START2 )
     PORT_BIT( 0xc0000000, IP_ACTIVE_LOW, IPT_UNUSED )
 
-    /* ---------- EXTRA BUTTONS / UNUSED (PORT 1) ---------- */
+    /* EXTRA BUTTONS / UNUSED (PORT 1) */
     PORT_START
     PORT_BIT( 0x0001ffff, IP_ACTIVE_LOW, IPT_UNUSED )
     PORT_BIT( 0x00020000, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_PLAYER(1)
@@ -2320,7 +2316,7 @@ INPUT_PORTS_START( cps3 )
     PORT_BIT( 0x00200000, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(2)
     PORT_BIT( 0xffc00000, IP_ACTIVE_LOW, IPT_UNUSED )
 
-    /* ---------- CONFIGURATION DIP (PORT 2) ---------- */
+    /* CONFIGURATION DIP (PORT 2) */
     PORT_START
     /* 0x0F = Region (既存) */
     PORT_DIPNAME( 0x0000000f, 0x00000000, DEF_STR( Region ) )
@@ -2341,18 +2337,17 @@ INPUT_PORTS_START( cps3 )
 INPUT_PORTS_END
 
 
-/* ------------------------------------------------------------------------- */
-/* 置き換え用：static INTERRUPT_GEN(cps3_interrupt) 全体                      */
-/* ------------------------------------------------------------------------- */
 static INTERRUPT_GEN(cps3_interrupt)
 {
     static int i = 0;
     i++;
     i %= 16;            /* 1 フレームを 16 分割して呼び出される */
 
-    /* Buffer Delay DIP（Port 2 bit 0x10）
-       ON  : ハードウェア同等の 1 フレーム遅延
-       OFF : 遅延を無効化（低レイテンシ）                       */
+    /*
+     * Buffer Delay DIP（Port 2 bit 0x10）
+     * ON  : ハードウェア同等の 1 フレーム遅延
+     * OFF : 遅延を無効化（低レイテンシ）
+     */
     if (readinputport(2) & 0x00000010)     /* Buffer Delay = ON */
     {
         if (i == 8)                        /* 従来どおり半フレーム後 */
@@ -2423,12 +2418,12 @@ MACHINE_RESET(cps3_reset)
 	{
 	if(strcmp(Machine->gamedrv->name,"warzard")==0 || strcmp(Machine->gamedrv->name,"redearth")==0)
 		{
-		rom[0x1fed8/4] &= ~0x0000000f; // region hack
+		rom[0x1fed8/4] &= ~0x0000000f; /* region hack */
 		rom[0x1fed8/4] |= dip;
 		}
 	else
 		{
-		rom[0x1fec8/4] &= ~0x0000000f; // region hack
+		rom[0x1fec8/4] &= ~0x0000000f; /* region hack */
 		rom[0x1fec8/4] |= dip;
 		}
 	}
@@ -2450,10 +2445,10 @@ static NVRAM_HANDLER( cps3 )
 
 static MACHINE_DRIVER_START( cps3 )
 	/* basic machine hardware */
-	MDRV_CPU_ADD_TAG("main", SH2, 6250000*4) // external clock is 6.25 Mhz, it sets the intenral multiplier to 4x (this should probably be handled in the core..)
+	MDRV_CPU_ADD_TAG("main", SH2, 6250000*4) /* external clock is 6.25 Mhz, it sets the intenral multiplier to 4x (this should probably be handled in the core..) */
 	MDRV_CPU_PROGRAM_MAP(cps3_map,0)
 	MDRV_CPU_VBLANK_INT(cps3_interrupt,16)
-//  MDRV_CPU_CONFIG(sh2cp_conf_slave)
+/* MDRV_CPU_CONFIG(sh2cp_conf_slave) */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
@@ -2461,12 +2456,11 @@ static MACHINE_DRIVER_START( cps3 )
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)
 	MDRV_SCREEN_SIZE(384*2, 512)
-//  MDRV_SCREEN_VISIBLE_AREA(0, 383, 0, 223/*511*/) // you can see debug texts in jojo with 511
 
 	MDRV_MACHINE_RESET(cps3_reset)
 	MDRV_NVRAM_HANDLER( cps3 )
 
-	MDRV_VISIBLE_AREA(0, (384*1)-1, 0, 223/*511*/) // you can see debug texts in jojo with 511
+	MDRV_VISIBLE_AREA(0, (384*1)-1, 0, 223/*511*/) /* you can see debug texts in jojo with 511 */
 
 	MDRV_PALETTE_LENGTH(0x10000)
 
@@ -3128,7 +3122,7 @@ struct cps3_speedups
 
 static const struct cps3_speedups speedup_table[] =
 {
-	// name        mainram address  code address
+	/* name        mainram address  code address */
 	{ "jojojr2",      0x223c0,         0x600065c  },
 	{ "jojojr1",   0x223d8,         0x600065c  },
 	{ "jojoba",       0x267dc,         0x600065c  },
@@ -3144,12 +3138,12 @@ static const struct cps3_speedups speedup_table[] =
 	{ "sfiii4n",   0x0d794,         0x6000884  },
 	{ "redearth",  0x2136c,         0x600194e  },
 	{ "warzard",   0x2136c,         0x600194e  },
-	{ 0 }	// end of table
+	{ 0 }	/* end of table */
 };
 
 READ32_HANDLER(cps3_speedup_r)
 {
-	if (cpu_getexecutingcpu()>=0) // prevent cheat search crash..
+	if (cpu_getexecutingcpu()>=0) /* prevent cheat search crash.. */
 		if (activecpu_get_pc()==cps3_speedup_code_address) {cpu_spinuntil_int();return cps3_mainram[cps3_speedup_ram_address/4];}
 	
 	return cps3_mainram[cps3_speedup_ram_address/4];
@@ -3167,7 +3161,7 @@ DRIVER_INIT( cps3_speedups )
 	{
 		if (strcmp(k->name, gamename) == 0)
 		{
-			// we have a proper key set the global variables to it (so that we can decrypt code in ram etc.)
+			/* we have a proper key set the global variables to it (so that we can decrypt code in ram etc.) */
 			cps3_speedup_ram_address = k->ram_address;
 			cps3_speedup_code_address = k->code_address;
 			break;
@@ -3251,9 +3245,9 @@ DRIVER_INIT( warzard )
 	/* where is NOCD? */
 	/* region 04 usa */
 	UINT32 *rom =  (UINT32*)memory_region ( REGION_USER1 );
-	rom[0x1fed8/4]^=0x00000001; // clear region to 0 (invalid)
-	rom[0x1fed8/4]^=0x00000061; // region 8 - ASIA NO CD
-	rom[0x1fedc/4]^=0x01000000; // region 8 - ASIA NO CD
+	rom[0x1fed8/4]^=0x00000001; /* clear region to 0 (invalid) */
+	rom[0x1fed8/4]^=0x00000061; /* region 8 - ASIA NO CD */
+	rom[0x1fedc/4]^=0x01000000; /* region 8 - ASIA NO CD */
 
 	init_cps3crpt();
 	init_cps3_speedups();
@@ -3266,8 +3260,8 @@ DRIVER_INIT( sfiii3 )
 {
 	UINT32 *rom =  (UINT32*)memory_region ( REGION_USER1 );
 
-	rom[0x1fec8/4]^=0x00000001; // region hack
-	rom[0x1fecc/4]^=0x01000000; //  nocd hack
+	rom[0x1fec8/4]^=0x00000001; /* region hack */
+	rom[0x1fecc/4]^=0x01000000; /* nocd hack */
 
 	init_cps3crpt();
 	init_cps3_speedups();
@@ -3297,8 +3291,8 @@ DRIVER_INIT( sfiii )
 {
 	UINT32 *rom =  (UINT32*)memory_region ( REGION_USER1 );
 
-//	rom[0x1fec8/4]^=0x00000001; // region hack
-	rom[0x1fecc/4]^=0x01000000; //  nocd hack
+/* rom[0x1fec8/4]^=0x00000001; // region hack */
+	rom[0x1fecc/4]^=0x01000000; /* nocd hack */
 
 	init_cps3crpt();
 	init_cps3_speedups();
@@ -3315,9 +3309,7 @@ DRIVER_INIT( jojo )
 	precopy_to_flash();
 }
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1996, redearth,  0,         cps3, cps3, warzard, ROT0, "Capcom", "Red Earth (Europe 961121)", 0 )
 GAME( 1996, warzard,   redearth,  cps3, cps3, warzard, ROT0, "Capcom", "Warzard (Japan 961121)", 0 )
@@ -3340,8 +3332,6 @@ GAME( 1999, jojoba,    0,         cps3, cps3, jojoba,  ROT0, "Capcom", "JoJo's B
 GAME( 1999, jojobanr2, jojoba,    cps3, cps3, jojoba,  ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913, NO CD)", 0 )
 GAME( 1999, jojobajr2, jojoba,    cps3, cps3, jojoba,  ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913)", 0 )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2013, sfiii4n,   sfiii3,    cps3, cps3, sfiii4n, ROT0, "hack",   "Street Fighter III 3rd Strike: Fight for the Future (4rd Arrange Edition 2013)", 0 )

@@ -5,17 +5,14 @@
 #include "inputx.h"
 
 /*
-
-	Sinclair QL
-
-	MESS Driver by Curt Coder
-
-
-	TODO:
-
-	- everything
-
-*/
+ * Sinclair QL
+ *
+ * MESS Driver by Curt Coder
+ *
+ * TODO:
+ *
+ * - everything
+ */
 
 /* vidhrdw */
 
@@ -50,13 +47,11 @@ WRITE8_HANDLER( ql_videoram_w )
 
 
 		/*
-
-		# Note: QL video is encoded as 2-byte chunks
-		# msb->lsb (Green Red)
-		# mode 4: GGGGGGGG RRRRRRRR
-		# R+G=White
-
-		*/
+		 * # Note: QL video is encoded as 2-byte chunks
+		 * # msb->lsb (Green Red)
+		 * # mode 4: GGGGGGGG RRRRRRRR
+		 * # R+G=White
+		 */
 
 		for (i = 0; i < 8; i++)
 		{
@@ -74,25 +69,24 @@ WRITE8_HANDLER( ql_videoram_w )
 		}
 
 		/*
-
-		# Note: QL video is encoded as 2-byte chunks
-		# msb->lsb (Green Flash Red Blue)
-		# mode 8: GFGFGFGF RBRBRBRB
-
-		*/
+		 * # Note: QL video is encoded as 2-byte chunks
+		 * # msb->lsb (Green Flash Red Blue)
+		 * # mode 8: GFGFGFGF RBRBRBRB
+		 */
 
 }
 
-/* Read/Write Handlers */
-
+/**
+ * Read/Write Handlers
+ */
 WRITE8_HANDLER( video_ctrl_w )
 {
 	/*
-	18063 is write only (Quasar p.618)
-	bit 1: 0: screen on, 1: screen off
-	bit 3: 0: mode 512, 1: mode 256
-	bit 7: 0: base=0x20000, 1: base=0x28000
-	*/
+	 * 18063 is write only (Quasar p.618)
+	 * bit 1: 0: screen on, 1: screen off
+	 * bit 3: 0: mode 512, 1: mode 256
+	 * bit 7: 0: base=0x20000, 1: base=0x28000
+	 */
 }
 
 static int ZXmode, ZXbps;
@@ -125,64 +119,63 @@ WRITE8_HANDLER( zx8302_w )
 WRITE8_HANDLER( i8049_w )
 {
 	/*
-	process 8049 commands (p92)
-	WR 18003: 8049  commands
-	0:
-	1: get interrupt status
-	2: open ser1
-	3: open ser2
-	4: close ser1/ser2
-	5:
-	6: serial1 receive
-	7: serial2 receive
-	8: read keyboard
-	9: keyrow
-	a: set sound
-	b: kill sound
-	c:
-	d: set serial baudrate
-	e: get response
-	f: test
-
-	write nibble to 8049:
-	'dbca' in 4 writes to 18003: 000011d0, 000011c0, 000011b0, 000011a0.
-	each write is acknowledged by 8049 with a '0' in bit 6 of 18020.
-
-	response from 8049:
-	repeat for any number of bits to be received (MSB first)
-	970718
-	{ write 00001101 to 18003; wait for '0' in bit6 18020; read bit7 of 18020 }
-
-	*/
+	 * process 8049 commands (p92)
+	 * WR 18003: 8049  commands
+	 * 0:
+	 * 1: get interrupt status
+	 * 2: open ser1
+	 * 3: open ser2
+	 * 4: close ser1/ser2
+	 * 5:
+	 * 6: serial1 receive
+	 * 7: serial2 receive
+	 * 8: read keyboard
+	 * 9: keyrow
+	 * a: set sound
+	 * b: kill sound
+	 * c:
+	 * d: set serial baudrate
+	 * e: get response
+	 * f: test
+	 *
+	 * write nibble to 8049:
+	 * 'dbca' in 4 writes to 18003: 000011d0, 000011c0, 000011b0, 000011a0.
+	 * each write is acknowledged by 8049 with a '0' in bit 6 of 18020.
+	 *
+	 * response from 8049:
+	 * repeat for any number of bits to be received (MSB first)
+	 * 970718
+	 * { write 00001101 to 18003; wait for '0' in bit6 18020; read bit7 of 18020 }
+	 */
 }
 
 WRITE8_HANDLER( mdv_ctrl_w )
 {
 	/*
-	MDV control
-	at reset; and after data transfer of any mdv
-		(02 00) 8 times			stop all motors
-	start an mdvN:
-		(03 01) (02 00) N-1 times	start motorN
-	format (erase):
-		0a
-		(0e 0e) 0a per header and per sector
-	format (verify):
-		02
-		(02 02) after finding pulses per header/sector
-	format (write directory):
-		0a (0e 0e) 02 write sector
-	format (find sector 0):
-		(02 02) after pulses
-	format (write directory):
-		0a (0e 0e) 02 write sector
-		(02 00) 8 times 		stop motor
-
-	read sector:
-		(02 02) after pulses
-		get 4 bytes
-		(02 02) indication to skip PLL sequence: 6*00,2*ff
-	*/
+	 * MDV control
+	 * at reset; and after data transfer of any mdv
+	 *     (02 00) 8 times         stop all motors
+	 * start an mdvN:
+	 *     (03 01) (02 00) N-1 times   start motorN
+	 * format (erase):
+	 *     0a
+	 *     (0e 0e) 0a per header and per sector
+	 * format (verify):
+	 *     02
+	 *     (02 02) after finding pulses per header/sector
+	 * format (write directory):
+	 *     0a (0e 0e) 02 write sector
+	 * format (find sector 0):
+	 *     (02 02) after pulses
+	 * format (write directory):
+	 *     0a (0e 0e) 02 write sector
+	 *     (02 00) 8 times         stop motor
+	 *
+	 * read sector:
+	 *     (02 02) after pulses
+	 *     get 4 bytes
+	 *     (02 02) indication to skip PLL sequence: 6*00,2*ff
+	 */
 }
 
 WRITE8_HANDLER( mdv_data_w )
@@ -201,22 +194,22 @@ WRITE8_HANDLER( clock_w )
 /* Memory Maps */
 
 static ADDRESS_MAP_START( ql_map, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x000000, 0x00bfff) AM_ROM	// System ROM
-	AM_RANGE(0x00c000, 0x00ffff) AM_ROM	// Cartridge ROM
+	AM_RANGE(0x000000, 0x00bfff) AM_ROM	/* System ROM */
+	AM_RANGE(0x00c000, 0x00ffff) AM_ROM	/* Cartridge ROM */
 	AM_RANGE(0x018000, 0x018001) AM_WRITE(clock_w)
 	AM_RANGE(0x018002, 0x018002) AM_WRITE(zx8302_w)
 	AM_RANGE(0x018003, 0x018003) AM_WRITE(i8049_w)
 	AM_RANGE(0x018020, 0x018020) AM_READWRITE(mdv_status_r, mdv_ctrl_w)
-	AM_RANGE(0x018021, 0x018021) AM_WRITENOP // ???
+	AM_RANGE(0x018021, 0x018021) AM_WRITENOP /* ??? */
 	AM_RANGE(0x018022, 0x018022) AM_WRITE(mdv_data_w)
-	AM_RANGE(0x018023, 0x018023) AM_WRITENOP // ???
+	AM_RANGE(0x018023, 0x018023) AM_WRITENOP /* ??? */
 	AM_RANGE(0x018063, 0x018063) AM_WRITE(video_ctrl_w)
 	AM_RANGE(0x020000, 0x027fff) AM_RAM AM_WRITE(ql_videoram_w) AM_BASE(&videoram)
-	AM_RANGE(0x028000, 0x02ffff) AM_RAM // videoram 2
-	AM_RANGE(0x030000, 0x03ffff) AM_RAM // onboard RAM
-	AM_RANGE(0x040000, 0x0bffff) AM_RAM // 512KB add-on RAM
-	AM_RANGE(0x0c0000, 0x0dffff) AM_NOP // 8x16KB device slots
-	AM_RANGE(0x0e0000, 0x0fffff) AM_ROM	// add-on ROM
+	AM_RANGE(0x028000, 0x02ffff) AM_RAM /* videoram 2 */
+	AM_RANGE(0x030000, 0x03ffff) AM_RAM /* onboard RAM */
+	AM_RANGE(0x040000, 0x0bffff) AM_RAM /* 512KB add-on RAM */
+	AM_RANGE(0x0c0000, 0x0dffff) AM_NOP /* 8x16KB device slots */
+	AM_RANGE(0x0e0000, 0x0fffff) AM_ROM	/* add-on ROM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( ipc_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -296,7 +289,7 @@ INPUT_PORTS_START( ql )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_KEYBOARD ) PORT_CODE(KEYCODE_SLASH) PORT_CHAR('/') PORT_CHAR('?')
 
-	PORT_START_TAG("ROW7") // where is UP?
+	PORT_START_TAG("ROW7") /* where is UP? */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD ) PORT_CODE(KEYCODE_LEFT) PORT_CHAR(UCHAR_MAMEKEY(LEFT)) PORT_NAME("\x1b") 
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD ) PORT_CODE(KEYCODE_ESC) PORT_CHAR(UCHAR_MAMEKEY(ESC)) PORT_NAME("ESC ©") 
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_KEYBOARD ) PORT_CODE(KEYCODE_RIGHT) PORT_CHAR(UCHAR_MAMEKEY(RIGHT)) PORT_NAME("\x1a") 
@@ -320,17 +313,17 @@ INPUT_PORTS_END
 /* Machine Drivers */
 
 static MACHINE_DRIVER_START( ql )
-	// basic machine hardware
-	MDRV_CPU_ADD(M68008, 15000000/2)	// 7.5 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD(M68008, 15000000/2)	/* 7.5 MHz */
 	MDRV_CPU_PROGRAM_MAP(ql_map, 0)
 
-	MDRV_CPU_ADD(I8039, 11000000)		// 11 MHz (i8049 IPC)
+	MDRV_CPU_ADD(I8039, 11000000)		/* 11 MHz (i8049 IPC) */
 	MDRV_CPU_PROGRAM_MAP(ipc_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
-    // video hardware
+    /* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(512, 256)
 	MDRV_VISIBLE_AREA(0, 512-1, 0, 256-1)
@@ -341,7 +334,7 @@ static MACHINE_DRIVER_START( ql )
 	MDRV_VIDEO_START(generic_bitmapped)
 	MDRV_VIDEO_UPDATE(generic_bitmapped)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 	MDRV_SOUND_ADD(BEEP, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
@@ -463,9 +456,11 @@ SYSTEM_CONFIG_END
 
 /* Computer Drivers */
 
-/*     YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT  CONFIG	COMPANY	FULLNAME */
-//COMP( 1984, ql_fb,  0,  0, ql, ql, 0, ql, "Sinclair Research Ltd", "QL (v1.00, FB)", GAME_NOT_WORKING )
-//COMP( 1984, ql_pm,  0,  0, ql, ql, 0, ql, "Sinclair Research Ltd", "QL (v1.01, PM)", GAME_NOT_WORKING )
+/* YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT  CONFIG	COMPANY	FULLNAME */
+/*
+ * COMP( 1984, ql_fb,  0,  0, ql, ql, 0, ql, "Sinclair Research Ltd", "QL (v1.00, FB)", GAME_NOT_WORKING )
+ * COMP( 1984, ql_pm,  0,  0, ql, ql, 0, ql, "Sinclair Research Ltd", "QL (v1.01, PM)", GAME_NOT_WORKING )
+ */
 COMP( 1984, ql,     0,  0, ql, ql, 0, ql, "Sinclair Research Ltd", "QL (v1.02, AH)", GAME_NOT_WORKING )
 COMP( 1984, ql_jm,  ql, 0, ql, ql, 0, ql, "Sinclair Research Ltd", "QL (v1.03, JM)", GAME_NOT_WORKING )
 COMP( 1984, ql_tb,  ql, 0, ql, ql, 0, ql, "Sinclair Research Ltd", "QL (v1.0?, TB)", GAME_NOT_WORKING )

@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Pierpaolo Prazzoli, Bryan McPhail
-/****************************************************************************************
-
-Competition Golf Final Round (c) 1986 / 1985 Data East
-
-Driver by Angelo Salese, Bryan McPhail and Pierpaolo Prazzoli
-Thanks to David Haywood for the bg roms expansion
-
-Nb:  The black border around the player sprite in attract mode happens on the real pcb
-as well.
-
-****************************************************************************************/
+/*
+ * Competition Golf Final Round (c) 1986 / 1985 Data East
+ *
+ * Driver by Angelo Salese, Bryan McPhail and Pierpaolo Prazzoli
+ * Thanks to David Haywood for the bg roms expansion
+ *
+ * Nb:  The black border around the player sprite in attract mode happens on the real pcb
+ * as well.
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -56,10 +54,10 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1000, 0x17ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x1800, 0x1fff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x2000, 0x2060) AM_READ(MRA8_RAM)
-	AM_RANGE(0x3000, 0x3000) AM_READ(input_port_0_r) //player 1 + start buttons
-	AM_RANGE(0x3001, 0x3001) AM_READ(input_port_1_r) //player 2 + vblank
-	AM_RANGE(0x3002, 0x3002) AM_READ(input_port_2_r) //dip-switches
-	AM_RANGE(0x3003, 0x3003) AM_READ(input_port_3_r) //coins
+	AM_RANGE(0x3000, 0x3000) AM_READ(input_port_0_r) /* player 1 + start buttons */
+	AM_RANGE(0x3001, 0x3001) AM_READ(input_port_1_r) /* player 2 + vblank */
+	AM_RANGE(0x3002, 0x3002) AM_READ(input_port_2_r) /* dip-switches */
+	AM_RANGE(0x3003, 0x3003) AM_READ(input_port_3_r) /* coins */
 	AM_RANGE(0x3800, 0x3800) AM_READ(YM2203_status_port_0_r)
 	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK1)
 	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_ROM)
@@ -77,8 +75,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4000, 0x7fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 INPUT_PORTS_START( compgolf )
 	/* Player 1 Port */
@@ -134,7 +130,7 @@ INPUT_PORTS_START( compgolf )
 	PORT_DIPNAME( 0x01,   0x01, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(	  0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(	  0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02,   0x02, "Freeze" ) // this is more likely a switch...
+	PORT_DIPNAME( 0x02,   0x02, "Freeze" ) /* this is more likely a switch... */
 	PORT_DIPSETTING(      0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x04,   0x04, DEF_STR( Unknown ) )
@@ -150,8 +146,6 @@ INPUT_PORTS_START( compgolf )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN2 )
 INPUT_PORTS_END
-
-/***************************************************************************/
 
 static const gfx_layout spritelayout =
 {
@@ -196,8 +190,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-/***************************************************************************/
-
 static void sound_irq(int linestate)
 {
 	cpunum_set_input_line(0,0,linestate);
@@ -238,16 +230,14 @@ static MACHINE_DRIVER_START( compgolf )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-/***************************************************************************/
-
 ROM_START( compgolf )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "cv05-3.bin",   0x08000, 0x8000, CRC(af9805bf) SHA1(bdde482906bb267e76317067785ac0ab7816df63) )
 
-	ROM_REGION( 0x8000, REGION_USER1, 0 ) // background data
+	ROM_REGION( 0x8000, REGION_USER1, 0 ) /* background data */
 	ROM_LOAD( "cv06.bin",     0x00000, 0x8000, CRC(8f76979d) SHA1(432f6a1402fd3276669f5f45f03fd12380900178) )
 
-	ROM_REGION( 0x18000, REGION_GFX1, ROMREGION_DISPOSE ) // Sprites
+	ROM_REGION( 0x18000, REGION_GFX1, ROMREGION_DISPOSE ) /* Sprites */
 	ROM_LOAD( "cv00.bin",     0x00000, 0x8000, CRC(aa3d3b99) SHA1(eb968e40bcc7e7dd1acc0bbe885fd3f7d70d4bb5) )
 	ROM_LOAD( "cv01.bin",     0x08000, 0x8000, CRC(f68c2ff6) SHA1(dda9159fb59d3855025b98c272722b031617c89a) )
 	ROM_LOAD( "cv02.bin",     0x10000, 0x8000, CRC(979cdb5a) SHA1(25c1f3e6ddf50168c7e1a967bfa2753bea6106ec) )
@@ -270,10 +260,10 @@ ROM_START( compglfo )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "cv05.bin",     0x08000, 0x8000, CRC(3cef62c9) SHA1(c4827b45faf7aa4c80ddd3c57f1ed6ba76b5c49b) )
 
-	ROM_REGION( 0x8000, REGION_USER1, 0 ) // background data
+	ROM_REGION( 0x8000, REGION_USER1, 0 ) /* background data */
 	ROM_LOAD( "cv06.bin",     0x00000, 0x8000, CRC(8f76979d) SHA1(432f6a1402fd3276669f5f45f03fd12380900178) )
 
-	ROM_REGION( 0x18000, REGION_GFX1, ROMREGION_DISPOSE ) // Sprites
+	ROM_REGION( 0x18000, REGION_GFX1, ROMREGION_DISPOSE ) /* Sprites */
 	ROM_LOAD( "cv00.bin",     0x00000, 0x8000, CRC(aa3d3b99) SHA1(eb968e40bcc7e7dd1acc0bbe885fd3f7d70d4bb5) )
 	ROM_LOAD( "cv01.bin",     0x08000, 0x8000, CRC(f68c2ff6) SHA1(dda9159fb59d3855025b98c272722b031617c89a) )
 	ROM_LOAD( "cv02.bin",     0x10000, 0x8000, CRC(979cdb5a) SHA1(25c1f3e6ddf50168c7e1a967bfa2753bea6106ec) )

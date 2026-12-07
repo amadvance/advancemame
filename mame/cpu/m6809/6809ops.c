@@ -174,7 +174,7 @@ static void m6809_execute_one(void)
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
 MAIN:
-	// check interrupt lines
+	/* check interrupt lines */
 	switch(get_pending_interrupt())
 	{
 		case VECTOR_NMI:	goto NMI;
@@ -182,56 +182,56 @@ MAIN:
 		case VECTOR_IRQ:	goto IRQ;
 	}
 
-	// debugger hook
+	/* debugger hook */
 	m_ppc = m_pc;
 	change_pc(m_pc.w);
 	CALL_MAME_DEBUG;
 
-	// opcode fetch
+	/* opcode fetch */
 	m_lic_func(ASSERT_LINE);
 	m_opcode = read_opcode_next();
 	if (UNEXPECTED(m_icount <= 0)) { push_state(1); return; }
 state_1:
 	m_lic_func(CLEAR_LINE);
 
-	// dispatch opcode
+	/* dispatch opcode */
 	switch(m_opcode)
 	{
 		case 0x00:	case 0x01:
-			push_state(2);	// NEG8
+			push_state(2);	/* NEG8 */
 			goto DIRECT;
 		case 0x03:	case 0x02:
-			push_state(3);	// COM8
+			push_state(3);	/* COM8 */
 			goto DIRECT;
 		case 0x04:	case 0x05:
-			push_state(4);	// LSR8
+			push_state(4);	/* LSR8 */
 			goto DIRECT;
 		case 0x06:
-			push_state(5);	// ROR8
+			push_state(5);	/* ROR8 */
 			goto DIRECT;
 		case 0x07:
-			push_state(6);	// ASR8
+			push_state(6);	/* ASR8 */
 			goto DIRECT;
 		case 0x08:
-			push_state(7);	// ASL8
+			push_state(7);	/* ASL8 */
 			goto DIRECT;
 		case 0x09:
-			push_state(8);	// ROL8
+			push_state(8);	/* ROL8 */
 			goto DIRECT;
 		case 0x0A:	case 0x0B:
-			push_state(9);	// DEC8
+			push_state(9);	/* DEC8 */
 			goto DIRECT;
 		case 0x0C:
-			push_state(10);	// INC8
+			push_state(10);	/* INC8 */
 			goto DIRECT;
 		case 0x0D:
-			push_state(11);	// TST8
+			push_state(11);	/* TST8 */
 			goto DIRECT;
 		case 0x0E:
-			push_state(12);	// JMP
+			push_state(12);	/* JMP */
 			goto DIRECT;
 		case 0x0F:
-			push_state(13);	// CLR8
+			push_state(13);	/* CLR8 */
 			goto DIRECT;
 
 		case 0x10:
@@ -273,13 +273,13 @@ state_1:
 		case 0x2E:				set_cond(cond_gt());	goto BRANCH;
 		case 0x2F:				set_cond(!cond_gt());	goto BRANCH;
 
-		case 0x30:				set_regop16(m_x);		push_state(14);	// LEA_xy
+		case 0x30:				set_regop16(m_x);		push_state(14);	/* LEA_xy */
 		goto INDEXED;
-		case 0x31:				set_regop16(m_y);		push_state(14);	// LEA_xy
+		case 0x31:				set_regop16(m_y);		push_state(14);	/* LEA_xy */
 		goto INDEXED;
-		case 0x32:				set_regop16(m_s);		push_state(15);	// LEA_us
+		case 0x32:				set_regop16(m_s);		push_state(15);	/* LEA_us */
 		goto INDEXED;
-		case 0x33:				set_regop16(m_u);		push_state(15);	// LEA_us
+		case 0x33:				set_regop16(m_u);		push_state(15);	/* LEA_us */
 		goto INDEXED;
 		case 0x34:
 			goto PSHS;
@@ -329,77 +329,77 @@ state_1:
 		case 0x5F:										set_b();	goto CLR8;
 
 		case 0x60:	case 0x61:
-			push_state(2);	// NEG8
+			push_state(2);	/* NEG8 */
 			goto INDEXED;
 		case 0x63:	case 0x62:
-			push_state(3);	// COM8
+			push_state(3);	/* COM8 */
 			goto INDEXED;
 		case 0x64:	case 0x65:
-			push_state(4);	// LSR8
+			push_state(4);	/* LSR8 */
 			goto INDEXED;
 		case 0x66:
-			push_state(5);	// ROR8
+			push_state(5);	/* ROR8 */
 			goto INDEXED;
 		case 0x67:
-			push_state(6);	// ASR8
+			push_state(6);	/* ASR8 */
 			goto INDEXED;
 		case 0x68:
-			push_state(7);	// ASL8
+			push_state(7);	/* ASL8 */
 			goto INDEXED;
 		case 0x69:
-			push_state(8);	// ROL8
+			push_state(8);	/* ROL8 */
 			goto INDEXED;
 		case 0x6A:	case 0x6B:
-			push_state(9);	// DEC8
+			push_state(9);	/* DEC8 */
 			goto INDEXED;
 		case 0x6C:
-			push_state(10);	// INC8
+			push_state(10);	/* INC8 */
 			goto INDEXED;
 		case 0x6D:
-			push_state(11);	// TST8
+			push_state(11);	/* TST8 */
 			goto INDEXED;
 		case 0x6E:
-			push_state(12);	// JMP
+			push_state(12);	/* JMP */
 			goto INDEXED;
 		case 0x6F:
-			push_state(13);	// CLR8
+			push_state(13);	/* CLR8 */
 			goto INDEXED;
 
 		case 0x70:	case 0x71:
-			push_state(2);	// NEG8
+			push_state(2);	/* NEG8 */
 			goto EXTENDED;
 		case 0x73:	case 0x72:
-			push_state(3);	// COM8
+			push_state(3);	/* COM8 */
 			goto EXTENDED;
 		case 0x74:	case 0x75:
-			push_state(4);	// LSR8
+			push_state(4);	/* LSR8 */
 			goto EXTENDED;
 		case 0x76:
-			push_state(5);	// ROR8
+			push_state(5);	/* ROR8 */
 			goto EXTENDED;
 		case 0x77:
-			push_state(6);	// ASR8
+			push_state(6);	/* ASR8 */
 			goto EXTENDED;
 		case 0x78:
-			push_state(7);	// ASL8
+			push_state(7);	/* ASL8 */
 			goto EXTENDED;
 		case 0x79:
-			push_state(8);	// ROL8
+			push_state(8);	/* ROL8 */
 			goto EXTENDED;
 		case 0x7A:	case 0x7B:
-			push_state(9);	// DEC8
+			push_state(9);	/* DEC8 */
 			goto EXTENDED;
 		case 0x7C:
-			push_state(10);	// INC8
+			push_state(10);	/* INC8 */
 			goto EXTENDED;
 		case 0x7D:
-			push_state(11);	// TST8
+			push_state(11);	/* TST8 */
 			goto EXTENDED;
 		case 0x7E:
-			push_state(12);	// JMP
+			push_state(12);	/* JMP */
 			goto EXTENDED;
 		case 0x7F:
-			push_state(13);	// CLR8
+			push_state(13);	/* CLR8 */
 			goto EXTENDED;
 
 		case 0x80:				set_regop8(m_d.b.h);	set_imm();	goto SUB8;
@@ -420,106 +420,106 @@ state_1:
 		case 0x8E:				set_regop16(m_x);		set_imm();	goto LD16;
 		case 0x8F:				set_regop16(m_x);		set_imm();	goto ST16;
 
-		case 0x90:				set_regop8(m_d.b.h);	push_state(16);	// SUB8
+		case 0x90:				set_regop8(m_d.b.h);	push_state(16);	/* SUB8 */
 	goto DIRECT;
-		case 0x91:				set_regop8(m_d.b.h);	push_state(17);	// CMP8
+		case 0x91:				set_regop8(m_d.b.h);	push_state(17);	/* CMP8 */
 	goto DIRECT;
-		case 0x92:				set_regop8(m_d.b.h);	push_state(18);	// SBC8
+		case 0x92:				set_regop8(m_d.b.h);	push_state(18);	/* SBC8 */
 	goto DIRECT;
-		case 0x93:				set_regop16(m_d);		push_state(19);	// SUB16
+		case 0x93:				set_regop16(m_d);		push_state(19);	/* SUB16 */
 		goto DIRECT;
-		case 0x94:				set_regop8(m_d.b.h);	push_state(20);	// AND8
+		case 0x94:				set_regop8(m_d.b.h);	push_state(20);	/* AND8 */
 	goto DIRECT;
-		case 0x95:				set_regop8(m_d.b.h);	push_state(21);	// BIT8
+		case 0x95:				set_regop8(m_d.b.h);	push_state(21);	/* BIT8 */
 	goto DIRECT;
-		case 0x96:				set_regop8(m_d.b.h);	push_state(22);	// LD8
+		case 0x96:				set_regop8(m_d.b.h);	push_state(22);	/* LD8 */
 	goto DIRECT;
-		case 0x97:				set_regop8(m_d.b.h);	push_state(23);	// ST8
+		case 0x97:				set_regop8(m_d.b.h);	push_state(23);	/* ST8 */
 	goto DIRECT;
-		case 0x98:				set_regop8(m_d.b.h);	push_state(24);	// EOR8
+		case 0x98:				set_regop8(m_d.b.h);	push_state(24);	/* EOR8 */
 	goto DIRECT;
-		case 0x99:				set_regop8(m_d.b.h);	push_state(25);	// ADC8
+		case 0x99:				set_regop8(m_d.b.h);	push_state(25);	/* ADC8 */
 	goto DIRECT;
-		case 0x9A:				set_regop8(m_d.b.h);	push_state(26);	// OR8
+		case 0x9A:				set_regop8(m_d.b.h);	push_state(26);	/* OR8 */
 	goto DIRECT;
-		case 0x9B:				set_regop8(m_d.b.h);	push_state(27);	// ADD8
+		case 0x9B:				set_regop8(m_d.b.h);	push_state(27);	/* ADD8 */
 	goto DIRECT;
-		case 0x9C:				set_regop16(m_x);		push_state(28);	// CMP16
+		case 0x9C:				set_regop16(m_x);		push_state(28);	/* CMP16 */
 		goto DIRECT;
 		case 0x9D:
-			push_state(29);	// JSR
+			push_state(29);	/* JSR */
 			goto DIRECT;
-		case 0x9E:				set_regop16(m_x);		push_state(30);	// LD16
+		case 0x9E:				set_regop16(m_x);		push_state(30);	/* LD16 */
 		goto DIRECT;
-		case 0x9F:				set_regop16(m_x);		push_state(31);	// ST16
+		case 0x9F:				set_regop16(m_x);		push_state(31);	/* ST16 */
 		goto DIRECT;
 
-		case 0xA0:				set_regop8(m_d.b.h);	push_state(16);	// SUB8
+		case 0xA0:				set_regop8(m_d.b.h);	push_state(16);	/* SUB8 */
 	goto INDEXED;
-		case 0xA1:				set_regop8(m_d.b.h);	push_state(17);	// CMP8
+		case 0xA1:				set_regop8(m_d.b.h);	push_state(17);	/* CMP8 */
 	goto INDEXED;
-		case 0xA2:				set_regop8(m_d.b.h);	push_state(18);	// SBC8
+		case 0xA2:				set_regop8(m_d.b.h);	push_state(18);	/* SBC8 */
 	goto INDEXED;
-		case 0xA3:				set_regop16(m_d);		push_state(19);	// SUB16
+		case 0xA3:				set_regop16(m_d);		push_state(19);	/* SUB16 */
 		goto INDEXED;
-		case 0xA4:				set_regop8(m_d.b.h);	push_state(20);	// AND8
+		case 0xA4:				set_regop8(m_d.b.h);	push_state(20);	/* AND8 */
 	goto INDEXED;
-		case 0xA5:				set_regop8(m_d.b.h);	push_state(21);	// BIT8
+		case 0xA5:				set_regop8(m_d.b.h);	push_state(21);	/* BIT8 */
 	goto INDEXED;
-		case 0xA6:				set_regop8(m_d.b.h);	push_state(22);	// LD8
+		case 0xA6:				set_regop8(m_d.b.h);	push_state(22);	/* LD8 */
 	goto INDEXED;
-		case 0xA7:				set_regop8(m_d.b.h);	push_state(23);	// ST8
+		case 0xA7:				set_regop8(m_d.b.h);	push_state(23);	/* ST8 */
 	goto INDEXED;
-		case 0xA8:				set_regop8(m_d.b.h);	push_state(24);	// EOR8
+		case 0xA8:				set_regop8(m_d.b.h);	push_state(24);	/* EOR8 */
 	goto INDEXED;
-		case 0xA9:				set_regop8(m_d.b.h);	push_state(25);	// ADC8
+		case 0xA9:				set_regop8(m_d.b.h);	push_state(25);	/* ADC8 */
 	goto INDEXED;
-		case 0xAA:				set_regop8(m_d.b.h);	push_state(26);	// OR8
+		case 0xAA:				set_regop8(m_d.b.h);	push_state(26);	/* OR8 */
 	goto INDEXED;
-		case 0xAB:				set_regop8(m_d.b.h);	push_state(27);	// ADD8
+		case 0xAB:				set_regop8(m_d.b.h);	push_state(27);	/* ADD8 */
 	goto INDEXED;
-		case 0xAC:				set_regop16(m_x);		push_state(28);	// CMP16
+		case 0xAC:				set_regop16(m_x);		push_state(28);	/* CMP16 */
 		goto INDEXED;
 		case 0xAD:
-			push_state(29);	// JSR
+			push_state(29);	/* JSR */
 			goto INDEXED;
-		case 0xAE:				set_regop16(m_x);		push_state(30);	// LD16
+		case 0xAE:				set_regop16(m_x);		push_state(30);	/* LD16 */
 		goto INDEXED;
-		case 0xAF:				set_regop16(m_x);		push_state(31);	// ST16
+		case 0xAF:				set_regop16(m_x);		push_state(31);	/* ST16 */
 		goto INDEXED;
 
-		case 0xB0:				set_regop8(m_d.b.h);	push_state(16);	// SUB8
+		case 0xB0:				set_regop8(m_d.b.h);	push_state(16);	/* SUB8 */
 	goto EXTENDED;
-		case 0xB1:				set_regop8(m_d.b.h);	push_state(17);	// CMP8
+		case 0xB1:				set_regop8(m_d.b.h);	push_state(17);	/* CMP8 */
 	goto EXTENDED;
-		case 0xB2:				set_regop8(m_d.b.h);	push_state(18);	// SBC8
+		case 0xB2:				set_regop8(m_d.b.h);	push_state(18);	/* SBC8 */
 	goto EXTENDED;
-		case 0xB3:				set_regop16(m_d);		push_state(19);	// SUB16
+		case 0xB3:				set_regop16(m_d);		push_state(19);	/* SUB16 */
 		goto EXTENDED;
-		case 0xB4:				set_regop8(m_d.b.h);	push_state(20);	// AND8
+		case 0xB4:				set_regop8(m_d.b.h);	push_state(20);	/* AND8 */
 	goto EXTENDED;
-		case 0xB5:				set_regop8(m_d.b.h);	push_state(21);	// BIT8
+		case 0xB5:				set_regop8(m_d.b.h);	push_state(21);	/* BIT8 */
 	goto EXTENDED;
-		case 0xB6:				set_regop8(m_d.b.h);	push_state(22);	// LD8
+		case 0xB6:				set_regop8(m_d.b.h);	push_state(22);	/* LD8 */
 	goto EXTENDED;
-		case 0xB7:				set_regop8(m_d.b.h);	push_state(23);	// ST8
+		case 0xB7:				set_regop8(m_d.b.h);	push_state(23);	/* ST8 */
 	goto EXTENDED;
-		case 0xB8:				set_regop8(m_d.b.h);	push_state(24);	// EOR8
+		case 0xB8:				set_regop8(m_d.b.h);	push_state(24);	/* EOR8 */
 	goto EXTENDED;
-		case 0xB9:				set_regop8(m_d.b.h);	push_state(25);	// ADC8
+		case 0xB9:				set_regop8(m_d.b.h);	push_state(25);	/* ADC8 */
 	goto EXTENDED;
-		case 0xBA:				set_regop8(m_d.b.h);	push_state(26);	// OR8
+		case 0xBA:				set_regop8(m_d.b.h);	push_state(26);	/* OR8 */
 	goto EXTENDED;
-		case 0xBB:				set_regop8(m_d.b.h);	push_state(27);	// ADD8
+		case 0xBB:				set_regop8(m_d.b.h);	push_state(27);	/* ADD8 */
 	goto EXTENDED;
-		case 0xBC:				set_regop16(m_x);		push_state(28);	// CMP16
+		case 0xBC:				set_regop16(m_x);		push_state(28);	/* CMP16 */
 		goto EXTENDED;
 		case 0xBD:
-			push_state(29);	// JSR
+			push_state(29);	/* JSR */
 			goto EXTENDED;
-		case 0xBE:				set_regop16(m_x);		push_state(30);	// LD16
+		case 0xBE:				set_regop16(m_x);		push_state(30);	/* LD16 */
 		goto EXTENDED;
-		case 0xBF:				set_regop16(m_x);		push_state(31);	// ST16
+		case 0xBF:				set_regop16(m_x);		push_state(31);	/* ST16 */
 		goto EXTENDED;
 
 		case 0xC0:				set_regop8(m_d.b.l);	set_imm();	goto SUB8;
@@ -539,103 +539,103 @@ state_1:
 		case 0xCE:				set_regop16(m_u);		set_imm();	goto LD16;
 		case 0xCF:				set_regop16(m_u);		set_imm();	goto ST16;
 
-		case 0xD0:				set_regop8(m_d.b.l);	push_state(16);	// SUB8
+		case 0xD0:				set_regop8(m_d.b.l);	push_state(16);	/* SUB8 */
 	goto DIRECT;
-		case 0xD1:				set_regop8(m_d.b.l);	push_state(17);	// CMP8
+		case 0xD1:				set_regop8(m_d.b.l);	push_state(17);	/* CMP8 */
 	goto DIRECT;
-		case 0xD2:				set_regop8(m_d.b.l);	push_state(18);	// SBC8
+		case 0xD2:				set_regop8(m_d.b.l);	push_state(18);	/* SBC8 */
 	goto DIRECT;
-		case 0xD3:				set_regop16(m_d);		push_state(32);	// ADD16
+		case 0xD3:				set_regop16(m_d);		push_state(32);	/* ADD16 */
 		goto DIRECT;
-		case 0xD4:				set_regop8(m_d.b.l);	push_state(20);	// AND8
+		case 0xD4:				set_regop8(m_d.b.l);	push_state(20);	/* AND8 */
 	goto DIRECT;
-		case 0xD5:				set_regop8(m_d.b.l);	push_state(21);	// BIT8
+		case 0xD5:				set_regop8(m_d.b.l);	push_state(21);	/* BIT8 */
 	goto DIRECT;
-		case 0xD6:				set_regop8(m_d.b.l);	push_state(22);	// LD8
+		case 0xD6:				set_regop8(m_d.b.l);	push_state(22);	/* LD8 */
 	goto DIRECT;
-		case 0xD7:				set_regop8(m_d.b.l);	push_state(23);	// ST8
+		case 0xD7:				set_regop8(m_d.b.l);	push_state(23);	/* ST8 */
 	goto DIRECT;
-		case 0xD8:				set_regop8(m_d.b.l);	push_state(24);	// EOR8
+		case 0xD8:				set_regop8(m_d.b.l);	push_state(24);	/* EOR8 */
 	goto DIRECT;
-		case 0xD9:				set_regop8(m_d.b.l);	push_state(25);	// ADC8
+		case 0xD9:				set_regop8(m_d.b.l);	push_state(25);	/* ADC8 */
 	goto DIRECT;
-		case 0xDA:				set_regop8(m_d.b.l);	push_state(26);	// OR8
+		case 0xDA:				set_regop8(m_d.b.l);	push_state(26);	/* OR8 */
 	goto DIRECT;
-		case 0xDB:				set_regop8(m_d.b.l);	push_state(27);	// ADD8
+		case 0xDB:				set_regop8(m_d.b.l);	push_state(27);	/* ADD8 */
 	goto DIRECT;
-		case 0xDC:				set_regop16(m_d);		push_state(30);	// LD16
+		case 0xDC:				set_regop16(m_d);		push_state(30);	/* LD16 */
 		goto DIRECT;
-		case 0xDD:				set_regop16(m_d);		push_state(31);	// ST16
+		case 0xDD:				set_regop16(m_d);		push_state(31);	/* ST16 */
 		goto DIRECT;
-		case 0xDE:				set_regop16(m_u);		push_state(30);	// LD16
+		case 0xDE:				set_regop16(m_u);		push_state(30);	/* LD16 */
 		goto DIRECT;
-		case 0xDF:				set_regop16(m_u);		push_state(31);	// ST16
+		case 0xDF:				set_regop16(m_u);		push_state(31);	/* ST16 */
 		goto DIRECT;
 
-		case 0xE0:				set_regop8(m_d.b.l);	push_state(16);	// SUB8
+		case 0xE0:				set_regop8(m_d.b.l);	push_state(16);	/* SUB8 */
 	goto INDEXED;
-		case 0xE1:				set_regop8(m_d.b.l);	push_state(17);	// CMP8
+		case 0xE1:				set_regop8(m_d.b.l);	push_state(17);	/* CMP8 */
 	goto INDEXED;
-		case 0xE2:				set_regop8(m_d.b.l);	push_state(18);	// SBC8
+		case 0xE2:				set_regop8(m_d.b.l);	push_state(18);	/* SBC8 */
 	goto INDEXED;
-		case 0xE3:				set_regop16(m_d);		push_state(32);	// ADD16
+		case 0xE3:				set_regop16(m_d);		push_state(32);	/* ADD16 */
 		goto INDEXED;
-		case 0xE4:				set_regop8(m_d.b.l);	push_state(20);	// AND8
+		case 0xE4:				set_regop8(m_d.b.l);	push_state(20);	/* AND8 */
 	goto INDEXED;
-		case 0xE5:				set_regop8(m_d.b.l);	push_state(21);	// BIT8
+		case 0xE5:				set_regop8(m_d.b.l);	push_state(21);	/* BIT8 */
 	goto INDEXED;
-		case 0xE6:				set_regop8(m_d.b.l);	push_state(22);	// LD8
+		case 0xE6:				set_regop8(m_d.b.l);	push_state(22);	/* LD8 */
 	goto INDEXED;
-		case 0xE7:				set_regop8(m_d.b.l);	push_state(23);	// ST8
+		case 0xE7:				set_regop8(m_d.b.l);	push_state(23);	/* ST8 */
 	goto INDEXED;
-		case 0xE8:				set_regop8(m_d.b.l);	push_state(24);	// EOR8
+		case 0xE8:				set_regop8(m_d.b.l);	push_state(24);	/* EOR8 */
 	goto INDEXED;
-		case 0xE9:				set_regop8(m_d.b.l);	push_state(25);	// ADC8
+		case 0xE9:				set_regop8(m_d.b.l);	push_state(25);	/* ADC8 */
 	goto INDEXED;
-		case 0xEA:				set_regop8(m_d.b.l);	push_state(26);	// OR8
+		case 0xEA:				set_regop8(m_d.b.l);	push_state(26);	/* OR8 */
 	goto INDEXED;
-		case 0xEB:				set_regop8(m_d.b.l);	push_state(27);	// ADD8
+		case 0xEB:				set_regop8(m_d.b.l);	push_state(27);	/* ADD8 */
 	goto INDEXED;
-		case 0xEC:				set_regop16(m_d);		push_state(30);	// LD16
+		case 0xEC:				set_regop16(m_d);		push_state(30);	/* LD16 */
 		goto INDEXED;
-		case 0xED:				set_regop16(m_d);		push_state(31);	// ST16
+		case 0xED:				set_regop16(m_d);		push_state(31);	/* ST16 */
 		goto INDEXED;
-		case 0xEE:				set_regop16(m_u);		push_state(30);	// LD16
+		case 0xEE:				set_regop16(m_u);		push_state(30);	/* LD16 */
 		goto INDEXED;
-		case 0xEF:				set_regop16(m_u);		push_state(31);	// ST16
+		case 0xEF:				set_regop16(m_u);		push_state(31);	/* ST16 */
 		goto INDEXED;
 
-		case 0xF0:				set_regop8(m_d.b.l);	push_state(16);	// SUB8
+		case 0xF0:				set_regop8(m_d.b.l);	push_state(16);	/* SUB8 */
 	goto EXTENDED;
-		case 0xF1:				set_regop8(m_d.b.l);	push_state(17);	// CMP8
+		case 0xF1:				set_regop8(m_d.b.l);	push_state(17);	/* CMP8 */
 	goto EXTENDED;
-		case 0xF2:				set_regop8(m_d.b.l);	push_state(18);	// SBC8
+		case 0xF2:				set_regop8(m_d.b.l);	push_state(18);	/* SBC8 */
 	goto EXTENDED;
-		case 0xF3:				set_regop16(m_d);		push_state(32);	// ADD16
+		case 0xF3:				set_regop16(m_d);		push_state(32);	/* ADD16 */
 		goto EXTENDED;
-		case 0xF4:				set_regop8(m_d.b.l);	push_state(20);	// AND8
+		case 0xF4:				set_regop8(m_d.b.l);	push_state(20);	/* AND8 */
 	goto EXTENDED;
-		case 0xF5:				set_regop8(m_d.b.l);	push_state(21);	// BIT8
+		case 0xF5:				set_regop8(m_d.b.l);	push_state(21);	/* BIT8 */
 	goto EXTENDED;
-		case 0xF6:				set_regop8(m_d.b.l);	push_state(22);	// LD8
+		case 0xF6:				set_regop8(m_d.b.l);	push_state(22);	/* LD8 */
 	goto EXTENDED;
-		case 0xF7:				set_regop8(m_d.b.l);	push_state(23);	// ST8
+		case 0xF7:				set_regop8(m_d.b.l);	push_state(23);	/* ST8 */
 	goto EXTENDED;
-		case 0xF8:				set_regop8(m_d.b.l);	push_state(24);	// EOR8
+		case 0xF8:				set_regop8(m_d.b.l);	push_state(24);	/* EOR8 */
 	goto EXTENDED;
-		case 0xF9:				set_regop8(m_d.b.l);	push_state(25);	// ADC8
+		case 0xF9:				set_regop8(m_d.b.l);	push_state(25);	/* ADC8 */
 	goto EXTENDED;
-		case 0xFA:				set_regop8(m_d.b.l);	push_state(26);	// OR8
+		case 0xFA:				set_regop8(m_d.b.l);	push_state(26);	/* OR8 */
 	goto EXTENDED;
-		case 0xFB:				set_regop8(m_d.b.l);	push_state(27);	// ADD8
+		case 0xFB:				set_regop8(m_d.b.l);	push_state(27);	/* ADD8 */
 	goto EXTENDED;
-		case 0xFC:				set_regop16(m_d);		push_state(30);	// LD16
+		case 0xFC:				set_regop16(m_d);		push_state(30);	/* LD16 */
 		goto EXTENDED;
-		case 0xFD:				set_regop16(m_d);		push_state(31);	// ST16
+		case 0xFD:				set_regop16(m_d);		push_state(31);	/* ST16 */
 		goto EXTENDED;
-		case 0xFE:				set_regop16(m_u);		push_state(30);	// LD16
+		case 0xFE:				set_regop16(m_u);		push_state(30);	/* LD16 */
 		goto EXTENDED;
-		case 0xFF:				set_regop16(m_u);		push_state(31);	// ST16
+		case 0xFF:				set_regop16(m_u);		push_state(31);	/* ST16 */
 		goto EXTENDED;
 		default:
 			goto ILLEGAL;
@@ -673,44 +673,44 @@ state_33:
 		case 0x8C:				set_regop16(m_y);	set_imm();		goto CMP16;
 		case 0x8E:				set_regop16(m_y);	set_imm();		goto LD16;
 		case 0x8F:				set_regop16(m_y);	set_imm();		goto ST16;
-		case 0x93:				set_regop16(m_d);	push_state(28);	// CMP16
+		case 0x93:				set_regop16(m_d);	push_state(28);	/* CMP16 */
 	goto DIRECT;
-		case 0x9C:				set_regop16(m_y);	push_state(28);	// CMP16
+		case 0x9C:				set_regop16(m_y);	push_state(28);	/* CMP16 */
 	goto DIRECT;
-		case 0x9E:				set_regop16(m_y);	push_state(30);	// LD16
+		case 0x9E:				set_regop16(m_y);	push_state(30);	/* LD16 */
 	goto DIRECT;
-		case 0x9F:				set_regop16(m_y);	push_state(31);	// ST16
+		case 0x9F:				set_regop16(m_y);	push_state(31);	/* ST16 */
 	goto DIRECT;
-		case 0xA3:				set_regop16(m_d);	push_state(28);	// CMP16
+		case 0xA3:				set_regop16(m_d);	push_state(28);	/* CMP16 */
 	goto INDEXED;
-		case 0xAC:				set_regop16(m_y);	push_state(28);	// CMP16
+		case 0xAC:				set_regop16(m_y);	push_state(28);	/* CMP16 */
 	goto INDEXED;
-		case 0xAE:				set_regop16(m_y);	push_state(30);	// LD16
+		case 0xAE:				set_regop16(m_y);	push_state(30);	/* LD16 */
 	goto INDEXED;
-		case 0xAF:				set_regop16(m_y);	push_state(31);	// ST16
+		case 0xAF:				set_regop16(m_y);	push_state(31);	/* ST16 */
 	goto INDEXED;
-		case 0xB3:				set_regop16(m_d);	push_state(28);	// CMP16
+		case 0xB3:				set_regop16(m_d);	push_state(28);	/* CMP16 */
 	goto EXTENDED;
-		case 0xBC:				set_regop16(m_y);	push_state(28);	// CMP16
+		case 0xBC:				set_regop16(m_y);	push_state(28);	/* CMP16 */
 	goto EXTENDED;
-		case 0xBE:				set_regop16(m_y);	push_state(30);	// LD16
+		case 0xBE:				set_regop16(m_y);	push_state(30);	/* LD16 */
 	goto EXTENDED;
-		case 0xBF:				set_regop16(m_y);	push_state(31);	// ST16
+		case 0xBF:				set_regop16(m_y);	push_state(31);	/* ST16 */
 	goto EXTENDED;
 
 		case 0xCE:				set_regop16(m_s);	set_imm();		goto LD16;
 		case 0xCF:				set_regop16(m_s);	set_imm();		goto ST16;
-		case 0xDE:				set_regop16(m_s);	push_state(30);	// LD16
+		case 0xDE:				set_regop16(m_s);	push_state(30);	/* LD16 */
 	goto DIRECT;
-		case 0xDF:				set_regop16(m_s);	push_state(31);	// ST16
+		case 0xDF:				set_regop16(m_s);	push_state(31);	/* ST16 */
 	goto DIRECT;
-		case 0xEE:				set_regop16(m_s);	push_state(30);	// LD16
+		case 0xEE:				set_regop16(m_s);	push_state(30);	/* LD16 */
 	goto INDEXED;
-		case 0xEF:				set_regop16(m_s);	push_state(31);	// ST16
+		case 0xEF:				set_regop16(m_s);	push_state(31);	/* ST16 */
 	goto INDEXED;
-		case 0xFE:				set_regop16(m_s);	push_state(30);	// LD16
+		case 0xFE:				set_regop16(m_s);	push_state(30);	/* LD16 */
 	goto EXTENDED;
-		case 0xFF:				set_regop16(m_s);	push_state(31);	// ST16
+		case 0xFF:				set_regop16(m_s);	push_state(31);	/* ST16 */
 	goto EXTENDED;
 
 		default:
@@ -729,17 +729,17 @@ state_34:
 			goto SWI3;
 		case 0x83:				set_regop16(m_u);	set_imm();		goto CMP16;
 		case 0x8C:				set_regop16(m_s);	set_imm();		goto CMP16;
-		case 0x93:				set_regop16(m_u);	push_state(28);	// CMP16
+		case 0x93:				set_regop16(m_u);	push_state(28);	/* CMP16 */
 	goto DIRECT;
-		case 0x9C:				set_regop16(m_s);	push_state(28);	// CMP16
+		case 0x9C:				set_regop16(m_s);	push_state(28);	/* CMP16 */
 	goto DIRECT;
-		case 0xA3:				set_regop16(m_u);	push_state(28);	// CMP16
+		case 0xA3:				set_regop16(m_u);	push_state(28);	/* CMP16 */
 	goto INDEXED;
-		case 0xAC:				set_regop16(m_s);	push_state(28);	// CMP16
+		case 0xAC:				set_regop16(m_s);	push_state(28);	/* CMP16 */
 	goto INDEXED;
-		case 0xB3:				set_regop16(m_u);	push_state(28);	// CMP16
+		case 0xB3:				set_regop16(m_u);	push_state(28);	/* CMP16 */
 	goto EXTENDED;
-		case 0xBC:				set_regop16(m_s);	push_state(28);	// CMP16
+		case 0xBC:				set_regop16(m_s);	push_state(28);	/* CMP16 */
 	goto EXTENDED;
 
 		default:
@@ -804,10 +804,10 @@ INTERRUPT_VECTOR:
 state_38:
 	m_pc.b.h = read_operand_ord(0);	if (UNEXPECTED(m_icount <= 0)) { push_state(39); return; }
 state_39:
-	// Not sure if this is cycle exact
+	/* Not sure if this is cycle exact */
 	m_pc.b.l = read_operand_ord(1);	if (UNEXPECTED(m_icount <= 0)) { push_state(40); return; }
 state_40:
-	// Not sure if this is cycle exact
+	/* Not sure if this is cycle exact */
 	change_pc(m_pc.w);
 	return;
 
@@ -1188,22 +1188,26 @@ NOP:
 	return;
 
 SYNC:
-	// SYNC stops processing instructions until an interrupt request happens.
-	// This doesn't require the corresponding interrupt to be enabled: if it
-	// is disabled, execution continues with the next instruction.
+	/*
+	 * SYNC stops processing instructions until an interrupt request happens.
+	 * This doesn't require the corresponding interrupt to be enabled: if it
+	 * is disabled, execution continues with the next instruction.
+	 */
 	eat(3);
 
 	while(!m_nmi_asserted && !m_firq_line && !m_irq_line)
 	{
-		// massaging the PC this way makes the debugger's behavior more
-		// intuitive
+		/*
+		 * massaging the PC this way makes the debugger's behavior more
+		 * intuitive
+		 */
 		m_pc.w--;
 		
 		eat_remaining();
 		if (UNEXPECTED(m_icount <= 0)) { push_state(92); return; }
 state_92:
 		
-		// unmassage...
+		/* unmassage... */
 		m_pc.w++;
 	}
 	return;
@@ -1297,7 +1301,7 @@ state_103:
 	return;
 
 RTS:
-	m_temp.w = 0x80;	// RTS is equivalent to "PULS PC"
+	m_temp.w = 0x80;	/* RTS is equivalent to "PULS PC" */
 	eat(hd6309_native_mode() ? 0 : 1);
 	set_regop16(m_s);
 	goto PULL_REGISTERS;
@@ -1314,7 +1318,7 @@ MUL:
 
 RTI:
 	set_regop16(m_s);
-	m_temp.w = 0x01;	// PULS CC
+	m_temp.w = 0x01;	/* PULS CC */
 	push_state(104);
 	goto PULL_REGISTERS;
 state_104:
@@ -1338,25 +1342,27 @@ state_107:
 
 	while((m_ea.w = get_pending_interrupt()) == 0)
 	{
-		// massaging the PC this way makes the debugger's behavior more
-		// intuitive
+		/*
+		 * massaging the PC this way makes the debugger's behavior more
+		 * intuitive
+		 */
 		m_pc.w -= 2;
 
 		eat_remaining();
 		if (UNEXPECTED(m_icount <= 0)) { push_state(108); return; }
 state_108:
 		
-		// unmassage...
+		/* unmassage... */
 		m_pc.w += 2;
 	}
 
 	if (m_nmi_asserted)
 		m_nmi_asserted = false;
 
-	set_ea(m_ea.w);	// need to do this to set the addressing mode
+	set_ea(m_ea.w);	/* need to do this to set the addressing mode */
 	m_cc |= CC_I | (m_ea.w != VECTOR_IRQ ? CC_F : 0);
 
-	// invoke standard interrupt callback for MAME core
+	/* invoke standard interrupt callback for MAME core */
 	switch (m_ea.w)
 	{
 		case VECTOR_NMI:	standard_irq_callback(INPUT_LINE_NMI); break;
@@ -1420,8 +1426,10 @@ state_116:
 	goto PULL_REGISTERS;
 
 SWI:
-	// doesn't use SOFTWARE_INTERRUPT label because SWI will
-	// inhibit IRQ/FIRQ
+	/*
+	 * doesn't use SOFTWARE_INTERRUPT label because SWI will
+	 * inhibit IRQ/FIRQ
+	 */
 	set_ea(VECTOR_SWI);
 	m_cc |= CC_E;
 	set_regop16(m_s);
@@ -1441,7 +1449,7 @@ SWI3:
 	goto SOFTWARE_INTERRUPT;
 
 SOFTWARE_INTERRUPT:
-	// used for SWI2/SWI3 and illegal/div0 on 6309
+	/* used for SWI2/SWI3 and illegal/div0 on 6309 */
 	m_cc |= CC_E;
 	set_regop16(m_s);
 	m_temp.w = entire_state_registers();
@@ -1728,7 +1736,7 @@ state_154:
 				break;
 		}
 
-		// indirect mode
+		/* indirect mode */
 		if (m_opcode & 0x10)
 		{
 			set_ea(m_temp.w);
@@ -1743,7 +1751,7 @@ state_156:
 	}
 	else
 	{
-		// 5-bit offset
+		/* 5-bit offset */
 		m_temp.w = ireg() + (INT8) ((m_opcode & 0x0F) | (m_opcode & 0x10 ? 0xF0 : 0x00));
 		eat(2);
 	}

@@ -1,64 +1,61 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Custom blitter GA9201 KA01-0249 (120pin IC)
-
-
-This is a tile-based blitter that writes to a frame buffer. The buffer is
-never cleared, so stuff drawn is left over from frame to frame until it is
-overwritten.
-
-Tiles are stored in ROM and have a fixed 16x16 size. The blitter can draw them
-as single sprites (composed of one or more tiles in the horizontal direction),
-or as larger sprites whose tile codes are picked from a tilemap in RAM.
-
-Sprites can be zoomed, distorted and rotated.
-
-Shadows are supported on pen 14 (shangha3 makes heavy use of them) but it's not
-clear how they are turned on and off. heberpop definitely doesn't use them,
-pen 14 is supposed to be solid black (outlines).
-
-The chip addresses 0x100000 bytes of memory, containing both the command list,
-tilemap, and spare RAM to be used by the CPU.
-
-The command list starts at a variable point in memory, set by
-shangha3_gfxlist_addr_w(), and always ends at 0x0fffff.
-
-Large sprites refer to a single tilemap starting at 0x000000, the command list
-contains the coordinates of the place in the tilemap to pick data from.
-
-The commands list is processed when shangha3_blitter_go_w() is written to, so
-it is not processed automatically every frame.
-
-The commands have a fixed length of 16 words. The format is as follows:
-
-Word | Bit(s)           | Use
------+-fedcba9876543210-+----------------
-  0  | ---------------- | unused?
-  1  | xxxx------------ | high bits of tile #; for tilemaps, this is applied to all tiles
-  1  | ----xxxxxxxxxxxx | low bits of tile #; probably unused for tilemaps
-  2  | ---xxxxxxxxx---- | x coordinate of destination top left corner
-  3  | ---xxxxxxxxx---- | y coordinate of destination top left corner
-  4  | ------------x--- | 0 = use code as-is  1 = fetch codes from tilemap RAM
-  4  | -------------x-- | 1 = draw "compressed" tilemap, as if tiles were 8x8 instead of 16x16
-  4  | --------------x- | flip y
-  4  | ---------------x | flip x
-  5  | --------x------- | unknown (used by blocken)
-  5  | ---------xxx---- | high bits of color #; for tilemaps, this is applied to all tiles
-  5  | ------------xxxx | low bits of color #; probably unused for tilemaps
-  6  | xxxxxxxxxxxxxxxx | width-1 of destination rectangle    \ if *both* of these are 0,
-  7  | xxxxxxxxxxxxxxxx | height-1 of destination rectangle   / disable sprite
-  8  | xxxxxxxxxxxxxxxx | x coordinate*0x10 of source top left corner (tilemaps only?)
-  9  | xxxxxxxxxxxxxxxx | y coordinate*0x10 of source top left corner (tilemaps only?)
-  a  | xxxxxxxxxxxxxxxx | x zoom
-  b  | xxxxxxxxxxxxxxxx | rotation
-  c  | xxxxxxxxxxxxxxxx | rotation
-  d  | xxxxxxxxxxxxxxxx | x zoom
-  e  | ---------------- | unknown
-  f  | ---------------- | unknown
-
-***************************************************************************/
+/*
+ * Custom blitter GA9201 KA01-0249 (120pin IC)
+ *
+ * This is a tile-based blitter that writes to a frame buffer. The buffer is
+ * never cleared, so stuff drawn is left over from frame to frame until it is
+ * overwritten.
+ *
+ * Tiles are stored in ROM and have a fixed 16x16 size. The blitter can draw them
+ * as single sprites (composed of one or more tiles in the horizontal direction),
+ * or as larger sprites whose tile codes are picked from a tilemap in RAM.
+ *
+ * Sprites can be zoomed, distorted and rotated.
+ *
+ * Shadows are supported on pen 14 (shangha3 makes heavy use of them) but it's not
+ * clear how they are turned on and off. heberpop definitely doesn't use them,
+ * pen 14 is supposed to be solid black (outlines).
+ *
+ * The chip addresses 0x100000 bytes of memory, containing both the command list,
+ * tilemap, and spare RAM to be used by the CPU.
+ *
+ * The command list starts at a variable point in memory, set by
+ * shangha3_gfxlist_addr_w(), and always ends at 0x0fffff.
+ *
+ * Large sprites refer to a single tilemap starting at 0x000000, the command list
+ * contains the coordinates of the place in the tilemap to pick data from.
+ *
+ * The commands list is processed when shangha3_blitter_go_w() is written to, so
+ * it is not processed automatically every frame.
+ *
+ * The commands have a fixed length of 16 words. The format is as follows:
+ *
+ * Word | Bit(s)           | Use
+ * -----+-fedcba9876543210-+----------------
+ *   0  | ---------------- | unused?
+ *   1  | xxxx------------ | high bits of tile #; for tilemaps, this is applied to all tiles
+ *   1  | ----xxxxxxxxxxxx | low bits of tile #; probably unused for tilemaps
+ *   2  | ---xxxxxxxxx---- | x coordinate of destination top left corner
+ *   3  | ---xxxxxxxxx---- | y coordinate of destination top left corner
+ *   4  | ------------x--- | 0 = use code as-is  1 = fetch codes from tilemap RAM
+ *   4  | -------------x-- | 1 = draw "compressed" tilemap, as if tiles were 8x8 instead of 16x16
+ *   4  | --------------x- | flip y
+ *   4  | ---------------x | flip x
+ *   5  | --------x------- | unknown (used by blocken)
+ *   5  | ---------xxx---- | high bits of color #; for tilemaps, this is applied to all tiles
+ *   5  | ------------xxxx | low bits of color #; probably unused for tilemaps
+ *   6  | xxxxxxxxxxxxxxxx | width-1 of destination rectangle    \ if *both* of these are 0,
+ *   7  | xxxxxxxxxxxxxxxx | height-1 of destination rectangle   / disable sprite
+ *   8  | xxxxxxxxxxxxxxxx | x coordinate*0x10 of source top left corner (tilemaps only?)
+ *   9  | xxxxxxxxxxxxxxxx | y coordinate*0x10 of source top left corner (tilemaps only?)
+ *   a  | xxxxxxxxxxxxxxxx | x zoom
+ *   b  | xxxxxxxxxxxxxxxx | rotation
+ *   c  | xxxxxxxxxxxxxxxx | rotation
+ *   d  | xxxxxxxxxxxxxxxx | x zoom
+ *   e  | ---------------- | unknown
+ *   f  | ---------------- | unknown
+ */
 
 #include "driver.h"
 #include "profiler.h"
@@ -152,9 +149,6 @@ WRITE16_HANDLER( shangha3_blitter_go_w )
 && sizex < 512 && sizey < 256 && zoomx < 0x1f0 && zoomy < 0x1f0)
 		{
 			rectangle myclip;
-
-//if (shangha3_ram[offs+11] || shangha3_ram[offs+12])
-//logerror("offs %04x: sx %04x sy %04x zoom %04x %04x %04x %04x fx %d fy %d\n",offs,sx,sy,zoomx,shangha3_ram[offs+11]),shangha3_ram[offs+12],zoomy,flipx,flipy);
 
 			myclip.min_x = sx;
 			myclip.max_x = sx + sizex;

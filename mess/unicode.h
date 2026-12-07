@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*********************************************************************
-
-	unicode.h
-
-	Unicode related functions
-
-	This code is for converting between UTF-8, UTF-16, and 32-bit
-	Unicode strings.  These functions roughly parallel C runtime
-	library functions like mbtowc() and similar functions, but are
-	specific for these Unicode encodings.  Specifically, there are
-	functions that convert UTF-8 and UTF-16 char clusters to and from
-	singular 32-bit Unicode chars.
-
-	Note that not all possible permutations are actually implemented
-	yet.  Some code still needs to be refactored out of inputx.c
-
-*********************************************************************/
+/*
+ * Unicode related functions
+ *
+ * This code is for converting between UTF-8, UTF-16, and 32-bit
+ * Unicode strings.  These functions roughly parallel C runtime
+ * library functions like mbtowc() and similar functions, but are
+ * specific for these Unicode encodings.  Specifically, there are
+ * functions that convert UTF-8 and UTF-16 char clusters to and from
+ * singular 32-bit Unicode chars.
+ *
+ * Note that not all possible permutations are actually implemented
+ * yet.  Some code still needs to be refactored out of inputx.c
+ */
 
 #ifndef UNICODE_H
 #define UNICODE_H
@@ -27,8 +23,10 @@
 typedef UINT16 utf16_char_t;
 typedef UINT32 unicode_char_t;
 
-/* these defines specify the maximum size of different types of Unicode
- * character encodings */
+/*
+ * these defines specify the maximum size of different types of Unicode
+ * character encodings
+ */
 #define UTF8_CHAR_MAX	6
 #define UTF16_CHAR_MAX	2
 

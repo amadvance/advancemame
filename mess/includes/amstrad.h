@@ -4,7 +4,7 @@
 #include "inputx.h"
 #include "devices/snapquik.h"
 
-//#define AMSTRAD_VIDEO_USE_EVENT_LIST
+/* #define AMSTRAD_VIDEO_USE_EVENT_LIST */
 #ifdef AMSTRAD_VIDEO_USE_EVENT_LIST
 /* codes for eventlist */
 enum {
@@ -35,22 +35,24 @@ void AmstradCPC_PALWrite(int);
 extern int amstrad_cassette_init(mess_image *img, mame_file *fp, int open_mode);
 
 
-/* On the Amstrad, any part of the 64k memory can be access by the video
-hardware (GA and CRTC - the CRTC specifies the memory address to access,
-and the GA fetches 2 bytes of data for each 1us cycle.
-
-The Z80 must also access the same ram.
-
-To maintain the screen display, the Z80 is halted on each memory access.
-
-The result is that timing for opcodes, appears to fall into a nice pattern,
-where the time for each opcode can be measured in NOP cycles. NOP cycles is
-the name I give to the time taken for one NOP command to execute.
-
-This happens to be 1us.
-
-From measurement, there are 64 NOPs per line, with 312 lines per screen.
-This gives a total of 19968 NOPs per frame. */
+/*
+ * On the Amstrad, any part of the 64k memory can be access by the video
+ * hardware (GA and CRTC - the CRTC specifies the memory address to access,
+ * and the GA fetches 2 bytes of data for each 1us cycle.
+ *
+ * The Z80 must also access the same ram.
+ *
+ * To maintain the screen display, the Z80 is halted on each memory access.
+ *
+ * The result is that timing for opcodes, appears to fall into a nice pattern,
+ * where the time for each opcode can be measured in NOP cycles. NOP cycles is
+ * the name I give to the time taken for one NOP command to execute.
+ *
+ * This happens to be 1us.
+ *
+ * From measurement, there are 64 NOPs per line, with 312 lines per screen.
+ * This gives a total of 19968 NOPs per frame.
+ */
 
 #define AMSTRAD_CHARACTERS 8
 
@@ -78,17 +80,11 @@ void amstrad_interrupt_timer_update(void);
 /* if start of vsync sound, wait to reset interrupt counter 2 hsyncs later */
 void amstrad_interrupt_timer_trigger_reset_by_vsync(void);
 
-/*** AMSTRAD CPC SPECIFIC ***/
-
 /* initialise palette for CPC464, CPC664 and CPC6128 */
 extern PALETTE_INIT( amstrad_cpc );
 
-/**** KC COMPACT SPECIFIC ***/
-
 /* initialise palette for KC Compact */
 extern PALETTE_INIT( kccomp );
-
-/**** AMSTRAD PLUS SPECIFIC ***/
 
 /* initialise palette for 464plus, 6128plus */
 extern PALETTE_INIT( amstrad_plus );

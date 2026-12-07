@@ -1,332 +1,318 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria,Stephane Humbert
-/***************************************************************************
-
-    Namco PuckMan
-
-    driver by Nicola Salmoria and many others
-
-    Games supported:
-        * PuckMan
-        * Pac-Man Plus
-        * Ms. Pac-Man
-        * Crush Roller
-        * Ponpoko
-        * Eyes
-        * Mr. TNT
-        * Gorkans
-        * Lizard Wizard
-        * The Glob
-        * Dream Shopper
-        * Van Van Car
-        * Ali Baba and 40 Thieves
-        * Jump Shot
-        * Shoot the Bull
-        * Big Bucks
-        * Driving Force
-        * Eight Ball Action
-        * Porky
-        * MTV Rock-N-Roll Trivia (Part 2)
-        * Woodpecker
-
-
-    Known issues:
-
-    Known to exist but dumps needed
-        * Eeeek!
-        * Ms Pac Plus
-        * Ms Pac Man Twin
-        * MTV Rock-N-Roll Trivia (Part 2), 1 bad rom. It's not a bad dump, the rom is bad.
-
-****************************************************************************
-
-    Pac-Man memory map (preliminary)
-
-    0000-3fff ROM
-    4000-43ff Video RAM
-    4400-47ff Color RAM
-    4800-4bff RAM Dream Shopper, Van Van Car only.  Pacman uses this block due to a bug in the routine to
-         translate the internal pacman location to a screen address when in the right tunnel.
-    4c00-4fff RAM
-    8000-bfff ROM Ms Pac-Man, Ponpoko, Lizard Wizard, Dream Shopper, Van Van Car, Woodpecker, Ali Babba all use
-         portions of the upper memory area.  Pacman and most bootlegs don't have an A15 line to the cpu so most
-         boards that use upper memmory have an auxillary board that plugs into the cpu socket with a ribbon cable.
-         There is also a common Ms Pacman hack for pacman bootlegs to wire A15 from the cpu to the address decoder
-         in place of the refresh line. The extra eproms are stacked on lower eproms or placed in unused sockets for
-         2k roms.
-
-
-    memory mapped ports:
-
-    read:
-    5000      IN0
-    5040      IN1
-    5080      DSW 1
-    50c0      DSW 2 (Ponpoko, mschamp, Van Van Car, Rock and Roll Trivia 2 only)
-    see the input_ports definition below for details on the input bits
-
-    write:
-    4ff0-4fff 8 pairs of two bytes:
-              the first byte contains the sprite image number (bits 2-7), Y flip (bit 0),
-              X flip (bit 1); the second byte the color.  Note: Only Ponpoko has 8 sprites
-              an original Midway Pacman board containls only the center 6 sprites.
-    5000      interrupt enable
-    5001      sound enable
-    5002      latch at location 8K has no connection for this address
-    5003      flip screen
-    5004      1 player start lamp
-    5005      2 players start lamp
-    5006      coin lockout                      Note: no boards are known to contain the output
-            transistors to drive a lamp or coin lockout.   The schematics and boards show no connection
-            to the output of the latch at location 8k
-    5007      coin counter
-    5040-5044 sound voice 1 accumulator (nibbles) (used by the sound hardware only)
-    5045      sound voice 1 waveform (nibble)
-    5046-5049 sound voice 2 accumulator (nibbles) (used by the sound hardware only)
-    504a      sound voice 2 waveform (nibble)
-    504b-504e sound voice 3 accumulator (nibbles) (used by the sound hardware only)
-    504f      sound voice 3 waveform (nibble)
-    5050-5054 sound voice 1 frequency (nibbles)
-    5055      sound voice 1 volume (nibble)
-    5056-5059 sound voice 2 frequency (nibbles)
-    505a      sound voice 2 volume (nibble)
-    505b-505e sound voice 3 frequency (nibbles)
-    505f      sound voice 3 volume (nibble)
-    5060-506f Sprite coordinates, x/y pairs for 8 sprites
-    50c0      Watchdog reset
-
-    I/O ports:
-    OUT on port $0 sets the interrupt vector
-
-
-****************************************************************************
-
-    Make Trax protection description:
-
-    Make Trax has a "Special" chip that it uses for copy protection.
-    The following chart shows when reads and writes may occur:
-
-    AAAAAAAA AAAAAAAA
-    11111100 00000000  <- address bits
-    54321098 76543210
-    xxx1xxxx 01xxxxxx - read data bits 4 and 7
-    xxx1xxxx 10xxxxxx - read data bits 6 and 7
-    xxx1xxxx 11xxxxxx - read data bits 0 through 5
-
-    xxx1xxxx 00xxx100 - write to Special
-    xxx1xxxx 00xxx101 - write to Special
-    xxx1xxxx 00xxx110 - write to Special
-    xxx1xxxx 00xxx111 - write to Special
-
-    In practical terms, it reads from Special when it reads from
-    location $5040-$50FF.  Note that these locations overlap our
-    inputs and Dip Switches.  Yuk.
-
-    I don't bother trapping the writes right now, because I don't
-    know how to interpret them.  However, comparing against Crush
-    Roller gives most of the values necessary on the reads.
-
-    Instead of always reading from $5040, $5080, and $50C0, the Make
-    Trax programmers chose to read from a wide variety of locations,
-    probably to make debugging easier.  To us, it means that for the most
-    part we can just assign a specific value to return for each address and
-    we'll be OK.  This falls apart for the following addresses:  $50C0, $508E,
-    $5090, and $5080.  These addresses should return multiple values.  The other
-    ugly thing happening is in the ROMs at $3AE5.  It keeps checking for
-    different values of $50C0 and $5080, and weird things happen if it gets
-    the wrong values.  The only way I've found around these is to patch the
-    ROMs using the same patches Crush Roller uses.  The only thing to watch
-    with this is that changing the ROMs will break the beginning checksum.
-    That's why we use the rom opcode decode function to do our patches.
-
-    Incidentally, there are extremely few differences between Crush Roller
-    and Make Trax.  About 98% of the differences appear to be either unused
-    bytes, the name of the game, or code related to the protection.  I've
-    only spotted two or three actual differences in the games, and they all
-    seem minor.
-
-    If anybody cares, here's a list of disassembled addresses for every
-    read and write to the Special chip (not all of the reads are
-    specifically for checking the Special bits, some are for checking
-    player inputs and Dip Switches):
-
-    Writes: $0084, $012F, $0178, $023C, $0C4C, $1426, $1802, $1817,
-        $280C, $2C2E, $2E22, $3205, $3AB7, $3ACC, $3F3D, $3F40,
-        $3F4E, $3F5E
-    Reads:  $01C8, $01D2, $0260, $030E, $040E, $0416, $046E, $0474,
-        $0560, $0568, $05B0, $05B8, $096D, $0972, $0981, $0C27,
-        $0C2C, $0F0A, $10B8, $10BE, $111F, $1127, $1156, $115E,
-        $11E3, $11E8, $18B7, $18BC, $18CA, $1973, $197A, $1BE7,
-        $1C06, $1C9F, $1CAA, $1D79, $213D, $2142, $2389, $238F,
-        $2AAE, $2BF4, $2E0A, $39D5, $39DA, $3AE2, $3AEA, $3EE0,
-        $3EE9, $3F07, $3F0D
-
-
-*****************************************************************************************
-notes:
-------
-- Pacman: The Cabinet Type "dip switch" actually comes from the edge connector.  "Dip switches" #7(0x40) and #8(0x80)
-  are really solder pads. The actual dip #7 is Rack advance from IN0 and dip #8 is video freeze which is handled in
-  hardware.
-
-- Pacman: Pacman contains a bug in the up direction of pacman animation. The circle animation is 1 pixel to low.
-  Pucman set 1 has a patch to fix it at 1700-1704
-
-- Puckman set 1 is likely a bootleg since the protection is patched out, set 2 would likely
-  be correct if the roms were split differently.  Nicola had said that he had a readme that mentioned 2k roms,
-  it is likely they were all 2k or all 4k, not mixed. I have seen a puckman cocktail cab with masked 4k roms.
-  Any code changes to the first two roms will affect the random number generator so it should be assumed to play
-  differently.
-
-- puckman set 3 (previously labeled(harder?):
-  npacmod.6j and NAMCOPAC.6J
-  00000031: AF 25    ;3031 is sub for fail rom check.
-  00000032: C3 7C    ;301c is sub for pass rom check
-  00000033: 1C E6    ;so it now clears the sum (reg A) and
-  00000034: 30 F0    ;jumps to pass if it fails rom check.
-  000007F8: 31 30  c 1981 / c 1980
-  0000080B-12:   ghost / nickname
-  00000FFF: 00 F1  checksum
-
-- mspacmab: this is the equivalent of pacman with the ms pacman overlays permanently installed.  There are a few
-  extra bytes that don't seemed to be used at all.  The Rom check is patched to never fail.  Many repair shops will
-  install this code in all ms pacman boards.  Since the overlays move in and out during play on the original it is
-  unknown if this version will play the same. It is possible to identify if a board is running this or the original
-  code by observing the behavior on boot.
-
-- mspacmnf,pacmanf: These sets are the results of replacing 6f with what is known as the speedup chip. These are more
-  popular than the original with operators and players.  The pacman speedup breaks the attract mode and intermissions.
-  There's a modern speedup chip that fixes this.
-
-- Pacmod Harder compared to Pacman
-  pacmanh.5E
-  erase tiles $25:"."   $28-$2e:"NAMCO"   $5c:copyright C
-
-  program code
-  pacman/pacmod
-  0843: 14 0F  Table of when ghosts come out of house.
-  0844: 1E 14
-  0845: 46 37
-  0846: 00 04 pink,   level 1
-  0847: 1E 18 blue
-  0848: 3C 34 orange
-  0849: 00 02         level 2
-  084A: 00 06
-  084B: 32 28
-  084c: 00 00         level 3
-  084D: 00 04
-  084E: 00 08
-  0FFF: 36 54  checksum
-  2795: 29 00  pink ghost ai, points target to 2 tiles in front of pac instead of 4.
-  281F: 40 24  orange ghost ai, change close/far breakpoint from $40 to $24.
-  2FFF: 4C 91    checksum
-  37F8,3d28,3d43:  change 1980 to 1981
-  Notice the harder upgrade was 2 roms only. 6e,6h.  The others are from a newer set.
-
-- joyman: Pacman maze hack, but they left the dots as is, the music has been mangled as well.
-
-- ctrpllrp: Caterpillar is like Piranha in that it was sold as a unique game.  They were hoping no one would notice
-  it uses pacman code for it's base.  Unlike Piranha as far as I know they got away with it.
-  Differences include new music in the intermissions.
-
-- mspacatk: This is the alternate maze chip. The mazes are new but the fruit paths are not changed, causing fruit
-  to move through walls.  There are at least two different hacks of this chip to fix it.
-
-- mspacpls: This romset is hacked.  mspacatk.2 is more commonly known as the "cheat chip" and is used on bootleg
-  ms pacs  in place of boot2. It was created circa 1997 by Doc Cutlip and allows turbo speed and invulnerability.
-  mspacatk.5 and .6 contain the decoded maze data for ms pac plus.  The actual dump is not available.
-  I believe the actual version contains more than just new maze data.
-
-- pacgal:  This is a common hack found on make trax and other boards.  Mostly they use 4k eproms but Make Trax allows
-  4x2k for graphics. Boot5 and 6 are stacked on boot3 and 4, the refresh hack is used for addressing.   Usually
-  they swap out the 4a color prom as well.  The bootlegger here was apparently too cheap to burn the prom and kept the
-  make trax colors.  Other than that this is an insignificant set.
-
-  Comparing files boot3 and PACMAN.7FH
-  0000069F: 01 03   ;runs on boot only, probably garbage bit
-  Comparing files boot4 and PACMAN.7HJ
-  00000807-812:  ;Changes "MS PAC-MAN" to "PAC-GAL"
-  00000D3E-D4C:  ;Erases  c MIDWAY MFG CO
-  00000D97-DA0:  ;Changes MS PAC-MAN  to  PAC-GAL
-  Comparing files 5f and 5F PacGal
-  000007D5: 00 01 garbage bit in otherwise blank sprite $1f
-
-- maketrax: All Make Trax boards are Crush Roller boards.  They have Crush Roller screen printed on them covered by
-  a Williams sticker.  The roms also have another sticker under the Williams sticker.
-
-- maketrxb:  This board looked slightly different than the standard make trax.  The usual Red and Yellow jumper wires
-  for sync inversion were smaller and white and the stickers were slightly different.
-
-- Pac and Paint: Even though this seems to be a unique game the marquee shows a paintbush.  The board has standard
-  crush roller roms.  It is slightly different from a Make Trax board in that the sync inverter chip is missing and
-  there are no jumper wires.
-
-- jumpshtp: This board was aquired by Pokemame from a former midway employee.  The hardware is identical to normal boards
-  except the daughterboard is missing the epoxy potting.  Board was labeled engineering sample. Code differences
-  include dips, starting position and cheerleader text.
-
-- sprglobp: This might be original or someone may have combined the program roms from the glob with roms from super.
-  I believe there is a set that uses 1 more program rom than this set.
-
-- Eyes, Mr. Tnt and Lizard Wizard share some code.
-
-- Games that share code with Puckman: Ali Baba, Piranha, Caterpiller, Naughty Mouse, Pacman Plus, ms pacman.  From
-  galaxian hardware steaking and the pacman bootlegs also.
-
-- acitya contains a bug with the insurance in blackjack.  It's impossible to collect, so it's likely that acitya is
-  earlier than bwcasino.
-
-Easter eggs:
------------
-- Pacman, Ms Pacman, Piranha and similar display "MADE BY NAMCO" sideways in power pellets.  Hold start 1 and 2 and
-  toggle the test switch to get to the convergence grid.  4xUp, 4xL, 4xR, 4xD.
-
-Boards:
--------
-- puckman is the same as pacman except they are slotted to break a part and have ribbon cables to connect the halves.
-
-- All ms pacman boards are pacman boards with an auxillary cpu board installed on a ribbon cable and 5e,5f changed.
-
-- Pacman Plus, Shoot the Bull, Jumpshot are epoxy potted auxillary cpu boards.  The graphics and
-  color proms are changed as well.  They are labeled Authorized Enhancement Kit Bally/Midway.   Jumpshot=B3172
-
-- The Eyes boards are similar to pacman boards except for the data swapping encryption.  The custom chips are integrated
-  into the board and there is no voltage regulator section.  There is an extra rom at row 6 so row 7 is equivilant to
-  pacman row 6.  Program roms are 4k but graphics roms have unpopulated areas for optional 2k roms.
-
-- Piranha and Naughty Mouse use a board known as the GDP-01 bootleg.  It is similar to an eyes board with an extra row
-  of eproms in row 6 to enable 2k program roms. Thee GDP-01 does not requiree a SBC, but 5 SBC chips can be left unpopulated
-  and a SBC card(GDP-02) can be installed.
-
-- Make Trax/Crush Roller boards are similar to pacman boards, the chip positions are even mostly the same.  There is no
-  voltage regulator section.  Make Trax has sync inverter at 1S, jumper wires run from the edge connector to the
-  inverter and back.  Make Trax/CR boards are easily identified because the edge connector is on the long side,
-  offset to one side.  Make trax and Eyes pinouts are similar enough to test each other but are not playable.
-
-- Atlantic City Action, Boardwalk Casino, The Glob, Super Glob, Beastie Feastie, EEEK! all use identical Epos boards
-  with different pals.  Street heat, Drakton on Donkey Kong also use this board.  It is a cpu auxillary board.  It is
-  not potted but all the chip labels are removed.
-
-- Porky and 8ball action use the same plug in board for pacman.  It is much larger than most and requires some soldering
-  to install.  It includes a new cpu and sound hardware.  Driving force uses a similar board and requires a lot of
-  soldering.
-
-- Lizard Wizard is a potted auxillary cpu board.
-
-- Big Bucks is an auxillary cpu board.
-
-- MTV Trivia is an auxillary cpu board.
-
-- Truco Clemente runs on a pac bootleg with a handwired cpu/graphics auxillary board.  This supports banking of the
-  roms and completely bypasses color proms and video output section of pacman.
-
-- Vanvanb was found on a low quality board assumed to be a bootleg of an original.  The 2 sound chips were on a
-  daughterboard that plugged into a 40 pin socket. Physically it is very different from pacman, although the fact that
-  it uses the same falcon pinout as every other pac boot is a little suspicious.
-
-- Ponpoko uses it's own board.
-
-****************************************************************************/
+/*
+ *     Namco PuckMan
+ *
+ *     driver by Nicola Salmoria and many others
+ *
+ *     Games supported:
+ *         * PuckMan
+ *         * Pac-Man Plus
+ *         * Ms. Pac-Man
+ *         * Crush Roller
+ *         * Ponpoko
+ *         * Eyes
+ *         * Mr. TNT
+ *         * Gorkans
+ *         * Lizard Wizard
+ *         * The Glob
+ *         * Dream Shopper
+ *         * Van Van Car
+ *         * Ali Baba and 40 Thieves
+ *         * Jump Shot
+ *         * Shoot the Bull
+ *         * Big Bucks
+ *         * Driving Force
+ *         * Eight Ball Action
+ *         * Porky
+ *         * MTV Rock-N-Roll Trivia (Part 2)
+ *         * Woodpecker
+ *
+ *     Known issues:
+ *
+ *     Known to exist but dumps needed
+ *         * Eeeek!
+ *         * Ms Pac Plus
+ *         * Ms Pac Man Twin
+ *         * MTV Rock-N-Roll Trivia (Part 2), 1 bad rom. It's not a bad dump, the rom is bad.
+ *
+ *     Pac-Man memory map (preliminary)
+ *
+ *     0000-3fff ROM
+ *     4000-43ff Video RAM
+ *     4400-47ff Color RAM
+ *     4800-4bff RAM Dream Shopper, Van Van Car only.  Pacman uses this block due to a bug in the routine to
+ *          translate the internal pacman location to a screen address when in the right tunnel.
+ *     4c00-4fff RAM
+ *     8000-bfff ROM Ms Pac-Man, Ponpoko, Lizard Wizard, Dream Shopper, Van Van Car, Woodpecker, Ali Babba all use
+ *          portions of the upper memory area.  Pacman and most bootlegs don't have an A15 line to the cpu so most
+ *          boards that use upper memmory have an auxillary board that plugs into the cpu socket with a ribbon cable.
+ *          There is also a common Ms Pacman hack for pacman bootlegs to wire A15 from the cpu to the address decoder
+ *          in place of the refresh line. The extra eproms are stacked on lower eproms or placed in unused sockets for
+ *          2k roms.
+ *
+ *     memory mapped ports:
+ *
+ *     read:
+ *     5000      IN0
+ *     5040      IN1
+ *     5080      DSW 1
+ *     50c0      DSW 2 (Ponpoko, mschamp, Van Van Car, Rock and Roll Trivia 2 only)
+ *     see the input_ports definition below for details on the input bits
+ *
+ *     write:
+ *     4ff0-4fff 8 pairs of two bytes:
+ *               the first byte contains the sprite image number (bits 2-7), Y flip (bit 0),
+ *               X flip (bit 1); the second byte the color.  Note: Only Ponpoko has 8 sprites
+ *               an original Midway Pacman board containls only the center 6 sprites.
+ *     5000      interrupt enable
+ *     5001      sound enable
+ *     5002      latch at location 8K has no connection for this address
+ *     5003      flip screen
+ *     5004      1 player start lamp
+ *     5005      2 players start lamp
+ *     5006      coin lockout                      Note: no boards are known to contain the output
+ *             transistors to drive a lamp or coin lockout.   The schematics and boards show no connection
+ *             to the output of the latch at location 8k
+ *     5007      coin counter
+ *     5040-5044 sound voice 1 accumulator (nibbles) (used by the sound hardware only)
+ *     5045      sound voice 1 waveform (nibble)
+ *     5046-5049 sound voice 2 accumulator (nibbles) (used by the sound hardware only)
+ *     504a      sound voice 2 waveform (nibble)
+ *     504b-504e sound voice 3 accumulator (nibbles) (used by the sound hardware only)
+ *     504f      sound voice 3 waveform (nibble)
+ *     5050-5054 sound voice 1 frequency (nibbles)
+ *     5055      sound voice 1 volume (nibble)
+ *     5056-5059 sound voice 2 frequency (nibbles)
+ *     505a      sound voice 2 volume (nibble)
+ *     505b-505e sound voice 3 frequency (nibbles)
+ *     505f      sound voice 3 volume (nibble)
+ *     5060-506f Sprite coordinates, x/y pairs for 8 sprites
+ *     50c0      Watchdog reset
+ *
+ *     I/O ports:
+ *     OUT on port $0 sets the interrupt vector
+ *
+ *     Make Trax protection description:
+ *
+ *     Make Trax has a "Special" chip that it uses for copy protection.
+ *     The following chart shows when reads and writes may occur:
+ *
+ *     AAAAAAAA AAAAAAAA
+ *     11111100 00000000  <- address bits
+ *     54321098 76543210
+ *     xxx1xxxx 01xxxxxx - read data bits 4 and 7
+ *     xxx1xxxx 10xxxxxx - read data bits 6 and 7
+ *     xxx1xxxx 11xxxxxx - read data bits 0 through 5
+ *
+ *     xxx1xxxx 00xxx100 - write to Special
+ *     xxx1xxxx 00xxx101 - write to Special
+ *     xxx1xxxx 00xxx110 - write to Special
+ *     xxx1xxxx 00xxx111 - write to Special
+ *
+ *     In practical terms, it reads from Special when it reads from
+ *     location $5040-$50FF.  Note that these locations overlap our
+ *     inputs and Dip Switches.  Yuk.
+ *
+ *     I don't bother trapping the writes right now, because I don't
+ *     know how to interpret them.  However, comparing against Crush
+ *     Roller gives most of the values necessary on the reads.
+ *
+ *     Instead of always reading from $5040, $5080, and $50C0, the Make
+ *     Trax programmers chose to read from a wide variety of locations,
+ *     probably to make debugging easier.  To us, it means that for the most
+ *     part we can just assign a specific value to return for each address and
+ *     we'll be OK.  This falls apart for the following addresses:  $50C0, $508E,
+ *     $5090, and $5080.  These addresses should return multiple values.  The other
+ *     ugly thing happening is in the ROMs at $3AE5.  It keeps checking for
+ *     different values of $50C0 and $5080, and weird things happen if it gets
+ *     the wrong values.  The only way I've found around these is to patch the
+ *     ROMs using the same patches Crush Roller uses.  The only thing to watch
+ *     with this is that changing the ROMs will break the beginning checksum.
+ *     That's why we use the rom opcode decode function to do our patches.
+ *
+ *     Incidentally, there are extremely few differences between Crush Roller
+ *     and Make Trax.  About 98% of the differences appear to be either unused
+ *     bytes, the name of the game, or code related to the protection.  I've
+ *     only spotted two or three actual differences in the games, and they all
+ *     seem minor.
+ *
+ *     If anybody cares, here's a list of disassembled addresses for every
+ *     read and write to the Special chip (not all of the reads are
+ *     specifically for checking the Special bits, some are for checking
+ *     player inputs and Dip Switches):
+ *
+ *     Writes: $0084, $012F, $0178, $023C, $0C4C, $1426, $1802, $1817,
+ *         $280C, $2C2E, $2E22, $3205, $3AB7, $3ACC, $3F3D, $3F40,
+ *         $3F4E, $3F5E
+ *     Reads:  $01C8, $01D2, $0260, $030E, $040E, $0416, $046E, $0474,
+ *         $0560, $0568, $05B0, $05B8, $096D, $0972, $0981, $0C27,
+ *         $0C2C, $0F0A, $10B8, $10BE, $111F, $1127, $1156, $115E,
+ *         $11E3, $11E8, $18B7, $18BC, $18CA, $1973, $197A, $1BE7,
+ *         $1C06, $1C9F, $1CAA, $1D79, $213D, $2142, $2389, $238F,
+ *         $2AAE, $2BF4, $2E0A, $39D5, $39DA, $3AE2, $3AEA, $3EE0,
+ *         $3EE9, $3F07, $3F0D
+ *
+ * notes:
+ * - Pacman: The Cabinet Type "dip switch" actually comes from the edge connector.  "Dip switches" #7(0x40) and #8(0x80)
+ *   are really solder pads. The actual dip #7 is Rack advance from IN0 and dip #8 is video freeze which is handled in
+ *   hardware.
+ *
+ * - Pacman: Pacman contains a bug in the up direction of pacman animation. The circle animation is 1 pixel to low.
+ *   Pucman set 1 has a patch to fix it at 1700-1704
+ *
+ * - Puckman set 1 is likely a bootleg since the protection is patched out, set 2 would likely
+ *   be correct if the roms were split differently.  Nicola had said that he had a readme that mentioned 2k roms,
+ *   it is likely they were all 2k or all 4k, not mixed. I have seen a puckman cocktail cab with masked 4k roms.
+ *   Any code changes to the first two roms will affect the random number generator so it should be assumed to play
+ *   differently.
+ *
+ * - puckman set 3 (previously labeled(harder?):
+ *   npacmod.6j and NAMCOPAC.6J
+ *   00000031: AF 25    ;3031 is sub for fail rom check.
+ *   00000032: C3 7C    ;301c is sub for pass rom check
+ *   00000033: 1C E6    ;so it now clears the sum (reg A) and
+ *   00000034: 30 F0    ;jumps to pass if it fails rom check.
+ *   000007F8: 31 30  c 1981 / c 1980
+ *   0000080B-12:   ghost / nickname
+ *   00000FFF: 00 F1  checksum
+ *
+ * - mspacmab: this is the equivalent of pacman with the ms pacman overlays permanently installed.  There are a few
+ *   extra bytes that don't seemed to be used at all.  The Rom check is patched to never fail.  Many repair shops will
+ *   install this code in all ms pacman boards.  Since the overlays move in and out during play on the original it is
+ *   unknown if this version will play the same. It is possible to identify if a board is running this or the original
+ *   code by observing the behavior on boot.
+ *
+ * - mspacmnf,pacmanf: These sets are the results of replacing 6f with what is known as the speedup chip. These are more
+ *   popular than the original with operators and players.  The pacman speedup breaks the attract mode and intermissions.
+ *   There's a modern speedup chip that fixes this.
+ *
+ * - Pacmod Harder compared to Pacman
+ *   pacmanh.5E
+ *   erase tiles $25:"."   $28-$2e:"NAMCO"   $5c:copyright C
+ *
+ *   program code
+ *   pacman/pacmod
+ *   0843: 14 0F  Table of when ghosts come out of house.
+ *   0844: 1E 14
+ *   0845: 46 37
+ *   0846: 00 04 pink,   level 1
+ *   0847: 1E 18 blue
+ *   0848: 3C 34 orange
+ *   0849: 00 02         level 2
+ *   084A: 00 06
+ *   084B: 32 28
+ *   084c: 00 00         level 3
+ *   084D: 00 04
+ *   084E: 00 08
+ *   0FFF: 36 54  checksum
+ *   2795: 29 00  pink ghost ai, points target to 2 tiles in front of pac instead of 4.
+ *   281F: 40 24  orange ghost ai, change close/far breakpoint from $40 to $24.
+ *   2FFF: 4C 91    checksum
+ *   37F8,3d28,3d43:  change 1980 to 1981
+ *   Notice the harder upgrade was 2 roms only. 6e,6h.  The others are from a newer set.
+ *
+ * - joyman: Pacman maze hack, but they left the dots as is, the music has been mangled as well.
+ *
+ * - ctrpllrp: Caterpillar is like Piranha in that it was sold as a unique game.  They were hoping no one would notice
+ *   it uses pacman code for it's base.  Unlike Piranha as far as I know they got away with it.
+ *   Differences include new music in the intermissions.
+ *
+ * - mspacatk: This is the alternate maze chip. The mazes are new but the fruit paths are not changed, causing fruit
+ *   to move through walls.  There are at least two different hacks of this chip to fix it.
+ *
+ * - mspacpls: This romset is hacked.  mspacatk.2 is more commonly known as the "cheat chip" and is used on bootleg
+ *   ms pacs  in place of boot2. It was created circa 1997 by Doc Cutlip and allows turbo speed and invulnerability.
+ *   mspacatk.5 and .6 contain the decoded maze data for ms pac plus.  The actual dump is not available.
+ *   I believe the actual version contains more than just new maze data.
+ *
+ * - pacgal:  This is a common hack found on make trax and other boards.  Mostly they use 4k eproms but Make Trax allows
+ *   4x2k for graphics. Boot5 and 6 are stacked on boot3 and 4, the refresh hack is used for addressing.   Usually
+ *   they swap out the 4a color prom as well.  The bootlegger here was apparently too cheap to burn the prom and kept the
+ *   make trax colors.  Other than that this is an insignificant set.
+ *
+ *   Comparing files boot3 and PACMAN.7FH
+ *   0000069F: 01 03   ;runs on boot only, probably garbage bit
+ *   Comparing files boot4 and PACMAN.7HJ
+ *   00000807-812:  ;Changes "MS PAC-MAN" to "PAC-GAL"
+ *   00000D3E-D4C:  ;Erases  c MIDWAY MFG CO
+ *   00000D97-DA0:  ;Changes MS PAC-MAN  to  PAC-GAL
+ *   Comparing files 5f and 5F PacGal
+ *   000007D5: 00 01 garbage bit in otherwise blank sprite $1f
+ *
+ * - maketrax: All Make Trax boards are Crush Roller boards.  They have Crush Roller screen printed on them covered by
+ *   a Williams sticker.  The roms also have another sticker under the Williams sticker.
+ *
+ * - maketrxb:  This board looked slightly different than the standard make trax.  The usual Red and Yellow jumper wires
+ *   for sync inversion were smaller and white and the stickers were slightly different.
+ *
+ * - Pac and Paint: Even though this seems to be a unique game the marquee shows a paintbush.  The board has standard
+ *   crush roller roms.  It is slightly different from a Make Trax board in that the sync inverter chip is missing and
+ *   there are no jumper wires.
+ *
+ * - jumpshtp: This board was aquired by Pokemame from a former midway employee.  The hardware is identical to normal boards
+ *   except the daughterboard is missing the epoxy potting.  Board was labeled engineering sample. Code differences
+ *   include dips, starting position and cheerleader text.
+ *
+ * - sprglobp: This might be original or someone may have combined the program roms from the glob with roms from super.
+ *   I believe there is a set that uses 1 more program rom than this set.
+ *
+ * - Eyes, Mr. Tnt and Lizard Wizard share some code.
+ *
+ * - Games that share code with Puckman: Ali Baba, Piranha, Caterpiller, Naughty Mouse, Pacman Plus, ms pacman.  From
+ *   galaxian hardware steaking and the pacman bootlegs also.
+ *
+ * - acitya contains a bug with the insurance in blackjack.  It's impossible to collect, so it's likely that acitya is
+ *   earlier than bwcasino.
+ *
+ * Easter eggs:
+ * - Pacman, Ms Pacman, Piranha and similar display "MADE BY NAMCO" sideways in power pellets.  Hold start 1 and 2 and
+ *   toggle the test switch to get to the convergence grid.  4xUp, 4xL, 4xR, 4xD.
+ *
+ * Boards:
+ * - puckman is the same as pacman except they are slotted to break a part and have ribbon cables to connect the halves.
+ *
+ * - All ms pacman boards are pacman boards with an auxillary cpu board installed on a ribbon cable and 5e,5f changed.
+ *
+ * - Pacman Plus, Shoot the Bull, Jumpshot are epoxy potted auxillary cpu boards.  The graphics and
+ *   color proms are changed as well.  They are labeled Authorized Enhancement Kit Bally/Midway.   Jumpshot=B3172
+ *
+ * - The Eyes boards are similar to pacman boards except for the data swapping encryption.  The custom chips are integrated
+ *   into the board and there is no voltage regulator section.  There is an extra rom at row 6 so row 7 is equivilant to
+ *   pacman row 6.  Program roms are 4k but graphics roms have unpopulated areas for optional 2k roms.
+ *
+ * - Piranha and Naughty Mouse use a board known as the GDP-01 bootleg.  It is similar to an eyes board with an extra row
+ *   of eproms in row 6 to enable 2k program roms. Thee GDP-01 does not requiree a SBC, but 5 SBC chips can be left unpopulated
+ *   and a SBC card(GDP-02) can be installed.
+ *
+ * - Make Trax/Crush Roller boards are similar to pacman boards, the chip positions are even mostly the same.  There is no
+ *   voltage regulator section.  Make Trax has sync inverter at 1S, jumper wires run from the edge connector to the
+ *   inverter and back.  Make Trax/CR boards are easily identified because the edge connector is on the long side,
+ *   offset to one side.  Make trax and Eyes pinouts are similar enough to test each other but are not playable.
+ *
+ * - Atlantic City Action, Boardwalk Casino, The Glob, Super Glob, Beastie Feastie, EEEK! all use identical Epos boards
+ *   with different pals.  Street heat, Drakton on Donkey Kong also use this board.  It is a cpu auxillary board.  It is
+ *   not potted but all the chip labels are removed.
+ *
+ * - Porky and 8ball action use the same plug in board for pacman.  It is much larger than most and requires some soldering
+ *   to install.  It includes a new cpu and sound hardware.  Driving force uses a similar board and requires a lot of
+ *   soldering.
+ *
+ * - Lizard Wizard is a potted auxillary cpu board.
+ *
+ * - Big Bucks is an auxillary cpu board.
+ *
+ * - MTV Trivia is an auxillary cpu board.
+ *
+ * - Truco Clemente runs on a pac bootleg with a handwired cpu/graphics auxillary board.  This supports banking of the
+ *   roms and completely bypasses color proms and video output section of pacman.
+ *
+ * - Vanvanb was found on a low quality board assumed to be a bootleg of an original.  The 2 sound chips were on a
+ *   daughterboard that plugged into a 40 pin socket. Physically it is very different from pacman, although the fact that
+ *   it uses the same falcon pinout as every other pac boot is a little suspicious.
+ *
+ * - Ponpoko uses it's own board.
+ */
 
 #include "driver.h"
 #include "pacman.h"
@@ -336,12 +322,6 @@ Boards:
 #include "sound/sn76496.h"
 
 static UINT8 *decrypted_opcodes;
-
-/*************************************
- *
- *  Machine init
- *
- *************************************/
 
 MACHINE_RESET( mschamp )
 {
@@ -391,12 +371,6 @@ static DRIVER_INIT( mspactwin )
 		memory_set_bank(3, 1);
 }
 
-/*************************************
- *
- *  Interrupts
- *
- *************************************/
-
 static WRITE8_HANDLER( pacman_interrupt_vector_w )
 {
 	cpunum_set_input_line_vector(0, 0, data);
@@ -429,62 +403,60 @@ static INTERRUPT_GEN( mspactwin_interrupt )
 	irq0_line_hold();
 }
 
-/*
-   The piranha board has a sync bus controler card similar to Midway's pacman. It
-   stores the LSB of the interupt vector using port 00 but it alters the byte to prevent
-   it from running on normal pacman hardware and vice versa. I wrote a program to print
-   out the even numbers and the vectors they convert to.  Thanks to Dave France for
-   burning the roms.  The numbers that didn't print here convert to odd numbers.  It's
-   slightly possible some numbers listed converted to odd numbers and coincidentally
-   printed a valid even number.  Since it only uses 2 vectors($fa,$fc) I didn't complete
-   the table or attempt to find the algorythm.
-
-   David Widel
-   Pacman@mailblocks.com
-  out vec  out vec  out vec  out vec
-  c0 44    80 04    40 44    00 04
-  c2 40    82 00    42 C4    02 84
-  c4 C4    84 84    44 C4    04 00
-  c6 40    86 00
-  c8 4C    88 0C    48 4C    08 0C
-  ca 48    8A 08    4A CC    0A 8C
-  cc CC    8C 8C    4C 48    0C 08
-  ce 48    8E 08
-  d0 54    90 14    50 54    10 14
-  d2 50    92 10    52 D4    12 94
-  d4 D4    94 94    54 50    14 10
-  d6 50    96 10
-  d8 5C    98 1C    58 5C    18 1C
-  da 58    9A 18    5A DC    1A 9C
-  dc DC    9C 9C    5C 58    1C 18
-  de 58    9E 18
-  e0 64    a0 24    60 64    20 24
-  e2 60    a2 20    62 E4    22 A4
-  e4 E4    a4 A4    64 60    24 20
-  e6 60    a6 20
-  e8 6C    a8 2C    68 6C    28 2C
-  ea 68    aA 28    6A EC    2A AC
-  ec EC    aC AC    6C 68    2C 28
-  ee 68    aE 28
-  f0 74    b0 34    70 74    30 34
-  f2 70    b2 30    72 F4    32 84
-  f4 F4    b4 B4    74 70    34 30
-  f6 70    b6 30
-  f8 7C    b8 3C    78 7C    38 3C
-  fa 78    bA 38    7A FC    3A BC
-  fc FC    bC BC    7C 78    3C 38
-  fe 78    bE 38
-
-
-Naughty Mouse uses the same board as Piranha with a different pal to encrypt the vectors.
-Incidentally we don't know the actual name of this game.  Other than the word naughty at
-the top of the playfield there's no name.
-
-I haven't examined the code thoroughly but what I
-did look at(sprite buffer), was copied from Pacman.  The addresses for the variables seem
-to be the same as well.
-*/
-
+/**
+ *    The piranha board has a sync bus controler card similar to Midway's pacman. It
+ *    stores the LSB of the interupt vector using port 00 but it alters the byte to prevent
+ *    it from running on normal pacman hardware and vice versa. I wrote a program to print
+ *    out the even numbers and the vectors they convert to.  Thanks to Dave France for
+ *    burning the roms.  The numbers that didn't print here convert to odd numbers.  It's
+ *    slightly possible some numbers listed converted to odd numbers and coincidentally
+ *    printed a valid even number.  Since it only uses 2 vectors($fa,$fc) I didn't complete
+ *    the table or attempt to find the algorythm.
+ *
+ *    David Widel
+ *    Pacman@mailblocks.com
+ *   out vec  out vec  out vec  out vec
+ *   c0 44    80 04    40 44    00 04
+ *   c2 40    82 00    42 C4    02 84
+ *   c4 C4    84 84    44 C4    04 00
+ *   c6 40    86 00
+ *   c8 4C    88 0C    48 4C    08 0C
+ *   ca 48    8A 08    4A CC    0A 8C
+ *   cc CC    8C 8C    4C 48    0C 08
+ *   ce 48    8E 08
+ *   d0 54    90 14    50 54    10 14
+ *   d2 50    92 10    52 D4    12 94
+ *   d4 D4    94 94    54 50    14 10
+ *   d6 50    96 10
+ *   d8 5C    98 1C    58 5C    18 1C
+ *   da 58    9A 18    5A DC    1A 9C
+ *   dc DC    9C 9C    5C 58    1C 18
+ *   de 58    9E 18
+ *   e0 64    a0 24    60 64    20 24
+ *   e2 60    a2 20    62 E4    22 A4
+ *   e4 E4    a4 A4    64 60    24 20
+ *   e6 60    a6 20
+ *   e8 6C    a8 2C    68 6C    28 2C
+ *   ea 68    aA 28    6A EC    2A AC
+ *   ec EC    aC AC    6C 68    2C 28
+ *   ee 68    aE 28
+ *   f0 74    b0 34    70 74    30 34
+ *   f2 70    b2 30    72 F4    32 84
+ *   f4 F4    b4 B4    74 70    34 30
+ *   f6 70    b6 30
+ *   f8 7C    b8 3C    78 7C    38 3C
+ *   fa 78    bA 38    7A FC    3A BC
+ *   fc FC    bC BC    7C 78    3C 38
+ *   fe 78    bE 38
+ *
+ * Naughty Mouse uses the same board as Piranha with a different pal to encrypt the vectors.
+ * Incidentally we don't know the actual name of this game.  Other than the word naughty at
+ * the top of the playfield there's no name.
+ *
+ * I haven't examined the code thoroughly but what I
+ * did look at(sprite buffer), was copied from Pacman.  The addresses for the variables seem
+ * to be the same as well.
+ */
 static WRITE8_HANDLER( piranha_interrupt_vector_w)
 {
 	if (data==0xfa) data=0x78;
@@ -501,12 +473,6 @@ static WRITE8_HANDLER( nmouse_interrupt_vector_w)
 	cpunum_set_input_line_vector( 0, 0, data );
 }
 
-
-/*************************************
- *
- *  LEDs/coin counters
- *
- *************************************/
 
 static WRITE8_HANDLER( pacman_leds_w )
 {
@@ -527,16 +493,12 @@ static WRITE8_HANDLER( pacman_coin_lockout_global_w )
 
 
 
-/*************************************
- *
- *  Ali Baba sound
- *
- *************************************/
-
 static WRITE8_HANDLER( alibaba_sound_w )
 {
-	/* since the sound region in Ali Baba is not contiguous, translate the
-       offset into the 0-0x1f range */
+	/*
+	 * since the sound region in Ali Baba is not contiguous, translate the
+	 * offset into the 0-0x1f range
+	 */
  	if (offset < 0x10)
 		pacman_sound_w(offset, data);
 	else if (offset < 0x20)
@@ -548,8 +510,10 @@ static WRITE8_HANDLER( alibaba_sound_w )
 
 static READ8_HANDLER( alibaba_mystery_1_r )
 {
-	/* The return value determines what the mystery item is.  Each bit corresponds
-       to a question mark */
+	/*
+	 * The return value determines what the mystery item is.  Each bit corresponds
+	 * to a question mark
+	 */
 	return mame_rand() & 0x0f;
 }
 
@@ -604,12 +568,6 @@ static DRIVER_INIT( alibaba )
 	state_save_register_item("alibaba", 0, alibaba_mystery_prescaler);
 }
 
-
-/*************************************
- *
- *  Make Trax input handlers
- *
- *************************************/
 
 static READ8_HANDLER( maketrax_special_port2_r )
 {
@@ -696,23 +654,11 @@ static READ8_HANDLER( korosuke_special_port3_r )
 	}
 }
 
-/*************************************
- *
- *  Zola kludge
- *
- *************************************/
-
 static READ8_HANDLER( mschamp_kludge_r )
 {
 	static UINT8 counter;
 	return counter++;
 }
-
-/************************************
- *
- *  Big Bucks questions roms handlers
- *
- ************************************/
 
 static int bigbucks_bank = 0;
 
@@ -731,12 +677,6 @@ static READ8_HANDLER( bigbucks_question_r )
 
 	return ret;
 }
-
-/************************************
- *
- *  S2650 cpu based games
- *
- ************************************/
 
 static INTERRUPT_GEN( s2650_interrupt )
 {
@@ -779,13 +719,11 @@ static READ8_HANDLER( porky_port1_r )
 }
 
 
-/************************************
- *
- *  Rock-N-Roll Trivia (Part 2)
- *  questions roms and protection
- *  handlers
- *
- ************************************/
+/*
+ * Rock-N-Roll Trivia (Part 2)
+ * questions roms and protection
+ * handlers
+ */
 
 static UINT8 *rocktrv2_prot_data, rocktrv2_question_bank = 0;
 
@@ -829,20 +767,16 @@ static READ8_HANDLER( rocktrv2_question_r )
 
 static READ8_HANDLER( pacman_read_nop )
 {
-	// Return value of reading the bus with no devices enabled.
-	// This seems to be common but more tests are needed. Ms Pacman reads bytes in sequence
-	// until it hits a 0 for a delimiter, including empty areas.  It writes to "random"
-	// addresses each time. This causes the maze to invert sometimes.  See code at $95c3 where
-	// level($4e13)=134. DW
+	/*
+	 * Return value of reading the bus with no devices enabled.
+	 * This seems to be common but more tests are needed. Ms Pacman reads bytes in sequence
+	 * until it hits a 0 for a delimiter, including empty areas.  It writes to "random"
+	 * addresses each time. This causes the maze to invert sometimes.  See code at $95c3 where
+	 * level($4e13)=134. DW
+	 */
 	return 0xff;
 }
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static UINT8 clubpacm_select[2];
 static UINT8 clubpacm_latch;
@@ -896,7 +830,7 @@ static MACHINE_RESET( porky )
 }
 
 static ADDRESS_MAP_START( pacman_map, ADDRESS_SPACE_PROGRAM, 8 )
-	//A lot of games don't have an a15 at the cpu.  Generally only games with a cpu daughter board can access the full 32k of romspace.
+	/* A lot of games don't have an a15 at the cpu.  Generally only games with a cpu daughter board can access the full 32k of romspace. */
 	AM_RANGE(0x0000, 0x3fff) AM_MIRROR(0x8000) AM_ROM
 	AM_RANGE(0x4000, 0x43ff) AM_MIRROR(0xa000) AM_READWRITE(MRA8_RAM,pacman_videoram_w) AM_BASE(&videoram) AM_SIZE(&videoram_size)
 	AM_RANGE(0x4400, 0x47ff) AM_MIRROR(0xa000) AM_READWRITE(MRA8_RAM,pacman_colorram_w) AM_BASE(&colorram)
@@ -907,8 +841,8 @@ static ADDRESS_MAP_START( pacman_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x5001, 0x5001) AM_MIRROR(0xaf38) AM_WRITE(pacman_sound_enable_w)
 	AM_RANGE(0x5002, 0x5002) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0x5003, 0x5003) AM_MIRROR(0xaf38) AM_WRITE(pacman_flipscreen_w)
-	AM_RANGE(0x5004, 0x5005) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) // AM_WRITE(pacman_leds_w)
-	AM_RANGE(0x5006, 0x5006) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) // AM_WRITE(pacman_coin_lockout_global_w)
+	AM_RANGE(0x5004, 0x5005) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) /* AM_WRITE(pacman_leds_w) */
+	AM_RANGE(0x5006, 0x5006) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) /* AM_WRITE(pacman_coin_lockout_global_w) */
 	AM_RANGE(0x5007, 0x5007) AM_MIRROR(0xaf38) AM_WRITE(pacman_coin_counter_w)
 	AM_RANGE(0x5040, 0x505f) AM_MIRROR(0xaf00) AM_WRITE(pacman_sound_w) AM_BASE(&pacman_soundregs)
 	AM_RANGE(0x5060, 0x506f) AM_MIRROR(0xaf00) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram_2)
@@ -1021,8 +955,10 @@ static ADDRESS_MAP_START( porky_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4000, 0x4fff) AM_ROMBANK(3)
 	AM_RANGE(0x6000, 0x6fff) AM_ROMBANK(4)
 ADDRESS_MAP_END
-// The Pacman code uses $5004 and $5005 for LED's and $5007 for coin lockout.  This hardware does not
-// exist on any Pacman or Puckman board I have seen.  DW
+/*
+ * The Pacman code uses $5004 and $5005 for LED's and $5007 for coin lockout.  This hardware does not
+ * exist on any Pacman or Puckman board I have seen.  DW
+ */
 
 
 static ADDRESS_MAP_START( mspacman_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -1036,8 +972,8 @@ static ADDRESS_MAP_START( mspacman_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x5001, 0x5001) AM_MIRROR(0xaf38) AM_WRITE(pacman_sound_enable_w)
 	AM_RANGE(0x5002, 0x5002) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0x5003, 0x5003) AM_MIRROR(0xaf38) AM_WRITE(pacman_flipscreen_w)
-	AM_RANGE(0x5004, 0x5005) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) // AM_WRITE(pacman_leds_w)
-	AM_RANGE(0x5006, 0x5006) AM_MIRROR(0xaf38) AM_WRITE(mspacman_activate_rom) /* Not actually, just handy */ // AM_WRITE(pacman_coin_lockout_global_w)
+	AM_RANGE(0x5004, 0x5005) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) /* AM_WRITE(pacman_leds_w) */
+	AM_RANGE(0x5006, 0x5006) AM_MIRROR(0xaf38) AM_WRITE(mspacman_activate_rom) /* Not actually, just handy */ /* AM_WRITE(pacman_coin_lockout_global_w) */
 	AM_RANGE(0x5007, 0x5007) AM_MIRROR(0xaf38) AM_WRITE(pacman_coin_counter_w)
 	AM_RANGE(0x5040, 0x505f) AM_MIRROR(0xaf00) AM_WRITE(pacman_sound_w) AM_BASE(&pacman_soundregs)
 	AM_RANGE(0x5060, 0x506f) AM_MIRROR(0xaf00) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram_2)
@@ -1103,8 +1039,8 @@ static ADDRESS_MAP_START( woodpek_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x5001, 0x5001) AM_MIRROR(0xaf38) AM_WRITE(pacman_sound_enable_w)
 	AM_RANGE(0x5002, 0x5002) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0x5003, 0x5003) AM_MIRROR(0xaf38) AM_WRITE(pacman_flipscreen_w)
-	AM_RANGE(0x5004, 0x5005) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) // AM_WRITE(pacman_leds_w)
-	AM_RANGE(0x5006, 0x5006) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) // AM_WRITE(pacman_coin_lockout_global_w)
+	AM_RANGE(0x5004, 0x5005) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) /* AM_WRITE(pacman_leds_w) */
+	AM_RANGE(0x5006, 0x5006) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) /* AM_WRITE(pacman_coin_lockout_global_w) */
 	AM_RANGE(0x5007, 0x5007) AM_MIRROR(0xaf38) AM_WRITE(pacman_coin_counter_w)
 	AM_RANGE(0x5040, 0x505f) AM_MIRROR(0xaf00) AM_WRITE(pacman_sound_w) AM_BASE(&pacman_soundregs)
 	AM_RANGE(0x5060, 0x506f) AM_MIRROR(0xaf00) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram_2)
@@ -1158,13 +1094,13 @@ static ADDRESS_MAP_START( dremshpr_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4800, 0x4fef) AM_MIRROR(0xa000) AM_RAM
 	AM_RANGE(0x4ff0, 0x4fff) AM_MIRROR(0xa000) AM_RAM AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x5000, 0x5000) AM_MIRROR(0xaf38) AM_WRITE(interrupt_enable_w)
-//  AM_RANGE(0x5001, 0x5001) AM_MIRROR(0xaf38) AM_WRITE(pacman_sound_enable_w)
+/* AM_RANGE(0x5001, 0x5001) AM_MIRROR(0xaf38) AM_WRITE(pacman_sound_enable_w) */
 	AM_RANGE(0x5002, 0x5002) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) /* unknown */
 	AM_RANGE(0x5003, 0x5003) AM_MIRROR(0xaf38) AM_WRITE(pacman_flipscreen_w)
-	AM_RANGE(0x5004, 0x5005) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) // AM_WRITE(pacman_leds_w)
-	AM_RANGE(0x5006, 0x5006) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) // AM_WRITE(pacman_coin_lockout_global_w)
+	AM_RANGE(0x5004, 0x5005) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) /* AM_WRITE(pacman_leds_w) */
+	AM_RANGE(0x5006, 0x5006) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) /* AM_WRITE(pacman_coin_lockout_global_w) */
 	AM_RANGE(0x5007, 0x5007) AM_MIRROR(0xaf38) AM_WRITE(pacman_coin_counter_w)
-//  AM_RANGE(0x5040, 0x505f) AM_MIRROR(0xaf00) AM_WRITE(pacman_sound_w) AM_BASE(&pacman_soundregs)
+/* AM_RANGE(0x5040, 0x505f) AM_MIRROR(0xaf00) AM_WRITE(pacman_sound_w) AM_BASE(&pacman_soundregs) */
 	AM_RANGE(0x5060, 0x506f) AM_MIRROR(0xaf00) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram_2)
 	AM_RANGE(0x5070, 0x507f) AM_MIRROR(0xaf00) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0x5080, 0x5080) AM_MIRROR(0xaf3f) AM_WRITE(MWA8_NOP)
@@ -1188,8 +1124,8 @@ static ADDRESS_MAP_START( epos_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x5001, 0x5001) AM_MIRROR(0xaf38) AM_WRITE(pacman_sound_enable_w)
 	AM_RANGE(0x5002, 0x5002) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0x5003, 0x5003) AM_MIRROR(0xaf38) AM_WRITE(pacman_flipscreen_w)
-	AM_RANGE(0x5004, 0x5005) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) // AM_WRITE(pacman_leds_w)
-	AM_RANGE(0x5006, 0x5006) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) // AM_WRITE(pacman_coin_lockout_global_w)
+	AM_RANGE(0x5004, 0x5005) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) /* AM_WRITE(pacman_leds_w) */
+	AM_RANGE(0x5006, 0x5006) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) /* AM_WRITE(pacman_coin_lockout_global_w) */
 	AM_RANGE(0x5007, 0x5007) AM_MIRROR(0xaf38) AM_WRITE(pacman_coin_counter_w)
 	AM_RANGE(0x5040, 0x505f) AM_MIRROR(0xaf00) AM_WRITE(pacman_sound_w) AM_BASE(&pacman_soundregs)
 	AM_RANGE(0x5060, 0x506f) AM_MIRROR(0xaf00) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram_2)
@@ -1322,8 +1258,8 @@ static ADDRESS_MAP_START( mschamp_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x5001, 0x5001) AM_MIRROR(0xaf38) AM_WRITE(pacman_sound_enable_w)
 	AM_RANGE(0x5002, 0x5002) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0x5003, 0x5003) AM_MIRROR(0xaf38) AM_WRITE(pacman_flipscreen_w)
-	AM_RANGE(0x5004, 0x5005) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) // AM_WRITE(pacman_leds_w)
-	AM_RANGE(0x5006, 0x5006) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) // AM_WRITE(pacman_coin_lockout_global_w)
+	AM_RANGE(0x5004, 0x5005) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) /* AM_WRITE(pacman_leds_w) */
+	AM_RANGE(0x5006, 0x5006) AM_MIRROR(0xaf38) AM_WRITE(MWA8_NOP) /* AM_WRITE(pacman_coin_lockout_global_w) */
 	AM_RANGE(0x5007, 0x5007) AM_MIRROR(0xaf38) AM_WRITE(pacman_coin_counter_w)
 	AM_RANGE(0x5040, 0x505f) AM_MIRROR(0xaf00) AM_WRITE(pacman_sound_w) AM_BASE(&pacman_soundregs)
 	AM_RANGE(0x5060, 0x506f) AM_MIRROR(0xaf00) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram_2)
@@ -1337,12 +1273,6 @@ static ADDRESS_MAP_START( mschamp_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0xbfff) AM_READWRITE(MRA8_BANK2,MWA8_ROM)
 ADDRESS_MAP_END
 
-
-/*************************************
- *
- *  Main CPU port handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
@@ -1412,12 +1342,6 @@ static ADDRESS_MAP_START( s2650games_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(S2650_DATA_PORT, S2650_DATA_PORT) AM_WRITE(SN76496_0_w)
 ADDRESS_MAP_END
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( clubpacm )
 	PORT_START_TAG("IN0")
@@ -1696,7 +1620,7 @@ INPUT_PORTS_START( mspactwin )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_4WAY
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_4WAY
 	PORT_BIT( 0x0f, IP_ACTIVE_LOW, IPT_SPECIAL )
-	PORT_DIPNAME( 0x10, 0x10, "Speed" ) //Jama
+	PORT_DIPNAME( 0x10, 0x10, "Speed" ) /* Jama */
 	PORT_DIPSETTING(    0x10, "Slow" )
 	PORT_DIPSETTING(    0x00, "Fast" )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -1808,8 +1732,10 @@ INPUT_PORTS_START( pacman0 )
 	PORT_DIPSETTING(    0x00, DEF_STR( Alternate ) )
 INPUT_PORTS_END
 
-/* Same as 'pacman0', with Button 1 also firing like 1P Start. Two bits with the same
-   mask cannot be added with PORT_MODIFY, because each new bit deletes the matching ones */
+/*
+ * Same as 'pacman0', with Button 1 also firing like 1P Start. Two bits with the same
+ * mask cannot be added with PORT_MODIFY, because each new bit deletes the matching ones
+ */
 INPUT_PORTS_START( ghohunt )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY
@@ -1977,7 +1903,7 @@ INPUT_PORTS_START( crush4 )
 	PORT_INCLUDE( maketrax )
 
 	PORT_START_TAG("GAME")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SPECIAL ) // always select 2nd part of code
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SPECIAL ) /* always select 2nd part of code */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( korosuke )
@@ -2675,7 +2601,7 @@ INPUT_PORTS_START( jumpshot )
 
 	PORT_START_TAG("DSW 1")
 	PORT_DIPNAME( 0x03, 0x01, "Time"  )
-//  PORT_DIPSETTING(    0x00,  "2 Minutes"  )
+/* PORT_DIPSETTING(    0x00,  "2 Minutes"  ) */
 	PORT_DIPSETTING(    0x02,  "2 Minutes" )
 	PORT_DIPSETTING(    0x03,  "3 Minutes" )
 	PORT_DIPSETTING(    0x01,  "4 Minutes"  )
@@ -2730,7 +2656,7 @@ INPUT_PORTS_START( jumpshtp )
 
 	PORT_START_TAG("DSW 1")
 	PORT_DIPNAME( 0x03, 0x01, "Time Limit"  )
-//  PORT_DIPSETTING(    0x00,  "Short"  )
+/* PORT_DIPSETTING(    0x00,  "Short"  ) */
 	PORT_DIPSETTING(    0x02,  "Short" )
 	PORT_DIPSETTING(    0x03,  "Average" )
 	PORT_DIPSETTING(    0x01,  "Above Average"   )
@@ -2799,11 +2725,13 @@ INPUT_PORTS_START( shootbul )
 	PORT_BIT( 0xff, IP_ACTIVE_HIGH, IPT_UNUSED )
 INPUT_PORTS_END
 
-/* New Atlantic City Action / Board Walk Casino Inputs
-   Annoyingly enough, you can't get into service mode on bwcasino if the
-   cocktail mode is set. To test player 2's inputs, select Upright Mode on
-   the dipswitches, and enter test mode. Now select cocktail mode and you
-   can test everything. Wierd. */
+/*
+ * New Atlantic City Action / Board Walk Casino Inputs
+ * Annoyingly enough, you can't get into service mode on bwcasino if the
+ * cocktail mode is set. To test player 2's inputs, select Upright Mode on
+ * the dipswitches, and enter test mode. Now select cocktail mode and you
+ * can test everything. Wierd.
+ */
 
 INPUT_PORTS_START( bwcasino )
 	PORT_START_TAG("IN0")
@@ -2863,10 +2791,12 @@ INPUT_PORTS_START( bwcasino )
 	PORT_BIT( 0xff, IP_ACTIVE_HIGH, IPT_UNUSED )
 INPUT_PORTS_END
 
-/* ATLANTIC CITY ACTION (acitya)
-   Unlike "Boardwalk Casino", "Atlantic City Action" does not appear to
-   have a cocktail mode, and uses service button connected differently to
-   "Boardwalk" */
+/*
+ * ATLANTIC CITY ACTION (acitya)
+ * Unlike "Boardwalk Casino", "Atlantic City Action" does not appear to
+ * have a cocktail mode, and uses service button connected differently to
+ * "Boardwalk"
+ */
 
 INPUT_PORTS_START( acitya )
 	PORT_START_TAG("IN0")
@@ -3306,12 +3236,6 @@ INPUT_PORTS_START( rocktrv2 )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/*************************************
- *
- *  Graphics layouts
- *
- *************************************/
-
 static const gfx_layout tilelayout =
 {
 	8,8,	/* 8*8 characters */
@@ -3405,12 +3329,6 @@ static const gfx_decode crush4_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static struct namco_interface namco_interface =
 {
 	3,			/* number of voices */
@@ -3418,12 +3336,6 @@ static struct namco_interface namco_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( pacman )
 
@@ -3721,12 +3633,6 @@ static MACHINE_DRIVER_START( crush4 )
 
 	MDRV_GFXDECODE(crush4_gfxdecodeinfo)
 MACHINE_DRIVER_END
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( puckman )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -4680,19 +4586,20 @@ ROM_START( eyes2 )
 	ROM_LOAD( "82s126.3m",    0x0100, 0x0100, CRC(77245b66) SHA1(0c4d0bee858b97632411c440bea6948a74759746) )	/* timing - not used */
 ROM_END
 
-/* It's just a decrypted version of Eyes with the copyright changes...
- roms marked with a comment were in the set but we're not using them
-
- This is only supported because it's by Zaccaria, a known manufacturer of original games
+/*
+ * It's just a decrypted version of Eyes with the copyright changes...
+ * roms marked with a comment were in the set but we're not using them
+ *
+ * This is only supported because it's by Zaccaria, a known manufacturer of original games
  */
 ROM_START( eyeszac )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
-/**/ROM_LOAD( "11.bin",          0x0000, 0x0800, CRC(69c1602a) SHA1(47b0935406b7ee2f414de58da1d4e81c6277a0c2) ) // "no diagnostics, bad custom??" (unused)
+/**/ROM_LOAD( "11.bin",          0x0000, 0x0800, CRC(69c1602a) SHA1(47b0935406b7ee2f414de58da1d4e81c6277a0c2) ) /* "no diagnostics, bad custom??" (unused) */
 	ROM_LOAD( "1.bin",           0x0000, 0x0800, CRC(a4a9d7a0) SHA1(f0b807d2fa347e50df52971aa7539a88f342bad6) )
 	ROM_LOAD( "5.bin",           0x0800, 0x0800, CRC(c32b3f73) SHA1(80d2e987f0318b984e5c7c4d0b5faa262eebeca4) )
 	ROM_LOAD( "2.bin",           0x1000, 0x0800, CRC(195b9473) SHA1(62eb16af38cc9004787dc55433ed3db11af44a4b) )
 	ROM_LOAD( "6.bin",           0x1800, 0x0800, CRC(292886cb) SHA1(e77c3724c7cd8cd95014194ba4bb2f7e04afb0dd) )
-//  ROM_LOAD( "33.bin",          0x2000, 0x0800, CRC(df983e1d) SHA1(7c06fc69b7d0424f7b9348649d5587ff4d6dfc2d) ) // alt rom with copyright removed (unused)
+/* ROM_LOAD( "33.bin",          0x2000, 0x0800, CRC(df983e1d) SHA1(7c06fc69b7d0424f7b9348649d5587ff4d6dfc2d) ) // alt rom with copyright removed (unused) */
 	ROM_LOAD( "3.bin",           0x2000, 0x0800, CRC(ff94b015) SHA1(6d8f43db3c98cadb35f70e3bff788e653dc132cd) )
 	ROM_LOAD( "7.bin",           0x2800, 0x0800, CRC(9271c58c) SHA1(e6b8f1807c5852ae4e822d80719a4e8f8b036c31) )
 	ROM_LOAD( "4.bin",           0x3000, 0x0800, CRC(965cf32b) SHA1(68cc573a24c74f2ab417d0330fc9523e77fda961) )
@@ -4777,8 +4684,10 @@ ROM_START( eggor )
 	ROM_LOAD( "12.bin",       0x1800, 0x0800, CRC(2e930602) SHA1(4012ec0cc542061b27b9b508bedde3f2ffc11838) )
 
 	ROM_REGION( 0x0120, REGION_PROMS, 0 )
-	/* the board was stripped of its proms, these are the standard ones from Pacman, they look reasonable
-       but without another board its impossible to say if they are actually good */
+	/*
+	 * the board was stripped of its proms, these are the standard ones from Pacman, they look reasonable
+	 * but without another board its impossible to say if they are actually good
+	 */
 	ROM_LOAD( "82s123.7f",    0x0000, 0x0020, BAD_DUMP CRC(2fc650bd) SHA1(8d0268dee78e47c712202b0ec4f1f51109b1f2a5) )
 	ROM_LOAD( "82s126.4a",    0x0020, 0x0100, BAD_DUMP CRC(3eb3a8e4) SHA1(19097b5f60d1030f8b82d9f1d3a241f93e5c75d6) )
 
@@ -4829,7 +4738,7 @@ ROM_START( theglobp )
 ROM_END
 
 
-//Program roms same as the globp
+/* Program roms same as the globp */
 ROM_START( sprglobp )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "glob.u2",      0x0000, 0x2000, CRC(829d0bea) SHA1(89f52b459a03fb40b9bbd97ac8a292f7ead6faba) )
@@ -4848,8 +4757,10 @@ ROM_START( sprglobp )
 	ROM_LOAD( "82s126.3m"  ,  0x0100, 0x0100, CRC(77245b66) SHA1(0c4d0bee858b97632411c440bea6948a74759746) )	/* timing - not used */
 ROM_END
 
-/* This set is from a modified Pengo board.  Pengo and Pacman are functionally the same.
-   The bad sound is probably correct as the sound data is part of the protection. */
+/*
+ * This set is from a modified Pengo board.  Pengo and Pacman are functionally the same.
+ * The bad sound is probably correct as the sound data is part of the protection.
+ */
 ROM_START( sprglbpg )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "ic8.1",      0x0000, 0x1000, CRC(a2df2073) SHA1(14c55186053b080de06cc3691111ede8b2ead231) )
@@ -5502,12 +5413,6 @@ ROM_START( mspactwin )
 	ROM_LOAD( "82s126.3m",   0x0100, 0x0100, CRC(77245b66) SHA1(0c4d0bee858b97632411c440bea6948a74759746) )
 ROM_END
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static void maketrax_rom_decode(void)
 {
 	UINT8 *decrypted = auto_malloc(0x4000);
@@ -5705,9 +5610,11 @@ static DRIVER_INIT( rocktrv2 )
 	ROM[0x7fee] = 0x6d;
 }
 
-/* The encrpytion is provided by a 74298 sitting on top of the rom at 6f.
-The select line is tied to a2; a0 and a1 of the eprom are are left out of
-socket and run through the 74298.  Clock is tied to system clock.  */
+/**
+ * The encrpytion is provided by a 74298 sitting on top of the rom at 6f.
+ * The select line is tied to a2; a0 and a1 of the eprom are are left out of
+ * socket and run through the 74298.  Clock is tied to system clock.
+ */
 static DRIVER_INIT( mspacmbe )
 {
 	UINT8 temp;
@@ -5861,18 +5768,10 @@ ROM_START( chuckie )
 ROM_END
 
 
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
-
-/*          rom       parent    machine   inp       init */
+/* rom       parent    machine   inp       init */
 
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1980, puckman,  0,        pacman,   pacman,   0,        ROT90,  "Namco", "PuckMan (Japan set 1, Probably Bootleg)", GAME_SUPPORTS_SAVE )
 GAME( 1980, puckmanf, puckman,  pacman,   pacman,   0,        ROT90,  "Namco", "PuckMan (Japan set 1 with speedup hack)", GAME_SUPPORTS_SAVE )
@@ -5952,9 +5851,7 @@ GAME( 1986, rocktrv2, 0,        rocktrv2, rocktrv2, rocktrv2, ROT90,  "Triumph S
 GAME( 1986, bigbucks, 0,        bigbucks, bigbucks, 0,        ROT90,  "Dynasoft Inc.", "Big Bucks", GAME_SUPPORTS_SAVE )
 GAME( 1983, numcrash,0,        numcrash, numcrash, 0,        ROT90,  "Hanshin Goraku / Peni", "Number Crash", 0 )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2012, pactetris, puckman,  pacman,   pacman0,  0,        ROT90,  "Ben Leperchey", "Tetris on Pacman hardware (incomplete)", GAME_SUPPORTS_SAVE | GAME_STANDALONE )
 GAME( 2023, pollen,    puckman,  pacman,   pacman0,  0,        ROT90,  "Arlasoft", "Pollen Angel", GAME_SUPPORTS_SAVE | GAME_STANDALONE )

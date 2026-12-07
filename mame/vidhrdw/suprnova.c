@@ -1,28 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Sylvain Glaize, Paul Priest, Olivier Galibert
-/* Super Kaneko Nova System Vidhrdw */
+/*
+ * Super Kaneko Nova System Vidhrdw
+ */
 
 /*
-TODO:
-Implement double buffering for sprites?
-We have to tell games which buffer to draw to? irrelevant to emulation
-
-Remove all debug keys
-*/
+ * TODO:
+ * Implement double buffering for sprites?
+ * We have to tell games which buffer to draw to? irrelevant to emulation
+ *
+ * Remove all debug keys
+ */
 
 /*
-Done:
-Add global sprite flip
-Tilemap flip flags were reversed
-*/
+ * Done:
+ * Add global sprite flip
+ * Tilemap flip flags were reversed
+ */
 
 #include "driver.h"
 
 extern UINT32 *skns_tilemapA_ram, *skns_tilemapB_ram, *skns_v3slc_ram;
 extern UINT32 *skns_palette_ram, *skns_v3t_ram, *skns_main_ram, *skns_cache_ram;
 extern UINT32 *skns_pal_regs, *skns_v3_regs, *skns_spc_regs;
-extern UINT32 skns_v3t_dirty[0x4000]; // allocate this elsewhere?
-extern UINT32 skns_v3t_4bppdirty[0x8000]; // allocate this elsewhere?
+extern UINT32 skns_v3t_dirty[0x4000]; /* allocate this elsewhere? */
+extern UINT32 skns_v3t_4bppdirty[0x8000]; /* allocate this elsewhere? */
 extern int skns_v3t_somedirty,skns_v3t_4bpp_somedirty;
 
 void skns_palette_update(void);
@@ -65,12 +67,14 @@ void skns_sprite_kludge(int x, int y)
 	sprite_kludge_y = y;
 }
 
-/* Zooming blitter, zoom is by way of both source and destination offsets
-	UINT16 zxs = 0x40-(zx>>10);			\
-	UINT16 zxd = 0x40-((zx>>2) & 0x3f);		\
-	UINT16 zys = 0x40-(zy>>10);			\
-	UINT16 zyd = 0x40-((zy>>2) & 0x3f);		\
- We are working in .6 fixed point if you hadn't guessed */
+/*
+ * Zooming blitter, zoom is by way of both source and destination offsets
+ *    UINT16 zxs = 0x40-(zx>>10);         \
+ *    UINT16 zxd = 0x40-((zx>>2) & 0x3f);     \
+ *    UINT16 zys = 0x40-(zy>>10);         \
+ *    UINT16 zyd = 0x40-((zy>>2) & 0x3f);     \
+ * We are working in .6 fixed point if you hadn't guessed
+ */
 
 #define z_decls(step)				\
 	UINT16 zxs = 0x40-(zx_m>>2);			\
@@ -237,37 +241,39 @@ static void (*blit_z[4])(mame_bitmap *bitmap, const rectangle *cliprect, const U
 
 void skns_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT32 *ram, int ram_size, int gfxregion, UINT32 *regs, int encode_priority)
 {
-	/*- SPR RAM Format -**
-
-      16 bytes per sprite
-
-0x00  --ss --SS  z--- ----  jjjg g-ff  ppcc cccc
-
-      s = y size
-      S = x size
-      j = joint
-      g = group sprite is part of (if groups are enabled)
-      f = flip
-      p = priority
-      c = palette
-
-0x04  ---- -aaa  aaaa aaaa  aaaa aaaa  aaaa aaaa
-
-      a = ROM address of sprite data
-
-0x08  ZZZZ ZZ--  zzzz zz--  xxxx xxxx  xx-- ----
-
-      Z = horizontal zoom table
-      z = horizontal zoom subtable
-      x = x position
-
-0x0C  ZZZZ ZZ--  zzzz zz--  yyyy yyyy  yy-- ----
-
-      Z = vertical zoom table
-      z = vertical zoom subtable
-      x = y position
-
-    **- End of Comments -*/
+	/*
+	 * - SPR RAM Format -**
+	 *
+	 *       16 bytes per sprite
+	 *
+	 * 0x00  --ss --SS  z--- ----  jjjg g-ff  ppcc cccc
+	 *
+	 *       s = y size
+	 *       S = x size
+	 *       j = joint
+	 *       g = group sprite is part of (if groups are enabled)
+	 *       f = flip
+	 *       p = priority
+	 *       c = palette
+	 *
+	 * 0x04  ---- -aaa  aaaa aaaa  aaaa aaaa  aaaa aaaa
+	 *
+	 *       a = ROM address of sprite data
+	 *
+	 * 0x08  ZZZZ ZZ--  zzzz zz--  xxxx xxxx  xx-- ----
+	 *
+	 *       Z = horizontal zoom table
+	 *       z = horizontal zoom subtable
+	 *       x = x position
+	 *
+	 * 0x0C  ZZZZ ZZ--  zzzz zz--  yyyy yyyy  yy-- ----
+	 *
+	 *       Z = vertical zoom table
+	 *       z = vertical zoom subtable
+	 *       x = y position
+	 *
+	 *     **- End of Comments -
+	 */
 
 	/* sprite ram start / end is not really fixed registers change it */
 
@@ -281,7 +287,7 @@ void skns_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT32 *r
 	int sprite_flip;
 	int sprite_x_scroll;
 	int sprite_y_scroll;
-	int disabled = regs[0x04/4] & 0x08; // RWR1
+	int disabled = regs[0x04/4] & 0x08; /* RWR1 */
 	int xsize,ysize, size, xpos=0,ypos=0, pri=0, romoffset, colour=0, xflip,yflip, joint;
 	int sx,sy;
 	int endromoffs=0;
@@ -292,42 +298,40 @@ void skns_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT32 *r
 
 	if (!disabled){
 
-		group_enable    = (regs[0x00/4] & 0x0040) >> 6; // RWR0
+		group_enable    = (regs[0x00/4] & 0x0040) >> 6; /* RWR0 */
 
 		/* Sengekis uses global flip */
-		sprite_flip = (regs[0x04/4] & 0x03); // RWR1
+		sprite_flip = (regs[0x04/4] & 0x03); /* RWR1 */
 
-		sprite_y_scroll = ((regs[0x08/4] & 0x7fc0) >> 6); // RWR2
-		sprite_x_scroll = ((regs[0x10/4] & 0x7fc0) >> 6); // RWR4
-		if (sprite_y_scroll&0x100) sprite_y_scroll -= 0x200; // Signed
-		if (sprite_x_scroll&0x100) sprite_x_scroll -= 0x200; // Signed
+		sprite_y_scroll = ((regs[0x08/4] & 0x7fc0) >> 6); /* RWR2 */
+		sprite_x_scroll = ((regs[0x10/4] & 0x7fc0) >> 6); /* RWR4 */
+		if (sprite_y_scroll&0x100) sprite_y_scroll -= 0x200; /* Signed */
+		if (sprite_x_scroll&0x100) sprite_x_scroll -= 0x200; /* Signed */
 
-		group_x_offset[0] = (regs[0x18/4] & 0xffc0) >> 6; // RWR6
-		group_y_offset[0] = (regs[0x1c/4] & 0xffc0) >> 6; // RWR7
-		if (group_x_offset[0]&0x200) group_x_offset[0] -= 0x400; // Signed
-		if (group_y_offset[0]&0x200) group_y_offset[0] -= 0x400; // Signed
+		group_x_offset[0] = (regs[0x18/4] & 0xffc0) >> 6; /* RWR6 */
+		group_y_offset[0] = (regs[0x1c/4] & 0xffc0) >> 6; /* RWR7 */
+		if (group_x_offset[0]&0x200) group_x_offset[0] -= 0x400; /* Signed */
+		if (group_y_offset[0]&0x200) group_y_offset[0] -= 0x400; /* Signed */
 
-		group_x_offset[1] = (regs[0x20/4] & 0xffc0) >> 6; // RWR8
-		group_y_offset[1] = (regs[0x24/4] & 0xffc0) >> 6; // RWR9
-		if (group_x_offset[1]&0x200) group_x_offset[1] -= 0x400; // Signed
-		if (group_y_offset[1]&0x200) group_y_offset[1] -= 0x400; // Signed
+		group_x_offset[1] = (regs[0x20/4] & 0xffc0) >> 6; /* RWR8 */
+		group_y_offset[1] = (regs[0x24/4] & 0xffc0) >> 6; /* RWR9 */
+		if (group_x_offset[1]&0x200) group_x_offset[1] -= 0x400; /* Signed */
+		if (group_y_offset[1]&0x200) group_y_offset[1] -= 0x400; /* Signed */
 
-		group_x_offset[2] = (regs[0x28/4] & 0xffc0) >> 6; // RWR10
-		group_y_offset[2] = (regs[0x2c/4] & 0xffc0) >> 6; // RWR11
-		if (group_x_offset[2]&0x200) group_x_offset[2] -= 0x400; // Signed
-		if (group_y_offset[2]&0x200) group_y_offset[2] -= 0x400; // Signed
+		group_x_offset[2] = (regs[0x28/4] & 0xffc0) >> 6; /* RWR10 */
+		group_y_offset[2] = (regs[0x2c/4] & 0xffc0) >> 6; /* RWR11 */
+		if (group_x_offset[2]&0x200) group_x_offset[2] -= 0x400; /* Signed */
+		if (group_y_offset[2]&0x200) group_y_offset[2] -= 0x400; /* Signed */
 
-		group_x_offset[3] = (regs[0x30/4] & 0xffc0) >> 6; // RWR12
-		group_y_offset[3] = (regs[0x34/4] & 0xffc0) >> 6; // RWR13
-		if (group_x_offset[3]&0x200) group_x_offset[3] -= 0x400; // Signed
-		if (group_y_offset[3]&0x200) group_y_offset[3] -= 0x400; // Signed
+		group_x_offset[3] = (regs[0x30/4] & 0xffc0) >> 6; /* RWR12 */
+		group_y_offset[3] = (regs[0x34/4] & 0xffc0) >> 6; /* RWR13 */
+		if (group_x_offset[3]&0x200) group_x_offset[3] -= 0x400; /* Signed */
+		if (group_y_offset[3]&0x200) group_y_offset[3] -= 0x400; /* Signed */
 
-
-		// Tilemap Pri/enables
-	//  ui_popup("A: %x %x B: %x %x", skns_v3_regs[0x10/4]>>3, skns_v3_regs[0x10/4]&7, skns_v3_regs[0x34/4]>>3, skns_v3_regs[0x34/4]&7);
-
-		/* Seems that sprites are consistently off by a fixed no. of pixels in different games
-           (Patterns emerge through Manufacturer/Date/Orientation) */
+		/*
+		 * Seems that sprites are consistently off by a fixed no. of pixels in different games
+		 * (Patterns emerge through Manufacturer/Date/Orientation)
+		 */
 		sprite_x_scroll += sprite_kludge_x;
 		sprite_y_scroll += sprite_kludge_y;
 
@@ -354,23 +358,25 @@ void skns_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT32 *r
 				xpos =  (source[2] & 0x0000ffc0) >> 6;
 				ypos =  (source[3] & 0x0000ffc0) >> 6;
 
-				xpos += sprite_x_scroll; // Global offset
+				xpos += sprite_x_scroll; /* Global offset */
 				ypos += sprite_y_scroll;
 
 				if (group_enable)
 				{
 					group_number = (source[0] & 0x00001800) >> 11;
 
-					/* the group positioning doesn't seem to be working as i'd expect,
-                       if I apply the x position the cursor on galpani4 ends up moving
-                       from the correct position to too far right, also the y offset
-                       seems to cause the position to be off by one in galpans2 even if
-                       it fixes the position in galpani4?
-
-                       even if I take into account the global sprite scroll registers
-                       it isn't right
-
-                       global offset kludged using game specific offset -pjp */
+					/*
+					 * the group positioning doesn't seem to be working as i'd expect,
+					 * if I apply the x position the cursor on galpani4 ends up moving
+					 * from the correct position to too far right, also the y offset
+					 * seems to cause the position to be off by one in galpans2 even if
+					 * it fixes the position in galpani4?
+					 *
+					 * even if I take into account the global sprite scroll registers
+					 * it isn't right
+					 *
+					 * global offset kludged using game specific offset -pjp
+					 */
 
 					xpos += group_x_offset[group_number];
 					ypos += group_y_offset[group_number];
@@ -429,12 +435,14 @@ void skns_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT32 *r
 			{
 
 
-				// sengekis uses this on sprites which are shrinking as they head towards the ground
-				// it's also used on the input test of Gals Panic S2
-				//
-				// it appears to offer a higher precision 'shrink' mode (although I'm not entirely
-				//  convinced this implementation is correct because we simply end up ignoring
-				//  part of the data)
+				/*
+				 * sengekis uses this on sprites which are shrinking as they head towards the ground
+				 * it's also used on the input test of Gals Panic S2
+				 *
+				 * it appears to offer a higher precision 'shrink' mode (although I'm not entirely
+				 *  convinced this implementation is correct because we simply end up ignoring
+				 *  part of the data)
+				 */
 				zoomx_m = 0;
 				zoomx_s = (source[2] >> 24)&0x00fc;
 				zoomy_m = 0;
@@ -448,9 +456,11 @@ void skns_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT32 *r
 
 			endromoffs = skns_rle_decode ( romoffset, size, gfxregion );
 
-			// PriTest
-//          if(!( (keyboard_pressed(KEYCODE_Q)&&(pri==0)) || (keyboard_pressed(KEYCODE_W)&&(pri==1)) || (keyboard_pressed(KEYCODE_E)&&(pri==2)) || (keyboard_pressed(KEYCODE_D)&&(pri==3)) ))
-//          if( !(keyboard_pressed(KEYCODE_Q) && ((source[0] & 0x00800000)>>24)) )
+			/* PriTest */
+/*
+ * if(!( (keyboard_pressed(KEYCODE_Q)&&(pri==0)) || (keyboard_pressed(KEYCODE_W)&&(pri==1)) || (keyboard_pressed(KEYCODE_E)&&(pri==2)) || (keyboard_pressed(KEYCODE_D)&&(pri==3)) ))
+ * if( !(keyboard_pressed(KEYCODE_Q) && ((source[0] & 0x00800000)>>24)) )
+ */
 			{
 				int NewColour = colour*256 | (encode_priority ? pri << 14 : 0);
 
@@ -473,7 +483,7 @@ void skns_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT32 *r
 									{
 										int pix;
 										pix = decodebuffer[xsize*yy+xx];
-										if (pix) plot_pixel( bitmap, sx+xx, sy+yy, pix+ NewColour ); // change later
+										if (pix) plot_pixel( bitmap, sx+xx, sy+yy, pix+ NewColour ); /* change later */
 									}
 								}
 							}
@@ -492,7 +502,7 @@ void skns_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT32 *r
 									{
 										int pix;
 										pix = decodebuffer[xsize*yy+xx];
-										if (pix) plot_pixel( bitmap, sx+xx, sy+(ysize-1-yy), pix+ NewColour ); // change later
+										if (pix) plot_pixel( bitmap, sx+xx, sy+(ysize-1-yy), pix+ NewColour ); /* change later */
 									}
 								}
 							}
@@ -511,7 +521,7 @@ void skns_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT32 *r
 									{
 										int pix;
 										pix = decodebuffer[xsize*yy+xx];
-										if (pix) plot_pixel( bitmap, sx+(xsize-1-xx), sy+yy, pix+ NewColour ); // change later
+										if (pix) plot_pixel( bitmap, sx+(xsize-1-xx), sy+yy, pix+ NewColour ); /* change later */
 									}
 								}
 							}
@@ -531,14 +541,14 @@ void skns_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT32 *r
 									{
 										int pix;
 										pix = decodebuffer[xsize*yy+xx];
-										if (pix) plot_pixel( bitmap, sx+(xsize-1-xx), sy+(ysize-1-yy), pix+ NewColour ); // change later
+										if (pix) plot_pixel( bitmap, sx+(xsize-1-xx), sy+(ysize-1-yy), pix+ NewColour ); /* change later */
 									}
 								}
 							}
 						}
 					}
 				}
-		}//End PriTest
+		} /* End PriTest */
 
 		source+=4;
 		}
@@ -644,18 +654,18 @@ static void supernova_draw_a( mame_bitmap *bitmap, const rectangle *cliprect, in
 	if (enable_a)
 	{
 		startx = skns_v3_regs[0x1c/4];
-			incyy  = skns_v3_regs[0x30/4]; // was xx, changed for sarukani
+			incyy  = skns_v3_regs[0x30/4]; /* was xx, changed for sarukani */
 		incyx  = skns_v3_regs[0x2c/4];
 		starty = skns_v3_regs[0x20/4];
 		incxy  = skns_v3_regs[0x28/4];
-			incxx  = skns_v3_regs[0x24/4]; // was yy, changed for sarukani
+			incxx  = skns_v3_regs[0x24/4]; /* was yy, changed for sarukani */
 
-		if( (incxx == 1<<8) && !incxy & !incyx && (incyy == 1<<8) ) // No Roz, only scroll.
+		if( (incxx == 1<<8) && !incxy & !incyx && (incyy == 1<<8) ) /* No Roz, only scroll. */
 		{
 			int columnscroll_a = (skns_v3_regs[0x0c/4] >> 1) & 0x0001;
 			int offs;
 
-			startx >>= 8; // Lose Floating point
+			startx >>= 8; /* Lose Floating point */
 			starty >>= 8;
 
 			if(columnscroll_a) {
@@ -702,7 +712,7 @@ static void supernova_draw_b( mame_bitmap *bitmap, const rectangle *cliprect, in
 		incxy  = skns_v3_regs[0x4c/4];
 			incxx  = skns_v3_regs[0x48/4];
 
-		if( (incxx == 1<<8) && !incxy & !incyx && (incyy == 1<<8) ) // No Roz, only scroll.
+		if( (incxx == 1<<8) && !incxy & !incyx && (incyy == 1<<8) ) /* No Roz, only scroll. */
 		{
 			int columnscroll_b = (skns_v3_regs[0x0c/4] >> 9) & 0x0001;
 			int offs;
@@ -750,7 +760,6 @@ VIDEO_UPDATE(skns)
 
 	btiles = memory_region (REGION_GFX3);
 
-//  if (!(skns_v3_regs[0x0c/4] & 0x0100)); // if tilemap b is in 8bpp mode
 	{
 		if (skns_v3t_somedirty)
 		{
@@ -776,7 +785,6 @@ VIDEO_UPDATE(skns)
 		}
 	}
 
-//  if (skns_v3_regs[0x0c/4] & 0x0100); // if tilemap b is in 4bpp mode
 	{
 		if (skns_v3t_4bpp_somedirty)
 		{

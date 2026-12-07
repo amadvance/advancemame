@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi, Uki
-/******************************************************************************
-
-    Video Hardware for Video System Mahjong series.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/06/10 -
-    Driver by Uki 2001/12/10 -
-
-******************************************************************************/
+/*
+ * Video Hardware for Video System Mahjong series.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/06/10 -
+ * Driver by Uki 2001/12/10 -
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -25,12 +23,6 @@ static mame_bitmap *ojankoc_tmpbitmap;
 
 WRITE8_HANDLER( ojankoc_videoram_w );
 
-
-/******************************************************************************
-
-    Palette system
-
-******************************************************************************/
 
 PALETTE_INIT( ojankoy )
 {
@@ -133,12 +125,6 @@ WRITE8_HANDLER( ojankoc_palette_w )
 }
 
 
-/******************************************************************************
-
-    Tilemap system
-
-******************************************************************************/
-
 READ8_HANDLER( ojankohs_videoram_r )
 {
 	return ojankohs_videoram[offset];
@@ -218,12 +204,6 @@ INLINE void ojankoy_get_tile_info(int tile_index)
 }
 
 
-/******************************************************************************
-
-    Pixel system
-
-******************************************************************************/
-
 void ojankoc_flipscreen(int data)
 {
 	static int ojankoc_flipscreen_old = 0;
@@ -286,12 +266,9 @@ WRITE8_HANDLER( ojankoc_videoram_w )
 }
 
 
-/******************************************************************************
-
-    Start the video hardware emulation
-
-******************************************************************************/
-
+/**
+ * Start the video hardware emulation
+ */
 VIDEO_START( ojankohs )
 {
 	ojankohs_tilemap = tilemap_create(ojankohs_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 4, 64, 64);
@@ -327,12 +304,6 @@ VIDEO_START( ojankoc )
 	return 0;
 }
 
-
-/******************************************************************************
-
-    Display refresh
-
-******************************************************************************/
 
 VIDEO_UPDATE( ojankohs )
 {

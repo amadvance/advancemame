@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-  Atari Tournament Table driver
-
-  Hardware is identical to the VCS2600 except for an extra 6532 chip.
-
-***************************************************************************/
+/*
+ * Atari Tournament Table driver
+ *
+ * Hardware is identical to the VCS2600 except for an extra 6532 chip.
+ */
 
 #include "driver.h"
 #include "machine/6532riot.h"
@@ -239,5 +237,5 @@ ROM_START( tourtab2 )
 ROM_END
 
 
-GAME( 1978, tourtabl, 0,        tourtabl, tourtabl, NULL, ROT0, "Atari", "Tournament Table (set 1)", GAME_NOT_WORKING ) // control issues
-GAME( 1978, tourtab2, tourtabl, tourtabl, tourtabl, NULL, ROT0, "Atari", "Tournament Table (set 2)", GAME_NOT_WORKING ) // control issues
+GAME( 1978, tourtabl, 0,        tourtabl, tourtabl, NULL, ROT0, "Atari", "Tournament Table (set 1)", GAME_NOT_WORKING ) /* control issues */
+GAME( 1978, tourtab2, tourtabl, tourtabl, tourtabl, NULL, ROT0, "Atari", "Tournament Table (set 2)", GAME_NOT_WORKING ) /* control issues */

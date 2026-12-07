@@ -38,7 +38,7 @@ void gameboy_sound_w(int offset, int data);
 #define HUC1		0x006	/*    ?? ROM,    ?? RAM - Hudson Soft Controller */
 #define HUC3		0x007	/*    ?? ROM,    ?? RAM - Hudson Soft Controller */
 #define MEGADUCK	0x100	/* MEGADUCK style banking, using 0x100 to not    */
-                            /* interfere with possible GBx banking methods   */
+                            /* interfere with possible GBx banking methods */
 #ifdef TIMER
 #undef TIMER
 #endif
@@ -131,7 +131,6 @@ extern READ8_HANDLER( gb_wave_r );
 extern WRITE8_HANDLER( gb_wave_w );
 void *gameboy_sh_start(int clock, const struct CustomSound_interface *config);
 
-/* -- Super GameBoy specific -- */
 #define SGB_BORDER_PAL_OFFSET	64	/* Border colours stored from pal 4-7	*/
 #define SGB_XOFFSET				48	/* GB screen starts at column 48		*/
 #define SGB_YOFFSET				40	/* GB screen starts at row 40			*/
@@ -149,7 +148,6 @@ extern WRITE8_HANDLER ( sgb_io_w );
 void sgb_refresh_scanline(void);
 void sgb_refresh_border(void);
 
-/* -- GameBoy Color specific -- */
 #define KEY1    gb_vid_regs[0x0D]		/* Prepare speed switch					*/
 #define HDMA1   gb_vid_regs[0x11]		/* HDMA source high byte				*/
 #define HDMA2   gb_vid_regs[0x12]		/* HDMA source low byte					*/
@@ -178,7 +176,6 @@ extern void gbc_hdma(UINT16 length);
 /* from vidhrdw/gb.c */
 void gbc_refresh_scanline(void);
 
-/* -- Megaduck specific -- */
 extern DEVICE_LOAD(megaduck_cart);
 extern MACHINE_RESET( megaduck );
 extern  READ8_HANDLER( megaduck_video_r );

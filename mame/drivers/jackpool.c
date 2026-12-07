@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Angelo Salese
 /*
-
-Poker game
-
-Copyright (C) 1992 HI-TECH Software..Brisbane, QLD Australia
- is present in the ROMs, although the game is in Italian
- and has a 1997 copyright, its probably a bootleg
-
-*/
+ * Poker game
+ *
+ * Copyright (C) 1992 HI-TECH Software..Brisbane, QLD Australia
+ *  is present in the ROMs, although the game is in Italian
+ *  and has a 1997 copyright, its probably a bootleg
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -84,7 +82,7 @@ static ADDRESS_MAP_START( jackpool_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM)
 
-	AM_RANGE(0x120000, 0x1200ff) AM_READ(MRA16_RAM) // maybe nvram?
+	AM_RANGE(0x120000, 0x1200ff) AM_READ(MRA16_RAM) /* maybe nvram? */
 
 	AM_RANGE(0x340000, 0x34ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x360000, 0x3603ff) AM_READ(MRA16_RAM)
@@ -103,7 +101,7 @@ static ADDRESS_MAP_START( jackpool_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 
 	AM_RANGE(0x340000, 0x341fff) AM_WRITE(jackpool_layer0_videoram_w) AM_BASE(&jackpool_layer0_videoram)
 	AM_RANGE(0x342000, 0x343fff) AM_WRITE(jackpool_layer1_videoram_w) AM_BASE(&jackpool_layer1_videoram)
-	AM_RANGE(0x344000, 0x345fff) AM_WRITE(jackpool_layer2_videoram_w) AM_BASE(&jackpool_layer2_videoram) // is this the same screen?
+	AM_RANGE(0x344000, 0x345fff) AM_WRITE(jackpool_layer2_videoram_w) AM_BASE(&jackpool_layer2_videoram) /* is this the same screen? */
 	/* are the ones below used? */
 	AM_RANGE(0x346000, 0x347fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x348000, 0x349fff) AM_WRITE(MWA16_RAM)
@@ -156,7 +154,7 @@ VIDEO_UPDATE(jackpool)
 	tilemap_draw(bitmap,cliprect,jackpool_layer1_tilemap,0,0);
 	tilemap_draw(bitmap,cliprect,jackpool_layer0_tilemap,0,0);
 
-//  tilemap_draw(bitmap,cliprect,jackpool_layer2_tilemap,0,0); // is this actually a second display?
+/* tilemap_draw(bitmap,cliprect,jackpool_layer2_tilemap,0,0); // is this actually a second display? */
 
 }
 
@@ -167,7 +165,9 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/* verify */
+/**
+ * Verify
+ */
 static INTERRUPT_GEN( jackpool_interrupt )
 {
 	cpunum_set_input_line(0, cpu_getiloops()+1, HOLD_LINE);	/* IRQs 3, 2, and 1 */
@@ -175,9 +175,9 @@ static INTERRUPT_GEN( jackpool_interrupt )
 
 
 static MACHINE_DRIVER_START( jackpool )
-	MDRV_CPU_ADD(M68000, 12000000) // ?
+	MDRV_CPU_ADD(M68000, 12000000) /* ? */
 	MDRV_CPU_PROGRAM_MAP(jackpool_readmem,jackpool_writemem)
-	MDRV_CPU_VBLANK_INT(jackpool_interrupt,3)  // ?
+	MDRV_CPU_VBLANK_INT(jackpool_interrupt,3)  /* ? */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)

@@ -1,16 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Data East Backfire!
-
-    Backfire!
-
-    inputs are incomplete (p2 side.., alt control modes etc.)
-
-    there may still be some problems with the 156 co-processor, but it seems to be mostly correct
-
-    set 2 defaults to wheel controls, so until they're mapped you must change back to joystick in test mode
-
-*/
+/*
+ * Data East Backfire!
+ *
+ *  Backfire!
+ *
+ *  inputs are incomplete (p2 side.., alt control modes etc.)
+ *
+ *  there may still be some problems with the 156 co-processor, but it seems to be mostly correct
+ *
+ *  set 2 defaults to wheel controls, so until they're mapped you must change back to joystick in test mode
+ */
 
 #define DE156CPU ARM
 extern void decrypt156(void);
@@ -30,14 +30,15 @@ UINT32 *backfire_mainram;
 mame_bitmap * backfire_left;
 mame_bitmap * backfire_right;
 
-//UINT32 *backfire_180010, *backfire_188010;
+/* UINT32 *backfire_180010, *backfire_188010; */
 UINT32 *backfire_left_priority, *backfire_right_priority;
 
-/* I'm using the functions in deco16ic.c ... same chips, why duplicate code? */
-
+/**
+ * I'm using the functions in deco16ic.c ... same chips, why duplicate code?
+ */
 static int backfire_bank_callback(int bank)
 {
-//  printf("bank callback %04x\n",bank); // bit 1 gets set too?
+/* printf("bank callback %04x\n",bank); // bit 1 gets set too? */
 
 	bank = bank >> 4;
 
@@ -99,7 +100,7 @@ static void backfire_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect, 
 
 	flip_screen = 1;
 
-	for (offs = (0x1400/4)-4;offs >= 0;offs -= 4) // 0x1400 for charlien
+	for (offs = (0x1400/4)-4;offs >= 0;offs -= 4) /* 0x1400 for charlien */
 	{
 		int x,y,sprite,colour,multi,fx,fy,inc,flash,mult, pri;
 
@@ -112,16 +113,16 @@ static void backfire_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect, 
 		x = backfire_spriteram32[offs+2]&0xffff;
 		colour = (x >>9) & 0x1f;
 
-		pri = (x&0xc000); // 2 bits or 1?
+		pri = (x&0xc000); /* 2 bits or 1? */
 
 		switch (pri&0xc000) {
-			case 0x0000: pri=0;   break; // numbers, people, cars when in the air, status display..
-			case 0x4000: pri=0xf0;break; // cars most of the time
-			case 0x8000: pri=0;   break; // car wheels during jump?
+			case 0x0000: pri=0;   break; /* numbers, people, cars when in the air, status display.. */
+			case 0x4000: pri=0xf0;break; /* cars most of the time */
+			case 0x8000: pri=0;   break; /* car wheels during jump? */
 			case 0xc000: pri=0xf0;break; /* car wheels in race? */
 		}
 
-		// pri 0 = ontop of everything//
+		/* pri 0 = ontop of everything// */
 
 
 		fx = y & 0x2000;
@@ -299,8 +300,9 @@ static WRITE32_HANDLER( deco156_snd_w )
 		YMZ280B_register_0_w(0, data);
 }
 
-/* map 32-bit writes to 16-bit */
-
+/**
+ * Map 32-bit writes to 16-bit
+ */
 READ32_HANDLER( backfire_pf1_rowscroll_r ) { return deco16_pf1_rowscroll[offset]^0xffff0000; }
 READ32_HANDLER( backfire_pf2_rowscroll_r ) { return deco16_pf2_rowscroll[offset]^0xffff0000; }
 READ32_HANDLER( backfire_pf3_rowscroll_r ) { return deco16_pf3_rowscroll[offset]^0xffff0000; }
@@ -351,10 +353,12 @@ static ADDRESS_MAP_START( backfire_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x150000, 0x150fff) AM_READWRITE( backfire_pf3_rowscroll_r, backfire_pf3_rowscroll_w)
 	AM_RANGE(0x154000, 0x154fff) AM_READWRITE( backfire_pf4_rowscroll_r, backfire_pf4_rowscroll_w)
 	AM_RANGE(0x160000, 0x161fff) AM_WRITE(wcvol95_nonbuffered_palette_w) AM_BASE(&paletteram32)
-	AM_RANGE(0x170000, 0x177fff) AM_RAM AM_BASE( &backfire_mainram )// main ram
+	AM_RANGE(0x170000, 0x177fff) AM_RAM AM_BASE( &backfire_mainram ) /* main ram */
 
-//  AM_RANGE(0x180010, 0x180013) AM_RAM AM_BASE(&backfire_180010) // always 180010 ?
-//  AM_RANGE(0x188010, 0x188013) AM_RAM AM_BASE(&backfire_188010) // always 188010 ?
+/*
+ * AM_RANGE(0x180010, 0x180013) AM_RAM AM_BASE(&backfire_180010) // always 180010 ?
+ * AM_RANGE(0x188010, 0x188013) AM_RAM AM_BASE(&backfire_188010) // always 188010 ?
+ */
 
 	AM_RANGE(0x184000, 0x185fff) AM_RAM AM_BASE( &backfire_spriteram32_1 )
 	AM_RANGE(0x18c000, 0x18dfff) AM_RAM AM_BASE( &backfire_spriteram32_2 )
@@ -364,12 +368,14 @@ static ADDRESS_MAP_START( backfire_map, ADDRESS_SPACE_PROGRAM, 32 )
 
 	AM_RANGE(0x1a8000, 0x1a8003) AM_RAM AM_BASE(&backfire_left_priority)
 	AM_RANGE(0x1ac000, 0x1ac003) AM_RAM AM_BASE(&backfire_right_priority)
-//  AM_RANGE(0x1b0000, 0x1b0003) AM_WRITE(MWA32_NOP) // always 1b0000
+/* AM_RANGE(0x1b0000, 0x1b0003) AM_WRITE(MWA32_NOP) // always 1b0000 */
 
 	/* when set to pentometer in test mode */
-//  AM_RANGE(0x1e4000, 0x1e4003) AM_READ(backfire_unknown_wheel_r)
-//  AM_RANGE(0x1e8000, 0x1e8003) AM_READ(backfire_wheel1_r)
-//  AM_RANGE(0x1e8004, 0x1e8007) AM_READ(backfire_wheel2_r)
+/*
+ * AM_RANGE(0x1e4000, 0x1e4003) AM_READ(backfire_unknown_wheel_r)
+ * AM_RANGE(0x1e8000, 0x1e8003) AM_READ(backfire_wheel1_r)
+ * AM_RANGE(0x1e8004, 0x1e8007) AM_READ(backfire_wheel2_r)
+ */
 
 	AM_RANGE(0x1c0000, 0x1c0007) AM_READ(deco156_snd_r) AM_WRITE(deco156_snd_w)
 ADDRESS_MAP_END
@@ -535,58 +541,50 @@ MACHINE_DRIVER_END
 
 
 /*
-
-Backfire!
-Data East, 1995
-
-This game is similar to World Rally, Blomby Car, Drift Out'94 etc
-
-
-PCB Layout
-----------
-
-
-DE-0432-2
----------------------------------------------------------------------
-|              MBZ-06.19L     28.000MHz                MBZ-04.19A * |
-|                                           52                      |
-|                              153                     MBZ-03.18A + |
-|              MBZ-05.17L                                           |
-|                                                                   |
---|        LC7881  YMZ280B-F   153          52         MBZ-04.16A * |
-  |                                                                 |
---|                                                    MBZ-03.15A + |
-|                     CY7C185 (x2)                                  |
-|J                                     141                          |
-|                                                      MBZ-02.12A   |
-|A                                                                  |
-|                                                      MBZ-01.10A   |
-|M       223                                                        |
-|                                                      MBZ-00.9A    |
-|M         93C45.8M   CY7C185 (x2)     141                          |
-|                                                                   |
-|A                                                                  |
-|                                                                   |
---|                                                                 |
-  |                                                                 |
---|        TSW1                                                     |
-|                                          CY7C185 (x4)             |
-|                                                           156     |
-|                 ADC0808       RA01-0.3J                           |
-|                               RA00-0.2J                           |
-|CONN2      CONN1    D4701                                          |
-|                                                                   |
----------------------------------------------------------------------
-
-
-Notes:
-CONN1 & CONN2: For connection of potentiometer or opto steering wheel.
-               Joystick (via JAMMA) can also be used for controls.
-TSW1: Push Button TEST switch to access options menu (coins/lives etc).
-*   : These ROMs have identical contents AND identical halves.
-+   : These ROMs have identical contents AND identical halves.
-
-*/
+ * Backfire!
+ * Data East, 1995
+ *
+ * This game is similar to World Rally, Blomby Car, Drift Out'94 etc
+ *
+ * PCB Layout
+ *
+ * DE-0432-2
+ * |              MBZ-06.19L     28.000MHz                MBZ-04.19A * |
+ * |                                           52                      |
+ * |                              153                     MBZ-03.18A + |
+ * |              MBZ-05.17L                                           |
+ * |                                                                   |
+ * --|        LC7881  YMZ280B-F   153          52         MBZ-04.16A * |
+ *   |                                                                 |
+ * --|                                                    MBZ-03.15A + |
+ * |                     CY7C185 (x2)                                  |
+ * |J                                     141                          |
+ * |                                                      MBZ-02.12A   |
+ * |A                                                                  |
+ * |                                                      MBZ-01.10A   |
+ * |M       223                                                        |
+ * |                                                      MBZ-00.9A    |
+ * |M         93C45.8M   CY7C185 (x2)     141                          |
+ * |                                                                   |
+ * |A                                                                  |
+ * |                                                                   |
+ * --|                                                                 |
+ *   |                                                                 |
+ * --|        TSW1                                                     |
+ * |                                          CY7C185 (x4)             |
+ * |                                                           156     |
+ * |                 ADC0808       RA01-0.3J                           |
+ * |                               RA00-0.2J                           |
+ * |CONN2      CONN1    D4701                                          |
+ * |                                                                   |
+ *
+ * Notes:
+ * CONN1 & CONN2: For connection of potentiometer or opto steering wheel.
+ *                Joystick (via JAMMA) can also be used for controls.
+ * TSW1: Push Button TEST switch to access options menu (coins/lives etc).
+ * *   : These ROMs have identical contents AND identical halves.
+ * +   : These ROMs have identical contents AND identical halves.
+ */
 
 ROM_START( backfire )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* DE156 code (encrypted) */
@@ -653,7 +651,7 @@ ROM_END
 static void descramble_sound( void )
 {
 	UINT8 *rom = memory_region(REGION_SOUND1);
-	int length = 0x200000; // only the first rom is swapped on backfire!
+	int length = 0x200000; /* only the first rom is swapped on backfire! */
 	UINT8 *buf1 = malloc(length);
 	UINT32 x;
 
@@ -679,8 +677,8 @@ static void descramble_sound( void )
 static READ32_HANDLER( backfire_speedup_r )
 {
 
-	if (activecpu_get_pc()==0xce44)  cpu_spinuntil_time(TIME_IN_USEC(400)); // backfire
-	if (activecpu_get_pc()==0xcee4)  cpu_spinuntil_time(TIME_IN_USEC(400)); // backfira
+	if (activecpu_get_pc()==0xce44)  cpu_spinuntil_time(TIME_IN_USEC(400)); /* backfire */
+	if (activecpu_get_pc()==0xcee4)  cpu_spinuntil_time(TIME_IN_USEC(400)); /* backfira */
 
 	return backfire_mainram[0x18/4];
 }
@@ -697,6 +695,6 @@ static DRIVER_INIT( backfire )
 }
 
 GAME( 1995, backfire, 0,        backfire,      backfire, backfire, ROT0, "Data East Corporation", "Backfire!", 0 )
-GAME( 1995, backfira, backfire, backfire,      backfire, backfire, ROT0, "Data East Corporation", "Backfire! (set 2)", 0 ) // defaults to wheel controls, must change to joystick to play
+GAME( 1995, backfira, backfire, backfire,      backfire, backfire, ROT0, "Data East Corporation", "Backfire! (set 2)", 0 ) /* defaults to wheel controls, must change to joystick to play */
 
 

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Hardy
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "artwork.h"
@@ -45,7 +41,9 @@ static unsigned short navarone_colortable[] =
 };
 
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 PALETTE_INIT( geebee )
 {
 	int i;
@@ -54,7 +52,9 @@ PALETTE_INIT( geebee )
 	memcpy(colortable, geebee_colortable, sizeof (geebee_colortable));
 }
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 PALETTE_INIT( navarone )
 {
 	int i;
@@ -64,27 +64,24 @@ PALETTE_INIT( navarone )
 }
 
 
-/***************************************************************************
-
-  Warp Warp doesn't use PROMs - the 8-bit code is directly converted into a
-  color.
-
-  The color RAM is connected to the RGB output this way (I think - schematics
-  are fuzzy):
-
-  bit 7 -- 300 ohm resistor  -- BLUE
-        -- 820 ohm resistor  -- BLUE
-        -- 300 ohm resistor  -- GREEN
-        -- 820 ohm resistor  -- GREEN
-        -- 1.6kohm resistor  -- GREEN
-        -- 300 ohm resistor  -- RED
-        -- 820 ohm resistor  -- RED
-  bit 0 -- 1.6kohm resistor  -- RED
-
-  Moreover, the bullet is pure white, obtained with three 220 ohm resistors.
-
-***************************************************************************/
-
+/**
+ * Warp Warp doesn't use PROMs - the 8-bit code is directly converted into a
+ * color.
+ *
+ * The color RAM is connected to the RGB output this way (I think - schematics
+ * are fuzzy):
+ *
+ * bit 7 -- 300 ohm resistor  -- BLUE
+ *       -- 820 ohm resistor  -- BLUE
+ *       -- 300 ohm resistor  -- GREEN
+ *       -- 820 ohm resistor  -- GREEN
+ *       -- 1.6kohm resistor  -- GREEN
+ *       -- 300 ohm resistor  -- RED
+ *       -- 820 ohm resistor  -- RED
+ * bit 0 -- 1.6kohm resistor  -- RED
+ *
+ * Moreover, the bullet is pure white, obtained with three 220 ohm resistors.
+ */
 PALETTE_INIT( warpwarp )
 {
 	int i;
@@ -122,13 +119,9 @@ PALETTE_INIT( warpwarp )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
-/* convert from 32x32 to 34x28 */
+/**
+ * Convert from 32x32 to 34x28
+ */
 static UINT32 tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	int offs;
@@ -176,12 +169,9 @@ static void warpwarp_get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( geebee )
 {
 	bg_tilemap = tilemap_create(geebee_get_tile_info,tilemap_scan,TILEMAP_OPAQUE,8,8,34,28);
@@ -214,12 +204,6 @@ VIDEO_START( warpwarp )
 
 
 
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
-
 WRITE8_HANDLER( geebee_videoram_w )
 {
 	if (geebee_videoram[offset] != data)
@@ -239,12 +223,6 @@ WRITE8_HANDLER( warpwarp_videoram_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 INLINE void geebee_plot(mame_bitmap *bitmap, const rectangle *cliprect, int x, int y, int pen)
 {

@@ -1,8 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
-/******************************************************************************
-
- ******************************************************************************/
 #include "driver.h"
 #include "vidhrdw/m6847.h"
 #include "includes/apf.h"
@@ -15,23 +12,23 @@
 #include "sound/speaker.h"
 
  /*
-0000- 2000-2003 PIA of M1000. is itself repeated until 3fff. 
-She controls " keypads ", the way of video and the loudspeaker. Putting to 0 one of the 4 least 
-significant bits of 2002, the corresponding line of keys is ***reflxed mng in 2000 (32 keys altogether). 
-The other four bits of 2002 control the video way. Bit 0 of 2003 controls the interruptions. Bit 3 of 2003 controls 
-the loudspeaker. 4000-47ff ROM of M1000. is repeated until 5fff and in e000-ffff. 6000-6003 PIA of the APF. 
-is itself repeated until 63ff. She controls the keyboard of the APF and the cassette. The value of the 
-number that represents the three bits less significant of 6002 they determine the line of eight 
-keys that it is ***reflxed mng in 6000. Bit 4 of 6002 controls the motor of the cassette. Bit 5 of 
-6002 activates or deactivates the recording. Bit 5 of 6002 indicates the level of recording in 
-the cassette. 6400-64ff would be the interface Here series, optional. 6500-66ff would be the 
-disk controller Here, optional. 6800-77ff ROM (" cartridge ") 7800-7fff Probably ROM. The BASIC 
-leaves frees this zone. 8000-9fff ROM (" cartridge ") A000-BFFF ram (8 Kb) C000-DFFF ram 
-additional (8 Kb) E000-FFFF ROM of M1000 (to see 4000-47FF) The interruption activates with 
-the vertical synchronism of the video. routine that it executes is in the ROM of M1000 
-and puts the video in way text during a short interval, so that the first line is seen of 
-text screen in the superior part of the graphical screen. 
-*/
+  * 0000- 2000-2003 PIA of M1000. is itself repeated until 3fff.
+  * She controls " keypads ", the way of video and the loudspeaker. Putting to 0 one of the 4 least
+  * significant bits of 2002, the corresponding line of keys is ***reflxed mng in 2000 (32 keys altogether).
+  * The other four bits of 2002 control the video way. Bit 0 of 2003 controls the interruptions. Bit 3 of 2003 controls
+  * the loudspeaker. 4000-47ff ROM of M1000. is repeated until 5fff and in e000-ffff. 6000-6003 PIA of the APF.
+  * is itself repeated until 63ff. She controls the keyboard of the APF and the cassette. The value of the
+  * number that represents the three bits less significant of 6002 they determine the line of eight
+  * keys that it is ***reflxed mng in 6000. Bit 4 of 6002 controls the motor of the cassette. Bit 5 of
+  * 6002 activates or deactivates the recording. Bit 5 of 6002 indicates the level of recording in
+  * the cassette. 6400-64ff would be the interface Here series, optional. 6500-66ff would be the
+  * disk controller Here, optional. 6800-77ff ROM (" cartridge ") 7800-7fff Probably ROM. The BASIC
+  * leaves frees this zone. 8000-9fff ROM (" cartridge ") A000-BFFF ram (8 Kb) C000-DFFF ram
+  * additional (8 Kb) E000-FFFF ROM of M1000 (to see 4000-47FF) The interruption activates with
+  * the vertical synchronism of the video. routine that it executes is in the ROM of M1000
+  * and puts the video in way text during a short interval, so that the first line is seen of
+  * text screen in the superior part of the graphical screen.
+  */
 
 /* 6600, 6500-6503 wd179x disc controller? 6400, 6401 */
 static unsigned char keyboard_data;
@@ -97,7 +94,7 @@ static WRITE8_HANDLER(apf_m1000_pia_out_b_func)
 	/* multi colour graphics mode */
 	/* 158 = 1001 multi-colour graphics */
 	/* 222 = 1101 mono graphics */
-	//	if (((previous_mode^data) & 0x0f0)!=0)
+	/* if (((previous_mode^data) & 0x0f0)!=0) */
 	{
 		extern UINT8 apf_m6847_attr;
 
@@ -569,9 +566,10 @@ INPUT_PORTS_START( apf_imagination)
 	PORT_BIT( 0x004, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_9_PAD) 
 
 	/*
-	PORT_BIT (0x01, 0x01, IPT_UNUSED)
-	PORT_BIT (0x02, 0x02, IPT_UNUSED)
-	PORT_BIT (0x04, 0x04, IPT_UNUSED) */
+	 * PORT_BIT (0x01, 0x01, IPT_UNUSED)
+	 * PORT_BIT (0x02, 0x02, IPT_UNUSED)
+	 * PORT_BIT (0x04, 0x04, IPT_UNUSED)
+	 */
 	PORT_BIT (0x08, 0x08, IPT_UNUSED)
 	PORT_BIT (0x10, 0x10, IPT_UNUSED)
 	PORT_BIT (0x20, 0x20, IPT_UNUSED)
@@ -613,12 +611,6 @@ static MACHINE_DRIVER_START( apf_m1000 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START(apfimag)
 	ROM_REGION(0x10000+0x0800,REGION_CPU1,0)
 	ROM_LOAD("apf_4000.rom",0x010000, 0x00800, CRC(2a331a33) SHA1(387b90882cd0b66c192d9cbaa3bec250f897e4f1))
@@ -636,10 +628,10 @@ static void apfimag_cassette_getinfo(const device_class *devclass, UINT32 state,
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_CASSETTE_FORMATS:				info->p = (void *) apf_cassette_formats; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -651,13 +643,13 @@ static void apfimag_floppy_getinfo(const device_class *devclass, UINT32 state, u
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_apfimag_floppy; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "apd"); break;
 
 		default:										legacybasicdsk_device_getinfo(devclass, state, info); break;
@@ -669,12 +661,6 @@ SYSTEM_CONFIG_START( apfimag )
 	CONFIG_DEVICE(apfimag_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*    YEAR	NAME		PARENT	COMPAT	MACHINE				INPUT				INIT    CONFIG		COMPANY               FULLNAME */
+/* YEAR	NAME		PARENT	COMPAT	MACHINE				INPUT				INIT    CONFIG		COMPANY               FULLNAME */
 COMP(1977, apfimag,	0,		0,		apf_imagination,	apf_imagination,	0,		apfimag,	"APF Electronics Inc",  "APF Imagination Machine" ,GAME_NOT_WORKING)
 COMP(1978,	apfm1000,	0,		0,		apf_m1000,			apf_m1000,			0,		NULL,		"APF Electronics Inc",  "APF M-1000" ,GAME_NOT_WORKING)

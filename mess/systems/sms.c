@@ -1,41 +1,40 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Charles MacDonald,Mathis Rosenhauer,Brad Oliver,Michael Luong,Fabio Priuli,Enik Land
-/******************************************************************************
- Contributors:
-
-	Marat Fayzullin (MG source)
-	Charles Mac Donald
-	Mathis Rosenhauer
-	Brad Oliver
-	Michael Luong
-
- To do:
-
- - PSG control for Game Gear (needs custom SN76489 with stereo output for each channel)
- - SIO interface for Game Gear (needs netplay, I guess)
- - SMS lightgun support
- - LCD persistence emulation for GG
- - SMS 3D glass support
-
- The Game Gear SIO and PSG hardware are not emulated but have some
- placeholders in 'machine/sms.c'
-
- Changes:
-	Apr 02 - Added raster palette effects for SMS & GG (ML)
-				 - Added sprite collision (ML)
-				 - Added zoomed sprites (ML)
-	May 02 - Fixed paging bug (ML)
-				 - Fixed sprite and tile priority bug (ML)
-				 - Fixed bug #66 (ML)
-				 - Fixed bug #78 (ML)
-				 - try to implement LCD persistence emulation for GG (ML)
-	Jun 10, 02 - Added bios emulation (ML)
-	Jun 12, 02 - Added PAL & NTSC systems (ML)
-	Jun 25, 02 - Added border emulation (ML)
-	Jun 27, 02 - Version bits for Game Gear (bits 6 of port 00) (ML)
-	Nov-Dec, 05 - Numerous cleanups, fixes, updates (WP)
-
- ******************************************************************************/
+/*
+ * Contributors:
+ *
+ *    Marat Fayzullin (MG source)
+ *    Charles Mac Donald
+ *    Mathis Rosenhauer
+ *    Brad Oliver
+ *    Michael Luong
+ *
+ * To do:
+ *
+ * - PSG control for Game Gear (needs custom SN76489 with stereo output for each channel)
+ * - SIO interface for Game Gear (needs netplay, I guess)
+ * - SMS lightgun support
+ * - LCD persistence emulation for GG
+ * - SMS 3D glass support
+ *
+ * The Game Gear SIO and PSG hardware are not emulated but have some
+ * placeholders in 'machine/sms.c'
+ *
+ * Changes:
+ *    Apr 02 - Added raster palette effects for SMS & GG (ML)
+ *                 - Added sprite collision (ML)
+ *                 - Added zoomed sprites (ML)
+ *    May 02 - Fixed paging bug (ML)
+ *                 - Fixed sprite and tile priority bug (ML)
+ *                 - Fixed bug #66 (ML)
+ *                 - Fixed bug #78 (ML)
+ *                 - try to implement LCD persistence emulation for GG (ML)
+ *    Jun 10, 02 - Added bios emulation (ML)
+ *    Jun 12, 02 - Added PAL & NTSC systems (ML)
+ *    Jun 25, 02 - Added border emulation (ML)
+ *    Jun 27, 02 - Version bits for Game Gear (bits 6 of port 00) (ML)
+ *    Nov-Dec, 05 - Numerous cleanups, fixes, updates (WP)
+ */
 
 #include "driver.h"
 #include "sound/sn76496.h"
@@ -155,7 +154,7 @@ static MACHINE_DRIVER_START(sms)
 	MDRV_VISIBLE_AREA( LBORDER_X_PIXELS, LBORDER_X_PIXELS + 255, TBORDER_Y_PIXELS, TBORDER_Y_PIXELS + 239 )
 	MDRV_PALETTE_LENGTH(32)
 	MDRV_COLORTABLE_LENGTH(0)
-	/*MDRV_PALETTE_INIT(sms)*/
+	/* MDRV_PALETTE_INIT(sms) */
 
 	MDRV_VIDEO_START(sms)
 	MDRV_VIDEO_UPDATE(sms)
@@ -186,7 +185,7 @@ static MACHINE_DRIVER_START(smspal)
 	MDRV_VISIBLE_AREA( LBORDER_X_PIXELS, LBORDER_X_PIXELS + 255, TBORDER_Y_PIXELS, TBORDER_Y_PIXELS + 239 )
 	MDRV_PALETTE_LENGTH(32)
 	MDRV_COLORTABLE_LENGTH(0)
-	/*MDRV_PALETTE_INIT(sms)*/
+	/* MDRV_PALETTE_INIT(sms) */
  
 	MDRV_VIDEO_START(sms)
 	MDRV_VIDEO_UPDATE(sms)
@@ -235,12 +234,12 @@ static MACHINE_DRIVER_START(gamegear)
 MACHINE_DRIVER_END
 
 /*
-  sms (no bios, fake driver)
-  smsumd3d (1986)
-*/
+ * sms (no bios, fake driver)
+ * smsumd3d (1986)
+ */
 SYSTEM_BIOS_START( sms )
 	SYSTEM_BIOS_ADD( 0, "bios13", "US/European BIOS v1.3 (1986)" ) /* smsu13 */
-/*	SYSTEM_BIOS_ADD( 1, "missiled", "US/European BIOS with Missile Defense 3D (1986)" ) smsumd3d */
+/* SYSTEM_BIOS_ADD( 1, "missiled", "US/European BIOS with Missile Defense 3D (1986)" ) smsumd3d */
 	SYSTEM_BIOS_ADD( 1, "hangonsh", "US/European BIOS v2.4 with Hang On and Safari Hunt (1988)" ) /* smsuhs24 */
 	SYSTEM_BIOS_ADD( 2, "hangon", "US/European BIOS v3.4 with Hang On (1988)" ) /* smseh34 */
 	SYSTEM_BIOS_ADD( 3, "alexkidd", "US/European BIOS with Alex Kidd in Miracle World (1990)" ) /* smsuam */
@@ -251,12 +250,12 @@ SYSTEM_BIOS_START( smsj )
 SYSTEM_BIOS_END
 
 /*
-  smsemd3d (1986)
-  smspal (no bios, fake driver)
-*/
+ * smsemd3d (1986)
+ * smspal (no bios, fake driver)
+ */
 SYSTEM_BIOS_START( smspal )
         SYSTEM_BIOS_ADD( 0, "bios13", "Sega Master System - US/European BIOS v1.3 (1986)" ) /* smse13 */
-/*	SYSTEM_BIOS_ADD( 1, "missiled", "US/European BIOS with Missile Defense 3D (1986)" ) smsemd3d */
+/* SYSTEM_BIOS_ADD( 1, "missiled", "US/European BIOS with Missile Defense 3D (1986)" ) smsemd3d */
 	SYSTEM_BIOS_ADD( 1, "hangonsh", "Sega Master System Plus - US/European BIOS v2.4 with Hang On and Safari Hunt (1988)" ) /* smsehs24 */
 	SYSTEM_BIOS_ADD( 2, "hangon", "Sega Master System - US/European BIOS v3.4 with Hang On (1988)" ) /* smseh34 */
         SYSTEM_BIOS_ADD( 3, "alexkidd", "Sega Master System II - US/European BIOS with Alex Kidd in Miracle World (1990)" ) /* smseam */
@@ -308,15 +307,15 @@ static void sms_cartslot_getinfo(const device_class *devclass, UINT32 state, uni
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:				info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:		info->i = 0; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:				info->init = device_init_sms_cart; break;
 		case DEVINFO_PTR_LOAD:				info->load = device_load_sms_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:		strcpy(info->s = device_temp_str(), "sms,bin,ic1"); break;
 
 		default:					cartslot_device_getinfo(devclass, state, info); break;
@@ -331,7 +330,7 @@ static void gamegear_cartslot_getinfo(const device_class *devclass, UINT32 state
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_INT_COUNT:				info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:		info->i = 1; break;
 		case DEVINFO_STR_FILE_EXTENSIONS:		strcpy(info->s = device_temp_str(), "gg"); break;
@@ -348,7 +347,7 @@ static void gamegearo_cartslot_getinfo(const device_class *devclass, UINT32 stat
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 0; break;
 
 		default:										gamegear_cartslot_getinfo(devclass, state, info); break;
@@ -359,13 +358,7 @@ SYSTEM_CONFIG_START(gamegearo)
 	CONFIG_DEVICE(gamegearo_cartslot_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*		YEAR	NAME		PARENT		COMPATIBLE	MACHINE		INPUT	INIT	CONFIG		COMPANY			FULLNAME */
+/* YEAR	NAME		PARENT		COMPATIBLE	MACHINE		INPUT	INIT	CONFIG		COMPANY			FULLNAME */
 CONSB(	1986,	sms,	0, sms,			0,			sms,		sms,	0,		sms,		"Sega",			"Sega Master System" , FLAG_BIOS_FULL )
 CONSB(	1986,	smspal,	sms, smspal,	0,			smspal,		sms,	0,		sms,		"Sega",			"Sega Master System (PAL)" , FLAG_BIOS_FULL )
 CONSB(  1984,   smsm3,	0, smsj,              0,                      sms,            sms,    0,              sms,            "Sega",                 "Sega Mark III" , FLAG_REGION_JAPAN | FLAG_BIOS_2000 )

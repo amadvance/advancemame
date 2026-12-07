@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/*************************************************************************
-
-    Coors Light Bowling/Bowl-O-Rama hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/capbowl.c -----------*/
+/*
+ * Coors Light Bowling/Bowl-O-Rama hardware
+ */
 
 VIDEO_START( capbowl );
 VIDEO_UPDATE( capbowl );

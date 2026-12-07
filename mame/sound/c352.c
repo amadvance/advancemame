@@ -1,19 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, superctr
 /*
-    c352.c - Namco C352 custom PCM chip emulation
-    v2.0
-    By R. Belmont
-    Rewritten and improved by superctr
-    Additional code by cync and the hoot development team
-
-    Thanks to Cap of VivaNonno for info and The_Author for preliminary reverse-engineering
-
-    Chip specs:
-    32 voices
-    Supports 8-bit linear and 8-bit muLaw samples
-    Output: digital, 16 bit, 4 channels
-    Output sample rate is the input clock / (288 * 2).
+ * Namco C352 custom PCM chip emulation
+ * v2.0
+ * By R. Belmont
+ * Rewritten and improved by superctr
+ * Additional code by cync and the hoot development team
+ *
+ * Thanks to Cap of VivaNonno for info and The_Author for preliminary reverse-engineering
+ *
+ * Chip specs:
+ * 32 voices
+ * Supports 8-bit linear and 8-bit muLaw samples
+ * Output: digital, 16 bit, 4 channels
+ * Output sample rate is the input clock / (288 * 2).
  */
 
 #include "driver.h"
@@ -24,25 +24,25 @@
 
 #define VERBOSE (0)
 
-// flags
+/* flags */
 
-#define C352_FLG_BUSY       0x8000   // channel is busy
-#define C352_FLG_KEYON      0x4000   // Keyon
-#define C352_FLG_KEYOFF     0x2000   // Keyoff
-#define C352_FLG_LOOPTRG    0x1000   // Loop Trigger
-#define C352_FLG_LOOPHIST   0x0800   // Loop History
-#define C352_FLG_FM         0x0400   // Frequency Modulation
-#define C352_FLG_PHASERL    0x0200   // Rear Left invert phase 180 degrees
-#define C352_FLG_PHASEFL    0x0100   // Front Left invert phase 180 degrees
-#define C352_FLG_PHASEFR    0x0080   // invert phase 180 degrees (e.g. flip sign of sample)
-#define C352_FLG_LDIR       0x0040   // loop direction
-#define C352_FLG_LINK       0x0020   // "long-format" sample
-#define C352_FLG_NOISE      0x0010   // play noise instead of sample
-#define C352_FLG_MULAW      0x0008   // sample is mulaw instead of linear 8-bit PCM
-#define C352_FLG_FILTER     0x0004   // don't apply filter
-#define C352_FLG_REVLOOP    0x0003   // loop backwards
-#define C352_FLG_LOOP       0x0002   // loop forward
-#define C352_FLG_REVERSE    0x0001   // play sample backwards
+#define C352_FLG_BUSY       0x8000   /* channel is busy */
+#define C352_FLG_KEYON      0x4000   /* Keyon */
+#define C352_FLG_KEYOFF     0x2000   /* Keyoff */
+#define C352_FLG_LOOPTRG    0x1000   /* Loop Trigger */
+#define C352_FLG_LOOPHIST   0x0800   /* Loop History */
+#define C352_FLG_FM         0x0400   /* Frequency Modulation */
+#define C352_FLG_PHASERL    0x0200   /* Rear Left invert phase 180 degrees */
+#define C352_FLG_PHASEFL    0x0100   /* Front Left invert phase 180 degrees */
+#define C352_FLG_PHASEFR    0x0080   /* invert phase 180 degrees (e.g. flip sign of sample) */
+#define C352_FLG_LDIR       0x0040   /* loop direction */
+#define C352_FLG_LINK       0x0020   /* "long-format" sample */
+#define C352_FLG_NOISE      0x0010   /* play noise instead of sample */
+#define C352_FLG_MULAW      0x0008   /* sample is mulaw instead of linear 8-bit PCM */
+#define C352_FLG_FILTER     0x0004   /* don't apply filter */
+#define C352_FLG_REVLOOP    0x0003   /* loop backwards */
+#define C352_FLG_LOOP       0x0002   /* loop forward */
+#define C352_FLG_REVERSE    0x0001   /* play sample backwards */
 
 struct c352_voice_t
 {
@@ -84,8 +84,10 @@ struct c352_info
 	int gain[4];
 };
 
-/* Pending routing is consumed by sound startup so other drivers retain their
-   existing four-output behavior. Only System 22 requests this stereo mix. */
+/*
+ * Pending routing is consumed by sound startup so other drivers retain their
+ * existing four-output behavior. Only System 22 requests this stereo mix.
+ */
 static int c352_route_pending[4][2];
 
 void c352_set_routing(const int route[4][2])
@@ -124,10 +126,10 @@ static void c352_fetch_sample(struct c352_info *info, struct c352_voice_t *v)
 
 		if ((v->flags & C352_FLG_LOOP) && (v->flags & C352_FLG_REVERSE))
 		{
-			// backwards>forwards
+			/* backwards>forwards */
 			if ((v->flags & C352_FLG_LDIR) && pos == v->wave_loop)
 				v->flags &= ~C352_FLG_LDIR;
-			// forwards>backwards
+			/* forwards>backwards */
 			else if (!(v->flags & C352_FLG_LDIR) && pos == v->wave_end)
 				v->flags |= C352_FLG_LDIR;
 
@@ -205,16 +207,16 @@ static void c352_update(void *param, stream_sample_t **inputs, stream_sample_t *
 
 				s = v->sample;
 
-				// Interpolate samples
+				/* Interpolate samples */
 				if ((v->flags & C352_FLG_FILTER) == 0)
 					s = v->last_sample + (v->counter * (v->sample - v->last_sample) >> 16);
 			}
 
-			// Left
+			/* Left */
 			out[0] += (((v->flags & C352_FLG_PHASEFL) ? -s : s) * v->curr_vol[0]) >> 8;
 			out[2] += (((v->flags & C352_FLG_PHASERL) ? -s : s) * v->curr_vol[2]) >> 8;
 
-			// Right
+			/* Right */
 			out[1] += (((v->flags & C352_FLG_PHASEFR) ? -s : s) * v->curr_vol[1]) >> 8;
 			out[3] += (((v->flags & C352_FLG_PHASEFR) ? -s : s) * v->curr_vol[3]) >> 8;
 		}
@@ -297,7 +299,7 @@ static void c352_write_reg16(struct c352_info *info, UINT32 address, UINT16 val,
 	{
 		info->control = (info->control & mem_mask) | (val & ~mem_mask);
 	}
-	else if (offset == 0x202) // execute keyons/keyoffs
+	else if (offset == 0x202) /* execute keyons/keyoffs */
 	{
 		if (mem_mask != 0)
 			return;
@@ -359,7 +361,7 @@ static void *c352_start(int sndindex, int clock, const void *config)
 
 	info->stream = stream_create(0, 4, info->sample_rate_base, info, c352_update);
 
-	// generate mulaw table (Output similar to namco's VC emulator)
+	/* generate mulaw table (Output similar to namco's VC emulator) */
 	j = 0;
 	for (i = 0; i < 128; i++)
 	{
@@ -381,7 +383,7 @@ static void *c352_start(int sndindex, int clock, const void *config)
 	info->random = 0x1234;
 	info->control = 0;
 
-	// register save state info
+	/* register save state info */
 	for (i = 0; i < 32; i++)
 	{
 		char cname[32];
@@ -425,10 +427,6 @@ WRITE16_HANDLER( c352_0_w )
 	c352_write_reg16(sndti_token(SOUND_C352, 0), offset * 2, data, mem_mask);
 }
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void c352_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -441,15 +439,15 @@ void c352_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = c352_set_info;			break;
 		case SNDINFO_PTR_START:							info->start = c352_start;				break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							info->reset = c352_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "C352";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Namco PCM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "2.0";						break;

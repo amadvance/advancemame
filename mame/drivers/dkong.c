@@ -1,167 +1,153 @@
 // license:BSD-3-Clause
 // copyright-holders:Couriersud
-/***************************************************************************
-
-TODO:
-- Radarscope does a check on bit 6 of 7d00 which prevent it from working.
-  It's a sound status flag, maybe signaling whan a tune is finished.
-  For now, we comment it out.
-
-- radarscp_grid_color_w() is wrong, it probably isn't supposed to change
-  the grid color. There are reports of the grid being constantly blue in
-  the real game, the flyer confirms this.
-
-
-Donkey Kong and Donkey Kong Jr. memory map (preliminary) (DKong 3 follows)
-
-0000-3fff ROM (Donkey Kong Jr.and Donkey Kong 3: 0000-5fff)
-6000-6fff RAM
-6900-6a7f sprites
-7000-73ff ?
-7400-77ff Video RAM
-8000-9fff ROM (DK3 only)
-
-
-
-memory mapped ports:
-
-read:
-7c00      IN0
-7c80      IN1
-7d00      IN2 (DK3: DSW2)
-7d80      DSW1
-
-*
- * IN0 (bits NOT inverted)
- * bit 7 : ?
- * bit 6 : reset (when player 1 active)
- * bit 5 : ?
- * bit 4 : JUMP player 1
- * bit 3 : DOWN player 1
- * bit 2 : UP player 1
- * bit 1 : LEFT player 1
- * bit 0 : RIGHT player 1
+/*
+ * TODO:
+ * - Radarscope does a check on bit 6 of 7d00 which prevent it from working.
+ *   It's a sound status flag, maybe signaling whan a tune is finished.
+ *   For now, we comment it out.
  *
-*
- * IN1 (bits NOT inverted)
- * bit 7 : ?
- * bit 6 : reset (when player 2 active)
- * bit 5 : ?
- * bit 4 : JUMP player 2
- * bit 3 : DOWN player 2
- * bit 2 : UP player 2
- * bit 1 : LEFT player 2
- * bit 0 : RIGHT player 2
+ * - radarscp_grid_color_w() is wrong, it probably isn't supposed to change
+ *   the grid color. There are reports of the grid being constantly blue in
+ *   the real game, the flyer confirms this.
  *
-*
- * IN2 (bits NOT inverted)
- * bit 7 : COIN (IS inverted in Radarscope)
- * bit 6 : ? Radarscope does some wizardry with this bit
- * bit 5 : ?
- * bit 4 : ?
- * bit 3 : START 2
- * bit 2 : START 1
- * bit 1 : ?
- * bit 0 : ? if this is 1, the code jumps to $4000, outside the rom space
+ * Donkey Kong and Donkey Kong Jr. memory map (preliminary) (DKong 3 follows)
  *
-*
- * DSW1 (bits NOT inverted)
- * bit 7 : COCKTAIL or UPRIGHT cabinet (1 = UPRIGHT)
- * bit 6 : \ 000 = 1 coin 1 play   001 = 2 coins 1 play  010 = 1 coin 2 plays
- * bit 5 : | 011 = 3 coins 1 play  100 = 1 coin 3 plays  101 = 4 coins 1 play
- * bit 4 : / 110 = 1 coin 4 plays  111 = 5 coins 1 play
- * bit 3 : \bonus at
- * bit 2 : / 00 = 7000  01 = 10000  10 = 15000  11 = 20000
- * bit 1 : \ 00 = 3 lives  01 = 4 lives
- * bit 0 : / 10 = 5 lives  11 = 6 lives
+ * 0000-3fff ROM (Donkey Kong Jr.and Donkey Kong 3: 0000-5fff)
+ * 6000-6fff RAM
+ * 6900-6a7f sprites
+ * 7000-73ff ?
+ * 7400-77ff Video RAM
+ * 8000-9fff ROM (DK3 only)
  *
-
-write:
-7800-7803 ?
-7808      ?
-7c00      Background sound/music select:
-          00 - nothing
-          01 - Intro tune
-          02 - How High? (intermisson) tune
-          03 - Out of time
-          04 - Hammer
-          05 - Rivet level 2 completed (end tune)
-          06 - Hammer hit
-          07 - Standard level end
-          08 - Background 1 (first screen)
-          09 - ???
-          0A - Background 3 (springs)
-          0B - Background 2 (rivet)
-          0C - Rivet level 1 completed (end tune)
-          0D - Rivet removed
-          0E - Rivet level completed
-          0F - Gorilla roar
-7c80      gfx bank select (Donkey Kong Jr. only)
-7d00      digital sound trigger - walk
-7d01      digital sound trigger - jump
-7d02      digital sound trigger - boom (gorilla stomps foot)
-7d03      digital sound trigger - coin input/spring
-7d04      digital sound trigger - gorilla fall
-7d05      digital sound trigger - barrel jump/prize
-7d06      ?
-7d07      ?
-7d80      digital sound trigger - dead
-7d82      flip screen
-7d83      ?
-7d84      interrupt enable
-7d85      0/1 toggle
-7d86-7d87 palette bank selector (only bit 0 is significant: 7d86 = bit 0 7d87 = bit 1)
-
-
-8035 Memory Map:
-
-0000-07ff ROM
-0800-0fff Compressed sound sample (Gorilla roar in DKong)
-
-Read ports:
-0x20   Read current tune
-P2.5   Active low when jumping
-T0     Select sound for jump (Normal or Barrell?)
-T1     Active low when gorilla is falling
-
-Write ports:
-P1     Digital out
-P2.7   External decay
-P2.6   Select second ROM reading (MOVX instruction will access area 800-fff)
-P2.2-0 Select the bank of 256 bytes for second ROM
-
-
-
-Donkey Kong 3 memory map (preliminary):
-
-RAM and read ports same as above;
-
-write:
-7d00      ?
-7d80      ?
-7e00      ?
-7e80
-7e81      char bank selector
-7e82      flipscreen
-7e83      ?
-7e84      interrupt enable
-7e85      ?
-7e86-7e87 palette bank selector (only bit 0 is significant: 7e86 = bit 0 7e87 = bit 1)
-
-
-I/O ports
-
-write:
-00        ?
-
-Changes:
-    Apr 7 98 Howie Cohen
-    * Added samples for the climb, jump, land and walking sounds
-
-    Jul 27 99 Chad Hendrickson
-    * Added cocktail mode flipscreen
-
-***************************************************************************/
+ * memory mapped ports:
+ *
+ * read:
+ * 7c00      IN0
+ * 7c80      IN1
+ * 7d00      IN2 (DK3: DSW2)
+ * 7d80      DSW1
+ *
+ *  * IN0 (bits NOT inverted)
+ *  * bit 7 : ?
+ *  * bit 6 : reset (when player 1 active)
+ *  * bit 5 : ?
+ *  * bit 4 : JUMP player 1
+ *  * bit 3 : DOWN player 1
+ *  * bit 2 : UP player 1
+ *  * bit 1 : LEFT player 1
+ *  * bit 0 : RIGHT player 1
+ *
+ *  * IN1 (bits NOT inverted)
+ *  * bit 7 : ?
+ *  * bit 6 : reset (when player 2 active)
+ *  * bit 5 : ?
+ *  * bit 4 : JUMP player 2
+ *  * bit 3 : DOWN player 2
+ *  * bit 2 : UP player 2
+ *  * bit 1 : LEFT player 2
+ *  * bit 0 : RIGHT player 2
+ *
+ *  * IN2 (bits NOT inverted)
+ *  * bit 7 : COIN (IS inverted in Radarscope)
+ *  * bit 6 : ? Radarscope does some wizardry with this bit
+ *  * bit 5 : ?
+ *  * bit 4 : ?
+ *  * bit 3 : START 2
+ *  * bit 2 : START 1
+ *  * bit 1 : ?
+ *  * bit 0 : ? if this is 1, the code jumps to $4000, outside the rom space
+ *
+ *  * DSW1 (bits NOT inverted)
+ *  * bit 7 : COCKTAIL or UPRIGHT cabinet (1 = UPRIGHT)
+ *  * bit 6 : \ 000 = 1 coin 1 play   001 = 2 coins 1 play  010 = 1 coin 2 plays
+ *  * bit 5 : | 011 = 3 coins 1 play  100 = 1 coin 3 plays  101 = 4 coins 1 play
+ *  * bit 4 : / 110 = 1 coin 4 plays  111 = 5 coins 1 play
+ *  * bit 3 : \bonus at
+ *  * bit 2 : / 00 = 7000  01 = 10000  10 = 15000  11 = 20000
+ *  * bit 1 : \ 00 = 3 lives  01 = 4 lives
+ *  * bit 0 : / 10 = 5 lives  11 = 6 lives
+ *
+ * write:
+ * 7800-7803 ?
+ * 7808      ?
+ * 7c00      Background sound/music select:
+ *           00 - nothing
+ *           01 - Intro tune
+ *           02 - How High? (intermisson) tune
+ *           03 - Out of time
+ *           04 - Hammer
+ *           05 - Rivet level 2 completed (end tune)
+ *           06 - Hammer hit
+ *           07 - Standard level end
+ *           08 - Background 1 (first screen)
+ *           09 - ???
+ *           0A - Background 3 (springs)
+ *           0B - Background 2 (rivet)
+ *           0C - Rivet level 1 completed (end tune)
+ *           0D - Rivet removed
+ *           0E - Rivet level completed
+ *           0F - Gorilla roar
+ * 7c80      gfx bank select (Donkey Kong Jr. only)
+ * 7d00      digital sound trigger - walk
+ * 7d01      digital sound trigger - jump
+ * 7d02      digital sound trigger - boom (gorilla stomps foot)
+ * 7d03      digital sound trigger - coin input/spring
+ * 7d04      digital sound trigger - gorilla fall
+ * 7d05      digital sound trigger - barrel jump/prize
+ * 7d06      ?
+ * 7d07      ?
+ * 7d80      digital sound trigger - dead
+ * 7d82      flip screen
+ * 7d83      ?
+ * 7d84      interrupt enable
+ * 7d85      0/1 toggle
+ * 7d86-7d87 palette bank selector (only bit 0 is significant: 7d86 = bit 0 7d87 = bit 1)
+ *
+ * 8035 Memory Map:
+ *
+ * 0000-07ff ROM
+ * 0800-0fff Compressed sound sample (Gorilla roar in DKong)
+ *
+ * Read ports:
+ * 0x20   Read current tune
+ * P2.5   Active low when jumping
+ * T0     Select sound for jump (Normal or Barrell?)
+ * T1     Active low when gorilla is falling
+ *
+ * Write ports:
+ * P1     Digital out
+ * P2.7   External decay
+ * P2.6   Select second ROM reading (MOVX instruction will access area 800-fff)
+ * P2.2-0 Select the bank of 256 bytes for second ROM
+ *
+ * Donkey Kong 3 memory map (preliminary):
+ *
+ * RAM and read ports same as above;
+ *
+ * write:
+ * 7d00      ?
+ * 7d80      ?
+ * 7e00      ?
+ * 7e80
+ * 7e81      char bank selector
+ * 7e82      flipscreen
+ * 7e83      ?
+ * 7e84      interrupt enable
+ * 7e85      ?
+ * 7e86-7e87 palette bank selector (only bit 0 is significant: 7e86 = bit 0 7e87 = bit 1)
+ *
+ * I/O ports
+ *
+ * write:
+ * 00        ?
+ *
+ * Changes:
+ *     Apr 7 98 Howie Cohen
+ *     * Added samples for the climb, jump, land and walking sounds
+ *
+ *     Jul 27 99 Chad Hendrickson
+ *     * Added cocktail mode flipscreen
+ */
 
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
@@ -296,11 +282,12 @@ static WRITE8_HANDLER( dkong_sh_p1_w )
 
 static WRITE8_HANDLER( dkong_sh_p2_w )
 {
-	/*   If P2.Bit7 -> is apparently an external signal decay or other output control
-     *   If P2.Bit6 -> activates the external compressed sample ROM
-     *   If P2.Bit4 -> status code to main cpu
-     *   P2.Bit2-0  -> select the 256 byte bank for external ROM
-     */
+	/*
+	 * If P2.Bit7 -> is apparently an external signal decay or other output control
+	 * If P2.Bit6 -> activates the external compressed sample ROM
+	 * If P2.Bit4 -> status code to main cpu
+	 * P2.Bit2-0  -> select the 256 byte bank for external ROM
+	 */
 
 	decay = !(data & 0x80);
 	page = (data & 0x47);
@@ -317,12 +304,6 @@ static READ8_HANDLER( dkong_in2_r )
 {
 	return input_port_2_r(offset) | (mcustatus << 6);
 }
-
-/*************************************
- *
- *  Braze Tech Addon boards
- *
- *************************************/
 
 static struct EEPROM_interface braze_eeprom_intf =
 {
@@ -397,8 +378,10 @@ static WRITE8_HANDLER( braze_dma_request_w )
 	if (!(data & 1) || !(braze_dma_mode & 3))
 		return;
 
-	/* Video draws from the source RAM directly. The Z80 must still wait
-	 * four clocks per byte on each DMA channel or Remix can hang in its NMI. */
+	/*
+	 * Video draws from the source RAM directly. The Z80 must still wait
+	 * four clocks per byte on each DMA channel or Remix can hang in its NMI.
+	 */
 	for (channel = 0; channel < 2; channel++)
 	{
 		if (braze_dma_mode & (1 << channel))
@@ -439,8 +422,9 @@ static void braze_decrypt_rom(UINT8 *dest)
 	}
 }
 
-/* EPOS games */
-
+/**
+ * EPOS games
+ */
 static MACHINE_START( dkong )
 {
 	state_save_register_global(page);
@@ -607,7 +591,7 @@ static ADDRESS_MAP_START( dkong_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x7800, 0x7803) AM_WRITE(MWA8_RAM)	/* ???? */
 	AM_RANGE(0x7808, 0x7808) AM_WRITE(MWA8_RAM)	/* ???? */
 	AM_RANGE(0x7c00, 0x7c00) AM_WRITE(dkong_sh_tuneselect_w)
-//  AM_RANGE(0x7c80, 0x7c80)
+/* AM_RANGE(0x7c80, 0x7c80) */
 	AM_RANGE(0x7d00, 0x7d05) AM_WRITE(conversion_signals_w)
 	AM_RANGE(0x7d80, 0x7d80) AM_WRITE(dkong_sh_w)
 	AM_RANGE(0x7d81, 0x7d81) AM_WRITE(MWA8_RAM)	/* ???? */
@@ -623,7 +607,6 @@ static ADDRESS_MAP_START( hunchbkd_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1400, 0x1400) AM_READ(input_port_0_r)	/* IN0 */
 	AM_RANGE(0x1480, 0x1480) AM_READ(input_port_1_r)	/* IN1 */
 	AM_RANGE(0x1500, 0x1500) AM_READ(input_port_2_r)	/* IN2/DSW2 */
-//  AM_RANGE(0x1507, 0x1507) AM_READ(herbiedk_iack_r)   /* Clear Int */
 	AM_RANGE(0x1580, 0x1580) AM_READ(input_port_3_r)	/* DSW1 */
 	AM_RANGE(0x1600, 0x1bff) AM_READ(MRA8_RAM)			/* video RAM */
 	AM_RANGE(0x1c00, 0x1fff) AM_READ(MRA8_RAM)
@@ -845,8 +828,8 @@ READ8_HANDLER( spclforc_port0_r )
 {
 	switch (activecpu_get_pc())
 	{
-		case 0x00a3: // spclforc
-		case 0x007b: // spcfrcii
+		case 0x00a3: /* spclforc */
+		case 0x007b: /* spcfrcii */
 			return 1;
 	}
 
@@ -1001,12 +984,12 @@ static ADDRESS_MAP_START( pestplce_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x7c00, 0x7c00) AM_WRITE(dkongjr_sh_tuneselect_w)
 	AM_RANGE(0x7c80, 0x7c80) AM_WRITE(dkongjr_gfxbank_w)
 	AM_RANGE(0x7c81, 0x7c81) AM_WRITE(dkongjr_sh_test6_w)
-	AM_RANGE(0x7d00, 0x7d02) AM_WRITENOP //(dkong_sh1_w)    /* walk/jump/boom sample trigger */
-	AM_RANGE(0x7d03, 0x7d03) AM_WRITENOP //(dkong_sh_sound3_w)
+	AM_RANGE(0x7d00, 0x7d02) AM_WRITENOP /* walk/jump/boom sample trigger */
+	AM_RANGE(0x7d03, 0x7d03) AM_WRITENOP /* (dkong_sh_sound3_w) */
 	AM_RANGE(0x7d04, 0x7d04) AM_WRITE(dkong_sh_sound4_w)
 	AM_RANGE(0x7d05, 0x7d05) AM_WRITE(dkong_sh_sound5_w)
 	AM_RANGE(0x7d06, 0x7d06) AM_WRITENOP
-	AM_RANGE(0x7d80, 0x7d80) AM_WRITENOP //(dkong_sh_w)
+	AM_RANGE(0x7d80, 0x7d80) AM_WRITENOP /* (dkong_sh_w) */
 	AM_RANGE(0x7d82, 0x7d82) AM_WRITE(dkong_flipscreen_w)
 	AM_RANGE(0x7d84, 0x7d84) AM_WRITE(interrupt_enable_w)
 	AM_RANGE(0x7d85, 0x7d85) AM_WRITE(MWA8_RAM)
@@ -1523,10 +1506,11 @@ INPUT_PORTS_START( herbiedk )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_VBLANK )
 INPUT_PORTS_END
 
-/* Notes :
-     - you ALWAYS get an extra life at 150000 points.
-     - having more than 6 lives will reset the game.
-*/
+/*
+ * Notes :
+ *   - you ALWAYS get an extra life at 150000 points.
+ *   - having more than 6 lives will reset the game.
+ */
 INPUT_PORTS_START( herodk )
 	PORT_START      /* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY
@@ -1567,7 +1551,7 @@ INPUT_PORTS_START( herodk )
 	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x00, "3" )
 	PORT_DIPSETTING(    0x02, "5" )
-	PORT_DIPNAME( 0x0c, 0x00, "Difficulty?" )		// Stored at 0x1c99
+	PORT_DIPNAME( 0x0c, 0x00, "Difficulty?" )		/* Stored at 0x1c99 */
 	PORT_DIPSETTING(    0x00, "0" )
 	PORT_DIPSETTING(    0x04, "1" )
 	PORT_DIPSETTING(    0x08, "2" )
@@ -2235,7 +2219,7 @@ static MACHINE_DRIVER_START( pestplce )
 	MDRV_PALETTE_LENGTH(256)
 	MDRV_COLORTABLE_LENGTH(64*4)
 
-	MDRV_PALETTE_INIT(dkong)	// wrong!
+	MDRV_PALETTE_INIT(dkong)	/* wrong! */
 	MDRV_VIDEO_START(dkong)
 	MDRV_VIDEO_UPDATE(pestplce)
 
@@ -2345,12 +2329,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( radarscp )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "trs2c5fc",     0x0000, 0x1000, CRC(40949e0d) SHA1(94717b9d027600e25b863e89900df41325875961) )
@@ -2409,20 +2387,20 @@ ROM_START( dkong )
 	ROM_LOAD( "c-2j.bpr",     0x0100, 0x0100, CRC(d6412358) SHA1(f9c872da2fe8e800574ae3bf483fb3ccacc92eb3) ) /* palette high 4 bits (inverted) */
 	ROM_LOAD( "v-5e.bpr",     0x0200, 0x0100, CRC(b869b8f5) SHA1(c2bdccbf2654b64ea55cd589fd21323a9178a660) ) /* character color codes on a per-column basis */
 
-/*********************************************************
-I use more appropreate filenames for color PROMs.
-    ROM_REGION( 0x0300, REGION_PROMS, 0 )
-    ROM_LOAD( "dkong.2k",     0x0000, 0x0100, CRC(1e82d375) )
-    ROM_LOAD( "dkong.2j",     0x0100, 0x0100, CRC(2ab01dc8) )
-    ROM_LOAD( "dkong.5f",     0x0200, 0x0100, CRC(44988665) )
-*********************************************************/
+/*
+ * I use more appropreate filenames for color PROMs.
+ *     ROM_REGION( 0x0300, REGION_PROMS, 0 )
+ *     ROM_LOAD( "dkong.2k",     0x0000, 0x0100, CRC(1e82d375) )
+ *     ROM_LOAD( "dkong.2j",     0x0100, 0x0100, CRC(2ab01dc8) )
+ *     ROM_LOAD( "dkong.5f",     0x0200, 0x0100, CRC(44988665) )
+ */
 ROM_END
 
 ROM_START( dkongo )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
-	ROM_LOAD( "c_5f_b.bin",   0x0000, 0x1000, CRC(424f2b11) SHA1(e4f096f2bbd37281f42a5f8e083738f55c07f3dd) )	// tkg3c.5f
-	ROM_LOAD( "c_5ct_g.bin",  0x1000, 0x1000, CRC(5ec461ec) SHA1(acb11a8fbdbb3ab46068385fe465f681e3c824bd) )	// tkg3c.5g
-	ROM_LOAD( "c_5h_b.bin",   0x2000, 0x1000, CRC(1d28895d) SHA1(63792cab215fc2a7b0e8ee61d8115045571e9d42) )	// tkg3c.5h
+	ROM_LOAD( "c_5f_b.bin",   0x0000, 0x1000, CRC(424f2b11) SHA1(e4f096f2bbd37281f42a5f8e083738f55c07f3dd) )	/* tkg3c.5f */
+	ROM_LOAD( "c_5ct_g.bin",  0x1000, 0x1000, CRC(5ec461ec) SHA1(acb11a8fbdbb3ab46068385fe465f681e3c824bd) )	/* tkg3c.5g */
+	ROM_LOAD( "c_5h_b.bin",   0x2000, 0x1000, CRC(1d28895d) SHA1(63792cab215fc2a7b0e8ee61d8115045571e9d42) )	/* tkg3c.5h */
 	ROM_LOAD( "tkg3c.5k",     0x3000, 0x1000, CRC(553b89bb) SHA1(61611df9e2748fdcd31821038dcc0e16dc933873) )
 	/* space for diagnostic ROM */
 
@@ -2445,13 +2423,13 @@ ROM_START( dkongo )
 	ROM_LOAD( "c-2j.bpr",     0x0100, 0x0100, CRC(d6412358) SHA1(f9c872da2fe8e800574ae3bf483fb3ccacc92eb3) ) /* palette high 4 bits (inverted) */
 	ROM_LOAD( "v-5e.bpr",     0x0200, 0x0100, CRC(b869b8f5) SHA1(c2bdccbf2654b64ea55cd589fd21323a9178a660) ) /* character color codes on a per-column basis */
 
-/*********************************************************
-I use more appropreate filenames for color PROMs.
-    ROM_REGION( 0x0300, REGION_PROMS, 0 )
-    ROM_LOAD( "dkong.2k",     0x0000, 0x0100, CRC(1e82d375) )
-    ROM_LOAD( "dkong.2j",     0x0100, 0x0100, CRC(2ab01dc8) )
-    ROM_LOAD( "dkong.5f",     0x0200, 0x0100, CRC(44988665) )
-*********************************************************/
+/*
+ * I use more appropreate filenames for color PROMs.
+ *     ROM_REGION( 0x0300, REGION_PROMS, 0 )
+ *     ROM_LOAD( "dkong.2k",     0x0000, 0x0100, CRC(1e82d375) )
+ *     ROM_LOAD( "dkong.2j",     0x0100, 0x0100, CRC(2ab01dc8) )
+ *     ROM_LOAD( "dkong.5f",     0x0200, 0x0100, CRC(44988665) )
+ */
 ROM_END
 
 ROM_START( dkongjp )
@@ -2480,13 +2458,13 @@ ROM_START( dkongjp )
 	ROM_LOAD( "c-2j.bpr",     0x0100, 0x0100, CRC(d6412358) SHA1(f9c872da2fe8e800574ae3bf483fb3ccacc92eb3) ) /* palette high 4 bits (inverted) */
 	ROM_LOAD( "v-5e.bpr",     0x0200, 0x0100, CRC(b869b8f5) SHA1(c2bdccbf2654b64ea55cd589fd21323a9178a660) ) /* character color codes on a per-column basis */
 
-/*********************************************************
-I use more appropreate filenames for color PROMs.
-    ROM_REGION( 0x0300, REGION_PROMS, 0 )
-    ROM_LOAD( "dkong.2k",     0x0000, 0x0100, CRC(1e82d375) )
-    ROM_LOAD( "dkong.2j",     0x0100, 0x0100, CRC(2ab01dc8) )
-    ROM_LOAD( "dkong.5f",     0x0200, 0x0100, CRC(44988665) )
-*********************************************************/
+/*
+ * I use more appropreate filenames for color PROMs.
+ *     ROM_REGION( 0x0300, REGION_PROMS, 0 )
+ *     ROM_LOAD( "dkong.2k",     0x0000, 0x0100, CRC(1e82d375) )
+ *     ROM_LOAD( "dkong.2j",     0x0100, 0x0100, CRC(2ab01dc8) )
+ *     ROM_LOAD( "dkong.5f",     0x0200, 0x0100, CRC(44988665) )
+ */
 ROM_END
 
 ROM_START( dkongjo )
@@ -2515,13 +2493,13 @@ ROM_START( dkongjo )
 	ROM_LOAD( "c-2j.bpr",     0x0100, 0x0100, CRC(d6412358) SHA1(f9c872da2fe8e800574ae3bf483fb3ccacc92eb3) ) /* palette high 4 bits (inverted) */
 	ROM_LOAD( "v-5e.bpr",     0x0200, 0x0100, CRC(b869b8f5) SHA1(c2bdccbf2654b64ea55cd589fd21323a9178a660) ) /* character color codes on a per-column basis */
 
-/*********************************************************
-I use more appropreate filenames for color PROMs.
-    ROM_REGION( 0x0300, REGION_PROMS, 0 )
-    ROM_LOAD( "dkong.2k",     0x0000, 0x0100, CRC(1e82d375) )
-    ROM_LOAD( "dkong.2j",     0x0100, 0x0100, CRC(2ab01dc8) )
-    ROM_LOAD( "dkong.5f",     0x0200, 0x0100, CRC(44988665) )
-*********************************************************/
+/*
+ * I use more appropreate filenames for color PROMs.
+ *     ROM_REGION( 0x0300, REGION_PROMS, 0 )
+ *     ROM_LOAD( "dkong.2k",     0x0000, 0x0100, CRC(1e82d375) )
+ *     ROM_LOAD( "dkong.2j",     0x0100, 0x0100, CRC(2ab01dc8) )
+ *     ROM_LOAD( "dkong.5f",     0x0200, 0x0100, CRC(44988665) )
+ */
 ROM_END
 
 ROM_START( dkongjo1 )
@@ -2550,13 +2528,13 @@ ROM_START( dkongjo1 )
 	ROM_LOAD( "c-2j.bpr",     0x0100, 0x0100, CRC(d6412358) SHA1(f9c872da2fe8e800574ae3bf483fb3ccacc92eb3) ) /* palette high 4 bits (inverted) */
 	ROM_LOAD( "v-5e.bpr",     0x0200, 0x0100, CRC(b869b8f5) SHA1(c2bdccbf2654b64ea55cd589fd21323a9178a660) ) /* character color codes on a per-column basis */
 
-/*********************************************************
-I use more appropreate filenames for color PROMs.
-    ROM_REGION( 0x0300, REGION_PROMS, 0 )
-    ROM_LOAD( "dkong.2k",     0x0000, 0x0100, CRC(1e82d375) )
-    ROM_LOAD( "dkong.2j",     0x0100, 0x0100, CRC(2ab01dc8) )
-    ROM_LOAD( "dkong.5f",     0x0200, 0x0100, CRC(44988665) )
-*********************************************************/
+/*
+ * I use more appropreate filenames for color PROMs.
+ *     ROM_REGION( 0x0300, REGION_PROMS, 0 )
+ *     ROM_LOAD( "dkong.2k",     0x0000, 0x0100, CRC(1e82d375) )
+ *     ROM_LOAD( "dkong.2j",     0x0100, 0x0100, CRC(2ab01dc8) )
+ *     ROM_LOAD( "dkong.5f",     0x0200, 0x0100, CRC(44988665) )
+ */
 ROM_END
 
 ROM_START( dkongjr )
@@ -3147,63 +3125,57 @@ ROM_START( strtheat )
 ROM_END
 
 /*
-------------------------------------------------
-Shooting Gallery by SEATON GROVE/ZACCARIA (1984)
-------------------------------------------------
-
-Location      Device      File ID      Checksum
------------------------------------------------
-SSB 5B         2716       SG-01-0        81B9
-CPU 3H         2732       SG-01-3H       3F58
-CPU 5B         2764       SG-01-5B       C2A9
-GFX 3N         2732       SG-01-3N       C8AC
-GFX 3P         2732       SG-01-3P       715A
-GFX 7C         2716       SG-01-7C       D73C
-GFX 7D         2716       SG-01-7D       1545
-GFX 7E         2716       SG-01-7E       48A3
-GFX 7F         2716       SG-01-7F       97C5
-SND IC6        2532       SG-01-SND      6AE1
-SND IC8        2716       SG-01-SPK      852B
-CPU 2E         6306       SG-01-2E       127E
-CPU 2F         6306       SG-01-2F       1167
-GFX 2N         6306       SG-01-2N       1000
-GIB          82S147       SG-01          1554
-GIB          82S153       SG-02          D966 *
-
-
-Note:  CPU  -  CPU PCB
-       GFX  -  GFX/Video PCB
-       SSB  -  (Century) Speech/Sound PCB   500-38 Iss3 (1981)
-       SND  -  Sound PCB
-       GIB  -  Gun Interface PCB  (C) Seatongrove (1984)
-
-         *  -  JEDEC fusemap checksum, not the file checksum
-            -  Some ROM images have duplicate halves, this is not an error
-
-
-
-Hardware information:
-
-CPU PCB:          MBL8035N  (MCU, RAM 64byte, ROM N/A)
-                  upD8257C  (DMA Controller)
-                  ROM  SG-01-3H
-                  ROM  SG-01-5B
-                  PROM SG-01-2E
-                  PROM SG-01-2F
-
-Gun Interface:    2650A (8-bit CPU)
-                  PROM SG-1
-                  PLD  SG-2
-
-Sound PCB:     2x AY8910
-                  ROM SG-01-SND
-                  ROM SG-01-SPK
-
-Speech PCB:    2x 2650A  (8-bit CPU)
-                  MC6810 (128x8 SRAM)
-                  TMS5100ANL (Speech)
-                  ROM SG-01-0
-*/
+ * Shooting Gallery by SEATON GROVE/ZACCARIA (1984)
+ *
+ * Location      Device      File ID      Checksum
+ * SSB 5B         2716       SG-01-0        81B9
+ * CPU 3H         2732       SG-01-3H       3F58
+ * CPU 5B         2764       SG-01-5B       C2A9
+ * GFX 3N         2732       SG-01-3N       C8AC
+ * GFX 3P         2732       SG-01-3P       715A
+ * GFX 7C         2716       SG-01-7C       D73C
+ * GFX 7D         2716       SG-01-7D       1545
+ * GFX 7E         2716       SG-01-7E       48A3
+ * GFX 7F         2716       SG-01-7F       97C5
+ * SND IC6        2532       SG-01-SND      6AE1
+ * SND IC8        2716       SG-01-SPK      852B
+ * CPU 2E         6306       SG-01-2E       127E
+ * CPU 2F         6306       SG-01-2F       1167
+ * GFX 2N         6306       SG-01-2N       1000
+ * GIB          82S147       SG-01          1554
+ * GIB          82S153       SG-02          D966 *
+ *
+ * Note:  CPU  -  CPU PCB
+ *        GFX  -  GFX/Video PCB
+ *        SSB  -  (Century) Speech/Sound PCB   500-38 Iss3 (1981)
+ *        SND  -  Sound PCB
+ *        GIB  -  Gun Interface PCB  (C) Seatongrove (1984)
+ *
+ *          *  -  JEDEC fusemap checksum, not the file checksum
+ *             -  Some ROM images have duplicate halves, this is not an error
+ *
+ * Hardware information:
+ *
+ * CPU PCB:          MBL8035N  (MCU, RAM 64byte, ROM N/A)
+ *                   upD8257C  (DMA Controller)
+ *                   ROM  SG-01-3H
+ *                   ROM  SG-01-5B
+ *                   PROM SG-01-2E
+ *                   PROM SG-01-2F
+ *
+ * Gun Interface:    2650A (8-bit CPU)
+ *                   PROM SG-1
+ *                   PLD  SG-2
+ *
+ * Sound PCB:     2x AY8910
+ *                   ROM SG-01-SND
+ *                   ROM SG-01-SPK
+ *
+ * Speech PCB:    2x 2650A  (8-bit CPU)
+ *                   MC6810 (128x8 SRAM)
+ *                   TMS5100ANL (Speech)
+ *                   ROM SG-01-0
+ */
 
 ROM_START( shootgal )
 	ROM_REGION( 0x8000, REGION_CPU1, 0 )
@@ -3217,10 +3189,10 @@ ROM_START( shootgal )
 	ROM_LOAD( "sg-01-0",     0x0000, 0x0800, CRC(f055a624) SHA1(5dfe89d7271092e665cdd5cd59d15a2b70f92f43) )
 
 	ROM_REGION( 0x8000, REGION_CPU4, 0 )
-	ROM_LOAD( "sg-01snd",    0x0000, 0x1000, CRC(644a0728) SHA1(e249fd57bc49572a2246aaf7c68a547f319f51bc) ) //sg-01-snd
-	ROM_LOAD( "sg-01spk",    0x1000, 0x0800, CRC(aacaf730) SHA1(cd562093ab8931d165cb0877e332474fce131c67) ) //sg-01-spk
+	ROM_LOAD( "sg-01snd",    0x0000, 0x1000, CRC(644a0728) SHA1(e249fd57bc49572a2246aaf7c68a547f319f51bc) ) /* sg-01-snd */
+	ROM_LOAD( "sg-01spk",    0x1000, 0x0800, CRC(aacaf730) SHA1(cd562093ab8931d165cb0877e332474fce131c67) ) /* sg-01-spk */
 
-	ROM_REGION( 0x2000, REGION_USER1, 0 ) // gun proms?
+	ROM_REGION( 0x2000, REGION_USER1, 0 ) /* gun proms? */
 	ROM_LOAD( "sg-1",        0x0000, 0x0200, CRC(fda82517) SHA1(b36bac69b6f8218b280aae59133ea0d22d7a99f6) )
 	ROM_LOAD( "sg-2",        0x0200, 0x091d, CRC(6e065613) SHA1(26d048af5c302f921de8e2c1bc7c7bf48dc21b5a) )
 
@@ -3925,9 +3897,7 @@ static DRIVER_INIT( dkongx )
 	memory_set_bank(2, 0);
 }
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1980, radarscp, 0,        radarscp, dkong,    radarscp, ROT90, "Nintendo", "Radar Scope", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE )
 
@@ -3971,9 +3941,7 @@ GAME( 1985, spcfrcii, 0,	spclforc, spclforc, 0,        ROT90, "Senko Industries 
 GAME( 1984, drakton,  0,        drakton,  drakton,  drakton,  ROT90, "Epos Corporation", "Drakton (DK conversion)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE )
 GAME( 1985, strtheat, 0,        strtheat, strtheat, strtheat, ROT90, "Epos Corporation", "Street Heat (set 1, newer?)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2024, dkong21,   dkong,    dkong,    dkong,    0,        ROT90, "Paul Goes", "Donkey Kong Pacman Crossover v1.00 (2024-01-17)", GAME_SUPPORTS_SAVE | GAME_STANDALONE )
 GAME( 2026, dkong25,   dkong,    dkong,    dkong,    0,        ROT90, "Paul Goes", "Donkey Kong (Bowser's Takeover v1.00)", GAME_SUPPORTS_SAVE | GAME_STANDALONE )

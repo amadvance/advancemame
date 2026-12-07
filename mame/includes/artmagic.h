@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles,Nicola Salmoria
-/*************************************************************************
-
-    Art & Magic hardware
-
-**************************************************************************/
-
-/*----------- defined in vidhrdw/artmagic.c -----------*/
+/*
+ * Art & Magic hardware
+ */
 
 extern UINT16 *artmagic_vram0;
 extern UINT16 *artmagic_vram1;

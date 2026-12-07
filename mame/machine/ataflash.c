@@ -2,28 +2,28 @@
 // copyright-holders:smf
 
 /*
-    Differences from MAME:
-
-    The ATA flash PC card behind the Ricoh RF5C296 PC Card controller of
-    the Taito G-NET, as C functions for one card, from:
-    - src/devices/machine/rf5c296.cpp: the controller. Its I/O space holds
-      the ATA registers of the card, its memory space the attribute memory
-      of the card (CIS, configuration registers). Index / data registers
-      at 0x3e0 / 0x3e1; register 3 bit 6 low resets the card.
-    - src/devices/bus/pccard/ataflash.cpp: the ATA flash card and the three
-      Taito ones, locked until the game gives the key of the CHD:
-      PC card type 1: the key bytes written at 0x280-0x288 of the
-        attribute memory (read back at 0x201, 0 when unlocked);
-      PC card type 2: command 0xfe, then command 0xfc and a sector with
-        the key at bytes 2-6;
-      Compact Flash: command 0x0f, the key in the feature, sector count,
-        sector number and cylinder registers.
-    - src/devices/machine/atahle.cpp, atastorage.cpp: the ATA device (a
-      Compact Flash: no seek time), PIO only. The card has no interrupt
-      and no DMA lines on this board.
-    The CIS ('CIS '), IDENTIFY data ('IDNT') and Taito key ('KEY ') come
-    from the CHD metadata, as in MAME.
-*/
+ * Differences from MAME:
+ *
+ * The ATA flash PC card behind the Ricoh RF5C296 PC Card controller of
+ * the Taito G-NET, as C functions for one card, from:
+ * - src/devices/machine/rf5c296.cpp: the controller. Its I/O space holds
+ *   the ATA registers of the card, its memory space the attribute memory
+ *   of the card (CIS, configuration registers). Index / data registers
+ *   at 0x3e0 / 0x3e1; register 3 bit 6 low resets the card.
+ * - src/devices/bus/pccard/ataflash.cpp: the ATA flash card and the three
+ *   Taito ones, locked until the game gives the key of the CHD:
+ *   PC card type 1: the key bytes written at 0x280-0x288 of the
+ *     attribute memory (read back at 0x201, 0 when unlocked);
+ *   PC card type 2: command 0xfe, then command 0xfc and a sector with
+ *     the key at bytes 2-6;
+ *   Compact Flash: command 0x0f, the key in the feature, sector count,
+ *     sector number and cylinder registers.
+ * - src/devices/machine/atahle.cpp, atastorage.cpp: the ATA device (a
+ *   Compact Flash: no seek time), PIO only. The card has no interrupt
+ *   and no DMA lines on this board.
+ * The CIS ('CIS '), IDENTIFY data ('IDNT') and Taito key ('KEY ') come
+ * from the CHD metadata, as in MAME.
+ */
 
 #include <string.h>
 #include "driver.h"
@@ -123,7 +123,9 @@ enum
 static hard_disk_file *card_disk;
 
 /* the first metadata entry of the CHD with this tag: its length, -1 if */
-/* none; what fits in buffer is copied */
+/**
+ * None; what fits in buffer is copied
+ */
 static int card_metadata( UINT32 tag, void *buffer, UINT32 buflen )
 {
 	UINT32 metalength, metatag;
@@ -253,8 +255,9 @@ static UINT8 calculate_status( void )
 	return result;
 }
 
-/* sectors */
-
+/**
+ * Sectors
+ */
 static UINT32 lba_address( void )
 {
 	if( reg_device_head & HEAD_L )
@@ -320,8 +323,9 @@ static int write_sector( UINT32 lba )
 	return hard_disk_write( card_disk, lba, 1, buffer ) == 1;
 }
 
-/* identify */
-
+/**
+ * Identify
+ */
 static void identify_string( int word_offset, int word_length, const char *s )
 {
 	int i, p = 0, len = strlen( s );
@@ -333,7 +337,9 @@ static void identify_string( int word_offset, int word_length, const char *s )
 	}
 }
 
-/* cf_device_base::ide_build_identify_device */
+/**
+ * cf_device_base::ide_build_identify_device
+ */
 static void build_identify( void )
 {
 	UINT32 total_sectors = num_cylinders * num_heads * num_sectors;
@@ -374,8 +380,9 @@ static const UINT8 default_cis[] =
 	0xff, 0xff										/* CISTPL_END */
 };
 
-/* features */
-
+/**
+ * Features
+ */
 static int set_dma_mode( int word )
 {
 	if( ( identify_buffer[ word ] >> ( reg_sector_count & 7 ) ) & 1 )
@@ -434,8 +441,9 @@ static int set_features( void )
 	return 0;
 }
 
-/* commands */
-
+/**
+ * Commands
+ */
 static void command_error( void )
 {
 	reg_status |= STATUS_ERR;
@@ -789,8 +797,9 @@ static void process_command( void )
 	}
 }
 
-/* registers */
-
+/**
+ * Registers
+ */
 static UINT16 command_r( int offset, UINT16 mem_mask )
 {
 	UINT16 data = 0xffff;
@@ -912,7 +921,9 @@ static void control_w( int offset, UINT16 data )
 	}
 }
 
-/* card memory (the PC card I/O space): byte offsets */
+/**
+ * Card memory (the PC card I/O space): byte offsets
+ */
 static UINT16 card_io_r( offs_t offset, UINT16 mem_mask )
 {
 	if( offset < 8 )
@@ -930,7 +941,9 @@ static void card_io_w( offs_t offset, UINT16 data, UINT16 mem_mask )
 		control_w( offset & 7, data );
 }
 
-/* card attribute memory: word offsets */
+/**
+ * Card attribute memory: word offsets
+ */
 static UINT16 card_reg_r( offs_t offset )
 {
 	switch( offset )
@@ -978,7 +991,9 @@ static void card_reg_w( offs_t offset, UINT16 data )
 	}
 }
 
-/* the card reset: device_reset and the ATA interface_post_reset of MAME */
+/**
+ * The card reset: device_reset and the ATA interface_post_reset of MAME
+ */
 static void card_reset( void )
 {
 	if( card_disk != 0 && !can_identify )
@@ -1023,8 +1038,9 @@ static void card_reset( void )
 	start_busy( DETECT_DEVICE1_TIME, PARAM_DETECT_DEVICE1 );
 }
 
-/* the RF5C296 */
-
+/**
+ * The RF5C296
+ */
 static void rf5c296_reg_w( UINT8 reg, UINT8 data )
 {
 	/* register 3 bit 6 low: the card reset */
@@ -1096,7 +1112,9 @@ void rf5c296_mem_w( offs_t offset, UINT16 data, UINT16 mem_mask )
 
 /* init */
 
-/* the CHD is closed at the exit */
+/**
+ * The CHD is closed at the exit
+ */
 static void ataflash_exit( void )
 {
 	if( card_disk )

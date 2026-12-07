@@ -1,17 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/***************************************************************************
-
-  apple2.c
-
-  Machine file to handle emulation of the Apple II series.
-
-  TODO:  Make a standard set of peripherals work.
-  TODO:  Allow swappable peripherals in each slot.
-  TODO:  Verify correctness of C08X switches.
-			- need to do double-read before write-enable RAM
-
-***************************************************************************/
+/*
+ * Machine file to handle emulation of the Apple II series.
+ *
+ * TODO:  Make a standard set of peripherals work.
+ * TODO:  Allow swappable peripherals in each slot.
+ * TODO:  Verify correctness of C08X switches.
+ *           - need to do double-read before write-enable RAM
+ */
 
 #include "driver.h"
 #include "state.h"
@@ -82,10 +78,6 @@ static WRITE8_HANDLER ( apple2_c06x_w );
 static WRITE8_HANDLER ( apple2_c07x_w );
 
 
-
-/* -----------------------------------------------------------------------
- * New Apple II memory manager
- * ----------------------------------------------------------------------- */
 
 static apple2_memmap_config apple2_mem_config;
 static apple2_meminfo *apple2_current_meminfo;
@@ -298,10 +290,6 @@ void apple2_update_memory(void)
 }
 
 
-
-/* -----------------------------------------------------------------------
- * Apple II memory map
- * ----------------------------------------------------------------------- */
 
 READ8_HANDLER(apple2_c0xx_r)
 {
@@ -571,87 +559,80 @@ void apple2_setvar(UINT32 val, UINT32 mask)
 
 
 
-/* -----------------------------------------------------------------------
+/**
  * Floating bus code
- * 
+ *
  *     preliminary floating bus video scanner code - look for comments
  *     with FIX:
- * ----------------------------------------------------------------------- */
-
+ */
 UINT8 apple2_getfloatingbusvalue(void)
 {
 	enum
 	{
-		// scanner types
+		/* scanner types */
 		kScannerNone = 0, kScannerApple2, kScannerApple2e, 
 
-		// scanner constants
-		kHBurstClock      =    53, // clock when Color Burst starts
-		kHBurstClocks     =     4, // clocks per Color Burst duration
-		kHClock0State     =  0x18, // H[543210] = 011000
-		kHClocks          =    65, // clocks per horizontal scan (including HBL)
-		kHPEClock         =    40, // clock when HPE (horizontal preset enable) goes low
-		kHPresetClock     =    41, // clock when H state presets
-		kHSyncClock       =    49, // clock when HSync starts
-		kHSyncClocks      =     4, // clocks per HSync duration
-		kNTSCScanLines    =   262, // total scan lines including VBL (NTSC)
-		kNTSCVSyncLine    =   224, // line when VSync starts (NTSC)
-		kPALScanLines     =   312, // total scan lines including VBL (PAL)
-		kPALVSyncLine     =   264, // line when VSync starts (PAL)
-		kVLine0State      = 0x100, // V[543210CBA] = 100000000
-		kVPresetLine      =   256, // line when V state presets
-		kVSyncLines       =     4, // lines per VSync duration
-		kClocksPerVSync   = kHClocks * kNTSCScanLines // FIX: NTSC only?
+		/* scanner constants */
+		kHBurstClock      =    53, /* clock when Color Burst starts */
+		kHBurstClocks     =     4, /* clocks per Color Burst duration */
+		kHClock0State     =  0x18, /* H[543210] = 011000 */
+		kHClocks          =    65, /* clocks per horizontal scan (including HBL) */
+		kHPEClock         =    40, /* clock when HPE (horizontal preset enable) goes low */
+		kHPresetClock     =    41, /* clock when H state presets */
+		kHSyncClock       =    49, /* clock when HSync starts */
+		kHSyncClocks      =     4, /* clocks per HSync duration */
+		kNTSCScanLines    =   262, /* total scan lines including VBL (NTSC) */
+		kNTSCVSyncLine    =   224, /* line when VSync starts (NTSC) */
+		kPALScanLines     =   312, /* total scan lines including VBL (PAL) */
+		kPALVSyncLine     =   264, /* line when VSync starts (PAL) */
+		kVLine0State      = 0x100, /* V[543210CBA] = 100000000 */
+		kVPresetLine      =   256, /* line when V state presets */
+		kVSyncLines       =     4, /* lines per VSync duration */
+		kClocksPerVSync   = kHClocks * kNTSCScanLines /* FIX: NTSC only? */
 	};
 
-	// vars
-	//
+	/* vars */
 	int i, Hires, Mixed, Page2, _80Store, ScanLines, VSyncLine, ScanCycles,
 		h_clock, h_state, h_0, h_1, h_2, h_3, h_4, h_5,
 		v_line, v_state, v_A, v_B, v_C, v_0, v_1, v_2, v_3, v_4, v_5,
 		_hires, addend0, addend1, addend2, sum, address;
 
-	// video scanner data
-	//
-	i = activecpu_gettotalcycles() % kClocksPerVSync; // cycles into this VSync
+	/* video scanner data */
+	i = activecpu_gettotalcycles() % kClocksPerVSync; /* cycles into this VSync */
 
-	// machine state switches
-	//
+	/* machine state switches */
 	Hires    = (a2 & VAR_HIRES) ? 1 : 0;
 	Mixed    = (a2 & VAR_MIXED) ? 1 : 0;
 	Page2    = (a2 & VAR_PAGE2) ? 1 : 0;
 	_80Store = (a2 & VAR_80STORE) ? 1 : 0;
 
-	// calculate video parameters according to display standard
-	//
-	ScanLines  = 1 ? kNTSCScanLines : kPALScanLines; // FIX: NTSC only?
-	VSyncLine  = 1 ? kNTSCVSyncLine : kPALVSyncLine; // FIX: NTSC only?
+	/* calculate video parameters according to display standard */
+	ScanLines  = 1 ? kNTSCScanLines : kPALScanLines; /* FIX: NTSC only? */
+	VSyncLine  = 1 ? kNTSCVSyncLine : kPALVSyncLine; /* FIX: NTSC only? */
 	ScanCycles = ScanLines * kHClocks;
 
-	// calculate horizontal scanning state
-	//
-	h_clock = (i + kHPEClock) % kHClocks; // which horizontal scanning clock
-	h_state = kHClock0State + h_clock; // H state bits
-	if (h_clock >= kHPresetClock) // check for horizontal preset
+	/* calculate horizontal scanning state */
+	h_clock = (i + kHPEClock) % kHClocks; /* which horizontal scanning clock */
+	h_state = kHClock0State + h_clock; /* H state bits */
+	if (h_clock >= kHPresetClock) /* check for horizontal preset */
 	{
-		h_state -= 1; // correct for state preset (two 0 states)
+		h_state -= 1; /* correct for state preset (two 0 states) */
 	}
-	h_0 = (h_state >> 0) & 1; // get horizontal state bits
+	h_0 = (h_state >> 0) & 1; /* get horizontal state bits */
 	h_1 = (h_state >> 1) & 1;
 	h_2 = (h_state >> 2) & 1;
 	h_3 = (h_state >> 3) & 1;
 	h_4 = (h_state >> 4) & 1;
 	h_5 = (h_state >> 5) & 1;
 
-	// calculate vertical scanning state
-	//
-	v_line  = i / kHClocks; // which vertical scanning line
-	v_state = kVLine0State + v_line; // V state bits
-	if ((v_line >= kVPresetLine)) // check for previous vertical state preset
+	/* calculate vertical scanning state */
+	v_line  = i / kHClocks; /* which vertical scanning line */
+	v_state = kVLine0State + v_line; /* V state bits */
+	if ((v_line >= kVPresetLine)) /* check for previous vertical state preset */
 	{
-		v_state -= ScanLines; // compensate for preset
+		v_state -= ScanLines; /* compensate for preset */
 	}
-	v_A = (v_state >> 0) & 1; // get vertical state bits
+	v_A = (v_state >> 0) & 1; /* get vertical state bits */
 	v_B = (v_state >> 1) & 1;
 	v_C = (v_state >> 2) & 1;
 	v_0 = (v_state >> 3) & 1;
@@ -661,68 +642,60 @@ UINT8 apple2_getfloatingbusvalue(void)
 	v_4 = (v_state >> 7) & 1;
 	v_5 = (v_state >> 8) & 1;
 
-	// calculate scanning memory address
-	//
+	/* calculate scanning memory address */
 	_hires = Hires;
 	if (Hires && Mixed && (v_4 & v_2))
 	{
-		_hires = 0; // (address is in text memory)
+		_hires = 0; /* (address is in text memory) */
 	}
 
-	addend0 = 0x68; // 1            1            0            1
+	addend0 = 0x68; /* 1            1            0            1 */
 	addend1 =              (h_5 << 5) | (h_4 << 4) | (h_3 << 3);
 	addend2 = (v_4 << 6) | (v_3 << 5) | (v_4 << 4) | (v_3 << 3);
 	sum     = (addend0 + addend1 + addend2) & (0x0F << 3);
 
 	address = 0;
-	address |= h_0 << 0; // a0
-	address |= h_1 << 1; // a1
-	address |= h_2 << 2; // a2
-	address |= sum;      // a3 - aa6
-	address |= v_0 << 7; // a7
-	address |= v_1 << 8; // a8
-	address |= v_2 << 9; // a9
-	address |= ((_hires) ? v_A : (1 ^ (Page2 & (1 ^ _80Store)))) << 10; // a10
-	address |= ((_hires) ? v_B : (Page2 & (1 ^ _80Store))) << 11; // a11
-	if (_hires) // hires?
+	address |= h_0 << 0; /* a0 */
+	address |= h_1 << 1; /* a1 */
+	address |= h_2 << 2; /* a2 */
+	address |= sum;      /* a3 - aa6 */
+	address |= v_0 << 7; /* a7 */
+	address |= v_1 << 8; /* a8 */
+	address |= v_2 << 9; /* a9 */
+	address |= ((_hires) ? v_A : (1 ^ (Page2 & (1 ^ _80Store)))) << 10; /* a10 */
+	address |= ((_hires) ? v_B : (Page2 & (1 ^ _80Store))) << 11; /* a11 */
+	if (_hires) /* hires? */
 	{
-		// Y: insert hires only address bits
-		//
-		address |= v_C << 12; // a12
-		address |= (1 ^ (Page2 & (1 ^ _80Store))) << 13; // a13
-		address |= (Page2 & (1 ^ _80Store)) << 14; // a14
+		/* Y: insert hires only address bits */
+		address |= v_C << 12; /* a12 */
+		address |= (1 ^ (Page2 & (1 ^ _80Store))) << 13; /* a13 */
+		address |= (Page2 & (1 ^ _80Store)) << 14; /* a14 */
 	}
 	else
 	{
-		// N: text, so no higher address bits unless Apple ][, not Apple //e
-		//
-		if ((1) && // Apple ][? // FIX: check for Apple ][? (FB is most useful in old games)
-			(kHPEClock <= h_clock) && // Y: HBL?
+		/* N: text, so no higher address bits unless Apple ][, not Apple //e */
+		if ((1) && /* Apple ][? // FIX: check for Apple ][? (FB is most useful in old games) */
+			(kHPEClock <= h_clock) && /* Y: HBL? */
 			(h_clock <= (kHClocks - 1)))
 		{
-			address |= 1 << 12; // Y: a12 (add $1000 to address!)
+			address |= 1 << 12; /* Y: a12 (add $1000 to address!) */
 		}
 	}
 
-	// update VBL' state
-	//
-	if (v_4 & v_3) // VBL?
+	/* update VBL' state */
+	if (v_4 & v_3) /* VBL? */
 	{
-		//CMemory::mState &= ~CMemory::kVBLBar; // Y: VBL' is false // FIX: MESS?
+		/* CMemory::mState &= ~CMemory::kVBLBar; // Y: VBL' is false // FIX: MESS? */
 	}
 	else
 	{
-		//CMemory::mState |= CMemory::kVBLBar; // N: VBL' is true // FIX: MESS?
+		/* CMemory::mState |= CMemory::kVBLBar; // N: VBL' is true // FIX: MESS? */
 	}
 
-	return mess_ram[address]; // FIX: this seems to work, but is it right!?
+	return mess_ram[address]; /* FIX: this seems to work, but is it right!? */
 }
 
 
-
-/* -----------------------------------------------------------------------
- * Machine reset
- * ----------------------------------------------------------------------- */
 
 static int apple2_hasslots(void)
 {
@@ -759,10 +732,6 @@ static void apple2_reset(void)
 
 
 
-/* -----------------------------------------------------------------------
- * Apple II interrupt; used to force partial updates
- * ----------------------------------------------------------------------- */
-
 void apple2_interrupt(void)
 {
 	int irq_freq = 1;
@@ -789,13 +758,12 @@ void apple2_interrupt(void)
 
 
 
-/***************************************************************************
-	apple2_mainram0400_w
-	apple2_mainram2000_w
-	apple2_auxram0400_w
-	apple2_auxram2000_w
-***************************************************************************/
-
+/**
+ * apple2_mainram0400_w
+ * apple2_mainram2000_w
+ * apple2_auxram0400_w
+ * apple2_auxram2000_w
+ */
 static WRITE8_HANDLER ( apple2_mainram0400_w )
 {
 	offset += 0x400;
@@ -826,10 +794,6 @@ static WRITE8_HANDLER ( apple2_auxram2000_w )
 
 
 
-/***************************************************************************
-  apple2_c00x_r
-***************************************************************************/
-
 READ8_HANDLER ( apple2_c00x_r )
 {
 	UINT8 result;
@@ -844,27 +808,26 @@ READ8_HANDLER ( apple2_c00x_r )
 
 
 
-/***************************************************************************
-  apple2_c00x_w
-
-  C000	80STOREOFF
-  C001	80STOREON - use 80-column memory mapping
-  C002	RAMRDOFF
-  C003	RAMRDON - read from aux 48k
-  C004	RAMWRTOFF
-  C005	RAMWRTON - write to aux 48k
-  C006	INTCXROMOFF
-  C007	INTCXROMON
-  C008	ALTZPOFF
-  C009	ALTZPON - use aux ZP, stack and language card area
-  C00A	SLOTC3ROMOFF
-  C00B	SLOTC3ROMON - use external slot 3 ROM
-  C00C	80COLOFF
-  C00D	80COLON - use 80-column display mode
-  C00E	ALTCHARSETOFF
-  C00F	ALTCHARSETON - use alt character set
-***************************************************************************/
-
+/**
+ * apple2_c00x_w
+ *
+ * C000  80STOREOFF
+ * C001  80STOREON - use 80-column memory mapping
+ * C002  RAMRDOFF
+ * C003  RAMRDON - read from aux 48k
+ * C004  RAMWRTOFF
+ * C005  RAMWRTON - write to aux 48k
+ * C006  INTCXROMOFF
+ * C007  INTCXROMON
+ * C008  ALTZPOFF
+ * C009  ALTZPON - use aux ZP, stack and language card area
+ * C00A  SLOTC3ROMOFF
+ * C00B  SLOTC3ROMON - use external slot 3 ROM
+ * C00C  80COLOFF
+ * C00D  80COLON - use 80-column display mode
+ * C00E  ALTCHARSETOFF
+ * C00F  ALTCHARSETON - use alt character set
+ */
 WRITE8_HANDLER ( apple2_c00x_w )
 {
 	UINT32 mask;
@@ -873,10 +836,6 @@ WRITE8_HANDLER ( apple2_c00x_w )
 }
 
 
-
-/***************************************************************************
-  apple2_c01x_r
-***************************************************************************/
 
 READ8_HANDLER ( apple2_c01x_r )
 {
@@ -911,10 +870,6 @@ READ8_HANDLER ( apple2_c01x_r )
 
 
 
-/***************************************************************************
-  apple2_c01x_w
-***************************************************************************/
-
 WRITE8_HANDLER( apple2_c01x_w )
 {
 	/* Clear the keyboard strobe - ignore the returned results */
@@ -925,10 +880,6 @@ WRITE8_HANDLER( apple2_c01x_w )
 
 
 
-/***************************************************************************
-  apple2_c02x_r
-***************************************************************************/
-
 READ8_HANDLER( apple2_c02x_r )
 {
 	apple2_c02x_w(offset, 0);
@@ -936,10 +887,6 @@ READ8_HANDLER( apple2_c02x_r )
 }
 
 
-
-/***************************************************************************
-  apple2_c02x_w
-***************************************************************************/
 
 WRITE8_HANDLER( apple2_c02x_w )
 {
@@ -952,10 +899,6 @@ WRITE8_HANDLER( apple2_c02x_w )
 }
 
 
-
-/***************************************************************************
-  apple2_c03x_r
-***************************************************************************/
 
 READ8_HANDLER ( apple2_c03x_r )
 {
@@ -972,20 +915,12 @@ READ8_HANDLER ( apple2_c03x_r )
 
 
 
-/***************************************************************************
-  apple2_c03x_w
-***************************************************************************/
-
 WRITE8_HANDLER ( apple2_c03x_w )
 {
 	apple2_c03x_r(offset);
 }
 
 
-
-/***************************************************************************
-  apple2_c05x_r
-***************************************************************************/
 
 READ8_HANDLER ( apple2_c05x_r )
 {
@@ -1002,20 +937,12 @@ READ8_HANDLER ( apple2_c05x_r )
 
 
 
-/***************************************************************************
-  apple2_c05x_w
-***************************************************************************/
-
 WRITE8_HANDLER ( apple2_c05x_w )
 {
 	apple2_c05x_r(offset);
 }
 
 
-
-/***************************************************************************
-  apple2_c06x_r
-***************************************************************************/
 
 READ8_HANDLER ( apple2_c06x_r )
 {
@@ -1056,10 +983,6 @@ READ8_HANDLER ( apple2_c06x_r )
 
 
 
-/***************************************************************************
-  apple2_c07x_r
-***************************************************************************/
-
 READ8_HANDLER ( apple2_c07x_r )
 {
 	double x_calibration = TIME_IN_USEC(12.0);
@@ -1077,20 +1000,12 @@ READ8_HANDLER ( apple2_c07x_r )
 
 
 
-/***************************************************************************
-  apple2_c07x_w
-***************************************************************************/
-
 WRITE8_HANDLER ( apple2_c07x_w )
 {
 	apple2_c07x_r(offset);
 }
 
 
-
-/***************************************************************************
-  apple2_c08x_r
-***************************************************************************/
 
 READ8_HANDLER ( apple2_c08x_r )
 {
@@ -1124,20 +1039,12 @@ READ8_HANDLER ( apple2_c08x_r )
 
 
 
-/***************************************************************************
-  apple2_c08x_w
-***************************************************************************/
-
 WRITE8_HANDLER ( apple2_c08x_w )
 {
 	apple2_c08x_r(offset);
 }
 
 
-
-/* -----------------------------------------------------------------------
- * Language Card
- * ----------------------------------------------------------------------- */
 
 static UINT8 apple2_langcard_read(void *token, offs_t offset)
 {
@@ -1166,20 +1073,18 @@ const apple2_slotdevice apple2_slot_langcard =
 
 
 
-/* -----------------------------------------------------------------------
- * Mockingboard
- * ----------------------------------------------------------------------- */
-
 static void apple2_mockingboard_reset(void *token)
 {
 	/* TODO: fix this */
 	/* What follows is pure filth. It abuses the core like an angry pimp on a bad hair day. */
 
-	/* Since we know that the Mockingboard has no code ROM, we'll copy into the slot ROM space
-	   an image of the onboard ROM so that when an IRQ bankswitches to the onboard ROM, we read
-	   the proper stuff. Without this, it will choke and try to use the memory handler above, and
-	   fail miserably. That should really be fixed. I beg you -- if you are reading this comment,
-	   fix this :) */
+	/*
+	 * Since we know that the Mockingboard has no code ROM, we'll copy into the slot ROM space
+	 * an image of the onboard ROM so that when an IRQ bankswitches to the onboard ROM, we read
+	 * the proper stuff. Without this, it will choke and try to use the memory handler above, and
+	 * fail miserably. That should really be fixed. I beg you -- if you are reading this comment,
+	 * fix this :)
+	 */
 }
 
 
@@ -1282,10 +1187,6 @@ const apple2_slotdevice apple2_slot_mockingboard =
 };
 
 
-
-/* -----------------------------------------------------------------------
- * Floppy disk controller
- * ----------------------------------------------------------------------- */
 
 static int apple2_fdc_has_35;
 static int apple2_fdc_has_525;
@@ -1510,10 +1411,6 @@ const apple2_slotdevice apple2_slot_iwm =
 
 
 
-/* -----------------------------------------------------------------------
- * Driver init
- * ----------------------------------------------------------------------- */
-
 void apple2_init_common(const apple2_config *config)
 {
 	int i;
@@ -1551,9 +1448,7 @@ void apple2_init_common(const apple2_config *config)
 		}
 	}
 	
-	/* --------------------------------------------- *
-	 * set up the softswitch mask/set                *
-	 * --------------------------------------------- */
+	/* set up the softswitch mask/set */
 	a2_mask = ~0;
 	a2_set = 0;
 	
@@ -1591,9 +1486,11 @@ MACHINE_START( apple2 )
 		a2_cfg.slots[6] = &apple2_slot_floppy525;
 	}
 
-	/* there appears to be some hidden RAM that is swapped in on the Apple
+	/*
+	 * there appears to be some hidden RAM that is swapped in on the Apple
 	 * IIc plus; I have not found any official documentation but the BIOS
-	 * clearly uses this area as writeable memory */
+	 * clearly uses this area as writeable memory
+	 */
 	if (!strcmp(Machine->gamedrv->name, "apple2cp"))
 		apple2cp_ce00_ram = auto_malloc(0x200);
 

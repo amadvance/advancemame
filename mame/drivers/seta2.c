@@ -1,262 +1,236 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
+/*
+ *                           -= Newer Seta Hardware =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * CPU    :    TMP68301*
+ *
+ * Custom :    X1-010              Sound: 8 Bit PCM
+ *             DX-101              Sprites
+ *             DX-102 x3
+ *
+ * OSC:    50.0000MHz
+ *         32.5304MHz
+ *
+ * *   The Toshiba TMP68301 is a 68HC000 + serial I/O, parallel I/O,
+ *     3 timers, address decoder, wait generator, interrupt controller,
+ *     all integrated in a single chip.
+ *
+ * Ordered by Board        Year    Game                                    By
+ * P-FG01-1                1995    Guardians / Denjin Makai II             Banpresto
+ * PO-113A                 1994    Mobile Suit Gundam EX Revue             Banpresto
+ * P0-123A                 1996    Wakakusamonogatari Mahjong Yonshimai    Maboroshi Ware
+ * P0-125A ; KE (Namco)    1996    Kosodate Quiz My Angel                  Namco
+ * P0-136A ; KL (Namco)    1997    Kosodate Quiz My Angel 2                Namco
+ * P0-142A                 1999    Puzzle De Bowling                       Nihon System / Moss
+ * P0-142A + extra parts   2000    Penguin Brothers                        Subsino
+ * B0-003B                 2000    Deer Hunting USA                        Sammy
+ * B0-003B                 2001    Turkey Hunting USA                      Sammy
+ * B0-003B?                2001    Wing Shooting Championship              Sammy
+ * B0-003B?                2002    Trophy Hunting - Bear & Moose           Sammy
+ *
+ * TODO:
+ *
+ * - Proper emulation of the TMP68301 CPU, in a core file.
+ * - Flip screen / Zooming support.
+ * - Fix some graphics imperfections (e.g. color depth selection,
+ *   "tilemap" sprites) [all done? - NS]
+ * - I added a kludge involving a -0x10 yoffset, this fixes the lifeline in myangel.
+ *   I didn't find a better way to do it without breaking pzlbowl's title screen.
+ *
+ * mj4simai:
+ * - test mode doesn't work correctly, the grid is ok but when you press a key to go to the
+ *   next screen (input test) it stays up a second and then drops back into the game
+ *
+ * myangel:
+ * - some gfx at the end of the game (rays just before fireworks, and the border during
+ *   the wedding) have wrong colors. You can see the rays red, green and yellow because
+ *   that's how the palette is preinitialized by MAME, but the game never sets up those
+ *   palette entries. The game selects color depth "1", whose meaning is uncertain, and
+ *   color code 0 so I see no way to point to a different section of palette RAM.
+ *
+ * - there are glitches in the bg horizontal scroll in the wedding sequence at the end of
+ *   the game. It looks like "scrollx" should be delayed one frame wrt "xoffs".
+ *
+ * myangel2:
+ * - before each level, the background image is shown with completely wrong colors. It
+ *   corrects itself when the level starts.
+ *
+ * grdians:
+ * - the map screen after the character selection needs zooming. There is a global
+ *   zoom register that should affect the background map and the level picture but
+ *   not the frontmost frame. This latter should use color 7ff (the last one)
+ *   and ignore the individual color codes in the tiles data. Zooming is also
+ *   used briefly in pengbros.
+ */
 
-                          -= Newer Seta Hardware =-
+/*
+ * MS Gundam Ex Revue
+ * Banpresto, 1994
+ *
+ * This game runs on Seta/Allumer hardware
+ *
+ * PCB Layout
+ *
+ * PO-113A   BP949KA
+ * |----------------------------------|
+ * |  X1-010  6264  U28               |
+ * |                     581001   U19 |
+ * |     U3  U5  U2  U4  581001   U17 |
+ * |      62256   62256           U15 |
+ * |J                             U20 |
+ * |A    U77  68301               U18 |
+ * |M                     *       U16 |
+ * |M    93C46                    U23 |
+ * |A                             U22 |
+ * |                              U21 |
+ * |  DSW1            50MHz           |
+ * |  DSW2       PAL  32.5304MHz      |
+ * |       20MHz PAL                  |
+ * |----------------------------------|
+ *
+ * Notes:
+ *       *: unknown QFP208 (has large heatsink on it). Should be similar to other known
+ *          graphics chips used on Seta hardware of this era.
+ *       68301 clock: 16.000MHz
+ *       VSync: 60Hz
+ */
 
-                    driver by   Luca Elia (l.elia@tin.it)
+/*
+ * Guardians
+ * Banpresto, 1995
+ *
+ * This hardware is not common Banpresto hardware. Possibly licenced
+ * to them from another manufacturer? Or an early design that they decided
+ * not to use for future games? Either way, this game is _extremely_ rare :-)
+ *
+ * PCB Layout
+ *
+ * P-FG01-1
+ * |        X1-010 6264          U32 CXK581000          |
+ * |                                 CXK581000      U16 |
+ * |                                                    |
+ * |                                                U20 |
+ * |    U3 U5 U2 U4 62256 CXK58257                      |
+ * |                62256 CXK58257                  U15 |
+ * |                                                    |
+ * |J                                               U19 |
+ * |A    TMP68301AF-16                                  |
+ * |M                                               U18 |
+ * |M                           NEC                     |
+ * |A          NEC              DX-101              U22 |
+ * |           DX-102                                   |
+ * |                                                U17 |
+ * |                   PAL   50MHz                      |
+ * |                                                U21 |
+ * |           DSW1(8)                                  |
+ * |           DSW2(8)                   CXK58257 NEC   |
+ * |                                     CXK58257 DX-102|
+ *
+ * Notes:
+ *       HSync: 15.23kHz
+ *       VSync: 58.5Hz
+ */
 
+/*
+ *                             Penguin Brothers (Japan)
+ *
+ * (c)2000 Subsino
+ * Board:  P0-142A
+ * CPU:    TMP68301 (68000 core)
+ *
+ * OSC:    50.0000MHz
+ *         32.5304MHz
+ *         28.0000MHz
+ *
+ * Chips.: DX-101
+ *         DX-102 x3
+ * Sound:  X1-010
+ *
+ * Notes:  pzlbowl PCB with extra parts:
+ *         28MHz OSC
+ *         2x 62256 SRAM
+ *         74HC00
+ */
 
-CPU    :    TMP68301*
-
-Custom :    X1-010              Sound: 8 Bit PCM
-            DX-101              Sprites
-            DX-102 x3
-
-OSC:    50.0000MHz
-        32.5304MHz
-
-*   The Toshiba TMP68301 is a 68HC000 + serial I/O, parallel I/O,
-    3 timers, address decoder, wait generator, interrupt controller,
-    all integrated in a single chip.
-
--------------------------------------------------------------------------------------------
-Ordered by Board        Year    Game                                    By
--------------------------------------------------------------------------------------------
-P-FG01-1                1995    Guardians / Denjin Makai II             Banpresto
-PO-113A                 1994    Mobile Suit Gundam EX Revue             Banpresto
-P0-123A                 1996    Wakakusamonogatari Mahjong Yonshimai    Maboroshi Ware
-P0-125A ; KE (Namco)    1996    Kosodate Quiz My Angel                  Namco
-P0-136A ; KL (Namco)    1997    Kosodate Quiz My Angel 2                Namco
-P0-142A                 1999    Puzzle De Bowling                       Nihon System / Moss
-P0-142A + extra parts   2000    Penguin Brothers                        Subsino
-B0-003B                 2000    Deer Hunting USA                        Sammy
-B0-003B                 2001    Turkey Hunting USA                      Sammy
-B0-003B?                2001    Wing Shooting Championship              Sammy
-B0-003B?                2002    Trophy Hunting - Bear & Moose           Sammy
--------------------------------------------------------------------------------------------
-
-TODO:
-
-- Proper emulation of the TMP68301 CPU, in a core file.
-- Flip screen / Zooming support.
-- Fix some graphics imperfections (e.g. color depth selection,
-  "tilemap" sprites) [all done? - NS]
-- I added a kludge involving a -0x10 yoffset, this fixes the lifeline in myangel.
-  I didn't find a better way to do it without breaking pzlbowl's title screen.
-
-mj4simai:
-- test mode doesn't work correctly, the grid is ok but when you press a key to go to the
-  next screen (input test) it stays up a second and then drops back into the game
-
-myangel:
-- some gfx at the end of the game (rays just before fireworks, and the border during
-  the wedding) have wrong colors. You can see the rays red, green and yellow because
-  that's how the palette is preinitialized by MAME, but the game never sets up those
-  palette entries. The game selects color depth "1", whose meaning is uncertain, and
-  color code 0 so I see no way to point to a different section of palette RAM.
-
-- there are glitches in the bg horizontal scroll in the wedding sequence at the end of
-  the game. It looks like "scrollx" should be delayed one frame wrt "xoffs".
-
-myangel2:
-- before each level, the background image is shown with completely wrong colors. It
-  corrects itself when the level starts.
-
-grdians:
-- the map screen after the character selection needs zooming. There is a global
-  zoom register that should affect the background map and the level picture but
-  not the frontmost frame. This latter should use color 7ff (the last one)
-  and ignore the individual color codes in the tiles data. Zooming is also
-  used briefly in pengbros.
-
-***************************************************************************/
-
-/***************************************************************************
-
-MS Gundam Ex Revue
-Banpresto, 1994
-
-This game runs on Seta/Allumer hardware
-
-PCB Layout
-----------
-
-PO-113A   BP949KA
-|----------------------------------|
-|  X1-010  6264  U28               |
-|                     581001   U19 |
-|     U3  U5  U2  U4  581001   U17 |
-|      62256   62256           U15 |
-|J                             U20 |
-|A    U77  68301               U18 |
-|M                     *       U16 |
-|M    93C46                    U23 |
-|A                             U22 |
-|                              U21 |
-|  DSW1            50MHz           |
-|  DSW2       PAL  32.5304MHz      |
-|       20MHz PAL                  |
-|----------------------------------|
-
-Notes:
-      *: unknown QFP208 (has large heatsink on it). Should be similar to other known
-         graphics chips used on Seta hardware of this era.
-      68301 clock: 16.000MHz
-      VSync: 60Hz
-
-***************************************************************************/
-
-/***************************************************************************
-
-Guardians
-Banpresto, 1995
-
-This hardware is not common Banpresto hardware. Possibly licenced
-to them from another manufacturer? Or an early design that they decided
-not to use for future games? Either way, this game is _extremely_ rare :-)
-
-PCB Layout
-----------
-
-P-FG01-1
-------------------------------------------------------
-|        X1-010 6264          U32 CXK581000          |
-|                                 CXK581000      U16 |
-|                                                    |
-|                                                U20 |
-|    U3 U5 U2 U4 62256 CXK58257                      |
-|                62256 CXK58257                  U15 |
-|                                                    |
-|J                                               U19 |
-|A    TMP68301AF-16                                  |
-|M                                               U18 |
-|M                           NEC                     |
-|A          NEC              DX-101              U22 |
-|           DX-102                                   |
-|                                                U17 |
-|                   PAL   50MHz                      |
-|                                                U21 |
-|           DSW1(8)                                  |
-|           DSW2(8)                   CXK58257 NEC   |
-|                                     CXK58257 DX-102|
-------------------------------------------------------
-
-Notes:
-      HSync: 15.23kHz
-      VSync: 58.5Hz
-
-***************************************************************************/
-
-/***************************************************************************
-
-                            Penguin Brothers (Japan)
-
-(c)2000 Subsino
-Board:  P0-142A
-CPU:    TMP68301 (68000 core)
-
-OSC:    50.0000MHz
-        32.5304MHz
-        28.0000MHz
-
-Chips.: DX-101
-        DX-102 x3
-Sound:  X1-010
-
-Notes:  pzlbowl PCB with extra parts:
-        28MHz OSC
-        2x 62256 SRAM
-        74HC00
-
-***************************************************************************/
-
-/***************************************************************************
-
-Sammy USA Outdoor Shooting Series PCB
-
-Deer Hunting USA (c) 2000 Sammy USA
-Turkey Hunting USA (c) 2001 Sammy USA
-
-Wing Shooting Championship (c) 2001 Sammy USA*
-Trophy Hunting - Bear & Moose (c) 2002 Sammy USA*
-
-* Slightly different PCB then listed below.  Two Player input / connection ports
-
-   CPU: Toshiba TMP68301AF-16 (100 Pin PQFP)
- Video: NEC DX-101 (240 Pin PQFP)
-        NEC DX-102 (52 Pin PQFP x3)
- Sound: X1-010 (Mitsubishi M60016 Gate Array, 80 Pin PQFP)
-EEPROM: 93LC46BX (1K Low-power 64 x 16-bit organization serial EEPROM)
-   OSC: 50MHz & 28MHz
- Other: 8 Position Dipswitch x 2
-        Lattice ispLSI2032
-        Lattice isp1016E
-
-PCB Number: B0-003B
-+-----------------------------------------------------------+
-|             VOL                          +------+         |
-|                                          |X1-010|     M1  |
-|   +---+ +---+                            |M60016|         |
-|   |   | |   |  M    M                    |CALRUA|  +---+  |
-+-+ | U | | U |  2    1                    +------+  |   |  |
-  | | 0 | | 0 |                                      |   |  |
-+-+ | 7 | | 6 |  M    M                              | U |  |
-|   |   | |   |  2    1                              | 1 |  |
-|   +---+ +---+                                      | 8 |  |
-|                                          Lattice   |   |  |
-|   D +---+  C                            ispLSI2032 |   |  |
-|   S |DX |  N   BAT1           +-------+            +---+  |
-|   W |102|  5                  |Toshiba|  D                |
-|   1 +---+                     |  TMP  |  S EEPROM       C |
-|            C                  | 68301 |  W              N |
-|            N  Lattice         +-------+  2              2 |
-|            6  isp1016E                                    |
-|                               +----------+    50MHz       |
-|     +---+                     |          |                |
-|     |DX |  SW1                |   NEC    |    M   M       |
-|     |102|                     |  DX-101  |    3   3       |
-|     +---+         M  M        |          |                |
-|                   1  1        |          |                |
-|                               +----------+                |
-|                                                           |
-|                             +---+      +---++---++---+    |
-|                             |   |      |   ||   ||   |    |
-|     +---+        28MHz      |   |      |   ||   ||   |    |
-+-+   |DX |                   | U |      | U || U || U |    |
-  |   |102|                   | 4 |      | 4 || 3 || 3 |    |
-+-+   +---+                   | 0 |      | 1 || 8 || 9 |    |
-|                             |   |      |   ||   ||   |    |
-|                             |   |      |   ||   ||   |    |
-|                             +---+      +---++---++---+    |
-+-----------------------------------------------------------+
-
-Ram M1 are Toshiba TC55257DFL-70L
-Ram M2 are NEC D43001GU-70L
-Ram M3 are ISSI IS62C1024L-70Q
-
-U06 Program rom ST27C801 (even)
-U07 Program rom ST27C801 (odd)
-
-U18 Mask rom (Samples 23C32000 32Mbit (read as 27C322))
-
-U38 - U40 Mask roms (Graphics 23c64020 64Mbit) - 23C64020 read as 27C322 with pin11 +5v & 27C322 with pin11 GND
-
-***************************************************************************/
+/*
+ * Sammy USA Outdoor Shooting Series PCB
+ *
+ * Deer Hunting USA (c) 2000 Sammy USA
+ * Turkey Hunting USA (c) 2001 Sammy USA
+ *
+ * Wing Shooting Championship (c) 2001 Sammy USA*
+ * Trophy Hunting - Bear & Moose (c) 2002 Sammy USA*
+ *
+ * * Slightly different PCB then listed below.  Two Player input / connection ports
+ *
+ *    CPU: Toshiba TMP68301AF-16 (100 Pin PQFP)
+ *  Video: NEC DX-101 (240 Pin PQFP)
+ *         NEC DX-102 (52 Pin PQFP x3)
+ *  Sound: X1-010 (Mitsubishi M60016 Gate Array, 80 Pin PQFP)
+ * EEPROM: 93LC46BX (1K Low-power 64 x 16-bit organization serial EEPROM)
+ *    OSC: 50MHz & 28MHz
+ *  Other: 8 Position Dipswitch x 2
+ *         Lattice ispLSI2032
+ *         Lattice isp1016E
+ *
+ * PCB Number: B0-003B
+ * +-----------------------------------------------------------+
+ * |             VOL                          +------+         |
+ * |                                          |X1-010|     M1  |
+ * |   +---+ +---+                            |M60016|         |
+ * |   |   | |   |  M    M                    |CALRUA|  +---+  |
+ * +-+ | U | | U |  2    1                    +------+  |   |  |
+ *   | | 0 | | 0 |                                      |   |  |
+ * +-+ | 7 | | 6 |  M    M                              | U |  |
+ * |   |   | |   |  2    1                              | 1 |  |
+ * |   +---+ +---+                                      | 8 |  |
+ * |                                          Lattice   |   |  |
+ * |   D +---+  C                            ispLSI2032 |   |  |
+ * |   S |DX |  N   BAT1           +-------+            +---+  |
+ * |   W |102|  5                  |Toshiba|  D                |
+ * |   1 +---+                     |  TMP  |  S EEPROM       C |
+ * |            C                  | 68301 |  W              N |
+ * |            N  Lattice         +-------+  2              2 |
+ * |            6  isp1016E                                    |
+ * |                               +----------+    50MHz       |
+ * |     +---+                     |          |                |
+ * |     |DX |  SW1                |   NEC    |    M   M       |
+ * |     |102|                     |  DX-101  |    3   3       |
+ * |     +---+         M  M        |          |                |
+ * |                   1  1        |          |                |
+ * |                               +----------+                |
+ * |                                                           |
+ * |                             +---+      +---++---++---+    |
+ * |                             |   |      |   ||   ||   |    |
+ * |     +---+        28MHz      |   |      |   ||   ||   |    |
+ * +-+   |DX |                   | U |      | U || U || U |    |
+ *   |   |102|                   | 4 |      | 4 || 3 || 3 |    |
+ * +-+   +---+                   | 0 |      | 1 || 8 || 9 |    |
+ * |                             |   |      |   ||   ||   |    |
+ * |                             |   |      |   ||   ||   |    |
+ * |                             +---+      +---++---++---+    |
+ * +-----------------------------------------------------------+
+ *
+ * Ram M1 are Toshiba TC55257DFL-70L
+ * Ram M2 are NEC D43001GU-70L
+ * Ram M3 are ISSI IS62C1024L-70Q
+ *
+ * U06 Program rom ST27C801 (even)
+ * U07 Program rom ST27C801 (odd)
+ *
+ * U18 Mask rom (Samples 23C32000 32Mbit (read as 27C322))
+ *
+ * U38 - U40 Mask roms (Graphics 23c64020 64Mbit) - 23C64020 read as 27C322 with pin11 +5v & 27C322 with pin11 GND
+ */
 
 #include "driver.h"
 #include "machine/tmp68301.h"
 #include "machine/eeprom.h"
 #include "sound/x1_010.h"
 #include "seta.h"
-
-/***************************************************************************
-
-
-                            Memory Maps - Main CPU
-
-
-***************************************************************************/
 
 WRITE16_HANDLER( seta2_sound_bank_w )
 {
@@ -274,53 +248,45 @@ WRITE16_HANDLER( seta2_sound_bank_w )
 }
 
 
-/***************************************************************************
-                                Guardians
-***************************************************************************/
-
 static WRITE16_HANDLER( grdians_lockout_w )
 {
 	if (ACCESSING_LSB)
 	{
-		// initially 0, then either $25 (coin 1) or $2a (coin 2)
-		coin_counter_w(0,data & 0x01);	// or 0x04
-		coin_counter_w(1,data & 0x02);	// or 0x08
+		/* initially 0, then either $25 (coin 1) or $2a (coin 2) */
+		coin_counter_w(0,data & 0x01);	/* or 0x04 */
+		coin_counter_w(1,data & 0x02);	/* or 0x08 */
 	}
 }
 
 static ADDRESS_MAP_START( grdians_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x304000, 0x30ffff) AM_READ(MRA16_RAM					)	// ? seems tile data
-	AM_RANGE(0x600000, 0x600001) AM_READ(input_port_0_word_r		)	// DSW 1
-	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_1_word_r		)	// DSW 2
-	AM_RANGE(0x700000, 0x700001) AM_READ(input_port_2_word_r		)	// P1
-	AM_RANGE(0x700002, 0x700003) AM_READ(input_port_3_word_r		)	// P2
-	AM_RANGE(0x700004, 0x700005) AM_READ(input_port_4_word_r		)	// Coins
-	AM_RANGE(0x70000c, 0x70000d) AM_READ(watchdog_reset16_r		)	// Watchdog
-	AM_RANGE(0xb00000, 0xb03fff) AM_READ(seta_sound_word_r 		)	// Sound
-	AM_RANGE(0xc00000, 0xc3ffff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0xc40000, 0xc4ffff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0xfffc00, 0xffffff) AM_READ(MRA16_RAM					)	// TMP68301 Registers
+	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x304000, 0x30ffff) AM_READ(MRA16_RAM					)	/* ? seems tile data */
+	AM_RANGE(0x600000, 0x600001) AM_READ(input_port_0_word_r		)	/* DSW 1 */
+	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_1_word_r		)	/* DSW 2 */
+	AM_RANGE(0x700000, 0x700001) AM_READ(input_port_2_word_r		)	/* P1 */
+	AM_RANGE(0x700002, 0x700003) AM_READ(input_port_3_word_r		)	/* P2 */
+	AM_RANGE(0x700004, 0x700005) AM_READ(input_port_4_word_r		)	/* Coins */
+	AM_RANGE(0x70000c, 0x70000d) AM_READ(watchdog_reset16_r		)	/* Watchdog */
+	AM_RANGE(0xb00000, 0xb03fff) AM_READ(seta_sound_word_r 		)	/* Sound */
+	AM_RANGE(0xc00000, 0xc3ffff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0xc40000, 0xc4ffff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0xfffc00, 0xffffff) AM_READ(MRA16_RAM					)	/* TMP68301 Registers */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( grdians_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM							)	// RAM
-	AM_RANGE(0x304000, 0x30ffff) AM_WRITE(MWA16_RAM							)	// ? seems tile data
+	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM							)	/* RAM */
+	AM_RANGE(0x304000, 0x30ffff) AM_WRITE(MWA16_RAM							)	/* ? seems tile data */
 	AM_RANGE(0x800000, 0x800001) AM_WRITE(grdians_lockout_w					)
-	AM_RANGE(0xb00000, 0xb03fff) AM_WRITE(seta_sound_word_w 				)	// Sound
-	AM_RANGE(0xc00000, 0xc3ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0xc40000, 0xc4ffff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0xc50000, 0xc5ffff) AM_WRITE(MWA16_RAM							)	// cleared
-	AM_RANGE(0xc60000, 0xc6003f) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs		)	// Video Registers
-	AM_RANGE(0xe00010, 0xe0001f) AM_WRITE(seta2_sound_bank_w				)	// Samples Banks
-	AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	// TMP68301 Registers
+	AM_RANGE(0xb00000, 0xb03fff) AM_WRITE(seta_sound_word_w 				)	/* Sound */
+	AM_RANGE(0xc00000, 0xc3ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0xc40000, 0xc4ffff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0xc50000, 0xc5ffff) AM_WRITE(MWA16_RAM							)	/* cleared */
+	AM_RANGE(0xc60000, 0xc6003f) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs		)	/* Video Registers */
+	AM_RANGE(0xe00010, 0xe0001f) AM_WRITE(seta2_sound_bank_w				)	/* Samples Banks */
+	AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	/* TMP68301 Registers */
 ADDRESS_MAP_END
-
-/***************************************************************************
-                        Mobile Suit Gundam EX Revue
-***************************************************************************/
 
 static NVRAM_HANDLER(93C46_gundamex)
 {
@@ -360,39 +326,35 @@ WRITE16_HANDLER( gundamex_eeprom_w )
 }
 
 static ADDRESS_MAP_START( gundamex_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x500000, 0x57ffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x600000, 0x600001) AM_READ(input_port_0_word_r		)	// DSW 1
-	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_1_word_r		)	// DSW 2
-	AM_RANGE(0x700000, 0x700001) AM_READ(input_port_2_word_r		)	// P1
-	AM_RANGE(0x700002, 0x700003) AM_READ(input_port_3_word_r		)	// P2
-	AM_RANGE(0x700004, 0x700005) AM_READ(input_port_4_word_r		)	// Coins
-	AM_RANGE(0x700008, 0x700009) AM_READ(input_port_5_word_r		)	// P1
-	AM_RANGE(0x70000a, 0x70000b) AM_READ(input_port_6_word_r		)	// P2
-	AM_RANGE(0xb00000, 0xb03fff) AM_READ(seta_sound_word_r 		)	// Sound
-	AM_RANGE(0xfffd0a, 0xfffd0b) AM_READ(gundamex_eeprom_r		)	// parallel data register
+	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x500000, 0x57ffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x600000, 0x600001) AM_READ(input_port_0_word_r		)	/* DSW 1 */
+	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_1_word_r		)	/* DSW 2 */
+	AM_RANGE(0x700000, 0x700001) AM_READ(input_port_2_word_r		)	/* P1 */
+	AM_RANGE(0x700002, 0x700003) AM_READ(input_port_3_word_r		)	/* P2 */
+	AM_RANGE(0x700004, 0x700005) AM_READ(input_port_4_word_r		)	/* Coins */
+	AM_RANGE(0x700008, 0x700009) AM_READ(input_port_5_word_r		)	/* P1 */
+	AM_RANGE(0x70000a, 0x70000b) AM_READ(input_port_6_word_r		)	/* P2 */
+	AM_RANGE(0xb00000, 0xb03fff) AM_READ(seta_sound_word_r 		)	/* Sound */
+	AM_RANGE(0xfffd0a, 0xfffd0b) AM_READ(gundamex_eeprom_r		)	/* parallel data register */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( gundamex_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM							)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM							)	// RAM
-	AM_RANGE(0x500000, 0x57ffff) AM_WRITE(MWA16_ROM							)	// ROM
+	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM							)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM							)	/* RAM */
+	AM_RANGE(0x500000, 0x57ffff) AM_WRITE(MWA16_ROM							)	/* ROM */
 	AM_RANGE(0x70000c, 0x70000d) AM_WRITE(watchdog_reset16_w				)
 	AM_RANGE(0x800000, 0x800001) AM_WRITE(grdians_lockout_w					)
-	AM_RANGE(0xb00000, 0xb03fff) AM_WRITE(seta_sound_word_w 				)	// Sound
-	AM_RANGE(0xc00000, 0xc3ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0xc40000, 0xc4ffff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0xc50000, 0xc5ffff) AM_WRITE(MWA16_RAM							)	// cleared
-	AM_RANGE(0xc60000, 0xc6003f) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs		)	// Video Registers
-	AM_RANGE(0xe00010, 0xe0001f) AM_WRITE(seta2_sound_bank_w				)	// Samples Banks
-	AM_RANGE(0xfffd0a, 0xfffd0b) AM_WRITE(gundamex_eeprom_w 				)   // parallel data register
-	AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	// TMP68301 Registers
+	AM_RANGE(0xb00000, 0xb03fff) AM_WRITE(seta_sound_word_w 				)	/* Sound */
+	AM_RANGE(0xc00000, 0xc3ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0xc40000, 0xc4ffff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0xc50000, 0xc5ffff) AM_WRITE(MWA16_RAM							)	/* cleared */
+	AM_RANGE(0xc60000, 0xc6003f) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs		)	/* Video Registers */
+	AM_RANGE(0xe00010, 0xe0001f) AM_WRITE(seta2_sound_bank_w				)	/* Samples Banks */
+	AM_RANGE(0xfffd0a, 0xfffd0b) AM_WRITE(gundamex_eeprom_w 				)   /* parallel data register */
+	AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	/* TMP68301 Registers */
 ADDRESS_MAP_END
-
-/***************************************************************************
-                      Wakakusamonogatari Mahjong Yonshimai
-***************************************************************************/
 
 static int keyboard_row;
 
@@ -416,104 +378,94 @@ static WRITE16_HANDLER( mj4simai_keyboard_w )
 }
 
 static ADDRESS_MAP_START( mj4simai_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x600000, 0x600001) AM_READ(mj4simai_p1_r				)	// P1
-	AM_RANGE(0x600002, 0x600003) AM_READ(mj4simai_p1_r				)	// P2, but I'm using P1 again
-	AM_RANGE(0x600006, 0x600007) AM_READ(watchdog_reset16_r		)	// Watchdog
-	AM_RANGE(0x600100, 0x600101) AM_READ(input_port_2_word_r		)	//
-	AM_RANGE(0x600300, 0x600301) AM_READ(input_port_0_word_r		)	// DSW 1
-	AM_RANGE(0x600302, 0x600303) AM_READ(input_port_1_word_r		)	// DSW 2
-	AM_RANGE(0xb00000, 0xb03fff) AM_READ(seta_sound_word_r 		)	// Sound
-	AM_RANGE(0xc00000, 0xc3ffff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0xc40000, 0xc4ffff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0xfffc00, 0xffffff) AM_READ(MRA16_RAM					)	// TMP68301 Registers
+	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x600000, 0x600001) AM_READ(mj4simai_p1_r				)	/* P1 */
+	AM_RANGE(0x600002, 0x600003) AM_READ(mj4simai_p1_r				)	/* P2, but I'm using P1 again */
+	AM_RANGE(0x600006, 0x600007) AM_READ(watchdog_reset16_r		)	/* Watchdog */
+	AM_RANGE(0x600100, 0x600101) AM_READ(input_port_2_word_r		)
+	AM_RANGE(0x600300, 0x600301) AM_READ(input_port_0_word_r		)	/* DSW 1 */
+	AM_RANGE(0x600302, 0x600303) AM_READ(input_port_1_word_r		)	/* DSW 2 */
+	AM_RANGE(0xb00000, 0xb03fff) AM_READ(seta_sound_word_r 		)	/* Sound */
+	AM_RANGE(0xc00000, 0xc3ffff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0xc40000, 0xc4ffff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0xfffc00, 0xffffff) AM_READ(MRA16_RAM					)	/* TMP68301 Registers */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mj4simai_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x600004, 0x600005) AM_WRITE(mj4simai_keyboard_w			)	// select keyboard row to read
-	AM_RANGE(0x600200, 0x600201) AM_WRITE(MWA16_NOP						)	// Leds? Coins?
-	AM_RANGE(0x600300, 0x60030f) AM_WRITE(seta2_sound_bank_w			)	// Samples Banks
-	AM_RANGE(0xb00000, 0xb03fff) AM_WRITE(seta_sound_word_w 			)	// Sound
-	AM_RANGE(0xc00000, 0xc3ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0xc40000, 0xc4ffff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0xc60000, 0xc6003f) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs	)	// Video Registers
-	AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	// TMP68301 Registers
+	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x600004, 0x600005) AM_WRITE(mj4simai_keyboard_w			)	/* select keyboard row to read */
+	AM_RANGE(0x600200, 0x600201) AM_WRITE(MWA16_NOP						)	/* Leds? Coins? */
+	AM_RANGE(0x600300, 0x60030f) AM_WRITE(seta2_sound_bank_w			)	/* Samples Banks */
+	AM_RANGE(0xb00000, 0xb03fff) AM_WRITE(seta_sound_word_w 			)	/* Sound */
+	AM_RANGE(0xc00000, 0xc3ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0xc40000, 0xc4ffff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0xc60000, 0xc6003f) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs	)	/* Video Registers */
+	AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	/* TMP68301 Registers */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                            Kosodate Quiz My Angel
-***************************************************************************/
-
 static ADDRESS_MAP_START( myangel_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x700000, 0x700001) AM_READ(input_port_2_word_r		)	// P1
-	AM_RANGE(0x700002, 0x700003) AM_READ(input_port_3_word_r		)	// P2
-	AM_RANGE(0x700004, 0x700005) AM_READ(input_port_4_word_r		)	// Coins
-	AM_RANGE(0x700006, 0x700007) AM_READ(watchdog_reset16_r		)	// Watchdog
-	AM_RANGE(0x700300, 0x700301) AM_READ(input_port_0_word_r		)	// DSW 1
-	AM_RANGE(0x700302, 0x700303) AM_READ(input_port_1_word_r		)	// DSW 2
-	AM_RANGE(0xb00000, 0xb03fff) AM_READ(seta_sound_word_r 		)	// Sound
-	AM_RANGE(0xc00000, 0xc3ffff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0xc40000, 0xc4ffff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0xfffc00, 0xffffff) AM_READ(MRA16_RAM					)	// TMP68301 Registers
+	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x700000, 0x700001) AM_READ(input_port_2_word_r		)	/* P1 */
+	AM_RANGE(0x700002, 0x700003) AM_READ(input_port_3_word_r		)	/* P2 */
+	AM_RANGE(0x700004, 0x700005) AM_READ(input_port_4_word_r		)	/* Coins */
+	AM_RANGE(0x700006, 0x700007) AM_READ(watchdog_reset16_r		)	/* Watchdog */
+	AM_RANGE(0x700300, 0x700301) AM_READ(input_port_0_word_r		)	/* DSW 1 */
+	AM_RANGE(0x700302, 0x700303) AM_READ(input_port_1_word_r		)	/* DSW 2 */
+	AM_RANGE(0xb00000, 0xb03fff) AM_READ(seta_sound_word_r 		)	/* Sound */
+	AM_RANGE(0xc00000, 0xc3ffff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0xc40000, 0xc4ffff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0xfffc00, 0xffffff) AM_READ(MRA16_RAM					)	/* TMP68301 Registers */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( myangel_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x700200, 0x700201) AM_WRITE(MWA16_NOP						)	// Leds? Coins?
-	AM_RANGE(0x700310, 0x70031f) AM_WRITE(seta2_sound_bank_w			)	// Samples Banks
-	AM_RANGE(0xb00000, 0xb03fff) AM_WRITE(seta_sound_word_w 			)	// Sound
-	AM_RANGE(0xc00000, 0xc3ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0xc40000, 0xc4ffff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0xc60000, 0xc6003f) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs	)	// Video Registers
-	AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	// TMP68301 Registers
+	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x700200, 0x700201) AM_WRITE(MWA16_NOP						)	/* Leds? Coins? */
+	AM_RANGE(0x700310, 0x70031f) AM_WRITE(seta2_sound_bank_w			)	/* Samples Banks */
+	AM_RANGE(0xb00000, 0xb03fff) AM_WRITE(seta_sound_word_w 			)	/* Sound */
+	AM_RANGE(0xc00000, 0xc3ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0xc40000, 0xc4ffff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0xc60000, 0xc6003f) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs	)	/* Video Registers */
+	AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	/* TMP68301 Registers */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                            Kosodate Quiz My Angel 2
-***************************************************************************/
-
 static ADDRESS_MAP_START( myangel2_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x600000, 0x600001) AM_READ(input_port_2_word_r		)	// P1
-	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_3_word_r		)	// P2
-	AM_RANGE(0x600004, 0x600005) AM_READ(input_port_4_word_r		)	// Coins
-	AM_RANGE(0x600006, 0x600007) AM_READ(watchdog_reset16_r		)	// Watchdog
-	AM_RANGE(0x600300, 0x600301) AM_READ(input_port_0_word_r		)	// DSW 1
-	AM_RANGE(0x600302, 0x600303) AM_READ(input_port_1_word_r		)	// DSW 2
-	AM_RANGE(0xb00000, 0xb03fff) AM_READ(seta_sound_word_r 		)	// Sound
-	AM_RANGE(0xd00000, 0xd3ffff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0xd40000, 0xd4ffff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0xfffc00, 0xffffff) AM_READ(MRA16_RAM					)	// TMP68301 Registers
+	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x600000, 0x600001) AM_READ(input_port_2_word_r		)	/* P1 */
+	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_3_word_r		)	/* P2 */
+	AM_RANGE(0x600004, 0x600005) AM_READ(input_port_4_word_r		)	/* Coins */
+	AM_RANGE(0x600006, 0x600007) AM_READ(watchdog_reset16_r		)	/* Watchdog */
+	AM_RANGE(0x600300, 0x600301) AM_READ(input_port_0_word_r		)	/* DSW 1 */
+	AM_RANGE(0x600302, 0x600303) AM_READ(input_port_1_word_r		)	/* DSW 2 */
+	AM_RANGE(0xb00000, 0xb03fff) AM_READ(seta_sound_word_r 		)	/* Sound */
+	AM_RANGE(0xd00000, 0xd3ffff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0xd40000, 0xd4ffff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0xfffc00, 0xffffff) AM_READ(MRA16_RAM					)	/* TMP68301 Registers */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( myangel2_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x600200, 0x600201) AM_WRITE(MWA16_NOP						)	// Leds? Coins?
-	AM_RANGE(0x600300, 0x60030f) AM_WRITE(seta2_sound_bank_w			)	// Samples Banks
-	AM_RANGE(0xb00000, 0xb03fff) AM_WRITE(seta_sound_word_w 			)	// Sound
-	AM_RANGE(0xd00000, 0xd3ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0xd40000, 0xd4ffff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0xd60000, 0xd6003f) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs	)	// Video Registers
-	AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	// TMP68301 Registers
+	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x600200, 0x600201) AM_WRITE(MWA16_NOP						)	/* Leds? Coins? */
+	AM_RANGE(0x600300, 0x60030f) AM_WRITE(seta2_sound_bank_w			)	/* Samples Banks */
+	AM_RANGE(0xb00000, 0xb03fff) AM_WRITE(seta_sound_word_w 			)	/* Sound */
+	AM_RANGE(0xd00000, 0xd3ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0xd40000, 0xd4ffff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0xd60000, 0xd6003f) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs	)	/* Video Registers */
+	AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	/* TMP68301 Registers */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Puzzle De Bowling
-***************************************************************************/
-
-/*  The game checks for a specific value read from the ROM region.
-    The offset to use is stored in RAM at address 0x20BA16 */
+/**
+ * The game checks for a specific value read from the ROM region.
+ * The offset to use is stored in RAM at address 0x20BA16
+ */
 READ16_HANDLER( pzlbowl_protection_r )
 {
 	UINT32 address = (program_read_word(0x20ba16) << 16) | program_read_word(0x20ba18);
@@ -535,74 +487,66 @@ WRITE16_HANDLER( pzlbowl_coin_counter_w )
 }
 
 static ADDRESS_MAP_START( pzlbowl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x400300, 0x400301) AM_READ(input_port_0_word_r		)	// DSW 1
-	AM_RANGE(0x400302, 0x400303) AM_READ(input_port_1_word_r		)	// DSW 2
-	AM_RANGE(0x500000, 0x500001) AM_READ(input_port_2_word_r		)	// P1
-	AM_RANGE(0x500002, 0x500003) AM_READ(input_port_3_word_r		)	// P2
-	AM_RANGE(0x500004, 0x500005) AM_READ(pzlbowl_coins_r			)	// Coins + Protection?
-	AM_RANGE(0x500006, 0x500007) AM_READ(watchdog_reset16_r		)	// Watchdog
-	AM_RANGE(0x700000, 0x700001) AM_READ(pzlbowl_protection_r		)	// Protection
-	AM_RANGE(0x800000, 0x83ffff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0x840000, 0x84ffff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0x900000, 0x903fff) AM_READ(seta_sound_word_r 		)	// Sound
-	AM_RANGE(0xfffc00, 0xffffff) AM_READ(MRA16_RAM					)	// TMP68301 Registers
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x400300, 0x400301) AM_READ(input_port_0_word_r		)	/* DSW 1 */
+	AM_RANGE(0x400302, 0x400303) AM_READ(input_port_1_word_r		)	/* DSW 2 */
+	AM_RANGE(0x500000, 0x500001) AM_READ(input_port_2_word_r		)	/* P1 */
+	AM_RANGE(0x500002, 0x500003) AM_READ(input_port_3_word_r		)	/* P2 */
+	AM_RANGE(0x500004, 0x500005) AM_READ(pzlbowl_coins_r			)	/* Coins + Protection? */
+	AM_RANGE(0x500006, 0x500007) AM_READ(watchdog_reset16_r		)	/* Watchdog */
+	AM_RANGE(0x700000, 0x700001) AM_READ(pzlbowl_protection_r		)	/* Protection */
+	AM_RANGE(0x800000, 0x83ffff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0x840000, 0x84ffff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0x900000, 0x903fff) AM_READ(seta_sound_word_r 		)	/* Sound */
+	AM_RANGE(0xfffc00, 0xffffff) AM_READ(MRA16_RAM					)	/* TMP68301 Registers */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( pzlbowl_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x400300, 0x40030f) AM_WRITE(seta2_sound_bank_w			)	// Samples Banks
-	AM_RANGE(0x500004, 0x500005) AM_WRITE(pzlbowl_coin_counter_w		)	// Coins Counter
-	AM_RANGE(0x800000, 0x83ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0x840000, 0x84ffff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x860000, 0x86003f) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs	)	// Video Registers
-	AM_RANGE(0x900000, 0x903fff) AM_WRITE(seta_sound_word_w 			)	// Sound
-	AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	// TMP68301 Registers
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x400300, 0x40030f) AM_WRITE(seta2_sound_bank_w			)	/* Samples Banks */
+	AM_RANGE(0x500004, 0x500005) AM_WRITE(pzlbowl_coin_counter_w		)	/* Coins Counter */
+	AM_RANGE(0x800000, 0x83ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0x840000, 0x84ffff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x860000, 0x86003f) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs	)	/* Video Registers */
+	AM_RANGE(0x900000, 0x903fff) AM_WRITE(seta_sound_word_w 			)	/* Sound */
+	AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	/* TMP68301 Registers */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                            Penguin Bros
-***************************************************************************/
-
 static ADDRESS_MAP_START( penbros_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM					)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x210000, 0x23ffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x300000, 0x30ffff) AM_READ(MRA16_RAM					)	// RAM
-	AM_RANGE(0x500300, 0x500301) AM_READ(input_port_0_word_r		)	// DSW 1
-	AM_RANGE(0x500302, 0x500303) AM_READ(input_port_1_word_r		)	// DSW 2
-	AM_RANGE(0x600000, 0x600001) AM_READ(input_port_2_word_r		)	// P1
-	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_3_word_r		)	// P2
-	AM_RANGE(0x600004, 0x600005) AM_READ(input_port_4_word_r		)	// Coins
-	AM_RANGE(0x600006, 0x600007) AM_READ(watchdog_reset16_r		)	// Watchdog
-//  AM_RANGE(0x700000, 0x700001) AM_READ(pzlbowl_protection_r       )   // Protection
-	AM_RANGE(0xb00000, 0xb3ffff) AM_READ(MRA16_RAM					)	// Sprites
-	AM_RANGE(0xb40000, 0xb4ffff) AM_READ(MRA16_RAM					)	// Palette
-	AM_RANGE(0xa00000, 0xa03fff) AM_READ(seta_sound_word_r 		)	// Sound
-	AM_RANGE(0xfffc00, 0xffffff) AM_READ(MRA16_RAM					)	// TMP68301 Registers
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM					)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x210000, 0x23ffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x300000, 0x30ffff) AM_READ(MRA16_RAM					)	/* RAM */
+	AM_RANGE(0x500300, 0x500301) AM_READ(input_port_0_word_r		)	/* DSW 1 */
+	AM_RANGE(0x500302, 0x500303) AM_READ(input_port_1_word_r		)	/* DSW 2 */
+	AM_RANGE(0x600000, 0x600001) AM_READ(input_port_2_word_r		)	/* P1 */
+	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_3_word_r		)	/* P2 */
+	AM_RANGE(0x600004, 0x600005) AM_READ(input_port_4_word_r		)	/* Coins */
+	AM_RANGE(0x600006, 0x600007) AM_READ(watchdog_reset16_r		)	/* Watchdog */
+/* AM_RANGE(0x700000, 0x700001) AM_READ(pzlbowl_protection_r       )   // Protection */
+	AM_RANGE(0xb00000, 0xb3ffff) AM_READ(MRA16_RAM					)	/* Sprites */
+	AM_RANGE(0xb40000, 0xb4ffff) AM_READ(MRA16_RAM					)	/* Palette */
+	AM_RANGE(0xa00000, 0xa03fff) AM_READ(seta_sound_word_r 		)	/* Sound */
+	AM_RANGE(0xfffc00, 0xffffff) AM_READ(MRA16_RAM					)	/* TMP68301 Registers */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( penbros_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	// ROM
-	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x300000, 0x30ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x210000, 0x23ffff) AM_WRITE(MWA16_RAM						)	// RAM
-	AM_RANGE(0x500300, 0x50030f) AM_WRITE(seta2_sound_bank_w			)	// Samples Banks
-	AM_RANGE(0x600004, 0x600005) AM_WRITE(pzlbowl_coin_counter_w		)	// Coins Counter
-	AM_RANGE(0xb00000, 0xb3ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0xb40000, 0xb4ffff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0xb60000, 0xb6003f) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs	)	// Video Registers
-	AM_RANGE(0xa00000, 0xa03fff) AM_WRITE(seta_sound_word_w 			)	// Sound
-	AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	// TMP68301 Registers
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM						)	/* ROM */
+	AM_RANGE(0x200000, 0x20ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x300000, 0x30ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x210000, 0x23ffff) AM_WRITE(MWA16_RAM						)	/* RAM */
+	AM_RANGE(0x500300, 0x50030f) AM_WRITE(seta2_sound_bank_w			)	/* Samples Banks */
+	AM_RANGE(0x600004, 0x600005) AM_WRITE(pzlbowl_coin_counter_w		)	/* Coins Counter */
+	AM_RANGE(0xb00000, 0xb3ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0xb40000, 0xb4ffff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0xb60000, 0xb6003f) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs	)	/* Video Registers */
+	AM_RANGE(0xa00000, 0xa03fff) AM_WRITE(seta_sound_word_w 			)	/* Sound */
+	AM_RANGE(0xfffc00, 0xffffff) AM_WRITE(tmp68301_regs_w) AM_BASE(&tmp68301_regs	)	/* TMP68301 Registers */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                            Sammy Outdoor Shooting
-***************************************************************************/
 
 static READ16_HANDLER( samshoot_lightgun1_r )
 {
@@ -620,7 +564,7 @@ static WRITE16_HANDLER( samshoot_coin_w )
 	{
 		coin_counter_w(0, data & 0x10);
 		coin_counter_w(1, data & 0x20);
-		// Are these connected? They are set in I/O test
+		/* Are these connected? They are set in I/O test */
 		coin_lockout_w(0,~data & 0x40);
 		coin_lockout_w(1,~data & 0x80);
 	}
@@ -630,37 +574,27 @@ static ADDRESS_MAP_START( samshoot_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE( 0x000000, 0x1fffff ) AM_ROM
 	AM_RANGE( 0x200000, 0x20ffff ) AM_RAM
 	AM_RANGE( 0x300000, 0x30ffff ) AM_RAM AM_BASE(&generic_nvram16) AM_SIZE(&generic_nvram_size)
-	AM_RANGE( 0x400000, 0x400001 ) AM_READ( input_port_0_word_r )	// DSW 1
-	AM_RANGE( 0x400002, 0x400003 ) AM_READ( input_port_9_word_r )	// Buttons
-	AM_RANGE( 0x400300, 0x40030f ) AM_WRITE( seta2_sound_bank_w )	// Samples Banks
-	AM_RANGE( 0x500000, 0x500001 ) AM_READ( samshoot_lightgun1_r )	// P1
-	AM_RANGE( 0x580000, 0x580001 ) AM_READ( samshoot_lightgun2_r )	// P2
-	AM_RANGE( 0x700000, 0x700001 ) AM_READ( input_port_6_word_r )	// Trigger
-	AM_RANGE( 0x700002, 0x700003 ) AM_READ( input_port_7_word_r )	// Pump
-	AM_RANGE( 0x700004, 0x700005 ) AM_READWRITE( input_port_8_word_r, samshoot_coin_w )	// Coins
-	AM_RANGE( 0x700006, 0x700007 ) AM_READ( watchdog_reset16_r )	// Watchdog?
-	AM_RANGE( 0x800000, 0x83ffff ) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)	// Sprites
-	AM_RANGE( 0x840000, 0x84ffff ) AM_READWRITE(MRA16_RAM, paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)	// Palette
-	AM_RANGE( 0x860000, 0x86003f ) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs)	// Video Registers
-	AM_RANGE( 0x900000, 0x903fff ) AM_READWRITE(seta_sound_word_r, seta_sound_word_w	)	// Sound
-	AM_RANGE( 0xfffd0a, 0xfffd0b ) AM_READ( input_port_1_word_r )	// parallel data register (DSW 2)
-	AM_RANGE( 0xfffc00, 0xffffff ) AM_READWRITE( MRA16_RAM, tmp68301_regs_w) AM_BASE(&tmp68301_regs )	// TMP68301 Registers
+	AM_RANGE( 0x400000, 0x400001 ) AM_READ( input_port_0_word_r )	/* DSW 1 */
+	AM_RANGE( 0x400002, 0x400003 ) AM_READ( input_port_9_word_r )	/* Buttons */
+	AM_RANGE( 0x400300, 0x40030f ) AM_WRITE( seta2_sound_bank_w )	/* Samples Banks */
+	AM_RANGE( 0x500000, 0x500001 ) AM_READ( samshoot_lightgun1_r )	/* P1 */
+	AM_RANGE( 0x580000, 0x580001 ) AM_READ( samshoot_lightgun2_r )	/* P2 */
+	AM_RANGE( 0x700000, 0x700001 ) AM_READ( input_port_6_word_r )	/* Trigger */
+	AM_RANGE( 0x700002, 0x700003 ) AM_READ( input_port_7_word_r )	/* Pump */
+	AM_RANGE( 0x700004, 0x700005 ) AM_READWRITE( input_port_8_word_r, samshoot_coin_w )	/* Coins */
+	AM_RANGE( 0x700006, 0x700007 ) AM_READ( watchdog_reset16_r )	/* Watchdog? */
+	AM_RANGE( 0x800000, 0x83ffff ) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)	/* Sprites */
+	AM_RANGE( 0x840000, 0x84ffff ) AM_READWRITE(MRA16_RAM, paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)	/* Palette */
+	AM_RANGE( 0x860000, 0x86003f ) AM_WRITE(seta2_vregs_w) AM_BASE(&seta2_vregs)	/* Video Registers */
+	AM_RANGE( 0x900000, 0x903fff ) AM_READWRITE(seta_sound_word_r, seta_sound_word_w	)	/* Sound */
+	AM_RANGE( 0xfffd0a, 0xfffd0b ) AM_READ( input_port_1_word_r )	/* parallel data register (DSW 2) */
+	AM_RANGE( 0xfffc00, 0xffffff ) AM_READWRITE( MRA16_RAM, tmp68301_regs_w) AM_BASE(&tmp68301_regs )	/* TMP68301 Registers */
 ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-
-                                Input Ports
-
-***************************************************************************/
-
-/***************************************************************************
-                        Mobile Suit Gundam EX Revue
-***************************************************************************/
-
 INPUT_PORTS_START( gundamex )
-	PORT_START_TAG("IN0")	// $600000.w
+	PORT_START_TAG("IN0")	/* $600000.w */
 	PORT_DIPNAME( 0x0001, 0x0001, "1" )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -685,7 +619,7 @@ INPUT_PORTS_START( gundamex )
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN1")	// $600002.w
+	PORT_START_TAG("IN1")	/* $600002.w */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( 3C_1C ) )
@@ -712,7 +646,7 @@ INPUT_PORTS_START( gundamex )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2")	// $700000.w
+	PORT_START_TAG("IN2")	/* $700000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
@@ -723,7 +657,7 @@ INPUT_PORTS_START( gundamex )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN3")	// $700002.w
+	PORT_START_TAG("IN3")	/* $700002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
@@ -734,20 +668,20 @@ INPUT_PORTS_START( gundamex )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN4")	// $700004.w
+	PORT_START_TAG("IN4")	/* $700004.w */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(5)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(5)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT(  0x0010, IP_ACTIVE_LOW,  IPT_UNKNOWN ) //jumper pad
-	PORT_DIPNAME( 0x0020, 0x0020, DEF_STR( Language ) ) 		 //jumper pad
+	PORT_BIT(  0x0010, IP_ACTIVE_LOW,  IPT_UNKNOWN ) /* jumper pad */
+	PORT_DIPNAME( 0x0020, 0x0020, DEF_STR( Language ) ) 		 /* jumper pad */
 	PORT_DIPSETTING(      0x0020, DEF_STR( English ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Japanese ) )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 
-	PORT_START_TAG("IN5")	// $700008.w
+	PORT_START_TAG("IN5")	/* $700008.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW,  IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_UNKNOWN )
@@ -758,7 +692,7 @@ INPUT_PORTS_START( gundamex )
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 
-	PORT_START_TAG("IN6")	// $70000a.w
+	PORT_START_TAG("IN6")	/* $70000a.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW,  IPT_BUTTON4 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_UNKNOWN )
@@ -770,17 +704,13 @@ INPUT_PORTS_START( gundamex )
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/***************************************************************************
-                                Guardians
-***************************************************************************/
-
 INPUT_PORTS_START( grdians )
-	PORT_START_TAG("IN0")	// $600000.w
+	PORT_START_TAG("IN0")	/* $600000.w */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(      0x0002, DEF_STR( Easy )    )	// 0
-	PORT_DIPSETTING(      0x0003, DEF_STR( Normal )  )	// 1
-	PORT_DIPSETTING(      0x0001, DEF_STR( Hard )    )	// 2
-	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )	// 3
+	PORT_DIPSETTING(      0x0002, DEF_STR( Easy )    )	/* 0 */
+	PORT_DIPSETTING(      0x0003, DEF_STR( Normal )  )	/* 1 */
+	PORT_DIPSETTING(      0x0001, DEF_STR( Hard )    )	/* 2 */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )	/* 3 */
 	PORT_DIPNAME( 0x0004, 0x0004, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -798,7 +728,7 @@ INPUT_PORTS_START( grdians )
 	PORT_DIPSETTING(      0x0080, DEF_STR( On ) )
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN1")	// $600002.w
+	PORT_START_TAG("IN1")	/* $600002.w */
 	PORT_DIPNAME( 0x000f, 0x000f, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( 3C_1C ) )
@@ -836,7 +766,7 @@ INPUT_PORTS_START( grdians )
 
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2")	// $700000.w
+	PORT_START_TAG("IN2")	/* $700000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
@@ -848,7 +778,7 @@ INPUT_PORTS_START( grdians )
 
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN3")	// $700002.w
+	PORT_START_TAG("IN3")	/* $700002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
@@ -860,7 +790,7 @@ INPUT_PORTS_START( grdians )
 
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN4")	// $700004.w
+	PORT_START_TAG("IN4")	/* $700004.w */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(5)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(5)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
@@ -874,12 +804,8 @@ INPUT_PORTS_START( grdians )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                      Wakakusamonogatari Mahjong Yonshimai
-***************************************************************************/
-
 INPUT_PORTS_START( mj4simai )
-	PORT_START_TAG("IN0")	// $600300.w
+	PORT_START_TAG("IN0")	/* $600300.w */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( 4C_1C ) )
@@ -905,7 +831,7 @@ INPUT_PORTS_START( mj4simai )
 
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN1")	// $600302.w
+	PORT_START_TAG("IN1")	/* $600302.w */
 	PORT_DIPNAME( 0x0007, 0x0004, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0004, "0" )
 	PORT_DIPSETTING(      0x0003, "1" )
@@ -933,7 +859,7 @@ INPUT_PORTS_START( mj4simai )
 
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2")	// $600100.w
+	PORT_START_TAG("IN2")	/* $600100.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(5)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(5)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
@@ -945,7 +871,7 @@ INPUT_PORTS_START( mj4simai )
 
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN3")	// $600000(0)
+	PORT_START_TAG("IN3")	/* $600000(0) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_A )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_E )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_I )
@@ -954,7 +880,7 @@ INPUT_PORTS_START( mj4simai )
 	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_START1  )
 	PORT_BIT(0xffc0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN4")	// $600000(1)
+	PORT_START_TAG("IN4")	/* $600000(1) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_B )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_F )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_J )
@@ -963,7 +889,7 @@ INPUT_PORTS_START( mj4simai )
 	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_MAHJONG_BET )
 	PORT_BIT(0xffc0, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
-	PORT_START_TAG("IN5")	// $600000(2)
+	PORT_START_TAG("IN5")	/* $600000(2) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_C )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_G )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_K )
@@ -971,14 +897,14 @@ INPUT_PORTS_START( mj4simai )
 	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_MAHJONG_RON )
 	PORT_BIT( 0xffe0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN6")	// $600000(3)
+	PORT_START_TAG("IN6")	/* $600000(3) */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_D )
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_H )
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_L )
 	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_MAHJONG_PON )
 	PORT_BIT( 0xfff0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN7")	// $600000(4)
+	PORT_START_TAG("IN7")	/* $600000(4) */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_MAHJONG_LAST_CHANCE )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_MAHJONG_SCORE )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_MAHJONG_DOUBLE_UP )
@@ -991,12 +917,8 @@ INPUT_PORTS_START( mj4simai )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                            Kosodate Quiz My Angel
-***************************************************************************/
-
 INPUT_PORTS_START( myangel )
-	PORT_START_TAG("IN0")	// $700300.w
+	PORT_START_TAG("IN0")	/* $700300.w */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x0002, 0x0002, "Unknown 1-1" )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Off ) )
@@ -1021,7 +943,7 @@ INPUT_PORTS_START( myangel )
 
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN1")	// $700302.w
+	PORT_START_TAG("IN1")	/* $700302.w */
 	PORT_DIPNAME( 0x000f, 0x000f, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( 3C_1C ) )
@@ -1054,7 +976,7 @@ INPUT_PORTS_START( myangel )
 
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2") //$700000.w
+	PORT_START_TAG("IN2") /* $700000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1066,7 +988,7 @@ INPUT_PORTS_START( myangel )
 
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN3") //$700002.w
+	PORT_START_TAG("IN3") /* $700002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1078,7 +1000,7 @@ INPUT_PORTS_START( myangel )
 
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN4") //$700004.w
+	PORT_START_TAG("IN4") /* $700004.w */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(5)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(5)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
@@ -1092,12 +1014,8 @@ INPUT_PORTS_START( myangel )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                            Kosodate Quiz My Angel 2
-***************************************************************************/
-
 INPUT_PORTS_START( myangel2 )
-	PORT_START_TAG("IN0") //$600300.w
+	PORT_START_TAG("IN0") /* $600300.w */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x0002, 0x0002, "Unknown 1-1" )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Off ) )
@@ -1122,7 +1040,7 @@ INPUT_PORTS_START( myangel2 )
 
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN1") //$600302.w
+	PORT_START_TAG("IN1") /* $600302.w */
 	PORT_DIPNAME( 0x000f, 0x000f, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( 3C_1C ) )
@@ -1155,7 +1073,7 @@ INPUT_PORTS_START( myangel2 )
 
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2") //$600000.w
+	PORT_START_TAG("IN2") /* $600000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1167,7 +1085,7 @@ INPUT_PORTS_START( myangel2 )
 
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN3") //$600002.w
+	PORT_START_TAG("IN3") /* $600002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1179,7 +1097,7 @@ INPUT_PORTS_START( myangel2 )
 
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN4") //$600004.w
+	PORT_START_TAG("IN4") /* $600004.w */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(5)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(5)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
@@ -1193,12 +1111,8 @@ INPUT_PORTS_START( myangel2 )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Puzzle De Bowling
-***************************************************************************/
-
 INPUT_PORTS_START( pzlbowl )
-	PORT_START_TAG("IN0") //$400300.w
+	PORT_START_TAG("IN0") /* $400300.w */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
@@ -1209,32 +1123,34 @@ INPUT_PORTS_START( pzlbowl )
 	PORT_DIPNAME( 0x0038, 0x0038, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0030, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0038, DEF_STR( Normal ) )
-//  PORT_DIPSETTING(      0x0028, DEF_STR( Normal ) )
-//  PORT_DIPSETTING(      0x0020, DEF_STR( Normal ) )
-//  PORT_DIPSETTING(      0x0018, DEF_STR( Normal ) )
-//  PORT_DIPSETTING(      0x0010, DEF_STR( Normal ) )
-//  PORT_DIPSETTING(      0x0008, DEF_STR( Normal ) )
+/*
+ * PORT_DIPSETTING(      0x0028, DEF_STR( Normal ) )
+ * PORT_DIPSETTING(      0x0020, DEF_STR( Normal ) )
+ * PORT_DIPSETTING(      0x0018, DEF_STR( Normal ) )
+ * PORT_DIPSETTING(      0x0010, DEF_STR( Normal ) )
+ * PORT_DIPSETTING(      0x0008, DEF_STR( Normal ) )
+ */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Hard ) )
 	PORT_DIPNAME( 0x00c0, 0x00c0, "Winning Rounds (Player VS Player)" )
 	PORT_DIPSETTING(      0x0040, "1" )
 	PORT_DIPSETTING(      0x00c0, "2" )
-//  PORT_DIPSETTING(      0x0000, "2" )
+/* PORT_DIPSETTING(      0x0000, "2" ) */
 	PORT_DIPSETTING(      0x0080, "3" )
 
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN1") //$400302.w
+	PORT_START_TAG("IN1") /* $400302.w */
 	PORT_DIPNAME( 0x000f, 0x000f, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0008, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( 3C_2C ) )
-//  PORT_DIPSETTING(      0x0002, DEF_STR( 1C_1C ) )
+/* PORT_DIPSETTING(      0x0002, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(      0x000f, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(      0x0003, DEF_STR( 3C_4C ) )
 	PORT_DIPSETTING(      0x0007, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(      0x000e, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( 2C_5C ) )
-//  PORT_DIPSETTING(      0x000d, DEF_STR( 1C_3C ) )
+/* PORT_DIPSETTING(      0x000d, DEF_STR( 1C_3C ) ) */
 	PORT_DIPSETTING(      0x0001, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x000c, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(      0x000b, DEF_STR( 1C_5C ) )
@@ -1256,7 +1172,7 @@ INPUT_PORTS_START( pzlbowl )
 
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2") //$500000.w
+	PORT_START_TAG("IN2") /* $500000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
@@ -1268,7 +1184,7 @@ INPUT_PORTS_START( pzlbowl )
 
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN3") //$500002.w
+	PORT_START_TAG("IN3") /* $500002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
@@ -1280,25 +1196,21 @@ INPUT_PORTS_START( pzlbowl )
 
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN4") //$500004.w
+	PORT_START_TAG("IN4") /* $500004.w */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(5)
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(5)	// unused, test mode shows it
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(5)	/* unused, test mode shows it */
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW,  IPT_SERVICE ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1)
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x0020, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT(  0x0080, IP_ACTIVE_HIGH, IPT_SPECIAL  )	// Protection?
+	PORT_BIT(  0x0080, IP_ACTIVE_HIGH, IPT_SPECIAL  )	/* Protection? */
 
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/***************************************************************************
-                            Penguin Bros
-***************************************************************************/
-
 INPUT_PORTS_START( penbros )
-	PORT_START_TAG("IN0") //$500300.w
+	PORT_START_TAG("IN0") /* $500300.w */
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Off ) )
@@ -1322,7 +1234,7 @@ INPUT_PORTS_START( penbros )
 
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN1") //$500302.w
+	PORT_START_TAG("IN1") /* $500302.w */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0003, DEF_STR( Normal ) )
@@ -1336,7 +1248,7 @@ INPUT_PORTS_START( penbros )
 	PORT_DIPNAME( 0x0030, 0x0030, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(      0x0010, "150k and 500k" )
 	PORT_DIPSETTING(      0x0030, "200k and 700k" )
-	PORT_DIPSETTING(      0x0000, "Every 250k" )	// no extra life after the one at 1500k
+	PORT_DIPSETTING(      0x0000, "Every 250k" )	/* no extra life after the one at 1500k */
 	PORT_DIPSETTING(      0x0020, DEF_STR( None ) )
 	PORT_DIPNAME( 0x00c0, 0x00c0, "Winning Rounds (Player VS Player)" )
 	PORT_DIPSETTING(      0x00c0, "2" )
@@ -1346,33 +1258,33 @@ INPUT_PORTS_START( penbros )
 
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2") //$600000.w
+	PORT_START_TAG("IN2") /* $600000.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)	// unsure if used
+	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)	/* unsure if used */
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_START1 )
 
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN3") //$600002.w
+	PORT_START_TAG("IN3") /* $600002.w */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)	// unsure if used
+	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)	/* unsure if used */
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_START2 )
 
 	PORT_BIT(  0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN4") //$600004.w
+	PORT_START_TAG("IN4") /* $600004.w */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(5)
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(5)	// unused, test mode shows it
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(5)	/* unused, test mode shows it */
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW,  IPT_SERVICE1 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW,  IPT_SERVICE ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1)
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW,  IPT_UNKNOWN )
@@ -1384,12 +1296,8 @@ INPUT_PORTS_START( penbros )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                            Sammy Outdoor Shooting
-***************************************************************************/
-
 INPUT_PORTS_START( deerhunt )
-	PORT_START_TAG("DSW1") // IN0 - $400000.w
+	PORT_START_TAG("DSW1") /* IN0 - $400000.w */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0005, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( 2C_1C ) )
@@ -1414,7 +1322,7 @@ INPUT_PORTS_START( deerhunt )
 	PORT_SERVICE(         0x0080, IP_ACTIVE_LOW )
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("DSW2") // IN1 - fffd0a.w
+	PORT_START_TAG("DSW2") /* IN1 - fffd0a.w */
 	PORT_DIPNAME( 0x0001, 0x0001, "Vert. Flip Screen" )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -1440,37 +1348,37 @@ INPUT_PORTS_START( deerhunt )
 	PORT_DIPSETTING(      0x0000, "Hand Gun" )
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("GUN1Y") // IN2 - $500000.b
+	PORT_START_TAG("GUN1Y") /* IN2 - $500000.b */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0x08,0xf8) PORT_SENSITIVITY(35) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START_TAG("GUN1X")	// IN3 - $500001.b
+	PORT_START_TAG("GUN1X")	/* IN3 - $500001.b */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_X ) PORT_MINMAX(0x25,0xc5) PORT_SENSITIVITY(35) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START_TAG("GUN2Y")	// IN4 - $580000.b
-	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )	// P2 gun, read but not used
+	PORT_START_TAG("GUN2Y")	/* IN4 - $580000.b */
+	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* P2 gun, read but not used */
 
-	PORT_START_TAG("GUN2X")	// IN5 - $580001.b
-	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )	// P2 gun, read but not used
+	PORT_START_TAG("GUN2X")	/* IN5 - $580001.b */
+	PORT_BIT( 0xffff, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* P2 gun, read but not used */
 
-	PORT_START_TAG("TRIGGER")	// IN6 - $700000
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_SPECIAL )	// trigger
+	PORT_START_TAG("TRIGGER")	/* IN6 - $700000 */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_SPECIAL )	/* trigger */
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1  )
 	PORT_BIT( 0xff3f, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("PUMP")	// IN7 - $700003.b
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_SPECIAL )	// pump
+	PORT_START_TAG("PUMP")	/* IN7 - $700003.b */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_SPECIAL )	/* pump */
 	PORT_BIT( 0xffbf, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("COIN")	// IN8 - $700005.b
+	PORT_START_TAG("COIN")	/* IN8 - $700005.b */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_SERVICE2 )
 	PORT_BIT( 0xfff0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("BUTTONS")	// IN9 - $400002
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON1 )	// trigger
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_BUTTON2 )	// pump
+	PORT_START_TAG("BUTTONS")	/* IN9 - $400002 */
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON1 )	/* trigger */
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_BUTTON2 )	/* pump */
 	PORT_BIT( 0xfffc, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
@@ -1478,7 +1386,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( turkhunt )
 	PORT_INCLUDE(deerhunt)
 
-	PORT_MODIFY("DSW2") // IN1 - fffd0a.w
+	PORT_MODIFY("DSW2") /* IN1 - fffd0a.w */
 	PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Lives ) )
 	PORT_DIPSETTING(      0x0040, "2" )
 	PORT_DIPSETTING(      0x0000, "3" )
@@ -1488,7 +1396,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( wschamp )
 	PORT_INCLUDE(deerhunt)
 
-	PORT_MODIFY("DSW1")	// IN0 - $400000.w
+	PORT_MODIFY("DSW1")	/* IN0 - $400000.w */
 	PORT_DIPNAME( 0x000f, 0x000f, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0009, "4 Coins Start, 4 Coins Continue" )
 	PORT_DIPSETTING(      0x0008, "4 Coins Start, 3 Coins Continue" )
@@ -1509,7 +1417,7 @@ INPUT_PORTS_START( wschamp )
 	PORT_SERVICE(         0x0080, IP_ACTIVE_LOW )
 	PORT_BIT(     0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_MODIFY("DSW2") // IN1 - fffd0a.w
+	PORT_MODIFY("DSW2") /* IN1 - fffd0a.w */
 	PORT_DIPNAME( 0x0020, 0x0020, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(      0x0020, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -1517,56 +1425,48 @@ INPUT_PORTS_START( wschamp )
 	PORT_DIPSETTING(      0x0040, "2" )
 	PORT_DIPSETTING(      0x0000, "3" )
 
-	PORT_MODIFY("GUN2Y") // IN4 - $580000.b
+	PORT_MODIFY("GUN2Y") /* IN4 - $580000.b */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0x08,0xf8) PORT_SENSITIVITY(35) PORT_KEYDELTA(10) PORT_PLAYER(2)
 
-	PORT_MODIFY("GUN2X")	// IN5 - $580001.b
+	PORT_MODIFY("GUN2X")	/* IN5 - $580001.b */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_X ) PORT_MINMAX(0x25,0xc5) PORT_SENSITIVITY(35) PORT_KEYDELTA(10) PORT_PLAYER(2)
 
-	PORT_MODIFY("TRIGGER")	// IN6 - $700000
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SPECIAL )	// trigger P2
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_SPECIAL )	// trigger P1
+	PORT_MODIFY("TRIGGER")	/* IN6 - $700000 */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SPECIAL )	/* trigger P2 */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_SPECIAL )	/* trigger P1 */
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START1  )
 	PORT_BIT( 0xff1f, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_MODIFY("PUMP")	// IN7 - $700003.b
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SPECIAL )	// pump P2
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_SPECIAL )	// pump P1
+	PORT_MODIFY("PUMP")	/* IN7 - $700003.b */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_SPECIAL )	/* pump P2 */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_SPECIAL )	/* pump P1 */
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START2  )
 	PORT_BIT( 0xff1f, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_MODIFY("COIN")	// IN8 - $700005.b
+	PORT_MODIFY("COIN")	/* IN8 - $700005.b */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_SERVICE2 )
 	PORT_BIT( 0xfff0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_MODIFY("BUTTONS")	// IN9 - $400002
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON1 )	// trigger P1
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_BUTTON2 )	// pump P1
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 )	PORT_PLAYER(2)	// trigger P2
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 )	PORT_PLAYER(2)	// pump P2
+	PORT_MODIFY("BUTTONS")	/* IN9 - $400002 */
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_BUTTON1 )	/* trigger P1 */
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_BUTTON2 )	/* pump P1 */
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 )	PORT_PLAYER(2)	/* trigger P2 */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 )	PORT_PLAYER(2)	/* pump P2 */
 	PORT_BIT( 0xffcc, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( trophyh )
 	PORT_INCLUDE(wschamp)
 
-	PORT_MODIFY("DSW2") // IN1 - fffd0a.w
+	PORT_MODIFY("DSW2") /* IN1 - fffd0a.w */
 	PORT_DIPNAME( 0x0020, 0x0020, "Blood Color" )  /* WSChamp doesn't use Blood Color, so add it back in */
 	PORT_DIPSETTING(      0x0020, "Red" )
 	PORT_DIPSETTING(      0x0000, "Yellow" )
 INPUT_PORTS_END
 
-
-/***************************************************************************
-
-
-                            Graphics Layouts
-
-
-***************************************************************************/
 
 static const gfx_layout layout_4bpp_lo =
 {
@@ -1643,8 +1543,10 @@ static const gfx_layout layout_2bpp_hi =
 	8*8*2
 };
 
-/*  Tiles are 8bpp, but the hardware is additionally able to discard
-    some bitplanes and use the low 4 bits only, or the high 4 bits only */
+/*
+ * Tiles are 8bpp, but the hardware is additionally able to discard
+ * some bitplanes and use the low 4 bits only, or the high 4 bits only
+ */
 static const gfx_decode gfxdecodeinfo[] =
 {
 	{ REGION_GFX1, 0, &layout_4bpp_lo, 0, 0x8000/16 },
@@ -1656,12 +1558,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-
-/***************************************************************************
-
-                                Machine Drivers
-
-***************************************************************************/
 
 static INTERRUPT_GEN( seta2_interrupt )
 {
@@ -1679,10 +1575,10 @@ static INTERRUPT_GEN( samshoot_interrupt )
 	switch ( cpu_getiloops() )
 	{
 		case 0:
-			tmp68301_external_interrupt_0();	// vblank
+			tmp68301_external_interrupt_0();	/* vblank */
 			break;
 		case 1:
-			tmp68301_external_interrupt_2();	// to do: hook up x1-10 interrupts
+			tmp68301_external_interrupt_2();	/* to do: hook up x1-10 interrupts */
 			break;
 	}
 }
@@ -1817,12 +1713,6 @@ static MACHINE_DRIVER_START( samshoot )
 	MDRV_VISIBLE_AREA(0x40, 0x180-1, 0x40, 0x130-1)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-                                ROMs Loading
-
-***************************************************************************/
 
 ROM_START( gundamex )
 	ROM_REGION( 0x600000, REGION_CPU1, 0 )		/* TMP68301 Code */
@@ -2109,7 +1999,7 @@ ROM_END
 
 
 GAME( 1994, gundamex,  0,        gundamex, gundamex, 0,        ROT0, "Banpresto",             "Mobile Suit Gundam EX Revue", 0 )
-GAME( 1995, grdians,   0,        grdians,  grdians,  0,        ROT0, "Banpresto",             "Guardians / Denjin Makai II",                  GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )	// Displays (c) Winky Soft at game's end.
+GAME( 1995, grdians,   0,        grdians,  grdians,  0,        ROT0, "Banpresto",             "Guardians / Denjin Makai II",                  GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )	/* Displays (c) Winky Soft at game's end. */
 GAME( 1996, mj4simai,  0,        mj4simai, mj4simai, 0,        ROT0, "Maboroshi Ware",        "Wakakusamonogatari Mahjong Yonshimai (Japan)", GAME_NO_COCKTAIL )
 GAME( 1996, myangel,   0,        myangel,  myangel,  0,        ROT0, "Namco",                 "Kosodate Quiz My Angel (Japan)",               GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )
 GAME( 1997, myangel2,  0,        myangel2, myangel2, 0,        ROT0, "Namco",                 "Kosodate Quiz My Angel 2 (Japan)",             GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )

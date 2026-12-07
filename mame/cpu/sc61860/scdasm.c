@@ -1,14 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/*****************************************************************************
+/*
+ * Portable sharp 61860 emulator interface
+ * (sharp pocket computers)
  *
- *	 sc61860.c
- *	 portable sharp 61860 emulator interface
- *   (sharp pocket computers)
- *
- *	 Copyright (c) 2000 Peter Trauner, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2000 Peter Trauner, all rights reserved.
+ */
 
 #include <stdio.h>
 #ifdef MAME_DEBUG
@@ -19,56 +16,57 @@
 #include "sc.h"
 
 /*
-  new:
-  clra 0x23
-  nopt 0x33
-  nopt 0x68
-  nopt 0x6a
-  rz n 0x72, 0x73, 0x76, 0x77
-  tsma 0xc6
-  nopw 0xcd
-  nopw 0xd3
-  sz n 0xd7
-  nopw 0xda
+ *   new:
+ *   clra 0x23
+ *   nopt 0x33
+ *   nopt 0x68
+ *   nopt 0x6a
+ *   rz n 0x72, 0x73, 0x76, 0x77
+ *   tsma 0xc6
+ *   nopw 0xcd
+ *   nopw 0xd3
+ *   sz n 0xd7
+ *   nopw 0xda
+ *
+ * !  writ 211 nopw?
+ */
 
-!  writ 211 nopw?
-*/
-
-/* explanations for the sharp mnemonics
-   d data: external memory
-   m memory: internal memory (address in p register)
-   p register (internal memory adress)
-   q register (internal memory adress), internally used in several opcodes!?
-   r stack pointer (internal memory)
-   c carry flag
-   z zero flag
-
-   the following are special internal memory registers
-   a akkumulator: (2)
-   b b register: (3)
-   i,j,k,l,v,w counter
-   x external memory address
-   y external memory address
-   ia input/output (92)
-   ib input/output (93)
-   f0 output (94)
-   c output(95)
-
-   li load immediate
-   ld load accu
-   st store accu
-   or
-   an and
-   inc
-   dec
-   ad add
-   sb sub
-   cp compare
-   jr jump relativ
-   jp jump absolut
-   mv move
-   ex exchange
-*/
+/*
+ * explanations for the sharp mnemonics
+ * d data: external memory
+ * m memory: internal memory (address in p register)
+ * p register (internal memory adress)
+ * q register (internal memory adress), internally used in several opcodes!?
+ * r stack pointer (internal memory)
+ * c carry flag
+ * z zero flag
+ *
+ * the following are special internal memory registers
+ * a akkumulator: (2)
+ * b b register: (3)
+ * i,j,k,l,v,w counter
+ * x external memory address
+ * y external memory address
+ * ia input/output (92)
+ * ib input/output (93)
+ * f0 output (94)
+ * c output(95)
+ *
+ * li load immediate
+ * ld load accu
+ * st store accu
+ * or
+ * an and
+ * inc
+ * dec
+ * ad add
+ * sb sub
+ * cp compare
+ * jr jump relativ
+ * jp jump absolut
+ * mv move
+ * ex exchange
+ */
 
 
 typedef enum {
@@ -201,7 +199,7 @@ unsigned sc61860_dasm(char *dst, unsigned oldpc)
 				break;
 			case Etc:
 				sprintf(dst,"%-6s",table[oper].mnemonic);
-				/*H imm, abs */
+				/* H imm, abs */
 				/* abs */
 				break;
 			case Cal: case Lp: break;

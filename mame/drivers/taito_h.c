@@ -1,75 +1,64 @@
 // license:BSD-3-Clause
 // copyright-holders:Yochizo
-/***************************************************************************
-
-Taito H system
-----------------------------
-driver by Yochizo
-
-This driver is heavily dependent on the Raine source.
-Very thanks to Richard Bush and the Raine team. Also,
-I have been given a lot of helpful informations by
-Yasuhiro Ogawa. Thank you, Yasu.
-
-
-Supported games :
-==================
- Syvalion          (C) 1988 Taito
- Record Breaker    (C) 1988 Taito
- Dynamite League   (C) 1990 Taito
-
-
-System specs :
-===============
- CPU   : MC68000 (12 MHz) x 1, Z80 (4 MHz?, sound CPU) x 1
- Sound : YM2610, YM3016?
- OSC   : 20.000 MHz, 8.000 MHz, 24.000 MHz
- Chips : TC0070RGB (Palette?)
-         TC0220IOC (Input)
-         TC0140SYT (Sound communication)
-         TC0130LNB (???)
-         TC0160ROM (???)
-         TC0080VCO (Video?)
-
- name             irq    resolution   tx-layer   tc0220ioc
- --------------------------------------------------------------
- Syvalion          2       512x400      used     port-based
- Record Breaker    2       320x240     unused    port-based
- Dynamite League   1       320x240     unused   address-based
-
-
-Known issues :
-===============
- - Y coordinate of sprite zooming is non-linear, so currently implemented
-   hand-tuned value and this is used for only Record Breaker.
- - Sprite and BG1 priority bit is not understood. It is defined by sprite
-   priority in Record Breaker and by zoom value and some scroll value in
-   Dynamite League. So, some priority problems still remain.
- - A scroll value of text layer seems to be nonexistence.
- - Background zoom effect is not working in flip screen mode.
- - Sprite zoom is a bit wrong.
- - Title screen of dynamite league is wrong a bit, which is mentioned by
-   Yasuhiro Ogawa.
-
-TODO :
-========
- - Make dipswitches clear.
- - Implemented BG1 : sprite priority. Currently it is not brought out priority
-   bit.
- - Fix sprite coordinates.
- - Improve zoom y coordinate.
- - Text layer scroll if exists.
- - Speed up and clean up the code [some of video routines now in taitoic.c]
-
-Dleague: junky sprites (sometimes) at bottom of screen in
-flipscreen.
-
-Recordbr: missing hand of opponent when he ends in swimming
-race and you're still on the blocks. Bug?
-
-Recordbr: loads of unmapped IOC reads and writes.
-
-****************************************************************************/
+/*
+ * Taito H system
+ * driver by Yochizo
+ *
+ * This driver is heavily dependent on the Raine source.
+ * Very thanks to Richard Bush and the Raine team. Also,
+ * I have been given a lot of helpful informations by
+ * Yasuhiro Ogawa. Thank you, Yasu.
+ *
+ * Supported games :
+ *  Syvalion          (C) 1988 Taito
+ *  Record Breaker    (C) 1988 Taito
+ *  Dynamite League   (C) 1990 Taito
+ *
+ * System specs :
+ *  CPU   : MC68000 (12 MHz) x 1, Z80 (4 MHz?, sound CPU) x 1
+ *  Sound : YM2610, YM3016?
+ *  OSC   : 20.000 MHz, 8.000 MHz, 24.000 MHz
+ *  Chips : TC0070RGB (Palette?)
+ *          TC0220IOC (Input)
+ *          TC0140SYT (Sound communication)
+ *          TC0130LNB (???)
+ *          TC0160ROM (???)
+ *          TC0080VCO (Video?)
+ *
+ *  name             irq    resolution   tx-layer   tc0220ioc
+ *  Syvalion          2       512x400      used     port-based
+ *  Record Breaker    2       320x240     unused    port-based
+ *  Dynamite League   1       320x240     unused   address-based
+ *
+ * Known issues :
+ *  - Y coordinate of sprite zooming is non-linear, so currently implemented
+ *    hand-tuned value and this is used for only Record Breaker.
+ *  - Sprite and BG1 priority bit is not understood. It is defined by sprite
+ *    priority in Record Breaker and by zoom value and some scroll value in
+ *    Dynamite League. So, some priority problems still remain.
+ *  - A scroll value of text layer seems to be nonexistence.
+ *  - Background zoom effect is not working in flip screen mode.
+ *  - Sprite zoom is a bit wrong.
+ *  - Title screen of dynamite league is wrong a bit, which is mentioned by
+ *    Yasuhiro Ogawa.
+ *
+ * TODO :
+ *  - Make dipswitches clear.
+ *  - Implemented BG1 : sprite priority. Currently it is not brought out priority
+ *    bit.
+ *  - Fix sprite coordinates.
+ *  - Improve zoom y coordinate.
+ *  - Text layer scroll if exists.
+ *  - Speed up and clean up the code [some of video routines now in taitoic.c]
+ *
+ * Dleague: junky sprites (sometimes) at bottom of screen in
+ * flipscreen.
+ *
+ * Recordbr: missing hand of opponent when he ends in swimming
+ * race and you're still on the blocks. Bug?
+ *
+ * Recordbr: loads of unmapped IOC reads and writes.
+ */
 
 
 #include "driver.h"
@@ -78,12 +67,6 @@ Recordbr: loads of unmapped IOC reads and writes.
 #include "sound/2610intf.h"
 
 
-
-/***************************************************************************
-
-  Variable
-
-***************************************************************************/
 
 static UINT16 *taitoh_68000_mainram;
 
@@ -95,13 +78,9 @@ VIDEO_UPDATE( recordbr );
 VIDEO_UPDATE( dleague );
 
 
-/***************************************************************************
-
-  Interrupt(s)
-
-***************************************************************************/
-
-/* Handler called by the YM2610 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the YM2610 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -121,12 +100,6 @@ static struct YM2610interface dleague_ym2610_interface =
 	REGION_SOUND1
 };
 
-
-/***************************************************************************
-
-  Memory Handler(s)
-
-***************************************************************************/
 
 static READ16_HANDLER( taitoh_mirrorram_r )
 {
@@ -197,12 +170,6 @@ static WRITE8_HANDLER( sound_bankswitch_w )
 	reset_sound_region();
 }
 
-
-/***************************************************************************
-
-  Memory Map(s)
-
-***************************************************************************/
 
 static ADDRESS_MAP_START( syvalion_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
@@ -300,12 +267,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf200, 0xf200) AM_WRITE(sound_bankswitch_w)
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-
-  Input Port(s)
-
-***************************************************************************/
 
 #define TAITO_COINAGE_JAPAN_8 \
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) ) \
@@ -522,12 +483,6 @@ INPUT_PORTS_START( dleague )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-  Machine Driver(s)
-
-***************************************************************************/
-
 static const gfx_layout tilelayout =
 {
 	16,16,	/* 16x16 pixels */
@@ -568,7 +523,7 @@ static const gfx_decode recordbr_gfxdecodeinfo[] =
 static const gfx_decode dleague_gfxdecodeinfo[] =
 {
 	{ REGION_GFX1, 0, &tilelayout, 0,     32*16 },
-	{ REGION_GFX2, 0, &charlayout, 32*16, 16    },	// seems to be bogus...?
+	{ REGION_GFX2, 0, &charlayout, 32*16, 16    },	/* seems to be bogus...? */
 	{ -1 } /* end of array */
 };
 
@@ -692,12 +647,6 @@ static MACHINE_DRIVER_START( dleague )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( syvalion )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* main cpu */
 	ROM_LOAD16_BYTE( "b51-20.bin", 0x00000, 0x20000, CRC(440b6418) SHA1(262b65f39eb13c11ae7b87013951097ab0a9cb63) )
@@ -795,7 +744,7 @@ ROM_START( dleague )
 ROM_END
 
 
-/*  ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT     MONITOR  COMPANY  FULLNAME */
+/* ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT     MONITOR  COMPANY  FULLNAME */
 GAME( 1988, syvalion, 0,        syvalion, syvalion, 0,       ROT0,    "Taito Corporation", "Syvalion (Japan)", 0 )
 GAME( 1988, recordbr, 0,        recordbr, recordbr, 0,       ROT0,    "Taito Corporation Japan", "Recordbreaker (World)", 0 )
 GAME( 1990, dleague,  0,        dleague,  dleague,  0,       ROT0,    "Taito Corporation", "Dynamite League (Japan)", 0 )

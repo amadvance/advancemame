@@ -1,37 +1,33 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Deniam games
-
-driver by Nicola Salmoria
-
-
-http://deniam.co.kr/text/c_game01.htm
-
-Title            System     Date
----------------- ---------- ----------
-GO!GO!           deniam-16b 1995/10/11
-Logic Pro        deniam-16b 1996/10/20
-Karian Cross     deniam-16b 1997/04/17
-LOTTERY GAME     deniam-16c 1997/05/21
-Logic Pro 2      deniam-16c 1997/06/20
-Propose          deniam-16c 1997/06/21
-
-They call the hardware "deniam-16", but it's actually pretty much identical to
-Sega System 16.
-
-
-Notes:
-
-- The logicpr2 OKIM6295 ROM has four banks, but the game seems to only use 0 and 1.
-- logicpro dip switches might be wrong (using the logicpr2 ones)
-- flip screen is not supported but these games don't use it (no flip screen dip
-  and no cocktail mode)
-- if it's like System 16, the top bit of palette ram should be an additional bit
-  for Green. But is it ever not 0?
-
-***************************************************************************/
+/*
+ * Deniam games
+ *
+ * driver by Nicola Salmoria
+ *
+ * http://deniam.co.kr/text/c_game01.htm
+ *
+ * Title            System     Date
+ * ---------------- ---------- ----------
+ * GO!GO!           deniam-16b 1995/10/11
+ * Logic Pro        deniam-16b 1996/10/20
+ * Karian Cross     deniam-16b 1997/04/17
+ * LOTTERY GAME     deniam-16c 1997/05/21
+ * Logic Pro 2      deniam-16c 1997/06/20
+ * Propose          deniam-16c 1997/06/21
+ *
+ * They call the hardware "deniam-16", but it's actually pretty much identical to
+ * Sega System 16.
+ *
+ * Notes:
+ *
+ * - The logicpr2 OKIM6295 ROM has four banks, but the game seems to only use 0 and 1.
+ * - logicpro dip switches might be wrong (using the logicpr2 ones)
+ * - flip screen is not supported but these games don't use it (no flip screen dip
+ *   and no cocktail mode)
+ * - if it's like System 16, the top bit of palette ram should be an additional bit
+ *   for Green. But is it ever not 0?
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -397,12 +393,6 @@ static MACHINE_DRIVER_START( deniam16c )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( logicpro )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )

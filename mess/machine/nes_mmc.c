@@ -1,24 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver,Fabio Priuli
 /*
-	TODO:
-	. 5 has some issues, RAM banking needs hardware flags to determine size
-	. 9 & 10 have minor probs: needs PPU to emulate sprite caching Most visible on Punch-Out! (9)
-	. 13 needs banked VRAM. -see Videomation
-	. 64 has some IRQ problems - see Skull & Crossbones
-	. 67 display issues, but vrom fixed
-	. 70 (ark2j) starts on round 0 - is this right? Yep!
-	. 82 has chr-rom banking problems. Also mapper is in the middle of sram, which is unemulated.
-	. 96 is preliminary.
-	. 118 mirroring is a guess, chr-rom banking is likely different
-	. 228 seems wrong
-	. 229 is preliminary
-
-	AD&D Hillsfar (mapper 1) seems to be broken. Not sure what's up there
-
-	Also, remember that the MMC does not equal the mapper #. In particular, Mapper 4 is
-	really MMC3, Mapper 9 is MMC2 and Mapper 10 is MMC4. Makes perfect sense, right?
-*/
+ * TODO:
+ * . 5 has some issues, RAM banking needs hardware flags to determine size
+ * . 9 & 10 have minor probs: needs PPU to emulate sprite caching Most visible on Punch-Out! (9)
+ * . 13 needs banked VRAM. -see Videomation
+ * . 64 has some IRQ problems - see Skull & Crossbones
+ * . 67 display issues, but vrom fixed
+ * . 70 (ark2j) starts on round 0 - is this right? Yep!
+ * . 82 has chr-rom banking problems. Also mapper is in the middle of sram, which is unemulated.
+ * . 96 is preliminary.
+ * . 118 mirroring is a guess, chr-rom banking is likely different
+ * . 228 seems wrong
+ * . 229 is preliminary
+ *
+ * AD&D Hillsfar (mapper 1) seems to be broken. Not sure what's up there
+ *
+ * Also, remember that the MMC does not equal the mapper #. In particular, Mapper 4 is
+ * really MMC3, Mapper 9 is MMC2 and Mapper 10 is MMC4. Makes perfect sense, right?
+ */
 
 #include <string.h>
 
@@ -112,7 +112,7 @@ WRITE8_HANDLER ( nes_mid_mapper_w )
 	if (mmc_write_mid) (*mmc_write_mid)(offset, data);
 	else if (nes.mid_ram_enable)
 		battery_ram[offset] = data;
-//	else
+/* else */
 	{
 		logerror("Unimplemented MID mapper write, offset: %04x, data: %02x\n", offset, data);
 #ifdef MAME_DEBUG
@@ -160,10 +160,9 @@ WRITE8_HANDLER ( nes_mapper_w )
 	}
 }
 
-/*
+/**
  * Some helpful routines used by the mappers
  */
-
 static void prg8_89 (int bank)
 {
 	/* assumes that bank references an 8k chunk */
@@ -618,7 +617,7 @@ static void mapper4_irq ( int num, int scanline, int vblank, int blanked )
 {
 	if ((scanline < BOTTOM_VISIBLE_SCANLINE) || (scanline == ppu_scanlines_per_frame-1))
 	{
-//		if ((IRQ_enable) && (PPU_Control1 & 0x18))
+/* if ((IRQ_enable) && (PPU_Control1 & 0x18)) */
 		if ((IRQ_enable) && !blanked)
 		{
 			if (IRQ_count == 0)
@@ -636,7 +635,7 @@ static WRITE8_HANDLER( mapper4_w )
 	static UINT8 last_bank = 0xff;
 
 
-	//only bits 14,13, and 0 matter for offset!
+	/* only bits 14,13, and 0 matter for offset! */
 	switch (offset & 0x6001)
 	{
 		case 0x0000: /* $8000 */
@@ -748,7 +747,7 @@ static WRITE8_HANDLER( mapper118_w )
 	static UINT8 last_bank = 0xff;
 
 
-	//uses just bits 14, 13, and 0
+	/* uses just bits 14, 13, and 0 */
 	switch (offset & 0x6001)
 	{
 		case 0x0000: /* $8000 */
@@ -900,7 +899,7 @@ static  READ8_HANDLER( mapper5_l_r )
 
 static WRITE8_HANDLER( mapper5_l_w )
 {
-//	static int vrom_next[4];
+/* static int vrom_next[4]; */
 	static int vrom_page_a;
 	static int vrom_page_b;
 
@@ -1486,8 +1485,10 @@ static WRITE8_HANDLER( mapper13_w )
 #ifdef LOG_MMC
 	logerror("* Mapper 13 switch, data: %02x\n", data );
 #endif
-	//this is a place-holder call.
-	//mapper doesn't work because CHR-RAM is not mapped.
+	/*
+	 * this is a place-holder call.
+	 * mapper doesn't work because CHR-RAM is not mapped.
+	 */
 	chr4_4 (data);
 }
 
@@ -1553,7 +1554,7 @@ static WRITE8_HANDLER( mapper16_w )
 
 	switch (offset & 0x000f)
 	{
-		//use new utility functions for bounds checks!
+		/* use new utility functions for bounds checks! */
 		case 0:
 			chr1_0(data);
 			break;
@@ -1635,7 +1636,7 @@ static WRITE8_HANDLER( mapper17_l_w )
 			break;
 		/* $4501 - $4503 */
 			/* IRQ control */
-//			break;
+/* break; */
 		/* $4504 - $4507 : 8k PRG-Rom switch */
 		case 0x404:
 		case 0x405:
@@ -1704,7 +1705,7 @@ static void jaleco_irq ( int num, int scanline, int vblank, int blanked )
 
 static WRITE8_HANDLER( mapper18_w )
 {
-//	static int irq;
+/* static int irq; */
 	static int bank_8000 = 0;
 	static int bank_a000 = 0;
 	static int bank_c000 = 0;
@@ -2045,8 +2046,10 @@ WRITE8_HANDLER ( fds_w )
 			IRQ_enable = data;
 			break;
 		case 0x03: /* $4023 */
-			// d0 = sound io (1 = enable)
-			// d1 = disk io (1 = enable)
+			/*
+			 * d0 = sound io (1 = enable)
+			 * d1 = disk io (1 = enable)
+			 */
 			break;
 		case 0x04: /* $4024 */
 			/* write data out to disk */
@@ -2060,7 +2063,7 @@ WRITE8_HANDLER ( fds_w )
 			else
 				ppu2c03b_set_mirroring(0, PPU_MIRROR_VERT);
 			if ((!(data & 0x40)) && (nes_fds.write_reg & 0x40))
-				nes_fds.head_position -= 2; // ???
+				nes_fds.head_position -= 2; /* ??? */
 			IRQ_enable_latch = data & 0x80;
 
 			nes_fds.write_reg = data;
@@ -3514,7 +3517,7 @@ static WRITE8_HANDLER( mapper82_m_w )
 			ppu2c03b_set_videorom_bank(0, 7 ^ vrom_switch, 1, data, 64);
 			break;
 		case 0x1ef6:
-			//doc says 1= swapped. Causes in-game issues, but mostly fixes title screen
+			/* doc says 1= swapped. Causes in-game issues, but mostly fixes title screen */
 			vrom_switch = ((data & 0x02) << 1);
 			break;
 
@@ -3766,7 +3769,7 @@ static WRITE8_HANDLER( mapper113_l_w )
 #ifdef LOG_MMC
 	logerror("mapper113_w %04x:%02x\n", offset, data);
 #endif
-	//I think this is the right value
+	/* I think this is the right value */
 	if(offset>0xFF)
 		return;
 	prg32(data>>3);
@@ -3777,7 +3780,7 @@ static WRITE8_HANDLER( mapper133_l_w )
 #ifdef LOG_MMC
 	logerror("mapper133_w %04x:%02x\n", offset, data);
 #endif
-	//I think this is the right value
+	/* I think this is the right value */
 	if(offset!=0x20)
 		return;
 	prg32(data>>2);
@@ -3790,8 +3793,10 @@ static WRITE8_HANDLER( mapper144_w )
 	logerror("* Mapper 144 switch, data: %02x\n", data);
 #endif
 
-	//just like mapper 11, except bit 0 taken from ROM
-	//and 0x8000 ignored?
+	/*
+	 * just like mapper 11, except bit 0 taken from ROM
+	 * and 0x8000 ignored?
+	 */
 
 	if(0==(offset&0x7FFF))
 		return;
@@ -4030,16 +4035,16 @@ static WRITE8_HANDLER( mapper231_w )
 	chr8 ((data & 0x70) >> 4);
 }
 
-/*
-// mapper_reset
-//
-// Resets the mapper bankswitch areas to their defaults. It returns a value "err"
-// that indicates if it was successful. Possible values for err are:
-//
-// 0 = success
-// 1 = no mapper found
-// 2 = mapper not supported
-*/
+/**
+ * // mapper_reset
+ * //
+ * // Resets the mapper bankswitch areas to their defaults. It returns a value "err"
+ * // that indicates if it was successful. Possible values for err are:
+ * //
+ * // 0 = success
+ * // 1 = no mapper found
+ * // 2 = mapper not supported
+ */
 int mapper_reset (int mapperNum)
 {
 	int err = 0;
@@ -4156,7 +4161,7 @@ int mapper_reset (int mapperNum)
 			MMC2_bank0_hi = MMC2_bank1_hi = 0;
 			MMC2_bank0_latch = MMC2_bank1_latch = 0xfe;
 			prg8_89(0);
-			//ugly hack to deal with iNES header usage of chunk count.
+			/* ugly hack to deal with iNES header usage of chunk count. */
 			prg8_ab((nes.prg_chunks<<1)-3);
 			prg8_cd((nes.prg_chunks<<1)-2);
 			prg8_ef((nes.prg_chunks<<1)-1);
@@ -4246,7 +4251,7 @@ int mapper_reset (int mapperNum)
 			prg32(0);
 			break;
 		case 70:
-//		case 86:
+/* case 86: */
 			prg16_89ab (nes.prg_chunks-2);
 			prg16_cdef (nes.prg_chunks-1);
 			break;
@@ -4266,7 +4271,7 @@ int mapper_reset (int mapperNum)
 		case 76:
 			prg8_89(0);
 			prg8_ab(1);
-			//cd is bankable, but this should init all banks just fine.
+			/* cd is bankable, but this should init all banks just fine. */
 			prg16_cdef(nes.prg_chunks-1);
 			chr2_0(0);
 			chr2_2(1);
@@ -4284,7 +4289,7 @@ int mapper_reset (int mapperNum)
 			prg16_89ab (0);
 			prg16_cdef (nes.prg_chunks-1);
 			break;
-//		case 70:
+/* case 70: */
 		case 87:
 		case 228:
 			prg16_89ab (0);
@@ -4340,8 +4345,10 @@ int mapper_reset (int mapperNum)
 			break;
 	}
 
-//	if (nes.chr_chunks)
-//		memcpy (videoram, nes.vrom, 0x2000);
+/*
+ * if (nes.chr_chunks)
+ *     memcpy (videoram, nes.vrom, 0x2000);
+ */
 
 	return err;
 }
@@ -4350,7 +4357,7 @@ int mapper_reset (int mapperNum)
 
 static mmc mmc_list[] =
 {
-/*	INES   DESC						LOW_W, LOW_R, MED_W, HIGH_W, PPU_latch, IRQ */
+/* INES   DESC						LOW_W, LOW_R, MED_W, HIGH_W, PPU_latch, IRQ */
 	{ 0, "No Mapper",				NULL, NULL, NULL, NULL, NULL, NULL },
 	{ 1, "MMC1",					NULL, NULL, NULL, mapper1_w, NULL, NULL },
 	{ 2, "74161/32 ROM sw",			NULL, NULL, NULL, mapper2_w, NULL, NULL },
@@ -4362,7 +4369,7 @@ static mmc mmc_list[] =
 	{ 9, "MMC2",					NULL, NULL, NULL, mapper9_w, mapper9_latch, NULL},
 	{ 10, "MMC4",					NULL, NULL, NULL, mapper10_w, mapper10_latch, NULL },
 	{ 11, "Color Dreams Mapper",	NULL, NULL, NULL, mapper11_w, NULL, NULL },
-	{ 13, "CP-ROM",					NULL, NULL,	NULL, mapper13_w, NULL, NULL }, //needs CHR-RAM hooked up
+	{ 13, "CP-ROM",					NULL, NULL,	NULL, mapper13_w, NULL, NULL }, /* needs CHR-RAM hooked up */
 	{ 15, "100-in-1",				NULL, NULL, NULL, mapper15_w, NULL, NULL },
 	{ 16, "Bandai",					NULL, NULL, mapper16_w, mapper16_w, NULL, bandai_irq },
 	{ 17, "FFE F8xxx",				mapper17_l_w, NULL, NULL, NULL, NULL, mapper4_irq },
@@ -4380,7 +4387,7 @@ static mmc mmc_list[] =
 	{ 34, "Nina-1",					NULL, NULL, mapper34_m_w, mapper34_w, NULL, NULL },
 	{ 40, "SMB2j (bootleg)",		NULL, NULL, NULL, mapper40_w, NULL, mapper40_irq },
 	{ 41, "Caltron 6-in-1",			NULL, NULL, mapper41_m_w, mapper41_w, NULL, NULL },
-// 42 - "Mario Baby" pirate cart
+/* 42 - "Mario Baby" pirate cart */
 	{ 64, "Tengen",					NULL, NULL, mapper64_m_w, mapper64_w, NULL, mapper4_irq },
 	{ 65, "Irem H3001",				NULL, NULL, NULL, mapper65_w, NULL, irem_irq },
 	{ 66, "74161/32 Jaleco",		NULL, NULL, NULL, mapper66_w, NULL, NULL },
@@ -4398,14 +4405,14 @@ static mmc mmc_list[] =
 	{ 79, "Nina-3 (AVE)",			mapper79_l_w, NULL, mapper79_w, mapper79_w, NULL, NULL },
 	{ 80, "Taito X1-005",			NULL, NULL, mapper80_m_w, NULL, NULL, NULL },
 	{ 82, "Taito C075",				NULL, NULL, mapper82_m_w, NULL, NULL, NULL },
-// 83
+/* 83 */
 	{ 84, "Pasofami",				NULL, NULL, NULL, NULL, NULL, NULL },
 	{ 85, "Konami VRC 7",			NULL, NULL, NULL, konami_vrc7_w, NULL, konami_irq },
 	{ 86, "Jaleco Early Mapper 2",				NULL, NULL, NULL, mapper86_w, NULL, NULL },
 	{ 87, "74161/32 VROM sw-a",		NULL, NULL, mapper87_m_w, NULL, NULL, NULL },
 	{ 88, "Namco 118",				NULL, NULL, NULL, mapper4_w, NULL, mapper4_irq },
 	{ 89, "Sunsoft Early",			NULL, NULL, NULL, mapper89_w, NULL, NULL },
-// 90 - pirate mapper
+/* 90 - pirate mapper */
 	{ 91, "HK-SF3 (bootleg)",		NULL, NULL, mapper91_m_w, NULL, NULL, NULL },
 	{ 92, "Jaleco Early Mapper 1",	NULL, NULL, NULL, mapper92_w, NULL, NULL },
 	{ 93, "Sunsoft LS161",			NULL, NULL, mapper93_m_w, mapper93_w, NULL, NULL },
@@ -4413,14 +4420,16 @@ static mmc mmc_list[] =
 	{ 95, "Namco ??",				NULL, NULL, NULL, mapper95_w, NULL, NULL },
 	{ 96, "74161/32",			NULL, NULL, NULL, mapper96_w, NULL, NULL },
 	{ 97, "Irem - PRG HI",			NULL, NULL, NULL, mapper97_w, NULL, NULL },
-// 99 - vs. system
-// 100 - images hacked to work with nesticle
+/*
+ * 99 - vs. system
+ * 100 - images hacked to work with nesticle
+ */
 	{ 101, "?? LS161",				NULL, NULL, mapper101_m_w, mapper101_w, NULL, NULL },
 	{ 113, "Sachen/Hacker/Nina",	mapper113_l_w, NULL, NULL, NULL, NULL, NULL },
 	{ 118, "MMC3?",					NULL, NULL, NULL, mapper118_w, NULL, mapper4_irq },
-// 119 - Pinbot
+/* 119 - Pinbot */
 	{ 133, "Sachen",				mapper133_l_w, NULL, NULL, NULL, NULL, NULL },
-	{ 144, "AGCI 50282",			NULL, NULL, NULL, mapper144_w, NULL, NULL }, //Death Race only
+	{ 144, "AGCI 50282",			NULL, NULL, NULL, mapper144_w, NULL, NULL }, /* Death Race only */
 	{ 180, "Nihon Bussan - PRG HI",	NULL, NULL, NULL, mapper180_w, NULL, NULL },
 	{ 184, "Sunsoft VROM/4K",		NULL, NULL, mapper184_m_w, NULL, NULL, NULL },
 	{ 225, "72-in-1 bootleg",		NULL, NULL, NULL, mapper225_w, NULL, NULL },
@@ -4428,9 +4437,9 @@ static mmc mmc_list[] =
 	{ 227, "1200-in-1 bootleg",		NULL, NULL, NULL, mapper227_w, NULL, NULL },
 	{ 228, "Action 52",				NULL, NULL, NULL, mapper228_w, NULL, NULL },
 	{ 229, "31-in-1",				NULL, NULL, NULL, mapper229_w, NULL, NULL },
-//	{ 230, "22-in-1",				NULL, NULL, NULL, mapper230_w, NULL, NULL },
+/* { 230, "22-in-1",				NULL, NULL, NULL, mapper230_w, NULL, NULL }, */
 	{ 231, "Nina-7 (AVE)",			NULL, NULL, NULL, mapper231_w, NULL, NULL }
-// 234 - maxi-15
+/* 234 - maxi-15 */
 };
 
 

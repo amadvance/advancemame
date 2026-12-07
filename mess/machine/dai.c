@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha, Nathan Woods
-/***************************************************************************
-
-  machine/dai.c
-
-  Functions to emulate general aspects of DAI (RAM, ROM, interrupts, I/O ports)
-
-  Krzysztof Strzecha
-  Nathan Woods
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of DAI (RAM, ROM, interrupts, I/O ports)
+ *
+ * Krzysztof Strzecha
+ * Nathan Woods
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -44,8 +40,9 @@ static OPBASE_HANDLER(dai_opbaseoverride)
 	return address;
 }
 
-/* Memory */
-
+/**
+ * Memory
+ */
 WRITE8_HANDLER( dai_stack_interrupt_circuit_w )
 {
 	tms5501_sensor (0, 1);
@@ -143,34 +140,33 @@ MACHINE_START( dai )
 	return 0;
 }
 
-/***************************************************************************
-
-	Discrete Devices IO
-
-	FD00	POR1:	IN	bit 0	-
-				bit 1	-
-				bit 2	PIPGE: Page signal
-				bit 3	PIDTR: Serial output ready
-				bit 4	PIBU1: Button on paddle 1 (1 = closed)
-				bit 5	PIBU1: Button on paddle 2 (1 = closed)
-				bit 6	PIRPI: Random data
-				bit 7	PICAI: Cassette input data
-
-	FD01	PDLST:	IN	Single pulse used to trigger paddle timer circuit
-
-	FD04	POR1:	OUT	bit 0-3	Volume oscillator channel 0
-				bit 4-7	Volume oscillator channel 1
-
-	FD05	POR1:	OUT	bit 0-3	Volume oscillator channel 2
-				bit 4-7	Volume random noise generator
-
-	FD06	POR0:	OUT	bit 0	POCAS: Cassette data output
-				bit 1-2	PDLMSK: Paddle select
-				bit 3	PDPNA:	Paddle enable
-				bit 4	POCM1:	Cassette 1 motor control (0 = run)
-				bit 5	POCM2:	Cassette 2 motor control (0 = run)
-				bit 6-7			ROM bank switching
-***************************************************************************/
+/*
+ * Discrete Devices IO
+ *
+ * FD00    POR1:   IN  bit 0   -
+ *             bit 1   -
+ *             bit 2   PIPGE: Page signal
+ *             bit 3   PIDTR: Serial output ready
+ *             bit 4   PIBU1: Button on paddle 1 (1 = closed)
+ *             bit 5   PIBU1: Button on paddle 2 (1 = closed)
+ *             bit 6   PIRPI: Random data
+ *             bit 7   PICAI: Cassette input data
+ *
+ * FD01    PDLST:  IN  Single pulse used to trigger paddle timer circuit
+ *
+ * FD04    POR1:   OUT bit 0-3 Volume oscillator channel 0
+ *             bit 4-7 Volume oscillator channel 1
+ *
+ * FD05    POR1:   OUT bit 0-3 Volume oscillator channel 2
+ *             bit 4-7 Volume random noise generator
+ *
+ * FD06    POR0:   OUT bit 0   POCAS: Cassette data output
+ *             bit 1-2 PDLMSK: Paddle select
+ *             bit 3   PDPNA:  Paddle enable
+ *             bit 4   POCM1:  Cassette 1 motor control (0 = run)
+ *             bit 5   POCM2:  Cassette 2 motor control (0 = run)
+ *             bit 6-7         ROM bank switching
+ */
 
  READ8_HANDLER( dai_io_discrete_devices_r )
 {
@@ -179,11 +175,11 @@ MACHINE_START( dai )
 	switch(offset & 0x000f) {
 	case 0x00:
 		data = readinputport(8);
-		data |= 0x08;			// serial ready
+		data |= 0x08;			/* serial ready */
 		if (mame_rand()&0x01)
-			data |= 0x40;		// random number generator
+			data |= 0x40;		/* random number generator */
 		if (cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) > 0.01)
-			data |= 0x80;		// tape input
+			data |= 0x80;		/* tape input */
 		break;
 
 	default:
@@ -232,12 +228,6 @@ WRITE8_HANDLER( dai_io_discrete_devices_w )
 		break;
 	}
 }
-
-/***************************************************************************
-
-	AMD 9911 mathematical coprocesor
-
-***************************************************************************/
 
  READ8_HANDLER( amd9511_r )
 {

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Venture Line Super Rider driver
-
-**************************************************************************/
-
-/*----------- defined in vidhrdw/suprridr.c -----------*/
+/*
+ * Venture Line Super Rider driver
+ */
 
 extern UINT8 *suprridr_fgram;
 extern UINT8 *suprridr_bgram;

@@ -1,24 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Raphael Nabet, Michael Zapf
 /*
-	Intel 28F640J5 Flash ROM emulation (could also handle 28F320J5 with minor
-	changes, and possibly 28F256J3, 28F128J3, 28F640J3 and 28F320J3)
-
-	The 28F640J5 is a 64Mbit FEEPROM that can be accessed either on an 8-bit or
-	a 16-bit bus.
-
-	References:
-	Datasheets were found on Intel's site (www.intel.com)
-
-	Raphael Nabet 2004, based on MAME's intelfsh.c core
-*/
+ * Intel 28F640J5 Flash ROM emulation (could also handle 28F320J5 with minor
+ * changes, and possibly 28F256J3, 28F128J3, 28F640J3 and 28F320J3)
+ *
+ * The 28F640J5 is a 64Mbit FEEPROM that can be accessed either on an 8-bit or
+ * a 16-bit bus.
+ *
+ * References:
+ * Datasheets were found on Intel's site (www.intel.com)
+ *
+ * Raphael Nabet 2004, based on MAME's intelfsh.c core
+ */
 
 #include "driver.h"
 #include "strata.h"
 
 #define MAX_STRATA	1
 
-#define FEEPROM_SIZE		0x800000	// 64Mbit
+#define FEEPROM_SIZE		0x800000	/* 64Mbit */
 #define BLOCK_SIZE			0x020000
 
 #define BLOCKLOCK_SIZE ((FEEPROM_SIZE/BLOCK_SIZE+7)/8)
@@ -34,30 +34,30 @@ static struct
 {
 	enum
 	{
-		FM_NORMAL,		// normal read/write
-		FM_READID,		// read ID
-		FM_READQUERY,	// read query
-		FM_READSTATUS,	// read status
-		FM_WRITEPART1,	// first half of programming, awaiting second
-		FM_WRBUFPART1,	// first part of write to buffer, awaiting second
-		FM_WRBUFPART2,	// second part of write to buffer, awaiting third
-		FM_WRBUFPART3,	// third part of write to buffer, awaiting fourth
-		FM_WRBUFPART4,	// fourth part of write to buffer
-		FM_CLEARPART1,	// first half of clear, awaiting second
-		FM_SETLOCK,		// first half of set master lock/set block lock
-		FM_CONFPART1,	// first half of configuration, awaiting second
-		FM_WRPROTPART1	// first half of protection program, awaiting second
-	} mode;				// current operation mode
-	int hard_unlock;	// 1 if RP* pin is at Vhh (not fully implemented)
-	int status;			// current status
-	int master_lock;	// master lock flag
-	offs_t wrbuf_base;	// start address in write buffer command
-	int wrbuf_len;		// count converted into byte lenght in write buffer command
-	int wrbuf_count;	// current count in write buffer command
-	UINT8 *wrbuf;		// write buffer used by write buffer command
-	UINT8 *data_ptr;	// main FEEPROM area
-	UINT8 *blocklock;	// block lock flags
-	UINT8 *prot_regs;	// protection registers
+		FM_NORMAL,		/* normal read/write */
+		FM_READID,		/* read ID */
+		FM_READQUERY,	/* read query */
+		FM_READSTATUS,	/* read status */
+		FM_WRITEPART1,	/* first half of programming, awaiting second */
+		FM_WRBUFPART1,	/* first part of write to buffer, awaiting second */
+		FM_WRBUFPART2,	/* second part of write to buffer, awaiting third */
+		FM_WRBUFPART3,	/* third part of write to buffer, awaiting fourth */
+		FM_WRBUFPART4,	/* fourth part of write to buffer */
+		FM_CLEARPART1,	/* first half of clear, awaiting second */
+		FM_SETLOCK,		/* first half of set master lock/set block lock */
+		FM_CONFPART1,	/* first half of configuration, awaiting second */
+		FM_WRPROTPART1	/* first half of protection program, awaiting second */
+	} mode;				/* current operation mode */
+	int hard_unlock;	/* 1 if RP* pin is at Vhh (not fully implemented) */
+	int status;			/* current status */
+	int master_lock;	/* master lock flag */
+	offs_t wrbuf_base;	/* start address in write buffer command */
+	int wrbuf_len;		/* count converted into byte lenght in write buffer command */
+	int wrbuf_count;	/* current count in write buffer command */
+	UINT8 *wrbuf;		/* write buffer used by write buffer command */
+	UINT8 *data_ptr;	/* main FEEPROM area */
+	UINT8 *blocklock;	/* block lock flags */
+	UINT8 *prot_regs;	/* protection registers */
 } strata[MAX_STRATA];
 
 /* accessors for individual block lock flags */
@@ -65,10 +65,10 @@ static struct
 #define SET_BLOCKLOCK(id, block) (strata[(id)].blocklock[(block) >> 3] |= 1 << ((block) & 7))
 #define CLEAR_BLOCKLOCK(id, block) (strata[(id)].blocklock[(block) >> 3] &= ~(1 << ((block) & 7)))
 
-/*
-	Initialize one FEEPROM chip: may be called at driver init or image load
-	time (or machine init time if you don't use MESS image core)
-*/
+/**
+ * Initialize one FEEPROM chip: may be called at driver init or image load
+ * time (or machine init time if you don't use MESS image core)
+ */
 int strataflash_init(int id)
 {
 	int i;
@@ -98,9 +98,9 @@ int strataflash_init(int id)
 	return 0;
 }
 
-/*
-	load the FEEPROM contents from file
-*/
+/**
+ * Load the FEEPROM contents from file
+ */
 int strataflash_load(int id, mame_file *file)
 {
 	UINT8 buf;
@@ -137,9 +137,9 @@ int strataflash_load(int id, mame_file *file)
 	return 0;
 }
 
-/*
-	save the FEEPROM contents to file
-*/
+/**
+ * Save the FEEPROM contents to file
+ */
 int strataflash_save(int id, mame_file *file)
 {
 	UINT8 buf;
@@ -155,8 +155,10 @@ int strataflash_save(int id, mame_file *file)
 	if (mame_fwrite(file, & buf, 1) != 1)
 		return 1;
 
-	/* chip state: lower boot block lockout, higher boot block lockout,
-	software data protect */
+	/*
+	 * chip state: lower boot block lockout, higher boot block lockout,
+	 * software data protect
+	 */
 	buf = strata[id].master_lock;
 	if (mame_fwrite(file, & buf, 1) != 1)
 		return 1;
@@ -183,9 +185,9 @@ typedef enum bus_width_t
 	bw_16
 } bus_width_t;
 
-/*
-	read a 8/16-bit word from FEEPROM
-*/
+/**
+ * Read a 8/16-bit word from FEEPROM
+ */
 static int strataflash_r(int id, offs_t offset, bus_width_t bus_width)
 {
 	if (id >= MAX_STRATA)
@@ -235,20 +237,20 @@ static int strataflash_r(int id, offs_t offset, bus_width_t bus_width)
 		else
 			switch (offset >> 1)
 			{
-			case 0:	// maker ID
-				return 0x89;	// Intel
+			case 0:	/* maker ID */
+				return 0x89;	/* Intel */
 				break;
-			case 1:	// chip ID
-				return 0x15;	// 64 Mbit
+			case 1:	/* chip ID */
+				return 0x15;	/* 64 Mbit */
 				break;
 			default:
 				if (((offset && BYTE_ADDRESS_MASK) >> 1) == 2)
-				{	// block lock config
+				{	/* block lock config */
 					return READ_BLOCKLOCK(id, offset >> BLOCK_ADDRESS_SHIFT);
 				}
-				return 0;	// default case
+				return 0;	/* default case */
 				break;
-			case 3: // master lock config
+			case 3: /* master lock config */
 				if (strata[id].master_lock)
 					return 1;
 				else
@@ -259,18 +261,18 @@ static int strataflash_r(int id, offs_t offset, bus_width_t bus_width)
 	case FM_READQUERY:
 		switch (offset >> 1)
 		{
-		case 0x00:	// maker ID
-			return 0x89;	// Intel
+		case 0x00:	/* maker ID */
+			return 0x89;	/* Intel */
 			break;
-		case 0x01:	// chip ID
-			return 0x15;	// 64 Mbit
+		case 0x01:	/* chip ID */
+			return 0x15;	/* 64 Mbit */
 			break;
 		default:
 			if (((offset && BYTE_ADDRESS_MASK) >> 1) == 2)
-			{	// block lock config
+			{	/* block lock config */
 				return READ_BLOCKLOCK(id, offset >> BLOCK_ADDRESS_SHIFT);
 			}
-			return 0;	// default case
+			return 0;	/* default case */
 			break;
 
 		/* CFI query identification string */
@@ -382,9 +384,9 @@ static int strataflash_r(int id, offs_t offset, bus_width_t bus_width)
 	return 0;
 }
 
-/*
-	write a 8/16-bit word to FEEPROM
-*/
+/**
+ * Write a 8/16-bit word to FEEPROM
+ */
 static void strataflash_w(int id, offs_t offset, int data, bus_width_t bus_width)
 {
 	if (id >= MAX_STRATA)
@@ -410,51 +412,51 @@ static void strataflash_w(int id, offs_t offset, int data, bus_width_t bus_width
 	case FM_READSTATUS:
 		switch (data)
 		{
-		case 0xff:	// read array
+		case 0xff:	/* read array */
 			strata[id].mode = FM_NORMAL;
 			break;
-		case 0x90:	// read identifier codes
+		case 0x90:	/* read identifier codes */
 			strata[id].mode = FM_READID;
 			break;
-		case 0x98:	// read query
+		case 0x98:	/* read query */
 			strata[id].mode = FM_READQUERY;
 			break;
-		case 0x70:	// read status register
+		case 0x70:	/* read status register */
 			strata[id].mode = FM_READSTATUS;
 			break;
-		case 0x50:	// clear status register
+		case 0x50:	/* clear status register */
 			strata[id].mode = FM_READSTATUS;
 			strata[id].status &= 0xC5;
 			break;
-		case 0xe8:	// write to buffer
+		case 0xe8:	/* write to buffer */
 			strata[id].mode = FM_WRBUFPART1;
 			strata[id].wrbuf_base = offset & BLOCK_ADDRESS_MASK;
-			/*strata[id].status &= 0xC5;*/
+			/* strata[id].status &= 0xC5; */
 			break;
 		case 0x40:
-		case 0x10:	// program
+		case 0x10:	/* program */
 			strata[id].mode = FM_WRITEPART1;
 			strata[id].status &= 0xC5;
 			break;
-		case 0x20:	// block erase
+		case 0x20:	/* block erase */
 			strata[id].mode = FM_CLEARPART1;
 			strata[id].status &= 0xC5;
 			break;
-		case 0xb0:	// block erase, program suspend
+		case 0xb0:	/* block erase, program suspend */
 			/* not emulated (erase is instantaneous) */
 			break;
-		case 0xd0:	// block erase, program resume
+		case 0xd0:	/* block erase, program resume */
 			/* not emulated (erase is instantaneous) */
 			break;
-		case 0xb8:	// configuration
+		case 0xb8:	/* configuration */
 			strata[id].mode = FM_CONFPART1;
 			strata[id].status &= 0xC5;
 			break;
-		case 0x60:	// set master lock
+		case 0x60:	/* set master lock */
 			strata[id].mode = FM_SETLOCK;
 			strata[id].status &= 0xC5;
 			break;
-		case 0xc0:	// protection program
+		case 0xc0:	/* protection program */
 			strata[id].mode = FM_WRPROTPART1;
 			strata[id].status &= 0xC5;
 			break;
@@ -557,8 +559,10 @@ static void strataflash_w(int id, offs_t offset, int data, bus_width_t bus_width
 	case FM_CLEARPART1:
 		if (data == 0xd0)
 		{
-			// clear the 128k block containing the current address
-			// to all 0xffs
+			/*
+			 * clear the 128k block containing the current address
+			 * to all 0xffs
+			 */
 			if (READ_BLOCKLOCK(id, offset >> BLOCK_ADDRESS_SHIFT) && !strata[id].hard_unlock)
 			{
 				strata[id].status |= 0x22;
@@ -592,7 +596,7 @@ static void strataflash_w(int id, offs_t offset, int data, bus_width_t bus_width
 			else
 				CLEAR_BLOCKLOCK(id, offset >> BLOCK_ADDRESS_SHIFT);
 			break;
-		case 0x03:	// Set Read configuration
+		case 0x03:	/* Set Read configuration */
 			/* ignore command */
 			break;
 		default:
@@ -627,33 +631,33 @@ static void strataflash_w(int id, offs_t offset, int data, bus_width_t bus_width
 	}
 }
 
-/*
-	read a 8-bit word from FEEPROM
-*/
+/**
+ * Read a 8-bit word from FEEPROM
+ */
 UINT8 strataflash_8_r(int id, offs_t offset)
 {
 	return strataflash_r(id, offset, bw_8);
 }
 
-/*
-	write a 8-bit word to FEEPROM
-*/
+/**
+ * Write a 8-bit word to FEEPROM
+ */
 void strataflash_8_w(int id, offs_t offset, UINT8 data)
 {
 	strataflash_w(id, offset, data, bw_8);
 }
 
-/*
-	read a 16-bit word from FEEPROM
-*/
+/**
+ * Read a 16-bit word from FEEPROM
+ */
 UINT16 strataflash_16_r(int id, offs_t offset)
 {
 	return strataflash_r(id, offset, bw_16);
 }
 
-/*
-	write a 16-bit word to FEEPROM
-*/
+/**
+ * Write a 16-bit word to FEEPROM
+ */
 void strataflash_16_w(int id, offs_t offset, UINT16 data)
 {
 	strataflash_w(id, offset, data, bw_16);

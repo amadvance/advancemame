@@ -1,20 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*##########################################################################
-
-    atarimo.h
-
-    Common motion object management functions for Atari raster games.
-
-##########################################################################*/
+/*
+ * Common motion object management functions for Atari raster games.
+ */
 
 #ifndef __ATARIMO__
 #define __ATARIMO__
 
-
-/*##########################################################################
-    CONSTANTS
-##########################################################################*/
 
 /* maximum number of motion object processors */
 #define ATARIMO_MAX				2
@@ -28,10 +20,6 @@
 #define ATARIMO_DATA_MASK		(ATARIMO_PRIORITY_MASK ^ 0xffff)
 
 
-
-/*##########################################################################
-    TYPES & STRUCTURES
-##########################################################################*/
 
 /* callback for special processing */
 typedef int (*atarimo_special_cb)(mame_bitmap *bitmap, const rectangle *clip, int code, int color, int xpos, int ypos, rectangle *mobounds);
@@ -88,10 +76,6 @@ struct atarimo_rect_list
 };
 
 
-/*##########################################################################
-    FUNCTION PROTOTYPES
-##########################################################################*/
-
 /* setup/shutdown */
 int atarimo_init(int map, const struct atarimo_desc *desc);
 UINT16 *atarimo_get_code_lookup(int map, int *size);
@@ -122,10 +106,6 @@ WRITE16_HANDLER( atarimo_1_spriteram_w );
 WRITE16_HANDLER( atarimo_1_slipram_w );
 
 
-
-/*##########################################################################
-    GLOBAL VARIABLES
-##########################################################################*/
 
 extern UINT16 *atarimo_0_spriteram;
 extern UINT16 *atarimo_0_slipram;

@@ -1,126 +1,127 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* paint & puzzle */
+/*
+ * paint & puzzle
+ */
 /* video is standard VGA */
 /*
-OK, here's a somewhat complete rundown of the PCB. There was 1 IC I didn't
-get a pin count of(oops).
-
-Main PCB
-Reb B
-Label:
-Board Num.
-90
-
-The PCB has no silkscreen or reference designators, so the numbers I am
-providing are made up.
-
-U1 32 pin IC
-27C010A
-Label:
-Paint N Puzzle
-Ver. 1.09
-Odd
-
-U2 5 pin audio amp
-LM383T
-
-U3 40 pin IC
-8926S
-UM6522A
-
-U4 28 pin IC
-Mosel
-MS62256L-85PC
-8911 5D
-
-U5 18 pin IC
-PIC16C54-HS/P
-9344 CGA
-
-U6
-P8798
-L3372718E
-Intel
-Label:
-MicroTouch
-5603670 REV 1.0
-
-U7 28 pin IC
-MicroTouch Systems
-c 1992
-19-507 Rev 2
-ICS1578N 9334
-
-U8 28 pin IC
-Mosel
-MS62256L-85PC
-8911 5D
-
-U9 32 pin IC
-27C010A
-Label:
-Paint N Puzzle
-Ver. 1.09
-Even
-
-U10 64 pin IC
-MC68000P12
-OB26M8829
-
-X1
-16.000MHz -connected to U5
-
-X2
-ECS-120
-32-1
-China -connected to U7
-Other side is unreadable
-
-CN1 JAMMA
-CN2 ISA? Video card slot
-CN3 Touchscreen input (12 pins)
-CN4 2 pins, unused
-
-1 blue potentiometer connected to audio amp
-There doesnt seem to be any dedicated sound chip, and sounds are just bleeps
-really.
-
------------------------------------------------
-Video card (has proper silk screen and designators)
-JAX-8327A
-
-X1
-40.000MHz
-
-J1 -open
-J2 -closed
-J3 -open
-
-U1/2 unpopulated but have sockets
-
-U3 20 pin IC
-KM44C256BT-8
-22BY
-Korea
-
-U4 20 pin IC
-KM44C256BT-8
-22BY
-Korea
-
-U5 160 pin QFP
-Trident
-TVGA9000i
-34'3 Japan
-
-U6 28 pin IC
-Quadtel
-TVGA9000i BIOS Software
-c 1993 Ver D3.51 LH
-
-CN1 standard DB15 VGA connector (15KHz)
-*/
+ * OK, here's a somewhat complete rundown of the PCB. There was 1 IC I didn't
+ * get a pin count of(oops).
+ *
+ * Main PCB
+ * Reb B
+ * Label:
+ * Board Num.
+ * 90
+ *
+ * The PCB has no silkscreen or reference designators, so the numbers I am
+ * providing are made up.
+ *
+ * U1 32 pin IC
+ * 27C010A
+ * Label:
+ * Paint N Puzzle
+ * Ver. 1.09
+ * Odd
+ *
+ * U2 5 pin audio amp
+ * LM383T
+ *
+ * U3 40 pin IC
+ * 8926S
+ * UM6522A
+ *
+ * U4 28 pin IC
+ * Mosel
+ * MS62256L-85PC
+ * 8911 5D
+ *
+ * U5 18 pin IC
+ * PIC16C54-HS/P
+ * 9344 CGA
+ *
+ * U6
+ * P8798
+ * L3372718E
+ * Intel
+ * Label:
+ * MicroTouch
+ * 5603670 REV 1.0
+ *
+ * U7 28 pin IC
+ * MicroTouch Systems
+ * c 1992
+ * 19-507 Rev 2
+ * ICS1578N 9334
+ *
+ * U8 28 pin IC
+ * Mosel
+ * MS62256L-85PC
+ * 8911 5D
+ *
+ * U9 32 pin IC
+ * 27C010A
+ * Label:
+ * Paint N Puzzle
+ * Ver. 1.09
+ * Even
+ *
+ * U10 64 pin IC
+ * MC68000P12
+ * OB26M8829
+ *
+ * X1
+ * 16.000MHz -connected to U5
+ *
+ * X2
+ * ECS-120
+ * 32-1
+ * China -connected to U7
+ * Other side is unreadable
+ *
+ * CN1 JAMMA
+ * CN2 ISA? Video card slot
+ * CN3 Touchscreen input (12 pins)
+ * CN4 2 pins, unused
+ *
+ * 1 blue potentiometer connected to audio amp
+ * There doesnt seem to be any dedicated sound chip, and sounds are just bleeps
+ * really.
+ *
+ * Video card (has proper silk screen and designators)
+ * JAX-8327A
+ *
+ * X1
+ * 40.000MHz
+ *
+ * J1 -open
+ * J2 -closed
+ * J3 -open
+ *
+ * U1/2 unpopulated but have sockets
+ *
+ * U3 20 pin IC
+ * KM44C256BT-8
+ * 22BY
+ * Korea
+ *
+ * U4 20 pin IC
+ * KM44C256BT-8
+ * 22BY
+ * Korea
+ *
+ * U5 160 pin QFP
+ * Trident
+ * TVGA9000i
+ * 34'3 Japan
+ *
+ * U6 28 pin IC
+ * Quadtel
+ * TVGA9000i BIOS Software
+ * c 1993 Ver D3.51 LH
+ *
+ * CN1 standard DB15 VGA connector (15KHz)
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -184,7 +185,9 @@ WRITE16_HANDLER( pntnpuzl_eeprom_w )
 
 UINT16* pntnpuzl_3a0000ram;
 UINT16* pntnpuzl_bank;
-/* vid */
+/**
+ * Vid
+ */
 VIDEO_START( pntnpuzl )
 {
 	pntnpuzl_3a0000ram=auto_malloc(0x100000);
@@ -269,32 +272,31 @@ READ16_HANDLER( pntnpuzl_vblank_r )
 
 
 /*
-reading works this way:
-280016 = 00
-28001A = 08
-wait for bit 3 of 28001A to be 1 (after a timeout, fail)
-280010 = 3d
-280012 = 00
-280016 = 04
-read 280014 (throw away result)
-wait for bit 2 of 28001A to be 1
-read data from 280014
-
-during startup it expects this series:
-write                                     read
-01 52 0d <pause> 01 50 4e 38 31 0d   ---> 80 0c
-01 4d 51 0d                          ---> 80 0c
-01 46 54 0d                          ---> 80 0c
-01 46 4e 30 38 0d                    ---> 80 0c
-01 53 45 32 0d                       ---> 80 0c
-01 03 46 31 38 0d                    ---> 80 0c
-*/
+ * reading works this way:
+ * 280016 = 00
+ * 28001A = 08
+ * wait for bit 3 of 28001A to be 1 (after a timeout, fail)
+ * 280010 = 3d
+ * 280012 = 00
+ * 280016 = 04
+ * read 280014 (throw away result)
+ * wait for bit 2 of 28001A to be 1
+ * read data from 280014
+ *
+ * during startup it expects this series:
+ * write                                     read
+ * 01 52 0d <pause> 01 50 4e 38 31 0d   ---> 80 0c
+ * 01 4d 51 0d                          ---> 80 0c
+ * 01 46 54 0d                          ---> 80 0c
+ * 01 46 4e 30 38 0d                    ---> 80 0c
+ * 01 53 45 32 0d                       ---> 80 0c
+ * 01 03 46 31 38 0d                    ---> 80 0c
+ */
 static UINT16 pntpzl_200000, serial, serial_out,read_count;
 
 WRITE16_HANDLER( pntnpuzl_200000_w )
 {
-// logerror("200000: %04x\n",data);
-	// bit 12: set to 1 when going to serial output to 280018
+	/* bit 12: set to 1 when going to serial output to 280018 */
 	if ((pntpzl_200000 & 0x1000) && !(data & 0x1000))
 	{
 		serial_out = (serial>>1) & 0xff;
@@ -352,9 +354,9 @@ READ16_HANDLER( pntnpuzl_28001a_r )
 
 static ADDRESS_MAP_START( pntnpuzl_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
-	AM_RANGE(0x080000, 0x080001) AM_READ(MRA16_NOP) //|
-	AM_RANGE(0x100000, 0x100001) AM_READ(MRA16_NOP)	//| irq lines clear
-	AM_RANGE(0x180000, 0x180001) AM_READ(MRA16_NOP) //|
+	AM_RANGE(0x080000, 0x080001) AM_READ(MRA16_NOP) /* | */
+	AM_RANGE(0x100000, 0x100001) AM_READ(MRA16_NOP)	/* | irq lines clear */
+	AM_RANGE(0x180000, 0x180001) AM_READ(MRA16_NOP) /* | */
 	AM_RANGE(0x200000, 0x200001) AM_WRITE(pntnpuzl_200000_w)
 	AM_RANGE(0x280000, 0x280001) AM_READ(pntnpuzl_eeprom_r)
 	AM_RANGE(0x280002, 0x280003) AM_READ(input_port_4_word_r)
@@ -371,7 +373,7 @@ static ADDRESS_MAP_START( pntnpuzl_map, ADDRESS_SPACE_PROGRAM, 16 )
 
 	/* standard VGA */
 	AM_RANGE(0x3a0000, 0x3affff) AM_READWRITE(pntnpuzl_vid_r, pntnpuzl_vid_w)
-	AM_RANGE(0x3c03c4, 0x3c03c5) AM_RAM AM_BASE(&pntnpuzl_bank)//??
+	AM_RANGE(0x3c03c4, 0x3c03c5) AM_RAM AM_BASE(&pntnpuzl_bank) /* ?? */
 	AM_RANGE(0x3c03c8, 0x3c03c9) AM_WRITE(pntnpuzl_palette_w)
 	AM_RANGE(0x3c03da, 0x3c03db) AM_READ(pntnpuzl_vblank_r)
 
@@ -422,9 +424,9 @@ INPUT_PORTS_END
 
 
 static MACHINE_DRIVER_START( pntnpuzl )
-	MDRV_CPU_ADD_TAG("main", M68000, 12000000)//??
+	MDRV_CPU_ADD_TAG("main", M68000, 12000000) /* ?? */
 	MDRV_CPU_PROGRAM_MAP(pntnpuzl_map,0)
-	MDRV_CPU_VBLANK_INT(pntnpuzl_irq,1)	// irq1 = coin irq2 = service irq4 = coin
+	MDRV_CPU_VBLANK_INT(pntnpuzl_irq,1)	/* irq1 = coin irq2 = service irq4 = coin */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)

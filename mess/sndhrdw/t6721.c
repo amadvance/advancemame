@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Curt Coder
-/***************************************************************************
-
-	toshiba 6721a chip approximation
-	(voice output)
-
-	not really working
-     communication with c364 works, no speech synthesis
-	includes c364 interface hardware
-
-	PeT mess@utanet.at
-    documentation
- 	 www.funet.fi
-
-***************************************************************************/
+/*
+ * toshiba 6721a chip approximation
+ * (voice output)
+ *
+ * not really working
+ *  communication with c364 works, no speech synthesis
+ * includes c364 interface hardware
+ *
+ * PeT mess@utanet.at
+ * documentation
+ *  www.funet.fi
+ */
 
 #include <ctype.h>
 #include "driver.h"
@@ -26,44 +24,43 @@
 #include "includes/c16.h"
 
 /*
- c364 speech
- say 0 .. 10
- rate 0 .. 15?
- voc ?
- rdy ? (only c64)
-
- 0 bit 0..3 ???
-   bit 456 0?
-   bit 7 writen 0 1
-   reset 9 9 b
-   set playback rate
-    rate 4: 2 a 4 5 4 6 0 7 a (default)
-         0          0
-         1          1
-    rate 2: 2 a 4 5 2 6 0 7 a
-    rate 3:         3
-    rate 9:
-   start: 1
- 1 bit 01 set to 1 for start ?
-   bit 6 polled until set (at $80ec)
-       7 set ready to transmit new byte?
- 2 0..7 sample data
-
-seems to be a toshiba t6721a build in
-(8 khz 9bit output)
-generates output for 20ms (or 10ms) out of 6 byte voice data!
-(P?ARCOR voice synthesizing and analyzing method
- Nippon Telegraph and Telephon Public Corporation)
-End code also in voice data
-technical info at www.funet.fi covers only the chip, not
-the synthesizing method
-
-magic voice in c64:
-The internal electronics depicted in Danny's picture above are as follows, going from the MOS chip at top and then clockwise: MOS
-6525B (4383), MOS 251476-01 (8A-06 4341) system ROM, General Instruments 8343SEA (LA05-123), Toshiba T6721A (3L)
-sound generator (?), CD40105BE (RCA H 432) and a 74LS222A logic chip.
-
-*/
+ *  c364 speech
+ *  say 0 .. 10
+ *  rate 0 .. 15?
+ *  voc ?
+ *  rdy ? (only c64)
+ *
+ *  0 bit 0..3 ???
+ *    bit 456 0?
+ *    bit 7 writen 0 1
+ *    reset 9 9 b
+ *    set playback rate
+ *     rate 4: 2 a 4 5 4 6 0 7 a (default)
+ *          0          0
+ *          1          1
+ *     rate 2: 2 a 4 5 2 6 0 7 a
+ *     rate 3:         3
+ *     rate 9:
+ *    start: 1
+ *  1 bit 01 set to 1 for start ?
+ *    bit 6 polled until set (at $80ec)
+ *        7 set ready to transmit new byte?
+ *  2 0..7 sample data
+ *
+ * seems to be a toshiba t6721a build in
+ * (8 khz 9bit output)
+ * generates output for 20ms (or 10ms) out of 6 byte voice data!
+ * (P?ARCOR voice synthesizing and analyzing method
+ *  Nippon Telegraph and Telephon Public Corporation)
+ * End code also in voice data
+ * technical info at www.funet.fi covers only the chip, not
+ * the synthesizing method
+ *
+ * magic voice in c64:
+ * The internal electronics depicted in Danny's picture above are as follows, going from the MOS chip at top and then clockwise: MOS
+ * 6525B (4383), MOS 251476-01 (8A-06 4341) system ROM, General Instruments 8343SEA (LA05-123), Toshiba T6721A (3L)
+ * sound generator (?), CD40105BE (RCA H 432) and a 74LS222A logic chip.
+ */
 static struct {
 	void *timer;
 

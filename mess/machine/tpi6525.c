@@ -1,78 +1,78 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/***************************************************************************
-    mos tri port interface 6525
-	mos triple interface adapter 6523
-
-    peter.trauner@jk.uni-linz.ac.at
-
-	used in commodore b series
-	used in commodore c1551 floppy disk drive
-***************************************************************************/
+/*
+ * mos tri port interface 6525
+ * mos triple interface adapter 6523
+ *
+ * peter.trauner@jk.uni-linz.ac.at
+ *
+ * used in commodore b series
+ * used in commodore c1551 floppy disk drive
+ */
 
 /*
- mos tpi 6525
- 40 pin package
- 3 8 bit ports (pa, pb, pc)
- 8 registers to pc
- 0 port a 0 in low
- 1 port a data direction register 1 output
- 2 port b
- 3 port b ddr
- 4 port c
-  handshaking, interrupt mode
-  0 interrupt 0 input, 1 interrupt enabled
-   interrupt set on falling edge
-  1 interrupt 1 input
-  2 interrupt 2 input
-  3 interrupt 3 input
-  4 interrupt 4 input
-  5 irq output
-  6 ca handshake line (read handshake answer on I3 prefered)
-  7 cb handshake line (write handshake clear on I4 prefered)
- 5 port c ddr
-
- 6 cr configuration register
-  0 mc
-    0 port c normal input output mode like port a and b
-    1 port c used for handshaking and interrupt input
-  1 1 interrupt priorized
-  2 i3 configure edge
-    1 interrupt set on positive edge
-  3 i4 configure edge
-  5,4 ca handshake
-   00 on read
-      rising edge of i3 sets ca high
-      read a data from computers sets ca low
-   01 pulse output
-      1 microsecond low after read a operation
-   10 manual output low
-   11 manual output high
-  7,6 cb handshake
-   00 handshake on write
-      write b data from computer sets cb 0
-      rising edge of i4 sets cb high
-   01 pulse output
-      1 microsecond low after write b operation
-   10 manual output low
-   11 manual output high
- 7 air active interrupt register
-   0 I0 occured
-   1 I1 occured
-   2 I2 occured
-   3 I3 occured
-   4 I4 occured
-   read clears interrupt
-
- non priorized interrupts
-  interrupt is set when occured
-  read clears all interrupts
-
- priorized interrupts
-  I4>I3>I2>I1>I0
-  highest interrupt can be found in air register
-  read clears highest interrupt
-*/
+ * mos tpi 6525
+ * 40 pin package
+ * 3 8 bit ports (pa, pb, pc)
+ * 8 registers to pc
+ * 0 port a 0 in low
+ * 1 port a data direction register 1 output
+ * 2 port b
+ * 3 port b ddr
+ * 4 port c
+ *  handshaking, interrupt mode
+ *  0 interrupt 0 input, 1 interrupt enabled
+ *   interrupt set on falling edge
+ *  1 interrupt 1 input
+ *  2 interrupt 2 input
+ *  3 interrupt 3 input
+ *  4 interrupt 4 input
+ *  5 irq output
+ *  6 ca handshake line (read handshake answer on I3 prefered)
+ *  7 cb handshake line (write handshake clear on I4 prefered)
+ * 5 port c ddr
+ *
+ * 6 cr configuration register
+ *  0 mc
+ *    0 port c normal input output mode like port a and b
+ *    1 port c used for handshaking and interrupt input
+ *  1 1 interrupt priorized
+ *  2 i3 configure edge
+ *    1 interrupt set on positive edge
+ *  3 i4 configure edge
+ *  5,4 ca handshake
+ *   00 on read
+ *      rising edge of i3 sets ca high
+ *      read a data from computers sets ca low
+ *   01 pulse output
+ *      1 microsecond low after read a operation
+ *   10 manual output low
+ *   11 manual output high
+ *  7,6 cb handshake
+ *   00 handshake on write
+ *      write b data from computer sets cb 0
+ *      rising edge of i4 sets cb high
+ *   01 pulse output
+ *      1 microsecond low after write b operation
+ *   10 manual output low
+ *   11 manual output high
+ * 7 air active interrupt register
+ *   0 I0 occured
+ *   1 I1 occured
+ *   2 I2 occured
+ *   3 I3 occured
+ *   4 I4 occured
+ *   read clears interrupt
+ *
+ * non priorized interrupts
+ *  interrupt is set when occured
+ *  read clears all interrupts
+ *
+ * priorized interrupts
+ *  I4>I3>I2>I1>I0
+ *  highest interrupt can be found in air register
+ *  read clears highest interrupt
+ */
 #include <ctype.h>
 #include "driver.h"
 

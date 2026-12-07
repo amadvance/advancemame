@@ -1,13 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Jarek Parchanski, Nicola Salmoria, hap
 /*
-    Talbot (c) 1982 Volt Electronics
-
-ALPHA 8201 MCU handling by Tatsuyuki satoh
-
-    TODO:
-        verify CPU and MCU clock frequency.
-*/
+ *     Talbot (c) 1982 Volt Electronics
+ *
+ * ALPHA 8201 MCU handling by Tatsuyuki satoh
+ *
+ *     TODO:
+ *         verify CPU and MCU clock frequency.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -244,7 +244,6 @@ static MACHINE_DRIVER_START( talbot )
 	MDRV_CPU_VBLANK_INT(irq0_line_pulse, 1)
 
 	/* MCU */
-//  MDRV_CPU_ADD(ALPHA8201, 18432000/6/8/2) /* (?) */
 	MDRV_CPU_ADD(ALPHA8201, 18432000/6/8)
 	MDRV_CPU_PROGRAM_MAP(mcu_map,0)
 

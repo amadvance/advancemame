@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles
-/***************************************************************************
-
-    inptport.h
-
-    Handle input ports and mappings.
-
-***************************************************************************/
+/*
+ * Handle input ports and mappings.
+ */
 
 #ifndef __INPTPORT_H__
 #define __INPTPORT_H__
@@ -19,12 +15,6 @@
 #endif
 
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 #define MAX_INPUT_PORTS		30
 #define MAX_PLAYERS			8
@@ -392,12 +382,6 @@ enum
 
 
 
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
-
 /* this is an opaque type */
 typedef struct _input_port_init_params input_port_init_params;
 
@@ -498,12 +482,6 @@ struct _input_port_entry
 };
 
 
-
-/*************************************
- *
- *  Macros for building input ports
- *
- *************************************/
 
 #define IP_NAME_DEFAULT 	NULL
 
@@ -646,12 +624,6 @@ struct _input_port_entry
 
 
 
-/*************************************
- *
- *  Helper macros
- *
- *************************************/
-
 #define PORT_SERVICE(mask,default)	\
 	PORT_BIT(    mask, mask & default, IPT_DIPSWITCH_NAME ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2) PORT_TOGGLE	\
 	PORT_DIPSETTING(    mask & default, DEF_STR( Off ) )	\
@@ -662,23 +634,11 @@ struct _input_port_entry
 
 
 
-/*************************************
- *
- *  Global variables
- *
- *************************************/
-
 extern const char *input_port_default_strings[];
 
 #define DEF_STR(str_num) (input_port_default_strings[STR_##str_num])
 
 
-
-/*************************************
- *
- *  Function prototypes
- *
- *************************************/
 
 int input_port_init(void (*construct_ipt)(input_port_init_params *));
 

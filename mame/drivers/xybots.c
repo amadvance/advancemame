@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Xybots hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Xybots (1987) [5 sets]
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari Xybots hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Xybots (1987) [5 sets]
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -25,12 +21,6 @@
 #include "xybots.h"
 
 
-
-/*************************************
- *
- *  Initialization & interrupts
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -58,12 +48,6 @@ static MACHINE_RESET( xybots )
 
 
 
-/*************************************
- *
- *  I/O handlers
- *
- *************************************/
-
 static READ16_HANDLER( special_port1_r )
 {
 	static int h256 = 0x0400;
@@ -76,12 +60,6 @@ static READ16_HANDLER( special_port1_r )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 /* full map verified from schematics */
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
@@ -104,12 +82,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( xybots )
 	PORT_START	/* ffe100 */
@@ -142,12 +114,6 @@ INPUT_PORTS_START( xybots )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
 
 static const gfx_layout anlayout =
 {
@@ -183,12 +149,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( xybots )
 
 	/* basic machine hardware */
@@ -217,12 +177,6 @@ static MACHINE_DRIVER_START( xybots )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( xybots )
 	ROM_REGION( 0x90000, REGION_CPU1, 0 )	/* 8*64k for 68000 code */
@@ -380,12 +334,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( xybots )
 {
 	atarigen_eeprom_default = NULL;
@@ -394,12 +342,6 @@ static DRIVER_INIT( xybots )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1987, xybots,  0,      xybots, xybots, xybots, ROT0, "Atari Games", "Xybots (rev 2)", 0 )
 GAME( 1987, xybotsg, xybots, xybots, xybots, xybots, ROT0, "Atari Games", "Xybots (German, rev 3)", 0 )

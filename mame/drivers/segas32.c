@@ -1,152 +1,141 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega System 32/Multi 32 hardware
-
-****************************************************************************
-
-    Still to do:
-        * fix protection
-        * fix jpark correctly
-
-****************************************************************************
-
-Title Fight (Export Revision)
-Sega, 1992
-
-This game runs on Sega System Multi32 hardware.
-
-PCB Layout
-----------
-837-8676  171-6253C (C) SEGA 1992
-834-9324-02 (STICKER)
-|-------------------------------------------------------------------------------------------|
-|             CNF                                     CNH                          8464     |
-|8464   HM53461ZP-12 (x16)      |-----------|    HM53461ZP-12 (x16)                8464     |
-|8464                           | SEGA      |                                      8464     |
-|8464                           | 315-5386A |                                      8464     |
-|8464                           |           |                                               |
-|                               |           |                                               |
-|                               |           |                                               |
-|   |---------|  |---------|    |-----------|                    |---------|  |---------|   |
-|   |SEGA     |  |SEGA     |                                     |SEGA     |  |SEGA     |   |
-|   |315-5388 |  |315-5387 |  HM53461ZP-12 (x8)                  |315-5388 |  |315-5242 |   |
-|   |         |  |         |                                     |         |  |         |   |
-|   |         |  |         |                                     |         |  |         |   |
-|   |---------|  |---------|                                     |---------|  |---------|   |
-|             CND                                     CNE                                   |
-| |---------| MB3771 MB3771                      315-5596              |-------| M5M5278P-25|
-| |SEGA     |                                                          |SEGA   |            |
-| |315-5242 |      8464                                                |315-   | M5M5278P-25|
-| |         |BAT_3.3V                                                  |5591   |            |
-| |         |BAT_5.5V                     |---------|                  |-------| M5M5278P-25|
-| |---------|         Z80    50MHz        |SEGA     |     |-----------|                 DSW1|
-|                            32MHz        |315-5385 |     |NEC        |          M5M5278P-25|
-| |------|                                |         |     |D70632R-20 |                 SW4 |
-| |SEGA  |                   |-------|    |         |     |9314X9 V70 |    40MHz        SW3 |
-| |315-  |                   |SEGA   |    |---------|     |(C)NEC 1986|                     |
-| |5560  | YM3438            |315-   |                    |           |                     |
-| |------| LC78820           |5296   |                    |-----------|              93C45  |
-|TDA1518                     |-------|                                   |-------|          |
-|                                       SW1    SW2                       |SEGA   |       CNM|
-|  VOL                                                                   |315-   |          |
-|                                                                        |5296   |          |
-| UPC844 UPC4064                                                         |-------|          |
-|                                                                                           |
-|CNC                                                      LED                               |
---|            JAMMA             |----|     CNJ      |----|            JAMMA             |--|
-  |------------------------------|    |--------------|    |------------------------------|
-Notes:
-      V70 CPU running at 20.00MHz [40/2]
-      Z80 CPU running at 8.000MHz [32/4]
-      YM3438 running at 8.000MHz [32/4]
-      315-5560 running at 8.000MHz [32/4]
-      CND/E/F/H: Multi-pin connectors for connection of ROM Board
-      CNC      : 4 pin connector for 2nd Speaker for Stereo Output
-      CNJ      : 32 pin connector (purpose unknown)
-      CNM      : 30 pin connector (purpose unknown)
-      SW1      : push-button TEST switch
-      SW2      : push button SERVICE switch
-      SW3/4    : push button switches (purpose unknown)
-      DSW1     : 4-position DIP Switch
-
-      SEGA Custom ICs:
-                      315-5596  Lattice GAL16V8A (DIP20)
-                      315-5386A (QFP184)
-                      315-5388  (x2, QFP160)
-                      315-5387  (QFP160)
-                      315-5242  (x2, custom ceramic DIP32 containing a small QFP IC and some capacitors/resistors etc)
-                      315-5296  (x2, QFP100)
-                      315-5560  (QFP80)
-                      315-5385  (QFP128)
-                      315-5591  (QFP100)
-
-
-ROM Board
----------
-837-8890
-|-------------------------------------------------------------------------------------------|
-|             CN3                                     CN4                                   |
-|                                                                                           |
-|             IC3                          IC14            IC15              IC10           |
-| IC1   IC2                   JP1-5                                                         |
-|                                                                                           |
-|             IC11            JP6-10       IC22            IC23              IC18           |
-|                                                                                           |
-|                                                                                           |
-|                                          IC36            IC37                             |
-|             315-5598                                                       IC38           |
-|                  CN5                                                                      |
-| IC30  IC31                               IC39            IC40                             |
-|                                                                CN6         IC41           |
-|JP11-16      CN1                                     CN2                                   |
-|-------------------------------------------------------------------------------------------|
-
-Notes:
-CN1/2/3/4 : Multi-pin connectors (below PCB) for connection of ROM Board to Main Board
-CN5       : Custom Sega connector for connection of protection daughterboard (not used)
-CN6       : Custom Sega connector (purpose unknown)
-315-5598  : Lattice GAL16V8A (DIP20)
-
-Jumpers: (to configure ROM sizes used on Title Fight. Other games may vary depending on ROM types used.)
-JP1: 1-2
-JP2: 1-2
-JP3: 2-3
-JP4: 2-3
-JP5: 2-3
-JP6: 1-2
-JP7: 2-3
-JP8: 2-3
-JP9: 1-2
-JP10: 1-2
-JP11: OPEN
-JP12: OPEN
-JP13: OPEN
-JP14: OPEN
-JP15: 1-2
-JP16: 2-3
-
-ROM Locations (All known System Multi32 games shown for reference)
--------------
-PCB Label     CPU P0    CPU P1    CPU D0    CPU D1    SOUND     SCR0      SCR1      OBJ0      OBJ1      OBJ2      OBJ3      OBJ4      OBJ5      OBJ6      OBJ7      PCM D0    PCM D1    PCM EP/S
-IC#           IC37      IC40      IC36      IC39      IC31      IC3       IC11      IC14      IC22      IC15      IC23      IC10      IC18      IC38      IC41      IC1       IC2       IC30
-
-IC Type       27C2048   27C2048   -         -         27C1000   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   -         -
-Title Fight   EPR15388  EPR15389  -         -         EPR15384  MPR15381  MPR15382  MPR15379  MPR15380  MPR15375  MPR15376  MPR15371  MPR15372  MPR15373  MPR15374  MPR15385  -         -
-
-IC Type       27C1024   27C1024   27C4200   27C4200   27C040    8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   -
-OutRunners    EPR15618  EPR15619  EPR15538  EPR15539  EPR15550  MPR15548  MPR15549  MPR15540  MPR15541  MPR15542  MPR15543  MPR15544  MPR15545  MPR15546  MPR15547  MPR15551  MPR15552  -
-
-IC Type       27C2048   27C2048   -         -         27C1000   534200    534200    8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   -
-Hard Dunk     EPR16512  EPR16509  -         -         EPR16505  MPR16503  MPR16504  MPR16495  MPR16496  MPR16497  MPR16498  MPR16499  MPR16500  MPR16501  MPR16502  MPR16506  MPR16507  -
-Hard Dunk (J) EPR16508  EPR16509  -         -         EPR16505  MPR16503  MPR16504  MPR16495  MPR16496  MPR16497  MPR16498  MPR16499  MPR16500  MPR16501  MPR16502  MPR16506  MPR16507  -
-
-IC Type       27C2048   27C2048   27C4200   27C4200   27C1000   27C160    27C160    27C160    27C160    27C160    27C160    27C160    27C160    27C160    27C160    27C160    27C160    -
-Stadium Cross EPR15093  EPR15094  EPR15018  EPR15019  EPR15192  EPR15020  EPR15021  EPR15022  EPR15023  EPR15024  EPR15025  EPR15026  EPR15027  EPR15028  EPR15029  EPR15031  EPR15032  -
-
-
-***************************************************************************/
+/*
+ *     Sega System 32/Multi 32 hardware
+ *
+ *     Still to do:
+ *         * fix protection
+ *         * fix jpark correctly
+ *
+ * Title Fight (Export Revision)
+ * Sega, 1992
+ *
+ * This game runs on Sega System Multi32 hardware.
+ *
+ * PCB Layout
+ * 837-8676  171-6253C (C) SEGA 1992
+ * 834-9324-02 (STICKER)
+ * |-------------------------------------------------------------------------------------------|
+ * |             CNF                                     CNH                          8464     |
+ * |8464   HM53461ZP-12 (x16)      |-----------|    HM53461ZP-12 (x16)                8464     |
+ * |8464                           | SEGA      |                                      8464     |
+ * |8464                           | 315-5386A |                                      8464     |
+ * |8464                           |           |                                               |
+ * |                               |           |                                               |
+ * |                               |           |                                               |
+ * |   |---------|  |---------|    |-----------|                    |---------|  |---------|   |
+ * |   |SEGA     |  |SEGA     |                                     |SEGA     |  |SEGA     |   |
+ * |   |315-5388 |  |315-5387 |  HM53461ZP-12 (x8)                  |315-5388 |  |315-5242 |   |
+ * |   |         |  |         |                                     |         |  |         |   |
+ * |   |         |  |         |                                     |         |  |         |   |
+ * |   |---------|  |---------|                                     |---------|  |---------|   |
+ * |             CND                                     CNE                                   |
+ * | |---------| MB3771 MB3771                      315-5596              |-------| M5M5278P-25|
+ * | |SEGA     |                                                          |SEGA   |            |
+ * | |315-5242 |      8464                                                |315-   | M5M5278P-25|
+ * | |         |BAT_3.3V                                                  |5591   |            |
+ * | |         |BAT_5.5V                     |---------|                  |-------| M5M5278P-25|
+ * | |---------|         Z80    50MHz        |SEGA     |     |-----------|                 DSW1|
+ * |                            32MHz        |315-5385 |     |NEC        |          M5M5278P-25|
+ * | |------|                                |         |     |D70632R-20 |                 SW4 |
+ * | |SEGA  |                   |-------|    |         |     |9314X9 V70 |    40MHz        SW3 |
+ * | |315-  |                   |SEGA   |    |---------|     |(C)NEC 1986|                     |
+ * | |5560  | YM3438            |315-   |                    |           |                     |
+ * | |------| LC78820           |5296   |                    |-----------|              93C45  |
+ * |TDA1518                     |-------|                                   |-------|          |
+ * |                                       SW1    SW2                       |SEGA   |       CNM|
+ * |  VOL                                                                   |315-   |          |
+ * |                                                                        |5296   |          |
+ * | UPC844 UPC4064                                                         |-------|          |
+ * |                                                                                           |
+ * |CNC                                                      LED                               |
+ * --|            JAMMA             |----|     CNJ      |----|            JAMMA             |--|
+ *   |------------------------------|    |--------------|    |------------------------------|
+ * Notes:
+ *       V70 CPU running at 20.00MHz [40/2]
+ *       Z80 CPU running at 8.000MHz [32/4]
+ *       YM3438 running at 8.000MHz [32/4]
+ *       315-5560 running at 8.000MHz [32/4]
+ *       CND/E/F/H: Multi-pin connectors for connection of ROM Board
+ *       CNC      : 4 pin connector for 2nd Speaker for Stereo Output
+ *       CNJ      : 32 pin connector (purpose unknown)
+ *       CNM      : 30 pin connector (purpose unknown)
+ *       SW1      : push-button TEST switch
+ *       SW2      : push button SERVICE switch
+ *       SW3/4    : push button switches (purpose unknown)
+ *       DSW1     : 4-position DIP Switch
+ *
+ *       SEGA Custom ICs:
+ *                       315-5596  Lattice GAL16V8A (DIP20)
+ *                       315-5386A (QFP184)
+ *                       315-5388  (x2, QFP160)
+ *                       315-5387  (QFP160)
+ *                       315-5242  (x2, custom ceramic DIP32 containing a small QFP IC and some capacitors/resistors etc)
+ *                       315-5296  (x2, QFP100)
+ *                       315-5560  (QFP80)
+ *                       315-5385  (QFP128)
+ *                       315-5591  (QFP100)
+ *
+ * ROM Board
+ * 837-8890
+ * |-------------------------------------------------------------------------------------------|
+ * |             CN3                                     CN4                                   |
+ * |                                                                                           |
+ * |             IC3                          IC14            IC15              IC10           |
+ * | IC1   IC2                   JP1-5                                                         |
+ * |                                                                                           |
+ * |             IC11            JP6-10       IC22            IC23              IC18           |
+ * |                                                                                           |
+ * |                                                                                           |
+ * |                                          IC36            IC37                             |
+ * |             315-5598                                                       IC38           |
+ * |                  CN5                                                                      |
+ * | IC30  IC31                               IC39            IC40                             |
+ * |                                                                CN6         IC41           |
+ * |JP11-16      CN1                                     CN2                                   |
+ * |-------------------------------------------------------------------------------------------|
+ *
+ * Notes:
+ * CN1/2/3/4 : Multi-pin connectors (below PCB) for connection of ROM Board to Main Board
+ * CN5       : Custom Sega connector for connection of protection daughterboard (not used)
+ * CN6       : Custom Sega connector (purpose unknown)
+ * 315-5598  : Lattice GAL16V8A (DIP20)
+ *
+ * Jumpers: (to configure ROM sizes used on Title Fight. Other games may vary depending on ROM types used.)
+ * JP1: 1-2
+ * JP2: 1-2
+ * JP3: 2-3
+ * JP4: 2-3
+ * JP5: 2-3
+ * JP6: 1-2
+ * JP7: 2-3
+ * JP8: 2-3
+ * JP9: 1-2
+ * JP10: 1-2
+ * JP11: OPEN
+ * JP12: OPEN
+ * JP13: OPEN
+ * JP14: OPEN
+ * JP15: 1-2
+ * JP16: 2-3
+ *
+ * ROM Locations (All known System Multi32 games shown for reference)
+ * PCB Label     CPU P0    CPU P1    CPU D0    CPU D1    SOUND     SCR0      SCR1      OBJ0      OBJ1      OBJ2      OBJ3      OBJ4      OBJ5      OBJ6      OBJ7      PCM D0    PCM D1    PCM EP/S
+ * IC#           IC37      IC40      IC36      IC39      IC31      IC3       IC11      IC14      IC22      IC15      IC23      IC10      IC18      IC38      IC41      IC1       IC2       IC30
+ *
+ * IC Type       27C2048   27C2048   -         -         27C1000   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   -         -
+ * Title Fight   EPR15388  EPR15389  -         -         EPR15384  MPR15381  MPR15382  MPR15379  MPR15380  MPR15375  MPR15376  MPR15371  MPR15372  MPR15373  MPR15374  MPR15385  -         -
+ *
+ * IC Type       27C1024   27C1024   27C4200   27C4200   27C040    8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   -
+ * OutRunners    EPR15618  EPR15619  EPR15538  EPR15539  EPR15550  MPR15548  MPR15549  MPR15540  MPR15541  MPR15542  MPR15543  MPR15544  MPR15545  MPR15546  MPR15547  MPR15551  MPR15552  -
+ *
+ * IC Type       27C2048   27C2048   -         -         27C1000   534200    534200    8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   8316200   -
+ * Hard Dunk     EPR16512  EPR16509  -         -         EPR16505  MPR16503  MPR16504  MPR16495  MPR16496  MPR16497  MPR16498  MPR16499  MPR16500  MPR16501  MPR16502  MPR16506  MPR16507  -
+ * Hard Dunk (J) EPR16508  EPR16509  -         -         EPR16505  MPR16503  MPR16504  MPR16495  MPR16496  MPR16497  MPR16498  MPR16499  MPR16500  MPR16501  MPR16502  MPR16506  MPR16507  -
+ *
+ * IC Type       27C2048   27C2048   27C4200   27C4200   27C1000   27C160    27C160    27C160    27C160    27C160    27C160    27C160    27C160    27C160    27C160    27C160    27C160    -
+ * Stadium Cross EPR15093  EPR15094  EPR15018  EPR15019  EPR15192  EPR15020  EPR15021  EPR15022  EPR15023  EPR15024  EPR15025  EPR15026  EPR15027  EPR15028  EPR15029  EPR15031  EPR15032  -
+ */
 
 #include "driver.h"
 #include "segas32.h"
@@ -156,12 +145,6 @@ Stadium Cross EPR15093  EPR15094  EPR15018  EPR15019  EPR15192  EPR15020  EPR150
 #include "sound/multipcm.h"
 
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 #define MASTER_CLOCK		32215900
 #define RFC_CLOCK			50000000
@@ -181,23 +164,11 @@ Stadium Cross EPR15093  EPR15094  EPR15018  EPR15019  EPR15192  EPR15020  EPR150
 
 
 
-/*************************************
- *
- *  Global variables
- *
- *************************************/
-
 UINT8 *ga2_dpram;
 UINT16 *system32_workram;
 UINT16 *system32_protram;
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static const UINT8 *system32_default_eeprom;
 static UINT8 *z80_shared_ram;
@@ -224,22 +195,10 @@ static void (*system32_prot_vblank)(void);
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void signal_v60_irq(int which);
 static void signal_sound_irq(int which);
 
 
-
-/*************************************
- *
- *  Machine init
- *
- *************************************/
 
 static MACHINE_RESET( system32 )
 {
@@ -255,12 +214,6 @@ static MACHINE_RESET( system32 )
 }
 
 
-
-/*************************************
- *
- *  Interrupt controller
- *
- *************************************/
 
 static void update_irq_state(void)
 {
@@ -420,12 +373,6 @@ static INTERRUPT_GEN( start_of_vblank_int )
 
 
 
-/*************************************
- *
- *  I/O chip
- *
- *************************************/
-
 static UINT16 common_io_chip_r(int which, offs_t offset, UINT16 mem_mask)
 {
 	offset &= 0x1f/2;
@@ -577,12 +524,6 @@ static WRITE32_HANDLER( io_chip_1_w )
 
 
 
-/*************************************
- *
- *  I/O expansion range
- *
- *************************************/
-
 static READ16_HANDLER( io_expansion_r )
 {
 	if (custom_io_r[0])
@@ -668,12 +609,6 @@ static WRITE32_HANDLER( io_expansion_1_w )
 }
 
 
-
-/*************************************
- *
- *  Game-specific custom I/O
- *
- *************************************/
 
 static READ16_HANDLER( analog_custom_io_r )
 {
@@ -785,12 +720,6 @@ static WRITE16_HANDLER( sonic_custom_io_w )
 
 
 
-/*************************************
- *
- *  Random number generator
- *
- *************************************/
-
 static WRITE16_HANDLER( random_number_16_w )
 {
 }
@@ -810,12 +739,6 @@ static READ32_HANDLER( random_number_32_r )
 }
 
 
-
-/*************************************
- *
- *  Sound communications
- *
- *************************************/
 
 static READ16_HANDLER( shared_ram_16_r )
 {
@@ -852,12 +775,6 @@ static WRITE32_HANDLER( shared_ram_32_w )
 }
 
 
-
-/*************************************
- *
- *  Sound interrupt controller
- *
- *************************************/
 
 static void update_sound_irq_state(void)
 {
@@ -933,12 +850,6 @@ static void ym3438_irq_handler(int state)
 
 
 
-/*************************************
- *
- *  Sound banking
- *
- *************************************/
-
 static WRITE8_HANDLER( sound_bank_lo_w )
 {
 	sound_bank = (sound_bank & ~0x3f) | (data & 0x3f);
@@ -966,12 +877,6 @@ static WRITE8_HANDLER( scross_bank_w )
 
 
 
-/*************************************
- *
- *  Sound hack (not protection)
- *
- *************************************/
-
 static READ8_HANDLER( sound_dummy_r )
 {
 	return sound_dummy_value;
@@ -984,12 +889,6 @@ static WRITE8_HANDLER( sound_dummy_w )
 }
 
 
-
-/*************************************
- *
- *  NVRAM handler
- *
- *************************************/
 
 static NVRAM_HANDLER( system32 )
 {
@@ -1007,12 +906,6 @@ static NVRAM_HANDLER( system32 )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( system32_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -1054,12 +947,6 @@ static ADDRESS_MAP_START( multi32_map, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( system32_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x9fff) AM_ROM AM_REGION(REGION_CPU2, 0x100000)
@@ -1109,12 +996,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  GA2 Protection CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( ga2_v25_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x0ffff) AM_ROM
 	AM_RANGE(0x10000, 0x1ffff) AM_RAM AM_BASE(&ga2_dpram)
@@ -1122,12 +1003,6 @@ static ADDRESS_MAP_START( ga2_v25_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Generic port definitions
- *
- *************************************/
 
 static INPUT_PORTS_START( system32_generic )
 	PORT_START_TAG("P1")
@@ -1245,12 +1120,6 @@ static INPUT_PORTS_START( multi32_generic )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Game-specific port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( arescue )
 	PORT_INCLUDE( system32_generic )
@@ -1473,10 +1342,10 @@ INPUT_PORTS_START( f1lap )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) ) // service coin mirror
+	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) ) /* service coin mirror */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) // seems to be a service switch mirror
+	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) /* seems to be a service switch mirror */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
@@ -1977,12 +1846,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout bgcharlayout =
 {
 	16,16,
@@ -2004,12 +1867,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static const struct YM3438interface ym3438_interface =
 {
 	ym3438_irq_handler
@@ -2022,13 +1879,7 @@ static const struct MultiPCM_interface multi32_pcm_interface =
 
 
 
-/*************************************
- *
- *  Dual PCB shared memory comms
- *
- *************************************/
-
-// Both arescue and f1en appear to use an identical shared RAM system.
+/* Both arescue and f1en appear to use an identical shared RAM system. */
 
 static UINT16* dual_pcb_comms;
 
@@ -2043,22 +1894,18 @@ static READ16_HANDLER( dual_pcb_comms_r )
 }
 
 
-/* There must be something on the comms board for this?
-   Probably not a dip/solder link/trace cut, but maybe
-   just whichever way the cables are plugged in?
-   Both f1en and arescue master units try to set bit 1... */
+/**
+ * There must be something on the comms board for this?
+ * Probably not a dip/solder link/trace cut, but maybe
+ * just whichever way the cables are plugged in?
+ * Both f1en and arescue master units try to set bit 1...
+ */
 static READ16_HANDLER( dual_pcb_masterslave )
 {
-	return 0; // 0/1 master/slave
+	return 0; /* 0/1 master/slave */
 }
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( system32 )
 
@@ -2166,12 +2013,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
-
 #define ROM_LOAD_x2(name, base, length, crc) \
 	ROM_LOAD( name, base + 0 * length, length, crc ) \
 	ROM_RELOAD(     base + 1 * length, length )
@@ -2232,13 +2073,11 @@ MACHINE_DRIVER_END
 
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Air Rescue
-    requires 2 linked system32 pcbs
-    requires additional math DSP to be emulated
-*/
+/*
+ * Air Rescue
+ * requires 2 linked system32 pcbs
+ * requires additional math DSP to be emulated
+ */
 ROM_START( arescue )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x4( "epr-14542.ic13",     0x000000, 0x020000, CRC(6d39fc18) SHA1(7fbddfb2605a020331e1e81a7bc4466196df17bd) )
@@ -2339,12 +2178,10 @@ ROM_START( arescuej )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Alien 3: The Gun
-    not protected
-*/
+/*
+ * Alien 3: The Gun
+ * not protected
+ */
 ROM_START( alien3 )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x2( "epr-15943.ic17",     0x000000, 0x040000, CRC(ac4591aa) SHA1(677155a3ebdac6602525e06adb25d287eaf9e089) )
@@ -2430,12 +2267,10 @@ ROM_START( alien3j )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Arabian Fight
-    protected via a custom V20 with encrypted code
-*/
+/*
+ * Arabian Fight
+ * protected via a custom V20 with encrypted code
+ */
 
 ROM_START( arabfgt )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
@@ -2499,10 +2334,10 @@ ROM_START( arabfgtu )
 	ROMX_LOAD( "mpr-14607.ic25",  0x800006, 0x200000, CRC(b70b0735) SHA1(9ef2da6f710bc5c2c7ee30dc144409a61dbe6646) , ROM_SKIP(6)|ROM_GROUPWORD )
 ROM_END
 
-/**************************************************************************************************************************
-    Arabian Fight (Japan)
-    protected via a custom V20 with encrypted code
-*/
+/*
+ * Arabian Fight (Japan)
+ * protected via a custom V20 with encrypted code
+ */
 ROM_START( arabfgtj )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x8( "epr-14597.ic8",         0x000000, 0x020000, CRC(7a6fe222) SHA1(f730e9d44ad20dbaa59f6311a077c889e0aec8e4) )
@@ -2535,12 +2370,10 @@ ROM_START( arabfgtj )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Burning Rival
-    protected via FD1149 317-0212
-*/
+/*
+ * Burning Rival
+ * protected via FD1149 317-0212
+ */
 ROM_START( brival )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x8( "epr-15722.ic8",      0x000000, 0x020000, CRC(138141c0) SHA1(aca2a46ee1008e91c65a09e79c76d5175e7df5e8) )
@@ -2568,10 +2401,10 @@ ROM_START( brival )
 	ROMX_LOAD( "mpr-15630.ic25", 0x800006, 0x200000, CRC(bf7dd2f6) SHA1(ab3fbe9e2b9b57424fb2a147f32b0f573c0b11b8) , ROM_SKIP(6)|ROM_GROUPWORD )
 ROM_END
 
-/**************************************************************************************************************************
-    Burning Rival (Japan)
-    protected via FD1149 317-0212
-*/
+/*
+ * Burning Rival (Japan)
+ * protected via FD1149 317-0212
+ */
 ROM_START( brivalj )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x8( "epr-15720.ic8",      0x000000, 0x020000, CRC(0d182d78) SHA1(53e9e5898869ea4a354dc3e9a78d8b8e9a7274c9) )
@@ -2584,10 +2417,12 @@ ROM_START( brivalj )
 	ROM_LOAD( "mpr-15626.ic34",    0x300000, 0x100000, CRC(83306d1e) SHA1(feb08902b51c0013d9417832cdf198e36cdfc28c) )
 	ROM_LOAD( "mpr-15625.ic24",    0x400000, 0x100000, CRC(3ce82932) SHA1(f2107bc2591f46a51c9f0d706933b1ae69db91f9) )
 
-	/* the 10 roms below may be bad dumps ... mp14598 / 99 have corrupt tiles when compared to the roms
-       in the parent set, but Sega did change the part numbers so they might be correct, the others
-       are suspicious, the changes are very similar but the part numbers haven't changed.  We really
-       need a 3rd board to verify */
+	/*
+	 * the 10 roms below may be bad dumps ... mp14598 / 99 have corrupt tiles when compared to the roms
+	 * in the parent set, but Sega did change the part numbers so they might be correct, the others
+	 * are suspicious, the changes are very similar but the part numbers haven't changed.  We really
+	 * need a 3rd board to verify
+	 */
 	ROM_REGION( 0x400000, REGION_GFX1, ROMREGION_DISPOSE ) /* tiles */
 	ROM_LOAD16_BYTE( "mpr-15629.ic14", 0x000000, 0x200000, CRC(2c8dd96d) SHA1(4a42a30485c19eb4f4a9d518a3dff3ae11911d01) )
 	ROM_LOAD16_BYTE( "mpr-15628.ic5",  0x000001, 0x200000, CRC(58d4ca40) SHA1(b1633acc803bba7e8283a9663b49abeda662a74d) )
@@ -2604,12 +2439,10 @@ ROM_START( brivalj )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Dark Edge
-    protected via FD1149 317-0204
-*/
+/*
+ * Dark Edge
+ * protected via FD1149 317-0204
+ */
 ROM_START( darkedge )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x2( "epr-15246.ic8", 0x000000, 0x080000, CRC(c0bdceeb) SHA1(9cf670cf9a8691f259c75c1d9c6cb14e8a70bb72) )
@@ -2635,10 +2468,10 @@ ROM_START( darkedge )
 	ROMX_LOAD( "mpr-15256.ic25", 0x800006, 0x200000, CRC(44c36b62) SHA1(4c7f2cc4347ef2126dcbf43e8dce8500e52b5f8e) , ROM_SKIP(6)|ROM_GROUPWORD )
 ROM_END
 
-/**************************************************************************************************************************
-    Dark Edge (Japan)
-    protected via FD1149 317-0204
-*/
+/*
+ * Dark Edge (Japan)
+ * protected via FD1149 317-0204
+ */
 ROM_START( darkedgej )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x2( "epr-15244.ic8", 0x000000, 0x080000, CRC(0db138cb) SHA1(79ccb754e0d816b395b536a6d9c5a6e93168a913) )
@@ -2665,12 +2498,10 @@ ROM_START( darkedgej )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Dragon Ball Z, VRVS
-    protected via FD1149 317-0215/0217
-*/
+/*
+ * Dragon Ball Z, VRVS
+ * protected via FD1149 317-0215/0217
+ */
 ROM_START( dbzvrvs )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD( "epr-16543",   0x000000, 0x080000, CRC(7b9bc6f5) SHA1(556fd8471bf471e41fc6a50471c2be1bd6b98697) )
@@ -2698,12 +2529,10 @@ ROM_START( dbzvrvs )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    F1 Exhaust Note
-    to display the title screen this will require 2 linked system32 boards to be emulated
-*/
+/*
+ * F1 Exhaust Note
+ * to display the title screen this will require 2 linked system32 boards to be emulated
+ */
 ROM_START( f1en )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x8( "epr-14452a.ic6",       0x000000, 0x020000, CRC(b5b4a9d9) SHA1(6699c15dc1155c3cee33a06d320acbff0ab5ad11) )
@@ -2792,13 +2621,11 @@ ROM_START( f1enj )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    F1 Super Lap
-    Requires 2 linked system 32 boards to function
-    protected via FD1149 317-0210
-*/
+/*
+ * F1 Super Lap
+ * Requires 2 linked system 32 boards to function
+ * protected via FD1149 317-0210
+ */
 ROM_START( f1lap )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x4( "epr-15598.ic17",        0x000000, 0x020000, CRC(9feab7cd) SHA1(2a14c0df39e7bdae12a34679fabc6abb7618e27d) )
@@ -2893,12 +2720,10 @@ ROM_START( f1lapt )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Golden Axe: The Return of Death Adder
-    protected via a custom V20 with encrypted code
-*/
+/*
+ * Golden Axe: The Return of Death Adder
+ * protected via a custom V20 with encrypted code
+ */
 ROM_START( ga2 )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x4( "epr-14961b.ic17",        0x000000, 0x020000, CRC(d9cd8885) SHA1(dc9d1f01770bd23ba5959e300badbc5093a149bc) )
@@ -2930,10 +2755,10 @@ ROM_START( ga2 )
 	ROMX_LOAD( "mpr-14956.ic25", 0x800006, 0x200000, CRC(298fca50) SHA1(16e09b19cc7be3dfc8e82b45348e6d1cf2ed5621) , ROM_SKIP(6)|ROM_GROUPWORD )
 ROM_END
 
-/**************************************************************************************************************************
-    Golden Axe: The Return of Death Adder (U.S.)
-    protected via a custom V20 with encrypted code
-*/
+/*
+ * Golden Axe: The Return of Death Adder (U.S.)
+ * protected via a custom V20 with encrypted code
+ */
 ROM_START( ga2u )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x4( "epr-14960a.ic17",        0x000000, 0x020000, CRC(87182fea) SHA1(bb669ea7091f1ea34589a565490effa934ca44a3) )
@@ -2965,10 +2790,10 @@ ROM_START( ga2u )
 	ROMX_LOAD( "mpr-14956.ic25", 0x800006, 0x200000, CRC(298fca50) SHA1(16e09b19cc7be3dfc8e82b45348e6d1cf2ed5621) , ROM_SKIP(6)|ROM_GROUPWORD )
 ROM_END
 
-/**************************************************************************************************************************
-    Golden Axe: The Return of Death Adder (Japan)
-    protected via a custom V20 with encrypted code
-*/
+/*
+ * Golden Axe: The Return of Death Adder (Japan)
+ * protected via a custom V20 with encrypted code
+ */
 ROM_START( ga2j )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x4( "epr-14959.ic17",        0x000000, 0x020000, CRC(f1929177) SHA1(7dc39c40eff9fb46c2e51d1e83478cd6970e3951) )
@@ -3001,12 +2826,10 @@ ROM_START( ga2j )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Hard Dunk (Multi-32)
-    not protected
-*/
+/*
+ * Hard Dunk (Multi-32)
+ * not protected
+ */
 ROM_START( harddunk )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code */
 	ROM_LOAD32_WORD_x2( "epr-16512.ic37", 0x000000, 0x40000, CRC(1a7de085) SHA1(2e0dac1f7715089b7f6b1035c859ffe2d674932f) )
@@ -3035,10 +2858,10 @@ ROM_START( harddunk )
 	ROM_LOAD( "mpr-16507.2", 0x200000, 0x200000, CRC(31e068d3) SHA1(9ac88b15af441fb3b31ce759c565b60a09039571) )
 ROM_END
 
-/**************************************************************************************************************************
-    Hard Dunk (Japan) (Multi-32)
-    not protected
-*/
+/*
+ * Hard Dunk (Japan) (Multi-32)
+ * not protected
+ */
 ROM_START( harddunkj )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code */
 	ROM_LOAD32_WORD_x2( "epr-16508.ic37", 0x000000, 0x40000, CRC(b3713be5) SHA1(8123638a838e41fcc0d32e14382421b521eff94f) )
@@ -3067,12 +2890,10 @@ ROM_START( harddunkj )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Holosseum
-    not protected
-*/
+/*
+ * Holosseum
+ * not protected
+ */
 ROM_START( holo )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x4( "epr-14977a",      0x000000, 0x020000, CRC(e0d7e288) SHA1(3126041ba73f21fac0207bf5c63230c61180f564) )
@@ -3101,12 +2922,10 @@ ROM_START( holo )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Jurassic Park
-    not protected
-*/
+/*
+ * Jurassic Park
+ * not protected
+ */
 ROM_START( jpark )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x2( "epr-16402a.ic8",     0x000000, 0x80000, CRC(c70db239) SHA1(fd79dfd1ce194fcc8ccb58117bc845cdfe9943b1) )
@@ -3225,12 +3044,10 @@ ROM_START( jparkjc )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Outrunners (Multi-32)
-    not protected
-*/
+/*
+ * Outrunners (Multi-32)
+ * not protected
+ */
 ROM_START( orunners )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code */
 	ROM_LOAD32_WORD_x4( "epr-15620.ic37", 0x000000, 0x020000, CRC(84f5ad92) SHA1(1f9cb04b42b2d450be93400d9979a7910eaf05d1) )
@@ -3319,12 +3136,10 @@ ROM_START( orunnersj )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Rad Mobile
-    not protected
-*/
+/*
+ * Rad Mobile
+ * not protected
+ */
 ROM_START( radm )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x8( "epr-13693.ic21",      0x000000, 0x020000, CRC(3f09a211) SHA1(e0e011d7069745e9bf0395bc1375d0f8b9c46dab) )
@@ -3357,10 +3172,10 @@ ROM_START( radm )
 	ROM_LOAD( "epr-13686.bin", 0x00000, 0x8000, CRC(317a2857) SHA1(e0788dc7a7d214d9c4d26b24e44c1a0dc9ae477c) ) /* cabinet movement */
 ROM_END
 
-/**************************************************************************************************************************
-    Rad Mobile (U.S.)
-    not protected
-*/
+/*
+ * Rad Mobile (U.S.)
+ * not protected
+ */
 ROM_START( radmu )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x8( "epr-13690.ic21",     0x000000, 0x020000, CRC(21637dec) SHA1(b9921effb10a72f3bdca4d540149c7f46662b716) )
@@ -3394,12 +3209,10 @@ ROM_START( radmu )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Rad Rally
-    not protected
-*/
+/*
+ * Rad Rally
+ * not protected
+ */
 ROM_START( radr )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x8( "epr-14241.ic21",     0x000000, 0x020000, CRC(59a5f63d) SHA1(325a26a09475ddc828de71e71a1d3043f3959cec) )
@@ -3432,10 +3245,10 @@ ROM_START( radr )
 	ROM_LOAD( "epr-14084.17", 0x00000, 0x8000, CRC(f14ed074) SHA1(e1bb23eac85e3236046527c5c7688f6f23d43aef) ) /* cabinet link */
 ROM_END
 
-/**************************************************************************************************************************
-    Rad Rally (U.S.)
-    not protected
-*/
+/*
+ * Rad Rally (U.S.)
+ * not protected
+ */
 ROM_START( radru )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x8( "epr-14240.ic21",    0x000000, 0x020000, CRC(8473e7ab) SHA1(fbd883dc804d7de6ce239b68c6e6ae3a54e9e03c) )
@@ -3501,11 +3314,6 @@ ROM_START( radrj )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Slipstream
-*/
 ROM_START( slipstrm )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x2( "s32b_prg01.ic6",     0x000000, 0x080000, CRC(7d066307) SHA1(d87e04167263b435b77830db02ed58651ccc020c) )
@@ -3561,12 +3369,10 @@ ROM_START( slipstrmh )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Sonic the Hedgehog
-    protected
-*/
+/*
+ * Sonic the Hedgehog
+ * protected
+ */
 ROM_START( sonic )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x4( "epr-15787c.ic17",        0x000000, 0x020000, CRC(25e3c27e) SHA1(8f173cd5c7c817dcccdcad9be5781cfaa081d73e) )
@@ -3578,7 +3384,7 @@ ROM_START( sonic )
 	ROM_LOAD_x4( "epr-15785.ic36", 0x100000, 0x040000, CRC(0fe7422e) SHA1(b7eaf4736ba155965317bb4ef3b33fc122635151) )
 	ROM_LOAD( "mpr-15784.ic35",    0x200000, 0x100000, CRC(42f06714) SHA1(30e45bb2d9b492f0c1acc4fbe1e5869f0559300b) )
 	ROM_LOAD( "mpr-15783.ic34",    0x300000, 0x100000, CRC(e4220eea) SHA1(a546c8bfc24e0695cf79c49e1a867d2595a1ed7f) )
-	ROM_LOAD( "mpr-15782.ic33",    0x400000, 0x100000, CRC(cf56b5a0) SHA1(5786228aab120c3361524ba93b418b24fd5b8ffb) ) // (this is the only rom unchanged from the prototype)
+	ROM_LOAD( "mpr-15782.ic33",    0x400000, 0x100000, CRC(cf56b5a0) SHA1(5786228aab120c3361524ba93b418b24fd5b8ffb) ) /* (this is the only rom unchanged from the prototype) */
 
 	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE ) /* tiles */
 	ROM_LOAD16_BYTE( "mpr-15789.ic14", 0x000000, 0x100000, CRC(4378f12b) SHA1(826e0550a3c5f2b6e59c6531ac03658a4f826651) )
@@ -3590,19 +3396,21 @@ ROM_START( sonic )
 	ROMX_LOAD( "mpr-15794.ic28", 0x000004, 0x200000, CRC(8672b480) SHA1(61659e3856cdff0b2bca190a7e60c81b86ea2089) , ROM_SKIP(6)|ROM_GROUPWORD )
 	ROMX_LOAD( "mpr-15796.ic26", 0x000006, 0x200000, CRC(95b8011c) SHA1(ebc56ae49a76d04de60b0f81506769219a9885a7) , ROM_SKIP(6)|ROM_GROUPWORD )
 
-	// NOTE: these last 4 are in fact 16 megabit ROMs,
-	// but they were dumped as 8 because the top half
-	// is "FF" in all of them.
+	/*
+	 * NOTE: these last 4 are in fact 16 megabit ROMs,
+	 * but they were dumped as 8 because the top half
+	 * is "FF" in all of them.
+	 */
 	ROMX_LOAD( "mpr-15791.ic31", 0x800000, 0x100000, CRC(42217066) SHA1(46d14c632da1bed02bc0a637e34ab9cbf356c5de) , ROM_SKIP(6)|ROM_GROUPWORD )
 	ROMX_LOAD( "mpr-15793.ic29", 0x800002, 0x100000, CRC(75bafe55) SHA1(ad33dae062c4bdf8d17d3f6f7c333aa2e7da260e) , ROM_SKIP(6)|ROM_GROUPWORD )
 	ROMX_LOAD( "mpr-15795.ic27", 0x800004, 0x100000, CRC(7f3dad30) SHA1(84be1c31df35e1c7fef77e83d6d135378789a1ef) , ROM_SKIP(6)|ROM_GROUPWORD )
 	ROMX_LOAD( "mpr-15797.ic25", 0x800006, 0x100000, CRC(013c6cab) SHA1(eb9b77d28815d2e225b0882706084a52b11c48ea) , ROM_SKIP(6)|ROM_GROUPWORD )
 ROM_END
 
-/**************************************************************************************************************************
-    Sonic the Hedgehog (prototype)
-    not protected
-*/
+/*
+ * Sonic the Hedgehog (prototype)
+ * not protected
+ */
 ROM_START( sonicp )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x4( "sonpg0.bin",        0x000000, 0x20000, CRC(da05dcbb) SHA1(c2ced1f3aee92b0e531d5cd7611d4811f2ae95e7) )
@@ -3634,12 +3442,10 @@ ROM_START( sonicp )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Spiderman
-    not protected
-*/
+/*
+ * Spiderman
+ * not protected
+ */
 ROM_START( spidman )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x4( "epr-14307.ic13",        0x000000, 0x020000, CRC(d900219c) SHA1(d59654db1fc0ec4d5f8cda9000ab4bd3bb36cdfc) )
@@ -3670,10 +3476,10 @@ ROM_START( spidman )
 	ROMX_LOAD( "mpr-14292-s.ic24", 0x000007, 0x100000, CRC(41f71443) SHA1(351d40d6159cb5b792519bce5d16490965800cfb) , ROM_SKIP(7) )
 ROM_END
 
-/**************************************************************************************************************************
-    Spiderman (U.S.)
-    not protected
-*/
+/*
+ * Spiderman (U.S.)
+ * not protected
+ */
 ROM_START( spidmanu )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x4( "epr-14303a.ic13",        0x000000, 0x020000, CRC(7f1bd28f) SHA1(cff57e66d09682baf44aace99d698ad305f6a3d5) )
@@ -3735,12 +3541,10 @@ ROM_START( spidmanj )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Stadium Cross (Multi-32)
-    not protected
-*/
+/*
+ * Stadium Cross (Multi-32)
+ * not protected
+ */
 ROM_START( scross )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code */
 	ROM_LOAD32_WORD_x2( "epr-15093.ic37", 0x000000, 0x040000, CRC(2adc7a4b) SHA1(dca71f00d94898c0758394704d819e13482bf120) )
@@ -3874,12 +3678,10 @@ ROM_START( scrossu )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Super Visual Football
-    protected via FD1149 317-0222
-*/
+/*
+ * Super Visual Football
+ * protected via FD1149 317-0222
+ */
 ROM_START( svf )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x4( "epr-16872a.ic17",    0x000000, 0x020000, CRC(1f383b00) SHA1(c3af01743de5ff09ada19879902842efdbceb595) )
@@ -3936,10 +3738,10 @@ ROM_START( svfo )
 	ROMX_LOAD( "mpr-16863.ic25", 0x800006, 0x200000, CRC(42338226) SHA1(106636408d5648fb95fbaee06074c57f6a535a82) , ROM_SKIP(6)|ROM_GROUPWORD )
 ROM_END
 
-/**************************************************************************************************************************
-    Super Visual Soccer
-    protected via FD1149 317-0222
-*/
+/*
+ * Super Visual Soccer
+ * protected via FD1149 317-0222
+ */
 ROM_START( svs )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x4( "epr-16883a.ic17",    0x000000, 0x020000, CRC(e1c0c3ce) SHA1(12dd8d9d1a2c2c7bf1ab652a6a6f947384d79577) )
@@ -3968,10 +3770,10 @@ ROM_START( svs )
 	ROMX_LOAD( "mpr-16863.ic25", 0x800006, 0x200000, CRC(42338226) SHA1(106636408d5648fb95fbaee06074c57f6a535a82) , ROM_SKIP(6)|ROM_GROUPWORD )
 ROM_END
 
-/**************************************************************************************************************************
-    The JLeague '94
-    protected via FD1149 317-0222
-*/
+/*
+ * The JLeague '94
+ * protected via FD1149 317-0222
+ */
 ROM_START( jleague )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code + data */
 	ROM_LOAD_x4( "epr-16782a.ic17",     0x000000, 0x020000, CRC(b399ac47) SHA1(b7a2bfaf6ea2f98e177e3f4542f5b37ec9b00c8a) )
@@ -4029,12 +3831,10 @@ ROM_START( jleagueo )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Title Fight (Multi-32)
-    not protected
-*/
+/*
+ * Title Fight (Multi-32)
+ * not protected
+ */
 ROM_START( titlef )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code */
 	ROM_LOAD32_WORD_x2( "epr-15388.ic37", 0x000000, 0x40000, CRC(db1eefbd) SHA1(7059a1d5c9364d836c1d922071a108cbde661e0a) )
@@ -4061,10 +3861,10 @@ ROM_START( titlef )
 	ROM_LOAD( "mpr-15385.ic1", 0x000000, 0x200000, CRC(5a9b0aa0) SHA1(d208aa165f9eea05e3b8c3f406ff44374e4f6887) )
 ROM_END
 
-/**************************************************************************************************************************
-    Title Fight (US)
-    not protected
-*/
+/*
+ * Title Fight (US)
+ * not protected
+ */
 ROM_START( titlefu )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* v60 code */
 	ROM_LOAD32_WORD_x4( "epr-15386.ic37", 0x000000, 0x40000, CRC(e36e2516) SHA1(b6a73d6136ff8a13831b6db0fbc8a585f2acf254) )
@@ -4119,12 +3919,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Common driver inits
- *
- *************************************/
-
 static void segas32_common_init(read16_handler custom_r, write16_handler custom_w, const UINT8 *default_eeprom)
 {
 	/* reset the custom handlers and other pointers */
@@ -4136,12 +3930,6 @@ static void segas32_common_init(read16_handler custom_r, write16_handler custom_
 }
 
 
-
-/*************************************
- *
- *  Game-specific driver inits
- *
- *************************************/
 
 static DRIVER_INIT( alien3 )
 {
@@ -4168,7 +3956,7 @@ static READ16_HANDLER( arescue_handshake_r )
 
 static READ16_HANDLER( arescue_slavebusy_r )
 {
-	return 1; // prevents master trying to synch to slave.
+	return 1; /* prevents master trying to synch to slave. */
 }
 
 static DRIVER_INIT( arescue )
@@ -4231,8 +4019,10 @@ static DRIVER_INIT( dbzvrvs )
 
 static WRITE16_HANDLER( f1en_comms_echo_w )
 {
-	/* Mirror the master's reply into the slave byte so attract mode can
-	   continue with sound, without issuing another write to this handler. */
+	/*
+	 * Mirror the master's reply into the slave byte so attract mode can
+	 * continue with sound, without issuing another write to this handler.
+	 */
 	if (ACCESSING_LSB)
 		dual_pcb_comms[0x48/2] = (data & 0x00ff) | ((data & 0x00ff) << 8);
 }
@@ -4470,12 +4260,6 @@ static DRIVER_INIT( titlef )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1992, arescue,   0,         system32,     arescue,  arescue,  ROT0, "Sega", "Air Rescue (World)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1992, arescuej,  arescue,   system32,     arescue,  arescue,  ROT0, "Sega", "Air Rescue (Japan)", GAME_IMPERFECT_GRAPHICS )

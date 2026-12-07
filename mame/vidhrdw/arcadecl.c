@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Arcade Classics hardware (prototypes)
-
-    Note: this video hardware has some similarities to Shuuz & company
-    The sprite offset registers are stored to 3EFF80
-
-****************************************************************************/
+/*
+ * Atari Arcade Classics hardware (prototypes)
+ *
+ * Note: this video hardware has some similarities to Shuuz & company
+ * The sprite offset registers are stored to 3EFF80
+ */
 
 
 #include "driver.h"
@@ -16,21 +14,9 @@
 
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static UINT8 has_mo;
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( arcadecl )
 {
@@ -88,12 +74,6 @@ VIDEO_START( arcadecl )
 
 
 
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
-
 VIDEO_UPDATE( arcadecl )
 {
 	/* draw the playfield */
@@ -115,8 +95,7 @@ VIDEO_UPDATE( arcadecl )
 				for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
 					if (mo[x])
 					{
-						/* not yet verified
-                        */
+						/* not yet verified */
 						pf[x] = mo[x];
 
 						/* erase behind ourselves */

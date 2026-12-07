@@ -1,195 +1,186 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Sylvain Glaize, Paul Priest, Olivier Galibert
-/* Super Kaneko Nova System */
+/*
+ * Super Kaneko Nova System
+ */
 /* Original Driver by Sylvain Glaize */
 /* taken to pieces and attempted reconstruction by David Haywood */
 
-/* Credits (in no particular order):
-   Olivier Galibert for all the assistance and information he's provided
-   R.Belmont for working on the SH2 timers so sound worked
-   Nicola Salmoria for hooking up the Roz and improving the dirty tile handling
-   Paul Priest for a lot of things
-   Stephh for spotting what was wrong with Puzz Loop's inputs
-*/
+/*
+ * Credits (in no particular order):
+ * Olivier Galibert for all the assistance and information he's provided
+ * R.Belmont for working on the SH2 timers so sound worked
+ * Nicola Salmoria for hooking up the Roz and improving the dirty tile handling
+ * Paul Priest for a lot of things
+ * Stephh for spotting what was wrong with Puzz Loop's inputs
+ */
 
 /*
-ToDo:
-   Priorities
-   Transparency effects (each pen has a transparent flag, there are seperate r,g,b alpha values to be used for these pens)
-   Idle skipping on other games + bios ..
-   Fix gaps between zoomed sprites (See Gals Panic 4 continue screen and timer)
-   Fix broken games
-
-Alpha pens:
-   galpanis uses them to white in/out the bg's during attract? Solid white atm.
-
-Priorities:
-   Puzzloop appears to use the priorities, the other games might use alpha effects to disable a layer instead ..
-     *they don't appear to use alpha, so how should it work, senknow intro, galpanis attract,  cyvern level 4?
-
-Ram-Based Tiles:
-   The front layer in galpanic games
-   The kaneko logo in galpanis
-   The Bios
-
-Sprite Zoom:
-   Used all over the place in the Gals Panic games, check the bit in galpani4 attract where if you hammer the button the ballon expands until it bursts.
-   Puzz Loop main logo
-
-Roz:
-   Should be used on galpani4 bg's, but for some reason incxx,incxy,incyx,incyy are always 1,0,0,1 resp. Maybe a timer problem, input problem or core problem. Who knows?
-      Update, rand() was returning a 15-bit number under mingw. Top bit seemed to determine whether it rotated or not.
-   To zoom the skull in the senknow attract mode
-   To zoom the girl at the end of a level in galpanis
-   To zoom the kaneko logo in galpanis
-
-Linescroll:
-   Puzzloop intro, the screen covered in 'puzz loop' of varying sizes, the little ones go left and the big ones right.
-   Puzzloop title screen uses it just to scroll the bg up.
-   Also used behind the hi-score table on puzzloop...
-   Galpani4/galpanis use it for 2P mode on both bg A and bg B.
-
-R,G,B Brightness:
-   The Electro Design games have this set darker than 0xff for sprites and bg's anyway.
-   Galpanis uses it to dim the bg's in attract on the stats screens for the characters (bg's hidden by white pen atm).
-Lots of games use them to fade, haven't seen r,g,b used independantly yet but you never know.
-
-etc.etc.
-
--pjp/dh
-
-gutsn Crash Reason
-the routine at 401d8c8 calls 40249e0 with r14 as a parameter, which points where the return pr on the stack is
-param is 60ffbc0, pr is at 60ffbcc, but 40249e0 writes more than 12 bytes
-Gutsn now works in 0.69, timing/sh2 fixes??
-
-Motherboard Layout
-------------------
-
-SUPER-KANEKO-NOVA-SYSTEM
-MAIN-BOARD-A
-NEP-16
-
-
-   BATT                                      HM514260
-   CR2032                       SKNSA1       HM514260       SH2
-            W24257                          LH5168
-YMZ280B-F   W24257   BABY004  LATTICE  SW1  M62X42
-                              pLSI1016
-  HITACHI          28.636MHz 33.3333MHz
-  DF1                        21.504MHz
-J D49307     ALTAIR                   DENEB
-             BY006-224                BY007-32F
-A            (QFP208)                 (QFP208)
-
-M                  W24257  W24257           HM514260
-            /-     W24257  W24257                                 /-
-M VEGA      ||             W24257  SPCII-B  HM514260              ||
-  BY005-197 ||             W24257  JH-6186                        ||
-A (QFP144)  ||                     (QFP208)                       ||
-            ||                               W24257               ||
-  DSW1(8)   ||      VIEWIII-A      SPCII-A   W24257 LH540202      ||
-            ||      BL-001         JH-4181   W24257               ||
-            \-      (QFP240)       (QFP208)  W24257               \-
-  OKIM6253
-
-
-Notes:
-      SKNSA1 is BIOS (Asia)
-      HM514260, W24257, LH5168, M62X42 all smt SRAM
-      LH540202 is DIP SRAM
-
-
-Cart Layout
------------
-
-SUPER-KANEKO-NOVA-SYSTEM
-ROM-BOARD
-NEP-16
-
-
- /-                                                    /-
- ||SK300-00  *  PAL PAL D431000 D431000  *       *     ||
- ||                                                    ||
- ||                                                    ||
- ||                        *   SK-200-00               ||
- ||          SK01A  SK01A                              ||
- ||          U8     U10    *      *    SK-101 SK-100-00||
- \-                                                    \-
-
- Notes:
-       *: unpopulated position for surface mounted 16MBit SOP44 MASK ROM
-       U8 and U10 are socketed 27C040 EPROM
-       All other ROMs are surface mounted SOP44 MASK ROM
-
-Cart Layout
------------
-
-SUPER KANEKO NOVA SYSTEM
-ROM 4 BOARD
-NEP-16
-
-Top Side:
- /-                                                    /-
- ||SS300-00 SS210-00     SS102-00 SS103-00   SS201-00  ||
- ||U1       U3           U8       U32        U9        ||
- ||                                                    ||
- ||                                                    ||
- || 082*    SG01A  SG01A  #      #                     ||
- ||          U4     U6    U29    U30                   ||
- \-                                                    \-
-
-Bottom Side:
- /-                                                    /-
- ||SS200-00 SS000-00     SS101-00       ^       ^      ||
- ||U17      U21          U20            U24     U26    ||
- ||                                                    ||
- ||                                                    ||
- ||                                  NEC     NEC       ||
- ||                                  D431000 D43100    ||
- \-                                                    \-
-
-* Kaneko (208 pin PQFP)    # Empty sockets for 27C4001 / 27C040
-  ROM0                     ^ Empty sockets for uPD23C32000
-  082                        Full NEC ram number: D431000AGW-70LL
-  9709PK002
-
-
-Cart Layout
------------
-
-SUPER-KANEKO-NOVA-SYSTEM
-ROM-2-BOARD
-NEP-16
-
-
- /-                                                    /-
- ||PZL-300-00 * PAL PAL  *   PZL-200-00 PZL-210-00  *  ||
- ||                                                    ||
- ||                             D431000 D431000        ||
- ||                                                    ||
- ||          PZ01U  PZ01U  #    #                      ||
- ||          U8     U10    U43  U44   *   * PZL-100-00 ||
- \-                                                    \-
-
-
-*/
+ * ToDo:
+ *    Priorities
+ *    Transparency effects (each pen has a transparent flag, there are seperate r,g,b alpha values to be used for these pens)
+ *    Idle skipping on other games + bios ..
+ *    Fix gaps between zoomed sprites (See Gals Panic 4 continue screen and timer)
+ *    Fix broken games
+ *
+ * Alpha pens:
+ *    galpanis uses them to white in/out the bg's during attract? Solid white atm.
+ *
+ * Priorities:
+ *    Puzzloop appears to use the priorities, the other games might use alpha effects to disable a layer instead ..
+ *      *they don't appear to use alpha, so how should it work, senknow intro, galpanis attract,  cyvern level 4?
+ *
+ * Ram-Based Tiles:
+ *    The front layer in galpanic games
+ *    The kaneko logo in galpanis
+ *    The Bios
+ *
+ * Sprite Zoom:
+ *    Used all over the place in the Gals Panic games, check the bit in galpani4 attract where if you hammer the button the ballon expands until it bursts.
+ *    Puzz Loop main logo
+ *
+ * Roz:
+ *    Should be used on galpani4 bg's, but for some reason incxx,incxy,incyx,incyy are always 1,0,0,1 resp. Maybe a timer problem, input problem or core problem. Who knows?
+ *       Update, rand() was returning a 15-bit number under mingw. Top bit seemed to determine whether it rotated or not.
+ *    To zoom the skull in the senknow attract mode
+ *    To zoom the girl at the end of a level in galpanis
+ *    To zoom the kaneko logo in galpanis
+ *
+ * Linescroll:
+ *    Puzzloop intro, the screen covered in 'puzz loop' of varying sizes, the little ones go left and the big ones right.
+ *    Puzzloop title screen uses it just to scroll the bg up.
+ *    Also used behind the hi-score table on puzzloop...
+ *    Galpani4/galpanis use it for 2P mode on both bg A and bg B.
+ *
+ * R,G,B Brightness:
+ *    The Electro Design games have this set darker than 0xff for sprites and bg's anyway.
+ *    Galpanis uses it to dim the bg's in attract on the stats screens for the characters (bg's hidden by white pen atm).
+ * Lots of games use them to fade, haven't seen r,g,b used independantly yet but you never know.
+ *
+ * etc.etc.
+ *
+ * -pjp/dh
+ *
+ * gutsn Crash Reason
+ * the routine at 401d8c8 calls 40249e0 with r14 as a parameter, which points where the return pr on the stack is
+ * param is 60ffbc0, pr is at 60ffbcc, but 40249e0 writes more than 12 bytes
+ * Gutsn now works in 0.69, timing/sh2 fixes??
+ *
+ * Motherboard Layout
+ *
+ * SUPER-KANEKO-NOVA-SYSTEM
+ * MAIN-BOARD-A
+ * NEP-16
+ *
+ *    BATT                                      HM514260
+ *    CR2032                       SKNSA1       HM514260       SH2
+ *             W24257                          LH5168
+ * YMZ280B-F   W24257   BABY004  LATTICE  SW1  M62X42
+ *                               pLSI1016
+ *   HITACHI          28.636MHz 33.3333MHz
+ *   DF1                        21.504MHz
+ * J D49307     ALTAIR                   DENEB
+ *              BY006-224                BY007-32F
+ * A            (QFP208)                 (QFP208)
+ *
+ * M                  W24257  W24257           HM514260
+ *             /-     W24257  W24257                                 /-
+ * M VEGA      ||             W24257  SPCII-B  HM514260              ||
+ *   BY005-197 ||             W24257  JH-6186                        ||
+ * A (QFP144)  ||                     (QFP208)                       ||
+ *             ||                               W24257               ||
+ *   DSW1(8)   ||      VIEWIII-A      SPCII-A   W24257 LH540202      ||
+ *             ||      BL-001         JH-4181   W24257               ||
+ *             \-      (QFP240)       (QFP208)  W24257               \-
+ *   OKIM6253
+ *
+ * Notes:
+ *       SKNSA1 is BIOS (Asia)
+ *       HM514260, W24257, LH5168, M62X42 all smt SRAM
+ *       LH540202 is DIP SRAM
+ *
+ * Cart Layout
+ *
+ * SUPER-KANEKO-NOVA-SYSTEM
+ * ROM-BOARD
+ * NEP-16
+ *
+ *  /-                                                    /-
+ *  ||SK300-00  *  PAL PAL D431000 D431000  *       *     ||
+ *  ||                                                    ||
+ *  ||                                                    ||
+ *  ||                        *   SK-200-00               ||
+ *  ||          SK01A  SK01A                              ||
+ *  ||          U8     U10    *      *    SK-101 SK-100-00||
+ *  \-                                                    \-
+ *
+ *  Notes:
+ *        *: unpopulated position for surface mounted 16MBit SOP44 MASK ROM
+ *        U8 and U10 are socketed 27C040 EPROM
+ *        All other ROMs are surface mounted SOP44 MASK ROM
+ *
+ * Cart Layout
+ *
+ * SUPER KANEKO NOVA SYSTEM
+ * ROM 4 BOARD
+ * NEP-16
+ *
+ * Top Side:
+ *  /-                                                    /-
+ *  ||SS300-00 SS210-00     SS102-00 SS103-00   SS201-00  ||
+ *  ||U1       U3           U8       U32        U9        ||
+ *  ||                                                    ||
+ *  ||                                                    ||
+ *  || 082*    SG01A  SG01A  #      #                     ||
+ *  ||          U4     U6    U29    U30                   ||
+ *  \-                                                    \-
+ *
+ * Bottom Side:
+ *  /-                                                    /-
+ *  ||SS200-00 SS000-00     SS101-00       ^       ^      ||
+ *  ||U17      U21          U20            U24     U26    ||
+ *  ||                                                    ||
+ *  ||                                                    ||
+ *  ||                                  NEC     NEC       ||
+ *  ||                                  D431000 D43100    ||
+ *  \-                                                    \-
+ *
+ * * Kaneko (208 pin PQFP)    # Empty sockets for 27C4001 / 27C040
+ *   ROM0                     ^ Empty sockets for uPD23C32000
+ *   082                        Full NEC ram number: D431000AGW-70LL
+ *   9709PK002
+ *
+ * Cart Layout
+ *
+ * SUPER-KANEKO-NOVA-SYSTEM
+ * ROM-2-BOARD
+ * NEP-16
+ *
+ *  /-                                                    /-
+ *  ||PZL-300-00 * PAL PAL  *   PZL-200-00 PZL-210-00  *  ||
+ *  ||                                                    ||
+ *  ||                             D431000 D431000        ||
+ *  ||                                                    ||
+ *  ||          PZ01U  PZ01U  #    #                      ||
+ *  ||          U8     U10    U43  U44   *   * PZL-100-00 ||
+ *  \-                                                    \-
+ */
 
 #include "driver.h"
 #include "sound/ymz280b.h"
 #include <time.h>
 
-#define BIOS_SKIP 1 // Skip Bios as it takes too long and doesn't complete atm.
+#define BIOS_SKIP 1 /* Skip Bios as it takes too long and doesn't complete atm. */
 
-// Defined in vidhrdw
+/* Defined in vidhrdw */
 extern void skns_sprite_kludge(int x, int y);
 
 UINT32 *skns_tilemapA_ram, *skns_tilemapB_ram, *skns_v3slc_ram;
 UINT32 *skns_palette_ram, *skns_v3t_ram, *skns_main_ram, *skns_cache_ram;
 UINT32 *skns_pal_regs, *skns_v3_regs, *skns_spc_regs;
 
-UINT32 skns_v3t_dirty[0x4000]; // allocate this elsewhere?
-UINT32 skns_v3t_4bppdirty[0x8000]; // allocate this elsewhere?
+UINT32 skns_v3t_dirty[0x4000]; /* allocate this elsewhere? */
+UINT32 skns_v3t_4bppdirty[0x8000]; /* allocate this elsewhere? */
 int skns_v3t_somedirty,skns_v3t_4bpp_somedirty;
 
 static UINT8 bright_spc_b=0x00, bright_spc_g=0x00, bright_spc_r=0x00;
@@ -280,17 +271,18 @@ static void hit_recalc(void)
 	hit.flag |= hit.z_in >= 0 && hit.x_in >= 0                  ? 4 : 0;
 	hit.flag |= hit.y_in >= 0 && hit.z_in >= 0                  ? 2 : 0;
 	hit.flag |= hit.x_in >= 0 && hit.y_in >= 0                  ? 1 : 0;
-/*  if(0)
-    log_event("HIT", "Recalc, (%d,%d)-(%d,%d)-(%d,%d):(%d,%d)-(%d,%d)-(%d,%d):%04x, (%d,%d,%d), %04x",
-          hit.x1p, hit.x1s, hit.y1p, hit.y1s, hit.z1p, hit.z1s,
-          hit.x2p, hit.x2s, hit.y2p, hit.y2s, hit.z2p, hit.z2s,
-          hit.org,
-          hit.x_in, hit.y_in, hit.z_in, hit.flag);
-*/
+/*
+ * if(0)
+ * log_event("HIT", "Recalc, (%d,%d)-(%d,%d)-(%d,%d):(%d,%d)-(%d,%d)-(%d,%d):%04x, (%d,%d,%d), %04x",
+ *       hit.x1p, hit.x1s, hit.y1p, hit.y1s, hit.z1p, hit.z1s,
+ *       hit.x2p, hit.x2s, hit.y2p, hit.y2s, hit.z2p, hit.z2s,
+ *       hit.org,
+ *       hit.x_in, hit.y_in, hit.z_in, hit.flag);
+ */
 }
 
 WRITE32_HANDLER ( skns_hit_w )
-//void hit_w(UINT32 adr, UINT32 data, int type)
+/* void hit_w(UINT32 adr, UINT32 data, int type) */
 {
 	int adr = offset * 4;
 
@@ -359,7 +351,7 @@ WRITE32_HANDLER ( skns_hit2_w )
 
 
 READ32_HANDLER( skns_hit_r )
-//UINT32 hit_r(UINT32 adr, int type)
+/* UINT32 hit_r(UINT32 adr, int type) */
 {
 	int adr = offset *4;
 
@@ -445,9 +437,9 @@ READ32_HANDLER( skns_hit_r )
 /* end hit.c */
 
 
-/* start old driver code */
-
-
+/**
+ * Start old driver code
+ */
 static void interrupt_callback(int param)
 {
 	cpunum_set_input_line(0,param,HOLD_LINE);
@@ -469,23 +461,22 @@ static INTERRUPT_GEN(skns_interrupt)
 	switch(cpu_getiloops())
 	{
 		case 0:
-			interrupt = 5; // VBLANK
+			interrupt = 5; /* VBLANK */
 			break;
 		case 1:
-			interrupt = 1; // SPC
+			interrupt = 1; /* SPC */
 			break;
 	}
 	cpunum_set_input_line(0,interrupt,HOLD_LINE);
 }
 
-/**********************************************************************************
-
-    Input port definitions
-
-    NOTE: The driver reads data from eight input ports, even if they are unused.
-          So I left them mapped. See for reference the READ32_HANDLERs :
-          "nova_input_port_0_r", "nova_input_port_3_r", "nova_input_port_dip_r"
-**********************************************************************************/
+/*
+ * Input port definitions
+ *
+ * NOTE: The driver reads data from eight input ports, even if they are unused.
+ *       So I left them mapped. See for reference the READ32_HANDLERs :
+ *       "nova_input_port_0_r", "nova_input_port_3_r", "nova_input_port_dip_r"
+ */
 
 static INPUT_PORTS_START( skns )		/* 3 buttons, 2 players */
 
@@ -533,7 +524,7 @@ static INPUT_PORTS_START( skns )		/* 3 buttons, 2 players */
 
 	PORT_START_TAG("DSW")  /* DSW */
 	PORT_SERVICE( 0x01, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x02, 0x02, DEF_STR(Flip_Screen) ) // This port affects 0x040191c8 function
+	PORT_DIPNAME( 0x02, 0x02, DEF_STR(Flip_Screen) ) /* This port affects 0x040191c8 function */
 	PORT_DIPSETTING(    0x02, DEF_STR(Off) )
 	PORT_DIPSETTING(    0x00, DEF_STR(On) )
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR(Unknown) )
@@ -572,22 +563,26 @@ static INPUT_PORTS_START( skns_1p )		/* 2 buttons, 1 player */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	/* jjparads and jjparad2 are 1 player only games
-       ryouran and teljan have an unemulated feature
-       that allows to play them in two player mode
-       via a cable-network connection (untestable)
-       Service mode test shows only P1 inputs */
+	/*
+	 * jjparads and jjparad2 are 1 player only games
+	 * ryouran and teljan have an unemulated feature
+	 * that allows to play them in two player mode
+	 * via a cable-network connection (untestable)
+	 * Service mode test shows only P1 inputs
+	 */
 	PORT_START_TAG("IN1")  /* IN1 */
 	PORT_BIT( 0xff, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	/* same as above, coin 2 and start 2 are untestable
-       in ryouran and teljan. So I left disabled for now */
+	/*
+	 * same as above, coin 2 and start 2 are untestable
+	 * in ryouran and teljan. So I left disabled for now
+	 */
 	PORT_START_TAG("IN2")  /* IN2 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 )
-//PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 )
+/* PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 ) */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN1 )
-//PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN2 )
+/* PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN2 ) */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_TILT )
@@ -608,7 +603,7 @@ static INPUT_PORTS_START( skns_1p )		/* 2 buttons, 1 player */
 
 	PORT_START_TAG("DSW")  /* DSW */
 	PORT_SERVICE( 0x01, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x02, 0x02, DEF_STR(Flip_Screen) ) // This port affects 0x040191c8 function
+	PORT_DIPNAME( 0x02, 0x02, DEF_STR(Flip_Screen) ) /* This port affects 0x040191c8 function */
 	PORT_DIPSETTING(    0x02, DEF_STR(Off) )
 	PORT_DIPSETTING(    0x00, DEF_STR(On) )
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR(Unknown) )
@@ -769,8 +764,10 @@ static READ32_HANDLER( msm6242_r )
 
 	mame_get_time(&tms);
 	tm = mame_get_localtime(&tms);
-	// The clock is not y2k-compatible, wrap back 10 years, screw the leap years
-	//  tm->tm_year -= 10;
+	/*
+	 * The clock is not y2k-compatible, wrap back 10 years, screw the leap years
+	 *  tm->tm_year -= 10;
+	 */
 
 	switch(offset) {
 	case 0:
@@ -802,7 +799,9 @@ static READ32_HANDLER( msm6242_r )
 	return value;
 }
 
-/* end old driver code */
+/**
+ * End old driver code
+ */
 static void palette_set_rgb_brightness (int offset, UINT8 brightness_r, UINT8 brightness_g, UINT8 brightness_b)
 {
 	int use_bright, r, g, b, alpha;
@@ -813,9 +812,9 @@ static void palette_set_rgb_brightness (int offset, UINT8 brightness_r, UINT8 br
 
 	alpha = ((skns_palette_ram[offset] >> 15  ) & 0x1);
 
-	if(offset<(0x40*256)) { // 1st half is for Sprites
+	if(offset<(0x40*256)) { /* 1st half is for Sprites */
 		use_bright = use_spc_bright;
-	} else { // V3 bg's
+	} else { /* V3 bg's */
 		use_bright = use_v3_bright;
 	}
 
@@ -835,7 +834,7 @@ static void palette_set_rgb_brightness (int offset, UINT8 brightness_r, UINT8 br
 	palette_set_color(offset,r,g,b);
 }
 
-// This ignores the alpha values atm.
+/* This ignores the alpha values atm. */
 static int spc_changed=0, v3_changed=0, palette_updated=0;
 
 static WRITE32_HANDLER ( skns_pal_regs_w )
@@ -845,50 +844,50 @@ static WRITE32_HANDLER ( skns_pal_regs_w )
 
 	switch ( offset )
 	{
-	case (0x00/4): // RWRA0
+	case (0x00/4): /* RWRA0 */
 		if( use_spc_bright != (data&1) ) {
 			use_spc_bright = data&1;
 			spc_changed = 1;
 		}
 		break;
-	case (0x04/4): // RWRA1
+	case (0x04/4): /* RWRA1 */
 		if( bright_spc_g != (data&0xff) ) {
 			bright_spc_g = data&0xff;
 			spc_changed = 1;
 		}
 		break;
-	case (0x08/4): // RWRA2
+	case (0x08/4): /* RWRA2 */
 		if( bright_spc_r != (data&0xff) ) {
 			bright_spc_r = data&0xff;
 			spc_changed = 1;
 		}
 		break;
-	case (0x0C/4): // RWRA3
+	case (0x0C/4): /* RWRA3 */
 		if( bright_spc_b != (data&0xff) ) {
 			bright_spc_b = data&0xff;
 			spc_changed = 1;
 		}
 		break;
 
-	case (0x10/4): // RWRB0
+	case (0x10/4): /* RWRB0 */
 		if( use_v3_bright != (data&1) ) {
 			use_v3_bright = data&1;
 			v3_changed = 1;
 		}
 		break;
-	case (0x14/4): // RWRB1
+	case (0x14/4): /* RWRB1 */
 		if( bright_v3_g != (data&0xff) ) {
 			bright_v3_g = data&0xff;
 			v3_changed = 1;
 		}
 		break;
-	case (0x18/4): // RWRB2
+	case (0x18/4): /* RWRB2 */
 		if( bright_v3_r != (data&0xff) ) {
 			bright_v3_r = data&0xff;
 			v3_changed = 1;
 		}
 		break;
-	case (0x1C/4): // RWRB3
+	case (0x1C/4): /* RWRB3 */
 		if( bright_v3_b != (data&0xff) ) {
 			bright_v3_b = data&0xff;
 			v3_changed = 1;
@@ -929,12 +928,12 @@ static WRITE32_HANDLER ( skns_palette_ram_w )
 
 	alpha = ((skns_palette_ram[offset] >> 15  ) & 0x1);
 
-	if(offset<(0x40*256)) { // 1st half is for Sprites
+	if(offset<(0x40*256)) { /* 1st half is for Sprites */
 		use_bright = use_spc_bright;
 		brightness_b = bright_spc_b;
 		brightness_g = bright_spc_g;
 		brightness_r = bright_spc_r;
-	} else { // V3 bg's
+	} else { /* V3 bg's */
 		use_bright = use_v3_bright;
 		brightness_b = bright_v3_b;
 		brightness_g = bright_v3_g;
@@ -969,7 +968,7 @@ static WRITE32_HANDLER( skns_v3t_w )
 	skns_v3t_4bpp_somedirty = 1;
 
 	data = skns_v3t_ram[offset];
-// i think we need to swap around to decode .. endian issues?
+/* i think we need to swap around to decode .. endian issues? */
 	btiles[offset*4+0] = (data & 0xff000000) >> 24;
 	btiles[offset*4+1] = (data & 0x00ff0000) >> 16;
 	btiles[offset*4+2] = (data & 0x0000ff00) >> 8;
@@ -992,7 +991,6 @@ static ADDRESS_MAP_START( skns_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	/* In between is write only */
 	AM_RANGE(0x0040000c, 0x0040000f) AM_READ(nova_input_port_3_r)
 	AM_RANGE(0x00800000, 0x00801fff) AM_READ(MRA32_RAM) /* 'backup' RAM */
-//  AM_RANGE(0x00c00000, 0x00c00003) AM_READ(skns_ymz280_r) /* ymz280 (sound) */
 	AM_RANGE(0x01000000, 0x0100000f) AM_READ(msm6242_r)
 	AM_RANGE(0x02000000, 0x02003fff) AM_READ(MRA32_RAM) /* 'spc' RAM */
 	AM_RANGE(0x02100000, 0x0210003f) AM_READ(MRA32_RAM) /* 'spc' */
@@ -1030,8 +1028,6 @@ static ADDRESS_MAP_START( skns_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xc0000000, 0xc0000fff) AM_WRITE(MWA32_RAM) AM_BASE(&skns_cache_ram) /* 'cache' RAM */
 ADDRESS_MAP_END
 
-/***** GFX DECODE *****/
-
 static const gfx_layout skns_tilemap_layout =
 {
 	16,16,
@@ -1068,12 +1064,10 @@ static const gfx_decode skns_bg_decode[] =
 	{ -1 }
 };
 
-/***** MACHINE DRIVER *****/
-
 static struct YMZ280Binterface ymz280b_intf =
 {
 	REGION_SOUND1,
-	0	// irq ?
+	0	/* irq ? */
 };
 
 static MACHINE_DRIVER_START(skns)
@@ -1106,8 +1100,6 @@ static MACHINE_DRIVER_START(skns)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-/***** BIOS SKIPPING *****/
-
 static READ32_HANDLER( bios_skip_r )
 {
 #if BIOS_SKIP
@@ -1116,18 +1108,16 @@ static READ32_HANDLER( bios_skip_r )
 	return skns_main_ram[0x00028/4];
 }
 
-/***** IDLE SKIPPING *****/
-
 static READ32_HANDLER( gutsn_speedup_r )
 {
 /*
-    0402206A: MOV.L   @($8C,PC),R5
-    0402206C: MOV.L   @($8C,PC),R1
-    0402206E: MOV.L   @R1,R2       // R1 == 600C780
-    04022070: MOV.L   @R5,R3       // R5 == 6000078
-    04022072: CMP/EQ  R2,R3
-    04022074: BT      $0402206C
-*/
+ * 0402206A: MOV.L   @($8C,PC),R5
+ * 0402206C: MOV.L   @($8C,PC),R1
+ * 0402206E: MOV.L   @R1,R2       // R1 == 600C780
+ * 04022070: MOV.L   @R5,R3       // R5 == 6000078
+ * 04022072: CMP/EQ  R2,R3
+ * 04022074: BT      $0402206C
+ */
 	if (activecpu_get_pc()==0x4022070)
 	{
 		if(skns_main_ram[0x00078/4] == skns_main_ram[0x0c780/4])
@@ -1157,12 +1147,12 @@ static READ32_HANDLER( puzloopu_speedup_r )
 static READ32_HANDLER( puzzloop_speedup_r )
 {
 /*
-    0401DA12: MOV.L   @($80,PC),R1
-    0401DA14: MOV.L   @R1,R0 (R1=0x6081d38)
-    0401DA16: TST     R0,R0
-    0401DA18: BF      $0401DA26
-    0401DA26: BRA     $0401DA12
-*/
+ * 0401DA12: MOV.L   @($80,PC),R1
+ * 0401DA14: MOV.L   @R1,R0 (R1=0x6081d38)
+ * 0401DA16: TST     R0,R0
+ * 0401DA18: BF      $0401DA26
+ * 0401DA26: BRA     $0401DA12
+ */
 	if (activecpu_get_pc()==0x401da16) cpu_spinuntil_int();
 	return skns_main_ram[0x81d38/4];
 }
@@ -1209,21 +1199,21 @@ static READ32_HANDLER( panicstr_speedup_r )
 	return skns_main_ram[0x0f19e4/4];
 }
 
-static READ32_HANDLER( sengekis_speedup_r ) // 60006ee  600308e
+static READ32_HANDLER( sengekis_speedup_r ) /* 60006ee  600308e */
 {
 	if (activecpu_get_pc()==0x60006ee) cpu_spinuntil_int();
 	return skns_main_ram[0xb74bc/4];
 }
 
-static READ32_HANDLER( sengekij_speedup_r ) // 60006ee  600308e
+static READ32_HANDLER( sengekij_speedup_r ) /* 60006ee  600308e */
 {
 	if (activecpu_get_pc()==0x60006ee) cpu_spinuntil_int();
 	return skns_main_ram[0xb7380/4];
 }
 
 static DRIVER_INIT( skns )     { memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x6000028, 0x600002b, 0, 0, bios_skip_r );  }
-static DRIVER_INIT( galpani4 ) { skns_sprite_kludge(-5,-1); init_skns();  } // Idle Loop caught by sh-2 core
-static DRIVER_INIT( galpanis ) { skns_sprite_kludge(-5,-1); init_skns();  } // Idle Loop caught by sh-2 core
+static DRIVER_INIT( galpani4 ) { skns_sprite_kludge(-5,-1); init_skns();  } /* Idle Loop caught by sh-2 core */
+static DRIVER_INIT( galpanis ) { skns_sprite_kludge(-5,-1); init_skns();  } /* Idle Loop caught by sh-2 core */
 static DRIVER_INIT( cyvern )   { skns_sprite_kludge(+0,+2); init_skns(); memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x604d3c8, 0x604d3cb, 0, 0, cyvern_speedup_r );   }
 static DRIVER_INIT( galpans3 ) { skns_sprite_kludge(-1,-1); init_skns(); }
 static DRIVER_INIT( galpans2 ) { skns_sprite_kludge(-1,-1); init_skns(); memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60fb6bc, 0x60fb6bf, 0, 0, galpans2_speedup_r );  }
@@ -1239,11 +1229,9 @@ static DRIVER_INIT( ryouran )  { skns_sprite_kludge(+5,+1); init_skns(); memory_
 static DRIVER_INIT( teljan )   { skns_sprite_kludge(+5,+1); init_skns(); memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x6002fb4, 0x6002fb7, 0, 0, teljan_speedup_r );  }
 static DRIVER_INIT( sengekis ) { skns_sprite_kludge(-192,-272); init_skns(); memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60b74bc, 0x60b74bf, 0, 0, sengekis_speedup_r ); }
 static DRIVER_INIT( sengekij ) { skns_sprite_kludge(-192,-272); init_skns(); memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60b7380, 0x60b7383, 0, 0, sengekij_speedup_r ); }
-static DRIVER_INIT( sarukani ) { skns_sprite_kludge(-1,-1); init_skns();  } // Speedup is in skns_io_w()
+static DRIVER_INIT( sarukani ) { skns_sprite_kludge(-1,-1); init_skns();  } /* Speedup is in skns_io_w() */
 
 
-
-/***** ROM LOADING *****/
 
 ROM_START( skns )
 	ROM_REGION( 0x0100000, REGION_CPU1, 0 ) /* SH-2 Code */
@@ -1738,8 +1726,6 @@ ROM_START( sarukani )
 ROM_END
 
 
-/***** GAME DRIVERS *****/
-
 GAME( 1996, skns,     0,    skns, skns, 0,        ROT0,  "Kaneko", "Super Kaneko Nova System BIOS", NOT_A_DRIVER )
 GAME( 1996, galpani4, skns,    skns, cyvern,   galpani4, ROT0,  "Kaneko", "Gals Panic 4 (Japan)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1996, jjparads, skns,    skns, skns_1p,  jjparads, ROT0,  "Electro Design", "Jan Jan Paradise", GAME_IMPERFECT_GRAPHICS )
@@ -1752,12 +1738,12 @@ GAME( 1997, sarukani, vblokbrk,skns, vblokbrk, sarukani, ROT0,  "Kaneko / Mediaw
 GAME( 1998, cyvern,   skns,    skns, cyvern,   cyvern,   ROT90, "Kaneko", "Cyvern (Japan)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1998, puzzloop, skns,    skns, puzzloop, puzzloop, ROT0,  "Mitchell", "Puzz Loop (Europe)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1998, puzloopj, puzzloop,skns, puzzloop, puzloopj, ROT0,  "Mitchell", "Puzz Loop (Japan)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1998, puzloopk, puzzloop,skns, puzzloop, puzloopu, ROT0,  "Mitchell", "Puzz Loop (Korea)", GAME_IMPERFECT_GRAPHICS ) // Same speed up as US version
+GAME( 1998, puzloopk, puzzloop,skns, puzzloop, puzloopu, ROT0,  "Mitchell", "Puzz Loop (Korea)", GAME_IMPERFECT_GRAPHICS ) /* Same speed up as US version */
 GAME( 1998, puzloopu, puzzloop,skns, puzzloop, puzloopu, ROT0,  "Mitchell", "Puzz Loop (USA)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1998, ryouran , skns,    skns, skns_1p,  ryouran,  ROT0,  "Electro Design", "VS Mahjong Otome Ryouran", GAME_IMPERFECT_GRAPHICS )
 GAME( 1999, galpans2, skns,    skns, galpanis, galpans2, ROT0,  "Kaneko", "Gals Panic S2 (Japan)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1999, panicstr, skns,    skns, galpanis, panicstr, ROT0,  "Kaneko", "Panic Street (Japan)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1999, senknow , skns,    skns, skns,     senknow,  ROT0,  "Kaneko / Kouyousha", "Sen-Know (Japan)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1999, teljan  , skns,    skns, skns_1p,  teljan,   ROT0,  "Electro Design", "Tel Jan", GAME_IMPERFECT_GRAPHICS )
-GAME( 2000, gutsn,    skns,    skns, skns,     gutsn,    ROT0,  "Kaneko / Kouyousha", "Guts'n (Japan)", GAME_IMPERFECT_GRAPHICS ) // quite fragile, started working of it's own accord in 0.69 :)
+GAME( 2000, gutsn,    skns,    skns, skns,     gutsn,    ROT0,  "Kaneko / Kouyousha", "Guts'n (Japan)", GAME_IMPERFECT_GRAPHICS ) /* quite fragile, started working of it's own accord in 0.69 :) */
 GAME( 2002, galpans3, skns,    skns, galpanis, galpans3, ROT0,  "Kaneko", "Gals Panic S3 (Japan)", GAME_IMPERFECT_GRAPHICS )

@@ -86,38 +86,34 @@ char *stripspace(const char *src)
 	return NULL;
 }
 
-//============================================================
-//	strip_extension
-//============================================================
-
 char *strip_extension(const char *filename)
 {
 	char *newname;
 	char *c;
 
-	// NULL begets NULL
+	/* NULL begets NULL */
 	if (!filename)
 		return NULL;
 
-	// allocate space for it
+	/* allocate space for it */
 	newname = (char *) malloc(strlen(filename) + 1);
 	if (!newname)
 		return NULL;
 
-	// copy in the name
+	/* copy in the name */
 	strcpy(newname, filename);
 
-	// search backward for a period, failing if we hit a slash or a colon
+	/* search backward for a period, failing if we hit a slash or a colon */
 	for (c = newname + strlen(newname) - 1; c >= newname; c--)
 	{
-		// if we hit a period, NULL terminate and break
+		/* if we hit a period, NULL terminate and break */
 		if (*c == '.')
 		{
 			*c = 0;
 			break;
 		}
 
-		// if we hit a slash or colon just stop
+		/* if we hit a slash or colon just stop */
 		if (*c == '\\' || *c == '/' || *c == ':')
 			break;
 	}
@@ -160,9 +156,9 @@ int findextension(const char *extensions, const char *ext)
 
 
 /*
-   Compute CCITT CRC-16 using the correct bit order for floppy disks.
-   CRC code courtesy of Tim Mann.
-*/
+ * Compute CCITT CRC-16 using the correct bit order for floppy disks.
+ * CRC code courtesy of Tim Mann.
+ */
 
 /* Accelerator table to compute the CRC eight bits at a time */
 static const unsigned short ccitt_crc16_table[256] =

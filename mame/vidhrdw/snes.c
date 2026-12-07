@@ -1,80 +1,72 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, R. Belmont, Anthony Kruize, Fabio Priuli
-/***************************************************************************
-
-  snes.c
-
-  Video file to handle emulation of the Nintendo Super NES.
-
-  Anthony Kruize
-  Based on the original code by Lee Hammerton (aka Savoury Snax)
-
-  Some notes on the snes video hardware:
-
-  Object Attribute Memory(OAM) is made up of 128 blocks of 32 bits, followed
-  by 128 blocks of 2 bits. The format for each block is:
-  -First Block----------------------------------------------------------------
-  | x pos  | y pos  |char no.| v flip | h flip |priority|palette |char no msb|
-  +--------+--------+--------+--------+--------+--------+--------+-----------+
-  | 8 bits | 8 bits | 8 bits | 1 bit  | 1 bit  | 2 bits | 3 bits | 1 bit     |
-  -Second Block---------------------------------------------------------------
-  | size  | x pos msb |
-  +-------+-----------+
-  | 1 bit | 1 bit     |
-  ---------------------
-
-  Video RAM contains information for character data and screen maps.
-  Screen maps are made up of 32 x 32 blocks of 16 bits each.
-  The format for each block is:
-  ----------------------------------------------
-  | v flip | x flip |priority|palette |char no.|
-  +--------+--------+--------+--------+--------+
-  | 1 bit  | 1 bit  | 1 bit  | 3 bits |10 bits |
-  ----------------------------------------------
-  Mode 7 is stored differently. Character data and screen map are interleaved.
-  There are two formats:
-  -Normal-----------------  -EXTBG-----------------------------
-  | char data | char no. |  | priority | char data | char no. |
-  +-----------+----------+  +----------+-----------+----------+
-  | 8 bits    | 8 bits   |  | 1 bit    | 7 bits    | 8 bits   |
-  ------------------------  -----------------------------------
-
-  The screen layers are drawn with the following priorities:
-  (highest to lowest)
-
-  Modes 0 and 1                         Modes 2 to 7
-  -------------------------------------------------------
-  Mainscreens
-          (BG3:1 - BG3 priority)        OBJ:3
-           OBJ:3                        BG1:1
-           BG1:1                        OBJ:2
-           BG2:1                        BG2:1
-           OBJ:2                        OBJ:1
-           BG1:0                        BG1:0
-           BG2:0                        OBJ:0
-           OBJ:1                        BG2:0
-          (BG3:1 - BG3 not priority)    Background Colour
-           BG4:1
-           OBJ:0
-           BG3:0
-           BG4:0
-           Background Colour
-  Subscreens
-          (BG3:1 - BG3 priority)        OBJ:3
-           OBJ:3                        BG1:1
-           BG1:1                        OBJ:2
-           BG2:1                        BG2:1
-           OBJ:2                        OBJ:1
-           BG1:0                        BG1:0
-           BG2:0                        OBJ:0
-           OBJ:1                        BG2:0
-          (BG3:1 - BG3 not priority)
-           BG4:1
-           OBJ:0
-           BG3:0
-           BG4:0
-
-***************************************************************************/
+/*
+ * Video file to handle emulation of the Nintendo Super NES.
+ *
+ * Anthony Kruize
+ * Based on the original code by Lee Hammerton (aka Savoury Snax)
+ *
+ * Some notes on the snes video hardware:
+ *
+ * Object Attribute Memory(OAM) is made up of 128 blocks of 32 bits, followed
+ * by 128 blocks of 2 bits. The format for each block is:
+ * -First Block----------------------------------------------------------------
+ * | x pos  | y pos  |char no.| v flip | h flip |priority|palette |char no msb|
+ * +--------+--------+--------+--------+--------+--------+--------+-----------+
+ * | 8 bits | 8 bits | 8 bits | 1 bit  | 1 bit  | 2 bits | 3 bits | 1 bit     |
+ * -Second Block---------------------------------------------------------------
+ * | size  | x pos msb |
+ * +-------+-----------+
+ * | 1 bit | 1 bit     |
+ *
+ * Video RAM contains information for character data and screen maps.
+ * Screen maps are made up of 32 x 32 blocks of 16 bits each.
+ * The format for each block is:
+ * | v flip | x flip |priority|palette |char no.|
+ * +--------+--------+--------+--------+--------+
+ * | 1 bit  | 1 bit  | 1 bit  | 3 bits |10 bits |
+ * Mode 7 is stored differently. Character data and screen map are interleaved.
+ * There are two formats:
+ * -Normal-----------------  -EXTBG-----------------------------
+ * | char data | char no. |  | priority | char data | char no. |
+ * +-----------+----------+  +----------+-----------+----------+
+ * | 8 bits    | 8 bits   |  | 1 bit    | 7 bits    | 8 bits   |
+ * ------------------------  -----------------------------------
+ *
+ * The screen layers are drawn with the following priorities:
+ * (highest to lowest)
+ *
+ * Modes 0 and 1                         Modes 2 to 7
+ * Mainscreens
+ *         (BG3:1 - BG3 priority)        OBJ:3
+ *          OBJ:3                        BG1:1
+ *          BG1:1                        OBJ:2
+ *          BG2:1                        BG2:1
+ *          OBJ:2                        OBJ:1
+ *          BG1:0                        BG1:0
+ *          BG2:0                        OBJ:0
+ *          OBJ:1                        BG2:0
+ *         (BG3:1 - BG3 not priority)    Background Colour
+ *          BG4:1
+ *          OBJ:0
+ *          BG3:0
+ *          BG4:0
+ *          Background Colour
+ * Subscreens
+ *         (BG3:1 - BG3 priority)        OBJ:3
+ *          OBJ:3                        BG1:1
+ *          BG1:1                        OBJ:2
+ *          BG2:1                        BG2:1
+ *          OBJ:2                        OBJ:1
+ *          BG1:0                        BG1:0
+ *          BG2:0                        OBJ:0
+ *          OBJ:1                        BG2:0
+ *         (BG3:1 - BG3 not priority)
+ *          BG4:1
+ *          OBJ:0
+ *          BG3:0
+ *          BG4:0
+ */
 
 #include "driver.h"
 #include "profiler.h"
@@ -100,7 +92,7 @@ struct DEBUGOPTS
 	UINT8 transparency_disabled;
 };
 static struct DEBUGOPTS debug_options  = {5, {0,0,0,0,0,0}, 0, 0, 0};
-/*                                    red   green  blue    purple  yellow cyan    grey    white */
+/* red   green  blue    purple  yellow cyan    grey    white */
 static UINT16 dbg_mode_colours[8] = { 0x1f, 0x3e0, 0x7c00, 0x7c1f, 0x3ff, 0x7fe0, 0x4210, 0x7fff };
 static UINT8 snes_dbg_vidhrdw(mame_bitmap *bitmap, UINT16 curline);
 #endif /* SNES_DBG_VIDHRDW */
@@ -156,12 +148,12 @@ static struct SNES_MODE_CONFIG snes_modedefs[8] =
 /*7*/	{ {snes_update_line_mode7, NULL, NULL, NULL}, 1 }					/* Supports direct colour */
 };
 
-/*****************************************
+/**
  * snes_draw_blend()
  *
  * Routine for additive/subtractive blending
  * between the main and sub screens.
- *****************************************/
+ */
 INLINE void snes_draw_blend( UINT16 offset, UINT16 *colour, UINT8 mode, UINT8 clip )
 {
 #ifdef SNES_DBG_VIDHRDW
@@ -240,11 +232,11 @@ INLINE void snes_draw_blend( UINT16 offset, UINT16 *colour, UINT8 mode, UINT8 cl
 	}
 }
 
-/*****************************************
+/**
  * snes_draw_tile_2()
  *
  * Draw tiles with 2 bit planes(4 colors)
- *****************************************/
+ */
 INLINE void snes_draw_tile_2( UINT8 screen, UINT8 layer, UINT16 tileaddr, INT16 x, UINT8 priority, UINT8 flip, UINT16 pal )
 {
 	UINT8 mask, plane[2];
@@ -295,11 +287,11 @@ INLINE void snes_draw_tile_2( UINT8 screen, UINT8 layer, UINT16 tileaddr, INT16 
 	}
 }
 
-/*****************************************
+/**
  * snes_draw_tile_2x2()
  *
  * Draw 2 tiles with 2 bit planes(4 colors)
- *****************************************/
+ */
 INLINE void snes_draw_tile_2x2( UINT8 screen, UINT8 layer, UINT16 tileaddr, INT16 x, UINT8 priority, UINT8 flip, UINT16 pal )
 {
 	if( flip )
@@ -314,11 +306,11 @@ INLINE void snes_draw_tile_2x2( UINT8 screen, UINT8 layer, UINT16 tileaddr, INT1
 	}
 }
 
-/*****************************************
+/**
  * snes_draw_tile_4()
  *
  * Draw tiles with 4 bit planes(16 colors)
- *****************************************/
+ */
 INLINE void snes_draw_tile_4( UINT8 screen, UINT8 layer, UINT16 tileaddr, INT16 x, UINT8 priority, UINT8 flip, UINT16 pal )
 {
 	UINT8 mask, plane[4];
@@ -373,11 +365,11 @@ INLINE void snes_draw_tile_4( UINT8 screen, UINT8 layer, UINT16 tileaddr, INT16 
 	}
 }
 
-/*****************************************
+/**
  * snes_draw_tile_4x2()
  *
  * Draw 2 tiles with 4 bit planes(16 colors)
- *****************************************/
+ */
 INLINE void snes_draw_tile_4x2( UINT8 screen, UINT8 layer, UINT16 tileaddr, INT16 x, UINT8 priority, UINT8 flip, UINT16 pal )
 {
 	if( flip )
@@ -392,11 +384,11 @@ INLINE void snes_draw_tile_4x2( UINT8 screen, UINT8 layer, UINT16 tileaddr, INT1
 	}
 }
 
-/*****************************************
+/**
  * snes_draw_tile_8()
  *
  * Draw tiles with 8 bit planes(256 colors)
- *****************************************/
+ */
 INLINE void snes_draw_tile_8( UINT8 screen, UINT8 layer, UINT16 tileaddr, INT16 x, UINT8 priority, UINT8 flip )
 {
 	UINT8 mask, plane[8];
@@ -459,11 +451,11 @@ INLINE void snes_draw_tile_8( UINT8 screen, UINT8 layer, UINT16 tileaddr, INT16 
 	}
 }
 
-/*****************************************
+/**
  * snes_draw_tile_8x2()
  *
  * Draw 2 tiles with 8 bit planes(256 colors)
- *****************************************/
+ */
 INLINE void snes_draw_tile_8x2( UINT8 screen, UINT8 layer, UINT16 tileaddr, INT16 x, UINT8 priority, UINT8 flip )
 {
 	if( flip )
@@ -478,13 +470,13 @@ INLINE void snes_draw_tile_8x2( UINT8 screen, UINT8 layer, UINT16 tileaddr, INT1
 	}
 }
 
-/*****************************************
+/**
  * snes_draw_tile_object()
  *
  * Draw tiles with 4 bit planes(16 colors)
  * The same as snes_draw_tile_4() except
  * that it takes a blend parameter.
- *****************************************/
+ */
 INLINE void snes_draw_tile_object( UINT8 screen, UINT16 tileaddr, INT16 x, UINT8 priority, UINT8 flip, UINT16 pal, UINT8 blend )
 {
 	UINT8 mask, plane[4];
@@ -540,14 +532,14 @@ INLINE void snes_draw_tile_object( UINT8 screen, UINT16 tileaddr, INT16 x, UINT8
 	}
 }
 
-/*****************************************
+/**
  * snes_draw_tile_object_w()
  *
  * Draw tiles with 4 bit planes(16 colors)
  * The same as snes_draw_tile_4() except
  * that it takes a blend parameter.
  * Wide version.
- *****************************************/
+ */
 INLINE void snes_draw_tile_object_w( UINT8 screen, UINT16 tileaddr, INT16 x, UINT8 priority, UINT8 flip, UINT16 pal, UINT8 blend )
 {
 	UINT8 mask, plane[4];
@@ -606,11 +598,11 @@ INLINE void snes_draw_tile_object_w( UINT8 screen, UINT16 tileaddr, INT16 x, UIN
 	}
 }
 
-/*********************************************
+/**
  * snes_update_line_2()
  *
  * Update an entire line of 2 bit plane tiles.
- *********************************************/
+ */
 static void snes_update_line_2( UINT8 screen, UINT8 layer, UINT16 curline )
 {
 	UINT32 tilemap, tile;
@@ -733,12 +725,12 @@ static void snes_update_line_2( UINT8 screen, UINT8 layer, UINT16 curline )
 	}
 }
 
-/*********************************************
+/**
  * snes_update_line_2_hi()
  *
  * Update an entire line of 2 bit plane tiles.
  * This is the hires version.
- *********************************************/
+ */
 static void snes_update_line_2_hi( UINT8 screen, UINT8 layer, UINT16 curline )
 {
 	UINT32 tilemap, tile;
@@ -870,11 +862,11 @@ static void snes_update_line_2_hi( UINT8 screen, UINT8 layer, UINT16 curline )
 	}
 }
 
-/*********************************************
+/**
  * snes_update_line_4()
  *
  * Update an entire line of 4 bit plane tiles.
- *********************************************/
+ */
 static void snes_update_line_4( UINT8 screen, UINT8 layer, UINT16 curline )
 {
 	UINT32 tilemap, tile;
@@ -983,12 +975,12 @@ static void snes_update_line_4( UINT8 screen, UINT8 layer, UINT16 curline )
 	}
 }
 
-/*********************************************
+/**
  * snes_update_line_4_hi()
  *
  * Update an entire line of 4 bit plane tiles.
  * This is the hires version
- *********************************************/
+ */
 static void snes_update_line_4_hi( UINT8 screen, UINT8 layer, UINT16 curline )
 {
 	UINT32 tilemap, tile;
@@ -1107,11 +1099,11 @@ static void snes_update_line_4_hi( UINT8 screen, UINT8 layer, UINT16 curline )
 	}
 }
 
-/*********************************************
+/**
  * snes_update_line_8()
  *
  * Update an entire line of 8 bit plane tiles.
- *********************************************/
+ */
 static void snes_update_line_8( UINT8 screen, UINT8 layer, UINT16 curline )
 {
 	UINT32 tilemap, tile;
@@ -1219,11 +1211,11 @@ static void snes_update_line_8( UINT8 screen, UINT8 layer, UINT16 curline )
 	}
 }
 
-/*********************************************
+/**
  * snes_update_line_mode7()
  *
  * Update an entire line of mode7 tiles.
- *********************************************/
+ */
 static void snes_update_line_mode7( UINT8 screen, UINT8 layer, UINT16 curline )
 {
 	UINT32 tiled;
@@ -1339,12 +1331,12 @@ static void snes_update_line_mode7( UINT8 screen, UINT8 layer, UINT16 curline )
 	}
 }
 
-/*********************************************
+/**
  * snes_update_objects()
  *
  * Update an entire line of sprites.
  * FIXME: We need to support high priority bit
- *********************************************/
+ */
 static void snes_update_objects( UINT8 screen, UINT16 curline )
 {
 	INT8 xs, ys;
@@ -1441,16 +1433,20 @@ static void snes_update_objects( UINT8 screen, UINT16 curline )
 				}
 			}
 
-			/* Increase range_over.
-             * Stop drawing if exceeded 32 objects and
-             * enforcing that limit is enabled */
+			/*
+			 * Increase range_over.
+			 * Stop drawing if exceeded 32 objects and
+			 * enforcing that limit is enabled
+			 */
 			range_over++;
 			if( range_over == 32 && (readinputport( 16 ) & 0x10) )
 			{
 				/* Set the flag in STAT77 register */
 				snes_ram[STAT77] |= 0x40;
-				/* FIXME: This stops the SNESTest rom from drawing the object
-                 *        test properly.  Maybe we shouldn't stop drawing? */
+				/*
+				 * FIXME: This stops the SNESTest rom from drawing the object
+				 *        test properly.  Maybe we shouldn't stop drawing?
+				 */
 				/* return; */
 			}
 		}
@@ -1463,7 +1459,7 @@ static void snes_update_objects( UINT8 screen, UINT16 curline )
 	}
 }
 
-/*********************************************
+/**
  * snes_update_windowmasks()
  *
  * An example of how windows work:
@@ -1474,7 +1470,7 @@ static void snes_update_objects( UINT8 screen, UINT16 curline )
  * AND:  ......##......     ######..######
  * XOR:  ...###..###...     ###...##...###
  * XNOR: ###...##...###     ...###..###...
- *********************************************/
+ */
 static void snes_update_windowmasks(void)
 {
 	UINT16 ii;
@@ -1705,8 +1701,10 @@ static void snes_update_windowmasks(void)
 			snes_ppu.clipmasks[4][ii] = w2 ? 0x00 : 0xff;
 
 		/* update colour window */
-		/* FIXME: Why is the colour window different to the other windows? *
-         * Have I overlooked something or done something wrong? */
+		/*
+		 * FIXME: Why is the colour window different to the other windows? *
+		 * Have I overlooked something or done something wrong?
+		 */
 		snes_ppu.clipmasks[5][ii] = 0xff;
 		w1 = w2 = -1;
 		if( snes_ram[WOBJSEL] & 0x20 )
@@ -1737,36 +1735,36 @@ static void snes_update_windowmasks(void)
 			{
 				case 0x0:	/* OR */
 					snes_ppu.clipmasks[5][ii] = w1 | w2 ? 0xff : 0x00;
-/*                  snes_ppu.clipmasks[5][ii] = w1 | w2 ? 0x00 : 0xff;*/
+/* snes_ppu.clipmasks[5][ii] = w1 | w2 ? 0x00 : 0xff; */
 					break;
 				case 0x4:	/* AND */
 					snes_ppu.clipmasks[5][ii] = w1 & w2 ? 0xff : 0x00;
-/*                  snes_ppu.clipmasks[5][ii] = w1 & w2 ? 0x00 : 0xff;*/
+/* snes_ppu.clipmasks[5][ii] = w1 & w2 ? 0x00 : 0xff; */
 					break;
 				case 0x8:	/* XOR */
 					snes_ppu.clipmasks[5][ii] = w1 ^ w2 ? 0xff : 0x00;
-/*                  snes_ppu.clipmasks[5][ii] = w1 ^ w2 ? 0x00 : 0xff;*/
+/* snes_ppu.clipmasks[5][ii] = w1 ^ w2 ? 0x00 : 0xff; */
 					break;
 				case 0xc:	/* XNOR */
 					snes_ppu.clipmasks[5][ii] = !(w1 ^ w2) ? 0xff : 0x00;
-/*                  snes_ppu.clipmasks[5][ii] = !(w1 ^ w2) ? 0x00 : 0xff;*/
+/* snes_ppu.clipmasks[5][ii] = !(w1 ^ w2) ? 0x00 : 0xff; */
 					break;
 			}
 		}
 		else if( w1 >= 0 )
 			snes_ppu.clipmasks[5][ii] = w1 ? 0xff : 0x00;
-/*          snes_ppu.clipmasks[5][ii] = w1 ? 0x00 : 0xff;*/
+/* snes_ppu.clipmasks[5][ii] = w1 ? 0x00 : 0xff; */
 		else if( w2 >= 0 )
 			snes_ppu.clipmasks[5][ii] = w2 ? 0xff : 0x00;
-/*          snes_ppu.clipmasks[5][ii] = w2 ? 0x00 : 0xff;*/
+/* snes_ppu.clipmasks[5][ii] = w2 ? 0x00 : 0xff; */
 	}
 }
 
-/*********************************************
+/**
  * snes_update_palette()
  *
  * Update the palette with the latest changes.
- *********************************************/
+ */
 static void snes_update_palette(void)
 {
 	UINT8 r, g, b, fade;
@@ -1788,11 +1786,11 @@ static void snes_update_palette(void)
 	}
 }
 
-/*********************************************
+/**
  * snes_update_offsets()
  *
  * Update the offsets with the latest changes.
- *********************************************/
+ */
 static void snes_update_offsets(void)
 {
 	int ii;
@@ -1806,11 +1804,11 @@ static void snes_update_offsets(void)
 	snes_ppu.update_offsets = 0;
 }
 
-/*********************************************
+/**
  * snes_refresh_scanline()
  *
  * Redraw the current line.
- *********************************************/
+ */
 static void snes_refresh_scanline( mame_bitmap *bitmap, UINT16 curline )
 {
 	UINT16 ii;
@@ -1842,8 +1840,10 @@ static void snes_refresh_scanline( mame_bitmap *bitmap, UINT16 curline )
 		/* Clear subscreen and draw back colour */
 		for( ii = 0; ii < SNES_SCR_WIDTH * 2; ii++ )
 		{
-			/* Not sure if this is correct behaviour, but a few games seem to
-             * require it. (SMW, Zelda etc) */
+			/*
+			 * Not sure if this is correct behaviour, but a few games seem to
+			 * require it. (SMW, Zelda etc)
+			 */
 			scanlines[SUBSCREEN].buffer[ii] = Machine->remapped_colortable[FIXED_COLOUR];
 			/* Draw back colour */
 			scanlines[MAINSCREEN].buffer[ii] = Machine->remapped_colortable[0];
@@ -1905,8 +1905,6 @@ VIDEO_UPDATE( snes )
 		snes_refresh_scanline(bitmap, y);
 }
 
-
-/***** Debug Functions *****/
 
 #ifdef SNES_DBG_VIDHRDW
 

@@ -1,35 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                          -= Yun Sung 8 Bit Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Main  CPU    :  Z80B
-Sound CPU    :  Z80A
-Video Chips  :  ?
-Sound Chips  :  OKI M5205 + YM3812
-
----------------------------------------------------------------------------
-Year + Game         Board#
----------------------------------------------------------------------------
-95 Cannon Ball      YS-ROCK-970712
-95 Magix / Rock     YS-ROCK-970712
-94? Rock Tris       YS-ROCK-940712
----------------------------------------------------------------------------
-
-Notes:
-
-- "Magix" can change title to "Rock" through a DSW
-- In service mode press Service Coin (e.g. '9')
-
-To Do:
-
-- Better Sound
-
-***************************************************************************/
+/*
+ *                           -= Yun Sung 8 Bit Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Main  CPU    :  Z80B
+ * Sound CPU    :  Z80A
+ * Video Chips  :  ?
+ * Sound Chips  :  OKI M5205 + YM3812
+ *
+ * Year + Game         Board#
+ * 95 Cannon Ball      YS-ROCK-970712
+ * 95 Magix / Rock     YS-ROCK-970712
+ * 94? Rock Tris       YS-ROCK-940712
+ *
+ * Notes:
+ *
+ * - "Magix" can change title to "Rock" through a DSW
+ * - In service mode press Service Coin (e.g. '9')
+ *
+ * To Do:
+ *
+ * - Better Sound
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -59,27 +53,19 @@ MACHINE_RESET( yunsung8 )
 {
 	unsigned char *RAM = memory_region(REGION_CPU1) + 0x24000;
 
-	yunsung8_videoram_0 = RAM + 0x0000;	// Ram is banked
+	yunsung8_videoram_0 = RAM + 0x0000;	/* Ram is banked */
 	yunsung8_videoram_1 = RAM + 0x2000;
 	yunsung8_videobank_w(0,0);
 }
 
-
-/***************************************************************************
-
-
-                            Memory Maps - Main CPU
-
-
-***************************************************************************/
 
 
 WRITE8_HANDLER( yunsung8_bankswitch_w )
 {
 	unsigned char *RAM = memory_region(REGION_CPU1);
 
-	int bank			=	data & 7;		// ROM bank
-	yunsung8_layers_ctrl	=	data & 0x30;	// Layers enable
+	int bank			=	data & 7;		/* ROM bank */
+	yunsung8_layers_ctrl	=	data & 0x30;	/* Layers enable */
 
 	if (data & ~0x37)	logerror("CPU #0 - PC %04X: Bank %02X\n",activecpu_get_pc(),data);
 
@@ -90,37 +76,37 @@ WRITE8_HANDLER( yunsung8_bankswitch_w )
 }
 
 /*
-    Banked Video RAM:
-
-    c000-c7ff   Palette (bit 1 of port 0 switches between 2 banks)
-
-    c800-cfff   Color   (bit 0 of port 0 switches between 2 banks)
-    d000-dfff   Tiles   ""
-*/
+ * Banked Video RAM:
+ *
+ * c000-c7ff   Palette (bit 1 of port 0 switches between 2 banks)
+ *
+ * c800-cfff   Color   (bit 0 of port 0 switches between 2 banks)
+ * d000-dfff   Tiles   ""
+ */
 
 static ADDRESS_MAP_START( yunsung8_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM				)	// ROM
-	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1				)	// Banked ROM
-	AM_RANGE(0xc000, 0xdfff) AM_READ(yunsung8_videoram_r	)	// Video RAM (Banked)
-	AM_RANGE(0xe000, 0xffff) AM_READ(MRA8_RAM				)	// RAM
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM				)	/* ROM */
+	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1				)	/* Banked ROM */
+	AM_RANGE(0xc000, 0xdfff) AM_READ(yunsung8_videoram_r	)	/* Video RAM (Banked) */
+	AM_RANGE(0xe000, 0xffff) AM_READ(MRA8_RAM				)	/* RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( yunsung8_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x0000) AM_WRITE(MWA8_ROM				)	// ROM
-	AM_RANGE(0x0001, 0x0001) AM_WRITE(yunsung8_bankswitch_w	)	// ROM Bank (again?)
-	AM_RANGE(0x0002, 0xbfff) AM_WRITE(MWA8_ROM				)	// ROM
-	AM_RANGE(0xc000, 0xdfff) AM_WRITE(yunsung8_videoram_w	)	// Video RAM (Banked)
-	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_RAM				)	// RAM
+	AM_RANGE(0x0000, 0x0000) AM_WRITE(MWA8_ROM				)	/* ROM */
+	AM_RANGE(0x0001, 0x0001) AM_WRITE(yunsung8_bankswitch_w	)	/* ROM Bank (again?) */
+	AM_RANGE(0x0002, 0xbfff) AM_WRITE(MWA8_ROM				)	/* ROM */
+	AM_RANGE(0xc000, 0xdfff) AM_WRITE(yunsung8_videoram_w	)	/* Video RAM (Banked) */
+	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_RAM				)	/* RAM */
 ADDRESS_MAP_END
 
 
 static ADDRESS_MAP_START( yunsung8_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_READ(input_port_0_r		)	// Coins
-	AM_RANGE(0x01, 0x01) AM_READ(input_port_1_r		)	// P1
-	AM_RANGE(0x02, 0x02) AM_READ(input_port_2_r		)	// P2
-	AM_RANGE(0x03, 0x03) AM_READ(input_port_3_r		)	// DSW 1
-	AM_RANGE(0x04, 0x04) AM_READ(input_port_4_r		)	// DSW 2
+	AM_RANGE(0x00, 0x00) AM_READ(input_port_0_r		)	/* Coins */
+	AM_RANGE(0x01, 0x01) AM_READ(input_port_1_r		)	/* P1 */
+	AM_RANGE(0x02, 0x02) AM_READ(input_port_2_r		)	/* P2 */
+	AM_RANGE(0x03, 0x03) AM_READ(input_port_3_r		)	/* DSW 1 */
+	AM_RANGE(0x04, 0x04) AM_READ(input_port_4_r		)	/* DSW 2 */
 ADDRESS_MAP_END
 
 static WRITE8_HANDLER( yunsung8_sound_command_w )
@@ -138,22 +124,14 @@ static READ8_HANDLER( yunsung8_sound_command_r )
 
 static ADDRESS_MAP_START( yunsung8_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(yunsung8_videobank_w	)	// Video RAM Bank
-	AM_RANGE(0x01, 0x01) AM_WRITE(yunsung8_bankswitch_w	)	// ROM Bank + Layers Enable
-	AM_RANGE(0x02, 0x02) AM_WRITE(yunsung8_sound_command_w			)	// To Sound CPU
-	AM_RANGE(0x06, 0x06) AM_WRITE(yunsung8_flipscreen_w	)	// Flip Screen
-	AM_RANGE(0x07, 0x07) AM_WRITE(MWA8_NOP				)	// ? (end of IRQ, random value)
+	AM_RANGE(0x00, 0x00) AM_WRITE(yunsung8_videobank_w	)	/* Video RAM Bank */
+	AM_RANGE(0x01, 0x01) AM_WRITE(yunsung8_bankswitch_w	)	/* ROM Bank + Layers Enable */
+	AM_RANGE(0x02, 0x02) AM_WRITE(yunsung8_sound_command_w			)	/* To Sound CPU */
+	AM_RANGE(0x06, 0x06) AM_WRITE(yunsung8_flipscreen_w	)	/* Flip Screen */
+	AM_RANGE(0x07, 0x07) AM_WRITE(MWA8_NOP				)	/* ? (end of IRQ, random value) */
 ADDRESS_MAP_END
 
 
-
-/***************************************************************************
-
-
-                            Memory Maps - Sound CPU
-
-
-***************************************************************************/
 
 
 static int adpcm;
@@ -182,32 +160,24 @@ WRITE8_HANDLER( yunsung8_adpcm_w )
 
 
 static ADDRESS_MAP_START( yunsung8_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM						)	// ROM
-	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK2						)	// Banked ROM
-	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM						)	// RAM
-	AM_RANGE(0xf800, 0xf800) AM_READ(yunsung8_sound_command_r					)	// From Main CPU
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM						)	/* ROM */
+	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK2						)	/* Banked ROM */
+	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM						)	/* RAM */
+	AM_RANGE(0xf800, 0xf800) AM_READ(yunsung8_sound_command_r					)	/* From Main CPU */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( yunsung8_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM						)	// ROM
-	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM						)	// Banked ROM
-	AM_RANGE(0xe000, 0xe000) AM_WRITE(yunsung8_sound_bankswitch_w	)	// ROM Bank
+	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM						)	/* ROM */
+	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM						)	/* Banked ROM */
+	AM_RANGE(0xe000, 0xe000) AM_WRITE(yunsung8_sound_bankswitch_w	)	/* ROM Bank */
 	AM_RANGE(0xe400, 0xe400) AM_WRITE(yunsung8_adpcm_w				)
-	AM_RANGE(0xec00, 0xec00) AM_WRITE(YM3812_control_port_0_w		)	// YM3812
+	AM_RANGE(0xec00, 0xec00) AM_WRITE(YM3812_control_port_0_w		)	/* YM3812 */
 	AM_RANGE(0xec01, 0xec01) AM_WRITE(YM3812_write_port_0_w			)
-	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(MWA8_RAM						)	// RAM
+	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(MWA8_RAM						)	/* RAM */
 ADDRESS_MAP_END
 
 
 
-
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
 
 INPUT_PORTS_START( rocktris )
 	PORT_START
@@ -290,13 +260,9 @@ INPUT_PORTS_START( rocktris )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/***************************************************************************
-                                    Magix
-***************************************************************************/
-
 INPUT_PORTS_START( magix )
 
-	PORT_START	// IN0 - Coins
+	PORT_START	/* IN0 - Coins */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_START2   )
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_UNKNOWN  )
@@ -306,27 +272,27 @@ INPUT_PORTS_START( magix )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_COIN1    )
 
-	PORT_START	// IN1 - Player 1
+	PORT_START	/* IN1 - Player 1 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_UNKNOWN  )
-	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	// same as button1 !?
+	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	/* same as button1 !? */
 	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1)
 	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN2 - Player 2
+	PORT_START	/* IN2 - Player 2 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_UNKNOWN  )
-	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	// same as button1 !?
+	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	/* same as button1 !? */
 	PORT_BIT(  0x08, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT(  0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
 	PORT_BIT(  0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN3 - DSW 1
+	PORT_START	/* IN3 - DSW 1 */
 	PORT_SERVICE( 0x01, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x06, 0x06, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )
@@ -349,11 +315,11 @@ INPUT_PORTS_START( magix )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( 1C_4C ) )
 
-	PORT_START	// IN4 - DSW 2
+	PORT_START	/* IN4 - DSW 2 */
 	PORT_DIPNAME( 0x01, 0x01, "Title" )
 	PORT_DIPSETTING(    0x01, "Magix" )
 	PORT_DIPSETTING(    0x00, "Rock" )
-	PORT_DIPNAME( 0x02, 0x02, "Unknown 2-1" )	// the rest seems unused
+	PORT_DIPNAME( 0x02, 0x02, "Unknown 2-1" )	/* the rest seems unused */
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x04, 0x04, "Unknown 2-2" )
@@ -378,13 +344,9 @@ INPUT_PORTS_START( magix )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Cannon Ball
-***************************************************************************/
-
 INPUT_PORTS_START( cannball )
 
-	PORT_START	// IN0 - Coins
+	PORT_START	/* IN0 - Coins */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_START2   )
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_UNKNOWN  )
@@ -394,7 +356,7 @@ INPUT_PORTS_START( cannball )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_COIN1    )
 
-	PORT_START	// IN1 - Player 1
+	PORT_START	/* IN1 - Player 1 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
@@ -404,7 +366,7 @@ INPUT_PORTS_START( cannball )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 
-	PORT_START	// IN2 - Player 2
+	PORT_START	/* IN2 - Player 2 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -414,7 +376,7 @@ INPUT_PORTS_START( cannball )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 
-	PORT_START	// IN3 - DSW 1
+	PORT_START	/* IN3 - DSW 1 */
 	PORT_SERVICE( 0x01, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x06, 0x06, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )
@@ -437,7 +399,7 @@ INPUT_PORTS_START( cannball )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( 1C_4C ) )
 
-	PORT_START	// IN4 - DSW 2
+	PORT_START	/* IN4 - DSW 2 */
 	PORT_DIPNAME( 0x01, 0x01, "Unknown 2-0" )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -466,14 +428,6 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-
-
-                                Graphics Layouts
-
-
-***************************************************************************/
-
 /* 8x8x4 tiles in 2 roms */
 static const gfx_layout layout_8x8x4 =
 {
@@ -501,20 +455,12 @@ static const gfx_layout layout_8x8x8 =
 
 static const gfx_decode yunsung8_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_8x8x8, 0, 0x08 }, // [0] Tiles (Background)
-	{ REGION_GFX2, 0, &layout_8x8x4, 0,	0x40 }, // [1] Tiles (Text)
+	{ REGION_GFX1, 0, &layout_8x8x8, 0, 0x08 }, /* [0] Tiles (Background) */
+	{ REGION_GFX2, 0, &layout_8x8x4, 0,	0x40 }, /* [1] Tiles (Text) */
 	{ -1 }
 };
 
 
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
 
 
 static void yunsung8_adpcm_int(int irq)
@@ -577,24 +523,14 @@ static MACHINE_DRIVER_START( yunsung8 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-
-                                ROMs Loading
-
-
-***************************************************************************/
-
-/***************************************************************************
-
-                                    Magix
-
-Yun Sung, 1995.
-CPU : Z80B
-SND : Z80A + YM3812 + Oki M5205
-OSC : 16.000
-
-***************************************************************************/
+/*
+ *                                     Magix
+ *
+ * Yun Sung, 1995.
+ * CPU : Z80B
+ * SND : Z80A + YM3812 + Oki M5205
+ * OSC : 16.000
+ */
 
 ROM_START( magix )
 
@@ -615,26 +551,24 @@ ROM_START( magix )
 	ROM_LOAD( "yunsung8.01",  0x180000, 0x80000, CRC(4590d782) SHA1(af875166207793572b9ecf01bb6a24feba562a96) )
 
 	ROM_REGION( 0x40000, REGION_GFX2, ROMREGION_DISPOSE )	/* Text */
-	ROM_LOAD( "yunsung8.05", 0x00000, 0x20000, CRC(862d378c) SHA1(a4e2cf14b5b25c6b8725dd285ddea65ce9ee257a) )	// only first $8000 bytes != 0
-	ROM_LOAD( "yunsung8.06", 0x20000, 0x20000, CRC(8b2ab901) SHA1(1a5c05dd0cf830b645357a62d8e6e876b44c6b7f) )	// only first $8000 bytes != 0
+	ROM_LOAD( "yunsung8.05", 0x00000, 0x20000, CRC(862d378c) SHA1(a4e2cf14b5b25c6b8725dd285ddea65ce9ee257a) )	/* only first $8000 bytes != 0 */
+	ROM_LOAD( "yunsung8.06", 0x20000, 0x20000, CRC(8b2ab901) SHA1(1a5c05dd0cf830b645357a62d8e6e876b44c6b7f) )	/* only first $8000 bytes != 0 */
 
 ROM_END
 
 
-/***************************************************************************
-
-                                Cannon Ball
-
-01, 02, 03, 04  are 27c020
-05, 06, 07, 08  are 27c010
-2 pals used
-
-Z80b PROGRAM, Z80b SOUND
-
-Cy7c384A
-16MHz
-
-***************************************************************************/
+/*
+ *                                 Cannon Ball
+ *
+ * 01, 02, 03, 04  are 27c020
+ * 05, 06, 07, 08  are 27c010
+ * 2 pals used
+ *
+ * Z80b PROGRAM, Z80b SOUND
+ *
+ * Cy7c384A
+ * 16MHz
+ */
 
 ROM_START( cannball )
 
@@ -684,14 +618,6 @@ ROM_START( rocktris )
 ROM_END
 
 
-/***************************************************************************
-
-
-                                Game Drivers
-
-
-***************************************************************************/
-
 GAME( 1995, cannball, 0, yunsung8, cannball, 0, ROT0, "Yun Sung / Soft Vision", "Cannon Ball",  GAME_IMPERFECT_SOUND )
-GAME( 1995, magix,    0, yunsung8, magix,    0, ROT0, "Yun Sung",               "Magix / Rock", GAME_IMPERFECT_SOUND ) // Title: DSW
+GAME( 1995, magix,    0, yunsung8, magix,    0, ROT0, "Yun Sung",               "Magix / Rock", GAME_IMPERFECT_SOUND ) /* Title: DSW */
 GAME( 1994?, rocktris, 0, yunsung8, rocktris, 0, ROT0, "Yun Sung", "Rock Tris", 0 )

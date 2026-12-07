@@ -27,49 +27,44 @@ static int b_tx_color_base = 0;
 static UINT8 video_control = 0;
 static UINT16 TC0180VCU_ctrl[0x10] = {0};
 
-/* TC0180VCU control registers:
-* offset:
-* 0 - -----xxx bg ram page 0 (tile codes)
-*     -xxx---- bg ram page 1 (attributes)
-* 1 - -----xxx fg ram page 0 (tile codes)
-*     -xxx---- fg ram page 1 (attributes)
-* 2 - xxxxxxxx number of independent foreground scrolling blocks (see below)
-* 3 - xxxxxxxx number of independent background scrolling blocks
-* 4 - --xxxxxx text tile bank 0
-* 5 - --xxxxxx text tile bank 1
-* 6 - ----xxxx text ram page
-* 7 - xxxxxxxx video control: pixelram page and enable, screen flip, sprite to foreground priority (see below)
-* 8 to f - unused (always zero)
-*
-******************************************************************************************
-*
-* offset 6 - text video page register:
-*            This location controls which page of video text ram to view
-* hitice:
-*     0x08 (00001000) - show game text: credits XX, player1 score
-*     0x09 (00001001) - show FBI logo
-* rambo3:
-*     0x08 (00001000) - show game text
-*     0x09 (00001001) - show taito logo
-*     0x0a (00001010) - used in pair with 0x09 to smooth screen transitions (attract mode)
-*
-* Is bit 3 (0x08) video text enable/disable ?
-*
-******************************************************************************************
-*
-* offset 7 - video control register:
-*            bit 0 (0x01) 1 = don't erase sprite frame buffer "after the beam"
-*            bit 3 (0x08) sprite to foreground priority
-*                         1 = bg, fg, obj, tx
-*                         0 = bg, obj1, fg, obj0, tx (obj0/obj1 selected by bit 0 of color code)
-*            bit 4 (0x10) screen flip (active HI) (this one is for sure)
-*            bit 5 (0x20) could be global video enable switch (Hit the Ice clears this
-*                         bit, clears videoram portions and sets this bit)
-*            bit 6 (0x40) frame buffer page to show when bit 7 is set
-*            bit 7 (0x80) don't flip frame buffer every vblank, use the page selected by bit 6
-*
-*/
-
+/**
+ * TC0180VCU control registers:
+ * offset:
+ * 0 - -----xxx bg ram page 0 (tile codes)
+ *     -xxx---- bg ram page 1 (attributes)
+ * 1 - -----xxx fg ram page 0 (tile codes)
+ *     -xxx---- fg ram page 1 (attributes)
+ * 2 - xxxxxxxx number of independent foreground scrolling blocks (see below)
+ * 3 - xxxxxxxx number of independent background scrolling blocks
+ * 4 - --xxxxxx text tile bank 0
+ * 5 - --xxxxxx text tile bank 1
+ * 6 - ----xxxx text ram page
+ * 7 - xxxxxxxx video control: pixelram page and enable, screen flip, sprite to foreground priority (see below)
+ * 8 to f - unused (always zero)
+ *
+ * offset 6 - text video page register:
+ *            This location controls which page of video text ram to view
+ * hitice:
+ *     0x08 (00001000) - show game text: credits XX, player1 score
+ *     0x09 (00001001) - show FBI logo
+ * rambo3:
+ *     0x08 (00001000) - show game text
+ *     0x09 (00001001) - show taito logo
+ *     0x0a (00001010) - used in pair with 0x09 to smooth screen transitions (attract mode)
+ *
+ * Is bit 3 (0x08) video text enable/disable ?
+ *
+ * offset 7 - video control register:
+ *            bit 0 (0x01) 1 = don't erase sprite frame buffer "after the beam"
+ *            bit 3 (0x08) sprite to foreground priority
+ *                         1 = bg, fg, obj, tx
+ *                         0 = bg, obj1, fg, obj0, tx (obj0/obj1 selected by bit 0 of color code)
+ *            bit 4 (0x10) screen flip (active HI) (this one is for sure)
+ *            bit 5 (0x20) could be global video enable switch (Hit the Ice clears this
+ *                         bit, clears videoram portions and sets this bit)
+ *            bit 6 (0x40) frame buffer page to show when bit 7 is set
+ *            bit 7 (0x80) don't flip frame buffer every vblank, use the page selected by bit 6
+ */
 static void taitob_video_control (unsigned char data)
 {
 
@@ -239,12 +234,14 @@ static VIDEO_START( taitob_core )
 
 VIDEO_START( taitob_color_order0 )
 {
-  /*graphics are shared, only that they use different palette*/
-  /*this is the basic layout used in: Nastar, Ashura Blaster, Hit the Ice, Rambo3, Tetris*/
+  /* graphics are shared, only that they use different palette */
+  /* this is the basic layout used in: Nastar, Ashura Blaster, Hit the Ice, Rambo3, Tetris */
 
-  /*Note that in both this and color order 1
-  * pixel_color_base/color_granularity is equal to sprites color base.
-  * Pure coincidence ?*/
+  /*
+   * Note that in both this and color order 1
+   * pixel_color_base/color_granularity is equal to sprites color base.
+   * Pure coincidence ?
+   */
 
   b_bg_color_base = 0xc0;		/*background*/
   b_fg_color_base = 0x80;		/*foreground*/
@@ -256,7 +253,7 @@ VIDEO_START( taitob_color_order0 )
 
 VIDEO_START( taitob_color_order1 )
 {
-  /*and this is the reversed layout used in: Crime City, Puzzle Bobble*/
+  /* and this is the reversed layout used in: Crime City, Puzzle Bobble */
   b_bg_color_base = 0x00;
   b_fg_color_base = 0x40;
   b_sp_color_base = 0x80*16;
@@ -267,7 +264,7 @@ VIDEO_START( taitob_color_order1 )
 
 VIDEO_START( taitob_color_order2 )
 {
-  /*this is used in: rambo3a, masterw, silentd, selfeena, ryujin */
+  /* this is used in: rambo3a, masterw, silentd, selfeena, ryujin */
   b_bg_color_base = 0x30;
   b_fg_color_base = 0x20;
   b_sp_color_base = 0x10*16;
@@ -344,34 +341,35 @@ WRITE16_HANDLER( TC0180VCU_framebuffer_word_w )
 
 static void taitob_draw_sprites (mame_bitmap *bitmap,const rectangle *cliprect)
 {
-/*  Sprite format: (16 bytes per sprite)
-  offs:             bits:
-  0000: 0xxxxxxxxxxxxxxx: tile code - 0x0000 to 0x7fff in qzshowby
-  0002: 0000000000xxxxxx: color (0x00 - 0x3f)
-        x000000000000000: flipy
-        0x00000000000000: flipx
-        00????????000000: unused ?
-  0004: xxxxxx0000000000: doesn't matter - some games (eg nastar) fill this with sign bit, some (eg ashura) do not
-        000000xxxxxxxxxx: x-coordinate 10 bits signed (all zero for sprites forming up a big sprite, except for the first one)
-  0006: xxxxxx0000000000: doesn't matter - same as x
-        000000xxxxxxxxxx: y-coordinate 10 bits signed (same as x)
-  0008: xxxxxxxx00000000: sprite x-zoom level
-        00000000xxxxxxxx: sprite y-zoom level
-      0x00 - non scaled = 100%
-      0x80 - scaled to 50%
-      0xc0 - scaled to 25%
-      0xe0 - scaled to 12.5%
-      0xff - scaled to zero pixels size (off)
-      Sprite zoom is used in Ashura Blaster just in the beginning
-      where you can see a big choplifter and a japanese title.
-      This japanese title is a scaled sprite.
-      It is used in Crime City also at the end of the third level (in the garage)
-      where there are four columns on the sides of the screen
-      Heaviest usage is in Rambo 3 - almost every sprite in game is scaled
-  000a: xxxxxxxx00000000: x-sprites number (big sprite) decremented by one
-        00000000xxxxxxxx: y-sprites number (big sprite) decremented by one
-  000c - 000f: unused
-*/
+/*
+ * Sprite format: (16 bytes per sprite)
+ * offs:             bits:
+ * 0000: 0xxxxxxxxxxxxxxx: tile code - 0x0000 to 0x7fff in qzshowby
+ * 0002: 0000000000xxxxxx: color (0x00 - 0x3f)
+ *       x000000000000000: flipy
+ *       0x00000000000000: flipx
+ *       00????????000000: unused ?
+ * 0004: xxxxxx0000000000: doesn't matter - some games (eg nastar) fill this with sign bit, some (eg ashura) do not
+ *       000000xxxxxxxxxx: x-coordinate 10 bits signed (all zero for sprites forming up a big sprite, except for the first one)
+ * 0006: xxxxxx0000000000: doesn't matter - same as x
+ *       000000xxxxxxxxxx: y-coordinate 10 bits signed (same as x)
+ * 0008: xxxxxxxx00000000: sprite x-zoom level
+ *       00000000xxxxxxxx: sprite y-zoom level
+ *     0x00 - non scaled = 100%
+ *     0x80 - scaled to 50%
+ *     0xc0 - scaled to 25%
+ *     0xe0 - scaled to 12.5%
+ *     0xff - scaled to zero pixels size (off)
+ *     Sprite zoom is used in Ashura Blaster just in the beginning
+ *     where you can see a big choplifter and a japanese title.
+ *     This japanese title is a scaled sprite.
+ *     It is used in Crime City also at the end of the third level (in the garage)
+ *     where there are four columns on the sides of the screen
+ *     Heaviest usage is in Rambo 3 - almost every sprite in game is scaled
+ * 000a: xxxxxxxx00000000: x-sprites number (big sprite) decremented by one
+ *       00000000xxxxxxxx: y-sprites number (big sprite) decremented by one
+ * 000c - 000f: unused
+ */
 
   int x,y,xlatch=0,ylatch=0,x_no=0,y_no=0,x_num=0,y_num=0,big_sprite=0;
   int offs,code,color,flipx,flipy;
@@ -460,8 +458,8 @@ static void taitob_draw_sprites (mame_bitmap *bitmap,const rectangle *cliprect)
 
 static void TC0180VCU_tilemap_draw(mame_bitmap *bitmap,const rectangle *cliprect,tilemap *tmap,int plane)
 {
-/*plane = 0 fg tilemap*/
-/*plane = 1 bg tilemap*/
+/* plane = 0 fg tilemap */
+/* plane = 1 bg tilemap */
   rectangle my_clip;
   int i;
   int scrollx, scrolly;
@@ -613,8 +611,8 @@ VIDEO_UPDATE( taitob )
 
   if (pixel_bitmap)  /* hitice only */
   {
-    int scrollx = -2*pixel_scroll[0]; //+320;
-    int scrolly = -pixel_scroll[1]; //+240;
+    int scrollx = -2*pixel_scroll[0]; /* +320; */
+    int scrolly = -pixel_scroll[1]; /* +240; */
     /* bit 15 of pixel_scroll[0] is probably flip screen */
 
     copyscrollbitmap(bitmap,pixel_bitmap,1,&scrollx,1,&scrolly,cliprect,TRANSPARENCY_COLOR,b_fg_color_base * 16);

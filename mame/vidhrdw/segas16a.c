@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega System 16A hardware
-
-***************************************************************************/
+/*
+ * Sega System 16A hardware
+ */
 
 #include "driver.h"
 #include "segaic16.h"
 #include "includes/segas16a.h"
 
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 VIDEO_START( system16a )
 {
@@ -35,12 +27,6 @@ VIDEO_START( system16a )
 }
 
 
-
-/*************************************
- *
- *  Video update
- *
- *************************************/
 
 VIDEO_UPDATE( system16a )
 {

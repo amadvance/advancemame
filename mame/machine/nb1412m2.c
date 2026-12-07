@@ -1,6 +1,8 @@
 // license:LGPL-2.1+
 // copyright-holders:Angelo Salese
-/* Nichibutsu 1412M2 data decrypter, timer and sample playback. */
+/*
+ * Nichibutsu 1412M2 data decrypter, timer and sample playback.
+ */
 #include "driver.h"
 #include "sound/dac.h"
 #include "includes/nb1412m2.h"

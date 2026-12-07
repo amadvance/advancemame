@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Ryan Holtz
-/* Sega Time Traveler with a serial Pioneer LD-V4200 player. */
+/*
+ * Sega Time Traveler with a serial Pioneer LD-V4200 player.
+ */
 #include "driver.h"
 #include "machine/8255ppi.h"
 #include "machine/laserdsc.h"
@@ -75,8 +77,10 @@ static int execute_command(int code, int value)
 	{
 		int distance;
 		if (value < 0) return 0;
-		/* The CAV picture following the requested address is the seek target.
-		   Allow the game to poll for completion while the player settles. */
+		/*
+		 * The CAV picture following the requested address is the seek target.
+		 * Allow the game to poll for completion while the player settles.
+		 */
 		target = value;
 		seek_fields = 4;
 		for (distance = abs(target - laserdisc_raw_track()); distance > 2; distance >>= 1)
@@ -251,8 +255,10 @@ static INTERRUPT_GEN( timetrv_field )
 		move_to(laserdisc_raw_track() + delta);
 }
 
-/* The legacy 80188 core supplies the instruction set, but omits its timers.
-   This board relocates the peripheral block to I/O 0x0100 during startup. */
+/**
+ * The legacy 80188 core supplies the instruction set, but omits its timers.
+ * This board relocates the peripheral block to I/O 0x0100 during startup.
+ */
 static UINT16 peripheral_word(int offset)
 {
 	return peripheral[offset] | (peripheral[offset + 1] << 8);

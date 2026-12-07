@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-	cococart.c
-
-	Code for emulating CoCo cartridges, like the disk drive cartridge
-
-***************************************************************************/
+/*
+ * Code for emulating CoCo cartridges, like the disk drive cartridge
+ */
   
 #include "includes/cococart.h"
 #include "machine/wd17xx.h"
@@ -18,9 +14,8 @@
 
 static const struct cartridge_callback *cartcallbacks;
 
-/***************************************************************************
-  Floppy disk controller
- ***************************************************************************
+/*
+ * Floppy disk controller
  * The CoCo and Dragon both use the Western Digital 1793 floppy disk
  * controller.  The wd1793's variables are mapped to $ff48-$ff4b on the CoCo
  * and on $ff40-$ff43 on the Dragon.  In addition, there is another register
@@ -28,28 +23,26 @@ static const struct cartridge_callback *cartcallbacks;
  * detailed below:  But they appear to be
  *
  * References:
- *		CoCo:	Disk Basic Unravelled
- *		Dragon:	Inferences from the PC-Dragon source code
+ *      CoCo:   Disk Basic Unravelled
+ *      Dragon: Inferences from the PC-Dragon source code
  *              DragonDos Controller, Disk and File Formats by Graham E Kinns
  *
- * ---------------------------------------------------------------------------
  * DSKREG - the control register
  * CoCo ($ff40)                                    Dragon ($ff48)
  *
  * Bit                                              Bit
- *	7 halt enable flag                               7 not used
- *	6 drive select #3                                6 not used
- *	5 density (0=single, 1=double)                   5 NMI enable flag
+ *  7 halt enable flag                               7 not used
+ *  6 drive select #3                                6 not used
+ *  5 density (0=single, 1=double)                   5 NMI enable flag
  *    and NMI enable flag
- *	4 write precompensation                          4 write precompensation
- *	3 drive motor activation                         3 single density enable
- *	2 drive select #2                                2 drive motor activation
- *	1 drive select #1                                1 drive select high bit
- *	0 drive select #0                                0 drive select low bit
+ *  4 write precompensation                          4 write precompensation
+ *  3 drive motor activation                         3 single density enable
+ *  2 drive select #2                                2 drive motor activation
+ *  1 drive select #1                                1 drive select high bit
+ *  0 drive select #0                                0 drive select low bit
  *
  * Reading from $ff48-$ff4f clears bit 7
  * of DSKREG ($ff40)
- * ---------------------------------------------------------------------------
  */
 
 #define VERBOSE 0
@@ -182,7 +175,8 @@ static void set_coco_dskreg(int data)
 									data & 0x01 ? '0' : '.',
 								data ));
 
-		/* An email from John Kowalski informed me that if the DS3 is
+		/*
+		 * An email from John Kowalski informed me that if the DS3 is
 		 * high, and one of the other drive bits is selected (DS0-DS2), then the
 		 * second side of DS0, DS1, or DS2 is selected.  If multiple bits are
 		 * selected in other situations, then both drives are selected, and any
@@ -245,8 +239,6 @@ static void set_dragon_dskreg(int data)
 	dskreg = data;
 }
 
-/* ---------------------------------------------------- */
-
 typedef enum
 {
 	RTC_DISTO	= 0x00,
@@ -259,8 +251,6 @@ static rtc_type_t real_time_clock(void)
 }
 
 
-
-/* ---------------------------------------------------- */
 
  READ8_HANDLER(coco_floppy_r)
 {
@@ -409,8 +399,6 @@ WRITE8_HANDLER(dragon_floppy_w)
 	};
 }
 
-/* ---------------------------------------------------- */
-
 const struct cartridge_slot cartridge_fdc_coco =
 {
 	coco_fdc_init,
@@ -428,8 +416,6 @@ const struct cartridge_slot cartridge_fdc_dragon =
 	dragon_floppy_w,
 	NULL
 };
-
-/* ---------------------------------------------------- */
 
 static void cartidge_standard_init(const struct cartridge_callback *callbacks)
 {
@@ -509,27 +495,25 @@ const struct cartridge_slot cartridge_Orch90 =
 	NULL
 };
 
-/***************************************************************************
-  Other hardware to do
-****************************************************************************
-
-  IDE - There is an IDE ehancement for the CoCo 3.  Here are some docs on the
-  interface (info courtesy: LCB):
-
-		The IDE interface (which is jumpered to be at either at $ff5x or $ff7x
-		is mapped thusly:
-
-		$FFx0 - 1st 8 bits of 16 bit IDE DATA register
-		$FFx1 - Error (read) / Features (write) register
-		$FFx2 - Sector count register
-		$FFx3 - Sector # register
-		$FFx4 - Low byte of cylinder #
-		$FFx5 - Hi byte of cylinder #
-		$FFx6 - Device/head register
-		$FFx7 - Status (read) / Command (write) register
-		$FFx8 - Latch containing the 2nd 8 bits of the 16 bit IDE DATA reg.
-
-		All of these directly map to the IDE standard equivalents. No drivers
-		use	the IRQ's... they all use Polled I/O.
-
-***************************************************************************/
+/*
+ * Other hardware to do
+ *
+ * IDE - There is an IDE ehancement for the CoCo 3.  Here are some docs on the
+ * interface (info courtesy: LCB):
+ *
+ *       The IDE interface (which is jumpered to be at either at $ff5x or $ff7x
+ *       is mapped thusly:
+ *
+ *       $FFx0 - 1st 8 bits of 16 bit IDE DATA register
+ *       $FFx1 - Error (read) / Features (write) register
+ *       $FFx2 - Sector count register
+ *       $FFx3 - Sector # register
+ *       $FFx4 - Low byte of cylinder #
+ *       $FFx5 - Hi byte of cylinder #
+ *       $FFx6 - Device/head register
+ *       $FFx7 - Status (read) / Command (write) register
+ *       $FFx8 - Latch containing the 2nd 8 bits of the 16 bit IDE DATA reg.
+ *
+ *       All of these directly map to the IDE standard equivalents. No drivers
+ *       use the IRQ's... they all use Polled I/O.
+ */

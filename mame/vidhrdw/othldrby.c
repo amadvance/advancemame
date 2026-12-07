@@ -16,12 +16,6 @@ static UINT16 vreg[VREG_SIZE];
 static tilemap *bg_tilemap[3];
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 INLINE void get_tile_info(int tile_index,int plane)
 {
 	UINT16 attr;
@@ -53,12 +47,9 @@ static void get_tile_info2(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( othldrby )
 {
 	bg_tilemap[0] = tilemap_create(get_tile_info0,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,32,32);
@@ -81,12 +72,6 @@ VIDEO_START( othldrby )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 static unsigned int vram_addr,vreg_addr;
 
@@ -136,12 +121,6 @@ WRITE16_HANDLER( othldrby_vreg_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int priority)
 {

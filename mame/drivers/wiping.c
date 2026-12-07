@@ -1,40 +1,38 @@
 // license:BSD-3-Clause
 // copyright-holders:Allard van der Bas
-/***************************************************************************
-                Wiping
-                (C) 1982 Nichibutsu
-
-                    driver by
-
-            Allard van der Bas (allard@mindless.com)
-
-1 x Z80 CPU main game, 1 x Z80 with ???? sound hardware.
-----------------------------------------------------------------------------
-Main processor :
-
-0xA800 - 0xA807 : 64 bits of input and dipswitches.
-
-dip: 0.7 1.7 2.7
-       0   0   0    coin 1: 1 coin 0 credit.
-
-       1   1   1    coin 1: 1 coin 7 credit.
-
-dip: 3.7 4.7 5.7
-       0   0   0    coin 2: 0 coin 1 credit.
-
-       1   1   1    coin 2: 7 coin 1 credit.
-
-dip:  7.6
-    0       bonus at 30K and 70K
-    1       bonus at 50K and 150K
-
-dip: 6.7 7.7
-       0   0        2 lives
-       0   1        3 lives
-       1   0        4 lives
-       1   1        5 lives
-
-***************************************************************************/
+/*
+ *                 Wiping
+ *                 (C) 1982 Nichibutsu
+ *
+ *                     driver by
+ *
+ *             Allard van der Bas (allard@mindless.com)
+ *
+ * 1 x Z80 CPU main game, 1 x Z80 with ???? sound hardware.
+ * Main processor :
+ *
+ * 0xA800 - 0xA807 : 64 bits of input and dipswitches.
+ *
+ * dip: 0.7 1.7 2.7
+ *        0   0   0    coin 1: 1 coin 0 credit.
+ *
+ *        1   1   1    coin 1: 1 coin 7 credit.
+ *
+ * dip: 3.7 4.7 5.7
+ *        0   0   0    coin 2: 0 coin 1 credit.
+ *
+ *        1   1   1    coin 2: 7 coin 1 credit.
+ *
+ * dip:  7.6
+ *     0       bonus at 30K and 70K
+ *     1       bonus at 50K and 150K
+ *
+ * dip: 6.7 7.7
+ *        0   0        2 lives
+ *        0   1        3 lives
+ *        1   0        4 lives
+ *        1   1        5 lives
+ */
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "sound/custom.h"
@@ -72,7 +70,9 @@ static WRITE8_HANDLER( shared2_w )
 }
 
 
-/* input ports are rotated 90 degrees */
+/**
+ * Input ports are rotated 90 degrees
+ */
 static READ8_HANDLER( ports_r )
 {
 	int i,res;
@@ -184,7 +184,7 @@ INPUT_PORTS_START( wiping )
 	PORT_DIPSETTING(    0x05, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0x06, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x07, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Disable" )
+/* PORT_DIPSETTING(    0x00, "Disable" ) */
 	PORT_DIPNAME( 0x38, 0x08, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0x38, DEF_STR( 7C_1C ) )
 	PORT_DIPSETTING(    0x30, DEF_STR( 6C_1C ) )
@@ -249,7 +249,7 @@ INPUT_PORTS_START( rugrats )
 	PORT_DIPSETTING(    0x05, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0x06, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x07, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Disable" )
+/* PORT_DIPSETTING(    0x00, "Disable" ) */
 	PORT_DIPNAME( 0x38, 0x08, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0x38, DEF_STR( 7C_1C ) )
 	PORT_DIPSETTING(    0x30, DEF_STR( 6C_1C ) )
@@ -344,12 +344,6 @@ static MACHINE_DRIVER_START( wiping )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( wiping )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* main cpu code */

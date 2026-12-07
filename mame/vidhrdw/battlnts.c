@@ -7,23 +7,11 @@ static int spritebank;
 
 static int layer_colorbase[2];
 
-/***************************************************************************
-
-  Callback for the K007342
-
-***************************************************************************/
-
 static void tile_callback(int layer, int bank, int *code, int *color)
 {
 	*code |= ((*color & 0x0f) << 9) | ((*color & 0x40) << 2);
 	*color = layer_colorbase[layer];
 }
-
-/***************************************************************************
-
-  Callback for the K007420
-
-***************************************************************************/
 
 static void sprite_callback(int *code,int *color)
 {
@@ -37,12 +25,9 @@ WRITE8_HANDLER( battlnts_spritebank_w )
 	spritebank = 1024 * (data & 1);
 }
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( battlnts )
 {
 	layer_colorbase[0] = 0;
@@ -56,12 +41,6 @@ VIDEO_START( battlnts )
 
 	return 0;
 }
-
-/***************************************************************************
-
-  Screen Refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( battlnts ){
 

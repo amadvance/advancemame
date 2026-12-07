@@ -1,25 +1,27 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Wilhelmsen, R. Belmont, David Haywood, Andrea Mazzoleni
-/* SI Electronics System Board Y2 (2009). */
+/*
+ * SI Electronics System Board Y2 (2009).
+ */
 
 /*
-    Differences from MAME:
-
-    Triangles use polylgcy custom extents and its scanline worker threads.
-    Palettes are captured in polygon data; textures are sampled from RAM.
-    Feedback draws wait for queued work and execute in scanline order.
-    The triangles of a list render in the background after its end, in the
-    OSD async thread (POLYFLAG_ASYNC and y2_poly_fence), while the status
-    and the interrupt still say at once that the list is done. The games
-    touch the buffers and the textures of a list only after the frame is
-    shown, and the DMA and the movie decoder don't write them meanwhile, so
-    the driver waits for the rendering (y2_poly_flush) only at the video
-    update, at the start of the next geometry and render lists, at a change
-    of the render target, at the feedback draws and at reset.
-    Unfiltered textured triangles on an RGB565 target with a 16-bit or no
-    depth buffer (nearly all the pixels of KOF 2002 UM) use a specialized
-    span with plane equations set up once per triangle, as FBNeo does with
-    RenderSpanFast; its rounding differs slightly from render_span.
+ * Differences from MAME:
+ *
+ * Triangles use polylgcy custom extents and its scanline worker threads.
+ * Palettes are captured in polygon data; textures are sampled from RAM.
+ * Feedback draws wait for queued work and execute in scanline order.
+ * The triangles of a list render in the background after its end, in the
+ * OSD async thread (POLYFLAG_ASYNC and y2_poly_fence), while the status
+ * and the interrupt still say at once that the list is done. The games
+ * touch the buffers and the textures of a list only after the frame is
+ * shown, and the DMA and the movie decoder don't write them meanwhile, so
+ * the driver waits for the rendering (y2_poly_flush) only at the video
+ * update, at the start of the next geometry and render lists, at a change
+ * of the render target, at the feedback draws and at reset.
+ * Unfiltered textured triangles on an RGB565 target with a 16-bit or no
+ * depth buffer (nearly all the pixels of KOF 2002 UM) use a specialized
+ * span with plane equations set up once per triangle, as FBNeo does with
+ * RenderSpanFast; its rounding differs slightly from render_span.
  */
 #include "driver.h"
 #include "includes/y2.h"
@@ -493,7 +495,9 @@ static void render_span(void *dest, INT32 scanline, const poly_extent *extent, c
 	}
 }
 
-/* the plane of an attribute with values pa, pb, pc at the vertices, for pixel centers */
+/**
+ * The plane of an attribute with values pa, pb, pc at the vertices, for pixel centers
+ */
 static void plane_setup(y2_plane *plane, const y2_polygon *poly, double pa, double pb, double pc)
 {
 	const y2_vertex *a = &poly->a, *b = &poly->b, *c = &poly->c;
@@ -504,7 +508,9 @@ static void plane_setup(y2_plane *plane, const y2_polygon *poly, double pa, doub
 	plane->base = pa + dx * (0.5 - a->x) + dy * (0.5 - a->y);
 }
 
-/* texel of an unfiltered texture at scaled coordinates (kind 4/8: decoded palette, 16: 16-bit pixels) */
+/**
+ * Texel of an unfiltered texture at scaled coordinates (kind 4/8: decoded palette, 16: 16-bit pixels)
+ */
 static inline UINT32 fast_texel(const y2_polygon *poly, float u, float v, const int kind)
 {
 	/* the scaled bound of bound_coord, so the integer conversion stays defined */
@@ -555,13 +561,13 @@ static inline UINT32 fast_texel(const y2_polygon *poly, float u, float v, const 
 	}
 }
 
-/*
-	render_span for the common case (see y2_fast_span): the attributes come
-	from their planes, so each pixel costs a multiply-add per attribute and,
-	with perspective, one division; the choices that do not depend on the
-	pixel are made once. kind, depth and perspective are constants in each
-	instance.
-*/
+/**
+ * render_span for the common case (see y2_fast_span): the attributes come
+ * from their planes, so each pixel costs a multiply-add per attribute and,
+ * with perspective, one division; the choices that do not depend on the
+ * pixel are made once. kind, depth and perspective are constants in each
+ * instance.
+ */
 static inline void render_span_fast(INT32 scanline, const poly_extent *extent, const y2_polygon *poly, const int kind, const int depth, const int perspective)
 {
 	const UINT32 control = poly->control;
@@ -724,7 +730,9 @@ Y2_FAST_SPAN(4, 0, 0) Y2_FAST_SPAN(4, 0, 1) Y2_FAST_SPAN(4, 1, 0) Y2_FAST_SPAN(4
 Y2_FAST_SPAN(8, 0, 0) Y2_FAST_SPAN(8, 0, 1) Y2_FAST_SPAN(8, 1, 0) Y2_FAST_SPAN(8, 1, 1)
 Y2_FAST_SPAN(16, 0, 0) Y2_FAST_SPAN(16, 0, 1) Y2_FAST_SPAN(16, 1, 0) Y2_FAST_SPAN(16, 1, 1)
 
-/* the specialized span of a queued triangle, with its planes set up, or 0 for render_span */
+/**
+ * The specialized span of a queued triangle, with its planes set up, or 0 for render_span
+ */
 static poly_draw_scanline_func y2_fast_span(y2_polygon *poly)
 {
 	static const poly_draw_scanline_func SPANS[3][2][2] = {
@@ -764,16 +772,16 @@ void y2_poly_flush(const char *reason)
 	poly_wait(y2_poly, reason);
 }
 
-/*
-	The end of a list starts rendering its triangles in the background,
-	while the CPU runs on: the status and the interrupt still say at once
-	that the list is done, so the emulation does not change. The games
-	touch the color and depth buffers and the textures of a list only
-	after the frame is shown, and neither the DMA nor the movie decoder
-	write them meanwhile (checked through a whole KOF 2002 UM play and
-	6000 attract frames); the driver waits at the video update, at the
-	next list and at reset.
-*/
+/**
+ * The end of a list starts rendering its triangles in the background,
+ * while the CPU runs on: the status and the interrupt still say at once
+ * that the list is done, so the emulation does not change. The games
+ * touch the color and depth buffers and the textures of a list only
+ * after the frame is shown, and neither the DMA nor the movie decoder
+ * write them meanwhile (checked through a whole KOF 2002 UM play and
+ * 6000 attract frames); the driver waits at the video update, at the
+ * next list and at reset.
+ */
 void y2_poly_fence(void)
 {
 	poly_fence(y2_poly);
@@ -925,8 +933,10 @@ int y2_draw_triangle(const UINT32 *attr, y2_vertex a, y2_vertex b, y2_vertex c)
 	if (textured && setup.filter && texmode == 7 && !setup.swizzled
 		&& setup.texbase + (UINT64)setup.tw * setup.th * 4 <= Y2_RAM_SIZE)
 		queued->pixels = &y2_ram[setup.texbase / 4];
-	/* polylgcy copies the spans before returning; workers do not retain
-	   the scratch array, which the next triangle can immediately reuse */
+	/*
+	 * polylgcy copies the spans before returning; workers do not retain
+	 * the scratch array, which the next triangle can immediately reuse
+	 */
 	target.min_x = 0; target.max_x = xmax; target.min_y = 0; target.max_y = ymax;
 	span = y2_fast_span(queued);
 	poly_render_triangle_custom(y2_poly, 0, &target, span ? span : render_span, first, last - first + 1, &extents[first - y0]);

@@ -1,50 +1,49 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
 /*
-  Taito L-System
-
-  Monoprocessor games (1 main z80, no sound z80)
-  - Plotting
-  - Puzznic
-  - Palamedes
-  - Cachat / Tube-It
-  - American Horseshoes
-  - Play Girls
-  - Play Girls 2
-  - Cuby Bop
-
-  Dual processor games
-  - Kuri Kinton
-  - Evil Stone
-
-  Triple processor games (2 main z80, 1 sound z80)
-  - Fighting hawk
-  - Raimais
-  - Champion Wrestler
-
-Notes:
-- the system uses RAM based characters, which aren't really supported by the
-  TileMap system, so we have to tilemap_mark_all_tiles_dirty() to compensate
-- kurikina has some debug dip switches (invulnerability, slow motion) so might
-  be a prototype. It also doesn't have service mode (or has it disabled).
-
-TODO:
-- slowdowns in fhawk, probably the interrupts have to be generated at a
-  different time.
-- plgirls doesn't work without a kludge because of an interrupt issue. This
-  happens because the program enables interrupts before setting IM2, so the
-  interrupt vector is interpreted as IM0, which is obviously bogus.
-- The  puzznic protection is worked around,  but I'm not happy with it
-  (the 68705-returned values are wrong, I'm sure of that).
-- A bunch of control registers are simply ignored
-- The source of   irqs 0 and  1 is  unknown, while  2 is vblank  (0 is
-  usually   ignored  by the  program,    1   leads  to  reading    the
-  ports... maybe vbl-in, vbl-out and hblank ?).
-- Text Plane colours are only right in Cuby Bop once you've started a game
-  & reset
-- Scrolling in Cuby Bop's Game seems incorrect.
-
-*/
+ *   Taito L-System
+ *
+ *   Monoprocessor games (1 main z80, no sound z80)
+ *   - Plotting
+ *   - Puzznic
+ *   - Palamedes
+ *   - Cachat / Tube-It
+ *   - American Horseshoes
+ *   - Play Girls
+ *   - Play Girls 2
+ *   - Cuby Bop
+ *
+ *   Dual processor games
+ *   - Kuri Kinton
+ *   - Evil Stone
+ *
+ *   Triple processor games (2 main z80, 1 sound z80)
+ *   - Fighting hawk
+ *   - Raimais
+ *   - Champion Wrestler
+ *
+ * Notes:
+ * - the system uses RAM based characters, which aren't really supported by the
+ *   TileMap system, so we have to tilemap_mark_all_tiles_dirty() to compensate
+ * - kurikina has some debug dip switches (invulnerability, slow motion) so might
+ *   be a prototype. It also doesn't have service mode (or has it disabled).
+ *
+ * TODO:
+ * - slowdowns in fhawk, probably the interrupts have to be generated at a
+ *   different time.
+ * - plgirls doesn't work without a kludge because of an interrupt issue. This
+ *   happens because the program enables interrupts before setting IM2, so the
+ *   interrupt vector is interpreted as IM0, which is obviously bogus.
+ * - The  puzznic protection is worked around,  but I'm not happy with it
+ *   (the 68705-returned values are wrong, I'm sure of that).
+ * - A bunch of control registers are simply ignored
+ * - The source of   irqs 0 and  1 is  unknown, while  2 is vblank  (0 is
+ *   usually   ignored  by the  program,    1   leads  to  reading    the
+ *   ports... maybe vbl-in, vbl-out and hblank ?).
+ * - Text Plane colours are only right in Cuby Bop once you've started a game
+ *   & reset
+ * - Scrolling in Cuby Bop's Game seems incorrect.
+ */
 
 
 #include "driver.h"
@@ -81,20 +80,20 @@ READ8_HANDLER( taitol_bankc_r );
 
 static void (*rambank_modify_notifiers[12])(int) =
 {
-	taitol_chardef14_m,	// 14
-	taitol_chardef15_m,	// 15
-	taitol_chardef16_m,	// 16
-	taitol_chardef17_m,	// 17
+	taitol_chardef14_m,	/* 14 */
+	taitol_chardef15_m,	/* 15 */
+	taitol_chardef16_m,	/* 16 */
+	taitol_chardef17_m,	/* 17 */
 
-	taitol_bg18_m,		// 18
-	taitol_bg19_m,		// 19
-	taitol_char1a_m,	// 1a
-	taitol_obj1b_m,		// 1b
+	taitol_bg18_m,		/* 18 */
+	taitol_bg19_m,		/* 19 */
+	taitol_char1a_m,	/* 1a */
+	taitol_obj1b_m,		/* 1b */
 
-	taitol_chardef1c_m,	// 1c
-	taitol_chardef1d_m,	// 1d
-	taitol_chardef1e_m,	// 1e
-	taitol_chardef1f_m,	// 1f
+	taitol_chardef1c_m,	/* 1c */
+	taitol_chardef1d_m,	/* 1d */
+	taitol_chardef1e_m,	/* 1e */
+	taitol_chardef1f_m,	/* 1f */
 };
 
 static void (*current_notifier[4])(int);
@@ -125,7 +124,7 @@ static void palette_notifier(int addr)
 	unsigned int g = ((byte0 & 0xf0)>>4) * 0x11;
 	unsigned int r = (byte0 & 0xf) * 0x11;
 
-	//  addr &= 0x1ff;
+	/* addr &= 0x1ff; */
 
 	if(addr > 0x200)
 	{
@@ -276,7 +275,7 @@ static INTERRUPT_GEN( vbl_interrupt )
 	/* kludge to make plgirls boot */
 	if (cpunum_get_reg(0,Z80_IM) != 2) return;
 
-	// What is really generating interrupts 0 and 1 is still to be found
+	/* What is really generating interrupts 0 and 1 is still to be found */
 
 	if (cpu_getiloops() == 1 && (irq_enable & 1))
 	{
@@ -309,7 +308,7 @@ static WRITE8_HANDLER( irq_enable_w )
 {
 	irq_enable = data;
 
-	// fix Plotting test mode
+	/* fix Plotting test mode */
 	if ((irq_enable & (1 << last_irq_level)) == 0)
 		cpunum_set_input_line(0, 0, CLEAR_LINE);
 }
@@ -717,9 +716,9 @@ static ADDRESS_MAP_START( fhawk_2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc000, 0xc000) AM_WRITE(rombank2switch_w)
 	AM_RANGE(0xc800, 0xc800) AM_WRITE(taitosound_port_w)
 	AM_RANGE(0xc801, 0xc801) AM_WRITE(taitosound_comm_w)
-	AM_RANGE(0xd000, 0xd000) AM_WRITE(MWA8_NOP)	// Direct copy of input port 0
+	AM_RANGE(0xd000, 0xd000) AM_WRITE(MWA8_NOP)	/* Direct copy of input port 0 */
 	AM_RANGE(0xd004, 0xd004) AM_WRITE(control2_w)
-	AM_RANGE(0xd005, 0xd006) AM_WRITE(MWA8_NOP)	// Always 0
+	AM_RANGE(0xd005, 0xd006) AM_WRITE(MWA8_NOP)	/* Always 0 */
 	AM_RANGE(0xe000, 0xffff) AM_WRITE(shared_w)
 ADDRESS_MAP_END
 
@@ -745,7 +744,7 @@ static ADDRESS_MAP_START( raimais_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	COMMON_BANKS_READ
 	AM_RANGE(0x8000, 0x87ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x8800, 0x8800) AM_READ(mux_r)
-	AM_RANGE(0x8801, 0x8801) AM_READ(MRA8_NOP)	// Watchdog or interrupt ack (value ignored)
+	AM_RANGE(0x8801, 0x8801) AM_READ(MRA8_NOP)	/* Watchdog or interrupt ack (value ignored) */
 	AM_RANGE(0x8c00, 0x8c00) AM_READ(MRA8_NOP)
 	AM_RANGE(0x8c01, 0x8c01) AM_READ(taitosound_comm_r)
 	AM_RANGE(0xa000, 0xbfff) AM_READ(MRA8_RAM)
@@ -840,7 +839,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( champwr_2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xc000, 0xdfff) AM_WRITE(shared_w)
-	AM_RANGE(0xe000, 0xe000) AM_WRITE(MWA8_NOP)	// Watchdog
+	AM_RANGE(0xe000, 0xe000) AM_WRITE(MWA8_NOP)	/* Watchdog */
 	AM_RANGE(0xe004, 0xe004) AM_WRITE(control2_w)
 	AM_RANGE(0xe800, 0xe800) AM_WRITE(taitosound_port_w)
 	AM_RANGE(0xe801, 0xe801) AM_WRITE(taitosound_comm_w)
@@ -876,7 +875,7 @@ static ADDRESS_MAP_START( kurikint_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0x9fff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xa000, 0xa7ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xa800, 0xa800) AM_READ(mux_r)
-	AM_RANGE(0xa801, 0xa801) AM_READ(MRA8_NOP)	// Watchdog or interrupt ack (value ignored)
+	AM_RANGE(0xa801, 0xa801) AM_READ(MRA8_NOP)	/* Watchdog or interrupt ack (value ignored) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( kurikint_writemem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -907,8 +906,8 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( puzznic_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	COMMON_BANKS_READ
 	COMMON_SINGLE_READ
-	AM_RANGE(0xa800, 0xa800) AM_READ(MRA8_NOP)	// Watchdog
-	AM_RANGE(0xb000, 0xb7ff) AM_READ(MRA8_RAM)	// Wrong, used to overcome protection
+	AM_RANGE(0xa800, 0xa800) AM_READ(MRA8_NOP)	/* Watchdog */
+	AM_RANGE(0xb000, 0xb7ff) AM_READ(MRA8_RAM)	/* Wrong, used to overcome protection */
 	AM_RANGE(0xb800, 0xb800) AM_READ(mcu_data_r)
 	AM_RANGE(0xb801, 0xb801) AM_READ(mcu_control_r)
 ADDRESS_MAP_END
@@ -916,10 +915,10 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( puzznic_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	COMMON_BANKS_WRITE
 	COMMON_SINGLE_WRITE
-	AM_RANGE(0xb000, 0xb7ff) AM_WRITE(MWA8_RAM)	// Wrong, used to overcome protection
+	AM_RANGE(0xb000, 0xb7ff) AM_WRITE(MWA8_RAM)	/* Wrong, used to overcome protection */
 	AM_RANGE(0xb800, 0xb800) AM_WRITE(mcu_data_w)
 	AM_RANGE(0xb801, 0xb801) AM_WRITE(mcu_control_w)
-	AM_RANGE(0xbc00, 0xbc00) AM_WRITE(MWA8_NOP)	// Control register, function unknown
+	AM_RANGE(0xbc00, 0xbc00) AM_WRITE(MWA8_NOP)	/* Control register, function unknown */
 ADDRESS_MAP_END
 
 
@@ -931,8 +930,8 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( plotting_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	COMMON_BANKS_WRITE
 	COMMON_SINGLE_WRITE
-	AM_RANGE(0xa800, 0xa800) AM_WRITE(MWA8_NOP)	// Watchdog or interrupt ack
-	AM_RANGE(0xb800, 0xb800) AM_WRITE(MWA8_NOP)	// Control register, function unknown
+	AM_RANGE(0xa800, 0xa800) AM_WRITE(MWA8_NOP)	/* Watchdog or interrupt ack */
+	AM_RANGE(0xb800, 0xb800) AM_WRITE(MWA8_NOP)	/* Control register, function unknown */
 ADDRESS_MAP_END
 
 
@@ -942,14 +941,14 @@ static ADDRESS_MAP_START( palamed_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa800, 0xa800) AM_READ(input_port_2_r)
 	AM_RANGE(0xa801, 0xa801) AM_READ(input_port_3_r)
 	AM_RANGE(0xa802, 0xa802) AM_READ(input_port_4_r)
-	AM_RANGE(0xb001, 0xb001) AM_READ(MRA8_NOP)	// Watchdog or interrupt ack
+	AM_RANGE(0xb001, 0xb001) AM_READ(MRA8_NOP)	/* Watchdog or interrupt ack */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( palamed_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	COMMON_BANKS_WRITE
 	COMMON_SINGLE_WRITE
-	AM_RANGE(0xa803, 0xa803) AM_WRITE(MWA8_NOP)	// Control register, function unknown
-	AM_RANGE(0xb000, 0xb000) AM_WRITE(MWA8_NOP)	// Control register, function unknown (copy of 8822)
+	AM_RANGE(0xa803, 0xa803) AM_WRITE(MWA8_NOP)	/* Control register, function unknown */
+	AM_RANGE(0xb000, 0xb000) AM_WRITE(MWA8_NOP)	/* Control register, function unknown (copy of 8822) */
 ADDRESS_MAP_END
 
 
@@ -959,15 +958,15 @@ static ADDRESS_MAP_START( cachat_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa800, 0xa800) AM_READ(input_port_2_r)
 	AM_RANGE(0xa801, 0xa801) AM_READ(input_port_3_r)
 	AM_RANGE(0xa802, 0xa802) AM_READ(input_port_4_r)
-	AM_RANGE(0xb001, 0xb001) AM_READ(MRA8_NOP)	// Watchdog or interrupt ack (value ignored)
+	AM_RANGE(0xb001, 0xb001) AM_READ(MRA8_NOP)	/* Watchdog or interrupt ack (value ignored) */
 	AM_RANGE(0xfff8, 0xfff8) AM_READ(rombankswitch_r)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( cachat_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	COMMON_BANKS_WRITE
 	COMMON_SINGLE_WRITE
-	AM_RANGE(0xa803, 0xa803) AM_WRITE(MWA8_NOP)	// Control register, function unknown
-	AM_RANGE(0xb000, 0xb000) AM_WRITE(MWA8_NOP)	// Control register, function unknown
+	AM_RANGE(0xa803, 0xa803) AM_WRITE(MWA8_NOP)	/* Control register, function unknown */
+	AM_RANGE(0xb000, 0xb000) AM_WRITE(MWA8_NOP)	/* Control register, function unknown */
 	AM_RANGE(0xfff8, 0xfff8) AM_WRITE(rombankswitch_w)
 ADDRESS_MAP_END
 
@@ -981,7 +980,7 @@ static ADDRESS_MAP_START( horshoes_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa804, 0xa804) AM_READ(horshoes_tracky_hi_r)
 	AM_RANGE(0xa808, 0xa808) AM_READ(horshoes_trackx_lo_r)
 	AM_RANGE(0xa80c, 0xa80c) AM_READ(horshoes_trackx_hi_r)
-	AM_RANGE(0xb801, 0xb801) AM_READ(MRA8_NOP)	// Watchdog or interrupt ack
+	AM_RANGE(0xb801, 0xb801) AM_READ(MRA8_NOP)	/* Watchdog or interrupt ack */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( horshoes_writemem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -1016,16 +1015,16 @@ static WRITE8_HANDLER (evilston_snd_w)
 static ADDRESS_MAP_START( evilston_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	COMMON_BANKS_WRITE
 	AM_RANGE(0x8000, 0x9fff) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0xa000, 0xa7ff) AM_WRITE(MWA8_RAM) AM_BASE(&shared_ram)//shared2_w },
-	AM_RANGE(0xa800, 0xa800) AM_WRITE(MWA8_RAM)//watchdog ?
-	AM_RANGE(0xa804, 0xa804) AM_WRITE(MWA8_RAM) //coin couters/locks ?
+	AM_RANGE(0xa000, 0xa7ff) AM_WRITE(MWA8_RAM) AM_BASE(&shared_ram) /* shared2_w }, */
+	AM_RANGE(0xa800, 0xa800) AM_WRITE(MWA8_RAM) /* watchdog ? */
+	AM_RANGE(0xa804, 0xa804) AM_WRITE(MWA8_RAM) /* coin couters/locks ? */
 
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( evilston_2_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM)
-	AM_RANGE(0xe000, 0xe7ff) AM_READ(shared_r)//shared_r },
+	AM_RANGE(0xe000, 0xe7ff) AM_READ(shared_r) /* shared_r }, */
 	AM_RANGE(0xe800, 0xe800) AM_READ(YM2203_status_port_0_r)
 	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_BANK7)
 ADDRESS_MAP_END
@@ -1039,10 +1038,6 @@ static ADDRESS_MAP_START( evilston_2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/***********************************************************
-             INPUT PORTS, DIPs
-***********************************************************/
 
 #define TAITO_COINAGE_WORLD_8 \
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) ) \
@@ -1139,7 +1134,7 @@ INPUT_PORTS_START( fhawk )
 
 	PORT_START_TAG("DSWB")
 	TAITO_DIFFICULTY_8
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )  // all in manual
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )  /* all in manual */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )
@@ -1175,7 +1170,7 @@ INPUT_PORTS_START( fhawkj )
 
 	PORT_START_TAG("DSWB")
 	TAITO_DIFFICULTY_8
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )  // all in manual
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )  /* all in manual */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )
@@ -1325,7 +1320,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( champwr )
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  // all 2 in manual
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )  /* all 2 in manual */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	TAITO_L_DSWA_2_4
@@ -1509,7 +1504,7 @@ INPUT_PORTS_START( puzznic )
 	PORT_DIPSETTING(    0x40, "Stage one step back/Timer continuous" )
 	PORT_DIPSETTING(    0xc0, "Stage reset to start/Timer continuous" )
 	PORT_DIPSETTING(    0x80, "Stage reset to start/Timer reset to start" )
-//  PORT_DIPSETTING(    0x00, "No Use" )
+/* PORT_DIPSETTING(    0x00, "No Use" ) */
 
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -1600,7 +1595,7 @@ INPUT_PORTS_START( palamed )
 	TAITO_COINAGE_JAPAN_NEW_8
 
 	PORT_START_TAG("DSWB")
-	/* Difficulty controls how fast the dice lines fall*/
+	/* Difficulty controls how fast the dice lines fall */
 	TAITO_DIFFICULTY_8
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
@@ -1863,7 +1858,7 @@ INPUT_PORTS_START( plgirls )
 	PORT_DIPSETTING(    0x08, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(    0x28, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( 1C_4C ) )
-//  PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) )
+/* PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) ) */
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1938,21 +1933,17 @@ INPUT_PORTS_START( plgirls2 )
 	PORT_DIPSETTING(    0x00, "Mode B" )
 	TAITO_COINAGE_JAPAN_8
 /*
-
-Coin 1 is DSW 1, 5&6 - Coin 2 is DSW 1, 7&8
-
------------------------------------
-       |        | 1cn/1pl |off|off|
-Mode A |  Coin  | 1cn/2pl |on |off|
-       |        | 2cn/1pl |off|on |
-       |        | 2cn/3pl |on |on |
------------------------------------
-       |        | 1cn/1pl |off|off|
-Mode B |  Coin  | 1cn/4pl |on |off|
-       |        | 3cn/1pl |off|on |
-       |        | 4cn/1pl |on |on |
------------------------------------
-*/
+ * Coin 1 is DSW 1, 5&6 - Coin 2 is DSW 1, 7&8
+ *
+ *        |        | 1cn/1pl |off|off|
+ * Mode A |  Coin  | 1cn/2pl |on |off|
+ *        |        | 2cn/1pl |off|on |
+ *        |        | 2cn/3pl |on |on |
+ *        |        | 1cn/1pl |off|off|
+ * Mode B |  Coin  | 1cn/4pl |on |off|
+ *        |        | 3cn/1pl |off|on |
+ *        |        | 4cn/1pl |on |on |
+ */
 
 	PORT_START_TAG("DSWB")
 	/* Difficulty controls the number of hits requiered to destroy enemies */
@@ -2195,7 +2186,7 @@ static const gfx_decode gfxdecodeinfo1[] =
 {
 	{ REGION_GFX1, 0, &bg1_layout, 0, 16 },
 	{ REGION_GFX1, 0, &sp1_layout, 0, 16 },
-	{ 0,           0, &char_layout,  0, 16 },  // Ram-based
+	{ 0,           0, &char_layout,  0, 16 },  /* Ram-based */
 	{ -1 }
 };
 
@@ -2203,7 +2194,7 @@ static const gfx_decode gfxdecodeinfo2[] =
 {
 	{ REGION_GFX1, 0, &bg2_layout, 0, 16 },
 	{ REGION_GFX1, 0, &sp2_layout, 0, 16 },
-	{ 0,           0, &char_layout,  0, 16 },  // Ram-based
+	{ 0,           0, &char_layout,  0, 16 },  /* Ram-based */
 	{ -1 }
 };
 
@@ -2932,7 +2923,9 @@ ROM_START( sqij )
 ROM_END
 
 
-// bits 7..0 => bits 0..7
+/**
+ * Bits 7..0 => bits 0..7
+ */
 static DRIVER_INIT( plotting )
 {
 	unsigned char tab[256];
@@ -2963,9 +2956,7 @@ static DRIVER_INIT( evilston )
 }
 
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1988, raimais,  0,        raimais,  raimais,  0,        ROT0,   "Taito Corporation Japan", "Raimais (World)", 0 )
 GAME( 1988, raimaisj, raimais,  raimais,  raimaisj, 0,        ROT0,   "Taito Corporation", "Raimais (Japan)", 0 )
@@ -2986,17 +2977,15 @@ GAME( 1989, puzznicj, puzznic,  puzznic,  puzznic,  0,        ROT0,   "Taito Cor
 GAME( 1990, horshoes, 0,        horshoes, horshoes, 0,        ROT270, "Taito America Corporation", "American Horseshoes (US)", 0 )
 GAME( 1990, palamed,  0,        palamed,  palamed,  0,        ROT0,   "Taito Corporation", "Palamedes (Japan)", 0 )
 GAME( 1993, cachat,   0,        cachat,   cachat,   0,        ROT0,   "Taito Corporation", "Cachat (Japan)", 0 )
-GAME( 1993, tubeit,   cachat,   cachat,   tubeit,   0,        ROT0,   "Taito Corporation", "Tube-It", 0 )  // No (c) message
-GAME( 199?, cubybop,  0,        cachat,   cubybop,  0,        ROT0,   "Taito Corporation", "Cuby Bop (Location Test)", 0 ) // No (c) message
+GAME( 1993, tubeit,   cachat,   cachat,   tubeit,   0,        ROT0,   "Taito Corporation", "Tube-It", 0 )  /* No (c) message */
+GAME( 199?, cubybop,  0,        cachat,   cubybop,  0,        ROT0,   "Taito Corporation", "Cuby Bop (Location Test)", 0 ) /* No (c) message */
 
 GAME( 1992, plgirls,  0,        cachat,   plgirls,  0,        ROT270, "Hot-B.", "Play Girls", 0 )
 GAME( 1993, plgirls2, 0,        cachat,   plgirls2, 0,        ROT270, "Hot-B.", "Play Girls 2", 0 )
 
 GAME( 1990, evilston, 0,        evilston, evilston, evilston, ROT270, "Spacy Industrial, Ltd.", "Evil Stone", 0 )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2015, sokoban,     0,        plotting,  plotting,  0,        ROT0,   "cmonkey", "Sokoban LE", 0 )
 GAME( 2015, speccies,    0,        plotting,  plotting,  0,        ROT0,   "Sokurah", "Speccies 2", 0 )

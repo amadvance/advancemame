@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari Klax hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/klax.c -----------*/
+/*
+ * Atari Klax hardware
+ */
 
 WRITE16_HANDLER( klax_latch_w );
 

@@ -1,27 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Andreas Naive, Olivier Galibert, David Haywood
 /*
-  TODO:
-  - merge interface for ST-V and NAOMI too.
-
-  re: Tecmo World Cup '98 (ST-V) (from ANY)
-
-  I got one of the card in subject open it up to check the rom version
-  and made a discovery...
-  The protection chip has the part number on it "315-5881", it's the same
-  used on naomi M2 carts as you can see here
-  http://imagizer.imageshack.us/a/img540/7634/BsqvD8.jpg
-
-  The same chip 315-5881 but with a Lattice IspLSI2032 (Sega part
-  315-6050) was used on some Model3 games...
-
-*/
+ * TODO:
+ * - merge interface for ST-V and NAOMI too.
+ *
+ * re: Tecmo World Cup '98 (ST-V) (from ANY)
+ *
+ * I got one of the card in subject open it up to check the rom version
+ * and made a discovery...
+ * The protection chip has the part number on it "315-5881", it's the same
+ * used on naomi M2 carts as you can see here
+ * http://imagizer.imageshack.us/a/img540/7634/BsqvD8.jpg
+ *
+ * The same chip 315-5881 but with a Lattice IspLSI2032 (Sega part
+ * 315-6050) was used on some Model3 games...
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C. Only the Model 2 (little endian) interface is used here.
-*/
+ * Differences from MAME:
+ *
+ * Written in C. Only the Model 2 (little endian) interface is used here.
+ */
 
 #include "driver.h"
 #include "state.h"
@@ -468,14 +467,13 @@ static int feistel_function(int input, const struct s5881_sbox *sboxes, UINT32 s
 	return result;
 }
 
-/**************************
-This implementation is an "educational" version. It must be noted that it can be speed-optimized in a number of ways.
-The most evident one is to factor out the parts of the key-scheduling that must only be done once (like the game-key &
-sequence-key parts) as noted in the comments inlined in the function. More sophisticated speed-ups can be gained by
-noticing that the weak key-scheduling would allow to create some pregenerated look-up tables for doing most of the work
-of the function. Even so, it would still be pretty slow, so caching techniques could be a wiser option here.
-**************************/
-
+/**
+ * This implementation is an "educational" version. It must be noted that it can be speed-optimized in a number of ways.
+ * The most evident one is to factor out the parts of the key-scheduling that must only be done once (like the game-key &
+ * sequence-key parts) as noted in the comments inlined in the function. More sophisticated speed-ups can be gained by
+ * noticing that the weak key-scheduling would allow to create some pregenerated look-up tables for doing most of the work
+ * of the function. Even so, it would still be pretty slow, so caching techniques could be a wiser option here.
+ */
 static UINT16 block_decrypt(UINT32 game_key, UINT16 sequence_key, UINT16 counter, UINT16 data)
 {
 	int j;
@@ -504,7 +502,6 @@ static UINT16 block_decrypt(UINT32 game_key, UINT16 sequence_key, UINT16 counter
 			fn2_subkeys[aux2] ^= (1 << aux);
 		}
 	}
-	/********************************************************/
 
 	/* Sequence-key scheduling; this could be done just once per decryption run */
 	for (j = 0; j < 20; ++j) {
@@ -522,8 +519,6 @@ static UINT16 block_decrypt(UINT32 game_key, UINT16 sequence_key, UINT16 counter
 			fn2_subkeys[aux2] ^= (1 << aux);
 		}
 	}
-
-	/**************************************************************/
 
 	/* First Feistel Network */
 
@@ -553,7 +548,6 @@ static UINT16 block_decrypt(UINT32 game_key, UINT16 sequence_key, UINT16 counter
 			fn2_subkeys[aux2] ^= (1 << aux);
 		}
 	}
-	/*********************/
 
 	/* Second Feistel Network */
 
@@ -660,27 +654,26 @@ static void enc_fill(void)
 	buffer_pos = 0;
 }
 
-/* node format
-0xxxxxxx - next node index
-1a0bbccc - end node
-           a - 0 = repeat
-               1 = fetch
-           b - if a = 1
-               00 - fetch  0
-               01 - fetch  1
-               11 - fetch -1
-               if a = 0
-               000
-           c - repeat/fetch counter
-               count = ccc + 1
-11111111 - empty node
-*/
-
-
+/**
+ * Node format
+ * 0xxxxxxx - next node index
+ * 1a0bbccc - end node
+ *            a - 0 = repeat
+ *                1 = fetch
+ *            b - if a = 1
+ *                00 - fetch  0
+ *                01 - fetch  1
+ *                11 - fetch -1
+ *                if a = 0
+ *                000
+ *            c - repeat/fetch counter
+ *                count = ccc + 1
+ * 11111111 - empty node
+ */
 static int get_compressed_bit(void)
 {
 	int res;
-/*  if(buffer_pos == BUFFER_SIZE) */
+/* if(buffer_pos == BUFFER_SIZE) */
 
 	if (buffer_bit2 == 15)
 	{
@@ -688,7 +681,7 @@ static int get_compressed_bit(void)
 		buffer2a = get_decrypted_16();
 		buffer2[0] = buffer2a;
 		buffer2[1] = buffer2a >> 8;
-	/*  block_pos+=2; */
+	/* block_pos+=2; */
 		buffer_pos = 0;
 
 	}
@@ -767,10 +760,6 @@ static void line_fill(void)
 	}
 }
 
-
-/*************************************
- *  Interface
- *************************************/
 
 static void s5881_postload( void )
 {
@@ -912,7 +901,9 @@ UINT16 sega315_5881_do_decrypt( void )
 	return do_decrypt();
 }
 
-/* little endian read: the decrypted word with its bytes swapped */
+/**
+ * Little endian read: the decrypted word with its bytes swapped
+ */
 UINT16 sega315_5881_decrypt_r( void )
 {
 	UINT16 v;

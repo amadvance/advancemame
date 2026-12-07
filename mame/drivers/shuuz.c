@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Shuuz hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Shuuz (1990) [2 sets]
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari Shuuz hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Shuuz (1990) [2 sets]
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -25,12 +21,6 @@
 #include "sound/okim6295.h"
 
 
-
-/*************************************
- *
- *  Interrupt handling
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -47,12 +37,6 @@ static void update_interrupts(void)
 
 
 
-/*************************************
- *
- *  Initialization
- *
- *************************************/
-
 static MACHINE_RESET( shuuz )
 {
 	atarigen_eeprom_reset();
@@ -66,12 +50,6 @@ static WRITE16_HANDLER( latch_w )
 }
 
 
-
-/*************************************
- *
- *  LETA I/O
- *
- *************************************/
 
 static READ16_HANDLER( leta_r )
 {
@@ -95,12 +73,6 @@ static READ16_HANDLER( leta_r )
 
 
 
-/*************************************
- *
- *  MSM5295 I/O
- *
- *************************************/
-
 static READ16_HANDLER( adpcm_r )
 {
 	return OKIM6295_status_0_r(offset) | 0xff00;
@@ -115,12 +87,6 @@ static WRITE16_HANDLER( adpcm_w )
 
 
 
-/*************************************
- *
- *  Additional I/O
- *
- *************************************/
-
 static READ16_HANDLER( special_port0_r )
 {
 	int result = readinputport(0);
@@ -132,12 +98,6 @@ static READ16_HANDLER( special_port0_r )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
@@ -173,12 +133,6 @@ static ADDRESS_MAP_START( main_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( shuuz )
 	PORT_START
@@ -241,12 +195,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout pfmolayout =
 {
 	8,8,
@@ -267,12 +215,6 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( shuuz )
 
@@ -305,12 +247,6 @@ static MACHINE_DRIVER_START( shuuz )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( shuuz )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 4*64k for 68000 code */
@@ -367,24 +303,12 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver init
- *
- *************************************/
-
 static DRIVER_INIT( shuuz )
 {
 	atarigen_eeprom_default = NULL;
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1990, shuuz,  0,     shuuz, shuuz,  shuuz, ROT0, "Atari Games", "Shuuz (version 8.0)", 0 )
 GAME( 1990, shuuz2, shuuz, shuuz, shuuz2, shuuz, ROT0, "Atari Games", "Shuuz (version 7.1)", 0 )

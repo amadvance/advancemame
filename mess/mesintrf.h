@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-  mesintrf.h
-
-  MESS supplement to usrintrf.c.
-
-*********************************************************************/
+/*
+ * MESS supplement to usrintrf.c.
+ */
 
 #ifndef MESINTRF_H
 #define MESINTRF_H

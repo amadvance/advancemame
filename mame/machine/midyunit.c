@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn, Zsolt Vasvari, Ernesto Corvi, Aaron Giles
-/*************************************************************************
-
-    Williams/Midway Y/Z-unit system
-
-**************************************************************************/
+/*
+ * Williams/Midway Y/Z-unit system
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -50,12 +48,6 @@ static UINT16 *t2_hack_mem;
 
 
 
-/*************************************
- *
- *  CMOS reads/writes
- *
- *************************************/
-
 WRITE16_HANDLER( midyunit_cmos_w )
 {
 	logerror("%08x:CMOS Write @ %05X\n", activecpu_get_pc(), offset);
@@ -69,12 +61,6 @@ READ16_HANDLER( midyunit_cmos_r )
 }
 
 
-
-/*************************************
- *
- *  CMOS enable and protection
- *
- *************************************/
 
 WRITE16_HANDLER( midyunit_cmos_enable_w )
 {
@@ -135,24 +121,12 @@ READ16_HANDLER( midyunit_protection_r )
 
 
 
-/*************************************
- *
- *  Generic input ports
- *
- *************************************/
-
 READ16_HANDLER( midyunit_input_r )
 {
 	return readinputport(offset);
 }
 
 
-
-/*************************************
- *
- *  Special Terminator 2 input ports
- *
- *************************************/
 
 static READ16_HANDLER( term2_input_r )
 {
@@ -178,12 +152,6 @@ static WRITE16_HANDLER( term2_sound_w )
 }
 
 
-
-/*************************************
- *
- *  Special Terminator 2 hack
- *
- *************************************/
 
 static WRITE16_HANDLER( term2_hack_w )
 {
@@ -217,18 +185,12 @@ static WRITE16_HANDLER( term2la1_hack_w )
 
 
 
-/*************************************
- *
- *  Generic driver init
- *
- *************************************/
-
 static UINT8 *cvsd_protection_base;
 static WRITE8_HANDLER( cvsd_protection_w )
 {
 	/* because the entire CVSD ROM is banked, we have to make sure that writes */
 	/* go to the proper location (i.e., bank 0); currently bank 0 always lives */
-	/* in the 0x10000-0x17fff space, so we just need to add 0x8000 to get the  */
+	/* in the 0x10000-0x17fff space, so we just need to add 0x8000 to get the */
 	/* proper offset */
 	cvsd_protection_base[offset] = data;
 }
@@ -316,15 +278,12 @@ static void init_generic(int bpp, int sound, int prot_start, int prot_end)
 
 
 
-/*************************************
+/**
+ * Z-unit init
  *
- *  Z-unit init
- *
- *  music: 6809 driving YM2151, DAC
- *  effects: 6809 driving CVSD, DAC
- *
- *************************************/
-
+ * music: 6809 driving YM2151, DAC
+ * effects: 6809 driving CVSD, DAC
+ */
 DRIVER_INIT( narc )
 {
 	/* common init */
@@ -332,16 +291,12 @@ DRIVER_INIT( narc )
 }
 
 
-/*************************************
+/*
+ * Y-unit init (CVSD)
  *
- *  Y-unit init (CVSD)
- *
- *  music: 6809 driving YM2151, DAC, and CVSD
- *
- *************************************/
+ * music: 6809 driving YM2151, DAC, and CVSD
+ */
 
-
-/********************** Trog **************************/
 
 DRIVER_INIT( trog )
 {
@@ -361,16 +316,12 @@ DRIVER_INIT( trog )
 }
 
 
-/********************** Smash TV **********************/
-
 DRIVER_INIT( smashtv )
 {
 	/* common init */
 	init_generic(6, SOUND_CVSD_SMALL, 0x9cf6, 0x9d21);
 }
 
-
-/********************** High Impact Football **********************/
 
 DRIVER_INIT( hiimpact )
 {
@@ -388,8 +339,6 @@ DRIVER_INIT( hiimpact )
 }
 
 
-/********************** Super High Impact Football **********************/
-
 DRIVER_INIT( shimpact )
 {
 	/* protection */
@@ -406,8 +355,6 @@ DRIVER_INIT( shimpact )
 }
 
 
-/********************** Strike Force **********************/
-
 DRIVER_INIT( strkforc )
 {
 	/* protection */
@@ -423,16 +370,12 @@ DRIVER_INIT( strkforc )
 
 
 
-/*************************************
+/*
+ * Y-unit init (ADPCM)
  *
- *  Y-unit init (ADPCM)
- *
- *  music: 6809 driving YM2151, DAC, and OKIM6295
- *
- *************************************/
+ * music: 6809 driving YM2151, DAC, and OKIM6295
+ */
 
-
-/********************** Mortal Kombat **********************/
 
 DRIVER_INIT( mkyunit )
 {
@@ -456,8 +399,6 @@ DRIVER_INIT( mkyawdim )
 	init_generic(6, SOUND_YAWDIM, 0, 0);
 }
 
-
-/********************** Terminator 2 **********************/
 
 static void term2_init_common(write16_handler hack_w)
 {
@@ -487,8 +428,6 @@ DRIVER_INIT( term2la1 ) { term2_init_common(term2la1_hack_w); }
 
 
 
-/********************** Total Carnage **********************/
-
 DRIVER_INIT( totcarn )
 {
 	/* protection */
@@ -505,12 +444,6 @@ DRIVER_INIT( totcarn )
 }
 
 
-
-/*************************************
- *
- *  Machine init
- *
- *************************************/
 
 MACHINE_RESET( midyunit )
 {
@@ -539,12 +472,6 @@ MACHINE_RESET( midyunit )
 }
 
 
-
-/*************************************
- *
- *  Sound write handlers
- *
- *************************************/
 
 WRITE16_HANDLER( midyunit_sound_w )
 {

@@ -7,24 +7,12 @@
 int scontra_priority;
 static int layer_colorbase[3],sprite_colorbase;
 
-/***************************************************************************
-
-  Callbacks for the K052109
-
-***************************************************************************/
-
 static void tile_callback(int layer,int bank,int *code,int *color)
 {
 	*code |= ((*color & 0x1f) << 8) | (bank << 13);
 	*color = layer_colorbase[layer] + ((*color & 0xe0) >> 5);
 }
 
-
-/***************************************************************************
-
-  Callbacks for the K051960
-
-***************************************************************************/
 
 static void sprite_callback(int *code,int *color,int *priority_mask,int *shadow)
 {
@@ -44,12 +32,9 @@ static void sprite_callback(int *code,int *color,int *priority_mask,int *shadow)
 
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( scontra )
 {
 	layer_colorbase[0] = 48;
@@ -65,12 +50,6 @@ VIDEO_START( scontra )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( scontra )
 {

@@ -1,17 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*** t11: Portable DEC T-11 emulator ******************************************
+/*
+ * t11: Portable DEC T-11 emulator
+ *
+ * Copyright (C) Aaron Giles 1998
+ *
+ * Actual opcode implementation.  Excuse the excessive use of macros, it
+ * was the only way I could bear to type all this in!
+ */
 
-    Copyright (C) Aaron Giles 1998
 
-    Actual opcode implementation.  Excuse the excessive use of macros, it
-    was the only way I could bear to type all this in!
-
-*****************************************************************************/
-
-
-/* given a register index 'r', this computes the effective address for a byte-sized operation
-   and puts the result in 'ea' */
+/*
+ * given a register index 'r', this computes the effective address for a byte-sized operation
+ * and puts the result in 'ea'
+ */
 #define MAKE_EAB_RGD(r) ea = REGD(r)
 #define MAKE_EAB_IN(r)  ea = REGD(r); REGW(r) += ((r) < 6 ? 1 : 2)
 #define MAKE_EAB_INS(r) ea = REGD(r); REGW(r) += ((r) < 6 ? 1 : 2)
@@ -21,8 +23,10 @@
 #define MAKE_EAB_IX(r)  ea = ROPCODE(); ea = (ea + REGD(r)) & 0xffff
 #define MAKE_EAB_IXD(r) ea = ROPCODE(); ea = (ea + REGD(r)) & 0xffff; ea = RWORD(ea)
 
-/* given a register index 'r', this computes the effective address for a word-sized operation
-   and puts the result in 'ea' */
+/*
+ * given a register index 'r', this computes the effective address for a word-sized operation
+ * and puts the result in 'ea'
+ */
 /* note that word accesses ignore the low bit!! this fixes APB! */
 #define MAKE_EAW_RGD(r) MAKE_EAB_RGD(r)
 #define MAKE_EAW_IN(r)  ea = REGD(r); REGW(r) += 2

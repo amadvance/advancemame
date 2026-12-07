@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
-/******************************************************************************
+/*
+ * Driver for Kaypro 2x
  *
- *  kaypro.c
- *
- *  Driver for Kaypro 2x
- *
- *  Juergen Buchmueller, July 1998
- *  Benjamin C. W. Sittler, July 1998 (new keyboard)
- *
- ******************************************************************************/
+ * Juergen Buchmueller, July 1998
+ * Benjamin C. W. Sittler, July 1998 (new keyboard)
+ */
 
 #include "driver.h"
 #include "includes/kaypro.h"
@@ -28,42 +24,40 @@ ADDRESS_MAP_START( kaypro_io , ADDRESS_SPACE_IO, 8)
 ADDRESS_MAP_END
 
 /*
- * The KAYPRO keyboard has roughly the following layout:
+ *  The KAYPRO keyboard has roughly the following layout:
  *
- *                                                                  [up] [down] [left] [right]
- *         [ESC] [1!] [2@] [3#] [4$] [5%] [6^] [7&] [8*] [9(] [0)] [-_] [=+] [`~] [BACK SPACE]
- *           [TAB] [qQ] [wW] [eE] [rR] [tT] [yY] [uU] [iI] [oO] [pP] [[{] []}]       [DEL]
- *[CTRL] [CAPS LOCK] [aA] [sS] [dD] [fF] [gG] [hH] [jJ] [kK] [lL] [;:] ['"] [RETURN] [\|]
- *            [SHIFT] [zZ] [xX] [cC] [vV] [bB] [nN] [mM] [,<] [.>] [/?] [SHIFT] [LINE FEED]
- *                      [                 SPACE                     ]
+ *                                                                   [up] [down] [left] [right]
+ *          [ESC] [1!] [2@] [3#] [4$] [5%] [6^] [7&] [8*] [9(] [0)] [-_] [=+] [`~] [BACK SPACE]
+ *            [TAB] [qQ] [wW] [eE] [rR] [tT] [yY] [uU] [iI] [oO] [pP] [[{] []}]       [DEL]
+ * [CTRL] [CAPS LOCK] [aA] [sS] [dD] [fF] [gG] [hH] [jJ] [kK] [lL] [;:] ['"] [RETURN] [\|]
+ *             [SHIFT] [zZ] [xX] [cC] [vV] [bB] [nN] [mM] [,<] [.>] [/?] [SHIFT] [LINE FEED]
+ *                       [                 SPACE                     ]
  *
- * [7] [8] [9] [-]
- * [4] [5] [6] [,]
- * [1] [2] [3]
- * [  0  ] [.] [ENTER]
+ *  [7] [8] [9] [-]
+ *  [4] [5] [6] [,]
+ *  [1] [2] [3]
+ *  [  0  ] [.] [ENTER]
  *
- * Notes on Appearance
- * -------------------
- * The RETURN key is shaped like a backwards "L". The keypad ENTER key is actually
- * oriented vertically, not horizontally. The alpha keys are marked with the uppercase letters
- * only. Other keys with two symbols have the shifted symbol printed above the unshifted symbol.
- * The keypad is actually located to the right of the main keyboard; it is shown separately here
- * as a convenience to users of narrow listing windows. The arrow keys are actually marked with
- * arrow graphics pointing in the appropriate directions. The F and J keys are specially shaped,
- * since they are the "home keys" for touch-typing. The CAPS LOCK key has a build-in red indicator
- * which is lit when CAPS LOCK is pressed once, and extinguished when the key is pressed again.
+ *  Notes on Appearance
+ *  The RETURN key is shaped like a backwards "L". The keypad ENTER key is actually
+ *  oriented vertically, not horizontally. The alpha keys are marked with the uppercase letters
+ *  only. Other keys with two symbols have the shifted symbol printed above the unshifted symbol.
+ *  The keypad is actually located to the right of the main keyboard; it is shown separately here
+ *  as a convenience to users of narrow listing windows. The arrow keys are actually marked with
+ *  arrow graphics pointing in the appropriate directions. The F and J keys are specially shaped,
+ *  since they are the "home keys" for touch-typing. The CAPS LOCK key has a build-in red indicator
+ *  which is lit when CAPS LOCK is pressed once, and extinguished when the key is pressed again.
  *
- * Technical Notes
- * ---------------
- * The keyboard interfaces to the computer using a serial protocol. Modifier keys are handled
- * inside the keyboards, as is the CAPS LOCK key. The arrow keys and the numeric keypad send
- * non-ASCII codes which are not affected by the modifier keys. The remaining keys send the
- * appropriate ASCII values.
+ *  Technical Notes
+ *  The keyboard interfaces to the computer using a serial protocol. Modifier keys are handled
+ *  inside the keyboards, as is the CAPS LOCK key. The arrow keys and the numeric keypad send
+ *  non-ASCII codes which are not affected by the modifier keys. The remaining keys send the
+ *  appropriate ASCII values.
  *
- * The keyboard has a built-in buzzer which is activated briefly by a non-modifier keypress,
- * producing a "clicking" sound for user feedback. Additionally, this buzzer can be activated
- * for a longer period by sending a 0x04 byte to the keyboard. This is used by the ROM soft
- * terminal to alert the user in case of a BEL.
+ *  The keyboard has a built-in buzzer which is activated briefly by a non-modifier keypress,
+ *  producing a "clicking" sound for user feedback. Additionally, this buzzer can be activated
+ *  for a longer period by sending a 0x04 byte to the keyboard. This is used by the ROM soft
+ *  terminal to alert the user in case of a BEL.
  */
 
 INPUT_PORTS_START( kaypro )
@@ -148,7 +142,7 @@ INPUT_PORTS_START( kaypro )
     PORT_BIT(0x04, 0x00, IPT_KEYBOARD) PORT_NAME("- (KP)") PORT_CODE(KEYCODE_MINUS_PAD)
     PORT_BIT(0x08, 0x00, IPT_KEYBOARD) PORT_NAME(", (KP)") PORT_CODE(KEYCODE_PLUS_PAD)
     PORT_BIT(0x10, 0x00, IPT_KEYBOARD) PORT_NAME("ENTER (KP)") PORT_CODE(KEYCODE_ENTER_PAD)
-//  PORT_BIT(0x20, 0x00, IPT_KEYBOARD) PORT_NAME(". (KP)") PORT_CODE(KEYCODE_STOP_PAD)
+/* PORT_BIT(0x20, 0x00, IPT_KEYBOARD) PORT_NAME(". (KP)") PORT_CODE(KEYCODE_STOP_PAD) */
     PORT_BIT(0x40, 0x00, IPT_KEYBOARD) PORT_NAME("0 (KP)") PORT_CODE(KEYCODE_0_PAD)
     PORT_BIT(0x80, 0x00, IPT_KEYBOARD) PORT_NAME("1 (KP)") PORT_CODE(KEYCODE_1_PAD)
 
@@ -221,7 +215,9 @@ static unsigned short kaypro_colortable[] =
 };
 
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 static PALETTE_INIT( kaypro )
 {
 	palette_set_colors(0, kaypro_palette, sizeof(kaypro_palette) / 3);
@@ -270,13 +266,13 @@ static void kaypro_floppy_getinfo(const device_class *devclass, UINT32 state, un
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_cpm_floppy; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
 
 		default:										legacybasicdsk_device_getinfo(devclass, state, info); break;
@@ -287,5 +283,5 @@ SYSTEM_CONFIG_START(kaypro)
 	CONFIG_DEVICE(kaypro_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT      CONFIG    COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT      CONFIG    COMPANY   FULLNAME */
 COMP( 1982, kaypro,   0,		0,		kaypro,   kaypro,   kaypro,   kaypro,   "Non Linear Systems",  "Kaypro 2x" , 0)

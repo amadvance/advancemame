@@ -1,76 +1,70 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Tomasz Slanina
-/* Main Event - SNK 1984
-   Canvas Croquis - SNK 1985
-
-   driver by    David Haywood
-        Tomasz Slanina
-
-  Notes: Main Event
-  -----------------
-
- ROM doesn't pass its internal checksum
-
- Todo:
-  - fix controls (now you need to press button1 + direction for punch/block ) and DIPs
-  - verify position of status bars
-
-  Notes: Canvas Croquis
-  ---------------------
-
- GFX banking is wrong?
- Doesn't have the front layer?
- Doesn't have the status bars?
-
------
-
-Canvas Croquis
-
-file : readme.txt
-author : Stefan Lindberg
-created: 2005-12-24
-updated: *
-version: 1.0
-
-Canvas Croquis, SNK 1984
-
-Note:
-
-The bproms(MB7054) was read as 74s572.
-I have not tested this PCB yet so i have no idea if it's workin.
-All Bproms and P1-P8 is on top pcb, P9-P14 on bottom board, see pictures.
-
-Documentation:
-
-Name Size CRC32
------------------------------------------------------------
-cc_top_pcb.jpg 974024 0xd2fb553e
-cc_bottom_pcb.jpg 964448 0xe8bad203
-Roms:
-Name Size CRC32 Chip Type
------------------------------------------------------------
-cc_bprom1.j10 1024 0xfbbbf911 MB7054 (read as 74s572)
-cc_bprom2.j9 1024 0x19efe7df MB7054 (read as 74s572)
-cc_bprom3.j8 1024 0x21f72498 MB7054 (read as 74s572)
-cc_p1.a2 8192 0xfa7109e1 M5L2764k
-cc_p2.a3 8192 0x8b8beb34 M5L2764k
-cc_p3.a4 8192 0xea342f87 M5L2764k
-cc_p4.a5 8192 0x9cf35d98 M5L2764k
-cc_p5.a7 8192 0xc5ef1eda M5L2764k
-cc_p6.a8 8192 0x7b1dd7fc M5L2764k
-cc_p7.h2 16384 0x029b5ea0 M5L27128k
-cc_p8.f2 8192 0x0f0368ce M5L2764k
-cc_p9.a2 16384 0xb58c5f24 M5L27128k
-cc_p10.b2 16384 0x3c0a4eeb M5L27128k
-cc_p11.c2 16384 0x4c8c2156 M5L27128k
-cc_p12.j8 8192 0x9003a979 M5L2764k
-cc_p13.j5 8192 0xa52cd549 M5L2764k
-cc_p14.j2 8192 0xedc6a1eb M5L2764k
-
-. Board supplied by Stefan Lindberg
-. Board dumped by Stefan Lindberg
-
-*/
+/*
+ * Main Event - SNK 1984
+ *    Canvas Croquis - SNK 1985
+ *
+ *    driver by    David Haywood
+ *         Tomasz Slanina
+ *
+ *   Notes: Main Event
+ *
+ *  ROM doesn't pass its internal checksum
+ *
+ *  Todo:
+ *   - fix controls (now you need to press button1 + direction for punch/block ) and DIPs
+ *   - verify position of status bars
+ *
+ *   Notes: Canvas Croquis
+ *
+ *  GFX banking is wrong?
+ *  Doesn't have the front layer?
+ *  Doesn't have the status bars?
+ *
+ * Canvas Croquis
+ *
+ * file : readme.txt
+ * author : Stefan Lindberg
+ * created: 2005-12-24
+ * updated: *
+ * version: 1.0
+ *
+ * Canvas Croquis, SNK 1984
+ *
+ * Note:
+ *
+ * The bproms(MB7054) was read as 74s572.
+ * I have not tested this PCB yet so i have no idea if it's workin.
+ * All Bproms and P1-P8 is on top pcb, P9-P14 on bottom board, see pictures.
+ *
+ * Documentation:
+ *
+ * Name Size CRC32
+ * cc_top_pcb.jpg 974024 0xd2fb553e
+ * cc_bottom_pcb.jpg 964448 0xe8bad203
+ * Roms:
+ * Name Size CRC32 Chip Type
+ * cc_bprom1.j10 1024 0xfbbbf911 MB7054 (read as 74s572)
+ * cc_bprom2.j9 1024 0x19efe7df MB7054 (read as 74s572)
+ * cc_bprom3.j8 1024 0x21f72498 MB7054 (read as 74s572)
+ * cc_p1.a2 8192 0xfa7109e1 M5L2764k
+ * cc_p2.a3 8192 0x8b8beb34 M5L2764k
+ * cc_p3.a4 8192 0xea342f87 M5L2764k
+ * cc_p4.a5 8192 0x9cf35d98 M5L2764k
+ * cc_p5.a7 8192 0xc5ef1eda M5L2764k
+ * cc_p6.a8 8192 0x7b1dd7fc M5L2764k
+ * cc_p7.h2 16384 0x029b5ea0 M5L27128k
+ * cc_p8.f2 8192 0x0f0368ce M5L2764k
+ * cc_p9.a2 16384 0xb58c5f24 M5L27128k
+ * cc_p10.b2 16384 0x3c0a4eeb M5L27128k
+ * cc_p11.c2 16384 0x4c8c2156 M5L27128k
+ * cc_p12.j8 8192 0x9003a979 M5L2764k
+ * cc_p13.j5 8192 0xa52cd549 M5L2764k
+ * cc_p14.j2 8192 0xedc6a1eb M5L2764k
+ *
+ * . Board supplied by Stefan Lindberg
+ * . Board dumped by Stefan Lindberg
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -474,8 +468,8 @@ ROM_START( canvas )
 	ROM_LOAD( "cc_p8.f2",	0x4000, 0x2000, CRC(0f0368ce) SHA1(a02f066ea024285a931b85709822a50a4099e0b0) )
 
 	ROM_REGION( 0x10000, REGION_GFX1, 0 )
-	ROM_LOAD( "cc_p9.a2",       0x006000, 0x002000, CRC(b58c5f24) SHA1(7026b3d4f8060fd6607eb6d356d6b61cc9cb75c3) ) // ok
-	ROM_CONTINUE( 0xe000,0x2000) // ok
+	ROM_LOAD( "cc_p9.a2",       0x006000, 0x002000, CRC(b58c5f24) SHA1(7026b3d4f8060fd6607eb6d356d6b61cc9cb75c3) ) /* ok */
+	ROM_CONTINUE( 0xe000,0x2000) /* ok */
 	ROM_LOAD( "cc_p10.b2",      0x004000, 0x002000, CRC(3c0a4eeb) SHA1(53742a5bef16e71bebefb0e43a175341f5bf0aa6) )
 	ROM_CONTINUE( 0xc000,0x2000)
 	ROM_LOAD( "cc_p11.c2",      0x008000, 0x004000, CRC(4c8c2156) SHA1(7f1d9a1e1c6cab91f24c7fc75d0c7ec2702137af) )
@@ -493,4 +487,4 @@ ROM_END
 
 
 GAME( 1984, mainsnk,      0,          mainsnk, mainsnk, 0,        ROT0, "SNK", "Main Event (1984)", 0)
-GAME( 1985, canvas,       0,          canvas,  canvas,  canvas,   ROT0, "SNK", "Canvas Croquis", GAME_IMPERFECT_GRAPHICS) // some gfx banks might be wrong...
+GAME( 1985, canvas,       0,          canvas,  canvas,  canvas,   ROT0, "SNK", "Canvas Croquis", GAME_IMPERFECT_GRAPHICS) /* some gfx banks might be wrong... */

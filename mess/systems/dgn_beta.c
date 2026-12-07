@@ -1,44 +1,42 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-	systems\dgn_beta.c
-
-	Dragon Beta prototype, based on two 68B09E processors, WD2797, 6845.
-
-Project Beta was the second machine that Dragon Data had in development at 
-the time they ceased trading, the first being Project Alpha (also know as the 
-Dragon Professional). 
-
-The machine uses dual 68B09 cpus which both sit on the same bus and access 
-the same memory and IO chips ! The first is the main processor, used to run 
-user code, the second is uses as a DMA controler, to amongst other things 
-disk data transfers. The first processor controled the second by having the 
-halt and nmi lines from the second cpu connected to PIA output lines so 
-that the could be changed under OS control. The first CPU just passed 
-instructions for the block to be transfered in 5 low ram addresses and 
-generated an NMI on the second CPU.
-
-Project Beta like the other Dragons used a WD2797 floppy disk controler
-which is memory mapped, and controled by the second CPU.
-
-Unlike the other Dragon machines, project Beta used a 68b45 to generate video, 
-and totally did away with the SAM. 
-
-The machine has a 6551 ACIA chip, but I have not yet found where this is 
-memory mapped.
-
-Project Beta, had a custom MMU bilt from a combination of LSTTL logic, and 
-PAL programable logic. This MMU could address 256 blocks of 4K, giving a 
-total addressable range of 1 megabyte, of this the first 768KB could be RAM,
-however tha machine by default, came with 256K or ram, and a 16K boot rom,
-which contained an OS-9 Level 2 bootstrap.
-
-A lot of the infomrmation required to start work on this driver has been
-infered from disassembly of the boot rom, and from what little hardware 
-documentation still exists. 
-
-***************************************************************************/
+/*
+ *     systems\dgn_beta.c
+ *
+ *     Dragon Beta prototype, based on two 68B09E processors, WD2797, 6845.
+ *
+ * Project Beta was the second machine that Dragon Data had in development at
+ * the time they ceased trading, the first being Project Alpha (also know as the
+ * Dragon Professional).
+ *
+ * The machine uses dual 68B09 cpus which both sit on the same bus and access
+ * the same memory and IO chips ! The first is the main processor, used to run
+ * user code, the second is uses as a DMA controler, to amongst other things
+ * disk data transfers. The first processor controled the second by having the
+ * halt and nmi lines from the second cpu connected to PIA output lines so
+ * that the could be changed under OS control. The first CPU just passed
+ * instructions for the block to be transfered in 5 low ram addresses and
+ * generated an NMI on the second CPU.
+ *
+ * Project Beta like the other Dragons used a WD2797 floppy disk controler
+ * which is memory mapped, and controled by the second CPU.
+ *
+ * Unlike the other Dragon machines, project Beta used a 68b45 to generate video,
+ * and totally did away with the SAM.
+ *
+ * The machine has a 6551 ACIA chip, but I have not yet found where this is
+ * memory mapped.
+ *
+ * Project Beta, had a custom MMU bilt from a combination of LSTTL logic, and
+ * PAL programable logic. This MMU could address 256 blocks of 4K, giving a
+ * total addressable range of 1 megabyte, of this the first 768KB could be RAM,
+ * however tha machine by default, came with 256K or ram, and a 16K boot rom,
+ * which contained an OS-9 Level 2 bootstrap.
+ *
+ * A lot of the infomrmation required to start work on this driver has been
+ * infered from disassembly of the boot rom, and from what little hardware
+ * documentation still exists.
+ */
 
 #include "driver.h"
 #include "inputx.h"
@@ -54,17 +52,16 @@ documentation still exists.
 #include "devices/coco_vhd.h"
 
 /*
- Colour codes are as below acording to os-9 headers, however the presise values 
- may not be quite correct, also this will need changing as the pallate seems to 
- be controled by a 4x4bit register file in the video hardware 
- The text video ram seems to be aranged of words of character, attribute 
- The colour codes are stored in the attribute byte along with : 
-	Underline bit 	$40	 
-	Flash bit	$80
-
-These are yet to be implemented.
-
-*/
+ *  Colour codes are as below acording to os-9 headers, however the presise values
+ *  may not be quite correct, also this will need changing as the pallate seems to
+ *  be controled by a 4x4bit register file in the video hardware
+ *  The text video ram seems to be aranged of words of character, attribute
+ *  The colour codes are stored in the attribute byte along with :
+ *     Underline bit   $40
+ *     Flash bit   $80
+ *
+ * These are yet to be implemented.
+ */
 
 unsigned char dgnbeta_palette[] =
 {
@@ -82,7 +79,7 @@ static unsigned short dgnbeta_colortable[][8] =
 {
 	{ 0, 1, 2, 3, 4, 5, 6, 7 },
 	/* reverse */
-//	{ 1, 0 }
+/* { 1, 0 } */
 };
 
 static gfx_layout dgnbeta_charlayout =
@@ -105,53 +102,52 @@ static gfx_decode dgnbeta_gfxdecodeinfo[] =
 };
 
 /*
-	2005-05-10
-	
-	I *THINK* I know how the memory paging works, the 64K memory map is devided
-	into 16x 4K pages, what is mapped into each page is controled by the IO at
-	FE00-FE0F like so :-
-
-	Location	Memory page 	Initialised to 
-	$FE00		$0000-$0FFF		$00
-	$FE01		$1000-$1FFF		$00	(used as ram test page, when sizing memory)
-	$FE02		$2000-$2FFF		$00
-	$FE03		$3000-$3FFF		$00
-	$FE04		$4000-$4FFF		$00
-	$FE05		$5000-$5FFF		$00
-	$FE06		$6000-$6FFF		$1F	($1F000)
-	$FE07		$7000-$7FFF		$00		
-	$FE08		$8000-$8FFF		$00
-	$FE09		$9000-$9FFF		$00
-	$FE0A		$A000-$AFFF		$00
-	$FE0B		$B000-$BFFF		$00
-	$FE0C		$C000-$CFFF		$00
-	$FE0D		$D000-$DFFF		$00
-	$FE0E		$E000-$EFFF		$FE
-	$FE0F		$F000-$FFFF		$FF
-
-	The value stored at each location maps it's page to a 4K page within a 1M address 
-	space. Acording to the Beta product descriptions released by Dragon Data, the 
-	machine could have up to 768K of RAM, if this where true then pages $00-$BF could 
-	potentially be RAM, and pages $C0-$FF would be ROM. The initialisation code maps in
-	the memory as described above.
-
-	At reset time the Paging would of course be disabled, as the boot rom needs to be 
-	mapped in at $C000, the initalisation code would set up the mappings above and then
-	enable the paging hardware.
-
-	It appears to be more complicated than this, whilst the above is true, there appear to 
-	be 16 sets of banking registers, the active set is controled by the bottom 4 bits of
-	FCC0, bit 6 has something to do with enabling and disabling banking.
-	
-	2005-11-28
-	
-	The value $C0 is garanteed not to have any memory in it acording to the os9 headers,
-	quite how the MMU deals with this is still unknown to me.
-	
-	Bit 7 of $FCC0, sets maps in the system task which has fixed values for some pages,
-	the presise nature of this is yet to be descovered.
-
-*/
+ * 2005-05-10
+ *
+ * I *THINK* I know how the memory paging works, the 64K memory map is devided
+ * into 16x 4K pages, what is mapped into each page is controled by the IO at
+ * FE00-FE0F like so :-
+ *
+ * Location    Memory page     Initialised to
+ * $FE00       $0000-$0FFF     $00
+ * $FE01       $1000-$1FFF     $00 (used as ram test page, when sizing memory)
+ * $FE02       $2000-$2FFF     $00
+ * $FE03       $3000-$3FFF     $00
+ * $FE04       $4000-$4FFF     $00
+ * $FE05       $5000-$5FFF     $00
+ * $FE06       $6000-$6FFF     $1F ($1F000)
+ * $FE07       $7000-$7FFF     $00
+ * $FE08       $8000-$8FFF     $00
+ * $FE09       $9000-$9FFF     $00
+ * $FE0A       $A000-$AFFF     $00
+ * $FE0B       $B000-$BFFF     $00
+ * $FE0C       $C000-$CFFF     $00
+ * $FE0D       $D000-$DFFF     $00
+ * $FE0E       $E000-$EFFF     $FE
+ * $FE0F       $F000-$FFFF     $FF
+ *
+ * The value stored at each location maps it's page to a 4K page within a 1M address
+ * space. Acording to the Beta product descriptions released by Dragon Data, the
+ * machine could have up to 768K of RAM, if this where true then pages $00-$BF could
+ * potentially be RAM, and pages $C0-$FF would be ROM. The initialisation code maps in
+ * the memory as described above.
+ *
+ * At reset time the Paging would of course be disabled, as the boot rom needs to be
+ * mapped in at $C000, the initalisation code would set up the mappings above and then
+ * enable the paging hardware.
+ *
+ * It appears to be more complicated than this, whilst the above is true, there appear to
+ * be 16 sets of banking registers, the active set is controled by the bottom 4 bits of
+ * FCC0, bit 6 has something to do with enabling and disabling banking.
+ *
+ * 2005-11-28
+ *
+ * The value $C0 is garanteed not to have any memory in it acording to the os9 headers,
+ * quite how the MMU deals with this is still unknown to me.
+ *
+ * Bit 7 of $FCC0, sets maps in the system task which has fixed values for some pages,
+ * the presise nature of this is yet to be descovered.
+ */
 
 static ADDRESS_MAP_START( dgnbeta_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0FFF) 	AM_READWRITE(MRA8_BANK1		,MWA8_BANK1)
@@ -184,7 +180,7 @@ static ADDRESS_MAP_START( dgnbeta_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xfe10, 0xfEff)	AM_READWRITE(MRA8_NOP		,MWA8_NOP)
 	AM_RANGE(0xFF00, 0xFFFF) 	AM_READWRITE(MRA8_BANK17	,MWA8_BANK17)
 
-//	AM_RANGE(0x1F000, 0x1FFFF) 	AM_READWRITE(MRA8_BANK32	,MWA8_BANK32) AM_BASE(&videoram) AM_SIZE(&videoram_size)
+/* AM_RANGE(0x1F000, 0x1FFFF) 	AM_READWRITE(MRA8_BANK32	,MWA8_BANK32) AM_BASE(&videoram) AM_SIZE(&videoram_size) */
 ADDRESS_MAP_END
 
 
@@ -292,13 +288,13 @@ static void dgnbeta_floppy_getinfo(const device_class *devclass, UINT32 state, u
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_coco; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_NAME+0:						strcpy(info->s = device_temp_str(), "floppydisk0"); break;
 		case DEVINFO_STR_NAME+1:						strcpy(info->s = device_temp_str(), "floppydisk1"); break;
 		case DEVINFO_STR_NAME+2:						strcpy(info->s = device_temp_str(), "floppydisk2"); break;
@@ -364,5 +360,5 @@ SYSTEM_CONFIG_START(dgnbeta)
 	CONFIG_DEVICE( dgnbeta_floppy_getinfo )
 SYSTEM_CONFIG_END
 
-/*     YEAR	NAME		PARENT	COMPAT		MACHINE    	INPUT		INIT    	CONFIG		COMPANY			FULLNAME */
+/* YEAR	NAME		PARENT	COMPAT		MACHINE    	INPUT		INIT    	CONFIG		COMPANY			FULLNAME */
 COMP(  1984,	dgnbeta,	0,	0,		dgnbeta,	dgnbeta,	0,	dgnbeta,	"Dragon Data Ltd",    "Dragon Beta Prototype" , 0)

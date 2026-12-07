@@ -4,9 +4,9 @@
 #define __SIDVOICE_H_
 
 /*
-  approximation of the sid6581 chip
-  this part is for 1 (of the 3) voices of a chip
-*/
+ * approximation of the sid6581 chip
+ * this part is for 1 (of the 3) voices of a chip
+ */
 #include "sound/sid6581.h"
 
 struct sw_storage
@@ -39,7 +39,7 @@ typedef struct _sidOperator
 	UINT16 curSIDfreq;
 	UINT16 curNoiseFreq;
 	
-    UINT8 output;//, outputMask;
+    UINT8 output; /* , outputMask; */
 	
 	char filtVoiceMask;
 	bool filtEnabled;
@@ -78,7 +78,7 @@ typedef struct _sidOperator
 	bool noiseIsLocked;
 
 	UINT8 ADSRctrl;
-//	bool gateOnCtrl, gateOffCtrl;
+/* bool gateOnCtrl, gateOffCtrl; */
 	UINT16 (*ADSRproc)(struct _sidOperator *);
 	
 #ifdef SID_FPUENVE

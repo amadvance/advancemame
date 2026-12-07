@@ -1,122 +1,118 @@
 // license:BSD-3-Clause
 // copyright-holders:ElSemi
 /*
-    CRYSTAL SYSTEM by Brezzasoft (2001)
-    using VRender0 System on a Chip
-
-    The VRender0 (http://www.mesdigital.com/english/Products/product_vrender0.asp) chip contains:
-        - CPU Core SE3208 (info at www.adc.co.kr) @ 43Mhz
-        - 2 DMA chans
-        - 4 Timers
-        - 32 PIO pins
-        - PWM output
-        - 32 channels wavetable synth (8bit linear, 16bit linear and 8bit ulaw sample format)
-        - Custom 2D video rendering device (texture mapping, alphablend, roz)
-
-    The protection is a PIC deviced labeled SMART-IC in the rom board, I'm not sure how
-    it exactly works, but it supplies some opcodes that have been replaced with garbage
-    in the main program. I don't know if it traps reads and returns the correct ones when
-    reading from flash, or if it's interfaced by the main program after copying the program
-    from flash to ram and it provides the addresses and values to patch. I patch the flash
-    program with the correct data
-
-    MAME driver by ElSemi
-
-The Crystal of Kings
-Brezza Soft Corporation (Japan), 2001
-
-This game runs on a small cartridge-based PCB known as the 'Crystal System'
-There are only two known games running on this system, Crystal of Kings and Evolution Soccer.
-The main PCB is small (approx 6" square) and contains only a few components. All of the processing
-work is done by the large IC in the middle of the PCB. The system looks a bit like IGS's PGM System, in
-that it's housed in a plastic case and has a single slot for insertion of a game cart. However this
-system and the game carts are approx. half the size of the PGM carts.
-On bootup, the screen is black and the system outputs a vertical white line on the right side of the screen.
-The HSync is approx 20kHz, the screen is out of sync on a standard 15kHz arcade monitor.
-After approx. 15-20 seconds, the screen changes to white and has some vertical stripes on it and the HSync
-changes to 15kHz. After a few more seconds the game boots to a white screen and a blue 'Brezza Soft' logo.
-Without a cart plugged in, the screen stays at the first vertical line screen.
-
-Main PCB Layout
----------------
-
-Brezza Soft MAGIC EYES AMG0110B
-  |----------------------------------------------------|
-  |TDA1519   VOL     3.6V_BATT  SW1 SW2 SW3            |
-|-|                                                    |
-|                              DS1233                  |
-|                                                |---| |
-|                                       GM76256  |   | |
-|        DA1133A                        |-----|  |   | |
-|                HY57V651620  32.768kHz |MX27L|  |   | |
-|                               DS1302  |1000 |  |   | |
-|J                  |-------------|     |-----|  |   | |
-|A                  |             |LED1          |   | |
-|M                  |             |LED2          |CN1| |
-|M      HY57V651620 | VRENDERZERO |              |   | |
-|A                  |             |              |   | |
-|                   |             |              |   | |
-|                   |-------------| HY57V651620  |   | |
-|                                                |   | |
-|              14.31818MHz                       |   | |
-|                              PAL               |---| |
-|                                    TD62003           |
-|-|                                                    |
-  | |---------------| DSW(8)                           |
-  |-|     CN2       |----------------------------------|
-    |---------------|
-
-Notes:
-      GM76C256   : Hyundai GM76C256 32k x8 SRAM (SOP28)
-      MX27L1000  : Macronix MX27L1000QC-12 128k x8 EEPROM (BIOS, PLCC32)
-      PAL        : Atmel ATF16V8-10PC PAL (DIP20)
-      HY57V651620: Hyundai HY57V651620 4M x16 SDRAM (SSOP54)
-      DA1311A    : Philips DA1311A DAC (SOIC8)
-      DS1233     : Dallas DS1233 master reset IC (SOIC4)
-      DS1302     : Dallas DS1302 real time clock IC (DIP8)
-      VRENDERZERO: MESGraphics VRenderZERO (all-in-one main CPU/graphics/sound, QFP240)
-      SW1        : Push button reset switch
-      SW2        : Push button service switch
-      SW3        : Push button test switch
-      TDA1519    : Philips TDA1519 dual 6W stereo power amplifier (SIP9)
-      VOL        : Master volume potentiometer
-      3.6V_BATT  : 3.6 Volt NiCad battery 65mAh (for RTC)
-      TD62003    : Toshiba TD62003 PNP 50V 0.5A quad darlington switch, for driving coin meters (DIP16)
-      CN1        : PCI-type slot for extension riser board (for game cart connection at 90 degrees to the main PCB)
-      CN2        : IDC 34-way flat cable connector (purpose unknown)
-      VSync      : 60Hz
-
-
-Game cart PCB
--------------
-Cart sticker: 'THE CRYSTAL OF KINGS      BCSV0000'
-PCB printing: Brezza Soft MAGIC EYES AMG0111B
-|------------------------------|
-|                              |
-|PIC16xxx?                     |
-|           U8   U7   U6   U5  |
-|3.57945Mhz                    |
-|                              |
-|                              |
-|                              |
-|                              |
-|74HC138                       |
-|           U4   U3   U2   U1  |
-|                              |
-|                              |
-|                              |
-|-|                          |-|
-  |--------------------------|
-
-Notes:
-      The cart PCB is single sided and contains only...
-      1x 3.579545MHz crystal
-      1x 74HC138 logic chip
-      1x 18 pin unknown chip (DIP18, surface scratched but it's probably a PIC16xxx, labelled 'dgSMART-PR3 MAGIC EYES')
-      3x Intel E28F128J3A 128MBit surface mounted FlashROMs (TSOP56, labelled 'BREZZASOFT BCSV0004Fxx', xx=01, 02, 03)
-         Note: there are 8 spaces total for FlashROMs. Only U1, U2 & U3 are populated in this cart.
-
-*/
+ *     CRYSTAL SYSTEM by Brezzasoft (2001)
+ *     using VRender0 System on a Chip
+ *
+ *     The VRender0 (http://www.mesdigital.com/english/Products/product_vrender0.asp) chip contains:
+ *         - CPU Core SE3208 (info at www.adc.co.kr) @ 43Mhz
+ *         - 2 DMA chans
+ *         - 4 Timers
+ *         - 32 PIO pins
+ *         - PWM output
+ *         - 32 channels wavetable synth (8bit linear, 16bit linear and 8bit ulaw sample format)
+ *         - Custom 2D video rendering device (texture mapping, alphablend, roz)
+ *
+ *     The protection is a PIC deviced labeled SMART-IC in the rom board, I'm not sure how
+ *     it exactly works, but it supplies some opcodes that have been replaced with garbage
+ *     in the main program. I don't know if it traps reads and returns the correct ones when
+ *     reading from flash, or if it's interfaced by the main program after copying the program
+ *     from flash to ram and it provides the addresses and values to patch. I patch the flash
+ *     program with the correct data
+ *
+ *     MAME driver by ElSemi
+ *
+ * The Crystal of Kings
+ * Brezza Soft Corporation (Japan), 2001
+ *
+ * This game runs on a small cartridge-based PCB known as the 'Crystal System'
+ * There are only two known games running on this system, Crystal of Kings and Evolution Soccer.
+ * The main PCB is small (approx 6" square) and contains only a few components. All of the processing
+ * work is done by the large IC in the middle of the PCB. The system looks a bit like IGS's PGM System, in
+ * that it's housed in a plastic case and has a single slot for insertion of a game cart. However this
+ * system and the game carts are approx. half the size of the PGM carts.
+ * On bootup, the screen is black and the system outputs a vertical white line on the right side of the screen.
+ * The HSync is approx 20kHz, the screen is out of sync on a standard 15kHz arcade monitor.
+ * After approx. 15-20 seconds, the screen changes to white and has some vertical stripes on it and the HSync
+ * changes to 15kHz. After a few more seconds the game boots to a white screen and a blue 'Brezza Soft' logo.
+ * Without a cart plugged in, the screen stays at the first vertical line screen.
+ *
+ * Main PCB Layout
+ *
+ * Brezza Soft MAGIC EYES AMG0110B
+ *   |----------------------------------------------------|
+ *   |TDA1519   VOL     3.6V_BATT  SW1 SW2 SW3            |
+ * |-|                                                    |
+ * |                              DS1233                  |
+ * |                                                |---| |
+ * |                                       GM76256  |   | |
+ * |        DA1133A                        |-----|  |   | |
+ * |                HY57V651620  32.768kHz |MX27L|  |   | |
+ * |                               DS1302  |1000 |  |   | |
+ * |J                  |-------------|     |-----|  |   | |
+ * |A                  |             |LED1          |   | |
+ * |M                  |             |LED2          |CN1| |
+ * |M      HY57V651620 | VRENDERZERO |              |   | |
+ * |A                  |             |              |   | |
+ * |                   |             |              |   | |
+ * |                   |-------------| HY57V651620  |   | |
+ * |                                                |   | |
+ * |              14.31818MHz                       |   | |
+ * |                              PAL               |---| |
+ * |                                    TD62003           |
+ * |-|                                                    |
+ *   | |---------------| DSW(8)                           |
+ *   |-|     CN2       |----------------------------------|
+ *     |---------------|
+ *
+ * Notes:
+ *       GM76C256   : Hyundai GM76C256 32k x8 SRAM (SOP28)
+ *       MX27L1000  : Macronix MX27L1000QC-12 128k x8 EEPROM (BIOS, PLCC32)
+ *       PAL        : Atmel ATF16V8-10PC PAL (DIP20)
+ *       HY57V651620: Hyundai HY57V651620 4M x16 SDRAM (SSOP54)
+ *       DA1311A    : Philips DA1311A DAC (SOIC8)
+ *       DS1233     : Dallas DS1233 master reset IC (SOIC4)
+ *       DS1302     : Dallas DS1302 real time clock IC (DIP8)
+ *       VRENDERZERO: MESGraphics VRenderZERO (all-in-one main CPU/graphics/sound, QFP240)
+ *       SW1        : Push button reset switch
+ *       SW2        : Push button service switch
+ *       SW3        : Push button test switch
+ *       TDA1519    : Philips TDA1519 dual 6W stereo power amplifier (SIP9)
+ *       VOL        : Master volume potentiometer
+ *       3.6V_BATT  : 3.6 Volt NiCad battery 65mAh (for RTC)
+ *       TD62003    : Toshiba TD62003 PNP 50V 0.5A quad darlington switch, for driving coin meters (DIP16)
+ *       CN1        : PCI-type slot for extension riser board (for game cart connection at 90 degrees to the main PCB)
+ *       CN2        : IDC 34-way flat cable connector (purpose unknown)
+ *       VSync      : 60Hz
+ *
+ * Game cart PCB
+ * Cart sticker: 'THE CRYSTAL OF KINGS      BCSV0000'
+ * PCB printing: Brezza Soft MAGIC EYES AMG0111B
+ * |------------------------------|
+ * |                              |
+ * |PIC16xxx?                     |
+ * |           U8   U7   U6   U5  |
+ * |3.57945Mhz                    |
+ * |                              |
+ * |                              |
+ * |                              |
+ * |                              |
+ * |74HC138                       |
+ * |           U4   U3   U2   U1  |
+ * |                              |
+ * |                              |
+ * |                              |
+ * |-|                          |-|
+ *   |--------------------------|
+ *
+ * Notes:
+ *       The cart PCB is single sided and contains only...
+ *       1x 3.579545MHz crystal
+ *       1x 74HC138 logic chip
+ *       1x 18 pin unknown chip (DIP18, surface scratched but it's probably a PIC16xxx, labelled 'dgSMART-PR3 MAGIC EYES')
+ *       3x Intel E28F128J3A 128MBit surface mounted FlashROMs (TSOP56, labelled 'BREZZASOFT BCSV0004Fxx', xx=01, 02, 03)
+ *          Note: there are 8 spaces total for FlashROMs. Only U1, U2 & U3 are populated in this cart.
+ */
 
 #include "driver.h"
 #include "cpu/se3208/se3208.h"
@@ -189,7 +185,7 @@ static READ32_HANDLER(Input_r)
 	else if(offset==2)
 	{
 		UINT8 Port4=readinputport(4);
-		if(!(Port4&0x10) && ((OldPort4^Port4)&0x10))	//coin buttons trigger IRQs
+		if(!(Port4&0x10) && ((OldPort4^Port4)&0x10))	/* coin buttons trigger IRQs */
 			IntReq(12);
 		if(!(Port4&0x20) && ((OldPort4^Port4)&0x20))
 			IntReq(19);
@@ -226,7 +222,7 @@ static int icallback(int line)
 			break;
 		}
 	}
-	return 0;		//This should never happen
+	return 0;		/* This should never happen */
 }
 
 static WRITE32_HANDLER(Banksw_w)
@@ -247,7 +243,7 @@ static void Timer0cb(int param)
 
 static WRITE32_HANDLER(Timer0_w)
 {
-	if(((data^Timer0ctrl)&1) && (data&1))	//Timer activate
+	if(((data^Timer0ctrl)&1) && (data&1))	/* Timer activate */
 	{
 		double PD=(data>>8)&0xff;
 		double TCV=program_read_dword_32le(0x01801404);
@@ -275,7 +271,7 @@ static void Timer1cb(int param)
 
 static WRITE32_HANDLER(Timer1_w)
 {
-	if(((data^Timer1ctrl)&1) && (data&1))	//Timer activate
+	if(((data^Timer1ctrl)&1) && (data&1))	/* Timer activate */
 	{
 		double PD=(data>>8)&0xff;
 		double TCV=program_read_dword_32le(0x0180140C);
@@ -304,7 +300,7 @@ static void Timer2cb(int param)
 
 static WRITE32_HANDLER(Timer2_w)
 {
-	if(((data^Timer2ctrl)&1) && (data&1))	//Timer activate
+	if(((data^Timer2ctrl)&1) && (data&1))	/* Timer activate */
 	{
 		double PD=(data>>8)&0xff;
 		double TCV=program_read_dword_32le(0x01801414);
@@ -332,7 +328,7 @@ static void Timer3cb(int param)
 
 static WRITE32_HANDLER(Timer3_w)
 {
-	if(((data^Timer3ctrl)&1) && (data&1))	//Timer activate
+	if(((data^Timer3ctrl)&1) && (data&1))	/* Timer activate */
 	{
 		double PD=(data>>8)&0xff;
 		double TCV=program_read_dword_32le(0x0180141C);
@@ -366,7 +362,7 @@ static READ32_HANDLER(FlashCmd_r)
 	if((FlashCmd&0xff)==0x90)
 	{
 		if(Bank < memory_region_length(REGION_USER1)/0x1000000)
-            return 0x00180089;	//Intel 128MBit
+            return 0x00180089;	/* Intel 128MBit */
 		else
 			return 0xffffffff;
 	}
@@ -408,7 +404,7 @@ static READ32_HANDLER(DMA0_r)
 
 static WRITE32_HANDLER(DMA0_w)
 {
-	if(((data^DMA0ctrl)&(1<<10)) && (data&(1<<10)))	//DMAOn
+	if(((data^DMA0ctrl)&(1<<10)) && (data&(1<<10)))	/* DMAOn */
 	{
 		UINT32 CTR=data;
 		UINT32 SRC=program_read_dword_32le(0x01800804);
@@ -416,7 +412,7 @@ static WRITE32_HANDLER(DMA0_w)
 		UINT32 CNT=program_read_dword_32le(0x0180080C);
 		int i;
 
-		if(CTR&0x2)	//32 bits
+		if(CTR&0x2)	/* 32 bits */
 		{
 			for(i=0;i<CNT;++i)
 			{
@@ -424,7 +420,7 @@ static WRITE32_HANDLER(DMA0_w)
 				program_write_dword_32le(DST+i*4,v);
 			}
 		}
-		else if(CTR&0x1)	//16 bits
+		else if(CTR&0x1)	/* 16 bits */
 		{
 			for(i=0;i<CNT;++i)
 			{
@@ -432,7 +428,7 @@ static WRITE32_HANDLER(DMA0_w)
 				program_write_word_32le(DST+i*2,v);
 			}
 		}
-		else	//8 bits
+		else	/* 8 bits */
 		{
 			for(i=0;i<CNT;++i)
 			{
@@ -454,7 +450,7 @@ static READ32_HANDLER(DMA1_r)
 
 static WRITE32_HANDLER(DMA1_w)
 {
-	if(((data^DMA1ctrl)&(1<<10)) && (data&(1<<10)))	//DMAOn
+	if(((data^DMA1ctrl)&(1<<10)) && (data&(1<<10)))	/* DMAOn */
 	{
 		UINT32 CTR=data;
 		UINT32 SRC=program_read_dword_32le(0x01800814);
@@ -462,7 +458,7 @@ static WRITE32_HANDLER(DMA1_w)
 		UINT32 CNT=program_read_dword_32le(0x0180081C);
 		int i;
 
-		if(CTR&0x2)	//32 bits
+		if(CTR&0x2)	/* 32 bits */
 		{
 			for(i=0;i<CNT;++i)
 			{
@@ -470,7 +466,7 @@ static WRITE32_HANDLER(DMA1_w)
 				program_write_dword_32le(DST+i*4,v);
 			}
 		}
-		else if(CTR&0x1)	//16 bits
+		else if(CTR&0x1)	/* 16 bits */
 		{
 			for(i=0;i<CNT;++i)
 			{
@@ -478,7 +474,7 @@ static WRITE32_HANDLER(DMA1_w)
 				program_write_word_32le(DST+i*2,v);
 			}
 		}
-		else	//8 bits
+		else	/* 8 bits */
 		{
 			for(i=0;i<CNT;++i)
 			{
@@ -530,27 +526,29 @@ ADDRESS_MAP_END
 
 static void PatchReset(void)
 {
-	//The test menu reset routine seems buggy
-	//it reads the reset vector from 0x02000000 but it should be
-	//read from 0x00000000. At 0x2000000 there is the bios signature
-	//"LOADED VER....", so it jumps to "LOAD" in hex (0x44414F4C)
-	//I'll add some code there that makes the game stay in a loop
-	//reading the flip register so the idle skip works
+	/*
+	 * The test menu reset routine seems buggy
+	 * it reads the reset vector from 0x02000000 but it should be
+	 * read from 0x00000000. At 0x2000000 there is the bios signature
+	 * "LOADED VER....", so it jumps to "LOAD" in hex (0x44414F4C)
+	 * I'll add some code there that makes the game stay in a loop
+	 * reading the flip register so the idle skip works
+	 */
 
 /*
-Loop1:
-    LDI 1,%R2
-    LDI     0x30000a6,%R1
-    STS %R2,(%R1,0x0)
-
-loop:
-    LDI 0x30000a6,%R1
-    LDSU    (%R1,0x0),%R2
-    CMP     %R2,0x0000
-    JNZ loop
-
-    JMP Loop1
-*/
+ * Loop1:
+ *     LDI 1,%R2
+ *     LDI     0x30000a6,%R1
+ *     STS %R2,(%R1,0x0)
+ *
+ * loop:
+ *     LDI 0x30000a6,%R1
+ *     LDSU    (%R1,0x0),%R2
+ *     CMP     %R2,0x0000
+ *     JNZ loop
+ *
+ *     JMP Loop1
+ */
 
 #if 1
 	static const UINT32 Patch[] =
@@ -623,7 +621,7 @@ static VIDEO_START(crystal)
 
 static void plot_pixel_rgb(mame_bitmap *bitmap, int x, int y , int color)
 {
-	//565 to 555
+	/* 565 to 555 */
 	color=(color&0x1f)|((color>>1)&0x7fe0);
 	if (Machine->color_depth == 32)
 	{
@@ -735,7 +733,7 @@ VIDEO_EOF(crystal)
 
 static INTERRUPT_GEN(crystal_interrupt)
 {
-	IntReq(24);		//VRender0 VBlank
+	IntReq(24);		/* VRender0 VBlank */
 }
 
 INPUT_PORTS_START(crystal)
@@ -921,35 +919,35 @@ static MACHINE_DRIVER_START( crystal_640 )
 MACHINE_DRIVER_END
 
 ROM_START( crysbios )
-	ROM_REGION( 0x20000, REGION_CPU1, 0 ) // bios
+	ROM_REGION( 0x20000, REGION_CPU1, 0 ) /* bios */
 	ROM_LOAD("mx27l1000.u14",  0x000000, 0x020000, CRC(BEFF39A9) SHA1(b6f6dda58d9c82273f9422c1bd623411e58982cb) )
 	ROM_REGION32_LE( 0x1000000, REGION_USER1, ROMREGION_ERASEFF )
 	ROM_REGION( 0x1000000, REGION_USER2, ROMREGION_ERASEFF )
 ROM_END
 
 ROM_START( crysking )
-	ROM_REGION( 0x20000, REGION_CPU1, 0 ) // bios
+	ROM_REGION( 0x20000, REGION_CPU1, 0 ) /* bios */
 	ROM_LOAD("mx27l1000.u14",  0x000000, 0x020000, CRC(BEFF39A9) SHA1(b6f6dda58d9c82273f9422c1bd623411e58982cb))
 
-	ROM_REGION32_LE( 0x3000000, REGION_USER1, 0 ) // Flash
+	ROM_REGION32_LE( 0x3000000, REGION_USER1, 0 ) /* Flash */
 	ROM_LOAD("bcsv0004f01.u1",  0x0000000, 0x1000000, CRC(8FEFF120) SHA1(2ea42fa893bff845b5b855e2556789f8354e9066) )
 	ROM_LOAD("bcsv0004f02.u2",  0x1000000, 0x1000000, CRC(0E799845) SHA1(419674ce043cb1efb18303f4cb7fdbbae642ee39) )
 	ROM_LOAD("bcsv0004f03.u3",  0x2000000, 0x1000000, CRC(659E2D17) SHA1(342c98f3f695ef4dea8b533612451c4d2fb58809) )
 
-	ROM_REGION( 0x1000000, REGION_USER2,	0)	//Unmapped flash
+	ROM_REGION( 0x1000000, REGION_USER2,	0)	/* Unmapped flash */
 	ROM_FILL(0,0x1000000,0xff)
 ROM_END
 
 ROM_START( evosocc )
-	ROM_REGION( 0x20000, REGION_CPU1, 0 ) // bios
+	ROM_REGION( 0x20000, REGION_CPU1, 0 ) /* bios */
 	ROM_LOAD("mx27l1000.u14",  0x000000, 0x020000, CRC(BEFF39A9) SHA1(b6f6dda58d9c82273f9422c1bd623411e58982cb))
 
-	ROM_REGION32_LE( 0x3000000, REGION_USER1, 0 ) // Flash
+	ROM_REGION32_LE( 0x3000000, REGION_USER1, 0 ) /* Flash */
 	ROM_LOAD("bcsv0001u01",  0x0000000, 0x1000000, CRC(2581A0EA) SHA1(ee483ac60a3ed00a21cb515974cec4af19916a7d) )
 	ROM_LOAD("bcsv0001u02",  0x1000000, 0x1000000, CRC(47EF1794) SHA1(f573706c17d1342b9b7aed9b40b8b648f0bf58db) )
 	ROM_LOAD("bcsv0001u03",  0x2000000, 0x1000000, CRC(F396A2EC) SHA1(f305eb10856fb5d4c229a6b09d6a2fb21b24ce66) )
 
-	ROM_REGION( 0x1000000, REGION_USER2,	0)	//Unmapped flash
+	ROM_REGION( 0x1000000, REGION_USER2,	0)	/* Unmapped flash */
 	ROM_FILL(0,0x1000000,0xff)
 ROM_END
 
@@ -982,7 +980,7 @@ DRIVER_INIT(crysking)
 {
 	UINT16 *Rom=(UINT16*) memory_region(REGION_USER1);
 
-	//patch the data feed by the protection
+	/* patch the data feed by the protection */
 
 	Rom[WORD_XOR_LE(0x7bb6/2)]=0xDF01;
 	Rom[WORD_XOR_LE(0x7bb8/2)]=0x9C00;
@@ -993,8 +991,8 @@ DRIVER_INIT(crysking)
 	Rom[WORD_XOR_LE(0x8096/2)]=0x90FC;
 	Rom[WORD_XOR_LE(0x8098/2)]=0x9001;
 
-	Rom[WORD_XOR_LE(0x8a52/2)]=0x4000;	//NOP
-	Rom[WORD_XOR_LE(0x8a54/2)]=0x403c;	//NOP
+	Rom[WORD_XOR_LE(0x8a52/2)]=0x4000;	/* NOP */
+	Rom[WORD_XOR_LE(0x8a54/2)]=0x403c;	/* NOP */
 }
 
 DRIVER_INIT(evosocc)
@@ -1002,17 +1000,17 @@ DRIVER_INIT(evosocc)
 	UINT16 *Rom=(UINT16*) memory_region(REGION_USER1);
 	Rom+=0x1000000*2/2;
 
-	Rom[WORD_XOR_LE(0x97388E/2)]=0x90FC;	//PUSH R2..R7
-	Rom[WORD_XOR_LE(0x973890/2)]=0x9001;	//PUSH R0
+	Rom[WORD_XOR_LE(0x97388E/2)]=0x90FC;	/* PUSH R2..R7 */
+	Rom[WORD_XOR_LE(0x973890/2)]=0x9001;	/* PUSH R0 */
 
-	Rom[WORD_XOR_LE(0x971058/2)]=0x907C;	//PUSH R2..R6
-	Rom[WORD_XOR_LE(0x971060/2)]=0x9001; //PUSH R0
+	Rom[WORD_XOR_LE(0x971058/2)]=0x907C;	/* PUSH R2..R6 */
+	Rom[WORD_XOR_LE(0x971060/2)]=0x9001; /* PUSH R0 */
 
-	Rom[WORD_XOR_LE(0x978036/2)]=0x900C;	//PUSH R2-R3
-	Rom[WORD_XOR_LE(0x978038/2)]=0x8303;	//LD    (%SP,0xC),R3
+	Rom[WORD_XOR_LE(0x978036/2)]=0x900C;	/* PUSH R2-R3 */
+	Rom[WORD_XOR_LE(0x978038/2)]=0x8303;	/* LD    (%SP,0xC),R3 */
 
-	Rom[WORD_XOR_LE(0x974ED0/2)]=0x90FC;	//PUSH R7-R6-R5-R4-R3-R2
-	Rom[WORD_XOR_LE(0x974ED2/2)]=0x9001;	//PUSH R0
+	Rom[WORD_XOR_LE(0x974ED0/2)]=0x90FC;	/* PUSH R7-R6-R5-R4-R3-R2 */
+	Rom[WORD_XOR_LE(0x974ED2/2)]=0x9001;	/* PUSH R0 */
 }
 
 DRIVER_INIT(topbladv)

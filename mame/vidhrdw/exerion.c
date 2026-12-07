@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Jaleco Exerion
-
-***************************************************************************/
+/*
+ * Jaleco Exerion
+ */
 
 #include "driver.h"
 #include "exerion.h"
 
-//#define DEBUG_SPRITES
+/* #define DEBUG_SPRITES */
 
 #define BACKGROUND_X_START		32
 #define BACKGROUND_X_START_FLIP	72
@@ -37,23 +35,20 @@ static int last_scanline_update;
 static UINT8 *background_mixer;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( exerion )
 {
 	int i;
@@ -104,12 +99,6 @@ PALETTE_INIT( exerion )
 
 
 
-/*************************************
- *
- *  Video system startup
- *
- *************************************/
-
 VIDEO_START( exerion )
 {
 	UINT16 *dst;
@@ -132,21 +121,21 @@ VIDEO_START( exerion )
 	background_gfx[2] = background_gfx[1] + 256 * 256;
 	background_gfx[3] = background_gfx[2] + 256 * 256;
 
-	/*---------------------------------
-     * Decode the background graphics
-     *
-     * We decode the 4 background layers separately, but shuffle the bits so that
-     * we can OR all four layers together. Each layer has 2 bits per pixel. Each
-     * layer is decoded into the following bit patterns:
-     *
-     *  000a 0000 00AA
-     *  00b0 0000 BB00
-     *  0c00 00CC 0000
-     *  d000 DD00 0000
-     *
-     * Where AA,BB,CC,DD are the 2bpp data for the pixel,and a,b,c,d are the OR
-     * of these two bits together.
-     */
+	/*
+	 * Decode the background graphics
+	 *
+	 * We decode the 4 background layers separately, but shuffle the bits so that
+	 * we can OR all four layers together. Each layer has 2 bits per pixel. Each
+	 * layer is decoded into the following bit patterns:
+	 *
+	 *  000a 0000 00AA
+	 *  00b0 0000 BB00
+	 *  0c00 00CC 0000
+	 *  d000 DD00 0000
+	 *
+	 * Where AA,BB,CC,DD are the 2bpp data for the pixel,and a,b,c,d are the OR
+	 * of these two bits together.
+	 */
 	for (i = 0; i < 4; i++)
 	{
 		src = memory_region(REGION_GFX3) + i * 0x2000;
@@ -184,12 +173,6 @@ VIDEO_START( exerion )
 }
 
 
-
-/*************************************
- *
- *  Video register I/O
- *
- *************************************/
 
 WRITE8_HANDLER( exerion_videoreg_w )
 {
@@ -246,12 +229,6 @@ READ8_HANDLER( exerion_video_timing_r )
 	return result;
 }
 
-
-/*************************************
- *
- *  Background rendering
- *
- *************************************/
 
 static void draw_background(mame_bitmap *bitmap, const rectangle *cliprect)
 {
@@ -363,12 +340,6 @@ static void draw_background(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 }
 
-
-/*************************************
- *
- *  Core refresh routine
- *
- *************************************/
 
 VIDEO_UPDATE( exerion )
 {

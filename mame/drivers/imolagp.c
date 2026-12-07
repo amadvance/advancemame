@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/***************************************************************************
-
-  IMOLA GP by RB Bologna (Alberici?)
-
-  Hardware: two Z80s, AY-3-8910 and Intel 8255.
-
-***************************************************************************/
+/*
+ * IMOLA GP by RB Bologna (Alberici?)
+ *
+ * Hardware: two Z80s, AY-3-8910 and Intel 8255.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"

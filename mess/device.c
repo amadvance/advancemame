@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-	device.c
-
-	Definitions and manipulations for device structures
-
-***************************************************************************/
+/*
+ * Definitions and manipulations for device structures
+ */
 
 #include <assert.h>
 
@@ -15,12 +11,6 @@
 #include "driver.h"
 
 
-/*************************************
- *
- *	Names and shortnames
- *
- *************************************/
-
 struct Devices
 {
 	iodevice_t type;
@@ -28,8 +18,10 @@ struct Devices
 	const char *shortname;
 };
 
-/* The List of Devices, with Associated Names - Be careful to ensure that   *
- * this list matches the ENUM from device.h, so searches can use IO_COUNT	*/
+/*
+ * The List of Devices, with Associated Names - Be careful to ensure that   *
+ * this list matches the ENUM from device.h, so searches can use IO_COUNT
+ */
 static const struct Devices device_info_array[] =
 {
 	{ IO_CARTSLOT,	"cartridge",	"cart" }, /*  0 */
@@ -122,12 +114,6 @@ const char *device_briefinstancename(const device_class *devclass, int id)
 }
 
 
-
-/*************************************
- *
- *	Device structure construction and destruction
- *
- *************************************/
 
 static const char *default_device_name(const struct IODevice *dev, int id,
 	char *buf, size_t bufsize)
@@ -297,12 +283,6 @@ error:
 
 
 
-/*************************************
- *
- *	Device lookup
- *
- *************************************/
-
 const struct IODevice *device_find_tag(const struct IODevice *devices, const char *tag)
 {
 	int i;
@@ -325,7 +305,9 @@ int device_count_tag(const struct IODevice *devices, const char *tag)
 
 
 
-/* this function is deprecated */
+/**
+ * This function is deprecated
+ */
 const struct IODevice *device_find(const struct IODevice *devices, iodevice_t type)
 {
 	int i;
@@ -339,7 +321,9 @@ const struct IODevice *device_find(const struct IODevice *devices, iodevice_t ty
 
 
 
-/* this function is deprecated */
+/**
+ * This function is deprecated
+ */
 int device_count(iodevice_t type)
 {
 	const struct IODevice *dev;
@@ -348,12 +332,6 @@ int device_count(iodevice_t type)
 }
 
 
-
-/*************************************
- *
- *	Diagnostics
- *
- *************************************/
 
 int device_valididtychecks(void)
 {

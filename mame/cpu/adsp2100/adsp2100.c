@@ -1,78 +1,69 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-        ADSP2100.c
-        Core implementation for the portable Analog ADSP-2100 emulator.
-        Written by Aaron Giles
-
-****************************************************************************
-
-    For ADSP-2101, ADSP-2111
-    ------------------------
-
-        MMAP = 0                                        MMAP = 1
-
-        Automatic boot loading                          No auto boot loading
-
-        Program Space:                                  Program Space:
-            0000-07ff = 2k Internal RAM (booted)            0000-37ff = 14k External access
-            0800-3fff = 14k External access                 3800-3fff = 2k Internal RAM
-
-        Data Space:                                     Data Space:
-            0000-03ff = 1k External DWAIT0                  0000-03ff = 1k External DWAIT0
-            0400-07ff = 1k External DWAIT1                  0400-07ff = 1k External DWAIT1
-            0800-2fff = 10k External DWAIT2                 0800-2fff = 10k External DWAIT2
-            3000-33ff = 1k External DWAIT3                  3000-33ff = 1k External DWAIT3
-            3400-37ff = 1k External DWAIT4                  3400-37ff = 1k External DWAIT4
-            3800-3bff = 1k Internal RAM                     3800-3bff = 1k Internal RAM
-            3c00-3fff = 1k Internal Control regs            3c00-3fff = 1k Internal Control regs
-
-
-    For ADSP-2105, ADSP-2115, ADSP-2104
-    -----------------------------------
-
-        MMAP = 0                                        MMAP = 1
-
-        Automatic boot loading                          No auto boot loading
-
-        Program Space:                                  Program Space:
-            0000-03ff = 1k Internal RAM (booted)            0000-37ff = 14k External access
-            0400-07ff = 1k Reserved                         3800-3bff = 1k Internal RAM
-            0800-3fff = 14k External access                 3c00-3fff = 1k Reserved
-
-        Data Space:                                     Data Space:
-            0000-03ff = 1k External DWAIT0                  0000-03ff = 1k External DWAIT0
-            0400-07ff = 1k External DWAIT1                  0400-07ff = 1k External DWAIT1
-            0800-2fff = 10k External DWAIT2                 0800-2fff = 10k External DWAIT2
-            3000-33ff = 1k External DWAIT3                  3000-33ff = 1k External DWAIT3
-            3400-37ff = 1k External DWAIT4                  3400-37ff = 1k External DWAIT4
-            3800-39ff = 512 Internal RAM                    3800-39ff = 512 Internal RAM
-            3a00-3bff = 512 Reserved                        3a00-3bff = 512 Reserved
-            3c00-3fff = 1k Internal Control regs            3c00-3fff = 1k Internal Control regs
-
-
-    For ADSP-2181
-    -------------
-
-        MMAP = 0                                        MMAP = 1
-
-        Program Space:                                  Program Space:
-            0000-1fff = 8k Internal RAM                     0000-1fff = 8k External access
-            2000-3fff = 8k Internal RAM or Overlay          2000-3fff = 8k Internal
-
-        Data Space:                                     Data Space:
-            0000-1fff = 8k Internal RAM or Overlay          0000-1fff = 8k Internal RAM or Overlay
-            2000-3fdf = 8k-32 Internal RAM                  2000-3fdf = 8k-32 Internal RAM
-            3fe0-3fff = 32 Internal Control regs            3fe0-3fff = 32 Internal Control regs
-
-        I/O Space:                                      I/O Space:
-            0000-01ff = 512 External IOWAIT0                0000-01ff = 512 External IOWAIT0
-            0200-03ff = 512 External IOWAIT1                0200-03ff = 512 External IOWAIT1
-            0400-05ff = 512 External IOWAIT2                0400-05ff = 512 External IOWAIT2
-            0600-07ff = 512 External IOWAIT3                0600-07ff = 512 External IOWAIT3
-
-***************************************************************************/
+/*
+ *     ADSP2100.c
+ *     Core implementation for the portable Analog ADSP-2100 emulator.
+ *     Written by Aaron Giles
+ *
+ * For ADSP-2101, ADSP-2111
+ *
+ *     MMAP = 0                                        MMAP = 1
+ *
+ *     Automatic boot loading                          No auto boot loading
+ *
+ *     Program Space:                                  Program Space:
+ *         0000-07ff = 2k Internal RAM (booted)            0000-37ff = 14k External access
+ *         0800-3fff = 14k External access                 3800-3fff = 2k Internal RAM
+ *
+ *     Data Space:                                     Data Space:
+ *         0000-03ff = 1k External DWAIT0                  0000-03ff = 1k External DWAIT0
+ *         0400-07ff = 1k External DWAIT1                  0400-07ff = 1k External DWAIT1
+ *         0800-2fff = 10k External DWAIT2                 0800-2fff = 10k External DWAIT2
+ *         3000-33ff = 1k External DWAIT3                  3000-33ff = 1k External DWAIT3
+ *         3400-37ff = 1k External DWAIT4                  3400-37ff = 1k External DWAIT4
+ *         3800-3bff = 1k Internal RAM                     3800-3bff = 1k Internal RAM
+ *         3c00-3fff = 1k Internal Control regs            3c00-3fff = 1k Internal Control regs
+ *
+ * For ADSP-2105, ADSP-2115, ADSP-2104
+ *
+ *     MMAP = 0                                        MMAP = 1
+ *
+ *     Automatic boot loading                          No auto boot loading
+ *
+ *     Program Space:                                  Program Space:
+ *         0000-03ff = 1k Internal RAM (booted)            0000-37ff = 14k External access
+ *         0400-07ff = 1k Reserved                         3800-3bff = 1k Internal RAM
+ *         0800-3fff = 14k External access                 3c00-3fff = 1k Reserved
+ *
+ *     Data Space:                                     Data Space:
+ *         0000-03ff = 1k External DWAIT0                  0000-03ff = 1k External DWAIT0
+ *         0400-07ff = 1k External DWAIT1                  0400-07ff = 1k External DWAIT1
+ *         0800-2fff = 10k External DWAIT2                 0800-2fff = 10k External DWAIT2
+ *         3000-33ff = 1k External DWAIT3                  3000-33ff = 1k External DWAIT3
+ *         3400-37ff = 1k External DWAIT4                  3400-37ff = 1k External DWAIT4
+ *         3800-39ff = 512 Internal RAM                    3800-39ff = 512 Internal RAM
+ *         3a00-3bff = 512 Reserved                        3a00-3bff = 512 Reserved
+ *         3c00-3fff = 1k Internal Control regs            3c00-3fff = 1k Internal Control regs
+ *
+ * For ADSP-2181
+ *
+ *     MMAP = 0                                        MMAP = 1
+ *
+ *     Program Space:                                  Program Space:
+ *         0000-1fff = 8k Internal RAM                     0000-1fff = 8k External access
+ *         2000-3fff = 8k Internal RAM or Overlay          2000-3fff = 8k Internal
+ *
+ *     Data Space:                                     Data Space:
+ *         0000-1fff = 8k Internal RAM or Overlay          0000-1fff = 8k Internal RAM or Overlay
+ *         2000-3fdf = 8k-32 Internal RAM                  2000-3fdf = 8k-32 Internal RAM
+ *         3fe0-3fff = 32 Internal Control regs            3fe0-3fff = 32 Internal Control regs
+ *
+ *     I/O Space:                                      I/O Space:
+ *         0000-01ff = 512 External IOWAIT0                0000-01ff = 512 External IOWAIT0
+ *         0200-03ff = 512 External IOWAIT1                0200-03ff = 512 External IOWAIT1
+ *         0400-05ff = 512 External IOWAIT2                0400-05ff = 512 External IOWAIT2
+ *         0600-07ff = 512 External IOWAIT3                0600-07ff = 512 External IOWAIT3
+ */
 
 #include <stddef.h>
 #include "debugger.h"
@@ -84,10 +75,6 @@
 #define ADSP2100_JIT_SUPPORTED SLJIT_MAME_SUPPORTED
 #endif
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #define TRACK_HOTSPOTS		0
 
@@ -106,10 +93,6 @@
 #define CHIP_TYPE_ADSP2181	5
 
 
-
-/***************************************************************************
-    STRUCTURES & TYPEDEFS
-***************************************************************************/
 
 /* 16-bit registers that can be loaded signed or unsigned */
 typedef union
@@ -238,16 +221,8 @@ typedef struct
 
 
 
-/***************************************************************************
-    PUBLIC GLOBAL VARIABLES
-***************************************************************************/
-
 static int	adsp2100_icount;
 
-
-/***************************************************************************
-    PRIVATE GLOBAL VARIABLES
-***************************************************************************/
 
 static adsp2100_Regs adsp2100;
 
@@ -264,17 +239,9 @@ static UINT32 pcbucket[0x4000];
 #endif
 
 
-/***************************************************************************
-    PRIVATE FUNCTION PROTOTYPES
-***************************************************************************/
-
 static int create_tables(void);
 static void check_irqs(void);
 
-
-/***************************************************************************
-    MEMORY ACCESSORS
-***************************************************************************/
 
 /* exact skip of one-instruction NOP delay loops: off unless a driver enables it */
 static int adsp2100_nop_loop_skip;
@@ -287,7 +254,9 @@ void adsp2100_set_nop_loop_skip(int enable)
 /* data memory words the recompiler reaches through a direct pointer (RAM), or NULL */
 static UINT16 **adsp_dm_rptr, **adsp_dm_wptr;
 
-/* 'fast' is a constant: bit 0 set in the recompiler's copies */
+/**
+ * 'fast' is a constant: bit 0 set in the recompiler's copies
+ */
 INLINE UINT32 RWORD_DATA_F(UINT32 addr, int fast)
 {
 	if (fast & 1)
@@ -331,8 +300,10 @@ INLINE UINT32 RWORD_PGM(UINT32 addr)
 	return program_read_dword_32le(addr << 2);
 }
 
-/* program memory changed: the recompiler drops its translations (all of
-   them, or those over one word written by an instruction) */
+/*
+ * program memory changed: the recompiler drops its translations (all of
+ * them, or those over one word written by an instruction)
+ */
 static int adsp2100_pgm_dirty;
 static void **adsp_jit_code;
 static void adsp_jit_pgm_write(UINT32 addr, UINT32 data);
@@ -349,10 +320,6 @@ INLINE void WWORD_PGM(UINT32 addr, UINT32 data)
 
 #define CHANGEPC() change_pc(adsp2100.pc << 2)
 
-
-/***************************************************************************
-    OTHER INLINES
-***************************************************************************/
 
 #if (HAS_ADSP2100)
 INLINE void set_core_2100(void)
@@ -409,17 +376,9 @@ INLINE void set_core_2181(void)
 #endif
 
 
-/***************************************************************************
-    IMPORT CORE UTILITIES
-***************************************************************************/
-
 #include "2100ops.c"
 
 
-
-/***************************************************************************
-    IRQ HANDLING
-***************************************************************************/
 
 INLINE int adsp2100_generate_irq(int which)
 {
@@ -626,10 +585,6 @@ static void set_irq_line(int irqline, int state)
 
 
 
-/***************************************************************************
-    CONTEXT SWITCHING
-***************************************************************************/
-
 static void adsp2100_get_context(void *dst)
 {
 	/* copy the context */
@@ -655,10 +610,6 @@ static void adsp2100_set_context(void *src)
 }
 
 
-
-/***************************************************************************
-    INITIALIZATION AND SHUTDOWN
-***************************************************************************/
 
 static void adsp2100_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
@@ -959,12 +910,10 @@ static void adsp2100_exit(void)
 
 
 
-/***************************************************************************
-    CORE EXECUTION LOOP
-***************************************************************************/
-
-/* advance the PC past the instruction 'op' just fetched at adsp2100.pc,
-   handling the end of a DO loop there */
+/**
+ * Advance the PC past the instruction 'op' just fetched at adsp2100.pc,
+ * handling the end of a DO loop there
+ */
 INLINE void adsp2100_advance(UINT32 op)
 {
 	/* advance to the next instruction */
@@ -1750,7 +1699,9 @@ INLINE void adsp2100_execute_op(UINT32 op, UINT32 opclass, int fast)
 
 #include "adsp2100jit.c"
 
-/* execute instructions on this CPU until icount expires */
+/**
+ * Execute instructions on this CPU until icount expires
+ */
 static int adsp2100_execute(int cycles)
 {
 	/* reset the core */
@@ -1801,10 +1752,6 @@ static int adsp2100_execute(int cycles)
 
 
 
-/***************************************************************************
-    DEBUGGER DEFINITIONS
-***************************************************************************/
-
 static UINT8 adsp21xx_reg_layout[] =
 {
 	ADSP2100_PC,		ADSP2100_AX0,	ADSP2100_MX0,	-1,
@@ -1850,15 +1797,11 @@ static offs_t adsp2100_dasm(char *buffer, offs_t pc)
 }
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void adsp21xx_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_PC:
 		case CPUINFO_INT_REGISTER + ADSP2100_PC:		adsp2100.pc = info->i;					break;
 
@@ -1962,15 +1905,11 @@ static void adsp21xx_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void adsp21xx_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(adsp2100);				break;
 		case CPUINFO_INT_INPUT_LINES:					/* set per CPU */						break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -2100,7 +2039,7 @@ static void adsp21xx_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + ADSP2100_FL1:		info->i = adsp2100.fl1;					break;
 		case CPUINFO_INT_REGISTER + ADSP2100_FL2:		info->i = adsp2100.fl2;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						/* set per CPU */						break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = adsp2100_get_context; break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = adsp2100_set_context; break;
@@ -2114,7 +2053,7 @@ static void adsp21xx_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = adsp21xx_reg_layout;			break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = adsp21xx_win_layout;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							/* set per CPU */						break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "ADSP21xx"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "2.0"); break;
@@ -2234,15 +2173,12 @@ static void adsp21xx_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_ADSP2100)
-/**************************************************************************
- * ADSP2100 section
- **************************************************************************/
 
 static void adsp2100_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + ADSP2100_IRQ0:	set_irq_line(ADSP2100_IRQ0, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2100_IRQ1:	set_irq_line(ADSP2100_IRQ1, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2100_IRQ2:	set_irq_line(ADSP2100_IRQ2, info->i);		break;
@@ -2258,18 +2194,18 @@ void adsp2100_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_LINES:					info->i = 4;							break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2100_IRQ0:	info->i = adsp2100.irq_state[ADSP2100_IRQ0]; break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2100_IRQ1:	info->i = adsp2100.irq_state[ADSP2100_IRQ1]; break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2100_IRQ2:	info->i = adsp2100.irq_state[ADSP2100_IRQ2]; break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2100_IRQ3:	info->i = adsp2100.irq_state[ADSP2100_IRQ3]; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = adsp2100_set_info;		break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = adsp2100_set_context; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "ADSP2100"); break;
 
 		default:
@@ -2281,9 +2217,6 @@ void adsp2100_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_ADSP2101)
-/**************************************************************************
- * ADSP2101 section
- **************************************************************************/
 
 static void adsp2101_reset(void)
 {
@@ -2311,7 +2244,7 @@ static void adsp2101_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + ADSP2101_IRQ0:	set_irq_line(ADSP2101_IRQ0, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2101_IRQ1:	set_irq_line(ADSP2101_IRQ1, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2101_IRQ2:	set_irq_line(ADSP2101_IRQ2, info->i);	break;
@@ -2319,7 +2252,7 @@ static void adsp2101_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_INPUT_STATE + ADSP2101_SPORT0_TX:set_irq_line(ADSP2101_SPORT0_TX, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2101_TIMER:	set_irq_line(ADSP2101_TIMER, info->i);	break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_ADSP2100_RX_HANDLER:			adsp2100.sport_rx_callback = (RX_CALLBACK)info->f;	break;
 		case CPUINFO_PTR_ADSP2100_TX_HANDLER:			adsp2100.sport_tx_callback = (TX_CALLBACK)info->f;	break;
 		case CPUINFO_PTR_ADSP2100_TIMER_HANDLER:		adsp2100.timer_callback = (TIMER_CALLBACK)info->f;	break;
@@ -2334,7 +2267,7 @@ void adsp2101_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_LINES:					info->i = 5;							break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2101_IRQ0:	info->i = adsp2100.irq_state[ADSP2101_IRQ0]; break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2101_IRQ1:	info->i = adsp2100.irq_state[ADSP2101_IRQ1]; break;
@@ -2343,7 +2276,7 @@ void adsp2101_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_INPUT_STATE + ADSP2101_SPORT0_TX:info->i = adsp2100.irq_state[ADSP2101_SPORT0_TX]; break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2101_TIMER:	info->i = adsp2100.irq_state[ADSP2101_TIMER]; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = adsp2101_set_info;		break;
 		case CPUINFO_PTR_RESET:							info->reset = adsp2101_reset;			break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = adsp2101_set_context; break;
@@ -2352,7 +2285,7 @@ void adsp2101_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_ADSP2100_TX_HANDLER:			info->f = (genf *)adsp2100.sport_tx_callback;	break;
 		case CPUINFO_PTR_ADSP2100_TIMER_HANDLER:		info->f = (genf *)adsp2100.timer_callback;		break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "ADSP2101"); break;
 
 		default:
@@ -2364,9 +2297,6 @@ void adsp2101_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_ADSP2104)
-/**************************************************************************
- * ADSP2104 section
- **************************************************************************/
 
 static void adsp2104_reset(void)
 {
@@ -2407,7 +2337,7 @@ static void adsp2104_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + ADSP2104_IRQ0:	set_irq_line(ADSP2104_IRQ0, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2104_IRQ1:	set_irq_line(ADSP2104_IRQ1, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2104_IRQ2:	set_irq_line(ADSP2104_IRQ2, info->i);	break;
@@ -2415,7 +2345,7 @@ static void adsp2104_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_INPUT_STATE + ADSP2104_SPORT0_TX:set_irq_line(ADSP2104_SPORT0_TX, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2104_TIMER:	set_irq_line(ADSP2104_TIMER, info->i);	break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_ADSP2100_RX_HANDLER:			adsp2100.sport_rx_callback = (RX_CALLBACK)info->f;	break;
 		case CPUINFO_PTR_ADSP2100_TX_HANDLER:			adsp2100.sport_tx_callback = (TX_CALLBACK)info->f;	break;
 		case CPUINFO_PTR_ADSP2100_TIMER_HANDLER:		adsp2100.timer_callback = (TIMER_CALLBACK)info->f;	break;
@@ -2430,7 +2360,7 @@ void adsp2104_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_LINES:					info->i = 5;							break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2104_IRQ0:	info->i = adsp2100.irq_state[ADSP2104_IRQ0]; break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2104_IRQ1:	info->i = adsp2100.irq_state[ADSP2104_IRQ1]; break;
@@ -2439,7 +2369,7 @@ void adsp2104_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_INPUT_STATE + ADSP2104_SPORT0_TX:info->i = adsp2100.irq_state[ADSP2104_SPORT0_TX]; break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2104_TIMER:	info->i = adsp2100.irq_state[ADSP2104_TIMER]; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = adsp2104_set_info;		break;
 		case CPUINFO_PTR_RESET:							info->reset = adsp2104_reset;			break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = adsp2104_set_context; break;
@@ -2448,7 +2378,7 @@ void adsp2104_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_ADSP2100_TX_HANDLER:			info->f = (genf *)adsp2100.sport_tx_callback;	break;
 		case CPUINFO_PTR_ADSP2100_TIMER_HANDLER:		info->f = (genf *)adsp2100.timer_callback;		break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "ADSP2104"); break;
 
 		default:
@@ -2460,9 +2390,6 @@ void adsp2104_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_ADSP2105)
-/**************************************************************************
- * ADSP2105 section
- **************************************************************************/
 
 static void adsp2105_reset(void)
 {
@@ -2495,13 +2422,13 @@ static void adsp2105_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + ADSP2105_IRQ0:	set_irq_line(ADSP2105_IRQ0, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2105_IRQ1:	set_irq_line(ADSP2105_IRQ1, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2105_IRQ2:	set_irq_line(ADSP2105_IRQ2, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2105_TIMER:	set_irq_line(ADSP2105_TIMER, info->i);	break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_ADSP2100_RX_HANDLER:			adsp2100.sport_rx_callback = (RX_CALLBACK)info->f;	break;
 		case CPUINFO_PTR_ADSP2100_TX_HANDLER:			adsp2100.sport_tx_callback = (TX_CALLBACK)info->f;	break;
 		case CPUINFO_PTR_ADSP2100_TIMER_HANDLER:		adsp2100.timer_callback = (TIMER_CALLBACK)info->f;	break;
@@ -2516,14 +2443,14 @@ void adsp2105_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_LINES:					info->i = 6;							break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2105_IRQ0:	info->i = adsp2100.irq_state[ADSP2105_IRQ0]; break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2105_IRQ1:	info->i = adsp2100.irq_state[ADSP2105_IRQ1]; break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2105_IRQ2:	info->i = adsp2100.irq_state[ADSP2105_IRQ2]; break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2105_TIMER:	info->i = adsp2100.irq_state[ADSP2105_TIMER]; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = adsp2105_set_info;		break;
 		case CPUINFO_PTR_RESET:							info->reset = adsp2105_reset;			break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = adsp2105_set_context; break;
@@ -2532,7 +2459,7 @@ void adsp2105_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_ADSP2100_TX_HANDLER:			info->f = (genf *)adsp2100.sport_tx_callback;	break;
 		case CPUINFO_PTR_ADSP2100_TIMER_HANDLER:		info->f = (genf *)adsp2100.timer_callback;		break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "ADSP2105"); break;
 
 		default:
@@ -2544,9 +2471,6 @@ void adsp2105_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_ADSP2115)
-/**************************************************************************
- * ADSP2115 section
- **************************************************************************/
 
 static void adsp2115_reset(void)
 {
@@ -2579,7 +2503,7 @@ static void adsp2115_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + ADSP2115_IRQ0:	set_irq_line(ADSP2115_IRQ0, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2115_IRQ1:	set_irq_line(ADSP2115_IRQ1, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2115_IRQ2:	set_irq_line(ADSP2115_IRQ2, info->i);	break;
@@ -2587,7 +2511,7 @@ static void adsp2115_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_INPUT_STATE + ADSP2115_SPORT0_TX:set_irq_line(ADSP2115_SPORT0_TX, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2115_TIMER:	set_irq_line(ADSP2115_TIMER, info->i);	break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_ADSP2100_RX_HANDLER:			adsp2100.sport_rx_callback = (RX_CALLBACK)info->f;	break;
 		case CPUINFO_PTR_ADSP2100_TX_HANDLER:			adsp2100.sport_tx_callback = (TX_CALLBACK)info->f;	break;
 		case CPUINFO_PTR_ADSP2100_TIMER_HANDLER:		adsp2100.timer_callback = (TIMER_CALLBACK)info->f;	break;
@@ -2602,7 +2526,7 @@ void adsp2115_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_LINES:					info->i = 4;							break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2115_IRQ0:	info->i = adsp2100.irq_state[ADSP2115_IRQ0]; break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2115_IRQ1:	info->i = adsp2100.irq_state[ADSP2115_IRQ1]; break;
@@ -2611,7 +2535,7 @@ void adsp2115_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_INPUT_STATE + ADSP2115_SPORT0_TX:info->i = adsp2100.irq_state[ADSP2115_SPORT0_TX]; break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2115_TIMER:	info->i = adsp2100.irq_state[ADSP2115_TIMER]; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = adsp2115_set_info;		break;
 		case CPUINFO_PTR_RESET:							info->reset = adsp2115_reset;			break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = adsp2115_set_context; break;
@@ -2620,7 +2544,7 @@ void adsp2115_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_ADSP2100_TX_HANDLER:			info->f = (genf *)adsp2100.sport_tx_callback;	break;
 		case CPUINFO_PTR_ADSP2100_TIMER_HANDLER:		info->f = (genf *)adsp2100.timer_callback;		break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "ADSP2115"); break;
 
 		default:
@@ -2632,9 +2556,6 @@ void adsp2115_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_ADSP2181)
-/**************************************************************************
- * ADSP2181 section
- **************************************************************************/
 
 static void adsp2181_reset(void)
 {
@@ -2671,7 +2592,7 @@ static void adsp2181_set_info(UINT32 state, union cpuinfo *info)
 	{
 		case CPUINFO_PTR_ADSP2100_DMOVLAY_HANDLER: adsp2100.dmovlay_callback = (void (*)(int))info->f; break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2181_BDMA: set_irq_line(ADSP2181_BDMA, info->i); break;
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + ADSP2181_IRQ0:	set_irq_line(ADSP2181_IRQ0, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2181_IRQ1:	set_irq_line(ADSP2181_IRQ1, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2181_IRQ2:	set_irq_line(ADSP2181_IRQ2, info->i);	break;
@@ -2682,7 +2603,7 @@ static void adsp2181_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_INPUT_STATE + ADSP2181_IRQL1:	set_irq_line(ADSP2181_IRQL1, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2181_IRQL2:	set_irq_line(ADSP2181_IRQL2, info->i);	break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_ADSP2100_RX_HANDLER:			adsp2100.sport_rx_callback = (RX_CALLBACK)info->f;	break;
 		case CPUINFO_PTR_ADSP2100_TX_HANDLER:			adsp2100.sport_tx_callback = (TX_CALLBACK)info->f;	break;
 		case CPUINFO_PTR_ADSP2100_TIMER_HANDLER:		adsp2100.timer_callback = (TIMER_CALLBACK)info->f;	break;
@@ -2697,7 +2618,7 @@ void adsp2181_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_LINES:					info->i = 10;							break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2181_IRQ0:	info->i = adsp2100.irq_state[ADSP2181_IRQ0]; break;
 		case CPUINFO_INT_INPUT_STATE + ADSP2181_IRQ1:	info->i = adsp2100.irq_state[ADSP2181_IRQ1]; break;
@@ -2713,7 +2634,7 @@ void adsp2181_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = 11;					break;
 		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO: 		info->i = -1;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = adsp2181_set_info;		break;
 		case CPUINFO_PTR_RESET:							info->reset = adsp2181_reset;			break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = adsp2181_set_context; break;
@@ -2722,7 +2643,7 @@ void adsp2181_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_ADSP2100_TX_HANDLER:			info->f = (genf *)adsp2100.sport_tx_callback;	break;
 		case CPUINFO_PTR_ADSP2100_TIMER_HANDLER:		info->f = (genf *)adsp2100.timer_callback;		break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "ADSP2181"); break;
 
 		default:

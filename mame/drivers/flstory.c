@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-The FairyLand Story
-
-  added Victorious Nine by BUT
-
-TODO:
-- game behaves VERY strangely in attract mode. Wait until the demo game will
-  be shown. Insert a coin - game screen will be replaced with "start screen"
-  but you can still see demo sprites and hear the in-game sounds.
-- TA7630 emulation needs filter support (bass sounds from MSM5232 should be about 2 times louder)
-
-***************************************************************************/
+/*
+ * The FairyLand Story
+ *
+ *   added Victorious Nine by BUT
+ *
+ * TODO:
+ * - game behaves VERY strangely in attract mode. Wait until the demo game will
+ *   be shown. Insert a coin - game screen will be replaced with "start screen"
+ *   but you can still see demo sprites and hear the in-game sounds.
+ * - TA7630 emulation needs filter support (bass sounds from MSM5232 should be about 2 times louder)
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -139,7 +137,7 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd002, 0xd002) AM_WRITE(MWA8_NOP)	/* coin lock out? */
 	AM_RANGE(0xd400, 0xd400) AM_WRITE(sound_command_w)
 	AM_RANGE(0xd403, 0xd403) AM_WRITE(MWA8_NOP)	/* unknown */
-//  AM_RANGE(0xda00, 0xda00) AM_WRITE(MWA8_RAM)
+/* AM_RANGE(0xda00, 0xda00) AM_WRITE(MWA8_RAM) */
 	AM_RANGE(0xdc00, 0xdc9f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xdca0, 0xdcbf) AM_WRITE(flstory_scrlram_w) AM_BASE(&flstory_scrlram)
 	AM_RANGE(0xdcc0, 0xdcff) AM_WRITE(MWA8_RAM) /* unknown */
@@ -148,11 +146,12 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xe7ff) AM_WRITE(MWA8_RAM)	/* work RAM */
 ADDRESS_MAP_END
 
-/* Using Fairyland Story MCU hookup for Rumba Lumba and
-Onna Sansirou - Typhoon Gal, 95% of Taito 68705 MCU's 
-all use the same address values so it's highly likely 
-to be correct anyhow.
-*/
+/*
+ * Using Fairyland Story MCU hookup for Rumba Lumba and
+ * Onna Sansirou - Typhoon Gal, 95% of Taito 68705 MCU's
+ * all use the same address values so it's highly likely
+ * to be correct anyhow.
+ */
 
 static ADDRESS_MAP_START( onna34ro_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_READ(MRA8_ROM)
@@ -183,7 +182,7 @@ static ADDRESS_MAP_START( onna34ro_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd002, 0xd002) AM_WRITE(MWA8_NOP)	/* coin lock out? */
 	AM_RANGE(0xd400, 0xd400) AM_WRITE(sound_command_w)
 	AM_RANGE(0xd403, 0xd403) AM_WRITE(MWA8_NOP)	/* unknown */
-//	AM_RANGE(0xda00, 0xda00) AM_WRITE(MWA8_RAM)
+/* AM_RANGE(0xda00, 0xda00) AM_WRITE(MWA8_RAM) */
 	AM_RANGE(0xdc00, 0xdc9f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xdca0, 0xdcbf) AM_WRITE(flstory_scrlram_w) AM_BASE(&flstory_scrlram)
 	AM_RANGE(0xdcc0, 0xdcff) AM_WRITE(MWA8_RAM) /* unknown */
@@ -219,7 +218,7 @@ static ADDRESS_MAP_START( onna34ra_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd002, 0xd002) AM_WRITE(MWA8_NOP)	/* coin lock out? */
 	AM_RANGE(0xd400, 0xd400) AM_WRITE(sound_command_w)
 	AM_RANGE(0xd403, 0xd403) AM_WRITE(MWA8_NOP)	/* unknown */
-//	AM_RANGE(0xda00, 0xda00) AM_WRITE(MWA8_RAM)
+/* AM_RANGE(0xda00, 0xda00) AM_WRITE(MWA8_RAM) */
 	AM_RANGE(0xdc00, 0xdc9f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xdca0, 0xdcbf) AM_WRITE(flstory_scrlram_w) AM_BASE(&flstory_scrlram)
 	AM_RANGE(0xdcc0, 0xdcff) AM_WRITE(MWA8_RAM) /* unknown */
@@ -263,7 +262,7 @@ static ADDRESS_MAP_START( victnine_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd001, 0xd001) AM_WRITE(MWA8_NOP)	/* watchdog? */
 	AM_RANGE(0xd002, 0xd002) AM_WRITE(MWA8_NOP)	/* coin lock out? */
 	AM_RANGE(0xd400, 0xd400) AM_WRITE(sound_command_w)
-//  AM_RANGE(0xda00, 0xda00) AM_WRITE(MWA8_RAM)
+/* AM_RANGE(0xda00, 0xda00) AM_WRITE(MWA8_RAM) */
 	AM_RANGE(0xdc00, 0xdc9f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xdca0, 0xdcbf) AM_WRITE(flstory_scrlram_w) AM_BASE(&flstory_scrlram)
 	AM_RANGE(0xdce0, 0xdce0) AM_WRITE(victnine_gfxctrl_w)
@@ -276,11 +275,9 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( rumba_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xc000, 0xc7ff) AM_READ(MRA8_RAM)
-//	AM_RANGE(0xc800, 0xcfff) AM_READ(MRA8_RAM) /* unknown */
 	AM_RANGE(0xd000, 0xd000) AM_READ(flstory_mcu_r)
 	AM_RANGE(0xd400, 0xd400) AM_READ(from_snd_r)
 	AM_RANGE(0xd401, 0xd401) AM_READ(snd_flag_r)
-//	AM_RANGE(0xd403, 0xd403) AM_READ(MRA8_NOP) /* unknown */
 	AM_RANGE(0xd800, 0xd800) AM_READ(input_port_0_r)
 	AM_RANGE(0xd801, 0xd801) AM_READ(input_port_1_r)
 	AM_RANGE(0xd802, 0xd802) AM_READ(input_port_2_r)
@@ -297,13 +294,12 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( rumba_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xc000, 0xc7ff) AM_WRITE(flstory_videoram_w) AM_BASE(&videoram) AM_SIZE(&videoram_size)
-//	AM_RANGE(0xc800, 0xcfff) AM_WRITE(MWA8_RAM)
+/* AM_RANGE(0xc800, 0xcfff) AM_WRITE(MWA8_RAM) */
 	AM_RANGE(0xd000, 0xd000) AM_WRITE(flstory_mcu_w)
 	AM_RANGE(0xd001, 0xd001) AM_WRITE(MWA8_NOP)	/* watchdog? */
-//	AM_RANGE(0xd002, 0xd002) AM_WRITE(MWA8_NOP)	/* coin lock out? */
 	AM_RANGE(0xd400, 0xd400) AM_WRITE(sound_command_w)
 	AM_RANGE(0xd403, 0xd403) AM_WRITE(MWA8_NOP)	/* unknown */
-//	AM_RANGE(0xda00, 0xda00) AM_WRITE(MWA8_RAM)
+/* AM_RANGE(0xda00, 0xda00) AM_WRITE(MWA8_RAM) */
 	AM_RANGE(0xdc00, 0xdc9f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xdca0, 0xdcbf) AM_WRITE(flstory_scrlram_w) AM_BASE(&flstory_scrlram)
 	AM_RANGE(0xdd00, 0xdeff) AM_WRITE(flstory_palette_w)
@@ -339,9 +335,9 @@ static MACHINE_RESET( ta7630 )
 	}
 
 /*
-  channels 0-2 AY#0
-  channels 3,4 MSM5232 group1,group2
-*/
+ * channels 0-2 AY#0
+ * channels 3,4 MSM5232 group1,group2
+ */
 }
 
 static UINT8 snd_ctrl0=0;
@@ -417,13 +413,14 @@ ADDRESS_MAP_END
 
 
 
-/* When "Debug Mode" Dip Switch is ON, keep IPT_SERVICE1 ('9') pressed to freeze the game.
-   Once the game is frozen, you can press IPT_START1 ('5') to advance 1 frame, or IPT_START2
-   ('6') to advance 6 frames.
-
-   When "Continue" Dip Switch is ON, you can only continue in a 1 player game AND when level
-   (0xe781) is between 8 and 98 (included).
-*/
+/*
+ * When "Debug Mode" Dip Switch is ON, keep IPT_SERVICE1 ('9') pressed to freeze the game.
+ * Once the game is frozen, you can press IPT_START1 ('5') to advance 1 frame, or IPT_START2
+ * ('6') to advance 6 frames.
+ *
+ * When "Continue" Dip Switch is ON, you can only continue in a 1 player game AND when level
+ * (0xe781) is between 8 and 98 (included).
+ */
 
 INPUT_PORTS_START( flstory )
 	PORT_START_TAG("DSW0")      /*D800*/
@@ -440,7 +437,7 @@ INPUT_PORTS_START( flstory )
 	PORT_DIPSETTING(    0x10, "4" )
 	PORT_DIPSETTING(    0x18, "5" )
 	PORT_DIPSETTING(    0x00, "Infinite (Cheat)")
-	PORT_DIPNAME( 0x20, 0x20, "Debug Mode" )			// Check code at 0x0679
+	PORT_DIPNAME( 0x20, 0x20, "Debug Mode" )			/* Check code at 0x0679 */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Flip_Screen ) )
@@ -494,9 +491,9 @@ INPUT_PORTS_START( flstory )
 	PORT_DIPNAME( 0x10, 0x10, "Attract Animation" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, "Leave Off")		// Check code at 0x7859
-	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )		// (must be OFF or the game will
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )			// hang after the game is over !)
+	PORT_DIPNAME( 0x20, 0x20, "Leave Off")		/* Check code at 0x7859 */
+	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )		/* (must be OFF or the game will */
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )			/* hang after the game is over !) */
 	PORT_BIT(    0x40, 0x40, IPT_DIPSWITCH_NAME ) PORT_NAME("Invulnerability (Cheat)")
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -723,8 +720,8 @@ INPUT_PORTS_START( victnine )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("IN1")      /* D804: P1 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 )	// A
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 )	// C
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 )	/* A */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 )	/* C */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY
@@ -733,8 +730,8 @@ INPUT_PORTS_START( victnine )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("IN2")      /* D805: 1P a/b/c/d BUTTONS */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SPECIAL )	// mcu is ready to receive data from main cpu
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SPECIAL )	// mcu has sent data to the main cpu
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SPECIAL )	/* mcu is ready to receive data from main cpu */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SPECIAL )	/* mcu has sent data to the main cpu */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON4 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 )
@@ -743,8 +740,8 @@ INPUT_PORTS_START( victnine )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("IN3")      /* D806: P2 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_COCKTAIL	// A
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_COCKTAIL	// C
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_COCKTAIL	/* A */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_COCKTAIL	/* C */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_COCKTAIL
@@ -1087,8 +1084,7 @@ static MACHINE_DRIVER_START( victnine )
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,2)	/* IRQ generated by ??? */
 						/* NMI generated by the main CPU */
-//  MDRV_CPU_ADD(M68705,4000000/2)  /* ??? */
-//  MDRV_CPU_PROGRAM_MAP(m68705_readmem,m68705_writemem)
+/* MDRV_CPU_PROGRAM_MAP(m68705_readmem,m68705_writemem) */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -1168,12 +1164,6 @@ static MACHINE_DRIVER_START( rumba )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.20)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( flstory )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for the first CPU */
@@ -1321,7 +1311,7 @@ ROM_START( rumba )
 
 	ROM_REGION( 0x8000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_INVERT )
 	ROM_LOAD( "a23_07.bin",   0x02000, 0x2000, CRC(c98fbea6) SHA1(edd1e0b2551f726018ca6e0b2cf629046a482711) )
-	ROM_LOAD( "a23_06.bin",   0x00000, 0x2000, CRC(bf1e3a7f) SHA1(1258be10739cee6e6a8b2ce4d39f89bff1ea7f16) ) // should be a good read
+	ROM_LOAD( "a23_06.bin",   0x00000, 0x2000, CRC(bf1e3a7f) SHA1(1258be10739cee6e6a8b2ce4d39f89bff1ea7f16) ) /* should be a good read */
 	ROM_LOAD( "a23_05.bin",   0x06000, 0x2000, CRC(b40db231) SHA1(85204efc05e95334576807e4dab866f4f40081e6) )
 	ROM_LOAD( "a23_04.bin",   0x04000, 0x2000, CRC(1d4f001f) SHA1(c3245650e57138ed89e7de8289fe37c5d933ddca) )
 ROM_END

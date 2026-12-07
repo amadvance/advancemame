@@ -2,11 +2,7 @@
 // copyright-holders:Nicola Salmoria, Mike Coates, Frank Palazzolo, Aaron Giles
 #include "sound/custom.h"
 
-/*----------- defined in drivers/astrocde.c -----------*/
-
 void astrocade_state_save_register_main(void);
-
-/*----------- defined in machine/astrocde.c -----------*/
 
 extern UINT8 *wow_protected_ram;
 
@@ -35,8 +31,6 @@ READ8_HANDLER( gorf_timer_r );
 
 MACHINE_START( astrocde );
 MACHINE_START( profpac );
-
-/*----------- defined in vidhrdw/astrocde.c -----------*/
 
 extern UINT8 *wow_videoram;
 extern read8_handler astrocde_videoram_r;
@@ -75,14 +69,10 @@ READ8_HANDLER( wow_io_r );
 WRITE8_HANDLER( profpac_page_select_w );
 WRITE8_HANDLER( profpac_screenram_ctrl_w );
 
-/*----------- defined in sndhrdw/wow.c -----------*/
-
 extern const char *wow_sample_names[];
 
 READ8_HANDLER( wow_speech_r );
 READ8_HANDLER( wow_port_2_r );
-
-/*----------- defined in sndhrdw/gorf.c -----------*/
 
 extern const char *gorf_sample_names[];
 

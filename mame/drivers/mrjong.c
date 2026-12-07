@@ -1,48 +1,44 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/***************************************************************************
-
-Mr.Jong
-(c)1983 Kiwako (This game is distributed by Sanritsu.)
-
-Crazy Blocks
-(c)1983 Kiwako/ECI
-
-Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 2000/03/20 -
-
-Block Buster
-(c)1983 Kiwako/ECI
-
-PCB Layout
-----------
-
-
-C2-00154C
-|-----------------------------------------|
-|                    93422                |
-|                    93422                |
-|          4H  5H           PROM7J        |
-|                           PAL    DSW1(8)|
-|              PROM5G                     |
-|                           76489         |
-|                           76489         |
-|               Z80                       |
-|                                PAL      |
-|15.468MHz PAL              6116     555  |
-|                                         |
-|         6116          6A 7A 8A 9A  6116 |
-|                                         |
-|-----------------------------------------|
-
-Notes:
-          Z80 clock: 2.576MHz (= XTAL / 6)
-      XTAL measured: 15.459MHz
-             PROM5G: MB7052 = 82S129
-             PROM7J: MB7056 = 82S123
-     ROMs 4H and 5h: 2732
-ROMs 6A, 7A, 8A, 9A: 2764
-
-***************************************************************************/
+/*
+ * Mr.Jong
+ * (c)1983 Kiwako (This game is distributed by Sanritsu.)
+ *
+ * Crazy Blocks
+ * (c)1983 Kiwako/ECI
+ *
+ * Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 2000/03/20 -
+ *
+ * Block Buster
+ * (c)1983 Kiwako/ECI
+ *
+ * PCB Layout
+ *
+ * C2-00154C
+ * |-----------------------------------------|
+ * |                    93422                |
+ * |                    93422                |
+ * |          4H  5H           PROM7J        |
+ * |                           PAL    DSW1(8)|
+ * |              PROM5G                     |
+ * |                           76489         |
+ * |                           76489         |
+ * |               Z80                       |
+ * |                                PAL      |
+ * |15.468MHz PAL              6116     555  |
+ * |                                         |
+ * |         6116          6A 7A 8A 9A  6116 |
+ * |                                         |
+ * |-----------------------------------------|
+ *
+ * Notes:
+ *           Z80 clock: 2.576MHz (= XTAL / 6)
+ *       XTAL measured: 15.459MHz
+ *              PROM5G: MB7052 = 82S129
+ *              PROM7J: MB7056 = 82S123
+ *      ROMs 4H and 5h: 2732
+ * ROMs 6A, 7A, 8A, 9A: 2764
+ */
 
 #include "driver.h"
 #include "sound/sn76496.h"
@@ -87,10 +83,10 @@ static READ8_HANDLER( io_0x03_r )
 
 static ADDRESS_MAP_START( readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_READ(input_port_0_r)		// Input 1
-	AM_RANGE(0x01, 0x01) AM_READ(input_port_1_r)		// Input 2
-	AM_RANGE(0x02, 0x02) AM_READ(input_port_2_r)		// DipSw 1
-	AM_RANGE(0x03, 0x03) AM_READ(io_0x03_r)		// Unknown
+	AM_RANGE(0x00, 0x00) AM_READ(input_port_0_r)		/* Input 1 */
+	AM_RANGE(0x01, 0x01) AM_READ(input_port_1_r)		/* Input 2 */
+	AM_RANGE(0x02, 0x02) AM_READ(input_port_2_r)		/* DipSw 1 */
+	AM_RANGE(0x03, 0x03) AM_READ(io_0x03_r)		/* Unknown */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
@@ -110,7 +106,7 @@ INPUT_PORTS_START( mrjong )
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_START1 )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_START2 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )		// ????
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )		/* ???? */
 
 	PORT_START	/* IN1 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_4WAY PORT_PLAYER(1)
@@ -213,12 +209,6 @@ static MACHINE_DRIVER_START( mrjong )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( mrjong )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* code */

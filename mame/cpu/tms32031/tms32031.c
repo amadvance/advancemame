@@ -1,12 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    tms32031.c
-    Core implementation for the portable TMS32C031 emulator.
-    Written by Aaron Giles
-
-***************************************************************************/
+/*
+ * Core implementation for the portable TMS32C031 emulator.
+ * Written by Aaron Giles
+ */
 
 #include "debugger.h"
 #include "tms32031.h"
@@ -14,10 +11,6 @@
 
 #define LOG_OPCODE_USAGE	(0)
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 enum
 {
@@ -76,10 +69,6 @@ enum
 
 
 
-/***************************************************************************
-    STRUCTURES & TYPEDEFS
-***************************************************************************/
-
 union genreg
 {
 	UINT32		i32[2];
@@ -116,34 +105,18 @@ typedef struct
 
 
 
-/***************************************************************************
-    PROTOTYPES
-***************************************************************************/
-
 static void trap(int trapnum);
 static UINT32 boot_loader(UINT32 boot_rom_addr);
 
 
 
-/***************************************************************************
-    PUBLIC GLOBAL VARIABLES
-***************************************************************************/
-
 static int	tms32031_icount;
 
 
 
-/***************************************************************************
-    PRIVATE GLOBAL VARIABLES
-***************************************************************************/
-
 static tms32031_regs tms32031;
 
 
-
-/***************************************************************************
-    MEMORY ACCESSORS
-***************************************************************************/
 
 #define ROPCODE(pc)		cpu_readop32((pc) << 2)
 #define OP				tms32031.op
@@ -153,10 +126,6 @@ static tms32031_regs tms32031;
 #define UPDATEPC(addr)	change_pc((addr) << 2)
 
 
-
-/***************************************************************************
-    HELPER MACROS
-***************************************************************************/
 
 #define MANTISSA(r)			((INT32)(r)->i32[0])
 #define EXPONENT(r)			((INT8)(r)->i32[1])
@@ -236,10 +205,6 @@ static void double_to_dsp(double val, union genreg *result)
 
 
 
-/***************************************************************************
-    EXECEPTION HANDLING
-***************************************************************************/
-
 INLINE void generate_exception(int exception)
 {
 }
@@ -250,10 +215,6 @@ INLINE void invalid_instruction(UINT32 op)
 }
 
 
-
-/***************************************************************************
-    IRQ HANDLING
-***************************************************************************/
 
 static void check_irqs(void)
 {
@@ -313,10 +274,6 @@ static void set_irq_line(int irqline, int state)
 
 
 
-/***************************************************************************
-    CONTEXT SWITCHING
-***************************************************************************/
-
 static void tms32031_get_context(void *dst)
 {
 	/* copy the context */
@@ -337,10 +294,6 @@ static void tms32031_set_context(void *src)
 }
 
 
-
-/***************************************************************************
-    INITIALIZATION AND SHUTDOWN
-***************************************************************************/
 
 static void tms32031_init(int index, int clock, const void *_config, int (*irqcallback)(int))
 {
@@ -409,17 +362,9 @@ void tms32031_exit(void)
 
 
 
-/***************************************************************************
-    CORE OPCODES
-***************************************************************************/
-
 #include "32031ops.c"
 
 
-
-/***************************************************************************
-    CORE EXECUTION LOOP
-***************************************************************************/
 
 static int tms32031_execute(int cycles)
 {
@@ -473,10 +418,6 @@ static int tms32031_execute(int cycles)
 
 
 
-/***************************************************************************
-    DEBUGGER DEFINITIONS
-***************************************************************************/
-
 static UINT8 tms32031_reg_layout[] =
 {
 	TMS32031_PC,		TMS32031_SP,		-1,
@@ -511,10 +452,6 @@ static UINT8 tms32031_win_layout[] =
 
 
 
-/***************************************************************************
-    DISASSEMBLY HOOK
-***************************************************************************/
-
 static offs_t tms32031_dasm(char *buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
@@ -527,10 +464,6 @@ static offs_t tms32031_dasm(char *buffer, offs_t pc)
 }
 
 
-
-/***************************************************************************
-    BOOT LOADER
-***************************************************************************/
 
 static UINT32 boot_loader(UINT32 boot_rom_addr)
 {
@@ -599,15 +532,11 @@ static UINT32 boot_loader(UINT32 boot_rom_addr)
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void tms32031_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + TMS32031_IRQ0:	set_irq_line(TMS32031_IRQ0, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + TMS32031_IRQ1:	set_irq_line(TMS32031_IRQ1, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + TMS32031_IRQ2:	set_irq_line(TMS32031_IRQ2, info->i);	break;
@@ -663,18 +592,10 @@ static void tms32031_set_info(UINT32 state, union cpuinfo *info)
 }
 
 
-/**************************************************************************
- * Internal memory map
- **************************************************************************/
-
 static ADDRESS_MAP_START( internal, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x809800, 0x809fff) AM_RAM
 ADDRESS_MAP_END
 
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 void tms32031_get_info(UINT32 state, union cpuinfo *info)
 {
@@ -682,7 +603,7 @@ void tms32031_get_info(UINT32 state, union cpuinfo *info)
 
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(tms32031);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 11;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -758,7 +679,7 @@ void tms32031_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + TMS32031_RE:		info->i = IREG(TMR_RE);					break;
 		case CPUINFO_INT_REGISTER + TMS32031_RC:		info->i = IREG(TMR_RC);					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = tms32031_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = tms32031_get_context; break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = tms32031_set_context; break;
@@ -773,7 +694,7 @@ void tms32031_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = tms32031_win_layout;			break;
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = construct_map_internal; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "TMS32031"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Texas Instruments TMS32031"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
@@ -836,10 +757,6 @@ void tms32031_get_info(UINT32 state, union cpuinfo *info)
 	}
 }
 
-
-/**************************************************************************
- * TMS32032 get_info
- **************************************************************************/
 
 void tms32032_get_info(UINT32 state, union cpuinfo *info)
 {

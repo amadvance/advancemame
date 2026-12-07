@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Midway/Williams Audio Boards
-
-****************************************************************************/
+/*
+ * Midway/Williams Audio Boards
+ */
 
 MACHINE_DRIVER_EXTERN( williams_cvsd_sound );
 MACHINE_DRIVER_EXTERN( williams_adpcm_sound );

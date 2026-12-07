@@ -1,12 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/***************************************************************************
-
-  MOS video interface chip 6560 (and sound interface)
-  PeT mess@utanet.at
-
-  main part in vidhrdw
-***************************************************************************/
+/*
+ * MOS video interface chip 6560 (and sound interface)
+ * PeT mess@utanet.at
+ *
+ * main part in vidhrdw
+ */
 
 #include <math.h>
 
@@ -135,9 +134,6 @@ void vic6560_soundport_w (int offset, int data)
 	}
 }
 
-/************************************/
-/* Sound handler update             */
-/************************************/
 static void vic6560_update (void *param,stream_sample_t **inputs, stream_sample_t **_buffer,int length)
 {
 	int i, v;
@@ -204,10 +200,6 @@ static void vic6560_update (void *param,stream_sample_t **inputs, stream_sample_
 	}
 }
 
-/************************************/
-/* Sound handler start          */
-/************************************/
-
 void *vic6560_custom_start(int clock, const struct CustomSound_interface *config)
 {
 	int i;
@@ -215,8 +207,10 @@ void *vic6560_custom_start(int clock, const struct CustomSound_interface *config
 	channel = stream_create(0, 1, options.samplerate, 0, vic6560_update);
 
 
-	/* buffer for fastest played sample for 5 second
-	 * so we have enough data for min 5 second */
+	/*
+	 * buffer for fastest played sample for 5 second
+	 * so we have enough data for min 5 second
+	 */
 	noisesize = NOISE_FREQUENCY_MAX * NOISE_BUFFER_SIZE_SEC;
 	noise = (INT8*) auto_malloc (noisesize * sizeof (noise[0]));
 	{

@@ -1,41 +1,39 @@
 // license:BSD-3-Clause
 // copyright-holders:Mariusz Wojcieszek, David Haywood, Stephane Humbert
-/***************************************************************************
-
-3x3 Puzzle
-Ace Enterprise
-
-Typical and simple Korean hardware.....
-
-68000 @ 10MHz
-OKI M6295 @ 1MHz (4/4)
-Lattice pLSI1032 for graphics generation
-6264 SRAM x 2
-6116 SRAM x 8
-62256 SRAM x2 (main program RAM)
-DIP SW 8-position X2 (SW1 SW2)
-OSC 27MHz, 22.1184MHz, 10MHz
-XTAL 4MHz
-
-Additional ROMs with 'a' in label are probably to convert
-the game back to normal version as current set on the PCB
-has adult graphics (sets provided are 'Normal' and 'Enterprise')
-
-Notes:
- Casanova: The game code has several minor bugs / glitches such as:
-
-     * Using 1C/2C and inserting 5 coins causes graphics corruption as the
-       game places data on the screen beyond the defined character data
-       used for the numbers 0 through 9
-     * On the intro, parts of the tilemaps are not being copied correctly
-       causing bits of the charcter's hat to vanish
-     * Background colors inexplicably change in certain places between frames
-     * Dipswitch descriptions on the DIP INFO page do not match actual effects
-       of said dipswitches
-
-  These are not emulation bugs and have been verified on a real PCB
-
-***************************************************************************/
+/*
+ * 3x3 Puzzle
+ * Ace Enterprise
+ *
+ * Typical and simple Korean hardware.....
+ *
+ * 68000 @ 10MHz
+ * OKI M6295 @ 1MHz (4/4)
+ * Lattice pLSI1032 for graphics generation
+ * 6264 SRAM x 2
+ * 6116 SRAM x 8
+ * 62256 SRAM x2 (main program RAM)
+ * DIP SW 8-position X2 (SW1 SW2)
+ * OSC 27MHz, 22.1184MHz, 10MHz
+ * XTAL 4MHz
+ *
+ * Additional ROMs with 'a' in label are probably to convert
+ * the game back to normal version as current set on the PCB
+ * has adult graphics (sets provided are 'Normal' and 'Enterprise')
+ *
+ * Notes:
+ *  Casanova: The game code has several minor bugs / glitches such as:
+ *
+ *      * Using 1C/2C and inserting 5 coins causes graphics corruption as the
+ *        game places data on the screen beyond the defined character data
+ *        used for the numbers 0 through 9
+ *      * On the intro, parts of the tilemaps are not being copied correctly
+ *        causing bits of the charcter's hat to vanish
+ *      * Background colors inexplicably change in certain places between frames
+ *      * Dipswitch descriptions on the DIP INFO page do not match actual effects
+ *        of said dipswitches
+ *
+ *   These are not emulation bugs and have been verified on a real PCB
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"

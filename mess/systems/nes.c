@@ -1,16 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver,Fabio Priuli
-/***************************************************************************
-
-  nes.c
-
-  Driver file to handle emulation of the Nintendo Entertainment System (Famicom).
-
-  MESS driver by Brad Oliver (bradman@pobox.com), NES sound code by Matt Conte.
-  Based in part on the old xNes code, by Nicolas Hamel, Chuck Mason, Brad Oliver,
-  Richard Bannister and Jeff Mitchell.
-
-***************************************************************************/
+/*
+ * Driver file to handle emulation of the Nintendo Entertainment System (Famicom).
+ *
+ * MESS driver by Brad Oliver (bradman@pobox.com), NES sound code by Matt Conte.
+ * Based in part on the old xNes code, by Nicolas Hamel, Chuck Mason, Brad Oliver,
+ * Richard Bannister and Jeff Mitchell.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -219,7 +215,7 @@ INPUT_PORTS_START( famicom )
 	PORT_CATEGORY_ITEM(  0x1000, "Gamepad",			4 )
 
 	PORT_START /* IN12 - fake keys */
-//  PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON3 )
+/* PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON3 ) */
 	PORT_BIT ( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("Change Disk Side")
 INPUT_PORTS_END
 
@@ -329,15 +325,15 @@ static void nes_cartslot_getinfo(const device_class *devclass, UINT32 state, uni
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_nes_cart; break;
 		case DEVINFO_PTR_PARTIAL_HASH:					info->partialhash = nes_partialhash; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "nes"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -353,14 +349,14 @@ static void famicom_cartslot_getinfo(const device_class *devclass, UINT32 state,
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_nes_cart; break;
 		case DEVINFO_PTR_PARTIAL_HASH:					info->partialhash = nes_partialhash; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "nes"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -372,18 +368,18 @@ static void famicom_floppy_getinfo(const device_class *devclass, UINT32 state, u
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_FLOPPY; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 0; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_nes_disk; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_nes_disk; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk,fds"); break;
 	}
 }
@@ -393,13 +389,7 @@ SYSTEM_CONFIG_START(famicom)
 	CONFIG_DEVICE(famicom_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*     YEAR  NAME      PARENT    COMPAT	MACHINE   INPUT     INIT      CONFIG	COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT    COMPAT	MACHINE   INPUT     INIT      CONFIG	COMPANY   FULLNAME */
 CONS( 1983, famicom,   0,        0,		nes,      famicom,  0,	      famicom,	"Nintendo", "Famicom" , GAME_NOT_WORKING)
 CONS( 1986, famitwin,  famicom,  0,		nes,      famicom,  0,	      famicom,	"Sharp", "Famicom Twin" , GAME_NOT_WORKING)
 CONS( 1985, nes,       0,        0,		nes,      nes,      0,        nes,		"Nintendo", "Nintendo Entertainment System (NTSC)" , 0)

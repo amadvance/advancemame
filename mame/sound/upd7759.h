@@ -3,10 +3,12 @@
 #ifndef UPD7759S_H
 #define UPD7759S_H
 
-/* There are two modes for the uPD7759, selected through the !MD pin.
-   This is the mode select input.  High is stand alone, low is slave.
-   We're making the assumption that nobody switches modes through
-   software. */
+/*
+ * There are two modes for the uPD7759, selected through the !MD pin.
+ * This is the mode select input.  High is stand alone, low is slave.
+ * We're making the assumption that nobody switches modes through
+ * software.
+ */
 
 #define UPD7759_STANDARD_CLOCK		640000
 

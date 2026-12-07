@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Dark Seal (Rev 3)    (c) 1990 Data East Corporation (World version)
-    Dark Seal (Rev 1)    (c) 1990 Data East Corporation (World version)
-    Dark Seal            (c) 1990 Data East Corporation (Japanese version)
-    Gate Of Doom (Rev 4) (c) 1990 Data East Corporation (USA version)
-    Gate of Doom (Rev 1) (c) 1990 Data East Corporation (USA version)
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ * Dark Seal (Rev 3)    (c) 1990 Data East Corporation (World version)
+ * Dark Seal (Rev 1)    (c) 1990 Data East Corporation (World version)
+ * Dark Seal            (c) 1990 Data East Corporation (Japanese version)
+ * Gate Of Doom (Rev 4) (c) 1990 Data East Corporation (USA version)
+ * Gate of Doom (Rev 1) (c) 1990 Data East Corporation (USA version)
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "cpu/h6280/h6280.h"
@@ -32,8 +30,6 @@ WRITE16_HANDLER( darkseal_palette_24bit_b_w );
 extern UINT16 *darkseal_pf12_row, *darkseal_pf34_row;
 extern UINT16 *darkseal_pf1_data,*darkseal_pf2_data,*darkseal_pf3_data;
 static UINT16 *darkseal_ram;
-
-/******************************************************************************/
 
 static WRITE16_HANDLER( darkseal_control_w )
 {
@@ -67,8 +63,6 @@ static READ16_HANDLER( darkseal_control_r )
 	return ~0;
 }
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( darkseal_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x100000, 0x103fff) AM_READ(MRA16_RAM)
@@ -96,8 +90,6 @@ static ADDRESS_MAP_START( darkseal_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x262000, 0x263fff) AM_WRITE(darkseal_pf1_data_w) AM_BASE(&darkseal_pf1_data)
 	AM_RANGE(0x2a0000, 0x2a000f) AM_WRITE(darkseal_control_1_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static WRITE8_HANDLER( YM2151_w )
 {
@@ -143,8 +135,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1fec00, 0x1fec01) AM_WRITE(H6280_timer_w)
 	AM_RANGE(0x1ff400, 0x1ff403) AM_WRITE(H6280_irq_status_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( darkseal )
 	PORT_START	/* Player 1 controls */
@@ -227,8 +217,6 @@ INPUT_PORTS_START( darkseal )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,	/* 8*8 chars */
@@ -274,8 +262,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX4, 0, &seallayout2, 256, 32 },	/* Sprites 16x16 */
 	{ -1 } /* end of array */
 };
-
-/******************************************************************************/
 
 static void sound_irq(int state)
 {
@@ -330,8 +316,6 @@ static MACHINE_DRIVER_START( darkseal )
 	MDRV_SOUND_CONFIG(okim6295_interface_region_2)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.60)
 MACHINE_DRIVER_END
-
-/******************************************************************************/
 
 ROM_START( darkseal )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
@@ -491,8 +475,6 @@ ROM_START( gatedom1 )
 	ROM_LOAD( "fz-07.rom",    0x00000, 0x20000, CRC(588dd3cb) SHA1(16c4e7670a4967768ddbfd52939d4e6e42268441) )
 ROM_END
 
-/******************************************************************************/
-
 static DRIVER_INIT( darkseal )
 {
 	unsigned char *RAM = memory_region(REGION_CPU1);
@@ -502,8 +484,6 @@ static DRIVER_INIT( darkseal )
 		RAM[i]=(RAM[i] & 0xbd) | ((RAM[i] & 0x02) << 5) | ((RAM[i] & 0x40) >> 5);
 
 }
-
-/******************************************************************************/
 
 GAME( 1990, darkseal, 0,        darkseal, darkseal, darkseal, ROT0, "Data East Corporation", "Dark Seal (World revision 3)", 0 )
 GAME( 1990, darksea1, darkseal, darkseal, darkseal, darkseal, ROT0, "Data East Corporation", "Dark Seal (World revision 1)", 0 )

@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Roberto Fresca, Angelo Salese
 /*
-  Coco Loco
-  Petaco S.A. (Spain)
-  PCB 112-020: R6502AP, AY-3-8910, 20 MHz crystal.
-*/
+ * Coco Loco
+ * Petaco S.A. (Spain)
+ * PCB 112-020: R6502AP, AY-3-8910, 20 MHz crystal.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"

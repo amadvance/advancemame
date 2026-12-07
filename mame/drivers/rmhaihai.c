@@ -1,34 +1,32 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Real Mahjong Haihai                (c)1985 Alba
-Real Mahjong Haihai Jinji Idou Hen (c)1986 Alba
-Real Mahjong Haihai Seichouhen     (c)1986 Visco
-
-CPU:    Z80
-Sound:  AY-3-8910
-        M5205
-OSC:    20.000MHz
-
-driver by Nicola Salmoria
-
-TODO:
-- input handling is not well understood... it might well be handled by a
-  protection device. I think it is, because rmhaijin and rmhaisei do additional
-  checks which are obfuscated in a way that would make sense only for
-  protection (in rmhaisei the failure is more explicit, in rmhaijin it's
-  deviously delayed to a later part of the game).
-  In themj the checks are patched out, maybe it's a bootleg?
-
-- there probably is an area of NVRAM, because credits don't go away after
-  a reset.
-
-- some unknown reads and writes.
-
-- visible area uncertain.
-
-***************************************************************************/
+/*
+ * Real Mahjong Haihai                (c)1985 Alba
+ * Real Mahjong Haihai Jinji Idou Hen (c)1986 Alba
+ * Real Mahjong Haihai Seichouhen     (c)1986 Visco
+ *
+ * CPU:    Z80
+ * Sound:  AY-3-8910
+ *         M5205
+ * OSC:    20.000MHz
+ *
+ * driver by Nicola Salmoria
+ *
+ * TODO:
+ * - input handling is not well understood... it might well be handled by a
+ *   protection device. I think it is, because rmhaijin and rmhaisei do additional
+ *   checks which are obfuscated in a way that would make sense only for
+ *   protection (in rmhaisei the failure is more explicit, in rmhaijin it's
+ *   deviously delayed to a later part of the game).
+ *   In themj the checks are patched out, maybe it's a bootleg?
+ *
+ * - there probably is an area of NVRAM, because credits don't go away after
+ *   a reset.
+ *
+ * - some unknown reads and writes.
+ *
+ * - visible area uncertain.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -90,10 +88,10 @@ logerror("%04x: keyboard_r\n",activecpu_get_pc());
 	switch(activecpu_get_pc())
 	{
 		/* read keyboard */
-		case 0x0aba:	// rmhaihai, rmhaisei
-		case 0x0b2a:	// rmhaihib
-		case 0x0ab4:	// rmhaijin
-		case 0x0aea:	// themj
+		case 0x0aba:	/* rmhaihai, rmhaisei */
+		case 0x0b2a:	/* rmhaihib */
+		case 0x0ab4:	/* rmhaijin */
+		case 0x0aea:	/* themj */
 		{
 			int i;
 
@@ -101,16 +99,16 @@ logerror("%04x: keyboard_r\n",activecpu_get_pc());
 			{
 				if (readinputport(2 + i/16) & (1<<(i&15))) return i+1;
 			}
-			if (readinputport(3) & 0x8000) return 0x80;	// coin
+			if (readinputport(3) & 0x8000) return 0x80;	/* coin */
 			return 0;
 		}
-		case 0x5c7b:	// rmhaihai, rmhaisei, rmhaijin
-		case 0x5950:	// rmhaihib
-		case 0x5bf3:	// themj, but the test is NOPed out!
+		case 0x5c7b:	/* rmhaihai, rmhaisei, rmhaijin */
+		case 0x5950:	/* rmhaihib */
+		case 0x5bf3:	/* themj, but the test is NOPed out! */
 			return 0xcc;	/* keyboard_cmd = 0xcb */
 
 
-		case 0x13a:	// additional checks done by rmhaijin
+		case 0x13a:	/* additional checks done by rmhaijin */
 			if (keyboard_cmd == 0x3b) return 0xdd;
 			if (keyboard_cmd == 0x85) return 0xdc;
 			if (keyboard_cmd == 0xf2) return 0xd6;
@@ -118,8 +116,8 @@ logerror("%04x: keyboard_r\n",activecpu_get_pc());
 			if (keyboard_cmd == 0xd0) return 0x08;
 			return 0;
 
-		case 0x140:	// additional checks done by rmhaisei
-		case 0x155:	// additional checks done by themj, but they are patched out!
+		case 0x140:	/* additional checks done by rmhaisei */
+		case 0x155:	/* additional checks done by themj, but they are patched out! */
 			if (keyboard_cmd == 0x11) return 0x57;
 			if (keyboard_cmd == 0x3e) return 0xda;
 			if (keyboard_cmd == 0x48) return 0x74;
@@ -154,12 +152,12 @@ static WRITE8_HANDLER( ctrl_w )
 {
 	flip_screen_set(data & 0x01);
 
-	// (data & 0x02) is switched on and off in service mode
+	/* (data & 0x02) is switched on and off in service mode */
 
 	coin_lockout_w(0, ~data & 0x04);
 	coin_counter_w(0, data & 0x08);
 
-	// (data & 0x10) is medal in service mode
+	/* (data & 0x10) is medal in service mode */
 
 	gfxbank = (data & 0x40) >> 6;	/* rmhaisei only */
 }
@@ -202,8 +200,8 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa000, 0xa7ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0xa800, 0xafff) AM_WRITE(rmhaihai_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0xb000, 0xb7ff) AM_WRITE(rmhaihai_videoram_w) AM_BASE(&videoram)
-	AM_RANGE(0xb83c, 0xb83c) AM_WRITE(MWA8_NOP)	// ??
-	AM_RANGE(0xbc00, 0xbc00) AM_WRITE(MWA8_NOP)	// ??
+	AM_RANGE(0xb83c, 0xb83c) AM_WRITE(MWA8_NOP)	/* ?? */
+	AM_RANGE(0xbc00, 0xbc00) AM_WRITE(MWA8_NOP)	/* ?? */
 	AM_RANGE(0xc000, 0xdfff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_ROM)	/* rmhaisei only */
 ADDRESS_MAP_END
@@ -211,34 +209,34 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(samples_r)
 	AM_RANGE(0x8000, 0x8000) AM_READ(keyboard_r)
-	AM_RANGE(0x8001, 0x8001) AM_READ(MRA8_NOP)	// ??
+	AM_RANGE(0x8001, 0x8001) AM_READ(MRA8_NOP)	/* ?? */
 	AM_RANGE(0x8020, 0x8020) AM_READ(AY8910_read_port_0_r)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
-	AM_RANGE(0x8000, 0x8000) AM_WRITE(MWA8_NOP)	// ??
+	AM_RANGE(0x8000, 0x8000) AM_WRITE(MWA8_NOP)	/* ?? */
 	AM_RANGE(0x8001, 0x8001) AM_WRITE(keyboard_w)
 	AM_RANGE(0x8020, 0x8020) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x8021, 0x8021) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0x8040, 0x8040) AM_WRITE(adpcm_w)
 	AM_RANGE(0x8060, 0x8060) AM_WRITE(ctrl_w)
-	AM_RANGE(0x8080, 0x8080) AM_WRITE(MWA8_NOP)	// ??
-	AM_RANGE(0xbc04, 0xbc04) AM_WRITE(MWA8_NOP)	// ??
-	AM_RANGE(0xbc0c, 0xbc0c) AM_WRITE(MWA8_NOP)	// ??
+	AM_RANGE(0x8080, 0x8080) AM_WRITE(MWA8_NOP)	/* ?? */
+	AM_RANGE(0xbc04, 0xbc04) AM_WRITE(MWA8_NOP)	/* ?? */
+	AM_RANGE(0xbc0c, 0xbc0c) AM_WRITE(MWA8_NOP)	/* ?? */
 ADDRESS_MAP_END
 
 
 static ADDRESS_MAP_START( themj_writeport, ADDRESS_SPACE_IO, 8 )
-	AM_RANGE(0x8000, 0x8000) AM_WRITE(MWA8_NOP)	// ??
+	AM_RANGE(0x8000, 0x8000) AM_WRITE(MWA8_NOP)	/* ?? */
 	AM_RANGE(0x8001, 0x8001) AM_WRITE(keyboard_w)
 	AM_RANGE(0x8020, 0x8020) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x8021, 0x8021) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0x8040, 0x8040) AM_WRITE(adpcm_w)
 	AM_RANGE(0x8060, 0x8060) AM_WRITE(ctrl_w)
-	AM_RANGE(0x8080, 0x8080) AM_WRITE(MWA8_NOP)	// ??
+	AM_RANGE(0x8080, 0x8080) AM_WRITE(MWA8_NOP)	/* ?? */
 	AM_RANGE(0x80a0, 0x80a0) AM_WRITE(themj_rombank_w)
-	AM_RANGE(0xbc04, 0xbc04) AM_WRITE(MWA8_NOP)	// ??
-	AM_RANGE(0xbc0c, 0xbc0c) AM_WRITE(MWA8_NOP)	// ??
+	AM_RANGE(0xbc04, 0xbc04) AM_WRITE(MWA8_NOP)	/* ?? */
+	AM_RANGE(0xbc0c, 0xbc0c) AM_WRITE(MWA8_NOP)	/* ?? */
 ADDRESS_MAP_END
 
 INPUT_PORTS_START( rmhaihai )
@@ -279,7 +277,7 @@ INPUT_PORTS_START( rmhaihai )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START	// fake, handled by keyboard_r()
+	PORT_START	/* fake, handled by keyboard_r() */
 	PORT_BIT(0x0001, IP_ACTIVE_HIGH, IPT_MAHJONG_SMALL )
 	PORT_BIT(0x0002, IP_ACTIVE_HIGH, IPT_MAHJONG_DOUBLE_UP )
 	PORT_BIT(0x0004, IP_ACTIVE_HIGH, IPT_MAHJONG_BIG )
@@ -297,7 +295,7 @@ INPUT_PORTS_START( rmhaihai )
 	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_MAHJONG_H )
 
-	PORT_START	// fake, handled by keyboard_r()
+	PORT_START	/* fake, handled by keyboard_r() */
 	PORT_BIT(0x0001, IP_ACTIVE_HIGH, IPT_MAHJONG_PON )
 	PORT_BIT(0x0002, IP_ACTIVE_HIGH, IPT_MAHJONG_D )
 	PORT_BIT( 0x0004, IP_ACTIVE_HIGH, IPT_START1 )
@@ -315,7 +313,7 @@ INPUT_PORTS_START( rmhaihai )
 	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(1)
 
-	PORT_START	// fake, handled by keyboard_r()
+	PORT_START	/* fake, handled by keyboard_r() */
 	PORT_BIT(0x0001, IP_ACTIVE_HIGH, IPT_MAHJONG_SMALL )PORT_PLAYER(2)
 	PORT_BIT(0x0002, IP_ACTIVE_HIGH, IPT_MAHJONG_DOUBLE_UP )PORT_PLAYER(2)
 	PORT_BIT(0x0004, IP_ACTIVE_HIGH, IPT_MAHJONG_BIG )PORT_PLAYER(2)
@@ -334,7 +332,7 @@ INPUT_PORTS_START( rmhaihai )
 	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_MAHJONG_H )PORT_PLAYER(2)
 
 
-	PORT_START	// fake, handled by keyboard_r()
+	PORT_START	/* fake, handled by keyboard_r() */
 	PORT_BIT(0x0001, IP_ACTIVE_HIGH, IPT_MAHJONG_PON )PORT_PLAYER(2)
 	PORT_BIT(0x0002, IP_ACTIVE_HIGH, IPT_MAHJONG_D )PORT_PLAYER(2)
 	PORT_BIT( 0x0004, IP_ACTIVE_HIGH, IPT_START2 )
@@ -403,7 +401,7 @@ INPUT_PORTS_START( rmhaihib )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START	// fake, handled by keyboard_r()
+	PORT_START	/* fake, handled by keyboard_r() */
 	PORT_BIT(0x0001, IP_ACTIVE_HIGH, IPT_MAHJONG_SMALL )
 	PORT_BIT(0x0002, IP_ACTIVE_HIGH, IPT_MAHJONG_DOUBLE_UP )
 	PORT_BIT(0x0004, IP_ACTIVE_HIGH, IPT_MAHJONG_BIG )
@@ -421,7 +419,7 @@ INPUT_PORTS_START( rmhaihib )
 	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_MAHJONG_H )
 
-	PORT_START	// fake, handled by keyboard_r()
+	PORT_START	/* fake, handled by keyboard_r() */
 	PORT_BIT(0x0001, IP_ACTIVE_HIGH, IPT_MAHJONG_PON )
 	PORT_BIT(0x0002, IP_ACTIVE_HIGH, IPT_MAHJONG_D )
 	PORT_BIT( 0x0004, IP_ACTIVE_HIGH, IPT_START1 )
@@ -439,7 +437,7 @@ INPUT_PORTS_START( rmhaihib )
 	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(1)
 
-	PORT_START	// fake, handled by keyboard_r()
+	PORT_START	/* fake, handled by keyboard_r() */
 	PORT_BIT(0x0001, IP_ACTIVE_HIGH, IPT_MAHJONG_SMALL )PORT_PLAYER(2)
 	PORT_BIT(0x0002, IP_ACTIVE_HIGH, IPT_MAHJONG_DOUBLE_UP )PORT_PLAYER(2)
 	PORT_BIT(0x0004, IP_ACTIVE_HIGH, IPT_MAHJONG_BIG )PORT_PLAYER(2)
@@ -457,7 +455,7 @@ INPUT_PORTS_START( rmhaihib )
 	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_MAHJONG_H )PORT_PLAYER(2)
 
-	PORT_START	// fake, handled by keyboard_r()
+	PORT_START	/* fake, handled by keyboard_r() */
 	PORT_BIT(0x0001, IP_ACTIVE_HIGH, IPT_MAHJONG_PON )PORT_PLAYER(2)
 	PORT_BIT(0x0002, IP_ACTIVE_HIGH, IPT_MAHJONG_D )PORT_PLAYER(2)
 	PORT_BIT( 0x0004, IP_ACTIVE_HIGH, IPT_START2 )
@@ -475,12 +473,12 @@ INPUT_PORTS_START( rmhaihib )
 	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_COIN2 ) PORT_IMPULSE(1)
 
-//  PORT_START // 11
-//  PORT_BIT(    0x01, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("Pay Out") PORT_CODE(KEYCODE_3)
-//  PORT_BIT(     0x02, IP_ACTIVE_LOW, IPT_SERVICE4 ) /* RAM clear */
-//  PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
-//  PORT_BIT(     0x08, IP_ACTIVE_LOW, IPT_SERVICE2 ) /* Analyzer */
-//  PORT_BIT(     0xF0, IP_ACTIVE_LOW, IPT_UNKNOWN )
+/*
+ * PORT_START // 11
+ * PORT_BIT(    0x01, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("Pay Out") PORT_CODE(KEYCODE_3)
+ * PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
+ * PORT_BIT(     0xF0, IP_ACTIVE_LOW, IPT_UNKNOWN )
+ */
 INPUT_PORTS_END
 
 
@@ -585,12 +583,6 @@ static MACHINE_DRIVER_START( themj )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( rmhaihai )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

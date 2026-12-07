@@ -1,41 +1,40 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/******************************************************************************
- *  Microtan 65
+/*
+ * Microtan 65
  *
- *  system driver
+ * system driver
  *
- *  Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
+ * Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
  *
- *  Thanks go to Geoff Macdonald <mail@geoff.org.uk>
- *  for his site http:://www.geo255.redhotant.com
- *  and to Fabrice Frances <frances@ensica.fr>
- *  for his site http://www.ifrance.com/oric/microtan.html
+ * Thanks go to Geoff Macdonald <mail@geoff.org.uk>
+ * for his site http:://www.geo255.redhotant.com
+ * and to Fabrice Frances <frances@ensica.fr>
+ * for his site http://www.ifrance.com/oric/microtan.html
  *
- *  Microtan65 memory map
+ * Microtan65 memory map
  *
- *  range     short     description
- *  0000-01FF SYSRAM    system ram
- *                      0000-003f variables
- *                      0040-00ff basic
- *                      0100-01ff stack
- *  0200-03ff VIDEORAM  display
- *  0400-afff RAM       main memory
- *  bc00-bc01 AY8912-0  sound chip #0
- *  bc02-bc03 AY8912-1  sound chip #1
- *  bc04      SPACEINV  space invasion sound (?)
- *  bfc0-bfcf VIA6522-0 VIA 6522 #0
- *  bfd0-bfd3 SIO       serial i/o
- *  bfe0-bfef VIA6522-1 VIA 6522 #0
- *  bff0      GFX_KBD   R: chunky graphics on W: reset KBD interrupt
- *  bff1      NMI       W: start delayed NMI
- *  bff2      HEX       W: hex. keypad column
- *  bff3      KBD_GFX   R: ASCII KBD / hex. keypad row W: chunky graphics off
- *  c000-e7ff BASIC     BASIC Interpreter ROM
- *  f000-f7ff XBUG      XBUG ROM
- *  f800-ffff TANBUG    TANBUG ROM
- *
- *****************************************************************************/
+ * range     short     description
+ * 0000-01FF SYSRAM    system ram
+ *                     0000-003f variables
+ *                     0040-00ff basic
+ *                     0100-01ff stack
+ * 0200-03ff VIDEORAM  display
+ * 0400-afff RAM       main memory
+ * bc00-bc01 AY8912-0  sound chip #0
+ * bc02-bc03 AY8912-1  sound chip #1
+ * bc04      SPACEINV  space invasion sound (?)
+ * bfc0-bfcf VIA6522-0 VIA 6522 #0
+ * bfd0-bfd3 SIO       serial i/o
+ * bfe0-bfef VIA6522-1 VIA 6522 #0
+ * bff0      GFX_KBD   R: chunky graphics on W: reset KBD interrupt
+ * bff1      NMI       W: start delayed NMI
+ * bff2      HEX       W: hex. keypad column
+ * bff3      KBD_GFX   R: ASCII KBD / hex. keypad row W: chunky graphics off
+ * c000-e7ff BASIC     BASIC Interpreter ROM
+ * f000-f7ff XBUG      XBUG ROM
+ * f800-ffff TANBUG    TANBUG ROM
+ */
 
 #include "includes/microtan.h"
 #include "devices/cassette.h"
@@ -56,14 +55,14 @@ static ADDRESS_MAP_START( microtan_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 INPUT_PORTS_START( microtan )
-    PORT_START // DIP switches
+    PORT_START /* DIP switches */
     PORT_DIPNAME( 0x03, 0x00, "Memory size" )
     PORT_DIPSETTING(	0x00, "1K" )
     PORT_DIPSETTING(	0x01, "1K + 7K TANEX" )
     PORT_DIPSETTING(	0x02, "1K + 7K TANEX + 40K TANRAM" )
     PORT_BIT( 0xfe, 0xfe, IPT_UNUSED )
 
-    PORT_START // KEY ROW 0
+    PORT_START /* KEY ROW 0 */
     PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("ESC") PORT_CODE(KEYCODE_ESC)
     PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("1 !") PORT_CODE(KEYCODE_1)
     PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("2 \"") PORT_CODE(KEYCODE_2)
@@ -73,7 +72,7 @@ INPUT_PORTS_START( microtan )
     PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("6 &") PORT_CODE(KEYCODE_6)
     PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("7 '") PORT_CODE(KEYCODE_7)
 
-    PORT_START // KEY ROW 1
+    PORT_START /* KEY ROW 1 */
     PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("8 *") PORT_CODE(KEYCODE_8)
     PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("9 (") PORT_CODE(KEYCODE_9)
     PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("0 )") PORT_CODE(KEYCODE_0)
@@ -83,7 +82,7 @@ INPUT_PORTS_START( microtan )
     PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("BACK SPACE") PORT_CODE(KEYCODE_BACKSPACE)
     PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("TAB") PORT_CODE(KEYCODE_TAB)
 
-    PORT_START // KEY ROW 2
+    PORT_START /* KEY ROW 2 */
     PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("q Q") PORT_CODE(KEYCODE_Q)
     PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("w W") PORT_CODE(KEYCODE_W)
     PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("e E") PORT_CODE(KEYCODE_E)
@@ -93,7 +92,7 @@ INPUT_PORTS_START( microtan )
     PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("u U") PORT_CODE(KEYCODE_U)
     PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("i I") PORT_CODE(KEYCODE_I)
 
-    PORT_START // KEY ROW 3
+    PORT_START /* KEY ROW 3 */
     PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("o O") PORT_CODE(KEYCODE_O)
     PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("p P") PORT_CODE(KEYCODE_P)
     PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("[ {") PORT_CODE(KEYCODE_OPENBRACE)
@@ -103,7 +102,7 @@ INPUT_PORTS_START( microtan )
     PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("CTRL") PORT_CODE(KEYCODE_LCONTROL)
     PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_KEYBOARD ) PORT_NAME("CAPS LOCK") PORT_CODE(KEYCODE_CAPSLOCK) PORT_TOGGLE
 
-    PORT_START // KEY ROW 4
+    PORT_START /* KEY ROW 4 */
     PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("a A") PORT_CODE(KEYCODE_A)
     PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("s S") PORT_CODE(KEYCODE_S)
     PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("d D") PORT_CODE(KEYCODE_D)
@@ -113,7 +112,7 @@ INPUT_PORTS_START( microtan )
     PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("j J") PORT_CODE(KEYCODE_J)
     PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("k K") PORT_CODE(KEYCODE_K)
 
-    PORT_START // KEY ROW 5
+    PORT_START /* KEY ROW 5 */
     PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("l L") PORT_CODE(KEYCODE_L)
     PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("; :") PORT_CODE(KEYCODE_COLON)
     PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("' \"") PORT_CODE(KEYCODE_QUOTE)
@@ -123,7 +122,7 @@ INPUT_PORTS_START( microtan )
     PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("x X") PORT_CODE(KEYCODE_X)
     PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("c C") PORT_CODE(KEYCODE_C)
 
-    PORT_START // KEY ROW 6
+    PORT_START /* KEY ROW 6 */
     PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("v V") PORT_CODE(KEYCODE_V)
     PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("b B") PORT_CODE(KEYCODE_B)
     PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("n N") PORT_CODE(KEYCODE_N)
@@ -133,7 +132,7 @@ INPUT_PORTS_START( microtan )
     PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("/ ?") PORT_CODE(KEYCODE_SLASH)
     PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("SHIFT (R)") PORT_CODE(KEYCODE_RSHIFT)
 
-    PORT_START // KEY ROW 7
+    PORT_START /* KEY ROW 7 */
     PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("LINE FEED")
     PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("SPACE") PORT_CODE(KEYCODE_SPACE)
     PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("- (KP)") PORT_CODE(KEYCODE_MINUS_PAD)
@@ -143,7 +142,7 @@ INPUT_PORTS_START( microtan )
     PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("0 (KP)") PORT_CODE(KEYCODE_0_PAD)
     PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("1 (KP)") PORT_CODE(KEYCODE_1_PAD)
 
-    PORT_START // KEY ROW 8
+    PORT_START /* KEY ROW 8 */
     PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("2 (KP)") PORT_CODE(KEYCODE_2_PAD)
     PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("3 (KP)") PORT_CODE(KEYCODE_3_PAD)
     PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("4 (KP)") PORT_CODE(KEYCODE_4_PAD)
@@ -153,7 +152,7 @@ INPUT_PORTS_START( microtan )
     PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("8 (KP)") PORT_CODE(KEYCODE_8_PAD)
     PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_KEYBOARD ) PORT_NAME("9 (KP)") PORT_CODE(KEYCODE_9_PAD)
 
-    PORT_START // VIA #1 PORT A
+    PORT_START /* VIA #1 PORT A */
     PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START ) PORT_PLAYER(1)
     PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START ) PORT_PLAYER(2)
     PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1 )
@@ -204,8 +203,8 @@ static struct AY8910interface ay8910_interface =
 };
 
 static MACHINE_DRIVER_START( microtan )
-	// basic machine hardware
-	MDRV_CPU_ADD_TAG("main", M6502, 750000)	// 750 kHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG("main", M6502, 750000)	/* 750 kHz */
 	MDRV_CPU_PROGRAM_MAP(microtan_map, 0)
 	MDRV_CPU_VBLANK_INT(microtan_interrupt, 1)
 	MDRV_FRAMES_PER_SECOND(60)
@@ -213,7 +212,7 @@ static MACHINE_DRIVER_START( microtan )
 
 	MDRV_MACHINE_RESET(microtan)
 
-    // video hardware - include overscan
+    /* video hardware - include overscan */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 16*16)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 0*16, 16*16-1)
@@ -225,7 +224,7 @@ static MACHINE_DRIVER_START( microtan )
 	MDRV_VIDEO_START(microtan)
 	MDRV_VIDEO_UPDATE(microtan)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 	MDRV_SOUND_ADD(DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.00)
@@ -253,7 +252,7 @@ ROM_START( microtan )
     ROM_LOAD( "charset.rom",  0x0000, 0x0800, CRC(3b3c5360) SHA1(a3a2f74149107f8b8f35b15069c71f3aa843d12f) )
 
 	ROM_REGION( 0x01000, REGION_GFX2, 0 )
-    // initialized in init_microtan
+    /* initialized in init_microtan */
 ROM_END
 
 static void microtan_cassette_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
@@ -261,7 +260,7 @@ static void microtan_cassette_getinfo(const device_class *devclass, UINT32 state
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -273,13 +272,13 @@ static void microtan_snapshot_getinfo(const device_class *devclass, UINT32 state
 	/* snapshot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "m65"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_SNAPSHOT_LOAD:					info->f = (genf *) snapshot_load_microtan; break;
 
-		/* --- the following bits of info are returned as doubles --- */
+		/* the following bits of info are returned as doubles */
 		case DEVINFO_FLOAT_SNAPSHOT_DELAY:				info->d = 0.5; break;
 
 		default:										snapshot_device_getinfo(devclass, state, info); break;
@@ -291,13 +290,13 @@ static void microtan_quickload_getinfo(const device_class *devclass, UINT32 stat
 	/* quickload */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "hex"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_microtan_hexfile; break;
 
-		/* --- the following bits of info are returned as doubles --- */
+		/* the following bits of info are returned as doubles */
 		case DEVINFO_FLOAT_QUICKLOAD_DELAY:				info->d = 0.5; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -310,5 +309,5 @@ SYSTEM_CONFIG_START( microtan )
 	CONFIG_DEVICE(microtan_quickload_getinfo)
 SYSTEM_CONFIG_END
 
-//    YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT      CONFIG    COMPANY      FULLNAME
+/* YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT      CONFIG    COMPANY      FULLNAME */
 COMP( 1979, microtan, 0,		0,		microtan, microtan, microtan, microtan, "Tangerine", "Microtan 65" , 0)

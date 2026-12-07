@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*********************************************************************
-
-    debugcmd.h
-
-    Debugger command interface engine.
-
-*********************************************************************/
+/*
+ * Debugger command interface engine.
+ */
 
 #include "driver.h"
 #include "debugcmd.h"
@@ -22,17 +18,9 @@
 
 
 
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
-
 #define MAX_GLOBALS		1000
 
 
-
-/***************************************************************************
-    GLOBAL VARIABLES
-***************************************************************************/
 
 static struct
 {
@@ -41,10 +29,6 @@ static struct
 } global_array[MAX_GLOBALS];
 
 
-
-/***************************************************************************
-    PROTOTYPES
-***************************************************************************/
 
 static void debug_command_exit(void);
 
@@ -100,17 +84,9 @@ static void execute_symlist(int ref, int params, const char **param);
 
 
 
-/***************************************************************************
-
-    Initialization
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    debug_command_init - initializes the command
-    system
--------------------------------------------------*/
-
+/**
+ * Initializes the command system
+ */
 void debug_command_init(void)
 {
 	int cpunum, itemnum;
@@ -240,10 +216,9 @@ void debug_command_init(void)
 }
 
 
-/*-------------------------------------------------
-    debug_command_exit - exit-time cleanup
--------------------------------------------------*/
-
+/**
+ * Exit-time cleanup
+ */
 static void debug_command_exit(void)
 {
 	int cpunum;
@@ -255,36 +230,27 @@ static void debug_command_exit(void)
 
 
 
-/***************************************************************************
-
-    Simple Global Functions
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    execute_min - return the minimum of two values
--------------------------------------------------*/
-
+/**
+ * Return the minimum of two values
+ */
 static UINT64 execute_min(UINT32 ref, UINT32 params, UINT64 *param)
 {
 	return (param[0] < param[1]) ? param[0] : param[1];
 }
 
 
-/*-------------------------------------------------
-    execute_max - return the maximum of two values
--------------------------------------------------*/
-
+/**
+ * Return the maximum of two values
+ */
 static UINT64 execute_max(UINT32 ref, UINT32 params, UINT64 *param)
 {
 	return (param[0] > param[1]) ? param[0] : param[1];
 }
 
 
-/*-------------------------------------------------
-    execute_if - if (a) return b; else return c;
--------------------------------------------------*/
-
+/**
+ * If (a) return b; else return c;
+ */
 static UINT64 execute_if(UINT32 ref, UINT32 params, UINT64 *param)
 {
 	return param[0] ? param[1] : param[2];
@@ -292,16 +258,9 @@ static UINT64 execute_if(UINT32 ref, UINT32 params, UINT64 *param)
 
 
 
-/***************************************************************************
-
-    Global accessors
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    global_get - symbol table getter for globals
--------------------------------------------------*/
-
+/**
+ * Symbol table getter for globals
+ */
 static UINT64 global_get(UINT32 ref)
 {
 	assert(ref < MAX_GLOBALS);
@@ -316,10 +275,9 @@ static UINT64 global_get(UINT32 ref)
 }
 
 
-/*-------------------------------------------------
-    global_set - symbol table setter for globals
--------------------------------------------------*/
-
+/**
+ * Symbol table setter for globals
+ */
 static void global_set(UINT32 ref, UINT64 value)
 {
 	assert(ref < MAX_GLOBALS);
@@ -334,17 +292,9 @@ static void global_set(UINT32 ref, UINT64 value)
 
 
 
-/***************************************************************************
-
-    Parameter Validation Helpers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    validate_parameter_number - validates a
-    number parameter
--------------------------------------------------*/
-
+/**
+ * Validates a number parameter
+ */
 static int validate_parameter_number(const char *param, UINT64 *result)
 {
 	EXPRERR err = expression_evaluate(param, debug_get_cpu_info(cpu_getactivecpu())->symtable, result);
@@ -357,11 +307,9 @@ static int validate_parameter_number(const char *param, UINT64 *result)
 }
 
 
-/*-------------------------------------------------
-    validate_parameter_expression - validates an
-    expression parameter
--------------------------------------------------*/
-
+/**
+ * Validates an expression parameter
+ */
 static int validate_parameter_expression(const char *param, parsed_expression **result)
 {
 	EXPRERR err = expression_parse(param, debug_get_cpu_info(cpu_getactivecpu())->symtable, result);
@@ -374,11 +322,9 @@ static int validate_parameter_expression(const char *param, parsed_expression **
 }
 
 
-/*-------------------------------------------------
-    validate_parameter_command - validates a
-    command parameter
--------------------------------------------------*/
-
+/**
+ * Validates a command parameter
+ */
 static int validate_parameter_command(const char *param)
 {
 	CMDERR err = debug_console_validate_command(param);
@@ -392,16 +338,9 @@ static int validate_parameter_command(const char *param)
 
 
 
-/***************************************************************************
-
-    Command Helpers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    execute_help - execute the help command
--------------------------------------------------*/
-
+/**
+ * Execute the help command
+ */
 static void execute_help(int ref, int params, const char *param[])
 {
 	if (params == 0)
@@ -411,10 +350,9 @@ static void execute_help(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_print - execute the print command
--------------------------------------------------*/
-
+/**
+ * Execute the print command
+ */
 static void execute_print(int ref, int params, const char *param[])
 {
 	UINT64 values[MAX_COMMAND_PARAMS];
@@ -437,10 +375,9 @@ static void execute_print(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    mini_printf - safe printf to a buffer
--------------------------------------------------*/
-
+/**
+ * Safe printf to a buffer
+ */
 static int mini_printf(char *buffer, const char *format, int params, UINT64 *param)
 {
 	const char *f = format;
@@ -531,10 +468,9 @@ static int mini_printf(char *buffer, const char *format, int params, UINT64 *par
 }
 
 
-/*-------------------------------------------------
-    execute_printf - execute the printf command
--------------------------------------------------*/
-
+/**
+ * Execute the printf command
+ */
 static void execute_printf(int ref, int params, const char *param[])
 {
 	UINT64 values[MAX_COMMAND_PARAMS];
@@ -552,10 +488,9 @@ static void execute_printf(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_logerror - execute the logerror command
--------------------------------------------------*/
-
+/**
+ * Execute the logerror command
+ */
 static void execute_logerror(int ref, int params, const char *param[])
 {
 	UINT64 values[MAX_COMMAND_PARAMS];
@@ -573,10 +508,9 @@ static void execute_logerror(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_tracelog - execute the tracelog command
--------------------------------------------------*/
-
+/**
+ * Execute the tracelog command
+ */
 static void execute_tracelog(int ref, int params, const char *param[])
 {
 	FILE *file = debug_get_cpu_info(cpu_getactivecpu())->trace.file;
@@ -599,20 +533,18 @@ static void execute_tracelog(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_quit - execute the quit command
--------------------------------------------------*/
-
+/**
+ * Execute the quit command
+ */
 static void execute_quit(int ref, int params, const char *param[])
 {
 	fatalerror("Exited via the debugger");
 }
 
 
-/*-------------------------------------------------
-    execute_do - execute the do command
--------------------------------------------------*/
-
+/**
+ * Execute the do command
+ */
 static void execute_do(int ref, int params, const char *param[])
 {
 	UINT64 dummy;
@@ -620,10 +552,9 @@ static void execute_do(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_step - execute the step command
--------------------------------------------------*/
-
+/**
+ * Execute the step command
+ */
 static void execute_step(int ref, int params, const char *param[])
 {
 	UINT64 steps = 1;
@@ -636,10 +567,9 @@ static void execute_step(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_over - execute the over command
--------------------------------------------------*/
-
+/**
+ * Execute the over command
+ */
 static void execute_over(int ref, int params, const char *param[])
 {
 	UINT64 steps = 1;
@@ -652,20 +582,18 @@ static void execute_over(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_out - execute the out command
--------------------------------------------------*/
-
+/**
+ * Execute the out command
+ */
 static void execute_out(int ref, int params, const char *param[])
 {
 	debug_cpu_single_step_out();
 }
 
 
-/*-------------------------------------------------
-    execute_go - execute the go command
--------------------------------------------------*/
-
+/**
+ * Execute the go command
+ */
 static void execute_go(int ref, int params, const char *param[])
 {
 	UINT64 addr = ~0;
@@ -678,21 +606,18 @@ static void execute_go(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_go_vblank - execute the govblank
-    command
--------------------------------------------------*/
-
+/**
+ * Execute the govblank command
+ */
 static void execute_go_vblank(int ref, int params, const char *param[])
 {
 	debug_cpu_go_vblank();
 }
 
 
-/*-------------------------------------------------
-    execute_go_interrupt - execute the goint command
--------------------------------------------------*/
-
+/**
+ * Execute the goint command
+ */
 static void execute_go_interrupt(int ref, int params, const char *param[])
 {
 	UINT64 irqline = -1;
@@ -705,10 +630,9 @@ static void execute_go_interrupt(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_go_time - execute the gtime command
--------------------------------------------------*/
-
+/**
+ * Execute the gtime command
+ */
 static void execute_go_time(int ref, int params, const char *param[])
 {
 	UINT64 milliseconds = -1;
@@ -721,20 +645,18 @@ static void execute_go_time(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_next - execute the next command
--------------------------------------------------*/
-
+/**
+ * Execute the next command
+ */
 static void execute_next(int ref, int params, const char *param[])
 {
 	debug_cpu_next_cpu();
 }
 
 
-/*-------------------------------------------------
-    execute_focus - execute the focus command
--------------------------------------------------*/
-
+/**
+ * Execute the focus command
+ */
 static void execute_focus(int ref, int params, const char *param[])
 {
 	UINT64 cpuwhich;
@@ -763,10 +685,9 @@ static void execute_focus(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_ignore - execute the ignore command
--------------------------------------------------*/
-
+/**
+ * Execute the ignore command
+ */
 static void execute_ignore(int ref, int params, const char *param[])
 {
 	UINT64 cpuwhich[MAX_COMMAND_PARAMS];
@@ -834,10 +755,9 @@ static void execute_ignore(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_observe - execute the observe command
--------------------------------------------------*/
-
+/**
+ * Execute the observe command
+ */
 static void execute_observe(int ref, int params, const char *param[])
 {
 	UINT64 cpuwhich[MAX_COMMAND_PARAMS];
@@ -892,10 +812,9 @@ static void execute_observe(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_comment - add a comment to a line
--------------------------------------------------*/
-
+/**
+ * Add a comment to a line
+ */
 static void execute_comment(int ref, int params, const char *param[])
 {
 	UINT64 address;
@@ -917,10 +836,9 @@ static void execute_comment(int ref, int params, const char *param[])
 }
 
 
-/*------------------------------------------------------
-    execute_comment_del - remove a comment from an addr
---------------------------------------------------------*/
-
+/**
+ * Remove a comment from an addr
+ */
 static void execute_comment_del(int ref, int params, const char *param[])
 {
 	UINT64 address;
@@ -936,10 +854,9 @@ static void execute_comment_del(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_comment - add a comment to a line
--------------------------------------------------*/
-
+/**
+ * execute_comment - add a comment to a line
+ */
 static void execute_comment_save(int ref, int params, const char *param[])
 {
 	if (debug_comment_save())
@@ -947,11 +864,9 @@ static void execute_comment_save(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_bpset - execute the breakpoint set
-    command
--------------------------------------------------*/
-
+/**
+ * Execute the breakpoint set command
+ */
 static void execute_bpset(int ref, int params, const char *param[])
 {
 	parsed_expression *condition = NULL;
@@ -984,11 +899,9 @@ static void execute_bpset(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_bpclear - execute the breakpoint
-    clear command
--------------------------------------------------*/
-
+/**
+ * Execute the breakpoint clear command
+ */
 static void execute_bpclear(int ref, int params, const char *param[])
 {
 	UINT64 bpindex;
@@ -1025,11 +938,9 @@ static void execute_bpclear(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_bpdisenable - execute the breakpoint
-    disable/enable commands
--------------------------------------------------*/
-
+/**
+ * Execute the breakpoint disable/enable commands
+ */
 static void execute_bpdisenable(int ref, int params, const char *param[])
 {
 	UINT64 bpindex;
@@ -1069,11 +980,9 @@ static void execute_bpdisenable(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_bplist - execute the breakpoint list
-    command
--------------------------------------------------*/
-
+/**
+ * Execute the breakpoint list command
+ */
 static void execute_bplist(int ref, int params, const char *param[])
 {
 	int cpunum, printed = 0;
@@ -1110,11 +1019,9 @@ static void execute_bplist(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_wpset - execute the watchpoint set
-    command
--------------------------------------------------*/
-
+/**
+ * Execute the watchpoint set command
+ */
 static void execute_wpset(int ref, int params, const char *param[])
 {
 	parsed_expression *condition = NULL;
@@ -1158,11 +1065,9 @@ static void execute_wpset(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_wpclear - execute the watchpoint
-    clear command
--------------------------------------------------*/
-
+/**
+ * Execute the watchpoint clear command
+ */
 static void execute_wpclear(int ref, int params, const char *param[])
 {
 	UINT64 wpindex;
@@ -1204,11 +1109,9 @@ static void execute_wpclear(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_wpdisenable - execute the watchpoint
-    disable/enable commands
--------------------------------------------------*/
-
+/**
+ * Execute the watchpoint disable/enable commands
+ */
 static void execute_wpdisenable(int ref, int params, const char *param[])
 {
 	UINT64 wpindex;
@@ -1253,11 +1156,9 @@ static void execute_wpdisenable(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_wplist - execute the watchpoint list
-    command
--------------------------------------------------*/
-
+/**
+ * Execute the watchpoint list command
+ */
 static void execute_wplist(int ref, int params, const char *param[])
 {
 	static const char *spacenames[ADDRESS_SPACES] = { "program", "data", "I/O" };
@@ -1304,11 +1205,9 @@ static void execute_wplist(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_hotspot - execute the hotspot
-    command
--------------------------------------------------*/
-
+/**
+ * Execute the hotspot command
+ */
 static void execute_hotspot(int ref, int params, const char *param[])
 {
 	UINT64 threshhold;
@@ -1357,10 +1256,9 @@ static void execute_hotspot(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_save - execute the save command
--------------------------------------------------*/
-
+/**
+ * Execute the save command
+ */
 static void execute_save(int ref, int params, const char *param[])
 {
 	UINT64 offset, endoffset, length, cpunum = cpu_getactivecpu();
@@ -1405,10 +1303,9 @@ static void execute_save(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_dump - execute the dump command
--------------------------------------------------*/
-
+/**
+ * Execute the dump command
+ */
 static void execute_dump(int ref, int params, const char *param[])
 {
 	UINT64 offset, endoffset, length, width = 0, ascii = 1, cpunum = cpu_getactivecpu();
@@ -1574,10 +1471,9 @@ static void execute_dump(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_find - execute the find command
--------------------------------------------------*/
-
+/**
+ * Execute the find command
+ */
 static void execute_find(int ref, int params, const char *param[])
 {
 	UINT64 offset, endoffset, length, cpunum = cpu_getactivecpu();
@@ -1680,10 +1576,9 @@ static void execute_find(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_dasm - execute the dasm command
--------------------------------------------------*/
-
+/**
+ * Execute the dasm command
+ */
 static void execute_dasm(int ref, int params, const char *param[])
 {
 	UINT64 offset, length, bytes = 1, cpunum = cpu_getactivecpu();
@@ -1849,11 +1744,9 @@ static void execute_dasm(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_trace_internal - functionality for
-    trace over and trace info
--------------------------------------------------*/
-
+/**
+ * Functionality for trace over and trace info
+ */
 static void execute_trace_internal(int ref, int params, const char *param[], int trace_over)
 {
 	const char *action = NULL, *filename = param[0];
@@ -1907,40 +1800,36 @@ static void execute_trace_internal(int ref, int params, const char *param[], int
 }
 
 
-/*-------------------------------------------------
-    execute_trace - execute the trace command
--------------------------------------------------*/
-
+/**
+ * Execute the trace command
+ */
 static void execute_trace(int ref, int params, const char *param[])
 {
 	execute_trace_internal(ref, params, param, 0);
 }
 
 
-/*-------------------------------------------------
-    execute_traceover - execute the trace over command
--------------------------------------------------*/
-
+/**
+ * Execute the trace over command
+ */
 static void execute_traceover(int ref, int params, const char *param[])
 {
 	execute_trace_internal(ref, params, param, 1);
 }
 
 
-/*-------------------------------------------------
-    execute_traceflush - execute the trace flush command
--------------------------------------------------*/
-
+/**
+ * Execute the trace flush command
+ */
 static void execute_traceflush(int ref, int params, const char *param[])
 {
 	debug_flush_traces();
 }
 
 
-/*-------------------------------------------------
-    execute_snap - execute the trace over command
--------------------------------------------------*/
-
+/**
+ * Execute the trace over command
+ */
 static void execute_snap(int ref, int params, const char *param[])
 {
 	/* if no params, use the default behavior */
@@ -1966,20 +1855,18 @@ static void execute_snap(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_source - execute the source command
--------------------------------------------------*/
-
+/**
+ * Execute the source command
+ */
 static void execute_source(int ref, int params, const char *param[])
 {
 	debug_source_script(param[0]);
 }
 
 
-/*-------------------------------------------------
-    execute_map - execute the map command
--------------------------------------------------*/
-
+/**
+ * Execute the map command
+ */
 static void execute_map(int ref, int params, const char *param[])
 {
 	UINT64 address, cpunum = cpu_getactivecpu();
@@ -2013,10 +1900,9 @@ static void execute_map(int ref, int params, const char *param[])
 }
 
 
-/*-------------------------------------------------
-    execute_memdump - execute the memdump command
--------------------------------------------------*/
-
+/**
+ * Execute the memdump command
+ */
 static void execute_memdump(int ref, int params, const char **param)
 {
 	FILE *file;
@@ -2035,10 +1921,9 @@ static void execute_memdump(int ref, int params, const char **param)
 }
 
 
-/*-------------------------------------------------
-    execute_symlist - execute the symlist command
--------------------------------------------------*/
-
+/**
+ * execute_symlist - execute the symlist command
+ */
 static int CLIB_DECL symbol_sort_compare(const void *item1, const void *item2)
 {
 	const char *str1 = *(const char **)item1;

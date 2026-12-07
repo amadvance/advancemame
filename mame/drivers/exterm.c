@@ -1,66 +1,56 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn,Zsolt Vasvari,Aaron Giles
-/****************************************************************************
-
-    Gottlieb Exterminator hardware
-
-    driver by Zsolt Vasvari and Alex Pasadyn
-
-*****************************************************************************
-
-    Master CPU (TMS34010, all addresses are in bits)
-
-    ------00 0---xxxx xxxxxxxx xxxxxxxx = Background VRAM
-    ------00 1-xxxxxx xxxxxxxx xxxxxxxx = Master GSP DRAM
-    ------01 000000-- -------- ----xxxx = Slave HSTADRL
-    ------01 000100-- -------- ----xxxx = Slave HSTADRH
-    ------01 001000-- -------- ----xxxx = Slave HSTDATA
-    ------01 001100-- -------- ----xxxx = Slave HSTCTL
-    ------01 010000-- -------- ----xxxx = IP0S
-    ------01 010001-- -------- ----xxxx = IP1S
-    ------01 010010-- -------- ----xxxx = IP2S
-    ------01 010100-- -------- ----xxxx = OP0S
-    ------01 010110-- -------- ----xxxx = SOUND
-    ------01 010111-- -------- ----xxxx = WDOG
-    ------01 1------- -xxxxxxx xxxxxxxx = CLUT
-    ------10 1------- -xxxxxxx xxxxxxxx = EEPROM
-    ------11 xxxxxxxx xxxxxxxx xxxxxxxx = EPROM
-
-    --------------------------------------------------------------------
-
-    Slave CPU (TMS34010, all addresses are in bits)
-    -----0-- ----xxxx xxxxxxxx xxxxxxxx = Foreground VRAM
-    -----1-- -0xxxxxx xxxxxxxx xxxxxxxx = Slave DRAM bank 1
-    -----1-- -1xxxxxx xxxxxxxx xxxxxxxx = Slave DRAM bank 0
-
-    --------------------------------------------------------------------
-
-    Master sound CPU (6502)
-
-    000--xxx xxxxxxxx = RAM
-    010----- -------- = YM2151 data write
-    01100--- -------- = set NMI down counter
-    01101--- -------- = read input latch and clear IRQ
-    01110--- -------- = send NMI to slave sound CPU
-    01111--- -------- = connected to S4-13 (unknown)
-    101----- -------- = sound control register
-                            D7 = to S4-15
-                            D6 = to S4-12
-                            D5 = to S4-11
-                            D1 = to LED
-                            D0 = enable NMI timer
-    1xxxxxxx xxxxxxxx = ROM
-
-    --------------------------------------------------------------------
-
-    Slave sound CPU (6502)
-
-    00---xxx xxxxxxxx = RAM
-    01------ -------- = read input latch and clear IRQ
-    10------ -------x = DAC write
-    1xxxxxxx xxxxxxxx = ROM
-
-****************************************************************************/
+/*
+ * Gottlieb Exterminator hardware
+ *
+ * driver by Zsolt Vasvari and Alex Pasadyn
+ *
+ * Master CPU (TMS34010, all addresses are in bits)
+ *
+ * ------00 0---xxxx xxxxxxxx xxxxxxxx = Background VRAM
+ * ------00 1-xxxxxx xxxxxxxx xxxxxxxx = Master GSP DRAM
+ * ------01 000000-- -------- ----xxxx = Slave HSTADRL
+ * ------01 000100-- -------- ----xxxx = Slave HSTADRH
+ * ------01 001000-- -------- ----xxxx = Slave HSTDATA
+ * ------01 001100-- -------- ----xxxx = Slave HSTCTL
+ * ------01 010000-- -------- ----xxxx = IP0S
+ * ------01 010001-- -------- ----xxxx = IP1S
+ * ------01 010010-- -------- ----xxxx = IP2S
+ * ------01 010100-- -------- ----xxxx = OP0S
+ * ------01 010110-- -------- ----xxxx = SOUND
+ * ------01 010111-- -------- ----xxxx = WDOG
+ * ------01 1------- -xxxxxxx xxxxxxxx = CLUT
+ * ------10 1------- -xxxxxxx xxxxxxxx = EEPROM
+ * ------11 xxxxxxxx xxxxxxxx xxxxxxxx = EPROM
+ *
+ * Slave CPU (TMS34010, all addresses are in bits)
+ * -----0-- ----xxxx xxxxxxxx xxxxxxxx = Foreground VRAM
+ * -----1-- -0xxxxxx xxxxxxxx xxxxxxxx = Slave DRAM bank 1
+ * -----1-- -1xxxxxx xxxxxxxx xxxxxxxx = Slave DRAM bank 0
+ *
+ * Master sound CPU (6502)
+ *
+ * 000--xxx xxxxxxxx = RAM
+ * 010----- -------- = YM2151 data write
+ * 01100--- -------- = set NMI down counter
+ * 01101--- -------- = read input latch and clear IRQ
+ * 01110--- -------- = send NMI to slave sound CPU
+ * 01111--- -------- = connected to S4-13 (unknown)
+ * 101----- -------- = sound control register
+ *                         D7 = to S4-15
+ *                         D6 = to S4-12
+ *                         D5 = to S4-11
+ *                         D1 = to LED
+ *                         D0 = enable NMI timer
+ * 1xxxxxxx xxxxxxxx = ROM
+ *
+ * Slave sound CPU (6502)
+ *
+ * 00---xxx xxxxxxxx = RAM
+ * 01------ -------- = read input latch and clear IRQ
+ * 10------ -------x = DAC write
+ * 1xxxxxxx xxxxxxxx = ROM
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -70,12 +60,6 @@
 #include "exterm.h"
 
 
-
-/*************************************
- *
- *  Globals
- *
- *************************************/
 
 static UINT8 aimpos[2];
 static UINT8 trackball_old[2];
@@ -88,21 +72,9 @@ static UINT8 dac_value[2];
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void master_sound_nmi_callback(int param);
 
 
-
-/*************************************
- *
- *  System init
- *
- *************************************/
 
 static MACHINE_RESET( exterm )
 {
@@ -110,12 +82,6 @@ static MACHINE_RESET( exterm )
 }
 
 
-
-/*************************************
- *
- *  Master/slave communications
- *
- *************************************/
 
 WRITE16_HANDLER( exterm_host_data_w )
 {
@@ -129,12 +95,6 @@ READ16_HANDLER( exterm_host_data_r )
 }
 
 
-
-/*************************************
- *
- *  Input port handlers
- *
- *************************************/
 
 static UINT16 exterm_trackball_port_r(int which, UINT16 mem_mask)
 {
@@ -176,12 +136,6 @@ READ16_HANDLER( exterm_input_port_1_r )
 }
 
 
-
-/*************************************
- *
- *  Output port handlers
- *
- *************************************/
 
 WRITE16_HANDLER( exterm_output_port_0_w )
 {
@@ -228,12 +182,6 @@ static WRITE16_HANDLER( sound_latch_w )
 }
 
 
-
-/*************************************
- *
- *  Sound handlers
- *
- *************************************/
 
 static void master_sound_nmi_callback(int param)
 {
@@ -299,22 +247,16 @@ static READ8_HANDLER( sound_nmi_to_slave_r )
 static WRITE8_HANDLER( sound_control_w )
 {
 /*
-    D7 = to S4-15
-    D6 = to S4-12
-    D5 = to S4-11
-    D1 = to LED
-    D0 = enable NMI timer
-*/
+ * D7 = to S4-15
+ * D6 = to S4-12
+ * D5 = to S4-11
+ * D1 = to LED
+ * D0 = enable NMI timer
+ */
 	sound_control = data;
 }
 
 
-
-/*************************************
- *
- *  Master/slave memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc0000000, 0xc00001ff) AM_READWRITE(tms34010_io_register_r, tms34010_io_register_w)
@@ -341,19 +283,13 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Audio memory maps
- *
- *************************************/
-
 static ADDRESS_MAP_START( sound_master_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_MIRROR(0x1800) AM_RAM
 	AM_RANGE(0x4000, 0x5fff) AM_WRITE(ym2151_data_latch_w)
 	AM_RANGE(0x6000, 0x67ff) AM_WRITE(sound_nmi_rate_w)
 	AM_RANGE(0x6800, 0x6fff) AM_READ(sound_master_latch_r)
 	AM_RANGE(0x7000, 0x77ff) AM_READ(sound_nmi_to_slave_r)
-/*  AM_RANGE(0x7800, 0x7fff) unknown - to S4-13 */
+/* AM_RANGE(0x7800, 0x7fff) unknown - to S4-13 */
 	AM_RANGE(0xa000, 0xbfff) AM_WRITE(sound_control_w)
 	AM_RANGE(0x8000, 0xffff) AM_ROM
 ADDRESS_MAP_END
@@ -367,12 +303,6 @@ static ADDRESS_MAP_START( sound_slave_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( exterm )
 	PORT_START      /* IN0 */
@@ -404,9 +334,11 @@ INPUT_PORTS_START( exterm )
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unused ) ) /* According to the test screen */
 	PORT_DIPSETTING(	  0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(	  0x0000, DEF_STR( On ) )
-	/* Note that the coin settings don't match the setting shown on the test screen,
-       but instead what the game appears to used. This is either a bug in the game,
-       or I don't know what else. */
+	/*
+	 * Note that the coin settings don't match the setting shown on the test screen,
+	 * but instead what the game appears to used. This is either a bug in the game,
+	 * or I don't know what else.
+	 */
 	PORT_DIPNAME( 0x0006, 0x0006, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( 1C_2C ) )
@@ -438,12 +370,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  34010 configurations
- *
- *************************************/
-
 static struct tms34010_config master_config =
 {
 	0,							/* halt on reset */
@@ -461,12 +387,6 @@ static struct tms34010_config slave_config =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( exterm )
 
@@ -513,12 +433,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( exterm )
 	ROM_REGION( 0x10000, REGION_CPU3, 0 )		/* 64k for YM2151 code */
 	ROM_LOAD( "v101y1", 0x8000, 0x8000, CRC(cbeaa837) SHA1(87d8a258f059512dbf9bc0e7cfff728ef9e616f1) )
@@ -550,11 +464,5 @@ ROM_START( exterm )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1989, exterm, 0, exterm, exterm, 0, ROT0, "Gottlieb / Premier Technology", "Exterminator", 0 )

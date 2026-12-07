@@ -1,17 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-  2612intf.c
-
-  The YM2612 emulator supports up to 2 chips.
-  Each chip has the following connections:
-  - Status Read / Control Write A
-  - Port Read / Data Write A
-  - Control Write B
-  - Data Write B
-
-***************************************************************************/
+/*
+ * The YM2612 emulator supports up to 2 chips.
+ * Each chip has the following connections:
+ * - Status Read / Control Write A
+ * - Port Read / Data Write A
+ * - Control Write B
+ * - Data Write B
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -30,15 +26,18 @@ struct ym2612_info
 	const struct YM2612interface *intf;
 };
 
-/*------------------------- TM2612 -------------------------------*/
-/* IRQ Handler */
+/**
+ * IRQ Handler
+ */
 static void IRQHandler(void *param,int irq)
 {
 	struct ym2612_info *info = param;
 	if(info->intf->handler) info->intf->handler(irq);
 }
 
-/* Timer overflow callback from timer.c */
+/**
+ * Timer overflow callback from timer.c
+ */
 static void timer_callback_2612_0(void *param)
 {
 	struct ym2612_info *info = param;
@@ -53,7 +52,9 @@ static void timer_callback_2612_1(void *param)
 	YM2612TimerOver(info->chip,1);
 }
 
-/* TimerHandler from fm.c */
+/**
+ * TimerHandler from fm.c
+ */
 static void TimerHandler(void *param,int c,int count,double stepTime)
 {
 	struct ym2612_info *info = param;
@@ -76,16 +77,14 @@ static void TimerHandler(void *param,int c,int count,double stepTime)
 	}
 }
 
-/* update request from fm.c */
+/**
+ * Update request from fm.c
+ */
 void YM2612UpdateRequest(void *param)
 {
 	struct ym2612_info *info = param;
 	stream_update(info->stream,100);
 }
-
-/***********************************************************/
-/*    YM2612                                               */
-/***********************************************************/
 
 static void ym2612_stream_update(void *param, stream_sample_t **inputs, stream_sample_t **buffers, int length)
 {
@@ -120,7 +119,7 @@ static void *ym2612_start(int sndindex, int clock, const void *config)
 	/* stream system initialize */
 	info->stream = stream_create(0,2,rate,info,ym2612_stream_update);
 
-	/**** initialize YM2612 ****/
+	/* initialize YM2612 */
 	info->chip = YM2612Init(info,sndindex,clock,rate,TimerHandler,IRQHandler);
 
 	state_save_register_func_postload_ptr(ym2612_postload, info);
@@ -145,9 +144,6 @@ static void ym2612_reset(void *token)
 }
 
 
-/************************************************/
-/* Status Read for YM2612 - Chip 0              */
-/************************************************/
 READ8_HANDLER( YM2612_status_port_0_A_r )
 {
   struct ym2612_info *info = sndti_token(SOUND_YM2612,0);
@@ -160,9 +156,6 @@ READ8_HANDLER( YM2612_status_port_0_B_r )
   return YM2612Read(info->chip,2);
 }
 
-/************************************************/
-/* Status Read for YM2612 - Chip 1              */
-/************************************************/
 READ8_HANDLER( YM2612_status_port_1_A_r ) {
   struct ym2612_info *info = sndti_token(SOUND_YM2612,1);
   return YM2612Read(info->chip,0);
@@ -173,26 +166,20 @@ READ8_HANDLER( YM2612_status_port_1_B_r ) {
   return YM2612Read(info->chip,2);
 }
 
-/************************************************/
-/* Port Read for YM2612 - Chip 0                */
-/************************************************/
 READ8_HANDLER( YM2612_read_port_0_r ){
   struct ym2612_info *info = sndti_token(SOUND_YM2612,0);
   return YM2612Read(info->chip,1);
 }
 
-/************************************************/
-/* Port Read for YM2612 - Chip 1                */
-/************************************************/
 READ8_HANDLER( YM2612_read_port_1_r ){
   struct ym2612_info *info = sndti_token(SOUND_YM2612,1);
   return YM2612Read(info->chip,1);
 }
 
-/************************************************/
-/* Control Write for YM2612 - Chip 0            */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Control Write for YM2612 - Chip 0
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM2612_control_port_0_A_w )
 {
   struct ym2612_info *info = sndti_token(SOUND_YM2612,0);
@@ -205,10 +192,10 @@ WRITE8_HANDLER( YM2612_control_port_0_B_w )
   YM2612Write(info->chip,2,data);
 }
 
-/************************************************/
-/* Control Write for YM2612 - Chip 1            */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Control Write for YM2612 - Chip 1
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM2612_control_port_1_A_w ){
   struct ym2612_info *info = sndti_token(SOUND_YM2612,1);
   YM2612Write(info->chip,0,data);
@@ -219,10 +206,10 @@ WRITE8_HANDLER( YM2612_control_port_1_B_w ){
   YM2612Write(info->chip,2,data);
 }
 
-/************************************************/
-/* Data Write for YM2612 - Chip 0               */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Data Write for YM2612 - Chip 0
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM2612_data_port_0_A_w )
 {
   struct ym2612_info *info = sndti_token(SOUND_YM2612,0);
@@ -235,10 +222,10 @@ WRITE8_HANDLER( YM2612_data_port_0_B_w )
   YM2612Write(info->chip,3,data);
 }
 
-/************************************************/
-/* Data Write for YM2612 - Chip 1               */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Data Write for YM2612 - Chip 1
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM2612_data_port_1_A_w ){
   struct ym2612_info *info = sndti_token(SOUND_YM2612,1);
   YM2612Write(info->chip,1,data);
@@ -249,9 +236,6 @@ WRITE8_HANDLER( YM2612_data_port_1_B_w ){
 }
 
 
-/************************************************/
-/* Status Read for YM3438 - Chip 0              */
-/************************************************/
 READ8_HANDLER( YM3438_status_port_0_A_r )
 {
   struct ym2612_info *info = sndti_token(SOUND_YM3438,0);
@@ -264,9 +248,6 @@ READ8_HANDLER( YM3438_status_port_0_B_r )
   return YM2612Read(info->chip,2);
 }
 
-/************************************************/
-/* Status Read for YM3438 - Chip 1              */
-/************************************************/
 READ8_HANDLER( YM3438_status_port_1_A_r ) {
   struct ym2612_info *info = sndti_token(SOUND_YM3438,1);
   return YM2612Read(info->chip,0);
@@ -277,26 +258,20 @@ READ8_HANDLER( YM3438_status_port_1_B_r ) {
   return YM2612Read(info->chip,2);
 }
 
-/************************************************/
-/* Port Read for YM3438 - Chip 0                */
-/************************************************/
 READ8_HANDLER( YM3438_read_port_0_r ){
   struct ym2612_info *info = sndti_token(SOUND_YM3438,0);
   return YM2612Read(info->chip,1);
 }
 
-/************************************************/
-/* Port Read for YM3438 - Chip 1                */
-/************************************************/
 READ8_HANDLER( YM3438_read_port_1_r ){
   struct ym2612_info *info = sndti_token(SOUND_YM3438,1);
   return YM2612Read(info->chip,1);
 }
 
-/************************************************/
-/* Control Write for YM3438 - Chip 0            */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Control Write for YM3438 - Chip 0
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM3438_control_port_0_A_w )
 {
   struct ym2612_info *info = sndti_token(SOUND_YM3438,0);
@@ -309,10 +284,10 @@ WRITE8_HANDLER( YM3438_control_port_0_B_w )
   YM2612Write(info->chip,2,data);
 }
 
-/************************************************/
-/* Control Write for YM3438 - Chip 1            */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Control Write for YM3438 - Chip 1
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM3438_control_port_1_A_w ){
   struct ym2612_info *info = sndti_token(SOUND_YM3438,1);
   YM2612Write(info->chip,0,data);
@@ -323,10 +298,10 @@ WRITE8_HANDLER( YM3438_control_port_1_B_w ){
   YM2612Write(info->chip,2,data);
 }
 
-/************************************************/
-/* Data Write for YM3438 - Chip 0               */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Data Write for YM3438 - Chip 0
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM3438_data_port_0_A_w )
 {
   struct ym2612_info *info = sndti_token(SOUND_YM3438,0);
@@ -339,10 +314,10 @@ WRITE8_HANDLER( YM3438_data_port_0_B_w )
   YM2612Write(info->chip,3,data);
 }
 
-/************************************************/
-/* Data Write for YM3438 - Chip 1               */
-/* Consists of 2 addresses                      */
-/************************************************/
+/**
+ * Data Write for YM3438 - Chip 1
+ * Consists of 2 addresses
+ */
 WRITE8_HANDLER( YM3438_data_port_1_A_w ){
   struct ym2612_info *info = sndti_token(SOUND_YM3438,1);
   YM2612Write(info->chip,1,data);
@@ -351,12 +326,6 @@ WRITE8_HANDLER( YM3438_data_port_1_B_w ){
   struct ym2612_info *info = sndti_token(SOUND_YM3438,1);
   YM2612Write(info->chip,3,data);
 }
-
-/**************** end of file ****************/
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 static void ym2612_set_info(void *token, UINT32 state, sndinfo *info)
 {
@@ -371,15 +340,15 @@ void ym2612_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ym2612_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ym2612_start;				break;
 		case SNDINFO_PTR_STOP:							info->stop = ym2612_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = ym2612_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "YM2612";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha FM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
@@ -387,10 +356,6 @@ void ym2612_get_info(void *token, UINT32 state, sndinfo *info)
 		case SNDINFO_STR_CORE_CREDITS:					info->s = "Copyright (c) 2004, The MAME Team"; break;
 	}
 }
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 static void ym3438_set_info(void *token, UINT32 state, sndinfo *info)
 {
@@ -405,15 +370,15 @@ void ym3438_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ym3438_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ym2612_start;				break;
 		case SNDINFO_PTR_STOP:							info->stop = ym2612_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = ym2612_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "YM3438";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha FM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

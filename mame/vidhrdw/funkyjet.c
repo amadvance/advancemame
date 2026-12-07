@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-   Funky Jet Video emulation - Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ * Funky Jet Video emulation - Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "deco16ic.h"
-
-/******************************************************************************/
 
 VIDEO_START( funkyjet )
 {

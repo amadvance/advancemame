@@ -1,53 +1,48 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/***************************************************************************
-
-  Color Graphics Adapter (CGA) section
-
-
-  Notes on Port 3D8
-  (http://www.clipx.net/ng/interrupts_and_ports/ng2d045.php)
-
-	Port 3D8  -  Color/VGA Mode control register
-
-			xx1x xxxx  Attribute bit 7. 0=blink, 1=Intesity
-			xxx1 xxxx  640x200 mode
-			xxxx 1xxx  Enable video signal
-			xxxx x1xx  Select B/W mode
-			xxxx xx1x  Select graphics
-			xxxx xxx1  80x25 text
-
-
-	The usage of the above control register for various modes is:
-			xx10 1100  40x25 alpha B/W
-			xx10 1000  40x25 alpha color
-			xx10 1101  80x25 alpha B/W
-			xx10 1001  80x25 alpha color
-			xxx0 1110  320x200 graph B/W
-			xxx0 1010  320x200 graph color
-			xxx1 1110  640x200 graph B/W
-
-
-	PC1512 display notes
-
-	The PC1512 built-in display adaptor is an emulation of IBM's CGA.  Unlike a
-	real CGA, it is not built around a real MC6845 controller, and so attempts
-	to get custom video modes out of it may not work as expected. Its 640x200
-	CGA mode can be set up to be a 16-color mode rather than mono.
-
-	If you program it with BIOS calls, the PC1512 behaves just like a real CGA,
-	except:
-
-	- The 'greyscale' text modes (0 and 2) behave just like the 'color'
-	  ones (1 and 3). On a color monitor both are in color; on a mono
-	  monitor both are in greyscale.
-	- Mode 5 (the 'greyscale' graphics mode) displays in color, using
-	  an alternative color palette: Cyan, Red and White.
-	- The undocumented 160x100x16 "graphics" mode works correctly.
-
-	(source John Elliott http://www.seasip.info/AmstradXT/pc1512disp.html)
-
-***************************************************************************/
+/*
+ * Color Graphics Adapter (CGA) section
+ *
+ * Notes on Port 3D8
+ * (http://www.clipx.net/ng/interrupts_and_ports/ng2d045.php)
+ *
+ *   Port 3D8  -  Color/VGA Mode control register
+ *
+ *           xx1x xxxx  Attribute bit 7. 0=blink, 1=Intesity
+ *           xxx1 xxxx  640x200 mode
+ *           xxxx 1xxx  Enable video signal
+ *           xxxx x1xx  Select B/W mode
+ *           xxxx xx1x  Select graphics
+ *           xxxx xxx1  80x25 text
+ *
+ *   The usage of the above control register for various modes is:
+ *           xx10 1100  40x25 alpha B/W
+ *           xx10 1000  40x25 alpha color
+ *           xx10 1101  80x25 alpha B/W
+ *           xx10 1001  80x25 alpha color
+ *           xxx0 1110  320x200 graph B/W
+ *           xxx0 1010  320x200 graph color
+ *           xxx1 1110  640x200 graph B/W
+ *
+ *   PC1512 display notes
+ *
+ *   The PC1512 built-in display adaptor is an emulation of IBM's CGA.  Unlike a
+ *   real CGA, it is not built around a real MC6845 controller, and so attempts
+ *   to get custom video modes out of it may not work as expected. Its 640x200
+ *   CGA mode can be set up to be a 16-color mode rather than mono.
+ *
+ *   If you program it with BIOS calls, the PC1512 behaves just like a real CGA,
+ *   except:
+ *
+ *   - The 'greyscale' text modes (0 and 2) behave just like the 'color'
+ *     ones (1 and 3). On a color monitor both are in color; on a mono
+ *     monitor both are in greyscale.
+ *   - Mode 5 (the 'greyscale' graphics mode) displays in color, using
+ *     an alternative color palette: Cyan, Red and White.
+ *   - The undocumented 160x100x16 "graphics" mode works correctly.
+ *
+ *   (source John Elliott http://www.seasip.info/AmstradXT/pc1512disp.html)
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -68,29 +63,21 @@
 #define CGA_LOG(n,m,a)
 #endif
 
-/***************************************************************************
-
-	Static declarations
-
-***************************************************************************/
-
 static VIDEO_START( pc_cga );
 static PALETTE_INIT( pc_cga );
 
-/***************************************************************************
-
-	MachineDriver stuff
-
-	Note - two character ROMs needed:
-
-		// cutted from some aga char rom
-		// 256 8x8 thick chars
-		// 256 8x8 thin chars
-		ROM_LOAD("cga.chr",     0x00000, 0x01000, 0x42009069)
-		// first font of above
-		ROM_LOAD("cga2.chr", 0x00000, 0x800, 0xa362ffe6)
-
-***************************************************************************/
+/*
+ * MachineDriver stuff
+ *
+ * Note - two character ROMs needed:
+ *
+ *     // cutted from some aga char rom
+ *     // 256 8x8 thick chars
+ *     // 256 8x8 thin chars
+ *     ROM_LOAD("cga.chr",     0x00000, 0x01000, 0x42009069)
+ *     // first font of above
+ *     ROM_LOAD("cga2.chr", 0x00000, 0x800, 0xa362ffe6)
+ */
 
 /* In cgapal.c; it's quite big */
 extern unsigned char cga_palette[16 * CGA_PALETTE_SETS][3];
@@ -119,8 +106,10 @@ unsigned short cga_colortable[] =
 /* the color sets for 1bpp graphics mode */
 	 0,0, 0,1, 0,2, 0,3, 0,4, 0,5, 0,6, 0,7,
 	 0,8, 0,9, 0,10, 0,11, 0,12, 0,13, 0,14, 0,15,
-/* the color sets for 2bpp graphics mode. There are 32*3 = 96 of these,
- * though only the first 64 are documented. */
+/*
+ * the color sets for 2bpp graphics mode. There are 32*3 = 96 of these,
+ * though only the first 64 are documented.
+ */
 /* Red/Green/Yellow set */
       0, 2, 4, 6,  1, 2, 4, 6,  2, 2, 4, 6,  3, 2, 4, 6, 
       4, 2, 4, 6,  5, 2, 4, 6,  6, 2, 4, 6,  7, 2, 4, 6, 
@@ -196,14 +185,10 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-	Local variables and declarations
-
-***************************************************************************/
-
-/* CGA dipswitch settings. These have to be kept consistent over all systems
- * that use CGA. */
+/*
+ * CGA dipswitch settings. These have to be kept consistent over all systems
+ * that use CGA.
+ */
 
 #define CGA_FONT_0				0
 #define CGA_FONT_1				1
@@ -241,13 +226,9 @@ static int cga_blinkthisframe(void);
 
 
 
-/***************************************************************************
-
-	Methods
-
-***************************************************************************/
-
-/* Initialise the cga palette */
+/**
+ * Initialise the cga palette
+ */
 static PALETTE_INIT( pc_cga )
 {
 	memcpy(colortable, cga_colortable, sizeof(cga_colortable));
@@ -289,10 +270,12 @@ static VIDEO_START( pc_cga )
 {
 	int buswidth;
 
-	/* Changed video RAM size to full 32k, for cards which support the
-	 * Plantronics chipset. 
-	 * TODO: Cards which don't support Plantronics should repeat at 
-	 * BC000h */
+	/*
+	 * Changed video RAM size to full 32k, for cards which support the
+	 * Plantronics chipset.
+	 * TODO: Cards which don't support Plantronics should repeat at
+	 * BC000h
+	 */
 	buswidth = cputype_databus_width(Machine->drv->cpu[0].cpu_type, ADDRESS_SPACE_PROGRAM);
 	switch(buswidth)
 	{
@@ -375,8 +358,8 @@ static void pc_cga_check_palette(void)
 
 
 
-/*
- *	rW	CGA mode control register (see #P138)
+/**
+ * rW  CGA mode control register (see #P138)
  */
 static void pc_cga_mode_control_w(int data)
 {
@@ -385,8 +368,10 @@ static void pc_cga_mode_control_w(int data)
 	CGA_LOG(1,"CGA_mode_control_w",(errorlog, "$%02x: columns %d, gfx %d, hires %d, blink %d\n",
 		data, (data&1)?80:40, (data>>1)&1, (data>>4)&1, (data>>5)&1));
 
-	/* CGA composite: Switching between mono & colour behaves like a 
-	 * mode change */
+	/*
+	 * CGA composite: Switching between mono & colour behaves like a
+	 * mode change
+	 */
 	if(CGA_MONITOR == CGA_MONITOR_COMPOSITE) mask = 0x3F;
 
 	if ((cga.mode_control ^ data) & mask)    /* text/gfx/width change */
@@ -399,8 +384,8 @@ static void pc_cga_mode_control_w(int data)
 
 
 
-/*
- *	?W	reserved for color select register on color adapter
+/**
+ * ?W  reserved for color select register on color adapter
  */
 static void pc_cga_color_select_w(int data)
 {
@@ -414,8 +399,8 @@ static void pc_cga_color_select_w(int data)
 
 
 
-/* 
- * Select Plantronics modes 
+/**
+ * Select Plantronics modes
  */
 static void pc_cga_plantronics_w(int data)
 {
@@ -432,20 +417,21 @@ static void pc_cga_plantronics_w(int data)
 
 
 
-/*	Bitfields for CGA status register:
- *	Bit(s)	Description (Table P179)
- *	7-6 not used
- *	5-4 color EGA, color ET4000: diagnose video display feedback, select
- *		from color plane enable
- *	3	in vertical retrace
- *	2	(CGA,color EGA) light pen switch is off
- *		(MCGA,color ET4000) reserved (0)
- *	1	(CGA,color EGA) positive edge from light pen has set trigger
- *		(MCGA,color ET4000) reserved (0)
- *	0	horizontal retrace in progress
- *		=0	do not use memory
- *		=1	memory access without interfering with display
- *		(Genoa SuperEGA) horizontal or vertical retrace
+/**
+ * Bitfields for CGA status register:
+ * Bit(s)  Description (Table P179)
+ * 7-6 not used
+ * 5-4 color EGA, color ET4000: diagnose video display feedback, select
+ *     from color plane enable
+ * 3   in vertical retrace
+ * 2   (CGA,color EGA) light pen switch is off
+ *     (MCGA,color ET4000) reserved (0)
+ * 1   (CGA,color EGA) positive edge from light pen has set trigger
+ *     (MCGA,color ET4000) reserved (0)
+ * 0   horizontal retrace in progress
+ *     =0  do not use memory
+ *     =1  memory access without interfering with display
+ *     (Genoa SuperEGA) horizontal or vertical retrace
  */
 static int pc_cga_status_r(void)
 {
@@ -456,13 +442,10 @@ static int pc_cga_status_r(void)
 
 
 
-/*************************************************************************
- *
- *		CGA
- *		color graphics adapter
- *
- *************************************************************************/
-
+/**
+ * CGA
+ * color graphics adapter
+ */
 READ8_HANDLER( pc_cga8_r )
 {
 	int data = 0xff;
@@ -522,11 +505,10 @@ WRITE32_HANDLER( pc_cga32_w )
 
 
 
-/***************************************************************************
-  Draw text mode with 40x25 characters (default) with high intensity bg.
-  The character cell size is 16x8
-***************************************************************************/
-
+/**
+ * Draw text mode with 40x25 characters (default) with high intensity bg.
+ * The character cell size is 16x8
+ */
 static void cga_text_inten(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	int sx, sy;
@@ -582,11 +564,10 @@ static void cga_text_inten(mame_bitmap *bitmap, struct crtc6845 *crtc)
 
 
 
-/***************************************************************************
-  Draw text mode with 40x25 characters (default) with high intensity bg.
-  The character cell size is 16x8
-***************************************************************************/
-
+/**
+ * Draw text mode with 40x25 characters (default) with high intensity bg.
+ * The character cell size is 16x8
+ */
 static void cga_text_inten_alt(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	int sx, sy;
@@ -638,10 +619,10 @@ static void cga_text_inten_alt(mame_bitmap *bitmap, struct crtc6845 *crtc)
 
 
 
-/***************************************************************************
-  Draw text mode with 40x25 characters (default) and blinking colors.
-  The character cell size is 16x8
-***************************************************************************/
+/**
+ * Draw text mode with 40x25 characters (default) and blinking colors.
+ * The character cell size is 16x8
+ */
 static void cga_text_blink(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	int sx, sy;
@@ -709,11 +690,10 @@ static void cga_text_blink(mame_bitmap *bitmap, struct crtc6845 *crtc)
 
 
 
-/***************************************************************************
-  Draw text mode with 40x25 characters (default) and blinking colors.
-  The character cell size is 16x8
-***************************************************************************/
-
+/**
+ * Draw text mode with 40x25 characters (default) and blinking colors.
+ * The character cell size is 16x8
+ */
 static void cga_text_blink_alt(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	int sx, sy;
@@ -777,24 +757,27 @@ static void cga_text_blink_alt(mame_bitmap *bitmap, struct crtc6845 *crtc)
 
 
 
-/***************************************************************************
-  Draw graphics mode with 320x200 pixels (default) with 2 bits/pixel.
-  Even scanlines are from CGA_base + 0x0000, odd from CGA_base + 0x2000
-  cga fetches 2 byte per crtc6845 access (not modeled here)!
-***************************************************************************/
-
+/**
+ * Draw graphics mode with 320x200 pixels (default) with 2 bits/pixel.
+ * Even scanlines are from CGA_base + 0x0000, odd from CGA_base + 0x2000
+ * cga fetches 2 byte per crtc6845 access (not modeled here)!
+ */
 static void cga_gfx_2bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	const UINT16 *palette;
 	int colorset = cga.color_select & 0x3F;
 
-	/* Most chipsets use bit 2 of the mode control register to 
-	 * access a third palette. But not consistently. */
+	/*
+	 * Most chipsets use bit 2 of the mode control register to
+	 * access a third palette. But not consistently.
+	 */
 	pc_cga_check_palette();
 	switch(CGA_CHIPSET)
 	{
-		/* The IBM Professional Graphics Controller behaves like
-		 * the PC1512, btw. */
+		/*
+		 * The IBM Professional Graphics Controller behaves like
+		 * the PC1512, btw.
+		 */
 		case CGA_CHIPSET_PC1512:
 		if ((colorset < 32) && (cga.mode_control & 4)) colorset += 64;
 		break;
@@ -807,7 +790,8 @@ static void cga_gfx_2bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 		break;
 	}	
 
-	/* The fact that our palette is located in cga_colortable is a vestigial
+	/*
+	 * The fact that our palette is located in cga_colortable is a vestigial
 	 * aspect from when we were doing that ugly trick where drawgfx() would
 	 * handle graphics drawing.  Truthfully, we should probably be using
 	 * palette_set_color() here and not doing the palette lookup in the loop
@@ -819,17 +803,17 @@ static void cga_gfx_2bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 
 
 
-/***************************************************************************
-  Draw graphics mode with 640x200 pixels (default).
-  The cell size is 1x1 (1 scanline is the real default)
-  Even scanlines are from CGA_base + 0x0000, odd from CGA_base + 0x2000
-***************************************************************************/
-
+/**
+ * Draw graphics mode with 640x200 pixels (default).
+ * The cell size is 1x1 (1 scanline is the real default)
+ * Even scanlines are from CGA_base + 0x0000, odd from CGA_base + 0x2000
+ */
 static void cga_gfx_1bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	const UINT16 *palette;
 
-	/* The fact that our palette is located in cga_colortable is a vestigial
+	/*
+	 * The fact that our palette is located in cga_colortable is a vestigial
 	 * aspect from when we were doing that silly trick where drawgfx() would
 	 * handle graphics drawing.  Truthfully, we should probably be using
 	 * palette_set_color() here and not doing the palette lookup in the loop
@@ -868,7 +852,7 @@ static void cga_gfx_4bpp(mame_bitmap *bitmap, struct crtc6845 *crtc, int scale)
 	{
 		for (sh=0; sh<height; sh++, offs|=0x2000) 
 		{ 
-			// char line 0 used as a12 line in graphic mode
+			/* char line 0 used as a12 line in graphic mode */
 			if (!(sh & 1))
 			{
 				for (i=offs, sx=0; sx<columns; sx++, i=(i+1)&0x1fff) 
@@ -898,11 +882,12 @@ static void cga_gfx_4bpp(mame_bitmap *bitmap, struct crtc6845 *crtc, int scale)
 }
 
 
-/* The hi-res graphics mode on a colour composite monitor 
+/**
+ * The hi-res graphics mode on a colour composite monitor
  *
  * The different scaling factors mean that the '160x200' versions of screens
  * are the same size as the normal colour ones.
- */ 
+ */
 static void cga_gfx_4bpph(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	pc_cga_check_palette();
@@ -910,7 +895,9 @@ static void cga_gfx_4bpph(mame_bitmap *bitmap, struct crtc6845 *crtc)
 }
 
 	
-/* The lo-res graphics mode on a colour composite monitor */
+/**
+ * The lo-res graphics mode on a colour composite monitor
+ */
 static void cga_gfx_4bppl(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	pc_cga_check_palette();
@@ -949,12 +936,11 @@ INLINE void pgfx_plot_unit_4bpp(mame_bitmap *bitmap,
 
 
 
-/***************************************************************************
-  Draw graphics mode with 640x200 pixels (default) with 2 bits/pixel.
-  Even scanlines are from CGA_base + 0x0000, odd from CGA_base + 0x2000
-  Second plane at CGA_base + 0x4000 / 0x6000 
-***************************************************************************/
-
+/**
+ * Draw graphics mode with 640x200 pixels (default) with 2 bits/pixel.
+ * Even scanlines are from CGA_base + 0x0000, odd from CGA_base + 0x2000
+ * Second plane at CGA_base + 0x4000 / 0x6000
+ */
 static void cga_pgfx_4bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	int i, sx, sy, sh;
@@ -967,7 +953,7 @@ static void cga_pgfx_4bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 	{
 		for (sh=0; sh<height; sh++, offs|=0x2000) 
 		{ 
-			// char line 0 used as a12 line in graphic mode
+			/* char line 0 used as a12 line in graphic mode */
 			if (!(sh & 1))
 			{
 				for (i=offs, sx=0; sx<columns; sx++, i=(i+1)&0x1fff) 
@@ -1039,12 +1025,11 @@ INLINE void pgfx_plot_unit_2bpp(mame_bitmap *bitmap,
 
 
 
-/***************************************************************************
-  Draw graphics mode with 320x200 pixels (default) with 2 bits/pixel.
-  Even scanlines are from CGA_base + 0x0000, odd from CGA_base + 0x2000
-  cga fetches 2 byte per crtc6845 access (not modeled here)!
-***************************************************************************/
-
+/**
+ * Draw graphics mode with 320x200 pixels (default) with 2 bits/pixel.
+ * Even scanlines are from CGA_base + 0x0000, odd from CGA_base + 0x2000
+ * cga fetches 2 byte per crtc6845 access (not modeled here)!
+ */
 static void cga_pgfx_2bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	int i, sx, sy, sh;
@@ -1055,13 +1040,17 @@ static void cga_pgfx_2bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 	int colorset = cga.color_select & 0x3F;
 	const UINT16 *palette;
 
-	/* Most chipsets use bit 2 of the mode control register to 
-	 * access a third palette. But not consistently. */
+	/*
+	 * Most chipsets use bit 2 of the mode control register to
+	 * access a third palette. But not consistently.
+	 */
 	pc_cga_check_palette();
 	switch(CGA_CHIPSET)
 	{
-		/* The IBM Professional Graphics Controller behaves like
-		 * the PC1512, btw. */
+		/*
+		 * The IBM Professional Graphics Controller behaves like
+		 * the PC1512, btw.
+		 */
 		case CGA_CHIPSET_PC1512:
 		if ((colorset < 32) && (cga.mode_control & 4)) colorset += 64;
 		break;
@@ -1075,7 +1064,8 @@ static void cga_pgfx_2bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 	}	
 
 
-	/* The fact that our palette is located in cga_colortable is a vestigial
+	/*
+	 * The fact that our palette is located in cga_colortable is a vestigial
 	 * aspect from when we were doing that ugly trick where drawgfx() would
 	 * handle graphics drawing.  Truthfully, we should probably be using
 	 * palette_set_color() here and not doing the palette lookup in the loop
@@ -1086,7 +1076,7 @@ static void cga_pgfx_2bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 
 		for (sh=0; sh<height; sh++)
 		{
-			if (!(sh&1)) { // char line 0 used as a12 line in graphic mode
+			if (!(sh&1)) { /* char line 0 used as a12 line in graphic mode */
 				for (i=offs, sx=0; sx<columns; sx++, i=(i+1)&0x1fff)
 				{
 					if (!dirtybuffer || dirtybuffer[i])
@@ -1115,9 +1105,11 @@ static void cga_pgfx_2bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 
 
 
-// amstrad pc1512 video hardware
-// mapping of the 4 planes into videoram
-// (text data should be readable at videoram+0)
+/*
+ * amstrad pc1512 video hardware
+ * mapping of the 4 planes into videoram
+ * (text data should be readable at videoram+0)
+ */
 static const int videoram_offset[4]= { 0xc000, 0x8000, 0x4000, 0 };
 INLINE void pc1512_plot_unit(mame_bitmap *bitmap, 
 							 int x, int y, int offs)
@@ -1127,10 +1119,10 @@ INLINE void pc1512_plot_unit(mame_bitmap *bitmap,
 
 	for (i = 0; i < 4; i++) values[i] = 0;
 
-	if (cga.color_select & 1) values[0]=videoram[offs|videoram_offset[0]]; // red
-	if (cga.color_select & 2) values[1]=videoram[offs|videoram_offset[1]]<<1; // green
-	if (cga.color_select & 4) values[2]=videoram[offs|videoram_offset[2]]<<2; // blue
-	if (cga.color_select & 8) values[3]=videoram[offs|videoram_offset[3]]<<3; // intensity
+	if (cga.color_select & 1) values[0]=videoram[offs|videoram_offset[0]]; /* red */
+	if (cga.color_select & 2) values[1]=videoram[offs|videoram_offset[1]]<<1; /* green */
+	if (cga.color_select & 4) values[2]=videoram[offs|videoram_offset[2]]<<2; /* blue */
+	if (cga.color_select & 8) values[3]=videoram[offs|videoram_offset[3]]<<3; /* intensity */
 
 	for (i=7; i>=0; i--)
 	{
@@ -1145,12 +1137,11 @@ INLINE void pc1512_plot_unit(mame_bitmap *bitmap,
 
 
 
-/***************************************************************************
-  Draw graphics mode with 640x200 pixels (default).
-  The cell size is 1x1 (1 scanline is the real default)
-  Even scanlines are from CGA_base + 0x0000, odd from CGA_base + 0x2000
-***************************************************************************/
-
+/**
+ * Draw graphics mode with 640x200 pixels (default).
+ * The cell size is 1x1 (1 scanline is the real default)
+ * Even scanlines are from CGA_base + 0x0000, odd from CGA_base + 0x2000
+ */
 static void pc1512_gfx_4bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 {
 	int i, sx, sy, sh;
@@ -1165,7 +1156,7 @@ static void pc1512_gfx_4bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 		{ 
  			if (sy*height+sh >= bitmap->height)
 				break;
-			// char line 0 used as a12 line in graphic mode
+			/* char line 0 used as a12 line in graphic mode */
 			if (!(sh & 1))
 			{
 				for (i=offs, sx=0; sx<columns; sx++, i=(i+1)&0x1fff) 
@@ -1196,10 +1187,9 @@ static void pc1512_gfx_4bpp(mame_bitmap *bitmap, struct crtc6845 *crtc)
 
 
 
-/***************************************************************************
-  Mark all text positions with attribute bit 7 set dirty
- ***************************************************************************/
-
+/**
+ * Mark all text positions with attribute bit 7 set dirty
+ */
 static void pc_cga_blink_textcolors(int on)
 {
 	int i, offs, size;
@@ -1237,10 +1227,6 @@ static int cga_blinkthisframe(void)
 }
 	
 
-
-/***************************************************************************
-  Choose the appropriate video mode
-***************************************************************************/
 
 pc_video_update_proc pc_cga_choosevideomode(int *width, int *height, struct crtc6845 *crtc)
 {
@@ -1306,8 +1292,10 @@ pc_video_update_proc pc_cga_choosevideomode(int *width, int *height, struct crtc
 		if ((cga.mode_control & 2) && (cga.plantronics & 0x10))
 			proc = cga_pgfx_4bpp;
 
-		/* The 160x200 modes are only available on a composite 
-		 * monitor */	
+		/*
+		 * The 160x200 modes are only available on a composite
+		 * monitor
+		 */
 		if (proc == cga_gfx_4bppl && 
 		    CGA_MONITOR != CGA_MONITOR_COMPOSITE) proc = cga_gfx_2bpp;
 		if (proc == cga_gfx_4bpph && 
@@ -1349,10 +1337,12 @@ WRITE8_HANDLER ( pc1512_w )
 		memory_set_bankptr(1, videoram + videoram_offset[data & 3]);
 		break;
 
-	/* The PC1512 doesn't have a full 6845; writes to the first 9 6845
+	/*
+	 * The PC1512 doesn't have a full 6845; writes to the first 9 6845
 	 * registers are ignored, and screen resolution is entirely controlled
 	 * by the mode control register. Since MESS does actually use the
-	 * character columns register, program it manually. */
+	 * character columns register, program it manually.
+	 */
 
 	case 0x8:
 		char_height = crtc6845_get_char_height(crtc6845);
@@ -1422,7 +1412,7 @@ WRITE8_HANDLER ( pc1512_videoram_w )
 VIDEO_START( pc1512 )
 {
 	videoram = (UINT8*) auto_malloc(0x10000);
-	videoram_size = 0x4000; //! used in cga this way, size of plain memory in 1 bank
+	videoram_size = 0x4000; /* ! used in cga this way, size of plain memory in 1 bank */
 	memory_set_bankptr(1,videoram + videoram_offset[0]);
 	pc1512.write = 0xf;
 	pc1512.read = 0;

@@ -1,59 +1,55 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/*******************************************************************************************
-
-The Couples (c) 1986/1988 The Couples (?)
-
-Preliminary driver by Angelo Salese
-
-This seems the second revision of the Merit.c HW,with the rom banking,the backup ram &
-some sort of protection/funky ram banking which involves a program uploaded into
-the backup ram itself.
-
-TODO:
--Fix graphics bugs;
--Support the C.R.T.C 6845 features;
--Inputs are sometimes buggy;
--Colors;
--Merge with the Merit.c driver;
--Uncertain Manufacturer & Year of production,is it Merit,it is an hack/bootleg running
-on that board or Merit got bankrupt and can't use his trademark?
-- update 2006018 by f205v: in-game grafics clearly displays Merit simbol, for this reason
-I changed manufacturer to "Merit"
-
-********************************************************************************************
-
-Main CPU : Z80B CPU
-
-Sound : AY3-8910 + 2 x Nec D8255AC-2
-
-Other : MC6845P
-
-Battery backup ram (6264)
-
-Provided to you by Thierry (ShinobiZ) & Gerald (COY)
-
-*******************************************************************************************/
+/*
+ * The Couples (c) 1986/1988 The Couples (?)
+ *
+ * Preliminary driver by Angelo Salese
+ *
+ * This seems the second revision of the Merit.c HW,with the rom banking,the backup ram &
+ * some sort of protection/funky ram banking which involves a program uploaded into
+ * the backup ram itself.
+ *
+ * TODO:
+ * -Fix graphics bugs;
+ * -Support the C.R.T.C 6845 features;
+ * -Inputs are sometimes buggy;
+ * -Colors;
+ * -Merge with the Merit.c driver;
+ * -Uncertain Manufacturer & Year of production,is it Merit,it is an hack/bootleg running
+ * on that board or Merit got bankrupt and can't use his trademark?
+ * - update 2006018 by f205v: in-game grafics clearly displays Merit simbol, for this reason
+ * I changed manufacturer to "Merit"
+ *
+ * Main CPU : Z80B CPU
+ *
+ * Sound : AY3-8910 + 2 x Nec D8255AC-2
+ *
+ * Other : MC6845P
+ *
+ * Battery backup ram (6264)
+ *
+ * Provided to you by Thierry (ShinobiZ) & Gerald (COY)
+ */
 
 /*
-    Differences from MAME:
-
-    In MAME this driver was merged into merit.cpp (Merit trivia games, by
-    Pierpaolo Prazzoli), where these sets are bootlegs of Match'em Up, the
-    clones of the new parent matchem. Here the original couple.c driver is
-    kept, aligned to the MAME sets, names, inputs and hardware description:
-
-    - the 2K ROM at 0xb000 is the CRT-209 module code (a plain 2716 on the
-      bootlegs) and not a color PROM. It is mapped as ROM over the backup RAM
-      and descrambled at start-up (address and data lines swapped, as the
-      init_crt209 of MAME). The backup RAM hack of the old driver is removed.
-    - the colors come from the 4 bit palette RAM at 0xf800, addressed by the
-      attribute and the tile pixel, like in MAME, with the same 16 pens.
-    - the CRTC is not emulated: the screen is a fixed 64x32 tiles of 8x8
-      pixels, redrawn every frame (the palette RAM is not updated per scanline).
-    - not emulated: the flip screen, the player lamps, the coin counter of the
-      AY8910 port A and the display blanking color of the PPI port C bit 3.
-*/
+ * Differences from MAME:
+ *
+ * In MAME this driver was merged into merit.cpp (Merit trivia games, by
+ * Pierpaolo Prazzoli), where these sets are bootlegs of Match'em Up, the
+ * clones of the new parent matchem. Here the original couple.c driver is
+ * kept, aligned to the MAME sets, names, inputs and hardware description:
+ *
+ * - the 2K ROM at 0xb000 is the CRT-209 module code (a plain 2716 on the
+ *   bootlegs) and not a color PROM. It is mapped as ROM over the backup RAM
+ *   and descrambled at start-up (address and data lines swapped, as the
+ *   init_crt209 of MAME). The backup RAM hack of the old driver is removed.
+ * - the colors come from the 4 bit palette RAM at 0xf800, addressed by the
+ *   attribute and the tile pixel, like in MAME, with the same 16 pens.
+ * - the CRTC is not emulated: the screen is a fixed 64x32 tiles of 8x8
+ *   pixels, redrawn every frame (the palette RAM is not updated per scanline).
+ * - not emulated: the flip screen, the player lamps, the coin counter of the
+ *   AY8910 port A and the display blanking color of the PPI port C bit 3.
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -66,13 +62,12 @@ static UINT8 *vram_attr, *vram_video;
 static UINT8 palette_ram[0x400];
 static UINT16 extra_video_bank_bit;
 
-/*
-Attribute RAM (0xe800)
-x--- ---- extra tile number bit
--x-- ---- gfx region (0 = 3 bit planes, 1 = single bit plane)
---xx xxxx ---- palette group (with bit 6, 128 groups of 8 pens in the palette RAM)
-*/
-
+/**
+ * Attribute RAM (0xe800)
+ * x--- ---- extra tile number bit
+ * -x-- ---- gfx region (0 = 3 bit planes, 1 = single bit plane)
+ * --xx xxxx ---- palette group (with bit 6, 128 groups of 8 pens in the palette RAM)
+ */
 VIDEO_START( couple )
 {
 	memset(palette_ram, 0, sizeof(palette_ram));
@@ -141,7 +136,9 @@ static WRITE8_HANDLER( couple_palette_w )
 	palette_ram[((vram_attr[offset] & 0x7f) << 3) | (offset & 0x07)] = data & 0x0f;
 }
 
-/* bit 7 is a random bit */
+/**
+ * Bit 7 is a random bit
+ */
 static READ8_HANDLER( couple_in2_r )
 {
 	return (input_port_3_r(offset) & 0x7f) | (mame_rand() & 0x80);
@@ -433,9 +430,11 @@ ROM_START( couple ) /* PCB is marked: "230188", bootleg of Match'em Up (6221-51 
 	ROM_LOAD( "6.10d", 0x00000, 0x8000, CRC(a6a9a73d) SHA1(f3cb1d434d730f6e00f48079eaf8b88f57779fa0) )
 ROM_END
 
-/*f205v's dump,same except for the first z80 rom,first noticeable differences are that
-it doesn't jump to the backup ram area and it gives an extra play if you reach a certain
-amount of points (there is a dip switch to select the trigger: 150.000 or 200.000*/
+/*
+ * f205v's dump,same except for the first z80 rom,first noticeable differences are that
+ * it doesn't jump to the backup ram area and it gives an extra play if you reach a certain
+ * amount of points (there is a dip switch to select the trigger: 150.000 or 200.000
+ */
 ROM_START( couplep ) /* PCB is marked: "230188", bootleg of Match'em Up (6221-51 U5-0) */
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )
 	ROM_LOAD( "p_1.1d", 0x00000, 0x8000, CRC(4601ace6) SHA1(a824ceebf8b9ce77ef2c8e92636e4261f2ae0420) ) /* doesn't jump to the backup RAM area */
@@ -470,12 +469,16 @@ static DRIVER_INIT( couple )
 {
 	UINT8 *ROM = memory_region(REGION_CPU1);
 
-	/* the banked rom isn't a *real* banking, it's just a strange rom hook-up: it is always
-	   the same 8K, at 0x14000 (2.1e of the bootlegs, u6 of Match'em Up) */
+	/*
+	 * the banked rom isn't a *real* banking, it's just a strange rom hook-up: it is always
+	 * the same 8K, at 0x14000 (2.1e of the bootlegs, u6 of Match'em Up)
+	 */
 	memory_set_bankptr(1, ROM + 0x14000);
 
-	/* the CRT-209 code is stored with scrambled address and data lines, also in the
-	   standard 2716 of the bootlegs */
+	/*
+	 * the CRT-209 code is stored with scrambled address and data lines, also in the
+	 * standard 2716 of the bootlegs
+	 */
 	{
 		UINT8 buffer[0x800];
 		UINT8 *crt = ROM + 0xb000;
@@ -496,10 +499,12 @@ static DRIVER_INIT( couple )
 	}
 }
 
-/* Year is uncertain:
-title screen says "1988"
-PCB marking (set 2) and (set 3) says "230188"
-service mode says "6221-51 U5-0 12/02/86" */
+/*
+ * Year is uncertain:
+ * title screen says "1988"
+ * PCB marking (set 2) and (set 3) says "230188"
+ * service mode says "6221-51 U5-0 12/02/86"
+ */
 
 GAME( 1986, matchem, 0,       couple, matchem, couple, ROT0, "Merit",   "Match'em Up (6221-51, U5-1)", 0 )
 GAME( 1988, couple,  matchem, couple, couple,  couple, ROT0, "bootleg", "The Couples (set 1)", 0 )

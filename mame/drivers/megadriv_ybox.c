@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, David Haywood
 
-/* Y-BOX arcade hardware with a Mega Drive-compatible VDP and an M6295. */
+/*
+ * Y-BOX arcade hardware with a Mega Drive-compatible VDP and an M6295.
+ */
 
 #include "driver.h"
 #include "genesis.h"
@@ -156,7 +158,9 @@ static READ16_HANDLER( jingling_id_r )
 	return 0x3400;
 }
 
-/* Each read ends the current protection command sequence. */
+/**
+ * Each read ends the current protection command sequence.
+ */
 static READ16_HANDLER( jzth_prot_r )
 {
 	unsigned int count = prot_count;
@@ -202,8 +206,10 @@ static READ16_HANDLER( ybox_vdp_r )
 {
 	UINT16 data = genesis_vdp_r(offset, mem_mask);
 
-	/* The legacy beam position is scaled to the active width, so expose HBLANK
-	   in the last fifth of each line for the palette writes synchronized to it. */
+	/*
+	 * The legacy beam position is scaled to the active width, so expose HBLANK
+	 * in the last fifth of each line for the palette writes synchronized to it.
+	 */
 	if ((offset == 2 || offset == 3) && cpu_gethorzbeampos() >= (Machine->drv->screen_width * 4) / 5)
 		data |= 0x0004;
 	return data;

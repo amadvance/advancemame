@@ -1,88 +1,84 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Coates, Couriersud
-/***************************************************************************
-
-Century CVS System
-
-MAIN BOARD:
-
-             FLAG LOW               |   FLAG HIGH
-------------------------------------+-----------------------------------
-1C00-1FFF    SYSTEM RAM             |   SYSTEM RAM
-                                    |
-                                    |
-1800-1BFF    ATTRIBUTE RAM 32X28    |   SCREEN RAM 32X28
-1700         2636 1                 |   CHARACTER RAM 1 256BYTES OF 1K*
-1600         2636 2                 |   CHARACTER RAM 2 256BYTES OF 1K*
-1500         2636 3                 |   CHARACTER RAM 3 256BYTES OF 1K*
-1400         BULLET RAM             |   PALETTE RAM 16BYTES
-                                    |
-                                    |
-0000-13FF    PROGRAM ROM'S          |   PROGRAM ROM'S
-
-* Note the upper two address lines are latched using a IO read. The IO map only has
-  space for 128 character bit maps
-
-The CPU CANNOT read the character PROM'S
-        ------
-
-                         CVS IO MAP
-                         ----------
-ADR14 ADR13 | READ                                      | WRITE
-------------+-------------------------------------------+-----------------------------
-  1     0   | COLLISION RESET                           | D0 = STARS ON
-            |                                           | D1 = SHADE BRIGHTER TO RIGHT
-            |                                           | D2 = SCREEN ROTATE
- read/write |                                           | D3 = SHADE BRIGHTER TO LEFT
-   Data     |                                           | D4 = LAMP 1 (CN1 1)
-            |                                           | D5 = LAMP 2 (CN1 2)
-            |                                           | D6 = SHADE BRIGHTER TO BOTTOM
-            |                                           | D7 = SHADE BRIGHTER TO TOP
-------------+-------------------------------------------+------------------------------
-  X     1   | A0-2: 0 STROBE CN2 1                      | VERTICAL SCROLL OFFSET
-            |       1 STROBE CN2 11                     |
-            |       2 STROBE CN2 2                      |
-            |       3 STROBE CN2 3                      |
-            |       4 STROBE CN2 4                      |
-            |       5 STROBE CN2 12                     |
-            |       6 STROBE DIP SW3                    |
-            |       7 STROBE DIP SW2                    |
-            |                                           |
- read/write | A4-5: CHARACTER PROM/RAM SELECTION MODE   |
-  extended  | There are 256 characters in total. The    |
-            | higher ones can be user defined in RAM.   |
-            | The split between PROM and RAM characters |
-            | is variable.                              |
-            |                ROM              RAM       |
-            | A4 A5 MODE  CHARACTERS       CHARACTERS   |
-            | 0  0   0    224 (0-223)      32  (224-255)|
-            | 0  1   1    192 (0-191)      64  (192-255)|
-            | 1  0   2    256 (0-255)      0            |
-            | 1  1   3    128 (0-127)      128 (128-255)|
-            |                                           |
-            |                                           |
-            | A6-7: SELECT CHARACTER RAM's              |
-            |       UPPER ADDRESS BITS A8-9             |
-            |       (see memory map)                    |
-------------+-------------------------------------------+-------------------------------
-  0     0   | COLLISION DATA BYTE:                      | SOUND CONTROL PORT
-            | D0 = OBJECT 1 AND 2                       |
-            | D1 = OBJECT 2 AND 3                       |
- read/write | D2 = OBJECT 1 AND 3                       |
-  control   | D3 = ANY OBJECT AND BULLET                |
-            | D4 = OBJECT 1 AND CP1 OR CP2              |
-            | D5 = OBJECT 2 AND CP1 OR CP2              |
-            | D6 = OBJECT 3 AND CP1 OR CP2              |
-            | D7 = BULLET AND CP1 OR CP2                |
-------------+-------------------------------------------+-------------------------------
-
-Driver by
-    Mike Coates
-
-Hardware Info
- Malcolm & Darren
-
-***************************************************************************/
+/*
+ * Century CVS System
+ *
+ * MAIN BOARD:
+ *
+ *              FLAG LOW               |   FLAG HIGH
+ * ------------------------------------+-----------------------------------
+ * 1C00-1FFF    SYSTEM RAM             |   SYSTEM RAM
+ *                                     |
+ *                                     |
+ * 1800-1BFF    ATTRIBUTE RAM 32X28    |   SCREEN RAM 32X28
+ * 1700         2636 1                 |   CHARACTER RAM 1 256BYTES OF 1K*
+ * 1600         2636 2                 |   CHARACTER RAM 2 256BYTES OF 1K*
+ * 1500         2636 3                 |   CHARACTER RAM 3 256BYTES OF 1K*
+ * 1400         BULLET RAM             |   PALETTE RAM 16BYTES
+ *                                     |
+ *                                     |
+ * 0000-13FF    PROGRAM ROM'S          |   PROGRAM ROM'S
+ *
+ * * Note the upper two address lines are latched using a IO read. The IO map only has
+ *   space for 128 character bit maps
+ *
+ * The CPU CANNOT read the character PROM'S
+ *
+ *                          CVS IO MAP
+ * ADR14 ADR13 | READ                                      | WRITE
+ * ------------+-------------------------------------------+-----------------------------
+ *   1     0   | COLLISION RESET                           | D0 = STARS ON
+ *             |                                           | D1 = SHADE BRIGHTER TO RIGHT
+ *             |                                           | D2 = SCREEN ROTATE
+ *  read/write |                                           | D3 = SHADE BRIGHTER TO LEFT
+ *    Data     |                                           | D4 = LAMP 1 (CN1 1)
+ *             |                                           | D5 = LAMP 2 (CN1 2)
+ *             |                                           | D6 = SHADE BRIGHTER TO BOTTOM
+ *             |                                           | D7 = SHADE BRIGHTER TO TOP
+ * ------------+-------------------------------------------+------------------------------
+ *   X     1   | A0-2: 0 STROBE CN2 1                      | VERTICAL SCROLL OFFSET
+ *             |       1 STROBE CN2 11                     |
+ *             |       2 STROBE CN2 2                      |
+ *             |       3 STROBE CN2 3                      |
+ *             |       4 STROBE CN2 4                      |
+ *             |       5 STROBE CN2 12                     |
+ *             |       6 STROBE DIP SW3                    |
+ *             |       7 STROBE DIP SW2                    |
+ *             |                                           |
+ *  read/write | A4-5: CHARACTER PROM/RAM SELECTION MODE   |
+ *   extended  | There are 256 characters in total. The    |
+ *             | higher ones can be user defined in RAM.   |
+ *             | The split between PROM and RAM characters |
+ *             | is variable.                              |
+ *             |                ROM              RAM       |
+ *             | A4 A5 MODE  CHARACTERS       CHARACTERS   |
+ *             | 0  0   0    224 (0-223)      32  (224-255)|
+ *             | 0  1   1    192 (0-191)      64  (192-255)|
+ *             | 1  0   2    256 (0-255)      0            |
+ *             | 1  1   3    128 (0-127)      128 (128-255)|
+ *             |                                           |
+ *             |                                           |
+ *             | A6-7: SELECT CHARACTER RAM's              |
+ *             |       UPPER ADDRESS BITS A8-9             |
+ *             |       (see memory map)                    |
+ * ------------+-------------------------------------------+-------------------------------
+ *   0     0   | COLLISION DATA BYTE:                      | SOUND CONTROL PORT
+ *             | D0 = OBJECT 1 AND 2                       |
+ *             | D1 = OBJECT 2 AND 3                       |
+ *  read/write | D2 = OBJECT 1 AND 3                       |
+ *   control   | D3 = ANY OBJECT AND BULLET                |
+ *             | D4 = OBJECT 1 AND CP1 OR CP2              |
+ *             | D5 = OBJECT 2 AND CP1 OR CP2              |
+ *             | D6 = OBJECT 3 AND CP1 OR CP2              |
+ *             | D7 = BULLET AND CP1 OR CP2                |
+ * ------------+-------------------------------------------+-------------------------------
+ *
+ * Driver by
+ *     Mike Coates
+ *
+ * Hardware Info
+ *  Malcolm & Darren
+ */
 
 #include "driver.h"
 #include "cpu/s2650/s2650.h"
@@ -115,10 +111,6 @@ READ8_HANDLER( cvs_2636_2_r );
 READ8_HANDLER( cvs_2636_3_r );
 READ8_HANDLER( cvs_character_mode_r );
 
-
-/***************************************************************************
-    Speech Calls
-***************************************************************************/
 
 static int speech_rom_address = 0;
 static int speech_rom_bit = 0;
@@ -245,9 +237,9 @@ static ADDRESS_MAP_START( cvs_cpu1_io, ADDRESS_SPACE_IO, 8 )
     AM_RANGE(0x02, 0x02) AM_READ(input_port_1_r)
 	AM_RANGE(0x03, 0x03) AM_READ(input_port_2_r)
     AM_RANGE(0x04, 0x04) AM_READ(input_port_3_r)
-	AM_RANGE(0x06, 0x06) AM_READ(input_port_4_r)		// Dip 1
-	AM_RANGE(0x07, 0x07) AM_READ(input_port_5_r)		// Dip 2
-    AM_RANGE(0x10, 0xff) AM_READ(cvs_character_mode_r)	// Programmable Character Settings
+	AM_RANGE(0x06, 0x06) AM_READ(input_port_4_r)		/* Dip 1 */
+	AM_RANGE(0x07, 0x07) AM_READ(input_port_5_r)		/* Dip 2 */
+    AM_RANGE(0x10, 0xff) AM_READ(cvs_character_mode_r)	/* Programmable Character Settings */
 	AM_RANGE(0x00, 0xff) AM_WRITE(cvs_scroll_w)
 	AM_RANGE(S2650_DATA_PORT, S2650_DATA_PORT) AM_READWRITE(cvs_collision_clear, cvs_video_fx_w)
 	AM_RANGE(S2650_CTRL_PORT, S2650_CTRL_PORT) AM_READWRITE(cvs_collision_r, control_port_w)
@@ -412,12 +404,6 @@ static MACHINE_DRIVER_START( cvs )
 	MDRV_SOUND_CONFIG(tms5110_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( cvs )
 	ROM_REGION( 0x8000, REGION_CPU3, 0 )
@@ -1398,11 +1384,7 @@ static DRIVER_INIT( raiders )
 }
 
 
-/******************************************************************************/
-
 GAME( 1981, cvs,        0,        cvs,      cvs,    0,          ROT90, "Century Electronics","CVS Bios", NOT_A_DRIVER )
-
-/******************************************************************************/
 
 GAME( 1981, cosmos,      cvs,      cvs,      cvs,    cosmos,     ROT90, "Century Electronics", "Cosmos", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL )
 GAME( 1981, darkwar,     cvs,      cvs,      cvs,    0,          ROT90, "Century Electronics", "Dark Warrior", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL )

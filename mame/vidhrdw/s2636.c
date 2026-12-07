@@ -1,79 +1,73 @@
 // license:BSD-3-Clause
 // copyright-holders:Vas Crabb
-/*************************************************************
- *                                                           *
- * Signetics 2636 video chip                                 *
- *                                                           *
- *************************************************************
-
- PVI REGISTER DESCRIPTION
- ------------------------
-
-       |              bit              |R/W| description
- byte  | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |   |
-       |                               |   |
- FC0   | size 4| size 3| size 2| size 1| W | size of the 4 objects(=sprites)
-       |                               |   |
- FC1   |       |C1 |C2 |C3 |C1 |C2 |C3 | W | colours of the 4 objects
-       |       |  colour 1 |  colour 2 |   |
- FC2   |       |C1 |C2 |C3 |C1 |C2 |C3 | W |
-       |       |  colour 3 |  colour 4 |   |
-       |                               |   |
- FC3   |                       |sh |pos| W | 1=shape 0=position
-       |                               |   | display format and position
- FC4   |            (free)             |   |
- FC5   |            (free)             |   |
-       |                               |   |
- FC6   |   |C1 |C2 |C3 |BG |scrn colr  | W | background lock and colour
-       |   |backg colr |enb|C1 |C2 |C3 |   | 3="enable"
-       |                               |   |
- FC7   |            sound              | W | squarewave output
-       |                               |   |
- FC8   |       N1      |      N2       | W | range of the 4 display digits
- FC9   |       N3      |      N4       | W |
-       |                               |   |
-       |obj/backgrnd   |complete object| R |
- FCA   | 1 | 2 | 3 | 4 | 1 | 2 | 3 | 4 |   |
-       |                               |   |
- FCB   |   |VR-|   object collisions   | R | Composition of object and back-
-       |   |LE |1/2|1/3|1/3|1/4|2/4|3/4|   | ground,collision detection and
-       |                               |   | object display as a state display
-       |                               |   | for the status register.Set VRLE.
-       |                               |   | wait for VRST.Read out or transmit
-       |                               |   | [copy?] all bits until reset by
-       |                               |   | VRST.
-       |                               |   |
- FCC   |            PORT1              | R | PORT1 and PORT2 for the range of
- FCD   |            PORT2              |   | the A/D conversion.Cleared by VRST
- FCE   |            (free)             |   |
- FCF   |            (free)             |   |
-
-
- Size control by byte FC0
-
-  bit  matrix
- |0|0|  8x10
- |0|1| 16x20
- |1|0| 32x40
- |1|1| 64x80
-
- CE1 and not-CE2 are outputs from the PVI.$E80..$EFF also controls the
- analogue multiplexer.
-
-
- SPRITES
- -------
-
- each object field: (=sprite data structure)
-
- 0 \ 10 bytes of bitmap (Each object is 8 pixels wide.)
- 9 /
- A   HC  horizontal object coordinate
- B   HCB horizontal dublicate coordinate
- C   VC  vertical object coordinate
- D   VCB vertical dublicate coordinate
-
- *************************************************************/
+/*
+ * *                                                           *
+ * * Signetics 2636 video chip                                 *
+ * *                                                           *
+ *
+ * PVI REGISTER DESCRIPTION
+ *
+ *       |              bit              |R/W| description
+ * byte  | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |   |
+ *       |                               |   |
+ * FC0   | size 4| size 3| size 2| size 1| W | size of the 4 objects(=sprites)
+ *       |                               |   |
+ * FC1   |       |C1 |C2 |C3 |C1 |C2 |C3 | W | colours of the 4 objects
+ *       |       |  colour 1 |  colour 2 |   |
+ * FC2   |       |C1 |C2 |C3 |C1 |C2 |C3 | W |
+ *       |       |  colour 3 |  colour 4 |   |
+ *       |                               |   |
+ * FC3   |                       |sh |pos| W | 1=shape 0=position
+ *       |                               |   | display format and position
+ * FC4   |            (free)             |   |
+ * FC5   |            (free)             |   |
+ *       |                               |   |
+ * FC6   |   |C1 |C2 |C3 |BG |scrn colr  | W | background lock and colour
+ *       |   |backg colr |enb|C1 |C2 |C3 |   | 3="enable"
+ *       |                               |   |
+ * FC7   |            sound              | W | squarewave output
+ *       |                               |   |
+ * FC8   |       N1      |      N2       | W | range of the 4 display digits
+ * FC9   |       N3      |      N4       | W |
+ *       |                               |   |
+ *       |obj/backgrnd   |complete object| R |
+ * FCA   | 1 | 2 | 3 | 4 | 1 | 2 | 3 | 4 |   |
+ *       |                               |   |
+ * FCB   |   |VR-|   object collisions   | R | Composition of object and back-
+ *       |   |LE |1/2|1/3|1/3|1/4|2/4|3/4|   | ground,collision detection and
+ *       |                               |   | object display as a state display
+ *       |                               |   | for the status register.Set VRLE.
+ *       |                               |   | wait for VRST.Read out or transmit
+ *       |                               |   | [copy?] all bits until reset by
+ *       |                               |   | VRST.
+ *       |                               |   |
+ * FCC   |            PORT1              | R | PORT1 and PORT2 for the range of
+ * FCD   |            PORT2              |   | the A/D conversion.Cleared by VRST
+ * FCE   |            (free)             |   |
+ * FCF   |            (free)             |   |
+ *
+ * Size control by byte FC0
+ *
+ *  bit  matrix
+ * |0|0|  8x10
+ * |0|1| 16x20
+ * |1|0| 32x40
+ * |1|1| 64x80
+ *
+ * CE1 and not-CE2 are outputs from the PVI.$E80..$EFF also controls the
+ * analogue multiplexer.
+ *
+ * SPRITES
+ *
+ * each object field: (=sprite data structure)
+ *
+ * 0 \ 10 bytes of bitmap (Each object is 8 pixels wide.)
+ * 9 /
+ * A   HC  horizontal object coordinate
+ * B   HCB horizontal dublicate coordinate
+ * C   VC  vertical object coordinate
+ * D   VCB vertical dublicate coordinate
+ */
 
 #include "driver.h"
 #include "s2636.h"
@@ -123,16 +117,15 @@ void s2636_w(unsigned char *workram,int offset,int data,unsigned char *dirty)
     }
 }
 
-/*****************************************/
-/* Check for Collision between 2 sprites */
-/*****************************************/
-
+/**
+ * Check for Collision between 2 sprites
+ */
 static int SpriteCheck(int first,int second,unsigned char *workram,int Graphics_Bank,mame_bitmap *collision_bitmap)
 {
 	int Checksum=0;
 	int x,y;
 
-    // Does not check shadow sprites yet
+    /* Does not check shadow sprites yet */
 
     if((workram[SpriteOffset[first] + 10] != 0xff) && (workram[SpriteOffset[second] + 10] != 0xff))
     {

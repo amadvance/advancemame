@@ -1,22 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Mathis Rosenhauer
-/***************************************************************************
-
-	Video hardware for CoCo/Dragon family
-
-	driver by Nathan Woods
-
-	See mess/machine/coco.c for references
- 
-	TODO: Determine how the CoCo 2B (which used the M6847T1 was hooked up
-	to the M6847T1 chip to generate its text video modes.  My best guess is as
-	follows:
-
-		GM0 would enable lowercase if INV is off, and force INV on by default
-		GM1 would toggle INV
-		GM2 enables an alternate border
-
-***************************************************************************/
+/*
+ * Video hardware for CoCo/Dragon family
+ *
+ * driver by Nathan Woods
+ *
+ * See mess/machine/coco.c for references
+ *
+ * TODO: Determine how the CoCo 2B (which used the M6847T1 was hooked up
+ * to the M6847T1 chip to generate its text video modes.  My best guess is as
+ * follows:
+ *
+ *     GM0 would enable lowercase if INV is off, and force INV on by default
+ *     GM1 would toggle INV
+ *     GM2 enables an alternate border
+ */
 
 #include <assert.h>
 #include <math.h>
@@ -28,12 +26,6 @@
 #include "vidhrdw/generic.h"
 #include "includes/coco.h"
 
-
-/*************************************
- *
- *	Code
- *
- *************************************/
 
 ATTR_CONST UINT8 coco_get_attributes(UINT8 c)
 {
@@ -73,8 +65,10 @@ static void internal_video_start_coco(m6847_type type)
 	memset(&cfg, 0, sizeof(cfg));
 	cfg.type = type;
 	
-	/* NPW 14-May-2006 - Ugly hack; using CPU timing factor seems to break some
-	 * Dragon games */
+	/*
+	 * NPW 14-May-2006 - Ugly hack; using CPU timing factor seems to break some
+	 * Dragon games
+	 */
 	if (Machine->gamedrv->name[0] == 'c')
 		cfg.cpu0_timing_factor = 4;
 

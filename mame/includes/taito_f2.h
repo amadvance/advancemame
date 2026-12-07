@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves, Bryan McPhail, Brad Oliver, Andrew Prime, Brian Troha, Nicola Salmoria
-/*----------- defined in vidhrdw/taito_f2.c -----------*/
+/*
+ * defined in vidhrdw/taito_f2.c
+ */
 
 extern UINT16 *f2_sprite_extension;
 extern size_t f2_spriteext_size;
@@ -48,8 +50,6 @@ WRITE16_HANDLER( taitof2_spritebank_w );
 READ16_HANDLER ( koshien_spritebank_r );
 WRITE16_HANDLER( koshien_spritebank_w );
 WRITE16_HANDLER( taitof2_sprite_extension_w );
-
-/*----------- defined in machine/cchip.c -----------*/
 
 extern UINT16 *cchip_ram;
 READ16_HANDLER ( cchip2_word_r );

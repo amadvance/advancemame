@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/***************************************************************************
-
-    MPEG audio support.  Only layer2 and variants for now.
-
-***************************************************************************/
+/*
+ * MPEG audio support.  Only layer2 and variants for now.
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C89. Used by the Sega Digital Sound Boards, and with the AMM
-    variant by the Yamaha YMZ770 (Cave CV1000).
-*/
+ * Differences from MAME:
+ *
+ * Written in C89. Used by the Sega Digital Sound Boards, and with the AMM
+ * variant by the Yamaha YMZ770 (Cave CV1000).
+ */
 
 #ifndef MPEG_AUDIO_H
 #define MPEG_AUDIO_H
@@ -45,13 +43,17 @@ struct mpeg_audio
 void mpeg_audio_init( struct mpeg_audio *m, const void *base, int accepted );
 void mpeg_audio_clear( struct mpeg_audio *m );
 
-/* decodes one frame (384 or 1152 samples per channel) from bit position *pos
-   up to limit (in bits); returns 1 and moves *pos on success, 0 otherwise */
+/*
+ * decodes one frame (384 or 1152 samples per channel) from bit position *pos
+ * up to limit (in bits); returns 1 and moves *pos on success, 0 otherwise
+ */
 int mpeg_audio_decode_buffer( struct mpeg_audio *m, int *pos, int limit, short *output,
 		int *output_samples, int *sample_rate, int *channels );
 
-/* the same, with atbl: the parameter index of the older AMMSL constant
-   bitrate samples (in the top bits of the sample pointer) */
+/*
+ * the same, with atbl: the parameter index of the older AMMSL constant
+ * bitrate samples (in the top bits of the sample pointer)
+ */
 int mpeg_audio_decode_buffer_atbl( struct mpeg_audio *m, int *pos, int limit, short *output,
 		int *output_samples, int *sample_rate, int *channels, int atbl );
 

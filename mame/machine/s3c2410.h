@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Tim Schuerewegen
-/* Samsung S3C2410 registers and peripheral state. */
+/*
+ * Samsung S3C2410 registers and peripheral state.
+ */
 #ifndef S3C2410_H
 #define S3C2410_H
 

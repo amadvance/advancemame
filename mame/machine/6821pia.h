@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/**********************************************************************
-
-    Motorola 6821 PIA interface and emulation
-
-    This function emulates all the functionality of up to 4 M6821
-    peripheral interface adapters.
-
-**********************************************************************/
+/*
+ * Motorola 6821 PIA interface and emulation
+ *
+ * This function emulates all the functionality of up to 4 M6821
+ * peripheral interface adapters.
+ */
 
 #ifndef PIA_6821
 #define PIA_6821
@@ -70,7 +68,6 @@ int pia_get_irq_a(int which);
 int pia_get_irq_b(int which);
 
 #define PIA_UNUSED_VAL(x) ((read8_handler)(x+1))
-/******************* Standard 8-bit CPU interfaces, D0-D7 *******************/
 
 READ8_HANDLER( pia_0_r );
 READ8_HANDLER( pia_1_r );
@@ -90,8 +87,6 @@ WRITE8_HANDLER( pia_5_w );
 WRITE8_HANDLER( pia_6_w );
 WRITE8_HANDLER( pia_7_w );
 
-/******************* Standard 16-bit CPU interfaces, D0-D7 *******************/
-
 READ16_HANDLER( pia_0_lsb_r );
 READ16_HANDLER( pia_1_lsb_r );
 READ16_HANDLER( pia_2_lsb_r );
@@ -110,8 +105,6 @@ WRITE16_HANDLER( pia_5_lsb_w );
 WRITE16_HANDLER( pia_6_lsb_w );
 WRITE16_HANDLER( pia_7_lsb_w );
 
-/******************* Standard 16-bit CPU interfaces, D8-D15 *******************/
-
 READ16_HANDLER( pia_0_msb_r );
 READ16_HANDLER( pia_1_msb_r );
 READ16_HANDLER( pia_2_msb_r );
@@ -129,8 +122,6 @@ WRITE16_HANDLER( pia_4_msb_w );
 WRITE16_HANDLER( pia_5_msb_w );
 WRITE16_HANDLER( pia_6_msb_w );
 WRITE16_HANDLER( pia_7_msb_w );
-
-/******************* 8-bit A/B port interfaces *******************/
 
 WRITE8_HANDLER( pia_0_porta_w );
 WRITE8_HANDLER( pia_1_porta_w );
@@ -167,8 +158,6 @@ READ8_HANDLER( pia_4_portb_r );
 READ8_HANDLER( pia_5_portb_r );
 READ8_HANDLER( pia_6_portb_r );
 READ8_HANDLER( pia_7_portb_r );
-
-/******************* 1-bit CA1/CA2/CB1/CB2 port interfaces *******************/
 
 WRITE8_HANDLER( pia_0_ca1_w );
 WRITE8_HANDLER( pia_1_ca1_w );

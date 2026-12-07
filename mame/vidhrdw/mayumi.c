@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/******************************************************************************
-
-Kikiippatsu Mayumi-chan (c) 1988 Victory L.L.C.
-
-Video hardware
-    driver by Uki
-
-******************************************************************************/
+/*
+ * Kikiippatsu Mayumi-chan (c) 1988 Victory L.L.C.
+ *
+ * Video hardware
+ *     driver by Uki
+ */
 
 #include "driver.h"
 

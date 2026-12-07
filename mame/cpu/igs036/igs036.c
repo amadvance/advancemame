@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ryan Holtz
-/* Converted from MAME 0.287 to the AdvanceMAME C CPU interface. */
+/*
+ * Converted from MAME 0.287 to the AdvanceMAME C CPU interface.
+ */
 #include "driver.h"
 #include "debugger.h"
 #include <stdint.h>
@@ -211,15 +213,15 @@ static uint32_t arm7_rt_r_callback(offs_t offset)
 			case 0:
 				switch (op2)
 				{
-					case 0: // chip ID
+					case 0: /* chip ID */
 						data = 0x41059461;
 						break;
 
-					case 1: // cache ID
+					case 1: /* cache ID */
 						data = 0x0f0d2112;
 						break;
 
-					case 2: // TCM size
+					case 2: /* TCM size */
 						data = (6 << 6) | (5 << 18);
 						break;
 				}
@@ -261,28 +263,28 @@ static void arm7_rt_w_callback(offs_t offset, uint32_t data)
 	{
 		switch (cReg)
 		{
-			case 1: // control
+			case 1: /* control */
 				cp15_control = data;
 				RefreshDTCM();
 				RefreshITCM();
 				break;
 
-			case 2: // Protection Unit cacheability bits
+			case 2: /* Protection Unit cacheability bits */
 				break;
 
-			case 3: // write bufferability bits for PU
+			case 3: /* write bufferability bits for PU */
 				break;
 
-			case 5: // protection unit region controls
+			case 5: /* protection unit region controls */
 				break;
 
-			case 6: // protection unit region controls 2
+			case 6: /* protection unit region controls 2 */
 				break;
 
-			case 7: // cache commands
+			case 7: /* cache commands */
 				break;
 
-			case 9: // cache lockdown & TCM controls
+			case 9: /* cache lockdown & TCM controls */
 				if (op3 == 1)
 				{
 					if (op2 == 0)
@@ -320,7 +322,7 @@ static void RefreshITCM()
 {
 	if (cp15_control & (1U <<18))
 	{
-		cp15_itcm_base = 0; //(cp15_itcm_reg & ~0xfff);
+		cp15_itcm_base = 0; /* (cp15_itcm_reg & ~0xfff); */
 		cp15_itcm_size = 512 << ((cp15_itcm_reg & 0x3f) >> 1);
 		cp15_itcm_end = cp15_itcm_base + cp15_itcm_size;
 	}
@@ -331,7 +333,9 @@ static void RefreshITCM()
 	}
 }
 
-/* TCM is byte-addressed and little endian, independent of host alignment. */
+/**
+ * TCM is byte-addressed and little endian, independent of host alignment.
+ */
 static uint8_t *tcm_pointer(offs_t addr)
 {
 	if (addr >= cp15_itcm_base && addr - cp15_itcm_base < cp15_itcm_size) return ITCM + (addr & 0x7fff);
@@ -462,9 +466,7 @@ static int igs036_execute(int cycles)
 						break;
 				}
 			}
-			/*******************************************************************/
 			/* If we got here - condition satisfied, so decode the instruction */
-			/*******************************************************************/
 			ops_handler[((insn & 0xF000000) >> 24) + op_offset](insn);
 		}
 skip_exec:

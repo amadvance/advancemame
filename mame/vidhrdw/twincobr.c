@@ -1,18 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Quench
-/***************************************************************************
-  vidhrdw.c
-
-  Functions to emulate the video hardware of these machines.
-  Video is 30x40 tiles. (200x320 for Twin Cobra/Flying shark)
-  Video is 40x30 tiles. (320x200 for Wardner)
-
-  Video has 3 scrolling tile layers (Background, Foreground and Text) and
-  Sprites that have 4 priorities. Lowest priority is "Off".
-  Wardner has an unusual sprite priority in the shop scenes, whereby a
-  middle level priority Sprite appears over a high priority Sprite ?
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of these machines.
+ * Video is 30x40 tiles. (200x320 for Twin Cobra/Flying shark)
+ * Video is 40x30 tiles. (320x200 for Wardner)
+ *
+ * Video has 3 scrolling tile layers (Background, Foreground and Text) and
+ * Sprites that have 4 priorities. Lowest priority is "Off".
+ * Wardner has an unusual sprite priority in the shop scenes, whereby a
+ * middle level priority Sprite appears over a high priority Sprite ?
+ */
 
 #include "driver.h"
 #include "vidhrdw/crtc6845.h"
@@ -52,10 +49,6 @@ static INT32 twincobr_flip_screen;
 
 static tilemap *bg_tilemap, *fg_tilemap, *tx_tilemap;
 
-
-/***************************************************************************
-    Callbacks for the TileMap code
-***************************************************************************/
 
 static void get_bg_tile_info(int tile_index)
 {
@@ -99,10 +92,9 @@ static void get_tx_tile_info(int tile_index)
 			0);
 }
 
-/***************************************************************************
-    Start the video hardware emulation.
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 static int twincobr_create_tilemaps(void)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,64);
@@ -169,10 +161,6 @@ static void twincobr_restore_screen(void)
 	twincobr_flipscreen(twincobr_flip_screen);
 }
 
-
-/***************************************************************************
-    Video I/O interface
-***************************************************************************/
 
 void twincobr_display(int enable)
 {
@@ -310,7 +298,6 @@ WRITE16_HANDLER( twincobr_exscroll_w )	/* Extra unused video layer */
 	else logerror("PC - write %04x to unknown video scroll X register\n",data);
 }
 
-/******************** Wardner interface to this hardware ********************/
 WRITE8_HANDLER( wardner_txlayer_w )
 {
 	int shift = 8 * (offset & 1);
@@ -404,10 +391,9 @@ WRITE8_HANDLER( wardner_CRTC_data_w )
 }
 
 
-/***************************************************************************
-    Ugly sprite hack for Wardner when hero is in shop
-***************************************************************************/
-
+/**
+ * Ugly sprite hack for Wardner when hero is in shop
+ */
 static void wardner_sprite_priority_hack(void)
 {
 	if (fgscrollx != bgscrollx) {
@@ -474,10 +460,6 @@ void twincobr_log_vram(void)
 #endif
 
 
-/***************************************************************************
-    Sprite Handlers
-***************************************************************************/
-
 static void twincobr_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int priority )
 {
 	int offs;
@@ -512,10 +494,9 @@ static void twincobr_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect
 }
 
 
-/***************************************************************************
-    Draw the game screen in the given mame_bitmap.
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ */
 VIDEO_UPDATE( toaplan0 )
 {
 #ifdef MAME_DEBUG
@@ -537,8 +518,10 @@ VIDEO_UPDATE( toaplan0 )
 
 VIDEO_EOF( toaplan0 )
 {
-	/* Spriteram is always 1 frame ahead, suggesting spriteram buffering.
-        There are no CPU output registers that control this so we
-        assume it happens automatically every frame, at the end of vblank */
+	/*
+	 * Spriteram is always 1 frame ahead, suggesting spriteram buffering.
+	 *  There are no CPU output registers that control this so we
+	 *  assume it happens automatically every frame, at the end of vblank
+	 */
 	buffer_spriteram16_w(0,0,0);
 }

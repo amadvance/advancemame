@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Car Jamboree video hardware. */
+/*
+ * Car Jamboree video hardware.
+ */
 
 #include "driver.h"
 
@@ -10,9 +12,11 @@ UINT8 *carjmbre_spriteram;
 static tilemap *carjmbre_tilemap;
 static UINT8 carjmbre_bgcolor;
 
-/* The PROM drives 1k/470/220 ohm RGB ladders, with no 1k blue input.
+/**
+ * The PROM drives 1k/470/220 ohm RGB ladders, with no 1k blue input.
  * TTL outputs have a 0.05V low level, a 4V high level and about 50 ohms
- * additional output resistance when high. */
+ * additional output resistance when high.
+ */
 static int carjmbre_resnet(int bits,int blue)
 {
 	static const double resistance[3] = { 1000.0, 470.0, 220.0 };

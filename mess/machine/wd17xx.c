@@ -1,42 +1,31 @@
 // license:BSD-3-Clause
 // copyright-holders:Kevin Thacker, Nathan Woods
-/***************************************************************************
-
-	wd17xx.c
-
-	Implementations of the Western Digitial 17xx and 19xx families of
-	floppy disk controllers
-
-
-	Kevin Thacker
-		- Removed disk image code and replaced it with floppy drive functions.
-		  Any disc image is now useable with this code.
-		- Fixed write protect
-				  
-	2005-Apr-16 P.Harvey-Smith:
-		- Increased the delay in wd179x_timed_read_sector_request and
-		  wd179x_timed_write_sector_request, to 40us to more closely match
-		  what happens on the real hardware, this has fixed the NitrOS9 boot
-		  problems.
-  
-	TODO:
-		- Multiple record read/write
-		- What happens if a track is read that doesn't have any id's on it?
-	     (e.g. unformatted disc)
-
-***************************************************************************/
+/*
+ * Implementations of the Western Digitial 17xx and 19xx families of
+ * floppy disk controllers
+ *
+ * Kevin Thacker
+ *     - Removed disk image code and replaced it with floppy drive functions.
+ *       Any disc image is now useable with this code.
+ *     - Fixed write protect
+ *
+ * 2005-Apr-16 P.Harvey-Smith:
+ *     - Increased the delay in wd179x_timed_read_sector_request and
+ *       wd179x_timed_write_sector_request, to 40us to more closely match
+ *       what happens on the real hardware, this has fixed the NitrOS9 boot
+ *       problems.
+ *
+ * TODO:
+ *     - Multiple record read/write
+ *     - What happens if a track is read that doesn't have any id's on it?
+ *      (e.g. unformatted disc)
+ */
 
 
 #include "driver.h"
 #include "machine/wd17xx.h"
 #include "devices/flopdrv.h"
 
-
-/***************************************************************************
-
-	Parameters
-
-***************************************************************************/
 
 #define VERBOSE			0	/* General logging */
 #define VERBOSE_DATA	0	/* Logging of each byte during read and write */
@@ -46,12 +35,6 @@
 #define DELAY_DATADONE	3
 
 
-
-/***************************************************************************
-
-	Constants
-
-***************************************************************************/
 
 #define TYPE_I			1
 #define TYPE_II 		2
@@ -124,12 +107,6 @@
 
 
 
-/***************************************************************************
-
-	Structures
-
-***************************************************************************/
-
 typedef struct
 {
 	void   (*callback)(int event);   /* callback for IRQ status */
@@ -170,11 +147,7 @@ typedef struct
 
 
 
-/***************************************************************************
-
-	Read track stuff
-
-***************************************************************************/
+/* Read track stuff */
 
 /* structure describing a double density track */
 #define TRKSIZE_DD		6144
@@ -182,12 +155,6 @@ typedef struct
 #define TRKSIZE_SD		3172
 
 
-
-/***************************************************************************
-
-	Prototypes
-
-***************************************************************************/
 
 static void wd179x_complete_command(WD179X *, int delay);
 static void wd179x_clear_data_request(void);
@@ -205,8 +172,6 @@ static UINT8 current_drive;
 /* this is the head currently selected */
 static UINT8 hd = 0;
 
-/**************************************************************************/
-
 static mess_image *wd179x_current_image(void)
 {
 	return image_from_devtype_and_index(IO_FLOPPY, current_drive);
@@ -214,7 +179,9 @@ static mess_image *wd179x_current_image(void)
 
 
 
-/* use this to determine which drive is controlled by WD */
+/**
+ * Use this to determine which drive is controlled by WD
+ */
 void wd179x_set_drive(UINT8 drive)
 {
 	current_drive = drive;
@@ -268,8 +235,9 @@ static void wd179x_set_busy(WD179X *w, double milliseconds)
 
 
 
-/* BUSY COUNT DOESN'T WORK PROPERLY! */
-
+/**
+ * BUSY COUNT DOESN'T WORK PROPERLY!
+ */
 static void wd179x_restore(WD179X *w)
 {
 	UINT8 step_counter;
@@ -342,7 +310,9 @@ static void write_track(WD179X * w)
 
 
 
-/* read an entire track */
+/**
+ * Read an entire track
+ */
 static void read_track(WD179X * w)
 {
 
@@ -359,7 +329,9 @@ static void read_track(WD179X * w)
 
 
 
-/* calculate CRC for data address marks or sector data */
+/**
+ * Calculate CRC for data address marks or sector data
+ */
 static void calc_crc(UINT16 * crc, UINT8 value)
 {
 	UINT8 l, h;
@@ -384,7 +356,9 @@ static void calc_crc(UINT16 * crc, UINT8 value)
 
 
 
-/* read the next data address mark */
+/**
+ * Read the next data address mark
+ */
 static void wd179x_read_id(WD179X * w)
 {
 	chrn_id id;
@@ -501,7 +475,9 @@ static int wd179x_find_sector(WD179X *w)
 
 
 
-/* read a sector */
+/**
+ * Read a sector
+ */
 static void wd179x_read_sector(WD179X *w)
 {
 	w->data_offset = 0;
@@ -571,12 +547,15 @@ static void wd179x_misc_timer_callback(int callback_type)
 
 
 /* called on error, or when command is actually completed */
-/* KT - I have used a timer for systems that use interrupt driven transfers.
-A interrupt occurs after the last byte has been read. If it occurs at the time
-when the last byte has been read it causes problems - same byte read again
-or bytes missed */
-/* TJL - I have add a parameter to allow the emulation to specify the delay
-*/
+/*
+ * KT - I have used a timer for systems that use interrupt driven transfers.
+ * A interrupt occurs after the last byte has been read. If it occurs at the time
+ * when the last byte has been read it causes problems - same byte read again
+ * or bytes missed
+ */
+/**
+ * TJL - I have add a parameter to allow the emulation to specify the delay
+ */
 static void wd179x_complete_command(WD179X *w, int delay)
 {
 	int usecs;
@@ -597,7 +576,8 @@ static void wd179x_complete_command(WD179X *w, int delay)
 
 static void wd179x_write_sector(WD179X *w)
 {
-	/* at this point, the disc is write enabled, and data
+	/*
+	 * at this point, the disc is write enabled, and data
 	 * has been transfered into our buffer - now write it to
 	 * the disc image or to the real disc
 	 */
@@ -620,7 +600,9 @@ static void wd179x_write_sector(WD179X *w)
 
 
 
-/* verify the seek operation by looking for a id that has a matching track value */
+/**
+ * Verify the seek operation by looking for a id that has a matching track value
+ */
 static void wd179x_verify_seek(WD179X *w)
 {
 	UINT8 revolution_count;
@@ -660,7 +642,9 @@ static void wd179x_verify_seek(WD179X *w)
 
 
 
-/* clear a data request */
+/**
+ * Clear a data request
+ */
 static void wd179x_clear_data_request(void)
 {
 	WD179X *w = &wd;
@@ -672,7 +656,9 @@ static void wd179x_clear_data_request(void)
 
 
 
-/* set data request */
+/**
+ * Set data request
+ */
 static void wd179x_set_data_request(void)
 {
 	WD179X *w = &wd;
@@ -680,7 +666,7 @@ static void wd179x_set_data_request(void)
 	if (w->status & STA_2_DRQ)
 	{
 		w->status |= STA_2_LOST_DAT;
-//		return;
+/* return; */
 	}
 
 	/* set drq */
@@ -691,7 +677,9 @@ static void wd179x_set_data_request(void)
 
 
 
-/* callback to initiate read sector */
+/**
+ * Callback to initiate read sector
+ */
 static void	wd179x_read_sector_callback(int code)
 {
 	WD179X *w = &wd;
@@ -712,7 +700,9 @@ static void	wd179x_read_sector_callback(int code)
 
 
 
-/* callback to initiate write sector */
+/**
+ * Callback to initiate write sector
+ */
 static void	wd179x_write_sector_callback(int code)
 {
 	WD179X *w = &wd;
@@ -763,7 +753,9 @@ static void	wd179x_write_sector_callback(int code)
 
 
 
-/* setup a timed data request - data request will be triggered in a few usecs time */
+/**
+ * Setup a timed data request - data request will be triggered in a few usecs time
+ */
 static void wd179x_timed_data_request(void)
 {
 	int usecs;
@@ -777,7 +769,9 @@ static void wd179x_timed_data_request(void)
 
 
 
-/* setup a timed read sector - read sector will be triggered in a few usecs time */
+/**
+ * Setup a timed read sector - read sector will be triggered in a few usecs time
+ */
 static void wd179x_timed_read_sector_request(void)
 {
 	int usecs;
@@ -791,7 +785,9 @@ static void wd179x_timed_read_sector_request(void)
 
 
 
-/* setup a timed write sector - write sector will be triggered in a few usecs time */
+/**
+ * Setup a timed write sector - write sector will be triggered in a few usecs time
+ */
 static void wd179x_timed_write_sector_request(void)
 {
 	int usecs;
@@ -846,7 +842,7 @@ static void wd179x_timed_write_sector_request(void)
 	}
 	
 	/* eventually set data request bit */
-//	w->status |= w->status_drq;
+/* w->status |= w->status_drq; */
 
 	if (VERBOSE)
 	{
@@ -859,7 +855,9 @@ static void wd179x_timed_write_sector_request(void)
 
 
 
-/* read the FDC track register */
+/**
+ * Read the FDC track register
+ */
 READ8_HANDLER ( wd179x_track_r )
 {
 	WD179X *w = &wd;
@@ -872,7 +870,9 @@ READ8_HANDLER ( wd179x_track_r )
 
 
 
-/* read the FDC sector register */
+/**
+ * Read the FDC sector register
+ */
 READ8_HANDLER ( wd179x_sector_r )
 {
 	WD179X *w = &wd;
@@ -916,11 +916,15 @@ READ8_HANDLER ( wd179x_sector_r )
 				w->status |= STA_2_REC_TYPE;
 			}
 
-			/* not incremented after each sector - only incremented in multi-sector
-			operation. If this remained as it was oric software would not run! */
-		//	w->sector++;
-			/* Delay the INTRQ 3 byte times becuase we need to read two CRC bytes and
-			   compare them with a calculated CRC */
+			/*
+			 * not incremented after each sector - only incremented in multi-sector
+			 * operation. If this remained as it was oric software would not run!
+			 */
+		/* w->sector++; */
+			/*
+			 * Delay the INTRQ 3 byte times becuase we need to read two CRC bytes and
+			 * compare them with a calculated CRC
+			 */
 			wd179x_complete_command(w, DELAY_DATADONE);
 
 			if (VERBOSE)
@@ -941,7 +945,9 @@ READ8_HANDLER ( wd179x_sector_r )
 
 
 
-/* write the FDC command register */
+/**
+ * Write the FDC command register
+ */
 WRITE8_HANDLER ( wd179x_command_w )
 {
 	WD179X *w = &wd;
@@ -1151,7 +1157,7 @@ WRITE8_HANDLER ( wd179x_command_w )
 		}
 
 		/* simulate seek time busy signal */
-		w->busy_count = 0;	//w->busy_count * ((data & FDC_STEP_RATE) + 1);
+		w->busy_count = 0;	/* w->busy_count * ((data & FDC_STEP_RATE) + 1); */
 		wd179x_set_busy(w,0.1);
 
 	}
@@ -1164,7 +1170,7 @@ WRITE8_HANDLER ( wd179x_command_w )
 		w->command_type = TYPE_I;
         /* if it is a real floppy, issue a step command */
 		/* simulate seek time busy signal */
-		w->busy_count = 0;	//((data & FDC_STEP_RATE) + 1);
+		w->busy_count = 0;	/* ((data & FDC_STEP_RATE) + 1); */
 
 		floppy_drive_seek(wd179x_current_image(), w->direction);
 
@@ -1184,7 +1190,7 @@ WRITE8_HANDLER ( wd179x_command_w )
 		w->command_type = TYPE_I;
         w->direction = +1;
 		/* simulate seek time busy signal */
-		w->busy_count = 0;	//((data & FDC_STEP_RATE) + 1);
+		w->busy_count = 0;	/* ((data & FDC_STEP_RATE) + 1); */
 
 		floppy_drive_seek(wd179x_current_image(), w->direction);
 
@@ -1202,7 +1208,7 @@ WRITE8_HANDLER ( wd179x_command_w )
 		w->command_type = TYPE_I;
         w->direction = -1;
 		/* simulate seek time busy signal */
-		w->busy_count = 0;	//((data & FDC_STEP_RATE) + 1);
+		w->busy_count = 0;	/* ((data & FDC_STEP_RATE) + 1); */
 
 		/* for now only allows a single drive to be selected */
 		floppy_drive_seek(wd179x_current_image(), w->direction);
@@ -1213,11 +1219,15 @@ WRITE8_HANDLER ( wd179x_command_w )
 		wd179x_set_busy(w,0.1);
 	}
 
-//	if (w->busy_count==0)
-//		w->status &= ~STA_1_BUSY;
+/*
+ * if (w->busy_count==0)
+ *     w->status &= ~STA_1_BUSY;
+ */
 
-//	/* toggle index pulse at read */
-//	w->status_ipl = STA_1_IPL;
+/*
+ * toggle index pulse at read
+ *    w->status_ipl = STA_1_IPL;
+ */
 
 	/* 0 is enable spin up sequence, 1 is disable spin up sequence */
 	if ((data & FDC_STEP_HDLOAD)==0)
@@ -1232,7 +1242,9 @@ WRITE8_HANDLER ( wd179x_command_w )
 
 
 
-/* write the FDC track register */
+/**
+ * Write the FDC track register
+ */
 WRITE8_HANDLER ( wd179x_track_w )
 {
 	WD179X *w = &wd;
@@ -1244,7 +1256,9 @@ WRITE8_HANDLER ( wd179x_track_w )
 
 
 
-/* write the FDC sector register */
+/**
+ * Write the FDC sector register
+ */
 WRITE8_HANDLER ( wd179x_sector_w )
 {
 	WD179X *w = &wd;
@@ -1255,7 +1269,9 @@ WRITE8_HANDLER ( wd179x_sector_w )
 
 
 
-/* write the FDC data register */
+/**
+ * Write the FDC data register
+ */
 WRITE8_HANDLER ( wd179x_data_w )
 {
 	WD179X *w = &wd;

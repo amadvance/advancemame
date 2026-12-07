@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour, Zsolt Vasvari
-/***************************************************************************
-
-  bking2.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -37,22 +33,20 @@ static mame_bitmap* helper1;
 static tilemap* bg_tilemap;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 390 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- BLUE
-        -- 820 ohm resistor  -- GREEN
-        -- 390 ohm resistor  -- GREEN
-        -- 220 ohm resistor  -- GREEN
-        -- 820 ohm resistor  -- RED
-        -- 390 ohm resistor  -- RED
-  bit 0 -- 220 ohm resistor  -- RED
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 390 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- BLUE
+ *       -- 820 ohm resistor  -- GREEN
+ *       -- 390 ohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 820 ohm resistor  -- RED
+ *       -- 390 ohm resistor  -- RED
+ * bit 0 -- 220 ohm resistor  -- RED
+ */
 PALETTE_INIT( bking2 )
 {
 	int i;

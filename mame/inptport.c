@@ -1,94 +1,84 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles
-/***************************************************************************
-
-    inptport.c
-
-    Input port handling.
-
-****************************************************************************
-
-    Theory of operation
-
-    ------------
-    OSD controls
-    ------------
-
-    There are three types of controls that the OSD can provide as potential
-    input devices: digital controls, absolute analog controls, and relative
-    analog controls.
-
-    Digital controls have only two states: on or off. They are generally
-    mapped to buttons and digital joystick directions (like a gamepad or a
-    joystick hat). The OSD layer must return either 0 (off) or 1 (on) for
-    these types of controls.
-
-    Absolute analog controls are analog in the sense that they return a
-    range of values depending on how much a given control is moved, but they
-    are physically bounded. This means that there is a minimum and maximum
-    limit to how far the control can be moved. They are generally mapped to
-    analog joystick axes, lightguns, most PC steering wheels, and pedals.
-    The OSD layer must determine the minimum and maximum range of each
-    analog device and scale that to a value between -65536 and +65536
-    representing the position of the control. -65536 generally refers to
-    the topmost or leftmost position, while +65536 refers to the bottommost
-    or rightmost position. Note that pedals are a special case here,
-    mapping only in one direction, with a range of 0 to -65536.
-
-    Relative analog controls are analog as well, but are not physically
-    bounded. They can be moved continually in one direction without limit.
-    They are generally mapped to trackballs and mice. Because they are
-    unbounded, the OSD layer can only return delta values since the last
-    read. Because of this, it is difficult to scale appropriately. For
-    MAME's purposes, when mapping a mouse devices to a relative analog
-    control, one pixel of movement should correspond to 512 units. Other
-    analog control types should be scaled to return values of a similar
-    magnitude. Like absolute analog controls, negative values refer to
-    upward or leftward movement, while positive values refer to downward
-    or rightward movement.
-
-    -------------
-    Game controls
-    -------------
-
-    Similarly, the types of controls used by arcade games fall into the same
-    three categories: digital, absolute analog, and relative analog. The
-    tricky part is how to map any arbitrary type of OSD control to an
-    arbitrary type of game control.
-
-    Digital controls: used for game buttons and standard 4/8-way joysticks,
-    as well as many other types of game controls. Mapping an OSD digital
-    control to a game's OSD control is trivial. For OSD analog controls,
-    the MAME core does not directly support mapping any OSD analog devices
-    to digital controls. However, the OSD layer is free to enumerate digital
-    equivalents for analog devices. For example, each analog axis in the
-    Windows OSD code enumerates to two digital controls, one for the
-    negative direction (up/left) and one for the position direction
-    (down/right). When these "digital" inputs are queried, the OSD layer
-    checks the axis position against the center, adding in a dead zone,
-    and returns 0 or 1 to indicate its position.
-
-    Absolute analog controls: used for analog joysticks, lightguns, pedals,
-    and wheel controls. Mapping an OSD absolute analog control to this type
-    is easy. OSD relative analog controls can be mapped here as well by
-    accumulating the deltas and bounding the results. OSD digital controls
-    are mapped to these types of controls in pairs, one for a decrement and
-    one for an increment, but apart from that, operate the same as the OSD
-    relative analog controls by accumulating deltas and applying bounds.
-    The speed of the digital delta is user-configurable per analog input.
-    In addition, most absolute analog control types have an autocentering
-    feature that is activated when using the digital increment/decrement
-    sequences, which returns the control back to the center at a user-
-    controllable speed if no digital sequences are pressed.
-
-    Relative analog controls: used for trackballs and dial controls. Again,
-    mapping an OSD relative analog control to this type is straightforward.
-    OSD absolute analog controls can't map directly to these, but if the OSD
-    layer provides a digital equivalent for each direction, it can be done.
-    OSD digital controls map just like they do for absolute analog controls,
-    except that the accumulated deltas are not bounded, but rather wrap.
-
-***************************************************************************/
+/*
+ * Input port handling.
+ *
+ * Theory of operation
+ *
+ * OSD controls
+ *
+ * There are three types of controls that the OSD can provide as potential
+ * input devices: digital controls, absolute analog controls, and relative
+ * analog controls.
+ *
+ * Digital controls have only two states: on or off. They are generally
+ * mapped to buttons and digital joystick directions (like a gamepad or a
+ * joystick hat). The OSD layer must return either 0 (off) or 1 (on) for
+ * these types of controls.
+ *
+ * Absolute analog controls are analog in the sense that they return a
+ * range of values depending on how much a given control is moved, but they
+ * are physically bounded. This means that there is a minimum and maximum
+ * limit to how far the control can be moved. They are generally mapped to
+ * analog joystick axes, lightguns, most PC steering wheels, and pedals.
+ * The OSD layer must determine the minimum and maximum range of each
+ * analog device and scale that to a value between -65536 and +65536
+ * representing the position of the control. -65536 generally refers to
+ * the topmost or leftmost position, while +65536 refers to the bottommost
+ * or rightmost position. Note that pedals are a special case here,
+ * mapping only in one direction, with a range of 0 to -65536.
+ *
+ * Relative analog controls are analog as well, but are not physically
+ * bounded. They can be moved continually in one direction without limit.
+ * They are generally mapped to trackballs and mice. Because they are
+ * unbounded, the OSD layer can only return delta values since the last
+ * read. Because of this, it is difficult to scale appropriately. For
+ * MAME's purposes, when mapping a mouse devices to a relative analog
+ * control, one pixel of movement should correspond to 512 units. Other
+ * analog control types should be scaled to return values of a similar
+ * magnitude. Like absolute analog controls, negative values refer to
+ * upward or leftward movement, while positive values refer to downward
+ * or rightward movement.
+ *
+ * Game controls
+ *
+ * Similarly, the types of controls used by arcade games fall into the same
+ * three categories: digital, absolute analog, and relative analog. The
+ * tricky part is how to map any arbitrary type of OSD control to an
+ * arbitrary type of game control.
+ *
+ * Digital controls: used for game buttons and standard 4/8-way joysticks,
+ * as well as many other types of game controls. Mapping an OSD digital
+ * control to a game's OSD control is trivial. For OSD analog controls,
+ * the MAME core does not directly support mapping any OSD analog devices
+ * to digital controls. However, the OSD layer is free to enumerate digital
+ * equivalents for analog devices. For example, each analog axis in the
+ * Windows OSD code enumerates to two digital controls, one for the
+ * negative direction (up/left) and one for the position direction
+ * (down/right). When these "digital" inputs are queried, the OSD layer
+ * checks the axis position against the center, adding in a dead zone,
+ * and returns 0 or 1 to indicate its position.
+ *
+ * Absolute analog controls: used for analog joysticks, lightguns, pedals,
+ * and wheel controls. Mapping an OSD absolute analog control to this type
+ * is easy. OSD relative analog controls can be mapped here as well by
+ * accumulating the deltas and bounding the results. OSD digital controls
+ * are mapped to these types of controls in pairs, one for a decrement and
+ * one for an increment, but apart from that, operate the same as the OSD
+ * relative analog controls by accumulating deltas and applying bounds.
+ * The speed of the digital delta is user-configurable per analog input.
+ * In addition, most absolute analog control types have an autocentering
+ * feature that is activated when using the digital increment/decrement
+ * sequences, which returns the control back to the center at a user-
+ * controllable speed if no digital sequences are pressed.
+ *
+ * Relative analog controls: used for trackballs and dial controls. Again,
+ * mapping an OSD relative analog control to this type is straightforward.
+ * OSD absolute analog controls can't map directly to these, but if the OSD
+ * layer provides a digital equivalent for each direction, it can be done.
+ * OSD digital controls map just like they do for absolute analog controls,
+ * except that the accumulated deltas are not bounded, but rather wrap.
+ */
 
 #include "osdepend.h"
 #include "driver.h"
@@ -101,12 +91,6 @@
 #include "inputx.h"
 #endif
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 #define DIGITAL_JOYSTICKS_PER_PLAYER	3
 
@@ -126,12 +110,6 @@
 #define INPUT_LOG_STAMP_WORDS	4
 #define INPUT_LOG_ANALOG_WORDS	4
 
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 typedef struct _analog_port_info analog_port_info;
 struct _analog_port_info
@@ -223,12 +201,6 @@ struct _input_port_init_params
 
 
 
-/*************************************
- *
- *  Macros
- *
- *************************************/
-
 #define IS_ANALOG(in)				((in)->type >= __ipt_analog_start && (in)->type <= __ipt_analog_end)
 #define IS_DIGITAL_JOYSTICK(in)		((in)->type >= __ipt_digital_joystick_start && (in)->type <= __ipt_digital_joystick_end)
 #define JOYSTICK_INFO_FOR_PORT(in)	(&joystick_info[(in)->player][((in)->type - __ipt_digital_joystick_start) / 4])
@@ -241,12 +213,6 @@ struct _input_port_init_params
 #define APPLY_INVERSE_SENSITIVITY(x,s) ((INT64)(x) * 100 / (s))
 
 
-
-/*************************************
- *
- *  Local variables
- *
- *************************************/
 
 /* current value of all the ports */
 static input_port_info port_info[MAX_INPUT_PORTS];
@@ -269,12 +235,6 @@ static const char *seqtypestrings[] = { "standard", "decrement", "increment" };
 input_port_entry *input_ports_default;
 
 
-
-/*************************************
- *
- *  Port handler tables
- *
- *************************************/
 
 static const read8_handler port_handler8[] =
 {
@@ -315,12 +275,6 @@ static const read32_handler port_handler32[] =
 };
 
 
-
-/*************************************
- *
- *  Common shared strings
- *
- *************************************/
 
 const char *input_port_default_strings[] =
 {
@@ -435,12 +389,6 @@ const char *input_port_default_strings[] =
 };
 
 
-
-/*************************************
- *
- *  Default input ports
- *
- *************************************/
 
 #define INPUT_PORT_DIGITAL_DEF(player_,group_,type_,name_,seq_) \
 	{ IPT_##type_, group_, (player_ == 0) ? player_ : (player_) - 1, (player_ == 0) ? #type_ : ("P" #player_ "_" #type_), name_, seq_, SEQ_DEF_0, SEQ_DEF_0 },
@@ -954,7 +902,9 @@ static input_port_default_entry default_ports_backup[ARRAY_LENGTH(default_ports_
 static const int input_port_count = ARRAY_LENGTH(default_ports_builtin);
 static int default_ports_lookup[__ipt_max][MAX_PLAYERS];
 
-/* AdvanceMAME: Custom settings load */
+/**
+ * AdvanceMAME: Custom settings load
+ */
 int input_config_load_settings()
 {
 	/* AdvanceMAME: Load user defined customization */
@@ -967,7 +917,9 @@ int input_config_load_settings()
 	return 0;
 }
 
-/* AdvanceMAME: Custom settings save */
+/**
+ * AdvanceMAME: Custom settings save
+ */
 void input_config_save_settings(void)
 {
 	/* AdvanceMAME: Save user defined customization */
@@ -978,12 +930,6 @@ void input_config_save_settings(void)
 }
 
 
-/*************************************
- *
- *  Function prototypes
- *
- *************************************/
-
 static void input_port_load(int config_type, xml_data_node *parentnode);
 static void input_port_save(int config_type, xml_data_node *parentnode);
 static void update_digital_joysticks(void);
@@ -992,12 +938,6 @@ static void interpolate_analog_port(int port);
 static int input_log_analog(int playback);
 
 
-
-/*************************************
- *
- *  Input port initialize
- *
- *************************************/
 
 int input_port_init(void (*construct_ipt)(input_port_init_params *))
 {
@@ -1060,12 +1000,6 @@ int input_port_init(void (*construct_ipt)(input_port_init_params *))
 }
 
 
-
-/*************************************
- *
- *  Input port initialization
- *
- *************************************/
 
 static void input_port_postload(void)
 {
@@ -1262,13 +1196,10 @@ static void input_port_postload(void)
 
 
 
-/*************************************
- *
- *  Identifies which port types are
- *  saved/loaded
- *
- *************************************/
-
+/**
+ * Identifies which port types are
+ * saved/loaded
+ */
 static int save_this_port_type(int type)
 {
 	switch (type)
@@ -1287,12 +1218,6 @@ static int save_this_port_type(int type)
 }
 
 
-
-/*************************************
- *
- *  Input port configuration read
- *
- *************************************/
 
 INLINE input_code get_default_code(int config_type, int type)
 {
@@ -1496,12 +1421,6 @@ static void input_port_load(int config_type, xml_data_node *parentnode)
 
 
 
-/*************************************
- *
- *  Input port configuration write
- *
- *************************************/
-
 static void add_sequence(xml_data_node *parentnode, int type, int porttype, const input_seq *seq)
 {
 	xml_data_node *seqnode;
@@ -1630,12 +1549,6 @@ static void input_port_save(int config_type, xml_data_node *parentnode)
 }
 
 
-
-/*************************************
- *
- *  Input port construction
- *
- *************************************/
 
 input_port_entry *input_port_initialize(input_port_init_params *iip, UINT32 type, const char *tag, UINT32 mask)
 {
@@ -1810,12 +1723,6 @@ void input_port_parse_diplocation(input_port_entry *in, const char *location)
 
 
 
-/*************************************
- *
- *  List access
- *
- *************************************/
-
 input_port_default_entry *get_input_port_list(void)
 {
 	return default_ports;
@@ -1828,12 +1735,6 @@ const input_port_default_entry *get_input_port_list_defaults(void)
 }
 
 
-
-/*************************************
- *
- *  Input port tokens
- *
- *************************************/
 
 const char *port_type_to_token(int type, int player)
 {
@@ -1873,12 +1774,6 @@ int token_to_port_type(const char *string, int *player)
 }
 
 
-
-/*************************************
- *
- *  Input port getters
- *
- *************************************/
 
 int input_port_active(const input_port_entry *port)
 {
@@ -2039,12 +1934,6 @@ int input_port_condition(const input_port_entry *in)
 
 
 
-/*************************************
- *
- *  Key sequence handlers
- *
- *************************************/
-
 int input_port_type_pressed(int type, int player)
 {
 	int defindex = default_ports_lookup[type][player];
@@ -2142,12 +2031,6 @@ profiler_mark(PROFILER_END);
 }
 
 
-
-/*************************************
- *
- *  Input log
- *
- *************************************/
 
 /* set when the input playback ends, for the OSD to exit at that point */
 int input_playback_finished;
@@ -2294,12 +2177,9 @@ static int input_log_analog(int playback)
 
 
 
-/*************************************
- *
- *  Update default ports
- *
- *************************************/
-
+/**
+ * Update default ports
+ */
 void input_port_update_defaults(void)
 {
 	int portnum;
@@ -2320,12 +2200,6 @@ void input_port_update_defaults(void)
 }
 
 
-
-/*************************************
- *
- *  Digital input sampling
- *
- *************************************/
 
 static void input_port_update_digital(void)
 {
@@ -2431,12 +2305,6 @@ static void input_port_update_digital(void)
 
 
 
-/*************************************
- *
- *  VBLANK start routine
- *
- *************************************/
-
 void input_port_vblank_start(void)
 {
 	int portnum;
@@ -2476,12 +2344,6 @@ profiler_mark(PROFILER_END);
 
 
 
-/*************************************
- *
- *  VBLANK end routine
- *
- *************************************/
-
 void input_port_vblank_end(void)
 {
 	int ui_visible = ui_is_setup_active() || ui_is_onscrd_active();
@@ -2504,12 +2366,6 @@ profiler_mark(PROFILER_END);
 }
 
 
-
-/*************************************
- *
- *  Digital joystick updating
- *
- *************************************/
 
 static void update_digital_joysticks(void)
 {
@@ -2548,16 +2404,16 @@ static void update_digital_joysticks(void)
 					info->current4way = info->current;
 
 					/*
-                        If joystick is pointing at a diagonal, acknowledge that the player moved
-                        the joystick by favoring a direction change.  This minimizes frustration
-                        when using a keyboard for input, and maximizes responsiveness.
-
-                        For example, if you are holding "left" then switch to "up" (where both left
-                        and up are briefly pressed at the same time), we'll transition immediately
-                        to "up."
-
-                        Zero any switches that didn't change from the previous to current state.
-                     */
+					 * If joystick is pointing at a diagonal, acknowledge that the player moved
+					 * the joystick by favoring a direction change.  This minimizes frustration
+					 * when using a keyboard for input, and maximizes responsiveness.
+					 *
+					 * For example, if you are holding "left" then switch to "up" (where both left
+					 * and up are briefly pressed at the same time), we'll transition immediately
+					 * to "up."
+					 *
+					 * Zero any switches that didn't change from the previous to current state.
+					 */
 					if ((info->current4way & (JOYDIR_UP_BIT | JOYDIR_DOWN_BIT)) &&
 						(info->current4way & (JOYDIR_LEFT_BIT | JOYDIR_RIGHT_BIT)))
 					{
@@ -2565,16 +2421,16 @@ static void update_digital_joysticks(void)
 					}
 
 					/*
-                        If we are still pointing at a diagonal, we are in an indeterminant state.
-
-                        This could happen if the player moved the joystick from the idle position directly
-                        to a diagonal, or from one diagonal directly to an extreme diagonal.
-
-                        The chances of this happening with a keyboard are slim, but we still need to
-                        constrain this case.
-
-                        For now, just resolve randomly.
-                     */
+					 * If we are still pointing at a diagonal, we are in an indeterminant state.
+					 *
+					 * This could happen if the player moved the joystick from the idle position directly
+					 * to a diagonal, or from one diagonal directly to an extreme diagonal.
+					 *
+					 * The chances of this happening with a keyboard are slim, but we still need to
+					 * constrain this case.
+					 *
+					 * For now, just resolve randomly.
+					 */
 					if ((info->current4way & (JOYDIR_UP_BIT | JOYDIR_DOWN_BIT)) &&
 						(info->current4way & (JOYDIR_LEFT_BIT | JOYDIR_RIGHT_BIT)))
 					{
@@ -2589,12 +2445,6 @@ static void update_digital_joysticks(void)
 }
 
 
-
-/*************************************
- *
- *  Analog minimum/maximum clamping
- *
- *************************************/
 
 INLINE INT32 apply_analog_min_max(const analog_port_info *info, INT32 value, INT32 sensitivity)
 {
@@ -2626,12 +2476,6 @@ INLINE INT32 apply_analog_min_max(const analog_port_info *info, INT32 value, INT
 }
 
 
-
-/*************************************
- *
- *  Analog port updating
- *
- *************************************/
 
 static void update_analog_port(int portnum)
 {
@@ -2775,12 +2619,6 @@ static void update_analog_port(int portnum)
 
 
 
-/*************************************
- *
- *  Analog port interpolation
- *
- *************************************/
-
 static void interpolate_analog_port(int port)
 {
 	analog_port_info *info;
@@ -2835,12 +2673,6 @@ profiler_mark(PROFILER_END);
 }
 
 
-
-/*************************************
- *
- *  Input port reading
- *
- *************************************/
 
 UINT32 readinputport(int port)
 {
@@ -2900,15 +2732,13 @@ UINT32 readinputportbytag_safe(const char *tag, UINT32 defvalue)
 
 
 
-/*************************************
- *
- *  AdvanceMAME: Analog state reporting
- *
- *************************************/
+/* AdvanceMAME: Analog state reporting */
 
 /* AdvanceMAME: Report the state of the analog controls for the help screen */
 /* the state is read directly from the accumulators, without reversal, to show */
-/* the movement as done by the user and not as seen by the emulated hardware */
+/**
+ * The movement as done by the user and not as seen by the emulated hardware
+ */
 int input_port_analog_state_get(input_port_analog_state *map, int max)
 {
 	int portnum;
@@ -2959,12 +2789,6 @@ int input_port_analog_state_get(input_port_analog_state *map, int max)
 
 
 
-/*************************************
- *
- *  Input port writing
- *
- *************************************/
-
 void input_port_set_digital_value(int portnum, UINT32 value, UINT32 mask)
 {
 	input_port_info *portinfo = &port_info[portnum];
@@ -2973,12 +2797,6 @@ void input_port_set_digital_value(int portnum, UINT32 value, UINT32 mask)
 }
 
 
-
-/*************************************
- *
- *  Input port callbacks
- *
- *************************************/
 
 void input_port_set_changed_callback(int port, UINT32 mask, void (*callback)(void *, UINT32, UINT32), void *param)
 {

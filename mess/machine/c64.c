@@ -1,17 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-	commodore c64 home computer
-
-    peter.trauner@jk.uni-linz.ac.at
-    documentation
-     www.funet.fi
-***************************************************************************/
+/*
+ * commodore c64 home computer
+ *
+ * peter.trauner@jk.uni-linz.ac.at
+ * documentation
+ *  www.funet.fi
+ */
 
 /*
-  unsolved problems:
-   execution of code in the io devices
-    (program write some short test code into the vic sprite register)
+ * unsolved problems:
+ *  execution of code in the io devices
+ *   (program write some short test code into the vic sprite register)
  */
 
 #include <ctype.h>
@@ -116,8 +116,8 @@ static void c64_nmi(void)
 }
 
 
-/*
- * cia 0
+/**
+ * Cia 0
  * port a
  * 7-0 keyboard line select
  * 7,6: paddle select( 01 port a, 10 port b)
@@ -337,8 +337,8 @@ void c64_vic_interrupt (int level)
 #endif
 }
 
-/*
- * cia 1
+/**
+ * Cia 1
  * port a
  * 7 serial bus data input
  * 6 serial bus clock input
@@ -417,7 +417,8 @@ const cia6526_interface c64_cia1 =
 static void c64_bankswitch (int reset);
 static void c64_robocop2_w(int offset, int value)
 {
-	/* robocop2 0xe00
+	/*
+	 * robocop2 0xe00
 	 * 80 94 80 94 80
 	 * 80 81 80 82 83 80
 	 */
@@ -441,7 +442,8 @@ static void c64_robocop2_w(int offset, int value)
 
 static void c64_supergames_w(int offset, int value)
 {
-	/* supergam 0xf00
+	/*
+	 * supergam 0xf00
 	 * 4 9 4
 	 * 4 0 c
 	 */
@@ -522,8 +524,8 @@ READ8_HANDLER( c64_read_io )
 	return 0xff;
 }
 
-/*
- * two devices access bus, cpu and vic
+/**
+ * Two devices access bus, cpu and vic
  *
  * romh, roml chip select lines on expansion bus
  * loram, hiram, charen bankswitching select by cpu
@@ -594,8 +596,8 @@ static void c64_bankswitch (int reset)
 	charen = (data & 4) ? 1 : 0;
 
 	if ((!c64_game && c64_exrom)
-	    || (loram && !c64_exrom)) // for omega race cartridge
-//	    || (loram && hiram && !c64_exrom))
+	    || (loram && !c64_exrom)) /* for omega race cartridge */
+/* || (loram && hiram && !c64_exrom)) */
 	{
 		memory_set_bankptr (1, roml);
 		memory_set_bankptr (2, c64_memory + 0x8000);
@@ -608,7 +610,7 @@ static void c64_bankswitch (int reset)
 
 #if 1
 	if ((!c64_game && !c64_exrom && hiram)
-	    /*|| (!c64_exrom)*/) // must be disabled for 8kb c64 cartridges! like space action, super expander, ...
+	    /*|| (!c64_exrom)*/) /* must be disabled for 8kb c64 cartridges! like space action, super expander, ... */
 #else
 	if ((!c64_game && c64_exrom && hiram)
 	    || (!c64_exrom) )
@@ -665,16 +667,16 @@ static void c64_bankswitch (int reset)
 }
 
 /**
-  ddr bit 1 port line is output
-  port bit 1 port line is high
-
-  p0 output loram
-  p1 output hiram
-  p2 output charen
-  p3 output cassette data
-  p4 input cassette switch
-  p5 output cassette motor
-  p6,7 not available on M6510
+ * Ddr bit 1 port line is output
+ * port bit 1 port line is high
+ *
+ * p0 output loram
+ * p1 output hiram
+ * p2 output charen
+ * p3 output cassette data
+ * p4 input cassette switch
+ * p5 output cassette motor
+ * p6,7 not available on M6510
  */
 void c64_m6510_port_write(UINT8 data)
 {
@@ -687,8 +689,10 @@ void c64_m6510_port_write(UINT8 data)
 		c128_bankswitch_64 (0);
 	else if (is_c65())
 	{
-		// NPW 8-Feb-2004 - Don't know why I have to do this
-		//c65_bankswitch();
+		/*
+		 *  NPW 8-Feb-2004 - Don't know why I have to do this
+		 * c65_bankswitch();
+		 */
 	}
 	else if (!ultimax)
 		c64_bankswitch (0);
@@ -761,8 +765,8 @@ WRITE8_HANDLER( c64_colorram_write )
 	c64_colorram[offset & 0x3ff] = data | 0xf0;
 }
 
-/*
- * only 14 address lines
+/**
+ * Only 14 address lines
  * a15 and a14 portlines
  * 0x1000-0x1fff, 0x9000-0x9fff char rom
  */

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************
- *
- *  Implementation of ASIC65
- *
- *************************************/
+/*
+ * Implementation of ASIC65
+ */
 
 #define ASIC65_STANDARD		0
 #define ASIC65_STEELTAL		1

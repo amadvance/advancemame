@@ -14,7 +14,7 @@ void gamecom_video_init( void ) {
 }
 
 INTERRUPT_GEN( gamecom_scanline ) {
-	// draw line
+	/* draw line */
 	if ( scanline == 0 ) {
 		base_address = ( internal_registers[SM8521_LCDC] & 0x40 ) ? 0x2000 : 0x0000;
 	}

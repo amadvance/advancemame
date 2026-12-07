@@ -1,18 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
 /*
-    (Some) Data East 32 bit 156 CPU ARM based games:
-
-    Heavy Smash
-    World Cup Volleyball 95
-
-    See also deco32.c, deco_mlc.c, backfire.c
-
-    Todo:
-        complete co-processor emulation for wcvol95
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-*/
+ * (Some) Data East 32 bit 156 CPU ARM based games:
+ *
+ * Heavy Smash
+ * World Cup Volleyball 95
+ *
+ * See also deco32.c, deco_mlc.c, backfire.c
+ *
+ * Todo:
+ *     complete co-processor emulation for wcvol95
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #define DE156CPU ARM
 extern void decrypt156(void);
@@ -62,15 +62,17 @@ VIDEO_START( wcvol95 )
 	return 0;
 }
 
-/* spriteram is really 16-bit.. this can be changed to use 16-bit ram like the tilemaps
- its the same sprite chip Data East used on many, many 16-bit era titles */
+/**
+ * Spriteram is really 16-bit.. this can be changed to use 16-bit ram like the tilemaps
+ * its the same sprite chip Data East used on many, many 16-bit era titles
+ */
 static void simpl156_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int offs;
 
 	flip_screen = 1;
 
-	for (offs = (0x1400/4)-4;offs >= 0;offs -= 4) // 0x1400 for charlien
+	for (offs = (0x1400/4)-4;offs >= 0;offs -= 4) /* 0x1400 for charlien */
 	{
 		int x,y,sprite,colour,multi,fx,fy,inc,flash,mult, pri;
 
@@ -83,7 +85,7 @@ static void simpl156_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		x = spriteram32[offs+2]&0xffff;
 		colour = (x >>9) & 0x1f;
 
-		pri = (x&0xc000); // 2 bits or 1?
+		pri = (x&0xc000); /* 2 bits or 1? */
 
 		switch (pri&0xc000) {
 		case 0x0000: pri=0; break;
@@ -151,8 +153,6 @@ VIDEO_UPDATE( wcvol95 )
 	deco16_tilemap_1_draw(bitmap,cliprect,0,0);
 }
 
-/***************************************************************************/
-
 static READ32_HANDLER(hvysmsh_eeprom_r)
 {
 	return (EEPROM_read_bit()<<24) | readinputport(0) | (readinputport(1)<<16);
@@ -182,7 +182,7 @@ static READ32_HANDLER(hvysmsh_oki_0_r)
 
 static WRITE32_HANDLER(hvysmsh_oki_0_w)
 {
-//  data & 0xff00 is written sometimes too. game bug or needed data?
+/* data & 0xff00 is written sometimes too. game bug or needed data? */
 	OKIM6295_data_0_w(0,data&0xff);
 }
 
@@ -237,7 +237,6 @@ static WRITE32_HANDLER( deco156_snd_w )
 		YMZ280B_register_0_w(0, data);
 }
 
-/***************************************************************************/
 READ32_HANDLER( wcvol95_pf1_rowscroll_r ) { return deco16_pf1_rowscroll[offset]^0xffff0000; }
 READ32_HANDLER( wcvol95_pf2_rowscroll_r ) { return deco16_pf2_rowscroll[offset]^0xffff0000; }
 WRITE32_HANDLER( wcvol95_pf1_rowscroll_w ) { data &=0x0000ffff; mem_mask &=0x0000ffff; COMBINE_DATA(&deco16_pf1_rowscroll[offset]); }
@@ -254,9 +253,9 @@ static ADDRESS_MAP_START( hvysmsh_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x0fffff) AM_ROM
 	AM_RANGE(0x100000, 0x107fff) AM_RAM
 	AM_RANGE(0x120000, 0x120003) AM_READ(hvysmsh_eeprom_r)
-	AM_RANGE(0x120000, 0x120003) AM_WRITE(MWA32_NOP) // Volume control in low byte
+	AM_RANGE(0x120000, 0x120003) AM_WRITE(MWA32_NOP) /* Volume control in low byte */
 	AM_RANGE(0x120004, 0x120007) AM_WRITE(hvysmsh_eeprom_w)
-	AM_RANGE(0x120008, 0x12000b) AM_WRITE(MWA32_NOP) // IRQ ack?
+	AM_RANGE(0x120008, 0x12000b) AM_WRITE(MWA32_NOP) /* IRQ ack? */
 	AM_RANGE(0x12000c, 0x12000f) AM_WRITE(hvysmsh_oki_0_bank_w)
 	AM_RANGE(0x140000, 0x140003) AM_READ(hvysmsh_oki_0_r) AM_WRITE(hvysmsh_oki_0_w)
 	AM_RANGE(0x160000, 0x160003) AM_READ(hvysmsh_oki_1_r) AM_WRITE(hvysmsh_oki_1_w)
@@ -266,7 +265,7 @@ static ADDRESS_MAP_START( hvysmsh_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x1a0000, 0x1a0fff) AM_READWRITE( wcvol95_pf1_rowscroll_r, wcvol95_pf1_rowscroll_w )
 	AM_RANGE(0x1a4000, 0x1a4fff) AM_READWRITE( wcvol95_pf2_rowscroll_r, wcvol95_pf2_rowscroll_w )
 	AM_RANGE(0x1c0000, 0x1c0fff) AM_READ(MRA32_RAM) AM_WRITE(deco32_nonbuffered_palette_w) AM_BASE(&paletteram32)
-	AM_RANGE(0x1d0010, 0x1d002f) AM_READ(MRA32_NOP) // Check for DMA complete?
+	AM_RANGE(0x1d0010, 0x1d002f) AM_READ(MRA32_NOP) /* Check for DMA complete? */
 	AM_RANGE(0x1e0000, 0x1e1fff) AM_RAM AM_BASE(&spriteram32) AM_SIZE(&spriteram_size)
 ADDRESS_MAP_END
 
@@ -281,13 +280,11 @@ static ADDRESS_MAP_START( wcvol95_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x140000, 0x140003) AM_READ(wcvol95_eeprom_r)
 	AM_RANGE(0x150000, 0x150003) AM_WRITE(wcvol95_eeprom_w)
 	AM_RANGE(0x160000, 0x161fff) AM_RAM AM_BASE(&spriteram32) AM_SIZE(&spriteram_size)
-	AM_RANGE(0x170000, 0x170003) AM_NOP // Irq ack?
+	AM_RANGE(0x170000, 0x170003) AM_NOP /* Irq ack? */
 	AM_RANGE(0x180000, 0x180fff) AM_READ(MRA32_RAM) AM_WRITE(wcvol95_nonbuffered_palette_w) AM_BASE(&paletteram32)
 	AM_RANGE(0x1a0000, 0x1a0007) AM_READ(deco156_snd_r) AM_WRITE(deco156_snd_w)
 ADDRESS_MAP_END
 
-
-/***************************************************************************/
 
 INPUT_PORTS_START( hvysmsh )
 	PORT_START
@@ -366,8 +363,6 @@ INPUT_PORTS_START( wcvol95 )
 INPUT_PORTS_END
 
 
-/**********************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -413,8 +408,6 @@ static const gfx_decode gfxdecodeinfo_hvysmsh[] =
 	{ -1 } /* end of array */
 };
 
-
-/**********************************************************************************/
 
 static void sound_irq_gen(int state)
 {
@@ -498,61 +491,56 @@ static MACHINE_DRIVER_START( wcvol95 )
 MACHINE_DRIVER_END
 
 
-/**********************************************************************************/
-
 /*
-
-Heavy Smash
-Data East, 1993
-
-PCB Layout
-
-DE-0385-2  DEC-22VO
-|----------------------------------------------|
-|                      28MHz  DE52             |
-|           MBG-04.13J               MBG-02.11A|
-|  M6295(1) MBG-03.10K  VL-02        MBG-01.10A|
-|  M6295(2)                   DE153  MBG-00.9A |
-|                                              |
-|                                              |
-|J                                             |
-|A               93C46.8K                      |
-|M                                             |
-|M                            DE141            |
-|A                                VL-01 VL-00  |
-|                  6264                        |
-|      DE153       6264                        |
-|                                              |
-|                                              |
-|TEST_SW                                 DE156 |
-|           LP01-2.3J  6264   6264             |
-|           LP00-2.2J  6264   6264             |
-|                                              |
-|----------------------------------------------|
-
-Notes:
-      - CPU is unknown. It's chip DE156. The clock input is 7.000MHz on pin 90
-        It's thought to be a custom-made encrypted ARM7-based CPU.
-        The package is a Quad Flat Pack and has 100 pins.
-      - OKI M6295(1) clock: 1.000MHz (28 / 28), sample rate = 1000000 / 132
-      - OKI M6295(2) clock: 2.000MHz (28 / 14), sample rate = 2000000 / 132
-      - VSync: 58Hz
-      - VL-00 (PAL16R8), VL-01 (PAL16L8), VL-02 (PAL16R6)
-      - On the Data East boards of this type (using DE156) that use an EEPROM, the EEPROM contains the
-        country/region code also. It has been proven by comparing the dumps of Osman and Cannon Dancer....
-        they were identical and there are no region jumper pads on the PCB. Therefore the EEPROM must
-        hold the region code.
-
-      ROMs
-      ----
-      - MBG-00, MBG-01, MBG-02  - 16M MASK  Graphics
-      - LP00, LP01              - 27C4096   Main program
-      - MBG-03                  - 4M MASK   Sound (samples, linked to M6295(1)
-      - MBG-04                  - 16M MASK  Sound (samples, linked to M6295(2)
-      - 93C46                   - 128 bytes EEPROM (Note! this chip has identical halves and fixed
-                                                    bits, but the dump is correct!)
-
-*/
+ * Heavy Smash
+ * Data East, 1993
+ *
+ * PCB Layout
+ *
+ * DE-0385-2  DEC-22VO
+ * |----------------------------------------------|
+ * |                      28MHz  DE52             |
+ * |           MBG-04.13J               MBG-02.11A|
+ * |  M6295(1) MBG-03.10K  VL-02        MBG-01.10A|
+ * |  M6295(2)                   DE153  MBG-00.9A |
+ * |                                              |
+ * |                                              |
+ * |J                                             |
+ * |A               93C46.8K                      |
+ * |M                                             |
+ * |M                            DE141            |
+ * |A                                VL-01 VL-00  |
+ * |                  6264                        |
+ * |      DE153       6264                        |
+ * |                                              |
+ * |                                              |
+ * |TEST_SW                                 DE156 |
+ * |           LP01-2.3J  6264   6264             |
+ * |           LP00-2.2J  6264   6264             |
+ * |                                              |
+ * |----------------------------------------------|
+ *
+ * Notes:
+ *       - CPU is unknown. It's chip DE156. The clock input is 7.000MHz on pin 90
+ *         It's thought to be a custom-made encrypted ARM7-based CPU.
+ *         The package is a Quad Flat Pack and has 100 pins.
+ *       - OKI M6295(1) clock: 1.000MHz (28 / 28), sample rate = 1000000 / 132
+ *       - OKI M6295(2) clock: 2.000MHz (28 / 14), sample rate = 2000000 / 132
+ *       - VSync: 58Hz
+ *       - VL-00 (PAL16R8), VL-01 (PAL16L8), VL-02 (PAL16R6)
+ *       - On the Data East boards of this type (using DE156) that use an EEPROM, the EEPROM contains the
+ *         country/region code also. It has been proven by comparing the dumps of Osman and Cannon Dancer....
+ *         they were identical and there are no region jumper pads on the PCB. Therefore the EEPROM must
+ *         hold the region code.
+ *
+ *       ROMs
+ *       - MBG-00, MBG-01, MBG-02  - 16M MASK  Graphics
+ *       - LP00, LP01              - 27C4096   Main program
+ *       - MBG-03                  - 4M MASK   Sound (samples, linked to M6295(1)
+ *       - MBG-04                  - 16M MASK  Sound (samples, linked to M6295(2)
+ *       - 93C46                   - 128 bytes EEPROM (Note! this chip has identical halves and fixed
+ *                                                     bits, but the dump is correct!)
+ */
 
 ROM_START( hvysmsh )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* DE156 code (encrypted) */
@@ -575,49 +563,47 @@ ROM_START( hvysmsh )
 	ROM_REGION( 0x200000, REGION_SOUND2, 0 ) /* Oki samples */
 	ROM_LOAD( "mbg-04.11k",    0x00000, 0x200000, CRC(2281c758) SHA1(934691b4002ecd6bc9a09b8970ff18a09451d492) )
 
-//  ROM_REGION( 0x80, REGION_USER1, 0 ) /* eeprom */
-//  ROM_LOAD( "93c46.8k",    0x00, 0x80, CRC(d31fbd5b) SHA1(bf044408c637f6b39afd30ccb86af183ec0acc02) )
+/* ROM_LOAD( "93c46.8k",    0x00, 0x80, CRC(d31fbd5b) SHA1(bf044408c637f6b39afd30ccb86af183ec0acc02) ) */
 ROM_END
 
 /*
-World Cup Volley '95
-Data East, 1995
-
-PCB Layout
-
-DE-0430-2
-|----------------------------------------------|
-|          MBX-03.13J                MBX-02.13A|
-|       LC7881         28MHz   DE52            |
-|             YMZ280B-F              MBX-01.12A|
-|                         CY7C185              |
-|                         CY7C185    MBX-00.9A |
-|             WE-02                            |
-|J                                             |
-|A                                             |
-|M                 6264                        |
-|M                             DE141           |
-|A     DE223       6264                        |
-|                                              |
-|                                       WE-00  |
-|                              WE-01           |
-|                                              |
-|TEST_SW           PN01-0.4F   6264            |
-|         93C46.3K             6264            |
-|                  PN00-0.2F   6264     DE156  |
-|                              6264            |
-|----------------------------------------------|
-
-Notes:
-      - CPU is unknown. It's chip DE156. The clock input is 7.000MHz on pin 90
-        It's thought to be a custom-made encrypted ARM7-based CPU.
-        The package is a Quad Flat Pack and has 100 pins.
-      - YMZ280B-F clock: 14.000MHz (28 / 2)
-        SANYO LC7881 clock: 2.3333MHz (28 / 12)
-      - VSync: 58Hz
-      - WE-00, WE-01 and WE-02 are PALs type GAL16V8
-
-*/
+ * World Cup Volley '95
+ * Data East, 1995
+ *
+ * PCB Layout
+ *
+ * DE-0430-2
+ * |----------------------------------------------|
+ * |          MBX-03.13J                MBX-02.13A|
+ * |       LC7881         28MHz   DE52            |
+ * |             YMZ280B-F              MBX-01.12A|
+ * |                         CY7C185              |
+ * |                         CY7C185    MBX-00.9A |
+ * |             WE-02                            |
+ * |J                                             |
+ * |A                                             |
+ * |M                 6264                        |
+ * |M                             DE141           |
+ * |A     DE223       6264                        |
+ * |                                              |
+ * |                                       WE-00  |
+ * |                              WE-01           |
+ * |                                              |
+ * |TEST_SW           PN01-0.4F   6264            |
+ * |         93C46.3K             6264            |
+ * |                  PN00-0.2F   6264     DE156  |
+ * |                              6264            |
+ * |----------------------------------------------|
+ *
+ * Notes:
+ *       - CPU is unknown. It's chip DE156. The clock input is 7.000MHz on pin 90
+ *         It's thought to be a custom-made encrypted ARM7-based CPU.
+ *         The package is a Quad Flat Pack and has 100 pins.
+ *       - YMZ280B-F clock: 14.000MHz (28 / 2)
+ *         SANYO LC7881 clock: 2.3333MHz (28 / 12)
+ *       - VSync: 58Hz
+ *       - WE-00, WE-01 and WE-02 are PALs type GAL16V8
+ */
 
 ROM_START( wcvol95 )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* DE156 code (encrypted) */
@@ -634,11 +620,8 @@ ROM_START( wcvol95 )
 	ROM_REGION( 0x200000, REGION_SOUND1, 0 ) /* YMZ280B-F samples */
 	ROM_LOAD( "mbx-03.13j",    0x00000, 0x200000,  CRC(061632bc) SHA1(7900ac56e59f4a4e5768ce72f4a4b7c5875f5ae8) )
 
-//  ROM_REGION( 0x80, REGION_USER1, 0 ) /* eeprom */
-//  ROM_LOAD( "93c46.3k",    0x00, 0x80, CRC(88f8e270) SHA1(cb82203ad38e0c12ea998562b7b785979726afe5) )
+/* ROM_LOAD( "93c46.3k",    0x00, 0x80, CRC(88f8e270) SHA1(cb82203ad38e0c12ea998562b7b785979726afe5) ) */
 ROM_END
-
-/**********************************************************************************/
 
 static void descramble_sound( int region )
 {
@@ -680,8 +663,6 @@ static DRIVER_INIT( wcvol95 )
 	descramble_sound(REGION_SOUND1);
 }
 
-
-/**********************************************************************************/
 
 GAME( 1993, hvysmsh,  0,        hvysmsh,       hvysmsh,  hvysmsh,  ROT0, "Data East Corporation", "Heavy Smash (Japan version -2)", 0)
 GAME( 1995, wcvol95,  0,        wcvol95,       wcvol95,  wcvol95,  ROT0, "Data East Corporation", "World Cup Volley '95 (Japan v1.0)",0 )

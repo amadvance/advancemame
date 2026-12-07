@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Avalanche hardware
-
-***************************************************************************/
+/*
+ * Atari Avalanche hardware
+ */
 
 #include "driver.h"
 #include "artwork.h"

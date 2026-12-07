@@ -1,13 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * Portable 65ce02 emulator V1.0beta
  *
- *   m65ce02.c
- *   Portable 65ce02 emulator V1.0beta
- *
- *   Copyright (c) 2000 Peter Trauner, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2000 Peter Trauner, all rights reserved.
+ */
 
 #ifndef _M65CE02_H
 #define _M65CE02_H

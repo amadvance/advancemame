@@ -1,32 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari "Stella on Steroids" hardware
-
-****************************************************************************/
+/*
+ * Atari "Stella on Steroids" hardware
+ */
 
 #include "driver.h"
 #include "beathead.h"
 
 
 
-/*************************************
- *
- *  Globals we own
- *
- *************************************/
-
 UINT32 *	beathead_vram_bulk_latch;
 UINT32 *	beathead_palette_select;
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static offs_t				scanline_offset[240];
 static UINT8				scanline_palette[240];
@@ -41,12 +27,6 @@ static UINT8 *				hsyncram;
 
 
 
-/*************************************
- *
- *  Video start/stop
- *
- *************************************/
-
 VIDEO_START( beathead )
 {
 	hsyncram = auto_malloc(0x800);
@@ -54,12 +34,6 @@ VIDEO_START( beathead )
 }
 
 
-
-/*************************************
- *
- *  VRAM handling
- *
- *************************************/
 
 WRITE32_HANDLER( beathead_vram_transparent_w )
 {
@@ -106,12 +80,6 @@ WRITE32_HANDLER( beathead_vram_copy_w )
 
 
 
-/*************************************
- *
- *  Scroll offset handling
- *
- *************************************/
-
 WRITE32_HANDLER( beathead_finescroll_w )
 {
 	UINT32 oldword = finescroll;
@@ -126,12 +94,6 @@ WRITE32_HANDLER( beathead_finescroll_w )
 }
 
 
-
-/*************************************
- *
- *  Palette handling
- *
- *************************************/
 
 WRITE32_HANDLER( beathead_palette_w )
 {
@@ -148,12 +110,6 @@ WRITE32_HANDLER( beathead_palette_w )
 }
 
 
-
-/*************************************
- *
- *  HSYNC RAM handling
- *
- *************************************/
 
 READ32_HANDLER( beathead_hsync_ram_r )
 {
@@ -185,12 +141,6 @@ WRITE32_HANDLER( beathead_hsync_ram_w )
 
 
 
-/*************************************
- *
- *  Scanline updater
- *
- *************************************/
-
 void beathead_scanline_update(int scanline)
 {
 	/* remember the current scanline */
@@ -207,12 +157,6 @@ void beathead_scanline_update(int scanline)
 }
 
 
-
-/*************************************
- *
- *  Main screen refresher
- *
- *************************************/
 
 VIDEO_UPDATE( beathead )
 {

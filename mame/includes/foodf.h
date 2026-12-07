@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari Food Fight hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/foodf.c -----------*/
+/*
+ * Atari Food Fight hardware
+ */
 
 WRITE16_HANDLER( foodf_paletteram_w );
 

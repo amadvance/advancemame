@@ -1,20 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*##########################################################################
-
-    atarimo.c
-
-    Common motion object management functions for Atari raster games.
-
-##########################################################################*/
+/*
+ * Common motion object management functions for Atari raster games.
+ */
 
 #include "driver.h"
 #include "atarimo.h"
 
-
-/*##########################################################################
-    TYPES & STRUCTURES
-##########################################################################*/
 
 /* internal structure containing a word index, shift and mask */
 struct atarimo_mask
@@ -112,10 +104,6 @@ struct atarimo_data
 
 
 
-/*##########################################################################
-    MACROS
-##########################################################################*/
-
 /* verification macro for void functions */
 #define VERIFY(cond, msg) if (!(cond)) { logerror(msg); return; }
 
@@ -128,10 +116,6 @@ struct atarimo_data
 
 
 
-/*##########################################################################
-    GLOBAL VARIABLES
-##########################################################################*/
-
 UINT16 *atarimo_0_spriteram;
 UINT16 *atarimo_0_slipram;
 
@@ -140,32 +124,18 @@ UINT16 *atarimo_1_slipram;
 
 
 
-/*##########################################################################
-    STATIC VARIABLES
-##########################################################################*/
-
 static struct atarimo_data atarimo[ATARIMO_MAX];
 
 
-
-/*##########################################################################
-    STATIC FUNCTION DECLARATIONS
-##########################################################################*/
 
 static int mo_render_object(struct atarimo_data *mo, const struct atarimo_entry *entry, const rectangle *cliprect);
 
 
 
-/*##########################################################################
-    INLINE FUNCTIONS
-##########################################################################*/
-
-/*---------------------------------------------------------------
-    compute_log: Computes the number of bits necessary to
-    hold a given value. The input must be an even power of
-    two.
----------------------------------------------------------------*/
-
+/**
+ * Computes the number of bits necessary to hold a given value. The input must
+ * be an even power of two.
+ */
 INLINE int compute_log(int value)
 {
 	int log = 0;
@@ -180,12 +150,10 @@ INLINE int compute_log(int value)
 }
 
 
-/*---------------------------------------------------------------
-    round_to_powerof2: Rounds a number up to the nearest
-    power of 2. Even powers of 2 are rounded up to the
-    next greatest power (e.g., 4 returns 8).
----------------------------------------------------------------*/
-
+/**
+ * Rounds a number up to the nearest power of 2. Even powers of 2 are rounded
+ * up to the next greatest power (e.g., 4 returns 8).
+ */
 INLINE int round_to_powerof2(int value)
 {
 	int log = 0;
@@ -198,11 +166,10 @@ INLINE int round_to_powerof2(int value)
 }
 
 
-/*---------------------------------------------------------------
-    convert_mask: Converts a 4-word mask into a word index,
-    shift, and adjusted mask. Returns 0 if invalid.
----------------------------------------------------------------*/
-
+/**
+ * Converts a 4-word mask into a word index, shift, and adjusted mask. Returns
+ * 0 if invalid.
+ */
 INLINE int convert_mask(const struct atarimo_entry *input, struct atarimo_mask *result)
 {
 	int i, temp;
@@ -238,11 +205,9 @@ INLINE int convert_mask(const struct atarimo_entry *input, struct atarimo_mask *
 }
 
 
-/*---------------------------------------------------------------
-    init_gfxelement: Make a copy of the main gfxelement that
-    gives us full control over colors.
----------------------------------------------------------------*/
-
+/**
+ * Make a copy of the main gfxelement that gives us full control over colors.
+ */
 INLINE void init_gfxelement(struct atarimo_data *mo, int idx)
 {
 	mo->gfxelement[idx] = *Machine->gfx[idx];
@@ -253,10 +218,6 @@ INLINE void init_gfxelement(struct atarimo_data *mo, int idx)
 }
 
 
-
-/*##########################################################################
-    GLOBAL FUNCTIONS
-##########################################################################*/
 
 static void force_update(int scanline)
 {
@@ -269,12 +230,10 @@ static void force_update(int scanline)
 	timer_set(cpu_getscanlinetime(scanline), scanline, force_update);
 }
 
-/*---------------------------------------------------------------
-    atarimo_init: Configures the motion objects using the input
-    description. Allocates all memory necessary and generates
-    the attribute lookup table.
----------------------------------------------------------------*/
-
+/**
+ * Configures the motion objects using the input description. Allocates all
+ * memory necessary and generates the attribute lookup table.
+ */
 int atarimo_init(int map, const struct atarimo_desc *desc)
 {
 	gfx_element *gfx = Machine->gfx[desc->gfxindex];
@@ -400,11 +359,9 @@ int atarimo_init(int map, const struct atarimo_desc *desc)
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_get_code_lookup: Returns a pointer to the code
-    lookup table.
----------------------------------------------------------------*/
-
+/**
+ * Returns a pointer to the code lookup table.
+ */
 UINT16 *atarimo_get_code_lookup(int map, int *size)
 {
 	struct atarimo_data *mo = &atarimo[map];
@@ -415,11 +372,9 @@ UINT16 *atarimo_get_code_lookup(int map, int *size)
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_get_color_lookup: Returns a pointer to the color
-    lookup table.
----------------------------------------------------------------*/
-
+/**
+ * Returns a pointer to the color lookup table.
+ */
 UINT8 *atarimo_get_color_lookup(int map, int *size)
 {
 	struct atarimo_data *mo = &atarimo[map];
@@ -430,11 +385,9 @@ UINT8 *atarimo_get_color_lookup(int map, int *size)
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_get_gfx_lookup: Returns a pointer to the graphics
-    lookup table.
----------------------------------------------------------------*/
-
+/**
+ * Returns a pointer to the graphics lookup table.
+ */
 UINT8 *atarimo_get_gfx_lookup(int map, int *size)
 {
 	struct atarimo_data *mo = &atarimo[map];
@@ -446,10 +399,9 @@ UINT8 *atarimo_get_gfx_lookup(int map, int *size)
 }
 
 
-/*---------------------------------------------------------------
-    update_active_list: Update the list of active objects.
----------------------------------------------------------------*/
-
+/**
+ * Update the list of active objects.
+ */
 static void update_active_list(struct atarimo_data *mo, int link)
 {
 	struct atarimo_entry *bankbase = &mo->spriteram[mo->bank << mo->entrybits];
@@ -484,11 +436,9 @@ static void update_active_list(struct atarimo_data *mo, int link)
 }
 
 
-/*---------------------------------------------------------------
-    get_dirty_base: Return the dirty grid pointer for a given
-    X and Y position.
----------------------------------------------------------------*/
-
+/**
+ * Return the dirty grid pointer for a given X and Y position.
+ */
 INLINE UINT8 *get_dirty_base(struct atarimo_data *mo, int x, int y)
 {
 	UINT8 *result = mo->dirtygrid;
@@ -498,11 +448,9 @@ INLINE UINT8 *get_dirty_base(struct atarimo_data *mo, int x, int y)
 }
 
 
-/*---------------------------------------------------------------
-    erase_dirty_grid: Erases the dirty grid within a given
-    cliprect.
----------------------------------------------------------------*/
-
+/**
+ * Erases the dirty grid within a given cliprect.
+ */
 static void erase_dirty_grid(struct atarimo_data *mo, const rectangle *cliprect)
 {
 	int sx = cliprect->min_x >> mo->tilexshift;
@@ -521,11 +469,9 @@ static void erase_dirty_grid(struct atarimo_data *mo, const rectangle *cliprect)
 }
 
 
-/*---------------------------------------------------------------
-    convert_dirty_grid_to_rects: Converts a dirty grid into a
-    series of cliprects.
----------------------------------------------------------------*/
-
+/**
+ * Converts a dirty grid into a series of cliprects.
+ */
 static void convert_dirty_grid_to_rects(struct atarimo_data *mo, const rectangle *cliprect, struct atarimo_rect_list *rectlist)
 {
 	int sx = cliprect->min_x >> mo->tilexshift;
@@ -583,11 +529,9 @@ static void convert_dirty_grid_to_rects(struct atarimo_data *mo, const rectangle
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_render: Render the motion objects to the
-    destination bitmap.
----------------------------------------------------------------*/
-
+/**
+ * Render the motion objects to the destination bitmap.
+ */
 mame_bitmap *atarimo_render(int map, const rectangle *cliprect, struct atarimo_rect_list *rectlist)
 {
 	struct atarimo_data *mo = &atarimo[map];
@@ -686,12 +630,10 @@ mame_bitmap *atarimo_render(int map, const rectangle *cliprect, struct atarimo_r
 }
 
 
-/*---------------------------------------------------------------
-    mo_render_object: Internal processing callback that
-    renders to the backing bitmap and then copies the result
-    to the destination.
----------------------------------------------------------------*/
-
+/**
+ * Internal processing callback that renders to the backing bitmap and then
+ * copies the result to the destination.
+ */
 static int mo_render_object(struct atarimo_data *mo, const struct atarimo_entry *entry, const rectangle *cliprect)
 {
 	int gfxindex = mo->gfxlookup[EXTRACT_DATA(entry, mo->gfxmask)];
@@ -861,11 +803,9 @@ if ((temp & 0xff00) == 0xc800)
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_set_bank: Set the banking value for
-    the motion objects.
----------------------------------------------------------------*/
-
+/**
+ * Set the banking value for the motion objects.
+ */
 void atarimo_set_bank(int map, int bank)
 {
 	struct atarimo_data *mo = &atarimo[map];
@@ -877,11 +817,9 @@ void atarimo_set_bank(int map, int bank)
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_set_palettebase: Set the palette base for
-    the motion objects.
----------------------------------------------------------------*/
-
+/**
+ * Set the palette base for the motion objects.
+ */
 void atarimo_set_palettebase(int map, int base)
 {
 	struct atarimo_data *mo = &atarimo[map];
@@ -893,11 +831,9 @@ void atarimo_set_palettebase(int map, int base)
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_set_xscroll: Set the horizontal scroll value for
-    the motion objects.
----------------------------------------------------------------*/
-
+/**
+ * Set the horizontal scroll value for the motion objects.
+ */
 void atarimo_set_xscroll(int map, int xscroll)
 {
 	struct atarimo_data *mo = &atarimo[map];
@@ -905,11 +841,9 @@ void atarimo_set_xscroll(int map, int xscroll)
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_set_yscroll: Set the vertical scroll value for
-    the motion objects.
----------------------------------------------------------------*/
-
+/**
+ * Set the vertical scroll value for the motion objects.
+ */
 void atarimo_set_yscroll(int map, int yscroll)
 {
 	struct atarimo_data *mo = &atarimo[map];
@@ -917,54 +851,45 @@ void atarimo_set_yscroll(int map, int yscroll)
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_get_bank: Returns the banking value
-    for the motion objects.
----------------------------------------------------------------*/
-
+/**
+ * Returns the banking value for the motion objects.
+ */
 int atarimo_get_bank(int map)
 {
 	return atarimo[map].bank;
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_get_palettebase: Returns the palette base
-    for the motion objects.
----------------------------------------------------------------*/
-
+/**
+ * Returns the palette base for the motion objects.
+ */
 int atarimo_get_palettebase(int map)
 {
 	return atarimo[map].palettebase;
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_get_xscroll: Returns the horizontal scroll value
-    for the motion objects.
----------------------------------------------------------------*/
-
+/**
+ * Returns the horizontal scroll value for the motion objects.
+ */
 int atarimo_get_xscroll(int map)
 {
 	return atarimo[map].xscroll;
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_get_yscroll: Returns the vertical scroll value for
-    the motion objects.
----------------------------------------------------------------*/
-
+/**
+ * Returns the vertical scroll value for the motion objects.
+ */
 int atarimo_get_yscroll(int map)
 {
 	return atarimo[map].yscroll;
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_0_spriteram_w: Write handler for the spriteram.
----------------------------------------------------------------*/
-
+/**
+ * Write handler for the spriteram.
+ */
 WRITE16_HANDLER( atarimo_0_spriteram_w )
 {
 	int entry, idx, bank;
@@ -986,10 +911,9 @@ WRITE16_HANDLER( atarimo_0_spriteram_w )
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_1_spriteram_w: Write handler for the spriteram.
----------------------------------------------------------------*/
-
+/**
+ * Write handler for the spriteram.
+ */
 WRITE16_HANDLER( atarimo_1_spriteram_w )
 {
 	int entry, idx, bank;
@@ -1011,11 +935,9 @@ WRITE16_HANDLER( atarimo_1_spriteram_w )
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_0_spriteram_expanded_w: Write handler for the
-    expanded form of spriteram.
----------------------------------------------------------------*/
-
+/**
+ * Write handler for the expanded form of spriteram.
+ */
 WRITE16_HANDLER( atarimo_0_spriteram_expanded_w )
 {
 	int entry, idx, bank;
@@ -1041,20 +963,18 @@ WRITE16_HANDLER( atarimo_0_spriteram_expanded_w )
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_0_slipram_w: Write handler for the slipram.
----------------------------------------------------------------*/
-
+/**
+ * Write handler for the slipram.
+ */
 WRITE16_HANDLER( atarimo_0_slipram_w )
 {
 	COMBINE_DATA(&atarimo_0_slipram[offset]);
 }
 
 
-/*---------------------------------------------------------------
-    atarimo_1_slipram_w: Write handler for the slipram.
----------------------------------------------------------------*/
-
+/**
+ * Write handler for the slipram.
+ */
 WRITE16_HANDLER( atarimo_1_slipram_w )
 {
 	COMBINE_DATA(&atarimo_1_slipram[offset]);

@@ -1,79 +1,77 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/*  Semicom Baryon / Dream World hardware
-
-Note: this hardware is a copy of Psikyo's 68020 based hardware,
-      the Strikers 1945 bootleg has the same unknown rom!
-
-	  It isn't quite as flexible as the original Psikyo hardware
-	  by the looks of it, there are various subtle changes to how
-	  things work, for example the tilemap sizes and missing
-	  transparent pen modification.  This makes it rather hard to
-	  merge with psikyo.c and it should probably be left separate.
-
-Dream World
-SemiCom, 2000
-
-PCB Layout
-----------
-
-|-------------------------------------------------|
-|    M6295  ROM5    62256   ACTEL           ROM10 |
-|VOL M6295  ROM6    62256   A40MX04               |
-|    PAL  PAL       32MHz                         |
-| 62256  62256              PAL                   |
-| ROM1 ROM3       68EC020   PAL    PAL            |
-| ROM2 ROM4                 PAL    PAL            |
-|J 62256 62256              PAL                   |
-|A                          PAL    27MHz          |
-|M                                 PAL            |
-|M                         ACTEL    M5M44260      |
-|A             6116        A40MX04  M5M44260      |
-|              6116                               |
-|                          PAL                    |
-|              6264        PAL                    |
-|              6264                               |
-| DSW1                      ROM11                 |
-|        8752        ROM7   ROM9                  |
-| DSW2               ROM8                         |
-|-------------------------------------------------|
-Notes:
-      68020 @ 16.0MHz [32/2]
-      M6295 (both) @ 1.0MHz [32/32]. pin 7 LOW
-      8752 @ 16.0MHz [32/2]
-      HSync @ 15.2kHz
-      VSync @ 58Hz
-
-
-Stephh's notes (based on the game M68EC020 code and some tests) :
-
-  - Don't trust the "test mode" as it displays Dip Switches infos
-    that are in fact unused by the game ! Leftover from another game ?
-
-   Baryon has some annoying sound looping clicks / cutouts, these need to
-    be verified against the HW (it's a very cheap sound system, so it might
-	be accurate)
-
-   Baryon has playfield background which fade in with very rough / visible
-    edges.  In this case the tilemap size registers from the original
-	psikyo hardware are set to be the alternate tilemap size, however that
-	doesn't make sense in the context of the data in RAM, which doesn't
-	appear to wrap properly anyway, again, it's likely this is just how the
-	game is.  Furthermore the BG test in the test menu indicates that it
-	tests alternate tilemap sizes, but doesn't even write to the register,
-	probably a leftover from hardware development as the test menu is mostly
-	incomplete.
-
-   All: sprite priority, the original psikyo.c HW has sprite<->tilemap
-    priority but we don't support it here, does the clone HW support it?
-
-   All: sprite zooming, again the original psikyo.c HW supports this, but we
-    don't support it here.  The Strikers 1945 bootleg in psikyo.c doesn't
-	appear to support it properly either, so it might be missing on these
-	clone boards.
-
-*/
-#define ENABLE_FAST_BG_DRAW 0 // if enabled, inaccurate, but faster background drawing is enabled
+/*
+ * Semicom Baryon / Dream World hardware
+ *
+ * Note: this hardware is a copy of Psikyo's 68020 based hardware,
+ *       the Strikers 1945 bootleg has the same unknown rom!
+ *
+ *       It isn't quite as flexible as the original Psikyo hardware
+ *       by the looks of it, there are various subtle changes to how
+ *       things work, for example the tilemap sizes and missing
+ *       transparent pen modification.  This makes it rather hard to
+ *       merge with psikyo.c and it should probably be left separate.
+ *
+ * Dream World
+ * SemiCom, 2000
+ *
+ * PCB Layout
+ *
+ * |-------------------------------------------------|
+ * |    M6295  ROM5    62256   ACTEL           ROM10 |
+ * |VOL M6295  ROM6    62256   A40MX04               |
+ * |    PAL  PAL       32MHz                         |
+ * | 62256  62256              PAL                   |
+ * | ROM1 ROM3       68EC020   PAL    PAL            |
+ * | ROM2 ROM4                 PAL    PAL            |
+ * |J 62256 62256              PAL                   |
+ * |A                          PAL    27MHz          |
+ * |M                                 PAL            |
+ * |M                         ACTEL    M5M44260      |
+ * |A             6116        A40MX04  M5M44260      |
+ * |              6116                               |
+ * |                          PAL                    |
+ * |              6264        PAL                    |
+ * |              6264                               |
+ * | DSW1                      ROM11                 |
+ * |        8752        ROM7   ROM9                  |
+ * | DSW2               ROM8                         |
+ * |-------------------------------------------------|
+ * Notes:
+ *       68020 @ 16.0MHz [32/2]
+ *       M6295 (both) @ 1.0MHz [32/32]. pin 7 LOW
+ *       8752 @ 16.0MHz [32/2]
+ *       HSync @ 15.2kHz
+ *       VSync @ 58Hz
+ *
+ * Stephh's notes (based on the game M68EC020 code and some tests) :
+ *
+ *   - Don't trust the "test mode" as it displays Dip Switches infos
+ *     that are in fact unused by the game ! Leftover from another game ?
+ *
+ *    Baryon has some annoying sound looping clicks / cutouts, these need to
+ *     be verified against the HW (it's a very cheap sound system, so it might
+ *     be accurate)
+ *
+ *    Baryon has playfield background which fade in with very rough / visible
+ *     edges.  In this case the tilemap size registers from the original
+ *     psikyo hardware are set to be the alternate tilemap size, however that
+ *     doesn't make sense in the context of the data in RAM, which doesn't
+ *     appear to wrap properly anyway, again, it's likely this is just how the
+ *     game is.  Furthermore the BG test in the test menu indicates that it
+ *     tests alternate tilemap sizes, but doesn't even write to the register,
+ *     probably a leftover from hardware development as the test menu is mostly
+ *     incomplete.
+ *
+ *    All: sprite priority, the original psikyo.c HW has sprite<->tilemap
+ *     priority but we don't support it here, does the clone HW support it?
+ *
+ *    All: sprite zooming, again the original psikyo.c HW supports this, but we
+ *     don't support it here.  The Strikers 1945 bootleg in psikyo.c doesn't
+ *     appear to support it properly either, so it might be missing on these
+ *     clone boards.
+ */
+#define ENABLE_FAST_BG_DRAW 0 /* if enabled, inaccurate, but faster background drawing is enabled */
 
 
 #include "driver.h"
@@ -82,7 +80,7 @@ Stephh's notes (based on the game M68EC020 code and some tests) :
 
 #define MASTER_CLOCK 32000000
 
-//static unsigned int *spriteram32;
+/* static unsigned int *spriteram32; */
 static unsigned int *spritebuf32a;
 static unsigned int *spritebuf32b;
 
@@ -123,7 +121,7 @@ static void draw_sprites(mame_bitmap *bitmap)
 		xsize = (source[0] & 0x00000e00) >> 9;
 		ysize = (source[0] & 0x0e000000) >> 25;
 
-		tileno = (source[1] & 0x0001ffff) >>0; // For Cute Fighter Sprites 
+		tileno = (source[1] & 0x0001ffff) >>0; /* For Cute Fighter Sprites */
 		colour = (source[1] & 0x3f000000) >>24;
 		xflip  = (source[1] & 0x40000000);
 		yflip  = (source[1] & 0x80000000);
@@ -143,7 +141,7 @@ static void draw_sprites(mame_bitmap *bitmap)
 			ypos += 16 * ysize;
 		}
 
-		ysize++; xsize++; // size 0 = 1 tile
+		ysize++; xsize++; /* size 0 = 1 tile */
 
 		xpos -=16;
 
@@ -201,8 +199,8 @@ static void get_dreamwld_bg2_tile_info(int tile_index)
 
 static VIDEO_START( dreamwld )
 {
-	dreamwld_bg_tilemap = tilemap_create(get_dreamwld_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 64,64); // for Gaialast changed to 16,16,64,64
-	dreamwld_bg2_tilemap = tilemap_create(get_dreamwld_bg2_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64,64); //^^
+	dreamwld_bg_tilemap = tilemap_create(get_dreamwld_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 64,64); /* for Gaialast changed to 16,16,64,64 */
+	dreamwld_bg2_tilemap = tilemap_create(get_dreamwld_bg2_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64,64); /* ^^ */
 	tilemap_set_transparent_pen(dreamwld_bg2_tilemap,0);
 	dreamwld_tilebankold[0] = dreamwld_tilebankold[1] = -1;
 	dreamwld_tilebank[0] = dreamwld_tilebank[1] = 0;
@@ -225,14 +223,14 @@ static VIDEO_UPDATE( dreamwld )
 	dreamwld_tilebank[0] = (dreamwld_bg_scroll[(0x400/4)+4]>>6)&1;
 	dreamwld_tilebank[1] = (dreamwld_bg_scroll[(0x400/4)+5]>>6)&1;
 
-#ifdef ENABLE_FAST_BG_DRAW // FAST! OLD STYLE, NO LINE SCROLL
+#ifdef ENABLE_FAST_BG_DRAW /* FAST! OLD STYLE, NO LINE SCROLL */
 
 	tilemap_set_scrolly( dreamwld_bg_tilemap,0, dreamwld_bg_scroll[(0x400/4)]+32 );
 	tilemap_set_scrolly( dreamwld_bg2_tilemap,0, dreamwld_bg_scroll[(0x400/4)+2]+32 );
 	tilemap_set_scrollx( dreamwld_bg_tilemap,0, dreamwld_bg_scroll[(0x400/4)+1]+3 );
 	tilemap_set_scrollx( dreamwld_bg2_tilemap,0, dreamwld_bg_scroll[(0x400/4)+3]+5 );
 
-#else	// SLOW! NEW STYLE. LINE SCROLL
+#else	/* SLOW! NEW STYLE. LINE SCROLL */
 
 	layer0_scrolly = dreamwld_bg_scroll[(0x400 / 4)] + 32;
 	layer1_scrolly = dreamwld_bg_scroll[(0x400 / 4) + 2] + 32;
@@ -257,7 +255,7 @@ static VIDEO_UPDATE( dreamwld )
 				x0 = ((UINT16 *)dreamwld_bg_scroll)[0x000/2 + j/16];
 			else
 				/* per-line rowscroll */
-				x0 = ((UINT16 *)dreamwld_bg_scroll)[(0x000/2 + ((j + layer0_scrolly)&0xff))]; // different handling to psikyo.c? ( + scrolly )
+				x0 = ((UINT16 *)dreamwld_bg_scroll)[(0x000/2 + ((j + layer0_scrolly)&0xff))]; /* different handling to psikyo.c? ( + scrolly ) */
 		}
 
 		tilemap_set_scrollx(
@@ -274,7 +272,7 @@ static VIDEO_UPDATE( dreamwld )
 				x1 = ((UINT16 *)dreamwld_bg_scroll)[(0x200/2 + j/16)];
 			else
 				/* per-line rowscroll */
-				x1 = ((UINT16 *)dreamwld_bg_scroll)[(0x200/2 + ((j + layer1_scrolly)&0xff))];  // different handling to psikyo.c? ( + scrolly )
+				x1 = ((UINT16 *)dreamwld_bg_scroll)[(0x200/2 + ((j + layer1_scrolly)&0xff))];  /* different handling to psikyo.c? ( + scrolly ) */
 		}
 
 		tilemap_set_scrollx(
@@ -424,17 +422,17 @@ static ADDRESS_MAP_START( dreamwld_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x600000, 0x601fff) AM_WRITE(dreamwld_palette_w) AM_BASE(&paletteram32) 
 	AM_RANGE(0x800000, 0x801fff) AM_WRITE(dreamwld_bg_videoram_w )  AM_BASE( &dreamwld_bg_videoram )
 	AM_RANGE(0x802000, 0x803fff) AM_WRITE(dreamwld_bg2_videoram_w ) AM_BASE( &dreamwld_bg2_videoram )
-	AM_RANGE(0x804000, 0x805fff) AM_WRITE(MWA32_RAM)                AM_BASE( &dreamwld_bg_scroll )  // scroll regs etc.
-	AM_RANGE(0xc0000c, 0xc0000f) AM_WRITE(dreamwld_6295_0_bank_w) // sfx
+	AM_RANGE(0x804000, 0x805fff) AM_WRITE(MWA32_RAM)                AM_BASE( &dreamwld_bg_scroll )  /* scroll regs etc. */
+	AM_RANGE(0xc0000c, 0xc0000f) AM_WRITE(dreamwld_6295_0_bank_w) /* sfx */
 	AM_RANGE(0xc00018, 0xc0001b) AM_WRITE(dreamwld_6295_0_w)
-	AM_RANGE(0xc0002c, 0xc0002f) AM_WRITE(dreamwld_6295_1_bank_w) // sfx
+	AM_RANGE(0xc0002c, 0xc0002f) AM_WRITE(dreamwld_6295_1_bank_w) /* sfx */
 	AM_RANGE(0xc00028, 0xc0002b) AM_WRITE(dreamwld_6295_1_w)
 	AM_RANGE(0xfe0000, 0xffffff) AM_WRITE( MWA32_RAM )
 ADDRESS_MAP_END
 
 
 INPUT_PORTS_START( dreamwld )
-	// mame can't handle 32-bit inputs, so we set them as 16-bit and assemble them later
+	/* mame can't handle 32-bit inputs, so we set them as 16-bit and assemble them later */
 	PORT_START
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
@@ -722,7 +720,7 @@ INPUT_PORTS_START( gaialast )
     PORT_DIPNAME( 0x0004,  0x0000, "Bomb Stock" ) 
     PORT_DIPSETTING(       0x0004, "2" )
     PORT_DIPSETTING(       0x0000, "3" )
-    PORT_DIPNAME( 0x0008,  0x0000, "Lock Vertical Scroll" )  // if Off the game pans the screen up/down when you move up/down
+    PORT_DIPNAME( 0x0008,  0x0000, "Lock Vertical Scroll" )  /* if Off the game pans the screen up/down when you move up/down */
     PORT_DIPSETTING(       0x0008, DEF_STR( Off ) )
     PORT_DIPSETTING(       0x0000, DEF_STR( On ) )
     PORT_DIPNAME( 0x0010, 0x0010, DEF_STR( Unknown ) )
@@ -808,7 +806,7 @@ static MACHINE_DRIVER_START( dreamwld )
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
 
-	MDRV_SOUND_ADD(OKIM6295, MASTER_CLOCK/32/165) // pin is low so 165 
+	MDRV_SOUND_ADD(OKIM6295, MASTER_CLOCK/32/165) /* pin is low so 165 */
 	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.50)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.50)
@@ -827,19 +825,22 @@ ROM_START( dreamwld )
 	ROM_LOAD32_BYTE( "3.bin", 0x000000, 0x040000, CRC(e8f7ae78) SHA1(cfd393cec6dec967c82e1131547b7e7fdc5d814f) )
 	ROM_LOAD32_BYTE( "4.bin", 0x000001, 0x040000, CRC(3ef5d51b) SHA1(82a00b4ff7155f6d5553870dfd510fed9469d9b5) )
 
-	ROM_REGION( 0x2000, REGION_USER1, 0 ) /* 87C52 MCU Code, the protection data starts at 0x3c. The 68k reads it through a port, taking the size and
-	destination write address from the level 1 and level 2 irq positions in the 68k vector table (there is code
-	to check that they haven't been modified!). It then decodes the data using the rom checksum previously
-	calculated and puts it in ram. The interrupt vectors point at the code placed in RAM. */
+	ROM_REGION( 0x2000, REGION_USER1, 0 )
+	/*
+	 * 87C52 MCU Code, the protection data starts at 0x3c. The 68k reads it through a port, taking the size and
+	 * destination write address from the level 1 and level 2 irq positions in the 68k vector table (there is code
+	 * to check that they haven't been modified!). It then decodes the data using the rom checksum previously
+	 * calculated and puts it in ram. The interrupt vectors point at the code placed in RAM.
+	 */
 	ROM_LOAD( "87c51rap.bin", 0x00000, 0x02000, CRC(987bbfe8) SHA1(7717ed5cf97bc11c104356f6ff1d893d1606bcf0) )
 
 	ROM_REGION( 0x100000, REGION_SOUND1, 0 ) /* OKI Samples - 1st chip*/
 	ROM_LOAD( "5.bin", 0x000000, 0x80000, CRC(9689570a) SHA1(4414233da8f46214ca7e9022df70953922a63aa4) )
-	ROM_RELOAD(0x80000,0x80000) // for the banks
+	ROM_RELOAD(0x80000,0x80000) /* for the banks */
 
 	ROM_REGION( 0x100000, REGION_SOUND2, 0 ) /* OKI Samples - 2nd chip*/
 	ROM_LOAD( "6.bin", 0x000000, 0x80000, CRC(c8b91f30) SHA1(706004ca56d0a74bc7a3dfd73a21cdc09eb90f05) )
-	ROM_RELOAD(0x80000,0x80000) // for the banks
+	ROM_RELOAD(0x80000,0x80000) /* for the banks */
 
 	ROM_REGION( 0x400000, REGION_GFX1, 0 ) /* Sprite Tiles - decoded */
 	ROM_LOAD16_WORD_SWAP( "9.bin", 0x000000, 0x200000, CRC(fa84e3af) SHA1(5978737d348fd382f4ec004d29870656c864d137) )
@@ -867,7 +868,7 @@ ROM_START( baryon )
 
 	ROM_REGION( 0x100000, REGION_SOUND1, 0 ) /* OKI Samples */
 	ROM_LOAD( "1_semicom", 0x000000, 0x80000, CRC(e0349074) SHA1(f3d53d96dff586a0ad1632f52e5559cdce5ed0d8) )
-	ROM_RELOAD(0x80000,0x80000) // for the banks
+	ROM_RELOAD(0x80000,0x80000) /* for the banks */
 
 	ROM_REGION( 0x100000, REGION_SOUND2, 0 ) /* OKI Samples */
 
@@ -899,7 +900,7 @@ ROM_START( baryona )
 
 	ROM_REGION( 0x100000, REGION_SOUND1, 0 ) /* OKI Samples */
 	ROM_LOAD( "1.bin", 0x000000, 0x80000, CRC(e0349074) SHA1(f3d53d96dff586a0ad1632f52e5559cdce5ed0d8) )
-	ROM_RELOAD(0x80000,0x80000) // for the banks
+	ROM_RELOAD(0x80000,0x80000) /* for the banks */
 
 	ROM_REGION( 0x100000, REGION_SOUND2, 0 ) /* OKI Samples */
 
@@ -1015,6 +1016,6 @@ ROM_END
 GAME( 2000, dreamwld, 0, dreamwld,  dreamwld, 0, ROT0,    "SemiCom",          "Dream World", 0 )
 GAME( 1997, baryon,   0,      dreamwld,  baryon,   0, ROT270,  "SemiCom / Tirano", "Baryon - Future Assault (set 1)", 0 )
 GAME( 1997, baryona,  baryon, dreamwld,  baryon,   0, ROT270,  "SemiCom / Tirano", "Baryon - Future Assault (set 2)", 0 )
-GAME( 1999, rolcrush, 0, dreamwld,  rolcrush, 0, ROT0,    "SemiCom / Exit (Trust license)", "Rolling Crush (version 1.07.E - 1999/02/11, Trust license)", GAME_IMPERFECT_GRAPHICS ) // wrong linescroll?
-GAME( 1998, cutefght, 0, dreamwld,  cutefght, 0, ROT0,    "SemiCom",          "Cute Fighter", GAME_IMPERFECT_GRAPHICS ) // wrong linescroll?
+GAME( 1999, rolcrush, 0, dreamwld,  rolcrush, 0, ROT0,    "SemiCom / Exit (Trust license)", "Rolling Crush (version 1.07.E - 1999/02/11, Trust license)", GAME_IMPERFECT_GRAPHICS ) /* wrong linescroll? */
+GAME( 1998, cutefght, 0, dreamwld,  cutefght, 0, ROT0,    "SemiCom",          "Cute Fighter", GAME_IMPERFECT_GRAPHICS ) /* wrong linescroll? */
 GAME( 1999, gaialast, 0, dreamwld,  gaialast, 0, ROT0,    "SemiCom / XESS",   "Gaia - The Last Choice of Earth", 0 )

@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Howie Cohen, Frank Palazzolo, Alex Pasadyn, David Haywood, Phil Stroffolino, Uki
-/*******************************************************************************
-
-Raiders5 (c) 1985 Taito / UPL
-
-Video hardware driver by Uki
-
-    02/Jun/2001 -
-
-*******************************************************************************/
+/*
+ * Raiders5 (c) 1985 Taito / UPL
+ *
+ * Video hardware driver by Uki
+ *
+ *     02/Jun/2001 -
+ */
 
 #include "driver.h"
 
@@ -77,8 +75,6 @@ WRITE8_HANDLER( raiders5_paletteram_w )
 	}
 	paletteram_BBGGRRII_w(0x200+offset*16+1,data);
 }
-
-/****************************************************************************/
 
 VIDEO_UPDATE( raiders5 )
 {

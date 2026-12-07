@@ -9,12 +9,6 @@ static tilemap *fg_tilemap,*bg_tilemap;
 static int banksel,gfxbank[4];
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 UINT32 gotcha_tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	return (col & 0x1f) | (row << 5) | ((col & 0x20) << 5);
@@ -33,12 +27,9 @@ static void bg_get_tile_info(int tile_index) { get_tile_info(tile_index,gotcha_b
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( gotcha )
 {
 	fg_tilemap = tilemap_create(fg_get_tile_info,gotcha_tilemap_scan,TILEMAP_TRANSPARENT,16,16,64,32);

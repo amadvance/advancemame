@@ -1,17 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/***************************************************************************
-
-  CBM Video Device Chip 8563
-
-  copyright 2000 peter.trauner@jk.uni-linz.ac.at
-
-***************************************************************************/
 /*
- several graphic problems
- some are in the rastering engine and should be solved during its evalution
- rare and short documentation,
- registers and some words of description in the c128 user guide */
+ * CBM Video Device Chip 8563
+ *
+ * copyright 2000 peter.trauner@jk.uni-linz.ac.at
+ */
+/*
+ * several graphic problems
+ * some are in the rastering engine and should be solved during its evalution
+ * rare and short documentation,
+ * registers and some words of description in the c128 user guide
+ */
 
 #include <math.h>
 #include <stdio.h>
@@ -19,7 +18,7 @@
 #include "driver.h"
 #include "mscommon.h"
 
-#include "includes/crtc6845.h" // include only several register defines
+#include "includes/crtc6845.h" /* include only several register defines */
 #include "includes/vdc8563.h"
 
 #define VERBOSE 0
@@ -39,30 +38,32 @@
 
 /* seems to be a motorola m6845 variant */
 
-/* permutation for c64/vic6567 conversion to vdc8563
- 0 --> 0 black
- 1 --> 0xf white
- 2 --> 8 red
- 3 --> 7 cyan
- 4 --> 0xb violett
- 5 --> 4 green
- 6 --> 2 blue
- 7 --> 0xd yellow
- 8 --> 0xa orange
- 9 --> 0xc brown
- 0xa --> 9 light red
- 0xb --> 6 dark gray
- 0xc --> 1 gray
- 0xd --> 5 light green
- 0xe --> 3 light blue
- 0xf --> 0xf light gray
+/*
+ * permutation for c64/vic6567 conversion to vdc8563
+ * 0 --> 0 black
+ * 1 --> 0xf white
+ * 2 --> 8 red
+ * 3 --> 7 cyan
+ * 4 --> 0xb violett
+ * 5 --> 4 green
+ * 6 --> 2 blue
+ * 7 --> 0xd yellow
+ * 8 --> 0xa orange
+ * 9 --> 0xc brown
+ * 0xa --> 9 light red
+ * 0xb --> 6 dark gray
+ * 0xc --> 1 gray
+ * 0xd --> 5 light green
+ * 0xe --> 3 light blue
+ * 0xf --> 0xf light gray
  */
 
-/* x128
- commodore assignment!?
- black gray orange yellow dardgrey vio red lgreen
- lred lgray brown blue white green cyan lblue
-*/
+/*
+ * x128
+ * commodore assignment!?
+ * black gray orange yellow dardgrey vio red lgreen
+ * lred lgray brown blue white green cyan lblue
+ */
 unsigned char vdc8563_palette[] =
 {
 	/* vice */
@@ -120,7 +121,7 @@ static const struct {
 	{ 0x1f, 0 },
 	{ 0xff, 0 },
 	{ 0xff, 0 },
-	{  0x3, 0 }, //8
+	{  0x3, 0 }, /* 8 */
 	{  0x1f, 0 },
 	{  0x7f, 0 },
 	{  0x1f, 0 },
@@ -128,7 +129,7 @@ static const struct {
 	{  0xff, 0xff },
 	{  0xff, 0xff },
 	{  0xff, 0xff },
-	{  -1, 0xff }, //0x10
+	{  -1, 0xff }, /* 0x10 */
 	{  -1, 0xff },
 	{  0xff, 0xff },
 	{  0xff, 0xff },
@@ -136,7 +137,7 @@ static const struct {
 	{  0x1f, -1 },
 	{  0xff, -1 },
 	{  0xff, -1 },
-	{  0xff, -1 },//0x18
+	{  0xff, -1 }, /* 0x18 */
 	{  0xff, -1 },
 	{  0xff, -1 },
 	{  0xff, -1 },
@@ -144,7 +145,7 @@ static const struct {
 	{  0x1f, -1 },
 	{  0xff, -1 },
 	{  0xff, -1 },
-	{  0xff, -1 }, //0x20
+	{  0xff, -1 }, /* 0x20 */
 	{  0xff, -1 },
 	{  0xff, -1 },
 	{  0xff, -1 },
@@ -222,8 +223,9 @@ VIDEO_START( vdc8563 )
 
 /* 0x22 number of chars from start of line to positiv edge of display enable */
 /* 0x23 number of chars from start of line to negativ edge of display enable */
-/* 0x24 0xf number of refresh cycles per line */
-
+/**
+ * 0x24 0xf number of refresh cycles per line
+ */
 WRITE8_HANDLER ( vdc8563_port_w )
 {
 	UINT8 i;
@@ -363,8 +365,8 @@ static int vdc8563_clocks_in_frame(void)
 {
 	int clocks=CRTC6845_COLUMNS*CRTC6845_LINES;
 	switch (CRTC6845_INTERLACE_MODE) {
-	case CRTC6845_INTERLACE_SIGNAL: // interlace generation of video signals only
-	case CRTC6845_INTERLACE: // interlace
+	case CRTC6845_INTERLACE_SIGNAL: /* interlace generation of video signals only */
+	case CRTC6845_INTERLACE: /* interlace */
 		return clocks/2;
 	default:
 		return clocks;

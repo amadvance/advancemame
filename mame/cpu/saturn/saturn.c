@@ -1,14 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner,Antoine Mine
-/*****************************************************************************
+/*
+ * Portable saturn emulator interface
+ * (hp calculators)
  *
- *	 saturn.c
- *	 portable saturn emulator interface
- *   (hp calculators)
- *
- *	 Copyright (c) 2000 Peter Trauner, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2000 Peter Trauner, all rights reserved.
+ */
 #include <stdio.h>
 #include "driver.h"
 #include "state.h"
@@ -17,7 +14,7 @@
 #include "saturn.h"
 #include "sat.h"
 
-//typedef int bool;
+/* typedef int bool; */
 
 #define R0 0
 #define R1 1
@@ -29,10 +26,10 @@
 #define C 7
 #define D 8
 
-typedef int SaturnAdr; // 20 bit
-typedef UINT8 SaturnNib; // 4 bit
-typedef short SaturnX; // 12 bit
-typedef INT64 SaturnM; // 48 bit
+typedef int SaturnAdr; /* 20 bit */
+typedef UINT8 SaturnNib; /* 4 bit */
+typedef short SaturnX; /* 12 bit */
+typedef INT64 SaturnM; /* 48 bit */
 
 typedef union {
 	UINT8 b[8];
@@ -107,33 +104,33 @@ static UINT8 saturn_win_layout[] = {
 	 0,23,80, 1,	/* command line window (bottom rows) */
 };
 
-/****************************************************************************
- * The 6502 registers.
- ****************************************************************************/
+/* The 6502 registers. */
 typedef struct
 {
 	SATURN_CONFIG *config;
-	Saturn64 reg[9]; //r0,r1,r2,r3,r4,a,b,c,d;
+	Saturn64 reg[9]; /* r0,r1,r2,r3,r4,a,b,c,d; */
 
-	SaturnAdr d[2], pc, oldpc, rstk[8]; // 20 bit addresses
+	SaturnAdr d[2], pc, oldpc, rstk[8]; /* 20 bit addresses */
 
-	int stackpointer; // this is only for debugger stepover support!
+	int stackpointer; /* this is only for debugger stepover support! */
 
-	SaturnNib p; // 4 bit pointer
+	SaturnNib p; /* 4 bit pointer */
 
 	UINT16 in;
-	int out; // 12
+	int out; /* 12 */
 	bool carry, decimal;
-	UINT16 st; // status 16 bit
+	UINT16 st; /* status 16 bit */
 #define XM 1
 #define SR 2
 #define SB 4
 #define MP 8
-	int hst; // hardware status 4 bit
-		/*  XM external Modules missing
-			SR Service Request
-			SB Sticky bit
-			MP Module Pulled */
+	int hst; /* hardware status 4 bit */
+		/*
+		 * XM external Modules missing
+		 * SR Service Request
+		 * SB Sticky bit
+		 * MP Module Pulled
+		 */
 
 	int irq_state;
 
@@ -147,17 +144,8 @@ static int saturn_ICount = 0;
 
 static Saturn_Regs saturn;
 
-/***************************************************************
- * include the opcode macros, functions and tables
- ***************************************************************/
 #include "satops.c"
 #include "sattable.c"
-
-/*****************************************************************************
- *
- *		Saturn CPU interface functions
- *
- *****************************************************************************/
 
 static unsigned saturn_dasm(char *buffer, unsigned pc)
 {
@@ -284,15 +272,11 @@ void saturn_set_irq_callback(int (*callback)(int))
 }
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void saturn_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + SATURN_NMI_STATE:	saturn.nmi_state = info->i;	break;
 		case CPUINFO_INT_INPUT_STATE + SATURN_IRQ_STATE:	saturn.irq_state = info->i;	break;
 
@@ -318,15 +302,11 @@ static void saturn_set_info(UINT32 state, union cpuinfo *info)
 	}
 }
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void saturn_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(saturn);				break;
 		case CPUINFO_INT_INPUT_LINES:						info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -372,7 +352,7 @@ void saturn_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + SATURN_RSTK6:		info->i = saturn.rstk[6];				break;
 		case CPUINFO_INT_REGISTER + SATURN_RSTK7:		info->i = saturn.rstk[7];				break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = saturn_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = saturn_get_context;		break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = saturn_set_context;		break;
@@ -385,7 +365,7 @@ void saturn_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = saturn_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = saturn_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "Saturn");	break;
 		case CPUINFO_STR_CORE_FAMILY: 					strcpy(info->s = cpuintrf_temp_str(), "Saturn");	break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0alpha");	break;

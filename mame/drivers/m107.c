@@ -1,17 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*******************************************************************************
-
-    Irem M107 games:
-
-    Air Assault / Fire Barrel               (c) 1993 Irem Corporation
-    Dream Soccer '94                        (c) 1994 Data East Corporation
-    World PK Soccer                         (c) 1995 Jaleco
-
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-*******************************************************************************/
+/*
+ * Irem M107 games:
+ *
+ * Air Assault / Fire Barrel               (c) 1993 Irem Corporation
+ * Dream Soccer '94                        (c) 1994 Data East Corporation
+ * World PK Soccer                         (c) 1995 Jaleco
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "m92.h"
@@ -38,8 +35,6 @@ VIDEO_START( m107 );
 WRITE8_HANDLER( m107_control_w );
 WRITE8_HANDLER( m107_vram_w );
 READ8_HANDLER( m107_vram_r );
-
-/*****************************************************************************/
 
 static WRITE8_HANDLER( bankswitch_w )
 {
@@ -139,8 +134,6 @@ static WRITE8_HANDLER( m107_sound_reset_w )
     cpunum_set_input_line(1, INPUT_LINE_RESET, (data) ? CLEAR_LINE : ASSERT_LINE);
 }
 
-/*****************************************************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x9ffff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xa0000, 0xbffff) AM_READ(MRA8_BANK1)
@@ -184,8 +177,6 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xc0, 0xc1) AM_WRITE(m107_sound_reset_w)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x1ffff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xa0000, 0xa3fff) AM_READ(MRA8_RAM)
@@ -206,8 +197,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa8046, 0xa8047) AM_WRITE(m92_sound_status_w)
 	AM_RANGE(0xffff0, 0xfffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( firebarr )
 	IREM_JOYSTICK_1_2(1)
@@ -290,12 +279,12 @@ INPUT_PORTS_START( dsoccr94 )
 	PORT_DIPSETTING(    0x10, "Match Mode" )
 	PORT_DIPSETTING(    0x00, "Power Mode" )
 /*
-   Match Mode: Winner advances to the next game.  Game Over for the loser
-   Power Mode: The Players can play the game until their respective powers run
-               out, reguardless of whether they win or lose the game.
-               Player 2 can join in any time during the game
-               Player power (time) can be adjusted by dip switch #3
-*/
+ * Match Mode: Winner advances to the next game.  Game Over for the loser
+ * Power Mode: The Players can play the game until their respective powers run
+ *             out, reguardless of whether they win or lose the game.
+ *             Player 2 can join in any time during the game
+ *             Player power (time) can be adjusted by dip switch #3
+ */
 	PORT_DIPNAME( 0x20, 0x20, "Starting Button" )
 	PORT_DIPSETTING(    0x00, "Button 1" )
 	PORT_DIPSETTING(    0x20, "Start Button" )
@@ -391,8 +380,6 @@ INPUT_PORTS_START( wpksoc )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/***************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -443,8 +430,6 @@ static const gfx_decode firebarr_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/***************************************************************************/
-
 static void sound_irq(int state)
 {
 	if (state)
@@ -462,8 +447,6 @@ static struct IremGA20_interface iremGA20_interface =
 {
 	REGION_SOUND1
 };
-
-/***************************************************************************/
 
 static INTERRUPT_GEN( m107_interrupt )
 {
@@ -593,8 +576,6 @@ static MACHINE_DRIVER_START( dsoccr94 )
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-/***************************************************************************/
-
 ROM_START( airass )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "f4-a-h0-etc.h0", 0x000001, 0x40000, CRC(038f2cbd) SHA1(79db9f4cc96d32ae9b9526111078bdb87f5711ce) )
@@ -715,8 +696,6 @@ ROM_START( wpksoc )
 	ROM_LOAD( "pk-da0.da0",0x000000, 0x80000, CRC(26a34cf4) SHA1(a8a7cd91cdc6d644ee02ca16e7fdc8debf8f3a5f) )
 ROM_END
 
-/***************************************************************************/
-
 static DRIVER_INIT( airass )
 {
 	unsigned char *RAM = memory_region(REGION_CPU1);
@@ -789,8 +768,6 @@ static DRIVER_INIT( wpksoc )
 
 	raster_enable=0;
 }
-
-/***************************************************************************/
 
 GAME( 1993, airass,   0,        airass,   firebarr, airass,   ROT270, "Irem", "Air Assault (World)", 0 )
 GAME( 1993, firebarr, airass,   firebarr, firebarr, firebarr, ROT270, "Irem", "Fire Barrel (Japan)", 0 )

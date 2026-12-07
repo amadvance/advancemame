@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Enik Land
 /*
-		For more information, please see:
-		http://www.emucamp.com/cgfm2/smsvdp.txt
-*/
+ * For more information, please see:
+ * http://www.emucamp.com/cgfm2/smsvdp.txt
+ */
 
 #include "driver.h"
 #include "includes/sms.h"
@@ -555,7 +555,7 @@ void sms_refresh_line_mode4(mame_bitmap *bitmap, int line, int pixelPlotY, int p
 	}
 
 	/* if top 2 rows of screen not affected by horizontal scrolling, then xScroll = 0 */
-	/* else xScroll = reg[0x08] (SMS Only)                                            */
+	/* else xScroll = reg[0x08] (SMS Only) */
 	if ( IS_GAMEGEAR ) {
 		xScroll = 0x0100 - reg[0x08];
 	} else {
@@ -629,7 +629,7 @@ void sms_refresh_line_mode4(mame_bitmap *bitmap, int line, int pixelPlotY, int p
 	/* Draw sprite layer */
 	spriteHeight = (reg[0x01] & 0x02 ? 16 : 8);
 	if (reg[0x01] & 0x01) {
-		/* sprite doubling */																/********* TODO: Need to emulate x pixel doubling bug	 (SMS Only) **********/
+		/* sprite doubling */																/* TODO: Need to emulate x pixel doubling bug	 (SMS Only) */
 		spriteHeight <<= 1;
 	}
 	spriteBufferCount = 0;

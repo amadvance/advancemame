@@ -1,46 +1,44 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/****************************************************************************
-
-    NEC V20/V30/V33 emulator
-
-    (Re)Written June-September 2000 by Bryan McPhail (mish@tendril.co.uk) based
-    on code by Oliver Bergmann (Raul_Bloodworth@hotmail.com) who based code
-    on the i286 emulator by Fabrice Frances which had initial work based on
-    David Hedley's pcemu(!).
-
-    This new core features 99% accurate cycle counts for each processor,
-    there are still some complex situations where cycle counts are wrong,
-    typically where a few instructions have differing counts for odd/even
-    source and odd/even destination memory operands.
-
-    Flag settings are also correct for the NEC processors rather than the
-    I86 versions.
-
-    Changelist:
-
-    22/02/2003:
-        Removed cycle counts from memory accesses - they are certainly wrong,
-        and there is already a memory access cycle penalty in the opcodes
-        using them.
-
-        Fixed save states.
-
-        Fixed ADJBA/ADJBS/ADJ4A/ADJ4S flags/return values for all situations.
-        (Fixes bugs in Geostorm and Thunderblaster)
-
-        Fixed carry flag on NEG (I thought this had been fixed circa Mame 0.58,
-        but it seems I never actually submitted the fix).
-
-        Fixed many cycle counts in instructions and bug in cycle count
-        macros (odd word cases were testing for odd instruction word address
-        not data address).
-
-    Todo!
-        Double check cycle timing is 100%.
-        Fix memory interface (should be 16 bit).
-
-****************************************************************************/
+/*
+ * NEC V20/V30/V33 emulator
+ *
+ * (Re)Written June-September 2000 by Bryan McPhail (mish@tendril.co.uk) based
+ * on code by Oliver Bergmann (Raul_Bloodworth@hotmail.com) who based code
+ * on the i286 emulator by Fabrice Frances which had initial work based on
+ * David Hedley's pcemu(!).
+ *
+ * This new core features 99% accurate cycle counts for each processor,
+ * there are still some complex situations where cycle counts are wrong,
+ * typically where a few instructions have differing counts for odd/even
+ * source and odd/even destination memory operands.
+ *
+ * Flag settings are also correct for the NEC processors rather than the
+ * I86 versions.
+ *
+ * Changelist:
+ *
+ * 22/02/2003:
+ *     Removed cycle counts from memory accesses - they are certainly wrong,
+ *     and there is already a memory access cycle penalty in the opcodes
+ *     using them.
+ *
+ *     Fixed save states.
+ *
+ *     Fixed ADJBA/ADJBS/ADJ4A/ADJ4S flags/return values for all situations.
+ *     (Fixes bugs in Geostorm and Thunderblaster)
+ *
+ *     Fixed carry flag on NEG (I thought this had been fixed circa Mame 0.58,
+ *     but it seems I never actually submitted the fix).
+ *
+ *     Fixed many cycle counts in instructions and bug in cycle count
+ *     macros (odd word cases were testing for odd instruction word address
+ *     not data address).
+ *
+ * Todo!
+ *     Double check cycle timing is 100%.
+ *     Fix memory interface (should be 16 bit).
+ */
 
 #include "debugger.h"
 
@@ -94,10 +92,6 @@ typedef struct
 	int     (*irq_callback)(int irqline);
 } nec_Regs;
 
-/***************************************************************************/
-/* cpu state                                                               */
-/***************************************************************************/
-
 static int nec_ICount;
 
 static nec_Regs I;
@@ -107,7 +101,7 @@ static UINT32 prefix_base;	/* base address of the latest prefix segment */
 static char seg_prefix;		/* prefix segment indicator */
 
 
-/* The interrupt number of a pending external interrupt pending NMI is 2.   */
+/* The interrupt number of a pending external interrupt pending NMI is 2. */
 /* For INTR interrupts, the level is caught on the bus during an INTA cycle */
 
 #define INT_IRQ 0x01
@@ -137,8 +131,6 @@ INLINE UINT8 fetchop(void)
 	return ret;
 }
 
-
-/***************************************************************************/
 
 static void nec_reset (void)
 {
@@ -228,10 +220,6 @@ static void external_int(void)
 		nec_interrupt(-1,0);
 	}
 }
-
-/****************************************************************************/
-/*                             OPCODES                                      */
-/****************************************************************************/
 
 #define OP(num,func_name) static void func_name(void)
 
@@ -412,7 +400,7 @@ OP( 0x62, i_chkind  ) {
  	nec_ICount-=20;
 	logerror("%06x: bound %04x high %04x low %04x tmp\n",activecpu_get_pc(),high,low,tmp);
 }
-OP( 0x63, i_brkn   ) { nec_interrupt(FETCH,1); CLKS(50,50,24); } // timing not verified, used by riskchal / gussun
+OP( 0x63, i_brkn   ) { nec_interrupt(FETCH,1); CLKS(50,50,24); } /* timing not verified, used by riskchal / gussun */
 OP( 0x64, i_repnc  ) { 	UINT32 next = FETCHOP;	UINT16 c = I.regs.w[CW];
     switch(next) { /* Segments */
 	    case 0x26:	seg_prefix=TRUE;	prefix_base=I.sregs[ES]<<4;	next = FETCHOP;	CLK(2); break;
@@ -912,8 +900,6 @@ static void i_invalid(void)
 	logerror("%06x: Invalid Opcode\n",activecpu_get_pc());
 }
 
-/*****************************************************************************/
-
 static void nec_get_context(void *dst)
 {
 	if( dst )
@@ -945,12 +931,10 @@ static void set_irq_line(int irqline, int state)
 		I.irq_state = state;
 		if (state == CLEAR_LINE)
 		{
-	//      if (!I.IF)  NS010718 fix interrupt request loss
 				I.pending_irq &= ~INT_IRQ;
 		}
 		else
 		{
-	//      if (I.IF)   NS010718 fix interrupt request loss
 				I.pending_irq |= INT_IRQ;
 		}
 	}
@@ -1079,15 +1063,11 @@ int v33_execute(int cycles)
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void nec_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:				set_irq_line(0, info->i);				break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	set_irq_line(INPUT_LINE_NMI, info->i);	break;
 
@@ -1134,17 +1114,13 @@ static void nec_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void nec_get_info(UINT32 state, union cpuinfo *info)
 {
 	int flags;
 
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(I);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0xff;							break;
@@ -1190,7 +1166,7 @@ void nec_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + NEC_VECTOR:			info->i = I.int_vector;					break;
 		case CPUINFO_INT_REGISTER + NEC_PENDING:		info->i = I.pending_irq;				break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = nec_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = nec_get_context;		break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = nec_set_context;		break;
@@ -1204,7 +1180,7 @@ void nec_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = nec_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = nec_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "NEC"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "NEC V-Series"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.5"); break;
@@ -1253,19 +1229,16 @@ void nec_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_V20)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void v20_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = v20_init;					break;
 		case CPUINFO_PTR_EXECUTE:						info->execute = v20_execute;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "V20"); break;
 
 		default:
@@ -1277,19 +1250,16 @@ void v20_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_V30)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void v30_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = v30_init;					break;
 		case CPUINFO_PTR_EXECUTE:						info->execute = v30_execute;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "V30"); break;
 
 		default:
@@ -1301,19 +1271,16 @@ void v30_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_V33)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void v33_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = v33_init;					break;
 		case CPUINFO_PTR_EXECUTE:						info->execute = v33_execute;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "V33"); break;
 
 		default:

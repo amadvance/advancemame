@@ -1,54 +1,53 @@
 // license:GPL-2.0+
 // copyright-holders:Dirk Best
-/************************************************************************
-Nascom Memory map
-
-	CPU: z80
-		0000-03ff	ROM	(Nascom1 Monitor)
-		0400-07ff	ROM	(Nascom2 Monitor extension)
-		0800-0bff	RAM (Screen)
-		0c00-0c7f	RAM (OS workspace)
-		0c80-0cff	RAM (extended OS workspace)
-		0d00-0f7f	RAM (Firmware workspace)
-		0f80-0fff	RAM (Stack space)
-		1000-8fff	RAM (User space)
-		9000-97ff	RAM (Programmable graphics RAM/User space)
-		9800-afff	RAM (Colour graphics RAM/User space)
-		b000-b7ff	ROM (OS extensions)
-		b800-bfff	ROM (WP/Naspen software)
-		c000-cfff	ROM (Disassembler/colour graphics software)
-		d000-dfff	ROM (Assembler/Basic extensions)
-		e000-ffff	ROM (Nascom2 Basic)
-
-	Interrupts:
-
-	Ports:
-		OUT (00)	0:	Increment keyboard scan
-					1:	Reset keyboard scan
-					2:
-					3:	Read from cassette
-					4:
-					5:
-					6:
-					7:
-		IN  (00)	Read keyboard
-		OUT (01)	Write to cassette/serial
-		IN  (01)	Read from cassette/serial
-		OUT (02)	Unused
-		IN  (02)	?
-
-	Monitors:
-		Nasbug1		1K	Original Nascom1
-		Nasbug2     	1K
-		Nasbug3     Probably non existing
-		Nasbug4		2K
-		Nassys1		2K	Original Nascom2
-		Nassys2     Probably non existing
-		Nassys3		2K
-		Nassys4		2K
-		T4			2K
-
-************************************************************************/
+/*
+ * Nascom Memory map
+ *
+ *     CPU: z80
+ *         0000-03ff   ROM (Nascom1 Monitor)
+ *         0400-07ff   ROM (Nascom2 Monitor extension)
+ *         0800-0bff   RAM (Screen)
+ *         0c00-0c7f   RAM (OS workspace)
+ *         0c80-0cff   RAM (extended OS workspace)
+ *         0d00-0f7f   RAM (Firmware workspace)
+ *         0f80-0fff   RAM (Stack space)
+ *         1000-8fff   RAM (User space)
+ *         9000-97ff   RAM (Programmable graphics RAM/User space)
+ *         9800-afff   RAM (Colour graphics RAM/User space)
+ *         b000-b7ff   ROM (OS extensions)
+ *         b800-bfff   ROM (WP/Naspen software)
+ *         c000-cfff   ROM (Disassembler/colour graphics software)
+ *         d000-dfff   ROM (Assembler/Basic extensions)
+ *         e000-ffff   ROM (Nascom2 Basic)
+ *
+ *     Interrupts:
+ *
+ *     Ports:
+ *         OUT (00)    0:  Increment keyboard scan
+ *                     1:  Reset keyboard scan
+ *                     2:
+ *                     3:  Read from cassette
+ *                     4:
+ *                     5:
+ *                     6:
+ *                     7:
+ *         IN  (00)    Read keyboard
+ *         OUT (01)    Write to cassette/serial
+ *         IN  (01)    Read from cassette/serial
+ *         OUT (02)    Unused
+ *         IN  (02)    ?
+ *
+ *     Monitors:
+ *         Nasbug1     1K  Original Nascom1
+ *         Nasbug2         1K
+ *         Nasbug3     Probably non existing
+ *         Nasbug4     2K
+ *         Nassys1     2K  Original Nascom2
+ *         Nassys2     Probably non existing
+ *         Nassys3     2K
+ *         Nassys4     2K
+ *         T4          2K
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -216,8 +215,9 @@ INPUT_PORTS_START (nascom1)
 	PORT_DIPSETTING(3, "40Kb")
 INPUT_PORTS_END
 
-/* Sound output */
-
+/**
+ * Sound output
+ */
 static INTERRUPT_GEN( nascom_interrupt )
 {
 	cpunum_set_input_line(0, 0, PULSE_LINE);
@@ -309,18 +309,18 @@ static void nascom1_cassette_getinfo(const device_class *devclass, UINT32 state,
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_CASSETTE; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 0; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_nascom1_cassette; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_nascom1_cassette; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "nas,bin"); break;
 	}
 }
@@ -335,18 +335,18 @@ static void nascom2_cassette_getinfo(const device_class *devclass, UINT32 state,
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_CASSETTE; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 0; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_nascom1_cassette; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_nascom1_cassette; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "cas,nas,bin"); break;
 	}
 }
@@ -356,7 +356,7 @@ SYSTEM_CONFIG_START(nascom2)
 	CONFIG_DEVICE(nascom2_cassette_getinfo)
 SYSTEM_CONFIG_END
 
-/*	  YEAR	NAME		PARENT		COMPAT	MACHINE		INPUT		INIT	CONFIG		COMPANY		FULLNAME */
+/* YEAR	NAME		PARENT		COMPAT	MACHINE		INPUT		INIT	CONFIG		COMPANY		FULLNAME */
 COMP( 1978,	nascom1,	0,			0,		nascom1,	nascom1,	0,		nascom1,	"Nascom Microcomputers",	"Nascom 1 (NasBug T1)" , 0)
 COMP( 1978,	nascom1a,	nascom1,	0,		nascom1,	nascom1,	0,		nascom1,	"Nascom Microcomputers",	"Nascom 1 (NasBug T2)" , 0)
 COMP( 1978,	nascom1b,	nascom1,	0,		nascom1,	nascom1,	0,		nascom1,	"Nascom Microcomputers",	"Nascom 1 (NasBug T4)" , 0)

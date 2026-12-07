@@ -1,37 +1,37 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino, R. Belmont
 /*
-    Namco NA1/2 Sound Hardware
-
-    PCM samples and sound sequencing metadata are written by the main CPU to
-    shared RAM.
-
-    The sound CPU's type is unknown, though it appears to be little endian.
-    It has an internal BIOS.
-
-    RAM[0x820]:         song select
-    RAM[0x822]:         song control (fade?)
-    RAM[0x824..0x89e]:
-        Even addresses are used to select the sound effect.
-        0x40 is written to odd addresses as a signal to play the requested sound.
-
-    Metadata vectors:
-    addr  sample
-    0000: 0012   // table of addresses for each VOX sequence
-    0002: 07e4   // table of wave records (5 words each record)
-    0004: 0794   // unknown table (5 words each record)
-    0006: 0000   // unknown (always zero?)
-    0008: 0102   // unknown address table
-    000a: 0384   // unknown address table
-    000c: 0690   // unknown chunk
-    000e: 07bc   // unknown table (5 words each record)
-    0010: 7700   // unknown
-    0012: addresses for each song sequence start here
-
-    Known issues:
-    - many opcodes are ignored or implemented imperfectly
-    - the metadata contains several mystery tables
-*/
+ * Namco NA1/2 Sound Hardware
+ *
+ * PCM samples and sound sequencing metadata are written by the main CPU to
+ * shared RAM.
+ *
+ * The sound CPU's type is unknown, though it appears to be little endian.
+ * It has an internal BIOS.
+ *
+ * RAM[0x820]:         song select
+ * RAM[0x822]:         song control (fade?)
+ * RAM[0x824..0x89e]:
+ *     Even addresses are used to select the sound effect.
+ *     0x40 is written to odd addresses as a signal to play the requested sound.
+ *
+ * Metadata vectors:
+ * addr  sample
+ * 0000: 0012   // table of addresses for each VOX sequence
+ * 0002: 07e4   // table of wave records (5 words each record)
+ * 0004: 0794   // unknown table (5 words each record)
+ * 0006: 0000   // unknown (always zero?)
+ * 0008: 0102   // unknown address table
+ * 000a: 0384   // unknown address table
+ * 000c: 0690   // unknown chunk
+ * 000e: 07bc   // unknown table (5 words each record)
+ * 0010: 7700   // unknown
+ * 0012: addresses for each song sequence start here
+ *
+ * Known issues:
+ * - many opcodes are ignored or implemented imperfectly
+ * - the metadata contains several mystery tables
+ */
 
 #include <math.h>
 #include "sndintrf.h"
@@ -141,7 +141,7 @@ static const UINT16 VolCtrlSpeedTable[0x80] =
 };
 
 
-/**
+/*
  * Given a sequence, return a pointer to the associated 16 bit word in shared RAM.
  * The 16 bits are interpretted as follows:
  * xxxxxxxx-------- index into sequence table (selects song/sample)
@@ -663,7 +663,7 @@ UpdateSequence(struct namcona *chip, struct sequence *pSequence )
 					MapArgs(chip, pSequence, bCommon, PanCtrlTable );
 					break;
 
-				case 0x19: // one loop?
+				case 0x19: /* one loop? */
 					if (pSequence->count3 == 0)
 					{
 						pSequence->addr = ReadMetaDataWord(chip,pSequence->addr);
@@ -681,7 +681,7 @@ UpdateSequence(struct namcona *chip, struct sequence *pSequence )
 					pSequence->pause = pSequence->tempo;
 					break;
 
-				case 0x1c: // request sound effect ?
+				case 0x1c: /* request sound effect ? */
 					pSequence->addr += 2;
 					break;
 
@@ -713,11 +713,12 @@ UpdateSequence(struct namcona *chip, struct sequence *pSequence )
 					{
 						UINT8 reg23_0 = ReadMetaDataByte(chip,pSequence->addr++); /* Channel select */
 						UINT8 reg23_1 = ReadMetaDataByte(chip,pSequence->addr++); /* PCM bank select */
-						/* reg23_0: 0 = Ch. 0- 3 PCM Bank select
-                                    1 = Ch. 4- 7 PCM Bank select
-                                    2 = Ch. 8-11 PCM Bank select
-                                    3 = Ch.12-15 PCM Bank select
-                        */
+						/*
+						 * reg23_0: 0 = Ch. 0- 3 PCM Bank select
+						 *          1 = Ch. 4- 7 PCM Bank select
+						 *          2 = Ch. 8-11 PCM Bank select
+						 *          3 = Ch.12-15 PCM Bank select
+						 */
 						if( reg23_0 == 5 ) reg23_0 = 3; /* xday2,bkrtmaq */
 						if( reg23_0 < 4 )
 						{
@@ -731,7 +732,7 @@ UpdateSequence(struct namcona *chip, struct sequence *pSequence )
 					}
 					break;
 
-				case 0x24: // priority ?
+				case 0x24: /* priority ? */
 					MapArgs(chip, pSequence, bCommon, IgnoreUnknownOp );
 					break;
 
@@ -1086,7 +1087,7 @@ UpdateSound( void *param, stream_sample_t **inputs, stream_sample_t **buffer, in
 	{
 		struct voice *pVoice;
 		if( chip->mVoice[i+16].bActive & 3 )
-			pVoice = &chip->mVoice[i+16];	//sound effect is high priority
+			pVoice = &chip->mVoice[i+16];	/* sound effect is high priority */
 		else
 			pVoice = &chip->mVoice[i];
 
@@ -1172,10 +1173,6 @@ namcona_stop( void *chip )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void namcona_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -1189,15 +1186,15 @@ void namcona_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = namcona_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = namcona_start;			break;
 		case SNDINFO_PTR_STOP:							info->stop = namcona_stop;				break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Namco NA";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Namco custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

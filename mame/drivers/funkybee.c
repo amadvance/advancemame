@@ -1,49 +1,45 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-Funky Bee/Sky Lancer memory map (preliminary)
-
-driver by Zsolt Vasvari
-
-MAIN CPU:
-
-0000-4fff ROM
-8000-87ff RAM
-a000-bfff video RAM (only 0x20 bytes of each 0x100 byte block is used)
-                    (also contains sprite RAM)
-c000-dfff color RAM (only 0x20 bytes of each 0x100 byte block is used)
-                    (also contains sprite RAM)
-
-read:
-f000      interrupt ACK
-f800      IN0/watchdog
-f801      IN1
-f802      IN2
-
-write:
-e000      row scroll
-e800      flip screen
-e802-e803 coin counter
-e804      ???
-e805      gfx bank select
-e806      ???
-f800      watchdog
-
-
-I/0 ports:
-write
-00        8910  control
-01        8910  write
-
-AY8910 Port A = DSW
-
-
-Known issues:
-
-* skylancr fires in the same spot regardless of player position when in cocktail mode.
-
-***************************************************************************/
+/*
+ * Funky Bee/Sky Lancer memory map (preliminary)
+ *
+ * driver by Zsolt Vasvari
+ *
+ * MAIN CPU:
+ *
+ * 0000-4fff ROM
+ * 8000-87ff RAM
+ * a000-bfff video RAM (only 0x20 bytes of each 0x100 byte block is used)
+ *                     (also contains sprite RAM)
+ * c000-dfff color RAM (only 0x20 bytes of each 0x100 byte block is used)
+ *                     (also contains sprite RAM)
+ *
+ * read:
+ * f000      interrupt ACK
+ * f800      IN0/watchdog
+ * f801      IN1
+ * f802      IN2
+ *
+ * write:
+ * e000      row scroll
+ * e800      flip screen
+ * e802-e803 coin counter
+ * e804      ???
+ * e805      gfx bank select
+ * e806      ???
+ * f800      watchdog
+ *
+ * I/0 ports:
+ * write
+ * 00        8910  control
+ * 01        8910  write
+ *
+ * AY8910 Port A = DSW
+ *
+ * Known issues:
+ *
+ * * skylancr fires in the same spot regardless of player position when in cocktail mode.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -329,12 +325,6 @@ static MACHINE_DRIVER_START( funkybee )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( funkybee )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

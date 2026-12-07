@@ -1,10 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Dirk Best
-/***************************************************************************
-
-    Spectravideo SVI-318 / SVI-328 system driver
-
-***************************************************************************/
+/*
+ * Spectravideo SVI-318 / SVI-328 system driver
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -77,24 +75,24 @@ static ADDRESS_MAP_START( svi318_io2, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 /*
-  Keyboard status table
-
-       Bit#: |  7  |  6  |  5  |  4  |  3  |  2  |  1  |  0  |
-  Line:
-   ----------+-----+-----+-----+-----+-----+-----+-----+-----|
-    0        | "7" | "6" | "5" | "4" | "3" | "2" | "1" | "0" |
-    1        | "/" | "." | "=" | "," | "'" | ":" | "9" | "8" |
-    2        | "G" | "F" | "E" | "D" | "C" | "B" | "A" | "-" |
-    3        | "O" | "N" | "M" | "L" | "K" | "J" | "I" | "H" |
-    4        | "W" | "V" | "U" | "T" | "S" | "R" | "Q" | "P" |
-    5        | UP  | BS  | "]" | "\" | "[" | "Z" | "Y" | "X" |
-    6        |LEFT |ENTER|STOP | ESC |RGRAP|LGRAP|CTRL |SHIFT|
-    7        |DOWN | INS | CLS | F5  | F4  | F3  | F2  | F1  |
-    8        |RIGHT|     |PRINT| SEL |CAPS | DEL | TAB |SPACE|
-    9*       | "7" | "6" | "5" | "4" | "3" | "2" | "1" | "0" |
-   10*       | "," | "." | "/" | "*" | "-" | "+" | "9" | "8" |
-   * Numerical keypad (SVI-328 only)
-*/
+ * Keyboard status table
+ *
+ *      Bit#: |  7  |  6  |  5  |  4  |  3  |  2  |  1  |  0  |
+ * Line:
+ *  ----------+-----+-----+-----+-----+-----+-----+-----+-----|
+ *   0        | "7" | "6" | "5" | "4" | "3" | "2" | "1" | "0" |
+ *   1        | "/" | "." | "=" | "," | "'" | ":" | "9" | "8" |
+ *   2        | "G" | "F" | "E" | "D" | "C" | "B" | "A" | "-" |
+ *   3        | "O" | "N" | "M" | "L" | "K" | "J" | "I" | "H" |
+ *   4        | "W" | "V" | "U" | "T" | "S" | "R" | "Q" | "P" |
+ *   5        | UP  | BS  | "]" | "\" | "[" | "Z" | "Y" | "X" |
+ *   6        |LEFT |ENTER|STOP | ESC |RGRAP|LGRAP|CTRL |SHIFT|
+ *   7        |DOWN | INS | CLS | F5  | F4  | F3  | F2  | F1  |
+ *   8        |RIGHT|     |PRINT| SEL |CAPS | DEL | TAB |SPACE|
+ *   9*       | "7" | "6" | "5" | "4" | "3" | "2" | "1" | "0" |
+ *  10*       | "," | "." | "/" | "*" | "-" | "+" | "9" | "8" |
+ *  * Numerical keypad (SVI-328 only)
+ */
 
 INPUT_PORTS_START( svi318_keys )
 	PORT_START /* 0 */
@@ -459,7 +457,7 @@ SYSTEM_CONFIG_START(svi318)
 	CONFIG_DEVICE(svi318_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME     PARENT  COMPAT  MACHINE  INPUT   INIT    CONFIG  COMPANY         FULLNAME */
+/* YEAR  NAME     PARENT  COMPAT  MACHINE  INPUT   INIT    CONFIG  COMPANY         FULLNAME */
 COMP( 1983, svi318,  0,      0,      svi318,  svi318, svi318, svi318, "Spectravideo", "SVI-318 (SV BASIC v1.0)", 0 )
 COMP( 1983, svi318n, svi318, 0,      svi318n, svi318, svi318, svi318, "Spectravideo", "SVI-318 (NTSC)", 0 )
 COMP( 1983, svi328,  svi318, 0,      svi328,  svi328, svi318, svi318, "Spectravideo", "SVI-328 (SV BASIC v1.1)", 0 )

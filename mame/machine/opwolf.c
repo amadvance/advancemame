@@ -1,41 +1,38 @@
 // license:GPL-2.0+
 // copyright-holders:David Graves, Jarek Burczynski,Stephane Humbert
-/*************************************************************************
-
-  Operation Wolf C-Chip Protection
-  ================================
-
-  The C-Chip (Taito TC0030CMD) is an unidentified mask programmed
-  microcontroller of some sort with 64 pins.  It probably has
-  about 2k of ROM and 8k of RAM.
-
-  Interesting memory locations shared by cchip/68k:
-
-    14 - dip switch A (written by 68k at start)
-    15 - dip switch B (written by 68k at start)
-    1b - Current level number (1-6)
-    1c - Number of men remaining in level
-    1e - Number of helicopters remaining in level
-    1f - Number of tanks remaining in level
-    20 - Number of boats remaining in level
-    21 - Hostages in plane (last level)
-    22 - Hostages remaining (last level)/Hostages saved (2nd last level)#
-    27 - Set to 1 when final boss is destroyed
-    32 - Set to 1 by cchip when level complete (no more enemies remaining)
-    34 - Game state (0=attract mode, 1=intro, 2=in-game, 3=end-screen)
-    51/52 - Used by cchip to signal change in credit level to 68k
-    53 - Credit count
-    75 - Set to 1 to trigger end of game boss
-    7a - Used to trigger level data select command
-
-  Notes on bootleg c-chip:
-    Bootleg cchip forces english language mode
-    Bootleg forces round 4 in attract mode
-    Bootleg doesn't support service switch
-    If you die after round 6 then the bootleg fails to reset the difficulty
-    for the next game.
-
-*************************************************************************/
+/*
+ * Operation Wolf C-Chip Protection
+ *
+ * The C-Chip (Taito TC0030CMD) is an unidentified mask programmed
+ * microcontroller of some sort with 64 pins.  It probably has
+ * about 2k of ROM and 8k of RAM.
+ *
+ * Interesting memory locations shared by cchip/68k:
+ *
+ *   14 - dip switch A (written by 68k at start)
+ *   15 - dip switch B (written by 68k at start)
+ *   1b - Current level number (1-6)
+ *   1c - Number of men remaining in level
+ *   1e - Number of helicopters remaining in level
+ *   1f - Number of tanks remaining in level
+ *   20 - Number of boats remaining in level
+ *   21 - Hostages in plane (last level)
+ *   22 - Hostages remaining (last level)/Hostages saved (2nd last level)#
+ *   27 - Set to 1 when final boss is destroyed
+ *   32 - Set to 1 by cchip when level complete (no more enemies remaining)
+ *   34 - Game state (0=attract mode, 1=intro, 2=in-game, 3=end-screen)
+ *   51/52 - Used by cchip to signal change in credit level to 68k
+ *   53 - Credit count
+ *   75 - Set to 1 to trigger end of game boss
+ *   7a - Used to trigger level data select command
+ *
+ * Notes on bootleg c-chip:
+ *   Bootleg cchip forces english language mode
+ *   Bootleg forces round 4 in attract mode
+ *   Bootleg doesn't support service switch
+ *   If you die after round 6 then the bootleg fails to reset the difficulty
+ *   for the next game.
+ */
 
 #include "driver.h"
 
@@ -48,7 +45,7 @@ static UINT8 cchip_last_05=0;
 static UINT8 cchip_coins_for_credit_a=1;
 static UINT8 cchip_credit_for_coin_b=2;
 static UINT8 cchip_coins=0;
-static UINT8 c588=0, c589=0, c58a=0; // These variables derived from the bootleg
+static UINT8 c588=0, c589=0, c58a=0; /* These variables derived from the bootleg */
 
 static const UINT16 level_data_00[] = {
 	0x0480, 0x1008, 0x0300,   0x5701, 0x0001, 0x0010,
@@ -428,14 +425,13 @@ static void timer_callback(int param)
 			cchip_ram[0x200 + i*2 + 5] = level_data[i+2]&0xff;
 		}
 
-		// The bootleg cchip writes 0 to these locations - hard to tell what the real one writes
+		/* The bootleg cchip writes 0 to these locations - hard to tell what the real one writes */
 		cchip_ram[0x0]=0;
 		cchip_ram[0x76]=0;
 		cchip_ram[0x75]=0;
 		cchip_ram[0x74]=0;
 		cchip_ram[0x72]=0;
 		cchip_ram[0x71]=0;
-//		cchip_ram[0x70]=0; /* The bootleg writes this to disable mini-levels.  The real c-chip does not do this. */
 		cchip_ram[0x66]=0;
 		cchip_ram[0x2b]=0;
 		cchip_ram[0x30]=0;
@@ -447,7 +443,7 @@ static void timer_callback(int param)
 		c58a=0;
 
 		cchip_ram[0x1a]=0;
-		cchip_ram[0x7a]=1; // Signal command complete
+		cchip_ram[0x7a]=1; /* Signal command complete */
 	}
 
 	current_cmd=0;
@@ -455,11 +451,13 @@ static void timer_callback(int param)
 
 static void updateDifficulty(int mode)
 {
-	// The game is made up of 6 rounds, when you complete the
-	// sixth you return to the start but with harder difficulty.
+	/*
+	 * The game is made up of 6 rounds, when you complete the
+	 * sixth you return to the start but with harder difficulty.
+	 */
 	if (mode==0)
 	{
-		switch (cchip_ram[0x15]&3) // Dipswitch B
+		switch (cchip_ram[0x15]&3) /* Dipswitch B */
 		{
 		case 3:
 			cchip_ram[0x2c]=0x31;
@@ -489,7 +487,7 @@ static void updateDifficulty(int mode)
 	}
 	else
 	{
-		switch (cchip_ram[0x15]&3) // Dipswitch B
+		switch (cchip_ram[0x15]&3) /* Dipswitch B */
 		{
 		case 3:
 			cchip_ram[0x2c]=0x46;
@@ -519,18 +517,14 @@ static void updateDifficulty(int mode)
 	}
 }
 
-/*************************************
- *
- * Writes to C-Chip - Important Bits
- *
- *************************************/
-
 WRITE16_HANDLER( opwolf_cchip_status_w )
 {
-	// This is written once after the C-Chip init is complete (and passes)
-	// We use it to setup some initial state (it's not clear if the real
-	// c-chip sets this here, or if it's as a side-effect of the other
-	// init sequence data).
+	/*
+	 * This is written once after the C-Chip init is complete (and passes)
+	 * We use it to setup some initial state (it's not clear if the real
+	 * c-chip sets this here, or if it's as a side-effect of the other
+	 * init sequence data).
+	 */
 
 	cchip_ram[0x3d]=1;
 	cchip_ram[0x7a]=1;
@@ -546,12 +540,9 @@ WRITE16_HANDLER( opwolf_cchip_data_w )
 {
 	cchip_ram[(current_bank * 0x400) + offset]=data&0xff;
 
-//  if (offset!=0x64 && offset!=0x65 && offset!=0x66 && offset!=0x67 && offset!=0x68 && offset!=0x69)
-//      logerror("%08x:  opwolf c write %04x %04x\n", activecpu_get_pc(), offset,data);
-
 	if (current_bank == 0)
 	{
-		// Dip switch A is written here by the 68k - precalculate the coinage values
+		/* Dip switch A is written here by the 68k - precalculate the coinage values */
 		if (offset == 0x14)
 		{
 			switch (data&0x30)
@@ -571,7 +562,7 @@ WRITE16_HANDLER( opwolf_cchip_data_w )
 			}
 		}
 
-		// Dip switch B
+		/* Dip switch B */
 		if (offset == 0x15)
 		{
 			updateDifficulty(0);
@@ -580,45 +571,30 @@ WRITE16_HANDLER( opwolf_cchip_data_w )
 }
 
 
-/*************************************
- *
- * Reads from C-Chip
- *
- *************************************/
-
 READ16_HANDLER( opwolf_cchip_status_r )
 {
 	/*
-        Bit 0x4 = Error signal
-        Bit 0x1 = Ready signal
-    */
+	 * Bit 0x4 = Error signal
+	 * Bit 0x1 = Ready signal
+	 */
 	return 0x1; /* Return 0x5 for C-Chip error */
 }
 
 READ16_HANDLER( opwolf_cchip_data_r )
 {
-//  if (offset!=0x7f && offset!=0x1c && offset!=0x1d && offset!=0x1e && offset!=0x1f && offset!=0x20 && activecpu_get_pc()!=0xc18 && activecpu_get_pc()!=0xc2e && activecpu_get_pc()!=0xc9e && offset!=0x50 && offset!=0x51 && offset!=0x52 && offset!=0x53 && offset!=0x5 && offset!=0x13 && offset!=0x79 && offset!=0x12 && offset!=0x34)
-//      logerror("%08x:  opwolf c read %04x (bank %04x)\n", activecpu_get_pc(), offset, current_bank);
-
 	return cchip_ram[(current_bank * 0x400) + offset];
 }
 
-/*************************************
- *
- * C-Chip Tick
- *
- *************************************/
-
 static void cchip_timer(int dummy)
 {
-	// Update input ports, these are used by both the 68k directly and by the c-chip
+	/* Update input ports, these are used by both the 68k directly and by the c-chip */
 	cchip_ram[0x4]=input_port_0_word_r(0,0);
 	cchip_ram[0x5]=input_port_1_word_r(0,0);
 
-	// Update coins - cchip handles coinage according to dipswitch A
+	/* Update coins - cchip handles coinage according to dipswitch A */
 	if (cchip_ram[0x4]!=cchip_last_04)
 	{
-		// Coin slot A
+		/* Coin slot A */
 		if (cchip_ram[0x4]&1)
 		{
 			cchip_coins++;
@@ -632,7 +608,7 @@ static void cchip_timer(int dummy)
 			coin_counter_w(0, 1);
 		}
 
-		// Coin slot B
+		/* Coin slot B */
 		if (cchip_ram[0x4]&2)
 		{
 			cchip_ram[0x53]+=cchip_credit_for_coin_b;
@@ -646,7 +622,7 @@ static void cchip_timer(int dummy)
 	}
 	cchip_last_04=cchip_ram[0x4];
 
-	// Service switch
+	/* Service switch */
 	if (cchip_ram[0x5]!=cchip_last_05)
 	{
 		if ((cchip_ram[0x5]&4)==0)
@@ -658,16 +634,16 @@ static void cchip_timer(int dummy)
 	}
 	cchip_last_05=cchip_ram[0x5];
 
-	// Cchip handles coin lockout (68k flags error if more than 9 coins)
+	/* Cchip handles coin lockout (68k flags error if more than 9 coins) */
 	coin_lockout_w(1, cchip_ram[0x53]==9);
 	coin_lockout_w(0, cchip_ram[0x53]==9);
 	coin_counter_w(0, 0);
 	coin_counter_w(1, 0);
 
-	// Special handling for last level
+	/* Special handling for last level */
 	if (cchip_ram[0x1b]==0x6)
 	{
-		// Check for triggering final helicopter (end boss)
+		/* Check for triggering final helicopter (end boss) */
 		if (c58a==0)
 		{
 			if ((cchip_ram[0x72]&0x7f) >= 8 && cchip_ram[0x74]==0 && cchip_ram[0x1c]==0 && cchip_ram[0x1d]==0 && cchip_ram[0x1f]==0)
@@ -710,7 +686,7 @@ static void cchip_timer(int dummy)
 			}
 			else
 			{
-				// This timer is derived from the bootleg rather than the real board, I'm not 100% sure about it
+				/* This timer is derived from the bootleg rather than the real board, I'm not 100% sure about it */
 				c588|=0x80;
 
 				cchip_ram[0x72]=c588;
@@ -722,7 +698,7 @@ static void cchip_timer(int dummy)
 			}
 		}
 
-		// Update difficulty settings
+		/* Update difficulty settings */
 		if (cchip_ram[0x76]==0)
 		{
 			cchip_ram[0x76]=1;
@@ -730,7 +706,7 @@ static void cchip_timer(int dummy)
 		}
 	}
 
-	// These variables are cleared every frame during attract mode and the intro.
+	/* These variables are cleared every frame during attract mode and the intro. */
 	if (cchip_ram[0x34] < 2)
 	{
 		updateDifficulty(0);
@@ -751,19 +727,19 @@ static void cchip_timer(int dummy)
 		c58a=0;
 	}
 
-	// Check for level completion (all enemies destroyed)
+	/* Check for level completion (all enemies destroyed) */
 	if (cchip_ram[0x1c] == 0 && cchip_ram[0x1d] == 0 && cchip_ram[0x1e] == 0 && cchip_ram[0x1f] == 0 && cchip_ram[0x20] == 0)
 	{
-		// Special handling for end of level 6
+		/* Special handling for end of level 6 */
 		if (cchip_ram[0x1b]==0x6)
 		{
-			// Don't signal end of level until final boss is destroyed
+			/* Don't signal end of level until final boss is destroyed */
 			if (cchip_ram[0x27]==0x1)
 				cchip_ram[0x32]=1;
 		}
 		else
 		{
-			// Signal end of level
+			/* Signal end of level */
 			cchip_ram[0x32]=1;
 		}
 	}
@@ -774,33 +750,29 @@ static void cchip_timer(int dummy)
 		cchip_ram[0x61]=0x04;
 	}
 
-	// Access level data command (address 0xf5 goes from 1 -> 0)
+	/* Access level data command (address 0xf5 goes from 1 -> 0) */
 	if (cchip_ram[0x7a]==0 && cchip_last_7a!=0 && current_cmd!=0xf5)
 	{
-		// Simulate time for command to execute (exact timing unknown, this is close)
+		/* Simulate time for command to execute (exact timing unknown, this is close) */
 		current_cmd=0xf5;
 		timer_set(TIME_IN_CYCLES(80000,0), 0, timer_callback);
 	}
 	cchip_last_7a=cchip_ram[0x7a];
 
-	// This seems to some kind of periodic counter - results are expected
-	// by the 68k when the counter reaches 0xa
+	/*
+	 * This seems to some kind of periodic counter - results are expected
+	 * by the 68k when the counter reaches 0xa
+	 */
 	if (cchip_ram[0x7f]==0xa)
 	{
 		cchip_ram[0xfe]=0xf7;
 		cchip_ram[0xff]=0x6e;
 	}
 
-	// These are set every frame
+	/* These are set every frame */
 	cchip_ram[0x64]=0;
 	cchip_ram[0x66]=0;
 }
-
-/*************************************
- *
- * C-Chip State Saving
- *
- *************************************/
 
 void opwolf_cchip_init(void)
 {

@@ -1,45 +1,42 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, Olivier Galibert
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-d800-dbff   foreground:         char low bits (1 screen * 1024 chars/screen)
-dc00-dfff   foreground attribute:   7       ?
-                         6543       color
-                             21 ?
-                               0    char hi bit
-
-
-e000-e0ff   spriteram:  64 sprites (4 bytes/sprite)
-        offset :    0       1       2       3
-        meaning:    ypos(lo)    sprite(lo)  attribute   xpos(lo)
-                                7   flipy
-                                6   flipx
-                                5-2 color
-                                1   sprite(hi)
-                                0   xpos(hi)
-
-
-background: 0x4000 bytes of ROM:    76543210    tile code low bits
-        0x4000 bytes of ROM:    7       ?
-                         6543       color
-                             2  ?
-                              10    tile code high bits
-
-***************************************************************************/
+/*
+ *   vidhrdw.c
+ *
+ *   Functions to emulate the video hardware of the machine.
+ *
+ * d800-dbff   foreground:         char low bits (1 screen * 1024 chars/screen)
+ * dc00-dfff   foreground attribute:   7       ?
+ *                          6543       color
+ *                              21 ?
+ *                                0    char hi bit
+ *
+ * e000-e0ff   spriteram:  64 sprites (4 bytes/sprite)
+ *         offset :    0       1       2       3
+ *         meaning:    ypos(lo)    sprite(lo)  attribute   xpos(lo)
+ *                                 7   flipy
+ *                                 6   flipx
+ *                                 5-2 color
+ *                                 1   sprite(hi)
+ *                                 0   xpos(hi)
+ *
+ * background: 0x4000 bytes of ROM:    76543210    tile code low bits
+ *         0x4000 bytes of ROM:    7       ?
+ *                          6543       color
+ *                              2  ?
+ *                               10    tile code high bits
+ */
 
 #include "driver.h"
 
 static unsigned char scrollx[2], scrolly[2];
 
-/* Layers has only bits 5-6 active.
-   6 selects background off/on
-   5 is unknown (active only on title screen,
-     not for scores or push start nor game)
-*/
+/*
+ * Layers has only bits 5-6 active.
+ * 6 selects background off/on
+ * 5 is unknown (active only on title screen,
+ *   not for scores or push start nor game)
+ */
 
 static int flipscreen, layers;
 
@@ -50,12 +47,9 @@ static int ninjemak_dispdisable;
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ */
 PALETTE_INIT( galivan )
 {
 	int i;
@@ -131,12 +125,6 @@ PALETTE_INIT( galivan )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_bg_tile_info(int tile_index)
 {
 	unsigned char *BGROM = memory_region(REGION_GFX4);
@@ -186,12 +174,9 @@ static void ninjemak_get_tx_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( galivan )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,   16,16,128,128);
@@ -220,12 +205,6 @@ VIDEO_START( ninjemak )
 
 
 
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
-
 WRITE8_HANDLER( galivan_videoram_w )
 {
 	if (videoram[offset] != data)
@@ -244,7 +223,9 @@ WRITE8_HANDLER( galivan_colorram_w )
 	}
 }
 
-/* Written through port 40 */
+/**
+ * Written through port 40
+ */
 WRITE8_HANDLER( galivan_gfxbank_w )
 {
 	/* bits 0 and 1 coin counters */
@@ -313,7 +294,9 @@ logerror("%04x: write %02x to port 80\n",activecpu_get_pc(),data);
 
 
 
-/* Written through port 41-42 */
+/**
+ * Written through port 41-42
+ */
 WRITE8_HANDLER( galivan_scrollx_w )
 {
 	static int up = 0;
@@ -328,7 +311,9 @@ WRITE8_HANDLER( galivan_scrollx_w )
 	scrollx[offset] = data;
 }
 
-/* Written through port 43-44 */
+/**
+ * Written through port 43-44
+ */
 WRITE8_HANDLER( galivan_scrolly_w )
 {
 	scrolly[offset] = data;
@@ -346,12 +331,6 @@ WRITE8_HANDLER( ninjemak_scrolly_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
@@ -377,7 +356,7 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 			flipy = !flipy;
 		}
 
-		code = spriteram[offs+1] + ((attr & 0x06) << 7);	// for ninjemak, not sure ?
+		code = spriteram[offs+1] + ((attr & 0x06) << 7);	/* for ninjemak, not sure ? */
 
 		drawgfx(bitmap,Machine->gfx[2],
 				code,

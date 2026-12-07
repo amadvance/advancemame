@@ -1,10 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:Hau
-/***************************************************************************
-
-  vidhrdw.c
-
-***************************************************************************/
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -23,12 +18,9 @@ static void gp2_tile_callback(int layer, int *code, int *color)
 	*color = (*color>>1) & 0x7f;
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( qdrmfgp )
 {
 	if (K056832_vh_start(REGION_GFX1, K056832_BPP_4dj, 1, NULL, tile_callback, 0))
@@ -58,12 +50,6 @@ VIDEO_START( qdrmfgp2 )
 
 	return 0;
 }
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( qdrmfgp )
 {

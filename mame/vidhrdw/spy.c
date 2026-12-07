@@ -9,12 +9,6 @@ int spy_video_enable;
 static int layer_colorbase[3],sprite_colorbase;
 
 
-/***************************************************************************
-
-  Callbacks for the K052109
-
-***************************************************************************/
-
 static void tile_callback(int layer,int bank,int *code,int *color)
 {
 	tile_info.flags = (*color & 0x20) ? TILE_FLIPX : 0;
@@ -23,12 +17,6 @@ static void tile_callback(int layer,int bank,int *code,int *color)
 	*color = layer_colorbase[layer] + ((*color & 0xc0) >> 6);
 }
 
-
-/***************************************************************************
-
-  Callbacks for the K051960
-
-***************************************************************************/
 
 static void sprite_callback(int *code,int *color,int *priority_mask,int *shadow)
 {
@@ -42,12 +30,9 @@ static void sprite_callback(int *code,int *color,int *priority_mask,int *shadow)
 }
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( spy )
 {
 	layer_colorbase[0] = 48;
@@ -63,12 +48,6 @@ VIDEO_START( spy )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( spy )
 {

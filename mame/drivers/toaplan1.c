@@ -1,58 +1,51 @@
 // license:BSD-3-Clause
 // copyright-holders:Darren Olafson, Quench,Stephane Humbert
-/***************************************************************************
-
-        ToaPlan game hardware from 1988-1991
-        ------------------------------------
-        MAME Driver by: Darren Olafson
-        Technical info: Carl-Henrik Skarstedt  &  Magnus Danielsson
-        Driver updates: Quench
-        Video updates : SUZ
-
-
-Supported games:
-
-    ROM set     Toaplan
-    name        board No        Game name
-    --------------------------------------------------
-    rallybik    TP-012      Rally Bike/Dash Yarou
-    truxton     TP-013B     Truxton/Tatsujin
-    hellfire    B90         HellFire (2 Player version)
-    hellfir1    B90         HellFire (1 Player version)
-    hellfir2    B90         HellFire (2 Player, ealier version)
-    zerowing    TP-015      Zero Wing
-    demonwld    TP-016      Demon's World/Horror Story [1990]
-    demonwl1    TP-016      Demon's World/Horror Story [1989] (Taito license)
-    fireshrk    TP-017      Fire Shark (World)           [1990]
-    samesame    TP-017      Same! Same! Same! (Japan)    [1989] (1 Player version)
-    samesam2    TP-017      Same! Same! Same! (Japan)    [1989] (2 Player version)
-    outzone     TP-018      Out Zone
-    outzonea    TP-018      Out Zone (From board serial number 2122)
-    vimana      TP-019      Vimana (From board serial number 1547.04 [July '94])
-    vimana1     TP-019      Vimana (Older version)
-    vimanan     TP-019      Vimana (Nova Apparate GMBH & Co  license)
-
-
-Notes:
-    Fire Shark and Same! Same! Same! have a hidden function for the
-    service input. When invulnerability is enabled, pressing the
-    service input makes the screen scroll faster.
-
-    OutZone (set 2) has a bug in the 68K code. An Jump instruction at $3E6
-    goes to to an invalid instruction at $13DA4. It should really jump to
-    $13DAA. This bad jump is executed by flicking the 'Service DSW' while
-    after the game has booted. The other Outzone set correctly goes to
-    service mode, but this set just loses the plot.
-
-    OutZone (set 2) uses different enemies in some stages and has extra
-    bonuses compared to set 1. The music sequences are also in different
-    orders between the sets. So which is the newest version ?
-
-    Demonwld (Toaplan copyright) is a newer version, and has a different game
-    level sequence compared to the Taito licensed version.
-
-
-***************************************************************************/
+/*
+ *         ToaPlan game hardware from 1988-1991
+ *         MAME Driver by: Darren Olafson
+ *         Technical info: Carl-Henrik Skarstedt  &  Magnus Danielsson
+ *         Driver updates: Quench
+ *         Video updates : SUZ
+ *
+ * Supported games:
+ *
+ *     ROM set     Toaplan
+ *     name        board No        Game name
+ *     rallybik    TP-012      Rally Bike/Dash Yarou
+ *     truxton     TP-013B     Truxton/Tatsujin
+ *     hellfire    B90         HellFire (2 Player version)
+ *     hellfir1    B90         HellFire (1 Player version)
+ *     hellfir2    B90         HellFire (2 Player, ealier version)
+ *     zerowing    TP-015      Zero Wing
+ *     demonwld    TP-016      Demon's World/Horror Story [1990]
+ *     demonwl1    TP-016      Demon's World/Horror Story [1989] (Taito license)
+ *     fireshrk    TP-017      Fire Shark (World)           [1990]
+ *     samesame    TP-017      Same! Same! Same! (Japan)    [1989] (1 Player version)
+ *     samesam2    TP-017      Same! Same! Same! (Japan)    [1989] (2 Player version)
+ *     outzone     TP-018      Out Zone
+ *     outzonea    TP-018      Out Zone (From board serial number 2122)
+ *     vimana      TP-019      Vimana (From board serial number 1547.04 [July '94])
+ *     vimana1     TP-019      Vimana (Older version)
+ *     vimanan     TP-019      Vimana (Nova Apparate GMBH & Co  license)
+ *
+ * Notes:
+ *     Fire Shark and Same! Same! Same! have a hidden function for the
+ *     service input. When invulnerability is enabled, pressing the
+ *     service input makes the screen scroll faster.
+ *
+ *     OutZone (set 2) has a bug in the 68K code. An Jump instruction at $3E6
+ *     goes to to an invalid instruction at $13DA4. It should really jump to
+ *     $13DAA. This bad jump is executed by flicking the 'Service DSW' while
+ *     after the game has booted. The other Outzone set correctly goes to
+ *     service mode, but this set just loses the plot.
+ *
+ *     OutZone (set 2) uses different enemies in some stages and has extra
+ *     bonuses compared to set 1. The music sequences are also in different
+ *     orders between the sets. So which is the newest version ?
+ *
+ *     Demonwld (Toaplan copyright) is a newer version, and has a different game
+ *     level sequence compared to the Taito licensed version.
+ */
 
 #include "driver.h"
 #include "cpu/tms32010/tms32010.h"
@@ -60,7 +53,7 @@ Notes:
 #include "sound/3812intf.h"
 
 
-// Fire Shark / Same Same Same! / Vimana MCU
+/* Fire Shark / Same Same Same! / Vimana MCU */
 UINT8 to_mcu;
 UINT8 cmdavailable;
 
@@ -70,8 +63,6 @@ WRITE8_HANDLER(samesame_sound_done_w);
 READ8_HANDLER(samesame_cmdavailable_r);
 READ8_HANDLER(vimana_dswb_invert_r);
 READ8_HANDLER(vimana_tjump_invert_r);
-
-/***************************** 68000 Memory Map *****************************/
 
 static ADDRESS_MAP_START( rallybik_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x00ffff) AM_ROM
@@ -83,7 +74,7 @@ static ADDRESS_MAP_START( rallybik_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100004, 0x100007) AM_READWRITE(rallybik_tileram16_r, toaplan1_tileram16_w)
 	AM_RANGE(0x100010, 0x10001f) AM_READWRITE(toaplan1_scroll_regs_r, toaplan1_scroll_regs_w)
 	AM_RANGE(0x140000, 0x140001) AM_READ(input_port_0_word_r)
-//  AM_RANGE(0x140000, 0x140001) AM_WRITE(?? video frame related ??)
+/* AM_RANGE(0x140000, 0x140001) AM_WRITE(?? video frame related ??) */
 	AM_RANGE(0x140002, 0x140003) AM_WRITE(toaplan1_intenable_w)
 	AM_RANGE(0x140008, 0x14000f) AM_WRITE(toaplan1_bcu_control_w)
 	AM_RANGE(0x144000, 0x1447ff) AM_READWRITE(toaplan1_colorram1_r, toaplan1_colorram1_w) AM_BASE(&toaplan1_colorram1) AM_SIZE(&toaplan1_colorram1_size)
@@ -105,7 +96,7 @@ static ADDRESS_MAP_START( truxton_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100004, 0x100007) AM_READWRITE(toaplan1_tileram16_r, toaplan1_tileram16_w)
 	AM_RANGE(0x100010, 0x10001f) AM_READWRITE(toaplan1_scroll_regs_r, toaplan1_scroll_regs_w)
 	AM_RANGE(0x140000, 0x140001) AM_READ(input_port_0_word_r)
-//  AM_RANGE(0x140000, 0x140001) AM_WRITE(?? video frame related ??)
+/* AM_RANGE(0x140000, 0x140001) AM_WRITE(?? video frame related ??) */
 	AM_RANGE(0x140002, 0x140003) AM_WRITE(toaplan1_intenable_w)
 	AM_RANGE(0x140008, 0x14000f) AM_WRITE(toaplan1_bcu_control_w)
 	AM_RANGE(0x144000, 0x1447ff) AM_READWRITE(toaplan1_colorram1_r, toaplan1_colorram1_w) AM_BASE(&toaplan1_colorram1) AM_SIZE(&toaplan1_colorram1_size)
@@ -120,7 +111,7 @@ static ADDRESS_MAP_START( hellfire_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
 	AM_RANGE(0x040000, 0x047fff) AM_RAM
 	AM_RANGE(0x080000, 0x080001) AM_READ(input_port_0_word_r)
-//  AM_RANGE(0x080000, 0x080001) AM_WRITE(?? video frame related ??)
+/* AM_RANGE(0x080000, 0x080001) AM_WRITE(?? video frame related ??) */
 	AM_RANGE(0x080002, 0x080003) AM_WRITE(toaplan1_intenable_w)
 	AM_RANGE(0x080008, 0x08000f) AM_WRITE(toaplan1_bcu_control_w)
 	AM_RANGE(0x084000, 0x0847ff) AM_READWRITE(toaplan1_colorram1_r, toaplan1_colorram1_w) AM_BASE(&toaplan1_colorram1) AM_SIZE(&toaplan1_colorram1_size)
@@ -146,7 +137,7 @@ static ADDRESS_MAP_START( zerowing_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0c0000, 0x0c0003) AM_WRITE(toaplan1_tile_offsets_w)
 	AM_RANGE(0x0c0006, 0x0c0007) AM_WRITE(toaplan1_fcu_flipscreen_w)
 	AM_RANGE(0x400000, 0x400001) AM_READ(input_port_0_word_r)
-//  AM_RANGE(0x400000, 0x400001) AM_WRITE(?? video frame related ??)
+/* AM_RANGE(0x400000, 0x400001) AM_WRITE(?? video frame related ??) */
 	AM_RANGE(0x400002, 0x400003) AM_WRITE(toaplan1_intenable_w)
 	AM_RANGE(0x400008, 0x40000f) AM_WRITE(toaplan1_bcu_control_w)
 	AM_RANGE(0x404000, 0x4047ff) AM_READWRITE(toaplan1_colorram1_r, toaplan1_colorram1_w) AM_BASE(&toaplan1_colorram1) AM_SIZE(&toaplan1_colorram1_size)
@@ -165,7 +156,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( demonwld_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
 	AM_RANGE(0x400000, 0x400001) AM_READ(input_port_0_word_r)
-//  AM_RANGE(0x400000, 0x400001) AM_WRITE(?? video frame related ??)
+/* AM_RANGE(0x400000, 0x400001) AM_WRITE(?? video frame related ??) */
 	AM_RANGE(0x400002, 0x400003) AM_WRITE(toaplan1_intenable_w)
 	AM_RANGE(0x400008, 0x40000f) AM_WRITE(toaplan1_bcu_control_w)
 	AM_RANGE(0x404000, 0x4047ff) AM_READWRITE(toaplan1_colorram1_r, toaplan1_colorram1_w) AM_BASE(&toaplan1_colorram1) AM_SIZE(&toaplan1_colorram1_size)
@@ -193,7 +184,7 @@ static ADDRESS_MAP_START( samesame_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x080006, 0x080007) AM_WRITE(toaplan1_fcu_flipscreen_w)
 	AM_RANGE(0x0c0000, 0x0c3fff) AM_RAM			/* Frame done at $c1ada */
 	AM_RANGE(0x100000, 0x100001) AM_READ(input_port_0_word_r)
-//  AM_RANGE(0x100000, 0x100001) AM_WRITE(?? video frame related ??)
+/* AM_RANGE(0x100000, 0x100001) AM_WRITE(?? video frame related ??) */
 	AM_RANGE(0x100002, 0x100003) AM_WRITE(toaplan1_intenable_w)
 	AM_RANGE(0x100008, 0x10000f) AM_WRITE(toaplan1_bcu_control_w)
 	AM_RANGE(0x104000, 0x1047ff) AM_READWRITE(toaplan1_colorram1_r, toaplan1_colorram1_w) AM_BASE(&toaplan1_colorram1) AM_SIZE(&toaplan1_colorram1_size)
@@ -211,7 +202,7 @@ static ADDRESS_MAP_START( samesame_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x180004, 0x180007) AM_READWRITE(toaplan1_tileram16_r, toaplan1_tileram16_w)
 	AM_RANGE(0x180010, 0x18001f) AM_READWRITE(toaplan1_scroll_regs_r, toaplan1_scroll_regs_w)
 	AM_RANGE(0x1c0000, 0x1c0001) AM_READ(toaplan1_frame_done_r)
-//  AM_RANGE(0x1c0000, 0x1c0001) AM_WRITE(?? disable sprite refresh ??)
+/* AM_RANGE(0x1c0000, 0x1c0001) AM_WRITE(?? disable sprite refresh ??) */
 	AM_RANGE(0x1c0002, 0x1c0003) AM_READWRITE(toaplan1_spriteram_offs_r, toaplan1_spriteram_offs_w)
 	AM_RANGE(0x1c0004, 0x1c0005) AM_READWRITE(toaplan1_spriteram16_r, toaplan1_spriteram16_w)
 	AM_RANGE(0x1c0006, 0x1c0007) AM_READWRITE(toaplan1_spritesizeram16_r, toaplan1_spritesizeram16_w)
@@ -230,7 +221,7 @@ static ADDRESS_MAP_START( outzone_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x200010, 0x20001f) AM_READWRITE(toaplan1_scroll_regs_r, toaplan1_scroll_regs_w)
 	AM_RANGE(0x240000, 0x243fff) AM_RAM
 	AM_RANGE(0x300000, 0x300001) AM_READ(input_port_0_word_r)
-//  AM_RANGE(0x300000, 0x300001) AM_WRITE(?? video frame related ??)
+/* AM_RANGE(0x300000, 0x300001) AM_WRITE(?? video frame related ??) */
 	AM_RANGE(0x300002, 0x300003) AM_WRITE(toaplan1_intenable_w)
 	AM_RANGE(0x300008, 0x30000f) AM_WRITE(toaplan1_bcu_control_w)
 	AM_RANGE(0x304000, 0x3047ff) AM_READWRITE(toaplan1_colorram1_r, toaplan1_colorram1_w) AM_BASE(&toaplan1_colorram1) AM_SIZE(&toaplan1_colorram1_size)
@@ -245,7 +236,7 @@ static ADDRESS_MAP_START( outzonecv_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0c0000, 0x0c0003) AM_WRITE(toaplan1_tile_offsets_w)
 	AM_RANGE(0x0c0006, 0x0c0007) AM_WRITE(toaplan1_fcu_flipscreen_w)
 	AM_RANGE(0x400000, 0x400001) AM_READ(input_port_0_word_r)
-//  AM_RANGE(0x400000, 0x400001) AM_WRITE(?? video frame related ??)
+/* AM_RANGE(0x400000, 0x400001) AM_WRITE(?? video frame related ??) */
 	AM_RANGE(0x400002, 0x400003) AM_WRITE(toaplan1_intenable_w)
 	AM_RANGE(0x400008, 0x40000f) AM_WRITE(toaplan1_bcu_control_w)
 	AM_RANGE(0x404000, 0x4047ff) AM_READWRITE(toaplan1_colorram1_r, toaplan1_colorram1_w) AM_BASE(&toaplan1_colorram1) AM_SIZE(&toaplan1_colorram1_size)
@@ -270,7 +261,7 @@ static ADDRESS_MAP_START( vimana_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0c0004, 0x0c0005) AM_READWRITE(toaplan1_spriteram16_r, toaplan1_spriteram16_w)
 	AM_RANGE(0x0c0006, 0x0c0007) AM_READWRITE(toaplan1_spritesizeram16_r, toaplan1_spritesizeram16_w)
 	AM_RANGE(0x400000, 0x400001) AM_READ(input_port_0_word_r)
-//  AM_RANGE(0x400000, 0x400001) AM_WRITE(?? video frame related ??)
+/* AM_RANGE(0x400000, 0x400001) AM_WRITE(?? video frame related ??) */
 	AM_RANGE(0x400002, 0x400003) AM_WRITE(toaplan1_intenable_w)
 	AM_RANGE(0x400008, 0x40000f) AM_WRITE(toaplan1_bcu_control_w)
 	AM_RANGE(0x404000, 0x4047ff) AM_READWRITE(toaplan1_colorram1_r, toaplan1_colorram1_w) AM_BASE(&toaplan1_colorram1) AM_SIZE(&toaplan1_colorram1_size)
@@ -282,8 +273,6 @@ static ADDRESS_MAP_START( vimana_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x4c0004, 0x4c0007) AM_READWRITE(toaplan1_tileram16_r, toaplan1_tileram16_w)
 	AM_RANGE(0x4c0010, 0x4c001f) AM_READWRITE(toaplan1_scroll_regs_r, toaplan1_scroll_regs_w)
 ADDRESS_MAP_END
-
-/***************************** Z80 Memory Map *******************************/
 
 static ADDRESS_MAP_START( toaplan1_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
@@ -368,8 +357,6 @@ static ADDRESS_MAP_START( outzone_sound_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x1c, 0x1c) AM_READ(input_port_6_r)
 ADDRESS_MAP_END
 
-/***************************** TMS32010 Memory Map **************************/
-
 static ADDRESS_MAP_START( DSP_program_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000, 0x7ff) AM_ROM
 ADDRESS_MAP_END
@@ -383,8 +370,6 @@ static ADDRESS_MAP_START( DSP_io_map, ADDRESS_SPACE_IO, 16 )
 	AM_RANGE(TMS32010_BIO, TMS32010_BIO) AM_READ(demonwld_BIO_r)
 ADDRESS_MAP_END
 
-/***************************** HD647180 Memory Map **************************/
-
 READ8_HANDLER(vimana_dswb_invert_r)
 {
     return input_port_4_r(0)^0xFF;
@@ -392,7 +377,7 @@ READ8_HANDLER(vimana_dswb_invert_r)
 
 READ8_HANDLER(vimana_tjump_invert_r)
 {
-	return (input_port_6_r(0)^0xFF)|0xC0; // high 2 bits of port G always read as 1
+	return (input_port_6_r(0)^0xFF)|0xC0; /* high 2 bits of port G always read as 1 */
 } 
 
 static ADDRESS_MAP_START( vimana_hd647180_mem_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -403,21 +388,21 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( vimana_hd647180_io_map, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x32, 0x32) AM_WRITENOP // DMA WAIT/Control register
-	AM_RANGE(0x33, 0x33) AM_WRITENOP // IL (int vector low) register
-	AM_RANGE(0x36, 0x36) AM_WRITENOP // refresh control register for RFSH pin
-	AM_RANGE(0x60, 0x60) AM_READ(vimana_dswb_invert_r) // read/write port A
-	AM_RANGE(0x66, 0x66) AM_READ(vimana_tjump_invert_r) // read/write port G, bits 7 and 6 ALWAYS read as 1 due to port G being just 6 bits
-	AM_RANGE(0x71, 0x71) AM_WRITENOP // ddr for port B
-	AM_RANGE(0x72, 0x72) AM_WRITENOP // ddr for port C
-	AM_RANGE(0x73, 0x73) AM_WRITENOP // ddr for port D
-	AM_RANGE(0x74, 0x74) AM_WRITENOP // ddr for port E
-	AM_RANGE(0x75, 0x75) AM_WRITENOP // ddr for port F
+	AM_RANGE(0x32, 0x32) AM_WRITENOP /* DMA WAIT/Control register */
+	AM_RANGE(0x33, 0x33) AM_WRITENOP /* IL (int vector low) register */
+	AM_RANGE(0x36, 0x36) AM_WRITENOP /* refresh control register for RFSH pin */
+	AM_RANGE(0x60, 0x60) AM_READ(vimana_dswb_invert_r) /* read/write port A */
+	AM_RANGE(0x66, 0x66) AM_READ(vimana_tjump_invert_r) /* read/write port G, bits 7 and 6 ALWAYS read as 1 due to port G being just 6 bits */
+	AM_RANGE(0x71, 0x71) AM_WRITENOP /* ddr for port B */
+	AM_RANGE(0x72, 0x72) AM_WRITENOP /* ddr for port C */
+	AM_RANGE(0x73, 0x73) AM_WRITENOP /* ddr for port D */
+	AM_RANGE(0x74, 0x74) AM_WRITENOP /* ddr for port E */
+	AM_RANGE(0x75, 0x75) AM_WRITENOP /* ddr for port F */
 	AM_RANGE(0x80, 0x80) AM_READ(input_port_1_r)
 	AM_RANGE(0x81, 0x81) AM_READ(input_port_2_r)
 	AM_RANGE(0x82, 0x82) AM_READ(input_port_3_r)
 	AM_RANGE(0x83, 0x83) AM_READ(input_port_5_r)
-	AM_RANGE(0x84, 0x84) AM_WRITE(toaplan1_coin_w)  // Coin counter/lockout // needs verify
+	AM_RANGE(0x84, 0x84) AM_WRITE(toaplan1_coin_w)  /* Coin counter/lockout // needs verify */
 	AM_RANGE(0x87, 0x87) AM_READWRITE(YM3812_status_port_0_r, YM3812_control_port_0_w)
 	AM_RANGE(0x8f, 0x8f) AM_READWRITE(YM3812_status_port_0_r, YM3812_write_port_0_w )
 ADDRESS_MAP_END
@@ -460,10 +445,6 @@ static ADDRESS_MAP_START( samesame_hd647180_io_map, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
  
  
-
-/*****************************************************************************
-    Input Port definitions
-*****************************************************************************/
 
 #define  TOAPLAN1_PLAYER_INPUT( player, button3, options )										\
 	PORT_START																	\
@@ -579,18 +560,19 @@ INPUT_PORTS_START( truxton )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0xc0, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( 1C_2C ) )
-/* The following are coin settings for Japan
-    PORT_DIPNAME( 0x30, 0x00, DEF_STR( Coin_A ) )
-    PORT_DIPSETTING(    0x30, DEF_STR( 4C_1C ) )
-    PORT_DIPSETTING(    0x20, DEF_STR( 3C_1C ) )
-    PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-    PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Coin_B ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(    0x40, DEF_STR( 1C_3C ) )
-    PORT_DIPSETTING(    0x80, DEF_STR( 1C_4C ) )
-    PORT_DIPSETTING(    0xc0, DEF_STR( 1C_6C ) )
-*/
+/*
+ * The following are coin settings for Japan
+ *  PORT_DIPNAME( 0x30, 0x00, DEF_STR( Coin_A ) )
+ *  PORT_DIPSETTING(    0x30, DEF_STR( 4C_1C ) )
+ *  PORT_DIPSETTING(    0x20, DEF_STR( 3C_1C ) )
+ *  PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) )
+ *  PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+ *  PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Coin_B ) )
+ *  PORT_DIPSETTING(    0x00, DEF_STR( 1C_2C ) )
+ *  PORT_DIPSETTING(    0x40, DEF_STR( 1C_3C ) )
+ *  PORT_DIPSETTING(    0x80, DEF_STR( 1C_4C ) )
+ *  PORT_DIPSETTING(    0xc0, DEF_STR( 1C_6C ) )
+ */
 
 	PORT_START		/* DSW B */
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Difficulty ) )
@@ -624,9 +606,11 @@ INPUT_PORTS_START( truxton )
 	PORT_DIPSETTING(    0x04, "US/Taito America" )
 	PORT_DIPSETTING(    0x01, "US/Romstar" )
 	PORT_DIPSETTING(    0x00, "Japan/Taito Corp" )
-//  PORT_DIPSETTING(    0x05, "Same as 0x04" )
-//  PORT_DIPSETTING(    0x03, "Same as 0x02" )
-//  PORT_DIPSETTING(    0x07, "Same as 0x06" )
+/*
+ * PORT_DIPSETTING(    0x05, "Same as 0x04" )
+ * PORT_DIPSETTING(    0x03, "Same as 0x02" )
+ * PORT_DIPSETTING(    0x07, "Same as 0x06" )
+ */
 	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( On ) )
@@ -690,7 +674,7 @@ INPUT_PORTS_START( hellfire )
 	PORT_START		/* Territory Jumper block */
 	PORT_DIPNAME( 0x03, 0x02, "Territory" )
 	PORT_DIPSETTING(    0x02, DEF_STR( Europe ) )
-//  PORT_DIPSETTING(    0x03, DEF_STR( Europe ) )
+/* PORT_DIPSETTING(    0x03, DEF_STR( Europe ) ) */
 	PORT_DIPSETTING(    0x01, "US" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Japan ) )
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unused ) )
@@ -759,7 +743,7 @@ INPUT_PORTS_START( hellfire1 )
 	PORT_START		/* Territory Jumper block */
 	PORT_DIPNAME( 0x03, 0x02, "Territory" )
 	PORT_DIPSETTING(    0x02, DEF_STR( Europe ) )
-//  PORT_DIPSETTING(    0x03, DEF_STR( Europe ) )
+/* PORT_DIPSETTING(    0x03, DEF_STR( Europe ) ) */
 	PORT_DIPSETTING(    0x01, "US" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Japan ) )
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unused ) )
@@ -828,7 +812,7 @@ INPUT_PORTS_START( hellfire1a )
 	PORT_START		/* Territory Jumper block */
 	PORT_DIPNAME( 0x03, 0x02, "Territory" )
 	PORT_DIPSETTING(    0x02, DEF_STR( Europe ) )
-//  PORT_DIPSETTING(    0x03, DEF_STR( Europe ) )
+/* PORT_DIPSETTING(    0x03, DEF_STR( Europe ) ) */
 	PORT_DIPSETTING(    0x01, "US" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Japan ) )
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unused ) )
@@ -897,7 +881,7 @@ INPUT_PORTS_START( hellfire2a )
 	PORT_START		/* Territory Jumper block */
 	PORT_DIPNAME( 0x03, 0x02, "Territory" )
 	PORT_DIPSETTING(    0x02, DEF_STR( Europe ) )
-//  PORT_DIPSETTING(    0x03, DEF_STR( Europe ) )
+/* PORT_DIPSETTING(    0x03, DEF_STR( Europe ) ) */
 	PORT_DIPSETTING(    0x01, "US" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Japan ) )
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unused ) )
@@ -966,7 +950,7 @@ INPUT_PORTS_START( zerowing )
 	PORT_START		/* Territory Jumper block */
 	PORT_DIPNAME( 0x03, 0x02, "Territory" )
 	PORT_DIPSETTING(    0x02, DEF_STR( Europe ) )
-//  PORT_DIPSETTING(    0x03, DEF_STR( Europe ) )
+/* PORT_DIPSETTING(    0x03, DEF_STR( Europe ) ) */
 	PORT_DIPSETTING(    0x01, "US" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Japan ) )
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unused ) )
@@ -1217,18 +1201,19 @@ INPUT_PORTS_START( samesame )
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
-/* settings listed in service mode, but not actually used ???
-    PORT_DIPNAME( 0x30, 0x00, DEF_STR( Coin_A ) )
-    PORT_DIPSETTING(    0x20, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-    PORT_DIPSETTING(    0x30, DEF_STR( 2C_3C ) )
-    PORT_DIPSETTING(    0x10, DEF_STR( 1C_2C ) )
-    PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Coin_B ) )
-    PORT_DIPSETTING(    0x80, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-    PORT_DIPSETTING(    0xc0, DEF_STR( 2C_3C ) )
-    PORT_DIPSETTING(    0x40, DEF_STR( 1C_2C ) )
-*/
+/*
+ * settings listed in service mode, but not actually used ???
+ *  PORT_DIPNAME( 0x30, 0x00, DEF_STR( Coin_A ) )
+ *  PORT_DIPSETTING(    0x20, DEF_STR( 2C_1C ) )
+ *  PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+ *  PORT_DIPSETTING(    0x30, DEF_STR( 2C_3C ) )
+ *  PORT_DIPSETTING(    0x10, DEF_STR( 1C_2C ) )
+ *  PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Coin_B ) )
+ *  PORT_DIPSETTING(    0x80, DEF_STR( 2C_1C ) )
+ *  PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+ *  PORT_DIPSETTING(    0xc0, DEF_STR( 2C_3C ) )
+ *  PORT_DIPSETTING(    0x40, DEF_STR( 1C_2C ) )
+ */
 
 	PORT_START		/* DSW B */
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Difficulty ) )
@@ -1301,18 +1286,19 @@ INPUT_PORTS_START( samesam2 )
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
-/* settings listed in service mode, but not actually used ???
-    PORT_DIPNAME( 0x30, 0x00, DEF_STR( Coin_A ) )
-    PORT_DIPSETTING(    0x20, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-    PORT_DIPSETTING(    0x30, DEF_STR( 2C_3C ) )
-    PORT_DIPSETTING(    0x10, DEF_STR( 1C_2C ) )
-    PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Coin_B ) )
-    PORT_DIPSETTING(    0x80, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-    PORT_DIPSETTING(    0xc0, DEF_STR( 2C_3C ) )
-    PORT_DIPSETTING(    0x40, DEF_STR( 1C_2C ) )
-*/
+/*
+ * settings listed in service mode, but not actually used ???
+ *  PORT_DIPNAME( 0x30, 0x00, DEF_STR( Coin_A ) )
+ *  PORT_DIPSETTING(    0x20, DEF_STR( 2C_1C ) )
+ *  PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+ *  PORT_DIPSETTING(    0x30, DEF_STR( 2C_3C ) )
+ *  PORT_DIPSETTING(    0x10, DEF_STR( 1C_2C ) )
+ *  PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Coin_B ) )
+ *  PORT_DIPSETTING(    0x80, DEF_STR( 2C_1C ) )
+ *  PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+ *  PORT_DIPSETTING(    0xc0, DEF_STR( 2C_3C ) )
+ *  PORT_DIPSETTING(    0x40, DEF_STR( 1C_2C ) )
+ */
 
 	PORT_START		/* DSW B */
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Difficulty ) )
@@ -1340,19 +1326,21 @@ INPUT_PORTS_START( samesam2 )
 	TOAPLAN1_SYSTEM_INPUTS
 
 	PORT_START		/* Territory Jumper Block */
-/* settings listed in service mode, but not actually used
-    PORT_DIPNAME( 0x03, 0x00, "Territory" )
-//  PORT_DIPSETTING(    0x01, DEF_STR( Europe ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( Europe ) )
-    PORT_DIPSETTING(    0x03, DEF_STR( Europe ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( USA ) )
-*/
+/*
+ * settings listed in service mode, but not actually used
+ *     PORT_DIPNAME( 0x03, 0x00, "Territory" )
+ * //  PORT_DIPSETTING(    0x01, DEF_STR( Europe ) )
+ * //  PORT_DIPSETTING(    0x02, DEF_STR( Europe ) )
+ *     PORT_DIPSETTING(    0x03, DEF_STR( Europe ) )
+ *     PORT_DIPSETTING(    0x00, DEF_STR( USA ) )
+ */
 	PORT_DIPNAME( 0x01, 0x00, "Show Territory Notice" )
 	PORT_DIPSETTING(    0x01, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
-//  PORT_DIPNAME( 0x02, 0x00, "Show Territory Notice" ) /* Same as Bit 1 */
-//  PORT_DIPSETTING(    0x02, DEF_STR( No ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
+/*
+ * PORT_DIPSETTING(    0x02, DEF_STR( No ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
+ */
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( On ) )
@@ -1495,13 +1483,15 @@ INPUT_PORTS_START( outzone )
 	PORT_DIPSETTING(    0x06, "Taiwan (Spacy License)" )
 	PORT_DIPSETTING(    0x07, "US (Romstar License)" )
 	PORT_DIPSETTING(    0x08, "Hong Kong (Honest Trading License)" )
-//  PORT_DIPSETTING(    0x09, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(    0x0a, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(    0x0b, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(    0x0c, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(    0x0d, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(    0x0e, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(    0x0f, DEF_STR( Japan ) )
+/*
+ * PORT_DIPSETTING(    0x09, DEF_STR( Japan ) )
+ * PORT_DIPSETTING(    0x0a, DEF_STR( Japan ) )
+ * PORT_DIPSETTING(    0x0b, DEF_STR( Japan ) )
+ * PORT_DIPSETTING(    0x0c, DEF_STR( Japan ) )
+ * PORT_DIPSETTING(    0x0d, DEF_STR( Japan ) )
+ * PORT_DIPSETTING(    0x0e, DEF_STR( Japan ) )
+ * PORT_DIPSETTING(    0x0f, DEF_STR( Japan ) )
+ */
 	PORT_BIT( 0xf0, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 INPUT_PORTS_END
 
@@ -1569,7 +1559,7 @@ INPUT_PORTS_START( outzoneb )
 	PORT_DIPSETTING(    0x05, "Taiwan" )
 	PORT_DIPSETTING(    0x06, "No Warning Screen" )
 	PORT_DIPSETTING(    0x07, "No Warning Screen" )
-	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unused ) ) // doesn't seem to matter on this set
+	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unused ) ) /* doesn't seem to matter on this set */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 	PORT_BIT( 0xf0, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -1640,13 +1630,15 @@ INPUT_PORTS_START( outzonec )
 	PORT_DIPSETTING(    0x06, "Taiwan (Spacy Co License)" )
 	PORT_DIPSETTING(    0x07, "US (Romstar License)" )
 	PORT_DIPSETTING(    0x08, "Hong Kong & China (Honest Trading License)" )
-//  PORT_DIPSETTING(    0x09, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(    0x0a, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(    0x0b, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(    0x0c, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(    0x0d, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(    0x0e, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(    0x0f, DEF_STR( Japan ) )
+/*
+ * PORT_DIPSETTING(    0x09, DEF_STR( Japan ) )
+ * PORT_DIPSETTING(    0x0a, DEF_STR( Japan ) )
+ * PORT_DIPSETTING(    0x0b, DEF_STR( Japan ) )
+ * PORT_DIPSETTING(    0x0c, DEF_STR( Japan ) )
+ * PORT_DIPSETTING(    0x0d, DEF_STR( Japan ) )
+ * PORT_DIPSETTING(    0x0e, DEF_STR( Japan ) )
+ * PORT_DIPSETTING(    0x0f, DEF_STR( Japan ) )
+ */
 	PORT_BIT( 0xf0, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 INPUT_PORTS_END
 
@@ -1709,19 +1701,23 @@ INPUT_PORTS_START( vimana )
 	PORT_DIPSETTING(    0x02, "Europe" )
 	PORT_DIPSETTING(    0x01, "USA" )
 	PORT_DIPSETTING(    0x07, "USA (Romstar license)" )
-//  PORT_DIPSETTING(    0x00, "Japan (distributed by Tecmo)" )
-//  PORT_DIPSETTING(    0x0f, "Japan (distributed by Tecmo)" )
+/*
+ * PORT_DIPSETTING(    0x00, "Japan (distributed by Tecmo)" )
+ * PORT_DIPSETTING(    0x0f, "Japan (distributed by Tecmo)" )
+ */
 	PORT_DIPSETTING(    0x04, "Korea")
 	PORT_DIPSETTING(    0x03, "Hong_Kong" )
 	PORT_DIPSETTING(    0x08, "Hong Kong (Honest Trading license)" )
 	PORT_DIPSETTING(    0x05, "Taiwan" )
 	PORT_DIPSETTING(    0x06, "Taiwan (Spacy license)" )
-//  PORT_DIPSETTING(    0x09, "???" )
-//  PORT_DIPSETTING(    0x0a, "???" )
-//  PORT_DIPSETTING(    0x0b, "???" )
-//  PORT_DIPSETTING(    0x0c, "???" )
-//  PORT_DIPSETTING(    0x0d, "???" )
-//  PORT_DIPSETTING(    0x0e, "???" )
+/*
+ * PORT_DIPSETTING(    0x09, "???" )
+ * PORT_DIPSETTING(    0x0a, "???" )
+ * PORT_DIPSETTING(    0x0b, "???" )
+ * PORT_DIPSETTING(    0x0c, "???" )
+ * PORT_DIPSETTING(    0x0d, "???" )
+ * PORT_DIPSETTING(    0x0e, "???" )
+ */
 	PORT_BIT( 0xf0, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 INPUT_PORTS_END
 
@@ -1791,12 +1787,14 @@ INPUT_PORTS_START( vimanaj )
 	PORT_DIPSETTING(    0x08, "Hong Kong (Honest Trading license)" )
 	PORT_DIPSETTING(    0x05, "Taiwan" )
 	PORT_DIPSETTING(    0x06, "Taiwan (Spacy license)" )
-//  PORT_DIPSETTING(    0x09, "???" )
-//  PORT_DIPSETTING(    0x0a, "???" )
-//  PORT_DIPSETTING(    0x0b, "???" )
-//  PORT_DIPSETTING(    0x0c, "???" )
-//  PORT_DIPSETTING(    0x0d, "???" )
-//  PORT_DIPSETTING(    0x0e, "???" )
+/*
+ * PORT_DIPSETTING(    0x09, "???" )
+ * PORT_DIPSETTING(    0x0a, "???" )
+ * PORT_DIPSETTING(    0x0b, "???" )
+ * PORT_DIPSETTING(    0x0c, "???" )
+ * PORT_DIPSETTING(    0x0d, "???" )
+ * PORT_DIPSETTING(    0x0e, "???" )
+ */
 	PORT_BIT( 0xf0, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 INPUT_PORTS_END
 
@@ -1830,18 +1828,19 @@ INPUT_PORTS_START( vimanan )
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
-/* settings for other territories (non Nova license)
-    PORT_DIPNAME( 0x30, 0x00, DEF_STR( Coin_A ) )
-    PORT_DIPSETTING(    0x30, DEF_STR( 4C_1C ) )
-    PORT_DIPSETTING(    0x20, DEF_STR( 3C_1C ) )
-    PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-    PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Coin_B ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(    0x40, DEF_STR( 1C_3C ) )
-    PORT_DIPSETTING(    0x80, DEF_STR( 1C_4C ) )
-    PORT_DIPSETTING(    0xc0, DEF_STR( 1C_6C ) )
-*/
+/*
+ * settings for other territories (non Nova license)
+ *  PORT_DIPNAME( 0x30, 0x00, DEF_STR( Coin_A ) )
+ *  PORT_DIPSETTING(    0x30, DEF_STR( 4C_1C ) )
+ *  PORT_DIPSETTING(    0x20, DEF_STR( 3C_1C ) )
+ *  PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) )
+ *  PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+ *  PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Coin_B ) )
+ *  PORT_DIPSETTING(    0x00, DEF_STR( 1C_2C ) )
+ *  PORT_DIPSETTING(    0x40, DEF_STR( 1C_3C ) )
+ *  PORT_DIPSETTING(    0x80, DEF_STR( 1C_4C ) )
+ *  PORT_DIPSETTING(    0xc0, DEF_STR( 1C_6C ) )
+ */
 
 	PORT_START		/* DSW B */
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Difficulty ) )
@@ -1873,19 +1872,23 @@ INPUT_PORTS_START( vimanan )
 	PORT_DIPSETTING(    0x02, "Europe" )
 	PORT_DIPSETTING(    0x01, "USA" )
 	PORT_DIPSETTING(    0x07, "USA (Romstar license)" )
-//  PORT_DIPSETTING(    0x00, "Japan (distributed by Tecmo)" )
-//  PORT_DIPSETTING(    0x0f, "Japan (distributed by Tecmo)" )
+/*
+ * PORT_DIPSETTING(    0x00, "Japan (distributed by Tecmo)" )
+ * PORT_DIPSETTING(    0x0f, "Japan (distributed by Tecmo)" )
+ */
 	PORT_DIPSETTING(    0x04, "Korea")
 	PORT_DIPSETTING(    0x03, "Hong_Kong" )
 	PORT_DIPSETTING(    0x08, "Hong Kong (Honest Trading license)" )
 	PORT_DIPSETTING(    0x05, "Taiwan" )
 	PORT_DIPSETTING(    0x06, "Taiwan (Spacy license)" )
-//  PORT_DIPSETTING(    0x09, "???" )
-//  PORT_DIPSETTING(    0x0a, "???" )
-//  PORT_DIPSETTING(    0x0b, "???" )
-//  PORT_DIPSETTING(    0x0c, "???" )
-//  PORT_DIPSETTING(    0x0d, "???" )
-//  PORT_DIPSETTING(    0x0e, "???" )
+/*
+ * PORT_DIPSETTING(    0x09, "???" )
+ * PORT_DIPSETTING(    0x0a, "???" )
+ * PORT_DIPSETTING(    0x0b, "???" )
+ * PORT_DIPSETTING(    0x0c, "???" )
+ * PORT_DIPSETTING(    0x0d, "???" )
+ * PORT_DIPSETTING(    0x0e, "???" )
+ */
 	PORT_BIT( 0xf0, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 INPUT_PORTS_END
 
@@ -2278,12 +2281,6 @@ static MACHINE_DRIVER_START( vimana )
 	MDRV_SOUND_CONFIG(ym3812_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( rallybik )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )	/* Main 68K code */
@@ -2727,13 +2724,13 @@ ROM_START( fireshrk )
 ROM_END
 
 /*
-Out Zone - Seems to be a later version, Differences:
-
-. This version is a lot harder.
-. Attract mode differs, player 1 dies early in "Demonstration 2"
-. Special pick up is Super Ball instead of Shield in attract mode.
-. Test mode can be entered and exited without any crash.
-*/
+ * Out Zone - Seems to be a later version, Differences:
+ *
+ * . This version is a lot harder.
+ * . Attract mode differs, player 1 dies early in "Demonstration 2"
+ * . Special pick up is Super Ball instead of Shield in attract mode.
+ * . Test mode can be entered and exited without any crash.
+ */
 
 ROM_START( outzoneh )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )	/* Main 68K code */
@@ -2769,24 +2766,25 @@ ROM_START( outzonea )
 	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD("tp-018_rom5.19h",  0x00000, 0x80000, CRC(c64ec7b6) SHA1(e73b51c3713c2ea7a572a02531c15d1261ddeaa0) )
 	ROM_LOAD("tp-018_rom6.22h",  0x80000, 0x80000, CRC(64b6c5ac) SHA1(07fa20115f603445c0d51af3465c0471c09d76b1) )
-/* a pirate board exists using the same data in a different layout
-    ROM_LOAD16_BYTE( "04.bin",  0x000000, 0x10000, CRC(3d11eae0) )
-    ROM_LOAD16_BYTE( "08.bin",  0x000001, 0x10000, CRC(c7628891) )
-    ROM_LOAD16_BYTE( "13.bin",  0x080000, 0x10000, CRC(b23dd87e) )
-    ROM_LOAD16_BYTE( "09.bin",  0x080001, 0x10000, CRC(445651ba) )
-    ROM_LOAD16_BYTE( "03.bin",  0x020000, 0x10000, CRC(6b347646) )
-    ROM_LOAD16_BYTE( "07.bin",  0x020001, 0x10000, CRC(461b47f9) )
-    ROM_LOAD16_BYTE( "14.bin",  0x0a0000, 0x10000, CRC(b28ae37a) )
-    ROM_LOAD16_BYTE( "10.bin",  0x0a0001, 0x10000, CRC(6596a076) )
-    ROM_LOAD16_BYTE( "02.bin",  0x040000, 0x10000, CRC(11a781c3) )
-    ROM_LOAD16_BYTE( "06.bin",  0x040001, 0x10000, CRC(1055da17) )
-    ROM_LOAD16_BYTE( "15.bin",  0x0c0000, 0x10000, CRC(9c9e811b) )
-    ROM_LOAD16_BYTE( "11.bin",  0x0c0001, 0x10000, CRC(4c4d44dc) )
-    ROM_LOAD16_BYTE( "01.bin",  0x060000, 0x10000, CRC(e8c46aea) )
-    ROM_LOAD16_BYTE( "05.bin",  0x060001, 0x10000, CRC(f8a2fe01) )
-    ROM_LOAD16_BYTE( "16.bin",  0x0e0000, 0x10000, CRC(cffcb99b) )
-    ROM_LOAD16_BYTE( "12.bin",  0x0e0001, 0x10000, CRC(90d37ded) )
-*/
+/*
+ * a pirate board exists using the same data in a different layout
+ *  ROM_LOAD16_BYTE( "04.bin",  0x000000, 0x10000, CRC(3d11eae0) )
+ *  ROM_LOAD16_BYTE( "08.bin",  0x000001, 0x10000, CRC(c7628891) )
+ *  ROM_LOAD16_BYTE( "13.bin",  0x080000, 0x10000, CRC(b23dd87e) )
+ *  ROM_LOAD16_BYTE( "09.bin",  0x080001, 0x10000, CRC(445651ba) )
+ *  ROM_LOAD16_BYTE( "03.bin",  0x020000, 0x10000, CRC(6b347646) )
+ *  ROM_LOAD16_BYTE( "07.bin",  0x020001, 0x10000, CRC(461b47f9) )
+ *  ROM_LOAD16_BYTE( "14.bin",  0x0a0000, 0x10000, CRC(b28ae37a) )
+ *  ROM_LOAD16_BYTE( "10.bin",  0x0a0001, 0x10000, CRC(6596a076) )
+ *  ROM_LOAD16_BYTE( "02.bin",  0x040000, 0x10000, CRC(11a781c3) )
+ *  ROM_LOAD16_BYTE( "06.bin",  0x040001, 0x10000, CRC(1055da17) )
+ *  ROM_LOAD16_BYTE( "15.bin",  0x0c0000, 0x10000, CRC(9c9e811b) )
+ *  ROM_LOAD16_BYTE( "11.bin",  0x0c0001, 0x10000, CRC(4c4d44dc) )
+ *  ROM_LOAD16_BYTE( "01.bin",  0x060000, 0x10000, CRC(e8c46aea) )
+ *  ROM_LOAD16_BYTE( "05.bin",  0x060001, 0x10000, CRC(f8a2fe01) )
+ *  ROM_LOAD16_BYTE( "16.bin",  0x0e0000, 0x10000, CRC(cffcb99b) )
+ *  ROM_LOAD16_BYTE( "12.bin",  0x0e0001, 0x10000, CRC(90d37ded) )
+ */
 
 	ROM_REGION( 0x80000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD("tp-018_rom2.1c",  0x00000, 0x20000, CRC(6bb72d16) SHA1(a127b10d9c255542bd09fcb5df057c12fd28c0d1) )

@@ -1,17 +1,17 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet, Brett Wyer
 /*
-	Corvus Concept driver
-
-	Raphael Nabet, Brett Wyer, 2003-2005
-*/
+ * Corvus Concept driver
+ *
+ * Raphael Nabet, Brett Wyer, 2003-2005
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
 #include "includes/concept.h"
 #include "machine/6522via.h"
 #include "machine/mm58274c.h"	/* mm58274 seems to be compatible with mm58174 */
-//#include "includes/6551.h"
+/* #include "includes/6551.h" */
 #include "machine/wd17xx.h"
 #include "cpu/m68000/m68k.h"
 #include "devices/basicdsk.h"
@@ -212,18 +212,18 @@ INTERRUPT_GEN( concept_interrupt )
 	poll_keyboard();
 }
 
-/*
-	VIA port A
-
-	0: omninet ready (I)
-	1: CTS0 (I)
-	2: CTS1 (I)
-	3: DSR0 (I)
-	4: DSR1 (I)
-	5: DCD0 (I)
-	6: DCD1 (I)
-	7: IOX (O)
-*/
+/**
+ * VIA port A
+ *
+ * 0: omninet ready (I)
+ * 1: CTS0 (I)
+ * 2: CTS1 (I)
+ * 3: DSR0 (I)
+ * 4: DSR1 (I)
+ * 5: DCD0 (I)
+ * 6: DCD1 (I)
+ * 7: IOX (O)
+ */
 static  READ8_HANDLER(via_in_a)
 {
 #if VERBOSE
@@ -239,18 +239,18 @@ static WRITE8_HANDLER(via_out_a)
 #endif
 }
 
-/*
-	VIA port B
-
-	0: video off (O)
-	1: video address 17 (O)
-	2: video address 18 (O)
-	3: monitor orientation (I)
-	4: CH rate select DC0 (serial port line) (O)
-	5: CH rate select DC1 (serial port line) (O)
-	6: boot switch 0 (I)
-	7: boot switch 1 (I)
-*/
+/**
+ * VIA port B
+ *
+ * 0: video off (O)
+ * 1: video address 17 (O)
+ * 2: video address 18 (O)
+ * 3: monitor orientation (I)
+ * 4: CH rate select DC0 (serial port line) (O)
+ * 5: CH rate select DC1 (serial port line) (O)
+ * 6: boot switch 0 (I)
+ * 7: boot switch 1 (I)
+ */
 static  READ8_HANDLER(via_in_b)
 {
 	UINT8 status;
@@ -269,9 +269,9 @@ static WRITE8_HANDLER(via_out_b)
 #endif
 }
 
-/*
-	VIA CB2: used as sound output
-*/
+/**
+ * VIA CB2: used as sound output
+ */
 static WRITE8_HANDLER(via_out_cb2)
 {
 #if VERBOSE
@@ -279,9 +279,9 @@ static WRITE8_HANDLER(via_out_cb2)
 #endif
 }
 
-/*
-	VIA irq -> 68k level 5
-*/
+/**
+ * VIA irq -> 68k level 5
+ */
 static void via_irq_func(int state)
 {
 	concept_set_interrupt(TIMINT_level, state);
@@ -552,20 +552,18 @@ WRITE16_HANDLER(concept_io_w)
 	}
 }
 
-/*
-	Concept fdc controller
-*/
+/* Concept fdc controller */
 
 static UINT8 fdc_local_status;
 static UINT8 fdc_local_command;
 enum
 {
-	LS_DRQ_bit		= 0,	// DRQ
-	LS_INT_bit		= 1,	// INT
-	LS_SS_bit		= 4,	// 1 if single-sided (floppy or drive?)
-	LS_8IN_bit		= 5,	// 1 if 8" floppy drive?
-	LS_DSKCHG_bit	= 6,	// 0 if disk changed, 1 if not
-	LS_SD_bit		= 7,	// 1 if single density
+	LS_DRQ_bit		= 0,	/* DRQ */
+	LS_INT_bit		= 1,	/* INT */
+	LS_SS_bit		= 4,	/* 1 if single-sided (floppy or drive?) */
+	LS_8IN_bit		= 5,	/* 1 if 8" floppy drive? */
+	LS_DSKCHG_bit	= 6,	/* 0 if disk changed, 1 if not */
+	LS_SD_bit		= 7,	/* 1 if single density */
 
 	LS_DRQ_mask		= (1 << LS_DRQ_bit),
 	LS_INT_mask		= (1 << LS_INT_bit),
@@ -576,12 +574,12 @@ enum
 };
 enum
 {
-	LC_FLPSD1_bit	= 0,	// 0 if side 0 , 1 if side 1
-	LC_DE0_bit		= 1,	// drive select bit 0
-	LC_DE1_bit		= 4,	// drive select bit 1
-	LC_MOTOROF_bit	= 5,	// 1 if motor to be turned off
-	LC_FLP8IN_bit	= 6,	// 1 to select 8", 0 for 5"1/4 (which I knew what it means)
-	LC_FMMFM_bit	= 7,	// 1 to select single density, 0 for double
+	LC_FLPSD1_bit	= 0,	/* 0 if side 0 , 1 if side 1 */
+	LC_DE0_bit		= 1,	/* drive select bit 0 */
+	LC_DE1_bit		= 4,	/* drive select bit 1 */
+	LC_MOTOROF_bit	= 5,	/* 1 if motor to be turned off */
+	LC_FLP8IN_bit	= 6,	/* 1 to select 8", 0 for 5"1/4 (which I knew what it means) */
+	LC_FMMFM_bit	= 7,	/* 1 to select single density, 0 for double */
 
 	LC_FLPSD1_mask	= (1 << LC_FLPSD1_bit),
 	LC_DE0_mask		= (1 << LC_DE0_bit),
@@ -704,9 +702,7 @@ static  READ8_HANDLER(concept_fdc_rom_r)
 	return (offset < 8) ? data[offset] : 0;
 }
 
-/*
- *	Concept Hard Disk Controller (hdc)
- */
+/* Concept Hard Disk Controller (hdc) */
 
 static void concept_hdc_init(int slot);
 
@@ -714,18 +710,17 @@ static  READ8_HANDLER(concept_hdc_reg_r);
 static WRITE8_HANDLER(concept_hdc_reg_w);
 static  READ8_HANDLER(concept_hdc_rom_r);
 
-/*
- *	Hook up the Register and ROM R/W routines into the Slot I/O Space
+/**
+ * Hook up the Register and ROM R/W routines into the Slot I/O Space
  */
-
 static void concept_hdc_init(int slot)
 {
 	if(corvus_hdc_init())
 		install_expansion_slot(slot, concept_hdc_reg_r, concept_hdc_reg_w, concept_hdc_rom_r, NULL);
 }
 
-/*
- *	Handle reads against the Hard Disk Controller's onboard registers
+/**
+ * Handle reads against the Hard Disk Controller's onboard registers
  */
 static  READ8_HANDLER(concept_hdc_reg_r)
 {
@@ -745,8 +740,8 @@ static  READ8_HANDLER(concept_hdc_reg_r)
 	return 0;
 }
 
-/*
- *	Handle writes against the Hard Disk Controller's onboard registers
+/**
+ * Handle writes against the Hard Disk Controller's onboard registers
  */
 static WRITE8_HANDLER(concept_hdc_reg_w)
 {
@@ -759,8 +754,8 @@ static WRITE8_HANDLER(concept_hdc_reg_w)
 	}
 }
 
-/*
- *	Handle reads agsint the Hard Disk Controller's onboard ROM
+/**
+ * Handle reads agsint the Hard Disk Controller's onboard ROM
  */
 static  READ8_HANDLER(concept_hdc_rom_r)
 {

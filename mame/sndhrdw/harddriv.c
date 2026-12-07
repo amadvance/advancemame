@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Hard Drivin' sound hardware
-
-****************************************************************************/
+/*
+ * Hard Drivin' sound hardware
+ */
 
 #include "cpu/tms32010/tms32010.h"
 #include "machine/atarigen.h"
@@ -18,12 +16,6 @@
 
 UINT16 *hdsnddsp_ram;
 
-
-/*************************************
- *
- *  Static globals
- *
- *************************************/
 
 static UINT8 soundflag;
 static UINT8 mainflag;
@@ -44,12 +36,6 @@ static UINT32 last_bio_cycles;
 
 
 
-/*************************************
- *
- *  Driver init
- *
- *************************************/
-
 void hdsnd_init(void)
 {
 	rombase = (UINT8 *)memory_region(REGION_SOUND1);
@@ -60,12 +46,9 @@ void hdsnd_init(void)
 
 
 
-/*************************************
- *
- *  Update flags
- *
- *************************************/
-
+/**
+ * Update flags
+ */
 static void update_68k_interrupts(void)
 {
 	int irqline = 0;
@@ -80,12 +63,6 @@ static void update_68k_interrupts(void)
 }
 
 
-
-/*************************************
- *
- *  I/O from main CPU side
- *
- *************************************/
 
 READ16_HANDLER( hd68k_snd_data_r )
 {
@@ -127,12 +104,6 @@ WRITE16_HANDLER( hd68k_snd_reset_w )
 
 
 
-/*************************************
- *
- *  I/O from sound CPU side
- *
- *************************************/
-
 READ16_HANDLER( hdsnd68k_data_r )
 {
 	mainflag = 0;
@@ -151,12 +122,6 @@ WRITE16_HANDLER( hdsnd68k_data_w )
 
 
 
-/*************************************
- *
- *  Misc. 68k inputs
- *
- *************************************/
-
 READ16_HANDLER( hdsnd68k_switches_r )
 {
 	logerror("%06X:hdsnd68k_switches_r(%04X)\n", activecpu_get_previouspc(), offset);
@@ -173,22 +138,18 @@ READ16_HANDLER( hdsnd68k_320port_r )
 
 READ16_HANDLER( hdsnd68k_status_r )
 {
-//FFFF 3000 R   READSTAT    Read Status
-//            D15 = 'Main Flag'
-//            D14 = 'Sound Flag'
-//            D13 = Test Switch
-//            D12 = 5220 Ready Flag (0=Ready)
+/*
+ * FFFF 3000 R   READSTAT    Read Status
+ *             D15 = 'Main Flag'
+ *             D14 = 'Sound Flag'
+ *             D13 = Test Switch
+ *             D12 = 5220 Ready Flag (0=Ready)
+ */
 	logerror("%06X:hdsnd68k_status_r(%04X)\n", activecpu_get_previouspc(), offset);
-	return (mainflag << 15) | (soundflag << 14) | 0x2000 | 0;//((readinputport(0) & 0x0020) << 8) | 0;
+	return (mainflag << 15) | (soundflag << 14) | 0x2000 | 0; /* ((readinputport(0) & 0x0020) << 8) | 0; */
 }
 
 
-
-/*************************************
- *
- *  Misc. 68k outputs
- *
- *************************************/
 
 WRITE16_HANDLER( hdsnd68k_latches_w )
 {
@@ -245,12 +206,6 @@ WRITE16_HANDLER( hdsnd68k_irqclr_w )
 
 
 
-/*************************************
- *
- *  TMS32010 access
- *
- *************************************/
-
 READ16_HANDLER( hdsnd68k_320ram_r )
 {
 	return hdsnddsp_ram[offset & 0xfff];
@@ -301,12 +256,6 @@ WRITE16_HANDLER( hdsnd68k_320com_w )
 
 
 
-/*************************************
- *
- *  TMS32010 interrupts
- *
- *************************************/
-
 READ16_HANDLER( hdsnddsp_get_bio )
 {
 	UINT32 cycles_since_last_bio = activecpu_gettotalcycles() - last_bio_cycles;
@@ -324,12 +273,6 @@ READ16_HANDLER( hdsnddsp_get_bio )
 }
 
 
-
-/*************************************
- *
- *  TMS32010 ports
- *
- *************************************/
 
 WRITE16_HANDLER( hdsnddsp_dac_w )
 {
@@ -349,7 +292,7 @@ WRITE16_HANDLER( hdsnddsp_comport_w )
 WRITE16_HANDLER( hdsnddsp_mute_w )
 {
 	/* mute DAC audio, D0=1 */
-/*  dacmute = data & 1;     -- NOT STUFFED */
+/* dacmute = data & 1;     -- NOT STUFFED */
 	logerror("%06X:mute DAC=%d\n", activecpu_get_previouspc(), data);
 }
 

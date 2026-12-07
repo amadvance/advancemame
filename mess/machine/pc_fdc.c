@@ -1,25 +1,25 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/**********************************************************************
-
-	PC-style floppy disk controller emulation
-
-	TODO:
-		- check how the drive select from DOR register, and the drive select
-		from the fdc are related !!!! 
-		- if all drives do not have a disk in them, and the fdc is reset, is a int generated?
-		(if yes, indicates drives are ready without discs, if no indicates no drives are ready)
-		- status register a, status register b
-
-**********************************************************************/
+/*
+ * PC-style floppy disk controller emulation
+ *
+ * TODO:
+ *     - check how the drive select from DOR register, and the drive select
+ *     from the fdc are related !!!!
+ *     - if all drives do not have a disk in them, and the fdc is reset, is a int generated?
+ *     (if yes, indicates drives are ready without discs, if no indicates no drives are ready)
+ *     - status register a, status register b
+ */
 
 #include "machine/pc_fdc.h"
 #include "machine/nec765.h"
 #include "memconv.h"
 
 
-/* if not 1, DACK and TC inputs to FDC are disabled, and DRQ and IRQ are held
- * at high impedance i.e they are not affective */
+/*
+ * if not 1, DACK and TC inputs to FDC are disabled, and DRQ and IRQ are held
+ * at high impedance i.e they are not affective
+ */
 #define PC_FDC_FLAGS_DOR_DMA_ENABLED	(1<<3)
 #define PC_FDC_FLAGS_DOR_FDC_ENABLED	(1<<2)
 #define PC_FDC_FLAGS_DOR_MOTOR_ON		(1<<4)
@@ -217,18 +217,18 @@ static void pc_fdc_data_rate_w(UINT8 data)
 
 
 
-/*	FDC Digitial Output Register (DOR)
-
-	|7|6|5|4|3|2|1|0|
-	 | | | | | | `------ floppy drive select (0=A, 1=B, 2=floppy C, ...)
-	 | | | | | `-------- 1 = FDC enable, 0 = hold FDC at reset
-	 | | | | `---------- 1 = DMA & I/O interface enabled
-	 | | | `------------ 1 = turn floppy drive A motor on
-	 | | `-------------- 1 = turn floppy drive B motor on
-	 | `---------------- 1 = turn floppy drive C motor on
-	 `------------------ 1 = turn floppy drive D motor on
+/**
+ * FDC Digitial Output Register (DOR)
+ *
+ * |7|6|5|4|3|2|1|0|
+ *  | | | | | | `------ floppy drive select (0=A, 1=B, 2=floppy C, ...)
+ *  | | | | | `-------- 1 = FDC enable, 0 = hold FDC at reset
+ *  | | | | `---------- 1 = DMA & I/O interface enabled
+ *  | | | `------------ 1 = turn floppy drive A motor on
+ *  | | `-------------- 1 = turn floppy drive B motor on
+ *  | `---------------- 1 = turn floppy drive C motor on
+ *  `------------------ 1 = turn floppy drive D motor on
  */
-
 static void pc_fdc_dor_w(UINT8 data)
 {
 	int selected_drive;
@@ -259,19 +259,25 @@ static void pc_fdc_dor_w(UINT8 data)
 			floppy_drive_set_ready_state(image_from_devtype_and_index(IO_FLOPPY, selected_drive), 1, 0);
 	}
 
-	/* changing the DMA enable bit, will affect the terminal count state
-	from reaching the fdc - if dma is enabled this will send it through
-	otherwise it will be ignored */
+	/*
+	 * changing the DMA enable bit, will affect the terminal count state
+	 * from reaching the fdc - if dma is enabled this will send it through
+	 * otherwise it will be ignored
+	 */
 	pc_fdc_set_tc_state(fdc->tc_state);
 
-	/* changing the DMA enable bit, will affect the dma drq state
-	from reaching us - if dma is enabled this will send it through
-	otherwise it will be ignored */
+	/*
+	 * changing the DMA enable bit, will affect the dma drq state
+	 * from reaching us - if dma is enabled this will send it through
+	 * otherwise it will be ignored
+	 */
 	pc_fdc_hw_dma_drq(fdc->dma_state, fdc->dma_read);
 
-	/* changing the DMA enable bit, will affect the irq state
-	from reaching us - if dma is enabled this will send it through
-	otherwise it will be ignored */
+	/*
+	 * changing the DMA enable bit, will affect the irq state
+	 * from reaching us - if dma is enabled this will send it through
+	 * otherwise it will be ignored
+	 */
 	pc_fdc_hw_interrupt(fdc->int_state);
 
 	/* reset? */
@@ -279,22 +285,22 @@ static void pc_fdc_dor_w(UINT8 data)
 	{
 		/* yes */
 
-			/* pc-xt expects a interrupt to be generated
-			when the fdc is reset.
-			In the FDC docs, it states that a INT will
-			be generated if READY input is true when the
-			fdc is reset. 
-			
-				It also states, that outputs to drive are set to 0.
-				Maybe this causes the drive motor to go on, and therefore
-				the ready line is set. 
-
-			This in return causes a int?? ---
-		
-		
-		what is not yet clear is if this is a result of the drives ready state
-		changing...
-		*/
+			/*
+			 * pc-xt expects a interrupt to be generated
+			 *     when the fdc is reset.
+			 *     In the FDC docs, it states that a INT will
+			 *     be generated if READY input is true when the
+			 *     fdc is reset.
+			 *
+			 *         It also states, that outputs to drive are set to 0.
+			 *         Maybe this causes the drive motor to go on, and therefore
+			 *         the ready line is set.
+			 *
+			 *     This in return causes a int?? ---
+			 *
+			 * what is not yet clear is if this is a result of the drives ready state
+			 * changing...
+			 */
 			nec765_set_ready_state(1);
 
 		/* set FDC at reset */
@@ -371,14 +377,15 @@ WRITE8_HANDLER ( pc_fdc_w )
 			/* FDC reserved */
 			break;
 		case 7:
-			/* Configuration Control Register
+			/*
+			 * Configuration Control Register
 			 *
 			 * Currently unimplemented; bits 1-0 are supposed to control data
 			 * flow rates:
-			 *		0 0		 500 kbps
-			 *		0 1		 300 kbps
-			 *		1 0		 250 kbps
-			 *		1 1		1000 kbps
+			 *      0 0      500 kbps
+			 *      0 1      300 kbps
+			 *      1 0      250 kbps
+			 *      1 1     1000 kbps
 			 */
 			break;
 	}

@@ -1,41 +1,37 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Raphael Nabet, R. Belmont
-/*********************************************************************
-
-	applefdc.c
-	
-	Implementation of various Apple Floppy Disk Controllers, including
-	the classic Apple controller and the IWM (Integrated Woz Machine)
-	chip
-
-	The IWM chip was used as the floppy disk controller for early Macs and the
-	Apple IIgs, and was eventually superceded by the SWIM chp.
-
-	Nate Woods
-	Raphael Nabet
-
-	Writing this code would not be possible if it weren't for the work of the
-	XGS and KEGS emulators which also contain IWM emulations.
-
-	TODO
-	  -	Implement the unimplemented IWM modes 
-			- IWM_MODE_CLOCKSPEED
-			- IWM_MODE_BITCELLTIME
-			- IWM_MODE_HANDSHAKEPROTOCOL
-			- IWM_MODE_LATCHMODE
-	  - Investigate the differences between the IWM and the classic Apple II
-	    controller more fully.  It is currently unclear what are genuine
-		differences and what are effectively hacks that "just seem" to work.
-	  - Figure out iwm_readenable2handshake() and iwm_enable2(); they are
-	    hackish at best
-	  - Support the SWIM chip
-	  - Proper timing
-	  - This code was originally IWM specific; we need to clean up IWMisms in
-	    the code
-	  - Make it faster?
-	  - Add sound?
-
-*********************************************************************/
+/*
+ * Implementation of various Apple Floppy Disk Controllers, including
+ * the classic Apple controller and the IWM (Integrated Woz Machine)
+ * chip
+ *
+ * The IWM chip was used as the floppy disk controller for early Macs and the
+ * Apple IIgs, and was eventually superceded by the SWIM chp.
+ *
+ * Nate Woods
+ * Raphael Nabet
+ *
+ * Writing this code would not be possible if it weren't for the work of the
+ * XGS and KEGS emulators which also contain IWM emulations.
+ *
+ * TODO
+ *   - Implement the unimplemented IWM modes
+ *         - IWM_MODE_CLOCKSPEED
+ *         - IWM_MODE_BITCELLTIME
+ *         - IWM_MODE_HANDSHAKEPROTOCOL
+ *         - IWM_MODE_LATCHMODE
+ *   - Investigate the differences between the IWM and the classic Apple II
+ *     controller more fully.  It is currently unclear what are genuine
+ *     differences and what are effectively hacks that "just seem" to work.
+ *   - Figure out iwm_readenable2handshake() and iwm_enable2(); they are
+ *     hackish at best
+ *   - Support the SWIM chip
+ *   - Proper timing
+ *   - This code was originally IWM specific; we need to clean up IWMisms in
+ *     the code
+ *   - Make it faster?
+ *   - Add sound?
+ */
 
 #include "applefdc.h"
 
@@ -54,26 +50,26 @@ static UINT8 applefdc_writebyte;
 static UINT8 applefdc_lines;		/* flags from IWM_MOTOR - IWM_Q7 */
 
 /*
- * IWM mode (iwm_mode):	The IWM mode has the following values:
+ * IWM mode (iwm_mode): The IWM mode has the following values:
  *
- * Bit 7	  Reserved
- * Bit 6	  Reserved
- * Bit 5	  Reserved
- * Bit 4	! Clock speed
- *				0=7MHz;	used by Apple IIgs
- *				1=8MHz;	used by Mac (I believe)
- * Bit 3	! Bit cell time
- *				0=4usec/bit	(used for 5.25" drives)
- *				1=2usec/bit (used for 3.5" drives)
- * Bit 2	  Motor-off delay
- *				0=leave on for 1 sec after system turns it off
- *				1=turn off immediately
- * Bit 1	! Handshake protocol
- *				0=synchronous (software supplies timing for writing data; used for 5.25" drives)
- *				1=asynchronous (IWM supplies timing; used for 3.5" drives)
- * Bit 0	! Latch mode
- *				0=read data stays valid for 7usec (used for 5.25" drives)
- *				1=read data stays valid for full byte time (used for 3.5" drives)
+ * Bit 7      Reserved
+ * Bit 6      Reserved
+ * Bit 5      Reserved
+ * Bit 4    ! Clock speed
+ *              0=7MHz; used by Apple IIgs
+ *              1=8MHz; used by Mac (I believe)
+ * Bit 3    ! Bit cell time
+ *              0=4usec/bit (used for 5.25" drives)
+ *              1=2usec/bit (used for 3.5" drives)
+ * Bit 2      Motor-off delay
+ *              0=leave on for 1 sec after system turns it off
+ *              1=turn off immediately
+ * Bit 1    ! Handshake protocol
+ *              0=synchronous (software supplies timing for writing data; used for 5.25" drives)
+ *              1=asynchronous (IWM supplies timing; used for 3.5" drives)
+ * Bit 0    ! Latch mode
+ *              0=read data stays valid for 7usec (used for 5.25" drives)
+ *              1=read data stays valid for full byte time (used for 3.5" drives)
  */
 enum
 {
@@ -93,12 +89,6 @@ static void iwm_turnmotor_onoff(int status);
 
 
 
-/***************************************************************************
-
-	IWM code
-
-***************************************************************************/
-
 void applefdc_init(const struct applefdc_interface *intf)
 {
 	applefdc_lines = 0;
@@ -113,8 +103,10 @@ void applefdc_init(const struct applefdc_interface *intf)
 
 
 /* R. Nabet : Next two functions look more like a hack than a real feature of the IWM */
-/* I left them there because I had no idea what they intend to do.
-They never get called when booting the Mac Plus driver. */
+/**
+ * I left them there because I had no idea what they intend to do.
+ * They never get called when booting the Mac Plus driver.
+ */
 static int iwm_enable2(void)
 {
 	return (applefdc_lines & APPLEFDC_PH1) && (applefdc_lines & APPLEFDC_PH3);
@@ -136,12 +128,13 @@ static int iwm_readenable2handshake(void)
 
 static int applefdc_statusreg_r(void)
 {
-	/* IWM status:
+	/*
+	 * IWM status:
 	 *
-	 * Bit 7	Sense input (write protect for 5.25" drive and general status line for 3.5")
-	 * Bit 6	Reserved
-	 * Bit 5	Drive enable (is 1 if drive is on)
-	 * Bits 4-0	Same as IWM mode bits 4-0
+	 * Bit 7    Sense input (write protect for 5.25" drive and general status line for 3.5")
+	 * Bit 6    Reserved
+	 * Bit 5    Drive enable (is 1 if drive is on)
+	 * Bits 4-0 Same as IWM mode bits 4-0
 	 */
 
 	int result;
@@ -203,7 +196,8 @@ static UINT8 applefdc_read_reg(int lines)
 			break;
 
 		case IWM_Q7:
-			/* Classic Apple II: Read status register
+			/*
+			 * Classic Apple II: Read status register
 			 * IWM: Read handshake register
 			 */
 			if (iwm_intf.type == APPLEFDC_APPLE2)

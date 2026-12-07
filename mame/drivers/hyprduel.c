@@ -1,32 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, Hau
-/***************************************************************************
-
-Hyper Duel
-(c)1993 Technosoft
-TEC442-A(Japan)
-
-TMP68000N-10 x2
-YM2151,YM3012
-OKI M6295
-OSC:  4.0000MHz, 20.0000MHz, 26.6660MHz
-Imagetek Inc 14220 071
-
---
-driver by Eisuke Watanabe
-based on driver from drivers/metro.c by Luca Elia
-spthx to kikur,Cha,teioh,kokkyu,teruchu,aya,sgo
-
-Note:
-sub68k is performing not only processing of sound but assistance of main68k.
-
----
-
-Magical Error
-different sized sound / shared region (or the mem map needs more alterations?)
-fix comms so it boots, it's a bit of a hack for hyperduel at the moment ;-)
-
-***************************************************************************/
+/*
+ * Hyper Duel
+ * (c)1993 Technosoft
+ * TEC442-A(Japan)
+ *
+ * TMP68000N-10 x2
+ * YM2151,YM3012
+ * OKI M6295
+ * OSC:  4.0000MHz, 20.0000MHz, 26.6660MHz
+ * Imagetek Inc 14220 071
+ *
+ * --
+ * driver by Eisuke Watanabe
+ * based on driver from drivers/metro.c by Luca Elia
+ * spthx to kikur,Cha,teioh,kokkyu,teruchu,aya,sgo
+ *
+ * Note:
+ * sub68k is performing not only processing of sound but assistance of main68k.
+ *
+ * Magical Error
+ * different sized sound / shared region (or the mem map needs more alterations?)
+ * fix comms so it boots, it's a bit of a hack for hyperduel at the moment ;-)
+ */
 
 #include "driver.h"
 #include "sound/2151intf.h"
@@ -56,10 +52,6 @@ WRITE16_HANDLER( hyprduel_vram_2_w );
 
 VIDEO_START( hyprduel_14220 );
 VIDEO_UPDATE( hyprduel );
-
-/***************************************************************************
-                                Interrupts
-***************************************************************************/
 
 static int blitter_bit;
 static int requested_int;
@@ -245,17 +237,13 @@ MACHINE_RESET( hyprduel )
 }
 
 
-/***************************************************************************
-                                Banked ROM access
-***************************************************************************/
-
 /*
-    The main CPU has access to the ROMs that hold the graphics through
-    a banked window of 64k. Those ROMs also usually store the tables for
-    the virtual tiles set. The tile codes to be written to the tilemap
-    memory to render the backgrounds are also stored here, in a format
-    that the blitter can readily use (which is a form of compression)
-*/
+ * The main CPU has access to the ROMs that hold the graphics through
+ * a banked window of 64k. Those ROMs also usually store the tables for
+ * the virtual tiles set. The tile codes to be written to the tilemap
+ * memory to render the backgrounds are also stored here, in a format
+ * that the blitter can readily use (which is a form of compression)
+ */
 
 static UINT16 *hyprduel_rombank;
 
@@ -272,49 +260,46 @@ READ16_HANDLER( hyprduel_bankedrom_r )
 	else				return 0xffff;
 }
 
-/***************************************************************************
-
-                                    Blitter
-
-    [ Registers ]
-
-        Offset:     Value:
-
-        0.l         Destination Tilemap      (1,2,3)
-        4.l         Blitter Data Address     (byte offset into the gfx ROMs)
-        8.l         Destination Address << 7 (byte offset into the tilemap)
-
-        The Blitter reads a byte and looks at the most significative
-        bits for the opcode, while the remaining bits define a value
-        (usually how many bytes to write). The opcode byte may be
-        followed by a number of other bytes:
-
-            76------            Opcode
-            --543210            N
-            (at most N+1 bytes follow)
-
-
-        The blitter is designed to write every other byte (e.g. it
-        writes a byte and skips the next). Hence 2 blits are needed
-        to fill a tilemap (first even, then odd addresses)
-
-    [ Opcodes ]
-
-            0       Copy the following N+1 bytes. If the whole byte
-                    is $00: stop and generate an IRQ
-
-            1       Fill N+1 bytes with a sequence, starting with
-                    the  value in the following byte
-
-            2       Fill N+1 bytes with the value in the following
-                    byte
-
-            3       Skip N+1 bytes. If the whole byte is $C0:
-                    skip to the next row of the tilemap (+0x200 bytes)
-                    but preserve the column passed at the start of the
-                    blit (destination address % 0x200)
-
-***************************************************************************/
+/*
+ *                                 Blitter
+ *
+ * [ Registers ]
+ *
+ *     Offset:     Value:
+ *
+ *     0.l         Destination Tilemap      (1,2,3)
+ *     4.l         Blitter Data Address     (byte offset into the gfx ROMs)
+ *     8.l         Destination Address << 7 (byte offset into the tilemap)
+ *
+ *     The Blitter reads a byte and looks at the most significative
+ *     bits for the opcode, while the remaining bits define a value
+ *     (usually how many bytes to write). The opcode byte may be
+ *     followed by a number of other bytes:
+ *
+ *         76------            Opcode
+ *         --543210            N
+ *         (at most N+1 bytes follow)
+ *
+ *     The blitter is designed to write every other byte (e.g. it
+ *     writes a byte and skips the next). Hence 2 blits are needed
+ *     to fill a tilemap (first even, then odd addresses)
+ *
+ * [ Opcodes ]
+ *
+ *         0       Copy the following N+1 bytes. If the whole byte
+ *                 is $00: stop and generate an IRQ
+ *
+ *         1       Fill N+1 bytes with a sequence, starting with
+ *                 the  value in the following byte
+ *
+ *         2       Fill N+1 bytes with the value in the following
+ *                 byte
+ *
+ *         3       Skip N+1 bytes. If the whole byte is $C0:
+ *                 skip to the next row of the tilemap (+0x200 bytes)
+ *                 but preserve the column passed at the start of the
+ *                 blit (destination address % 0x200)
+ */
 
 UINT16 *hyprduel_blitter_regs;
 
@@ -388,11 +373,13 @@ static WRITE16_HANDLER( hyprduel_blitter_w )
 			{
 				case 0:
 
-					/* Stop and Generate an IRQ. We can't generate it now
-                       both because it's unlikely that the blitter is so
-                       fast and because some games (e.g. lastfort) need to
-                       complete the blitter irq service routine before doing
-                       another blit. */
+					/*
+					 * Stop and Generate an IRQ. We can't generate it now
+					 * both because it's unlikely that the blitter is so
+					 * fast and because some games (e.g. lastfort) need to
+					 * complete the blitter irq service routine before doing
+					 * another blit.
+					 */
 					if (b1 == 0)
 					{
 						timer_set(TIME_IN_USEC(500),0,hyprduel_blit_done);
@@ -472,50 +459,46 @@ static WRITE16_HANDLER( hyprduel_blitter_w )
 
 }
 
-/***************************************************************************
-                                Memory Maps
-***************************************************************************/
-
 static ADDRESS_MAP_START( hyprduel_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
-	AM_RANGE(0x400000, 0x41ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x420000, 0x43ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x440000, 0x45ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x460000, 0x46ffff) AM_READ(hyprduel_bankedrom_r	)	// Banked ROM
-	AM_RANGE(0x470000, 0x473fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x474000, 0x474fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x475000, 0x477fff) AM_READ(MRA16_RAM				)	// (only used memory test)
-	AM_RANGE(0x478000, 0x4787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0x4788a2, 0x4788a3) AM_READ(hyprduel_irq_cause_r	)	// IRQ Cause
-	AM_RANGE(0xc00000, 0xc07fff) AM_READ(MRA16_RAM				)	// (sound driver controls)
-	AM_RANGE(0xe00000, 0xe00001) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0xe00002, 0xe00003) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0xe00004, 0xe00005) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0xe00006, 0xe00007) AM_READ(input_port_3_word_r	)	//
+	AM_RANGE(0x400000, 0x41ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x420000, 0x43ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x440000, 0x45ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x460000, 0x46ffff) AM_READ(hyprduel_bankedrom_r	)	/* Banked ROM */
+	AM_RANGE(0x470000, 0x473fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x474000, 0x474fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x475000, 0x477fff) AM_READ(MRA16_RAM				)	/* (only used memory test) */
+	AM_RANGE(0x478000, 0x4787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0x4788a2, 0x4788a3) AM_READ(hyprduel_irq_cause_r	)	/* IRQ Cause */
+	AM_RANGE(0xc00000, 0xc07fff) AM_READ(MRA16_RAM				)	/* (sound driver controls) */
+	AM_RANGE(0xe00000, 0xe00001) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0xe00002, 0xe00003) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0xe00004, 0xe00005) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0xe00006, 0xe00007) AM_READ(input_port_3_word_r	)
 	AM_RANGE(0xfe0000, 0xffffff) AM_READ(MRA16_RAM				)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( hyprduel_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM 					)
-	AM_RANGE(0x400000, 0x41ffff) AM_WRITE(hyprduel_vram_0_w) AM_BASE(&hyprduel_vram_0	)	// Layer 0
-	AM_RANGE(0x420000, 0x43ffff) AM_WRITE(hyprduel_vram_1_w) AM_BASE(&hyprduel_vram_1	)	// Layer 1
-	AM_RANGE(0x440000, 0x45ffff) AM_WRITE(hyprduel_vram_2_w) AM_BASE(&hyprduel_vram_2	)	// Layer 2
-	AM_RANGE(0x470000, 0x473fff) AM_WRITE(hyprduel_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x474000, 0x474fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
+	AM_RANGE(0x400000, 0x41ffff) AM_WRITE(hyprduel_vram_0_w) AM_BASE(&hyprduel_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x420000, 0x43ffff) AM_WRITE(hyprduel_vram_1_w) AM_BASE(&hyprduel_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x440000, 0x45ffff) AM_WRITE(hyprduel_vram_2_w) AM_BASE(&hyprduel_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x470000, 0x473fff) AM_WRITE(hyprduel_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x474000, 0x474fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
 	AM_RANGE(0x475000, 0x477fff) AM_WRITE(MWA16_RAM 					)
-	AM_RANGE(0x478000, 0x4787ff) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_tiletable) AM_SIZE(&hyprduel_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x478840, 0x47884d) AM_WRITE(hyprduel_blitter_w) AM_BASE(&hyprduel_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0x478860, 0x47886b) AM_WRITE(hyprduel_window_w) AM_BASE(&hyprduel_window	)	// Tilemap Window
-	AM_RANGE(0x478870, 0x47887b) AM_WRITE(hypr_scrollreg_w				)	// Scroll Regs
-	AM_RANGE(0x47887c, 0x47887d) AM_WRITE(hypr_scrollreg_init_w			)	// scroll regs all sets
+	AM_RANGE(0x478000, 0x4787ff) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_tiletable) AM_SIZE(&hyprduel_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x478840, 0x47884d) AM_WRITE(hyprduel_blitter_w) AM_BASE(&hyprduel_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0x478860, 0x47886b) AM_WRITE(hyprduel_window_w) AM_BASE(&hyprduel_window	)	/* Tilemap Window */
+	AM_RANGE(0x478870, 0x47887b) AM_WRITE(hypr_scrollreg_w				)	/* Scroll Regs */
+	AM_RANGE(0x47887c, 0x47887d) AM_WRITE(hypr_scrollreg_init_w			)	/* scroll regs all sets */
 	AM_RANGE(0x478880, 0x478881) AM_WRITE(MWA16_NOP						)
 	AM_RANGE(0x478890, 0x478891) AM_WRITE(MWA16_NOP						)
 	AM_RANGE(0x4788a0, 0x4788a1) AM_WRITE(MWA16_NOP						)
-	AM_RANGE(0x4788a2, 0x4788a3) AM_WRITE(hyprduel_irq_cause_w			)	// IRQ Acknowledge
-	AM_RANGE(0x4788a4, 0x4788a5) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x4788aa, 0x4788ab) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_rombank		)	// Rom Bank
-	AM_RANGE(0x4788ac, 0x4788ad) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_screenctrl	)	// Screen Control
-	AM_RANGE(0x479700, 0x479713) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_videoregs	)	// Video Registers
+	AM_RANGE(0x4788a2, 0x4788a3) AM_WRITE(hyprduel_irq_cause_w			)	/* IRQ Acknowledge */
+	AM_RANGE(0x4788a4, 0x4788a5) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x4788aa, 0x4788ab) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_rombank		)	/* Rom Bank */
+	AM_RANGE(0x4788ac, 0x4788ad) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x479700, 0x479713) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_videoregs	)	/* Video Registers */
 	AM_RANGE(0x800000, 0x800001) AM_WRITE(hypr_subcpu_control_w			)
 	AM_RANGE(0xc00000, 0xc07fff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sharedram1	)
 	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(MWA16_NOP						)
@@ -532,13 +515,13 @@ static ADDRESS_MAP_START( hyprduel_readmem2, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( hyprduel_writemem2, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x003fff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sub_sharedram1_2	)	// shadow ($c00000 - $c03fff : vector, write ok)
-	AM_RANGE(0x004000, 0x007fff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sub_sharedram2_2	)	// shadow ($fe4000 - $fe7fff : read only)
+	AM_RANGE(0x000000, 0x003fff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sub_sharedram1_2	)	/* shadow ($c00000 - $c03fff : vector, write ok) */
+	AM_RANGE(0x004000, 0x007fff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sub_sharedram2_2	)	/* shadow ($fe4000 - $fe7fff : read only) */
 	AM_RANGE(0x400000, 0x400001) AM_WRITE(YM2151_register_port_0_lsb_w	)
 	AM_RANGE(0x400002, 0x400003) AM_WRITE(YM2151_data_port_0_lsb_w		)
 	AM_RANGE(0x400004, 0x400005) AM_WRITE(OKIM6295_data_0_lsb_w			)
 	AM_RANGE(0x800000, 0x800001) AM_WRITE(MWA16_NOP						)
-	AM_RANGE(0xc00000, 0xc07fff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sub_sharedram1_1	)	// (sound driver)
+	AM_RANGE(0xc00000, 0xc07fff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sub_sharedram1_1	)	/* (sound driver) */
 	AM_RANGE(0xfe0000, 0xffffff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sub_sharedram2_1	)
 ADDRESS_MAP_END
 
@@ -546,46 +529,46 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( magerror_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
-	AM_RANGE(0x800000, 0x81ffff) AM_READ(MRA16_RAM				)	// Layer 0
-	AM_RANGE(0x820000, 0x83ffff) AM_READ(MRA16_RAM				)	// Layer 1
-	AM_RANGE(0x840000, 0x85ffff) AM_READ(MRA16_RAM				)	// Layer 2
-	AM_RANGE(0x860000, 0x86ffff) AM_READ(hyprduel_bankedrom_r	)	// Banked ROM
-	AM_RANGE(0x870000, 0x873fff) AM_READ(MRA16_RAM				)	// Palette
-	AM_RANGE(0x874000, 0x874fff) AM_READ(MRA16_RAM				)	// Sprites
-	AM_RANGE(0x875000, 0x877fff) AM_READ(MRA16_RAM				)	// (only used memory test)
-	AM_RANGE(0x878000, 0x8787ff) AM_READ(MRA16_RAM				)	// Tiles Set
-	AM_RANGE(0x8788a2, 0x8788a3) AM_READ(hyprduel_irq_cause_r	)	// IRQ Cause
-	AM_RANGE(0xc00000, 0xc1ffff) AM_READ(MRA16_RAM				)	// (sound driver controls) ?
-	AM_RANGE(0xe00000, 0xe00001) AM_READ(input_port_0_word_r	)	// Inputs
-	AM_RANGE(0xe00002, 0xe00003) AM_READ(input_port_1_word_r	)	//
-	AM_RANGE(0xe00004, 0xe00005) AM_READ(input_port_2_word_r	)	//
-	AM_RANGE(0xe00006, 0xe00007) AM_READ(input_port_3_word_r	)	//
+	AM_RANGE(0x800000, 0x81ffff) AM_READ(MRA16_RAM				)	/* Layer 0 */
+	AM_RANGE(0x820000, 0x83ffff) AM_READ(MRA16_RAM				)	/* Layer 1 */
+	AM_RANGE(0x840000, 0x85ffff) AM_READ(MRA16_RAM				)	/* Layer 2 */
+	AM_RANGE(0x860000, 0x86ffff) AM_READ(hyprduel_bankedrom_r	)	/* Banked ROM */
+	AM_RANGE(0x870000, 0x873fff) AM_READ(MRA16_RAM				)	/* Palette */
+	AM_RANGE(0x874000, 0x874fff) AM_READ(MRA16_RAM				)	/* Sprites */
+	AM_RANGE(0x875000, 0x877fff) AM_READ(MRA16_RAM				)	/* (only used memory test) */
+	AM_RANGE(0x878000, 0x8787ff) AM_READ(MRA16_RAM				)	/* Tiles Set */
+	AM_RANGE(0x8788a2, 0x8788a3) AM_READ(hyprduel_irq_cause_r	)	/* IRQ Cause */
+	AM_RANGE(0xc00000, 0xc1ffff) AM_READ(MRA16_RAM				)	/* (sound driver controls) ? */
+	AM_RANGE(0xe00000, 0xe00001) AM_READ(input_port_0_word_r	)	/* Inputs */
+	AM_RANGE(0xe00002, 0xe00003) AM_READ(input_port_1_word_r	)
+	AM_RANGE(0xe00004, 0xe00005) AM_READ(input_port_2_word_r	)
+	AM_RANGE(0xe00006, 0xe00007) AM_READ(input_port_3_word_r	)
 	AM_RANGE(0xfe0000, 0xffffff) AM_READ(MRA16_RAM				)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( magerror_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM 					)
-	AM_RANGE(0x800000, 0x81ffff) AM_WRITE(hyprduel_vram_0_w) AM_BASE(&hyprduel_vram_0	)	// Layer 0
-	AM_RANGE(0x820000, 0x83ffff) AM_WRITE(hyprduel_vram_1_w) AM_BASE(&hyprduel_vram_1	)	// Layer 1
-	AM_RANGE(0x840000, 0x85ffff) AM_WRITE(hyprduel_vram_2_w) AM_BASE(&hyprduel_vram_2	)	// Layer 2
-	AM_RANGE(0x870000, 0x873fff) AM_WRITE(hyprduel_paletteram_w) AM_BASE(&paletteram16	)	// Palette
-	AM_RANGE(0x874000, 0x874fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
+	AM_RANGE(0x800000, 0x81ffff) AM_WRITE(hyprduel_vram_0_w) AM_BASE(&hyprduel_vram_0	)	/* Layer 0 */
+	AM_RANGE(0x820000, 0x83ffff) AM_WRITE(hyprduel_vram_1_w) AM_BASE(&hyprduel_vram_1	)	/* Layer 1 */
+	AM_RANGE(0x840000, 0x85ffff) AM_WRITE(hyprduel_vram_2_w) AM_BASE(&hyprduel_vram_2	)	/* Layer 2 */
+	AM_RANGE(0x870000, 0x873fff) AM_WRITE(hyprduel_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
+	AM_RANGE(0x874000, 0x874fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
 	AM_RANGE(0x875000, 0x877fff) AM_WRITE(MWA16_RAM 					)
-	AM_RANGE(0x878000, 0x8787ff) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_tiletable) AM_SIZE(&hyprduel_tiletable_size	)	// Tiles Set
-	AM_RANGE(0x878840, 0x87884d) AM_WRITE(hyprduel_blitter_w) AM_BASE(&hyprduel_blitter_regs	)	// Tiles Blitter
-	AM_RANGE(0x878860, 0x87886b) AM_WRITE(hyprduel_window_w) AM_BASE(&hyprduel_window	)	// Tilemap Window
-	AM_RANGE(0x878870, 0x87887b) AM_WRITE(hypr_scrollreg_w				)	// Scroll Regs
-	AM_RANGE(0x87887c, 0x87887d) AM_WRITE(hypr_scrollreg_init_w			)	// scroll regs all sets
+	AM_RANGE(0x878000, 0x8787ff) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_tiletable) AM_SIZE(&hyprduel_tiletable_size	)	/* Tiles Set */
+	AM_RANGE(0x878840, 0x87884d) AM_WRITE(hyprduel_blitter_w) AM_BASE(&hyprduel_blitter_regs	)	/* Tiles Blitter */
+	AM_RANGE(0x878860, 0x87886b) AM_WRITE(hyprduel_window_w) AM_BASE(&hyprduel_window	)	/* Tilemap Window */
+	AM_RANGE(0x878870, 0x87887b) AM_WRITE(hypr_scrollreg_w				)	/* Scroll Regs */
+	AM_RANGE(0x87887c, 0x87887d) AM_WRITE(hypr_scrollreg_init_w			)	/* scroll regs all sets */
 	AM_RANGE(0x878880, 0x878881) AM_WRITE(MWA16_NOP						)
 	AM_RANGE(0x878890, 0x878891) AM_WRITE(MWA16_NOP						)
 	AM_RANGE(0x8788a0, 0x8788a1) AM_WRITE(MWA16_NOP						)
-	AM_RANGE(0x8788a2, 0x8788a3) AM_WRITE(hyprduel_irq_cause_w			)	// IRQ Acknowledge
-	AM_RANGE(0x8788a4, 0x8788a5) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_irq_enable	)	// IRQ Enable
-	AM_RANGE(0x8788aa, 0x8788ab) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_rombank		)	// Rom Bank
-	AM_RANGE(0x8788ac, 0x8788ad) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_screenctrl	)	// Screen Control
-	AM_RANGE(0x879700, 0x879713) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_videoregs	)	// Video Registers
+	AM_RANGE(0x8788a2, 0x8788a3) AM_WRITE(hyprduel_irq_cause_w			)	/* IRQ Acknowledge */
+	AM_RANGE(0x8788a4, 0x8788a5) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_irq_enable	)	/* IRQ Enable */
+	AM_RANGE(0x8788aa, 0x8788ab) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_rombank		)	/* Rom Bank */
+	AM_RANGE(0x8788ac, 0x8788ad) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_screenctrl	)	/* Screen Control */
+	AM_RANGE(0x879700, 0x879713) AM_WRITE(MWA16_RAM) AM_BASE(&hyprduel_videoregs	)	/* Video Registers */
 	AM_RANGE(0x400000, 0x400001) AM_WRITE(magerror_subcpu_control_w			)
-	AM_RANGE(0xc00000, 0xc1ffff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sharedram1	) //?
+	AM_RANGE(0xc00000, 0xc1ffff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sharedram1	) /* ? */
 	AM_RANGE(0xe00000, 0xe00001) AM_WRITE(MWA16_NOP						)
 	AM_RANGE(0xfe0000, 0xffffff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sharedram2	)
 ADDRESS_MAP_END
@@ -593,26 +576,22 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( magerror_readmem2, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x003fff) AM_READ(MRA16_RAM						)
 	AM_RANGE(0x004000, 0x007fff) AM_READ(MRA16_RAM						)
-//  AM_RANGE(0x400002, 0x400003) AM_READ(YM2151_status_port_0_lsb_r )
+/* AM_RANGE(0x400002, 0x400003) AM_READ(YM2151_status_port_0_lsb_r ) */
 	AM_RANGE(0x800004, 0x800005) AM_READ(OKIM6295_status_0_lsb_r		)
 	AM_RANGE(0xc00000, 0xc1ffff) AM_READ(MRA16_RAM						)
 	AM_RANGE(0xfe0000, 0xffffff) AM_READ(MRA16_RAM						)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( magerror_writemem2, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x003fff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sub_sharedram1_2	)	// shadow ($c00000 - $c03fff : vector, write ok)
-	AM_RANGE(0x004000, 0x007fff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sub_sharedram2_2	)	// shadow ($fe4000 - $fe7fff : read only)
+	AM_RANGE(0x000000, 0x003fff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sub_sharedram1_2	)	/* shadow ($c00000 - $c03fff : vector, write ok) */
+	AM_RANGE(0x004000, 0x007fff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sub_sharedram2_2	)	/* shadow ($fe4000 - $fe7fff : read only) */
 	AM_RANGE(0x800000, 0x800001) AM_WRITE(YM2413_register_port_0_lsb_w  )
 	AM_RANGE(0x800002, 0x800003) AM_WRITE(YM2413_data_port_0_lsb_w      )
 	AM_RANGE(0x800004, 0x800005) AM_WRITE(OKIM6295_data_0_lsb_w			)
-	AM_RANGE(0xc00000, 0xc1ffff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sub_sharedram1_1	)	// (sound driver)
+	AM_RANGE(0xc00000, 0xc1ffff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sub_sharedram1_1	)	/* (sound driver) */
 	AM_RANGE(0xfe0000, 0xffffff) AM_WRITE(MWA16_RAM) AM_BASE(&hypr_sub_sharedram2_1	)
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                Input Ports
-***************************************************************************/
 
 #define JOY_LSB(_n_, _b1_, _b2_, _b3_, _b4_) \
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP    ) PORT_PLAYER(_n_) \
@@ -698,10 +677,6 @@ INPUT_PORTS_START( hyprduel )
 	PORT_BIT(  0xffc0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/***************************************************************************
-                            Graphics Layouts
-***************************************************************************/
-
 /* 8x8x4 tiles */
 static const gfx_layout layout_8x8x4 =
 {
@@ -728,14 +703,10 @@ static const gfx_layout layout_8x8x8h =
 
 static const gfx_decode gfxdecodeinfo_14220[] =
 {
-	{ REGION_GFX1, 0, &layout_8x8x4,    0x0, 0x200 }, // [0] 4 Bit Tiles
-	{ REGION_GFX1, 0, &layout_8x8x8h,   0x0,  0x20 }, // [1] 8 Bit Tiles
+	{ REGION_GFX1, 0, &layout_8x8x4,    0x0, 0x200 }, /* [0] 4 Bit Tiles */
+	{ REGION_GFX1, 0, &layout_8x8x8h,   0x0,  0x20 }, /* [1] 8 Bit Tiles */
 	{ -1 }
 };
-
-/***************************************************************************
-                            Sound Communication
-***************************************************************************/
 
 static void sound_irq(int state)
 {
@@ -746,10 +717,6 @@ static struct YM2151interface ym2151_interface =
 {
 	sound_irq
 };
-
-/***************************************************************************
-                                Machine Drivers
-***************************************************************************/
 
 static MACHINE_DRIVER_START( hyprduel )
 
@@ -830,21 +797,17 @@ static MACHINE_DRIVER_START( magerror )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.57)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-                                ROMs Loading
-***************************************************************************/
-
 static DRIVER_INIT( hyprduel )
 {
 	int i;
 	UINT8 *ROM = memory_region(REGION_GFX1);
 
 	/*
-      Tiles can be either 4-bit or 8-bit, and both depths can be used at the same
-      time. The transparent pen is the last one, that is 15 or 255. To make
-      tilemap.c handle that, we invert gfx data so the transparent pen becomes 0
-      for both tile depths.
-    */
+	 * Tiles can be either 4-bit or 8-bit, and both depths can be used at the same
+	 * time. The transparent pen is the last one, that is 15 or 255. To make
+	 * tilemap.c handle that, we invert gfx data so the transparent pen becomes 0
+	 * for both tile depths.
+	 */
 	for (i = 0;i < memory_region_length(REGION_GFX1);i++)
 		ROM[i] ^= 0xff;
 

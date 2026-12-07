@@ -1,147 +1,136 @@
 // license:BSD-3-Clause
 // copyright-holders:Steve Ellenoff,Jarek Parchanski
 /*
-    Great Swordsman (Taito) 1984
-    Joshi Volleyball (Taito) 1983
-
-TODO:
-
--joshi vollyball
-   -The incomplete graphic
-   -The implementation of DAC sound ?
-   -MCU code DUMP and emulation
-   -The true interrupt circuit of SUB CPU
-   -unknown ROM (BANK ROM of sub-cpu ? )
-
-Credits:
-- Steve Ellenoff: Original emulation and Mame driver
-- Jarek Parchanski: Dip Switch Fixes, Color improvements, ADPCM Interface code
-- Tatsuyuki Satoh: sound improvements, NEC 8741 emulation,adpcm improvements,
-            josvollyvall 8741 emulation
-- Charlie Miltenberger: sprite colors improvements & precious hardware
-            information and screenshots
-
-Trick:
-If you want fight with ODILION swordsman patch program for 1st CPU
-at these addresses, otherwise you won't never fight with him.
-
-        ROM[0x2256] = 0
-        ROM[0x2257] = 0
-        ROM[0x2258] = 0
-        ROM[0x2259] = 0
-        ROM[0x225A] = 0
-
-
-There are 3 Z80s and two AY-3-8910s..
-
-Prelim memory map (last updated 6/15/98)
-*****************************************
-GS1     z80 Main Code   (8K)    0000-1FFF
-Gs2     z80 Game Data   (8K)    2000-3FFF
-Gs3     z80 Game Data   (8K)    4000-5FFF
-Gs4     z80 Game Data   (8K)    6000-7FFF
-Gs5     z80 Game Data   (4K)    8000-8FFF
-Gs6     Sprites         (8K)
-Gs7     Sprites         (8K)
-Gs8     Sprites         (8K)
-Gs10    Tiles           (8K)
-Gs11    Tiles           (8K)
-Gs12    3rd z80 CPU &   (8K)
-        ADPCM Samples?
-Gs13    ADPCM Samples?  (8K)
-Gs14    ADPCM Samples?  (8K)
-Gs15    2nd z80 CPU     (8K)    0000-1FFF
-Gs16    2nd z80 Data    (8K)    2000-3FFF
-*****************************************
-
-**********
-*Main Z80*
-**********
-
-    9000 - 9fff Work Ram
-        982e - 982e Free play
-        98e0 - 98e0 Coin Input
-        98e1 - 98e1 Player 1 Controls
-        98e2 - 98e2 Player 2 Controls
-        9c00 - 9c30 (Hi score - Scores)
-        9c78 - 9cd8 (Hi score - Names)
-        9e00 - 9e7f Sprites in working ram!
-        9e80 - 9eff Sprite X & Y in working ram!
-
-    a000 - afff Sprite RAM & Video Attributes
-        a000 - a37F ???
-        a380 - a77F Sprite Tile #s
-        a780 - a7FF Sprite Y & X positions
-        a980 - a980 Background Tile Bank Select
-        ab00 - ab00 Background Tile Y-Scroll register
-        ab80 - abff Sprite Attributes(X & Y Flip)
-
-    b000 - b7ff Screen RAM
-    b800 - ffff not used?!
-
-PORTS:
-7e 8741-#0 data port
-7f 8741-#1 command / status port
-
-*************
-*2nd Z80 CPU*
-*************
-0000 - 3FFF ROM CODE
-4000 - 43FF WORK RAM
-
-write
-6000 adpcm sound command for 3rd CPU
-
-PORTS:
-00 8741-#2 data port
-01 8741-#2 command / status port
-20 8741-#3 data port
-21 8741-#3 command / status port
-40 8741-#1 data port
-41 8741-#1 command / status port
-
-read:
-60 fake port #0 ?
-61 ay8910-#0 read port
-data / ay8910-#0 read
-80 fake port #1 ?
-81 ay8910-#1 read port
-
-write:
-60 ay8910-#0 controll port
-61 ay8910-#0 data port
-80 ay8910-#1 controll port
-81 ay8910-#1 data port
-   ay8910-A  : NMI controll ?
-a0 unknown
-e0 unknown (watch dog?)
-
-*************
-*3rd Z80 CPU*
-*************
-0000-5fff ROM
-
-read:
-a000 adpcm sound command
-
-write:
-6000 MSM5205 reset and data
-
-*************
-I8741 communication data
-
-reg: 0->1 (main->2nd) /     : (1->0) 2nd->main :
- 0 : DSW.2 (port)           : DSW.1(port)
- 1 : DSW.1                  : DSW.2
- 2 : IN0 / sound error code :
- 3 : IN1 / ?                :
- 4 : IN2                    :
- 4 : IN3                    :
- 5 :                        :
- 6 :                        : DSW0?
- 7 :                        : ?
-
-******************************************/
+ *     Great Swordsman (Taito) 1984
+ *     Joshi Volleyball (Taito) 1983
+ *
+ * TODO:
+ *
+ * -joshi vollyball
+ *    -The incomplete graphic
+ *    -The implementation of DAC sound ?
+ *    -MCU code DUMP and emulation
+ *    -The true interrupt circuit of SUB CPU
+ *    -unknown ROM (BANK ROM of sub-cpu ? )
+ *
+ * Credits:
+ * - Steve Ellenoff: Original emulation and Mame driver
+ * - Jarek Parchanski: Dip Switch Fixes, Color improvements, ADPCM Interface code
+ * - Tatsuyuki Satoh: sound improvements, NEC 8741 emulation,adpcm improvements,
+ *             josvollyvall 8741 emulation
+ * - Charlie Miltenberger: sprite colors improvements & precious hardware
+ *             information and screenshots
+ *
+ * Trick:
+ * If you want fight with ODILION swordsman patch program for 1st CPU
+ * at these addresses, otherwise you won't never fight with him.
+ *
+ *         ROM[0x2256] = 0
+ *         ROM[0x2257] = 0
+ *         ROM[0x2258] = 0
+ *         ROM[0x2259] = 0
+ *         ROM[0x225A] = 0
+ *
+ * There are 3 Z80s and two AY-3-8910s..
+ *
+ * Prelim memory map (last updated 6/15/98)
+ * GS1     z80 Main Code   (8K)    0000-1FFF
+ * Gs2     z80 Game Data   (8K)    2000-3FFF
+ * Gs3     z80 Game Data   (8K)    4000-5FFF
+ * Gs4     z80 Game Data   (8K)    6000-7FFF
+ * Gs5     z80 Game Data   (4K)    8000-8FFF
+ * Gs6     Sprites         (8K)
+ * Gs7     Sprites         (8K)
+ * Gs8     Sprites         (8K)
+ * Gs10    Tiles           (8K)
+ * Gs11    Tiles           (8K)
+ * Gs12    3rd z80 CPU &   (8K)
+ *         ADPCM Samples?
+ * Gs13    ADPCM Samples?  (8K)
+ * Gs14    ADPCM Samples?  (8K)
+ * Gs15    2nd z80 CPU     (8K)    0000-1FFF
+ * Gs16    2nd z80 Data    (8K)    2000-3FFF
+ *
+ * *Main Z80*
+ *
+ *     9000 - 9fff Work Ram
+ *         982e - 982e Free play
+ *         98e0 - 98e0 Coin Input
+ *         98e1 - 98e1 Player 1 Controls
+ *         98e2 - 98e2 Player 2 Controls
+ *         9c00 - 9c30 (Hi score - Scores)
+ *         9c78 - 9cd8 (Hi score - Names)
+ *         9e00 - 9e7f Sprites in working ram!
+ *         9e80 - 9eff Sprite X & Y in working ram!
+ *
+ *     a000 - afff Sprite RAM & Video Attributes
+ *         a000 - a37F ???
+ *         a380 - a77F Sprite Tile #s
+ *         a780 - a7FF Sprite Y & X positions
+ *         a980 - a980 Background Tile Bank Select
+ *         ab00 - ab00 Background Tile Y-Scroll register
+ *         ab80 - abff Sprite Attributes(X & Y Flip)
+ *
+ *     b000 - b7ff Screen RAM
+ *     b800 - ffff not used?!
+ *
+ * PORTS:
+ * 7e 8741-#0 data port
+ * 7f 8741-#1 command / status port
+ *
+ * *2nd Z80 CPU*
+ * 0000 - 3FFF ROM CODE
+ * 4000 - 43FF WORK RAM
+ *
+ * write
+ * 6000 adpcm sound command for 3rd CPU
+ *
+ * PORTS:
+ * 00 8741-#2 data port
+ * 01 8741-#2 command / status port
+ * 20 8741-#3 data port
+ * 21 8741-#3 command / status port
+ * 40 8741-#1 data port
+ * 41 8741-#1 command / status port
+ *
+ * read:
+ * 60 fake port #0 ?
+ * 61 ay8910-#0 read port
+ * data / ay8910-#0 read
+ * 80 fake port #1 ?
+ * 81 ay8910-#1 read port
+ *
+ * write:
+ * 60 ay8910-#0 controll port
+ * 61 ay8910-#0 data port
+ * 80 ay8910-#1 controll port
+ * 81 ay8910-#1 data port
+ *    ay8910-A  : NMI controll ?
+ * a0 unknown
+ * e0 unknown (watch dog?)
+ *
+ * *3rd Z80 CPU*
+ * 0000-5fff ROM
+ *
+ * read:
+ * a000 adpcm sound command
+ *
+ * write:
+ * 6000 MSM5205 reset and data
+ *
+ * I8741 communication data
+ *
+ * reg: 0->1 (main->2nd) /     : (1->0) 2nd->main :
+ *  0 : DSW.2 (port)           : DSW.1(port)
+ *  1 : DSW.1                  : DSW.2
+ *  2 : IN0 / sound error code :
+ *  3 : IN1 / ?                :
+ *  4 : IN2                    :
+ *  4 : IN3                    :
+ *  5 :                        :
+ *  6 :                        : DSW0?
+ *  7 :                        : ?
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -178,8 +167,10 @@ static int gsword_protect_hack;
 #include "cpu/z80/z80.h"
 
 /* CPU 2 memory hack */
-/* (402E) timeout upcount must be under 0AH                         */
-/* (4004,4005) clear down counter , if (4004,4005)==0 then (402E)=0 */
+/* (402E) timeout upcount must be under 0AH */
+/**
+ * (4004,4005) clear down counter , if (4004,4005)==0 then (402E)=0
+ */
 static READ8_HANDLER( gsword_hack_r )
 {
 	UINT8 data = gsword_cpu2_ram[offset + 4];
@@ -207,8 +198,6 @@ static READ8_HANDLER( gsword_8741_2_r )
 		return readinputport(1);
 	case 0x04: /* Player 2 Controller */
 		return readinputport(3);
-//  default:
-//      logerror("8741-2 unknown read %d PC=%04x\n",offset,activecpu_get_pc());
 	}
 	/* unknown */
 	return 0;
@@ -353,7 +342,6 @@ static ADDRESS_MAP_START( josvolly_cpu1_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x7e, 0x7f) AM_WRITE(josvolly_8741_0_w)  AM_READ(josvolly_8741_0_r)
 ADDRESS_MAP_END
 
-//
 static ADDRESS_MAP_START( cpu2_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_ROM
 	AM_RANGE(0x4000, 0x43ff) AM_RAM AM_BASE(&gsword_cpu2_ram)
@@ -369,13 +357,11 @@ static ADDRESS_MAP_START( cpu2_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x61, 0x61) AM_WRITE(AY8910_write_port_0_w)          AM_READ(AY8910_read_port_0_r)
 	AM_RANGE(0x80, 0x80) AM_WRITE(gsword_AY8910_control_port_1_w) AM_READ(gsword_fake_1_r)
 	AM_RANGE(0x81, 0x81) AM_WRITE(AY8910_write_port_1_w)          AM_READ(AY8910_read_port_1_r)
-//
 	AM_RANGE(0xe0, 0xe0) AM_READ(MRA8_NOP) /* ?? */
 	AM_RANGE(0xa0, 0xa0) AM_WRITE(MWA8_NOP) /* ?? */
 	AM_RANGE(0xe0, 0xe0) AM_WRITE(MWA8_NOP) /* watch dog ?*/
 ADDRESS_MAP_END
 
-//
 
 static ADDRESS_MAP_START( cpu3_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
@@ -389,11 +375,11 @@ static ADDRESS_MAP_START( josvolly_cpu2_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4000, 0x43ff) AM_RAM AM_BASE(&gsword_cpu2_ram)
 
 	/* 8000 to 8003 looks MCU */
-	AM_RANGE(0x8000, 0x8000) AM_READ(input_port_1_r) // 1PL
-	AM_RANGE(0x8001, 0x8001) AM_READ(input_port_2_r) // 2PL / ACK
-	AM_RANGE(0x8002, 0x8002) AM_READ(input_port_0_r) // START
+	AM_RANGE(0x8000, 0x8000) AM_READ(input_port_1_r) /* 1PL */
+	AM_RANGE(0x8001, 0x8001) AM_READ(input_port_2_r) /* 2PL / ACK */
+	AM_RANGE(0x8002, 0x8002) AM_READ(input_port_0_r) /* START */
 
-//  AM_RANGE(0x6000, 0x6000) AM_WRITE(adpcm_soundcommand_w)
+/* AM_RANGE(0x6000, 0x6000) AM_WRITE(adpcm_soundcommand_w) */
 	AM_RANGE(0xA000, 0xA001) AM_WRITE(josvolly_8741_1_w) AM_READ(josvolly_8741_1_r)
 ADDRESS_MAP_END
 
@@ -405,7 +391,7 @@ static ADDRESS_MAP_START( josvolly_cpu2_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x41, 0x41) AM_WRITE(AY8910_write_port_1_w)          AM_READ(AY8910_read_port_1_r)
 
 	AM_RANGE(0x81, 0x81) AM_WRITE(josvolly_nmi_enable_w)
-	AM_RANGE(0xC1, 0xC1) AM_NOP // irq clear
+	AM_RANGE(0xC1, 0xC1) AM_NOP /* irq clear */
 
 ADDRESS_MAP_END
 
@@ -456,9 +442,9 @@ INPUT_PORTS_START( gsword )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(1)
 
 	PORT_START	/* DSW0 */
-	/* NOTE: Switches 0 & 1, 6,7,8 not used      */
-	/*   Coins configurations were handled   */
-	/*   via external hardware & not via program */
+	/* NOTE: Switches 0 & 1, 6,7,8 not used */
+	/* Coins configurations were handled */
+	/* via external hardware & not via program */
 	PORT_DIPNAME( 0x1c, 0x00, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0x1c, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0x18, DEF_STR( 4C_1C ) )
@@ -510,7 +496,7 @@ INPUT_PORTS_START( gsword )
 	PORT_DIPSETTING(    0x00, "Fencing" )
 	PORT_DIPSETTING(    0x10, "Kendo" )
 	PORT_DIPSETTING(    0x20, "Roman" )
-//  PORT_DIPSETTING(    0x30, "Kendo" )
+/* PORT_DIPSETTING(    0x30, "Kendo" ) */
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
@@ -569,12 +555,14 @@ INPUT_PORTS_START( josvolly )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 
 	PORT_START      /* DSW2 */
-//  PORT_DIPNAME( 0x01, 0x00, "DSW2-0" )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x01, DEF_STR( On ) )
-//  PORT_DIPNAME( 0x02, 0x00, "DSW2-1($9831)" )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( On ) )
+/*
+ * PORT_DIPNAME( 0x01, 0x00, "DSW2-0" )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( On ) )
+ * PORT_DIPNAME( 0x02, 0x00, "DSW2-1($9831)" )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( On ) )
+ */
 	PORT_DIPNAME( 0x0C, 0x0C, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 4C_1C ) )
@@ -585,8 +573,10 @@ INPUT_PORTS_START( josvolly )
 	PORT_DIPSETTING(    0x10, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_5C ) )
-//  PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN )
-//  PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
+/*
+ * PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN )
+ * PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
+ */
 INPUT_PORTS_END
 
 static const gfx_layout gsword_text =
@@ -721,7 +711,7 @@ static MACHINE_DRIVER_START( josvolly )
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(josvolly_cpu2_map,0)
 	MDRV_CPU_IO_MAP(josvolly_cpu2_io_map,0)
-//  MDRV_CPU_VBLANK_INT(gsword_snd_interrupt,1)
+/* MDRV_CPU_VBLANK_INT(gsword_snd_interrupt,1) */
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
 	MDRV_FRAMES_PER_SECOND(60)
@@ -753,13 +743,7 @@ static MACHINE_DRIVER_START( josvolly )
 
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-// ac10-* ROM labels were written using a typewriter. The board is a Taito original however.
+/* ac10-* ROM labels were written using a typewriter. The board is a Taito original however. */
 ROM_START( gsword )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64K for main CPU */
 	ROM_LOAD( "ac10-01.2c",   0x0000, 0x2000, CRC(511b9389) SHA1(d24a083e812663522a06138dcc3aa60e48d27434) )
@@ -871,7 +855,7 @@ ROM_START( josvolly )
 	ROM_REGION( 0x4000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "aa0-10.9n",    0x0000, 0x2000, CRC(207c4f42) SHA1(4cf2922d55cfc9e68cc07c3252ea3b5619b8aca5) )	/* tiles */
 	ROM_LOAD( "aa1-11.9p",    0x2000, 0x1000, CRC(c130464a) SHA1(9d23577b8aaaffeefff3d8f93668d1b2bd0ba3d9) )
-    ROM_RELOAD(               0x3000, 0x1000 ) // title screen data is actually read from here
+    ROM_RELOAD(               0x3000, 0x1000 ) /* title screen data is actually read from here */
 
 	ROM_REGION( 0x2000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD( "aa0-6.9e",     0x0000, 0x2000, CRC(c2c2401a) SHA1(ef987d53d9e502277086f39b455174d3539572e6) )	/* sprites */

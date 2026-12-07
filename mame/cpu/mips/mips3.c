@@ -1,45 +1,42 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Andrea Mazzoleni
-/***************************************************************************
-
-    mips3.c
-    Core implementation for the portable MIPS III/IV emulator.
-    Written by Aaron Giles
-
-    Still not implemented:
-       * DMULT needs to be fixed properly
-
-***************************************************************************/
+/*
+ * Core implementation for the portable MIPS III/IV emulator.
+ * Written by Aaron Giles
+ *
+ * Still not implemented:
+ *    * DMULT needs to be fixed properly
+ */
 
 /*
-    Differences from MAME:
-
-    VR5500 uses the shared MIPS III/IV interpreter and the sljit recompiler.
-    Extended multiply and rotate encodings leave compiled blocks and execute
-    in the interpreter. Explicit data-cache lines and large TLB pages are
-    enabled for this CPU variant.
-
-    Indexed COP1X stores use the FS field for the source register, matching
-    the MAME recompiler.
-
-    The MIPS III/IV code is translated by mips3jit.c, built on sljit, in
-    place of the MAME UML recompiler (mips3drc.cpp), when a driver enables
-    it with mips3_set_jit(). The recompiler checks the COP1 usability and
-    the FR mode at run time, so changing them doesn't flush its cache.
-
-    The fast RAM regions (mips3_add_fastram) are read and written directly
-    by the interpreter too, with optional read wait states.
-
-    The idle loop hotspots of the MAME 0.287 drivers (mips3_add_hotspot) add
-    the same extra cycles in the interpreter and in the recompiler. The
-    loops that poll the Cause register for an interrupt skip the whole
-    passes that still fit in the timeslice, with the same registers and
-    cycles (mips3_set_cause_poll_skip).
-
-    The Compare timer is rescheduled only when Count, Compare or the CPU
-    clock change, instead of at every timeslice, and also when it's more
-    than 100 ms away.
-*/
+ * Differences from MAME:
+ *
+ * VR5500 uses the shared MIPS III/IV interpreter and the sljit recompiler.
+ * Extended multiply and rotate encodings leave compiled blocks and execute
+ * in the interpreter. Explicit data-cache lines and large TLB pages are
+ * enabled for this CPU variant.
+ *
+ * Indexed COP1X stores use the FS field for the source register, matching
+ * the MAME recompiler.
+ *
+ * The MIPS III/IV code is translated by mips3jit.c, built on sljit, in
+ * place of the MAME UML recompiler (mips3drc.cpp), when a driver enables
+ * it with mips3_set_jit(). The recompiler checks the COP1 usability and
+ * the FR mode at run time, so changing them doesn't flush its cache.
+ *
+ * The fast RAM regions (mips3_add_fastram) are read and written directly
+ * by the interpreter too, with optional read wait states.
+ *
+ * The idle loop hotspots of the MAME 0.287 drivers (mips3_add_hotspot) add
+ * the same extra cycles in the interpreter and in the recompiler. The
+ * loops that poll the Cause register for an interrupt skip the whole
+ * passes that still fit in the timeslice, with the same registers and
+ * cycles (mips3_set_cause_poll_skip).
+ *
+ * The Compare timer is rescheduled only when Count, Compare or the CPU
+ * clock change, instead of at every timeslice, and also when it's more
+ * than 100 ms away.
+ */
 
 #include <math.h>
 #include <stddef.h>
@@ -55,10 +52,6 @@ typedef UINT32 data32_t;
 #define ENABLE_OVERFLOWS	0
 #define PRINTF_TLB			0
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 /* COP0 registers */
 #define COP0_Index			0
@@ -134,10 +127,6 @@ typedef UINT32 data32_t;
 
 
 
-/***************************************************************************
-    HELPER MACROS
-***************************************************************************/
-
 #define RSREG		((op >> 21) & 31)
 #define RTREG		((op >> 16) & 31)
 #define RDREG		((op >> 11) & 31)
@@ -156,11 +145,13 @@ typedef UINT32 data32_t;
 #define FSREG		((op >> 11) & 31)
 #define FDREG		((op >> 6) & 31)
 
-/* FR0 mode: a single is a half of the even 64-bit slot and a double the
-   whole slot, so an even register is the same low word in FR0 and FR1 modes.
-   NFL Blitz 2000 (nbanfl) sets SR_FR, saves f20-f28 with MFC1 and restores
-   them with MTC1 after clearing it again: a different FR0 layout corrupts
-   the caller's registers. */
+/*
+ * FR0 mode: a single is a half of the even 64-bit slot and a double the
+ * whole slot, so an even register is the same low word in FR0 and FR1 modes.
+ * NFL Blitz 2000 (nbanfl) sets SR_FR, saves f20-f28 with MFC1 and restores
+ * them with MTC1 after clearing it again: a different FR0 layout corrupts
+ * the caller's registers.
+ */
 #define FR0_SLOT(n)	(mips3.cpr[1][(n) & 0x1e])
 #define FR0_WORD(n)	(((UINT32 *)&FR0_SLOT(n))[BYTE_XOR_LE((n) & 1)])
 
@@ -221,10 +212,6 @@ typedef UINT32 data32_t;
 #define IS_FR0		(!(SR & SR_FR))
 #define IS_FR1		(SR & SR_FR)
 
-
-/***************************************************************************
-    STRUCTURES & TYPEDEFS
-***************************************************************************/
 
 /* memory access function table */
 typedef struct
@@ -307,10 +294,6 @@ typedef struct
 
 
 
-/***************************************************************************
-    PROTOTYPES
-***************************************************************************/
-
 static void recompute_tlb_table(void);
 static void update_cycle_counting(void);
 
@@ -344,17 +327,9 @@ static UINT8 fcc_shift[8] = { 23, 25, 26, 27, 28, 29, 30, 31 };
 
 
 
-/***************************************************************************
-    PUBLIC GLOBAL VARIABLES
-***************************************************************************/
-
 static int	mips3_icount;
 
 
-
-/***************************************************************************
-    PRIVATE GLOBAL VARIABLES
-***************************************************************************/
 
 static mips3_regs mips3;
 
@@ -371,10 +346,6 @@ static const memory_handlers le_memory =
 	program_write_byte_32le, program_write_word_32le, program_write_dword_32le, write_qword_32le
 };
 
-
-/***************************************************************************
-    FAST RAM SUPPORT
-***************************************************************************/
 
 struct mips3_fastram
 {
@@ -425,12 +396,12 @@ void mips3_add_poll_read(offs_t start, offs_t end)
 }
 
 /*
-	Idle loop hotspots, from the MAME 0.287 drivers (mips3drc_add_hotspot).
-	The instruction at the virtual address pc, when it is the given opcode,
-	takes the given extra cycles, so the loops that wait for an event take
-	less host time. The interpreter and the recompiler take the same
-	cycles, as the recompiler adds them to the cost of the instruction.
-*/
+ * Idle loop hotspots, from the MAME 0.287 drivers (mips3drc_add_hotspot).
+ * The instruction at the virtual address pc, when it is the given opcode,
+ * takes the given extra cycles, so the loops that wait for an event take
+ * less host time. The interpreter and the recompiler take the same
+ * cycles, as the recompiler adds them to the cost of the instruction.
+ */
 #define MIPS3_MAX_HOTSPOTS	16
 static struct { offs_t pc; UINT32 opcode; UINT32 cycles; } hotspot[MIPS3_MAX_HOTSPOTS];
 static int hotspot_count;
@@ -446,7 +417,9 @@ void mips3_add_hotspot(offs_t pc, UINT32 opcode, UINT32 cycles)
 	}
 }
 
-/* extra cycles of the instruction op at the virtual address pc */
+/**
+ * Extra cycles of the instruction op at the virtual address pc
+ */
 INLINE UINT32 hotspot_cycles(offs_t pc, UINT32 op)
 {
 	int i;
@@ -553,7 +526,9 @@ static const memory_handlers fastram_memory =
 	fastram_writebyte, fastram_writeword, fastram_writelong, fastram_writedouble
 };
 
-/* switch the memory handlers when fast RAM is in use */
+/**
+ * Switch the memory handlers when fast RAM is in use
+ */
 static void fastram_attach(void)
 {
 	if (!fastram_count || mips3.memory.readlong == fastram_readlong)
@@ -632,17 +607,9 @@ static void update_fastram_regions(UINT32 select)
 
 
 
-/***************************************************************************
-    MEMORY ACCESSORS
-***************************************************************************/
-
 #define ROPCODE(pc)		cpu_readop32(pc)
 
 
-
-/***************************************************************************
-    EXECEPTION HANDLING
-***************************************************************************/
 
 INLINE void generate_exception(int exception, int backup)
 {
@@ -681,13 +648,6 @@ INLINE void generate_exception(int exception, int backup)
 	}
 	else
 		mips3.pc += 0x180;
-
-/*
-    useful for tracking interrupts
-
-    if ((CAUSE & 0x7f) == 0)
-        logerror("Took interrupt -- Cause = %08X, PC =  %08X\n", (UINT32)CAUSE, mips3.pc);
-*/
 }
 
 
@@ -707,10 +667,6 @@ INLINE void invalid_instruction(UINT32 op)
 
 
 
-/***************************************************************************
-    IRQ HANDLING
-***************************************************************************/
-
 static void check_irqs(void)
 {
 	if ((CAUSE & SR & 0xfc00) && (SR & SR_IE) && !(SR & SR_EXL) && !(SR & SR_ERL))
@@ -728,10 +684,6 @@ static void set_irq_line(int irqline, int state)
 
 
 
-/***************************************************************************
-    CONTEXT SWITCHING
-***************************************************************************/
-
 static void mips3_get_context(void *dst)
 {
 	/* copy the context */
@@ -748,10 +700,6 @@ static void mips3_set_context(void *src)
 }
 
 
-
-/***************************************************************************
-    INITIALIZATION AND SHUTDOWN
-***************************************************************************/
 
 static void compare_int_callback(int cpu)
 {
@@ -893,8 +841,10 @@ static void mips3_reset(int bigendian, int mips4, UINT32 prid)
 	recompute_tlb_table();
 
 #ifdef MESS
-	/* MESS DMA writers are not yet registered with this recompiler, notably N64.
-	   Keep its existing interpreter default until those drivers opt in. */
+	/*
+	 * MESS DMA writers are not yet registered with this recompiler, notably N64.
+	 * Keep its existing interpreter default until those drivers opt in.
+	 */
 	mips3_set_jit(0);
 #else
 	/* initialize JIT */
@@ -981,10 +931,6 @@ static void mips3_exit(void)
 }
 
 
-
-/***************************************************************************
-    TLB HANDLING
-***************************************************************************/
 
 static void map_tlb_entries(void)
 {
@@ -1222,19 +1168,17 @@ INLINE void WDOUBLE(offs_t address, UINT64 data)
 
 
 
-/***************************************************************************
-    COP0 (SYSTEM) EXECUTION HANDLING
-***************************************************************************/
-
 static void update_cycle_counting(void)
 {
 	int cpu = cpu_getactivecpu();
 	mips3.compare_timer_clock = cycles_to_sec[cpu];
 
 	/* modify the timer to go off */
-	/* Compare keeps counting while its interrupt is masked. Firmware enables
-	   IM7 after setting up the kernel; postponing the deadline until then
-	   can turn the first tick into a full 32-bit Count wrap. */
+	/*
+	 * Compare keeps counting while its interrupt is masked. Firmware enables
+	 * IM7 after setting up the kernel; postponing the deadline until then
+	 * can turn the first tick into a full 32-bit Count wrap.
+	 */
 	if ((mips3.cpr[0][COP0_PRId] == 0x5500 && mips3.compare_active)
 		|| (mips3.cpr[0][COP0_PRId] != 0x5500 && (SR & 0x8000) && mips3.cpr[0][COP0_Compare] != 0xffffffff))
 	{
@@ -1244,8 +1188,10 @@ static void update_cycle_counting(void)
 		UINT32 clock = cycles_per_second[cpu];
 		mame_time duration = time_never;
 
-		/* Split before multiplying: a full Count wrap can be many seconds.
-		 * Keep the absolute deadline armed instead of refreshing it every slice. */
+		/*
+		 * Split before multiplying: a full Count wrap can be many seconds.
+		 * Keep the absolute deadline armed instead of refreshing it every slice.
+		 */
 		if (clock && cyclesleft / clock < MAX_SECONDS)
 			duration = make_mame_time(cyclesleft / clock,
 				(cyclesleft % clock) * subseconds_per_cycle[cpu]);
@@ -1310,8 +1256,7 @@ INLINE void set_cop0_reg(int idx, UINT64 val)
 		{
 			/* update interrupts and cycle counting */
 			UINT32 diff = mips3.cpr[0][idx] ^ val;
-//          if (val & 0xe0)
-//              fatalerror("System set 64-bit addressing mode, SR=%08X", val);
+
 			mips3.cpr[0][idx] = val;
 			if ((diff & 0x8000) && mips3.cpr[0][COP0_PRId] != 0x5500)
 				update_cycle_counting();
@@ -1412,28 +1357,28 @@ static UINT32 read_opcode(UINT32 pc)
 	return 0;
 }
 
-/*
-	Exact skip of the loops that wait for an interrupt by polling Cause.
-
-	Within a timeslice nothing changes Cause: interrupt lines and the
-	Count/Compare timer only change between timeslices. So every pass of
-	such a loop leaves the same state, except for counters, and the whole
-	passes that still fit in the timeslice can be skipped: registers and
-	cycles end up exactly as if they had run.  The last passes always run
-	normally.  Called by the MFC0 of Cause (mips3.ppc), after its read.
-
-	The loop, from the branch target L to the backward branch and its
-	delay slot, may only hold:
-		mfc0  rt, Cause              (this instruction, once)
-		andi  rt, rt, mask           (Cause & mask is 0 now)
-		nop
-		lw/lh/lb $zero, off(rb)      (rb + off in a range declared free of
-		                              side effects, mips3_add_poll_read)
-		beq   rc, $zero, outside     (a timeout counter)
-		beq   rt, $zero, L           (the loop branch, last)
-		delay slot: nop, or addi/addiu rc, rc, imm (a counter)
-	A timeout counter must count down by 1 and stays at 1 or more.
-*/
+/**
+ * Exact skip of the loops that wait for an interrupt by polling Cause.
+ *
+ * Within a timeslice nothing changes Cause: interrupt lines and the
+ * Count/Compare timer only change between timeslices. So every pass of
+ * such a loop leaves the same state, except for counters, and the whole
+ * passes that still fit in the timeslice can be skipped: registers and
+ * cycles end up exactly as if they had run.  The last passes always run
+ * normally.  Called by the MFC0 of Cause (mips3.ppc), after its read.
+ *
+ * The loop, from the branch target L to the backward branch and its
+ * delay slot, may only hold:
+ *     mfc0  rt, Cause              (this instruction, once)
+ *     andi  rt, rt, mask           (Cause & mask is 0 now)
+ *     nop
+ *     lw/lh/lb $zero, off(rb)      (rb + off in a range declared free of
+ *                                   side effects, mips3_add_poll_read)
+ *     beq   rc, $zero, outside     (a timeout counter)
+ *     beq   rt, $zero, L           (the loop branch, last)
+ *     delay slot: nop, or addi/addiu rc, rc, imm (a counter)
+ * A timeout counter must count down by 1 and stays at 1 or more.
+ */
 static void cause_poll_skip(UINT32 mfc0_op)
 {
 	UINT32 pc = mips3.ppc, a, op, branch_pc = 0, rt = (mfc0_op >> 16) & 31, mask = 0;
@@ -1652,7 +1597,7 @@ INLINE void handle_cop0(UINT32 op)
 					break;
 
 				case 0x08:	/* TLBP */
-//                  DEBUGGER_BREAK;
+/* DEBUGGER_BREAK; */
 					for (index = 0; index < 48; index++)
 					{
 						UINT64 mask = ~(mips3.tlb[index].page_mask & ((mips3.cpr[0][COP0_PRId] == 0x5500) ? U64(0x7fffe000) : U64(0x01ffe000))) & ~U64(0x1fff);
@@ -1676,7 +1621,7 @@ printf("Mask = %08X%08X  TLB = %08X%08X  MATCH = %08X%08X\n",
 						{
 #if PRINTF_TLB
 							printf("TLBP: Should have not found an entry\n");
-//                          DEBUGGER_BREAK;
+/* DEBUGGER_BREAK; */
 #endif
 						}
 						mips3.cpr[0][COP0_Index] = index;
@@ -1687,7 +1632,7 @@ printf("Mask = %08X%08X  TLB = %08X%08X  MATCH = %08X%08X\n",
 						{
 #if PRINTF_TLB
 							printf("TLBP: Should have found an entry\n");
-//                          DEBUGGER_BREAK;
+/* DEBUGGER_BREAK; */
 #endif
 						}
 						mips3.cpr[0][COP0_Index] = 0x80000000;
@@ -1704,10 +1649,6 @@ printf("Mask = %08X%08X  TLB = %08X%08X  MATCH = %08X%08X\n",
 }
 
 
-
-/***************************************************************************
-    COP1 (FPU) EXECUTION HANDLING
-***************************************************************************/
 
 INLINE UINT32 get_cop1_reg32(int idx)
 {
@@ -2498,10 +2439,6 @@ INLINE void handle_cop1_fr1(UINT32 op)
 
 
 
-/***************************************************************************
-    COP1X (FPU EXTRA) EXECUTION HANDLING
-***************************************************************************/
-
 INLINE void handle_cop1x_fr0(UINT32 op)
 {
 	UINT64 temp64;
@@ -2663,10 +2600,6 @@ INLINE void handle_cop1x_fr1(UINT32 op)
 
 
 
-/***************************************************************************
-    COP2 (CUSTOM) EXECUTION HANDLING
-***************************************************************************/
-
 INLINE UINT64 get_cop2_reg(int idx)
 {
 	return mips3.cpr[2][idx];
@@ -2735,7 +2668,9 @@ INLINE void handle_cop2(UINT32 op)
 }
 
 
-/* a COP1 instruction (not a branch) from translated code: exactly the interpreter's */
+/**
+ * A COP1 instruction (not a branch) from translated code: exactly the interpreter's
+ */
 static void jit_cop1_helper(UINT32 op)
 {
 	if (IS_FR0)
@@ -2747,7 +2682,9 @@ static void jit_cop1_helper(UINT32 op)
 /* the SPECIAL functions vr5500_extra_opcode can accept */
 #define VR5500_SPECIAL_MASK ((U64(1) << 0x02) | (U64(1) << 0x06) | (U64(1) << 0x16) | (U64(1) << 0x18) | (U64(1) << 0x19) | (U64(1) << 0x3a) | (U64(1) << 0x3e))
 
-/* these encodings require VR5500 semantics even when a block uses the JIT */
+/**
+ * These encodings require VR5500 semantics even when a block uses the JIT
+ */
 static int vr5500_extra_opcode(UINT32 op)
 {
 	unsigned fn = op & 63;
@@ -2762,10 +2699,6 @@ static int vr5500_extra_opcode(UINT32 op)
 #include "mips3jit.c"
 
 
-
-/***************************************************************************
-    CORE EXECUTION LOOP
-***************************************************************************/
 
 static UINT64 vr5500_rotate(UINT64 value, unsigned shift, unsigned width)
 {
@@ -2832,8 +2765,10 @@ int mips3_execute(int cycles)
 	mips3_icount -= mips3.interrupt_cycles;
 	mips3.interrupt_cycles = 0;
 
-	/* Register writes already update Compare; only a clock change needs
-	 * rescheduling here. A loaded state invalidates the cached clock too. */
+	/*
+	 * Register writes already update Compare; only a clock change needs
+	 * rescheduling here. A loaded state invalidates the cached clock too.
+	 */
 	if (mips3.compare_timer_clock != cycles_to_sec[cpu_getactivecpu()])
 		update_cycle_counting();
 
@@ -2907,8 +2842,10 @@ int mips3_execute(int cycles)
 		if (hotspot_count)
 			mips3_icount -= hotspot_cycles(mips3.ppc, op);
 
-		/* Trap before committing a pending branch so EPC and Cause.BD
-		   still describe a fault in its delay slot. */
+		/*
+		 * Trap before committing a pending branch so EPC and Cause.BD
+		 * still describe a fault in its delay slot.
+		 */
 		if (cop1_division(op) && cop1_divide_by_zero(op))
 		{
 			mips3.ccr[1][31] |= FCR31_DIV0_FLAG | FCR31_DIV0_CAUSE;
@@ -3186,10 +3123,6 @@ int mips3_execute(int cycles)
 
 
 
-/***************************************************************************
-    DEBUGGER DEFINITIONS
-***************************************************************************/
-
 static UINT8 mips3_reg_layout[] =
 {
 	MIPS3_PC,		MIPS3_SR,		-1,
@@ -3225,10 +3158,6 @@ static UINT8 mips3_win_layout[] =
 
 
 
-/***************************************************************************
-    DISASSEMBLY HOOK
-***************************************************************************/
-
 static offs_t mips3_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes)
 {
 #ifdef MAME_DEBUG
@@ -3246,10 +3175,6 @@ static offs_t mips3_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, in
 }
 
 
-
-/***************************************************************************
-    DOUBLEWORD READS/WRITES
-***************************************************************************/
 
 static UINT64 read_qword_32be(offs_t offset)
 {
@@ -3276,10 +3201,6 @@ static void write_qword_32le(offs_t offset, UINT64 data)
 }
 
 
-
-/***************************************************************************
-    COMPLEX OPCODE IMPLEMENTATIONS
-***************************************************************************/
 
 static void lwl_be(UINT32 op)
 {
@@ -3518,15 +3439,11 @@ static void sdr_le(UINT32 op)
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void mips3_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + MIPS3_IRQ0:		set_irq_line(MIPS3_IRQ0, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + MIPS3_IRQ1:		set_irq_line(MIPS3_IRQ1, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + MIPS3_IRQ2:		set_irq_line(MIPS3_IRQ2, info->i);		break;
@@ -3605,17 +3522,13 @@ static void mips3_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void mips3_get_info(UINT32 state, union cpuinfo *info)
 {
 	UINT64 temp64;
 
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(mips3);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 6;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -3693,7 +3606,7 @@ void mips3_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + MIPS3_HI:			info->i = mips3.hi;						break;
 		case CPUINFO_INT_REGISTER + MIPS3_LO:			info->i = mips3.lo;						break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = mips3_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = mips3_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = mips3_set_context;	break;
@@ -3708,7 +3621,7 @@ void mips3_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = mips3_win_layout;				break;
 		case CPUINFO_PTR_TRANSLATE:						info->translate = translate_address;	break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "MIPS III"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "MIPS III"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
@@ -3771,21 +3684,18 @@ void mips3_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_R4600)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void r4600be_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = r4600be_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "R4600 (big)"); break;
 
 		default:
@@ -3799,13 +3709,13 @@ void r4600le_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_LE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = r4600le_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "R4600 (little)"); break;
 
 		default:
@@ -3817,21 +3727,18 @@ void r4600le_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_R4650)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void r4650be_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = r4600be_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "IDT R4650 (big)"); break;
 
 		default:
@@ -3845,13 +3752,13 @@ void r4650le_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_LE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = r4600le_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "IDT R4650 (little)"); break;
 
 		default:
@@ -3862,21 +3769,18 @@ void r4650le_get_info(UINT32 state, union cpuinfo *info)
 #endif
 
 #if (HAS_R4700)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void r4700be_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = r4700be_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "R4700 (big)"); break;
 
 		default:
@@ -3890,13 +3794,13 @@ void r4700le_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_LE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = r4700le_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "R4700 (little)"); break;
 
 		default:
@@ -3908,9 +3812,6 @@ void r4700le_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_R5000)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void vr5500le_get_info(UINT32 state, union cpuinfo *info)
 {
@@ -3926,13 +3827,13 @@ void r5000be_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = r5000be_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "R5000 (big)"); break;
 
 		default:
@@ -3946,13 +3847,13 @@ void r5000le_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_LE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = r5000le_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "R5000 (little)"); break;
 
 		default:
@@ -3964,21 +3865,18 @@ void r5000le_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_QED5271)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void qed5271be_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = qed5271be_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "QED5271 (big)"); break;
 
 		default:
@@ -3992,13 +3890,13 @@ void qed5271le_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_LE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = qed5271le_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "QED5271 (little)"); break;
 
 		default:
@@ -4010,21 +3908,18 @@ void qed5271le_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_RM7000)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void rm7000be_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = rm7000be_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "RM7000 (big)"); break;
 
 		default:
@@ -4038,13 +3933,13 @@ void rm7000le_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_LE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = rm7000le_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "RM7000 (little)"); break;
 
 		default:

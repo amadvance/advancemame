@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Dirk Best
-/*********************************************************************
-
-	mc10.h
-
-	TRS-80 Radio Shack MicroColor Computer
-
-*********************************************************************/
+/*
+ * TRS-80 Radio Shack MicroColor Computer
+ */
 
 #ifndef MC10_H
 #define MC10_H

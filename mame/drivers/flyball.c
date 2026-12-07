@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Flyball Driver
-
-***************************************************************************/
+/*
+ * Atari Flyball Driver
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -83,8 +81,9 @@ static MACHINE_RESET( flyball )
 }
 
 
-/* two physical buttons (start game and stop runner) share the same port bit */
-
+/**
+ * Two physical buttons (start game and stop runner) share the same port bit
+ */
 READ8_HANDLER( flyball_input_r )
 {
 	return readinputport(0) & readinputport(5) & readinputport(6);

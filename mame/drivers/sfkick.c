@@ -1,74 +1,59 @@
 // license:BSD-3-Clause
 // copyright-holders:Tomasz Slanina
 /*
-    Super Free Kick / Spinkick by HEC (Haesung Enterprise Co.)
-
-    Hacked MSX2 home computer hardware. Romset contains
-    modified ( (c) strings removed and patched boot sequence)
-    MSX2 bios. Yamaha VDP v9938 is hidden in huge epoxy block.
-    There's also an additional Z80 to drive sound.
-
-    Board # CBK1029
-
-    Z8400A (x2)
-    UM82C55A-PC
-    YM2203C
-    21.47727 MHz XTAL
-
-    DIPSW-1
-    ------------------------------------------------------------------
-        DipSwitch Title   | Function | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-    ------------------------------------------------------------------
-        Cabinet Style     | Upright  |off|                           |
-                          | Cocktail |on |                           |
-    ------------------------------------------------------------------
-        Stage Select      |   Off    |   |off|                       |
-                          |   On     |   |on |                       |
-    ------------------------------------------------------------------
-        Freeze Screen     |   Off    |       |off|                   |
-                          |   On     |       |on |                   |
-    ------------------------------------------------------------------
-       Test / Game Mode   |   Game   |           |off|               |
-                          |   Test   |           |on |               |
-    ------------------------------------------------------------------
-        Allow Continue    |   Off    |               |off|           |
-                          |   On     |               |on |           |
-    ------------------------------------------------------------------
-                          | 1cn/1cr  |                   |off|off|off|
-                          | 1cn/2cr  |                   |on |off|off|
-                          | 1cn/3cr  |                   |off|on |off|
-            Coinage       | 1cn/5cr  |                   |on |on |off|
-                          | 2cn/1cr  |                   |off|off|on |
-                          | 2cn/3cr  |                   |on |off|on |
-                          | 3cn/1cr  |                   |off|on |on |
-                          | 3cn/2cr  |                   |on |on |on |
-    ------------------------------------------------------------------
-
-    DIPSW-2
-    ------------------------------------------------------------------
-        DipSwitch Title   | Function | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-    ------------------------------------------------------------------
-          No Comment      |   N/A    |off|                           |
-    ------------------------------------------------------------------
-         Demo Sounds      |   Yes    |   |off|                       |
-                          |   No     |   |on |                       |
-    ------------------------------------------------------------------
-                          |    1     |       |off|off|               |
-        Players Count     |    2     |       |on |off|               |
-                          |    3     |       |off|on |               |
-                          |    5     |       |on |on |               |
-    -----------------------------------------------------------------
-                          |   None   |               |off|off|       |
-             Bonus        |Every 20K |               |on |off|       |
-                          |20K & 50K |               |off|on |       |
-                          |Every 50K |               |on |on |       |
-    ------------------------------------------------------------------
-                          |   Easy   |                       |off|off|
-          Difficulty      |  Normal  |                       |on |off|
-                          |   Hard   |                       |off|on |
-                          |  V.Hard  |                       |on |on |
-    ------------------------------------------------------------------
-*/
+ * Super Free Kick / Spinkick by HEC (Haesung Enterprise Co.)
+ *
+ * Hacked MSX2 home computer hardware. Romset contains
+ * modified ( (c) strings removed and patched boot sequence)
+ * MSX2 bios. Yamaha VDP v9938 is hidden in huge epoxy block.
+ * There's also an additional Z80 to drive sound.
+ *
+ * Board # CBK1029
+ *
+ * Z8400A (x2)
+ * UM82C55A-PC
+ * YM2203C
+ * 21.47727 MHz XTAL
+ *
+ * DIPSW-1
+ *     DipSwitch Title   | Function | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+ *     Cabinet Style     | Upright  |off|                           |
+ *                       | Cocktail |on |                           |
+ *     Stage Select      |   Off    |   |off|                       |
+ *                       |   On     |   |on |                       |
+ *     Freeze Screen     |   Off    |       |off|                   |
+ *                       |   On     |       |on |                   |
+ *    Test / Game Mode   |   Game   |           |off|               |
+ *                       |   Test   |           |on |               |
+ *     Allow Continue    |   Off    |               |off|           |
+ *                       |   On     |               |on |           |
+ *                       | 1cn/1cr  |                   |off|off|off|
+ *                       | 1cn/2cr  |                   |on |off|off|
+ *                       | 1cn/3cr  |                   |off|on |off|
+ *         Coinage       | 1cn/5cr  |                   |on |on |off|
+ *                       | 2cn/1cr  |                   |off|off|on |
+ *                       | 2cn/3cr  |                   |on |off|on |
+ *                       | 3cn/1cr  |                   |off|on |on |
+ *                       | 3cn/2cr  |                   |on |on |on |
+ *
+ * DIPSW-2
+ *     DipSwitch Title   | Function | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+ *       No Comment      |   N/A    |off|                           |
+ *      Demo Sounds      |   Yes    |   |off|                       |
+ *                       |   No     |   |on |                       |
+ *                       |    1     |       |off|off|               |
+ *     Players Count     |    2     |       |on |off|               |
+ *                       |    3     |       |off|on |               |
+ *                       |    5     |       |on |on |               |
+ *                       |   None   |               |off|off|       |
+ *          Bonus        |Every 20K |               |on |off|       |
+ *                       |20K & 50K |               |off|on |       |
+ *                       |Every 50K |               |on |on |       |
+ *                       |   Easy   |                       |off|off|
+ *       Difficulty      |  Normal  |                       |on |off|
+ *                       |   Hard   |                       |off|on |
+ *                       |  V.Hard  |                       |on |on |
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"

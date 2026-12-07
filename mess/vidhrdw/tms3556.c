@@ -1,17 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Raphael Nabet
 /*
-	tms3556 emulation
-
-	TODO:
-	* implement remaining flags in control registers
-	* test the whole thing
-	* find the bloody tms3556 manual.  I mean the register and VRAM interfaces
-	  are mostly guesswork full of hacks, and I'd like to compare it with
-	  documentation.
-
-	Raphael Nabet, 2004
-*/
+ * tms3556 emulation
+ *
+ * TODO:
+ * * implement remaining flags in control registers
+ * * test the whole thing
+ * * find the bloody tms3556 manual.  I mean the register and VRAM interfaces
+ *   are mostly guesswork full of hacks, and I'd like to compare it with
+ *   documentation.
+ *
+ * Raphael Nabet, 2004
+ */
 
 #include "driver.h"
 #include "tms3556.h"
@@ -39,8 +39,10 @@ static struct
 	int name_offset;
 	/* c/g flag (mixed mode only) */
 	int cg_flag;
-	/* character line counter (decrements from 10, 0 when we have reached last
-	line of character row) */
+	/*
+	 * character line counter (decrements from 10, 0 when we have reached last
+	 * line of character row)
+	 */
 	int char_line_counter;
 	/* double height phase flags (one per horizontal character position) */
 	int dbl_h_phase[40];
@@ -63,21 +65,19 @@ static mame_bitmap *tmpbitmap;
 #define TMS3556_MODE_BITMAP	2
 #define TMS3556_MODE_MIXED	3
 
-/*static const char *tms3556_mode_names[] = { "DISPLAY OFF", "TEXT", "GRAPHIC", "MIXED" };*/
+/* static const char *tms3556_mode_names[] = { "DISPLAY OFF", "TEXT", "GRAPHIC", "MIXED" }; */
 
 static PALETTE_INIT(tms3556);
 static VIDEO_UPDATE(tms3556);
 
 
-/*
-	bus interface
-*/
+/* bus interface */
 
-/*
-	tms3556_vram_r
-
-	read a byte from tms3556 VRAM port
-*/
+/**
+ * tms3556_vram_r
+ *
+ * read a byte from tms3556 VRAM port
+ */
 READ8_HANDLER(tms3556_vram_r)
 {
 	int reply;
@@ -94,11 +94,11 @@ READ8_HANDLER(tms3556_vram_r)
 	return reply;
 }
 
-/*
-	tms3556_vram_w
-
-	write a byte to tms3556 VRAM port
-*/
+/**
+ * tms3556_vram_w
+ *
+ * write a byte to tms3556 VRAM port
+ */
 WRITE8_HANDLER(tms3556_vram_w)
 {
 	if (vdp.magical_mystery_flag)
@@ -111,11 +111,11 @@ WRITE8_HANDLER(tms3556_vram_w)
 	vdp.writePtr++;
 }
 
-/*
-	tms3556_reg_r
-
-	read a byte from tms3556 register port
-*/
+/**
+ * tms3556_reg_r
+ *
+ * read a byte from tms3556 register port
+ */
 READ8_HANDLER(tms3556_reg_r)
 {
 	int reply = 0;
@@ -125,18 +125,20 @@ READ8_HANDLER(tms3556_reg_r)
 		reply = vdp.controlRegs[vdp.reg_ptr];
 		vdp.reg_access_phase = 0;
 	}
-	/*else
-	{	// ???
-	}*/
+	/*
+	 * else
+	 * {   // ???
+	 * }
+	 */
 
 	return reply;
 }
 
-/*
-	tms3556_reg_w
-
-	write a byte to tms3556 register port
-*/
+/**
+ * tms3556_reg_w
+ *
+ * write a byte to tms3556 register port
+ */
 WRITE8_HANDLER(tms3556_reg_w)
 {
 	if ((vdp.reg_access_phase == 3) && (data))
@@ -156,8 +158,11 @@ WRITE8_HANDLER(tms3556_reg_w)
 				vdp.magical_mystery_flag = 1;
 		}
 		else if (vdp.reg_ptr == 9)
-		{	/* I don't understand what is going on, but it is the only way to
-			get this to work */
+		{
+		/*
+		 * I don't understand what is going on, but it is the only way to
+		 * get this to work
+		 */
 			vdp.addressRegs[vdp.reg_ptr-8] = ((vdp.controlRegs[2] << 8) | vdp.controlRegs[1]) + 1;
 			vdp.reg_access_phase = 0;
 			vdp.magical_mystery_flag = 0;
@@ -184,15 +189,13 @@ WRITE8_HANDLER(tms3556_reg_w)
 }
 
 
-/*
-	initialization code
-*/
+/* initialization code */
 
-/*
-	mdrv_tms3556
-
-	machine struct initialization helper
-*/
+/**
+ * mdrv_tms3556
+ *
+ * machine struct initialization helper
+ */
 void mdrv_tms3556(machine_config *machine)
 {
 	/* video hardware */
@@ -208,15 +211,15 @@ void mdrv_tms3556(machine_config *machine)
 	MDRV_COLORTABLE_LENGTH(0)
 	MDRV_PALETTE_INIT(tms3556)
 
-	/*MDRV_VIDEO_START(tms3556)*/
+	/* MDRV_VIDEO_START(tms3556) */
 	MDRV_VIDEO_UPDATE(tms3556)
 }
 
-/*
-	palette_init_tms3556
-
-	Create our 8-color RGB palette
-*/
+/**
+ * palette_init_tms3556
+ *
+ * Create our 8-color RGB palette
+ */
 static PALETTE_INIT(tms3556)
 {
 	int	i, red, green, blue;
@@ -231,11 +234,11 @@ static PALETTE_INIT(tms3556)
 	}
 }
 
-/*
-	tms3556_init
-
-	tms3556 core init (called at video init time)
-*/
+/**
+ * tms3556_init
+ *
+ * tms3556 core init (called at video init time)
+ */
 int tms3556_init(int vram_size)
 {
 	memset(&vdp, 0, sizeof (vdp));
@@ -258,11 +261,11 @@ int tms3556_init(int vram_size)
 	return 0;
 }
 
-/*
-	tms3556_reset
-
-	tms3556 reset (should be called at machine init time)
-*/
+/**
+ * tms3556_reset
+ *
+ * tms3556 reset (should be called at machine init time)
+ */
 void tms3556_reset(void)
 {
 	int i;
@@ -281,15 +284,13 @@ void tms3556_reset(void)
 }
 
 
-/*
-	redraw code
-*/
+/* redraw code */
 
-/*
-	tms3556_draw_line_empty
-
-	draw an empty line (used for top and bottom borders, and screen off mode)
-*/
+/**
+ * tms3556_draw_line_empty
+ *
+ * draw an empty line (used for top and bottom borders, and screen off mode)
+ */
 static void tms3556_draw_line_empty(UINT16 *ln)
 {
 	int	i;
@@ -301,12 +302,12 @@ static void tms3556_draw_line_empty(UINT16 *ln)
 			*ln++ = vdp.bg_color;
 }
 
-/*
-	tms3556_draw_line_text_common
-
-	draw a line of text (called by tms3556_draw_line_text and
-	tms3556_draw_line_mixed)
-*/
+/**
+ * tms3556_draw_line_text_common
+ *
+ * draw a line of text (called by tms3556_draw_line_text and
+ * tms3556_draw_line_mixed)
+ */
 static void tms3556_draw_line_text_common(UINT16 *ln)
 {
 	int pattern, x, xx, i, name_offset;
@@ -413,12 +414,12 @@ static void tms3556_draw_line_text_common(UINT16 *ln)
 		vdp.name_offset = name_offset;
 }
 
-/*
-	tms3556_draw_line_bitmap_common
-
-	draw a line of bitmap (called by tms3556_draw_line_bitmap and
-	tms3556_draw_line_mixed)
-*/
+/**
+ * tms3556_draw_line_bitmap_common
+ *
+ * draw a line of bitmap (called by tms3556_draw_line_bitmap and
+ * tms3556_draw_line_mixed)
+ */
 static void tms3556_draw_line_bitmap_common(UINT16 *ln)
 {
 	int x, xx;
@@ -459,11 +460,11 @@ static void tms3556_draw_line_bitmap_common(UINT16 *ln)
 			*ln++ = vdp.bg_color;
 }
 
-/*
-	tms3556_draw_line_text
-
-	draw a line in text mode
-*/
+/**
+ * tms3556_draw_line_text
+ *
+ * draw a line in text mode
+ */
 static void tms3556_draw_line_text(UINT16 *ln)
 {
 	if (vdp.char_line_counter == 0)
@@ -472,11 +473,11 @@ static void tms3556_draw_line_text(UINT16 *ln)
 	tms3556_draw_line_text_common(ln);
 }
 
-/*
-	tms3556_draw_line_bitmap
-
-	draw a line in bitmap mode
-*/
+/**
+ * tms3556_draw_line_bitmap
+ *
+ * draw a line in bitmap mode
+ */
 static void tms3556_draw_line_bitmap(UINT16 *ln)
 {
 	UINT8 *nametbl;
@@ -488,11 +489,11 @@ static void tms3556_draw_line_bitmap(UINT16 *ln)
 	vdp.name_offset += 2;
 }
 
-/*
-	tms3556_draw_line_mixed
-
-	draw a line in mixed mode
-*/
+/**
+ * tms3556_draw_line_mixed
+ *
+ * draw a line in mixed mode
+ */
 static void tms3556_draw_line_mixed(UINT16 *ln)
 {
 	UINT8 *nametbl;
@@ -522,11 +523,11 @@ static void tms3556_draw_line_mixed(UINT16 *ln)
 	}
 }
 
-/*
-	tms3556_draw_line
-
-	draw a line.  If non-interlaced mode, duplicate the line.
-*/
+/**
+ * tms3556_draw_line
+ *
+ * draw a line.  If non-interlaced mode, duplicate the line.
+ */
 static void tms3556_draw_line(mame_bitmap *bmp, int line)
 {
 	int double_lines;
@@ -534,11 +535,13 @@ static void tms3556_draw_line(mame_bitmap *bmp, int line)
 
 	double_lines = 0;
 
-	/*if (vdp.controlRegs[4] & 0x??)
-	{	// interlaced mode
-		ln = (UINT16*)bmp->line[line*2+vdp.field];
-	}
-	else*/
+	/*
+	 * if (vdp.controlRegs[4] & 0x??)
+	 * {   // interlaced mode
+	 *     ln = (UINT16*)bmp->line[line*2+vdp.field];
+	 * }
+	 * else
+	 */
 	{	/* non-interlaced mode */
 		ln = (UINT16*)bmp->line[line*2];
 		ln2 = (UINT16*)bmp->line[line*2+1];
@@ -572,22 +575,22 @@ static void tms3556_draw_line(mame_bitmap *bmp, int line)
 		memcpy (ln2, ln, TOTAL_WIDTH*(DOUBLE_WIDTH ? 2 : 1) * 2);
 }
 
-/*
-	video_update_tms3556
-
-	video update function
-*/
+/**
+ * video_update_tms3556
+ *
+ * video update function
+ */
 static VIDEO_UPDATE(tms3556)
 {
 	/* already been rendered, since we're using scanline stuff */
 	copybitmap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 }
 
-/*
-	tms3556_interrupt_start_vblank
-
-	Do vblank-time tasks
-*/
+/**
+ * tms3556_interrupt_start_vblank
+ *
+ * Do vblank-time tasks
+ */
 static void tms3556_interrupt_start_vblank(void)
 {
 	int i;
@@ -616,11 +619,11 @@ static void tms3556_interrupt_start_vblank(void)
 		vdp.dbl_h_phase[i] = 0;
 }
 
-/*
-	tms3556_interrupt
-
-	scanline handler
-*/
+/**
+ * tms3556_interrupt
+ *
+ * scanline handler
+ */
 void tms3556_interrupt(void)
 {
 	/* check for start of vblank */
@@ -630,7 +633,7 @@ void tms3556_interrupt(void)
 	/* render the current line */
 	if ((vdp.scanline >= 0) && (vdp.scanline < TOTAL_HEIGHT))
 	{
-		//if (!skip_this_frame())
+		/* if (!skip_this_frame()) */
 			tms3556_draw_line(tmpbitmap, vdp.scanline);
 	}
 

@@ -1,23 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour, Zsolt Vasvari
-/***************************************************************************
-
-
-Birdie King / Birdie King II / Birdie King III Memory Map
----------------------------------------------------------
-
-0000-7fff ROM
-8000-83ff Scratch RAM
-8400-8fff (Scratch RAM again, address lines AB10, AB11 ignored)
-9000-97ff Playfield RAM
-a000-bfff Unused?
-
-
-NOTE:
-ROM DM03 is missing from all known ROM sets.  This is a color palette.
-* is this note out of date?, DM_03.d1 in bking.zip = 82s141.2d in bking2.zip
-
-***************************************************************************/
+/*
+ * Birdie King / Birdie King II / Birdie King III Memory Map
+ *
+ * 0000-7fff ROM
+ * 8000-83ff Scratch RAM
+ * 8400-8fff (Scratch RAM again, address lines AB10, AB11 ignored)
+ * 9000-97ff Playfield RAM
+ * a000-bfff Unused?
+ *
+ * NOTE:
+ * ROM DM03 is missing from all known ROM sets.  This is a color palette.
+ * * is this note out of date?, DM_03.d1 in bking.zip = 82s141.2d in bking2.zip
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -96,28 +91,28 @@ static READ8_HANDLER( bk3_r )
 static WRITE8_HANDLER( unk_w )
 {
 /*
-    0 = finished reading extra rom
-    1 = started reading extra rom
-*/
+ * 0 = finished reading extra rom
+ * 1 = started reading extra rom
+ */
 }
 
 static READ8_HANDLER( mcu_status_r )
 {
 	static int res = 3;
 
-	return res;//cpu data / MCU ready
+	return res; /* cpu data / MCU ready */
 }
 
 
 /*
-Birdie King 3 MCU simulation
-Nothing really special to report,just the typical protection HW test and another
-protection routine with 0x30 command when the player have to shot on the green.
-
-Todo:
-\-How to handle the reads at port($6f)?
-\-In-depth game untested.
-*/
+ * Birdie King 3 MCU simulation
+ * Nothing really special to report,just the typical protection HW test and another
+ * protection routine with 0x30 command when the player have to shot on the green.
+ *
+ * Todo:
+ * \-How to handle the reads at port($6f)?
+ * \-In-depth game untested.
+ */
 static unsigned char mcu_val;
 
 static WRITE8_HANDLER( mcu_data_w )
@@ -127,9 +122,11 @@ static WRITE8_HANDLER( mcu_data_w )
 #endif
 	mcu_val = data;
 	/* HW test */
-	/* all bits of port ($02) except the MSB are connected to the command,
-       in all cases it should return 0x5e.This one is here to avoid to get a big
-       switch-case statement in the mcu_data_r function... */
+	/*
+	 * all bits of port ($02) except the MSB are connected to the command,
+	 * in all cases it should return 0x5e.This one is here to avoid to get a big
+	 * switch-case statement in the mcu_data_r function...
+	 */
 	if(mcu_val >= 0x80)
 		mcu_val = 0x5e;
 }
@@ -138,7 +135,7 @@ static READ8_HANDLER( mcu_data_r )
 {
 	switch(mcu_val)
 	{
-		/* Shot counter control at the green (check $bdf and afterwards in that condition)*/
+		/* Shot counter control at the green (check $bdf and afterwards in that condition) */
 		case 0x30: return (mcu_val-0x1e);
 		default:   return (mcu_val);
 	}
@@ -146,7 +143,7 @@ static READ8_HANDLER( mcu_data_r )
 
 static READ8_HANDLER( mcu_data_r2 )
 {
-	return 0x31; //no "bad rom.", no "bad ext."
+	return 0x31; /* no "bad rom.", no "bad ext." */
 }
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -192,7 +189,7 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x09, 0x09) AM_WRITE(bking2_cont2_w)
 	AM_RANGE(0x0a, 0x0a) AM_WRITE(bking2_cont3_w)
 	AM_RANGE(0x0b, 0x0b) AM_WRITE(bking2_soundlatch_w)
-//  AM_RANGE(0x0c, 0x0c) AM_WRITE(bking2_eport2_w)   this is not shown to be connected anywhere
+/* AM_RANGE(0x0c, 0x0c) AM_WRITE(bking2_eport2_w)   this is not shown to be connected anywhere */
 	AM_RANGE(0x0d, 0x0d) AM_WRITE(bking2_hitclr_w)
 
 	AM_RANGE(0x2f, 0x2f) AM_WRITE(mcu_data_w)
@@ -203,20 +200,23 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_ROM)
-	AM_RANGE(0x2000, 0x2fff) AM_READ(MRA8_ROM) //only bking3
+	AM_RANGE(0x2000, 0x2fff) AM_READ(MRA8_ROM) /* only bking3 */
 	AM_RANGE(0x4000, 0x43ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x4401, 0x4401) AM_READ(AY8910_read_port_0_r)
 	AM_RANGE(0x4403, 0x4403) AM_READ(AY8910_read_port_1_r)
 	AM_RANGE(0x4800, 0x4800) AM_READ(soundlatch_r)
 	AM_RANGE(0x4802, 0x4802) AM_READ(bking2_sndnmi_disable_r)
-	AM_RANGE(0xe000, 0xefff) AM_READ(MRA8_ROM)   /* space for some other ROM???
-                                      It's checked if there is valid code there
-                                      [Probably diagnostic ROM like other early Taito games -AS]*/
+	AM_RANGE(0xe000, 0xefff) AM_READ(MRA8_ROM)
+	/*
+	 * space for some other ROM???
+	 * It's checked if there is valid code there
+	 * [Probably diagnostic ROM like other early Taito games -AS]
+	 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0x2000, 0x2fff) AM_WRITE(MWA8_ROM) //only bking3
+	AM_RANGE(0x2000, 0x2fff) AM_WRITE(MWA8_ROM) /* only bking3 */
 	AM_RANGE(0x4000, 0x43ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0x4400, 0x4400) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x4401, 0x4401) AM_WRITE(AY8910_write_port_0_w)
@@ -533,7 +533,7 @@ static MACHINE_DRIVER_START( bking2 )
 			/* - no interrupts synced with vblank */
 			/* - NMI triggered by the main CPU */
 			/* - periodic IRQ, with frequency 6000000/(4*16*16*10*16) = 36.621 Hz, */
-			/*   that is a period of 27306666.6666 ns */
+			/* that is a period of 27306666.6666 ns */
 	MDRV_CPU_PERIODIC_INT(irq0_line_hold,TIME_IN_NSEC(27306667))
 
 	MDRV_FRAMES_PER_SECOND(60)
@@ -565,12 +565,6 @@ static MACHINE_DRIVER_START( bking2 )
 	MDRV_SOUND_ADD(DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( bking )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
@@ -656,7 +650,7 @@ ROM_START( bking3 )
 	ROM_LOAD( "a24-07.8f",    0x3000, 0x1000, CRC(75a74d2d) SHA1(d433e8fcf3819b845936e7e107fef414f72bfc16) )
 	ROM_LOAD( "a24-08.7f",    0x4000, 0x1000, CRC(9fe07cf9) SHA1(23fdae48e519a171bf4adeeadf2fdfedfd56f4ea) )
 	ROM_LOAD( "a24-09.5f",    0x5000, 0x1000, CRC(51545ced) SHA1(4addad527c6fd675506bf584ec8670a23767787c) )
-	ROM_LOAD( "a24-01.4f",    0x6000, 0x1000, CRC(a86b3e62) SHA1(f97a13e31e622b5ac55c23458c65a49c2998196a) ) //another one: a24-10.4f
+	ROM_LOAD( "a24-01.4f",    0x6000, 0x1000, CRC(a86b3e62) SHA1(f97a13e31e622b5ac55c23458c65a49c2998196a) ) /* another one: a24-10.4f */
 	ROM_LOAD( "a24-11.2f",    0x7000, 0x1000, CRC(b39db430) SHA1(4f48a34f3aaa1e998a4a5656bc3f399d9e6633c4) )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )		/* Sound ROMs */
@@ -665,7 +659,7 @@ ROM_START( bking3 )
 	ROM_LOAD( "a24-20.4b",    0x2000, 0x1000, CRC(0e9e16d6) SHA1(43c69602a8d9c34c527ce54472db84168acc4ef4) )
 
 	ROM_REGION( 0x0800, REGION_CPU3, 0 )	/* 2k for the microcontroller */
-	ROM_LOAD( "a24_22",    0x0000,  0x0800, NO_DUMP ) //M68705P5S uC 3MHz xtal
+	ROM_LOAD( "a24_22",    0x0000,  0x0800, NO_DUMP ) /* M68705P5S uC 3MHz xtal */
 
 	ROM_REGION( 0x6000, REGION_GFX1, ROMREGION_DISPOSE ) /* Tiles */
 	ROM_LOAD( "a24-12.5a",    0x0000, 0x1000, CRC(c5fe4817) SHA1(fbf82d9d85e18b76c7e939932df074a545e73f42) )
@@ -693,9 +687,11 @@ ROM_START( bking3 )
 	ROM_REGION( 0x1000, REGION_USER2, 0 )
 	ROM_LOAD( "a24-21.25",    0x0000, 0x1000, CRC(3106fcac) SHA1(08454adfb58e5df84140d86ed52fa4ef684df9f1) ) /* extra rom on the same SUB PCB where is the mcu */
 
-//missing?
-//"a24_03"  A24_03 - TI TBP28S46N - Not read
-//"a24_04"  A24_04 - Bipolar PROM - Not read
+/*
+ * missing?
+ * "a24_03"  A24_03 - TI TBP28S46N - Not read
+ * "a24_04"  A24_04 - Bipolar PROM - Not read
+ */
 
 ROM_END
 

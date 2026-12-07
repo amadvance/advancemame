@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Lee Taylor, Chris Moore
-/* Universal Cheeky Mouse */
+/*
+ * Universal Cheeky Mouse
+ */
 
 #include "driver.h"
 #include "sound/dac.h"
@@ -65,7 +67,7 @@ INPUT_PORTS_START( cheekyms )
 	PORT_DIPSETTING(    0x08, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_2C ) )
-//PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) )
+/* PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) ) */
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
@@ -164,12 +166,6 @@ MACHINE_DRIVER_END
 
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( cheekyms )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

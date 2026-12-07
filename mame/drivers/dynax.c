@@ -1,74 +1,68 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, Nicola Salmoria
-/***************************************************************************
-
-Some Dynax games using the second version of their blitter
-
-driver by Luca Elia and Nicola Salmoria
-
-CPU:    Z80
-Sound:  various
-VDP:    HD46505SP (6845) (CRT controller)
-Custom: TC17G032AP-0246 (blitter)
-
-----------------------------------------------------------------------------------------
-Year + Game                 Board(s)                    Sound                       Palette
-----------------------------------------------------------------------------------------
-88 Hana no Mai              D1610088L1                  AY8912 YM2203        M5205  PROM
-88 Hana Kochou              D201901L2 + D201901L1-0     AY8912 YM2203        M5205  PROM
-89 Hana Oriduru             D2304268L                   AY8912        YM2413 M5205  RAM
-89 Dragon Punch             D24?                               YM2203               PROM
-89 Mahjong Friday           D2607198L1                                YM2413        PROM
-89 Sports Match             D31?                               YM2203               PROM
-90 Jong Tou Ki (1)          D1505178-A + D2711078L-B    AY8912 YM2203        M5205  PROM
-90 Mahjong Campus Hunting   D3312108L1-1 + D23SUB1      AY8912        YM2413 M5205  RAM
-90 7jigen no Youseitachi    D3707198L1 + D23SUB1        AY8912        YM2413 M5205  RAM
-90 Mahjong Electron Base                                AY8912        YM2413        RAM
-90 Neruton Haikujiradan     D4005208L1-1 + D4508308L-2  AY8912        YM2413 M5205  RAM
-91 Mahjong Yarunara         D5512068L1-1 + D4508308L-2  AY8912        YM2413 M5205  RAM
-91 Mahjong Angels           D5512068L1-1 + D6107068L-1  AY8912        YM2413 M5205  RAM
-91 Mahjong Dial Q2          D5212298L-1                               YM2413        PROM
-92 Quiz TV Gassyuukoku Q&Q  D5512068L1-2 + D6410288L-1  AY8912        YM2413 M5205  RAM
-94 Maya                                                       YM2203                PROM
-9? Inca                                                      TM2203               PROM
-----------------------------------------------------------------------------------------
-(1) quite different from the others: it has a slave Z80 and *two* blitters
-
-Notes:
-- In some games (drgpunch etc) there's a more complete service mode. To enter
-  it, set the service mode dip switch and reset keeping start1 pressed.
-  In hnkochou, keep F2 pressed and reset.
-
-- sprtmtch and drgpunch are "clones", but the gfx are very different; sprtmtch
-  is a trimmed down version, without all animations between levels.
-
-- according to the readme, mjfriday should have a M5205. However there don't seem to be
-  accesses to it, and looking at the ROMs I don't see ADPCM data. Note that apart from a
-  minor difference in the memory map mjfriday and mjdialq2 are identical, and mjdialq2
-  doesn't have a 5205 either. Therefore, I think it's either a mistake in the readme or
-  the chip is on the board but unused.
-
-TODO:
-- Inputs are grossly mapped, especially for the card games.
-
-- In the interleaved games, "reverse write" test in service mode is wrong due to
-  interleaving. Correct behaviour? None of these games has a "flip screen" dip
-  switch, while mjfriday and mjdialq2, which aren't interleaved, have it.
-
-- Palette banking is not correct, see quiztvqq cross hatch test.
-
-- Rom banking of the blitter roms: it can only address 0x100000 bytes.
-
-- Scrolling / wrap enable is not correct in hnoridur type hardware. See the dynax
-  logo in neruton: it has to do with writes to c3/c4 and there are 2 additional
-  scroll registers at 64/66.
-
-- 7jigen: priority 0x30 is ok when used in the "gals check", but is wrong during
-  attract mode, where the girl is hidden by the background. Another possible
-  priority issue in attract mode is when the balls scroll over the devil.
-
-
-***************************************************************************/
+/*
+ * Some Dynax games using the second version of their blitter
+ *
+ * driver by Luca Elia and Nicola Salmoria
+ *
+ * CPU:    Z80
+ * Sound:  various
+ * VDP:    HD46505SP (6845) (CRT controller)
+ * Custom: TC17G032AP-0246 (blitter)
+ *
+ * Year + Game                 Board(s)                    Sound                       Palette
+ * 88 Hana no Mai              D1610088L1                  AY8912 YM2203        M5205  PROM
+ * 88 Hana Kochou              D201901L2 + D201901L1-0     AY8912 YM2203        M5205  PROM
+ * 89 Hana Oriduru             D2304268L                   AY8912        YM2413 M5205  RAM
+ * 89 Dragon Punch             D24?                               YM2203               PROM
+ * 89 Mahjong Friday           D2607198L1                                YM2413        PROM
+ * 89 Sports Match             D31?                               YM2203               PROM
+ * 90 Jong Tou Ki (1)          D1505178-A + D2711078L-B    AY8912 YM2203        M5205  PROM
+ * 90 Mahjong Campus Hunting   D3312108L1-1 + D23SUB1      AY8912        YM2413 M5205  RAM
+ * 90 7jigen no Youseitachi    D3707198L1 + D23SUB1        AY8912        YM2413 M5205  RAM
+ * 90 Mahjong Electron Base                                AY8912        YM2413        RAM
+ * 90 Neruton Haikujiradan     D4005208L1-1 + D4508308L-2  AY8912        YM2413 M5205  RAM
+ * 91 Mahjong Yarunara         D5512068L1-1 + D4508308L-2  AY8912        YM2413 M5205  RAM
+ * 91 Mahjong Angels           D5512068L1-1 + D6107068L-1  AY8912        YM2413 M5205  RAM
+ * 91 Mahjong Dial Q2          D5212298L-1                               YM2413        PROM
+ * 92 Quiz TV Gassyuukoku Q&Q  D5512068L1-2 + D6410288L-1  AY8912        YM2413 M5205  RAM
+ * 94 Maya                                                       YM2203                PROM
+ * 9? Inca                                                      TM2203               PROM
+ * (1) quite different from the others: it has a slave Z80 and *two* blitters
+ *
+ * Notes:
+ * - In some games (drgpunch etc) there's a more complete service mode. To enter
+ *   it, set the service mode dip switch and reset keeping start1 pressed.
+ *   In hnkochou, keep F2 pressed and reset.
+ *
+ * - sprtmtch and drgpunch are "clones", but the gfx are very different; sprtmtch
+ *   is a trimmed down version, without all animations between levels.
+ *
+ * - according to the readme, mjfriday should have a M5205. However there don't seem to be
+ *   accesses to it, and looking at the ROMs I don't see ADPCM data. Note that apart from a
+ *   minor difference in the memory map mjfriday and mjdialq2 are identical, and mjdialq2
+ *   doesn't have a 5205 either. Therefore, I think it's either a mistake in the readme or
+ *   the chip is on the board but unused.
+ *
+ * TODO:
+ * - Inputs are grossly mapped, especially for the card games.
+ *
+ * - In the interleaved games, "reverse write" test in service mode is wrong due to
+ *   interleaving. Correct behaviour? None of these games has a "flip screen" dip
+ *   switch, while mjfriday and mjdialq2, which aren't interleaved, have it.
+ *
+ * - Palette banking is not correct, see quiztvqq cross hatch test.
+ *
+ * - Rom banking of the blitter roms: it can only address 0x100000 bytes.
+ *
+ * - Scrolling / wrap enable is not correct in hnoridur type hardware. See the dynax
+ *   logo in neruton: it has to do with writes to c3/c4 and there are 2 additional
+ *   scroll registers at 64/66.
+ *
+ * - 7jigen: priority 0x30 is ok when used in the "gals check", but is wrong during
+ *   attract mode, where the girl is hidden by the background. Another possible
+ *   priority issue in attract mode is when the balls scroll over the devil.
+ */
 
 #include "driver.h"
 #include "includes/dynax.h"
@@ -79,23 +73,13 @@ TODO:
 #include "sound/2413intf.h"
 #include "sound/okim6295.h"
 
-/***************************************************************************
-
-
-                                Interrupts
-
-
-***************************************************************************/
-
-/***************************************************************************
-                                Sports Match
-***************************************************************************/
-
 UINT8 dynax_blitter_irq;
 UINT8 dynax_sound_irq;
 UINT8 dynax_vblank_irq;
 
-/* It runs in IM 0, thus needs an opcode on the data bus */
+/**
+ * It runs in IM 0, thus needs an opcode on the data bus
+ */
 void sprtmtch_update_irq(void)
 {
 	int irq	=	((dynax_sound_irq)   ? 0x08 : 0) |
@@ -129,13 +113,13 @@ void sprtmtch_sound_callback(int state)
 }
 
 
-/***************************************************************************
-                            Jantouki - Main CPU
-***************************************************************************/
+/* Jantouki - Main CPU */
 
 UINT8 dynax_blitter2_irq;
 
-/* It runs in IM 0, thus needs an opcode on the data bus */
+/**
+ * It runs in IM 0, thus needs an opcode on the data bus
+ */
 void jantouki_update_irq(void)
 {
 	int irq	=	((dynax_blitter_irq)	? 0x08 : 0) |
@@ -169,9 +153,7 @@ INTERRUPT_GEN( jantouki_vblank_interrupt )
 }
 
 
-/***************************************************************************
-                            Jantouki - Sound CPU
-***************************************************************************/
+/* Jantouki - Sound CPU */
 
 UINT8 dynax_soundlatch_irq;
 UINT8 dynax_sound_vblank_irq;
@@ -202,18 +184,6 @@ void jantouki_sound_callback(int state)
 	jantouki_sound_update_irq();
 }
 
-
-/***************************************************************************
-
-
-                                Memory Maps
-
-
-***************************************************************************/
-
-/***************************************************************************
-                                Sports Match
-***************************************************************************/
 
 static WRITE8_HANDLER( dynax_coincounter_0_w )
 {
@@ -299,7 +269,7 @@ static WRITE8_HANDLER( hnoridur_palette_w )
 			palette_ram[256*palbank + offset] = data;
 			break;
 
-		// hnoridur: R/W RAM
+		/* hnoridur: R/W RAM */
 		case 0x18:
 		{
 			UINT8 *RAM = memory_region(REGION_CPU1) + 0x10000 + hnoridur_bank * 0x8000;
@@ -335,7 +305,7 @@ static WRITE8_HANDLER( yarunara_palette_w )
 			palette_ram[addr] = data;
 			break;
 
-		case 0x1c:	// RTC
+		case 0x1c:	/* RTC */
 			return;
 
 		default:
@@ -344,8 +314,8 @@ static WRITE8_HANDLER( yarunara_palette_w )
 	}
 
 	{
-		int br = palette_ram[addr & ~0x10];		// bbbrrrrr
-		int bg = palette_ram[addr | 0x10];		// bb0ggggg
+		int br = palette_ram[addr & ~0x10];		/* bbbrrrrr */
+		int bg = palette_ram[addr | 0x10];		/* bb0ggggg */
 		int r = br & 0x1f;
 		int g = bg & 0x1f;
 		int b = ((bg & 0xc0)>>3) | ((br & 0xe0)>>5);
@@ -399,7 +369,7 @@ static void adpcm_int(int data)
 	toggle = 1 - toggle;
 	if (toggle)
 	{
-		if (resetkludge)	// don't know what's wrong, but NMIs when the 5205 is reset make the game crash
+		if (resetkludge)	/* don't know what's wrong, but NMIs when the 5205 is reset make the game crash */
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 	}
 }
@@ -413,8 +383,8 @@ static void adpcm_int_cpu1(int data)
 	toggle = 1 - toggle;
 	if (toggle)
 	{
-		if (resetkludge)	// don't know what's wrong, but NMIs when the 5205 is reset make the game crash
-		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);	// cpu1
+		if (resetkludge)	/* don't know what's wrong, but NMIs when the 5205 is reset make the game crash */
+		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);	/* cpu1 */
 	}
 }
 
@@ -506,17 +476,17 @@ ADDRESS_MAP_END
 
 
 static ADDRESS_MAP_START( yarunara_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x5fff) AM_READ(MRA8_ROM		)	// ROM
-	AM_RANGE(0x6000, 0x6fff) AM_READ(MRA8_RAM		)	// RAM
-	AM_RANGE(0x7000, 0x7fff) AM_READ(MRA8_RAM		)	// NVRAM
-	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_BANK1	)	// ROM (Banked)
+	AM_RANGE(0x0000, 0x5fff) AM_READ(MRA8_ROM		)	/* ROM */
+	AM_RANGE(0x6000, 0x6fff) AM_READ(MRA8_RAM		)	/* RAM */
+	AM_RANGE(0x7000, 0x7fff) AM_READ(MRA8_RAM		)	/* NVRAM */
+	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_BANK1	)	/* ROM (Banked) */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( yarunara_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x5fff) AM_WRITE(MWA8_ROM				)	// ROM
-	AM_RANGE(0x6000, 0x6fff) AM_WRITE(MWA8_RAM				)	// RAM
+	AM_RANGE(0x0000, 0x5fff) AM_WRITE(MWA8_ROM				)	/* ROM */
+	AM_RANGE(0x6000, 0x6fff) AM_WRITE(MWA8_RAM				)	/* RAM */
 	AM_RANGE(0x7000, 0x7fff) AM_WRITE(MWA8_RAM) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
-	AM_RANGE(0x8000, 0x81ff) AM_WRITE(yarunara_palette_w	)	// Palette or RTC
-	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM				)	// ROM (Banked)
+	AM_RANGE(0x8000, 0x81ff) AM_WRITE(yarunara_palette_w	)	/* Palette or RTC */
+	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM				)	/* ROM (Banked) */
 ADDRESS_MAP_END
 
 
@@ -531,7 +501,7 @@ static ADDRESS_MAP_START( nanajign_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x6000, 0x6fff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0x7000, 0x7fff) AM_WRITE(MWA8_RAM) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0x8000, 0x80ff) AM_WRITE(nanajign_palette_w	)
-	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM				)	// ROM (Banked)
+	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM				)	/* ROM (Banked) */
 ADDRESS_MAP_END
 
 
@@ -562,240 +532,246 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( hanamai_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x60, 0x60) AM_READ(hanamai_keyboard_0_r	)	// P1
-	AM_RANGE(0x61, 0x61) AM_READ(hanamai_keyboard_1_r	)	// P2
-	AM_RANGE(0x62, 0x62) AM_READ(input_port_2_r			)	// Coins
-	AM_RANGE(0x63, 0x63) AM_READ(ret_ff					)	// ?
-	AM_RANGE(0x78, 0x78) AM_READ(YM2203_status_port_0_r	)	// YM2203
-	AM_RANGE(0x79, 0x79) AM_READ(YM2203_read_port_0_r	)	// 2 x DSW
+	AM_RANGE(0x60, 0x60) AM_READ(hanamai_keyboard_0_r	)	/* P1 */
+	AM_RANGE(0x61, 0x61) AM_READ(hanamai_keyboard_1_r	)	/* P2 */
+	AM_RANGE(0x62, 0x62) AM_READ(input_port_2_r			)	/* Coins */
+	AM_RANGE(0x63, 0x63) AM_READ(ret_ff					)	/* ? */
+	AM_RANGE(0x78, 0x78) AM_READ(YM2203_status_port_0_r	)	/* YM2203 */
+	AM_RANGE(0x79, 0x79) AM_READ(YM2203_read_port_0_r	)	/* 2 x DSW */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( hanamai_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(dynax_extra_scrollx_w		)	// screen scroll X
-	AM_RANGE(0x20, 0x20) AM_WRITE(dynax_extra_scrolly_w		)	// screen scroll Y
-	AM_RANGE(0x41, 0x47) AM_WRITE(dynax_blitter_rev2_w		)	// Blitter
-	AM_RANGE(0x50, 0x50) AM_WRITE(dynax_rombank_w			)	// BANK ROM Select  hnkochou only
-	AM_RANGE(0x64, 0x64) AM_WRITE(hanamai_keyboard_w			)	// keyboard row select
-	AM_RANGE(0x65, 0x65) AM_WRITE(dynax_rombank_w			)	// BANK ROM Select  hanamai only
-	AM_RANGE(0x66, 0x66) AM_WRITE(dynax_vblank_ack_w			)	// VBlank IRQ Ack
-	AM_RANGE(0x67, 0x67) AM_WRITE(adpcm_data_w				)	// MSM5205 data
-	AM_RANGE(0x68, 0x68) AM_WRITE(dynax_layer_enable_w		)	// Layers Enable
-	AM_RANGE(0x69, 0x69) AM_WRITE(hanamai_priority_w			)	// layer priority
-	AM_RANGE(0x6a, 0x6a) AM_WRITE(dynax_blit_dest_w			)	// Destination Layer
-	AM_RANGE(0x6b, 0x6b) AM_WRITE(dynax_blit_pen_w			)	// Destination Pen
-	AM_RANGE(0x6c, 0x6c) AM_WRITE(dynax_blit_palette01_w		)	// Layers Palettes (Low Bits)
-	AM_RANGE(0x6d, 0x6d) AM_WRITE(dynax_blit_palette23_w		)	//
-	AM_RANGE(0x6e, 0x6e) AM_WRITE(dynax_blit_backpen_w		)	// Background Color
-	AM_RANGE(0x70, 0x70) AM_WRITE(adpcm_reset_w				)	// MSM5205 reset
-	AM_RANGE(0x71, 0x71) AM_WRITE(dynax_flipscreen_w			)	// Flip Screen
-	AM_RANGE(0x72, 0x72) AM_WRITE(dynax_coincounter_0_w		)	// Coin Counters
-	AM_RANGE(0x73, 0x73) AM_WRITE(dynax_coincounter_1_w		)	//
-	AM_RANGE(0x74, 0x74) AM_WRITE(dynax_blitter_ack_w		)	// Blitter IRQ Ack
-	AM_RANGE(0x76, 0x76) AM_WRITE(dynax_blit_palbank_w		)	// Layers Palettes (High Bit)
-	AM_RANGE(0x77, 0x77) AM_WRITE(hanamai_layer_half_w		)	// half of the interleaved layer to write to
-	AM_RANGE(0x78, 0x78) AM_WRITE(YM2203_control_port_0_w	)	// YM2203
-	AM_RANGE(0x79, 0x79) AM_WRITE(YM2203_write_port_0_w		)	//
-	AM_RANGE(0x7a, 0x7a) AM_WRITE(AY8910_control_port_0_w	)	// AY8910
-	AM_RANGE(0x7b, 0x7b) AM_WRITE(AY8910_write_port_0_w		)	//
-//  AM_RANGE(0x7c, 0x7c) AM_WRITE(MWA8_NOP                  )   // CRT Controller
-//  AM_RANGE(0x7d, 0x7d) AM_WRITE(MWA8_NOP                  )   // CRT Controller
+	AM_RANGE(0x00, 0x00) AM_WRITE(dynax_extra_scrollx_w		)	/* screen scroll X */
+	AM_RANGE(0x20, 0x20) AM_WRITE(dynax_extra_scrolly_w		)	/* screen scroll Y */
+	AM_RANGE(0x41, 0x47) AM_WRITE(dynax_blitter_rev2_w		)	/* Blitter */
+	AM_RANGE(0x50, 0x50) AM_WRITE(dynax_rombank_w			)	/* BANK ROM Select  hnkochou only */
+	AM_RANGE(0x64, 0x64) AM_WRITE(hanamai_keyboard_w			)	/* keyboard row select */
+	AM_RANGE(0x65, 0x65) AM_WRITE(dynax_rombank_w			)	/* BANK ROM Select  hanamai only */
+	AM_RANGE(0x66, 0x66) AM_WRITE(dynax_vblank_ack_w			)	/* VBlank IRQ Ack */
+	AM_RANGE(0x67, 0x67) AM_WRITE(adpcm_data_w				)	/* MSM5205 data */
+	AM_RANGE(0x68, 0x68) AM_WRITE(dynax_layer_enable_w		)	/* Layers Enable */
+	AM_RANGE(0x69, 0x69) AM_WRITE(hanamai_priority_w			)	/* layer priority */
+	AM_RANGE(0x6a, 0x6a) AM_WRITE(dynax_blit_dest_w			)	/* Destination Layer */
+	AM_RANGE(0x6b, 0x6b) AM_WRITE(dynax_blit_pen_w			)	/* Destination Pen */
+	AM_RANGE(0x6c, 0x6c) AM_WRITE(dynax_blit_palette01_w		)	/* Layers Palettes (Low Bits) */
+	AM_RANGE(0x6d, 0x6d) AM_WRITE(dynax_blit_palette23_w		)
+	AM_RANGE(0x6e, 0x6e) AM_WRITE(dynax_blit_backpen_w		)	/* Background Color */
+	AM_RANGE(0x70, 0x70) AM_WRITE(adpcm_reset_w				)	/* MSM5205 reset */
+	AM_RANGE(0x71, 0x71) AM_WRITE(dynax_flipscreen_w			)	/* Flip Screen */
+	AM_RANGE(0x72, 0x72) AM_WRITE(dynax_coincounter_0_w		)	/* Coin Counters */
+	AM_RANGE(0x73, 0x73) AM_WRITE(dynax_coincounter_1_w		)
+	AM_RANGE(0x74, 0x74) AM_WRITE(dynax_blitter_ack_w		)	/* Blitter IRQ Ack */
+	AM_RANGE(0x76, 0x76) AM_WRITE(dynax_blit_palbank_w		)	/* Layers Palettes (High Bit) */
+	AM_RANGE(0x77, 0x77) AM_WRITE(hanamai_layer_half_w		)	/* half of the interleaved layer to write to */
+	AM_RANGE(0x78, 0x78) AM_WRITE(YM2203_control_port_0_w	)	/* YM2203 */
+	AM_RANGE(0x79, 0x79) AM_WRITE(YM2203_write_port_0_w		)
+	AM_RANGE(0x7a, 0x7a) AM_WRITE(AY8910_control_port_0_w	)	/* AY8910 */
+	AM_RANGE(0x7b, 0x7b) AM_WRITE(AY8910_write_port_0_w		)
+/*
+ * AM_RANGE(0x7c, 0x7c) AM_WRITE(MWA8_NOP                  )   // CRT Controller
+ * AM_RANGE(0x7d, 0x7d) AM_WRITE(MWA8_NOP                  )   // CRT Controller
+ */
 ADDRESS_MAP_END
 
 
 static ADDRESS_MAP_START( hnoridur_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x21, 0x21) AM_READ(input_port_2_r			)	// Coins
-	AM_RANGE(0x22, 0x22) AM_READ(hanamai_keyboard_1_r	)	// P2
-	AM_RANGE(0x23, 0x23) AM_READ(hanamai_keyboard_0_r	)	// P1
-	AM_RANGE(0x24, 0x24) AM_READ(input_port_1_r			)	// DSW2
-	AM_RANGE(0x25, 0x25) AM_READ(input_port_9_r			)	// DSW4
-	AM_RANGE(0x26, 0x26) AM_READ(input_port_8_r			)	// DSW3
-	AM_RANGE(0x36, 0x36) AM_READ(AY8910_read_port_0_r	)	// AY8910, DSW1
-	AM_RANGE(0x57, 0x57) AM_READ(ret_ff					)	// ?
+	AM_RANGE(0x21, 0x21) AM_READ(input_port_2_r			)	/* Coins */
+	AM_RANGE(0x22, 0x22) AM_READ(hanamai_keyboard_1_r	)	/* P2 */
+	AM_RANGE(0x23, 0x23) AM_READ(hanamai_keyboard_0_r	)	/* P1 */
+	AM_RANGE(0x24, 0x24) AM_READ(input_port_1_r			)	/* DSW2 */
+	AM_RANGE(0x25, 0x25) AM_READ(input_port_9_r			)	/* DSW4 */
+	AM_RANGE(0x26, 0x26) AM_READ(input_port_8_r			)	/* DSW3 */
+	AM_RANGE(0x36, 0x36) AM_READ(AY8910_read_port_0_r	)	/* AY8910, DSW1 */
+	AM_RANGE(0x57, 0x57) AM_READ(ret_ff					)	/* ? */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( hnoridur_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x01, 0x07) AM_WRITE(dynax_blitter_rev2_w		)	// Blitter
-	AM_RANGE(0x20, 0x20) AM_WRITE(hanamai_keyboard_w			)	// keyboard row select
-	AM_RANGE(0x30, 0x30) AM_WRITE(adpcm_reset_w				)	// MSM5205 reset
-	AM_RANGE(0x32, 0x32) AM_WRITE(adpcm_data_w				)	// MSM5205 data
-	AM_RANGE(0x34, 0x34) AM_WRITE(YM2413_register_port_0_w	)	// YM2413
-	AM_RANGE(0x35, 0x35) AM_WRITE(YM2413_data_port_0_w		)	//
-	AM_RANGE(0x38, 0x38) AM_WRITE(AY8910_write_port_0_w		)	// AY8910
-	AM_RANGE(0x3a, 0x3a) AM_WRITE(AY8910_control_port_0_w	)	//
-//  AM_RANGE(0x10, 0x10) AM_WRITE(MWA8_NOP                  )   // CRT Controller
-//  AM_RANGE(0x11, 0x11) AM_WRITE(MWA8_NOP                  )   // CRT Controller
-	AM_RANGE(0x40, 0x40) AM_WRITE(dynax_blit_pen_w			)	// Destination Pen
-	AM_RANGE(0x41, 0x41) AM_WRITE(dynax_blit_dest_w			)	// Destination Layer
-	AM_RANGE(0x42, 0x42) AM_WRITE(dynax_blit_palette01_w		)	// Layers Palettes
-	AM_RANGE(0x43, 0x43) AM_WRITE(dynax_blit_palette23_w		)	//
-	AM_RANGE(0x44, 0x44) AM_WRITE(hanamai_priority_w			)	// layer priority and enable
-	AM_RANGE(0x45, 0x45) AM_WRITE(dynax_blit_backpen_w		)	// Background Color
-	AM_RANGE(0x46, 0x46) AM_WRITE(MWA8_NOP					)	// Blitter ROM bank (TODO)
+	AM_RANGE(0x01, 0x07) AM_WRITE(dynax_blitter_rev2_w		)	/* Blitter */
+	AM_RANGE(0x20, 0x20) AM_WRITE(hanamai_keyboard_w			)	/* keyboard row select */
+	AM_RANGE(0x30, 0x30) AM_WRITE(adpcm_reset_w				)	/* MSM5205 reset */
+	AM_RANGE(0x32, 0x32) AM_WRITE(adpcm_data_w				)	/* MSM5205 data */
+	AM_RANGE(0x34, 0x34) AM_WRITE(YM2413_register_port_0_w	)	/* YM2413 */
+	AM_RANGE(0x35, 0x35) AM_WRITE(YM2413_data_port_0_w		)
+	AM_RANGE(0x38, 0x38) AM_WRITE(AY8910_write_port_0_w		)	/* AY8910 */
+	AM_RANGE(0x3a, 0x3a) AM_WRITE(AY8910_control_port_0_w	)
+/*
+ * AM_RANGE(0x10, 0x10) AM_WRITE(MWA8_NOP                  )   // CRT Controller
+ * AM_RANGE(0x11, 0x11) AM_WRITE(MWA8_NOP                  )   // CRT Controller
+ */
+	AM_RANGE(0x40, 0x40) AM_WRITE(dynax_blit_pen_w			)	/* Destination Pen */
+	AM_RANGE(0x41, 0x41) AM_WRITE(dynax_blit_dest_w			)	/* Destination Layer */
+	AM_RANGE(0x42, 0x42) AM_WRITE(dynax_blit_palette01_w		)	/* Layers Palettes */
+	AM_RANGE(0x43, 0x43) AM_WRITE(dynax_blit_palette23_w		)
+	AM_RANGE(0x44, 0x44) AM_WRITE(hanamai_priority_w			)	/* layer priority and enable */
+	AM_RANGE(0x45, 0x45) AM_WRITE(dynax_blit_backpen_w		)	/* Background Color */
+	AM_RANGE(0x46, 0x46) AM_WRITE(MWA8_NOP					)	/* Blitter ROM bank (TODO) */
 	AM_RANGE(0x47, 0x47) AM_WRITE(hnoridur_palbank_w			)
-	AM_RANGE(0x50, 0x50) AM_WRITE(dynax_extra_scrollx_w		)	// screen scroll X
-	AM_RANGE(0x51, 0x51) AM_WRITE(dynax_extra_scrolly_w		)	// screen scroll Y
-	AM_RANGE(0x54, 0x54) AM_WRITE(hnoridur_rombank_w			)	// BANK ROM Select
-	AM_RANGE(0x55, 0x55) AM_WRITE(MWA8_NOP						)	// ? VBlank IRQ Ack
-	AM_RANGE(0x56, 0x56) AM_WRITE(dynax_vblank_ack_w			)	// VBlank IRQ Ack
-	AM_RANGE(0x60, 0x60) AM_WRITE(dynax_flipscreen_w			)	// Flip Screen
-	AM_RANGE(0x61, 0x61) AM_WRITE(hanamai_layer_half_w		)	// half of the interleaved layer to write to
-	AM_RANGE(0x62, 0x62) AM_WRITE(hnoridur_layer_half2_w		)	//
-	AM_RANGE(0x67, 0x67) AM_WRITE(dynax_blitter_ack_w		)	// Blitter IRQ Ack
-	AM_RANGE(0x70, 0x70) AM_WRITE(dynax_coincounter_0_w		)	// Coin Counters
-	AM_RANGE(0x71, 0x71) AM_WRITE(dynax_coincounter_1_w		)	//
+	AM_RANGE(0x50, 0x50) AM_WRITE(dynax_extra_scrollx_w		)	/* screen scroll X */
+	AM_RANGE(0x51, 0x51) AM_WRITE(dynax_extra_scrolly_w		)	/* screen scroll Y */
+	AM_RANGE(0x54, 0x54) AM_WRITE(hnoridur_rombank_w			)	/* BANK ROM Select */
+	AM_RANGE(0x55, 0x55) AM_WRITE(MWA8_NOP						)	/* ? VBlank IRQ Ack */
+	AM_RANGE(0x56, 0x56) AM_WRITE(dynax_vblank_ack_w			)	/* VBlank IRQ Ack */
+	AM_RANGE(0x60, 0x60) AM_WRITE(dynax_flipscreen_w			)	/* Flip Screen */
+	AM_RANGE(0x61, 0x61) AM_WRITE(hanamai_layer_half_w		)	/* half of the interleaved layer to write to */
+	AM_RANGE(0x62, 0x62) AM_WRITE(hnoridur_layer_half2_w		)
+	AM_RANGE(0x67, 0x67) AM_WRITE(dynax_blitter_ack_w		)	/* Blitter IRQ Ack */
+	AM_RANGE(0x70, 0x70) AM_WRITE(dynax_coincounter_0_w		)	/* Coin Counters */
+	AM_RANGE(0x71, 0x71) AM_WRITE(dynax_coincounter_1_w		)
 ADDRESS_MAP_END
 
 
-// Almost identical to hnoridur
+/* Almost identical to hnoridur */
 static ADDRESS_MAP_START( mcnpshnt_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x21, 0x21) AM_READ(input_port_2_r			)	// Coins
-	AM_RANGE(0x22, 0x22) AM_READ(hanamai_keyboard_1_r	)	// P2
-	AM_RANGE(0x23, 0x23) AM_READ(hanamai_keyboard_0_r	)	// P1
-	AM_RANGE(0x24, 0x24) AM_READ(input_port_0_r			)	// DSW2
-	AM_RANGE(0x26, 0x26) AM_READ(input_port_1_r			)	// DSW3
-	AM_RANGE(0x57, 0x57) AM_READ(ret_ff					)	// ?
+	AM_RANGE(0x21, 0x21) AM_READ(input_port_2_r			)	/* Coins */
+	AM_RANGE(0x22, 0x22) AM_READ(hanamai_keyboard_1_r	)	/* P2 */
+	AM_RANGE(0x23, 0x23) AM_READ(hanamai_keyboard_0_r	)	/* P1 */
+	AM_RANGE(0x24, 0x24) AM_READ(input_port_0_r			)	/* DSW2 */
+	AM_RANGE(0x26, 0x26) AM_READ(input_port_1_r			)	/* DSW3 */
+	AM_RANGE(0x57, 0x57) AM_READ(ret_ff					)	/* ? */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( mcnpshnt_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x01, 0x07) AM_WRITE(dynax_blitter_rev2_w		)	// Blitter
-//  AM_RANGE(0x10, 0x10) AM_WRITE(MWA8_NOP                  )   // CRT Controller
-//  AM_RANGE(0x11, 0x11) AM_WRITE(MWA8_NOP                  )   // CRT Controller
-	AM_RANGE(0x20, 0x20) AM_WRITE(hanamai_keyboard_w			)	// keyboard row select
-	AM_RANGE(0x30, 0x30) AM_WRITE(adpcm_reset_w				)	// MSM5205 reset
-	AM_RANGE(0x32, 0x32) AM_WRITE(adpcm_data_w				)	// MSM5205 data
-	AM_RANGE(0x34, 0x34) AM_WRITE(YM2413_register_port_0_w	)	// YM2413
-	AM_RANGE(0x35, 0x35) AM_WRITE(YM2413_data_port_0_w		)	//
-	AM_RANGE(0x38, 0x38) AM_WRITE(AY8910_write_port_0_w		)	// AY8910
-	AM_RANGE(0x3a, 0x3a) AM_WRITE(AY8910_control_port_0_w	)	//
-	AM_RANGE(0x40, 0x40) AM_WRITE(dynax_blit_pen_w			)	// Destination Pen
-	AM_RANGE(0x41, 0x41) AM_WRITE(dynax_blit_dest_w			)	// Destination Layer
-	AM_RANGE(0x42, 0x42) AM_WRITE(dynax_blit_palette01_w		)	// Layers Palettes
-	AM_RANGE(0x43, 0x43) AM_WRITE(dynax_blit_palette23_w		)	//
-	AM_RANGE(0x44, 0x44) AM_WRITE(hanamai_priority_w			)	// layer priority and enable
-	AM_RANGE(0x45, 0x45) AM_WRITE(dynax_blit_backpen_w		)	// Background Color
+	AM_RANGE(0x01, 0x07) AM_WRITE(dynax_blitter_rev2_w		)	/* Blitter */
+/*
+ * AM_RANGE(0x10, 0x10) AM_WRITE(MWA8_NOP                  )   // CRT Controller
+ * AM_RANGE(0x11, 0x11) AM_WRITE(MWA8_NOP                  )   // CRT Controller
+ */
+	AM_RANGE(0x20, 0x20) AM_WRITE(hanamai_keyboard_w			)	/* keyboard row select */
+	AM_RANGE(0x30, 0x30) AM_WRITE(adpcm_reset_w				)	/* MSM5205 reset */
+	AM_RANGE(0x32, 0x32) AM_WRITE(adpcm_data_w				)	/* MSM5205 data */
+	AM_RANGE(0x34, 0x34) AM_WRITE(YM2413_register_port_0_w	)	/* YM2413 */
+	AM_RANGE(0x35, 0x35) AM_WRITE(YM2413_data_port_0_w		)
+	AM_RANGE(0x38, 0x38) AM_WRITE(AY8910_write_port_0_w		)	/* AY8910 */
+	AM_RANGE(0x3a, 0x3a) AM_WRITE(AY8910_control_port_0_w	)
+	AM_RANGE(0x40, 0x40) AM_WRITE(dynax_blit_pen_w			)	/* Destination Pen */
+	AM_RANGE(0x41, 0x41) AM_WRITE(dynax_blit_dest_w			)	/* Destination Layer */
+	AM_RANGE(0x42, 0x42) AM_WRITE(dynax_blit_palette01_w		)	/* Layers Palettes */
+	AM_RANGE(0x43, 0x43) AM_WRITE(dynax_blit_palette23_w		)
+	AM_RANGE(0x44, 0x44) AM_WRITE(hanamai_priority_w			)	/* layer priority and enable */
+	AM_RANGE(0x45, 0x45) AM_WRITE(dynax_blit_backpen_w		)	/* Background Color */
 	AM_RANGE(0x47, 0x47) AM_WRITE(hnoridur_palbank_w			)
-	AM_RANGE(0x50, 0x50) AM_WRITE(dynax_extra_scrollx_w		)	// screen scroll X
-	AM_RANGE(0x51, 0x51) AM_WRITE(dynax_extra_scrolly_w		)	// screen scroll Y
-	AM_RANGE(0x54, 0x54) AM_WRITE(hnoridur_rombank_w			)	// BANK ROM Select
-	AM_RANGE(0x56, 0x56) AM_WRITE(dynax_vblank_ack_w			)	// VBlank IRQ Ack
-	AM_RANGE(0x60, 0x60) AM_WRITE(dynax_flipscreen_w			)	// Flip Screen
-	AM_RANGE(0x61, 0x61) AM_WRITE(nanajign_layer_half_w		)	// half of the interleaved layer to write to
-	AM_RANGE(0x62, 0x62) AM_WRITE(hnoridur_layer_half2_w		)	//
-	AM_RANGE(0x67, 0x67) AM_WRITE(dynax_blitter_ack_w		)	// Blitter IRQ Ack
-	AM_RANGE(0x70, 0x70) AM_WRITE(dynax_coincounter_0_w		)	// Coin Counters
-	AM_RANGE(0x71, 0x71) AM_WRITE(dynax_coincounter_1_w		)	//
+	AM_RANGE(0x50, 0x50) AM_WRITE(dynax_extra_scrollx_w		)	/* screen scroll X */
+	AM_RANGE(0x51, 0x51) AM_WRITE(dynax_extra_scrolly_w		)	/* screen scroll Y */
+	AM_RANGE(0x54, 0x54) AM_WRITE(hnoridur_rombank_w			)	/* BANK ROM Select */
+	AM_RANGE(0x56, 0x56) AM_WRITE(dynax_vblank_ack_w			)	/* VBlank IRQ Ack */
+	AM_RANGE(0x60, 0x60) AM_WRITE(dynax_flipscreen_w			)	/* Flip Screen */
+	AM_RANGE(0x61, 0x61) AM_WRITE(nanajign_layer_half_w		)	/* half of the interleaved layer to write to */
+	AM_RANGE(0x62, 0x62) AM_WRITE(hnoridur_layer_half2_w		)
+	AM_RANGE(0x67, 0x67) AM_WRITE(dynax_blitter_ack_w		)	/* Blitter IRQ Ack */
+	AM_RANGE(0x70, 0x70) AM_WRITE(dynax_coincounter_0_w		)	/* Coin Counters */
+	AM_RANGE(0x71, 0x71) AM_WRITE(dynax_coincounter_1_w		)
 ADDRESS_MAP_END
 
 
 static ADDRESS_MAP_START( sprtmtch_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x10, 0x10) AM_READ(YM2203_status_port_0_r	)	// YM2203
-	AM_RANGE(0x11, 0x11) AM_READ(YM2203_read_port_0_r	)	// 2 x DSW
-	AM_RANGE(0x20, 0x20) AM_READ(input_port_0_r			)	// P1
-	AM_RANGE(0x21, 0x21) AM_READ(input_port_1_r			)	// P2
-	AM_RANGE(0x22, 0x22) AM_READ(input_port_2_r			)	// Coins
-	AM_RANGE(0x23, 0x23) AM_READ(ret_ff					)	// ?
+	AM_RANGE(0x10, 0x10) AM_READ(YM2203_status_port_0_r	)	/* YM2203 */
+	AM_RANGE(0x11, 0x11) AM_READ(YM2203_read_port_0_r	)	/* 2 x DSW */
+	AM_RANGE(0x20, 0x20) AM_READ(input_port_0_r			)	/* P1 */
+	AM_RANGE(0x21, 0x21) AM_READ(input_port_1_r			)	/* P2 */
+	AM_RANGE(0x22, 0x22) AM_READ(input_port_2_r			)	/* Coins */
+	AM_RANGE(0x23, 0x23) AM_READ(ret_ff					)	/* ? */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( sprtmtch_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x01, 0x07) AM_WRITE(dynax_blitter_rev2_w		)	// Blitter
-	AM_RANGE(0x10, 0x10) AM_WRITE(YM2203_control_port_0_w	)	// YM2203
-	AM_RANGE(0x11, 0x11) AM_WRITE(YM2203_write_port_0_w		)	//
-//  AM_RANGE(0x12, 0x12) AM_WRITE(MWA8_NOP                  )   // CRT Controller
-//  AM_RANGE(0x13, 0x13) AM_WRITE(MWA8_NOP                  )   // CRT Controller
-	AM_RANGE(0x30, 0x30) AM_WRITE(dynax_layer_enable_w		)	// Layers Enable
-	AM_RANGE(0x31, 0x31) AM_WRITE(dynax_rombank_w			)	// BANK ROM Select
-	AM_RANGE(0x32, 0x32) AM_WRITE(dynax_blit_dest_w			)	// Destination Layer
-	AM_RANGE(0x33, 0x33) AM_WRITE(dynax_blit_pen_w			)	// Destination Pen
-	AM_RANGE(0x34, 0x34) AM_WRITE(dynax_blit_palette01_w		)	// Layers Palettes (Low Bits)
-	AM_RANGE(0x35, 0x35) AM_WRITE(dynax_blit_palette23_w		)	//
-	AM_RANGE(0x36, 0x36) AM_WRITE(dynax_blit_backpen_w		)	// Background Color
-	AM_RANGE(0x37, 0x37) AM_WRITE(dynax_vblank_ack_w			)	// VBlank IRQ Ack
-//  AM_RANGE(0x40, 0x40) AM_WRITE(adpcm_reset_w             )   // MSM5205 reset
-	AM_RANGE(0x41, 0x41) AM_WRITE(dynax_flipscreen_w			)	// Flip Screen
-	AM_RANGE(0x42, 0x42) AM_WRITE(dynax_coincounter_0_w		)	// Coin Counters
-	AM_RANGE(0x43, 0x43) AM_WRITE(dynax_coincounter_1_w		)	//
-	AM_RANGE(0x44, 0x44) AM_WRITE(dynax_blitter_ack_w		)	// Blitter IRQ Ack
-	AM_RANGE(0x45, 0x45) AM_WRITE(dynax_blit_palbank_w		)	// Layers Palettes (High Bit)
+	AM_RANGE(0x01, 0x07) AM_WRITE(dynax_blitter_rev2_w		)	/* Blitter */
+	AM_RANGE(0x10, 0x10) AM_WRITE(YM2203_control_port_0_w	)	/* YM2203 */
+	AM_RANGE(0x11, 0x11) AM_WRITE(YM2203_write_port_0_w		)
+/*
+ * AM_RANGE(0x12, 0x12) AM_WRITE(MWA8_NOP                  )   // CRT Controller
+ * AM_RANGE(0x13, 0x13) AM_WRITE(MWA8_NOP                  )   // CRT Controller
+ */
+	AM_RANGE(0x30, 0x30) AM_WRITE(dynax_layer_enable_w		)	/* Layers Enable */
+	AM_RANGE(0x31, 0x31) AM_WRITE(dynax_rombank_w			)	/* BANK ROM Select */
+	AM_RANGE(0x32, 0x32) AM_WRITE(dynax_blit_dest_w			)	/* Destination Layer */
+	AM_RANGE(0x33, 0x33) AM_WRITE(dynax_blit_pen_w			)	/* Destination Pen */
+	AM_RANGE(0x34, 0x34) AM_WRITE(dynax_blit_palette01_w		)	/* Layers Palettes (Low Bits) */
+	AM_RANGE(0x35, 0x35) AM_WRITE(dynax_blit_palette23_w		)
+	AM_RANGE(0x36, 0x36) AM_WRITE(dynax_blit_backpen_w		)	/* Background Color */
+	AM_RANGE(0x37, 0x37) AM_WRITE(dynax_vblank_ack_w			)	/* VBlank IRQ Ack */
+/* AM_RANGE(0x40, 0x40) AM_WRITE(adpcm_reset_w             )   // MSM5205 reset */
+	AM_RANGE(0x41, 0x41) AM_WRITE(dynax_flipscreen_w			)	/* Flip Screen */
+	AM_RANGE(0x42, 0x42) AM_WRITE(dynax_coincounter_0_w		)	/* Coin Counters */
+	AM_RANGE(0x43, 0x43) AM_WRITE(dynax_coincounter_1_w		)
+	AM_RANGE(0x44, 0x44) AM_WRITE(dynax_blitter_ack_w		)	/* Blitter IRQ Ack */
+	AM_RANGE(0x45, 0x45) AM_WRITE(dynax_blit_palbank_w		)	/* Layers Palettes (High Bit) */
 ADDRESS_MAP_END
 
 
 
 static ADDRESS_MAP_START( mjfriday_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x63, 0x63) AM_READ(hanamai_keyboard_0_r	)	// P1
-	AM_RANGE(0x62, 0x62) AM_READ(hanamai_keyboard_1_r	)	// P2
-	AM_RANGE(0x61, 0x61) AM_READ(input_port_2_r			)	// Coins
-	AM_RANGE(0x64, 0x64) AM_READ(input_port_0_r			)	// DSW
-	AM_RANGE(0x67, 0x67) AM_READ(input_port_1_r			)	// DSW
+	AM_RANGE(0x63, 0x63) AM_READ(hanamai_keyboard_0_r	)	/* P1 */
+	AM_RANGE(0x62, 0x62) AM_READ(hanamai_keyboard_1_r	)	/* P2 */
+	AM_RANGE(0x61, 0x61) AM_READ(input_port_2_r			)	/* Coins */
+	AM_RANGE(0x64, 0x64) AM_READ(input_port_0_r			)	/* DSW */
+	AM_RANGE(0x67, 0x67) AM_READ(input_port_1_r			)	/* DSW */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( mjfriday_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x41, 0x47) AM_WRITE(dynax_blitter_rev2_w		)	// Blitter
-//  AM_RANGE(0x50, 0x50) AM_WRITE(MWA8_NOP                  )   // CRT Controller
-//  AM_RANGE(0x51, 0x51) AM_WRITE(MWA8_NOP                  )   // CRT Controller
-	AM_RANGE(0x60, 0x60) AM_WRITE(hanamai_keyboard_w			)	// keyboard row select
-	AM_RANGE(0x70, 0x70) AM_WRITE(YM2413_register_port_0_w	)	// YM2413
-	AM_RANGE(0x71, 0x71) AM_WRITE(YM2413_data_port_0_w		)	//
-	AM_RANGE(0x00, 0x00) AM_WRITE(dynax_blit_pen_w			)	// Destination Pen
-	AM_RANGE(0x01, 0x01) AM_WRITE(dynax_blit_palette01_w		)	// Layers Palettes (Low Bits)
-	AM_RANGE(0x02, 0x02) AM_WRITE(dynax_rombank_w			)	// BANK ROM Select
-	AM_RANGE(0x03, 0x03) AM_WRITE(dynax_blit_backpen_w		)	// Background Color
-	AM_RANGE(0x10, 0x11) AM_WRITE(mjdialq2_blit_dest_w		)	// Destination Layer
-	AM_RANGE(0x12, 0x12) AM_WRITE(dynax_blit_palbank_w		)	// Layers Palettes (High Bit)
-	AM_RANGE(0x13, 0x13) AM_WRITE(dynax_flipscreen_w			)	// Flip Screen
-	AM_RANGE(0x14, 0x14) AM_WRITE(dynax_coincounter_0_w		)	// Coin Counters
-	AM_RANGE(0x15, 0x15) AM_WRITE(dynax_coincounter_1_w		)	//
-	AM_RANGE(0x16, 0x17) AM_WRITE(mjdialq2_layer_enable_w	)	// Layers Enable
-//  AM_RANGE(0x80, 0x80) AM_WRITE(MWA8_NOP                  )   // IRQ ack?
+	AM_RANGE(0x41, 0x47) AM_WRITE(dynax_blitter_rev2_w		)	/* Blitter */
+/*
+ * AM_RANGE(0x50, 0x50) AM_WRITE(MWA8_NOP                  )   // CRT Controller
+ * AM_RANGE(0x51, 0x51) AM_WRITE(MWA8_NOP                  )   // CRT Controller
+ */
+	AM_RANGE(0x60, 0x60) AM_WRITE(hanamai_keyboard_w			)	/* keyboard row select */
+	AM_RANGE(0x70, 0x70) AM_WRITE(YM2413_register_port_0_w	)	/* YM2413 */
+	AM_RANGE(0x71, 0x71) AM_WRITE(YM2413_data_port_0_w		)
+	AM_RANGE(0x00, 0x00) AM_WRITE(dynax_blit_pen_w			)	/* Destination Pen */
+	AM_RANGE(0x01, 0x01) AM_WRITE(dynax_blit_palette01_w		)	/* Layers Palettes (Low Bits) */
+	AM_RANGE(0x02, 0x02) AM_WRITE(dynax_rombank_w			)	/* BANK ROM Select */
+	AM_RANGE(0x03, 0x03) AM_WRITE(dynax_blit_backpen_w		)	/* Background Color */
+	AM_RANGE(0x10, 0x11) AM_WRITE(mjdialq2_blit_dest_w		)	/* Destination Layer */
+	AM_RANGE(0x12, 0x12) AM_WRITE(dynax_blit_palbank_w		)	/* Layers Palettes (High Bit) */
+	AM_RANGE(0x13, 0x13) AM_WRITE(dynax_flipscreen_w			)	/* Flip Screen */
+	AM_RANGE(0x14, 0x14) AM_WRITE(dynax_coincounter_0_w		)	/* Coin Counters */
+	AM_RANGE(0x15, 0x15) AM_WRITE(dynax_coincounter_1_w		)
+	AM_RANGE(0x16, 0x17) AM_WRITE(mjdialq2_layer_enable_w	)	/* Layers Enable */
+/* AM_RANGE(0x80, 0x80) AM_WRITE(MWA8_NOP                  )   // IRQ ack? */
 ADDRESS_MAP_END
 
 
 static ADDRESS_MAP_START( nanajign_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x11, 0x11) AM_READ(input_port_2_r			)	// Coins
-	AM_RANGE(0x12, 0x12) AM_READ(hanamai_keyboard_1_r	)	// P2
-	AM_RANGE(0x13, 0x13) AM_READ(hanamai_keyboard_0_r	)	// P1
-	AM_RANGE(0x14, 0x14) AM_READ(input_port_0_r			)	// DSW1
-	AM_RANGE(0x15, 0x15) AM_READ(input_port_1_r			)	// DSW2
-	AM_RANGE(0x16, 0x16) AM_READ(input_port_8_r			)	// DSW3
+	AM_RANGE(0x11, 0x11) AM_READ(input_port_2_r			)	/* Coins */
+	AM_RANGE(0x12, 0x12) AM_READ(hanamai_keyboard_1_r	)	/* P2 */
+	AM_RANGE(0x13, 0x13) AM_READ(hanamai_keyboard_0_r	)	/* P1 */
+	AM_RANGE(0x14, 0x14) AM_READ(input_port_0_r			)	/* DSW1 */
+	AM_RANGE(0x15, 0x15) AM_READ(input_port_1_r			)	/* DSW2 */
+	AM_RANGE(0x16, 0x16) AM_READ(input_port_8_r			)	/* DSW3 */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( nanajign_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(adpcm_reset_w				)	// MSM5205 reset
-	AM_RANGE(0x02, 0x02) AM_WRITE(adpcm_data_w				)	// MSM5205 data
-	AM_RANGE(0x04, 0x04) AM_WRITE(YM2413_register_port_0_w	)	// YM2413
-	AM_RANGE(0x05, 0x05) AM_WRITE(YM2413_data_port_0_w		)	//
-	AM_RANGE(0x08, 0x08) AM_WRITE(AY8910_write_port_0_w		)	// AY8910
-	AM_RANGE(0x0a, 0x0a) AM_WRITE(AY8910_control_port_0_w	)	//
-	AM_RANGE(0x10, 0x10) AM_WRITE(hanamai_keyboard_w			)	// keyboard row select
-//  AM_RANGE(0x20, 0x21) AM_WRITE(MWA8_NOP                  )   // CRT Controller
-	AM_RANGE(0x31, 0x37) AM_WRITE(dynax_blitter_rev2_w		)	// Blitter
-	AM_RANGE(0x40, 0x40) AM_WRITE(dynax_coincounter_0_w		)	// Coin Counter
-	AM_RANGE(0x50, 0x50) AM_WRITE(dynax_flipscreen_w			)	// Flip Screen
-	AM_RANGE(0x51, 0x51) AM_WRITE(hanamai_layer_half_w		)	// half of the interleaved layer to write to
-	AM_RANGE(0x52, 0x52) AM_WRITE(hnoridur_layer_half2_w		)	//
-	AM_RANGE(0x57, 0x57) AM_WRITE(dynax_blitter_ack_w		)	// Blitter IRQ Ack
-	AM_RANGE(0x60, 0x60) AM_WRITE(dynax_extra_scrollx_w		)	// screen scroll X
-	AM_RANGE(0x62, 0x62) AM_WRITE(dynax_extra_scrolly_w		)	// screen scroll Y
-	AM_RANGE(0x6a, 0x6a) AM_WRITE(hnoridur_rombank_w			)	// BANK ROM Select
-	AM_RANGE(0x6c, 0x6c) AM_WRITE(dynax_vblank_ack_w			)	// VBlank IRQ Ack
-	AM_RANGE(0x70, 0x70) AM_WRITE(dynax_blit_pen_w			)	// Destination Pen
-	AM_RANGE(0x71, 0x71) AM_WRITE(dynax_blit_dest_w			)	// Destination Layer
-	AM_RANGE(0x72, 0x72) AM_WRITE(dynax_blit_palette01_w		)	// Layers Palettes
-	AM_RANGE(0x73, 0x73) AM_WRITE(dynax_blit_palette23_w		)	//
-	AM_RANGE(0x74, 0x74) AM_WRITE(hanamai_priority_w			)	// layer priority and enable
-	AM_RANGE(0x75, 0x75) AM_WRITE(dynax_blit_backpen_w		)	// Background Color
+	AM_RANGE(0x00, 0x00) AM_WRITE(adpcm_reset_w				)	/* MSM5205 reset */
+	AM_RANGE(0x02, 0x02) AM_WRITE(adpcm_data_w				)	/* MSM5205 data */
+	AM_RANGE(0x04, 0x04) AM_WRITE(YM2413_register_port_0_w	)	/* YM2413 */
+	AM_RANGE(0x05, 0x05) AM_WRITE(YM2413_data_port_0_w		)
+	AM_RANGE(0x08, 0x08) AM_WRITE(AY8910_write_port_0_w		)	/* AY8910 */
+	AM_RANGE(0x0a, 0x0a) AM_WRITE(AY8910_control_port_0_w	)
+	AM_RANGE(0x10, 0x10) AM_WRITE(hanamai_keyboard_w			)	/* keyboard row select */
+/* AM_RANGE(0x20, 0x21) AM_WRITE(MWA8_NOP                  )   // CRT Controller */
+	AM_RANGE(0x31, 0x37) AM_WRITE(dynax_blitter_rev2_w		)	/* Blitter */
+	AM_RANGE(0x40, 0x40) AM_WRITE(dynax_coincounter_0_w		)	/* Coin Counter */
+	AM_RANGE(0x50, 0x50) AM_WRITE(dynax_flipscreen_w			)	/* Flip Screen */
+	AM_RANGE(0x51, 0x51) AM_WRITE(hanamai_layer_half_w		)	/* half of the interleaved layer to write to */
+	AM_RANGE(0x52, 0x52) AM_WRITE(hnoridur_layer_half2_w		)
+	AM_RANGE(0x57, 0x57) AM_WRITE(dynax_blitter_ack_w		)	/* Blitter IRQ Ack */
+	AM_RANGE(0x60, 0x60) AM_WRITE(dynax_extra_scrollx_w		)	/* screen scroll X */
+	AM_RANGE(0x62, 0x62) AM_WRITE(dynax_extra_scrolly_w		)	/* screen scroll Y */
+	AM_RANGE(0x6a, 0x6a) AM_WRITE(hnoridur_rombank_w			)	/* BANK ROM Select */
+	AM_RANGE(0x6c, 0x6c) AM_WRITE(dynax_vblank_ack_w			)	/* VBlank IRQ Ack */
+	AM_RANGE(0x70, 0x70) AM_WRITE(dynax_blit_pen_w			)	/* Destination Pen */
+	AM_RANGE(0x71, 0x71) AM_WRITE(dynax_blit_dest_w			)	/* Destination Layer */
+	AM_RANGE(0x72, 0x72) AM_WRITE(dynax_blit_palette01_w		)	/* Layers Palettes */
+	AM_RANGE(0x73, 0x73) AM_WRITE(dynax_blit_palette23_w		)
+	AM_RANGE(0x74, 0x74) AM_WRITE(hanamai_priority_w			)	/* layer priority and enable */
+	AM_RANGE(0x75, 0x75) AM_WRITE(dynax_blit_backpen_w		)	/* Background Color */
 	AM_RANGE(0x77, 0x77) AM_WRITE(hnoridur_palbank_w			)
 ADDRESS_MAP_END
 
 
-
-/***************************************************************************
-                    Yarunara / Quiz TV Q&Q / Mahjong Angels
-***************************************************************************/
 
 static UINT8 yarunara_select, yarunara_ip;
 static WRITE8_HANDLER( yarunara_input_w )
@@ -820,10 +796,10 @@ static READ8_HANDLER( yarunara_input_r )
 			switch( yarunara_select )
 			{
 				case 0x00:
-					return readinputportbytag("IN2");	// coins
+					return readinputportbytag("IN2");	/* coins */
 
 				case 0x02:
-					return 0xff;	// bit 7 must be 1. Bit 2?
+					return 0xff;	/* bit 7 must be 1. Bit 2? */
 
 				default:
 					return 0xff;
@@ -834,13 +810,13 @@ static READ8_HANDLER( yarunara_input_r )
 		{
 			switch( yarunara_select )
 			{
-				// player 2
-				case 0x01:	//quiztvqq
+				/* player 2 */
+				case 0x01:	/* quiztvqq */
 				case 0x81:
 					return readinputport(3 + 5 + yarunara_ip++);
 
-				// player 1
-				case 0x02:	//quiztvqq
+				/* player 1 */
+				case 0x02:	/* quiztvqq */
 				case 0x82:
 					return readinputport(3 + yarunara_ip++);
 
@@ -859,7 +835,7 @@ static WRITE8_HANDLER( yarunara_rombank_w )
 
 	hnoridur_bank = data;
 	if (data == 0x1c)
-		rom[0x0d] = 0x00;	// RTC
+		rom[0x0d] = 0x00;	/* RTC */
 }
 
 WRITE8_HANDLER( yarunara_flipscreen_w )
@@ -869,45 +845,45 @@ WRITE8_HANDLER( yarunara_flipscreen_w )
 
 static ADDRESS_MAP_START( yarunara_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x02, 0x03) AM_READ(yarunara_input_r	)	// Controls
-	AM_RANGE(0x4c, 0x4c) AM_READ(input_port_0_r		)	// DSW 1
-	AM_RANGE(0x4f, 0x4f) AM_READ(input_port_1_r		)	// DSW 2
+	AM_RANGE(0x02, 0x03) AM_READ(yarunara_input_r	)	/* Controls */
+	AM_RANGE(0x4c, 0x4c) AM_READ(input_port_0_r		)	/* DSW 1 */
+	AM_RANGE(0x4f, 0x4f) AM_READ(input_port_1_r		)	/* DSW 2 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( yarunara_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x01) AM_WRITE(yarunara_input_w			)	// Controls
-	AM_RANGE(0x11, 0x17) AM_WRITE(dynax_blitter_rev2_w		)	// Blitter
-	AM_RANGE(0x20, 0x20) AM_WRITE(adpcm_reset_w				)	// MSM5205 reset
-	AM_RANGE(0x22, 0x22) AM_WRITE(adpcm_data_w				)	// MSM5205 data
-	AM_RANGE(0x24, 0x24) AM_WRITE(YM2413_register_port_0_w	)	// YM2413
-	AM_RANGE(0x25, 0x25) AM_WRITE(YM2413_data_port_0_w		)	//
-	AM_RANGE(0x28, 0x28) AM_WRITE(AY8910_write_port_0_w		)	// AY8910
-	AM_RANGE(0x2a, 0x2a) AM_WRITE(AY8910_control_port_0_w	)	//
-	AM_RANGE(0x48, 0x48) AM_WRITE(dynax_extra_scrollx_w		)	// screen scroll X
-	AM_RANGE(0x49, 0x49) AM_WRITE(dynax_extra_scrolly_w		)	// screen scroll Y
-	AM_RANGE(0x4a, 0x4a) AM_WRITE(yarunara_rombank_w			)	// BANK ROM Select
-	AM_RANGE(0x4b, 0x4b) AM_WRITE(dynax_vblank_ack_w			)	// VBlank IRQ Ack
+	AM_RANGE(0x00, 0x01) AM_WRITE(yarunara_input_w			)	/* Controls */
+	AM_RANGE(0x11, 0x17) AM_WRITE(dynax_blitter_rev2_w		)	/* Blitter */
+	AM_RANGE(0x20, 0x20) AM_WRITE(adpcm_reset_w				)	/* MSM5205 reset */
+	AM_RANGE(0x22, 0x22) AM_WRITE(adpcm_data_w				)	/* MSM5205 data */
+	AM_RANGE(0x24, 0x24) AM_WRITE(YM2413_register_port_0_w	)	/* YM2413 */
+	AM_RANGE(0x25, 0x25) AM_WRITE(YM2413_data_port_0_w		)
+	AM_RANGE(0x28, 0x28) AM_WRITE(AY8910_write_port_0_w		)	/* AY8910 */
+	AM_RANGE(0x2a, 0x2a) AM_WRITE(AY8910_control_port_0_w	)
+	AM_RANGE(0x48, 0x48) AM_WRITE(dynax_extra_scrollx_w		)	/* screen scroll X */
+	AM_RANGE(0x49, 0x49) AM_WRITE(dynax_extra_scrolly_w		)	/* screen scroll Y */
+	AM_RANGE(0x4a, 0x4a) AM_WRITE(yarunara_rombank_w			)	/* BANK ROM Select */
+	AM_RANGE(0x4b, 0x4b) AM_WRITE(dynax_vblank_ack_w			)	/* VBlank IRQ Ack */
 
 	AM_RANGE(0x50, 0x50) AM_WRITE(yarunara_flipscreen_w		)
-	AM_RANGE(0x51, 0x51) AM_WRITE(yarunara_layer_half_w		)	// half of the interleaved layer to write to
-	AM_RANGE(0x52, 0x52) AM_WRITE(yarunara_layer_half2_w		)	//
-	// 53 ?
-	// 54 ?
-	AM_RANGE(0x57, 0x57) AM_WRITE(dynax_blitter_ack_w		)	// Blitter IRQ Ack
-	AM_RANGE(0x68, 0x68) AM_WRITE(dynax_blit_pen_w			)	// Destination Pen
-	AM_RANGE(0x69, 0x69) AM_WRITE(dynax_blit_dest_w			)	// Destination Layer
-	AM_RANGE(0x6a, 0x6a) AM_WRITE(dynax_blit_palette01_w		)	// Layers Palettes
-	AM_RANGE(0x6b, 0x6b) AM_WRITE(dynax_blit_palette23_w		)	//
-	AM_RANGE(0x6c, 0x6c) AM_WRITE(hanamai_priority_w			)	// layer priority and enable
-	AM_RANGE(0x6d, 0x6d) AM_WRITE(dynax_blit_backpen_w		)	// Background Color
-	// 6e ?
+	AM_RANGE(0x51, 0x51) AM_WRITE(yarunara_layer_half_w		)	/* half of the interleaved layer to write to */
+	AM_RANGE(0x52, 0x52) AM_WRITE(yarunara_layer_half2_w		)
+	/*
+	 * 53 ?
+	 * 54 ?
+	 */
+	AM_RANGE(0x57, 0x57) AM_WRITE(dynax_blitter_ack_w		)	/* Blitter IRQ Ack */
+	AM_RANGE(0x68, 0x68) AM_WRITE(dynax_blit_pen_w			)	/* Destination Pen */
+	AM_RANGE(0x69, 0x69) AM_WRITE(dynax_blit_dest_w			)	/* Destination Layer */
+	AM_RANGE(0x6a, 0x6a) AM_WRITE(dynax_blit_palette01_w		)	/* Layers Palettes */
+	AM_RANGE(0x6b, 0x6b) AM_WRITE(dynax_blit_palette23_w		)
+	AM_RANGE(0x6c, 0x6c) AM_WRITE(hanamai_priority_w			)	/* layer priority and enable */
+	AM_RANGE(0x6d, 0x6d) AM_WRITE(dynax_blit_backpen_w		)	/* Background Color */
+	/* 6e ? */
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                            Jantouki - Main CPU
-***************************************************************************/
+/* Jantouki - Main CPU */
 
 UINT8 dynax_soundlatch_ack;
 UINT8 dynax_soundlatch_full;
@@ -929,56 +905,55 @@ WRITE8_HANDLER( jantouki_soundlatch_w )
 
 READ8_HANDLER( jantouki_blitter_busy_r )
 {
-	return 0;	// bit 0 & 1
+	return 0;	/* bit 0 & 1 */
 }
 
 static WRITE8_HANDLER( jantouki_rombank_w )
 {
 	UINT8 *ROM = memory_region(REGION_CPU1);
 	memory_set_bankptr(1,&ROM[0x8000 + 0x8000*(data&0x0f)]);
-	set_led_status(0,data & 0x10);	// maybe
+	set_led_status(0,data & 0x10);	/* maybe */
 }
 
 static ADDRESS_MAP_START( jantouki_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x4a, 0x4a) AM_READ(jantouki_soundlatch_ack_r	)	// Soundlatch status
-	AM_RANGE(0x52, 0x52) AM_READ(hanamai_keyboard_0_r		)	// P1
-	AM_RANGE(0x54, 0x54) AM_READ(input_port_2_r				)	// Coins
-	AM_RANGE(0x55, 0x55) AM_READ(input_port_0_r				)	// DSW1
-	AM_RANGE(0x56, 0x56) AM_READ(input_port_1_r				)	// DSW2
-	AM_RANGE(0x67, 0x67) AM_READ(jantouki_blitter_busy_r		)	//
+	AM_RANGE(0x4a, 0x4a) AM_READ(jantouki_soundlatch_ack_r	)	/* Soundlatch status */
+	AM_RANGE(0x52, 0x52) AM_READ(hanamai_keyboard_0_r		)	/* P1 */
+	AM_RANGE(0x54, 0x54) AM_READ(input_port_2_r				)	/* Coins */
+	AM_RANGE(0x55, 0x55) AM_READ(input_port_0_r				)	/* DSW1 */
+	AM_RANGE(0x56, 0x56) AM_READ(input_port_1_r				)	/* DSW2 */
+	AM_RANGE(0x67, 0x67) AM_READ(jantouki_blitter_busy_r		)
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( jantouki_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-//  AM_RANGE(0x40, 0x41) AM_WRITE(MWA8_NOP                  )   // CRT Controller
-	AM_RANGE(0x48, 0x48) AM_WRITE(jantouki_rombank_w			)	// BANK ROM Select
-	AM_RANGE(0x49, 0x49) AM_WRITE(jantouki_soundlatch_w		)	// To Sound CPU
-	AM_RANGE(0x4b, 0x4b) AM_WRITE(dynax_blit2_dest_w			)	// Destination Layer 2
-	AM_RANGE(0x4d, 0x4d) AM_WRITE(dynax_blit_dest_w			)	// Destination Layer
-	AM_RANGE(0x4f, 0x4f) AM_WRITE(MWA8_NOP					)	// Blitter ROM bank (TODO)
-	AM_RANGE(0x50, 0x50) AM_WRITE(jantouki_vblank_ack_w		)	// VBlank IRQ Ack
-	AM_RANGE(0x51, 0x51) AM_WRITE(hanamai_keyboard_w			)	// keyboard row select
-	AM_RANGE(0x58, 0x58) AM_WRITE(dynax_coincounter_0_w		)	// Coin Counter
-	AM_RANGE(0x5b, 0x5b) AM_WRITE(dynax_blit2_palbank_w		)	// Layers Palettes (High Bit)
-	AM_RANGE(0x5d, 0x5d) AM_WRITE(dynax_blit_palbank_w		)	//
-	AM_RANGE(0x5e, 0x5e) AM_WRITE(jantouki_blitter_ack_w		)	// Blitter IRQ Ack
-	AM_RANGE(0x5f, 0x5f) AM_WRITE(jantouki_blitter2_ack_w	)	// Blitter 2 IRQ Ack
-	AM_RANGE(0x60, 0x60) AM_WRITE(dynax_blit_palette67_w		)	// Layers Palettes (Low Bits)
-	AM_RANGE(0x61, 0x61) AM_WRITE(dynax_blit_palette45_w		)	//
-	AM_RANGE(0x62, 0x62) AM_WRITE(dynax_blit_palette23_w		)	//
-	AM_RANGE(0x63, 0x63) AM_WRITE(dynax_blit_palette01_w		)	//
-	AM_RANGE(0x64, 0x64) AM_WRITE(dynax_blit_backpen_w		)	// Background Color
-	AM_RANGE(0x65, 0x65) AM_WRITE(dynax_blit2_pen_w			)	// Destination Pen 2
-	AM_RANGE(0x66, 0x66) AM_WRITE(dynax_blit_pen_w			)	// Destination Pen
-	AM_RANGE(0x69, 0x6f) AM_WRITE(jantouki_blitter2_rev2_w	)	// Blitter
-	AM_RANGE(0x71, 0x77) AM_WRITE(jantouki_blitter_rev2_w	)	// Blitter
-	AM_RANGE(0x78, 0x7e) AM_WRITE(jantouki_layer_enable_w	)	// Layers Enable
+/* AM_RANGE(0x40, 0x41) AM_WRITE(MWA8_NOP                  )   // CRT Controller */
+	AM_RANGE(0x48, 0x48) AM_WRITE(jantouki_rombank_w			)	/* BANK ROM Select */
+	AM_RANGE(0x49, 0x49) AM_WRITE(jantouki_soundlatch_w		)	/* To Sound CPU */
+	AM_RANGE(0x4b, 0x4b) AM_WRITE(dynax_blit2_dest_w			)	/* Destination Layer 2 */
+	AM_RANGE(0x4d, 0x4d) AM_WRITE(dynax_blit_dest_w			)	/* Destination Layer */
+	AM_RANGE(0x4f, 0x4f) AM_WRITE(MWA8_NOP					)	/* Blitter ROM bank (TODO) */
+	AM_RANGE(0x50, 0x50) AM_WRITE(jantouki_vblank_ack_w		)	/* VBlank IRQ Ack */
+	AM_RANGE(0x51, 0x51) AM_WRITE(hanamai_keyboard_w			)	/* keyboard row select */
+	AM_RANGE(0x58, 0x58) AM_WRITE(dynax_coincounter_0_w		)	/* Coin Counter */
+	AM_RANGE(0x5b, 0x5b) AM_WRITE(dynax_blit2_palbank_w		)	/* Layers Palettes (High Bit) */
+	AM_RANGE(0x5d, 0x5d) AM_WRITE(dynax_blit_palbank_w		)
+	AM_RANGE(0x5e, 0x5e) AM_WRITE(jantouki_blitter_ack_w		)	/* Blitter IRQ Ack */
+	AM_RANGE(0x5f, 0x5f) AM_WRITE(jantouki_blitter2_ack_w	)	/* Blitter 2 IRQ Ack */
+	AM_RANGE(0x60, 0x60) AM_WRITE(dynax_blit_palette67_w		)	/* Layers Palettes (Low Bits) */
+	AM_RANGE(0x61, 0x61) AM_WRITE(dynax_blit_palette45_w		)
+	AM_RANGE(0x62, 0x62) AM_WRITE(dynax_blit_palette23_w		)
+	AM_RANGE(0x63, 0x63) AM_WRITE(dynax_blit_palette01_w		)
+	AM_RANGE(0x64, 0x64) AM_WRITE(dynax_blit_backpen_w		)	/* Background Color */
+	AM_RANGE(0x65, 0x65) AM_WRITE(dynax_blit2_pen_w			)	/* Destination Pen 2 */
+	AM_RANGE(0x66, 0x66) AM_WRITE(dynax_blit_pen_w			)	/* Destination Pen */
+	AM_RANGE(0x69, 0x6f) AM_WRITE(jantouki_blitter2_rev2_w	)	/* Blitter */
+	AM_RANGE(0x71, 0x77) AM_WRITE(jantouki_blitter_rev2_w	)	/* Blitter */
+	AM_RANGE(0x78, 0x7e) AM_WRITE(jantouki_layer_enable_w	)	/* Layers Enable */
 ADDRESS_MAP_END
 
-/***************************************************************************
-                            Jantouki - Sound CPU
-***************************************************************************/
-
+/**
+ * Jantouki - Sound CPU
+ */
 WRITE8_HANDLER( jantouki_soundlatch_ack_w )
 {
 	dynax_soundlatch_ack = data;
@@ -999,30 +974,26 @@ READ8_HANDLER( jantouki_soundlatch_status_r )
 
 static ADDRESS_MAP_START( jantouki_sound_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x21, 0x21) AM_READ(AY8910_read_port_0_r			)	// AY8910
-	AM_RANGE(0x28, 0x28) AM_READ(YM2203_status_port_0_r			)	// YM2203
-	AM_RANGE(0x29, 0x29) AM_READ(YM2203_read_port_0_r			)	//
-	AM_RANGE(0x50, 0x50) AM_READ(jantouki_soundlatch_status_r	)	// Soundlatch status
-	AM_RANGE(0x70, 0x70) AM_READ(jantouki_soundlatch_r			)	// From Main CPU
+	AM_RANGE(0x21, 0x21) AM_READ(AY8910_read_port_0_r			)	/* AY8910 */
+	AM_RANGE(0x28, 0x28) AM_READ(YM2203_status_port_0_r			)	/* YM2203 */
+	AM_RANGE(0x29, 0x29) AM_READ(YM2203_read_port_0_r			)
+	AM_RANGE(0x50, 0x50) AM_READ(jantouki_soundlatch_status_r	)	/* Soundlatch status */
+	AM_RANGE(0x70, 0x70) AM_READ(jantouki_soundlatch_r			)	/* From Main CPU */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( jantouki_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(jantouki_sound_rombank_w		)	// BANK ROM Select
-	AM_RANGE(0x10, 0x10) AM_WRITE(jantouki_sound_vblank_ack_w	)	// VBlank IRQ Ack
-	AM_RANGE(0x22, 0x22) AM_WRITE(AY8910_write_port_0_w			)	// AY8910
-	AM_RANGE(0x23, 0x23) AM_WRITE(AY8910_control_port_0_w		)	//
-	AM_RANGE(0x28, 0x28) AM_WRITE(YM2203_control_port_0_w		)	// YM2203
-	AM_RANGE(0x29, 0x29) AM_WRITE(YM2203_write_port_0_w			)	//
-	AM_RANGE(0x30, 0x30) AM_WRITE(adpcm_reset_w					)	// MSM5205 reset
-	AM_RANGE(0x40, 0x40) AM_WRITE(adpcm_data_w					)	// MSM5205 data
-	AM_RANGE(0x60, 0x60) AM_WRITE(jantouki_soundlatch_ack_w		)	// Soundlatch status
+	AM_RANGE(0x00, 0x00) AM_WRITE(jantouki_sound_rombank_w		)	/* BANK ROM Select */
+	AM_RANGE(0x10, 0x10) AM_WRITE(jantouki_sound_vblank_ack_w	)	/* VBlank IRQ Ack */
+	AM_RANGE(0x22, 0x22) AM_WRITE(AY8910_write_port_0_w			)	/* AY8910 */
+	AM_RANGE(0x23, 0x23) AM_WRITE(AY8910_control_port_0_w		)
+	AM_RANGE(0x28, 0x28) AM_WRITE(YM2203_control_port_0_w		)	/* YM2203 */
+	AM_RANGE(0x29, 0x29) AM_WRITE(YM2203_write_port_0_w			)
+	AM_RANGE(0x30, 0x30) AM_WRITE(adpcm_reset_w					)	/* MSM5205 reset */
+	AM_RANGE(0x40, 0x40) AM_WRITE(adpcm_data_w					)	/* MSM5205 data */
+	AM_RANGE(0x60, 0x60) AM_WRITE(jantouki_soundlatch_ack_w		)	/* Soundlatch status */
 ADDRESS_MAP_END
 
 
-
-/***************************************************************************
-                            Mahjong Electron Base
-***************************************************************************/
 
 static READ8_HANDLER( mjelctrn_keyboard_1_r )
 {
@@ -1032,7 +1003,7 @@ static READ8_HANDLER( mjelctrn_keyboard_1_r )
 static READ8_HANDLER( mjelctrn_dsw_r )
 {
 	int dsw = (keyb & 0xc0) >> 6;
-	if (dsw >= 2)	dsw = dsw - 2 + 8;	// 0-3 -> IN0,IN1,IN8,IN9
+	if (dsw >= 2)	dsw = dsw - 2 + 8;	/* 0-3 -> IN0,IN1,IN8,IN9 */
 	return readinputport(dsw);
 }
 
@@ -1043,54 +1014,50 @@ static WRITE8_HANDLER( mjelctrn_blitter_ack_w )
 
 static ADDRESS_MAP_START( mjelctrn_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x81, 0x81) AM_READ(input_port_2_r			)	// Coins
-	AM_RANGE(0x82, 0x82) AM_READ(mjelctrn_keyboard_1_r	)	// P2
-	AM_RANGE(0x83, 0x83) AM_READ(hanamai_keyboard_0_r	)	// P1
-	AM_RANGE(0x84, 0x84) AM_READ(mjelctrn_dsw_r			)	// DSW x 4
-	AM_RANGE(0x85, 0x85) AM_READ(ret_ff					)	// ?
+	AM_RANGE(0x81, 0x81) AM_READ(input_port_2_r			)	/* Coins */
+	AM_RANGE(0x82, 0x82) AM_READ(mjelctrn_keyboard_1_r	)	/* P2 */
+	AM_RANGE(0x83, 0x83) AM_READ(hanamai_keyboard_0_r	)	/* P1 */
+	AM_RANGE(0x84, 0x84) AM_READ(mjelctrn_dsw_r			)	/* DSW x 4 */
+	AM_RANGE(0x85, 0x85) AM_READ(ret_ff					)	/* ? */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( mjelctrn_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x04, 0x04) AM_WRITE(YM2413_register_port_0_w	)	// YM2413
-	AM_RANGE(0x05, 0x05) AM_WRITE(YM2413_data_port_0_w		)	//
-	AM_RANGE(0x08, 0x08) AM_WRITE(AY8910_write_port_0_w		)	// AY8910
-	AM_RANGE(0x0a, 0x0a) AM_WRITE(AY8910_control_port_0_w	)	//
-AM_RANGE(0x11, 0x12) AM_WRITE(mjelctrn_blitter_ack_w)			//?
-	//neruton
-	AM_RANGE(0x00, 0x00) AM_WRITE(adpcm_reset_w				)	// MSM5205 reset
-	AM_RANGE(0x02, 0x02) AM_WRITE(adpcm_data_w				)	// MSM5205 data
-//  AM_RANGE(0x20, 0x20) AM_WRITE(MWA8_NOP                  )   // CRT Controller
-//  AM_RANGE(0x21, 0x21) AM_WRITE(MWA8_NOP                  )   // CRT Controller
-	AM_RANGE(0x40, 0x40) AM_WRITE(dynax_coincounter_0_w		)	// Coin Counters
-	AM_RANGE(0x41, 0x41) AM_WRITE(dynax_coincounter_1_w		)	//
-	AM_RANGE(0x60, 0x60) AM_WRITE(dynax_extra_scrollx_w		)	// screen scroll X
-	AM_RANGE(0x62, 0x62) AM_WRITE(dynax_extra_scrolly_w		)	// screen scroll Y
-//  AM_RANGE(0x64, 0x64) AM_WRITE(dynax_extra_scrollx_w     )   // screen scroll X
-//  AM_RANGE(0x66, 0x66) AM_WRITE(dynax_extra_scrolly_w     )   // screen scroll Y
-	AM_RANGE(0x6a, 0x6a) AM_WRITE(hnoridur_rombank_w		)	// BANK ROM Select
-	AM_RANGE(0x80, 0x80) AM_WRITE(hanamai_keyboard_w		)	// keyboard row select
-	AM_RANGE(0xa1, 0xa7) AM_WRITE(dynax_blitter_rev2_w		)	// Blitter
-	AM_RANGE(0xc0, 0xc0) AM_WRITE(dynax_flipscreen_w		)	// Flip Screen
-	AM_RANGE(0xc1, 0xc1) AM_WRITE(hanamai_layer_half_w		)	// half of the interleaved layer to write to
-	AM_RANGE(0xc2, 0xc2) AM_WRITE(hnoridur_layer_half2_w	)	//
-//  c3,c4   seem to be related to wrap around enable
-	AM_RANGE(0xe0, 0xe0) AM_WRITE(dynax_blit_pen_w			)	// Destination Pen
-	AM_RANGE(0xe1, 0xe1) AM_WRITE(dynax_blit_dest_w			)	// Destination Layer
-	AM_RANGE(0xe2, 0xe2) AM_WRITE(dynax_blit_palette01_w	)	// Layers Palettes
-	AM_RANGE(0xe3, 0xe3) AM_WRITE(dynax_blit_palette23_w	)	//
-	AM_RANGE(0xe4, 0xe4) AM_WRITE(hanamai_priority_w		)	// layer priority and enable
-	AM_RANGE(0xe5, 0xe5) AM_WRITE(dynax_blit_backpen_w		)	// Background Color
-	AM_RANGE(0xe6, 0xe6) AM_WRITE(MWA8_NOP					)	// Blitter ROM bank (TODO)
+	AM_RANGE(0x04, 0x04) AM_WRITE(YM2413_register_port_0_w	)	/* YM2413 */
+	AM_RANGE(0x05, 0x05) AM_WRITE(YM2413_data_port_0_w		)
+	AM_RANGE(0x08, 0x08) AM_WRITE(AY8910_write_port_0_w		)	/* AY8910 */
+	AM_RANGE(0x0a, 0x0a) AM_WRITE(AY8910_control_port_0_w	)
+AM_RANGE(0x11, 0x12) AM_WRITE(mjelctrn_blitter_ack_w)			/* ? */
+	/* neruton */
+	AM_RANGE(0x00, 0x00) AM_WRITE(adpcm_reset_w				)	/* MSM5205 reset */
+	AM_RANGE(0x02, 0x02) AM_WRITE(adpcm_data_w				)	/* MSM5205 data */
+/*
+ * AM_RANGE(0x20, 0x20) AM_WRITE(MWA8_NOP                  )   // CRT Controller
+ * AM_RANGE(0x21, 0x21) AM_WRITE(MWA8_NOP                  )   // CRT Controller
+ */
+	AM_RANGE(0x40, 0x40) AM_WRITE(dynax_coincounter_0_w		)	/* Coin Counters */
+	AM_RANGE(0x41, 0x41) AM_WRITE(dynax_coincounter_1_w		)
+	AM_RANGE(0x60, 0x60) AM_WRITE(dynax_extra_scrollx_w		)	/* screen scroll X */
+	AM_RANGE(0x62, 0x62) AM_WRITE(dynax_extra_scrolly_w		)	/* screen scroll Y */
+/*
+ * AM_RANGE(0x64, 0x64) AM_WRITE(dynax_extra_scrollx_w     )   // screen scroll X
+ * AM_RANGE(0x66, 0x66) AM_WRITE(dynax_extra_scrolly_w     )   // screen scroll Y
+ */
+	AM_RANGE(0x6a, 0x6a) AM_WRITE(hnoridur_rombank_w		)	/* BANK ROM Select */
+	AM_RANGE(0x80, 0x80) AM_WRITE(hanamai_keyboard_w		)	/* keyboard row select */
+	AM_RANGE(0xa1, 0xa7) AM_WRITE(dynax_blitter_rev2_w		)	/* Blitter */
+	AM_RANGE(0xc0, 0xc0) AM_WRITE(dynax_flipscreen_w		)	/* Flip Screen */
+	AM_RANGE(0xc1, 0xc1) AM_WRITE(hanamai_layer_half_w		)	/* half of the interleaved layer to write to */
+	AM_RANGE(0xc2, 0xc2) AM_WRITE(hnoridur_layer_half2_w	)
+/* c3,c4   seem to be related to wrap around enable */
+	AM_RANGE(0xe0, 0xe0) AM_WRITE(dynax_blit_pen_w			)	/* Destination Pen */
+	AM_RANGE(0xe1, 0xe1) AM_WRITE(dynax_blit_dest_w			)	/* Destination Layer */
+	AM_RANGE(0xe2, 0xe2) AM_WRITE(dynax_blit_palette01_w	)	/* Layers Palettes */
+	AM_RANGE(0xe3, 0xe3) AM_WRITE(dynax_blit_palette23_w	)
+	AM_RANGE(0xe4, 0xe4) AM_WRITE(hanamai_priority_w		)	/* layer priority and enable */
+	AM_RANGE(0xe5, 0xe5) AM_WRITE(dynax_blit_backpen_w		)	/* Background Color */
+	AM_RANGE(0xe6, 0xe6) AM_WRITE(MWA8_NOP					)	/* Blitter ROM bank (TODO) */
 	AM_RANGE(0xe7, 0xe7) AM_WRITE(hnoridur_palbank_w		)
 ADDRESS_MAP_END
-
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
 
 #define MAHJONG_PANEL\
 	PORT_START_TAG("IN3")\
@@ -1183,9 +1150,9 @@ INPUT_PORTS_START( hanamai )
 	PORT_START_TAG("IN2")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE )	// Test
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	// Analyzer
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	// Memory Reset
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE )	/* Test */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* Analyzer */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* Memory Reset */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -1285,12 +1252,12 @@ INPUT_PORTS_START( hnkochou )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN2 )		// Pay
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN2 )		/* Pay */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_SERVICE_NO_TOGGLE(0x04, IP_ACTIVE_LOW )	// Test (there isn't a dip switch)
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	// Analyzer
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	// Memory Reset
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN3 )		// Note
+	PORT_SERVICE_NO_TOGGLE(0x04, IP_ACTIVE_LOW )	/* Test (there isn't a dip switch) */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* Analyzer */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* Memory Reset */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN3 )		/* Note */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(2)
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -1353,9 +1320,9 @@ INPUT_PORTS_START( hnoridur )
 	PORT_START_TAG("IN2")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE )	// Test
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	// Analyzer
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	// Memory Reset
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE )	/* Test */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* Analyzer */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* Memory Reset */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -1510,7 +1477,7 @@ INPUT_PORTS_START( sprtmtch )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
 
 	PORT_START_TAG("DSW1")
-	PORT_DIPNAME( 0x07, 0x04, DEF_STR( Difficulty ) )	// Time
+	PORT_DIPNAME( 0x07, 0x04, DEF_STR( Difficulty ) )	/* Time */
 	PORT_DIPSETTING(    0x00, "1 (Easy)" )
 	PORT_DIPSETTING(    0x01, "2" )
 	PORT_DIPSETTING(    0x02, "3" )
@@ -1586,14 +1553,14 @@ INPUT_PORTS_START( mjfriday )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )	// "17B"
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )	// "18B"
-	PORT_SERVICE(0x04, IP_ACTIVE_LOW )	// Test (there isn't a dip switch)
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	// Analyzer
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	// Memory Reset
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )	// "06B"
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* "17B" */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* "18B" */
+	PORT_SERVICE(0x04, IP_ACTIVE_LOW )	/* Test (there isn't a dip switch) */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* Analyzer */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* Memory Reset */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* "06B" */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )	// "18A"
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* "18A" */
 
 MAHJONG_PANEL
 INPUT_PORTS_END
@@ -1653,14 +1620,14 @@ INPUT_PORTS_START( mjdialq2 )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )	// "17B"
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )	// "18B"
-	PORT_SERVICE_NO_TOGGLE(0x04, IP_ACTIVE_LOW)	// Test (there isn't a dip switch)
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	// Analyzer
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	// Memory Reset
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )	// "06B"
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* "17B" */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* "18B" */
+	PORT_SERVICE_NO_TOGGLE(0x04, IP_ACTIVE_LOW)	/* Test (there isn't a dip switch) */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* Analyzer */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* Memory Reset */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* "06B" */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )	// "18A"
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* "18A" */
 
 MAHJONG_PANEL
 INPUT_PORTS_END
@@ -1703,10 +1670,10 @@ INPUT_PORTS_START( yarunara )
 	PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( 1C_2C ) )
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(    0x08, DEF_STR( Easy ) )		// 1,6
-	PORT_DIPSETTING(    0x0c, DEF_STR( Normal ) ) 	// 3,4
-	PORT_DIPSETTING(    0x04, DEF_STR( Hard ) )		// 5,2
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )	// 7,0
+	PORT_DIPSETTING(    0x08, DEF_STR( Easy ) )		/* 1,6 */
+	PORT_DIPSETTING(    0x0c, DEF_STR( Normal ) ) 	/* 3,4 */
+	PORT_DIPSETTING(    0x04, DEF_STR( Hard ) )		/* 5,2 */
+	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )	/* 7,0 */
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1745,12 +1712,12 @@ INPUT_PORTS_START( yarunara )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN  )	// "17B"
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN  )	// "18B"
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1)	// Test
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	// Analyzer
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	// Memory Reset
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN  )	// "06B"
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* "17B" */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* "18B" */
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1)	/* Test */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* Analyzer */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* Memory Reset */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* "06B" */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1    )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SERVICE1 )
 
@@ -1763,7 +1730,7 @@ INPUT_PORTS_START( yarunara )
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("5") PORT_CODE(KEYCODE_5_PAD)
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("6") PORT_CODE(KEYCODE_6_PAD)
 
-	// Keyboard 2
+	/* Keyboard 2 */
 	PORT_START_TAG("IN8")
 	PORT_BIT( 0x3f, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_START_TAG("IN9")
@@ -1827,7 +1794,7 @@ INPUT_PORTS_START( quiztvqq )
 	PORT_START_TAG("IN2")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1)	// Test, during boot
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1)	/* Test, during boot */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN2   )
@@ -1851,7 +1818,7 @@ INPUT_PORTS_START( quiztvqq )
 	PORT_START_TAG("IN7")
 	PORT_BIT( 0x3f, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	// Keyboard 2
+	/* Keyboard 2 */
 	PORT_START_TAG("IN8")
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
@@ -1884,9 +1851,9 @@ INPUT_PORTS_START( mcnpshnt )
 	PORT_DIPNAME( 0x18, 0x18, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x18, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+/* PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(    0x10, DEF_STR( 1C_2C ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	//*
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Demo_Sounds ) )
@@ -1912,10 +1879,10 @@ INPUT_PORTS_START( mcnpshnt )
 	PORT_DIPNAME( 0x10, 0x10, "Choose Bonus (Cheat)")
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	//*
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )	//*
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
@@ -1923,9 +1890,9 @@ INPUT_PORTS_START( mcnpshnt )
 	PORT_START_TAG("IN2")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE )	// Test
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	// Analyzer
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	// Memory Reset
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE )	/* Test */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* Analyzer */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* Memory Reset */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -1961,7 +1928,7 @@ INPUT_PORTS_START( nanajign )
 	PORT_DIPSETTING(    0x10, "5" )
 	PORT_DIPSETTING(    0x08, "6" )
 	PORT_DIPSETTING(    0x00, "7" )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )		//?
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )		/* ? */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Flip_Screen ) )
@@ -1972,7 +1939,7 @@ INPUT_PORTS_START( nanajign )
 	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) )	//*
+	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )
@@ -1981,13 +1948,13 @@ INPUT_PORTS_START( nanajign )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )	//*
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	//*
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )	//*
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
@@ -1995,9 +1962,9 @@ INPUT_PORTS_START( nanajign )
 	PORT_START_TAG("IN2")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE )	// Test
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	// Analyzer
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	// Memory Reset
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE )	/* Test */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* Analyzer */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* Memory Reset */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -2042,26 +2009,26 @@ INPUT_PORTS_END
 INPUT_PORTS_START( jantouki )
 	PORT_START_TAG("DSW0")
 	PORT_DIPNAME( 0x07, 0x07, DEF_STR( Unknown ) )
-	PORT_DIPSETTING(    0x07, "0" )	// 0 6 2
-	PORT_DIPSETTING(    0x06, "1" )	// 0 6 1
-	PORT_DIPSETTING(    0x05, "2" )	// 1 5 2
-	PORT_DIPSETTING(    0x04, "3" )	// 1 5 1
-	PORT_DIPSETTING(    0x03, "4" ) // 2 4 2
-	PORT_DIPSETTING(    0x02, "5" )	// 2 4 1
-	PORT_DIPSETTING(    0x01, "6" )	// 2 3 1
-	PORT_DIPSETTING(    0x00, "7" )	// 2 2 1
+	PORT_DIPSETTING(    0x07, "0" )	/* 0 6 2 */
+	PORT_DIPSETTING(    0x06, "1" )	/* 0 6 1 */
+	PORT_DIPSETTING(    0x05, "2" )	/* 1 5 2 */
+	PORT_DIPSETTING(    0x04, "3" )	/* 1 5 1 */
+	PORT_DIPSETTING(    0x03, "4" ) /* 2 4 2 */
+	PORT_DIPSETTING(    0x02, "5" )	/* 2 4 1 */
+	PORT_DIPSETTING(    0x01, "6" )	/* 2 3 1 */
+	PORT_DIPSETTING(    0x00, "7" )	/* 2 2 1 */
 	PORT_DIPNAME( 0x18, 0x18, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x18, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
+/* PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(    0x10, DEF_STR( 1C_2C ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	//*
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )	//*
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -2084,7 +2051,7 @@ INPUT_PORTS_START( jantouki )
 	PORT_DIPNAME( 0x20, 0x20, "Bonus Coin Every" )
 	PORT_DIPSETTING(    0x00, "30" )
 	PORT_DIPSETTING(    0x20, "150" )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )	//*
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )
@@ -2095,8 +2062,8 @@ INPUT_PORTS_START( jantouki )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_SERVICE_NO_TOGGLE(0x04, IP_ACTIVE_LOW )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	// Analyzer
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	// Memory Reset
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* Analyzer */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* Memory Reset */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -2144,12 +2111,12 @@ INPUT_PORTS_END
 
 
 INPUT_PORTS_START( mjelct3 )
-	PORT_START_TAG("DSW2")	//7c21 (select = 00)
+	PORT_START_TAG("DSW2")	/* 7c21 (select = 00) */
 	PORT_DIPNAME( 0x03, 0x03, "Difficulty?" )
-	PORT_DIPSETTING(    0x03, "0" )	// 20
-	PORT_DIPSETTING(    0x00, "1" )	// 32
-	PORT_DIPSETTING(    0x01, "2" )	// 64
-	PORT_DIPSETTING(    0x02, "3" )	// c8
+	PORT_DIPSETTING(    0x03, "0" )	/* 20 */
+	PORT_DIPSETTING(    0x00, "1" )	/* 32 */
+	PORT_DIPSETTING(    0x01, "2" )	/* 64 */
+	PORT_DIPSETTING(    0x02, "3" )	/* c8 */
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 1C_2C ) )
@@ -2160,15 +2127,15 @@ INPUT_PORTS_START( mjelct3 )
 	PORT_DIPSETTING(    0x20, "2" )
 	PORT_DIPSETTING(    0x10, "3" )
 	PORT_DIPSETTING(    0x00, "5" )
-	PORT_DIPNAME( 0x40, 0x40, "Allow Coin Out" )//This is a skill game, isn't it?
+	PORT_DIPNAME( 0x40, 0x40, "Allow Coin Out" ) /* This is a skill game, isn't it? */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x80, "Win A Prize?" )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START_TAG("DSW1")	// 7c20 (select = 40)
-	PORT_DIPNAME( 0x0f, 0x07, "Pay Out Rate" ) //This is a skill game, isn't it?
+	PORT_START_TAG("DSW1")	/* 7c20 (select = 40) */
+	PORT_DIPNAME( 0x0f, 0x07, "Pay Out Rate" ) /* This is a skill game, isn't it? */
 	PORT_DIPSETTING(    0x00, "50" )
 	PORT_DIPSETTING(    0x01, "53" )
 	PORT_DIPSETTING(    0x02, "56" )
@@ -2198,18 +2165,18 @@ INPUT_PORTS_START( mjelct3 )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SERVICE4 )	// Pay
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN  )	// 18B
-	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )				// Test
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	// Analyzer
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	// Memory Reset
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN2    )	// Note
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1    )	// Coin
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SERVICE1 )	// Service
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SERVICE4 )	/* Pay */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* 18B */
+	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )				/* Test */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* Analyzer */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* Memory Reset */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN2    )	/* Note */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1    )	/* Coin */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SERVICE1 )	/* Service */
 
 	MAHJONG_BOARD
 
-	PORT_START	// IN7
+	PORT_START	/* IN7 */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_MAHJONG_LAST_CHANCE )
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_MAHJONG_SCORE )
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_MAHJONG_DOUBLE_UP )
@@ -2217,7 +2184,7 @@ INPUT_PORTS_START( mjelct3 )
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_MAHJONG_BIG )
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_MAHJONG_SMALL )
 
-	PORT_START_TAG("DSW3")	// 7c22 (select = 80)
+	PORT_START_TAG("DSW3")	/* 7c22 (select = 80) */
 	PORT_DIPNAME( 0x07, 0x07, "YAKUMAN Bonus" )
 	PORT_DIPSETTING(    0x07, "Cut" )
 	PORT_DIPSETTING(    0x06, "1 T" )
@@ -2225,8 +2192,10 @@ INPUT_PORTS_START( mjelct3 )
 	PORT_DIPSETTING(    0x04, "500" )
 	PORT_DIPSETTING(    0x03, "700" )
 	PORT_DIPSETTING(    0x02, "1000" )
-//  PORT_DIPSETTING(    0x01, "1000" )
-//  PORT_DIPSETTING(    0x00, "1000" )
+/*
+ * PORT_DIPSETTING(    0x01, "1000" )
+ * PORT_DIPSETTING(    0x00, "1000" )
+ */
 	PORT_DIPNAME( 0x08, 0x08, "YAKU times" )
 	PORT_DIPSETTING(    0x08, "1" )
 	PORT_DIPSETTING(    0x00, "2" )
@@ -2243,7 +2212,7 @@ INPUT_PORTS_START( mjelct3 )
 	PORT_DIPSETTING(    0x80, "None (Part 2)" )
 	PORT_DIPSETTING(    0x00, "Super Express (Part 3)" )
 
-	PORT_START_TAG("DSW4")	// 7c23 (select = c0)
+	PORT_START_TAG("DSW4")	/* 7c23 (select = c0) */
 	PORT_DIPNAME( 0x01, 0x01, "Last Chance" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( On ) )
@@ -2269,7 +2238,7 @@ INPUT_PORTS_START( mjelct3 )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 
-	PORT_START_TAG("FAKE")	// IN10 - Fake DSW
+	PORT_START_TAG("FAKE")	/* IN10 - Fake DSW */
 	PORT_DIPNAME( 0xff, 0xff, "Allow Bets" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0xff, DEF_STR( On ) )
@@ -2277,12 +2246,12 @@ INPUT_PORTS_END
 
 
 INPUT_PORTS_START( mjelctrn )
-	PORT_START_TAG("DSW2")	// 7c21 (select = 00)
+	PORT_START_TAG("DSW2")	/* 7c21 (select = 00) */
 	PORT_DIPNAME( 0x03, 0x03, "Difficulty?" )
-	PORT_DIPSETTING(    0x03, "0" )	// 20
-	PORT_DIPSETTING(    0x00, "1" )	// 32
-	PORT_DIPSETTING(    0x01, "2" )	// 64
-	PORT_DIPSETTING(    0x02, "3" )	// c8
+	PORT_DIPSETTING(    0x03, "0" )	/* 20 */
+	PORT_DIPSETTING(    0x00, "1" )	/* 32 */
+	PORT_DIPSETTING(    0x01, "2" )	/* 64 */
+	PORT_DIPSETTING(    0x02, "3" )	/* c8 */
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 1C_2C ) )
@@ -2300,7 +2269,7 @@ INPUT_PORTS_START( mjelctrn )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START_TAG("DSW1") // 7c20 (select = 40)
+	PORT_START_TAG("DSW1") /* 7c20 (select = 40) */
 	PORT_DIPNAME( 0x0f, 0x07, "Pay Out Rate" )
 	PORT_DIPSETTING(    0x00, "50" )
 	PORT_DIPSETTING(    0x01, "53" )
@@ -2331,14 +2300,14 @@ INPUT_PORTS_START( mjelctrn )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SERVICE4 )	// Pay
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN  )	// 18B
-	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )				// Test
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	// Analyzer
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	// Memory Reset
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN2    )	// Note
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1    )	// Coin
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SERVICE1 )	// Service
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SERVICE4 )	/* Pay */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* 18B */
+	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )				/* Test */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* Analyzer */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* Memory Reset */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN2    )	/* Note */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1    )	/* Coin */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SERVICE1 )	/* Service */
 
 	MAHJONG_BOARD
 
@@ -2350,7 +2319,7 @@ INPUT_PORTS_START( mjelctrn )
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_MAHJONG_BIG )
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_MAHJONG_SMALL )
 
-	PORT_START_TAG("DSW3") // 7c22 (select = 80)
+	PORT_START_TAG("DSW3") /* 7c22 (select = 80) */
 	PORT_DIPNAME( 0x07, 0x07, "YAKUMAN Bonus" )
 	PORT_DIPSETTING(    0x07, "Cut" )
 	PORT_DIPSETTING(    0x06, "1 T" )
@@ -2358,8 +2327,10 @@ INPUT_PORTS_START( mjelctrn )
 	PORT_DIPSETTING(    0x04, "500" )
 	PORT_DIPSETTING(    0x03, "700" )
 	PORT_DIPSETTING(    0x02, "1000" )
-//  PORT_DIPSETTING(    0x01, "1000" )
-//  PORT_DIPSETTING(    0x00, "1000" )
+/*
+ * PORT_DIPSETTING(    0x01, "1000" )
+ * PORT_DIPSETTING(    0x00, "1000" )
+ */
 	PORT_DIPNAME( 0x08, 0x08, "YAKU times" )
 	PORT_DIPSETTING(    0x08, "1" )
 	PORT_DIPSETTING(    0x00, "2" )
@@ -2376,7 +2347,7 @@ INPUT_PORTS_START( mjelctrn )
 	PORT_DIPSETTING(    0x80, "None (Part 2)" )
 	PORT_DIPSETTING(    0x00, "???? (Part 4)" )
 
-	PORT_START_TAG("DSW4") // 7c23 (select = c0)
+	PORT_START_TAG("DSW4") /* 7c23 (select = c0) */
 	PORT_DIPNAME( 0x01, 0x01, "Last Chance" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( On ) )
@@ -2402,14 +2373,14 @@ INPUT_PORTS_START( mjelctrn )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START_TAG("FAKE")	// IN10 - Fake DSW
+	PORT_START_TAG("FAKE")	/* IN10 - Fake DSW */
 	PORT_DIPNAME( 0xff, 0xff, "Allow Bets" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0xff, DEF_STR( On ) )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( neruton )
-	PORT_START_TAG("DSW2") //6a77 (select = 00)
+	PORT_START_TAG("DSW2") /* 6a77 (select = 00) */
 	PORT_DIPNAME( 0x07, 0x07, "Hours" )
 	PORT_DIPSETTING(    0x07, "08:30" )
 	PORT_DIPSETTING(    0x06, "09:00" )
@@ -2433,7 +2404,7 @@ INPUT_PORTS_START( neruton )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
 
-	PORT_START_TAG("DSW1")	// 6a76 (select = 40)
+	PORT_START_TAG("DSW1")	/* 6a76 (select = 40) */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
@@ -2459,30 +2430,18 @@ INPUT_PORTS_START( neruton )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )	// 17B
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN  )	// 18B
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1)	// Test
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	// Analyzer
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	// Memory Reset
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN  )	// 06B
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1    )	// Coin
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN  )	// 18A
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* 17B */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* 18B */
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME(DEF_STR( Test )) PORT_CODE(KEYCODE_F1)	/* Test */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* Analyzer */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* Memory Reset */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* 06B */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1    )	/* Coin */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* 18A */
 
 MAHJONG_PANEL
 INPUT_PORTS_END
 
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
-
-/***************************************************************************
-                                Hana no Mai
-***************************************************************************/
 
 static struct YM2203interface hanamai_ym2203_interface =
 {
@@ -2686,7 +2645,7 @@ static MACHINE_DRIVER_START( hanamai )
 	MDRV_VISIBLE_AREA(0, 512-1, 16, 256-1)
 	MDRV_PALETTE_LENGTH(512)
 
-	MDRV_PALETTE_INIT(sprtmtch)			// static palette
+	MDRV_PALETTE_INIT(sprtmtch)			/* static palette */
 	MDRV_VIDEO_START(hanamai)
 	MDRV_VIDEO_UPDATE(hanamai)
 
@@ -2709,10 +2668,6 @@ static MACHINE_DRIVER_START( hanamai )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-                                Hana Oriduru
-***************************************************************************/
 
 static struct AY8910interface hnoridur_ay8910_interface =
 {
@@ -2758,10 +2713,6 @@ static MACHINE_DRIVER_START( hnoridur )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                Sports Match
-***************************************************************************/
-
 static struct YM2203interface sprtmtch_ym2203_interface =
 {
 	input_port_3_r,				/* Port A Read: DSW */
@@ -2790,7 +2741,7 @@ static MACHINE_DRIVER_START( sprtmtch )
 	MDRV_VISIBLE_AREA(0, 512-1, 16, 256-1)
 	MDRV_PALETTE_LENGTH(512)
 
-	MDRV_PALETTE_INIT(sprtmtch)			// static palette
+	MDRV_PALETTE_INIT(sprtmtch)			/* static palette */
 	MDRV_VIDEO_START(sprtmtch)
 	MDRV_VIDEO_UPDATE(sprtmtch)
 
@@ -2805,10 +2756,6 @@ static MACHINE_DRIVER_START( sprtmtch )
 	MDRV_SOUND_ROUTE(3, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-                            Mahjong Friday
-***************************************************************************/
 
 static MACHINE_DRIVER_START( mjfriday )
 
@@ -2829,7 +2776,7 @@ static MACHINE_DRIVER_START( mjfriday )
 	MDRV_VISIBLE_AREA(0, 256-1, 16, 256-1)
 	MDRV_PALETTE_LENGTH(512)
 
-	MDRV_PALETTE_INIT(sprtmtch)			// static palette
+	MDRV_PALETTE_INIT(sprtmtch)			/* static palette */
 	MDRV_VIDEO_START(mjdialq2)
 	MDRV_VIDEO_UPDATE(mjdialq2)
 
@@ -2841,10 +2788,6 @@ static MACHINE_DRIVER_START( mjfriday )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                            Mahjong Dial Q2
-***************************************************************************/
-
 static MACHINE_DRIVER_START( mjdialq2 )
 
 	/* basic machine hardware */
@@ -2854,14 +2797,11 @@ static MACHINE_DRIVER_START( mjdialq2 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                    Yarunara / Quiz TV Q&Q / Mahjong Angels
-***************************************************************************/
-
-/* the old code here didn't work..
-  what was it trying to do?
-  set an irq and clear it before its even taken? */
-
+/**
+ * The old code here didn't work..
+ * what was it trying to do?
+ * set an irq and clear it before its even taken?
+ */
 INTERRUPT_GEN( yarunara_clock_interrupt )
 {
 	static int i=0;
@@ -2886,7 +2826,7 @@ static MACHINE_DRIVER_START( yarunara )
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(yarunara_readmem,yarunara_writemem)
 	MDRV_CPU_IO_MAP(yarunara_readport,yarunara_writeport)
-	MDRV_CPU_PERIODIC_INT(yarunara_clock_interrupt,TIME_IN_HZ(60))	// RTC
+	MDRV_CPU_PERIODIC_INT(yarunara_clock_interrupt,TIME_IN_HZ(60))	/* RTC */
 
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
@@ -2895,10 +2835,6 @@ static MACHINE_DRIVER_START( yarunara )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                            Mahjong Campus Hunting
-***************************************************************************/
-
 static MACHINE_DRIVER_START( mcnpshnt )
 
 	MDRV_IMPORT_FROM( hnoridur )
@@ -2906,13 +2842,9 @@ static MACHINE_DRIVER_START( mcnpshnt )
 	MDRV_CPU_PROGRAM_MAP(mcnpshnt_readmem,mcnpshnt_writemem)
 	MDRV_CPU_IO_MAP(mcnpshnt_readport,mcnpshnt_writeport)
 
-	MDRV_VIDEO_START(mcnpshnt)	// different priorities
+	MDRV_VIDEO_START(mcnpshnt)	/* different priorities */
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-                            7jigen
-***************************************************************************/
 
 static MACHINE_DRIVER_START( nanajign )
 
@@ -2923,11 +2855,7 @@ static MACHINE_DRIVER_START( nanajign )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                Jantouki
-***************************************************************************/
-
-// dual monitor, 2 CPU's, 2 blitters
+/* dual monitor, 2 CPU's, 2 blitters */
 
 static struct YM2203interface jantouki_ym2203_interface =
 {
@@ -2970,7 +2898,7 @@ static MACHINE_DRIVER_START( jantouki )
 	MDRV_VISIBLE_AREA(0, 512-1, 16, 16+240+240-1)
 	MDRV_PALETTE_LENGTH(512)
 
-	MDRV_PALETTE_INIT(sprtmtch)			// static palette
+	MDRV_PALETTE_INIT(sprtmtch)			/* static palette */
 	MDRV_VIDEO_START(jantouki)
 	MDRV_VIDEO_UPDATE(jantouki)
 
@@ -2993,13 +2921,11 @@ static MACHINE_DRIVER_START( jantouki )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                            Mahjong Electron Base
-***************************************************************************/
-
-/*  It runs in IM 2, thus needs a vector on the data bus:
-    0xfa and 0xfc are very similar, they should be triggered by the blitter
-    0xf8 is vblank  */
+/**
+ * It runs in IM 2, thus needs a vector on the data bus:
+ * 0xfa and 0xfc are very similar, they should be triggered by the blitter
+ * 0xf8 is vblank
+ */
 void mjelctrn_update_irq(void)
 {
 	dynax_blitter_irq = 1;
@@ -3008,8 +2934,10 @@ void mjelctrn_update_irq(void)
 
 INTERRUPT_GEN( mjelctrn_vblank_interrupt )
 {
-	// This is a kludge to avoid losing blitter interrupts
-	// there should be a vblank ack mechanism
+	/*
+	 * This is a kludge to avoid losing blitter interrupts
+	 * there should be a vblank ack mechanism
+	 */
 	if (!dynax_blitter_irq)
 		cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xf8);
 }
@@ -3026,14 +2954,12 @@ static MACHINE_DRIVER_START( mjelctrn )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                    Neruton
-***************************************************************************/
-
-/*  It runs in IM 2, thus needs a vector on the data bus:
-    0x42 and 0x44 are very similar, they should be triggered by the blitter
-    0x40 is vblank
-    0x46 is a periodic irq? */
+/**
+ * It runs in IM 2, thus needs a vector on the data bus:
+ * 0x42 and 0x44 are very similar, they should be triggered by the blitter
+ * 0x40 is vblank
+ * 0x46 is a periodic irq?
+ */
 void neruton_update_irq(void)
 {
 	dynax_blitter_irq = 1;
@@ -3042,8 +2968,10 @@ void neruton_update_irq(void)
 
 INTERRUPT_GEN( neruton_vblank_interrupt )
 {
-	// This is a kludge to avoid losing blitter interrupts
-	// there should be a vblank ack mechanism
+	/*
+	 * This is a kludge to avoid losing blitter interrupts
+	 * there should be a vblank ack mechanism
+	 */
 	if (dynax_blitter_irq)	return;
 
 	switch(cpu_getiloops())
@@ -3062,30 +2990,20 @@ static MACHINE_DRIVER_START( neruton )
 	MDRV_VIDEO_START(neruton)
 MACHINE_DRIVER_END
 
-/***************************************************************************
 
-
-                                ROMs Loading
-
-
-***************************************************************************/
-
-
-/***************************************************************************
-
-Hana no Mai
-(c)1988 Dynax
-
-D1610088L1
-
-CPU:    Z80-A
-Sound:  AY-3-8912A
-    YM2203C
-    M5205
-OSC:    22.000MHz
-Custom: (TC17G032AP-0246)
-
-***************************************************************************/
+/*
+ * Hana no Mai
+ * (c)1988 Dynax
+ *
+ * D1610088L1
+ *
+ * CPU:    Z80-A
+ * Sound:  AY-3-8912A
+ *     YM2203C
+ *     M5205
+ * OSC:    22.000MHz
+ * Custom: (TC17G032AP-0246)
+ */
 
 ROM_START( hanamai )
 	ROM_REGION( 0x90000, REGION_CPU1, 0 )	/* Z80 Code */
@@ -3105,28 +3023,26 @@ ROM_START( hanamai )
 	ROM_LOAD( "1612.10c", 0x120000, 0x10000, CRC(8d9fb6e1) SHA1(2763f73069147d62fd46bb961b64cc9598687a28) )
 
 	ROM_REGION( 0x400, REGION_PROMS, ROMREGION_DISPOSE )	/* Color PROMs */
-	ROM_LOAD( "2.3j",  0x000, 0x200, CRC(7b0618a5) SHA1(df3aadcc7d54fab0c07f85d20c138a45798644e4) )	// FIXED BITS (0xxxxxxx)
+	ROM_LOAD( "2.3j",  0x000, 0x200, CRC(7b0618a5) SHA1(df3aadcc7d54fab0c07f85d20c138a45798644e4) )	/* FIXED BITS (0xxxxxxx) */
 	ROM_LOAD( "1.4j",  0x200, 0x200, CRC(9cfcdd2d) SHA1(a649e9381754c4a19ccecc6e558067cc3ff27f91) )
 ROM_END
 
 
-/***************************************************************************
-
-Hana Kochou (Hana no Mai BET ver.)
-(c)1988 Dynax
-
-D201901L2
-D201901L1-0
-
-CPU:    Z80-A
-Sound:  AY-3-8912A
-    YM2203C
-    M5205
-OSC:    22.000MHz
-VDP:    HD46505SP
-Custom: (TC17G032AP-0246)
-
-***************************************************************************/
+/*
+ * Hana Kochou (Hana no Mai BET ver.)
+ * (c)1988 Dynax
+ *
+ * D201901L2
+ * D201901L1-0
+ *
+ * CPU:    Z80-A
+ * Sound:  AY-3-8912A
+ *     YM2203C
+ *     M5205
+ * OSC:    22.000MHz
+ * VDP:    HD46505SP
+ * Custom: (TC17G032AP-0246)
+ */
 
 ROM_START( hnkochou )
 	ROM_REGION( 0x90000, REGION_CPU1, 0 )	/* Z80 Code */
@@ -3143,27 +3059,25 @@ ROM_START( hnkochou )
 	ROM_LOAD( "2001.15e", 0x0c0000, 0x20000, CRC(09ace2b5) SHA1(1756e3a52523557aa481c6bd6cdf168567af82ff) )
 
 	ROM_REGION( 0x400, REGION_PROMS, ROMREGION_DISPOSE )	/* Color PROMs */
-	ROM_LOAD( "2.3j",  0x000, 0x200, CRC(7b0618a5) SHA1(df3aadcc7d54fab0c07f85d20c138a45798644e4) )	// FIXED BITS (0xxxxxxx)
+	ROM_LOAD( "2.3j",  0x000, 0x200, CRC(7b0618a5) SHA1(df3aadcc7d54fab0c07f85d20c138a45798644e4) )	/* FIXED BITS (0xxxxxxx) */
 	ROM_LOAD( "1.4j",  0x200, 0x200, CRC(9cfcdd2d) SHA1(a649e9381754c4a19ccecc6e558067cc3ff27f91) )
 ROM_END
 
 
 
-/***************************************************************************
-
-Hana Oriduru
-(c)1989 Dynax
-D2304268L
-
-CPU  : Z80B
-Sound: AY-3-8912A YM2413 M5205
-OSC  : 22MHz (X1, near main CPU), 384KHz (X2, near M5205)
-       3.58MHz (X3, Sound section)
-
-CRT Controller: HD46505SP (6845)
-Custom chip: DYNAX TC17G032AP-0246 JAPAN 8929EAI
-
-***************************************************************************/
+/*
+ * Hana Oriduru
+ * (c)1989 Dynax
+ * D2304268L
+ *
+ * CPU  : Z80B
+ * Sound: AY-3-8912A YM2413 M5205
+ * OSC  : 22MHz (X1, near main CPU), 384KHz (X2, near M5205)
+ *        3.58MHz (X3, Sound section)
+ *
+ * CRT Controller: HD46505SP (6845)
+ * Custom chip: DYNAX TC17G032AP-0246 JAPAN 8929EAI
+ */
 
 ROM_START( hjingi )
 	ROM_REGION( 0x10000 + 0x19*0x8000, REGION_CPU1, 0 )	/* Z80 Code */
@@ -3200,29 +3114,27 @@ ROM_END
 
 
 
-/***************************************************************************
-
-Sports Match
-Dynax 1989
-
-                     5563
-                     3101
-        SW2 SW1
-                             3103
-         YM2203              3102
-                     16V8
-                     Z80         DYNAX
-         22MHz
-
-           6845
-                         53462
-      17G                53462
-      18G                53462
-                         53462
-                         53462
-                         53462
-
-***************************************************************************/
+/*
+ * Sports Match
+ * Dynax 1989
+ *
+ *                      5563
+ *                      3101
+ *         SW2 SW1
+ *                              3103
+ *          YM2203              3102
+ *                      16V8
+ *                      Z80         DYNAX
+ *          22MHz
+ *
+ *            6845
+ *                          53462
+ *       17G                53462
+ *       18G                53462
+ *                          53462
+ *                          53462
+ *                          53462
+ */
 
 ROM_START( drgpunch )
 	ROM_REGION( 0x90000, REGION_CPU1, 0 )	/* Z80 Code */
@@ -3238,7 +3150,7 @@ ROM_START( drgpunch )
 	ROM_LOAD( "2408.5a", 0xa0000, 0x20000, CRC(3a91e2b9) SHA1(b762c38ff2ebbd4ed832ca772973a15dd4a4ad73) )
 
 	ROM_REGION( 0x400, REGION_PROMS, ROMREGION_DISPOSE )	/* Color PROMs */
-	ROM_LOAD( "2.18g", 0x000, 0x200, CRC(9adccc33) SHA1(acf4d5a28430378dbccc1b9fa0b6391cc8149fee) )	// FIXED BITS (0xxxxxxx)
+	ROM_LOAD( "2.18g", 0x000, 0x200, CRC(9adccc33) SHA1(acf4d5a28430378dbccc1b9fa0b6391cc8149fee) )	/* FIXED BITS (0xxxxxxx) */
 	ROM_LOAD( "1.17g", 0x200, 0x200, CRC(324fa9cf) SHA1(a03e23d9a9687dec4c23a8e41254a3f4b70c7e25) )
 ROM_END
 
@@ -3252,25 +3164,23 @@ ROM_START( sprtmtch )
 	ROM_LOAD( "3103.5c", 0x20000, 0x20000, CRC(ad29d7bd) SHA1(09ab84164e5cd14b595f33d129863735901aa922) )
 
 	ROM_REGION( 0x400, REGION_PROMS, ROMREGION_DISPOSE )	/* Color PROMs */
-	ROM_LOAD( "18g", 0x000, 0x200, CRC(dcc4e0dd) SHA1(4e0fb8fd7192bf32247966742df4b80585f32c37) )	// FIXED BITS (0xxxxxxx)
+	ROM_LOAD( "18g", 0x000, 0x200, CRC(dcc4e0dd) SHA1(4e0fb8fd7192bf32247966742df4b80585f32c37) )	/* FIXED BITS (0xxxxxxx) */
 	ROM_LOAD( "17g", 0x200, 0x200, CRC(5443ebfb) SHA1(5b63220a3f6520e353db99b06e645640d1cfde2f) )
 ROM_END
 
 
-/***************************************************************************
-
-Mahjong Friday
-(c)1989 Dynax
-D2607198L1
-
-CPU  : Zilog Z0840006PSC (Z80)
-Sound: YM2413 M5205
-OSC  : 24MHz (X1)
-
-CRT Controller: HD46505SP (6845)
-Custom chip: DYNAX TC17G032AP-0246 JAPAN 8828EAI
-
-***************************************************************************/
+/*
+ * Mahjong Friday
+ * (c)1989 Dynax
+ * D2607198L1
+ *
+ * CPU  : Zilog Z0840006PSC (Z80)
+ * Sound: YM2413 M5205
+ * OSC  : 24MHz (X1)
+ *
+ * CRT Controller: HD46505SP (6845)
+ * Custom chip: DYNAX TC17G032AP-0246 JAPAN 8828EAI
+ */
 
 ROM_START( mjfriday )
 	ROM_REGION( 0x90000, REGION_CPU1, 0 )	/* Z80 Code */
@@ -3284,38 +3194,33 @@ ROM_START( mjfriday )
 	ROM_LOAD( "2604.2e",  0x060000, 0x20000, CRC(3cc1a65d) SHA1(221dc17042e46e58dc4634eef798568747aef3a2) )
 
 	ROM_REGION( 0x400, REGION_PROMS, ROMREGION_DISPOSE )	/* Color PROMs */
-	ROM_LOAD( "d26_2.9e", 0x000, 0x200, CRC(d6db5c60) SHA1(89ee10d092011c2c4eaab2c097aa88f5bb98bb97) )	// FIXED BITS (0xxxxxxx)
+	ROM_LOAD( "d26_2.9e", 0x000, 0x200, CRC(d6db5c60) SHA1(89ee10d092011c2c4eaab2c097aa88f5bb98bb97) )	/* FIXED BITS (0xxxxxxx) */
 	ROM_LOAD( "d26_1.8e", 0x200, 0x200, CRC(af5edf32) SHA1(7202e0aa1ee3f22e3c5fb69a88db455a241929c5) )
 ROM_END
 
 
-/***************************************************************************
-
-Maya
-Promat, 1994
-
-PCB Layout
-----------
-
-    6845      6264   3
- DSW1  DSW2    1     4
-   YM2203      2     5
-   3014B
-
-              Z80
-  22.1184MHz
-
- PROM1  TPC1020  D41264
- PROM2            (x6)
-
-
-Notes:
-      Z80 Clock: 5.522MHz
-          HSync: 15.925 kHz
-          VSync: 60Hz
-
-
-***************************************************************************/
+/*
+ * Maya
+ * Promat, 1994
+ *
+ * PCB Layout
+ *
+ *     6845      6264   3
+ *  DSW1  DSW2    1     4
+ *    YM2203      2     5
+ *    3014B
+ *
+ *               Z80
+ *   22.1184MHz
+ *
+ *  PROM1  TPC1020  D41264
+ *  PROM2            (x6)
+ *
+ * Notes:
+ *       Z80 Clock: 5.522MHz
+ *           HSync: 15.925 kHz
+ *           VSync: 60Hz
+ */
 
 ROM_START( maya )
 	ROM_REGION( 0x90000, REGION_CPU1, 0 )	/* Z80 Code */
@@ -3328,7 +3233,7 @@ ROM_START( maya )
 	ROM_LOAD( "5.15g", 0x80000, 0x40000, CRC(c4316dec) SHA1(2e727a491a71eb1f4d9f338cc6ec76e03f7b46fd) )
 
 	ROM_REGION( 0x400, REGION_PROMS, ROMREGION_DISPOSE )	/* Color PROMs */
-	ROM_LOAD( "prom2.5b",  0x000, 0x200, CRC(d276bf61) SHA1(987058b37182a54a360a80a2f073b000606a11c9) )	// FIXED BITS (0xxxxxxx)
+	ROM_LOAD( "prom2.5b",  0x000, 0x200, CRC(d276bf61) SHA1(987058b37182a54a360a80a2f073b000606a11c9) )	/* FIXED BITS (0xxxxxxx) */
 	ROM_LOAD( "prom1.6b",  0x200, 0x200, CRC(e38eb360) SHA1(739960dd57ec3305edd57aa63816a81ddfbebf3e) )
 ROM_END
 
@@ -3343,7 +3248,7 @@ ROM_START( inca )
 	ROM_LOAD( "m27c2001.5", 0x80000, 0x40000, CRC(bde60c29) SHA1(3ff7fbd5978bec27ff2ecf5977f640c66058e45d) )
 
 	ROM_REGION( 0x400, REGION_PROMS, ROMREGION_DISPOSE )	/* Color PROMs */
-	ROM_LOAD( "n82s147n.2",  0x000, 0x200, CRC(268bd9d3) SHA1(1f77d9dc58ab29f013ee21d7ec521b90be72610d) )	// FIXED BITS (0xxxxxxx)
+	ROM_LOAD( "n82s147n.2",  0x000, 0x200, CRC(268bd9d3) SHA1(1f77d9dc58ab29f013ee21d7ec521b90be72610d) )	/* FIXED BITS (0xxxxxxx) */
 	ROM_LOAD( "n82s147n.1",  0x200, 0x200, CRC(618dbeb3) SHA1(10c8a558430fd1c2cabf9133d3e4f0a5f80eab83) )
 ROM_END
 
@@ -3374,27 +3279,25 @@ static DRIVER_INIT( maya )
 }
 
 
-/***************************************************************************
-
-Mahjong Dial Q2
-(c)1991 Dynax
-D5212298L-1
-
-CPU  : Z80
-Sound: YM2413
-OSC  : (240-100 624R001 KSSOB)?
-Other: TC17G032AP-0246
-CRT Controller: HD46505SP (6845)
-
-***************************************************************************/
+/*
+ * Mahjong Dial Q2
+ * (c)1991 Dynax
+ * D5212298L-1
+ *
+ * CPU  : Z80
+ * Sound: YM2413
+ * OSC  : (240-100 624R001 KSSOB)?
+ * Other: TC17G032AP-0246
+ * CRT Controller: HD46505SP (6845)
+ */
 
 ROM_START( mjdialq2 )
 	ROM_REGION( 0x78000, REGION_CPU1, 0 )	/* Z80 Code */
 	ROM_LOAD( "5201.2b", 0x00000, 0x10000, CRC(5186c2df) SHA1(f05ae3fd5e6c39f3bf2263eaba645d89c454bd70) )
-	ROM_RELOAD(          0x10000, 0x08000 )				// 1
-	ROM_CONTINUE(        0x20000, 0x08000 )				// 3
-	ROM_LOAD( "5202.2c", 0x30000, 0x08000, CRC(8e8b0038) SHA1(44130bb29b569610826e1fc7e4b2822f0e1034b1) )	// 5
-	ROM_CONTINUE(        0x70000, 0x08000 )				// d
+	ROM_RELOAD(          0x10000, 0x08000 )				/* 1 */
+	ROM_CONTINUE(        0x20000, 0x08000 )				/* 3 */
+	ROM_LOAD( "5202.2c", 0x30000, 0x08000, CRC(8e8b0038) SHA1(44130bb29b569610826e1fc7e4b2822f0e1034b1) )	/* 5 */
+	ROM_CONTINUE(        0x70000, 0x08000 )				/* d */
 
 	ROM_REGION( 0xa0000, REGION_GFX1, 0 )	/* blitter data */
 	ROM_LOAD( "5207.2h", 0x00000, 0x20000, CRC(7794cd62) SHA1(7fa2fd50d7c975c381dda36f505df0e152196bb5) )
@@ -3404,59 +3307,57 @@ ROM_START( mjdialq2 )
 	ROM_LOAD( "5203.2d", 0x80000, 0x20000, CRC(706072d7) SHA1(d4692296d234b824961a94390e6d646ed9a7d5fd) )
 
 	ROM_REGION( 0x400, REGION_PROMS, ROMREGION_DISPOSE )	/* Color PROMs */
-	ROM_LOAD( "d52-2.9e", 0x000, 0x200, CRC(18585ce3) SHA1(7f2e20bb09c1d810910094a6b19e5151666d74ac) )	// FIXED BITS (0xxxxxxx)
+	ROM_LOAD( "d52-2.9e", 0x000, 0x200, CRC(18585ce3) SHA1(7f2e20bb09c1d810910094a6b19e5151666d74ac) )	/* FIXED BITS (0xxxxxxx) */
 	ROM_LOAD( "d52-1.8e", 0x200, 0x200, CRC(8868247a) SHA1(97652025c411b379dfab576dc7f2d8d0d61d0828) )
 ROM_END
 
 
-/***************************************************************************
-
-Mahjong Yarunara
-(c)1991 Dynax
-D5512068L1-1
-D4508308L-2 (sub board)
-
-CPU  : Z80B
-Sound: AY-3-8912A YM2413 M5205
-OSC  : 22.000MHz (near main CPU), 14.31818MHz (Sound section)
-       YC-38 (X1), 384KHz (X2, M5205)
-
-ROMs (all ROMs are 541000 = 27C010 compatible):
-5501M.2D     [d86fade5]
-5502M.4D     [1ef09ff0]
-5503M.8C     [9276a10a]
-5504M.9C     [6ac42304]
-5505M.10C    [b2ca9838]
-5506M.11C    [161058fd]
-5507M.13C    [7de17b26]
-5508M.16C    [ced3155b]
-5509M.17C    [ca46ed48]
-
-Subboard ROMs (5515M is 27C040, others are 541000):
-5510M.2A     [bb9c71e1]
-5511M.3A     [40ee77d8]
-5512M.4A     [b4220316]
-5513M.1B     [32b7bcbd]
-5514M.2B     [ac714bb7]
-5515M.4B     [ef130237]
-
-PALs (not dumped):
-D55A.4E
-D55B.11F
-D55C.16N
-D55D.17D
-D55EH.6A
-
-CRT controller:
-HD46505SP (6845)
-
-Real time clock:
-OKI M6242B
-
-Custom chip:
-DYNAX NL-001 WD10100
-
-***************************************************************************/
+/*
+ * Mahjong Yarunara
+ * (c)1991 Dynax
+ * D5512068L1-1
+ * D4508308L-2 (sub board)
+ *
+ * CPU  : Z80B
+ * Sound: AY-3-8912A YM2413 M5205
+ * OSC  : 22.000MHz (near main CPU), 14.31818MHz (Sound section)
+ *        YC-38 (X1), 384KHz (X2, M5205)
+ *
+ * ROMs (all ROMs are 541000 = 27C010 compatible):
+ * 5501M.2D     [d86fade5]
+ * 5502M.4D     [1ef09ff0]
+ * 5503M.8C     [9276a10a]
+ * 5504M.9C     [6ac42304]
+ * 5505M.10C    [b2ca9838]
+ * 5506M.11C    [161058fd]
+ * 5507M.13C    [7de17b26]
+ * 5508M.16C    [ced3155b]
+ * 5509M.17C    [ca46ed48]
+ *
+ * Subboard ROMs (5515M is 27C040, others are 541000):
+ * 5510M.2A     [bb9c71e1]
+ * 5511M.3A     [40ee77d8]
+ * 5512M.4A     [b4220316]
+ * 5513M.1B     [32b7bcbd]
+ * 5514M.2B     [ac714bb7]
+ * 5515M.4B     [ef130237]
+ *
+ * PALs (not dumped):
+ * D55A.4E
+ * D55B.11F
+ * D55C.16N
+ * D55D.17D
+ * D55EH.6A
+ *
+ * CRT controller:
+ * HD46505SP (6845)
+ *
+ * Real time clock:
+ * OKI M6242B
+ *
+ * Custom chip:
+ * DYNAX NL-001 WD10100
+ */
 
 ROM_START( yarunara )
 	ROM_REGION( 0x10000 + 0x1d*0x8000, REGION_CPU1, 0 )	/* Z80 Code */
@@ -3484,41 +3385,39 @@ ROM_START( yarunara )
 ROM_END
 
 
-/***************************************************************************
-
-Quiz TV Gassyuukoku Q&Q (JPN ver.)
-(c)1992 Dynax
-
-DX-BASE (Dynax Motherboard System) D5512068L1-2
-D6410288L-1 (SUB)
-
-6401.2D   prg. / samples
-6402.4D
-6403.5D
-
-6404.S2A  chr.
-6405.S2B
-6406.S2C
-6407.S2D
-6408.S2E
-6409.S2F
-6410.S2G
-6411.S2H
-6412.S3A
-6413.S3B
-
-***************************************************************************/
+/*
+ * Quiz TV Gassyuukoku Q&Q (JPN ver.)
+ * (c)1992 Dynax
+ *
+ * DX-BASE (Dynax Motherboard System) D5512068L1-2
+ * D6410288L-1 (SUB)
+ *
+ * 6401.2D   prg. / samples
+ * 6402.4D
+ * 6403.5D
+ *
+ * 6404.S2A  chr.
+ * 6405.S2B
+ * 6406.S2C
+ * 6407.S2D
+ * 6408.S2E
+ * 6409.S2F
+ * 6410.S2G
+ * 6411.S2H
+ * 6412.S3A
+ * 6413.S3B
+ */
 
 ROM_START( quiztvqq )
 	ROM_REGION( 0x10000 + 0x28*0x8000, REGION_CPU1, 0 )	/* Z80 Code */
 	ROM_LOAD( "6401.2d",      0x000000, 0x020000, CRC(ce0e237c) SHA1(fd94a45052e3a68ef8cda2853b911a9993675fa6) )
-	// 14-17
+	/* 14-17 */
 	ROM_RELOAD(               0x0b0000, 0x020000 )
-	// 04-07
+	/* 04-07 */
 	ROM_LOAD( "6402.4d",      0x030000, 0x020000, CRC(cf7a9aa8) SHA1(9eaa8b318479e82cbcf133c227c61be92d282996) )
-	// 24-27
+	/* 24-27 */
 	ROM_CONTINUE(             0x130000, 0x020000 )
-	// 08-0b
+	/* 08-0b */
 	ROM_LOAD( "6403.5d",      0x050000, 0x020000, CRC(62402ac9) SHA1(bf52d22b119d54410dad4949b0687bb0edf3e143) )
 
 	ROM_REGION( 0x1a0000, REGION_GFX1, 0 )	/* blitter data */
@@ -3535,41 +3434,39 @@ ROM_START( quiztvqq )
 ROM_END
 
 
-/***************************************************************************
-
-Mahjong Angels (Comic Theater Vol.2)
-(c)1991 Dynax
-
-DX-BASE (Dynax Motherboard System) D5512068L1-1
-D6107068L-1 (SUB)
-
-612-01.2D   prg. / samples
-612-02.4D
-612-03.5D
-
-612-04.S1A  chr.
-612-05.S2A
-612-06.S1B
-612-07.S2B
-612-08.S3C
-612-09.S4C
-612-10.S5C
-612-11.S6C
-
-***************************************************************************/
+/*
+ * Mahjong Angels (Comic Theater Vol.2)
+ * (c)1991 Dynax
+ *
+ * DX-BASE (Dynax Motherboard System) D5512068L1-1
+ * D6107068L-1 (SUB)
+ *
+ * 612-01.2D   prg. / samples
+ * 612-02.4D
+ * 612-03.5D
+ *
+ * 612-04.S1A  chr.
+ * 612-05.S2A
+ * 612-06.S1B
+ * 612-07.S2B
+ * 612-08.S3C
+ * 612-09.S4C
+ * 612-10.S5C
+ * 612-11.S6C
+ */
 
 ROM_START( mjangels )
 	ROM_REGION( 0x10000 + 0x28*0x8000, REGION_CPU1, 0 )	/* Z80 Code */
 	ROM_LOAD( "612-01.2d",    0x000000, 0x020000, CRC(cd353ba9) SHA1(8344dc5dd482ad6d36aa1e6b5824a09a3627dc65) )
-	// 00-03
+	/* 00-03 */
 	ROM_RELOAD(               0x010000, 0x20000 )
-	// 0c-0f
+	/* 0c-0f */
 	ROM_RELOAD(               0x070000, 0x20000 )
-	// 24-27
+	/* 24-27 */
 	ROM_RELOAD(               0x130000, 0x20000 )
-	// 04-07
+	/* 04-07 */
 	ROM_LOAD( "612-02.4d",    0x030000, 0x020000, CRC(c1be70f9) SHA1(a0bd266b15c1677e5f41411217ca91d25c75e347) )
-	// 08-0b
+	/* 08-0b */
 	ROM_LOAD( "612-03.5d",    0x050000, 0x020000, CRC(62402ac9) SHA1(bf52d22b119d54410dad4949b0687bb0edf3e143) )
 
 	ROM_REGION( 0x1c0000, REGION_GFX1, 0 )	/* blitter data */
@@ -3585,53 +3482,51 @@ ROM_START( mjangels )
 ROM_END
 
 
-/***************************************************************************
-
-Mahjong Campus Hunting
-(c)1990 Dynax
-D3312108L1-1
-D23SUB BOARD1 (sub board)
-
-CPU  : Z80B
-Sound: AY-3-8912A YM2413 M5205
-OSC  : 22MHz (X1, near main CPU), 384KHz (X2, near M5205)
-       3.58MHz (X3, Sound section)
-
-ROMs:
-3309.20      [0c7d72f0] OKI M271000ZB
-3310.21      [28f5f194]  |
-3311.22      [cddbf667]  |
-3312.1       [cf0afbb5]  |
-3313.2       [36e25beb]  |
-3314.3       [f1cf01bc]  |
-3315.4       [7cac01c7] /
-
-3316.10      [44006ee5] M5M27C101P
-3317.11      [4bb62bb4] /
-3318.12      [e3b457a8] 27C010
-
-Subboard ROMs:
-3301.1B      [8ec98d60] OKI M271000ZB
-3302.2B      [d7024f2d]  |
-3303.3B      [01548edc]  |
-3304.4B      [deef9a4e]  |
-3305.1A      [8a9ebab8]  |
-3306.2A      [86afcc80]  |
-3307.3A      [07dbaf8a]  |
-3308.4A      [a2cac53d] /
-
-PALs:
-D33A.24 (16L8)
-D33B.79 (16L8)
-D33C.67 (16R8)
-
-CRT Controller:
-HD46505SP (6845)
-
-Custom chip:
-DYNAX TC17G032AP-0246 JAPAN 8951EAY
-
-***************************************************************************/
+/*
+ * Mahjong Campus Hunting
+ * (c)1990 Dynax
+ * D3312108L1-1
+ * D23SUB BOARD1 (sub board)
+ *
+ * CPU  : Z80B
+ * Sound: AY-3-8912A YM2413 M5205
+ * OSC  : 22MHz (X1, near main CPU), 384KHz (X2, near M5205)
+ *        3.58MHz (X3, Sound section)
+ *
+ * ROMs:
+ * 3309.20      [0c7d72f0] OKI M271000ZB
+ * 3310.21      [28f5f194]  |
+ * 3311.22      [cddbf667]  |
+ * 3312.1       [cf0afbb5]  |
+ * 3313.2       [36e25beb]  |
+ * 3314.3       [f1cf01bc]  |
+ * 3315.4       [7cac01c7] /
+ *
+ * 3316.10      [44006ee5] M5M27C101P
+ * 3317.11      [4bb62bb4] /
+ * 3318.12      [e3b457a8] 27C010
+ *
+ * Subboard ROMs:
+ * 3301.1B      [8ec98d60] OKI M271000ZB
+ * 3302.2B      [d7024f2d]  |
+ * 3303.3B      [01548edc]  |
+ * 3304.4B      [deef9a4e]  |
+ * 3305.1A      [8a9ebab8]  |
+ * 3306.2A      [86afcc80]  |
+ * 3307.3A      [07dbaf8a]  |
+ * 3308.4A      [a2cac53d] /
+ *
+ * PALs:
+ * D33A.24 (16L8)
+ * D33B.79 (16L8)
+ * D33C.67 (16R8)
+ *
+ * CRT Controller:
+ * HD46505SP (6845)
+ *
+ * Custom chip:
+ * DYNAX TC17G032AP-0246 JAPAN 8951EAY
+ */
 
 ROM_START( mcnpshnt )
 	ROM_REGION( 0x10000 + 0xc*0x8000, REGION_CPU1, 0 )	/* Z80 Code */
@@ -3660,46 +3555,43 @@ ROM_START( mcnpshnt )
 ROM_END
 
 
-/***************************************************************************
-
-7jigen no Youseitachi (Mahjong 7 Dimensions)
-(c)1990 Dynax
-
-D3707198L1
-D23SUB BOARD1
-
-CPU:    Z80-B
-Sound:  AY-3-8912A
-    YM2413
-    M5205
-OSC:    22.000MHz
-    3.58MHz
-    384KHz
-VDP:    HD46505SP
-Custom: (TC17G032AP-0246)
-
-
-3701.1A   prg.
-
-3702.3A   samples
-3703.4A
-
-3704.S1B  chr.
-3705.S2B
-3706.S3B
-3707.S4B
-3708.S1A
-3709.S2A
-3710.S3A
-3711.S4A
-3712.14A
-3713.16A
-3714.17A
-3715.18A
-3716.20A
-3717.17B
-
-***************************************************************************/
+/*
+ * 7jigen no Youseitachi (Mahjong 7 Dimensions)
+ * (c)1990 Dynax
+ *
+ * D3707198L1
+ * D23SUB BOARD1
+ *
+ * CPU:    Z80-B
+ * Sound:  AY-3-8912A
+ *     YM2413
+ *     M5205
+ * OSC:    22.000MHz
+ *     3.58MHz
+ *     384KHz
+ * VDP:    HD46505SP
+ * Custom: (TC17G032AP-0246)
+ *
+ * 3701.1A   prg.
+ *
+ * 3702.3A   samples
+ * 3703.4A
+ *
+ * 3704.S1B  chr.
+ * 3705.S2B
+ * 3706.S3B
+ * 3707.S4B
+ * 3708.S1A
+ * 3709.S2A
+ * 3710.S3A
+ * 3711.S4A
+ * 3712.14A
+ * 3713.16A
+ * 3714.17A
+ * 3715.18A
+ * 3716.20A
+ * 3717.17B
+ */
 
 ROM_START( 7jigen )
 	ROM_REGION( 0x10000 + 0xc*0x8000, REGION_CPU1, 0 )	/* Z80 Code */
@@ -3727,53 +3619,51 @@ ROM_START( 7jigen )
 ROM_END
 
 
-/***************************************************************************
-
-Jantouki
-(c)1989 Dynax
-
-D1505178-A (main board)
-D2711078L-B (ROM board)
-
-CPU:    Z80-B
-Sound:  Z80-B
-        AY-3-8912A
-        YM2203C
-        M5205
-OSC:    22.000MHz
-VDP:    HD46505SP
-Custom: (TC17G032AP-0246) x2
-
-
-2702.6D  MROM1  main prg.
-2701.6C  MROM2
-
-2705.6G  SROM1  sound prg.
-2704.6F  SROM2  sound data
-2703.6E  SROM3
-
-2709.3G  BROM1  chr.
-2710.3F  BROM2
-2711.3E  BROM3
-2712.3D  BROM4
-2713.3C  BROM5
-2706.5G  BROM6
-2707.5F  BROM7
-2708.5E  BROM8
-
-2718.1G  AROM1  chr.
-2719.1F  AROM2
-2720.1E  AROM3
-2721.1D  AROM4
-2722.1C  AROM5
-2714.2G  AROM6
-2715.2F  AROM7
-2716.2E  AROM8
-2717.2D  AROM9
-
-27-1_19H.18G    color
-27-2.20H.19G
-***************************************************************************/
+/*
+ * Jantouki
+ * (c)1989 Dynax
+ *
+ * D1505178-A (main board)
+ * D2711078L-B (ROM board)
+ *
+ * CPU:    Z80-B
+ * Sound:  Z80-B
+ *         AY-3-8912A
+ *         YM2203C
+ *         M5205
+ * OSC:    22.000MHz
+ * VDP:    HD46505SP
+ * Custom: (TC17G032AP-0246) x2
+ *
+ * 2702.6D  MROM1  main prg.
+ * 2701.6C  MROM2
+ *
+ * 2705.6G  SROM1  sound prg.
+ * 2704.6F  SROM2  sound data
+ * 2703.6E  SROM3
+ *
+ * 2709.3G  BROM1  chr.
+ * 2710.3F  BROM2
+ * 2711.3E  BROM3
+ * 2712.3D  BROM4
+ * 2713.3C  BROM5
+ * 2706.5G  BROM6
+ * 2707.5F  BROM7
+ * 2708.5E  BROM8
+ *
+ * 2718.1G  AROM1  chr.
+ * 2719.1F  AROM2
+ * 2720.1E  AROM3
+ * 2721.1D  AROM4
+ * 2722.1C  AROM5
+ * 2714.2G  AROM6
+ * 2715.2F  AROM7
+ * 2716.2E  AROM8
+ * 2717.2D  AROM9
+ *
+ * 27-1_19H.18G    color
+ * 27-2.20H.19G
+ */
 
 ROM_START( jantouki )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )	/* Z80 Code */
@@ -3782,7 +3672,7 @@ ROM_START( jantouki )
 
 	ROM_REGION( 0x68000, REGION_CPU2, 0 )	/* Z80 Code */
 	ROM_LOAD( "2705.6g", 0x000000, 0x010000, CRC(9d21e4af) SHA1(454601f4cb89da53c6881f4d8109d3c0babcfe5e) )
-	// banks 4-b:
+	/* banks 4-b: */
 	ROM_LOAD( "2704.6f", 0x028000, 0x020000, CRC(4bb62bb4) SHA1(0de5605cecb1e729a5b5b866274395945cf88aa3) )
 	ROM_LOAD( "2703.6e", 0x048000, 0x020000, CRC(44006ee5) SHA1(287ffd095755dc2a1e40e667723985c9052fdcdf) )
 
@@ -3812,12 +3702,6 @@ ROM_START( jantouki )
 	ROM_LOAD( "27-1_19h.18g", 0x000200, 0x000200, CRC(9382a2a1) SHA1(0d14eb85017f87ddbe66e4f6443028e91540b36e) )
 ROM_END
 
-
-/***************************************************************************
-
-    Mahjong Electron Base
-
-***************************************************************************/
 
 ROM_START( mjelctrn )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )	/* Z80 Code */
@@ -3862,29 +3746,27 @@ ROM_START( mjelct3a )
 ROM_END
 
 /*
-
-Sea Hunter Penguin
-
-CPU
-1x Z8400A (main)
-1x YM2203C (sound)
-1x blank DIP40 with GND on pin 1,22 and +5 on pin 20
-1x oscillator 22.1184MHz
-ROMs
-
-2x 27512 (u43,u45)
-6x 27C010
-
-ROM u43.8d contains
-
-MODEL:SEA HUNTER(EXT)
-PROGRAM BY:WSAC SYSTEMS,.
-
-DATE:1995/02/20
-
-VER:1.30
-
-*/
+ * Sea Hunter Penguin
+ *
+ * CPU
+ * 1x Z8400A (main)
+ * 1x YM2203C (sound)
+ * 1x blank DIP40 with GND on pin 1,22 and +5 on pin 20
+ * 1x oscillator 22.1184MHz
+ * ROMs
+ *
+ * 2x 27512 (u43,u45)
+ * 6x 27C010
+ *
+ * ROM u43.8d contains
+ *
+ * MODEL:SEA HUNTER(EXT)
+ * PROGRAM BY:WSAC SYSTEMS,.
+ *
+ * DATE:1995/02/20
+ *
+ * VER:1.30
+ */
 
 ROM_START( shpeng )
 	ROM_REGION( 0x90000, REGION_CPU1, 0 )	/* Z80 Code */
@@ -3892,25 +3774,29 @@ ROM_START( shpeng )
 	ROM_LOAD( "u45.9d", 0x28000, 0x10000, CRC(6e79a1d1) SHA1(a72706425bcbd0faee4cf0220942fdcf510d4e89) )
 
 	ROM_REGION( 0xc0000, REGION_GFX1, 0 )	/* blitter data */
-	ROM_LOAD( "u110.1j", 0x00000, 0x20000, CRC(31abac75) SHA1(20e91496ccb379d9449925b5aaca3532caaf9522) ) // ok! - main sprites etc.
-	ROM_LOAD( "u111.0j", 0x20000, 0x20000, CRC(0672bfc9) SHA1(ea35af45cdfa72ae1e7dc13a09ed1db09c0062ec) ) // ok?
+	ROM_LOAD( "u110.1j", 0x00000, 0x20000, CRC(31abac75) SHA1(20e91496ccb379d9449925b5aaca3532caaf9522) ) /* ok! - main sprites etc. */
+	ROM_LOAD( "u111.0j", 0x20000, 0x20000, CRC(0672bfc9) SHA1(ea35af45cdfa72ae1e7dc13a09ed1db09c0062ec) ) /* ok? */
 	ROM_LOAD( "u84.1h",  0x40000, 0x20000, CRC(7b476fac) SHA1(6b61b675fbfcc17a77b9757ea330f8d3e8751633) )
 	ROM_LOAD( "u804.0h", 0x60000, 0x20000, CRC(abb2f1c3) SHA1(9faccbba26c0540d9edbd76ca8bf67069db0bb53) )
 	ROM_LOAD( "u74.1g",  0x80000, 0x20000, CRC(2ac46b6e) SHA1(0046ee7ede1acff45e64c85a9fca8fc8efa31026) )
 	ROM_LOAD( "u704.0g", 0xa0000, 0x20000, CRC(b062c928) SHA1(8c43689a1b8c444f91acbc7371eda744874eb538) )
 
 	ROM_REGION( 0x400, REGION_PROMS, ROMREGION_DISPOSE )	/* Color PROMs */
-	ROM_LOAD( "n82s147n.u13", 0x000, 0x200, CRC(29b6415b) SHA1(8085ff3265cda2d564da3dff609eb05ff02fae49) ) // FIXED BITS (0xxxxxxx)  (Ok)
-	ROM_LOAD( "n82s147n.u12", 0x200, 0x200, BAD_DUMP CRC(7b940daa) SHA1(3903ebef644b2519aebbbb6d16872441b283c780) ) // BADADDR xxx-xxxxx  (Bad Read, Prom has a broken leg!)
+	ROM_LOAD( "n82s147n.u13", 0x000, 0x200, CRC(29b6415b) SHA1(8085ff3265cda2d564da3dff609eb05ff02fae49) ) /* FIXED BITS (0xxxxxxx)  (Ok) */
+	ROM_LOAD( "n82s147n.u12", 0x200, 0x200, BAD_DUMP CRC(7b940daa) SHA1(3903ebef644b2519aebbbb6d16872441b283c780) ) /* BADADDR xxx-xxxxx  (Bad Read, Prom has a broken leg!) */
 
-	/* this rom doesn't belong here, it is from Dragon Punch, but shpeng hardware and game code is a hack
-       of dragon punch.  This rom is better than the bad dump above for the sprite colours, although the
-       colours on the intro/cutscenes are wrong */
+	/*
+	 * this rom doesn't belong here, it is from Dragon Punch, but shpeng hardware and game code is a hack
+	 * of dragon punch.  This rom is better than the bad dump above for the sprite colours, although the
+	 * colours on the intro/cutscenes are wrong
+	 */
 	ROM_LOAD_OPTIONAL( "1.17g", 0x200, 0x200, CRC(324fa9cf) SHA1(a03e23d9a9687dec4c23a8e41254a3f4b70c7e25) )
 ROM_END
 
 
-// Decrypted by yong
+/**
+ * Decrypted by yong
+ */
 static DRIVER_INIT( mjelct3 )
 {
 	int i;
@@ -3946,7 +3832,7 @@ static DRIVER_INIT( mjelct3a )
 				case 0x3000:	j |= 0x0200;	break;
 				case 0x4000:	j |= 0x4600;	break;
 				case 0x5000:	j |= 0x4000;	break;
-//              case 0x6000:    j |= 0x0000;    break;
+/* case 0x6000:    j |= 0x0000;    break; */
 				case 0x7000:	j |= 0x0600;	break;
 			}
 			switch(i & 0x0e00)
@@ -3956,7 +3842,7 @@ static DRIVER_INIT( mjelct3a )
 				case 0x0400:	j |= 0x2800;	break;
 				case 0x0600:	j |= 0x0800;	break;
 				case 0x0800:	j |= 0x1800;	break;
-//              case 0x0a00:    j |= 0x0000;    break;
+/* case 0x0a00:    j |= 0x0000;    break; */
 				case 0x0c00:	j |= 0x1000;	break;
 				case 0x0e00:	j |= 0x3000;	break;
 			}
@@ -3969,52 +3855,49 @@ static DRIVER_INIT( mjelct3a )
 }
 
 
-/***************************************************************************
-
-Neruton Haikujiradan
-(c)1990 Dynax / Yukiyoshi Tokoro (Illustration)
-D4005208L1-1
-D4508308L-2 (sub board)
-
-CPU  : Z80?
-Sound: AY-3-8912A YM2413 M5205
-OSC  : 22MHz (near main CPU), 3.58MHz (Sound section)
-
-ROMs (all ROMs are 27C010 compatible):
-4501B.1A     [0e53eeee]
-4502.3A      [c296293f]
-4511.11A     [c4a96b6e]
-4512.13A     [d7ebbcb9]
-4513.14A     [e3bed454]
-4514.15A     [ee258483]
-4515.17A     [3bce0ca1]
-4516.18A     [ee6b7e3b]
-4517.19A     [b31f9694]
-4518.17C     [fa88668e]
-4519.18C     [68aca5f3]
-4520.19C     [7bb2b298]
-
-Subboard ROMs:
-4503.1A      [dcbe2805]
-4504.2A      [7b3387af]
-4505.3A      [6f9fd275]
-4506.4A      [6eac8b3c]
-4507.1B      [106e6133]
-4508.2B      [5c451ed4]
-4509.3B      [4e1e6a2d]
-4510.4B      [455305a1]
-
-
-PALs:
-10B (?)
-10E (?)
-15E (?)
-D45SUB.6A (16L8)
-
-CRT Controller:
-HD46505SP (6845)
-
-***************************************************************************/
+/*
+ * Neruton Haikujiradan
+ * (c)1990 Dynax / Yukiyoshi Tokoro (Illustration)
+ * D4005208L1-1
+ * D4508308L-2 (sub board)
+ *
+ * CPU  : Z80?
+ * Sound: AY-3-8912A YM2413 M5205
+ * OSC  : 22MHz (near main CPU), 3.58MHz (Sound section)
+ *
+ * ROMs (all ROMs are 27C010 compatible):
+ * 4501B.1A     [0e53eeee]
+ * 4502.3A      [c296293f]
+ * 4511.11A     [c4a96b6e]
+ * 4512.13A     [d7ebbcb9]
+ * 4513.14A     [e3bed454]
+ * 4514.15A     [ee258483]
+ * 4515.17A     [3bce0ca1]
+ * 4516.18A     [ee6b7e3b]
+ * 4517.19A     [b31f9694]
+ * 4518.17C     [fa88668e]
+ * 4519.18C     [68aca5f3]
+ * 4520.19C     [7bb2b298]
+ *
+ * Subboard ROMs:
+ * 4503.1A      [dcbe2805]
+ * 4504.2A      [7b3387af]
+ * 4505.3A      [6f9fd275]
+ * 4506.4A      [6eac8b3c]
+ * 4507.1B      [106e6133]
+ * 4508.2B      [5c451ed4]
+ * 4509.3B      [4e1e6a2d]
+ * 4510.4B      [455305a1]
+ *
+ * PALs:
+ * 10B (?)
+ * 10E (?)
+ * 15E (?)
+ * D45SUB.6A (16L8)
+ *
+ * CRT Controller:
+ * HD46505SP (6845)
+ */
 
 ROM_START( neruton )
 	ROM_REGION( 0x50000, REGION_CPU1, 0 )	/* Z80 Code */
@@ -4111,17 +3994,9 @@ static DRIVER_INIT( blktouch )
 }
 
 
-/***************************************************************************
-
-
-                                Game Drivers
-
-
-***************************************************************************/
-
 GAME( 1988, hanamai,  0,        hanamai,  hanamai,  0,        ROT180, "Dynax",                   "Hana no Mai (Japan)"                                  , 0 )
 GAME( 1989, hnkochou, hanamai,  hanamai,  hnkochou, 0,        ROT180, "Dynax",                   "Hana Kochou [BET] (Japan)"                            , 0 )
-GAME( 1990, hjingi,   0,        hnoridur, hnoridur, 0,        ROT180, "Dynax",                   "Hana Jingi (Japan set 1)",                                 GAME_NOT_WORKING ) // different hardware, only the romset is provided as parent of hnoridur
+GAME( 1990, hjingi,   0,        hnoridur, hnoridur, 0,        ROT180, "Dynax",                   "Hana Jingi (Japan set 1)",                                 GAME_NOT_WORKING ) /* different hardware, only the romset is provided as parent of hnoridur */
 GAME( 1989, hnoridur, hjingi,   hnoridur, hnoridur, 0,        ROT180, "Dynax",                   "Hana Oriduru (Japan)",                                     GAME_IMPERFECT_GRAPHICS )
 GAME( 1989, drgpunch, 0,        sprtmtch, sprtmtch, 0,        ROT0,   "Dynax",                   "Dragon Punch (Japan)"                                 , 0 )
 GAME( 1989, sprtmtch, drgpunch, sprtmtch, sprtmtch, 0,        ROT0,   "Dynax (Fabtek license)",  "Sports Match"                                         , 0 )
@@ -4138,8 +4013,8 @@ GAME( 1990, jantouki, 0,        jantouki, jantouki, 0,        ROT0,   "Dynax",  
 GAME( 1993, mjelctrn, 0,        mjelctrn, mjelctrn, mjelct3,  ROT180, "Dynax",                   "Mahjong Electron Base (parts 2 & 4, Japan)"           , 0 )
 GAME( 1990, mjelct3,  mjelctrn, mjelctrn, mjelct3,  mjelct3,  ROT180, "Dynax",                   "Mahjong Electron Base (parts 2 & 3, Japan)"           , 0 )
 GAME( 1990, mjelct3a, mjelctrn, mjelctrn, mjelct3,  mjelct3a, ROT180, "Dynax",                   "Mahjong Electron Base (parts 2 & 3, alt., Japan)"     , 0 )
-GAME( 1990, neruton,  0,        neruton,  neruton,  mjelct3,  ROT180, "Dynax / Yukiyoshi Tokoro","Mahjong Neruton Haikujirada (Japan)",                         GAME_IMPERFECT_GRAPHICS )	// e.g. dynax logo
-GAME( 1995, shpeng,   0,        sprtmtch, sprtmtch, 0,        ROT0,   "WSAC Systems?",                   "Sea Hunter Penguin"                                 , GAME_WRONG_COLORS ) // proms?
+GAME( 1990, neruton,  0,        neruton,  neruton,  mjelct3,  ROT180, "Dynax / Yukiyoshi Tokoro","Mahjong Neruton Haikujirada (Japan)",                         GAME_IMPERFECT_GRAPHICS )	/* e.g. dynax logo */
+GAME( 1995, shpeng,   0,        sprtmtch, sprtmtch, 0,        ROT0,   "WSAC Systems?",                   "Sea Hunter Penguin"                                 , GAME_WRONG_COLORS ) /* proms? */
 GAME( 199?, blktouch, 0,        sprtmtch, sprtmtch, blktouch, ROT0,   "Yang Gi Co Ltd.", "Black Touch (Korea)", 0 )
 GAME( 1994, cdracula, 0,        cdracula, cdracula, 0,        ROT0,   "Yun Sung (Escape license)", "Castle Of Dracula", 0 )
 GAME( 1995, intrgirl, 0,        sprtmtch, sprtmtch, 0,        ROT0,   "Barko", "Intergirl", GAME_NO_COCKTAIL )

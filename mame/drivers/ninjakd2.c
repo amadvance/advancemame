@@ -1,223 +1,209 @@
 // license:BSD-3-Clause
 // copyright-holders:Roberto Ventura, Leandro Dardini, Yochizo, Nicola Salmoria
-/***************************************************************************
-
- *****************************
- *** NINJA KID II hardware ***      (by Roberto Ventura)
- *****************************
-
-Game authors:
-Game design:    Tsutomu Fuzisawa
-Program design: Satoru Kinjo
-Char. design:   Tsutomu Fizisawa
-Char. design:   Akemi Tsunoda
-Sound compose:  Tsutomu Fuzisawa
-Bgm create:     Mecano Associate
-Data make:      Takashi Hayashi
-
-General aspect.
-
-The game is driven by a fast Z80 CPU.
-Screen resolution is 256x192.
-768 colors on screen.
-96 sprites.
-
-Rom Contents:
-
-NK2_01.ROM              Main CPU program ROM
-NK2_02.ROM              CPU banked data ROM 0 (banks 0 and 1)
-NK2_03.ROM              CPU banked data ROM 1 (banks 2 and 3)
-NK2_04.ROM              CPU banked data ROM 2 (banks 4 and 5)
-NK2_05.ROM              CPU banked data ROM 3 (banks 6 and 7)
-NK2_06.ROM              Sound CPU program ROM (encrypted)
-NK2_07.ROM              Sprites data ROM 1
-NK2_08.ROM              Sprites data ROM 0
-NK2_09.ROM              Raw PCM samples (complete?)
-NK2_10.ROM              Background data ROM 1
-NK2_11.ROM              Background data ROM 0
-NK2_12.ROM              Foreground data ROM
-
-*** MEMORY MAP ***
-
-0000-7fff       Main CPU ROM
-8000-bfff       Banked CPU ROM
-c000-c7ff       I/O
-c800-cdff       Color RAM
-d000-d7ff       "FRONT" tile map
-d800-dfff       "BACK" tile map
-e000-efff       Main RAM
-f400-f7ff   ??? screen frame ???
-f800-f9ff   CPU Stack
-fa00-ffff       Sprite registers (misc RAM)
-
-
-1) CPU
-
-1 OSC 12 MHz
-1 OSC 5 MHz
-2 YM 2203C.......CaBBe!.
-
-The Z80 runs in IM0,the game expects execution of RST10 each
-frame.
-
-Game level maps,additional code and data are available to main
-program via CPU banking at lacations 8000-bf00
-
-In two of the sets, the encrypted sound program ROM is replaced with a
-double-sized decrypted version. I don0t know if they are bootlegs or originals.
-
-
-
-2) I/O
-
-c000    "KEYCOIN" button
-
-        76543210
-        || |  ||
-        || |  |^-COIN 1
-        || |  ^--COIN 2
-        || ^-----TEST MODE (on the fly,to be pressed during boot)
-        |^-------START 1
-        ^--------START 2
-
-
-c001    "PAD1"
-c002    "PAD2"
-
-        76543210
-          ||||||
-          |||||^-RIGHT
-          ||||^--LEFT
-          |||^---DOWN
-          ||^----UP
-          |^-----FIRE 0
-          ^------FIRE 1
-
-
-c003    "DIPSW1"
-
-        76543210
-        ||||||||
-        |||||||^-UNUSED?
-        ||||||^-->EXTRA
-        |||||^--->LIVES
-        ||||^----CONTINUE MODE
-        |||^-----DEMO SOUND
-        ||^------NORMAL/HARD
-        |^-------LIVES 3/4
-        ^--------ENGLISH/JAP
-
-
-c004    "DIPSW2"
-
-        76543210
-        ||||||||
-        |||||||^-TEST MODE
-        ||||||^--TABLE/UPRIGHT
-        |||||^---"CREDIT SERVICE"
-        ||||^---->
-        |||^----->>
-        ||^------>>> coin/credit configurations
-        |^------->>
-        ^-------->
-
-c200    Sound command
-        This byte is written when game plays sound effects...
-        it is set when music or sound effects (both pcm and fm) are triggered;
-        I guess it is read by another CPU,then.
-
-c201    Unknown,but used.
-
-c202    Bank selector (0 to 7)
-
-c203    Sprite 'overdraw'
-        this is the most interesting feature of the game,when set
-        the sprites drawn in the previous frame remain on the
-        screen,so the game can perform special effects such as the
-        'close up' when you die or the "infinite balls" appearing
-        when an extra weapon is collected.
-        Appears to work like a xor mask,a sprite removes older
-        sprite 'bitmap' when present;other memory locations connected to
-        this function may be f400-f7ff...should be investigated more.
-        -mmmh... I believe this is sci-fiction for a non-bitmap game...
-
-C208    Scroll X  0-7
-
-C209    Scroll X  MSB
-
-C20A    Scroll Y  0-7
-
-C20B    Scroll Y  MSB
-
-C20C    Background ENABLE
-        when set to zero the background is totally black,but
-        sprites are drawn correctly.
-
-
-3) COLOR RAM
-
-The palette system is dynamic,the game can show up to 768 different
-colors on screen.
-
-Palette depth is 12 bits as usual,two consecutive bytes are used for each
-color code.
-
-format: RRRRGGGGBBBB0000
-
-Colors are organized in palettes,since graphics is 4 bits (16 colors)
-each palette takes 32 bytes,the three different layers,BACK,SPRITES and
-FRONT don't share any color,each has its own 256 color space,hence the
-768 colors on screen.
-
-c800-c9ff       Background palettes
-ca00-cbff       Sprites palettes
-cc00-cdff       Foreground palettes
-
-
-4) TILE-BASED LAYERS
-
-The tile format for background and foreground is the same,the
-only difference is that background tiles are 16x16 pixels while foreground
-tiles are only 8x8.
-
-Background virtual screen is 512x512 pixels scrollable.
-
-Two consecutive tiles bytes identify one tile.
-
-        O7 O6 O5 O4 O3 O2 O1 O0         gfx Offset
-        O9 O8 FY FX C3 C2 C1 C0         Attibute
-
-        O= GFX offset (1024 tiles)
-        F= Flip X and Y
-        C= Color palette selector
-
-
-5) SPRITES
-
-Five bytes identify each sprite,but the registers actually used
-are placed at intervals of 16.
-Some of the remaining bytes are used (e.g. fa00),their meaning is totally
-unknown to me,they seem to be related to the surprising additional sprite
-feature of the game,but maybe they're just random writes in RAM.
-
-The first sprite data is located at fa0b,then fa1b and so on.
-
-
-0b      Y7 Y6 Y5 Y4 Y3 Y2 Y1 Y0         Y coord
-0c      X7 X6 X5 X4 X3 X2 X1 X0         X coord
-0d      O9 O8 FY FX -- -- EN X8         hi gfx - FLIP - Enable - hi X
-0e      O7 O6 O5 O4 O3 O2 O1 O0         gfx - offset
-0f      -- -- -- -- C3 C2 C1 C0         color
-
-        Y= Y coordinate
-        X= X coordinate (X8 is used to clip sprite on the left)
-        O= Gfx offset (1024 sprites)
-        F= Flip
-       EN= Enable (this is maybe the Y8 coordinate bit,but it isn't set
-           accordingly in the test mode
-        C= Color palette selector
-
-***************************************************************************/
+/*
+ *  *** NINJA KID II hardware ***      (by Roberto Ventura)
+ *
+ * Game authors:
+ * Game design:    Tsutomu Fuzisawa
+ * Program design: Satoru Kinjo
+ * Char. design:   Tsutomu Fizisawa
+ * Char. design:   Akemi Tsunoda
+ * Sound compose:  Tsutomu Fuzisawa
+ * Bgm create:     Mecano Associate
+ * Data make:      Takashi Hayashi
+ *
+ * General aspect.
+ *
+ * The game is driven by a fast Z80 CPU.
+ * Screen resolution is 256x192.
+ * 768 colors on screen.
+ * 96 sprites.
+ *
+ * Rom Contents:
+ *
+ * NK2_01.ROM              Main CPU program ROM
+ * NK2_02.ROM              CPU banked data ROM 0 (banks 0 and 1)
+ * NK2_03.ROM              CPU banked data ROM 1 (banks 2 and 3)
+ * NK2_04.ROM              CPU banked data ROM 2 (banks 4 and 5)
+ * NK2_05.ROM              CPU banked data ROM 3 (banks 6 and 7)
+ * NK2_06.ROM              Sound CPU program ROM (encrypted)
+ * NK2_07.ROM              Sprites data ROM 1
+ * NK2_08.ROM              Sprites data ROM 0
+ * NK2_09.ROM              Raw PCM samples (complete?)
+ * NK2_10.ROM              Background data ROM 1
+ * NK2_11.ROM              Background data ROM 0
+ * NK2_12.ROM              Foreground data ROM
+ *
+ * *** MEMORY MAP ***
+ *
+ * 0000-7fff       Main CPU ROM
+ * 8000-bfff       Banked CPU ROM
+ * c000-c7ff       I/O
+ * c800-cdff       Color RAM
+ * d000-d7ff       "FRONT" tile map
+ * d800-dfff       "BACK" tile map
+ * e000-efff       Main RAM
+ * f400-f7ff   ??? screen frame ???
+ * f800-f9ff   CPU Stack
+ * fa00-ffff       Sprite registers (misc RAM)
+ *
+ * 1) CPU
+ *
+ * 1 OSC 12 MHz
+ * 1 OSC 5 MHz
+ * 2 YM 2203C.......CaBBe!.
+ *
+ * The Z80 runs in IM0,the game expects execution of RST10 each
+ * frame.
+ *
+ * Game level maps,additional code and data are available to main
+ * program via CPU banking at lacations 8000-bf00
+ *
+ * In two of the sets, the encrypted sound program ROM is replaced with a
+ * double-sized decrypted version. I don0t know if they are bootlegs or originals.
+ *
+ * 2) I/O
+ *
+ * c000    "KEYCOIN" button
+ *
+ *         76543210
+ *         || |  ||
+ *         || |  |^-COIN 1
+ *         || |  ^--COIN 2
+ *         || ^-----TEST MODE (on the fly,to be pressed during boot)
+ *         |^-------START 1
+ *         ^--------START 2
+ *
+ * c001    "PAD1"
+ * c002    "PAD2"
+ *
+ *         76543210
+ *           ||||||
+ *           |||||^-RIGHT
+ *           ||||^--LEFT
+ *           |||^---DOWN
+ *           ||^----UP
+ *           |^-----FIRE 0
+ *           ^------FIRE 1
+ *
+ * c003    "DIPSW1"
+ *
+ *         76543210
+ *         ||||||||
+ *         |||||||^-UNUSED?
+ *         ||||||^-->EXTRA
+ *         |||||^--->LIVES
+ *         ||||^----CONTINUE MODE
+ *         |||^-----DEMO SOUND
+ *         ||^------NORMAL/HARD
+ *         |^-------LIVES 3/4
+ *         ^--------ENGLISH/JAP
+ *
+ * c004    "DIPSW2"
+ *
+ *         76543210
+ *         ||||||||
+ *         |||||||^-TEST MODE
+ *         ||||||^--TABLE/UPRIGHT
+ *         |||||^---"CREDIT SERVICE"
+ *         ||||^---->
+ *         |||^----->>
+ *         ||^------>>> coin/credit configurations
+ *         |^------->>
+ *         ^-------->
+ *
+ * c200    Sound command
+ *         This byte is written when game plays sound effects...
+ *         it is set when music or sound effects (both pcm and fm) are triggered;
+ *         I guess it is read by another CPU,then.
+ *
+ * c201    Unknown,but used.
+ *
+ * c202    Bank selector (0 to 7)
+ *
+ * c203    Sprite 'overdraw'
+ *         this is the most interesting feature of the game,when set
+ *         the sprites drawn in the previous frame remain on the
+ *         screen,so the game can perform special effects such as the
+ *         'close up' when you die or the "infinite balls" appearing
+ *         when an extra weapon is collected.
+ *         Appears to work like a xor mask,a sprite removes older
+ *         sprite 'bitmap' when present;other memory locations connected to
+ *         this function may be f400-f7ff...should be investigated more.
+ *         -mmmh... I believe this is sci-fiction for a non-bitmap game...
+ *
+ * C208    Scroll X  0-7
+ *
+ * C209    Scroll X  MSB
+ *
+ * C20A    Scroll Y  0-7
+ *
+ * C20B    Scroll Y  MSB
+ *
+ * C20C    Background ENABLE
+ *         when set to zero the background is totally black,but
+ *         sprites are drawn correctly.
+ *
+ * 3) COLOR RAM
+ *
+ * The palette system is dynamic,the game can show up to 768 different
+ * colors on screen.
+ *
+ * Palette depth is 12 bits as usual,two consecutive bytes are used for each
+ * color code.
+ *
+ * format: RRRRGGGGBBBB0000
+ *
+ * Colors are organized in palettes,since graphics is 4 bits (16 colors)
+ * each palette takes 32 bytes,the three different layers,BACK,SPRITES and
+ * FRONT don't share any color,each has its own 256 color space,hence the
+ * 768 colors on screen.
+ *
+ * c800-c9ff       Background palettes
+ * ca00-cbff       Sprites palettes
+ * cc00-cdff       Foreground palettes
+ *
+ * 4) TILE-BASED LAYERS
+ *
+ * The tile format for background and foreground is the same,the
+ * only difference is that background tiles are 16x16 pixels while foreground
+ * tiles are only 8x8.
+ *
+ * Background virtual screen is 512x512 pixels scrollable.
+ *
+ * Two consecutive tiles bytes identify one tile.
+ *
+ *         O7 O6 O5 O4 O3 O2 O1 O0         gfx Offset
+ *         O9 O8 FY FX C3 C2 C1 C0         Attibute
+ *
+ *         O= GFX offset (1024 tiles)
+ *         F= Flip X and Y
+ *         C= Color palette selector
+ *
+ * 5) SPRITES
+ *
+ * Five bytes identify each sprite,but the registers actually used
+ * are placed at intervals of 16.
+ * Some of the remaining bytes are used (e.g. fa00),their meaning is totally
+ * unknown to me,they seem to be related to the surprising additional sprite
+ * feature of the game,but maybe they're just random writes in RAM.
+ *
+ * The first sprite data is located at fa0b,then fa1b and so on.
+ *
+ * 0b      Y7 Y6 Y5 Y4 Y3 Y2 Y1 Y0         Y coord
+ * 0c      X7 X6 X5 X4 X3 X2 X1 X0         X coord
+ * 0d      O9 O8 FY FX -- -- EN X8         hi gfx - FLIP - Enable - hi X
+ * 0e      O7 O6 O5 O4 O3 O2 O1 O0         gfx - offset
+ * 0f      -- -- -- -- C3 C2 C1 C0         color
+ *
+ *         Y= Y coordinate
+ *         X= X coordinate (X8 is used to clip sprite on the left)
+ *         O= Gfx offset (1024 sprites)
+ *         F= Flip
+ *        EN= Enable (this is maybe the Y8 coordinate bit,but it isn't set
+ *            accordingly in the test mode
+ *         C= Color palette selector
+ */
 
 
 #include "driver.h"
@@ -304,7 +290,7 @@ static ADDRESS_MAP_START( ninjakd2_main_cpu, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc003, 0xc003) AM_READ(input_port_3_r)
 	AM_RANGE(0xc004, 0xc004) AM_READ(input_port_4_r)
 	AM_RANGE(0xc200, 0xc200) AM_WRITE(soundlatch_w)
-	AM_RANGE(0xc201, 0xc201) AM_WRITENOP		// unknown but used
+	AM_RANGE(0xc201, 0xc201) AM_WRITENOP		/* unknown but used */
 	AM_RANGE(0xc202, 0xc202) AM_WRITE(ninjakd2_bankselect_w)
 	AM_RANGE(0xc203, 0xc203) AM_WRITE(ninjakd2_sprite_overdraw_w)
 	AM_RANGE(0xc208, 0xc209) AM_WRITE(ninjakd2_scrollx_w)
@@ -458,7 +444,9 @@ static struct Samplesinterface samples_interface =
 	ninjakd2_init_samples
 };
 
-/* handler called by the 2203 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 2203 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -521,7 +509,7 @@ ROM_START( ninjakd2 )
 	ROM_LOAD( "nk2_05.rom",   0x28000, 0x8000, CRC(5dac9426) SHA1(0916cddbbe1e93c32b96fe28e145d34b2a892e80) )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )
-	ROM_LOAD( "nk2_06.rom",   0x0000, 0x10000, CRC(d3a18a79) SHA1(e4df713f89d8a8b43ef831b14864c50ec9b53f0b) )  // sound z80 code encrypted
+	ROM_LOAD( "nk2_06.rom",   0x0000, 0x10000, CRC(d3a18a79) SHA1(e4df713f89d8a8b43ef831b14864c50ec9b53f0b) )  /* sound z80 code encrypted */
 
 	ROM_REGION( 0x20000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "nk2_11.rom",   0x00000, 0x4000, CRC(41a714b3) SHA1(b05f48d71a9837914c12c13e0b479c8a6dc8c25e) )	/* background tiles */
@@ -646,7 +634,7 @@ ROM_START( rdaction )
 	ROM_LOAD( "nk2_05.bin",   0x28000, 0x8000, CRC(960725fb) SHA1(160c8bfaf089cbeeef2023f12379793079bff93b) )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* 64k for code + 64k for decrypted opcodes */
-	ROM_LOAD( "nk2_06.rom",   0x0000, 0x10000, CRC(d3a18a79) SHA1(e4df713f89d8a8b43ef831b14864c50ec9b53f0b) )  // sound z80 code encrypted
+	ROM_LOAD( "nk2_06.rom",   0x0000, 0x10000, CRC(d3a18a79) SHA1(e4df713f89d8a8b43ef831b14864c50ec9b53f0b) )  /* sound z80 code encrypted */
 
 	ROM_REGION( 0x20000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "nk2_11.rom",   0x00000, 0x4000, CRC(41a714b3) SHA1(b05f48d71a9837914c12c13e0b479c8a6dc8c25e) )	/* background tiles */

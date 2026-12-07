@@ -1,51 +1,49 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-Namco 52XX
-
-This instance of the Fujitsu MB8852 MCU is programmed to act as a sample player.
-It is used by just two games: Bosconian and Pole Position.
-
-A0-A15 = address to read from sample ROMs
-D0-D7 = data freom sample ROMs
-CMD = command from CPU (sample to play, 0 = none)
-OUT = sound output
-
-      +------+
- EXTAL|1   42|Vcc
-  XTAL|2   41|CMD3
-/RESET|3   40|CMD2
-  /IRQ|4   39|CMD1
-  n.c.|5   38|CMD0
-  [2] |6   37|A7
-  n.c.|7   36|A6
-  [1] |8   35|A5
-  OUT0|9   34|A4
-  OUT1|10  33|A3
-  OUT2|11  32|A2
-  OUT3|12  31|A1
-    A8|13  30|A0
-    A9|14  29|D7
-   A10|15  28|D6
-   A11|16  27|D5
-[3]A12|17  26|D4
-[3]A13|18  25|D3
-[3]A14|19  24|D2
-[3]A15|20  23|D1
-   GND|21  22|D0
-      +------+
-
-[1] in polepos, GND; in bosco, 4kHz output from a 555 timer
-[2] in polepos, +5V; in bosco, GND
-[3] in polepos, these are true address lines, in bosco they are chip select lines
-    (each one select one of the four ROM chips). Behaviour related to [2]?
-
-TODO:
-- the purpose of the 555 timer in bosco is unknown; maybe modulate the output?
-Jan 12, 2005.  The 555 is probably an external playback frequency.
-
-***************************************************************************/
+/*
+ * Namco 52XX
+ *
+ * This instance of the Fujitsu MB8852 MCU is programmed to act as a sample player.
+ * It is used by just two games: Bosconian and Pole Position.
+ *
+ * A0-A15 = address to read from sample ROMs
+ * D0-D7 = data freom sample ROMs
+ * CMD = command from CPU (sample to play, 0 = none)
+ * OUT = sound output
+ *
+ *       +------+
+ *  EXTAL|1   42|Vcc
+ *   XTAL|2   41|CMD3
+ * /RESET|3   40|CMD2
+ *   /IRQ|4   39|CMD1
+ *   n.c.|5   38|CMD0
+ *   [2] |6   37|A7
+ *   n.c.|7   36|A6
+ *   [1] |8   35|A5
+ *   OUT0|9   34|A4
+ *   OUT1|10  33|A3
+ *   OUT2|11  32|A2
+ *   OUT3|12  31|A1
+ *     A8|13  30|A0
+ *     A9|14  29|D7
+ *    A10|15  28|D6
+ *    A11|16  27|D5
+ * [3]A12|17  26|D4
+ * [3]A13|18  25|D3
+ * [3]A14|19  24|D2
+ * [3]A15|20  23|D1
+ *    GND|21  22|D0
+ *       +------+
+ *
+ * [1] in polepos, GND; in bosco, 4kHz output from a 555 timer
+ * [2] in polepos, +5V; in bosco, GND
+ * [3] in polepos, these are true address lines, in bosco they are chip select lines
+ *     (each one select one of the four ROM chips). Behaviour related to [2]?
+ *
+ * TODO:
+ * - the purpose of the 555 timer in bosco is unknown; maybe modulate the output?
+ * Jan 12, 2005.  The 555 is probably an external playback frequency.
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -61,8 +59,10 @@ struct namco_52xx
 	sound_stream * stream;			/* the output stream */
 	double n52_pb_cycle;	/* playback clock time based on machine sample rate */
 	double n52_step;		/* playback clock step based on machine sample rate */
-	/* n52_pb_cycle is incremented by n52_step every machine-sample.
-     * At every integer value of n52_pb_cycle the next 4bit value is used. */
+	/*
+	 * n52_pb_cycle is incremented by n52_step every machine-sample.
+	 * At every integer value of n52_pb_cycle the next 4bit value is used.
+	 */
 	INT32 n52_start;		/* current effect start position in the ROM */
 	INT32 n52_end;			/* current effect end position in the ROM */
 	INT32 n52_length;		/* # of 4bit samples in current effect */
@@ -193,10 +193,6 @@ void namcoio_52XX_write(int data)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void namco_52xx_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -210,15 +206,15 @@ void namco_52xx_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = namco_52xx_set_info;	break;
 		case SNDINFO_PTR_START:							info->start = namco_52xx_start;			break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							info->reset = namco_52xx_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Namco 52XX";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Namco custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

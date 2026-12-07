@@ -172,8 +172,8 @@ INPUT_PORTS_START( merlinmm )
 	PORT_DIPNAME( 0x10, 0x10, "Door Close")
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, "Door Open")		//Seems strange, one input to register an open door
-	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )	//And a different one for closing it!
+	PORT_DIPNAME( 0x20, 0x20, "Door Open")		/* Seems strange, one input to register an open door */
+	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )	/* And a different one for closing it! */
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
@@ -249,7 +249,7 @@ INPUT_PORTS_START( merlinmm )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("IN4")
-	PORT_DIPNAME( 0x01, 0x01, "10P Level" )//Most likely to be optos, rather than DIPs.
+	PORT_DIPNAME( 0x01, 0x01, "10P Level" ) /* Most likely to be optos, rather than DIPs. */
 	PORT_DIPSETTING(    0x01, DEF_STR( Low ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( High ) )
 	PORT_DIPNAME( 0x02, 0x02, "20P Level" )
@@ -343,12 +343,6 @@ static MACHINE_DRIVER_START( merlinmm )
 	MDRV_NVRAM_HANDLER(generic_0fill)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( pingpong )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

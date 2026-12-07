@@ -1,79 +1,70 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-Sauro
------
-
-driver by Zsolt Vasvari
-
-Main CPU
---------
-
-Memory mapped:
-
-0000-dfff   ROM
-e000-e7ff   RAM
-e800-ebff   Sprite RAM
-f000-fbff   Background Video RAM
-f400-ffff   Background Color RAM
-f800-fbff   Foreground Video RAM
-fc00-ffff   Foreground Color RAM
-
-Ports:
-
-00      R   DSW #1
-20      R   DSW #2
-40      R   Input Ports Player 1
-60      R   Input Ports Player 2
-80       W  Sound Commnand
-c0       W  Flip Screen
-c1       W  ???
-c2-c4    W  ???
-c6-c7    W  ??? (Loads the sound latch?)
-c8       W  ???
-c9       W  ???
-ca-cd    W  ???
-ce       W  ???
-e0       W  Watchdog
-
-
-Sound CPU
----------
-
-Memory mapped:
-
-0000-7fff       ROM
-8000-87ff       RAM
-a000         W  ADPCM trigger
-c000-c001    W  YM3812
-e000        R   Sound latch
-e000-e006    W  ???
-e00e-e00f    W  ???
-
-
-TODO
-----
-
-- The readme claims there is a GI-SP0256A-AL ADPCM on the PCB. Needs to be
-  emulated.
-
-- Verify all clock speeds
-
-- I'm only using colors 0-15. The other 3 banks are mostly the same, but,
-  for example, the color that's used to paint the gradients of the sky (color 2)
-  is different, so there might be a palette select. I don't see anything
-  obviously wrong the way it is right now. It matches the screen shots found
-  on the Spanish Dump site.
-
-- What do the rest of the ports in the range c0-ce do?
-
-Tricky Doc
-----------
-
-Addition by Reip
-
-***************************************************************************/
+/*
+ * Sauro
+ *
+ * driver by Zsolt Vasvari
+ *
+ * Main CPU
+ *
+ * Memory mapped:
+ *
+ * 0000-dfff   ROM
+ * e000-e7ff   RAM
+ * e800-ebff   Sprite RAM
+ * f000-fbff   Background Video RAM
+ * f400-ffff   Background Color RAM
+ * f800-fbff   Foreground Video RAM
+ * fc00-ffff   Foreground Color RAM
+ *
+ * Ports:
+ *
+ * 00      R   DSW #1
+ * 20      R   DSW #2
+ * 40      R   Input Ports Player 1
+ * 60      R   Input Ports Player 2
+ * 80       W  Sound Commnand
+ * c0       W  Flip Screen
+ * c1       W  ???
+ * c2-c4    W  ???
+ * c6-c7    W  ??? (Loads the sound latch?)
+ * c8       W  ???
+ * c9       W  ???
+ * ca-cd    W  ???
+ * ce       W  ???
+ * e0       W  Watchdog
+ *
+ * Sound CPU
+ *
+ * Memory mapped:
+ *
+ * 0000-7fff       ROM
+ * 8000-87ff       RAM
+ * a000         W  ADPCM trigger
+ * c000-c001    W  YM3812
+ * e000        R   Sound latch
+ * e000-e006    W  ???
+ * e00e-e00f    W  ???
+ *
+ * TODO
+ *
+ * - The readme claims there is a GI-SP0256A-AL ADPCM on the PCB. Needs to be
+ *   emulated.
+ *
+ * - Verify all clock speeds
+ *
+ * - I'm only using colors 0-15. The other 3 banks are mostly the same, but,
+ *   for example, the color that's used to paint the gradients of the sky (color 2)
+ *   is different, so there might be a palette select. I don't see anything
+ *   obviously wrong the way it is right now. It matches the screen shots found
+ *   on the Spanish Dump site.
+ *
+ * - What do the rest of the ports in the range c0-ce do?
+ *
+ * Tricky Doc
+ *
+ * Addition by Reip
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -116,13 +107,13 @@ static READ8_HANDLER( sauro_sound_command_r )
 static WRITE8_HANDLER( sauro_coin1_w )
 {
 	coin_counter_w(0, data);
-	coin_counter_w(0, 0); // to get the coin counter working in sauro, as it doesn't write 0
+	coin_counter_w(0, 0); /* to get the coin counter working in sauro, as it doesn't write 0 */
 }
 
 static WRITE8_HANDLER( sauro_coin2_w )
 {
 	coin_counter_w(1, data);
-	coin_counter_w(1, 0); // to get the coin counter working in sauro, as it doesn't write 0
+	coin_counter_w(1, 0); /* to get the coin counter working in sauro, as it doesn't write 0 */
 }
 
 static ADDRESS_MAP_START( sauro_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -173,7 +164,7 @@ static ADDRESS_MAP_START( sauro_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0x87ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0xc000, 0xc000) AM_WRITE(YM3812_control_port_0_w)
 	AM_RANGE(0xc001, 0xc001) AM_WRITE(YM3812_write_port_0_w)
-//  AM_RANGE(0xa000, 0xa000) AM_WRITE(ADPCM_trigger)
+/* AM_RANGE(0xa000, 0xa000) AM_WRITE(ADPCM_trigger) */
 	AM_RANGE(0xe000, 0xe006) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0xe00e, 0xe00f) AM_WRITE(MWA8_NOP)
 ADDRESS_MAP_END
@@ -192,7 +183,7 @@ static ADDRESS_MAP_START( trckydoc_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xdfff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xe000, 0xe7ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0xe800, 0xebff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
-	AM_RANGE(0xec00, 0xefff) AM_WRITE(trckydoc_spriteram_mirror_w) // it clears sprites from the screen by writing here to set some of the attributes
+	AM_RANGE(0xec00, 0xefff) AM_WRITE(trckydoc_spriteram_mirror_w) /* it clears sprites from the screen by writing here to set some of the attributes */
 	AM_RANGE(0xf000, 0xf3ff) AM_WRITE(tecfri_videoram_w) AM_BASE(&tecfri_videoram)
 	AM_RANGE(0xf400, 0xf7ff) AM_WRITE(tecfri_colorram_w) AM_BASE(&tecfri_colorram)
 	AM_RANGE(0xf820, 0xf820) AM_WRITE(YM3812_control_port_0_w)
@@ -337,11 +328,11 @@ static INTERRUPT_GEN( sauro_interrupt )
 
 static MACHINE_DRIVER_START( tecfri )
 	/* basic machine hardware */
-	MDRV_CPU_ADD_TAG("main", Z80, 4000000)        // 4 MHz???
+	MDRV_CPU_ADD_TAG("main", Z80, 4000000)        /* 4 MHz??? */
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
 	MDRV_FRAMES_PER_SECOND(60)
-	MDRV_VBLANK_DURATION(5000)  // frames per second, vblank duration (otherwise sprites lag)
+	MDRV_VBLANK_DURATION(5000)  /* frames per second, vblank duration (otherwise sprites lag) */
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -376,22 +367,16 @@ static MACHINE_DRIVER_START( sauro )
 	MDRV_CPU_PROGRAM_MAP(sauro_readmem, sauro_writemem)
 	MDRV_CPU_IO_MAP(sauro_readport, sauro_writeport)
 
-	MDRV_CPU_ADD(Z80, 4000000)	// 4 MHz?
+	MDRV_CPU_ADD(Z80, 4000000)	/* 4 MHz? */
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sauro_sound_readmem, sauro_sound_writemem)
-	MDRV_CPU_VBLANK_INT(sauro_interrupt, 8) // ?
+	MDRV_CPU_VBLANK_INT(sauro_interrupt, 8) /* ? */
 
 	MDRV_GFXDECODE(sauro_gfxdecodeinfo)
 
 	MDRV_VIDEO_START(sauro)
 	MDRV_VIDEO_UPDATE(sauro)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( sauro )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )          /* 64k for code */
@@ -436,12 +421,12 @@ ROM_START( trckydoc )
 	ROM_LOAD( "trckydoc.c1",    0x08000, 0x4000, CRC(1d25574b) SHA1(924e4376a7fe6cdfff0fa6045aaa3f7c0633d275) )
 	ROM_LOAD( "trckydoc.a1",    0x0c000, 0x4000, CRC(436c59ba) SHA1(2aa9c155c432a3c81420520c53bb944dcc613a94) )
 
-	ROM_REGION( 0x0c00, REGION_PROMS, 0 ) // colour proms
+	ROM_REGION( 0x0c00, REGION_PROMS, 0 ) /* colour proms */
 	ROM_LOAD( "tdclr3.prm",    0x0000, 0x0100, CRC(671d0140) SHA1(7d5fcd9589c46590b0a240cac428f993201bec2a) )
 	ROM_LOAD( "tdclr2.prm",    0x0400, 0x0100, CRC(874f9050) SHA1(db40d68f5166657fce0eadcd82143112b0388894) )
 	ROM_LOAD( "tdclr1.prm",    0x0800, 0x0100, CRC(57f127b0) SHA1(3d2b18a7a31933579f06d92fa0cc3f0e1fe8b98a) )
 
-	ROM_REGION( 0x0200, REGION_USER1, 0 ) // unknown
+	ROM_REGION( 0x0200, REGION_USER1, 0 ) /* unknown */
 	ROM_LOAD( "tdprm.prm",    0x0000, 0x0200,  CRC(5261bc11) SHA1(1cc7a9a7376e65f4587b75ef9382049458656372) )
 ROM_END
 
@@ -460,19 +445,21 @@ ROM_START( trckydca )
 	ROM_LOAD( "trckydoc.c1",    0x08000, 0x4000, CRC(1d25574b) SHA1(924e4376a7fe6cdfff0fa6045aaa3f7c0633d275) )
 	ROM_LOAD( "trckydoc.a1",    0x0c000, 0x4000, CRC(436c59ba) SHA1(2aa9c155c432a3c81420520c53bb944dcc613a94) )
 
-	ROM_REGION( 0x0c00, REGION_PROMS, 0 ) // colour proms
+	ROM_REGION( 0x0c00, REGION_PROMS, 0 ) /* colour proms */
 	ROM_LOAD( "tdclr3.prm",    0x0000, 0x0100, CRC(671d0140) SHA1(7d5fcd9589c46590b0a240cac428f993201bec2a) )
 	ROM_LOAD( "tdclr2.prm",    0x0400, 0x0100, CRC(874f9050) SHA1(db40d68f5166657fce0eadcd82143112b0388894) )
 	ROM_LOAD( "tdclr1.prm",    0x0800, 0x0100, CRC(57f127b0) SHA1(3d2b18a7a31933579f06d92fa0cc3f0e1fe8b98a) )
 
-	ROM_REGION( 0x0200, REGION_USER1, 0 ) // unknown
+	ROM_REGION( 0x0200, REGION_USER1, 0 ) /* unknown */
 	ROM_LOAD( "tdprm.prm",    0x0000, 0x0200,  CRC(5261bc11) SHA1(1cc7a9a7376e65f4587b75ef9382049458656372) )
 ROM_END
 
 static DRIVER_INIT( tecfri )
 {
-	/* This game doesn't like all memory to be initialized to zero, it won't
-       initialize the high scores */
+	/*
+	 * This game doesn't like all memory to be initialized to zero, it won't
+	 * initialize the high scores
+	 */
 
 	UINT8 *RAM = memory_region(REGION_CPU1);
 

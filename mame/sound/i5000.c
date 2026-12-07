@@ -1,12 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:hap
 /*
-    Imagetek I5000 sound emulator
-
-    Imagetek I5000 is a multi-purpose chip, this covers the sound part.
-    No official documentation is known to exist. It seems to be a simple
-    16-channel ADPCM player.
-*/
+ * Imagetek I5000 sound emulator
+ *
+ * Imagetek I5000 is a multi-purpose chip, this covers the sound part.
+ * No official documentation is known to exist. It seems to be a simple
+ * 16-channel ADPCM player.
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -51,7 +51,9 @@ struct i5000_info
 	int lut_volume[0x100];
 };
 
-/* read the next sample word, return 0 when the sample ends */
+/**
+ * Read the next sample word, return 0 when the sample ends
+ */
 static int i5000_read_sample(struct i5000_info *info, int ch)
 {
 	struct i5000_channel *channel = &info->channels[ch];
@@ -249,8 +251,6 @@ static void *i5000_start(int sndindex, int clock, const void *config)
 	return info;
 }
 
-/*****************************************************************************/
-
 READ16_HANDLER( I5000_0_r )
 {
 	struct i5000_info *info = sndti_token(SOUND_I5000, 0);
@@ -286,10 +286,6 @@ WRITE16_HANDLER( I5000_0_w )
 	i5000_write_reg16(info, offset, data);
 }
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void i5000_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -303,15 +299,15 @@ void i5000_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = i5000_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = i5000_start;				break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "I5000";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Imagetek PCM";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

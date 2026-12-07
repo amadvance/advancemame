@@ -1,39 +1,37 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-  Edward Randy      (c) 1990 Data East Corporation (World version)
-  Edward Randy      (c) 1990 Data East Corporation (Japanese version)
-  Caveman Ninja     (c) 1991 Data East Corporation (World version)
-  Caveman Ninja     (c) 1991 Data East Corporation (USA version)
-  Joe & Mac         (c) 1991 Data East Corporation (Japanese version)
-  Robocop 2         (c) 1991 Data East Corporation (USA version)
-  Robocop 2         (c) 1991 Data East Corporation (Japanese version)
-  Robocop 2         (c) 1991 Data East Corporation (World version)
-  Stone Age         (Italian bootleg)
-  Mutant Fighter    (c) 1992 Data East Corporation (World version)
-  Death Brade       (c) 1992 Data East Corporation (Japanese version)
-
-  Edward Randy runs on the same board as Caveman Ninja but the protection
-  chip is different.  Robocop 2 also has a different protection chip but
-  strangely makes very little use of it (only one check at the start).
-  Robocop 2 is a different board but similar hardware.
-
-  Edward Randy (World rev 1) seems much more polished than World rev 2 -
-  better attract mode at least.
-
-  The sound program of Stoneage is ripped from Block Out (by Technos!)
-
-  Mutant Fighter introduced alpha-blending to this basic board design.
-  The characters shadows sometimes jump around a little - a bug in the
-  original board, not the emulation.
-
-Caveman Ninja Issues:
-  End of level 2 is corrupt.
-
-  Emulation by Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ *   Edward Randy      (c) 1990 Data East Corporation (World version)
+ *   Edward Randy      (c) 1990 Data East Corporation (Japanese version)
+ *   Caveman Ninja     (c) 1991 Data East Corporation (World version)
+ *   Caveman Ninja     (c) 1991 Data East Corporation (USA version)
+ *   Joe & Mac         (c) 1991 Data East Corporation (Japanese version)
+ *   Robocop 2         (c) 1991 Data East Corporation (USA version)
+ *   Robocop 2         (c) 1991 Data East Corporation (Japanese version)
+ *   Robocop 2         (c) 1991 Data East Corporation (World version)
+ *   Stone Age         (Italian bootleg)
+ *   Mutant Fighter    (c) 1992 Data East Corporation (World version)
+ *   Death Brade       (c) 1992 Data East Corporation (Japanese version)
+ *
+ *   Edward Randy runs on the same board as Caveman Ninja but the protection
+ *   chip is different.  Robocop 2 also has a different protection chip but
+ *   strangely makes very little use of it (only one check at the start).
+ *   Robocop 2 is a different board but similar hardware.
+ *
+ *   Edward Randy (World rev 1) seems much more polished than World rev 2 -
+ *   better attract mode at least.
+ *
+ *   The sound program of Stoneage is ripped from Block Out (by Technos!)
+ *
+ *   Mutant Fighter introduced alpha-blending to this basic board design.
+ *   The characters shadows sometimes jump around a little - a bug in the
+ *   original board, not the emulation.
+ *
+ * Caveman Ninja Issues:
+ *   End of level 2 is corrupt.
+ *
+ *   Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "cninja.h"
@@ -48,8 +46,6 @@ Caveman Ninja Issues:
 static int cninja_scanline, cninja_irq_mask;
 static void *raster_irq_timer;
 static UINT16 *cninja_ram;
-
-/**********************************************************************************/
 
 static WRITE16_HANDLER( cninja_sound_w )
 {
@@ -101,11 +97,12 @@ static WRITE16_HANDLER( cninja_irq_w )
 {
 	switch (offset) {
 	case 0:
-		/* IRQ enable:
-            0xca:   Raster IRQ turned off
-            0xc8:   Raster IRQ turned on (68k IRQ level 4)
-            0xd8:   Raster IRQ turned on (68k IRQ level 3)
-        */
+		/*
+		 * IRQ enable:
+		 *  0xca:   Raster IRQ turned off
+		 *  0xc8:   Raster IRQ turned on (68k IRQ level 4)
+		 *  0xd8:   Raster IRQ turned on (68k IRQ level 3)
+		 */
 		logerror("%08x:  IRQ write %d %08x\n",activecpu_get_pc(),offset,data);
 		cninja_irq_mask=data&0xff;
 		return;
@@ -141,8 +138,6 @@ static READ16_HANDLER( robocop2_prot_r )
 	logerror("Protection PC %06x: warning - read unmapped memory address %04x\n",activecpu_get_pc(),offset);
 	return 0;
 }
-
-/**********************************************************************************/
 
 static ADDRESS_MAP_START( cninja_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0bffff) AM_READ(MRA16_ROM)
@@ -262,7 +257,6 @@ static ADDRESS_MAP_START( robocop2_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 
 	AM_RANGE(0x180000, 0x1807ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x18c064, 0x18c065) AM_WRITE(cninja_sound_w)
-//  AM_RANGE(0x18c000, 0x18c0ff) AM_WRITE(cninja_loopback_w) /* Protection writes */
 	AM_RANGE(0x198000, 0x198001) AM_WRITE(buffer_spriteram16_w) /* DMA flag */
 	AM_RANGE(0x1a8000, 0x1a9fff) AM_WRITE(deco16_nonbuffered_palette_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x1b0000, 0x1b0007) AM_WRITE(cninja_irq_w)
@@ -314,8 +308,6 @@ static ADDRESS_MAP_START( mutantf_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x318000, 0x3187ff) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf3_rowscroll)
 	AM_RANGE(0x31a000, 0x31a7ff) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf4_rowscroll)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x000000, 0x00ffff) AM_READ(MRA8_ROM)
@@ -374,8 +366,6 @@ static ADDRESS_MAP_START( stoneage_s_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8801, 0x8801) AM_WRITE(YM2151_data_port_0_w)
 	AM_RANGE(0x9800, 0x9800) AM_WRITE(OKIM6295_data_0_w)
 ADDRESS_MAP_END
-
-/**********************************************************************************/
 
 INPUT_PORTS_START( edrandy )
 	PORT_START
@@ -746,8 +736,6 @@ INPUT_PORTS_START( mutantf )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/**********************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -827,8 +815,6 @@ static const gfx_decode gfxdecodeinfo_mutantf[] =
 	{ -1 } /* end of array */
 };
 
-/**********************************************************************************/
-
 static MACHINE_RESET( cninja )
 {
 	raster_irq_timer = timer_alloc(interrupt_gen);
@@ -862,8 +848,6 @@ static struct YM2151interface ym2151_interface2 =
 {
 	sound_irq2
 };
-
-/**********************************************************************************/
 
 static MACHINE_DRIVER_START( cninja )
 
@@ -1092,8 +1076,6 @@ static MACHINE_DRIVER_START( mutantf )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.60)
 MACHINE_DRIVER_END
 
-/**********************************************************************************/
-
 ROM_START( cninja )
 	ROM_REGION( 0xc0000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "gn02rev3.bin", 0x00000, 0x20000, CRC(39aea12a) SHA1(5de4e26d2c03c559249720b6a204567673754774) )
@@ -1233,8 +1215,10 @@ ROM_START( stoneage )
 	ROM_LOAD16_BYTE( "gl-08.rom",  0x00001,  0x10000,  CRC(33a2b400) SHA1(fdb8de315f33705719c0ac03a61fb56ffbfdf597) )	/* chars */
 	ROM_LOAD16_BYTE( "gl-09.rom",  0x00000,  0x10000,  CRC(5a2d4752) SHA1(617dd10a99b5b55ca64dcdd22a0f133b0d6b770d) )
 
-	/* The bootleg graphics are stored in a different arrangement but
-        seem to be the same as the original set */
+	/*
+	 * The bootleg graphics are stored in a different arrangement but
+	 *  seem to be the same as the original set
+	 */
 
 	ROM_REGION( 0x080000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD( "mag-02.rom", 0x000000, 0x80000,  CRC(de89c69a) SHA1(b41bdf859854b5541c7eae7cd541b910cea1f839) )	/* tiles 3 */
@@ -1686,8 +1670,6 @@ ROM_START( deathbrd )
 	ROM_LOAD( "maf-09.18l",    0x00000, 0x80000, CRC(28e7ed81) SHA1(e168a2748b75c647f6f9c0d7d25d4f046aa98094) )
 ROM_END
 
-/**********************************************************************************/
-
 static void cninja_patch(void)
 {
 	UINT16 *RAM = (UINT16 *)memory_region(REGION_CPU1);
@@ -1710,8 +1692,6 @@ static void cninja_patch(void)
 		}
 	}
 }
-
-/**********************************************************************************/
 
 static DRIVER_INIT( cninja )
 {
@@ -1737,8 +1717,6 @@ static DRIVER_INIT( mutantf )
 	deco56_decrypt(REGION_GFX1);
 	deco56_decrypt(REGION_GFX2);
 }
-
-/**********************************************************************************/
 
 GAME( 1990, edrandy,  0,       edrandy,  edrandy, 0,        ROT0, "Data East Corporation", "The Cliffhanger - Edward Randy (World revision 2)", 0 )
 GAME( 1990, edrandy1, edrandy, edrandy,  edrandy, 0,        ROT0, "Data East Corporation", "The Cliffhanger - Edward Randy (World revision 1)", 0 )

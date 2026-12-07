@@ -25,8 +25,10 @@ extern void ted7360_set_dma (read8_handler dma_read,
 #define TED7360_HRETRACERATE 15625
 
 /* to be inserted in MachineDriver-Structure */
-/* the following values depend on the VIC clock,
- * but to achieve TV-frequency the clock must have a fix frequency */
+/*
+ * the following values depend on the VIC clock,
+ * but to achieve TV-frequency the clock must have a fix frequency
+ */
 #define TED7360_HSIZE	320
 #define TED7360_VSIZE	200
 /* of course you clock select an other clock, but for accurate */
@@ -40,8 +42,10 @@ extern void ted7360_set_dma (read8_handler dma_read,
 /* cpu driven with one (visible screen area) or two cycles (when configured) */
 #define TED7360_CLOCK ((ted7360_pal?TED7360PAL_CLOCK:TED7360NTSC_CLOCK)/4)
 
-/* pal 50 Hz vertical screen refresh, screen consists of 312 lines
- * ntsc 60 Hz vertical screen refresh, screen consists of 262 lines */
+/*
+ * pal 50 Hz vertical screen refresh, screen consists of 312 lines
+ * ntsc 60 Hz vertical screen refresh, screen consists of 262 lines
+ */
 #define TED7360NTSC_LINES 261
 #define TED7360PAL_LINES 312
 #define TED7360_LINES (ted7360_pal?TED7360PAL_LINES:TED7360NTSC_LINES)

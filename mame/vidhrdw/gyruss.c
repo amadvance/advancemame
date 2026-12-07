@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -14,31 +10,29 @@
 static int flipscreen;
 
 /*
-sprites are multiplexed, so we have to buffer the spriteram
-scanline by scanline.
-*/
+ * sprites are multiplexed, so we have to buffer the spriteram
+ * scanline by scanline.
+ */
 static unsigned char *sprite_mux_buffer;
 static int scanline;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Gyruss has one 32x8 palette PROM and two 256x4 lookup table PROMs
-  (one for characters, one for sprites).
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Gyruss has one 32x8 palette PROM and two 256x4 lookup table PROMs
+ * (one for characters, one for sprites).
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( gyruss )
 {
 	int i;
@@ -104,7 +98,9 @@ WRITE8_HANDLER( gyruss_flipscreen_w )
 
 
 
-/* Return the current video scan line */
+/**
+ * Return the current video scan line
+ */
 READ8_HANDLER( gyruss_scanline_r )
 {
 	return scanline;
@@ -112,14 +108,11 @@ READ8_HANDLER( gyruss_scanline_r )
 
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void draw_sprites(mame_bitmap *bitmap)
 {
 	rectangle clip = Machine->visible_area;

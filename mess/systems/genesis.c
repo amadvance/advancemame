@@ -1,46 +1,43 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
-
-Sega Genesis/MegaDrive Memory Map (preliminary)
-
-Main CPU (68k)
-
-$000000 - $3fffff : Cartridge ROM
-$400000 - $9fffff : Reserved by Sega (unused?)
-$a00000 - $a0ffff : shared RAM w/Z80
-$a10000 - $a10fff : IO
-$a11000 - $a11fff : Controls
-	$a11000 : memory mode (16-bit)
-	$a11100 : Z80 bus request (16)
-	$a11200 : Z80 reset (16)
-$c00000 - $dfffff : Video Display Processor (VDP)
-	$c00000 : data (16-bit, mirrored)
-	$c00004 : control (16, m)
-	$c00008 : hv counter (16, m)
-	$c00011 : psg 76489 (8)
-$ff0000 - $ffffff : RAM
-
-Interrupts:
-	level 6 - vertical
-	level 4 - horizontal
-	level 2 - external
-
-Sound CPU (Z80)
-
-$0000 - $1fff : RAM
-$2000 - $3fff : Reserved (RAM?)
-$4001 - $4003 : ym2612 registers
-$6000         : bank register
-$7f11         : psg 76489
-$8000 - $ffff : shared RAM w/68k
-
-
-Gareth S. Long
-
-In Memory Of Haruki Ikeda
-
-***************************************************************************/
+/*
+ * Sega Genesis/MegaDrive Memory Map (preliminary)
+ *
+ * Main CPU (68k)
+ *
+ * $000000 - $3fffff : Cartridge ROM
+ * $400000 - $9fffff : Reserved by Sega (unused?)
+ * $a00000 - $a0ffff : shared RAM w/Z80
+ * $a10000 - $a10fff : IO
+ * $a11000 - $a11fff : Controls
+ *     $a11000 : memory mode (16-bit)
+ *     $a11100 : Z80 bus request (16)
+ *     $a11200 : Z80 reset (16)
+ * $c00000 - $dfffff : Video Display Processor (VDP)
+ *     $c00000 : data (16-bit, mirrored)
+ *     $c00004 : control (16, m)
+ *     $c00008 : hv counter (16, m)
+ *     $c00011 : psg 76489 (8)
+ * $ff0000 - $ffffff : RAM
+ *
+ * Interrupts:
+ *     level 6 - vertical
+ *     level 4 - horizontal
+ *     level 2 - external
+ *
+ * Sound CPU (Z80)
+ *
+ * $0000 - $1fff : RAM
+ * $2000 - $3fff : Reserved (RAM?)
+ * $4001 - $4003 : ym2612 registers
+ * $6000         : bank register
+ * $7f11         : psg 76489
+ * $8000 - $ffff : shared RAM w/68k
+ *
+ * Gareth S. Long
+ *
+ * In Memory Of Haruki Ikeda
+ */
 
 #include "driver.h"
 #include "sound/2612intf.h"
@@ -52,7 +49,9 @@ In Memory Of Haruki Ikeda
 int genesis_region;
 int genesis_is_ntsc;
 
-/* code taken directly from GoodGEN by Cowering */
+/**
+ * Code taken directly from GoodGEN by Cowering
+ */
 static int genesis_isfunkySMD(unsigned char *buf,unsigned int len)
 {
 	/* aq quiz */
@@ -105,7 +104,7 @@ static int genesis_isfunkySMD(unsigned char *buf,unsigned int len)
 	if (buf[0x0007] == 0x1c && buf[0x0008] == 0x0a && buf[0x0009] == 0xb8 && buf[0x000a] == 0x0a)
 		return 1;
 
-    /*tetris pirate */
+    /* tetris pirate */
 	if ((len >= 0x1cbe + 5) && !strncmp("@TTI>", (const char *) &buf[0x1cbe], 5))
 		return 1;
 
@@ -114,7 +113,9 @@ static int genesis_isfunkySMD(unsigned char *buf,unsigned int len)
 
 
 
-/* code taken directly from GoodGEN by Cowering */
+/**
+ * Code taken directly from GoodGEN by Cowering
+ */
 static int genesis_isSMD(unsigned char *buf,unsigned int len)
 {
 	if (buf[0x2080] == 'S' && buf[0x80] == 'E' && buf[0x2081] == 'G' && buf[0x81] == 'A')
@@ -318,8 +319,8 @@ bad:
 /* Main Genesis 68k */
 
 static ADDRESS_MAP_START( genesis_68000_mem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x3fffff) AM_ROM AM_BASE(&genesis_cartridge) // cartridge area
-	AM_RANGE(0xa00000, 0xa07fff) AM_READWRITE(genesis_68000_z80_read, genesis_68000_z80_write) AM_MIRROR(0x8000) // z80 area
+	AM_RANGE(0x000000, 0x3fffff) AM_ROM AM_BASE(&genesis_cartridge) /* cartridge area */
+	AM_RANGE(0xa00000, 0xa07fff) AM_READWRITE(genesis_68000_z80_read, genesis_68000_z80_write) AM_MIRROR(0x8000) /* z80 area */
 	      /* 0xa08000, 0xa0ffff mirrors above */
 	AM_RANGE(0xa10000, 0xa1001f) AM_READWRITE(genesis_68000_io_r, genesis_68000_io_w)
 	AM_RANGE(0xa11100, 0xa11101) AM_READWRITE(genesis_68000_z80_busreq_r, genesis_68000_z80_busreq_w)
@@ -334,24 +335,26 @@ ADDRESS_MAP_END
 
 
 static ADDRESS_MAP_START( genesis_z80_mem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x1fff) AM_RAM	// AM_MIRROR(0x2000)
+	AM_RANGE(0x0000, 0x1fff) AM_RAM	/* AM_MIRROR(0x2000) */
 	      /* 0x2000, 0x3fff mirrors above */
-//	AM_RANGE(0x4000, 0x5fff) AM_READ(z80_ym2612_r)
+/* AM_RANGE(0x4000, 0x5fff) AM_READ(z80_ym2612_r) */
 	AM_RANGE(0x4000, 0x4000) AM_READ(YM2612_status_port_0_A_r)
 	AM_RANGE(0x4000, 0x5fff) AM_WRITE(z80_ym2612_w)
-//	AM_RANGE(0x4000, 0x4000) AM_WRITE(YM2612_control_port_0_A_w)
-//	AM_RANGE(0x4001, 0x4001) AM_WRITE(YM2612_data_port_0_A_w)
-//	AM_RANGE(0x4002, 0x4002) AM_WRITE(YM2612_control_port_0_B_w)
-//	AM_RANGE(0x4003, 0x4003) AM_WRITE(YM2612_data_port_0_B_w)
+/*
+ * AM_RANGE(0x4000, 0x4000) AM_WRITE(YM2612_control_port_0_A_w)
+ * AM_RANGE(0x4001, 0x4001) AM_WRITE(YM2612_data_port_0_A_w)
+ * AM_RANGE(0x4002, 0x4002) AM_WRITE(YM2612_control_port_0_B_w)
+ * AM_RANGE(0x4003, 0x4003) AM_WRITE(YM2612_data_port_0_B_w)
+ */
 
 	AM_RANGE(0x6000, 0x60ff) AM_WRITE(genesis_z80_bank_sel_w)
 
 	AM_RANGE(0x7f00, 0x7fff) AM_WRITE(genesis_z80_vdp_w)
-//	AM_RANGE(0x7f00, 0x7fff) AM_READ(genesis_z80_vdp_r)
+/* AM_RANGE(0x7f00, 0x7fff) AM_READ(genesis_z80_vdp_r) */
 
 	AM_RANGE(0x8000, 0xffff) AM_READ(genesis_banked_68k_r)
 
-//	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_RAM)
+/* AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_RAM) */
 
 
 ADDRESS_MAP_END
@@ -393,7 +396,7 @@ static MACHINE_DRIVER_START( gen_ntsc )
 
 	MDRV_CPU_ADD_TAG("main", M68000, 7670000)
 	MDRV_CPU_PROGRAM_MAP(genesis_68000_mem, 0)
-	MDRV_CPU_VBLANK_INT(genesis_interrupt,262) // use timers instead?
+	MDRV_CPU_VBLANK_INT(genesis_interrupt,262) /* use timers instead? */
 
 	MDRV_CPU_ADD(Z80, 3580000)
 	MDRV_CPU_PROGRAM_MAP(genesis_z80_mem, 0)
@@ -404,7 +407,7 @@ static MACHINE_DRIVER_START( gen_ntsc )
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER| VIDEO_RGB_DIRECT|VIDEO_NEEDS_6BITS_PER_GUN)
 	MDRV_SCREEN_SIZE(128*8, 128*8)
 	MDRV_VISIBLE_AREA(0*8, 40*8-1, 0*8, 28*8-1)
-//	MDRV_VISIBLE_AREA(0*8, 128*8-1, 0*8, 128*8-1)
+/* MDRV_VISIBLE_AREA(0*8, 128*8-1, 0*8, 128*8-1) */
 
 	MDRV_PALETTE_LENGTH(0x200)
 
@@ -433,8 +436,10 @@ static MACHINE_DRIVER_START( gen_pal )
 
 	/* basic machine hardware */
 	MDRV_IMPORT_FROM(gen_ntsc)
-//	MDRV_CPU_MODIFY("main")
-//	MDRV_CPU_VBLANK_INT(genesis_interrupt,xxx) // use timers instead? more per frame?
+/*
+ * MDRV_CPU_MODIFY("main")
+ * MDRV_CPU_VBLANK_INT(genesis_interrupt,xxx) // use timers instead? more per frame?
+ */
 
 	MDRV_FRAMES_PER_SECOND(50)
 
@@ -467,15 +472,15 @@ static void genesis_cartslot_getinfo(const device_class *devclass, UINT32 state,
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_genesis_cart; break;
 		case DEVINFO_PTR_PARTIAL_HASH:					info->partialhash = NULL;	/*genesis_partialhash*/ break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "smd,bin,md,ic1"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -488,21 +493,21 @@ SYSTEM_CONFIG_END
 
 DRIVER_INIT(gen_usa)
 {
-	genesis_is_ntsc = 1;   // vdp status flag ...
-	genesis_region = 0x80; // read via io
+	genesis_is_ntsc = 1;   /* vdp status flag ... */
+	genesis_region = 0x80; /* read via io */
 
 /*
-    D7 : Console is 1= Export (USA, Europe, etc.) 0= Domestic (Japan)
-    D6 : Video type is 1= PAL, 0= NTSC
-*/
+ * D7 : Console is 1= Export (USA, Europe, etc.) 0= Domestic (Japan)
+ * D6 : Video type is 1= PAL, 0= NTSC
+ */
 	init_genesis();
 }
 
 
 DRIVER_INIT(gen_eur)
 {
-	genesis_is_ntsc = 0;   // vdp status flag ...
-	genesis_region = 0xc0; // read via io
+	genesis_is_ntsc = 0;   /* vdp status flag ... */
+	genesis_region = 0xc0; /* read via io */
 
 	init_genesis();
 }
@@ -510,20 +515,14 @@ DRIVER_INIT(gen_eur)
 
 DRIVER_INIT(gen_jpn)
 {
-	genesis_is_ntsc = 1;   // vdp status flag ...
-	genesis_region = 0x00; // read via io
+	genesis_is_ntsc = 1;   /* vdp status flag ... */
+	genesis_region = 0x00; /* read via io */
 
 	init_genesis();
 }
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*	  YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT 	INIT		CONFIG		COMPANY	FULLNAME */
+/* YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT 	INIT		CONFIG		COMPANY	FULLNAME */
 CONS( 1988, gen_usa,  0,		0,		gen_ntsc,  genesis,	gen_usa,	genesis,	"Sega",   "Genesis (USA, NTSC)" , 0)
 CONS( 1988, gen_eur,  gen_usa,	0,		gen_pal,   genesis,	gen_eur,	genesis,	"Sega",   "Megadrive (Europe, PAL)" , 0)
 CONS( 1988, gen_jpn,  gen_usa,	0,		gen_ntsc,  genesis,	gen_jpn,	genesis,	"Sega",   "Megadrive (Japan, NTSC)" , 0)

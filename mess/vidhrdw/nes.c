@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver,Fabio Priuli
-/***************************************************************************
-
-  vidhrdw/nes.c
-
-  Routines to control the unique NES video hardware/PPU.
-
-***************************************************************************/
+/*
+ * Routines to control the unique NES video hardware/PPU.
+ */
 
 #include "driver.h"
 #include "vidhrdw/ppu2c03b.h"
@@ -103,11 +99,6 @@ static void draw_sight(mame_bitmap *bitmap, int playerNum, int x_center, int y_c
 			plot_pixel (bitmap, x, y_center, color);
 }
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 VIDEO_UPDATE( nes )
 {
 	int sights = 0;

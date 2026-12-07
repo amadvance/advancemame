@@ -3,39 +3,38 @@
 #define RNG_DEBUG 0
 
 /*
-   Run and Gun / Slam Dunk
-   (c) 1993 Konami
-
-   Driver by R. Belmont.
-
-   This hardware uses the 55673 sprite chip like PreGX and System GX, but in a 4 bit
-   per pixel layout.  There is also an all-TTL front overlay tilemap and a rotating
-   scaling background done with the PSAC2 ('936).
-
-   Status: Front tilemap should be complete, sprites are mostly correct, controls
-   should be fine.
-
-
-   Change Log:
-
-   (AT070703)
-   drivers\rungun.c (this file)
-     - mem maps, device settings, component communications, I/O's, sound...etc.
-
-   vidhrdw\rungun.c
-     - general clean-up, clipping, alignment
-
-   vidhrdw\konamiic.c
-     - missing sprites and priority
-
-   Known Issues:
-     - no dual monitor support
-     - synchronization and other oddities (rungunu doesn't show attract mode)
-     - swapped P12 and P34 controls in 4-player mode team selectet (real puzzler)
-     - P3 and P4 coin chutes not working in 4-player mode
-     - sprite palettes are not entirely right
-     - ROZ update causes music to stutter
-*/
+ * Run and Gun / Slam Dunk
+ * (c) 1993 Konami
+ *
+ * Driver by R. Belmont.
+ *
+ * This hardware uses the 55673 sprite chip like PreGX and System GX, but in a 4 bit
+ * per pixel layout.  There is also an all-TTL front overlay tilemap and a rotating
+ * scaling background done with the PSAC2 ('936).
+ *
+ * Status: Front tilemap should be complete, sprites are mostly correct, controls
+ * should be fine.
+ *
+ * Change Log:
+ *
+ * (AT070703)
+ * drivers\rungun.c (this file)
+ *   - mem maps, device settings, component communications, I/O's, sound...etc.
+ *
+ * vidhrdw\rungun.c
+ *   - general clean-up, clipping, alignment
+ *
+ * vidhrdw\konamiic.c
+ *   - missing sprites and priority
+ *
+ * Known Issues:
+ *   - no dual monitor support
+ *   - synchronization and other oddities (rungunu doesn't show attract mode)
+ *   - swapped P12 and P34 controls in 4-player mode team selectet (real puzzler)
+ *   - P3 and P4 coin chutes not working in 4-player mode
+ *   - sprite palettes are not entirely right
+ *   - ROZ update causes music to stutter
+ */
 
 #include "driver.h"
 
@@ -124,10 +123,10 @@ static READ16_HANDLER( rng_sysregs_r )
 
 		case 0x04/2:
 			/*
-                bit0-7: coin mechs and services
-                bit8 : freeze
-                bit9 : joysticks layout(auto detect???)
-            */
+			 * bit0-7: coin mechs and services
+			 * bit8 : freeze
+			 * bit9 : joysticks layout(auto detect???)
+			 */
 			data = (input_port_0_word_r(0, 0) & 0xfdff) | ((rng_single_screen_mode ? 1 : (~cpu_getcurrentframe() & 1)) << 9);
 			return(data);
 		break;
@@ -158,13 +157,13 @@ static WRITE16_HANDLER( rng_sysregs_w )
 	{
 		case 0x08/2:
 			/*
-                bit0  : EEPROM_write_bit
-                bit1  : EEPROM_set_cs_line
-                bit2  : EEPROM_set_clock_line
-                bit3  : coin counter?
-                bit7  : set before massive memory writes
-                bit10 : IRQ5 ACK
-            */
+			 * bit0  : EEPROM_write_bit
+			 * bit1  : EEPROM_set_cs_line
+			 * bit2  : EEPROM_set_clock_line
+			 * bit3  : coin counter?
+			 * bit7  : set before massive memory writes
+			 * bit10 : IRQ5 ACK
+			 */
 			if (ACCESSING_LSB)
 			{
 				rng_ram_bank = (data & 0x80) ? 1 : 0;
@@ -184,17 +183,19 @@ static WRITE16_HANDLER( rng_sysregs_w )
 
 		case 0x0c/2:
 			/*
-                bit 0 : also enables IRQ???
-                bit 1 : disable PSAC2 input?
-                bit 2 : OBJCHA
-                bit 3 : enable IRQ 5
-            */
+			 * bit 0 : also enables IRQ???
+			 * bit 1 : disable PSAC2 input?
+			 * bit 2 : OBJCHA
+			 * bit 3 : enable IRQ 5
+			 */
 			K053246_set_OBJCHA_line((data & 0x04) ? ASSERT_LINE : CLEAR_LINE);
 		break;
 	}
 }
 
-/* the object RAM window is banked: the game keeps the state of the two screens in separate banks */
+/**
+ * The object RAM window is banked: the game keeps the state of the two screens in separate banks
+ */
 static READ16_HANDLER( rng_banked_ram_r )
 {
 	return rng_banked_ram[offset + rng_ram_bank * 0x1000];
@@ -244,19 +245,19 @@ static INTERRUPT_GEN(rng_interrupt)
 }
 
 static ADDRESS_MAP_START( rngreadmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x2fffff) AM_READ(MRA16_ROM)		// main program + data
-	AM_RANGE(0x300000, 0x3007ff) AM_READ(MRA16_RAM)		// palette RAM
-	AM_RANGE(0x380000, 0x39ffff) AM_READ(MRA16_RAM)		// work RAM
-	AM_RANGE(0x400000, 0x43ffff) AM_READ(MRA16_NOP)		// K053936_0_rom_r }, // '936 ROM readback window
+	AM_RANGE(0x000000, 0x2fffff) AM_READ(MRA16_ROM)		/* main program + data */
+	AM_RANGE(0x300000, 0x3007ff) AM_READ(MRA16_RAM)		/* palette RAM */
+	AM_RANGE(0x380000, 0x39ffff) AM_READ(MRA16_RAM)		/* work RAM */
+	AM_RANGE(0x400000, 0x43ffff) AM_READ(MRA16_NOP)		/* K053936_0_rom_r }, // '936 ROM readback window */
 	AM_RANGE(0x480000, 0x48001f) AM_READ(rng_sysregs_r)
-	AM_RANGE(0x4c0000, 0x4c001f) AM_READ(K053252_word_r)	// CCU (for scanline and vblank polling)
+	AM_RANGE(0x4c0000, 0x4c001f) AM_READ(K053252_word_r)	/* CCU (for scanline and vblank polling) */
 	AM_RANGE(0x580014, 0x580015) AM_READ(sound_status_msb_r)
-	AM_RANGE(0x580000, 0x58001f) AM_READ(MRA16_RAM)		// sound regs read fall-through
-	AM_RANGE(0x5c0000, 0x5c000d) AM_READ(K053246_word_r)	// 246A ROM readback window
-	AM_RANGE(0x600000, 0x601fff) AM_READ(rng_banked_ram_r)	// OBJ RAM
-	AM_RANGE(0x6c0000, 0x6cffff) AM_READ(MRA16_RAM)		// PSAC2 render RAM
-	AM_RANGE(0x700000, 0x7007ff) AM_READ(MRA16_RAM)		// PSAC2 line effect
-	AM_RANGE(0x740000, 0x741fff) AM_READ(ttl_ram_r)		// text plane RAM
+	AM_RANGE(0x580000, 0x58001f) AM_READ(MRA16_RAM)		/* sound regs read fall-through */
+	AM_RANGE(0x5c0000, 0x5c000d) AM_READ(K053246_word_r)	/* 246A ROM readback window */
+	AM_RANGE(0x600000, 0x601fff) AM_READ(rng_banked_ram_r)	/* OBJ RAM */
+	AM_RANGE(0x6c0000, 0x6cffff) AM_READ(MRA16_RAM)		/* PSAC2 render RAM */
+	AM_RANGE(0x700000, 0x7007ff) AM_READ(MRA16_RAM)		/* PSAC2 line effect */
+	AM_RANGE(0x740000, 0x741fff) AM_READ(ttl_ram_r)		/* text plane RAM */
 #if RNG_DEBUG
 	AM_RANGE(0x5c0010, 0x5c001f) AM_READ(K053247_reg_word_r)
 	AM_RANGE(0x640000, 0x640007) AM_READ(K053246_reg_word_r)
@@ -266,24 +267,22 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( rngwritemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x2fffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x300000, 0x3007ff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x380000, 0x39ffff) AM_WRITE(MWA16_RAM)		// work RAM
+	AM_RANGE(0x380000, 0x39ffff) AM_WRITE(MWA16_RAM)		/* work RAM */
 	AM_RANGE(0x480000, 0x48001f) AM_WRITE(rng_sysregs_w) AM_BASE(&rng_sysreg)
-	AM_RANGE(0x4c0000, 0x4c001f) AM_WRITE(K053252_word_w)	// CCU
+	AM_RANGE(0x4c0000, 0x4c001f) AM_WRITE(K053252_word_w)	/* CCU */
 	AM_RANGE(0x540000, 0x540001) AM_WRITE(sound_irq_w)
 	AM_RANGE(0x58000c, 0x58000d) AM_WRITE(sound_cmd1_w)
 	AM_RANGE(0x58000e, 0x58000f) AM_WRITE(sound_cmd2_w)
-	AM_RANGE(0x580000, 0x58001f) AM_WRITE(MWA16_RAM)		// sound regs write fall-through
+	AM_RANGE(0x580000, 0x58001f) AM_WRITE(MWA16_RAM)		/* sound regs write fall-through */
 	AM_RANGE(0x5c0010, 0x5c001f) AM_WRITE(K053247_reg_word_w)
-	AM_RANGE(0x600000, 0x601fff) AM_WRITE(rng_banked_ram_w)	// OBJ RAM
-	AM_RANGE(0x640000, 0x640007) AM_WRITE(K053246_word_w)	// '246A registers
-	AM_RANGE(0x680000, 0x68001f) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_ctrl)				// '936 registers
-	AM_RANGE(0x6c0000, 0x6cffff) AM_WRITE(rng_936_videoram_w) AM_BASE(&rng_936_videoram)	// PSAC2 ('936) RAM (34v + 35v)
-	AM_RANGE(0x700000, 0x7007ff) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_linectrl)			// "Line RAM"
-	AM_RANGE(0x740000, 0x741fff) AM_WRITE(ttl_ram_w)		// text plane RAM
-	AM_RANGE(0x7c0000, 0x7c0001) AM_WRITE(MWA16_NOP)		// watchdog
+	AM_RANGE(0x600000, 0x601fff) AM_WRITE(rng_banked_ram_w)	/* OBJ RAM */
+	AM_RANGE(0x640000, 0x640007) AM_WRITE(K053246_word_w)	/* '246A registers */
+	AM_RANGE(0x680000, 0x68001f) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_ctrl)				/* '936 registers */
+	AM_RANGE(0x6c0000, 0x6cffff) AM_WRITE(rng_936_videoram_w) AM_BASE(&rng_936_videoram)	/* PSAC2 ('936) RAM (34v + 35v) */
+	AM_RANGE(0x700000, 0x7007ff) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_linectrl)			/* "Line RAM" */
+	AM_RANGE(0x740000, 0x741fff) AM_WRITE(ttl_ram_w)		/* text plane RAM */
+	AM_RANGE(0x7c0000, 0x7c0001) AM_WRITE(MWA16_NOP)		/* watchdog */
 ADDRESS_MAP_END
-
-/**********************************************************************************/
 
 static WRITE8_HANDLER( sound_status_w )
 {
@@ -338,8 +337,6 @@ static struct K054539interface k054539_interface =
 	REGION_SOUND1
 };
 
-/**********************************************************************************/
-
 static const gfx_layout bglayout =
 {
 	16,16,
@@ -366,12 +363,12 @@ static MACHINE_DRIVER_START( rng )
 	MDRV_CPU_PROGRAM_MAP(rngreadmem,rngwritemem)
 	MDRV_CPU_VBLANK_INT(rng_interrupt,1)
 
-	MDRV_CPU_ADD_TAG("sound", Z80, 10000000) // 8Mhz (10Mhz is much safer in self-test due to heavy sync)
+	MDRV_CPU_ADD_TAG("sound", Z80, 10000000) /* 8Mhz (10Mhz is much safer in self-test due to heavy sync) */
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
 	MDRV_CPU_PERIODIC_INT(audio_interrupt, TIME_IN_HZ(480))
 
-	MDRV_INTERLEAVE(100) // higher if sound stutters
+	MDRV_INTERLEAVE(100) /* higher if sound stutters */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
@@ -504,10 +501,10 @@ ROM_START( rungun )
 
 	/* sprites */
 	ROM_REGION( 0x800000, REGION_GFX2, 0)
-	ROM_LOAD64_WORD( "247-a11", 0x000000, 0x200000, CRC(c3f60854) SHA1(cbee7178ab9e5aa6a5aeed0511e370e29001fb01) )	// 5y
-	ROM_LOAD64_WORD( "247-a08", 0x000002, 0x200000, CRC(3e315eef) SHA1(898bc4d5ad244e5f91cbc87820b5d0be99ef6662) )	// 2u
-	ROM_LOAD64_WORD( "247-a09", 0x000004, 0x200000, CRC(5ca7bc06) SHA1(83c793c68227399f93bd1ed167dc9ed2aaac4167) )	// 2y
-	ROM_LOAD64_WORD( "247-a10", 0x000006, 0x200000, CRC(a5ccd243) SHA1(860b88ade1a69f8b6c5b8206424814b386343571) )	// 5u
+	ROM_LOAD64_WORD( "247-a11", 0x000000, 0x200000, CRC(c3f60854) SHA1(cbee7178ab9e5aa6a5aeed0511e370e29001fb01) )	/* 5y */
+	ROM_LOAD64_WORD( "247-a08", 0x000002, 0x200000, CRC(3e315eef) SHA1(898bc4d5ad244e5f91cbc87820b5d0be99ef6662) )	/* 2u */
+	ROM_LOAD64_WORD( "247-a09", 0x000004, 0x200000, CRC(5ca7bc06) SHA1(83c793c68227399f93bd1ed167dc9ed2aaac4167) )	/* 2y */
+	ROM_LOAD64_WORD( "247-a10", 0x000006, 0x200000, CRC(a5ccd243) SHA1(860b88ade1a69f8b6c5b8206424814b386343571) )	/* 5u */
 
 	/* TTL text plane ("fix layer") */
 	ROM_REGION( 0x20000, REGION_GFX3, 0)
@@ -518,7 +515,7 @@ ROM_START( rungun )
 	ROM_LOAD( "247-a06", 0x000000, 0x200000, CRC(b8b2a67e) SHA1(a873d32f4b178c714743664fa53c0dca29cb3ce4) )
 	ROM_LOAD( "247-a07", 0x200000, 0x200000, CRC(0108142d) SHA1(4dc6a36d976dad9c0da5a5b1f01f2eb3b369c99d) )
 
-	ROM_REGION( 0x80, REGION_USER1, 0 ) // default eeprom to prevent game booting upside down with error
+	ROM_REGION( 0x80, REGION_USER1, 0 ) /* default eeprom to prevent game booting upside down with error */
 	ROM_LOAD( "rungun.nv", 0x0000, 0x080, CRC(7bbf0e3c) SHA1(0fd3c9400e9b97a06517e0c8620f773a383100fd) )
 ROM_END
 
@@ -545,10 +542,10 @@ ROM_START( runguna )
 
 	/* sprites */
 	ROM_REGION( 0x800000, REGION_GFX2, 0)
-	ROM_LOAD64_WORD( "247-a11", 0x000000, 0x200000, CRC(c3f60854) SHA1(cbee7178ab9e5aa6a5aeed0511e370e29001fb01) )	// 5y
-	ROM_LOAD64_WORD( "247-a08", 0x000002, 0x200000, CRC(3e315eef) SHA1(898bc4d5ad244e5f91cbc87820b5d0be99ef6662) )	// 2u
-	ROM_LOAD64_WORD( "247-a09", 0x000004, 0x200000, CRC(5ca7bc06) SHA1(83c793c68227399f93bd1ed167dc9ed2aaac4167) )	// 2y
-	ROM_LOAD64_WORD( "247-a10", 0x000006, 0x200000, CRC(a5ccd243) SHA1(860b88ade1a69f8b6c5b8206424814b386343571) )	// 5u
+	ROM_LOAD64_WORD( "247-a11", 0x000000, 0x200000, CRC(c3f60854) SHA1(cbee7178ab9e5aa6a5aeed0511e370e29001fb01) )	/* 5y */
+	ROM_LOAD64_WORD( "247-a08", 0x000002, 0x200000, CRC(3e315eef) SHA1(898bc4d5ad244e5f91cbc87820b5d0be99ef6662) )	/* 2u */
+	ROM_LOAD64_WORD( "247-a09", 0x000004, 0x200000, CRC(5ca7bc06) SHA1(83c793c68227399f93bd1ed167dc9ed2aaac4167) )	/* 2y */
+	ROM_LOAD64_WORD( "247-a10", 0x000006, 0x200000, CRC(a5ccd243) SHA1(860b88ade1a69f8b6c5b8206424814b386343571) )	/* 5u */
 
 	/* TTL text plane ("fix layer") */
 	ROM_REGION( 0x20000, REGION_GFX3, 0)
@@ -559,7 +556,7 @@ ROM_START( runguna )
 	ROM_LOAD( "247-a06", 0x000000, 0x200000, CRC(b8b2a67e) SHA1(a873d32f4b178c714743664fa53c0dca29cb3ce4) )
 	ROM_LOAD( "247-a07", 0x200000, 0x200000, CRC(0108142d) SHA1(4dc6a36d976dad9c0da5a5b1f01f2eb3b369c99d) )
 
-	ROM_REGION( 0x80, REGION_USER1, 0 ) // default eeprom to prevent game booting upside down with error
+	ROM_REGION( 0x80, REGION_USER1, 0 ) /* default eeprom to prevent game booting upside down with error */
 	ROM_LOAD( "runguna.nv", 0x0000, 0x080, CRC(7bbf0e3c) SHA1(0fd3c9400e9b97a06517e0c8620f773a383100fd) )
 ROM_END
 
@@ -584,10 +581,10 @@ ROM_START( rungunu )
 
 	/* sprites */
 	ROM_REGION( 0x800000, REGION_GFX2, 0)
-	ROM_LOAD64_WORD( "247-a11", 0x000000, 0x200000, CRC(c3f60854) SHA1(cbee7178ab9e5aa6a5aeed0511e370e29001fb01) )	// 5y
-	ROM_LOAD64_WORD( "247-a08", 0x000002, 0x200000, CRC(3e315eef) SHA1(898bc4d5ad244e5f91cbc87820b5d0be99ef6662) )	// 2u
-	ROM_LOAD64_WORD( "247-a09", 0x000004, 0x200000, CRC(5ca7bc06) SHA1(83c793c68227399f93bd1ed167dc9ed2aaac4167) )	// 2y
-	ROM_LOAD64_WORD( "247-a10", 0x000006, 0x200000, CRC(a5ccd243) SHA1(860b88ade1a69f8b6c5b8206424814b386343571) )	// 5u
+	ROM_LOAD64_WORD( "247-a11", 0x000000, 0x200000, CRC(c3f60854) SHA1(cbee7178ab9e5aa6a5aeed0511e370e29001fb01) )	/* 5y */
+	ROM_LOAD64_WORD( "247-a08", 0x000002, 0x200000, CRC(3e315eef) SHA1(898bc4d5ad244e5f91cbc87820b5d0be99ef6662) )	/* 2u */
+	ROM_LOAD64_WORD( "247-a09", 0x000004, 0x200000, CRC(5ca7bc06) SHA1(83c793c68227399f93bd1ed167dc9ed2aaac4167) )	/* 2y */
+	ROM_LOAD64_WORD( "247-a10", 0x000006, 0x200000, CRC(a5ccd243) SHA1(860b88ade1a69f8b6c5b8206424814b386343571) )	/* 5u */
 
 	/* TTL text plane ("fix layer") */
 	ROM_REGION( 0x20000, REGION_GFX3, 0)
@@ -598,7 +595,7 @@ ROM_START( rungunu )
 	ROM_LOAD( "247-a06", 0x000000, 0x200000, CRC(b8b2a67e) SHA1(a873d32f4b178c714743664fa53c0dca29cb3ce4) )
 	ROM_LOAD( "247-a07", 0x200000, 0x200000, CRC(0108142d) SHA1(4dc6a36d976dad9c0da5a5b1f01f2eb3b369c99d) )
 
-	ROM_REGION( 0x80, REGION_USER1, 0 ) // default eeprom to prevent game booting upside down with error
+	ROM_REGION( 0x80, REGION_USER1, 0 ) /* default eeprom to prevent game booting upside down with error */
 	ROM_LOAD( "rungunu.nv", 0x0000, 0x080, CRC(d501f579) SHA1(9e01d9a6a8cdc782dd2a92fbf2295e8df732f892) )
 ROM_END
 
@@ -625,10 +622,10 @@ ROM_START( rungunb )
 
 	/* sprites */
 	ROM_REGION( 0x800000, REGION_GFX2, 0)
-	ROM_LOAD64_WORD( "247-a11", 0x000000, 0x200000, CRC(c3f60854) SHA1(cbee7178ab9e5aa6a5aeed0511e370e29001fb01) )	// 5y
-	ROM_LOAD64_WORD( "247-a08", 0x000002, 0x200000, CRC(3e315eef) SHA1(898bc4d5ad244e5f91cbc87820b5d0be99ef6662) )	// 2u
-	ROM_LOAD64_WORD( "247-a09", 0x000004, 0x200000, CRC(5ca7bc06) SHA1(83c793c68227399f93bd1ed167dc9ed2aaac4167) )	// 2y
-	ROM_LOAD64_WORD( "247-a10", 0x000006, 0x200000, CRC(a5ccd243) SHA1(860b88ade1a69f8b6c5b8206424814b386343571) )	// 5u
+	ROM_LOAD64_WORD( "247-a11", 0x000000, 0x200000, CRC(c3f60854) SHA1(cbee7178ab9e5aa6a5aeed0511e370e29001fb01) )	/* 5y */
+	ROM_LOAD64_WORD( "247-a08", 0x000002, 0x200000, CRC(3e315eef) SHA1(898bc4d5ad244e5f91cbc87820b5d0be99ef6662) )	/* 2u */
+	ROM_LOAD64_WORD( "247-a09", 0x000004, 0x200000, CRC(5ca7bc06) SHA1(83c793c68227399f93bd1ed167dc9ed2aaac4167) )	/* 2y */
+	ROM_LOAD64_WORD( "247-a10", 0x000006, 0x200000, CRC(a5ccd243) SHA1(860b88ade1a69f8b6c5b8206424814b386343571) )	/* 5u */
 
 	/* TTL text plane ("fix layer") */
 	ROM_REGION( 0x20000, REGION_GFX3, 0)
@@ -639,7 +636,7 @@ ROM_START( rungunb )
 	ROM_LOAD( "247-a06", 0x000000, 0x200000, CRC(b8b2a67e) SHA1(a873d32f4b178c714743664fa53c0dca29cb3ce4) )
 	ROM_LOAD( "247-a07", 0x200000, 0x200000, CRC(0108142d) SHA1(4dc6a36d976dad9c0da5a5b1f01f2eb3b369c99d) )
 
-	ROM_REGION( 0x80, REGION_USER1, 0 ) // default eeprom to prevent game booting upside down with error
+	ROM_REGION( 0x80, REGION_USER1, 0 ) /* default eeprom to prevent game booting upside down with error */
 	ROM_LOAD( "runguna.nv", 0x0000, 0x080, CRC(7bbf0e3c) SHA1(0fd3c9400e9b97a06517e0c8620f773a383100fd) )
 ROM_END
 
@@ -666,10 +663,10 @@ ROM_START( rungunuba )
 
 	/* sprites */
 	ROM_REGION( 0x800000, REGION_GFX2, 0)
-	ROM_LOAD64_WORD( "247-a11", 0x000000, 0x200000, CRC(c3f60854) SHA1(cbee7178ab9e5aa6a5aeed0511e370e29001fb01) )	// 5y
-	ROM_LOAD64_WORD( "247-a08", 0x000002, 0x200000, CRC(3e315eef) SHA1(898bc4d5ad244e5f91cbc87820b5d0be99ef6662) )	// 2u
-	ROM_LOAD64_WORD( "247-a09", 0x000004, 0x200000, CRC(5ca7bc06) SHA1(83c793c68227399f93bd1ed167dc9ed2aaac4167) )	// 2y
-	ROM_LOAD64_WORD( "247-a10", 0x000006, 0x200000, CRC(a5ccd243) SHA1(860b88ade1a69f8b6c5b8206424814b386343571) )	// 5u
+	ROM_LOAD64_WORD( "247-a11", 0x000000, 0x200000, CRC(c3f60854) SHA1(cbee7178ab9e5aa6a5aeed0511e370e29001fb01) )	/* 5y */
+	ROM_LOAD64_WORD( "247-a08", 0x000002, 0x200000, CRC(3e315eef) SHA1(898bc4d5ad244e5f91cbc87820b5d0be99ef6662) )	/* 2u */
+	ROM_LOAD64_WORD( "247-a09", 0x000004, 0x200000, CRC(5ca7bc06) SHA1(83c793c68227399f93bd1ed167dc9ed2aaac4167) )	/* 2y */
+	ROM_LOAD64_WORD( "247-a10", 0x000006, 0x200000, CRC(a5ccd243) SHA1(860b88ade1a69f8b6c5b8206424814b386343571) )	/* 5u */
 
 	/* TTL text plane ("fix layer") */
 	ROM_REGION( 0x20000, REGION_GFX3, 0)
@@ -680,7 +677,7 @@ ROM_START( rungunuba )
 	ROM_LOAD( "247-a06", 0x000000, 0x200000, CRC(b8b2a67e) SHA1(a873d32f4b178c714743664fa53c0dca29cb3ce4) )
 	ROM_LOAD( "247-a07", 0x200000, 0x200000, CRC(0108142d) SHA1(4dc6a36d976dad9c0da5a5b1f01f2eb3b369c99d) )
 
-	ROM_REGION( 0x80, REGION_USER1, 0 ) // default eeprom to prevent game booting upside down with error
+	ROM_REGION( 0x80, REGION_USER1, 0 ) /* default eeprom to prevent game booting upside down with error */
 	ROM_LOAD( "rungunua.nv", 0x0000, 0x080, CRC(9890d304) SHA1(c94a77d1d45e372350456cf8eaa7e7ebd3cdbb84) )
 ROM_END
 
@@ -707,10 +704,10 @@ ROM_START( slmdunkj )
 
 	/* sprites */
 	ROM_REGION( 0x800000, REGION_GFX2, 0)
-	ROM_LOAD64_WORD( "247-a11", 0x000000, 0x200000, CRC(c3f60854) SHA1(cbee7178ab9e5aa6a5aeed0511e370e29001fb01) )	// 5y
-	ROM_LOAD64_WORD( "247-a08", 0x000002, 0x200000, CRC(3e315eef) SHA1(898bc4d5ad244e5f91cbc87820b5d0be99ef6662) )	// 2u
-	ROM_LOAD64_WORD( "247-a09", 0x000004, 0x200000, CRC(5ca7bc06) SHA1(83c793c68227399f93bd1ed167dc9ed2aaac4167) )	// 2y
-	ROM_LOAD64_WORD( "247-a10", 0x000006, 0x200000, CRC(a5ccd243) SHA1(860b88ade1a69f8b6c5b8206424814b386343571) )	// 5u
+	ROM_LOAD64_WORD( "247-a11", 0x000000, 0x200000, CRC(c3f60854) SHA1(cbee7178ab9e5aa6a5aeed0511e370e29001fb01) )	/* 5y */
+	ROM_LOAD64_WORD( "247-a08", 0x000002, 0x200000, CRC(3e315eef) SHA1(898bc4d5ad244e5f91cbc87820b5d0be99ef6662) )	/* 2u */
+	ROM_LOAD64_WORD( "247-a09", 0x000004, 0x200000, CRC(5ca7bc06) SHA1(83c793c68227399f93bd1ed167dc9ed2aaac4167) )	/* 2y */
+	ROM_LOAD64_WORD( "247-a10", 0x000006, 0x200000, CRC(a5ccd243) SHA1(860b88ade1a69f8b6c5b8206424814b386343571) )	/* 5u */
 
 	/* TTL text plane ("fix layer") */
 	ROM_REGION( 0x20000, REGION_GFX3, 0)
@@ -721,7 +718,7 @@ ROM_START( slmdunkj )
 	ROM_LOAD( "247-a06", 0x000000, 0x200000, CRC(b8b2a67e) SHA1(a873d32f4b178c714743664fa53c0dca29cb3ce4) )
 	ROM_LOAD( "247-a07", 0x200000, 0x200000, CRC(0108142d) SHA1(4dc6a36d976dad9c0da5a5b1f01f2eb3b369c99d) )
 
-	ROM_REGION( 0x80, REGION_USER1, 0 ) // default eeprom to prevent game booting upside down with error
+	ROM_REGION( 0x80, REGION_USER1, 0 ) /* default eeprom to prevent game booting upside down with error */
 	ROM_LOAD( "slmdunkj.nv", 0x0000, 0x080, CRC(531d27bd) SHA1(42251272691c66c1f89f99e6e5e2f300c1a7d69d) )
 ROM_END
 

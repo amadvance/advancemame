@@ -1,19 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves, Angelo Salese, David Haywood, Tomasz Slanina
-/***************************************************************************
-
-    Legionnaire / Heated Barrel video hardware (derived from D-Con)
-
-***************************************************************************/
+/*
+ * Legionnaire / Heated Barrel video hardware (derived from D-Con)
+ */
 
 #include "driver.h"
 
 UINT16 *legionna_back_data,*legionna_fore_data,*legionna_mid_data,*legionna_scrollram16,*legionna_textram;
 
 static tilemap *background_layer,*foreground_layer,*midground_layer,*text_layer;
-//static int legionna_enable;
-
-/******************************************************************************/
+/* static int legionna_enable; */
 
 static UINT16 gfx_bank = 0;
 
@@ -27,7 +23,9 @@ void heatbrl_setgfxbank(UINT16 data)
 	}
 }
 
-/* CRTC layer scroll base register 7 sets the text layer vertical offset */
+/**
+ * CRTC layer scroll base register 7 sets the text layer vertical offset
+ */
 void godzilla_text_scroll_base_w(UINT16 data)
 {
 	tilemap_set_scrolldy(text_layer, 0x1ef - data, 0x1ef - data);
@@ -108,7 +106,7 @@ static void get_fore_tile_info(int tile_index)	/* this is giving bad tiles... */
 	int tile=legionna_fore_data[tile_index];
 	int color=(tile>>12)&0xf;
 
-	// legionnaire tile numbers / gfx set wrong, see screen after coin insertion
+	/* legionnaire tile numbers / gfx set wrong, see screen after coin insertion */
 	tile &= 0xfff;
 
 	SET_TILE_INFO(4,tile,color,0);
@@ -145,29 +143,25 @@ VIDEO_START( cupsoc )
 }
 
 
-/*************************************************************************
-
-    Legionnaire Spriteram (similar to Dcon)
-    ---------------------
-
-    It has "big sprites" created by setting width or height >0. Tile
-    numbers are read consecutively.
-
-    +0   x....... ........  Sprite enable
-    +0   .x...... ........  Flip x
-    +0   ..x..... ........  Flip y ???
-    +0   ...xxx.. ........  Width: do this many tiles horizontally
-    +0   ......xx x.......  Height: do this many tiles vertically
-    +0   ........ .?......  unused ?
-    +0   ........ ..xxxxxx  Color bank
-
-    +1   .x...... ........  Priority? (1=high?)
-    +1   ..xxxxxx xxxxxxxx  Tile number
-    +2   xxxxxxxx xxxxxxxx  X coordinate (signed)
-    +3   xxxxxxxx xxxxxxxx  Y coordinate (signed)
-
-*************************************************************************/
-
+/**
+ * Legionnaire Spriteram (similar to Dcon)
+ *
+ * It has "big sprites" created by setting width or height >0. Tile
+ * numbers are read consecutively.
+ *
+ * +0   x....... ........  Sprite enable
+ * +0   .x...... ........  Flip x
+ * +0   ..x..... ........  Flip y ???
+ * +0   ...xxx.. ........  Width: do this many tiles horizontally
+ * +0   ......xx x.......  Height: do this many tiles vertically
+ * +0   ........ .?......  unused ?
+ * +0   ........ ..xxxxxx  Color bank
+ *
+ * +1   .x...... ........  Priority? (1=high?)
+ * +1   ..xxxxxx xxxxxxxx  Tile number
+ * +2   xxxxxxxx xxxxxxxx  X coordinate (signed)
+ * +3   xxxxxxxx xxxxxxxx  Y coordinate (signed)
+ */
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int pri)
 {
 	int offs,fx,fy,x,y,color,sprite;

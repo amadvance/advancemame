@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/*************************************************************************
-
-    Atari Skydiver hardware
-
-*************************************************************************/
+/*
+ * Atari Skydiver hardware
+ */
 
 #include "sound/discrete.h"
 
@@ -21,12 +19,8 @@
 #define SKYDIVER_SOUND_EN		NODE_10
 
 
-/*----------- defined in sndhrdw/skydiver.c -----------*/
-
 extern struct discrete_sound_block skydiver_discrete_interface[];
 
-
-/*----------- defined in vidhrdw/skydiver.c -----------*/
 
 extern UINT8 *skydiver_videoram;
 

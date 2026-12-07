@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/****************************************************************************
-
-    eainfo.h
-
-    Deprecated code that is wedged into a few of the MAME disassemblers.
-    Broken out here for eventual removal.
-
-****************************************************************************/
+/*
+ * Deprecated code that is wedged into a few of the MAME disassemblers.
+ * Broken out here for eventual removal.
+ */
 
 #include "cpuintrf.h"
 

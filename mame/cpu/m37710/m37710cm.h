@@ -7,19 +7,11 @@
 #define m37710i_jumping(A)
 
 
-/* ======================================================================== */
-/* ================================ INCLUDES ============================== */
-/* ======================================================================== */
-
 #include <limits.h>
 #include "cpuintrf.h"
 #include "debugger.h"
 #include "m37710.h"
 
-
-/* ======================================================================== */
-/* ================================ GENERAL =============================== */
-/* ======================================================================== */
 
 /* Fallback on static if we don't have inline */
 #ifndef INLINE
@@ -57,10 +49,6 @@ INLINE int MAKE_INT_8(int A) {return (A & 0x80) ? A | ~0xff : A & 0xff;}
 #define BIT_5		0x20
 #define BIT_6		0x40
 #define BIT_7		0x80
-
-/* ======================================================================== */
-/* ================================== CPU ================================= */
-/* ======================================================================== */
 
 /* CPU Structure */
 typedef struct
@@ -105,7 +93,7 @@ typedef struct
 	void (*set_line)(int line, int state);
 	int  (*execute)(int cycles);
 
-	// on-board peripheral stuff
+	/* on-board peripheral stuff */
 	UINT8 m37710_regs[128];
 	UINT8 timer_out[5]; /* timer A event-counter direction pins */
 	UINT32 idle_pc;
@@ -190,10 +178,6 @@ INLINE void m37710i_set_execution_mode(uint mode)
 	FTABLE_EXECUTE = m37710i_execute[mode];
 }
 
-/* ======================================================================== */
-/* ================================= CLOCK ================================ */
-/* ======================================================================== */
-
 #define CLK_OP			1
 #define CLK_R8			1
 #define CLK_R16			2
@@ -250,10 +234,6 @@ INLINE void m37710i_set_execution_mode(uint mode)
 #define CLK(A)			CLOCKS -= (A)
 #define USE_ALL_CLKS()	CLOCKS = 0
 
-
-/* ======================================================================== */
-/* ============================ STATUS REGISTER =========================== */
-/* ======================================================================== */
 
 /* Flag positions in Processor Status Register */
 /* common */
@@ -317,7 +297,4 @@ INLINE void m37710i_set_execution_mode(uint mode)
 /* update IRQ state (internal use only) */
 void m37710i_update_irqs(void);
 
-/* ======================================================================== */
-/* ================================== CPU ================================= */
-/* ======================================================================== */
 #endif /* HEADER__M37710CM */

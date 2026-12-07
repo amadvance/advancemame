@@ -5,20 +5,20 @@
 #include "includes/hp48.h"
 
 /*
-  0
-  1bc
-  1fc6
-  1fe3 configure memory
-   2248
-   2256
-  201a power control register loaded (currently 1!)
-  202e
-   26fd copies 0x36 nibbles from 701c to 700a !
-    c192 ram address into d0
-	11fc
-   2494
-   1929
-    13437
+ * 0
+ * 1bc
+ * 1fc6
+ * 1fe3 configure memory
+ *  2248
+ *  2256
+ * 201a power control register loaded (currently 1!)
+ * 202e
+ *  26fd copies 0x36 nibbles from 701c to 700a !
+ *   c192 ram address into d0
+ *   11fc
+ *  2494
+ *  1929
+ *   13437
  */
 
 
@@ -46,20 +46,22 @@ static struct {
 } hp48s= {
 	0,
 	{
-		{ 32 }, // no size configure, only a4..a0 ignored
-		{ 128*1024 }, //s 32kb, sx 128kb
-		{ 32*1024 }, // card2 32 kb or 128kb
-		{ 32*1024 }, // card1 32 kb or 128kb
-		{ 256*1024, 0 } // not configurable, always visible
+		{ 32 }, /* no size configure, only a4..a0 ignored */
+		{ 128*1024 }, /* s 32kb, sx 128kb */
+		{ 32*1024 }, /* card2 32 kb or 128kb */
+		{ 32*1024 }, /* card1 32 kb or 128kb */
+		{ 256*1024, 0 } /* not configurable, always visible */
 	}
 };
 
-// to do support weired comparator settings
+/**
+ * To do support weired comparator settings
+ */
 static void hp48_config(void)
 {
 	int begin, end;
 
-	// lowest priority first
+	/* lowest priority first */
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0, 0xfffff, 0, 0, MRA8_ROM);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0, 0xfffff, 0, 0, MWA8_NOP);
 	if (hp48s.mem[CARD1].adr!=-1)
@@ -101,8 +103,10 @@ static void hp48_config(void)
 	memory_set_context(0);
 }
 
-/* priority on the bus
-   hdw, ram, ce2, ce1, nce3, rom */
+/**
+ * Priority on the bus
+ * hdw, ram, ce2, ce1, nce3, rom
+ */
 void hp48_mem_reset(void)
 {
 	int i;
@@ -208,29 +212,29 @@ void hp48_crc(int adr, int data)
 WRITE8_HANDLER( hp48_write )
 {
 	switch (offset) {
-		//lcd
+		/* lcd */
 	case 0: case 1: case 2: case 3:
 	case 0xb: case 0xc:
 		hp48_hardware.data[offset]=data;
 		break;		
 	case 0x20: case 0x21: case 0x22: case 0x23: case 0x24:
 	case 0x25: case 0x26: case 0x27:
-	case 0x28: case 0x29: //wo
+	case 0x28: case 0x29: /* wo */
 	case 0x30: case 0x31: case 0x32: case 0x33: case 0x34:
 		hp48_hardware.data[offset]=data;
 		break;		
-		// uart
+		/* uart */
 	case 0xd: case 0x10: case 0x11: case 0x12: 
-	case 0x13: //w0
-	case 0x14: case 0x15: //r0
-	case 0x16: case 0x17: //w0
+	case 0x13: /* w0 */
+	case 0x14: case 0x15: /* r0 */
+	case 0x16: case 0x17: /* w0 */
 		hp48_hardware.data[offset]=data;
 		break;
-		// infrared serial
+		/* infrared serial */
 	case 0x1a: case 0x1c: case 0x1d:
 		hp48_hardware.data[offset]=data;
 		break;
-		// timers
+		/* timers */
 	case 0x2e: case 0x2f:
 	case 0x37:
 	case 0x38: hp48_hardware.timer2=(hp48_hardware.timer2&~0xf)|data;break;
@@ -243,19 +247,19 @@ WRITE8_HANDLER( hp48_write )
 	case 0x3f: hp48_hardware.timer2=(hp48_hardware.timer2&~0xf0000000)|(data<<28);break;
 		hp48_hardware.data[offset]=data;
 		break;
- 		// cards
+ 		/* cards */
 	case 0xe:case 0xf:
 		hp48_hardware.data[offset]=data;
 		break;
-	case 4: // crc low
+	case 4: /* crc low */
 		hp48_hardware.data[offset]=data;
 		hp48_hardware.crc=(hp48_hardware.crc&~0xf)|data;
 		break;
-	case 5: // crc high
+	case 5: /* crc high */
 		hp48_hardware.data[offset]=data;
 		hp48_hardware.crc=(hp48_hardware.crc&~0xf0)|(data<<4);
 		break;
-	case 6: // crc high
+	case 6: /* crc high */
 		hp48_hardware.data[offset]=data;
 		hp48_hardware.crc=(hp48_hardware.crc&~0xf00)|(data<<8);
 		break;
@@ -263,32 +267,34 @@ WRITE8_HANDLER( hp48_write )
 		hp48_hardware.data[offset]=data;
 		hp48_hardware.crc=(hp48_hardware.crc&~0xf000)|(data<<12);
 		break;
-	case 8: //power state
+	case 8: /* power state */
 		hp48_hardware.data[offset]=data;
 		break;
-	case 9: // power control
-		// 0 rst input
-		// 1 grst input
-		// 2 enable very low batterie interrupt
-		// 3 enable low batterie interrupt
+	case 9: /* power control */
+		/*
+		 * 0 rst input
+		 * 1 grst input
+		 * 2 enable very low batterie interrupt
+		 * 3 enable low batterie interrupt
+		 */
 		hp48_hardware.data[offset]=data;
 		break;
-	case 0xa: //ro chip mode
+	case 0xa: /* ro chip mode */
 		hp48_hardware.data[offset]=data;
 		break;
-	case 0x18: case 0x19: //lsb of service request
+	case 0x18: case 0x19: /* lsb of service request */
 		hp48_hardware.data[offset]=data;
 		break;		
-	case 0x1b: // base nibble offset
+	case 0x1b: /* base nibble offset */
 		hp48_hardware.data[offset]=data;
 		break;
-	case 0x1e: // scratch pad, used by the interrupt handler
+	case 0x1e: /* scratch pad, used by the interrupt handler */
 		hp48_hardware.data[offset]=data;
 		break;
-	case 0x1f: // IRAM@ 7 for s/sx, 8 for g/gx
+	case 0x1f: /* IRAM@ 7 for s/sx, 8 for g/gx */
 		hp48_hardware.data[offset]=data;
 		break;
-	default: //temporary for better debugging, write of ro registers
+	default: /* temporary for better debugging, write of ro registers */
 		hp48_hardware.data[offset]=data;
 	}
 }
@@ -297,19 +303,19 @@ WRITE8_HANDLER( hp48_write )
 {
 	int data=0;
 	switch (offset) {
-		// lcd 
+		/* lcd */
 	case 0: case 1: case 2: case 3:
 	case 9:
-		data=1; //reset
+		data=1; /* reset */
 		break;
 	case 0xb: case 0xc:
 		data=hp48_hardware.data[offset];
 		break;
-	case 0x28: // ro line count / rasterline?
+	case 0x28: /* ro line count / rasterline? */
 		break;
-	case 0x29: // ro line count / rasterline?
+	case 0x29: /* ro line count / rasterline? */
 		break;
-		// cards
+		/* cards */
 	case 0xe:case 0xf:
 		data=hp48_hardware.data[offset];
 		break;
@@ -325,7 +331,7 @@ WRITE8_HANDLER( hp48_write )
 	case 0x3d: data=(hp48_hardware.timer2>>20)&0xf;break;
 	case 0x3e: data=(hp48_hardware.timer2>>24)&0xf;break;
 	case 0x3f: data=(hp48_hardware.timer2>>28)&0xf;break;
-	default: //temporary for better debugging, read of wo registers
+	default: /* temporary for better debugging, read of wo registers */
 		data=hp48_hardware.data[offset];
 	}
 	return data;
@@ -444,9 +450,9 @@ DRIVER_INIT( hp48s )
 		mem[j+1]=t>>4;
 		mem[j]=t&0xf;
 	}
-	memset(mem+0x80000, 0, 0x80000); //unused area must be 0!
-	memset(mem+0x140000, 0, 0x40000); //unused area must be 0!
-	memset(mem+0x180000, 0, 0x40000); //unused area must be 0!
+	memset(mem+0x80000, 0, 0x80000); /* unused area must be 0! */
+	memset(mem+0x140000, 0, 0x40000); /* unused area must be 0! */
+	memset(mem+0x180000, 0, 0x40000); /* unused area must be 0! */
 
 	hp48_ram=memory_region(REGION_CPU1)+0x100000;
 	hp48_card1=memory_region(REGION_CPU1)+0x140000;

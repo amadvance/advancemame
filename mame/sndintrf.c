@@ -1,29 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Nicola Salmoria
-/***************************************************************************
-
-    sndintrf.c
-
-    Core sound interface functions and definitions.
-
-****************************************************************************
-
-    Still to do:
-        * fix drivers that used to use ADPCM
-        * many cores do their own resampling; they should stop
-        * many cores mix to a separate buffer; no longer necessary
-
-***************************************************************************/
+/*
+ * Core sound interface functions and definitions.
+ *
+ * Still to do:
+ *     * fix drivers that used to use ADPCM
+ *     * many cores do their own resampling; they should stop
+ *     * many cores mix to a separate buffer; no longer necessary
+ */
 
 #include "driver.h"
 
 
-
-/***************************************************************************
-
-    Debugging
-
-***************************************************************************/
 
 #define VERBOSE			(0)
 
@@ -34,12 +22,6 @@
 #endif
 
 
-
-/***************************************************************************
-
-    Type definitions
-
-***************************************************************************/
 
 typedef struct _sound_interface sound_interface;
 struct _sound_interface
@@ -64,12 +46,6 @@ struct _sndintrf_data
 };
 
 
-
-/***************************************************************************
-
-    Prototypes for all get info routines
-
-***************************************************************************/
 
 void dummy_sound_get_info(void *token, UINT32 state, sndinfo *info);
 void custom_get_info(void *token, UINT32 state, sndinfo *info);
@@ -164,12 +140,6 @@ void filter_volume_get_info(void *token, UINT32 state, sndinfo *info);
 void filter_rc_get_info(void *token, UINT32 state, sndinfo *info);
 
 
-
-/***************************************************************************
-
-    The core list of sound interfaces
-
-***************************************************************************/
 
 static sound_interface sndintrf[SOUND_COUNT];
 
@@ -439,12 +409,6 @@ static const struct
 
 
 
-/***************************************************************************
-
-    Verification macros
-
-***************************************************************************/
-
 #define VERIFY_SNDNUM(name) \
 	assert_always(sndnum >= 0 && sndnum < totalsnd, #name "() called with invalid sound num!")
 
@@ -457,12 +421,6 @@ static const struct
 
 
 
-/***************************************************************************
-
-    Global variables
-
-***************************************************************************/
-
 static sndintrf_data sound[MAX_SOUND];
 static sndintrf_data *current_sound_start;
 static UINT8 sound_matrix[SOUND_COUNT][MAX_SOUND];
@@ -470,18 +428,10 @@ static int totalsnd;
 
 
 
-/***************************************************************************
-
-    Initialization/Tear Down
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    sndintrf_init - discover all linked sound
-    systems and build a matrix for sound
-    (type,index) pairs for the current Machine
--------------------------------------------------*/
-
+/**
+ * Discover all linked sound systems and build a matrix for sound (type,index)
+ * pairs for the current Machine
+ */
 void sndintrf_init(void)
 {
 	int mapindex;
@@ -531,11 +481,9 @@ void sndintrf_init(void)
 }
 
 
-/*-------------------------------------------------
-    sndintrf_init_sound - initialize data for a
-    particular sndnum
--------------------------------------------------*/
-
+/**
+ * Initialize data for a particular sndnum
+ */
 int sndintrf_init_sound(int sndnum, int sndtype, int clock, const void *config)
 {
 	sndintrf_data *info = &sound[sndnum];
@@ -570,11 +518,9 @@ int sndintrf_init_sound(int sndnum, int sndtype, int clock, const void *config)
 }
 
 
-/*-------------------------------------------------
-    sndintrf_exit_sound - tear down data for a
-    particular sndnum
--------------------------------------------------*/
-
+/**
+ * Tear down data for a particular sndnum
+ */
 void sndintrf_exit_sound(int sndnum)
 {
 	/* stop the chip */
@@ -584,17 +530,9 @@ void sndintrf_exit_sound(int sndnum)
 
 
 
-/***************************************************************************
-
-    Helpers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    sndintrf_register_token - register a token
-    from within the sound_start routine
--------------------------------------------------*/
-
+/**
+ * Register a token from within the sound_start routine
+ */
 void sndintrf_register_token(void *token)
 {
 	if (current_sound_start)
@@ -602,33 +540,27 @@ void sndintrf_register_token(void *token)
 }
 
 
-/*-------------------------------------------------
-    sndti_exists - return TRUE if a (type,index)
-    pair describes an existing chip
--------------------------------------------------*/
-
+/**
+ * Return TRUE if a (type,index) pair describes an existing chip
+ */
 int sndti_exists(int type, int index)
 {
 	return (sound_matrix[type][index] != 0);
 }
 
 
-/*-------------------------------------------------
-    sndti_to_sndnum - map a (type,index) pair to
-    a sound number
--------------------------------------------------*/
-
+/**
+ * Map a (type,index) pair to a sound number
+ */
 int sndti_to_sndnum(int type, int index)
 {
 	return sound_matrix[type][index] - 1;
 }
 
 
-/*-------------------------------------------------
-    sndnum_to_sndti - map a sound number to a
-    (type,index) pair
--------------------------------------------------*/
-
+/**
+ * Map a sound number to a (type,index) pair
+ */
 int sndnum_to_sndti(int sndnum, int *index)
 {
 	if (index != NULL)
@@ -638,16 +570,9 @@ int sndnum_to_sndti(int sndnum, int *index)
 
 
 
-/***************************************************************************
-
-    Sound chip interfaces by index
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    Get info accessors
--------------------------------------------------*/
-
+/**
+ * Get info accessors
+ */
 INT64 sndnum_get_info_int(int sndnum, UINT32 state)
 {
 	sndinfo info;
@@ -689,10 +614,9 @@ const char *sndnum_get_info_string(int sndnum, UINT32 state)
 }
 
 
-/*-------------------------------------------------
-    Set info accessors
--------------------------------------------------*/
-
+/**
+ * Set info accessors
+ */
 void sndnum_set_info_int(int sndnum, UINT32 state, INT64 data)
 {
 	sndinfo info;
@@ -718,10 +642,6 @@ void sndnum_set_info_fct(int sndnum, UINT32 state, genf *data)
 }
 
 
-/*-------------------------------------------------
-    Misc accessors
--------------------------------------------------*/
-
 void sndnum_reset(int sndnum)
 {
 	VERIFY_SNDNUM(sndnum_reset);
@@ -743,16 +663,9 @@ void *sndnum_token(int sndnum)
 
 
 
-/***************************************************************************
-
-    Sound chip interfaces by (type,index) pair
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    Get info accessors
--------------------------------------------------*/
-
+/**
+ * Get info accessors
+ */
 INT64 sndti_get_info_int(int sndtype, int sndindex, UINT32 state)
 {
 	sndinfo info;
@@ -802,10 +715,9 @@ const char *sndti_get_info_string(int sndtype, int sndindex, UINT32 state)
 }
 
 
-/*-------------------------------------------------
-    Set info accessors
--------------------------------------------------*/
-
+/**
+ * Set info accessors
+ */
 void sndti_set_info_int(int sndtype, int sndindex, UINT32 state, INT64 data)
 {
 	sndinfo info;
@@ -840,10 +752,6 @@ void sndti_set_info_fct(int sndtype, int sndindex, UINT32 state, genf *data)
 }
 
 
-/*-------------------------------------------------
-    Misc accessors
--------------------------------------------------*/
-
 void sndti_reset(int sndtype, int sndindex)
 {
 	int sndnum;
@@ -872,16 +780,9 @@ void *sndti_token(int sndtype, int sndindex)
 
 
 
-/***************************************************************************
-
-    Sound chip interfaces by type
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    Get info accessors
--------------------------------------------------*/
-
+/**
+ * Get info accessors
+ */
 INT64 sndtype_get_info_int(int sndtype, UINT32 state)
 {
 	sndinfo info;
@@ -924,12 +825,6 @@ const char *sndtype_get_info_string(int sndtype, UINT32 state)
 
 
 
-/***************************************************************************
-
-    Dummy sound interfaces
-
-***************************************************************************/
-
 static void *dummy_sound_start(int index, int clock, const void *config)
 {
 	logerror("Warning: starting a dummy sound core -- you are missing a hookup in sndintrf.c!\n");
@@ -950,15 +845,15 @@ void dummy_sound_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = dummy_sound_set_info;	break;
 		case SNDINFO_PTR_START:							info->start = dummy_sound_start;		break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Dummy";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Dummy";						break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

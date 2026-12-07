@@ -13,20 +13,18 @@ static int sprite3bank;
 
 static tilemap *bg_tilemap, *fg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Gunsmoke has three 256x4 palette PROMs (one per gun) and a lot ;-) of
-  256x4 lookup table PROMs.
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
-        -- 470 ohm resistor  -- RED/GREEN/BLUE
-        -- 1  kohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Gunsmoke has three 256x4 palette PROMs (one per gun) and a lot ;-) of
+ * 256x4 lookup table PROMs.
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( gunsmoke )
 {
 	int i;

@@ -146,8 +146,6 @@ QUICKLOAD_LOAD( cbm_c65 )
 	return general_cbm_loadsnap(fp, file_type, quickload_size, 0, cbm_c65_quick_sethiaddress);
 }
 
-/* ----------------------------------------------------------------------- */
-
 INT8 cbm_c64_game;
 INT8 cbm_c64_exrom;
 CBM_ROM cbm_rom[0x20]= { {0} };
@@ -318,13 +316,13 @@ void cbmcartslot_device_getinfo(const device_class *devclass, UINT32 state, unio
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:					info->i = 2; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:		strcpy(info->s = device_temp_str(), "crt"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:					info->init = device_init_cbm_rom; break;
 		case DEVINFO_PTR_LOAD:					info->load = device_load_cbm_rom; break;
 		case DEVINFO_PTR_UNLOAD:				info->unload = device_unload_cbm_rom; break;

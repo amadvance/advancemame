@@ -1,73 +1,71 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	TI990/10 driver
-
-	This driver boots the DX10 build tape and build a bootable system disk.
-	I have been able to run a few programs (including most games from the
-	"fun and games" tape), but I have been unable to perform system generation
-	and install BASIC/COBOL/PASCAL.
-
-TODO :
-* programmer panel
-* emulate TILINE fully: timings, tiline timeout, possibly memory error
-* finish tape emulation (write support)
-* add additional devices as need appears (931 VDT, FD800, card reader, ASR/KSR, printer)
-* emulate 990/10A and 990/12 CPUs?
-* find out why the computer locks when executing ALGS and BASIC/COBOL/PASCAL installation
-*/
+ *     TI990/10 driver
+ *
+ *     This driver boots the DX10 build tape and build a bootable system disk.
+ *     I have been able to run a few programs (including most games from the
+ *     "fun and games" tape), but I have been unable to perform system generation
+ *     and install BASIC/COBOL/PASCAL.
+ *
+ * TODO :
+ * * programmer panel
+ * * emulate TILINE fully: timings, tiline timeout, possibly memory error
+ * * finish tape emulation (write support)
+ * * add additional devices as need appears (931 VDT, FD800, card reader, ASR/KSR, printer)
+ * * emulate 990/10A and 990/12 CPUs?
+ * * find out why the computer locks when executing ALGS and BASIC/COBOL/PASCAL installation
+ */
 
 /*
-	CRU map:
-
-	990/10 CPU board:
-	1fa0-1fbe: map file CRU interface
-	1fc0-1fde: error interrupt register
-	1fe0-1ffe: control panel
-
-	optional hardware (default configuration):
-	0000-001e: 733 ASR
-	0020-003e: PROM programmer
-	0040-005e: card reader
-	0060-007e: line printer
-	0080-00be: FD800 floppy disc
-	00c0-00ee: 913 VDT, or 911 VDT
-	0100-013e: 913 VDT #2, or 911 VDT
-	0140-017e: 913 VDT #3, or 911 VDT
-	1700-177e (0b00-0b7e, 0f00-0f7e): CI402 serial controller #0 (#1, #2) (for 931/940 VDT)
-		(note that CRU base 1700 is used by the integrated serial controller in newer S300,
-		S300A, 990/10A (and 990/5?) systems)
-	1f00-1f1e: CRU expander #1 interrupt register
-	1f20-1f3e: CRU expander #2 interrupt register
-	1f40-1f5e: TILINE coupler interrupt control #1-8
-
-
-	TPCS map:
-	1ff800: disk controller #1 (system disk)
-	1ff810->1ff870: extra disk controllers #2 through #8
-	1ff880 (1ff890): tape controller #1 (#2)
-	1ff900->1ff950: communication controllers #1 through #6
-	1ff980 (1ff990, 1ff9A0): CI403/404 serial controller #1 (#2, #3) (for 931/940 VDT)
-	1ffb00, 1ffb04, etc: ECC memory controller #1, #2, etc, diagnostic
-	1ffb10, 1ffb14, etc: cache memory controller #1, #2, etc, diagnostic
-
-
-	interrupt map (default configuration):
-	0,1,2: CPU board
-	3: free
-	4: card reader
-	5: line clock
-	6: 733 ASR/KSR
-	7: FD800 floppy (or FD1000 floppy)
-	8: free
-	9: 913 VDT #3
-	10: 913 VDT #2
-	11: 913 VDT
-	12: free
-	13: hard disk
-	14 line printer
-	15: PROM programmer (actually not used)
-*/
+ * CRU map:
+ *
+ * 990/10 CPU board:
+ * 1fa0-1fbe: map file CRU interface
+ * 1fc0-1fde: error interrupt register
+ * 1fe0-1ffe: control panel
+ *
+ * optional hardware (default configuration):
+ * 0000-001e: 733 ASR
+ * 0020-003e: PROM programmer
+ * 0040-005e: card reader
+ * 0060-007e: line printer
+ * 0080-00be: FD800 floppy disc
+ * 00c0-00ee: 913 VDT, or 911 VDT
+ * 0100-013e: 913 VDT #2, or 911 VDT
+ * 0140-017e: 913 VDT #3, or 911 VDT
+ * 1700-177e (0b00-0b7e, 0f00-0f7e): CI402 serial controller #0 (#1, #2) (for 931/940 VDT)
+ *     (note that CRU base 1700 is used by the integrated serial controller in newer S300,
+ *     S300A, 990/10A (and 990/5?) systems)
+ * 1f00-1f1e: CRU expander #1 interrupt register
+ * 1f20-1f3e: CRU expander #2 interrupt register
+ * 1f40-1f5e: TILINE coupler interrupt control #1-8
+ *
+ * TPCS map:
+ * 1ff800: disk controller #1 (system disk)
+ * 1ff810->1ff870: extra disk controllers #2 through #8
+ * 1ff880 (1ff890): tape controller #1 (#2)
+ * 1ff900->1ff950: communication controllers #1 through #6
+ * 1ff980 (1ff990, 1ff9A0): CI403/404 serial controller #1 (#2, #3) (for 931/940 VDT)
+ * 1ffb00, 1ffb04, etc: ECC memory controller #1, #2, etc, diagnostic
+ * 1ffb10, 1ffb14, etc: cache memory controller #1, #2, etc, diagnostic
+ *
+ * interrupt map (default configuration):
+ * 0,1,2: CPU board
+ * 3: free
+ * 4: card reader
+ * 5: line clock
+ * 6: 733 ASR/KSR
+ * 7: FD800 floppy (or FD1000 floppy)
+ * 8: free
+ * 9: 913 VDT #3
+ * 10: 913 VDT #2
+ * 11: 913 VDT
+ * 12: free
+ * 13: hard disk
+ * 14 line printer
+ * 15: PROM programmer (actually not used)
+ */
 
 #include "driver.h"
 #include "cpu/tms9900/tms9900.h"
@@ -110,13 +108,11 @@ static void lrex_callback(void)
 	ti990_hold_load();
 }
 
-/*
-	TI990/10 video emulation.
-
-	We emulate a single VDT911 CRT terminal.
-*/
-
-
+/**
+ * TI990/10 video emulation.
+ *
+ * We emulate a single VDT911 CRT terminal.
+ */
 static int video_start_ti990_10(void)
 {
 	const vdt911_init_params_t params =
@@ -136,9 +132,7 @@ static VIDEO_UPDATE( ti990_10 )
 	vdt911_refresh(bitmap, 0, 0, 0);
 }
 
-/*
-  Memory map - see description above
-*/
+/* Memory map - see description above */
 
 static ADDRESS_MAP_START(ti990_10_memmap, ADDRESS_SPACE_PROGRAM, 16)
 
@@ -153,9 +147,7 @@ static ADDRESS_MAP_START(ti990_10_memmap, ADDRESS_SPACE_PROGRAM, 16)
 ADDRESS_MAP_END
 
 
-/*
-  CRU map
-*/
+/* CRU map */
 
 static ADDRESS_MAP_START(ti990_10_writecru, ADDRESS_SPACE_IO, 8)
 
@@ -197,19 +189,19 @@ static MACHINE_DRIVER_START(ti990_10)
 	MDRV_CPU_CONFIG(reset_params)
 	MDRV_CPU_PROGRAM_MAP(ti990_10_memmap, 0)
 	MDRV_CPU_IO_MAP(ti990_10_readcru, ti990_10_writecru)
-	/*MDRV_CPU_VBLANK_INT(NULL, 0)*/
+	/* MDRV_CPU_VBLANK_INT(NULL, 0) */
 	MDRV_CPU_PERIODIC_INT(ti990_10_line_interrupt, TIME_IN_HZ(120)/*or TIME_IN_HZ(100) in Europe*/)
 
 	/* video hardware - we emulate a single 911 vdt display */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/*MDRV_INTERLEAVE(interleave)*/
+	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( ti990_10 )
-	/*MDRV_NVRAM_HANDLER( NULL )*/
+	/* MDRV_NVRAM_HANDLER( NULL ) */
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	/*MDRV_ASPECT_RATIO(num, den)*/
+	/* MDRV_ASPECT_RATIO(num, den) */
 	MDRV_SCREEN_SIZE(560, 280)
 	MDRV_VISIBLE_AREA(0, 560-1, 0, /*250*/280-1)
 
@@ -219,7 +211,7 @@ static MACHINE_DRIVER_START(ti990_10)
 
 	MDRV_PALETTE_INIT(vdt911)
 	MDRV_VIDEO_START(ti990_10)
-	/*MDRV_VIDEO_EOF(name)*/
+	/* MDRV_VIDEO_EOF(name) */
 	MDRV_VIDEO_UPDATE(ti990_10)
 
 	/* 911 VDT has a beep tone generator */
@@ -230,16 +222,14 @@ static MACHINE_DRIVER_START(ti990_10)
 MACHINE_DRIVER_END
 
 
-/*
-  ROM loading
-*/
+/* ROM loading */
 ROM_START(ti990_10)
 
-	/*CPU memory space*/
+	/* CPU memory space */
 
 	ROM_REGION16_BE(0x200000, REGION_CPU1,0)
 
-	/* TI990/10 : newer "universal" boot ROMs  */
+	/* TI990/10 : newer "universal" boot ROMs */
 	ROM_LOAD16_BYTE("975383.45", 0x1FFC00, 0x100, CRC(391943c7) SHA1(bbd4da60b221d146542a6b547ae1570024e41b8a))
 	ROM_LOAD16_BYTE("975383.46", 0x1FFC01, 0x100, CRC(f40f7c18) SHA1(03613bbf2263a4335c25dfc63cf2878c06bfe280))
 	ROM_LOAD16_BYTE("975383.47", 0x1FFE00, 0x100, CRC(1ba571d8) SHA1(adaa18f149b643cc842fea8d7107ee868d6ffaf4))
@@ -266,19 +256,19 @@ static void ti990_10_harddisk_getinfo(const device_class *devclass, UINT32 state
 	/* harddisk */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_HARDDISK; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_ti990_hd; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_ti990_hd; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti990_hd; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "hd"); break;
 	}
 }
@@ -288,19 +278,19 @@ static void ti990_10_cassette_getinfo(const device_class *devclass, UINT32 state
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_CASSETTE; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_ti990_tape; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_ti990_tape; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti990_tape; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "tap"); break;
 	}
 }
@@ -310,5 +300,5 @@ SYSTEM_CONFIG_START(ti990_10)
 	CONFIG_DEVICE(ti990_10_cassette_getinfo)
 SYSTEM_CONFIG_END
 
-/*	  YEAR	NAME		PARENT	COMPAT	MACHINE		INPUT		INIT		CONFIG		COMPANY					FULLNAME */
+/* YEAR	NAME		PARENT	COMPAT	MACHINE		INPUT		INIT		CONFIG		COMPANY					FULLNAME */
 COMP( 1975,	ti990_10,	0,		0,		ti990_10,	ti990_10,	ti990_10,	ti990_10,	"Texas Instruments",	"TI Model 990/10 Minicomputer System" , 0)

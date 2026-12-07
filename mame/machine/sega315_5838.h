@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Samuel Neves, Peter Wilhelmsen, Morten Shearman Kirkegaard
 /*
-    Sega 315-5838 / 317-0229 compression and encryption
-*/
+ * Sega 315-5838 / 317-0229 compression and encryption
+ */
 
 #ifndef SEGA315_5838_H
 #define SEGA315_5838_H

@@ -1,27 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman
-/***************************************************************************
-
-    1943: The Battle of Midway
-    Capcom
-
-    driver by Paul Leaman
-
-    Games supported:
-        * 1943: The Battle of Midway (US)
-		* 1943: The Battle of Midway Mark II (US)
-        * 1943: Midway Kaisen (Japan)
-        * 1943 Kai: Midway Kaisen (Japan)
-
-***************************************************************************/
+/*
+ * 1943: The Battle of Midway
+ * Capcom
+ *
+ * driver by Paul Leaman
+ *
+ * Games supported:
+ *     * 1943: The Battle of Midway (US)
+ *     * 1943: The Battle of Midway Mark II (US)
+ *     * 1943: Midway Kaisen (Japan)
+ *     * 1943 Kai: Midway Kaisen (Japan)
+ */
 
 /*
-
-    TODO:
-
-    - use priority PROM for drawing sprites
-
-*/
+ * TODO:
+ *
+ * - use priority PROM for drawing sprites
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -40,14 +36,15 @@ extern PALETTE_INIT( 1943 );
 extern VIDEO_START( 1943 );
 extern VIDEO_UPDATE( 1943 );
 
-/* Read/Write Handlers */
-
+/**
+ * Read/Write Handlers
+ */
 static READ8_HANDLER( c1943_protection_r )
 {
 	/*
-        This is a protection check. The game crashes (thru a jump to 0x8000)
-        if a read from this address doesn't return the value it expects.
-    */
+	 * This is a protection check. The game crashes (thru a jump to 0x8000)
+	 * if a read from this address doesn't return the value it expects.
+	 */
 
 	int data = activecpu_get_reg(Z80_BC) >> 8;
 	return data;
@@ -65,19 +62,19 @@ static ADDRESS_MAP_START( c1943_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc004, 0xc004) AM_READ(input_port_4_r)
 	AM_RANGE(0xc007, 0xc007) AM_READ(c1943_protection_r)
 	AM_RANGE(0xc800, 0xc800) AM_WRITE(soundlatch_w)
-	AM_RANGE(0xc804, 0xc804) AM_WRITE(c1943_c804_w)	// ROM bank switch, screen flip
+	AM_RANGE(0xc804, 0xc804) AM_WRITE(c1943_c804_w)	/* ROM bank switch, screen flip */
 	AM_RANGE(0xc806, 0xc806) AM_WRITE(watchdog_reset_w)
-	AM_RANGE(0xc807, 0xc807) AM_WRITENOP // ???
+	AM_RANGE(0xc807, 0xc807) AM_WRITENOP /* ??? */
 	AM_RANGE(0xd000, 0xd3ff) AM_RAM AM_WRITE(c1943_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0xd400, 0xd7ff) AM_RAM AM_WRITE(c1943_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0xd800, 0xd801) AM_RAM AM_BASE(&c1943_scrollx)
 	AM_RANGE(0xd802, 0xd802) AM_RAM AM_BASE(&c1943_scrolly)
 	AM_RANGE(0xd803, 0xd804) AM_RAM AM_BASE(&c1943_bgscrollx)
-	AM_RANGE(0xd806, 0xd806) AM_WRITE(c1943_d806_w)	// sprites, bg1, bg2 enable
-	AM_RANGE(0xd808, 0xd808) AM_WRITENOP // ???
-	AM_RANGE(0xd868, 0xd868) AM_WRITENOP // ???
-	AM_RANGE(0xd888, 0xd888) AM_WRITENOP // ???
-	AM_RANGE(0xd8a8, 0xd8a8) AM_WRITENOP // ???
+	AM_RANGE(0xd806, 0xd806) AM_WRITE(c1943_d806_w)	/* sprites, bg1, bg2 enable */
+	AM_RANGE(0xd808, 0xd808) AM_WRITENOP /* ??? */
+	AM_RANGE(0xd868, 0xd868) AM_WRITENOP /* ??? */
+	AM_RANGE(0xd888, 0xd888) AM_WRITENOP /* ??? */
+	AM_RANGE(0xd8a8, 0xd8a8) AM_WRITENOP /* ??? */
 	AM_RANGE(0xe000, 0xefff) AM_RAM
 	AM_RANGE(0xf000, 0xffff) AM_RAM AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 ADDRESS_MAP_END
@@ -99,7 +96,7 @@ INPUT_PORTS_START( 1943 )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SPECIAL )	// VBLANK
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SPECIAL )	/* VBLANK */
 	PORT_BIT( 0x30, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN2 )
@@ -252,12 +249,12 @@ static const gfx_decode gfxdecodeinfo[] =
 /* Machine Driver */
 
 static MACHINE_DRIVER_START( 1943 )
-	// basic machine hardware
-	MDRV_CPU_ADD(Z80, 6000000)	// 6 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD(Z80, 6000000)	/* 6 MHz */
 	MDRV_CPU_PROGRAM_MAP(c1943_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
-	MDRV_CPU_ADD(Z80, 3000000)	// 3 MHz
+	MDRV_CPU_ADD(Z80, 3000000)	/* 3 MHz */
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 4)
@@ -265,7 +262,7 @@ static MACHINE_DRIVER_START( 1943 )
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
@@ -277,7 +274,7 @@ static MACHINE_DRIVER_START( 1943 )
 	MDRV_VIDEO_START(1943)
 	MDRV_VIDEO_UPDATE(1943)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(YM2203, 1500000)
@@ -501,9 +498,11 @@ ROM_START( 1943mii ) /* Prototype, location test or actual limited release? - PC
 	ROM_LOAD( "23.8k",        0x8000, 0x8000, CRC(b6dfdf85) SHA1(c223ae136f67e5f9910cbfa49b9827e5122e018e) )    /* back background */
 
 	ROM_REGION( 0x0c00, REGION_PROMS, 0 )
-//  PCB had standard BM0x for bproms 1 through 3, but clearly these should use the Kai BPROMs for correct colors
-//  BPROMs 4 through 8 macth the Kai set - labels were a non descript yellow dot with prom number
-//  BPROMs 9 through 12 are unique - labels were a non descript yellow dot with prom number
+/*
+ * PCB had standard BM0x for bproms 1 through 3, but clearly these should use the Kai BPROMs for correct colors
+ * BPROMs 4 through 8 macth the Kai set - labels were a non descript yellow dot with prom number
+ * BPROMs 9 through 12 are unique - labels were a non descript yellow dot with prom number
+ */
 	ROM_LOAD( "bmk01.bin",    0x0000, 0x0100, CRC(e001ea33) SHA1(4204bdf87820ac84bab2a1b5571a2ee28c4cdfc5) )	/* red component */
 	ROM_LOAD( "bmk02.bin",    0x0100, 0x0100, CRC(af34d91a) SHA1(94bc6514c980fdd1cb013ff0819d6f32464c581c) )	/* green component */
 	ROM_LOAD( "bmk03.bin",    0x0200, 0x0100, CRC(43e9f6ef) SHA1(e1f58368fe0bd9b53f6c286ce5009b218a5197dc) )	/* blue component */

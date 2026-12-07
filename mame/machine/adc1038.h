@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Fabio Priuli
-/***************************************************************************
-
-    National Semiconductor ADC1038
-
-    10-Bit Serial I/O A/D Converters with Analog Multiplexer and
-    Track/hold Function
-
-***************************************************************************/
+/*
+ * National Semiconductor ADC1038
+ *
+ * 10-Bit Serial I/O A/D Converters with Analog Multiplexer and
+ * Track/hold Function
+ */
 
 #ifndef _ADC1038_H
 #define _ADC1038_H

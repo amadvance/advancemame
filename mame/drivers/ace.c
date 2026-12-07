@@ -1,43 +1,35 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
-/****************************************************************************
-
-Ace by Allied Leisure
-
-Driver by Jarek Burczynski
-2002.09.19
-
-
-
-Allied Leisure 1976
-"MAJOR MFG. INC. SUNNYVALE, CA" in PCB etch
-
-18MHz
-                                                          5MHz
-
-8080
-
-
-2101
-2101
-
-
-A5               3106          3106         3106
-A4
-A3                                                      3622.K4
-A2                                   2101
-A1                   2101            2101
-
-                                                         [ RANGE ] [ TIME ]
-                                                        (two 0-9 thumbwheel switches)
-
-
-5x2101 - SRAM 256x4
-3x3106 - SRAM 256x1
-1x3622 - ROM 512x4
-
-
-****************************************************************************/
+/*
+ * Ace by Allied Leisure
+ *
+ * Driver by Jarek Burczynski
+ * 2002.09.19
+ *
+ * Allied Leisure 1976
+ * "MAJOR MFG. INC. SUNNYVALE, CA" in PCB etch
+ *
+ * 18MHz
+ *                                                           5MHz
+ *
+ * 8080
+ *
+ * 2101
+ * 2101
+ *
+ * A5               3106          3106         3106
+ * A4
+ * A3                                                      3622.K4
+ * A2                                   2101
+ * A1                   2101            2101
+ *
+ *                                                          [ RANGE ] [ TIME ]
+ *                                                         (two 0-9 thumbwheel switches)
+ *
+ * 5x2101 - SRAM 256x4
+ * 3x3106 - SRAM 256x1
+ * 1x3622 - ROM 512x4
+ */
 
 #include "driver.h"
 
@@ -184,7 +176,7 @@ ADDRESS_MAP_END
 
 /* 5x2101 - SRAM 256x4 */
 /* 3x3106 - SRAM 256x1 */
-/* 1x3622 - ROM 512x4  - doesn't seem to be used ????????????*/
+/* 1x3622 - ROM 512x4  - doesn't seem to be used ???????????? */
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x09ff) AM_WRITE(MWA8_ROM)
@@ -229,7 +221,7 @@ INPUT_PORTS_START( ace )
 	PORT_START_TAG("c011")	/* enemy fire */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2) PORT_NAME("P2 Fire")
 
-//c012
+/* c012 */
 
 
 	PORT_START_TAG("c014")	/* VBLANK??? */
@@ -335,12 +327,6 @@ static MACHINE_DRIVER_START( ace )
 	/* ???? */
 
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( ace )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for main CPU */

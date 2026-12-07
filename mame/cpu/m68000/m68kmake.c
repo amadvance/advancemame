@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Karl Stenerud
-/* ======================================================================== */
-/* ========================= LICENSING & COPYRIGHT ======================== */
-/* ======================================================================== */
+/*
+ * LICENSING & COPYRIGHT
+ */
 /*
  *                                  MUSASHI
  *                                Version 3.3
@@ -20,9 +20,6 @@
  */
 
 
-/* ======================================================================== */
-/* ============================ CODE GENERATOR ============================ */
-/* ======================================================================== */
 /*
  * This is the code generator program which will generate the opcode table
  * and the final opcode handlers.
@@ -39,7 +36,6 @@
  * to tweak the configuration section a bit since I'm using static allocation
  * to keep things simple.
  *
- *
  * TODO: - build a better code generator for the move instruction.
  *       - Add callm and rtm instructions
  *       - Fix RTE to handle other format words
@@ -49,10 +45,6 @@
 
 const char* g_version = "3.3";
 
-/* ======================================================================== */
-/* =============================== INCLUDES =============================== */
-/* ======================================================================== */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,10 +52,6 @@ const char* g_version = "3.3";
 #include <stdarg.h>
 
 
-
-/* ======================================================================== */
-/* ============================= CONFIGURATION ============================ */
-/* ======================================================================== */
 
 #define M68K_MAX_PATH 1024
 #define M68K_MAX_DIR  1024
@@ -120,10 +108,6 @@ const char* g_version = "3.3";
 #endif /* DECL_SPEC */
 
 
-
-/* ======================================================================== */
-/* ============================== PROTOTYPES ============================== */
-/* ======================================================================== */
 
 enum {
 	CPU_TYPE_000 = 0,
@@ -240,10 +224,6 @@ void populate_table(void);
 void read_insert(char* insert);
 
 
-
-/* ======================================================================== */
-/* ================================= DATA ================================= */
-/* ======================================================================== */
 
 /* Name of the input file */
 char g_input_filename[M68K_MAX_PATH] = FILENAME_INPUT;
@@ -460,11 +440,9 @@ int g_clr_cycle_table[13][3] =
 
 
 
-/* ======================================================================== */
-/* =========================== UTILITY FUNCTIONS ========================== */
-/* ======================================================================== */
-
-/* Print an error message and exit with status error */
+/**
+ * Print an error message and exit with status error
+ */
 void error_exit(const char* fmt, ...)
 {
 	va_list args;
@@ -484,7 +462,9 @@ void error_exit(const char* fmt, ...)
 	exit(EXIT_FAILURE);
 }
 
-/* Print an error message, call perror(), and exit with status error */
+/**
+ * Print an error message, call perror(), and exit with status error
+ */
 void perror_exit(const char* fmt, ...)
 {
 	va_list args;
@@ -504,7 +484,9 @@ void perror_exit(const char* fmt, ...)
 }
 
 
-/* copy until 0 or space and exit with error if we read too far */
+/**
+ * Copy until 0 or space and exit with error if we read too far
+ */
 int check_strsncpy(char* dst, char* src, int maxlength)
 {
 	char* p = dst;
@@ -518,7 +500,9 @@ int check_strsncpy(char* dst, char* src, int maxlength)
 	return p - dst;
 }
 
-/* copy until 0 or specified character and exit with error if we read too far */
+/**
+ * Copy until 0 or specified character and exit with error if we read too far
+ */
 int check_strcncpy(char* dst, char* src, char delim, int maxlength)
 {
 	char* p = dst;
@@ -532,7 +516,9 @@ int check_strcncpy(char* dst, char* src, char delim, int maxlength)
 	return p - dst;
 }
 
-/* convert ascii to integer and exit with error if we find invalid data */
+/**
+ * Convert ascii to integer and exit with error if we find invalid data
+ */
 int check_atoi(char* str, int *result)
 {
 	int accum = 0;
@@ -548,7 +534,9 @@ int check_atoi(char* str, int *result)
 	return p - str;
 }
 
-/* Skip past spaces in a string */
+/**
+ * Skip past spaces in a string
+ */
 int skip_spaces(char* str)
 {
 	char* p = str;
@@ -559,7 +547,9 @@ int skip_spaces(char* str)
 	return p - str;
 }
 
-/* Count the number of set bits in a value */
+/**
+ * Count the number of set bits in a value
+ */
 int num_bits(int value)
 {
     value = ((value & 0xaaaa) >> 1) + (value & 0x5555);
@@ -569,7 +559,9 @@ int num_bits(int value)
 	return value;
 }
 
-/* Convert a hex value written in ASCII */
+/**
+ * Convert a hex value written in ASCII
+ */
 int atoh(char* buff)
 {
 	int accum = 0;
@@ -591,7 +583,9 @@ int atoh(char* buff)
 	return accum;
 }
 
-/* Get a line of text from a file, discarding any end-of-line characters */
+/**
+ * Get a line of text from a file, discarding any end-of-line characters
+ */
 int fgetline(char* buff, int nchars, FILE* file)
 {
 	int length;
@@ -612,11 +606,9 @@ int fgetline(char* buff, int nchars, FILE* file)
 
 
 
-/* ======================================================================== */
-/* =========================== HELPER FUNCTIONS =========================== */
-/* ======================================================================== */
-
-/* Calculate the number of cycles an opcode requires */
+/**
+ * Calculate the number of cycles an opcode requires
+ */
 int get_oper_cycles(opcode_struct* op, int ea_mode, int cpu_type)
 {
 	int size = g_size_select_table[op->size];
@@ -659,7 +651,9 @@ int get_oper_cycles(opcode_struct* op, int ea_mode, int cpu_type)
 	return op->cycles[cpu_type] + g_ea_cycle_table[ea_mode][cpu_type][size];
 }
 
-/* Find an opcode in the opcode handler list */
+/**
+ * Find an opcode in the opcode handler list
+ */
 opcode_struct* find_opcode(char* name, int size, char* spec_proc, char* spec_ea)
 {
 	opcode_struct* op;
@@ -676,7 +670,9 @@ opcode_struct* find_opcode(char* name, int size, char* spec_proc, char* spec_ea)
 	return NULL;
 }
 
-/* Specifically find the illegal opcode in the list */
+/**
+ * Specifically find the illegal opcode in the list
+ */
 opcode_struct* find_illegal_opcode(void)
 {
 	opcode_struct* op;
@@ -689,7 +685,9 @@ opcode_struct* find_illegal_opcode(void)
 	return NULL;
 }
 
-/* Parse an opcode handler name */
+/**
+ * Parse an opcode handler name
+ */
 int extract_opcode_info(char* src, char* name, int* size, char* spec_proc, char* spec_ea)
 {
 	char* ptr = strstr(src, ID_OPHANDLER_NAME);
@@ -724,7 +722,9 @@ int extract_opcode_info(char* src, char* name, int* size, char* spec_proc, char*
 }
 
 
-/* Add a search/replace pair to a replace structure */
+/**
+ * Add a search/replace pair to a replace structure
+ */
 void add_replace_string(replace_struct* replace, const char* search_str, const char* replace_str)
 {
 	if(replace->length >= MAX_REPLACE_LENGTH)
@@ -734,7 +734,9 @@ void add_replace_string(replace_struct* replace, const char* search_str, const c
 	strcpy(replace->replace[replace->length++][1], replace_str);
 }
 
-/* Write a function body while replacing any selected strings */
+/**
+ * Write a function body while replacing any selected strings
+ */
 void write_body(FILE* filep, body_struct* body, replace_struct* replace)
 {
 	int i;
@@ -773,7 +775,9 @@ void write_body(FILE* filep, body_struct* body, replace_struct* replace)
 	fprintf(filep, "\n\n");
 }
 
-/* Generate a base function name from an opcode struct */
+/**
+ * Generate a base function name from an opcode struct
+ */
 void get_base_name(char* base_name, opcode_struct* op)
 {
 	sprintf(base_name, "m68k_op_%s", op->name);
@@ -785,13 +789,17 @@ void get_base_name(char* base_name, opcode_struct* op)
 		sprintf(base_name+strlen(base_name), "_%s", op->spec_ea);
 }
 
-/* Write the prototype of an opcode handler function */
+/**
+ * Write the prototype of an opcode handler function
+ */
 void write_prototype(FILE* filep, char* base_name)
 {
 	fprintf(filep, "void %s(void);\n", base_name);
 }
 
-/* Write the name of an opcode handler function */
+/**
+ * Write the name of an opcode handler function
+ */
 void write_function_name(FILE* filep, char* base_name)
 {
 	fprintf(filep, "void %s(void)\n", base_name);
@@ -810,7 +818,7 @@ void add_opcode_output_table_entry(opcode_struct* op, char* name)
 	ptr->bits = num_bits(ptr->op_mask);
 }
 
-/*
+/**
  * Comparison function for qsort()
  * For entries with an equal number of set bits in
  * the mask compare the match values
@@ -834,7 +842,9 @@ void print_opcode_output_table(FILE* filep)
 		write_table_entry(filep, g_opcode_output_table+i);
 }
 
-/* Write an entry in the opcode handler table */
+/**
+ * Write an entry in the opcode handler table
+ */
 void write_table_entry(FILE* filep, opcode_struct* op)
 {
 	int i;
@@ -852,7 +862,9 @@ void write_table_entry(FILE* filep, opcode_struct* op)
 	fprintf(filep, "}},\n");
 }
 
-/* Fill out an opcode struct with a specific addressing mode of the source opcode struct */
+/**
+ * Fill out an opcode struct with a specific addressing mode of the source opcode struct
+ */
 void set_opcode_struct(opcode_struct* src, opcode_struct* dst, int ea_mode)
 {
 	int i;
@@ -868,7 +880,9 @@ void set_opcode_struct(opcode_struct* src, opcode_struct* dst, int ea_mode)
 }
 
 
-/* Generate a final opcode handler from the provided data */
+/**
+ * Generate a final opcode handler from the provided data
+ */
 void generate_opcode_handler(FILE* filep, body_struct* body, replace_struct* replace, opcode_struct* opinfo, int ea_mode)
 {
 	char str[MAX_LINE_LENGTH+1];
@@ -904,7 +918,9 @@ void generate_opcode_handler(FILE* filep, body_struct* body, replace_struct* rep
 	free(op);
 }
 
-/* Generate opcode variants based on available addressing modes */
+/**
+ * Generate opcode variants based on available addressing modes
+ */
 void generate_opcode_ea_variants(FILE* filep, body_struct* body, replace_struct* replace, opcode_struct* op)
 {
 	int old_length = replace->length;
@@ -959,7 +975,9 @@ void generate_opcode_ea_variants(FILE* filep, body_struct* body, replace_struct*
 	replace->length = old_length;
 }
 
-/* Generate variants of condition code opcodes */
+/**
+ * Generate variants of condition code opcodes
+ */
 void generate_opcode_cc_variants(FILE* filep, body_struct* body, replace_struct* replace, opcode_struct* op_in, int offset)
 {
 	char repl[20];
@@ -995,7 +1013,9 @@ void generate_opcode_cc_variants(FILE* filep, body_struct* body, replace_struct*
 	free(op);
 }
 
-/* Process the opcode handlers section of the input file */
+/**
+ * Process the opcode handlers section of the input file
+ */
 void process_opcode_handlers(void)
 {
 	FILE* input_file = g_input_file;
@@ -1078,7 +1098,9 @@ void process_opcode_handlers(void)
 }
 
 
-/* Populate the opcode handler table from the input file */
+/**
+ * Populate the opcode handler table from the input file
+ */
 void populate_table(void)
 {
 	char* ptr;
@@ -1173,7 +1195,9 @@ void populate_table(void)
 	op->name[0] = 0;
 }
 
-/* Read a header or footer insert from the input file */
+/**
+ * Read a header or footer insert from the input file
+ */
 void read_insert(char* insert)
 {
 	char* ptr = insert;
@@ -1228,10 +1252,6 @@ void read_insert(char* insert)
 }
 
 
-
-/* ======================================================================== */
-/* ============================= MAIN FUNCTION ============================ */
-/* ======================================================================== */
 
 int main(int argc, char **argv)
 {
@@ -1474,6 +1494,3 @@ int main(int argc, char **argv)
 
 
 
-/* ======================================================================== */
-/* ============================== END OF FILE ============================= */
-/* ======================================================================== */

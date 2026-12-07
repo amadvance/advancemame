@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/**********************************************************************
-
-    8259 PIC interface and emulation
-
-    The 8259 is a programmable interrupt controller used to multiplex
-    interrupts for x86 and other computers.  The chip is set up by
-    writing a series of Initialization Command Words (ICWs) after which
-    the chip is operational and capable of dispatching interrupts.  After
-    this, Operation Command Words (OCWs) can be written to control further
-    behavior.
-
-**********************************************************************/
+/*
+ * 8259 PIC interface and emulation
+ *
+ * The 8259 is a programmable interrupt controller used to multiplex
+ * interrupts for x86 and other computers.  The chip is set up by
+ * writing a series of Initialization Command Words (ICWs) after which
+ * the chip is operational and capable of dispatching interrupts.  After
+ * this, Operation Command Words (OCWs) can be written to control further
+ * behavior.
+ */
 
 #include "machine/pic8259.h"
 #include "memconv.h"
@@ -71,7 +69,9 @@ static struct pic8259 *pic;
 static void pic8259_timerproc(int which);
 
 
-/* initializer */
+/**
+ * Initializer
+ */
 int pic8259_init(int count, void (*set_int_line)(int which, int interrupt))
 {
 	int i;
@@ -375,8 +375,6 @@ static void pic8259_write(int which, offs_t offset, UINT8 data )
 }
 
 
-
-/* ----------------------------------------------------------------------- */
 
 READ8_HANDLER ( pic8259_0_r )	{ return pic8259_read(0, offset); }
 READ8_HANDLER ( pic8259_1_r )	{ return pic8259_read(1, offset); }

@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/***************************************************************************
-
-    Microprose Games 3D hardware
-
-    TODO:
-    * Fix buffering issue
-    * Find correct noise-fill LFSR arrangement
-
-****************************************************************************/
+/*
+ * Microprose Games 3D hardware
+ *
+ * TODO:
+ * * Fix buffering issue
+ * * Find correct noise-fill LFSR arrangement
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -19,12 +17,6 @@
 
 UINT16 dpytap, dudate, dumask;
 
-
-/*************************************
- *
- *  Defines
- *
- *************************************/
 
 #define VTX_SEX(x)              ((x) | ((x) & (1 << 29) ? 0xc0000000 : 0))
 
@@ -50,12 +42,6 @@ typedef struct
 	INT32 x, y, z;
 } micro3d_vtx;
 
-
-/*************************************
- *
- *  Local variables
- *
- *************************************/
 
 static UINT16 creg;
 static UINT16 xfer3dk;
@@ -83,12 +69,6 @@ static UINT8 drawing_buffer;
 static UINT8 display_buffer;
 
 
-/*************************************
- *
- *  Palette
- *
- *************************************/
-
 void changecolor_BBBBBRRRRRGGGGGG(pen_t color,int data)
 {
 	int r,g,b;
@@ -110,12 +90,6 @@ WRITE16_HANDLER( paletteram16_BBBBBRRRRRGGGGGG_word_w )
 	changecolor_BBBBBRRRRRGGGGGG(offset,paletteram16[offset]);
 }
 
-
-/*************************************
- *
- *  Video initialisation
- *
- *************************************/
 
 VIDEO_START(micro3d)
 {
@@ -145,12 +119,6 @@ void micro3d_video_reset(void)
 }
 
 
-/*************************************
- *
- *  2D graphics
- *
- *************************************/
-
 VIDEO_UPDATE( micro3d )
 {
 	int x,y;
@@ -171,8 +139,10 @@ VIDEO_UPDATE( micro3d )
 	cpuintrf_pop_context();
 	dudate = dpyctl & 0x03fc;
 
-	/* 7-bits per pixel for the TI 2D, it would seem.
-       Bit 7 selects 2D or 3D. */
+	/*
+	 * 7-bits per pixel for the TI 2D, it would seem.
+	 * Bit 7 selects 2D or 3D.
+	 */
 	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
 	{
 		UINT16 scanline[576];
@@ -186,8 +156,10 @@ VIDEO_UPDATE( micro3d )
 		{
 			UINT16 adata = src[coladdr++ & 0x1ff];
 
-			/* TODO: The upper four bits of the 3D buffer affect priority
-               0xfxx forces 3D priority? */
+			/*
+			 * TODO: The upper four bits of the 3D buffer affect priority
+			 * 0xfxx forces 3D priority?
+			 */
 			if (adata & 0x0080)
 				scanline[x] = sd_11_7 | (adata & 0x007f);
 			else
@@ -218,12 +190,6 @@ WRITE16_HANDLER( micro3d_xfer3dk_w )
 }
 
 
-/*************************************
- *
- *  3D graphics
- *
- *************************************/
-
 static int inside(micro3d_vtx *v, int plane)
 {
 	switch (plane)
@@ -239,7 +205,9 @@ static int inside(micro3d_vtx *v, int plane)
 	return 0;
 }
 
-/* Calculate where two points intersect */
+/**
+ * Calculate where two points intersect
+ */
 static micro3d_vtx intersect(micro3d_vtx *v1, micro3d_vtx *v2, int plane)
 {
 	micro3d_vtx vo = { 0, 0, 0 };
@@ -355,7 +323,9 @@ INLINE void write_span(UINT32 y, UINT32 x)
 	}
 }
 
-/* This is the same algorithm used in the 3D tests */
+/**
+ * This is the same algorithm used in the 3D tests
+ */
 static void draw_line(UINT32 x1, UINT32 y1, UINT32 x2, UINT32 y2)
 {
 	UINT32 tmp2;
@@ -480,9 +450,9 @@ static void rasterise_spans(UINT32 min_y, UINT32 max_y, UINT32 attr)
 	else
 	{
 		/*
-            I don't know the LFSR arrangement inside the DRAW2 ASIC
-            but here are some possible tap arrangements
-        */
+		 * I don't know the LFSR arrangement inside the DRAW2 ASIC
+		 * but here are some possible tap arrangements
+		 */
 		static const UINT8 taps[8][4] =
 		{
 			{9, 8, 7, 2},
@@ -676,31 +646,28 @@ static void draw_triangles(UINT32 attr)
 }
 
 
-/******************************************************************************
-
-MPGDRAW commands
-
-80000000     Start triangle list [...]
-85000xxx     End of vertex list - draw (xxx = colour) [0]
-8Axxxxxx     End of vertex list - random fill shading (xxx = colour) [0]
-
-90000000     Set clipping Z min [1]
-94000000     Set clipping Z max [1]
-98000000     Set clipping Y max [1]
-9c000000     Set clipping X min [1]
-a0000000     Set clipping X max [1]
-a4000001     Set clipping Y min [1] (what does 1 mean?)
-
-d8000000     End of frame (will swap render buffer)    [0]
-f8000000     Toggle health LED [0]
-
-b8000000-1fe Draw ASIC DPRAM address
-b80003ff     Data
-
-bc000000-1fc DPRAM address for read access
-
-******************************************************************************/
-
+/**
+ * MPGDRAW commands
+ *
+ * 80000000     Start triangle list [...]
+ * 85000xxx     End of vertex list - draw (xxx = colour) [0]
+ * 8Axxxxxx     End of vertex list - random fill shading (xxx = colour) [0]
+ *
+ * 90000000     Set clipping Z min [1]
+ * 94000000     Set clipping Z max [1]
+ * 98000000     Set clipping Y max [1]
+ * 9c000000     Set clipping X min [1]
+ * a0000000     Set clipping X max [1]
+ * a4000001     Set clipping Y min [1] (what does 1 mean?)
+ *
+ * d8000000     End of frame (will swap render buffer)    [0]
+ * f8000000     Toggle health LED [0]
+ *
+ * b8000000-1fe Draw ASIC DPRAM address
+ * b80003ff     Data
+ *
+ * bc000000-1fc DPRAM address for read access
+ */
 WRITE32_HANDLER( micro3d_fifo_w )
 {
 	UINT32 opcode = data >> 24;
@@ -738,10 +705,11 @@ WRITE32_HANDLER( micro3d_fifo_w )
 					fifo_idx = 0;
 					draw_state = STATE_DRAW_VTX_DATA;
 
-					/* Invalidate the draw RAM
-                     * TODO: Not sure this is the right place for it -
-                     * causes monitor mode draw tests to fail
-                     */
+					/*
+					 * Invalidate the draw RAM
+					 * TODO: Not sure this is the right place for it -
+					 * causes monitor mode draw tests to fail
+					 */
 					for (addr = 0; addr < 512; ++addr)
 						draw_dpram[addr << 1] = 0x3ff000;
 

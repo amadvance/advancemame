@@ -1,20 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	formats/pc_dsk.h
-
-	PC disk images
-
-*********************************************************************/
+/*
+ * PC disk images
+ */
 
 #ifndef PC_DSK_H
 #define PC_DSK_H
 
 #include "formats/flopimg.h"
 
-
-/**************************************************************************/
 
 FLOPPY_OPTIONS_EXTERN(pc);
 

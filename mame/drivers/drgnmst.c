@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-
-Dragon Master (c)1994 Unico
-
-the hardware seems to fall somewhere between the
-hardware playmark commonly used and the hardware
-unico used for zero point etc.
-
-*/
+ * Dragon Master (c)1994 Unico
+ *
+ * the hardware seems to fall somewhere between the
+ * hardware playmark commonly used and the hardware
+ * unico used for zero point etc.
+ */
 
 #include "driver.h"
 #include "cpu/pic16c5x/pic16c5x.h"
@@ -97,10 +95,11 @@ static READ8_HANDLER( drgnmst_snd_flag_r )
 
 static WRITE8_HANDLER( drgnmst_pcm_banksel_w )
 {
-	/*  This is a 4 bit port.
-        Each pair of bits is used in part of the OKI PCM ROM bank selectors.
-        See the Port 2 write handler below (drgnmst_snd_control_w) for details.
-    */
+	/*
+	 * This is a 4 bit port.
+	 * Each pair of bits is used in part of the OKI PCM ROM bank selectors.
+	 * See the Port 2 write handler below (drgnmst_snd_control_w) for details.
+	 */
 
 	pic16c5x_port0 = data;
 }
@@ -112,28 +111,29 @@ static WRITE8_HANDLER( drgnmst_oki_w )
 
 static WRITE8_HANDLER( drgnmst_snd_control_w )
 {
-	/*  This port controls communications to and from the 68K, both OKI
-        devices, and part of the OKI PCM ROM bank selection.
-
-        bit legend
-        7w  ROM bank select for OKI-1, bit 2. Bank bits 1 & 0 are on Port 0
-        6r  Flag from 68K to notify the PIC that a command is coming
-        5w  ROM bank select for OKI-0, bit 2. Bank bits 1 & 0 are on Port 0
-        4w  Set Port 1 to read sound to play command from 68K. (active low)
-        3w  OKI enable comms? (active low)
-        2w  OKI chip select? (0=OKI-1, 1=OKI-0)
-        1w  Latch write data to OKI? (active low)
-        0w  Activate read signal to OKI? (active low)
-
-        The PCM ROM bank selects are 3 bits wide.
-        2 bits for each OKI BANK selects are on Port 0, and the third most
-        significant bit is here. The MSb is written here immediately after
-        writing to Port 0 so we handle the bank switching here.
-        The PIC16C55 only supports bank selections for:
-         OKI0 from 1 to 5  (Each bank selection switches the $20000-3ffff area)
-         OKI1 from 0 to 7  (Each bank selection switches the entire $40000 area)
-        The OKI0 banks are pre-configured below in the driver init.
-    */
+	/*
+	 * This port controls communications to and from the 68K, both OKI
+	 * devices, and part of the OKI PCM ROM bank selection.
+	 *
+	 * bit legend
+	 * 7w  ROM bank select for OKI-1, bit 2. Bank bits 1 & 0 are on Port 0
+	 * 6r  Flag from 68K to notify the PIC that a command is coming
+	 * 5w  ROM bank select for OKI-0, bit 2. Bank bits 1 & 0 are on Port 0
+	 * 4w  Set Port 1 to read sound to play command from 68K. (active low)
+	 * 3w  OKI enable comms? (active low)
+	 * 2w  OKI chip select? (0=OKI-1, 1=OKI-0)
+	 * 1w  Latch write data to OKI? (active low)
+	 * 0w  Activate read signal to OKI? (active low)
+	 *
+	 * The PCM ROM bank selects are 3 bits wide.
+	 * 2 bits for each OKI BANK selects are on Port 0, and the third most
+	 * significant bit is here. The MSb is written here immediately after
+	 * writing to Port 0 so we handle the bank switching here.
+	 * The PIC16C55 only supports bank selections for:
+	 *  OKI0 from 1 to 5  (Each bank selection switches the $20000-3ffff area)
+	 *  OKI1 from 0 to 7  (Each bank selection switches the entire $40000 area)
+	 * The OKI0 banks are pre-configured below in the driver init.
+	 */
 
 	int oki_new_bank;
 	drgnmst_oki_control = data;
@@ -170,8 +170,6 @@ static READ8_HANDLER( PIC16C5X_T0_clk_r )
 }
 
 
-/***************************** 68000 Memory Map *****************************/
-
 static ADDRESS_MAP_START( drgnmst_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_ROM
 	AM_RANGE(0x800000, 0x800001) AM_READ(input_port_0_word_r)
@@ -180,9 +178,11 @@ static ADDRESS_MAP_START( drgnmst_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x80001c, 0x80001d) AM_READ(input_port_3_word_r)
 	AM_RANGE(0x800030, 0x800031) AM_WRITE(drgnmst_coin_w)
 	AM_RANGE(0x800100, 0x800121) AM_WRITE(MWA16_RAM) AM_BASE(&drgnmst_vidregs)
-//	AM_RANGE(0x800120, 0x800121) AM_WRITENOP
-//	AM_RANGE(0x80014a, 0x80014b) AM_WRITENOP
-	AM_RANGE(0x800154, 0x800155) AM_WRITE(MWA16_RAM) AM_BASE(&drgnmst_vidregs2) // seems to be priority control
+/*
+ * AM_RANGE(0x800120, 0x800121) AM_WRITENOP
+ * AM_RANGE(0x80014a, 0x80014b) AM_WRITENOP
+ */
+	AM_RANGE(0x800154, 0x800155) AM_WRITE(MWA16_RAM) AM_BASE(&drgnmst_vidregs2) /* seems to be priority control */
 	AM_RANGE(0x800176, 0x800177) AM_READ(input_port_4_word_r)
 	AM_RANGE(0x800180, 0x800181) AM_WRITE(drgnmst_snd_command_w)
 	AM_RANGE(0x800188, 0x800189) AM_WRITE(drgnmst_snd_flag_w)
@@ -191,8 +191,8 @@ static ADDRESS_MAP_START( drgnmst_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x904000, 0x907fff) AM_READWRITE(MRA16_RAM, drgnmst_md_videoram_w) AM_BASE(&drgnmst_md_videoram)
 	AM_RANGE(0x908000, 0x90bfff) AM_READWRITE(MRA16_RAM, drgnmst_bg_videoram_w) AM_BASE(&drgnmst_bg_videoram)
 	AM_RANGE(0x90c000, 0x90ffff) AM_READWRITE(MRA16_RAM, drgnmst_fg_videoram_w) AM_BASE(&drgnmst_fg_videoram)
-	AM_RANGE(0x920000, 0x923fff) AM_RAM AM_BASE(&drgnmst_rowscrollram) // rowscroll ram
-	AM_RANGE(0x930000, 0x9307ff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
+	AM_RANGE(0x920000, 0x923fff) AM_RAM AM_BASE(&drgnmst_rowscrollram) /* rowscroll ram */
+	AM_RANGE(0x930000, 0x9307ff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
 	AM_RANGE(0xff0000, 0xffffff) AM_RAM
 ADDRESS_MAP_END
 
@@ -206,9 +206,11 @@ static ADDRESS_MAP_START( mastfury_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x80001c, 0x80001d) AM_READ(input_port_3_word_r)
 	AM_RANGE(0x800030, 0x800031) AM_WRITE(drgnmst_coin_w)
 	AM_RANGE(0x800100, 0x800121) AM_WRITE(MWA16_RAM) AM_BASE(&drgnmst_vidregs)
-//	AM_RANGE(0x800120, 0x800121) AM_WRITENOP
-//	AM_RANGE(0x80014a, 0x80014b) AM_WRITENOP
-	AM_RANGE(0x800154, 0x800155) AM_WRITE(MWA16_RAM) AM_BASE(&drgnmst_vidregs2) // seems to be priority control
+/*
+ * AM_RANGE(0x800120, 0x800121) AM_WRITENOP
+ * AM_RANGE(0x80014a, 0x80014b) AM_WRITENOP
+ */
+	AM_RANGE(0x800154, 0x800155) AM_WRITE(MWA16_RAM) AM_BASE(&drgnmst_vidregs2) /* seems to be priority control */
 	AM_RANGE(0x800176, 0x800177) AM_READ(input_port_4_word_r)
 	AM_RANGE(0x800182, 0x800183) AM_READWRITE(YM2151_status_port_0_lsb_r, YM2151_data_port_0_lsb_w)
     AM_RANGE(0x800180, 0x800181) AM_WRITE(YM2151_register_port_0_lsb_w)
@@ -218,12 +220,10 @@ static ADDRESS_MAP_START( mastfury_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x904000, 0x907fff) AM_READWRITE(MRA16_RAM, drgnmst_md_videoram_w) AM_BASE(&drgnmst_md_videoram)
 	AM_RANGE(0x908000, 0x90bfff) AM_READWRITE(MRA16_RAM, drgnmst_bg_videoram_w) AM_BASE(&drgnmst_bg_videoram)
 	AM_RANGE(0x90c000, 0x90ffff) AM_READWRITE(MRA16_RAM, drgnmst_fg_videoram_w) AM_BASE(&drgnmst_fg_videoram)
-	AM_RANGE(0x920000, 0x923fff) AM_RAM AM_BASE(&drgnmst_rowscrollram) // rowscroll ram
-	AM_RANGE(0x930000, 0x9307ff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	// Sprites
+	AM_RANGE(0x920000, 0x923fff) AM_RAM AM_BASE(&drgnmst_rowscrollram) /* rowscroll ram */
+	AM_RANGE(0x930000, 0x9307ff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size	)	/* Sprites */
 	AM_RANGE(0xff0000, 0xffffff) AM_RAM
 ADDRESS_MAP_END
-
-/***************************** PIC16C55 Memory Map **************************/
 
 	/* $000 - 1FF  PIC16C55 Internal Program ROM. Note: code is 12bits wide */
 	/* $000 - 01F  PIC16C55 Internal Data RAM */
@@ -269,7 +269,7 @@ INPUT_PORTS_START( drgnmst )
 
 	PORT_START
 	PORT_DIPNAME( 0x0700, 0x0700, DEF_STR( Coinage ) )
-/*  PORT_DIPSETTING(      0x0300, DEF_STR( Off ) ) */
+/* PORT_DIPSETTING(      0x0300, DEF_STR( Off ) ) */
 	PORT_DIPSETTING(      0x0000, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x0100, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0x0200, DEF_STR( 2C_1C ) )
@@ -458,7 +458,7 @@ ROM_START( drgnmst )
 	ROM_LOAD16_BYTE( "dm1000o", 0x00001, 0x80000, CRC(ba48e9cf) SHA1(1107f927424107918bb10ff23f40c50579b23836) )
 
 	ROM_REGION( 0x400, REGION_CPU2, ROMREGION_ERASE00 ) /* PIC16C55 Code */
-//  ROM_LOAD( "pic16c55", 0x0000, 0x400, CRC(531c9f8d) SHA1(8ec180b0566f2ce1e08f0347e5ad402c73b44049) )
+/* ROM_LOAD( "pic16c55", 0x0000, 0x400, CRC(531c9f8d) SHA1(8ec180b0566f2ce1e08f0347e5ad402c73b44049) ) */
 	/* ROM will be copied here by the init code from the USER1 region */
 
 	ROM_REGION( 0x1000, REGION_USER1, ROMREGION_DISPOSE )
@@ -498,9 +498,11 @@ ROM_START( mastfury )
 	ROM_LOAD( "dmast96_voi1x", 0x00000, 0x40000, CRC(fc5161a1) SHA1(999e73e36df317aabefebf94444690f439d64559) )
 
 	ROM_REGION( 0x800000, REGION_GFX1, 0 ) /* Sprites (16x16x4) */
-	// Some versions of the game use 2x32MBit ROMs instead.
-	// This set comes from a PCB marked "Dragon Master 96" but the PCB was missing program ROMs, was Dragon Master 96
-	// an alt title for the Chinese market?
+	/*
+	 * Some versions of the game use 2x32MBit ROMs instead.
+	 * This set comes from a PCB marked "Dragon Master 96" but the PCB was missing program ROMs, was Dragon Master 96
+	 * an alt title for the Chinese market?
+	 */
 	ROM_LOAD16_BYTE( "dmast96_mvo1x", 0x000000, 0x080000, CRC(9a597497) SHA1(4f63e17629a00fa505e2165f7fa46f0c5ef2bc60) )
 	ROM_CONTINUE(0x400000, 0x080000)
 	ROM_CONTINUE(0x100000, 0x080000)
@@ -561,7 +563,7 @@ static DRIVER_INIT( drgnmst )
 		drgnmst_PCM[0x040000 + offs] = drgnmst_PCM[0x00000 + offs];
 	}
 
-	/**** Convert the PIC16C55 ASCII HEX dump to pure HEX ****/
+	/* Convert the PIC16C55 ASCII HEX dump to pure HEX */
 	do
 	{
 		if ((drgnmst_PICROM_HEX[src_pos + 0] == ':') &&

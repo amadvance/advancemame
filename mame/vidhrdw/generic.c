@@ -1,21 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/*********************************************************************
-
-    generic.c
-
-    Generic simple video functions.
-
-*********************************************************************/
+/*
+ * Generic simple video functions.
+ */
 
 #include "driver.h"
 #include "generic.h"
 
 
-
-/***************************************************************************
-    GLOBAL VARIABLES
-***************************************************************************/
 
 UINT8 *videoram;
 UINT16 *videoram16;
@@ -68,78 +60,60 @@ static int global_attribute_changed;
 
 
 
-/***************************************************************************
-
-    Inline Helpers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    paletteram16_le - return a 16-bit value
-    assembled from the two bytes of little-endian
-    palette RAM referenced by offset
--------------------------------------------------*/
-
+/**
+ * Return a 16-bit value assembled from the two bytes of little-endian palette
+ * RAM referenced by offset
+ */
 INLINE UINT16 paletteram16_le(offs_t offset)
 {
 	return paletteram[offset & ~1] | (paletteram[offset | 1] << 8);
 }
 
 
-/*-------------------------------------------------
-    paletteram16_be - return a 16-bit value
-    assembled from the two bytes of big-endian
-    palette RAM referenced by offset
--------------------------------------------------*/
-
+/**
+ * Return a 16-bit value assembled from the two bytes of big-endian palette RAM
+ * referenced by offset
+ */
 INLINE UINT16 paletteram16_be(offs_t offset)
 {
 	return paletteram[offset | 1] | (paletteram[offset & ~1] << 8);
 }
 
 
-/*-------------------------------------------------
-    paletteram16_split - return a 16-bit value
-    assembled from the two bytes of split palette
-    RAM referenced by offset
--------------------------------------------------*/
-
+/**
+ * Return a 16-bit value assembled from the two bytes of split palette RAM
+ * referenced by offset
+ */
 INLINE UINT16 paletteram16_split(offs_t offset)
 {
 	return paletteram[offset] | (paletteram_2[offset] << 8);
 }
 
 
-/*-------------------------------------------------
-    paletteram32_be - return a 32-bit value
-    assembled from the two words of big-endian
-    palette RAM referenced by offset
--------------------------------------------------*/
-
+/**
+ * Return a 32-bit value assembled from the two words of big-endian palette RAM
+ * referenced by offset
+ */
 INLINE UINT32 paletteram32_be(offs_t offset)
 {
 	return paletteram16[offset | 1] | (paletteram16[offset & ~1] << 16);
 }
 
 
-/*-------------------------------------------------
-    set_color_444 - set a 4-4-4 RGB color using
-    the 16-bit data provided and the specified
-    shift values
--------------------------------------------------*/
-
+/**
+ * Set a 4-4-4 RGB color using the 16-bit data provided and the specified shift
+ * values
+ */
 INLINE void set_color_444(pen_t color, int rshift, int gshift, int bshift, UINT16 data)
 {
 	palette_set_color(color, pal4bit(data >> rshift), pal4bit(data >> gshift), pal4bit(data >> bshift));
 }
 
 
-/*-------------------------------------------------
-    set_color_4444 - set a 4-4-4-4 IRGB color using
-    the 16-bit data provided and the specified
-    shift values
--------------------------------------------------*/
-
+/**
+ * Set a 4-4-4-4 IRGB color using the 16-bit data provided and the specified
+ * shift values
+ */
 INLINE void set_color_4444(pen_t color, int ishift, int rshift, int gshift, int bshift, UINT16 data)
 {
 	static const UINT8 ztable[16] =
@@ -155,24 +129,21 @@ INLINE void set_color_4444(pen_t color, int ishift, int rshift, int gshift, int 
 }
 
 
-/*-------------------------------------------------
-    set_color_555 - set a 5-5-5 RGB color using
-    the 16-bit data provided and the specified
-    shift values
--------------------------------------------------*/
-
+/**
+ * Set a 5-5-5 RGB color using the 16-bit data provided and the specified shift
+ * values
+ */
 INLINE void set_color_555(pen_t color, int rshift, int gshift, int bshift, UINT16 data)
 {
 	palette_set_color(color, pal5bit(data >> rshift), pal5bit(data >> gshift), pal5bit(data >> bshift));
 }
 
 
-/*-------------------------------------------------
-    set_color_8888 - set a 8-8-8 RGB color using
-    the 32-bit data provided and the specified
-    shift values
--------------------------------------------------*/
-
+/**
+ * set_color_8888 - set a 8-8-8 RGB color using
+ * the 32-bit data provided and the specified
+ * shift values
+ */
 INLINE void set_color_888(pen_t color, int rshift, int gshift, int bshift, UINT32 data)
 {
 	palette_set_color(color, (data >> rshift) & 0xff, (data >> gshift) & 0xff, (data >> bshift) & 0xff);
@@ -180,17 +151,9 @@ INLINE void set_color_888(pen_t color, int rshift, int gshift, int bshift, UINT3
 
 
 
-/***************************************************************************
-
-    Initialization
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    generic_video_init - initialize globals and
-    register for save states
--------------------------------------------------*/
-
+/**
+ * Initialize globals and register for save states
+ */
 void generic_video_init(void)
 {
 	videoram = NULL;
@@ -227,28 +190,19 @@ void generic_video_init(void)
 
 
 
-/***************************************************************************
-
-    Generic video start/update callbacks
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    video_generic_postload - post-load callback
-    that marks all videoram as dirty
--------------------------------------------------*/
-
+/**
+ * Post-load callback that marks all videoram as dirty
+ */
 static void video_generic_postload(void)
 {
 	memset(dirtybuffer, 1, videoram_size);
 }
 
 
-/*-------------------------------------------------
-    video_start_generic - general video system
-    with dirty buffer support
--------------------------------------------------*/
-
+/**
+ * video_start_generic - general video system
+ * with dirty buffer support
+ */
 VIDEO_START( generic )
 {
 	assert_always(videoram_size != 0, "VIDEO_START(generic) requires non-zero videoram_size");
@@ -268,11 +222,10 @@ VIDEO_START( generic )
 }
 
 
-/*-------------------------------------------------
-    video_start_generic_bitmapped - general video
-    system with a bitmap
--------------------------------------------------*/
-
+/**
+ * video_start_generic_bitmapped - general video
+ * system with a bitmap
+ */
 VIDEO_START( generic_bitmapped )
 {
 	/* allocate the temporary bitmap */
@@ -286,11 +239,10 @@ VIDEO_START( generic_bitmapped )
 }
 
 
-/*-------------------------------------------------
-    video_update_generic_bitmapped - blast the
-    generic bitmap to the screen
--------------------------------------------------*/
-
+/**
+ * video_update_generic_bitmapped - blast the
+ * generic bitmap to the screen
+ */
 VIDEO_UPDATE( generic_bitmapped )
 {
 	copybitmap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
@@ -298,17 +250,10 @@ VIDEO_UPDATE( generic_bitmapped )
 
 
 
-/***************************************************************************
-
-    Generic read/write handlers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    videoram_r/w - 8-bit access to videoram with
-    dirty buffer marking
--------------------------------------------------*/
-
+/**
+ * videoram_r/w - 8-bit access to videoram with
+ * dirty buffer marking
+ */
 READ8_HANDLER( videoram_r )
 {
 	return videoram[offset];
@@ -324,11 +269,10 @@ WRITE8_HANDLER( videoram_w )
 }
 
 
-/*-------------------------------------------------
-    colorram_r/w - 8-bit access to colorram with
-    dirty buffer marking
--------------------------------------------------*/
-
+/**
+ * colorram_r/w - 8-bit access to colorram with
+ * dirty buffer marking
+ */
 READ8_HANDLER( colorram_r )
 {
 	return colorram[offset];
@@ -344,10 +288,6 @@ WRITE8_HANDLER( colorram_w )
 }
 
 
-/*-------------------------------------------------
-    spriteram_r/w - 8-bit access to spriteram
--------------------------------------------------*/
-
 READ8_HANDLER( spriteram_r )
 {
 	return spriteram[offset];
@@ -359,10 +299,6 @@ WRITE8_HANDLER( spriteram_w )
 }
 
 
-/*-------------------------------------------------
-    spriteram16_r/w - 16-bit access to spriteram16
--------------------------------------------------*/
-
 READ16_HANDLER( spriteram16_r )
 {
 	return spriteram16[offset];
@@ -373,10 +309,6 @@ WRITE16_HANDLER( spriteram16_w )
 	COMBINE_DATA(spriteram16+offset);
 }
 
-
-/*-------------------------------------------------
-    spriteram_r/w - 8-bit access to spriteram2
--------------------------------------------------*/
 
 READ8_HANDLER( spriteram_2_r )
 {
@@ -390,61 +322,53 @@ WRITE8_HANDLER( spriteram_2_w )
 
 
 
-/***************************************************************************
-
-    Generic sprite buffering
-
-***************************************************************************/
-
-/* Mish:  171099
-
-    'Buffered spriteram' is where the graphics hardware draws the sprites
-from private ram that the main CPU cannot access.  The main CPU typically
-prepares sprites for the next frame in it's own sprite ram as the graphics
-hardware renders sprites for the current frame from private ram.  Main CPU
-sprite ram is usually copied across to private ram by setting some flag
-in the VBL interrupt routine.
-
-    The reason for this is to avoid sprite flicker or lag - if a game
-is unable to prepare sprite ram within a frame (for example, lots of sprites
-on screen) then it doesn't trigger the buffering hardware - instead the
-graphics hardware will use the sprites from the last frame. An example is
-Dark Seal - the buffer flag is only written to if the CPU is idle at the time
-of the VBL interrupt.  If the buffering is not emulated the sprites flicker
-at busy scenes.
-
-    Some games seem to use buffering because of hardware constraints -
-Capcom games (Cps1, Last Duel, etc) render spriteram _1 frame ahead_ and
-buffer this spriteram at the end of a frame, so the _next_ frame must be drawn
-from the buffer.  Presumably the graphics hardware and the main cpu cannot
-share the same spriteram for whatever reason.
-
-    Sprite buffering & Mame:
-
-    To use sprite buffering in a driver use VIDEO_BUFFERS_SPRITERAM in the
-machine driver.  This will automatically create an area for buffered spriteram
-equal to the size of normal spriteram.
-
-    Spriteram size _must_ be declared in the memory map:
-
-    { 0x120000, 0x1207ff, MWA8_BANK2, &spriteram, &spriteram_size },
-
-    Then the video driver must draw the sprites from the buffered_spriteram
-pointer.  The function buffer_spriteram_w() is used to simulate hardware
-which buffers the spriteram from a memory location write.  The function
-buffer_spriteram(UINT8 *ptr, int length) can be used where
-more control is needed over what is buffered.
-
-    For examples see darkseal.c, contra.c, lastduel.c, bionicc.c etc.
-
-*/
+/*
+ * Mish:  171099
+ *
+ *     'Buffered spriteram' is where the graphics hardware draws the sprites
+ * from private ram that the main CPU cannot access.  The main CPU typically
+ * prepares sprites for the next frame in it's own sprite ram as the graphics
+ * hardware renders sprites for the current frame from private ram.  Main CPU
+ * sprite ram is usually copied across to private ram by setting some flag
+ * in the VBL interrupt routine.
+ *
+ *     The reason for this is to avoid sprite flicker or lag - if a game
+ * is unable to prepare sprite ram within a frame (for example, lots of sprites
+ * on screen) then it doesn't trigger the buffering hardware - instead the
+ * graphics hardware will use the sprites from the last frame. An example is
+ * Dark Seal - the buffer flag is only written to if the CPU is idle at the time
+ * of the VBL interrupt.  If the buffering is not emulated the sprites flicker
+ * at busy scenes.
+ *
+ *     Some games seem to use buffering because of hardware constraints -
+ * Capcom games (Cps1, Last Duel, etc) render spriteram _1 frame ahead_ and
+ * buffer this spriteram at the end of a frame, so the _next_ frame must be drawn
+ * from the buffer.  Presumably the graphics hardware and the main cpu cannot
+ * share the same spriteram for whatever reason.
+ *
+ *     Sprite buffering & Mame:
+ *
+ *     To use sprite buffering in a driver use VIDEO_BUFFERS_SPRITERAM in the
+ * machine driver.  This will automatically create an area for buffered spriteram
+ * equal to the size of normal spriteram.
+ *
+ *     Spriteram size _must_ be declared in the memory map:
+ *
+ *     { 0x120000, 0x1207ff, MWA8_BANK2, &spriteram, &spriteram_size },
+ *
+ *     Then the video driver must draw the sprites from the buffered_spriteram
+ * pointer.  The function buffer_spriteram_w() is used to simulate hardware
+ * which buffers the spriteram from a memory location write.  The function
+ * buffer_spriteram(UINT8 *ptr, int length) can be used where
+ * more control is needed over what is buffered.
+ *
+ *     For examples see darkseal.c, contra.c, lastduel.c, bionicc.c etc.
+ */
 
 
-/*-------------------------------------------------
-    buffer_spriteram_w - triggered writes to
-    buffer spriteram
--------------------------------------------------*/
-
+/**
+ * Triggered writes to buffer spriteram
+ */
 WRITE8_HANDLER( buffer_spriteram_w )
 {
 	memcpy(buffered_spriteram, spriteram, spriteram_size);
@@ -461,11 +385,9 @@ WRITE32_HANDLER( buffer_spriteram32_w )
 }
 
 
-/*-------------------------------------------------
-    buffer_spriteram_2_w - triggered writes to
-    buffer spriteram_2
--------------------------------------------------*/
-
+/**
+ * Triggered writes to buffer spriteram_2
+ */
 WRITE8_HANDLER( buffer_spriteram_2_w )
 {
 	memcpy(buffered_spriteram_2, spriteram_2, spriteram_2_size);
@@ -482,11 +404,9 @@ WRITE32_HANDLER( buffer_spriteram32_2_w )
 }
 
 
-/*-------------------------------------------------
-    buffer_spriteram - for manually buffering
-    spriteram
--------------------------------------------------*/
-
+/**
+ * For manually buffering spriteram
+ */
 void buffer_spriteram(UINT8 *ptr, int length)
 {
 	memcpy(buffered_spriteram, ptr, length);
@@ -499,16 +419,9 @@ void buffer_spriteram_2(UINT8 *ptr, int length)
 
 
 
-/***************************************************************************
-
-    Global video attribute handling code
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    updateflip - handle global flipping
--------------------------------------------------*/
-
+/**
+ * Handle global flipping
+ */
 static void updateflip(void)
 {
 	int min_x,max_x,min_y,max_y;
@@ -541,10 +454,9 @@ static void updateflip(void)
 }
 
 
-/*-------------------------------------------------
-    flip_screen_set - set global flip
--------------------------------------------------*/
-
+/**
+ * Set global flip
+ */
 void flip_screen_set(int on)
 {
 	flip_screen_x_set(on);
@@ -552,10 +464,9 @@ void flip_screen_set(int on)
 }
 
 
-/*-------------------------------------------------
-    flip_screen_x_set - set global horizontal flip
--------------------------------------------------*/
-
+/**
+ * Set global horizontal flip
+ */
 void flip_screen_x_set(int on)
 {
 	if (on) on = ~0;
@@ -567,10 +478,9 @@ void flip_screen_x_set(int on)
 }
 
 
-/*-------------------------------------------------
-    flip_screen_y_set - set global vertical flip
--------------------------------------------------*/
-
+/**
+ * Set global vertical flip
+ */
 void flip_screen_y_set(int on)
 {
 	if (on) on = ~0;
@@ -582,11 +492,9 @@ void flip_screen_y_set(int on)
 }
 
 
-/*-------------------------------------------------
-    set_vh_global_attribute - set an arbitrary
-    global video attribute
--------------------------------------------------*/
-
+/**
+ * Set an arbitrary global video attribute
+ */
 void set_vh_global_attribute( int *addr, int data )
 {
 	if (!addr || *addr != data)
@@ -598,11 +506,10 @@ void set_vh_global_attribute( int *addr, int data )
 }
 
 
-/*-------------------------------------------------
-    get_vh_global_attribute - set an arbitrary
-    global video attribute
--------------------------------------------------*/
-
+/**
+ * get_vh_global_attribute - set an arbitrary
+ * global video attribute
+ */
 int get_vh_global_attribute_changed(void)
 {
 	int result = global_attribute_changed;
@@ -612,16 +519,9 @@ int get_vh_global_attribute_changed(void)
 
 
 
-/***************************************************************************
-
-    Common palette initialization functions
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    black_and_white - basic 2-color black & white
--------------------------------------------------*/
-
+/**
+ * Basic 2-color black & white
+ */
 PALETTE_INIT( black_and_white )
 {
 	palette_set_color(0,0x00,0x00,0x00); /* black */
@@ -629,16 +529,14 @@ PALETTE_INIT( black_and_white )
 }
 
 
-/*-------------------------------------------------
-    RRRR_GGGG_BBBB - standard 4-4-4 palette,
-    assuming the commonly used resistor values:
-
-    bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
-          -- 470 ohm resistor  -- RED/GREEN/BLUE
-          -- 1  kohm resistor  -- RED/GREEN/BLUE
-    bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
--------------------------------------------------*/
-
+/**
+ * Standard 4-4-4 palette, assuming the commonly used resistor values:
+ *
+ * bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( RRRR_GGGG_BBBB )
 {
 	int i;
@@ -674,16 +572,6 @@ PALETTE_INIT( RRRR_GGGG_BBBB )
 
 
 
-/***************************************************************************
-
-    Generic palette read handlers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    8-bit read handlers
--------------------------------------------------*/
-
 READ8_HANDLER( paletteram_r )
 {
 	return paletteram[offset];
@@ -694,10 +582,6 @@ READ8_HANDLER( paletteram_2_r )
 	return paletteram_2[offset];
 }
 
-
-/*-------------------------------------------------
-    16-bit read handlers
--------------------------------------------------*/
 
 READ16_HANDLER( paletteram16_word_r )
 {
@@ -710,26 +594,12 @@ READ16_HANDLER( paletteram16_2_word_r )
 }
 
 
-/*-------------------------------------------------
-    32-bit read handlers
--------------------------------------------------*/
-
 READ32_HANDLER( paletteram32_r )
 {
 	return paletteram32[offset];
 }
 
 
-
-/***************************************************************************
-
-    3-3-2 RGB palette write handlers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    RRR-GGG-BB writes
--------------------------------------------------*/
 
 WRITE8_HANDLER( paletteram_RRRGGGBB_w )
 {
@@ -738,20 +608,12 @@ WRITE8_HANDLER( paletteram_RRRGGGBB_w )
 }
 
 
-/*-------------------------------------------------
-    BB-GGG-RR writes
--------------------------------------------------*/
-
 WRITE8_HANDLER( paletteram_BBGGGRRR_w )
 {
 	paletteram[offset] = data;
 	palette_set_color(offset, pal3bit(data >> 0), pal3bit(data >> 3), pal2bit(data >> 6));
 }
 
-
-/*-------------------------------------------------
-    BB-GG-RR-II writes
--------------------------------------------------*/
 
 WRITE8_HANDLER( paletteram_BBGGRRII_w )
 {
@@ -764,16 +626,6 @@ WRITE8_HANDLER( paletteram_BBGGRRII_w )
 }
 
 
-
-/***************************************************************************
-
-    4-4-4 RGB palette write handlers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    xxxx-BBBB-GGGG-RRRR writes
--------------------------------------------------*/
 
 WRITE8_HANDLER( paletteram_xxxxBBBBGGGGRRRR_le_w )
 {
@@ -806,10 +658,6 @@ WRITE16_HANDLER( paletteram16_xxxxBBBBGGGGRRRR_word_w )
 }
 
 
-/*-------------------------------------------------
-    xxxx-BBBB-RRRR-GGGG writes
--------------------------------------------------*/
-
 WRITE8_HANDLER( paletteram_xxxxBBBBRRRRGGGG_le_w )
 {
 	paletteram[offset] = data;
@@ -841,10 +689,6 @@ WRITE16_HANDLER( paletteram16_xxxxBBBBRRRRGGGG_word_w )
 }
 
 
-/*-------------------------------------------------
-    xxxx-RRRR-BBBB-GGGG writes
--------------------------------------------------*/
-
 WRITE8_HANDLER( paletteram_xxxxRRRRBBBBGGGG_split1_w )
 {
 	paletteram[offset] = data;
@@ -857,10 +701,6 @@ WRITE8_HANDLER( paletteram_xxxxRRRRBBBBGGGG_split2_w )
 	set_color_444(offset, 8, 0, 4, paletteram16_split(offset));
 }
 
-
-/*-------------------------------------------------
-    xxxx-RRRR-GGGG-BBBB writes
--------------------------------------------------*/
 
 WRITE8_HANDLER( paletteram_xxxxRRRRGGGGBBBB_le_w )
 {
@@ -893,10 +733,6 @@ WRITE16_HANDLER( paletteram16_xxxxRRRRGGGGBBBB_word_w )
 }
 
 
-/*-------------------------------------------------
-    RRRR-GGGG-BBBB-xxxx writes
--------------------------------------------------*/
-
 WRITE8_HANDLER( paletteram_RRRRGGGGBBBBxxxx_be_w )
 {
 	paletteram[offset] = data;
@@ -922,16 +758,6 @@ WRITE16_HANDLER( paletteram16_RRRRGGGGBBBBxxxx_word_w )
 }
 
 
-
-/***************************************************************************
-
-    5-5-5 RGB palette write handlers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    x-BBBBB-GGGGG-RRRRR writes
--------------------------------------------------*/
 
 WRITE8_HANDLER( paletteram_xBBBBBGGGGGRRRRR_le_w )
 {
@@ -964,10 +790,6 @@ WRITE16_HANDLER( paletteram16_xBBBBBGGGGGRRRRR_word_w )
 }
 
 
-/*-------------------------------------------------
-    x-BBBBB-RRRRR-GGGGG writes
--------------------------------------------------*/
-
 WRITE8_HANDLER( paletteram_xBBBBBRRRRRGGGGG_split1_w )
 {
 	paletteram[offset] = data;
@@ -980,10 +802,6 @@ WRITE8_HANDLER( paletteram_xBBBBBRRRRRGGGGG_split2_w )
 	set_color_555(offset, 5, 0, 10, paletteram16_split(offset));
 }
 
-
-/*-------------------------------------------------
-    x-RRRRR-GGGGG-BBBBB writes
--------------------------------------------------*/
 
 WRITE8_HANDLER( paletteram_xRRRRRGGGGGBBBBB_le_w )
 {
@@ -998,20 +816,12 @@ WRITE16_HANDLER( paletteram16_xRRRRRGGGGGBBBBB_word_w )
 }
 
 
-/*-------------------------------------------------
-    x-GGGGG-RRRRR-BBBBB writes
--------------------------------------------------*/
-
 WRITE16_HANDLER( paletteram16_xGGGGGRRRRRBBBBB_word_w )
 {
 	COMBINE_DATA(&paletteram16[offset]);
 	set_color_555(offset, 5, 10, 0, paletteram16[offset]);
 }
 
-
-/*-------------------------------------------------
-    x-GGGGG-BBBBB-RRRRR writes
--------------------------------------------------*/
 
 WRITE16_HANDLER( paletteram16_xGGGGGBBBBBRRRRR_word_w )
 {
@@ -1020,20 +830,12 @@ WRITE16_HANDLER( paletteram16_xGGGGGBBBBBRRRRR_word_w )
 }
 
 
-/*-------------------------------------------------
-    RRRRR-GGGGG-BBBBB-x writes
--------------------------------------------------*/
-
 WRITE16_HANDLER( paletteram16_RRRRRGGGGGBBBBBx_word_w )
 {
 	COMBINE_DATA(&paletteram16[offset]);
 	set_color_555(offset, 11, 6, 1, paletteram16[offset]);
 }
 
-
-/*-------------------------------------------------
-    RRRR-GGGG-BBBB-RGBx writes
--------------------------------------------------*/
 
 WRITE16_HANDLER( paletteram16_RRRRGGGGBBBBRGBx_word_w )
 {
@@ -1046,26 +848,12 @@ WRITE16_HANDLER( paletteram16_RRRRGGGGBBBBRGBx_word_w )
 
 
 
-/***************************************************************************
-
-    4-4-4-4 RGBI palette write handlers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    IIII-RRRR-GGGG-BBBB writes
--------------------------------------------------*/
-
 WRITE16_HANDLER( paletteram16_IIIIRRRRGGGGBBBB_word_w )
 {
 	COMBINE_DATA(&paletteram16[offset]);
 	set_color_4444(offset, 12, 8, 4, 0, paletteram16[offset]);
 }
 
-
-/*-------------------------------------------------
-    RRRR-GGGG-BBBB-IIII writes
--------------------------------------------------*/
 
 WRITE16_HANDLER( paletteram16_RRRRGGGGBBBBIIII_word_w )
 {
@@ -1075,26 +863,12 @@ WRITE16_HANDLER( paletteram16_RRRRGGGGBBBBIIII_word_w )
 
 
 
-/***************************************************************************
-
-    8-8-8 RGB palette write handlers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    xxxxxxxx-RRRRRRRR-GGGGGGGG-BBBBBBBB writes
--------------------------------------------------*/
-
 WRITE16_HANDLER( paletteram16_xrgb_word_be_w )
 {
 	COMBINE_DATA(&paletteram16[offset]);
 	set_color_888(offset / 2, 16, 8, 0, paletteram32_be(offset));
 }
 
-
-/*-------------------------------------------------
-    xxxxxxxx-BBBBBBBB-GGGGGGGG-RRRRRRRR writes
--------------------------------------------------*/
 
 WRITE16_HANDLER( paletteram16_xbgr_word_be_w )
 {

@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Sprint 2 hardware
-
-    driver by Mike Balfour
-
-    Games supported:
-        * Sprint 1
-        * Sprint 2
-        * Dominos
-
-    All three games run on the same PCB but with minor modifications (some
-    chips removed, some wire-wrap connections added).
-
-    If you have any questions about how this driver works, don't hesitate to
-    ask.  - Mike Balfour (mab22@po.cwru.edu)
-
-***************************************************************************/
+/*
+ * Atari Sprint 2 hardware
+ *
+ * driver by Mike Balfour
+ *
+ * Games supported:
+ *     * Sprint 1
+ *     * Sprint 2
+ *     * Dominos
+ *
+ * All three games run on the same PCB but with minor modifications (some
+ * chips removed, some wire-wrap connections added).
+ *
+ * If you have any questions about how this driver works, don't hesitate to
+ * ask.  - Mike Balfour (mab22@po.cwru.edu)
+ */
 
 #include "driver.h"
 #include "sprint2.h"
@@ -105,9 +103,9 @@ static INTERRUPT_GEN( sprint2 )
 		}
 	}
 
-	discrete_sound_w(SPRINT2_MOTORSND1_DATA, sprint2_video_ram[0x394] & 15);	// also DOMINOS_FREQ_DATA
+	discrete_sound_w(SPRINT2_MOTORSND1_DATA, sprint2_video_ram[0x394] & 15);	/* also DOMINOS_FREQ_DATA */
 	discrete_sound_w(SPRINT2_MOTORSND2_DATA, sprint2_video_ram[0x395] & 15);
-	discrete_sound_w(SPRINT2_CRASHSND_DATA, sprint2_video_ram[0x396] & 15);	// also DOMINOS_AMP_DATA
+	discrete_sound_w(SPRINT2_CRASHSND_DATA, sprint2_video_ram[0x396] & 15);	/* also DOMINOS_AMP_DATA */
 
 	/* interrupts and watchdog are disabled during service mode */
 
@@ -243,7 +241,7 @@ static WRITE8_HANDLER( sprint2_attract_w )
 {
 	attract = offset & 1;
 
-	// also DOMINOS_ATTRACT_EN
+	/* also DOMINOS_ATTRACT_EN */
 	discrete_sound_w(SPRINT2_ATTRACT_EN, attract);
 }
 
@@ -256,7 +254,7 @@ static WRITE8_HANDLER( sprint2_noise_reset_w )
 
 static WRITE8_HANDLER( sprint2_skid1_w )
 {
-	// also DOMINOS_TUMBLE_EN
+	/* also DOMINOS_TUMBLE_EN */
 	discrete_sound_w(SPRINT2_SKIDSND1_EN, offset & 1);
 }
 

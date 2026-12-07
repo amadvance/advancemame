@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-  vidhrdw/advision.c
-
-  Routines to control the Adventurevision video hardware
-
-  Video hardware is composed of a vertical array of 40 LEDs which is
-  reflected off a spinning mirror.
-
-***************************************************************************/
+/*
+ * Routines to control the Adventurevision video hardware
+ *
+ * Video hardware is composed of a vertical array of 40 LEDs which is
+ * reflected off a spinning mirror.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -21,11 +17,9 @@ static UINT8 *advision_display;
 int advision_vh_hpos;
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( advision )
 {
     advision_vh_hpos = 0;
@@ -34,12 +28,9 @@ VIDEO_START( advision )
     return 0;
 }
 
-/***************************************************************************
-
-  Stop the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Stop the video hardware emulation.
+ */
 PALETTE_INIT( advision )
 {
 	int i;
@@ -83,12 +74,6 @@ void advision_vh_update(int x)
     }
 }
 
-
-/***************************************************************************
-
-  Refresh the video screen
-
-***************************************************************************/
 
 VIDEO_UPDATE( advision )
 {

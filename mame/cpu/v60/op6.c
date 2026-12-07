@@ -2,8 +2,8 @@
 // copyright-holders:Farfetch'd, R. Belmont
 
 /*
-    FULLY TRUSTED
-*/
+ * FULLY TRUSTED
+ */
 
 static UINT32 opTB(int reg) /* TRUSTED */
 {

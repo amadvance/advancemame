@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:MetalliC, Angelo Salese
-/*************************************************************************
-
-    Konami GSAN1 hardware
-    (c) 2000
-
-    CPU: Hitachi HD6417709 SH-3
-    GPU: Hitachi HD64413AF 'Q2SD' Quick 2D Graphics Renderer with Synchronous DRAM Interface
-    SPU: Yamaha YMZ280B-F
-    Misc:
-         Altera Max EPM3256ATC144-10
-         Altera Max EPM3064ATC100-10
-         Epson RTC-4553
-
-*************************************************************************/
+/*
+ * Konami GSAN1 hardware
+ * (c) 2000
+ *
+ * CPU: Hitachi HD6417709 SH-3
+ * GPU: Hitachi HD64413AF 'Q2SD' Quick 2D Graphics Renderer with Synchronous DRAM Interface
+ * SPU: Yamaha YMZ280B-F
+ * Misc:
+ *      Altera Max EPM3256ATC144-10
+ *      Altera Max EPM3064ATC100-10
+ *      Epson RTC-4553
+ */
 
 #include "driver.h"
 #include "cpu/sh3/sh3.h"

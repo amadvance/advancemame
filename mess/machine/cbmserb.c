@@ -19,7 +19,9 @@ CBM_Drive cbm_drive[2];
 
 CBM_Serial cbm_serial;
 
-/* must be called before other functions */
+/**
+ * Must be called before other functions
+ */
 static void cbm_drive_open (void)
 {
 	int i;
@@ -122,7 +124,9 @@ static void device_exit_cbm_drive(mess_image *image)
 
 
 
-/* open an d64 image */
+/**
+ * Open an d64 image
+ */
 static int device_load_cbm_drive(mess_image *image, mame_file *file)
 {
 	int size;
@@ -263,7 +267,9 @@ static void vc1541_atn_write (CBM_Drive * vc1541, int level)
 }
 
 
-/* bus handling */
+/**
+ * Bus handling
+ */
 void cbm_serial_reset_write (int level)
 {
 	int i;
@@ -358,7 +364,9 @@ void cbm_serial_atn_write (int level)
 		vc1541_atn_write (cbm_serial.drives[i], cbm_serial.atn[0]);
 }
 
-/* delivers status for displaying */
+/**
+ * Delivers status for displaying
+ */
 static void cbm_drive_status (CBM_Drive * c1551, char *text, int size)
 {
 	text[0] = 0;
@@ -414,19 +422,19 @@ void cbmfloppy_device_getinfo(const device_class *devclass, UINT32 state, union 
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_FLOPPY; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 0; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_cbm_drive; break;
 		case DEVINFO_PTR_EXIT:							info->exit = device_exit_cbm_drive; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_cbm_drive; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "d64"); break;
 	}
 }

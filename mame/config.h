@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles
-/***************************************************************************
-
-    config.h
-
-    Wrappers for handling MAME configuration files
-
-***************************************************************************/
+/*
+ * Wrappers for handling MAME configuration files
+ */
 
 #ifndef __CONFIG_H__
 #define __CONFIG_H__
@@ -17,12 +13,6 @@
 
 
 
-/*************************************
- *
- *  Constants
- *
- *************************************/
-
 #define CONFIG_TYPE_INIT			0		/* opportunity to initialize things first */
 #define CONFIG_TYPE_CONTROLLER		1		/* loading from controller file */
 #define CONFIG_TYPE_DEFAULT			2		/* loading from default.cfg */
@@ -31,21 +21,9 @@
 
 
 
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
-
 typedef void (*config_callback)(int config_type, xml_data_node *parentnode);
 
 
-
-/*************************************
- *
- *  Function prototypes
- *
- *************************************/
 
 void config_init(void);
 void config_register(const char *nodename, config_callback load, config_callback save);

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Michael Zapf
 /*
-  tms9900.h
-
-  C Header file for TMS9900 core
-*/
+ * C Header file for TMS9900 core
+ */
 
 #ifndef TMS9900_H
 #define TMS9900_H
@@ -49,9 +47,7 @@ enum {
 
 extern void ti990_10_get_info(UINT32 state, union cpuinfo *info);
 
-/*
-    structure with the parameters ti990_10_reset wants.
-*/
+/* structure with the parameters ti990_10_reset wants. */
 typedef struct ti990_10reset_param
 {
 	void (*idle_callback)(int state);
@@ -78,9 +74,7 @@ extern WRITE8_HANDLER(ti990_10_eir_cru_w);
 
 extern void tms9900_get_info(UINT32 state, union cpuinfo *info);
 
-/*
-    structure with optional parameters for tms9900_reset.
-*/
+/* structure with optional parameters for tms9900_reset. */
 typedef struct tms9900reset_param
 {
 	void (*idle_callback)(int state);
@@ -92,9 +86,7 @@ typedef struct tms9900reset_param
 
 extern void tms9940_get_info(UINT32 state, union cpuinfo *info);
 
-/*
-    structure with optional parameters for tms9940_reset.
-*/
+/* structure with optional parameters for tms9940_reset. */
 typedef struct tms9940reset_param
 {
 	void (*idle_callback)(int state);
@@ -106,9 +98,7 @@ typedef struct tms9940reset_param
 
 extern void tms9980a_get_info(UINT32 state, union cpuinfo *info);
 
-/*
-    structure with optional parameters for tms9980a_reset.
-*/
+/* structure with optional parameters for tms9980a_reset. */
 typedef struct tms9980areset_param
 {
 	void (*idle_callback)(int state);
@@ -120,9 +110,7 @@ typedef struct tms9980areset_param
 
 extern void tms9985_get_info(UINT32 state, union cpuinfo *info);
 
-/*
-    structure with optional parameters for tms9985_reset.
-*/
+/* structure with optional parameters for tms9985_reset. */
 typedef struct tms9985reset_param
 {
 	void (*idle_callback)(int state);
@@ -134,9 +122,7 @@ typedef struct tms9985reset_param
 
 extern void tms9989_get_info(UINT32 state, union cpuinfo *info);
 
-/*
-    structure with optional parameters for tms9989_reset.
-*/
+/* structure with optional parameters for tms9989_reset. */
 typedef struct tms9989reset_param
 {
 	void (*idle_callback)(int state);
@@ -148,20 +134,22 @@ typedef struct tms9989reset_param
 
 extern void tms9995_get_info(UINT32 state, union cpuinfo *info);
 
-/*
-  structure with the parameters tms9995_reset wants.
-*/
+/* structure with the parameters tms9995_reset wants. */
 typedef struct tms9995reset_param
 {
-	/* auto_wait_state : a non-zero value makes tms9995 generate a wait state automatically on each
-       memory access */
+	/*
+	 * auto_wait_state : a non-zero value makes tms9995 generate a wait state automatically on each
+	 * memory access
+	 */
 	int auto_wait_state;
 
 	void (*idle_callback)(int state);
 
-	/* on the tms9995-mp9537, internal RAM and decrementer register are
-        disabled.  This chip is used by the ti99/8 so that internal RAM does
-        not prevent the mapper from working correctly. */
+	/*
+	 * on the tms9995-mp9537, internal RAM and decrementer register are
+	 *  disabled.  This chip is used by the ti99/8 so that internal RAM does
+	 *  not prevent the mapper from working correctly.
+	 */
 	int is_mp9537;
 } tms9995reset_param;
 
@@ -178,9 +166,7 @@ extern WRITE8_HANDLER(tms9995_internal2_w);
 
 extern void tms99000_get_info(UINT32 state, union cpuinfo *info);
 
-/*
-    structure with optional parameters for tms99000_reset.
-*/
+/* structure with optional parameters for tms99000_reset. */
 typedef struct tms99000reset_param
 {
 	void (*idle_callback)(int state);
@@ -192,9 +178,7 @@ typedef struct tms99000reset_param
 
 extern void tms99105a_get_info(UINT32 state, union cpuinfo *info);
 
-/*
-    structure with optional parameters for tms99105a_reset.
-*/
+/* structure with optional parameters for tms99105a_reset. */
 typedef struct tms99105areset_param
 {
 	void (*idle_callback)(int state);
@@ -206,9 +190,7 @@ typedef struct tms99105areset_param
 
 extern void tms99110a_get_info(UINT32 state, union cpuinfo *info);
 
-/*
-    structure with optional parameters for tms99110a_reset.
-*/
+/* structure with optional parameters for tms99110a_reset. */
 typedef struct tms99110areset_param
 {
 	void (*idle_callback)(int state);

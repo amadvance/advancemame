@@ -8,12 +8,6 @@ static int layer_colorbase[3],sprite_colorbase,bg_colorbase;
 static int layerpri[3];
 
 
-/***************************************************************************
-
-  Callbacks for the K052109
-
-***************************************************************************/
-
 static void xmen_tile_callback(int layer,int bank,int *code,int *color)
 {
 	/* (color & 0x02) is flip y handled internally by the 052109 */
@@ -22,12 +16,6 @@ static void xmen_tile_callback(int layer,int bank,int *code,int *color)
 	else
 		*color = layer_colorbase[layer] + ((*color & 0x7c) >> 2);
 }
-
-/***************************************************************************
-
-  Callbacks for the K053247
-
-***************************************************************************/
 
 static void xmen_sprite_callback(int *code,int *color,int *priority_mask)
 {
@@ -42,12 +30,9 @@ static void xmen_sprite_callback(int *code,int *color,int *priority_mask)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( xmen )
 {
 	K053251_vh_start();
@@ -78,13 +63,9 @@ VIDEO_START( xmen6p )
 }
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
-/* useful function to sort the three tile layers by priority order */
+/**
+ * Useful function to sort the three tile layers by priority order
+ */
 static void sortlayers(int *layer,int *pri)
 {
 #define SWAP(a,b) \
@@ -147,9 +128,10 @@ extern WRITE8_HANDLER( K052109_w );
 VIDEO_UPDATE( xmen6p )
 {
 	int x,y;
- /* update every other frame ...help prevent screens lagging (although it still does..)..
-     but maybe the hw has its own buffering hence the extra ram */
-//  if (xmen_current_frame&0x8000) /* actually don't bother */
+ /*
+  * update every other frame ...help prevent screens lagging (although it still does..)..
+  *  but maybe the hw has its own buffering hence the extra ram
+  */
 	{
 
 		for(y=0;y<32*8;y++)
@@ -170,7 +152,9 @@ VIDEO_UPDATE( xmen6p )
 	}
 }
 
-/* my lefts and rights are mixed up in several places.. */
+/**
+ * My lefts and rights are mixed up in several places..
+ */
 VIDEO_EOF( xmen6p )
 {
 	int layer[3];
@@ -190,14 +174,15 @@ VIDEO_EOF( xmen6p )
 
 			/* copy the desired spritelist to the chip */
 		memcpy(K053247_ram,xmen6p_spriteramright,0x1000);
-		/* we write the entire content of the tileram to the chip to ensure
-           everything gets marked as dirty and the desired tilemap is rendered
-
-           this is not very efficient!
-           */
+		/*
+		 * we write the entire content of the tileram to the chip to ensure
+		 * everything gets marked as dirty and the desired tilemap is rendered
+		 *
+		 * this is not very efficient!
+		 */
 		for (offset=0;offset<(0xc000/2);offset++)
 		{
-//          K052109_lsb_w
+/* K052109_lsb_w */
 			K052109_w(offset,xmen6p_tilemapright[offset]&0x00ff);
 		}
 
@@ -209,14 +194,15 @@ VIDEO_EOF( xmen6p )
 		/* copy the desired spritelist to the chip */
 		memcpy(K053247_ram,xmen6p_spriteramleft,0x1000);
 
-		/* we write the entire content of the tileram to the chip to ensure
-           everything gets marked as dirty and the desired tilemap is rendered
-
-           this is not very efficient!
-           */
+		/*
+		 * we write the entire content of the tileram to the chip to ensure
+		 * everything gets marked as dirty and the desired tilemap is rendered
+		 *
+		 * this is not very efficient!
+		 */
 		for (offset=0;offset<(0xc000/2);offset++)
 		{
-//          K052109_lsb_w
+/* K052109_lsb_w */
 			K052109_w(offset,xmen6p_tilemapleft[offset]&0x00ff);
 		}
 

@@ -1,35 +1,34 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina,Pierpaolo Prazzoli
-/********************************************************************
- Eolith 32 bits hardware: Gradation 2D system
-
- driver by Tomasz Slanina    analog [at] op.pl
- and       Pierpaolo Prazzoli
-
- Main CPU:
-  Hyperstone E1-32N @ 45MHz
-
-  Sound CPU:
-   80c301/AT89c52
-
-  Sound:
-   General MIDI Chipset QDSP 1000 MIDI Player (80c32 CPU)
-   MIDI 16th Channel(32 Poly) using as Effect EPROM : 512Kbytes
-   MIDI Background Music EPROM : 512Kbyte
-     TDA1519A(Philips)Stereo Power AMP
-
-  Video:
-   16 bit True Color/Dot
-   Resolution - 320x340 or 512x384
-
-  Memory:
-    256KByte x2 VRAM
-    512Kbyte/1Mega main RAM
-
- TODO:
- - sound filters, modulation and envelope accuracy
-
- *********************************************************************/
+/*
+ * Eolith 32 bits hardware: Gradation 2D system
+ *
+ * driver by Tomasz Slanina    analog [at] op.pl
+ * and       Pierpaolo Prazzoli
+ *
+ * Main CPU:
+ *  Hyperstone E1-32N @ 45MHz
+ *
+ *  Sound CPU:
+ *   80c301/AT89c52
+ *
+ *  Sound:
+ *   General MIDI Chipset QDSP 1000 MIDI Player (80c32 CPU)
+ *   MIDI 16th Channel(32 Poly) using as Effect EPROM : 512Kbytes
+ *   MIDI Background Music EPROM : 512Kbyte
+ *     TDA1519A(Philips)Stereo Power AMP
+ *
+ *  Video:
+ *   16 bit True Color/Dot
+ *   Resolution - 320x340 or 512x384
+ *
+ *  Memory:
+ *    256KByte x2 VRAM
+ *    512Kbyte/1Mega main RAM
+ *
+ * TODO:
+ * - sound filters, modulation and envelope accuracy
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -41,16 +40,16 @@
 static int coin_counter_bit = 0;
 static UINT32 speedup_pc;
 
-// It's configured for 512 bytes
+/* It's configured for 512 bytes */
 static struct EEPROM_interface eeprom_interface_93C66 =
 {
-	9,				// address bits 9
-	8,				// data bits    8
-	"*110",			// read         110 aaaaaaaaa
-	"*101",			// write        101 aaaaaaaaa dddddddd
-	"*111",			// erase        111 aaaaaaaaa
-	"*10000xxxxxx",	// lock         100 00xxxxxxx
-	"*10011xxxxxx"	// unlock       100 11xxxxxxx
+	9,				/* address bits 9 */
+	8,				/* data bits    8 */
+	"*110",			/* read         110 aaaaaaaaa */
+	"*101",			/* write        101 aaaaaaaaa dddddddd */
+	"*111",			/* erase        111 aaaaaaaaa */
+	"*10000xxxxxx",	/* lock         100 00xxxxxxx */
+	"*10011xxxxxx"	/* unlock       100 11xxxxxxx */
 };
 
 
@@ -113,17 +112,17 @@ static WRITE32_HANDLER( systemcontrol_w )
 	EEPROM_set_cs_line((data & 0x02) ? CLEAR_LINE : ASSERT_LINE);
 	EEPROM_set_clock_line((data & 0x04) ? ASSERT_LINE : CLEAR_LINE);
 
-	// bit 0x100 and 0x040 ?
+	/* bit 0x100 and 0x040 ? */
 }
 
 static ADDRESS_MAP_START( eolith_map, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x00000000, 0x001fffff) AM_RAM // fort2b wants ram here
+	AM_RANGE(0x00000000, 0x001fffff) AM_RAM /* fort2b wants ram here */
 	AM_RANGE(0x40000000, 0x401fffff) AM_RAM
 	AM_RANGE(0x90000000, 0x9003ffff) AM_READWRITE(eolith_vram_r, eolith_vram_w)
 	AM_RANGE(0xfc000000, 0xfc000003) AM_READ(eeprom_r)
 	AM_RANGE(0xfc400000, 0xfc400003) AM_WRITE(systemcontrol_w)
 	AM_RANGE(0xfc800000, 0xfc800003) AM_WRITE(eolith_sound_w)
-	AM_RANGE(0xfcc00000, 0xfcc0005b) AM_WRITENOP // crt registers ?
+	AM_RANGE(0xfcc00000, 0xfcc0005b) AM_WRITENOP /* crt registers ? */
 	AM_RANGE(0xfca00000, 0xfca00003) AM_READ(input_port_1_dword_r)
 	AM_RANGE(0xfd000000, 0xfeffffff) AM_ROM AM_REGION(REGION_USER1, 0)
 	AM_RANGE(0xfff80000, 0xffffffff) AM_ROM AM_REGION(REGION_CPU1, 0)
@@ -134,7 +133,7 @@ static INPUT_PORTS_START( common )
 	PORT_BIT( 0x00000001, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x00000002, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x00000004, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x00000008, IP_ACTIVE_LOW, IPT_SPECIAL ) // eeprom bit
+	PORT_BIT( 0x00000008, IP_ACTIVE_LOW, IPT_SPECIAL ) /* eeprom bit */
 	PORT_BIT( 0x00000010, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x00000020, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x00000040, IP_ACTIVE_LOW, IPT_VBLANK )

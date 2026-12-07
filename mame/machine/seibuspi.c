@@ -1,25 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, hap, Nicola Salmoria
-/***************************************************************************
-
-  Seibu SPI hardware: the graphics decryption
-
-  Backported from current MAME src/mame/seibu/seibuspi_m.cpp,
-  seibuspi_v.cpp and seibu_helper.cpp (Ville Linde, hap, Nicola Salmoria):
-  the tiles (all games), the SEI252 sprites (Senkyu, Viper Phase 1,
-  Raiden Fighters), the RISE10 sprites (Raiden Fighters 2) and the RISE11
-  sprites (Raiden Fighters Jet).
-
-***************************************************************************/
+/*
+ * Seibu SPI hardware: the graphics decryption
+ *
+ * Backported from current MAME src/mame/seibu/seibuspi_m.cpp,
+ * seibuspi_v.cpp and seibu_helper.cpp (Ville Linde, hap, Nicola Salmoria):
+ * the tiles (all games), the SEI252 sprites (Senkyu, Viper Phase 1,
+ * Raiden Fighters), the RISE10 sprites (Raiden Fighters 2) and the RISE11
+ * sprites (Raiden Fighters Jet).
+ */
 
 /*
-    Differences from MAME:
-
-    The C backport of mame2003-plus (14e3abc89f): the tile, SEI252, RISE10
-    and RISE11 decryptions of MAME on the ROM regions, in place, at driver
-    init; the partial carry sums add all the bits at once instead of the
-    bit by bit loop of MAME, with the same result.
-*/
+ * Differences from MAME:
+ *
+ * The C backport of mame2003-plus (14e3abc89f): the tile, SEI252, RISE10
+ * and RISE11 decryptions of MAME on the ROM regions, in place, at driver
+ * init; the partial carry sums add all the bits at once instead of the
+ * bit by bit loop of MAME, with the same result.
+ */
 
 #include <string.h>
 #include "driver.h"
@@ -32,7 +30,9 @@
 /* add two numbers generating carry from one bit to the next only if */
 /* the corresponding bit in carry_mask is 1; the carry out of the top bit */
 /* is xored into bit 0. The bit by bit loop of MAME, all the bits at once: */
-/* the carries are propagated until they settle */
+/**
+ * The carries are propagated until they settle
+ */
 static UINT32 seibu_partial_carry_sum(UINT32 add1, UINT32 add2, UINT32 carry_mask, int bits)
 {
 	UINT32 m = (bits == 32) ? 0xffffffff : ((1u << bits) - 1);
@@ -53,29 +53,25 @@ static UINT32 seibu_partial_carry_sum(UINT32 add1, UINT32 add2, UINT32 carry_mas
 }
 
 
-/**************************************************************************
-
-Tile encryption
----------------
-
-The tile graphics encryption uses the same algorithm in all games. This is
-similar to, but simpler than, that used by the SEI252, RISE10 and RISE11
-custom chips.
-
-- Take 24 bits of gfx data (used to decrypt 4 pixels at 6 bpp) and perform
-  a bit permutation on them (the permutation is the same in all games).
-- Take the low 12 bits of the tile code and add a 24-bit number (KEY1) to it.
-- Add the two 24-bit numbers resulting from the above steps, but with a
-  catch: while performing the sum, some bits generate carry as usual, other
-  bits don't, depending on a 24-bit key (KEY2). Note that the carry generated
-  by bit 23 (if enabled) wraps around to bit 0.
-- XOR the result with a 24-bit number (KEY3).
-
-The decryption is actually programmable; the games write the key to the
-custom CRTC on startup!! (writes to 000414)
-
-**************************************************************************/
-
+/**
+ * Tile encryption
+ *
+ * The tile graphics encryption uses the same algorithm in all games. This is
+ * similar to, but simpler than, that used by the SEI252, RISE10 and RISE11
+ * custom chips.
+ *
+ * - Take 24 bits of gfx data (used to decrypt 4 pixels at 6 bpp) and perform
+ *   a bit permutation on them (the permutation is the same in all games).
+ * - Take the low 12 bits of the tile code and add a 24-bit number (KEY1) to it.
+ * - Add the two 24-bit numbers resulting from the above steps, but with a
+ *   catch: while performing the sum, some bits generate carry as usual, other
+ *   bits don't, depending on a 24-bit key (KEY2). Note that the carry generated
+ *   by bit 23 (if enabled) wraps around to bit 0.
+ * - XOR the result with a 24-bit number (KEY3).
+ *
+ * The decryption is actually programmable; the games write the key to the
+ * custom CRTC on startup!! (writes to 000414)
+ */
 static UINT32 decrypt_tile(UINT32 val, int tileno, UINT32 key1, UINT32 key2, UINT32 key3)
 {
 	val = BITSWAP24(val, 18,19,9,5, 10,17,16,20, 21,22,6,11, 15,14,4,23, 0,1,7,8, 13,12,3,2);
@@ -118,7 +114,9 @@ static void decrypt_bg(UINT8 *rom, int size, UINT32 key1, UINT32 key2, UINT32 ke
 	}
 }
 
-/* the keys the games write to the CRTC: Senkyu, Viper Phase 1, Raiden Fighters */
+/**
+ * The keys the games write to the CRTC: Senkyu, Viper Phase 1, Raiden Fighters
+ */
 void seibuspi_text_decrypt(UINT8 *rom)
 {
 	decrypt_text(rom, 0x5a3845, 0x77cf5b, 0x1378df);
@@ -129,7 +127,9 @@ void seibuspi_bg_decrypt(UINT8 *rom, int size)
 	decrypt_bg(rom, size, 0x5a3845, 0x77cf5b, 0x1378df);
 }
 
-/* Raiden Fighters 2 */
+/**
+ * Raiden Fighters 2
+ */
 void seibuspi_rdft2_text_decrypt(UINT8 *rom)
 {
 	decrypt_text(rom, 0x823146, 0x4de2f8, 0x157adc);
@@ -140,7 +140,9 @@ void seibuspi_rdft2_bg_decrypt(UINT8 *rom, int size)
 	decrypt_bg(rom, size, 0x823146, 0x4de2f8, 0x157adc);
 }
 
-/* Raiden Fighters Jet */
+/**
+ * Raiden Fighters Jet
+ */
 void seibuspi_rfjet_text_decrypt(UINT8 *rom)
 {
 	decrypt_text(rom, 0xaea754, 0xfe8530, 0xccb666);
@@ -153,13 +155,13 @@ void seibuspi_rfjet_bg_decrypt(UINT8 *rom, int size)
 
 
 /*
-SEI252 sprites: this is the main key as written by the game.
-There are 256 values; the one to use is key_table[(address >> 8) & 0xff].
-
-Bits 0-3 select the permutation on 16 bits of the source data.
-Bits 4-14 are added to the source data, with partial carry.
-Bit 15 is still unknown.
-*/
+ * SEI252 sprites: this is the main key as written by the game.
+ * There are 256 values; the one to use is key_table[(address >> 8) & 0xff].
+ *
+ * Bits 0-3 select the permutation on 16 bits of the source data.
+ * Bits 4-14 are added to the source data, with partial carry.
+ * Bit 15 is still unknown.
+ */
 static const UINT16 key_table[256]=
 {
 	0x3ad7,0x54b1,0x2d41,0x8ca0,0xa69b,0x9018,0x9db9,0x6559,
@@ -392,7 +394,9 @@ static void sprite_reorder(UINT8 *buffer)
 	memcpy(buffer, temp, 64);
 }
 
-/* RISE10: Raiden Fighters 2 */
+/**
+ * RISE10: Raiden Fighters 2
+ */
 void seibuspi_rise10_sprite_decrypt(UINT8 *rom, int size)
 {
 	int i;
@@ -426,7 +430,9 @@ void seibuspi_rise10_sprite_decrypt(UINT8 *rom, int size)
 	}
 }
 
-/* RISE11 */
+/**
+ * RISE11
+ */
 static void seibuspi_rise11_sprite_decrypt(UINT8 *rom, int size,
 	UINT32 k1, UINT32 k2, UINT32 k3, UINT32 k4, UINT32 k5, int feversoc_kludge)
 {
@@ -511,7 +517,9 @@ static void seibuspi_rise11_sprite_decrypt(UINT8 *rom, int size,
 	}
 }
 
-/* Raiden Fighters Jet */
+/**
+ * Raiden Fighters Jet
+ */
 void seibuspi_rise11_sprite_decrypt_rfjet(UINT8 *rom, int size)
 {
 	seibuspi_rise11_sprite_decrypt(rom, size, 0xabcb64, 0x55aadd, 0xab6a4c, 0xd6375b, 0x8bf23b, 0);

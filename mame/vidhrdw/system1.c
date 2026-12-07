@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Jarek Parchanski, Nicola Salmoria, Mirko Buffoni
-/*************************************************************************
-
-  System1 / System 2.   By Jarek Parchanski & Mirko Buffoni.
-
-  Many thanks to Roberto Ventura, for precious information about
-  System 1 hardware.
-
-*************************************************************************/
+/*
+ * System1 / System 2.   By Jarek Parchanski & Mirko Buffoni.
+ *
+ * Many thanks to Roberto Ventura, for precious information about
+ * System 1 hardware.
+ */
 
 #include "system1.h"
 
@@ -28,7 +26,7 @@ static UINT8 *bg_dirtybuffer;
 static int scrollx_row[32];
 static mame_bitmap *tmp_bitmap;
 
-//static int system1_pixel_mode = 0
+/* static int system1_pixel_mode = 0 */
 static UINT8 system1_background_memory,system1_video_mode=0;
 
 static const unsigned char *system1_color_prom;
@@ -39,28 +37,26 @@ static UINT8 wbml_videoram_bank=0,wbml_videoram_bank_latch=0;
 static int blockgal_kludgeoffset;
 static int system1_sprite_xoffset = 0;
 
-/***************************************************************************
-
-  There are two kind of color handling: in the System 1 games, values in the
-  palette RAM are directly mapped to colors with the usual BBGGGRRR format;
-  in the System 2 ones (Choplifter, WBML, etc.), the value in the palette RAM
-  is a lookup offset for three palette PROMs in RRRRGGGGBBBB format.
-
-  It's hard to tell for sure because they use resistor packs, but here's
-  what I think the values are from measurment with a volt meter:
-
-  Blue: .250K ohms
-  Blue: .495K ohms
-  Green:.250K ohms
-  Green:.495K ohms
-  Green:.995K ohms
-  Red:  .495K ohms
-  Red:  .250K ohms
-  Red:  .995K ohms
-
-  accurate to +/- .003K ohms.
-
-***************************************************************************/
+/**
+ * There are two kind of color handling: in the System 1 games, values in the
+ * palette RAM are directly mapped to colors with the usual BBGGGRRR format;
+ * in the System 2 ones (Choplifter, WBML, etc.), the value in the palette RAM
+ * is a lookup offset for three palette PROMs in RRRRGGGGBBBB format.
+ *
+ * It's hard to tell for sure because they use resistor packs, but here's
+ * what I think the values are from measurment with a volt meter:
+ *
+ * Blue: .250K ohms
+ * Blue: .495K ohms
+ * Green:.250K ohms
+ * Green:.495K ohms
+ * Green:.995K ohms
+ * Red:  .495K ohms
+ * Red:  .250K ohms
+ * Red:  .995K ohms
+ *
+ * accurate to +/- .003K ohms.
+ */
 PALETTE_INIT( system1 )
 {
 	system1_color_prom = color_prom;
@@ -434,9 +430,10 @@ static void system1_draw_bg(mame_bitmap *bitmap,int priority)
 	{
 		/* optimized far background */
 
-		/* for every character in the background video RAM, check if it has
-         * been modified since last time and update it accordingly.
-         */
+		/*
+		 * for every character in the background video RAM, check if it has
+		 * been modified since last time and update it accordingly.
+		 */
 
 		for (offs = 0;offs < system1_backgroundram_size;offs += 2)
 		{
@@ -575,9 +572,10 @@ static void chplft_draw_bg(mame_bitmap *bitmap, int priority)
 	{
 		/* optimized far background */
 
-		/* for every character in the background video RAM, check if it has
-         * been modified since last time and update it accordingly.
-         */
+		/*
+		 * for every character in the background video RAM, check if it has
+		 * been modified since last time and update it accordingly.
+		 */
 
 		for (offs = 0;offs < system1_backgroundram_size;offs += 2)
 		{
@@ -691,7 +689,7 @@ VIDEO_UPDATE( choplifter )
 
 
 #ifdef MAME_DEBUG
-	if (code_pressed(KEYCODE_SPACE))		// goto next level
+	if (code_pressed(KEYCODE_SPACE))		/* goto next level */
 	{
 		memory_region(REGION_CPU1)[0xC085]=33;
 	}
@@ -820,7 +818,9 @@ VIDEO_UPDATE( wbml )
 		fillbitmap(bitmap,Machine->pens[0],&Machine->visible_area);
 }
 
-/* same as wbml but with rows scroll */
+/**
+ * Same as wbml but with rows scroll
+ */
 static void ufosensi_draw_bg(mame_bitmap *bitmap, int trasp)
 {
 	int page;

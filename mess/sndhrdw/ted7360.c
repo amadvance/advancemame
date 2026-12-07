@@ -1,12 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Curt Coder
-/***************************************************************************
-
-  MOS ted 7360 (and sound interface)
-  PeT mess@utanet.at
-
-  main part in vidhrdw
-***************************************************************************/
+/*
+ * MOS ted 7360 (and sound interface)
+ * PeT mess@utanet.at
+ *
+ * main part in vidhrdw
+ */
 
 #include <math.h>
 
@@ -93,9 +92,6 @@ void ted7360_soundport_w (int offset, int data)
 
 
 
-/************************************/
-/* Sound handler update             */
-/************************************/
 static void ted7360_update (void *param,stream_sample_t **inputs, stream_sample_t **_buffer,int length)
 {
 	int i, v, a;
@@ -107,7 +103,7 @@ static void ted7360_update (void *param,stream_sample_t **inputs, stream_sample_
 		if (TONE1_ON)
 		{
 			if (tone1pos<=tone1samples/2 || !TONE_ON) {
-			v += 0x2ff; // depends on the volume between sound and noise
+			v += 0x2ff; /* depends on the volume between sound and noise */
 			}
 			tone1pos++;
 			if (tone1pos>tone1samples) tone1pos=0;
@@ -141,17 +137,16 @@ static void ted7360_update (void *param,stream_sample_t **inputs, stream_sample_
 	}
 }
 
-/************************************/
-/* Sound handler start              */
-/************************************/
 void *ted7360_custom_start (int clock, const struct CustomSound_interface *config)
 {
 	int i;
 
 	channel = stream_create(0, 1, options.samplerate, 0, ted7360_update);
 
-	/* buffer for fastest played sample for 5 second
-	 * so we have enough data for min 5 second */
+	/*
+	 * buffer for fastest played sample for 5 second
+	 * so we have enough data for min 5 second
+	 */
 	noisesize = NOISE_FREQUENCY_MAX * NOISE_BUFFER_SIZE_SEC;
 	noise = (UINT8*) auto_malloc (noisesize * sizeof (noise[0]));
 

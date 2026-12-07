@@ -1,21 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles
-/***************************************************************************
-
-    mamecore.c
-
-    Simple core functions that are defined in mamecore.h and which may
-    need to be accessed by other MAME-related tools.
-
-****************************************************************************/
+/*
+ * Simple core functions that are defined in mamecore.h and which may
+ * need to be accessed by other MAME-related tools.
+ */
 
 #include "mamecore.h"
 #include <ctype.h>
 
-/*-------------------------------------------------
-    mame_stricmp - case-insensitive string compare
--------------------------------------------------*/
-
+/**
+ * Case-insensitive string compare
+ */
 int mame_stricmp(const char *s1, const char *s2)
 {
 	for (;;)
@@ -28,10 +23,9 @@ int mame_stricmp(const char *s1, const char *s2)
 }
 
 
-/*-------------------------------------------------
-    mame_strnicmp - case-insensitive string compare
--------------------------------------------------*/
-
+/**
+ * Case-insensitive string compare
+ */
 int mame_strnicmp(const char *s1, const char *s2, size_t n)
 {
 	size_t i;
@@ -47,10 +41,9 @@ int mame_strnicmp(const char *s1, const char *s2, size_t n)
 }
 
 
-/*-------------------------------------------------
-    mame_strdup - string duplication via malloc
--------------------------------------------------*/
-
+/**
+ * String duplication via malloc
+ */
 char *mame_strdup(const char *str)
 {
 	char *cpy = NULL;

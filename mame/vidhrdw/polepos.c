@@ -7,7 +7,8 @@ UINT16 *polepos_road16_memory;
 UINT16 *polepos_sprite16_memory;
 UINT16 *polepos_alpha16_memory;
 
-/* modified vertical position built from three nibbles (12 bit)
+/*
+ * modified vertical position built from three nibbles (12 bit)
  * of ROMs 136014-142, 136014-143, 136014-144
  * The value RVP (road vertical position, lower 12 bits) is added
  * to this value and the upper 10 bits of the result are used to
@@ -22,44 +23,41 @@ static int polepos_chacl;
 
 int polepos_gear_bit;
 
-/***************************************************************************
-
-  Convert the color PROMs.
-
-  Pole Position has three 256x4 palette PROMs (one per gun)
-  and a lot ;-) of 256x4 lookup table PROMs.
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
-        -- 470 ohm resistor  -- RED/GREEN/BLUE
-        -- 1  kohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs.
+ *
+ * Pole Position has three 256x4 palette PROMs (one per gun)
+ * and a lot ;-) of 256x4 lookup table PROMs.
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( polepos )
 {
 	int i, j;
 
-	/*******************************************************
-     * Color PROMs
-     * Sheet 15B: middle, 136014-137,138,139
-     * Inputs: MUX0 ... MUX3, ALPHA/BACK, SPRITE/BACK, 128V, COMPBLANK
-     *
-     * Note that we only decode the lower 128 colors because
-     * the upper 128 are all black and used during the
-     * horizontal and vertical blanking periods.
-     * The purpose of the 128V input is to use a different palette for the
-     * background and for the road; it is irrelevant for alpha and
-     * sprites because their palette is the same in both halves.
-     * Anyway, we emulate that to a certain extent, using different
-     * colortables for the two halves of the screen. We don't support the
-     * palette change in the middle of a sprite, however.
-     * Also, note that priority encoding is done is such a way that alpha
-     * will use palette bank 2 or 3 depending on whether there is a sprite
-     * below the pixel or not. That would be tricky to emulate, and it's
-     * not needed because of course the two banks are the same.
-     *******************************************************/
+	/*
+	 * Color PROMs
+	 * Sheet 15B: middle, 136014-137,138,139
+	 * Inputs: MUX0 ... MUX3, ALPHA/BACK, SPRITE/BACK, 128V, COMPBLANK
+	 *
+	 * Note that we only decode the lower 128 colors because
+	 * the upper 128 are all black and used during the
+	 * horizontal and vertical blanking periods.
+	 * The purpose of the 128V input is to use a different palette for the
+	 * background and for the road; it is irrelevant for alpha and
+	 * sprites because their palette is the same in both halves.
+	 * Anyway, we emulate that to a certain extent, using different
+	 * colortables for the two halves of the screen. We don't support the
+	 * palette change in the middle of a sprite, however.
+	 * Also, note that priority encoding is done is such a way that alpha
+	 * will use palette bank 2 or 3 depending on whether there is a sprite
+	 * below the pixel or not. That would be tricky to emulate, and it's
+	 * not needed because of course the two banks are the same.
+	 */
 	for (i = 0; i < 128; i++)
 	{
 		int bit0,bit1,bit2,bit3,r,g,b;
@@ -88,11 +86,11 @@ PALETTE_INIT( polepos )
 		palette_set_color(i,r,g,b);
 	}
 
-	/*******************************************************
-     * Alpha colors (colors 0x000-0x1ff)
-     * Sheet 15B: top left, 136014-140
-     * Inputs: SHFT0, SHFT1 and CHA8* ... CHA13*
-     *******************************************************/
+	/*
+	 * Alpha colors (colors 0x000-0x1ff)
+	 * Sheet 15B: top left, 136014-140
+	 * Inputs: SHFT0, SHFT1 and CHA8* ... CHA13*
+	 */
 	for (i = 0; i < 64*4; i++)
 	{
 		int color = color_prom[0x300 + i];
@@ -100,23 +98,23 @@ PALETTE_INIT( polepos )
 		colortable[0x0100 + i] = (color != 15) ? (0x060 + color) : 0x2f;
 	}
 
-	/*******************************************************
-     * Background colors (colors 0x200-0x2ff)
-     * Sheet 13A: left, 136014-141
-     * Inputs: SHFT2, SHFT3 and CHA8 ... CHA13
-     * The background is only in the top half of the screen
-     *******************************************************/
+	/*
+	 * Background colors (colors 0x200-0x2ff)
+	 * Sheet 13A: left, 136014-141
+	 * Inputs: SHFT2, SHFT3 and CHA8 ... CHA13
+	 * The background is only in the top half of the screen
+	 */
 	for (i = 0; i < 64*4; i++)
 	{
 		int color = color_prom[0x400 + i];
 		colortable[0x0200 + i] = 0x000 + color;
 	}
 
-	/*******************************************************
-     * Sprite colors (colors 0x300-0xaff)
-     * Sheet 14B: right, 136014-146
-     * Inputs: CUSTOM0 ... CUSTOM3 and DATA0 ... DATA5
-     *******************************************************/
+	/*
+	 * Sprite colors (colors 0x300-0xaff)
+	 * Sheet 14B: right, 136014-146
+	 * Inputs: CUSTOM0 ... CUSTOM3 and DATA0 ... DATA5
+	 */
 	for (i = 0; i < 64*16; i++)
 	{
 		int color = color_prom[0xc00 + i];
@@ -124,12 +122,12 @@ PALETTE_INIT( polepos )
 		colortable[0x0700 + i] = (color != 15) ? (0x050 + color) : 0x1f;
 	}
 
-	/*******************************************************
-     * Road colors (colors 0xb00-0x0eff)
-     * Sheet 13A: bottom left, 136014-145
-     * Inputs: R1 ... R6 and CHA0 ... CHA3
-     * The road is only in the bottom half of the screen
-     *******************************************************/
+	/*
+	 * Road colors (colors 0xb00-0x0eff)
+	 * Sheet 13A: bottom left, 136014-145
+	 * Inputs: R1 ... R6 and CHA0 ... CHA3
+	 * The road is only in the bottom half of the screen
+	 */
 	for (i = 0; i < 64*16; i++)
 	{
 		int color = color_prom[0x800 + i];
@@ -145,12 +143,6 @@ PALETTE_INIT( polepos )
 }
 
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void bg_get_tile_info(int tile_index)
 {
@@ -170,9 +162,11 @@ static void tx_get_tile_info(int tile_index)
 	int code = (word & 0xff) | ((word & 0x4000) >> 6);
 	int color = (word & 0x3f00) >> 8;
 
-	/* I assume the purpose of CHACL is to allow the Z80 to control
-       the display (therefore using only the bottom 8 bits of tilemap RAM)
-       in case the Z8002 is not working. */
+	/*
+	 * I assume the purpose of CHACL is to allow the Z80 to control
+	 * the display (therefore using only the bottom 8 bits of tilemap RAM)
+	 * in case the Z8002 is not working.
+	 */
 	if (polepos_chacl == 0)
 	{
 		code &= 0xff;
@@ -191,12 +185,9 @@ static void tx_get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( polepos )
 {
 	bg_tilemap = tilemap_create(bg_get_tile_info,tilemap_scan_cols,TILEMAP_OPAQUE,8,8,64,16);
@@ -210,12 +201,6 @@ VIDEO_START( polepos )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Sprite memory
-
-***************************************************************************/
 
 READ16_HANDLER( polepos_sprite16_r )
 {
@@ -237,12 +222,6 @@ WRITE8_HANDLER( polepos_sprite_w )
 	polepos_sprite16_memory[offset] = (polepos_sprite16_memory[offset] & 0xff00) | data;
 }
 
-
-/***************************************************************************
-
-  Road memory
-
-***************************************************************************/
 
 READ16_HANDLER( polepos_road16_r )
 {
@@ -269,12 +248,6 @@ WRITE16_HANDLER( polepos_road16_vscroll_w )
 	COMBINE_DATA(&road16_vscroll);
 }
 
-
-/***************************************************************************
-
-  View memory
-
-***************************************************************************/
 
 READ16_HANDLER( polepos_view16_r )
 {
@@ -326,12 +299,6 @@ WRITE8_HANDLER( polepos_chacl_w )
 }
 
 
-/***************************************************************************
-
-  Alpha memory
-
-***************************************************************************/
-
 READ16_HANDLER( polepos_alpha16_r )
 {
 	return polepos_alpha16_memory[offset];
@@ -363,12 +330,6 @@ WRITE8_HANDLER( polepos_alpha_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_road(mame_bitmap *bitmap)
 {
@@ -505,7 +466,7 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 	for (i = 0; i < 64; i++, posmem += 2, sizmem += 2)
 	{
 		int sx = (posmem[1] & 0x3ff) - 0x40 + 4;
-		int sy = 512 - (posmem[0] & 0x1ff) + 1;	// sprites are buffered and delayed by one scanline
+		int sy = 512 - (posmem[0] & 0x1ff) + 1;	/* sprites are buffered and delayed by one scanline */
 		int sizex = (sizmem[1] & 0x3f00) >> 8;
 		int sizey = (sizmem[0] & 0x3f00) >> 8;
 		int code = sizmem[0] & 0x7f;

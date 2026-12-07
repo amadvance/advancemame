@@ -1,24 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Steve Ellenoff
-/*****************************************************************************
+/*
+ *  i8051.h
+ *  Portable MCS-51 Family Emulator
  *
- *   i8051.h
- *   Portable MCS-51 Family Emulator
+ *  Chips in the family:
+ *  8051 Product Line (8031,8051,8751)
+ *  8052 Product Line (8032,8052,8752)
+ *  8054 Product Line (8054)
+ *  8058 Product Line (8058)
  *
- *   Chips in the family:
- *   8051 Product Line (8031,8051,8751)
- *   8052 Product Line (8032,8052,8752)
- *   8054 Product Line (8054)
- *   8058 Product Line (8058)
+ *  Copyright (c) 2003 Steve Ellenoff, all rights reserved.
  *
- *   Copyright (c) 2003 Steve Ellenoff, all rights reserved.
- *
- *  This work is based on:
- *  #1) 'Intel(tm) MC51 Microcontroller Family Users Manual' and
- *  #2) 8051 simulator by Travis Marlatte
- *  #3) Portable UPI-41/8041/8741/8042/8742 emulator V0.1 by Juergen Buchmueller (MAME CORE)
- *
- *****************************************************************************/
+ * This work is based on:
+ * #1) 'Intel(tm) MC51 Microcontroller Family Users Manual' and
+ * #2) 8051 simulator by Travis Marlatte
+ * #3) Portable UPI-41/8041/8741/8042/8742 emulator V0.1 by Juergen Buchmueller (MAME CORE)
+ */
 
 #ifndef _I8051_H
 #define _I8051_H
@@ -56,7 +54,7 @@ enum {
 #define		IE		0xa8
 #define		P3		0xb0
 #define		IP		0xb8
-//8052 Only registers
+/* 8052 Only registers */
 #if (HAS_I8052 || HAS_I8752)
  #define		T2CON	0xc8
  #define		RCAP2L	0xca
@@ -111,9 +109,6 @@ extern void i8051_set_eram_iaddr_callback(READ32_HANDLER((*callback)));
 extern unsigned Dasm8051( char *dst, unsigned pc );
 #endif
 
-/****************************************************************************
- * 8752 Section
- ****************************************************************************/
 #if (HAS_I8752)
 #define i8752_icount							i8051_icount
 
@@ -135,7 +130,7 @@ extern void i8752_set_serial_tx_callback(void (*callback)(int data));
 extern void i8752_set_serial_rx_callback(int (*callback)(void));
 WRITE8_HANDLER( i8752_internal_w );
 READ8_HANDLER( i8752_internal_r );
-#endif	//(HAS_8752)
+#endif	/* (HAS_8752) */
 
 
 void i8051_get_info(UINT32 state, union cpuinfo *info);

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
 /*
-
-Fighting Basketball PCM unsigned 8 bit mono samples
-
-*/
+ * Fighting Basketball PCM unsigned 8 bit mono samples
+ */
 
 #include "driver.h"
 #include "sound/samples.h"

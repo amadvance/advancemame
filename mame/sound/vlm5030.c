@@ -1,85 +1,84 @@
 // license:BSD-3-Clause
 // copyright-holders:Tatsuyuki Satoh
 /*
-    vlm5030.c
-
-    VLM5030 emulator
-
-    Written by Tatsuyuki Satoh
-    Based on TMS5220 simulator (tms5220.c)
-
-  note:
-    memory read cycle(==sampling rate) = 122.9u(440clock)
-    interpolator (LC8109 = 2.5ms)      = 20 * samples(125us)
-    frame time (20ms)                  =  4 * interpolator
-    9bit DAC is composed of 5bit Physical and 3bitPWM.
-
-  todo:
-    Noise Generator circuit without 'rand()' function.
-
------------ command format (Analytical result) ----------
-
-1)end of speech (8bit)
-:00000011:
-
-2)silent some frame (8bit)
-:????SS01:
-
-SS : number of silent frames
-   00 = 2 frame
-   01 = 4 frame
-   10 = 6 frame
-   11 = 8 frame
-
-3)-speech frame (48bit)
-function:   6th  :  5th   :   4th  :   3rd  :   2nd  : 1st    :
-end     :   ---  :  ---   :   ---  :   ---  :   ---  :00000011:
-silent  :   ---  :  ---   :   ---  :   ---  :   ---  :0000SS01:
-speech  :11111122:22233334:44455566:67778889:99AAAEEE:EEPPPPP0:
-
-EEEEE  : energy : volume 0=off,0x1f=max
-PPPPP  : pitch  : 0=noize , 1=fast,0x1f=slow
-111111 : K1     : 48=off
-22222  : K2     : 0=off,1=+min,0x0f=+max,0x10=off,0x11=+max,0x1f=-min
-                : 16 == special function??
-3333   : K3     : 0=off,1=+min,0x07=+max,0x08=-max,0x0f=-min
-4444   : K4     :
-555    : K5     : 0=off,1=+min,0x03=+max,0x04=-max,0x07=-min
-666    : K6     :
-777    : K7     :
-888    : K8     :
-999    : K9     :
-AAA    : K10    :
-
- ---------- chirp table information ----------
-
-DAC PWM cycle == 88system clock , (11clock x 8 pattern) = 40.6KHz
-one chirp     == 5 x PWM cycle == 440systemclock(8,136Hz)
-
-chirp  0   : volume 10- 8 : with filter
-chirp  1   : volume  8- 6 : with filter
-chirp  2   : volume  6- 4 : with filter
-chirp  3   : volume   4   : no filter ??
-chirp  4- 5: volume  4- 2 : with filter
-chirp  6-11: volume  2- 0 : with filter
-chirp 12-..: vokume   0   : silent
-
- ---------- digial output information ----------
- when ME pin = high , some status output to A0..15 pins
-
-  A0..8   : DAC output value (abs)
-  A9      : DAC sign flag , L=minus,H=Plus
-  A10     : energy reload flag (pitch pulse)
-  A11..15 : unknown
-
-  [DAC output value(signed 6bit)] = A9 ? A0..8 : -(A0..8)
-
-*/
+ *     vlm5030.c
+ *
+ *     VLM5030 emulator
+ *
+ *     Written by Tatsuyuki Satoh
+ *     Based on TMS5220 simulator (tms5220.c)
+ *
+ *   note:
+ *     memory read cycle(==sampling rate) = 122.9u(440clock)
+ *     interpolator (LC8109 = 2.5ms)      = 20 * samples(125us)
+ *     frame time (20ms)                  =  4 * interpolator
+ *     9bit DAC is composed of 5bit Physical and 3bitPWM.
+ *
+ *   todo:
+ *     Noise Generator circuit without 'rand()' function.
+ *
+ * ----------- command format (Analytical result) ----------
+ *
+ * 1)end of speech (8bit)
+ * :00000011:
+ *
+ * 2)silent some frame (8bit)
+ * :????SS01:
+ *
+ * SS : number of silent frames
+ *    00 = 2 frame
+ *    01 = 4 frame
+ *    10 = 6 frame
+ *    11 = 8 frame
+ *
+ * 3)-speech frame (48bit)
+ * function:   6th  :  5th   :   4th  :   3rd  :   2nd  : 1st    :
+ * end     :   ---  :  ---   :   ---  :   ---  :   ---  :00000011:
+ * silent  :   ---  :  ---   :   ---  :   ---  :   ---  :0000SS01:
+ * speech  :11111122:22233334:44455566:67778889:99AAAEEE:EEPPPPP0:
+ *
+ * EEEEE  : energy : volume 0=off,0x1f=max
+ * PPPPP  : pitch  : 0=noize , 1=fast,0x1f=slow
+ * 111111 : K1     : 48=off
+ * 22222  : K2     : 0=off,1=+min,0x0f=+max,0x10=off,0x11=+max,0x1f=-min
+ *                 : 16 == special function??
+ * 3333   : K3     : 0=off,1=+min,0x07=+max,0x08=-max,0x0f=-min
+ * 4444   : K4     :
+ * 555    : K5     : 0=off,1=+min,0x03=+max,0x04=-max,0x07=-min
+ * 666    : K6     :
+ * 777    : K7     :
+ * 888    : K8     :
+ * 999    : K9     :
+ * AAA    : K10    :
+ *
+ *  ---------- chirp table information ----------
+ *
+ * DAC PWM cycle == 88system clock , (11clock x 8 pattern) = 40.6KHz
+ * one chirp     == 5 x PWM cycle == 440systemclock(8,136Hz)
+ *
+ * chirp  0   : volume 10- 8 : with filter
+ * chirp  1   : volume  8- 6 : with filter
+ * chirp  2   : volume  6- 4 : with filter
+ * chirp  3   : volume   4   : no filter ??
+ * chirp  4- 5: volume  4- 2 : with filter
+ * chirp  6-11: volume  2- 0 : with filter
+ * chirp 12-..: vokume   0   : silent
+ *
+ *  ---------- digial output information ----------
+ *  when ME pin = high , some status output to A0..15 pins
+ *
+ *   A0..8   : DAC output value (abs)
+ *   A9      : DAC sign flag , L=minus,H=Plus
+ *   A10     : energy reload flag (pitch pulse)
+ *   A11..15 : unknown
+ *
+ *   [DAC output value(signed 6bit)] = A9 ? A0..8 : -(A0..8)
+ */
 #include "sndintrf.h"
 #include "streams.h"
 #include "vlm5030.h"
 
-/* interpolator per frame   */
+/* interpolator per frame */
 #define FR_SIZE 4
 /* samples per interpolator */
 #define IP_SIZE_SLOWER  (240/FR_SIZE)
@@ -149,14 +148,14 @@ enum {
 };
 
 /*
-  speed parameter
-SPC SPB SPA
- 1   0   1  more slow (05h)     : 42ms   (150%) : 60sample
- 1   1   x  slow      (06h,07h) : 34ms   (125%) : 50sample
- x   0   0  normal    (00h,04h) : 25.6ms (100%) : 40samplme
- 0   0   1  fast      (01h)     : 20.2ms  (75%) : 30sample
- 0   1   x  more fast (02h,03h) : 12.2ms  (50%) : 20sample
-*/
+ *   speed parameter
+ * SPC SPB SPA
+ *  1   0   1  more slow (05h)     : 42ms   (150%) : 60sample
+ *  1   1   x  slow      (06h,07h) : 34ms   (125%) : 50sample
+ *  x   0   0  normal    (00h,04h) : 25.6ms (100%) : 40samplme
+ *  0   0   1  fast      (01h)     : 20.2ms  (75%) : 30sample
+ *  0   1   x  more fast (02h,03h) : 12.2ms  (50%) : 20sample
+ */
 static const int VLM5030_speed_table[8] =
 {
  IP_SIZE_NORMAL,
@@ -232,7 +231,9 @@ static int get_bits(struct vlm5030_info *chip, int sbit,int bits)
 	return data;
 }
 
-/* get next frame */
+/**
+ * Get next frame
+ */
 static int parse_frame (struct vlm5030_info *chip)
 {
 	unsigned char cmd;
@@ -285,7 +286,9 @@ static int parse_frame (struct vlm5030_info *chip)
 	return FR_SIZE;
 }
 
-/* decode and buffering data */
+/**
+ * Decode and buffering data
+ */
 static void vlm5030_update_callback(void *param,stream_sample_t **inputs, stream_sample_t **_buffer, int length)
 {
 	struct vlm5030_info *chip = param;
@@ -398,7 +401,7 @@ static void vlm5030_update_callback(void *param,stream_sample_t **inputs, stream
 			/* size */
 			length--;
 		}
-/*      return;*/
+/* return; */
 	}
 	/* stop phase */
 phase_stop:
@@ -435,13 +438,17 @@ phase_stop:
 	}
 }
 
-/* realtime update */
+/**
+ * Realtime update
+ */
 static void VLM5030_update(struct vlm5030_info *chip)
 {
 	stream_update(chip->channel,0);
 }
 
-/* setup parameteroption when RST=H */
+/**
+ * Setup parameteroption when RST=H
+ */
 static void VLM5030_setup_parameter(struct vlm5030_info *chip, UINT8 param)
 {
 	/* latch parameter value */
@@ -507,14 +514,18 @@ static void VLM5030_reset(struct vlm5030_info *chip)
 	VLM5030_setup_parameter(chip, 0x00);
 }
 
-/* set speech rom address */
+/**
+ * Set speech rom address
+ */
 void VLM5030_set_rom(void *speech_rom)
 {
 	struct vlm5030_info *chip = sndti_token(SOUND_VLM5030, 0);
 	chip->rom = (UINT8 *)speech_rom;
 }
 
-/* get BSY pin level */
+/**
+ * Get BSY pin level
+ */
 int VLM5030_BSY(void)
 {
 	struct vlm5030_info *chip = sndti_token(SOUND_VLM5030, 0);
@@ -522,14 +533,18 @@ int VLM5030_BSY(void)
 	return chip->pin_BSY;
 }
 
-/* latch contoll data */
+/**
+ * Latch contoll data
+ */
 WRITE8_HANDLER( VLM5030_data_w )
 {
 	struct vlm5030_info *chip = sndti_token(SOUND_VLM5030, 0);
 	chip->latch_data = (UINT8)data;
 }
 
-/* set RST pin level : reset / set table address A8-A15 */
+/**
+ * Set RST pin level : reset / set table address A8-A15
+ */
 void VLM5030_RST (int pin )
 {
 	struct vlm5030_info *chip = sndti_token(SOUND_VLM5030, 0);
@@ -554,7 +569,9 @@ void VLM5030_RST (int pin )
 	}
 }
 
-/* set VCU pin level : ?? unknown */
+/**
+ * Set VCU pin level : ?? unknown
+ */
 void VLM5030_VCU(int pin)
 {
 	struct vlm5030_info *chip = sndti_token(SOUND_VLM5030, 0);
@@ -563,7 +580,9 @@ void VLM5030_VCU(int pin)
 	return;
 }
 
-/* set ST pin level  : set table address A0-A7 / start speech */
+/**
+ * Set ST pin level  : set table address A0-A7 / start speech
+ */
 void VLM5030_ST(int pin )
 {
 	struct vlm5030_info *chip = sndti_token(SOUND_VLM5030, 0);
@@ -615,8 +634,10 @@ void VLM5030_ST(int pin )
 	}
 }
 
-/* start VLM5030 with sound rom              */
-/* speech_rom == 0 -> use sampling data mode */
+/* start VLM5030 with sound rom */
+/**
+ * speech_rom == 0 -> use sampling data mode
+ */
 static void *vlm5030_start(int sndindex, int clock, const void *config)
 {
 	int emulation_rate;
@@ -672,10 +693,6 @@ static void *vlm5030_start(int sndindex, int clock, const void *config)
 }
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void vlm5030_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -689,15 +706,15 @@ void vlm5030_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = vlm5030_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = vlm5030_start;			break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "VLM5030";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "VLM speech";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

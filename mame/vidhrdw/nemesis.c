@@ -1,10 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-  vidhrdw.c
-
-***************************************************************************/
 
 #include "driver.h"
 #include <math.h>
@@ -109,15 +104,16 @@ WRITE16_HANDLER( nemesis_palette_word_w )
 	COMBINE_DATA(paletteram16 + offset);
 	data = paletteram16[offset];
 
-	/* Mish, 30/11/99 - Schematics show the resistor values are:
-        300 Ohms
-        620 Ohms
-        1200 Ohms
-        2400 Ohms
-        4700 Ohms
-
-        So the correct weights per bit are 8, 17, 33, 67, 130
-    */
+	/*
+	 * Mish, 30/11/99 - Schematics show the resistor values are:
+	 *  300 Ohms
+	 *  620 Ohms
+	 *  1200 Ohms
+	 *  2400 Ohms
+	 *  4700 Ohms
+	 *
+	 *  So the correct weights per bit are 8, 17, 33, 67, 130
+	 */
 
 	#define MULTIPLIER 8 * bit1 + 17 * bit2 + 33 * bit3 + 67 * bit4 + 130 * bit5
 
@@ -186,7 +182,9 @@ WRITE16_HANDLER( nemesis_videoram2f_word_w )
 }
 
 
-/* we have to straighten out the 16-bit word into bytes for gfxdecode() to work */
+/**
+ * We have to straighten out the 16-bit word into bytes for gfxdecode() to work
+ */
 WRITE16_HANDLER( nemesis_characterram_word_w )
 {
 	UINT16 oldword = nemesis_characterram[offset];
@@ -207,7 +205,9 @@ WRITE16_HANDLER( nemesis_characterram_word_w )
 }
 
 
-/* claim a palette dirty array */
+/**
+ * Claim a palette dirty array
+ */
 VIDEO_START( nemesis )
 {
 	spriteram_words = spriteram_size / 2;
@@ -267,19 +267,19 @@ VIDEO_START( nemesis )
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	/*
-     *  16 bytes per sprite, in memory from 56000-56fff
-     *
-     *  byte    0 : relative priority.
-     *  byte    2 : size (?) value #E0 means not used., bit 0x01 is flipx
-                    0xc0 is upper 2 bits of zoom.
-                    0x38 is size.
-     *  byte    4 : zoom = 0xff
-     *  byte    6 : low bits sprite code.
-     *  byte    8 : color + hi bits sprite code., bit 0x20 is flipy bit. bit 0x01 is high bit of X pos.
-     *  byte    A : X position.
-     *  byte    C : Y position.
-     *  byte    E : not used.
-     */
+	 * 16 bytes per sprite, in memory from 56000-56fff
+	 *
+	 * byte    0 : relative priority.
+	 * byte    2 : size (?) value #E0 means not used., bit 0x01 is flipx
+	 * 0xc0 is upper 2 bits of zoom.
+	 * 0x38 is size.
+	 * byte    4 : zoom = 0xff
+	 * byte    6 : low bits sprite code.
+	 * byte    8 : color + hi bits sprite code., bit 0x20 is flipy bit. bit 0x01 is high bit of X pos.
+	 * byte    A : X position.
+	 * byte    C : Y position.
+	 * byte    E : not used.
+	 */
 
 	int adress;	/* start of sprite in spriteram */
 	int sx;	/* sprite X-pos */
@@ -393,8 +393,6 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 	} /* priority */
 }
 
-/******************************************************************************/
-
 static void update_gfx(void)
 {
 	int offs,code;
@@ -434,7 +432,7 @@ static void update_gfx(void)
 			switch(size&0x38)
 			{
 				case 0x00:
-					/* sprite 32x32*/
+					/* sprite 32x32 */
 					char_type=4;
 					code/=8;
 					if (sprite3232_dirty[code] == 1)
@@ -527,8 +525,6 @@ static void update_gfx(void)
 		}
 	}
 }
-
-/******************************************************************************/
 
 VIDEO_UPDATE( nemesis )
 {

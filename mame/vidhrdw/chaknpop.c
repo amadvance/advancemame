@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:BUT
 /*
- *  Chack'n Pop (C) 1983 TAITO Corp.
- *  emulate video hardware
+ * Chack'n Pop (C) 1983 TAITO Corp.
+ * emulate video hardware
  */
 
 #include "driver.h"
@@ -33,10 +33,6 @@ static tilemap *tx_tilemap;
 static UINT8 gfxmode;
 static UINT8 flip_x, flip_y;
 
-
-/***************************************************************************
-  palette decode
-***************************************************************************/
 
 PALETTE_INIT( chaknpop )
 {
@@ -70,10 +66,6 @@ PALETTE_INIT( chaknpop )
 		palette_set_color(i, r, g, b);
 	}
 }
-
-/***************************************************************************
-  Memory handlers
-***************************************************************************/
 
 static void set_vram_bank(void)
 {
@@ -147,14 +139,9 @@ WRITE8_HANDLER( chaknpop_attrram_w )
 }
 
 
-/***************************************************************************
-  Callback for the tilemap code
-***************************************************************************/
-
-/*
- *  I'm not sure how to handle attributes about color
+/**
+ * I'm not sure how to handle attributes about color
  */
-
 static void chaknpop_get_tx_tile_info(int tile_index)
 {
 	int tile = chaknpop_txram[tile_index];
@@ -172,15 +159,14 @@ static void chaknpop_get_tx_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-  Initialize video hardware emulation
-***************************************************************************/
-
+/**
+ * Initialize video hardware emulation
+ */
 VIDEO_START( chaknpop )
 {
 	UINT8 *RAM = memory_region(REGION_CPU1);
 
-	/*                          info                       offset             type             w   h  col row */
+	/* info                       offset             type             w   h  col row */
 	tx_tilemap = tilemap_create(chaknpop_get_tx_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE,  8,  8, 32, 32);
 
 	if (!tx_tilemap)
@@ -210,10 +196,6 @@ VIDEO_START( chaknpop )
 	return 0;
 }
 
-
-/***************************************************************************
-  Screen refresh
-***************************************************************************/
 
 static void chaknpop_draw_sprites(mame_bitmap *bitmap)
 {
@@ -271,13 +253,13 @@ static void chaknpop_draw_bitmap(mame_bitmap *bitmap)
 			pen_t color = 0;
 
 			if (vram1[offs] & i)
-				color |= 0x200;	// green lower cage
+				color |= 0x200;	/* green lower cage */
 			if (vram2[offs] & i)
 				color |= 0x080;
 			if (vram3[offs] & i)
-				color |= 0x100;	// green upper cage
+				color |= 0x100;	/* green upper cage */
 			if (vram4[offs] & i)
-				color |= 0x040;	// tx mask
+				color |= 0x040;	/* tx mask */
 
 			if (color)
 			{

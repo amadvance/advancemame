@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Laitinen, Aaron Giles
-/***************************************************************************
-
-    Sun Electronics Kangaroo hardware
-
-    driver by Ville Laitinen
-
-***************************************************************************/
-
-/*----------- defined in vidhrdw/kangaroo.c -----------*/
+/*
+ * Sun Electronics Kangaroo hardware
+ *
+ * driver by Ville Laitinen
+ */
 
 extern UINT8 *kangaroo_video_control;
 extern UINT8 *kangaroo_bank_select;

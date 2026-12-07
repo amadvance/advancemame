@@ -1,24 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Nathan Woods
-/*********************************************************************
-
-	pc_video.c
-
-	PC Video code
-
-*********************************************************************/
+/*
+ * PC Video code
+ */
 
 #include "vidhrdw/pc_video.h"
 #include "vidhrdw/generic.h"
 #include "state.h"
 
 
-
-/***************************************************************************
-
-	Local variables
-
-***************************************************************************/
 
 static pc_video_update_proc (*pc_choosevideomode)(int *width, int *height, struct crtc6845 *crtc);
 static struct crtc6845 *pc_crtc;
@@ -28,8 +18,6 @@ static int pc_current_width;
 static const UINT16 dummy_palette[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
 
 
-
-/**************************************************************************/
 
 static void pc_video_postload(void)
 {
@@ -147,12 +135,6 @@ WRITE32_HANDLER( pc_video_videoram32_w )
 }
 
 
-
-/*************************************
- *
- *	Graphics renderers
- *
- *************************************/
 
 void pc_render_gfx_1bpp(mame_bitmap *bitmap, struct crtc6845 *crtc,
 	const UINT8 *vram, const UINT16 *palette, int interlace)

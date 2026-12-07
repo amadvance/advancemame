@@ -1,45 +1,43 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria,Stephane Humbert
-/******************************************************************
-
-Mr F Lea
-Pacific Novelty 1982
-
-4 way joystick and jump button
-
-I/O Board
-
- 8910  D780C-1
- 8910  8910
-               SW2
-               SW1              8259    8255
-
-               6116  x  x  IO_C IO_A IO_D  x
-
-CPU Board
-
- 8255  D780C-1                  x  x  6116 6116
-
-                 x  CPU_B5  x  CPU_B3  x  CPU_B1
-                 x  CPU_D5  x  CPU_D3  x  CPU_D1
-
-Video Board
-
-                        82S19 82S19 82S19
-
-                        82S19
-
-        20MHz
-                    93425 6116 6116 93425
-
-                                        clr ram (7489x2)
-                                        clr ram (7489x2)
-                                        clr ram (7489x2)
-           93422 93422
-   x  x  VD_J11 VD_J10  x  x  VD_J7 VD_J6     VD_K4 VD_K3 VD_K2 VD_K1
-   x  x  VD-L11 VD_L10  x  x  VD_L7 VD_L6     VD_L4 VD_L3 VD_L2 VD_L1
-
-******************************************************************/
+/*
+ * Mr F Lea
+ * Pacific Novelty 1982
+ *
+ * 4 way joystick and jump button
+ *
+ * I/O Board
+ *
+ *  8910  D780C-1
+ *  8910  8910
+ *                SW2
+ *                SW1              8259    8255
+ *
+ *                6116  x  x  IO_C IO_A IO_D  x
+ *
+ * CPU Board
+ *
+ *  8255  D780C-1                  x  x  6116 6116
+ *
+ *                  x  CPU_B5  x  CPU_B3  x  CPU_B1
+ *                  x  CPU_D5  x  CPU_D3  x  CPU_D1
+ *
+ * Video Board
+ *
+ *                         82S19 82S19 82S19
+ *
+ *                         82S19
+ *
+ *         20MHz
+ *                     93425 6116 6116 93425
+ *
+ *                                         clr ram (7489x2)
+ *                                         clr ram (7489x2)
+ *                                         clr ram (7489x2)
+ *            93422 93422
+ *    x  x  VD_J11 VD_J10  x  x  VD_J7 VD_J6     VD_K4 VD_K3 VD_K2 VD_K1
+ *    x  x  VD-L11 VD_L10  x  x  VD_L7 VD_L6     VD_L4 VD_L3 VD_L2 VD_L1
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -90,8 +88,6 @@ static const gfx_decode gfxdecodeinfo[] = {
 	{ -1 }
 };
 
-/*******************************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xc000, 0xcfff) AM_READ(MRA8_RAM)
@@ -119,40 +115,40 @@ static ADDRESS_MAP_START( writemem_io, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9000, 0x905a) AM_WRITE(MWA8_RAM) /* ? */
 ADDRESS_MAP_END
 
-/*******************************************************/
-
 static WRITE8_HANDLER( mrflea_main_w ){
-	mrflea_status |= 0x01; // pending command to main CPU
+	mrflea_status |= 0x01; /* pending command to main CPU */
 	mrflea_main = data;
 }
 
 static WRITE8_HANDLER( mrflea_io_w ){
-	mrflea_status |= 0x08; // pending command to IO CPU
+	mrflea_status |= 0x08; /* pending command to IO CPU */
 	mrflea_io = data;
 	cpunum_set_input_line( 1, 0, HOLD_LINE );
 }
 
 static READ8_HANDLER( mrflea_main_r ){
-	mrflea_status &= ~0x01; // main CPU command read
+	mrflea_status &= ~0x01; /* main CPU command read */
 	return mrflea_main;
 }
 
 static READ8_HANDLER( mrflea_io_r ){
-	mrflea_status &= ~0x08; // IO CPU command read
+	mrflea_status &= ~0x08; /* IO CPU command read */
 	return mrflea_io;
 }
 
-/*******************************************************/
-
 static READ8_HANDLER( mrflea_main_status_r ){
-	/*  0x01: main CPU command pending
-        0x08: io cpu ready */
+	/*
+	 * 0x01: main CPU command pending
+	 * 0x08: io cpu ready
+	 */
 	return mrflea_status^0x08;
 }
 
 static READ8_HANDLER( mrflea_io_status_r ){
-	/*  0x08: IO CPU command pending
-        0x01: main cpu ready */
+	/*
+	 * 0x08: IO CPU command pending
+	 * 0x01: main cpu ready
+	 */
 	return mrflea_status^0x01;
 }
 
@@ -162,15 +158,14 @@ INTERRUPT_GEN( mrflea_io_interrupt ){
 }
 
 static READ8_HANDLER( mrflea_interrupt_type_r ){
-/* there are two interrupt types:
-    1. triggered (in response to sound command)
-    2. heartbeat (for music timing)
-*/
+/*
+ * there are two interrupt types:
+ *  1. triggered (in response to sound command)
+ *  2. heartbeat (for music timing)
+ */
 	if( mrflea_status&0x08 ) return 0x00; /* process command */
 	return 0x01; /* music/sound update? */
 }
-
-/*******************************************************/
 
 static ADDRESS_MAP_START( readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
@@ -185,8 +180,6 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x43, 0x43) AM_WRITE(MWA8_NOP) /* 0xa6,0x0d,0x05 */
 	AM_RANGE(0x60, 0x60) AM_WRITE(mrflea_gfx_bank_w)
 ADDRESS_MAP_END
-
-/*******************************************************/
 
 static WRITE8_HANDLER( mrflea_select0_w ){
 	mrflea_select0 = data;
@@ -203,8 +196,6 @@ static WRITE8_HANDLER( mrflea_select2_w ){
 static WRITE8_HANDLER( mrflea_select3_w ){
 	mrflea_select3 = data;
 }
-
-/*******************************************************/
 
 static READ8_HANDLER( mrflea_input0_r ){
 	if( mrflea_select0 == 0x0f ) return readinputport(0);
@@ -225,8 +216,6 @@ static READ8_HANDLER( mrflea_input2_r ){
 static READ8_HANDLER( mrflea_input3_r ){
 	return 0x00;
 }
-
-/*******************************************************/
 
 static ADDRESS_MAP_START( readport_io, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
@@ -367,10 +356,10 @@ INPUT_PORTS_START( mrflea )
 
 	PORT_START /* DSW1 */
 /*
-    ------xx
-    -----x--
-    ----x---
-*/
+ * ------xx
+ * -----x--
+ * ----x---
+ */
 	PORT_DIPNAME( 0x03, 0x03, "Bonus?" )
 	PORT_DIPSETTING( 0x03, "A" )
 	PORT_DIPSETTING( 0x02, "B" )

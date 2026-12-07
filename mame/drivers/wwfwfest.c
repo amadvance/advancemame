@@ -1,43 +1,37 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, David Haywood
-/*******************************************************************************
- WWF Wrestlefest (C) 1991 Technos Japan  (drivers/wwfwfest.c)
-********************************************************************************
- driver by David Haywood
-
- Special Thanks to:
-
- Richard Bush & the Rest of the Raine Team - Raine's WWF Wrestlefest driver on
- which some of this driver has been based.
-
-********************************************************************************
-
- Hardware:
-
- Primary CPU : 68000 - 12MHz
-
- Sound CPUs : Z80 - 3.579MHz
-
- Sound Chips : YM2151, M6295
-
- 4 Layers from now on if mentioned will be refered to as
-
- BG0 - Background Layer 0
- BG1 - Background Layer 1
- SPR - Sprites
- FG0 - Foreground / Text Layer
-
- Priorities of BG0, BG1 and SPR can be changed
-
-********************************************************************************
-
- Change Log:
- 20 Jun 2001 | Did Pretty Much everything else, the game is now playable.
- 19 Jun 2001 | Started the driver, based on Raine, the WWF Superstars driver,
-             | and the Double Dragon 3 Driver, got most of the basics done,
-             | the game will boot showing some graphics.
-
-*******************************************************************************/
+/*
+ * WWF Wrestlefest (C) 1991 Technos Japan  (drivers/wwfwfest.c)
+ * driver by David Haywood
+ *
+ * Special Thanks to:
+ *
+ * Richard Bush & the Rest of the Raine Team - Raine's WWF Wrestlefest driver on
+ * which some of this driver has been based.
+ *
+ * Hardware:
+ *
+ * Primary CPU : 68000 - 12MHz
+ *
+ * Sound CPUs : Z80 - 3.579MHz
+ *
+ * Sound Chips : YM2151, M6295
+ *
+ * 4 Layers from now on if mentioned will be refered to as
+ *
+ * BG0 - Background Layer 0
+ * BG1 - Background Layer 1
+ * SPR - Sprites
+ * FG0 - Foreground / Text Layer
+ *
+ * Priorities of BG0, BG1 and SPR can be changed
+ *
+ * Change Log:
+ * 20 Jun 2001 | Did Pretty Much everything else, the game is now playable.
+ * 19 Jun 2001 | Started the driver, based on Raine, the WWF Superstars driver,
+ *             | and the Double Dragon 3 Driver, got most of the basics done,
+ *             | the game will boot showing some graphics.
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -46,7 +40,7 @@
 #include "sound/2151intf.h"
 #include "sound/okim6295.h"
 
-/*- in this file -*/
+/* - in this file - */
 static READ16_HANDLER( wwfwfest_paletteram16_xxxxBBBBGGGGRRRR_word_r );
 static WRITE16_HANDLER( wwfwfest_paletteram16_xxxxBBBBGGGGRRRR_word_w );
 static WRITE16_HANDLER( wwfwfest_1410_write ); /* priority write */
@@ -60,13 +54,12 @@ static WRITE16_HANDLER( wwfwfest_flipscreen_w )
 	flip_screen_set(data&1);
 }
 
-/*******************************************************************************
- Memory Maps
-********************************************************************************
- Pretty Straightforward
-
- still some unknown writes however, sound cpu memory map is the same as dd3
-*******************************************************************************/
+/*
+ * Memory Maps
+ * Pretty Straightforward
+ *
+ * still some unknown writes however, sound cpu memory map is the same as dd3
+ */
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)	/* Rom */
@@ -112,14 +105,14 @@ static ADDRESS_MAP_START( writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe800, 0xe800) AM_WRITE(oki_bankswitch_w)
 ADDRESS_MAP_END
 
-/*******************************************************************************
- Read / Write Handlers
-********************************************************************************
- as used by the above memory map
-*******************************************************************************/
+/*
+ * Read / Write Handlers
+ * as used by the above memory map
+ */
 
-/*- Palette Reads/Writes -*/
-
+/**
+ * - Palette Reads/Writes -
+ */
 static READ16_HANDLER( wwfwfest_paletteram16_xxxxBBBBGGGGRRRR_word_r )
 {
 	offset = (offset & 0x000f) | (offset & 0x7fc0) >> 2;
@@ -132,16 +125,17 @@ static WRITE16_HANDLER( wwfwfest_paletteram16_xxxxBBBBGGGGRRRR_word_w )
 	paletteram16_xxxxBBBBGGGGRRRR_word_w (offset, data, mem_mask);
 }
 
-/*- Priority Control -*/
-
-
+/**
+ * - Priority Control -
+ */
 static WRITE16_HANDLER( wwfwfest_1410_write )
 {
 	wwfwfest_pri = data;
 }
 
-/*- Scroll Control -*/
-
+/**
+ * - Scroll Control -
+ */
 static WRITE16_HANDLER( wwfwfest_scroll_write )
 {
 	switch (offset) {
@@ -191,8 +185,9 @@ static READ16_HANDLER( wwfwfest_inputs_read )
 	return tmp;
 }
 
-/*- Sound Related (from dd3) -*/
-
+/**
+ * - Sound Related (from dd3) -
+ */
 static WRITE8_HANDLER( oki_bankswitch_w )
 {
 	OKIM6295_set_bank_base(0, (data & 1) * 0x40000);
@@ -204,11 +199,10 @@ static WRITE16_HANDLER ( wwfwfest_soundwrite )
 	cpunum_set_input_line( 1, INPUT_LINE_NMI, PULSE_LINE );
 }
 
-/*******************************************************************************
- Input Ports
-********************************************************************************
- There are 4 players, 2 sets of dipswitches and 2 misc
-*******************************************************************************/
+/*
+ * Input Ports
+ * There are 4 players, 2 sets of dipswitches and 2 misc
+ */
 
 INPUT_PORTS_START( wwfwfest )
 	PORT_START	/* Player 1 */
@@ -305,7 +299,7 @@ INPUT_PORTS_START( wwfwfest )
 	PORT_DIPSETTING(    0x01, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Players ) )
-//  PORT_DIPSETTING(    0x00, "2" )
+/* PORT_DIPSETTING(    0x00, "2" ) */
 	PORT_DIPSETTING(	0x04, "2" )
 	PORT_DIPSETTING(	0x08, "3" )
 	PORT_DIPSETTING(	0x0c, "4" )
@@ -322,9 +316,6 @@ INPUT_PORTS_START( wwfwfest )
 	PORT_DIPSETTING(	0x80, "5th" )
 INPUT_PORTS_END
 
-/*******************************************************************************
- Graphic Decoding
-*******************************************************************************/
 static const gfx_layout tiles8x8_layout =
 {
 	8,8,
@@ -370,10 +361,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-/*******************************************************************************
- Interrupt Function
-*******************************************************************************/
-
 static INTERRUPT_GEN( wwfwfest_interrupt ) {
 	if( cpu_getiloops() == 0 )
 		cpunum_set_input_line(0, 3, HOLD_LINE);
@@ -381,12 +368,10 @@ static INTERRUPT_GEN( wwfwfest_interrupt ) {
 		cpunum_set_input_line(0, 2, HOLD_LINE);
 }
 
-/*******************************************************************************
- Sound Stuff..
-********************************************************************************
- Straight from Ddragon 3 with some adjusted volumes
-*******************************************************************************/
-
+/**
+ * Sound Stuff..
+ * Straight from Ddragon 3 with some adjusted volumes
+ */
 static void dd3_ymirq_handler(int irq)
 {
 	cpunum_set_input_line( 1, 0 , irq ? ASSERT_LINE : CLEAR_LINE );
@@ -401,10 +386,6 @@ VIDEO_EOF( wwfwfest )
 {
 	buffer_spriteram16_w(0,0,0);
 }
-
-/*******************************************************************************
- Machine Driver(s)
-*******************************************************************************/
 
 static MACHINE_DRIVER_START( wwfwfest )
 
@@ -449,41 +430,37 @@ static MACHINE_DRIVER_START( wwfwfstb )
 	MDRV_VIDEO_START(wwfwfstb)
 MACHINE_DRIVER_END
 
-/*******************************************************************************
- Rom Loaders / Game Drivers
-********************************************************************************
- 2 sets supported,
- wwfwfest - US? Set (Tecmo License / Distribution?)
- wwfwfstj - Japan? Set
-
- readme / info files below
-
---------------------------------------------------------------------------------
- wwfwfstj: README.TXT
---------------------------------------------------------------------------------
- Wrestlefest
- Technos 1991
-
- TA-0031
-                                                         68000-12
-  31J0_IC1  6264 6264 31A14-2 31A13-2 6264 6264 31A12-0  24MHz
-  31J1_IC2
-                   TJ-002          TJ-004
-                                   6264                   SW1
-                   28MHz                                  SW2
-                                                          SW3
-                                             61C16-35
-                        61C16-35             61C16-35
-  31J2_IC8
-  31J3_IC9
-  31J4_IC10
-  31J5_IC11
-  31J6_IC12
-  31J7_IC13
-  31J8_IC14    TJ-003                31A11-2  M6295   31J10_IC73
-  31J9_IC15    61C16-35 61C16-35     Z80      YM2151
-
-*******************************************************************************/
+/*
+ * Rom Loaders / Game Drivers
+ * 2 sets supported,
+ * wwfwfest - US? Set (Tecmo License / Distribution?)
+ * wwfwfstj - Japan? Set
+ *
+ * readme / info files below
+ *
+ * wwfwfstj: README.TXT
+ * Wrestlefest
+ * Technos 1991
+ *
+ * TA-0031
+ *                                                         68000-12
+ *  31J0_IC1  6264 6264 31A14-2 31A13-2 6264 6264 31A12-0  24MHz
+ *  31J1_IC2
+ *                   TJ-002          TJ-004
+ *                                   6264                   SW1
+ *                   28MHz                                  SW2
+ *                                                          SW3
+ *                                             61C16-35
+ *                        61C16-35             61C16-35
+ *  31J2_IC8
+ *  31J3_IC9
+ *  31J4_IC10
+ *  31J5_IC11
+ *  31J6_IC12
+ *  31J7_IC13
+ *  31J8_IC14    TJ-003                31A11-2  M6295   31J10_IC73
+ *  31J9_IC15    61C16-35 61C16-35     Z80      YM2151
+ */
 ROM_START( wwfwfest )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* Main CPU  (68000) */
 	ROM_LOAD16_BYTE( "31a13-2.19", 0x00001, 0x40000, CRC(7175bca7) SHA1(992b47a787b5bc2a5a381ec78b8dfaf7d42c614b) )

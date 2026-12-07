@@ -1,32 +1,30 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker, Barry Rodewald
-/******************************************************************************
-
-	amstrad.c
-	system driver
-
-		Amstrad Hardware:
-			- 8255 connected to AY-3-8912 sound generator,
-				keyboard, cassette, printer, crtc vsync output,
-				and some PCB links
-			- 6845 (either HD6845S, UM6845R or M6845) crtc graphics display
-			  controller
-			- NEC765 floppy disc controller (CPC664,CPC6128)
-			- Z80 CPU running at 4Mhz (slowed by wait states on memory
-			  access)
-			- custom ASIC "Gate Array" controlling rom paging, ram paging,
-				current display mode and colour palette
-
-	Kevin Thacker [MESS driver]
-
-  May-June 2004 - Yoann Courtois (aka Papagayo/ex GMC/ex PARADOX) - rewritting some code with hardware documentation from http://andercheran.aiind.upv.es/~amstrad
-  
-Some bugs left :
-----------------
-    - CRTC all type support (0,1,2,3,4) ?
-    - Gate Array and CRTC aren't synchronised. (The Gate Array can change the color every microseconds?) So the multi-rasters in one line aren't supported (see yao demo p007's part)!
-    - Implement full Asic for CPC+ emulation
- ******************************************************************************/
+/*
+ *     amstrad.c
+ *     system driver
+ *
+ *         Amstrad Hardware:
+ *             - 8255 connected to AY-3-8912 sound generator,
+ *                 keyboard, cassette, printer, crtc vsync output,
+ *                 and some PCB links
+ *             - 6845 (either HD6845S, UM6845R or M6845) crtc graphics display
+ *               controller
+ *             - NEC765 floppy disc controller (CPC664,CPC6128)
+ *             - Z80 CPU running at 4Mhz (slowed by wait states on memory
+ *               access)
+ *             - custom ASIC "Gate Array" controlling rom paging, ram paging,
+ *                 current display mode and colour palette
+ *
+ *     Kevin Thacker [MESS driver]
+ *
+ *   May-June 2004 - Yoann Courtois (aka Papagayo/ex GMC/ex PARADOX) - rewritting some code with hardware documentation from http://andercheran.aiind.upv.es/~amstrad
+ *
+ * Some bugs left :
+ *     - CRTC all type support (0,1,2,3,4) ?
+ *     - Gate Array and CRTC aren't synchronised. (The Gate Array can change the color every microseconds?) So the multi-rasters in one line aren't supported (see yao demo p007's part)!
+ *     - Implement full Asic for CPC+ emulation
+ */
 #include "driver.h"
 
 #include "includes/centroni.h"
@@ -69,13 +67,12 @@ static int amstrad_keyboard_line;
 
 static unsigned char previous_amstrad_UpperRom_data;
 static unsigned char previous_printer_data_byte;
-/*------------------
-  - Ram Management -
-  ------------------*/
 /* current selected upper rom */
 static unsigned char *Amstrad_UpperRom;
-/* There are 8 different ram configurations which work on the currently selected 64k logical block. 
-   The following tables show the possible ram configurations :*/
+/*
+ * There are 8 different ram configurations which work on the currently selected 64k logical block.
+ * The following tables show the possible ram configurations :
+ */
 static int RamConfigurations[8 * 4] =
 {
 	0, 1, 2, 3, 					   /* config 0 */
@@ -87,9 +84,6 @@ static int RamConfigurations[8 * 4] =
 	0, 6, 2, 3, 					   /* config 6 */
 	0, 7, 2, 3					     /* config 7 */
 };
-/*-------------------
-  - Gate Array data -
-  -------------------*/
 /* Pen selection */
 static int amstrad_GateArray_PenSelected = 0;
 /* Rom configuration */
@@ -98,36 +92,31 @@ static int amstrad_GateArray_ModeAndRomConfiguration = 0;
 static int amstrad_GateArray_RamConfiguration = 0;
 /* The gate array counts CRTC HSYNC pulses. (It has a internal 6-bit counter). */
 extern int amstrad_CRTC_HS_Counter;
-/*-------------
-  - MULTIFACE -
-  -------------*/
 static void multiface_rethink_memory(void);
 static WRITE8_HANDLER(multiface_io_write);
 static void multiface_init(void);
 static void multiface_stop(void);
 static int multiface_hardware_enabled(void);
 static void multiface_reset(void);
-/* ---------------------------------------
-   - 27.05.2004 - PSG function selection - 
-   ---------------------------------------
-The databus of the PSG is connected to PPI Port A.
-Data is read from/written to the PSG through this port. 
-
-The PSG function, defined by the BC1,BC2 and BDIR signals, is controlled by bit 7 and bit 6 of PPI Port C. 
-
-PSG function selection:
------------------------
-Function          
-
-BDIR = PPI Port C Bit 7 and BC1 = PPI Port C Bit 6
-
-PPI Port C Bit | PSG Function 
-BDIR BC1       | 
-0    0         | Inactive 
-0    1         | Read from selected PSG register. When function is set, the PSG will make the register data available to PPI Port A
-1    0         | Write to selected PSG register. When set, the PSG will take the data at PPI Port A and write it into the selected PSG register
-1    1         | Select PSG register. When set, the PSG will take the data at PPI Port A and select a register
-*/
+/*
+ *    - 27.05.2004 - PSG function selection -
+ * The databus of the PSG is connected to PPI Port A.
+ * Data is read from/written to the PSG through this port.
+ *
+ * The PSG function, defined by the BC1,BC2 and BDIR signals, is controlled by bit 7 and bit 6 of PPI Port C.
+ *
+ * PSG function selection:
+ * Function
+ *
+ * BDIR = PPI Port C Bit 7 and BC1 = PPI Port C Bit 6
+ *
+ * PPI Port C Bit | PSG Function
+ * BDIR BC1       |
+ * 0    0         | Inactive
+ * 0    1         | Read from selected PSG register. When function is set, the PSG will make the register data available to PPI Port A
+ * 1    0         | Write to selected PSG register. When set, the PSG will take the data at PPI Port A and write it into the selected PSG register
+ * 1    1         | Select PSG register. When set, the PSG will take the data at PPI Port A and select a register
+ */
 /* PSG function selected */
 static unsigned char amstrad_Psg_FunctionSelected;
 
@@ -150,7 +139,9 @@ static void update_psg(void)
 	}
 }
 
-/* Read/Write 8255 PPI port A (connected to AY-3-8912 databus) */
+/**
+ * Read/Write 8255 PPI port A (connected to AY-3-8912 databus)
+ */
 static READ8_HANDLER ( amstrad_ppi_porta_r )
 {
 	update_psg();
@@ -163,31 +154,30 @@ static WRITE8_HANDLER ( amstrad_ppi_porta_w )
     update_psg();
 }
 
-/* - Read PPI Port B - 
-   -------------------
-Bit Description
-7   Cassette read data
-6   Parallel/Printer port ready signal ("1" = not ready, "0" = Ready)
-5   /EXP signal on expansion port (note 6)  
-4   50/60hz (link on PCB. For this MESS driver I have used the dipswitch feature) (note 5) 
-3   | PCB links to define manufacturer name. For this MESS driver I have used the dipswitch feature. (note 1) (note 4) 
-2   | (note 2) 
-1   | (note 3) 
-0   VSYNC State from 6845. "1" = VSYNC active, "0" = VSYNC inactive 
-
-Note: 
-
-1 On CPC464,CPC664,CPC6128 and GX4000 this is LK3 on the PCB. On the CPC464+ and CPC6128+ this is LK103 on the PCB. On the KC compact this is "1". 
-2 On CPC464,CPC664,CPC6128 and GX4000 this is LK2 on the PCB. On the CPC464+ and CPC6128+ this is LK102 on the PCB. On the KC compact this is "0". 
-3 On CPC464,CPC664,CPC6128 and GX4000 this is LK1 on the PCB. On the CPC464+ and CPC6128+ this is LK101 on the PCB. On the KC compact this is /TEST signal from the expansion port. 
-4 On the CPC464,CPC664,CPC6128,CPC464+,CPC6128+ and GX4000 bits 3,2 and 1 define the manufacturer name. See below to see the options available. The manufacturer name is defined on the PCB and cannot be changed through software. 
-5 On the CPC464,CPC664,CPC6128,CPC464+,CPC6128+ and GX4000 bit 4 defines the Screen refresh frequency. "1" = 50Hz, "0" = 60Hz. This is defined on the PCB and cannot be changed with software. On the KC compact bit 4 is "1" 
-6 This bit is connected to /EXP signal on the expansion port. 
-  On the KC Compact this bit is used to define bit 7 of the printer data. 
-  On the CPC, it is possible to use this bit to define bit 7 of the printer data, so a 8-bit printer port is made, with a hardware modification, 
-  On the CPC this can be used by a expansion device to report it's presence. "1" = device connected, "0" = device not connected. This is not always used by all expansion devices. 
-*/
-
+/**
+ * - Read PPI Port B -
+ * Bit Description
+ * 7   Cassette read data
+ * 6   Parallel/Printer port ready signal ("1" = not ready, "0" = Ready)
+ * 5   /EXP signal on expansion port (note 6)
+ * 4   50/60hz (link on PCB. For this MESS driver I have used the dipswitch feature) (note 5)
+ * 3   | PCB links to define manufacturer name. For this MESS driver I have used the dipswitch feature. (note 1) (note 4)
+ * 2   | (note 2)
+ * 1   | (note 3)
+ * 0   VSYNC State from 6845. "1" = VSYNC active, "0" = VSYNC inactive
+ *
+ * Note:
+ *
+ * 1 On CPC464,CPC664,CPC6128 and GX4000 this is LK3 on the PCB. On the CPC464+ and CPC6128+ this is LK103 on the PCB. On the KC compact this is "1".
+ * 2 On CPC464,CPC664,CPC6128 and GX4000 this is LK2 on the PCB. On the CPC464+ and CPC6128+ this is LK102 on the PCB. On the KC compact this is "0".
+ * 3 On CPC464,CPC664,CPC6128 and GX4000 this is LK1 on the PCB. On the CPC464+ and CPC6128+ this is LK101 on the PCB. On the KC compact this is /TEST signal from the expansion port.
+ * 4 On the CPC464,CPC664,CPC6128,CPC464+,CPC6128+ and GX4000 bits 3,2 and 1 define the manufacturer name. See below to see the options available. The manufacturer name is defined on the PCB and cannot be changed through software.
+ * 5 On the CPC464,CPC664,CPC6128,CPC464+,CPC6128+ and GX4000 bit 4 defines the Screen refresh frequency. "1" = 50Hz, "0" = 60Hz. This is defined on the PCB and cannot be changed with software. On the KC compact bit 4 is "1"
+ * 6 This bit is connected to /EXP signal on the expansion port.
+ *   On the KC Compact this bit is used to define bit 7 of the printer data.
+ *   On the CPC, it is possible to use this bit to define bit 7 of the printer data, so a 8-bit printer port is made, with a hardware modification,
+ *   On the CPC this can be used by a expansion device to report it's presence. "1" = device connected, "0" = device not connected. This is not always used by all expansion devices.
+ */
 static READ8_HANDLER (amstrad_ppi_portb_r)
 {
 	int data = 0;
@@ -202,23 +192,24 @@ static READ8_HANDLER (amstrad_ppi_portb_r)
 /* Set b4-b1 50hz/60hz state and manufacturer name defined by links on PCB */
 	data |= (ppi_port_inputs[amstrad_ppi_PortB] & 0x1e);
 
-/* 	Set b0 with VSync state from the CRTC */
+/* Set b0 with VSync state from the CRTC */
 	data |= amstrad_CRTC_VS;
 
 	return data;
 }
 
-/* 26-May-2005 - PPI Port C
-   -----------------------
-Bit Description  Usage 
-7   PSG BDIR     | PSG function selection 
-6   PSG BC1      |
-5                Cassette Write data   
-4                Cassette Motor Control set bit to "1" for motor on, or "0" for motor off 
-3                | Keyboard line Select keyboard line to be scanned (0-15) 
-2                |
-1                |
-0                |*/
+/*
+ * 26-May-2005 - PPI Port C
+ * Bit Description  Usage
+ * 7   PSG BDIR     | PSG function selection
+ * 6   PSG BC1      |
+ * 5                Cassette Write data
+ * 4                Cassette Motor Control set bit to "1" for motor on, or "0" for motor off
+ * 3                | Keyboard line Select keyboard line to be scanned (0-15)
+ * 2                |
+ * 1                |
+ * 0                |
+ */
 
 /* previous_ppi_portc_w value */
 static int previous_ppi_portc_w;
@@ -256,9 +247,6 @@ static WRITE8_HANDLER ( amstrad_ppi_portc_w )
   amstrad_keyboard_line = (data & 0x0F);
 }
 
-/* -----------------------------
-   - amstrad_ppi8255_interface -
-   -----------------------------*/
 static ppi8255_interface amstrad_ppi8255_interface =
 {
 	1,                       /* number of PPIs to emulate */
@@ -280,12 +268,6 @@ static nec765_interface amstrad_nec765_interface =
 /* pointers to current ram configuration selected for banks */
 static unsigned char *AmstradCPC_RamBanks[4];
 
-/*--------------------------
-  - Ram and Rom management -
-  --------------------------*/ 
-/*-----------------
-  - Set Lower Rom -
-  -----------------*/ 
 void amstrad_setLowerRom(void)
 {
 	unsigned char *BankBase;
@@ -299,9 +281,6 @@ void amstrad_setLowerRom(void)
 		memory_set_bankptr(1, BankBase);
 		memory_set_bankptr(2, BankBase+0x02000);
 }		
-/*-----------------
-  - Set Upper Rom -
-  -----------------*/ 
 void amstrad_setUpperRom(void)
 {
 	unsigned char *BankBase;
@@ -323,13 +302,12 @@ void AmstradCPC_SetUpperRom(int Data)
 	Amstrad_UpperRom = Amstrad_ROM_Table[Data & 0xFF];
 	amstrad_setUpperRom();
 }
-/*------------------
-  - Rethink Memory -
-  ------------------*/ 
 void amstrad_rethinkMemory(void)
 {
-	/* the following is used for banked memory read/writes and for setting up
-	 * opcode and opcode argument reads */
+	/*
+	 * the following is used for banked memory read/writes and for setting up
+	 * opcode and opcode argument reads
+	 */
 /* bank 0 - 0x0000..0x03fff */
     amstrad_setLowerRom();
 /* bank 1 - 0x04000..0x07fff */
@@ -355,22 +333,23 @@ void amstrad_rethinkMemory(void)
 			multiface_rethink_memory();
 		}
 }
-/* simplified ram configuration - e.g. only correct for 128k machines
-
-RAM Expansion Bits 
-                             7 6 5 4  3  2  1  0 
-CPC6128                      1 1 - -  -  s2 s1 s0 
-Dk'tronics 256K Silicon Disk 1 1 1 b1 b0 b2 -  - 
-
-"-" - this bit is ignored. The value of this bit is not important. 
-"0" - this bit must be set to "0" 
-"1" - this bit must be set to "1" 
-"b0,b1,b2" - this bit is used to define the logical 64k block that the ram configuration uses 
-"s0,s1,s2" - this bit is used to define the ram configuration 
-
-The CPC6128 has a 64k ram expansion built-in, giving 128K of RAM in this system. 
-In the CPC464,CPC664 and KC compact if a ram expansion is not present, then writing to this port has no effect and the ram will be in the same arrangement as if configuration 0 had been selected. 
-*/
+/**
+ * Simplified ram configuration - e.g. only correct for 128k machines
+ *
+ * RAM Expansion Bits
+ *                              7 6 5 4  3  2  1  0
+ * CPC6128                      1 1 - -  -  s2 s1 s0
+ * Dk'tronics 256K Silicon Disk 1 1 1 b1 b0 b2 -  -
+ *
+ * "-" - this bit is ignored. The value of this bit is not important.
+ * "0" - this bit must be set to "0"
+ * "1" - this bit must be set to "1"
+ * "b0,b1,b2" - this bit is used to define the logical 64k block that the ram configuration uses
+ * "s0,s1,s2" - this bit is used to define the ram configuration
+ *
+ * The CPC6128 has a 64k ram expansion built-in, giving 128K of RAM in this system.
+ * In the CPC464,CPC664 and KC compact if a ram expansion is not present, then writing to this port has no effect and the ram will be in the same arrangement as if configuration 0 had been selected.
+ */
 static void AmstradCPC_GA_SetRamConfiguration(void)
 {
 	int ConfigurationIndex = amstrad_GateArray_RamConfiguration & 0x07;
@@ -387,39 +366,38 @@ static void AmstradCPC_GA_SetRamConfiguration(void)
   } 
   amstrad_rethinkMemory();
 }
-/* -------------------
-   -  the Gate Array -
-   -------------------
-The gate array is controlled by I/O. The recommended I/O port address is &7Fxx. 
-The gate array is selected when bit 15 of the I/O port address is set to "0" and bit 14 of the I/O port address is set to "1".
-The values of the other bits are ignored.
-However, to avoid conflict with other devices in the system, these bits should be set to "1". 
-
-The function to be performed is selected by writing data to the Gate-Array, bit 7 and 6 of the data define the function selected (see table below).
-It is not possible to read from the Gate-Array. 
-
-Bit 7 Bit 6 Function 
-0     0     Select pen 
-0     1     Select colour for selected pen 
-1     0     Select screen mode, rom configuration and interrupt control 
-1     1     Ram Memory Management (note 1) 
-
-Note 1 : This function is not available in the Gate-Array, but is performed by a device at the same I/O port address location. In the CPC464,CPC664 and KC compact, this function is performed in a memory-expansion (e.g. Dk'Tronics 64K Ram Expansion), if this expansion is not present then the function is not available. In the CPC6128, this function is performed by a PAL located on the main PCB, or a memory-expansion. In the 464+ and 6128+ this function is performed by the ASIC or a memory expansion. Please read the document on Ram Management for more information.*/
-
+/**
+ *    -  the Gate Array -
+ * The gate array is controlled by I/O. The recommended I/O port address is &7Fxx.
+ * The gate array is selected when bit 15 of the I/O port address is set to "0" and bit 14 of the I/O port address is set to "1".
+ * The values of the other bits are ignored.
+ * However, to avoid conflict with other devices in the system, these bits should be set to "1".
+ *
+ * The function to be performed is selected by writing data to the Gate-Array, bit 7 and 6 of the data define the function selected (see table below).
+ * It is not possible to read from the Gate-Array.
+ *
+ * Bit 7 Bit 6 Function
+ * 0     0     Select pen
+ * 0     1     Select colour for selected pen
+ * 1     0     Select screen mode, rom configuration and interrupt control
+ * 1     1     Ram Memory Management (note 1)
+ *
+ * Note 1 : This function is not available in the Gate-Array, but is performed by a device at the same I/O port address location. In the CPC464,CPC664 and KC compact, this function is performed in a memory-expansion (e.g. Dk'Tronics 64K Ram Expansion), if this expansion is not present then the function is not available. In the CPC6128, this function is performed by a PAL located on the main PCB, or a memory-expansion. In the 464+ and 6128+ this function is performed by the ASIC or a memory expansion. Please read the document on Ram Management for more information.
+ */
 void amstrad_GateArray_write(int dataToGateArray)
 {
 /* Get Bit 7 and 6 of the dataToGateArray = Gate Array function selected */
 	switch ((dataToGateArray & 0xc0)>>6) {
-/* Pen selection
-   -------------
-Bit Value Function        Bit Value Function
-5   x     not used        5   x     not used 
-4   1     Select border   4   0     Select pen 
-3   x     | ignored       3   x     | Pen Number 
-2   x     |               2   x 	  |
-1   x     |               1   x     |
-0   x     |               0   x     |
-*/
+/*
+ * Pen selection
+ * Bit Value Function        Bit Value Function
+ * 5   x     not used        5   x     not used
+ * 4   1     Select border   4   0     Select pen
+ * 3   x     | ignored       3   x     | Pen Number
+ * 2   x     |               2   x       |
+ * 1   x     |               1   x     |
+ * 0   x     |               0   x     |
+ */
   	case 0x00:	{
 /* Select Border Number, get b4 */
        amstrad_GateArray_PenSelected = dataToGateArray & (1<<4);
@@ -428,18 +406,19 @@ Bit Value Function        Bit Value Function
    		    amstrad_GateArray_PenSelected = dataToGateArray & 0x0F;
    		  }
     }	break;
-/* Colour selection
-   ----------------
-Even though there is provision for 32 colours, only 27 are possible.
-The remaining colours are duplicates of those already in the colour palette. 
-
-Bit Value Function 
-5   x     not used 
-4   x     | Colour number 
-3   x     |
-2   x     |
-1   x     |
-0   x     |*/
+/*
+ * Colour selection
+ * Even though there is provision for 32 colours, only 27 are possible.
+ * The remaining colours are duplicates of those already in the colour palette.
+ *
+ * Bit Value Function
+ * 5   x     not used
+ * 4   x     | Colour number
+ * 3   x     |
+ * 2   x     |
+ * 1   x     |
+ * 0   x     |
+ */
   	case 0x01: {
 #ifdef AMSTRAD_VIDEO_EVENT_LIST
     EventList_AddItemOffset((EVENT_LIST_CODE_GA_COLOUR<<6) | PenIndex, AmstradCPC_PenColours[PenIndex], TIME_TO_CYCLES(0,cpu_getscanline()*cpu_getscanlineperiod()));
@@ -447,38 +426,39 @@ Bit Value Function
       amstrad_vh_update_colour(amstrad_GateArray_PenSelected, (dataToGateArray & 0x1F));
 #endif
     } break;
-/* Select screen mode and rom configuration
-   ----------------------------------------
-Bit Value Function 
-5   x     not used 
-4   x     Interrupt generation control 
-3   1     Upper rom area disable or 0 Upper rom area enable 
-2   1     Lower rom area disable or 0 Lower rom area enable 
-1   x     | Mode selection 
-0   x     |
-   
-Screen mode selection : The settings for bits 1 and 0 and the corresponding screen mode are given in the table below. 
------------------------
-b1 b0 Screen mode 
-0  0  Mode 0, 160x200 resolution, 16 colours 
-0  1  Mode 1, 320x200 resolution, 4 colours 
-1  0  Mode 2, 640x200 resolution, 2 colours 
-1  1  Mode 3, 160x200 resolution, 4 colours (note 1) 
-
-This mode is not official. From the combinations possible, we can see that 4 modes can be defined, although the Amstrad only has 3. Mode 3 is similar to mode 0, because it has the same resolution, but it is limited to only 4 colours. 
-Mode changing is synchronised with HSYNC. If the mode is changed, it will take effect from the next HSYNC. 
-
-Rom configuration selection :
------------------------------
-Bit 2 is used to enable or disable the lower rom area. The lower rom area occupies memory addressess &0000-&3fff and is used to access the operating system rom. When the lower rom area is is enabled, reading from &0000-&3FFF will return data in the rom. When a value is written to &0000-&3FFF, it will be written to the ram underneath the rom. When it is disabled, data read from &0000-&3FFF will return the data in the ram. 
-Similarly, bit 3 controls enabling or disabling of the upper rom area. The upper rom area occupies memory addressess &C000-&FFFF and is BASIC or any expansion roms which may be plugged into a rom board/box. See the document on upper rom selection for more details. When the upper rom area enabled, reading from &c000-&ffff, will return data in the rom. When data is written to &c000-&FFFF, it will be written to the ram at the same address as the rom. When the upper rom area is disabled, and data is read from &c000-&ffff the data returned will be the data in the ram. 
-
-Bit 4 controls the interrupt generation. It can be used to delay interrupts.*/
+/*
+ * Select screen mode and rom configuration
+ * Bit Value Function
+ * 5   x     not used
+ * 4   x     Interrupt generation control
+ * 3   1     Upper rom area disable or 0 Upper rom area enable
+ * 2   1     Lower rom area disable or 0 Lower rom area enable
+ * 1   x     | Mode selection
+ * 0   x     |
+ *
+ * Screen mode selection : The settings for bits 1 and 0 and the corresponding screen mode are given in the table below.
+ * b1 b0 Screen mode
+ * 0  0  Mode 0, 160x200 resolution, 16 colours
+ * 0  1  Mode 1, 320x200 resolution, 4 colours
+ * 1  0  Mode 2, 640x200 resolution, 2 colours
+ * 1  1  Mode 3, 160x200 resolution, 4 colours (note 1)
+ *
+ * This mode is not official. From the combinations possible, we can see that 4 modes can be defined, although the Amstrad only has 3. Mode 3 is similar to mode 0, because it has the same resolution, but it is limited to only 4 colours.
+ * Mode changing is synchronised with HSYNC. If the mode is changed, it will take effect from the next HSYNC.
+ *
+ * Rom configuration selection :
+ * Bit 2 is used to enable or disable the lower rom area. The lower rom area occupies memory addressess &0000-&3fff and is used to access the operating system rom. When the lower rom area is is enabled, reading from &0000-&3FFF will return data in the rom. When a value is written to &0000-&3FFF, it will be written to the ram underneath the rom. When it is disabled, data read from &0000-&3FFF will return the data in the ram.
+ * Similarly, bit 3 controls enabling or disabling of the upper rom area. The upper rom area occupies memory addressess &C000-&FFFF and is BASIC or any expansion roms which may be plugged into a rom board/box. See the document on upper rom selection for more details. When the upper rom area enabled, reading from &c000-&ffff, will return data in the rom. When data is written to &c000-&FFFF, it will be written to the ram at the same address as the rom. When the upper rom area is disabled, and data is read from &c000-&ffff the data returned will be the data in the ram.
+ *
+ * Bit 4 controls the interrupt generation. It can be used to delay interrupts.
+ */
   	case 0x02: {
       int Previous_GateArray_ModeAndRomConfiguration = amstrad_GateArray_ModeAndRomConfiguration;
     	amstrad_GateArray_ModeAndRomConfiguration = dataToGateArray;
-/* If bit 4 of the "Select screen mode and rom configuration" register of the Gate-Array is set to "1" 
- then the interrupt request is cleared and the 6-bit counter is reset to "0".  */
+/*
+ * If bit 4 of the "Select screen mode and rom configuration" register of the Gate-Array is set to "1"
+ * then the interrupt request is cleared and the 6-bit counter is reset to "0".
+ */
   			if ((amstrad_GateArray_ModeAndRomConfiguration & (1<<4)) != 0) {
             amstrad_CRTC_HS_Counter = 0;
   			    cpunum_set_input_line(0,0, CLEAR_LINE);
@@ -497,13 +477,13 @@ Bit 4 controls the interrupt generation. It can be used to delay interrupts.*/
 #endif
   			} 
       }  break;
-/* Ram Memory Management
-	 ---------------------	
-This function is not available in the Gate-Array, but is performed by a device at the same I/O port address location.
-In the CPC464,CPC664 and KC compact, this function is performed in a memory-expansion (e.g. Dk'Tronics 64K Ram Expansion), if this expansion is not present then the function is not available.
-In the CPC6128, this function is performed by a PAL located on the main PCB, or a memory-expansion.
-In the 464+ and 6128+ this function is performed by the ASIC or a memory expansion.
-*/
+/*
+ * Ram Memory Management
+ * This function is not available in the Gate-Array, but is performed by a device at the same I/O port address location.
+ * In the CPC464,CPC664 and KC compact, this function is performed in a memory-expansion (e.g. Dk'Tronics 64K Ram Expansion), if this expansion is not present then the function is not available.
+ * In the CPC6128, this function is performed by a PAL located on the main PCB, or a memory-expansion.
+ * In the 464+ and 6128+ this function is performed by the ASIC or a memory expansion.
+ */
   	case 0x03: {
   			amstrad_GateArray_RamConfiguration = dataToGateArray;
      } break;
@@ -513,7 +493,9 @@ In the 464+ and 6128+ this function is performed by the ASIC or a memory expansi
   }
 }
 
-/* used for loading snapshot only ! */
+/**
+ * Used for loading snapshot only !
+ */
 void AmstradCPC_PALWrite(int data)
 {
 	if ((data & 0x0c0)==0x0c0)	{
@@ -522,67 +504,65 @@ void AmstradCPC_PALWrite(int data)
 	}
 }
 
-/* CRTC Differences
-   ----------------
-The following tables list the functions that can be accessed for each type: 
+/*
+ * CRTC Differences
+ * The following tables list the functions that can be accessed for each type:
+ *
+ * Type 0
+ * b1 b0 Function Read/Write
+ * 0  0  Select internal 6845 register Write Only
+ * 0  1  Write to selected internal 6845 register Write Only
+ * 1  0  - -
+ * 1  1  Read from selected internal 6845 register Read only
+ *
+ * Type 1
+ * b1 b0 Function Read/Write
+ * 0  0  Select internal 6845 register Write Only
+ * 0  1  Write to selected internal 6845 register Write Only
+ * 1  0  Read Status Register Read Only
+ * 1  1  Read from selected internal 6845 register Read only
+ *
+ * Type 2
+ * b1 b0 Function Read/Write
+ * 0  0  Select internal 6845 register Write Only
+ * 0  1  Write to selected internal 6845 register Write Only
+ * 1  0  - -
+ * 1  1  Read from selected internal 6845 register Read only
+ *
+ * Type 3 and 4
+ * b1 b0 Function Read/Write
+ * 0  0  Select internal 6845 register Write Only
+ * 0  1  Write to selected internal 6845 register Write Only
+ * 1  0  Read from selected internal 6845 register Read Only
+ * 1  1  Read from selected internal 6845 register Read only
+ */
 
-Type 0
-b1 b0 Function Read/Write 
-0  0  Select internal 6845 register Write Only 
-0  1  Write to selected internal 6845 register Write Only 
-1  0  - - 
-1  1  Read from selected internal 6845 register Read only 
-
-Type 1
-b1 b0 Function Read/Write 
-0  0  Select internal 6845 register Write Only 
-0  1  Write to selected internal 6845 register Write Only 
-1  0  Read Status Register Read Only 
-1  1  Read from selected internal 6845 register Read only 
-
-Type 2
-b1 b0 Function Read/Write 
-0  0  Select internal 6845 register Write Only 
-0  1  Write to selected internal 6845 register Write Only 
-1  0  - - 
-1  1  Read from selected internal 6845 register Read only 
-
-Type 3 and 4
-b1 b0 Function Read/Write 
-0  0  Select internal 6845 register Write Only 
-0  1  Write to selected internal 6845 register Write Only 
-1  0  Read from selected internal 6845 register Read Only 
-1  1  Read from selected internal 6845 register Read only 
-*/
-
-/* I/O port allocation
-   -------------------
-
-Many thanks to Mark Rison for providing the original information. Thankyou to Richard Wilson for his discoveries concerning RAM management I/O decoding. 
-
-This document will explain the decoding of the I/O ports. The port address is not decoded fully which means a hardware device can be accessed through more than one address, in addition, using some addressess can access more than one element of the hardware at the same time. The CPC IN/OUT design differs from the norm in that port numbers are defined using 16 bits, as opposed to the traditional 8 bits. 
-
-IN r,(C)/OUT (C),r instructions: Bits b15-b8 come from the B register, bits b7-b0 come from "r" 
-IN A,(n)/OUT (n),A instructions: Bits b15-b8 come from the A register, bits b7-b0 come from "n" 
-Listed below are the internal hardware devices and the bit fields to which they respond. In the table: 
-
-"-" means this bit is ignored, 
-"0" means the bit must be set to "0" for the hardware device to respond, 
-"1" means the bit must be set to "1" for the hardware device to respond. 
-"r1" and "r0" mean a bit used to define a register 
-
-Hardware device       Read/Write Port bits 
-                                 b15 b14 b13 b12 b11 b10 b9  b8  b7  b6  b5  b4  b3  b2  b1  b0 
-Gate-Array            Write Only 0   1   -   -   -   -   -   -   -   -   -   -   -   -   -   - 
-RAM Configuration     Write Only 0   -   -   -   -   -   -   -   -   -   -   -   -   -   -   - 
-CRTC                  Read/Write -   0   -   -   -   -   r1  r0  -   -   -   -   -   -   -   - 
-ROM select            Write only -   -   0   -   -   -   -   -   -   -   -   -   -   -   -   - 
-Printer port          Write only -   -   -   0   -   -   -   -   -   -   -   -   -   -   -   - 
-8255 PPI              Read/Write -   -   -   -   0   -   r1  r0  -   -   -   -   -   -   -   - 
-Expansion Peripherals Read/Write -   -   -   -   -   0   -   -   -   -   -   -   -   -   -   - 
-
-*/
-
+/**
+ * I/O port allocation
+ *
+ * Many thanks to Mark Rison for providing the original information. Thankyou to Richard Wilson for his discoveries concerning RAM management I/O decoding.
+ *
+ * This document will explain the decoding of the I/O ports. The port address is not decoded fully which means a hardware device can be accessed through more than one address, in addition, using some addressess can access more than one element of the hardware at the same time. The CPC IN/OUT design differs from the norm in that port numbers are defined using 16 bits, as opposed to the traditional 8 bits.
+ *
+ * IN r,(C)/OUT (C),r instructions: Bits b15-b8 come from the B register, bits b7-b0 come from "r"
+ * IN A,(n)/OUT (n),A instructions: Bits b15-b8 come from the A register, bits b7-b0 come from "n"
+ * Listed below are the internal hardware devices and the bit fields to which they respond. In the table:
+ *
+ * "-" means this bit is ignored,
+ * "0" means the bit must be set to "0" for the hardware device to respond,
+ * "1" means the bit must be set to "1" for the hardware device to respond.
+ * "r1" and "r0" mean a bit used to define a register
+ *
+ * Hardware device       Read/Write Port bits
+ *                                  b15 b14 b13 b12 b11 b10 b9  b8  b7  b6  b5  b4  b3  b2  b1  b0
+ * Gate-Array            Write Only 0   1   -   -   -   -   -   -   -   -   -   -   -   -   -   -
+ * RAM Configuration     Write Only 0   -   -   -   -   -   -   -   -   -   -   -   -   -   -   -
+ * CRTC                  Read/Write -   0   -   -   -   -   r1  r0  -   -   -   -   -   -   -   -
+ * ROM select            Write only -   -   0   -   -   -   -   -   -   -   -   -   -   -   -   -
+ * Printer port          Write only -   -   -   0   -   -   -   -   -   -   -   -   -   -   -   -
+ * 8255 PPI              Read/Write -   -   -   -   0   -   r1  r0  -   -   -   -   -   -   -   -
+ * Expansion Peripherals Read/Write -   -   -   -   -   0   -   -   -   -   -   -   -   -   -   -
+ */
 static READ8_HANDLER ( AmstradCPC_ReadPortHandler )
 {
 	unsigned char data = 0xFF;
@@ -597,8 +577,10 @@ static READ8_HANDLER ( AmstradCPC_ReadPortHandler )
 	{
 		switch(r1r0) {
 		case 0x02:
-			/* CRTC Type 1 : Read Status Register
-			   CRTC Type 3 or 4 : Read from selected internal 6845 register */
+			/*
+			 * CRTC Type 1 : Read Status Register
+			 * CRTC Type 3 or 4 : Read from selected internal 6845 register
+			 */
 			switch(crtc_type) {
 			case M6845_PERSONALITY_UM6845R:
 				data = amstrad_CRTC_CR; /* Read Status Register */
@@ -618,36 +600,38 @@ static READ8_HANDLER ( AmstradCPC_ReadPortHandler )
 		}
 	}
 
-/* if b11 = 0 : 8255 PPI Read selected - bits 9 and 8 then define the PPI function access as shown below: 
-
-b9 b8 | PPI Function Read/Write status 
-0  0  | Port A data  Read/Write 
-0  1  | Port B data  Read/Write 
-1  0  | Port C data  Read/Write 
-1  1  | Control      Write Only
-*/    
+/*
+ * if b11 = 0 : 8255 PPI Read selected - bits 9 and 8 then define the PPI function access as shown below:
+ *
+ * b9 b8 | PPI Function Read/Write status
+ * 0  0  | Port A data  Read/Write
+ * 0  1  | Port B data  Read/Write
+ * 1  0  | Port C data  Read/Write
+ * 1  1  | Control      Write Only
+ */
 	if ((offset & (1<<11)) == 0)
 	{
 		if (r1r0 < 0x03 )
 			data = ppi8255_r(0, r1r0);
 	}
-/* if b10 = 0 : Expansion Peripherals Read selected
-
-bits b7-b5 are used to select an expansion peripheral. Again, this is done by resetting the peripheral's bit:
-Bit | Device 
-b7  | FDC 
-b6  | Reserved (was it ever used?) 
-b5  | Serial port 
-
-In the case of the FDC, bits b8 and b0 are used to select the specific mode of operation; all the other bits (b9,b4-b1) are ignored:
-b8 b0 Function Read/Write state 
-0 0 FDD motor control Write Only 
-0 1 not used N/A 
-1 0 Main Status register of FDC (MSR) Read Only 
-1 1 Data register of FDC Read/Write
-
-If b10 is reset but none of b7-b5 are reset, user expansion peripherals are selected.
-The exception is the case where none of b7-b0 are reset (i.e. port &FBFF), which causes the expansion peripherals to reset. 
+/*
+ * if b10 = 0 : Expansion Peripherals Read selected
+ *
+ * bits b7-b5 are used to select an expansion peripheral. Again, this is done by resetting the peripheral's bit:
+ * Bit | Device
+ * b7  | FDC
+ * b6  | Reserved (was it ever used?)
+ * b5  | Serial port
+ *
+ * In the case of the FDC, bits b8 and b0 are used to select the specific mode of operation; all the other bits (b9,b4-b1) are ignored:
+ * b8 b0 Function Read/Write state
+ * 0 0 FDD motor control Write Only
+ * 0 1 not used N/A
+ * 1 0 Main Status register of FDC (MSR) Read Only
+ * 1 1 Data register of FDC Read/Write
+ *
+ * If b10 is reset but none of b7-b5 are reset, user expansion peripherals are selected.
+ * The exception is the case where none of b7-b0 are reset (i.e. port &FBFF), which causes the expansion peripherals to reset.
  */
  	if ((offset & (1<<10)) == 0)	{
 		if ((offset & (1<<10)) == 0) {
@@ -667,21 +651,23 @@ The exception is the case where none of b7-b0 are reset (i.e. port &FBFF), which
   return data;
 }
 
-/* Offset handler for write */
+/**
+ * Offset handler for write
+ */
 static WRITE8_HANDLER ( AmstradCPC_WritePortHandler )
 {
   if ((offset & (1<<15)) == 0) {
-/* if b15 = 0 and b14 = 1 : Gate-Array Write Selected*/
+/* if b15 = 0 and b14 = 1 : Gate-Array Write Selected */
     if ((offset & (1<<14)) != 0) {
 	   	amstrad_GateArray_write(data);
     }
-/* if b15 = 0 : RAM Configuration Write Selected*/
+/* if b15 = 0 : RAM Configuration Write Selected */
       AmstradCPC_GA_SetRamConfiguration();
   }
-/*The Gate-Array and CRTC can't be selected simultaneously, which would otherwise cause potential display corruption.*/
-/* if b14 = 0 : CRTC Write Selected*/
+/* The Gate-Array and CRTC can't be selected simultaneously, which would otherwise cause potential display corruption. */
+/* if b14 = 0 : CRTC Write Selected */
   if ((offset & (1<<14)) == 0) {
-		switch ((offset & 0x0300) >> 8) { // r1r0
+		switch ((offset & 0x0300) >> 8) { /* r1r0 */
   		case 0x00: {/* Select internal 6845 register Write Only */
 #ifdef AMSTRAD_VIDEO_EVENT_LIST
   			EventList_AddItemOffset((EVENT_LIST_CODE_CRTC_INDEX_WRITE<<6), data, TIME_TO_CYCLES(0,cpu_getscanline()*cpu_getscanlineperiod()));
@@ -698,15 +684,15 @@ static WRITE8_HANDLER ( AmstradCPC_WritePortHandler )
   		} break;
 		}
 	}
-/* ROM select before GateArrayWrite ?*/
-/* b13 = 0 : ROM select Write Selected*/
+/* ROM select before GateArrayWrite ? */
+/* b13 = 0 : ROM select Write Selected */
 	if ((offset & (1<<13)) == 0) {
 	  if (previous_amstrad_UpperRom_data != (data & 0xff)) {
       AmstradCPC_SetUpperRom(data);
     }
       previous_amstrad_UpperRom_data = (data & 0xff);
 	}
-/* b12 = 0 : Printer port Write Selected*/
+/* b12 = 0 : Printer port Write Selected */
 	if ((offset & (1<<12)) == 0) {
 		/* on CPC, write to printer through LS chip */
 		/* the amstrad is crippled with a 7-bit port :( */
@@ -722,44 +708,48 @@ static WRITE8_HANDLER ( AmstradCPC_WritePortHandler )
 		}
 		previous_printer_data_byte = data;
 	}
-/* if b11 = 0 : 8255 PPI Write selected - bits 9 and 8 then define the PPI function access as shown below: 
-b9 b8 | PPI Function Read/Write status 
-0  0  | Port A data  Read/Write 
-0  1  | Port B data  Read/Write 
-1  0  | Port C data  Read/Write 
-1  1  | Control      Write Only
-*/    
+/*
+ * if b11 = 0 : 8255 PPI Write selected - bits 9 and 8 then define the PPI function access as shown below:
+ * b9 b8 | PPI Function Read/Write status
+ * 0  0  | Port A data  Read/Write
+ * 0  1  | Port B data  Read/Write
+ * 1  0  | Port C data  Read/Write
+ * 1  1  | Control      Write Only
+ */
 	if ((offset & (1<<11)) == 0) {
 		unsigned int Index = ((offset & 0x0300) >> 8);
 		ppi8255_w(0, Index, data);
 	}
 /* if b10 = 0 : Expansion Peripherals Write selected */
 	if ((offset & (1<<10)) == 0) {
-/* bits b7-b5 are used to select an expansion peripheral. This is done by resetting the peripheral's bit:
-Bit | Device 
-b7  | FDC 
-b6  | Reserved (was it ever used?) 
-b5  | Serial port 
-
-In the case of the FDC, bits b8 and b0 are used to select the specific mode of operation; 
-all the other bits (b9,b4-b1) are ignored:
-b8 b0 Function Read/Write state 
-0 0 FDD motor control Write Only 
-0 1 not used N/A 
-1 0 Main Status register of FDC (MSR) Read Only 
-1 1 Data register of FDC Read/Write 
-
-If b10 is reset but none of b7-b5 are reset, user expansion peripherals are selected.
-The exception is the case where none of b7-b0 are reset (i.e. port &FBFF), which causes the expansion peripherals to reset. 
-*/
+/*
+ * bits b7-b5 are used to select an expansion peripheral. This is done by resetting the peripheral's bit:
+ * Bit | Device
+ * b7  | FDC
+ * b6  | Reserved (was it ever used?)
+ * b5  | Serial port
+ *
+ * In the case of the FDC, bits b8 and b0 are used to select the specific mode of operation;
+ * all the other bits (b9,b4-b1) are ignored:
+ * b8 b0 Function Read/Write state
+ * 0 0 FDD motor control Write Only
+ * 0 1 not used N/A
+ * 1 0 Main Status register of FDC (MSR) Read Only
+ * 1 1 Data register of FDC Read/Write
+ *
+ * If b10 is reset but none of b7-b5 are reset, user expansion peripherals are selected.
+ * The exception is the case where none of b7-b0 are reset (i.e. port &FBFF), which causes the expansion peripherals to reset.
+ */
     if ((offset & (1<<7)) == 0) {
 			unsigned int b8b0 = ((offset & 0x0100) >> (8 - 1)) | (offset & 0x01);
 
 			switch (b8b0) {
 			case 0x00:
-        /* FDC Motor Control - Bit 0 defines the state of the FDD motor: 
-         * "1" the FDD motor will be active. 
-         * "0" the FDD motor will be in-active.*/
+        /*
+         * FDC Motor Control - Bit 0 defines the state of the FDD motor:
+         * "1" the FDD motor will be active.
+         * "0" the FDD motor will be in-active.
+         */
 				floppy_drive_set_motor_state(image_from_devtype_and_index(IO_FLOPPY, 0), (data & 0x01));
 				floppy_drive_set_motor_state(image_from_devtype_and_index(IO_FLOPPY, 1), (data & 0x01));
 				floppy_drive_set_ready_state(image_from_devtype_and_index(IO_FLOPPY, 0), 1,1);
@@ -777,10 +767,6 @@ The exception is the case where none of b7-b0 are reset (i.e. port &FBFF), which
 	multiface_io_write(offset,data);
 }
 
-/******************************************************************************************
-	Multiface emulation
-  ****************************************************************************************/
-
 static unsigned char *multiface_ram;
 static unsigned long multiface_flags;
 
@@ -791,33 +777,40 @@ static unsigned long multiface_flags;
 /* when visible OUT commands are performed! */
 #define MULTIFACE_VISIBLE				0x0004
 
-/* multiface traps calls to 0x0065 when it is active.
-This address has a RET and so executes no code.
+/*
+ * multiface traps calls to 0x0065 when it is active.
+ * This address has a RET and so executes no code.
+ *
+ * It is believed that it is used to make multiface invisible to programs
+ */
 
-It is believed that it is used to make multiface invisible to programs */
-
-/*#define MULTIFACE_0065_TOGGLE 				  0x0008*/
+/* #define MULTIFACE_0065_TOGGLE 				  0x0008 */
 
 
-/* used to setup computer if a snapshot was specified */
+/**
+ * Used to setup computer if a snapshot was specified
+ */
 static OPBASE_HANDLER( amstrad_multiface_opbaseoverride )
 {
 		int pc;
 
 		pc = activecpu_get_pc();
 
-		/* there are two places where CALL &0065 can be found
-		in the multiface rom. At this address there is a RET.
+		/*
+		 * there are two places where CALL &0065 can be found
+		 * in the multiface rom. At this address there is a RET.
+		 *
+		 * To disable the multiface from being detected, the multiface
+		 * stop button must be pressed, then the program that was stopped
+		 * must be returned to. When this is done, the multiface cannot
+		 * be detected and the out operations to page the multiface
+		 * ram/rom into the address space will not work!
+		 */
 
-		To disable the multiface from being detected, the multiface
-		stop button must be pressed, then the program that was stopped
-		must be returned to. When this is done, the multiface cannot
-		be detected and the out operations to page the multiface
-		ram/rom into the address space will not work! */
-
-		/* I assume that the hardware in the multiface detects
-		the PC set to 0x065 and uses this to enable/disable the multiface
-		*/
+		/*
+		 * I assume that the hardware in the multiface detects
+		 * the PC set to 0x065 and uses this to enable/disable the multiface
+		 */
 
 		/* I also use this to allow the stop button to be pressed again */
 		if (pc==0x0164)
@@ -848,7 +841,9 @@ void multiface_init(void)
 	multiface_ram = (unsigned char *)auto_malloc(8192);
 }
 
-/* call when a system reset is done */
+/**
+ * Call when a system reset is done
+ */
 void multiface_reset(void)
 {
 		/* stop button not pressed and ram/rom disabled */
@@ -871,7 +866,9 @@ int multiface_hardware_enabled(void)
 		return 0;
 }
 
-/* simulate the stop button has been pressed */
+/**
+ * Simulate the stop button has been pressed
+ */
 void	multiface_stop(void)
 {
 	/* multiface hardware enabled? */
@@ -883,7 +880,7 @@ void	multiface_stop(void)
 	if ((multiface_flags & MULTIFACE_STOP_BUTTON_PRESSED)==0)
 	{
 		/* initialise 0065 toggle */
-				/*multiface_flags &= ~MULTIFACE_0065_TOGGLE;*/
+				/* multiface_flags &= ~MULTIFACE_0065_TOGGLE; */
 
 		multiface_flags |= MULTIFACE_RAM_ROM_ENABLED;
 
@@ -928,7 +925,9 @@ static void multiface_rethink_memory(void)
 	}
 }
 
-/* any io writes are passed through here */
+/**
+ * Any io writes are passed through here
+ */
 static WRITE8_HANDLER(multiface_io_write)
 {
 	/* multiface hardware enabled? */
@@ -1057,7 +1056,9 @@ static WRITE8_HANDLER(multiface_io_write)
 }
 /* called when cpu acknowledges int */
 /* reset top bit of interrupt line counter */
-/* this ensures that the next interrupt is no closer than 32 lines */
+/**
+ * This ensures that the next interrupt is no closer than 32 lines
+ */
 static int 	amstrad_cpu_acknowledge_int(int cpu)
 {
   cpunum_set_input_line(0,0, CLEAR_LINE);
@@ -1072,10 +1073,12 @@ static VIDEO_EOF( amstrad )
 		multiface_stop();
 	}
 }
-/* sets up for a machine reset
-All hardware is reset and the firmware is completely initialized
-Once all tables and jumpblocks have been set up,
-control is passed to the default entry in rom 0*/
+/**
+ * Sets up for a machine reset
+ * All hardware is reset and the firmware is completely initialized
+ * Once all tables and jumpblocks have been set up,
+ * control is passed to the default entry in rom 0
+ */
 void amstrad_reset_machine(void)
 {
 	/* enable lower rom (OS rom) */
@@ -1084,7 +1087,7 @@ void amstrad_reset_machine(void)
 	/* set ram config 0 */
 	amstrad_GateArray_write(0x0c0);
 
-  // Get manufacturer name and TV refresh rate from PCB link (dipswitch for mess emulation)
+  /* Get manufacturer name and TV refresh rate from PCB link (dipswitch for mess emulation) */
 	ppi_port_inputs[amstrad_ppi_PortB] = (((readinputport(10)&MANUFACTURER_NAME)<<1) | (readinputport(10)&TV_REFRESH_RATE));
 
 	multiface_reset();
@@ -1212,7 +1215,9 @@ static UINT8 amstrad_cycle_table_ex[256]=
 	 8,  0,  0,  0,  8,  0,  0,  0,  8,  0,  0,  0,  8,  0,  0,  0
 };
 
-/* every 2us let's the crtc do the job !*/
+/**
+ * Every 2us let's the crtc do the job !
+ */
 static void amstrad_update_video_1(int dummy)
 {
 	amstrad_vh_execute_crtc_cycles(2);
@@ -1251,23 +1256,29 @@ static void amstrad_common_init(void)
 	floppy_drive_set_geometry(image_from_devtype_and_index(IO_FLOPPY, 0),  FLOPPY_DRIVE_SS_40);
 	floppy_drive_set_geometry(image_from_devtype_and_index(IO_FLOPPY, 1),  FLOPPY_DRIVE_SS_40);
 
-/* Every microsecond: 
-
-The CRTC generates a memory address using it's MA and RA signal outputs 
-The Gate-Array fetches two bytes for each address*/
+/*
+ * Every microsecond:
+ *
+ * The CRTC generates a memory address using it's MA and RA signal outputs
+ * The Gate-Array fetches two bytes for each address
+ */
 
 	timer_pulse(TIME_IN_USEC(1), 0, amstrad_vh_execute_crtc_cycles);
 
-	/* The opcode timing in the Amstrad is different to the opcode
-	timing in the core for the Z80 CPU.
+	/*
+	 * The opcode timing in the Amstrad is different to the opcode
+	 * timing in the core for the Z80 CPU.
+	 *
+	 * The Amstrad hardware issues a HALT for each memory fetch.
+	 * This has the effect of stretching the timing for Z80 opcodes,
+	 * so that they are all multiple of 4 T states long. All opcode
+	 * timings are a multiple of 1us in length.
+	 */
 
-	The Amstrad hardware issues a HALT for each memory fetch.
-	This has the effect of stretching the timing for Z80 opcodes,
-	so that they are all multiple of 4 T states long. All opcode
-	timings are a multiple of 1us in length. */
-
-	/* Using the cool code Juergen has provided, I will override
-	the timing tables with the values for the amstrad */
+	/*
+	 * Using the cool code Juergen has provided, I will override
+	 * the timing tables with the values for the amstrad
+	 */
 	cpunum_set_info_ptr(0,CPUINFO_PTR_Z80_CYCLE_TABLE+Z80_TABLE_op, amstrad_cycle_table_op);
 	cpunum_set_info_ptr(0,CPUINFO_PTR_Z80_CYCLE_TABLE+Z80_TABLE_cb, amstrad_cycle_table_cb);
 	cpunum_set_info_ptr(0,CPUINFO_PTR_Z80_CYCLE_TABLE+Z80_TABLE_ed, amstrad_cycle_table_ed);
@@ -1308,19 +1319,23 @@ static MACHINE_RESET( kccomp )
 	amstrad_common_init();
 	amstrad_reset_machine();
 
-	/* bit 1 = /TEST. When 0, KC compact will enter data transfer
-	sequence, where another system using the expansion port signals
-	DATA2,DATA1, /STROBE and DATA7 can transfer 256 bytes of program.
-	When the program has been transfered, it will be executed. This
-	is not supported in the driver */
+	/*
+	 * bit 1 = /TEST. When 0, KC compact will enter data transfer
+	 * sequence, where another system using the expansion port signals
+	 * DATA2,DATA1, /STROBE and DATA7 can transfer 256 bytes of program.
+	 * When the program has been transfered, it will be executed. This
+	 * is not supported in the driver
+	 */
 	/* bit 3,4 are tied to +5V, bit 2 is tied to 0V */
 	ppi_port_inputs[amstrad_ppi_PortB] = (1<<4) | (1<<3) | 2;
 }
 
 
-/* Memory is banked in 16k blocks. However, the multiface
-pages the memory in 8k blocks! The ROM can
-be paged into bank 0 and bank 3. */
+/*
+ * Memory is banked in 16k blocks. However, the multiface
+ * pages the memory in 8k blocks! The ROM can
+ * be paged into bank 0 and bank 3.
+ */
 static ADDRESS_MAP_START(amstrad_mem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x00000, 0x01fff) AM_READWRITE(MRA8_BANK1, MWA8_BANK9)
 	AM_RANGE(0x02000, 0x03fff) AM_READWRITE(MRA8_BANK2, MWA8_BANK10)
@@ -1332,26 +1347,33 @@ static ADDRESS_MAP_START(amstrad_mem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0e000, 0x0ffff) AM_READWRITE(MRA8_BANK8, MWA8_BANK16)
 ADDRESS_MAP_END
 
-/* I've handled the I/O ports in this way, because the ports
-are not fully decoded by the CPC h/w. Doing it this way means
-I can decode it myself and a lot of  software should work */
+/*
+ * I've handled the I/O ports in this way, because the ports
+ * are not fully decoded by the CPC h/w. Doing it this way means
+ * I can decode it myself and a lot of  software should work
+ */
 static ADDRESS_MAP_START(amstrad_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x0000, 0xffff) AM_READWRITE(AmstradCPC_ReadPortHandler, AmstradCPC_WritePortHandler)
 ADDRESS_MAP_END
 
-/* Additional notes for the AY-3-8912 in the CPC design
-Port A of the AY-3-8912 is connected to the keyboard.
-The data for a selected keyboard line can be read through Port A, as long as it is defined as input.
-The operating system and I believe all programs assume this port has been defined as input. (NWC has found a bug in the Multiface 2 software. The Multiface does not reprogram the input/output state of the AY-3-8912's registers, therefore if port A is programmed as output, the keyboard will be unresponsive and it will not be possible to use the Multiface functions.) 
-When port B is defined as input (bit 7 of register 7 is set to "0"), a read of this port will return &FF. 
-*/
+/*
+ * Additional notes for the AY-3-8912 in the CPC design
+ * Port A of the AY-3-8912 is connected to the keyboard.
+ * The data for a selected keyboard line can be read through Port A, as long as it is defined as input.
+ * The operating system and I believe all programs assume this port has been defined as input. (NWC has found a bug in the Multiface 2 software. The Multiface does not reprogram the input/output state of the AY-3-8912's registers, therefore if port A is programmed as output, the keyboard will be unresponsive and it will not be possible to use the Multiface functions.)
+ * When port B is defined as input (bit 7 of register 7 is set to "0"), a read of this port will return &FF.
+ */
 
-/* read PSG port A */
+/**
+ * Read PSG port A
+ */
 static READ8_HANDLER ( amstrad_psg_porta_read )
 {	
-/* Read CPC Keyboard
-   If keyboard matrix line 11-14 are selected, the byte is always &ff.
-   After testing on a real CPC, it is found that these never change, they always return &FF. */
+/*
+ * Read CPC Keyboard
+ * If keyboard matrix line 11-14 are selected, the byte is always &ff.
+ * After testing on a real CPC, it is found that these never change, they always return &FF.
+ */
 
 	if (amstrad_keyboard_line > 9) {
     return 0xFF;
@@ -1482,19 +1504,21 @@ INPUT_PORTS_START(amstrad)
 
 	PORT_INCLUDE( amstrad_keyboard )
 
-/* the following are defined as dipswitches, but are in fact solder links on the
- * curcuit board. The links are open or closed when the PCB is made, and are set depending on which country
- * the Amstrad system was to go to
-
-b3 b2 b1 Manufacturer Name (CPC and CPC+ only):
-0  0  0  Isp 
-0  0  1  Triumph 
-0  1  0  Saisho 
-0  1  1  Solavox 
-1  0  0  Awa 
-1  0  1  Schneider 
-1  1  0  Orion 
-1  1  1  Amstrad*/
+/*
+ * the following are defined as dipswitches, but are in fact solder links on the
+ *  * curcuit board. The links are open or closed when the PCB is made, and are set depending on which country
+ *  * the Amstrad system was to go to
+ *
+ * b3 b2 b1 Manufacturer Name (CPC and CPC+ only):
+ * 0  0  0  Isp
+ * 0  0  1  Triumph
+ * 0  1  0  Saisho
+ * 0  1  1  Solavox
+ * 1  0  0  Awa
+ * 1  0  1  Schneider
+ * 1  1  0  Orion
+ * 1  1  1  Amstrad
+ */
 PORT_START
 	PORT_DIPNAME( 0x07, 0x07, "Manufacturer Name" )
 	PORT_DIPSETTING(    0x00, "Isp" )
@@ -1510,15 +1534,16 @@ PORT_START
 	PORT_DIPSETTING(    0x00, "60 Hz" )
 	PORT_DIPSETTING(    0x10, "50 Hz" )
 
-/* Part number Manufacturer Type number
-   UM6845      UMC          0 
-   HD6845S     Hitachi      0 
-   UM6845R     UMC          1 
-   MC6845      Motorola     2 
-   AMS40489    Amstrad      3
-   Pre-ASIC??? Amstrad?     4 In the "cost-down" CPC6128, the CRTC functionality is integrated into a single ASIC IC. This ASIC is often refered to as the "Pre-ASIC" because it preceeded the CPC+ ASIC
-As far as I know, the KC compact used HD6845S only. 
-*/
+/*
+ * Part number Manufacturer Type number
+ *    UM6845      UMC          0
+ *    HD6845S     Hitachi      0
+ *    UM6845R     UMC          1
+ *    MC6845      Motorola     2
+ *    AMS40489    Amstrad      3
+ *    Pre-ASIC??? Amstrad?     4 In the "cost-down" CPC6128, the CRTC functionality is integrated into a single ASIC IC. This ASIC is often refered to as the "Pre-ASIC" because it preceeded the CPC+ ASIC
+ * As far as I know, the KC compact used HD6845S only.
+ */
 	PORT_START_TAG("crtc")
 	PORT_DIPNAME( 0xFF, M6845_PERSONALITY_UM6845R, "CRTC Type" )
 	PORT_DIPSETTING(M6845_PERSONALITY_UM6845, "Type 0 - UM6845" )
@@ -1545,9 +1570,6 @@ INPUT_PORTS_START(kccomp)
 	PORT_INCLUDE( amstrad_keyboard )
 INPUT_PORTS_END
 
-/* --------------------
-   - AY8910_interface -
-   --------------------*/
 static struct AY8910interface ay8912_interface =
 {
 	amstrad_psg_porta_read,	/* portA read */
@@ -1558,22 +1580,25 @@ static struct AY8910interface ay8912_interface =
 
 
 
-/* actual clock to CPU is 4Mhz, but it is slowed by memory
-accessess. A HALT is used for every memory access by the CPU.
-This stretches the timing for opcodes, and gives an effective
-speed of 3.8Mhz */
+/*
+ * actual clock to CPU is 4Mhz, but it is slowed by memory
+ * accessess. A HALT is used for every memory access by the CPU.
+ * This stretches the timing for opcodes, and gives an effective
+ * speed of 3.8Mhz
+ */
 
-/* Info about structures below:
-
-	The Amstrad has a CPU running at 4Mhz, slowed with wait states.
-	I have measured 19968 NOP instructions per frame, which gives,
-	50.08 fps as the tv refresh rate.
-
-  There are 312 lines on a PAL screen, giving 64us per line.
-
-  There is only 50us visible per line, and 35*8 lines visible on the screen.
-
-  This is the reason why the displayed area is not the same as the visible area.
+/*
+ * Info about structures below:
+ *
+ *   The Amstrad has a CPU running at 4Mhz, slowed with wait states.
+ *   I have measured 19968 NOP instructions per frame, which gives,
+ *   50.08 fps as the tv refresh rate.
+ *
+ * There are 312 lines on a PAL screen, giving 64us per line.
+ *
+ * There is only 50us visible per line, and 35*8 lines visible on the screen.
+ *
+ * This is the reason why the displayed area is not the same as the visible area.
  */
 
 static MACHINE_DRIVER_START( amstrad )
@@ -1630,22 +1655,16 @@ static MACHINE_DRIVER_START( cpcplus )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 /* cpc6128.rom contains OS in first 16k, BASIC in second 16k */
-/* cpcados.rom contains Amstrad DOS */
-
-
+/**
+ * cpcados.rom contains Amstrad DOS
+ */
 static void cpc6128_floppy_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
 		default:										legacydsk_device_getinfo(devclass, state, info); break;
@@ -1657,7 +1676,7 @@ static void cpc6128_cassette_getinfo(const device_class *devclass, UINT32 state,
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_CASSETTE_DEFAULT_STATE:		info->i = CASSETTE_STOPPED | CASSETTE_SPEAKER_ENABLED; break;
 
@@ -1670,7 +1689,7 @@ static void cpc6128_printer_getinfo(const device_class *devclass, UINT32 state, 
 	/* printer */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										printer_device_getinfo(devclass, state, info); break;
@@ -1689,14 +1708,14 @@ static void cpcplus_cartslot_getinfo(const device_class *devclass, UINT32 state,
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_amstrad_plus_cartridge; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "cpr"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -1708,10 +1727,10 @@ static void cpcplus_snapshot_getinfo(const device_class *devclass, UINT32 state,
 	/* snapshot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "sna"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_SNAPSHOT_LOAD:					info->f = (genf *) snapshot_load_amstrad; break;
 
 		default:										snapshot_device_getinfo(devclass, state, info); break;
@@ -1725,11 +1744,11 @@ SYSTEM_CONFIG_START(cpcplus)
 SYSTEM_CONFIG_END
 
 
-/* ---------------------------------------------
-   - Rom definition for the ROM loading system -
-   ---------------------------------------------*/
-/* I am loading the roms outside of the Z80 memory area, because they
-are banked. */
+/* - Rom definition for the ROM loading system - */
+/*
+ * I am loading the roms outside of the Z80 memory area, because they
+ * are banked.
+ */
 ROM_START(cpc6128)
 	/* this defines the total memory size - 64k ram, 16k OS, 16k BASIC, 16k DOS */
 	ROM_REGION(0x020000, REGION_CPU1,0)
@@ -1743,7 +1762,7 @@ ROM_END
 
 ROM_START(cpc6128f)
 
-/* this defines the total memory size (128kb))- 64k ram, 16k OS, 16k BASIC, 16k DOS +16k*/
+/* this defines the total memory size (128kb))- 64k ram, 16k OS, 16k BASIC, 16k DOS +16k */
 	ROM_REGION(0x020000, REGION_CPU1,0)
 
 /* load the os to offset 0x01000 from memory base */
@@ -1779,7 +1798,7 @@ ROM_START(kccomp)
 	ROM_LOAD("farben.rom", 0x018000, 0x0800, CRC(a50fa3cf) SHA1(2f229ac9f62d56973139dad9992c208421bc0f51))
 
 	/* fake region - required by graphics decode structure */
-	/*ROM_REGION(0x0c00, REGION_GFX1) */
+	/* ROM_REGION(0x0c00, REGION_GFX1) */
 ROM_END
 
 
@@ -1794,7 +1813,7 @@ ROM_START(cpc464p)
 	ROM_REGION(0, REGION_CPU1,0)
 ROM_END
 
-/*      YEAR  NAME    PARENT	COMPAT  MACHINE    INPUT    INIT    CONFIG,  COMPANY               FULLNAME */
+/* YEAR  NAME    PARENT	COMPAT  MACHINE    INPUT    INIT    CONFIG,  COMPANY               FULLNAME */
 COMP( 1984, cpc464,   0,		0,		amstrad,  amstrad,	0,		cpc6128, "Amstrad plc", "Amstrad/Schneider CPC464", 0)
 COMP( 1985, cpc664,   cpc464,	0,		amstrad,  amstrad,	0,	    cpc6128, "Amstrad plc", "Amstrad/Schneider CPC664", 0)
 COMP( 1985, cpc6128,  cpc464,	0,		amstrad,  amstrad,	0,	    cpc6128, "Amstrad plc", "Amstrad/Schneider CPC6128", 0)

@@ -1,152 +1,147 @@
 // license:LGPL-2.1+
 // copyright-holders:Michael Zapf
 /*
-	MESS Driver for TI-99/8 Computer.
-	Raphael Nabet, 2003.
-*/
+ * MESS Driver for TI-99/8 Computer.
+ * Raphael Nabet, 2003.
+ */
 /*
-	TI-99/8 preliminary info:
-
-Name: Texas Instruments Computer TI-99/8 (no "Home")
-
-References:
-	* machine room <http://...>
-	* TI99/8 user manual
-	* TI99/8 schematics
-	* TI99/8 ROM source code
-	* Message on TI99 yahoo group for CPU info
-
-General:
-	* a few dozen units were built in 1983, never released
-	* CPU is a custom variant of tms9995 (part code MP9537): the 16-bit RAM and
-	  (presumably) the on-chip decrementer are disabled
-	* 220kb(?) of ROM, including monitor, GPL interpreter, TI-extended basic
-	  II, and a P-code interpreter with a few utilities.  More specifically:
-	  - 32kb system ROM with GPL interpreter, TI-extended basic II and a few
-	    utilities (no dump, but 90% of source code is available and has been
-	    compiled)
-	  - 18kb system GROMs, with monitor and TI-extended basic II (no dump,
-	    but source code is available and has been compiled)
-	  - 4(???)kb DSR ROM for hexbus (no dump)
-	  - 32(?)kb speech ROM: contents are slightly different from the 99/4(a)
-	    speech ROMs, due to the use of a tms5220 speech synthesizer instead of
-	    the older tms0285 (no dump, but 99/4(a) speech ROMs should work mostly
-	    OK)
-	  - 12(???)kb ROM with PCode interpreter (no dump)
-	  - 2(3???)*48kb of GROMs with PCode data files (no dump)
-	* 2kb SRAM (16 bytes of which are hidden), 64kb DRAM (expandable to almost
-	  16MBytes), 16kb vdp RAM
-	* tms9118 vdp (similar to tms9918a, slightly different bus interface and
-	  timings)
-	* I/O
-	  - 50-key keyboard, plus 2 optional joysticks
-	  - sound and speech (both ti99/4(a)-like)
-	  - Hex-Bus
-	  - Cassette
-	* cartridge port on the top
-	* 50-pin(?) expansion port on the back
-	* Programs can enable/disable the ROM and memory mapped register areas.
-
-Mapper:
-	Mapper has 4kb page size (-> 16 pages per map file), 32 bits per page
-	entry.  Address bits A0-A3 are the page index, whereas bits A4-A15 are the
-	offset in the page.  Physical address space is 16Mbytes.  All pages are 4
-	kBytes in lenght, and they can start anywhere in the 24-bit physical
-	address space.  The mapper can load any of 4 map files from SRAM by DMA.
-	Map file 0 is used by BIOS, file 1 by memory XOPs(?), file 2 by P-code
-	interpreter(???).
-
-	Format of map table entry:
-	* bit 0: WTPROT: page is write protected if 1
-	* bit 1: XPROT: page is execute protected if 1
-	* bit 2: RDPROT: page is read protected if 1
-	* bit 3: reserved, value is ignored
-	* bits 4-7: reserved, always forced to 0
-	* bits 8-23: page base address in 24-bit virtual address space
-
-	Format of mapper control register:
-	* bit 0-4: unused???
-	* bit 5-6: map file to load/save (0 for file 0, 1 for file 1, etc.)
-	* bit 7: 0 -> load map file from RAM, 1 -> save map file to RAM
-
-	Format of mapper status register (cleared by read):
-	* bit 0: WPE - Write-Protect Error
-	* bit 1: XCE - eXeCute Error
-	* bit 2: RPE - Read-Protect Error
-	* bits 3-7: unused???
-
-	Memory error interrupts are enabled by setting WTPROT/XPROT/RDPROT.  When
-	an error occurs, the tms9901 INT1* pin is pulled low (active).  The pin
-	remains low until the mapper status register is read.
-
-24-bit address map:
-	* >000000->00ffff: console RAM
-	* >010000->feffff: expansion?
-	* >ff0000->ff0fff: empty???
-	* >ff1000->ff3fff: unused???
-	* >ff4000->ff5fff: DSR space
-	* >ff6000->ff7fff: cartridge space
-	* >ff8000->ff9fff(???): >4000 ROM (normally enabled with a write to CRU >2700)
-	* >ffa000->ffbfff(?): >2000 ROM
-	* >ffc000->ffdfff(?): >6000 ROM
-
-
-CRU map:
-	Since the tms9995 supports full 15-bit CRU addresses, the >1000->17ff
-	(>2000->2fff) range was assigned to support up to 16 extra expansion slot.
-	The good thing with using >1000->17ff is the fact that older expansion
-	cards that only decode 12 address bits will think that addresses
-	>1000->17ff refer to internal TI99 peripherals (>000->7ff range), which
-	suppresses any risk of bus contention.
-	* >0000->001f (>0000->003e): tms9901
-	  - P4: 1 -> MMD (Memory Mapped Devices?) at >8000, ROM enabled
-	  - P5: 1 -> no P-CODE GROMs
-	* >0800->17ff (>1000->2ffe): Peripheral CRU space
-	* >1380->13ff (>2700->27fe): Internal DSR, with two output bits:
-	  - >2700: Internal DSR select (parts of Basic and various utilities)
-	  - >2702: SBO -> hardware reset
-
-
-Memory map (TMS9901 P4 == 1):
-	When TMS9901 P4 output is set, locations >8000->9fff are ignored by mapper.
-	* >8000->83ff: SRAM (>8000->80ff is used by the mapper DMA controller
-	  to hold four map files) (r/w)
-	* >8400: sound port (w)
-	* >8410->87ff: SRAM (r/w)
-	* >8800: VDP data read port (r)
-	* >8802: VDP status read port (r)
-	* >8810: memory mapper status and control registers (r/w)
-	* >8c00: VDP data write port (w)
-	* >8c02: VDP address and register write port (w)
-	* >9000: speech synthesizer read port (r)
-	* >9400: speech synthesizer write port (w)
-	* >9800 GPL data read port (r)
-	* >9802 GPL address read port (r)
-	* >9c00 GPL data write port -- unused (w)
-	* >9c02 GPL address write port (w)
-
-
-Memory map (TMS9901 P5 == 0):
-	When TMS9901 P5 output is cleared, locations >f840->f8ff(?) are ignored by
-	mapper.
-	* >f840: data port for P-code grom library 0 (r?)
-	* >f880: data port for P-code grom library 1 (r?)
-	* >f8c0: data port for P-code grom library 2 (r?)
-	* >f842: address port for P-code grom library 0 (r/w?)
-	* >f882: address port for P-code grom library 1 (r/w?)
-	* >f8c2: address port for P-code grom library 2 (r/w?)
-
-
-Cassette interface:
-	Identical to ti99/4(a), except that the CS2 unit is not implemented.
-
-
-Keyboard interface:
-	The keyboard interface uses the console tms9901 PSI, but the pin assignment
-	and key matrix are different from both 99/4 and 99/4a.
-	- P0-P3: column select
-	- INT6*-INT11*: row inputs (int6* is only used for joystick fire)
-*/
+ *     TI-99/8 preliminary info:
+ *
+ * Name: Texas Instruments Computer TI-99/8 (no "Home")
+ *
+ * References:
+ *     * machine room <http://...>
+ *     * TI99/8 user manual
+ *     * TI99/8 schematics
+ *     * TI99/8 ROM source code
+ *     * Message on TI99 yahoo group for CPU info
+ *
+ * General:
+ *     * a few dozen units were built in 1983, never released
+ *     * CPU is a custom variant of tms9995 (part code MP9537): the 16-bit RAM and
+ *       (presumably) the on-chip decrementer are disabled
+ *     * 220kb(?) of ROM, including monitor, GPL interpreter, TI-extended basic
+ *       II, and a P-code interpreter with a few utilities.  More specifically:
+ *       - 32kb system ROM with GPL interpreter, TI-extended basic II and a few
+ *         utilities (no dump, but 90% of source code is available and has been
+ *         compiled)
+ *       - 18kb system GROMs, with monitor and TI-extended basic II (no dump,
+ *         but source code is available and has been compiled)
+ *       - 4(???)kb DSR ROM for hexbus (no dump)
+ *       - 32(?)kb speech ROM: contents are slightly different from the 99/4(a)
+ *         speech ROMs, due to the use of a tms5220 speech synthesizer instead of
+ *         the older tms0285 (no dump, but 99/4(a) speech ROMs should work mostly
+ *         OK)
+ *       - 12(???)kb ROM with PCode interpreter (no dump)
+ *       - 2(3???)*48kb of GROMs with PCode data files (no dump)
+ *     * 2kb SRAM (16 bytes of which are hidden), 64kb DRAM (expandable to almost
+ *       16MBytes), 16kb vdp RAM
+ *     * tms9118 vdp (similar to tms9918a, slightly different bus interface and
+ *       timings)
+ *     * I/O
+ *       - 50-key keyboard, plus 2 optional joysticks
+ *       - sound and speech (both ti99/4(a)-like)
+ *       - Hex-Bus
+ *       - Cassette
+ *     * cartridge port on the top
+ *     * 50-pin(?) expansion port on the back
+ *     * Programs can enable/disable the ROM and memory mapped register areas.
+ *
+ * Mapper:
+ *     Mapper has 4kb page size (-> 16 pages per map file), 32 bits per page
+ *     entry.  Address bits A0-A3 are the page index, whereas bits A4-A15 are the
+ *     offset in the page.  Physical address space is 16Mbytes.  All pages are 4
+ *     kBytes in lenght, and they can start anywhere in the 24-bit physical
+ *     address space.  The mapper can load any of 4 map files from SRAM by DMA.
+ *     Map file 0 is used by BIOS, file 1 by memory XOPs(?), file 2 by P-code
+ *     interpreter(???).
+ *
+ *     Format of map table entry:
+ *     * bit 0: WTPROT: page is write protected if 1
+ *     * bit 1: XPROT: page is execute protected if 1
+ *     * bit 2: RDPROT: page is read protected if 1
+ *     * bit 3: reserved, value is ignored
+ *     * bits 4-7: reserved, always forced to 0
+ *     * bits 8-23: page base address in 24-bit virtual address space
+ *
+ *     Format of mapper control register:
+ *     * bit 0-4: unused???
+ *     * bit 5-6: map file to load/save (0 for file 0, 1 for file 1, etc.)
+ *     * bit 7: 0 -> load map file from RAM, 1 -> save map file to RAM
+ *
+ *     Format of mapper status register (cleared by read):
+ *     * bit 0: WPE - Write-Protect Error
+ *     * bit 1: XCE - eXeCute Error
+ *     * bit 2: RPE - Read-Protect Error
+ *     * bits 3-7: unused???
+ *
+ *     Memory error interrupts are enabled by setting WTPROT/XPROT/RDPROT.  When
+ *     an error occurs, the tms9901 INT1* pin is pulled low (active).  The pin
+ *     remains low until the mapper status register is read.
+ *
+ * 24-bit address map:
+ *     * >000000->00ffff: console RAM
+ *     * >010000->feffff: expansion?
+ *     * >ff0000->ff0fff: empty???
+ *     * >ff1000->ff3fff: unused???
+ *     * >ff4000->ff5fff: DSR space
+ *     * >ff6000->ff7fff: cartridge space
+ *     * >ff8000->ff9fff(???): >4000 ROM (normally enabled with a write to CRU >2700)
+ *     * >ffa000->ffbfff(?): >2000 ROM
+ *     * >ffc000->ffdfff(?): >6000 ROM
+ *
+ * CRU map:
+ *     Since the tms9995 supports full 15-bit CRU addresses, the >1000->17ff
+ *     (>2000->2fff) range was assigned to support up to 16 extra expansion slot.
+ *     The good thing with using >1000->17ff is the fact that older expansion
+ *     cards that only decode 12 address bits will think that addresses
+ *     >1000->17ff refer to internal TI99 peripherals (>000->7ff range), which
+ *     suppresses any risk of bus contention.
+ *     * >0000->001f (>0000->003e): tms9901
+ *       - P4: 1 -> MMD (Memory Mapped Devices?) at >8000, ROM enabled
+ *       - P5: 1 -> no P-CODE GROMs
+ *     * >0800->17ff (>1000->2ffe): Peripheral CRU space
+ *     * >1380->13ff (>2700->27fe): Internal DSR, with two output bits:
+ *       - >2700: Internal DSR select (parts of Basic and various utilities)
+ *       - >2702: SBO -> hardware reset
+ *
+ * Memory map (TMS9901 P4 == 1):
+ *     When TMS9901 P4 output is set, locations >8000->9fff are ignored by mapper.
+ *     * >8000->83ff: SRAM (>8000->80ff is used by the mapper DMA controller
+ *       to hold four map files) (r/w)
+ *     * >8400: sound port (w)
+ *     * >8410->87ff: SRAM (r/w)
+ *     * >8800: VDP data read port (r)
+ *     * >8802: VDP status read port (r)
+ *     * >8810: memory mapper status and control registers (r/w)
+ *     * >8c00: VDP data write port (w)
+ *     * >8c02: VDP address and register write port (w)
+ *     * >9000: speech synthesizer read port (r)
+ *     * >9400: speech synthesizer write port (w)
+ *     * >9800 GPL data read port (r)
+ *     * >9802 GPL address read port (r)
+ *     * >9c00 GPL data write port -- unused (w)
+ *     * >9c02 GPL address write port (w)
+ *
+ * Memory map (TMS9901 P5 == 0):
+ *     When TMS9901 P5 output is cleared, locations >f840->f8ff(?) are ignored by
+ *     mapper.
+ *     * >f840: data port for P-code grom library 0 (r?)
+ *     * >f880: data port for P-code grom library 1 (r?)
+ *     * >f8c0: data port for P-code grom library 2 (r?)
+ *     * >f842: address port for P-code grom library 0 (r/w?)
+ *     * >f882: address port for P-code grom library 1 (r/w?)
+ *     * >f8c2: address port for P-code grom library 2 (r/w?)
+ *
+ * Cassette interface:
+ *     Identical to ti99/4(a), except that the CS2 unit is not implemented.
+ *
+ * Keyboard interface:
+ *     The keyboard interface uses the console tms9901 PSI, but the pin assignment
+ *     and key matrix are different from both 99/4 and 99/4a.
+ *     - P0-P3: column select
+ *     - INT6*-INT11*: row inputs (int6* is only used for joystick fire)
+ */
 
 #include "driver.h"
 #include "inputx.h"
@@ -166,9 +161,7 @@ Keyboard interface:
 #include "sound/5220intf.h"
 #include "devices/harddriv.h"
 
-/*
-	Memory map - see description above
-*/
+/* Memory map - see description above */
 
 static ADDRESS_MAP_START(ti99_8_memmap, ADDRESS_SPACE_PROGRAM, 8)
 
@@ -177,9 +170,7 @@ static ADDRESS_MAP_START(ti99_8_memmap, ADDRESS_SPACE_PROGRAM, 8)
 ADDRESS_MAP_END
 
 
-/*
-	CRU map - see description above
-*/
+/* CRU map - see description above */
 
 static ADDRESS_MAP_START(ti99_8_writecru, ADDRESS_SPACE_IO, 8)
 
@@ -351,9 +342,7 @@ INPUT_PORTS_START(ti99_8)
 
 INPUT_PORTS_END
 
-/*
-	TMS5220 speech synthesizer
-*/
+/* TMS5220 speech synthesizer */
 static struct TMS5220interface tms5220interface =
 {
 	NULL,						/* no IRQ callback */
@@ -381,9 +370,11 @@ static const TMS9928a_interface tms9129_interface =
 static struct tms9995reset_param ti99_8_processor_config =
 {
 	1,				/* enable automatic wait state generation */
-					/* (in January 83 99/8 schematics sheet 9: the delay logic
-					seems to keep READY low for one cycle when RESET* is
-					asserted, but the timings are completely wrong this way) */
+					/*
+					 * (in January 83 99/8 schematics sheet 9: the delay logic
+					 * seems to keep READY low for one cycle when RESET* is
+					 * asserted, but the timings are completely wrong this way)
+					 */
 	0,				/* no IDLE callback */
 	1				/* MP9537 mask */
 };
@@ -397,11 +388,11 @@ static MACHINE_DRIVER_START(ti99_8_60hz)
 	MDRV_CPU_PROGRAM_MAP(ti99_8_memmap, 0)
 	MDRV_CPU_IO_MAP(ti99_8_readcru, ti99_8_writecru)
 	MDRV_CPU_VBLANK_INT(ti99_vblank_interrupt, 1)
-	/*MDRV_CPU_PERIODIC_INT(func, rate)*/
+	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/*MDRV_INTERLEAVE(interleave)*/
+	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( ti99 )
 
@@ -428,11 +419,11 @@ static MACHINE_DRIVER_START(ti99_8_50hz)
 	MDRV_CPU_PROGRAM_MAP(ti99_8_memmap, 0)
 	MDRV_CPU_IO_MAP(ti99_8_readcru, ti99_8_writecru)
 	MDRV_CPU_VBLANK_INT(ti99_vblank_interrupt, 1)
-	/*MDRV_CPU_PERIODIC_INT(func, rate)*/
+	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/*MDRV_INTERLEAVE(interleave)*/
+	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( ti99 )
 
@@ -451,19 +442,17 @@ static MACHINE_DRIVER_START(ti99_8_50hz)
 
 MACHINE_DRIVER_END
 
-/*
-  ROM loading
-*/
+/* ROM loading */
 ROM_START(ti99_8)
-	/*CPU memory space*/
+	/* CPU memory space */
 	ROM_REGION(region_cpu1_len_8,REGION_CPU1,0)
 	ROM_LOAD("998rom.bin", 0x0000, 0x8000, NO_DUMP)		/* system ROMs */
 
-	/*GROM memory space*/
+	/* GROM memory space */
 	ROM_REGION(0x10000, region_grom, 0)
 	ROM_LOAD("998grom.bin", 0x0000, 0x6000, NO_DUMP)	/* system GROMs */
 
-	/*DSR ROM space*/
+	/* DSR ROM space */
 	ROM_REGION(region_dsr_len, region_dsr, 0)
 	ROM_LOAD_OPTIONAL("disk.bin", offset_fdc_dsr, 0x2000, CRC(8f7df93f) SHA1(ed91d48c1eaa8ca37d5055bcf67127ea51c4cad5)) /* TI disk DSR ROM */
 #if HAS_99CCFDC
@@ -476,7 +465,7 @@ ROM_START(ti99_8)
 	/* HSGPL memory space */
 	ROM_REGION(region_hsgpl_len, region_hsgpl, 0)
 
-	/*TMS5220 ROM space*/
+	/* TMS5220 ROM space */
 	ROM_REGION(0x8000, region_speech_rom, 0)
 	ROM_LOAD_OPTIONAL("spchrom.bin", 0x0000, 0x8000, BAD_DUMP CRC(58b155f7)) /* system speech ROM */
 
@@ -489,7 +478,7 @@ static void ti99_8_cassette_getinfo(const device_class *devclass, UINT32 state, 
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -501,18 +490,18 @@ static void ti99_8_cartslot_getinfo(const device_class *devclass, UINT32 state, 
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_CARTSLOT; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 0; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 3; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_ti99_cart; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti99_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "bin,c,d,g,m,crom,drom,grom,mrom"); break;
 	}
 }
@@ -522,10 +511,10 @@ static void ti99_8_floppy_getinfo(const device_class *devclass, UINT32 state, un
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_ti99; break;
 
 		default:										floppy_device_getinfo(devclass, state, info); break;
@@ -537,19 +526,19 @@ static void ti99_8_harddisk_getinfo(const device_class *devclass, UINT32 state, 
 	/* harddisk */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_HARDDISK; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 3; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_mess_hd; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_ti99_hd; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti99_hd; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "hd"); break;
 	}
 }
@@ -559,18 +548,18 @@ static void ti99_8_parallel_getinfo(const device_class *devclass, UINT32 state, 
 	/* parallel */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_PARALLEL; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_ti99_4_pio; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti99_4_pio; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), ""); break;
 	}
 }
@@ -580,18 +569,18 @@ static void ti99_8_serial_getinfo(const device_class *devclass, UINT32 state, un
 	/* serial */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_SERIAL; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_ti99_4_rs232; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti99_4_rs232; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), ""); break;
 	}
 }
@@ -602,19 +591,19 @@ static void ti99_8_memcard_getinfo(const device_class *devclass, UINT32 state, u
 	/* memcard */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_MEMCARD; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_smartmedia; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_smartmedia; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_smartmedia; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), ""); break;
 	}
 }
@@ -633,12 +622,12 @@ SYSTEM_CONFIG_START(ti99_8)
 	CONFIG_DEVICE(ti99_ide_harddisk_getinfo)
 	CONFIG_DEVICE(ti99_8_parallel_getinfo)
 	CONFIG_DEVICE(ti99_8_serial_getinfo)
-	/*CONFIG_DEVICE(ti99_8_quickload_getinfo)*/
+	/* CONFIG_DEVICE(ti99_8_quickload_getinfo) */
 	CONFIG_DEVICE(ti99_8_memcard_getinfo)
 #endif
 
 SYSTEM_CONFIG_END
 
-/*		YEAR	NAME		PARENT		COMPAT	MACHINE		INPUT	INIT		CONFIG		COMPANY					FULLNAME */
+/* YEAR	NAME		PARENT		COMPAT	MACHINE		INPUT	INIT		CONFIG		COMPANY					FULLNAME */
 COMP(	1983,	ti99_8,		0,			0,		ti99_8_60hz,ti99_8,	ti99_8,		ti99_8,		"Texas Instruments",	"TI-99/8 Computer (US)" , 0)
 COMP(	1983,	ti99_8e,	ti99_8,		0,		ti99_8_50hz,ti99_8,	ti99_8,		ti99_8,		"Texas Instruments",	"TI-99/8 Computer (Europe)" , 0)

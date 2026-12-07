@@ -1,29 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
 /*
-** Model 1 coprocessor TGP simulation
-*/
+ * * Model 1 coprocessor TGP simulation
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C, from MAME 0.215 (the last version with the high level TGP)
-    and from the current MAME model1_m.cpp (copro tables and data ROM access).
-
-    The TGP runs in C (HLE): each function runs as soon as the V60 has pushed
-    its arguments. For the 315-5573 and 315-5711 games every function they
-    call was checked call by call against the real program and gives the same
-    results bit for bit.
-
-    Development builds (-DMODEL1_TGP_DEV) also run the real MB86233 on the
-    dumped program, selected with the environment variable MODEL1_TGP:
-
-    - lle: the real TGP only.
-
-    - oracle: the game runs on the real TGP, the HLE gets the same input and
-      every call is compared, with the function, its arguments and the results
-      of both logged when they differ.
-*/
+ * Differences from MAME:
+ *
+ * Written in C, from MAME 0.215 (the last version with the high level TGP)
+ * and from the current MAME model1_m.cpp (copro tables and data ROM access).
+ *
+ * The TGP runs in C (HLE): each function runs as soon as the V60 has pushed
+ * its arguments. For the 315-5573 and 315-5711 games every function they
+ * call was checked call by call against the real program and gives the same
+ * results bit for bit.
+ *
+ * Development builds (-DMODEL1_TGP_DEV) also run the real MB86233 on the
+ * dumped program, selected with the environment variable MODEL1_TGP:
+ *
+ * - lle: the real TGP only.
+ *
+ * - oracle: the game runs on the real TGP, the HLE gets the same input and
+ *   every call is compared, with the function, its arguments and the results
+ *   of both logged when they differ.
+ */
 
 #include <math.h>
 
@@ -36,8 +36,10 @@
 
 #define CPU_MAIN	0
 
-/* C89: sqrtf is C99 (MSVC 2005 has none). The square root of a float done
-   in double and rounded to float is the same value */
+/**
+ * C89: sqrtf is C99 (MSVC 2005 has none). The square root of a float done
+ * in double and rounded to float is the same value
+ */
 static float tgp_sqrt( float x )
 {
 	return (float)sqrt( (double)x );
@@ -57,21 +59,17 @@ int model1_tgp_table;		/* MODEL1_TGP_TABLE_VR, _SWA or _VF */
 int model1_tgp_cpu = -1;	/* CPU number of the MB86233, -1 without it */
 
 
-/*************************************
- *  float <-> bits
- *************************************/
 
 
 
-
-/*************************************
- *  FIFOs between the V60 and the TGP
-
-    As MAME's generic_fifo: a push is never lost, it may go past the
-    size and then the writer waits; a pop from an empty FIFO makes the
-    reader repeat the access and wait for a push. With the HLE the TGP
-    side is synchronous, so only the V60 ever waits.
- *************************************/
+/*
+ * *  FIFOs between the V60 and the TGP
+ *
+ *    As MAME's generic_fifo: a push is never lost, it may go past the
+ *    size and then the writer waits; a pop from an empty FIFO makes the
+ *    reader repeat the access and wait for a push. With the HLE the TGP
+ *    side is synchronous, so only the V60 ever waits.
+ */
 
 #define FIFO_SIZE	16
 #define FIFO_ALLOC	512
@@ -120,7 +118,9 @@ static void fifo_push( struct m1_fifo *f, UINT32 v )
 	}
 }
 
-/* returns 0 and sets *ok = 0 when empty: the reader must repeat */
+/**
+ * Returns 0 and sets *ok = 0 when empty: the reader must repeat
+ */
 static UINT32 fifo_pop( struct m1_fifo *f, int *ok )
 {
 	UINT32 v;
@@ -153,10 +153,6 @@ INLINE UINT32 fifo_peek( struct m1_fifo *f, int n )
 }
 
 
-/*************************************
- *  TGP state
- *************************************/
-
 static UINT32 tgp_data_ram[ 0x400 ];	/* the real TGP's data RAM */
 static UINT32 *copro_ram_lle;		/* RAM seen by the V60 and the real TGP */
 static UINT32 *copro_ram_hle;		/* RAM of the HLE (same buffer unless oracle) */
@@ -180,9 +176,11 @@ static UINT32 m_copro_hle_active_list_pos, m_copro_hle_active_list_length;
 static UINT32 m_copro_hle_list_length;
 static UINT32 m_copro_hle_ram_scan_adr;
 
-/* the copro RAM address registers step by 4 with bit 18 set: the TGP walks
-   one of the 4 words (x, y, z, radius) of its vertex records, as current
-   MAME */
+/**
+ * The copro RAM address registers step by 4 with bit 18 set: the TGP walks
+ * one of the 4 words (x, y, z, radius) of its vertex records, as current
+ * MAME
+ */
 static UINT32 ram_adr_next( UINT32 adr )
 {
 	return adr + ( ( adr & 0x40000 ) ? 4 : 1 );
@@ -195,13 +193,17 @@ static UINT32 ram_scan( void )
 	return a & ( DS - 1 );
 }
 
-/* the matrix stack as the TGP keeps it: slots in its RAM, the current
-   matrix is the slot at the base, a depth counter beside it */
-/* the TGP's data RAM 0x200-0x3ff as the programs use it: 315-5573 and
-   315-5711 keep 12 word matrix slots from 0x330, 315-5711 its accumulator
-   stack at 0x390-0x39f (deep matrix stacks run into it, as on the real
-   TGP); 315-5724 keeps 16 word slots from 0x230 and its saved matrices
-   from 0x2b0 */
+/*
+ * the matrix stack as the TGP keeps it: slots in its RAM, the current
+ * matrix is the slot at the base, a depth counter beside it
+ */
+/*
+ * the TGP's data RAM 0x200-0x3ff as the programs use it: 315-5573 and
+ * 315-5711 keep 12 word matrix slots from 0x330, 315-5711 its accumulator
+ * stack at 0x390-0x39f (deep matrix stacks run into it, as on the real
+ * TGP); 315-5724 keeps 16 word slots from 0x230 and its saved matrices
+ * from 0x2b0
+ */
 #define DRAM_MAT	0x130
 #define DRAM_ACC	0x190
 #define DRAM_MAT_VF	0x030
@@ -247,10 +249,6 @@ static UINT32 copro_data_u32( UINT32 offset )
 	return copro_data ? copro_data[ offset & copro_data_mask ] : 0;
 }
 
-/*************************************
- *  HLE FIFO access
- *************************************/
-
 static void fifoout_push( UINT32 data )
 {
 	fifo_push( &hle_out, data );
@@ -274,12 +272,10 @@ static float fifoin_pop_f( void )
 }
 
 
-/*************************************
- *  TGP functions (MAME 0.215)
- *************************************/
-
-/* sine and cosine as the TGP gets them: the quarter wave table (opr14742/3)
-   behind its I/O ports 0x20-0x23, a 16 bit angle */
+/**
+ * Sine and cosine as the TGP gets them: the quarter wave table (opr14742/3)
+ * behind its I/O ports 0x20-0x23, a 16 bit angle
+ */
 static UINT32 table_sincos( UINT32 ang )
 {
 	UINT32 index = ang & 0x3fff;
@@ -292,7 +288,9 @@ static UINT32 table_sincos( UINT32 ang )
 	return result;
 }
 
-/* the other table ports, as functions of what was written to them */
+/**
+ * The other table ports, as functions of what was written to them
+ */
 static UINT32 tgp_inv_r( UINT32 base, int offset )
 {
 	UINT32 index = ( ( base >> 9 ) & 0x3ffe ) | ( offset & 1 );
@@ -345,8 +343,10 @@ static UINT32 tgp_atan_r( UINT32 b0, UINT32 b1, UINT32 b2, UINT32 b3 )
 	return result & 0xffff;
 }
 
-/* 1/x the way the TGP program gets it: the table pair at port 0x28/0x29,
-   one multiply-subtract with the mantissa of x */
+/**
+ * 1/x the way the TGP program gets it: the table pair at port 0x28/0x29,
+ * one multiply-subtract with the mantissa of x
+ */
 static float tgp_recip( float x )
 {
 	UINT32 xb = f2u( x );
@@ -357,7 +357,9 @@ static float tgp_recip( float x )
 	return i1 - p;
 }
 
-/* 1/sqrt(x) the same way, with the pair at port 0x2a/0x2b */
+/**
+ * 1/sqrt(x) the same way, with the pair at port 0x2a/0x2b
+ */
 static float tgp_rsqrt( float x )
 {
 	UINT32 xb = f2u( x );
@@ -368,8 +370,10 @@ static float tgp_rsqrt( float x )
 	return i1 - p;
 }
 
-/* a word of the data ROM through the TGP's 32K window: the base goes to
-   port 0x2e, consecutive reads stay in the window */
+/**
+ * A word of the data ROM through the TGP's 32K window: the base goes to
+ * port 0x2e, consecutive reads stay in the window
+ */
 static UINT32 window_word( UINT32 base, int k )
 {
 	return copro_data_u32( ( base & ~0x7fff ) | ( ( ( base & 0x7fff ) + k ) & 0x7fff ) );
@@ -377,9 +381,11 @@ static UINT32 window_word( UINT32 base, int k )
 
 static UINT32 m_tgp_fword;	/* function word of the running HLE function */
 
-/* a word of track entry i, as the TGP fetches it (VR program 0x7d3): the
-   entry address goes to the data ROM base port, the words are read through
-   the 32K window */
+/**
+ * A word of track entry i, as the TGP fetches it (VR program 0x7d3): the
+ * entry address goes to the data ROM base port, the words are read through
+ * the 32K window
+ */
 static UINT32 track_word( UINT32 i, int k )
 {
 	return window_word( ( i << 4 ) + copro_data_u32( 0x20 + m_tgp_vr_select ), k );
@@ -390,8 +396,10 @@ static float track_f( UINT32 i, int k )
 	return u2f( track_word( i, k ) );
 }
 
-/* is (px, pz) inside the quad p (4 points x, y, z) seen from above: the
-   cross product sign for each edge, as the TGP program (VR 0x43b, 0x4b9) */
+/**
+ * Is (px, pz) inside the quad p (4 points x, y, z) seen from above: the
+ * cross product sign for each edge, as the TGP program (VR 0x43b, 0x4b9)
+ */
 static int quad_inside( const float *p, float px, float pz )
 {
 	int i;
@@ -411,28 +419,36 @@ static int quad_inside( const float *p, float px, float pz )
 	return 1;
 }
 
-/* the ALU's negate: 0 stays 0, -0 becomes 0 */
+/**
+ * The ALU's negate: 0 stays 0, -0 becomes 0
+ */
 static float tgp_neg( float x )
 {
 	UINT32 u = f2u( x );
 	return u2f( u ? u ^ 0x80000000 : 0 );
 }
 
-/* the ALU's d < 0 test (the sign flag): -0 is not negative */
+/**
+ * The ALU's d < 0 test (the sign flag): -0 is not negative
+ */
 static int tgp_lt( float d )
 {
 	UINT32 u = f2u( d );
 	return ( u & 0x80000000 ) && ( u & 0x7fffffff );
 }
 
-/* the ALU's d <= 0 test: -0 counts as zero */
+/**
+ * The ALU's d <= 0 test: -0 counts as zero
+ */
 static int tgp_led( float d )
 {
 	UINT32 u = f2u( d );
 	return !( u & 0x7fffffff ) || ( u & 0x80000000 );
 }
 
-/* angle of (x, y), 16 bits: the TGP subroutine (VR program 0x7a6) */
+/**
+ * Angle of (x, y), 16 bits: the TGP subroutine (VR program 0x7a6)
+ */
 static UINT32 tgp_atan( float x, float y )
 {
 	float ax = u2f( f2u( x ) & 0x7fffffff );
@@ -521,7 +537,9 @@ static void mat_push_copy( void )
 	}
 }
 
-/* 7 levels; past them only the depth counts (VR program 0x0cc) */
+/**
+ * 7 levels; past them only the depth counts (VR program 0x0cc)
+ */
 static void matrix_push(void)
 {
 	if( m_mat_depth < 7 )
@@ -530,7 +548,9 @@ static void matrix_push(void)
 	LOG(("TGP matrix_push (depth=%d, pc=%x)\n", m_mat_depth, m_pushpc));
 }
 
-/* 315-5711 (0x108): only exactly at 7 levels does the push just count */
+/**
+ * 315-5711 (0x108): only exactly at 7 levels does the push just count
+ */
 static void matrix_push_swa(void)
 {
 	if( m_mat_depth != 7 )
@@ -599,8 +619,10 @@ static void matrix_mul(void)
 	m[6]  = g*m_cmat[0] + h*m_cmat[3] + i*m_cmat[6];
 	m[7]  = g*m_cmat[1] + h*m_cmat[4] + i*m_cmat[7];
 	m[8]  = g*m_cmat[2] + h*m_cmat[5] + i*m_cmat[8];
-	/* the TGP program (VR 0x0f8) adds the translation before the third term
-	   of the first two rows, after it in the last one */
+	/*
+	 * the TGP program (VR 0x0f8) adds the translation before the third term
+	 * of the first two rows, after it in the last one
+	 */
 	m[9]  = (j*m_cmat[0] + k*m_cmat[3] + m_cmat[9]) + l*m_cmat[6];
 	m[10] = (j*m_cmat[1] + k*m_cmat[4] + m_cmat[10]) + l*m_cmat[7];
 	m[11] = j*m_cmat[2] + k*m_cmat[5] + l*m_cmat[8] + m_cmat[11];
@@ -648,8 +670,10 @@ static void triangle_normal(void)
 	fifoout_push_f(nz);
 }
 
-/* 315-5711 (0x1c6): the program never loads y and uses the scratch word
-   at $71 in its place (and drops x from the length) */
+/**
+ * 315-5711 (0x1c6): the program never loads y and uses the scratch word
+ * at $71 in its place (and drops x from the length)
+ */
 static void normalize_swa(void)
 {
 	float a = fifoin_pop_f();
@@ -665,7 +689,9 @@ static void normalize_swa(void)
 	fifoout_push_f(c*r);
 }
 
-/* 315-5711: the accumulator has a 16 entry stack (0x459, 0x462, 0x425, 0x46b) */
+/**
+ * 315-5711: the accumulator has a 16 entry stack (0x459, 0x462, 0x425, 0x46b)
+ */
 static void acc_push( float v )
 {
 	m_acc_sp--;
@@ -701,7 +727,9 @@ static void acc_get_swa(void)
 	m_acc = acc_pop();
 }
 
-/* the stacked value minus the accumulator, popped */
+/**
+ * The stacked value minus the accumulator, popped
+ */
 static void acc_rsub_swa(void)
 {
 	LOG(("TGP acc_rsub_swa (%x)\n", m_pushpc));
@@ -838,8 +866,10 @@ static void matrix_roty(void)
 	m_cmat[2] = s*t1+c*t2;
 }
 
-/* 315-5711 (0x240): the first sum starts from the d register, which still
-   holds the dispatch address (0x6c, a denormal) */
+/**
+ * 315-5711 (0x240): the first sum starts from the d register, which still
+ * holds the dispatch address (0x6c, a denormal)
+ */
 static void matrix_roty_swa(void)
 {
 	INT16 a = fifoin_pop();
@@ -906,10 +936,12 @@ static void track_read_quad(void)
 	fifoout_push(copro_data_u32(offd+11));
 }
 
-/* 315-5711 polygon lists (Wing War, NetMerc collisions): the segment
-   P (P + D) against polygon j of list g, as the subroutine at 0x686.
-   0 hit, 1 outside the polygon, 2 parallel, 3 before P, 4 after P + D;
-   *t gets the position on the segment */
+/**
+ * 315-5711 polygon lists (Wing War, NetMerc collisions): the segment
+ * P (P + D) against polygon j of list g, as the subroutine at 0x686.
+ * 0 hit, 1 outside the polygon, 2 parallel, 3 before P, 4 after P + D;
+ * *t gets the position on the segment
+ */
 static UINT32 poly_list_word( UINT32 g, int k )
 {
 	return window_word( 2 * g + copro_data_u32( 0x10 + m_tgp_vr_select ), k );
@@ -968,7 +1000,9 @@ static int poly_test( const float *pp, const float *dd, UINT32 base, int j, floa
 	return 0;
 }
 
-/* the polygons of list g: count, then their address */
+/**
+ * The polygons of list g: count, then their address
+ */
 static int poly_list( UINT32 g, UINT32 *base )
 {
 	int n = poly_list_word( g, 0 ) & 0xff;
@@ -976,8 +1010,10 @@ static int poly_list( UINT32 g, UINT32 *base )
 	return n ? n : 256;
 }
 
-/* nearest polygon of list g hit by the segment a-b: 0 hit (point and
-   normal for int_point / int_normal), 1 none. 315-5711 program (0x472) */
+/**
+ * Nearest polygon of list g hit by the segment a-b: 0 hit (point and
+ * normal for int_point / int_normal), 1 none. 315-5711 program (0x472)
+ */
 static void intercept(void)
 {
 	float pp[ 3 ], qq[ 3 ], dd[ 3 ], best = 1.0f, t = 0;
@@ -1125,8 +1161,10 @@ static void acc_div(void)
 	m_acc = m_acc * tgp_recip(a);	/* as the TGP program (VR 0x33d) */
 }
 
-/* Virtua Racing: position against the two edges of track entry a, the
-   entry rotated by its angle (word 15); as the TGP program (0x34b) */
+/**
+ * Virtua Racing: position against the two edges of track entry a, the
+ * entry rotated by its angle (word 15); as the TGP program (0x34b)
+ */
 static void f42(void)
 {
 	UINT32 a = fifoin_pop();
@@ -1159,8 +1197,10 @@ static void f42(void)
 
 /* r = (x2 + y2 + z2)1/2,     f = tan-1(y/(x2+z2)1/2),     q = tan-1(z/x) */
 
-/* r = (x2 + y2 + z2)1/2,     f = tan-1(y/(x2+z2)1/2),     q = tan-1(z/x)
-   as the 315-5711 program (0x4c1) */
+/**
+ * R = (x2 + y2 + z2)1/2,     f = tan-1(y/(x2+z2)1/2),     q = tan-1(z/x)
+ * as the 315-5711 program (0x4c1)
+ */
 static void xyz2rqf(void)
 {
 	float a = fifoin_pop_f();
@@ -1178,9 +1218,11 @@ static void xyz2rqf(void)
 	m_t71 = f2u( b );
 }
 
-/* Virtua Racing: track entry a against the point (x, y, z) and the angle
-   e, all over n steps: the centre of the entry's quad minus the point, and
-   its heading minus e. As the TGP program (VR 0x38f) */
+/**
+ * Virtua Racing: track entry a against the point (x, y, z) and the angle
+ * e, all over n steps: the centre of the entry's quad minus the point, and
+ * its heading minus e. As the TGP program (VR 0x38f)
+ */
 static void f43(void)
 {
 	UINT32 a = fifoin_pop();
@@ -1207,8 +1249,10 @@ static void f43(void)
 	fifoout_push( (UINT32)(INT32)( ( ang - fe ) * r ) );
 }
 
-/* a vector of length a in the direction of angles c (around y) and b,
-   as the 315-5711 program (0x4f2) */
+/**
+ * A vector of length a in the direction of angles c (around y) and b,
+ * as the 315-5711 program (0x4f2)
+ */
 static void f43_swa(void)
 {
 	float a = fifoin_pop_f();
@@ -1236,8 +1280,10 @@ static void track_read_tri(void)
 	fifoout_push(copro_data_u32(offd+14));
 }
 
-/* rotations of the current matrix by a sine / cosine pair, as the
-   subroutines of the 315-5711 program (0x7c5, 0x7da) */
+/**
+ * Rotations of the current matrix by a sine / cosine pair, as the
+ * subroutines of the 315-5711 program (0x7c5, 0x7da)
+ */
 static void rot_y_sc( float s, float c )
 {
 	int i;
@@ -1260,7 +1306,9 @@ static void rot_x_sc( float s, float c )
 	}
 }
 
-/* point the matrix along (a, b, c): as the 315-5711 program (0x507) */
+/**
+ * Point the matrix along (a, b, c): as the 315-5711 program (0x507)
+ */
 static void matrix_sdir(void)
 {
 	float a = fifoin_pop_f();
@@ -1286,8 +1334,10 @@ static void tgp_fsqrt(void)
 	fifoout_push_f(tgp_sqrt(a));
 }
 
-/* 315-5711 (0x305): the table pair without the mantissa step, so not a
-   square root for most values; as the program does */
+/**
+ * 315-5711 (0x305): the table pair without the mantissa step, so not a
+ * square root for most values; as the program does
+ */
 static void fsqrt_swa(void)
 {
 	float a = fifoin_pop_f();
@@ -1315,8 +1365,10 @@ static void vlength(void)
 	m_t71 = f2u( m_tgp_vr_base[3] );
 }
 
-/* distance from the base point less its radius, and the distance: as the
-   315-5711 program (0x32d), whose sum starts from the z difference */
+/**
+ * Distance from the base point less its radius, and the distance: as the
+ * 315-5711 program (0x32d), whose sum starts from the z difference
+ */
 static void f47(void)
 {
 	float a = fifoin_pop_f();
@@ -1376,9 +1428,11 @@ static void colbox_set(void)
 	m_tgp_vr_cbox[11] = l;
 }
 
-/* Virtua Racing: is the point inside the quad set by colbox_set (seen
-   from above)? As the TGP program (0x43b): the cross product sign for each
-   edge, -1 (all bits set) inside, 0 outside */
+/**
+ * Virtua Racing: is the point inside the quad set by colbox_set (seen
+ * from above)? As the TGP program (0x43b): the cross product sign for each
+ * edge, -1 (all bits set) inside, 0 outside
+ */
 static void colbox_test(void)
 {
 	float px = fifoin_pop_f();
@@ -1390,8 +1444,10 @@ static void colbox_test(void)
 	fifoout_push( quad_inside( m_tgp_vr_cbox, px, pz ) ? 0xffffffff : 0 );
 }
 
-/* the view for f50_swa: projection scales and screen limits, as the
-   315-5711 program (0x538) */
+/**
+ * The view for f50_swa: projection scales and screen limits, as the
+ * 315-5711 program (0x538)
+ */
 static void f49_swa(void)
 {
 	float a = fifoin_pop_f();
@@ -1405,8 +1461,10 @@ static void f49_swa(void)
 	m_swa_view[ 5 ] = fifoin_pop_f();
 }
 
-/* is the sphere (x, y, z) radius r on screen: its depth when it is, -1
-   when it is out of the sides, -2 behind. As the 315-5711 program (0x546) */
+/**
+ * Is the sphere (x, y, z) radius r on screen: its depth when it is, -1
+ * when it is out of the sides, -2 behind. As the 315-5711 program (0x546)
+ */
 static void f50_swa(void)
 {
 	float x = fifoin_pop_f();
@@ -1439,10 +1497,12 @@ static void f50_swa(void)
 		fifoout_push_f( tz );
 }
 
-/* 0x34 (0x59c): inverts the current matrix, by cofactors, as the 315-5711
-   program does it: in its order, with an OR of two elements where a
-   subtract is expected, and $11 (left by an earlier function) in the
-   second element. $70 / $71 keep two of the terms */
+/**
+ * 0x34 (0x59c): inverts the current matrix, by cofactors, as the 315-5711
+ * program does it: in its order, with an OR of two elements where a
+ * subtract is expected, and $11 (left by an earlier function) in the
+ * second element. $70 / $71 keep two of the terms
+ */
 static void f52(void)
 {
 	float *m = m_cmat;
@@ -1478,7 +1538,9 @@ static void f52(void)
 	m_t71 = f2u( e71 );
 }
 
-/* the inverse of matrix_sdir: as the 315-5711 program (0x61d) */
+/**
+ * The inverse of matrix_sdir: as the 315-5711 program (0x61d)
+ */
 static void matrix_rdir(void)
 {
 	float a = fifoin_pop_f();
@@ -1495,7 +1557,9 @@ static void matrix_rdir(void)
 	rot_x_sc( tgp_neg( r2 * b ), r2 * l );
 	rot_y_sc( tgp_neg( a * r1 ), c * r1 );
 }
-/* height of the plane through p0, p1, p2 at (x, z): VR program 0x73a */
+/**
+ * Height of the plane through p0, p1, p2 at (x, z): VR program 0x73a
+ */
 static float plane_height( const float *p0, const float *p1, const float *p2, float x, float z )
 {
 	float nx, ny, nz, k;
@@ -1511,8 +1575,10 @@ static float plane_height( const float *p0, const float *p1, const float *p2, fl
 	return -1.0f * ( k * tgp_recip( ny ) );
 }
 
-/* height of a track quad at (x, z): the triangle p0 p1 p2 or, when (x, z)
-   is outside it, p0 p2 p3. VR program 0x693 */
+/**
+ * Height of a track quad at (x, z): the triangle p0 p1 p2 or, when (x, z)
+ * is outside it, p0 p2 p3. VR program 0x693
+ */
 static float quad_height( const float *p, float x, float z )
 {
 	const float *p0 = &p[ 0 ], *p1 = &p[ 3 ], *p2 = &p[ 6 ];
@@ -1550,10 +1616,12 @@ static float quad_height( const float *p, float x, float z )
 	return plane_height( p0, p1, p2, x, z );
 }
 
-/* Virtua Racing: the track quad under (x, z) from list b of the selected
-   track, the one nearest height a. Results in the TGP RAM at the address
-   in the function word: [0] 0 when done, [1] height (count when none),
-   [2] entry. As the TGP program (VR 0x482) */
+/**
+ * Virtua Racing: the track quad under (x, z) from list b of the selected
+ * track, the one nearest height a. Results in the TGP RAM at the address
+ * in the function word: [0] 0 when done, [1] height (count when none),
+ * [2] entry. As the TGP program (VR 0x482)
+ */
 static void track_lookup(void)
 {
 	float a = fifoin_pop_f();
@@ -1602,8 +1670,10 @@ static void track_lookup(void)
 	m_copro_ram_data[ adr & ( DS - 1 ) ] = 0;
 }
 
-/* the segment against the polygons of list g, up to the first one hit:
-   0 hit, else the last polygon's result. 315-5711 program (0x64b) */
+/**
+ * The segment against the polygons of list g, up to the first one hit:
+ * 0 hit, else the last polygon's result. 315-5711 program (0x64b)
+ */
 static void f56(void)
 {
 	float pp[ 3 ], qq[ 3 ], dd[ 3 ], t;
@@ -1628,36 +1698,48 @@ static void f56(void)
 	fifoout_push( r );
 }
 
-/* 315-5711 functions no game was seen calling, with the arguments and
-   results the program takes and gives so the command stream stays in step */
+/*
+ * 315-5711 functions no game was seen calling, with the arguments and
+ * results the program takes and gives so the command stream stays in step
+ */
 
-/* 0x19 (0x272): the matrix stack depth */
+/**
+ * 0x19 (0x272): the matrix stack depth
+ */
 static void stack_depth_swa(void)
 {
 	fifoout_push( m_mat_depth );
 }
 
-/* 0x20 (0x444): the accumulator times the popped stack value */
+/**
+ * 0x20 (0x444): the accumulator times the popped stack value
+ */
 static void acc_mulpop_swa(void)
 {
 	m_acc = m_acc * acc_pop();
 }
 
-/* 0x17 (0x43d): stacked value plus accumulator, ANDed bitwise with it */
+/**
+ * 0x17 (0x43d): stacked value plus accumulator, ANDed bitwise with it
+ */
 static void acc_addand_swa(void)
 {
 	float v = acc_pop() + m_acc;
 	m_acc = u2f( f2u( v ) & f2u( m_acc ) );
 }
 
-/* 0x30 (0x52f): takes an angle and returns to the command loop at once
-   (the next word is read as a command) */
+/**
+ * 0x30 (0x52f): takes an angle and returns to the command loop at once
+ * (the next word is read as a command)
+ */
 static void f30_swa(void)
 {
 	fifoin_pop();
 }
 
-/* 0x04 (0x0f5), 0x3e (0x3bb): self tests, the results are not emulated */
+/**
+ * 0x04 (0x0f5), 0x3e (0x3bb): self tests, the results are not emulated
+ */
 static void f04_swa(void)
 {
 	fifoin_pop();
@@ -1674,20 +1756,26 @@ static void romsum_swa(void)
 	fifoout_push( 0 );
 }
 
-/* 0x3d (0x34d): table ROM check */
+/**
+ * 0x3d (0x34d): table ROM check
+ */
 static void tabsum_swa(void)
 {
 	fifoout_push( 0 );
 	fifoout_push( 0 );
 }
 
-/* 0x3f (0x3e2) restarts the command loop; 0x42 (0x726) pops and multiplies
-   the matrix stack (with bugs that overwrite it); 0x36/0x37 do nothing */
+/**
+ * 0x3f (0x3e2) restarts the command loop; 0x42 (0x726) pops and multiplies
+ * the matrix stack (with bugs that overwrite it); 0x36/0x37 do nothing
+ */
 static void nop_swa(void)
 {
 }
 
-/* 315-5711 (0x710): selects the polygon lists */
+/**
+ * 315-5711 (0x710): selects the polygon lists
+ */
 static void select_swa(void)
 {
 	m_tgp_vr_select = fifoin_pop();
@@ -1748,7 +1836,9 @@ static void col_testpt(void)
 	fifoout_push_f((0.0f + d * tgp_rsqrt(d)) - m_tgp_vr_circrad);
 }
 
-/* the same, with the distance too (VR 0x61e) */
+/**
+ * The same, with the distance too (VR 0x61e)
+ */
 static void col_testpt2(void)
 {
 	float x, y, d, l;
@@ -1763,8 +1853,10 @@ static void col_testpt2(void)
 	fifoout_push_f(l);
 }
 
-/* 315-5711 (0x713): an identity in a new slot. Past 7 levels the program
-   jumps into the middle of another function; nothing done here */
+/**
+ * 315-5711 (0x713): an identity in a new slot. Past 7 levels the program
+ * jumps into the middle of another function; nothing done here
+ */
 static void push_and_ident(void)
 {
 	LOG(("TGP push_and_ident (depth=%d, pc=%x)\n", m_mat_depth, m_pushpc));
@@ -1869,14 +1961,16 @@ static void ram_setadr(void)
 }
 
 /* Addresses in daytona's and VR's TGP programs */
-/*************************************
- *  315-5724 (Virtua Fighter): the functions its program does its own way.
- *  Its matrix stack has 16 word slots from 0x230 (depth $30, current
- *  matrix $31), its saved matrices 16 word slots from 0x2b0
- *************************************/
+/*
+ * 315-5724 (Virtua Fighter): the functions its program does its own way.
+ * Its matrix stack has 16 word slots from 0x230 (depth $30, current
+ * matrix $31), its saved matrices 16 word slots from 0x2b0
+ */
 
-/* the 1/sqrt(x) pair at port 0x2a/0x2b, the first term taken absolute
-   (0x1d7); x times it is the square root (0x1df) */
+/**
+ * The 1/sqrt(x) pair at port 0x2a/0x2b, the first term taken absolute
+ * (0x1d7); x times it is the square root (0x1df)
+ */
 static float tgp_rsqrt_vf( float x )
 {
 	UINT32 xb = f2u( x );
@@ -1891,7 +1985,9 @@ static float tgp_sqrt_vf( float x )
 	return tgp_rsqrt_vf( x ) * x;
 }
 
-/* a point through matrix m, the translation added last (0x1c3) */
+/**
+ * A point through matrix m, the translation added last (0x1c3)
+ */
 static void vf_transform( const float *m, float x, float y, float z, float *r )
 {
 	int i;
@@ -1899,8 +1995,10 @@ static void vf_transform( const float *m, float x, float y, float z, float *r )
 		r[ i ] = ( ( m[ i ] * x + m[ i + 3 ] * y ) + m[ i + 6 ] * z ) + m[ i + 9 ];
 }
 
-/* a times m (0x218): the translation goes in after the second product of
-   each row */
+/**
+ * A times m (0x218): the translation goes in after the second product of
+ * each row
+ */
 static void vf_mul( const float *a, const float *m, float *r )
 {
 	int i, j;
@@ -1911,14 +2009,18 @@ static void vf_mul( const float *a, const float *m, float *r )
 		r[ 9 + j ] = ( ( a[ 9 ] * m[ j ] + a[ 10 ] * m[ j + 3 ] ) + m[ j + 9 ] ) + a[ 11 ] * m[ j + 6 ];
 }
 
-/* (a.b) in the program's order (0x24e) */
+/**
+ * (a.b) in the program's order (0x24e)
+ */
 static float vf_dot( const float *a, const float *b )
 {
 	return ( a[ 0 ] * b[ 0 ] + a[ 1 ] * b[ 1 ] ) + a[ 2 ] * b[ 2 ];
 }
 
-/* saved matrix n (0x2b0 + 16 n), NULL past the RAM; vmat_save and
-   vmat_load move the first 16 */
+/**
+ * Saved matrix n (0x2b0 + 16 n), NULL past the RAM; vmat_save and
+ * vmat_load move the first 16
+ */
 static float *vf_vec( UINT32 n )
 {
 	return n < 21 ? &m_dram[ DRAM_VEC_VF + 16 * n ] : NULL;
@@ -1931,7 +2033,9 @@ static void fdiv_vf(void)
 	fifoout_push_f( a / b );	/* the DSP's divide (0x0b5) */
 }
 
-/* the angle as the table port gives it, 0-0xffff (0x0f4) */
+/**
+ * The angle as the table port gives it, 0-0xffff (0x0f4)
+ */
 static void anglev_vf(void)
 {
 	float a = fifoin_pop_f();
@@ -1948,8 +2052,10 @@ static void anglep_vf(void)
 	fifoout_push( tgp_atan( a - c, b - d ) );
 }
 
-/* 0x0ce: past 7 levels the program takes 8 off the depth (the register
-   it subtracts was meant to hold 1) */
+/**
+ * 0x0ce: past 7 levels the program takes 8 off the depth (the register
+ * it subtracts was meant to hold 1)
+ */
 static void matrix_pop_vf(void)
 {
 	if( m_mat_depth >= 8 )
@@ -1995,13 +2101,17 @@ static void transform_point_vf(void)
 	fifoout_push_f( r[ 2 ] );
 }
 
-/* 0x199: the table pair alone, 1/sqrt(x) */
+/**
+ * 0x199: the table pair alone, 1/sqrt(x)
+ */
 static void fsqrt_vf(void)
 {
 	fifoout_push_f( tgp_rsqrt_vf( fifoin_pop_f() ) );
 }
 
-/* 0x2fd: the translation set to 0 */
+/**
+ * 0x2fd: the translation set to 0
+ */
 static void f80_vf(void)
 {
 	m_cmat[ 9 ] = m_cmat[ 10 ] = m_cmat[ 11 ] = 0;
@@ -2041,8 +2151,10 @@ static void vmat_read_vf(void)
 		fifoout_push_f( v ? v[ i ] : 0 );
 }
 
-/* all 16 slots, 256 words, to and from the copro RAM, through the RAM
-   address port ram_setadr also uses */
+/**
+ * All 16 slots, 256 words, to and from the copro RAM, through the RAM
+ * address port ram_setadr also uses
+ */
 static void vmat_save_vf(void)
 {
 	int i;
@@ -2067,7 +2179,9 @@ static void vmat_load1_vf(void)
 		memcpy( &m_cmat[ i ], &m_copro_ram_data[ ram_scan() ], 4 );
 }
 
-/* every saved matrix times the current one (0x474) */
+/**
+ * Every saved matrix times the current one (0x474)
+ */
 static void vmat_flatten_vf(void)
 {
 	float r[ 12 ];
@@ -2089,8 +2203,10 @@ static void ram_trans_vf(void)
 	memcpy( &m_cmat[ 9 ], r, sizeof( r ) );
 }
 
-/* 0x264: the nearest the two points get, the second moving by dv against
-   the first: w = a0 - a2, u = a1 - a3 per axis, dv = u - w */
+/**
+ * 0x264: the nearest the two points get, the second moving by dv against
+ * the first: w = a0 - a2, u = a1 - a3 per axis, dv = u - w
+ */
 static void cpa_vf(void)
 {
 	float w[ 3 ], u[ 3 ], dv[ 3 ], q[ 3 ], n, dd, t, r;
@@ -2124,8 +2240,10 @@ static void cpa_vf(void)
 	fifoout_push_f( r );
 }
 
-/* 0x5ff: the box in $40-$46: floor, ground and jump heights, x max and
-   min, z max and min */
+/**
+ * 0x5ff: the box in $40-$46: floor, ground and jump heights, x max and
+ * min, z max and min
+ */
 static void groundbox_set_vf(void)
 {
 	int i;
@@ -2133,9 +2251,11 @@ static void groundbox_set_vf(void)
 		m_vf_r0[ 0x40 + i ] = fifoin_pop();
 }
 
-/* 0x36e: the point goes to the copro RAM, the ground height comes back
-   from the word after it; three flags: under the ground outside the box,
-   under the floor inside it, under the jump height */
+/**
+ * 0x36e: the point goes to the copro RAM, the ground height comes back
+ * from the word after it; three flags: under the ground outside the box,
+ * under the floor inside it, under the jump height
+ */
 static void groundbox_test_vf(void)
 {
 	float a = fifoin_pop_f();
@@ -2165,7 +2285,9 @@ static void groundbox_test_vf(void)
 }
 
 
-/* 315-5724's variables at $34-$73 (list bases, view and camera) */
+/**
+ * 315-5724's variables at $34-$73 (list bases, view and camera)
+ */
 static float vf_r( int x )
 {
 	return u2f( m_vf_r0[ x ] );
@@ -2176,7 +2298,9 @@ static void vf_w( int x, float v )
 	m_vf_r0[ x ] = f2u( v );
 }
 
-/* a word of the TGP's RAM 0x200-0x3ff, kept as the bits it holds */
+/**
+ * A word of the TGP's RAM 0x200-0x3ff, kept as the bits it holds
+ */
 static UINT32 vf_dram_r( UINT32 i )
 {
 	UINT32 v;
@@ -2189,7 +2313,9 @@ static void vf_dram_w( UINT32 i, UINT32 v )
 	memcpy( &m_dram[ i & 0x1ff ], &v, 4 );
 }
 
-/* rows ra and rb of the current matrix turned by the angle (0x20c) */
+/**
+ * Rows ra and rb of the current matrix turned by the angle (0x20c)
+ */
 static void vf_rot( int ra, int rb, UINT32 ang )
 {
 	float s = u2f( table_sincos( ang ) );
@@ -2203,15 +2329,19 @@ static void vf_rot( int ra, int rb, UINT32 ang )
 	}
 }
 
-/* |v| as x * 1/sqrt(x) */
+/**
+ * |v| as x * 1/sqrt(x)
+ */
 static float vf_len( float x, float y, float z )
 {
 	return tgp_sqrt_vf( ( x * x + y * y ) + z * z );
 }
 
-/* 0x3c5: the bases of the two sphere lists (records of x, y, z, radius
-   in the copro RAM, page 4 so the address steps by 4), the offset of the
-   previous positions, the length */
+/**
+ * 0x3c5: the bases of the two sphere lists (records of x, y, z, radius
+ * in the copro RAM, page 4 so the address steps by 4), the offset of the
+ * previous positions, the length
+ */
 static void f89_vf(void)
 {
 	int i;
@@ -2219,7 +2349,9 @@ static void f89_vf(void)
 		m_vf_r0[ 0x34 + i ] = fifoin_pop();
 }
 
-/* 0x400: $38-$3b; $3b becomes $3a - $3b, $3c and $3d (flags) cleared */
+/**
+ * 0x400: $38-$3b; $3b becomes $3a - $3b, $3c and $3d (flags) cleared
+ */
 static void f92_vf(void)
 {
 	int i;
@@ -2229,7 +2361,9 @@ static void f92_vf(void)
 	m_vf_r0[ 0x3c ] = m_vf_r0[ 0x3d ] = 0;
 }
 
-/* 0x40c: the current matrix from the angles $38, $39 and a */
+/**
+ * 0x40c: the current matrix from the angles $38, $39 and a
+ */
 static void f93_vf(void)
 {
 	UINT32 a = fifoin_pop();
@@ -2247,9 +2381,11 @@ static void f93_vf(void)
 	m_cmat[ 11 ] = tgp_neg( fa * m_cmat[ 5 ] );
 }
 
-/* 0x42b: each saved matrix above the ground (y > 0) times the matrix at
-   0x3c0, or the one at 0x3d0 when its translation leaves the box ($3a or
-   $3b); a bit per matrix in the flags at $3c + n records which */
+/**
+ * 0x42b: each saved matrix above the ground (y > 0) times the matrix at
+ * 0x3c0, or the one at 0x3d0 when its translation leaves the box ($3a or
+ * $3b); a bit per matrix in the flags at $3c + n records which
+ */
 static void f94_vf(void)
 {
 	UINT32 n = fifoin_pop();
@@ -2285,8 +2421,10 @@ static void f94_vf(void)
 	m_vf_r0[ ( 0x3c + n ) & 0xff ] = fl;
 }
 
-/* 0x4a0: the radius list follows, $37 words: they go to 0x2b0 and to the
-   radius word of the list records, current and previous */
+/**
+ * 0x4a0: the radius list follows, $37 words: they go to 0x2b0 and to the
+ * radius word of the list records, current and previous
+ */
 static void f98_word( UINT32 v, UINT32 i )
 {
 	if( 0xb0 + i < 0x200 )
@@ -2309,8 +2447,10 @@ static void f98_vf(void)
 	m_list_sink = 1;
 }
 
-/* 0x5e1: the cells (bits 16-23 of the float) each sphere covers on one
-   axis between its previous position (e) and its current one (c) */
+/**
+ * 0x5e1: the cells (bits 16-23 of the float) each sphere covers on one
+ * axis between its previous position (e) and its current one (c)
+ */
 static UINT32 vf_cell( float v )
 {
 	return ( f2u( v ) >> 16 ) & 0xff;
@@ -2347,10 +2487,12 @@ static void vf_list_read( UINT32 base, UINT32 axis, UINT32 n )
 	}
 }
 
-/* 0x4bb: which spheres of the second list each one of the first list may
-   touch, axis by axis: cell bitmaps of the second list at 0x2b0 (lowest
-   cell, then or-ed upwards) and 0x330 (highest cell, or-ed downwards),
-   a bit per sphere; the three axes and-ed into $60 + i */
+/**
+ * 0x4bb: which spheres of the second list each one of the first list may
+ * touch, axis by axis: cell bitmaps of the second list at 0x2b0 (lowest
+ * cell, then or-ed upwards) and 0x330 (highest cell, or-ed downwards),
+ * a bit per sphere; the three axes and-ed into $60 + i
+ */
 static void f99_vf(void)
 {
 	UINT32 n = m_vf_r0[ 0x37 ], i, k, axis;
@@ -2393,7 +2535,9 @@ static void f99_vf(void)
 		m_vf_r0[ ( 0x60 + i ) & 0xff ] &= m_vf_r0[ ( 0x80 + i ) & 0xff ] & m_vf_r0[ ( 0xa0 + i ) & 0xff ];
 }
 
-/* 0x5f9: the result, $37 words from $60 */
+/**
+ * 0x5f9: the result, $37 words from $60
+ */
 static void f100_vf(void)
 {
 	UINT32 i;
@@ -2401,7 +2545,9 @@ static void f100_vf(void)
 		fifoout_push( m_vf_r0[ ( 0x60 + i ) & 0xff ] );
 }
 
-/* 0x711: the camera parameters, 25 words from the copro RAM to $50-$68 */
+/**
+ * 0x711: the camera parameters, 25 words from the copro RAM to $50-$68
+ */
 static void f103_vf(void)
 {
 	int i;
@@ -2410,11 +2556,13 @@ static void f103_vf(void)
 		m_vf_r0[ 0x50 + i ] = ram_get_i();
 }
 
-/* 0x605: the camera. Its position $69-$6b moves by the given step, stays
-   above the floor ($56) and out of a sphere ($57-$5a, or $5f-$62 when
-   far from $5b-$5e), then keeps the distance a0 from the target $66-$68;
-   the view matrix turns to look at the target, the target follows the
-   position. Results: the position and how far it moved ($6f-$71) */
+/**
+ * 0x605: the camera. Its position $69-$6b moves by the given step, stays
+ * above the floor ($56) and out of a sphere ($57-$5a, or $5f-$62 when
+ * far from $5b-$5e), then keeps the distance a0 from the target $66-$68;
+ * the view matrix turns to look at the target, the target follows the
+ * position. Results: the position and how far it moved ($6f-$71)
+ */
 static void f102_vf(void)
 {
 	float v[ 3 ], l, k, t;
@@ -2507,12 +2655,16 @@ static void f102_vf(void)
 }
 
 
-/* a function the program leaves at once */
+/**
+ * A function the program leaves at once
+ */
 static void nop_tgp(void)
 {
 }
 
-/* 0x0fb: the vector over its length */
+/**
+ * 0x0fb: the vector over its length
+ */
 static void normalize_vf(void)
 {
 	float v[ 3 ], l;
@@ -2524,13 +2676,17 @@ static void normalize_vf(void)
 		fifoout_push_f( v[ i ] / l );
 }
 
-/* 0x193 */
+/**
+ * 0x193
+ */
 static void acc_div_vf(void)
 {
 	m_acc = m_acc / fifoin_pop_f();
 }
 
-/* 0x302: the translation of the current matrix */
+/**
+ * 0x302: the translation of the current matrix
+ */
 static void matrix_settrans_vf(void)
 {
 	m_cmat[ 9 ] = fifoin_pop_f();
@@ -2618,8 +2774,10 @@ static const struct tgp_function ftab_vr[] = {
 	{ car_move,        4 },            /* 661 66e */
 };
 
-/* 315-5724 (Virtua Fighter): its own versions where its program differs
-   from 315-5573 */
+/*
+ * 315-5724 (Virtua Fighter): its own versions where its program differs
+ * from 315-5573
+ */
 static const struct tgp_function ftab_vf[] = {
 	{ tgp_fadd,            2 }, /* 0x00 */
 	{ tgp_fsub,            2 },
@@ -2734,7 +2892,7 @@ static const struct tgp_function ftab_vf[] = {
 };
 
 /* Used in swa scene 1 and unemulated: */
-/*   f49_swa */
+/* f49_swa */
 
 static const struct tgp_function ftab_swa[] = {
 	{ tgp_fadd,            2 },  /* 0x00 */
@@ -2813,17 +2971,17 @@ static const struct tgp_function ftab_swa[] = {
 
 
 
-/*************************************
- *  Oracle: the HLE checked against the real TGP
-
-    Both get every word the V60 pushes. The HLE runs a function as soon
-    as its arguments are in and keeps a record of it: where its function
-    word sits in the input stream, its arguments and its results. The
-    DSP takes its input in order: when it takes the function word of the
-    next record, the results it pushed since the previous one belong to
-    the previous call and are compared with the record. So the pairing
-    holds even when a function gives a wrong number of results.
- *************************************/
+/*
+ * *  Oracle: the HLE checked against the real TGP
+ *
+ *    Both get every word the V60 pushes. The HLE runs a function as soon
+ *    as its arguments are in and keeps a record of it: where its function
+ *    word sits in the input stream, its arguments and its results. The
+ *    DSP takes its input in order: when it takes the function word of the
+ *    next record, the results it pushed since the previous one belong to
+ *    the previous call and are compared with the record. So the pairing
+ *    holds even when a function gives a wrong number of results.
+ */
 
 #define ORACLE_CALLS	256
 #define ORACLE_ARGS		16
@@ -2886,7 +3044,9 @@ static void oracle_hle_call( UINT32 fn, int nargs, int unimpl, int out_before )
 	(void)out_before;
 }
 
-/* after the function ran: its results move from hle_out into the record */
+/**
+ * After the function ran: its results move from hle_out into the record
+ */
 static void oracle_hle_done( void )
 {
 	struct oracle_call *c = &oracle_ring[ oracle_head ];
@@ -2924,7 +3084,9 @@ static void oracle_hle_done( void )
 	}
 }
 
-/* the call that took a list ends with its last word: its RAM again */
+/**
+ * The call that took a list ends with its last word: its RAM again
+ */
 static void oracle_list_done( void )
 {
 #ifdef MODEL1_TGP_DEV
@@ -2946,7 +3108,9 @@ static UINT32 ulp_diff( UINT32 a, UINT32 b )
 	return ia > ib ? (UINT32)( ia - ib ) : (UINT32)( ib - ia );
 }
 
-/* nearly the same value: a rounding difference, not a different result */
+/**
+ * Nearly the same value: a rounding difference, not a different result
+ */
 static int oracle_near( UINT32 a, UINT32 b )
 {
 	double fa = u2f( a ), fb = u2f( b ), d = fabs( fa - fb ), m = fabs( fa ) > fabs( fb ) ? fabs( fa ) : fabs( fb );
@@ -2971,7 +3135,9 @@ static void oracle_log( const char *what, const struct oracle_call *c )
 	logerror( "%s\n", buf );
 }
 
-/* the DSP finished the call it was running */
+/**
+ * The DSP finished the call it was running
+ */
 static void oracle_dsp_done( void )
 {
 	struct oracle_call *c;
@@ -3095,7 +3261,9 @@ static void oracle_dsp_done( void )
 	oracle_cur = -1;
 }
 
-/* the DSP took an input word */
+/**
+ * The DSP took an input word
+ */
 static void oracle_dsp_pop( void )
 {
 	UINT32 idx = oracle_dsp_pops++;
@@ -3118,7 +3286,9 @@ static void oracle_dsp_pop( void )
 	}
 }
 
-/* the DSP pushed a result */
+/**
+ * The DSP pushed a result
+ */
 static void oracle_dsp_push( UINT32 v )
 {
 	if( oracle_dsp_nout < ORACLE_WORDS )
@@ -3143,7 +3313,9 @@ void model1_tgp_oracle_report( void )
 		}
 }
 
-/* compare the RAM the two TGPs keep (called once a frame) */
+/**
+ * Compare the RAM the two TGPs keep (called once a frame)
+ */
 void model1_tgp_oracle_frame( void )
 {
 	static int frames;
@@ -3180,10 +3352,6 @@ void model1_tgp_oracle_frame( void )
 		model1_tgp_oracle_report();
 }
 
-
-/*************************************
- *  HLE dispatch
- *************************************/
 
 static void hle_call( const struct tgp_function *tab, UINT32 f )
 {
@@ -3285,10 +3453,6 @@ static void copro_hle_run( void )
 }
 
 
-/*************************************
- *  V60 side
- *************************************/
-
 READ16_HANDLER( model1_tgp_copro_adr_r )
 {
 	return m_v60_copro_ram_adr;
@@ -3370,11 +3534,9 @@ READ16_HANDLER( model1_fifoin_status_r )
 }
 
 
-/*************************************
- *  Real TGP side (MB86233, as current MAME's copro maps)
- *************************************/
-
-
+/**
+ * Real TGP side (MB86233, as current MAME's copro maps)
+ */
 static UINT32 tgp_prog_r( UINT32 offset )
 {
 	return copro_program[ offset & 0x7ff ];
@@ -3412,7 +3574,9 @@ static void tgp_data_w( UINT32 offset, UINT32 data )
 		tgp_data_ram[ offset ] = data;
 }
 
-/* the table ports of the real TGP: the same functions as the HLE's */
+/**
+ * The table ports of the real TGP: the same functions as the HLE's
+ */
 static UINT32 copro_sincos_r( UINT32 offset )
 {
 	return table_sincos( m_copro_sincos_base + offset * 0x4000 );
@@ -3497,14 +3661,14 @@ struct mb86233_config model1_tgp_config =
 };
 
 
-/*************************************
- *  Init / reset
- *************************************/
+/* Init / reset */
 
 static UINT32 *ram_buf_a, *ram_buf_b;
 
-/* a save state can fall between the words of a command or before the V60
-   read the results: the FIFOs are part of the state */
+/**
+ * A save state can fall between the words of a command or before the V60
+ * read the results: the FIFOs are part of the state
+ */
 static void fifo_register( struct m1_fifo *f, const char *name )
 {
 	state_save_register_memory("model1tgp_fifo", 0, name, f->data, sizeof(UINT32), FIFO_ALLOC);
@@ -3629,9 +3793,11 @@ void model1_tgp_reset( void )
 	m_copro_hle_active_list_length = 0;
 	m_copro_hle_active_list_pos = 0;
 	m_copro_hle_list_length = 0;
-	/* the 315-5711 and 315-5724 games use the matrix the TGP's RAM powers
-	   up with (zeros here, as the real TGP emulated) before setting it;
-	   MAME's HLE starts with an identity, kept for Virtua Racing */
+	/*
+	 * the 315-5711 and 315-5724 games use the matrix the TGP's RAM powers
+	 * up with (zeros here, as the real TGP emulated) before setting it;
+	 * MAME's HLE starts with an identity, kept for Virtua Racing
+	 */
 	if( model1_tgp_table == MODEL1_TGP_TABLE_VR )
 	{
 		m_cmat[ 0 ] = 1.0;
@@ -3642,8 +3808,10 @@ void model1_tgp_reset( void )
 	fifo_in.reader = model1_tgp_cpu;	fifo_in.writer = CPU_MAIN;
 	fifo_out.reader = CPU_MAIN;			fifo_out.writer = model1_tgp_cpu;
 	hle_in.reader = -1;					hle_in.writer = -1;
-	/* an HLE function that pushed too few results must not hang the V60:
-	   it reads 0 instead (logged) */
+	/*
+	 * an HLE function that pushed too few results must not hang the V60:
+	 * it reads 0 instead (logged)
+	 */
 	hle_out.reader = -1;
 	hle_out.writer = -1;
 	fifo_clear( &fifo_in );

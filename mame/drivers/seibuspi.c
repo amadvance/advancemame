@@ -1,100 +1,96 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, hap, Nicola Salmoria
 /*
-      Seibu SPI Hardware
-      Seibu SYS386I
-      Seibu SYS386F
-
-      Driver by Ville Linde
-
-
-      Games on this hardware:
-
-          Raiden Fighters
-          Raiden Fighters 2
-          Raiden Fighters Jet
-          Senkyu / Battle Balls
-          E-Jan High School
-          Viper Phase 1
-
-      Hardware:
-
-          Intel 386 DX 25MHz
-          Z80 8MHz (sound)
-          YMF271F Sound chip
-          Seibu Custom GFX chip
-
-
-      The SPI mainboard is region locked. You can only play cartridges that are
-      from the same region, otherwise the updater will give a checksum error.
-      The region code is the 1st byte of flashrom u1053. If it is erased somehow,
-      or power goes off during updating, it will show hardware error 81.
-
-      This code is also in the main PRG ROM at offset 0x1ffffc, even on single
-      board games. Known regions are:
-
-          0x01 Japan
-          0x10 US
-          0x20 Taiwan
-          0x22 Asia / Hong Kong
-          0x24 Korea
-          0x28 China
-          0x80 Europe / Germany
-          0x82 Austria
-          0x8c Great Britain
-          0x8e Greece
-          0x90 Holland
-          0x92 Italy
-          0x96 Portugal
-          0x9c Switzerland
-          0x9e Australia
-          0xbe World?
-
-
-      SYS386I seems like a lower-cost version of single-board SPI.
-      It has a 40MHz AMD 386 and a considerably weaker sound system (dual MSM6295).
-
-TODO:
-- Improve alpha blending. In Viper Phase 1, see the blue "Viper" logo when on the
-  "push 1 or 2 players button" screen. Note that the alpha blended red logo on the
-  title screen is tiles(that effect is simulated), this blue logo is sprites.
-  The current implementation is a crude hack.
-  * DMA table? can't find any
-  * data in transparent pen? nope
-  * color bit 15? nope
-  * writes to $100/104/108 might be interesting...
-- not sure if layer priorities are completely right - it's maybe differs per game?
-
-*/
+ *       Seibu SPI Hardware
+ *       Seibu SYS386I
+ *       Seibu SYS386F
+ *
+ *       Driver by Ville Linde
+ *
+ *       Games on this hardware:
+ *
+ *           Raiden Fighters
+ *           Raiden Fighters 2
+ *           Raiden Fighters Jet
+ *           Senkyu / Battle Balls
+ *           E-Jan High School
+ *           Viper Phase 1
+ *
+ *       Hardware:
+ *
+ *           Intel 386 DX 25MHz
+ *           Z80 8MHz (sound)
+ *           YMF271F Sound chip
+ *           Seibu Custom GFX chip
+ *
+ *       The SPI mainboard is region locked. You can only play cartridges that are
+ *       from the same region, otherwise the updater will give a checksum error.
+ *       The region code is the 1st byte of flashrom u1053. If it is erased somehow,
+ *       or power goes off during updating, it will show hardware error 81.
+ *
+ *       This code is also in the main PRG ROM at offset 0x1ffffc, even on single
+ *       board games. Known regions are:
+ *
+ *           0x01 Japan
+ *           0x10 US
+ *           0x20 Taiwan
+ *           0x22 Asia / Hong Kong
+ *           0x24 Korea
+ *           0x28 China
+ *           0x80 Europe / Germany
+ *           0x82 Austria
+ *           0x8c Great Britain
+ *           0x8e Greece
+ *           0x90 Holland
+ *           0x92 Italy
+ *           0x96 Portugal
+ *           0x9c Switzerland
+ *           0x9e Australia
+ *           0xbe World?
+ *
+ *       SYS386I seems like a lower-cost version of single-board SPI.
+ *       It has a 40MHz AMD 386 and a considerably weaker sound system (dual MSM6295).
+ *
+ * TODO:
+ * - Improve alpha blending. In Viper Phase 1, see the blue "Viper" logo when on the
+ *   "push 1 or 2 players button" screen. Note that the alpha blended red logo on the
+ *   title screen is tiles(that effect is simulated), this blue logo is sprites.
+ *   The current implementation is a crude hack.
+ *   * DMA table? can't find any
+ *   * data in transparent pen? nope
+ *   * color bit 15? nope
+ *   * writes to $100/104/108 might be interesting...
+ * - not sure if layer priorities are completely right - it's maybe differs per game?
+ */
 
 /*
-    Differences from MAME:
-
-    From the C backport of mame2003-plus (14e3abc89f), on the 0.106
-    interfaces of AdvanceMAME, with the E Jong High School and E-Jan
-    Sakurasou (SYS386F) sets of MAME added. The video is in
-    vidhrdw/seibuspi.c and the graphics decryption in machine/seibuspi.c.
-
-    - The I/O at 0x400-0x7ff is a single handler over the main RAM: the
-      addresses with nothing read and write the RAM, as in MAME the RAM is
-      under them. The board (SXX2C main board with SEI252 or RISE sprites,
-      SXX2E, SXX2F/SXX2G, SYS386I, SYS386F) is told by the address map of
-      the machine driver and by the DRIVER_INIT.
-    - The two sound flash ROMs share one 2MB memory region, which is also
-      the sample memory of the YMF271: the chip plays the samples straight
-      from it instead of reading them through the flash handlers. The
-      flash command registers still go through the handlers.
-    - The sound FIFOs are 512 entry rings, without the timing of the
-      IDT7201 device of MAME.
-    - E Jong High School: the keyboard encoding of MAME is computed in the
-      read of the inputs. E-Jan Sakurasou: the mahjong matrix and the
-      EEPROM are read by the input multiplexer of MAME.
-    - The 93C46 EEPROM is the eeprom.c one with a reset delay, also on
-      SYS386F: the low data bit after the chip select is the busy signal
-      that ejsakura waits for after an erase or a write.
-    - The idle loop speedups of MAME, without the ejanhs one (disabled in
-      MAME too).
-*/
+ * Differences from MAME:
+ *
+ * From the C backport of mame2003-plus (14e3abc89f), on the 0.106
+ * interfaces of AdvanceMAME, with the E Jong High School and E-Jan
+ * Sakurasou (SYS386F) sets of MAME added. The video is in
+ * vidhrdw/seibuspi.c and the graphics decryption in machine/seibuspi.c.
+ *
+ * - The I/O at 0x400-0x7ff is a single handler over the main RAM: the
+ *   addresses with nothing read and write the RAM, as in MAME the RAM is
+ *   under them. The board (SXX2C main board with SEI252 or RISE sprites,
+ *   SXX2E, SXX2F/SXX2G, SYS386I, SYS386F) is told by the address map of
+ *   the machine driver and by the DRIVER_INIT.
+ * - The two sound flash ROMs share one 2MB memory region, which is also
+ *   the sample memory of the YMF271: the chip plays the samples straight
+ *   from it instead of reading them through the flash handlers. The
+ *   flash command registers still go through the handlers.
+ * - The sound FIFOs are 512 entry rings, without the timing of the
+ *   IDT7201 device of MAME.
+ * - E Jong High School: the keyboard encoding of MAME is computed in the
+ *   read of the inputs. E-Jan Sakurasou: the mahjong matrix and the
+ *   EEPROM are read by the input multiplexer of MAME.
+ * - The 93C46 EEPROM is the eeprom.c one with a reset delay, also on
+ *   SYS386F: the low data bit after the chip select is the busy signal
+ *   that ejsakura waits for after an erase or a write.
+ * - The idle loop speedups of MAME, without the ejanhs one (disabled in
+ *   MAME too).
+ */
 
 #include <string.h>
 #include "driver.h"
@@ -128,12 +124,10 @@ static UINT8 oki_bank;
 static UINT32 input_select;
 
 
-/*****************************************************************************
-
-  The sound FIFOs (IDT7201, 512 x 9 bits): 0 from the main CPU to the Z80,
-  1 back (SPI main board only)
-
-*****************************************************************************/
+/*
+ * The sound FIFOs (IDT7201, 512 x 9 bits): 0 from the main CPU to the Z80,
+ * 1 back (SPI main board only)
+ */
 
 #define FIFO_SIZE	512
 
@@ -190,12 +184,6 @@ static UINT8 sound_fifo_status(void)
 }
 
 
-/*****************************************************************************
-
-  The main CPU
-
-*****************************************************************************/
-
 static void z80_prg_transfer_w(UINT8 data)
 {
 	if (z80_prg_transfer_pos < memory_region_length(REGION_CPU2))
@@ -230,7 +218,9 @@ static UINT32 system_r(void)
 }
 
 /* E Jong High School: the keyboard, each of KEY0-3 encoded in 3 bits as */
-/* MAME (the first key pressed + 2, 0 for none), active low */
+/**
+ * MAME (the first key pressed + 2, 0 for none), active low
+ */
 static UINT32 ejanhs_inputs_r(void)
 {
 	static const int shift[4] = { 0, 3, 8, 11 };
@@ -256,7 +246,9 @@ static UINT32 ejanhs_inputs_r(void)
 }
 
 /* the I/O at 0x400-0x7ff, over the RAM: the addresses with nothing read */
-/* and write the RAM, as the RAM of MAME is under them */
+/**
+ * And write the RAM, as the RAM of MAME is under them
+ */
 static READ32_HANDLER( spi_io_r )
 {
 	offs_t address = 0x400 + offset * 4;
@@ -490,14 +482,12 @@ static ADDRESS_MAP_START( sys386i_map, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 
-/*****************************************************************************
-
-  SYS386F: the I/O at 0x400-0x7ff and the status at 0x10, over the RAM
-
-*****************************************************************************/
+/* SYS386F: the I/O at 0x400-0x7ff and the status at 0x10, over the RAM */
 
 /* the mahjong matrix and the coins / EEPROM, as MAME: the rows selected */
-/* by input_select are ANDed, then the 5 bits of the keys reversed */
+/**
+ * By input_select are ANDed, then the 5 bits of the keys reversed
+ */
 static UINT32 sys386f_input_mux_r(void)
 {
 	UINT32 ret = readinputport(5);
@@ -601,12 +591,6 @@ static ADDRESS_MAP_START( sys386f_map, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 
-/*****************************************************************************
-
-  The Z80
-
-*****************************************************************************/
-
 static READ8_HANDLER( z80_soundfifo_r )
 {
 	return fifo_read(&spi_fifo[0]);
@@ -673,12 +657,9 @@ static ADDRESS_MAP_START( spi_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/*****************************************************************************
-
-  The sound: the YMF271 reads the two flash ROMs on the SPI main board
-
-*****************************************************************************/
-
+/**
+ * The sound: the YMF271 reads the two flash ROMs on the SPI main board
+ */
 static READ8_HANDLER( spi_flash_r )
 {
 	offset &= 0x1fffff;
@@ -728,12 +709,6 @@ static struct YMZ280Binterface sys386f_ymz280b_interface =
 	0
 };
 
-
-/*****************************************************************************
-
-  Input ports
-
-*****************************************************************************/
 
 #define SPI_PLAYER( player, button3, shift ) \
 	PORT_BIT( 0x0001 << shift, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(player) \
@@ -879,12 +854,6 @@ INPUT_PORTS_START( ejsakura )
 INPUT_PORTS_END
 
 
-/*****************************************************************************
-
-  Machine
-
-*****************************************************************************/
-
 /* this is a 93C46 but with reset delay */
 static struct EEPROM_interface spi_eeprom_interface =
 {
@@ -914,7 +883,9 @@ static void spi_postload(void)
 }
 
 /* the board, the memory banks, the chips and the save states; from every */
-/* DRIVER_INIT, rise: the RISE10 / RISE11 sprite chip instead of the SEI252 */
+/**
+ * DRIVER_INIT, rise: the RISE10 / RISE11 sprite chip instead of the SEI252
+ */
 static void spi_common_init(int rise)
 {
 	construct_map_t map = Machine->drv->cpu[0].construct_map[ADDRESS_SPACE_PROGRAM][0];
@@ -995,7 +966,9 @@ static MACHINE_RESET( spi )
 	}
 }
 
-/* the two flash ROMs of the sound samples and the DS2404 */
+/**
+ * The two flash ROMs of the sound samples and the DS2404
+ */
 static NVRAM_HANDLER( spi )
 {
 	nvram_handler_intelflash(0, file, read_or_write);
@@ -1016,7 +989,9 @@ static NVRAM_HANDLER( sxx2e )
 
 /* the EEPROM; no file: from its ROM if there is one, else blank. The */
 /* words of the ROM are little endian as MAME reads them (the checksum of */
-/* rfjets says so), the EEPROM here wants the high byte first */
+/**
+ * Rfjets says so), the EEPROM here wants the high byte first
+ */
 static NVRAM_HANDLER( sxx2f )
 {
 	if (read_or_write)
@@ -1180,12 +1155,6 @@ static MACHINE_DRIVER_START( sys386f )
 MACHINE_DRIVER_END
 
 
-/*****************************************************************************
-
-  Driver inits: the graphics decryption and the speedups
-
-*****************************************************************************/
-
 #define SPEEDUP(name, address) \
 static READ32_HANDLER( name ) \
 { \
@@ -1195,21 +1164,33 @@ static READ32_HANDLER( name ) \
 
 static int senkyu_speedup_pc(offs_t pc) { return pc == 0x00305bb2; }
 static int senkyua_speedup_pc(offs_t pc) { return pc == 0x0030582e; }
-/* batlbalu, batlball */
+/**
+ * Batlbalu, batlball
+ */
 static int batlball_speedup_pc(offs_t pc) { return pc == 0x00305996 || pc == 0x003058aa; }
-/* viprp1, viprp1s, viprp1ot */
+/**
+ * viprp1, viprp1s, viprp1ot
+ */
 static int viprp1_speedup_pc(offs_t pc) { return pc == 0x0202769 || pc == 0x02027e9 || pc == 0x02026bd; }
-/* viperp1o */
+/**
+ * viperp1o
+ */
 static int viprp1o_speedup_pc(offs_t pc) { return pc == 0x0201f99; }
-/* rdft, rdftj?, rdftau, rdftja?, rdfta / rdftadi / rdftam / rdftit, rdftu, rdftauge */
+/**
+ * Rdft, rdftj?, rdftau, rdftja?, rdfta / rdftadi / rdftam / rdftit, rdftu, rdftauge
+ */
 static int rdft_speedup_pc(offs_t pc)
 {
 	return pc == 0x0203f06 || pc == 0x0203f0a || pc == 0x0203f16 || pc == 0x0203f22 ||
 			pc == 0x0203f46 || pc == 0x0203f3a || pc == 0x0203f6e;
 }
-/* rdft22kc, rdft2 / rdft2j, rdft2us, rdft2a */
+/**
+ * rdft22kc, rdft2 / rdft2j, rdft2us, rdft2a
+ */
 static int rf2_speedup_pc(offs_t pc) { return pc == 0x0203926 || pc == 0x0204372 || pc == 0x020420e || pc == 0x0204366; }
-/* rfjet / rfjetu / rfjeta, rfjetj, rfjet2kc, rfjets, rfjetsa */
+/**
+ * Rfjet / rfjetu / rfjeta, rfjetj, rfjet2kc, rfjets, rfjetsa
+ */
 static int rfjet_speedup_pc(offs_t pc)
 {
 	return pc == 0x0206082 || pc == 0x0205f2e || pc == 0x0205c9e || pc == 0x0205b39 || pc == 0x0205bd9;
@@ -1299,7 +1280,9 @@ static DRIVER_INIT( rfjet )
 static DRIVER_INIT( rdft22kc ) { init_rdft2(); }
 static DRIVER_INIT( rfjet2kc ) { init_rfjet(); }
 
-/* SYS386F: the sprites are not encrypted, only reordered as MAME */
+/**
+ * SYS386F: the sprites are not encrypted, only reordered as MAME
+ */
 static DRIVER_INIT( sys386f )
 {
 	UINT16 *src = (UINT16 *)memory_region(REGION_GFX3);
@@ -1316,8 +1299,6 @@ static DRIVER_INIT( sys386f )
 	spi_common_init(1);
 }
 
-
-/*****************************************************************************/
 
 #define ROM_LOAD24_BYTE(name,offset,length,hash)        ROMX_LOAD(name, offset, length, hash, ROM_SKIP(2))
 #define ROM_LOAD24_WORD(name,offset,length,hash)        ROMX_LOAD(name, offset, length, hash, ROM_GROUPWORD | ROM_SKIP(1) | ROM_REVERSE)
@@ -2004,7 +1985,7 @@ ROM_START( rdft )
 	ROM_LOAD24_BYTE("seibu_7.u048",  0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) )
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // some mask ROMs might be labeled GD BG1-D ect
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* some mask ROMs might be labeled GD BG1-D ect */
 	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) )
 	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) )
 	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) )
@@ -2038,7 +2019,7 @@ ROM_START( rdftj )
 	ROM_LOAD24_BYTE("seibu_7.u048",  0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) )
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // some mask ROMs might be labeled GD BG1-D ect
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* some mask ROMs might be labeled GD BG1-D ect */
 	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) )
 	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) )
 	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) )
@@ -2072,7 +2053,7 @@ ROM_START( rdftja )
 	ROM_LOAD24_BYTE("seibu_7.u048",  0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) )
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // some mask ROMs might be labeled GD BG1-D ect
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* some mask ROMs might be labeled GD BG1-D ect */
 	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) )
 	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) )
 	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) )
@@ -2106,7 +2087,7 @@ ROM_START( rdftu )
 	ROM_LOAD24_BYTE("seibu_7.u048",  0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) )
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // some mask ROMs might be labeled GD BG1-D ect
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* some mask ROMs might be labeled GD BG1-D ect */
 	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) )
 	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) )
 	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) )
@@ -2140,7 +2121,7 @@ ROM_START( rdftauge )
 	ROM_LOAD24_BYTE("seibu_7.u048",  0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) )
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // some mask ROMs might be labeled GD BG1-D ect
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* some mask ROMs might be labeled GD BG1-D ect */
 	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) )
 	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0416", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) )
 	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) )
@@ -2161,29 +2142,29 @@ ROM_END
 
 ROM_START( rdftua )
 	ROM_REGION32_LE( 0x200000, REGION_CPU1, 0 ) /* i386 program */
-	ROM_LOAD32_BYTE("seibu_1.u0211",        0x000000, 0x080000, CRC(ddbadc30) SHA1(d419847db8b7f4ca6f161bfa309314eafeea8b40) ) // socket is silkscreened on pcb PRG0 - sldh
-	ROM_LOAD32_BYTE("raiden-f_prg2.u0212",  0x000001, 0x080000, CRC(58ccb10c) SHA1(0cce4057bfada78121d9586574b98d46cdd7dd46) ) // socket is silkscreened on pcb PRG1
-	ROM_LOAD32_WORD("raiden-f_prg34.u0219", 0x000002, 0x100000, CRC(63f01d17) SHA1(74dbd0417b974583da87fc6c7a081b03fd4e16b8) ) // socket is silkscreened on pcb PRG23
+	ROM_LOAD32_BYTE("seibu_1.u0211",        0x000000, 0x080000, CRC(ddbadc30) SHA1(d419847db8b7f4ca6f161bfa309314eafeea8b40) ) /* socket is silkscreened on pcb PRG0 - sldh */
+	ROM_LOAD32_BYTE("raiden-f_prg2.u0212",  0x000001, 0x080000, CRC(58ccb10c) SHA1(0cce4057bfada78121d9586574b98d46cdd7dd46) ) /* socket is silkscreened on pcb PRG1 */
+	ROM_LOAD32_WORD("raiden-f_prg34.u0219", 0x000002, 0x100000, CRC(63f01d17) SHA1(74dbd0417b974583da87fc6c7a081b03fd4e16b8) ) /* socket is silkscreened on pcb PRG23 */
 
 	ROM_REGION( 0x40000, REGION_CPU2, ROMREGION_ERASE00 ) /* 256K RAM, ROM from Z80 point-of-view */
 
 	ROM_REGION( 0x30000, REGION_GFX1, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* text layer roms */
-	ROM_LOAD24_WORD("raiden-f_fix.u0425", 0x000000, 0x20000, CRC(2be2936b) SHA1(9e719f7328a52af220b6f084c1e0990ca6e2d533) ) // socket is silkscreened on pcb FIX01
-	ROM_LOAD24_BYTE("seibu_7.u048",       0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) ) // socket is silkscreened on pcb FIXP
+	ROM_LOAD24_WORD("raiden-f_fix.u0425", 0x000000, 0x20000, CRC(2be2936b) SHA1(9e719f7328a52af220b6f084c1e0990ca6e2d533) ) /* socket is silkscreened on pcb FIX01 */
+	ROM_LOAD24_BYTE("seibu_7.u048",       0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) ) /* socket is silkscreened on pcb FIXP */
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // pads are silkscreened on pcb BG12
-	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) ) // pads are silkscreened on pcb BG12P
-	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) ) // pads are silkscreened on pcb BG3
-	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) ) // pads are silkscreened on pcb BG3P
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* pads are silkscreened on pcb BG12 */
+	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) ) /* pads are silkscreened on pcb BG12P */
+	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) ) /* pads are silkscreened on pcb BG3 */
+	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) ) /* pads are silkscreened on pcb BG3P */
 
 	ROM_REGION( 0xc00000, REGION_GFX3, ROMREGION_DISPOSE ) /* sprites */
-	ROM_LOAD("gun_dogs_obj-1.u0322", 0x000000, 0x400000, CRC(59d86c99) SHA1(d3c9241e7b51fe21f8351051b063f91dc69bf905) ) // pads are silkscreened on pcb OBJ1
-	ROM_LOAD("gun_dogs_obj-2.u0324", 0x400000, 0x400000, CRC(1ceb0b6f) SHA1(97225a9b3e7be18080aa52f6570af2cce8f25c06) ) // pads are silkscreened on pcb OBJ2
-	ROM_LOAD("gun_dogs_obj-3.u0323", 0x800000, 0x400000, CRC(36e93234) SHA1(51917a80b7da5c32a9434a1076fc2916d62e6a3e) ) // pads are silkscreened on pcb OBJ3
+	ROM_LOAD("gun_dogs_obj-1.u0322", 0x000000, 0x400000, CRC(59d86c99) SHA1(d3c9241e7b51fe21f8351051b063f91dc69bf905) ) /* pads are silkscreened on pcb OBJ1 */
+	ROM_LOAD("gun_dogs_obj-2.u0324", 0x400000, 0x400000, CRC(1ceb0b6f) SHA1(97225a9b3e7be18080aa52f6570af2cce8f25c06) ) /* pads are silkscreened on pcb OBJ2 */
+	ROM_LOAD("gun_dogs_obj-3.u0323", 0x800000, 0x400000, CRC(36e93234) SHA1(51917a80b7da5c32a9434a1076fc2916d62e6a3e) ) /* pads are silkscreened on pcb OBJ3 */
 
 	ROM_REGION32_LE( 0xa00000, REGION_USER1, ROMREGION_ERASE00 ) /* sound roms */
-	ROM_LOAD32_WORD("raiden-f_pcm2.u0217", 0x000000, 0x100000, CRC(3f8d4a48) SHA1(30664a2908daaeaee58f7e157516b522c952e48d) ) // pads are silkscreened SOUND0
+	ROM_LOAD32_WORD("raiden-f_pcm2.u0217", 0x000000, 0x100000, CRC(3f8d4a48) SHA1(30664a2908daaeaee58f7e157516b522c952e48d) ) /* pads are silkscreened SOUND0 */
 	ROM_CONTINUE(                          0x400000, 0x100000 )
 	/* SOUND1 socket is unpopulated */
 
@@ -2193,29 +2174,29 @@ ROM_END
 
 ROM_START( rdftjb )
 	ROM_REGION32_LE( 0x200000, REGION_CPU1, 0 ) /* i386 program */
-	ROM_LOAD32_BYTE("seibu_1.u0211",        0x000000, 0x080000, CRC(b70afcc2) SHA1(70ac545a9fc30df310254997674878fbc2c2d718) ) // socket is silkscreened on pcb PRG0 - sldh
-	ROM_LOAD32_BYTE("raiden-f_prg2.u0212",  0x000001, 0x080000, CRC(58ccb10c) SHA1(0cce4057bfada78121d9586574b98d46cdd7dd46) ) // socket is silkscreened on pcb PRG1
-	ROM_LOAD32_WORD("raiden-f_prg34.u0219", 0x000002, 0x100000, CRC(63f01d17) SHA1(74dbd0417b974583da87fc6c7a081b03fd4e16b8) ) // socket is silkscreened on pcb PRG23
+	ROM_LOAD32_BYTE("seibu_1.u0211",        0x000000, 0x080000, CRC(b70afcc2) SHA1(70ac545a9fc30df310254997674878fbc2c2d718) ) /* socket is silkscreened on pcb PRG0 - sldh */
+	ROM_LOAD32_BYTE("raiden-f_prg2.u0212",  0x000001, 0x080000, CRC(58ccb10c) SHA1(0cce4057bfada78121d9586574b98d46cdd7dd46) ) /* socket is silkscreened on pcb PRG1 */
+	ROM_LOAD32_WORD("raiden-f_prg34.u0219", 0x000002, 0x100000, CRC(63f01d17) SHA1(74dbd0417b974583da87fc6c7a081b03fd4e16b8) ) /* socket is silkscreened on pcb PRG23 */
 
 	ROM_REGION( 0x40000, REGION_CPU2, ROMREGION_ERASE00 ) /* 256K RAM, ROM from Z80 point-of-view */
 
 	ROM_REGION( 0x30000, REGION_GFX1, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* text layer roms */
-	ROM_LOAD24_WORD("raiden-f_fix.u0425", 0x000000, 0x20000, CRC(2be2936b) SHA1(9e719f7328a52af220b6f084c1e0990ca6e2d533) ) // socket is silkscreened on pcb FIX01
-	ROM_LOAD24_BYTE("seibu_7.u048",       0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) ) // socket is silkscreened on pcb FIXP
+	ROM_LOAD24_WORD("raiden-f_fix.u0425", 0x000000, 0x20000, CRC(2be2936b) SHA1(9e719f7328a52af220b6f084c1e0990ca6e2d533) ) /* socket is silkscreened on pcb FIX01 */
+	ROM_LOAD24_BYTE("seibu_7.u048",       0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) ) /* socket is silkscreened on pcb FIXP */
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // pads are silkscreened on pcb BG12
-	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) ) // pads are silkscreened on pcb BG12P
-	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) ) // pads are silkscreened on pcb BG3
-	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) ) // pads are silkscreened on pcb BG3P
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* pads are silkscreened on pcb BG12 */
+	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) ) /* pads are silkscreened on pcb BG12P */
+	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) ) /* pads are silkscreened on pcb BG3 */
+	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) ) /* pads are silkscreened on pcb BG3P */
 
 	ROM_REGION( 0xc00000, REGION_GFX3, ROMREGION_DISPOSE ) /* sprites */
-	ROM_LOAD("gun_dogs_obj-1.u0322", 0x000000, 0x400000, CRC(59d86c99) SHA1(d3c9241e7b51fe21f8351051b063f91dc69bf905) ) // pads are silkscreened on pcb OBJ1
-	ROM_LOAD("gun_dogs_obj-2.u0324", 0x400000, 0x400000, CRC(1ceb0b6f) SHA1(97225a9b3e7be18080aa52f6570af2cce8f25c06) ) // pads are silkscreened on pcb OBJ2
-	ROM_LOAD("gun_dogs_obj-3.u0323", 0x800000, 0x400000, CRC(36e93234) SHA1(51917a80b7da5c32a9434a1076fc2916d62e6a3e) ) // pads are silkscreened on pcb OBJ3
+	ROM_LOAD("gun_dogs_obj-1.u0322", 0x000000, 0x400000, CRC(59d86c99) SHA1(d3c9241e7b51fe21f8351051b063f91dc69bf905) ) /* pads are silkscreened on pcb OBJ1 */
+	ROM_LOAD("gun_dogs_obj-2.u0324", 0x400000, 0x400000, CRC(1ceb0b6f) SHA1(97225a9b3e7be18080aa52f6570af2cce8f25c06) ) /* pads are silkscreened on pcb OBJ2 */
+	ROM_LOAD("gun_dogs_obj-3.u0323", 0x800000, 0x400000, CRC(36e93234) SHA1(51917a80b7da5c32a9434a1076fc2916d62e6a3e) ) /* pads are silkscreened on pcb OBJ3 */
 
 	ROM_REGION32_LE( 0xa00000, REGION_USER1, ROMREGION_ERASE00 ) /* sound roms */
-	ROM_LOAD32_WORD("raiden-f_pcm2.u0217", 0x000000, 0x100000, CRC(3f8d4a48) SHA1(30664a2908daaeaee58f7e157516b522c952e48d) ) // pads are silkscreened SOUND0
+	ROM_LOAD32_WORD("raiden-f_pcm2.u0217", 0x000000, 0x100000, CRC(3f8d4a48) SHA1(30664a2908daaeaee58f7e157516b522c952e48d) ) /* pads are silkscreened SOUND0 */
 	ROM_CONTINUE(                          0x400000, 0x100000 )
 	/* SOUND1 socket is unpopulated */
 
@@ -2238,7 +2219,7 @@ ROM_START( rdftau )
 	ROM_LOAD24_BYTE("seibu_7.u048",  0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) )
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // some mask ROMs might be labeled GD BG1-D ect
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* some mask ROMs might be labeled GD BG1-D ect */
 	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) )
 	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) )
 	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) )
@@ -2259,29 +2240,29 @@ ROM_END
 
 ROM_START( rdftam )
 	ROM_REGION32_LE( 0x200000, REGION_CPU1, 0 ) /* i386 program */
-	ROM_LOAD32_BYTE("seibu_1.u0211",        0x000000, 0x080000, CRC(156d8db0) SHA1(93662b3ee494e37a56428a7aa3dad7a957835950) ) // socket is silkscreened on pcb PRG0 - sldh
-	ROM_LOAD32_BYTE("raiden-f_prg2.u0212",  0x000001, 0x080000, CRC(58ccb10c) SHA1(0cce4057bfada78121d9586574b98d46cdd7dd46) ) // socket is silkscreened on pcb PRG1
-	ROM_LOAD32_WORD("raiden-f_prg34.u0219", 0x000002, 0x100000, CRC(63f01d17) SHA1(74dbd0417b974583da87fc6c7a081b03fd4e16b8) ) // socket is silkscreened on pcb PRG23
+	ROM_LOAD32_BYTE("seibu_1.u0211",        0x000000, 0x080000, CRC(156d8db0) SHA1(93662b3ee494e37a56428a7aa3dad7a957835950) ) /* socket is silkscreened on pcb PRG0 - sldh */
+	ROM_LOAD32_BYTE("raiden-f_prg2.u0212",  0x000001, 0x080000, CRC(58ccb10c) SHA1(0cce4057bfada78121d9586574b98d46cdd7dd46) ) /* socket is silkscreened on pcb PRG1 */
+	ROM_LOAD32_WORD("raiden-f_prg34.u0219", 0x000002, 0x100000, CRC(63f01d17) SHA1(74dbd0417b974583da87fc6c7a081b03fd4e16b8) ) /* socket is silkscreened on pcb PRG23 */
 
 	ROM_REGION( 0x40000, REGION_CPU2, ROMREGION_ERASE00 ) /* 256K RAM, ROM from Z80 point-of-view */
 
 	ROM_REGION( 0x30000, REGION_GFX1, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* text layer roms */
-	ROM_LOAD24_WORD("raiden-f_fix.u0425", 0x000000, 0x20000, CRC(2be2936b) SHA1(9e719f7328a52af220b6f084c1e0990ca6e2d533) ) // socket is silkscreened on pcb FIX01
-	ROM_LOAD24_BYTE("seibu_7.u048",       0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) ) // socket is silkscreened on pcb FIXP
+	ROM_LOAD24_WORD("raiden-f_fix.u0425", 0x000000, 0x20000, CRC(2be2936b) SHA1(9e719f7328a52af220b6f084c1e0990ca6e2d533) ) /* socket is silkscreened on pcb FIX01 */
+	ROM_LOAD24_BYTE("seibu_7.u048",       0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) ) /* socket is silkscreened on pcb FIXP */
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // pads are silkscreened on pcb BG12
-	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) ) // pads are silkscreened on pcb BG12P
-	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) ) // pads are silkscreened on pcb BG3
-	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) ) // pads are silkscreened on pcb BG3P
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* pads are silkscreened on pcb BG12 */
+	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) ) /* pads are silkscreened on pcb BG12P */
+	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) ) /* pads are silkscreened on pcb BG3 */
+	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) ) /* pads are silkscreened on pcb BG3P */
 
 	ROM_REGION( 0xc00000, REGION_GFX3, ROMREGION_DISPOSE ) /* sprites */
-	ROM_LOAD("gun_dogs_obj-1.u0322", 0x000000, 0x400000, CRC(59d86c99) SHA1(d3c9241e7b51fe21f8351051b063f91dc69bf905) ) // pads are silkscreened on pcb OBJ1
-	ROM_LOAD("gun_dogs_obj-2.u0324", 0x400000, 0x400000, CRC(1ceb0b6f) SHA1(97225a9b3e7be18080aa52f6570af2cce8f25c06) ) // pads are silkscreened on pcb OBJ2
-	ROM_LOAD("gun_dogs_obj-3.u0323", 0x800000, 0x400000, CRC(36e93234) SHA1(51917a80b7da5c32a9434a1076fc2916d62e6a3e) ) // pads are silkscreened on pcb OBJ3
+	ROM_LOAD("gun_dogs_obj-1.u0322", 0x000000, 0x400000, CRC(59d86c99) SHA1(d3c9241e7b51fe21f8351051b063f91dc69bf905) ) /* pads are silkscreened on pcb OBJ1 */
+	ROM_LOAD("gun_dogs_obj-2.u0324", 0x400000, 0x400000, CRC(1ceb0b6f) SHA1(97225a9b3e7be18080aa52f6570af2cce8f25c06) ) /* pads are silkscreened on pcb OBJ2 */
+	ROM_LOAD("gun_dogs_obj-3.u0323", 0x800000, 0x400000, CRC(36e93234) SHA1(51917a80b7da5c32a9434a1076fc2916d62e6a3e) ) /* pads are silkscreened on pcb OBJ3 */
 
 	ROM_REGION32_LE( 0xa00000, REGION_USER1, ROMREGION_ERASE00 ) /* sound roms */
-	ROM_LOAD32_WORD("raiden-f_pcm2.u0217", 0x000000, 0x100000, CRC(3f8d4a48) SHA1(30664a2908daaeaee58f7e157516b522c952e48d) ) // pads are silkscreened SOUND0
+	ROM_LOAD32_WORD("raiden-f_pcm2.u0217", 0x000000, 0x100000, CRC(3f8d4a48) SHA1(30664a2908daaeaee58f7e157516b522c952e48d) ) /* pads are silkscreened SOUND0 */
 	ROM_CONTINUE(                          0x400000, 0x100000 )
 	/* SOUND1 socket is unpopulated */
 
@@ -2291,29 +2272,29 @@ ROM_END
 
 ROM_START( rdftadi )
 	ROM_REGION32_LE( 0x200000, REGION_CPU1, 0 ) /* i386 program */
-	ROM_LOAD32_BYTE("seibu_1.u0211",        0x000000, 0x080000, CRC(fc0e2885) SHA1(79621155d992d504e993bd3ee0d6ff3903bd5415) ) // socket is silkscreened on pcb PRG0 - sldh
-	ROM_LOAD32_BYTE("raiden-f_prg2.u0212",  0x000001, 0x080000, CRC(58ccb10c) SHA1(0cce4057bfada78121d9586574b98d46cdd7dd46) ) // socket is silkscreened on pcb PRG1
-	ROM_LOAD32_WORD("raiden-f_prg34.u0219", 0x000002, 0x100000, CRC(63f01d17) SHA1(74dbd0417b974583da87fc6c7a081b03fd4e16b8) ) // socket is silkscreened on pcb PRG23
+	ROM_LOAD32_BYTE("seibu_1.u0211",        0x000000, 0x080000, CRC(fc0e2885) SHA1(79621155d992d504e993bd3ee0d6ff3903bd5415) ) /* socket is silkscreened on pcb PRG0 - sldh */
+	ROM_LOAD32_BYTE("raiden-f_prg2.u0212",  0x000001, 0x080000, CRC(58ccb10c) SHA1(0cce4057bfada78121d9586574b98d46cdd7dd46) ) /* socket is silkscreened on pcb PRG1 */
+	ROM_LOAD32_WORD("raiden-f_prg34.u0219", 0x000002, 0x100000, CRC(63f01d17) SHA1(74dbd0417b974583da87fc6c7a081b03fd4e16b8) ) /* socket is silkscreened on pcb PRG23 */
 
 	ROM_REGION( 0x40000, REGION_CPU2, ROMREGION_ERASE00 ) /* 256K RAM, ROM from Z80 point-of-view */
 
 	ROM_REGION( 0x30000, REGION_GFX1, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* text layer roms */
-	ROM_LOAD24_WORD("raiden-f_fix.u0425", 0x000000, 0x20000, CRC(2be2936b) SHA1(9e719f7328a52af220b6f084c1e0990ca6e2d533) ) // socket is silkscreened on pcb FIX01
-	ROM_LOAD24_BYTE("seibu_7.u048",       0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) ) // socket is silkscreened on pcb FIXP
+	ROM_LOAD24_WORD("raiden-f_fix.u0425", 0x000000, 0x20000, CRC(2be2936b) SHA1(9e719f7328a52af220b6f084c1e0990ca6e2d533) ) /* socket is silkscreened on pcb FIX01 */
+	ROM_LOAD24_BYTE("seibu_7.u048",       0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) ) /* socket is silkscreened on pcb FIXP */
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // pads are silkscreened on pcb BG12
-	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) ) // pads are silkscreened on pcb BG12P
-	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) ) // pads are silkscreened on pcb BG3
-	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) ) // pads are silkscreened on pcb BG3P
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* pads are silkscreened on pcb BG12 */
+	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) ) /* pads are silkscreened on pcb BG12P */
+	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) ) /* pads are silkscreened on pcb BG3 */
+	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) ) /* pads are silkscreened on pcb BG3P */
 
 	ROM_REGION( 0xc00000, REGION_GFX3, ROMREGION_DISPOSE ) /* sprites */
-	ROM_LOAD("gun_dogs_obj-1.u0322", 0x000000, 0x400000, CRC(59d86c99) SHA1(d3c9241e7b51fe21f8351051b063f91dc69bf905) ) // pads are silkscreened on pcb OBJ1
-	ROM_LOAD("gun_dogs_obj-2.u0324", 0x400000, 0x400000, CRC(1ceb0b6f) SHA1(97225a9b3e7be18080aa52f6570af2cce8f25c06) ) // pads are silkscreened on pcb OBJ2
-	ROM_LOAD("gun_dogs_obj-3.u0323", 0x800000, 0x400000, CRC(36e93234) SHA1(51917a80b7da5c32a9434a1076fc2916d62e6a3e) ) // pads are silkscreened on pcb OBJ3
+	ROM_LOAD("gun_dogs_obj-1.u0322", 0x000000, 0x400000, CRC(59d86c99) SHA1(d3c9241e7b51fe21f8351051b063f91dc69bf905) ) /* pads are silkscreened on pcb OBJ1 */
+	ROM_LOAD("gun_dogs_obj-2.u0324", 0x400000, 0x400000, CRC(1ceb0b6f) SHA1(97225a9b3e7be18080aa52f6570af2cce8f25c06) ) /* pads are silkscreened on pcb OBJ2 */
+	ROM_LOAD("gun_dogs_obj-3.u0323", 0x800000, 0x400000, CRC(36e93234) SHA1(51917a80b7da5c32a9434a1076fc2916d62e6a3e) ) /* pads are silkscreened on pcb OBJ3 */
 
 	ROM_REGION32_LE( 0xa00000, REGION_USER1, ROMREGION_ERASE00 ) /* sound roms */
-	ROM_LOAD32_WORD("raiden-f_pcm2.u0217", 0x000000, 0x100000, CRC(3f8d4a48) SHA1(30664a2908daaeaee58f7e157516b522c952e48d) ) // pads are silkscreened SOUND0
+	ROM_LOAD32_WORD("raiden-f_pcm2.u0217", 0x000000, 0x100000, CRC(3f8d4a48) SHA1(30664a2908daaeaee58f7e157516b522c952e48d) ) /* pads are silkscreened SOUND0 */
 	ROM_CONTINUE(                          0x400000, 0x100000 )
 	/* SOUND1 socket is unpopulated */
 
@@ -2336,7 +2317,7 @@ ROM_START( rdfta )
 	ROM_LOAD24_BYTE("seibu_7.u048",  0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) )
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // some mask ROMs might be labeled GD BG1-D ect
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* some mask ROMs might be labeled GD BG1-D ect */
 	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) )
 	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) )
 	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) )
@@ -2370,7 +2351,7 @@ ROM_START( rdftgb )
 	ROM_LOAD24_BYTE("seibu_7.u048",  0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) )
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // some mask ROMs might be labeled GD BG1-D ect
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* some mask ROMs might be labeled GD BG1-D ect */
 	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) )
 	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) )
 	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) )
@@ -2404,7 +2385,7 @@ ROM_START( rdftgr )
 	ROM_LOAD24_BYTE("seibu_7.u048",  0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) )
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // some mask ROMs might be labeled GD BG1-D ect
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* some mask ROMs might be labeled GD BG1-D ect */
 	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) )
 	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) )
 	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) )
@@ -2438,7 +2419,7 @@ ROM_START( rdftit )
 	ROM_LOAD24_BYTE("seibu_7.u048",  0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) )
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // some mask ROMs might be labeled GD BG1-D ect
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0415", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* some mask ROMs might be labeled GD BG1-D ect */
 	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0410", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) )
 	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0424", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) )
 	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u049",  0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) )
@@ -2525,9 +2506,9 @@ ROM_START( rdft2 )
 	ROM_LOAD32_BYTE("sound1.u0222", 0x800000, 0x080000, CRC(b7bd3703) SHA1(6427a7e6de10d6743d6e64b984a1d1c647f5643a) )
 
 	ROM_REGION( 0x0345, REGION_USER4, ROMREGION_DISPOSE ) /* pals */
-	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) // AMD PALCE16V8H-15SC/4
+	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) /* AMD PALCE16V8H-15SC/4 */
 
 	ROM_REGION( 0x100000, REGION_USER2, 0 ) /* on SPI motherboard */
 	ROM_LOAD("flash0_blank_region80.u1053", 0x000000, 0x100000, CRC(e2adaff5) SHA1(9297afaf78209724515d8f78de8cee7bc7cb796b) )
@@ -2567,52 +2548,52 @@ ROM_START( rdft2j )
 	ROM_LOAD32_BYTE("sound1.u0222", 0x800000, 0x080000, CRC(b7bd3703) SHA1(6427a7e6de10d6743d6e64b984a1d1c647f5643a) )
 
 	ROM_REGION( 0x0345, REGION_USER4, ROMREGION_DISPOSE ) /* pals */
-	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) // AMD PALCE16V8H-15SC/4
+	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) /* AMD PALCE16V8H-15SC/4 */
 
 	ROM_REGION( 0x100000, REGION_USER2, 0 ) /* on SPI motherboard */
 	ROM_LOAD("flash0_blank_region01.u1053", 0x000000, 0x100000, CRC(7ae7ab76) SHA1(a2b196f470bf64af94002fc4e2640fadad00418f) )
 ROM_END
 
 ROM_START( rdft2a )
-	// The SUB8 board is also capable of having two 23C8100 roms at U0223 and U0219 for PRG instead of the four roms below.
+	/* The SUB8 board is also capable of having two 23C8100 roms at U0223 and U0219 for PRG instead of the four roms below. */
 	ROM_REGION32_LE( 0x200000, REGION_CPU1, 0 ) /* i386 program, all are 27C040 */
-	ROM_LOAD32_BYTE("seibu__1.u0211", 0x000000, 0x80000, CRC(046b3f0e) SHA1(033898f658d6007f891828835734422d4af36321) ) // socket is silkscreened on pcb PRG1
-	ROM_LOAD32_BYTE("seibu__2.u0212", 0x000001, 0x80000, CRC(cab55d88) SHA1(246e13880d34b6c7c3f4ab5e18fa8a0547c03d9d) ) // socket is silkscreened on pcb PRG2
-	ROM_LOAD32_BYTE("seibu__3.u0221", 0x000002, 0x80000, CRC(83758b0e) SHA1(63adb2d09e7bd7dba47a55b3b579d543dfb553e3) ) // socket is silkscreened on pcb PRG3
-	ROM_LOAD32_BYTE("seibu__4.u0220", 0x000003, 0x80000, CRC(084fb5e4) SHA1(588bfe091662b88f02f528181a2f1d9c67c7b280) ) // socket is silkscreened on pcb PRG4
+	ROM_LOAD32_BYTE("seibu__1.u0211", 0x000000, 0x80000, CRC(046b3f0e) SHA1(033898f658d6007f891828835734422d4af36321) ) /* socket is silkscreened on pcb PRG1 */
+	ROM_LOAD32_BYTE("seibu__2.u0212", 0x000001, 0x80000, CRC(cab55d88) SHA1(246e13880d34b6c7c3f4ab5e18fa8a0547c03d9d) ) /* socket is silkscreened on pcb PRG2 */
+	ROM_LOAD32_BYTE("seibu__3.u0221", 0x000002, 0x80000, CRC(83758b0e) SHA1(63adb2d09e7bd7dba47a55b3b579d543dfb553e3) ) /* socket is silkscreened on pcb PRG3 */
+	ROM_LOAD32_BYTE("seibu__4.u0220", 0x000003, 0x80000, CRC(084fb5e4) SHA1(588bfe091662b88f02f528181a2f1d9c67c7b280) ) /* socket is silkscreened on pcb PRG4 */
 
 	ROM_REGION( 0x40000, REGION_CPU2, ROMREGION_ERASE00 ) /* 256K RAM, ROM from Z80 point-of-view */
 
 	ROM_REGION( 0x30000, REGION_GFX1, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* text layer roms - all are 27C512 */
-	ROM_LOAD24_BYTE("seibu__5.u0524", 0x000001, 0x10000, CRC(6fdf4cf6) SHA1(7e9d4a49e829dfdc373c0f5acfbe8c7a91ac115b) ) // socket is silkscreened on pcb FIX0
-	ROM_LOAD24_BYTE("seibu__6.u0518", 0x000000, 0x10000, CRC(69b7899b) SHA1(d3cacd4ef4d2c95d803403101beb9d4be75fae61) ) // socket is silkscreened on pcb FIX1
-	ROM_LOAD24_BYTE("seibu__7.u0514", 0x000002, 0x10000, CRC(99a5fece) SHA1(44ae95d650ed6e00202d3438f5f91a5e52e319cb) ) // socket is silkscreened on pcb FIXP
+	ROM_LOAD24_BYTE("seibu__5.u0524", 0x000001, 0x10000, CRC(6fdf4cf6) SHA1(7e9d4a49e829dfdc373c0f5acfbe8c7a91ac115b) ) /* socket is silkscreened on pcb FIX0 */
+	ROM_LOAD24_BYTE("seibu__6.u0518", 0x000000, 0x10000, CRC(69b7899b) SHA1(d3cacd4ef4d2c95d803403101beb9d4be75fae61) ) /* socket is silkscreened on pcb FIX1 */
+	ROM_LOAD24_BYTE("seibu__7.u0514", 0x000002, 0x10000, CRC(99a5fece) SHA1(44ae95d650ed6e00202d3438f5f91a5e52e319cb) ) /* socket is silkscreened on pcb FIXP */
 
 	ROM_REGION( 0xc00000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms - half are MX semiconductor MX23C3210MC, half are some sort of 23C1610 equivalent with no visible manufacturer name */
-	ROM_LOAD24_WORD("raiden-f2bg-1d.u0535",   0x000000, 0x400000, CRC(6143f576) SHA1(c034923d0663d9ef24357a03098b8cb81dbab9f8) ) // pads are silkscreened on pcb BG12
-	ROM_LOAD24_BYTE("raiden-f2__bg-1p.u0537", 0x000002, 0x200000, CRC(55e64ef7) SHA1(aae991268948d07342ee8ba1b3761bd180aab8ec) ) // pads are silkscreened on pcb BG12P
-	ROM_LOAD24_WORD("raiden-f2bg-2d.u0536",   0x600000, 0x400000, CRC(c607a444) SHA1(dc1aa96a42e9394ca6036359670a4ec6f830c96d) ) // pads are silkscreened on pcb BG3
-	ROM_LOAD24_BYTE("raiden-f2__bg-2p.u0538", 0x600002, 0x200000, CRC(f0830248) SHA1(6075df96b49e70d2243fef691e096119e7a4d044) ) // pads are silkscreened on pcb BG3P
+	ROM_LOAD24_WORD("raiden-f2bg-1d.u0535",   0x000000, 0x400000, CRC(6143f576) SHA1(c034923d0663d9ef24357a03098b8cb81dbab9f8) ) /* pads are silkscreened on pcb BG12 */
+	ROM_LOAD24_BYTE("raiden-f2__bg-1p.u0537", 0x000002, 0x200000, CRC(55e64ef7) SHA1(aae991268948d07342ee8ba1b3761bd180aab8ec) ) /* pads are silkscreened on pcb BG12P */
+	ROM_LOAD24_WORD("raiden-f2bg-2d.u0536",   0x600000, 0x400000, CRC(c607a444) SHA1(dc1aa96a42e9394ca6036359670a4ec6f830c96d) ) /* pads are silkscreened on pcb BG3 */
+	ROM_LOAD24_BYTE("raiden-f2__bg-2p.u0538", 0x600002, 0x200000, CRC(f0830248) SHA1(6075df96b49e70d2243fef691e096119e7a4d044) ) /* pads are silkscreened on pcb BG3P */
 
 	ROM_REGION( 0x1200000, REGION_GFX3, ROMREGION_DISPOSE ) /* sprites - all are paired MX semconductor MX23C3210TC and MX23C1610TC mask roms */
-	ROM_LOAD("raiden-f2obj-3.u0434", 0x0000000, 0x400000, CRC(e08f42dc) SHA1(5188d71d4355eaf43ea8893b4cfc4fe80cc24f41) ) // pads are silkscreened on pcb OBJ3
-	ROM_LOAD("raiden-f2obj-6.u0433", 0x0400000, 0x200000, CRC(1b6a523c) SHA1(99a420dbc8e22e7832ccda7cec9fa661a2a2687a) ) // pads are silkscreened on pcb OBJ3B
-	ROM_LOAD("raiden-f2obj-2.u0431", 0x0600000, 0x400000, CRC(7aeadd8e) SHA1(47103c0579240c5b1add4d0b164eaf76f5fa97f0) ) // pads are silkscreened on pcb OBJ2
-	ROM_LOAD("raiden-f2obj-5.u0432", 0x0a00000, 0x200000, CRC(5d790a5d) SHA1(1ed5d4ad4c9a7e505ce35dcc90d184c26ce891dc) ) // pads are silkscreened on pcb OBJ2B
-	ROM_LOAD("raiden-f2obj-1.u0429", 0x0c00000, 0x400000, CRC(c2c50f02) SHA1(b81397b5800c6d49f58b7ac7ff6eac56da3c5257) ) // pads are silkscreened on pcb OBJ1
-	ROM_LOAD("raiden-f2obj-4.u0430", 0x1000000, 0x200000, CRC(5259321f) SHA1(3c70c1147e49f81371d0f60f7108d9718d56faf4) ) // pads are silkscreened on pcb OBJ1B
+	ROM_LOAD("raiden-f2obj-3.u0434", 0x0000000, 0x400000, CRC(e08f42dc) SHA1(5188d71d4355eaf43ea8893b4cfc4fe80cc24f41) ) /* pads are silkscreened on pcb OBJ3 */
+	ROM_LOAD("raiden-f2obj-6.u0433", 0x0400000, 0x200000, CRC(1b6a523c) SHA1(99a420dbc8e22e7832ccda7cec9fa661a2a2687a) ) /* pads are silkscreened on pcb OBJ3B */
+	ROM_LOAD("raiden-f2obj-2.u0431", 0x0600000, 0x400000, CRC(7aeadd8e) SHA1(47103c0579240c5b1add4d0b164eaf76f5fa97f0) ) /* pads are silkscreened on pcb OBJ2 */
+	ROM_LOAD("raiden-f2obj-5.u0432", 0x0a00000, 0x200000, CRC(5d790a5d) SHA1(1ed5d4ad4c9a7e505ce35dcc90d184c26ce891dc) ) /* pads are silkscreened on pcb OBJ2B */
+	ROM_LOAD("raiden-f2obj-1.u0429", 0x0c00000, 0x400000, CRC(c2c50f02) SHA1(b81397b5800c6d49f58b7ac7ff6eac56da3c5257) ) /* pads are silkscreened on pcb OBJ1 */
+	ROM_LOAD("raiden-f2obj-4.u0430", 0x1000000, 0x200000, CRC(5259321f) SHA1(3c70c1147e49f81371d0f60f7108d9718d56faf4) ) /* pads are silkscreened on pcb OBJ1B */
 
 	ROM_REGION32_LE( 0xa00000, REGION_USER1, ROMREGION_ERASE00 ) /* sound roms - sound0 is some sort of 23C1610 equivalent with no visible manufacturer name, sound1 is a 27C040 */
-	ROM_LOAD32_WORD("raiden-f2__pcm.u0217", 0x000000, 0x100000, CRC(2edc30b5) SHA1(c25d690d633657fc3687636b9070f36bd305ae06) ) // pads are silkscreened on pcb SOUND0
+	ROM_LOAD32_WORD("raiden-f2__pcm.u0217", 0x000000, 0x100000, CRC(2edc30b5) SHA1(c25d690d633657fc3687636b9070f36bd305ae06) ) /* pads are silkscreened on pcb SOUND0 */
 	ROM_CONTINUE(                           0x400000, 0x100000 )
-	ROM_LOAD32_BYTE("seibu__8.u0222",       0x800000, 0x080000, CRC(b7bd3703) SHA1(6427a7e6de10d6743d6e64b984a1d1c647f5643a) ) // socket is silkscreened on pcb SOUND1
+	ROM_LOAD32_BYTE("seibu__8.u0222",       0x800000, 0x080000, CRC(b7bd3703) SHA1(6427a7e6de10d6743d6e64b984a1d1c647f5643a) ) /* socket is silkscreened on pcb SOUND1 */
 
 	ROM_REGION( 0x0345, REGION_USER4, ROMREGION_DISPOSE ) /* pals */
-	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) // AMD PALCE16V8H-15SC/4
+	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) /* AMD PALCE16V8H-15SC/4 */
 
 	ROM_REGION( 0x100000, REGION_USER2, 0 ) /* on SPI motherboard */
 	ROM_LOAD("flash0_blank_region22.u1053", 0x000000, 0x100000, CRC(5fee8413) SHA1(6d6a62fa01293b4ba4b349a39820d024add6ea22) )
@@ -2620,41 +2601,41 @@ ROM_END
 
 ROM_START( rdft2s )
 	ROM_REGION32_LE( 0x200000, REGION_CPU1, 0 ) /* i386 program, all are 27C040 */
-	ROM_LOAD32_BYTE("seibu__1.u0211", 0x000000, 0x80000, CRC(28b2a185) SHA1(a42adc166992629e96b1ad2fa0859643689fb5c4) ) // socket is silkscreened on pcb PRG1
-	ROM_LOAD32_BYTE("seibu__2.u0212", 0x000001, 0x80000, CRC(cab55d88) SHA1(246e13880d34b6c7c3f4ab5e18fa8a0547c03d9d) ) // socket is silkscreened on pcb PRG2
-	ROM_LOAD32_BYTE("seibu__3.u0221", 0x000002, 0x80000, CRC(83758b0e) SHA1(63adb2d09e7bd7dba47a55b3b579d543dfb553e3) ) // socket is silkscreened on pcb PRG3
-	ROM_LOAD32_BYTE("seibu__4.u0220", 0x000003, 0x80000, CRC(084fb5e4) SHA1(588bfe091662b88f02f528181a2f1d9c67c7b280) ) // socket is silkscreened on pcb PRG4
+	ROM_LOAD32_BYTE("seibu__1.u0211", 0x000000, 0x80000, CRC(28b2a185) SHA1(a42adc166992629e96b1ad2fa0859643689fb5c4) ) /* socket is silkscreened on pcb PRG1 */
+	ROM_LOAD32_BYTE("seibu__2.u0212", 0x000001, 0x80000, CRC(cab55d88) SHA1(246e13880d34b6c7c3f4ab5e18fa8a0547c03d9d) ) /* socket is silkscreened on pcb PRG2 */
+	ROM_LOAD32_BYTE("seibu__3.u0221", 0x000002, 0x80000, CRC(83758b0e) SHA1(63adb2d09e7bd7dba47a55b3b579d543dfb553e3) ) /* socket is silkscreened on pcb PRG3 */
+	ROM_LOAD32_BYTE("seibu__4.u0220", 0x000003, 0x80000, CRC(084fb5e4) SHA1(588bfe091662b88f02f528181a2f1d9c67c7b280) ) /* socket is silkscreened on pcb PRG4 */
 
 	ROM_REGION( 0x40000, REGION_CPU2, ROMREGION_ERASE00 ) /* 256K RAM, ROM from Z80 point-of-view */
 
 	ROM_REGION( 0x30000, REGION_GFX1, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* text layer roms - all are 27C512 */
-	ROM_LOAD24_BYTE("seibu__5.u0524", 0x000001, 0x10000, CRC(6fdf4cf6) SHA1(7e9d4a49e829dfdc373c0f5acfbe8c7a91ac115b) ) // socket is silkscreened on pcb FIX0
-	ROM_LOAD24_BYTE("seibu__6.u0518", 0x000000, 0x10000, CRC(69b7899b) SHA1(d3cacd4ef4d2c95d803403101beb9d4be75fae61) ) // socket is silkscreened on pcb FIX1
-	ROM_LOAD24_BYTE("seibu__7.u0514", 0x000002, 0x10000, CRC(99a5fece) SHA1(44ae95d650ed6e00202d3438f5f91a5e52e319cb) ) // socket is silkscreened on pcb FIXP
+	ROM_LOAD24_BYTE("seibu__5.u0524", 0x000001, 0x10000, CRC(6fdf4cf6) SHA1(7e9d4a49e829dfdc373c0f5acfbe8c7a91ac115b) ) /* socket is silkscreened on pcb FIX0 */
+	ROM_LOAD24_BYTE("seibu__6.u0518", 0x000000, 0x10000, CRC(69b7899b) SHA1(d3cacd4ef4d2c95d803403101beb9d4be75fae61) ) /* socket is silkscreened on pcb FIX1 */
+	ROM_LOAD24_BYTE("seibu__7.u0514", 0x000002, 0x10000, CRC(99a5fece) SHA1(44ae95d650ed6e00202d3438f5f91a5e52e319cb) ) /* socket is silkscreened on pcb FIXP */
 
 	ROM_REGION( 0xc00000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms - half are MX semiconductor MX23C3210MC, half are some sort of 23C1610 equivalent with no visible manufacturer name */
-	ROM_LOAD24_WORD("raiden-f2bg-1d.u0535",   0x000000, 0x400000, CRC(6143f576) SHA1(c034923d0663d9ef24357a03098b8cb81dbab9f8) ) // pads are silkscreened on pcb BG12
-	ROM_LOAD24_BYTE("raiden-f2__bg-1p.u0537", 0x000002, 0x200000, CRC(55e64ef7) SHA1(aae991268948d07342ee8ba1b3761bd180aab8ec) ) // pads are silkscreened on pcb BG12P
-	ROM_LOAD24_WORD("raiden-f2bg-2d.u0536",   0x600000, 0x400000, CRC(c607a444) SHA1(dc1aa96a42e9394ca6036359670a4ec6f830c96d) ) // pads are silkscreened on pcb BG3
-	ROM_LOAD24_BYTE("raiden-f2__bg-2p.u0538", 0x600002, 0x200000, CRC(f0830248) SHA1(6075df96b49e70d2243fef691e096119e7a4d044) ) // pads are silkscreened on pcb BG3P
+	ROM_LOAD24_WORD("raiden-f2bg-1d.u0535",   0x000000, 0x400000, CRC(6143f576) SHA1(c034923d0663d9ef24357a03098b8cb81dbab9f8) ) /* pads are silkscreened on pcb BG12 */
+	ROM_LOAD24_BYTE("raiden-f2__bg-1p.u0537", 0x000002, 0x200000, CRC(55e64ef7) SHA1(aae991268948d07342ee8ba1b3761bd180aab8ec) ) /* pads are silkscreened on pcb BG12P */
+	ROM_LOAD24_WORD("raiden-f2bg-2d.u0536",   0x600000, 0x400000, CRC(c607a444) SHA1(dc1aa96a42e9394ca6036359670a4ec6f830c96d) ) /* pads are silkscreened on pcb BG3 */
+	ROM_LOAD24_BYTE("raiden-f2__bg-2p.u0538", 0x600002, 0x200000, CRC(f0830248) SHA1(6075df96b49e70d2243fef691e096119e7a4d044) ) /* pads are silkscreened on pcb BG3P */
 
 	ROM_REGION( 0x1200000, REGION_GFX3, ROMREGION_DISPOSE ) /* sprites - all are paired MX semconductor MX23C3210TC and MX23C1610TC mask roms */
-	ROM_LOAD("raiden-f2obj-3.u0434", 0x0000000, 0x400000, CRC(e08f42dc) SHA1(5188d71d4355eaf43ea8893b4cfc4fe80cc24f41) ) // pads are silkscreened on pcb OBJ3
-	ROM_LOAD("raiden-f2obj-6.u0433", 0x0400000, 0x200000, CRC(1b6a523c) SHA1(99a420dbc8e22e7832ccda7cec9fa661a2a2687a) ) // pads are silkscreened on pcb OBJ3B
-	ROM_LOAD("raiden-f2obj-2.u0431", 0x0600000, 0x400000, CRC(7aeadd8e) SHA1(47103c0579240c5b1add4d0b164eaf76f5fa97f0) ) // pads are silkscreened on pcb OBJ2
-	ROM_LOAD("raiden-f2obj-5.u0432", 0x0a00000, 0x200000, CRC(5d790a5d) SHA1(1ed5d4ad4c9a7e505ce35dcc90d184c26ce891dc) ) // pads are silkscreened on pcb OBJ2B
-	ROM_LOAD("raiden-f2obj-1.u0429", 0x0c00000, 0x400000, CRC(c2c50f02) SHA1(b81397b5800c6d49f58b7ac7ff6eac56da3c5257) ) // pads are silkscreened on pcb OBJ1
-	ROM_LOAD("raiden-f2obj-4.u0430", 0x1000000, 0x200000, CRC(5259321f) SHA1(3c70c1147e49f81371d0f60f7108d9718d56faf4) ) // pads are silkscreened on pcb OBJ1B
+	ROM_LOAD("raiden-f2obj-3.u0434", 0x0000000, 0x400000, CRC(e08f42dc) SHA1(5188d71d4355eaf43ea8893b4cfc4fe80cc24f41) ) /* pads are silkscreened on pcb OBJ3 */
+	ROM_LOAD("raiden-f2obj-6.u0433", 0x0400000, 0x200000, CRC(1b6a523c) SHA1(99a420dbc8e22e7832ccda7cec9fa661a2a2687a) ) /* pads are silkscreened on pcb OBJ3B */
+	ROM_LOAD("raiden-f2obj-2.u0431", 0x0600000, 0x400000, CRC(7aeadd8e) SHA1(47103c0579240c5b1add4d0b164eaf76f5fa97f0) ) /* pads are silkscreened on pcb OBJ2 */
+	ROM_LOAD("raiden-f2obj-5.u0432", 0x0a00000, 0x200000, CRC(5d790a5d) SHA1(1ed5d4ad4c9a7e505ce35dcc90d184c26ce891dc) ) /* pads are silkscreened on pcb OBJ2B */
+	ROM_LOAD("raiden-f2obj-1.u0429", 0x0c00000, 0x400000, CRC(c2c50f02) SHA1(b81397b5800c6d49f58b7ac7ff6eac56da3c5257) ) /* pads are silkscreened on pcb OBJ1 */
+	ROM_LOAD("raiden-f2obj-4.u0430", 0x1000000, 0x200000, CRC(5259321f) SHA1(3c70c1147e49f81371d0f60f7108d9718d56faf4) ) /* pads are silkscreened on pcb OBJ1B */
 
 	ROM_REGION32_LE( 0xa00000, REGION_USER1, ROMREGION_ERASE00 ) /* sound roms - sound0 is some sort of 23C1610 equivalent with no visible manufacturer name, sound1 is a 27C040 */
-	ROM_LOAD32_WORD("raiden-f2__pcm.u0217", 0x000000, 0x100000, CRC(2edc30b5) SHA1(c25d690d633657fc3687636b9070f36bd305ae06) ) // pads are silkscreened on pcb SOUND0
+	ROM_LOAD32_WORD("raiden-f2__pcm.u0217", 0x000000, 0x100000, CRC(2edc30b5) SHA1(c25d690d633657fc3687636b9070f36bd305ae06) ) /* pads are silkscreened on pcb SOUND0 */
 	ROM_CONTINUE(                           0x400000, 0x100000 )
-	ROM_LOAD32_BYTE("seibu__8.u0222",       0x800000, 0x080000, CRC(b7bd3703) SHA1(6427a7e6de10d6743d6e64b984a1d1c647f5643a) ) // socket is silkscreened on pcb SOUND1
+	ROM_LOAD32_BYTE("seibu__8.u0222",       0x800000, 0x080000, CRC(b7bd3703) SHA1(6427a7e6de10d6743d6e64b984a1d1c647f5643a) ) /* socket is silkscreened on pcb SOUND1 */
 
 	ROM_REGION( 0x0345, REGION_USER4, ROMREGION_DISPOSE ) /* pals */
-	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) // AMD PALCE16V8H-15SC/4
+	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) /* AMD PALCE16V8H-15SC/4 */
 
 	ROM_REGION( 0x100000, REGION_USER2, 0 ) /* on SPI motherboard */
 	ROM_LOAD("flash0_blank_region9c.u1053", 0x000000, 0x100000, CRC(d73d640c) SHA1(61a99af2a153de9d53e28872a2493e2ba797a325) )
@@ -2694,9 +2675,9 @@ ROM_START( rdft2ja )
 	ROM_LOAD32_BYTE("sound1.u0222", 0x800000, 0x080000, CRC(b7bd3703) SHA1(6427a7e6de10d6743d6e64b984a1d1c647f5643a) )
 
 	ROM_REGION( 0x0345, REGION_USER4, ROMREGION_DISPOSE ) /* pals */
-	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) // AMD PALCE16V8H-15SC/4
+	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) /* AMD PALCE16V8H-15SC/4 */
 
 	ROM_REGION( 0x100000, REGION_USER2, 0 ) /* on SPI motherboard */
 	ROM_LOAD("flash0_blank_region01.u1053", 0x000000, 0x100000, CRC(7ae7ab76) SHA1(a2b196f470bf64af94002fc4e2640fadad00418f) )
@@ -2736,9 +2717,9 @@ ROM_START( rdft2aa )
 	ROM_LOAD32_BYTE("sound1.u0222", 0x800000, 0x080000, CRC(b7bd3703) SHA1(6427a7e6de10d6743d6e64b984a1d1c647f5643a) )
 
 	ROM_REGION( 0x0345, REGION_USER4, ROMREGION_DISPOSE ) /* pals */
-	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) // AMD PALCE16V8H-15SC/4
+	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) /* AMD PALCE16V8H-15SC/4 */
 
 	ROM_REGION( 0x100000, REGION_USER2, 0 ) /* on SPI motherboard */
 	ROM_LOAD("flash0_blank_region24.u1053", 0x000000, 0x100000, CRC(72a33dc4) SHA1(65a52f576ca4d240418fedd9a4922edcd6c0c8d1) )
@@ -2778,9 +2759,9 @@ ROM_START( rdft2it )
 	ROM_LOAD32_BYTE("seibu8.bin", 0x800000, 0x080000, CRC(b7bd3703) SHA1(6427a7e6de10d6743d6e64b984a1d1c647f5643a) )
 
 	ROM_REGION( 0x0345, REGION_USER4, ROMREGION_DISPOSE ) /* pals */
-	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) // AMD PALCE16V8H-15SC/4
+	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) /* AMD PALCE16V8H-15SC/4 */
 
 	ROM_REGION( 0x100000, REGION_USER2, 0 ) /* on SPI motherboard */
 	ROM_LOAD("flash0_blank_region92.u1053", 0x000000, 0x100000, CRC(204d82d0) SHA1(444f4aefa27d8f5d1a2f7f08f826ea84b0ccbd02) )
@@ -2820,9 +2801,9 @@ ROM_START( rdft2jb )
 	ROM_LOAD32_BYTE("sound1.u0222", 0x800000, 0x080000, CRC(b7bd3703) SHA1(6427a7e6de10d6743d6e64b984a1d1c647f5643a) )
 
 	ROM_REGION( 0x0345, REGION_USER4, ROMREGION_DISPOSE ) /* pals */
-	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) // AMD PALCE16V8H-15SC/4
+	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) /* AMD PALCE16V8H-15SC/4 */
 
 	ROM_REGION( 0x100000, REGION_USER2, 0 ) /* on SPI motherboard */
 	ROM_LOAD("flash0_blank_region01.u1053", 0x000000, 0x100000, CRC(7ae7ab76) SHA1(a2b196f470bf64af94002fc4e2640fadad00418f) )
@@ -2862,9 +2843,9 @@ ROM_START( rdft2jc )
 	ROM_LOAD32_BYTE("sound1.u0222", 0x800000, 0x080000, CRC(b7bd3703) SHA1(6427a7e6de10d6743d6e64b984a1d1c647f5643a) )
 
 	ROM_REGION( 0x0345, REGION_USER4, ROMREGION_DISPOSE ) /* pals */
-	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) // AMD PALCE16V8H-15SC/4
+	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) /* AMD PALCE16V8H-15SC/4 */
 
 	ROM_REGION( 0x100000, REGION_USER2, 0 ) /* on SPI motherboard */
 	ROM_LOAD("flash0_blank_region01.u1053", 0x000000, 0x100000, CRC(7ae7ab76) SHA1(a2b196f470bf64af94002fc4e2640fadad00418f) )
@@ -2904,9 +2885,9 @@ ROM_START( rdft2t )
 	ROM_LOAD32_BYTE("sound1.u0222", 0x800000, 0x080000, CRC(b7bd3703) SHA1(6427a7e6de10d6743d6e64b984a1d1c647f5643a) )
 
 	ROM_REGION( 0x0345, REGION_USER4, ROMREGION_DISPOSE ) /* pals */
-	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) // AMD PALCE16V8H-15SC/4
+	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) /* AMD PALCE16V8H-15SC/4 */
 
 	ROM_REGION( 0x100000, REGION_USER2, 0 ) /* on SPI motherboard */
 	ROM_LOAD("flash0_blank_region20.u1053", 0x000000, 0x100000, CRC(f2051161) SHA1(45cbd5fd9ae0ca0c5c3450bca5f6806ddce3c56f) )
@@ -2946,9 +2927,9 @@ ROM_START( rdft2u )
 	ROM_LOAD32_BYTE("sound1.u0222", 0x800000, 0x080000, CRC(b7bd3703) SHA1(6427a7e6de10d6743d6e64b984a1d1c647f5643a) )
 
 	ROM_REGION( 0x0345, REGION_USER4, ROMREGION_DISPOSE ) /* pals */
-	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) // AMD PALCE16V8H-15SC/4
-	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) // AMD PALCE16V8H-15SC/4
+	ROM_LOAD("rm81.u0529.bin", 0x0000, 0x0117, CRC(acd55c8e) SHA1(b965e828fecd61b836aca337637e53d7360d9dc4) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm82.u0330.bin", 0x0117, 0x0117, CRC(64c71423) SHA1(1da3502bec0c843b7198d1d9ab60f9fd4b110a8e) ) /* AMD PALCE16V8H-15SC/4 */
+	ROM_LOAD("rm83.u0331.bin", 0x022e, 0x0117, CRC(6e10d66b) SHA1(995d2a0da680ec19ee253098c91a4780dd8403c6) ) /* AMD PALCE16V8H-15SC/4 */
 
 	ROM_REGION( 0x100000, REGION_USER2, 0 ) /* on SPI motherboard */
 	ROM_LOAD("flash0_blank_region10.u1053", 0x000000, 0x100000, CRC(4319d998) SHA1(a064ce647453a9b3bccf7f1d6d0d52b5a72e09dd) )
@@ -3126,30 +3107,30 @@ ROM_END
 
 ROM_START( rdfts )
 	ROM_REGION32_LE( 0x200000, REGION_CPU1, 0 ) /* i386 program */
-	ROM_LOAD32_BYTE("seibu_1.u0259",        0x000000, 0x080000, CRC(e278dddd) SHA1(fe54a0d0f9e8596268f7f37e85d71c5c2d8b2846) ) // socket is silkscreened on pcb PRG0
-	ROM_LOAD32_BYTE("raiden-f_prg2.u0258",  0x000001, 0x080000, CRC(58ccb10c) SHA1(0cce4057bfada78121d9586574b98d46cdd7dd46) ) // socket is silkscreened on pcb PRG1
-	ROM_LOAD32_WORD("raiden-f_prg34.u0262", 0x000002, 0x100000, CRC(63f01d17) SHA1(74dbd0417b974583da87fc6c7a081b03fd4e16b8) ) // socket is silkscreened on pcb PRG23
+	ROM_LOAD32_BYTE("seibu_1.u0259",        0x000000, 0x080000, CRC(e278dddd) SHA1(fe54a0d0f9e8596268f7f37e85d71c5c2d8b2846) ) /* socket is silkscreened on pcb PRG0 */
+	ROM_LOAD32_BYTE("raiden-f_prg2.u0258",  0x000001, 0x080000, CRC(58ccb10c) SHA1(0cce4057bfada78121d9586574b98d46cdd7dd46) ) /* socket is silkscreened on pcb PRG1 */
+	ROM_LOAD32_WORD("raiden-f_prg34.u0262", 0x000002, 0x100000, CRC(63f01d17) SHA1(74dbd0417b974583da87fc6c7a081b03fd4e16b8) ) /* socket is silkscreened on pcb PRG23 */
 
 	ROM_REGION( 0x40000, REGION_CPU2, 0 ) /* 256K ROM for the Z80 */
-	ROM_LOAD("seibu_zprg.u1139", 0x000000, 0x20000, CRC(c1fda3e8) SHA1(c1d3a7ba0601a80534ec32249de71d33a828a162) ) // pads are silkscreened ZPRG
+	ROM_LOAD("seibu_zprg.u1139", 0x000000, 0x20000, CRC(c1fda3e8) SHA1(c1d3a7ba0601a80534ec32249de71d33a828a162) ) /* pads are silkscreened ZPRG */
 
 	ROM_REGION( 0x30000, REGION_GFX1, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* text layer roms */
-	ROM_LOAD24_WORD("raiden-f_fix.u0535", 0x000000, 0x20000, CRC(2be2936b) SHA1(9e719f7328a52af220b6f084c1e0990ca6e2d533) ) // socket is silkscreened on pcb FIX01
-	ROM_LOAD24_BYTE("seibu_fix2.u0528",   0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) ) // socket is silkscreened on pcb FIX2
+	ROM_LOAD24_WORD("raiden-f_fix.u0535", 0x000000, 0x20000, CRC(2be2936b) SHA1(9e719f7328a52af220b6f084c1e0990ca6e2d533) ) /* socket is silkscreened on pcb FIX01 */
+	ROM_LOAD24_BYTE("seibu_fix2.u0528",   0x000002, 0x10000, CRC(4d87e1ea) SHA1(3230e9b643fad773e61ab8ce09c0cd7d4d0558e3) ) /* socket is silkscreened on pcb FIX2 */
 
 	ROM_REGION( 0x600000, REGION_GFX2, ROMREGION_ERASEFF | ROMREGION_DISPOSE ) /* background layer roms */
-	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0526", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) // pads are silkscreened on pcb BG12
-	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0531", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) ) // pads are silkscreened on pcb BG12P
-	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0534", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) ) // pads are silkscreened on pcb BG3
-	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u0530", 0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) ) // pads are silkscreened on pcb BG3P
+	ROM_LOAD24_WORD("gun_dogs_bg1-d.u0526", 0x000000, 0x200000, CRC(6a68054c) SHA1(5cbfc4ac90045f1401c2dda7a51936558c9de07e) ) /* pads are silkscreened on pcb BG12 */
+	ROM_LOAD24_BYTE("gun_dogs_bg1-p.u0531", 0x000002, 0x100000, CRC(3400794a) SHA1(719808f7442bac612cefd7b7fffcd665e6337ad0) ) /* pads are silkscreened on pcb BG12P */
+	ROM_LOAD24_WORD("gun_dogs_bg2-d.u0534", 0x300000, 0x200000, CRC(61cd2991) SHA1(bb608e3948bf9ea35b5e1615d2ba6858d029dcbe) ) /* pads are silkscreened on pcb BG3 */
+	ROM_LOAD24_BYTE("gun_dogs_bg2-p.u0530", 0x300002, 0x100000, CRC(502d5799) SHA1(c3a0e1a4f5a7b35572ae1ff31315da4ed08aa2fe) ) /* pads are silkscreened on pcb BG3P */
 
 	ROM_REGION( 0xc00000, REGION_GFX3, ROMREGION_DISPOSE ) /* sprites */
-	ROM_LOAD("gun_dogs_obj-1.u0322", 0x000000, 0x400000, CRC(59d86c99) SHA1(d3c9241e7b51fe21f8351051b063f91dc69bf905) ) // pads are silkscreened on pcb OBJ1
-	ROM_LOAD("gun_dogs_obj-2.u0324", 0x400000, 0x400000, CRC(1ceb0b6f) SHA1(97225a9b3e7be18080aa52f6570af2cce8f25c06) ) // pads are silkscreened on pcb OBJ2
-	ROM_LOAD("gun_dogs_obj-3.u0323", 0x800000, 0x400000, CRC(36e93234) SHA1(51917a80b7da5c32a9434a1076fc2916d62e6a3e) ) // pads are silkscreened on pcb OBJ3
+	ROM_LOAD("gun_dogs_obj-1.u0322", 0x000000, 0x400000, CRC(59d86c99) SHA1(d3c9241e7b51fe21f8351051b063f91dc69bf905) ) /* pads are silkscreened on pcb OBJ1 */
+	ROM_LOAD("gun_dogs_obj-2.u0324", 0x400000, 0x400000, CRC(1ceb0b6f) SHA1(97225a9b3e7be18080aa52f6570af2cce8f25c06) ) /* pads are silkscreened on pcb OBJ2 */
+	ROM_LOAD("gun_dogs_obj-3.u0323", 0x800000, 0x400000, CRC(36e93234) SHA1(51917a80b7da5c32a9434a1076fc2916d62e6a3e) ) /* pads are silkscreened on pcb OBJ3 */
 
 	ROM_REGION( 0x200000, REGION_SOUND1, ROMREGION_ERASE00 ) /* sound roms */
-	ROM_LOAD("raiden-f_pcm2.u0975", 0x000000, 0x200000, CRC(3f8d4a48) SHA1(30664a2908daaeaee58f7e157516b522c952e48d) ) // pads are silkscreened SOUND0
+	ROM_LOAD("raiden-f_pcm2.u0975", 0x000000, 0x200000, CRC(3f8d4a48) SHA1(30664a2908daaeaee58f7e157516b522c952e48d) ) /* pads are silkscreened SOUND0 */
 	/* SOUND1 socket is unpopulated */
 ROM_END
 
@@ -3349,8 +3330,6 @@ ROM_START( ejsakura12 ) /* SYS386F V1.2 */
 	ROM_LOAD("sound1.83",  0x000000, 0x800000, CRC(98783cfc) SHA1(f142429e0658a36e908cc135fe0e01ce853d071d) )
 	ROM_LOAD("sound2.84",  0x800000, 0x800000, CRC(ff37e769) SHA1(eb6d260cbc4e4a925a5d8f604ec695e567ac6bb5) )
 ROM_END
-
-/*****************************************************************************/
 
 GAME( 1995, senkyu,    0,        spi,     spi_3button, senkyu,   ROT0, "Seibu Kaihatsu", "Senkyu (Japan, newer)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1995, senkyua,   senkyu,   spi,     spi_3button, senkyua,  ROT0, "Seibu Kaihatsu", "Senkyu (Japan, earlier)", GAME_IMPERFECT_GRAPHICS )

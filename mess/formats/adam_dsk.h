@@ -1,20 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/*********************************************************************
-
-	formats/adam_dsk.h
-
-	Coleco Adam disk images
-
-*********************************************************************/
+/*
+ * Coleco Adam disk images
+ */
 
 #ifndef ADAM_DSK_H
 #define ADAM_DSK_H
 
 #include "formats/flopimg.h"
 
-
-/**************************************************************************/
 
 FLOPPY_OPTIONS_EXTERN(adam);
 

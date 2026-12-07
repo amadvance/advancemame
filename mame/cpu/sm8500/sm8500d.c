@@ -1,13 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/*******************************************************************
-
-sm8500d.c
-Sharp sm8500 CPU disassembly
-
-
-
-*******************************************************************/
+/*
+ * Sharp sm8500 CPU disassembly
+ */
 
 #include <stdio.h>
 #include <string.h>
@@ -33,9 +28,10 @@ z5A, z5B,
 z1A, z1B, z4F,
 };
 
-/* instructions not found:
-5A, 5B,
-*/
+/*
+ * instructions not found:
+ * 5A, 5B,
+ */
 
 static const char *s_mnemonic[] =
 {

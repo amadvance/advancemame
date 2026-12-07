@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Mariusz Wojcieszek
 /*
-    Atari Tomcat prototype hardware
-
-    No sound program was prepared for this prototype.
-*/
+ * Atari Tomcat prototype hardware
+ *
+ * No sound program was prepared for this prototype.
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"

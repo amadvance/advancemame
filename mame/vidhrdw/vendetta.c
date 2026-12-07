@@ -8,12 +8,6 @@ static int layer_colorbase[3],bg_colorbase,sprite_colorbase;
 static int layerpri[3];
 
 
-/***************************************************************************
-
-  Callbacks for the K052109
-
-***************************************************************************/
-
 static void vendetta_tile_callback(int layer,int bank,int *code,int *color)
 {
 	*code |= ((*color & 0x03) << 8) | ((*color & 0x30) << 6) |
@@ -29,12 +23,6 @@ static void esckids_tile_callback(int layer,int bank,int *code,int *color)
 }
 
 
-/***************************************************************************
-
-  Callbacks for the K053247
-
-***************************************************************************/
-
 static void sprite_callback(int *code,int *color,int *priority_mask)
 {
 	int pri = (*color & 0x03e0) >> 4;	/* ??????? */
@@ -48,12 +36,9 @@ static void sprite_callback(int *code,int *color,int *priority_mask)
 
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( vendetta )
 {
 	K053251_vh_start();
@@ -78,13 +63,9 @@ VIDEO_START( esckids )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
-/* useful function to sort the three tile layers by priority order */
+/**
+ * Useful function to sort the three tile layers by priority order
+ */
 static void sortlayers(int *layer,int *pri)
 {
 #define SWAP(a,b) \

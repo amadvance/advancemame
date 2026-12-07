@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, David Haywood
-/***************************************************************************
-
-    Goal '92 video hardware
-
-***************************************************************************/
+/*
+ * Goal '92 video hardware
+ */
 
 #include "driver.h"
 

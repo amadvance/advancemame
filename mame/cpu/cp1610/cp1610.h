@@ -1,13 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Frank Palazzolo
-/*****************************************************************************
+/*
+ * Portable General Instruments CP1610 emulator interface
  *
- *	 cp1610.h
- *	 Portable General Instruments CP1610 emulator interface
- *
- *	 Copyright (c) 2004 Frank Palazzolo, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2004 Frank Palazzolo, all rights reserved.
+ */
 
 #ifndef _CP1610_H
 #define _CP1610_H
@@ -33,7 +30,7 @@ void cp1610_get_info(UINT32 state, union cpuinfo *info);
 extern unsigned DasmCP1610( char *dst, unsigned pc );
 #endif
 
-// Temporary
+/* Temporary */
 #define cp1610_readop(A) program_read_word_16be((A)<<1)
 #define cp1610_readmem16(A) program_read_word_16be((A)<<1)
 #define cp1610_writemem16(A,B) program_write_word_16be((A)<<1,B)

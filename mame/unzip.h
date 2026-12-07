@@ -1,21 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Vas Crabb
-/***************************************************************************
-
-    unzip.h
-
-    Functions to manipulate data within ZIP files.
-
-***************************************************************************/
+/*
+ * Functions to manipulate data within ZIP files.
+ */
 
 #ifndef __UNZIP_H__
 #define __UNZIP_H__
 
 #include "osdepend.h"
-
-/***************************************************************************
- * Support for retrieving files from zipfiles
- ***************************************************************************/
 
 struct _zip_entry
 {
@@ -71,64 +63,70 @@ struct _zip_file
 };
 typedef struct _zip_file zip_file;
 
-/* Opens a zip stream for reading
-   return:
-     !=0 success, zip stream
-     ==0 error
-*/
+/*
+ * Opens a zip stream for reading
+ * return:
+ *   !=0 success, zip stream
+ *   ==0 error
+ */
 zip_file* openzip(int pathtype, int pathindex, const char* path);
 
 /* Closes a zip stream */
 void closezip(zip_file* zip);
 
-/* Reads the current entry from a zip stream
-   in:
-     zip opened zip
-   return:
-     !=0 success
-     ==0 error
-*/
+/*
+ * Reads the current entry from a zip stream
+ * in:
+ *   zip opened zip
+ * return:
+ *   !=0 success
+ *   ==0 error
+ */
 zip_entry* readzip(zip_file* zip);
 
-/* Suspend access to a zip file (release file handler)
-   in:
-      zip opened zip
-   note:
-     A suspended zip is automatically reopened at first call of
-     readuncompressd() or readcompressed() functions
-*/
+/*
+ * Suspend access to a zip file (release file handler)
+ * in:
+ *    zip opened zip
+ * note:
+ *   A suspended zip is automatically reopened at first call of
+ *   readuncompressd() or readcompressed() functions
+ */
 void suspendzip(zip_file* zip);
 
-/* Resets a zip stream to the first entry
-   in:
-     zip opened zip
-   note:
-     ZIP file must be opened and not suspended
-*/
+/*
+ * Resets a zip stream to the first entry
+ * in:
+ *   zip opened zip
+ * note:
+ *   ZIP file must be opened and not suspended
+ */
 void rewindzip(zip_file* zip);
 
-/* Read compressed data from a zip entry
-   in:
-     zip opened zip
-     ent entry to read
-   out:
-     data buffer for data, ent.compressed_size UINT8s allocated by the caller
-   return:
-     ==0 success
-     <0 error
-*/
+/*
+ * Read compressed data from a zip entry
+ * in:
+ *   zip opened zip
+ *   ent entry to read
+ * out:
+ *   data buffer for data, ent.compressed_size UINT8s allocated by the caller
+ * return:
+ *   ==0 success
+ *   <0 error
+ */
 int readcompresszip(zip_file* zip, zip_entry* ent, char* data);
 
-/* Read decompressed data from a zip entry
-   in:
-     zip zip stream open
-     ent entry to read
-   out:
-     data buffer for data, ent.uncompressed_size UINT8s allocated by the caller
-   return:
-     ==0 success
-     <0 error
-*/
+/*
+ * Read decompressed data from a zip entry
+ * in:
+ *   zip zip stream open
+ *   ent entry to read
+ * out:
+ *   data buffer for data, ent.uncompressed_size UINT8s allocated by the caller
+ * return:
+ *   ==0 success
+ *   <0 error
+ */
 int readuncompresszip(zip_file* zip, zip_entry* ent, char* data);
 
 /* public functions */

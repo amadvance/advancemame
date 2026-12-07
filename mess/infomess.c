@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-    infomess.c
-
-    MESS-specific augmentation to info.c
-
-***************************************************************************/
+/*
+ * MESS-specific augmentation to info.c
+ */
 
 #include <ctype.h>
 
@@ -64,13 +60,9 @@ static int strwildcmp(const char *sp1, const char *sp2)
 
 
 
-/*************************************
- *
- *  Code used by print_mame_xml()
- *
- *************************************/
-
-/* Print a free format string */
+/**
+ * Print a free format string
+ */
 static const char *normalize_string(const char* s)
 {
 	static char buffer[1024];
@@ -178,12 +170,6 @@ void print_game_ramoptions(FILE* out, const game_driver* game)
 
 
 
-/*************************************
- *
- *  Implementation of -listdevices
- *
- *************************************/
-
 void print_mess_devices(const char *gamename)
 {
 	int i, dev, id;
@@ -240,12 +226,6 @@ void print_mess_devices(const char *gamename)
 }
 
 
-
-/*************************************
- *
- *  Implementation of -listtext
- *
- *************************************/
 
 void print_mess_text(void)
 {

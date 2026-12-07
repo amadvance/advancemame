@@ -1,38 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Basketball hardware
-
-    driver by Mike Balfour
-
-    Games supported:
-        * Basketball
-
-    Known issues:
-        * none at this time
-
-****************************************************************************
-
-    Note:  The original hardware uses the Player 1 and Player 2 Start buttons
-    as the Jump/Shoot buttons.  I've taken button 1 and mapped it to the Start
-    buttons to keep people from getting confused.
-
-    If you have any questions about how this driver works, don't hesitate to
-    ask.  - Mike Balfour (mab22@po.cwru.edu)
-
-***************************************************************************/
+/*
+ * Atari Basketball hardware
+ *
+ * driver by Mike Balfour
+ *
+ * Games supported:
+ *     * Basketball
+ *
+ * Known issues:
+ *     * none at this time
+ *
+ * Note:  The original hardware uses the Player 1 and Player 2 Start buttons
+ * as the Jump/Shoot buttons.  I've taken button 1 and mapped it to the Start
+ * buttons to keep people from getting confused.
+ *
+ * If you have any questions about how this driver works, don't hesitate to
+ * ask.  - Mike Balfour (mab22@po.cwru.edu)
+ */
 
 #include "driver.h"
 #include "bsktball.h"
 #include "sound/discrete.h"
 
-
-/*************************************
- *
- *  Palette generation
- *
- *************************************/
 
 static unsigned short colortable_source[] =
 {
@@ -133,12 +123,6 @@ static PALETTE_INIT( bsktball )
 
 
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(14) )
 	AM_RANGE(0x0000, 0x01ff) AM_RAM /* Zero Page RAM */
@@ -162,12 +146,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( bsktball )
 	PORT_START	/* IN0 */
@@ -229,12 +207,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics layouts
- *
- *************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -270,12 +242,6 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( bsktball )
 
 	/* basic machine hardware */
@@ -308,12 +274,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( bsktball )
 	ROM_REGION( 0x4000, REGION_CPU1, 0 ) /* 16k for code */
 	ROM_LOAD( "034765.d1",    0x2000, 0x0800, CRC(798cea39) SHA1(b1b709a74258b01b21d7c2038a3b6abe879944c5) )
@@ -327,11 +287,5 @@ ROM_START( bsktball )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1979, bsktball, 0, bsktball, bsktball, 0, ROT0, "Atari", "Basketball", 0 )

@@ -4,7 +4,8 @@
 #include "includes/intv.h"
 #include "sound/ay8910.h"
 
-/* The Intellivision has a AY-3-8914, which is the same
+/*
+ * The Intellivision has a AY-3-8914, which is the same
  * as the AY-3-8910, _except_ the registers are remapped as follows!
  *
  * also, the CP1610 can directly address the registers,

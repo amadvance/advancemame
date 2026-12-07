@@ -1,35 +1,32 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
-/***********************************
- Super Speed Race Jr (c) 1985 Taito
- driver by  Tomasz Slanina
-
-
- TODO:
- - colors (missing proms?)
- - dips
- - proper video hw emulation
- - controls (is there START button ?)
-
-HW info :
-
-    0000-7fff ROM
-    c000-dfff VRAM ( 4 tilemaps (4 x $800) )
-    e000-e7ff RAM
-    e800-efff SCROLL RAM
-    f003      ??
-  f400-f401 AY 8910
-  fc00      ??
-  f800      ??
-
- Scroll RAM contains x and y offsets for each tileline,
- as well as other data (priroities ? additional flags ?)
- All moving obejcts (cars, etc) are displayed on tilemap 3.
-
- ------------------------------------
- Cheat :  $e210 - timer
-
-************************************/
+/*
+ *  Super Speed Race Jr (c) 1985 Taito
+ *  driver by  Tomasz Slanina
+ *
+ *  TODO:
+ *  - colors (missing proms?)
+ *  - dips
+ *  - proper video hw emulation
+ *  - controls (is there START button ?)
+ *
+ * HW info :
+ *
+ *     0000-7fff ROM
+ *     c000-dfff VRAM ( 4 tilemaps (4 x $800) )
+ *     e000-e7ff RAM
+ *     e800-efff SCROLL RAM
+ *     f003      ??
+ *   f400-f401 AY 8910
+ *   fc00      ??
+ *   f800      ??
+ *
+ *  Scroll RAM contains x and y offsets for each tileline,
+ *  as well as other data (priroities ? additional flags ?)
+ *  All moving obejcts (cars, etc) are displayed on tilemap 3.
+ *
+ *  Cheat :  $e210 - timer
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -203,12 +200,6 @@ static MACHINE_DRIVER_START( ssrj )
 	MDRV_SOUND_CONFIG(ay8910_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.30)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( ssrj )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )

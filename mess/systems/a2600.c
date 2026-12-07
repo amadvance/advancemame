@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Wilbert Pol
-/***************************************************************************
-
-  Atari VCS 2600 driver
-
-***************************************************************************/
+/*
+ * Atari VCS 2600 driver
+ */
 
 #include "driver.h"
 #include "machine/6532riot.h"
@@ -52,50 +50,50 @@ static unsigned current_bank;
 
 static const UINT32 games[][2] =
 {
-	{ 0x91b8f1b2, modeAV }, // Decathlon
-	{ 0x2452adab, modeAV }, // Decathlon PAL
-	{ 0xe127c012, modeAV }, // Robot Tank
-	{ 0xcded5569, modeAV }, // Robot Tank PAL
-	{ 0x600e7c77, modeAV }, // Space Shuttle PAL (Only the PAL version uses Activision style banking, the US release is regular 8K banking)
-	{ 0xb60ab310, modeAV }, // Thwocker Prototype
-	{ 0x3ba0d9bf, modePB }, // Frogger II
-	{ 0x09cdd3ea, modePB }, // Frogger II PAL
-	{ 0x0d78e8a9, modePB }, // Gyruss
-	{ 0xba14b37b, modePB }, // Gyruss PAL
-	{ 0x34d3ffc8, modePB }, // James Bond 007
-	{ 0x59b96db3, modePB }, // Lord of the Rings Prototype
-	{ 0xe680a1c9, modePB }, // Montezuma's Revenge
-	{ 0x044735b9, modePB }, // Mr Do's Castle
-	{ 0x7d287f20, modePB }, // Popeye
-	{ 0x742ac749, modePB }, // Popeye PAL
-	{ 0xa87be8fd, modePB }, // Q-bert's Qubes
-	{ 0xd9f499c5, modePB }, // Q-bert's Qubes
-	{ 0xde97103d, modePB }, // Super Cobra
-	{ 0x380d78b3, modePB }, // Super Cobra PAL
-	{ 0x0886a55d, modePB }, // Star Wars Death Star Battle
-	{ 0x2a2bd248, modePB }, // Star Wars Death Star Battle PAL
-	{ 0xd11E05fe, modePB }, // Star Wars Ewok Adventure Prototype PAL
-	{ 0x65c31ca4, modePB }, // Star Wars Arcade Game
-	{ 0x273bda48, modePB }, // Star Wars Arcade Game PAL
-	{ 0x47efd61d, modePB }, // Star Wars Arcade Game Prototype
-	{ 0xfd8c81e5, modePB }, // Tooth Protectors
-	{ 0xec959bf2, modePB }, // Tutankham
-	{ 0x8fbe2b84, modePB }, // Tutankham PAL
-	{ 0x34b80a97, modeTV }, // Espial
-	{ 0xbd08d915, modeTV }, // Miner 2049er
-	{ 0xbfa477cd, modeTV }, // Miner 2049er Volume II
-	{ 0xdb376663, modeTV }, // Polaris
-	{ 0x25b7f8f9, modeTV }, // Polaris
-	{ 0x71ecefaf, modeTV }, // Polaris
-	{ 0xc820bd75, modeTV }, // River Patrol
-	{ 0xdd183a4f, modeTV }, // Springer
-	{ 0xb53b33f1, modeUA }, // Funky Fish Prototype
-	{ 0x35589cec, modeUA }, // Pleiads Prototype
-	{ 0xdf2bc303, modeMN }, // Bump 'n' Jump
-	{ 0xc18E0bbc, modeMN }, // Burgertime
-	{ 0x0603e177, modeMN }, // Masters of the Universe
-	{ 0x14f126c0, modeCV }, // Magicard
-	{ 0x34b0b5c2, modeCV }  // Video Life
+	{ 0x91b8f1b2, modeAV }, /* Decathlon */
+	{ 0x2452adab, modeAV }, /* Decathlon PAL */
+	{ 0xe127c012, modeAV }, /* Robot Tank */
+	{ 0xcded5569, modeAV }, /* Robot Tank PAL */
+	{ 0x600e7c77, modeAV }, /* Space Shuttle PAL (Only the PAL version uses Activision style banking, the US release is regular 8K banking) */
+	{ 0xb60ab310, modeAV }, /* Thwocker Prototype */
+	{ 0x3ba0d9bf, modePB }, /* Frogger II */
+	{ 0x09cdd3ea, modePB }, /* Frogger II PAL */
+	{ 0x0d78e8a9, modePB }, /* Gyruss */
+	{ 0xba14b37b, modePB }, /* Gyruss PAL */
+	{ 0x34d3ffc8, modePB }, /* James Bond 007 */
+	{ 0x59b96db3, modePB }, /* Lord of the Rings Prototype */
+	{ 0xe680a1c9, modePB }, /* Montezuma's Revenge */
+	{ 0x044735b9, modePB }, /* Mr Do's Castle */
+	{ 0x7d287f20, modePB }, /* Popeye */
+	{ 0x742ac749, modePB }, /* Popeye PAL */
+	{ 0xa87be8fd, modePB }, /* Q-bert's Qubes */
+	{ 0xd9f499c5, modePB }, /* Q-bert's Qubes */
+	{ 0xde97103d, modePB }, /* Super Cobra */
+	{ 0x380d78b3, modePB }, /* Super Cobra PAL */
+	{ 0x0886a55d, modePB }, /* Star Wars Death Star Battle */
+	{ 0x2a2bd248, modePB }, /* Star Wars Death Star Battle PAL */
+	{ 0xd11E05fe, modePB }, /* Star Wars Ewok Adventure Prototype PAL */
+	{ 0x65c31ca4, modePB }, /* Star Wars Arcade Game */
+	{ 0x273bda48, modePB }, /* Star Wars Arcade Game PAL */
+	{ 0x47efd61d, modePB }, /* Star Wars Arcade Game Prototype */
+	{ 0xfd8c81e5, modePB }, /* Tooth Protectors */
+	{ 0xec959bf2, modePB }, /* Tutankham */
+	{ 0x8fbe2b84, modePB }, /* Tutankham PAL */
+	{ 0x34b80a97, modeTV }, /* Espial */
+	{ 0xbd08d915, modeTV }, /* Miner 2049er */
+	{ 0xbfa477cd, modeTV }, /* Miner 2049er Volume II */
+	{ 0xdb376663, modeTV }, /* Polaris */
+	{ 0x25b7f8f9, modeTV }, /* Polaris */
+	{ 0x71ecefaf, modeTV }, /* Polaris */
+	{ 0xc820bd75, modeTV }, /* River Patrol */
+	{ 0xdd183a4f, modeTV }, /* Springer */
+	{ 0xb53b33f1, modeUA }, /* Funky Fish Prototype */
+	{ 0x35589cec, modeUA }, /* Pleiads Prototype */
+	{ 0xdf2bc303, modeMN }, /* Bump 'n' Jump */
+	{ 0xc18E0bbc, modeMN }, /* Burgertime */
+	{ 0x0603e177, modeMN }, /* Masters of the Universe */
+	{ 0x14f126c0, modeCV }, /* Magicard */
+	{ 0x34b0b5c2, modeCV }  /* Video Life */
 };
 
 
@@ -208,15 +206,13 @@ static WRITE8_HANDLER(modeUA_switch_w) { modeUA_switch(offset, data); }
 static WRITE8_HANDLER(modeDC_switch_w) { modeDC_switch(offset, data); }
 
 /*
-
-There seems to be a kind of lag between the writing to address 0x1FE and the
-Activision switcher springing into action. It waits for the next byte to arrive
-on the data bus, which is the new PCH in the case of a JSR, and the PCH of the
-stored PC on the stack in the case of an RTS.
-
-depending on last byte & 0x20 -> 0x00 -> switch to bank #1
-                              -> 0x20 -> switch to bank #0
-
+ * There seems to be a kind of lag between the writing to address 0x1FE and the
+ * Activision switcher springing into action. It waits for the next byte to arrive
+ * on the data bus, which is the new PCH in the case of a JSR, and the PCH of the
+ * stored PC on the stack in the case of an RTS.
+ *
+ * depending on last byte & 0x20 -> 0x00 -> switch to bank #1
+ *                               -> 0x20 -> switch to bank #0
  */
 
 static opbase_handler AV_old_opbase_handler;
@@ -226,17 +222,21 @@ OPBASE_HANDLER(modeAV_opbase_handler)
 {
 	if ( ! AVTimer )
 	{
-		/* Still cheating a bit here by looking bit 13 of the address..., but the high byte of the
-		   cpu should be the last byte that was on the data bus and so should determine the bank
-		   we should switch in. */
+		/*
+		 * Still cheating a bit here by looking bit 13 of the address..., but the high byte of the
+		 * cpu should be the last byte that was on the data bus and so should determine the bank
+		 * we should switch in.
+		 */
 		memory_set_bankptr( 1, CART + 0x1000 * ( ( address & 0x2000) ? 0 : 1 ) );
 		/* and restore old opbase handler */
 		memory_set_opbase_handler(0, AV_old_opbase_handler);
 	}
 	else
 	{
-		/* Wait for one memory access to have passed (reading of new PCH either from
-code or from stack) */
+		/*
+		 * Wait for one memory access to have passed (reading of new PCH either from
+		 * code or from stack)
+		 */
 		AVTimer--;
 	}
 	return address;
@@ -244,9 +244,10 @@ code or from stack) */
 
 void modeAV_switch(UINT16 offset, UINT8 data)
 {
-	/* Retrieve last byte read by the cpu (for this mapping scheme this
-	   should be the last byte that was on the data bus
-	*/
+	/*
+	 * Retrieve last byte read by the cpu (for this mapping scheme this
+	 * should be the last byte that was on the data bus
+	 */
 	AVTimer = 1;
 	AV_old_opbase_handler = memory_set_opbase_handler(0, modeAV_opbase_handler);
 	catch_nextBranch();
@@ -402,8 +403,8 @@ static MACHINE_START( a2600 )
 			chip = detect_super_chip();
 		}
 
-		if (crc == 0xee7b80d1) chip = 1; // Dig Dug
-		if (crc == 0xa09779ea) chip = 1; // Off the Wall
+		if (crc == 0xee7b80d1) chip = 1; /* Dig Dug */
+		if (crc == 0xa09779ea) chip = 1; /* Off the Wall */
 	}
 
 	/* set up ROM banks */
@@ -595,15 +596,15 @@ INPUT_PORTS_START( a2600 )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START) PORT_NAME("Reset") PORT_CODE(KEYCODE_2)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SELECT) PORT_NAME("Select")
 	PORT_BIT ( 0x04, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_DIPNAME( 0x08, 0x08, "TV Type" ) PORT_TOGGLE // PORT_CODE(KEYCODE_C) PORT_TOGGLE
+	PORT_DIPNAME( 0x08, 0x08, "TV Type" ) PORT_TOGGLE /* PORT_CODE(KEYCODE_C) PORT_TOGGLE */
 	PORT_DIPSETTING(    0x08, "Color" )
 	PORT_DIPSETTING(    0x00, "B&W" )
 	PORT_BIT ( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT ( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_DIPNAME( 0x40, 0x00, "Left Diff. Switch" ) PORT_TOGGLE // PORT_CODE(KEYCODE_3) PORT_TOGGLE
+	PORT_DIPNAME( 0x40, 0x00, "Left Diff. Switch" ) PORT_TOGGLE /* PORT_CODE(KEYCODE_3) PORT_TOGGLE */
 	PORT_DIPSETTING(    0x40, "A" )
 	PORT_DIPSETTING(    0x00, "B" )
-	PORT_DIPNAME( 0x80, 0x00, "Right Diff. Switch" ) PORT_TOGGLE // PORT_CODE(KEYCODE_4) PORT_TOGGLE
+	PORT_DIPNAME( 0x80, 0x00, "Right Diff. Switch" ) PORT_TOGGLE /* PORT_CODE(KEYCODE_4) PORT_TOGGLE */
 	PORT_DIPSETTING(    0x80, "A" )
 	PORT_DIPSETTING(    0x00, "B" )
 
@@ -677,14 +678,14 @@ static void a2600_cartslot_getinfo(const device_class *devclass, UINT32 state, u
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_a2600_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "bin,a26"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -696,5 +697,5 @@ SYSTEM_CONFIG_START(a2600)
 SYSTEM_CONFIG_END
 
 
-/*    YEAR	NAME	PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY		FULLNAME */
+/* YEAR	NAME	PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY		FULLNAME */
 CONS( 1977,	a2600,	0,		0,		a2600,	a2600,	0,		a2600,	"Atari",	"Atari 2600 (NTSC)" , 0)

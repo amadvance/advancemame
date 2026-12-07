@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-  stadhero video emulation - Bryan McPhail, mish@tendril.co.uk
-
-*********************************************************************
-
-    MXC-06 chip to produce sprites, see dec0.c
-    BAC-06 chip for background?
-
-***************************************************************************/
+/*
+ * stadhero video emulation - Bryan McPhail, mish@tendril.co.uk
+ *
+ *   MXC-06 chip to produce sprites, see dec0.c
+ *   BAC-06 chip for background?
+ */
 
 #include "driver.h"
 
@@ -19,8 +15,6 @@ static int flipscreen;
 
 static UINT16 stadhero_pf2_control_0[8];
 static UINT16 stadhero_pf2_control_1[8];
-
-/******************************************************************************/
 
 static void stadhero_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,int pri_mask,int pri_val)
 {
@@ -85,8 +79,6 @@ static void stadhero_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,i
 	}
 }
 
-/******************************************************************************/
-
 VIDEO_UPDATE( stadhero )
 {
 	flipscreen=stadhero_pf2_control_0[0]&0x80;
@@ -98,8 +90,6 @@ VIDEO_UPDATE( stadhero )
 	stadhero_drawsprites(bitmap,cliprect,0x00,0x00);
 	tilemap_draw(bitmap,cliprect,pf1_tilemap,0,0);
 }
-
-/******************************************************************************/
 
 WRITE16_HANDLER( stadhero_pf1_data_w )
 {
@@ -126,8 +116,6 @@ WRITE16_HANDLER( stadhero_pf2_control_1_w )
 {
 	COMBINE_DATA(&stadhero_pf2_control_1[offset]);
 }
-
-/******************************************************************************/
 
 static UINT32 stadhero_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
@@ -176,4 +164,3 @@ VIDEO_START( stadhero )
 	return 0;
 }
 
-/******************************************************************************/

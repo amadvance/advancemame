@@ -1,80 +1,62 @@
 // license:BSD-3-Clause
 // copyright-holders:Roberto Ventura, Leandro Dardini, Yochizo, Nicola Salmoria
-/***************************************************************************
-
-Functions to emulate the video hardware of the machine.
-
-This hardware of the machine is similar with that of Mutant Night.
-The difference between the two machines is that there are three BG
-layers as against just one BG layer in Mutant Night.
-
-
-Foreground RAM format ( Foreground RAM format is same as Mutant Night )
---------------------------------------------------------------
- +0         +1
- xxxx xxxx  ---- ----       = bottom 8 bits of tile number
- ---- ----  xx-- ----       = top 2 bits of tile number
- ---- ----  --x- ----       = flip X
- ---- ----  ---x ----       = flip Y
- ---- ----  ---- xxxx       = color ( 00h - 0fh )
-
-
-Background RAM format
---------------------------------------------------------------
- +0         +1
- xxxx xxxx  ---- ----       = bottom 8 bits of tile number
- ---- ----  x--- ----       = bit 9 of tile number
- ---- ----  -x-- ----       = bit 8 of tile number
- ---- ----  --x- ----       = bit 10 of tile number
- ---- ----  ---x ----       = bit 11 of tile number (the most top bit)
- ---- ----  ---- xxxx       = color ( 00h - 1fh )
-
-
-Sprite RAM format   ( Sprite format is same as Mutant Night )
---------------------------------------------------------------
- +0         +1         +2         +3         +4
- xxxx xxxx  ---- ----  ---- ----  ---- ----  ---- ----  = sprite Y position
- ---- ----  xxxx xxxx  ---- ----  ---- ----  ---- ----  = bottom 8 bits of sprite X position
- ---- ----  ---- ----  xx-- ----  ---- ----  ---- ----  = middle 2 bits of sprite number
- ---- ----  ---- ----  --x- ----  ---- ----  ---- ----  = flip X
- ---- ----  ---- ----  ---x ----  ---- ----  ---- ----  = flip Y
- ---- ----  ---- ----  ---- x---  ---- ----  ---- ----  = top bit of sprite number
- ---- ----  ---- ----  ---- -x--  ---- ----  ---- ----  = 0:normal size (16x16)  1:big size (32x32)
- ---- ----  ---- ----  ---- --x-  ---- ----  ---- ----  = sprite on / off
- ---- ----  ---- ----  ---- ---x  ---- ----  ---- ----  = top bit of sprite X position
- ---- ----  ---- ----  ---- ----  xxxx xxxx  ---- ----  = bottom 8 bits of sprite number
- ---- ----  ---- ----  ---- ----  ---- ----  xxxx xxxx  = color
-
-
-Scroll RAM format (Omega Fighter)
---------------------------------------------------------------
-    +0         +1
- X  ???? -xxx  xxxx xxxx        = scroll X (0 - 0x3ff)
- Y  ???? ---x  xxxx xxxx        = scroll Y (0 - 0x1ff)
-
-Scroll RAM format (Atomic Robokid)
---------------------------------------------------------------
-    +0         +1
- X  ???? ---x  xxxx xxxx        = scroll X (0 - 0x1ff)
- Y  ???? ---x  xxxx xxxx        = scroll Y (0 - 0x1ff)
-
-
-Real screen resolution and virtual one
---------------------------------------------------------------
-                Real        Virtual
-Omega Fighter   256x192(H)  2048x512
-Atomic Robokid  256x192(H)  512x512
-
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ *
+ * This hardware of the machine is similar with that of Mutant Night.
+ * The difference between the two machines is that there are three BG
+ * layers as against just one BG layer in Mutant Night.
+ *
+ * Foreground RAM format ( Foreground RAM format is same as Mutant Night )
+ *  +0         +1
+ *  xxxx xxxx  ---- ----       = bottom 8 bits of tile number
+ *  ---- ----  xx-- ----       = top 2 bits of tile number
+ *  ---- ----  --x- ----       = flip X
+ *  ---- ----  ---x ----       = flip Y
+ *  ---- ----  ---- xxxx       = color ( 00h - 0fh )
+ *
+ * Background RAM format
+ *  +0         +1
+ *  xxxx xxxx  ---- ----       = bottom 8 bits of tile number
+ *  ---- ----  x--- ----       = bit 9 of tile number
+ *  ---- ----  -x-- ----       = bit 8 of tile number
+ *  ---- ----  --x- ----       = bit 10 of tile number
+ *  ---- ----  ---x ----       = bit 11 of tile number (the most top bit)
+ *  ---- ----  ---- xxxx       = color ( 00h - 1fh )
+ *
+ * Sprite RAM format   ( Sprite format is same as Mutant Night )
+ *  +0         +1         +2         +3         +4
+ *  xxxx xxxx  ---- ----  ---- ----  ---- ----  ---- ----  = sprite Y position
+ *  ---- ----  xxxx xxxx  ---- ----  ---- ----  ---- ----  = bottom 8 bits of sprite X position
+ *  ---- ----  ---- ----  xx-- ----  ---- ----  ---- ----  = middle 2 bits of sprite number
+ *  ---- ----  ---- ----  --x- ----  ---- ----  ---- ----  = flip X
+ *  ---- ----  ---- ----  ---x ----  ---- ----  ---- ----  = flip Y
+ *  ---- ----  ---- ----  ---- x---  ---- ----  ---- ----  = top bit of sprite number
+ *  ---- ----  ---- ----  ---- -x--  ---- ----  ---- ----  = 0:normal size (16x16)  1:big size (32x32)
+ *  ---- ----  ---- ----  ---- --x-  ---- ----  ---- ----  = sprite on / off
+ *  ---- ----  ---- ----  ---- ---x  ---- ----  ---- ----  = top bit of sprite X position
+ *  ---- ----  ---- ----  ---- ----  xxxx xxxx  ---- ----  = bottom 8 bits of sprite number
+ *  ---- ----  ---- ----  ---- ----  ---- ----  xxxx xxxx  = color
+ *
+ * Scroll RAM format (Omega Fighter)
+ *     +0         +1
+ *  X  ???? -xxx  xxxx xxxx        = scroll X (0 - 0x3ff)
+ *  Y  ???? ---x  xxxx xxxx        = scroll Y (0 - 0x1ff)
+ *
+ * Scroll RAM format (Atomic Robokid)
+ *     +0         +1
+ *  X  ???? ---x  xxxx xxxx        = scroll X (0 - 0x1ff)
+ *  Y  ???? ---x  xxxx xxxx        = scroll Y (0 - 0x1ff)
+ *
+ * Real screen resolution and virtual one
+ *                 Real        Virtual
+ * Omega Fighter   256x192(H)  2048x512
+ * Atomic Robokid  256x192(H)  512x512
+ */
 
 #include "driver.h"
 
 
-
-/**************************************************************************
-  Variables
-**************************************************************************/
 
 unsigned char *omegaf_fg_videoram;
 unsigned char *omegaf_bg0_videoram;
@@ -108,10 +90,6 @@ static int sprite_overdraw_enabled = 0;
 static int scrollx_mask = 0x07ff;
 static int bank_mask = 1;
 
-
-/***************************************************************************
-  Callbacks for the tilemap code
-***************************************************************************/
 
 static void get_bg0_tile_info(int tile_index)
 {
@@ -245,10 +223,9 @@ static void get_fg_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-  Initialize and destroy video hardware emulation
-***************************************************************************/
-
+/**
+ * Initialize and destroy video hardware emulation
+ */
 static int videoram_alloc(int size)
 {
 	/* create video ram */
@@ -275,7 +252,7 @@ VIDEO_START( omegaf )
 	if ( videoram_alloc(0x2000) )
 		return 1;
 
-	/*                           Info               Offset             Type                 w   h  col  row */
+	/* Info               Offset             Type                 w   h  col  row */
 	fg_tilemap  = tilemap_create(get_fg_tile_info,  tilemap_scan_rows, TILEMAP_TRANSPARENT, 8,  8,  32, 32);
 	bg0_tilemap = tilemap_create(get_bg0_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 128, 32);
 	bg1_tilemap = tilemap_create(get_bg1_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 128, 32);
@@ -300,7 +277,7 @@ VIDEO_START( robokid )
 	if ( videoram_alloc(0x0800) )
 		return 1;
 
-	/*                           Info               Offset             Type                         w   h  col  row */
+	/* Info               Offset             Type                         w   h  col  row */
 	fg_tilemap  = tilemap_create(        get_fg_tile_info,  tilemap_scan_rows, TILEMAP_TRANSPARENT, 8,  8,  32, 32);
 	bg0_tilemap = tilemap_create(robokid_get_bg0_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE,		16, 16, 32, 32);
 	bg1_tilemap = tilemap_create(robokid_get_bg1_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
@@ -316,10 +293,6 @@ VIDEO_START( robokid )
 	return 0;
 }
 
-
-/***************************************************************************
-  Memory handler
-***************************************************************************/
 
 WRITE8_HANDLER( omegaf_bg0_bank_w )
 {
@@ -548,10 +521,6 @@ WRITE8_HANDLER( omegaf_flipscreen_w )
 {
 	flip_screen_set(data & 0x80);
 }
-
-/***************************************************************************
-  Screen refresh
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

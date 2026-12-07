@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Mathis Rosenhauer
-/***************************************************************************
-
-Hole Land
-
-driver by Mathis Rosenhauer
-
-TODO:
-- tile/sprite priority in holeland
-- missing high bit of sprite X coordinate? (see round 2 and 3 of attract mode
-  in crzrally)
-
-***************************************************************************/
+/*
+ * Hole Land
+ *
+ * driver by Mathis Rosenhauer
+ *
+ * TODO:
+ * - tile/sprite priority in holeland
+ * - missing high bit of sprite X coordinate? (see round 2 and 3 of attract mode
+ *   in crzrally)
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -335,38 +333,36 @@ static MACHINE_DRIVER_START( holeland )
 MACHINE_DRIVER_END
 
 /*
-
-Crazy Rally
-Tecfri, 1985
-
-PCB Layout
-|----------------------------------------------|
-|                   20MHz                      |
-|  Z80                                         |
-|                                        PAL   |
-|              3.7D      2149                  |
-|  AY-3-8910                                   |
-|  DSW2   DSW1 2.7F      2149         82S147.1F|
-|1                                             |
-|8 AY-3-8910   1.7G       5.5G                 |
-|W           555                               |
-|A                        4.5H                 |
-|Y                                             |
-|     VOL                 2128          9.1I   |
-|         741                                  |
-|    TDA1510                            8.1K   |
-|              2149  2149  PAL                 |
-|   82S129.9L  2149  2149  PAL          7.1L   |
-|   82S129.9M  2149  2149  PAL                 |
-|   82S129.9N  2149  2149               6.1N   |
-|----------------------------------------------|
-Notes:
-      Z80 clock - 5.000MHz [20/4]
-      AY3-8910 clock - 1.25MHz [20/16]
-      VSync - 59Hz
-      HSync - 15.08kHz
-
-*/
+ * Crazy Rally
+ * Tecfri, 1985
+ *
+ * PCB Layout
+ * |----------------------------------------------|
+ * |                   20MHz                      |
+ * |  Z80                                         |
+ * |                                        PAL   |
+ * |              3.7D      2149                  |
+ * |  AY-3-8910                                   |
+ * |  DSW2   DSW1 2.7F      2149         82S147.1F|
+ * |1                                             |
+ * |8 AY-3-8910   1.7G       5.5G                 |
+ * |W           555                               |
+ * |A                        4.5H                 |
+ * |Y                                             |
+ * |     VOL                 2128          9.1I   |
+ * |         741                                  |
+ * |    TDA1510                            8.1K   |
+ * |              2149  2149  PAL                 |
+ * |   82S129.9L  2149  2149  PAL          7.1L   |
+ * |   82S129.9M  2149  2149  PAL                 |
+ * |   82S129.9N  2149  2149               6.1N   |
+ * |----------------------------------------------|
+ * Notes:
+ *       Z80 clock - 5.000MHz [20/4]
+ *       AY3-8910 clock - 1.25MHz [20/16]
+ *       VSync - 59Hz
+ *       HSync - 15.08kHz
+ */
 
 static MACHINE_DRIVER_START( crzrally )
 
@@ -402,12 +398,6 @@ static MACHINE_DRIVER_START( crzrally )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( holeland )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
@@ -455,7 +445,7 @@ ROM_START( crzrally )
 	ROM_LOAD( "82s129.9m",   0x0100, 0x0100, CRC(d41f5800) SHA1(446046f5694357da876e1307f49584d79c8d9a1a) )  /* Green component */
 	ROM_LOAD( "82s129.9l",   0x0200, 0x0100, CRC(9ed49cb4) SHA1(f54e66e2211d5fb0da9a81e11670367ee4d9b49a) )  /* Blue component */
 
-	ROM_REGION( 0x0200, REGION_USER1, 0 ) // unknown
+	ROM_REGION( 0x0200, REGION_USER1, 0 ) /* unknown */
 	ROM_LOAD( "82s147.1f",    0x0000, 0x0200,  CRC(5261bc11) SHA1(1cc7a9a7376e65f4587b75ef9382049458656372) )
 ROM_END
 
@@ -480,7 +470,7 @@ ROM_START( crzralla )
 	ROM_LOAD( "82s129.9m",   0x0100, 0x0100, CRC(d41f5800) SHA1(446046f5694357da876e1307f49584d79c8d9a1a) )  /* Green component */
 	ROM_LOAD( "82s129.9l",   0x0200, 0x0100, CRC(9ed49cb4) SHA1(f54e66e2211d5fb0da9a81e11670367ee4d9b49a) )  /* Blue component */
 
-	ROM_REGION( 0x0200, REGION_USER1, 0 ) // unknown
+	ROM_REGION( 0x0200, REGION_USER1, 0 ) /* unknown */
 	ROM_LOAD( "82s147.1f",    0x0000, 0x0200,  CRC(5261bc11) SHA1(1cc7a9a7376e65f4587b75ef9382049458656372) )
 ROM_END
 
@@ -505,7 +495,7 @@ ROM_START( crzrallg )
 	ROM_LOAD( "82s129.9m",   0x0100, 0x0100, CRC(d41f5800) SHA1(446046f5694357da876e1307f49584d79c8d9a1a) )  /* Green component */
 	ROM_LOAD( "82s129.9l",   0x0200, 0x0100, CRC(9ed49cb4) SHA1(f54e66e2211d5fb0da9a81e11670367ee4d9b49a) )  /* Blue component */
 
-	ROM_REGION( 0x0200, REGION_USER1, 0 ) // unknown
+	ROM_REGION( 0x0200, REGION_USER1, 0 ) /* unknown */
 	ROM_LOAD( "82s147.1f",    0x0000, 0x0200,  CRC(5261bc11) SHA1(1cc7a9a7376e65f4587b75ef9382049458656372) )
 ROM_END
 

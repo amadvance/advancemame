@@ -1,20 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-X-Men
-
-driver by Nicola Salmoria
-
-notes:
-
-the way the double screen works in xmen6p is not fully understood
-
-the board only has one of each gfx chip, the only additional chip not found
-on the 2/4p board is 053253.  This chip is also on Run n Gun which should
-likewise be a 2 screen game
-
-***************************************************************************/
+/*
+ * X-Men
+ *
+ * driver by Nicola Salmoria
+ *
+ * notes:
+ *
+ * the way the double screen works in xmen6p is not fully understood
+ *
+ * the board only has one of each gfx chip, the only additional chip not found
+ * on the 2/4p board is 053253.  This chip is also on Run n Gun which should
+ * likewise be a 2 screen game
+ */
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
 #include "machine/eeprom.h"
@@ -29,12 +27,6 @@ VIDEO_UPDATE( xmen6p );
 VIDEO_EOF( xmen6p );
 
 UINT16 xmen_current_frame;
-
-/***************************************************************************
-
-  EEPROM
-
-***************************************************************************/
 
 static int init_eeprom_count;
 
@@ -145,8 +137,9 @@ static WRITE16_HANDLER( sound_irq_w )
 	cpunum_set_input_line(1, 0, HOLD_LINE);
 }
 
-//int xmen_irqenabled;
-
+/**
+ * Int xmen_irqenabled;
+ */
 static WRITE16_HANDLER( xmen_18fa00_w )
 {
 	if(ACCESSING_LSB) {
@@ -247,25 +240,25 @@ static ADDRESS_MAP_START( readmem6p, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x18c000, 0x197fff) AM_READ(MRA16_RAM) /* left tilemap */
 
 /*
-    AM_RANGE(0x1ac000, 0x1af7ff) AM_READ(MRA16_RAM)
-    AM_RANGE(0x1b0000, 0x1b37ff) AM_READ(MRA16_RAM)
-    AM_RANGE(0x1b4000, 0x1b77ff) AM_READ(MRA16_RAM)
-*/
+ * AM_RANGE(0x1ac000, 0x1af7ff) AM_READ(MRA16_RAM)
+ * AM_RANGE(0x1b0000, 0x1b37ff) AM_READ(MRA16_RAM)
+ * AM_RANGE(0x1b4000, 0x1b77ff) AM_READ(MRA16_RAM)
+ */
 	AM_RANGE(0x1ac000, 0x1b7fff) AM_READ(MRA16_RAM) /* right tilemap */
 
 
 	/* what are the regions below buffers? (used by hw or software?) */
 /*
-    AM_RANGE(0x1cc000, 0x1cf7ff) AM_READ(MRA16_RAM)
-    AM_RANGE(0x1d0000, 0x1d37ff) AM_READ(MRA16_RAM)
-*/
+ * AM_RANGE(0x1cc000, 0x1cf7ff) AM_READ(MRA16_RAM)
+ * AM_RANGE(0x1d0000, 0x1d37ff) AM_READ(MRA16_RAM)
+ */
 	AM_RANGE(0x1cc000, 0x1d7fff) AM_READ(MRA16_RAM) /* tilemap ?*/
 
 /*
-    AM_RANGE(0x1ec000, 0x1ef7ff) AM_READ(MRA16_RAM)
-    AM_RANGE(0x1f0000, 0x1f37ff) AM_READ(MRA16_RAM)
-    AM_RANGE(0x1f4000, 0x1f77ff) AM_READ(MRA16_RAM)
-*/
+ * AM_RANGE(0x1ec000, 0x1ef7ff) AM_READ(MRA16_RAM)
+ * AM_RANGE(0x1f0000, 0x1f37ff) AM_READ(MRA16_RAM)
+ * AM_RANGE(0x1f4000, 0x1f77ff) AM_READ(MRA16_RAM)
+ */
 	AM_RANGE(0x1ec000, 0x1f7fff) AM_READ(MRA16_RAM) /* tilemap ?*/
 
 ADDRESS_MAP_END
@@ -296,25 +289,25 @@ static ADDRESS_MAP_START( writemem6p, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x18c000, 0x197fff) AM_WRITE(MWA16_RAM/*K052109_lsb_w*/) AM_BASE(&xmen6p_tilemapleft) /* left tilemap (p1,p2,p3 counters) */
 
 /*
-    AM_RANGE(0x1ac000, 0x1af7ff) AM_WRITE(MWA16_RAM)
-    AM_RANGE(0x1b0000, 0x1b37ff) AM_WRITE(MWA16_RAM)
-    AM_RANGE(0x1b4000, 0x1b77ff) AM_WRITE(MWA16_RAM)
-*/
+ * AM_RANGE(0x1ac000, 0x1af7ff) AM_WRITE(MWA16_RAM)
+ * AM_RANGE(0x1b0000, 0x1b37ff) AM_WRITE(MWA16_RAM)
+ * AM_RANGE(0x1b4000, 0x1b77ff) AM_WRITE(MWA16_RAM)
+ */
 	AM_RANGE(0x1ac000, 0x1b7fff) AM_WRITE(MWA16_RAM) AM_BASE(&xmen6p_tilemapright)/* tilemap right side (p4,p5,p6 counters) */
 
 	/* whats the stuff below, buffers? */
 
 /*
-    AM_RANGE(0x1cc000, 0x1cf7ff) AM_WRITE(MWA16_RAM)
-    AM_RANGE(0x1d0000, 0x1d37ff) AM_WRITE(MWA16_RAM)
-*/
+ * AM_RANGE(0x1cc000, 0x1cf7ff) AM_WRITE(MWA16_RAM)
+ * AM_RANGE(0x1d0000, 0x1d37ff) AM_WRITE(MWA16_RAM)
+ */
 	AM_RANGE(0x1cc000, 0x1d7fff) AM_WRITE(MWA16_RAM) /* tilemap? */
 
 /*
-    AM_RANGE(0x1ec000, 0x1ef7ff) AM_WRITE(MWA16_RAM)
-    AM_RANGE(0x1f0000, 0x1f37ff) AM_WRITE(MWA16_RAM)
-    AM_RANGE(0x1f4000, 0x1f77ff) AM_WRITE(MWA16_RAM)
-*/
+ * AM_RANGE(0x1ec000, 0x1ef7ff) AM_WRITE(MWA16_RAM)
+ * AM_RANGE(0x1f0000, 0x1f37ff) AM_WRITE(MWA16_RAM)
+ * AM_RANGE(0x1f4000, 0x1f77ff) AM_WRITE(MWA16_RAM)
+ */
 	AM_RANGE(0x1ec000, 0x1f7fff) AM_WRITE(MWA16_RAM) /*  tilemap? */
 
 ADDRESS_MAP_END
@@ -452,15 +445,15 @@ INPUT_PORTS_START( xmen2p )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_COIN2 )
 /*
-    PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(4)
-    PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(4)
-    PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(4)
-    PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(4)
-    PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(4)
-    PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(4)
-    PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(4)
-    PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_COIN4 )
-*/
+ * PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(4)
+ * PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(4)
+ * PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(4)
+ * PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(4)
+ * PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(4)
+ * PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(4)
+ * PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(4)
+ * PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_COIN4 )
+ */
 
 	PORT_START	/* IN0 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
@@ -472,15 +465,15 @@ INPUT_PORTS_START( xmen2p )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_COIN1 )
 /*
-    PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(3)
-    PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(3)
-    PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(3)
-    PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(3)
-    PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(3)
-    PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(3)
-    PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(3)
-    PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_COIN3 )
-*/
+ * PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(3)
+ * PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(3)
+ * PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(3)
+ * PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(3)
+ * PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(3)
+ * PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(3)
+ * PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(3)
+ * PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_COIN3 )
+ */
 
 	PORT_START	/* COIN  EEPROM and service */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -575,11 +568,8 @@ static INTERRUPT_GEN( xmen6p_interrupt )
 	}
 	else
 	{
-//      if (xmen_irqenabled&0x04)
-//      {
 			irq3_line_hold();
 
-//      }
 	}
 }
 
@@ -626,61 +616,54 @@ static MACHINE_DRIVER_START( xmen6p )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 /*
-
-    KONAMI - X-MEN 2P/4P - GX065 - PWB353018A
-
-    +--------------------------------------------------------------------------------------+
-    |                                                                                      |
-    |                                  [  065A06.1f  ]     [  065A12.1h  ][  065A11.1l  ]  |
-    |                                                                                      |
-    | sound                                                [  065A09.1h  ][  065A10.1l  ]  |
-    |  out                                                                                 |
-    |                                                                                      |
-    |        [  054544  ] [  054539  ]                                                     |
-    |                                                                                      |
-    |                                                                                      |
-    +-+     [    Z80    ] [ YM2151 ] [  065*01.6f  ]                                       |
-      |                                                                                    |
-    +-+                                                                     [  053246  ]   |
-    |                                                                                      |
-    |                   [  065A02.9d  ]  [  065A03.9f  ]                                   |
-    +-+                                                                                    |
-    +-+                 [  065*04.10d ]  [  065*05.10f ]                                   |
-    |   J                                                                                  |
-    |   A                                                                                  |
-    |   M                                                                   [  053247  ]   |
-    |   M                                                                                  |
-    |   A              [     68000 - 16Mhz     ]  [qz 24Mhz]                               |
-    |                                                                                      |
-    |                                                                                      |
-    |                                                                                      |
-    |                    [qz 32Mhz/18.432Mhz]   [  052109  ] [  051962  ]   [  053251  ]   |
-    |                                                                                      |
-    +-+                                                                                    |
-      |                                                                    [  065A08.15l ] |
-    +-+                                                                                    |
-    |                                                                      [  065A07.16l ] |
-    |     [cn7 (4P)]                                                                       |
-    |test                                                                                  |
-    | sw  [cn6 (3P)]                                                                       |
-    |                                                                                      |
-    +--------------------------------------------------------------------------------------+
-
-    054544
-    054539
-    053246
-    053247
-    052109
-    051962
-    053251
-*/
+ * KONAMI - X-MEN 2P/4P - GX065 - PWB353018A
+ *
+ * +--------------------------------------------------------------------------------------+
+ * |                                                                                      |
+ * |                                  [  065A06.1f  ]     [  065A12.1h  ][  065A11.1l  ]  |
+ * |                                                                                      |
+ * | sound                                                [  065A09.1h  ][  065A10.1l  ]  |
+ * |  out                                                                                 |
+ * |                                                                                      |
+ * |        [  054544  ] [  054539  ]                                                     |
+ * |                                                                                      |
+ * |                                                                                      |
+ * +-+     [    Z80    ] [ YM2151 ] [  065*01.6f  ]                                       |
+ *   |                                                                                    |
+ * +-+                                                                     [  053246  ]   |
+ * |                                                                                      |
+ * |                   [  065A02.9d  ]  [  065A03.9f  ]                                   |
+ * +-+                                                                                    |
+ * +-+                 [  065*04.10d ]  [  065*05.10f ]                                   |
+ * |   J                                                                                  |
+ * |   A                                                                                  |
+ * |   M                                                                   [  053247  ]   |
+ * |   M                                                                                  |
+ * |   A              [     68000 - 16Mhz     ]  [qz 24Mhz]                               |
+ * |                                                                                      |
+ * |                                                                                      |
+ * |                                                                                      |
+ * |                    [qz 32Mhz/18.432Mhz]   [  052109  ] [  051962  ]   [  053251  ]   |
+ * |                                                                                      |
+ * +-+                                                                                    |
+ *   |                                                                    [  065A08.15l ] |
+ * +-+                                                                                    |
+ * |                                                                      [  065A07.16l ] |
+ * |     [cn7 (4P)]                                                                       |
+ * |test                                                                                  |
+ * | sw  [cn6 (3P)]                                                                       |
+ * |                                                                                      |
+ * +--------------------------------------------------------------------------------------+
+ *
+ * 054544
+ * 054539
+ * 053246
+ * 053247
+ * 052109
+ * 051962
+ * 053251
+ */
 
 ROM_START( xmen )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
@@ -758,58 +741,56 @@ ROM_START( xmen2pj )
 ROM_END
 
 /*
-
- KONAMI - X-MEN 2P/4P/6P - GX065 - PWB352532B
-
-    +--------------------------------------------------------------------------------------+
-    |                                                                                      |
-    |                      [  065A06.1d  ]                 [  065A07.1h  ][  065A08.1l  ]  |
-    |                                                                                      |
-    |       [  054544  ]                                                                   |
-    |                      [  054539  ]     [  053251  ]   [  051962  ] [  052109  ]       |
-    |                                                                                      |
-    |         [ YM2151 ]                                                                   |
-    | sound                     [qz 24Mhz]                                                 |
-    |  out                                                                                 |
-    +-+  [  065*01.7b  ]                                                                   |
-      |                                                                                    |
-    +-+                                                                                    |
-    |      [    Z80    ]                                                                   |
-    |                                                                                      |
-    +-+                                                                                    |
-    +-+                                                                                    |
-    |   J                                                                                  |
-    |   A                                                                           [0     |
-    |   M                                                                            6     |
-    |   M                                                                            5     |
-    |   A                                                                            A     |
-    |                                                                                0     |
-    |                                      [  053253  ]   [  053247  ] [  053246  ]  9.12l]|
-    |                                                                                      |
-    |                                                                               [0     |
-    |                                                                                6     |
-    +-+                                                                              5     |
-      |                                   [  065A02.17g ]  [  065A03.17j ]           A     |
-    +-+                                                                              1     |
-    | test                                [  065*04.18g ]  [  065*05.18j ]           0.17l]|
-    |  sw                                                                                  |
-    | [cn9 (6P)]                                 [     68000 - 16Mhz     ]                 |
-    | [cn8 (5P)]                                                                           |
-    | [cn7 (4P)]                      [qz 32Mhz/18.432Mhz] [  065A12.22h ][  065A11.22l ]  |
-    | [cn6 (3P)]                                                                           |
-    |    rgb out                                                                           |
-    +--------------------------------------------------------------------------------------+
-
-    054544 *
-    054539 *
-    053251 *
-    051962 *
-    052109 *
-    053253 - not on other version?
-    053247 *
-    053246 *
-
-*/
+ * KONAMI - X-MEN 2P/4P/6P - GX065 - PWB352532B
+ *
+ *    +--------------------------------------------------------------------------------------+
+ *    |                                                                                      |
+ *    |                      [  065A06.1d  ]                 [  065A07.1h  ][  065A08.1l  ]  |
+ *    |                                                                                      |
+ *    |       [  054544  ]                                                                   |
+ *    |                      [  054539  ]     [  053251  ]   [  051962  ] [  052109  ]       |
+ *    |                                                                                      |
+ *    |         [ YM2151 ]                                                                   |
+ *    | sound                     [qz 24Mhz]                                                 |
+ *    |  out                                                                                 |
+ *    +-+  [  065*01.7b  ]                                                                   |
+ *      |                                                                                    |
+ *    +-+                                                                                    |
+ *    |      [    Z80    ]                                                                   |
+ *    |                                                                                      |
+ *    +-+                                                                                    |
+ *    +-+                                                                                    |
+ *    |   J                                                                                  |
+ *    |   A                                                                           [0     |
+ *    |   M                                                                            6     |
+ *    |   M                                                                            5     |
+ *    |   A                                                                            A     |
+ *    |                                                                                0     |
+ *    |                                      [  053253  ]   [  053247  ] [  053246  ]  9.12l]|
+ *    |                                                                                      |
+ *    |                                                                               [0     |
+ *    |                                                                                6     |
+ *    +-+                                                                              5     |
+ *      |                                   [  065A02.17g ]  [  065A03.17j ]           A     |
+ *    +-+                                                                              1     |
+ *    | test                                [  065*04.18g ]  [  065*05.18j ]           0.17l]|
+ *    |  sw                                                                                  |
+ *    | [cn9 (6P)]                                 [     68000 - 16Mhz     ]                 |
+ *    | [cn8 (5P)]                                                                           |
+ *    | [cn7 (4P)]                      [qz 32Mhz/18.432Mhz] [  065A12.22h ][  065A11.22l ]  |
+ *    | [cn6 (3P)]                                                                           |
+ *    |    rgb out                                                                           |
+ *    +--------------------------------------------------------------------------------------+
+ *
+ *    054544 *
+ *    054539 *
+ *    053251 *
+ *    051962 *
+ *    052109 *
+ *    053253 - not on other version?
+ *    053247 *
+ *    053246 *
+ */
 
 ROM_START( xmen6p )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Vindicators hardware
-
-****************************************************************************/
+/*
+ * Atari Vindicators hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
@@ -13,23 +11,11 @@
 
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static UINT8 playfield_tile_bank;
 static UINT16 playfield_xscroll;
 static UINT16 playfield_yscroll;
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_alpha_tile_info(int tile_index)
 {
@@ -50,12 +36,6 @@ static void get_playfield_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( vindictr )
 {
@@ -116,12 +96,6 @@ VIDEO_START( vindictr )
 
 
 
-/*************************************
- *
- *  Palette RAM control
- *
- *************************************/
-
 WRITE16_HANDLER( vindictr_paletteram_w )
 {
 	static const int ztable[16] =
@@ -145,12 +119,6 @@ WRITE16_HANDLER( vindictr_paletteram_w )
 }
 
 
-
-/*************************************
- *
- *  Periodic scanline updater
- *
- *************************************/
 
 void vindictr_scanline_update(int scanline)
 {
@@ -224,12 +192,6 @@ void vindictr_scanline_update(int scanline)
 
 
 
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
-
 VIDEO_UPDATE( vindictr )
 {
 	struct atarimo_rect_list rectlist;
@@ -249,15 +211,16 @@ VIDEO_UPDATE( vindictr )
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
 				if (mo[x])
 				{
-					/* partially verified via schematics (there are a lot of PALs involved!):
-
-                        SHADE = PAL(MPR1-0, LB7-0, PFX6-5, PFX3-2, PF/M)
-
-                        if (SHADE)
-                            CRA |= 0x100
-
-                        MOG3-1 = ~MAT3-1 if MAT6==1 and MSD3==1
-                    */
+					/*
+					 * partially verified via schematics (there are a lot of PALs involved!):
+					 *
+					 *  SHADE = PAL(MPR1-0, LB7-0, PFX6-5, PFX3-2, PF/M)
+					 *
+					 *  if (SHADE)
+					 *      CRA |= 0x100
+					 *
+					 *  MOG3-1 = ~MAT3-1 if MAT6==1 and MSD3==1
+					 */
 					int mopriority = mo[x] >> ATARIMO_PRIORITY_SHIFT;
 
 					/* upper bit of MO priority signals special rendering and doesn't draw anything */

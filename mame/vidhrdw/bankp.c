@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -18,28 +14,26 @@ static int priority;
 
 static tilemap *bg_tilemap, *fg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Bank Panic has a 32x8 palette PROM (I'm not sure whether the second 16
-  bytes are used - they contain the same colors as the first 16 with only
-  one different) and two 256x4 lookup table PROMs (one for charset #1, one
-  for charset #2 - only the first 128 nibbles seem to be used).
-
-  I don't know for sure how the palette PROM is connected to the RGB output,
-  but it's probably the usual:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Bank Panic has a 32x8 palette PROM (I'm not sure whether the second 16
+ * bytes are used - they contain the same colors as the first 16 with only
+ * one different) and two 256x4 lookup table PROMs (one for charset #1, one
+ * for charset #2 - only the first 128 nibbles seem to be used).
+ *
+ * I don't know for sure how the palette PROM is connected to the RGB output,
+ * but it's probably the usual:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( bankp )
 {
 	int i;
@@ -186,8 +180,10 @@ VIDEO_START( bankp )
 
 VIDEO_UPDATE( bankp )
 {
-	/* The tilemap has to be shifted to the left in flip screen mode
-        because the visible tilemap data is not centered in video memory */
+	/*
+	 * The tilemap has to be shifted to the left in flip screen mode
+	 *  because the visible tilemap data is not centered in video memory
+	 */
 
 	if (flip_screen)
 	{
@@ -215,7 +211,7 @@ VIDEO_UPDATE( bankp )
 		tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 		break;
 	case 3:
-		tilemap_draw(bitmap, cliprect, fg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0); // just a guess
+		tilemap_draw(bitmap, cliprect, fg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0); /* just a guess */
 		break;
 	}
 }

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn, Zsolt Vasvari, Ernesto Corvi, Aaron Giles
-/*************************************************************************
-
-    Driver for Midway T-unit games.
-
-**************************************************************************/
+/*
+ * Driver for Midway T-unit games.
+ */
 
 #include "driver.h"
 #include "profiler.h"
@@ -85,12 +83,6 @@ static struct
 
 
 
-/*************************************
- *
- *  Video startup
- *
- *************************************/
-
 VIDEO_START( midtunit )
 {
 	int i;
@@ -134,12 +126,6 @@ VIDEO_START( midxunit )
 
 
 
-/*************************************
- *
- *  Banked graphics ROM access
- *
- *************************************/
-
 READ16_HANDLER( midtunit_gfxrom_r )
 {
 	UINT8 *base = &midyunit_gfx_rom[gfxbank_offset[(offset >> 21) & 1]];
@@ -156,12 +142,6 @@ READ16_HANDLER( midwunit_gfxrom_r )
 }
 
 
-
-/*************************************
- *
- *  Video RAM read/write
- *
- *************************************/
 
 WRITE16_HANDLER( midtunit_vram_w )
 {
@@ -228,12 +208,6 @@ READ16_HANDLER( midtunit_vram_color_r )
 
 
 
-/*************************************
- *
- *  Shift register read/write
- *
- *************************************/
-
 void midtunit_to_shiftreg(UINT32 address, UINT16 *shiftreg)
 {
 	memcpy(shiftreg, &local_videoram[address >> 3], 2 * 512 * sizeof(UINT16));
@@ -247,18 +221,12 @@ void midtunit_from_shiftreg(UINT32 address, UINT16 *shiftreg)
 
 
 
-/*************************************
- *
- *  Control register
- *
- *************************************/
-
 WRITE16_HANDLER( midtunit_control_w )
 {
 	/*
-        other important bits:
-            bit 2 (0x0004) is toggled periodically
-    */
+	 * other important bits:
+	 *     bit 2 (0x0004) is toggled periodically
+	 */
 	logerror("T-unit control = %04X\n", data);
 
 	COMBINE_DATA(&midtunit_control);
@@ -277,9 +245,9 @@ WRITE16_HANDLER( midtunit_control_w )
 WRITE16_HANDLER( midwunit_control_w )
 {
 	/*
-        other important bits:
-            bit 2 (0x0004) is toggled periodically
-    */
+	 * other important bits:
+	 *     bit 2 (0x0004) is toggled periodically
+	 */
 	logerror("Wolf-unit control = %04X\n", data);
 
 	COMBINE_DATA(&midtunit_control);
@@ -298,12 +266,6 @@ READ16_HANDLER( midwunit_control_r )
 }
 
 
-
-/*************************************
- *
- *  Palette handlers
- *
- *************************************/
 
 WRITE16_HANDLER( midtunit_paletteram_w )
 {
@@ -338,13 +300,6 @@ READ16_HANDLER( midxunit_paletteram_r )
 
 
 
-/*************************************
- *
- *  DMA drawing routines
- *
- *************************************/
-
-/*** constant definitions ***/
 #define	PIXEL_SKIP		0
 #define PIXEL_COLOR		1
 #define PIXEL_COPY		2
@@ -365,7 +320,6 @@ READ16_HANDLER( midxunit_paletteram_r )
 typedef void (*dma_draw_func)(void);
 
 
-/*** fast pixel extractors ***/
 #if !defined(ALIGN_SHORTS) && defined(LSB_FIRST)
 #define EXTRACTGEN(m)	((*(UINT16 *)&base[o >> 3] >> (o & 7)) & (m))
 #elif defined(powerc)
@@ -374,7 +328,6 @@ typedef void (*dma_draw_func)(void);
 #define EXTRACTGEN(m)	(((base[o >> 3] | (base[(o >> 3) + 1] << 8)) >> (o & 7)) & (m))
 #endif
 
-/*** core blitter routine macro ***/
 #define DMA_DRAW_FUNC_BODY(name, bitsperpixel, extractor, xflip, skip, scale, zero, nonzero) \
 {																				\
 	int height = dma_state.height << 8;											\
@@ -546,19 +499,16 @@ typedef void (*dma_draw_func)(void);
 }
 
 
-/*** slightly simplified one for most blitters ***/
 #define DMA_DRAW_FUNC(name, bpp, extract, xflip, skip, scale, zero, nonzero)	\
 static void name(void)															\
 {																				\
 	DMA_DRAW_FUNC_BODY(name, bpp, extract, xflip, skip, scale, zero, nonzero)	\
 }
 
-/*** empty blitter ***/
 static void dma_draw_none(void)
 {
 }
 
-/*** super macro for declaring an entire blitter family ***/
 #define DECLARE_BLITTER_SET(prefix, bpp, extract, skip, scale)										\
 DMA_DRAW_FUNC(prefix##_p0,      bpp, extract, XFLIP_NO,  skip, scale, PIXEL_COPY,  PIXEL_SKIP)		\
 DMA_DRAW_FUNC(prefix##_p1,      bpp, extract, XFLIP_NO,  skip, scale, PIXEL_SKIP,  PIXEL_COPY)		\
@@ -599,19 +549,12 @@ static dma_draw_func prefix[32] =																			\
 #endif
 
 
-/*** blitter family declarations ***/
 DECLARE_BLITTER_SET(dma_draw_skip_scale,       dma_state.bpp, EXTRACTGEN,   SKIP_YES, SCALE_YES)
 DECLARE_BLITTER_SET(dma_draw_noskip_scale,     dma_state.bpp, EXTRACTGEN,   SKIP_NO,  SCALE_YES)
 DECLARE_BLITTER_SET(dma_draw_skip_noscale,     dma_state.bpp, EXTRACTGEN,   SKIP_YES, SCALE_NO)
 DECLARE_BLITTER_SET(dma_draw_noskip_noscale,   dma_state.bpp, EXTRACTGEN,   SKIP_NO,  SCALE_NO)
 
 
-
-/*************************************
- *
- *  DMA finished callback
- *
- *************************************/
 
 static int temp_irq_callback(int irqline)
 {
@@ -634,12 +577,6 @@ static void dma_callback(int is_in_34010_context)
 
 
 
-/*************************************
- *
- *  DMA reader
- *
- *************************************/
-
 READ16_HANDLER( midtunit_dma_r )
 {
 	/* rmpgwt sometimes reads register 0, expecting it to return the */
@@ -652,15 +589,8 @@ READ16_HANDLER( midtunit_dma_r )
 
 
 
-/*************************************
- *
- *  DMA write handler
- *
- *************************************/
-
-/*
+/**
  * DMA registers
- * ------------------
  *
  *  Register | Bit              | Use
  * ----------+-FEDCBA9876543210-+------------
@@ -696,7 +626,6 @@ READ16_HANDLER( midtunit_dma_r )
  *           | ---------4------ | destination size
  *           | ----------2----- | select top/bottom or left/right for reg 12/13
  */
-
 WRITE16_HANDLER( midtunit_dma_w )
 {
 	static const UINT8 register_map[2][16] =
@@ -791,10 +720,10 @@ WRITE16_HANDLER( midtunit_dma_w )
 	}
 
 	/* there seems to be two types of behavior for the DMA chip */
-	/* for MK1 and MK2, the upper byte of the LRSKIP is the     */
-	/* starting skip value, and the lower byte is the ending    */
+	/* for MK1 and MK2, the upper byte of the LRSKIP is the */
+	/* starting skip value, and the lower byte is the ending */
 	/* skip value; for the NBA Jam, Hangtime, and Open Ice, the */
-	/* full word seems to be the starting skip value.           */
+	/* full word seems to be the starting skip value. */
 	if (command & 0x40)
 	{
 		dma_state.startskip = dma_register[DMA_LRSKIP] & 0xff;
@@ -834,8 +763,8 @@ skipdma:
 
 	/* special case for Open Ice: use a timer for command 0x8000, which is */
 	/* used to initiate the DMA. What they do is start the DMA, *then* set */
-	/* up the memory for it, which means that there must be some non-zero  */
-	/* delay that gives them enough time to build up the DMA command list  */
+	/* up the memory for it, which means that there must be some non-zero */
+	/* delay that gives them enough time to build up the DMA command list */
 	if (FAST_DMA)
 	{
 		if (command != 0x8000)
@@ -856,12 +785,6 @@ skipdma:
 }
 
 
-
-/*************************************
- *
- *  Core refresh routine
- *
- *************************************/
 
 VIDEO_UPDATE( midtunit )
 {

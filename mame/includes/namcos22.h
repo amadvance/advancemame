@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino, hap, R. Belmont
-/***************************************************************************
-
-    Namco System 22 / Super System 22
-
-    Backported from current MAME (Phil Stroffolino, hap, R. Belmont and
-    others, BSD-3-Clause).
-
-***************************************************************************/
+/*
+ * Namco System 22 / Super System 22
+ *
+ * Backported from current MAME (Phil Stroffolino, hap, R. Belmont and
+ * others, BSD-3-Clause).
+ */
 
 #ifndef NAMCOS22_H
 #define NAMCOS22_H

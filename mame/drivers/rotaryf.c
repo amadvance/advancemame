@@ -1,15 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Barry Rodewald
-/* Rotary Fighter
-
-driver by Barry Rodewald
- based on Initial work by David Haywood
-
- todo:
-
- verify game speed if possible (related to # of interrupts)
-
-*/
+/*
+ * Rotary Fighter
+ *
+ * driver by Barry Rodewald
+ *  based on Initial work by David Haywood
+ *
+ *  todo:
+ *
+ *  verify game speed if possible (related to # of interrupts)
+ */
 
 #include "driver.h"
 #include "8080bw.h"
@@ -181,9 +181,11 @@ INPUT_PORTS_START( rotaryf )
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING( 0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING( 0x40, DEF_STR( On ) )
-//  PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)
-//  PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_2WAY PORT_PLAYER(2)
-//  PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(2)
+/*
+ * PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)
+ * PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_2WAY PORT_PLAYER(2)
+ * PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(2)
+ */
 
 	PORT_START		/* Dummy port for cocktail mode */
 	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Cabinet ) )

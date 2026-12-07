@@ -1,45 +1,45 @@
 // license:BSD-3-Clause
 // copyright-holders:Farfetch'd, R. Belmont
 /*
-    Intel 80960KA/KB emulation
-
-    Interpreter of the i960 core instruction set: the register cache (four
-    local register sets), the interrupt table with its pending priorities
-    and vectors, the four external interrupt lines in normal mode, and the
-    floating point instructions (single, double and extended precision).
-*/
+ * Intel 80960KA/KB emulation
+ *
+ * Interpreter of the i960 core instruction set: the register cache (four
+ * local register sets), the interrupt table with its pending priorities
+ * and vectors, the four external interrupt lines in normal mode, and the
+ * floating point instructions (single, double and extended precision).
+ */
 /*
-    Differences from MAME:
-
-    Written in C, from i960.cpp. Only one i960 per machine is supported (the
-    state is static).
-
-    The BURST flag of the memory maps is a driver callback
-    (i960_set_burst_callback), called with the address: ldl/ldt/ldq/stl/stt/stq
-    step through consecutive addresses only where it says so. Elsewhere (FIFOs,
-    registers) every word goes to the same address.
-
-    A read or write handler that cannot complete now (a FIFO empty or full)
-    calls i960_stall(): the instruction is executed again later, with no side
-    effects committed, and a multi-word access already half done resumes from
-    the word that stalled. The other CPUs get the rest of the timeslice.
-
-    Idle loops are skipped when the driver gives the addresses a loop may read
-    (i960_set_idle_read_callback): the loop must hold only loads, register
-    arithmetic, compares and branches, read the same side-effect free addresses
-    and change each register by the same amount at every iteration. Its cycles
-    are taken and the counting registers advanced; the last iteration, the one
-    the timeslice ends in, still runs.
-
-    The opcodes are read from the opcode base of the memory system, checking
-    both bounds of the region, as the core does not call change_pc on branches.
-
-    The interrupt lines are level triggered: a line already in the requested
-    state is ignored, so the driver must release it (CLEAR_LINE) to get another
-    interrupt from it.
-
-    Unhandled opcodes and IAC messages are logged and the emulation goes on.
-*/
+ * Differences from MAME:
+ *
+ * Written in C, from i960.cpp. Only one i960 per machine is supported (the
+ * state is static).
+ *
+ * The BURST flag of the memory maps is a driver callback
+ * (i960_set_burst_callback), called with the address: ldl/ldt/ldq/stl/stt/stq
+ * step through consecutive addresses only where it says so. Elsewhere (FIFOs,
+ * registers) every word goes to the same address.
+ *
+ * A read or write handler that cannot complete now (a FIFO empty or full)
+ * calls i960_stall(): the instruction is executed again later, with no side
+ * effects committed, and a multi-word access already half done resumes from
+ * the word that stalled. The other CPUs get the rest of the timeslice.
+ *
+ * Idle loops are skipped when the driver gives the addresses a loop may read
+ * (i960_set_idle_read_callback): the loop must hold only loads, register
+ * arithmetic, compares and branches, read the same side-effect free addresses
+ * and change each register by the same amount at every iteration. Its cycles
+ * are taken and the counting registers advanced; the last iteration, the one
+ * the timeslice ends in, still runs.
+ *
+ * The opcodes are read from the opcode base of the memory system, checking
+ * both bounds of the region, as the core does not call change_pc on branches.
+ *
+ * The interrupt lines are level triggered: a line already in the requested
+ * state is ignored, so the driver must release it (CLEAR_LINE) to get another
+ * interrupt from it.
+ *
+ * Unhandled opcodes and IAC messages are logged and the emulation goes on.
+ */
 
 #include <math.h>
 #include <stdio.h>
@@ -86,20 +86,22 @@ static i960_regs i960;
 int i960_icount;
 static int (*i960_burst_cb)(UINT32 address);
 
-/* Idle loops. A game waiting for an interrupt or for another CPU spins on
-   a short loop that reads memory and branches back, often counting the
-   iterations. Nothing else runs during this CPU's timeslice, so the
-   memory it reads does not change. When two iterations in a row
-   - only hold loads, register arithmetic, compares and branches,
-   - read the same addresses, which the driver declares free of side
-     effects,
-   - cost the same cycles and leave the condition codes as they were,
-   - change each register by the same amount, and no changing register
-     is read by a compare,
-   every further iteration does the same. They are skipped: their cycles
-   are taken and the counting registers advanced. The last iteration, the
-   one the timeslice ends in, still runs, so where the CPU stops and what
-   it has done are exactly what the interpreter gives. */
+/*
+ * Idle loops. A game waiting for an interrupt or for another CPU spins on
+ * a short loop that reads memory and branches back, often counting the
+ * iterations. Nothing else runs during this CPU's timeslice, so the
+ * memory it reads does not change. When two iterations in a row
+ * - only hold loads, register arithmetic, compares and branches,
+ * - read the same addresses, which the driver declares free of side
+ *   effects,
+ * - cost the same cycles and leave the condition codes as they were,
+ * - change each register by the same amount, and no changing register
+ *   is read by a compare,
+ * every further iteration does the same. They are skipped: their cycles
+ * are taken and the counting registers advanced. The last iteration, the
+ * one the timeslice ends in, still runs, so where the CPU stops and what
+ * it has done are exactly what the interpreter gives.
+ */
 #define IDLE_MAX_READS 8
 static int (*i960_idle_read_cb)(UINT32 address);
 static int idle_armed;			/* a backward branch was taken to idle_target */
@@ -152,10 +154,12 @@ INLINE int i960_is_burst( UINT32 address )
 	return i960_burst_cb == NULL || i960_burst_cb( address );
 }
 
-/* the opcodes are read from the opcode base of the memory system. The core
-   does not call change_pc on branches, and cpu_readop32 may only check the
-   upper bound of the current opcode region: both bounds are checked here,
-   or a jump to a lower region (ROM to RAM) reads outside the block */
+/**
+ * The opcodes are read from the opcode base of the memory system. The core
+ * does not call change_pc on branches, and cpu_readop32 may only check the
+ * upper bound of the current opcode region: both bounds are checked here,
+ * or a jump to a lower region (ROM to RAM) reads outside the block
+ */
 INLINE UINT32 i960_readop( UINT32 address )
 {
 	if( address < opcode_memory_min || address > opcode_memory_max )
@@ -328,9 +332,9 @@ static UINT32 get_ea(UINT32 opcode)
 /* an explicit integer bit in bit 63, word 2 holds the sign in bit 15 and the */
 /* 15-bit biased exponent (bias 16383) in bits 14:0, with the upper 16 bits zero. */
 /*
-	C99 math where the compiler has it (identical results), C89 fallbacks
-	otherwise (MSVC before 2013, strict C89 builds).
-*/
+ * C99 math where the compiler has it (identical results), C89 fallbacks
+ * otherwise (MSVC before 2013, strict C89 builds).
+ */
 #if ( defined( __STDC_VERSION__ ) && __STDC_VERSION__ >= 199901L ) || ( defined( _MSC_VER ) && _MSC_VER >= 1800 )
 #define i960_isnan( x )		isnan( x )
 #define i960_isinf( x )		isinf( x )
@@ -341,12 +345,16 @@ static UINT32 get_ea(UINT32 opcode)
 #else
 static int i960_isnan( double x ) { return x != x; }
 static int i960_isinf( double x ) { return x == x && ( x - x ) != 0.0; }
-/* half away from zero, as round() */
+/**
+ * Half away from zero, as round()
+ */
 static double i960_round( double x ) { double a = fabs( x ), f = floor( a ); if( a - f >= 0.5 ) f += 1.0; return x < 0.0 ? -f : f; }
 static double i960_trunc( double x ) { return x < 0.0 ? ceil( x ) : floor( x ); }
 static double i960_log2( double x ) { return log( x ) / log( 2.0 ); }
 /* the binary exponent, as logb(): -inf for 0, +inf for infinities, NaN */
-/* unchanged; frexp() gives 0.5 <= m < 1, also for denormals */
+/**
+ * Unchanged; frexp() gives 0.5 <= m < 1, also for denormals
+ */
 static double i960_logb( double x )
 {
 	int e;
@@ -671,7 +679,9 @@ static double round_to_int(double val)
 }
 
 
-/* interrupt dispatch */
+/**
+ * Interrupt dispatch
+ */
 static void take_interrupt(int vector, int lvl)
 {
 	int int_tab =  program_read_dword_32le(m_PRCB+20);    /* interrupt table */
@@ -856,7 +866,7 @@ static void do_ret(void)
 		y = program_read_dword_32le(m_r[I960_FP]-12);
 		do_ret_0();
 		m_AC = y;
-		/* #### test supervisor */
+		/* test supervisor */
 		m_PC = x;
 
 		/* check for another IRQ now that we're back */
@@ -869,7 +879,9 @@ static void do_ret(void)
 }
 
 /* if last opcode was a multi dword burst read opcode save the data here */
-/* i.e. Model 2 FIFO reads with ldl, ldt, ldq */
+/**
+ * i.e. Model 2 FIFO reads with ldl, ldt, ldq
+ */
 static void burst_stall_save(UINT32 t1, UINT32 t2, int index, int size, int iswriteop)
 {
 	m_stall_state.t1 = t1;
@@ -880,7 +892,9 @@ static void burst_stall_save(UINT32 t1, UINT32 t2, int index, int size, int iswr
 	m_stall_state.burst_mode = 1;
 }
 
-/* resume from a burst stall opcode */
+/**
+ * Resume from a burst stall opcode
+ */
 static void execute_burst_stall_op(UINT32 opcode)
 {
 	int i;
@@ -911,9 +925,11 @@ static void execute_burst_stall_op(UINT32 opcode)
 	check_immediate_irqs();
 }
 
-/* port: inlined in its only caller, the i960_core_execute loop: as a function,
-   saving and restoring its registers on every instruction cost a fifth of
-   the time spent in the CPU */
+/*
+ * port: inlined in its only caller, the i960_core_execute loop: as a function,
+ * saving and restoring its registers on every instruction cost a fifth of
+ * the time spent in the CPU
+ */
 #if defined(__GNUC__)
 INLINE __attribute__((always_inline)) void execute_op(UINT32 opcode)
 #else
@@ -1312,7 +1328,7 @@ INLINE void execute_op(UINT32 opcode)
 				break;
 
 			case 0x1: /* addi */
-				/* #### overflow */
+				/* overflow */
 				m_icount--;
 				t1 = get_1_ri(opcode);
 				t2 = get_2_ri(opcode);
@@ -1327,7 +1343,7 @@ INLINE void execute_op(UINT32 opcode)
 				break;
 
 			case 0x3: /* subi */
-				/* #### overflow */
+				/* overflow */
 				m_icount--;
 				t1 = get_1_ri(opcode);
 				t2 = get_2_ri(opcode);
@@ -1683,13 +1699,13 @@ INLINE void execute_op(UINT32 opcode)
 
 			case 0x4: /* dmovt */
 				/*
-				    The dmovt instruction moves a 32-bit word from one register to another
-				    and tests the least-significant byte of the operand to determine if it is a
-				    valid ASCII-coded decimal digit (001100002 through 001110012,
-				    corresponding to the decimal digits 0 through 9). For valid digits, the
-				    condition code (CC) is set to 000; otherwise the condition code is set to
-				    010.
-				*/
+				 * The dmovt instruction moves a 32-bit word from one register to another
+				 * and tests the least-significant byte of the operand to determine if it is a
+				 * valid ASCII-coded decimal digit (001100002 through 001110012,
+				 * corresponding to the decimal digits 0 through 9). For valid digits, the
+				 * condition code (CC) is set to 000; otherwise the condition code is set to
+				 * 010.
+				 */
 				m_icount -= 7;
 				t1 = get_1_ri(opcode);
 				set_ri(opcode, t1);
@@ -2436,13 +2452,11 @@ INLINE void execute_op(UINT32 opcode)
 }
 
 
-/***************************************************************************
-    CPU interface
-***************************************************************************/
-
-/* the instructions an idle loop may hold: loads (their address checked
-   by the driver), register arithmetic and logic, compares, branches.
-   Filled at init from idle_safe_list */
+/*
+ * the instructions an idle loop may hold: loads (their address checked
+ * by the driver), register arithmetic and logic, compares, branches.
+ * Filled at init from idle_safe_list
+ */
 static UINT8 idle_safe_op[ 256 ];
 static const UINT8 idle_safe_list[] =
 {
@@ -2456,7 +2470,9 @@ static const UINT8 idle_safe_list[] =
 	0x8c								/* lda */
 };
 
-/* an instruction of a possible idle loop */
+/**
+ * An instruction of a possible idle loop
+ */
 INLINE void idle_track( UINT32 opcode )
 {
 	UINT32 op = opcode >> 24;
@@ -2464,8 +2480,10 @@ INLINE void idle_track( UINT32 opcode )
 		idle_ok = 0;
 	else if( op >= 0x30 && op <= 0x3f )
 	{
-		/* bbc, bbs, compare and branch: src2 is a register, src1 one too
-		   unless it is a literal */
+		/*
+		 * bbc, bbs, compare and branch: src2 is a register, src1 one too
+		 * unless it is a literal
+		 */
 		idle_cmp_regs |= 1u << ( ( opcode >> 14 ) & 0x1f );
 		if( !( opcode & 0x2000 ) )
 			idle_cmp_regs |= 1u << ( ( opcode >> 19 ) & 0x1f );
@@ -2487,7 +2505,9 @@ static void idle_not_a_loop( void )
 	idle_armed = idle_ok = 0;
 }
 
-/* a short backward branch was taken */
+/**
+ * A short backward branch was taken
+ */
 static void idle_branch_back( void )
 {
 	if( idle_bad && m_IP == idle_bad_target )
@@ -2752,11 +2772,10 @@ static void i960_core_set_context( void *src )
 
 
 
-/***************************************************************************
-    get_info interface (a single i960 per machine: the state is static and
-    always the live one)
-***************************************************************************/
-
+/**
+ * get_info interface (a single i960 per machine: the state is static and
+ * always the live one)
+ */
 static void i960_get_context(void *context)
 {
 	*(i960_regs *)context = i960;
@@ -2859,7 +2878,7 @@ void i960_get_info(UINT32 state, union cpuinfo *info)
 	}
 
 	switch(state) {
-		// Interface functions and variables
+		/* Interface functions and variables */
 	case CPUINFO_PTR_SET_INFO:            info->setinfo     = i960_set_info;      break;
 	case CPUINFO_PTR_GET_CONTEXT:         info->getcontext  = i960_get_context;   break;
 	case CPUINFO_PTR_SET_CONTEXT:         info->setcontext  = i960_set_context;   break;
@@ -2877,7 +2896,7 @@ void i960_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_INT_MIN_INSTRUCTION_BYTES: info->i = 4;							break;
 	case CPUINFO_INT_MAX_INSTRUCTION_BYTES: info->i = 8;							break;
 
-		// Bus sizes
+		/* Bus sizes */
 	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 32; break;
 	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 32; break;
 	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = 0;  break;
@@ -2891,12 +2910,12 @@ void i960_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO:      info->i = 0;  break;
 	case CPUINFO_INT_LOGADDR_WIDTH + ADDRESS_SPACE_IO:      info->i = 0;  break;
 
-		// Internal maps
+		/* Internal maps */
 	case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = 0; break;
 	case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_DATA:    info->internal_map = 0; break;
 	case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_IO:      info->internal_map = 0; break;
 
-		// CPU misc parameters
+		/* CPU misc parameters */
 	case CPUINFO_STR_NAME:               strcpy(info->s = cpuintrf_temp_str(), "i960KB"); break;
 	case CPUINFO_STR_CORE_FILE:          strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
 	case CPUINFO_STR_FLAGS:	    	     strcpy(info->s = cpuintrf_temp_str(), i960_get_strflags()); break;
@@ -2904,7 +2923,7 @@ void i960_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_INT_INPUT_LINES:        info->i = 4;                                     break;
 	case CPUINFO_INT_DEFAULT_IRQ_VECTOR: info->i = -1;                                    break;
 
-		// CPU main state
+		/* CPU main state */
 	case CPUINFO_INT_PC:                 info->i = i960.IP;                               break;
 	case CPUINFO_INT_SP:		     	info->i = i960.r[I960_SP];                       break;
 	case CPUINFO_INT_PREVIOUSPC:         info->i = i960.PIP;                              break;
@@ -2916,7 +2935,7 @@ void i960_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_INT_REGISTER + I960_IP:   info->i = i960.IP;                             break;
 	case CPUINFO_INT_REGISTER + I960_PIP:  info->i = i960.PIP;                            break;
 
-		// CPU debug stuff
+		/* CPU debug stuff */
 	case CPUINFO_STR_REGISTER + I960_SAT:	sprintf(info->s = cpuintrf_temp_str(), "sat  :%08x", i960.SAT);   break;
 	case CPUINFO_STR_REGISTER + I960_PRCB:	sprintf(info->s = cpuintrf_temp_str(), "prcb :%08x", i960.PRCB);  break;
 	case CPUINFO_STR_REGISTER + I960_PC:	sprintf(info->s = cpuintrf_temp_str(), "pc   :%08x", i960.PC);    break;
@@ -2958,7 +2977,9 @@ void i960_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_STR_REGISTER + I960_G14:	sprintf(info->s = cpuintrf_temp_str(), "g14  :%08x", i960.r[30]); break;
 	case CPUINFO_STR_REGISTER + I960_G15:	sprintf(info->s = cpuintrf_temp_str(), "fp   :%08x", i960.r[31]); break;
 
-//  default:
-//      fatalerror("i960_get_info %x          ", state);
+/*
+ * default:
+ *     fatalerror("i960_get_info %x          ", state);
+ */
 	}
 }

@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Bryan McPhail, Acho A. Tang, Nicola Salmoria
 /*
-    Black Touch '96 (D.G.R.M., 1996)
-    D.G.R.M. NO 1947 hardware with 68000, PIC16C57 and two OKIM6295 chips.
-    The game program keeps its timer at 20 and forces flip off during play.
-*/
+ * Black Touch '96 (D.G.R.M., 1996)
+ * D.G.R.M. NO 1947 hardware with 68000, PIC16C57 and two OKIM6295 chips.
+ * The game program keeps its timer at 20 and forces flip off during play.
+ */
 
 #include "driver.h"
 #include "cpu/pic16c5x/pic16c5x.h"

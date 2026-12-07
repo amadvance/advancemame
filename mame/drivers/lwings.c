@@ -1,51 +1,48 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman
-/***************************************************************************
-
-  Legendary Wings
-  Section Z
-  Trojan
-  Avengers
-
-  Driver provided by Paul Leaman
-
-To Do:
--   sectionz does "false contacts" on the coin counters, causing them to
-    increment twice per coin.
--   clean up Avengers protection; it currently checks against hard-coded program
-    counter rather than behaving as a memory-mapped black box.
-
-
-Change Log:
-
-FEB-2003 (AT)
-
-- bug fixes:
-
-    avengers061gre: missing sound effects in Avengers
-  avengers37b16gre: screen artifacts in Avengers
-    lwingsc37b7gre: incorrect sprite clipping in all games
-
-Notes:
-
-  avengers061gre2: corrupted graphics in Avengers' ending not fixed.
-  This bug is not in the Japanese set "Buraiken".
-  It might just be a bug in the original: the tiles for the character
-  image are just not present in the US version, replaced by more tiles
-  for the title animation. The tile map ROM is the same between the two
-  versions.
-
-  trojan37b1gre: stage 2-1 boss x flip glitches not fixed.
-  This could be a side effect of sprite RAM buffering. Suggest buffering
-  on-screen content instead of sprite memory.
-
-  Previous clock settings were too low. Sometimes Avengers and Trojan
-  could not finish clearing VRAM before a new frame is drawn and left
-  behind screen artifacts. Avengers' second CPU was forced to pre-empt
-  during soundlatch operations, resulting in double or missing sound
-  effects.
-
-***************************************************************************/
+/*
+ *   Legendary Wings
+ *   Section Z
+ *   Trojan
+ *   Avengers
+ *
+ *   Driver provided by Paul Leaman
+ *
+ * To Do:
+ * -   sectionz does "false contacts" on the coin counters, causing them to
+ *     increment twice per coin.
+ * -   clean up Avengers protection; it currently checks against hard-coded program
+ *     counter rather than behaving as a memory-mapped black box.
+ *
+ * Change Log:
+ *
+ * FEB-2003 (AT)
+ *
+ * - bug fixes:
+ *
+ *     avengers061gre: missing sound effects in Avengers
+ *   avengers37b16gre: screen artifacts in Avengers
+ *     lwingsc37b7gre: incorrect sprite clipping in all games
+ *
+ * Notes:
+ *
+ *   avengers061gre2: corrupted graphics in Avengers' ending not fixed.
+ *   This bug is not in the Japanese set "Buraiken".
+ *   It might just be a bug in the original: the tiles for the character
+ *   image are just not present in the US version, replaced by more tiles
+ *   for the title animation. The tile map ROM is the same between the two
+ *   versions.
+ *
+ *   trojan37b1gre: stage 2-1 boss x flip glitches not fixed.
+ *   This could be a side effect of sprite RAM buffering. Suggest buffering
+ *   on-screen content instead of sprite memory.
+ *
+ *   Previous clock settings were too low. Sometimes Avengers and Trojan
+ *   could not finish clearing VRAM before a new frame is drawn and left
+ *   behind screen artifacts. Avengers' second CPU was forced to pre-empt
+ *   during soundlatch operations, resulting in double or missing sound
+ *   effects.
+ */
 
 #include "driver.h"
 #include "lwings.h"
@@ -53,7 +50,8 @@ Notes:
 #include "sound/msm5205.h"
 #include "sound/okim6295.h"
 
-/* Avengers runs on hardware almost identical to Trojan, but with a protection
+/*
+ * Avengers runs on hardware almost identical to Trojan, but with a protection
  * device and some small changes to the memory map and videohardware.
  *
  * Background colors are fetched 64 bytes at a time and copied to palette RAM.
@@ -233,11 +231,12 @@ static READ8_HANDLER( avengers_protection_r )
 		return avengers_fetch_paldata();
 	}
 
-	/*  Point to Angle Function
-
-        Input: two cartesian points
-        Output: direction code (north,northeast,east,...)
-     */
+	/*
+	 * Point to Angle Function
+	 *
+	 * Input: two cartesian points
+	 * Output: direction code (north,northeast,east,...)
+	 */
 	x = avengers_param[0] - avengers_param[2];
 	y = avengers_param[1] - avengers_param[3];
 	for( dir=0; dir<8; dir++ )
@@ -421,7 +420,7 @@ static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xc000, 0xc7ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xc800, 0xc800) AM_READ(soundlatch_r)
-	AM_RANGE(0xe006, 0xe006) AM_READ(avengers_soundlatch2_r) //AT: (avengers061gre)
+	AM_RANGE(0xe006, 0xe006) AM_READ(avengers_soundlatch2_r) /* AT: (avengers061gre) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -440,7 +439,7 @@ ADDRESS_MAP_END
 
 /* Yes, _no_ ram */
 static ADDRESS_MAP_START( adpcm_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-/*  AM_RANGE(0x0000, 0xffff) AM_WRITE(MWA8_ROM) avoid cluttering up error.log */
+/* AM_RANGE(0x0000, 0xffff) AM_WRITE(MWA8_ROM) avoid cluttering up error.log */
 	AM_RANGE(0x0000, 0xffff) AM_WRITE(MWA8_NOP)
 ADDRESS_MAP_END
 
@@ -606,7 +605,7 @@ INPUT_PORTS_START( sectionz )
 	PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x00, "Upright One Player" )
 	PORT_DIPSETTING(    0x40, "Upright Two Players" )
-/*      PORT_DIPSETTING(    0x80, "???" )       probably unused */
+/* PORT_DIPSETTING(    0x80, "???" )       probably unused */
 	PORT_DIPSETTING(    0xc0, DEF_STR( Cocktail ) )
 INPUT_PORTS_END
 
@@ -1081,7 +1080,7 @@ static MACHINE_DRIVER_START( trojan )
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,4)
 
-	MDRV_CPU_ADD(Z80, 4000000) // 3.579545 Mhz (?)
+	MDRV_CPU_ADD(Z80, 4000000) /* 3.579545 Mhz (?) */
 	/* audio CPU */	/* ? */
 	MDRV_CPU_PROGRAM_MAP(adpcm_readmem,adpcm_writemem)
 	MDRV_CPU_IO_MAP(trojan_adpcm_readport,adpcm_writeport)
@@ -1125,16 +1124,16 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START( avengers )
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(Z80, 6000000) //AT: (avengers37b16gre)
+	MDRV_CPU_ADD(Z80, 6000000) /* AT: (avengers37b16gre) */
 	MDRV_CPU_PROGRAM_MAP(avengers_readmem,avengers_writemem)
-	MDRV_CPU_VBLANK_INT(nmi_line_pulse,1) // RST 38h triggered by software
+	MDRV_CPU_VBLANK_INT(nmi_line_pulse,1) /* RST 38h triggered by software */
 
 	MDRV_CPU_ADD(Z80, 4000000)
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,4)
 
-	MDRV_CPU_ADD(Z80, 4000000) // 3.579545 Mhz (?)
+	MDRV_CPU_ADD(Z80, 4000000) /* 3.579545 Mhz (?) */
 	/* audio CPU */	/* ? */
 	MDRV_CPU_PROGRAM_MAP(adpcm_readmem,adpcm_writemem)
 	MDRV_CPU_IO_MAP(avengers_adpcm_readport,adpcm_writeport)
@@ -1173,12 +1172,6 @@ static MACHINE_DRIVER_START( avengers )
 	MDRV_SOUND_CONFIG(msm5205_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( lwings )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )     /* 64k for code + 3*16k for the banked ROMs images */
@@ -1657,9 +1650,7 @@ ROM_START( fball )
 	ROM_COPY( REGION_SOUND1, 0x40000, 0x00000, 0x40000 )
 ROM_END
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1985, sectionz, 0,        lwings,   sectionz, 0, ROT0,  "Capcom", "Section Z (set 1)", 0 )
 GAME( 1985, sctionza, sectionz, lwings,   sectionz, 0, ROT0,  "Capcom", "Section Z (set 2)", 0 )
@@ -1674,8 +1665,8 @@ GAME( 1987, buraiken, avengers, avengers, avengers, 0, ROT90, "Capcom", "Hissats
 GAME( 1992, fball,    0,        fball,    fball,    0, ROT0,  "FM Work", "Fire Ball (FM Work)", 0 )
 
 /*
-    In MAME 0.287, but with a different set: other dumps, other CHDs, or
-    the MAME ROMs combined differently. Same game and version as in MAME.
-*/
+ * In MAME 0.287, but with a different set: other dumps, other CHDs, or
+ * the MAME ROMs combined differently. Same game and version as in MAME.
+ */
 
 GAME( 1986, lwings2,  lwings,   lwings,   lwings,   0, ROT90, "Capcom", "Legendary Wings (US set 2)", 0 )

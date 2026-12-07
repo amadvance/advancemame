@@ -1,12 +1,12 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/******************************************************************************
-    Atari 400/800
-
-    Video handler
-
-    Juergen Buchmueller, June 1998
-******************************************************************************/
+/*
+ * Atari 400/800
+ *
+ * Video handler
+ *
+ * Juergen Buchmueller, June 1998
+ */
 
 #include "driver.h"
 #include "includes/atari.h"
@@ -31,18 +31,17 @@ int atari_frame_counter;
 /* flag for displaying television artifacts in ANTIC mode F (15) */
 static int tv_artifacts = 0;
 
-/*************************************************************************
+/*
  * The priority tables tell which playfield, player or missile colors
  * have precedence about the others, depending on the contents of the
  * "prior" register. There are 64 possible priority selections.
  * The table is here to make it easier to build the 'illegal' priority
  * combinations that produce black or 'ILL' color.
- *************************************************************************/
+ */
 
-/*************************************************************************
+/*
  * calculate player/missile priorities (GTIA prior at $D00D)
  * prior   color priorities in descending order
- * ------------------------------------------------------------------
  * bit 0   PL0    PL1    PL2    PL3    PF0    PF1    PF2    PF3/P4 BK
  *         all players in front of all playfield colors
  * bit 1   PL0    PL1    PF0    PF1    PF2    PF3/P4 PL2    PL3    BK
@@ -56,7 +55,7 @@ static int tv_artifacts = 0;
  * bit 5   PL0+PL1 and PL2+PL3 bits xored
  *         00: playfield, 01: PL0/2, 10: PL1/3 11: black (EOR)
  * bit 7+6 CTIA mod (00) or GTIA mode 1 to 3 (01, 10, 11)
- *************************************************************************/
+ */
 
 /* player/missile #4 color is equal to playfield #3 */
 #define PM4 PF3
@@ -71,7 +70,7 @@ static int tv_artifacts = 0;
 #define M2 0x40
 #define M3 0x80
 
-/************************************************************************
+/*
  * Contents of the following table:
  *
  * PL0 -PL3  are the player/missile colors 0 to 3
@@ -93,10 +92,10 @@ static int tv_artifacts = 0;
  * color values for the EOR mode, which is derived from the *visible*
  * player/missile colors calculated for the first part (00-1F).
  * The priorities of combining priority bits (which games use!) are:
- ************************************************************************/
+ */
 static	UINT8	_pm_colors[32][8*2*8] = {
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 00
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 00 */
 		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,
 		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -106,7 +105,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 01
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 01 */
 		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,
 		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -116,7 +115,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 02
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 02 */
 		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2,   0,P2,   0,M3,   0,P3,   0,
 		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2,   0,P2,   0,M3,   0,P3,   0,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -126,7 +125,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 03
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 03 */
 		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,
 		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, ILL,P2, ILL,M3, ILL,P3, ILL,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -136,7 +135,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 04
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 04 */
 		M0,   0,P0,   0,M1,   0,P1,   0,M2,   0,P2,   0,M3,   0,P3,   0,
 		M0,   0,P0,   0,M1,   0,P1,   0,M2,   0,P2,   0,M3,   0,P3,   0,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -146,7 +145,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 05
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 05 */
 		M0, ILL,P0, ILL,M1, ILL,P1, ILL,M2, PL2,P2, PL2,M3, PL3,P3, PL3,
 		M0,   0,P0,   0,M1,   0,P1,   0,M2, ILL,P2, ILL,M3, ILL,P3, ILL,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -156,7 +155,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 06
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 06 */
 		M0,   0,P0, ILL,M1,   0,P1, ILL,M2,   0,P2,   0,M3,   0,P3,   0,
 		M0,   0,P0,   0,M1,   0,P1,   0,M2,   0,P2,   0,M3,   0,P3,   0,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -166,7 +165,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 07
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 07 */
 		M0, ILL,P0, ILL,M1, ILL,P1, ILL,M2, PL2,P2, PL2,M3, PL3,P3, PL3,
 		M0,   0,P0,   0,M1,   0,P1,   0,M2, ILL,P2, ILL,M3, ILL,P3, ILL,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -176,7 +175,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 08
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 08 */
 		M0,   0,P0,   0,M1,   0,P1,   0,M2,   0,P2,   0,M3,   0,P3,   0,
 		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -186,7 +185,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 09
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 09 */
 		M0, ILL,P0, ILL,M1, ILL,P1, ILL,M2, PL2,P2, PL2,M3, PL3,P3, PL3,
 		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -196,7 +195,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 0A
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 0A */
 		M0, ILL,P0, ILL,M1, ILL,P1, ILL,M2,   0,P2,   0,M3,   0,P3,   0,
 		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, ILL,P2, ILL,M3, ILL,P3, ILL,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -206,7 +205,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 0B
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 0B */
 		M0, ILL,P0, ILL,M1, ILL,P1, ILL,M2, PL2,P2, PL2,M3, PL3,P3, PL3,
 		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, ILL,P2, ILL,M3, ILL,P3, ILL,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -216,7 +215,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 0C
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 0C */
 		M0,   0,P0,   0,M1,   0,P1,   0,M2,   0,P2,   0,M3,   0,P3,   0,
 		M0,   0,P0,   0,M1,   0,P1,   0,M2, ILL,P2, ILL,M3, ILL,P3, ILL,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -226,7 +225,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 0D
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 0D */
 		M0,   0,P0,   0,M1,   0,P1,   0,M2, PL2,P2, PL2,M3, PL3,P3, PL3,
 		M0,   0,P0,   0,M1,   0,P1,   0,M2, ILL,P2, ILL,M3, ILL,P3, ILL,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -236,7 +235,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 0E
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 0E */
 		M0,   0,P0,   0,M1,   0,P1,   0,M2,   0,P2,   0,M3,   0,P3,   0,
 		M0,   0,P0,   0,M1,   0,P1,   0,M2, ILL,P2, ILL,M3, ILL,P3, ILL,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -246,7 +245,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  // 0F
+		M0, PL0,P0, PL0,M1, PL1,P1, PL1,M2, PL2,P2, PL2,M3, PL3,P3, PL3,  /* 0F */
 		M0,   0,P0,   0,M1,   0,P1,   0,M2, PL2,P2, PL2,M3, PL3,P3, PL3,
 		M0,   0,P0,   0,M1,   0,P1,   0,M2, ILL,P2, ILL,M3, ILL,P3, ILL,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -256,7 +255,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,P0,P011,M1,P111,P1,P111,M2,P211,P2,P211,M3,P311,P3,P311
 	},
 	{
-		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  // 10
+		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  /* 10 */
 		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -266,7 +265,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		P0,P011,P1,P111,P2,P211,P3,P311,M0,P411,M1,P411,M2,P411,M3,P411
 	},
 	{
-		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  // 11
+		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  /* 11 */
 		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -276,7 +275,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		P0,P011,P1,P111,P2,P211,P3,P311,M0,P411,M1,P411,M2,P411,M3,P411
 	},
 	{
-		P0, PL0,P1, PL1,M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2, PL2,P3, PL3,  // 12
+		P0, PL0,P1, PL1,M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2, PL2,P3, PL3,  /* 12 */
 		P0, PL0,P1, PL1,M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2,   0,P3,   0,
 		P0, PL0,P1, PL1,M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2,   0,P3,   0,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -286,7 +285,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		P0,P011,P1,P111,M0,P411,M1,P411,M2,P411,M3,P411,P2,P211,P3,P311
 	},
 	{
-		P0, PL0,P1, PL1,M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2, PL2,P3, PL3,  // 13
+		P0, PL0,P1, PL1,M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2, PL2,P3, PL3,  /* 13 */
 		P0, PL0,P1, PL1,M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2, PL2,P3, PL3,
 		P0, PL0,P1, PL1,M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2, ILL,P3, ILL,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -296,7 +295,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		P0,P011,P1,P111,M0,P411,M1,P411,M2,P411,M3,P411,P2,P211,P3,P311
 	},
 	{
-		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P0, PL0,P1, PL1,P2, PL2,P3, PL3,  // 14
+		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P0, PL0,P1, PL1,P2, PL2,P3, PL3,  /* 14 */
 		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P0,   0,P1,   0,P2,   0,P3,   0,
 		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P0,   0,P1,   0,P2,   0,P3,   0,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -306,7 +305,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P411,M1,P411,M2,P411,M3,P411,P0,P011,P1,P111,P2,P211,P3,P311
 	},
 	{
-		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2,P0, PL0,P1, PL1, PL2,P3, PL3,  // 15
+		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2,P0, PL0,P1, PL1, PL2,P3, PL3,  /* 15 */
 		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2,P0, ILL,P1, ILL, PL2,P3, PL3,
 		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2,P0,	 0,P1,	 0, ILL,P3, ILL,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0, 0,	 0, 0,	 0,   0, 0,   0,
@@ -316,7 +315,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,M1,P111,M2,P211,M3,P311,P2,P0,P011,P1,P111,P211,P3,P311
 	},
 	{
-		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P0, PL0,P1, PL1,P2, PL2,P3, PL3,  // 16
+		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P0, PL0,P1, PL1,P2, PL2,P3, PL3,  /* 16 */
 		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P0, ILL,P1, ILL,P2,   0,P3,   0,
 		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P0,   0,P1,   0,P2,   0,P3,   0,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -326,7 +325,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,M1,P111,M2,P211,M3,P311,P0,P011,P1,P111,P2,P211,P3,P311
 	},
 	{
-		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2,P0, PL0,P1, PL1, PL2,P3, PL3,  // 17
+		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2,P0, PL0,P1, PL1, PL2,P3, PL3,  /* 17 */
 		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2,P0, ILL,P1, ILL, PL2,P3, PL3,
 		M0, PM4,M1, PM4,M2, PM4,M3, PM4,P2,P0,	 0,P1,	 0, ILL,P3, ILL,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0, 0,	 0, 0,	 0,   0, 0,   0,
@@ -336,7 +335,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		M0,P011,M1,P111,M2,P211,M3,P311,P2,P0,P011,P1,P111,P211,P3,P311
 	},
 	{
-		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  // 18
+		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  /* 18 */
 		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -346,7 +345,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		P0,P011,P1,P111,P2,P211,P3,P311,M0,P411,M1,P411,M2,P411,M3,P411
 	},
 	{
-		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  // 19
+		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  /* 19 */
 		P0, ILL,P1, ILL,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -356,7 +355,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		P0,P011,P1,P111,P2,P211,P3,P311,M0,P011,M1,P111,M2,P211,M3,P311
 	},
 	{
-		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  // 1A
+		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  /* 1A */
 		P0, ILL,P1, ILL,P2,   0,P3,   0,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		P0, PL0,P1, PL1,P2, ILL,P3, ILL,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -366,7 +365,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		P0,P011,P1,P111,P2,P211,P3,P311,M0,P411,M1,P411,M2,P411,M3,P411
 	},
 	{
-		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  // 1B
+		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  /* 1B */
 		P0, ILL,P1, ILL,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		P0, PL0,P1, PL1,P2, ILL,P3, ILL,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -376,7 +375,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		P0,P011,P1,P111,P2,P211,P3,P311,M0,P411,M1,P411,M2,P411,M3,P411
 	},
 	{
-		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  // 1C
+		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  /* 1C */
 		P0,   0,P1,   0,P2,   0,P3,   0,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		P0,   0,P1,   0,P2, ILL,P3, ILL,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -386,7 +385,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		P0,P011,P1,P111,P2,P211,P3,P311,M0,P411,M1,P411,M2,P411,M3,P411
 	},
 	{
-		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  // 1D
+		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  /* 1D */
 		P0,   0,P1,   0,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		P0,   0,P1,   0,P2, ILL,P3, ILL,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -396,7 +395,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		P0,P011,P1,P111,P2,P211,P3,P311,M0,P411,M1,P411,M2,P411,M3,P411
 	},
 	{
-		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  // 1E
+		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  /* 1E */
 		P0,   0,P1,   0,P2,   0,P3,   0,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		P0,   0,P1,   0,P2, ILL,P3, ILL,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -406,7 +405,7 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 		P0,P011,P1,P111,P2,P211,P3,P311,M0,P411,M1,P411,M2,P411,M3,P411
 	},
 	{
-		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  // 1F
+		P0, PL0,P1, PL1,P2, PL2,P3, PL3,M0, PM4,M1, PM4,M2, PM4,M3, PM4,  /* 1F */
 		P0,   0,P1,   0,P2,   0,P3,   0,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		P0,   0,P1,   0,P2, ILL,P3, ILL,M0, PM4,M1, PM4,M2, PM4,M3, PM4,
 		 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0, 0,   0,
@@ -417,10 +416,10 @@ static	UINT8	_pm_colors[32][8*2*8] = {
 	}
 };
 
-/************************************************************************
+/**
  * prio_init
  * Initialize player/missile priority lookup tables
- ************************************************************************/
+ */
 static void prio_init(void)
 {
 	int i, j, pm, p, c;
@@ -455,10 +454,10 @@ static void prio_init(void)
 	}
 }
 
-/************************************************************************
+/**
  * cclk_init
  * Initialize "color clock" lookup tables
- ************************************************************************/
+ */
 static void cclk_init(void)
 {
 	static UINT8 _pf_21[4] =   {T00,T01,T10,T11};
@@ -471,14 +470,14 @@ static void cclk_init(void)
 	/* setup color translation for the ANTIC modes */
     for( i = 0; i < 256; i++ )
     {
-        /****** text mode (2,3) **********/
+        /* text mode (2,3) */
 		dst = (UINT8 *)&antic.pf_21[0x000+i];
 		*dst++ = _pf_21[(i>>6)&3];
 		*dst++ = _pf_21[(i>>4)&3];
 		*dst++ = _pf_21[(i>>2)&3];
 		*dst++ = _pf_21[(i>>0)&3];
 
-        /****** 4 color text (4,5) with pf2, D, E **********/
+        /* 4 color text (4,5) with pf2, D, E */
 		dst = (UINT8 *)&antic.pf_x10b[0x000+i];
 		*dst++ = _pf_210b[(i>>6)&3];
 		*dst++ = _pf_210b[(i>>4)&3];
@@ -490,7 +489,7 @@ static void cclk_init(void)
 		*dst++ = _pf_310b[(i>>2)&3];
 		*dst++ = _pf_310b[(i>>0)&3];
 
-        /****** pf0 color text (6,7), 9, B, C **********/
+        /* pf0 color text (6,7), 9, B, C */
 		dst = (UINT8 *)&antic.pf_3210b2[0x000+i*2];
 		*dst++ = (i&0x80)?PF0:PBK;
 		*dst++ = (i&0x40)?PF0:PBK;
@@ -501,7 +500,7 @@ static void cclk_init(void)
 		*dst++ = (i&0x02)?PF0:PBK;
 		*dst++ = (i&0x01)?PF0:PBK;
 
-        /****** pf1 color text (6,7), 9, B, C **********/
+        /* pf1 color text (6,7), 9, B, C */
 		dst = (UINT8 *)&antic.pf_3210b2[0x200+i*2];
 		*dst++ = (i&0x80)?PF1:PBK;
 		*dst++ = (i&0x40)?PF1:PBK;
@@ -512,7 +511,7 @@ static void cclk_init(void)
 		*dst++ = (i&0x02)?PF1:PBK;
 		*dst++ = (i&0x01)?PF1:PBK;
 
-        /****** pf2 color text (6,7), 9, B, C **********/
+        /* pf2 color text (6,7), 9, B, C */
 		dst = (UINT8 *)&antic.pf_3210b2[0x400+i*2];
 		*dst++ = (i&0x80)?PF2:PBK;
 		*dst++ = (i&0x40)?PF2:PBK;
@@ -523,7 +522,7 @@ static void cclk_init(void)
 		*dst++ = (i&0x02)?PF2:PBK;
 		*dst++ = (i&0x01)?PF2:PBK;
 
-        /****** pf3 color text (6,7), 9, B, C **********/
+        /* pf3 color text (6,7), 9, B, C */
 		dst = (UINT8 *)&antic.pf_3210b2[0x600+i*2];
 		*dst++ = (i&0x80)?PF3:PBK;
 		*dst++ = (i&0x40)?PF3:PBK;
@@ -534,7 +533,7 @@ static void cclk_init(void)
 		*dst++ = (i&0x02)?PF3:PBK;
 		*dst++ = (i&0x01)?PF3:PBK;
 
-        /****** 4 color graphics 4 cclks (8) **********/
+        /* 4 color graphics 4 cclks (8) */
 		dst = (UINT8 *)&antic.pf_210b4[i*4];
 		*dst++ = _pf_210b[(i>>6)&3];
 		*dst++ = _pf_210b[(i>>6)&3];
@@ -553,7 +552,7 @@ static void cclk_init(void)
 		*dst++ = _pf_210b[(i>>0)&3];
 		*dst++ = _pf_210b[(i>>0)&3];
 
-        /****** 4 color graphics 2 cclks (A) **********/
+        /* 4 color graphics 2 cclks (A) */
 		dst = (UINT8 *)&antic.pf_210b2[i*2];
 		*dst++ = _pf_210b[(i>>6)&3];
 		*dst++ = _pf_210b[(i>>6)&3];
@@ -564,28 +563,28 @@ static void cclk_init(void)
 		*dst++ = _pf_210b[(i>>0)&3];
 		*dst++ = _pf_210b[(i>>0)&3];
 
-        /****** high resolution graphics (F) **********/
+        /* high resolution graphics (F) */
 		dst = (UINT8 *)&antic.pf_1b[i];
 		*dst++ = _pf_1b[(i>>6)&3];
 		*dst++ = _pf_1b[(i>>4)&3];
 		*dst++ = _pf_1b[(i>>2)&3];
 		*dst++ = _pf_1b[(i>>0)&3];
 
-        /****** gtia mode 1 **********/
+        /* gtia mode 1 */
 		dst = (UINT8 *)&antic.pf_gtia1[i];
 		*dst++ = GT1+((i>>4)&15);
 		*dst++ = GT1+((i>>4)&15);
 		*dst++ = GT1+(i&15);
 		*dst++ = GT1+(i&15);
 
-        /****** gtia mode 2 **********/
+        /* gtia mode 2 */
 		dst = (UINT8 *)&antic.pf_gtia2[i];
 		*dst++ = GT2+((i>>4)&15);
 		*dst++ = GT2+((i>>4)&15);
 		*dst++ = GT2+(i&15);
 		*dst++ = GT2+(i&15);
 
-        /****** gtia mode 3 **********/
+        /* gtia mode 3 */
 		dst = (UINT8 *)&antic.pf_gtia3[i];
 		*dst++ = GT3+((i>>4)&15);
 		*dst++ = GT3+((i>>4)&15);
@@ -713,10 +712,10 @@ static void cclk_init(void)
     }
 }
 
-/************************************************************************
+/**
  * atari_vh_start
  * Initialize the ATARI800 video emulation
- ************************************************************************/
+ */
 VIDEO_START( atari )
 {
 	int i;
@@ -775,11 +774,11 @@ VIDEO_START( atari )
     return video_start_generic_bitmapped();
 }
 
-/************************************************************************
+/**
  * atari_vh_screenrefresh
  * Refresh screen bitmap.
  * Note: Actual drawing is done scanline wise during atari_interrupt
- ************************************************************************/
+ */
 VIDEO_UPDATE( atari )
 {
 #ifdef MESS
@@ -1012,8 +1011,10 @@ static void antic_linerefresh(void)
 	}
 	else
 	{
-		/* if hscroll is enabled, more data are fetched by ANTIC, but it still renders playfield
-           of width defined by pfwidth. */
+		/*
+		 * if hscroll is enabled, more data are fetched by ANTIC, but it still renders playfield
+		 * of width defined by pfwidth.
+		 */
 		switch( antic.pfwidth )
 		{
 			case 0:
@@ -1094,7 +1095,7 @@ static void antic_issue_dli(int param)
 
 
 static  renderer_function renderer[2][19][5] = {
-	/*   no playfield    narrow          normal          wide         */
+	/* no playfield    narrow          normal          wide */
 	{
 		{antic_mode_0_xx,antic_mode_0_xx,antic_mode_0_xx,antic_mode_0_xx},
 		{antic_mode_0_xx,antic_mode_0_xx,antic_mode_0_xx,antic_mode_0_xx},
@@ -1116,8 +1117,8 @@ static  renderer_function renderer[2][19][5] = {
 		{antic_mode_0_xx, gtia_mode_2_32, gtia_mode_2_40, gtia_mode_2_48},
 		{antic_mode_0_xx, gtia_mode_3_32, gtia_mode_3_40, gtia_mode_3_48},
 	},
-	/*   with hscrol enabled playfield width is +32 color clocks      */
-	/*   no playfield    narrow->normal  normal->wide    wide->wide   */
+	/* with hscrol enabled playfield width is +32 color clocks */
+	/* no playfield    narrow->normal  normal->wide    wide->wide */
 	{
 		{antic_mode_0_xx,antic_mode_0_xx,antic_mode_0_xx,antic_mode_0_xx},
 		{antic_mode_0_xx,antic_mode_0_xx,antic_mode_0_xx,antic_mode_0_xx},
@@ -1141,11 +1142,6 @@ static  renderer_function renderer[2][19][5] = {
 	}
 };
 
-/*****************************************************************************
- *
- *  Antic Line Done
- *
- *****************************************************************************/
 static void antic_line_done(int param)
 {
 	LOG(("           @cycle #%3d antic_line_done\n", cycle()));
@@ -1165,15 +1161,13 @@ static void antic_line_done(int param)
     antic_linerefresh();
 }
 
-/*****************************************************************************
- *
- *  Antic Steal Cycles
- *  This is called once per scanline by a interrupt issued in the
- *  atari_scanline_render function. Set a new timer for the HSYNC
- *  position and release the CPU; but hold it again immediately until
- *  TRIGGER_HSYNC if WSYNC (D01A) was accessed
- *
- *****************************************************************************/
+/**
+ * Antic Steal Cycles
+ * This is called once per scanline by a interrupt issued in the
+ * atari_scanline_render function. Set a new timer for the HSYNC
+ * position and release the CPU; but hold it again immediately until
+ * TRIGGER_HSYNC if WSYNC (D01A) was accessed
+ */
 static void antic_steal_cycles(int param)
 {
 	LOG(("           @cycle #%3d steal %d cycles\n", cycle(), antic.steal_cycles));
@@ -1183,14 +1177,12 @@ static void antic_steal_cycles(int param)
 }
 
 
-/*****************************************************************************
- *
- *  Antic Scan Line Render
- *  Render the scanline to the scrbitmap buffer.
- *  Also transport player/missile data to the grafp and grafm registers
- *  of the GTIA if enabled (DMA_PLAYER or DMA_MISSILE)
- *
- *****************************************************************************/
+/**
+ * Antic Scan Line Render
+ * Render the scanline to the scrbitmap buffer.
+ * Also transport player/missile data to the grafp and grafm registers
+ * of the GTIA if enabled (DMA_PLAYER or DMA_MISSILE)
+ */
 static void antic_scanline_render(int param)
 {
 	VIDEO *video = antic.video[antic.scanline];
@@ -1253,12 +1245,12 @@ static void antic_scanline_render(int param)
 
 INLINE void LMS(int new_cmd)
 {
-    /**************************************************************
+    /*
      * If the LMS bit (load memory scan) of the current display
      * list command is set, load the video source address from the
      * following two bytes and split it up into video page/offset.
      * Steal two more cycles from the CPU for fetching the address.
-     **************************************************************/
+     */
     if( new_cmd & ANTIC_LMS )
     {
 		int addr = RDANTIC();
@@ -1273,16 +1265,14 @@ INLINE void LMS(int new_cmd)
     }
 }
 
-/*****************************************************************************
- *
- *  Antic Scan Line DMA
- *  This is called once per scanline from Atari Interrupt
- *  If the ANTIC DMA is active (DMA_ANTIC) and the scanline not inside
- *  the VBL range (VBL_START - TOTAL_LINES or 0 - VBL_END)
- *  check if all mode lines of the previous ANTIC command were done and
- *  if so, read a new command and set up the renderer function
- *
- *****************************************************************************/
+/**
+ * Antic Scan Line DMA
+ * This is called once per scanline from Atari Interrupt
+ * If the ANTIC DMA is active (DMA_ANTIC) and the scanline not inside
+ * the VBL range (VBL_START - TOTAL_LINES or 0 - VBL_END)
+ * check if all mode lines of the previous ANTIC command were done and
+ * if so, read a new command and set up the renderer function
+ */
 static void antic_scanline_dma(int param)
 {
 	LOG(("           @cycle #%3d DMA fetch\n", cycle()));
@@ -1493,15 +1483,12 @@ static void antic_scanline_dma(int param)
 	after(CYCLES_HSTART, antic_scanline_render, "antic_scanline_render");
 }
 
-/*****************************************************************************
- *
- *  Generic Atari Interrupt Dispatcher
- *  This is called once per scanline and handles:
- *  vertical blank interrupt
- *  ANTIC DMA to possibly access the next display list command
- *
- *****************************************************************************/
-
+/**
+ * Generic Atari Interrupt Dispatcher
+ * This is called once per scanline and handles:
+ * vertical blank interrupt
+ * ANTIC DMA to possibly access the next display list command
+ */
 static void generic_atari_interrupt(void (*handle_keyboard)(void), int button_count)
 {
 	int button_port, i;

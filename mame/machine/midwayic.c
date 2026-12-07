@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Emulation of various Midway ICs
-
-***************************************************************************/
+/*
+ * Emulation of various Midway ICs
+ */
 
 #include "driver.h"
 #include "debugger.h"
@@ -22,22 +20,10 @@
 #define LOG_FIFO			(0)
 
 
-/*************************************
- *
- *  Constants
- *
- *************************************/
-
 #define PIC_NVRAM_SIZE		0x100
 #define FIFO_SIZE			512
 
 
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 struct serial_state
 {
@@ -92,24 +78,12 @@ struct ioasic_state
 
 
 
-/*************************************
- *
- *  Local variables
- *
- *************************************/
-
 static struct serial_state serial;
 static struct pic_state pic;
 static struct ioasic_state ioasic;
 
 
 
-
-/*************************************
- *
- *  Serial number encoding
- *
- *************************************/
 
 static void generate_serial_data(int upper)
 {
@@ -167,13 +141,10 @@ static void generate_serial_data(int upper)
 
 
 
-/*************************************
- *
- *  Original serial number PIC
- *  interface
- *
- *************************************/
-
+/**
+ * Original serial number PIC
+ * interface
+ */
 void midway_serial_pic_init(int upper)
 {
 	generate_serial_data(upper);
@@ -226,15 +197,12 @@ void midway_serial_pic_w(UINT8 data)
 
 
 
-/*************************************
- *
- *  Second generation serial number
- *  PIC interface; this version also
- *  contained some NVRAM and a real
- *  time clock
- *
- *************************************/
-
+/**
+ * Second generation serial number
+ * PIC interface; this version also
+ * contained some NVRAM and a real
+ * time clock
+ */
 INLINE UINT8 make_bcd(UINT8 data)
 {
 	return ((data / 10) << 4) | (data % 10);
@@ -507,13 +475,11 @@ NVRAM_HANDLER( midway_serial_pic2 )
 
 
 
-/*************************************
- *
- *  The I/O ASIC was first introduced
- *  in War Gods, then later used on
- *  the Seattle hardware
- *
- *************************************/
+/*
+ * The I/O ASIC was first introduced
+ * in War Gods, then later used on
+ * the Seattle hardware
+ */
 
 enum
 {
@@ -681,12 +647,6 @@ static void ioasic_output_full(int state)
 
 
 
-/*************************************
- *
- *  ASIC sound FIFO; used by CarnEvil
- *
- *************************************/
-
 static UINT16 ioasic_fifo_r(void)
 {
 	UINT16 result = 0;
@@ -798,12 +758,6 @@ void midway_ioasic_fifo_full_w(UINT16 data)
 }
 
 
-
-/*************************************
- *
- *  I/O ASIC master read/write
- *
- *************************************/
 
 READ32_HANDLER( midway_ioasic_packed_r )
 {
@@ -1019,14 +973,11 @@ WRITE32_HANDLER( midway_ioasic_w )
 
 
 
-/*************************************
- *
- *  The IDE ASIC was used on War Gods
- *  and Killer Instinct to map the IDE
- *  registers
- *
- *************************************/
-
+/**
+ * The IDE ASIC was used on War Gods
+ * and Killer Instinct to map the IDE
+ * registers
+ */
 READ32_HANDLER( midway_ide_asic_r )
 {
 	/* convert to standard IDE offsets */

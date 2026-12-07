@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Roberto Zandona'
 /*
-    18 Holes Pro Golf (c) 1981 Data East
-    Based on early work by Pierpaolo Prazzoli and David Haywood.
-*/
+ * 18 Holes Pro Golf (c) 1981 Data East
+ * Based on early work by Pierpaolo Prazzoli and David Haywood.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"

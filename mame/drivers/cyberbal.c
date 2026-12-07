@@ -1,24 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Cyberball hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Cyberball (1988) [3 sets]
-        * Cyberball 2072, 2-players (1989) [4 sets]
-        * Tournament Cyberball 2072 (1989) [2 sets]
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari Cyberball hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Cyberball (1988) [3 sets]
+ *     * Cyberball 2072, 2-players (1989) [4 sets]
+ *     * Tournament Cyberball 2072 (1989) [2 sets]
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -28,12 +24,6 @@
 #include "sound/2151intf.h"
 
 
-
-/*************************************
- *
- *  Initialization
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -110,12 +100,9 @@ static MACHINE_RESET( cyberb2p )
 
 
 
-/*************************************
- *
- *  I/O read dispatch.
- *
- *************************************/
-
+/**
+ * I/O read dispatch.
+ */
 static READ16_HANDLER( special_port0_r )
 {
 	int temp = readinputport(0);
@@ -141,24 +128,15 @@ static READ16_HANDLER( sound_state_r )
 
 
 
-/*************************************
- *
- *  Extra I/O handlers.
- *
- *************************************/
-
+/**
+ * Extra I/O handlers.
+ */
 static WRITE16_HANDLER( p2_reset_w )
 {
 	cpunum_set_input_line(2, INPUT_LINE_RESET, CLEAR_LINE);
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
@@ -187,12 +165,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Extra CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( extra_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
 	AM_RANGE(0xfc0000, 0xfdffff) AM_WRITE(atarigen_video_int_ack_w)
@@ -214,12 +186,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
-
 ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_RAM
 	AM_RANGE(0x2000, 0x2000) AM_READWRITE(YM2151_status_port_0_r, YM2151_register_port_0_w)
@@ -238,12 +204,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  68000 Sound CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( sound_68k_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
 	AM_RANGE(0xff8000, 0xff87ff) AM_READ(cyberbal_sound_68k_r)
@@ -254,12 +214,6 @@ static ADDRESS_MAP_START( sound_68k_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  2-player main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( cyberb2p_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
@@ -282,12 +236,6 @@ static ADDRESS_MAP_START( cyberb2p_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( cyberbal )
 	PORT_START      /* fe0000 */
@@ -375,12 +323,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout pfanlayout =
 {
 	16,8,
@@ -433,24 +375,12 @@ static const gfx_decode gfxdecodeinfo_interleaved[] =
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct YM2151interface ym2151_interface =
 {
 	atarigen_ym2151_irq_gen
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( cyberbal )
 
@@ -537,12 +467,6 @@ static MACHINE_DRIVER_START( cyberb2p )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( cyberbal )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 4*64k for 68000 code */
@@ -984,12 +908,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Machine initialization
- *
- *************************************/
-
 static const UINT16 default_eeprom[] =
 {
 	0x0001,0x01FF,0x0F00,0x011A,0x014A,0x0100,0x01A1,0x0200,
@@ -1025,12 +943,6 @@ static DRIVER_INIT( cyberb2p )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1988, cyberbal, 0,        cyberbal, cyberbal, cyberbal, ROT0, "Atari Games", "Cyberball (rev 4)", 0 )
 GAME( 1988, cyberba2, cyberbal, cyberbal, cyberbal, cyberbal, ROT0, "Atari Games", "Cyberball (rev 2)", 0 )

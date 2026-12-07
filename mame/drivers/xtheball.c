@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    X the Ball
-
-    driver by Aaron Giles
-
-**************************************************************************/
+/*
+ * X the Ball
+ *
+ * driver by Aaron Giles
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -16,23 +14,11 @@
 
 
 
-/*************************************
- *
- *  Global variables
- *
- *************************************/
-
 static UINT16 *vram_bg, *vram_fg;
 static int display_start;
 static UINT8 bitvals[32];
 
 
-
-/*************************************
- *
- *  Machine init
- *
- *************************************/
 
 static MACHINE_RESET( xtheball )
 {
@@ -41,12 +27,6 @@ static MACHINE_RESET( xtheball )
 }
 
 
-
-/*************************************
- *
- *  Video update
- *
- *************************************/
 
 static VIDEO_UPDATE( xtheball )
 {
@@ -96,12 +76,6 @@ static VIDEO_UPDATE( xtheball )
 
 
 
-/*************************************
- *
- *  Callback for display address change
- *
- *************************************/
-
 static void xtheball_display_addr_changed(UINT32 offs, int rowbytes, int scanline)
 {
 	logerror("display_start = %X\n", offs);
@@ -110,12 +84,6 @@ static void xtheball_display_addr_changed(UINT32 offs, int rowbytes, int scanlin
 }
 
 
-
-/*************************************
- *
- *  Shift register transfers
- *
- *************************************/
 
 static void xtheball_to_shiftreg(UINT32 address, UINT16 *shiftreg)
 {
@@ -140,12 +108,6 @@ static void xtheball_from_shiftreg(UINT32 address, UINT16 *shiftreg)
 
 
 
-/*************************************
- *
- *  Sound data access
- *
- *************************************/
-
 static WRITE16_HANDLER( dac_w )
 {
 	if (ACCESSING_MSB)
@@ -153,12 +115,6 @@ static WRITE16_HANDLER( dac_w )
 }
 
 
-
-/*************************************
- *
- *  Output ports
- *
- *************************************/
 
 static WRITE16_HANDLER( bit_controls_w )
 {
@@ -185,52 +141,46 @@ static WRITE16_HANDLER( bit_controls_w )
 		}
 		bitvals[offset] = data & 1;
 	}
-//  ui_popup("%d%d%d%d-%d%d%d%d--%d%d%d%d-%d%d%d%d",
 /*
-        bitvals[0],
-        bitvals[1],
-        bitvals[2],
-        bitvals[3],
-        bitvals[4],     // meter
-        bitvals[5],
-        bitvals[6],     // tickets
-        bitvals[7],     // tickets
-        bitvals[8],     // start lamp
-        bitvals[9],     // lamp
-        bitvals[10],    // lamp
-        bitvals[11],    // lamp
-        bitvals[12],    // lamp
-        bitvals[13],    // lamp
-        bitvals[14],    // lamp
-        bitvals[15]     // lamp
-*/
-/*      bitvals[16],
-        bitvals[17],
-        bitvals[18],
-        bitvals[19],    // video foreground control
-        bitvals[20],
-        bitvals[21],
-        bitvals[22],
-        bitvals[23],
-        bitvals[24],
-        bitvals[25],
-        bitvals[26],
-        bitvals[27],
-        bitvals[28],
-        bitvals[29],
-        bitvals[30],
-        bitvals[31]
-*/
-//  );
+ * bitvals[0],
+ * bitvals[1],
+ * bitvals[2],
+ * bitvals[3],
+ * bitvals[4],     // meter
+ * bitvals[5],
+ * bitvals[6],     // tickets
+ * bitvals[7],     // tickets
+ * bitvals[8],     // start lamp
+ * bitvals[9],     // lamp
+ * bitvals[10],    // lamp
+ * bitvals[11],    // lamp
+ * bitvals[12],    // lamp
+ * bitvals[13],    // lamp
+ * bitvals[14],    // lamp
+ * bitvals[15]     // lamp
+ */
+/*
+ * bitvals[16],
+ * bitvals[17],
+ * bitvals[18],
+ * bitvals[19],    // video foreground control
+ * bitvals[20],
+ * bitvals[21],
+ * bitvals[22],
+ * bitvals[23],
+ * bitvals[24],
+ * bitvals[25],
+ * bitvals[26],
+ * bitvals[27],
+ * bitvals[28],
+ * bitvals[29],
+ * bitvals[30],
+ * bitvals[31]
+ */
+/* ); */
 }
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 static READ16_HANDLER( port0_r )
 {
@@ -255,12 +205,6 @@ static READ16_HANDLER( analogy_watchdog_r )
 
 
 
-/*************************************
- *
- *  Main CPU memory map
- *
- *************************************/
-
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x00000000, 0x0001ffff) AM_RAM AM_BASE(&generic_nvram16) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0x01000000, 0x010fffff) AM_RAM AM_BASE(&vram_bg)
@@ -283,12 +227,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( xtheball )
 	PORT_START
@@ -318,10 +256,11 @@ INPUT_PORTS_START( xtheball )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ))
 	PORT_DIPSETTING(      0x8000, DEF_STR( On ))
 
-	/* service mode is funky:
-        hit F2 to enter bookkeeping mode; hit service1 (9) to exit
-        hold service 1 (9) and hit F2 to enter test mode; hit service2 (0) to exit
-    */
+	/*
+	 * service mode is funky:
+	 *  hit F2 to enter bookkeeping mode; hit service1 (9) to exit
+	 *  hold service 1 (9) and hit F2 to enter test mode; hit service2 (0) to exit
+	 */
 	PORT_START
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(5)
 	PORT_BIT( 0xfffe, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -355,12 +294,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  34010 configuration
- *
- *************************************/
-
 static struct tms34010_config tms_config =
 {
 	0,								/* halt on reset */
@@ -372,12 +305,6 @@ static struct tms34010_config tms_config =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( xtheball )
 
@@ -408,12 +335,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( xtheball )
 	ROM_REGION16_LE( 0x10000, REGION_USER1, 0 )	/* 34010 code */
 	ROM_LOAD16_BYTE( "aces18-lo.ic13",  0x000000, 0x8000, CRC(c0e80004) SHA1(d79c2e7301857148674fffad349c7a2a98fa1ee2) )
@@ -429,11 +350,5 @@ ROM_START( xtheball )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1991, xtheball, 0, xtheball, xtheball, 0,  ROT0, "Rare", "X the Ball", 0 )

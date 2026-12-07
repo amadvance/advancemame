@@ -1,22 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Taito Field Goal driver
-
-    set #1 / orig Taito PCB / sticker "AFN00004" / Field Goal
-    set #2 / orig Taito PCB / sticker "MFN00001" / Field Goal (different)
-
-Differences between these sets include
-
-    - ball speed
-    - paddle color and position
-    - scoring of bonus points
-    - when bonus score reaches 1000...
-        set #1: paddle gets sticky
-        set #2: paddle reflects the ball vertically upward
-
-***************************************************************************/
+/*
+ * Taito Field Goal driver
+ *
+ *     set #1 / orig Taito PCB / sticker "AFN00004" / Field Goal
+ *     set #2 / orig Taito PCB / sticker "MFN00001" / Field Goal (different)
+ *
+ * Differences between these sets include
+ *
+ *     - ball speed
+ *     - paddle color and position
+ *     - scoring of bonus points
+ *     - when bonus score reaches 1000...
+ *         set #1: paddle gets sticky
+ *         set #2: paddle reflects the ball vertically upward
+ */
 
 #include "driver.h"
 

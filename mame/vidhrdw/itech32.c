@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Incredible Technologies/Strata system
-    (32-bit blitter variant)
-
-***************************************************************************/
+/*
+ * Incredible Technologies/Strata system
+ * (32-bit blitter variant)
+ */
 
 #include "driver.h"
 #include "profiler.h"
@@ -13,21 +11,9 @@
 #include "itech32.h"
 
 
-/*************************************
- *
- *  Debugging
- *
- *************************************/
-
 #define BLIT_LOGGING			0
 
 
-
-/*************************************
- *
- *  Blitter constants
- *
- *************************************/
 
 #define VIDEO_UNKNOWN00			itech32_video[0x00/2] 	/* $0087 at startup */
 #define VIDEO_STATUS			itech32_video[0x00/2]
@@ -122,12 +108,6 @@
 
 
 
-/*************************************
- *
- *  Global variables
- *
- *************************************/
-
 UINT16 *itech32_video;
 UINT32 *drivedge_zbuf_control;
 UINT8 itech32_planes;
@@ -159,12 +139,6 @@ static void scanline_interrupt(int param);
 
 
 
-/*************************************
- *
- *  Macros and inlines
- *
- *************************************/
-
 #define ADJUSTED_HEIGHT(x) ((((x) >> 1) & 0x100) | ((x) & 0xff))
 
 INLINE offs_t compute_safe_address(int x, int y)
@@ -194,12 +168,6 @@ INLINE void enable_clipping(void)
 }
 
 
-
-/*************************************
- *
- *  Video start
- *
- *************************************/
 
 VIDEO_START( itech32 )
 {
@@ -242,12 +210,6 @@ VIDEO_START( itech32 )
 }
 
 
-
-/*************************************
- *
- *  Latches
- *
- *************************************/
 
 WRITE16_HANDLER( timekill_colora_w )
 {
@@ -336,12 +298,6 @@ WRITE32_HANDLER( itech020_plane_w )
 
 
 
-/*************************************
- *
- *  Palette I/O
- *
- *************************************/
-
 WRITE16_HANDLER( timekill_paletteram_w )
 {
 	int r, g, b;
@@ -402,12 +358,6 @@ WRITE32_HANDLER( itech020_paletteram_w )
 
 
 
-/*************************************
- *
- *  Debugging
- *
- *************************************/
-
 static void logblit(const char *tag)
 {
 	if (!code_pressed(KEYCODE_L))
@@ -459,12 +409,6 @@ static void logblit(const char *tag)
 
 
 
-/*************************************
- *
- *  Video interrupts
- *
- *************************************/
-
 static void update_interrupts(int fast)
 {
 	int scanline_state = 0, blitter_state = 0;
@@ -492,12 +436,6 @@ static void scanline_interrupt(int param)
 }
 
 
-
-/*************************************
- *
- *  Uncompressed blitter functions
- *
- *************************************/
 
 static void draw_raw(UINT16 *base, UINT16 color)
 {
@@ -849,12 +787,6 @@ static void draw_raw_drivedge(UINT16 *base, UINT16 *zbase, UINT16 color)
 
 
 
-/*************************************
- *
- *  Compressed blitter macros
- *
- *************************************/
-
 #define GET_NEXT_RUN(xleft, count, innercount, src)	\
 do {												\
 	/* load next RLE chunk if needed */				\
@@ -886,12 +818,6 @@ do {												\
 } while (0)
 
 
-
-/*************************************
- *
- *  Fast compressed blitter functions
- *
- *************************************/
 
 INLINE void draw_rle_fast(UINT16 *base, UINT16 color)
 {
@@ -1048,12 +974,6 @@ INLINE void draw_rle_fast_xflip(UINT16 *base, UINT16 color)
 
 
 
-/*************************************
- *
- *  Slow compressed blitter functions
- *
- *************************************/
-
 INLINE void draw_rle_slow(UINT16 *base, UINT16 color)
 {
 	UINT8 *src = &grom_base[(grom_bank | ((VIDEO_TRANSFER_ADDRHI & 0xff) << 16) | VIDEO_TRANSFER_ADDRLO) % grom_size];
@@ -1155,12 +1075,6 @@ static void draw_rle(UINT16 *base, UINT16 color)
 
 
 
-/*************************************
- *
- *  Shift register manipulation
- *
- *************************************/
-
 static void shiftreg_clear(UINT16 *base, UINT16 *zbase)
 {
 	int ydir = (VIDEO_TRANSFER_FLAGS & XFERFLAG_YFLIP) ? -1 : 1;
@@ -1191,12 +1105,6 @@ static void shiftreg_clear(UINT16 *base, UINT16 *zbase)
 }
 
 
-
-/*************************************
- *
- *  Video commands
- *
- *************************************/
 
 static void handle_video_command(void)
 {
@@ -1278,12 +1186,6 @@ static void handle_video_command(void)
 }
 
 
-
-/*************************************
- *
- *  Video I/O
- *
- *************************************/
 
 WRITE16_HANDLER( itech32_video_w )
 {
@@ -1369,12 +1271,6 @@ READ16_HANDLER( itech32_video_r )
 
 
 
-/*************************************
- *
- *  Alternate video I/O
- *
- *************************************/
-
 WRITE16_HANDLER( bloodstm_video_w )
 {
 	itech32_video_w(offset / 2, data, mem_mask);
@@ -1410,12 +1306,6 @@ READ32_HANDLER( itech020_video_r )
 }
 
 
-
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
 
 VIDEO_UPDATE( itech32 )
 {

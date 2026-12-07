@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-  Crude Buster (World version FX)       (c) 1990 Data East Corporation
-  Crude Buster (World version FU)       (c) 1990 Data East Corporation
-  Crude Buster (Japanese version)       (c) 1990 Data East Corporation
-  Two Crude (USA version)               (c) 1990 Data East USA
-
-  The 'FX' board is filled with 'FU' roms except for the 4 program roms,
-  both boards have 'export' stickers which usually indicates a World version.
-  Maybe one is a UK or European version.
-
-  Emulation by Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ * Crude Buster (World version FX)       (c) 1990 Data East Corporation
+ * Crude Buster (World version FU)       (c) 1990 Data East Corporation
+ * Crude Buster (Japanese version)       (c) 1990 Data East Corporation
+ * Two Crude (USA version)               (c) 1990 Data East USA
+ *
+ * The 'FX' board is filled with 'FU' roms except for the 4 program roms,
+ * both boards have 'export' stickers which usually indicates a World version.
+ * Maybe one is a UK or European version.
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "cpu/h6280/h6280.h"
@@ -33,8 +31,6 @@ extern void twocrude_pri_w(int pri);
 WRITE16_HANDLER( twocrude_update_sprites_w );
 static UINT16 prot;
 
-/******************************************************************************/
-
 static WRITE16_HANDLER( twocrude_control_w )
 {
 	switch (offset<<1) {
@@ -50,23 +46,24 @@ static WRITE16_HANDLER( twocrude_control_w )
 		cpunum_set_input_line(1,0,HOLD_LINE);
     	return;
 
-	case 4: /* Protection, maybe this is a PAL on the board?
-
-            80046 is level number
-            stop at stage and enter.
-            see also 8216..
-
-                9a 00 = pf4 over pf3 (normal) (level 0)
-                9a f1 =  (level 1 - water), pf3 over ALL sprites + pf4
-                9a 80 = pf3 over pf4 (Level 2 - copter)
-                9a 40 = pf3 over ALL sprites + pf4 (snow) level 3
-                9a c0 = doesn't matter?
-                9a ff = pf 3 over pf4
-
-            I can't find a priority register, I assume it's tied to the
-            protection?!
-
-        */
+	case 4:
+	/*
+	 * Protection, maybe this is a PAL on the board?
+	 *
+	 * 80046 is level number
+	 * stop at stage and enter.
+	 * see also 8216..
+	 *
+	 *     9a 00 = pf4 over pf3 (normal) (level 0)
+	 *     9a f1 =  (level 1 - water), pf3 over ALL sprites + pf4
+	 *     9a 80 = pf3 over pf4 (Level 2 - copter)
+	 *     9a 40 = pf3 over ALL sprites + pf4 (snow) level 3
+	 *     9a c0 = doesn't matter?
+	 *     9a ff = pf 3 over pf4
+	 *
+	 * I can't find a priority register, I assume it's tied to the
+	 * protection?!
+	 */
 		if ((data&0xffff)==0x9a00) prot=0;
 		if ((data&0xffff)==0xaa) prot=0x74;
 		if ((data&0xffff)==0x0200) prot=0x63<<8;
@@ -105,8 +102,6 @@ READ16_HANDLER( twocrude_control_r )
 
 	return ~0;
 }
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( twocrude_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
@@ -153,8 +148,6 @@ static ADDRESS_MAP_START( twocrude_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0bc000, 0x0bc00f) AM_WRITE(twocrude_control_w)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static WRITE8_HANDLER( YM2151_w )
 {
 	switch (offset) {
@@ -199,8 +192,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1fec00, 0x1fec01) AM_WRITE(H6280_timer_w)
 	AM_RANGE(0x1ff400, 0x1ff403) AM_WRITE(H6280_irq_status_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( twocrude )
 	PORT_START	/* Player 1 controls */
@@ -284,8 +275,6 @@ INPUT_PORTS_START( twocrude )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -331,8 +320,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX3, 0, &spritelayout, 0x100, 80 },	/* Sprites 16x16 */
 	{ -1 } /* end of array */
 };
-
-/******************************************************************************/
 
 static void sound_irq(int state)
 {
@@ -386,8 +373,6 @@ static MACHINE_DRIVER_START( twocrude )
 	MDRV_SOUND_CONFIG(okim6295_interface_region_2)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.60)
 MACHINE_DRIVER_END
-
-/******************************************************************************/
 
 ROM_START( cbuster )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
@@ -541,8 +526,6 @@ ROM_START( twocrude )
 	ROM_LOAD( "mb7114h.18e",   0x0000, 0x0100, CRC(3645b70f) SHA1(7d3831867362037892b43efb007e27d3bd5f6488) )	/* Priority (not used) */
 ROM_END
 
-/******************************************************************************/
-
 static DRIVER_INIT( twocrude )
 {
 	unsigned char *RAM = memory_region(REGION_CPU1);
@@ -585,8 +568,6 @@ static DRIVER_INIT( twocrude )
 		}
 	}
 }
-
-/******************************************************************************/
 
 GAME( 1990, cbuster,  0,       twocrude, twocrude, twocrude, ROT0, "Data East Corporation", "Crude Buster (World FX version)", 0 )
 GAME( 1990, cbusterw, cbuster, twocrude, twocrude, twocrude, ROT0, "Data East Corporation", "Crude Buster (World FU version)", 0 )

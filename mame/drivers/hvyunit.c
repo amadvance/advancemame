@@ -1,56 +1,52 @@
 // license:LGPL-2.1+
 // copyright-holders:Angelo Salese, Tomasz Slanina, David Haywood
-/***************************************************************************************
- 
-Heavy Unit
-Kaneko/Taito 1988
- 
-Driver based on djboy.c / airbustr.c
- 
-This game runs on Kaneko hardware. The game is similar to R-Type.
- 
-PCB Layout
-----------
-M6100391A
-M6100392A  880210204
-KNA-001
-|----------------------------------------------------|
-|                                                    |
-|           6116                          6116       |
-|      15Mhz                              6116       |
-|                                 PAL                |
-|           B73_09.2P             B73_11.5P          |
-|                                                    |
-|                                                    |
-|                                 Z80-1   DSW1 DSW2 J|
-|                                                   A|
-|     16MHz                                         M|
-|                                                   M|
-|       12MHz                       6264  MERMAID   A|
-| B73_05.1H                                          |
-| B73_04.1F B73_08.2F  6116              Z80-2       |
-| B73_03.1D                       Z80-3  B73_12.7E   |
-| B73_02.1C B73_07.2C  PANDORA    B73_10.5C  6116    |
-| B73_01.1B B73_06.2B 4164 4164   6264 PAL  YM3014   |
-|                     4164 4164   PAL       YM2203   |
-|----------------------------------------------------|
- 
-Notes:
-      Z80-1 clock  : 6.000MHz
-      Z80-2 clock  : 6.000MHz
-      Z80-3 clock  : 6.000MHz
-      YM2203 clock : 3.000MHz
-      VSync        : 58Hz
-      HSync        : 15.59kHz
-               \-\ : KANEKO 1988. DIP40 8751 MCU
-      MERMAID    | : pin 18,19 = 6.000MHz (main clock)
-                 | : pin 30 = 1.000MHz (prog/ale)
-               /-/ : pin 22 = 111.48Hz (port 2 bit 1)
- 
-      PANDORA      : KANEKO PX79480FP-3 PANDORA-CHIP (C) KANEKO 1988
- 
- 
-***************************************************************************************/
+/*
+ * Heavy Unit
+ * Kaneko/Taito 1988
+ *
+ * Driver based on djboy.c / airbustr.c
+ *
+ * This game runs on Kaneko hardware. The game is similar to R-Type.
+ *
+ * PCB Layout
+ * M6100391A
+ * M6100392A  880210204
+ * KNA-001
+ * |----------------------------------------------------|
+ * |                                                    |
+ * |           6116                          6116       |
+ * |      15Mhz                              6116       |
+ * |                                 PAL                |
+ * |           B73_09.2P             B73_11.5P          |
+ * |                                                    |
+ * |                                                    |
+ * |                                 Z80-1   DSW1 DSW2 J|
+ * |                                                   A|
+ * |     16MHz                                         M|
+ * |                                                   M|
+ * |       12MHz                       6264  MERMAID   A|
+ * | B73_05.1H                                          |
+ * | B73_04.1F B73_08.2F  6116              Z80-2       |
+ * | B73_03.1D                       Z80-3  B73_12.7E   |
+ * | B73_02.1C B73_07.2C  PANDORA    B73_10.5C  6116    |
+ * | B73_01.1B B73_06.2B 4164 4164   6264 PAL  YM3014   |
+ * |                     4164 4164   PAL       YM2203   |
+ * |----------------------------------------------------|
+ *
+ * Notes:
+ *       Z80-1 clock  : 6.000MHz
+ *       Z80-2 clock  : 6.000MHz
+ *       Z80-3 clock  : 6.000MHz
+ *       YM2203 clock : 3.000MHz
+ *       VSync        : 58Hz
+ *       HSync        : 15.59kHz
+ *                \-\ : KANEKO 1988. DIP40 8751 MCU
+ *       MERMAID    | : pin 18,19 = 6.000MHz (main clock)
+ *                  | : pin 30 = 1.000MHz (prog/ale)
+ *                /-/ : pin 22 = 111.48Hz (port 2 bit 1)
+ *
+ *       PANDORA      : KANEKO PX79480FP-3 PANDORA-CHIP (C) KANEKO 1988
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -74,7 +70,7 @@ VIDEO_UPDATE( hvyunit );
 VIDEO_EOF( hvyunit );
 
 
-// pandora draw
+/* pandora draw */
 void pandora_start(UINT8 region, int x, int y);
 void pandora_update(mame_bitmap *bitmap, const rectangle *cliprect);
 void pandora_eof();
@@ -109,12 +105,6 @@ static WRITE8_HANDLER( sharedram_w )
 }
 
 
-/*************************************
- *
- *  Initialisation
- *
- *************************************/
-
 static MACHINE_RESET( hvyunit )
 {
 	mermaid_int0_l = 1;
@@ -122,12 +112,6 @@ static MACHINE_RESET( hvyunit )
 	z80_to_mermaid_full = 0;
 
 }
-
-/*************************************
- *
- *  Video hardware
- *
- *************************************/
 
 
 void pandora_set_bg_pen( int pen )
@@ -159,23 +143,22 @@ void pandora_draw(mame_bitmap *bitmap, const rectangle *cliprect)
 
 
 	/*
-     * Sprite Tile Format
-     * ------------------
-     *
-     * Byte | Bit(s)   | Use
-     * -----+-76543210-+----------------
-     *  0-2 | -------- | unused
-     *  3   | xxxx.... | Palette Bank
-     *  3   | .......x | XPos - Sign Bit
-     *  3   | ......x. | YPos - Sign Bit
-     *  3   | .....x.. | Use Relative offsets
-     *  4   | xxxxxxxx | XPos
-     *  5   | xxxxxxxx | YPos
-     *  6   | xxxxxxxx | Sprite Number (low 8 bits)
-     *  7   | ....xxxx | Sprite Number (high 4 bits)
-     *  7   | x....... | Flip Sprite Y-Axis
-     *  7   | .x...... | Flip Sprite X-Axis
-     */
+	 * Sprite Tile Format
+	 *
+	 * Byte | Bit(s)   | Use
+	 * -----+-76543210-+----------------
+	 *  0-2 | -------- | unused
+	 *  3   | xxxx.... | Palette Bank
+	 *  3   | .......x | XPos - Sign Bit
+	 *  3   | ......x. | YPos - Sign Bit
+	 *  3   | .....x.. | Use Relative offsets
+	 *  4   | xxxxxxxx | XPos
+	 *  5   | xxxxxxxx | YPos
+	 *  6   | xxxxxxxx | Sprite Number (low 8 bits)
+	 *  7   | ....xxxx | Sprite Number (high 4 bits)
+	 *  7   | x....... | Flip Sprite Y-Axis
+	 *  7   | .x...... | Flip Sprite X-Axis
+	 */
 
 	for (offs = 0;offs < 0x1000;offs += 8)
 	{
@@ -249,7 +232,7 @@ void pandora_eof()
 		return;
 	}
 
-	// the games can disable the clearing of the sprite bitmap, to leave sprite trails
+	/* the games can disable the clearing of the sprite bitmap, to leave sprite trails */
 	if (pandora_clear_bitmap) fillbitmap(pandora_sprites_bitmap,pandora_bg_pen,&clip);
 
 	pandora_draw(pandora_sprites_bitmap, &clip);
@@ -271,8 +254,10 @@ void pandora_start(UINT8 region, int x, int y)
 
 WRITE8_HANDLER ( pandora_spriteram_w )
 {
-	// it's either hooked up oddly on this, or on the 16-bit games
-	// either way, we swap the address lines so that the spriteram is in the same format
+	/*
+	 * it's either hooked up oddly on this, or on the 16-bit games
+	 * either way, we swap the address lines so that the spriteram is in the same format
+	 */
 	offset = BITSWAP16(offset,  15,14,13,12, 11,   7,6,5,4,3,2,1,0,   10,9,8  );
 
 	if (!pandora_spriteram)
@@ -291,8 +276,10 @@ WRITE8_HANDLER ( pandora_spriteram_w )
 
 READ8_HANDLER( pandora_spriteram_r )
 {
-	// it's either hooked up oddly on this, or ont the 16-bit games
-	// either way, we swap the address lines so that the spriteram is in the same format
+	/*
+	 * it's either hooked up oddly on this, or ont the 16-bit games
+	 * either way, we swap the address lines so that the spriteram is in the same format
+	 */
 	offset = BITSWAP16(offset,  15,14,13,12, 11,  7,6,5,4,3,2,1,0,  10,9,8  );
 
 	if (!pandora_spriteram)
@@ -337,8 +324,8 @@ VIDEO_UPDATE( hvyunit )
 #define SX_POS	96
 #define SY_POS	0
 
-	tilemap_set_scrollx(bg_tilemap, 0, ((port0_data & 0x40) << 2) + hvyunit_scrollx + SX_POS); // TODO
-	tilemap_set_scrolly(bg_tilemap, 0, ((port0_data & 0x80) << 1) + hvyunit_scrolly + SY_POS); // TODO
+	tilemap_set_scrollx(bg_tilemap, 0, ((port0_data & 0x40) << 2) + hvyunit_scrollx + SX_POS); /* TODO */
+	tilemap_set_scrolly(bg_tilemap, 0, ((port0_data & 0x80) << 1) + hvyunit_scrolly + SY_POS); /* TODO */
 	fillbitmap(bitmap,get_black_pen(),cliprect);
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	pandora_draw( bitmap, cliprect );
@@ -351,12 +338,6 @@ VIDEO_EOF( hvyunit )
     pandora_eof();
 }
 
-
-/*************************************
- *
- *  Master CPU handlers
- *
- *************************************/
 
 static WRITE8_HANDLER( trigger_nmi_on_slave_cpu )
 {
@@ -391,12 +372,6 @@ static READ8_HANDLER( mermaid_status_r )
 	return (!mermaid_to_z80_full << 2) | (z80_to_mermaid_full << 3);
 }
 
-
-/*************************************
- *
- *  Slave CPU handlers
- *
- *************************************/
 
 static WRITE8_HANDLER( trigger_nmi_on_sound_cpu2 )
 {
@@ -447,12 +422,6 @@ static WRITE8_HANDLER( coin_count_w )
 }
 
 
-/*************************************
- *
- *  Sound CPU handlers
- *
- *************************************/
-
 static WRITE8_HANDLER( sound_bankswitch_w )
 {
 	int bank = data & 0x03;
@@ -460,15 +429,9 @@ static WRITE8_HANDLER( sound_bankswitch_w )
 }
 
 
-/*************************************
- *
- *  Protection MCU handlers
- *
- *************************************/
-
 static READ8_HANDLER( mermaid_p0_r )
 {
-	// ?
+	/* ? */
 	return 0;
 }
 
@@ -491,7 +454,7 @@ static READ8_HANDLER( mermaid_p1_r )
 	if (BIT(mermaid_p[0], 0) == 0)
 		return data_to_mermaid;
 	else
-		return 0; // ?
+		return 0; /* ? */
 }
 
 static WRITE8_HANDLER( mermaid_p1_w )
@@ -596,12 +559,6 @@ static WRITE8_HANDLER( snd_ram_w )
 	snd_ram[offset] = data;
 }
 
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
-
 static ADDRESS_MAP_START( master_memory, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
 	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1)
@@ -661,7 +618,7 @@ ADDRESS_MAP_END
 
 /* I8051 memory handlers */
 static ADDRESS_MAP_START( mcu_map, ADDRESS_SPACE_PROGRAM, 8 )
-    AM_RANGE(0x0000, 0x0fff) AM_ROM // AM_RAM is I8071 but will work with I8051
+    AM_RANGE(0x0000, 0x0fff) AM_ROM /* AM_RAM is I8071 but will work with I8051 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mcu_data_map, ADDRESS_SPACE_DATA, 8 )
@@ -676,12 +633,6 @@ static ADDRESS_MAP_START( mcu_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x02, 0x02) AM_READWRITE(mermaid_p2_r, mermaid_p2_w)
 	AM_RANGE(0x03, 0x03) AM_READWRITE(mermaid_p3_r, mermaid_p3_w)
 ADDRESS_MAP_END
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( hvyunit )
 	PORT_START_TAG("IN0")
@@ -852,12 +803,6 @@ INPUT_PORTS_START( hvyunitj )
 INPUT_PORTS_END
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout tile_layout =
 {
     16,16,
@@ -884,12 +829,6 @@ static const gfx_decode hvyunit_gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static INTERRUPT_GEN( hvyunit_interrupt )
 {
 	static int addr = 0xff;
@@ -898,12 +837,6 @@ static INTERRUPT_GEN( hvyunit_interrupt )
 
 }
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( hvyunit )
 
@@ -943,7 +876,7 @@ static MACHINE_DRIVER_START( hvyunit )
 	MDRV_VIDEO_UPDATE(hvyunit)
 	MDRV_VIDEO_EOF(hvyunit)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(YM2203, 3000000)
@@ -953,12 +886,6 @@ static MACHINE_DRIVER_START( hvyunit )
 	MDRV_SOUND_ROUTE(3, "mono", 0.80)
 MACHINE_DRIVER_END 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( hvyunit )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )
@@ -980,9 +907,9 @@ ROM_START( hvyunit )
 	ROM_LOAD( "b73_01.1b",  0x140000, 0x010000, CRC(3a8a4489) SHA1(a01d7300015f90ce6dd571ad93e7a58270a99e47) )
 	ROM_LOAD( "b73_02.1c",  0x160000, 0x010000, CRC(025c536c) SHA1(075e95cc39e792049ae656404e7f7440df064391) )
 	ROM_LOAD( "b73_03.1d",  0x180000, 0x010000, CRC(ec6020cf) SHA1(2973aa2dc3deb2f27c9f1bad07a7664bad95b3f2) )
-	/*                      0x190000, 0x010000  no data */
+	/* 0x190000, 0x010000  no data */
 	ROM_LOAD( "b73_04.1f",  0x1a0000, 0x010000, CRC(f7badbb2) SHA1(d824ab4aba94d7ca02401f4f6f34213143c282ec) )
-	/*                      0x1b0000, 0x010000  no data */
+	/* 0x1b0000, 0x010000  no data */
 	ROM_LOAD( "b73_05.1h",  0x1c0000, 0x010000, CRC(b8e829d2) SHA1(31102358500d7b58173d4f18647decf5db744416) )
 
 	ROM_REGION( 0x80000, REGION_GFX2, 0 )
@@ -1036,9 +963,9 @@ ROM_START( hvyunitjo )
 	ROM_LOAD( "b73_01.1b",  0x140000, 0x010000, CRC(3a8a4489) SHA1(a01d7300015f90ce6dd571ad93e7a58270a99e47) )
 	ROM_LOAD( "b73_02.1c",  0x160000, 0x010000, CRC(025c536c) SHA1(075e95cc39e792049ae656404e7f7440df064391) )
 	ROM_LOAD( "b73_03.1d",  0x180000, 0x010000, CRC(ec6020cf) SHA1(2973aa2dc3deb2f27c9f1bad07a7664bad95b3f2) )
-	/*                      0x190000, 0x010000  no data */
+	/* 0x190000, 0x010000  no data */
 	ROM_LOAD( "b73_04.1f",  0x1a0000, 0x010000, CRC(f7badbb2) SHA1(d824ab4aba94d7ca02401f4f6f34213143c282ec) )
-	/*                      0x1b0000, 0x010000  no data */
+	/* 0x1b0000, 0x010000  no data */
 	ROM_LOAD( "b73_05.1h",  0x1c0000, 0x010000, CRC(b8e829d2) SHA1(31102358500d7b58173d4f18647decf5db744416) )
 
 	ROM_REGION( 0x80000, REGION_GFX2, 0 )
@@ -1070,12 +997,6 @@ ROM_START( hvyunitu )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 
 GAME( 1988, hvyunit,   0,       hvyunit, hvyunit,  0, ROT0, "Kaneko / Taito", "Heavy Unit (World)", 0 )

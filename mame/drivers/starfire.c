@@ -1,50 +1,38 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris, Olivier Galibert, Aaron Giles
-/***************************************************************************
-
-    Star Fire/Fire One system
-
-    driver by Daniel Boris, Olivier Galibert, Aaron Giles
-
-****************************************************************************
-
-    Memory map
-
-****************************************************************************
-
-    ========================================================================
-    MAIN CPU
-    ========================================================================
-    0000-7FFF   R     xxxxxxxx   Program ROM
-    8000-9FFF   R/W   xxxxxxxx   Scratch RAM, actually mapped into low VRAM
-    9000          W   xxxxxxxx   VRAM write control register
-                  W   xxx-----      (VRAM shift amount 1)
-                  W   ---x----      (VRAM write mirror 1)
-                  W   ----xxx-      (VRAM shift amount 2)
-                  W   -------x      (VRAM write mirror 2)
-    9001          W   xxxxxxxx   Video control register
-                  W   x-------      (Color RAM source select)
-                  W   -x------      (Palette RAM write enable)
-                  W   --x-----      (Video RAM write enable)
-                  W   ---x----      (Right side mask select)
-                  W   ----xxxx      (Video RAM ALU operation)
-    9800-9807   R     xxxxxxxx   Input ports
-    A000-BFFF   R/W   xxxxxxxx   Color RAM
-    C000-DFFF   R/W   xxxxxxxx   Video RAM, using shift/mirror 1 and color
-    E000-FFFF   R/W   xxxxxxxx   Video RAM, using shift/mirror 2
-    ========================================================================
-    Interrupts:
-       NMI generated once/frame
-    ========================================================================
-
-***************************************************************************
-
-Notes:
-
-starfira has one less rom in total than starfire but everything passes as
- ok in the rom test so its probably just an earlier revision or something
-
-***************************************************************************/
+/*
+ *     Star Fire/Fire One system
+ *
+ *     driver by Daniel Boris, Olivier Galibert, Aaron Giles
+ *
+ *     Memory map
+ *
+ *     MAIN CPU
+ *     0000-7FFF   R     xxxxxxxx   Program ROM
+ *     8000-9FFF   R/W   xxxxxxxx   Scratch RAM, actually mapped into low VRAM
+ *     9000          W   xxxxxxxx   VRAM write control register
+ *                   W   xxx-----      (VRAM shift amount 1)
+ *                   W   ---x----      (VRAM write mirror 1)
+ *                   W   ----xxx-      (VRAM shift amount 2)
+ *                   W   -------x      (VRAM write mirror 2)
+ *     9001          W   xxxxxxxx   Video control register
+ *                   W   x-------      (Color RAM source select)
+ *                   W   -x------      (Palette RAM write enable)
+ *                   W   --x-----      (Video RAM write enable)
+ *                   W   ---x----      (Right side mask select)
+ *                   W   ----xxxx      (Video RAM ALU operation)
+ *     9800-9807   R     xxxxxxxx   Input ports
+ *     A000-BFFF   R/W   xxxxxxxx   Color RAM
+ *     C000-DFFF   R/W   xxxxxxxx   Video RAM, using shift/mirror 1 and color
+ *     E000-FFFF   R/W   xxxxxxxx   Video RAM, using shift/mirror 2
+ *     Interrupts:
+ *        NMI generated once/frame
+ *
+ * Notes:
+ *
+ * starfira has one less rom in total than starfire but everything passes as
+ *  ok in the rom test so its probably just an earlier revision or something
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -204,12 +192,6 @@ static void fireone_music_w(int offset, UINT8 data)
 	for (n = 0; n < 3; n++) sound_frequency[n] = pit8253_get_frequency(0, n);
 }
 
-/*************************************
- *
- *  Video updates
- *
- *************************************/
-
 #define SCANLINE_UPDATE_CHUNK	8
 
 static void update_callback(int scanline)
@@ -231,12 +213,6 @@ MACHINE_RESET( starfire )
 }
 
 
-
-/*************************************
- *
- *  Scratch RAM, mapped into video RAM
- *
- *************************************/
 
 static WRITE8_HANDLER( starfire_scratch_w )
 {
@@ -271,12 +247,6 @@ static READ8_HANDLER( starfire_scratch_r )
 }
 
 
-
-/*************************************
- *
- *  Game-specific input handlers
- *
- *************************************/
 
 static READ8_HANDLER( starfire_input_r )
 {
@@ -321,12 +291,6 @@ static READ8_HANDLER( fireone_input_r )
 
 
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x8000, 0x9fff) AM_READ(starfire_scratch_r)
@@ -342,12 +306,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( starfire )
 	PORT_START      /* DSW0 */
@@ -438,12 +396,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( starfire )
 
 	/* basic machine hardware */
@@ -473,12 +425,6 @@ static MACHINE_DRIVER_START( starfire )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( starfire )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */
@@ -543,12 +489,6 @@ ROM_START( starfir2 )
 	ROM_LOAD( "sfire2.12",     0x5800, 0x0800, CRC(a35ba06d) SHA1(122f1dbc235977367fdd06b7517c356a3147dfd1) )
 ROM_END
 
-/*************************************
- *
- *  Driver init
- *
- *************************************/
-
 static DRIVER_INIT( starfire )
 {
 	fireone_hardware = 0;
@@ -562,12 +502,6 @@ static DRIVER_INIT( fireone )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1979, starfire, 0,        starfire, starfire, starfire, ROT0, "Exidy", "Star Fire (set 1)", GAME_IMPERFECT_SOUND )
 GAME( 1979, starfira, starfire, starfire, starfire, starfire, ROT0, "Exidy", "Star Fire (set 2)", GAME_IMPERFECT_SOUND )

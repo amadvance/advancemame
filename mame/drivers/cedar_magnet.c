@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood,AJR,Curt Coder
-/***************************************************************************
-
-    Magnet System by EFO SA (Electronica Funcional Operativa SA).
-    Based on Cedar hardware.
-
-    Master, two plane, sprite and sound boards each contain a Z80.
-    Programs and graphics are loaded from protected 240 RPM floppy disks.
-
-***************************************************************************/
+/*
+ * Magnet System by EFO SA (Electronica Funcional Operativa SA).
+ * Based on Cedar hardware.
+ *
+ * Master, two plane, sprite and sound boards each contain a Z80.
+ * Programs and graphics are loaded from protected 240 RPM floppy disks.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -41,8 +39,10 @@ static UINT8 sprite_x, sprite_y, sprite_gfxbank, sprite_high_write;
 static UINT8 floppy_command, floppy_data, floppy_status, floppy_track;
 static int floppy_sector, floppy_offset;
 
-/* PIO interrupts are not connected on these boards; only the port modes and
-   direction masks affect the bus, video and CPU control signals. */
+/*
+ * PIO interrupts are not connected on these boards; only the port modes and
+ * direction masks affect the bus, video and CPU control signals.
+ */
 static struct
 {
 	UINT8 mode, direction, output, control, next;
@@ -67,8 +67,10 @@ static void update_main_banks(void)
 	if (main_config_installed == config)
 		return;
 
-	/* Install the bus window only in configuration 2.  Keeping ordinary RAM
-	   banked lets instruction fetches use the CPU core's direct memory path. */
+	/*
+	 * Install the bus window only in configuration 2.  Keeping ordinary RAM
+	 * banked lets instruction fetches use the CPU core's direct memory path.
+	 */
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0000, 0xbfff, 0, 0,
 		config == 3 ? MWA8_NOP : MWA8_BANK1);
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xc000, 0xdfff, 0, 0,
@@ -82,7 +84,9 @@ static void update_main_banks(void)
 	main_config_installed = config;
 }
 
-/* The upper half of the shared bus window must retain its 0x2000 offset. */
+/**
+ * The upper half of the shared bus window must retain its 0x2000 offset.
+ */
 static READ8_HANDLER( other_cpu_high_r ) { return other_cpu_r(offset + 0x2000); }
 static WRITE8_HANDLER( other_cpu_high_w ) { other_cpu_w(offset + 0x2000, data); }
 
@@ -109,8 +113,10 @@ static void board_control(int cpu, int old_data, int data)
 	{
 		int reset = (data & 4) ? 0 : 1;
 		int halt = (data & 2) ? 3 : 2;
-		/* RESET settles before HALT; simultaneous changes otherwise let a
-		   newly uploaded processor execute stale state for one timeslice. */
+		/*
+		 * RESET settles before HALT; simultaneous changes otherwise let a
+		 * newly uploaded processor execute stale state for one timeslice.
+		 */
 		timer_adjust(board_timers[cpu][reset], TIME_IN_USEC(1), (cpu << 2) | reset, 0);
 		timer_adjust(board_timers[cpu][halt], TIME_IN_USEC(2), (cpu << 2) | halt, 0);
 	}
@@ -208,15 +214,19 @@ static void pio_output(int chip, int port, UINT8 data)
 		if (!port) sprite_x = data;
 		else if (sprite_high_write)
 		{
-			/* Graphics source selection follows the code-high write; it must
-			   not bank the command list out from under the sprite CPU. */
+			/*
+			 * Graphics source selection follows the code-high write; it must
+			 * not bank the command list out from under the sprite CPU.
+			 */
 			sprite_gfxbank = data & 3;
 			sprite_high_write = 0;
 		}
 		else
 		{
-			/* The master loads graphics through a separate bus bank while
-			   the sprite processor continues running its startup code. */
+			/*
+			 * The master loads graphics through a separate bus bank while
+			 * the sprite processor continues running its startup code.
+			 */
 			sprite_busbank = data & 3;
 			sprite_bank = (data >> 2) & 3;
 			memory_set_bankptr(4, sprite_ram + sprite_bank * 0x10000);
@@ -406,8 +416,10 @@ static WRITE8_HANDLER( floppy_w )
 		if ((floppy_command & 0xf0) == 0xb0)
 		{
 			int address = disk_address();
-			/* Invalid geometry must never overwrite another emulated device.
-			   The image includes the protected sectors with their full 1K data. */
+			/*
+			 * Invalid geometry must never overwrite another emulated device.
+			 * The image includes the protected sectors with their full 1K data.
+			 */
 			if (address >= 0 && address < CED_DISK_SIZE) memory_region(REGION_USER1)[address] = data;
 			disk_advance();
 		}
@@ -417,8 +429,10 @@ static WRITE8_HANDLER( floppy_w )
 
 static NVRAM_HANDLER( cedar_magnet )
 {
-	/* The writable disk image holds both game code and persistent settings.
-	   A first run must retain its ROM contents rather than zero-filling it. */
+	/*
+	 * The writable disk image holds both game code and persistent settings.
+	 * A first run must retain its ROM contents rather than zero-filling it.
+	 */
 	if (read_or_write) mame_fwrite(file, memory_region(REGION_USER1), CED_DISK_SIZE);
 	else if (file) mame_fread(file, memory_region(REGION_USER1), CED_DISK_SIZE);
 }
@@ -472,9 +486,11 @@ static WRITE8_HANDLER( sound_ctc_w )
 		counter_wait[offset] = 0;
 		counter_constant[offset] = data ? data : 256;
 		counter_active[offset] = 1;
-		/* The fixed external clocks are batched at terminal counts.  The
-		   CTC still arbitrates interrupts, including daisy-chain priorities,
-		   without scheduling millions of individual clock edges per second. */
+		/*
+		 * The fixed external clocks are batched at terminal counts.  The
+		 * CTC still arbitrates interrupts, including daisy-chain priorities,
+		 * without scheduling millions of individual clock edges per second.
+		 */
 		z80ctc_w(which, channel, (counter_mode[offset] & 0x40) && channel != 3 ? 1 : data);
 		counter_schedule(offset);
 		if (!(counter_mode[offset] & 0x40) && counter_clock[offset]) counter_tick(offset);
@@ -621,8 +637,10 @@ static void protection_update(void)
 		{
 			UINT8 first = pattern ? 0x10 : 0x7f;
 			UINT8 second = pattern ? 0xdd : 0xc8;
-			/* Code arrives in RAM from disk.  Cache the two locations once
-			   found, then reapply the protection bypass after any reload. */
+			/*
+			 * Code arrives in RAM from disk.  Cache the two locations once
+			 * found, then reapply the protection bypass after any reload.
+			 */
 			for (i = 0; i < 0x40000 - 4; ++i)
 				if (main_ram[i] == first && main_ram[i + 1] == second &&
 					main_ram[i + 2] == 0x3e && main_ram[i + 3] == 0xff)
@@ -642,8 +660,10 @@ static INTERRUPT_GEN( cedar_irq )
 	cpunum_set_input_line(0, 0, HOLD_LINE);
 	cpunum_set_input_line(CED_PLANE0, 0, HOLD_LINE);
 	cpunum_set_input_line(CED_PLANE1, 0, HOLD_LINE);
-	/* Acknowledge is explicit on the sprite board; an early clear can
-	   queue another request before a long drawing handler has finished. */
+	/*
+	 * Acknowledge is explicit on the sprite board; an early clear can
+	 * queue another request before a long drawing handler has finished.
+	 */
 	cpunum_set_input_line(CED_SPRITE, 0, ASSERT_LINE);
 }
 

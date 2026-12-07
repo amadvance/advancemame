@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins
-/***************************************************************************
-
-  namcos2.h
-
-  Common functions & declarations for the Namco System 2 driver
-
-***************************************************************************/
+/*
+ * Common functions & declarations for the Namco System 2 driver
+ */
 
 /* CPU reference numbers */
 
@@ -17,11 +13,11 @@
 #define CPU_GPU 	4
 
 
-/*********************************************/
-/* IF GAME SPECIFIC HACKS ARE REQUIRED THEN  */
-/* USE THE namcos2_gametype VARIABLE TO FIND */
-/* OUT WHAT GAME IS RUNNING                  */
-/*********************************************/
+/*
+ * IF GAME SPECIFIC HACKS ARE REQUIRED THEN
+ * USE THE namcos2_gametype VARIABLE TO FIND
+ * OUT WHAT GAME IS RUNNING
+ */
 
 enum
 {
@@ -86,8 +82,6 @@ enum
 	NAMCOFL_FINAL_LAP_R
 };
 
-/*----------- defined in vidhrdw/namcos2.c -----------*/
-
 #define NAMCOS21_NUM_COLORS 0x8000
 
 VIDEO_START( namcos2 );
@@ -114,9 +108,6 @@ int namcos2_GetPosIrqScanline( void );
 WRITE16_HANDLER( namcos2_gfx_ctrl_w );
 READ16_HANDLER( namcos2_gfx_ctrl_r );
 
-/**************************************************************/
-/*  Shared video palette function handlers                    */
-/**************************************************************/
 READ16_HANDLER( namcos2_68k_video_palette_r );
 WRITE16_HANDLER( namcos2_68k_video_palette_w );
 
@@ -124,9 +115,7 @@ WRITE16_HANDLER( namcos2_68k_video_palette_w );
 extern UINT16 *namcos2_68k_palette_ram;
 extern size_t namcos2_68k_palette_size;
 
-/**************************************************************/
-/*  ROZ - Rotate & Zoom memory function handlers              */
-/**************************************************************/
+/* ROZ - Rotate & Zoom memory function handlers */
 
 WRITE16_HANDLER( namcos2_68k_roz_ctrl_w );
 READ16_HANDLER( namcos2_68k_roz_ctrl_r );
@@ -135,17 +124,12 @@ WRITE16_HANDLER( namcos2_68k_roz_ram_w );
 READ16_HANDLER( namcos2_68k_roz_ram_r );
 extern UINT16 *namcos2_68k_roz_ram;
 
-/*----------- defined in machine/namcos2.c -----------*/
-
 extern int namcos2_gametype;
 
 MACHINE_RESET( namcos2 );
 
 READ16_HANDLER( namcos2_flap_prot_r );
 
-/**************************************************************/
-/*  EEPROM memory function handlers                           */
-/**************************************************************/
 #define NAMCOS2_68K_EEPROM_W	namcos2_68k_eeprom_w
 #define NAMCOS2_68K_EEPROM_R	namcos2_68k_eeprom_r
 NVRAM_HANDLER( namcos2 );
@@ -154,14 +138,8 @@ READ16_HANDLER( namcos2_68k_eeprom_r );
 extern UINT16 *namcos2_eeprom;
 extern size_t namcos2_eeprom_size;
 
-/**************************************************************/
-/*  Shared data ROM memory handlerhandlers                    */
-/**************************************************************/
 READ16_HANDLER( namcos2_68k_data_rom_r );
 
-/**************************************************************/
-/* Shared serial communications processory (CPU5 ????)        */
-/**************************************************************/
 READ16_HANDLER( namcos2_68k_serial_comms_ram_r );
 WRITE16_HANDLER( namcos2_68k_serial_comms_ram_w );
 READ16_HANDLER( namcos2_68k_serial_comms_ctrl_r );
@@ -170,15 +148,8 @@ WRITE16_HANDLER( namcos2_68k_serial_comms_ctrl_w );
 extern UINT16  namcos2_68k_serial_comms_ctrl[];
 extern UINT16 *namcos2_68k_serial_comms_ram;
 
-/**************************************************************/
-/* Shared protection/random number generator                  */
-/**************************************************************/
 READ16_HANDLER( namcos2_68k_key_r );
 WRITE16_HANDLER( namcos2_68k_key_w );
-
-/**************************************************************/
-/* Non-shared memory custom IO device - IRQ/Inputs/Outputs   */
-/**************************************************************/
 
 #define NAMCOS2_C148_0			0		/* 0x1c0000 */
 #define NAMCOS2_C148_1			1		/* 0x1c2000 */
@@ -202,35 +173,16 @@ READ16_HANDLER( namcos2_68k_slave_C148_r );
 INTERRUPT_GEN( namcos2_68k_slave_vblank );
 void namcos2_68k_slave_posirq( int moog );
 
-/**************************************************************/
-/* MASTER CPU RAM MEMORY                                      */
-/**************************************************************/
-
 #define NAMCOS2_68K_MASTER_RAM_W	MWA16_BANK3
 #define NAMCOS2_68K_MASTER_RAM_R	MRA16_BANK3
-
-/**************************************************************/
-/* SLAVE CPU RAM MEMORY                                       */
-/**************************************************************/
 
 #define NAMCOS2_68K_SLAVE_RAM_W 	MWA16_BANK4
 #define NAMCOS2_68K_SLAVE_RAM_R 	MRA16_BANK4
 
-/**************************************************************/
-/*                                                            */
-/**************************************************************/
 #define BANKED_SOUND_ROM_R		MRA8_BANK6
 #define CPU3_ROM1				6			/* Bank number */
 
-/**************************************************************/
-/* Sound CPU support handlers - 6809                          */
-/**************************************************************/
-
 WRITE8_HANDLER( namcos2_sound_bankselect_w );
-
-/**************************************************************/
-/* MCU Specific support handlers - HD63705                    */
-/**************************************************************/
 
 WRITE8_HANDLER( namcos2_mcu_analog_ctrl_w );
 READ8_HANDLER( namcos2_mcu_analog_ctrl_r );

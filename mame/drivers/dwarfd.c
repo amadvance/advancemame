@@ -1,60 +1,56 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Tomasz Slanina
 /*
-
-  Electro-Sport Dwarfs Den
-  http://www.arcadeflyers.net/?page=flyerdb&subpage=thumbs&id=3993
-
-                                               ______________
-  _____________________________________________||||||||||||||_______________________________________
-  |         1         2         3         4         5         6         7         8         9      |
-  |                                                                                      ________  |
-  ||| L                                                   SN7445N74  74LS224N  7404-PC   |9L    |  |
-D |||                                                                                    |______|  |
-  |||                                                                   _____________    ________  |
-  ||| K                         BATTERY         16-1-471  7400-PC       | M5L8085AP |    |9K    |  |
-  |                                                                     |___________|    |______|  |
-  |                                                                                      ________  |
-  ||| J           74LS273NA                     --------  --------             74LS373N  |9J    |  |
-C |||                                                                                    |______|  |
-  |||                                                                                    ________  |
-  ||| H           74LS273NA  SN7442AN  74107N   74161N    SN7432N    M3-7602-5 MDP1603   |9H    |  |
-  |                                                                                      |______|  |
-  |                                                                                                |
-  ||| F           74LS273NA  7408N     7486N    OSC       7404                 MM2114N   MM2114N   |
-P |||                                                                                              |
-  |||                                  _____________                                               |
-  ||| E                      SN7442AN  |iP8274     |      7400       74LS244N  MM2114N   MM2114N   |
-  |                                    |___________|                                               |
-  |                                    _____________      ________                                 |
-  ||| D 16-1-471  MDP1603    7414      |AY-3-8910  |      |6D    |   74LS245   MM2114N   MM2114N   |
-B |||                                  |___________|      |______|                                 |
-  |||                                                     ________   _______                       |
-  ||| C 16-1-471  MDP1603    7414      7414     7400      |6C    |   |7C   |   M3-6514-9 M3-6514-9 |
-  |                                                       |______|                                 |
-  |                                                       ________   __________________            |
-  ||| B SN74175N             74174N    74LS374N 74LS374N  |6B    |   |                |  6-1-471   |
-A |||                                                     |______|   |                |            |
-  |||                        _______                      ________   |    ______      |            |
-  ||| A DN74505N             |3A   |   74153N   74153N    |6A    |   |    LM324N      |  DIP-SW    |
-  |                                                       |______|   |                |            |
-  |                                                                  |________________|            |
-  |________________________________________________________________________________________________|
-
-  OSC = 10.595 MHz
-  D,C,A = 20-pin connectors
-  B = 26-pin connector
-  P = 12-pin connector (seems power)
-  Edge connector (top) is not JAMMA
-  3A (63S080N) dumped as 82S123
-  7C = non populated
-
-
-
-    todo:
-    fix gfx decode first.. then we'll see
-
-*/
+ *   Electro-Sport Dwarfs Den
+ *   http://www.arcadeflyers.net/?page=flyerdb&subpage=thumbs&id=3993
+ *
+ *                                                ______________
+ *   _____________________________________________||||||||||||||_______________________________________
+ *   |         1         2         3         4         5         6         7         8         9      |
+ *   |                                                                                      ________  |
+ *   ||| L                                                   SN7445N74  74LS224N  7404-PC   |9L    |  |
+ * D |||                                                                                    |______|  |
+ *   |||                                                                   _____________    ________  |
+ *   ||| K                         BATTERY         16-1-471  7400-PC       | M5L8085AP |    |9K    |  |
+ *   |                                                                     |___________|    |______|  |
+ *   |                                                                                      ________  |
+ *   ||| J           74LS273NA                     --------  --------             74LS373N  |9J    |  |
+ * C |||                                                                                    |______|  |
+ *   |||                                                                                    ________  |
+ *   ||| H           74LS273NA  SN7442AN  74107N   74161N    SN7432N    M3-7602-5 MDP1603   |9H    |  |
+ *   |                                                                                      |______|  |
+ *   |                                                                                                |
+ *   ||| F           74LS273NA  7408N     7486N    OSC       7404                 MM2114N   MM2114N   |
+ * P |||                                                                                              |
+ *   |||                                  _____________                                               |
+ *   ||| E                      SN7442AN  |iP8274     |      7400       74LS244N  MM2114N   MM2114N   |
+ *   |                                    |___________|                                               |
+ *   |                                    _____________      ________                                 |
+ *   ||| D 16-1-471  MDP1603    7414      |AY-3-8910  |      |6D    |   74LS245   MM2114N   MM2114N   |
+ * B |||                                  |___________|      |______|                                 |
+ *   |||                                                     ________   _______                       |
+ *   ||| C 16-1-471  MDP1603    7414      7414     7400      |6C    |   |7C   |   M3-6514-9 M3-6514-9 |
+ *   |                                                       |______|                                 |
+ *   |                                                       ________   __________________            |
+ *   ||| B SN74175N             74174N    74LS374N 74LS374N  |6B    |   |                |  6-1-471   |
+ * A |||                                                     |______|   |                |            |
+ *   |||                        _______                      ________   |    ______      |            |
+ *   ||| A DN74505N             |3A   |   74153N   74153N    |6A    |   |    LM324N      |  DIP-SW    |
+ *   |                                                       |______|   |                |            |
+ *   |                                                                  |________________|            |
+ *   |________________________________________________________________________________________________|
+ *
+ *   OSC = 10.595 MHz
+ *   D,C,A = 20-pin connectors
+ *   B = 26-pin connector
+ *   P = 12-pin connector (seems power)
+ *   Edge connector (top) is not JAMMA
+ *   3A (63S080N) dumped as 82S123
+ *   7C = non populated
+ *
+ *     todo:
+ *     fix gfx decode first.. then we'll see
+ */
 
 #include "driver.h"
 #include "cpu/i8085/i8085.h"
@@ -159,8 +155,8 @@ VIDEO_UPDATE(dwarfd)
 
 			drawgfx(bitmap,Machine->gfx[0],
 					tile,
-					0, // col
-					0, 0, // flipx,flipy
+					0, /* col */
+					0, 0, /* flipx,flipy */
 					x*16,y*8,
 					cliprect,TRANSPARENCY_PEN,0);
 
@@ -177,7 +173,7 @@ static MACHINE_DRIVER_START( dwarfd )
 
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
 	/* add io map */
-//  MDRV_CPU_VBLANK_INT(irq0_line_hold,1)  // ?
+/* MDRV_CPU_VBLANK_INT(irq0_line_hold,1)  // ? */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -185,7 +181,7 @@ static MACHINE_DRIVER_START( dwarfd )
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER )
 	MDRV_SCREEN_SIZE(512, 1024)
-	MDRV_VISIBLE_AREA(0, 512-1, 0, 1024-1) // so we can fit all vid ram on screen ;-)
+	MDRV_VISIBLE_AREA(0, 512-1, 0, 1024-1) /* so we can fit all vid ram on screen ;-) */
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x100)
 

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Miodrag Milanovic
-/*********************************************************************
-
-	cassette.c
-
-	MESS interface to the cassette image abstraction code
-
-*********************************************************************/
+/*
+ * MESS interface to the cassette image abstraction code
+ */
 
 #include "devices/cassette.h"
 #include "formats/cassimg.h"
@@ -47,10 +43,6 @@ static cassette_state get_default_state(const struct IODevice *dev)
 }
 
 
-
-/*********************************************************************
-	cassette IO
-*********************************************************************/
 
 static int cassette_is_motor_on(mess_image *cassette)
 {
@@ -226,10 +218,6 @@ void cassette_seek(mess_image *cassette, double time, int origin)
 
 
 
-/*********************************************************************
-	cassette device init/load/unload/specify
-*********************************************************************/
-
 static int device_init_cassette(mess_image *image)
 {
 	const struct IODevice *dev;
@@ -326,9 +314,9 @@ static void device_unload_cassette(mess_image *image)
 
 
 
-/*
-	display a small tape icon, with the current position in the tape image
-*/
+/**
+ * Display a small tape icon, with the current position in the tape image
+ */
 static void device_display_cassette(mess_image *image)
 {
 	char buf[65];
@@ -379,21 +367,21 @@ void cassette_device_getinfo(const device_class *devclass, UINT32 state, union d
 
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:						info->i = IO_CASSETTE; break;
 		case DEVINFO_INT_READABLE:					info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:					info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:					info->i = 1; break;
 		case DEVINFO_INT_CASSETTE_DEFAULT_STATE:	info->i = CASSETTE_PLAY; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:						info->init = device_init_cassette; break;
 		case DEVINFO_PTR_LOAD:						info->load = device_load_cassette; break;
 		case DEVINFO_PTR_UNLOAD:					info->unload = device_unload_cassette; break;
 		case DEVINFO_PTR_DISPLAY:					info->display = device_display_cassette; break;
 		case DEVINFO_PTR_CASSETTE_FORMATS:			info->p = (void *) cassette_default_formats; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_DEV_FILE:					strcpy(info->s = device_temp_str(), __FILE__); break;
 		case DEVINFO_STR_FILE_EXTENSIONS:
 			formats = device_get_info_ptr(devclass, DEVINFO_PTR_CASSETTE_FORMATS);

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Raster Elite Tickee Tickats hardware
-
-***************************************************************************/
+/*
+ * Raster Elite Tickee Tickats hardware
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -19,12 +17,9 @@ static void *setup_gun_timer;
 
 
 
-/*************************************
- *
- *  Compute X/Y coordinates
- *
- *************************************/
-
+/**
+ * Compute X/Y coordinates
+ */
 INLINE void get_crosshair_xy(int player, int *x, int *y)
 {
 	*x = ((readinputport(4 + player * 2) & 0xff) * Machine->drv->screen_width) >> 8;
@@ -32,12 +27,6 @@ INLINE void get_crosshair_xy(int player, int *x, int *y)
 }
 
 
-
-/*************************************
- *
- *  Light gun interrupts
- *
- *************************************/
 
 static void trigger_gun_interrupt(int which)
 {
@@ -82,12 +71,6 @@ static void setup_gun_interrupts(int param)
 
 
 
-/*************************************
- *
- *  Video startup
- *
- *************************************/
-
 VIDEO_START( tickee )
 {
 	/* start a timer going on the first scanline of every frame */
@@ -98,12 +81,6 @@ VIDEO_START( tickee )
 }
 
 
-
-/*************************************
- *
- *  Video update
- *
- *************************************/
 
 VIDEO_UPDATE( tickee )
 {
@@ -163,8 +140,10 @@ static void rapidfir_crosshair_xy(int player, int *x, int *y)
 static void rapidfir_trigger_gun(int which)
 {
 	cpuintrf_push_context(0);
-	/* HCOUNT includes horizontal blanking and counts pixels. The gun latch
-	   counts pairs of pixels, so divide before removing its blanking offset. */
+	/*
+	 * HCOUNT includes horizontal blanking and counts pixels. The gun latch
+	 * counts pairs of pixels, so divide before removing its blanking offset.
+	 */
 	rapidfir_gunx[which] = tms34010_io_register_r(28, 0) / 2 - 58;
 	cpuintrf_pop_context();
 	cpunum_set_input_line(0, which, ASSERT_LINE);

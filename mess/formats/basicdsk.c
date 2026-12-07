@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	formats/basicdsk.c
-
-	Floppy format code for basic disks
-
-*********************************************************************/
+/*
+ * Floppy format code for basic disks
+ */
 
 #include <stdlib.h>
 #include <string.h>
@@ -35,8 +31,6 @@ struct basicdsk_tag
 };
 
 
-
-/********************************************************************/
 
 static const struct basicdsk_geometry *get_geometry(floppy_image *floppy)
 {
@@ -260,10 +254,6 @@ static floperr_t basicdsk_get_indexed_sector_info(floppy_image *floppy, int head
 }
 
 
-
-/********************************************************************
- * Generic Basicdsk Constructors
- ********************************************************************/
 
 static void basicdsk_default_geometry(const struct FloppyFormat *format, struct basicdsk_geometry *geometry)
 {

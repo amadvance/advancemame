@@ -1,12 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/*********************************************************************
-
-	vt_cas.h
-
-	Format code for VTech casette files
-
-*********************************************************************/
+/*
+ * Format code for VTech casette files
+ */
 
 #ifndef VT_CAS_H
 #define VT_CAS_H

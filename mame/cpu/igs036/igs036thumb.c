@@ -1,10 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Ryan Holtz
 
-// this is our master dispatch jump table for THUMB mode, representing [(INSN & 0xffc0) >> 6] bits of the 16-bit decoded instruction
+/*
+ * this is our master dispatch jump table for THUMB mode, representing [(INSN & 0xffc0) >> 6] bits of the 16-bit decoded instruction
+ */
 static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 {
-// #define THUMB_SHIFT_R       ((uint16_t)0x0800)
+/* #define THUMB_SHIFT_R       ((uint16_t)0x0800) */
 	&tg00_0,     &tg00_0,     &tg00_0,     &tg00_0,
 	&tg00_0,     &tg00_0,     &tg00_0,     &tg00_0,
 	&tg00_0,     &tg00_0,     &tg00_0,     &tg00_0,
@@ -21,7 +23,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg00_1,     &tg00_1,     &tg00_1,     &tg00_1,
 	&tg00_1,     &tg00_1,     &tg00_1,     &tg00_1,
 	&tg00_1,     &tg00_1,     &tg00_1,     &tg00_1,
-// #define THUMB_INSN_ADDSUB   ((uint16_t)0x0800)   // #define THUMB_ADDSUB_TYPE   ((uint16_t)0x0600)
+/* #define THUMB_INSN_ADDSUB   ((uint16_t)0x0800)   // #define THUMB_ADDSUB_TYPE   ((uint16_t)0x0600) */
 	&tg01_0,     &tg01_0,     &tg01_0,     &tg01_0,
 	&tg01_0,     &tg01_0,     &tg01_0,     &tg01_0,
 	&tg01_0,     &tg01_0,     &tg01_0,     &tg01_0,
@@ -38,7 +40,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg01_12,    &tg01_12,    &tg01_12,    &tg01_12,
 	&tg01_13,    &tg01_13,    &tg01_13,    &tg01_13,
 	&tg01_13,    &tg01_13,    &tg01_13,    &tg01_13,
-// #define THUMB_INSN_CMP      ((uint16_t)0x0800)
+/* #define THUMB_INSN_CMP      ((uint16_t)0x0800) */
 	&tg02_0,     &tg02_0,     &tg02_0,     &tg02_0,
 	&tg02_0,     &tg02_0,     &tg02_0,     &tg02_0,
 	&tg02_0,     &tg02_0,     &tg02_0,     &tg02_0,
@@ -55,7 +57,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg02_1,     &tg02_1,     &tg02_1,     &tg02_1,
 	&tg02_1,     &tg02_1,     &tg02_1,     &tg02_1,
 	&tg02_1,     &tg02_1,     &tg02_1,     &tg02_1,
-// #define THUMB_INSN_SUB      ((uint16_t)0x0800)
+/* #define THUMB_INSN_SUB      ((uint16_t)0x0800) */
 	&tg03_0,     &tg03_0,     &tg03_0,     &tg03_0,
 	&tg03_0,     &tg03_0,     &tg03_0,     &tg03_0,
 	&tg03_0,     &tg03_0,     &tg03_0,     &tg03_0,
@@ -72,7 +74,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg03_1,     &tg03_1,     &tg03_1,     &tg03_1,
 	&tg03_1,     &tg03_1,     &tg03_1,     &tg03_1,
 	&tg03_1,     &tg03_1,     &tg03_1,     &tg03_1,
-//#define THUMB_GROUP4_TYPE   ((uint16_t)0x0c00)  //#define THUMB_ALUOP_TYPE    ((uint16_t)0x03c0)  // #define THUMB_HIREG_OP      ((uint16_t)0x0300)  // #define THUMB_HIREG_H       ((uint16_t)0x00c0)
+/* #define THUMB_GROUP4_TYPE   ((uint16_t)0x0c00)  //#define THUMB_ALUOP_TYPE    ((uint16_t)0x03c0)  // #define THUMB_HIREG_OP      ((uint16_t)0x0300)  // #define THUMB_HIREG_H       ((uint16_t)0x00c0) */
 	&tg04_00_00, &tg04_00_01, &tg04_00_02, &tg04_00_03,
 	&tg04_00_04, &tg04_00_05, &tg04_00_06, &tg04_00_07,
 	&tg04_00_08, &tg04_00_09, &tg04_00_0a, &tg04_00_0b,
@@ -89,7 +91,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg04_0203,  &tg04_0203,  &tg04_0203,  &tg04_0203,
 	&tg04_0203,  &tg04_0203,  &tg04_0203,  &tg04_0203,
 	&tg04_0203,  &tg04_0203,  &tg04_0203,  &tg04_0203,
-//#define THUMB_GROUP5_TYPE   ((uint16_t)0x0e00)
+/* #define THUMB_GROUP5_TYPE   ((uint16_t)0x0e00) */
 	&tg05_0,     &tg05_0,     &tg05_0,     &tg05_0,
 	&tg05_0,     &tg05_0,     &tg05_0,     &tg05_0,
 	&tg05_1,     &tg05_1,     &tg05_1,     &tg05_1,
@@ -106,7 +108,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg05_6,     &tg05_6,     &tg05_6,     &tg05_6,
 	&tg05_7,     &tg05_7,     &tg05_7,     &tg05_7,
 	&tg05_7,     &tg05_7,     &tg05_7,     &tg05_7,
-//#define THUMB_LSOP_L        ((uint16_t)0x0800)
+/* #define THUMB_LSOP_L        ((uint16_t)0x0800) */
 	&tg06_0,     &tg06_0,     &tg06_0,     &tg06_0,
 	&tg06_0,     &tg06_0,     &tg06_0,     &tg06_0,
 	&tg06_0,     &tg06_0,     &tg06_0,     &tg06_0,
@@ -123,7 +125,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg06_1,     &tg06_1,     &tg06_1,     &tg06_1,
 	&tg06_1,     &tg06_1,     &tg06_1,     &tg06_1,
 	&tg06_1,     &tg06_1,     &tg06_1,     &tg06_1,
-//#define THUMB_LSOP_L        ((uint16_t)0x0800)
+/* #define THUMB_LSOP_L        ((uint16_t)0x0800) */
 	&tg07_0,     &tg07_0,     &tg07_0,     &tg07_0,
 	&tg07_0,     &tg07_0,     &tg07_0,     &tg07_0,
 	&tg07_0,     &tg07_0,     &tg07_0,     &tg07_0,
@@ -140,7 +142,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg07_1,     &tg07_1,     &tg07_1,     &tg07_1,
 	&tg07_1,     &tg07_1,     &tg07_1,     &tg07_1,
 	&tg07_1,     &tg07_1,     &tg07_1,     &tg07_1,
-// #define THUMB_HALFOP_L      ((uint16_t)0x0800)
+/* #define THUMB_HALFOP_L      ((uint16_t)0x0800) */
 	&tg08_0,     &tg08_0,     &tg08_0,     &tg08_0,
 	&tg08_0,     &tg08_0,     &tg08_0,     &tg08_0,
 	&tg08_0,     &tg08_0,     &tg08_0,     &tg08_0,
@@ -157,7 +159,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg08_1,     &tg08_1,     &tg08_1,     &tg08_1,
 	&tg08_1,     &tg08_1,     &tg08_1,     &tg08_1,
 	&tg08_1,     &tg08_1,     &tg08_1,     &tg08_1,
-// #define THUMB_STACKOP_L     ((uint16_t)0x0800)
+/* #define THUMB_STACKOP_L     ((uint16_t)0x0800) */
 	&tg09_0,     &tg09_0,     &tg09_0,     &tg09_0,
 	&tg09_0,     &tg09_0,     &tg09_0,     &tg09_0,
 	&tg09_0,     &tg09_0,     &tg09_0,     &tg09_0,
@@ -174,7 +176,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg09_1,     &tg09_1,     &tg09_1,     &tg09_1,
 	&tg09_1,     &tg09_1,     &tg09_1,     &tg09_1,
 	&tg09_1,     &tg09_1,     &tg09_1,     &tg09_1,
-// #define THUMB_RELADDR_SP    ((uint16_t)0x0800)
+/* #define THUMB_RELADDR_SP    ((uint16_t)0x0800) */
 	&tg0a_0,     &tg0a_0,     &tg0a_0,     &tg0a_0,
 	&tg0a_0,     &tg0a_0,     &tg0a_0,     &tg0a_0,
 	&tg0a_0,     &tg0a_0,     &tg0a_0,     &tg0a_0,
@@ -191,7 +193,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg0a_1,     &tg0a_1,     &tg0a_1,     &tg0a_1,
 	&tg0a_1,     &tg0a_1,     &tg0a_1,     &tg0a_1,
 	&tg0a_1,     &tg0a_1,     &tg0a_1,     &tg0a_1,
-// #define THUMB_STACKOP_TYPE  ((uint16_t)0x0f00)
+/* #define THUMB_STACKOP_TYPE  ((uint16_t)0x0f00) */
 	&tg0b_0,     &tg0b_0,     &tg0b_0,     &tg0b_0,
 	&tg0b_1,     &tg0b_1,     &tg0b_1,     &tg0b_1,
 	&tg0b_2,     &tg0b_2,     &tg0b_2,     &tg0b_2,
@@ -208,7 +210,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg0b_d,     &tg0b_d,     &tg0b_d,     &tg0b_d,
 	&tg0b_e,     &tg0b_e,     &tg0b_e,     &tg0b_e,
 	&tg0b_f,     &tg0b_f,     &tg0b_f,     &tg0b_f,
-// #define THUMB_MULTLS        ((uint16_t)0x0800)
+/* #define THUMB_MULTLS        ((uint16_t)0x0800) */
 	&tg0c_0,     &tg0c_0,     &tg0c_0,     &tg0c_0,
 	&tg0c_0,     &tg0c_0,     &tg0c_0,     &tg0c_0,
 	&tg0c_0,     &tg0c_0,     &tg0c_0,     &tg0c_0,
@@ -225,7 +227,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg0c_1,     &tg0c_1,     &tg0c_1,     &tg0c_1,
 	&tg0c_1,     &tg0c_1,     &tg0c_1,     &tg0c_1,
 	&tg0c_1,     &tg0c_1,     &tg0c_1,     &tg0c_1,
-// #define THUMB_COND_TYPE     ((uint16_t)0x0f00)
+/* #define THUMB_COND_TYPE     ((uint16_t)0x0f00) */
 	&tg0d_0,     &tg0d_0,     &tg0d_0,     &tg0d_0,
 	&tg0d_1,     &tg0d_1,     &tg0d_1,     &tg0d_1,
 	&tg0d_2,     &tg0d_2,     &tg0d_2,     &tg0d_2,
@@ -242,7 +244,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg0d_d,     &tg0d_d,     &tg0d_d,     &tg0d_d,
 	&tg0d_e,     &tg0d_e,     &tg0d_e,     &tg0d_e,
 	&tg0d_f,     &tg0d_f,     &tg0d_f,     &tg0d_f,
-// #define THUMB_BLOP_LO       ((uint16_t)0x0800)
+/* #define THUMB_BLOP_LO       ((uint16_t)0x0800) */
 	&tg0e_0,     &tg0e_0,     &tg0e_0,     &tg0e_0,
 	&tg0e_0,     &tg0e_0,     &tg0e_0,     &tg0e_0,
 	&tg0e_0,     &tg0e_0,     &tg0e_0,     &tg0e_0,
@@ -259,7 +261,7 @@ static const arm7thumb_ophandler thumb_handler[0x40*0x10] =
 	&tg0e_1,     &tg0e_1,     &tg0e_1,     &tg0e_1,
 	&tg0e_1,     &tg0e_1,     &tg0e_1,     &tg0e_1,
 	&tg0e_1,     &tg0e_1,     &tg0e_1,     &tg0e_1,
-// #define THUMB_BLOP_LO       ((uint16_t)0x0800)
+/* #define THUMB_BLOP_LO       ((uint16_t)0x0800) */
 	&tg0f_0,     &tg0f_0,     &tg0f_0,     &tg0f_0,
 	&tg0f_0,     &tg0f_0,     &tg0f_0,     &tg0f_0,
 	&tg0f_0,     &tg0f_0,     &tg0f_0,     &tg0f_0,
@@ -357,7 +359,6 @@ static void tg01_0(uint32_t pc, uint32_t op)
 	uint32_t rs, rd, rrs;
 	int32_t offs;
 	/* ASR.. */
-	//if (op & THUMB_SHIFT_R) /* Shift right */
 	{
 		rs = (op & THUMB_ADDSUB_RS) >> THUMB_ADDSUB_RS_SHIFT;
 		rd = (op & THUMB_ADDSUB_RD) >> THUMB_ADDSUB_RD_SHIFT;
@@ -634,7 +635,7 @@ static void tg04_00_05(uint32_t pc, uint32_t op) /* ADC Rd, Rs */
 	uint32_t rd = (op & THUMB_ADDSUB_RD) >> THUMB_ADDSUB_RD_SHIFT;
 	uint32_t op2 = (GET_CPSR & C_MASK) ? 1 : 0;
 	uint32_t rn = GetRegister(rd) + GetRegister(rs) + op2;
-	HandleThumbALUAddFlags(rn, GetRegister(rd), (GetRegister(rs))); // ?
+	HandleThumbALUAddFlags(rn, GetRegister(rd), (GetRegister(rs))); /* ? */
 	SetRegister(rd, rn);
 }
 
@@ -644,7 +645,7 @@ static void tg04_00_06(uint32_t pc, uint32_t op)  /* SBC Rd, Rs */
 	uint32_t rd = (op & THUMB_ADDSUB_RD) >> THUMB_ADDSUB_RD_SHIFT;
 	uint32_t op2 = (GET_CPSR & C_MASK) ? 0 : 1;
 	uint32_t rn = GetRegister(rd) - GetRegister(rs) - op2;
-	HandleThumbALUSubFlags(rn, GetRegister(rd), (GetRegister(rs))); //?
+	HandleThumbALUSubFlags(rn, GetRegister(rd), (GetRegister(rs))); /* ? */
 	SetRegister(rd, rn);
 }
 
@@ -747,8 +748,9 @@ static void tg04_00_0f(uint32_t pc, uint32_t op) /* MVN Rd, Rs */
 	R15 += 2;
 }
 
-/* ADD Rd, Rs group */
-
+/**
+ * ADD Rd, Rs group
+ */
 static void tg04_01_00(uint32_t pc, uint32_t op)
 {
 	fatalerror("%08x: G4-1-0 Undefined Thumb instruction: %04x %x\n", pc, op, (op & THUMB_HIREG_H) >> THUMB_HIREG_H_SHIFT);
@@ -759,7 +761,7 @@ static void tg04_01_01(uint32_t pc, uint32_t op) /* ADD Rd, HRs */
 	uint32_t rs = (op & THUMB_HIREG_RS) >> THUMB_HIREG_RS_SHIFT;
 	uint32_t rd = op & THUMB_HIREG_RD;
 	SetRegister(rd, GetRegister(rd) + GetRegister(rs+8));
-	// emulate the effects of pre-fetch
+	/* emulate the effects of pre-fetch */
 	if (rs == 7)
 	{
 		SetRegister(rd, GetRegister(rd) + 4);
@@ -786,7 +788,7 @@ static void tg04_01_03(uint32_t pc, uint32_t op) /* Add HRd, HRs */
 	uint32_t rs = (op & THUMB_HIREG_RS) >> THUMB_HIREG_RS_SHIFT;
 	uint32_t rd = op & THUMB_HIREG_RD;
 	SetRegister(rd+8, GetRegister(rd+8) + GetRegister(rs+8));
-	// emulate the effects of pre-fetch
+	/* emulate the effects of pre-fetch */
 	if (rs == 7)
 	{
 		SetRegister(rd+8, GetRegister(rd+8) + 4);
@@ -833,7 +835,9 @@ static void tg04_01_13(uint32_t pc, uint32_t op) /* CMP Hd, Hs */
 
 /* MOV group */
 
-// "The action of H1 = 0, H2 = 0 for Op = 00 (ADD), Op = 01 (CMP) and Op = 10 (MOV) is undefined, and should not be used."
+/**
+ * "The action of H1 = 0, H2 = 0 for Op = 00 (ADD), Op = 01 (CMP) and Op = 10 (MOV) is undefined, and should not be used."
+ */
 static void tg04_01_20(uint32_t pc, uint32_t op) /* MOV Rd, Rs (undefined) */
 {
 	uint32_t rs = (op & THUMB_HIREG_RS) >> THUMB_HIREG_RS_SHIFT;
@@ -933,13 +937,15 @@ static void tg04_01_31(uint32_t pc, uint32_t op)
 	R15 = addr;
 }
 
-/* BLX */
+/**
+ * BLX
+ */
 static void tg04_01_32(uint32_t pc, uint32_t op)
 {
 	uint32_t addr = GetRegister((op & THUMB_HIREG_RS) >> THUMB_HIREG_RS_SHIFT);
 	SetRegister(14, (R15 + 2) | 1);
 
-	// are we also switching to ARM mode?
+	/* are we also switching to ARM mode? */
 	if (!(addr & 1))
 	{
 		set_cpsr(GET_CPSR & ~T_MASK);
@@ -968,8 +974,9 @@ static void tg04_0203(uint32_t pc, uint32_t op)
 	R15 += 2;
 }
 
-/* LDR* STR* group */
-
+/**
+ * LDR* STR* group
+ */
 static void tg05_0(uint32_t pc, uint32_t op)  /* STR Rd, [Rn, Rm] */
 {
 	uint32_t rm = (op & THUMB_GROUP5_RM) >> THUMB_GROUP5_RM_SHIFT;
@@ -1073,12 +1080,13 @@ static void tg06_1(uint32_t pc, uint32_t op) /* Load */
 	uint32_t rn = (op & THUMB_ADDSUB_RS) >> THUMB_ADDSUB_RS_SHIFT;
 	uint32_t rd = op & THUMB_ADDSUB_RD;
 	int32_t offs = ((op & THUMB_LSOP_OFFS) >> THUMB_LSOP_OFFS_SHIFT) << 2;
-	SetRegister(rd, READ32(GetRegister(rn) + offs)); // fix
+	SetRegister(rd, READ32(GetRegister(rn) + offs)); /* fix */
 	R15 += 2;
 }
 
-/* Byte Store w/ Immeidate Offset */
-
+/**
+ * Byte Store w/ Immeidate Offset
+ */
 static void tg07_0(uint32_t pc, uint32_t op) /* Store */
 {
 	uint32_t rn = (op & THUMB_ADDSUB_RS) >> THUMB_ADDSUB_RS_SHIFT;
@@ -1097,8 +1105,9 @@ static void tg07_1(uint32_t pc, uint32_t op)  /* Load */
 	R15 += 2;
 }
 
-/* Load/Store Halfword */
-
+/**
+ * Load/Store Halfword
+ */
 static void tg08_0(uint32_t pc, uint32_t op) /* Store */
 {
 	uint32_t imm = (op & THUMB_HALFOP_OFFS) >> THUMB_HALFOP_OFFS_SHIFT;
@@ -1117,8 +1126,9 @@ static void tg08_1(uint32_t pc, uint32_t op) /* Load */
 	R15 += 2;
 }
 
-/* Stack-Relative Load/Store */
-
+/**
+ * Stack-Relative Load/Store
+ */
 static void tg09_0(uint32_t pc, uint32_t op) /* Store */
 {
 	uint32_t rd = (op & THUMB_STACKOP_RD) >> THUMB_STACKOP_RD_SHIFT;
@@ -1136,8 +1146,9 @@ static void tg09_1(uint32_t pc, uint32_t op) /* Load */
 	R15 += 2;
 }
 
-/* Get relative address */
-
+/**
+ * Get relative address
+ */
 static void tg0a_0(uint32_t pc, uint32_t op)  /* ADD Rd, PC, #nn */
 {
 	uint32_t rd = (op & THUMB_RELADDR_RD) >> THUMB_RELADDR_RD_SHIFT;
@@ -1297,11 +1308,14 @@ static void tg0b_f(uint32_t pc, uint32_t op)
 
 /* Multiple Load/Store */
 
-// "The address should normally be a word aligned quantity and non-word aligned addresses do not affect the instruction."
-// "However, the bottom 2 bits of the address will appear on A[1:0] and might be interpreted by the memory system."
+/*
+ * "The address should normally be a word aligned quantity and non-word aligned addresses do not affect the instruction."
+ * "However, the bottom 2 bits of the address will appear on A[1:0] and might be interpreted by the memory system."
+ */
 
-// Endrift says LDMIA/STMIA ignore the low 2 bits and GBA Test Suite assumes it.
-
+/**
+ * Endrift says LDMIA/STMIA ignore the low 2 bits and GBA Test Suite assumes it.
+ */
 static void tg0c_0(uint32_t pc, uint32_t op) /* Store */
 {
 	uint32_t rd = (op & THUMB_MULTLS_BASE) >> THUMB_MULTLS_BASE_SHIFT;
@@ -1338,9 +1352,10 @@ static void tg0c_1(uint32_t pc, uint32_t op) /* Load */
 	R15 += 2;
 }
 
-/* Conditional Branch */
-
-static void tg0d_0(uint32_t pc, uint32_t op) // COND_EQ:
+/**
+ * Conditional Branch
+ */
+static void tg0d_0(uint32_t pc, uint32_t op) /* COND_EQ: */
 {
 	int32_t offs = (int8_t)(op & THUMB_INSN_IMM);
 	if (Z_IS_SET(GET_CPSR))
@@ -1354,7 +1369,7 @@ static void tg0d_0(uint32_t pc, uint32_t op) // COND_EQ:
 
 }
 
-static void tg0d_1(uint32_t pc, uint32_t op) // COND_NE:
+static void tg0d_1(uint32_t pc, uint32_t op) /* COND_NE: */
 {
 	int32_t offs = (int8_t)(op & THUMB_INSN_IMM);
 	if (Z_IS_CLEAR(GET_CPSR))
@@ -1367,7 +1382,7 @@ static void tg0d_1(uint32_t pc, uint32_t op) // COND_NE:
 	}
 }
 
-static void tg0d_2(uint32_t pc, uint32_t op) // COND_CS:
+static void tg0d_2(uint32_t pc, uint32_t op) /* COND_CS: */
 {
 	int32_t offs = (int8_t)(op & THUMB_INSN_IMM);
 	if (C_IS_SET(GET_CPSR))
@@ -1380,7 +1395,7 @@ static void tg0d_2(uint32_t pc, uint32_t op) // COND_CS:
 	}
 }
 
-static void tg0d_3(uint32_t pc, uint32_t op) // COND_CC:
+static void tg0d_3(uint32_t pc, uint32_t op) /* COND_CC: */
 {
 	int32_t offs = (int8_t)(op & THUMB_INSN_IMM);
 	if (C_IS_CLEAR(GET_CPSR))
@@ -1393,7 +1408,7 @@ static void tg0d_3(uint32_t pc, uint32_t op) // COND_CC:
 	}
 }
 
-static void tg0d_4(uint32_t pc, uint32_t op) // COND_MI:
+static void tg0d_4(uint32_t pc, uint32_t op) /* COND_MI: */
 {
 	int32_t offs = (int8_t)(op & THUMB_INSN_IMM);
 	if (N_IS_SET(GET_CPSR))
@@ -1406,7 +1421,7 @@ static void tg0d_4(uint32_t pc, uint32_t op) // COND_MI:
 	}
 }
 
-static void tg0d_5(uint32_t pc, uint32_t op) // COND_PL:
+static void tg0d_5(uint32_t pc, uint32_t op) /* COND_PL: */
 {
 	int32_t offs = (int8_t)(op & THUMB_INSN_IMM);
 	if (N_IS_CLEAR(GET_CPSR))
@@ -1419,7 +1434,7 @@ static void tg0d_5(uint32_t pc, uint32_t op) // COND_PL:
 	}
 }
 
-static void tg0d_6(uint32_t pc, uint32_t op) // COND_VS:
+static void tg0d_6(uint32_t pc, uint32_t op) /* COND_VS: */
 {
 	int32_t offs = (int8_t)(op & THUMB_INSN_IMM);
 	if (V_IS_SET(GET_CPSR))
@@ -1432,7 +1447,7 @@ static void tg0d_6(uint32_t pc, uint32_t op) // COND_VS:
 	}
 }
 
-static void tg0d_7(uint32_t pc, uint32_t op) // COND_VC:
+static void tg0d_7(uint32_t pc, uint32_t op) /* COND_VC: */
 {
 	int32_t offs = (int8_t)(op & THUMB_INSN_IMM);
 	if (V_IS_CLEAR(GET_CPSR))
@@ -1445,7 +1460,7 @@ static void tg0d_7(uint32_t pc, uint32_t op) // COND_VC:
 	}
 }
 
-static void tg0d_8(uint32_t pc, uint32_t op) // COND_HI:
+static void tg0d_8(uint32_t pc, uint32_t op) /* COND_HI: */
 {
 	int32_t offs = (int8_t)(op & THUMB_INSN_IMM);
 	if (C_IS_SET(GET_CPSR) && Z_IS_CLEAR(GET_CPSR))
@@ -1458,7 +1473,7 @@ static void tg0d_8(uint32_t pc, uint32_t op) // COND_HI:
 	}
 }
 
-static void tg0d_9(uint32_t pc, uint32_t op) // COND_LS:
+static void tg0d_9(uint32_t pc, uint32_t op) /* COND_LS: */
 {
 	int32_t offs = (int8_t)(op & THUMB_INSN_IMM);
 	if (C_IS_CLEAR(GET_CPSR) || Z_IS_SET(GET_CPSR))
@@ -1471,7 +1486,7 @@ static void tg0d_9(uint32_t pc, uint32_t op) // COND_LS:
 	}
 }
 
-static void tg0d_a(uint32_t pc, uint32_t op) // COND_GE:
+static void tg0d_a(uint32_t pc, uint32_t op) /* COND_GE: */
 {
 	int32_t offs = (int8_t)(op & THUMB_INSN_IMM);
 	if (!(GET_CPSR & N_MASK) == !(GET_CPSR & V_MASK))
@@ -1484,7 +1499,7 @@ static void tg0d_a(uint32_t pc, uint32_t op) // COND_GE:
 	}
 }
 
-static void tg0d_b(uint32_t pc, uint32_t op) // COND_LT:
+static void tg0d_b(uint32_t pc, uint32_t op) /* COND_LT: */
 {
 	int32_t offs = (int8_t)(op & THUMB_INSN_IMM);
 	if (!(GET_CPSR & N_MASK) != !(GET_CPSR & V_MASK))
@@ -1497,7 +1512,7 @@ static void tg0d_b(uint32_t pc, uint32_t op) // COND_LT:
 	}
 }
 
-static void tg0d_c(uint32_t pc, uint32_t op) // COND_GT:
+static void tg0d_c(uint32_t pc, uint32_t op) /* COND_GT: */
 {
 	int32_t offs = (int8_t)(op & THUMB_INSN_IMM);
 	if (Z_IS_CLEAR(GET_CPSR) && !(GET_CPSR & N_MASK) == !(GET_CPSR & V_MASK))
@@ -1510,7 +1525,7 @@ static void tg0d_c(uint32_t pc, uint32_t op) // COND_GT:
 	}
 }
 
-static void tg0d_d(uint32_t pc, uint32_t op) // COND_LE:
+static void tg0d_d(uint32_t pc, uint32_t op) /* COND_LE: */
 {
 	int32_t offs = (int8_t)(op & THUMB_INSN_IMM);
 	if (Z_IS_SET(GET_CPSR) || !(GET_CPSR & N_MASK) != !(GET_CPSR & V_MASK))
@@ -1523,20 +1538,21 @@ static void tg0d_d(uint32_t pc, uint32_t op) // COND_LE:
 	}
 }
 
-static void tg0d_e(uint32_t pc, uint32_t op) // COND_AL:
+static void tg0d_e(uint32_t pc, uint32_t op) /* COND_AL: */
 {
 	fatalerror("%08x: Undefined Thumb instruction: %04x (ARM9 reserved)\n", pc, op);
 }
 
-static void tg0d_f(uint32_t pc, uint32_t op) // COND_NV:   // SWI (this is sort of a "hole" in the opcode encoding)
+static void tg0d_f(uint32_t pc, uint32_t op) /* COND_NV:   // SWI (this is sort of a "hole" in the opcode encoding) */
 {
 	m_pendingSwi = 1;
 	update_irq_state();
 	arm7_check_irq_state();
 }
 
-/* B #offs */
-
+/**
+ * B #offs
+ */
 static void tg0e_0(uint32_t pc, uint32_t op)
 {
 	int32_t offs = sign_extend((op & THUMB_BRANCH_OFFS) << 1, 12);
@@ -1574,5 +1590,5 @@ static void tg0f_1(uint32_t pc, uint32_t op) /* BL */
 	addr += (op & THUMB_BLOP_OFFS) << 1;
 	SetRegister(14, (R15 + 2) | 1);
 	R15 = addr;
-	//R15 += 2;
+	/* R15 += 2; */
 }

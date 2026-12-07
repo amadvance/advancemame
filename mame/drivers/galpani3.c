@@ -1,73 +1,68 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Uki
 /*
-    Gals Panic 3
-    (c) Kaneko 1995
-
-    Driver by David Haywood
-
-    Original Skeleton driver by David Haywood
-    Early Progress by Sebastien Volpe
-
-Check done by main code, as part of EEPROM data:
-'Gals Panic 3 v0.96 95/08/29(Tue)'
-
- Sprites are from Supernova
- Backgrounds are 3x bitmap layers + some kind of priority / mask layer
- The bitmaps have blitter devices to decompress RLE rom data into them
-
-*/
-
-/*
-
-Gals Panic 3 (JPN Ver.)
-(c)1995 Kaneko
-
-CPU:    68000-16
-Sound:  YMZ280B-F
-OSC:    28.6363MHz
-        33.3333MHz
-EEPROM: 93C46
-Chips.: GRAP2 x3                <- R/G/B Chips?
-        APRIO-GL
-        BABY004
-        GCNT2
-        TBSOP01                 <- ToyBox NEC uPD78324 series MCU with 32K internal rom
-        CG24173 6186            <- Sprites, see suprnova.c
-        CG24143 4181            <- ^
-
-
-G3P0J1.71     prg.
-G3P1J1.102
-
-GP340000.123  chr.
-GP340100.122
-GP340200.121
-GP340300.120
-G3G0J0.101
-G3G1J0.100
-
-G3D0X0.134
-
-GP320000.1    OBJ chr.
-
-GP310000.41   sound data
-GP310100.40
-
-
---- Team Japump!!! ---
-Dumped by Uki
-10/22/2000
-
-*/
+ *     Gals Panic 3
+ *     (c) Kaneko 1995
+ *
+ *     Driver by David Haywood
+ *
+ *     Original Skeleton driver by David Haywood
+ *     Early Progress by Sebastien Volpe
+ *
+ * Check done by main code, as part of EEPROM data:
+ * 'Gals Panic 3 v0.96 95/08/29(Tue)'
+ *
+ *  Sprites are from Supernova
+ *  Backgrounds are 3x bitmap layers + some kind of priority / mask layer
+ *  The bitmaps have blitter devices to decompress RLE rom data into them
+ */
 
 /*
-Differences from MAME:
-- The Toybox MCU is simulated with the shared Kaneko 16 helpers.
-- The three GRAP2 chips are implemented inline in this driver.
-- The framebuffer brightness registers only enable or disable a layer,
-  there is no alpha blending.
-*/
+ * Gals Panic 3 (JPN Ver.)
+ * (c)1995 Kaneko
+ *
+ * CPU:    68000-16
+ * Sound:  YMZ280B-F
+ * OSC:    28.6363MHz
+ *         33.3333MHz
+ * EEPROM: 93C46
+ * Chips.: GRAP2 x3                <- R/G/B Chips?
+ *         APRIO-GL
+ *         BABY004
+ *         GCNT2
+ *         TBSOP01                 <- ToyBox NEC uPD78324 series MCU with 32K internal rom
+ *         CG24173 6186            <- Sprites, see suprnova.c
+ *         CG24143 4181            <- ^
+ *
+ * G3P0J1.71     prg.
+ * G3P1J1.102
+ *
+ * GP340000.123  chr.
+ * GP340100.122
+ * GP340200.121
+ * GP340300.120
+ * G3G0J0.101
+ * G3G1J0.100
+ *
+ * G3D0X0.134
+ *
+ * GP320000.1    OBJ chr.
+ *
+ * GP310000.41   sound data
+ * GP310100.40
+ *
+ * --- Team Japump!!! ---
+ * Dumped by Uki
+ * 10/22/2000
+ */
+
+/*
+ * Differences from MAME:
+ * - The Toybox MCU is simulated with the shared Kaneko 16 helpers.
+ * - The three GRAP2 chips are implemented inline in this driver.
+ * - The framebuffer brightness registers only enable or disable a layer,
+ *   there is no alpha blending.
+ */
 
 #include "driver.h"
 #include "sound/ymz280b.h"
@@ -75,12 +70,6 @@ Differences from MAME:
 
 extern void skns_sprite_kludge(int x, int y);
 extern void skns_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT32 *ram, int ram_size, int gfxregion, UINT32 *regs, int encode_priority);
-
-/***************************************************************************
-
- video
-
-***************************************************************************/
 
 #define GRAP2_PEN_BASE 0x4000
 #define GRAP2_PEN_COUNT 0x101
@@ -353,27 +342,27 @@ VIDEO_UPDATE(galpani3)
 
 INPUT_PORTS_START( galpani3 )
 
-	PORT_START	// IN0 - Player Controls
+	PORT_START	/* IN0 - Player Controls */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP	) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT	) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT	) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // ?
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* ? */
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START	// IN1 - Player Controls
+	PORT_START	/* IN1 - Player Controls */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP	) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN	) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT	) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT	) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // ?
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* ? */
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START	// IN2 - Coins
+	PORT_START	/* IN2 - Coins */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_COIN1  ) PORT_IMPULSE(2)
@@ -383,7 +372,7 @@ INPUT_PORTS_START( galpani3 )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNUSED	)
 
-	PORT_START	// IN3 - DSW provided by the MCU - $200386.b <- $400200
+	PORT_START	/* IN3 - DSW provided by the MCU - $200386.b <- $400200 */
 	PORT_DIPNAME( 0x0100, 0x0100, "Test Mode" )
 	PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -441,12 +430,6 @@ static WRITE16_HANDLER( galpani3_priority_scrolly_w )
 }
 
 
-/***************************************************************************
-
-                            Toybox MCU simulation
-
-***************************************************************************/
-
 static void galpani3_mcu_run(void)
 {
 	UINT16 mcu_command = kaneko16_mcu_ram[0x0010/2];
@@ -455,7 +438,7 @@ static void galpani3_mcu_run(void)
 
 	switch (mcu_command >> 8)
 	{
-		case 0x02:	// Read from NVRAM
+		case 0x02:	/* Read from NVRAM */
 		{
 			mame_file *f;
 			if ((f = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 0)) != 0)
@@ -466,7 +449,7 @@ static void galpani3_mcu_run(void)
 		}
 		break;
 
-		case 0x42:	// Write to NVRAM
+		case 0x42:	/* Write to NVRAM */
 		{
 			mame_file *f;
 			if ((f = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 1)) != 0)
@@ -477,11 +460,11 @@ static void galpani3_mcu_run(void)
 		}
 		break;
 
-		case 0x03:	// DSW
+		case 0x03:	/* DSW */
 			kaneko16_mcu_ram[mcu_offset] = readinputport(3);
 		break;
 
-		case 0x04:	// Protection
+		case 0x04:	/* Protection */
 			toybox_handle_04_region(mcu_data, kaneko16_mcu_ram, REGION_CPU2);
 		break;
 	}
@@ -490,13 +473,13 @@ static void galpani3_mcu_run(void)
 static ADDRESS_MAP_START( galpani3_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x17ffff) AM_ROM
 
-	AM_RANGE(0x200000, 0x20ffff) AM_RAM // area [B] - Work RAM
-	AM_RANGE(0x280000, 0x287fff) AM_RAM AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16) // area [A] - palette for sprites
+	AM_RANGE(0x200000, 0x20ffff) AM_RAM /* area [B] - Work RAM */
+	AM_RANGE(0x280000, 0x287fff) AM_RAM AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16) /* area [A] - palette for sprites */
 
 	AM_RANGE(0x300000, 0x303fff) AM_RAM AM_BASE(&galpani3_spriteram) AM_WRITE(galpani3_suprnova_sprite32_w)
 	AM_RANGE(0x380000, 0x38003f) AM_RAM AM_BASE(&galpani3_sprregs) AM_WRITE(galpani3_suprnova_sprite32regs_w)
 
-	AM_RANGE(0x400000, 0x40ffff) AM_RAM AM_BASE(&kaneko16_mcu_ram) // area [C]
+	AM_RANGE(0x400000, 0x40ffff) AM_RAM AM_BASE(&kaneko16_mcu_ram) /* area [C] */
 
 	AM_RANGE(0x580000, 0x580001) AM_WRITE(toybox_mcu_com0_w)
 	AM_RANGE(0x600000, 0x600001) AM_WRITE(toybox_mcu_com1_w)
@@ -524,28 +507,28 @@ static ADDRESS_MAP_START( galpani3_map, ADDRESS_SPACE_PROGRAM, 16 )
 	GRAP2_MAP(0xa00000, 1)
 	GRAP2_MAP(0xc00000, 2)
 
-	// priority / alpha buffer
-	AM_RANGE(0xe00000, 0xe7ffff) AM_RAM AM_BASE(&galpani3_priority_buffer) // area [J] - A area ? odd bytes only, initialized 00..ff,00..ff,..., then cleared
+	/* priority / alpha buffer */
+	AM_RANGE(0xe00000, 0xe7ffff) AM_RAM AM_BASE(&galpani3_priority_buffer) /* area [J] - A area ? odd bytes only, initialized 00..ff,00..ff,..., then cleared */
 	AM_RANGE(0xe80000, 0xe80001) AM_WRITE(galpani3_priority_scrollx_w)
 	AM_RANGE(0xe80002, 0xe80003) AM_WRITE(galpani3_priority_scrolly_w)
 
-	AM_RANGE(0xf00000, 0xf00001) AM_NOP // ? written once (2nd opcode, $1.b)
+	AM_RANGE(0xf00000, 0xf00001) AM_NOP /* ? written once (2nd opcode, $1.b) */
 	AM_RANGE(0xf00010, 0xf00011) AM_READ(input_port_0_word_r)
 	AM_RANGE(0xf00012, 0xf00013) AM_READ(input_port_1_word_r)
 	AM_RANGE(0xf00014, 0xf00015) AM_READ(input_port_2_word_r)
-	AM_RANGE(0xf00016, 0xf00017) AM_NOP // ? read, but overwritten
+	AM_RANGE(0xf00016, 0xf00017) AM_NOP /* ? read, but overwritten */
 
-	AM_RANGE(0xf00020, 0xf00021) AM_WRITE(YMZ280B_register_0_lsb_w)	// sound
-	AM_RANGE(0xf00022, 0xf00023) AM_WRITE(YMZ280B_data_0_lsb_w)		//
-	AM_RANGE(0xf00040, 0xf00041) AM_READWRITE(watchdog_reset16_r, watchdog_reset16_w)	// watchdog
-	AM_RANGE(0xf00050, 0xf00051) AM_NOP // ? written once (3rd opcode, $30.b)
+	AM_RANGE(0xf00020, 0xf00021) AM_WRITE(YMZ280B_register_0_lsb_w)	/* sound */
+	AM_RANGE(0xf00022, 0xf00023) AM_WRITE(YMZ280B_data_0_lsb_w)
+	AM_RANGE(0xf00040, 0xf00041) AM_READWRITE(watchdog_reset16_r, watchdog_reset16_w)	/* watchdog */
+	AM_RANGE(0xf00050, 0xf00051) AM_NOP /* ? written once (3rd opcode, $30.b) */
 ADDRESS_MAP_END
 
 
 static struct YMZ280Binterface ymz280b_intf =
 {
 	REGION_SOUND1,
-	0	// irq ?
+	0	/* irq ? */
 };
 
 static MACHINE_RESET( galpani3 )
@@ -607,12 +590,12 @@ ROM_START( galpani3 ) /* All game text in English */
 	ROM_LOAD( "gp320000.1", 0x000000, 0x200000, CRC(a0112827) SHA1(0a6c78d71b75a1d78215aab3104176aa1769b14f) )
 
 	ROM_REGION( 0x1000000, REGION_GFX2, 0 ) /* Backgrounds - RLE encoded */
-	ROM_LOAD( "gp340000.123", 0x000000, 0x200000, CRC(a58a26b1) SHA1(832d70cce1b4f04fa50fc221962ff6cc4287cb92) )		// 19950414GROMACap
-	ROM_LOAD( "gp340100.122", 0x200000, 0x200000, CRC(746fe4a8) SHA1(a5126ae9e83d556277d31b166296a708c311a902) )		// 19950414GROMBCap
-	ROM_LOAD( "gp340200.121", 0x400000, 0x200000, CRC(e9bc15c8) SHA1(2c6a10e768709d1937d9206970553f4101ce9016) )		// 19950414GROMCCap
-	ROM_LOAD( "gp340300.120", 0x600000, 0x200000, CRC(59062eef) SHA1(936977c20d83540c1e0f65d429c7ebea201ef991) )		// 19950414GROMDCap
-	ROM_LOAD16_BYTE( "g3g0j0.101", 0xe00000, 0x040000, CRC(fbb1e0dc) SHA1(14f6377afd93054aa5dc38af235ae12b932e847f) )	// 19950523GROMECap
-	ROM_LOAD16_BYTE( "g3g1j0.100", 0xe00001, 0x040000, CRC(18edb5f0) SHA1(5e2ed0105b3e6037f6116494d3b186a368824171) )	//
+	ROM_LOAD( "gp340000.123", 0x000000, 0x200000, CRC(a58a26b1) SHA1(832d70cce1b4f04fa50fc221962ff6cc4287cb92) )		/* 19950414GROMACap */
+	ROM_LOAD( "gp340100.122", 0x200000, 0x200000, CRC(746fe4a8) SHA1(a5126ae9e83d556277d31b166296a708c311a902) )		/* 19950414GROMBCap */
+	ROM_LOAD( "gp340200.121", 0x400000, 0x200000, CRC(e9bc15c8) SHA1(2c6a10e768709d1937d9206970553f4101ce9016) )		/* 19950414GROMCCap */
+	ROM_LOAD( "gp340300.120", 0x600000, 0x200000, CRC(59062eef) SHA1(936977c20d83540c1e0f65d429c7ebea201ef991) )		/* 19950414GROMDCap */
+	ROM_LOAD16_BYTE( "g3g0j0.101", 0xe00000, 0x040000, CRC(fbb1e0dc) SHA1(14f6377afd93054aa5dc38af235ae12b932e847f) )	/* 19950523GROMECap */
+	ROM_LOAD16_BYTE( "g3g1j0.100", 0xe00001, 0x040000, CRC(18edb5f0) SHA1(5e2ed0105b3e6037f6116494d3b186a368824171) )
 
 	ROM_REGION( 0x300000, REGION_SOUND1, 0 ) /* Samples */
 	ROM_LOAD( "gp310100.40", 0x000000, 0x200000, CRC(6a0b1d12) SHA1(11fed80b96d07fddb27599743991c58c12c048e0) )
@@ -631,12 +614,12 @@ ROM_START( galpani3j ) /* Some game text in Japanese, but no "For use in Japan" 
 	ROM_LOAD( "gp320000.1", 0x000000, 0x200000, CRC(a0112827) SHA1(0a6c78d71b75a1d78215aab3104176aa1769b14f) )
 
 	ROM_REGION( 0x1000000, REGION_GFX2, 0 ) /* Backgrounds - RLE encoded */
-	ROM_LOAD( "gp340000.123", 0x000000, 0x200000, CRC(a58a26b1) SHA1(832d70cce1b4f04fa50fc221962ff6cc4287cb92) )		// 19950414GROMACap
-	ROM_LOAD( "gp340100.122", 0x200000, 0x200000, CRC(746fe4a8) SHA1(a5126ae9e83d556277d31b166296a708c311a902) )		// 19950414GROMBCap
-	ROM_LOAD( "gp340200.121", 0x400000, 0x200000, CRC(e9bc15c8) SHA1(2c6a10e768709d1937d9206970553f4101ce9016) )		// 19950414GROMCCap
-	ROM_LOAD( "gp340300.120", 0x600000, 0x200000, CRC(59062eef) SHA1(936977c20d83540c1e0f65d429c7ebea201ef991) )		// 19950414GROMDCap
-	ROM_LOAD16_BYTE( "g3g0j0.101", 0xe00000, 0x040000, CRC(fbb1e0dc) SHA1(14f6377afd93054aa5dc38af235ae12b932e847f) )	// 19950523GROMECap
-	ROM_LOAD16_BYTE( "g3g1j0.100", 0xe00001, 0x040000, CRC(18edb5f0) SHA1(5e2ed0105b3e6037f6116494d3b186a368824171) )	//
+	ROM_LOAD( "gp340000.123", 0x000000, 0x200000, CRC(a58a26b1) SHA1(832d70cce1b4f04fa50fc221962ff6cc4287cb92) )		/* 19950414GROMACap */
+	ROM_LOAD( "gp340100.122", 0x200000, 0x200000, CRC(746fe4a8) SHA1(a5126ae9e83d556277d31b166296a708c311a902) )		/* 19950414GROMBCap */
+	ROM_LOAD( "gp340200.121", 0x400000, 0x200000, CRC(e9bc15c8) SHA1(2c6a10e768709d1937d9206970553f4101ce9016) )		/* 19950414GROMCCap */
+	ROM_LOAD( "gp340300.120", 0x600000, 0x200000, CRC(59062eef) SHA1(936977c20d83540c1e0f65d429c7ebea201ef991) )		/* 19950414GROMDCap */
+	ROM_LOAD16_BYTE( "g3g0j0.101", 0xe00000, 0x040000, CRC(fbb1e0dc) SHA1(14f6377afd93054aa5dc38af235ae12b932e847f) )	/* 19950523GROMECap */
+	ROM_LOAD16_BYTE( "g3g1j0.100", 0xe00001, 0x040000, CRC(18edb5f0) SHA1(5e2ed0105b3e6037f6116494d3b186a368824171) )
 
 	ROM_REGION( 0x300000, REGION_SOUND1, 0 ) /* Samples */
 	ROM_LOAD( "gp310100.40", 0x000000, 0x200000, CRC(6a0b1d12) SHA1(11fed80b96d07fddb27599743991c58c12c048e0) )

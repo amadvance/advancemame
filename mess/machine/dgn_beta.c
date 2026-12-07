@@ -1,57 +1,55 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-  machine\dgn_beta.c (machine.c)
-
-	Moved out of dragon.c, 2005-05-05, P.Harvey-Smith.
-	
-	I decided to move this out of the main Dragon/CoCo source files, as 
-	the Beta is so radically different from the other Dragon machines that 
-	this made more sense (to me at least).
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-  References:
-	Disassembly of Dragon Beta ROM, examination of only (known) surviving board.
-	
-  TODO:
-	Pretty much everything !
-	
-	Display working with 6845 taking data from rom.
-	
-  2005-05-10
-	Memory banking seems to be working, as documented in code comments below.
-
-  2005-05-31
-	CPU#2 now executes code correctly to do transfers from WD2797.
-
-  2005-06-03
-  
-	When fed a standard OS-9 boot disk it reads in the boot file and attempts
-	to start it, not being able to find init, it fails. Hopefully I will
-	soon have an image of a Beta boot disk.
-	
-  2005-11-29
-  
-	Major track tracing excersise on scans of bare beta board, reveal where a 
-	whole bunch of the PIA lines go, especially the IRQs, most of them go back
-	to the IRQ line on the main CPU.
-
-  2005-12-07
-  
-	First booted to OS9 prompt, did not execute startup scripts.
-
-  2005-12-08
-	
-	Fixed density setting on WD2797, so density of read data is now
-	correctlty set as required by OS-9. This was the reason startup 
-	script was not being executed as Beta disks have a single denisty 
-	boot track, however the rest of the disk is double density.
-	Booted completely to OS-9, including running startup script.
-	
-***************************************************************************/
+/*
+ * machine\dgn_beta.c (machine.c)
+ *
+ *   Moved out of dragon.c, 2005-05-05, P.Harvey-Smith.
+ *
+ *   I decided to move this out of the main Dragon/CoCo source files, as
+ *   the Beta is so radically different from the other Dragon machines that
+ *   this made more sense (to me at least).
+ *
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ *
+ * References:
+ *   Disassembly of Dragon Beta ROM, examination of only (known) surviving board.
+ *
+ * TODO:
+ *   Pretty much everything !
+ *
+ *   Display working with 6845 taking data from rom.
+ *
+ * 2005-05-10
+ *   Memory banking seems to be working, as documented in code comments below.
+ *
+ * 2005-05-31
+ *   CPU#2 now executes code correctly to do transfers from WD2797.
+ *
+ * 2005-06-03
+ *
+ *   When fed a standard OS-9 boot disk it reads in the boot file and attempts
+ *   to start it, not being able to find init, it fails. Hopefully I will
+ *   soon have an image of a Beta boot disk.
+ *
+ * 2005-11-29
+ *
+ *   Major track tracing excersise on scans of bare beta board, reveal where a
+ *   whole bunch of the PIA lines go, especially the IRQs, most of them go back
+ *   to the IRQ line on the main CPU.
+ *
+ * 2005-12-07
+ *
+ *   First booted to OS9 prompt, did not execute startup scripts.
+ *
+ * 2005-12-08
+ *
+ *   Fixed density setting on WD2797, so density of read data is now
+ *   correctlty set as required by OS-9. This was the reason startup
+ *   script was not being executed as Beta disks have a single denisty
+ *   boot track, however the rest of the disk is double density.
+ *   Booted completely to OS-9, including running startup script.
+ */
 
 #include <math.h>
 #include <assert.h>
@@ -71,16 +69,19 @@ static UINT8 *system_rom;
 /* Only log errors if debugging ! */
 #ifdef MAME_DEBUG
 
-//#define LOG_BANK_UPDATE
-//#define LOG_DEFAULT_TASK
-//#define LOG_PAGE_WRITE
-//#define LOG_HALT
-//#define LOG_TASK
+/*
+ * #define LOG_BANK_UPDATE
+ * #define LOG_DEFAULT_TASK
+ * #define LOG_PAGE_WRITE
+ * #define LOG_HALT
+ * #define LOG_TASK
+ */
 #define LOG_KEYBOARD
 
 #endif
 
-/* These sets of defines control logging.  When MAME_DEBUG is off, all logging
+/*
+ * These sets of defines control logging.  When MAME_DEBUG is off, all logging
  * is off.  There is a different set of defines for when MAME_DEBUG is on so I
  * don't have to worry abount accidently committing a version of the driver
  * with logging enabled after doing some debugging work
@@ -168,12 +169,12 @@ static const pia6821_interface dgnbeta_pia_intf[] =
 	}
 };
 
-// Info for bank switcher
+/* Info for bank switcher */
 struct bank_info_entry
 {
-	write8_handler handler;	// Pointer to write handler
-	offs_t start;		// Offset of start of block
-	offs_t end;		// offset of end of block
+	write8_handler handler;	/* Pointer to write handler */
+	offs_t start;		/* Offset of start of block */
+	offs_t end;		/* offset of end of block */
 };
 
 static const struct bank_info_entry bank_info[] =
@@ -217,21 +218,20 @@ int IsIOPage(int	Page)
 		return 0;
 }
 
-//
-// Memory pager, maps machine's 1Mb total address space into the 64K addressable by the 6809.
-// This is in some way similar to the system used on the CoCo 3, except the beta uses 4K 
-// pages (instead of 8K on the CoCo), and has 16 task registers instead of the 2 on the CoCo.
-//
-// Each block of 16 page registers (1 for each task), is paged in at $FE00-$FE0F, the bottom 
-// 4 bits of the PIA register at $FCC0 seem to contain which task is active.
-// bit 6 of the same port seems to enable the memory paging
-//
-// For the purpose of this driver any block that is not ram, and is not a known ROM block,
-// is mapped to the first page of the boot rom, I do not know what happens in the real
-// hardware, however this does allow the boot rom to correctly size the RAM. 
-// this should probably be considdered a hack !
-//
-
+/**
+ * Memory pager, maps machine's 1Mb total address space into the 64K addressable by the 6809.
+ * This is in some way similar to the system used on the CoCo 3, except the beta uses 4K
+ * pages (instead of 8K on the CoCo), and has 16 task registers instead of the 2 on the CoCo.
+ *
+ * Each block of 16 page registers (1 for each task), is paged in at $FE00-$FE0F, the bottom
+ * 4 bits of the PIA register at $FCC0 seem to contain which task is active.
+ * bit 6 of the same port seems to enable the memory paging
+ *
+ * For the purpose of this driver any block that is not ram, and is not a known ROM block,
+ * is mapped to the first page of the boot rom, I do not know what happens in the real
+ * hardware, however this does allow the boot rom to correctly size the RAM.
+ * this should probably be considdered a hack !
+ */
 static void UpdateBanks(int first, int last)
 {
 	int		Page;
@@ -253,11 +253,9 @@ static void UpdateBanks(int first, int last)
 		else
 			MapPage = PageRegs[TaskReg][15].value;
 
-		//
-		// Map block, $00-$BF are ram, $FC-$FF are Boot ROM
-		//
+		/* Map block, $00-$BF are ram, $FC-$FF are Boot ROM */
 
-		if ((MapPage*4) < (RamSize-1))		// Block is ram
+		if ((MapPage*4) < (RamSize-1))		/* Block is ram */
 		{
 			if (!IsIOPage(Page)) 		
 			{
@@ -270,7 +268,7 @@ static void UpdateBanks(int first, int last)
 			}
 			writebank=bank_info[Page].handler;
 		}
-		else					// Block is rom, or undefined
+		else					/* Block is rom, or undefined */
 		{
 			if (MapPage>0xfB)
 			{
@@ -300,7 +298,6 @@ static void UpdateBanks(int first, int last)
 	}
 }
 
-//
 static void SetDefaultTask(void)
 {
 	int		Idx;
@@ -334,16 +331,19 @@ static void SetDefaultTask(void)
 	videoram=PageRegs[TaskReg][VideoPage].memory;
 }
 
-// Return the value of a page register
+/**
+ * Return the value of a page register
+ */
 READ8_HANDLER( dgn_beta_page_r )
 {
 	return PageRegs[PIATaskReg][offset].value;
 }
 
-// Write to a page register, writes to the register, and then checks to see
-// if memory banking is active, if it is, it calls UpdateBanks, to actually
-// setup the mappings.
-
+/**
+ * Write to a page register, writes to the register, and then checks to see
+ * if memory banking is active, if it is, it calls UpdateBanks, to actually
+ * setup the mappings.
+ */
 WRITE8_HANDLER( dgn_beta_page_w )
 {	
 	PageRegs[PIATaskReg][offset].value=data;
@@ -360,8 +360,10 @@ WRITE8_HANDLER( dgn_beta_page_w )
 	}
 }
 
-/*********************** Memory bank write handlers ************************/
-/* These actually write the data to the memory, and not to the page regs ! */
+/**
+ * Memory bank write handlers
+ * These actually write the data to the memory, and not to the page regs !
+ */
 static void dgn_beta_bank_memory(int offset, int data, int bank)
 {
 	PageRegs[TaskReg][bank].memory[offset]=data;
@@ -452,20 +454,20 @@ void dgnbeta_ram_bG_w(offs_t offset, UINT8 data)
 	dgn_beta_bank_memory(offset,data,16);
 }
 
-/* 
-The keyrow being scanned for any key is the lest significant bit 
-of the output shift register that is zero, most of the time there should 
-only be one row active e.g.
-
-Shifter		Row being scanned
-1111111110	0
-1111111101	1
-1111111011	2
-
-etc.
-
-Returns row number or -1 if none selected.
-*/
+/**
+ * The keyrow being scanned for any key is the lest significant bit
+ * of the output shift register that is zero, most of the time there should
+ * only be one row active e.g.
+ *
+ * Shifter     Row being scanned
+ * 1111111110  0
+ * 1111111101  1
+ * 1111111011  2
+ *
+ * etc.
+ *
+ * Returns row number or -1 if none selected.
+ */
 int SelectedKeyrow(int	Rows)
 {
 	int	Idx;
@@ -492,21 +494,21 @@ int SelectedKeyrow(int	Rows)
 	return Row;
 }
 
-/*********************************** PIA Handlers ************************/
-/* PIA #0 at $FC20-$FC23 I46
-	This handles:-
-		The Printer port, side A,
-		PB0	R16 (pullup) -> Printer Port (PL1)
-		PB1	Printer Port
-		PB2 	Keyboard
-		PB3	D4 -> R37 -> TR1 switching circuit -> PL5
-		PB4	Keyboard
-		PB5	Keyboard
-		PB6	R79 -> I99/6/7416 -> PL9/26/READY (from floppy)
-		PB7	Printer port
-		CB1	I36/39/6845(Horz Sync)
-		CB2	Keyboard (out)
-*/
+/**
+ * PIA #0 at $FC20-$FC23 I46
+ *  This handles:-
+ *      The Printer port, side A,
+ *      PB0 R16 (pullup) -> Printer Port (PL1)
+ *      PB1 Printer Port
+ *      PB2     Keyboard
+ *      PB3 D4 -> R37 -> TR1 switching circuit -> PL5
+ *      PB4 Keyboard
+ *      PB5 Keyboard
+ *      PB6 R79 -> I99/6/7416 -> PL9/26/READY (from floppy)
+ *      PB7 Printer port
+ *      CB1 I36/39/6845(Horz Sync)
+ *      CB2 Keyboard (out)
+ */
 static READ8_HANDLER(d_pia0_pa_r)
 {
 	return 0;
@@ -621,16 +623,16 @@ static void d_pia0_irq_b(int state)
 	cpu0_recalc_firq(state);
 }
 
-/* PIA #1 at $FC24-$FC27 I63 
-	This handles :-
-		Mouse + Disk Select on side A
-		Halt on DMA CPU		PA7
-		Beeper			PB0
-		Halt on main CPU	PB1
-		Character set select 	PB6
-		Baud rate 		PB1..PB5 ????
-*/
-
+/**
+ * PIA #1 at $FC24-$FC27 I63
+ *  This handles :-
+ *      Mouse + Disk Select on side A
+ *      Halt on DMA CPU     PA7
+ *      Beeper          PB0
+ *      Halt on main CPU    PB1
+ *      Character set select    PB6
+ *      Baud rate       PB1..PB5 ????
+ */
 static READ8_HANDLER(d_pia1_pa_r)
 {
 	return 0;
@@ -711,15 +713,16 @@ static void d_pia1_irq_b(int state)
 	cpu0_recalc_irq(state);
 }
 
-/* PIA #2 at FCC0-FCC3 I28 
-	This handles :-
-		DAT task select	PA0..PA3
-		
-		DMA CPU NMI	PA7
-		
-		Graphics control PB0..PB7 ???
-		VSYNC intutrrupt CB2
-*/
+/**
+ * PIA #2 at FCC0-FCC3 I28
+ *  This handles :-
+ *      DAT task select PA0..PA3
+ *
+ *      DMA CPU NMI PA7
+ *
+ *      Graphics control PB0..PB7 ???
+ *      VSYNC intutrrupt CB2
+ */
 static READ8_HANDLER(d_pia2_pa_r)
 {
 	return 0;
@@ -761,8 +764,10 @@ static WRITE8_HANDLER(d_pia2_pa_w)
 	logerror("OldTask=$%02X EnableMapRegs=%d OldEnableMap=%d\n",OldTask,EnableMapRegs,OldEnableMap);
 #endif
 
-	// Maping was enabled or disabled, select apropreate task reg
-	// and map it in
+	/*
+	 * Maping was enabled or disabled, select apropreate task reg
+	 * and map it in
+	 */
 	if (EnableMapRegs!=OldEnableMap)
 	{
 		if(EnableMapRegs)
@@ -777,7 +782,7 @@ static WRITE8_HANDLER(d_pia2_pa_w)
 	}
 	else
 	{
-		// Update ram banks only if task reg changed and mapping enabled
+		/* Update ram banks only if task reg changed and mapping enabled */
 		if ((PIATaskReg!=OldTask) && (EnableMapRegs))		
 		{
 			TaskReg=PIATaskReg;
@@ -810,8 +815,10 @@ static void d_pia2_irq_b(int state)
 	cpu0_recalc_irq(state);
 }
 
-/************************************ Recalculate CPU inturrupts ****************************/
-/* CPU 0 */
+/**
+ * Recalculate CPU inturrupts
+ * CPU 0
+ */
 static void cpu0_recalc_irq(int state)
 {
 	if (state == ASSERT_LINE)
@@ -839,8 +846,9 @@ static void cpu0_recalc_nmi(int state)
 {
 }
 
-/* CPU 1 */
-
+/**
+ * CPU 1
+ */
 static void cpu1_recalc_irq(int state)
 {
 }
@@ -857,10 +865,6 @@ static void cpu1_recalc_nmi(int state)
 {
 }
 
-
-/********************************************************************************************/
-/* Dragon Beta onboard FDC */
-/********************************************************************************************/
 
 static void dgnbeta_fdc_callback(int event)
 {
@@ -930,7 +934,9 @@ WRITE8_HANDLER(dgnbeta_wd2797_w)
 	};
 }
 
-/* Scan physical keyboard into Keyboard array */
+/**
+ * Scan physical keyboard into Keyboard array
+ */
 void ScanInKeyboard(void)
 {
 	int	Idx;
@@ -980,8 +986,6 @@ INTERRUPT_GEN( dgn_beta_frame_interrupt )
 }	
 
 
-
-/********************************* Machine/Driver Initialization ****************************************/
 
 static void dgnbeta_reset(void)
 {
@@ -1035,10 +1039,6 @@ MACHINE_START( dgnbeta )
 }
 
 
-
-/***************************************************************************
-  OS9 Syscalls for disassembly
-****************************************************************************/
 
 #ifdef MAME_DEBUG
 

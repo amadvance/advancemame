@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*******************************************************************************
-
-    Battle Rangers - Bryan McPhail, mish@tendril.co.uk
-
-    This file only implements necessary features - not all PC-Engine video
-    features are used in this game (no DMA for one).
-
-*******************************************************************************/
+/*
+ * Battle Rangers - Bryan McPhail, mish@tendril.co.uk
+ *
+ * This file only implements necessary features - not all PC-Engine video
+ * features are used in this game (no DMA for one).
+ */
 
 #include "driver.h"
 #include "cpu/h6280/h6280.h"
@@ -21,8 +19,6 @@ static int current_scanline,inc_value;
 static int irq_enable,rcr_enable,sb_enable,bb_enable,bldwolf_vblank;
 
 
-
-/******************************************************************************/
 
 VIDEO_START( battlera )
 {
@@ -50,8 +46,6 @@ VIDEO_START( battlera )
 	return 0;
 }
 
-/******************************************************************************/
-
 WRITE8_HANDLER( battlera_palette_w )
 {
 	int r,g,b,pal_word;
@@ -66,8 +60,6 @@ WRITE8_HANDLER( battlera_palette_w )
 	b = ((pal_word >> 0) & 7) << 5;
 	palette_set_color(offset/2, r, g, b);
 }
-
-/******************************************************************************/
 
 READ8_HANDLER( HuC6270_debug_r )
 {
@@ -104,8 +96,6 @@ WRITE8_HANDLER( HuC6270_register_w )
 		break;
 	}
 }
-
-/******************************************************************************/
 
 READ8_HANDLER( HuC6270_data_r )
 {
@@ -185,8 +175,6 @@ WRITE8_HANDLER( HuC6270_data_w )
 			}
 			break;
 
-		/*********************************************/
-
 		case 1: /* MSB (Autoincrement on this write) */
 			switch (VDC_register) {
 
@@ -249,8 +237,6 @@ WRITE8_HANDLER( HuC6270_data_w )
 	logerror("%04x: unknown write to  VDC_register %02x (%02x) at %02x\n",activecpu_get_pc(),VDC_register,data,offset);
 }
 
-/******************************************************************************/
-
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *clip,int pri)
 {
 	int offs,my,mx,code,code2,fx,fy,cgy=0,cgx,colour,i;
@@ -303,10 +289,8 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *clip,int pri)
 						mx+16,my,
 						clip,TRANSPARENCY_PEN,0);
 			my+=16;
-			/* if (cgx) */ /* Different from console? */
 			code+=2;
 			code2+=2;
-			/*else code+=1; */ /* Different from console? */
 		}
 	}
 
@@ -384,14 +368,10 @@ static void screenrefresh(mame_bitmap *bitmap,const rectangle *clip)
 	if (sb_enable) draw_sprites(bitmap,clip,1);
 }
 
-/******************************************************************************/
-
 VIDEO_UPDATE( battlera )
 {
 	screenrefresh(bitmap,cliprect);
 }
-
-/******************************************************************************/
 
 INTERRUPT_GEN( battlera_interrupt )
 {

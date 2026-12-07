@@ -1,90 +1,79 @@
 // license:GPL-2.0+
 // copyright-holders:Norbert Kehrer
-/***************************************************************************
-
-Mad Alien
-(c) 1980 Data East Corporation
-
-Driver by Norbert Kehrer (February 2004).
-
-****************************************************************************
-
-Hardware:
----------
-
-Main CPU    6502
-Sound CPU   6502
-Sound chip  AY-3-8910
-
-
-Memory map of main board:
--------------------------
-
-$0000 - $03ff   Program RAM
-$6000 - $63ff   Video RAM
-$6800 - $7fff   Character generator RAM
-$8004       Flip screen in cocktail mode (?)
-$8006       Write: send command to sound board, read: input from sound board
-$8008       Write: set counter for shifter circuitry, read: low byte of shift reg. after shift operation
-$8009       Write: set data to be shifted, read: high byte of shift reg. after shift operation
-$8008       Video register (control of headlight, color, and landscape)
-$800d       Background horiz. scroll register left part
-$800e       Background horiz. scroll register right part
-$800f       Background vertical scroll register
-$9000       Input port 1: player 1 controls
-$9001       DIP switch port
-$9002       Input port 2: player 2 controls
-$c000 - $ffff   Program ROM
-
-Main board interrupts: NMI triggered, when coin is inserted
-
-
-Memory map of sound board:
---------------------------
-
-$0000 - $03ff   Sound board program RAM
-$6500       Sound board register, just to write in someting (?)
-$6800       Sound board register, just to write in and read out (?)
-$8000       Write: AY-3-8910 control port, read: input from master CPU
-$8001       AY-3-8910 data port
-$8006       Output to master CPU
-$f800 - $ffff   Sound board program ROM
-
-Sound board interrupts: NMI triggered by VBlank signal
-
-
-Input ports:
-------------
-
-Input port 1, mapped to memory address $9000:
-7654 3210
-1          Unused
- 1         Start 2 players game
-  1        Start 1 player game
-   1       Player 1 fire button
-     1     Player 1 down (not used in Mad Alien)
-      1    Player 1 up (not used in Mad Alien)
-       1   Player 1 left
-        1  Player 1 right
-
-DIP switch port, mapped to memory address $9001:
-7654 3210
-1          VBlank (0 = off, 1 = on)
- 1         Game screen (0 = prevent turning, 1 = to turn) (?)
-  00       Bonus points (0 = 3000, 1 = 7000, 2 = 5000, 3 = nil)
-     00    Game charge (0 = 1 coin/1 play, 1 = 1 coin/2 plays, 2 and 3 = 2 coins 1 play)
-       00  Number of cars (0 = 3 cars, 1 = 4 cars, 2 = 5 cars, 3 = 6cars)
-
-Input port 2, mapped to memory address $9002:
-7654 3210
-111        Unused
-   1       Player 2 fire button
-     1     Player 2 down (not used in Mad Alien)
-      1    Player 2 up (not used in Mad Alien)
-       1   Player 2 left
-        1  Player 2 right
-
-***************************************************************************/
+/*
+ * Mad Alien
+ * (c) 1980 Data East Corporation
+ *
+ * Driver by Norbert Kehrer (February 2004).
+ *
+ * Hardware:
+ *
+ * Main CPU    6502
+ * Sound CPU   6502
+ * Sound chip  AY-3-8910
+ *
+ * Memory map of main board:
+ *
+ * $0000 - $03ff   Program RAM
+ * $6000 - $63ff   Video RAM
+ * $6800 - $7fff   Character generator RAM
+ * $8004       Flip screen in cocktail mode (?)
+ * $8006       Write: send command to sound board, read: input from sound board
+ * $8008       Write: set counter for shifter circuitry, read: low byte of shift reg. after shift operation
+ * $8009       Write: set data to be shifted, read: high byte of shift reg. after shift operation
+ * $8008       Video register (control of headlight, color, and landscape)
+ * $800d       Background horiz. scroll register left part
+ * $800e       Background horiz. scroll register right part
+ * $800f       Background vertical scroll register
+ * $9000       Input port 1: player 1 controls
+ * $9001       DIP switch port
+ * $9002       Input port 2: player 2 controls
+ * $c000 - $ffff   Program ROM
+ *
+ * Main board interrupts: NMI triggered, when coin is inserted
+ *
+ * Memory map of sound board:
+ *
+ * $0000 - $03ff   Sound board program RAM
+ * $6500       Sound board register, just to write in someting (?)
+ * $6800       Sound board register, just to write in and read out (?)
+ * $8000       Write: AY-3-8910 control port, read: input from master CPU
+ * $8001       AY-3-8910 data port
+ * $8006       Output to master CPU
+ * $f800 - $ffff   Sound board program ROM
+ *
+ * Sound board interrupts: NMI triggered by VBlank signal
+ *
+ * Input ports:
+ *
+ * Input port 1, mapped to memory address $9000:
+ * 7654 3210
+ * 1          Unused
+ *  1         Start 2 players game
+ *   1        Start 1 player game
+ *    1       Player 1 fire button
+ *      1     Player 1 down (not used in Mad Alien)
+ *       1    Player 1 up (not used in Mad Alien)
+ *        1   Player 1 left
+ *         1  Player 1 right
+ *
+ * DIP switch port, mapped to memory address $9001:
+ * 7654 3210
+ * 1          VBlank (0 = off, 1 = on)
+ *  1         Game screen (0 = prevent turning, 1 = to turn) (?)
+ *   00       Bonus points (0 = 3000, 1 = 7000, 2 = 5000, 3 = nil)
+ *      00    Game charge (0 = 1 coin/1 play, 1 = 1 coin/2 plays, 2 and 3 = 2 coins 1 play)
+ *        00  Number of cars (0 = 3 cars, 1 = 4 cars, 2 = 5 cars, 3 = 6cars)
+ *
+ * Input port 2, mapped to memory address $9002:
+ * 7654 3210
+ * 111        Unused
+ *    1       Player 2 fire button
+ *      1     Player 2 down (not used in Mad Alien)
+ *       1    Player 2 up (not used in Mad Alien)
+ *        1   Player 2 left
+ *         1  Player 2 right
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -755,6 +744,6 @@ DRIVER_INIT( madalien )
 }
 
 
-/*          rom       parent     machine   inp       init */
+/* rom       parent     machine   inp       init */
 GAME( 1980, madalien,  0,        madalien, madalien, madalien, ROT270, "Data East Corporation", "Mad Alien", 0 )
 

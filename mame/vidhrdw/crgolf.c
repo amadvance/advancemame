@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Kitco Crowns Golf hardware
-
-***************************************************************************/
+/*
+ * Kitco Crowns Golf hardware
+ */
 
 #include "driver.h"
 #include "crgolf.h"
@@ -24,12 +22,6 @@ static mame_bitmap *screenb;
 static mame_bitmap *highbit;
 
 
-
-/*************************************
- *
- *  Video RAM writes
- *
- *************************************/
 
 WRITE8_HANDLER( crgolf_videoram_bit0_w )
 {
@@ -86,12 +78,6 @@ WRITE8_HANDLER( crgolf_videoram_bit2_w )
 
 
 
-/*************************************
- *
- *  Video RAM reads
- *
- *************************************/
-
 READ8_HANDLER( crgolf_videoram_bit0_r )
 {
 	mame_bitmap *screen = (*crgolf_screen_select & 1) ? screenb : screena;
@@ -147,12 +133,6 @@ READ8_HANDLER( crgolf_videoram_bit2_r )
 
 
 
-/*************************************
- *
- *  Color PROM decoding
- *
- *************************************/
-
 PALETTE_INIT( crgolf )
 {
 	int i;
@@ -185,12 +165,6 @@ PALETTE_INIT( crgolf )
 
 
 
-/*************************************
- *
- *  Video startup
- *
- *************************************/
-
 VIDEO_START( crgolf )
 {
 	/* allocate temporary bitmaps */
@@ -214,12 +188,6 @@ VIDEO_START( crgolf )
 }
 
 
-
-/*************************************
- *
- *  Video update
- *
- *************************************/
 
 VIDEO_UPDATE( crgolf )
 {

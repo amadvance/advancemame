@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Appolo
-/*************************************************************************
-
-    Atari Major Havoc hardware
-
-*************************************************************************/
+/*
+ * Atari Major Havoc hardware
+ */
 
 #define MHAVOC_CLOCK		10000000
 #define MHAVOC_CLOCK_5M		(MHAVOC_CLOCK/2)
@@ -16,8 +14,6 @@
 #define MHAVOC_CLOCK_5K		(MHAVOC_CLOCK_625K/16/8)
 #define MHAVOC_CLOCK_2_4K	(MHAVOC_CLOCK_625K/16/16)
 
-
-/*----------- defined in machine/mhavoc.c -----------*/
 
 WRITE8_HANDLER( mhavoc_alpha_irq_ack_w );
 WRITE8_HANDLER( mhavoc_gamma_irq_ack_w );

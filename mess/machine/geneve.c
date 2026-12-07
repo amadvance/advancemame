@@ -1,9 +1,9 @@
 // license:LGPL-2.1+
 // copyright-holders:Michael Zapf
 /*
-	Machine code for Myarc Geneve.
-	Raphael Nabet, 2003.
-*/
+ * Machine code for Myarc Geneve.
+ * Raphael Nabet, 2003.
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -45,9 +45,7 @@ static void W9901_KeyboardReset(int offset, int data);
 static void W9901_ext_mem_wait_states(int offset, int data);
 static void W9901_VDP_wait_states(int offset, int data);
 
-/*
-	pointers to memory areas
-*/
+/* pointers to memory areas */
 /* pointer to boot ROM */
 static UINT8 *ROM_ptr;
 /* pointer to static RAM */
@@ -55,9 +53,7 @@ static UINT8 *SRAM_ptr;
 /* pointer to dynamic RAM */
 static UINT8 *DRAM_ptr;
 
-/*
-	Configuration
-*/
+/* Configuration */
 /* TRUE if speech synthesizer present */
 static char has_speech;
 /* floppy disk controller type */
@@ -67,7 +63,7 @@ static char has_ide;
 /* TRUE if rs232 card present */
 static char has_rs232;
 /* TRUE if genmod extension present */
-/*static char has_genmod;*/
+/* static char has_genmod; */
 /* TRUE if usb-sm card present */
 static char has_usb_sm;
 
@@ -137,18 +133,18 @@ static int KeyAutoRepeatTimer;
 static void machine_stop_geneve(void);
 
 /*
-	GROM support.
-
-	The Geneve does not include any GROM, but it features a simple GROM emulator.
-
-	One oddity is that, since the Geneve does not use a look-ahead buffer, GPL
-	data is always off one byte, i.e. GPL bytes 0, 1, 2... are stored in bytes
-	1, 2, 3... of pages >38->3f (byte 0 of page >38 is has GPL address >ffff).
-
-	I think that I have once read that the geneve GROM emulator does not
-	emulate wrap-around within a GROM, i.e. address >1fff is followed by >2000
-	(instead of >0000 with a real GROM).
-*/
+ * GROM support.
+ *
+ * The Geneve does not include any GROM, but it features a simple GROM emulator.
+ *
+ * One oddity is that, since the Geneve does not use a look-ahead buffer, GPL
+ * data is always off one byte, i.e. GPL bytes 0, 1, 2... are stored in bytes
+ * 1, 2, 3... of pages >38->3f (byte 0 of page >38 is has GPL address >ffff).
+ *
+ * I think that I have once read that the geneve GROM emulator does not
+ * emulate wrap-around within a GROM, i.e. address >1fff is followed by >2000
+ * (instead of >0000 with a real GROM).
+ */
 static struct
 {
 	unsigned int addr;
@@ -156,10 +152,10 @@ static struct
 } GPL_port;
 
 /*
-	Cartridge support
-
-	The Geneve does not have a cartridge port, but it has cartridge emulation.
-*/
+ * Cartridge support
+ *
+ * The Geneve does not have a cartridge port, but it has cartridge emulation.
+ */
 static int cartridge_page;
 
 
@@ -186,12 +182,10 @@ enum
 
 
 
-/*===========================================================================*/
-/*
-	General purpose code:
-	initialization, cart loading, etc.
-*/
-
+/**
+ * General purpose code:
+ * initialization, cart loading, etc.
+ */
 DRIVER_INIT( geneve )
 {
 }
@@ -304,17 +298,17 @@ static void machine_stop_geneve(void)
 }
 
 
-/*
-	video initialization.
-*/
+/**
+ * Video initialization.
+ */
 VIDEO_START(geneve)
 {
 	return v9938_init(MODEL_V9938, /*0x20000*/0x30000, tms9901_set_int2);	/* v38 with 128 kb of video RAM */
 }
 
-/*
-	scanline interrupt
-*/
+/**
+ * Scanline interrupt
+ */
 void geneve_hblank_interrupt(void)
 {
 	static int line_count;
@@ -327,32 +321,29 @@ void geneve_hblank_interrupt(void)
 	}
 }
 
-/*
-	inta is connected to both tms9901 IRQ1 line and to tms9995 INT4/EC line.
-*/
+/**
+ * Inta is connected to both tms9901 IRQ1 line and to tms9995 INT4/EC line.
+ */
 static void inta_callback(int state)
 {
 	tms9901_set_single_int(0, 1, state);
 	cpunum_set_input_line(0, 1, state ? ASSERT_LINE : CLEAR_LINE);
 }
 
-/*
-	intb is connected to tms9901 IRQ12 line.
-*/
+/**
+ * Intb is connected to tms9901 IRQ12 line.
+ */
 static void intb_callback(int state)
 {
 	tms9901_set_single_int(0, 12, state);
 }
 
 
-/*===========================================================================*/
-/*
-	Memory handlers.
-*/
+/* Memory handlers. */
 
-/*
-	TMS5200 speech chip read
-*/
+/**
+ * TMS5200 speech chip read
+ */
 static  READ8_HANDLER ( geneve_speech_r )
 {
 	activecpu_adjust_icount(-8);		/* this is just a minimum, it can be more */
@@ -361,18 +352,20 @@ static  READ8_HANDLER ( geneve_speech_r )
 }
 
 
-/*
-	TMS5200 speech chip write
-*/
+/**
+ * TMS5200 speech chip write
+ */
 static WRITE8_HANDLER ( geneve_speech_w )
 {
 	activecpu_adjust_icount(-32*4);		/* this is just an approx. minimum, it can be much more */
 
 #if 1
-	/* the stupid design of the tms5220 core means that ready is cleared when
-	there are 15 bytes in FIFO.  It should be 16.  Of course, if it were the
-	case, we would need to store the value on the bus, which would be more
-	complex. */
+	/*
+	 * the stupid design of the tms5220 core means that ready is cleared when
+	 * there are 15 bytes in FIFO.  It should be 16.  Of course, if it were the
+	 * case, we would need to store the value on the bus, which would be more
+	 * complex.
+	 */
 	if (! tms5220_ready_r())
 	{
 		double time_to_ready = tms5220_time_to_ready();
@@ -662,9 +655,11 @@ WRITE8_HANDLER ( geneve_w )
 				page_lookup[offset-0xf110] = data;
 				return;
 
-			/*case 0xf118:	// read-only register???
-				key_buf = data;
-				return*/
+			/*
+			 * case 0xf118:  // read-only register???
+			 *   key_buf = data;
+			 *   return
+			 */
 
 			case 0xf120:
 				SN76496_0_w(0, data);
@@ -715,9 +710,11 @@ WRITE8_HANDLER ( geneve_w )
 				page_lookup[offset-0x8000] = data;
 				return;
 
-			/*case 0x8008:	// read-only register???
-				key_buf = data;
-				return*/
+			/*
+			 * case 0x8008:  // read-only register???
+			 *   key_buf = data;
+			 *   return
+			 */
 
 			case 0x8010:
 			case 0x8011:
@@ -904,8 +901,6 @@ WRITE8_HANDLER ( geneve_w )
 }
 
 
-/*===========================================================================*/
-
 WRITE8_HANDLER ( geneve_peb_mode_cru_w )
 {
 	if ((offset >= /*0x770*/0x775) && (offset < 0x780))
@@ -949,12 +944,12 @@ WRITE8_HANDLER ( geneve_peb_mode_cru_w )
 	geneve_peb_cru_w(offset, data);
 }
 
-/*===========================================================================*/
-
 static void read_key_if_possible(void)
 {
-	/* if keyboard reset is not asserted, and key clock is enabled, and key
-	buffer clear is disabled, and key queue is not empty. */
+	/*
+	 * if keyboard reset is not asserted, and key clock is enabled, and key
+	 * buffer clear is disabled, and key queue is not empty.
+	 */
 	if ((! KeyReset) && (mode_flags & mf_keyclock) && (mode_flags & mf_keyclear) && KeyQueueLen)
 	{
 		tms9901_set_single_int(0, 8, 1);
@@ -982,16 +977,22 @@ static void poll_keyboard(void)
 		0x1c,	/* keypad enter */
 		0x1d,	/* right control */
 		0x38,	/* alt gr */
-		/* extra codes are 0x5b for Left Windows, 0x5c for Right Windows, 0x5d
-		for Menu, 0x5e for power, 0x5f for sleep, 0x63 for wake, but I doubt
-		any Geneve program would take advantage of these. */
+		/*
+		 * extra codes are 0x5b for Left Windows, 0x5c for Right Windows, 0x5d
+		 * for Menu, 0x5e for power, 0x5f for sleep, 0x63 for wake, but I doubt
+		 * any Geneve program would take advantage of these.
+		 */
 
-		/* extended key that is equivalent to a non-extended key
-		with shift off */
+		/*
+		 * extended key that is equivalent to a non-extended key
+		 * with shift off
+		 */
 		0x35,	/* pad slash */
 
-		/* extended keys that are equivalent to non-extended keys
-		with numlock off */
+		/*
+		 * extended keys that are equivalent to non-extended keys
+		 * with numlock off
+		 */
 		0x47,	/* home */
 		0x48,	/* up */
 		0x49,	/* page up */
@@ -1037,9 +1038,11 @@ static void poll_keyboard(void)
 						KeyAutoRepeatKey = 0;
 
 					/* Release Fake Shift/Unshift if another key is pressed */
-					/* We do so if a key is released, though it is actually
-					required only if it is a modifier key */
-					/*if (pressed)*/
+					/*
+					 * We do so if a key is released, though it is actually
+					 * required only if it is a modifier key
+					 */
+					/* if (pressed) */
 					{
 						if (KeyFakeShiftState)
 						{
@@ -1140,9 +1143,11 @@ static void poll_keyboard(void)
 					}
 					else if (keycode == 0x6f)
 					{	/* emulate pause (F15) key */
-						/* this is a bit complex, as Pause -> Ctrl+NumLock and
-						Ctrl+Pause -> Ctrl+ScrLock.  Furthermore, there is no
-						repeat or release. */
+						/*
+						 * this is a bit complex, as Pause -> Ctrl+NumLock and
+						 * Ctrl+Pause -> Ctrl+ScrLock.  Furthermore, there is no
+						 * repeat or release.
+						 */
 						if (pressed)
 						{
 							if (KeyCtrlState)
@@ -1240,47 +1245,44 @@ static void poll_mouse(void)
 }
 
 
-/*===========================================================================*/
 /*
-	Geneve-specific tms9901 I/O handlers
-
-	See mess/machine/tms9901.c for generic tms9901 CRU handlers.
-*/
+ * Geneve-specific tms9901 I/O handlers
+ *
+ * See mess/machine/tms9901.c for generic tms9901 CRU handlers.
+ */
 /*
-	TMS9901 interrupt handling on a Geneve.
+ * TMS9901 interrupt handling on a Geneve.
+ *
+ * Geneve uses the following interrupts:
+ * INT1: external interrupt (used by RS232 controller, for instance) -
+ *   connected to tms9995 int4, too.
+ * INT2: VDP interrupt
+ * TMS9901 timer interrupt? (overrides INT3)
+ * INT8: keyboard interrupt???
+ * INT10: mouse interrupt???
+ * INT11: clock interrupt???
+ * INT12: INTB interrupt from PE-bus
+ */
 
-	Geneve uses the following interrupts:
-	INT1: external interrupt (used by RS232 controller, for instance) -
-	  connected to tms9995 int4, too.
-	INT2: VDP interrupt
-	TMS9901 timer interrupt? (overrides INT3)
-	INT8: keyboard interrupt???
-	INT10: mouse interrupt???
-	INT11: clock interrupt???
-	INT12: INTB interrupt from PE-bus
-*/
+/* set the state of int2 (called by tms9928 core) */
 
-/*
-	set the state of int2 (called by tms9928 core)
-*/
-
-/*
-	Called by the 9901 core whenever the state of INTREQ and IC0-3 changes
-*/
+/**
+ * Called by the 9901 core whenever the state of INTREQ and IC0-3 changes
+ */
 static void tms9901_interrupt_callback(int intreq, int ic)
 {
 	/* INTREQ is connected to INT1 (IC0-3 are not connected) */
 	cpunum_set_input_line(0, 0, intreq ? ASSERT_LINE : CLEAR_LINE);
 }
 
-/*
-	Read pins INT3*-INT7* of Geneve 9901.
-
-	signification:
-	 (bit 1: INT1 status)
-	 (bit 2: INT2 status)
-	 bit 3-7: joystick status
-*/
+/**
+ * Read pins INT3*-INT7* of Geneve 9901.
+ *
+ * signification:
+ *  (bit 1: INT1 status)
+ *  (bit 2: INT2 status)
+ *  bit 3-7: joystick status
+ */
 static int R9901_0(int offset)
 {
 	int answer;
@@ -1290,18 +1292,18 @@ static int R9901_0(int offset)
 	return (answer);
 }
 
-/*
-	Read pins INT8*-INT15* of Geneve 9901.
-
-	signification:
-	 (bit 0: keyboard interrupt)
-	 bit 1: unused
-	 bit 2: mouse right button
-	 (bit 3: clock interrupt)
-	 (bit 4: INTB from PE-bus)
-	 bit 5 & 7: used as output
-	 bit 6: unused
-*/
+/**
+ * Read pins INT8*-INT15* of Geneve 9901.
+ *
+ * signification:
+ *  (bit 0: keyboard interrupt)
+ *  bit 1: unused
+ *  bit 2: mouse right button
+ *  (bit 3: clock interrupt)
+ *  (bit 4: INTB from PE-bus)
+ *  bit 5 & 7: used as output
+ *  bit 6: unused
+ */
 static int R9901_1(int offset)
 {
 	int answer;
@@ -1311,18 +1313,18 @@ static int R9901_1(int offset)
 	return answer;
 }
 
-/*
-	Read pins P0-P7 of Geneve 9901.
-*/
+/**
+ * Read pins P0-P7 of Geneve 9901.
+ */
 static int R9901_2(int offset)
 {
 	return 0;
 }
 
-/*
-	Read pins P8-P15 of Geneve 9901.
-	bit 4: mouse right button
-*/
+/**
+ * Read pins P8-P15 of Geneve 9901.
+ * bit 4: mouse right button
+ */
 static int R9901_3(int offset)
 {
 	int answer = 0;
@@ -1334,23 +1336,23 @@ static int R9901_3(int offset)
 }
 
 
-/*
-	Write PE bus reset line
-*/
+/**
+ * Write PE bus reset line
+ */
 static void W9901_PE_bus_reset(int offset, int data)
 {
 }
 
-/*
-	Write VDP reset line
-*/
+/**
+ * Write VDP reset line
+ */
 static void W9901_VDP_reset(int offset, int data)
 {
 }
 
-/*
-	Write joystick select line
-*/
+/**
+ * Write joystick select line
+ */
 static void W9901_JoySel(int offset, int data)
 {
 	JoySel = data;
@@ -1372,20 +1374,22 @@ static void W9901_KeyboardReset(int offset, int data)
 		KeyFakeUnshiftState = 0;
 		KeyAutoRepeatKey = 0;
 	}
-	/*else
-		poll_keyboard();*/
+	/*
+	 * else
+	 *   poll_keyboard();
+	 */
 }
 
-/*
-	Write external mem cycles (0=long, 1=short)
-*/
+/**
+ * Write external mem cycles (0=long, 1=short)
+ */
 static void W9901_ext_mem_wait_states(int offset, int data)
 {
 }
 
-/*
-	Write vdp wait cycles (1=add 15 cycles, 0=add none)
-*/
+/**
+ * Write vdp wait cycles (1=add 15 cycles, 0=add none)
+ */
 static void W9901_VDP_wait_states(int offset, int data)
 {
 }

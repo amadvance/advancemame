@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/*****************************************************************************
-
-Markham (c) 1983 Sun Electronics
-
-    Driver by Uki
-
-    17/Jun/2001 -
-
-*****************************************************************************/
+/*
+ * Markham (c) 1983 Sun Electronics
+ *
+ *     Driver by Uki
+ *
+ *     17/Jun/2001 -
+ */
 
 #include "driver.h"
 #include "sound/sn76496.h"
@@ -22,8 +20,6 @@ extern VIDEO_START( markham );
 extern VIDEO_UPDATE( markham );
 
 static UINT8 *markham_sharedram;
-
-/****************************************************************************/
 
 
 WRITE8_HANDLER( markham_sharedram_w )
@@ -40,8 +36,6 @@ READ8_HANDLER( markham_e004_r )
 {
 	return 0;
 }
-
-/****************************************************************************/
 
 static ADDRESS_MAP_START( readmem1, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x5fff) AM_READ(MRA8_ROM)
@@ -94,8 +88,6 @@ static ADDRESS_MAP_START( writemem2, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc003, 0xc003) AM_WRITE(MWA8_NOP) /* unknown */
 ADDRESS_MAP_END
 
-
-/****************************************************************************/
 
 INPUT_PORTS_START( markham )
 	PORT_START  /* dsw1 */
@@ -186,8 +178,6 @@ INPUT_PORTS_START( markham )
 INPUT_PORTS_END
 
 
-/****************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,    /* 8*8 characters */
@@ -256,8 +246,6 @@ static MACHINE_DRIVER_START( markham )
 	MDRV_SOUND_ADD(SN76496, 8000000/2)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.75)
 MACHINE_DRIVER_END
-
-/****************************************************************************/
 
 ROM_START( markham )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* main CPU */

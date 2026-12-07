@@ -1,27 +1,25 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, Roberto Fresca, David Haywood
 /*
-
-  Coinmaster trivia games
-
-  preliminary driver by Pierpaolo Prazzoli
-
-  TODO:
-  - finish video emulation (colors, missing banking bits)
-  - where is palette ?
-  - finish inputs
-  - finish question roms reading
-  - hook up all the PIAs
-
-  Notes:
-  - Some trivia seems to accept 2 type of eproms for question roms:
-    0x4000 or 0x8000 bytes long. This check is done with the 1st read
-    from the rom (I think from offset 0) and if it's 0x10, it means a
-    0x4000 bytes eprom or if it's 0x20, it means a 0x8000 one.
-    Also supnudg2 only tests 0x20 as 1st byte, so accepting only
-    the 2nd type of eproms.
-
-*/
+ * Coinmaster trivia games
+ *
+ * preliminary driver by Pierpaolo Prazzoli
+ *
+ * TODO:
+ * - finish video emulation (colors, missing banking bits)
+ * - where is palette ?
+ * - finish inputs
+ * - finish question roms reading
+ * - hook up all the PIAs
+ *
+ * Notes:
+ * - Some trivia seems to accept 2 type of eproms for question roms:
+ *   0x4000 or 0x8000 bytes long. This check is done with the 1st read
+ *   from the rom (I think from offset 0) and if it's 0x10, it means a
+ *   0x4000 bytes eprom or if it's 0x20, it means a 0x8000 one.
+ *   Also supnudg2 only tests 0x20 as 1st byte, so accepting only
+ *   the 2nd type of eproms.
+ */
 
 
 #include "driver.h"
@@ -66,20 +64,20 @@ static READ8_HANDLER( question_r )
 
 	switch(question_adr[2])
 	{
-		case 0x38: address = 0x00000; break; // question_adr[3] == 7
-		case 0x39: address = 0x08000; break; // question_adr[3] == 7
-		case 0x3a: address = 0x10000; break; // question_adr[3] == 7
-		case 0x3b: address = 0x18000; break; // question_adr[3] == 7
-		case 0x3c: address = 0x20000; break; // question_adr[3] == 7
-		case 0x3d: address = 0x28000; break; // question_adr[3] == 7
-		case 0x3e: address = 0x30000; break; // question_adr[3] == 7
-		case 0x07: address = 0x38000; break; // question_adr[3] == 7
-		case 0x0f: address = 0x40000; break; // question_adr[3] == 7
-		case 0x17: address = 0x48000; break; // question_adr[3] == 7
-		case 0x1f: address = 0x50000; break; // question_adr[3] == 7
-		case 0x27: address = 0x58000; break; // question_adr[3] == 7
-		case 0x2f: address = 0x60000; break; // question_adr[3] == 7
-		case 0x37: address = 0x68000; break; // question_adr[3] == 7
+		case 0x38: address = 0x00000; break; /* question_adr[3] == 7 */
+		case 0x39: address = 0x08000; break; /* question_adr[3] == 7 */
+		case 0x3a: address = 0x10000; break; /* question_adr[3] == 7 */
+		case 0x3b: address = 0x18000; break; /* question_adr[3] == 7 */
+		case 0x3c: address = 0x20000; break; /* question_adr[3] == 7 */
+		case 0x3d: address = 0x28000; break; /* question_adr[3] == 7 */
+		case 0x3e: address = 0x30000; break; /* question_adr[3] == 7 */
+		case 0x07: address = 0x38000; break; /* question_adr[3] == 7 */
+		case 0x0f: address = 0x40000; break; /* question_adr[3] == 7 */
+		case 0x17: address = 0x48000; break; /* question_adr[3] == 7 */
+		case 0x1f: address = 0x50000; break; /* question_adr[3] == 7 */
+		case 0x27: address = 0x58000; break; /* question_adr[3] == 7 */
+		case 0x2f: address = 0x60000; break; /* question_adr[3] == 7 */
+		case 0x37: address = 0x68000; break; /* question_adr[3] == 7 */
 		case 0x3f: address = 0x70000 + question_adr[3] * 0x8000; break;
 
 		default:
@@ -91,17 +89,19 @@ static READ8_HANDLER( question_r )
 		logerror("question_adr[3] = %02X\n",question_adr[3]);
 
 /*
-    in these offsets they set 0x80... why?
+ * in these offsets they set 0x80... why?
+ *
+ * if( (question_adr[0] & 0x5f) == 0x00 ||
+ *     (question_adr[0] & 0x5f) == 0x01 ||
+ *     (question_adr[0] & 0x5f) == 0x0f ||
+ *     (question_adr[0] & 0x5f) == 0x56 )
+ */
 
-    if( (question_adr[0] & 0x5f) == 0x00 ||
-        (question_adr[0] & 0x5f) == 0x01 ||
-        (question_adr[0] & 0x5f) == 0x0f ||
-        (question_adr[0] & 0x5f) == 0x56 )
-*/
 
-
-//  don't know...
-//  address |= ((question_adr[0] & 0x7f) << 8) | question_adr[1];
+/*
+ * don't know...
+ * address |= ((question_adr[0] & 0x7f) << 8) | question_adr[1];
+ */
 	address |= (question_adr[1] << 7) | (question_adr[0] & 0x7f);
 
 	return questions[address];
@@ -117,18 +117,18 @@ static WRITE8_HANDLER( question_w )
 	question_adr[offset] = data;
 }
 
-// Common memory map
+/* Common memory map */
 
 static ADDRESS_MAP_START( coinmstr_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_ROM
-	AM_RANGE(0xc000, 0xdfff) AM_RAM // supnudg2 writes here...
+	AM_RANGE(0xc000, 0xdfff) AM_RAM /* supnudg2 writes here... */
 	AM_RANGE(0xe000, 0xe7ff) AM_RAM AM_WRITE(quizmstr_bg_w) AM_BASE(&videoram)
 	AM_RANGE(0xe800, 0xefff) AM_RAM AM_WRITE(quizmstr_attr1_w) AM_BASE(&attr_ram1)
 	AM_RANGE(0xf000, 0xf7ff) AM_RAM AM_WRITE(quizmstr_attr2_w) AM_BASE(&attr_ram2)
-	AM_RANGE(0xf800, 0xffff) AM_RAM // supnudg2 writes here...
+	AM_RANGE(0xf800, 0xffff) AM_RAM /* supnudg2 writes here... */
 ADDRESS_MAP_END
 
-// Different I/O mappping for every game
+/* Different I/O mappping for every game */
 
 static ADDRESS_MAP_START( quizmstr_io_map, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) | AMEF_UNMAP(1) )
@@ -154,7 +154,7 @@ static ADDRESS_MAP_START( trailblz_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x41, 0x41) AM_WRITE(crtc6845_register_w)
 	AM_RANGE(0x48, 0x48) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x49, 0x49) AM_READWRITE(AY8910_read_port_0_r, AY8910_write_port_0_w)
-	AM_RANGE(0x50, 0x53) AM_READWRITE(pia_0_r, pia_0_w) //?
+	AM_RANGE(0x50, 0x53) AM_READWRITE(pia_0_r, pia_0_w) /* ? */
 	AM_RANGE(0x60, 0x63) AM_READWRITE(pia_1_r, pia_1_w)
 	AM_RANGE(0x70, 0x73) AM_READWRITE(pia_2_r, pia_2_w)
 	AM_RANGE(0xc1, 0xc3) AM_WRITENOP
@@ -533,7 +533,7 @@ struct AY8910interface ay8912_interface =
 };
 
 static MACHINE_DRIVER_START( coinmstr )
-	MDRV_CPU_ADD_TAG("cpu",Z80,8000000) // ?
+	MDRV_CPU_ADD_TAG("cpu",Z80,8000000) /* ? */
 	MDRV_CPU_PROGRAM_MAP(coinmstr_map,0)
 	MDRV_CPU_VBLANK_INT(irq0_line_pulse,1)
 
@@ -586,46 +586,41 @@ static MACHINE_DRIVER_START( supnudg2 )
 MACHINE_DRIVER_END
 
 /*
-
-Quizmaster
-Coinmaster, 1985
-
-PCB Layout
-----------
-
-
-PCB 001-POK                                            5MBYTE MEMORY EXPANSION
-|--------------------------------------------------|   |------------------------------|
-|   ULN2803      6821                              |   |                              |
-|                                                  |   |                              |
-|                                NPC_QM4_11.IC45   |   |GESCHICH2.IC19  GESCHICH1.IC20|
-|   ULN2003      6821                              |   |                              |
-|     ULN2003                    NPC_QM4_21.IC41   |   |      *         GESCHICH3.IC18|
-|                                                  |   |                              |
-|7               6821                              |   |POPMUSIK2.IC15  POPMUSIK1.IC16|
-|2                               HD465055          |   |                              |
-|W                                                 |   |      *               *       |
-|A                                                 |   |                              |
-|Y           AY3-8912                       6116   |   |SPORT2.IC11     SPORT1.IC12   |
-|                                                  |   |                              |
-|                                                  |   |SPORT4.IC9      SPORT3.IC10   |
-|                BATTERY                    6116   |   |                              |
-|     DSW1(8)              NM_QM4_11.IC9           |   |GEOGRAPH2.IC7   GEOGRAPH1.IC8 |
-|                  NE555                           |   |                              |
-|            VOL           NP_QM4_21.IC6    6116   |   |      *               *       |
-| LM380                                  PAL       |   |                              |
-|                                                  |   |ALLGEME2.IC3    ALLGEME1.IC4  |
-|                                        PAL       |   |                              |
-|                                                  |   |      *         ALLGEME3.IC2  |
-|                                        PAL       |   |                              |
-|                                            14MHz |   |                              |
-|                              Z80       CN1       |   |                       CN2    |
-|                                                  |   |     PAL                      |
-|--------------------------------------------------|   |------------------------------|
-CN1/2 is connector for top ROM board                    * - unpopulated socket
-
-
-*/
+ * Quizmaster
+ * Coinmaster, 1985
+ *
+ * PCB Layout
+ *
+ * PCB 001-POK                                            5MBYTE MEMORY EXPANSION
+ * |--------------------------------------------------|   |------------------------------|
+ * |   ULN2803      6821                              |   |                              |
+ * |                                                  |   |                              |
+ * |                                NPC_QM4_11.IC45   |   |GESCHICH2.IC19  GESCHICH1.IC20|
+ * |   ULN2003      6821                              |   |                              |
+ * |     ULN2003                    NPC_QM4_21.IC41   |   |      *         GESCHICH3.IC18|
+ * |                                                  |   |                              |
+ * |7               6821                              |   |POPMUSIK2.IC15  POPMUSIK1.IC16|
+ * |2                               HD465055          |   |                              |
+ * |W                                                 |   |      *               *       |
+ * |A                                                 |   |                              |
+ * |Y           AY3-8912                       6116   |   |SPORT2.IC11     SPORT1.IC12   |
+ * |                                                  |   |                              |
+ * |                                                  |   |SPORT4.IC9      SPORT3.IC10   |
+ * |                BATTERY                    6116   |   |                              |
+ * |     DSW1(8)              NM_QM4_11.IC9           |   |GEOGRAPH2.IC7   GEOGRAPH1.IC8 |
+ * |                  NE555                           |   |                              |
+ * |            VOL           NP_QM4_21.IC6    6116   |   |      *               *       |
+ * | LM380                                  PAL       |   |                              |
+ * |                                                  |   |ALLGEME2.IC3    ALLGEME1.IC4  |
+ * |                                        PAL       |   |                              |
+ * |                                                  |   |      *         ALLGEME3.IC2  |
+ * |                                        PAL       |   |                              |
+ * |                                            14MHz |   |                              |
+ * |                              Z80       CN1       |   |                       CN2    |
+ * |                                                  |   |     PAL                      |
+ * |--------------------------------------------------|   |------------------------------|
+ * CN1/2 is connector for top ROM board                    * - unpopulated socket
+ */
 
 ROM_START( quizmstr )
 	ROM_REGION( 0x10000, REGION_CPU1, ROMREGION_ERASEFF )
@@ -731,5 +726,5 @@ DRIVER_INIT( coinmstr )
 
 
 GAME( 1985, quizmstr, 0, quizmstr, quizmstr, coinmstr, ROT0, "Coinmaster", "Quizmaster",                     GAME_WRONG_COLORS | GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING )
-GAME( 1987, trailblz, 0, trailblz, trailblz, coinmstr, ROT0, "Coinmaster", "Trail Blazer",                   GAME_WRONG_COLORS | GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING ) // or Trail Blazer 2 ?
+GAME( 1987, trailblz, 0, trailblz, trailblz, coinmstr, ROT0, "Coinmaster", "Trail Blazer",                   GAME_WRONG_COLORS | GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING ) /* or Trail Blazer 2 ? */
 GAME( 1989, supnudg2, 0, supnudg2, quizmstr, coinmstr, ROT0, "Coinmaster", "Super Nudger II (Version 5.21)", GAME_WRONG_COLORS | GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING )

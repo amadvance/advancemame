@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Robbbert
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -38,8 +34,9 @@ static int jupiter_data_type = JUPITER_NONE;
 
 static void jupiter_machine_stop(void);
 
-/* only gets called at the start of a cpu time slice */
-
+/**
+ * Only gets called at the start of a cpu time slice
+ */
 OPBASE_HANDLER( jupiter_opbaseoverride )
 {
 	int loop;
@@ -140,15 +137,15 @@ static void jupiter_machine_stop(void)
 	}
 }
 
-/* Load in .ace files. These are memory images of 0x2000 to 0x7fff
-   and compressed as follows:
-
-   ED 00		: End marker
-   ED 01 ED		: 0xED
-   ED <cnt> <byt>	: repeat <byt> count <cnt:3-240> times
-   <byt>		: <byt>
-*/
-
+/**
+ * Load in .ace files. These are memory images of 0x2000 to 0x7fff
+ * and compressed as follows:
+ *
+ * ED 00        : End marker
+ * ED 01 ED     : 0xED
+ * ED <cnt> <byt>   : repeat <byt> count <cnt:3-240> times
+ * <byt>        : <byt>
+ */
 DEVICE_LOAD( jupiter_ace )
 {
 	unsigned char jupiter_repeat, jupiter_byte, loop;

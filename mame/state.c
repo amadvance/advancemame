@@ -1,32 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    state.c
-
-    Save state management functions.
-
-****************************************************************************
-
-    Save state file format:
-
-     0.. 7  'MAMESAVE"
-     8      Format version (this is format 1)
-     9      Flags
-     a..13  Game name padded with \0
-    14..17  Signature
-    18..end Save game data
-
-***************************************************************************/
+/*
+ * Save state management functions.
+ *
+ * Save state file format:
+ *
+ *  0.. 7  'MAMESAVE"
+ *  8      Format version (this is format 1)
+ *  9      Flags
+ *  a..13  Game name padded with \0
+ * 14..17  Signature
+ * 18..end Save game data
+ */
 
 #include "driver.h"
 #include <zlib.h>
 
 
-
-/***************************************************************************
-    DEBUGGING
-***************************************************************************/
 
 #define VERBOSE
 
@@ -37,10 +27,6 @@
 #endif
 
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #define SAVE_VERSION		1
 
@@ -60,10 +46,6 @@ enum
 };
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 typedef struct _ss_entry ss_entry;
 struct _ss_entry
@@ -101,10 +83,6 @@ struct _ss_func
 
 
 
-/***************************************************************************
-    GLOBALS
-***************************************************************************/
-
 static int ss_illegal_regs;
 static ss_entry *ss_registry;
 static ss_func *ss_prefunc_reg;
@@ -127,10 +105,6 @@ static const char ss_magic_num[8] = { 'M', 'A', 'M', 'E', 'S', 'A', 'V', 'E' };
 
 
 
-/***************************************************************************
-    PROTOTYPES
-***************************************************************************/
-
 static void ss_c2(UINT8 *, UINT32);
 static void ss_c4(UINT8 *, UINT32);
 static void ss_c8(UINT8 *, UINT32);
@@ -139,17 +113,9 @@ static void (*ss_conv[])(UINT8 *, UINT32) = { 0, 0, ss_c2, 0, ss_c4, 0, 0, 0, ss
 
 
 
-/***************************************************************************
-
-    Initialization
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    state_init - initialize the system and reset
-    all registrations
--------------------------------------------------*/
-
+/**
+ * Initialize the system and reset all registrations
+ */
 void state_init(void)
 {
 	ss_illegal_regs = 0;
@@ -160,17 +126,9 @@ void state_init(void)
 
 
 
-/***************************************************************************
-
-    Tagging
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    state_save_push_tag - push the current tag
-    onto the stack and set a new tag
--------------------------------------------------*/
-
+/**
+ * Push the current tag onto the stack and set a new tag
+ */
 void state_save_push_tag(int tag)
 {
 	if (ss_tag_stack_index == TAG_STACK_SIZE - 1)
@@ -180,11 +138,9 @@ void state_save_push_tag(int tag)
 }
 
 
-/*-------------------------------------------------
-    state_save_pop_tag - pop the tag from the top
-    of the stack
--------------------------------------------------*/
-
+/**
+ * Pop the tag from the top of the stack
+ */
 void state_save_pop_tag(void)
 {
 	if (ss_tag_stack_index == 0)
@@ -193,11 +149,9 @@ void state_save_pop_tag(void)
 }
 
 
-/*-------------------------------------------------
-    state_save_get_reg_count - count the number of
-    registered entries on the current tag
--------------------------------------------------*/
-
+/**
+ * Count the number of registered entries on the current tag
+ */
 int state_save_get_reg_count(void)
 {
 	ss_entry *entry;
@@ -213,17 +167,9 @@ int state_save_get_reg_count(void)
 
 
 
-/***************************************************************************
-
-    Registration handling
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    state_save_allow_registration - allow/disallow
-    registrations to happen
--------------------------------------------------*/
-
+/**
+ * Allow/disallow registrations to happen
+ */
 void state_save_allow_registration(int allowed)
 {
 	/* allow/deny registration */
@@ -231,22 +177,18 @@ void state_save_allow_registration(int allowed)
 }
 
 
-/*-------------------------------------------------
-    state_save_registration_allowed - query
-    whether or not registrations are allowed
--------------------------------------------------*/
-
+/**
+ * Query whether or not registrations are allowed
+ */
 int state_save_registration_allowed(void)
 {
 	return ss_registration_allowed;
 }
 
 
-/*-------------------------------------------------
-    state_save_register_memory - register an
-    array of data in memory
--------------------------------------------------*/
-
+/**
+ * Register an array of data in memory
+ */
 void state_save_register_memory(const char *module, UINT32 instance, const char *name, void *val, UINT32 valsize, UINT32 valcount)
 {
 	ss_entry **entry, *next;
@@ -298,11 +240,9 @@ void state_save_register_memory(const char *module, UINT32 instance, const char 
 }
 
 
-/*-------------------------------------------------
-    state_save_register_bitmap - register a
-    bitmap to be saved
--------------------------------------------------*/
-
+/**
+ * Register a bitmap to be saved
+ */
 void state_save_register_bitmap(const char *module, UINT32 instance, const char *name, mame_bitmap *val)
 {
 	switch (val->depth)
@@ -324,17 +264,9 @@ void state_save_register_bitmap(const char *module, UINT32 instance, const char 
 
 
 
-/***************************************************************************
-
-    Callback function registration
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    register_func_void - register a function
-    callback that takes no parameters
--------------------------------------------------*/
-
+/**
+ * Register a function callback that takes no parameters
+ */
 static void register_func_void(ss_func **root, void (*func)(void))
 {
 	ss_func **cur;
@@ -376,11 +308,9 @@ void state_save_register_func_postload(void (*func)(void))
 }
 
 
-/*-------------------------------------------------
-    register_func_int - register a function
-    callback that takes an integer parameter
--------------------------------------------------*/
-
+/**
+ * Register a function callback that takes an integer parameter
+ */
 static void register_func_int(ss_func **root, void (*func)(int), int param)
 {
 	ss_func **cur;
@@ -419,11 +349,9 @@ void state_save_register_func_postload_int(void (*func)(int), int param)
 }
 
 
-/*-------------------------------------------------
-    register_func_ptr - register a function
-    callback that takes a void * parameter
--------------------------------------------------*/
-
+/**
+ * Register a function callback that takes a void * parameter
+ */
 static void register_func_ptr(ss_func **root, void (*func)(void *), void *param)
 {
 	ss_func **cur;
@@ -463,17 +391,9 @@ void state_save_register_func_postload_ptr(void (*func)(void *), void * param)
 
 
 
-/***************************************************************************
-
-    Registration freeing
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    func_free - free registered functions attached
-    to the current resource tag
--------------------------------------------------*/
-
+/**
+ * Free registered functions attached to the current resource tag
+ */
 static void func_free(ss_func **root)
 {
 	int restag = get_resource_tag();
@@ -499,12 +419,9 @@ static void func_free(ss_func **root)
 }
 
 
-/*-------------------------------------------------
-    state_save_free - free all registrations that
-    have been tagged with the current resource
-    tag
--------------------------------------------------*/
-
+/**
+ * Free all registrations that have been tagged with the current resource tag
+ */
 void state_save_free(void)
 {
 	int restag = get_resource_tag();
@@ -540,16 +457,9 @@ void state_save_free(void)
 
 
 
-/***************************************************************************
-
-    Endian conversion functions
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    ss_c2 - byte swap an array of 16-bit data
--------------------------------------------------*/
-
+/**
+ * Byte swap an array of 16-bit data
+ */
 static void ss_c2(UINT8 *data, UINT32 size)
 {
 	UINT16 *convert = (UINT16 *)data;
@@ -560,10 +470,9 @@ static void ss_c2(UINT8 *data, UINT32 size)
 }
 
 
-/*-------------------------------------------------
-    ss_c4 - byte swap an array of 32-bit data
--------------------------------------------------*/
-
+/**
+ * Byte swap an array of 32-bit data
+ */
 static void ss_c4(UINT8 *data, UINT32 size)
 {
 	UINT32 *convert = (UINT32 *)data;
@@ -574,10 +483,9 @@ static void ss_c4(UINT8 *data, UINT32 size)
 }
 
 
-/*-------------------------------------------------
-    ss_c8 - byte swap an array of 64-bit data
--------------------------------------------------*/
-
+/**
+ * Byte swap an array of 64-bit data
+ */
 static void ss_c8(UINT8 *data, UINT32 size)
 {
 	UINT64 *convert = (UINT64 *)data;
@@ -589,17 +497,9 @@ static void ss_c8(UINT8 *data, UINT32 size)
 
 
 
-/***************************************************************************
-
-    Processing helpers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    compute_size_and_offsets - compute the total
-    size and offsets of each individual item
--------------------------------------------------*/
-
+/**
+ * Compute the total size and offsets of each individual item
+ */
 static int compute_size_and_offsets(void)
 {
 	ss_entry *entry;
@@ -621,11 +521,9 @@ static int compute_size_and_offsets(void)
 }
 
 
-/*-------------------------------------------------
-    call_hook_functions - loop through all the
-    hook functions and call them
--------------------------------------------------*/
-
+/**
+ * Loop through all the hook functions and call them
+ */
 static int call_hook_functions(ss_func *funclist)
 {
 	ss_func *func;
@@ -650,11 +548,9 @@ static int call_hook_functions(ss_func *funclist)
 }
 
 
-/*-------------------------------------------------
-    get_signature - compute the signature, which
-    is a CRC over the structure of the data
--------------------------------------------------*/
-
+/**
+ * Compute the signature, which is a CRC over the structure of the data
+ */
 static UINT32 get_signature(void)
 {
 	ss_entry *entry;
@@ -679,17 +575,9 @@ static UINT32 get_signature(void)
 
 
 
-/***************************************************************************
-
-    State file validation
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    validate_header - validate the data in the
-    header
--------------------------------------------------*/
-
+/**
+ * Validate the data in the header
+ */
 static int validate_header(const UINT8 *header, const char *gamename, UINT32 signature,
 	void (CLIB_DECL *errormsg)(const char *fmt, ...), const char *error_prefix)
 {
@@ -733,11 +621,9 @@ static int validate_header(const UINT8 *header, const char *gamename, UINT32 sig
 }
 
 
-/*-------------------------------------------------
-    state_save_check_file - check if a file is
-    a valid save state
--------------------------------------------------*/
-
+/**
+ * Check if a file is a valid save state
+ */
 int state_save_check_file(mame_file *file, const char *gamename, int validate_signature, void (CLIB_DECL *errormsg)(const char *fmt, ...))
 {
 	UINT32 signature = 0;
@@ -762,17 +648,11 @@ int state_save_check_file(mame_file *file, const char *gamename, int validate_si
 
 
 
-/***************************************************************************
+/* Save state processing */
 
-    Save state processing
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    state_save_save_begin - begin the process of
-    saving
--------------------------------------------------*/
-
+/**
+ * Begin the process of saving
+ */
 int state_save_save_begin(mame_file *file)
 {
 	/* if we have illegal registrations, return an error */
@@ -794,11 +674,9 @@ int state_save_save_begin(mame_file *file)
 }
 
 
-/*-------------------------------------------------
-    state_save_save_continue - save within the
-    current tag
--------------------------------------------------*/
-
+/**
+ * Save within the current tag
+ */
 void state_save_save_continue(void)
 {
 	ss_entry *entry;
@@ -824,11 +702,9 @@ void state_save_save_continue(void)
 }
 
 
-/*-------------------------------------------------
-    state_save_save_finish - finish saving the
-    file by writing the header and closing
--------------------------------------------------*/
-
+/**
+ * Finish saving the file by writing the header and closing
+ */
 void state_save_save_finish(void)
 {
 	UINT32 signature;
@@ -864,17 +740,11 @@ void state_save_save_finish(void)
 
 
 
-/***************************************************************************
+/* Load state processing */
 
-    Load state processing
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    state_save_load_begin - begin the process
-    of loading the state
--------------------------------------------------*/
-
+/**
+ * Begin the process of loading the state
+ */
 int state_save_load_begin(mame_file *file)
 {
 	TRACE(logerror("Beginning load\n"));
@@ -898,11 +768,9 @@ int state_save_load_begin(mame_file *file)
 }
 
 
-/*-------------------------------------------------
-    state_save_load_continue - load all state in
-    the current tag
--------------------------------------------------*/
-
+/**
+ * Load all state in the current tag
+ */
 void state_save_load_continue(void)
 {
 	ss_entry *entry;
@@ -936,11 +804,9 @@ void state_save_load_continue(void)
 }
 
 
-/*-------------------------------------------------
-    state_save_load_finish - complete the process
-    of loading the state
--------------------------------------------------*/
-
+/**
+ * Complete the process of loading the state
+ */
 void state_save_load_finish(void)
 {
 	TRACE(logerror("Finishing load\n"));
@@ -954,17 +820,9 @@ void state_save_load_finish(void)
 
 
 
-/***************************************************************************
-
-    Debugging
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    state_save_get_indexed_item - return an item
-    with the given index
--------------------------------------------------*/
-
+/**
+ * Return an item with the given index
+ */
 const char *state_save_get_indexed_item(int index, void **base, UINT32 *valsize, UINT32 *valcount)
 {
 	ss_entry *ss;
@@ -985,11 +843,9 @@ const char *state_save_get_indexed_item(int index, void **base, UINT32 *valsize,
 }
 
 
-/*-------------------------------------------------
-    state_save_dump_registry - dump the registry
-    to the logfile
--------------------------------------------------*/
-
+/**
+ * Dump the registry to the logfile
+ */
 void state_save_dump_registry(void)
 {
 #ifdef VERBOSE

@@ -1,26 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
-/***************************************************************************
-
-Ghosts'n Goblins
-Diamond Run
-
-
-Notes:
-- Diamond Run doesn't use all the ROMs. d5 is not used at all, and the second
-  half of d3o is not used either. There are 0x38 levels in total, the data for
-  levels 0x00-0x0f is taken from ROM space 0x8000-0xbfff, the data for levels
-  0x10-0x37 is taken from the banked space 0x4000-0x5fff (5 banks) (see the
-  table at 0xc66f). Actually, looking at the code it seems to roll overs at
-  level 0x2f, and indeed the data for levels 0x30-0x37 isn't valid (player
-  starts into a wall, or there are invisible walls, etc.)
-  The 0x6000-0x7fff ROM space doesn't seem to be used: instead the game writes
-  to 6048 and reads from 6000. Silly copy protection?
-
-- Increased REGION_GFX3 to address 0x400 sprites, to avoid Ghosts'n Goblins
-  from drawing a bad sprite. (18/08/2005 Pierpaolo Prazzoli)
-
-***************************************************************************/
+/*
+ * Ghosts'n Goblins
+ * Diamond Run
+ *
+ * Notes:
+ * - Diamond Run doesn't use all the ROMs. d5 is not used at all, and the second
+ *   half of d3o is not used either. There are 0x38 levels in total, the data for
+ *   levels 0x00-0x0f is taken from ROM space 0x8000-0xbfff, the data for levels
+ *   0x10-0x37 is taken from the banked space 0x4000-0x5fff (5 banks) (see the
+ *   table at 0xc66f). Actually, looking at the code it seems to roll overs at
+ *   level 0x2f, and indeed the data for levels 0x30-0x37 isn't valid (player
+ *   starts into a wall, or there are invisible walls, etc.)
+ *   The 0x6000-0x7fff ROM space doesn't seem to be used: instead the game writes
+ *   to 6048 and reads from 6000. Silly copy protection?
+ *
+ * - Increased REGION_GFX3 to address 0x400 sprites, to avoid Ghosts'n Goblins
+ *   from drawing a bad sprite. (18/08/2005 Pierpaolo Prazzoli)
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -85,7 +82,7 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x3b0a, 0x3b0b) AM_WRITE(gng_bgscrolly_w)
 	AM_RANGE(0x3c00, 0x3c00) AM_WRITE(MWA8_NOP)   /* watchdog? */
 	AM_RANGE(0x3d00, 0x3d00) AM_WRITE(gng_flipscreen_w)
-//  { 0x3d01, 0x3d01, reset sound cpu?
+/* { 0x3d01, 0x3d01, reset sound cpu? */
 	AM_RANGE(0x3d02, 0x3d03) AM_WRITE(gng_coin_counter_w)
 	AM_RANGE(0x3e00, 0x3e00) AM_WRITE(gng_bankswitch_w)
 	AM_RANGE(0x4000, 0xffff) AM_WRITE(MWA8_ROM)
@@ -373,12 +370,6 @@ static MACHINE_DRIVER_START( gng )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( gng )
 	ROM_REGION( 0x18000, REGION_CPU1, 0 )
@@ -2215,9 +2206,7 @@ static DRIVER_INIT( diamrun )
 
 
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1985, gng,	  0,   gng, gng,	  0,	   ROT0, "Capcom", "Ghosts'n Goblins (World? set 1)", 0 )
 GAME( 1985, gnga,	  gng, gng, gng,	  0,	   ROT0, "Capcom", "Ghosts'n Goblins (World? set 2)", 0 )
@@ -2227,9 +2216,7 @@ GAME( 1985, makaimuc, gng, gng, makaimur, 0,	   ROT0, "Capcom", "Makai-Mura (Jap
 GAME( 1985, makaimug, gng, gng, makaimur, 0,	   ROT0, "Capcom", "Makai-Mura (Japan Revision G)", 0 )
 GAME( 1989, diamrun,  0,   gng, diamrun,  diamrun, ROT0, "KH Video", "Diamond Run", 0 )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2026, gngmaiden, gng, gng, gng, 0, ROT0, "GoodLuckTrying / Poody", "Ghosts'n Goblins - Maiden Artoria Edition (World? 1)", GAME_STANDALONE )
 GAME( 2026, gngknight, gng, gng, gng, 0, ROT0, "GoodLuckTrying / Poody", "Ghosts'n Goblins - Knight Artoria Edition (World? 1)", GAME_STANDALONE )
@@ -2268,9 +2255,7 @@ GAME( 2026, makknightcenh, gngknight, gng, makaimur, 0, ROT0, "GoodLuckTrying / 
 GAME( 2026, makmaidengenh, gngmaiden, gng, makaimur, 0, ROT0, "GoodLuckTrying / Poody", "Makaimura - Maiden Artoria Edition (Enhanced) (Japan revision G)", 0 )
 GAME( 2026, makknightgenh, gngknight, gng, makaimur, 0, ROT0, "GoodLuckTrying / Poody", "Makaimura - Knight Artoria Edition (Enhanced) (Japan revision G)", 0 )
 
-/*
-    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
-*/
+/* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 
 GAME( 2026, gngprincess, gng, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (World? 1)", GAME_STANDALONE )
 GAME( 2026, gngprincessa, gngprincess, gng, gng, 0, ROT0, "GoodLuckTrying", "Ghosts'n Goblins - Princess Prin Prin Edition (World? 2)", 0 )

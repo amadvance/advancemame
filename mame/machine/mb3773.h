@@ -2,7 +2,6 @@
 // copyright-holders:smf
 /*
  * mb3773 - Power Supply Monitor with Watch Dog Timer
- *
  */
 
 #if !defined( MB3773_H )

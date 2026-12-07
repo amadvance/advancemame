@@ -1,91 +1,79 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski, Tomasz Slanina
-/***************************************************************************
-
-Driver by Jarek Burczynski, started by Tomasz Slanina  dox@space.pl
-ALPHA 8201 MCU handling by Tatsuyuki satoh
-Lots of hardware info from Guru
-
-memory map :
-0000 - 3fff rom
-4000 - 43ff RAM for main CPU
-4800 - 480f  control area (connected to 74LS259 8-bit addressable latch; lines A0,A1,A2 - address input, line A3 - data input)
-    4800,4808 - control shared RAM access between main CPU/sub CPU. 4800=access for sub CPU, 4808=access for main CPU
-    4801,4809 - NMI disable/enable
-    4802,480a -
-    4803,480b -
-    4804,480c -
-    4807,480f -?
-
-4800 - 4800 read: input
-5000 - 5000 read: input
-5800 - 5800 read: input
-
-5800 - 5800 write: watchdog
-
-6000 - AY port write
-6800 - AY data write
-
-7000 - 73ff RAM shared: main CPU/ALPHA MCU
-7800 - 7bff RAM shared: between main CPU/sub CPU
-
-8000 - bfff colorram
-c000 - ffff videoram
-
-
-
-TO DO:
-
-------
-Both games use custom MCU: ALPHA 8201 (42 pin DIP).
-It's connected to the RAM that is shared with the first CPU.
-CPU controls MCU (probably to run and stop it).
-
-note: ALPHA 8302 is the MCU used in Exciting Soccer.
-
-Shougi
-Alpha Electronics Co. Ltd., 198x
-
-PCB No: 57F1
-CPU   : Z80A (x2)
-SOUND : AY-3-8910
-XTAL  : 10.000MHz
-RAM   :
- 2114 (x6), one RAM: 0x400 x 4bits = 0x400 bytes (x 3)
-mapped at:
-1: 0x4000 - 0x43ff (main CPU - stack also here, so it is work RAM)
-2: 0x7000 - 0x73ff (main CPU - shared with ALPHA-8201)
-3: 0x6000 - 0x63ff (sub CPU)
-
-
- 4116 (x16), one RAM: 16K x 1bit  = 16K x 8bits *2 = 32K x 8bits
-mapped at:
-0x8000 - 0xffff
-
-
-
-CUSTOM: ALPHA 8201 (42 pin DIP)
-DIPSW : 6 position (x1)
-       Positions 1, 5 & 6 not used
-
-    4   3   2
-       ------------------------------
-       OFF  OFF OFF 1 minutes (time for the opponent to make his decision)
-       OFF  OFF ON  2
-       OFF  ON  OFF 3
-       OFF  ON  ON  4
-       ON   OFF OFF 5
-       ON   OFF ON  10
-       ON   ON  OFF 20
-       ON   ON  ON  30
-
-ROMs  : All type 2732
-PROM  : Type MB7051
-
-
-
-
-**************************************************************************/
+/*
+ * Driver by Jarek Burczynski, started by Tomasz Slanina  dox@space.pl
+ * ALPHA 8201 MCU handling by Tatsuyuki satoh
+ * Lots of hardware info from Guru
+ *
+ * memory map :
+ * 0000 - 3fff rom
+ * 4000 - 43ff RAM for main CPU
+ * 4800 - 480f  control area (connected to 74LS259 8-bit addressable latch; lines A0,A1,A2 - address input, line A3 - data input)
+ *     4800,4808 - control shared RAM access between main CPU/sub CPU. 4800=access for sub CPU, 4808=access for main CPU
+ *     4801,4809 - NMI disable/enable
+ *     4802,480a -
+ *     4803,480b -
+ *     4804,480c -
+ *     4807,480f -?
+ *
+ * 4800 - 4800 read: input
+ * 5000 - 5000 read: input
+ * 5800 - 5800 read: input
+ *
+ * 5800 - 5800 write: watchdog
+ *
+ * 6000 - AY port write
+ * 6800 - AY data write
+ *
+ * 7000 - 73ff RAM shared: main CPU/ALPHA MCU
+ * 7800 - 7bff RAM shared: between main CPU/sub CPU
+ *
+ * 8000 - bfff colorram
+ * c000 - ffff videoram
+ *
+ * TO DO:
+ *
+ * Both games use custom MCU: ALPHA 8201 (42 pin DIP).
+ * It's connected to the RAM that is shared with the first CPU.
+ * CPU controls MCU (probably to run and stop it).
+ *
+ * note: ALPHA 8302 is the MCU used in Exciting Soccer.
+ *
+ * Shougi
+ * Alpha Electronics Co. Ltd., 198x
+ *
+ * PCB No: 57F1
+ * CPU   : Z80A (x2)
+ * SOUND : AY-3-8910
+ * XTAL  : 10.000MHz
+ * RAM   :
+ *  2114 (x6), one RAM: 0x400 x 4bits = 0x400 bytes (x 3)
+ * mapped at:
+ * 1: 0x4000 - 0x43ff (main CPU - stack also here, so it is work RAM)
+ * 2: 0x7000 - 0x73ff (main CPU - shared with ALPHA-8201)
+ * 3: 0x6000 - 0x63ff (sub CPU)
+ *
+ *  4116 (x16), one RAM: 16K x 1bit  = 16K x 8bits *2 = 32K x 8bits
+ * mapped at:
+ * 0x8000 - 0xffff
+ *
+ * CUSTOM: ALPHA 8201 (42 pin DIP)
+ * DIPSW : 6 position (x1)
+ *        Positions 1, 5 & 6 not used
+ *
+ *     4   3   2
+ *        OFF  OFF OFF 1 minutes (time for the opponent to make his decision)
+ *        OFF  OFF ON  2
+ *        OFF  ON  OFF 3
+ *        OFF  ON  ON  4
+ *        ON   OFF OFF 5
+ *        ON   OFF ON  10
+ *        ON   ON  OFF 20
+ *        ON   ON  ON  30
+ *
+ * ROMs  : All type 2732
+ * PROM  : Type MB7051
+ */
 
 
 
@@ -96,23 +84,18 @@ PROM  : Type MB7051
 
 
 #include "vidhrdw/res_net.h"
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-
-  bit 0 -- 1000 ohm resistor--\
-  bit 1 -- 470 ohm resistor --+--+--> RED
-  bit 2 -- 220 ohm resistor --/  \---------------1000 ohm resistor---\
-  bit 3 -- 1000 ohm resistor--\                                      |
-  bit 4 -- 470 ohm resistor --+--+--> GREEN                          |
-  bit 5 -- 220 ohm resistor --/  \---------------1000 ohm resistor---+--- 1000 Ohm pullup resistor
-  bit 6 -- 470 ohm resistor --+--+--> BLUE                           |
-  bit 7 -- 220 ohm resistor --/  \---------------1000 ohm resistor---/
-
-***************************************************************************/
-
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * bit 0 -- 1000 ohm resistor--\
+ * bit 1 -- 470 ohm resistor --+--+--> RED
+ * bit 2 -- 220 ohm resistor --/  \---------------1000 ohm resistor---\
+ * bit 3 -- 1000 ohm resistor--\                                      |
+ * bit 4 -- 470 ohm resistor --+--+--> GREEN                          |
+ * bit 5 -- 220 ohm resistor --/  \---------------1000 ohm resistor---+--- 1000 Ohm pullup resistor
+ * bit 6 -- 470 ohm resistor --+--+--> BLUE                           |
+ * bit 7 -- 220 ohm resistor --/  \---------------1000 ohm resistor---/
+ */
 static PALETTE_INIT( shougi )
 {
 	int i;
@@ -160,11 +143,8 @@ int offs;
 
 	for (offs = 0;offs <0x4000; offs++)
 	{
-	//  if (dirtybuffer[offs])
 		{
 			int sx, sy, x, data1, data2, color, data;
-
-	//      dirtybuffer[offs] = 0;
 
 			sx = offs >> 8;		/*00..0x3f (64*4=256)*/
 			sy = offs & 0xff;	/*00..0xff*/
@@ -251,7 +231,7 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x480b, 0x480b) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0x4804, 0x4804) AM_WRITE(shougi_mcu_halt_off_w)
 	AM_RANGE(0x480c, 0x480c) AM_WRITE(shougi_mcu_halt_on_w)
-	AM_RANGE(0x4807, 0x4807) AM_WRITE(MWA8_NOP)//?????? connected to +5v via resistor
+	AM_RANGE(0x4807, 0x4807) AM_WRITE(MWA8_NOP) /* ?????? connected to +5v via resistor */
 	AM_RANGE(0x480f, 0x480f) AM_WRITE(MWA8_NOP)
 
 	AM_RANGE(0x5000, 0x5000) AM_READ(input_port_0_r)
@@ -260,8 +240,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x6800, 0x6800) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0x7000, 0x73ff) AM_RAM AM_SHARE(1) /* 2114 x 2 (0x400 x 4bit each) */
 	AM_RANGE(0x7800, 0x7bff) AM_RAM AM_SHARE(2) /* 2114 x 2 (0x400 x 4bit each) */
-//  AM_RANGE(0x7800, 0x78ff) AM_WRITE(cpu_sharedram_main_w) AM_BASE(&cpu_sharedram)/* sharedram main/sub */
-//  AM_RANGE(0x7800, 0x7bff) AM_READ(cpu_sharedram_r)/* 2114 x 2 (0x400 x 4bit each) */
 
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(videoram_w) AM_READ(MRA8_RAM) AM_BASE(&videoram) AM_SIZE(&videoram_size)	/* 4116 x 16 (32K) */
 ADDRESS_MAP_END
@@ -293,8 +271,8 @@ ADDRESS_MAP_END
 
 INPUT_PORTS_START( shougi )
 	PORT_START	/* Player 1 controls */
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_START2 )//+-
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_START1 )//+-
+	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_START2 ) /* +- */
+	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_START1 ) /* +- */
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON1 )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_BUTTON2 )
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY
@@ -313,8 +291,8 @@ INPUT_PORTS_START( shougi )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP  ) PORT_8WAY PORT_COCKTAIL
 
 	PORT_START	/* Coin, Start */
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 )//+
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN2 )//?
+	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 ) /* + */
+	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN2 ) /* ? */
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON3 )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_BUTTON4 )
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_COIN3 )

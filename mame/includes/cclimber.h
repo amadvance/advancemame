@@ -1,11 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/*----------- defined in drivers/cclimber.c -----------*/
+/*
+ * defined in drivers/cclimber.c
+ */
 
 DRIVER_INIT( cclimbrj );
 void cclimber_decode(const unsigned char xortable[8][16]);
-
-/*----------- defined in vidhrdw/cclimber.c -----------*/
 
 extern unsigned char *cclimber_bsvideoram;
 extern size_t cclimber_bsvideoram_size;
@@ -26,8 +26,6 @@ VIDEO_UPDATE( yamato );
 VIDEO_START( toprollr );
 VIDEO_UPDATE( toprollr );
 
-
-/*----------- defined in sndhrdw/cclimber.c -----------*/
 
 extern struct AY8910interface cclimber_ay8910_interface;
 extern struct Samplesinterface cclimber_custom_interface;

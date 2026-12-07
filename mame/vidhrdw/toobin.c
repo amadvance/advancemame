@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Toobin' hardware
-
-****************************************************************************/
+/*
+ * Atari Toobin' hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
@@ -12,21 +10,9 @@
 
 
 
-/*************************************
- *
- *  Globals we own
- *
- *************************************/
-
 static double brightness;
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_alpha_tile_info(int tile_index)
 {
@@ -48,12 +34,6 @@ static void get_playfield_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( toobin )
 {
@@ -114,12 +94,6 @@ VIDEO_START( toobin )
 
 
 
-/*************************************
- *
- *  Palette RAM write handler
- *
- *************************************/
-
 WRITE16_HANDLER( toobin_paletteram_w )
 {
 	int newword;
@@ -161,12 +135,6 @@ WRITE16_HANDLER( toobin_intensity_w )
 
 
 
-/*************************************
- *
- *  X/Y scroll handlers
- *
- *************************************/
-
 WRITE16_HANDLER( toobin_xscroll_w )
 {
 	UINT16 oldscroll = *atarigen_xscroll;
@@ -206,12 +174,6 @@ WRITE16_HANDLER( toobin_yscroll_w )
 
 
 
-/*************************************
- *
- *  X/Y scroll handlers
- *
- *************************************/
-
 WRITE16_HANDLER( toobin_slip_w )
 {
 	int oldslip = atarimo_0_slipram[offset];
@@ -227,12 +189,6 @@ WRITE16_HANDLER( toobin_slip_w )
 }
 
 
-
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
 
 VIDEO_UPDATE( toobin )
 {
@@ -258,11 +214,12 @@ VIDEO_UPDATE( toobin )
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
 				if (mo[x])
 				{
-					/* not verified: logic is all controlled in a PAL
-
-                        factors: LBPRI1-0, LBPIX3, ANPIX1-0, PFPIX3, PFPRI1-0,
-                                 (~LBPIX3 & ~LBPIX2 & ~LBPIX1 & ~LBPIX0)
-                    */
+					/*
+					 * not verified: logic is all controlled in a PAL
+					 *
+					 *  factors: LBPRI1-0, LBPIX3, ANPIX1-0, PFPIX3, PFPRI1-0,
+					 *           (~LBPIX3 & ~LBPIX2 & ~LBPIX1 & ~LBPIX0)
+					 */
 
 					/* only draw if not high priority PF */
 					if (!pri[x] || !(pf[x] & 8))

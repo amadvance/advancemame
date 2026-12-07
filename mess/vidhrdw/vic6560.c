@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/***************************************************************************
-
-  MOS video interface chip 6560
-  PeT mess@utanet.at
-
-***************************************************************************/
+/*
+ * MOS video interface chip 6560
+ * PeT mess@utanet.at
+ */
 
 #include <math.h>
 #include <stdio.h>
@@ -22,9 +20,11 @@
 
 #include "includes/vic6560.h"
 
-/* usage of GFX system for lightpenpointer drawing,
- * needs little more testing with working dipswitches */
-/*#define GFX */
+/*
+ * usage of GFX system for lightpenpointer drawing,
+ * needs little more testing with working dipswitches
+ */
+/* #define GFX */
 
 unsigned char vic6560_palette[] =
 {
@@ -46,8 +46,10 @@ struct CustomSound_interface vic6560_sound_interface =
 
 UINT8 vic6560[16];
 
-/* lightpen delivers values from internal counters
- * they do not start with the visual area or frame area */
+/*
+ * lightpen delivers values from internal counters
+ * they do not start with the visual area or frame area
+ */
 #define VIC6560_X_BEGIN 38
 #define VIC6560_Y_BEGIN -6			   /* first 6 lines after retrace not for lightpen! */
 #define VIC6561_X_BEGIN 38

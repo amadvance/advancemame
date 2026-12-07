@@ -3,8 +3,6 @@
 #ifndef _CPS1_H_
 #define _CPS1_H_
 
-/*----------- defined in drivers/cps1.c -----------*/
-
 ADDRESS_MAP_EXTERN(qsound_readmem);
 ADDRESS_MAP_EXTERN(qsound_writemem);
 
@@ -17,8 +15,6 @@ WRITE16_HANDLER( cps1_eeprom_port_w );
 INTERRUPT_GEN( cps1_qsound_interrupt );
 
 extern struct QSound_interface qsound_interface;
-
-/*----------- defined in vidhrdw/cps1.c -----------*/
 
 extern UINT16 *cps1_gfxram;     /* Video RAM */
 extern UINT16 *cps1_output;     /* Output ports */

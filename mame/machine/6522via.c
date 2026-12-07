@@ -1,35 +1,31 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Mathis Rosenhauer
-/**********************************************************************
-
-    Rockwell 6522 VIA interface and emulation
-
-    This function emulates the functionality of up to 8 6522
-    versatile interface adapters.
-
-    This is based on the M6821 emulation in MAME.
-
-    To do:
-
-    T2 pulse counting mode
-    Pulse mode handshake output
-    More shift register
-
-**********************************************************************/
+/*
+ * Rockwell 6522 VIA interface and emulation
+ *
+ * This function emulates the functionality of up to 8 6522
+ * versatile interface adapters.
+ *
+ * This is based on the M6821 emulation in MAME.
+ *
+ * To do:
+ *
+ * T2 pulse counting mode
+ * Pulse mode handshake output
+ * More shift register
+ */
 
 /*
-  1999-Dec-22 PeT
-   vc20 random number generation only partly working
-   (reads (uninitialized) timer 1 and timer 2 counter)
-   timer init, reset, read changed
+ * 1999-Dec-22 PeT
+ *  vc20 random number generation only partly working
+ *  (reads (uninitialized) timer 1 and timer 2 counter)
+ *  timer init, reset, read changed
  */
 
 #include "driver.h"
 #include "6522via.h"
 
-//#define TRACE_VIA
-
-/******************* internal VIA data structure *******************/
+/* #define TRACE_VIA */
 
 struct via6522
 {
@@ -76,8 +72,6 @@ struct via6522
 	double sec_to_cycles;
 };
 
-
-/******************* convenince macros and defines *******************/
 
 #define V_CYCLES_TO_TIME(c) ((double)(c) * v->cycles_to_sec)
 #define V_TIME_TO_CYCLES(t) ((int)((t) * v->sec_to_cycles))
@@ -148,11 +142,7 @@ struct via6522
 #define TIMER1_VALUE(v) (v->t1ll+(v->t1lh<<8))
 #define TIMER2_VALUE(v) (v->t2ll+(v->t2lh<<8))
 
-/******************* static variables *******************/
-
 static struct via6522 via[MAX_VIA];
-
-/******************* configuration *******************/
 
 void via_set_clock(int which,int clock)
 {
@@ -173,8 +163,6 @@ void via_config(int which, const struct via6522_interface *intf)
 	/* Default clock is from CPU1 */
 	via_set_clock (which, Machine->drv->cpu[0].cpu_clock);
 }
-
-/******************* external interrupt check *******************/
 
 static void via_set_int (int which, int data)
 {
@@ -212,12 +200,8 @@ logerror("6522VIA chip %d: IFR = %02X.  PC: %08X\n", which, v->ifr, safe_activec
 	{
 		if (v->intf->irq_func)
 			(*v->intf->irq_func)(CLEAR_LINE);
-//      else
-//          logerror("6522VIA chip %d: Interrupt is cleared but there is no callback function.  PC: %08X\n", which, safe_activecpu_get_pc());
 	}
 }
-
-/************************ shift register ************************/
 
 static void via_shift (int which)
 {
@@ -284,7 +268,6 @@ static void via_shift (int which)
 	}
 }
 
-/******************* Timer timeouts *************************/
 static void via_t1_timeout (int which)
 {
 	struct via6522 *v = via + which;
@@ -328,8 +311,9 @@ static void via_t2_timeout (int which)
 		via_set_int (which, INT_T2);
 }
 
-/******************* reset *******************/
-
+/**
+ * Reset
+ */
 void via_reset(void)
 {
 	int i;
@@ -357,8 +341,6 @@ void via_reset(void)
 		via[i] = v;
     }
 }
-
-/******************* CPU interface for VIA read *******************/
 
 int via_read(int which, int offset)
 {
@@ -403,8 +385,10 @@ int via_read(int which, int offset)
 
 		CLR_PA_INT(v, which);
 
-		/* If CA2 is configured as output and in pulse or handshake mode,
-           CA2 is set now */
+		/*
+		 * If CA2 is configured as output and in pulse or handshake mode,
+		 * CA2 is set now
+		 */
 		if (CA2_AUTO_HS(v->pcr))
 		{
 			if (v->out_ca2)
@@ -560,8 +544,6 @@ int via_read(int which, int offset)
 }
 
 
-/******************* CPU interface for VIA write *******************/
-
 void via_write(int which, int offset, int data)
 {
 	struct via6522 *v = via + which;
@@ -588,8 +570,10 @@ void via_write(int which, int offset, int data)
 
 		CLR_PB_INT(v, which);
 
-		/* If CB2 is configured as output and in pulse or handshake mode,
-           CB2 is set now */
+		/*
+		 * If CB2 is configured as output and in pulse or handshake mode,
+		 * CB2 is set now
+		 */
 		if (CB2_AUTO_HS(v->pcr))
 		{
 			if (v->out_cb2)
@@ -621,8 +605,10 @@ void via_write(int which, int offset, int data)
 
 		CLR_PA_INT(v, which);
 
-		/* If CA2 is configured as output and in pulse or handshake mode,
-           CA2 is set now */
+		/*
+		 * If CA2 is configured as output and in pulse or handshake mode,
+		 * CA2 is set now
+		 */
 		if (CA2_PULSE_OUTPUT(v->pcr))
 		{
 			/* call the CA2 output function */
@@ -675,7 +661,6 @@ void via_write(int which, int offset, int data)
     	{
 			v->ddr_b = data;
 
-			//if (v->ddr_b)
 			{
 				UINT8 write_data = (v->out_b & v->ddr_b) | (v->ddr_b ^ 0xff);
 
@@ -693,7 +678,6 @@ void via_write(int which, int offset, int data)
     	{
 			v->ddr_a = data;
 
-			//if (v->ddr_a)
 			{
 				UINT8 write_data = (v->out_a & v->ddr_a) | (v->ddr_a ^ 0xff);
 
@@ -725,7 +709,6 @@ void via_write(int which, int offset, int data)
 		{
 			v->out_b &= 0x7f;
 
-			//if (v->ddr_b)
 			{
 				UINT8 write_data = (v->out_b & v->ddr_b) | (v->ddr_b ^ 0xff);
 
@@ -804,7 +787,6 @@ logerror("6522VIA chip %d: PCR = %02X.  PC: %08X\n", which, data, safe_activecpu
 			else
 				v->out_b |= 0x80;
 
-			//if (v->ddr_b)
 			{
 				UINT8 write_data = (v->out_b & v->ddr_b) | (v->ddr_b ^ 0xff);
 
@@ -834,8 +816,6 @@ logerror("6522VIA chip %d: PCR = %02X.  PC: %08X\n", which, data, safe_activecpu
 				v->ifr &= ~INT_ANY;
 				if (v->intf->irq_func)
 					(*v->intf->irq_func)(CLEAR_LINE);
-//              else
-//                  logerror("6522VIA chip %d: Interrupt is cleared but there is no callback function.  PC: %08X\n", which, safe_activecpu_get_pc());
 			}
 		}
 		else
@@ -859,8 +839,6 @@ logerror("6522VIA chip %d: PCR = %02X.  PC: %08X\n", which, data, safe_activecpu
     }
 }
 
-/******************* interface setting VIA port A input *******************/
-
 void via_set_input_a(int which, int data)
 {
 	struct via6522 *v = via + which;
@@ -868,8 +846,6 @@ void via_set_input_a(int which, int data)
 	/* set the input, what could be easier? */
 	v->in_a = data;
 }
-
-/******************* interface setting VIA port CA1 input *******************/
 
 void via_set_input_ca1(int which, int data)
 {
@@ -896,8 +872,10 @@ logerror("6522VIA chip %d: CA1 = %02X.  PC: %08X\n", which, data, safe_activecpu
 
 			via_set_int (which, INT_CA1);
 
-			/* CA2 is configured as output and in pulse or handshake mode,
-               CA2 is cleared now */
+			/*
+			 * CA2 is configured as output and in pulse or handshake mode,
+			 * CA2 is cleared now
+			 */
 			if (CA2_AUTO_HS(v->pcr))
 			{
 				if (!v->out_ca2)
@@ -917,8 +895,6 @@ logerror("6522VIA chip %d: CA1 = %02X.  PC: %08X\n", which, data, safe_activecpu
 		v->in_ca1 = data;
     }
 }
-
-/******************* interface setting VIA port CA2 input *******************/
 
 void via_set_input_ca2(int which, int data)
 {
@@ -947,8 +923,6 @@ void via_set_input_ca2(int which, int data)
 
 }
 
-/******************* interface setting VIA port B input *******************/
-
 void via_set_input_b(int which, int data)
 {
 	struct via6522 *v = via + which;
@@ -958,8 +932,6 @@ void via_set_input_b(int which, int data)
 }
 
 
-
-/******************* interface setting VIA port CB1 input *******************/
 
 void via_set_input_cb1(int which, int data)
 {
@@ -985,8 +957,10 @@ void via_set_input_cb1(int which, int data)
 
 			via_set_int (which, INT_CB1);
 
-			/* CB2 is configured as output and in pulse or handshake mode,
-               CB2 is cleared now */
+			/*
+			 * CB2 is configured as output and in pulse or handshake mode,
+			 * CB2 is cleared now
+			 */
 			if (CB2_AUTO_HS(v->pcr))
 			{
 				if (!v->out_cb2)
@@ -1005,8 +979,6 @@ void via_set_input_cb1(int which, int data)
 		v->in_cb1 = data;
     }
 }
-
-/******************* interface setting VIA port CB2 input *******************/
 
 void via_set_input_cb2(int which, int data)
 {
@@ -1033,8 +1005,6 @@ void via_set_input_cb2(int which, int data)
     }
 }
 
-/******************* Standard 8-bit CPU interfaces, D0-D7 *******************/
-
 READ8_HANDLER( via_0_r) { return via_read(0, offset); }
 READ8_HANDLER( via_1_r) { return via_read(1, offset); }
 READ8_HANDLER( via_2_r) { return via_read(2, offset); }
@@ -1052,8 +1022,6 @@ WRITE8_HANDLER( via_4_w) { via_write(4, offset, data); }
 WRITE8_HANDLER( via_5_w) { via_write(5, offset, data); }
 WRITE8_HANDLER( via_6_w) { via_write(6, offset, data); }
 WRITE8_HANDLER( via_7_w) { via_write(7, offset, data); }
-
-/******************* 8-bit A/B port interfaces *******************/
 
 WRITE8_HANDLER( via_0_porta_w) { via_set_input_a(0, data); }
 WRITE8_HANDLER( via_1_porta_w) { via_set_input_a(1, data); }
@@ -1090,8 +1058,6 @@ READ8_HANDLER( via_4_portb_r) { return via[4].in_b; }
 READ8_HANDLER( via_5_portb_r) { return via[5].in_b; }
 READ8_HANDLER( via_6_portb_r) { return via[6].in_b; }
 READ8_HANDLER( via_7_portb_r) { return via[7].in_b; }
-
-/******************* 1-bit CA1/CA2/CB1/CB2 port interfaces *******************/
 
 WRITE8_HANDLER( via_0_ca1_w) { via_set_input_ca1(0, data); }
 WRITE8_HANDLER( via_1_ca1_w) { via_set_input_ca1(1, data); }

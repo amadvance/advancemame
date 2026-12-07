@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail,Ernesto Corvi,Andrew Prime,Zsolt Vasvari
-/*************************************************************************
-
-    SNK NeoGeo hardware
-
-*************************************************************************/
-
-/*----------- defined in drivers/neogeo.c -----------*/
+/*
+ * SNK NeoGeo hardware
+ */
 
 extern unsigned int neogeo_frame_counter;
 extern unsigned int neogeo_frame_counter_speed;
@@ -15,8 +11,6 @@ extern int neogeo_has_trackball;
 void neogeo_set_cpu1_second_bank(UINT32 bankaddress);
 void neogeo_init_cpu2_setbank(void);
 void neogeo_register_main_savestate(void);
-
-/*----------- defined in machine/neogeo.c -----------*/
 
 extern UINT16 *neogeo_ram16;
 extern UINT16 *neogeo_sram16;
@@ -37,8 +31,6 @@ MEMCARD_HANDLER( neogeo );
 
 WRITE16_HANDLER (neogeo_select_bios_vectors);
 WRITE16_HANDLER (neogeo_select_game_vectors);
-
-/*----------- defined in machine/neocrypt.c -----------*/
 
 void kof99_neogeo_gfx_decrypt(int extra_xor);
 void kof2000_neogeo_gfx_decrypt(int extra_xor);
@@ -68,8 +60,6 @@ void samsh5p_decrypt_68k(void);
 void neo_pcm2_snk_1999(int value);
 void neo_pcm2_swap(int value);
 
-/*----------- defined in machine/neoprot.c -----------*/
-
 extern INT32 neogeo_rng;
 
 WRITE16_HANDLER( neogeo_sram16_lock_w );
@@ -86,8 +76,6 @@ void mslug3_install_protection(void);
 void kof2000_install_protection(void);
 void install_kof98_protection(void);
 void install_pvc_protection(void);
-
-/*----------- defined in machine/neoboot.c -----------*/
 
 void kog_px_decrypt(void);
 void neogeo_bootleg_cx_decrypt(void);
@@ -120,8 +108,6 @@ void kof2k3up_install_protection(void);
 void kf2k3pl_install_protection(void);
 void samsh5bl_px_decrypt( void );
 void samsh5bl_vx_decrypt( void );
-
-/*----------- defined in vidhrdw/neogeo.c -----------*/
 
 extern int neogeo_fix_bank_type;
 

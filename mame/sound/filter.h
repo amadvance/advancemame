@@ -39,7 +39,9 @@ void filter_state_free(filter_state* s);
 /* Clear the filter state */
 void filter_state_reset(filter* f, filter_state* s);
 
-/* Insert a value in the filter state */
+/**
+ * Insert a value in the filter state
+ */
 INLINE void filter_insert(filter* f, filter_state* s, filter_real x) {
 	/* next state */
 	++s->prev_mac;
@@ -71,7 +73,8 @@ struct filter2_context
 };
 
 
-/* Setup the filter context based on the passed filter type info.
+/*
+ * Setup the filter context based on the passed filter type info.
  * type - 1 of the 3 defined filter types
  * fc   - center frequency
  * d    - damp = 1/Q
@@ -85,14 +88,16 @@ void filter2_setup(int type, double fc, double d, double gain,
 void filter2_reset(struct filter2_context *filter);
 
 
-/* Step the filter.
+/*
+ * Step the filter.
  * x0 is the new input, which needs to be set before stepping.
  * y0 is the new filter output.
  */
 void filter2_step(struct filter2_context *filter);
 
 
-/* Setup a filter2 structure based on an op-amp multipole bandpass circuit.
+/*
+ * Setup a filter2 structure based on an op-amp multipole bandpass circuit.
  * NOTE: If r2 is not used then set to 0.
  *       vRef is not needed to setup filter.
  *
@@ -108,7 +113,6 @@ void filter2_step(struct filter2_context *filter);
  *                   Z                  .--|+ /
  *                   |                  |  | /
  *                  gnd        vRef >---'  |/
- *
  */
 void filter_opamp_m_bandpass_setup(double r1, double r2, double r3, double c1, double c2,
 					struct filter2_context *filter);

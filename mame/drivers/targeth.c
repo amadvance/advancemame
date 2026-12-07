@@ -1,13 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-Target Hits (c) 1994 Gaelco (Designed & Developed by Zigurat. Produced by Gaelco)
-
-Driver by Manuel Abadia <manu@teleline.es>
-
-
-***************************************************************************/
+/*
+ * Target Hits (c) 1994 Gaelco (Designed & Developed by Zigurat. Produced by Gaelco)
+ *
+ * Driver by Manuel Abadia <manu@teleline.es>
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -110,7 +107,9 @@ static INTERRUPT_GEN(targeth_interrupt )
 	}
 }
 
-/* correct i think */
+/**
+ * Correct i think
+ */
 static READ16_HANDLER(service_mirror_r)
 {
    return readinputport(7) << 8;
@@ -318,16 +317,16 @@ ROM_START( quickshts )
 	ROM_LOAD16_BYTE( "book_16-06_o_6f77_27c020.bin", 0x000001, 0x040000, CRC(9305509b) SHA1(aca1c468b9af2c56ca0d34dcbaa1b18f9c643250) )
 	ROM_LOAD16_BYTE( "book_16-06_e_7fd9_27c020.bin", 0x000000, 0x040000, CRC(74999de4) SHA1(ad735a8a5f0543d7419b3b34133982537b378ea4) )
 /*
-	// Either this isn't using a DS5002FP (but something else) or it expects a different ROM.
-	ROM_REGION( 0x8000, "gaelco_ds5002fp:sram", 0 ) // DS5002FP code
-	ROM_LOAD( "targeth_ds5002fp.bin", 0x0000, 0x8000, BAD_DUMP CRC(abcdfee4) SHA1(c5955d5dbbcecbe1c2ae77d59671ae40eb814d30) )
-
-	ROM_REGION( 0x100, "gaelco_ds5002fp:mcu:internal", ROMREGION_ERASE00 )
-	ROM_LOAD( "targeth_ds5002fp_scratch", 0x00, 0x80, BAD_DUMP CRC(c927bcb1) SHA1(86b5c7ee6a4a5f0aa538a6742253da1afadb4345) ) // default state so you don't have to manually initialize game
-	DS5002FP_SET_MON( 0x49 )
-	DS5002FP_SET_RPCTL( 0x00 )
-	DS5002FP_SET_CRCR( 0x80 )
-*/
+ * // Either this isn't using a DS5002FP (but something else) or it expects a different ROM.
+ * ROM_REGION( 0x8000, "gaelco_ds5002fp:sram", 0 ) // DS5002FP code
+ * ROM_LOAD( "targeth_ds5002fp.bin", 0x0000, 0x8000, BAD_DUMP CRC(abcdfee4) SHA1(c5955d5dbbcecbe1c2ae77d59671ae40eb814d30) )
+ *
+ * ROM_REGION( 0x100, "gaelco_ds5002fp:mcu:internal", ROMREGION_ERASE00 )
+ * ROM_LOAD( "targeth_ds5002fp_scratch", 0x00, 0x80, BAD_DUMP CRC(c927bcb1) SHA1(86b5c7ee6a4a5f0aa538a6742253da1afadb4345) ) // default state so you don't have to manually initialize game
+ * DS5002FP_SET_MON( 0x49 )
+ * DS5002FP_SET_RPCTL( 0x00 )
+ * DS5002FP_SET_CRCR( 0x80 )
+ */
 	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE )	/* Graphics */
 	ROM_LOAD( "targeth.i13",	0x000000, 0x080000, CRC(b892be24) SHA1(9cccaaacf20e77c7358f0ceac60b8a1012f1216c) )
 	ROM_LOAD( "targeth.i11",	0x080000, 0x080000, CRC(6797faf9) SHA1(112cffe72f91cb46c262e19a47b0cab3237dd60f) )

@@ -3,61 +3,58 @@
 #define CHANNEL_DEBUG 0
 #define VERBOSE 0
 
-/*********************************************************
-
-    Konami 054539 PCM Sound Chip
-
-    A lot of information comes from Amuse.
-    Big thanks to them.
-
-
-
-CHANNEL_DEBUG enables the following keys:
-
-    PAD.   : toggle debug mode
-    PAD0   : toggle chip    (0 / 1)
-    PAD4,6 : select channel (0 - 7)
-    PAD8,2 : adjust gain    (00=0.0 10=1.0, 20=2.0, etc.)
-    PAD5   : reset gain factor to 1.0
-
-*********************************************************/
+/*
+ *     Konami 054539 PCM Sound Chip
+ *
+ *     A lot of information comes from Amuse.
+ *     Big thanks to them.
+ *
+ * CHANNEL_DEBUG enables the following keys:
+ *
+ *     PAD.   : toggle debug mode
+ *     PAD0   : toggle chip    (0 / 1)
+ *     PAD4,6 : select channel (0 - 7)
+ *     PAD8,2 : adjust gain    (00=0.0 10=1.0, 20=2.0, etc.)
+ *     PAD5   : reset gain factor to 1.0
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
 #include "k054539.h"
 #include <math.h>
 
-/* Registers:
-   00..ff: 20 bytes/channel, 8 channels
-     00..02: pitch (lsb, mid, msb)
-         03: volume (0=max, 0x40=-36dB)
-         04: reverb volume (idem)
-     05: pan (1-f right, 10 middle, 11-1f left)
-     06..07: reverb delay (0=max, current computation non-trusted)
-     08..0a: loop (lsb, mid, msb)
-     0c..0e: start (lsb, mid, msb) (and current position ?)
-
-   100.1ff: effects?
-     13f: pan of the analog input (1-1f)
-
-   200..20f: 2 bytes/channel, 8 channels
-     00: type (b2-3), reverse (b5)
-     01: loop (b0)
-
-   214: keyon (b0-7 = channel 0-7)
-   215: keyoff          ""
-   22c: channel active? ""
-   22d: data read/write port
-   22e: rom/ram select (00..7f == rom banks, 80 = ram)
-   22f: enable pcm (b0), disable register ram updating (b7)
-
-   The chip has a 0x4000 bytes reverb buffer (the ram from 0x22e).
-   The reverb delay is actually an offset in this buffer.  This driver
-   uses some tricks (doubling the buffer size so that the longest
-   reverbs don't fold over the sound to output, and adding a space at
-   the end to fold back overflows in) to be able to do frame-based
-   rendering instead of sample-based.
-*/
+/*
+ * Registers:
+ * 00..ff: 20 bytes/channel, 8 channels
+ *   00..02: pitch (lsb, mid, msb)
+ *       03: volume (0=max, 0x40=-36dB)
+ *       04: reverb volume (idem)
+ *   05: pan (1-f right, 10 middle, 11-1f left)
+ *   06..07: reverb delay (0=max, current computation non-trusted)
+ *   08..0a: loop (lsb, mid, msb)
+ *   0c..0e: start (lsb, mid, msb) (and current position ?)
+ *
+ * 100.1ff: effects?
+ *   13f: pan of the analog input (1-1f)
+ *
+ * 200..20f: 2 bytes/channel, 8 channels
+ *   00: type (b2-3), reverse (b5)
+ *   01: loop (b0)
+ *
+ * 214: keyon (b0-7 = channel 0-7)
+ * 215: keyoff          ""
+ * 22c: channel active? ""
+ * 22d: data read/write port
+ * 22e: rom/ram select (00..7f == rom banks, 80 = ram)
+ * 22f: enable pcm (b0), disable register ram updating (b7)
+ *
+ * The chip has a 0x4000 bytes reverb buffer (the ram from 0x22e).
+ * The reverb delay is actually an offset in this buffer.  This driver
+ * uses some tricks (doubling the buffer size so that the longest
+ * reverbs don't fold over the sound to output, and adding a space at
+ * the end to fold back overflows in) to be able to do frame-based
+ * rendering instead of sample-based.
+ */
 
 struct k054539_info {
 	const struct K054539interface *intf;
@@ -89,8 +86,6 @@ struct k054539_info {
 	} channels[8];
 };
 
-//*
-
 void K054539_init_flags(int chip, int flags)
 {
 	struct k054539_info *info = sndti_token(SOUND_K054539, chip);
@@ -102,7 +97,6 @@ void K054539_set_gain(int chip, int channel, double gain)
 	struct k054539_info *info = sndti_token(SOUND_K054539, chip);
 	if (gain >= 0) info->K054539_gain[channel] = gain;
 }
-//*
 
 static int K054539_regupdate(struct k054539_info *info)
 {
@@ -168,7 +162,6 @@ static void K054539_update(void *param, stream_sample_t **inputs, stream_sample_
 			base1 = info->regs + 0x20*ch;
 			base2 = info->regs + 0x200 + 0x2*ch;
 			chan = info->channels + ch;
-//*
 			delta = info->freq_ratio * (base1[0x00] | (base1[0x01] << 8) | (base1[0x02] << 16));
 
 			vol = base1[0x03];
@@ -177,7 +170,7 @@ static void K054539_update(void *param, stream_sample_t **inputs, stream_sample_
 			if (bval > 255) bval = 255;
 
 			pan = base1[0x05];
-			// DJ Main: 81-87 right, 88 middle, 89-8f left
+			/* DJ Main: 81-87 right, 88 middle, 89-8f left */
 			if (pan >= 0x81 && pan <= 0x8f)
 				pan -= 0x81;
 			else if (pan >= 0x11 && pan <= 0x1f)
@@ -197,10 +190,10 @@ static void K054539_update(void *param, stream_sample_t **inputs, stream_sample_
 			if (rbvol > VOL_CAP) rbvol = VOL_CAP;
 
 /*
-    INT x FLOAT could be interpreted as INT x (int)FLOAT instead of (float)INT x FLOAT on some compilers
-    causing precision loss. (rdelta - 0x2000) wraps around on zero reverb and the scale factor should
-    actually be 1/freq_ratio because the target is an offset to the reverb buffer not sample source.
-*/
+ * INT x FLOAT could be interpreted as INT x (int)FLOAT instead of (float)INT x FLOAT on some compilers
+ * causing precision loss. (rdelta - 0x2000) wraps around on zero reverb and the scale factor should
+ * actually be 1/freq_ratio because the target is an offset to the reverb buffer not sample source.
+ */
 			rdelta = (base1[6] | (base1[7] << 8)) >> 3;
 			rdelta = (int)((double)rdelta / info->freq_ratio + reverb_pos) & 0x3fff;
 			revb = rbase + rdelta;
@@ -209,7 +202,6 @@ static void K054539_update(void *param, stream_sample_t **inputs, stream_sample_
 
 			bufl = buffer[0];
 			bufr = buffer[1];
-//*
 
 			if(base2[0] & 0x20) {
 				delta = -delta;
@@ -239,7 +231,7 @@ static void K054539_update(void *param, stream_sample_t **inputs, stream_sample_
 			} while(0)
 
 			switch(base2[0] & 0xc) {
-			case 0x0: { // 8bit pcm
+			case 0x0: { /* 8bit pcm */
 				for(i=0; i<length; i++) {
 					cur_pfrac += delta;
 					while(cur_pfrac & ~0xffff) {
@@ -265,7 +257,7 @@ static void K054539_update(void *param, stream_sample_t **inputs, stream_sample_
 			end_channel_0:
 				break;
 			}
-			case 0x4: { // 16bit pcm lsb first
+			case 0x4: { /* 16bit pcm lsb first */
 				pdelta <<= 1;
 
 				for(i=0; i<length; i++) {
@@ -293,7 +285,7 @@ static void K054539_update(void *param, stream_sample_t **inputs, stream_sample_
 			end_channel_4:
 				break;
 			}
-			case 0x8: { // 4bit dpcm
+			case 0x8: { /* 4bit dpcm */
 				cur_pos <<= 1;
 				cur_pfrac <<= 1;
 				if(cur_pfrac & 0x10000) {
@@ -366,7 +358,7 @@ static void K054539_update(void *param, stream_sample_t **inputs, stream_sample_
 		rev_max--;
 	}
 
-	//* drivers should be given the option to disable reverb when things go terribly wrong
+	/* * drivers should be given the option to disable reverb when things go terribly wrong */
 	if(!(info->K054539_flags & K054539_DISABLE_REVERB))
 	{
 		for(i=0; i<length; i++) {
@@ -377,7 +369,7 @@ static void K054539_update(void *param, stream_sample_t **inputs, stream_sample_
 	}
 
 	if(rbuffer+length > rev_top) {
-		i = rev_top-rbuffer; // delta
+		i = rev_top-rbuffer; /* delta */
 		memset(rbuffer, 0, i*2);
 		memset(rbase, 0, (length-i)*2);
 	} else
@@ -455,10 +447,10 @@ static void K054539_init_chip(struct k054539_info *info, int sndindex)
 	int i;
 
 	memset(info->regs, 0, sizeof(info->regs));
-	memset(info->K054539_posreg_latch, 0, sizeof(info->K054539_posreg_latch)); //*
-	info->K054539_flags |= K054539_UPDATE_AT_KEYON; //* make it default until proven otherwise
+	memset(info->K054539_posreg_latch, 0, sizeof(info->K054539_posreg_latch));
+	info->K054539_flags |= K054539_UPDATE_AT_KEYON; /* * make it default until proven otherwise */
 
-	// Real size of 0x4000, the addon is to simplify the reverb buffer computations
+	/* Real size of 0x4000, the addon is to simplify the reverb buffer computations */
 	info->ram = auto_malloc(0x4000*2+48000/55*2+0x4000);
 	info->reverb_pos = 0;
 	info->cur_ptr = 0;
@@ -474,9 +466,11 @@ static void K054539_init_chip(struct k054539_info *info, int sndindex)
 		}
 
 	if(info->intf->irq)
-		// One or more of the registers must be the timer period
-		// And anyway, this particular frequency is probably wrong
-		// 480 hz is TRUSTED by gokuparo disco stage - the looping sample doesn't line up otherwise
+		/*
+		 * One or more of the registers must be the timer period
+		 * And anyway, this particular frequency is probably wrong
+		 * 480 hz is TRUSTED by gokuparo disco stage - the looping sample doesn't line up otherwise
+		 */
 		timer_pulse_ptr(TIME_IN_HZ(480), info, K054539_irq);
 
 	info->stream = stream_create(0, 2, Machine->sample_rate, info, K054539_update);
@@ -486,7 +480,7 @@ static void K054539_init_chip(struct k054539_info *info, int sndindex)
 	state_save_register_item("K054539", sndindex, info->cur_ptr);
 }
 
-static void K054539_w(int chip, offs_t offset, UINT8 data) //*
+static void K054539_w(int chip, offs_t offset, UINT8 data)
 {
 	struct k054539_info *info = sndti_token(SOUND_K054539, chip);
 
@@ -503,7 +497,7 @@ static void K054539_w(int chip, offs_t offset, UINT8 data) //*
 
 		if (offs >= 0 && offs <= 2)
 		{
-			// latch writes to the position index registers
+			/* latch writes to the position index registers */
 			info->K054539_posreg_latch[ch][offs] = data;
 			return;
 		}
@@ -527,7 +521,7 @@ static void K054539_w(int chip, offs_t offset, UINT8 data) //*
 						posptr = &info->K054539_posreg_latch[ch][0];
 						regptr = regbase + (ch<<5) + 0xc;
 
-						// update the chip at key-on
+						/* update the chip at key-on */
 						regptr[0] = posptr[0];
 						regptr[1] = posptr[1];
 						regptr[2] = posptr[2];
@@ -638,24 +632,28 @@ static void *k054539_start(int sndindex, int clock, const void *config)
 	info->freq_ratio = (double)(clock) / (double)(Machine->sample_rate);
 
 	/*
-        I've tried various equations on volume control but none worked consistently.
-        The upper four channels in most MW/GX games simply need a significant boost
-        to sound right. For example, the bass and smash sound volumes in Violent Storm
-        have roughly the same values and the voices in Tokimeki Puzzledama are given
-        values smaller than those of the hihats. Needless to say the two K054539 chips
-        in Mystic Warriors are completely out of balance. Rather than forcing a
-        "one size fits all" function to the voltab the current invert exponential
-        appraoch seems most appropriate.
-    */
-	// Factor the 1/4 for the number of channels in the volume (1/8 is too harsh, 1/2 gives clipping)
-	// vol=0 -> no attenuation, vol=0x40 -> -36dB
+	 * I've tried various equations on volume control but none worked consistently.
+	 * The upper four channels in most MW/GX games simply need a significant boost
+	 * to sound right. For example, the bass and smash sound volumes in Violent Storm
+	 * have roughly the same values and the voices in Tokimeki Puzzledama are given
+	 * values smaller than those of the hihats. Needless to say the two K054539 chips
+	 * in Mystic Warriors are completely out of balance. Rather than forcing a
+	 * "one size fits all" function to the voltab the current invert exponential
+	 * appraoch seems most appropriate.
+	 */
+	/*
+	 * Factor the 1/4 for the number of channels in the volume (1/8 is too harsh, 1/2 gives clipping)
+	 * vol=0 -> no attenuation, vol=0x40 -> -36dB
+	 */
 	for(i=0; i<256; i++)
 		info->voltab[i] = pow(10.0, (-36.0 * (double)i / (double)0x40) / 20.0) / 4.0;
 
-	// Pan table for the left channel
-	// Right channel is identical with inverted index
-	// Formula is such that pan[i]**2+pan[0xe-i]**2 = 1 (constant output power)
-	// and pan[0xe] = 1 (full panning)
+	/*
+	 * Pan table for the left channel
+	 * Right channel is identical with inverted index
+	 * Formula is such that pan[i]**2+pan[0xe-i]**2 = 1 (constant output power)
+	 * and pan[0xe] = 1 (full panning)
+	 */
 	for(i=0; i<0xf; i++)
 		info->pantab[i] = sqrt(i) / sqrt(0xe);
 
@@ -688,10 +686,6 @@ READ8_HANDLER( K054539_1_r )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void k054539_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -705,15 +699,15 @@ void k054539_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = k054539_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = k054539_start;			break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "K054539";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Konami custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

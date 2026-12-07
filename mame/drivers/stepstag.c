@@ -1,17 +1,18 @@
 // license:LGPL-2.1+
 // copyright-holders:Angelo Salese, Uki
-/*  Jaleco 'Stepping Stage'
-
- dump is incomplete, these are leftovers from an upgrade
- music roms are missing at least
-
- is it a 3 screen game (1 horizontal, 2 vertical) ?
-
+/*
+ * Jaleco 'Stepping Stage'
+ *
+ * dump is incomplete, these are leftovers from an upgrade
+ * music roms are missing at least
+ *
+ * is it a 3 screen game (1 horizontal, 2 vertical) ?
  */
 
 #include "driver.h"
-//#include "random.h"
-
+/**
+ * #include "random.h"
+ */
 READ16_HANDLER( unknown_read_0xc00000 )
 {
 	return mame_rand();
@@ -56,19 +57,19 @@ static ADDRESS_MAP_START( stepstag_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 
 	AM_RANGE(0x500000, 0x53ffff) AM_WRITE(MWA16_RAM)
 
-	AM_RANGE(0x700000, 0x700001) AM_WRITE(MWA16_NOP) //??
-	AM_RANGE(0x700002, 0x700003) AM_WRITE(MWA16_NOP) //??
-	AM_RANGE(0x700004, 0x700005) AM_WRITE(MWA16_NOP) //??
-	AM_RANGE(0x700006, 0x700007) AM_WRITE(MWA16_NOP) //??
+	AM_RANGE(0x700000, 0x700001) AM_WRITE(MWA16_NOP) /* ?? */
+	AM_RANGE(0x700002, 0x700003) AM_WRITE(MWA16_NOP) /* ?? */
+	AM_RANGE(0x700004, 0x700005) AM_WRITE(MWA16_NOP) /* ?? */
+	AM_RANGE(0x700006, 0x700007) AM_WRITE(MWA16_NOP) /* ?? */
 
 	AM_RANGE(0x800000, 0x87ffff) AM_WRITE(MWA16_RAM)
-	AM_RANGE(0x880000, 0x880001) AM_WRITE(MWA16_NOP) //??
+	AM_RANGE(0x880000, 0x880001) AM_WRITE(MWA16_NOP) /* ?? */
 	AM_RANGE(0x900000, 0x97ffff) AM_WRITE(MWA16_RAM)
-	AM_RANGE(0x980000, 0x980001) AM_WRITE(MWA16_NOP) //??
+	AM_RANGE(0x980000, 0x980001) AM_WRITE(MWA16_NOP) /* ?? */
 	AM_RANGE(0xa00000, 0xa7ffff) AM_WRITE(MWA16_RAM)
-	AM_RANGE(0xa80000, 0xa80001) AM_WRITE(MWA16_NOP) //??
-	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(MWA16_NOP) //??
-	AM_RANGE(0xf00000, 0xf00001) AM_WRITE(MWA16_NOP) //??
+	AM_RANGE(0xa80000, 0xa80001) AM_WRITE(MWA16_NOP) /* ?? */
+	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(MWA16_NOP) /* ?? */
+	AM_RANGE(0xf00000, 0xf00001) AM_WRITE(MWA16_NOP) /* ?? */
 ADDRESS_MAP_END
 
 READ16_HANDLER( unknown_sub_read_0xbe0004 )
@@ -125,11 +126,11 @@ VIDEO_UPDATE(stepstag)
 
 static MACHINE_DRIVER_START( stepstag )
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M68000, 16000000 ) //??
+	MDRV_CPU_ADD(M68000, 16000000 ) /* ?? */
 	MDRV_CPU_PROGRAM_MAP(stepstag_readmem,stepstag_writemem)
-	MDRV_CPU_VBLANK_INT(irq4_line_hold,1) // 4 & 6 valid
+	MDRV_CPU_VBLANK_INT(irq4_line_hold,1) /* 4 & 6 valid */
 
-	MDRV_CPU_ADD(M68000, 16000000 ) //??
+	MDRV_CPU_ADD(M68000, 16000000 ) /* ?? */
 	MDRV_CPU_PROGRAM_MAP(stepstag_sub_readmem,stepstag_sub_writemem)
 
 

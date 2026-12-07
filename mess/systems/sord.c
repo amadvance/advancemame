@@ -1,24 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Kevin Thacker, Curt Coder, Ales Dlabac
-/******************************************************************************
-
-	systems/sorc.c
-	
-	Sord m5	system driver
-
-	Thankyou to Roman Stec and Jan P. Naidr for the documentation and much
-	help.
-
-	http://falabella.lf2.cuni.cz/~naidr/sord/
-
-	PI-5 is the parallel interface using a 8255.
-	FD-5 is the disc operating system and disc interface.
-	FD-5 is connected to M5 via PI-5.
-
-
-	Kevin Thacker [MESS driver]
-
- ******************************************************************************/
+/*
+ * Sord m5 system driver
+ *
+ * Thankyou to Roman Stec and Jan P. Naidr for the documentation and much
+ * help.
+ *
+ * http://falabella.lf2.cuni.cz/~naidr/sord/
+ *
+ * PI-5 is the parallel interface using a 8255.
+ * FD-5 is the disc operating system and disc interface.
+ * FD-5 is connected to M5 via PI-5.
+ *
+ * Kevin Thacker [MESS driver]
+ */
 
 #include "driver.h"
 #include "vidhrdw/tms9928a.h"
@@ -40,14 +35,15 @@
 
 #define SORD_DEBUG
 
-/*********************************************************************************************/
-/* FD5 disk interface */
-/* - Z80 CPU */
-/* - 27128 ROM (16K) */
-/* - 2x6116 RAM */
-/* - Intel8272/NEC765 */
-/* - IRQ of NEC765 is connected to INT of Z80 */
-/* PI-5 interface is required. mode 2 of the 8255 is used to communicate with the FD-5 */
+/*
+ * FD5 disk interface
+ * - Z80 CPU
+ * - 27128 ROM (16K)
+ * - 2x6116 RAM
+ * - Intel8272/NEC765
+ * - IRQ of NEC765 is connected to INT of Z80
+ * PI-5 interface is required. mode 2 of the 8255 is used to communicate with the FD-5
+ */
 
 #include "machine/nec765.h"
 #include "devices/cassette.h"
@@ -66,7 +62,9 @@ ADDRESS_MAP_END
 static int obfa,ibfa, intra;
 static int fd5_port_0x020_data;
 
-/* stb and ack automatically set on read/write? */
+/**
+ * Stb and ack automatically set on read/write?
+ */
 static WRITE8_HANDLER(fd5_communication_w)
 {
 	cpu_yield();
@@ -167,7 +165,9 @@ ADDRESS_MAP_START( writeport_sord_fd5 , ADDRESS_SPACE_IO, 8)
 	AM_RANGE( 0x050, 0x050) AM_WRITE( fd5_tc_w)
 ADDRESS_MAP_END
 
-/* nec765 data request is connected to interrupt of z80 inside fd5 interface */
+/**
+ * nec765 data request is connected to interrupt of z80 inside fd5 interface
+ */
 static void sord_fd5_fdc_interrupt(int state)
 {
 	if (state)
@@ -207,9 +207,6 @@ static mess_image *cassette_device_image(void)
 	return image_from_devtype_and_index(IO_CASSETTE, 0);
 }
 
-/*********************************************************************************************/
-/* PI-5 */
-
 static  READ8_HANDLER(sord_ppi_porta_r)
 {
 	cpu_yield(); 
@@ -243,10 +240,10 @@ static  READ8_HANDLER(sord_ppi_portc_r)
 /* 04 = 0100 = read */
 
 /* m5 expects */
-/*00 = READ */
-/*01 = POTENTIAL TO READ BUT ALSO RESET */
-/*10 = WRITE */
-/*11 = FORCE RESET AND WRITE */
+/* 00 = READ */
+/* 01 = POTENTIAL TO READ BUT ALSO RESET */
+/* 10 = WRITE */
+/* 11 = FORCE RESET AND WRITE */
 
 	/* FD5 bit 0 -> M5 bit 2 */
 	/* FD5 bit 2 -> M5 bit 1 */
@@ -286,12 +283,12 @@ static WRITE8_HANDLER(sord_ppi_portb_w)
 #endif
 }
 
-/* A,  B,  C,  D,  E,   F,  G,  H,  I,  J, K,  L,  M,   N, O, P, Q, R,   */
-/* 41, 42, 43, 44, 45, 46, 47, 48, 49, 4a, 4b, 4c, 4d, 4e, 4f, 50, 51, 52*/
+/* A,  B,  C,  D,  E,   F,  G,  H,  I,  J, K,  L,  M,   N, O, P, Q, R, */
+/* 41, 42, 43, 44, 45, 46, 47, 48, 49, 4a, 4b, 4c, 4d, 4e, 4f, 50, 51, 52 */
 
-/* C,H,N */
-
-
+/**
+ * C,H,N
+ */
 static WRITE8_HANDLER(sord_ppi_portc_w)
 {
 	obfa = (data & 0x80) ? 1 : 0;
@@ -314,8 +311,6 @@ static ppi8255_interface sord_ppi8255_interface =
 	{sord_ppi_portb_w},
 	{sord_ppi_portc_w}
 };
-
-/*********************************************************************************************/
 
 
 static void sord_m5_ctc_interrupt(int state)
@@ -396,8 +391,9 @@ static  READ8_HANDLER(sord_sys_r)
 
 /* read */
 /* bit 0 is cassette read data */
-/* bit 1 is printer busy */
-
+/**
+ * Bit 1 is printer busy
+ */
 static WRITE8_HANDLER(sord_sys_w)
 {
 	int handshake;
@@ -587,7 +583,7 @@ INPUT_PORTS_START(sord_m5)
     PORT_BIT (0x20, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("RSHIFT") PORT_CODE(KEYCODE_7_PAD) 
     PORT_BIT (0x40, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("RSHIFT") PORT_CODE(KEYCODE_8_PAD) 
     PORT_BIT (0x80, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("RSHIFT") PORT_CODE(KEYCODE_9_PAD) 
-/*	PORT_BIT (0x0ff, 0x000, IPT_UNUSED) */
+/* PORT_BIT (0x0ff, 0x000, IPT_UNUSED) */
 	/* line 11 */
 	PORT_START
 	PORT_BIT (0x0ff, 0x000, IPT_UNUSED)
@@ -668,12 +664,6 @@ static MACHINE_DRIVER_START( sord_m5_fd5 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START(sordm5)
 	ROM_REGION(0x010000, REGION_CPU1, 0)
 	ROM_LOAD("sordint.rom",0x0000, 0x02000, CRC(78848d39) SHA1(ac042c4ae8272ad6abe09ae83492ef9a0026d0b2))
@@ -704,7 +694,7 @@ static void sordm5_printer_getinfo(const device_class *devclass, UINT32 state, u
 	/* printer */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										printer_device_getinfo(devclass, state, info); break;
@@ -716,10 +706,10 @@ static void sordm5_cassette_getinfo(const device_class *devclass, UINT32 state, 
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_CASSETTE_FORMATS:				info->p = (void *) sordm5_cassette_formats; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -738,10 +728,10 @@ static void srdm5fd5_floppy_getinfo(const device_class *devclass, UINT32 state, 
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_sordm5; break;
 
 		default:										floppy_device_getinfo(devclass, state, info); break;
@@ -753,6 +743,6 @@ SYSTEM_CONFIG_START(srdm5fd5)
 	CONFIG_DEVICE(srdm5fd5_floppy_getinfo)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME		PARENT	COMPAT	MACHINE			INPUT		INIT	CONFIG		COMPANY		FULLNAME */
+/* YEAR  NAME		PARENT	COMPAT	MACHINE			INPUT		INIT	CONFIG		COMPANY		FULLNAME */
 COMP( 1983, sordm5,		0,		0,		sord_m5,		sord_m5,	0,		sordm5,		"Sord",		"Sord M5", 0)
 COMP(1983, srdm5fd5,	0,		0,		sord_m5_fd5,	sord_m5,	0,		srdm5fd5,	"Sord",		"Sord M5 + PI5 + FD5", GAME_NOT_WORKING)

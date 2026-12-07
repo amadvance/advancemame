@@ -1,30 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Andrea Mazzoleni
-/***************************************************************************
-
-    Cinematronics vector hardware
-
-    Special thanks to Neil Bradley, Zonn Moore, and Jeff Mitchell of the
-    Retrocade Alliance
-
-    Update:
-    6/27/99 Jim Hernandez -- 1st Attempt at Fixing Drone Star Castle sound and
-                             pitch adjustments.
-    6/30/99 MLR added Rip Off, Solar Quest, Armor Attack (no samples yet)
-
-    Bugs: Sometimes the death explosion (small explosion) does not trigger.
-
-***************************************************************************/
+/*
+ * Cinematronics vector hardware
+ *
+ * Special thanks to Neil Bradley, Zonn Moore, and Jeff Mitchell of the
+ * Retrocade Alliance
+ *
+ * Update:
+ * 6/27/99 Jim Hernandez -- 1st Attempt at Fixing Drone Star Castle sound and
+ *                          pitch adjustments.
+ * 6/30/99 MLR added Rip Off, Solar Quest, Armor Attack (no samples yet)
+ *
+ * Bugs: Sometimes the death explosion (small explosion) does not trigger.
+ */
 
 /*
-    Differences from MAME:
-
-    Speed Freak and Boxing Bugs are synthesized here: MAME emulates their
-    sound boards with netlists (nl_speedfrk.cpp, nl_boxingb.cpp). Speed
-    Freak approximates the counter and noise outputs, without the analog
-    mixing. Boxing Bugs follows the digital wiring of the netlist, with
-    approximations of its analog voices.
-*/
+ * Differences from MAME:
+ *
+ * Speed Freak and Boxing Bugs are synthesized here: MAME emulates their
+ * sound boards with netlists (nl_speedfrk.cpp, nl_boxingb.cpp). Speed
+ * Freak approximates the counter and noise outputs, without the analog
+ * mixing. Boxing Bugs follows the digital wiring of the netlist, with
+ * approximations of its analog voices.
+ */
 
 #include "driver.h"
 #include "cpu/ccpu/ccpu.h"
@@ -37,12 +35,6 @@
 #include "streams.h"
 #include <math.h>
 
-
-/*************************************
- *
- *  Macros
- *
- *************************************/
 
 #define RISING_EDGE(bit, changed, val)	(((changed) & (bit)) && ((val) & (bit)))
 #define FALLING_EDGE(bit, changed, val)	(((changed) & (bit)) && !((val) & (bit)))
@@ -57,12 +49,6 @@
 #define SHIFTREG2_FALLING_EDGE(bit)		FALLING_EDGE(bit, (last_shift2 ^ current_shift), current_shift)
 
 
-
-/*************************************
- *
- *  Global variables
- *
- *************************************/
 
 static void (*sound_handler)(UINT8 sound_val, UINT8 bits_changed);
 static UINT8 sound_control;
@@ -82,12 +68,6 @@ static UINT8 last_portb_write;
 
 
 
-/*************************************
- *
- *  Generic sound write
- *
- *************************************/
-
 WRITE8_HANDLER( cinemat_sound_control_w )
 {
 	UINT8 oldval = sound_control;
@@ -101,12 +81,6 @@ WRITE8_HANDLER( cinemat_sound_control_w )
 }
 
 
-
-/*************************************
- *
- *  Generic sound init
- *
- *************************************/
 
 static void generic_init(void (*callback)(UINT8, UINT8))
 {
@@ -144,12 +118,6 @@ static void generic_init(void (*callback)(UINT8, UINT8))
 }
 
 
-
-/*************************************
- *
- *  Space Wars
- *
- *************************************/
 
 static const char *spacewar_sample_names[] =
 {
@@ -227,12 +195,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  Barrier
- *
- *************************************/
-
 static const char *barrier_sample_names[] =
 {
 	"*barrier",
@@ -279,12 +241,6 @@ MACHINE_DRIVER_START( barrier_sound )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  Speed Freak
- *
- *************************************/
 
 /* Approximate the counter and noise outputs; the analog mixing is not modeled. */
 static sound_stream *speedfrk_stream;
@@ -401,12 +357,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  Star Hawk
- *
- *************************************/
-
 static const char *starhawk_sample_names[] =
 {
 	"*starhawk",
@@ -475,12 +425,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  Sundance
- *
- *************************************/
-
 static const char *sundance_sample_names[] =
 {
 	"*sundance",
@@ -542,12 +486,6 @@ MACHINE_DRIVER_START( sundance_sound )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  Tail Gunner
- *
- *************************************/
 
 static const char *tailg_sample_names[] =
 {
@@ -630,12 +568,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  Warrior
- *
- *************************************/
-
 static const char *warrior_sample_names[] =
 {
 	"*warrior",
@@ -696,12 +628,6 @@ MACHINE_DRIVER_START( warrior_sound )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  Armor Attack
- *
- *************************************/
 
 static const char *armora_sample_names[] =
 {
@@ -790,12 +716,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  Ripoff
- *
- *************************************/
-
 static const char *ripoff_sample_names[] =
 {
 	"*ripoff",
@@ -880,12 +800,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  Star Castle
- *
- *************************************/
-
 static const char *starcas_sample_names[] =
 {
 	"*starcas",
@@ -931,7 +845,7 @@ static void starcas_sound_w(UINT8 sound_val, UINT8 bits_changed)
 		if (SHIFTREG_FALLING_EDGE(0x20))
 			sample_stop(2);
 
-		/* thrust sound - 1=off, 0=on*/
+		/* thrust sound - 1=off, 0=on */
 		if (SHIFTREG_FALLING_EDGE(0x10))
 			sample_start(3, 3, 1);
 		if (SHIFTREG_RISING_EDGE(0x10))
@@ -991,12 +905,6 @@ MACHINE_DRIVER_START( starcas_sound )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  Solar Quest
- *
- *************************************/
 
 static const char *solarq_sample_names[] =
 {
@@ -1127,12 +1035,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  Boxing Bugs
- *
- *************************************/
-
 /*
  * Digital wiring and analog voice approximations based on Aaron Giles's
  * Boxing Bugs netlist (MAME, nl_boxingb.cpp, CC0-1.0).
@@ -1209,7 +1111,9 @@ static float boxingb_phase_step(float phase, float step)
 	return phase - (int)phase;
 }
 
-/* Integrate the square wave over one sample, including any edge or wrap. */
+/**
+ * Integrate the square wave over one sample, including any edge or wrap.
+ */
 static float boxingb_square(float phase, float next, float step)
 {
 	float before = phase < 0.5f ? phase : 1.0f - phase;
@@ -1237,8 +1141,10 @@ static void boxingb_sound_update(void *param, stream_sample_t **inputs, stream_s
 
 	memset(buffer, 0, length * sizeof(*buffer));
 
-	/* The two explosion gates feed the same noise source through the
-	   board's low-pass network and have different discharge times. */
+	/*
+	 * The two explosion gates feed the same noise source through the
+	 * board's low-pass network and have different discharge times.
+	 */
 	if ((active & 0xc0) || boxingb.level[BOXINGB_LOUD_EXPLOSION] > 0.25f || boxingb.level[BOXINGB_SOFT_EXPLOSION] > 0.25f)
 	{
 		float loud = active & 0x40 ? boxingb_voice[BOXINGB_LOUD_EXPLOSION].gain : 0;
@@ -1271,8 +1177,10 @@ static void boxingb_sound_update(void *param, stream_sample_t **inputs, stream_s
 
 		if (voice == BOXINGB_MUSIC)
 		{
-			/* MEN gates the divide-by-4096 preset counter. The two
-			   attenuator switches have different resistor values. */
+			/*
+			 * MEN gates the divide-by-4096 preset counter. The two
+			 * attenuator switches have different resistor values.
+			 */
 			target = enabled ? music_gain[(boxingb.music >> 12) & 3] : 0;
 			start_step = music_step;
 			if (music_step >= 0.5f)
@@ -1389,8 +1297,10 @@ static void boxingb_sound_w(UINT8 sound_val, UINT8 bits_changed)
 	UINT8 effects = boxingb.effects;
 	UINT8 direct = sound_val & 0x0c;
 
-	/* U49 and U39 are cascaded. Each strobe copies the corresponding
-	   outputs to its own latch without consuming any serial bits. */
+	/*
+	 * U49 and U39 are cascaded. Each strobe copies the corresponding
+	 * outputs to its own latch without consuming any serial bits.
+	 */
 	if (SOUNDVAL_RISING_EDGE(0x10))
 		current_shift = (current_shift >> 1) | ((sound_val & 0x80) << 8);
 	if (SOUNDVAL_RISING_EDGE(0x02))
@@ -1424,12 +1334,6 @@ MACHINE_DRIVER_START( boxingb_sound )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  War of the Worlds (B&W)
- *
- *************************************/
 
 static const char *wotw_sample_names[] =
 {
@@ -1476,7 +1380,7 @@ static void wotw_sound_w(UINT8 sound_val, UINT8 bits_changed)
 		if (SHIFTREG_FALLING_EDGE(0x20))
 			sample_stop(2);
 
-		/* thrust sound - 1=off, 0=on*/
+		/* thrust sound - 1=off, 0=on */
 		if (SHIFTREG_FALLING_EDGE(0x10))
 			sample_start(3, 3, 1);
 		if (SHIFTREG_RISING_EDGE(0x10))
@@ -1537,12 +1441,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  War of the Worlds (color)
- *
- *************************************/
-
 static const char *wotwc_sample_names[] =
 {
 	"*wotwc",
@@ -1588,7 +1486,7 @@ static void wotwc_sound_w(UINT8 sound_val, UINT8 bits_changed)
 		if (SHIFTREG_FALLING_EDGE(0x20))
 			sample_stop(2);
 
-		/* thrust sound - 1=off, 0=on*/
+		/* thrust sound - 1=off, 0=on */
 		if (SHIFTREG_FALLING_EDGE(0x10))
 			sample_start(3, 3, 1);
 		if (SHIFTREG_RISING_EDGE(0x10))
@@ -1648,12 +1546,6 @@ MACHINE_DRIVER_START( wotwc_sound )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  Demon
- *
- *************************************/
 
 static void synced_sound_w(int param)
 {
@@ -1820,12 +1712,6 @@ MACHINE_DRIVER_START( demon_sound )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  QB3
- *
- *************************************/
 
 static WRITE8_HANDLER( qb3_sound_w )
 {

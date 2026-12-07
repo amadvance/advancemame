@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Lee Taylor
-/***************************************************************************
-
-  vidhrdw.c
-
-  Traverse USA
-
-L Taylor
-J Clegg
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ *   vidhrdw.c
+ *
+ *   Traverse USA
+ *
+ * L Taylor
+ * J Clegg
+ *
+ *   Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -21,29 +19,26 @@ static tilemap *bg_tilemap;
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Traverse USA has one 256x8 character palette PROM (some versions have two
-  256x4), one 32x8 sprite palette PROM, and one 256x4 sprite color lookup
-  table PROM.
-
-  I don't know for sure how the palette PROMs are connected to the RGB
-  output, but it's probably something like this; note that RED and BLUE
-  are swapped wrt the usual configuration.
-
-  bit 7 -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-  bit 0 -- 1  kohm resistor  -- BLUE
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Traverse USA has one 256x8 character palette PROM (some versions have two
+ * 256x4), one 32x8 sprite palette PROM, and one 256x4 sprite color lookup
+ * table PROM.
+ *
+ * I don't know for sure how the palette PROMs are connected to the RGB
+ * output, but it's probably something like this; note that RED and BLUE
+ * are swapped wrt the usual configuration.
+ *
+ * bit 7 -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ * bit 0 -- 1  kohm resistor  -- BLUE
+ */
 PALETTE_INIT( travrusa )
 {
 	int i;
@@ -182,12 +177,6 @@ PALETTE_INIT( shtrider )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info(int tile_index)
 {
 	unsigned char attr = travrusa_videoram[2*tile_index+1];
@@ -201,12 +190,9 @@ static void get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( travrusa )
 {
 	bg_tilemap = tilemap_create(get_tile_info,tilemap_scan_rows,TILEMAP_SPLIT,8,8,64,32);
@@ -223,12 +209,6 @@ VIDEO_START( travrusa )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( travrusa_videoram_w )
 {
@@ -276,12 +256,6 @@ WRITE8_HANDLER( travrusa_flipscreen_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

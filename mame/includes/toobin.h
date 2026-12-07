@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari Toobin' hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/toobin.c -----------*/
+/*
+ * Atari Toobin' hardware
+ */
 
 WRITE16_HANDLER( toobin_paletteram_w );
 WRITE16_HANDLER( toobin_intensity_w );

@@ -1,296 +1,280 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi,Brad Oliver
-/***************************************************************************
-
-Playchoice 10 - (c) 1986 Nintendo of America
-
-    Written by Ernesto Corvi.
-
-    Portions of this code are heavily based on
-    Brad Oliver's MESS implementation of the NES.
-
-    Thanks to people that contributed to this driver, namely:
-    - Brad Oliver.
-    - Aaron Giles.
-
-****************************************************************************
-
-BIOS:
-    Memory Map
-    ----------
-    0000 - 3fff = Program ROM (8T)
-    8000 - 87ff = RAM (8V)
-    8800 - 8fff = RAM (8W)
-    9000 - 97ff = SRAM (8R - Videoram)
-    Cxxx = /INST ROM SEL
-    Exxx = /IDSEL
-
-    Input Ports -----------
-    Read:
-    - Port 0
-    bit0 = CHSelect(?)
-    bit1 = Enter button
-    bit2 = Reset button
-    bit3 = INTDETECT
-    bit4 = N/C
-    bit5 = Coin 2
-    bit6 = Service button
-    bit7 = Coin 1
-    - Port 1 = Dipswitch 1
-    - Port 2 = Dipswitch 2
-    - Port 3 = /DETECTCLR
-
-    Write: (always bit 0)
-    - Port 0 = SDCS (ShareD CS)
-    - Port 1 = /CNTRLMASK
-    - Port 2 = /DISPMASK
-    - Port 3 = /SOUNDMASK
-    - Port 4 = /GAMERES
-    - Port 5 = /GAMESTOP
-    - Port 6 = N/C
-    - Port 7 = N/
-    - Port 8 = NMI Enable
-    - Port 9 = DOG DI
-    - Port A = /PPURES
-    - Port B = CSEL0 \
-    - Port C = CSEL1  \ (Cartridge select: 0 to 9)
-    - Port D = CSEL2  /
-    - Port E = CSEL3 /
-    - Port F = 8UP KEY
-
-****************************************************************************
-
-Working games:
---------------
-    - 1942                              (NF) - Standard board
-    - Balloon Fight                     (BF) - Standard board
-    - Baseball                          (BA) - Standard board
-    - Baseball Stars                    (B9) - F board
-    - Captain Sky Hawk                  (YW) - i board
-    - Castlevania                       (CV) - B board
-    - Contra                            (CT) - B board
-    - Double Dragon                     (WD) - F board
-    - Double Dribble                    (DW) - B board
-    - Dr. Mario                         (VU) - F board
-    - Duck Hunt                         (DH) - Standard board
-    - Excite Bike                       (EB) - Standard board
-    - Fester's Quest                    (EQ) - F board
-    - Gauntlet                          (GL) - G board
-    - Golf                              (GF) - Standard board
-    - Gradius                           (GR) - A board
-    - Hogan's Alley                     (HA) - Standard board
-    - Kung Fu                           (SX) - Standard board
-    - Mario Bros.                       (MA) - Standard board
-    - Mario Open Golf                   (UG) - K board
-    - Mega Man 3                        (XU) - G board
-    - Metroid                           (MT) - D board
-    - Ninja Gaiden                      (NG) - F board
-    - Ninja Gaiden 2                    (NW) - G board
-    - Ninja Gaiden 3                    (3N) - G board
-    - Nintendo World Cup                (XZ) - G board
-    - Power Blade                       (7T) - G board
-    - Pro Wrestling                     (PW) - B board
-    - Rad Racer                         (RC) - D board
-    - Rad Racer II                      (QR) - G board
-    - RC Pro Am                         (PM) - F board
-    - Rescue Rangers                    (RU) - F board
-    - Rockin' Kats                      (7A) - G board
-    - Rush N' Attack                    (RA) - B board
-    - Rygar                             (RY) - B board
-    - Solar Jetman                      (LJ) - i board
-    - Super C                           (UE) - G board
-    - Super Mario Bros                  (SM) - Standard board
-    - Super Mario Bros 2                (MW) - G board
-    - Super Mario Bros 3                (UM) - G board
-    - Tecmo Bowl                        (TW) - F board
-    - Teenage Mutant Ninja Turtles      (U2) - F board
-    - Teenage Mutant Ninja Turtles 2    (2N) - G board
-    - Tennis                            (TE) - Standard board
-    - Track & Field                     (TR) - A board
-    - Trojan                            (TJ) - B board
-    - The Goonies                       (GN) - C board
-    - Volley Ball                       (VB) - Standard board
-    - Wild Gunman                       (WG) - Standard board
-    - Yo Noid                           (YC) - F board
-
-Non working games due to mapper/nes emulation issues:
------------------------------------------------------
-    - Mike Tyson's Punchout             (PT) - E board
-    - Pinbot                            (IO) - H board
-
-Non working games due to missing roms:
---------------------------------------
-    - ShatterHand                       (??) - ? board
-
-****************************************************************************
-
-Dipswitches information:
-------------------------
-Steph 2000.09.07
-
-The 6 first DSWA (A-F) are used for coinage (units of time given for coin A/coin B)
-When bit 6 of DSWB (O) is ON, units of time given for coin B are divided by 2
-
-The 6 first DSWB (I-N) are used to set timer speed :
-    [0x80d5] = ( ( (IN A,02) | 0xc0 ) + 0x3c ) & 0xff
-
-When bit 7 of DSWB (P) is ON, you're in 'Freeplay' mode with 9999 units of time ...
-However, this is effective ONLY if 7 other DSWB (I-O) are OFF !
-
-I add the 32 combinations for coinage.
-
-As I don't know what is the default value for timer speed, and I don't want to write
-the 64 combinaisons, I only put some values ... Feel free to add the other ones ...
-
- DSW A    DSW B
-HGFEDCBA PONMLKJI    coin A  coin B
-
-xx000000 x0xxxxxx      300       0
-xx000001 x0xxxxxx      300     100
-xx000010 x0xxxxxx      300     200
-xx000011 x0xxxxxx      300     300
-xx000100 x0xxxxxx      300     400
-xx000101 x0xxxxxx      300     500
-xx000110 x0xxxxxx      300     600
-xx000111 x0xxxxxx      300     700
-xx001000 x0xxxxxx      300     800
-xx001001 x0xxxxxx      300     900
-xx001010 x0xxxxxx      150       0
-xx001011 x0xxxxxx      150     200
-xx001100 x0xxxxxx      150     400
-xx001101 x0xxxxxx      150     600
-xx001110 x0xxxxxx      150     800
-xx001111 x0xxxxxx      150     500
-xx010000 x0xxxxxx      300    1000
-xx010001 x0xxxxxx      300    1100
-xx010010 x0xxxxxx      300    1200
-xx010011 x0xxxxxx      300    1300
-xx010100 x0xxxxxx      300    1400
-xx010101 x0xxxxxx      300    1500
-xx010110 x0xxxxxx      300    1600
-xx010111 x0xxxxxx      300    1700
-xx011000 x0xxxxxx      300    1800
-xx011001 x0xxxxxx      300    1900
-xx011010 x0xxxxxx      150    1000
-xx011011 x0xxxxxx      150    1200
-xx011100 x0xxxxxx      150    1400
-xx011101 x0xxxxxx      150    1600
-xx011110 x0xxxxxx      150    1800
-xx011111 x0xxxxxx      150    1500
-xx100000 x0xxxxxx      300    2000
-xx100001 x0xxxxxx      300    2100
-xx100010 x0xxxxxx      300    2200
-xx100011 x0xxxxxx      300    2300
-xx100100 x0xxxxxx      300    2400
-xx100101 x0xxxxxx      300    2500
-xx100110 x0xxxxxx      300    2600
-xx100111 x0xxxxxx      300    2700
-xx101000 x0xxxxxx      300    2800
-xx101001 x0xxxxxx      300    2900
-xx101010 x0xxxxxx      150    2000
-xx101011 x0xxxxxx      150    2200
-xx101100 x0xxxxxx      150    2400
-xx101101 x0xxxxxx      150    2600
-xx101110 x0xxxxxx      150    2800
-xx101111 x0xxxxxx      150    2500
-xx110000 x0xxxxxx      300    3000
-xx110001 x0xxxxxx      300    3100
-xx110010 x0xxxxxx      300    3200
-xx110011 x0xxxxxx      300    3300
-xx110100 x0xxxxxx      300    3400
-xx110101 x0xxxxxx      300    3500
-xx110110 x0xxxxxx      300    3600
-xx110111 x0xxxxxx      300    3700
-xx111000 x0xxxxxx      300    3800
-xx111001 x0xxxxxx      300    3900
-xx111010 x0xxxxxx      150    3000
-xx111011 x0xxxxxx      150    3200
-xx111100 x0xxxxxx      150    3400
-xx111101 x0xxxxxx      150    3600
-xx111110 x0xxxxxx      150    3800
-xx111111 x0xxxxxx      150    3500
-
-xx000000 x1xxxxxx      300       0
-xx000001 x1xxxxxx      300      50
-xx000010 x1xxxxxx      300     100
-xx000011 x1xxxxxx      300     150
-xx000100 x1xxxxxx      300     200
-xx000101 x1xxxxxx      300     250
-xx000110 x1xxxxxx      300     300
-xx000111 x1xxxxxx      300     350
-xx001000 x1xxxxxx      300     400
-xx001001 x1xxxxxx      300     450
-xx001010 x1xxxxxx      150       0
-xx001011 x1xxxxxx      150     100
-xx001100 x1xxxxxx      150     200
-xx001101 x1xxxxxx      150     300
-xx001110 x1xxxxxx      150     400
-xx001111 x1xxxxxx      150     250
-xx010000 x1xxxxxx      300     500
-xx010001 x1xxxxxx      300     550
-xx010010 x1xxxxxx      300     600
-xx010011 x1xxxxxx      300     650
-xx010100 x1xxxxxx      300     700
-xx010101 x1xxxxxx      300     750
-xx010110 x1xxxxxx      300     800
-xx010111 x1xxxxxx      300     850
-xx011000 x1xxxxxx      300     900
-xx011001 x1xxxxxx      300     950
-xx011010 x1xxxxxx      150     500
-xx011011 x1xxxxxx      150     600
-xx011100 x1xxxxxx      150     700
-xx011101 x1xxxxxx      150     800
-xx011110 x1xxxxxx      150     750
-xx100000 x1xxxxxx      300    1000
-xx100001 x1xxxxxx      300    1050
-xx100010 x1xxxxxx      300    1100
-xx100011 x1xxxxxx      300    1150
-xx100100 x1xxxxxx      300    1200
-xx100101 x1xxxxxx      300    1250
-xx100110 x1xxxxxx      300    1300
-xx100111 x1xxxxxx      300    1350
-xx101000 x1xxxxxx      300    1400
-xx101001 x1xxxxxx      300    1450
-xx101010 x1xxxxxx      150    1000
-xx101011 x1xxxxxx      150    1100
-xx101100 x1xxxxxx      150    1200
-xx101101 x1xxxxxx      150    1300
-xx101110 x1xxxxxx      150    1400
-xx101111 x1xxxxxx      150    1250
-xx110000 x1xxxxxx      300    1500
-xx110001 x1xxxxxx      300    1550
-xx110010 x1xxxxxx      300    1600
-xx110011 x1xxxxxx      300    1650
-xx110100 x1xxxxxx      300    1700
-xx110101 x1xxxxxx      300    1750
-xx110110 x1xxxxxx      300    1800
-xx110111 x1xxxxxx      300    1850
-xx111000 x1xxxxxx      300    1900
-xx111001 x1xxxxxx      300    1950
-xx111010 x1xxxxxx      150    1500
-xx111011 x1xxxxxx      150    1600
-xx111100 x1xxxxxx      150    1700
-xx111101 x1xxxxxx      150    1800
-xx111110 x1xxxxxx      150    1750
-
-I know that the way I code the DSW isn't correct, but I don't know how to link
-O to A-F AND, at the same time, O to P ... Any help is appreciated ...
-
-****************************************************************************
-
-Notes & Todo:
--------------
-
-- Look at Ninja Gaiden 3. It has some slight timming issues on the
-  second level. Probably related to the mapper's irq timming.
-- Fix some remaining bad gfx in Rad Racer II.
-- Implement Dipswitches properly once Mame can support it.
-- Better control layout?. This thing has odd buttons.
-- Find dumps of the rest of the RP5H01's and add the remaining games.
-- Any PPU optimizations that retain accuracy are certainly welcome.
-- Add correct Pinbot mapper.
-
-***************************************************************************/
+/*
+ * Playchoice 10 - (c) 1986 Nintendo of America
+ *
+ *     Written by Ernesto Corvi.
+ *
+ *     Portions of this code are heavily based on
+ *     Brad Oliver's MESS implementation of the NES.
+ *
+ *     Thanks to people that contributed to this driver, namely:
+ *     - Brad Oliver.
+ *     - Aaron Giles.
+ *
+ * BIOS:
+ *     Memory Map
+ *     0000 - 3fff = Program ROM (8T)
+ *     8000 - 87ff = RAM (8V)
+ *     8800 - 8fff = RAM (8W)
+ *     9000 - 97ff = SRAM (8R - Videoram)
+ *     Cxxx = /INST ROM SEL
+ *     Exxx = /IDSEL
+ *
+ *     Input Ports -----------
+ *     Read:
+ *     - Port 0
+ *     bit0 = CHSelect(?)
+ *     bit1 = Enter button
+ *     bit2 = Reset button
+ *     bit3 = INTDETECT
+ *     bit4 = N/C
+ *     bit5 = Coin 2
+ *     bit6 = Service button
+ *     bit7 = Coin 1
+ *     - Port 1 = Dipswitch 1
+ *     - Port 2 = Dipswitch 2
+ *     - Port 3 = /DETECTCLR
+ *
+ *     Write: (always bit 0)
+ *     - Port 0 = SDCS (ShareD CS)
+ *     - Port 1 = /CNTRLMASK
+ *     - Port 2 = /DISPMASK
+ *     - Port 3 = /SOUNDMASK
+ *     - Port 4 = /GAMERES
+ *     - Port 5 = /GAMESTOP
+ *     - Port 6 = N/C
+ *     - Port 7 = N/
+ *     - Port 8 = NMI Enable
+ *     - Port 9 = DOG DI
+ *     - Port A = /PPURES
+ *     - Port B = CSEL0 \
+ *     - Port C = CSEL1  \ (Cartridge select: 0 to 9)
+ *     - Port D = CSEL2  /
+ *     - Port E = CSEL3 /
+ *     - Port F = 8UP KEY
+ *
+ * Working games:
+ *     - 1942                              (NF) - Standard board
+ *     - Balloon Fight                     (BF) - Standard board
+ *     - Baseball                          (BA) - Standard board
+ *     - Baseball Stars                    (B9) - F board
+ *     - Captain Sky Hawk                  (YW) - i board
+ *     - Castlevania                       (CV) - B board
+ *     - Contra                            (CT) - B board
+ *     - Double Dragon                     (WD) - F board
+ *     - Double Dribble                    (DW) - B board
+ *     - Dr. Mario                         (VU) - F board
+ *     - Duck Hunt                         (DH) - Standard board
+ *     - Excite Bike                       (EB) - Standard board
+ *     - Fester's Quest                    (EQ) - F board
+ *     - Gauntlet                          (GL) - G board
+ *     - Golf                              (GF) - Standard board
+ *     - Gradius                           (GR) - A board
+ *     - Hogan's Alley                     (HA) - Standard board
+ *     - Kung Fu                           (SX) - Standard board
+ *     - Mario Bros.                       (MA) - Standard board
+ *     - Mario Open Golf                   (UG) - K board
+ *     - Mega Man 3                        (XU) - G board
+ *     - Metroid                           (MT) - D board
+ *     - Ninja Gaiden                      (NG) - F board
+ *     - Ninja Gaiden 2                    (NW) - G board
+ *     - Ninja Gaiden 3                    (3N) - G board
+ *     - Nintendo World Cup                (XZ) - G board
+ *     - Power Blade                       (7T) - G board
+ *     - Pro Wrestling                     (PW) - B board
+ *     - Rad Racer                         (RC) - D board
+ *     - Rad Racer II                      (QR) - G board
+ *     - RC Pro Am                         (PM) - F board
+ *     - Rescue Rangers                    (RU) - F board
+ *     - Rockin' Kats                      (7A) - G board
+ *     - Rush N' Attack                    (RA) - B board
+ *     - Rygar                             (RY) - B board
+ *     - Solar Jetman                      (LJ) - i board
+ *     - Super C                           (UE) - G board
+ *     - Super Mario Bros                  (SM) - Standard board
+ *     - Super Mario Bros 2                (MW) - G board
+ *     - Super Mario Bros 3                (UM) - G board
+ *     - Tecmo Bowl                        (TW) - F board
+ *     - Teenage Mutant Ninja Turtles      (U2) - F board
+ *     - Teenage Mutant Ninja Turtles 2    (2N) - G board
+ *     - Tennis                            (TE) - Standard board
+ *     - Track & Field                     (TR) - A board
+ *     - Trojan                            (TJ) - B board
+ *     - The Goonies                       (GN) - C board
+ *     - Volley Ball                       (VB) - Standard board
+ *     - Wild Gunman                       (WG) - Standard board
+ *     - Yo Noid                           (YC) - F board
+ *
+ * Non working games due to mapper/nes emulation issues:
+ *     - Mike Tyson's Punchout             (PT) - E board
+ *     - Pinbot                            (IO) - H board
+ *
+ * Non working games due to missing roms:
+ *     - ShatterHand                       (??) - ? board
+ *
+ * Dipswitches information:
+ * Steph 2000.09.07
+ *
+ * The 6 first DSWA (A-F) are used for coinage (units of time given for coin A/coin B)
+ * When bit 6 of DSWB (O) is ON, units of time given for coin B are divided by 2
+ *
+ * The 6 first DSWB (I-N) are used to set timer speed :
+ *     [0x80d5] = ( ( (IN A,02) | 0xc0 ) + 0x3c ) & 0xff
+ *
+ * When bit 7 of DSWB (P) is ON, you're in 'Freeplay' mode with 9999 units of time ...
+ * However, this is effective ONLY if 7 other DSWB (I-O) are OFF !
+ *
+ * I add the 32 combinations for coinage.
+ *
+ * As I don't know what is the default value for timer speed, and I don't want to write
+ * the 64 combinaisons, I only put some values ... Feel free to add the other ones ...
+ *
+ *  DSW A    DSW B
+ * HGFEDCBA PONMLKJI    coin A  coin B
+ *
+ * xx000000 x0xxxxxx      300       0
+ * xx000001 x0xxxxxx      300     100
+ * xx000010 x0xxxxxx      300     200
+ * xx000011 x0xxxxxx      300     300
+ * xx000100 x0xxxxxx      300     400
+ * xx000101 x0xxxxxx      300     500
+ * xx000110 x0xxxxxx      300     600
+ * xx000111 x0xxxxxx      300     700
+ * xx001000 x0xxxxxx      300     800
+ * xx001001 x0xxxxxx      300     900
+ * xx001010 x0xxxxxx      150       0
+ * xx001011 x0xxxxxx      150     200
+ * xx001100 x0xxxxxx      150     400
+ * xx001101 x0xxxxxx      150     600
+ * xx001110 x0xxxxxx      150     800
+ * xx001111 x0xxxxxx      150     500
+ * xx010000 x0xxxxxx      300    1000
+ * xx010001 x0xxxxxx      300    1100
+ * xx010010 x0xxxxxx      300    1200
+ * xx010011 x0xxxxxx      300    1300
+ * xx010100 x0xxxxxx      300    1400
+ * xx010101 x0xxxxxx      300    1500
+ * xx010110 x0xxxxxx      300    1600
+ * xx010111 x0xxxxxx      300    1700
+ * xx011000 x0xxxxxx      300    1800
+ * xx011001 x0xxxxxx      300    1900
+ * xx011010 x0xxxxxx      150    1000
+ * xx011011 x0xxxxxx      150    1200
+ * xx011100 x0xxxxxx      150    1400
+ * xx011101 x0xxxxxx      150    1600
+ * xx011110 x0xxxxxx      150    1800
+ * xx011111 x0xxxxxx      150    1500
+ * xx100000 x0xxxxxx      300    2000
+ * xx100001 x0xxxxxx      300    2100
+ * xx100010 x0xxxxxx      300    2200
+ * xx100011 x0xxxxxx      300    2300
+ * xx100100 x0xxxxxx      300    2400
+ * xx100101 x0xxxxxx      300    2500
+ * xx100110 x0xxxxxx      300    2600
+ * xx100111 x0xxxxxx      300    2700
+ * xx101000 x0xxxxxx      300    2800
+ * xx101001 x0xxxxxx      300    2900
+ * xx101010 x0xxxxxx      150    2000
+ * xx101011 x0xxxxxx      150    2200
+ * xx101100 x0xxxxxx      150    2400
+ * xx101101 x0xxxxxx      150    2600
+ * xx101110 x0xxxxxx      150    2800
+ * xx101111 x0xxxxxx      150    2500
+ * xx110000 x0xxxxxx      300    3000
+ * xx110001 x0xxxxxx      300    3100
+ * xx110010 x0xxxxxx      300    3200
+ * xx110011 x0xxxxxx      300    3300
+ * xx110100 x0xxxxxx      300    3400
+ * xx110101 x0xxxxxx      300    3500
+ * xx110110 x0xxxxxx      300    3600
+ * xx110111 x0xxxxxx      300    3700
+ * xx111000 x0xxxxxx      300    3800
+ * xx111001 x0xxxxxx      300    3900
+ * xx111010 x0xxxxxx      150    3000
+ * xx111011 x0xxxxxx      150    3200
+ * xx111100 x0xxxxxx      150    3400
+ * xx111101 x0xxxxxx      150    3600
+ * xx111110 x0xxxxxx      150    3800
+ * xx111111 x0xxxxxx      150    3500
+ *
+ * xx000000 x1xxxxxx      300       0
+ * xx000001 x1xxxxxx      300      50
+ * xx000010 x1xxxxxx      300     100
+ * xx000011 x1xxxxxx      300     150
+ * xx000100 x1xxxxxx      300     200
+ * xx000101 x1xxxxxx      300     250
+ * xx000110 x1xxxxxx      300     300
+ * xx000111 x1xxxxxx      300     350
+ * xx001000 x1xxxxxx      300     400
+ * xx001001 x1xxxxxx      300     450
+ * xx001010 x1xxxxxx      150       0
+ * xx001011 x1xxxxxx      150     100
+ * xx001100 x1xxxxxx      150     200
+ * xx001101 x1xxxxxx      150     300
+ * xx001110 x1xxxxxx      150     400
+ * xx001111 x1xxxxxx      150     250
+ * xx010000 x1xxxxxx      300     500
+ * xx010001 x1xxxxxx      300     550
+ * xx010010 x1xxxxxx      300     600
+ * xx010011 x1xxxxxx      300     650
+ * xx010100 x1xxxxxx      300     700
+ * xx010101 x1xxxxxx      300     750
+ * xx010110 x1xxxxxx      300     800
+ * xx010111 x1xxxxxx      300     850
+ * xx011000 x1xxxxxx      300     900
+ * xx011001 x1xxxxxx      300     950
+ * xx011010 x1xxxxxx      150     500
+ * xx011011 x1xxxxxx      150     600
+ * xx011100 x1xxxxxx      150     700
+ * xx011101 x1xxxxxx      150     800
+ * xx011110 x1xxxxxx      150     750
+ * xx100000 x1xxxxxx      300    1000
+ * xx100001 x1xxxxxx      300    1050
+ * xx100010 x1xxxxxx      300    1100
+ * xx100011 x1xxxxxx      300    1150
+ * xx100100 x1xxxxxx      300    1200
+ * xx100101 x1xxxxxx      300    1250
+ * xx100110 x1xxxxxx      300    1300
+ * xx100111 x1xxxxxx      300    1350
+ * xx101000 x1xxxxxx      300    1400
+ * xx101001 x1xxxxxx      300    1450
+ * xx101010 x1xxxxxx      150    1000
+ * xx101011 x1xxxxxx      150    1100
+ * xx101100 x1xxxxxx      150    1200
+ * xx101101 x1xxxxxx      150    1300
+ * xx101110 x1xxxxxx      150    1400
+ * xx101111 x1xxxxxx      150    1250
+ * xx110000 x1xxxxxx      300    1500
+ * xx110001 x1xxxxxx      300    1550
+ * xx110010 x1xxxxxx      300    1600
+ * xx110011 x1xxxxxx      300    1650
+ * xx110100 x1xxxxxx      300    1700
+ * xx110101 x1xxxxxx      300    1750
+ * xx110110 x1xxxxxx      300    1800
+ * xx110111 x1xxxxxx      300    1850
+ * xx111000 x1xxxxxx      300    1900
+ * xx111001 x1xxxxxx      300    1950
+ * xx111010 x1xxxxxx      150    1500
+ * xx111011 x1xxxxxx      150    1600
+ * xx111100 x1xxxxxx      150    1700
+ * xx111101 x1xxxxxx      150    1800
+ * xx111110 x1xxxxxx      150    1750
+ *
+ * I know that the way I code the DSW isn't correct, but I don't know how to link
+ * O to A-F AND, at the same time, O to P ... Any help is appreciated ...
+ *
+ * Notes & Todo:
+ *
+ * - Look at Ninja Gaiden 3. It has some slight timming issues on the
+ *   second level. Probably related to the mapper's irq timming.
+ * - Fix some remaining bad gfx in Rad Racer II.
+ * - Implement Dipswitches properly once Mame can support it.
+ * - Better control layout?. This thing has odd buttons.
+ * - Find dumps of the rest of the RP5H01's and add the remaining games.
+ * - Any PPU optimizations that retain accuracy are certainly welcome.
+ * - Add correct Pinbot mapper.
+ */
 
 #include "driver.h"
 #include "vidhrdw/ppu2c03b.h"
@@ -348,8 +332,6 @@ extern WRITE8_HANDLER( pc10_in0_w );
 extern int pc10_sdcs;
 extern int pc10_nmi_enable;
 extern int pc10_dog_di;
-
-/******************************************************************************/
 
 /* local stuff */
 static UINT8 *ram_8w, *work_ram;
@@ -422,13 +404,11 @@ static WRITE8_HANDLER( psg_4017_w )
 	NESPSG_0_w(0x17, data);
 }
 
-/******************************************************************************/
-
 /* BIOS */
 static ADDRESS_MAP_START( bios_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_ROM
-	AM_RANGE(0x8000, 0x87ff) AM_RAM	// 8V
-	AM_RANGE(0x8800, 0x8fff) AM_READWRITE(ram_8w_r, ram_8w_w) AM_BASE(&ram_8w)	// 8W
+	AM_RANGE(0x8000, 0x87ff) AM_RAM	/* 8V */
+	AM_RANGE(0x8800, 0x8fff) AM_READWRITE(ram_8w_r, ram_8w_w) AM_BASE(&ram_8w)	/* 8W */
 	AM_RANGE(0x9000, 0x97ff) AM_RAM AM_WRITE(playch10_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0xc000, 0xdfff) AM_ROM
 	AM_RANGE(0xe000, 0xffff) AM_READWRITE(pc10_prot_r, pc10_prot_w)
@@ -463,118 +443,114 @@ static ADDRESS_MAP_START( cart_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 INPUT_PORTS_START( playch10 )
     PORT_START_TAG("BIOS")
     PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Channel Select") PORT_CODE(KEYCODE_0)
     PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Enter") PORT_CODE(KEYCODE_MINUS)
     PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Reset") PORT_CODE(KEYCODE_EQUALS)
-    PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_SPECIAL ) // INT Detect
+    PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_SPECIAL ) /* INT Detect */
     PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNUSED )
     PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_COIN2 )
     PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_SERVICE1 )
     PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_COIN1 )
 
 /*
-
-    The correct way to handle DIPs according to the manual.
-    Doesn't work due to limitations of the conditional DIPs
-    implementation in MAME.
-
-
-    PORT_START_TAG("SW1")
-    PORT_DIPNAME( 0x3f, 0x09, "Prime Time Bonus" )
-    // STANDARD TIME (no bonus)
-    PORT_DIPSETTING(    0x00, "0%" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    // PRIME TIME (bonus) for 2 COINS
-    PORT_DIPSETTING(    0x07, "8%" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x08, "17%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x09, "25%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x10, "33%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x11, "42%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x12, "50%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x13, "58%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x14, "67%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x15, "75%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x16, "83%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x17, "92%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x18, "100%" )  PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    // PRIME TIME (bonus) for 4 COINS
-    PORT_DIPSETTING(    0x04, "8%" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x05, "17%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x06, "25%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x07, "33%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x08, "42%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x09, "50%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x10, "58%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x11, "67%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x12, "75%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x13, "83%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x14, "92%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x15, "100%" )  PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-
-    PORT_DIPNAME( 0x40, 0x40, DEF_STR( Demo_Sounds ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-    PORT_DIPSETTING(    0x40, DEF_STR( On ) )
-    PORT_SERVICE( 0x80, IP_ACTIVE_HIGH )
-
-    PORT_START_TAG("SW2")
-    PORT_DIPNAME( 0x3f, 0x28, "Play Time/Coin" )
-    // STANDARD TIME (no bonus)
-    PORT_DIPSETTING(    0x3f, DEF_STR( Free_Play ) )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x23, "2:00 (120)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x21, "2:10 (130)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x1f, "2:20 (140)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x1d, "2:30 (150)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x1b, "2:40 (160)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x19, "2:50 (170)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x17, "3:00 (180)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x15, "3:10 (190)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x13, "3:20 (200)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x11, "3:30 (210)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x0f, "3:40 (220)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x0d, "3:50 (230)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x0b, "4:00 (240)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x09, "4:10 (250)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x07, "4:20 (260)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x05, "4:30 (270)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x03, "4:40 (280)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    PORT_DIPSETTING(    0x01, "4:50 (290)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
-    // PRIME TIME (bonus) for 2 COINS
-    PORT_DIPSETTING(    0x1c, "2:00 (120)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x1e, "2:10 (130)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x20, "2:20 (140)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x22, "2:30 (150)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x24, "2:40 (160)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x26, "2:50 (170)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x28, "3:00 (180)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x2a, "3:10 (190)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x2c, "3:20 (200)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x2e, "3:30 (210)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x30, "3:40 (220)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x32, "3:50 (230)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    PORT_DIPSETTING(    0x34, "4:00 (240)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
-    // PRIME TIME (bonus) for 4 COINS
-    PORT_DIPSETTING(    0x1c, "2:00 (120)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x1e, "2:10 (130)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x20, "2:20 (140)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x22, "2:30 (150)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x24, "2:40 (160)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x26, "2:50 (170)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x28, "3:00 (180)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x2a, "3:10 (190)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x2c, "3:20 (200)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x2e, "3:30 (210)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x30, "3:40 (220)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x32, "3:50 (230)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-    PORT_DIPSETTING(    0x34, "4:00 (240)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
-
-    PORT_DIPNAME( 0xc0, 0x80, "Bonus" )
-    PORT_DIPSETTING(    0xc0, "Standard Time" )
-    PORT_DIPSETTING(    0x80, "Prime Time for 2 Coins" )
-    PORT_DIPSETTING(    0x00, "Prime Time for 4 Coins" )
-*/
+ * The correct way to handle DIPs according to the manual.
+ * Doesn't work due to limitations of the conditional DIPs
+ * implementation in MAME.
+ *
+ * PORT_START_TAG("SW1")
+ * PORT_DIPNAME( 0x3f, 0x09, "Prime Time Bonus" )
+ * // STANDARD TIME (no bonus)
+ * PORT_DIPSETTING(    0x00, "0%" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * // PRIME TIME (bonus) for 2 COINS
+ * PORT_DIPSETTING(    0x07, "8%" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x08, "17%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x09, "25%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x10, "33%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x11, "42%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x12, "50%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x13, "58%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x14, "67%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x15, "75%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x16, "83%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x17, "92%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x18, "100%" )  PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * // PRIME TIME (bonus) for 4 COINS
+ * PORT_DIPSETTING(    0x04, "8%" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x05, "17%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x06, "25%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x07, "33%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x08, "42%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x09, "50%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x10, "58%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x11, "67%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x12, "75%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x13, "83%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x14, "92%" )   PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x15, "100%" )  PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ *
+ * PORT_DIPNAME( 0x40, 0x40, DEF_STR( Demo_Sounds ) )
+ * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
+ * PORT_DIPSETTING(    0x40, DEF_STR( On ) )
+ * PORT_SERVICE( 0x80, IP_ACTIVE_HIGH )
+ *
+ * PORT_START_TAG("SW2")
+ * PORT_DIPNAME( 0x3f, 0x28, "Play Time/Coin" )
+ * // STANDARD TIME (no bonus)
+ * PORT_DIPSETTING(    0x3f, DEF_STR( Free_Play ) )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x23, "2:00 (120)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x21, "2:10 (130)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x1f, "2:20 (140)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x1d, "2:30 (150)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x1b, "2:40 (160)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x19, "2:50 (170)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x17, "3:00 (180)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x15, "3:10 (190)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x13, "3:20 (200)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x11, "3:30 (210)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x0f, "3:40 (220)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x0d, "3:50 (230)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x0b, "4:00 (240)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x09, "4:10 (250)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x07, "4:20 (260)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x05, "4:30 (270)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x03, "4:40 (280)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * PORT_DIPSETTING(    0x01, "4:50 (290)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0xc0 )
+ * // PRIME TIME (bonus) for 2 COINS
+ * PORT_DIPSETTING(    0x1c, "2:00 (120)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x1e, "2:10 (130)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x20, "2:20 (140)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x22, "2:30 (150)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x24, "2:40 (160)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x26, "2:50 (170)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x28, "3:00 (180)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x2a, "3:10 (190)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x2c, "3:20 (200)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x2e, "3:30 (210)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x30, "3:40 (220)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x32, "3:50 (230)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * PORT_DIPSETTING(    0x34, "4:00 (240)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x80 )
+ * // PRIME TIME (bonus) for 4 COINS
+ * PORT_DIPSETTING(    0x1c, "2:00 (120)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x1e, "2:10 (130)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x20, "2:20 (140)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x22, "2:30 (150)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x24, "2:40 (160)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x26, "2:50 (170)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x28, "3:00 (180)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x2a, "3:10 (190)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x2c, "3:20 (200)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x2e, "3:30 (210)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x30, "3:40 (220)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x32, "3:50 (230)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ * PORT_DIPSETTING(    0x34, "4:00 (240)" )    PORT_CONDITION("SW2", 0xc0, PORTCOND_EQUALS, 0x00 )
+ *
+ * PORT_DIPNAME( 0xc0, 0x80, "Bonus" )
+ * PORT_DIPSETTING(    0xc0, "Standard Time" )
+ * PORT_DIPSETTING(    0x80, "Prime Time for 2 Coins" )
+ * PORT_DIPSETTING(    0x00, "Prime Time for 4 Coins" )
+ */
 	PORT_START_TAG("SW1")
 	PORT_DIPNAME( 0x3f, 0x00, "Units of time (coin A/coin B)" )
 	PORT_DIPSETTING(    0x00, "300/0" )
@@ -678,22 +654,22 @@ INPUT_PORTS_START( playch10 )
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_NAME("P2 Button A") PORT_PLAYER(2)
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_NAME("P2 Button B") PORT_PLAYER(2)
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNUSED )	// wired to 1p select button
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_UNUSED )	// wired to 1p start button
+	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNUSED )	/* wired to 1p select button */
+	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_UNUSED )	/* wired to 1p start button */
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP    ) PORT_PLAYER(2)
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN  ) PORT_PLAYER(2)
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT  ) PORT_PLAYER(2)
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2)
 INPUT_PORTS_END
 
-/*Input Ports for gun games*/
+/* Input Ports for gun games */
 INPUT_PORTS_START( playc10g )
 	PORT_INCLUDE(playch10)
 
-	PORT_START	// IN2 - FAKE - Gun X pos
+	PORT_START	/* IN2 - FAKE - Gun X pos */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_X ) PORT_MINMAX(0,255) PORT_SENSITIVITY(70) PORT_KEYDELTA(30)
 
-	PORT_START	// IN3 - FAKE - Gun Y pos
+	PORT_START	/* IN3 - FAKE - Gun Y pos */
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0,255) PORT_SENSITIVITY(50) PORT_KEYDELTA(30)
 INPUT_PORTS_END
 
@@ -733,8 +709,8 @@ static struct NESinterface nes_interface =
 
 
 static MACHINE_DRIVER_START( playch10 )
-	// basic machine hardware
-	MDRV_CPU_ADD(Z80, 8000000/2)	// 4 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD(Z80, 8000000/2)	/* 4 MHz */
 	MDRV_CPU_PROGRAM_MAP(bios_map, 0)
 	MDRV_CPU_IO_MAP(bios_io_map, 0)
 	MDRV_CPU_VBLANK_INT(playch10_interrupt, 1)
@@ -747,7 +723,7 @@ static MACHINE_DRIVER_START( playch10 )
 
 	MDRV_MACHINE_RESET(pc10)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_ASPECT_RATIO(4,6)
 	MDRV_SCREEN_SIZE(32*8, 30*8*2)
@@ -760,7 +736,7 @@ static MACHINE_DRIVER_START( playch10 )
 	MDRV_VIDEO_START(playch10)
 	MDRV_VIDEO_UPDATE(playch10)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 	MDRV_SOUND_ADD(NES, 0)
 	MDRV_SOUND_CONFIG(nes_interface)
@@ -775,12 +751,6 @@ static MACHINE_DRIVER_START( playchnv )
 	MDRV_NVRAM_HANDLER(playch10)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 SYSTEM_BIOS_START( playch10 )
 	SYSTEM_BIOS_ADD( 0, "dual",   "Dual Monitor Version" )
@@ -804,8 +774,6 @@ SYSTEM_BIOS_END
     ROM_LOAD( "pch1-c.6f",    0x0000, 0x0100, CRC(e5414ca3) SHA1(d2878411cda84ffe0afb2e538a67457f51bebffb) )	\
     ROM_LOAD( "pch1-c.6e",    0x0100, 0x0100, CRC(a2625c6e) SHA1(a448b47c9289902e26a3d3c4c7d5a7968c385e81) )	\
     ROM_LOAD( "pch1-c.6d",    0x0200, 0x0100, CRC(1213ebd4) SHA1(0ad386fc3eab5e53c0288ad1de33639a9e461b7c) )
-
-/******************************************************************************/
 
 /* Standard Games */
 ROM_START( pc_galag )
@@ -1703,32 +1671,20 @@ ROM_START( pc_moglf )	/* Mario Open Golf */
     ROM_LOAD( "security.prm", 0x00000, 0x10, CRC(633766d5) SHA1(3a2564f3a2daf3a789e4c4056822f12243c89619) )
 ROM_END
 
-/***************************************************************************
-
-  BIOS driver(s)
-
-***************************************************************************/
-
 ROM_START( playch10 )
     BIOS_CPU
 	BIOS_GFX
 ROM_END
 
-/******************************************************************************/
-
 
 /* A dummy driver, so that the bios can be debugged, and to serve as */
 /* parent for the other drivers, so that we do not have to include */
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 /* them in every zip file */
 GAMEB( 1986, playch10, 0, playch10, playch10, playch10, 0, ROT0, "Nintendo of America", "PlayChoice-10 BIOS", NOT_A_DRIVER )
 
-/******************************************************************************/
-
-/*     YEAR  NAME      PARENT    BIOS      MACHINE   INPUT     INIT      MONITOR  */
+/* YEAR  NAME      PARENT    BIOS      MACHINE   INPUT     INIT      MONITOR */
 
 /* Standard Games */
 GAMEB( 1983, pc_tenis, playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo",									"Tennis (PlayChoice-10)", 0 )
@@ -1748,8 +1704,8 @@ GAMEB( 1984, pc_hgaly, playch10, playch10, playch10, playc10g, pc_gun,   ROT0, "
 GAMEB( 1984, pc_wgnmn, playch10, playch10, playch10, playc10g, pc_gun,   ROT0, "Nintendo",									"Wild Gunman (PlayChoice-10)", 0 )
 
 /* A-Board Games */
-GAMEB( 1986, pc_grdus, playch10, playch10, playch10, playch10, pcaboard, ROT0, "Konami",									"Gradius (PlayChoice-10)" , 0) // date: 860917
-GAMEB( 1986, pc_grdue, pc_grdus, playch10, playch10, playch10, pcaboard, ROT0, "Konami",									"Gradius (PlayChoice-10, older)" , 0) // date: 860219
+GAMEB( 1986, pc_grdus, playch10, playch10, playch10, playch10, pcaboard, ROT0, "Konami",									"Gradius (PlayChoice-10)" , 0) /* date: 860917 */
+GAMEB( 1986, pc_grdue, pc_grdus, playch10, playch10, playch10, pcaboard, ROT0, "Konami",									"Gradius (PlayChoice-10, older)" , 0) /* date: 860219 */
 GAMEB( 1987, pc_tkfld, playch10, playch10, playch10, playch10, pcaboard, ROT0, "Konami (Nintendo of America license)",		"Track & Field (PlayChoice-10)", 0 )
 
 /* B-Board Games */
@@ -1808,9 +1764,7 @@ GAMEB( 1990, pc_sjetm, playch10, playch10, playch10, playch10, pciboard, ROT0, "
 /* K-Board Games */
 GAMEB( 1991, pc_moglf, playch10, playch10, playch10, playch10, pckboard, ROT0, "Nintendo",									"Mario's Open Golf (PlayChoice-10)", 0 )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAMEB( 2002, pc_galag, playch10, playch10, playch10, playch10, pc_hrz, ROT0, "NES->PC-10", "Galaga (PlayChoice-10)", 0 )
 GAMEB( 2002, pc_mman5, playch10, playch10, playch10, playch10, pcgboard, ROT0, "NES->PC-10", "Megaman 5 (PlayChoice-10)", 0 )

@@ -1,28 +1,25 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles,Nicola Salmoria
-/***************************************************************************
-
-    AmeriDarts      (c) 1989 Ameri Corporation
-    Cool Pool       (c) 1992 Catalina
-    9 Ball Shootout (c) 1993 E-Scape/Bundra
-
-    driver by Nicola Salmoria and Aaron Giles
-
-
-    The main cpu is a 34010; it is encrypted in 9 Ball Shootout.
-
-    The second CPU in AmeriDarts is a TMS32015; it controls sound and inputs.
-
-    The second CPU in Cool Pool and 9 Ball Shootout is a 320C26; the code
-    is the same in the two games.
-
-    Cool Pool:
-    - The checksum test routine is wrong, e.g. when it says to be testing
-      4U/8U it is actually reading 4U/8U/3U/7U, when testing 3U/7U it
-      actually reads 2U/6U/1U/5U. The placement cannot therefore be exactly
-      determined by the check passing.
-
-***************************************************************************/
+/*
+ * AmeriDarts      (c) 1989 Ameri Corporation
+ * Cool Pool       (c) 1992 Catalina
+ * 9 Ball Shootout (c) 1993 E-Scape/Bundra
+ *
+ * driver by Nicola Salmoria and Aaron Giles
+ *
+ * The main cpu is a 34010; it is encrypted in 9 Ball Shootout.
+ *
+ * The second CPU in AmeriDarts is a TMS32015; it controls sound and inputs.
+ *
+ * The second CPU in Cool Pool and 9 Ball Shootout is a 320C26; the code
+ * is the same in the two games.
+ *
+ * Cool Pool:
+ * - The checksum test routine is wrong, e.g. when it says to be testing
+ *   4U/8U it is actually reading 4U/8U/3U/7U, when testing 3U/7U it
+ *   actually reads 2U/6U/1U/5U. The placement cannot therefore be exactly
+ *   determined by the check passing.
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -33,12 +30,6 @@
 #include "sound/dac.h"
 
 
-
-/*************************************
- *
- *  Local variables
- *
- *************************************/
 
 static UINT16 *vram_base;
 
@@ -64,22 +55,10 @@ static mame_timer *nvram_write_timer;
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void nvram_write_timeout(int param);
 
 
 
-
-/*************************************
- *
- *  Video updates
- *
- *************************************/
 
 static VIDEO_UPDATE( amerdart )
 {
@@ -191,12 +170,6 @@ static VIDEO_UPDATE( coolpool )
 
 
 
-/*************************************
- *
- *  Shift register access
- *
- *************************************/
-
 static void coolpool_to_shiftreg(unsigned int address, UINT16 *shiftreg)
 {
 	memcpy(shiftreg, &vram_base[TOWORD(address) & ~TOWORD(0xfff)], TOBYTE(0x1000));
@@ -209,12 +182,6 @@ static void coolpool_from_shiftreg(unsigned int address, UINT16 *shiftreg)
 }
 
 
-
-/*************************************
- *
- *  Mid-screen addressing updates
- *
- *************************************/
 
 static void coolpool_dpyint_callback(int scanline)
 {
@@ -252,12 +219,6 @@ static WRITE16_HANDLER( coolpool_34010_io_register_w )
 
 
 
-/*************************************
- *
- *  Game initialzation
- *
- *************************************/
-
 static MACHINE_RESET( amerdart )
 {
 	nvram_write_enable = 0;
@@ -279,12 +240,6 @@ static MACHINE_RESET( coolpool )
 }
 
 
-
-/*************************************
- *
- *  NVRAM writes with thrash protect
- *
- *************************************/
 
 static void nvram_write_timeout(int param)
 {
@@ -325,12 +280,6 @@ static WRITE16_HANDLER( nvram_thrash_data_w )
 }
 
 
-
-/*************************************
- *
- *  Ameri Darts IOP handling
- *
- *************************************/
 
 static WRITE16_HANDLER( amerdart_misc_w )
 {
@@ -375,12 +324,6 @@ static READ16_HANDLER( amerdart_trackball_r )
 }
 
 
-/*************************************
- *
- *  Cool Pool IOP control
- *
- *************************************/
-
 static WRITE16_HANDLER( coolpool_misc_w )
 {
 	logerror("%08x:IOP_reset_w %04x\n",activecpu_get_pc(),data);
@@ -393,13 +336,10 @@ static WRITE16_HANDLER( coolpool_misc_w )
 
 
 
-/*************************************
- *
- *  Cool Pool IOP communications
- *  (from TMS34010 side)
- *
- *************************************/
-
+/**
+ * Cool Pool IOP communications
+ * (from TMS34010 side)
+ */
 static void deferred_iop_w(int data)
 {
 	iop_cmd = data;
@@ -428,13 +368,10 @@ static READ16_HANDLER( coolpool_iop_r )
 
 
 
-/*************************************
- *
- *  Cool Pool IOP communications
- *  (from IOP side)
- *
- *************************************/
-
+/**
+ * Cool Pool IOP communications
+ * (from IOP side)
+ */
 static READ16_HANDLER( dsp_cmd_r )
 {
 	cmd_pending = 0;
@@ -464,12 +401,6 @@ static READ16_HANDLER( dsp_hold_line_r )
 
 
 
-/*************************************
- *
- *  IOP ROM and DAC access
- *
- *************************************/
-
 static READ16_HANDLER( dsp_rom_r )
 {
 	UINT8 *rom = memory_region(REGION_USER2);
@@ -498,12 +429,6 @@ WRITE16_HANDLER( dsp_dac_w )
 }
 
 
-
-/*************************************
- *
- *  Cool Pool trackball inputs
- *
- *************************************/
 
 static READ16_HANDLER( coolpool_input_r )
 {
@@ -562,19 +487,11 @@ static READ16_HANDLER( coolpool_input_r )
 		}
 	}
 
-//  logerror("%08X:read port 7 (X=%02X Y=%02X oldX=%02X oldY=%02X res=%04X)\n", activecpu_get_pc(),
-//      newx, newy, oldx, oldy, result);
 	lastresult = result;
 	return result;
 }
 
 
-
-/*************************************
- *
- *  Main Memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( amerdart_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x00000000, 0x000fffff) AM_RAM AM_BASE(&vram_base)
@@ -588,7 +505,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( coolpool_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x00000000, 0x001fffff) AM_RAM AM_BASE(&vram_base)
-	AM_RANGE(0x01000000, 0x010000ff) AM_READWRITE(tlc34076_lsb_r, tlc34076_lsb_w)	// IMSG176P-40
+	AM_RANGE(0x01000000, 0x010000ff) AM_READWRITE(tlc34076_lsb_r, tlc34076_lsb_w)	/* IMSG176P-40 */
 	AM_RANGE(0x02000000, 0x020000ff) AM_READWRITE(coolpool_iop_r, coolpool_iop_w)
 	AM_RANGE(0x03000000, 0x0300000f) AM_WRITE(coolpool_misc_w)
 	AM_RANGE(0x03000000, 0x03ffffff) AM_ROM AM_REGION(REGION_GFX1, 0)
@@ -602,7 +519,7 @@ static ADDRESS_MAP_START( nballsht_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x00000000, 0x001fffff) AM_RAM AM_BASE(&vram_base)
 	AM_RANGE(0x02000000, 0x020000ff) AM_READWRITE(coolpool_iop_r, coolpool_iop_w)
 	AM_RANGE(0x03000000, 0x0300000f) AM_WRITE(coolpool_misc_w)
-	AM_RANGE(0x04000000, 0x040000ff) AM_READWRITE(tlc34076_lsb_r, tlc34076_lsb_w)	// IMSG176P-40
+	AM_RANGE(0x04000000, 0x040000ff) AM_READWRITE(tlc34076_lsb_r, tlc34076_lsb_w)	/* IMSG176P-40 */
 	AM_RANGE(0x06000000, 0x0601ffff) AM_MIRROR(0x00020000) AM_READWRITE(MRA16_RAM, nvram_thrash_data_w) AM_BASE(&generic_nvram16) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0xc0000000, 0xc00001ff) AM_READWRITE(tms34010_io_register_r, coolpool_34010_io_register_w)
 	AM_RANGE(0xff000000, 0xff7fffff) AM_ROM AM_REGION(REGION_GFX1, 0)
@@ -610,12 +527,6 @@ static ADDRESS_MAP_START( nballsht_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  DSP Memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( amerdart_dsp_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0000, 0x0fff) AM_ROM
@@ -648,16 +559,10 @@ static ADDRESS_MAP_START( dsp_io_map, ADDRESS_SPACE_IO, 16 )
 	AM_RANGE(0x07, 0x07) AM_READ(input_port_1_word_r)
 	AM_RANGE(TMS32025_BIO, TMS32025_BIO) AM_READ(dsp_bio_line_r)
 	AM_RANGE(TMS32025_HOLD, TMS32025_HOLD) AM_READ(dsp_hold_line_r)
-//  AM_RANGE(TMS32025_HOLDA, TMS32025_HOLDA) AM_WRITE(dsp_HOLDA_signal_w)
+/* AM_RANGE(TMS32025_HOLDA, TMS32025_HOLDA) AM_WRITE(dsp_HOLDA_signal_w) */
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( amerdart )
 	PORT_START_TAG("IN1")
@@ -720,10 +625,10 @@ INPUT_PORTS_START( coolpool )
 	PORT_START_TAG("IN0")
     PORT_BIT( 0x00ff, IP_ACTIVE_HIGH, IPT_UNKNOWN )
     PORT_BIT( 0x0700, IP_ACTIVE_LOW, IPT_UNKNOWN )
-    PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) //P2 English
-    PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) //P2 Lock
-    PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) //P1 Lock
-    PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) //P1 English
+    PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) /* P2 English */
+    PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) /* P2 Lock */
+    PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) /* P1 Lock */
+    PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) /* P1 English */
     PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	
 
@@ -747,12 +652,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  34010 configuration
- *
- *************************************/
-
 static struct tms34010_config tms_config =
 {
 	0,								/* halt on reset */
@@ -764,12 +663,6 @@ static struct tms34010_config tms_config =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 MACHINE_DRIVER_START( amerdart )
 
@@ -844,12 +737,6 @@ static MACHINE_DRIVER_START( 9ballsht )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( amerdart )
 	ROM_REGION16_LE( 0x0a0000, REGION_USER1, 0 )	/* 34010 code */
@@ -980,8 +867,8 @@ ROM_START( 9ballsht )
 ROM_END
 
 /*
-  all ROMs for this set were missing except for the main program,
-  I assume the others are the same.
+ * all ROMs for this set were missing except for the main program,
+ * I assume the others are the same.
  */
 ROM_START( 9ballsh2 )
 	ROM_REGION16_LE( 0x80000, REGION_USER1, 0 )	/* 34010 code */
@@ -1039,12 +926,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver init
- *
- *************************************/
-
 static DRIVER_INIT( coolpool )
 {
 	memory_install_read16_handler(1, ADDRESS_SPACE_IO, 0x07, 0x07, 0, 0, coolpool_input_r);
@@ -1091,12 +972,6 @@ static DRIVER_INIT( 9ballsht )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1989, amerdart, 0,        amerdart, amerdart, 0,        ROT0, "Ameri",   "Ameri Darts (set 1)", 0 )
 GAME( 1989, amerdar2, amerdart, amerdart, amerdart, 0,        ROT0, "Ameri",   "Ameri Darts (set 2)", 0 )

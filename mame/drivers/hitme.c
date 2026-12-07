@@ -1,20 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris
-/* Hit Me driver by the EMUL8, led by Dan Boris */
+/*
+ * Hit Me driver by the EMUL8, led by Dan Boris
+ */
 
 /*
-
-    Hit Me  (c) Ramtek  1976
----------------------------------------
-
-    Memory map
-
-    0000-07ff r    Rom
-    0c00-0eff w    Video Ram
-    1000-13ff r/w  Scratch Ram
-
-
-*/
+ * Hit Me  (c) Ramtek  1976
+ *
+ * Memory map
+ *
+ * 0000-07ff r    Rom
+ * 0c00-0eff w    Video Ram
+ * 1000-13ff r/w  Scratch Ram
+ */
 
 #include "driver.h"
 #include "hitme.h"
@@ -25,12 +23,6 @@ static mame_time timeout_time;
 static UINT8 *hitme_vidram;
 
 
-
-/*************************************
- *
- *  Video RAM access
- *
- *************************************/
 
 static void get_hitme_tile_info(int tile_index)
 {
@@ -48,12 +40,6 @@ WRITE8_HANDLER( hitme_vidram_w )
 }
 
 
-
-/*************************************
- *
- *  Video start/update
- *
- *************************************/
 
 static VIDEO_START(hitme)
 {
@@ -122,12 +108,6 @@ static VIDEO_UPDATE(barricad)
 
 
 
-/*************************************
- *
- *  Input ports
- *
- *************************************/
-
 static UINT8 read_port_and_t0(int port)
 {
 	UINT8 val = readinputport(port);
@@ -171,20 +151,14 @@ static READ8_HANDLER( hitme_port_3_r )
 
 
 
-/*************************************
- *
- *  Output ports
- *
- *************************************/
-
 static WRITE8_HANDLER( output_port_0_w )
 {
 	/*
-        Note: We compute the timeout time on a write here. Unfortunately, the situation is
-        kind of weird, because the discrete sound system is also affected by this timeout.
-        In fact, it is very important that our timing calculation timeout AFTER the sound
-        system's equivalent computation, or else we will hang notes.
-    */
+	 * Note: We compute the timeout time on a write here. Unfortunately, the situation is
+	 * kind of weird, because the discrete sound system is also affected by this timeout.
+	 * In fact, it is very important that our timing calculation timeout AFTER the sound
+	 * system's equivalent computation, or else we will hang notes.
+	 */
 	UINT8 raw_game_speed = readinputport(6);
 	double resistance = raw_game_speed * 25000 / 100;
 	mame_time duration = make_mame_time(0, MAX_SUBSECONDS * 0.45 * 6.8e-6 * resistance * (data+1));
@@ -203,18 +177,12 @@ static WRITE8_HANDLER( output_port_1_w )
 
 
 
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
-
 /*
-    Note: the 8080 puts I/O port addresses out on the upper 8 address bits and asserts
-    IORQ. Most systems decode IORQ, but hitme doesn't, which means that all the I/O
-    port accesses can also be made via memory mapped accesses with the port number in the
-    upper 8 bits.
-*/
+ * Note: the 8080 puts I/O port addresses out on the upper 8 address bits and asserts
+ * IORQ. Most systems decode IORQ, but hitme doesn't, which means that all the I/O
+ * port accesses can also be made via memory mapped accesses with the port number in the
+ * upper 8 bits.
+ */
 
 static ADDRESS_MAP_START( hitme_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS(AMEF_ABITS(13))
@@ -245,17 +213,11 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Graphics layouts
- *
- *************************************/
-
 /*
-    Note: the hitme video generator adds two blank lines to the beginning of each
-    row. In order to simulate this, we decode an extra two lines at the top of each
-    character.
-*/
+ * Note: the hitme video generator adds two blank lines to the beginning of each
+ * row. In order to simulate this, we decode an extra two lines at the top of each
+ * character.
+ */
 
 static const gfx_layout hitme_charlayout =
 {
@@ -295,12 +257,6 @@ static const gfx_decode barricad_gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
-
 static MACHINE_DRIVER_START( hitme )
 
 	/* basic machine hardware */
@@ -332,11 +288,11 @@ MACHINE_DRIVER_END
 
 
 /*
-    Note: The Barricade rom is using a resolution of 32x24 which suggests slightly
-    different hardware from HitMe (40x19) however the screenshot on the arcade
-    flyer is using a 40x19 resolution. So is this a different version of
-    Barricade or is the resolution set by a dip switch?
-*/
+ * Note: The Barricade rom is using a resolution of 32x24 which suggests slightly
+ * different hardware from HitMe (40x19) however the screenshot on the arcade
+ * flyer is using a 40x19 resolution. So is this a different version of
+ * Barricade or is the resolution set by a dip switch?
+ */
 
 static MACHINE_DRIVER_START( barricad )
 	MDRV_IMPORT_FROM(hitme)
@@ -351,12 +307,6 @@ static MACHINE_DRIVER_START( barricad )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( hitme )
 	PORT_START
@@ -476,10 +426,12 @@ INPUT_PORTS_START( barricad )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_UP  ) PORT_PLAYER(2)
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_SPECIAL )						/* Time out counter (*TO) */
 
-	/* On the flyer it says that barricade has both user adjustable points per
-        game, and speed. From experimenting it looks like points per game is the
-        same dipswitch as hitme's chips, and speed is hitme's hands. The flyer
-      says 1-7 points per games, but it really can go to 8. */
+	/*
+	 * On the flyer it says that barricade has both user adjustable points per
+	 *   game, and speed. From experimenting it looks like points per game is the
+	 *   same dipswitch as hitme's chips, and speed is hitme's hands. The flyer
+	 * says 1-7 points per games, but it really can go to 8.
+	 */
 
 	PORT_START
 	PORT_DIPNAME( 0x07, 0x07, "Points Per Game" )
@@ -492,8 +444,10 @@ INPUT_PORTS_START( barricad )
 	PORT_DIPSETTING(    0x06, "7 Points" )
 	PORT_DIPSETTING(    0x07, "8 Points" )
 
-	/* These are like lives, you lose a point if you crash. The last person with
-        points wins the game. */
+	/*
+	 * These are like lives, you lose a point if you crash. The last person with
+	 *  points wins the game.
+	 */
 
 	PORT_START
 	PORT_DIPNAME( 0x07, 0x00, "Game Speed" )
@@ -508,12 +462,6 @@ INPUT_PORTS_START( barricad )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( hitme )
 	ROM_REGION( 0x2000, REGION_CPU1, ROMREGION_INVERT )
@@ -563,12 +511,6 @@ ROM_START( brickyrd )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1976, hitme,    0,        hitme,    hitme,    0, ROT0, "RamTek", "Hit Me", 0 )
 GAME( 197?, mblkjack, hitme,    hitme,    hitme,    0, ROT0, "Mirco", "Black Jack (Mirco)", 0 )

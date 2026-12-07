@@ -1,15 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
 /*
-    Differences from MAME:
-
-    Written in C, interpreter only. The internal memory (two 32K x 32-bit
-    blocks, with the 48-bit program and 16-bit short-word views) and the IOP
-    registers live inside the core. External data memory (and external program
-    memory, if any) is reached through the driver callbacks in the config
-    passed to the CPU with MDRV_CPU_CONFIG, or through the data memory map of
-    the machine driver when the config has no callback.
-*/
+ * Differences from MAME:
+ *
+ * Written in C, interpreter only. The internal memory (two 32K x 32-bit
+ * blocks, with the 48-bit program and 16-bit short-word views) and the IOP
+ * registers live inside the core. External data memory (and external program
+ * memory, if any) is reached through the driver callbacks in the config
+ * passed to the CPU with MDRV_CPU_CONFIG, or through the data memory map of
+ * the machine driver when the config has no callback.
+ */
 
 #ifndef SHARC_H
 #define SHARC_H
@@ -50,8 +50,10 @@ typedef struct sharc_config
 	UINT32 (*data_r)(UINT32 address);					/* external DM, 32-bit words, word address */
 	void   (*data_w)(UINT32 address, UINT32 data);
 	void   (*flag_out)(int flag, int state);			/* FLAG0-3 outputs, may be NULL */
-	/* optional, may be NULL (unmapped: reads 0): external program memory,
-	   48-bit words in the low bits, word address */
+	/*
+	 * optional, may be NULL (unmapped: reads 0): external program memory,
+	 * 48-bit words in the low bits, word address
+	 */
 	UINT64 (*pgm_r)(UINT32 address);
 	void   (*pgm_w)(UINT32 address, UINT64 data);
 } sharc_config;
@@ -79,24 +81,30 @@ extern void sharc_write_program_ram(UINT32 address, UINT64 data);
 extern void sharc_dasm_one(char *buffer, offs_t pc, UINT64 opcode);
 #endif
 
-/* helpers acting on the current SHARC (the one of the last context switch); safe to call while another CPU
-   is executing, e.g. from the host CPU's memory handlers */
+/*
+ * helpers acting on the current SHARC (the one of the last context switch); safe to call while another CPU
+ * is executing, e.g. from the host CPU's memory handlers
+ */
 
 /* MAME external_iop_write: host write to an IOP register */
 extern void sharc_external_iop_write(UINT32 address, UINT32 data);
-/* MAME external_dma_write: host write to the external port DMA buffer
-   (host boot); with 16/48 packing, address % 3 selects the 16-bit piece */
+/*
+ * MAME external_dma_write: host write to the external port DMA buffer
+ * (host boot); with 16/48 packing, address % 3 selects the 16-bit piece
+ */
 extern void sharc_external_dma_write(UINT32 address, UINT64 data);
 /* MAME set_flag_input: FLAG0-3 pins configured as inputs */
 extern void sharc_set_flag_input(int flag_num, int state);
 /* MAME write_stall: while asserted, the core does not execute */
 extern void sharc_write_stall(int state);
 
-/* to be called from a data_r/data_w callback that cannot complete now
-   (FIFO empty/full): the access must not be committed by the driver
-   (the value returned by data_r is ignored); the core ends the
-   timeslice and executes the same instruction again next time, with no
-   side effects committed. A stalled DMA transfer cycle is retried. */
+/*
+ * to be called from a data_r/data_w callback that cannot complete now
+ * (FIFO empty/full): the access must not be committed by the driver
+ * (the value returned by data_r is ignored); the core ends the
+ * timeslice and executes the same instruction again next time, with no
+ * side effects committed. A stalled DMA transfer cycle is retried.
+ */
 extern void sharc_stall(void);
 
 #endif

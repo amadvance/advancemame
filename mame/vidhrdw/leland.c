@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Cinemat/Leland driver
-
-    Leland video hardware
-
-***************************************************************************/
+/*
+ * Cinemat/Leland driver
+ *
+ * Leland video hardware
+ */
 
 #include "driver.h"
 #include "leland.h"
@@ -53,12 +51,9 @@ static UINT8 gfxbank;
 
 
 
-/*************************************
- *
- *  Start video hardware
- *
- *************************************/
-
+/**
+ * Start video hardware
+ */
 VIDEO_START( leland )
 {
 	/* allocate memory */
@@ -90,12 +85,6 @@ VIDEO_START( ataxx )
 }
 
 
-
-/*************************************
- *
- *  Scrolling and banking
- *
- *************************************/
 
 WRITE8_HANDLER( leland_gfx_port_w )
 {
@@ -146,12 +135,6 @@ WRITE8_HANDLER( leland_gfx_port_w )
 
 
 
-/*************************************
- *
- *  Video address setting
- *
- *************************************/
-
 static void leland_video_addr_w(int offset, int data, int num)
 {
 	struct vram_state_data *state = vram_state + num;
@@ -166,12 +149,6 @@ static void leland_video_addr_w(int offset, int data, int num)
 }
 
 
-
-/*************************************
- *
- *  Flush data from VRAM into our copy
- *
- *************************************/
 
 static void update_for_scanline(int scanline)
 {
@@ -215,12 +192,6 @@ static void update_for_scanline(int scanline)
 
 
 
-/*************************************
- *
- *  Common video RAM read
- *
- *************************************/
-
 static int leland_vram_port_r(int offset, int num)
 {
 	struct vram_state_data *state = vram_state + num;
@@ -261,12 +232,6 @@ static int leland_vram_port_r(int offset, int num)
 }
 
 
-
-/*************************************
- *
- *  Common video RAM write
- *
- *************************************/
 
 static void leland_vram_port_w(int offset, int data, int num)
 {
@@ -348,12 +313,6 @@ static void leland_vram_port_w(int offset, int data, int num)
 
 
 
-/*************************************
- *
- *  Master video RAM read/write
- *
- *************************************/
-
 WRITE8_HANDLER( leland_master_video_addr_w )
 {
     leland_video_addr_w(offset, data, 0);
@@ -388,12 +347,6 @@ READ8_HANDLER( leland_mvram_port_r )
 
 
 
-/*************************************
- *
- *  Slave video RAM read/write
- *
- *************************************/
-
 WRITE8_HANDLER( leland_slave_video_addr_w )
 {
     leland_video_addr_w(offset, data, 1);
@@ -412,12 +365,6 @@ READ8_HANDLER( leland_svram_port_r )
 }
 
 
-
-/*************************************
- *
- *  Ataxx master video RAM read/write
- *
- *************************************/
 
 WRITE8_HANDLER( ataxx_mvram_port_w )
 {
@@ -440,12 +387,6 @@ WRITE8_HANDLER( ataxx_svram_port_w )
 
 
 
-/*************************************
- *
- *  Ataxx slave video RAM read/write
- *
- *************************************/
-
 READ8_HANDLER( ataxx_mvram_port_r )
 {
 	offset = ((offset >> 1) & 0x07) | ((offset << 3) & 0x08) | (offset & 0x10);
@@ -460,12 +401,6 @@ READ8_HANDLER( ataxx_svram_port_r )
 }
 
 
-
-/*************************************
- *
- *  End-of-frame routine
- *
- *************************************/
 
 static void scanline_reset(int param)
 {
@@ -487,12 +422,6 @@ VIDEO_EOF( leland )
 }
 
 
-
-/*************************************
- *
- *  ROM-based refresh routine
- *
- *************************************/
 
 VIDEO_UPDATE( leland )
 {
@@ -538,12 +467,6 @@ VIDEO_UPDATE( leland )
 }
 
 
-
-/*************************************
- *
- *  RAM-based refresh routine
- *
- *************************************/
 
 VIDEO_UPDATE( ataxx )
 {

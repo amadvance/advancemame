@@ -1,131 +1,121 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni,Nicola Salmoria,Bryan McPhail,David Haywood,R. Belmont,Alex Marshall,Angelo Salese,Luca Elia
-/********************************************************************
-
-Task Force Harrier       1989 UPL        68000 Z80           YM2203 2xOKIM6295
-Many Block               1991 Bee-Oh     68000 Z80           YM2203 2xOKIM6295
-Mustang                  1990 UPL        68000 NMK004        YM2203 2xOKIM6295
-Bio-ship Paladin         1990 UPL        68000 <unknown cpu> YM2203 2xOKIM6295
-Vandyke                  1990 UPL        68000 NMK004        YM2203 2xOKIM6295
-Black Heart              1991 UPL        68000 NMK004        YM2203 2xOKIM6295
-Acrobat Mission          1991 UPL        68000 NMK004        YM2203 2xOKIM6295
-Strahl                   1992 UPL        68000 <unknown cpu> YM2203 2xOKIM6295
-Thunder Dragon           1991 NMK/Tecmo  68000 <unknown cpu> YM2203 2xOKIM6295
-Hacha Mecha Fighter      1991 NMK        68000 <unknown cpu> YM2203 2xOKIM6295
-Macross                  1992 Banpresto  68000 <unknown cpu> YM2203 2xOKIM6295
-GunNail                  1993 NMK/Tecmo  68000 NMK004        YM2203 2xOKIM6295
-Macross II               1993 Banpresto  68000 Z80           YM2203 2xOKIM6295
-Thunder Dragon 2         1993 NMK        68000 Z80           YM2203 2xOKIM6295
-Rapid Hero               1994 NMK        68000 tmp90c841     YM2203 2xOKIM6295
-
-S.S. Mission             1992 Comad      68000 Z80           OKIM6295
-Air Attack               1996 Comad      68000 Z80           OKIM6295
-
-Mustang (bootleg)                        68000 Z80           YM3812 OKIM6295
-Thunder Dragon (bootleg)                 68000 Z80           YM3812 OKIM6295
-
-Saboten Bombers          1992 NMK/Tecmo  68000               2xOKIM6295
-Bombjack Twin            1993 NMK        68000               2xOKIM6295
-Nouryoku Koujou Iinkai   1995 Tecmo      68000               2xOKIM6295
-
-driver by Mirko Buffoni, Richard Bush, Nicola Salmoria, Bryan McPhail,
-          David Haywood, and R. Belmont.
-
-The NMK004 CPU might be a Toshiba TLCS-90 class CPU with internal ROM in the
-0000-1fff range.
-
-The later games (from GunNail onwards) have an higher resolution (384x224 instead
-of 256x224) but the hardware is pretty much the same. It's obvious that the higher
-res is an afterthought, because the tilemap layout is weird (the left 8 screen
-columns have to be taken from the rightmost 8 columns of the tilemap), and the
-games rely on mirror addresses to access the tilemap sequentially.
-
-TODO:
-- NMK004 sound CPU is just (imperfectly) simulated for now.
-- There is a handshaking operation happening on boot in most games. It happens on
-  the NMK004 communication ports so I have implemented it in NMK004.c. However,
-  the same handshaking also happen in tharrier, which doesn't have a NMK004!
-  Therefore, it might be another protection device, which sits in the middle
-  between CPU and NMK004.
-- Protection is patched in several games.
-- In hachamf it seems that the protection device shares some RAM (fe000-fefff)
-  with the main CPU, and the main CPU fetches pointers from that shared RAM to
-  do important operations like reading the input ports. Some of them are easily
-  deduced checking for similarities in macross and bjtwin; however another
-  protection check involves (see the routine at 01429a) writing data to the
-  fe100-fe1ff range, and then jumping to subroutines in that range (most likely
-  function pointers since each one is only 0x10 bytes long), and heaven knows
-  what those should do.
-  On startup, hachamf does a RAM test, then copies some stuff and jumps to
-  RAM at 0xfef00, where it sits in a loop. We patch around that by replacing the
-  reset vector with the "real" one.
-  update: simulated this,see hachamf_mcu_shared_w() & tdragon_mcu_shared_w() for
-  more info about it.
-- Hacha Mecha Fighter bg graphics are completely wrong except at the title screen &
-  the level 7.Likely to be a rom issue,the game activates the bgbank
-  when it is on the above two cases.Also the bomb graphics are wrong when the game
-  is in japanese mode...
-- Cocktail mode is supported, but tilemap.c has problems with asymmetrical
-  visible areas.
-- Music timing in nouryoku is a little off.
-- In Bioship, there's an occasional flicker of one of the sprites composing big
-  ships. Increasing CPU speed from 12 to 16 MHz improved it, but it's still not
-  100% fixed.
-- Input ports in Bio-ship Paladin, Strahl
-- Sound communication in Mustang might be incorrectly implemented
-
-----
-
-IRQ1 controls audio output and coin/joysticks reads
-IRQ4 controls DSW reads and vblank.
-IRQ2 points to RTE (not used).
-
-----
-
-tdragon,mustang and hachamf test mode:
-
-1)  Press player 2 buttons 1+2 during reset.  "Ready?" will appear
-2)  Press player 1 button 2 14 (!) times
-
-gunnail test mode:
-
-1)  Press player 2 buttons 1+2 during reset.  "Ready?" will appear
-2)  Press player 2 button 1 3 times
-
-bjtwin test mode:
-
-1)  Press player 2 buttons 1+2 during reset.  "Ready?" will appear
-2)  Press player 1 buttons in this sequence:
-    2,2,2, 1,1,1, 2,2,2, 1,1,1
-    The release date of this program will appear.
-
-Some code has to be patched out for this to work (see below). The program
-remaps button 2 and 3 to button 1, so you can't enter the above sequence.
-
----
-
-Questions / Notes
-
-'manybloc' :
-
-  - There are writes to 0x080010.w and 0x080012.w (MCU ?) in code between
-    0x005000 to 0x005690, but I see no call to "main" routine at 0x005504 !
-  - There are writes to 0x08001c.w and 0x08001e.w but I can't tell what
-    the effect is ! Could it be related to sound and/or interrupts ?
-
-  - In the "test mode", press BOTH player 1 buttons to exit
-
-  - When help is available, press BUTTON2 twice within the timer to "solve"
-
----
-
-Sound notes for games with a Z80:
-
-mustangb and tdragonb use the Seibu Raiden sound hardware and a modified
-Z80 program (but the music is intact and recognizable).  See sndhrdw/seibu.c
-for more info on this.
-
-********************************************************************/
+/*
+ * Task Force Harrier       1989 UPL        68000 Z80           YM2203 2xOKIM6295
+ * Many Block               1991 Bee-Oh     68000 Z80           YM2203 2xOKIM6295
+ * Mustang                  1990 UPL        68000 NMK004        YM2203 2xOKIM6295
+ * Bio-ship Paladin         1990 UPL        68000 <unknown cpu> YM2203 2xOKIM6295
+ * Vandyke                  1990 UPL        68000 NMK004        YM2203 2xOKIM6295
+ * Black Heart              1991 UPL        68000 NMK004        YM2203 2xOKIM6295
+ * Acrobat Mission          1991 UPL        68000 NMK004        YM2203 2xOKIM6295
+ * Strahl                   1992 UPL        68000 <unknown cpu> YM2203 2xOKIM6295
+ * Thunder Dragon           1991 NMK/Tecmo  68000 <unknown cpu> YM2203 2xOKIM6295
+ * Hacha Mecha Fighter      1991 NMK        68000 <unknown cpu> YM2203 2xOKIM6295
+ * Macross                  1992 Banpresto  68000 <unknown cpu> YM2203 2xOKIM6295
+ * GunNail                  1993 NMK/Tecmo  68000 NMK004        YM2203 2xOKIM6295
+ * Macross II               1993 Banpresto  68000 Z80           YM2203 2xOKIM6295
+ * Thunder Dragon 2         1993 NMK        68000 Z80           YM2203 2xOKIM6295
+ * Rapid Hero               1994 NMK        68000 tmp90c841     YM2203 2xOKIM6295
+ *
+ * S.S. Mission             1992 Comad      68000 Z80           OKIM6295
+ * Air Attack               1996 Comad      68000 Z80           OKIM6295
+ *
+ * Mustang (bootleg)                        68000 Z80           YM3812 OKIM6295
+ * Thunder Dragon (bootleg)                 68000 Z80           YM3812 OKIM6295
+ *
+ * Saboten Bombers          1992 NMK/Tecmo  68000               2xOKIM6295
+ * Bombjack Twin            1993 NMK        68000               2xOKIM6295
+ * Nouryoku Koujou Iinkai   1995 Tecmo      68000               2xOKIM6295
+ *
+ * driver by Mirko Buffoni, Richard Bush, Nicola Salmoria, Bryan McPhail,
+ *           David Haywood, and R. Belmont.
+ *
+ * The NMK004 CPU might be a Toshiba TLCS-90 class CPU with internal ROM in the
+ * 0000-1fff range.
+ *
+ * The later games (from GunNail onwards) have an higher resolution (384x224 instead
+ * of 256x224) but the hardware is pretty much the same. It's obvious that the higher
+ * res is an afterthought, because the tilemap layout is weird (the left 8 screen
+ * columns have to be taken from the rightmost 8 columns of the tilemap), and the
+ * games rely on mirror addresses to access the tilemap sequentially.
+ *
+ * TODO:
+ * - NMK004 sound CPU is just (imperfectly) simulated for now.
+ * - There is a handshaking operation happening on boot in most games. It happens on
+ *   the NMK004 communication ports so I have implemented it in NMK004.c. However,
+ *   the same handshaking also happen in tharrier, which doesn't have a NMK004!
+ *   Therefore, it might be another protection device, which sits in the middle
+ *   between CPU and NMK004.
+ * - Protection is patched in several games.
+ * - In hachamf it seems that the protection device shares some RAM (fe000-fefff)
+ *   with the main CPU, and the main CPU fetches pointers from that shared RAM to
+ *   do important operations like reading the input ports. Some of them are easily
+ *   deduced checking for similarities in macross and bjtwin; however another
+ *   protection check involves (see the routine at 01429a) writing data to the
+ *   fe100-fe1ff range, and then jumping to subroutines in that range (most likely
+ *   function pointers since each one is only 0x10 bytes long), and heaven knows
+ *   what those should do.
+ *   On startup, hachamf does a RAM test, then copies some stuff and jumps to
+ *   RAM at 0xfef00, where it sits in a loop. We patch around that by replacing the
+ *   reset vector with the "real" one.
+ *   update: simulated this,see hachamf_mcu_shared_w() & tdragon_mcu_shared_w() for
+ *   more info about it.
+ * - Hacha Mecha Fighter bg graphics are completely wrong except at the title screen &
+ *   the level 7.Likely to be a rom issue,the game activates the bgbank
+ *   when it is on the above two cases.Also the bomb graphics are wrong when the game
+ *   is in japanese mode...
+ * - Cocktail mode is supported, but tilemap.c has problems with asymmetrical
+ *   visible areas.
+ * - Music timing in nouryoku is a little off.
+ * - In Bioship, there's an occasional flicker of one of the sprites composing big
+ *   ships. Increasing CPU speed from 12 to 16 MHz improved it, but it's still not
+ *   100% fixed.
+ * - Input ports in Bio-ship Paladin, Strahl
+ * - Sound communication in Mustang might be incorrectly implemented
+ *
+ * IRQ1 controls audio output and coin/joysticks reads
+ * IRQ4 controls DSW reads and vblank.
+ * IRQ2 points to RTE (not used).
+ *
+ * tdragon,mustang and hachamf test mode:
+ *
+ * 1)  Press player 2 buttons 1+2 during reset.  "Ready?" will appear
+ * 2)  Press player 1 button 2 14 (!) times
+ *
+ * gunnail test mode:
+ *
+ * 1)  Press player 2 buttons 1+2 during reset.  "Ready?" will appear
+ * 2)  Press player 2 button 1 3 times
+ *
+ * bjtwin test mode:
+ *
+ * 1)  Press player 2 buttons 1+2 during reset.  "Ready?" will appear
+ * 2)  Press player 1 buttons in this sequence:
+ *     2,2,2, 1,1,1, 2,2,2, 1,1,1
+ *     The release date of this program will appear.
+ *
+ * Some code has to be patched out for this to work (see below). The program
+ * remaps button 2 and 3 to button 1, so you can't enter the above sequence.
+ *
+ * Questions / Notes
+ *
+ * 'manybloc' :
+ *
+ *   - There are writes to 0x080010.w and 0x080012.w (MCU ?) in code between
+ *     0x005000 to 0x005690, but I see no call to "main" routine at 0x005504 !
+ *   - There are writes to 0x08001c.w and 0x08001e.w but I can't tell what
+ *     the effect is ! Could it be related to sound and/or interrupts ?
+ *
+ *   - In the "test mode", press BOTH player 1 buttons to exit
+ *
+ *   - When help is available, press BUTTON2 twice within the timer to "solve"
+ *
+ * Sound notes for games with a Z80:
+ *
+ * mustangb and tdragonb use the Seibu Raiden sound hardware and a modified
+ * Z80 program (but the music is intact and recognizable).  See sndhrdw/seibu.c
+ * for more info on this.
+ */
 
 #include "driver.h"
 #include "sndhrdw/seibu.h"
@@ -202,8 +192,10 @@ static WRITE16_HANDLER( nmk16_mainram_strange_w )
 
 static READ16_HANDLER( tharrier_mcu_r )
 {
-	/* The MCU is mapped as the top byte for byte accesses only,
-        all word accesses are to the input port */
+	/*
+	 * The MCU is mapped as the top byte for byte accesses only,
+	 *  all word accesses are to the input port
+	 */
 	if (ACCESSING_MSB && !ACCESSING_LSB)
 	{
 		static const UINT8 to_main[] =
@@ -278,8 +270,10 @@ WRITE8_HANDLER ( ssmissin_soundbank_w )
 
 static WRITE16_HANDLER( macross2_sound_reset_w )
 {
-	/* PCB behaviour verified by Corrado Tomaselli at MAME Italia Forum:
-	   every time music changes Z80 is resetted */
+	/*
+	 * PCB behaviour verified by Corrado Tomaselli at MAME Italia Forum:
+	 * every time music changes Z80 is resetted
+	 */
 	cpunum_set_input_line(1, INPUT_LINE_RESET, data ? CLEAR_LINE : ASSERT_LINE);
 }
 
@@ -299,8 +293,6 @@ static WRITE8_HANDLER( macross2_sound_bank_w )
 
 
 
-
-/***************************************************************************/
 
 static ADDRESS_MAP_START( vandyke_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
@@ -323,7 +315,6 @@ static ADDRESS_MAP_START( vandyke_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x088000, 0x0887ff) AM_WRITE(paletteram16_RRRRGGGGBBBBRGBx_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x08c000, 0x08c007) AM_WRITE(vandyke_scroll_w)
 	AM_RANGE(0x090000, 0x093fff) AM_WRITE(nmk_bgvideoram_w) AM_BASE(&nmk_bgvideoram)
-//	AM_RANGE(0x094000, 0x097fff) AM_WRITE(MWA16_RAM) /* what is this */
 	AM_RANGE(0x09d000, 0x09d7ff) AM_WRITE(nmk_txvideoram_w) AM_BASE(&nmk_txvideoram)
 	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(MWA16_RAM) AM_BASE(&nmk16_mainram) /* not tested in tests .. hardly used probably some registers not ram */
 ADDRESS_MAP_END
@@ -371,8 +362,10 @@ static ADDRESS_MAP_START( manybloc_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf500, 0xf500) AM_WRITE(OKIM6295_data_1_w)
 	AM_RANGE(0xf600, 0xf600) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0xf700, 0xf700) AM_WRITE(MWA8_NOP)
-//	AM_RANGE(0xf600, 0xf600) AM_WRITE(tharrier_oki6295_bankswitch_0_w)
-//	AM_RANGE(0xf700, 0xf700) AM_WRITE(tharrier_oki6295_bankswitch_1_w)
+/*
+ * AM_RANGE(0xf600, 0xf600) AM_WRITE(tharrier_oki6295_bankswitch_0_w)
+ * AM_RANGE(0xf700, 0xf700) AM_WRITE(tharrier_oki6295_bankswitch_1_w)
+ */
 ADDRESS_MAP_END
 
 static WRITE8_HANDLER( tharrier_oki6295_bankswitch_0_w )
@@ -418,7 +411,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( tharrier_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x080000, 0x080001) AM_READ(input_port_0_word_r)
-	AM_RANGE(0x080002, 0x080003) AM_READ(tharrier_mcu_r) //ok
+	AM_RANGE(0x080002, 0x080003) AM_READ(tharrier_mcu_r) /* ok */
 	AM_RANGE(0x080004, 0x080005) AM_READ(input_port_2_word_r)
 	AM_RANGE(0x08000e, 0x08000f) AM_READ(soundlatch2_word_r)	/* from Z80 */
 	AM_RANGE(0x080202, 0x080203) AM_READ(input_port_3_word_r)
@@ -432,20 +425,24 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( tharrier_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x080010, 0x080011) AM_WRITE(tharrier_mcu_control_w)
-//	AM_RANGE(0x080012, 0x080013) AM_WRITE(MWA16_NOP)
-//	AM_RANGE(0x080014, 0x080015) AM_WRITE(nmk_flipscreen_w)
-//	AM_RANGE(0x080018, 0x080019) AM_WRITE(nmk_tilebank_w)
+/*
+ * AM_RANGE(0x080012, 0x080013) AM_WRITE(MWA16_NOP)
+ * AM_RANGE(0x080014, 0x080015) AM_WRITE(nmk_flipscreen_w)
+ * AM_RANGE(0x080018, 0x080019) AM_WRITE(nmk_tilebank_w)
+ */
 	AM_RANGE(0x08001e, 0x08001f) AM_WRITE(soundlatch_word_w)
 	AM_RANGE(0x088000, 0x0883ff) AM_WRITE(paletteram16_RRRRGGGGBBBBRGBx_word_w) AM_BASE(&paletteram16)
-//	AM_RANGE(0x08c000, 0x08c007) AM_WRITE(nmk_scroll_w)
+/* AM_RANGE(0x08c000, 0x08c007) AM_WRITE(nmk_scroll_w) */
 	AM_RANGE(0x090000, 0x093fff) AM_WRITE(nmk_bgvideoram_w) AM_BASE(&nmk_bgvideoram)
 	AM_RANGE(0x09c000, 0x09c7ff) AM_WRITE(MWA16_RAM) /* Unused txvideoram area? */
 	AM_RANGE(0x09d000, 0x09d7ff) AM_WRITE(nmk_txvideoram_w) AM_BASE(&nmk_txvideoram)
 	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(nmk16_mainram_strange_w)  AM_BASE(&nmk16_mainram)
 ADDRESS_MAP_END
 
-//Read input port 1 030c8/  BAD
-//3478  GOOD
+/*
+ * Read input port 1 030c8/  BAD
+ * 3478  GOOD
+ */
 
 static ADDRESS_MAP_START( mustang_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
@@ -454,11 +451,11 @@ static ADDRESS_MAP_START( mustang_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x080004, 0x080005) AM_READ(input_port_2_word_r)
 	AM_RANGE(0x08000e, 0x08000f) AM_READWRITE(NMK004_r, MWA16_NOP)
 	AM_RANGE(0x080014, 0x080015) AM_WRITE(nmk_flipscreen_w)
-	AM_RANGE(0x080016, 0x080017) AM_WRITENOP	// frame number?
+	AM_RANGE(0x080016, 0x080017) AM_WRITENOP	/* frame number? */
 	AM_RANGE(0x08001e, 0x08001f) AM_WRITE(NMK004_w)
 	AM_RANGE(0x088000, 0x0887ff) AM_READWRITE(MRA16_RAM, paletteram16_RRRRGGGGBBBBRGBx_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x08c000, 0x08c001) AM_WRITE(mustang_scroll_w)
-	AM_RANGE(0x08c002, 0x08c087) AM_WRITENOP	// ??
+	AM_RANGE(0x08c002, 0x08c087) AM_WRITENOP	/* ?? */
 	AM_RANGE(0x090000, 0x093fff) AM_READWRITE(MRA16_RAM, nmk_bgvideoram_w) AM_BASE(&nmk_bgvideoram)
 	AM_RANGE(0x09c000, 0x09c7ff) AM_READWRITE(MRA16_RAM, nmk_txvideoram_w) AM_BASE(&nmk_txvideoram)
 	AM_RANGE(0x0f0000, 0x0fffff) AM_READWRITE(MRA16_RAM, nmk16_mainram_strange_w) AM_BASE(&nmk16_mainram)
@@ -471,11 +468,11 @@ static ADDRESS_MAP_START( mustangb_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x080004, 0x080005) AM_READ(input_port_2_word_r)
 	AM_RANGE(0x08000e, 0x08000f) AM_READWRITE(MRA16_NOP, MWA16_NOP)
 	AM_RANGE(0x080014, 0x080015) AM_WRITE(nmk_flipscreen_w)
-	AM_RANGE(0x080016, 0x080017) AM_WRITENOP	// frame number?
+	AM_RANGE(0x080016, 0x080017) AM_WRITENOP	/* frame number? */
 	AM_RANGE(0x08001e, 0x08001f) AM_WRITE(seibu_main_mustb_w)
 	AM_RANGE(0x088000, 0x0887ff) AM_READWRITE(MRA16_RAM, paletteram16_RRRRGGGGBBBBRGBx_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x08c000, 0x08c001) AM_WRITE(mustang_scroll_w)
-	AM_RANGE(0x08c002, 0x08c087) AM_WRITENOP	// ??
+	AM_RANGE(0x08c002, 0x08c087) AM_WRITENOP	/* ?? */
 	AM_RANGE(0x090000, 0x093fff) AM_READWRITE(MRA16_RAM, nmk_bgvideoram_w) AM_BASE(&nmk_bgvideoram)
 	AM_RANGE(0x09c000, 0x09c7ff) AM_READWRITE(MRA16_RAM, nmk_txvideoram_w) AM_BASE(&nmk_txvideoram)
 	AM_RANGE(0x0f0000, 0x0fffff) AM_READWRITE(MRA16_RAM, nmk16_mainram_strange_w) AM_BASE(&nmk16_mainram)
@@ -534,42 +531,42 @@ static WRITE16_HANDLER( hachamf_mainram_w )
 		case 0xe182/2: PROT_INPUT(0xe182/2,0x865d,0xe004/2,0x00080002); break;
 		case 0xe51e/2: PROT_INPUT(0xe51e/2,0x0f82,0xe008/2,0x00080008); break;
 		case 0xe6b4/2: PROT_INPUT(0xe6b4/2,0x79be,0xe00c/2,0x0008000a); break;
-		case 0xe10e/2: PROT_JSR(0xe10e,0x8007,0x870a);//870a not 9d66
+		case 0xe10e/2: PROT_JSR(0xe10e,0x8007,0x870a); /* 870a not 9d66 */
 					  PROT_JSR(0xe10e,0x8000,0xd9c6); break;
-		case 0xe11e/2: PROT_JSR(0xe11e,0x8038,0x972a);//972a
+		case 0xe11e/2: PROT_JSR(0xe11e,0x8038,0x972a); /* 972a */
 					  PROT_JSR(0xe11e,0x8031,0xd1f8); break;
-		case 0xe12e/2: PROT_JSR(0xe12e,0x8019,0x9642);//OK-9642
+		case 0xe12e/2: PROT_JSR(0xe12e,0x8019,0x9642); /* OK-9642 */
 					  PROT_JSR(0xe12e,0x8022,0xda06); break;
-		case 0xe13e/2: PROT_JSR(0xe13e,0x802a,0x9d66);//9d66 not 9400 - OK
+		case 0xe13e/2: PROT_JSR(0xe13e,0x802a,0x9d66); /* 9d66 not 9400 - OK */
 					  PROT_JSR(0xe13e,0x8013,0x81aa); break;
-		case 0xe14e/2: PROT_JSR(0xe14e,0x800b,0xb3f2);//b3f2 - OK
+		case 0xe14e/2: PROT_JSR(0xe14e,0x800b,0xb3f2); /* b3f2 - OK */
 					  PROT_JSR(0xe14e,0x8004,0x8994); break;
-		case 0xe15e/2: PROT_JSR(0xe15e,0x803c,0xb59e);//b59e - OK
+		case 0xe15e/2: PROT_JSR(0xe15e,0x803c,0xb59e); /* b59e - OK */
 					  PROT_JSR(0xe15e,0x8035,0x8d0c); break;
-		case 0xe16e/2: PROT_JSR(0xe16e,0x801d,0x9ac2);//9ac2 - OK
+		case 0xe16e/2: PROT_JSR(0xe16e,0x801d,0x9ac2); /* 9ac2 - OK */
 				 	  PROT_JSR(0xe16e,0x8026,0x8c36); break;
-		case 0xe17e/2: PROT_JSR(0xe17e,0x802e,0xc366);//c366 - OK
+		case 0xe17e/2: PROT_JSR(0xe17e,0x802e,0xc366); /* c366 - OK */
 					  PROT_JSR(0xe17e,0x8017,0x870a); break;
-		case 0xe18e/2: PROT_JSR(0xe18e,0x8004,0xd620);        //unused
-					  PROT_JSR(0xe18e,0x8008,0x972a); break; //unused
-		case 0xe19e/2: PROT_JSR(0xe19e,0x8030,0xd9c6);//OK-d9c6
+		case 0xe18e/2: PROT_JSR(0xe18e,0x8004,0xd620);        /* unused */
+					  PROT_JSR(0xe18e,0x8008,0x972a); break; /* unused */
+		case 0xe19e/2: PROT_JSR(0xe19e,0x8030,0xd9c6); /* OK-d9c6 */
 					  PROT_JSR(0xe19e,0x8039,0x9642); break;
-		case 0xe1ae/2: PROT_JSR(0xe1ae,0x8011,0xd1f8);//d1f8 not c67e
+		case 0xe1ae/2: PROT_JSR(0xe1ae,0x8011,0xd1f8); /* d1f8 not c67e */
 					  PROT_JSR(0xe1ae,0x802a,0x9d66); break;
-		case 0xe1be/2: PROT_JSR(0xe1be,0x8022,0xda06);//da06
+		case 0xe1be/2: PROT_JSR(0xe1be,0x8022,0xda06); /* da06 */
 					  PROT_JSR(0xe1be,0x801b,0xb3f2); break;
-		case 0xe1ce/2: PROT_JSR(0xe1ce,0x8003,0x81aa);//81aa
+		case 0xe1ce/2: PROT_JSR(0xe1ce,0x8003,0x81aa); /* 81aa */
 					  PROT_JSR(0xe1ce,0x800c,0xb59e); break;
-		case 0xe1de/2: PROT_JSR(0xe1de,0x8034,0x8994);//8994 - OK
+		case 0xe1de/2: PROT_JSR(0xe1de,0x8034,0x8994); /* 8994 - OK */
 					  PROT_JSR(0xe1de,0x803d,0x9ac2); break;
-		case 0xe1ee/2: PROT_JSR(0xe1ee,0x8015,0x8d0c);//8d0c not 82f6
+		case 0xe1ee/2: PROT_JSR(0xe1ee,0x8015,0x8d0c); /* 8d0c not 82f6 */
 					  PROT_JSR(0xe1ee,0x802e,0xc366); break;
-		case 0xe1fe/2: PROT_JSR(0xe1fe,0x8026,0x8c36);//8c36
-					  PROT_JSR(0xe1fe,0x8016,0xd620); break;  //unused
+		case 0xe1fe/2: PROT_JSR(0xe1fe,0x8026,0x8c36); /* 8c36 */
+					  PROT_JSR(0xe1fe,0x8016,0xd620); break;  /* unused */
 		case 0xef00/2:
 			if(nmk16_mainram[0xef00/2] == 0x60fe)
 			{
-				nmk16_mainram[0xef00/2] = 0x0000; //this is the coin counter
+				nmk16_mainram[0xef00/2] = 0x0000; /* this is the coin counter */
 				nmk16_mainram[0xef02/2] = 0x0000;
 				nmk16_mainram[0xef04/2] = 0x4ef9;
 				nmk16_mainram[0xef06/2] = 0x0000;
@@ -579,7 +576,7 @@ static WRITE16_HANDLER( hachamf_mainram_w )
 	}
 }
 
-static int hachamf_mcu_type; // 0 - hachamf, 1 = tdragon
+static int hachamf_mcu_type; /* 0 - hachamf, 1 = tdragon */
 static void hachamf_mcu_run(void)
 {
 	UINT8 dsw_setting = hachamf_mcu_type;
@@ -590,7 +587,7 @@ static void hachamf_mcu_run(void)
 	static UINT8 coin_count[2],coin_count_frac[2];
 	static UINT8 i;
 
-	/*Accept the start button but needs some m68k processing first,otherwise you can't start a play with 1 credit inserted*/
+	/* Accept the start button but needs some m68k processing first,otherwise you can't start a play with 1 credit inserted */
 	if(start_helper & 1 && nmk16_mainram[0x9000/2] & 0x0200) /*start 1 */
 	{
 		nmk16_mainram[0xef00/2]--;
@@ -602,8 +599,8 @@ static void hachamf_mcu_run(void)
 		start_helper = start_helper & 1;
 	}
 
-	/*needed because of the uncompatibility of the dsw settings.*/
-	if(dsw_setting) // Thunder Dragon
+	/* needed because of the uncompatibility of the dsw settings. */
+	if(dsw_setting) /* Thunder Dragon */
 	{
 		dsw[0] = (input_port_3_word_r(0,0) & 0x7);
 		dsw[1] = (input_port_3_word_r(0,0) & 0x38) >> 3;
@@ -611,7 +608,7 @@ static void hachamf_mcu_run(void)
 		{
 			switch(dsw[i] & 7)
 			{
-				case 0: nmk16_mainram[0x9000/2]|=0x4000; break; //free play
+				case 0: nmk16_mainram[0x9000/2]|=0x4000; break; /* free play */
 				case 1: coin_count_frac[i] = 1; coin_count[i] = 4; break;
 				case 2: coin_count_frac[i] = 1; coin_count[i] = 3; break;
 				case 3: coin_count_frac[i] = 1; coin_count[i] = 2; break;
@@ -622,7 +619,7 @@ static void hachamf_mcu_run(void)
 			}
 		}
 	}
-	else // Hacha Mecha Fighter
+	else /* Hacha Mecha Fighter */
 	{
 		dsw[0] = (input_port_2_word_r(0,0) & 0x0700) >> 8;
 		dsw[1] = (input_port_2_word_r(0,0) & 0x3800) >> 11;
@@ -630,7 +627,7 @@ static void hachamf_mcu_run(void)
 		{
 			switch(dsw[i] & 7)
 			{
-				case 0: nmk16_mainram[0x9000/2]|=0x4000; break; //free play
+				case 0: nmk16_mainram[0x9000/2]|=0x4000; break; /* free play */
 				case 1: coin_count_frac[i] = 4; coin_count[i] = 1; break;
 				case 2: coin_count_frac[i] = 3; coin_count[i] = 1; break;
 				case 3: coin_count_frac[i] = 2; coin_count[i] = 1; break;
@@ -642,10 +639,10 @@ static void hachamf_mcu_run(void)
 		}
 	}
 
-	/*read the coin port*/
+	/* read the coin port */
 	coin_input = (~(input_port_0_word_r(0,0)));
 
-	if(coin_input & 0x01)//coin 1
+	if(coin_input & 0x01) /* coin 1 */
 	{
 		if((input_pressed & 0x01) == 0)
 		{
@@ -666,7 +663,7 @@ static void hachamf_mcu_run(void)
 	else
 		input_pressed = (input_pressed & 0xfe);
 
-	if(coin_input & 0x02)//coin 2
+	if(coin_input & 0x02) /* coin 2 */
 	{
 		if((input_pressed & 0x02) == 0)
 		{
@@ -687,7 +684,7 @@ static void hachamf_mcu_run(void)
 	else
 		input_pressed = (input_pressed & 0xfd);
 
-	if(coin_input & 0x04)//service 1
+	if(coin_input & 0x04) /* service 1 */
 	{
 		if((input_pressed & 0x04) == 0)
 			nmk16_mainram[0xef00/2]++;
@@ -696,12 +693,12 @@ static void hachamf_mcu_run(void)
 	else
 		input_pressed = (input_pressed & 0xfb);
 
-	/*The 0x9000 ram address is the status */
-	if(nmk16_mainram[0xef00/2] > 0 && nmk16_mainram[0x9000/2] & 0x8000) //enable start button
+	/* The 0x9000 ram address is the status */
+	if(nmk16_mainram[0xef00/2] > 0 && nmk16_mainram[0x9000/2] & 0x8000) /* enable start button */
 	{
-		if(coin_input & 0x08)//start 1
+		if(coin_input & 0x08) /* start 1 */
 		{
-			if((input_pressed & 0x08) == 0 && (!(nmk16_mainram[0x9000/2] & 0x0200))) //start 1
+			if((input_pressed & 0x08) == 0 && (!(nmk16_mainram[0x9000/2] & 0x0200))) /* start 1 */
 				start_helper = 1;
 
 			input_pressed = (input_pressed & 0xf7) | 8;
@@ -709,10 +706,10 @@ static void hachamf_mcu_run(void)
 		else
 			input_pressed = (input_pressed & 0xf7);
 
-		if(coin_input & 0x10)//start 2
+		if(coin_input & 0x10) /* start 2 */
 		{
-			/*Decrease two coins to let two players play with one start 2 button and two credits inserted at the insert coin screen.*/
-			if((input_pressed & 0x10) == 0 && (!(nmk16_mainram[0x9000/2] & 0x0100))) // start 2
+			/* Decrease two coins to let two players play with one start 2 button and two credits inserted at the insert coin screen. */
+			if((input_pressed & 0x10) == 0 && (!(nmk16_mainram[0x9000/2] & 0x0100))) /* start 2 */
 				start_helper = (nmk16_mainram[0x9000/2] == 0x8000) ? (3) : (2);
 
 			input_pressed = (input_pressed & 0xef) | 0x10;
@@ -786,7 +783,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( bioship_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
-//	AM_RANGE(0x080014, 0x080015) AM_WRITE(nmk_flipscreen_w)
+/* AM_RANGE(0x080014, 0x080015) AM_WRITE(nmk_flipscreen_w) */
 	AM_RANGE(0x08001e, 0x08001f) AM_WRITE(NMK004_w)
 	AM_RANGE(0x084000, 0x084001) AM_WRITE(bioship_bank_w)
 	AM_RANGE(0x088000, 0x0887ff) AM_WRITE(paletteram16_RRRRGGGGBBBBRGBx_word_w) AM_BASE(&paletteram16)
@@ -842,7 +839,7 @@ static WRITE16_HANDLER( tdragon_mainram_w )
 		case 0xef00/2:
 			if(nmk16_mainram[0xef00/2] == 0x60fe)
 			{
-				nmk16_mainram[0xef00/2] = 0x0000; //this is the coin counter
+				nmk16_mainram[0xef00/2] = 0x0000; /* this is the coin counter */
 				nmk16_mainram[0xef02/2] = 0x0000;
 				nmk16_mainram[0xef04/2] = 0x4ef9;
 				nmk16_mainram[0xef06/2] = 0x0000;
@@ -897,10 +894,10 @@ static ADDRESS_MAP_START( ssmissin_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0c0000, 0x0c0001) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x0c0004, 0x0c0005) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x0c0006, 0x0c0007) AM_READ(input_port_2_word_r)
-//	AM_RANGE(0x0c000e, 0x0c000f) AM_READ(??)
+/* AM_RANGE(0x0c000e, 0x0c000f) AM_READ(??) */
 	AM_RANGE(0x0cc000, 0x0cffff) AM_READ(nmk_bgvideoram_r)
 	AM_RANGE(0x0d0000, 0x0d07ff) AM_READ(nmk_txvideoram_r)
-	AM_RANGE(0x0d0800, 0x0d0fff) AM_READ(nmk_txvideoram_r) // mirrors for air attack
+	AM_RANGE(0x0d0800, 0x0d0fff) AM_READ(nmk_txvideoram_r) /* mirrors for air attack */
 	AM_RANGE(0x0d1000, 0x0d17ff) AM_READ(nmk_txvideoram_r)
 	AM_RANGE(0x0d1800, 0x0d1fff) AM_READ(nmk_txvideoram_r)
 ADDRESS_MAP_END
@@ -987,7 +984,7 @@ static ADDRESS_MAP_START( macross_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x08c000, 0x08c007) AM_WRITE(nmk_scroll_w)
 	AM_RANGE(0x090000, 0x093fff) AM_WRITE(nmk_bgvideoram_w) AM_BASE(&nmk_bgvideoram)
 	AM_RANGE(0x09c000, 0x09c7ff) AM_WRITE(nmk_txvideoram_w) AM_BASE(&nmk_txvideoram)
-	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(nmk16_mainram_strange_w) AM_BASE(&nmk16_mainram)//AM_WRITE(MWA16_RAM) AM_BASE(&ram)	/* Work RAM again */
+	AM_RANGE(0x0f0000, 0x0fffff) AM_WRITE(nmk16_mainram_strange_w) AM_BASE(&nmk16_mainram) /* Work RAM again */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( gunnail_readmem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -1013,7 +1010,7 @@ static ADDRESS_MAP_START( gunnail_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x088000, 0x0887ff) AM_WRITE(paletteram16_RRRRGGGGBBBBRGBx_word_w) AM_BASE(&paletteram16)
     AM_RANGE(0x08c000, 0x08c1ff) AM_RAM AM_WRITE(gunnail_scrollx_w) AM_BASE(&gunnail_scrollram)
 	AM_RANGE(0x08c200, 0x08c201) AM_WRITE(gunnail_scrolly_w)
-    AM_RANGE(0x08c202, 0x08c7ff) AM_RAM // extra scroll registers (used after a boss is killed and in level 5)
+    AM_RANGE(0x08c202, 0x08c7ff) AM_RAM /* extra scroll registers (used after a boss is killed and in level 5) */
 	AM_RANGE(0x090000, 0x093fff) AM_WRITE(nmk_bgvideoram_w) AM_BASE(&nmk_bgvideoram)
 	AM_RANGE(0x09c000, 0x09cfff) AM_WRITE(nmk_txvideoram_w) AM_BASE(&nmk_txvideoram)
 	AM_RANGE(0x09d000, 0x09dfff) AM_WRITE(nmk_txvideoram_w)	/* mirror */
@@ -1099,9 +1096,9 @@ static ADDRESS_MAP_START( raphero_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE( 0xc800, 0xc800 ) AM_READWRITE( OKIM6295_status_0_r, OKIM6295_data_0_w )
 	AM_RANGE( 0xc808, 0xc808 ) AM_READWRITE( OKIM6295_status_1_r, OKIM6295_data_1_w )
 	AM_RANGE( 0xc810, 0xc817 ) AM_WRITE( NMK112_okibank_w )
-//  AM_RANGE( 0xc810, 0xc817 ) AM_WRITE( okibank_w )
+/* AM_RANGE( 0xc810, 0xc817 ) AM_WRITE( okibank_w ) */
 	AM_RANGE( 0xd000, 0xd000 ) AM_WRITE( raphero_sound_rombank_w )
-	AM_RANGE( 0xd800, 0xd800 ) AM_READWRITE( soundlatch_r, soundlatch2_w )	// main cpu
+	AM_RANGE( 0xd800, 0xd800 ) AM_READWRITE( soundlatch_r, soundlatch2_w )	/* main cpu */
 	AM_RANGE( 0xe000, 0xffff ) AM_RAM
 ADDRESS_MAP_END
 
@@ -1328,20 +1325,20 @@ INPUT_PORTS_END
 INPUT_PORTS_START( manybloc )
 	PORT_START	/* IN0 - 0x080000 */
 	PORT_BIT( 0x7fff, IP_ACTIVE_HIGH, IPT_UNUSED )
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW,  IPT_UNKNOWN )		// VBLANK ? Check code at 0x005640
+	PORT_BIT( 0x8000, IP_ACTIVE_LOW,  IPT_UNKNOWN )		/* VBLANK ? Check code at 0x005640 */
 
 	PORT_START	/* IN1 - 0x080002 */
 	PORT_BIT( 0x0001, IP_ACTIVE_HIGH, IPT_START1 )
-	PORT_BIT( 0x0002, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	// select fruits
-	PORT_BIT( 0x0004, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	// help
+	PORT_BIT( 0x0002, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	/* select fruits */
+	PORT_BIT( 0x0004, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	/* help */
 	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY
 	PORT_BIT( 0x0010, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY
 	PORT_BIT( 0x0020, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY
 	PORT_BIT( 0x0040, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_8WAY
 	PORT_BIT( 0x0080, IP_ACTIVE_HIGH, IPT_COIN1 )
 	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_START2 )
-	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)	// select fruits
-	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)	// help
+	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)	/* select fruits */
+	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)	/* help */
 	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_COCKTAIL
@@ -1358,18 +1355,18 @@ INPUT_PORTS_START( manybloc )
 	PORT_DIPNAME( 0x0004, 0x0000, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0008, 0x0008, DEF_STR( Cabinet ) )		// "Play Type"
-	PORT_DIPSETTING(      0x0008, DEF_STR( Upright ) )		//   "Uplight" !
-	PORT_DIPSETTING(      0x0000, DEF_STR( Cocktail ) )		//   "Table"
-	PORT_SERVICE( 0x0010, IP_ACTIVE_HIGH )				// "Test Mode"
+	PORT_DIPNAME( 0x0008, 0x0008, DEF_STR( Cabinet ) )		/* "Play Type" */
+	PORT_DIPSETTING(      0x0008, DEF_STR( Upright ) )		/* "Uplight" ! */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Cocktail ) )		/* "Table" */
+	PORT_SERVICE( 0x0010, IP_ACTIVE_HIGH )				/* "Test Mode" */
 	PORT_DIPNAME( 0x0060, 0x0000, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(      0x0060, DEF_STR( Easy ) )				//   "Level 1
-	PORT_DIPSETTING(      0x0000, DEF_STR( Normal ) )				//   "Level 2
-	PORT_DIPSETTING(      0x0020, DEF_STR( Hard ) )				//   "Level 3
-	PORT_DIPSETTING(      0x0040, DEF_STR( Hardest ) )				//   "Level 4
-	PORT_DIPNAME( 0x0080, 0x0000, DEF_STR( Flip_Screen ) )	// "Display"
-	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )			//   DEF_STR( Normal )
-	PORT_DIPSETTING(      0x0080, DEF_STR( On ) )			//   "Inverse"
+	PORT_DIPSETTING(      0x0060, DEF_STR( Easy ) )				/* "Level 1 */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Normal ) )				/* "Level 2 */
+	PORT_DIPSETTING(      0x0020, DEF_STR( Hard ) )				/* "Level 3 */
+	PORT_DIPSETTING(      0x0040, DEF_STR( Hardest ) )				/* "Level 4 */
+	PORT_DIPNAME( 0x0080, 0x0000, DEF_STR( Flip_Screen ) )	/* "Display" */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )			/* DEF_STR( Normal ) */
+	PORT_DIPSETTING(      0x0080, DEF_STR( On ) )			/* "Inverse" */
 	PORT_DIPNAME( 0x0700, 0x0000, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0700, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(      0x0600, DEF_STR( 4C_1C ) )
@@ -1407,14 +1404,14 @@ INPUT_PORTS_START( tharrier )
 
 	PORT_START
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_START1)
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_START2) //title
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_START2) /* title */
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_START2  ) //in game
+	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_START2  ) /* in game */
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1480,14 +1477,14 @@ INPUT_PORTS_START( tharrier )
 	PORT_BIT( 0x0040, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP  ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0080, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)
 
-	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_UNKNOWN )//coin ?
+	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* coin ? */
 	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x1000, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x4000, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP  ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN ) //coin ?
+	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* coin ? */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( mustang )
@@ -1497,7 +1494,7 @@ INPUT_PORTS_START( mustang )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )	// TEST in service mode
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* TEST in service mode */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -1580,7 +1577,7 @@ INPUT_PORTS_START( hachamf )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) //bryan:  test mode in some games?
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* bryan:  test mode in some games? */
 
 	PORT_START      /* IN1 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
@@ -1660,7 +1657,7 @@ INPUT_PORTS_START( hachamfb )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) //bryan:  test mode in some games?
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* bryan:  test mode in some games? */
 
 	PORT_START
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
@@ -1740,7 +1737,7 @@ INPUT_PORTS_START( strahl )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) //bryan:  test mode in some games?
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* bryan:  test mode in some games? */
 
 	PORT_START      /* IN1 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
@@ -1894,7 +1891,7 @@ INPUT_PORTS_START( bioship )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) //bryan:  test mode in some games?
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* bryan:  test mode in some games? */
 
 	PORT_START      /* IN1 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
@@ -1970,7 +1967,7 @@ INPUT_PORTS_START( tdragon )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )	// TEST in service mode
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* TEST in service mode */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -2098,7 +2095,7 @@ INPUT_PORTS_START( tdragonb )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )	// TEST in service mode
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* TEST in service mode */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -2175,7 +2172,7 @@ INPUT_PORTS_START( ssmissin )
 	PORT_START		/* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )		// "Servise" in "test mode"
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )		/* "Servise" in "test mode" */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -2187,16 +2184,16 @@ INPUT_PORTS_START( ssmissin )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)		// "Fire"
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)		// "Bomb"
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)		/* "Fire" */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)		/* "Bomb" */
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)		// "Fire"
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)		// "Bomb"
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)		/* "Fire" */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)		/* "Bomb" */
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -2253,7 +2250,7 @@ INPUT_PORTS_START( airattck )
 	PORT_START		/* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )		// "Servise" in "test mode"
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )		/* "Servise" in "test mode" */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -2265,16 +2262,16 @@ INPUT_PORTS_START( airattck )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)		// "Fire"
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)		// "Bomb"
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)		/* "Fire" */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)		/* "Bomb" */
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)		// "Fire"
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)		// "Bomb"
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)		/* "Fire" */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)		/* "Bomb" */
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -3080,7 +3077,7 @@ static MACHINE_DRIVER_START( manybloc )
 	MDRV_PALETTE_LENGTH(512)
 
 	MDRV_VIDEO_START(macross)
-//  MDRV_VIDEO_EOF(nmk)
+/* MDRV_VIDEO_EOF(nmk) */
 	MDRV_VIDEO_UPDATE(manybloc)
 
 	/* sound hardware */
@@ -3413,11 +3410,11 @@ MACHINE_DRIVER_END
 static INTERRUPT_GEN( hachamf_interrupt )
 {
 	if (cpu_getiloops() == 0) {
-		hachamf_mcu_run(); // run mcu sim
+		hachamf_mcu_run(); /* run mcu sim */
 
 		cpunum_set_input_line(0, 4, HOLD_LINE);
 	} else {
-		cpunum_set_input_line(0, 2, HOLD_LINE); // tdragon
+		cpunum_set_input_line(0, 2, HOLD_LINE); /* tdragon */
 	}
 }
 
@@ -3468,7 +3465,7 @@ static MACHINE_DRIVER_START( hachamfb )
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68000, 10000000) /* 10 MHz ? */
 	MDRV_CPU_PROGRAM_MAP(hachamfb_readmem,hachamfb_writemem)
-	MDRV_CPU_VBLANK_INT(nmk_interrupt,2)// No mcu
+	MDRV_CPU_VBLANK_INT(nmk_interrupt,2) /* No mcu */
 	MDRV_CPU_PERIODIC_INT(irq1_line_hold,TIME_IN_HZ(112))/* ???????? */
 
 	MDRV_FRAMES_PER_SECOND(56)
@@ -3733,7 +3730,7 @@ static MACHINE_DRIVER_START( raphero )
         /* audio CPU */ /* 8 MHz */
 	MDRV_CPU_PROGRAM_MAP(raphero_sound_map,0)
 
-	MDRV_FRAMES_PER_SECOND(56) // measured
+	MDRV_FRAMES_PER_SECOND(56) /* measured */
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
 	MDRV_MACHINE_RESET(nmk16)
 
@@ -4552,66 +4549,56 @@ ROM_START( bigbang )
 ROM_END
 
 /*
-
-Rapid Hero
-NMK, 1994
-
-The main board has no ROMs at all except 3 PROMs. There is a plug-in daughter
-board that holds all the ROMs. It has the capacity for 3 socketed EPROMS and 7x
-16M MASK ROMs total.
-
-
-PCB Layout (Main board)
------------------------
-
-AWA94099
------------------------------------------------------------------------
-|    YM2203  TMP90C841 6264 DSW2(8) 62256 62256 6116 62256 62256 6116 |
-|   6295 NMK112      12MHz     DSW1(8)                                |
-|  YM3014B 6295      16MHz NMK005   62256 62256 6116 62256 62256 6116 |
-|J       -----------------                                            |
-|A       |               |                                            |
-|M       -----------------                                            |
-|M                   PROM3                           NMK009  NMK009   |
-|A   NMK111   6116                    6116  NMK008                    |
-|       |-|   6116                    6116                            |
-|6116   | | NMK902   -----------------                                |
-|6116   | |          |               |                                |
-|PROM1  | |          -----------------                                |
-|       | |                                                           |
-|NMK111 | | NMK903                                                    |
-|       | | NMK903       PROM2                                        |
-|NMK111 | |                                                           |
-|       |-|                   6116                  TMP68HC000P-16    |
-| 62256     NMK901            6116                             14MHz  |
-| 62256                                                               |
------------------------------------------------------------------------
-
-Notes:
-      68k clock: 14.00MHz
-          VSync: 56Hz
-          HSync: 15.35kHz
-   90c841 clock: 8.000MHz
-
-
-PCB Layout (Daughter board)
----------------------------
-
-AWA94099-ROME
---------------------------
-| 2      6   7   5    3  |
-|                        |
-| 1                      |
-|                        |
-|                        |
-|                        |
-| 4           8   9   10 |
-|                        |
-|                        |
-|                        |
---------------------------
-
-*/
+ * Rapid Hero
+ * NMK, 1994
+ *
+ * The main board has no ROMs at all except 3 PROMs. There is a plug-in daughter
+ * board that holds all the ROMs. It has the capacity for 3 socketed EPROMS and 7x
+ * 16M MASK ROMs total.
+ *
+ * PCB Layout (Main board)
+ *
+ * AWA94099
+ * |    YM2203  TMP90C841 6264 DSW2(8) 62256 62256 6116 62256 62256 6116 |
+ * |   6295 NMK112      12MHz     DSW1(8)                                |
+ * |  YM3014B 6295      16MHz NMK005   62256 62256 6116 62256 62256 6116 |
+ * |J       -----------------                                            |
+ * |A       |               |                                            |
+ * |M       -----------------                                            |
+ * |M                   PROM3                           NMK009  NMK009   |
+ * |A   NMK111   6116                    6116  NMK008                    |
+ * |       |-|   6116                    6116                            |
+ * |6116   | | NMK902   -----------------                                |
+ * |6116   | |          |               |                                |
+ * |PROM1  | |          -----------------                                |
+ * |       | |                                                           |
+ * |NMK111 | | NMK903                                                    |
+ * |       | | NMK903       PROM2                                        |
+ * |NMK111 | |                                                           |
+ * |       |-|                   6116                  TMP68HC000P-16    |
+ * | 62256     NMK901            6116                             14MHz  |
+ * | 62256                                                               |
+ *
+ * Notes:
+ *       68k clock: 14.00MHz
+ *           VSync: 56Hz
+ *           HSync: 15.35kHz
+ *    90c841 clock: 8.000MHz
+ *
+ * PCB Layout (Daughter board)
+ *
+ * AWA94099-ROME
+ * | 2      6   7   5    3  |
+ * |                        |
+ * | 1                      |
+ * |                        |
+ * |                        |
+ * |                        |
+ * | 4           8   9   10 |
+ * |                        |
+ * |                        |
+ * |                        |
+ */
 
 ROM_START( arcadian )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 code */
@@ -4892,8 +4879,10 @@ static void decode_gfx(void)
 
 static void decode_tdragonb(void)
 {
-	/* Descrambling Info Again Taken from Raine, Huge Thanks to Antiriad and the Raine Team for
-       going Open Source, best of luck in future development. */
+	/*
+	 * Descrambling Info Again Taken from Raine, Huge Thanks to Antiriad and the Raine Team for
+	 * going Open Source, best of luck in future development.
+	 */
 
 	unsigned char *rom;
 	int A;
@@ -4972,9 +4961,8 @@ static DRIVER_INIT( hachamf )
 {
 	UINT16 *rom = (UINT16 *)memory_region(REGION_CPU1);
 
-	//rom[0x0006/2] = 0x7dc2;   /* replace reset vector with the "real" one */
 
-	// kludge the sound communication to let commands go through.
+	/* kludge the sound communication to let commands go through. */
 	rom[0x048a/2] = 0x4e71;
 	rom[0x04aa/2] = 0x4e71;
 
@@ -4998,8 +4986,10 @@ static DRIVER_INIT( tdragonb )
 
 	decode_tdragonb();
 
-	/* The Following Patch is taken from Raine, Otherwise the game has no Sprites in Attract Mode or After Level 1
-       which is rather odd considering its a bootleg.. */
+	/*
+	 * The Following Patch is taken from Raine, Otherwise the game has no Sprites in Attract Mode or After Level 1
+	 * which is rather odd considering its a bootleg..
+	 */
 	ROM[0x00308/2] = 0x4e71; /* Sprite Problem */
 }
 
@@ -5446,21 +5436,21 @@ GAME( 1992, strahl,   0,       strahl,   strahl,   0,        ROT0,   "UPL",				 
 GAME( 1992, strahla,  strahl,  strahl,   strahl,   0,        ROT0,   "UPL",			            "Koutetsu Yousai Strahl (Japan set 2)", GAME_IMPERFECT_SOUND )
 GAME( 1991, tdragon,  0,       tdragon,  tdragon,  tdragon,  ROT270, "NMK (Tecmo license)",		    "Thunder Dragon (unprotected)", GAME_IMPERFECT_SOUND )
 GAME( 1991, hachamf,  0,       hachamf,  hachamf,  hachamf,  ROT0,   "NMK",		                    "Hacha Mecha Fighter", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1991, hachamfb, hachamf, hachamfb, hachamfb, hachamfb, ROT0,   "bootleg",                             "Hacha Mecha Fighter (unprotected)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) // appears to be a Thunder Dragon conversion, could be bootleg?
+GAME( 1991, hachamfb, hachamf, hachamfb, hachamfb, hachamfb, ROT0,   "bootleg",                             "Hacha Mecha Fighter (unprotected)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* appears to be a Thunder Dragon conversion, could be bootleg? */
 GAME( 1992, macross,  0,       macross,  macross,  nmk,      ROT270, "Banpresto",			    "Super Spacefortress Macross / Chou-Jikuu Yousai Macross", GAME_IMPERFECT_SOUND )
 GAME( 1993, gunnail,  0,       gunnail,  gunnail,  nmk,      ROT270, "NMK / Tecmo",			    "GunNail", GAME_IMPERFECT_SOUND )
 GAME( 1993, macross2, 0,       macross2, macross2, 0,        ROT0,   "Banpresto",			    "Super Spacefortress Macross II / Chou-Jikuu Yousai Macross II", GAME_NO_COCKTAIL )
 GAME( 1993, tdragon2, 0,       tdragon2, tdragon2, 0,        ROT270, "NMK",				    "Thunder Dragon 2", GAME_NO_COCKTAIL )
 GAME( 1993, bigbang,  tdragon2,tdragon2, tdragon2, 0,        ROT270, "NMK",				    "Big Bang", GAME_NO_COCKTAIL )
 GAME( 1994, arcadian, 0,        raphero,  tdragon2, 0,        ROT270, "NMK",                  "Arcadia (NMK)", 0 )
-GAME( 1994, raphero,  arcadian, raphero,  tdragon2, 0,        ROT270, "Media Trading Corp",                  "Rapid Hero (Japan)", 0 ) // 23rd July 1993 in test mode, (c)1994 on title screen
+GAME( 1994, raphero,  arcadian, raphero,  tdragon2, 0,        ROT270, "Media Trading Corp",                  "Rapid Hero (Japan)", 0 ) /* 23rd July 1993 in test mode, (c)1994 on title screen */
 GAME( 1992, sabotenb, 0,       bjtwin,   sabotenb, nmk,      ROT0,   "NMK / Tecmo",			    "Saboten Bombers (set 1)", GAME_NO_COCKTAIL )
 GAME( 1992, sabotnba, sabotenb,bjtwin,   sabotenb, nmk,      ROT0,   "NMK / Tecmo",			    "Saboten Bombers (set 2)", GAME_NO_COCKTAIL )
 GAME( 1993, bjtwin,   0,       bjtwin,   bjtwin,   bjtwin,   ROT270, "NMK",				    "Bombjack Twin", GAME_NO_COCKTAIL )
 GAME( 1995, nouryoku, 0,       bjtwin,   nouryoku, nmk,      ROT0,   "Tecmo",				    "Nouryoku Koujou Iinkai", GAME_NO_COCKTAIL )
 GAME( 1991, manybloc, 0,       manybloc, manybloc, 0,        ROT270, "Bee-Oh",                              "Many Block", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND )
 GAME( 1997, tomagic, 0, tomagic, tomagic, tomagic, ROT0, "Hobbitron T.K.Trading Co. Ltd.", "Tom Tom Magic", 0 )
-GAME( 1990, mustangb, mustang, mustang,  mustang,  0,        ROT0,   "bootleg",				    "US AAF Mustang (bootleg)", GAME_UNEMULATED_PROTECTION ) // Playable but there are Still Protection Problems
+GAME( 1990, mustangb, mustang, mustang,  mustang,  0,        ROT0,   "bootleg",				    "US AAF Mustang (bootleg)", GAME_UNEMULATED_PROTECTION ) /* Playable but there are Still Protection Problems */
 GAME( 1991, tdragonb, tdragon, tdragonb, tdragonb, tdragonb, ROT270, "NMK / Tecmo",			    "Thunder Dragon (Bootleg)", 0 )
 GAME( 1992, ssmissin, 0,       ssmissin, ssmissin, ssmissin, ROT270, "Comad",				    "S.S. Mission", GAME_NO_COCKTAIL )
 GAME( 1996, airattck, 0,       ssmissin, airattck, ssmissin, ROT270, "Comad",				    "Air Attack", GAME_NO_COCKTAIL )

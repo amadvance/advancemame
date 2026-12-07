@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Mogura Desse */
+/*
+ * Mogura Desse
+ */
 
 #include "driver.h"
 #include "sound/dac.h"
@@ -108,7 +110,7 @@ static WRITE8_HANDLER(dac_w)
 
 static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(MWA8_NOP) // ??
+	AM_RANGE(0x00, 0x00) AM_WRITE(MWA8_NOP) /* ?? */
 	AM_RANGE(0x14, 0x14) AM_WRITE(dac_w)	/* 4 bit DAC x 2. MSB = left, LSB = right */
 ADDRESS_MAP_END
 
@@ -125,9 +127,9 @@ WRITE8_HANDLER ( mogura_gfxram_w )
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
-	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM) // main ram
-	AM_RANGE(0xe000, 0xefff) AM_READ(MRA8_RAM) // ram based characters
-	AM_RANGE(0xf000, 0xffff) AM_READ(MRA8_RAM) // tilemap
+	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM) /* main ram */
+	AM_RANGE(0xe000, 0xefff) AM_READ(MRA8_RAM) /* ram based characters */
+	AM_RANGE(0xf000, 0xffff) AM_READ(MRA8_RAM) /* tilemap */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -220,7 +222,7 @@ static MACHINE_DRIVER_START( mogura )
 	MDRV_CPU_IO_MAP(readport,writeport)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
-	MDRV_FRAMES_PER_SECOND(60) // ?
+	MDRV_FRAMES_PER_SECOND(60) /* ? */
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)

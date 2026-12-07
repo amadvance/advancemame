@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	artworkx.h
-
-	MESS specific artwork code
-
-*********************************************************************/
+/*
+ * MESS specific artwork code
+ */
 
 #ifndef ARTWORKX_H
 #define ARTWORKX_H
@@ -19,12 +15,6 @@
 
 
 
-/***************************************************************************
-
-	Constants
-
-***************************************************************************/
-
 #define ARTWORK_CUSTTYPE_JOYSTICK	0
 #define ARTWORK_CUSTTYPE_KEYBOARD	1
 #define ARTWORK_CUSTTYPE_MISC		2
@@ -32,21 +22,9 @@
 
 
 
-/***************************************************************************
-
-	Globals
-
-***************************************************************************/
-
 extern artwork_callbacks mess_artwork_callbacks;
 
 
-
-/***************************************************************************
-
-	Type definitions
-
-***************************************************************************/
 
 struct inputform_customization
 {
@@ -56,12 +34,6 @@ struct inputform_customization
 };
 
 
-
-/***************************************************************************
-
-	Prototypes
-
-***************************************************************************/
 
 void artwork_use_device_art(mess_image *img, const char *defaultartfile);
 

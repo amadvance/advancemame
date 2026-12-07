@@ -1,17 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-//
-// /home/ms/source/sidplay/libsidplay/emu/RCS/enve_dl.h,v
-//
+/*
+ * /home/ms/source/sidplay/libsidplay/emu/RCS/enve_dl.h,v
+ */
 
 #ifndef ENVE_DL_H
 #define ENVE_DL_H
 
 
-//
-// Hardware:
-// C64 C PAL, MOS 6581R4 1686 S
-//
+/*
+ * Hardware:
+ * C64 C PAL, MOS 6581R4 1686 S
+ */
 
 static UINT8 releaseTab[] =
 {

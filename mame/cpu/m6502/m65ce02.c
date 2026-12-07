@@ -1,16 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * Portable 65ce02 emulator V1.0beta3
  *
- *   m65ce02.c
- *   Portable 65ce02 emulator V1.0beta3
- *
- *   Copyright (c) 2000 Peter Trauner, all rights reserved
- *   documentation preliminary databook
- *   documentation by michael steil mist@c64.org
- *   available at ftp://ftp.funet.fi/pub/cbm/c65
- *
- *****************************************************************************/
+ * Copyright (c) 2000 Peter Trauner, all rights reserved
+ * documentation preliminary databook
+ * documentation by michael steil mist@c64.org
+ * available at ftp://ftp.funet.fi/pub/cbm/c65
+ */
 /* 4. February 2000 PeT fixed relative word operand */
 /* 4. February 2000 PeT jsr (absolut) jsr (absolut,x) inw dew */
 /* 17.February 2000 PeT phw */
@@ -18,14 +15,12 @@
 /* 7. May 2000 PeT splittet into m65ce02 and m4510 */
 
 /*
-
-* neg is now simple 2er komplement negation with set of N and Z
-
-* phw push low order byte, push high order byte!
-
-* tys txs not interruptable, not implemented
-
-*/
+ * neg is now simple 2er komplement negation with set of N and Z
+ *
+ * phw push low order byte, push high order byte!
+ *
+ * tys txs not interruptable, not implemented
+ */
 
 #include "debugger.h"
 #include "m65ce02.h"
@@ -85,10 +80,6 @@ typedef struct {
 int m65ce02_ICount = 0;
 
 static m65ce02_Regs m65ce02;
-
-/***************************************************************
- * include the opcode macros, functions and tables
- ***************************************************************/
 
 #include "t65ce02.c"
 
@@ -316,9 +307,9 @@ void m65ce02_state_load(void *file)
 	state_load_UINT8(file,"m65ce02",cpu,"IRQ_STATE",&m65ce02.irq_state,1);
 }
 
-/****************************************************************************
+/**
  * Return a formatted string for a register
- ****************************************************************************/
+ */
 const char *m65ce02_info(void *context, int regnum)
 {
 	static char buffer[16][47+1];

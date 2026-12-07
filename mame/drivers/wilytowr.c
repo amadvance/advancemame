@@ -1,35 +1,32 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
-
-Wily Tower              (c) 1984 Irem
-Fighting Basketball     (c) 1984 Paradise Co. Ltd.
-
-driver by Nicola Salmoria
-
-
-Notes:
-- Unless there is some special logic related to NMI enable, the game doesn't
-  rely on vblank for timing. It all seems to be controlled by the CPU clock.
-  The NMI handler just handles the "Stop Mode" dip switch.
-
-TS 2008.06.14:
-- Addedd sound emulation - atomboy and fghtbskt req different interrupt (T1)
-  timing than wilytowr, otherwise music/fx tempo is too fast.
-  Music tempo and pitch verified on real pcb.
-- Extra space in atomboy 2764 eproms is filled with garbage z80 code
-  (taken from one of code roms, but from different offset)
-- Fghtbskt has one AY, but every frame writes 0 to 2nd AY regs - probably
-  leftover from Wily Tower sound driver/code
-- I'm not sure about sound_status write - maybe it's something else or
-  different data (p1?) is used as status
-
-TODO:
-- Sprite positioning is wacky. The electric 'bands' that go along the pipes
-  are drawn 2 pixels off in x/y directions. If you fix that, then the player
-  sprite doesn't slide in the middle of the pipes when climbing...
-
-***************************************************************************/
+/*
+ * Wily Tower              (c) 1984 Irem
+ * Fighting Basketball     (c) 1984 Paradise Co. Ltd.
+ *
+ * driver by Nicola Salmoria
+ *
+ * Notes:
+ * - Unless there is some special logic related to NMI enable, the game doesn't
+ *   rely on vblank for timing. It all seems to be controlled by the CPU clock.
+ *   The NMI handler just handles the "Stop Mode" dip switch.
+ *
+ * TS 2008.06.14:
+ * - Addedd sound emulation - atomboy and fghtbskt req different interrupt (T1)
+ *   timing than wilytowr, otherwise music/fx tempo is too fast.
+ *   Music tempo and pitch verified on real pcb.
+ * - Extra space in atomboy 2764 eproms is filled with garbage z80 code
+ *   (taken from one of code roms, but from different offset)
+ * - Fghtbskt has one AY, but every frame writes 0 to 2nd AY regs - probably
+ *   leftover from Wily Tower sound driver/code
+ * - I'm not sure about sound_status write - maybe it's something else or
+ *   different data (p1?) is used as status
+ *
+ * TODO:
+ * - Sprite positioning is wacky. The electric 'bands' that go along the pipes
+ *   are drawn 2 pixels off in x/y directions. If you fix that, then the player
+ *   sprite doesn't slide in the middle of the pipes when climbing...
+ */
 
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
@@ -223,7 +220,7 @@ static void wilytowr_draw_sprites( mame_bitmap *bitmap )
 			&Machine->visible_area,
 			TRANSPARENCY_PEN, 0);
 			
-	    /* sprite wrapping - verified on real hardware*/
+	    /* sprite wrapping - verified on real hardware */
 		if(sx>0xf0)
 		{
 		    drawgfx(bitmap, Machine->gfx[2],
@@ -582,7 +579,9 @@ static struct Samplesinterface custom_interface =
 	fghtbskt_sh_start
 };
 
-/* we'll use standard interrupt handling seems fine with it */
+/**
+ * we'll use standard interrupt handling seems fine with it
+ */
 static INTERRUPT_GEN( snd_irq )
 {
 	sound_irq = 1;
@@ -701,12 +700,6 @@ static MACHINE_DRIVER_START( fghtbskt )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( wilytowr )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

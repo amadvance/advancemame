@@ -1,84 +1,72 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
-
-                     -= 68020 + Imagetek 15000 Games =-
-
-            driver by   David Haywood ( hazemamewip (at) hotmail.com )
-            partly based on metro.c driver by Luca Elia
-
-
-Main  CPU    :  MC68020
-
-Video Chips   : Imagetek 15000 |
-Sound Chips   : Imagetek 15000 |\- both sound and gfx
-Other Features: Memory Blitter (part of Imagetek 15000)
-
----------------------------------------------------------------------------
-Year + Game                     PCB         Video Chip  Issues / Notes
----------------------------------------------------------------------------
-97  Rabbit                      VG5330-B    15000
-97? Tokimeki Mahjong Paradise   VG5550-B    15000
----------------------------------------------------------------------------
-Not dumped yet:
-unknown
-
-To Do:
-
-- raster effects (rabbit only?, see left side of one of the levels in rabbit)
-- clean up zoom code and make zoom effect more accurate
-
-- tilemap.c can't handle tiles with different transpens so we have to invert
-  the tilegfx, this means we also have to invert the palette write addresses,
-  low bits of the palette number for 4bpp tiles, the blitter data as it
-  is read from the gfx roms, and the data read by the rom test.
-
-
-*/
+/*
+ *                      -= 68020 + Imagetek 15000 Games =-
+ *
+ *             driver by   David Haywood ( hazemamewip (at) hotmail.com )
+ *             partly based on metro.c driver by Luca Elia
+ *
+ * Main  CPU    :  MC68020
+ *
+ * Video Chips   : Imagetek 15000 |
+ * Sound Chips   : Imagetek 15000 |\- both sound and gfx
+ * Other Features: Memory Blitter (part of Imagetek 15000)
+ *
+ * Year + Game                     PCB         Video Chip  Issues / Notes
+ * 97  Rabbit                      VG5330-B    15000
+ * 97? Tokimeki Mahjong Paradise   VG5550-B    15000
+ * Not dumped yet:
+ * unknown
+ *
+ * To Do:
+ *
+ * - raster effects (rabbit only?, see left side of one of the levels in rabbit)
+ * - clean up zoom code and make zoom effect more accurate
+ *
+ * - tilemap.c can't handle tiles with different transpens so we have to invert
+ *   the tilegfx, this means we also have to invert the palette write addresses,
+ *   low bits of the palette number for 4bpp tiles, the blitter data as it
+ *   is read from the gfx roms, and the data read by the rom test.
+ */
 
 /*
-
-Rabbit PCB Layout
------------------
-
-VG5330-B
-|---------------------------------|
-|    62256  62256        61    60 |
-|    62256  62256        51    50 |
-|    62256  62256                 |
-|    62256  62256        43    42 |
-|                        41    40 |
-|                                 |
-|J     IMAGETEK          33    32 |
-|A      15000            23    22 |
-|M            40MHz               |
-|M                       13    12 |
-|A             68EC020   03    02 |
-|     ALTERA                      |
-|     EPM7032 24MHz      31    30 |
-|     93C46              21    20 |
-|                                 |
-| JPR2  JPR0  62256      11    10 |
-| JPR3  JPR1  62256      01    00 |
-|---------------------------------|
-
-Notes:
-      68020 clock: 24.000MHz
-      VSync: 60Hz
-
-
-Tokimeki Mahjong Paradise - Dear My Love Board Notes
-----------------------------------------------------
-
-Board:  VG5550-B
-
-CPU:    MC68EC020FG25
-OSC:    40.00000MHz
-    24.00000MHz
-
-Custom: Imagetek 15000 (2ch video & 2ch sound)
-
-*/
+ * Rabbit PCB Layout
+ *
+ * VG5330-B
+ * |---------------------------------|
+ * |    62256  62256        61    60 |
+ * |    62256  62256        51    50 |
+ * |    62256  62256                 |
+ * |    62256  62256        43    42 |
+ * |                        41    40 |
+ * |                                 |
+ * |J     IMAGETEK          33    32 |
+ * |A      15000            23    22 |
+ * |M            40MHz               |
+ * |M                       13    12 |
+ * |A             68EC020   03    02 |
+ * |     ALTERA                      |
+ * |     EPM7032 24MHz      31    30 |
+ * |     93C46              21    20 |
+ * |                                 |
+ * | JPR2  JPR0  62256      11    10 |
+ * | JPR3  JPR1  62256      01    00 |
+ * |---------------------------------|
+ *
+ * Notes:
+ *       68020 clock: 24.000MHz
+ *       VSync: 60Hz
+ *
+ * Tokimeki Mahjong Paradise - Dear My Love Board Notes
+ *
+ * Board:  VG5550-B
+ *
+ * CPU:    MC68EC020FG25
+ * OSC:    40.00000MHz
+ *     24.00000MHz
+ *
+ * Custom: Imagetek 15000 (2ch video & 2ch sound)
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -104,7 +92,9 @@ UINT32 *rabbit_tilemap_ram[4];
 UINT32 *rabbit_spriteram;
 static tilemap *rabbit_tilemap[4];
 
-/* call with tilesize = 0 for 8x8 or 1 for 16x16 */
+/**
+ * Call with tilesize = 0 for 8x8 or 1 for 16x16
+ */
 INLINE void get_rabbit_tilemap_info(int whichtilemap, int tilesize, int tile_index)
 {
 	int tileno,colour,flipxy, depth;
@@ -142,7 +132,7 @@ INLINE void get_rabbit_tilemap_info(int whichtilemap, int tilesize, int tile_ind
 	{
 		tileno >>=(0+tilesize*2);
 		colour+=0x200;
-		colour ^=0xf; // ^0xf because we've inverted palette writes (see notes in driver init)
+		colour ^=0xf; /* ^0xf because we've inverted palette writes (see notes in driver init) */
 		SET_TILE_INFO(4+tilesize,tileno,colour,TILE_FLIPXY(flipxy));
 	}
 }
@@ -162,8 +152,10 @@ static void get_rabbit_tilemap2_tile_info(int tile_index)
 	get_rabbit_tilemap_info(2,1,tile_index);
 }
 
-/* some bad colours on life bars for this layer .. fix them ..
-    (needs mask of 0x3f but this breaks other gfx..) */
+/**
+ * Some bad colours on life bars for this layer .. fix them ..
+ *  (needs mask of 0x3f but this breaks other gfx..)
+ */
 static void get_rabbit_tilemap3_tile_info(int tile_index)
 {
 	get_rabbit_tilemap_info(3,0,tile_index);
@@ -194,35 +186,31 @@ WRITE32_HANDLER( rabbit_tilemap3_w )
 	tilemap_mark_tile_dirty(rabbit_tilemap[3],offset);
 }
 
-/*
-
-'spriteregs' format (7 dwords)
-
-00000XXX 0YYYAAAA 0000BBBB 0000CCCC 03065000 00720008 00a803bc
-             zoom     zoom     zoom          Strt/End
-
-XXX = global Xpos
-YYY = global Ypos
-
-AAAA = 0100 when normal, 018c when zoomed out
-BBBB = 9f80 when normal, f6ba when zoomed out  0x9f80 / 128 = 319
-CCCC = 6f80 when normal, ac7a when zoomed out  0x6f80 / 128 = 223
-
-
-sprites invisible at the end of a round in rabbit, why?
-
-*/
-
+/**
+ * 'spriteregs' format (7 dwords)
+ *
+ * 00000XXX 0YYYAAAA 0000BBBB 0000CCCC 03065000 00720008 00a803bc
+ *              zoom     zoom     zoom          Strt/End
+ *
+ * XXX = global Xpos
+ * YYY = global Ypos
+ *
+ * AAAA = 0100 when normal, 018c when zoomed out
+ * BBBB = 9f80 when normal, f6ba when zoomed out  0x9f80 / 128 = 319
+ * CCCC = 6f80 when normal, ac7a when zoomed out  0x6f80 / 128 = 223
+ *
+ * sprites invisible at the end of a round in rabbit, why?
+ */
 static void rabbit_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 	int xpos,ypos,tileno,xflip,yflip, colr;
 	const gfx_element *gfx = Machine->gfx[1];
-	int todraw = (rabbit_spriteregs[5]&0x0fff0000)>>16; // how many sprites to draw (start/end reg..) what is the other half?
+	int todraw = (rabbit_spriteregs[5]&0x0fff0000)>>16; /* how many sprites to draw (start/end reg..) what is the other half? */
 
 	UINT32 *source = (rabbit_spriteram+ (todraw*2))-2;
 	UINT32 *finish = rabbit_spriteram;
 
-//  fillbitmap(rabbit_sprite_bitmap, 0x0, &rabbit_sprite_clip); // sloooow
+/* fillbitmap(rabbit_sprite_bitmap, 0x0, &rabbit_sprite_clip); // sloooow */
 
 	while( source>=finish )
 	{
@@ -250,7 +238,9 @@ static void rabbit_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect )
 
 }
 
-/* the sprite bitmap can probably be handled better than this ... */
+/**
+ * The sprite bitmap can probably be handled better than this ...
+ */
 static void rabbit_clearspritebitmap( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 	int startx, starty;
@@ -277,7 +267,9 @@ static void rabbit_clearspritebitmap( mame_bitmap *bitmap, const rectangle *clip
 	}
 }
 
-/* todo: fix zoom, its inaccurate and this code is ugly */
+/**
+ * Todo: fix zoom, its inaccurate and this code is ugly
+ */
 static void rabbit_drawsprite_bitmap( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 
@@ -361,44 +353,42 @@ VIDEO_START(rabbit)
 	return 0;
 }
 
-/*
-
-info based on rabbit
-
-tilemap regs format (6 dwords, 1 set for each tilemap)
-
-each line represents the differences on each tilemap for unknown variables
-(tilemap)
-(0) 0P660000 YYYYXXXX 0000**00 0000AAAA BBBB0000 00fx0000   ** = 00 during title, 8f during game, x = 0 during title, 1 during game
-(1)     1                 00                        0
-(2)     2                 00                        0
-(3)   263                 00                        0
- 0123456789abcdef = never change?
-
- P = priority
- Y = Yscroll
- X = Xscroll
- A = Yzoom (maybe X) (0800 = normal, 0C60 = fully zoomed out)
- B = Xzoom (maybe Y) (0800 = normal, 0C60 = fully zoomed out)
-
-*/
-
+/**
+ * Info based on rabbit
+ *
+ * tilemap regs format (6 dwords, 1 set for each tilemap)
+ *
+ * each line represents the differences on each tilemap for unknown variables
+ * (tilemap)
+ * (0) 0P660000 YYYYXXXX 0000**00 0000AAAA BBBB0000 00fx0000   ** = 00 during title, 8f during game, x = 0 during title, 1 during game
+ * (1)     1                 00                        0
+ * (2)     2                 00                        0
+ * (3)   263                 00                        0
+ *  0123456789abcdef = never change?
+ *
+ *  P = priority
+ *  Y = Yscroll
+ *  X = Xscroll
+ *  A = Yzoom (maybe X) (0800 = normal, 0C60 = fully zoomed out)
+ *  B = Xzoom (maybe Y) (0800 = normal, 0C60 = fully zoomed out)
+ */
 static void rabbit_drawtilemap( mame_bitmap *bitmap, const rectangle *cliprect, int whichtilemap )
 {
 	INT32 startx, starty, incxx, incxy, incyx, incyy, tran;
 
-	startx=((rabbit_tilemap_regs[whichtilemap][1]&0x0000ffff));  // >>4 for nonzoomed pixel scroll value
-	starty=((rabbit_tilemap_regs[whichtilemap][1]&0xffff0000)>>16); // >> 20 for nonzoomed pixel scroll value
-	incxx= ((rabbit_tilemap_regs[whichtilemap][3]&0x00000fff)); // 0x800 when non-zoomed
+	startx=((rabbit_tilemap_regs[whichtilemap][1]&0x0000ffff));  /* >>4 for nonzoomed pixel scroll value */
+	starty=((rabbit_tilemap_regs[whichtilemap][1]&0xffff0000)>>16); /* >> 20 for nonzoomed pixel scroll value */
+	incxx= ((rabbit_tilemap_regs[whichtilemap][3]&0x00000fff)); /* 0x800 when non-zoomed */
 	incyy= ((rabbit_tilemap_regs[whichtilemap][4]&0x0fff0000)>>16);
 
 	incxy = 0; incyx = 0;
 	tran = 1;
 
 
-	/* incxx and incyy and standard zoom, 16.16, a value of 0x10000 means no zoom
-       startx/starty are also 16.16 scrolling
-      */
+	/*
+	 * incxx and incyy and standard zoom, 16.16, a value of 0x10000 means no zoom
+	 * startx/starty are also 16.16 scrolling
+	 */
 
 	tilemap_draw_roz(bitmap,cliprect,rabbit_tilemap[whichtilemap],startx << 12,starty << 12,
 			incxx << 5,incxy << 8,incyx << 8,incyy << 5,
@@ -422,11 +412,11 @@ VIDEO_UPDATE(rabbit)
 		if (prilevel == ((rabbit_tilemap_regs[1][0]&0x0f000000)>>24)) rabbit_drawtilemap(bitmap,cliprect, 1);
 		if (prilevel == ((rabbit_tilemap_regs[0][0]&0x0f000000)>>24)) rabbit_drawtilemap(bitmap,cliprect, 0);
 
-		if (prilevel == 0x09) // should it be selectable?
+		if (prilevel == 0x09) /* should it be selectable? */
 		{
 			rabbit_clearspritebitmap(bitmap,cliprect);
-			rabbit_drawsprites(bitmap,cliprect);  // render to bitmap
-			rabbit_drawsprite_bitmap(bitmap,cliprect); // copy bitmap to screen
+			rabbit_drawsprites(bitmap,cliprect);  /* render to bitmap */
+			rabbit_drawsprite_bitmap(bitmap,cliprect); /* copy bitmap to screen */
 		}
 	}
 }
@@ -438,7 +428,7 @@ READ32_HANDLER( rabbit_input_r )
 
 	rv = (readinputport(1)<<16)|(readinputport(0));
 	rv &= ~1;
-	rv |= EEPROM_read_bit();	// as per code at 4d932
+	rv |= EEPROM_read_bit();	/* as per code at 4d932 */
 	return rv;
 }
 
@@ -448,7 +438,7 @@ READ32_HANDLER( tmmjprd_input_r )
 
 	rv = (readinputport(1)<<16)|(readinputport(0));
 	rv &= ~0x80;
-	rv |= (EEPROM_read_bit()<<7);	// as per code at 778
+	rv |= (EEPROM_read_bit()<<7);	/* as per code at 778 */
 	return rv;
 }
 
@@ -525,9 +515,9 @@ static NVRAM_HANDLER( rabbit )
 static ADDRESS_MAP_START( rabbit_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA32_ROM)
 	AM_RANGE(0x200000, 0x200003) AM_READ(rabbit_input_r)
-	AM_RANGE(0x400010, 0x400013) AM_READ(randomrabbits) // gfx chip status?
+	AM_RANGE(0x400010, 0x400013) AM_READ(randomrabbits) /* gfx chip status? */
 	AM_RANGE(0x400900, 0x4009ff) AM_READ(rabbit_audio_r)
-	AM_RANGE(0x440000, 0x47ffff) AM_READ(MRA32_BANK1) // roms read from here during testing
+	AM_RANGE(0x440000, 0x47ffff) AM_READ(MRA32_BANK1) /* roms read from here during testing */
 	/* tilemaps */
 	AM_RANGE(0x480000, 0x483fff) AM_READ(rabbit_tilemap0_r)
 	AM_RANGE(0x484000, 0x487fff) AM_READ(rabbit_tilemap1_r)
@@ -538,7 +528,9 @@ static ADDRESS_MAP_START( rabbit_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xff0000, 0xffffff) AM_READ(MRA32_RAM)
 ADDRESS_MAP_END
 
-/* rom bank is used when testing roms, not currently hooked up */
+/**
+ * Rom bank is used when testing roms, not currently hooked up
+ */
 WRITE32_HANDLER ( rabbit_rombank_w )
 {
 	UINT8 *dataroms = memory_region(REGION_USER1);
@@ -549,22 +541,22 @@ WRITE32_HANDLER ( rabbit_rombank_w )
 }
 
 /*
-    Audio notes:
-
-    There are 16 PCM voices.  Each voice has 4 16-bit wide registers.
-    Voice 0 uses registers 0-3, 1 uses registers 4-7, etc.
-
-    The first 2 registers for each voice are the LSW and MSW of the sample
-    starting address.  The remaining 2 haven't been figured out yet.
-
-    Registers 64 and up are "global", they don't belong to any specific voice.
-
-    Register 66 is key-on (bitmapped so bit 0 = voice 0, bit 15 = voice 15).
-    Register 67 is key-off (bitmapped identically to the key-on register).
-
-    There are a few other "global" registers, their purpose is unknown at this
-    time (timer?  the game seems to "play music" fine with just the VBL).
-*/
+ * Audio notes:
+ *
+ * There are 16 PCM voices.  Each voice has 4 16-bit wide registers.
+ * Voice 0 uses registers 0-3, 1 uses registers 4-7, etc.
+ *
+ * The first 2 registers for each voice are the LSW and MSW of the sample
+ * starting address.  The remaining 2 haven't been figured out yet.
+ *
+ * Registers 64 and up are "global", they don't belong to any specific voice.
+ *
+ * Register 66 is key-on (bitmapped so bit 0 = voice 0, bit 15 = voice 15).
+ * Register 67 is key-off (bitmapped identically to the key-on register).
+ *
+ * There are a few other "global" registers, their purpose is unknown at this
+ * time (timer?  the game seems to "play music" fine with just the VBL).
+ */
 
 #define BLITCMDLOG 0
 #define BLITLOG 0
@@ -655,7 +647,7 @@ void rabbit_do_blit(void)
 
 			case 0x03: /* next line */
 				if(BLITLOG) printf("blit: move to next line\n");
-				blt_column = (rabbit_blitterregs[1]&0x00ff0000)>>16; /* --CC---- */
+				blt_column = (rabbit_blitterregs[1]&0x00ff0000)>>16; /* CC */
 				blt_oddflg+=128;
 				break;
 
@@ -681,40 +673,42 @@ WRITE32_HANDLER( rabbit_blitter_w )
 
 WRITE32_HANDLER( rabbit_eeprom_write )
 {
-	// don't disturb the EEPROM if we're not actually writing to it
-	// (in particular, data & 0x100 here with mask = ffff00ff looks to be the watchdog)
+	/*
+	 * don't disturb the EEPROM if we're not actually writing to it
+	 * (in particular, data & 0x100 here with mask = ffff00ff looks to be the watchdog)
+	 */
 	if (mem_mask == 0x00ffffff)
 	{
-		// latch the bit
+		/* latch the bit */
 		EEPROM_write_bit(data & 0x01000000);
 
-		// reset line asserted: reset.
+		/* reset line asserted: reset. */
 		EEPROM_set_cs_line((data & 0x04000000) ? CLEAR_LINE : ASSERT_LINE );
 
-		// clock line asserted: write latch or select next bit to read
+		/* clock line asserted: write latch or select next bit to read */
 		EEPROM_set_clock_line((data & 0x02000000) ? ASSERT_LINE : CLEAR_LINE );
 	}
 }
 
 static ADDRESS_MAP_START( rabbit_writemem, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x000000, 0x000003) AM_WRITE(MWA32_NOP) // bug in code / emulation?
-	AM_RANGE(0x000010, 0x000013) AM_WRITE(MWA32_NOP) // bug in code / emulation?
-	AM_RANGE(0x000024, 0x000027) AM_WRITE(MWA32_NOP) // bug in code / emulation?
-	AM_RANGE(0x00719C, 0x00719F) AM_WRITE(MWA32_NOP) // bug in code / emulation?
+	AM_RANGE(0x000000, 0x000003) AM_WRITE(MWA32_NOP) /* bug in code / emulation? */
+	AM_RANGE(0x000010, 0x000013) AM_WRITE(MWA32_NOP) /* bug in code / emulation? */
+	AM_RANGE(0x000024, 0x000027) AM_WRITE(MWA32_NOP) /* bug in code / emulation? */
+	AM_RANGE(0x00719C, 0x00719F) AM_WRITE(MWA32_NOP) /* bug in code / emulation? */
 	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA32_ROM)
 	AM_RANGE(0x200000, 0x200003) AM_WRITE(rabbit_eeprom_write)
 	/* this lot are probably gfxchip/blitter etc. related */
 	AM_RANGE(0x400010, 0x400013) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs0 )
-	AM_RANGE(0x400100, 0x400117) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[0] ) // tilemap regs1
-	AM_RANGE(0x400120, 0x400137) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[1] ) // tilemap regs2
-	AM_RANGE(0x400140, 0x400157) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[2] ) // tilemap regs3
-	AM_RANGE(0x400160, 0x400177) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[3] ) // tilemap regs4
-	AM_RANGE(0x400200, 0x40021b) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_spriteregs ) // sprregs?
-	AM_RANGE(0x400300, 0x400303) AM_WRITE(rabbit_rombank_w) // used during rom testing, rombank/area select + something else?
-	AM_RANGE(0x400400, 0x400413) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs6 ) // some global controls? (brightness etc.?)
+	AM_RANGE(0x400100, 0x400117) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[0] ) /* tilemap regs1 */
+	AM_RANGE(0x400120, 0x400137) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[1] ) /* tilemap regs2 */
+	AM_RANGE(0x400140, 0x400157) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[2] ) /* tilemap regs3 */
+	AM_RANGE(0x400160, 0x400177) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[3] ) /* tilemap regs4 */
+	AM_RANGE(0x400200, 0x40021b) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_spriteregs ) /* sprregs? */
+	AM_RANGE(0x400300, 0x400303) AM_WRITE(rabbit_rombank_w) /* used during rom testing, rombank/area select + something else? */
+	AM_RANGE(0x400400, 0x400413) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs6 ) /* some global controls? (brightness etc.?) */
 	AM_RANGE(0x400500, 0x400503) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs7 )
 	AM_RANGE(0x400700, 0x40070f) AM_WRITE(rabbit_blitter_w) AM_BASE( &rabbit_blitterregs )
-	AM_RANGE(0x400800, 0x40080f) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs9 ) // never changes?
+	AM_RANGE(0x400800, 0x40080f) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs9 ) /* never changes? */
 	AM_RANGE(0x400900, 0x4009ff) AM_WRITE(rabbit_audio_w)
 	/* hmm */
 	AM_RANGE(0x479700, 0x479713) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs10 )
@@ -723,7 +717,7 @@ static ADDRESS_MAP_START( rabbit_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x484000, 0x487fff) AM_WRITE(rabbit_tilemap1_w)
 	AM_RANGE(0x488000, 0x48bfff) AM_WRITE(rabbit_tilemap2_w)
 	AM_RANGE(0x48c000, 0x48ffff) AM_WRITE(rabbit_tilemap3_w)
-	AM_RANGE(0x494000, 0x497fff) AM_WRITE(MWA32_RAM) AM_BASE(&rabbit_spriteram) // sprites?
+	AM_RANGE(0x494000, 0x497fff) AM_WRITE(MWA32_RAM) AM_BASE(&rabbit_spriteram) /* sprites? */
 	AM_RANGE(0x4a0000, 0x4affff) AM_WRITE(rabbit_paletteram_dword_w) AM_BASE(&paletteram32)
 	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA32_RAM)
 ADDRESS_MAP_END
@@ -732,9 +726,9 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( tmmjprd_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA32_ROM)
-	AM_RANGE(0x200010, 0x200013) AM_READ(randomrabbits) // gfx chip status?
-	AM_RANGE(0x200980, 0x200983) AM_READ(randomrabbits) // sound chip status?
-	AM_RANGE(0x200984, 0x200987) AM_READ(randomrabbits) // sound chip status?
+	AM_RANGE(0x200010, 0x200013) AM_READ(randomrabbits) /* gfx chip status? */
+	AM_RANGE(0x200980, 0x200983) AM_READ(randomrabbits) /* sound chip status? */
+	AM_RANGE(0x200984, 0x200987) AM_READ(randomrabbits) /* sound chip status? */
 	AM_RANGE(0x280000, 0x283fff) AM_READ(rabbit_tilemap0_r)
 	AM_RANGE(0x284000, 0x287fff) AM_READ(rabbit_tilemap1_r)
 	AM_RANGE(0x288000, 0x28bfff) AM_READ(rabbit_tilemap2_r)
@@ -760,20 +754,22 @@ static WRITE32_HANDLER( tmmjprd_paletteram_dword_w )
 static ADDRESS_MAP_START( tmmjprd_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA32_ROM)
 /* check these are used .. */
-//  AM_RANGE(0x200010, 0x200013) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs0 )
-	AM_RANGE(0x200100, 0x200117) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[0] ) // tilemap regs1
-	AM_RANGE(0x200120, 0x200137) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[1] ) // tilemap regs2
-	AM_RANGE(0x200140, 0x200157) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[2] ) // tilemap regs3
-	AM_RANGE(0x200160, 0x200177) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[3] ) // tilemap regs4
-	AM_RANGE(0x200200, 0x20021b) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_spriteregs ) // sprregs?
-//  AM_RANGE(0x200300, 0x200303) AM_WRITE(rabbit_rombank_w) // used during rom testing, rombank/area select + something else?
-//  AM_RANGE(0x200400, 0x200413) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs6 ) // some global controls? (brightness etc.?)
-//  AM_RANGE(0x200500, 0x200503) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs7 )
-//  AM_RANGE(0x200700, 0x20070f) AM_WRITE(rabbit_blitter_w) AM_BASE( &rabbit_blitterregs )
-//  AM_RANGE(0x200800, 0x20080f) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs9 ) // never changes?
-//  AM_RANGE(0x200900, 0x20098f) AM_WRITE(rabbit_audio_w)
+/* AM_RANGE(0x200010, 0x200013) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs0 ) */
+	AM_RANGE(0x200100, 0x200117) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[0] ) /* tilemap regs1 */
+	AM_RANGE(0x200120, 0x200137) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[1] ) /* tilemap regs2 */
+	AM_RANGE(0x200140, 0x200157) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[2] ) /* tilemap regs3 */
+	AM_RANGE(0x200160, 0x200177) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[3] ) /* tilemap regs4 */
+	AM_RANGE(0x200200, 0x20021b) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_spriteregs ) /* sprregs? */
+/*
+ * AM_RANGE(0x200300, 0x200303) AM_WRITE(rabbit_rombank_w) // used during rom testing, rombank/area select + something else?
+ * AM_RANGE(0x200400, 0x200413) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs6 ) // some global controls? (brightness etc.?)
+ * AM_RANGE(0x200500, 0x200503) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs7 )
+ * AM_RANGE(0x200700, 0x20070f) AM_WRITE(rabbit_blitter_w) AM_BASE( &rabbit_blitterregs )
+ * AM_RANGE(0x200800, 0x20080f) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs9 ) // never changes?
+ * AM_RANGE(0x200900, 0x20098f) AM_WRITE(rabbit_audio_w)
+ */
 	/* hmm */
-//  AM_RANGE(0x279700, 0x279713) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs10 )
+/* AM_RANGE(0x279700, 0x279713) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs10 ) */
 	/* tilemaps */
 	AM_RANGE(0x280000, 0x283fff) AM_WRITE(rabbit_tilemap0_w)
 	AM_RANGE(0x284000, 0x287fff) AM_WRITE(rabbit_tilemap1_w)
@@ -788,8 +784,8 @@ ADDRESS_MAP_END
 
 INPUT_PORTS_START( rabbit )
 	PORT_START	/* 16bit */
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_SPECIAL ) // Eeprom
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN ) // unlabeled in input test
+	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_SPECIAL ) /* Eeprom */
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* unlabeled in input test */
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -843,13 +839,13 @@ INPUT_PORTS_END
 INPUT_PORTS_START( tmmjprd )
 	PORT_START	/* 16bit */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN ) // unlabeled in input test
+	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* unlabeled in input test */
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_SERVICE( 0x0020, IP_ACTIVE_LOW )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SPECIAL )  // Eeprom
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SPECIAL )  /* Eeprom */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
@@ -991,8 +987,8 @@ static const gfx_decode gfxdecodeinfo[] =
 	/* this seems to be sprites */
 	{ REGION_USER1, 0, &rabbit_sprite_8x8x4_layout,   0x0, 0x1000  },
 	{ REGION_USER1, 0, &rabbit_sprite_16x16x4_layout, 0x0, 0x1000  },
-	{ REGION_USER1, 0, &rabbit_sprite_8x8x8_layout,   0x0, 0x1000  }, // wrong
-	{ REGION_USER1, 0, &rabbit_sprite_16x16x8_layout, 0x0, 0x1000  }, // wrong
+	{ REGION_USER1, 0, &rabbit_sprite_8x8x8_layout,   0x0, 0x1000  }, /* wrong */
+	{ REGION_USER1, 0, &rabbit_sprite_16x16x8_layout, 0x0, 0x1000  }, /* wrong */
 
 	/* this seems to be backgrounds and tilemap gfx */
 	{ REGION_USER2, 0, &rabbit_8x8x4_layout,   0x0, 0x1000  },
@@ -1003,13 +999,12 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/* irq 6 = vblank
-   irq 4 = blitter done?
-   irq 5 = ?
-   irq 1 = ?
-
-  */
-
+/**
+ * Irq 6 = vblank
+ * irq 4 = blitter done?
+ * irq 5 = ?
+ * irq 1 = ?
+ */
 static INTERRUPT_GEN( rabbit_interrupts )
 {
 	int intlevel = 0;
@@ -1033,14 +1028,15 @@ static MACHINE_DRIVER_START( rabbit )
 	MDRV_CPU_PROGRAM_MAP(rabbit_readmem,rabbit_writemem)
 	MDRV_CPU_VBLANK_INT(rabbit_interrupts,262)
 	/* (rabbit) */
-/*  lev 1 : 0x64 : 0000 027c -
-    lev 2 : 0x68 : 0000 3106 - unused?
-    lev 3 : 0x6c : 0000 3106 - unused?
-    lev 4 : 0x70 : 0000 0268 -
-    lev 5 : 0x74 : 0000 0278 -
-    lev 6 : 0x78 : 0000 0204 -
-    lev 7 : 0x7c : 0000 3106 - unused?
-*/
+/*
+ * lev 1 : 0x64 : 0000 027c -
+ * lev 2 : 0x68 : 0000 3106 - unused?
+ * lev 3 : 0x6c : 0000 3106 - unused?
+ * lev 4 : 0x70 : 0000 0268 -
+ * lev 5 : 0x74 : 0000 0278 -
+ * lev 6 : 0x78 : 0000 0204 -
+ * lev 7 : 0x7c : 0000 3106 - unused?
+ */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -1052,8 +1048,10 @@ static MACHINE_DRIVER_START( rabbit )
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64*16, 64*16)
 	MDRV_VISIBLE_AREA(0*8, 40*8-1, 0*8, 28*8-1)
-//  MDRV_VISIBLE_AREA(0*8, 64*16-1, 0*16, 64*16-1)
-//  MDRV_VISIBLE_AREA(0*8, 20*16-1, 32*16, 48*16-1)
+/*
+ * MDRV_VISIBLE_AREA(0*8, 64*16-1, 0*16, 64*16-1)
+ * MDRV_VISIBLE_AREA(0*8, 20*16-1, 32*16, 48*16-1)
+ */
 
 	MDRV_PALETTE_LENGTH(0x4000)
 
@@ -1134,7 +1132,7 @@ VIDEO_UPDATE( tmmjprd )
 
 	fillbitmap(bitmap,get_black_pen(),cliprect);
 	tilemap_draw(bitmap,cliprect,rabbit_tilemap[3],0,0);
-	tilemap_draw(bitmap,cliprect,rabbit_tilemap[1],0,0); //same as 3?
+	tilemap_draw(bitmap,cliprect,rabbit_tilemap[1],0,0); /* same as 3? */
 	tilemap_draw(bitmap,cliprect,rabbit_tilemap[2],0,0);
 	tilemap_draw(bitmap,cliprect,rabbit_tilemap[0],0,0);
 
@@ -1182,7 +1180,7 @@ DRIVER_INIT(tmmjprd)
 	init_rabbit_common();
 	rabbit_banking = 0;
 	rabbit_vblirqlevel = 5;
-	rabbit_bltirqlevel = 3; // actually palette related?
+	rabbit_bltirqlevel = 3; /* actually palette related? */
 	/* other irqs aren't valid */
 }
 
@@ -1194,16 +1192,17 @@ ROM_START( rabbit )
 	ROM_LOAD32_BYTE( "jpr2.2", 0x000002, 0x080000, CRC(fa3fd91a) SHA1(ac0e658af30b37b752ede833b44ff5423b93bdb1) )
 	ROM_LOAD32_BYTE( "jpr3.3", 0x000003, 0x080000, CRC(d22727ca) SHA1(8415cb2d3864b11fe5623ac65f2e28fd62c61bd1) )
 
-//  ROM_REGION( 0x9000000, REGION_USER1, ROMREGION_ERASE ) /* Other Roms probably accessable by cpu / blitter, order is no doubt wrong */
 	/* this seems to be how it tests them? weird ... */
-//  ROM_LOAD32_WORD( "jfv0.00", 0x0000000, 0x400000, CRC(b2a4d3d3) SHA1(0ab71d82a37ff94442b91712a28d3470619ba575) )
-//  ROM_LOAD32_WORD( "jfv1.01", 0x0000002, 0x400000, CRC(83f3926e) SHA1(b1c479e675d35fc08c9a7648ff40348a24654e7e) )
-//  ROM_LOAD32_WORD( "jsn0.11", 0x0800002, 0x400000, CRC(e1f726e8) SHA1(598d75f3ff9e43ec8ce6131ed37f4345bf2f2d8e) )
-//  ROM_LOAD32_WORD( "jfv2.02", 0x2000000, 0x400000, CRC(b264bfb5) SHA1(8fafedb6af74150465b1773e80aef0edc3da4678) )
-//  ROM_LOAD32_WORD( "jfv3.03", 0x2000002, 0x400000, CRC(3e1a9be2) SHA1(2082a4ae8cda84cec5ea0fc08753db387bb70d41) )
-//  ROM_LOAD16_BYTE( "jbg0.40", 0x4000001, 0x200000, CRC(89662944) SHA1(ca916ba38480fa588af19fc9682603f5195ad6c7) ) // how should this one be, it won't pass it.
-//  ROM_LOAD16_BYTE( "jbg1.50", 0x6000000, 0x200000, CRC(1fc7f6e0) SHA1(b36062d2a9683683ffffd3003d5244a185f53280) )
-//  ROM_LOAD16_BYTE( "jbg2.60", 0x8000001, 0x200000, CRC(aee265fc) SHA1(ec420ab30b9b5141162223fc1fbf663ad9f211e6) )
+/*
+ * ROM_LOAD32_WORD( "jfv0.00", 0x0000000, 0x400000, CRC(b2a4d3d3) SHA1(0ab71d82a37ff94442b91712a28d3470619ba575) )
+ * ROM_LOAD32_WORD( "jfv1.01", 0x0000002, 0x400000, CRC(83f3926e) SHA1(b1c479e675d35fc08c9a7648ff40348a24654e7e) )
+ * ROM_LOAD32_WORD( "jsn0.11", 0x0800002, 0x400000, CRC(e1f726e8) SHA1(598d75f3ff9e43ec8ce6131ed37f4345bf2f2d8e) )
+ * ROM_LOAD32_WORD( "jfv2.02", 0x2000000, 0x400000, CRC(b264bfb5) SHA1(8fafedb6af74150465b1773e80aef0edc3da4678) )
+ * ROM_LOAD32_WORD( "jfv3.03", 0x2000002, 0x400000, CRC(3e1a9be2) SHA1(2082a4ae8cda84cec5ea0fc08753db387bb70d41) )
+ * ROM_LOAD16_BYTE( "jbg0.40", 0x4000001, 0x200000, CRC(89662944) SHA1(ca916ba38480fa588af19fc9682603f5195ad6c7) ) // how should this one be, it won't pass it.
+ * ROM_LOAD16_BYTE( "jbg1.50", 0x6000000, 0x200000, CRC(1fc7f6e0) SHA1(b36062d2a9683683ffffd3003d5244a185f53280) )
+ * ROM_LOAD16_BYTE( "jbg2.60", 0x8000001, 0x200000, CRC(aee265fc) SHA1(ec420ab30b9b5141162223fc1fbf663ad9f211e6) )
+ */
 
 	ROM_REGION( 0x1000000, REGION_USER1, ROMREGION_INVERT ) /* Sprite Roms (and Blitter Data) */
 	ROM_LOAD32_WORD( "jfv0.00", 0x0000002, 0x400000, CRC(b2a4d3d3) SHA1(0ab71d82a37ff94442b91712a28d3470619ba575) )
@@ -1261,5 +1260,5 @@ ROM_START( tmmjprd )
 ROM_END
 
 
-GAME( 1997, rabbit,  0, rabbit,  rabbit,  rabbit,  ROT0, "Aorn / Electronic Arts", "Rabbit (Asia 3/6)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) // somewhat playable
+GAME( 1997, rabbit,  0, rabbit,  rabbit,  rabbit,  ROT0, "Aorn / Electronic Arts", "Rabbit (Asia 3/6)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* somewhat playable */
 GAME( 1997, tmmjprd, 0, tmmjprd, tmmjprd, tmmjprd, ROT0, "Media / Sonnet", "Tokimeki Mahjong Paradise - Dear My Love", GAME_NOT_WORKING | GAME_NO_SOUND )

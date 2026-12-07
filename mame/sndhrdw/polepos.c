@@ -1,9 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Derrick Renaud
-/***************************************************************************
-    polepos.c
-    Sound handler
-****************************************************************************/
+/*
+ * Sound handler
+ */
 #include "driver.h"
 #include "streams.h"
 #include "sound/filter.h"
@@ -41,9 +40,6 @@ static struct filter2_context filter_engine[3];
 static double r_filt_out[3] = {RES_K(4.7), RES_K(7.5), RES_K(10)};
 static double r_filt_total = 1.0 / (1.0/RES_K(4.7) + 1.0/RES_K(7.5) + 1.0/RES_K(10));
 
-/************************************/
-/* Stream updater                   */
-/************************************/
 static void engine_sound_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
 {
 	static UINT32 current_position;
@@ -80,8 +76,10 @@ static void engine_sound_update(void *param, stream_sample_t **inputs, stream_sa
 		for (loop = 0; loop < 3; loop++)
 		{
 			filter2_step(&filter_engine[loop]);
-			/* The op-amp powered @ 5V will clip to 0V & 3.5V.
-             * Adjusted to vRef of 2V, we will clip as follows: */
+			/*
+			 * The op-amp powered @ 5V will clip to 0V & 3.5V.
+			 * Adjusted to vRef of 2V, we will clip as follows:
+			 */
 			if (filter_engine[loop].y0 > 1.5) filter_engine[loop].y0 = 1.5;
 			if (filter_engine[loop].y0 < -2)  filter_engine[loop].y0 = -2;
 
@@ -94,9 +92,6 @@ static void engine_sound_update(void *param, stream_sample_t **inputs, stream_sa
 	}
 }
 
-/************************************/
-/* Sound handler start              */
-/************************************/
 void *polepos_sh_start(int clock, const struct CustomSound_interface *config)
 {
 	stream = stream_create(0, 1, Machine->sample_rate, NULL, engine_sound_update);
@@ -108,26 +103,25 @@ void *polepos_sh_start(int clock, const struct CustomSound_interface *config)
 									&filter_engine[0]);
 	filter_opamp_m_bandpass_setup(RES_K(150), RES_K(22), RES_K(330), CAP_U(.0047),  CAP_U(.0047),
 									&filter_engine[1]);
-	/* Filter 3 is a little different.  Because of the input capacitor, it is
-     * a high pass filter. */
+	/*
+	 * Filter 3 is a little different.  Because of the input capacitor, it is
+	 * a high pass filter.
+	 */
 	filter2_setup(FILTER_HIGHPASS, 950, Q_TO_DAMP(.707), 1,
 									&filter_engine[2]);
 
 	return auto_malloc(1);
 }
 
-/************************************/
-/* Sound handler reset              */
-/************************************/
 void polepos_sh_reset(void *token)
 {
 	int loop;
 	for (loop = 0; loop < 3; loop++) filter2_reset(&filter_engine[loop]);
 }
 
-/************************************/
-/* Write LSB of engine sound        */
-/************************************/
+/**
+ * Write LSB of engine sound
+ */
 WRITE8_HANDLER( polepos_engine_sound_lsb_w )
 {
 	/* Update stream first so all samples at old frequency are updated. */
@@ -136,9 +130,9 @@ WRITE8_HANDLER( polepos_engine_sound_lsb_w )
     sample_enable = data & 1;
 }
 
-/************************************/
-/* Write MSB of engine sound        */
-/************************************/
+/**
+ * Write MSB of engine sound
+ */
 WRITE8_HANDLER( polepos_engine_sound_msb_w )
 {
 	stream_update(stream, 0);

@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Lee Taylor
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of Astro Fighter hardware games.
-
-  Lee Taylor 28/11/1997
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of Astro Fighter hardware games.
+ *
+ * Lee Taylor 28/11/1997
+ */
 
 #include "driver.h"
 
@@ -21,30 +17,30 @@ static int palette_bank = -1, red_on = -1;
 static const unsigned char *prom;
 
 
-/* Just save the colorprom pointer */
+/**
+ * Just save the colorprom pointer
+ */
 PALETTE_INIT( astrof )
 {
 	prom = color_prom;
 }
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 0 -- RED
-        -- RED
-        -- GREEN
-        -- GREEN
-        -- BLUE
-  bit 5 -- BLUE
-
-  I couldn't really determine the resistances, (too many resistors and capacitors)
-  so the value below might be off a tad. But since there is also a variable
-  resistor for each color gun, this is one of the concievable settings
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 0 -- RED
+ *       -- RED
+ *       -- GREEN
+ *       -- GREEN
+ *       -- BLUE
+ * bit 5 -- BLUE
+ *
+ * I couldn't really determine the resistances, (too many resistors and capacitors)
+ * so the value below might be off a tad. But since there is also a variable
+ * resistor for each color gun, this is one of the concievable settings
+ */
 static void modify_palette(void)
 {
 	int i, col_index;
@@ -74,11 +70,9 @@ static void modify_palette(void)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( astrof )
 {
 	colorram = auto_malloc(videoram_size);
@@ -96,9 +90,11 @@ VIDEO_START( astrof )
 
 static void common_videoram_w(int offset, int data, int color)
 {
-	/* DO NOT try to optimize this by comparing if the value actually changed.
-       The games write the same data with a different color. For example, the
-       fuel meter in Astro Fighter doesn't work with that 'optimization' */
+	/*
+	 * DO NOT try to optimize this by comparing if the value actually changed.
+	 * The games write the same data with a different color. For example, the
+	 * fuel meter in Astro Fighter doesn't work with that 'optimization'
+	 */
 
 	int i,x,y,fore,back;
 	int dx = 1;
@@ -130,27 +126,29 @@ static void common_videoram_w(int offset, int data, int color)
 
 WRITE8_HANDLER( astrof_videoram_w )
 {
-	// Astro Fighter's palette is set in astrof_video_control2_w, D0 is unused
+	/* Astro Fighter's palette is set in astrof_video_control2_w, D0 is unused */
 	common_videoram_w(offset, data, *astrof_color & 0x0e);
 }
 
 WRITE8_HANDLER( tomahawk_videoram_w )
 {
-	// Tomahawk's palette is set per byte
+	/* Tomahawk's palette is set per byte */
 	common_videoram_w(offset, data, (*astrof_color & 0x0e) | ((*astrof_color & 0x01) << 4));
 }
 
 
 WRITE8_HANDLER( astrof_video_control1_w )
 {
-	// Video control register 1
-	//
-	// Bit 0     = Flip screen
-	// Bit 1     = Shown in schematics as what appears to be a screen clear
-	//             bit, but it's always zero in Astro Fighter
-	// Bit 2     = Not hooked up in the schematics, but at one point the game
-	//             sets it to 1.
-	// Bit 3-7   = Not hooked up
+	/*
+	 * Video control register 1
+	 *
+	 * Bit 0     = Flip screen
+	 * Bit 1     = Shown in schematics as what appears to be a screen clear
+	 *             bit, but it's always zero in Astro Fighter
+	 * Bit 2     = Not hooked up in the schematics, but at one point the game
+	 *             sets it to 1.
+	 * Bit 3-7   = Not hooked up
+	 */
 
 	if (input_port_2_r(0) & 0x02) /* Cocktail mode */
 	{
@@ -159,15 +157,16 @@ WRITE8_HANDLER( astrof_video_control1_w )
 }
 
 
-// Video control register 2
-//
-// Bit 0     = Hooked up to a connector called OUT0, don't know what it does
-// Bit 1     = Hooked up to a connector called OUT1, don't know what it does
-// Bit 2     = Palette select in Astro Fighter, unused in Tomahawk
-// Bit 3     = Turns on RED color gun regardless of what the value is
-//             in the color PROM
-// Bit 4-7   = Not hooked up
-
+/**
+ * Video control register 2
+ *
+ * Bit 0     = Hooked up to a connector called OUT0, don't know what it does
+ * Bit 1     = Hooked up to a connector called OUT1, don't know what it does
+ * Bit 2     = Palette select in Astro Fighter, unused in Tomahawk
+ * Bit 3     = Turns on RED color gun regardless of what the value is
+ *             in the color PROM
+ * Bit 4-7   = Not hooked up
+ */
 WRITE8_HANDLER( astrof_video_control2_w )
 {
 	if (palette_bank != (data & 0x04))
@@ -218,13 +217,11 @@ READ8_HANDLER( tomahawk_protection_r )
 
 	return res;
 }
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( astrof )
 {
 	if (do_modify_palette)

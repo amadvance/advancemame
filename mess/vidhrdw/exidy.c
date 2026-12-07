@@ -1,21 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-  exidy.c
-
-  Functions to emulate the video hardware of the Exidy Sorcerer
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the Exidy Sorcerer
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
 #include "../includes/exidy.h"
 
-/***************************************************************************
-  Start the video hardware emulation.
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( exidy )
 {
 	return 0;
@@ -35,18 +30,20 @@ static unsigned char exidy_palette[EXIDY_NUM_COLOURS * 3] =
 };
 
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 PALETTE_INIT( exidy )
 {
 	palette_set_colors(0, exidy_palette, sizeof(exidy_palette) / 3);
 	memcpy(colortable, exidy_colour_table, sizeof (exidy_colour_table));
 }
 
-/***************************************************************************
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function,
-  it will be called by the main emulation engine.
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function,
+ * it will be called by the main emulation engine.
+ */
 VIDEO_UPDATE( exidy )
 {
 	int x,y;

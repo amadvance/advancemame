@@ -40,14 +40,9 @@ static void prmrsocr_get_roz_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Callbacks for the K052109
-
-***************************************************************************/
-
-/* Missing in Action */
-
+/**
+ * Missing in Action
+ */
 static void mia_tile_callback(int layer,int bank,int *code,int *color)
 {
 	tile_info.flags = (*color & 0x04) ? TILE_FLIPX : 0;
@@ -112,12 +107,6 @@ static void detatwin_tile_callback(int layer,int bank,int *code,int *color)
 
 
 
-/***************************************************************************
-
-  Callbacks for the K051960
-
-***************************************************************************/
-
 static void mia_sprite_callback(int *code,int *color,int *priority,int *shadow)
 {
 	*color = sprite_colorbase + (*color & 0x0f);
@@ -152,12 +141,6 @@ static void thndrx2_sprite_callback(int *code,int *color,int *priority_mask,int 
 	*color = sprite_colorbase + (*color & 0x0f);
 }
 
-
-/***************************************************************************
-
-  Callbacks for the K053245
-
-***************************************************************************/
 
 static void lgtnfght_sprite_callback(int *code,int *color,int *priority_mask)
 {
@@ -196,12 +179,9 @@ static void prmrsocr_sprite_callback(int *code,int *color,int *priority_mask)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( mia )
 {
 	layer_colorbase[0] = 0;
@@ -351,12 +331,6 @@ VIDEO_START( prmrsocr )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( tmnt_paletteram_word_w )
 {
@@ -577,36 +551,33 @@ WRITE16_HANDLER( tmnt_priority_w )
 	if (ACCESSING_LSB)
 	{
 		/* bit 2/3 = priority; other bits unused */
-		/* bit2 = PRI bit3 = PRI2
-              sprite/playfield priority is controlled by these two bits, by bit 3
-              of the background tile color code, and by the SHADOW sprite
-              attribute bit.
-              Priorities are encoded in a PROM (G19 for TMNT). However, in TMNT,
-              the PROM only takes into account the PRI and SHADOW bits.
-              PRI  Priority
-               0   bg fg spr text
-               1   bg spr fg text
-              The SHADOW bit, when set, torns a sprite into a shadow which makes
-              color below it darker (this is done by turning off three resistors
-              in parallel with the RGB output).
-
-              Note: the background color (color used when all of the four layers
-              are 0) is taken from the *foreground* palette, not the background
-              one as would be more intuitive.
-        */
+		/*
+		 * bit2 = PRI bit3 = PRI2
+		 *    sprite/playfield priority is controlled by these two bits, by bit 3
+		 *    of the background tile color code, and by the SHADOW sprite
+		 *    attribute bit.
+		 *    Priorities are encoded in a PROM (G19 for TMNT). However, in TMNT,
+		 *    the PROM only takes into account the PRI and SHADOW bits.
+		 *    PRI  Priority
+		 *     0   bg fg spr text
+		 *     1   bg spr fg text
+		 *    The SHADOW bit, when set, torns a sprite into a shadow which makes
+		 *    color below it darker (this is done by turning off three resistors
+		 *    in parallel with the RGB output).
+		 *
+		 *    Note: the background color (color used when all of the four layers
+		 *    are 0) is taken from the *foreground* palette, not the background
+		 *    one as would be more intuitive.
+		 */
 		priorityflag = (data & 0x0c) >> 2;
 	}
 }
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
-/* useful function to sort the three tile layers by priority order */
+/**
+ * Useful function to sort the three tile layers by priority order
+ */
 static void sortlayers(int *layer,int *pri)
 {
 #define SWAP(a,b) \
@@ -790,30 +761,30 @@ VIDEO_UPDATE( tmnt2 )
 		lasten  = newen;
 
 		/*
-            Only affect the background and sprites, not text layer.
-            Instead of dimming each layer we dim the entire palette
-            except text colors because palette bases may change
-            anytime and there's no guarantee a dimmed color will be
-            reset properly.
-        */
+		 * Only affect the background and sprites, not text layer.
+		 * Instead of dimming each layer we dim the entire palette
+		 * except text colors because palette bases may change
+		 * anytime and there's no guarantee a dimmed color will be
+		 * reset properly.
+		 */
 
 		/* find the text layer's palette range (using current frame's sorted_layer) */
 		cb = layer_colorbase[sorted_layer[2]] << 4;
 		ce = cb + 128;
 
-		// dim all colors before it
+		/* dim all colors before it */
 		for (i=0; i<cb; i++)
 			palette_set_brightness(i,brt);
 
-		// reset all colors in range
+		/* reset all colors in range */
 		for (i=cb; i<ce; i++)
 			palette_set_brightness(i,1.0);
 
-		// dim all colors after it
+		/* dim all colors after it */
 		for (i=ce; i<2048; i++)
 			palette_set_brightness(i,brt);
 
-		// toggle shadow/highlight
+		/* toggle shadow/highlight */
 		if (~dim_c & 0x10)
 			palette_set_shadow_mode(1);
 		else
@@ -853,12 +824,6 @@ VIDEO_UPDATE( thndrx2 )
 }
 
 
-
-/***************************************************************************
-
-  Housekeeping
-
-***************************************************************************/
 
 VIDEO_EOF( detatwin )
 {

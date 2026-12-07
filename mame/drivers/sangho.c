@@ -1,42 +1,42 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Tomasz Slanina, Mariusz Wojcieszek
 /*
-    Sang Ho Soft 'Puzzle Star' PCB
-
-    Each board contains a custom FGPA on a sub-board with
-    a warning   "WARNING ! NO TOUCH..." printed on the PCB
-
-    A battery is connected to the underside of the sub-board
-    and if the battery dies the PCB is no-longer functional.
-
-    It is possible that important game code is stored within
-    the battery.
-
-    The ROMs for "Puzzle Star" don't appear to have code at 0
-    and all boards found so far have been dead.
-
-    The Sexy Boom board was working, but it may only be a
-    matter of time before that board dies too.
-
-    It is thought that these games are based on MSX hardware
-    as some of the Puzzle Star roms appear to be a hacked
-    MSX BIOS.  If we're lucky then the FGPA may only contain
-    Sang Ho's MSX simulation, rather than any specific game code.
-
-    The FGPA is labeled 'Custom 3'
-
-    There is another covered chip on the PCB labeled 'Custom 2'
-    at U17.  It is unknown what this chip is.
-
-    Custom 1 is underneath the sub-board and is a UM3567 which
-    is a YM2413 compatible chip.
-
-    *** the custom chip with the warning appears to control banking etc.
-
-    TODO:
-    - pzlestar title screen uses sprites with screen 12, has wrong colors
-    - sexyboom slows down dramatically, presumably bankswitch related
-*/
+ * Sang Ho Soft 'Puzzle Star' PCB
+ *
+ * Each board contains a custom FGPA on a sub-board with
+ * a warning   "WARNING ! NO TOUCH..." printed on the PCB
+ *
+ * A battery is connected to the underside of the sub-board
+ * and if the battery dies the PCB is no-longer functional.
+ *
+ * It is possible that important game code is stored within
+ * the battery.
+ *
+ * The ROMs for "Puzzle Star" don't appear to have code at 0
+ * and all boards found so far have been dead.
+ *
+ * The Sexy Boom board was working, but it may only be a
+ * matter of time before that board dies too.
+ *
+ * It is thought that these games are based on MSX hardware
+ * as some of the Puzzle Star roms appear to be a hacked
+ * MSX BIOS.  If we're lucky then the FGPA may only contain
+ * Sang Ho's MSX simulation, rather than any specific game code.
+ *
+ * The FGPA is labeled 'Custom 3'
+ *
+ * There is another covered chip on the PCB labeled 'Custom 2'
+ * at U17.  It is unknown what this chip is.
+ *
+ * Custom 1 is underneath the sub-board and is a UM3567 which
+ * is a YM2413 compatible chip.
+ *
+ * *** the custom chip with the warning appears to control banking etc.
+ *
+ * TODO:
+ * - pzlestar title screen uses sprites with screen 12, has wrong colors
+ * - sexyboom slows down dramatically, presumably bankswitch related
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -65,7 +65,9 @@ static void map_ram(int page, UINT8 *base)
 	map_page(page, base, base);
 }
 
-/* read-only pages ignore the writes through a scratch buffer */
+/**
+ * read-only pages ignore the writes through a scratch buffer
+ */
 static void map_rom(int page, UINT8 *base)
 {
 	map_page(page, base, rom_dummy);
@@ -76,12 +78,12 @@ static void map_none(int page)
 	map_page(page, rom_empty, rom_dummy);
 }
 
-/*
-    slot 0 selects RAM
-    slot 1 selects ?
-    slot 2 selects code ROMs
-    slot 3 selects data ROMs
-*/
+/**
+ * Slot 0 selects RAM
+ * slot 1 selects ?
+ * slot 2 selects code ROMs
+ * slot 3 selects data ROMs
+ */
 static void pzlestar_map_banks(void)
 {
 	UINT8 *user1 = memory_region(REGION_USER1);
@@ -128,7 +130,9 @@ static READ8_HANDLER( pzlestar_mem_bank_r )
 	return pzlestar_mem_bank;
 }
 
-/* secondary slot register of the currently selected primary slot of page 3 */
+/**
+ * Secondary slot register of the currently selected primary slot of page 3
+ */
 static READ8_HANDLER( sec_slot_r )
 {
 	return sec_slot[pzlestar_mem_bank >> 6] ^ 0xff;

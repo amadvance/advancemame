@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*****************************************************************************
-
-    6809dasm.c - a 6809 opcode disassembler
-
-*****************************************************************************/
+/*
+ * A 6809 opcode disassembler
+ */
 
 
 #include "debugger.h"
@@ -284,7 +282,7 @@ static const opcodeinfo m6809_pg1opcodes[] =
 	{255,2,"STU",     EXT, EA_UINT16,EA_MEM_WR,    6},
 };
 
-/* page 2 ops 10xx*/
+/* page 2 ops 10xx */
 static const opcodeinfo m6809_pg2opcodes[] =
 {
 	{ 33,3,"LBRN",    LREL,EA_INT16, EA_REL_PC,    5},
@@ -469,7 +467,7 @@ offs_t m6809_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes
 		if( pb2 == 0x88 || pb2 == 0x8c )
 		{	/* 8-bit offset */
 
-			/* KW 11/05/98 Fix of indirect opcodes      */
+			/* KW 11/05/98 Fix of indirect opcodes */
 			offset = (INT8) opram[p];
 			p++;
 			if( pb == 0x8c ) reg = 4;
@@ -489,7 +487,7 @@ offs_t m6809_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes
 		if( pb2 == 0x89 || pb2 == 0x8d || pb2 == 0x8f )
 		{	/* 16-bit */
 
-			/* KW 11/05/98 Fix of indirect opcodes      */
+			/* KW 11/05/98 Fix of indirect opcodes */
 
 			offset = (INT16)( (opram[p+0] << 8) + opram[p+1] );
 			p += 2;

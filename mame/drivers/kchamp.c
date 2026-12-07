@@ -1,68 +1,63 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-Karate Champ - (c) 1984 Data East
-
-driver by Ernesto Corvi
-
-
-Changes:
-(1999/11/11 Takahiro Nogi)
-Changed "karatedo" to "karatevs".
-Supported "karatedo".
-Corrected DIPSW settings.(kchamp/karatedo)
-
-Currently supported sets:
-Karate Champ - 1 Player Version (kchamp)
-Karate Champ - VS Version (kchampvs)
-Karate Champ - 1 Player Version Japanese (karatedo)
-Karate Champ - VS Version Japanese (karatevs)
-
-VS Version Info:
----------------
-Memory Map:
-Main CPU
-0000-bfff ROM (encrypted)
-c000-cfff RAM
-d000-d3ff char videoram
-d400-d7ff color videoram
-d800-d8ff sprites
-e000-ffff ROM (encrypted)
-
-Sound CPU
-0000-5fff ROM
-6000-6300 RAM
-
-IO Ports:
-Main CPU
-INPUT  00 = Player 1 Controls - ( ACTIVE LOW )
-INPUT  40 = Player 2 Controls - ( ACTIVE LOW )
-INPUT  80 = Coins and Start Buttons - ( ACTIVE LOW )
-INPUT  C0 = Dip Switches - ( ACTIVE LOW )
-OUTPUT 00 = Screen Flip
-OUTPUT 01 = CPU Control
-                bit 0 = external nmi enable
-OUTPUT 02 = Sound Reset
-OUTPUT 40 = Sound latch write
-
-Sound CPU
-INPUT  01 = Sound latch read
-OUTPUT 00 = AY8910 #1 data write
-OUTPUT 01 = AY8910 #1 control write
-OUTPUT 02 = AY8910 #2 data write
-OUTPUT 03 = AY8910 #2 control write
-OUTPUT 04 = MSM5205 write
-OUTPUT 05 = CPU Control
-                bit 0 = MSM5205 trigger
-                bit 1 = external nmi enable
-
-1P Version Info:
----------------
-Same as VS version but with a DAC instead of a MSM5205. Also some minor
-IO ports and memory map changes. Dip switches differ too.
-
-***************************************************************************/
+/*
+ * Karate Champ - (c) 1984 Data East
+ *
+ * driver by Ernesto Corvi
+ *
+ * Changes:
+ * (1999/11/11 Takahiro Nogi)
+ * Changed "karatedo" to "karatevs".
+ * Supported "karatedo".
+ * Corrected DIPSW settings.(kchamp/karatedo)
+ *
+ * Currently supported sets:
+ * Karate Champ - 1 Player Version (kchamp)
+ * Karate Champ - VS Version (kchampvs)
+ * Karate Champ - 1 Player Version Japanese (karatedo)
+ * Karate Champ - VS Version Japanese (karatevs)
+ *
+ * VS Version Info:
+ * Memory Map:
+ * Main CPU
+ * 0000-bfff ROM (encrypted)
+ * c000-cfff RAM
+ * d000-d3ff char videoram
+ * d400-d7ff color videoram
+ * d800-d8ff sprites
+ * e000-ffff ROM (encrypted)
+ *
+ * Sound CPU
+ * 0000-5fff ROM
+ * 6000-6300 RAM
+ *
+ * IO Ports:
+ * Main CPU
+ * INPUT  00 = Player 1 Controls - ( ACTIVE LOW )
+ * INPUT  40 = Player 2 Controls - ( ACTIVE LOW )
+ * INPUT  80 = Coins and Start Buttons - ( ACTIVE LOW )
+ * INPUT  C0 = Dip Switches - ( ACTIVE LOW )
+ * OUTPUT 00 = Screen Flip
+ * OUTPUT 01 = CPU Control
+ *                 bit 0 = external nmi enable
+ * OUTPUT 02 = Sound Reset
+ * OUTPUT 40 = Sound latch write
+ *
+ * Sound CPU
+ * INPUT  01 = Sound latch read
+ * OUTPUT 00 = AY8910 #1 data write
+ * OUTPUT 01 = AY8910 #1 control write
+ * OUTPUT 02 = AY8910 #2 data write
+ * OUTPUT 03 = AY8910 #2 control write
+ * OUTPUT 04 = MSM5205 write
+ * OUTPUT 05 = CPU Control
+ *                 bit 0 = MSM5205 trigger
+ *                 bit 1 = external nmi enable
+ *
+ * 1P Version Info:
+ * Same as VS version but with a DAC instead of a MSM5205. Also some minor
+ * IO ports and memory map changes. Dip switches differ too.
+ */
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "sound/ay8910.h"
@@ -172,10 +167,6 @@ static ADDRESS_MAP_START( sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x05, 0x05) AM_WRITE(sound_control_w)
 ADDRESS_MAP_END
 
-/********************
-* 1 Player Version  *
-********************/
-
 static ADDRESS_MAP_START( kc_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM)
@@ -212,8 +203,10 @@ static READ8_HANDLER( sound_reset_r ) {
 static WRITE8_HANDLER( kc_sound_control_w ) {
 	if ( offset == 0 )
 		sound_nmi_enable = ( ( data >> 7 ) & 1 );
-//  else
-//      DAC_set_volume(0,( data == 1 ) ? 255 : 0,0);
+/*
+ * else
+ *     DAC_set_volume(0,( data == 1 ) ? 255 : 0,0);
+ */
 }
 
 static ADDRESS_MAP_START( kc_readport, ADDRESS_SPACE_IO, 8 )
@@ -303,10 +296,6 @@ INPUT_PORTS_START( kchampvs )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-
-/********************
-* 1 Player Version  *
-********************/
 
 INPUT_PORTS_START( kchamp )
 	PORT_START	/* IN0 */
@@ -430,10 +419,6 @@ static struct MSM5205interface msm_interface =
 	MSM5205_S96_4B	/* 1 / 96 = 3906.25Hz playback */
 };
 
-/********************
-* 1 Player Version  *
-********************/
-
 static INTERRUPT_GEN( sound_int ) {
 
 	if ( sound_nmi_enable )
@@ -484,10 +469,6 @@ static MACHINE_DRIVER_START( kchampvs )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-/********************
-* 1 Player Version  *
-********************/
-
 static MACHINE_DRIVER_START( kchamp )
 
 	/* basic machine hardware */
@@ -531,12 +512,6 @@ static MACHINE_DRIVER_START( kchamp )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.15)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( kchamp )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -718,14 +693,14 @@ static DRIVER_INIT( kchampvs )
 		decrypted[A] = (rom[A] & 0x55) | ((rom[A] & 0x88) >> 2) | ((rom[A] & 0x22) << 2);
 
 	/*
-        Note that the first 4 opcodes that the program
-        executes aren't encrypted for some obscure reason.
-        The address for the 2nd opcode (a jump) is encrypted too.
-        It's not clear what the 3rd and 4th opcode are supposed to do,
-        they just write to a RAM location. This write might be what
-        turns the encryption on, but this doesn't explain the
-        encrypted address for the jump.
-     */
+	 * Note that the first 4 opcodes that the program
+	 * executes aren't encrypted for some obscure reason.
+	 * The address for the 2nd opcode (a jump) is encrypted too.
+	 * It's not clear what the 3rd and 4th opcode are supposed to do,
+	 * they just write to a RAM location. This write might be what
+	 * turns the encryption on, but this doesn't explain the
+	 * encrypted address for the jump.
+	 */
 	decrypted[0] = rom[0];	/* this is a jump */
 	A = rom[1] + 256 * rom[2];
 	decrypted[A] = rom[A];	/* fix opcode on first jump address (again, a jump) */

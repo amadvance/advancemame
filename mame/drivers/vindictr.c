@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Vindicators hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Vindicators (1988) [8 sets]
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari Vindicators hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Vindicators (1988) [8 sets]
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -25,12 +21,6 @@
 #include "vindictr.h"
 
 
-
-/*************************************
- *
- *  Initialization
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -58,12 +48,6 @@ static MACHINE_RESET( vindictr )
 
 
 
-/*************************************
- *
- *  I/O handling
- *
- *************************************/
-
 static READ16_HANDLER( port1_r )
 {
 	int result = readinputport(1);
@@ -74,12 +58,6 @@ static READ16_HANDLER( port1_r )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) | AMEF_ABITS(22) )
@@ -104,12 +82,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( vindictr )
 	PORT_START_TAG("26000")
@@ -150,12 +122,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout anlayout =
 {
 	8,8,
@@ -189,12 +155,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( vindictr )
 
 	/* basic machine hardware */
@@ -222,12 +182,6 @@ static MACHINE_DRIVER_START( vindictr )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( vindictr )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )	/* 6*64k for 68000 code */
@@ -534,12 +488,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( vindictr )
 {
 	atarigen_eeprom_default = NULL;
@@ -547,12 +495,6 @@ static DRIVER_INIT( vindictr )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1988, vindictr, 0,        vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (rev 5)", 0 )
 GAME( 1988, vindicte, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (Europe, rev 5)", 0 )

@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Prehistoric Isle in 1930 (World)        (c) 1989 SNK
-    Prehistoric Isle in 1930 (USA)          (c) 1989 SNK
-    Genshi-Tou 1930's (Japan)               (c) 1989 SNK
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ * Prehistoric Isle in 1930 (World)        (c) 1989 SNK
+ * Prehistoric Isle in 1930 (USA)          (c) 1989 SNK
+ * Genshi-Tou 1930's (Japan)               (c) 1989 SNK
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "sound/upd7759.h"
@@ -26,15 +24,11 @@ extern UINT16 *prehisle_bg_videoram16;
 
 static UINT16 *prehisle_ram16;
 
-/******************************************************************************/
-
 static WRITE16_HANDLER( prehisle_sound16_w )
 {
 	soundlatch_w(0, data & 0xff);
 	cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
-
-/*******************************************************************************/
 
 static ADDRESS_MAP_START( prehisle_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
@@ -57,8 +51,6 @@ static ADDRESS_MAP_START( prehisle_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0f0000, 0x0ff0ff) AM_WRITE(prehisle_control16_w)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static WRITE8_HANDLER( D7759_write_port_0_w )
 {
 	upd7759_port_w(offset,data);
@@ -75,7 +67,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( prehisle_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xefff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0xf800, 0xf800) AM_WRITE(MWA8_NOP)	// ???
+	AM_RANGE(0xf800, 0xf800) AM_WRITE(MWA8_NOP)	/* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( prehisle_sound_readport, ADDRESS_SPACE_IO, 8 )
@@ -90,8 +82,6 @@ static ADDRESS_MAP_START( prehisle_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x40, 0x40) AM_WRITE(D7759_write_port_0_w)
 	AM_RANGE(0x80, 0x80) AM_WRITE(upd7759_0_reset_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( prehisle )
 	PORT_START	/* Player 1 controls */
@@ -168,8 +158,6 @@ INPUT_PORTS_START( prehisle )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_VBLANK )
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,	/* 8*8 characters */
@@ -216,8 +204,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/******************************************************************************/
-
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -232,8 +218,6 @@ static struct upd7759_interface upd7759_interface =
 {
 	REGION_SOUND1			/* memory region */
 };
-
-/******************************************************************************/
 
 static MACHINE_DRIVER_START( prehisle )
 
@@ -271,8 +255,6 @@ static MACHINE_DRIVER_START( prehisle )
 	MDRV_SOUND_CONFIG(upd7759_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.90)
 MACHINE_DRIVER_END
-
-/******************************************************************************/
 
 ROM_START( prehisle )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )
@@ -358,8 +340,6 @@ ROM_START( gensitou )
 	ROM_LOAD( "gt.4",  0x000000, 0x20000, CRC(85dfb9ec) SHA1(78c865e7ccffddb71dcddccab358fa945f521f25) )
 ROM_END
 
-/******************************************************************************/
-
 static READ16_HANDLER( world_cycle_r )
 {
 	int pc=activecpu_get_pc();
@@ -410,8 +390,6 @@ static DRIVER_INIT( gensitou )
 {
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x70024, 0x70025, 0, 0, jap_cycle_r);
 }
-
-/******************************************************************************/
 
 GAME( 1989, prehisle, 0,		prehisle, prehisle, prehisle, ROT0, "SNK", "Prehistoric Isle in 1930 (World)", 0 )
 GAME( 1989, prehislu, prehisle, prehisle, prehisle, prehislu, ROT0, "SNK of America", "Prehistoric Isle in 1930 (US)", 0 )

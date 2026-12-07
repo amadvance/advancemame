@@ -1,157 +1,148 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Curt Coder
-/***************************************************************************
-	commodore c16 home computer
-
-	PeT mess@utanet.at
-
-	documentation
-	 www.funet.fi
-
-***************************************************************************/
+/*
+ * commodore c16 home computer
+ *
+ * PeT mess@utanet.at
+ *
+ * documentation
+ *  www.funet.fi
+ */
 
 /*
-------------------------------------
-c16 commodore c16/c116/c232/c264 (pal version)
-plus4	commodore plus4 (ntsc version)
-c364 commodore c364/v364 prototype (ntsc version)
-------------------------------------
-(beta version)
-
-if the game runs to fast with the ntsc version, try the pal version!
-flickering affects in one video version, try the other video version
-
-c16(pal version, ntsc version?):
- design like the vc20/c64
- sequel to c64
- other keyboardlayout,
- worse soundchip,
- more colors, but no sprites,
- other tape and gameports plugs
- 16 kbyte ram
- newer basic and kernal (ieee floppy support)
-
-c116(pal version, ntsc version?):
- 100% softwarecompatible to c16
- small and flat
- gummi keys
-
-232:
- video system versions (?)
- plus4 case
- 32 kbyte ram
- userport?, acia6551 chip?
-
-264:
- video system versions (?)
- plus4 case
- 64 kbyte ram
- userport?, acia6551 chip?
-
-plus4(pal version, ntsc version?):
- in emu ntsc version!
- case like c116, but with normal keys
- 64 kbyte ram
- userport
- build in additional rom with programs
-
-c364 prototype:
- video system versions (?)
- like plus4, but with additional numeric keyblock
- slightly modified kernel rom
- build in speech hardware/rom
-
-state
------
-rasterline based video system
- imperfect scrolling support (when 40 columns or 25 lines)
- lightpen support missing?
- should be enough for 95% of the games and programs
-imperfect sound
-keyboard, joystick 1 and 2
-no speech hardware (c364)
-simple tape support
-serial bus
- simple disk drives
- no printer or other devices
-expansion modules
- rom cartridges
- simple ieee488 floppy support (c1551 floppy disk drive)
- no other expansion modules
-no userport (plus4)
- no rs232/v.24 interface
-quickloader
-
-some unsolved problems
- memory check by c16 kernel will not recognize more memory without restart of mess
- cpu clock switching/changing (overclocking should it be)
-
-Keys
-----
-Some PC-Keyboards does not behave well when special two or more keys are
-pressed at the same time
-(with my keyboard printscreen clears the pressed pause key!)
-
-shift-cbm switches between upper-only and normal character set
-(when wrong characters on screen this can help)
-run (shift-stop) loads first program from device 8 (dload"*) and starts it
-stop-reset activates monitor (use x to leave it)
-
-Tape
-----
-(DAC 1 volume in noise volume)
-loading of wav, prg and prg files in zip archiv
-commandline -cassette image
-wav:
- 8 or 16(not tested) bit, mono, 5000 Hz minimum
- has the same problems like an original tape drive (tone head must
- be adjusted to get working(no load error,...) wav-files)
-zip:
- must be placed in current directory
- prg's are played in the order of the files in zip file
-
-use LOAD or LOAD"" or LOAD"",1 for loading of normal programs
-use LOAD"",1,1 for loading programs to their special address
-
-several programs relies on more features
-(loading other file types, writing, ...)
-
-Discs
------
-only file load from drive 8 and 9 implemented
- loads file from rom directory (*.prg,*p00) (must NOT be specified on commandline)
- or file from d64 image (here also directory LOAD"$",8 supported)
-use DLOAD"filename"
-or LOAD"filename",8
-or LOAD"filename",8,1 (for loading machine language programs at their address)
-for loading
-type RUN or the appropriate sys call to start them
-
-several programs rely on more features
-(loading other file types, writing, ...)
-
-most games rely on starting own programs in the floppy drive
-(and therefor cpu level emulation is needed)
-
-Roms
-----
-.bin .rom .lo .hi .prg
-files with boot-sign in it
-  recogniced as roms
-
-.prg files loaded at address in its first two bytes
-.bin, .rom, .lo , .hi roms loaded to cs1 low, cs1 high, cs2 low, cs2 high
- address accordingly to order in command line
-
-Quickloader
------------
-.prg files supported
-loads program into memory and sets program end pointer
-(works with most programs)
-program ready to get started with RUN
-loads first rom when you press quickload key (f8)
-
-when problems start with -log and look into error.log file
+ * c16 commodore c16/c116/c232/c264 (pal version)
+ * plus4   commodore plus4 (ntsc version)
+ * c364 commodore c364/v364 prototype (ntsc version)
+ * (beta version)
+ *
+ * if the game runs to fast with the ntsc version, try the pal version!
+ * flickering affects in one video version, try the other video version
+ *
+ * c16(pal version, ntsc version?):
+ *  design like the vc20/c64
+ *  sequel to c64
+ *  other keyboardlayout,
+ *  worse soundchip,
+ *  more colors, but no sprites,
+ *  other tape and gameports plugs
+ *  16 kbyte ram
+ *  newer basic and kernal (ieee floppy support)
+ *
+ * c116(pal version, ntsc version?):
+ *  100% softwarecompatible to c16
+ *  small and flat
+ *  gummi keys
+ *
+ * 232:
+ *  video system versions (?)
+ *  plus4 case
+ *  32 kbyte ram
+ *  userport?, acia6551 chip?
+ *
+ * 264:
+ *  video system versions (?)
+ *  plus4 case
+ *  64 kbyte ram
+ *  userport?, acia6551 chip?
+ *
+ * plus4(pal version, ntsc version?):
+ *  in emu ntsc version!
+ *  case like c116, but with normal keys
+ *  64 kbyte ram
+ *  userport
+ *  build in additional rom with programs
+ *
+ * c364 prototype:
+ *  video system versions (?)
+ *  like plus4, but with additional numeric keyblock
+ *  slightly modified kernel rom
+ *  build in speech hardware/rom
+ *
+ * state
+ * rasterline based video system
+ *  imperfect scrolling support (when 40 columns or 25 lines)
+ *  lightpen support missing?
+ *  should be enough for 95% of the games and programs
+ * imperfect sound
+ * keyboard, joystick 1 and 2
+ * no speech hardware (c364)
+ * simple tape support
+ * serial bus
+ *  simple disk drives
+ *  no printer or other devices
+ * expansion modules
+ *  rom cartridges
+ *  simple ieee488 floppy support (c1551 floppy disk drive)
+ *  no other expansion modules
+ * no userport (plus4)
+ *  no rs232/v.24 interface
+ * quickloader
+ *
+ * some unsolved problems
+ *  memory check by c16 kernel will not recognize more memory without restart of mess
+ *  cpu clock switching/changing (overclocking should it be)
+ *
+ * Keys
+ * Some PC-Keyboards does not behave well when special two or more keys are
+ * pressed at the same time
+ * (with my keyboard printscreen clears the pressed pause key!)
+ *
+ * shift-cbm switches between upper-only and normal character set
+ * (when wrong characters on screen this can help)
+ * run (shift-stop) loads first program from device 8 (dload"*) and starts it
+ * stop-reset activates monitor (use x to leave it)
+ *
+ * Tape
+ * (DAC 1 volume in noise volume)
+ * loading of wav, prg and prg files in zip archiv
+ * commandline -cassette image
+ * wav:
+ *  8 or 16(not tested) bit, mono, 5000 Hz minimum
+ *  has the same problems like an original tape drive (tone head must
+ *  be adjusted to get working(no load error,...) wav-files)
+ * zip:
+ *  must be placed in current directory
+ *  prg's are played in the order of the files in zip file
+ *
+ * use LOAD or LOAD"" or LOAD"",1 for loading of normal programs
+ * use LOAD"",1,1 for loading programs to their special address
+ *
+ * several programs relies on more features
+ * (loading other file types, writing, ...)
+ *
+ * Discs
+ * only file load from drive 8 and 9 implemented
+ *  loads file from rom directory (*.prg,*p00) (must NOT be specified on commandline)
+ *  or file from d64 image (here also directory LOAD"$",8 supported)
+ * use DLOAD"filename"
+ * or LOAD"filename",8
+ * or LOAD"filename",8,1 (for loading machine language programs at their address)
+ * for loading
+ * type RUN or the appropriate sys call to start them
+ *
+ * several programs rely on more features
+ * (loading other file types, writing, ...)
+ *
+ * most games rely on starting own programs in the floppy drive
+ * (and therefor cpu level emulation is needed)
+ *
+ * Roms
+ * .bin .rom .lo .hi .prg
+ * files with boot-sign in it
+ *   recogniced as roms
+ *
+ * .prg files loaded at address in its first two bytes
+ * .bin, .rom, .lo , .hi roms loaded to cs1 low, cs1 high, cs2 low, cs2 high
+ *  address accordingly to order in command line
+ *
+ * Quickloader
+ * .prg files supported
+ * loads program into memory and sets program end pointer
+ * (works with most programs)
+ * program ready to get started with RUN
+ * loads first rom when you press quickload key (f8)
+ *
+ * when problems start with -log and look into error.log file
  */
 
 
@@ -176,7 +167,7 @@ when problems start with -log and look into error.log file
  *
  * ports 0xfd00 till 0xff3f are always read/writeable for the cpu
  * for the video interface chip it seams to read from
- * ram or from rom in this	area
+ * ram or from rom in this  area
  *
  * writes go always to ram
  * only 16 KByte Ram mapped to 0x4000,0x8000,0xc000
@@ -212,7 +203,7 @@ static ADDRESS_MAP_START( c16_readmem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xfd30, 0xfd3f) AM_READ( c16_6529_port_r) /* 6529 keyboard matrix */
 	AM_RANGE(0xff00, 0xff1f) AM_READ( ted7360_port_r)
 	AM_RANGE(0xff20, 0xffff) AM_READ( MRA8_BANK8)
-/*	{ 0x10000, 0x3ffff, MRA8_ROM }, */
+/* { 0x10000, 0x3ffff, MRA8_ROM }, */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( c16_writemem , ADDRESS_SPACE_PROGRAM, 8)
@@ -237,7 +228,7 @@ static ADDRESS_MAP_START( plus4_readmem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xfd30, 0xfd3f) AM_READ( c16_6529_port_r) /* 6529 keyboard matrix */
 	AM_RANGE(0xff00, 0xff1f) AM_READ( ted7360_port_r)
 	AM_RANGE(0xff20, 0xffff) AM_READ( MRA8_BANK8)
-/*	{ 0x10000, 0x3ffff, MRA8_ROM }, */
+/* { 0x10000, 0x3ffff, MRA8_ROM }, */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( plus4_writemem , ADDRESS_SPACE_PROGRAM, 8)
@@ -251,7 +242,7 @@ static ADDRESS_MAP_START( plus4_writemem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xff3e, 0xff3e) AM_WRITE( c16_switch_to_rom)
 	AM_RANGE(0xff3f, 0xff3f) AM_WRITE( c16_switch_to_ram)
 	AM_RANGE(0xff40, 0xffff) AM_WRITE( MWA8_RAM)
-//	{0x10000, 0x3ffff, MWA8_ROM},
+/* {0x10000, 0x3ffff, MWA8_ROM}, */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( c364_readmem , ADDRESS_SPACE_PROGRAM, 8)
@@ -265,7 +256,7 @@ static ADDRESS_MAP_START( c364_readmem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xfd30, 0xfd3f) AM_READ( c16_6529_port_r) /* 6529 keyboard matrix */
 	AM_RANGE(0xff00, 0xff1f) AM_READ( ted7360_port_r)
 	AM_RANGE(0xff20, 0xffff) AM_READ( MRA8_BANK8)
-/*	{ 0x10000, 0x3ffff, MRA8_ROM }, */
+/* { 0x10000, 0x3ffff, MRA8_ROM }, */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( c364_writemem , ADDRESS_SPACE_PROGRAM, 8)
@@ -280,7 +271,7 @@ static ADDRESS_MAP_START( c364_writemem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xff3e, 0xff3e) AM_WRITE( c16_switch_to_rom)
 	AM_RANGE(0xff3f, 0xff3f) AM_WRITE( c16_switch_to_ram)
 	AM_RANGE(0xff40, 0xffff) AM_WRITE( MWA8_RAM)
-//	{0x10000, 0x3ffff, MWA8_ROM},
+/* {0x10000, 0x3ffff, MWA8_ROM}, */
 ADDRESS_MAP_END
 
 #define DIPS_HELPER(bit, name, keycode) \
@@ -339,7 +330,7 @@ static INPUT_PORTS_START( ports_both )
 	PORT_BIT ( 0x8000, 0, IPT_DIPSWITCH_NAME) PORT_NAME("SHIFT-Lock (switch)") PORT_CODE(KEYCODE_CAPSLOCK) PORT_TOGGLE
 	PORT_DIPSETTING(  0, DEF_STR(Off) )
 	PORT_DIPSETTING( 0x8000, DEF_STR(On) )
-	/*PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("SHIFT-LOCK (switch)") PORT_CODE(KEYCODE_CAPSLOCK) */
+	/* PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("SHIFT-LOCK (switch)") PORT_CODE(KEYCODE_CAPSLOCK) */
 	DIPS_HELPER( 0x4000, "A", KEYCODE_A)					PORT_CHAR('A')
 	DIPS_HELPER( 0x2000, "S", KEYCODE_S)					PORT_CHAR('S')
 	DIPS_HELPER( 0x1000, "D", KEYCODE_D)					PORT_CHAR('D')
@@ -378,7 +369,7 @@ static INPUT_PORTS_START( ports_both )
 	PORT_DIPNAME ( 0x2000, 0, "Swap Gameport 1 and 2") PORT_CODE(KEYCODE_NUMLOCK)
 	PORT_DIPSETTING(  0, DEF_STR(No) )
 	PORT_DIPSETTING( 0x2000, DEF_STR(Yes) )
-	/*PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPF_TOGGLE) PORT_NAME("Swap Gameport 1 and 2") PORT_CODE(KEYCODE_NUMLOCK)*/
+	/* PORT_BIT( 0x2000, IP_ACTIVE_HIGH, IPF_TOGGLE) PORT_NAME("Swap Gameport 1 and 2") PORT_CODE(KEYCODE_NUMLOCK) */
 	DIPS_HELPER( 0x08, "Quickload", KEYCODE_F8)
 	DIPS_HELPER( 0x04, "Tape Drive Play",       KEYCODE_F5)
 	DIPS_HELPER( 0x02, "Tape Drive Record",     KEYCODE_F6)
@@ -513,7 +504,9 @@ INPUT_PORTS_START (plus4v)
 INPUT_PORTS_END
 
 
-/* Initialise the c16 palette */
+/**
+ * Initialise the c16 palette
+ */
 static PALETTE_INIT( c16 )
 {
 	palette_set_colors(0, ted7360_palette, sizeof(ted7360_palette) / 3);
@@ -692,14 +685,14 @@ static void c16cart_device_getinfo(const device_class *devclass, UINT32 state, u
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_c16_rom; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_c16_rom; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "bin,rom"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -710,13 +703,13 @@ static void c16_quickload_getinfo(const device_class *devclass, UINT32 state, un
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "p00,prg"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_cbm_c16; break;
 
-		/* --- the following bits of info are returned as doubles --- */
+		/* the following bits of info are returned as doubles */
 		case DEVINFO_FLOAT_QUICKLOAD_DELAY:				info->d = CBM_QUICKLOAD_DELAY; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -777,7 +770,7 @@ SYSTEM_CONFIG_START(plusv)
 	CONFIG_RAM_DEFAULT(64 * 1024)
 SYSTEM_CONFIG_END
 
-/*		YEAR	NAME	PARENT	COMPAT	MACHINE INPUT	INIT	CONFIG   COMPANY 								FULLNAME */
+/* YEAR	NAME	PARENT	COMPAT	MACHINE INPUT	INIT	CONFIG   COMPANY 								FULLNAME */
 COMP ( 1984,	c16,	0,		0,		c16,	c16,	c16,	c16,     "Commodore Business Machines Co.",      "Commodore 16/116/232/264 (PAL)", 0)
 COMP ( 1984,	c16hun, c16,	0,		c16,	c16,	c16,	c16,     "Commodore Business Machines Co.",      "Commodore 16 Novotrade (PAL, Hungarian Character Set)", 0)
 COMP ( 1984,	c16c,	c16,	0,		c16c,	c16c,	c16,	c16c,    "Commodore Business Machines Co.",      "Commodore 16/116/232/264 (PAL), 1551", GAME_NOT_WORKING)

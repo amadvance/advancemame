@@ -1,15 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Michael Zapf
 /*
-	Atmel at29c040a flash EEPROM
-
-	512k*8 FEEPROM, organized in pages of 256 bytes.
-
-	References:
-	Datasheets were found on Atmel's site (www.atmel.com)
-
-	Raphael Nabet 2003
-*/
+ * Atmel at29c040a flash EEPROM
+ *
+ * 512k*8 FEEPROM, organized in pages of 256 bytes.
+ *
+ * References:
+ * Datasheets were found on Atmel's site (www.atmel.com)
+ *
+ * Raphael Nabet 2003
+ */
 
 #include "driver.h"
 #include "at29040.h"
@@ -25,20 +25,20 @@
 #define BYTE_ADDRESS_MASK   0x000ff
 
 /*
-	at29c40a state
-
-	Command states (s_cmd_0 is the initial state):
-	s_cmd_0: default state
-	s_cmd_1: state after writing aa to 5555
-	s_cmd_2: state after writing 55 to 2aaa
-
-	Programming states (s_programming_0 is the initial state):
-	s_programming_0: default state
-	s_programming_1: a program and enable/disable lock command  has been
-		executed, but programming has not actually started.
-	s_programming_2: the programming buffer is being written to
-	s_programming_3: the programming buffer is being burnt to flash ROM
-*/
+ * at29c40a state
+ *
+ * Command states (s_cmd_0 is the initial state):
+ * s_cmd_0: default state
+ * s_cmd_1: state after writing aa to 5555
+ * s_cmd_2: state after writing 55 to 2aaa
+ *
+ * Programming states (s_programming_0 is the initial state):
+ * s_programming_0: default state
+ * s_programming_1: a program and enable/disable lock command  has been
+ *     executed, but programming has not actually started.
+ * s_programming_2: the programming buffer is being written to
+ * s_programming_3: the programming buffer is being burnt to flash ROM
+ */
 static struct
 {
 	UINT8 *data_ptr;
@@ -75,9 +75,9 @@ static struct
 } at29c040a[MAX_AT29C040A];
 
 
-/*
-	programming timer callback
-*/
+/**
+ * Programming timer callback
+ */
 static void at29c040a_programming_timer_callback(int id)
 {
 	switch (at29c040a[id].s_pgm)
@@ -117,26 +117,26 @@ static void at29c040a_programming_timer_callback(int id)
 	}
 }
 
-/*
-	Initialize one FEEPROM chip: may be called at driver init or image load
-	time (or machine init time if you don't use MESS image core)
-*/
+/**
+ * Initialize one FEEPROM chip: may be called at driver init or image load
+ * time (or machine init time if you don't use MESS image core)
+ */
 void at29c040a_init_data_ptr(int id, UINT8 *data_ptr)
 {
 	at29c040a[id].data_ptr = data_ptr;
 }
 
-/*
-	Initialize one FEEPROM chip: must be called at machine init time
-*/
+/**
+ * Initialize one FEEPROM chip: must be called at machine init time
+ */
 void at29c040a_init(int id)
 {
 	at29c040a[id].programming_timer = timer_alloc(at29c040a_programming_timer_callback);
 }
 
-/*
-	load the contents of one FEEPROM file
-*/
+/**
+ * Load the contents of one FEEPROM file
+ */
 int at29c040a_file_load(int id, mame_file *file)
 {
 	UINT8 buf;
@@ -147,8 +147,10 @@ int at29c040a_file_load(int id, mame_file *file)
 	if (buf != 0)
 		return 1;
 
-	/* chip state: lower boot block lockout, higher boot block lockout,
-	software data protect */
+	/*
+	 * chip state: lower boot block lockout, higher boot block lockout,
+	 * software data protect
+	 */
 	if (mame_fread(file, & buf, 1) != 1)
 		return 1;
 	at29c040a[id].s_lower_bbl = (buf >> 2) & 1;
@@ -164,9 +166,9 @@ int at29c040a_file_load(int id, mame_file *file)
 	return 0;
 }
 
-/*
-	save the FEEPROM contents to file
-*/
+/**
+ * Save the FEEPROM contents to file
+ */
 int at29c040a_file_save(int id, mame_file *file)
 {
 	UINT8 buf;
@@ -176,8 +178,10 @@ int at29c040a_file_save(int id, mame_file *file)
 	if (mame_fwrite(file, & buf, 1) != 1)
 		return 1;
 
-	/* chip state: lower boot block lockout, higher boot block lockout,
-	software data protect */
+	/*
+	 * chip state: lower boot block lockout, higher boot block lockout,
+	 * software data protect
+	 */
 	buf = (at29c040a[id].s_lower_bbl << 2) | (at29c040a[id].s_higher_bbl << 1) | at29c040a[id].s_sdp;
 	if (mame_fwrite(file, & buf, 1) != 1)
 		return 1;
@@ -194,9 +198,9 @@ int at29c040a_get_dirty_flag(int id)
 	return at29c040a[id].s_dirty;
 }
 
-/*
-	read a byte from FEEPROM
-*/
+/**
+ * Read a byte from FEEPROM
+ */
 UINT8 at29c040a_r(int id, offs_t offset)
 {
 	int reply;
@@ -211,8 +215,10 @@ UINT8 at29c040a_r(int id, offs_t offset)
 	/* reading before the start of a programming cycle cancels it (right???) */
 	if (at29c040a[id].s_pgm == s_pgm_1)
 	{
-		/* attempty to access a locked out boot block: cancel programming
-		command if necessary */
+		/*
+		 * attempty to access a locked out boot block: cancel programming
+		 * command if necessary
+		 */
 		at29c040a[id].s_pgm = s_pgm_0;
 		at29c040a[id].s_enabling_sdb = FALSE;
 		at29c040a[id].s_disabling_sdb = FALSE;
@@ -265,9 +271,9 @@ UINT8 at29c040a_r(int id, offs_t offset)
 	return reply;
 }
 
-/*
-	write a byte to FEEPROM
-*/
+/**
+ * Write a byte to FEEPROM
+ */
 void at29c040a_w(int id, offs_t offset, UINT8 data)
 {
 	offset &= ADDRESS_MASK;
@@ -325,7 +331,7 @@ void at29c040a_w(int id, offs_t offset, UINT8 data)
 			switch (data)
 			{
 			case 0x10:
-				/*  Software chip erase */
+				/* Software chip erase */
 				if (at29c040a[id].s_cmd_0x80_flag)
 				{
 					if (at29c040a[id].s_lower_bbl || at29c040a[id].s_higher_bbl)
@@ -401,8 +407,10 @@ void at29c040a_w(int id, offs_t offset, UINT8 data)
 		if (((offset < BOOT_BLOCK_SIZE) && at29c040a[id].s_lower_bbl)
 			|| ((offset >= FEEPROM_SIZE-BOOT_BLOCK_SIZE) && at29c040a[id].s_higher_bbl))
 		{
-			/* attempty to access a locked out boot block: cancel programming
-			command if necessary */
+			/*
+			 * attempty to access a locked out boot block: cancel programming
+			 * command if necessary
+			 */
 			at29c040a[id].s_pgm = s_pgm_0;
 			at29c040a[id].s_enabling_sdb = FALSE;
 			at29c040a[id].s_disabling_sdb = FALSE;

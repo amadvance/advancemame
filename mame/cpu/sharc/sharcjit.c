@@ -1,48 +1,44 @@
 // license:BSD-3-Clause
 // copyright-holders:Andrea Mazzoleni
-/***************************************************************************
-
-    sharcjit.c
-
-    Optional ADSP-2106x SHARC recompiler built on sljit (included by
-    sharc.c, after the opcodes). Blocks of up to SHARC_JIT_MAX_BLOCK
-    instructions of the internal program memory, decoded once:
-
-    - the instructions that only work on registers and memory (compute,
-      data moves, immediate loads and the DAG modifies) run back to back:
-      they never see the pipeline addresses, the stacks or the system
-      registers, so the block keeps PC, DADDR, FADDR and NFADDR and the
-      cycle count up to date only where it leaves. Before an instruction
-      that can reach a driver handler the PC is set, as the handlers may
-      look at it;
-    - the most frequent of them are native code: the R and I registers,
-      the accesses to the internal data memory and the DAG updates inline,
-      the conditions, the ALU, multiplier and shifter operations and the
-      other uregs as direct calls of their C functions. An access outside
-      the internal memory, or a write over translated code, decided before
-      any side effect, runs the instruction's C handler instead;
-    - any other instruction (jumps, calls, loops, stack and system register
-      writes, IDLE) ends the block: it runs with the whole state up to date
-      and the interpreter's steps after it;
-    - the end of the current loop (LADDR) is checked before every
-      instruction, and the block leaves before it, so the interpreter runs
-      the loop step;
-    - an access stalled by a driver handler (sharc_stall) leaves the block
-      with the state of the interpreter's rewind; a write over translated
-      code, a stalled external write or a handler ending the timeslice
-      (the cycle count changed) leaves after the instruction.
-
-    A block only starts with no delayed branch pending, no system register
-    write latency and no DMA running, and only when the whole of it fits in
-    the timeslice, so every instruction runs with the same cycles as in the
-    interpreter. The ASTAT history (astat_old ...) is only read by the loop
-    step, so it is shifted after each instruction instead of before.
-
-    Writes over translated code (by any instruction, the DMA or the host)
-    drop every translation at the next dispatch; reset and a loaded state
-    too. Each SHARC instance has its own translations.
-
-***************************************************************************/
+/*
+ * Optional ADSP-2106x SHARC recompiler built on sljit (included by
+ * sharc.c, after the opcodes). Blocks of up to SHARC_JIT_MAX_BLOCK
+ * instructions of the internal program memory, decoded once:
+ *
+ * - the instructions that only work on registers and memory (compute,
+ *   data moves, immediate loads and the DAG modifies) run back to back:
+ *   they never see the pipeline addresses, the stacks or the system
+ *   registers, so the block keeps PC, DADDR, FADDR and NFADDR and the
+ *   cycle count up to date only where it leaves. Before an instruction
+ *   that can reach a driver handler the PC is set, as the handlers may
+ *   look at it;
+ * - the most frequent of them are native code: the R and I registers,
+ *   the accesses to the internal data memory and the DAG updates inline,
+ *   the conditions, the ALU, multiplier and shifter operations and the
+ *   other uregs as direct calls of their C functions. An access outside
+ *   the internal memory, or a write over translated code, decided before
+ *   any side effect, runs the instruction's C handler instead;
+ * - any other instruction (jumps, calls, loops, stack and system register
+ *   writes, IDLE) ends the block: it runs with the whole state up to date
+ *   and the interpreter's steps after it;
+ * - the end of the current loop (LADDR) is checked before every
+ *   instruction, and the block leaves before it, so the interpreter runs
+ *   the loop step;
+ * - an access stalled by a driver handler (sharc_stall) leaves the block
+ *   with the state of the interpreter's rewind; a write over translated
+ *   code, a stalled external write or a handler ending the timeslice
+ *   (the cycle count changed) leaves after the instruction.
+ *
+ * A block only starts with no delayed branch pending, no system register
+ * write latency and no DMA running, and only when the whole of it fits in
+ * the timeslice, so every instruction runs with the same cycles as in the
+ * interpreter. The ASTAT history (astat_old ...) is only read by the loop
+ * step, so it is shifted after each instruction instead of before.
+ *
+ * Writes over translated code (by any instruction, the DMA or the host)
+ * drop every translation at the next dispatch; reset and a loaded state
+ * too. Each SHARC instance has its own translations.
+ */
 
 #if SHARC_JIT_SUPPORTED
 
@@ -54,7 +50,9 @@ static int sharc_jit_enabled;
 
 typedef void (SLJIT_FUNC *sharc_jit_func)(void);
 
-/* internal program memory addresses with a translation (pm_internal) */
+/**
+ * Internal program memory addresses with a translation (pm_internal)
+ */
 static int sharc_jit_pm_valid(UINT32 a)
 {
 	return a >= SHARC_JIT_PM_BASE && a < SHARC_JIT_PM_BASE + SHARC_JIT_PM_SIZE && (a & 0x7fff) < 0x5000;
@@ -76,13 +74,17 @@ static void sharc_jit_free(sharc_instance *inst)
 	inst->jit_dirty = 0;
 }
 
-/* a write over translated code: everything is dropped at the next dispatch */
+/**
+ * A write over translated code: everything is dropped at the next dispatch
+ */
 static void sharc_jit_code_written(void)
 {
 	sharc_cur->jit_dirty = 1;
 }
 
-/* the words of the internal memory holding the instruction at 'a' */
+/**
+ * The words of the internal memory holding the instruction at 'a'
+ */
 static void sharc_jit_mark(UINT32 a)
 {
 	UINT32 base = 0;
@@ -94,7 +96,9 @@ static void sharc_jit_mark(UINT32 a)
 	map[odd ? base + 0x2000 : base] = 1;
 }
 
-/* the uregs written inside a block: data and DAG registers and PX */
+/**
+ * The uregs written inside a block: data and DAG registers and PX
+ */
 static int sharc_jit_ureg_ok(int ureg)
 {
 	int g = (ureg >> 4) & 0xf;
@@ -130,11 +134,11 @@ static int sharc_jit_kind(UINT64 op)
 	return SJ_FULL;
 }
 
-/*
-    An instruction that ends the block, as the interpreter runs it: the
-    pipeline addresses and the opcode are already set. Returns nonzero
-    when a driver handler stalled it (nothing was committed).
-*/
+/**
+ * An instruction that ends the block, as the interpreter runs it: the
+ * pipeline addresses and the opcode are already set. Returns nonzero
+ * when a driver handler stalled it (nothing was committed).
+ */
 static sljit_sw sharc_jit_full(void)
 {
 	int dma_stalled = 0;
@@ -198,14 +202,18 @@ static sljit_sw sharc_jit_full(void)
 #define SJ_LOCAL_PC			SLJIT_MEM1(SLJIT_SP), 0
 #define SJ_LOCAL_ICOUNT		SLJIT_MEM1(SLJIT_SP), sizeof(sljit_sw)
 
-/* the cycles of 'count' instructions */
+/**
+ * The cycles of 'count' instructions
+ */
 static void sharc_jit_emit_cycles(struct sljit_compiler *C, int count)
 {
 	if (count)
 		sljit_emit_op2(C, SLJIT_SUB32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, count);
 }
 
-/* PC = pc (an immediate, or the PC at the block start when pc is ~0) and the linear fetch addresses after it */
+/**
+ * PC = pc (an immediate, or the PC at the block start when pc is ~0) and the linear fetch addresses after it
+ */
 static void sharc_jit_emit_pipeline(struct sljit_compiler *C, UINT32 pc, UINT32 next)
 {
 	if (pc == 0xffffffff)
@@ -220,7 +228,9 @@ static void sharc_jit_emit_pipeline(struct sljit_compiler *C, UINT32 pc, UINT32 
 	sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(nfaddr), SLJIT_IMM, next + 2);
 }
 
-/* the ASTAT history after an instruction, S2 holding ASTAT before it */
+/**
+ * The ASTAT history after an instruction, S2 holding ASTAT before it
+ */
 static void sharc_jit_emit_history(struct sljit_compiler *C)
 {
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SJ_REG(astat_old_old));
@@ -238,14 +248,14 @@ static void sharc_jit_emit_opcode(struct sljit_compiler *C, UINT64 op)
 }
 
 /*
-    Native code. S0 holds the state, S3 the word of the internal memory
-    of the access, S4 a value kept across the calls, S5 the internal
-    memory. The ALU, multiplier and shifter operations, the conditions and
-    the system uregs go through their C functions, called directly. The
-    code jumps to 'slow' before any side effect when the instruction has to
-    run in C (an access outside the internal memory, or a write over
-    translated code), and to 'skip' when its condition is false.
-*/
+ * Native code. S0 holds the state, S3 the word of the internal memory
+ * of the access, S4 a value kept across the calls, S5 the internal
+ * memory. The ALU, multiplier and shifter operations, the conditions and
+ * the system uregs go through their C functions, called directly. The
+ * code jumps to 'slow' before any side effect when the instruction has to
+ * run in C (an access outside the internal memory, or a write over
+ * translated code), and to 'skip' when its condition is false.
+ */
 typedef struct
 {
 	struct sljit_compiler *C;
@@ -274,7 +284,9 @@ static void sharc_jit_emit_compute(sharc_jit_ctx *x, UINT32 compute)
 	sljit_emit_icall(x->C, SLJIT_CALL, SLJIT_ARGS1V(32), SLJIT_IMM, SLJIT_FUNC_ADDR(COMPUTE));
 }
 
-/* GET_UREG(ureg) into dst */
+/**
+ * GET_UREG(ureg) into dst
+ */
 static void sharc_jit_emit_get_ureg(sharc_jit_ctx *x, int ureg, sljit_s32 dst)
 {
 	struct sljit_compiler *C = x->C;
@@ -293,7 +305,9 @@ static void sharc_jit_emit_get_ureg(sharc_jit_ctx *x, int ureg, sljit_s32 dst)
 	}
 }
 
-/* SET_UREG(ureg, src): src a saved register, R0 or an immediate */
+/**
+ * SET_UREG(ureg, src): src a saved register, R0 or an immediate
+ */
 static void sharc_jit_emit_set_ureg(sharc_jit_ctx *x, int ureg, sljit_s32 src, sljit_sw srcw)
 {
 	struct sljit_compiler *C = x->C;
@@ -311,11 +325,11 @@ static void sharc_jit_emit_set_ureg(sharc_jit_ctx *x, int ureg, sljit_s32 src, s
 	}
 }
 
-/*
-    R0 holds a DM address: S3 = its word in the internal memory (the
-    block in bit 15, as data_2m maps it), or a jump to the slow path when
-    it is outside 0x20000-0x3ffff, or, for a write, over translated code.
-*/
+/**
+ * R0 holds a DM address: S3 = its word in the internal memory (the
+ * block in bit 15, as data_2m maps it), or a jump to the slow path when
+ * it is outside 0x20000-0x3ffff, or, for a write, over translated code.
+ */
 static void sharc_jit_emit_dm_word(sharc_jit_ctx *x, int write)
 {
 	struct sljit_compiler *C = x->C;
@@ -338,7 +352,9 @@ static void sharc_jit_emit_dm_word(sharc_jit_ctx *x, int write)
 
 #define SJ_MEM_WORD		SLJIT_MEM2(SLJIT_S5, SLJIT_S3), 2
 
-/* I += modifier (the M register 'mreg', or 'imm' when mreg < 0), kept in its circular buffer */
+/**
+ * I += modifier (the M register 'mreg', or 'imm' when mreg < 0), kept in its circular buffer
+ */
 static void sharc_jit_emit_modify(sharc_jit_ctx *x, int pm, int i, int mreg, INT32 imm)
 {
 	struct sljit_compiler *C = x->C;
@@ -371,7 +387,9 @@ static void sharc_jit_emit_modify(sharc_jit_ctx *x, int pm, int i, int mreg, INT
 	}
 }
 
-/* the native form of an instruction; 0 when it has none (it then runs in C) */
+/**
+ * The native form of an instruction; 0 when it has none (it then runs in C)
+ */
 static int sharc_jit_emit_native(sharc_jit_ctx *x, UINT64 op)
 {
 	struct sljit_compiler *C = x->C;
@@ -544,10 +562,10 @@ static int sharc_jit_emit_native(sharc_jit_ctx *x, UINT64 op)
 	return 0;
 }
 
-/*
-    The instruction through its C, as the interpreter runs it; a stall
-    (nothing committed) jumps to *stall.
-*/
+/**
+ * The instruction through its C, as the interpreter runs it; a stall
+ * (nothing committed) jumps to *stall.
+ */
 static void sharc_jit_emit_c(struct sljit_compiler *C, UINT32 a, UINT64 op, int kind, struct sljit_jump **stall)
 {
 	sharc_jit_emit_opcode(C, op);
@@ -747,10 +765,10 @@ static void *sharc_jit_compile(UINT32 pc)
 	return code;
 }
 
-/*
-    Runs the block at DADDR, the next instruction, when the state allows
-    it. Returns 0 when the interpreter has to run the next instruction.
-*/
+/**
+ * Runs the block at DADDR, the next instruction, when the state allows
+ * it. Returns 0 when the interpreter has to run the next instruction.
+ */
 static int sharc_jit_run(void)
 {
 	sharc_instance *inst = sharc_cur;
@@ -788,7 +806,9 @@ static int sharc_jit_run(void)
 	return 1;
 }
 
-/* a loaded state: the internal memory changed */
+/**
+ * A loaded state: the internal memory changed
+ */
 static void sharc_jit_postload(void)
 {
 	int i;

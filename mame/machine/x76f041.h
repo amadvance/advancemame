@@ -1,10 +1,7 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
 /*
- * x76f041.h
- *
  * Secure SerialFlash
- *
  */
 
 #if !defined( X76F041_H )

@@ -1,13 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
 /*
- *   A quick-hack 68(7)05 disassembler
+ * A quick-hack 68(7)05 disassembler
  *
- *   Note: this is not the good and proper way to disassemble anything, but it works
+ * Note: this is not the good and proper way to disassemble anything, but it works
  *
- *   I'm afraid to put my name on it, but I feel obligated:
- *   This code written by Aaron Giles (agiles@sirius.com) for the MAME project
- *
+ * I'm afraid to put my name on it, but I feel obligated:
+ * This code written by Aaron Giles (agiles@sirius.com) for the MAME project
  */
 
 #include "debugger.h"

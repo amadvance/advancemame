@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/***************************************************************************
-
-    Z80 CTC implementation
-
-    based on original version (c) 1997, Tatsuyuki Satoh
-
-***************************************************************************/
+/*
+ * Z80 CTC implementation
+ *
+ * based on original version (c) 1997, Tatsuyuki Satoh
+ */
 
 #include "driver.h"
 #include "z80ctc.h"
@@ -14,10 +12,6 @@
 #include "cpu/z80/z80daisy.h"
 
 
-
-/***************************************************************************
-    DEBUGGING
-***************************************************************************/
 
 #define VERBOSE		0
 
@@ -28,10 +22,6 @@
 #endif
 
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 /* these are the bits of the incoming commands to the CTC */
 #define INTERRUPT			0x80
@@ -71,10 +61,6 @@
 
 
 
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
-
 struct _z80ctc
 {
 	UINT8 vector;				/* interrupt vector */
@@ -95,17 +81,9 @@ typedef struct _z80ctc z80ctc;
 
 
 
-/***************************************************************************
-    GLOBALS
-***************************************************************************/
-
 static z80ctc ctcs[MAX_CTC];
 
 
-
-/***************************************************************************
-    INTERNAL STATE MANAGEMENT
-***************************************************************************/
 
 static void interrupt_check(int which)
 {
@@ -143,10 +121,6 @@ static void timercallback(int param)
 }
 
 
-
-/***************************************************************************
-    INITIALIZATION/CONFIGURATION
-***************************************************************************/
 
 void z80ctc_init(int which, z80ctc_interface *intf)
 {
@@ -221,10 +195,9 @@ double z80ctc_getperiod(int which, int ch)
 
 
 
-/***************************************************************************
-    WRITE HANDLERS
-***************************************************************************/
-
+/**
+ * WRITE HANDLERS
+ */
 void z80ctc_w(int which, int ch, UINT8 data)
 {
 	z80ctc *ctc = ctcs + which;
@@ -308,10 +281,9 @@ WRITE8_HANDLER( z80ctc_1_w ) { z80ctc_w(1, offset, data); }
 
 
 
-/***************************************************************************
-    READ HANDLERS
-***************************************************************************/
-
+/**
+ * READ HANDLERS
+ */
 UINT8 z80ctc_r(int which, int ch)
 {
 	z80ctc *ctc = ctcs + which;
@@ -338,10 +310,6 @@ READ8_HANDLER( z80ctc_0_r ) { return z80ctc_r(0, offset); }
 READ8_HANDLER( z80ctc_1_r ) { return z80ctc_r(1, offset); }
 
 
-
-/***************************************************************************
-    EXTERNAL TRIGGERS
-***************************************************************************/
 
 void z80ctc_trg_w(int which, int ch, UINT8 data)
 {
@@ -397,10 +365,6 @@ WRITE8_HANDLER( z80ctc_1_trg2_w ) { z80ctc_trg_w(1, 2, data); }
 WRITE8_HANDLER( z80ctc_1_trg3_w ) { z80ctc_trg_w(1, 3, data); }
 
 
-
-/***************************************************************************
-    DAISY CHAIN INTERFACE
-***************************************************************************/
 
 int z80ctc_irq_state(int which)
 {

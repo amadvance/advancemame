@@ -1,20 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	formats/coco_dsk.h
-
-	Tandy Color Computer / Dragon disk images
-
-*********************************************************************/
+/*
+ * Tandy Color Computer / Dragon disk images
+ */
 
 #ifndef COCO_DSK_H
 #define COCO_DSK_H
 
 #include "formats/flopimg.h"
 
-
-/**************************************************************************/
 
 FLOPPY_OPTIONS_EXTERN(coco);
 

@@ -1,18 +1,14 @@
 // license:GPL-2.0+
 // copyright-holders:Dirk Best
-/***************************************************************************
-
-	Cartrige loading
-
-***************************************************************************/
+/*
+ * Cartrige loading
+ */
 
 #ifndef CARTSLOT_H
 #define CARTSLOT_H
 
 #include <stdlib.h>
 #include "messdrv.h"
-
-/**************************************************************************/
 
 #define ROM_CART_LOAD(index,extensions,offset,length,flags)	\
 	{ ROMENTRY_CARTRIDGE, offset, length, flags, "#" #index "\0" extensions },

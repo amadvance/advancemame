@@ -8,8 +8,6 @@ unsigned char *raiden_back_data,*raiden_fore_data,*raiden_scroll_ram;
 
 static int flipscreen,ALTERNATE;
 
-/******************************************************************************/
-
 READ8_HANDLER( raiden_background_r )
 {
 	return raiden_back_data[offset];

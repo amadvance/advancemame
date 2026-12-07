@@ -289,13 +289,13 @@ INLINE void waveCalcCycleLen(sidOperator* pVoice)
 #endif
 	/* If we keep the value cycleLen between 1 <= x <= 65535, */
 	/* the following check is not required. */
-/*	if ( pVoice->cycleLenCount == 0 ) */
-/*	{ */
-/*#if defined(DIRECT_FIXPOINT) */
-/*#else */
-/*#endif */
-/*	} */
-/*	else */
+/* if ( pVoice->cycleLenCount == 0 ) */
+/* { */
+/* #if defined(DIRECT_FIXPOINT) */
+/* #else */
+/* #endif */
+/* } */
+/* else */
 	{
 #if defined(DIRECT_FIXPOINT)
 		register UINT16 diff = pVoice->cycleLenCount - pVoice->cycleLen.w[HI];
@@ -396,7 +396,7 @@ INLINE void waveCalcFilter(sidOperator* pVoice)
 static INT8 waveCalcMute(sidOperator* pVoice)
 {
 	(*pVoice->ADSRproc)(pVoice);  /* just process envelope */
-	return pVoice->filtIO;//&pVoice->outputMask;
+	return pVoice->filtIO; /* &pVoice->outputMask; */
 }
 
 
@@ -420,9 +420,9 @@ INT8 sidWaveCalcNormal(sidOperator* pVoice)
 	}
 	(*pVoice->waveProc)(pVoice);
 	pVoice->filtIO = ampMod1x8[(*pVoice->ADSRproc)(pVoice)|pVoice->output];
-//	pVoice->filtIO = pVoice->sid->masterVolume; // test for digi sound
+/* pVoice->filtIO = pVoice->sid->masterVolume; // test for digi sound */
 	waveCalcFilter(pVoice);
-	return pVoice->filtIO;//&pVoice->outputMask;
+	return pVoice->filtIO; /* &pVoice->outputMask; */
 }
 
 
@@ -449,10 +449,8 @@ static INT8 waveCalcRangeCheck(sidOperator* pVoice)
 	}
 	pVoice->filtIO = ampMod1x8[(*pVoice->ADSRproc)(pVoice)|pVoice->output];
 	waveCalcFilter(pVoice);
-	return pVoice->filtIO;//&pVoice->outputMask;
+	return pVoice->filtIO; /* &pVoice->outputMask; */
 }
-
-/* -------------------------------------------------- Operator frame set-up 1 */
 
 void sidEmuSet(sidOperator* pVoice)
 {
@@ -498,9 +496,9 @@ void sidEmuSet(sidOperator* pVoice)
     {
 		if (( oldWave & 1 ) !=0 )
 		  enveTemp = ENVE_STARTRELEASE;
-/*		else if ( pVoice->gateOnCtrl ) */
-/*		{ */
-/*		} */
+/* else if ( pVoice->gateOnCtrl ) */
+/* { */
+/* } */
     }
 	else if ( /*pVoice->gateOffCtrl || */((oldWave&1)==0) )
 	{
@@ -543,8 +541,6 @@ void sidEmuSet(sidOperator* pVoice)
 	pVoice->filtEnabled = pVoice->sid->filter.Enabled &&
 		((pVoice->sid->reg[0x17] & pVoice->filtVoiceMask)!=0);
 }
-
-/* -------------------------------------------------- Operator frame set-up 2 */
 
 /* MOS-8580, MOS-6581 (no 70) */
 static ptr2sidVoidFunc sidModeNormalTable[16] =
@@ -617,7 +613,6 @@ void sidEmuSet2(sidOperator* pVoice)
     pVoice->sync = FALSE;
     
     if ( (pVoice->SIDfreq < 16) || ((pVoice->SIDctrl & 8) != 0) )
-//    if ( /*(pVoice->SIDfreq < 16) || */((pVoice->SIDctrl & 8) != 0) )
     {
 	pVoice->outProc = waveCalcMute;
 	if (pVoice->SIDfreq == 0)
@@ -727,9 +722,9 @@ void sidInitWaveformTables(SIDTYPE type)
 
 	k = 0;
 	for ( i = 0; i < 4096; i++ )
-	    squareTable[k++] = 255; //0; my estimation; especial for digi sound
+	    squareTable[k++] = 255; /* 0; my estimation; especial for digi sound */
 	for ( i = 0; i < 4096; i++ )
-	    squareTable[k++] = 0; //255;
+	    squareTable[k++] = 0; /* 255; */
 
 	if ( type==MOS8580 )
 	{

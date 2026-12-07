@@ -194,7 +194,9 @@ static void lay_param_set(lay_env *env, const char *name, const char *value)
 	lay_copy(env->params[i].value, sizeof(env->params[i].value), value);
 }
 
-/* Expand MAME ~parameter~ syntax, avoiding eval or allocation during parsing. */
+/**
+ * Expand MAME ~parameter~ syntax, avoiding eval or allocation during parsing.
+ */
 static void lay_expand(const lay_env *env, const char *src, char *dst, size_t size)
 {
 	int passes;
@@ -625,8 +627,10 @@ static int lay_emit_element(lay_document *doc, lay_view *view, xml_data_node *no
 	{
 		1, 1, 1, 1
 	};
-	/* Legacy overlays tint the screen by multiplication; alpha blending
-	 * would let an opaque colour rectangle hide the entire game. */
+	/*
+	 * Legacy overlays tint the screen by multiplication; alpha blending
+	 * would let an opaque colour rectangle hide the entire game.
+	 */
 	int blend = lay_blend(node, legacy == LAY_OVERLAY ? LAY_MULTIPLY : env->blend);
 	long state = 0;
 
@@ -696,8 +700,10 @@ static int lay_emit_element(lay_document *doc, lay_view *view, xml_data_node *no
 
 static int lay_walk(lay_document *doc, lay_view *view, xml_data_node *parent, lay_env *env, lay_matrix matrix, int depth);
 
-/* Groups can request a new bounding rectangle. Determine the natural extent by
- * expanding a temporary group with an identity transform, then mapping it. */
+/**
+ * Groups can request a new bounding rectangle. Determine the natural extent by
+ * expanding a temporary group with an identity transform, then mapping it.
+ */
 static int lay_group(lay_document *doc, lay_view *view, xml_data_node *node, lay_env *env, lay_matrix parent, int depth)
 {
 	char ref[256];
@@ -1318,9 +1324,11 @@ static void lay_normalise(void)
 	}
 }
 
-/* Layout artwork uses the driver's upright coordinates, while the OSD
+/**
+ * Layout artwork uses the driver's upright coordinates, while the OSD
  * rotates the complete composed bitmap. Undo that orientation for the scene
- * and preserve the native screen pixels, so artwork is oriented only once. */
+ * and preserve the native screen pixels, so artwork is oriented only once.
+ */
 static void lay_native_orientation(int orientation)
 {
 	lay_view *v = &L.scene;
@@ -1370,9 +1378,11 @@ static void lay_native_orientation(int orientation)
 	}
 }
 
-/* For a generic front element, find out whether it should be classified as a
+/**
+ * For a generic front element, find out whether it should be classified as a
  * bezel (opaque areas, or transparent cutout surrounded by a bezel frame) or
- * as an overlay (uniformly translucent color filter across the screen). */
+ * as an overlay (uniformly translucent color filter across the screen).
+ */
 static int lay_front_opaque(const lay_item *it)
 {
 	lay_box b = it->bounds;
@@ -1460,7 +1470,7 @@ static int lay_front_opaque(const lay_item *it)
 	return 0;
 }
 
-/*
+/**
  * Check if a nominally background element contributes visible, non-black pixels
  * over the game screen area [0, 1] x [0, 1].
  *
@@ -1486,8 +1496,10 @@ static int lay_backdrop_affects_screen(const lay_item *it)
 	lay_box b = it->bounds;
 	int i, j;
 
-	/* If bounding box has no intersection with the screen [0, 1] x [0, 1],
-	 * it cannot contribute to the screen background. */
+	/*
+	 * If bounding box has no intersection with the screen [0, 1] x [0, 1],
+	 * it cannot contribute to the screen background.
+	 */
 	if (b.x1 <= 0 || b.y1 <= 0 || b.x0 >= 1 || b.y0 >= 1)
 		return 0;
 	if (it->type == LAY_RECT || it->type == LAY_DISK)
@@ -1750,7 +1762,7 @@ void artwork_lay_extents(artwork_lay_range *out)
 	out->bottom = L.scene.extents.y1;
 }
 
-/*
+/**
  * Filtering in premultiplied alpha prevents colour fringing when resizing
  * transparent artwork.  Area average is used for downscaling and bilinear for
  * upscaling, matching the legacy artwork scaler's choice of filter.
@@ -1946,8 +1958,10 @@ static void lay_blend_item(mame_bitmap *dest, const lay_item *it, unsigned rsh, 
 			dr = (d >> rsh) & 255;
 			dg = (d >> gsh) & 255;
 			db = (d >> bsh) & 255;
-			/* Existing renderer stores alpha in the remaining channel; the
-			 * packed RGB layout is runtime-specific and is passed by caller. */
+			/*
+			 * Existing renderer stores alpha in the remaining channel; the
+			 * packed RGB layout is runtime-specific and is passed by caller.
+			 */
 			da = (d >> ash) & 255;
 			oa = a + (da * (255 - a) + 127) / 255;
 			if (it->blend == LAY_NONE)

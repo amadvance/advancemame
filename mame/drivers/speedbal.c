@@ -1,56 +1,50 @@
 // license:BSD-3-Clause
 // copyright-holders:Joseba Epalza,Andreas Naive
-/***************************************************************************
-
-Speed Ball / Music Ball map
-
-driver by Joseba Epalza
-
-Z80 MAIN CPU
-0000-7fff ROM 1 32k
-8000-dbff ROM 2 data
-dc00-dfff for both CPU&SOUND (Shared)
-e000-e1ff Video RAM background tiles 16*16 (2 bytes: 1 for tile char + 1 for color)
-e800-efff Video RAM characters 32*32 (2 bytes: 1 for char and 1 for color)
-f000-feff RAM
-ff00-ffff Sprites (64 total: four bytes to one)
-
-in:
-00  DSW ONE
-10  DSW TWO
-20  IN1  JOY 1 STATUS & COIN & START
-30  IN2  JOY 2 STATUS & TILT
-
-out:
-40  coin counters
-50  ????  maybe VSYNC ????
-
- ======================================================================
-
-Z80 SOUND
-0000-7fff ROM
-dc00-dfff shared with MAIN CPU
-f000-dfff RAM
-
-out:
-00  YM3812 control
-01  YM3812 data
-40  ??
-80  ??
-82  ??
-c1  ??
-
- ======================================================================
-
-  Colors : 2 bits for foreground characters =  4 colors * 16 palettes
-           4 bits for background tiles      = 16 colors * 16 palettes
-           4 bits for sprites               = 16 colors * 16 palettes
-
- Note:
- - To enter test mode, keep pressed COIN1 and COIN2 during boot,
-   until the RAM / ROM tests are finished
-
-***************************************************************************/
+/*
+ * Speed Ball / Music Ball map
+ *
+ * driver by Joseba Epalza
+ *
+ * Z80 MAIN CPU
+ * 0000-7fff ROM 1 32k
+ * 8000-dbff ROM 2 data
+ * dc00-dfff for both CPU&SOUND (Shared)
+ * e000-e1ff Video RAM background tiles 16*16 (2 bytes: 1 for tile char + 1 for color)
+ * e800-efff Video RAM characters 32*32 (2 bytes: 1 for char and 1 for color)
+ * f000-feff RAM
+ * ff00-ffff Sprites (64 total: four bytes to one)
+ *
+ * in:
+ * 00  DSW ONE
+ * 10  DSW TWO
+ * 20  IN1  JOY 1 STATUS & COIN & START
+ * 30  IN2  JOY 2 STATUS & TILT
+ *
+ * out:
+ * 40  coin counters
+ * 50  ????  maybe VSYNC ????
+ *
+ * Z80 SOUND
+ * 0000-7fff ROM
+ * dc00-dfff shared with MAIN CPU
+ * f000-dfff RAM
+ *
+ * out:
+ * 00  YM3812 control
+ * 01  YM3812 data
+ * 40  ??
+ * 80  ??
+ * 82  ??
+ * c1  ??
+ *
+ *   Colors : 2 bits for foreground characters =  4 colors * 16 palettes
+ *            4 bits for background tiles      = 16 colors * 16 palettes
+ *            4 bits for sprites               = 16 colors * 16 palettes
+ *
+ *  Note:
+ *  - To enter test mode, keep pressed COIN1 and COIN2 during boot,
+ *    until the RAM / ROM tests are finished
+ */
 
 #include "driver.h"
 #include "sound/3812intf.h"
@@ -68,13 +62,13 @@ static WRITE8_HANDLER( speedbal_coincounter_w )
 {
 	coin_counter_w(0, data & 0x80);
 	coin_counter_w(1, data & 0x40);
-	flip_screen_set(data & 8); // also changes data & 0x10 at the same time too (flipx and flipy?)
+	flip_screen_set(data & 8); /* also changes data & 0x10 at the same time too (flipx and flipy?) */
 	/* unknown: (data & 0x10) and (data & 4) */
 }
 
 static ADDRESS_MAP_START( main_cpu_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xdbff) AM_ROM
-	AM_RANGE(0xdc00, 0xdfff) AM_RAM AM_SHARE(1) // shared with SOUND
+	AM_RANGE(0xdc00, 0xdfff) AM_RAM AM_SHARE(1) /* shared with SOUND */
 	AM_RANGE(0xe000, 0xe1ff) AM_RAM AM_WRITE(speedbal_background_videoram_w) AM_BASE(&speedbal_background_videoram)
 	AM_RANGE(0xe800, 0xefff) AM_RAM AM_WRITE(speedbal_foreground_videoram_w) AM_BASE(&speedbal_foreground_videoram)
 	AM_RANGE(0xf000, 0xf5ff) AM_RAM AM_WRITE(paletteram_RRRRGGGGBBBBxxxx_be_w) AM_BASE(&paletteram)
@@ -95,7 +89,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( sound_cpu_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
 	AM_RANGE(0xd000, 0xdbff) AM_RAM
-	AM_RANGE(0xdc00, 0xdfff) AM_RAM AM_SHARE(1) // shared with MAIN CPU
+	AM_RANGE(0xdc00, 0xdfff) AM_RAM AM_SHARE(1) /* shared with MAIN CPU */
 	AM_RANGE(0xf000, 0xffff) AM_RAM
 ADDRESS_MAP_END
 
@@ -119,7 +113,7 @@ INPUT_PORTS_START( speedbal )
 	PORT_DIPSETTING(    0x04, "100000 300000" )
 	PORT_DIPSETTING(    0x01, "200000 1M" )
 	PORT_DIPSETTING(    0x05, "200000" )
-/*  PORT_DIPSETTING(    0x02, "200000" ) */
+/* PORT_DIPSETTING(    0x02, "200000" ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
@@ -277,12 +271,6 @@ static MACHINE_DRIVER_START( speedbal )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( speedbal )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64K for code: main */

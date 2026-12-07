@@ -1,18 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods,R. Belmont
-/***************************************************************************
-
-	systems/apple2gs.c
-
-	Apple IIgs
-	
-    TODO:
-    - Fix spurrious interrupt problem
-    - Fix 5.25" disks
-    - Optimize video code
-    - More RAM configurations
-
-***************************************************************************/
+/*
+ * Apple IIgs
+ *
+ * TODO:
+ * - Fix spurrious interrupt problem
+ * - Fix 5.25" disks
+ * - Optimize video code
+ * - More RAM configurations
+ */
 
 #include "driver.h"
 #include "inputx.h"
@@ -95,7 +91,9 @@ INPUT_PORTS_END
 
 
 
-/* Initialize the palette */
+/**
+ * Initialize the palette
+ */
 static PALETTE_INIT( apple2gs )
 {
 	extern PALETTE_INIT( apple2 );
@@ -144,12 +142,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START(apple2gs)
 	ROM_REGION(0x1000,REGION_GFX1,0)
 	ROM_LOAD ( "apple2gs.chr", 0x0000, 0x1000, CRC(91e53cd8) SHA1(34e2443e2ef960a36c047a09ed5a93f471797f89))
@@ -179,19 +171,15 @@ ROM_END
 
 
 
-/* -----------------------------------------------------------------------
- * Floppy disk devices
- * ----------------------------------------------------------------------- */
-
 static void apple2gs_floppy35_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
 	/* 3.5" floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_SONYDRIV_ALLOWABLE_SIZES:		info->i = SONY_FLOPPY_ALLOW400K | SONY_FLOPPY_ALLOW800K | SONY_FLOPPY_SUPPORT2IMG; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_NAME+0:						strcpy(info->s = device_temp_str(), "slot5disk1"); break;
 		case DEVINFO_STR_NAME+1:						strcpy(info->s = device_temp_str(), "slot5disk2"); break;
 		case DEVINFO_STR_SHORT_NAME+0:					strcpy(info->s = device_temp_str(), "s5d1"); break;
@@ -210,12 +198,12 @@ static void apple2gs_floppy525_getinfo(const device_class *devclass, UINT32 stat
 	/* 5.25" floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_NOT_WORKING: break;
 		case DEVINFO_INT_APPLE525_SPINFRACT_DIVIDEND:	info->i = 15; break;
 		case DEVINFO_INT_APPLE525_SPINFRACT_DIVISOR:	info->i = 16; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_NAME+0:						strcpy(info->s = device_temp_str(), "slot6disk1"); break;
 		case DEVINFO_STR_NAME+1:						strcpy(info->s = device_temp_str(), "slot6disk2"); break;
 		case DEVINFO_STR_SHORT_NAME+0:					strcpy(info->s = device_temp_str(), "s6d1"); break;
@@ -229,8 +217,6 @@ static void apple2gs_floppy525_getinfo(const device_class *devclass, UINT32 stat
 
 
 
-/* ----------------------------------------------------------------------- */
-
 SYSTEM_CONFIG_START(apple2gs)
 	CONFIG_DEVICE(apple2gs_floppy35_getinfo)
 	CONFIG_DEVICE(apple2gs_floppy525_getinfo)
@@ -238,7 +224,7 @@ SYSTEM_CONFIG_START(apple2gs)
 	CONFIG_RAM_DEFAULT			(2 * 1024 * 1024)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME      PARENT    COMPAT  MACHINE   INPUT       INIT      CONFIG		COMPANY            FULLNAME */
+/* YEAR  NAME      PARENT    COMPAT  MACHINE   INPUT       INIT      CONFIG		COMPANY            FULLNAME */
 COMP( 1989, apple2gs, 0,        apple2, apple2gs, apple2gs,   0,        apple2gs,	"Apple Computer", "Apple IIgs (ROM03)",			GAME_NOT_WORKING )
 COMP( 1987, apple2g1, apple2gs, 0,      apple2gs, apple2gs,   0,        apple2gs,	"Apple Computer", "Apple IIgs (ROM01)",			GAME_NOT_WORKING )
 COMP( 1986, apple2g0, apple2gs, 0,      apple2gs, apple2gs,   0,        apple2gs,	"Apple Computer", "Apple IIgs (ROM00)",			GAME_NOT_WORKING )

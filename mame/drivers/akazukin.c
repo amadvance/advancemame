@@ -1,11 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Alberto Salso
 /*
-ORCA OVG-33C + ORCA OVG-46C
-
-Notes:
-- Wolves "teleports" left and right when coming from rocks, btanb.
-*/
+ * ORCA OVG-33C + ORCA OVG-46C
+ *
+ * Notes:
+ * - Wolves "teleports" left and right when coming from rocks, btanb.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -17,12 +17,6 @@ static UINT8 *priority_reg;
 static tilemap *fg_tilemap, *bg0_tilemap, *bg1_tilemap;
 static int nmi_mask, nmi_sub_mask;
 static UINT8 latch_data[2];
-
-/*************************************
- *
- *  Video
- *
- *************************************/
 
 static void get_fg_tile_info(int tile_index)
 {
@@ -179,12 +173,6 @@ static VIDEO_UPDATE( akazukin )
 	}
 }
 
-/*************************************
- *
- *  Machine
- *
- *************************************/
-
 static MACHINE_RESET( akazukin )
 {
 	nmi_mask = 0;
@@ -208,7 +196,9 @@ static INTERRUPT_GEN( akazukin_sub_irq )
 		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-/* the data and the interrupt line must change together, in sync with the receiving CPU */
+/**
+ * The data and the interrupt line must change together, in sync with the receiving CPU
+ */
 static void latch_callback(int param)
 {
 	int which = param >> 8;

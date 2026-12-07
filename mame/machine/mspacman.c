@@ -4,40 +4,36 @@
 #include "includes/pacman.h"
 
 
-/*
-  It turns out the bootleg is the decrypted version with the checksum check
-  removed and interrupt mode changed to 1.
-
-  u7= boot 4($3000-$3fff) other than 4 bytes(checksum check and interupt mode)
-  u6= boot 6($9000-$9fff). The second half of u6 gets mirrored to the second
-      half of boot5($8800-$8fff) where it is used.
-  u5= first half of boot5($8000-$87ff)
-
-  $8000-$81ef contain 8 byte patches that are overlayed on locations in $0000-$2fff
-
-  The Ms Pacman daughter board is not activated with the mainboard.  As near as I
-  can tell it requires a sequence of bytes starting at around 3176 and ending with
-  3196. The location of the bytes doesn't seem to matter, just that those bytes
-  are executed. That sequence of bytes includes a write to 5006 so I'm using that
-  to bankswitch, but that is not accurate. The actual change is I believe at $317D.
-  The daughterboard can also be deactivated. A read to any of the several 8 byte
-  chunks listed will cause the Ms Pac roms to disappear and Pacman to show up.
-  As a result I couldn't verify what they contained. They should be the same as the
-  pacman roms, but I don't see how it could matter. These areas can be accessed by
-  the random number generator at $2a23 and the board is deactivated but is
-  immediately reactivated. So the net result is no change. The exact trigger for
-  this is not yet known.
-
-  deactivation, 8 bytes starting at:
-  $38,$3b0,$1600,$2120,$3ff0,$8000
-
-  David Widel
-  d_widel@hotmail.com
-*/
-
-
-
-
+/**
+ * It turns out the bootleg is the decrypted version with the checksum check
+ * removed and interrupt mode changed to 1.
+ *
+ * u7= boot 4($3000-$3fff) other than 4 bytes(checksum check and interupt mode)
+ * u6= boot 6($9000-$9fff). The second half of u6 gets mirrored to the second
+ *     half of boot5($8800-$8fff) where it is used.
+ * u5= first half of boot5($8000-$87ff)
+ *
+ * $8000-$81ef contain 8 byte patches that are overlayed on locations in $0000-$2fff
+ *
+ * The Ms Pacman daughter board is not activated with the mainboard.  As near as I
+ * can tell it requires a sequence of bytes starting at around 3176 and ending with
+ * 3196. The location of the bytes doesn't seem to matter, just that those bytes
+ * are executed. That sequence of bytes includes a write to 5006 so I'm using that
+ * to bankswitch, but that is not accurate. The actual change is I believe at $317D.
+ * The daughterboard can also be deactivated. A read to any of the several 8 byte
+ * chunks listed will cause the Ms Pac roms to disappear and Pacman to show up.
+ * As a result I couldn't verify what they contained. They should be the same as the
+ * pacman roms, but I don't see how it could matter. These areas can be accessed by
+ * the random number generator at $2a23 and the board is deactivated but is
+ * immediately reactivated. So the net result is no change. The exact trigger for
+ * this is not yet known.
+ *
+ * deactivation, 8 bytes starting at:
+ * $38,$3b0,$1600,$2120,$3ff0,$8000
+ *
+ * David Widel
+ * d_widel@hotmail.com
+ */
 static unsigned char decryptd(unsigned char e)
 {
 	unsigned char d;

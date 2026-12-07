@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Couriersud
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -25,40 +21,38 @@ enum { TYPE_SKYSKIPR, TYPE_POPEYE };
 static tilemap *fg_tilemap;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Popeye has four color PROMS:
-  - 32x8 char palette
-  - 32x8 background palette
-  - two 256x4 sprite palette
-
-  The char and sprite PROMs are connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE (inverted)
-        -- 470 ohm resistor  -- BLUE (inverted)
-        -- 220 ohm resistor  -- GREEN (inverted)
-        -- 470 ohm resistor  -- GREEN (inverted)
-        -- 1  kohm resistor  -- GREEN (inverted)
-        -- 220 ohm resistor  -- RED (inverted)
-        -- 470 ohm resistor  -- RED (inverted)
-  bit 0 -- 1  kohm resistor  -- RED (inverted)
-
-  The background PROM is connected to the RGB output this way:
-
-  bit 7 -- 470 ohm resistor  -- BLUE (inverted)
-        -- 680 ohm resistor  -- BLUE (inverted)  (1300 ohm in Sky Skipper)
-        -- 470 ohm resistor  -- GREEN (inverted)
-        -- 680 ohm resistor  -- GREEN (inverted)
-        -- 1.2kohm resistor  -- GREEN (inverted)
-        -- 470 ohm resistor  -- RED (inverted)
-        -- 680 ohm resistor  -- RED (inverted)
-  bit 0 -- 1.2kohm resistor  -- RED (inverted)
-
-  The bootleg is the same, but the outputs are not inverted.
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Popeye has four color PROMS:
+ * - 32x8 char palette
+ * - 32x8 background palette
+ * - two 256x4 sprite palette
+ *
+ * The char and sprite PROMs are connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE (inverted)
+ *       -- 470 ohm resistor  -- BLUE (inverted)
+ *       -- 220 ohm resistor  -- GREEN (inverted)
+ *       -- 470 ohm resistor  -- GREEN (inverted)
+ *       -- 1  kohm resistor  -- GREEN (inverted)
+ *       -- 220 ohm resistor  -- RED (inverted)
+ *       -- 470 ohm resistor  -- RED (inverted)
+ * bit 0 -- 1  kohm resistor  -- RED (inverted)
+ *
+ * The background PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 470 ohm resistor  -- BLUE (inverted)
+ *       -- 680 ohm resistor  -- BLUE (inverted)  (1300 ohm in Sky Skipper)
+ *       -- 470 ohm resistor  -- GREEN (inverted)
+ *       -- 680 ohm resistor  -- GREEN (inverted)
+ *       -- 1.2kohm resistor  -- GREEN (inverted)
+ *       -- 470 ohm resistor  -- RED (inverted)
+ *       -- 680 ohm resistor  -- RED (inverted)
+ * bit 0 -- 1.2kohm resistor  -- RED (inverted)
+ *
+ * The bootleg is the same, but the outputs are not inverted.
+ */
 static void convert_color_prom(unsigned short *colortable,const unsigned char *color_prom)
 {
 	int i,pal_index;
@@ -355,16 +349,16 @@ static void popeye_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		int code,color,flipx,flipy,sx,sy;
 
 		/*
-         * offs+3:
-         * bit 7 ?
-         * bit 6 ?
-         * bit 5 ?
-         * bit 4 MSB of sprite code
-         * bit 3 vertical flip
-         * bit 2 sprite bank
-         * bit 1 \ color (with bit 2 as well)
-         * bit 0 /
-         */
+		 * offs+3:
+		 * bit 7 ?
+		 * bit 6 ?
+		 * bit 5 ?
+		 * bit 4 MSB of sprite code
+		 * bit 3 vertical flip
+		 * bit 2 sprite bank
+		 * bit 1 \ color (with bit 2 as well)
+		 * bit 0 /
+		 */
 
 		code = (spriteram[offs + 2] & 0x7f) + ((spriteram[offs + 3] & 0x10) << 3)
 							+ ((spriteram[offs + 3] & 0x04) << 6);

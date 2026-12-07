@@ -1,21 +1,20 @@
 // license:LGPL-2.1+
 // copyright-holders:David Haywood, Angelo Salese, Olivier Galibert, Mariusz Wojcieszek, R. Belmont
 /*
-
-STV - VDP1
-
-crude drawing code to support some of the basic vdp1 features
-based on what hanagumi columns needs
--- to be expanded
-
-the vdp1 draws to the FRAMEBUFFER which is mapped in memory
-
-Framebuffer todo:
-- finish manual erase
-- add proper framebuffer erase
-- 8 bpp support - now we always draw as 16 bpp, but this is not a problem since
-  VDP2 interprets framebuffer as 8 bpp in these cases
-*/
+ * STV - VDP1
+ *
+ * crude drawing code to support some of the basic vdp1 features
+ * based on what hanagumi columns needs
+ * -- to be expanded
+ *
+ * the vdp1 draws to the FRAMEBUFFER which is mapped in memory
+ *
+ * Framebuffer todo:
+ * - finish manual erase
+ * - add proper framebuffer erase
+ * - 8 bpp support - now we always draw as 16 bpp, but this is not a problem since
+ *   VDP2 interprets framebuffer as 8 bpp in these cases
+ */
 
 
 #include "driver.h"
@@ -43,39 +42,39 @@ int		 stv_vdp1_clear_framebuffer_on_next_frame;
 int stvvdp1_local_x;
 int stvvdp1_local_y;
 
-/*TV Mode Selection Register */
+/* TV Mode Selection Register */
 /*
-   xxxx xxxx xxxx ---- | UNUSED
-   ---- ---- ---- x--- | VBlank Erase/Write (VBE)
-   ---- ---- ---- -xxx | TV Mode (TVM)
-   TV-Mode:
-   This sets the Frame Buffer size,the rotation of the Frame Buffer & the bit width.
-   bit 2 HDTV disable(0)/enable(1)
-   bit 1 non-rotation/rotation(1)
-   bit 0 16(0)/8(1) bits per pixel
-   Size of the Frame Buffer:
-   7 invalid
-   6 invalid
-   5 invalid
-   4 512x256
-   3 512x512
-   2 512x256
-   1 1024x256
-   0 512x256
-*/
+ * xxxx xxxx xxxx ---- | UNUSED
+ * ---- ---- ---- x--- | VBlank Erase/Write (VBE)
+ * ---- ---- ---- -xxx | TV Mode (TVM)
+ * TV-Mode:
+ * This sets the Frame Buffer size,the rotation of the Frame Buffer & the bit width.
+ * bit 2 HDTV disable(0)/enable(1)
+ * bit 1 non-rotation/rotation(1)
+ * bit 0 16(0)/8(1) bits per pixel
+ * Size of the Frame Buffer:
+ * 7 invalid
+ * 6 invalid
+ * 5 invalid
+ * 4 512x256
+ * 3 512x512
+ * 2 512x256
+ * 1 1024x256
+ * 0 512x256
+ */
 #define STV_VDP1_TVMR ((stv_vdp1_regs[0x000/4] >> 16)&0x0000ffff)
 #define STV_VDP1_VBE  ((STV_VDP1_TVMR & 0x0008) >> 3)
 #define STV_VDP1_TVM  ((STV_VDP1_TVMR & 0x0007) >> 0)
 
-/*Frame Buffer Change Mode Register*/
+/* Frame Buffer Change Mode Register */
 /*
-   xxxx xxxx xxx- ---- | UNUSED
-   ---- ---- ---x ---- | Even/Odd Coordinate Select Bit (EOS)
-   ---- ---- ---- x--- | Double Interlace Mode (DIE)
-   ---- ---- ---- -x-- | Double Interlace Draw Line (DIL)
-   ---- ---- ---- --x- | Frame Buffer Change Trigger (FCM)
-   ---- ---- ---- ---x | Frame Buffer Change Mode (FCT)
-*/
+ * xxxx xxxx xxx- ---- | UNUSED
+ * ---- ---- ---x ---- | Even/Odd Coordinate Select Bit (EOS)
+ * ---- ---- ---- x--- | Double Interlace Mode (DIE)
+ * ---- ---- ---- -x-- | Double Interlace Draw Line (DIL)
+ * ---- ---- ---- --x- | Frame Buffer Change Trigger (FCM)
+ * ---- ---- ---- ---x | Frame Buffer Change Mode (FCT)
+ */
 #define STV_VDP1_FBCR ((stv_vdp1_regs[0x000/4] >> 0)&0x0000ffff)
 #define STV_VDP1_EOS ((STV_VDP1_FBCR & 0x0010) >> 4)
 #define STV_VDP1_DIE ((STV_VDP1_FBCR & 0x0008) >> 3)
@@ -83,46 +82,43 @@ int stvvdp1_local_y;
 #define STV_VDP1_FCM ((STV_VDP1_FBCR & 0x0002) >> 1)
 #define STV_VDP1_FCT ((STV_VDP1_FBCR & 0x0001) >> 0)
 
-/*Plot Trigger Register*/
+/* Plot Trigger Register */
 /*
-   xxxx xxxx xxxx xx-- | UNUSED
-   ---- ---- ---- --xx | Plot Trigger Mode (PTM)
-
-   Plot Trigger Mode:
-   3 Invalid
-   2 Automatic draw
-   1 VDP1 draw by request
-   0 VDP1 Idle (no access)
-*/
+ * xxxx xxxx xxxx xx-- | UNUSED
+ * ---- ---- ---- --xx | Plot Trigger Mode (PTM)
+ *
+ * Plot Trigger Mode:
+ * 3 Invalid
+ * 2 Automatic draw
+ * 1 VDP1 draw by request
+ * 0 VDP1 Idle (no access)
+ */
 #define STV_VDP1_PTMR ((stv_vdp1_regs[0x004/4] >> 16)&0x0000ffff)
 #define STV_VDP1_PTM  ((STV_VDP1_PTMR & 0x0003) >> 0)
 #define SET_PTM_FROM_1_TO_0 if(STV_VDP1_PTM & 1)	 stv_vdp1_regs[0x004/4]^=0x00010000
-/*Erase/Write Upper-Left register*/
+/* Erase/Write Upper-Left register */
 /*
-   x--- ---- ---- ---- | UNUSED
-   -xxx xxx- ---- ---- | X1 register
-   ---- ---x xxxx xxxx | Y1 register
-
-*/
+ * x--- ---- ---- ---- | UNUSED
+ * -xxx xxx- ---- ---- | X1 register
+ * ---- ---x xxxx xxxx | Y1 register
+ */
 #define STV_VDP1_EWLR ((stv_vdp1_regs[0x008/4] >> 16)&0x0000ffff)
 #define STV_VDP1_EWLR_X1 ((STV_VDP1_EWLR & 0x7e00) >> 9)
 #define STV_VDP1_EWLR_Y1 ((STV_VDP1_EWLR & 0x01ff) >> 0)
-/*Erase/Write Lower-Right register*/
+/* Erase/Write Lower-Right register */
 /*
-   xxxx xxx- ---- ---- | X3 register
-   ---- ---x xxxx xxxx | Y3 register
-
-*/
+ * xxxx xxx- ---- ---- | X3 register
+ * ---- ---x xxxx xxxx | Y3 register
+ */
 #define STV_VDP1_EWRR ((stv_vdp1_regs[0x008/4] >> 0)&0x0000ffff)
 #define STV_VDP1_EWRR_X3 ((STV_VDP1_EWRR & 0xfe00) >> 9)
 #define STV_VDP1_EWRR_Y3 ((STV_VDP1_EWRR & 0x01ff) >> 0)
-/*Transfer End Status Register*/
+/* Transfer End Status Register */
 /*
-   xxxx xxxx xxxx xx-- | UNUSED
-   ---- ---- ---- --x- | CEF
-   ---- ---- ---- ---x | BEF
-
-*/
+ * xxxx xxxx xxxx xx-- | UNUSED
+ * ---- ---- ---- --x- | CEF
+ * ---- ---- ---- ---x | BEF
+ */
 #define STV_VDP1_EDSR ((stv_vdp1_regs[0x010/4] >> 16)&0x0000ffff)
 #define STV_VDP1_CEF  (STV_VDP1_EDSR & 2)
 #define STV_VDP1_BEF  (STV_VDP1_EDSR & 1)
@@ -136,12 +132,7 @@ void stv_vdp1_process_list(mame_bitmap *bitmap, const rectangle *cliprect);
 
 READ32_HANDLER( stv_vdp1_regs_r )
 {
-//  static int x;
-
-//  x ^= 0x00020000;
-
 	logerror ("cpu #%d (PC=%08X) VDP1: Read from Registers, Offset %04x\n",cpu_getactivecpu(), activecpu_get_pc(), offset);
-//  if (offset == 0x04) return x;
 
 	return stv_vdp1_regs[offset];
 }
@@ -271,7 +262,7 @@ WRITE32_HANDLER( stv_vdp1_regs_w )
 				stv_vdp1_clear_framebuffer_on_next_frame = 1;
 			}
 
-			/* needed by pblbeach, it doesn't clear local coordinates in its sprite list...*/
+			/* needed by pblbeach, it doesn't clear local coordinates in its sprite list... */
 			if ( !strcmp(Machine->gamedrv->name, "pblbeach") )
 			{
 				stvvdp1_local_x = stvvdp1_local_y = 0;
@@ -389,69 +380,64 @@ READ32_HANDLER ( stv_vdp1_framebuffer1_r )
 
 
 /*
-
-there is a command every 0x20 bytes
-the first word is the control word
-the rest are data used by it
-
----
-00 CMDCTRL
-   e--- ---- ---- ---- | end bit (15)
-   -jjj ---- ---- ---- | jump select bits (12-14)
-   ---- zzzz ---- ---- | zoom point / hotspot (8-11)
-   ---- ---- 00-- ---- | UNUSED
-   ---- ---- --dd ---- | character read direction (4,5)
-   ---- ---- ---- cccc | command bits (0-3)
-
-02 CMDLINK
-   llll llll llll ll-- | link
-   ---- ---- ---- --00 | UNUSED
-
-04 CMDPMOD
-   m--- ---- ---- ---- | MON (looks at MSB and apply shadows etc.)
-   -00- ---- ---- ---- | UNUSED
-   ---h ---- ---- ---- | HSS (High Speed Shrink)
-   ---- p--- ---- ---- | PCLIP (Pre Clipping Disable)
-   ---- -c-- ---- ---- | CLIP (Clipping Mode Bit)
-   ---- --m- ---- ---- | CMOD (User Clipping Enable Bit)
-   ---- ---M ---- ---- | MESH (Mesh Enable Bit)
-   ---- ---- e--- ---- | ECD (End Code Disable)
-   ---- ---- -S-- ---- | SPD (Transparent Pixel Disable)
-   ---- ---- --cc c--- | Colour Mode
-   ---- ---- ---- -CCC | Colour Calculation bits
-
-06 CMDCOLR
-   mmmm mmmm mmmm mmmm | Colour Bank, Colour Lookup /8
-
-08 CMDSRCA (Character Address)
-   aaaa aaaa aaaa aa-- | Character Address
-   ---- ---- ---- --00 | UNUSED
-
-0a CMDSIZE (Character Size)
-   00-- ---- ---- ---- | UNUSED
-   --xx xxxx ---- ---- | Character Size (X)
-   ---- ---- yyyy yyyy | Character Size (Y)
-
-0c CMDXA (used for normal sprite)
-   eeee ee-- ---- ---- | extension bits
-   ---- --xx xxxx xxxx | x position
-
-0e CMDYA (used for normal sprite)
-   eeee ee-- ---- ---- | extension bits
-   ---- --yy yyyy yyyy | y position
-
-10 CMDXB
-12 CMDYB
-14 CMDXC
-16 CMDYC
-18 CMDXD
-1a CMDYD
-1c CMDGRDA (Gouraud Shading Table)
-1e UNUSED
----
-
-
-*/
+ * there is a command every 0x20 bytes
+ * the first word is the control word
+ * the rest are data used by it
+ *
+ * 00 CMDCTRL
+ *    e--- ---- ---- ---- | end bit (15)
+ *    -jjj ---- ---- ---- | jump select bits (12-14)
+ *    ---- zzzz ---- ---- | zoom point / hotspot (8-11)
+ *    ---- ---- 00-- ---- | UNUSED
+ *    ---- ---- --dd ---- | character read direction (4,5)
+ *    ---- ---- ---- cccc | command bits (0-3)
+ *
+ * 02 CMDLINK
+ *    llll llll llll ll-- | link
+ *    ---- ---- ---- --00 | UNUSED
+ *
+ * 04 CMDPMOD
+ *    m--- ---- ---- ---- | MON (looks at MSB and apply shadows etc.)
+ *    -00- ---- ---- ---- | UNUSED
+ *    ---h ---- ---- ---- | HSS (High Speed Shrink)
+ *    ---- p--- ---- ---- | PCLIP (Pre Clipping Disable)
+ *    ---- -c-- ---- ---- | CLIP (Clipping Mode Bit)
+ *    ---- --m- ---- ---- | CMOD (User Clipping Enable Bit)
+ *    ---- ---M ---- ---- | MESH (Mesh Enable Bit)
+ *    ---- ---- e--- ---- | ECD (End Code Disable)
+ *    ---- ---- -S-- ---- | SPD (Transparent Pixel Disable)
+ *    ---- ---- --cc c--- | Colour Mode
+ *    ---- ---- ---- -CCC | Colour Calculation bits
+ *
+ * 06 CMDCOLR
+ *    mmmm mmmm mmmm mmmm | Colour Bank, Colour Lookup /8
+ *
+ * 08 CMDSRCA (Character Address)
+ *    aaaa aaaa aaaa aa-- | Character Address
+ *    ---- ---- ---- --00 | UNUSED
+ *
+ * 0a CMDSIZE (Character Size)
+ *    00-- ---- ---- ---- | UNUSED
+ *    --xx xxxx ---- ---- | Character Size (X)
+ *    ---- ---- yyyy yyyy | Character Size (Y)
+ *
+ * 0c CMDXA (used for normal sprite)
+ *    eeee ee-- ---- ---- | extension bits
+ *    ---- --xx xxxx xxxx | x position
+ *
+ * 0e CMDYA (used for normal sprite)
+ *    eeee ee-- ---- ---- | extension bits
+ *    ---- --yy yyyy yyyy | y position
+ *
+ * 10 CMDXB
+ * 12 CMDYB
+ * 14 CMDXC
+ * 16 CMDYC
+ * 18 CMDXD
+ * 1a CMDYD
+ * 1c CMDGRDA (Gouraud Shading Table)
+ * 1e UNUSED
+ */
 
 static struct stv_vdp2_sprite_list
 {
@@ -595,10 +581,12 @@ static UINT16 stv_apply_gouraud_shading( UINT16 pix )
 	return 0x8000 | b << 10 | g << 5 | r;
 }
 
-/* note that if we're drawing
-to the framebuffer we CAN'T frameskip the vdp1 drawing as the hardware can READ the framebuffer
-and if we skip the drawing the content could be incorrect when it reads it, although i have no idea
-why they would want to */
+/*
+ * note that if we're drawing
+ * to the framebuffer we CAN'T frameskip the vdp1 drawing as the hardware can READ the framebuffer
+ * and if we skip the drawing the content could be incorrect when it reads it, although i have no idea
+ * why they would want to
+ */
 
 extern UINT32* stv_vdp2_cram;
 
@@ -626,8 +614,8 @@ INLINE void drawpixel(UINT16 *dest, int patterndata, int offsetcnt)
 	{
 		switch (stv2_current_sprite.CMDPMOD&0x0038)
 		{
-			case 0x0000: // mode 0 16 colour bank mode (4bits) (hanagumi blocks)
-				// most of the shienryu sprites use this mode
+			case 0x0000: /* mode 0 16 colour bank mode (4bits) (hanagumi blocks) */
+				/* most of the shienryu sprites use this mode */
 				pix = gfxdata[patterndata+offsetcnt/2];
 				pix = offsetcnt&1 ? (pix & 0x0f):((pix & 0xf0)>>4) ;
 				pix = pix+((stv2_current_sprite.CMDCOLR&0xfff0));
@@ -652,37 +640,37 @@ INLINE void drawpixel(UINT16 *dest, int patterndata, int offsetcnt)
 				spd = 1;
 				break;
 			}
-			case 0x0010: // mode 2 64 colour bank mode (8bits) (character select portraits on hanagumi)
+			case 0x0010: /* mode 2 64 colour bank mode (8bits) (character select portraits on hanagumi) */
 				pix = gfxdata[patterndata+offsetcnt];
 				mode = 2;
 				pix = pix+(stv2_current_sprite.CMDCOLR&0xffc0);
 				transmask = 0x3f;
 				break;
-			case 0x0018: // mode 3 128 colour bank mode (8bits) (little characters on hanagumi use this mode)
+			case 0x0018: /* mode 3 128 colour bank mode (8bits) (little characters on hanagumi use this mode) */
 				pix = gfxdata[patterndata+offsetcnt];
 				pix = pix+(stv2_current_sprite.CMDCOLR&0xff80);
 				transmask = 0x7f;
 				mode = 3;
 				break;
-			case 0x0020: // mode 4 256 colour bank mode (8bits) (hanagumi title)
+			case 0x0020: /* mode 4 256 colour bank mode (8bits) (hanagumi title) */
 				pix = gfxdata[patterndata+offsetcnt];
 				pix = pix+(stv2_current_sprite.CMDCOLR&0xff00);
 				transmask = 0xff;
 				mode = 4;
 				break;
-			case 0x0028: // mode 5 32,768 colour RGB mode (16bits)
+			case 0x0028: /* mode 5 32,768 colour RGB mode (16bits) */
 				pix = gfxdata[patterndata+offsetcnt*2+1] | (gfxdata[patterndata+offsetcnt*2]<<8) ;
 				mode = 5;
 				transmask = 0x8000;
 				break;
-			default: // other settings illegal
+			default: /* other settings illegal */
 				pix = mame_rand();
 				mode = 0;
 				transmask = 0xff;
 		}
 
 
-		// preliminary end code disable support
+		/* preliminary end code disable support */
 		if ( transmask && ((stv2_current_sprite.CMDPMOD & 0x80) == 0) &&
 			((pix & transmask) == transmask) )
 		{
@@ -1106,14 +1094,14 @@ void stv_vpd1_draw_distorted_sprite(mame_bitmap *bitmap, const rectangle *clipre
 	q[3].x = x2s(stv2_current_sprite.CMDXD);
 	q[3].y = y2s(stv2_current_sprite.CMDYD);
 
-	if(direction & 1) { // xflip
+	if(direction & 1) { /* xflip */
 		q[0].u = q[3].u = xsize-1;
 		q[1].u = q[2].u = 0;
 	} else {
 		q[0].u = q[3].u = 0;
 		q[1].u = q[2].u = xsize-1;
 	}
-	if(direction & 2) { // yflip
+	if(direction & 2) { /* yflip */
 		q[0].v = q[1].v = ysize-1;
 		q[2].v = q[3].v = 0;
 	} else {
@@ -1166,59 +1154,61 @@ void stv_vpd1_draw_scaled_sprite(mame_bitmap *bitmap, const rectangle *cliprect)
 		direction |= 2;
 	}
 
-	x2 = stv2_current_sprite.CMDXC; // second co-ordinate set x
-	y2 = stv2_current_sprite.CMDYC; // second co-ordinate set y
+	x2 = stv2_current_sprite.CMDXC; /* second co-ordinate set x */
+	y2 = stv2_current_sprite.CMDYC; /* second co-ordinate set y */
 
 	switch (zoompoint)
 	{
-		case 0x0: // specified co-ordinates
+		case 0x0: /* specified co-ordinates */
 			break;
-		case 0x5: // up left
+		case 0x5: /* up left */
 			break;
-		case 0x6: // up center
+		case 0x6: /* up center */
 			x -= screen_width/2 ;
 			break;
-		case 0x7: // up right
+		case 0x7: /* up right */
 			x -= screen_width;
 			break;
 
-		case 0x9: // center left
+		case 0x9: /* center left */
 			y -= screen_height/2 ;
 			break;
-		case 0xa: // center center
+		case 0xa: /* center center */
 			y -= screen_height/2 ;
 			x -= screen_width/2 ;
 
 			break;
 
-		case 0xb: // center right
+		case 0xb: /* center right */
 			y -= screen_height/2 ;
 			x -= screen_width;
 			break;
 
-		case 0xd: // center left
+		case 0xd: /* center left */
 			y -= screen_height;
 			break;
 
-		case 0xe: // center center
+		case 0xe: /* center center */
 			y -= screen_height;
 			x -= screen_width/2 ;
 			break;
 
-		case 0xf: // center right
+		case 0xf: /* center right */
 			y -= screen_height;
 			x -= screen_width;
 			break;
 
-		default: // illegal
+		default: /* illegal */
 			break;
 
 	}
 
-	/*  0----1
-        |    |
-        |    |
-        3----2   */
+	/*
+	 * 0----1
+	 * |    |
+	 * |    |
+	 * 3----2
+	 */
 
 	if (zoompoint)
 	{
@@ -1252,14 +1242,14 @@ void stv_vpd1_draw_scaled_sprite(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 
 
-	if(direction & 1) { // xflip
+	if(direction & 1) { /* xflip */
 		q[0].u = q[3].u = xsize-1;
 		q[1].u = q[2].u = 0;
 	} else {
 		q[0].u = q[3].u = 0;
 		q[1].u = q[2].u = xsize-1;
 	}
-	if(direction & 2) { // yflip
+	if(direction & 2) { /* yflip */
 		q[0].v = q[1].v = ysize-1;
 		q[2].v = q[3].v = 0;
 	} else {
@@ -1313,23 +1303,23 @@ void stv_vpd1_draw_normal_sprite(mame_bitmap *bitmap, const rectangle *cliprect,
 		u = 0;
 		dux = 1;
 		duy = xsize;
-		if ( direction & 0x1 ) //xflip
+		if ( direction & 0x1 ) /* xflip */
 		{
 			dux = -1;
 			u = xsize - 1;
 		}
-		if ( direction & 0x2 ) //yflip
+		if ( direction & 0x2 ) /* yflip */
 		{
 			duy = -xsize;
 			u += xsize*(ysize-1);
 		}
-		if ( y < cliprect->min_y ) //clip y
+		if ( y < cliprect->min_y ) /* clip y */
 		{
 			u += xsize*(cliprect->min_y - y);
 			ysize -= (cliprect->min_y - y);
 			y = cliprect->min_y;
 		}
-		if ( x < cliprect->min_x ) //clip x
+		if ( x < cliprect->min_x ) /* clip x */
 		{
 			u += dux*(cliprect->min_x - x);
 			xsize -= (cliprect->min_x - x);
@@ -1357,7 +1347,7 @@ void stv_vpd1_draw_normal_sprite(mame_bitmap *bitmap, const rectangle *cliprect,
 					stv_compute_shading_at_pixel( ysize, ycnt, stv_gouraud_shading.GA, stv_gouraud_shading.GD ),
 					stv_compute_shading_at_pixel( ysize, ycnt, stv_gouraud_shading.GB, stv_gouraud_shading.GC ));
 
-			if (direction & 0x2) // 'yflip' (reverse direction)
+			if (direction & 0x2) /* 'yflip' (reverse direction) */
 			{
 				drawypos = y+((ysize-1)-ycnt);
 			}
@@ -1372,7 +1362,7 @@ void stv_vpd1_draw_normal_sprite(mame_bitmap *bitmap, const rectangle *cliprect,
 
 				for (xcnt = 0; xcnt != xsize; xcnt ++)
 				{
-					if (direction & 0x1) // 'xflip' (reverse direction)
+					if (direction & 0x1) /* 'xflip' (reverse direction) */
 					{
 						drawxpos = x+((xsize-1)-xcnt);
 					}
@@ -1387,14 +1377,14 @@ void stv_vpd1_draw_normal_sprite(mame_bitmap *bitmap, const rectangle *cliprect,
 						offsetcnt = ycnt*xsize+xcnt;
 
 						drawpixel(destline+drawxpos, patterndata, offsetcnt);
-					} // drawxpos
+					} /* drawxpos */
 					stv_compute_shading_for_next_point();
 
-				} // xcnt
+				} /* xcnt */
 
-			} // if drawypos
+			} /* if drawypos */
 
-		} // ycny
+		} /* ycny */
 
 		stv_clear_gouraud_shading();
 	}
@@ -1415,10 +1405,10 @@ void stv_vdp1_process_list(mame_bitmap *bitmap, const rectangle *cliprect)
 
 	stv_clear_gouraud_shading();
 
-	/*Set CEF bit to 0*/
+	/* Set CEF bit to 0 */
 	SET_CEF_FROM_1_TO_0;
 
-	while (spritecount<10000) // if its drawn this many sprites something is probably wrong or sega were crazy ;-)
+	while (spritecount<10000) /* if its drawn this many sprites something is probably wrong or sega were crazy ;-) */
 	{
 		int draw_this_sprite;
 
@@ -1430,7 +1420,7 @@ void stv_vdp1_process_list(mame_bitmap *bitmap, const rectangle *cliprect)
 		if (stv2_current_sprite.CMDCTRL == 0x8000)
 		{
 			if (vdp1_sprite_log) logerror ("List Terminator (0x8000) Encountered, Sprite List Process END\n");
-			goto end; // end of list
+			goto end; /* end of list */
 		}
 
 		stv2_current_sprite.CMDLINK = (stv_vdp1_vram[position * (0x20/4)+0] & 0x0000ffff) >> 0;
@@ -1451,15 +1441,15 @@ void stv_vdp1_process_list(mame_bitmap *bitmap, const rectangle *cliprect)
 		/* proecess jump / skip commands, set position for next sprite */
 		switch (stv2_current_sprite.CMDCTRL & 0x7000)
 		{
-			case 0x0000: // jump next
+			case 0x0000: /* jump next */
 				if (vdp1_sprite_log) logerror ("Sprite List Process + Next (Normal)\n");
 				position++;
 				break;
-			case 0x1000: // jump assign
+			case 0x1000: /* jump assign */
 				if (vdp1_sprite_log) logerror ("Sprite List Process + Jump Old %06x New %06x\n", position, (stv2_current_sprite.CMDLINK>>2));
 				position= (stv2_current_sprite.CMDLINK>>2);
 				break;
-			case 0x2000: // jump call
+			case 0x2000: /* jump call */
 				if (vdp1_nest == -1)
 				{
 					if (vdp1_sprite_log) logerror ("Sprite List Process + Call Old %06x New %06x\n",position, (stv2_current_sprite.CMDLINK>>2));
@@ -1483,7 +1473,7 @@ void stv_vdp1_process_list(mame_bitmap *bitmap, const rectangle *cliprect)
 				{
 					if (vdp1_sprite_log) logerror ("Attempted return from no subroutine, aborting\n");
 					position++;
-					goto end; // end of list
+					goto end; /* end of list */
 				}
 				break;
 			case 0x4000:
@@ -1524,7 +1514,7 @@ void stv_vdp1_process_list(mame_bitmap *bitmap, const rectangle *cliprect)
 				{
 					if (vdp1_sprite_log) logerror ("Attempted return from no subroutine, aborting\n");
 					position++;
-					goto end; // end of list
+					goto end; /* end of list */
 				}
 				break;
 		}
@@ -1549,7 +1539,7 @@ void stv_vdp1_process_list(mame_bitmap *bitmap, const rectangle *cliprect)
 				case 0x0002:
 					if ( (stv2_current_sprite.CMDPMOD & 0x7) == 4 )
 					{
-						//turn off Gouraud shading atm
+						/* turn off Gouraud shading atm */
 						stv2_current_sprite.CMDPMOD &= 0xfff8;
 					}
 					if (vdp1_sprite_log) logerror ("Sprite List Distorted Sprite\n");
@@ -1560,7 +1550,7 @@ void stv_vdp1_process_list(mame_bitmap *bitmap, const rectangle *cliprect)
 				case 0x0004:
 					if ( (stv2_current_sprite.CMDPMOD & 0x7) == 4 )
 					{
-						//turn off Gouraud shading atm
+						/* turn off Gouraud shading atm */
 						stv2_current_sprite.CMDPMOD &= 0xfff8;
 					}
 					if (vdp1_sprite_log) logerror ("Sprite List Polygon\n");
@@ -1608,12 +1598,11 @@ void stv_vdp1_process_list(mame_bitmap *bitmap, const rectangle *cliprect)
 
 
 	end:
-	/*set CEF to 1*/
+	/* set CEF to 1 */
 	SET_CEF_FROM_0_TO_1;
 
 	/* not here! this is done every frame drawn even if the cpu isn't running eg in the debugger */
-//  if(!(stv_scu[40] & 0x2000)) /*Sprite draw end irq*/
-//      cpunum_set_input_line_and_vector(0, 2, HOLD_LINE , 0x4d);
+/* cpunum_set_input_line_and_vector(0, 2, HOLD_LINE , 0x4d); */
 
 	if (vdp1_sprite_log) logerror ("End of list processing!\n");
 }

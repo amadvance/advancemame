@@ -1,27 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/***************************************************************************
-
-    Pushman                         (c) 1990 Comad
-
-    With 'Debug Mode' on button 2 advances a level, button 3 goes back.
-
-    The microcontroller mainly controls the animation of the enemy robots,
-    the communication between the 68000 and MCU is probably not emulated
-    100% correct but it works.  Later levels (using the cheat mode) seem
-    to have some corrupt tilemaps, I'm not sure if this is a driver bug
-    or a game bug from using the cheat mode.
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-    The hardware is actually very similar to F1-Dream and Tiger Road but
-    with a 68705 for protection.
-
- **************************************************************************
-
-    Bouncing Balls                      (c) 1991 Comad
-
-***************************************************************************/
+/*
+ * Pushman                         (c) 1990 Comad
+ *
+ * With 'Debug Mode' on button 2 advances a level, button 3 goes back.
+ *
+ * The microcontroller mainly controls the animation of the enemy robots,
+ * the communication between the 68000 and MCU is probably not emulated
+ * 100% correct but it works.  Later levels (using the cheat mode) seem
+ * to have some corrupt tilemaps, I'm not sure if this is a driver bug
+ * or a game bug from using the cheat mode.
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * The hardware is actually very similar to F1-Dream and Tiger Road but
+ * with a 68705 for protection.
+ *
+ * Bouncing Balls                      (c) 1991 Comad
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -35,8 +31,6 @@ VIDEO_START( pushman );
 
 static UINT8 shared_ram[8];
 static UINT16 latch,new_latch=0;
-
-/******************************************************************************/
 
 static WRITE16_HANDLER( pushman_control_w )
 {
@@ -70,7 +64,9 @@ static WRITE16_HANDLER( pushman_68705_w )
 	}
 }
 
-/* ElSemi - Bouncing balls protection. */
+/**
+ * ElSemi - Bouncing balls protection.
+ */
 static READ16_HANDLER( bballs_68705_r )
 {
 	if (offset==0)
@@ -131,8 +127,6 @@ MACHINE_RESET( bballs )
 {
 	latch=0x400;
 }
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x01ffff) AM_READ(MRA16_ROM)
@@ -214,8 +208,6 @@ static ADDRESS_MAP_START( bballs_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xf8000, 0xf87ff) AM_WRITE(paletteram16_xxxxRRRRGGGGBBBB_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0xfc000, 0xfffff) AM_WRITE(MWA16_RAM)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( pushman )
 	PORT_START_TAG("IN0")
@@ -302,18 +294,18 @@ INPUT_PORTS_START( bballs )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) PORT_NAME("P1 Open/Close Gate")	// Open/Close gate
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) PORT_NAME("P1 Zap")	// Use Zap
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) PORT_NAME("P1 Open/Close Gate")	/* Open/Close gate */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) PORT_NAME("P1 Zap")	/* Use Zap */
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )	// BUTTON3 in "test mode"
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* BUTTON3 in "test mode" */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) PORT_NAME("P2 Open/Close Gate")	// Open/Close gate
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) PORT_NAME("P2 Zap")	// Use Zap
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) PORT_NAME("P2 Open/Close Gate")	/* Open/Close gate */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) PORT_NAME("P2 Zap")	/* Use Zap */
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) // BUTTON3 in "test mode"
+	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* BUTTON3 in "test mode" */
 
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x00ff, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -337,8 +329,8 @@ INPUT_PORTS_START( bballs )
 	PORT_DIPSETTING(      0x0005, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( 1C_4C ) )
 	PORT_DIPNAME( 0x0008, 0x0008, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(      0x0008, DEF_STR( Easy ) )			// less bubbles before cycling
-	PORT_DIPSETTING(      0x0000, DEF_STR( Hard ) )			// more bubbles before cycling
+	PORT_DIPSETTING(      0x0008, DEF_STR( Easy ) )			/* less bubbles before cycling */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Hard ) )			/* more bubbles before cycling */
 	PORT_DIPNAME( 0x0010, 0x0000, "Music (In-game)" )
 	PORT_DIPSETTING(      0x0010, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -365,17 +357,15 @@ INPUT_PORTS_START( bballs )
 	PORT_DIPNAME( 0x1000, 0x1000, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x1000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Unknown ) )	// code at 0x0054ac, 0x0054f2, 0x0056fc
+	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Unknown ) )	/* code at 0x0054ac, 0x0054f2, 0x0056fc */
 	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0xc000, 0xc000, DEF_STR( Service_Mode ) )
 	PORT_DIPSETTING(      0xc000, DEF_STR( Off ) )
-//  PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
+/* PORT_DIPSETTING(      0x8000, DEF_STR( Off ) ) */
 	PORT_DIPSETTING(      0x4000, "Inputs/Outputs" )
 	PORT_DIPSETTING(      0x0000, "Graphics" )
 INPUT_PORTS_END
-
-/******************************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -425,8 +415,6 @@ static const gfx_decode pushman_gfxdecodeinfo[] =
 	{ REGION_GFX3, 0x000000, &tilelayout,   0x100, 16 },	/* colors 0x100-0x1ff */
 	{ -1 } /* end of array */
 };
-
-/******************************************************************************/
 
 static void irqhandler(int irq)
 {
@@ -520,8 +508,6 @@ static MACHINE_DRIVER_START( bballs )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************/
-
 ROM_START( pushman )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "pushman.012", 0x000000, 0x10000, CRC(330762bc) SHA1(c769b68da40183e6eb84212636bfd1265e5ed2d8) )
@@ -558,7 +544,7 @@ ROM_START( pushmana )
 	ROM_LOAD16_BYTE( "pushmana.011", 0x000001, 0x10000, CRC(ae57761e) SHA1(63467d61c967f38e0fbb8130f08e09e03cdcce6c) )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )
-	ROM_LOAD( "pushman.013", 0x00000, 0x08000,  CRC(adfe66c1) SHA1(fa4ed13d655c664b06e9b91292d2c0a88cb5a569) ) // missing from this set?
+	ROM_LOAD( "pushman.013", 0x00000, 0x08000,  CRC(adfe66c1) SHA1(fa4ed13d655c664b06e9b91292d2c0a88cb5a569) ) /* missing from this set? */
 
 	ROM_REGION( 0x01000, REGION_CPU3, 0 ) /* not from this set, check behavior is the same */
 	ROM_LOAD( "pushman.uc",  0x00000, 0x01000, BAD_DUMP CRC(d7916657) SHA1(89c14c6044f082fffe2a8f86d0a82336f4a110a2) )
@@ -567,16 +553,16 @@ ROM_START( pushmana )
 	ROM_LOAD( "pushmana.130",  0x00000, 0x10000, CRC(f83f92e7) SHA1(37f337d7b496f8d81eed247c80390a6aabcf4b95) )
 
 	ROM_REGION( 0x40000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "pushman.004", 0x00000, 0x10000, CRC(87aafa70) SHA1(560661b23ddac106a3d2762fc32da666b31e7424) ) // .58
-	ROM_LOAD( "pushman.005", 0x10000, 0x10000, CRC(7fd1200c) SHA1(15d6781a2d7e3ec2e8f85f8585b1e3fd9fe4fd1d) ) // .59
-	ROM_LOAD( "pushman.002", 0x20000, 0x10000, CRC(0a094ab0) SHA1(2ff5dcf0d9439eeadd61601170c9767f4d81f022) ) // .56
-	ROM_LOAD( "pushman.003", 0x30000, 0x10000, CRC(73d1f29d) SHA1(0a87fe02b1efd04c540f016b2626d32da70219db) ) // .57
+	ROM_LOAD( "pushman.004", 0x00000, 0x10000, CRC(87aafa70) SHA1(560661b23ddac106a3d2762fc32da666b31e7424) ) /* .58 */
+	ROM_LOAD( "pushman.005", 0x10000, 0x10000, CRC(7fd1200c) SHA1(15d6781a2d7e3ec2e8f85f8585b1e3fd9fe4fd1d) ) /* .59 */
+	ROM_LOAD( "pushman.002", 0x20000, 0x10000, CRC(0a094ab0) SHA1(2ff5dcf0d9439eeadd61601170c9767f4d81f022) ) /* .56 */
+	ROM_LOAD( "pushman.003", 0x30000, 0x10000, CRC(73d1f29d) SHA1(0a87fe02b1efd04c540f016b2626d32da70219db) ) /* .57 */
 
 	ROM_REGION( 0x40000, REGION_GFX3, ROMREGION_DISPOSE )
-	ROM_LOAD( "pushman.006", 0x00000, 0x10000, CRC(48ef3da6) SHA1(407d50c2030584bb17a4d4a1bb45e0b04e1a95a4) ) // .131
-	ROM_LOAD( "pushman.008", 0x10000, 0x10000, CRC(4b6a3e88) SHA1(c57d0528e942dd77a13e5a4bf39053f52915d44c) ) // .148
-	ROM_LOAD( "pushman.007", 0x20000, 0x10000, CRC(b70020bd) SHA1(218ca4a08b87b7dc5c1eed99960f4098c4fc7e0c) ) // .132
-	ROM_LOAD( "pushman.009", 0x30000, 0x10000, CRC(cc555667) SHA1(6c79e14fc18d1d836392044779cb3219494a3447) ) // .149
+	ROM_LOAD( "pushman.006", 0x00000, 0x10000, CRC(48ef3da6) SHA1(407d50c2030584bb17a4d4a1bb45e0b04e1a95a4) ) /* .131 */
+	ROM_LOAD( "pushman.008", 0x10000, 0x10000, CRC(4b6a3e88) SHA1(c57d0528e942dd77a13e5a4bf39053f52915d44c) ) /* .148 */
+	ROM_LOAD( "pushman.007", 0x20000, 0x10000, CRC(b70020bd) SHA1(218ca4a08b87b7dc5c1eed99960f4098c4fc7e0c) ) /* .132 */
+	ROM_LOAD( "pushman.009", 0x30000, 0x10000, CRC(cc555667) SHA1(6c79e14fc18d1d836392044779cb3219494a3447) ) /* .149 */
 
 	ROM_REGION( 0x10000, REGION_GFX4, 0 )	/* bg tilemaps */
 	ROM_LOAD( "pushmana.189", 0x00000, 0x10000, CRC(59f25598) SHA1(ace33afd6e6d07376ed01048db99b13bcec790d7) )

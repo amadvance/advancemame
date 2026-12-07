@@ -1,14 +1,13 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller, Robbbert
-/******************************************************************************
-	Motorola Evaluation Kit 6800 D2
-    MEK6800D2
-
-    video driver
-
-	Juergen Buchmueller <pullmoll@t-online.de>, Jan 2000
-
-******************************************************************************/
+/*
+ * Motorola Evaluation Kit 6800 D2
+ * MEK6800D2
+ *
+ * video driver
+ *
+ * Juergen Buchmueller <pullmoll@t-online.de>, Jan 2000
+ */
 #include "driver.h"
 #include "artwork.h"
 #include "vidhrdw/generic.h"

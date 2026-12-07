@@ -8,23 +8,23 @@ unsigned char *kicknrun_sharedram;
 READ8_HANDLER( kicknrun_sharedram_r );
 WRITE8_HANDLER( kicknrun_sharedram_w );
 
-/*
-$f008 - write
-bit 7 = ? (unused?)
-bit 6 = ? (unused?)
-bit 5 = ? (unused?)
-bit 4 = ? (usually set in game)
-bit 3 = ? (usually set in game)
-bit 2 = sound cpu reset line
-bit 1 = microcontroller reset line
-bit 0 = ? (unused?)
-*/
+/**
+ * $f008 - write
+ * bit 7 = ? (unused?)
+ * bit 6 = ? (unused?)
+ * bit 5 = ? (unused?)
+ * bit 4 = ? (usually set in game)
+ * bit 3 = ? (usually set in game)
+ * bit 2 = sound cpu reset line
+ * bit 1 = microcontroller reset line
+ * bit 0 = ? (unused?)
+ */
 WRITE8_HANDLER( mexico86_f008_w )
 {
 	cpunum_set_input_line(1, INPUT_LINE_RESET, (data & 4) ? CLEAR_LINE : ASSERT_LINE);
  	if (Machine->drv->cpu[2].cpu_type != CPU_DUMMY)
 	{
-		// mexico 86, knight boy
+		/* mexico 86, knight boy */
 		cpunum_set_input_line(2, INPUT_LINE_RESET, (data & 2) ? CLEAR_LINE : ASSERT_LINE);
 	}
 
@@ -54,14 +54,11 @@ INTERRUPT_GEN( kicknrun_interrupt )
 }
 
 
-/***************************************************************************
-
- Mexico 86 68705 protection interface
-
- The following is ENTIRELY GUESSWORK!!!
-
-***************************************************************************/
-
+/**
+ * Mexico 86 68705 protection interface
+ *
+ * The following is ENTIRELY GUESSWORK!!!
+ */
 INTERRUPT_GEN( mexico86_m68705_interrupt )
 {
 	/* I don't know how to handle the interrupt line so I just toggle it every time. */
@@ -93,19 +90,19 @@ WRITE8_HANDLER( mexico86_68705_ddrA_w )
 
 
 /*
- *  Port B connections:
+ * Port B connections:
  *
- *  all bits are logical 1 when read (+5V pullup)
+ * all bits are logical 1 when read (+5V pullup)
  *
- *  0   W  enables latch which holds data from main Z80 memory
- *  1   W  loads the latch which holds the low 8 bits of the address of
- *               the main Z80 memory location to access
- *  2   W  0 = read input ports, 1 = access Z80 memory
- *  3   W  clocks main Z80 memory access
- *  4   W  selects Z80 memory access direction (0 = write 1 = read)
- *  5   W  clocks a flip-flop which causes IRQ on the main Z80
- *  6   W  not used?
- *  7   W  not used?
+ * 0   W  enables latch which holds data from main Z80 memory
+ * 1   W  loads the latch which holds the low 8 bits of the address of
+ *              the main Z80 memory location to access
+ * 2   W  0 = read input ports, 1 = access Z80 memory
+ * 3   W  clocks main Z80 memory access
+ * 4   W  selects Z80 memory access direction (0 = write 1 = read)
+ * 5   W  clocks a flip-flop which causes IRQ on the main Z80
+ * 6   W  not used?
+ * 7   W  not used?
  */
 
 static unsigned char portB_in,portB_out,ddrB;
@@ -149,7 +146,7 @@ WRITE8_HANDLER( mexico86_68705_portB_w )
 	if ((ddrB & 0x20) && (data & 0x20) && (~portB_out & 0x20))
 	{
 		cpunum_set_input_line_vector(0,0,mexico86_protection_ram[0]);
-		cpunum_set_input_line(0, 0, HOLD_LINE); //AT: HOLD_LINE works better in Z80 interrupt mode 1.
+		cpunum_set_input_line(0, 0, HOLD_LINE); /* AT: HOLD_LINE works better in Z80 interrupt mode 1. */
 	}
 	if ((ddrB & 0x40) && (~data & 0x40) && (portB_out & 0x40))
 	{

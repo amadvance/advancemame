@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-    M72 audio interface
-
-****************************************************************************/
+/*
+ * M72 audio interface
+ */
 
 MACHINE_RESET( m72_sound );
 void m72_ym2151_irq_handler(int irq);

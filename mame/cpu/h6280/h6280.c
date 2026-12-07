@@ -1,94 +1,90 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*****************************************************************************
-
-    h6280.c - Portable HuC6280 emulator
-
-    Copyright (c) 1999, 2000 Bryan McPhail, mish@tendril.co.uk
-
-    This source code is based (with permission!) on the 6502 emulator by
-    Juergen Buchmueller.  It is released as part of the Mame emulator project.
-    Let me know if you intend to use this code in any other project.
-
-
-    NOTICE:
-
-    This code is around 99% complete!  Several things are unimplemented,
-    some due to lack of time, some due to lack of documentation, mainly
-    due to lack of programs using these features.
-
-    csh, csl opcodes are not supported.
-    set opcode and T flag behaviour are not supported.
-
-    I am unsure if instructions like SBC take an extra cycle when used in
-    decimal mode.  I am unsure if flag B is set upon execution of rti.
-
-    Cycle counts should be quite accurate, illegal instructions are assumed
-    to take two cycles.
-
-
-    Changelog, version 1.02:
-        JMP + indirect X (0x7c) opcode fixed.
-        SMB + RMB opcodes fixed in disassembler.
-        change_pc function calls removed.
-        TSB & TRB now set flags properly.
-        BIT opcode altered.
-
-    Changelog, version 1.03:
-        Swapped IRQ mask for IRQ1 & IRQ2 (thanks Yasuhiro)
-
-    Changelog, version 1.04, 28/9/99-22/10/99:
-        Adjusted RTI (thanks Karl)
-        TST opcodes fixed in disassembler (missing break statements in a case!).
-        TST behaviour fixed.
-        SMB/RMB/BBS/BBR fixed in disassembler.
-
-    Changelog, version 1.05, 8/12/99-16/12/99:
-        Added CAB's timer implementation (note: irq ack & timer reload are changed).
-        Fixed STA IDX.
-        Fixed B flag setting on BRK.
-        Assumed CSH & CSL to take 2 cycles each.
-
-        Todo:  Performance could be improved by precalculating timer fire position.
-
-    Changelog, version 1.06, 4/5/00 - last opcode bug found?
-        JMP indirect was doing a EAL++; instead of EAD++; - Obviously causing
-        a corrupt read when L = 0xff!  This fixes Bloody Wolf and Trio The Punch!
-
-    Changelog, version 1.07, 3/9/00:
-        Changed timer to be single shot - fixes Crude Buster music in level 1.
-
-    Changelog, version 1.08, 8/11/05: (Charles MacDonald)
-
-        Changed timer implementation, no longer single shot and reading the
-        timer registers returns the count only. Fixes the following:
-        - Mesopotamia: Music tempo & in-game timer
-        - Dragon Saber: DDA effects
-        - Magical Chase: Music tempo and speed regulation
-        - Cadash: Allows the first level to start
-        - Turrican: Allows the game to start
-
-        Changed PLX and PLY to set NZ flags. Fixes:
-        - Afterburner: Graphics unpacking
-        - Aoi Blink: Collision detection with background
-
-        Fixed the decimal version of ADC/SBC to *not* update the V flag,
-        only the binary ones do.
-
-        Fixed B flag handling so it is always set outside of an interrupt;
-        even after being set by PLP and RTI.
-
-        Fixed P state after reset to set I and B, leaving T, D cleared and
-        NVZC randomized (cleared in this case).
-
-        Fixed interrupt processing order (Timer has highest priority followed
-        by IRQ1 and finally IRQ2).
-
-    Changelog, version 1.08, 1/07/06: (Rob Bohms)
-
-        Added emulation of the T flag, fixes PCE Ankuku Densetsu title screen
-
-******************************************************************************/
+/*
+ * Portable HuC6280 emulator
+ *
+ * Copyright (c) 1999, 2000 Bryan McPhail, mish@tendril.co.uk
+ *
+ * This source code is based (with permission!) on the 6502 emulator by
+ * Juergen Buchmueller.  It is released as part of the Mame emulator project.
+ * Let me know if you intend to use this code in any other project.
+ *
+ * NOTICE:
+ *
+ * This code is around 99% complete!  Several things are unimplemented,
+ * some due to lack of time, some due to lack of documentation, mainly
+ * due to lack of programs using these features.
+ *
+ * csh, csl opcodes are not supported.
+ * set opcode and T flag behaviour are not supported.
+ *
+ * I am unsure if instructions like SBC take an extra cycle when used in
+ * decimal mode.  I am unsure if flag B is set upon execution of rti.
+ *
+ * Cycle counts should be quite accurate, illegal instructions are assumed
+ * to take two cycles.
+ *
+ * Changelog, version 1.02:
+ *     JMP + indirect X (0x7c) opcode fixed.
+ *     SMB + RMB opcodes fixed in disassembler.
+ *     change_pc function calls removed.
+ *     TSB & TRB now set flags properly.
+ *     BIT opcode altered.
+ *
+ * Changelog, version 1.03:
+ *     Swapped IRQ mask for IRQ1 & IRQ2 (thanks Yasuhiro)
+ *
+ * Changelog, version 1.04, 28/9/99-22/10/99:
+ *     Adjusted RTI (thanks Karl)
+ *     TST opcodes fixed in disassembler (missing break statements in a case!).
+ *     TST behaviour fixed.
+ *     SMB/RMB/BBS/BBR fixed in disassembler.
+ *
+ * Changelog, version 1.05, 8/12/99-16/12/99:
+ *     Added CAB's timer implementation (note: irq ack & timer reload are changed).
+ *     Fixed STA IDX.
+ *     Fixed B flag setting on BRK.
+ *     Assumed CSH & CSL to take 2 cycles each.
+ *
+ *     Todo:  Performance could be improved by precalculating timer fire position.
+ *
+ * Changelog, version 1.06, 4/5/00 - last opcode bug found?
+ *     JMP indirect was doing a EAL++; instead of EAD++; - Obviously causing
+ *     a corrupt read when L = 0xff!  This fixes Bloody Wolf and Trio The Punch!
+ *
+ * Changelog, version 1.07, 3/9/00:
+ *     Changed timer to be single shot - fixes Crude Buster music in level 1.
+ *
+ * Changelog, version 1.08, 8/11/05: (Charles MacDonald)
+ *
+ *     Changed timer implementation, no longer single shot and reading the
+ *     timer registers returns the count only. Fixes the following:
+ *     - Mesopotamia: Music tempo & in-game timer
+ *     - Dragon Saber: DDA effects
+ *     - Magical Chase: Music tempo and speed regulation
+ *     - Cadash: Allows the first level to start
+ *     - Turrican: Allows the game to start
+ *
+ *     Changed PLX and PLY to set NZ flags. Fixes:
+ *     - Afterburner: Graphics unpacking
+ *     - Aoi Blink: Collision detection with background
+ *
+ *     Fixed the decimal version of ADC/SBC to *not* update the V flag,
+ *     only the binary ones do.
+ *
+ *     Fixed B flag handling so it is always set outside of an interrupt;
+ *     even after being set by PLP and RTI.
+ *
+ *     Fixed P state after reset to set I and B, leaving T, D cleared and
+ *     NVZC randomized (cleared in this case).
+ *
+ *     Fixed interrupt processing order (Timer has highest priority followed
+ *     by IRQ1 and finally IRQ2).
+ *
+ * Changelog, version 1.08, 1/07/06: (Rob Bohms)
+ *
+ *     Added emulation of the T flag, fixes PCE Ankuku Densetsu title screen
+ */
 #include "debugger.h"
 #include "h6280.h"
 
@@ -116,9 +112,7 @@ static UINT8 win_layout[] = {
 
 static int 	h6280_ICount = 0;
 
-/****************************************************************************
- * The 6280 registers.
- ****************************************************************************/
+/* The 6280 registers. */
 typedef struct
 {
 	PAIR  ppc;			/* previous program counter */
@@ -161,7 +155,6 @@ static void set_irq_line(int irqline, int state);
 /* include the opcode macros, functions and function pointer tables */
 #include "tblh6280.c"
 
-/*****************************************************************************/
 static void h6280_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
 	state_save_register_item("h6280", index, h6280.ppc.w.l);
@@ -307,8 +300,6 @@ static void h6280_set_context (void *src)
 }
 
 
-/*****************************************************************************/
-
 static void set_irq_line(int irqline, int state)
 {
 	if (irqline == INPUT_LINE_NMI)
@@ -342,8 +333,6 @@ static offs_t h6280_dasm(char *buffer, offs_t pc)
 	return 1;
 #endif
 }
-
-/*****************************************************************************/
 
 READ8_HANDLER( H6280_irq_status_r )
 {
@@ -422,17 +411,11 @@ void h6280io_set_buffer(UINT8 data)
 }
 
 
-/*****************************************************************************/
-
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void h6280_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:			set_irq_line(0, info->i);					break;
 		case CPUINFO_INT_INPUT_STATE + 1:			set_irq_line(1, info->i);					break;
 		case CPUINFO_INT_INPUT_STATE + 2:			set_irq_line(2, info->i);					break;
@@ -467,15 +450,11 @@ static void h6280_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void h6280_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(h6280);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 3;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -529,7 +508,7 @@ void h6280_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + H6280_M8:			info->i = h6280.mmr[7];					break;
 #endif
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = h6280_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = h6280_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = h6280_set_context;	break;
@@ -544,7 +523,7 @@ void h6280_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = win_layout;					break;
 		case CPUINFO_PTR_TRANSLATE:						info->translate = h6280_translate;		break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "HuC6280"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Hudsonsoft 6280"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.07"); break;

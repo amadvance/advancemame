@@ -1,53 +1,45 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
-/****************************************************************************
-
-Wall Crash by Midcoin (c) 1984
-
-
-Driver by Jarek Burczynski
-2002.12.23
-
-
-
-
-     DIPSW-8     AY-3-8912                               DIPSW-4
-                                                         DIPSW-4
-
-                        74s288
-
-
-                                               WAC1   WAC2   WAC3
-                                               (2532) (2532) (2532)
-12.288MHz
-
-   +------------+        2114  2114  2114  2114
-   + EPOXY WITH +                                +-------+
-   + LS08       +      WAC05  WAC1/52   EMPTY    + SMALL +
-   +LS240, LS245+      (2764) (2764)    SOCKET   + EPOXY +
-   + Z80        +                                +-------+
-   +------------+
-
-The bigger Epoxy brick contains three standard 74LSxxx chips and is used as
-DATA lines decoder for all READS from addresses in range: 0..0x7fff.
-The pinout (of the whole brick) is 1:1 Z80 and it can be replaced with
-a plain Z80, given that decoded ROMS are put in place of WAC05 and WAC1/52.
-
-The smaller Epoxy contains:
- 5 chips (names sanded off...): 20 pins, 8 pins, 14 pins, 16 pins, 16 pins,
- 1 resistor: 120 Ohm
- 1 probably resistor: measured: 1000 Ohm
- 1 diode: standard 1N4148 (info from HIGHWAYMAN)
- 4 capacitors: 3 same: blue ones probably 10n , 1 smaller 1.3n (measured by HIGHWAYMAN)
-It's mapped as ROM at 0x6000-0x7fff but is NOT accessed by the CPU.
-It's also not needed for emulation.
-
-
-Thanks to Dox for donating PCB.
-Thanks to HIGHWAYMAN for providing info on how to get to these epoxies
-(heat gun) and for info (very close one) on decoding.
-
-****************************************************************************/
+/*
+ * Wall Crash by Midcoin (c) 1984
+ *
+ * Driver by Jarek Burczynski
+ * 2002.12.23
+ *
+ *      DIPSW-8     AY-3-8912                               DIPSW-4
+ *                                                          DIPSW-4
+ *
+ *                         74s288
+ *
+ *                                                WAC1   WAC2   WAC3
+ *                                                (2532) (2532) (2532)
+ * 12.288MHz
+ *
+ *    +------------+        2114  2114  2114  2114
+ *    + EPOXY WITH +                                +-------+
+ *    + LS08       +      WAC05  WAC1/52   EMPTY    + SMALL +
+ *    +LS240, LS245+      (2764) (2764)    SOCKET   + EPOXY +
+ *    + Z80        +                                +-------+
+ *    +------------+
+ *
+ * The bigger Epoxy brick contains three standard 74LSxxx chips and is used as
+ * DATA lines decoder for all READS from addresses in range: 0..0x7fff.
+ * The pinout (of the whole brick) is 1:1 Z80 and it can be replaced with
+ * a plain Z80, given that decoded ROMS are put in place of WAC05 and WAC1/52.
+ *
+ * The smaller Epoxy contains:
+ *  5 chips (names sanded off...): 20 pins, 8 pins, 14 pins, 16 pins, 16 pins,
+ *  1 resistor: 120 Ohm
+ *  1 probably resistor: measured: 1000 Ohm
+ *  1 diode: standard 1N4148 (info from HIGHWAYMAN)
+ *  4 capacitors: 3 same: blue ones probably 10n , 1 smaller 1.3n (measured by HIGHWAYMAN)
+ * It's mapped as ROM at 0x6000-0x7fff but is NOT accessed by the CPU.
+ * It's also not needed for emulation.
+ *
+ * Thanks to Dox for donating PCB.
+ * Thanks to HIGHWAYMAN for providing info on how to get to these epoxies
+ * (heat gun) and for info (very close one) on decoding.
+ */
 
 #include "driver.h"
 #include "vidhrdw/res_net.h"
@@ -55,30 +47,26 @@ Thanks to HIGHWAYMAN for providing info on how to get to these epoxies
 
 static tilemap *bg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Wall Crash has one 32 bytes palette PROM, connected to the RGB output this
-  way:
-
-  bit 6 -- 330 ohm resistor --+-- 330 ohm pulldown resistor -- RED
-  bit 5 -- 220 ohm resistor --/
-
-  bit 4 -- NC
-
-  bit 3 -- 330 ohm resistor --+-- 330 ohm pulldown resistor -- GREEN
-  bit 2 -- 220 ohm resistor --/
-
-  bit 1 -- 330 ohm resistor --+--+-- 330 ohm pulldown resistor -- BLUE
-  bit 0 -- 220 ohm resistor --/  |
-                                 |
-  bit 7 -+- diode(~655 Ohm)------/
-         \------220 ohm pullup (+5V) resistor
-
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Wall Crash has one 32 bytes palette PROM, connected to the RGB output this
+ * way:
+ *
+ * bit 6 -- 330 ohm resistor --+-- 330 ohm pulldown resistor -- RED
+ * bit 5 -- 220 ohm resistor --/
+ *
+ * bit 4 -- NC
+ *
+ * bit 3 -- 330 ohm resistor --+-- 330 ohm pulldown resistor -- GREEN
+ * bit 2 -- 220 ohm resistor --/
+ *
+ * bit 1 -- 330 ohm resistor --+--+-- 330 ohm pulldown resistor -- BLUE
+ * bit 0 -- 220 ohm resistor --/  |
+ *                                |
+ * bit 7 -+- diode(~655 Ohm)------/
+ *        \------220 ohm pullup (+5V) resistor
+ */
 static PALETTE_INIT( wallc )
 {
 	int i;
@@ -193,14 +181,14 @@ INPUT_PORTS_START( wallc )
 	PORT_DIPSETTING(	0x00, DEF_STR( Normal ) )
 
 	PORT_START	/* b200 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON2 )	//Right curve button; select current playfield in test mode
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )	//not used ?
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )	//service?? plays loud,high-pitched sound
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON1 )	//Left curve button; browse playfields in test mode
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN1 )	//ok
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN2 )	//ok
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN3 )	//ok
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START1 )	//ok
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON2 )	/* Right curve button; select current playfield in test mode */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* not used ? */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )	/* service?? plays loud,high-pitched sound */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON1 )	/* Left curve button; browse playfields in test mode */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN1 )	/* ok */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN2 )	/* ok */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN3 )	/* ok */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START1 )	/* ok */
 
 	PORT_START	/* b400 - player position 8 bit analog input - value read is used as position of the player directly - what type of input is that ? DIAL ?*/
 	PORT_BIT( 0xff, 0x00, IPT_DIAL ) PORT_SENSITIVITY(50) PORT_KEYDELTA(3) PORT_REVERSE PORT_PLAYER(1)
@@ -310,12 +298,6 @@ static MACHINE_DRIVER_START( wallc )
 	MDRV_SOUND_ADD(AY8910, 12288000 / 8)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.30)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( wallc )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for main CPU */

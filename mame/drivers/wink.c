@@ -1,17 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Pierpaolo Prazzoli
 /*
-    Wink    -   (c) 1985 Midcoin
-
-    driver by HIGHWAYMAN, Nicola Salmoria, Pierpaolo Prazzoli
-
-    TODO:
-    - better interrupts?
-    - finish sound
-    - colors?
-    - fix protection properly
-    - better handling of nvram? it loses the default values
-*/
+ * Wink    -   (c) 1985 Midcoin
+ *
+ * driver by HIGHWAYMAN, Nicola Salmoria, Pierpaolo Prazzoli
+ *
+ * TODO:
+ * - better interrupts?
+ * - finish sound
+ * - colors?
+ * - fix protection properly
+ * - better handling of nvram? it loses the default values
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -30,8 +30,10 @@ static WRITE8_HANDLER( bgram_w )
 
 static WRITE8_HANDLER( player_mux_w )
 {
-	//player_mux = data & 1;
-	//no mux / cocktail mode in the real pcb? strange...
+	/*
+	 * player_mux = data & 1;
+	 * no mux / cocktail mode in the real pcb? strange...
+	 */
 }
 
 static WRITE8_HANDLER( tile_banking_w )
@@ -58,8 +60,10 @@ static READ8_HANDLER( player_inputs_r )
 static WRITE8_HANDLER( sound_irq_w )
 {
 	cpunum_set_input_line(1,0,PULSE_LINE);
-	//sync with sound cpu (but it still loses some soundlatches...)
-	//timer_set(TIME_NOW, 0, NULL);
+	/*
+	 * sync with sound cpu (but it still loses some soundlatches...)
+	 * timer_set(TIME_NOW, 0, NULL);
+	 */
 }
 
 static ADDRESS_MAP_START( wink_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -72,58 +76,59 @@ ADDRESS_MAP_END
 
 static READ8_HANDLER( prot_r )
 {
-	//take a0-a7 and do some math using the variable created from the upper address-lines,
-	//put the result onto the databus.
+	/*
+	 * take a0-a7 and do some math using the variable created from the upper address-lines,
+	 * put the result onto the databus.
+	 */
 
 /*
-math
-
-take 2 bytes:
-
-byte1 = a8,a9,a10,a11,a12,a13,a14,a15
-byte2 = a0,a2,a4,a6,a1,a3,a5,a7
-
-add the 2 bytes together so that if the final value overflows past 255 it wraps to 0
-the 8bit result is placed on the databus.
-
-*/
-	return 0x20; //hack to pass the jump calculated using this value
+ * math
+ *
+ * take 2 bytes:
+ *
+ * byte1 = a8,a9,a10,a11,a12,a13,a14,a15
+ * byte2 = a0,a2,a4,a6,a1,a3,a5,a7
+ *
+ * add the 2 bytes together so that if the final value overflows past 255 it wraps to 0
+ * the 8bit result is placed on the databus.
+ */
+	return 0x20; /* hack to pass the jump calculated using this value */
 }
 
 static WRITE8_HANDLER( prot_w )
 {
-	//take a9-a15 and stuff them in a variable for later use.
+	/* take a9-a15 and stuff them in a variable for later use. */
 }
 
 
 static ADDRESS_MAP_START( wink_io, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 /*
-i/o 00-1F is used by the video circuits.
-it is used to select access to the palet-ram address-bus.
-either from the system-bus for loading the palet-data or from the xor-registers
-for displaying the content.
-so it's a palet-ram write-enable.
-*/
-	AM_RANGE(0x00, 0x1f) AM_RAM AM_BASE(&colorram) //?
-	AM_RANGE(0x20, 0x20) AM_WRITENOP //??? seems unused..
-	AM_RANGE(0x21, 0x21) AM_WRITE(player_mux_w) //??? no mux on the pcb.
+ * i/o 00-1F is used by the video circuits.
+ * it is used to select access to the palet-ram address-bus.
+ * either from the system-bus for loading the palet-data or from the xor-registers
+ * for displaying the content.
+ * so it's a palet-ram write-enable.
+ */
+	AM_RANGE(0x00, 0x1f) AM_RAM AM_BASE(&colorram) /* ? */
+	AM_RANGE(0x20, 0x20) AM_WRITENOP /* ??? seems unused.. */
+	AM_RANGE(0x21, 0x21) AM_WRITE(player_mux_w) /* ??? no mux on the pcb. */
 	AM_RANGE(0x22, 0x22) AM_WRITE(tile_banking_w)
-	AM_RANGE(0x23, 0x23) AM_WRITENOP //?
-	AM_RANGE(0x24, 0x24) AM_WRITENOP //cab Knocker like in q-bert!
+	AM_RANGE(0x23, 0x23) AM_WRITENOP /* ? */
+	AM_RANGE(0x24, 0x24) AM_WRITENOP /* cab Knocker like in q-bert! */
 	AM_RANGE(0x25, 0x27) AM_WRITE(wink_coin_counter_w)
 	AM_RANGE(0x40, 0x40) AM_WRITE(soundlatch_w)
 	AM_RANGE(0x60, 0x60) AM_WRITE(sound_irq_w)
 	AM_RANGE(0x80, 0x80) AM_READ(analog_port_r)
 	AM_RANGE(0xa0, 0xa0) AM_READ(player_inputs_r)
-	AM_RANGE(0xa4, 0xa4) AM_READ(input_port_2_r) //dipswitch bank2
-	AM_RANGE(0xa8, 0xa8) AM_READ(input_port_3_r) //dipswitch bank1
-	AM_RANGE(0xac, 0xac) AM_WRITENOP //protection - loads video xor unit (written only once at startup)
-	AM_RANGE(0xb0, 0xb0) AM_READ(input_port_4_r) //unused inputs
-	AM_RANGE(0xb4, 0xb4) AM_READ(input_port_5_r) //dipswitch bank3
-	AM_RANGE(0xc0, 0xdf) AM_WRITE(prot_w) //load load protection-buffer from upper address bus
-	AM_RANGE(0xc3, 0xc3) AM_READNOP //watchdog?
-	AM_RANGE(0xe0, 0xff) AM_READ(prot_r) //load math unit from buffer & lower address-bus
+	AM_RANGE(0xa4, 0xa4) AM_READ(input_port_2_r) /* dipswitch bank2 */
+	AM_RANGE(0xa8, 0xa8) AM_READ(input_port_3_r) /* dipswitch bank1 */
+	AM_RANGE(0xac, 0xac) AM_WRITENOP /* protection - loads video xor unit (written only once at startup) */
+	AM_RANGE(0xb0, 0xb0) AM_READ(input_port_4_r) /* unused inputs */
+	AM_RANGE(0xb4, 0xb4) AM_READ(input_port_5_r) /* dipswitch bank3 */
+	AM_RANGE(0xc0, 0xdf) AM_WRITE(prot_w) /* load load protection-buffer from upper address bus */
+	AM_RANGE(0xc3, 0xc3) AM_READNOP /* watchdog? */
+	AM_RANGE(0xe0, 0xff) AM_READ(prot_r) /* load math unit from buffer & lower address-bus */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( wink_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -143,14 +148,14 @@ INPUT_PORTS_START( wink )
 	PORT_BIT( 0xff, 0x00, IPT_DIAL ) PORT_SENSITIVITY(50) PORT_KEYDELTA(3) PORT_REVERSE
 
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON2 ) // right curve
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 ) // left curve
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON2 ) /* right curve */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 ) /* left curve */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON3 ) // slam
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON3 ) /* slam */
 
 	PORT_START
 	PORT_DIPNAME( 0x01, 0x01, "1" )
@@ -260,7 +265,7 @@ static void get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index];
 	code |= 0x200 * tile_bank;
 
-	// the 2 parts of the screen use different tile banking
+	/* the 2 parts of the screen use different tile banking */
 	if(tile_index < 0x360)
 	{
 		code |= 0x100;
@@ -311,7 +316,9 @@ static struct AY8910interface ay8912_interface =
 	sound_r
 };
 
-//AY portA is fed by an input clock at 15625 Hz
+/**
+ * AY portA is fed by an input clock at 15625 Hz
+ */
 static INTERRUPT_GEN( wink_sound )
 {
 	sound_flag ^= 0x80;
@@ -352,16 +359,10 @@ static MACHINE_DRIVER_START( wink )
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
-	MDRV_SOUND_ADD(AY8910, 12000000 / 8) // AY8912 actually
+	MDRV_SOUND_ADD(AY8910, 12000000 / 8) /* AY8912 actually */
 	MDRV_SOUND_CONFIG(ay8912_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( wink )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for main CPU */
@@ -397,7 +398,7 @@ static DRIVER_INIT( wink )
 	UINT8 *ROM = memory_region(REGION_CPU1);
 	UINT8 *buffer = malloc(0x8000);
 
-	// protection module reverse engineered by HIGHWAYMAN
+	/* protection module reverse engineered by HIGHWAYMAN */
 
 	if (buffer)
 	{

@@ -1,13 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Todo, reorganise, cleanup etc.*/
+/*
+ * Todo, reorganise, cleanup etc.
+ */
 
 #include "sound/okim6295.h"
 #include "sound/sn76496.h"
 #include "sound/2612intf.h"
 #include "sound/upd7759.h"
-
-/*----------- defined in drivers/megaplay.c -----------*/
 
 extern UINT16 *ic36_ram;
 extern void megaplay_io_c_w(unsigned char data);
@@ -18,14 +18,10 @@ extern void megaplay_enable_iack(void);
 extern void megaplay_vdp_irq_update(void);
 extern unsigned char bios_ctrl[6];
 
-/*----------- defined in drivers/megatech.c -----------*/
-
 extern unsigned int bios_ctrl_inputs;
 extern READ8_HANDLER (megatech_bios_port_be_bf_r);
 extern WRITE8_HANDLER (megatech_bios_port_be_bf_w);
 extern INTERRUPT_GEN (megatech_irq);
-
-/*----------- defined in drivers/genesis.c -----------*/
 
 extern unsigned char *genesis_z80_ram;
 extern UINT16 *genesis_68k_ram;
@@ -48,8 +44,6 @@ extern void genesis_irq2_interrupt(int state);
 extern int genesis_region;
 extern READ16_HANDLER ( genesis_68000_io_r );
 extern WRITE16_HANDLER ( genesis_68000_io_w );
-
-/*----------- defined in vidhrdw/genesis.c -----------*/
 
 extern UINT8		genesis_vdp_regs[];
 extern UINT16		genesis_bg_pal_lookup[];

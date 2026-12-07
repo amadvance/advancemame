@@ -1,16 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Angelo Salese, Olivier Galibert, Phil Bennett
 /*
-	Acclaim RAX sound board, shared by ST-V (Batman Forever) and ZN-1 (NBA Jam Extreme).
-
-	An ADSP-2181 at 16.67MHz boots from the first 32 words of the ROM and loads the rest
-	with its byte DMA. 4 banks of 8K words of external data RAM replace the internal one
-	through the data memory overlay. SPORT0 autobuffering feeds two DACs. The host writes
-	16-bit commands that the ADSP reads at I/O 3, which clears its IRQL0.
-
-	The driver adds the CPU with the "rax" tag and the two DMADAC with MDRV_IMPORT_FROM(rax),
-	calls rax_init() with the ROM region once and rax_reset() at every machine reset.
-*/
+ * Acclaim RAX sound board, shared by ST-V (Batman Forever) and ZN-1 (NBA Jam Extreme).
+ *
+ * An ADSP-2181 at 16.67MHz boots from the first 32 words of the ROM and loads the rest
+ * with its byte DMA. 4 banks of 8K words of external data RAM replace the internal one
+ * through the data memory overlay. SPORT0 autobuffering feeds two DACs. The host writes
+ * 16-bit commands that the ADSP reads at I/O 3, which clears its IRQL0.
+ *
+ * The driver adds the CPU with the "rax" tag and the two DMADAC with MDRV_IMPORT_FROM(rax),
+ * calls rax_init() with the ROM region once and rax_reset() at every machine reset.
+ */
 
 #include "cpu/adsp2100/adsp2100.h"
 #include "sound/dmadac.h"
@@ -90,9 +90,11 @@ static WRITE16_HANDLER(rax_host_w) { rax_pf = 0; }
 static WRITE16_HANDLER(rax_bank_w) { rax_bank = data & 3; }
 static WRITE16_HANDLER(rax_rombank_w) { rax_rombank = data & 3; }
 
-/* a command from the host; the latch holds one word and NBA Jam Extreme writes each
-   command followed by 0x80e6 a few instructions later: with 1us timeslices the second
-   word overwrote the first before the ADSP took IRQL0, and no sound effect ever started */
+/**
+ * A command from the host; the latch holds one word and NBA Jam Extreme writes each
+ * command followed by 0x80e6 a few instructions later: with 1us timeslices the second
+ * word overwrote the first before the ADSP took IRQL0, and no sound effect ever started
+ */
 static void rax_data_w(UINT16 data)
 {
 	rax_latch = data;
@@ -148,7 +150,9 @@ static ADDRESS_MAP_START(rax_io_map, ADDRESS_SPACE_IO, 16)
 	AM_RANGE(0x0001, 0x0001) AM_WRITE(rax_rombank_w)
 	AM_RANGE(0x0003, 0x0003) AM_READWRITE(rax_host_r, rax_host_w)
 ADDRESS_MAP_END
-/* the ROM region length must be a power of 2 */
+/**
+ * The ROM region length must be a power of 2
+ */
 static void rax_init(int region)
 {
 	rax_cpu = mame_find_cpu_index("rax");

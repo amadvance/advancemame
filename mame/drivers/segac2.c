@@ -1,84 +1,77 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Aaron Giles
-/***********************************************************************************************
-
-    Sega System C/C2 Driver
-    driver by David Haywood and Aaron Giles
-    ---------------------------------------
-    Last Update 15 Nov 2005
-
-
-    Sega's C2 was used between 1989 and 1994, the hardware being very similar to that
-    used by the Sega MegaDrive/Genesis Home Console Sega produced around the same time.
-
-    todo: fill in protection chip data
-
-    Year  Game                       Developer         Protection Chip  Board
-    ====  ====================       ================  ===============  =====
-    1989  Bloxeed                    Sega / Elorg                       C
-    1990  Columns                    Sega                               C
-    1990  Columns II                 Sega                               C
-    1990  Borench                    Sega                               C2
-    1990  ThunderForce AC            Sega / Technosoft                  C2
-    1990  Waku Waku Pajero           Sega                               C2
-    1991  Waku Waku Sonic Patrol Car Sega              317-0140         C2
-    1991  Twin Squash                Sega                               C2
-    1992  Ribbit!                    Sega                               C2
-    1992  Tant-R (Japan)             Sega              317-0211         C2
-    1992  Tant-R (Korea)             Sega                               C2
-    1992  Puyo Puyo                  Sega / Compile    317-0203         C2
-    1994  Ichidant-R (World)         Sega                               C2
-    1994  Ichidant-R (Japan)         Sega                               C2
-    1994  Ichidant-R (Korea)         Sega                               C2
-    1994  PotoPoto (Japan)           Sega                               C2
-    1994  Puyo Puyo 2                Compile                            C2
-    1994  Stack Columns (World)      Sega              317-0223         C2
-    1994  Stack Columns (Japan)      Sega                               C2
-    1994  Zunzunkyou No Yabou        Sega                               C2
-
-        + Print Club Vols 1,2,4,5 (and 3?)
-
-
-     Notes:
-            Bloxeed doesn't Read from the Protection Chip at all; all of the other games do.
-            Currently the protection chip is mostly understood, and needs a table of 256
-            4-bit values for each game. In all cases except for Poto Poto and Puyo Puyo 2,
-            the table is embedded in the code. Workarounds for the other 2 cases are
-            provided.
-
-            I'm assuming System-C was the Board without the uPD7759 chip and System-C2 was the
-            version of the board with it, this could be completely wrong but it doesn't really
-            matter anyway.
-
-    Bugs:   Puyo Puyo ends up with a black screen after doing memory tests
-            Battery-backed RAM needs to be figured out
-
-    Thanks: (in no particular order) to any MameDev that helped me out .. (OG, Mish etc.)
-            Charles MacDonald for his C2Emu .. without it working out what were bugs in my code
-                and issues due to protection would have probably killed the driver long ago :p
-            Razoola & Antiriad .. for helping teach me some 68k ASM needed to work out just why
-                the games were crashing :)
-            Sega for producing some Fantastic Games...
-            and anyone else who knows they've contributed :)
-
-************************************************************************************************
-
-    Hiscores:
-
-    Bloxeed  @ f400-????            [key = ???]
-    Columns  @ fc00-ffff            [key = '(C) SEGA 1990.JAN BY.TAKOSUKEZOU' @ fc00,ffe0]
-    Columns2 @ fc00-ffff            [key = '(C) SEGA 1990.SEP.COLUMNS2 JAPAN' @ fc00,fd00,fe00,ffe0]
-    Borench  @ f400-f5ff            [key = 'EIJI' in last word]
-    TForceAC @ 8100-817f/8180-81ff  [key = '(c)Tehcno soft90' @ 8070 and 80f0]
-    TantR    @ fc00-fcff/fd00-fdff  [key = 0xd483 in last word]
-    PuyoPuyo @ fc00-fdff/fe00-ffff  [key = 0x28e1 in first word]
-    Ichidant @ fc00-fcff/fd00-fdff  [key = 0x85a9 in last word]
-    StkClmns @ fc00-fc7f/fc80-fcff  [key = ???]
-    PuyoPuy2
-    PotoPoto
-    ZunkYou
-
-***********************************************************************************************/
+/*
+ * Sega System C/C2 Driver
+ * driver by David Haywood and Aaron Giles
+ * Last Update 15 Nov 2005
+ *
+ * Sega's C2 was used between 1989 and 1994, the hardware being very similar to that
+ * used by the Sega MegaDrive/Genesis Home Console Sega produced around the same time.
+ *
+ * todo: fill in protection chip data
+ *
+ * Year  Game                       Developer         Protection Chip  Board
+ * ====================       ================  ===============
+ * 1989  Bloxeed                    Sega / Elorg                       C
+ * 1990  Columns                    Sega                               C
+ * 1990  Columns II                 Sega                               C
+ * 1990  Borench                    Sega                               C2
+ * 1990  ThunderForce AC            Sega / Technosoft                  C2
+ * 1990  Waku Waku Pajero           Sega                               C2
+ * 1991  Waku Waku Sonic Patrol Car Sega              317-0140         C2
+ * 1991  Twin Squash                Sega                               C2
+ * 1992  Ribbit!                    Sega                               C2
+ * 1992  Tant-R (Japan)             Sega              317-0211         C2
+ * 1992  Tant-R (Korea)             Sega                               C2
+ * 1992  Puyo Puyo                  Sega / Compile    317-0203         C2
+ * 1994  Ichidant-R (World)         Sega                               C2
+ * 1994  Ichidant-R (Japan)         Sega                               C2
+ * 1994  Ichidant-R (Korea)         Sega                               C2
+ * 1994  PotoPoto (Japan)           Sega                               C2
+ * 1994  Puyo Puyo 2                Compile                            C2
+ * 1994  Stack Columns (World)      Sega              317-0223         C2
+ * 1994  Stack Columns (Japan)      Sega                               C2
+ * 1994  Zunzunkyou No Yabou        Sega                               C2
+ *
+ *     + Print Club Vols 1,2,4,5 (and 3?)
+ *
+ *  Notes:
+ *         Bloxeed doesn't Read from the Protection Chip at all; all of the other games do.
+ *         Currently the protection chip is mostly understood, and needs a table of 256
+ *         4-bit values for each game. In all cases except for Poto Poto and Puyo Puyo 2,
+ *         the table is embedded in the code. Workarounds for the other 2 cases are
+ *         provided.
+ *
+ *         I'm assuming System-C was the Board without the uPD7759 chip and System-C2 was the
+ *         version of the board with it, this could be completely wrong but it doesn't really
+ *         matter anyway.
+ *
+ * Bugs:   Puyo Puyo ends up with a black screen after doing memory tests
+ *         Battery-backed RAM needs to be figured out
+ *
+ * Thanks: (in no particular order) to any MameDev that helped me out .. (OG, Mish etc.)
+ *         Charles MacDonald for his C2Emu .. without it working out what were bugs in my code
+ *             and issues due to protection would have probably killed the driver long ago :p
+ *         Razoola & Antiriad .. for helping teach me some 68k ASM needed to work out just why
+ *             the games were crashing :)
+ *         Sega for producing some Fantastic Games...
+ *         and anyone else who knows they've contributed :)
+ *
+ * Hiscores:
+ *
+ * Bloxeed  @ f400-????            [key = ???]
+ * Columns  @ fc00-ffff            [key = '(C) SEGA 1990.JAN BY.TAKOSUKEZOU' @ fc00,ffe0]
+ * Columns2 @ fc00-ffff            [key = '(C) SEGA 1990.SEP.COLUMNS2 JAPAN' @ fc00,fd00,fe00,ffe0]
+ * Borench  @ f400-f5ff            [key = 'EIJI' in last word]
+ * TForceAC @ 8100-817f/8180-81ff  [key = '(c)Tehcno soft90' @ 8070 and 80f0]
+ * TantR    @ fc00-fcff/fd00-fdff  [key = 0xd483 in last word]
+ * PuyoPuyo @ fc00-fdff/fe00-ffff  [key = 0x28e1 in first word]
+ * Ichidant @ fc00-fcff/fd00-fdff  [key = 0x85a9 in last word]
+ * StkClmns @ fc00-fc7f/fc80-fcff  [key = ???]
+ * PuyoPuy2
+ * PotoPoto
+ * ZunkYou
+ */
 
 
 #include "driver.h"
@@ -95,10 +88,6 @@
 
 
 
-
-/******************************************************************************
-    Global variables
-******************************************************************************/
 
 /* internal states */
 static UINT8 		misc_io_data[0x10];	/* holds values written to the I/O chip */
@@ -121,15 +110,12 @@ static UINT8		bloxeed_sound;		/* use kludge for bloxeed sound? */
 
 
 
-/******************************************************************************
-    Machine init
-*******************************************************************************
-
-    This is called at init time, when it's safe to create a timer. We use
-    it to prime the scanline interrupt timer.
-
-******************************************************************************/
-
+/**
+ * Machine init
+ *
+ * This is called at init time, when it's safe to create a timer. We use
+ * it to prime the scanline interrupt timer.
+ */
 static MACHINE_START( segac2 )
 {
 	if (machine_start_genesis())
@@ -164,20 +150,20 @@ MACHINE_RESET( segac2 )
 
 
 
-/******************************************************************************
-    Sound handlers
-*******************************************************************************
+/*
+ * Sound handlers
+ *
+ * These handlers are responsible for communicating with the (genenerally)
+ * 8-bit sound chips. All accesses are via the low byte.
+ *
+ * The Sega C/C2 system uses a YM3438 (compatible with the YM2612) for FM-
+ * based music generation, and an SN76489 for PSG and noise effects. The
+ * C2 board also appears to have a UPD7759 for sample playback.
+ */
 
-    These handlers are responsible for communicating with the (genenerally)
-    8-bit sound chips. All accesses are via the low byte.
-
-    The Sega C/C2 system uses a YM3438 (compatible with the YM2612) for FM-
-    based music generation, and an SN76489 for PSG and noise effects. The
-    C2 board also appears to have a UPD7759 for sample playback.
-
-******************************************************************************/
-
-/* handle reads from the YM3438 */
+/**
+ * Handle reads from the YM3438
+ */
 static READ16_HANDLER( ym3438_r )
 {
 	switch (offset)
@@ -190,7 +176,9 @@ static READ16_HANDLER( ym3438_r )
 }
 
 
-/* handle writes to the YM3438 */
+/**
+ * Handle writes to the YM3438
+ */
 static WRITE16_HANDLER( ym3438_w )
 {
 	/* only works if we're accessing the low byte */
@@ -198,8 +186,8 @@ static WRITE16_HANDLER( ym3438_w )
 	{
 		static UINT8 last_port;
 
-		/* kludge for Bloxeed - it seems to accidentally trip timer 2  */
-		/* and has no recourse for clearing the interrupt; until we    */
+		/* kludge for Bloxeed - it seems to accidentally trip timer 2 */
+		/* and has no recourse for clearing the interrupt; until we */
 		/* find more documentation on the 2612/3438, it's unknown what */
 		/* to do here */
 		if (bloxeed_sound && last_port == 0x27 && (offset & 1))
@@ -216,7 +204,9 @@ static WRITE16_HANDLER( ym3438_w )
 }
 
 
-/* handle writes to the UPD7759 */
+/**
+ * Handle writes to the UPD7759
+ */
 static WRITE16_HANDLER( segac2_upd7759_w )
 {
 	/* make sure we have a UPD chip */
@@ -234,24 +224,24 @@ static WRITE16_HANDLER( segac2_upd7759_w )
 
 
 
-/******************************************************************************
-    Palette RAM Read / Write Handlers
-*******************************************************************************
+/*
+ * Palette RAM Read / Write Handlers
+ *
+ * The following Read / Write Handlers are used when accessing Palette RAM.
+ * The C2 Hardware appears to use 4 Banks of Colours 1 of which can be Mapped
+ * to 0x8C0000 - 0x8C03FF at any given time by writes to 0x84000E (This same
+ * address also looks to be used for things like Sample Banking)
+ *
+ * Each Colour uses 15-bits (from a 16-bit word) in the Format
+ *     xBGRBBBB GGGGRRRR  (x = unused, B = Blue, G = Green, R = Red)
+ *
+ * As this works out the Palette RAM Stores 2048 from a Possible 4096 Colours
+ * at any given time.
+ */
 
-    The following Read / Write Handlers are used when accessing Palette RAM.
-    The C2 Hardware appears to use 4 Banks of Colours 1 of which can be Mapped
-    to 0x8C0000 - 0x8C03FF at any given time by writes to 0x84000E (This same
-    address also looks to be used for things like Sample Banking)
-
-    Each Colour uses 15-bits (from a 16-bit word) in the Format
-        xBGRBBBB GGGGRRRR  (x = unused, B = Blue, G = Green, R = Red)
-
-    As this works out the Palette RAM Stores 2048 from a Possible 4096 Colours
-    at any given time.
-
-******************************************************************************/
-
-/* handle reads from the paletteram */
+/**
+ * Handle reads from the paletteram
+ */
 static READ16_HANDLER( palette_r )
 {
 	offset &= 0x1ff;
@@ -261,7 +251,9 @@ static READ16_HANDLER( palette_r )
 }
 
 
-/* handle writes to the paletteram */
+/**
+ * Handle writes to the paletteram
+ */
 static WRITE16_HANDLER( palette_w )
 {
 	int r,g,b,newword;
@@ -290,36 +282,33 @@ static WRITE16_HANDLER( palette_w )
 
 
 
-/******************************************************************************
-    Palette Tables
-*******************************************************************************
-
-    Both the background and sprites within the VDP have 4 possible palettes
-    to select from. External hardware on the C2 boards, controlled by the
-    EPM5032 chip and the I/O chip, allows for more complex palette selection.
-    The actual palette entry comes from:
-
-        Bits 10-9 = output from I/O port H
-        Bits  8-5 = output from EPM5032
-        Bits  4-0 = direct from the VDP
-
-    In order to compute bits 8-5, the EPM5032 gets the sprite/background
-    output line along with the two bits of palette info. For most games, the
-    two bits of palette info map straight through as follows:
-
-        Bits 10-9 = output from I/O port H
-        Bits    8 = sprite/background select
-        Bits  7-6 = palette selected by writing to prot_w
-        Bits  5-4 = direct from the VDP palette select
-        Bits  3-0 = direct from the VDP
-
-    However, because there are 4 bits completely controlled by the EPM5032,
-    it doesn't have to always map this way. An alternate palette mode can
-    be selected which alters the output palette by swizzling the color
-    RAM address bits.
-
-******************************************************************************/
-
+/**
+ * Palette Tables
+ *
+ * Both the background and sprites within the VDP have 4 possible palettes
+ * to select from. External hardware on the C2 boards, controlled by the
+ * EPM5032 chip and the I/O chip, allows for more complex palette selection.
+ * The actual palette entry comes from:
+ *
+ *     Bits 10-9 = output from I/O port H
+ *     Bits  8-5 = output from EPM5032
+ *     Bits  4-0 = direct from the VDP
+ *
+ * In order to compute bits 8-5, the EPM5032 gets the sprite/background
+ * output line along with the two bits of palette info. For most games, the
+ * two bits of palette info map straight through as follows:
+ *
+ *     Bits 10-9 = output from I/O port H
+ *     Bits    8 = sprite/background select
+ *     Bits  7-6 = palette selected by writing to prot_w
+ *     Bits  5-4 = direct from the VDP palette select
+ *     Bits  3-0 = direct from the VDP
+ *
+ * However, because there are 4 bits completely controlled by the EPM5032,
+ * it doesn't have to always map this way. An alternate palette mode can
+ * be selected which alters the output palette by swizzling the color
+ * RAM address bits.
+ */
 static void recompute_palette_tables(void)
 {
 	int i;
@@ -344,18 +333,15 @@ static void recompute_palette_tables(void)
 
 
 
-/******************************************************************************
-    I/O Read & Write Handlers
-*******************************************************************************
-
-    Controls, and Poto Poto reads 'S' 'E' 'G' and 'A' (SEGA) from this area
-    as a form of protection.
-
-    Lots of unknown writes however offset 0E certainly seems to be banking,
-    both colours and sound sample banks.
-
-******************************************************************************/
-
+/**
+ * I/O Read & Write Handlers
+ *
+ * Controls, and Poto Poto reads 'S' 'E' 'G' and 'A' (SEGA) from this area
+ * as a form of protection.
+ *
+ * Lots of unknown writes however offset 0E certainly seems to be banking,
+ * both colours and sound sample banks.
+ */
 static READ16_HANDLER( io_chip_r )
 {
 	offset &= 0x1f/2;
@@ -474,15 +460,15 @@ static WRITE16_HANDLER( io_chip_w )
 		/* miscellaneous output */
 		case 0x06/2:
 			/*
-             D7 : To pin 3 of JP15. (Watchdog clock control)
-             D6 : To MUTE input pin on TDA1518BQ amplifier.
-             D5 : To CN2 pin 10. (Unknown purpose)
-             D4 : To CN2 pin 11. (Unknown purpose)
-             D3 : To CN1 pin K. (Coin lockout 2)
-             D2 : To CN1 pin 9. (Coin lockout 1)
-             D1 : To CN1 pin J. (Coin meter 2)
-             D0 : To CN1 pin 8. (Coin meter 1)
-            */
+			 * D7 : To pin 3 of JP15. (Watchdog clock control)
+			 * D6 : To MUTE input pin on TDA1518BQ amplifier.
+			 * D5 : To CN2 pin 10. (Unknown purpose)
+			 * D4 : To CN2 pin 11. (Unknown purpose)
+			 * D3 : To CN1 pin K. (Coin lockout 2)
+			 * D2 : To CN1 pin 9. (Coin lockout 1)
+			 * D1 : To CN1 pin J. (Coin meter 2)
+			 * D0 : To CN1 pin 8. (Coin meter 1)
+			 */
 			coin_counter_w(1, data & 0x02);
 			coin_counter_w(0, data & 0x01);
 			break;
@@ -490,15 +476,15 @@ static WRITE16_HANDLER( io_chip_w )
 		/* banking */
 		case 0x0e/2:
 			/*
-             D7 : To pin A19 of CN4
-             D6 : To pin B19 of CN4
-             D5 : ?
-             D4 : ?
-             D3 : To pin 31 of uPD7759 sample ROM (A18 on a 27C040)
-             D2 : To pin 30 of uPD7759 sample ROM (A17 on a 27C040)
-             D1 : To A10 of color RAM
-             D0 : To A9 of color RAM
-            */
+			 * D7 : To pin A19 of CN4
+			 * D6 : To pin B19 of CN4
+			 * D5 : ?
+			 * D4 : ?
+			 * D3 : To pin 31 of uPD7759 sample ROM (A18 on a 27C040)
+			 * D2 : To pin 30 of uPD7759 sample ROM (A17 on a 27C040)
+			 * D1 : To A10 of color RAM
+			 * D0 : To A9 of color RAM
+			 */
 			newbank = data & 3;
 			if (newbank != palbank)
 			{
@@ -523,16 +509,13 @@ static WRITE16_HANDLER( io_chip_w )
 
 
 
-/******************************************************************************
-    Control Write Handler
-*******************************************************************************
-
-    Seems to control some global states. The most important bit is the low
-    one, which enables/disables the display. This is used while tiles are
-    being modified in Bloxeed.
-
-******************************************************************************/
-
+/**
+ * Control Write Handler
+ *
+ * Seems to control some global states. The most important bit is the low
+ * one, which enables/disables the display. This is used while tiles are
+ * being modified in Bloxeed.
+ */
 static WRITE16_HANDLER( control_w )
 {
 	/* skip if not LSB */
@@ -554,20 +537,20 @@ static WRITE16_HANDLER( control_w )
 
 
 
-/******************************************************************************
-    Protection Read / Write Handlers
-*******************************************************************************
+/*
+ * Protection Read / Write Handlers
+ *
+ * The protection chip is fairly simple. Writes to it control the palette
+ * banking for the sprites and backgrounds. The low 4 bits are also
+ * remembered in a 2-stage FIFO buffer. A read from this chip should
+ * return a value from a 256x4-bit table. The index into this table is
+ * computed by taking the second-to-last value written in the upper 4 bits,
+ * and the previously-fetched table value in the lower 4 bits.
+ */
 
-    The protection chip is fairly simple. Writes to it control the palette
-    banking for the sprites and backgrounds. The low 4 bits are also
-    remembered in a 2-stage FIFO buffer. A read from this chip should
-    return a value from a 256x4-bit table. The index into this table is
-    computed by taking the second-to-last value written in the upper 4 bits,
-    and the previously-fetched table value in the lower 4 bits.
-
-******************************************************************************/
-
-/* protection chip reads */
+/**
+ * Protection chip reads
+ */
 static READ16_HANDLER( prot_r )
 {
 	if (LOG_PROTECTION) logerror("%06X:protection r=%02X\n", activecpu_get_previouspc(), prot_table ? prot_read_buf : 0xff);
@@ -575,7 +558,9 @@ static READ16_HANDLER( prot_r )
 }
 
 
-/* protection chip writes */
+/**
+ * Protection chip writes
+ */
 static WRITE16_HANDLER( prot_w )
 {
 	int new_sp_palbase = (data >> 2) & 3;
@@ -610,17 +595,14 @@ static WRITE16_HANDLER( prot_w )
 
 
 
-/******************************************************************************
-    Counter/timer I/O
-*******************************************************************************
-
-    There appears to be a chip that is used to count coins and track time
-    played, or at the very least the current status of the game. All games
-    except Puyo Puyo 2 and Poto Poto access this in a mostly consistent
-    manner.
-
-******************************************************************************/
-
+/**
+ * Counter/timer I/O
+ *
+ * There appears to be a chip that is used to count coins and track time
+ * played, or at the very least the current status of the game. All games
+ * except Puyo Puyo 2 and Poto Poto access this in a mostly consistent
+ * manner.
+ */
 static WRITE16_HANDLER( counter_timer_w )
 {
 	/* only LSB matters */
@@ -659,13 +641,11 @@ static WRITE16_HANDLER( counter_timer_w )
 
 
 
-/******************************************************************************
-    Print Club camera handling
-*******************************************************************************
-
-    Just some fake stuff to get us to boot.
-
-******************************************************************************/
+/*
+ * Print Club camera handling
+ *
+ * Just some fake stuff to get us to boot.
+ */
 
 static int cam_data;
 
@@ -682,15 +662,13 @@ static WRITE16_HANDLER( print_club_camera_w )
 
 
 
-/******************************************************************************
-    Memory Maps
-*******************************************************************************
-
-    The System C/C2 68k Memory map is fairly similar to the Genesis in terms
-    of RAM, ROM, VDP access locations, although the differences between the
-    arcade system and the Genesis means its not same.
-
-******************************************************************************/
+/*
+ * Memory Maps
+ *
+ * The System C/C2 68k Memory map is fairly similar to the Genesis in terms
+ * of RAM, ROM, VDP access locations, although the differences between the
+ * arcade system and the Genesis means its not same.
+ */
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x1fffff) AM_ROM
@@ -718,20 +696,18 @@ static ADDRESS_MAP_START( tfrceacjpb_main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xe00000, 0xe0ffff) AM_MIRROR(0x1f0000) AM_RAM AM_BASE(&generic_nvram16) AM_SIZE(&generic_nvram_size)
 ADDRESS_MAP_END
 
-/******************************************************************************
-    Input Ports
-*******************************************************************************
-
-    The input ports on the C2 games always consist of 1 Coin Port, 2 Player
-    Input ports and 2 Dipswitch Ports, 1 of those Dipswitch Ports being used
-    for coinage, the other for Game Options.
-
-    Most of the Games List the Dipswitchs and Inputs in the Test Menus, adding
-    them is just a tedious task.  I think Columnns & Bloxeed are Exceptions
-    and will need their Dipswitches working out by observation.  The Coin Part
-    of the DSW's seems fairly common to all games.
-
-******************************************************************************/
+/*
+ * Input Ports
+ *
+ * The input ports on the C2 games always consist of 1 Coin Port, 2 Player
+ * Input ports and 2 Dipswitch Ports, 1 of those Dipswitch Ports being used
+ * for coinage, the other for Game Options.
+ *
+ * Most of the Games List the Dipswitchs and Inputs in the Test Menus, adding
+ * them is just a tedious task.  I think Columnns & Bloxeed are Exceptions
+ * and will need their Dipswitches working out by observation.  The Coin Part
+ * of the DSW's seems fairly common to all games.
+ */
 
 INPUT_PORTS_START( systemc_generic )
     PORT_START_TAG("P1")
@@ -854,13 +830,15 @@ INPUT_PORTS_START( columns )
 	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    /* The first level increase (from 0 to 1) is always after destroying
-       35 jewels. Then, the level gets 1 level more every : */
+    /*
+     * The first level increase (from 0 to 1) is always after destroying
+     * 35 jewels. Then, the level gets 1 level more every :
+     */
     PORT_DIPNAME( 0x30, 0x30, DEF_STR( Difficulty ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )     // 50 jewels
-    PORT_DIPSETTING(    0x10, DEF_STR( Medium ) )   // 40 jewels
-    PORT_DIPSETTING(    0x30, DEF_STR( Hard ) )     // 35 jewels
-    PORT_DIPSETTING(    0x20, DEF_STR( Hardest ) )  // 25 jewels
+    PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )     /* 50 jewels */
+    PORT_DIPSETTING(    0x10, DEF_STR( Medium ) )   /* 40 jewels */
+    PORT_DIPSETTING(    0x30, DEF_STR( Hard ) )     /* 35 jewels */
+    PORT_DIPSETTING(    0x20, DEF_STR( Hardest ) )  /* 25 jewels */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( columnsu )
@@ -881,13 +859,15 @@ INPUT_PORTS_START( columnsu )
 	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-    /* The first level increase (from 0 to 1) is always after destroying
-       35 jewels. Then, the level gets 1 level more every : */
+    /*
+     * The first level increase (from 0 to 1) is always after destroying
+     * 35 jewels. Then, the level gets 1 level more every :
+     */
     PORT_DIPNAME( 0x30, 0x30, DEF_STR( Difficulty ) )
-    PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )     // 50 jewels
-    PORT_DIPSETTING(    0x10, DEF_STR( Medium ) )   // 40 jewels
-    PORT_DIPSETTING(    0x30, DEF_STR( Hard ) )     // 35 jewels
-    PORT_DIPSETTING(    0x20, DEF_STR( Hardest ) )  // 25 jewels
+    PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )     /* 50 jewels */
+    PORT_DIPSETTING(    0x10, DEF_STR( Medium ) )   /* 40 jewels */
+    PORT_DIPSETTING(    0x30, DEF_STR( Hard ) )     /* 35 jewels */
+    PORT_DIPSETTING(    0x20, DEF_STR( Hardest ) )  /* 25 jewels */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( columns2 )
@@ -1356,9 +1336,11 @@ INPUT_PORTS_START( headonch )
 	PORT_DIPSETTING(    0x18, "3" )
 	PORT_DIPSETTING(    0x08, "4" )
 	PORT_DIPSETTING(    0x00, "5" )
-	//"SW2:6" unused
-	//"SW2:7" unused
-	//"SW2:8" unused
+	/*
+	 * "SW2:6" unused
+	 * "SW2:7" unused
+	 * "SW2:8" unused
+	 */
 INPUT_PORTS_END
 
 
@@ -1382,15 +1364,17 @@ INPUT_PORTS_START( ssonicbr )
 	PORT_DIPSETTING(    0x06, DEF_STR( Medium ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
-	//"SW2:4" unused
-	//"SW2:5" unused
-	//"SW2:6" unused
-	//"SW2:7" unused
-	//"SW2:8" unused
+	/*
+	 * "SW2:4" unused
+	 * "SW2:5" unused
+	 * "SW2:6" unused
+	 * "SW2:7" unused
+	 * "SW2:8" unused
+	 */
 INPUT_PORTS_END
 
 
-INPUT_PORTS_START( ooparts ) // testmode expects controls similar to twinsqua
+INPUT_PORTS_START( ooparts ) /* testmode expects controls similar to twinsqua */
 	PORT_INCLUDE( systemc_generic )
 
 	PORT_MODIFY("P1")
@@ -1399,7 +1383,7 @@ INPUT_PORTS_START( ooparts ) // testmode expects controls similar to twinsqua
 	PORT_MODIFY("P2")
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED )     /* Button 3 Unused */
 
-	PORT_MODIFY("SERVICE") // "shot" button in testmode (needed for sound test)
+	PORT_MODIFY("SERVICE") /* "shot" button in testmode (needed for sound test) */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 
@@ -1417,12 +1401,12 @@ INPUT_PORTS_START( ooparts ) // testmode expects controls similar to twinsqua
 	PORT_DIPSETTING(    0x18, DEF_STR( Medium ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
-	PORT_DIPNAME( 0x60, 0x60, "Region" ) // undocumented
+	PORT_DIPNAME( 0x60, 0x60, "Region" ) /* undocumented */
 	PORT_DIPSETTING(    0x60, DEF_STR( Japan ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( USA ) )
 	PORT_DIPSETTING(    0x20, "Export" )
 	PORT_DIPSETTING(    0x00, "Export" )
-	//"SW2:8" unused
+	/* "SW2:8" unused */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( pclub )
@@ -1496,10 +1480,6 @@ INPUT_PORTS_END
 
 
 
-/******************************************************************************
-    Sound interfaces
-******************************************************************************/
-
 static struct upd7759_interface upd7759_intf =
 {
 	REGION_SOUND1				/* Memory pointer (gen.h) */
@@ -1512,17 +1492,15 @@ static struct YM3438interface ym3438_intf =
 
 
 
-/******************************************************************************
-    Machine Drivers
-*******************************************************************************
-
-    General Overview
-        M68000 @ 10MHz (Main Processor)
-        YM3438 (Fm Sound)
-        SN76489 (PSG, Noise, Part of the VDP)
-        UPD7759 (Sample Playback, C-2 Only)
-
-******************************************************************************/
+/*
+ * Machine Drivers
+ *
+ * General Overview
+ *     M68000 @ 10MHz (Main Processor)
+ *     YM3438 (Fm Sound)
+ *     SN76489 (PSG, Noise, Part of the VDP)
+ *     UPD7759 (Sample Playback, C-2 Only)
+ */
 
 static MACHINE_DRIVER_START( segac )
 
@@ -1585,26 +1563,22 @@ static MACHINE_DRIVER_START( tfrceacjpb )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-/******************************************************************************
-    Rom Definitions
-*******************************************************************************
+/*
+ * Rom Definitions
+ *
+ * All the known System C/C2 Dumps are listed here with the exception of
+ * the version of Puzzle & Action (I believe its actually Ichidant-R) which
+ * was credited to SpainDumps in the included text file.  This appears to be
+ * a bad dump (half sized roms) however the roms do not match up exactly with
+ * the good dump of the game.  English language sets are assumed to be the
+ * parent where they exist.  Hopefully some more alternate version dumps will
+ * turn up sometime soon for example English Language version of Tant-R or
+ * Japanese Language versions of Borench (if of course these games were
+ * released in other locations.
+ *
+ * Games are in Order of Date (Year) with System-C titles coming first.
+ */
 
-    All the known System C/C2 Dumps are listed here with the exception of
-    the version of Puzzle & Action (I believe its actually Ichidant-R) which
-    was credited to SpainDumps in the included text file.  This appears to be
-    a bad dump (half sized roms) however the roms do not match up exactly with
-    the good dump of the game.  English language sets are assumed to be the
-    parent where they exist.  Hopefully some more alternate version dumps will
-    turn up sometime soon for example English Language version of Tant-R or
-    Japanese Language versions of Borench (if of course these games were
-    released in other locations.
-
-    Games are in Order of Date (Year) with System-C titles coming first.
-
-******************************************************************************/
-
-
-/* ----- System C Games ----- */
 
 ROM_START( bloxeedc ) /* Bloxeed (C System Version)  (c)1989 Sega / Elorg */
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )
@@ -1672,8 +1646,6 @@ ROM_START( ichirjbl ) /* Ichident-R (Puzzle & Action 2) (Bootleg Running on C Bo
 ROM_END
 
 
-/* ----- System C-2 Games ----- */
-
 ROM_START( borench ) /* Borench  (c)1990 Sega */
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "ic32.bin", 0x000000, 0x040000, CRC(2c54457d) SHA1(adf3ea5393d2633ec6215e64f0cd89ad4567e765) )
@@ -1720,10 +1692,11 @@ ROM_START( tfrceacb ) /* ThunderForce AC (Bootleg)  (c)1990 Technosoft / Sega */
 	ROM_LOAD( "ic4.bin", 0x000000, 0x040000, CRC(e09961f6) SHA1(e109b5f41502b765d191f22e3bbcff97d6defaa1) )
 ROM_END
 
-/* This set has significantly different code addresses to both the Genesis Thunder Force III and the arcade Thunder Force AC, and seems to sit somewhere between them
-   Some sources indicate it's a hack, but it might be a hack of an otherwise unsupported set, with the protection removed, for bootleggers to sell at a profit.
-   This specific dump was sourced from a PCB sold in Canada 
-*/
+/*
+ * This set has significantly different code addresses to both the Genesis Thunder Force III and the arcade Thunder Force AC, and seems to sit somewhere between them
+ * Some sources indicate it's a hack, but it might be a hack of an otherwise unsupported set, with the protection removed, for bootleggers to sell at a profit.
+ * This specific dump was sourced from a PCB sold in Canada
+ */
 ROM_START( tfrceacjpb ) /* protection chip simply marked T-FORCE (not used outside of startup init?) */
 	ROM_REGION( 0x200000, REGION_CPU1, ROMREGION_ERASEFF )
 	ROM_LOAD16_BYTE( "ic32_t.f.ac_075f.ic32", 0x000000, 0x040000, CRC(2167dd93) SHA1(0e5b8eb87e07e6e5cecf096e6b62e15ff7406bba) )
@@ -1902,11 +1875,11 @@ ROM_START( ichirk ) /* Ichident-R (Puzzle & Action 2)  (c)1994 Sega (Korea) */
 	/* Again the part numbers are quite strange for the Korean verison */
 	ROM_LOAD16_BYTE( "epr_ichi.32", 0x000000, 0x080000, CRC(804dea11) SHA1(40bf8cbd40969a5880df10914252b7f64d5ce8e9) )
 	ROM_LOAD16_BYTE( "epr_ichi.31", 0x000001, 0x080000, CRC(92452353) SHA1(d2e1da5b139965611cd8d707d23396b5d4c07d12) )
-	ROM_LOAD16_BYTE( "epr16888",   0x100000, 0x080000, CRC(85d73722) SHA1(7ebe81b4d6c89f87f60200a3a8cddb07d581adef) )  // m17235a.34
-	ROM_LOAD16_BYTE( "epr16887",   0x100001, 0x080000, CRC(bc3bbf25) SHA1(e760ad400bc183b38e9787d88c8ac084fbe2ae21) )  // m17220a.33
+	ROM_LOAD16_BYTE( "epr16888",   0x100000, 0x080000, CRC(85d73722) SHA1(7ebe81b4d6c89f87f60200a3a8cddb07d581adef) )  /* m17235a.34 */
+	ROM_LOAD16_BYTE( "epr16887",   0x100001, 0x080000, CRC(bc3bbf25) SHA1(e760ad400bc183b38e9787d88c8ac084fbe2ae21) )  /* m17220a.33 */
 
 	ROM_REGION( 0x080000, REGION_SOUND1, 0 )
-	ROM_LOAD( "pa2_02.bin", 0x000000, 0x080000, CRC(fc7b0da5) SHA1(46770aa7e19b4f8a183be3f433c48ad677b552b1) ) // m17220a.4
+	ROM_LOAD( "pa2_02.bin", 0x000000, 0x080000, CRC(fc7b0da5) SHA1(46770aa7e19b4f8a183be3f433c48ad677b552b1) ) /* m17220a.4 */
 ROM_END
 
 ROM_START( ichirj ) /* Ichident-R (Puzzle & Action 2)  (c)1994 Sega (Japan) */
@@ -2057,19 +2030,16 @@ ROM_END
 
 
 
-/******************************************************************************
-    Machine Init Functions
-*******************************************************************************
-
-    All of the Sega C/C2 games apart from Bloxeed used a protection chip.
-    The games contain various checks which make sure this protection chip is
-    present and returning the expected values.  The chip uses a table of
-    256x4-bit values to produce its results.  It appears that different
-    tables are used for Japanese vs. English variants of some games
-    (Puzzle & Action 2) but not others (Columns).
-
-******************************************************************************/
-
+/**
+ * Machine Init Functions
+ *
+ * All of the Sega C/C2 games apart from Bloxeed used a protection chip.
+ * The games contain various checks which make sure this protection chip is
+ * present and returning the expected values.  The chip uses a table of
+ * 256x4-bit values to produce its results.  It appears that different
+ * tables are used for Japanese vs. English variants of some games
+ * (Puzzle & Action 2) but not others (Columns).
+ */
 static void segac2_common_init(const UINT32 *table)
 {
 	prot_table = table;
@@ -2180,7 +2150,7 @@ static DRIVER_INIT( tfrceacjpb )
 		0x5d19084c, 0x5d19084c, 0x5d9108c4, 0x4c8019d5
 	};
 	segac2_common_init(table);
-	misc_io_data_override = 0xf; // issue w/io chip
+	misc_io_data_override = 0xf; /* issue w/io chip */
 }
 
 
@@ -2379,7 +2349,7 @@ static DRIVER_INIT( puyopuy2 )
 
 static DRIVER_INIT( potopoto )
 {
-	/* note: this is not the real table; Poto Poto only tests one  */
+	/* note: this is not the real table; Poto Poto only tests one */
 	/* very specific case, so we don't have enough data to provide */
 	/* the correct table in its entirety */
 	static const UINT32 table[256/8] =
@@ -2496,32 +2466,28 @@ static DRIVER_INIT( pclubjv5 )
 
 
 
-/******************************************************************************
-    Game Drivers
-*******************************************************************************
-
-    These cover all the above games.
-
-    Dates are all verified correct from Ingame display, some of the Titles
-    such as Ichidant-R, Tant-R might be slightly incorrect as I've seen the
-    games refered to by other names such as Ichident-R, Tanto-R, Tanto Arle
-    etc.
-
-    bloxeedc is set as as clone of bloxeed as it is the same game but running
-    on a different piece of hardware.  The parent 'bloxeed' is a system18 game
-    and does not currently work due to it being encrypted.
-
-******************************************************************************/
-
 /*
-    In MAME 0.287.
-*/
+ * Game Drivers
+ *
+ * These cover all the above games.
+ *
+ * Dates are all verified correct from Ingame display, some of the Titles
+ * such as Ichidant-R, Tant-R might be slightly incorrect as I've seen the
+ * games refered to by other names such as Ichident-R, Tanto-R, Tanto Arle
+ * etc.
+ *
+ * bloxeedc is set as as clone of bloxeed as it is the same game but running
+ * on a different piece of hardware.  The parent 'bloxeed' is a system18 game
+ * and does not currently work due to it being encrypted.
+ */
+
+/* In MAME 0.287. */
 
 /* System C Games */
 GAME( 1989, bloxeedc, bloxeed,  segac,    bloxeedc, bloxeedc, ROT0, "Sega / Elorg",           "Bloxeed (World, C System)", 0 )
 GAME( 1989, bloxeedu, bloxeed,  segac,    bloxeedc, bloxeedc, ROT0, "Sega / Elorg",           "Bloxeed (US, C System)", 0 )
 GAME( 1990, columns,  0,        segac,    columns,  columns,  ROT0, "Sega",                   "Columns (World)", 0 )
-GAME( 1990, columnsu, columns,  segac,    columnsu, columns,  ROT0, "Sega",                   "Columns (US, cocktail)", 0 ) // has cocktail mode dsw
+GAME( 1990, columnsu, columns,  segac,    columnsu, columns,  ROT0, "Sega",                   "Columns (US, cocktail)", 0 ) /* has cocktail mode dsw */
 GAME( 1990, columnsj, columns,  segac,    columns,  columns,  ROT0, "Sega",                   "Columns (Japan)", 0 )
 GAME( 1990, columns2, 0,        segac,    columns2, columns2, ROT0, "Sega",                   "Columns II: The Voyage Through Time (World)", 0 )
 GAME( 1990, column2j, columns2, segac,    columns2, columns2, ROT0, "Sega",                   "Columns II: The Voyage Through Time (Japan)", 0 )
@@ -2544,7 +2510,7 @@ GAME( 1992, puyoja,   puyo,     segac2,   puyo,     puyo,     ROT0, "Sega / Comp
 GAME( 1992, tantr,    0,        segac2,   ichir,    tantr,    ROT0, "Sega",                   "Puzzle & Action: Tant-R (Japan)", 0 )
 GAME( 1993, tantrkor, tantr,    segac2,   ichir,    tantrkor, ROT0, "Sega",                   "Puzzle & Action: Tant-R (Korea)", 0 )
 GAME( 1992, tantrbl,  tantr,    segac2,   ichir,    c2boot,   ROT0, "bootleg",                "Puzzle & Action: Tant-R (Japan) (bootleg set 1)", 0 )
-GAME( 1994, tantrbl2, tantr,    segac,    ichir,    tantr,    ROT0, "bootleg",                "Puzzle & Action: Tant-R (Japan) (bootleg set 2)", 0 ) // Common bootleg in Europe, C board, no samples
+GAME( 1994, tantrbl2, tantr,    segac,    ichir,    tantr,    ROT0, "bootleg",                "Puzzle & Action: Tant-R (Japan) (bootleg set 2)", 0 ) /* Common bootleg in Europe, C board, no samples */
 GAME( 1990, wwpajero, 0,        segac2,   wwpajero, c2boot,   ROT0, "Sega",                   "Waku Waku Pajero", 0 )
 GAME( 1993, sonicfgt, 0,        segac2,   sonicfgt, c2boot,   ROT0, "Sega",                   "SegaSonic Cosmo Fighter (World)", 0 )
 GAME( 1994, potopoto, 0,        segac2,   potopoto, potopoto, ROT0, "Sega",                   "Poto Poto (Japan)", 0 )
@@ -2553,7 +2519,7 @@ GAME( 1994, stkclmnj, stkclmns, segac2,   stkclmns, stkclmnj, ROT0, "Sega",     
 GAME( 1994, ichir,    0,        segac2,   ichir,    ichir,    ROT0, "Sega",                   "Puzzle & Action: Ichidant-R (World)", 0 )
 GAME( 1994, ichirk,   ichir,    segac2,   ichir,    ichirk,   ROT0, "Sega",                   "Puzzle & Action: Ichidant-R (Korea)", 0 )
 GAME( 1994, ichirj,   ichir,    segac2,   ichir,    ichirj,   ROT0, "Sega",                   "Puzzle & Action: Ichidant-R (Japan)", 0 )
-GAME( 1994, ichirjbl, ichir,    segac,    ichir,    ichirjbl, ROT0, "bootleg",                "Puzzle & Action: Ichidant-R (Japan) (bootleg)", 0 ) // C board, no samples
+GAME( 1994, ichirjbl, ichir,    segac,    ichir,    ichirjbl, ROT0, "bootleg",                "Puzzle & Action: Ichidant-R (Japan) (bootleg)", 0 ) /* C board, no samples */
 GAME( 1994, puyopuy2, 0,        segac2,   puyopuy2, puyopuy2, ROT0, "Compile (Sega license)", "Puyo Puyo 2 (Japan)", 0 )
 GAME( 1994, zunkyou,  0,        segac2,   zunkyou,  zunkyou,  ROT0, "Sega",                   "Zunzunkyou No Yabou (Japan)", 0 )
 GAME( 1994, headonch, 0,        segac2,   headonch, c2boot,   ROT0, "Sega",                   "Head On Channel (Japan, prototype)", 0 )
@@ -2565,8 +2531,6 @@ GAME( 1995, pclubjv2, pclubj,   segac2,   pclub,    pclubjv2, ROT0, "Atlus",    
 GAME( 1996, pclubjv4, pclubj,   segac2,   pclub,    pclubjv4, ROT0, "Atlus",                  "Print Club (Japan Vol.4)", GAME_NOT_WORKING )
 GAME( 1996, pclubjv5, pclubj,   segac2,   pclub,    pclubjv5, ROT0, "Atlus",                  "Print Club (Japan Vol.5)", GAME_NOT_WORKING )
 
-/*
-    Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4.
-*/
+/* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 
 GAME( 1994, puyopuy2e,puyopuy2, segac2,   puyopuy2, puyopuy2, ROT0, "bootleg",                "Puyo Puyo 2 (English translation)", 0 )

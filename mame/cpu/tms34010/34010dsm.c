@@ -1,10 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
 /*
- *   A TMS34010 disassembler
+ * A TMS34010 disassembler
  *
- *   This code written by Zsolt Vasvari for the MAME project
- *
+ * This code written by Zsolt Vasvari for the MAME project
  */
 
 #include "cpuintrf.h"

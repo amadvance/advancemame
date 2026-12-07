@@ -1,41 +1,37 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Final Crash */
+/*
+ * Final Crash
+ */
 
 /*
-
-Final Crash is a bootleg of Final Fight
-
-Final Fight is by Capcom and runs on CPS1 hardawre
-The bootleg was manufactured by Playmark of Italy
-
-this driver depends heavily on cps1.c, but has been
-kept apart in an attempt to keep cps1.c clutter free
-
-todo:
-
-Fix GFX
-Add Sound (very different to CPS1)
-
----
-
-Final Crash (bootleg of final fight)
-
-1x 68k
-1x z80
-2x ym2203
-2x oki5205
-1x osc 10mhz
-1x osc 24mhz
-
-eproms:
-1.bin sound eprom
-from 2.bin to 9.bin program eproms
-10.bin to 25.bin gfx eproms
-
----
-
-*/
+ * Final Crash is a bootleg of Final Fight
+ *
+ * Final Fight is by Capcom and runs on CPS1 hardawre
+ * The bootleg was manufactured by Playmark of Italy
+ *
+ * this driver depends heavily on cps1.c, but has been
+ * kept apart in an attempt to keep cps1.c clutter free
+ *
+ * todo:
+ *
+ * Fix GFX
+ * Add Sound (very different to CPS1)
+ *
+ * Final Crash (bootleg of final fight)
+ *
+ * 1x 68k
+ * 1x z80
+ * 2x ym2203
+ * 2x oki5205
+ * 1x osc 10mhz
+ * 1x osc 24mhz
+ *
+ * eproms:
+ * 1.bin sound eprom
+ * from 2.bin to 9.bin program eproms
+ * 10.bin to 25.bin gfx eproms
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68kmame.h"
@@ -126,7 +122,7 @@ void fcrash_render_high_layer(mame_bitmap *bitmap, const rectangle *cliprect, in
 
 VIDEO_UPDATE( fcrash )
 {
- //   int layercontrol,l0,l1,l2,l3;
+ /* int layercontrol,l0,l1,l2,l3; */
 	int videocontrol=cps1_port(0x22);
 
 
@@ -228,19 +224,19 @@ INPUT_PORTS_START( fcrash )
 
 	PORT_START_TAG("DSWB")
 	PORT_DIPNAME( 0x07, 0x04, "Difficulty Level 1" )
-	PORT_DIPSETTING(    0x07, DEF_STR( Easiest ) )		// "01"
-	PORT_DIPSETTING(    0x06, DEF_STR( Easier ) )		// "02"
-	PORT_DIPSETTING(    0x05, DEF_STR( Easy ) )			// "03"
-	PORT_DIPSETTING(    0x04, DEF_STR( Normal ) )		// "04"
-	PORT_DIPSETTING(    0x03, DEF_STR( Medium ) )		// "05"
-	PORT_DIPSETTING(    0x02, DEF_STR( Hard ) )			// "06"
-	PORT_DIPSETTING(    0x01, DEF_STR( Harder ) )		// "07"
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )		// "08"
+	PORT_DIPSETTING(    0x07, DEF_STR( Easiest ) )		/* "01" */
+	PORT_DIPSETTING(    0x06, DEF_STR( Easier ) )		/* "02" */
+	PORT_DIPSETTING(    0x05, DEF_STR( Easy ) )			/* "03" */
+	PORT_DIPSETTING(    0x04, DEF_STR( Normal ) )		/* "04" */
+	PORT_DIPSETTING(    0x03, DEF_STR( Medium ) )		/* "05" */
+	PORT_DIPSETTING(    0x02, DEF_STR( Hard ) )			/* "06" */
+	PORT_DIPSETTING(    0x01, DEF_STR( Harder ) )		/* "07" */
+	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )		/* "08" */
 	PORT_DIPNAME( 0x18, 0x10, "Difficulty Level 2" )
-	PORT_DIPSETTING(    0x18, DEF_STR( Easy ) )			// "01"
-	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )		// "02"
-	PORT_DIPSETTING(    0x08, DEF_STR( Hard ) )			// "03"
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )		// "04"
+	PORT_DIPSETTING(    0x18, DEF_STR( Easy ) )			/* "01" */
+	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )		/* "02" */
+	PORT_DIPSETTING(    0x08, DEF_STR( Hard ) )			/* "03" */
+	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )		/* "04" */
 	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x60, "100k" )
 	PORT_DIPSETTING(    0x40, "200k" )
@@ -322,9 +318,10 @@ static MACHINE_DRIVER_START( fcrash )
 	MDRV_CPU_PROGRAM_MAP(fcrash_readmem,fcrash_writemem)
 	MDRV_CPU_VBLANK_INT(cps1_interrupt,1)
 
-//  MDRV_CPU_ADD_TAG("sound", Z80, 4000000) /* ???? */
-//  /* audio CPU */
-//  MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
+/*
+ * audio CPU
+ *  MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
+ */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)

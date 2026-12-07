@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -15,12 +11,6 @@ unsigned char *srumbler_backgroundram,*srumbler_foregroundram;
 static tilemap *bg_tilemap,*fg_tilemap;
 
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_fg_tile_info(int tile_index)
 {
@@ -44,12 +34,9 @@ static void get_bg_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( srumbler )
 {
 	fg_tilemap = tilemap_create(get_fg_tile_info,tilemap_scan_cols,TILEMAP_TRANSPARENT,8,8,64,32);
@@ -67,12 +54,6 @@ VIDEO_START( srumbler )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( srumbler_foreground_w )
 {
@@ -118,12 +99,6 @@ WRITE8_HANDLER( srumbler_scroll_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int offs;
@@ -131,18 +106,18 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 	/* Draw the sprites. */
 	for (offs = spriteram_size-4; offs>=0;offs -= 4)
 	{
-		/* SPRITES
-        =====
-        Attribute
-        0x80 Code MSB
-        0x40 Code MSB
-        0x20 Code MSB
-        0x10 Colour
-        0x08 Colour
-        0x04 Colour
-        0x02 y Flip
-        0x01 X MSB
-        */
+		/*
+		 * SPRITES
+		 * Attribute
+		 * 0x80 Code MSB
+		 * 0x40 Code MSB
+		 * 0x20 Code MSB
+		 * 0x10 Colour
+		 * 0x08 Colour
+		 * 0x04 Colour
+		 * 0x02 y Flip
+		 * 0x01 X MSB
+		 */
 
 
 		int code,colour,sx,sy,flipy;

@@ -1,19 +1,15 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker
-/***************************************************************************
-
-  spectrum.c
-
-  Functions to emulate the video hardware of the ZX Spectrum.
-
-  Changes:
-
-  DJR 08/02/00 - Added support for FLASH 1.
-  DJR 16/05/00 - Support for TS2068/TC2048 hires and 64 column modes.
-  DJR 19/05/00 - Speeded up Spectrum 128 screen refresh.
-  DJR 23/05/00 - Preliminary support for border colour emulation.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the ZX Spectrum.
+ *
+ * Changes:
+ *
+ * DJR 08/02/00 - Added support for FLASH 1.
+ * DJR 16/05/00 - Support for TS2068/TC2048 hires and 64 column modes.
+ * DJR 19/05/00 - Speeded up Spectrum 128 screen refresh.
+ * DJR 23/05/00 - Preliminary support for border colour emulation.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -27,9 +23,9 @@ unsigned char *charsdirty;
 static int frame_number;    /* Used for handling FLASH 1 */
 static int flash_invert;
 
-/***************************************************************************
-  Start the video hardware emulation.
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( spectrum )
 {
 	frame_number = 0;
@@ -45,9 +41,10 @@ VIDEO_START( spectrum )
 	return 0;
 }
 
-/* screen is stored as:
-32 chars wide. first 0x100 bytes are top scan of lines 0 to 7 */
-
+/**
+ * Screen is stored as:
+ * 32 chars wide. first 0x100 bytes are top scan of lines 0 to 7
+ */
 WRITE8_HANDLER (spectrum_characterram_w)
 {
 	spectrum_characterram[offset] = data;
@@ -63,10 +60,11 @@ WRITE8_HANDLER (spectrum_characterram_w)
 
 WRITE8_HANDLER (spectrum_colorram_w)
 {
-        /* Will eventually be used to emulate hi-res colour effects. No point
-           doing it now as contented memory is not emulated so timings will
-           be way off. (eg Zynaps taking 212 cycles not 224 per scanline)
-        */
+        /*
+         * Will eventually be used to emulate hi-res colour effects. No point
+         * doing it now as contented memory is not emulated so timings will
+         * be way off. (eg Zynaps taking 212 cycles not 224 per scanline)
+         */
 
 	spectrum_colorram[offset] = data;
 	charsdirty[offset] = 1;
@@ -77,7 +75,9 @@ WRITE8_HANDLER (spectrum_colorram_w)
 	return(spectrum_colorram[offset]);
 }
 
-/* return the color to be used inverting FLASHing colors if necessary */
+/**
+ * Return the color to be used inverting FLASHing colors if necessary
+ */
 INLINE unsigned char get_display_color (unsigned char color, int invert)
 {
         if (invert && (color & 0x80))
@@ -86,8 +86,10 @@ INLINE unsigned char get_display_color (unsigned char color, int invert)
                 return color;
 }
 
-/* Code to change the FLASH status every 25 frames. Note this must be
-   independent of frame skip etc. */
+/**
+ * Code to change the FLASH status every 25 frames. Note this must be
+ * independent of frame skip etc.
+ */
 VIDEO_EOF( spectrum )
 {
         EVENT_LIST_ITEM *pItem;
@@ -100,8 +102,10 @@ VIDEO_EOF( spectrum )
                 flash_invert = !flash_invert;
         }
 
-        /* Empty event buffer for undisplayed frames noting the last border
-           colour (in case colours are not changed in the next frame). */
+        /*
+         * Empty event buffer for undisplayed frames noting the last border
+         * colour (in case colours are not changed in the next frame).
+         */
         NumItems = EventList_NumEvents();
         if (NumItems)
         {
@@ -114,7 +118,9 @@ VIDEO_EOF( spectrum )
 }
 
 
-/* Update FLASH status for ts2068. Assumes flash update every 1/2s. */
+/**
+ * Update FLASH status for ts2068. Assumes flash update every 1/2s.
+ */
 VIDEO_EOF( ts2068 )
 {
         EVENT_LIST_ITEM *pItem;
@@ -127,8 +133,10 @@ VIDEO_EOF( ts2068 )
                 flash_invert = !flash_invert;
         }
 
-        /* Empty event buffer for undisplayed frames noting the last border
-           colour (in case colours are not changed in the next frame). */
+        /*
+         * Empty event buffer for undisplayed frames noting the last border
+         * colour (in case colours are not changed in the next frame).
+         */
         NumItems = EventList_NumEvents();
         if (NumItems)
         {
@@ -140,29 +148,27 @@ VIDEO_EOF( ts2068 )
         }
 }
 
-/***************************************************************************
-  Update the spectrum screen display.
-
-  The screen consists of 312 scanlines as follows:
-  64  border lines (the last 48 are actual border lines; the others may be
-                    border lines or vertical retrace)
-  192 screen lines
-  56  border lines
-
-  Each screen line has 48 left border pixels, 256 screen pixels and 48 right
-  border pixels.
-
-  Each scanline takes 224 T-states divided as follows:
-  128 Screen (reads a screen and ATTR byte [8 pixels] every 4 T states)
-  24  Right border
-  48  Horizontal retrace
-  24  Left border
-
-  The 128K Spectrums have only 63 scanlines before the TV picture (311 total)
-  and take 228 T-states per scanline.
-
-***************************************************************************/
-
+/**
+ * Update the spectrum screen display.
+ *
+ * The screen consists of 312 scanlines as follows:
+ * 64  border lines (the last 48 are actual border lines; the others may be
+ *                   border lines or vertical retrace)
+ * 192 screen lines
+ * 56  border lines
+ *
+ * Each screen line has 48 left border pixels, 256 screen pixels and 48 right
+ * border pixels.
+ *
+ * Each scanline takes 224 T-states divided as follows:
+ * 128 Screen (reads a screen and ATTR byte [8 pixels] every 4 T states)
+ * 24  Right border
+ * 48  Horizontal retrace
+ * 24  Left border
+ *
+ * The 128K Spectrums have only 63 scanlines before the TV picture (311 total)
+ * and take 228 T-states per scanline.
+ */
 VIDEO_UPDATE( spectrum )
 {
 	int count;
@@ -247,10 +253,11 @@ VIDEO_UPDATE( spectrum )
 	}
 }
 
-    /* When screen refresh is called there is only one blank line
-        (synchronised with start of screen data) before the border lines.
-        There should be 16 blank lines after an interrupt is called.
-    */
+    /*
+     * When screen refresh is called there is only one blank line
+     *  (synchronised with start of screen data) before the border lines.
+     *  There should be 16 blank lines after an interrupt is called.
+     */
     draw_border(bitmap, full_refresh,
             SPEC_TOP_BORDER, SPEC_DISPLAY_YSIZE, SPEC_BOTTOM_BORDER,
             SPEC_LEFT_BORDER, SPEC_DISPLAY_XSIZE, SPEC_RIGHT_BORDER,
@@ -268,7 +275,9 @@ VIDEO_START( spectrum_128 )
 	return 0;
 }
 
-/* Refresh the spectrum 128 screen (code modified from COUPE.C) */
+/**
+ * Refresh the spectrum 128 screen (code modified from COUPE.C)
+ */
 VIDEO_UPDATE( spectrum_128 )
 {
         /* for now do a full-refresh */
@@ -318,29 +327,29 @@ VIDEO_UPDATE( spectrum_128 )
 		SPEC_RIGHT_BORDER_CYCLES, SPEC128_RETRACE_CYCLES, 200, 0xfe);
 }
 
-/*******************************************************************
+/*
+ * Update the TS2068 display.
  *
- *      Update the TS2068 display.
+ * Port ff is used to set the display mode.
  *
- *      Port ff is used to set the display mode.
+ * bits 2..0  Video Mode Select
+ * 000 = Primary DFILE active   (at 0x4000-0x5aff)
+ * 001 = Secondary DFILE active (at 0x6000-0x7aff)
+ * 010 = Extended Colour Mode   (chars at 0x4000-0x57ff, colors 0x6000-0x7aff)
+ * 110 = 64 column mode         (columns 0,2,4,...62 from DFILE 1
+ *                               columns 1,3,5,...63 from DFILE 2)
+ * other = unpredictable results
  *
- *      bits 2..0  Video Mode Select
- *      000 = Primary DFILE active   (at 0x4000-0x5aff)
- *      001 = Secondary DFILE active (at 0x6000-0x7aff)
- *      010 = Extended Colour Mode   (chars at 0x4000-0x57ff, colors 0x6000-0x7aff)
- *      110 = 64 column mode         (columns 0,2,4,...62 from DFILE 1
- *                                    columns 1,3,5,...63 from DFILE 2)
- *      other = unpredictable results
- *
- *      bits 5..3  64 column mode ink/paper selection (attribute value in brackets)
- *      000 = Black/White   (56)        100 = Green/Magenta (28)
- *      001 = Blue/Yellow   (49)        101 = Cyan/Red      (21)
- *      010 = Red/Cyan      (42)        110 = Yellow/Blue   (14)
- *      011 = Magenta/Green (35)        111 = White/Black   (7)
- *
- *******************************************************************/
+ * bits 5..3  64 column mode ink/paper selection (attribute value in brackets)
+ * 000 = Black/White   (56)        100 = Green/Magenta (28)
+ * 001 = Blue/Yellow   (49)        101 = Cyan/Red      (21)
+ * 010 = Red/Cyan      (42)        110 = Yellow/Blue   (14)
+ * 011 = Magenta/Green (35)        111 = White/Black   (7)
+ */
 
-/* Draw a scanline in TS2068/TC2048 hires mode (code modified from COUPE.C) */
+/**
+ * Draw a scanline in TS2068/TC2048 hires mode (code modified from COUPE.C)
+ */
 static void ts2068_hires_scanline(mame_bitmap *bitmap, int y, int borderlines)
 {
 	int x,b,scrx,scry;
@@ -385,7 +394,9 @@ static void ts2068_hires_scanline(mame_bitmap *bitmap, int y, int borderlines)
 	}
 }
 
-/* Draw a scanline in TS2068/TC2048 64-column mode */
+/**
+ * Draw a scanline in TS2068/TC2048 64-column mode
+ */
 static void ts2068_64col_scanline(mame_bitmap *bitmap, int y, int borderlines, unsigned short inkcolor)
 {
 	int x,b,scrx,scry;
@@ -419,7 +430,9 @@ static void ts2068_64col_scanline(mame_bitmap *bitmap, int y, int borderlines, u
 	}
 }
 
-/* Draw a scanline in TS2068/TC2048 lores (normal Spectrum) mode */
+/**
+ * Draw a scanline in TS2068/TC2048 lores (normal Spectrum) mode
+ */
 static void ts2068_lores_scanline(mame_bitmap *bitmap, int y, int borderlines, int screen)
 {
 	int x,b,scrx,scry;

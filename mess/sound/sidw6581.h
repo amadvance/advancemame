@@ -5,7 +5,7 @@
 
 /*
  * MOS-6581 R1, R3, R4
- * 
+ *
  * Read-out combined waveforms taken from reSID 0.5.
  * Copyright (C) 1998  Dag Lem <resid@nimrod.no>
  */
@@ -1050,4 +1050,4 @@ static UINT8 waveform70_6581[4096+4096] =
    0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,0x30, 0x0, 0x0, 0x0,0x78,0x78,0x7e,0x7f,0x7f
 };
 
-#endif  // WAVE6581_h
+#endif  /* WAVE6581_h */

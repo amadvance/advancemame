@@ -1,16 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/******************************************************************************
-
-    Machine Hardware for Nichibutsu Mahjong series.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 1999/11/05 -
-
-******************************************************************************/
-/******************************************************************************
-Memo:
-
-******************************************************************************/
+/*
+ * Machine Hardware for Nichibutsu Mahjong series.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 1999/11/05 -
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -32,7 +26,7 @@ unsigned char *nb1413m3_nvram;
 size_t nb1413m3_nvram_size;
 
 static int nb1413m3_74ls193_counter;
-static int nb1413m3_nmi_count;			// for debug
+static int nb1413m3_nmi_count;			/* for debug */
 static int nb1413m3_nmi_clock;
 static int nb1413m3_nmi_enable;
 static int nb1413m3_counter;
@@ -64,17 +58,17 @@ void nb1413m3_timer_callback(int param)
 		switch (nb1413m3_type)
 		{
 			case NB1413M3_TAIWANMB:
-				nb1413m3_74ls193_counter = 0x05;	// 130 ???
+				nb1413m3_74ls193_counter = 0x05;	/* 130 ??? */
 				break;
 			case NB1413M3_OMOTESND:
-				nb1413m3_74ls193_counter = 0x05;	// 130 ???
+				nb1413m3_74ls193_counter = 0x05;	/* 130 ??? */
 				break;
 			case NB1413M3_PASTELG:
-				nb1413m3_74ls193_counter = 0x02;	// 96 ???
+				nb1413m3_74ls193_counter = 0x02;	/* 96 ??? */
 				break;
 			case NB1413M3_HYHOO:
 			case NB1413M3_HYHOO2:
-				nb1413m3_74ls193_counter = 0x05;	// 128 ???
+				nb1413m3_74ls193_counter = 0x05;	/* 128 ??? */
 				break;
 		}
 #endif
@@ -210,23 +204,23 @@ READ8_HANDLER( nb1413m3_sndrom_r )
 		case NB1413M3_HYHOO2:
 			rombank = (nb1413m3_sndrombank1 & 0x01);
 			break;
-		case NB1413M3_APPAREL:		// no samples
-		case NB1413M3_NIGHTLOV:		// 0-1
-		case NB1413M3_SECOLOVE:		// 0-1
-		case NB1413M3_CITYLOVE:		// 0-1
-		case NB1413M3_MCITYLOV:		// 0-1
-		case NB1413M3_HOUSEMNQ:		// 0-1
-		case NB1413M3_HOUSEMN2:		// 0-1
-		case NB1413M3_LIVEGAL:		// 0-1
-		case NB1413M3_ORANGEC:		// 0-1
-		case NB1413M3_KAGUYA:		// 0-3
-		case NB1413M3_KAGUYA2:		// 0-3 + 4-5 for protection
-		case NB1413M3_BIJOKKOY:		// 0-7
-		case NB1413M3_BIJOKKOG:		// 0-7
-		case NB1413M3_OTONANO:		// 0-7
-		case NB1413M3_MJCAMERA:		// 0 + 4-5 for protection
-		case NB1413M3_IDHIMITU:		// 0 + 4-5 for protection
-		case NB1413M3_KANATUEN:		// 0 + 6 for protection
+		case NB1413M3_APPAREL:		/* no samples */
+		case NB1413M3_NIGHTLOV:		/* 0-1 */
+		case NB1413M3_SECOLOVE:		/* 0-1 */
+		case NB1413M3_CITYLOVE:		/* 0-1 */
+		case NB1413M3_MCITYLOV:		/* 0-1 */
+		case NB1413M3_HOUSEMNQ:		/* 0-1 */
+		case NB1413M3_HOUSEMN2:		/* 0-1 */
+		case NB1413M3_LIVEGAL:		/* 0-1 */
+		case NB1413M3_ORANGEC:		/* 0-1 */
+		case NB1413M3_KAGUYA:		/* 0-3 */
+		case NB1413M3_KAGUYA2:		/* 0-3 + 4-5 for protection */
+		case NB1413M3_BIJOKKOY:		/* 0-7 */
+		case NB1413M3_BIJOKKOG:		/* 0-7 */
+		case NB1413M3_OTONANO:		/* 0-7 */
+		case NB1413M3_MJCAMERA:		/* 0 + 4-5 for protection */
+		case NB1413M3_IDHIMITU:		/* 0 + 4-5 for protection */
+		case NB1413M3_KANATUEN:		/* 0 + 6 for protection */
 			rombank = nb1413m3_sndrombank1;
 			break;
 		case NB1413M3_TAIWANMB:
@@ -285,8 +279,7 @@ READ8_HANDLER( nb1413m3_sndrom_r )
 
 WRITE8_HANDLER( nb1413m3_sndrombank1_w )
 {
-	// if (data & 0x02) coin counter ?
-	nb1413m3_outcoin_w(0, data);				// (data & 0x04) >> 2;
+	nb1413m3_outcoin_w(0, data);				/* (data & 0x04) >> 2; */
 	nb1413m3_nmi_enable = ((data & 0x20) >> 5);
 	nb1413m3_sndrombank1 = (((data & 0xc0) >> 5) | ((data & 0x10) >> 4));
 }
@@ -658,7 +651,7 @@ WRITE8_HANDLER( nb1413m3_outcoin_w )
 			break;
 	}
 
-	set_led_status(2, nb1413m3_outcoin_flag);		// out coin
+	set_led_status(2, nb1413m3_outcoin_flag);		/* out coin */
 }
 
 WRITE8_HANDLER( nb1413m3_vcrctrl_w )

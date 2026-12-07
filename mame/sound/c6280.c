@@ -1,42 +1,41 @@
 // license:BSD-3-Clause
 // copyright-holders:Charles MacDonald
 /*
-    HuC6280 sound chip emulator
-    by Charles MacDonald
-    E-mail: cgfm2@hotmail.com
-    WWW: http://cgfm2.emuviews.com
-
-    Thanks to:
-
-    - Paul Clifford for his PSG documentation.
-    - Richard Bannister for the TGEmu-specific sound updating code.
-    - http://www.uspto.gov for the PSG patents.
-    - All contributors to the tghack-list.
-
-    Changes:
-
-    (03/30/2003)
-    - Removed TGEmu specific code and added support functions for MAME.
-    - Modified setup code to handle multiple chips with different clock and
-      volume settings.
-
-    Missing features / things to do:
-
-    - Add LFO support. But do any games actually use it?
-
-    - Add shared index for waveform playback and sample writes. Almost every
-      game will reset the index prior to playback so this isn't an issue.
-
-    - While the noise emulation is complete, the data for the pseudo-random
-      bitstream is calculated by mame_rand() and is not a representation of what
-      the actual hardware does.
-
-    For some background on Hudson Soft's C62 chipset:
-
-    - http://www.hudsonsoft.net/ww/about/about.html
-    - http://www.hudson.co.jp/corp/eng/coinfo/history.html
-
-*/
+ * HuC6280 sound chip emulator
+ * by Charles MacDonald
+ * E-mail: cgfm2@hotmail.com
+ * WWW: http://cgfm2.emuviews.com
+ *
+ * Thanks to:
+ *
+ * - Paul Clifford for his PSG documentation.
+ * - Richard Bannister for the TGEmu-specific sound updating code.
+ * - http://www.uspto.gov for the PSG patents.
+ * - All contributors to the tghack-list.
+ *
+ * Changes:
+ *
+ * (03/30/2003)
+ * - Removed TGEmu specific code and added support functions for MAME.
+ * - Modified setup code to handle multiple chips with different clock and
+ *   volume settings.
+ *
+ * Missing features / things to do:
+ *
+ * - Add LFO support. But do any games actually use it?
+ *
+ * - Add shared index for waveform playback and sample writes. Almost every
+ *   game will reset the index prior to playback so this isn't an issue.
+ *
+ * - While the noise emulation is complete, the data for the pseudo-random
+ *   bitstream is calculated by mame_rand() and is not a representation of what
+ *   the actual hardware does.
+ *
+ * For some background on Hudson Soft's C62 chipset:
+ *
+ * - http://www.hudsonsoft.net/ww/about/about.html
+ * - http://www.hudson.co.jp/corp/eng/coinfo/history.html
+ */
 
 #include <math.h>
 
@@ -292,10 +291,6 @@ void c6280_update(void *param, stream_sample_t **inputs, stream_sample_t **buffe
 }
 
 
-/*--------------------------------------------------------------------------*/
-/* MAME specific code                                                       */
-/*--------------------------------------------------------------------------*/
-
 static void *c6280_start(int sndindex, int clock, const void *config)
 {
     c6280_t *info;
@@ -318,10 +313,6 @@ WRITE8_HANDLER( C6280_1_w ) {  h6280io_set_buffer(data); c6280_write(sndti_token
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void c6280_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -335,15 +326,15 @@ void c6280_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = c6280_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = c6280_start;				break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "HuC6280";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "????";						break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

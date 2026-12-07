@@ -1,55 +1,52 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Ernesto Corvi
-/***************************************************************************
-
-IQ Block   (c) 1992 IGS
-
-Driver by Nicola Salmoria and Ernesto Corvi
-
-TODO:
-- Who generates IRQ and NMI? How many should there be per frame?
-
-- Sound chip is a UM3567. Is this compatible to something already in MAME? yes, YM2413
-
-- Coin 2 doesn't work? DIP switch setting?
-
-- Protection:
-  I can see it reading things like the R register here and there, so it might
-  be cycle-dependant or something.
-
-  'Crash 1' checks I was able to see:
-  PC = $52FA
-  PC = $507F
-
-  'Crash 2' checks I was able to see:
-  PC = $54E6
-
-Stephh's notes :
-
-  - Coin 2 as well as buttons 2 to 4 for each player are only read in "test mode".
-    Same issue for Dip Siwtches 0-7 and 1-2 to 1-6.
-    Some other games on the same hardware might use them.
-  - Dip Switch 0 is stored at 0xf0ac and Dip Switch 1 is stored at 0xf0ad.
-    However they are both read back at the same time with "ld   hl,($F0AC)" instructions.
-  - Dip Switches 0-0 and 0-1 are read via code at 0x9470.
-    This routine is called when you made a "line" after the routine that checks the score
-    for awarding extra help and/or changing background.
-    Data is coming from 4 possible tables (depending on them) which seem to be 0x84 bytes wide.
-    Table 0 offset is 0xeaf7.
-    IMO, this has something to do with difficulty but there is no confirmation about that !
-  - Dip Switch 1-0 is read only once after the P.O.S.T. via code at 0xa200.
-    It changes (or not) the contents of 0xf0db.w which can get these 2 possible values
-    at start : 0x47a3 (when OFF) or 0x428e (when ON) which seem to be tables.
-    If you set a WP to 0xf0db, you'll notice that it's called more often in the "demo mode"
-    when the Dip Switch is ON, so, as it implies writes to outport 0x50b0, I think it has
-    something to do with "Demo Sounds".
-    I can't tell however if setting the Dip Switch to OFF means "Demo Sounds" OFF or ON !
-
-Grndtour:
- - Title should flash 3X slowly. In MAME it flashes too fast, or strangely??
-
-
-***************************************************************************/
+/*
+ * IQ Block   (c) 1992 IGS
+ *
+ * Driver by Nicola Salmoria and Ernesto Corvi
+ *
+ * TODO:
+ * - Who generates IRQ and NMI? How many should there be per frame?
+ *
+ * - Sound chip is a UM3567. Is this compatible to something already in MAME? yes, YM2413
+ *
+ * - Coin 2 doesn't work? DIP switch setting?
+ *
+ * - Protection:
+ *   I can see it reading things like the R register here and there, so it might
+ *   be cycle-dependant or something.
+ *
+ *   'Crash 1' checks I was able to see:
+ *   PC = $52FA
+ *   PC = $507F
+ *
+ *   'Crash 2' checks I was able to see:
+ *   PC = $54E6
+ *
+ * Stephh's notes :
+ *
+ *   - Coin 2 as well as buttons 2 to 4 for each player are only read in "test mode".
+ *     Same issue for Dip Siwtches 0-7 and 1-2 to 1-6.
+ *     Some other games on the same hardware might use them.
+ *   - Dip Switch 0 is stored at 0xf0ac and Dip Switch 1 is stored at 0xf0ad.
+ *     However they are both read back at the same time with "ld   hl,($F0AC)" instructions.
+ *   - Dip Switches 0-0 and 0-1 are read via code at 0x9470.
+ *     This routine is called when you made a "line" after the routine that checks the score
+ *     for awarding extra help and/or changing background.
+ *     Data is coming from 4 possible tables (depending on them) which seem to be 0x84 bytes wide.
+ *     Table 0 offset is 0xeaf7.
+ *     IMO, this has something to do with difficulty but there is no confirmation about that !
+ *   - Dip Switch 1-0 is read only once after the P.O.S.T. via code at 0xa200.
+ *     It changes (or not) the contents of 0xf0db.w which can get these 2 possible values
+ *     at start : 0x47a3 (when OFF) or 0x428e (when ON) which seem to be tables.
+ *     If you set a WP to 0xf0db, you'll notice that it's called more often in the "demo mode"
+ *     when the Dip Switch is ON, so, as it implies writes to outport 0x50b0, I think it has
+ *     something to do with "Demo Sounds".
+ *     I can't tell however if setting the Dip Switch to OFF means "Demo Sounds" OFF or ON !
+ *
+ * Grndtour:
+ *  - Title should flash 3X slowly. In MAME it flashes too fast, or strangely??
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -140,8 +137,8 @@ static ADDRESS_MAP_START( main_portmap, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x5080, 0x5083) AM_READ(ppi8255_0_r)
 	AM_RANGE(0x5090, 0x5090) AM_READ(input_port_3_r)
 	AM_RANGE(0x50a0, 0x50a0) AM_READ(input_port_4_r)
-	AM_RANGE(0x50b0, 0x50b0) AM_WRITE(YM2413_register_port_0_w) // UM3567_register_port_0_w
-	AM_RANGE(0x50b1, 0x50b1) AM_WRITE(YM2413_data_port_0_w) // UM3567_data_port_0_w
+	AM_RANGE(0x50b0, 0x50b0) AM_WRITE(YM2413_register_port_0_w) /* UM3567_register_port_0_w */
+	AM_RANGE(0x50b1, 0x50b1) AM_WRITE(YM2413_data_port_0_w) /* UM3567_data_port_0_w */
 	AM_RANGE(0x50c0, 0x50c0) AM_WRITE(iqblock_irqack_w)
 	AM_RANGE(0x7000, 0x7fff) AM_READ(iqblock_bgvideoram_r)
 	AM_RANGE(0x8000, 0xffff) AM_READ(extrarom_r)
@@ -158,27 +155,27 @@ INPUT_PORTS_START( iqblock )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON1 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON2 )				// "test mode" only
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON2 )				/* "test mode" only */
 
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN2 )					// "test mode" only
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN2 )					/* "test mode" only */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_COCKTAIL
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_COCKTAIL	// "test mode" only
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_COCKTAIL	/* "test mode" only */
 
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3 )				// "test mode" only
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON4 )				// "test mode" only
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_COCKTAIL	// "test mode" only
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_COCKTAIL	// "test mode" only
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3 )				/* "test mode" only */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON4 )				/* "test mode" only */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_COCKTAIL	/* "test mode" only */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_COCKTAIL	/* "test mode" only */
 	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START
-	PORT_DIPNAME( 0x03, 0x03, "Unknown SW 0-0&1" )	// Difficulty ? Read notes above
+	PORT_DIPNAME( 0x03, 0x03, "Unknown SW 0-0&1" )	/* Difficulty ? Read notes above */
 	PORT_DIPSETTING(    0x03, "0" )
 	PORT_DIPSETTING(    0x02, "1" )
 	PORT_DIPSETTING(    0x01, "2" )
@@ -202,7 +199,7 @@ INPUT_PORTS_START( iqblock )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START
-	PORT_DIPNAME( 0x01, 0x00, "Demo Sounds?" )	// To be confirmed ! Read notes above
+	PORT_DIPNAME( 0x01, 0x00, "Demo Sounds?" )	/* To be confirmed ! Read notes above */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Free_Play ) )
@@ -342,12 +339,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( iqblock )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )	/* 64k for code + 64K for extra RAM */
 	ROM_LOAD( "u7.v5",        0x0000, 0x10000, CRC(811f306e) SHA1(d0aef80f1624002d05721276358f26a3ef69a3f6) )
@@ -455,7 +446,7 @@ static DRIVER_INIT( cabaret )
 	/* decrypt the program ROM */
 	for (i = 0;i < 0xf000;i++)
 	{
-		if ((i & 0xb206) == 0xa002) rom[i] ^= 0x01;	// could be (i & 0x3206) == 0x2002
+		if ((i & 0xb206) == 0xa002) rom[i] ^= 0x01;	/* could be (i & 0x3206) == 0x2002 */
 	}
 
 	/* initialize pointers for I/O mapped RAM */

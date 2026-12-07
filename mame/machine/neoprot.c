@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, Ernesto Corvi, Andrew Prime, Zsolt Vasvari, David Haywood
-/***************************************************************************
-
-    NeoGeo Protection Devices
-
-    unknown devices
-        ssideki, fatfury2, fatfury3, kof98, mslugx
-
-    SMA chip
-        kof99, garou, garouo, mslug3, kof2002
-
-        custom banking, random number generator
-        encryption (see machine/neocrypt.c)
-        internal rom data
-
-    PVC chip
-        mslug5, kof2003, svcchaos
-
-***************************************************************************/
+/*
+ * NeoGeo Protection Devices
+ *
+ * unknown devices
+ *     ssideki, fatfury2, fatfury3, kof98, mslugx
+ *
+ * SMA chip
+ *     kof99, garou, garouo, mslug3, kof2002
+ *
+ *     custom banking, random number generator
+ *     encryption (see machine/neocrypt.c)
+ *     internal rom data
+ *
+ * PVC chip
+ *     mslug5, kof2003, svcchaos
+ */
 
 #include "driver.h"
 #include "neogeo.h"
@@ -52,8 +50,6 @@ WRITE16_HANDLER( neogeo_sram16_w )
 }
 
 
-/************************ Fatal Fury 2 *************************
-***************************************************************/
 int neogeo_prot_data;
 
 static READ16_HANDLER( fatfury2_protection_16_r )
@@ -131,11 +127,11 @@ void fatfury2_install_protection(void)
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x200000, 0x2fffff, 0, 0, fatfury2_protection_16_w);
 }
 
-/************************ King of Fighters 98*******************
-  The encrypted set has a rom overlay feature, checked at
-  various points in the game
-***************************************************************/
-
+/**
+ * King of Fighters 98*******************
+ * The encrypted set has a rom overlay feature, checked at
+ * various points in the game
+ */
 WRITE16_HANDLER ( kof98_prot_w )
 {
 	/* info from razoola */
@@ -153,7 +149,7 @@ WRITE16_HANDLER ( kof98_prot_w )
 		mem16[0x100/2] = 0x4e45; mem16[0x102/2] = 0x4f2d;
 		break;
 
-		default: // 00aa is written, but not needed?
+		default: /* 00aa is written, but not needed? */
 		logerror ("%06x kof98 - unknown protection write %04x\n",activecpu_get_pc(), data);
 		break;
 	}
@@ -161,17 +157,19 @@ WRITE16_HANDLER ( kof98_prot_w )
 
 void install_kof98_protection(void)
 {
-	/* when 0x20aaaa contains 0x0090 (word) then 0x100 (normally the neogeo header) should return 0x00c200fd
-   worked out using real hw */
+	/*
+	 * when 0x20aaaa contains 0x0090 (word) then 0x100 (normally the neogeo header) should return 0x00c200fd
+	 * worked out using real hw
+	 */
 
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x20aaaa, 0x20aaab, 0, 0, kof98_prot_w);
 }
 
 
-/************************ Metal Slug X *************************
-  todo: emulate, not patch!
-***************************************************************/
-
+/**
+ * Metal Slug X
+ * todo: emulate, not patch!
+ */
 void mslugx_install_protection(void)
 {
 	int i;
@@ -198,10 +196,10 @@ void mslugx_install_protection(void)
 	mem16[0x3c38/2] = 0x4e71;
 }
 
-/************************ SMA Protection************************
-  thanks to Razoola
-***************************************************************/
-
+/**
+ * SMA Protection************************
+ * thanks to Razoola
+ */
 static WRITE16_HANDLER( kof99_bankswitch_w )
 {
 	int bankaddress;
@@ -239,19 +237,19 @@ static WRITE16_HANDLER( garou_bankswitch_w )
 	int bankaddress;
 	static int bankoffset[64] =
 	{
-		0x000000, 0x100000, 0x200000, 0x300000, // 00
-		0x280000, 0x380000, 0x2d0000, 0x3d0000, // 04
-		0x2f0000, 0x3f0000, 0x400000, 0x500000, // 08
-		0x420000, 0x520000, 0x440000, 0x540000, // 12
-		0x498000, 0x598000, 0x4a0000, 0x5a0000, // 16
-		0x4a8000, 0x5a8000, 0x4b0000, 0x5b0000, // 20
-		0x4b8000, 0x5b8000, 0x4c0000, 0x5c0000, // 24
-		0x4c8000, 0x5c8000, 0x4d0000, 0x5d0000, // 28
-		0x458000, 0x558000, 0x460000, 0x560000, // 32
-		0x468000, 0x568000, 0x470000, 0x570000, // 36
-		0x478000, 0x578000, 0x480000, 0x580000, // 40
-		0x488000, 0x588000, 0x490000, 0x590000, // 44
-		0x5d0000, 0x5d8000, 0x5e0000, 0x5e8000, // 48
+		0x000000, 0x100000, 0x200000, 0x300000, /* 00 */
+		0x280000, 0x380000, 0x2d0000, 0x3d0000, /* 04 */
+		0x2f0000, 0x3f0000, 0x400000, 0x500000, /* 08 */
+		0x420000, 0x520000, 0x440000, 0x540000, /* 12 */
+		0x498000, 0x598000, 0x4a0000, 0x5a0000, /* 16 */
+		0x4a8000, 0x5a8000, 0x4b0000, 0x5b0000, /* 20 */
+		0x4b8000, 0x5b8000, 0x4c0000, 0x5c0000, /* 24 */
+		0x4c8000, 0x5c8000, 0x4d0000, 0x5d0000, /* 28 */
+		0x458000, 0x558000, 0x460000, 0x560000, /* 32 */
+		0x468000, 0x568000, 0x470000, 0x570000, /* 36 */
+		0x478000, 0x578000, 0x480000, 0x580000, /* 40 */
+		0x488000, 0x588000, 0x490000, 0x590000, /* 44 */
+		0x5d0000, 0x5d8000, 0x5e0000, 0x5e8000, /* 48 */
 		0x5f0000, 0x5f8000, 0x600000, /* rest not used? */
 	};
 
@@ -276,22 +274,22 @@ static WRITE16_HANDLER( garouo_bankswitch_w )
 	int bankaddress;
 	static int bankoffset[64] =
 	{
-		0x000000, 0x100000, 0x200000, 0x300000, // 00
-		0x280000, 0x380000, 0x2d0000, 0x3d0000, // 04
-		0x2c8000, 0x3c8000, 0x400000, 0x500000, // 08
-		0x420000, 0x520000, 0x440000, 0x540000, // 12
-		0x598000, 0x698000, 0x5a0000, 0x6a0000, // 16
-		0x5a8000, 0x6a8000, 0x5b0000, 0x6b0000, // 20
-		0x5b8000, 0x6b8000, 0x5c0000, 0x6c0000, // 24
-		0x5c8000, 0x6c8000, 0x5d0000, 0x6d0000, // 28
-		0x458000, 0x558000, 0x460000, 0x560000, // 32
-		0x468000, 0x568000, 0x470000, 0x570000, // 36
-		0x478000, 0x578000, 0x480000, 0x580000, // 40
-		0x488000, 0x588000, 0x490000, 0x590000, // 44
-		0x5d8000, 0x6d8000, 0x5e0000, 0x6e0000, // 48
-		0x5e8000, 0x6e8000, 0x6e8000, 0x000000, // 52
-		0x000000, 0x000000, 0x000000, 0x000000, // 56
-		0x000000, 0x000000, 0x000000, 0x000000, // 60
+		0x000000, 0x100000, 0x200000, 0x300000, /* 00 */
+		0x280000, 0x380000, 0x2d0000, 0x3d0000, /* 04 */
+		0x2c8000, 0x3c8000, 0x400000, 0x500000, /* 08 */
+		0x420000, 0x520000, 0x440000, 0x540000, /* 12 */
+		0x598000, 0x698000, 0x5a0000, 0x6a0000, /* 16 */
+		0x5a8000, 0x6a8000, 0x5b0000, 0x6b0000, /* 20 */
+		0x5b8000, 0x6b8000, 0x5c0000, 0x6c0000, /* 24 */
+		0x5c8000, 0x6c8000, 0x5d0000, 0x6d0000, /* 28 */
+		0x458000, 0x558000, 0x460000, 0x560000, /* 32 */
+		0x468000, 0x568000, 0x470000, 0x570000, /* 36 */
+		0x478000, 0x578000, 0x480000, 0x580000, /* 40 */
+		0x488000, 0x588000, 0x490000, 0x590000, /* 44 */
+		0x5d8000, 0x6d8000, 0x5e0000, 0x6e0000, /* 48 */
+		0x5e8000, 0x6e8000, 0x6e8000, 0x000000, /* 52 */
+		0x000000, 0x000000, 0x000000, 0x000000, /* 56 */
+		0x000000, 0x000000, 0x000000, 0x000000, /* 60 */
 	};
 
 	/* unscramble bank number */
@@ -315,18 +313,18 @@ static WRITE16_HANDLER( mslug3_bankswitch_w )
 	int bankaddress;
 	static int bankoffset[64] =
 	{
-	  0x000000, 0x020000, 0x040000, 0x060000, // 00
-	  0x070000, 0x090000, 0x0b0000, 0x0d0000, // 04
-	  0x0e0000, 0x0f0000, 0x120000, 0x130000, // 08
-	  0x140000, 0x150000, 0x180000, 0x190000, // 12
-	  0x1a0000, 0x1b0000, 0x1e0000, 0x1f0000, // 16
-	  0x200000, 0x210000, 0x240000, 0x250000, // 20
-	  0x260000, 0x270000, 0x2a0000, 0x2b0000, // 24
-	  0x2c0000, 0x2d0000, 0x300000, 0x310000, // 28
-	  0x320000, 0x330000, 0x360000, 0x370000, // 32
-	  0x380000, 0x390000, 0x3c0000, 0x3d0000, // 36
-	  0x400000, 0x410000, 0x440000, 0x450000, // 40
-	  0x460000, 0x470000, 0x4a0000, 0x4b0000, // 44
+	  0x000000, 0x020000, 0x040000, 0x060000, /* 00 */
+	  0x070000, 0x090000, 0x0b0000, 0x0d0000, /* 04 */
+	  0x0e0000, 0x0f0000, 0x120000, 0x130000, /* 08 */
+	  0x140000, 0x150000, 0x180000, 0x190000, /* 12 */
+	  0x1a0000, 0x1b0000, 0x1e0000, 0x1f0000, /* 16 */
+	  0x200000, 0x210000, 0x240000, 0x250000, /* 20 */
+	  0x260000, 0x270000, 0x2a0000, 0x2b0000, /* 24 */
+	  0x2c0000, 0x2d0000, 0x300000, 0x310000, /* 28 */
+	  0x320000, 0x330000, 0x360000, 0x370000, /* 32 */
+	  0x380000, 0x390000, 0x3c0000, 0x3d0000, /* 36 */
+	  0x400000, 0x410000, 0x440000, 0x450000, /* 40 */
+	  0x460000, 0x470000, 0x4a0000, 0x4b0000, /* 44 */
 	  0x4c0000, /* rest not used? */
 	};
 
@@ -351,15 +349,15 @@ static WRITE16_HANDLER( kof2000_bankswitch_w )
 	int bankaddress;
 	static int bankoffset[64] =
 	{
-		0x000000, 0x100000, 0x200000, 0x300000, // 00
-		0x3f7800, 0x4f7800, 0x3ff800, 0x4ff800, // 04
-		0x407800, 0x507800, 0x40f800, 0x50f800, // 08
-		0x416800, 0x516800, 0x41d800, 0x51d800, // 12
-		0x424000, 0x524000, 0x523800, 0x623800, // 16
-		0x526000, 0x626000, 0x528000, 0x628000, // 20
-		0x52a000, 0x62a000, 0x52b800, 0x62b800, // 24
-		0x52d000, 0x62d000, 0x52e800, 0x62e800, // 28
-		0x618000, 0x619000, 0x61a000, 0x61a800, // 32
+		0x000000, 0x100000, 0x200000, 0x300000, /* 00 */
+		0x3f7800, 0x4f7800, 0x3ff800, 0x4ff800, /* 04 */
+		0x407800, 0x507800, 0x40f800, 0x50f800, /* 08 */
+		0x416800, 0x516800, 0x41d800, 0x51d800, /* 12 */
+		0x424000, 0x524000, 0x523800, 0x623800, /* 16 */
+		0x526000, 0x626000, 0x528000, 0x628000, /* 20 */
+		0x52a000, 0x62a000, 0x52b800, 0x62b800, /* 24 */
+		0x52d000, 0x62d000, 0x52e800, 0x62e800, /* 28 */
+		0x618000, 0x619000, 0x61a000, 0x61a800, /* 32 */
 	};
 
 	/* unscramble bank number */
@@ -443,9 +441,10 @@ void kof2000_install_protection(void)
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2fffda, 0x2fffdb, 0, 0, sma_random_r);
 }
 
-/************************ PVC Protection ***********************
-  mslug5, svcchaos, kof2003
-***************************************************************/
+/*
+ * PVC Protection
+ * mslug5, svcchaos, kof2003
+ */
 
 static unsigned short CartRAM[0x1000];
 
@@ -471,7 +470,7 @@ void pvc_prot1( void )
 }
 
 
-void pvc_prot2( void ) // on writes to e8/e9/ea/eb
+void pvc_prot2( void ) /* on writes to e8/e9/ea/eb */
 {
 	unsigned char b1, b2, b3, b4;
 	b1 = pvc_r8(0x1fe9);

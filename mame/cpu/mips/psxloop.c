@@ -1,45 +1,41 @@
 // license:BSD-3-Clause
 // copyright-holders:smf, Aaron Giles, Andrea Mazzoleni
-/***************************************************************************
-
-    psxloop.c
-
-    Exact skip of the PSX CPU's wait loops (included by psx.c).
-
-    Within a timeslice nothing but the CPU itself changes main RAM or the
-    CPU state: interrupts, timers, DMA and the other CPUs only act between
-    timeslices. A loop that waits for an interrupt therefore repeats the
-    same work until the timeslice ends, and the whole passes that still fit
-    can be done at once: registers, memory and cycles end up exactly as if
-    they had run (one cycle per instruction, as the interpreter counts),
-    and the last pass runs normally. Three kinds of loops are recognised:
-
-    LOOP_PURE   a short loop of loads and register arithmetic, no stores, no
-                other branch, where no register is read before the pass
-                writes it: every pass leaves the same state (for example
-                "lhu v0,x(v1); nop; beqz v0,loop"). The recompiler has its
-                own version of this one (jit_is_idle_loop).
-    LOOP_COUNT  "b<cond> r,self" with "addiu r,r,-1" in the delay slot: a
-                plain countdown.
-    LOOP_VSYNC  the wait in the PsyQ libraries' VSync(): a timeout counter on
-                the stack, decremented and stored every pass, and a RAM word
-                compared with a target (used by most System 11/12 games).
-    LOOP_RNG    the VBLANK wait of Tekken 3 / Tekken Tag Tournament: every pass
-                steps two random number generators in RAM (x = 5x + 1 and
-                x = (x + 1) * 69069) while a flag in RAM stays 0.
-
-    The loop's code is checked word by word every time before a skip, so
-    a changed program is never skipped by mistake. Main RAM and the BIOS
-    must be fast RAM (psxcpu_add_fastram) for any of this to apply; loads
-    from anything else (I/O, shared RAM) are never skipped over.
-
-***************************************************************************/
+/*
+ * Exact skip of the PSX CPU's wait loops (included by psx.c).
+ *
+ * Within a timeslice nothing but the CPU itself changes main RAM or the
+ * CPU state: interrupts, timers, DMA and the other CPUs only act between
+ * timeslices. A loop that waits for an interrupt therefore repeats the
+ * same work until the timeslice ends, and the whole passes that still fit
+ * can be done at once: registers, memory and cycles end up exactly as if
+ * they had run (one cycle per instruction, as the interpreter counts),
+ * and the last pass runs normally. Three kinds of loops are recognised:
+ *
+ * LOOP_PURE   a short loop of loads and register arithmetic, no stores, no
+ *             other branch, where no register is read before the pass
+ *             writes it: every pass leaves the same state (for example
+ *             "lhu v0,x(v1); nop; beqz v0,loop"). The recompiler has its
+ *             own version of this one (jit_is_idle_loop).
+ * LOOP_COUNT  "b<cond> r,self" with "addiu r,r,-1" in the delay slot: a
+ *             plain countdown.
+ * LOOP_VSYNC  the wait in the PsyQ libraries' VSync(): a timeout counter on
+ *             the stack, decremented and stored every pass, and a RAM word
+ *             compared with a target (used by most System 11/12 games).
+ * LOOP_RNG    the VBLANK wait of Tekken 3 / Tekken Tag Tournament: every pass
+ *             steps two random number generators in RAM (x = 5x + 1 and
+ *             x = (x + 1) * 69069) while a flag in RAM stays 0.
+ *
+ * The loop's code is checked word by word every time before a skip, so
+ * a changed program is never skipped by mistake. Main RAM and the BIOS
+ * must be fast RAM (psxcpu_add_fastram) for any of this to apply; loads
+ * from anything else (I/O, shared RAM) are never skipped over.
+ */
 
 /*
-    Differences from MAME:
-
-    Not in MAME, which runs these loops one instruction at a time.
-*/
+ * Differences from MAME:
+ *
+ * Not in MAME, which runs these loops one instruction at a time.
+ */
 
 #define LOOP_PURE		1
 #define LOOP_COUNT		2
@@ -52,7 +48,9 @@
 #endif
 static int loopskip_enabled = PSX_LOOPSKIP;
 
-/* a word of code or data in fast RAM, or 0 if it is not there */
+/**
+ * A word of code or data in fast RAM, or 0 if it is not there
+ */
 static int loop_word( UINT32 address, UINT32 *word )
 {
 	struct psx_fastram *r = find_fastram( address, 4 );
@@ -64,7 +62,9 @@ static int loop_word( UINT32 address, UINT32 *word )
 	return 1;
 }
 
-/* host pointer of a writable RAM word away from translated code, or NULL */
+/**
+ * Host pointer of a writable RAM word away from translated code, or NULL
+ */
 static UINT32 *loop_data( UINT32 address )
 {
 	struct psx_fastram *r = find_fastram( address, 4 );
@@ -89,11 +89,9 @@ static UINT32 loop_branch_target( UINT32 op, UINT32 pc )
 }
 
 
-/*************************************
- *  LOOP_PURE
- *************************************/
-
-/* registers read and written by an allowed loop instruction; 0 if not allowed */
+/**
+ * Registers read and written by an allowed loop instruction; 0 if not allowed
+ */
 static int loop_pure_op( UINT32 op, UINT32 *reads, UINT32 *writes, int *load )
 {
 	UINT32 rs = INS_RS( op ), rt = INS_RT( op ), rd = INS_RD( op );
@@ -122,7 +120,9 @@ static int loop_pure_op( UINT32 op, UINT32 *reads, UINT32 *writes, int *load )
 	return 0;
 }
 
-/* registers read by the closing branch, or -1 if 'op' is not a usable branch to 'target' */
+/**
+ * Registers read by the closing branch, or -1 if 'op' is not a usable branch to 'target'
+ */
 static int loop_pure_branch( UINT32 op, UINT32 pc, UINT32 target, UINT32 *reads )
 {
 	UINT32 rs = INS_RS( op ), rt = INS_RT( op );
@@ -145,12 +145,12 @@ static int loop_pure_branch( UINT32 op, UINT32 pc, UINT32 target, UINT32 *reads 
 	return loop_branch_target( op, pc ) == target ? 0 : -1;
 }
 
-/*
-	The loop at 'l' as LOOP_PURE: the branch closing it in *branch, or 0.
-	Same rules as the recompiler's jit_is_idle_loop, plus no instruction
-	may use a register loaded by the one before it (the load delay would
-	make it see the previous pass's value).
-*/
+/**
+ * The loop at 'l' as LOOP_PURE: the branch closing it in *branch, or 0.
+ * Same rules as the recompiler's jit_is_idle_loop, plus no instruction
+ * may use a register loaded by the one before it (the load delay would
+ * make it see the previous pass's value).
+ */
 static int loop_is_pure( UINT32 l, UINT32 *branch )
 {
 	UINT32 ops[ 18 ], reads[ 18 ], writes[ 18 ], all = 0, written = 0, b;
@@ -210,11 +210,9 @@ static int loop_is_pure( UINT32 l, UINT32 *branch )
 }
 
 
-/*************************************
- *  LOOP_COUNT
- *************************************/
-
-/* "b<cond> r,self" + "addiu r,r,-1": the register, or -1 */
+/**
+ * "b<cond> r,self" + "addiu r,r,-1": the register, or -1
+ */
 static int loop_is_count( UINT32 l )
 {
 	UINT32 op, slot, r;
@@ -241,21 +239,17 @@ static int loop_is_count( UINT32 l )
 }
 
 
-/*************************************
- *  LOOP_VSYNC
- *************************************/
-
-/*
-	L+0  lw   v0,16(sp)          X+0  lui  v0,hi
-	L+1  nop                     X+1  lw   v0,lo(v0)
-	L+2  addiu v0,v0,-1          X+2  nop
-	L+3  sw   v0,16(sp)          X+3  slt  v0,v0,a0
-	L+4  lw   v0,16(sp)          X+4  bnez v0,L
-	L+5  nop                     X+5  nop
-	L+6  bne  v0,v1,X
-	L+7  nop
-	One pass is 14 instructions; the RAM word at hi:lo is in *global.
-*/
+/**
+ * L+0  lw   v0,16(sp)          X+0  lui  v0,hi
+ * L+1  nop                     X+1  lw   v0,lo(v0)
+ * L+2  addiu v0,v0,-1          X+2  nop
+ * L+3  sw   v0,16(sp)          X+3  slt  v0,v0,a0
+ * L+4  lw   v0,16(sp)          X+4  bnez v0,L
+ * L+5  nop                     X+5  nop
+ * L+6  bne  v0,v1,X
+ * L+7  nop
+ * One pass is 14 instructions; the RAM word at hi:lo is in *global.
+ */
 static int loop_is_vsync( UINT32 l, UINT32 *global )
 {
 	static const UINT32 head[ 8 ] = { 0x8fa20010, 0, 0x2442ffff, 0xafa20010, 0x8fa20010, 0, 0, 0 };
@@ -291,24 +285,20 @@ static int loop_is_vsync( UINT32 l, UINT32 *global )
 }
 
 
-/*************************************
- *  LOOP_RNG
- *************************************/
-
 /*
-	L+0   jal  F                 F+0  lw   v1,o1(gp)
-	L+1   nop                    F+1  nop
-	L+2   lui  v1,h2             F+2  sll  v0,v1,2
-	L+3   lw   v1,o2(v1)         F+3  addu v0,v0,v1
-	L+4   lw   a0,o3(gp)         F+4  addiu v0,v0,1
-	L+5   addiu v1,v1,1          F+5  sw   v0,o1(gp)
-	L+6.. v0 = v1 * 69069        F+6  jr   ra
-	L+16  lui  at,h2             F+7  nop
-	L+17  sw   v0,o2(at)
-	L+18  beqz a0,L
-	L+19  lui  v0,slot
-	One pass is 28 instructions.
-*/
+ * L+0   jal  F                 F+0  lw   v1,o1(gp)
+ * L+1   nop                    F+1  nop
+ * L+2   lui  v1,h2             F+2  sll  v0,v1,2
+ * L+3   lw   v1,o2(v1)         F+3  addu v0,v0,v1
+ * L+4   lw   a0,o3(gp)         F+4  addiu v0,v0,1
+ * L+5   addiu v1,v1,1          F+5  sw   v0,o1(gp)
+ * L+6.. v0 = v1 * 69069        F+6  jr   ra
+ * L+16  lui  at,h2             F+7  nop
+ * L+17  sw   v0,o2(at)
+ * L+18  beqz a0,L
+ * L+19  lui  v0,slot
+ * One pass is 28 instructions.
+ */
 static const UINT32 loop_rng_mul[ 10 ] =
 {
 	0x00031140, 0x00431021, 0x00021080, 0x00431023, 0x00021080,
@@ -372,11 +362,9 @@ static int loop_is_rng( UINT32 l, struct loop_rng *g )
 }
 
 
-/*************************************
- *  Skipping
- *************************************/
-
-/* whole passes of 'pass' cycles that fit, leaving between 1 and 'pass' cycles */
+/**
+ * Whole passes of 'pass' cycles that fit, leaving between 1 and 'pass' cycles
+ */
 INLINE UINT32 loop_passes( UINT32 pass )
 {
 	if( mips_ICount <= (int)pass )
@@ -391,7 +379,9 @@ static int loop_state_ok( void )
 	return loopskip_enabled && mipscpu.delayr == 0 && ( mipscpu.cp0r[ CP0_SR ] & ( SR_ISC | SR_KUC ) ) == 0;
 }
 
-/* LOOP_COUNT, LOOP_VSYNC and LOOP_RNG at 'l' (the start of a pass) */
+/**
+ * LOOP_COUNT, LOOP_VSYNC and LOOP_RNG at 'l' (the start of a pass)
+ */
 static void loop_skip_at( UINT32 l )
 {
 	UINT32 n, global;
@@ -497,7 +487,9 @@ static void loop_skip_at( UINT32 l )
 	}
 }
 
-/* the kind of loop starting at 'l', for the recompiler (LOOP_PURE is not reported) */
+/**
+ * The kind of loop starting at 'l', for the recompiler (LOOP_PURE is not reported)
+ */
 static int loop_kind( UINT32 l )
 {
 	UINT32 global;
@@ -522,16 +514,12 @@ static int loop_kind( UINT32 l )
 }
 
 
-/*************************************
- *  Interpreter hook
- *************************************/
-
 /*
-	Called by the interpreter when the PC moves back to 'l' (a taken
-	backward branch or jump) from the instruction at 'from'. LOOP_PURE
-	needs one whole pass seen first: from the previous arrival at 'l' to
-	the loop's own branch, touching nothing but fast RAM (psx_slow_access).
-*/
+ * Called by the interpreter when the PC moves back to 'l' (a taken
+ * backward branch or jump) from the instruction at 'from'. LOOP_PURE
+ * needs one whole pass seen first: from the previous arrival at 'l' to
+ * the loop's own branch, touching nothing but fast RAM (psx_slow_access).
+ */
 #define LOOP_CACHE_SIZE		1024
 
 static struct

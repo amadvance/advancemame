@@ -1,44 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:Yochizo
-/***************************************************************************
-
-Exzisus
--------------------------------------
-driver by Yochizo
-
-This driver is heavily dependent on the Raine source.
-Very thanks to Richard Bush and the Raine team.
-
-
-Supported games :
-==================
- Exzisus        (C) 1987 Taito
-
-
-System specs :
-===============
-   CPU       : Z80(4 MHz) x 4
-   Sound     : YM2151 x 1
-   Chips     : TC0010VCU + TC0140SYT
-
-
-TODO:
-- There must be a way for cpu a to stop cpu c, otherwise the RAM check in test
-  mode cannot work. However, the only way I found to do that is making writes
-  to F404 pulse the reset line, which isn't a common way to handle these things.
-
-****************************************************************************/
+/*
+ * Exzisus
+ * driver by Yochizo
+ *
+ * This driver is heavily dependent on the Raine source.
+ * Very thanks to Richard Bush and the Raine team.
+ *
+ * Supported games :
+ *  Exzisus        (C) 1987 Taito
+ *
+ * System specs :
+ *    CPU       : Z80(4 MHz) x 4
+ *    Sound     : YM2151 x 1
+ *    Chips     : TC0010VCU + TC0140SYT
+ *
+ * TODO:
+ * - There must be a way for cpu a to stop cpu c, otherwise the RAM check in test
+ *   mode cannot work. However, the only way I found to do that is making writes
+ *   to F404 pulse the reset line, which isn't a common way to handle these things.
+ */
 
 #include "driver.h"
 #include "sndhrdw/taitosnd.h"
 #include "sound/2151intf.h"
 
-
-/***************************************************************************
-
-  Variables
-
-***************************************************************************/
 
 static UINT8 *exzisus_sharedram_ab;
 static UINT8 *exzisus_sharedram_ac;
@@ -61,12 +47,6 @@ WRITE8_HANDLER( exzisus_objectram_1_w );
 
 VIDEO_UPDATE( exzisus );
 
-
-/***************************************************************************
-
-  Memory Handler(s)
-
-***************************************************************************/
 
 static WRITE8_HANDLER( exzisus_cpua_bankswitch_w )
 {
@@ -137,12 +117,6 @@ static WRITE8_HANDLER( exzisus_cpub_reset_w )
 
 
 
-/**************************************************************************
-
-  Memory Map(s)
-
-**************************************************************************/
-
 static ADDRESS_MAP_START( cpua_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK2)
@@ -158,7 +132,7 @@ static ADDRESS_MAP_START( cpua_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc600, 0xdfff) AM_WRITE(exzisus_videoram_1_w) AM_BASE(&exzisus_videoram1)
 	AM_RANGE(0xe000, 0xefff) AM_WRITE(exzisus_sharedram_ac_w) AM_BASE(&exzisus_sharedram_ac)
 	AM_RANGE(0xf400, 0xf400) AM_WRITE(exzisus_cpua_bankswitch_w)
-	AM_RANGE(0xf404, 0xf404) AM_WRITE(exzisus_cpub_reset_w) // ??
+	AM_RANGE(0xf404, 0xf404) AM_WRITE(exzisus_cpub_reset_w) /* ?? */
 	AM_RANGE(0xf800, 0xffff) AM_WRITE(exzisus_sharedram_ab_w) AM_BASE(&exzisus_sharedram_ab)
 ADDRESS_MAP_END
 
@@ -187,7 +161,7 @@ static ADDRESS_MAP_START( cpub_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf001, 0xf001) AM_WRITE(taitosound_comm_w)
 	AM_RANGE(0xf400, 0xf400) AM_WRITE(exzisus_cpub_bankswitch_w)
 	AM_RANGE(0xf402, 0xf402) AM_WRITE(exzisus_coincounter_w)
-	AM_RANGE(0xf404, 0xf404) AM_WRITE(MWA8_NOP) // ??
+	AM_RANGE(0xf404, 0xf404) AM_WRITE(MWA8_NOP) /* ?? */
 	AM_RANGE(0xf800, 0xffff) AM_WRITE(exzisus_sharedram_ab_w)
 ADDRESS_MAP_END
 
@@ -225,12 +199,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa001, 0xa001) AM_WRITE(taitosound_slave_comm_w)
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-
-  Input Port(s)
-
-***************************************************************************/
 
 #define EXZISUS_PLAYERS_INPUT( player ) \
 	PORT_START \
@@ -307,17 +275,11 @@ INPUT_PORTS_START( exzisus )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "Service Mode (buggy)" )	// buggy: all other switches in DSW2 must be on
+	PORT_DIPNAME( 0x80, 0x80, "Service Mode (buggy)" )	/* buggy: all other switches in DSW2 must be on */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-
-/***************************************************************************
-
-  Machine Driver(s)
-
-***************************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -392,12 +354,6 @@ static MACHINE_DRIVER_START( exzisus )
 	MDRV_SOUND_ROUTE(1, "mono", 0.50)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( exzisus )
 	ROM_REGION( 0x48000, REGION_CPU1, 0 ) 					/* Z80 CPU A */

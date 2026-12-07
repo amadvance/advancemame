@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Tatsuyuki Satoh
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "appoooh.h"
@@ -22,16 +18,14 @@ static tilemap *fg_tilemap,*bg_tilemap;
 static int scroll_x;
 static int priority;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Palette information of appoooh is not known.
-
-  The palette decoder of Bank Panic was used for this driver.
-  Because these hardware is similar.
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Palette information of appoooh is not known.
+ *
+ * The palette decoder of Bank Panic was used for this driver.
+ * Because these hardware is similar.
+ */
 PALETTE_INIT( appoooh )
 {
 	int i;
@@ -116,12 +110,6 @@ PALETTE_INIT( robowres )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_fg_tile_info(int tile_index)
 {
 	int code = appoooh_fg_videoram[tile_index] + 256 * ((appoooh_fg_colorram[tile_index]>>5) & 7);
@@ -146,11 +134,9 @@ static void get_bg_tile_info(int tile_index)
 	);
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( appoooh )
 {
 	fg_tilemap = tilemap_create(get_fg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
@@ -300,13 +286,11 @@ static void robowres_draw_sprites(mame_bitmap *dest_bmp,
 	 }
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( appoooh )
 {
 	tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);

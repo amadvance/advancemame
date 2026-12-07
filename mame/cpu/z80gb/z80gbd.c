@@ -1,13 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/*****************************************************************************
+/*
+ * Portable Z80 Gameboy disassembler
  *
- *	 z80gbd.c
- *	 Portable Z80 Gameboy disassembler
- *
- *	 Copyright (C) 2000 by The MESS Team.
- *
- *****************************************************************************/
+ * Copyright (C) 2000 by The MESS Team.
+ */
 
 #include "debugger.h"
 #include "debug/eainfo.h"
@@ -198,9 +195,9 @@ static z80gbdasm mnemonic_main[256]= {
 	{_0, zDB,"fc"},     {_0, zDB,"fd"},     {_0, zCP,"B"},      {_JP,zRST,"V"}
 };
 
-/****************************************************************************
+/**
  * Disassemble opcode at PC and return number of bytes it takes
- ****************************************************************************/
+ */
 unsigned z80gb_dasm( char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes )
 {
 	z80gbdasm *d;

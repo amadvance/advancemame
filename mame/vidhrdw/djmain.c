@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
 /*
- *  Beatmania DJ Main Board (GX753)
- *  emulate video hardware
+ * Beatmania DJ Main Board (GX753)
+ * emulate video hardware
  */
 
 #include "driver.h"

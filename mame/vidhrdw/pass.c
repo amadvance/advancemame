@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* vidhrdw/pass.c - see drivers/pass.c for more info */
+/*
+ * See drivers/pass.c for more info
+ */
 
 #include "driver.h"
 
@@ -12,8 +14,9 @@ extern UINT16 *pass_bg_videoram;
 extern UINT16 *pass_fg_videoram;
 /* end in drivers/pass.c */
 
-/* background tilemap stuff */
-
+/**
+ * Background tilemap stuff
+ */
 static void get_pass_bg_tile_info(int tile_index)
 {
 	int tileno,fx;
@@ -33,8 +36,9 @@ WRITE16_HANDLER( pass_bg_videoram_w )
 	}
 }
 
-/* foreground 'sprites' tilemap stuff */
-
+/**
+ * Foreground 'sprites' tilemap stuff
+ */
 static void get_pass_fg_tile_info(int tile_index)
 {
 	int tileno, flip;
@@ -55,8 +59,9 @@ WRITE16_HANDLER( pass_fg_videoram_w )
 	}
 }
 
-/* video update / start */
-
+/**
+ * Video update / start
+ */
 VIDEO_UPDATE( pass )
 {
 	tilemap_draw(bitmap,cliprect,pass_bg_tilemap,0,0);

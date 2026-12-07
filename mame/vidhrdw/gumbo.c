@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Gumbo Vidhrdw */
+/*
+ * Gumbo Vidhrdw
+ */
 
 #include "driver.h"
 

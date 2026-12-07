@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari, Aaron Giles
-/***************************************************************************
-
-    Atari Tetris hardware
-
-***************************************************************************/
+/*
+ * Atari Tetris hardware
+ */
 
 #include "driver.h"
 #include "atetris.h"
@@ -12,12 +10,6 @@
 
 static tilemap *bg_tilemap;
 
-
-/*************************************
- *
- *  Tilemap callback
- *
- *************************************/
 
 static void get_tile_info(int tile_index)
 {
@@ -29,12 +21,6 @@ static void get_tile_info(int tile_index)
 
 
 
-/*************************************
- *
- *  Video RAM write
- *
- *************************************/
-
 WRITE8_HANDLER( atetris_videoram_w )
 {
 	videoram[offset] = data;
@@ -42,12 +28,6 @@ WRITE8_HANDLER( atetris_videoram_w )
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( atetris )
 {
@@ -58,12 +38,6 @@ VIDEO_START( atetris )
 }
 
 
-
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
 
 VIDEO_UPDATE( atetris )
 {

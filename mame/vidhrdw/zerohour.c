@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -16,14 +12,12 @@ static int background;
 
 static tilemap *fg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  I'm using the same palette conversion as Lady Bug, but the Zero Hour
-  schematics show a different resistor network.
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * I'm using the same palette conversion as Lady Bug, but the Zero Hour
+ * schematics show a different resistor network.
+ */
 PALETTE_INIT( redclash )
 {
 	int i;
@@ -115,20 +109,20 @@ WRITE8_HANDLER( redclash_flipscreen_w )
 	flip_screen_set(data & 0x01);
 }
 
-void redclash_set_stars_enable( UINT8 on ); //temp
-void redclash_set_stars_speed( UINT8 speed );  //temp
+void redclash_set_stars_enable( UINT8 on ); /* temp */
+void redclash_set_stars_speed( UINT8 speed );  /* temp */
 
-/*
-star_speed:
-0 = unused
-1 = unused
-2 = forward fast
-3 = forward medium
-4 = forward slow
-5 = backwards slow
-6 = backwards medium
-7 = backwards fast
-*/
+/**
+ * star_speed:
+ * 0 = unused
+ * 1 = unused
+ * 2 = forward fast
+ * 3 = forward medium
+ * 4 = forward slow
+ * 5 = backwards slow
+ * 6 = backwards medium
+ * 7 = backwards fast
+ */
 WRITE8_HANDLER( redclash_star0_w )
 {
 	star_speed = (star_speed & ~1) | ((data & 1) << 0);
@@ -295,7 +289,9 @@ static UINT8 stars_speed = 0;
 static UINT32 stars_state = 0;
 static UINT16 stars_offset = 0;
 
-/* This line can reset the LFSR to zero and disables the star generator */
+/**
+ * This line can reset the LFSR to zero and disables the star generator
+ */
 void redclash_set_stars_enable( UINT8 on )
 {
 	if ((stars_enable == 0) && (on == 1))
@@ -306,8 +302,9 @@ void redclash_set_stars_enable( UINT8 on )
 }
 
 /* This sets up which starfield to draw and the offset, */
-/* To be called from VIDEO_EOF() */
-
+/**
+ * To be called from VIDEO_EOF()
+ */
 void redclash_update_stars_state(void)
 {
 	static UINT8 count = 0;
@@ -332,7 +329,7 @@ void redclash_update_stars_state(void)
 
 /* Set the speed register (3 bits) */
 
-/*
+/**
  * 0 left/down fastest (-9/2 pix per frame)
  * 1 left/down faster  (-7/2 pix per frame)
  * 2 left/down fast    (-5/2 pix per frame)
@@ -342,7 +339,6 @@ void redclash_update_stars_state(void)
  * 6 right/up medium   (+3/2 pix per frame)
  * 7 right/up fast     (+5/2 pix per frame)
  */
-
 void redclash_set_stars_speed( UINT8 speed )
 {
 	stars_speed = speed;
@@ -351,8 +347,9 @@ void redclash_set_stars_speed( UINT8 speed )
 /* Draw the stars */
 
 /* Space Raider doesn't use the Va bit, and it is also set up to */
-/* window the stars to a certain x range */
-
+/**
+ * Window the stars to a certain x range
+ */
 void redclash_draw_stars( mame_bitmap *bitmap, UINT8 palette_offset, UINT8 sraider, UINT8 firstx, UINT8 lastx)
 {
 	int i;
@@ -381,7 +378,7 @@ void redclash_draw_stars( mame_bitmap *bitmap, UINT8 palette_offset, UINT8 sraid
 
 		hcond = ((xloc+8) & 0x10) >> 4;
 
-		// sraider doesn't have Va hooked up
+		/* sraider doesn't have Va hooked up */
 		if (sraider)
 			vcond = 1;
 		else

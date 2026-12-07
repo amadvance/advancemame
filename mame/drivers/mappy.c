@@ -1,552 +1,523 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Several Namco games from 1982-1985
-
-driver by Nicola Salmoria
-based on previous work by Aaron Giles, Manuel Abadia
-
-The games supported by this driver all run on similar hardware.
-They can be divided in three "families":
-1) Super Pacman, the first version of the board. Pac & Pal and Grobda run on
-   seemingly identical hardware.
-   The hardware consists of two 6809, and several Namco custom ICs that provide
-   a static tilemap and 2bpp sprites.
-   Grobda is the only Namco game of this era that has speech (just a short
-   sample). At this time, it is still unknown whether the DAC used to play
-   the speech is part of the standard Namco sound hardware, or a quick addition
-   to the base board.
-2) Phozon. This game runs on an unique board: the large number of sprites on
-   screen at the same time required a 3rd 6809 to help with the calculations.
-   The sprite hardware is also different from Super Pacman, featuring 8x8 sprites.
-   Despite the hardware differences, the memory map is almost identical to
-   Super Pacman, and that's why it's included in this driver.
-   There is no information about the custom ICs used by this board. The video
-   section is probably more similar to Gaplus than to Supr Pacman: the sprite
-   generator might be a 21XX (though Gaplus doesn't use 8x8 sprites), and the
-   00XX and 04XX address generators are probably replaced by the single CUS20
-   (which also handles the flip screen flag).
-3) Mappy runs on a revised design of the Super Pacman board, where the 00XX
-   custom is replaced by a 17XX, which provides a scrolling tilemap. The larger
-   tilemap requires more RAM, so the memory map is slightly different. Also,
-   sprites are 4bpp instead of 2bpp, so the final stage of video generation is
-   a little different as well, though the custom ICs are still the same.
-   Dig Dig II and Motos are almost the same, apart from larger ROMs.
-   Tower of Druaga also has 4x the amount of sprite color combinations so it's
-   the most different of the four.
-
-
-Custom ICs (Super Pacman and Mappy):
------------------------------------
-CPU board:
-07XX     clock divider
-15XX     sound control
-16XX     I/O control
-5xXX(x2) I/O
-99XX     sound volume (only Mappy, Super Pacman uses a standard LS273)
-
-Video board:
-00XX     tilemap address generator with scrolling capability (only Super Pacman)
-04XX     sprite address generator
-07XX     clock divider
-11XX     gfx data shifter and mixer (16-bit in, 4-bit out) [1]
-12XX     sprite generator
-17XX     tilemap address generator with scrolling capability (only Mappy)
-
-[1] Used differently: in Super Pacman it merges the 2bpp tilemap with the 2bpp
-sprites; in Mappy it handles the 4bpp sprites, while the tilemap is handled by
-standard LS components.
-
-The I/O interface chips vary from game to game (see machine/namcoio.c)
-
-
-Super Pac-Man memory map
-------------------------
-Pac & Pal is the same. Grobda appears to have a DAC hacked in.
-Note: Part of the address decoding is done by PALs (SPC-5 and SPC-6) so the
-tables are inferred by program behaviour.
-
-MAIN CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-00000xxxxxxxxxxx R/W xxxxxxxx RAM 2E    tilemap RAM
-00001xxxxxxxxxxx R/W xxxxxxxx RAM 2H    work RAM
-000011111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (sprite number & color)
-00010xxxxxxxxxxx R/W xxxxxxxx RAM 2K    work RAM
-000101111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (x, y)
-00011xxxxxxxxxxx R/W xxxxxxxx RAM 2J    work RAM
-000111111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (x msb, flip, size)
-00100----------- R/W -------x FLIP      screen flip (reading this address sets the bit, done by pacnpal)
-01000-xxxxxxxxxx R/W xxxxxxxx SOUND     RAM (shared with sound CPU)
-01000-0000xxxxxx R/W xxxxxxxx           portion holding the sound registers
-01001-----xxxxxx R/W ----xxxx FBIT      I/O chips [1]
-01010-------000x r/W -------- INT ON 2  sound CPU irq enable (data is in A0)
-01010-------001x r/W -------- INT ON    main CPU irq enable (data is in A0)
-01010-------010x   W -------- n.c.
-01010-------011x r/W -------- SOUND ON  sound enable (data is in A0)
-01010-------100x r/W -------- 4 RESET   reset I/O chips (data is in A0)
-01010-------101x r/W -------- SUB RESET reset sound CPU (data is in A0)
-01010-------110x   W -------- n.c.
-01010-------111x   W -------- n.c.
-10000----------- R/W -------- WDR       Watch Dog Reset
-101xxxxxxxxxxxxx R   xxxxxxxx ROM 1D    program ROM
-110xxxxxxxxxxxxx R   xxxxxxxx ROM 1C    program ROM
-111xxxxxxxxxxxxx R   xxxxxxxx ROM 1B    program ROM
-
-[1] only half of that space is actually used, because only 2 of the possible 4 I/O chips are present
-
-
-SOUND CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-000---xxxxxxxxxx R/W xxxxxxxx RAM 3K/3L work RAM (shared with main CPU)
-000---0000xxxxxx R/W xxxxxxxx           portion holding the sound registers
-001---------000x   W -------- INT ON 2  sound CPU irq enable (data is in A0)
-001---------001x   W -------- INT ON    main CPU irq enable (data is in A0)
-001---------010x   W -------- n.c.
-001---------011x   W -------- SOUND ON  sound enable (data is in A0)
-001---------100x   W -------- 4 RESET   reset 58XX I/O chips (data is in A0)
-001---------101x   W -------- SUB RESET reset sound CPU (data is in A0)
-001---------110x   W -------- n.c.
-001---------111x   W -------- n.c.
-110-xxxxxxxxxxxx R   xxxxxxxx ROM 1J    program ROM (optional, not used by any game)
-111xxxxxxxxxxxxx R   xxxxxxxx ROM 1K    program ROM (space for a 2764, but some games use a 2732)
-
-
-
-Mappy memory map
-----------------
-Tower of Druaga, Dig Dug 2, Motos are the same, with minor differences.
-The main difference with Super Pac-Man is the increased video RAM, needed to
-implement a scrolling tilemap.
-
-Note: Part of the address decoding is done by PALs (SPC-5 and SPC-6, the same
-as Super Pac-Man) so the tables are inferred by program behaviour.
-
-MAIN CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-00000xxxxxxxxxxx R/W xxxxxxxx RAM 2H    tilemap RAM (tile number)
-00001xxxxxxxxxxx R/W xxxxxxxx RAM 2J    tilemap RAM (tile color)
-00010xxxxxxxxxxx R/W xxxxxxxx RAM 2N    work RAM
-000101111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (sprite number & color)
-00011xxxxxxxxxxx R/W xxxxxxxx RAM 2L    work RAM
-000111111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (x, y)
-00100xxxxxxxxxxx R/W xxxxxxxx RAM 2M    work RAM
-001001111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (x msb, flip, size)
-00111xxxxxxxx---   W -------- POSIV     tilemap scroll (data is in A3-A10)
-01000-xxxxxxxxxx R/W xxxxxxxx SOUND     RAM (shared with sound CPU)
-01000-0000xxxxxx R/W xxxxxxxx           portion holding the sound registers
-01001-----xxxxxx R/W ----xxxx FBIT      I/O chips [1]
-01010-------000x   W -------- INT ON 2  sound CPU irq enable (data is in A0)
-01010-------001x   W -------- INT ON    main CPU irq enable (data is in A0)
-01010-------010x   W -------- FLIP      screen flip (data is in A0)
-01010-------011x   W -------- SOUND ON  sound enable (to 99XX custom) (data is in A0)
-01010-------100x   W -------- 4 RESET   reset I/O chips (data is in A0)
-01010-------101x   W -------- SUB RESET reset sound CPU (data is in A0)
-01010-------110x   W -------- n.c.
-01010-------111x   W -------- n.c.
-10000----------- R/W -------- WDR       Watch Dog Reset [3]
-101xxxxxxxxxxxxx R   xxxxxxxx ROM 1D    program ROM [2]
-110xxxxxxxxxxxxx R   xxxxxxxx ROM 1C    program ROM [2]
-111xxxxxxxxxxxxx R   xxxxxxxx ROM 1B    program ROM [2]
-
-[1] only half of that space is actually used, because only 2 of the possible 4 I/O chips are present
-[2] Tower of Druaga, Dig Dug 2, Motos have 2 128k ROMs instead of 3 64k:
-10xxxxxxxxxxxxxx R   xxxxxxxx ROM 1D    program ROM
-11xxxxxxxxxxxxxx R   xxxxxxxx ROM 1B    program ROM
-[3] Overlaps the ROM region. Dig Dug 2 reads it.
-
-SOUND CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-000---xxxxxxxxxx R/W xxxxxxxx RAM 3K/3L work RAM (shared with main CPU)
-000---0000xxxxxx R/W xxxxxxxx           portion holding the sound registers
-001---------000x   W -------- INT ON 2  sound CPU irq enable (data is in A0)
-001---------001x   W -------- INT ON    main CPU irq enable (data is in A0)
-001---------010x   W -------- FLIP      screen flip (data is in A0)
-001---------011x   W -------- SOUND ON  sound enable (to 99XX custom) (data is in A0)
-001---------100x   W -------- 4 RESET   reset 58XX I/O chips (data is in A0)
-001---------101x   W -------- SUB RESET reset sound CPU (data is in A0)
-001---------110x   W -------- n.c.
-001---------111x   W -------- n.c.
-110-xxxxxxxxxxxx R   xxxxxxxx ROM 1J    program ROM (optional, not used by any game)
-111xxxxxxxxxxxxx R   xxxxxxxx ROM 1K    program ROM
-
-
-----------------------------------------------------------------------------
-
-
-Grobda
-Namco, 1984
-
-PCB Layout
-----------
-
-Top Board
-
-PCB Number: 22109611 (22109631)
-  |---------------------------------|
-  |  0773         1502              |
-  |  PAL          GR1-3.3M          |
-  |               8148       VOL    |
-  |  6809         8148              |
-  |                                 |
-  |  GR1-4.1K                       |
-  |                               --|
-  |                               |
-  |                               --|
-|--|                                |
-|  |                               2|
-|  |                               2|
-|  |                                |
-|  |                               W|
-|  |                     5806      A|
-|  |                               Y|
-|  |                     DSWB       |
-|--|                                |
-  |RESET_SW                         |
-  |  GR2-3.1D                     --|
-  |                               |
-  |  GR2-2.1C                     --|
-  |                      5604       |
-  |  GR2-1.1B                       |
-  |            PAL       1603  DSWA |
-  |  6809                           |
-  |                       18.432MHz |
-  |---------------------------------|
-
-Notes:
-      Namco Customs:
-                    0773 - Clock Divider/Sync Generator
-                    1502 - Sound Generator
-                    5806 - I/O interface
-                    5604 - I/O interface
-                    1603 - I/O control
-
-      6809 clocks: 1.536MHz (both)
-      VSync: 60.606060Hz
-      22 Way Connector pinout same as Galaga, Pacland, Baraduke, Dragon Buster etc.
-      8148 - SRAM 1k x4
-      GR1-3.3M - PROM type 82S129
-      All ROMs - EPROM type 2764
-
-
-Bottom Board
-
-PCB Number: 22109612 (22109632)
-  |---------------------------------|
-  |                           8148  |
-  |                                 |
-  |                           8148  |
-  |                                 |
-  |                   GR1-4.3L      |
-  |                                 |
-  |           2016                  |
-  |                                 |
-  |                                 |
-|--|          2016    1204          |
-|  |                                |
-|  |                                |
-|  |          2016                  |
-|  |                                |
-|  |                                |
-|  |                                |
-|  |          0433    GR1-5.3F      |
-|--|                                |
-  |                                 |
-  |           2016    GR1-6.3E      |
-  |                        GR1-5.4E |
-  |                                 |
-  |           0042    1108     PAL  |
-  |                                 |
-  |                        GR1-6.4C |
-  |           0763    GR1-7.3C      |
-  |                                 |
-  |---------------------------------|
-
-Notes:
-      Namco Customs:
-                    1204 - Motion Object Position
-                    0433 - Motion Object Controller
-                    0042 - Video Ram Addresser
-                    0763 - Clock Divider/Sync Generator
-                    1108 - Datashift Playfield Register
-
-     8148 - SRAM 1k x4
-     2016 - SRAM 2x x8
-
-     GR1-4.3L   \  PROMs type 82S129
-     GR1-5.4E   /
-     GR1-6.4C   -  PROM  type 82S123
-
-     GR1-5.3F   \
-     GR1-6.3E   /  EPROM type 2764
-
-     GR1-7.3C   -  EPROM type 2732
-
-----------------------------------------------------------------------------
-
-Pacman & Chomp Chomp
-Namco, 1983
-
-This game runs on the same PCB as Grobda. Some custom chips have
-different numbers but probably have the same purpose.
-
-PCB Layout
-----------
-
-Top Board
-
-PCB Number: 22109611 (22109631)
-  |---------------------------------|
-  |  0773         1500              |
-  |  PAL          PAP1-3.3M         |
-  |               8148       VOL    |
-  |  6809         8148              |
-  |                                 |
-  |  PAP1_4.1K                      |
-  |                               --|
-  |                               |
-  |                               --|
-|--|                                |
-|  |                               2|
-|  |                               2|
-|  |                                |
-|  |                               W|
-|  |                     5601      A|
-|  |                               Y|
-|  |                     DSWB       |
-|--|                                |
-  |RESET_SW                         |
-  |  PAP3_3.1D                    --|
-  |                               |
-  |  PAP3_2.1C                    --|
-  |                      5902       |
-  |  PAP3-1.1B                      |
-  |            PAL       1600  DSWA |
-  |  6809                           |
-  |                       18.432MHz |
-  |---------------------------------|
-
-Notes:
-      Namco Customs:
-                    0773 - Clock Divider/Sync Generator
-                    1500 - Sound Generator
-                    5902 - ? (protection?)
-                    5601 - ? (protection?)
-                    1600 - ?
-
-      6809 clocks: 1.536MHz (both)
-      VSync: 60.606060Hz
-      22 Way Connector pinout same as Galaga, Pacland, Baraduke, Dragon Buster etc.
-      8148 - SRAM 1k x4
-      PAP1-3.3M - PROM type 82S129
-      All ROMs - EPROM type 2764
-
-
-Bottom Board
-
-PCB Number: 22109612 (22109632)
-  |---------------------------------|
-  |                           8148  |
-  |                                 |
-  |                           8148  |
-  |                                 |
-  |                  PAP2-4.3L      |
-  |                                 |
-  |           2016                  |
-  |                                 |
-  |                                 |
-|--|          2016    1200          |
-|  |                                |
-|  |                                |
-|  |          2016                  |
-|  |                                |
-|  |                                |
-|  |                                |
-|  |          0433    PAP2_5.3F     |
-|--|                                |
-  |                   3E            |
-  |           2016                  |
-  |                       PAP2-5.4E |
-  |                                 |
-  |           0044    1100     PAL  |
-  |                                 |
-  |                       PAP2-6.4C |
-  |           0773    PAP2_6.3C     |
-  |                                 |
-  |---------------------------------|
-
-Notes:
-      Namco Customs:
-                    1200 - Motion Object Position
-                    0433 - Motion Object Controller
-                    0044 - Video Ram Addresser
-                    0773 - Clock Divider/Sync Generator
-                    1100 - Datashift Playfield Register
-
-     8148 - SRAM 1k x4
-     2016 - SRAM 2x x8
-
-     PAP2-4.3L   \  PROMs type 82S129
-     PAP2-5.4E   /
-     PAP2-6.4C   -  PROM  type 82S123
-
-     PAP2_5.3F   -  EPROM type 2764
-     PAP2_6.3C   -  EPROM type 2732
-     3E          -  Empty socket
-
-
-----------------------------------------------------------------------------
-
-
-Easter eggs:
------------
-Abbreviations:
-U, D, L, R: player 1 joystick directions
-B1, B2: player 1 buttons
-S1, S2: start buttons
-S: service switch (the one that adds a credit, not the one to enter service mode)
-
-- Super Pac-Man
-  - enter service mode
-  - keep B1 pressed and enter the following sequence:
-    R D D L L L L U
-  (c) (p) 1982 NAMCO LTD. will be added at the bottom of the screen.
-
-- Pac & Pal
-  - enter service mode
-  - enter the following sequence:
-    L 9xR 5xD 6xU
-  (c) (p) 1982 NAMCO LTD. will appear on the screen.
-
-- Phozon
-  - enter service mode
-  - enter the following sequence:
-    U U U U R D L L
-  (c) (p) 1983 NAMCO LTD. will appear on the screen.
-
-- Mappy
-  - enter service mode
-  - keep L pressed to make the screen scroll left until the grid covers the whole screen
-  - press S 3 times
-  - keep B1 pressed and enter the following sequence:
-    4xL 6xS1 3xL S2
-  (c) 1983 NAMCO will appear on the screen.
-
-- Mappy
-  - play the game and reach the third bonus round (the one after round 10)
-  - press B1 3 times, S1 3 times, S2 3 times
-  - after the score of the bonus round is shown, this text will be added at
-    the bottom of the screen:
-    (c) 1983 NAMCO
-    ALL RIGHTS RESERVED
-
-- Tower of Druaga
-  - enter service mode
-  - select sound 19
-  - press S to display the grid
-  - enter the following sequence:
-    4xU D 2xR 6xL S2
-  (c) NAMCO LTD. 1984 will appear on the screen.
-
-- Dig Dug II (New Ver. only, Old Ver. doesn't have it)
-  - enter service mode
-  - select sound 1B
-  - press S to display the grid
-  - enter the following sequence:
-    D D R L L D D L L L U U
-  - press S again
-  Some music will play and
-  DIGDUGII
-  (c) 1985
-  NAMCO LTD.
-  will be slowly drawn on the screen.
-
-- Grobda
-  - enter service mode
-  - set coin A to 1 Coin / 1 Credit
-  - set coin B to 1 Coin / 4 Credits
-  - set Freeze to On
-  - (the above means DSW A = 11101001)
-  - set Lives to 1
-  - set Difficulty to Rank C
-  - set Demo Sounds to Off
-  - set Level Select to Off
-  - set Bonus Life to 10k
-  - (the above means DSW B = 10011100)
-  - press S to display the grid
-  - press (all together) R + B1 + S2
-  (c) NAMCO LTD. 1984 will appear on the screen.
-  To exit, press S1 or S coin
-
-- Motos
-  - enter service mode
-  - set coinage to 3 Coins / 1 Credit
-  - set Lives to 3
-  - set Difficulty to Rank A
-  - set Bonus Life to 10k 30k 50k
-  - set Demo Sounds to Off
-  - (the above means DSW A = 11100001)
-  - press S to display the grid
-  - press (all together) R + B1 + S2
-  (c) NAMCO LTD. 1985 will appear on the screen.
-  To exit, press S1 or S
-
-
-Notes:
------
-- Phozon: completing level 34 (the second round of world 9) causes the game to
-  crash. This seems to be the correct behaviour: there is no data for levels
-  after that one, and using the level select dip switch to jump to level 35
-  (="22") causes the same crash. I think being able to complete level 34 is a
-  bug, it should be impossible because there shouldn't be enough molecules so
-  you would play it forever.
-
-- Phozon: if you enter service mode and press service coin something
-  like the following is written at the bottom of the screen:
-  99,99999,9999,9999,9999
-  99,99999,9999,9999,999999
-  it seems to be a counter decremented while the game is running.
-
-- Mappy: similarly, if you enter service mode and press press
-  P1 button + service coin the following is shown:
-  99.99.999.9999.9999.9999
-  99.99.999.9999.9999.0000
-
-- Tower of Druaga: keep button 1 pressed while pressing the start button to
-  continue the previous game; you can choose which level to start from.
-
-- Grobda: when the Level Select dip switch is On, after inserting a coin press
-  button + start to be asked the level to start from.
-
-- The only difference between "grobda2" and "grobda3" is a tiny patch to some
-  code related to player shoots handling. Bugfix, I guess.
-
-- Dig Dug II: when the "freeze" dip switch is on, at the beginning of the game
-  select starting level with joystick up/down, then press button 2. During the
-  game, press start to pause/resume.
-
-
-TODO:
-----
-
-- Phozon: there appear to be two palette banks (sprites are the same, but
-  characters change from a blue background to brown background). It is not
-  known if and when the alternate palette should be used. The palette select
-  bit might be at address 500E/500F; if that's the case, it is set to 0 on
-  startup and I don't think it's ever set to 1 - which would mean the second
-  bank is not used and colors are right as they are.
-
-- Phozon: one unknown PROM, I don't know what it could be.
-
-***************************************************************************/
+/*
+ * Several Namco games from 1982-1985
+ *
+ * driver by Nicola Salmoria
+ * based on previous work by Aaron Giles, Manuel Abadia
+ *
+ * The games supported by this driver all run on similar hardware.
+ * They can be divided in three "families":
+ * 1) Super Pacman, the first version of the board. Pac & Pal and Grobda run on
+ *    seemingly identical hardware.
+ *    The hardware consists of two 6809, and several Namco custom ICs that provide
+ *    a static tilemap and 2bpp sprites.
+ *    Grobda is the only Namco game of this era that has speech (just a short
+ *    sample). At this time, it is still unknown whether the DAC used to play
+ *    the speech is part of the standard Namco sound hardware, or a quick addition
+ *    to the base board.
+ * 2) Phozon. This game runs on an unique board: the large number of sprites on
+ *    screen at the same time required a 3rd 6809 to help with the calculations.
+ *    The sprite hardware is also different from Super Pacman, featuring 8x8 sprites.
+ *    Despite the hardware differences, the memory map is almost identical to
+ *    Super Pacman, and that's why it's included in this driver.
+ *    There is no information about the custom ICs used by this board. The video
+ *    section is probably more similar to Gaplus than to Supr Pacman: the sprite
+ *    generator might be a 21XX (though Gaplus doesn't use 8x8 sprites), and the
+ *    00XX and 04XX address generators are probably replaced by the single CUS20
+ *    (which also handles the flip screen flag).
+ * 3) Mappy runs on a revised design of the Super Pacman board, where the 00XX
+ *    custom is replaced by a 17XX, which provides a scrolling tilemap. The larger
+ *    tilemap requires more RAM, so the memory map is slightly different. Also,
+ *    sprites are 4bpp instead of 2bpp, so the final stage of video generation is
+ *    a little different as well, though the custom ICs are still the same.
+ *    Dig Dig II and Motos are almost the same, apart from larger ROMs.
+ *    Tower of Druaga also has 4x the amount of sprite color combinations so it's
+ *    the most different of the four.
+ *
+ * Custom ICs (Super Pacman and Mappy):
+ * CPU board:
+ * 07XX     clock divider
+ * 15XX     sound control
+ * 16XX     I/O control
+ * 5xXX(x2) I/O
+ * 99XX     sound volume (only Mappy, Super Pacman uses a standard LS273)
+ *
+ * Video board:
+ * 00XX     tilemap address generator with scrolling capability (only Super Pacman)
+ * 04XX     sprite address generator
+ * 07XX     clock divider
+ * 11XX     gfx data shifter and mixer (16-bit in, 4-bit out) [1]
+ * 12XX     sprite generator
+ * 17XX     tilemap address generator with scrolling capability (only Mappy)
+ *
+ * [1] Used differently: in Super Pacman it merges the 2bpp tilemap with the 2bpp
+ * sprites; in Mappy it handles the 4bpp sprites, while the tilemap is handled by
+ * standard LS components.
+ *
+ * The I/O interface chips vary from game to game (see machine/namcoio.c)
+ *
+ * Super Pac-Man memory map
+ * Pac & Pal is the same. Grobda appears to have a DAC hacked in.
+ * Note: Part of the address decoding is done by PALs (SPC-5 and SPC-6) so the
+ * tables are inferred by program behaviour.
+ *
+ * MAIN CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 00000xxxxxxxxxxx R/W xxxxxxxx RAM 2E    tilemap RAM
+ * 00001xxxxxxxxxxx R/W xxxxxxxx RAM 2H    work RAM
+ * 000011111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (sprite number & color)
+ * 00010xxxxxxxxxxx R/W xxxxxxxx RAM 2K    work RAM
+ * 000101111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (x, y)
+ * 00011xxxxxxxxxxx R/W xxxxxxxx RAM 2J    work RAM
+ * 000111111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (x msb, flip, size)
+ * 00100----------- R/W -------x FLIP      screen flip (reading this address sets the bit, done by pacnpal)
+ * 01000-xxxxxxxxxx R/W xxxxxxxx SOUND     RAM (shared with sound CPU)
+ * 01000-0000xxxxxx R/W xxxxxxxx           portion holding the sound registers
+ * 01001-----xxxxxx R/W ----xxxx FBIT      I/O chips [1]
+ * 01010-------000x r/W -------- INT ON 2  sound CPU irq enable (data is in A0)
+ * 01010-------001x r/W -------- INT ON    main CPU irq enable (data is in A0)
+ * 01010-------010x   W -------- n.c.
+ * 01010-------011x r/W -------- SOUND ON  sound enable (data is in A0)
+ * 01010-------100x r/W -------- 4 RESET   reset I/O chips (data is in A0)
+ * 01010-------101x r/W -------- SUB RESET reset sound CPU (data is in A0)
+ * 01010-------110x   W -------- n.c.
+ * 01010-------111x   W -------- n.c.
+ * 10000----------- R/W -------- WDR       Watch Dog Reset
+ * 101xxxxxxxxxxxxx R   xxxxxxxx ROM 1D    program ROM
+ * 110xxxxxxxxxxxxx R   xxxxxxxx ROM 1C    program ROM
+ * 111xxxxxxxxxxxxx R   xxxxxxxx ROM 1B    program ROM
+ *
+ * [1] only half of that space is actually used, because only 2 of the possible 4 I/O chips are present
+ *
+ * SOUND CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 000---xxxxxxxxxx R/W xxxxxxxx RAM 3K/3L work RAM (shared with main CPU)
+ * 000---0000xxxxxx R/W xxxxxxxx           portion holding the sound registers
+ * 001---------000x   W -------- INT ON 2  sound CPU irq enable (data is in A0)
+ * 001---------001x   W -------- INT ON    main CPU irq enable (data is in A0)
+ * 001---------010x   W -------- n.c.
+ * 001---------011x   W -------- SOUND ON  sound enable (data is in A0)
+ * 001---------100x   W -------- 4 RESET   reset 58XX I/O chips (data is in A0)
+ * 001---------101x   W -------- SUB RESET reset sound CPU (data is in A0)
+ * 001---------110x   W -------- n.c.
+ * 001---------111x   W -------- n.c.
+ * 110-xxxxxxxxxxxx R   xxxxxxxx ROM 1J    program ROM (optional, not used by any game)
+ * 111xxxxxxxxxxxxx R   xxxxxxxx ROM 1K    program ROM (space for a 2764, but some games use a 2732)
+ *
+ * Mappy memory map
+ * Tower of Druaga, Dig Dug 2, Motos are the same, with minor differences.
+ * The main difference with Super Pac-Man is the increased video RAM, needed to
+ * implement a scrolling tilemap.
+ *
+ * Note: Part of the address decoding is done by PALs (SPC-5 and SPC-6, the same
+ * as Super Pac-Man) so the tables are inferred by program behaviour.
+ *
+ * MAIN CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 00000xxxxxxxxxxx R/W xxxxxxxx RAM 2H    tilemap RAM (tile number)
+ * 00001xxxxxxxxxxx R/W xxxxxxxx RAM 2J    tilemap RAM (tile color)
+ * 00010xxxxxxxxxxx R/W xxxxxxxx RAM 2N    work RAM
+ * 000101111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (sprite number & color)
+ * 00011xxxxxxxxxxx R/W xxxxxxxx RAM 2L    work RAM
+ * 000111111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (x, y)
+ * 00100xxxxxxxxxxx R/W xxxxxxxx RAM 2M    work RAM
+ * 001001111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (x msb, flip, size)
+ * 00111xxxxxxxx---   W -------- POSIV     tilemap scroll (data is in A3-A10)
+ * 01000-xxxxxxxxxx R/W xxxxxxxx SOUND     RAM (shared with sound CPU)
+ * 01000-0000xxxxxx R/W xxxxxxxx           portion holding the sound registers
+ * 01001-----xxxxxx R/W ----xxxx FBIT      I/O chips [1]
+ * 01010-------000x   W -------- INT ON 2  sound CPU irq enable (data is in A0)
+ * 01010-------001x   W -------- INT ON    main CPU irq enable (data is in A0)
+ * 01010-------010x   W -------- FLIP      screen flip (data is in A0)
+ * 01010-------011x   W -------- SOUND ON  sound enable (to 99XX custom) (data is in A0)
+ * 01010-------100x   W -------- 4 RESET   reset I/O chips (data is in A0)
+ * 01010-------101x   W -------- SUB RESET reset sound CPU (data is in A0)
+ * 01010-------110x   W -------- n.c.
+ * 01010-------111x   W -------- n.c.
+ * 10000----------- R/W -------- WDR       Watch Dog Reset [3]
+ * 101xxxxxxxxxxxxx R   xxxxxxxx ROM 1D    program ROM [2]
+ * 110xxxxxxxxxxxxx R   xxxxxxxx ROM 1C    program ROM [2]
+ * 111xxxxxxxxxxxxx R   xxxxxxxx ROM 1B    program ROM [2]
+ *
+ * [1] only half of that space is actually used, because only 2 of the possible 4 I/O chips are present
+ * [2] Tower of Druaga, Dig Dug 2, Motos have 2 128k ROMs instead of 3 64k:
+ * 10xxxxxxxxxxxxxx R   xxxxxxxx ROM 1D    program ROM
+ * 11xxxxxxxxxxxxxx R   xxxxxxxx ROM 1B    program ROM
+ * [3] Overlaps the ROM region. Dig Dug 2 reads it.
+ *
+ * SOUND CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 000---xxxxxxxxxx R/W xxxxxxxx RAM 3K/3L work RAM (shared with main CPU)
+ * 000---0000xxxxxx R/W xxxxxxxx           portion holding the sound registers
+ * 001---------000x   W -------- INT ON 2  sound CPU irq enable (data is in A0)
+ * 001---------001x   W -------- INT ON    main CPU irq enable (data is in A0)
+ * 001---------010x   W -------- FLIP      screen flip (data is in A0)
+ * 001---------011x   W -------- SOUND ON  sound enable (to 99XX custom) (data is in A0)
+ * 001---------100x   W -------- 4 RESET   reset 58XX I/O chips (data is in A0)
+ * 001---------101x   W -------- SUB RESET reset sound CPU (data is in A0)
+ * 001---------110x   W -------- n.c.
+ * 001---------111x   W -------- n.c.
+ * 110-xxxxxxxxxxxx R   xxxxxxxx ROM 1J    program ROM (optional, not used by any game)
+ * 111xxxxxxxxxxxxx R   xxxxxxxx ROM 1K    program ROM
+ *
+ * Grobda
+ * Namco, 1984
+ *
+ * PCB Layout
+ *
+ * Top Board
+ *
+ * PCB Number: 22109611 (22109631)
+ *   |---------------------------------|
+ *   |  0773         1502              |
+ *   |  PAL          GR1-3.3M          |
+ *   |               8148       VOL    |
+ *   |  6809         8148              |
+ *   |                                 |
+ *   |  GR1-4.1K                       |
+ *   |                               --|
+ *   |                               |
+ *   |                               --|
+ * |--|                                |
+ * |  |                               2|
+ * |  |                               2|
+ * |  |                                |
+ * |  |                               W|
+ * |  |                     5806      A|
+ * |  |                               Y|
+ * |  |                     DSWB       |
+ * |--|                                |
+ *   |RESET_SW                         |
+ *   |  GR2-3.1D                     --|
+ *   |                               |
+ *   |  GR2-2.1C                     --|
+ *   |                      5604       |
+ *   |  GR2-1.1B                       |
+ *   |            PAL       1603  DSWA |
+ *   |  6809                           |
+ *   |                       18.432MHz |
+ *   |---------------------------------|
+ *
+ * Notes:
+ *       Namco Customs:
+ *                     0773 - Clock Divider/Sync Generator
+ *                     1502 - Sound Generator
+ *                     5806 - I/O interface
+ *                     5604 - I/O interface
+ *                     1603 - I/O control
+ *
+ *       6809 clocks: 1.536MHz (both)
+ *       VSync: 60.606060Hz
+ *       22 Way Connector pinout same as Galaga, Pacland, Baraduke, Dragon Buster etc.
+ *       8148 - SRAM 1k x4
+ *       GR1-3.3M - PROM type 82S129
+ *       All ROMs - EPROM type 2764
+ *
+ * Bottom Board
+ *
+ * PCB Number: 22109612 (22109632)
+ *   |---------------------------------|
+ *   |                           8148  |
+ *   |                                 |
+ *   |                           8148  |
+ *   |                                 |
+ *   |                   GR1-4.3L      |
+ *   |                                 |
+ *   |           2016                  |
+ *   |                                 |
+ *   |                                 |
+ * |--|          2016    1204          |
+ * |  |                                |
+ * |  |                                |
+ * |  |          2016                  |
+ * |  |                                |
+ * |  |                                |
+ * |  |                                |
+ * |  |          0433    GR1-5.3F      |
+ * |--|                                |
+ *   |                                 |
+ *   |           2016    GR1-6.3E      |
+ *   |                        GR1-5.4E |
+ *   |                                 |
+ *   |           0042    1108     PAL  |
+ *   |                                 |
+ *   |                        GR1-6.4C |
+ *   |           0763    GR1-7.3C      |
+ *   |                                 |
+ *   |---------------------------------|
+ *
+ * Notes:
+ *       Namco Customs:
+ *                     1204 - Motion Object Position
+ *                     0433 - Motion Object Controller
+ *                     0042 - Video Ram Addresser
+ *                     0763 - Clock Divider/Sync Generator
+ *                     1108 - Datashift Playfield Register
+ *
+ *      8148 - SRAM 1k x4
+ *      2016 - SRAM 2x x8
+ *
+ *      GR1-4.3L   \  PROMs type 82S129
+ *      GR1-5.4E   /
+ *      GR1-6.4C   -  PROM  type 82S123
+ *
+ *      GR1-5.3F   \
+ *      GR1-6.3E   /  EPROM type 2764
+ *
+ *      GR1-7.3C   -  EPROM type 2732
+ *
+ * Pacman & Chomp Chomp
+ * Namco, 1983
+ *
+ * This game runs on the same PCB as Grobda. Some custom chips have
+ * different numbers but probably have the same purpose.
+ *
+ * PCB Layout
+ *
+ * Top Board
+ *
+ * PCB Number: 22109611 (22109631)
+ *   |---------------------------------|
+ *   |  0773         1500              |
+ *   |  PAL          PAP1-3.3M         |
+ *   |               8148       VOL    |
+ *   |  6809         8148              |
+ *   |                                 |
+ *   |  PAP1_4.1K                      |
+ *   |                               --|
+ *   |                               |
+ *   |                               --|
+ * |--|                                |
+ * |  |                               2|
+ * |  |                               2|
+ * |  |                                |
+ * |  |                               W|
+ * |  |                     5601      A|
+ * |  |                               Y|
+ * |  |                     DSWB       |
+ * |--|                                |
+ *   |RESET_SW                         |
+ *   |  PAP3_3.1D                    --|
+ *   |                               |
+ *   |  PAP3_2.1C                    --|
+ *   |                      5902       |
+ *   |  PAP3-1.1B                      |
+ *   |            PAL       1600  DSWA |
+ *   |  6809                           |
+ *   |                       18.432MHz |
+ *   |---------------------------------|
+ *
+ * Notes:
+ *       Namco Customs:
+ *                     0773 - Clock Divider/Sync Generator
+ *                     1500 - Sound Generator
+ *                     5902 - ? (protection?)
+ *                     5601 - ? (protection?)
+ *                     1600 - ?
+ *
+ *       6809 clocks: 1.536MHz (both)
+ *       VSync: 60.606060Hz
+ *       22 Way Connector pinout same as Galaga, Pacland, Baraduke, Dragon Buster etc.
+ *       8148 - SRAM 1k x4
+ *       PAP1-3.3M - PROM type 82S129
+ *       All ROMs - EPROM type 2764
+ *
+ * Bottom Board
+ *
+ * PCB Number: 22109612 (22109632)
+ *   |---------------------------------|
+ *   |                           8148  |
+ *   |                                 |
+ *   |                           8148  |
+ *   |                                 |
+ *   |                  PAP2-4.3L      |
+ *   |                                 |
+ *   |           2016                  |
+ *   |                                 |
+ *   |                                 |
+ * |--|          2016    1200          |
+ * |  |                                |
+ * |  |                                |
+ * |  |          2016                  |
+ * |  |                                |
+ * |  |                                |
+ * |  |                                |
+ * |  |          0433    PAP2_5.3F     |
+ * |--|                                |
+ *   |                   3E            |
+ *   |           2016                  |
+ *   |                       PAP2-5.4E |
+ *   |                                 |
+ *   |           0044    1100     PAL  |
+ *   |                                 |
+ *   |                       PAP2-6.4C |
+ *   |           0773    PAP2_6.3C     |
+ *   |                                 |
+ *   |---------------------------------|
+ *
+ * Notes:
+ *       Namco Customs:
+ *                     1200 - Motion Object Position
+ *                     0433 - Motion Object Controller
+ *                     0044 - Video Ram Addresser
+ *                     0773 - Clock Divider/Sync Generator
+ *                     1100 - Datashift Playfield Register
+ *
+ *      8148 - SRAM 1k x4
+ *      2016 - SRAM 2x x8
+ *
+ *      PAP2-4.3L   \  PROMs type 82S129
+ *      PAP2-5.4E   /
+ *      PAP2-6.4C   -  PROM  type 82S123
+ *
+ *      PAP2_5.3F   -  EPROM type 2764
+ *      PAP2_6.3C   -  EPROM type 2732
+ *      3E          -  Empty socket
+ *
+ * Easter eggs:
+ * Abbreviations:
+ * U, D, L, R: player 1 joystick directions
+ * B1, B2: player 1 buttons
+ * S1, S2: start buttons
+ * S: service switch (the one that adds a credit, not the one to enter service mode)
+ *
+ * - Super Pac-Man
+ *   - enter service mode
+ *   - keep B1 pressed and enter the following sequence:
+ *     R D D L L L L U
+ *   (c) (p) 1982 NAMCO LTD. will be added at the bottom of the screen.
+ *
+ * - Pac & Pal
+ *   - enter service mode
+ *   - enter the following sequence:
+ *     L 9xR 5xD 6xU
+ *   (c) (p) 1982 NAMCO LTD. will appear on the screen.
+ *
+ * - Phozon
+ *   - enter service mode
+ *   - enter the following sequence:
+ *     U U U U R D L L
+ *   (c) (p) 1983 NAMCO LTD. will appear on the screen.
+ *
+ * - Mappy
+ *   - enter service mode
+ *   - keep L pressed to make the screen scroll left until the grid covers the whole screen
+ *   - press S 3 times
+ *   - keep B1 pressed and enter the following sequence:
+ *     4xL 6xS1 3xL S2
+ *   (c) 1983 NAMCO will appear on the screen.
+ *
+ * - Mappy
+ *   - play the game and reach the third bonus round (the one after round 10)
+ *   - press B1 3 times, S1 3 times, S2 3 times
+ *   - after the score of the bonus round is shown, this text will be added at
+ *     the bottom of the screen:
+ *     (c) 1983 NAMCO
+ *     ALL RIGHTS RESERVED
+ *
+ * - Tower of Druaga
+ *   - enter service mode
+ *   - select sound 19
+ *   - press S to display the grid
+ *   - enter the following sequence:
+ *     4xU D 2xR 6xL S2
+ *   (c) NAMCO LTD. 1984 will appear on the screen.
+ *
+ * - Dig Dug II (New Ver. only, Old Ver. doesn't have it)
+ *   - enter service mode
+ *   - select sound 1B
+ *   - press S to display the grid
+ *   - enter the following sequence:
+ *     D D R L L D D L L L U U
+ *   - press S again
+ *   Some music will play and
+ *   DIGDUGII
+ *   (c) 1985
+ *   NAMCO LTD.
+ *   will be slowly drawn on the screen.
+ *
+ * - Grobda
+ *   - enter service mode
+ *   - set coin A to 1 Coin / 1 Credit
+ *   - set coin B to 1 Coin / 4 Credits
+ *   - set Freeze to On
+ *   - (the above means DSW A = 11101001)
+ *   - set Lives to 1
+ *   - set Difficulty to Rank C
+ *   - set Demo Sounds to Off
+ *   - set Level Select to Off
+ *   - set Bonus Life to 10k
+ *   - (the above means DSW B = 10011100)
+ *   - press S to display the grid
+ *   - press (all together) R + B1 + S2
+ *   (c) NAMCO LTD. 1984 will appear on the screen.
+ *   To exit, press S1 or S coin
+ *
+ * - Motos
+ *   - enter service mode
+ *   - set coinage to 3 Coins / 1 Credit
+ *   - set Lives to 3
+ *   - set Difficulty to Rank A
+ *   - set Bonus Life to 10k 30k 50k
+ *   - set Demo Sounds to Off
+ *   - (the above means DSW A = 11100001)
+ *   - press S to display the grid
+ *   - press (all together) R + B1 + S2
+ *   (c) NAMCO LTD. 1985 will appear on the screen.
+ *   To exit, press S1 or S
+ *
+ * Notes:
+ * - Phozon: completing level 34 (the second round of world 9) causes the game to
+ *   crash. This seems to be the correct behaviour: there is no data for levels
+ *   after that one, and using the level select dip switch to jump to level 35
+ *   (="22") causes the same crash. I think being able to complete level 34 is a
+ *   bug, it should be impossible because there shouldn't be enough molecules so
+ *   you would play it forever.
+ *
+ * - Phozon: if you enter service mode and press service coin something
+ *   like the following is written at the bottom of the screen:
+ *   99,99999,9999,9999,9999
+ *   99,99999,9999,9999,999999
+ *   it seems to be a counter decremented while the game is running.
+ *
+ * - Mappy: similarly, if you enter service mode and press press
+ *   P1 button + service coin the following is shown:
+ *   99.99.999.9999.9999.9999
+ *   99.99.999.9999.9999.0000
+ *
+ * - Tower of Druaga: keep button 1 pressed while pressing the start button to
+ *   continue the previous game; you can choose which level to start from.
+ *
+ * - Grobda: when the Level Select dip switch is On, after inserting a coin press
+ *   button + start to be asked the level to start from.
+ *
+ * - The only difference between "grobda2" and "grobda3" is a tiny patch to some
+ *   code related to player shoots handling. Bugfix, I guess.
+ *
+ * - Dig Dug II: when the "freeze" dip switch is on, at the beginning of the game
+ *   select starting level with joystick up/down, then press button 2. During the
+ *   game, press start to pause/resume.
+ *
+ * TODO:
+ *
+ * - Phozon: there appear to be two palette banks (sprites are the same, but
+ *   characters change from a blue background to brown background). It is not
+ *   known if and when the alternate palette should be used. The palette select
+ *   bit might be at address 500E/500F; if that's the case, it is set to 0 on
+ *   startup and I don't think it's ever set to 1 - which would mean the second
+ *   bank is not used and colors are right as they are.
+ *
+ * - Phozon: one unknown PROM, I don't know what it could be.
+ */
 
 #include "driver.h"
 #include "machine/namcoio.h"
@@ -577,24 +548,18 @@ WRITE8_HANDLER( superpac_flipscreen_w );
 
 
 
-/***************************************************************************
-
-  Custom I/O initialization
-
-***************************************************************************/
-
 static int mux;
-static READ8_HANDLER( in0_l )	{ return readinputportbytag("IN0"); }		// P1 joystick
-static READ8_HANDLER( in0_h )	{ return readinputportbytag("IN0") >> 4; }	// P2 joystick
-static READ8_HANDLER( in1_l )	{ return readinputportbytag("IN1"); }		// fire and start buttons
-static READ8_HANDLER( in1_h )	{ return readinputportbytag("IN1") >> 4; }	// coins
-static READ8_HANDLER( in2 )		{ return readinputportbytag("DSW0"); }		// test, cocktail, optional buttons
-static READ8_HANDLER( dipA_l )	{ return readinputportbytag("DSW1"); }		// dips A
-static READ8_HANDLER( dipA_h )	{ return readinputportbytag("DSW1") >> 4; }	// dips A
-static READ8_HANDLER( dipB_mux )	{ return readinputportbytag("DSW2") >> (4*mux); }	// dips B
-static READ8_HANDLER( dipB_muxi )	// dips B
+static READ8_HANDLER( in0_l )	{ return readinputportbytag("IN0"); }		/* P1 joystick */
+static READ8_HANDLER( in0_h )	{ return readinputportbytag("IN0") >> 4; }	/* P2 joystick */
+static READ8_HANDLER( in1_l )	{ return readinputportbytag("IN1"); }		/* fire and start buttons */
+static READ8_HANDLER( in1_h )	{ return readinputportbytag("IN1") >> 4; }	/* coins */
+static READ8_HANDLER( in2 )		{ return readinputportbytag("DSW0"); }		/* test, cocktail, optional buttons */
+static READ8_HANDLER( dipA_l )	{ return readinputportbytag("DSW1"); }		/* dips A */
+static READ8_HANDLER( dipA_h )	{ return readinputportbytag("DSW1") >> 4; }	/* dips A */
+static READ8_HANDLER( dipB_mux )	{ return readinputportbytag("DSW2") >> (4*mux); }	/* dips B */
+static READ8_HANDLER( dipB_muxi )	/* dips B */
 {
-	// bits are interleaved in Phozon
+	/* bits are interleaved in Phozon */
 	return BITSWAP8(readinputport(4),6,4,2,0,7,5,3,1) >> (4*mux);
 }
 static WRITE8_HANDLER( out_mux )	{ mux = data & 1; }
@@ -664,8 +629,6 @@ static DRIVER_INIT( 58_56 )
 	namcoio_init(0, NAMCOIO_58XX, &intf0);
 	namcoio_init(1, NAMCOIO_56XX, &intf1);
 }
-
-/***************************************************************************/
 
 
 static WRITE8_HANDLER( mappy_snd_sharedram_w )
@@ -836,8 +799,8 @@ static MACHINE_RESET( mappy )
 
 static INTERRUPT_GEN( mappy_interrupt_1 )
 {
-	irq0_line_assert();	// this also checks if irq is enabled - IMPORTANT!
-						// so don't replace with cpunum_set_input_line(0, 0, ASSERT_LINE);
+	irq0_line_assert();	/* this also checks if irq is enabled - IMPORTANT! */
+						/* so don't replace with cpunum_set_input_line(0, 0, ASSERT_LINE); */
 
 	namcoio_set_irq_line(0,PULSE_LINE);
 	namcoio_set_irq_line(1,PULSE_LINE);
@@ -1091,7 +1054,7 @@ NAMCO_56IN1
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE )	// service mode again
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE )	/* service mode again */
 
 	PORT_START_TAG("DSW1")	/* 56XX #1 pins 22-29 */
 	PORT_SERVICE( 0x01, IP_ACTIVE_LOW )
@@ -1160,11 +1123,11 @@ NAMCO_56DSW0
 	PORT_DIPSETTING(    0x04, "Rank 5" )
 	PORT_DIPSETTING(    0x02, "Rank 6" )
 	PORT_DIPSETTING(    0x00, "Rank 7" )
-	// when level select is on, press P1 start during the game and move joystick to select level to jump to
+	/* when level select is on, press P1 start during the game and move joystick to select level to jump to */
 	PORT_DIPNAME( 0x10, 0x10, "Level Select (Cheat)" )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	// when stop mode is on, press P1 start to pause the game
+	/* when stop mode is on, press P1 start to pause the game */
 	PORT_DIPNAME( 0x20, 0x20, "Stop Mode (Cheat)" )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1186,13 +1149,13 @@ NAMCO_56DSW0
 	PORT_DIPSETTING(    0x04, "30k" )						PORT_CONDITION("DSW2",0x02,PORTCOND_NOTEQUALS,0x00)
 	PORT_DIPSETTING(    0x18, "30k 60k" )					PORT_CONDITION("DSW2",0x02,PORTCOND_NOTEQUALS,0x00)
 	PORT_DIPSETTING(    0x1c, "30k 100k" )					PORT_CONDITION("DSW2",0x02,PORTCOND_NOTEQUALS,0x00)
-//  PORT_DIPSETTING(    0x14, "30k 100k" )  // repeated     PORT_CONDITION("DSW2",0x02,PORTCOND_NOTEQUALS,0x00)
+/* PORT_DIPSETTING(    0x14, "30k 100k" )  // repeated     PORT_CONDITION("DSW2",0x02,PORTCOND_NOTEQUALS,0x00) */
 	PORT_DIPSETTING(    0x0c, "30k 120k and every 120k" )	PORT_CONDITION("DSW2",0x02,PORTCOND_NOTEQUALS,0x00)
 	PORT_DIPSETTING(    0x0c, "20k 80k" )					PORT_CONDITION("DSW2",0x02,PORTCOND_EQUALS,0x00)
 	PORT_DIPSETTING(    0x08, "30k" )						PORT_CONDITION("DSW2",0x02,PORTCOND_EQUALS,0x00)
 	PORT_DIPSETTING(    0x10, "30k 100k and every 100k" )	PORT_CONDITION("DSW2",0x02,PORTCOND_EQUALS,0x00)
 	PORT_DIPSETTING(    0x1c, "30k 100k" )					PORT_CONDITION("DSW2",0x02,PORTCOND_EQUALS,0x00)
-//  PORT_DIPSETTING(    0x14, "30k 100k" )  // repeated     PORT_CONDITION("DSW2",0x02,PORTCOND_EQUALS,0x00)
+/* PORT_DIPSETTING(    0x14, "30k 100k" )  // repeated     PORT_CONDITION("DSW2",0x02,PORTCOND_EQUALS,0x00) */
 	PORT_DIPSETTING(    0x18, "40k 80k" )					PORT_CONDITION("DSW2",0x02,PORTCOND_EQUALS,0x00)
 	PORT_DIPSETTING(    0x04, "100k" )						PORT_CONDITION("DSW2",0x02,PORTCOND_EQUALS,0x00)
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
@@ -1292,7 +1255,7 @@ NAMCO_56IN1
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE )	// service mode again
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE )	/* service mode again */
 
 	PORT_START_TAG("DSW1")	/* 56XX #1 pins 22-29 */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Lives ) )
@@ -1353,7 +1316,7 @@ NAMCO_56IN1
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE )	// service mode again
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE )	/* service mode again */
 
 	PORT_START_TAG("DSW1")	/* 56XX #1 pins 22-29 */
 	PORT_SERVICE( 0x01, IP_ACTIVE_LOW )
@@ -1415,7 +1378,7 @@ NAMCO_56IN1
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE )	// service mode again
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE )	/* service mode again */
 
 	PORT_START_TAG("DSW1")	/* 56XX #1 pins 22-29 */
 	PORT_SERVICE( 0x01, IP_ACTIVE_LOW )
@@ -1561,7 +1524,7 @@ static MACHINE_DRIVER_START( superpac )
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6809, 18432000/12)	/* 1.536 MHz */
 	MDRV_CPU_PROGRAM_MAP(superpac_cpu1_map,0)
-	MDRV_CPU_VBLANK_INT(mappy_interrupt_1,1)	// also update the custom I/O chips
+	MDRV_CPU_VBLANK_INT(mappy_interrupt_1,1)	/* also update the custom I/O chips */
 
 	MDRV_CPU_ADD(M6809, 18432000/12)	/* 1.536 MHz */
 	MDRV_CPU_PROGRAM_MAP(superpac_cpu2_map,0)
@@ -1609,7 +1572,7 @@ static MACHINE_DRIVER_START( phozon )
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6809,	1536000)	/* MAIN CPU */
 	MDRV_CPU_PROGRAM_MAP(phozon_cpu1_map,0)
-	MDRV_CPU_VBLANK_INT(mappy_interrupt_1,1)	// also update the custom I/O chips
+	MDRV_CPU_VBLANK_INT(mappy_interrupt_1,1)	/* also update the custom I/O chips */
 
 	MDRV_CPU_ADD(M6809,	1536000)	/* SOUND CPU */
 	MDRV_CPU_PROGRAM_MAP(phozon_cpu2_map,0)
@@ -1651,7 +1614,7 @@ static MACHINE_DRIVER_START( mappy )
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6809, 18432000/12)	/* 1.536 MHz */
 	MDRV_CPU_PROGRAM_MAP(mappy_cpu1_map,0)
-	MDRV_CPU_VBLANK_INT(mappy_interrupt_1,1)	// also update the custom I/O chips
+	MDRV_CPU_VBLANK_INT(mappy_interrupt_1,1)	/* also update the custom I/O chips */
 
 	MDRV_CPU_ADD(M6809, 18432000/12)	/* 1.536 MHz */
 	MDRV_CPU_PROGRAM_MAP(mappy_cpu2_map,0)
@@ -2104,14 +2067,15 @@ static WRITE8_HANDLER( grobda_DAC_w )
 
 static DRIVER_INIT( grobda )
 {
-	/* I think the speech in Grobda is not a standard Namco sound feature, but rather a hack.
-       The hardware automatically cycles the bottom 6 address lines of sound RAM, so they
-       probably added a latch loaded when the bottom 4 lines are 0010 (which corresponds
-       to locations not used by the sound hardware).
-       The program writes the same value to 0x02, 0x12, 0x22 and 0x32.
-       However, removing the 15XX from the board causes sound to disappear completely, so
-       the DAC might be built-in after all.
-      */
+	/*
+	 * I think the speech in Grobda is not a standard Namco sound feature, but rather a hack.
+	 * The hardware automatically cycles the bottom 6 address lines of sound RAM, so they
+	 * probably added a latch loaded when the bottom 4 lines are 0010 (which corresponds
+	 * to locations not used by the sound hardware).
+	 * The program writes the same value to 0x02, 0x12, 0x22 and 0x32.
+	 * However, removing the 15XX from the board causes sound to disappear completely, so
+	 * the DAC might be built-in after all.
+	 */
 	memory_install_write8_handler(1, ADDRESS_SPACE_PROGRAM, 0x0002, 0x0002, 0, 0, grobda_DAC_w );
 
 	init_58_56();
@@ -2125,7 +2089,7 @@ static DRIVER_INIT( digdug2 )
 }
 
 
-/* 2x6809, static tilemap, 2bpp sprites (Super Pacman type)  */
+/* 2x6809, static tilemap, 2bpp sprites (Super Pacman type) */
 GAME( 1982, superpac, 0,        superpac, superpac, 56_56,    ROT90, "Namco", "Super Pac-Man", 0 )
 GAME( 1982, superpcm, superpac, superpac, superpac, 56_56,    ROT90, "[Namco] (Bally Midway license)", "Super Pac-Man (Midway)", 0 )
 GAME( 1983, pacnpal,  0,        superpac, pacnpal,  56out_PP, ROT90, "Namco", "Pac & Pal", 0 )

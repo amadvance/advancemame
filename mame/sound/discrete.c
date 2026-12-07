@@ -1,7 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins,Couriersud,Derrick Renaud,Frank Palazzolo
-/************************************************************************
- *
+/*
  *  MAME - Discrete sound system emulation library
  *
  *  Written by Keith Wilkins (mame@esplexo.co.uk)
@@ -11,11 +10,7 @@
  *  Coding started in November 2000
  *  KW - Added Sawtooth waveforms  Feb2003
  *
- ***********************************************************************
- *
  * SEE DISCRETE.H for documentation on usage
- *
- ***********************************************************************
  *
  * Each sound primative DSS_xxxx or DST_xxxx has its own implementation
  * file. All discrete sound primatives MUST implement the following
@@ -33,8 +28,7 @@
  * discrete_reset()         - Put sound system back to time 0
  * discrete_update()        - Update streams to current time
  * discrete_stream_update() - This does the real update to the sim
- *
- ************************************************************************/
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -45,21 +39,9 @@
 #include <math.h>
 
 
-/*************************************
- *
- *  Debugging
- *
- *************************************/
-
 #define DISCRETE_DEBUGLOG			(0)
 
 
-
-/*************************************
- *
- *  Global variables
- *
- *************************************/
 
 struct discrete_info
 {
@@ -104,12 +86,6 @@ static struct discrete_info *discrete_current_context;
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void init_nodes(struct discrete_info *info, struct discrete_sound_block *block_list);
 static void find_input_nodes(struct discrete_info *info, struct discrete_sound_block *block_list);
 static void setup_output_nodes(struct discrete_info *info);
@@ -117,12 +93,6 @@ static void setup_disc_logs(struct discrete_info *info);
 static void discrete_reset(void *chip);
 
 
-
-/*************************************
- *
- *  Debug logging
- *
- *************************************/
 
 void CLIB_DECL discrete_log(const char *text, ...)
 {
@@ -143,12 +113,6 @@ void CLIB_DECL discrete_log(const char *text, ...)
 
 
 
-/*************************************
- *
- *  Included simulation objects
- *
- *************************************/
-
 #include "disc_wav.c"		/* Wave sources   - SINE/SQUARE/NOISE/etc */
 #include "disc_mth.c"		/* Math Devices   - ADD/GAIN/etc */
 #include "disc_inp.c"		/* Input Devices  - INPUT/CONST/etc */
@@ -156,12 +120,6 @@ void CLIB_DECL discrete_log(const char *text, ...)
 #include "disc_dev.c"		/* Popular Devices - NE555/etc */
 
 
-
-/*************************************
- *
- *  Master module list
- *
- *************************************/
 
 #include "mw_discrete.h"
 typedef struct node_description node_description;
@@ -268,12 +226,9 @@ static struct discrete_module module_list[] =
 
 
 
-/*************************************
- *
- *  Find a given node
- *
- *************************************/
-
+/**
+ * Find a given node
+ */
 struct node_description *discrete_find_node(void *chip, int node)
 {
 	struct discrete_info *info = chip ? chip : discrete_current_context;
@@ -282,12 +237,6 @@ struct node_description *discrete_find_node(void *chip, int node)
 }
 
 
-
-/*************************************
- *
- *  Master discrete system start
- *
- *************************************/
 
 static void *discrete_start(int sndindex, int clock, const void *config)
 {
@@ -361,12 +310,6 @@ static void *discrete_start(int sndindex, int clock, const void *config)
 
 
 
-/*************************************
- *
- *  Master discrete system stop
- *
- *************************************/
-
 static void discrete_stop(void *chip)
 {
 	struct discrete_info *info = chip;
@@ -393,12 +336,6 @@ static void discrete_stop(void *chip)
 
 
 
-/*************************************
- *
- *  Master reset of all nodes
- *
- *************************************/
-
 static void discrete_reset(void *chip)
 {
 	struct discrete_info *info = chip;
@@ -424,12 +361,6 @@ static void discrete_reset(void *chip)
 }
 
 
-
-/*************************************
- *
- *  Stream update functions
- *
- *************************************/
 
 static void discrete_stream_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
 {
@@ -506,12 +437,6 @@ static void discrete_stream_update(void *param, stream_sample_t **inputs, stream
 }
 
 
-
-/*************************************
- *
- *  First pass init of nodes
- *
- *************************************/
 
 static void init_nodes(struct discrete_info *info, struct discrete_sound_block *block_list)
 {
@@ -618,12 +543,9 @@ static void init_nodes(struct discrete_info *info, struct discrete_sound_block *
 
 
 
-/*************************************
- *
- *  Find and attach all input nodes
- *
- *************************************/
-
+/**
+ * Find and attach all input nodes
+ */
 static void find_input_nodes(struct discrete_info *info, struct discrete_sound_block *block_list)
 {
 	int nodenum, inputnum;
@@ -646,8 +568,8 @@ static void find_input_nodes(struct discrete_info *info, struct discrete_sound_b
 				if (!node_ref)
 					fatalerror("discrete_start - Node NODE_%02d referenced a non existent node NODE_%02d", node->node - NODE_START, inputnode - NODE_START);
 
-				node->input[inputnum] = &(node_ref->output);	// Link referenced node out to input
-				node->input_is_node |= 1 << inputnum;			// Bit flag if input is node
+				node->input[inputnum] = &(node_ref->output);	/* Link referenced node out to input */
+				node->input_is_node |= 1 << inputnum;			/* Bit flag if input is node */
 			}
 		}
 	}
@@ -655,12 +577,9 @@ static void find_input_nodes(struct discrete_info *info, struct discrete_sound_b
 
 
 
-/*************************************
- *
- *  Set up the output nodes
- *
- *************************************/
-
+/**
+ * Set up the output nodes
+ */
 static void setup_output_nodes(struct discrete_info *info)
 {
 	/* initialize the stream(s) */
@@ -669,12 +588,9 @@ static void setup_output_nodes(struct discrete_info *info)
 
 
 
-/*************************************
- *
- *  Set up the logs
- *
- *************************************/
-
+/**
+ * Set up the logs
+ */
 static void setup_disc_logs(struct discrete_info *info)
 {
 	int log_num, node_num;
@@ -706,10 +622,6 @@ static void setup_disc_logs(struct discrete_info *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void discrete_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -723,15 +635,15 @@ void discrete_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = discrete_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = discrete_start;			break;
 		case SNDINFO_PTR_STOP:							info->stop = discrete_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = discrete_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Discrete";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Analog";						break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Tank 8 video emulation
-
-***************************************************************************/
+/*
+ * Atari Tank 8 video emulation
+ */
 
 #include "driver.h"
 #include "includes/tank8.h"
@@ -252,10 +250,6 @@ VIDEO_EOF( tank8 )
 				if (1)
 				{
 					index |= 0x20;
-				}
-				if (0)
-				{
-					index |= 0x40;
 				}
 				if (1)
 				{

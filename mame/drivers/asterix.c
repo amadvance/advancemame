@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/***************************************************************************
-
-Asterix
-
-TODO:
-the konami logo: in the original the outline is drawn, then there's a slight
-delay of 1 or 2 seconds, then it fills from the top to the bottom with the
-colour, including the word "Konami"
-
-***************************************************************************/
+/*
+ * Asterix
+ *
+ * TODO:
+ * the konami logo: in the original the outline is drawn, then there's a slight
+ * delay of 1 or 2 seconds, then it fills from the top to the bottom with the
+ * colour, including the word "Konami"
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -96,11 +94,14 @@ static WRITE16_HANDLER( control2_w )
 
 static INTERRUPT_GEN( asterix_interrupt )
 {
-	// global interrupt masking
+	/* global interrupt masking */
 	if (!K056832_is_IRQ_enabled(0)) return;
 
-	cpunum_set_input_line(0, 5, HOLD_LINE); /* ??? All irqs have the same vector, and the
-                                              mask used is 0 or 7 */
+	cpunum_set_input_line(0, 5, HOLD_LINE);
+	/*
+	 * ??? All irqs have the same vector, and the
+	 * mask used is 0 or 7
+	 */
 }
 
 static READ16_HANDLER( asterix_sound_r )
@@ -124,9 +125,11 @@ static WRITE16_HANDLER( sound_irq_w )
 	cpunum_set_input_line(1, 0, HOLD_LINE);
 }
 
-// Check the routine at 7f30 in the ead version.
-// You're not supposed to laugh.
-// This emulation is grossly overkill but hey, I'm having fun.
+/*
+ * Check the routine at 7f30 in the ead version.
+ * You're not supposed to laugh.
+ * This emulation is grossly overkill but hey, I'm having fun.
+ */
 
 static UINT16 prot[2];
 
@@ -173,25 +176,25 @@ static WRITE16_HANDLER( protection_w )
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
-	AM_RANGE(0x100000, 0x107fff) AM_READ(MRA16_RAM)			// Main RAM.
-	AM_RANGE(0x180000, 0x1807ff) AM_READ(K053245_word_r)		// Sprites
+	AM_RANGE(0x100000, 0x107fff) AM_READ(MRA16_RAM)			/* Main RAM. */
+	AM_RANGE(0x180000, 0x1807ff) AM_READ(K053245_word_r)		/* Sprites */
 	AM_RANGE(0x180800, 0x180fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x200000, 0x20000f) AM_READ(K053244_word_r)
 	AM_RANGE(0x280000, 0x280fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x300000, 0x30001f) AM_READ(K053244_lsb_r)
 	AM_RANGE(0x380000, 0x380001) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x380002, 0x380003) AM_READ(control1_r)
-	AM_RANGE(0x380200, 0x380203) AM_READ(asterix_sound_r)	// 053260
-	AM_RANGE(0x380600, 0x380601) AM_READ(MRA16_NOP)			// Watchdog
-	AM_RANGE(0x400000, 0x400fff) AM_READ(K056832_ram_half_word_r)	// Graphic planes
-	AM_RANGE(0x420000, 0x421fff) AM_READ(K056832_old_rom_word_r)	// Passthrough to tile roms
+	AM_RANGE(0x380200, 0x380203) AM_READ(asterix_sound_r)	/* 053260 */
+	AM_RANGE(0x380600, 0x380601) AM_READ(MRA16_NOP)			/* Watchdog */
+	AM_RANGE(0x400000, 0x400fff) AM_READ(K056832_ram_half_word_r)	/* Graphic planes */
+	AM_RANGE(0x420000, 0x421fff) AM_READ(K056832_old_rom_word_r)	/* Passthrough to tile roms */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x100000, 0x107fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x180000, 0x1807ff) AM_WRITE(K053245_word_w)
-	AM_RANGE(0x180800, 0x180fff) AM_WRITE(MWA16_RAM)	// extra RAM, or mirror for the above?
+	AM_RANGE(0x180800, 0x180fff) AM_WRITE(MWA16_RAM)	/* extra RAM, or mirror for the above? */
 	AM_RANGE(0x200000, 0x20000f) AM_WRITE(K053244_word_w)
 	AM_RANGE(0x280000, 0x280fff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x300000, 0x30001f) AM_WRITE(K053244_lsb_w)
@@ -200,7 +203,7 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x380300, 0x380301) AM_WRITE(sound_irq_w)
 	AM_RANGE(0x380400, 0x380401) AM_WRITE(asterix_spritebank_w)
 	AM_RANGE(0x380500, 0x38051f) AM_WRITE(K053251_lsb_w)
-	AM_RANGE(0x380600, 0x380601) AM_WRITE(MWA16_NOP)			// Watchdog
+	AM_RANGE(0x380600, 0x380601) AM_WRITE(MWA16_NOP)			/* Watchdog */
 	AM_RANGE(0x380700, 0x380707) AM_WRITE(K056832_b_word_w)
 	AM_RANGE(0x380800, 0x380803) AM_WRITE(protection_w)
 	AM_RANGE(0x400000, 0x400fff) AM_WRITE(K056832_ram_half_word_w)
@@ -249,8 +252,8 @@ INPUT_PORTS_START( asterix )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW,  IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW,  IPT_START2 )
-	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_UNUSED )  // EEPROM data
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW,  IPT_UNUSED )  // EEPROM ready (always 1)
+	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_UNUSED )  /* EEPROM data */
+	PORT_BIT( 0x0200, IP_ACTIVE_LOW,  IPT_UNUSED )  /* EEPROM ready (always 1) */
 	PORT_SERVICE_NO_TOGGLE(0x0400, IP_ACTIVE_LOW )
 	PORT_BIT( 0xf800, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 INPUT_PORTS_END

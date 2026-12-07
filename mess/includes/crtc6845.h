@@ -1,39 +1,27 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Nathan Woods
-/***************************************************************************
-
-	Motorola 6845 CRT controller and emulation
-
-	This code emulates the functionality of the 6845 chip, and also
-	supports the functionality of chips related to the 6845
-
-	Peter Trauner
-	Nathan Woods
-
-***************************************************************************/
+/*
+ * Motorola 6845 CRT controller and emulation
+ *
+ * This code emulates the functionality of the 6845 chip, and also
+ * supports the functionality of chips related to the 6845
+ *
+ * Peter Trauner
+ * Nathan Woods
+ */
 
 #ifndef CRTC6845_H
 #define CRTC6845_H
 
 #include "mame.h"
 
-/***************************************************************************
-
-	Constants
-
-***************************************************************************/
-
-/* since this code is used to support emulations of pseudo-M6845 chips, that
-   support functionality simlar to 6845's but are not true M6845 chips, we
-   need to have a concept of a personality */
+/*
+ * since this code is used to support emulations of pseudo-M6845 chips, that
+ * support functionality simlar to 6845's but are not true M6845 chips, we
+ * need to have a concept of a personality
+ */
 #define M6845_PERSONALITY_GENUINE	0
 #define M6845_PERSONALITY_PC1512	1
-
-/***************************************************************************
-
-	Type definitions
-
-***************************************************************************/
 
 /* opaque structure representing a crtc8645 chip */
 struct crtc6845;
@@ -53,20 +41,8 @@ struct crtc6845_config
 	int personality;
 };
 
-/***************************************************************************
-
-	Externs
-
-***************************************************************************/
-
 /* generic crtc6845 instance */
 extern struct crtc6845 *crtc6845;
-
-/***************************************************************************
-
-	Prototypes
-
-***************************************************************************/
 
 struct crtc6845 *crtc6845_init(const struct crtc6845_config *config);
 
@@ -84,8 +60,10 @@ void crtc6845_set_char_lines(struct crtc6845 *crtc, UINT8 lines);
 
 int crtc6845_get_personality(struct crtc6845 *crtc);
 
-/* cursor off, cursor on, cursor 16 frames on/off, cursor 32 frames on/off 
-	start line, end line */
+/*
+ * cursor off, cursor on, cursor 16 frames on/off, cursor 32 frames on/off
+ *  start line, end line
+ */
 void crtc6845_get_cursor(struct crtc6845 *crtc, struct crtc6845_cursor *cursor);
 
 UINT8 crtc6845_port_r(struct crtc6845 *crtc, int offset);
@@ -97,14 +75,12 @@ WRITE8_HANDLER ( crtc6845_0_port_w );
 /* to be called when reading from port */
  READ8_HANDLER ( crtc6845_0_port_r );
 	
-/***************************************************************************
-
-	6845 variant macros
-
-	These are used to support emulations of 6845 variants, but these will
-	be eventually merged into crtc6845.c so these are deprecated
-
-***************************************************************************/
+/*
+ * 6845 variant macros
+ *
+ * These are used to support emulations of 6845 variants, but these will
+ * be eventually merged into crtc6845.c so these are deprecated
+ */
 
 #define CRTC6845_COLUMNS (REG(0)+1)
 #define CRTC6845_CHAR_COLUMNS (REG(1))

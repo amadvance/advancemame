@@ -1,14 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
 /*
-    The MLC graphics hardware is quite complicated - the usual method of having 'object ram' that
-    controls sprites is expanded into object ram that controls sprite blocks that may be stored
-    in RAM or ROM.  Each tile in a block may be specified explicitly via a display list in ROM or
-    calculated as part of a block offset.
-
-    Blocks can be scaled and subpositioned, and are usually 4-6bpp but two 4bpp blocks can be
-    combined into 8bpp with a flag.
-*/
+ * The MLC graphics hardware is quite complicated - the usual method of having 'object ram' that
+ * controls sprites is expanded into object ram that controls sprite blocks that may be stored
+ * in RAM or ROM.  Each tile in a block may be specified explicitly via a display list in ROM or
+ * calculated as part of a block offset.
+ *
+ * Blocks can be scaled and subpositioned, and are usually 4-6bpp but two 4bpp blocks can be
+ * combined into 8bpp with a flag.
+ */
 
 #include "driver.h"
 
@@ -17,8 +17,6 @@ extern UINT32 mlc_clipper[32];
 static mame_bitmap *temp_bitmap;
 static UINT32 colour_mask, *mlc_buffered_spriteram;
 UINT32 *mlc_vram, *mlc_clip_ram;
-
-/******************************************************************************/
 
 VIDEO_START( mlc )
 {
@@ -54,11 +52,11 @@ static void mlc_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 	if (!scalex || !scaley) return;
 
 	/*
-    scalex and scaley are 16.16 fixed point numbers
-    1<<15 : shrink to 50%
-    1<<16 : uniform scale
-    1<<17 : double to 200%
-    */
+	 * scalex and scaley are 16.16 fixed point numbers
+	 * 1<<15 : shrink to 50%
+	 * 1<<16 : uniform scale
+	 * 1<<17 : double to 200%
+	 */
 
 	/* KW 991012 -- Added code to force clip to bitmap boundary */
 	if(clip)
@@ -193,7 +191,7 @@ static void mlc_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 								for( x=sx; x<ex; x++ )
 								{
 									int c = source[x_index>>16];
-									if( c != transparent_color ) dest[x] = alpha_blend32(dest[x], 0); //pal[c]);
+									if( c != transparent_color ) dest[x] = alpha_blend32(dest[x], 0); /* pal[c]); */
 									x_index += dx;
 								}
 
@@ -227,7 +225,7 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 	int rasterDirty=0;
 	int clipper=0;
 	rectangle user_clip;
-	UINT32* mlc_spriteram=mlc_buffered_spriteram; // spriteram32
+	UINT32* mlc_spriteram=mlc_buffered_spriteram; /* spriteram32 */
 
 	for (offs = (0x3000/4)-8; offs>=0; offs-=8)
 	{
@@ -237,42 +235,42 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 			continue;
 
 		/*
-            Spriteram (1) format (16 bit):
-
-            Word 0: 0x8000 - Sprite enable
-                    0x4000 - Use ROM or RAM for spriteram 2 (really top bit of index)
-                    0x3fff - Index into spriteram 2
-            Word 1: 0x8000 - X flip
-                    0x4000 - Y flip
-                    0x2000 - Auto-flicker (display sprite only every other frame)
-                    0x1000 - If set combine this 4bpp sprite & next one, into 8bpp sprite
-                    0x0800 - ?  (Not seen used anywhere)
-                    0x0400 - Use raster IRQ lookup table when drawing object
-                    0x0300 - Selects clipping window to use
-                    0x00ff - Colour/alpha shadow enable
-            Word 2: 0x07ff - Y position
-            Word 3: 0x07ff - X position
-            Word 4: 0x03ff - X scale
-            Word 5: 0x03ff - Y scale
-
-            Spriteram (2) format (16 bit):
-
-            Word 0: 0xe000 - ? (Always 0x2000?)
-                    0x1000 - X flip
-                    0x0f00 - Width in tiles (0==16)
-                    0x00ff - X position offset
-            Word 1: 0xe000 - ? (Always 0x2000?)
-                    0x1000 - Y flip
-                    0x0f00 - Height in tiles (0==16)
-                    0x00ff - Y position offset
-            Word 2: 0xff00 - ? (Always 0?)
-                    0x00c0 - If set use tile index as pointer into tile index array, else use as tile index directly
-                    0x0080 - If set tile index array format is 12 bit tile, 4 bit colour
-                    0x0040 - If set tile index array is 16 bit tile, 0 bit colour
-                    0x003c - Hi-bits of tile index after array lookup
-                    0x0003 - Hi-bits of tile index, selects ROM or RAM for array
-            Word 3: 0xffff - Low-bits of tile index
-        */
+		 * Spriteram (1) format (16 bit):
+		 *
+		 * Word 0: 0x8000 - Sprite enable
+		 *         0x4000 - Use ROM or RAM for spriteram 2 (really top bit of index)
+		 *         0x3fff - Index into spriteram 2
+		 * Word 1: 0x8000 - X flip
+		 *         0x4000 - Y flip
+		 *         0x2000 - Auto-flicker (display sprite only every other frame)
+		 *         0x1000 - If set combine this 4bpp sprite & next one, into 8bpp sprite
+		 *         0x0800 - ?  (Not seen used anywhere)
+		 *         0x0400 - Use raster IRQ lookup table when drawing object
+		 *         0x0300 - Selects clipping window to use
+		 *         0x00ff - Colour/alpha shadow enable
+		 * Word 2: 0x07ff - Y position
+		 * Word 3: 0x07ff - X position
+		 * Word 4: 0x03ff - X scale
+		 * Word 5: 0x03ff - Y scale
+		 *
+		 * Spriteram (2) format (16 bit):
+		 *
+		 * Word 0: 0xe000 - ? (Always 0x2000?)
+		 *         0x1000 - X flip
+		 *         0x0f00 - Width in tiles (0==16)
+		 *         0x00ff - X position offset
+		 * Word 1: 0xe000 - ? (Always 0x2000?)
+		 *         0x1000 - Y flip
+		 *         0x0f00 - Height in tiles (0==16)
+		 *         0x00ff - Y position offset
+		 * Word 2: 0xff00 - ? (Always 0?)
+		 *         0x00c0 - If set use tile index as pointer into tile index array, else use as tile index directly
+		 *         0x0080 - If set tile index array format is 12 bit tile, 4 bit colour
+		 *         0x0040 - If set tile index array is 16 bit tile, 0 bit colour
+		 *         0x003c - Hi-bits of tile index after array lookup
+		 *         0x0003 - Hi-bits of tile index, selects ROM or RAM for array
+		 * Word 3: 0xffff - Low-bits of tile index
+		 */
 
 		y = mlc_spriteram[offs+2]&0x7ff;
 		x = mlc_spriteram[offs+3]&0x7ff;
@@ -290,9 +288,11 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		xscale = mlc_spriteram[offs+5]&0x3ff;
 		colorOffset = 0;
 
-		/* Clip windows - this mapping seems odd, but is correct for Skull Fang and StadHr96,
-        however there are space for 8 clipping windows, where is the high bit? (Or is it ~0x400?) */
-		clipper=((clipper&2)>>1)|((clipper&1)<<1); // Swap low two bits
+		/*
+		 * Clip windows - this mapping seems odd, but is correct for Skull Fang and StadHr96,
+		 * however there are space for 8 clipping windows, where is the high bit? (Or is it ~0x400?)
+		 */
+		clipper=((clipper&2)>>1)|((clipper&1)<<1); /* Swap low two bits */
 
 		user_clip.min_y=mlc_clip_ram[(clipper*4)+0];
 		user_clip.max_y=mlc_clip_ram[(clipper*4)+1];
@@ -338,7 +338,7 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 				UINT8* index_ptr28=rom + indx2*8;
 				sprite2=(index_ptr28[7]<<8)|index_ptr28[6];
 			}
-			//unused byte 5
+			/* unused byte 5 */
 			yoffs=index_ptr8[0]&0xff;
 			xoffs=index_ptr8[2]&0xff;
 
@@ -495,11 +495,12 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 VIDEO_EOF( mlc )
 {
-	/* Spriteram is definitely double buffered, as the vram lookup tables
-    are often updated a frame after spriteram is setup to point to a new
-    lookup table.  Without buffering incorrect one frame glitches are seen
-    in several places, especially in Hoops.
-    */
+	/*
+	 * Spriteram is definitely double buffered, as the vram lookup tables
+	 * are often updated a frame after spriteram is setup to point to a new
+	 * lookup table.  Without buffering incorrect one frame glitches are seen
+	 * in several places, especially in Hoops.
+	 */
 	memcpy(mlc_buffered_spriteram, spriteram32, 0x3000);
 }
 

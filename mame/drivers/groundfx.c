@@ -1,68 +1,63 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, David Graves
-/***************************************************************************
-
-    Ground Effects / Super Ground FX                    (c) 1993 Taito
-
-    Driver by Bryan McPhail & David Graves.
-
-    Board Info:
-
-    K1100744A
-    J1100316A
-    Sticker - K11J0744A
-    ------------------------------------------------------------------------------------------------
-    | 2018  2088        43256      43256   MC68EC020RP25   DIP-SW (8) COM20020  SLIDE-SW  LAN-IN   |           Connector G
-    | 2018  2088        D51-21     D51-22              D51-14                                      |           -----------
-    | 2018  2088        43256      43256               (PAL16L8)                                   |       Parts    |   Solder
-    |                                                  D51-15              ADC0809        LAN-OUT  |       ------------------
-    | 2018              D51-23     D51-24              (PAL16L8)                                   |        GND    1 A   GND
-    |                                                  D51-16-1                          JP4       |        GND    2 B   GND
-    | 2018  TC0570SPC                                  (PAL16L8)            EEPROM.164   1-2       |        +12    3 C   +12
-    | 2018                                                                               2-3       |         +5    4 D   +5
-    |                                                                 TC0510NIO          2-3     --|         +5    5 E   +5
-    |    D51-13       D51-03                                                             2-3     |           +5    6 F   +5
-    |                 D51-04                             43256                           1-2     |                 7 H
-    |    TC0470LIN    D51-05                                                             1-2     --|        +13    8 J   +13
-    |                 D51-06                             43256   TC0650FCA               1-2       |        +13    9 K   +13
-    |                 D51-07                                                             2-3       |      SPK_R+  10 L  SPK_R-
-    |    TC0580PIV              43256                    43256      2018                 2-3       |      SPK_L+  11 M  SPK_L-
-    |                           43256     D51-17                                                   |   SPK_REAR-  12 N  SPK_REAR-
-    | 514256          TC0480SCP           (PAL16L8)                                                |              13 P
-    | 514256                                                                                      G|         RED  14 R  GREEN
-    | 514256                              D51-10                                                   |        BLUE  15 S  SYNC
-    | 514256   D51-09                     D51-11          TC0620SCC                                |       V-GND  16 T
-    | 514256   D51-08                     D51012                                                   |      METER1  17 U  METER2
-    | 514256          43256                                                                        |    LOCKOUT1  18 V  LOCKOUT2
-    |          MB8421                                        43256                                 |              19 W
-    | D51-18   MB8421             ENSONIC                                                        --|       COIN1  20 X  COIN2
-    | (PAL20L8)       D51-29      OTISR2                     43256      MB87078                  |       SERVICE  21 Y  TEST
-    |                         D51-01                                                             |                22 Z
-    | D51-19          43256           ENSONIC     ENSONIC                                        --|    SHIFT UP  23 a  BRAKE
-    | (PAL20L8)               D51-02  SUPER GLU   ESP-R6    TC511664    TL074  TL074               |   HANDLE VR  24 b  ACCEL VR
-    |                 D51-30                                                                       |    SHIFT DN  25 c
-    | MC68000P12F16MHz                                                  TDA1543 TDA1543            |              26 d
-    |                 40MHz    16MHz  30.476MHz    MC68681                                         |         GND  27 e  GND
-    | D51-20                                                                                       |         GND  28 f  GND
-    | (PAL20L8)                                                                                    |
-    ------------------------------------------------------------------------------------------------
-
-
-    Ground Effects combines the sprite system used in Taito Z games with
-    the TC0480SCP tilemap chip plus some features from the Taito F3 system.
-    It has an extra tilemap chip which is a dead ringer for the TC0100SCN
-    (check the inits), like Under Fire.
-
-    Ground Effects is effectively a 30Hz game - though the vblank interrupts
-    still come in at 60Hz, the game uses a hardware frame counter to limit
-    itself to 30Hz (it only updates things like the video registers every
-    other vblank).  There isn't enough cpu power in a 16MHz 68020 to run
-    this game at 60Hz.
-
-    Ground Effects has a network mode - probably uses IRQ 6 and the unknown
-    ports at 0xc00000.
-
-***************************************************************************/
+/*
+ * Ground Effects / Super Ground FX                    (c) 1993 Taito
+ *
+ * Driver by Bryan McPhail & David Graves.
+ *
+ * Board Info:
+ *
+ * K1100744A
+ * J1100316A
+ * Sticker - K11J0744A
+ * | 2018  2088        43256      43256   MC68EC020RP25   DIP-SW (8) COM20020  SLIDE-SW  LAN-IN   |           Connector G
+ * | 2018  2088        D51-21     D51-22              D51-14                                      |           -----------
+ * | 2018  2088        43256      43256               (PAL16L8)                                   |       Parts    |   Solder
+ * |                                                  D51-15              ADC0809        LAN-OUT  |       ------------------
+ * | 2018              D51-23     D51-24              (PAL16L8)                                   |        GND    1 A   GND
+ * |                                                  D51-16-1                          JP4       |        GND    2 B   GND
+ * | 2018  TC0570SPC                                  (PAL16L8)            EEPROM.164   1-2       |        +12    3 C   +12
+ * | 2018                                                                               2-3       |         +5    4 D   +5
+ * |                                                                 TC0510NIO          2-3     --|         +5    5 E   +5
+ * |    D51-13       D51-03                                                             2-3     |           +5    6 F   +5
+ * |                 D51-04                             43256                           1-2     |                 7 H
+ * |    TC0470LIN    D51-05                                                             1-2     --|        +13    8 J   +13
+ * |                 D51-06                             43256   TC0650FCA               1-2       |        +13    9 K   +13
+ * |                 D51-07                                                             2-3       |      SPK_R+  10 L  SPK_R-
+ * |    TC0580PIV              43256                    43256      2018                 2-3       |      SPK_L+  11 M  SPK_L-
+ * |                           43256     D51-17                                                   |   SPK_REAR-  12 N  SPK_REAR-
+ * | 514256          TC0480SCP           (PAL16L8)                                                |              13 P
+ * | 514256                                                                                      G|         RED  14 R  GREEN
+ * | 514256                              D51-10                                                   |        BLUE  15 S  SYNC
+ * | 514256   D51-09                     D51-11          TC0620SCC                                |       V-GND  16 T
+ * | 514256   D51-08                     D51012                                                   |      METER1  17 U  METER2
+ * | 514256          43256                                                                        |    LOCKOUT1  18 V  LOCKOUT2
+ * |          MB8421                                        43256                                 |              19 W
+ * | D51-18   MB8421             ENSONIC                                                        --|       COIN1  20 X  COIN2
+ * | (PAL20L8)       D51-29      OTISR2                     43256      MB87078                  |       SERVICE  21 Y  TEST
+ * |                         D51-01                                                             |                22 Z
+ * | D51-19          43256           ENSONIC     ENSONIC                                        --|    SHIFT UP  23 a  BRAKE
+ * | (PAL20L8)               D51-02  SUPER GLU   ESP-R6    TC511664    TL074  TL074               |   HANDLE VR  24 b  ACCEL VR
+ * |                 D51-30                                                                       |    SHIFT DN  25 c
+ * | MC68000P12F16MHz                                                  TDA1543 TDA1543            |              26 d
+ * |                 40MHz    16MHz  30.476MHz    MC68681                                         |         GND  27 e  GND
+ * | D51-20                                                                                       |         GND  28 f  GND
+ * | (PAL20L8)                                                                                    |
+ *
+ * Ground Effects combines the sprite system used in Taito Z games with
+ * the TC0480SCP tilemap chip plus some features from the Taito F3 system.
+ * It has an extra tilemap chip which is a dead ringer for the TC0100SCN
+ * (check the inits), like Under Fire.
+ *
+ * Ground Effects is effectively a 30Hz game - though the vblank interrupts
+ * still come in at 60Hz, the game uses a hardware frame counter to limit
+ * itself to 30Hz (it only updates things like the video registers every
+ * other vblank).  There isn't enough cpu power in a 16MHz 68020 to run
+ * this game at 60Hz.
+ *
+ * Ground Effects has a network mode - probably uses IRQ 6 and the unknown
+ * ports at 0xc00000.
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -80,13 +75,12 @@ extern UINT16 groundfx_rotate_ctrl[8];
 static UINT32 *groundfx_ram;
 static UINT16 *sound_ram;
 
-/***********************************************************
-                COLOR RAM
-
-Extract a standard version of this
-("taito_8bpg_palette_word_w"?) to Taitoic.c ?
-***********************************************************/
-
+/**
+ *                 COLOR RAM
+ *
+ * Extract a standard version of this
+ * ("taito_8bpg_palette_word_w"?) to Taitoic.c ?
+ */
 static WRITE32_HANDLER( color_ram_w )
 {
 	int a,r,g,b;
@@ -103,19 +97,11 @@ static WRITE32_HANDLER( color_ram_w )
 }
 
 
-/***********************************************************
-                INTERRUPTS
-***********************************************************/
-
 static void groundfx_interrupt5(int x)
 {
-	cpunum_set_input_line(0,5,HOLD_LINE); //from 5... ADC port
+	cpunum_set_input_line(0,5,HOLD_LINE); /* from 5... ADC port */
 }
 
-
-/**********************************************************
-                EPROM
-**********************************************************/
 
 static UINT8 default_eeprom[128]=
 {
@@ -153,10 +139,6 @@ static NVRAM_HANDLER( groundfx )
 	}
 }
 
-
-/**********************************************************
-            GAME INPUTS
-**********************************************************/
 
 
 static READ32_HANDLER( groundfx_input_r )
@@ -221,8 +203,10 @@ static READ32_HANDLER( groundfx_adc_r )
 
 static WRITE32_HANDLER( groundfx_adc_w )
 {
-	/* One interrupt per input port (4 per frame, though only 2 used).
-        1000 cycle delay is arbitrary */
+	/*
+	 * One interrupt per input port (4 per frame, though only 2 used).
+	 *  1000 cycle delay is arbitrary
+	 */
 	timer_set(TIME_IN_CYCLES(1000,0),0, groundfx_interrupt5);
 }
 
@@ -244,22 +228,18 @@ static WRITE32_HANDLER( rotate_control_w )	/* only a guess that it's rotation */
 static WRITE32_HANDLER( motor_control_w )
 {
 /*
-    Standard value poked is 0x00910200 (we ignore lsb and msb
-    which seem to be always zero)
-
-    0x0, 0x8000 and 0x9100 are written at startup
-
-    Two bits are written in test mode to this middle word
-    to test gun vibration:
-
-    ........ .x......   P1 gun vibration
-    ........ x.......   P2 gun vibration
-*/
+ * Standard value poked is 0x00910200 (we ignore lsb and msb
+ * which seem to be always zero)
+ *
+ * 0x0, 0x8000 and 0x9100 are written at startup
+ *
+ * Two bits are written in test mode to this middle word
+ * to test gun vibration:
+ *
+ * ........ .x......   P1 gun vibration
+ * ........ x.......   P2 gun vibration
+ */
 }
-
-/***********************************************************
-             MEMORY STRUCTURES
-***********************************************************/
 
 static ADDRESS_MAP_START( groundfx_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA32_ROM)
@@ -269,11 +249,11 @@ static ADDRESS_MAP_START( groundfx_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x600000, 0x600003) AM_READ(groundfx_adc_r)
 	AM_RANGE(0x700000, 0x7007ff) AM_READ(MRA32_RAM)
 	AM_RANGE(0x800000, 0x80ffff) AM_READ(TC0480SCP_long_r)	  /* tilemaps */
-	AM_RANGE(0x830000, 0x83002f) AM_READ(TC0480SCP_ctrl_long_r)	// debugging
+	AM_RANGE(0x830000, 0x83002f) AM_READ(TC0480SCP_ctrl_long_r)	/* debugging */
 	AM_RANGE(0x900000, 0x90ffff) AM_READ(TC0100SCN_long_r)	/* piv tilemaps */
 	AM_RANGE(0x920000, 0x92000f) AM_READ(TC0100SCN_ctrl_long_r)
 	AM_RANGE(0xa00000, 0xa0ffff) AM_READ(MRA32_RAM) /* palette ram */
-	AM_RANGE(0xb00000, 0xb003ff) AM_READ(MRA32_RAM)	// ?? single bytes
+	AM_RANGE(0xb00000, 0xb003ff) AM_READ(MRA32_RAM)	/* ?? single bytes */
 	AM_RANGE(0xc00000, 0xc00007) AM_READ(MRA32_NOP) /* Network? */
 ADDRESS_MAP_END
 
@@ -290,12 +270,10 @@ static ADDRESS_MAP_START( groundfx_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x900000, 0x90ffff) AM_WRITE(TC0100SCN_long_w)	/* piv tilemaps */
 	AM_RANGE(0x920000, 0x92000f) AM_WRITE(TC0100SCN_ctrl_long_w)
 	AM_RANGE(0xa00000, 0xa0ffff) AM_WRITE(color_ram_w) AM_BASE(&paletteram32)
-	AM_RANGE(0xb00000, 0xb003ff) AM_WRITE(MWA32_RAM)	// single bytes, blending ??
+	AM_RANGE(0xb00000, 0xb003ff) AM_WRITE(MWA32_RAM)	/* single bytes, blending ?? */
 	AM_RANGE(0xd00000, 0xd00003) AM_WRITE(rotate_control_w)	/* perhaps port based rotate control? */
 	/* f00000 is seat control? */
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_RAM) AM_BASE(&sound_ram)
@@ -319,10 +297,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xff8000, 0xffffff) AM_WRITE(MWA16_RAM)
 ADDRESS_MAP_END
 
-
-/***********************************************************
-             INPUT PORTS (dips in eprom)
-***********************************************************/
 
 INPUT_PORTS_START( groundfx )
 	PORT_START      /* IN0 */
@@ -369,10 +343,6 @@ INPUT_PORTS_START( groundfx )
 	PORT_BIT( 0xff, 0x00, IPT_AD_STICK_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(20) PORT_KEYDELTA(10) PORT_PLAYER(2)
 INPUT_PORTS_END
 
-/**********************************************************
-                GFX DECODING
-**********************************************************/
-
 static const gfx_layout tile16x16_layout =
 {
 	16,16,	/* 16*16 sprites */
@@ -415,10 +385,6 @@ static const gfx_decode groundfx_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-
-/***********************************************************
-                 MACHINE DRIVERS
-***********************************************************/
 
 static MACHINE_RESET( groundfx )
 {
@@ -481,10 +447,6 @@ static MACHINE_DRIVER_START( groundfx )
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-                    DRIVERS
-***************************************************************************/
 
 ROM_START( groundfx )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )	/* 2048K for 68020 code (CPU A) */

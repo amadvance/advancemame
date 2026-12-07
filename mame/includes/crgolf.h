@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Kitco Crowns Golf hardware
-
-**************************************************************************/
-
-/*----------- defined in vidhrdw/crgolf.c -----------*/
+/*
+ * Kitco Crowns Golf hardware
+ */
 
 extern UINT8 *crgolf_color_select;
 extern UINT8 *crgolf_screen_flip;

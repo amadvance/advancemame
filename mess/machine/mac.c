@@ -1,41 +1,40 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Raphael Nabet, R. Belmont
-/****************************************************************************
-	Mac hardware
-	
-	The hardware for Mac 128k, 512k, 512ke, Plus (SCSI, SCC, etc).
-
-	Nate Woods
-	Ernesto Corvi
-	Raphael Nabet
-
-	Mac Model Feature Summary:
-		
-						CPU		FDC		Keyb	PRAM	ROMMir
-		 - Mac 128k		68k		IWM		orig	orig	???
-		 - Mac 512k		68k		IWM		orig	orig	???
-		 - Mac 512ke	68k		IWM		orig	orig	???
-		 - Mac Plus		68k		IWM		orig	ext		no
-		 - Mac SE		68k		IWM		ADB		ext		???
-		 - Mac Classic	68k		IWM		ADB		ext		???
-
-	Notes:
-		- The Mac Plus boot code seems to check to see the extent of ROM
-		  mirroring to determine if SCSI is available.  If the ROM is mirrored,
-		  then SCSI is not available.  Thanks to R. Belmont for making this
-		  discovery.
-
-	TODO:
-		- Call the RTC timer
-
-		- Support Mac 128k, 512k (easy, we just need the ROM image)
-		- Support Mac SE, Classic (we need to find the ROMs and implement ADB;
-		  SE FDHD and Classic require SIWM support, too)
-		- Check that 0x600000-0x6fffff still address RAM when overlay bit is off
-		  (IM-III seems to say it does not on Mac 128k, 512k, and 512ke).
-		- What on earth are 0x700000-0x7fffff mapped to ?
-
-****************************************************************************/
+/*
+ * Mac hardware
+ *
+ * The hardware for Mac 128k, 512k, 512ke, Plus (SCSI, SCC, etc).
+ *
+ * Nate Woods
+ * Ernesto Corvi
+ * Raphael Nabet
+ *
+ * Mac Model Feature Summary:
+ *
+ *                     CPU     FDC     Keyb    PRAM    ROMMir
+ *      - Mac 128k     68k     IWM     orig    orig    ???
+ *      - Mac 512k     68k     IWM     orig    orig    ???
+ *      - Mac 512ke    68k     IWM     orig    orig    ???
+ *      - Mac Plus     68k     IWM     orig    ext     no
+ *      - Mac SE       68k     IWM     ADB     ext     ???
+ *      - Mac Classic  68k     IWM     ADB     ext     ???
+ *
+ * Notes:
+ *     - The Mac Plus boot code seems to check to see the extent of ROM
+ *       mirroring to determine if SCSI is available.  If the ROM is mirrored,
+ *       then SCSI is not available.  Thanks to R. Belmont for making this
+ *       discovery.
+ *
+ * TODO:
+ *     - Call the RTC timer
+ *
+ *     - Support Mac 128k, 512k (easy, we just need the ROM image)
+ *     - Support Mac SE, Classic (we need to find the ROMs and implement ADB;
+ *       SE FDHD and Classic require SIWM support, too)
+ *     - Check that 0x600000-0x6fffff still address RAM when overlay bit is off
+ *       (IM-III seems to say it does not on Mac 128k, 512k, and 512ke).
+ *     - What on earth are 0x700000-0x7fffff mapped to ?
+ */
 
 
 #include "driver.h"
@@ -133,9 +132,7 @@ static void mac_install_memory(offs_t memory_begin, offs_t memory_end,
 
 
 
-/*
-	Interrupt handling
-*/
+/* Interrupt handling */
 
 static int scc_interrupt, via_interrupt;
 
@@ -238,11 +235,9 @@ static void set_memory_overlay(int overlay)
 
 
 
-/*
-	R Nabet 000531 : added keyboard code
-*/
+/* R Nabet 000531 : added keyboard code */
 
-/* *************************************************************************
+/*
  * non-ADB keyboard support
  *
  * The keyboard uses a i8021 (?) microcontroller.
@@ -259,7 +254,7 @@ static void set_memory_overlay(int overlay)
  * references :
  * * IM III-29 through III-32 and III-39 through III-42
  * * IM IV-250
- * *************************************************************************/
+ */
 
 /* used to store the reply to most keyboard commands */
 static int keyboard_reply;
@@ -274,10 +269,10 @@ static int kbd_shift_reg;
 static int kbd_shift_count;
 
 /*
-	scan_keyboard()
-
-	scan the keyboard, and returns key transition code (or NULL ($7B) if none)
-*/
+ * scan_keyboard()
+ *
+ * scan the keyboard, and returns key transition code (or NULL ($7B) if none)
+ */
 
 /* keyboard matrix to detect transition */
 static int key_matrix[7];
@@ -388,9 +383,9 @@ static int scan_keyboard()
 	return 0x7B;	/* return NULL */
 }
 
-/*
-	power-up init
-*/
+/**
+ * power-up init
+ */
 static void keyboard_init(void)
 {
 	int i;
@@ -411,8 +406,6 @@ static void keyboard_init(void)
 	keycode_buf_index = 0;
 }
 
-/******************* Keyboard <-> VIA communication ***********************/
-
 static void kbd_clock(int param)
 {
 	int i;
@@ -420,7 +413,7 @@ static void kbd_clock(int param)
 	{
 		for (i=0; i<8; i++)
 		{
-			/* Put data on CB2 if we are sending*/
+			/* Put data on CB2 if we are sending */
 			if (kbd_receive == FALSE)
 				via_set_input_cb2(0, kbd_shift_reg&0x80?1:0);
 			kbd_shift_reg <<= 1;
@@ -466,9 +459,9 @@ static WRITE8_HANDLER(mac_via_out_cb2)
 	}
 }
 
-/*
-	called when inquiry times out (1/4s)
-*/
+/**
+ * Called when inquiry times out (1/4s)
+ */
 static void inquiry_timeout_func(int unused)
 {
 	if (LOG_KEYBOARD)
@@ -476,9 +469,9 @@ static void inquiry_timeout_func(int unused)
 	kbd_shift_out(0x7B);	/* always send NULL */
 }
 
-/*
-	called when a command is received from the mac
-*/
+/**
+ * Called when a command is received from the mac
+ */
 static void keyboard_receive(int val)
 {
 	switch (val)
@@ -524,15 +517,19 @@ static void keyboard_receive(int val)
 			keycode_buf_index = 0;
 		}
 
-		/* format : 1 if another device (-> keypad ?) connected | next device (-> keypad ?) number 1-8
-							| keyboard model number 1-8 | 1  */
-		/* keyboards :
-			3 : mac 512k, US and international layout ? Mac plus ???
-			other values : Apple II keyboards ?
-		*/
-		/* keypads :
-			??? : standard keypad (always available on Mac Plus) ???
-		*/
+		/*
+		 * format : 1 if another device (-> keypad ?) connected | next device (-> keypad ?) number 1-8
+		 *                  | keyboard model number 1-8 | 1
+		 */
+		/*
+		 * keyboards :
+		 *  3 : mac 512k, US and international layout ? Mac plus ???
+		 *  other values : Apple II keyboards ?
+		 */
+		/*
+		 * keypads :
+		 *  ??? : standard keypad (always available on Mac Plus) ???
+		 */
 		kbd_shift_out(0x17);	/* probably wrong */
 		break;
 
@@ -552,10 +549,6 @@ static void keyboard_receive(int val)
 		break;
 	}
 }
-
-/* *************************************************************************
- * Mouse
- * *************************************************************************/
 
 static int mouse_bit_x = 0, mouse_bit_y = 0;
 
@@ -636,56 +629,49 @@ static void mouse_callback(void)
 		mac_scc_mouse_irq( x_needs_update, y_needs_update );
 }
 
-/* *************************************************************************
- * SCSI
- * *************************************************************************/
-
-/*
-
-From http://www.mac.m68k-linux.org/devel/plushw.php
-
-The address of each register is computed as follows:
-
-  $580drn
-
-  where r represents the register number (from 0 through 7),
-  n determines whether it a read or write operation
-  (0 for reads, or 1 for writes), and
-  d determines whether the DACK signal to the NCR 5380 is asserted.
-  (0 for not asserted, 1 is for asserted)
-
-Here's an example of the address expressed in binary:
-
-  0101 1000 0000 00d0 0rrr 000n
-
-Note:  Asserting the DACK signal applies only to write operations to
-       the output data register and read operations from the input
-       data register.
-
-  Symbolic            Memory
-  Location            Location   NCR 5380 Internal Register
-
-  scsiWr+sODR+dackWr  $580201    Output Data Register with DACK
-  scsiRd+sIDR+dackRd  $580260    Current SCSI Data with DACK
-  scsiWr+sODR         $580001    Output Data Register
-  scsiWr+sICR         $580011    Initiator Command Register
-  scsiWr+sMR          $580021    Mode Register
-  scsiWr+sTCR         $580031    Target Command Register
-  scsiWr+sSER         $580041    Select Enable Register
-  scsiWr+sDMAtx       $580051    Start DMA Send
-  scsiWr+sTDMArx      $580061    Start DMA Target Receive
-  scsiWr+sIDMArx      $580071    Start DMA Initiator Receive
-  scsiRd+sCDR         $580000    Current SCSI Data
-  scsiRd+sICR         $580010    Initiator Command Register
-  scsiRd+sMR          $580020    Mode Registor
-  scsiRd+sTCR         $580030    Target Command Register
-  scsiRd+sCSR         $580040    Current SCSI Bus Status
-  scsiRd+sBSR         $580050    Bus and Status Register
-  scsiRd+sIDR         $580060    Input Data Register
-  scsiRd+sRESET       $580070    Reset Parity/Interrupt
-
-			 */
-
+/**
+ * From http://www.mac.m68k-linux.org/devel/plushw.php
+ *
+ * The address of each register is computed as follows:
+ *
+ *   $580drn
+ *
+ *   where r represents the register number (from 0 through 7),
+ *   n determines whether it a read or write operation
+ *   (0 for reads, or 1 for writes), and
+ *   d determines whether the DACK signal to the NCR 5380 is asserted.
+ *   (0 for not asserted, 1 is for asserted)
+ *
+ * Here's an example of the address expressed in binary:
+ *
+ *   0101 1000 0000 00d0 0rrr 000n
+ *
+ * Note:  Asserting the DACK signal applies only to write operations to
+ *        the output data register and read operations from the input
+ *        data register.
+ *
+ *   Symbolic            Memory
+ *   Location            Location   NCR 5380 Internal Register
+ *
+ *   scsiWr+sODR+dackWr  $580201    Output Data Register with DACK
+ *   scsiRd+sIDR+dackRd  $580260    Current SCSI Data with DACK
+ *   scsiWr+sODR         $580001    Output Data Register
+ *   scsiWr+sICR         $580011    Initiator Command Register
+ *   scsiWr+sMR          $580021    Mode Register
+ *   scsiWr+sTCR         $580031    Target Command Register
+ *   scsiWr+sSER         $580041    Select Enable Register
+ *   scsiWr+sDMAtx       $580051    Start DMA Send
+ *   scsiWr+sTDMArx      $580061    Start DMA Target Receive
+ *   scsiWr+sIDMArx      $580071    Start DMA Initiator Receive
+ *   scsiRd+sCDR         $580000    Current SCSI Data
+ *   scsiRd+sICR         $580010    Initiator Command Register
+ *   scsiRd+sMR          $580020    Mode Registor
+ *   scsiRd+sTCR         $580030    Target Command Register
+ *   scsiRd+sCSR         $580040    Current SCSI Bus Status
+ *   scsiRd+sBSR         $580050    Bus and Status Register
+ *   scsiRd+sIDR         $580060    Input Data Register
+ *   scsiRd+sRESET       $580070    Reset Parity/Interrupt
+ */
 READ16_HANDLER ( macplus_scsi_r )
 {
 	int reg = (offset>>3) & 0xf;
@@ -710,12 +696,11 @@ WRITE16_HANDLER ( macplus_scsi_w )
 	ncr5380_w(reg, data);
 }
 
-/* *************************************************************************
+/**
  * SCC
  *
  * Serial Control Chip
- * *************************************************************************/
-
+ */
 static void mac_scc_ack(void)
 {
 	set_scc_interrupt(0);
@@ -772,12 +757,12 @@ static const struct scc8530_interface mac_scc8530_interface =
 
 
 
-/* *************************************************************************
+/*
  * RTC
  *
  * Real Time Clock chip - contains clock information and PRAM.  This chip is
  * accessed through the VIA
- * *************************************************************************/
+ */
 
 /* state of rTCEnb and rTCClk lines */
 static unsigned char rtc_rTCEnb;
@@ -817,7 +802,9 @@ enum
 	RTC_STATE_XPWRITE
 };
 
-/* init the rtc core */
+/**
+ * Init the rtc core
+ */
 static void rtc_init(void)
 {
 	rtc_rTCClk = 0;
@@ -828,7 +815,9 @@ static void rtc_init(void)
 	rtc_state = RTC_STATE_NORMAL;
 }
 
-/* write the rTCEnb state */
+/**
+ * Write the rTCEnb state
+ */
 static void rtc_write_rTCEnb(int val)
 {
 	if (val && (! rtc_rTCEnb))
@@ -849,7 +838,9 @@ static void rtc_write_rTCEnb(int val)
 	}
 }
 
-/* shift data (called on rTCClk high-to-low transition (?)) */
+/**
+ * Shift data (called on rTCClk high-to-low transition (?))
+ */
 static void rtc_shift_data(int data)
 {
 	if (rtc_rTCEnb)
@@ -873,7 +864,9 @@ static void rtc_shift_data(int data)
 	}
 }
 
-/* called every second, to increment the Clock count */
+/**
+ * Called every second, to increment the Clock count
+ */
 static void rtc_incticks(void)
 {
 	if (LOG_RTC)
@@ -884,15 +877,19 @@ static void rtc_incticks(void)
 			if (++rtc_seconds[2] == 0)
 				++rtc_seconds[3];
 
-	/*if (++rtc_seconds[4] == 0)
-		if (++rtc_seconds[5] == 0)
-			if (++rtc_seconds[6] == 0)
-				++rtc_seconds[7];*/
+	/*
+	 * if (++rtc_seconds[4] == 0)
+	 *   if (++rtc_seconds[5] == 0)
+	 *       if (++rtc_seconds[6] == 0)
+	 *           ++rtc_seconds[7];
+	 */
 }
 
-/* Executes a command.
-Called when the first byte after "enable" is received, and when the data byte after a write command
-is received. */
+/**
+ * Executes a command.
+ * Called when the first byte after "enable" is received, and when the data byte after a write command
+ * is received.
+ */
 static void rtc_execute_cmd(int data)
 {
 	int i;
@@ -905,7 +902,7 @@ static void rtc_execute_cmd(int data)
 		rtc_xpaddr = ((rtc_cmd & 7)<<5) | ((data&0x7c)>>2);
 		if ((rtc_cmd & 0x80) != 0)	
 		{
-			// read command
+			/* read command */
 			if (LOG_RTC)
 				logerror("RTC: Reading extended address %x\n", rtc_xpaddr);
 
@@ -915,7 +912,7 @@ static void rtc_execute_cmd(int data)
 		}
 		else
 		{
-			// write command
+			/* write command */
 			rtc_state = RTC_STATE_XPWRITE;
 			rtc_data_byte = 0;
 			rtc_bit_count = 0;
@@ -960,7 +957,7 @@ static void rtc_execute_cmd(int data)
 			break;
 
 		case 13:
-			/* Write-protect register  */
+			/* Write-protect register */
 			if (LOG_RTC)
 				logerror("RTC write to write-protect register, data = %X\n", (int) rtc_data_byte);
 			rtc_write_protect = (rtc_data_byte & 0x80) ? TRUE : FALSE;
@@ -982,10 +979,10 @@ static void rtc_execute_cmd(int data)
 	}
 	else
 	{
-		// always save this byte to rtc_cmd
+		/* always save this byte to rtc_cmd */
 		rtc_cmd = rtc_data_byte;
 
-		if ((rtc_cmd & 0x78) == 0x38)	// extended command
+		if ((rtc_cmd & 0x78) == 0x38)	/* extended command */
 		{
 			rtc_state = RTC_STATE_XPCOMMAND;
 			rtc_data_byte = 0;
@@ -1046,7 +1043,9 @@ static void rtc_execute_cmd(int data)
 }
 
 /* should save PRAM to file */
-/* TODO : save write_protect flag, save time difference with host clock */
+/**
+ * TODO : save write_protect flag, save time difference with host clock
+ */
 NVRAM_HANDLER( mac )
 {
 	if (read_or_write)
@@ -1098,13 +1097,10 @@ NVRAM_HANDLER( mac )
 	}
 }
 
-/* ********************************** *
- * IWM Code specific to the Mac Plus  *
- * ********************************** */
-
 READ16_HANDLER ( mac_iwm_r )
 {
-	/* The first time this is called is in a floppy test, which goes from
+	/*
+	 * The first time this is called is in a floppy test, which goes from
 	 * $400104 to $400126.  After that, all access to the floppy goes through
 	 * the disk driver in the MacOS
 	 *
@@ -1130,10 +1126,6 @@ WRITE16_HANDLER ( mac_iwm_w )
 		applefdc_w(offset >> 8, data & 0xff);
 }
 
-/* *************************************************************************
- * ADB
- * *************************************************************************/
-
 static int adb_via_b3;
 
 static int has_adb(void)
@@ -1150,37 +1142,32 @@ static void mac_adb_newaction(int state)
 
 
 
-/* *************************************************************************
+/**
  * VIA
- * *************************************************************************
- *
  *
  * PORT A
  *
- *	bit 7				R	SCC Wait/Request
- *	bit 6				W	Main/Alternate screen buffer select
- *	bit 5				W	Floppy Disk Line Selection
- *	bit 4				W	Overlay/Normal memory mapping
- *	bit 3				W	Main/Alternate sound buffer
- *	bit 2-0				W	Sound Volume
- *
+ *  bit 7               R   SCC Wait/Request
+ *  bit 6               W   Main/Alternate screen buffer select
+ *  bit 5               W   Floppy Disk Line Selection
+ *  bit 4               W   Overlay/Normal memory mapping
+ *  bit 3               W   Main/Alternate sound buffer
+ *  bit 2-0             W   Sound Volume
  *
  * PORT B
  *
- *	bit 7				W	Sound enable
- *	bit 6				R	Video beam in display
- *	bit 5	(pre-ADB)	R	Mouse Y2
- *			(ADB)		W	ADB ST1
- *	bit	4	(pre-ADB)	R	Mouse X2
- *			(ADB)		W	ADB ST0
- *	bit 3	(pre-ADB)	R	Mouse button (active low)
- *			(ADB)		R	ADB INT
- *	bit 2				W	Real time clock enable
- *	bit 1				W	Real time clock data clock
- *	bit 0				RW	Real time clock data
- *
+ *  bit 7               W   Sound enable
+ *  bit 6               R   Video beam in display
+ *  bit 5   (pre-ADB)   R   Mouse Y2
+ *          (ADB)       W   ADB ST1
+ *  bit 4   (pre-ADB)   R   Mouse X2
+ *          (ADB)       W   ADB ST0
+ *  bit 3   (pre-ADB)   R   Mouse button (active low)
+ *          (ADB)       R   ADB INT
+ *  bit 2               W   Real time clock enable
+ *  bit 1               W   Real time clock data clock
+ *  bit 0               RW  Real time clock data
  */
-
 static READ8_HANDLER(mac_via_in_a)
 {
 	return 0x80;
@@ -1222,9 +1209,11 @@ static WRITE8_HANDLER(mac_via_out_a)
 	mac_set_sound_buffer((data & 0x08) >> 3);
 	mac_set_volume(data & 0x07);
 
-	/* Early Mac models had VIA A4 control overlaying.  In the Mac SE (and
+	/*
+	 * Early Mac models had VIA A4 control overlaying.  In the Mac SE (and
 	 * possibly later models), overlay was set on reset, but cleared on the
-	 * first access to the ROM. */
+	 * first access to the ROM.
+	 */
 	if (mac_model < MODEL_MAC_SE)
 		set_memory_overlay((data & 0x10) >> 4);
 }
@@ -1277,10 +1266,6 @@ WRITE16_HANDLER ( mac_via_w )
 }
 
 
-
-/* *************************************************************************
- * Main
- * *************************************************************************/
 
 MACHINE_RESET(mac)
 {
@@ -1383,8 +1368,8 @@ static SCSIConfigTable dev_table =
 
 static struct NCR5380interface macplus_5380intf =
 {
-	&dev_table,	// SCSI device table
-	NULL		// IRQ (unconnected on the Mac Plus)
+	&dev_table,	/* SCSI device table */
+	NULL		/* IRQ (unconnected on the Mac Plus) */
 };
 
 DRIVER_INIT(macplus)
@@ -1457,12 +1442,11 @@ INTERRUPT_GEN( mac_interrupt )
 
 
 
-/* *************************************************************************
+/**
  * Trap Tracing
  *
  * This is debug code that will output diagnostics regarding OS traps called
- * *************************************************************************/
-
+ */
 static const char *lookup_trap(UINT16 opcode)
 {
 	static const struct
@@ -2397,7 +2381,8 @@ static void mac_tracetrap(const char *cpu_name_local, int addr, int trap)
 		break;
 
 	case 0xa9a0:	/* _GetResource */
-		/* HACKHACK - the 'type' output assumes that the host is little endian
+		/*
+		 * HACKHACK - the 'type' output assumes that the host is little endian
 		 * since this is just trace code it isn't much of an issue
 		 */
 		sprintf(s, " type='%c%c%c%c' id=%i", (char) mem[a7+3], (char) mem[a7+2],

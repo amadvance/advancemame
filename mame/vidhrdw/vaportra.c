@@ -1,22 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-   Vapour Trail Video emulation - Bryan McPhail, mish@tendril.co.uk
-
-****************************************************************************
-
-    2 Data East 55 chips for playfields (same as Dark Seal, etc)
-    1 Data East MXC-06 chip for sprites (same as Bad Dudes, etc)
-
-***************************************************************************/
+/*
+ * Vapour Trail Video emulation - Bryan McPhail, mish@tendril.co.uk
+ *
+ *  2 Data East 55 chips for playfields (same as Dark Seal, etc)
+ *  1 Data East MXC-06 chip for sprites (same as Bad Dudes, etc)
+ */
 
 #include "driver.h"
 #include "deco16ic.h"
 
 static UINT16 vaportra_priority[2];
-
-/******************************************************************************/
 
 static int vaportra_bank_callback(const int bank)
 {
@@ -48,15 +42,11 @@ VIDEO_START( vaportra )
 	return 0;
 }
 
-/******************************************************************************/
-
 
 WRITE16_HANDLER( vaportra_priority_w )
 {
 	COMBINE_DATA(&vaportra_priority[offset]);
 }
-
-/******************************************************************************/
 
 static void update_24bitcol(int offset)
 {
@@ -80,8 +70,6 @@ WRITE16_HANDLER( vaportra_palette_24bit_b_w )
 	COMBINE_DATA(&paletteram16_2[offset]);
 	update_24bitcol(offset);
 }
-
-/******************************************************************************/
 
 static void vaportra_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect, int pri)
 {

@@ -1,42 +1,40 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail,Stephane Humbert
-/***************************************************************************
-
-Various Data East 8 bit games:
-
-    Cobra Command (World)       (c) 1988 Data East Corporation (6809)
-    Cobra Command (Japan)       (c) 1988 Data East Corporation (6809)
-    The Real Ghostbusters (2p)  (c) 1987 Data East USA (6809 + I8751)
-    The Real Ghostbusters (3p)  (c) 1987 Data East USA (6809 + I8751)
-    Meikyuu Hunter G            (c) 1987 Data East Corporation (6809 + I8751)
-    Super Real Darwin           (c) 1987 Data East Corporation (6809 + I8751)
-    Psycho-Nics Oscar           (c) 1988 Data East USA (2*6809 + I8751)
-    Psycho-Nics Oscar (Japan)   (c) 1987 Data East Corporation (2*6809 + I8751)
-    Gondomania                  (c) 1987 Data East USA (6809 + I8751)
-    Makyou Senshi               (c) 1987 Data East Corporation (6809 + I8751)
-    Last Mission (rev 6)        (c) 1986 Data East USA (2*6809 + I8751)
-    Last Mission (rev 5)        (c) 1986 Data East USA (2*6809 + I8751)
-    Shackled                    (c) 1986 Data East USA (2*6809 + I8751)
-    Breywood                    (c) 1986 Data East Corporation (2*6809 + I8751)
-    Captain Silver (Japan)      (c) 1987 Data East Corporation (2*6809 + I8751)
-    Garyo Retsuden (Japan)      (c) 1987 Data East Corporation (6809 + I8751)
-
-    All games use a 6502 for sound (some are encrypted), all games except Cobracom
-    use an Intel 8751 for protection & coinage.  For these games the coinage dip
-    switch is not currently supported, they are fixed at 1 coin 1 credit.
-
-    Meikyuu Hunter G was formerly known as Mazehunter.
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-To do:
-    Support coinage options for all i8751 emulations.
-    Super Real Darwin 'Double' sprites appearing from the top of the screen are clipped
-    Strangely coloured butterfly on Garyo Retsuden water levels!
-
-  Thanks to Jose Miguel Morales Farreras for Super Real Darwin information!
-
-***************************************************************************/
+/*
+ * Various Data East 8 bit games:
+ *
+ *     Cobra Command (World)       (c) 1988 Data East Corporation (6809)
+ *     Cobra Command (Japan)       (c) 1988 Data East Corporation (6809)
+ *     The Real Ghostbusters (2p)  (c) 1987 Data East USA (6809 + I8751)
+ *     The Real Ghostbusters (3p)  (c) 1987 Data East USA (6809 + I8751)
+ *     Meikyuu Hunter G            (c) 1987 Data East Corporation (6809 + I8751)
+ *     Super Real Darwin           (c) 1987 Data East Corporation (6809 + I8751)
+ *     Psycho-Nics Oscar           (c) 1988 Data East USA (2*6809 + I8751)
+ *     Psycho-Nics Oscar (Japan)   (c) 1987 Data East Corporation (2*6809 + I8751)
+ *     Gondomania                  (c) 1987 Data East USA (6809 + I8751)
+ *     Makyou Senshi               (c) 1987 Data East Corporation (6809 + I8751)
+ *     Last Mission (rev 6)        (c) 1986 Data East USA (2*6809 + I8751)
+ *     Last Mission (rev 5)        (c) 1986 Data East USA (2*6809 + I8751)
+ *     Shackled                    (c) 1986 Data East USA (2*6809 + I8751)
+ *     Breywood                    (c) 1986 Data East Corporation (2*6809 + I8751)
+ *     Captain Silver (Japan)      (c) 1987 Data East Corporation (2*6809 + I8751)
+ *     Garyo Retsuden (Japan)      (c) 1987 Data East Corporation (6809 + I8751)
+ *
+ *     All games use a 6502 for sound (some are encrypted), all games except Cobracom
+ *     use an Intel 8751 for protection & coinage.  For these games the coinage dip
+ *     switch is not currently supported, they are fixed at 1 coin 1 credit.
+ *
+ *     Meikyuu Hunter G was formerly known as Mazehunter.
+ *
+ *     Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * To do:
+ *     Support coinage options for all i8751 emulations.
+ *     Super Real Darwin 'Double' sprites appearing from the top of the screen are clipped
+ *     Strangely coloured butterfly on Garyo Retsuden water levels!
+ *
+ *   Thanks to Jose Miguel Morales Farreras for Super Real Darwin information!
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -82,17 +80,15 @@ WRITE8_HANDLER( dec8_bac06_0_w );
 WRITE8_HANDLER( dec8_bac06_1_w );
 WRITE8_HANDLER( dec8_videoram_w );
 
-/******************************************************************************/
-
 extern UINT8 *dec8_pf0_data,*dec8_pf1_data,*dec8_row;
 
 static int nmi_enable,int_enable;
 static int i8751_return, i8751_value;
 static int msm5205next;
 
-/******************************************************************************/
-
-/* Only used by ghostb, gondo, garyoret, other games can control buffering */
+/**
+ * Only used by ghostb, gondo, garyoret, other games can control buffering
+ */
 static VIDEO_EOF( dec8 )
 {
 	buffer_spriteram_w(0,0);
@@ -112,8 +108,6 @@ static WRITE8_HANDLER( i8751_reset_w )
 {
 	i8751_return=0;
 }
-
-/******************************************************************************/
 
 static READ8_HANDLER( gondo_player_1_r )
 {
@@ -136,8 +130,6 @@ static READ8_HANDLER( gondo_player_2_r )
 	}
 	return 0xff;
 }
-
-/******************************************************************************/
 
 static WRITE8_HANDLER( ghostb_i8751_w )
 {
@@ -181,42 +173,42 @@ static WRITE8_HANDLER( srdarwin_i8751_w )
  	if ((readinputport(4)&1)==1) latch=1;
  	if ((readinputport(4)&1)!=1 && latch) {coins++; latch=0;}
 
-	/* This next value is the index to a series of tables,
-    each table controls the end of level bad guy, wrong values crash the
-    cpu right away via a bogus jump.
-
-    Level number requested is in low byte
-
-    Addresses on left hand side are from the protection vector table which is
-    stored at location 0xf580 in rom dy_01.rom
-
-ba5e (lda #00) = Level 0?
-ba82 (lda #01) = Pyramid boss, Level 1?
-baaa           = No boss appears, game hangs
-bacc (lda #04) = Killer Bee boss, Level 4?
-bae0 (lda #03) = Snake type boss, Level 3?
-baf9           = Double grey thing boss...!
-bb0a           = Single grey thing boss!
-bb18 (lda #00) = Hailstorm from top of screen.
-bb31 (lda #28) = Small hailstorm
-bb47 (ldb #05) = Small hailstorm
-bb5a (lda #08) = Weird square things..
-bb63           = Square things again
-(24)           = Another square things boss..
-(26)           = Clock boss! (level 3)
-(28)           = Big dragon boss, perhaps an end-of-game baddy
-(30)           = 4 things appear at corners, seems to fit with attract mode (level 1)
-(32)           = Grey things teleport onto screen..
-(34)           = Grey thing appears in middle of screen
-(36)           = As above
-(38)           = Circle thing with two pincers
-(40)           = Grey bird
-(42)           = Crash (end of table)
-
-    The table below is hopefully correct thanks to Jose Miguel Morales Farreras,
-    but Boss #6 is uncomfirmed as correct.
-
-*/
+	/*
+	 * This next value is the index to a series of tables,
+	 *     each table controls the end of level bad guy, wrong values crash the
+	 *     cpu right away via a bogus jump.
+	 *
+	 *     Level number requested is in low byte
+	 *
+	 *     Addresses on left hand side are from the protection vector table which is
+	 *     stored at location 0xf580 in rom dy_01.rom
+	 *
+	 * ba5e (lda #00) = Level 0?
+	 * ba82 (lda #01) = Pyramid boss, Level 1?
+	 * baaa           = No boss appears, game hangs
+	 * bacc (lda #04) = Killer Bee boss, Level 4?
+	 * bae0 (lda #03) = Snake type boss, Level 3?
+	 * baf9           = Double grey thing boss...!
+	 * bb0a           = Single grey thing boss!
+	 * bb18 (lda #00) = Hailstorm from top of screen.
+	 * bb31 (lda #28) = Small hailstorm
+	 * bb47 (ldb #05) = Small hailstorm
+	 * bb5a (lda #08) = Weird square things..
+	 * bb63           = Square things again
+	 * (24)           = Another square things boss..
+	 * (26)           = Clock boss! (level 3)
+	 * (28)           = Big dragon boss, perhaps an end-of-game baddy
+	 * (30)           = 4 things appear at corners, seems to fit with attract mode (level 1)
+	 * (32)           = Grey things teleport onto screen..
+	 * (34)           = Grey thing appears in middle of screen
+	 * (36)           = As above
+	 * (38)           = Circle thing with two pincers
+	 * (40)           = Grey bird
+	 * (42)           = Crash (end of table)
+	 *
+	 *     The table below is hopefully correct thanks to Jose Miguel Morales Farreras,
+	 *     but Boss #6 is uncomfirmed as correct.
+	 */
 	if (i8751_value==0x8000) i8751_return=0xf580 +  0; /* Boss #1: Snake + Bees */
 	if (i8751_value==0x8001) i8751_return=0xf580 + 30; /* Boss #2: 4 Corners */
 	if (i8751_value==0x8002) i8751_return=0xf580 + 26; /* Boss #3: Clock */
@@ -313,9 +305,9 @@ static WRITE8_HANDLER( lastmiss_i8751_w )
  		if ((readinputport(2)&3)!=3 && latch) {coin++; latch=0;snd=0x400;i8751_return=0x400;return;}
 		if (i8751_value==0x007a) i8751_return=0x0185; /* Japan ID code */
 		if (i8751_value==0x007b) i8751_return=0x0184; /* USA ID code */
-		if (i8751_value==0x0001) {coin=snd=0;}//???
-		if (i8751_value==0x0000) {i8751_return=0x0184;}//???
-		if (i8751_value==0x0401) i8751_return=0x0184; //???
+		if (i8751_value==0x0001) {coin=snd=0;} /* ??? */
+		if (i8751_value==0x0000) {i8751_return=0x0184;} /* ??? */
+		if (i8751_value==0x0401) i8751_return=0x0184; /* ??? */
 		if ((i8751_value>>8)==0x01) i8751_return=0x0184; /* Coinage setup */
 		if ((i8751_value>>8)==0x02) {i8751_return=snd | ((coin / 10) << 4) | (coin % 10); snd=0;} /* Coin return */
 		if ((i8751_value>>8)==0x03 && coin) {i8751_return=0; coin--; } /* Coin clear */
@@ -377,8 +369,6 @@ static WRITE8_HANDLER( garyoret_i8751_w )
 	if ((i8751_value>>8)==0x06 && coin1 && !offset) {i8751_return=0x600; coin1--; } /* Coin 1 clear */
 }
 
-/******************************************************************************/
-
 static WRITE8_HANDLER( dec8_bank_w )
 {
  	int bankaddress;
@@ -388,18 +378,21 @@ static WRITE8_HANDLER( dec8_bank_w )
 	memory_set_bankptr(1,&RAM[bankaddress]);
 }
 
-/* Used by Ghostbusters, Meikyuu Hunter G & Gondomania */
+/**
+ * Used by Ghostbusters, Meikyuu Hunter G & Gondomania
+ */
 static WRITE8_HANDLER( ghostb_bank_w )
 {
  	int bankaddress;
 	UINT8 *RAM = memory_region(REGION_CPU1);
 
-	/* Bit 0: Interrupt enable/disable (I think..)
-       Bit 1: NMI enable/disable
-       Bit 2: ??
-       Bit 3: Screen flip
-       Bits 4-7: Bank switch
-    */
+	/*
+	 * Bit 0: Interrupt enable/disable (I think..)
+	 * Bit 1: NMI enable/disable
+	 * Bit 2: ??
+	 * Bit 3: Screen flip
+	 * Bits 4-7: Bank switch
+	 */
 
 	bankaddress = 0x10000 + (data >> 4) * 0x4000;
 	memory_set_bankptr(1,&RAM[bankaddress]);
@@ -414,12 +407,12 @@ WRITE8_HANDLER( csilver_control_w )
 	UINT8 *RAM = memory_region(REGION_CPU1);
 
 	/*
-        Bit 0x0f - ROM bank switch.
-        Bit 0x10 - Always set(?)
-        Bit 0x20 - Unused.
-        Bit 0x40 - Unused.
-        Bit 0x80 - Hold subcpu reset line high if clear, else low?  (Not needed anyway)
-    */
+	 * Bit 0x0f - ROM bank switch.
+	 * Bit 0x10 - Always set(?)
+	 * Bit 0x20 - Unused.
+	 * Bit 0x40 - Unused.
+	 * Bit 0x80 - Hold subcpu reset line high if clear, else low?  (Not needed anyway)
+	 */
 	memory_set_bankptr(1,&RAM[0x10000 + (data & 0x0f) * 0x4000]);
 }
 
@@ -466,8 +459,6 @@ static WRITE8_HANDLER( csilver_sound_bank_w )
 	else { memory_set_bankptr(3,&RAM[0x10000]); }
 }
 
-/******************************************************************************/
-
 static WRITE8_HANDLER( oscar_int_w )
 {
 	/* Deal with interrupts, coins also generate NMI to CPU 0 */
@@ -487,7 +478,9 @@ static WRITE8_HANDLER( oscar_int_w )
 	}
 }
 
-/* Used by Shackled, Last Mission, Captain Silver */
+/**
+ * Used by Shackled, Last Mission, Captain Silver
+ */
 static WRITE8_HANDLER( shackled_int_w )
 {
 
@@ -507,13 +500,9 @@ static WRITE8_HANDLER( shackled_int_w )
 	}
 }
 
-/******************************************************************************/
-
 static READ8_HANDLER( shackled_sprite_r ) { return spriteram[offset]; }
 static WRITE8_HANDLER( shackled_sprite_w ) { spriteram[offset]=data; }
 static WRITE8_HANDLER( flip_screen_w ) {	flip_screen_set(data); }
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( cobra_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM)
@@ -930,8 +919,6 @@ static ADDRESS_MAP_START( garyoret_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 /* Used for Cobra Command, Maze Hunter, Super Real Darwin etc */
 static ADDRESS_MAP_START( dec8_s_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x05ff) AM_READ(MRA8_RAM)
@@ -993,8 +980,6 @@ static ADDRESS_MAP_START( csilver_s_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x2000, 0x2000) AM_WRITE(csilver_sound_bank_w)
 	AM_RANGE(0x4000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 #define PLAYER1_JOYSTICK /* Player 1 controls */ \
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY \
@@ -1830,8 +1815,6 @@ INPUT_PORTS_START( garyoret )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout charlayout_32k =
 {
 	8,8,
@@ -1980,9 +1963,9 @@ static const gfx_decode shackled_gfxdecodeinfo[] =
  	{ -1 } /* end of array */
 };
 
-/******************************************************************************/
-
-/* handler called by the 3812 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 3812 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int linestate)
 {
 	cpunum_set_input_line(1,0,linestate); /* M6502_IRQ_LINE */
@@ -2014,8 +1997,6 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B		/* 8KHz               */
 };
 
-/******************************************************************************/
-
 static INTERRUPT_GEN( ghostb_interrupt )
 {
 	static int latch[4];
@@ -2041,7 +2022,9 @@ static INTERRUPT_GEN( gondo_interrupt )
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE); /* VBL */
 }
 
-/* Coins generate NMI's */
+/**
+ * Coins generate NMI's
+ */
 static INTERRUPT_GEN( oscar_interrupt )
 {
 	static int latch=1;
@@ -2052,8 +2035,6 @@ static INTERRUPT_GEN( oscar_interrupt )
     	cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
     }
 }
-
-/******************************************************************************/
 
 static MACHINE_DRIVER_START( cobracom )
 
@@ -2418,8 +2399,6 @@ static MACHINE_DRIVER_START( garyoret )
 	MDRV_SOUND_CONFIG(ym3526_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.70)
 MACHINE_DRIVER_END
-
-/******************************************************************************/
 
 ROM_START( cobracom )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )
@@ -3101,9 +3080,9 @@ ROM_START( garyoret )
 	ROM_CONTINUE(     0x78000, 0x08000 )
 ROM_END
 
-/******************************************************************************/
-
-/* Ghostbusters, Darwin, Oscar use a "Deco 222" custom 6502 for sound. */
+/**
+ * Ghostbusters, Darwin, Oscar use a "Deco 222" custom 6502 for sound.
+ */
 static DRIVER_INIT( deco222 )
 {
 	int A,sound_cpu;
@@ -3136,8 +3115,6 @@ static DRIVER_INIT( ghostb )
 	init_deco222();
 	init_meikyuh();
 }
-
-/******************************************************************************/
 
 GAME( 1988, cobracom, 0,        cobracom, cobracom, 0,       ROT0,   "Data East Corporation", "Cobra-Command (World revision 5)", 0 )
 GAME( 1988, cobracmj, cobracom, cobracom, cobracom, 0,       ROT0,   "Data East Corporation", "Cobra-Command (Japan)", 0 )

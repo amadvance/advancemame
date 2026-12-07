@@ -1,12 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    r3000.h
-    Interface file for the portable MIPS R3000 emulator.
-    Written by Aaron Giles
-
-***************************************************************************/
+/*
+ * Interface file for the portable MIPS R3000 emulator.
+ * Written by Aaron Giles
+ */
 
 #ifndef _R3000_H
 #define _R3000_H
@@ -14,14 +11,6 @@
 #include "cpuintrf.h"
 
 
-/***************************************************************************
-    COMPILE-TIME DEFINITIONS
-***************************************************************************/
-
-
-/***************************************************************************
-    REGISTER ENUMERATION
-***************************************************************************/
 
 enum
 {
@@ -33,10 +22,6 @@ enum
 };
 
 
-/***************************************************************************
-    INTERRUPT CONSTANTS
-***************************************************************************/
-
 #define R3000_IRQ0		0		/* IRQ0 */
 #define R3000_IRQ1		1		/* IRQ1 */
 #define R3000_IRQ2		2		/* IRQ2 */
@@ -44,10 +29,6 @@ enum
 #define R3000_IRQ4		4		/* IRQ4 */
 #define R3000_IRQ5		5		/* IRQ5 */
 
-
-/***************************************************************************
-    STRUCTURES
-***************************************************************************/
 
 struct r3000_config
 {
@@ -58,10 +39,6 @@ struct r3000_config
 	int			(*brcond3)(void);	/* optional BrCond3 input, 0 if not connected */
 };
 
-
-/***************************************************************************
-    PUBLIC FUNCTIONS
-***************************************************************************/
 
 extern void r3000be_get_info(UINT32 state, union cpuinfo *info);
 extern void r3000le_get_info(UINT32 state, union cpuinfo *info);

@@ -1,21 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-King of Boxer - (c) 1985 Woodplace Inc.
-Ring King     - (c) 1985 Data East USA Inc. / Woodplace Inc.
-
-Preliminary driver by:
-Ernesto Corvi
-ernesto@imagina.com
-
-Notes:
------
-Main CPU:
-- Theres a memory area from 0xf000 to 0xf7ff, which is clearly
-  initialized at startup and never used anymore.
-
-***************************************************************************/
+/*
+ * King of Boxer - (c) 1985 Woodplace Inc.
+ * Ring King     - (c) 1985 Data East USA Inc. / Woodplace Inc.
+ *
+ * Preliminary driver by:
+ * Ernesto Corvi
+ * ernesto@imagina.com
+ *
+ * Notes:
+ * Main CPU:
+ * - Theres a memory area from 0xf000 to 0xf7ff, which is clearly
+ *   initialized at startup and never used anymore.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -651,12 +648,6 @@ static MACHINE_DRIVER_START( ringking )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( kingofb )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */

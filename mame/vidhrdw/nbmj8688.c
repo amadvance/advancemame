@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/******************************************************************************
-
-    Video Hardware for Nichibutsu Mahjong series.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 1999/11/05 -
-
-******************************************************************************/
+/*
+ * Video Hardware for Nichibutsu Mahjong series.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 1999/11/05 -
+ */
 
 #include "driver.h"
 #include "nb1413m3.h"
@@ -38,29 +36,25 @@ static void mjsikaku_vramflip(void);
 static void mbmj8688_gfxdraw(int gfxtype);
 
 
-/* the blitter can copy data both in "direct" mode, where every byte of the source
-   data is copied verbatim to video RAM *twice* (thus doubling the pixel width),
-   and in "lookup" mode, where the source byte is taken 4 bits at a time and indexed
-   though a lookup table.
-   Video RAM directly maps to a RGB output. In the first version of the hardware
-   the palette was 8-bit, then they added more video RAM to have better color
-   reproduction in photos. This was done in different ways, which differ for the
-   implementation and the control over pixel color in the two drawing modes.
+/*
+ * the blitter can copy data both in "direct" mode, where every byte of the source
+ * data is copied verbatim to video RAM *twice* (thus doubling the pixel width),
+ * and in "lookup" mode, where the source byte is taken 4 bits at a time and indexed
+ * though a lookup table.
+ * Video RAM directly maps to a RGB output. In the first version of the hardware
+ * the palette was 8-bit, then they added more video RAM to have better color
+ * reproduction in photos. This was done in different ways, which differ for the
+ * implementation and the control over pixel color in the two drawing modes.
  */
 enum
 {
-	GFXTYPE_8BIT,			// direct mode:  8-bit; lookup table:  8-bit
-	GFXTYPE_HYBRID_12BIT,	// direct mode: 12-bit; lookup table:  8-bit
-	GFXTYPE_HYBRID_16BIT,	// direct mode: 16-bit; lookup table: 12-bit
-	GFXTYPE_PURE_16BIT,		// direct mode: 16-bit; lookup table: 16-bit
-	GFXTYPE_PURE_12BIT		// direct mode:    n/a; lookup table: 12-bit
+	GFXTYPE_8BIT,			/* direct mode:  8-bit; lookup table:  8-bit */
+	GFXTYPE_HYBRID_12BIT,	/* direct mode: 12-bit; lookup table:  8-bit */
+	GFXTYPE_HYBRID_16BIT,	/* direct mode: 16-bit; lookup table: 12-bit */
+	GFXTYPE_PURE_16BIT,		/* direct mode: 16-bit; lookup table: 16-bit */
+	GFXTYPE_PURE_12BIT		/* direct mode:    n/a; lookup table: 12-bit */
 };
 
-
-/******************************************************************************
-
-
-******************************************************************************/
 
 PALETTE_INIT( mbmj8688_8bit )
 {
@@ -70,7 +64,7 @@ PALETTE_INIT( mbmj8688_8bit )
 	/* initialize 332 RGB lookup */
 	for (i = 0; i < 0x100; i++)
 	{
-		// xxxxxxxx_bbgggrrr
+		/* xxxxxxxx_bbgggrrr */
 		/* red component */
 		bit0 = ((i >> 0) & 0x01);
 		bit1 = ((i >> 1) & 0x01);
@@ -99,7 +93,7 @@ PALETTE_INIT( mbmj8688_12bit )
 	/* initialize 444 RGB lookup */
 	for (i = 0; i < 0x1000; i++)
 	{
-		// high and low bytes swapped for convenience
+		/* high and low bytes swapped for convenience */
 		r = ((i & 0x07) << 1) | (((i >> 8) & 0x01) >> 0);
 		g = ((i & 0x38) >> 2) | (((i >> 8) & 0x02) >> 1);
 		b = ((i & 0xc0) >> 4) | (((i >> 8) & 0x0c) >> 2);
@@ -120,9 +114,9 @@ PALETTE_INIT( mbmj8688_16bit )
 	/* initialize 655 RGB lookup */
 	for (i = 0; i < 0x10000; i++)
 	{
-		r = (((i & 0x0700) >>  5) | ((i & 0x0007) >>  0));	// R 6bit
-		g = (((i & 0x3800) >>  9) | ((i & 0x0018) >>  3));	// G 5bit
-		b = (((i & 0xc000) >> 11) | ((i & 0x00e0) >>  5));	// B 5bit
+		r = (((i & 0x0700) >>  5) | ((i & 0x0007) >>  0));	/* R 6bit */
+		g = (((i & 0x3800) >>  9) | ((i & 0x0018) >>  3));	/* G 5bit */
+		b = (((i & 0xc000) >> 11) | ((i & 0x00e0) >>  5));	/* B 5bit */
 
 		r = ((r << 2) | (r >> 4));
 		g = ((g << 3) | (g >> 2));
@@ -138,11 +132,6 @@ WRITE8_HANDLER( nbmj8688_clut_w )
 {
 	nbmj8688_clut[offset] = (data ^ 0xff);
 }
-
-/******************************************************************************
-
-
-******************************************************************************/
 
 WRITE8_HANDLER( nbmj8688_blitter_w )
 {
@@ -247,10 +236,6 @@ WRITE8_HANDLER( seiha_romsel_w )
 	}
 }
 
-/******************************************************************************
-
-
-******************************************************************************/
 void mjsikaku_vramflip(void)
 {
 	static int mjsikaku_flipscreen_old = 0;
@@ -376,7 +361,7 @@ static void mbmj8688_gfxdraw(int gfxtype)
 			{
 				if (mjsikaku_gfxflag3 & 0x40)
 				{
-					// direct mode
+					/* direct mode */
 
 					if (mjsikaku_gfxflag3 & 0x80)
 					{
@@ -400,23 +385,20 @@ static void mbmj8688_gfxdraw(int gfxtype)
 				else
 				{
 					/* 16-bit palette with 4-to-12 bit lookup (!) */
-					// lookup table mode
+					/* lookup table mode */
 
-					// unknown flag (seiha, seiham)
-				//  if (mjsikaku_gfxflag3 & 0x80) return;
-
-					// unknown (seiha, seiham, iemoto, ojousan)
+					/* unknown (seiha, seiham, iemoto, ojousan) */
 					if (!(mjsikaku_gfxflag2 & 0x20)) return;
 
 					if (blitter_direction_x)
 					{
-						// flip
+						/* flip */
 						color1 = (color & 0x0f) >> 0;
 						color2 = (color & 0xf0) >> 4;
 					}
 					else
 					{
-						// normal
+						/* normal */
 						color1 = (color & 0xf0) >> 4;
 						color2 = (color & 0x0f) >> 0;
 					}
@@ -447,13 +429,13 @@ static void mbmj8688_gfxdraw(int gfxtype)
 
 				if (blitter_direction_x)
 				{
-					// flip
+					/* flip */
 					color1 = (color & 0x0f) >> 0;
 					color2 = (color & 0xf0) >> 4;
 				}
 				else
 				{
-					// normal
+					/* normal */
 					color1 = (color & 0xf0) >> 4;
 					color2 = (color & 0x0f) >> 0;
 				}
@@ -476,19 +458,20 @@ static void mbmj8688_gfxdraw(int gfxtype)
 			{
 				if (gfxtype == GFXTYPE_HYBRID_12BIT && (mjsikaku_gfxflag2 & 0x20))
 				{
-					/* 4096 colors mode, wedged in on top of normal mode
-                       Here we affect only the 4 least significant bits, the others are
-                       changed as usual.
-                     */
+					/*
+					 * 4096 colors mode, wedged in on top of normal mode
+					 * Here we affect only the 4 least significant bits, the others are
+					 * changed as usual.
+					 */
 
 					if (mjsikaku_gfxflag2 & 0x10)
 					{
-						// 4096 colors low mode (2nd draw upper)
+						/* 4096 colors low mode (2nd draw upper) */
 						color = nbmj8688_clut[((color & 0xf0) >> 4)];
 					}
 					else
 					{
-						// 4096 colors low mode (1st draw lower)
+						/* 4096 colors low mode (1st draw lower) */
 						color = nbmj8688_clut[((color & 0x0f) >> 0)];
 					}
 
@@ -503,23 +486,23 @@ static void mbmj8688_gfxdraw(int gfxtype)
 				{
 					if (mjsikaku_gfxflag2 & 0x04)
 					{
-						// direct mode
+						/* direct mode */
 
 						color1 = color2 = color;
 					}
 					else
 					{
-						// lookup table mode
+						/* lookup table mode */
 
 						if (blitter_direction_x)
 						{
-							// flip
+							/* flip */
 							color1 = (color & 0x0f) >> 0;
 							color2 = (color & 0xf0) >> 4;
 						}
 						else
 						{
-							// normal
+							/* normal */
 							color1 = (color & 0xf0) >> 4;
 							color2 = (color & 0x0f) >> 0;
 						}
@@ -556,11 +539,6 @@ static void mbmj8688_gfxdraw(int gfxtype)
 }
 
 
-/******************************************************************************
-
-
-******************************************************************************/
-
 static int common_video_start(void)
 {
 	if ((mjsikaku_tmpbitmap = auto_bitmap_alloc(512, 256)) == 0) return 1;
@@ -568,7 +546,7 @@ static int common_video_start(void)
 	nbmj8688_clut = auto_malloc(0x20 * sizeof(UINT8));
 	memset(mjsikaku_videoram, 0, (512 * 256 * sizeof(UINT16)));
 
-	mjsikaku_scrolly = 0;	// reset because crystalg/crystal2 don't write to this register
+	mjsikaku_scrolly = 0;	/* reset because crystalg/crystal2 don't write to this register */
 
 	return 0;
 }
@@ -614,13 +592,10 @@ VIDEO_START( mbmj8688_pure_16bit_LCD )
 }
 
 
-/******************************************************************************
-
-Quick and dirty implementation of the bare minimum required to elmulate the
-Hitachi HD61830B LCD controller.
-
-******************************************************************************/
-
+/**
+ * Quick and dirty implementation of the bare minimum required to elmulate the
+ * Hitachi HD61830B LCD controller.
+ */
 static void nbmj8688_HD61830B_instr_w(int chip,int offset,int data)
 {
 	HD61830B_instr[chip] = data;
@@ -630,13 +605,13 @@ static void nbmj8688_HD61830B_data_w(int chip,int offset,int data)
 {
 	switch (HD61830B_instr[chip])
 	{
-		case 0x0a:	// set cursor address (low order)
+		case 0x0a:	/* set cursor address (low order) */
 			HD61830B_addr[chip] = (HD61830B_addr[chip] & 0xff00) | data;
 			break;
-		case 0x0b:	// set cursor address (high order)
+		case 0x0b:	/* set cursor address (high order) */
 			HD61830B_addr[chip] = (HD61830B_addr[chip] & 0x00ff) | (data << 8);
 			break;
-		case 0x0c:	// write display data
+		case 0x0c:	/* write display data */
 			HD61830B_ram[chip][HD61830B_addr[chip]++] = data;
 			break;
 		default:
@@ -679,11 +654,6 @@ WRITE8_HANDLER( nbmj8688_HD61830B_both_data_w )
 
 
 
-/******************************************************************************
-
-
-******************************************************************************/
-
 
 VIDEO_UPDATE( mbmj8688 )
 {
@@ -707,7 +677,7 @@ VIDEO_UPDATE( mbmj8688 )
 		if (mjsikaku_flipscreen) scrolly =   mjsikaku_scrolly;
 		else                     scrolly = (-mjsikaku_scrolly) & 0xff;
 
-		if (cliprect->min_y > 64)	// kludge to compensate for LCD on top of screen
+		if (cliprect->min_y > 64)	/* kludge to compensate for LCD on top of screen */
 			scrolly += 64;
 		copybitmap(bitmap, mjsikaku_tmpbitmap, 0, 0, 0, scrolly,       cliprect, TRANSPARENCY_NONE, 0);
 		copybitmap(bitmap, mjsikaku_tmpbitmap, 0, 0, 0, scrolly - 256, cliprect, TRANSPARENCY_NONE, 0);

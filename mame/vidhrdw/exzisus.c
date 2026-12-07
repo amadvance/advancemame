@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Yochizo
-/***************************************************************************
-
-Functions to emulate the video hardware of the machine.
-
- Video hardware of this hardware is almost similar with "mexico86". So,
- most routines are derived from mexico86 driver.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ *
+ *  Video hardware of this hardware is almost similar with "mexico86". So,
+ *  most routines are derived from mexico86 driver.
+ */
 
 
 #include "driver.h"
@@ -21,10 +19,6 @@ size_t  exzisus_objectram_size0;
 size_t  exzisus_objectram_size1;
 
 
-
-/***************************************************************************
-  Memory handlers
-***************************************************************************/
 
 READ8_HANDLER ( exzisus_videoram_0_r )
 {
@@ -74,10 +68,6 @@ WRITE8_HANDLER( exzisus_objectram_1_w )
 }
 
 
-/***************************************************************************
-  Screen refresh
-***************************************************************************/
-
 VIDEO_UPDATE( exzisus )
 {
 	int offs;
@@ -87,7 +77,7 @@ VIDEO_UPDATE( exzisus )
 	/* Is this correct ? */
 	fillbitmap(bitmap, Machine->pens[1023], &Machine->visible_area);
 
-	/* ---------- 1st TC0010VCU ---------- */
+	/* 1st TC0010VCU */
 	sx = 0;
 	for (offs = 0 ; offs < exzisus_objectram_size0 ; offs += 4)
     {
@@ -158,7 +148,7 @@ VIDEO_UPDATE( exzisus )
 		}
 	}
 
-	/* ---------- 2nd TC0010VCU ---------- */
+	/* 2nd TC0010VCU */
 	sx = 0;
 	for (offs = 0 ; offs < exzisus_objectram_size1 ; offs += 4)
     {
@@ -183,7 +173,7 @@ VIDEO_UPDATE( exzisus )
 		}
 		else	/* tilemaps (each sprite is a 16x256 column) */
 		{
-			gfx_offs = ((gfx_num & 0x3f) << 7) + 0x0400;	///
+			gfx_offs = ((gfx_num & 0x3f) << 7) + 0x0400;
 			height = 32;
 
 			if (gfx_num & 0x40)			/* Next column */

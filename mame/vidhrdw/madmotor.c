@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-  Mad Motor video emulation - Bryan McPhail, mish@tendril.co.uk
-
-  Notes:  Playfield 3 can change size between 512x1024 and 2048x256
-
-***************************************************************************/
+/*
+ * Mad Motor video emulation - Bryan McPhail, mish@tendril.co.uk
+ *
+ * Notes:  Playfield 3 can change size between 512x1024 and 2048x256
+ */
 
 #include "driver.h"
 
@@ -23,7 +21,9 @@ static tilemap *madmotor_pf1_tilemap,*madmotor_pf2_tilemap,*madmotor_pf3_tilemap
 
 
 
-/* 512 by 512 playfield, 8 by 8 tiles */
+/**
+ * 512 by 512 playfield, 8 by 8 tiles
+ */
 static UINT32 pf1_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
@@ -45,7 +45,9 @@ static void get_pf1_tile_info(int tile_index)
 			0);
 }
 
-/* 512 by 512 playfield, 16 by 16 tiles */
+/**
+ * 512 by 512 playfield, 16 by 16 tiles
+ */
 static UINT32 pf2_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
@@ -67,7 +69,9 @@ static void get_pf2_tile_info(int tile_index)
 			0);
 }
 
-/* 512 by 1024 playfield, 16 by 16 tiles */
+/**
+ * 512 by 1024 playfield, 16 by 16 tiles
+ */
 static UINT32 pf3_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
@@ -89,7 +93,9 @@ static void get_pf3_tile_info(int tile_index)
 			0);
 }
 
-/* 2048 by 256 playfield, 16 by 16 tiles */
+/**
+ * 2048 by 256 playfield, 16 by 16 tiles
+ */
 static UINT32 pf3a_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
@@ -111,8 +117,6 @@ static void get_pf3a_tile_info(int tile_index)
 			0);
 }
 
-/******************************************************************************/
-
 VIDEO_START( madmotor )
 {
 	madmotor_pf1_tilemap = tilemap_create(get_pf1_tile_info, pf1_scan, TILEMAP_TRANSPARENT, 8, 8, 64,64);
@@ -129,8 +133,6 @@ VIDEO_START( madmotor )
 
 	return 0;
 }
-
-/******************************************************************************/
 
 READ16_HANDLER( madmotor_pf1_data_r )
 {
@@ -202,8 +204,6 @@ WRITE16_HANDLER( madmotor_pf1_rowscroll_w )
 	COMBINE_DATA(&madmotor_pf1_rowscroll[offset]);
 }
 
-/******************************************************************************/
-
 static void madmotor_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,int pri_mask,int pri_val)
 {
 	int offs;
@@ -268,14 +268,12 @@ static void madmotor_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,i
 
 			offs += 4;
 			if (offs >= spriteram_size/2 ||
-					spriteram16[offs] & 0x8000)	// seems the expected behaviour on the title screen
+					spriteram16[offs] & 0x8000)	/* seems the expected behaviour on the title screen */
 				 break;
 		}
 	}
 }
 
-
-/******************************************************************************/
 
 VIDEO_UPDATE( madmotor )
 {

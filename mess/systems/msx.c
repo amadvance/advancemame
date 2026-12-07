@@ -1,11 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
 /*
-** msx.c : driver for MSX
-**
-** Todo:
-** - Add support for other MSX models (de,fr,jp,ru etc.)
-*/
+ * * msx.c : driver for MSX
+ *
+ * * Todo:
+ * * - Add support for other MSX models (de,fr,jp,ru etc.)
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -803,12 +803,6 @@ static MACHINE_DRIVER_START( msx2 )
 	MDRV_NVRAM_HANDLER( msx2 )
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START (msx)
 	ROM_REGION (0x8000, REGION_CPU1, 0)
@@ -2100,13 +2094,13 @@ static void msx_floppy_getinfo(const device_class *devclass, UINT32 state, union
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_msx_floppy; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
 
 		default:										legacybasicdsk_device_getinfo(devclass, state, info); break;
@@ -2118,14 +2112,14 @@ static void msx_cartslot_getinfo(const device_class *devclass, UINT32 state, uni
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = MSX_MAX_CARTS; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_msx_cart; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_msx_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "mx1,rom"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -2137,10 +2131,10 @@ static void msx_cassette_getinfo(const device_class *devclass, UINT32 state, uni
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_CASSETTE_FORMATS:				info->p = (void *) fmsx_cassette_formats; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -2152,7 +2146,7 @@ static void msx_printer_getinfo(const device_class *devclass, UINT32 state, unio
 	/* printer */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										printer_device_getinfo(devclass, state, info); break;
@@ -2235,7 +2229,7 @@ MSX_DRIVER_LIST
 	MSX_DRIVER (phc35j)
 MSX_DRIVER_END
 
-/*	  YEAR	NAME	  PARENT	COMPAT	MACHINE  INPUT	   INIT   CONFIG  COMPANY			   FULLNAME */
+/* YEAR	NAME	  PARENT	COMPAT	MACHINE  INPUT	   INIT   CONFIG  COMPANY			   FULLNAME */
 COMP( 1983,	msx,	  0,		0,		msx_pal, msx,	   msx,		msx,	"ASCII & Microsoft", "MSX" , 0)
 COMP( 1983, hb75d,	  msx,		0,		msx_pal, msx,      msx,		msx,	"Sony", "HB-75D (Germany)" , 0)
 COMP( 1983, hb75p,	  msx,		0,		msx_pal, msx,      msx,		msx,	"Sony", "HB-75P" , 0)

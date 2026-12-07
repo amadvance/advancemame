@@ -1,137 +1,121 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves
-/***************************************************************************
-
-Slapshot (c) Taito 1994
-Operation Wolf 3 (c) Taito 1994
---------
-
-David Graves
-
-(this is based on the F2 driver by Bryan McPhail, Brad Oliver, Andrew Prime,
-Nicola Salmoria.)
-
-                *****
-
-Slapshot uses one or two newer Taito custom ics, but the hardware is
-very similar to the Taito F2 system, especially F2 games using the same
-TC0480SCP tilemap generator (e.g. Metal Black).
-
-This game has 6 separate layers of graphics - four 32x32 tiled scrolling
-zoomable background planes of 16x16 tiles, a text plane with 64x64 8x8
-character tiles with character definitions held in ram, and a sprite
-plane with zoomable 16x16 sprites. This sprite system appears to be
-identical to the one used in F2 and F3 games.
-
-Slapshot switches in and out of the double-width tilemap mode of the
-TC0480SCP. This is unusual, as most games stick to one width.
-
-The palette generator is 8 bits per color gun like the Taito F3 system.
-Like Metal Black the palette space is doubled, and the first half used
-for sprites only so the second half can be devoted to tilemaps.
-
-The main cpu is a 68000.
-
-There is a slave Z80 which interfaces with a YM2610B for sound.
-Commands are written to it by the 68000 (as in the Taito F2 games).
-
-
-Slapshot custom ics
--------------------
-
-TC0480SCP (IC61)    - known tilemap chip
-TC0640FIO (IC83)    - new version of TC0510NIO io chip?
-TC0650FDA (IC84)    - (palette?)
-TC0360PRI (IC56)    - (common in pri/color combo on F2 boards)
-TC0530SYC (IC58)    - known sound comm chip
-TC0520TBC (IC36)    - known object chip
-TC0540OBN (IC54)    - known object chip
-
-
-TODO
-====
-
-Some hanging notes (try F2 while music is playing).
-
-Sprite colors issue: when you do a super-shot, on the cut
-screen the man (it's always the American) should be black.
-
-Col $f8 is used for the man, col $fc for the red/pink
-"explosion" under the puck. (Use this to track where they are
-in spriteram quickly.) Both of these colors are only set
-when the first super-shot happens, so it's clear those
-colors are for the super-shot... but screenshot evidence
-proves the man should be entirely black.
-
-Extract common sprite stuff from this and taito_f2 ?
-
-
-Code
-----
-$854 marks start of service mode
-
------------------
-
-Operation Wolf 3 is on almost identical hardware to Slapshot. It uses
-far more graphics data and samples than Slapshot.
-
-Compared to Taito's gun game Under Fire (1993), the hardware here is
-obviously underpowered. Large data roms help the 68000 throw around the
-gfx (a method used in Dino Rex) but can't disguise that it should have
-been done using enhanced Z system or F3 system hardware.
-
-***************************************************************************
-
-Operation Wolf 3 (US Version) - (c) 1994 Taito America Corp.
-
-Main Board K11E0801A - Not to Scale:-)
-
-       D74 17                       Sub Board Connector
-  D74 20      MC68000P12F                                    D74-05     SW2
-       D74 18                                                D74-06
-  D74 16         MK48T08B-10        TCO480SCP                84256A-70L
-                                                             84256A-70L
-MB8421-90LP  D74-02  84256A-70L             26.6860MHz  TCO640FIO
-             D74-03  84256A-70L
-             D74-04
-                     TCO540OBN    TCO360PRI              TCO650FDA
-                 TCO520TBC
-                                    32.0000MHz    Y3016-F
-               D74-01     TCO530SYC     D74 19    YM2610B
-                                                  Z0840004PSC
-
-
-
-Sub Board K91X0488A
- Basicly a few connectors, Caps, resistors & ADC0809CNN
-
-Chips:
- Main: MC68000P12F
-Sound: Z084004PSC, YM2610B, Y3016-F
-  OSC: 32.000MHz, 26.6860MHz
-
-Taito Custom:
-  TCO480SCP
-  TCO640FIO
-  TCO650FDA
-  TCO530SYC
-  TCO520TBC
-  TCO540OBN
-  TCO360PRI
-
-ST TimeKeeper Ram MK48T08B-10 - Lithuim Batery backed RAM chip
-MB8421-90LP - Dual Port SRAM
-ADC0809CNN - 8-bit Microprocessor Compatible A/D Converter
-             With 8-Channel Multiplexer
- DataSheet:  http://www.national.com/ds/AD/ADC0808.pdf
-
-Region byte at offset 0x031:
-    d74_21.1  0x02  World Version
-    d74_20.1  0x01  US Version
-    d74_??.1  0x00  Will Produce a Japanese Version, but it's unknown if the
-                    actual sound CPU code is the same as the World version,
-                    US versions or different then both.
-***************************************************************************/
+/*
+ * Slapshot (c) Taito 1994
+ * Operation Wolf 3 (c) Taito 1994
+ *
+ * David Graves
+ *
+ * (this is based on the F2 driver by Bryan McPhail, Brad Oliver, Andrew Prime,
+ * Nicola Salmoria.)
+ *
+ * Slapshot uses one or two newer Taito custom ics, but the hardware is
+ * very similar to the Taito F2 system, especially F2 games using the same
+ * TC0480SCP tilemap generator (e.g. Metal Black).
+ *
+ * This game has 6 separate layers of graphics - four 32x32 tiled scrolling
+ * zoomable background planes of 16x16 tiles, a text plane with 64x64 8x8
+ * character tiles with character definitions held in ram, and a sprite
+ * plane with zoomable 16x16 sprites. This sprite system appears to be
+ * identical to the one used in F2 and F3 games.
+ *
+ * Slapshot switches in and out of the double-width tilemap mode of the
+ * TC0480SCP. This is unusual, as most games stick to one width.
+ *
+ * The palette generator is 8 bits per color gun like the Taito F3 system.
+ * Like Metal Black the palette space is doubled, and the first half used
+ * for sprites only so the second half can be devoted to tilemaps.
+ *
+ * The main cpu is a 68000.
+ *
+ * There is a slave Z80 which interfaces with a YM2610B for sound.
+ * Commands are written to it by the 68000 (as in the Taito F2 games).
+ *
+ * Slapshot custom ics
+ *
+ * TC0480SCP (IC61)    - known tilemap chip
+ * TC0640FIO (IC83)    - new version of TC0510NIO io chip?
+ * TC0650FDA (IC84)    - (palette?)
+ * TC0360PRI (IC56)    - (common in pri/color combo on F2 boards)
+ * TC0530SYC (IC58)    - known sound comm chip
+ * TC0520TBC (IC36)    - known object chip
+ * TC0540OBN (IC54)    - known object chip
+ *
+ * TODO
+ *
+ * Some hanging notes (try F2 while music is playing).
+ *
+ * Sprite colors issue: when you do a super-shot, on the cut
+ * screen the man (it's always the American) should be black.
+ *
+ * Col $f8 is used for the man, col $fc for the red/pink
+ * "explosion" under the puck. (Use this to track where they are
+ * in spriteram quickly.) Both of these colors are only set
+ * when the first super-shot happens, so it's clear those
+ * colors are for the super-shot... but screenshot evidence
+ * proves the man should be entirely black.
+ *
+ * Extract common sprite stuff from this and taito_f2 ?
+ *
+ * Code
+ * $854 marks start of service mode
+ *
+ * Operation Wolf 3 is on almost identical hardware to Slapshot. It uses
+ * far more graphics data and samples than Slapshot.
+ *
+ * Compared to Taito's gun game Under Fire (1993), the hardware here is
+ * obviously underpowered. Large data roms help the 68000 throw around the
+ * gfx (a method used in Dino Rex) but can't disguise that it should have
+ * been done using enhanced Z system or F3 system hardware.
+ *
+ * Operation Wolf 3 (US Version) - (c) 1994 Taito America Corp.
+ *
+ * Main Board K11E0801A - Not to Scale:-)
+ *
+ *        D74 17                       Sub Board Connector
+ *   D74 20      MC68000P12F                                    D74-05     SW2
+ *        D74 18                                                D74-06
+ *   D74 16         MK48T08B-10        TCO480SCP                84256A-70L
+ *                                                              84256A-70L
+ * MB8421-90LP  D74-02  84256A-70L             26.6860MHz  TCO640FIO
+ *              D74-03  84256A-70L
+ *              D74-04
+ *                      TCO540OBN    TCO360PRI              TCO650FDA
+ *                  TCO520TBC
+ *                                     32.0000MHz    Y3016-F
+ *                D74-01     TCO530SYC     D74 19    YM2610B
+ *                                                   Z0840004PSC
+ *
+ * Sub Board K91X0488A
+ *  Basicly a few connectors, Caps, resistors & ADC0809CNN
+ *
+ * Chips:
+ *  Main: MC68000P12F
+ * Sound: Z084004PSC, YM2610B, Y3016-F
+ *   OSC: 32.000MHz, 26.6860MHz
+ *
+ * Taito Custom:
+ *   TCO480SCP
+ *   TCO640FIO
+ *   TCO650FDA
+ *   TCO530SYC
+ *   TCO520TBC
+ *   TCO540OBN
+ *   TCO360PRI
+ *
+ * ST TimeKeeper Ram MK48T08B-10 - Lithuim Batery backed RAM chip
+ * MB8421-90LP - Dual Port SRAM
+ * ADC0809CNN - 8-bit Microprocessor Compatible A/D Converter
+ *              With 8-Channel Multiplexer
+ *  DataSheet:  http://www.national.com/ds/AD/ADC0808.pdf
+ *
+ * Region byte at offset 0x031:
+ *     d74_21.1  0x02  World Version
+ *     d74_20.1  0x01  US Version
+ *     d74_??.1  0x00  Will Produce a Japanese Version, but it's unknown if the
+ *                     actual sound CPU code is the same as the World version,
+ *                     US versions or different then both.
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -151,10 +135,6 @@ static UINT16 *color_ram;
 extern UINT16 *taito_sprite_ext;
 extern size_t taito_spriteext_size;
 
-
-/******************************************************
-                COLOR
-******************************************************/
 
 static READ16_HANDLER( color_ram_word_r )
 {
@@ -177,10 +157,6 @@ static WRITE16_HANDLER( color_ram_word_w )
 }
 
 
-/***********************************************************
-                INTERRUPTS
-***********************************************************/
-
 void slapshot_interrupt6(int x)
 {
 	cpunum_set_input_line(0,6,HOLD_LINE);
@@ -193,10 +169,6 @@ static INTERRUPT_GEN( slapshot_interrupt )
 	cpunum_set_input_line(0,5,HOLD_LINE);
 }
 
-
-/**********************************************************
-                GAME INPUTS
-**********************************************************/
 
 static READ16_HANDLER( slapshot_service_input_r )
 {
@@ -221,10 +193,6 @@ static WRITE16_HANDLER( opwolf3_adc_req_w )
 	/* 4 writes a frame - one for each analogue port */
 	cpunum_set_input_line(0,3,HOLD_LINE);
 }
-
-/*****************************************************
-                SOUND
-*****************************************************/
 
 static INT32 banknum = -1;
 
@@ -267,10 +235,6 @@ static READ16_HANDLER( slapshot_msb_sound_r )
 	else return 0;
 }
 
-
-/***********************************************************
-             MEMORY STRUCTURES
-***********************************************************/
 
 static ADDRESS_MAP_START( slapshot_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
@@ -330,8 +294,6 @@ static ADDRESS_MAP_START( opwolf3_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xe00000, 0xe00007) AM_WRITE(opwolf3_adc_req_w)
 ADDRESS_MAP_END
 
-/***************************************************************************/
-
 static ADDRESS_MAP_START( z80_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK10)
@@ -359,10 +321,6 @@ static ADDRESS_MAP_START( z80_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf200, 0xf200) AM_WRITE(sound_bankswitch_w)
 ADDRESS_MAP_END
 
-
-/***********************************************************
-             INPUT PORTS (DIPs in nvram)
-***********************************************************/
 
 INPUT_PORTS_START( slapshot )
 	PORT_START_TAG("IN0")
@@ -443,11 +401,11 @@ INPUT_PORTS_START( opwolf3 )
 	PORT_START_TAG("IN2")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START1 )	PORT_NAME("1 Player Start/Button3")// also button 3
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START1 )	PORT_NAME("1 Player Start/Button3") /* also button 3 */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_START2 )	PORT_NAME("2 Player Start/Button3")// also button 3
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_START2 )	PORT_NAME("2 Player Start/Button3") /* also button 3 */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("IN3")
@@ -486,11 +444,6 @@ INPUT_PORTS_START( opwolf3 )
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(20) PORT_PLAYER(2)
 INPUT_PORTS_END
 
-/***********************************************************
-                GFX DECODING
-
-***********************************************************/
-
 static const gfx_layout tilelayout =
 {
 	16,16,
@@ -527,11 +480,9 @@ static const gfx_decode slapshot_gfxdecodeinfo[] =
 
 
 
-/**************************************************************
-                 YM2610B (SOUND)
-**************************************************************/
-
-/* handler called by the YM2610 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the YM2610 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -544,10 +495,6 @@ static struct YM2610interface ym2610_interface =
 	REGION_SOUND1	/* ADPCM */
 };
 
-
-/***********************************************************
-                 MACHINE DRIVERS
-***********************************************************/
 
 static MACHINE_DRIVER_START( slapshot )
 
@@ -628,10 +575,6 @@ static MACHINE_DRIVER_START( opwolf3 )
 	MDRV_SOUND_ROUTE(2, "right", 1.0)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-                    DRIVERS
-***************************************************************************/
-
 ROM_START( slapshot )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 1024K for 68000 code */
 	ROM_LOAD16_BYTE( "d71-15.3",  0x00000, 0x80000, CRC(1470153f) SHA1(63fd5314fcaafba7326fd9481e3c686901dde65c) )
@@ -656,21 +599,23 @@ ROM_START( slapshot )
 
 	/* no Delta-T samples */
 
-//  Pals (not dumped)
-//  ROM_LOAD( "d71-08.40",  0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "d71-09.57",  0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "d71-10.60",  0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "d71-11.42",  0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "d71-12.59",  0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "d71-13.8",   0x00000, 0x00???, NO_DUMP )
+/*
+ * Pals (not dumped)
+ * ROM_LOAD( "d71-08.40",  0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "d71-09.57",  0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "d71-10.60",  0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "d71-11.42",  0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "d71-12.59",  0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "d71-13.8",   0x00000, 0x00???, NO_DUMP )
+ */
 ROM_END
 
 ROM_START( opwolf3 )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )	/* 1024K for 68000 code */
 	ROM_LOAD16_BYTE( "d74_16.3",  0x000000, 0x80000, CRC(198ff1f6) SHA1(f5b51e39cd73ea56cbf53731d3c885bfcecbd696) )
 	ROM_LOAD16_BYTE( "d74_21.1",  0x000001, 0x80000, CRC(c61c558b) SHA1(6340eb83ba4cd8d7c63b22ea738c8367c87c1de1) )
-	ROM_LOAD16_BYTE( "d74_18.18", 0x100000, 0x80000, CRC(bd5d7cdb) SHA1(29f1cd7b86bc05f873e93f088194113da87a3b86) )	// data ???
-	ROM_LOAD16_BYTE( "d74_17.17", 0x100001, 0x80000, CRC(ac35a672) SHA1(8136bd076443bfaeb3d339971d88951e8b2b59b4) )	// data ???
+	ROM_LOAD16_BYTE( "d74_18.18", 0x100000, 0x80000, CRC(bd5d7cdb) SHA1(29f1cd7b86bc05f873e93f088194113da87a3b86) )	/* data ??? */
+	ROM_LOAD16_BYTE( "d74_17.17", 0x100001, 0x80000, CRC(ac35a672) SHA1(8136bd076443bfaeb3d339971d88951e8b2b59b4) )	/* data ??? */
 
 	ROM_REGION( 0x1c000, REGION_CPU2, 0 )	/* sound cpu */
 	ROM_LOAD    ( "d74_22.77",    0x00000, 0x4000, CRC(118374a6) SHA1(cc1d0d28efdf1df3e648e7d932405811854ba4ee) )
@@ -696,8 +641,8 @@ ROM_START( opwolf3u )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )	/* 1024K for 68000 code */
 	ROM_LOAD16_BYTE( "d74_16.3",  0x000000, 0x80000, CRC(198ff1f6) SHA1(f5b51e39cd73ea56cbf53731d3c885bfcecbd696) )
 	ROM_LOAD16_BYTE( "d74_20.1",  0x000001, 0x80000, CRC(960fd892) SHA1(2584a048d29a96b69428fba2b71269ea6ccf9010) )
-	ROM_LOAD16_BYTE( "d74_18.18", 0x100000, 0x80000, CRC(bd5d7cdb) SHA1(29f1cd7b86bc05f873e93f088194113da87a3b86) )	// data ???
-	ROM_LOAD16_BYTE( "d74_17.17", 0x100001, 0x80000, CRC(ac35a672) SHA1(8136bd076443bfaeb3d339971d88951e8b2b59b4) )	// data ???
+	ROM_LOAD16_BYTE( "d74_18.18", 0x100000, 0x80000, CRC(bd5d7cdb) SHA1(29f1cd7b86bc05f873e93f088194113da87a3b86) )	/* data ??? */
+	ROM_LOAD16_BYTE( "d74_17.17", 0x100001, 0x80000, CRC(ac35a672) SHA1(8136bd076443bfaeb3d339971d88951e8b2b59b4) )	/* data ??? */
 
 	ROM_REGION( 0x1c000, REGION_CPU2, 0 )	/* sound cpu */
 	ROM_LOAD    ( "d74_19.77",    0x00000, 0x4000, CRC(05d53f06) SHA1(48b0cd68ad3758f424552a4e3833c5a1c2f1825b) )

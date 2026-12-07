@@ -1,25 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Shanghai
-
-driver by Nicola Salmoria
-
-The HD63484 emulation is incomplete, it implements the bare minimum required
-to run these games.
-
-The end of round animation in Shanghai is wrong; change the opcode at 0xfb1f2
-to a NOP to jump to it immediately at the beginning of a round.
-
-I'm not sure about the refresh rate, 60Hz makes time match the dip switch
-settings, but music runs too fast.
-
-TS 20050212:
-- added Kyuukyoku no Othello - problems with gfx
-  (wrong data copied to HD63484 ?)
-
-***************************************************************************/
+/*
+ * Shanghai
+ *
+ * driver by Nicola Salmoria
+ *
+ * The HD63484 emulation is incomplete, it implements the bare minimum required
+ * to run these games.
+ *
+ * The end of round animation in Shanghai is wrong; change the opcode at 0xfb1f2
+ * to a NOP to jump to it immediately at the beginning of a round.
+ *
+ * I'm not sure about the refresh rate, 60Hz makes time match the dip switch
+ * settings, but music runs too fast.
+ *
+ * TS 20050212:
+ * - added Kyuukyoku no Othello - problems with gfx
+ *   (wrong data copied to HD63484 ?)
+ */
 
 #include "driver.h"
 #include "sndhrdw/seibu.h"
@@ -391,7 +389,6 @@ rwp /= 2;
 			cpx = fifo[1];
 			cpy = fifo[2];
 		}
-//      else if ((fifo[0] & 0xff00) == 0x8800)  /* ALINE */
 		else if ((fifo[0] & 0xfff8) == 0x8800)	/* ALINE */
 		{
 			INT16 ex,ey,sx,sy;
@@ -447,7 +444,6 @@ rwp /= 2;
 				}
 			}
 		}
-//      else if ((fifo[0] & 0xff00) == 0x9000)  /* ARCT */
 		else if ((fifo[0] & 0xfff8) == 0x9000)	/* ARCT */
 		{
 			INT16 pcx,pcy;
@@ -530,7 +526,6 @@ rwp /= 2;
 				}
 			}
 		}
-//      else if ((fifo[0] & 0xff00) == 0xc000)  /* AFRCT */
 		else if ((fifo[0] & 0xfff8) == 0xc000)	/* AFRCT */
 		{
 			INT16 pcx,pcy;
@@ -577,7 +572,6 @@ rwp /= 2;
 				}
 			}
 		}
-//      else if ((fifo[0] & 0xff00) == 0xcc00)  /* DOT */
 		else if ((fifo[0] & 0xfff8) == 0xcc00)	/* DOT */
 		{
 			int dst;
@@ -586,7 +580,6 @@ rwp /= 2;
 
 			PLOT(dst,fifo[0] & 0x0007)
 		}
-//      else if ((fifo[0] & 0xf000) == 0xe000)  /* AGCPY */
 		else if ((fifo[0] & 0xf0f8) == 0xe000)	/* AGCPY */
 		{
 			INT16 pcx,pcy;
@@ -628,8 +621,6 @@ static WRITE8_HANDLER( HD63484_address_w )
 
 	reg[offset] = data;
 	regno = reg[0];	/* only low 8 bits are used */
-//if (offset == 0)
-//  logerror("PC %05x: HD63484 select register %02x\n",activecpu_get_pc(),regno);
 }
 
 static WRITE8_HANDLER( HD63484_data_w )
@@ -842,7 +833,7 @@ static ADDRESS_MAP_START( kothello_mem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x07fff) AM_RAM
 	AM_RANGE(0x08010, 0x08011) AM_READ(kothello_HD63484_status_r) AM_WRITE(HD63484_address_w)
 	AM_RANGE(0x08012, 0x08013) AM_READ(HD63484_data_r) AM_WRITE(HD63484_data_w)
-	AM_RANGE(0x09010, 0x0901f) AM_READ(shanghai_rand_r)AM_WRITENOP // unknown, sub cpu communication ?
+	AM_RANGE(0x09010, 0x0901f) AM_READ(shanghai_rand_r)AM_WRITENOP /* unknown, sub cpu communication ? */
 	AM_RANGE(0x0a000, 0x0a1ff) AM_WRITE(paletteram_xxxxBBBBGGGGRRRR_le_w) AM_BASE(&paletteram)
 	AM_RANGE(0x0b010, 0x0b01f) AM_READ(seibu_main_v30_r) AM_WRITE(seibu_main_v30_w)
 	AM_RANGE(0x80000, 0xfffff) AM_ROM
@@ -1120,12 +1111,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( shanghai )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "shg-22a.rom", 0xa0001, 0x10000, CRC(e0a085be) SHA1(e281043f97c4cd34a33eb1ec7154abbe67a9aa03) )
@@ -1145,55 +1130,53 @@ ROM_START( shangha2 )
 ROM_END
 
 /*
-
-Kyuukyoku no Othello
-Success Corp. 1990
-
-PCB Layout
-
-SSS8906
-|------------------------------------------|
-| YM3014 DSW2  DSW1           4464    4464 |
-|                             4464    4464 |
-|              YM2203         4464    4464 |
-|J      M5205  Z80            4464    4464 |
-|A             6116           4464    4464 |
-|M             PAL            4464    4464 |
-|M                            4464    4464 |
-|A  ROM6                      4464    4464 |
-|              ROM5           HD63484      |
-| YM3931                             898-3 |
-|                  SIS6091                 |
-|                                          |
-|                                          |
-| PAL                                      |
-| PAL              ROM3  ROM4              |
-|                                    PAL   |
-|                  ROM2  ROM1              |
-| CXQ70116                                 |
-| D71011           6264  6264              |
-|16MHz     PAL     6264  6264              |
-|------------------------------------------|
-Notes:
-      Z80 clock     : 4.000MHz
-      CXQ70116 clock: 16.000MHz
-      YM3931 clock  : 4.000MHz
-      YM2203 clock  : 4.000MHz
-      M5205 clock   : 444598Hz; sample rate = M5205 clock / 48
-      HD63484 clock : pin50- 4.000MHz, pin52- 2.000MHz
-      VSync         : 57Hz
-
-      HD63484  : Crt Controller
-      CXQ70116 : Compatible with NEC V30 (DIP40)
-      D71011   : ? (DIP18) 710xx is series of common NEC ICs; timers, counters, parallel interface, interrupt controllers etc
-      898-3    : BI 898-3-R 22  8920  (?, DIP16, tied to HD63484)
-      YM3931   : Also printed 'SEI0100BU' (SDIP64)
-      SIS6091  : Custom QFP80 (Graphics controller?)
-      4464     : 64K x4 DRAM
-      6264       8K x8 SRAM
-      6116     : 2K x8 SRAM
-
-*/
+ * Kyuukyoku no Othello
+ * Success Corp. 1990
+ *
+ * PCB Layout
+ *
+ * SSS8906
+ * |------------------------------------------|
+ * | YM3014 DSW2  DSW1           4464    4464 |
+ * |                             4464    4464 |
+ * |              YM2203         4464    4464 |
+ * |J      M5205  Z80            4464    4464 |
+ * |A             6116           4464    4464 |
+ * |M             PAL            4464    4464 |
+ * |M                            4464    4464 |
+ * |A  ROM6                      4464    4464 |
+ * |              ROM5           HD63484      |
+ * | YM3931                             898-3 |
+ * |                  SIS6091                 |
+ * |                                          |
+ * |                                          |
+ * | PAL                                      |
+ * | PAL              ROM3  ROM4              |
+ * |                                    PAL   |
+ * |                  ROM2  ROM1              |
+ * | CXQ70116                                 |
+ * | D71011           6264  6264              |
+ * |16MHz     PAL     6264  6264              |
+ * |------------------------------------------|
+ * Notes:
+ *       Z80 clock     : 4.000MHz
+ *       CXQ70116 clock: 16.000MHz
+ *       YM3931 clock  : 4.000MHz
+ *       YM2203 clock  : 4.000MHz
+ *       M5205 clock   : 444598Hz; sample rate = M5205 clock / 48
+ *       HD63484 clock : pin50- 4.000MHz, pin52- 2.000MHz
+ *       VSync         : 57Hz
+ *
+ *       HD63484  : Crt Controller
+ *       CXQ70116 : Compatible with NEC V30 (DIP40)
+ *       D71011   : ? (DIP18) 710xx is series of common NEC ICs; timers, counters, parallel interface, interrupt controllers etc
+ *       898-3    : BI 898-3-R 22  8920  (?, DIP16, tied to HD63484)
+ *       YM3931   : Also printed 'SEI0100BU' (SDIP64)
+ *       SIS6091  : Custom QFP80 (Graphics controller?)
+ *       4464     : 64K x4 DRAM
+ *       6264       8K x8 SRAM
+ *       6116     : 2K x8 SRAM
+ */
 
 
 ROM_START( kothello )

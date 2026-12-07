@@ -1,10 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Eric Smith
 /*
- * mathbox.h: math box simulation (Battlezone/Red Baron/Tempest)
+ * Math box simulation (Battlezone/Red Baron/Tempest)
  *
  * Copyright 1991, 1992, 1993, 1996 Eric Smith
- *
  */
 
 typedef short s16;

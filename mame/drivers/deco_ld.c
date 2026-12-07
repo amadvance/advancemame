@@ -1,28 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese
-/***************************************************************************
-
-Bega's Battle (c) 1983 Data East Corporation
-
-Cobra Command (LD) and Road Blaster (c) 1984-1985 Data East Corporation
-
-Preliminary driver by Angelo Salese
-
-Main processor  - 6502
-                - EF68B50P   communications interface
-                - AM2950DC   I/O port to sound processor
-
-Sound processor - 6502
-             2x - AY-3-8910
-
-There are three hardware versions of Cobra Command (LD):
-
-Data East single PCB, Pioneer LD-V1000
-Data East 3-boardset, same hardware as Bega's Battle & Road Blaster, Sony
-LDP-1000
-MACH3 conversion kit (ROMs, disc, decals), Pioneer PR-8210
-
-***************************************************************************/
+/*
+ * Bega's Battle (c) 1983 Data East Corporation
+ *
+ * Cobra Command (LD) and Road Blaster (c) 1984-1985 Data East Corporation
+ *
+ * Preliminary driver by Angelo Salese
+ *
+ * Main processor  - 6502
+ *                 - EF68B50P   communications interface
+ *                 - AM2950DC   I/O port to sound processor
+ *
+ * Sound processor - 6502
+ *              2x - AY-3-8910
+ *
+ * There are three hardware versions of Cobra Command (LD):
+ *
+ * Data East single PCB, Pioneer LD-V1000
+ * Data East 3-boardset, same hardware as Bega's Battle & Road Blaster, Sony
+ * LDP-1000
+ * MACH3 conversion kit (ROMs, disc, decals), Pioneer PR-8210
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -167,7 +165,9 @@ static READ8_HANDLER( sound_status_r )
 	return 0xff ^ 0x40;
 }
 
-/* the laserdisc player and its serial interface are not emulated */
+/**
+ * The laserdisc player and its serial interface are not emulated
+ */
 static READ8_HANDLER( acia_status_r )
 {
 	return 0xff;

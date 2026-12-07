@@ -1,69 +1,64 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/******************************************************************************
-	KIM-1
-
-	system driver
-
-	Juergen Buchmueller, Oct 1999
-
-    KIM-1 memory map
-
-    range     short     description
-    0000-03FF RAM
-    1400-16FF ???
-    1700-173F 6530-003  see 6530
-    1740-177F 6530-002  see 6530
-    1780-17BF RAM       internal 6530-003
-    17C0-17FF RAM       internal 6530-002
-    1800-1BFF ROM       internal 6530-003
-    1C00-1FFF ROM       internal 6530-002
-
-    6530
-    offset  R/W short   purpose
-    0       X   DRA     Data register A
-    1       X   DDRA    Data direction register A
-    2       X   DRB     Data register B
-    3       X   DDRB    Data direction register B
-    4       W   CNT1T   Count down from value, divide by 1, disable IRQ
-    5       W   CNT8T   Count down from value, divide by 8, disable IRQ
-    6       W   CNT64T  Count down from value, divide by 64, disable IRQ
-            R   LATCH   Read current counter value, disable IRQ
-    7       W   CNT1KT  Count down from value, divide by 1024, disable IRQ
-            R   STATUS  Read counter statzs, bit 7 = 1 means counter overflow
-    8       X   DRA     Data register A
-    9       X   DDRA    Data direction register A
-    A       X   DRB     Data register B
-    B       X   DDRB    Data direction register B
-    C       W   CNT1I   Count down from value, divide by 1, enable IRQ
-    D       W   CNT8I   Count down from value, divide by 8, enable IRQ
-    E       W   CNT64I  Count down from value, divide by 64, enable IRQ
-            R   LATCH   Read current counter value, enable IRQ
-    F       W   CNT1KI  Count down from value, divide by 1024, enable IRQ
-            R   STATUS  Read counter statzs, bit 7 = 1 means counter overflow
-
-    6530-002 (U2)
-        DRA bit write               read
-        ---------------------------------------------
-            0-6 segments A-G        key columns 1-7
-            7   PTR                 KBD
-
-        DRB bit write               read
-        ---------------------------------------------
-            0   PTR                 -/-
-            1-4 dec 1-3 key row 1-3
-                    4   RW3
-                    5-9 7-seg   1-6
-    6530-003 (U3)
-        DRA bit write               read
-        ---------------------------------------------
-            0-7 bus PA0-7           bus PA0-7
-
-        DRB bit write               read
-        ---------------------------------------------
-            0-7 bus PB0-7           bus PB0-7
-
-******************************************************************************/
+/*
+ * KIM-1
+ *
+ * system driver
+ *
+ * Juergen Buchmueller, Oct 1999
+ *
+ * KIM-1 memory map
+ *
+ * range     short     description
+ * 0000-03FF RAM
+ * 1400-16FF ???
+ * 1700-173F 6530-003  see 6530
+ * 1740-177F 6530-002  see 6530
+ * 1780-17BF RAM       internal 6530-003
+ * 17C0-17FF RAM       internal 6530-002
+ * 1800-1BFF ROM       internal 6530-003
+ * 1C00-1FFF ROM       internal 6530-002
+ *
+ * 6530
+ * offset  R/W short   purpose
+ * 0       X   DRA     Data register A
+ * 1       X   DDRA    Data direction register A
+ * 2       X   DRB     Data register B
+ * 3       X   DDRB    Data direction register B
+ * 4       W   CNT1T   Count down from value, divide by 1, disable IRQ
+ * 5       W   CNT8T   Count down from value, divide by 8, disable IRQ
+ * 6       W   CNT64T  Count down from value, divide by 64, disable IRQ
+ *         R   LATCH   Read current counter value, disable IRQ
+ * 7       W   CNT1KT  Count down from value, divide by 1024, disable IRQ
+ *         R   STATUS  Read counter statzs, bit 7 = 1 means counter overflow
+ * 8       X   DRA     Data register A
+ * 9       X   DDRA    Data direction register A
+ * A       X   DRB     Data register B
+ * B       X   DDRB    Data direction register B
+ * C       W   CNT1I   Count down from value, divide by 1, enable IRQ
+ * D       W   CNT8I   Count down from value, divide by 8, enable IRQ
+ * E       W   CNT64I  Count down from value, divide by 64, enable IRQ
+ *         R   LATCH   Read current counter value, enable IRQ
+ * F       W   CNT1KI  Count down from value, divide by 1024, enable IRQ
+ *         R   STATUS  Read counter statzs, bit 7 = 1 means counter overflow
+ *
+ * 6530-002 (U2)
+ *     DRA bit write               read
+ *         0-6 segments A-G        key columns 1-7
+ *         7   PTR                 KBD
+ *
+ *     DRB bit write               read
+ *         0   PTR                 -/-
+ *         1-4 dec 1-3 key row 1-3
+ *                 4   RW3
+ *                 5-9 7-seg   1-6
+ * 6530-003 (U3)
+ *     DRA bit write               read
+ *         0-7 bus PA0-7           bus PA0-7
+ *
+ *     DRB bit write               read
+ *         0-7 bus PB0-7           bus PB0-7
+ */
 
 #include "driver.h"
 #include "includes/kim1.h"
@@ -217,5 +212,5 @@ SYSTEM_CONFIG_START(kim1)
 	CONFIG_DEVICE(kim1_cassette_getinfo)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME      PARENT    COMPAT	MACHINE   INPUT     INIT      CONFIG  COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT    COMPAT	MACHINE   INPUT     INIT      CONFIG  COMPANY   FULLNAME */
 COMP( 1975, kim1,	  0, 		0,		kim1,	  kim1, 	kim1,	  kim1,	  "MOS Technologies",  "KIM-1" , 0)

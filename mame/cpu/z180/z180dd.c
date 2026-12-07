@@ -5,9 +5,6 @@ OP(illegal,1) {
 			cpu_getactivecpu(), cpu_readop((_PCD-1)&0xffff), cpu_readop(_PCD));
 }
 
-/**********************************************************
- * IX register related opcodes (DD prefix)
- **********************************************************/
 OP(dd,00) { illegal_1(); op_00();									} /* DB   DD          */
 OP(dd,01) { illegal_1(); op_01();									} /* DB   DD          */
 OP(dd,02) { illegal_1(); op_02();									} /* DB   DD          */

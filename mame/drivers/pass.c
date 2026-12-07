@@ -1,104 +1,97 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Pass (c)1992, Oksan
-
- Driver by David Haywood
- Inputs by Stephh
-
- Is that a Korean flag I see?  Are Oksan maybe a Korean Developer?
-
- Information from ReadMe
- -----------------------
-
- Pass, Oksan, 1992
- CPU : MC68000P10
- Sound : YM2203C
- Other main chips : Goldstar Z8400B PS, 4 * Hyundai HY6264ALP-10
- Also : PAL20L8ACNS
- The rest all TTl chips
-
- 8 dipswitches (1 bank)
- speed : 14.31818MHz
- Rest see pic
- (included was scans of the board)
-
- ----------------------
-
- Working Notes:
-
- 68k interrupts
- lev 1 : 0x64 : 0000 0500 - vblank?
- lev 2 : 0x68 : 0000 0500 - vblank?
- lev 3 : 0x6c : 0000 0500 - vblank?
- lev 4 : 0x70 : 0000 0500 - vblank?
- lev 5 : 0x74 : 0000 0500 - vblank?
- lev 6 : 0x78 : 0000 0500 - vblank?
- lev 7 : 0x7c : 0000 0500 - vblank?
-    (all point to the same place ..)
-
- z80 interrupts
- 0x38 looks to have a valid IRQ
- 0x66 might be valid NMI
-
- -- stephh's notes on the inputs --
-
- reads from 0x230100.w :
-
-   0x001066 : mask = 0xe000 (coinage)
-
-   0x00124e : mask = 0x0300 (player 1 lives)
-   0x001292 : mask = 0x0300 (player 2 lives)
-
-   0x0046ea : mask = 0x0001 (unknown effect - flip ? demo sounds ?) ->
-
-   0x004182 : mask = 0x1800 (time, difficulty)
-
-
- reads from 0x230200.w :
-
-   0x001000 : mask = 0xffff -> >>  0 in 0x080010
-   0x001000 : mask = 0x00f0 -> >>  4 in 0x080016 (player 1 directions)
-   0x001000 : mask = 0xf000 -> >> 12 in 0x080018 (player 2 directions)
-
-
- 0x080010.w : inputs
-
-   bit 00 : COIN1
-   bit 01 : START1
-   bit 02 : tested at 0x002bca, 0x002f00, 0x004c26, 0x00c25e, 0x001f48, 0x00c474, 0x00c628
-   bit 03 : tested at 0x002bca, 0x002f00, 0x004c4c, 0x00c2ce, 0x00c644
-   bit 04 : UP
-   bit 05 : DOWN
-   bit 06 : LEFT
-   bit 07 : RIGHT
-
-   bit 08 : COIN2
-   bit 09 : START2
-   bit 10 : tested at 0x002bca, 0x002f00, 0x004c8a, 0x00c2a8, 0x0021b8
-   bit 11 : tested at 0x002bca, 0x002f00, 0x004cb0, 0x00c282
-   bit 12 : UP
-   bit 13 : DOWN
-   bit 14 : LEFT
-   bit 15 : RIGHT
-
-
- 0x080014.w : credits (max = 0x005a)
-
- 0x08007e.w : lives (player 1)
- 0x080080.w : lives (player 2)
-
- 0x080002.w : time (0x0000-0x0099, BCD coded)
-
- --- Game Notes ---
-
- Graphical Glitches caused when 2 sprites are close together are NOT bugs, the Sprites are
- infact contructed from a tilemap made of 4x4 tiles.
-
- I imagine flicker on the main character at times is also correct.
-
- Its rather interesting to see a game this old using 8bpp tiles
-
-
+/*
+ * Pass (c)1992, Oksan
+ *
+ * Driver by David Haywood
+ * Inputs by Stephh
+ *
+ * Is that a Korean flag I see?  Are Oksan maybe a Korean Developer?
+ *
+ * Information from ReadMe
+ *
+ * Pass, Oksan, 1992
+ * CPU : MC68000P10
+ * Sound : YM2203C
+ * Other main chips : Goldstar Z8400B PS, 4 * Hyundai HY6264ALP-10
+ * Also : PAL20L8ACNS
+ * The rest all TTl chips
+ *
+ * 8 dipswitches (1 bank)
+ * speed : 14.31818MHz
+ * Rest see pic
+ * (included was scans of the board)
+ *
+ * Working Notes:
+ *
+ * 68k interrupts
+ * lev 1 : 0x64 : 0000 0500 - vblank?
+ * lev 2 : 0x68 : 0000 0500 - vblank?
+ * lev 3 : 0x6c : 0000 0500 - vblank?
+ * lev 4 : 0x70 : 0000 0500 - vblank?
+ * lev 5 : 0x74 : 0000 0500 - vblank?
+ * lev 6 : 0x78 : 0000 0500 - vblank?
+ * lev 7 : 0x7c : 0000 0500 - vblank?
+ *    (all point to the same place ..)
+ *
+ * z80 interrupts
+ * 0x38 looks to have a valid IRQ
+ * 0x66 might be valid NMI
+ *
+ * -- stephh's notes on the inputs --
+ *
+ * reads from 0x230100.w :
+ *
+ *   0x001066 : mask = 0xe000 (coinage)
+ *
+ *   0x00124e : mask = 0x0300 (player 1 lives)
+ *   0x001292 : mask = 0x0300 (player 2 lives)
+ *
+ *   0x0046ea : mask = 0x0001 (unknown effect - flip ? demo sounds ?) ->
+ *
+ *   0x004182 : mask = 0x1800 (time, difficulty)
+ *
+ * reads from 0x230200.w :
+ *
+ *   0x001000 : mask = 0xffff -> >>  0 in 0x080010
+ *   0x001000 : mask = 0x00f0 -> >>  4 in 0x080016 (player 1 directions)
+ *   0x001000 : mask = 0xf000 -> >> 12 in 0x080018 (player 2 directions)
+ *
+ * 0x080010.w : inputs
+ *
+ *   bit 00 : COIN1
+ *   bit 01 : START1
+ *   bit 02 : tested at 0x002bca, 0x002f00, 0x004c26, 0x00c25e, 0x001f48, 0x00c474, 0x00c628
+ *   bit 03 : tested at 0x002bca, 0x002f00, 0x004c4c, 0x00c2ce, 0x00c644
+ *   bit 04 : UP
+ *   bit 05 : DOWN
+ *   bit 06 : LEFT
+ *   bit 07 : RIGHT
+ *
+ *   bit 08 : COIN2
+ *   bit 09 : START2
+ *   bit 10 : tested at 0x002bca, 0x002f00, 0x004c8a, 0x00c2a8, 0x0021b8
+ *   bit 11 : tested at 0x002bca, 0x002f00, 0x004cb0, 0x00c282
+ *   bit 12 : UP
+ *   bit 13 : DOWN
+ *   bit 14 : LEFT
+ *   bit 15 : RIGHT
+ *
+ * 0x080014.w : credits (max = 0x005a)
+ *
+ * 0x08007e.w : lives (player 1)
+ * 0x080080.w : lives (player 2)
+ *
+ * 0x080002.w : time (0x0000-0x0099, BCD coded)
+ *
+ * --- Game Notes ---
+ *
+ * Graphical Glitches caused when 2 sprites are close together are NOT bugs, the Sprites are
+ * infact contructed from a tilemap made of 4x4 tiles.
+ *
+ * I imagine flicker on the main character at times is also correct.
+ *
+ * Its rather interesting to see a game this old using 8bpp tiles
  */
 
 #include "driver.h"
@@ -115,8 +108,9 @@ VIDEO_UPDATE( pass );
 WRITE16_HANDLER( pass_fg_videoram_w );
 WRITE16_HANDLER( pass_bg_videoram_w );
 
-/* end in vidhrdw */
-
+/**
+ * End in vidhrdw
+ */
 static WRITE16_HANDLER ( pass_soundwrite )
 {
 	soundlatch_w(0,data & 0xff);
@@ -136,8 +130,8 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( pass_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x080000, 0x083fff) AM_WRITE(MWA16_RAM)
-	AM_RANGE(0x200000, 0x200fff) AM_WRITE(pass_bg_videoram_w) AM_BASE(&pass_bg_videoram) // Background
-	AM_RANGE(0x210000, 0x213fff) AM_WRITE(pass_fg_videoram_w) AM_BASE(&pass_fg_videoram) // Foreground
+	AM_RANGE(0x200000, 0x200fff) AM_WRITE(pass_bg_videoram_w) AM_BASE(&pass_bg_videoram) /* Background */
+	AM_RANGE(0x210000, 0x213fff) AM_WRITE(pass_fg_videoram_w) AM_BASE(&pass_fg_videoram) /* Foreground */
 	AM_RANGE(0x220000, 0x2203ff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x230000, 0x230001) AM_WRITE(pass_soundwrite)
 ADDRESS_MAP_END
@@ -173,28 +167,28 @@ ADDRESS_MAP_END
 /* todo : work out function of unknown but used dsw */
 INPUT_PORTS_START( pass )
 	PORT_START	/* DSW */
-	PORT_DIPNAME( 0x0001, 0x0001, "Unknown SW 0-0" )	// USED ! Check code at 0x0046ea
+	PORT_DIPNAME( 0x0001, 0x0001, "Unknown SW 0-0" )	/* USED ! Check code at 0x0046ea */
 	PORT_DIPSETTING(      0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0002, 0x0002, "Unused SW 0-1" )		// Unused ?
+	PORT_DIPNAME( 0x0002, 0x0002, "Unused SW 0-1" )		/* Unused ? */
 	PORT_DIPSETTING(      0x0002, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0004, 0x0004, "Unused SW 0-2" )		// Unused ?
+	PORT_DIPNAME( 0x0004, 0x0004, "Unused SW 0-2" )		/* Unused ? */
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0008, 0x0008, "Unused SW 0-3" )		// Unused ?
+	PORT_DIPNAME( 0x0008, 0x0008, "Unused SW 0-3" )		/* Unused ? */
 	PORT_DIPSETTING(      0x0008, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0010, 0x0010, "Unused SW 0-4" )		// Unused ?
+	PORT_DIPNAME( 0x0010, 0x0010, "Unused SW 0-4" )		/* Unused ? */
 	PORT_DIPSETTING(      0x0010, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0020, 0x0020, "Unused SW 0-5" )		// Unused ?
+	PORT_DIPNAME( 0x0020, 0x0020, "Unused SW 0-5" )		/* Unused ? */
 	PORT_DIPSETTING(      0x0020, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0040, 0x0040, "Unused SW 0-6" )		// Unused ?
+	PORT_DIPNAME( 0x0040, 0x0040, "Unused SW 0-6" )		/* Unused ? */
 	PORT_DIPSETTING(      0x0040, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0080, 0x0080, "Unused SW 0-7" )		// Unused ?
+	PORT_DIPNAME( 0x0080, 0x0080, "Unused SW 0-7" )		/* Unused ? */
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0300, 0x0300, DEF_STR( Lives ) )
@@ -202,16 +196,16 @@ INPUT_PORTS_START( pass )
 	PORT_DIPSETTING(      0x0300, "3" )
 	PORT_DIPSETTING(      0x0100, "4" )
 	PORT_DIPSETTING(      0x0200, "5" )
-	PORT_DIPNAME( 0x0400, 0x0400, "Unused SW 0-10" )	// Unused ?
+	PORT_DIPNAME( 0x0400, 0x0400, "Unused SW 0-10" )	/* Unused ? */
 	PORT_DIPSETTING(      0x0400, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x1800, 0x0000, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( Easy ) )			// Time = 99
-	PORT_DIPSETTING(      0x1800, DEF_STR( Normal ) )			// Time = 88
-	PORT_DIPSETTING(      0x0800, DEF_STR( Hard ) )			// Time = 77
-	PORT_DIPSETTING(      0x1000, DEF_STR( Hardest ) )			// Time = 66
+	PORT_DIPSETTING(      0x0000, DEF_STR( Easy ) )			/* Time = 99 */
+	PORT_DIPSETTING(      0x1800, DEF_STR( Normal ) )			/* Time = 88 */
+	PORT_DIPSETTING(      0x0800, DEF_STR( Hard ) )			/* Time = 77 */
+	PORT_DIPSETTING(      0x1000, DEF_STR( Hardest ) )			/* Time = 66 */
 	PORT_DIPNAME( 0xe000, 0xe000, DEF_STR( Coinage ) )
-//  PORT_DIPSETTING(      0x0000, DEF_STR( 4C_1C ) )
+/* PORT_DIPSETTING(      0x0000, DEF_STR( 4C_1C ) ) */
 	PORT_DIPSETTING(      0x8000, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x4000, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0xc000, DEF_STR( 2C_1C ) )

@@ -1,26 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*** t11: Portable DEC T-11 emulator ******************************************
-
-    Copyright (C) Aaron Giles 1998
-
-    Opcode table plus function prototypes
-
-*****************************************************************************/
+/*
+ * t11: Portable DEC T-11 emulator
+ *
+ * Copyright (C) Aaron Giles 1998
+ *
+ * Opcode table plus function prototypes
+ */
 
 /*
-
-modes:
-  rg = register
-  rgd = register deferred
-  in = increment
-  ind = increment deferred
-  de = decrement
-  ded = decrement deferred
-  ix = index
-  ixd = index deferred
-
-*/
+ * modes:
+ *   rg = register
+ *   rgd = register deferred
+ *   in = increment
+ *   ind = increment deferred
+ *   de = decrement
+ *   ded = decrement deferred
+ *   ix = index
+ *   ixd = index deferred
+ */
 
 static void op_0000(void);
 static void illegal(void);

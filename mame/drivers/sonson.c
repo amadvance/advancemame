@@ -1,53 +1,49 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/***************************************************************************
-
-Son Son memory map (preliminary)
-
-driver by Mirko Buffoni
-
-
-MAIN CPU:
-
-0000-0fff RAM
-1000-13ff Video RAM
-1400-17ff Color RAM
-2020-207f Sprites
-4000-ffff ROM
-
-read:
-3002      IN0
-3003      IN1
-3004      IN2
-3005      DSW0
-3006      DSW1
-
-write:
-3000      horizontal scroll
-3008      watchdog reset
-3018      flipscreen (inverted)
-3010      command for the audio CPU
-3019      trigger FIRQ on audio CPU
-
-
-SOUND CPU:
-0000-07ff RAM
-e000-ffff ROM
-
-read:
-a000      command from the main CPU
-
-write:
-2000      8910 #1 control
-2001      8910 #1 write
-4000      8910 #2 control
-4001      8910 #2 write
-
-TODO:
-
-- Fix Service Mode Output Test: press p1/p2 shot to insert coin
-
-***************************************************************************/
+/*
+ * Son Son memory map (preliminary)
+ *
+ * driver by Mirko Buffoni
+ *
+ * MAIN CPU:
+ *
+ * 0000-0fff RAM
+ * 1000-13ff Video RAM
+ * 1400-17ff Color RAM
+ * 2020-207f Sprites
+ * 4000-ffff ROM
+ *
+ * read:
+ * 3002      IN0
+ * 3003      IN1
+ * 3004      IN2
+ * 3005      DSW0
+ * 3006      DSW1
+ *
+ * write:
+ * 3000      horizontal scroll
+ * 3008      watchdog reset
+ * 3018      flipscreen (inverted)
+ * 3010      command for the audio CPU
+ * 3019      trigger FIRQ on audio CPU
+ *
+ * SOUND CPU:
+ * 0000-07ff RAM
+ * e000-ffff ROM
+ *
+ * read:
+ * a000      command from the main CPU
+ *
+ * write:
+ * 2000      8910 #1 control
+ * 2001      8910 #1 write
+ * 4000      8910 #2 control
+ * 4001      8910 #2 write
+ *
+ * TODO:
+ *
+ * - Fix Service Mode Output Test: press p1/p2 shot to insert coin
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -273,12 +269,6 @@ static MACHINE_DRIVER_START( sonson )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( sonson )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code + 3*16k for the banked ROMs images */

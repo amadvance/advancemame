@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese
-/***************************************************************************
-
-	machine/pc8801.c
-
-	NEC PC-8801 series machine emulation
-
-***************************************************************************/
+/*
+ * NEC PC-8801 series machine emulation
+ */
 
 #include <time.h>
 #include "driver.h"
@@ -83,7 +79,9 @@ static UINT8 pc8801_i8255_1_pc = 0;
 
 static mame_timer *pc8801_rtc_timer = NULL;
 
-/* 8255 PPI cross-CPU communication */
+/**
+ * 8255 PPI cross-CPU communication
+ */
 static READ8_HANDLER( load_8255_chip0_A ) { return ppi8255_get_portB(1); }
 static READ8_HANDLER( load_8255_chip1_A ) { return ppi8255_get_portB(0); }
 static READ8_HANDLER( load_8255_chip0_B ) { return ppi8255_get_portA(1); }
@@ -110,7 +108,9 @@ const ppi8255_interface pc8801_8255_config =
 	{ write_8255_chip0_C, write_8255_chip1_C }
 };
 
-/* FDC callbacks */
+/**
+ * FDC callbacks
+ */
 static void pc8801_fdc_interrupt(int state)
 {
 	cpunum_set_input_line(1, 0, state ? HOLD_LINE : CLEAR_LINE);
@@ -156,7 +156,9 @@ WRITE8_HANDLER( pc8801_fdc_drive_mode_w )
 	/* drive mode: 2D, 2DD, 2HD */
 }
 
-/* Interrupt handling */
+/**
+ * Interrupt handling
+ */
 static int pc8801_irq_callback(int irqline)
 {
 	if (pc8801_sound_irq_latch)
@@ -236,7 +238,9 @@ WRITE8_HANDLER( pc8801_irq_mask_w )
 		cpunum_set_input_line(0, 0, CLEAR_LINE);
 }
 
-/* Memory read / write handlers */
+/**
+ * Memory read / write handlers
+ */
 READ8_HANDLER( pc8801_mem_r )
 {
 	if (offset <= 0x7fff)
@@ -368,7 +372,9 @@ WRITE8_HANDLER( pc8801_mem_w )
 	}
 }
 
-/* Control ports */
+/**
+ * Control ports
+ */
 READ8_HANDLER( pc8801_ctrl_r )
 {
 	UINT8 res = readinputportbytag_safe("CTRL", 0xff);

@@ -1,10 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/******************************************************************************
- sharp pocket computers
- pc1401/pc1403
- PeT mess@utanet.at May 2000
-******************************************************************************/
+/*
+ * sharp pocket computers
+ * pc1401/pc1403
+ * PeT mess@utanet.at May 2000
+ */
 
 #include "driver.h"
 #include "cpu/sc61860/sc61860.h"
@@ -20,80 +20,87 @@
 
 /* pc1280?? */
 
-/* pc126x
-   port
-   1 ?
-   2 +6v
-   3 gnd
-   4 f0
-   5 f1
-   6 load
-   7 save
-   8 ib7
-   9 ib6
-  10 ib5
-  11 ib4 */
+/*
+ * pc126x
+ *  port
+ *  1 ?
+ *  2 +6v
+ *  3 gnd
+ *  4 f0
+ *  5 f1
+ *  6 load
+ *  7 save
+ *  8 ib7
+ *  9 ib6
+ * 10 ib5
+ * 11 ib4
+ */
 
-/* pc1350 other keyboard,
-   f2 instead f0 at port
-   port
-   1 ?
-   2 +6v
-   3 gnd
-   4 f2
-   5 f1
-   6 load
-   7 save
-   8 ib7
-   9 ib6
-  10 ib5
-  11 ib4
-*/
+/*
+ * pc1350 other keyboard,
+ *  f2 instead f0 at port
+ *  port
+ *  1 ?
+ *  2 +6v
+ *  3 gnd
+ *  4 f2
+ *  5 f1
+ *  6 load
+ *  7 save
+ *  8 ib7
+ *  9 ib6
+ * 10 ib5
+ * 11 ib4
+ */
 
-/* similar computers
-   pc1260/1261
-   pc1402/1403
-   pc1421 */
-/* pc140x
-   a,b0..b5 keyboard matrix
-   b0 off key
-   c0 display on
-   c1 counter reset
-   c2 cpu halt
-   c3 computer off
-   c4 beeper frequency (1 4khz, 0 2khz), or (c5=0) membran pos1/pos2
-   c5 beeper on
-   c6 beeper steuerung
+/*
+ * similar computers
+ * pc1260/1261
+ * pc1402/1403
+ * pc1421
+ */
+/*
+ * pc140x
+ *  a,b0..b5 keyboard matrix
+ *  b0 off key
+ *  c0 display on
+ *  c1 counter reset
+ *  c2 cpu halt
+ *  c3 computer off
+ *  c4 beeper frequency (1 4khz, 0 2khz), or (c5=0) membran pos1/pos2
+ *  c5 beeper on
+ *  c6 beeper steuerung
+ *
+ *  port
+ *  1 ?
+ *  2 +6v
+ *  3 gnd
+ *  4 f0
+ *  5 f1
+ *  6 load
+ *  7 save
+ *  8 ib7
+ *  9 ib6
+ * 10 ?
+ * 11 ?
+ */
 
-   port
-   1 ?
-   2 +6v
-   3 gnd
-   4 f0
-   5 f1
-   6 load
-   7 save
-   8 ib7
-   9 ib6
-  10 ?
-  11 ?
-*/
-
-/* special keys
-   red c-ce and reset; warm boot, program NOT lost*/
-
+/**
+ * Special keys
+ * red c-ce and reset; warm boot, program NOT lost
+ */
 static ADDRESS_MAP_START( pc1401_mem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE( 0x0000, 0x1fff) AM_ROM
 	AM_RANGE( 0x2000, 0x47ff) AM_READ( MRA8_RAM )
-/*	{ 0x2000, 0x3fff, MWA8_RAM }, // done in pc1401_machine_init */
-/*	{ 0x5000, 0x57ff, ? }, */
+/* { 0x2000, 0x3fff, MWA8_RAM }, // done in pc1401_machine_init */
+/* { 0x5000, 0x57ff, ? }, */
 	AM_RANGE( 0x6000, 0x67ff) AM_READWRITE( pc1401_lcd_read, pc1401_lcd_write ) AM_MIRROR(0x1000)
 	AM_RANGE( 0x8000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( pc1251_mem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE( 0x0000, 0x1fff) AM_ROM
-//	{ 0x2000, 0x3fff, MRA8_RAM },
+/* { 0x2000, 0x3fff, MRA8_RAM }, */
 	AM_RANGE( 0x4000, 0x7fff) AM_ROM
 	AM_RANGE( 0xa000, 0xcbff) AM_ROM
 	AM_RANGE( 0xf800, 0xf8ff) AM_READWRITE( pc1251_lcd_read, pc1251_lcd_write)
@@ -242,7 +249,7 @@ INPUT_PORTS_START( pc1403 )
 	PORT_DIPSETTING( 0x00, "PC1403(8KB)" )
 	PORT_DIPSETTING( 0x80, "PC1403H(32KB)" )
 
-    // normally no contrast control!
+    /* normally no contrast control! */
     PORT_DIPNAME   ( 7, 2, "Contrast")
 	PORT_DIPSETTING( 0, "0/Low" )
 	PORT_DIPSETTING( 1, "1" )
@@ -510,16 +517,19 @@ static MACHINE_DRIVER_START( pc1401 )
 	MDRV_NVRAM_HANDLER( pc1401 )
 
 	/*
-	   aim: show sharp with keyboard
-	   resolution depends on the dots of the lcd
-	   (lcd dot displayed as 2x3 pixel)
-	   it seams to have 3/4 ratio in the real pc1401 */
+	 * aim: show sharp with keyboard
+	 * resolution depends on the dots of the lcd
+	 * (lcd dot displayed as 2x3 pixel)
+	 * it seams to have 3/4 ratio in the real pc1401
+	 */
     /* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(594, 273)
 	MDRV_VISIBLE_AREA(0, 594-1, 0, 273-1)
-//	MDRV_SCREEN_SIZE(640, 273)
-//	MDRV_VISIBLE_AREA(0, 640-1, 0, 273-1)
+/*
+ * MDRV_SCREEN_SIZE(640, 273)
+ * MDRV_VISIBLE_AREA(0, 640-1, 0, 273-1)
+ */
 	MDRV_GFXDECODE( pc1401_gfxdecodeinfo )
 	MDRV_PALETTE_LENGTH(248 + 32768)
 	MDRV_COLORTABLE_LENGTH( 16 )
@@ -529,7 +539,7 @@ static MACHINE_DRIVER_START( pc1401 )
 	MDRV_VIDEO_UPDATE( pc1401 )
 
 	/* sound hardware */
-	/*MDRV_SOUND_ADD(DAC, pocketc_sound_interface)*/
+	/* MDRV_SOUND_ADD(DAC, pocketc_sound_interface) */
 MACHINE_DRIVER_END
 
 
@@ -552,8 +562,10 @@ static MACHINE_DRIVER_START( pc1251 )
 	/* video hardware */
 	MDRV_SCREEN_SIZE(608, 300)
 	MDRV_VISIBLE_AREA(0, 608-1, 0, 300-1)
-//	MDRV_SCREEN_SIZE(640, 334)
-//	MDRV_VISIBLE_AREA(0, 640-1, 0, 334-1)
+/*
+ * MDRV_SCREEN_SIZE(640, 334)
+ * MDRV_VISIBLE_AREA(0, 640-1, 0, 334-1)
+ */
 	MDRV_GFXDECODE( pc1251_gfxdecodeinfo )
 
 	MDRV_VIDEO_UPDATE( pc1251 )
@@ -578,14 +590,17 @@ static MACHINE_DRIVER_START( pc1350 )
 	MDRV_NVRAM_HANDLER( pc1350 )
 
 	/*
-	   aim: show sharp with keyboard
-	   resolution depends on the dots of the lcd
-	   (lcd dot displayed as 2x2 pixel) */
+	 * aim: show sharp with keyboard
+	 * resolution depends on the dots of the lcd
+	 * (lcd dot displayed as 2x2 pixel)
+	 */
 	/* video hardware */
 	MDRV_SCREEN_SIZE(640, 252)
 	MDRV_VISIBLE_AREA(0, 640-1, 0, 252-1)
-//	MDRV_SCREEN_SIZE(640, 255)
-//	MDRV_VISIBLE_AREA(0, 640-1, 0, 255-1)
+/*
+ * MDRV_SCREEN_SIZE(640, 255)
+ * MDRV_VISIBLE_AREA(0, 640-1, 0, 255-1)
+ */
 	MDRV_GFXDECODE( pc1350_gfxdecodeinfo )
 
 	MDRV_VIDEO_UPDATE( pc1350 )
@@ -609,14 +624,17 @@ static MACHINE_DRIVER_START( pc1403 )
 	MDRV_NVRAM_HANDLER( pc1403 )
 
 	/*
-	   aim: show sharp with keyboard
-	   resolution depends on the dots of the lcd
-	   (lcd dot displayed as 2x2 pixel) */
+	 * aim: show sharp with keyboard
+	 * resolution depends on the dots of the lcd
+	 * (lcd dot displayed as 2x2 pixel)
+	 */
 	/* video hardware */
 	MDRV_SCREEN_SIZE(848, 320)
 	MDRV_VISIBLE_AREA(0, 848-1, 0, 320-1)
-//	MDRV_SCREEN_SIZE(848, 361)
-//	MDRV_VISIBLE_AREA(0, 848-1, 0, 361-1)
+/*
+ * MDRV_SCREEN_SIZE(848, 361)
+ * MDRV_VISIBLE_AREA(0, 848-1, 0, 361-1)
+ */
 
 	MDRV_VIDEO_START( pc1403 )
 	MDRV_VIDEO_UPDATE( pc1403 )
@@ -625,10 +643,12 @@ MACHINE_DRIVER_END
 
 ROM_START(pc1401)
 	ROM_REGION(0x10000,REGION_CPU1,0)
-	/* SC61860A08 5H 13LD cpu with integrated rom*/
+	/* SC61860A08 5H 13LD cpu with integrated rom */
 	ROM_LOAD("sc61860.a08", 0x0000, 0x2000, CRC(44bee438) SHA1(c5106bc8d848be1b49494ace30a26eeb1cc5e504))
-/* 5S1 SC613256 D30
-   or SC43536LD 5G 13 (LCD chip?) */
+/*
+ * 5S1 SC613256 D30
+ * or SC43536LD 5G 13 (LCD chip?)
+ */
 	ROM_LOAD("sc613256.d30", 0x8000, 0x8000, CRC(69b9d587) SHA1(fa0602e7dfee548546f801fb4cca7d73da2d8f18))
 	ROM_REGION(0x80,REGION_GFX1,0)
 ROM_END
@@ -666,36 +686,38 @@ ROM_END
 
 #define rom_pc1403h rom_pc1403
 
-// disk drive support
+/* disk drive support */
 #define io_pc1403 io_pc1401
 #define io_pc1403h io_pc1403
 
 SYSTEM_CONFIG_START(pocketc)
-//	CONFIG_DEVICE_CASSETTE(1, "", mycas_init)
+/* CONFIG_DEVICE_CASSETTE(1, "", mycas_init) */
 SYSTEM_CONFIG_END
 
 SYSTEM_CONFIG_START(pc1350)
-//	CONFIG_DEVICE_CASSETTE(1, "", mycas_init)
+/* CONFIG_DEVICE_CASSETTE(1, "", mycas_init) */
 	CONFIG_RAM_DEFAULT(4 * 1024)
 	CONFIG_RAM(12 * 1024)
 	CONFIG_RAM(20 * 1024)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME      PARENT    MACHINE   INPUT     INIT      MONITOR	COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT    MACHINE   INPUT     INIT      MONITOR	COMPANY   FULLNAME */
 
-/* cpu sc43177, sc43178 (4bit!)
-   pc 1211
-   clone tandy trs80 pocket computer
-   pc1246/pc1247
-*/
+/*
+ * cpu sc43177, sc43178 (4bit!)
+ * pc 1211
+ * clone tandy trs80 pocket computer
+ * pc1246/pc1247
+ */
 
-/* cpu lh5801
-   pc1500 
-   clone tandy pc2 look into systems/pc1500.c 
-   pc1600
-*/
+/*
+ * cpu lh5801
+ * pc1500
+ * clone tandy pc2 look into systems/pc1500.c
+ * pc1600
+ */
 
-/*    YEAR  NAME		PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG		COMPANY		FULLNAME */
+/* YEAR  NAME		PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG		COMPANY		FULLNAME */
 /* cpu sc61860 */
 COMP( 1982, pc1251,		0, 		0,		pc1251,	pc1251,	pc1251,	pocketc,	"Sharp",	"Pocket Computer 1251", GAME_NOT_WORKING)
 COMP( 198?, trs80pc3,	pc1251,	0,		pc1251,	pc1251,	pc1251,	pocketc,	"Tandy",	"TRS80 PC-3", GAME_NOT_WORKING)

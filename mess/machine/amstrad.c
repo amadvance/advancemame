@@ -1,30 +1,27 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker, Barry Rodewald
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-Amstrad hardware consists of:
-
-- General Instruments AY-3-8912 (audio and keyboard scanning)
-- Intel 8255PPI (keyboard, access to AY-3-8912, cassette etc)
-- Z80A CPU
-- 765 FDC (disc drive interface)
-- "Gate Array" (custom chip by Amstrad controlling colour, mode,
-rom/ram selection
-
-
-***************************************************************************/
+/*
+ *   machine.c
+ *
+ *   Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ *   I/O ports)
+ *
+ * Amstrad hardware consists of:
+ *
+ * - General Instruments AY-3-8912 (audio and keyboard scanning)
+ * - Intel 8255PPI (keyboard, access to AY-3-8912, cassette etc)
+ * - Z80A CPU
+ * - 765 FDC (disc drive interface)
+ * - "Gate Array" (custom chip by Amstrad controlling colour, mode,
+ * rom/ram selection
+ */
 
 #include <stdarg.h>
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "vidhrdw/m6845.h"
 #include "includes/amstrad.h"
-//#include "systems/i8255.h"
+/* #include "systems/i8255.h" */
 #include "machine/8255ppi.h"
 #include "machine/nec765.h"
 #include "devices/dsk.h"
@@ -37,7 +34,9 @@ void amstrad_setup_machine(void)
 	amstrad_reset_machine();
 }
 
-/* load CPCEMU style snapshots */
+/**
+ * Load CPCEMU style snapshots
+ */
 void amstrad_handle_snapshot(unsigned char *pSnapshot)
 {
 	int RegData;
@@ -172,7 +171,9 @@ void amstrad_handle_snapshot(unsigned char *pSnapshot)
 	amstrad_rethinkMemory();
 }
 
-/* load snapshot */
+/**
+ * Load snapshot
+ */
 SNAPSHOT_LOAD(amstrad)
 {
 	UINT8 *snapshot;

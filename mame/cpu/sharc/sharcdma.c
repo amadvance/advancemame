@@ -1,17 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
-/* SHARC DMA operations */
+/*
+ * SHARC DMA operations
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C, from sharcdma.hxx. Included from sharc.c, not compiled on its
-    own.
-
-    Only the interpreter paths are translated: MAME uses the DMA timer
-    (sharc_dma_callback) with the recompiler only; the interpreter transfers
-    one DMA word per instruction (dma_run_cycle).
-*/
+ * Differences from MAME:
+ *
+ * Written in C, from sharcdma.hxx. Included from sharc.c, not compiled on its
+ * own.
+ *
+ * Only the interpreter paths are translated: MAME uses the DMA timer
+ * (sharc_dma_callback) with the recompiler only; the interpreter transfers
+ * one DMA word per instruction (dma_run_cycle).
+ */
 
 #define DMA_PMODE_NO_PACKING        0
 #define DMA_PMODE_16_32             1
@@ -91,8 +93,10 @@ static void schedule_dma_op(int channel, UINT32 src, UINT32 dst, int src_modifie
 	m_core->dma_status |= (1 << channel);
 }
 
-/* one DMA transfer; returns 1 if a driver callback stalled it (port:
-   nothing is committed then, and the same transfer is retried later) */
+/**
+ * One DMA transfer; returns 1 if a driver callback stalled it (port:
+ * nothing is committed then, and the same transfer is retried later)
+ */
 static int dma_run_cycle(int channel)
 {
 	if (m_core->dma_status & (1 << channel))
@@ -173,9 +177,11 @@ static int dma_run_cycle(int channel)
 
 			m_core->dma_op[channel].active = 0;
 
-			/* raise interrupt if
-			    * non-chained DMA
-			    * chained-DMA with PCI set in the next chain pointer */
+			/*
+			 * raise interrupt if
+			 *  * non-chained DMA
+			 *  * chained-DMA with PCI set in the next chain pointer
+			 */
 			if (!m_core->dma_op[channel].chained || (m_core->dma_op[channel].chained && (m_core->dma_op[channel].chain_ptr & 0x20000)))
 			{
 				m_core->irptl |= (1 << (channel + 10));
@@ -197,7 +203,9 @@ static int dma_run_cycle(int channel)
 	return 0;
 }
 
-/* whole transfer at once (used by the EPROM boot) */
+/**
+ * Whole transfer at once (used by the EPROM boot)
+ */
 static void dma_op(int channel)
 {
 	int i;

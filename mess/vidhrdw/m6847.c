@@ -1,69 +1,64 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-    m6847.c
-
-	Implementation of Motorola 6847 video hardware chip
-
-	Sources:
-	M6847 data sheet
-	M6847T1 info from Rainbow magazine (10/1986-12/1986)
-
-
-	AG  AS  INTEXT  INV  GM2  GM1  GM0
-	--  --  ------  ---  ---  ---  ---	
-	 0   0       0    0    X    X    X	Internal Alphanumerics
-	 0   0       0    1    X    X    X	Internal Alphanumerics Inverted
-	 0   0       1    0    X    X    X	External Alphanumerics
-	 0   0       1    1    X    X    X	External Alphanumerics Inverted
-	 0   1       0    X    X    X    X  Semigraphics 4
-	 0   1       1    X    X    X    X  Semigraphics 6
-	 1   X       X    X    0    0    0  Graphics CG1 (64x64x4)	  (16 bpr)
-	 1   X       X    X    0    0    1  Graphics RG1 (128x64x2)   (16 bpr)
-	 1   X       X    X    0    1    0  Graphics CG2 (128x64x4)   (32 bpr)
-	 1   X       X    X    0    1    1  Graphics RG2 (128x96x2)   (16 bpr)
-	 1   X       X    X    1    0    0  Graphics CG3 (128x96x4)   (32 bpr)
-	 1   X       X    X    1    0    1  Graphics RG3 (128x192x2)  (16 bpr)
-	 1   X       X    X    1    1    0  Graphics CG6 (128x192x4)  (32 bpr)
-	 1   X       X    X    1    1    1  Graphics RG6 (256x192x2)  (32 bpr)
-
-	Note: The M6847 relies on an external source (typically a 6883 SAM chip)
-	to feed it bytes; so the BPR (bytes per row) figures are effectively
-	suggestions.  Mismatching modes is responsible for the semigraphic modes
-	on the CoCo.
-
-	Timing:
-	(source Motorola M6847 Manual)
-
-	Horizontal Sync:  Total Period: 227.5 clock cycles
-		@ CLK(0) + DHS_F			- falling edge (high to low)
-		@ CLK(16.5) + DHS_R			- rising edge (low to high)
-		@ CLK(42)					- left border start
-		@ CLK(71.5)					- body start
-		@ CLK(199.5)				- right border start
-		@ CLK(227.5) + DHS_F		- falling edge (high to low)
-		...
-
-	Field Sync:	Total Period 262*227.5 clock cycles
-		@ CLK(0) + DFS_F			- falling edge (high to low)
-	    @ CLK(32*227.5) + DFS_R		- rising edge (low to high)
-		@ CLK(262*227.5) + DFS_F	- falling edge (high to low) (262.5 for the M6847Y)
-
-	DHS_F:	550ns
-	DHS_R:	740ns
-	DFS_F:	520ns
-	DFS_R:	500ns
-
-	The M6847T1 is a later variant of the M6847 chip that implements lower
-	case support and some other nifty features.  This chip is in the CoCo 2B.
-	I have not been able to find a pinout diagram for this chip so I am
-	assuming that the extra text modes on the CoCo 2B are activated by the
-	GM2-0 pins.  This needs to be confirmed.
-
-	TODO: Implement PAL support
-
-**********************************************************************/
+/*
+ * Implementation of Motorola 6847 video hardware chip
+ *
+ * Sources:
+ * M6847 data sheet
+ * M6847T1 info from Rainbow magazine (10/1986-12/1986)
+ *
+ * AG  AS  INTEXT  INV  GM2  GM1  GM0
+ * --  --  ------  ---  ---  ---  ---
+ *  0   0       0    0    X    X    X  Internal Alphanumerics
+ *  0   0       0    1    X    X    X  Internal Alphanumerics Inverted
+ *  0   0       1    0    X    X    X  External Alphanumerics
+ *  0   0       1    1    X    X    X  External Alphanumerics Inverted
+ *  0   1       0    X    X    X    X  Semigraphics 4
+ *  0   1       1    X    X    X    X  Semigraphics 6
+ *  1   X       X    X    0    0    0  Graphics CG1 (64x64x4)    (16 bpr)
+ *  1   X       X    X    0    0    1  Graphics RG1 (128x64x2)   (16 bpr)
+ *  1   X       X    X    0    1    0  Graphics CG2 (128x64x4)   (32 bpr)
+ *  1   X       X    X    0    1    1  Graphics RG2 (128x96x2)   (16 bpr)
+ *  1   X       X    X    1    0    0  Graphics CG3 (128x96x4)   (32 bpr)
+ *  1   X       X    X    1    0    1  Graphics RG3 (128x192x2)  (16 bpr)
+ *  1   X       X    X    1    1    0  Graphics CG6 (128x192x4)  (32 bpr)
+ *  1   X       X    X    1    1    1  Graphics RG6 (256x192x2)  (32 bpr)
+ *
+ * Note: The M6847 relies on an external source (typically a 6883 SAM chip)
+ * to feed it bytes; so the BPR (bytes per row) figures are effectively
+ * suggestions.  Mismatching modes is responsible for the semigraphic modes
+ * on the CoCo.
+ *
+ * Timing:
+ * (source Motorola M6847 Manual)
+ *
+ * Horizontal Sync:  Total Period: 227.5 clock cycles
+ *     @ CLK(0) + DHS_F            - falling edge (high to low)
+ *     @ CLK(16.5) + DHS_R         - rising edge (low to high)
+ *     @ CLK(42)                   - left border start
+ *     @ CLK(71.5)                 - body start
+ *     @ CLK(199.5)                - right border start
+ *     @ CLK(227.5) + DHS_F        - falling edge (high to low)
+ *     ...
+ *
+ * Field Sync: Total Period 262*227.5 clock cycles
+ *     @ CLK(0) + DFS_F            - falling edge (high to low)
+ *     @ CLK(32*227.5) + DFS_R     - rising edge (low to high)
+ *     @ CLK(262*227.5) + DFS_F    - falling edge (high to low) (262.5 for the M6847Y)
+ *
+ * DHS_F:  550ns
+ * DHS_R:  740ns
+ * DFS_F:  520ns
+ * DFS_R:  500ns
+ *
+ * The M6847T1 is a later variant of the M6847 chip that implements lower
+ * case support and some other nifty features.  This chip is in the CoCo 2B.
+ * I have not been able to find a pinout diagram for this chip so I am
+ * assuming that the extra text modes on the CoCo 2B are activated by the
+ * GM2-0 pins.  This needs to be confirmed.
+ *
+ * TODO: Implement PAL support
+ */
 
 #include "m6847.h"
 #include "inputx.h"
@@ -138,8 +133,10 @@ struct _m6847_vdg
 	unsigned int has_custom_palette : 1;	/* needed for CoCo 3 */
 	unsigned int text_offset : 2;			/* needed for CoCo 3 */
 
-	/* video state; every scanline the video state for the scanline is copied
-	 * here and only rendered in VIDEO_UPDATE */
+	/*
+	 * video state; every scanline the video state for the scanline is copied
+	 * here and only rendered in VIDEO_UPDATE
+	 */
 	int dirty;
 	int using_custom;
 	UINT32 border[384];
@@ -1031,12 +1028,6 @@ static const m6847_variant variants[] =
 
 
 
-/*************************************
- *
- *  Utilities
- *
- *************************************/
-
 static UINT32 color(int c)
 {
 	return m6847->palette[c];
@@ -1102,12 +1093,6 @@ static UINT8 attribute_from_attr_index(int attr_index)
 }
 
 
-
-/*************************************
- *
- *  Video modes
- *
- *************************************/
 
 static void graphics_color_64(UINT32 *RESTRICT line, const m6847_pixel *RESTRICT video_data)
 {
@@ -1312,12 +1297,6 @@ static void set_dirty(void)
 
 
 
-/*************************************
- *
- *  Artifacting hack; should be in core
- *
- *************************************/
-
 static UINT32 mix_color(double factor, UINT8 c0, UINT8 c1)
 {
 	return (UINT32) (UINT8) ((c0 * (1.0 - factor)) + (c1 * (0.0 + factor)) + 0.5);
@@ -1327,13 +1306,15 @@ static UINT32 mix_color(double factor, UINT8 c0, UINT8 c1)
 
 static void apply_artifacts(UINT32 *line)
 {
-	/* Boy this code sucks; this code was adapted from the old M6847
+	/*
+	 * Boy this code sucks; this code was adapted from the old M6847
 	 * artifacting implmentation.  The only reason that it didn't look as
 	 * horrible was because the code around it sucked as well.  Now that I
 	 * have cleaned everything up, the ugliness is much more prominent.
 	 *
 	 * Hopefully we will have a generic artifacting algorithm that plugs into
-	 * the MESS/MAME core directly so we can chuck this hack */
+	 * the MESS/MAME core directly so we can chuck this hack
+	 */
 	static const double artifact_colors[14*3] =
 	{
 		0.157, 0.000, 0.157, /* [ 1] - dk purple   (reverse  2) */
@@ -1457,12 +1438,6 @@ INPUT_PORTS_START( m6847_artifacting )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Scanline operations
- *
- *************************************/
 
 static int get_scanline(void)
 {
@@ -1602,12 +1577,6 @@ void m6847_video_changed(void)
 
 
 
-/*************************************
- *
- *  Sync callbacks
- *
- *************************************/
-
 static void set_horizontal_sync(void)
 {
 	mame_time fire_time = mame_timer_firetime(m6847->hs_fall_timer);
@@ -1625,12 +1594,6 @@ static void set_field_sync(void)
 }
 
 
-
-/*************************************
- *
- *  Field sync/Horizontal sync timers
- *
- *************************************/
 
 static void hs_fall(int dummy)
 {
@@ -1686,12 +1649,6 @@ static void fs_rise(int dummy)
 
 
 
-/*************************************
- *
- *  Debugging
- *
- *************************************/
-
 #if defined(MAME_DEBUG) && defined(NEW_DEBUGGER)
 
 static void execute_dumpscanline(int ref, int params, const char **param)
@@ -1721,12 +1678,6 @@ static void execute_dumpscanline(int ref, int params, const char **param)
 
 
 #endif /* defined(MAME_DEBUG) && defined(NEW_DEBUGGER) */
-
-/*************************************
- *
- *  Initialization
- *
- *************************************/
 
 static subseconds_t double_to_subseconds(double d)
 {
@@ -1995,12 +1946,6 @@ VIDEO_UPDATE(m6847)
 
 
 
-/*************************************
- *
- *  Timing calculations
- *
- *************************************/
-
 static UINT64 divide_mame_time(mame_time dividend, mame_time divisor)
 {
 	/* TODO: it should not be necessary to use floating point here */
@@ -2079,12 +2024,6 @@ mame_time m6847_scanline_time(int scanline)
 }
 
 
-
-/*************************************
- *
- *  Hacks
- *
- *************************************/
 
 void m6847_set_dirty(void) { set_dirty(); }
 int m6847_get_scanline(void) { return get_scanline(); }

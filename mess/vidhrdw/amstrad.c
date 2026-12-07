@@ -1,12 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker, Barry Rodewald
-/***************************************************************************
-
-  amstrad.c.c
-
-  Functions to emulate the video hardware of the amstrad CPC.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the amstrad CPC.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -18,9 +14,7 @@
 
 static crtc6845_state amstrad_vidhrdw_6845_state;
 
-/***************************************************************************
-  Start the video hardware emulation.
-***************************************************************************/
+/* Start the video hardware emulation. */
 
 /* CRTC status */
 static int amstrad_CRTC_MA = 0; /* MA = Memory Address output */
@@ -38,9 +32,11 @@ static int y_screen_pos;
 static int x_screen_offset = -224;
 static int y_screen_offset = -32;
 
-/* this contains the colours in Machine->pens form.*/
-/* this is updated from the eventlist and reflects the current state
-of the render colours - these may be different to the current colour palette values */
+/* this contains the colours in Machine->pens form. */
+/*
+ * this is updated from the eventlist and reflects the current state
+ * of the render colours - these may be different to the current colour palette values
+ */
 /* colours can be changed at any time and will take effect immediatly */
 static unsigned long amstrad_GateArray_render_colours[17];
 /* The gate array counts CRTC HSYNC pulses. (It has a internal 6-bit counter). */
@@ -61,8 +57,10 @@ static unsigned long Mode0Lookup[256];
 static unsigned long Mode1Lookup[256];
 static unsigned long Mode3Lookup[256];
 
-/* The Amstrad CPC has a fixed palette of 27 colours generated from 3 levels of Red, Green and Blue.
-The hardware allows selection of 32 colours, but these extra colours are copies of existing colours.*/ 
+/*
+ * The Amstrad CPC has a fixed palette of 27 colours generated from 3 levels of Red, Green and Blue.
+ * The hardware allows selection of 32 colours, but these extra colours are copies of existing colours.
+ */
 
 unsigned char amstrad_palette[32 * 3] =
 {
@@ -136,7 +134,9 @@ unsigned char amstrad_green_palette[32 * 3] =
 	0x000, 0x075, 0x000,        /*12*/
 	0x000, 0x089, 0x000         /*14*/
 };
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 PALETTE_INIT( amstrad_cpc )
 {
    	if ( ((readinputportbytag("green_display")) & 0x01)==0 )
@@ -145,34 +145,33 @@ PALETTE_INIT( amstrad_cpc )
 	   palette_set_colors(0, amstrad_green_palette, sizeof(amstrad_green_palette) / 3);   	
 }
 
-/*************************************************************************/
-/* KC Compact
-
-The palette is defined by a colour rom. The only rom dump that exists (from the KC-Club webpage)
-is 2K, which seems correct. In this rom the same 32 bytes of data is repeated throughout the rom.
-
-When a I/O write is made to "Gate Array" to select the colour, Bit 7 and 6 are used by the 
-"Gate Array" to define the function, bit 7 = 0, bit 6 = 1. In the  Amstrad CPC, bits 4..0 
-define the hardware colour number, but in the KC Compact, it seems bits 5..0 
-define the hardware colour number allowing 64 colours to be chosen.
-
-It is possible therefore that the colour rom could be reprogrammed, so that other colour
-selections could be chosen allowing 64 different colours to be used. But this has not been tested
-and co
-
-colour rom byte:
-
-Bit Function 
-7 not used 
-6 not used 
-5,4 Green value
-3,2 Red value
-1,0 Blue value
-
-Green value, Red value, Blue value: 0 = 0%, 01/10 = 50%, 11 = 100%.
-The 01 case is not used, it is unknown if this produces a different amount of colour.
-*/ 
-
+/**
+ * KC Compact
+ *
+ * The palette is defined by a colour rom. The only rom dump that exists (from the KC-Club webpage)
+ * is 2K, which seems correct. In this rom the same 32 bytes of data is repeated throughout the rom.
+ *
+ * When a I/O write is made to "Gate Array" to select the colour, Bit 7 and 6 are used by the
+ * "Gate Array" to define the function, bit 7 = 0, bit 6 = 1. In the  Amstrad CPC, bits 4..0
+ * define the hardware colour number, but in the KC Compact, it seems bits 5..0
+ * define the hardware colour number allowing 64 colours to be chosen.
+ *
+ * It is possible therefore that the colour rom could be reprogrammed, so that other colour
+ * selections could be chosen allowing 64 different colours to be used. But this has not been tested
+ * and co
+ *
+ * colour rom byte:
+ *
+ * Bit Function
+ * 7 not used
+ * 6 not used
+ * 5,4 Green value
+ * 3,2 Red value
+ * 1,0 Blue value
+ *
+ * Green value, Red value, Blue value: 0 = 0%, 01/10 = 50%, 11 = 100%.
+ * The 01 case is not used, it is unknown if this produces a different amount of colour.
+ */
 static unsigned char kccomp_get_colour_element(int colour_value)
 {
 	switch (colour_value)
@@ -191,9 +190,11 @@ static unsigned char kccomp_get_colour_element(int colour_value)
 }
 
 
-/* the colour rom has the same 32 bytes repeated, but it might be possible to put a new rom in
-with different data and be able to select the other entries - not tested on a real kc compact yet
-and not supported by this driver */
+/**
+ * The colour rom has the same 32 bytes repeated, but it might be possible to put a new rom in
+ * with different data and be able to select the other entries - not tested on a real kc compact yet
+ * and not supported by this driver
+ */
 PALETTE_INIT( kccomp )
 {
 	int i;
@@ -211,12 +212,11 @@ PALETTE_INIT( kccomp )
 }
 
 
-/********************************************
-Amstrad Plus
-
-The Amstrad Plus has a 4096 colour palette
-*********************************************/
-
+/**
+ * Amstrad Plus
+ *
+ * The Amstrad Plus has a 4096 colour palette
+ */
 PALETTE_INIT( amstrad_plus )
 {
 	int i;
@@ -267,13 +267,17 @@ static void amstrad_init_lookups(void)
 
 	}
 }
-/* Set the new colour from the GateArray */
+/**
+ * Set the new colour from the GateArray
+ */
 void amstrad_vh_update_colour(int PenIndex, int hw_colour_index)
 {
   amstrad_GateArray_render_colours[PenIndex] = Machine->pens[hw_colour_index];
 }
 
-/* Set the new screen mode (0,1,2,4) from the GateArray */
+/**
+ * Set the new screen mode (0,1,2,4) from the GateArray
+ */
 void amstrad_vh_update_mode(int new_mode)
 {
 	amstrad_current_mode = new_mode;
@@ -285,7 +289,9 @@ static void amstrad_draw_screen_disabled(void)
 	plot_box(amstrad_bitmap,x_screen_pos,y_screen_pos,AMSTRAD_CHARACTERS*2,1,amstrad_GateArray_render_colours[16]);
 }
 
-/* mode 0 - low resolution - 16 colours */
+/**
+ * Mode 0 - low resolution - 16 colours
+ */
 static void amstrad_draw_screen_enabled_mode_0(void)
 {
 	mame_bitmap *bitmap = amstrad_bitmap;
@@ -326,7 +332,9 @@ static void amstrad_draw_screen_enabled_mode_0(void)
 	plot_box(bitmap,x+12,y,4,1,messpen);
 }
 
-/* mode 1 - medium resolution - 4 colours */
+/**
+ * Mode 1 - medium resolution - 4 colours
+ */
 static void amstrad_draw_screen_enabled_mode_1(void)
 {
 	mame_bitmap *bitmap = amstrad_bitmap;
@@ -360,7 +368,9 @@ static void amstrad_draw_screen_enabled_mode_1(void)
 	}
 }
 
-/* mode 2: high resolution - 2 colours */
+/**
+ * Mode 2: high resolution - 2 colours
+ */
 static void amstrad_draw_screen_enabled_mode_2(void)
 {
 	mame_bitmap *bitmap = amstrad_bitmap;
@@ -388,7 +398,9 @@ static void amstrad_draw_screen_enabled_mode_2(void)
 	}
 }
 
-/* undocumented mode. low resolution - 4 colours */
+/**
+ * Undocumented mode. low resolution - 4 colours
+ */
 static void amstrad_draw_screen_enabled_mode_3(void)
 {
 	mame_bitmap *bitmap = amstrad_bitmap;
@@ -428,33 +440,38 @@ static void amstrad_draw_screen_enabled_mode_3(void)
 	plot_box(bitmap,x+12,y,4,1,messpen);
 }
 
-/* execute crtc_execute_cycles of crtc */
+/**
+ * Execute crtc_execute_cycles of crtc
+ */
 void amstrad_vh_execute_crtc_cycles(int dummy)
 {
-	crtc6845_clock(); // Clock the 6845
+	crtc6845_clock(); /* Clock the 6845 */
 	if ((x_screen_pos >= 0) && (x_screen_pos < AMSTRAD_SCREEN_WIDTH) && (y_screen_pos >= 0))
 	{
 		/* render the screen */
 		(draw_function)();
 	}
-	x_screen_pos += (AMSTRAD_CHARACTERS*2); // Move to next raster
-/*    }*/
+	x_screen_pos += (AMSTRAD_CHARACTERS*2); /* Move to next raster */
+/* } */
 }
 
-/************************************************************************
- * amstrad CRTC 6845 Status
- ************************************************************************/
-/* CRTC - Set the new Memory Address output */
+/**
+ * CRTC - Set the new Memory Address output
+ */
 static void amstrad_Set_MA(int offset, int data)
 {
 	amstrad_CRTC_MA = data;
 }
-/* CRTC - Set the new Row Address output */
+/**
+ * CRTC - Set the new Row Address output
+ */
 static void amstrad_Set_RA(int offset, int data)
 {
 	amstrad_CRTC_RA = data;
 }
-/* CRTC - Set new Horizontal Sync Status */
+/**
+ * CRTC - Set new Horizontal Sync Status
+ */
 static void amstrad_Set_HS(int offset, int data)
 {
 	if (data != 0)
@@ -469,7 +486,7 @@ static void amstrad_Set_HS(int offset, int data)
 		{
 			y_screen_pos++;
 		}
-//	The GA has a counter that increments on every falling edge of the CRTC generated HSYNC signal.
+/* The GA has a counter that increments on every falling edge of the CRTC generated HSYNC signal. */
  
   amstrad_CRTC_HS_Counter++;
 
@@ -496,11 +513,13 @@ static void amstrad_Set_HS(int offset, int data)
 	amstrad_CRTC_HS = data;
 } 
 
-/* CRTC - Set new Vertical Sync Status*/
+/**
+ * CRTC - Set new Vertical Sync Status
+ */
 static void amstrad_Set_VS(int offset, int data)
 {
 /* New CRTC_VSync */
-//  if (((amstrad_CRTC_VS^data) != 0)&&(data != 0)) {
+/* if (((amstrad_CRTC_VS^data) != 0)&&(data != 0)) { */
   if (data != 0) {
     y_screen_pos = y_screen_offset;
       x_screen_pos = x_screen_offset;
@@ -510,7 +529,9 @@ static void amstrad_Set_VS(int offset, int data)
   amstrad_CRTC_VS = data;
 }
 
-/* CRTC - Set new Display Enabled Status*/
+/**
+ * CRTC - Set new Display Enabled Status
+ */
 static void amstrad_Set_DE(int offset, int data)
 {
 	amstrad_CRTC_DE = data;
@@ -537,7 +558,9 @@ static void amstrad_Set_DE(int offset, int data)
   	 }
 }
 
-/* CRTC - Set new Cursor Status */
+/**
+ * CRTC - Set new Cursor Status
+ */
 static void amstrad_Set_CR(int offset, int data)
 {
 	amstrad_CRTC_CR = data;
@@ -545,19 +568,18 @@ static void amstrad_Set_CR(int offset, int data)
 /* The cursor is not used on Amstrad. The CURSOR signal is available on the Expansion port for other hardware to use. */
 
 static struct crtc6845_interface amstrad6845= {
-	amstrad_Set_MA, // Memory Address register
-	amstrad_Set_RA, // Row Address register
-	amstrad_Set_HS, // Horizontal status
-	amstrad_Set_VS, // Vertical status
-	amstrad_Set_DE, // Display Enabled status
-	amstrad_Set_CR, // Cursor status 
+	amstrad_Set_MA, /* Memory Address register */
+	amstrad_Set_RA, /* Row Address register */
+	amstrad_Set_HS, /* Horizontal status */
+	amstrad_Set_VS, /* Vertical status */
+	amstrad_Set_DE, /* Display Enabled status */
+	amstrad_Set_CR, /* Cursor status */
 };
 
-/************************************************************************
+/**
  * amstrad_vh_screenrefresh
  * resfresh the amstrad video screen
- ************************************************************************/
-
+ */
 VIDEO_UPDATE( amstrad )
 {
 	rectangle rect;
@@ -572,11 +594,10 @@ VIDEO_UPDATE( amstrad )
 
 
 
-/************************************************************************
+/**
  * amstrad_vh_start
  * Initialize the amstrad video emulation
- ************************************************************************/
-
+ */
 VIDEO_START( amstrad )
 {
 	amstrad_init_lookups();

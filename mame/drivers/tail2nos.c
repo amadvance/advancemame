@@ -1,15 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Tail to Nose / Super Formula - (c) 1989 Video System Co.
-
-Driver by Nicola Salmoria
-
-
-press F1+F3 to see ROM/RAM tests and the final animation
-
-***************************************************************************/
+/*
+ * Tail to Nose / Super Formula - (c) 1989 Video System Co.
+ *
+ * Driver by Nicola Salmoria
+ *
+ * press F1+F3 to see ROM/RAM tests and the final animation
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -161,7 +158,7 @@ INPUT_PORTS_START( tail2nos )
 	PORT_DIPSETTING(      0x000d, "5 Coins/6 Credits" )
 	PORT_DIPSETTING(      0x000e, DEF_STR( 4C_5C ) )
 	PORT_DIPSETTING(      0x000a, DEF_STR( 2C_3C ) )
-//  PORT_DIPSETTING(      0x000f, DEF_STR( 2C_3C ) )
+/* PORT_DIPSETTING(      0x000f, DEF_STR( 2C_3C ) ) */
 	PORT_DIPSETTING(      0x0001, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x0002, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x0003, DEF_STR( 1C_4C ) )
@@ -178,7 +175,7 @@ INPUT_PORTS_START( tail2nos )
 	PORT_DIPSETTING(      0x00d0, "5 Coins/6 Credits" )
 	PORT_DIPSETTING(      0x00e0, DEF_STR( 4C_5C ) )
 	PORT_DIPSETTING(      0x00a0, DEF_STR( 2C_3C ) )
-//  PORT_DIPSETTING(      0x00f0, DEF_STR( 2C_3C ) )
+/* PORT_DIPSETTING(      0x00f0, DEF_STR( 2C_3C ) ) */
 	PORT_DIPSETTING(      0x0010, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x0020, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x0030, DEF_STR( 1C_4C ) )

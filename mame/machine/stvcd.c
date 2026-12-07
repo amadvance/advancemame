@@ -1,61 +1,57 @@
 // license:LGPL-2.1+
 // copyright-holders:Angelo Salese, R. Belmont
-/***************************************************************************
-
-  machine/stvcd.c - Sega Saturn and ST-V CD-ROM handling
-
-  Rewritten Dec. 2005 by R. Belmont, based on the abandoned "Sim"
-  Saturn/ST-V emulator by RB & The_Author.
-
-  Status: this is sufficient for the Saturn BIOS to recognize and
-  boot discs but actual games demand a lot more than this
-  implementation has to give at the moment.  In particular,
-  buffer handling is a sick hack and filters need to be supported
-  (fixes for both are in progress).
-
-  Information sources:
-  - Tyranid's document
-  - A commented disassembly I made of the Saturn BIOS's CD code
-
-  More info is welcome!  Please private message RB on mame.net,
-  mameworld.net, or bannister.org's message boards if you can
-  supply it.
-
-  ------------------------------------------------------------
-
-  Stuff we know about the CD protocol will collect here.
-
-  Top byte of CR1 is always status.
-  This status is the same for all commands.
-
-  See CD_STAT_ defines below for definitions.
-
-  Address is mostly in terms of FAD (Frame ADdress).
-  FAD is absolute number of frames from the start of the disc.
-  In other words, FAD = LBA + 150; FAD is the same units as
-  LBA except it counts starting at absolute zero instead of
-  the first sector (00:02:00 in MSF format).
-
-  Commands executed on the way to booting a disk:
-
-CD: Initialize CD system (PC=4232)
-CD: Set CD Device Connection (PC=4232)
-CD: Get Session Info (PC=4232)
-CD: Play Disk (PC=4232)
-CD: Get Buffer Size (PC=4232)
-CD: Get and delete sector data (PC=4232)
-CD: End data transfer (PC=4232)
-CD: Change Directory (PC=4232)
-CD: Get file system scope(PC=4232)
-CD: Read File (PC=4232)
-CD: Get Status (PC=4232)
-CD: Get File Info (PC=4232)
-CD: End data transfer (PC=4232)
-CD: Get Buffer Size (PC=4232)
-CD: Get and delete sector data (PC=4232)
-CD: End data transfer (PC=4232)
-
-***************************************************************************/
+/*
+ *   machine/stvcd.c - Sega Saturn and ST-V CD-ROM handling
+ *
+ *   Rewritten Dec. 2005 by R. Belmont, based on the abandoned "Sim"
+ *   Saturn/ST-V emulator by RB & The_Author.
+ *
+ *   Status: this is sufficient for the Saturn BIOS to recognize and
+ *   boot discs but actual games demand a lot more than this
+ *   implementation has to give at the moment.  In particular,
+ *   buffer handling is a sick hack and filters need to be supported
+ *   (fixes for both are in progress).
+ *
+ *   Information sources:
+ *   - Tyranid's document
+ *   - A commented disassembly I made of the Saturn BIOS's CD code
+ *
+ *   More info is welcome!  Please private message RB on mame.net,
+ *   mameworld.net, or bannister.org's message boards if you can
+ *   supply it.
+ *
+ *   Stuff we know about the CD protocol will collect here.
+ *
+ *   Top byte of CR1 is always status.
+ *   This status is the same for all commands.
+ *
+ *   See CD_STAT_ defines below for definitions.
+ *
+ *   Address is mostly in terms of FAD (Frame ADdress).
+ *   FAD is absolute number of frames from the start of the disc.
+ *   In other words, FAD = LBA + 150; FAD is the same units as
+ *   LBA except it counts starting at absolute zero instead of
+ *   the first sector (00:02:00 in MSF format).
+ *
+ *   Commands executed on the way to booting a disk:
+ *
+ * CD: Initialize CD system (PC=4232)
+ * CD: Set CD Device Connection (PC=4232)
+ * CD: Get Session Info (PC=4232)
+ * CD: Play Disk (PC=4232)
+ * CD: Get Buffer Size (PC=4232)
+ * CD: Get and delete sector data (PC=4232)
+ * CD: End data transfer (PC=4232)
+ * CD: Change Directory (PC=4232)
+ * CD: Get file system scope(PC=4232)
+ * CD: Read File (PC=4232)
+ * CD: Get Status (PC=4232)
+ * CD: Get File Info (PC=4232)
+ * CD: End data transfer (PC=4232)
+ * CD: Get Buffer Size (PC=4232)
+ * CD: Get and delete sector data (PC=4232)
+ * CD: End data transfer (PC=4232)
+ */
 
 #include "driver.h"
 #ifdef MESS
@@ -72,9 +68,9 @@ static void cd_playdata(void);
 
 typedef struct
 {
-	unsigned char flags;		// iso9660 flags
-	UINT32 length;		// length of file
-	UINT32 firstfad;		// first sector of file
+	unsigned char flags;		/* iso9660 flags */
+	UINT32 length;		/* length of file */
+	UINT32 firstfad;		/* first sector of file */
 	unsigned char name[128];
 } direntryT;
 
@@ -95,13 +91,13 @@ typedef struct
 
 #define MAX_FILTERS	(24)
 
-// local variables
+/* local variables */
 static UINT16 cr1, cr2, cr3, cr4;
 static UINT16 hirqmask, hirqreg;
 static int state;
 static UINT16 cd_stat;
 static unsigned int cd_curfad = 0;
-static UINT32 in_buffer = 0;	// amount of data in the buffer
+static UINT32 in_buffer = 0;	/* amount of data in the buffer */
 static int oddframe = 0;
 static UINT32 wordsread = 0;
 static UINT32 fadstoplay = 0;
@@ -110,19 +106,19 @@ static filterT filters[MAX_FILTERS];
 static filterT *cddevice;
 static int cddevicenum;
 
-// data transfer buffer
-static UINT8 databuf[(512*1024)];	// saturn has a 512k CD data buffer
+/* data transfer buffer */
+static UINT8 databuf[(512*1024)];	/* saturn has a 512k CD data buffer */
 static UINT32 dbufptr;
 static UINT32 dbuflen;
 
-// iso9660 utilities
+/* iso9660 utilities */
 static void read_new_dir(UINT32 fileno);
 static void make_dir_current(UINT32 fad);
 
-static direntryT curroot;		// root entry of current filesystem
-static direntryT *curdir;		// current directory
-static int numfiles;			// # of entries in current directory
-static int firstfile;			// first non-directory file
+static direntryT curroot;		/* root entry of current filesystem */
+static direntryT *curdir;		/* current directory */
+static int numfiles;			/* # of entries in current directory */
+static int firstfile;			/* first non-directory file */
 
 enum
 {
@@ -130,41 +126,45 @@ enum
 	STATE_HWINFO
 };
 
-// HIRQ definitions
-#define CMOK 0x0001 // command ok / ready for new command
-#define DRDY 0x0002 // drive ready
-#define CSCT 0x0004 //
-#define BFUL 0x0008 // buffer full
-#define PEND 0x0010 // command pending
-#define DCHG 0x0020 // disc change / tray open
-#define ESEL 0x0040 // soft reset, end of blah
-#define EHST 0x0080 //
-#define ECPY 0x0100 //
-#define EFLS 0x0200 // stop execution of cd block filesystem
-#define SCDQ 0x0400 // subcode Q renewal complete
-#define MPED 0x0800 // MPEG
-#define MPCM 0x1000 // MPEG
-#define MPST 0x2000 // MPEG
+/* HIRQ definitions */
+#define CMOK 0x0001 /* command ok / ready for new command */
+#define DRDY 0x0002 /* drive ready */
+#define CSCT 0x0004
+#define BFUL 0x0008 /* buffer full */
+#define PEND 0x0010 /* command pending */
+#define DCHG 0x0020 /* disc change / tray open */
+#define ESEL 0x0040 /* soft reset, end of blah */
+#define EHST 0x0080
+#define ECPY 0x0100
+#define EFLS 0x0200 /* stop execution of cd block filesystem */
+#define SCDQ 0x0400 /* subcode Q renewal complete */
+#define MPED 0x0800 /* MPEG */
+#define MPCM 0x1000 /* MPEG */
+#define MPST 0x2000 /* MPEG */
 
-// CD status (hi byte of CR1) definitions:
-// (these defines are shifted up 8)
-#define CD_STAT_BUSY     0x0000		// status change in progress
-#define CD_STAT_PAUSE    0x0100		// CD block paused (temporary stop)
-#define CD_STAT_STANDBY  0x0200		// CD drive stopped
-#define CD_STAT_PLAY     0x0300		// CD play in progress
-#define CD_STAT_SEEK     0x0400		// drive seeking
-#define CD_STAT_SCAN     0x0500		// drive scanning
-#define CD_STAT_OPEN     0x0600		// tray is open
-#define CD_STAT_NODISC   0x0700		// no disc present
-#define CD_STAT_RETRY    0x0800		// read retry in progress
-#define CD_STAT_ERROR    0x0900		// read data error occured
-#define CD_STAT_FATAL    0x0a00		// fatal error (hard reset required)
-#define CD_STAT_PERI     0x2000		// periodic response if set, else command response
-#define CD_STAT_TRANS    0x4000		// data transfer request if set
-#define CD_STAT_WAIT     0x8000		// waiting for command if set, else executed immediately
-#define CD_STAT_REJECT   0xff00		// ultra-fatal error.
+/*
+ * CD status (hi byte of CR1) definitions:
+ * (these defines are shifted up 8)
+ */
+#define CD_STAT_BUSY     0x0000		/* status change in progress */
+#define CD_STAT_PAUSE    0x0100		/* CD block paused (temporary stop) */
+#define CD_STAT_STANDBY  0x0200		/* CD drive stopped */
+#define CD_STAT_PLAY     0x0300		/* CD play in progress */
+#define CD_STAT_SEEK     0x0400		/* drive seeking */
+#define CD_STAT_SCAN     0x0500		/* drive scanning */
+#define CD_STAT_OPEN     0x0600		/* tray is open */
+#define CD_STAT_NODISC   0x0700		/* no disc present */
+#define CD_STAT_RETRY    0x0800		/* read retry in progress */
+#define CD_STAT_ERROR    0x0900		/* read data error occured */
+#define CD_STAT_FATAL    0x0a00		/* fatal error (hard reset required) */
+#define CD_STAT_PERI     0x2000		/* periodic response if set, else command response */
+#define CD_STAT_TRANS    0x4000		/* data transfer request if set */
+#define CD_STAT_WAIT     0x8000		/* waiting for command if set, else executed immediately */
+#define CD_STAT_REJECT   0xff00		/* ultra-fatal error. */
 
-// global functions
+/**
+ * Global functions
+ */
 void stvcd_reset(void)
 {
 	state = STATE_UNK;
@@ -176,14 +176,14 @@ void stvcd_reset(void)
 	cr4 = ('C'<<8) | 'K';
 	cd_stat = 0;
 
-	curdir = (direntryT *)NULL;		// no directory yet
+	curdir = (direntryT *)NULL;		/* no directory yet */
 
-	// reset flag vars
+	/* reset flag vars */
 	buffull = sectorstore = 0;
 
 	freeblocks = 200;
 
-	// open device
+	/* open device */
 	if (cdrom)
 	{
 		cdrom_close(cdrom);
@@ -205,7 +205,7 @@ void stvcd_reset(void)
 	if (cdrom)
 	{
 		logerror("Opened CD-ROM successfully, reading root directory\n");
-		read_new_dir(0xffffff);	// read root directory
+		read_new_dir(0xffffff);	/* read root directory */
 	}
 }
 
@@ -215,9 +215,8 @@ static UINT16 cd_readWord(UINT32 addr)
 
 	switch (addr & 0xffff)
 	{
-		case 0x0008:	// read HIRQ register
-			hirqreg &= ~DCHG;	// always clear bit 6 (tray open)
-//          logerror("CD: R HIRR (%04x) (PC=%x)\n", hirqreg,   activecpu_get_pc());
+		case 0x0008:	/* read HIRQ register */
+			hirqreg &= ~DCHG;	/* always clear bit 6 (tray open) */
 			rv = hirqreg;
 
 			if (buffull) rv |= BFUL;
@@ -237,8 +236,8 @@ static UINT16 cd_readWord(UINT32 addr)
 			 	cd_stat &= ~CD_STAT_SEEK;
 				cd_stat |= CD_STAT_PAUSE;
 			}
-			cd_stat |= CD_STAT_PERI;	// always revert to periodic responses after a command
-			if (cr1 == 'C')		// first read on cold boot?
+			cd_stat |= CD_STAT_PERI;	/* always revert to periodic responses after a command */
+			if (cr1 == 'C')		/* first read on cold boot? */
 			{
 				rv = cr1;
 				cr1 = 0;
@@ -260,7 +259,7 @@ static UINT16 cd_readWord(UINT32 addr)
 			if (state == STATE_HWINFO)
 			{
 				hirqreg |= DRDY;
-				cd_stat = CD_STAT_PERI|CD_STAT_PAUSE;	// switch to status readout after a read - bios wants state A
+				cd_stat = CD_STAT_PERI|CD_STAT_PAUSE;	/* switch to status readout after a read - bios wants state A */
 				cr1 = 0;
 				cr2 = 0x4101;
 				cr3 = 0x100;
@@ -329,7 +328,7 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 	switch(addr & 0xffff)
 	{
 	case 0x0008:
-		hirqreg |= data;	// never let write to HIRQ clear things (?)
+		hirqreg |= data;	/* never let write to HIRQ clear things (?) */
 		return;
 	case 0x000C:
 		hirqmask = data;
@@ -351,7 +350,7 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 		case 0x0000:
 			logerror( "CD: Get Status (PC=%x)\n",   activecpu_get_pc());
 
-			// values taken from a US saturn with a disc in and the lid closed
+			/* values taken from a US saturn with a disc in and the lid closed */
 			hirqreg = 0xfe3;
 			cd_stat = CD_STAT_PAUSE;
 			cd_stat &= ~CD_STAT_PERI;
@@ -371,32 +370,34 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 			state = STATE_HWINFO;
 			break;
 
-		case 0x200:	// Get TOC
+		case 0x200:	/* Get TOC */
 			logerror( "CD: Get TOC (PC=%x)\n",   activecpu_get_pc());
 			cd_readTOC();
 			cd_stat = CD_STAT_TRANS|CD_STAT_PAUSE;
-			cr2 = dbuflen/2;	// TOC length
+			cr2 = dbuflen/2;	/* TOC length */
 			cr3 = 0;
 			cr4 = 0;
 			hirqreg |= (CMOK|DRDY);
 			break;
 
-		case 0x0300:	// get session info (lower byte = session # to get?)
-		            	// bios is interested in returns in cr3 and cr4
-						// cr3 should be data track #
-						// cr4 must be > 1 and < 100 or bios gets angry.
+		case 0x0300:	/* get session info (lower byte = session # to get?) */
+		            	/* bios is interested in returns in cr3 and cr4 */
+						/*
+						 * cr3 should be data track #
+						 * cr4 must be > 1 and < 100 or bios gets angry.
+						 */
 			logerror( "CD: Get Session Info (PC=%x)\n",   activecpu_get_pc());
 			switch (cr1 & 0xff)
 			{
-				case 0:	// get total session info / disc start
+				case 0:	/* get total session info / disc start */
 					cr2 = 0;
-					cr3 = 0x0100;	// total # of sessions in high byte (maybe should be 2?)
+					cr3 = 0x0100;	/* total # of sessions in high byte (maybe should be 2?) */
 					cr4 = 0;
 					break;
 
-				case 1:	// get total session info / disc start
+				case 1:	/* get total session info / disc start */
 					cr2 = 0;
-					cr3 = 0x0100;	// this should be 1 for track 1 or something
+					cr3 = 0x0100;	/* this should be 1 for track 1 or something */
 					cr4 = 0;
 					break;
 
@@ -409,12 +410,14 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 			hirqreg |= (CMOK);
 			break;
 
-		case 0x400:	// initialize CD system
-				// CR1 & 1 = reset software
-				// CR1 & 2 = decode RW subcode
-				// CR1 & 4 = don't confirm mode 2 subheader
-				// CR1 & 8 = retry reading mode 2 sectors
-				// CR1 & 10 = force single-speed
+		case 0x400:	/* initialize CD system */
+				/*
+				 * CR1 & 1 = reset software
+				 * CR1 & 2 = decode RW subcode
+				 * CR1 & 4 = don't confirm mode 2 subheader
+				 * CR1 & 8 = retry reading mode 2 sectors
+				 * CR1 & 10 = force single-speed
+				 */
 			logerror( "CD: Initialize CD system (PC=%x)\n",   activecpu_get_pc());
 			hirqreg |= (CMOK|DRDY|ESEL);
 			cd_stat = CD_STAT_PERI|CD_STAT_PAUSE;
@@ -427,24 +430,26 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 			cr4 = cd_curfad;
 			break;
 
-		case 0x0600:	// end data transfer
-						// returns # of bytes transfered (24 bits) in
-						// low byte of cr1 (MSB) and cr2 (middle byte, LSB)
+		case 0x0600:	/* end data transfer */
+						/*
+						 * returns # of bytes transfered (24 bits) in
+						 * low byte of cr1 (MSB) and cr2 (middle byte, LSB)
+						 */
 			logerror( "CD: End data transfer (PC=%x)\n",   activecpu_get_pc());
 			hirqreg |= (CMOK|ESEL|EFLS|SCDQ|DRDY);
-			temp = wordsread;	// (should this return the # of words actually read?)
+			temp = wordsread;	/* (should this return the # of words actually read?) */
 			temp &= 0xffffff;
 			cd_stat &= 0xff00;
 			cd_stat |= ((temp>>16)&0xff);
 			cd_stat &= ~CD_STAT_PERI;
 			cr2 = (temp&0xffff);
-			dbufptr = 0;  		// reset buffer pointers
-			wordsread = 0;		// this command will also reset the read count
+			dbufptr = 0;  		/* reset buffer pointers */
+			wordsread = 0;		/* this command will also reset the read count */
 			break;
 
-		case 0x1000: // Play Disk.  FAD is in lowest 7 bits of cr1 and all of cr2.
+		case 0x1000: /* Play Disk.  FAD is in lowest 7 bits of cr1 and all of cr2. */
 			logerror( "CD: Play Disk (PC=%x)\n",   activecpu_get_pc());
-			cd_stat = CD_STAT_PLAY|0x80;	// set "cd-rom" bit
+			cd_stat = CD_STAT_PLAY|0x80;	/* set "cd-rom" bit */
 			cd_curfad = ((cr1&0xff)<<16) | cr2;
 			fadstoplay = ((cr3&0xff)<<16) | cr4;
 
@@ -452,32 +457,32 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 			{
 				if (cd_curfad != 0xffffff)
 				{
-					// fad mode
+					/* fad mode */
 					cd_curfad &= 0xfffff;
 					fadstoplay &= 0xfffff;
 				}
 			}
 			else
 			{
-				// track mode
+				/* track mode */
 				fatalerror("CD: Play Disk track mode, not yet implemented");
 			}
 
 			logerror("CD: Play Disk: start %x length %x\n", cd_curfad, fadstoplay);
 
-			cr2 = 0x4101;	// ctrl/adr in hi byte, track # in low byte
-			cr3 = 0x100;	// index of subcode in hi byte, frame address
-			cr4 = 0;		// frame address
+			cr2 = 0x4101;	/* ctrl/adr in hi byte, track # in low byte */
+			cr3 = 0x100;	/* index of subcode in hi byte, frame address */
+			cr4 = 0;		/* frame address */
 			hirqreg |= (CMOK|DRDY);
 			oddframe = 0;
-			dbufptr = 0;  		// reset buffer pointers
+			dbufptr = 0;  		/* reset buffer pointers */
 			in_buffer = 0;
 
-			// and do the disc I/O
+			/* and do the disc I/O */
 			cd_playdata();
 			break;
 
-		case 0x1100: // disk seek
+		case 0x1100: /* disk seek */
 			logerror( "CD: Disk seek (PC=%x)\n",   activecpu_get_pc());
 			temp = (cr1&0x7f)<<16;
 			temp |= cr2;
@@ -490,13 +495,13 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 			cr4 = (temp&0xffff);
 			break;
 
-		case 0x3000:	// Set CD Device connection
+		case 0x3000:	/* Set CD Device connection */
 			{
 				UINT8 parm;
 
 				logerror( "CD: Set CD Device Connection (PC=%x) op %x\n",   activecpu_get_pc(), cr3>>8);
 
-				// get operation
+				/* get operation */
 				parm = cr3>>8;
 
 				cddevicenum = parm;
@@ -517,17 +522,19 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 			}
 			break;
 
-		case 0x4000:	// Set Filter Range
-						// cr1 low + cr2 = FAD0, cr3 low + cr4 = FAD1
-						// cr3 hi = filter num.
+		case 0x4000:	/* Set Filter Range */
+						/*
+						 * cr1 low + cr2 = FAD0, cr3 low + cr4 = FAD1
+						 * cr3 hi = filter num.
+						 */
 			logerror( "CD: Set Filter Range (PC=%x)\n",   activecpu_get_pc());
 			hirqreg |= (CMOK|ESEL|DRDY);
-			cr2 = 0x4101;	// ctrl/adr in hi byte, track # in low byte
+			cr2 = 0x4101;	/* ctrl/adr in hi byte, track # in low byte */
 			cr3 = 0x0100|((cd_curfad>>16)&0xff);
 			cr4 = (cd_curfad & 0xffff);
 			break;
 
-		case 0x4200:	// Set Filter Subheader conditions
+		case 0x4200:	/* Set Filter Subheader conditions */
 			{
 				UINT8 fnum = (cr3>>8)&0xff;
 
@@ -541,18 +548,18 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 				filters[fnum].cival = cr4&0xff;
 
 				hirqreg |= (CMOK|ESEL);
-				cr2 = 0x4101;	// ctrl/adr in hi byte, track # in low byte
+				cr2 = 0x4101;	/* ctrl/adr in hi byte, track # in low byte */
 				cr3 = 0x0100|((cd_curfad>>16)&0xff);
 				cr4 = (cd_curfad & 0xffff);
 			}
 			break;
 
-		case 0x4400:	// Set Filter Mode
+		case 0x4400:	/* Set Filter Mode */
 			{
 				UINT8 fnum = (cr3>>8)&0xff;
 				UINT8 mode = (cr1 & 0xff);
 
-				// initialize filter?
+				/* initialize filter? */
 				if (mode & 0x80)
 				{
 					memset(&filters[fnum], 0, sizeof(filterT));
@@ -564,75 +571,75 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 
 				logerror( "CD: Set Filter Mode (PC=%x) filt %x mode %x\n", activecpu_get_pc(), fnum, mode);
 				hirqreg |= (CMOK|ESEL|DRDY);
-				cr2 = 0x4101;	// ctrl/adr in hi byte, track # in low byte
+				cr2 = 0x4101;	/* ctrl/adr in hi byte, track # in low byte */
 				cr3 = 0x0100|((cd_curfad>>16)&0xff);
 				cr4 = (cd_curfad & 0xffff);
 			}
 			break;
 
-		case 0x4600:	// Set Filter Connection
+		case 0x4600:	/* Set Filter Connection */
 			{
 				UINT8 fnum = (cr3>>8)&0xff;
 
 				logerror( "CD: Set Filter Connection (PC=%x) %x => mode %x parm %04x\n", activecpu_get_pc(), fnum, cr1 & 0xf, cr2);
 
-				// set true condition?
+				/* set true condition? */
 				if (cr1 & 1)
 				{
 					filters[fnum].condtrue = (cr2>>8)&0xff;
 				}
-				else if (cr1 & 2)	// set false condition
+				else if (cr1 & 2)	/* set false condition */
 				{
 					filters[fnum].condfalse = cr2&0xff;
 				}
 
 				hirqreg |= (CMOK|ESEL);
-				cr2 = 0x4101;	// ctrl/adr in hi byte, track # in low byte
+				cr2 = 0x4101;	/* ctrl/adr in hi byte, track # in low byte */
 				cr3 = 0x0100|((cd_curfad>>16)&0xff);
 				cr4 = (cd_curfad & 0xffff);
 			}
 			break;
 
-		case 0x4800:	// Reset Selector
+		case 0x4800:	/* Reset Selector */
 			logerror( "CD: Reset Selector (PC=%x)\n",   activecpu_get_pc());
 			hirqreg |= (CMOK|ESEL|DRDY);
-			cr2 = 0x4101;	// ctrl/adr in hi byte, track # in low byte
+			cr2 = 0x4101;	/* ctrl/adr in hi byte, track # in low byte */
 			cr3 = 0x0100|((cd_curfad>>16)&0xff);
 			cr4 = (cd_curfad & 0xffff);
 			break;
 
-		case 0x5000:	// get CD block size
+		case 0x5000:	/* get CD block size */
 			logerror( "CD: Get CD Block Size (PC=%x)\n",   activecpu_get_pc());
-			cd_stat &= ~CD_STAT_PERI;	// zap periodic response
+			cd_stat &= ~CD_STAT_PERI;	/* zap periodic response */
 			cr2 = ((512*1024)-in_buffer)/2048;
 			cr3 = 0x1800;
 			cr4 = 0x00c8;
 			hirqreg |= (CMOK|ESEL);
 			break;
 
-		case 0x5100:	// get buffer size
+		case 0x5100:	/* get buffer size */
 			logerror( "CD: Get Buffer Size (PC=%x) => %x\n",   activecpu_get_pc(), in_buffer);
-			cd_stat &= ~CD_STAT_PERI;	// zap periodic response
-			cr2 = 200;			// free blocks
-			cr3 = 0x1800;			// max selectors
-			cr4 = in_buffer/2048;		// buffer size in sectors (2048 byte units)
+			cd_stat &= ~CD_STAT_PERI;	/* zap periodic response */
+			cr2 = 200;			/* free blocks */
+			cr3 = 0x1800;			/* max selectors */
+			cr4 = in_buffer/2048;		/* buffer size in sectors (2048 byte units) */
 			hirqreg |= (CMOK);
 			break;
 
-		case 0x5200:	// calculate acutal size
+		case 0x5200:	/* calculate acutal size */
 			logerror( "CD: Calculate actual size (PC=%x)\n",   activecpu_get_pc());
 			cd_stat &= ~CD_STAT_PERI;
 			hirqreg |= (CMOK|DRDY);
-			cr2 = 0x4101;	// CTRL/track
+			cr2 = 0x4101;	/* CTRL/track */
 			cr3 = (cd_curfad>>16)&0xff;
 			cr4 = (cd_curfad & 0xffff);
 			break;
 
-		case 0x5300:	// get actual block size
+		case 0x5300:	/* get actual block size */
 			logerror( "CD: Get actual block size (PC=%x)\n", activecpu_get_pc());
 			cd_stat &= ~CD_STAT_PERI;
 			hirqreg |= (CMOK|DRDY);
-			temp = in_buffer/2;	// must be in words
+			temp = in_buffer/2;	/* must be in words */
 			temp &= 0xffffff;
 			cd_stat &= 0xff00;
 			cd_stat |= ((temp>>16)&0xff);
@@ -640,46 +647,48 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 			cr3 = cr4 = 0;
 			break;
 
-		case 0x6000:	// set sector length
+		case 0x6000:	/* set sector length */
 			logerror( "CD: Set sector length (PC=%x)\n",   activecpu_get_pc());
 			cd_stat &= ~CD_STAT_PERI;
 			hirqreg |= (CMOK|ESEL|EFLS|SCDQ|DRDY);
 			break;
 
-		case 0x6100:	// get sector data
+		case 0x6100:	/* get sector data */
 			logerror( "CD: Get sector data (PC=%x)\n",   activecpu_get_pc());
 			cd_stat &= ~CD_STAT_PERI;
 			cd_stat |= CD_STAT_TRANS;
 			hirqreg |= (CMOK|ESEL|EFLS|SCDQ|DRDY);
 			break;
 
-		case 0x6200:	// delete sector data
+		case 0x6200:	/* delete sector data */
 			logerror( "CD: Delete sector data (PC=%x)\n",   activecpu_get_pc());
 			cd_stat &= ~CD_STAT_PERI;
 			cd_stat |= CD_STAT_TRANS;
 			hirqreg |= (CMOK|ESEL|EFLS|SCDQ|DRDY);
-			in_buffer = 0;	// zap sector data here
+			in_buffer = 0;	/* zap sector data here */
 
-			// go ahead and read more.  GFS uses this for Nw mode on
-			// multiblock reads.
-			fadstoplay = 6;	// go 6 sectors at a time - oughta beat the timeout
+			/*
+			 * go ahead and read more.  GFS uses this for Nw mode on
+			 * multiblock reads.
+			 */
+			fadstoplay = 6;	/* go 6 sectors at a time - oughta beat the timeout */
 			cd_playdata();
 			break;
 
-		case 0x6300:	// get then delete sector data
+		case 0x6300:	/* get then delete sector data */
 			logerror( "CD: Get and delete sector data (PC=%x)\n",   activecpu_get_pc());
 			cd_stat &= ~CD_STAT_PERI;
 			cd_stat |= CD_STAT_TRANS;
 			hirqreg |= (CMOK|ESEL|EFLS|SCDQ|DRDY);
 			break;
 
-		case 0x6700:	// get copy error
+		case 0x6700:	/* get copy error */
 			logerror( "CD: Get copy error (PC=%x)\n",   activecpu_get_pc());
 			cd_stat &= ~CD_STAT_PERI;
 			hirqreg |= (CMOK|ESEL|EFLS|SCDQ|DRDY);
 			break;
 
-		case 0x7000:	// change directory
+		case 0x7000:	/* change directory */
 			logerror( "CD: Change Directory (PC=%x)\n",   activecpu_get_pc());
 			cd_stat &= ~CD_STAT_PERI;
 			hirqreg |= (CMOK|DRDY);
@@ -689,16 +698,18 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 			read_new_dir(temp);
 			break;
 
-		case 0x7100:	// Read directory entry
+		case 0x7100:	/* Read directory entry */
 			logerror( "CD: Read Directory Entry (PC=%x)\n",   activecpu_get_pc());
 			cd_stat &= ~CD_STAT_PERI;
 			hirqreg |= (CMOK|DRDY);
 
 			temp = (cr3&0xff)<<16;
 			temp |= cr4;
-			cr2 = 0x4101;	// CTRL/track
-			/* without a disc there is no current directory: the cartridge games
-			   probe the CD block and must not crash */
+			cr2 = 0x4101;	/* CTRL/track */
+			/*
+			 * without a disc there is no current directory: the cartridge games
+			 * probe the CD block and must not crash
+			 */
 			if (curdir)
 			{
 				cr3 = (curdir[temp].firstfad>>16)&0xff;
@@ -711,47 +722,49 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 			}
 			break;
 
-		case 0x7200:	// Get file system scope
+		case 0x7200:	/* Get file system scope */
 			logerror( "CD: Get file system scope(PC=%x)\n",   activecpu_get_pc());
 			cd_stat &= ~CD_STAT_PERI;
 			hirqreg |= (CMOK|DRDY);
-			cr2 = numfiles;	// # of files in directory
-			cr3 = 0x0100;	// report directory held
-			cr4 = firstfile;	// first file id
+			cr2 = numfiles;	/* # of files in directory */
+			cr3 = 0x0100;	/* report directory held */
+			cr4 = firstfile;	/* first file id */
 			break;
 
-		case 0x7300:	// Get File Info
+		case 0x7300:	/* Get File Info */
 			logerror( "CD: Get File Info (PC=%x)\n",   activecpu_get_pc());
 			cd_stat &= ~CD_STAT_PERI;
 			cd_stat |= CD_STAT_TRANS;
-			cd_stat &= 0xff00;		// clear top byte of return value
+			cd_stat &= 0xff00;		/* clear top byte of return value */
 			hirqreg |= (CMOK|DRDY);
 
 			temp = (cr3&0xff)<<16;
 			temp |= cr4;
 
-			if (temp == 0xffffff || !curdir)	// special, or no directory
+			if (temp == 0xffffff || !curdir)	/* special, or no directory */
 			{
 			}
 			else
 			{
-				cr2 = 6;	// 6 words for single file
-							// first 4 bytes = FAD address
-							// second 4 bytes = length
-							// last 4 bytes:
-							// - unit size
-							// - gap size
-							// - file #
-							// attributes flags
+				cr2 = 6;	/* 6 words for single file */
+							/*
+							 * first 4 bytes = FAD address
+							 * second 4 bytes = length
+							 * last 4 bytes:
+							 * - unit size
+							 * - gap size
+							 * - file #
+							 * attributes flags
+							 */
 
-				// start ptr at last 4k from end
+				/* start ptr at last 4k from end */
 				dbufptr = (508*1024);
-				// first 4 bytes = FAD
+				/* first 4 bytes = FAD */
 				databuf[(508*1024)] =   (curdir[temp].firstfad>>24)&0xff;
 				databuf[(508*1024)+1] = (curdir[temp].firstfad>>16)&0xff;
 				databuf[(508*1024)+2] = (curdir[temp].firstfad>>8)&0xff;
 				databuf[(508*1024)+3] = (curdir[temp].firstfad&0xff);
-		 		// second 4 bytes = length of file
+		 		/* second 4 bytes = length of file */
 				databuf[(508*1024)+4] = (curdir[temp].length>>24)&0xff;
 				databuf[(508*1024)+5] = (curdir[temp].length>>16)&0xff;
 				databuf[(508*1024)+6] = (curdir[temp].length>>8)&0xff;
@@ -765,7 +778,7 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 			wordsread = 0;
 			break;
 
-		case 0x7400:	// Read File
+		case 0x7400:	/* Read File */
 			logerror( "CD: Read File (PC=%x)\n",   activecpu_get_pc());
 			temp = (cr3&0xff)<<16;
 			temp |= cr4;
@@ -778,8 +791,8 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 				break;
 			}
 
-			cd_stat = CD_STAT_PLAY|0x80;	// set "cd-rom" bit
-			cr2 = 0x4101;	// CTRL/track
+			cd_stat = CD_STAT_PLAY|0x80;	/* set "cd-rom" bit */
+			cr2 = 0x4101;	/* CTRL/track */
 			cr3 = (curdir[temp].firstfad>>16)&0xff;
 			cr4 = (curdir[temp].firstfad&0xffff);
 
@@ -796,31 +809,31 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 
 			hirqreg |= (CMOK|DRDY);
 			oddframe = 0;
-			dbufptr = 0;  		// reset buffer pointers
+			dbufptr = 0;  		/* reset buffer pointers */
 			in_buffer = 0;
 
-			// and do the disc I/O
+			/* and do the disc I/O */
 			cd_playdata();
 			break;
 
 		case 0x7500:
 			logerror( "CD: Abort File (PC=%x)\n",   activecpu_get_pc());
-			// bios expects "2bc" mask to work against this
+			/* bios expects "2bc" mask to work against this */
 			hirqreg |= (CMOK|EFLS|EHST|ESEL|DCHG|PEND|BFUL|CSCT|DRDY);
-			cd_stat = CD_STAT_PERI|CD_STAT_PAUSE;	// force to pause
+			cd_stat = CD_STAT_PERI|CD_STAT_PAUSE;	/* force to pause */
 			break;
 
-		case 0xe000:	// appears to be copy protection check.  needs only to return OK.
+		case 0xe000:	/* appears to be copy protection check.  needs only to return OK. */
 			logerror( "CD: Verify copy protection (PC=%x)\n",   activecpu_get_pc());
 			cd_stat = CD_STAT_PAUSE;
 			cr2 = 0x4;
 			hirqreg |= (CMOK|DRDY);
 			break;
 
-		case 0xe100:	// get disc region
+		case 0xe100:	/* get disc region */
 			logerror( "CD: Get disc region (PC=%x)\n",   activecpu_get_pc());
 			cd_stat = CD_STAT_PAUSE;
-			cr2 = 0x4;		// (must return this value to pass bios checks)
+			cr2 = 0x4;		/* (must return this value to pass bios checks) */
 			hirqreg |= (CMOK|DRDY);
 			break;
 
@@ -902,7 +915,9 @@ WRITE32_HANDLER( stvcd_w )
 	}
 }
 
-// iso9660 parsing
+/**
+ * iso9660 parsing
+ */
 static void read_new_dir(UINT32 fileno)
 {
 	int foundpd, i;
@@ -911,9 +926,9 @@ static void read_new_dir(UINT32 fileno)
 
 	if (fileno == 0xffffff)
 	{
-		cfad = 166;		// first sector of directory as per iso9660 specs
+		cfad = 166;		/* first sector of directory as per iso9660 specs */
 
-		foundpd = 0;	// search for primary vol. desc
+		foundpd = 0;	/* search for primary vol. desc */
 		while ((!foundpd) && (cfad < 200))
 		{
 			memset(sect, 0, 2048);
@@ -923,17 +938,17 @@ static void read_new_dir(UINT32 fileno)
 			{
 			 	switch (sect[0])
 				{
-					case 0:	// boot record
+					case 0:	/* boot record */
 						break;
 
-					case 1: // primary vol. desc
+					case 1: /* primary vol. desc */
 						foundpd = 1;
 						break;
 
-					case 2: // secondary vol desc
+					case 2: /* secondary vol desc */
 						break;
 
-					case 3: // vol. section descriptor
+					case 3: /* vol. section descriptor */
 						break;
 
 					case 0xff:
@@ -943,13 +958,13 @@ static void read_new_dir(UINT32 fileno)
 			}
 		}
 
-		// got primary vol. desc.
+		/* got primary vol. desc. */
 		if (foundpd)
 		{
 			dirfad = sect[140] | (sect[141]<<8) | (sect[142]<<16) | (sect[143]<<24);
 			dirfad += 150;
 
-			// parse root entry
+			/* parse root entry */
 			curroot.firstfad = sect[158] | (sect[159]<<8) | (sect[160]<<16) | (sect[161]<<24);
 			curroot.firstfad += 150;
 			curroot.length = sect[166] | (sect[167]<<8) | (sect[168]<<16) | (sect[169]<<24);
@@ -958,15 +973,15 @@ static void read_new_dir(UINT32 fileno)
 			{
 				curroot.name[i] = sect[189+i];
 			}
-			curroot.name[i] = '\0';	// terminate
+			curroot.name[i] = '\0';	/* terminate */
 
-			// easy to fix, but make sure we *need* to first
+			/* easy to fix, but make sure we *need* to first */
 			if (curroot.length > 14336)
 			{
 				fatalerror("ERROR: root directory too big (%ld)", (unsigned long)curroot.length);
 			}
 
-			// done with all that, read the root directory now
+			/* done with all that, read the root directory now */
 			make_dir_current(curroot.firstfad);
 		}
 	}
@@ -980,7 +995,9 @@ static void read_new_dir(UINT32 fileno)
 	}
 }
 
-// makes the directory pointed to by FAD current
+/**
+ * Makes the directory pointed to by FAD current
+ */
 static void make_dir_current(UINT32 fad)
 {
 	int i;
@@ -1029,7 +1046,7 @@ static void make_dir_current(UINT32 fad)
 		{
 			curentry->name[i] = sect[nextent+33+i];
 		}
-		curentry->name[i] = '\0';	// terminate
+		curentry->name[i] = '\0';	/* terminate */
 
 		nextent += sect[nextent];
 		curentry++;
@@ -1059,19 +1076,21 @@ static void cd_readTOC(void)
 		ntrks = 0;
 	}
 
-	toclen = (4 * ntrks);	// toclen header entry
+	toclen = (4 * ntrks);	/* toclen header entry */
 
-	// data format for Saturn TOC:
-	// no header.
-	// 4 bytes per track
-	// top nibble of first byte is CTRL info
-	// low nibble is ADR
-	// next 3 bytes are FAD address (LBA + 150)
-	// there are always 99 track entries (0-98)
-	// unused tracks are ffffffff.
-	// entries 99-101 are metadata
+	/*
+	 * data format for Saturn TOC:
+	 * no header.
+	 * 4 bytes per track
+	 * top nibble of first byte is CTRL info
+	 * low nibble is ADR
+	 * next 3 bytes are FAD address (LBA + 150)
+	 * there are always 99 track entries (0-98)
+	 * unused tracks are ffffffff.
+	 * entries 99-101 are metadata
+	 */
 
-	tocptr = 0;	// starting point of toc entries
+	tocptr = 0;	/* starting point of toc entries */
 
 	for (i = 0; i < ntrks; i++)
 	{
@@ -1100,7 +1119,7 @@ static void cd_readTOC(void)
 		tocptr += 4;
 	}
 
-	// fill in the rest
+	/* fill in the rest */
 	for ( ; i < 99; i++)
 	{
 		databuf[tocptr] = 0xff;
@@ -1111,28 +1130,32 @@ static void cd_readTOC(void)
 		tocptr += 4;
 	}
 
-	// tracks 99-101 are special metadata
-	// $$$FIXME: what to do with the address info for these?
+	/*
+	 * tracks 99-101 are special metadata
+	 * $$$FIXME: what to do with the address info for these?
+	 */
 	tocptr = 99 * 4;
-	databuf[tocptr] = databuf[0];	// get ctrl/adr from first track
-	databuf[tocptr+1] = 1;	// first track's track #
+	databuf[tocptr] = databuf[0];	/* get ctrl/adr from first track */
+	databuf[tocptr+1] = 1;	/* first track's track # */
 
-	databuf[tocptr+4] = databuf[ntrks*4];	// ditto for last track
-	databuf[tocptr+5] = ntrks;	// last track's track #
+	databuf[tocptr+4] = databuf[ntrks*4];	/* ditto for last track */
+	databuf[tocptr+5] = ntrks;	/* last track's track # */
 
-	// always assume 1 session, give it track 0's starting address
+	/* always assume 1 session, give it track 0's starting address */
 	databuf[tocptr+8] = databuf[0];
 	databuf[tocptr+9] = databuf[1];
 	databuf[tocptr+10] = databuf[2];
 	databuf[tocptr+11] = databuf[3];
 
-	dbuflen = 102*4;	// there are always 102*4 entries
+	dbuflen = 102*4;	/* there are always 102*4 entries */
 }
 
-// loads in data set up by a CD-block PLAY command
+/**
+ * Loads in data set up by a CD-block PLAY command
+ */
 static void cd_playdata(void)
 {
-	if (1) //(cd_stat & 0x0f00) == CD_STAT_PLAY)
+	if (1) /* (cd_stat & 0x0f00) == CD_STAT_PLAY) */
 	{
 		while (fadstoplay)
 		{
@@ -1144,7 +1167,7 @@ static void cd_playdata(void)
 			in_buffer += 2048;
 			cd_curfad ++;
 
-			// if read past end of buffer, go into pause
+			/* if read past end of buffer, go into pause */
 			if (in_buffer > (512*1024))
 			{
 				cd_stat &= ~CD_STAT_PLAY;
@@ -1156,7 +1179,9 @@ static void cd_playdata(void)
 	}
 }
 
-// loads a single sector off the CD, anywhere from FAD 150 on up
+/**
+ * Loads a single sector off the CD, anywhere from FAD 150 on up
+ */
 static void cd_readblock(UINT32 fad, unsigned char *dat)
 {
 	if (cdrom)

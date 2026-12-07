@@ -1,50 +1,42 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Mike Coates, Frank Palazzolo, Aaron Giles
 
-/****************************************************************************
+/*
+ * Bally Astrocade Driver
+ *
+ * 09/23/98 - Added sound, added player 2 pot                  FMP
+ *            Added MWA8_ROM to fix Star Fortress problem
+ *            Added cartridge support
+ *
+ * 08/02/98 - First release based on original wow.c in MAME    FMP
+ *            Added palette generation based on a function
+ *            Fixed collision detection
+ *                        Fixed shifter operation
+ *                        Fixed clock speed
+ *                        Fixed Interrupt Rate and handling
+ *                        (No Light pen support yet)
+ *                        (No sound yet)
+ *
+ *     Original header follows, some comments don't apply      FMP
+ */
 
-	Bally Astrocade Driver
-
-	09/23/98 - Added sound, added player 2 pot					FMP
-			   Added MWA8_ROM to fix Star Fortress problem
-			   Added cartridge support
-
-	08/02/98 - First release based on original wow.c in MAME	FMP
-			   Added palette generation based on a function
-			   Fixed collision detection
-                           Fixed shifter operation
-                           Fixed clock speed
-                           Fixed Interrupt Rate and handling
-                           (No Light pen support yet)
-                           (No sound yet)
-
-        Original header follows, some comments don't apply      FMP
-
- ****************************************************************************/
-
- /****************************************************************************
-
-   Bally Astrocade style games
-
-   02.02.98 - New IO port definitions				MJC
-              Dirty Rectangle handling
-              Sparkle Circuit for Gorf
-              errorlog output conditional on MAME_DEBUG
-
-   03/04 98 - Extra Bases driver 				ATJ
-	      	  Wow word driver
-
- ****************************************************************************/
+ /*
+  * Bally Astrocade style games
+  *
+  * 02.02.98 - New IO port definitions               MJC
+  *            Dirty Rectangle handling
+  *            Sparkle Circuit for Gorf
+  *            errorlog output conditional on MAME_DEBUG
+  *
+  * 03/04 98 - Extra Bases driver                ATJ
+  *            Wow word driver
+  */
 
 #include "driver.h"
 #include "sound/astrocde.h"
 #include "vidhrdw/generic.h"
 #include "includes/astrocde.h"
 #include "devices/cartslot.h"
-
-/****************************************************************************
- * Bally Astrocade
- ****************************************************************************/
 
 ADDRESS_MAP_START( astrocade_mem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0fff) AM_READWRITE(MRA8_ROM, astrocade_magicram_w)
@@ -62,7 +54,7 @@ ADDRESS_MAP_START( astrocade_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x0d, 0x0d) AM_MIRROR(0xff00) AM_WRITE(astrocade_interrupt_vector_w)
 	AM_RANGE(0x0e, 0x0e) AM_MIRROR(0xff00) AM_READWRITE(astrocade_video_retrace_r, astrocade_interrupt_enable_w)
 	AM_RANGE(0x0f, 0x0f) AM_MIRROR(0xff00) AM_WRITE(astrocade_interrupt_w)
-	/*AM_RANGE(0x0f, 0x0f) AM_MIRROR(0xff00) AM_READ(astrocade_horiz_r)*/
+	/* AM_RANGE(0x0f, 0x0f) AM_MIRROR(0xff00) AM_READ(astrocade_horiz_r) */
 	AM_RANGE(0x10, 0x10) AM_MIRROR(0xff00) AM_READ(input_port_0_r)
 	AM_RANGE(0x11, 0x11) AM_MIRROR(0xff00) AM_READ(input_port_1_r)
 	AM_RANGE(0x12, 0x12) AM_MIRROR(0xff00) AM_READ(input_port_2_r)
@@ -201,13 +193,13 @@ static void astrocde_cartslot_getinfo(const device_class *devclass, UINT32 state
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_astrocade_rom; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "bin"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -218,12 +210,6 @@ SYSTEM_CONFIG_START(astrocde)
 	CONFIG_DEVICE(astrocde_cartslot_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*    YEAR  NAME      PARENT	COMPAT	  MACHINE   INPUT     INIT	CONFIG		COMPANY			FULLNAME */
+/* YEAR  NAME      PARENT	COMPAT	  MACHINE   INPUT     INIT	CONFIG		COMPANY			FULLNAME */
 CONS( 1978, astrocde, 0,	0,	  astrocde, astrocde, 0,	astrocde,	"Bally Manufacturing", "Bally Professional Arcade", 0)
 CONS( 1977, astrocdw, astrocde, 0, astrocde, astrocde, 0,        astrocde,       "Bally Manufacturing", "Bally Computer System", 0)

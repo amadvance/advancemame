@@ -1,20 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Mike Coates, Frank Palazzolo, Aaron Giles
-/**************************************************************************
-
-	Interrupt System Hardware for Bally/Midway games
-
- 	Mike@Dissfulfils.co.uk
-
-**************************************************************************/
+/*
+ * Interrupt System Hardware for Bally/Midway games
+ *
+ * Mike@Dissfulfils.co.uk
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "includes/astrocde.h"
-
-/****************************************************************************
- * Scanline Interrupt System
- ****************************************************************************/
 
 int CurrentScan=0;
 static int NextScanInt=0;			/* Normal */
@@ -28,7 +22,7 @@ DEVICE_LOAD(astrocade_rom)
 {
 	int size = 0;
 
-    /* load a cartidge  */
+    /* load a cartidge */
 	if (file)
 		size = mame_fread(file, memory_region(REGION_CPU1) + 0x2000, 0x8000);
 	return 0;

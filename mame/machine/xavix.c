@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Angelo Salese, ramacat
-/***************************************************************************
-
-    xavix.c
-
-    XaviX TV games, machine hardware
-
-***************************************************************************/
+/*
+ * XaviX TV games, machine hardware
+ */
 
 #include "driver.h"
 #include "includes/xavix.h"
@@ -87,7 +83,9 @@ static void update_irqs(void)
 	cpunum_set_input_line(0, XAVIX_IRQ_LINE, irqsource != 0 ? ASSERT_LINE : CLEAR_LINE);
 }
 
-/* the interrupt vectors of the CPU */
+/**
+ * The interrupt vectors of the CPU
+ */
 static int get_vectors(int which, int half)
 {
 	if (vectorenable == 0)
@@ -113,12 +111,6 @@ struct xavix_config xavix_cpu_config =
 {
 	get_vectors
 };
-
-/***************************************************************************
-
-    Memory bypass for the video and the sound
-
-***************************************************************************/
 
 INLINE UINT8 lowbus_bypass(UINT16 adr)
 {
@@ -152,12 +144,6 @@ UINT8 xavix_sound_sample_read(UINT32 offset)
 {
 	return xavix_read_full_data_sp_bypass(offset);
 }
-
-/***************************************************************************
-
-    DMA
-
-***************************************************************************/
 
 WRITE8_HANDLER( xavix_rom_dmatrg_w )
 {
@@ -215,12 +201,6 @@ READ8_HANDLER( xavix_rom_dmastat_r )
 	return 0x00;
 }
 
-/***************************************************************************
-
-    Vectors and interrupts
-
-***************************************************************************/
-
 WRITE8_HANDLER( xavix_vector_enable_w )
 {
 	vectorenable = data;
@@ -275,7 +255,9 @@ WRITE8_HANDLER( xavix_irq_source_w )
 {
 }
 
-/* external bus control */
+/**
+ * External bus control
+ */
 READ8_HANDLER( xavix_extintrf_790x_r )
 {
 	return extbusctrl[offset];
@@ -425,12 +407,6 @@ WRITE8_HANDLER( xavix_arena_control_w )
 		xavix_arena_control &= ~0x80;
 }
 
-/***************************************************************************
-
-    I/O ports
-
-***************************************************************************/
-
 static UINT8 read_io0(UINT8 direction)
 {
 	return readinputport(PORT_IN0);
@@ -521,12 +497,6 @@ WRITE8_HANDLER( xavix_io1_direction_w )
 	xavix_io1_data_w(0, io1_data);
 }
 
-/***************************************************************************
-
-    Analog ports and ADC
-
-***************************************************************************/
-
 static UINT8 anport_read(int index)
 {
 	if (xavix_anport_type == XAVIX_ANPORT_MOUSE)
@@ -578,12 +548,6 @@ READ8_HANDLER( xavix_adc_7b81_r )
 {
 	return mame_rand() & 0xff;
 }
-
-/***************************************************************************
-
-    Math unit
-
-***************************************************************************/
 
 static void do_math(int mul_shf)
 {
@@ -679,12 +643,6 @@ WRITE8_HANDLER( xavix_mult_param_w )
 	}
 }
 
-/***************************************************************************
-
-    Timer
-
-***************************************************************************/
-
 READ8_HANDLER( xavix_timer_baseval_r )
 {
 	return timer_baseval;
@@ -695,7 +653,9 @@ READ8_HANDLER( xavix_timer_status_r )
 	return timer_control;
 }
 
-/* the timer counts down from the base value, and it is expired when it wraps */
+/**
+ * The timer counts down from the base value, and it is expired when it wraps
+ */
 static void timer_start(void)
 {
 	int divide = 1 << ((timer_freq & 0x0f) + 1);
@@ -772,12 +732,6 @@ static void freq_timer_done(int param)
 		update_irqs();
 	}
 }
-
-/***************************************************************************
-
-    Sound registers
-
-***************************************************************************/
 
 static void refresh_sound_irq_state(void)
 {
@@ -952,7 +906,9 @@ WRITE8_HANDLER( xavix_sound_dac_control_w )
 	xavix_sound_dac_control_set(data);
 }
 
-/* the tempo registers */
+/**
+ * The tempo registers
+ */
 READ8_HANDLER( xavix_sound_tp_r )
 {
 	return sound_tp[offset];
@@ -995,12 +951,6 @@ WRITE8_HANDLER( xavix_sound_irq_status_w )
 	refresh_sound_irq_state();
 	update_irqs();
 }
-
-/***************************************************************************
-
-    Machine
-
-***************************************************************************/
 
 MACHINE_START( xavix )
 {
@@ -1088,7 +1038,9 @@ MACHINE_RESET( xavix )
 	xavix_video_reset();
 }
 
-/* the last 0x1000 bytes of the RAM are backed up */
+/**
+ * The last 0x1000 bytes of the RAM are backed up
+ */
 NVRAM_HANDLER( xavix_nv )
 {
 	if (read_or_write)

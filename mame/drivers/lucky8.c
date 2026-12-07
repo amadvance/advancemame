@@ -1,30 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Roberto Fresca, Vas Crabb
 /*
-
-        Lucky 8 Line
-        Falcon 1989
-
-        G14           6116  9
-        G13   D13           8
-              D12
-        6116                 Z80
-        6116                 8255
-        7                    8255
-        6            SW1     8255
- 12MHz  5            SW2     8910
-        4  6116      SW4
-        3  6116      SW3
-        2  6116
-        1  6116
-
-    ---
-
-    AGEMAME driver by Curt Coder
-
-Any fixes for this driver should be forwarded to AGEMAME forum at (http://www.mameworld.net/agemame)
-
-*/
+ *         Lucky 8 Line
+ *         Falcon 1989
+ *
+ *         G14           6116  9
+ *         G13   D13           8
+ *               D12
+ *         6116                 Z80
+ *         6116                 8255
+ *         7                    8255
+ *         6            SW1     8255
+ *  12MHz  5            SW2     8910
+ *         4  6116      SW4
+ *         3  6116      SW3
+ *         2  6116
+ *         1  6116
+ *
+ *     AGEMAME driver by Curt Coder
+ *
+ * Any fixes for this driver should be forwarded to AGEMAME forum at (http://www.mameworld.net/agemame)
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -44,7 +40,7 @@ PALETTE_INIT( lucky8 )
 	{
 		int bit0, bit1, bit2, r, g, b;
 
-		// red component
+		/* red component */
 
 		bit0 = (*color_prom >> 0) & 0x01;
 		bit1 = (*color_prom >> 1) & 0x01;
@@ -52,7 +48,7 @@ PALETTE_INIT( lucky8 )
 
 		r = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		// green component
+		/* green component */
 
 		bit0 = (*color_prom >> 3) & 0x01;
 		bit1 = (*color_prom >> 4) & 0x01;
@@ -60,7 +56,7 @@ PALETTE_INIT( lucky8 )
 
 		g = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		// blue component
+		/* blue component */
 
 		bit0 = 0;
 		bit1 = (*color_prom >> 6) & 0x01;
@@ -376,22 +372,22 @@ static const gfx_decode gfxdecodeinfo[] =
 
 static struct AY8910interface ay8910_interface =
 {
-input_port_7_r,	// DSW3
-input_port_8_r,	// DSW4
+input_port_7_r,	/* DSW3 */
+input_port_8_r,	/* DSW4 */
 0,
 0
 };
 
 static MACHINE_DRIVER_START( lucky8 )
-	// basic machine hardware
-	MDRV_CPU_ADD(Z80, 12000000/4)	// ??? Runs far too fast
+	/* basic machine hardware */
+	MDRV_CPU_ADD(Z80, 12000000/4)	/* ??? Runs far too fast */
 	MDRV_CPU_PROGRAM_MAP(lucky8_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 64*8-1, 2*8, 30*8-1)
@@ -404,7 +400,7 @@ static MACHINE_DRIVER_START( lucky8 )
 	MDRV_VIDEO_START(lucky8)
 	MDRV_VIDEO_UPDATE(lucky8)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(AY8910, 12000000/12)
@@ -437,7 +433,7 @@ ROM_END
 
 static DRIVER_INIT( lucky8 )
 {
-	// patch rst $10 timing routine that gets stuck in an endless loop
+	/* patch rst $10 timing routine that gets stuck in an endless loop */
 	UINT8 *ROM = memory_region(REGION_CPU1);
 	ROM[0x0010] = 0xc9;
 }

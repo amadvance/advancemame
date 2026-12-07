@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega X-board hardware
-
-***************************************************************************/
+/*
+ * Sega X-board hardware
+ */
 
 #include "driver.h"
 #include "segaic16.h"
@@ -12,21 +10,9 @@
 
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static UINT8 road_priority;
 
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 VIDEO_START( xboard )
 {
@@ -50,12 +36,6 @@ VIDEO_START( xboard )
 
 
 
-/*************************************
- *
- *  Miscellaneous setters
- *
- *************************************/
-
 void xboard_set_road_priority(int priority)
 {
 	/* this is only set at init time */
@@ -63,12 +43,6 @@ void xboard_set_road_priority(int priority)
 }
 
 
-
-/*************************************
- *
- *  Video update
- *
- *************************************/
 
 VIDEO_UPDATE( xboard )
 {

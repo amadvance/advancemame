@@ -1,45 +1,25 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    driver.c
-
-    Driver construction helpers.
-
-***************************************************************************/
+/*
+ * Driver construction helpers.
+ */
 
 #include "driver.h"
 
 
 
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
-
 #define CLONE_LRU_SIZE			10
 
 
-
-/***************************************************************************
-    GLOBAL VARIABLES
-***************************************************************************/
 
 static const game_driver *clone_lru[CLONE_LRU_SIZE];
 
 
 
 
-/***************************************************************************
-
-    Miscellaneous bits & pieces
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    expand_machine_driver - construct a machine
-    driver from the macroized state
--------------------------------------------------*/
-
+/**
+ * Construct a machine driver from the macroized state
+ */
 void expand_machine_driver(void (*constructor)(machine_config *), machine_config *output)
 {
 	/* keeping this function allows us to pre-init the driver before constructing it */
@@ -48,11 +28,9 @@ void expand_machine_driver(void (*constructor)(machine_config *), machine_config
 }
 
 
-/*-------------------------------------------------
-    driver_add_cpu - add a CPU during machine
-    driver expansion
--------------------------------------------------*/
-
+/**
+ * Add a CPU during machine driver expansion
+ */
 cpu_config *driver_add_cpu(machine_config *machine, const char *tag, int type, int cpuclock)
 {
 	int cpunum;
@@ -71,11 +49,9 @@ cpu_config *driver_add_cpu(machine_config *machine, const char *tag, int type, i
 }
 
 
-/*-------------------------------------------------
-    driver_find_cpu - find a tagged CPU during
-    machine driver expansion
--------------------------------------------------*/
-
+/**
+ * Find a tagged CPU during machine driver expansion
+ */
 cpu_config *driver_find_cpu(machine_config *machine, const char *tag)
 {
 	int cpunum;
@@ -89,11 +65,9 @@ cpu_config *driver_find_cpu(machine_config *machine, const char *tag)
 }
 
 
-/*-------------------------------------------------
-    driver_remove_cpu - remove a tagged CPU
-    during machine driver expansion
--------------------------------------------------*/
-
+/**
+ * Remove a tagged CPU during machine driver expansion
+ */
 void driver_remove_cpu(machine_config *machine, const char *tag)
 {
 	int cpunum;
@@ -110,11 +84,9 @@ void driver_remove_cpu(machine_config *machine, const char *tag)
 }
 
 
-/*-------------------------------------------------
-    driver_add_speaker - add a speaker during
-    machine driver expansion
--------------------------------------------------*/
-
+/**
+ * Add a speaker during machine driver expansion
+ */
 speaker_config *driver_add_speaker(machine_config *machine, const char *tag, float x, float y, float z)
 {
 	int speakernum;
@@ -134,11 +106,9 @@ speaker_config *driver_add_speaker(machine_config *machine, const char *tag, flo
 }
 
 
-/*-------------------------------------------------
-    driver_find_speaker - find a tagged speaker
-    system during machine driver expansion
--------------------------------------------------*/
-
+/**
+ * Find a tagged speaker system during machine driver expansion
+ */
 speaker_config *driver_find_speaker(machine_config *machine, const char *tag)
 {
 	int speakernum;
@@ -152,11 +122,9 @@ speaker_config *driver_find_speaker(machine_config *machine, const char *tag)
 }
 
 
-/*-------------------------------------------------
-    driver_remove_speaker - remove a tagged speaker
-    system during machine driver expansion
--------------------------------------------------*/
-
+/**
+ * Remove a tagged speaker system during machine driver expansion
+ */
 void driver_remove_speaker(machine_config *machine, const char *tag)
 {
 	int speakernum;
@@ -173,11 +141,9 @@ void driver_remove_speaker(machine_config *machine, const char *tag)
 }
 
 
-/*-------------------------------------------------
-    driver_add_sound - add a sound system during
-    machine driver expansion
--------------------------------------------------*/
-
+/**
+ * Add a sound system during machine driver expansion
+ */
 sound_config *driver_add_sound(machine_config *machine, const char *tag, int type, int clock)
 {
 	int soundnum;
@@ -198,11 +164,9 @@ sound_config *driver_add_sound(machine_config *machine, const char *tag, int typ
 }
 
 
-/*-------------------------------------------------
-    driver_find_sound - find a tagged sound
-    system during machine driver expansion
--------------------------------------------------*/
-
+/**
+ * Find a tagged sound system during machine driver expansion
+ */
 sound_config *driver_find_sound(machine_config *machine, const char *tag)
 {
 	int soundnum;
@@ -216,11 +180,9 @@ sound_config *driver_find_sound(machine_config *machine, const char *tag)
 }
 
 
-/*-------------------------------------------------
-    driver_remove_sound - remove a tagged sound
-    system during machine driver expansion
--------------------------------------------------*/
-
+/**
+ * Remove a tagged sound system during machine driver expansion
+ */
 void driver_remove_sound(machine_config *machine, const char *tag)
 {
 	int soundnum;
@@ -237,11 +199,9 @@ void driver_remove_sound(machine_config *machine, const char *tag)
 }
 
 
-/*-------------------------------------------------
-    driver_get_clone - return a pointer to the
-    clone of a game driver.
--------------------------------------------------*/
-
+/**
+ * Return a pointer to the clone of a game driver.
+ */
 const game_driver *driver_get_clone(const game_driver *driver)
 {
 	int i;

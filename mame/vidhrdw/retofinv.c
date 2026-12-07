@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Jarek Parchanski, Andrea Mazzoleni
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -74,13 +70,9 @@ PALETTE_INIT( retofinv )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
-/* convert from 32x32 to 36x28 */
+/**
+ * Convert from 32x32 to 36x28
+ */
 static UINT32 tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	row += 2;
@@ -112,12 +104,9 @@ static void fg_get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( retofinv )
 {
 	bg_tilemap = tilemap_create(bg_get_tile_info,tilemap_scan,TILEMAP_OPAQUE,8,8,36,28);
@@ -136,12 +125,6 @@ VIDEO_START( retofinv )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( retofinv_bg_videoram_w )
 {
@@ -183,12 +166,6 @@ WRITE8_HANDLER( retofinv_gfx_ctrl_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 static void draw_sprites(mame_bitmap *bitmap)
 {
 	int offs;
@@ -226,7 +203,7 @@ static void draw_sprites(mame_bitmap *bitmap)
 		}
 
 		sy -= 16 * sizey;
-		sy = (sy & 0xff) - 32;	// fix wraparound
+		sy = (sy & 0xff) - 32;	/* fix wraparound */
 
 		for (y = 0;y <= sizey;y++)
 		{

@@ -1,45 +1,41 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                      -= IGS Lord Of Gun =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Note:   if MAME_DEBUG is defined, pressing Z with:
-
-        Q / W / E / R   Shows Layer 0 / 1 / 2 / 3
-        A               Shows Sprites
-
-        Keys can be used together!
-
-
-    [ 4 Scrolling Layers ]
-
-                Tiles       Layer size
-
-                8 x 8 x 6   0x800 x 0x200
-                8 x 8 x 6   0x200 x 0x100
-                16x16 x 6   0x800 x 0x200
-                32x32 x 6   0x800 x 0x800
-
-    [ 256 Sprites ]
-
-        Plain 16 x 16 x 6 sprites
-
-    [ 2048 colors ]
-
-    [ Priorities ]
-
-        RAM based priorities, with probably a per tile priority code
-        (the same sprite goes below some parts, and above others, of the same layer)
-
-***************************************************************************/
+/*
+ *                       -= IGS Lord Of Gun =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Note:   if MAME_DEBUG is defined, pressing Z with:
+ *
+ *         Q / W / E / R   Shows Layer 0 / 1 / 2 / 3
+ *         A               Shows Sprites
+ *
+ *         Keys can be used together!
+ *
+ *     [ 4 Scrolling Layers ]
+ *
+ *                 Tiles       Layer size
+ *
+ *                 8 x 8 x 6   0x800 x 0x200
+ *                 8 x 8 x 6   0x200 x 0x100
+ *                 16x16 x 6   0x800 x 0x200
+ *                 32x32 x 6   0x800 x 0x800
+ *
+ *     [ 256 Sprites ]
+ *
+ *         Plain 16 x 16 x 6 sprites
+ *
+ *     [ 2048 colors ]
+ *
+ *     [ Priorities ]
+ *
+ *         RAM based priorities, with probably a per tile priority code
+ *         (the same sprite goes below some parts, and above others, of the same layer)
+ */
 
 #include "driver.h"
 
-// Variables needed by driver:
+/* Variables needed by driver: */
 
 UINT16 *lordgun_vram_0, *lordgun_scroll_x_0, *lordgun_scroll_y_0;
 UINT16 *lordgun_vram_1, *lordgun_scroll_x_1, *lordgun_scroll_y_1;
@@ -55,12 +51,6 @@ struct
 	UINT16	hw_x,	hw_y;
 }	lordgun_gun[2];
 
-
-/***************************************************************************
-
-    Tilemaps
-
-***************************************************************************/
 
 static tilemap *tilemap_0, *tilemap_1, *tilemap_2, *tilemap_3;
 
@@ -120,12 +110,6 @@ WRITE16_HANDLER( lordgun_vram_3_w )
 	if (oldword != newword)	tilemap_mark_tile_dirty(tilemap_3, offset/2);
 }
 
-/***************************************************************************
-
-    Video Init
-
-***************************************************************************/
-
 VIDEO_START( lordgun )
 {
 	tilemap_0 = tilemap_create(	get_tile_info_0, tilemap_scan_rows,
@@ -161,12 +145,6 @@ VIDEO_START( lordgun )
 
 	return 0;
 }
-
-/***************************************************************************
-
-    Gun screen position
-
-***************************************************************************/
 
 static int lordgun_gun_x_table[] =
 {
@@ -223,12 +201,6 @@ void lordgun_update_gun(int i)
 }
 
 
-/***************************************************************************
-
-    Sprites
-
-***************************************************************************/
-
 static void lordgun_draw_sprites(mame_bitmap *bitmap)
 {
 	UINT16 *s		=	spriteram16;
@@ -243,14 +215,14 @@ static void lordgun_draw_sprites(mame_bitmap *bitmap)
 		code	=		s[ 2 ];
 		sx		=		s[ 3 ];
 
-		// Last sprite
+		/* Last sprite */
 		if (sy & 0x8000) break;
 
 		flipx	=	 attr & 0x8000;
 		flipy	=	 attr & 0x4000;
 		color	=	(attr & 0x00f0) >> 4;
 
-		// Sign extend the position
+		/* Sign extend the position */
 		sx	-=	0x18;
 		sy	=	(sy & 0x7ff) - (sy & 0x800);
 
@@ -260,12 +232,6 @@ static void lordgun_draw_sprites(mame_bitmap *bitmap)
 					&Machine->visible_area, TRANSPARENCY_PEN, 0x3f);
 	}
 }
-
-/***************************************************************************
-
-    Video Update
-
-***************************************************************************/
 
 VIDEO_UPDATE( lordgun )
 {

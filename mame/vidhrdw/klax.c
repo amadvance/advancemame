@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Klax hardware
-
-****************************************************************************/
+/*
+ * Atari Klax hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
 #include "klax.h"
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_playfield_tile_info(int tile_index)
 {
@@ -28,12 +20,6 @@ static void get_playfield_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( klax )
 {
@@ -87,23 +73,11 @@ VIDEO_START( klax )
 
 
 
-/*************************************
- *
- *  Latch write handler
- *
- *************************************/
-
 WRITE16_HANDLER( klax_latch_w )
 {
 }
 
 
-
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
 
 VIDEO_UPDATE( klax )
 {
@@ -124,10 +98,11 @@ VIDEO_UPDATE( klax )
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
 				if (mo[x])
 				{
-					/* verified from schematics:
-
-                        PFPRI if (PFS7-4 == 0 || LBPIX3-0 == 0)
-                    */
+					/*
+					 * verified from schematics:
+					 *
+					 *  PFPRI if (PFS7-4 == 0 || LBPIX3-0 == 0)
+					 */
 					if ((pf[x] & 0xf0) != 0xf0)
 						pf[x] = mo[x];
 

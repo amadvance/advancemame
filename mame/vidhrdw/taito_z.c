@@ -12,8 +12,6 @@ extern UINT16 *taitoz_sharedram;
 static int road_palbank;
 
 
-/**********************************************************/
-
 static int taitoz_core_vh_start (int x_offs)
 {
 	if (has_TC0480SCP())	/* it's Dblaxle, a tc0480scp game */
@@ -48,10 +46,6 @@ VIDEO_START( spacegun )
 	return (taitoz_core_vh_start(4));
 }
 
-/********************************************************
-            SPRITE READ AND WRITE HANDLERS
-********************************************************/
-
 
 READ16_HANDLER( sci_spriteframe_r )
 {
@@ -64,120 +58,114 @@ WRITE16_HANDLER( sci_spriteframe_w )
 }
 
 
-/************************************************************
-                   SPRITE DRAW ROUTINES
-
-These draw a series of small tiles ("chunks") together to
-create each big sprite. The spritemap rom provides the lookup
-table for this. E.g. Spacegun looks up 16x8 sprite chunks
-from the spritemap rom, creating this 64x64 sprite (numbers
-are the word offset into the spritemap rom):
-
-     0  1  2  3
-     4  5  6  7
-     8  9 10 11
-    12 13 14 15
-    16 17 18 19
-    20 21 22 23
-    24 25 26 27
-    28 29 30 31
-
-Chasehq/Nightstr are the only games to build from 16x16
-tiles. They are also more complicated to draw, as they have
-3 different aggregation formats [32/64/128 x 128]
-whereas the other games stick to one, typically 64x64.
-
-All the games make heavy use of sprite zooming.
-
-I'm 99% sure there are probably just two levels of sprite
-priority - under and over the road - but this isn't certain.
-
-        ***
-
-[The routines for the 16x8 tile games seem to have large
-common elements that could be extracted as subroutines.]
-
-NB: unused portions of the spritemap rom contain hex FF's.
-It is a useful coding check to warn in the log if these
-are being accessed. [They can be inadvertently while
-spriteram is being tested, take no notice of that.]
-
-BUT: Nightstr uses code 0x3ff as a mask sprite. This
-references 0x1ff00-ff in spritemap rom, which is an 0xff fill.
-This must be accessing sprite chunk 0x3fff: in other words the
-top bits are thrown away and so accessing chunk 0xfe45 would
-display chunk 0x3e45 etc.
-
-
-        Aquajack/Spacegun (modified table from Raine; size of bit
-        masks verified in Spacegun code)
-
-        Byte | Bit(s) | Description
-        -----+76543210+-------------------------------------
-          0  |xxxxxxx.| ZoomY (0 min, 63 max - msb unused as sprites are 64x64)
-          0  |.......x| Y position (High)
-          1  |xxxxxxxx| Y position (Low)
-          2  |x.......| Priority (0=sprites high)
-          2  |.x......| Flip X
-          2  |..?????.| unknown/unused ?
-          2  |.......x| X position (High)
-          3  |xxxxxxxx| X position (Low)
-          4  |xxxxxxxx| Palette bank
-          5  |?.......| unknown/unused ?
-          5  |.xxxxxxx| ZoomX (0 min, 63 max - msb unused as sprites are 64x64)
-          6  |x.......| Flip Y ?
-          6  |.??.....| unknown/unused ?
-          6  |...xxxxx| Sprite Tile high (msb unused - half of spritemap rom empty)
-          7  |xxxxxxxx| Sprite Tile low
-
-        Continental circus (modified Raine table): note similar format.
-        The zoom msb is actually used, as sprites are 128x128.
-
-        ---+-------------------+--------------
-         0 | xxxxxxx. ........ | ZoomY
-         0 | .......x xxxxxxxx | Y position
-                        // unsure about Flip Y
-         2 | .....xxx xxxxxxxx | Sprite Tile
-         4 | x....... ........ | Priority (0=sprites high)
-         4 | .x...... ........ | Flip X
-         4 | .......x xxxxxxxx | X position
-         6 | xxxxxxxx ........ | Palette bank
-         6 | ........ .xxxxxxx | ZoomX
-        ---+-------------------+--------------
-
-         Bshark/Chasehq/Nightstr/SCI (modified Raine table): similar format.
-         The zoom msb is only used for 128x128 sprites.
-
-        -----+--------+------------------------
-        Byte | Bit(s) | Description
-        -----+76543210+------------------------
-          0  |xxxxxxx.| ZoomY
-          0  |.......x| Y position (High)
-          1  |xxxxxxxx| Y position (Low)
-          2  |x.......| Priority (0=sprites high)
-          2  |.xxxxxxx| Palette bank (High)
-          3  |x.......| Palette bank (Low)
-          3  |.xxxxxxx| ZoomX
-          4  |x.......| Flip Y
-          4  |.x......| Flip X
-          4  |.......x| X position (High)
-          5  |xxxxxxxx| X position (Low)
-          6  |...xxxxx| Sprite Tile (High)
-          7  |xxxxxxxx| Sprite Tile (Low)
-        -----+--------+------------------------
-
- [Raine Chasehq sprite plotting is peculiar. It determines
- the type of big sprite by reference to the zoomx and y.
- Therefore it says that the big sprite number is 0-0x7ff
- across ALL three sizes and you can't distinguish them by
- tilenum. FWIW I seem to be ok just using zoomx.]
-
-TODO: Contcirc, Aquajack, Spacegun need flip y bit to be
-confirmed
-
-********************************************************/
-
-
+/**
+ *                    SPRITE DRAW ROUTINES
+ *
+ * These draw a series of small tiles ("chunks") together to
+ * create each big sprite. The spritemap rom provides the lookup
+ * table for this. E.g. Spacegun looks up 16x8 sprite chunks
+ * from the spritemap rom, creating this 64x64 sprite (numbers
+ * are the word offset into the spritemap rom):
+ *
+ *      0  1  2  3
+ *      4  5  6  7
+ *      8  9 10 11
+ *     12 13 14 15
+ *     16 17 18 19
+ *     20 21 22 23
+ *     24 25 26 27
+ *     28 29 30 31
+ *
+ * Chasehq/Nightstr are the only games to build from 16x16
+ * tiles. They are also more complicated to draw, as they have
+ * 3 different aggregation formats [32/64/128 x 128]
+ * whereas the other games stick to one, typically 64x64.
+ *
+ * All the games make heavy use of sprite zooming.
+ *
+ * I'm 99% sure there are probably just two levels of sprite
+ * priority - under and over the road - but this isn't certain.
+ *
+ * [The routines for the 16x8 tile games seem to have large
+ * common elements that could be extracted as subroutines.]
+ *
+ * NB: unused portions of the spritemap rom contain hex FF's.
+ * It is a useful coding check to warn in the log if these
+ * are being accessed. [They can be inadvertently while
+ * spriteram is being tested, take no notice of that.]
+ *
+ * BUT: Nightstr uses code 0x3ff as a mask sprite. This
+ * references 0x1ff00-ff in spritemap rom, which is an 0xff fill.
+ * This must be accessing sprite chunk 0x3fff: in other words the
+ * top bits are thrown away and so accessing chunk 0xfe45 would
+ * display chunk 0x3e45 etc.
+ *
+ *         Aquajack/Spacegun (modified table from Raine; size of bit
+ *         masks verified in Spacegun code)
+ *
+ *         Byte | Bit(s) | Description
+ *         -----+76543210+-------------------------------------
+ *           0  |xxxxxxx.| ZoomY (0 min, 63 max - msb unused as sprites are 64x64)
+ *           0  |.......x| Y position (High)
+ *           1  |xxxxxxxx| Y position (Low)
+ *           2  |x.......| Priority (0=sprites high)
+ *           2  |.x......| Flip X
+ *           2  |..?????.| unknown/unused ?
+ *           2  |.......x| X position (High)
+ *           3  |xxxxxxxx| X position (Low)
+ *           4  |xxxxxxxx| Palette bank
+ *           5  |?.......| unknown/unused ?
+ *           5  |.xxxxxxx| ZoomX (0 min, 63 max - msb unused as sprites are 64x64)
+ *           6  |x.......| Flip Y ?
+ *           6  |.??.....| unknown/unused ?
+ *           6  |...xxxxx| Sprite Tile high (msb unused - half of spritemap rom empty)
+ *           7  |xxxxxxxx| Sprite Tile low
+ *
+ *         Continental circus (modified Raine table): note similar format.
+ *         The zoom msb is actually used, as sprites are 128x128.
+ *
+ *         ---+-------------------+--------------
+ *          0 | xxxxxxx. ........ | ZoomY
+ *          0 | .......x xxxxxxxx | Y position
+ *                         // unsure about Flip Y
+ *          2 | .....xxx xxxxxxxx | Sprite Tile
+ *          4 | x....... ........ | Priority (0=sprites high)
+ *          4 | .x...... ........ | Flip X
+ *          4 | .......x xxxxxxxx | X position
+ *          6 | xxxxxxxx ........ | Palette bank
+ *          6 | ........ .xxxxxxx | ZoomX
+ *         ---+-------------------+--------------
+ *
+ *          Bshark/Chasehq/Nightstr/SCI (modified Raine table): similar format.
+ *          The zoom msb is only used for 128x128 sprites.
+ *
+ *         -----+--------+------------------------
+ *         Byte | Bit(s) | Description
+ *         -----+76543210+------------------------
+ *           0  |xxxxxxx.| ZoomY
+ *           0  |.......x| Y position (High)
+ *           1  |xxxxxxxx| Y position (Low)
+ *           2  |x.......| Priority (0=sprites high)
+ *           2  |.xxxxxxx| Palette bank (High)
+ *           3  |x.......| Palette bank (Low)
+ *           3  |.xxxxxxx| ZoomX
+ *           4  |x.......| Flip Y
+ *           4  |.x......| Flip X
+ *           4  |.......x| X position (High)
+ *           5  |xxxxxxxx| X position (Low)
+ *           6  |...xxxxx| Sprite Tile (High)
+ *           7  |xxxxxxxx| Sprite Tile (Low)
+ *         -----+--------+------------------------
+ *
+ *  [Raine Chasehq sprite plotting is peculiar. It determines
+ *  the type of big sprite by reference to the zoomx and y.
+ *  Therefore it says that the big sprite number is 0-0x7ff
+ *  across ALL three sizes and you can't distinguish them by
+ *  tilenum. FWIW I seem to be ok just using zoomx.]
+ *
+ * TODO: Contcirc, Aquajack, Spacegun need flip y bit to be
+ * confirmed
+ */
 static void contcirc_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs)
 {
 	UINT16 *spritemap = (UINT16 *)memory_region(REGION_USER1);
@@ -201,8 +189,8 @@ static void contcirc_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *clip
 		data = spriteram16[offs+2];
 		priority = (data & 0x8000) >> 15;
 		flipx = (data & 0x4000) >> 14;
-		flipy = (data & 0x2000) >> 13;	// ???
-		x = data & 0x1ff;   // correct mask?
+		flipy = (data & 0x2000) >> 13;	/* ??? */
+		x = data & 0x1ff;   /* correct mask? */
 
 		data = spriteram16[offs+3];
 		color = (data & 0xff00) >> 8;
@@ -244,9 +232,11 @@ static void contcirc_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *clip
 
 			if (sprites_flipscreen)
 			{
-				/* -zx/y is there to fix zoomed sprite coords in screenflip.
-                   drawgfxzoom does not know to draw from flip-side of sprites when
-                   screen is flipped; so we must correct the coords ourselves. */
+				/*
+				 * -zx/y is there to fix zoomed sprite coords in screenflip.
+				 * drawgfxzoom does not know to draw from flip-side of sprites when
+				 * screen is flipped; so we must correct the coords ourselves.
+				 */
 
 				curx = 320 - curx - zx;
 				cury = 256 - cury - zy;
@@ -339,9 +329,11 @@ static void chasehq_draw_sprites_16x16(mame_bitmap *bitmap,const rectangle *clip
 
 				if (sprites_flipscreen)
 				{
-					/* -zx/y is there to fix zoomed sprite coords in screenflip.
-                       drawgfxzoom does not know to draw from flip-side of sprites when
-                       screen is flipped; so we must correct the coords ourselves. */
+					/*
+					 * -zx/y is there to fix zoomed sprite coords in screenflip.
+					 * drawgfxzoom does not know to draw from flip-side of sprites when
+					 * screen is flipped; so we must correct the coords ourselves.
+					 */
 
 					curx = 320 - curx - zx;
 					cury = 256 - cury - zy;
@@ -383,9 +375,11 @@ static void chasehq_draw_sprites_16x16(mame_bitmap *bitmap,const rectangle *clip
 
 				if (sprites_flipscreen)
 				{
-					/* -zx/y is there to fix zoomed sprite coords in screenflip.
-                       drawgfxzoom does not know to draw from flip-side of sprites when
-                       screen is flipped; so we must correct the coords ourselves. */
+					/*
+					 * -zx/y is there to fix zoomed sprite coords in screenflip.
+					 * drawgfxzoom does not know to draw from flip-side of sprites when
+					 * screen is flipped; so we must correct the coords ourselves.
+					 */
 
 					curx = 320 - curx - zx;
 					cury = 256 - cury - zy;
@@ -427,9 +421,11 @@ static void chasehq_draw_sprites_16x16(mame_bitmap *bitmap,const rectangle *clip
 
 				if (sprites_flipscreen)
 				{
-					/* -zx/y is there to fix zoomed sprite coords in screenflip.
-                       drawgfxzoom does not know to draw from flip-side of sprites when
-                       screen is flipped; so we must correct the coords ourselves. */
+					/*
+					 * -zx/y is there to fix zoomed sprite coords in screenflip.
+					 * drawgfxzoom does not know to draw from flip-side of sprites when
+					 * screen is flipped; so we must correct the coords ourselves.
+					 */
 
 					curx = 320 - curx - zx;
 					cury = 256 - cury - zy;
@@ -521,9 +517,11 @@ static void bshark_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *clipre
 
 			if (sprites_flipscreen)
 			{
-				/* -zx/y is there to fix zoomed sprite coords in screenflip.
-                   drawgfxzoom does not know to draw from flip-side of sprites when
-                   screen is flipped; so we must correct the coords ourselves. */
+				/*
+				 * -zx/y is there to fix zoomed sprite coords in screenflip.
+				 * drawgfxzoom does not know to draw from flip-side of sprites when
+				 * screen is flipped; so we must correct the coords ourselves.
+				 */
 
 				curx = 320 - curx - zx;
 				cury = 256 - cury - zy;
@@ -561,9 +559,11 @@ static void sci_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *cliprect,
 
 	/* SCI alternates between two areas of its spriteram */
 
-	// This gave back to front frames causing bad flicker... but
-	// reversing it now only gives us sprite updates on alternate
-	// frames. So we probably have to partly buffer spriteram?
+	/*
+	 * This gave back to front frames causing bad flicker... but
+	 * reversing it now only gives us sprite updates on alternate
+	 * frames. So we probably have to partly buffer spriteram?
+	 */
 
 	start_offs = (sci_spriteframe &1) * 0x800;
 	start_offs = 0x800 - start_offs;
@@ -623,9 +623,11 @@ static void sci_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *cliprect,
 
 			if (sprites_flipscreen)
 			{
-				/* -zx/y is there to fix zoomed sprite coords in screenflip.
-                   drawgfxzoom does not know to draw from flip-side of sprites when
-                   screen is flipped; so we must correct the coords ourselves. */
+				/*
+				 * -zx/y is there to fix zoomed sprite coords in screenflip.
+				 * drawgfxzoom does not know to draw from flip-side of sprites when
+				 * screen is flipped; so we must correct the coords ourselves.
+				 */
 
 				curx = 320 - curx - zx;
 				cury = 256 - cury - zy;
@@ -670,14 +672,14 @@ static void aquajack_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *clip
 		data = spriteram16[offs+1];
 		priority = (data & 0x8000) >> 15;
 		flipx = (data & 0x4000) >> 14;
-		x = data & 0x1ff;   // correct mask?
+		x = data & 0x1ff;   /* correct mask? */
 
 		data = spriteram16[offs+2];
 		color = (data & 0xff00) >> 8;
 		zoomx = (data & 0x3f);
 
 		data = spriteram16[offs+3];
-		flipy = (data & 0x8000) >> 15;	// ???
+		flipy = (data & 0x8000) >> 15;	/* ??? */
 		tilenum = data & 0x1fff;	/* $80000 spritemap rom maps up to $2000 64x64 sprites */
 
 		if (!tilenum) continue;
@@ -715,9 +717,11 @@ static void aquajack_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *clip
 
 			if (sprites_flipscreen)
 			{
-				/* -zx/y is there to fix zoomed sprite coords in screenflip.
-                   drawgfxzoom does not know to draw from flip-side of sprites when
-                   screen is flipped; so we must correct the coords ourselves. */
+				/*
+				 * -zx/y is there to fix zoomed sprite coords in screenflip.
+				 * drawgfxzoom does not know to draw from flip-side of sprites when
+				 * screen is flipped; so we must correct the coords ourselves.
+				 */
 
 				curx = 320 - curx - zx;
 				cury = 256 - cury - zy;
@@ -762,14 +766,14 @@ static void spacegun_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *clip
 		data = spriteram16[offs+1];
 		priority = (data & 0x8000) >> 15;
 		flipx = (data & 0x4000) >> 14;
-		x = data & 0x1ff;   // correct mask?
+		x = data & 0x1ff;   /* correct mask? */
 
 		data = spriteram16[offs+2];
 		color = (data & 0xff00) >> 8;
 		zoomx = (data & 0x7f);
 
 		data = spriteram16[offs+3];
-		flipy = (data & 0x8000) >> 15;	// ???
+		flipy = (data & 0x8000) >> 15;	/* ??? */
 		tilenum = data & 0x1fff;	/* $80000 spritemap rom maps up to $2000 64x64 sprites */
 
 		if (!tilenum) continue;
@@ -807,9 +811,11 @@ static void spacegun_draw_sprites_16x8(mame_bitmap *bitmap,const rectangle *clip
 
 			if (sprites_flipscreen)
 			{
-				/* -zx/y is there to fix zoomed sprite coords in screenflip.
-                   drawgfxzoom does not know to draw from flip-side of sprites when
-                   screen is flipped; so we must correct the coords ourselves. */
+				/*
+				 * -zx/y is there to fix zoomed sprite coords in screenflip.
+				 * drawgfxzoom does not know to draw from flip-side of sprites when
+				 * screen is flipped; so we must correct the coords ourselves.
+				 */
 
 				curx = 320 - curx - zx;
 				cury = 256 - cury - zy;
@@ -832,10 +838,6 @@ logerror("Sprite number %04x had %02x invalid chunks\n",tilenum,bad_chunks);
 	}
 }
 
-
-/**************************************************************
-                        SCREEN REFRESH
-**************************************************************/
 
 WRITE16_HANDLER( contcirc_out_w )
 {
@@ -872,15 +874,16 @@ VIDEO_UPDATE( contcirc )
 
 	TC0100SCN_tilemap_draw(bitmap,cliprect,0,layer[0],0,0);
 	TC0100SCN_tilemap_draw(bitmap,cliprect,0,layer[1],0,1);
-	TC0150ROD_draw(bitmap,cliprect,-3,road_palbank << 6,1,0,1,2);	// -6
+	TC0150ROD_draw(bitmap,cliprect,-3,road_palbank << 6,1,0,1,2);	/* -6 */
 	TC0100SCN_tilemap_draw(bitmap,cliprect,0,layer[2],0,4);
 
-	contcirc_draw_sprites_16x8(bitmap,cliprect,5);	// 7
+	contcirc_draw_sprites_16x8(bitmap,cliprect,5);	/* 7 */
 }
 
 
-/* Nightstr and ChaseHQ */
-
+/**
+ * Nightstr and ChaseHQ
+ */
 VIDEO_UPDATE( chasehq )
 {
 	UINT8 layer[3];
@@ -1002,11 +1005,13 @@ VIDEO_UPDATE( spacegun )
 	{
 		int rawx, rawy, centrex, centrey, screenx, screeny;
 
-		/* A lag of one frame can be seen with the scope pickup and on the test
-           screen, however there is conflicting evidence so this isn't emulated
-           During high score entry the scope is displayed slightly offset
-           from the crosshair, close inspection shows the crosshair location
-           being used to target letters. */
+		/*
+		 * A lag of one frame can be seen with the scope pickup and on the test
+		 * screen, however there is conflicting evidence so this isn't emulated
+		 * During high score entry the scope is displayed slightly offset
+		 * from the crosshair, close inspection shows the crosshair location
+		 * being used to target letters.
+		 */
 
 		/* calculate p1 screen co-ords by matching routine at $195D4 */
 		rawx = taitoz_sharedram[0xd94/2];
@@ -1048,8 +1053,10 @@ VIDEO_UPDATE( spacegun )
 			if (screeny > 0xf0) screeny = 0xf0;
 		}
 
-		/* fudge x and y to show in centre of scope, note that screenx, screeny
-           are confirmed to match those stored by the game at $317540, $317542 */
+		/*
+		 * fudge x and y to show in centre of scope, note that screenx, screeny
+		 * are confirmed to match those stored by the game at $317540, $317542
+		 */
 		--screenx;
 		screeny += 15;
 
@@ -1095,8 +1102,10 @@ VIDEO_UPDATE( spacegun )
 			if (screeny > 0xf0) screeny = 0xf0;
 		}
 
-		/* fudge x and y to show in centre of scope, note that screenx, screeny
-           are confirmed to match those stored by the game at $317544, $317546 */
+		/*
+		 * fudge x and y to show in centre of scope, note that screenx, screeny
+		 * are confirmed to match those stored by the game at $317544, $317546
+		 */
 		--screenx;
 		screeny += 15;
 

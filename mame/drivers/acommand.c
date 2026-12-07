@@ -1,58 +1,52 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese
-/*******************************************************************************************
-
-Alien Command (c) 1993 Jaleco
-
-driver by Angelo Salese
-
-seems like a particular version of the NMK16 board.
-
-TODO:
--Understand what "devices" area needs to make this working...
-
--Complete sound
-
--Back tilemap paging is likely to be incorrect...
-
-
-m68k irq table vectors
-lev 1 : 0x64 : 0000 04f0 - rte
-lev 2 : 0x68 : 0000 044a - vblank
-lev 3 : 0x6c : 0000 0484 - "dynamic color change" (?)
-lev 4 : 0x70 : 0000 04f0 - rte
-lev 5 : 0x74 : 0000 04f0 - rte
-lev 6 : 0x78 : 0000 04f0 - rte
-lev 7 : 0x7c : 0000 04f0 - rte
-
-===========================================================================================
-
-Jaleco Alien Command
-Redemption Video Game with Guns
-
-2/7/99
-
-Hardware Specs: 68000 at 12Mhz and OKI6295
-
-JALMR17  BIN       524,288  02-07-99  1:17a JALMR17.BIN
-JALCF2   BIN     1,048,576  02-07-99  1:10a JALCF2.BIN
-JALCF3   BIN       131,072  02-07-99  1:12a JALCF3.BIN
-JALCF4   BIN       131,072  02-07-99  1:13a JALCF4.BIN
-JALCF5   BIN       524,288  02-07-99  1:15a JALCF5.BIN
-JALCF6   BIN       131,072  02-07-99  1:14a JALCF6.BIN
-JALGP1   BIN       524,288  02-07-99  1:21a JALGP1.BIN
-JALGP2   BIN       524,288  02-07-99  1:24a JALGP2.BIN
-JALGP3   BIN       524,288  02-07-99  1:20a JALGP3.BIN
-JALGP4   BIN       524,288  02-07-99  1:23a JALGP4.BIN
-JALGP5   BIN       524,288  02-07-99  1:19a JALGP5.BIN
-JALGP6   BIN       524,288  02-07-99  1:23a JALGP6.BIN
-JALGP7   BIN       524,288  02-07-99  1:19a JALGP7.BIN
-JALGP8   BIN       524,288  02-07-99  1:22a JALGP8.BIN
-JALMR14  BIN       524,288  02-07-99  1:17a JALMR14.BIN
-JALCF1   BIN     1,048,576  02-07-99  1:11a JALCF1.BIN
-
-
-*******************************************************************************************/
+/*
+ * Alien Command (c) 1993 Jaleco
+ *
+ * driver by Angelo Salese
+ *
+ * seems like a particular version of the NMK16 board.
+ *
+ * TODO:
+ * -Understand what "devices" area needs to make this working...
+ *
+ * -Complete sound
+ *
+ * -Back tilemap paging is likely to be incorrect...
+ *
+ * m68k irq table vectors
+ * lev 1 : 0x64 : 0000 04f0 - rte
+ * lev 2 : 0x68 : 0000 044a - vblank
+ * lev 3 : 0x6c : 0000 0484 - "dynamic color change" (?)
+ * lev 4 : 0x70 : 0000 04f0 - rte
+ * lev 5 : 0x74 : 0000 04f0 - rte
+ * lev 6 : 0x78 : 0000 04f0 - rte
+ * lev 7 : 0x7c : 0000 04f0 - rte
+ *
+ * Jaleco Alien Command
+ * Redemption Video Game with Guns
+ *
+ * 2/7/99
+ *
+ * Hardware Specs: 68000 at 12Mhz and OKI6295
+ *
+ * JALMR17  BIN       524,288  02-07-99  1:17a JALMR17.BIN
+ * JALCF2   BIN     1,048,576  02-07-99  1:10a JALCF2.BIN
+ * JALCF3   BIN       131,072  02-07-99  1:12a JALCF3.BIN
+ * JALCF4   BIN       131,072  02-07-99  1:13a JALCF4.BIN
+ * JALCF5   BIN       524,288  02-07-99  1:15a JALCF5.BIN
+ * JALCF6   BIN       131,072  02-07-99  1:14a JALCF6.BIN
+ * JALGP1   BIN       524,288  02-07-99  1:21a JALGP1.BIN
+ * JALGP2   BIN       524,288  02-07-99  1:24a JALGP2.BIN
+ * JALGP3   BIN       524,288  02-07-99  1:20a JALGP3.BIN
+ * JALGP4   BIN       524,288  02-07-99  1:23a JALGP4.BIN
+ * JALGP5   BIN       524,288  02-07-99  1:19a JALGP5.BIN
+ * JALGP6   BIN       524,288  02-07-99  1:23a JALGP6.BIN
+ * JALGP7   BIN       524,288  02-07-99  1:19a JALGP7.BIN
+ * JALGP8   BIN       524,288  02-07-99  1:22a JALGP8.BIN
+ * JALMR14  BIN       524,288  02-07-99  1:17a JALMR14.BIN
+ * JALCF1   BIN     1,048,576  02-07-99  1:11a JALCF1.BIN
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -100,8 +94,10 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int pri
 			int color = spriteram16[offs+7];
 			int w = (spriteram16[offs+0] & 0x0f);
 			int h = ((spriteram16[offs+0] & 0xf0) >> 4);
-			/*Unlike NMK16,the given Y offset is where the sprite must end instead
-            of where it starts.*/
+			/*
+			 * Unlike NMK16,the given Y offset is where the sprite must end instead
+			 * of where it starts.
+			 */
 			int sy = (spriteram16[offs+4] & 0x0ff) - ((h+1)*0x10);
 /**/		int pri = spriteram16[offs+5];
 /**/		int flipy = ((spriteram16[offs+1] & 0x0200) >> 9);
@@ -163,7 +159,7 @@ VIDEO_START( acommand )
 }
 
 
-/*copied from drivers/gticlub.c,to be completed*/
+/* copied from drivers/gticlub.c,to be completed */
 #define LED_ON		0x01c00
 #define SHOW_LEDS	0
 
@@ -277,8 +273,6 @@ static WRITE16_HANDLER(ac_txscroll_w)
 	}
 }
 
-/******************************************************************************************/
-
 static UINT16 *ac_devram;
 
 
@@ -288,51 +282,47 @@ static READ16_HANDLER(ac_devices_r)
 	{
 		case 0x0008/2:
 			/*
-                --x- ---- ---- ---- Ticket Dispenser - 2
-                ---x ---- ---- ---- Ticket Dispenser - 1
-                ---- -x-- ---- ---- Right Gun HIT
-                ---- ---x ---- ---- Left Gun HIT
-                ---- ---- --x- ---- Service Mode (Toggle)
-                ---- ---- ---x ---- Service Coin
-                ---- ---- ---- x--- COIN2
-                ---- ---- ---- -x-- COIN1
-                ---- ---- ---- --x- (Activate Test)
-                ---- ---- ---- ---x (Advance Thru Tests)
-            */
+			 * --x- ---- ---- ---- Ticket Dispenser - 2
+			 * ---x ---- ---- ---- Ticket Dispenser - 1
+			 * ---- -x-- ---- ---- Right Gun HIT
+			 * ---- ---x ---- ---- Left Gun HIT
+			 * ---- ---- --x- ---- Service Mode (Toggle)
+			 * ---- ---- ---x ---- Service Coin
+			 * ---- ---- ---- x--- COIN2
+			 * ---- ---- ---- -x-- COIN1
+			 * ---- ---- ---- --x- (Activate Test)
+			 * ---- ---- ---- ---x (Advance Thru Tests)
+			 */
 			return input_port_0_word_r(0,0);
 		case 0x0014/2:
 			/*
-                write 0x40,read (~0x08)
-                write 0x08,read (~0x01)
-
-                ---- ---- ---- ---x Boss Door - limit switch
-            */
+			 * write 0x40,read (~0x08)
+			 * write 0x08,read (~0x01)
+			 *
+			 * ---- ---- ---- ---x Boss Door - limit switch
+			 */
 			return (ac_devram[offset]);
 		case 0x0016/2:
 			return OKIM6295_status_0_r(0);
 		case 0x0018/2:
-			/*
-                ---- ---- ---- x--- Astronaut - switch
-            */
+			/* ---- ---- ---- x--- Astronaut - switch */
 			return ac_devram[offset];
 		case 0x001a/2:
 			return OKIM6295_status_1_r(0);
 		case 0x0040/2:
 			/*
-                x-x- x-x- x-x- xx-- (ACTIVE HIGH?) [eori #$aaac, D0]
-                ---- ---- ---- --xx Boss Door - Motor
-            */
+			 * x-x- x-x- x-x- xx-- (ACTIVE HIGH?) [eori #$aaac, D0]
+			 * ---- ---- ---- --xx Boss Door - Motor
+			 */
 			return ac_devram[offset];
 		case 0x0044/2:
-			/*
-                xxxx xxxx x-x- x-x- (ACTIVE HIGH?) [eori #$ffaa, D0]
-            */
+			/* xxxx xxxx x-x- x-x- (ACTIVE HIGH?) [eori #$ffaa, D0] */
 			return ac_devram[offset];
 		case 0x005c/2:
 			/*
-                xxxx xxxx ---- ---- DIPSW4
-                ---- ---- xxxx xxxx DIPSW3
-            */
+			 * xxxx xxxx ---- ---- DIPSW4
+			 * ---- ---- xxxx xxxx DIPSW3
+			 */
 			return input_port_1_word_r(0,0);
 	}
 	return ac_devram[offset];
@@ -358,7 +348,7 @@ static WRITE16_HANDLER(ac_devices_w)
 			}
 			break;
 		case 0x1c/2:
-			/*IRQ mask?*/
+			/* IRQ mask? */
 			break;
 		case 0x40/2:
 			break;
@@ -371,7 +361,9 @@ static WRITE16_HANDLER(ac_devices_w)
 	logerror("%04x %04x\n",offset*2,data);
 }
 
-/*This is always zero ATM*/
+/**
+ * This is always zero ATM
+ */
 static WRITE16_HANDLER(ac_unk2_w)
 {
 	if(data)
@@ -565,12 +557,6 @@ static MACHINE_DRIVER_START( acommand )
 	MDRV_SOUND_CONFIG(okim6295_interface_region_2)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( acommand )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )

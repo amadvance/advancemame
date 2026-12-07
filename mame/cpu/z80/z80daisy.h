@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/***************************************************************************
-
-    z80daisy.h
-
-    Z80/180 daisy chaining support functions.
-
-***************************************************************************/
+/*
+ * Z80/180 daisy chaining support functions.
+ */
 
 
 #ifndef Z80DAISY_H

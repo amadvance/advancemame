@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Andrea Mazzoleni
-/***************************************************************************
-
-    chdwrite.c
-
-    Uncompressed CHD v5 differencing and writable image support
-
-***************************************************************************/
+/*
+ * Uncompressed CHD v5 differencing and writable image support
+ */
 
 /*
-    Differences from MAME:
-
-    Not in MAME, which writes the CHD files with its C++ chd_file class
-    (src/lib/util/chd.cpp). This is a C writer on top of libchdr, which
-    only reads them: it creates and opens uncompressed CHD v5 images and
-    the differencing files of a parent CHD, as MAME does for the writable
-    disks, and copies or updates their metadata.
-*/
+ * Differences from MAME:
+ *
+ * Not in MAME, which writes the CHD files with its C++ chd_file class
+ * (src/lib/util/chd.cpp). This is a C writer on top of libchdr, which
+ * only reads them: it creates and opens uncompressed CHD v5 images and
+ * the differencing files of a parent CHD, as MAME does for the writable
+ * disks, and copies or updates their metadata.
+ */
 
 #include "chdwrite.h"
 
@@ -24,10 +20,6 @@
 #include <string.h>
 #include <stdio.h>
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #define CHD_V5_UNCOMPRESSED_MAP_ENTRY_BYTES	4
 #define CHD_METADATA_HEADER_SIZE		16
@@ -42,10 +34,6 @@
 #define CHD_CD_FRAME_SIZE			(2352 + 96)
 #define CHD_MAX_REGISTERED_WRITABLES		32
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 struct _chd_write_file
 {
@@ -76,17 +64,9 @@ struct _chd_writable_binding
 };
 
 
-/***************************************************************************
-    GLOBAL VARIABLES
-***************************************************************************/
-
 static const uint8_t nullsha1[CHD_SHA1_BYTES] = { 0 };
 static chd_writable_binding writable_bindings[CHD_MAX_REGISTERED_WRITABLES];
 
-
-/***************************************************************************
-    BIG-ENDIAN SERIALIZATION HELPERS
-***************************************************************************/
 
 static uint32_t get_be24(const uint8_t *base)
 {
@@ -124,10 +104,6 @@ static void put_be64(uint8_t *base, uint64_t value)
 	put_be32(base + 4, (uint32_t)(value & 0xffffffffU));
 }
 
-
-/***************************************************************************
-    LOW-LEVEL FILE I/O HELPERS
-***************************************************************************/
 
 static int file_read_exact(const chd_write_callbacks *callbacks, void *file, uint64_t offset, void *buffer, size_t count)
 {
@@ -214,10 +190,6 @@ static int file_append_aligned(const chd_write_callbacks *callbacks, void *file,
 }
 
 
-/***************************************************************************
-    MAME_FILE CALLBACK WRAPPERS
-***************************************************************************/
-
 static uint64_t mame_chd_fsize(void *file)
 {
 	return mame_fsize((mame_file *)file);
@@ -289,10 +261,6 @@ const core_file_callbacks mame_core_file_callbacks_no_close =
 	mame_chd_fseek
 };
 
-
-/***************************************************************************
-    GEOMETRY AND PARENT VALIDATION
-***************************************************************************/
 
 static uint32_t resolve_parent_unitbytes(chd_file *parent, const chd_header *pheader)
 {
@@ -388,10 +356,6 @@ chd_error chd_validate_parent(chd_file *parent)
 	return CHDERR_NONE;
 }
 
-
-/***************************************************************************
-    METADATA CHAIN WALKING AND VALIDATION
-***************************************************************************/
 
 static chd_error metadata_find_node(chd_write_file *chd, uint32_t searchtag, uint32_t searchindex, chd_metadata_node *node)
 {
@@ -502,10 +466,9 @@ static chd_error validate_metadata_chain(chd_write_file *chd, uint64_t file_size
 }
 
 
-/***************************************************************************
-    CREATE UNCOMPRESSED CHD V5 / DIFFERENCING FILE
-***************************************************************************/
-
+/**
+ * CREATE UNCOMPRESSED CHD V5 / DIFFERENCING FILE
+ */
 static chd_error create_common_v5(const chd_write_callbacks *callbacks, void *file, uint64_t logicalbytes, uint32_t hunkbytes, uint32_t unitbytes, chd_file *parent, chd_write_file **out)
 {
 	uint8_t rawheader[CHD_V5_HEADER_SIZE];
@@ -650,10 +613,9 @@ chd_error chd_create_uncompressed_v5_callbacks(const chd_write_callbacks *callba
 }
 
 
-/***************************************************************************
-    OPEN EXISTING UNCOMPRESSED CHD V5 / DIFFERENCING FILE
-***************************************************************************/
-
+/**
+ * OPEN EXISTING UNCOMPRESSED CHD V5 / DIFFERENCING FILE
+ */
 static chd_error open_common_v5(const chd_write_callbacks *callbacks, void *file, chd_file *parent, int require_parent, chd_write_file **out)
 {
 	uint8_t rawheader[CHD_V5_HEADER_SIZE];
@@ -894,10 +856,6 @@ chd_error chd_open_uncompressed_v5_callbacks(const chd_write_callbacks *callback
 }
 
 
-/***************************************************************************
-    MAME_FILE CONVENIENCE WRAPPERS
-***************************************************************************/
-
 chd_error chd_create_diff_file(mame_file *file, chd_file *parent, chd_write_file **out)
 {
 	return chd_create_diff_callbacks(&mame_owner_callbacks, file, parent, out);
@@ -919,10 +877,9 @@ chd_error chd_open_uncompressed_v5_file(mame_file *file, chd_write_file **out)
 }
 
 
-/***************************************************************************
-    CLOSE WRITABLE HANDLE
-***************************************************************************/
-
+/**
+ * CLOSE WRITABLE HANDLE
+ */
 void chd_close_diff(chd_write_file *chd)
 {
 	int i;
@@ -948,10 +905,6 @@ void chd_close_diff(chd_write_file *chd)
 	free(chd);
 }
 
-
-/***************************************************************************
-    HUNK READ AND WRITE
-***************************************************************************/
 
 chd_error chd_diff_read_hunk(chd_write_file *chd, uint32_t hunknum, void *buffer)
 {
@@ -997,9 +950,11 @@ chd_error chd_diff_write_hunk(chd_write_file *chd, uint32_t hunknum, const void 
 		return CHDERR_NONE;
 	}
 
-	/* For a differencing image (chd->parent != NULL), a zero map entry means
+	/*
+	 * For a differencing image (chd->parent != NULL), a zero map entry means
 	 * "inherit from parent", NOT "all zeros". Therefore we must ALWAYS allocate
-	 * and write the hunk in a .dif file, even when the written data is all zeros. */
+	 * and write the hunk in a .dif file, even when the written data is all zeros.
+	 */
 	{
 		uint64_t aligned_offs = 0;
 		uint64_t new_index64;
@@ -1028,10 +983,6 @@ chd_error chd_diff_write_hunk(chd_write_file *chd, uint32_t hunknum, const void 
 	return CHDERR_NONE;
 }
 
-
-/***************************************************************************
-    METADATA OPERATIONS
-***************************************************************************/
 
 chd_error chd_diff_get_metadata(chd_write_file *chd, uint32_t searchtag, uint32_t searchindex, void *output, uint32_t outputlen, uint32_t *resultlen, uint32_t *resulttag, uint8_t *resultflags)
 {
@@ -1189,10 +1140,6 @@ chd_error chd_diff_clone_all_metadata(chd_write_file *chd, chd_file *parent)
 }
 
 
-/***************************************************************************
-    HEADER AND PARENT QUERIES
-***************************************************************************/
-
 const chd_header *chd_diff_get_header(chd_write_file *chd)
 {
 	return chd ? &chd->header : NULL;
@@ -1203,10 +1150,6 @@ chd_file *chd_diff_get_parent(chd_write_file *chd)
 	return chd ? chd->parent : NULL;
 }
 
-
-/***************************************************************************
-    WRITABLE HANDLE REGISTRATION
-***************************************************************************/
 
 void chd_register_writable(chd_file *chd, chd_write_file *writable)
 {

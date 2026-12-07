@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/******************************************************************************
+/*
+ * CP/M bios emulation (used for Kaypro 2x)
  *
- *	cpm_bios.h
- *
- *	CP/M bios emulation (used for Kaypro 2x)
- *
- *	Juergen Buchmueller, July 1998
- *
- ******************************************************************************/
+ * Juergen Buchmueller, July 1998
+ */
 
 #ifndef _CPM_BIOS_H
 #define _CPM_BIOS_H

@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, David Haywood, Pierpaolo Prazzoli, Tomasz Slanina
-/********************************************************************
-
- Driver for common Hyperstone based games
-
- by bits from Angelo Salese, David Haywood,
-    Pierpaolo Prazzoli and Tomasz Slanina
-
- Games Supported:
-
-    Vamf x1/2                (c) 1999 Danbi / F2 System  (Europe and Korea versions)
-    Mission Craft            (c) 2000 Sun                (version 2.7 and 2.4)
-    Mr. Kicker               (c) 2001 SemiCom            (F-E1-16-010 PCB)
-    Minigame Cool Collection (c) 1999 SemiCom            (World and Italy versions)
-    Super Lup Lup Puzzle     (c) 1999 Omega System       (version 4.0)
-    Lup Lup Puzzle           (c) 1999 Omega System       (version 3.0, 2.9 and 1.05)
-    Puzzle Bang Bang         (c) 1999 Omega System       (version 2.9 and 2.8)
-
-*********************************************************************/
+/*
+ * Driver for common Hyperstone based games
+ *
+ * by bits from Angelo Salese, David Haywood,
+ *    Pierpaolo Prazzoli and Tomasz Slanina
+ *
+ * Games Supported:
+ *
+ *    Vamf x1/2                (c) 1999 Danbi / F2 System  (Europe and Korea versions)
+ *    Mission Craft            (c) 2000 Sun                (version 2.7 and 2.4)
+ *    Mr. Kicker               (c) 2001 SemiCom            (F-E1-16-010 PCB)
+ *    Minigame Cool Collection (c) 1999 SemiCom            (World and Italy versions)
+ *    Super Lup Lup Puzzle     (c) 1999 Omega System       (version 4.0)
+ *    Lup Lup Puzzle           (c) 1999 Omega System       (version 3.0, 2.9 and 1.05)
+ *    Puzzle Bang Bang         (c) 1999 Omega System       (version 2.9 and 2.8)
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -138,27 +136,26 @@ static ADDRESS_MAP_START( suplup_io, ADDRESS_SPACE_IO, 16 )
 	AM_RANGE(0x100, 0x103) AM_READ(eeprom_r)
 ADDRESS_MAP_END
 
-/*
-Sprite list:
-
-Offset+0
--------- xxxxxxxx Y offs
--------x -------- Don't draw the sprite
-x------- -------- Flip X
--x------ -------- Flip Y
-
-Offset+1
-xxxxxxxx xxxxxxxx Sprite number
-
-Offset+2
--------- -xxxxxxx Color
-or
--xxxxxxx -------- Color
-
-Offset+3
--------x xxxxxxxx X offs
-*/
-
+/**
+ * Sprite list:
+ *
+ * Offset+0
+ * -------- xxxxxxxx Y offs
+ * -------x -------- Don't draw the sprite
+ * x------- -------- Flip X
+ * -x------ -------- Flip Y
+ *
+ * Offset+1
+ * xxxxxxxx xxxxxxxx Sprite number
+ *
+ * Offset+2
+ * -------- -xxxxxxx Color
+ * or
+ * -xxxxxxx -------- Color
+ *
+ * Offset+3
+ * -------x xxxxxxxx X offs
+ */
 static void draw_sprites(mame_bitmap *bitmap)
 {
 	const gfx_element *gfx = Machine->gfx[0];
@@ -292,7 +289,7 @@ static ADDRESS_MAP_START( qs1000_prg_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( qs1000_data_map, ADDRESS_SPACE_DATA, 8 )
-	AM_RANGE( 0x0000, 0x007f) AM_RAM	// RAM?  wavetable registers?  not sure.
+	AM_RANGE( 0x0000, 0x007f) AM_RAM	/* RAM?  wavetable registers?  not sure. */
 ADDRESS_MAP_END
 
 static MACHINE_DRIVER_START( common )
@@ -369,49 +366,42 @@ static MACHINE_DRIVER_START( suplup )
 MACHINE_DRIVER_END
 
 /*
-
-Vamp 1/2 (Semi Vamp)
-Danbi, 1999
-
-Official page here...
-http://f2.co.kr/eng/product/intro1-17.asp
-
-
-PCB Layout
-----------
-             KA12    VROM1.
-
-             BS901   AD-65    ROML01.   ROMU01.
-                              ROML00.   ROMU00.
-                 62256
-                 62256
-
-T2316162A  E1-16T  PROM1.          QL2003-XPL84C
-
-                 62256
-                 62256       62256
-                             62256
-    93C46.IC3                62256
-                             62256
-    50.000MHz  QL2003-XPL84C
-B1 B2 B3                     28.000MHz
-
-
-
-Notes
------
-B1 B2 B3:      Push buttons for SERV, RESET, TEST
-T2316162A:     Main program RAM
-E1-16T:        Hyperstone E1-16T CPU
-QL2003-XPL84C: QuickLogic PLCC84 PLD
-AD-65:         Compatible to OKI M6295
-KA12:          Compatible to Y3012 or Y3014
-BS901          Compatible to YM2151
-PROM1:         Main program
-VROM1:         OKI samples
-ROML* / U*:    Graphics, device is MX29F1610ML (surface mounted SOP44 MASK ROM)
-
-*/
+ * Vamp 1/2 (Semi Vamp)
+ * Danbi, 1999
+ *
+ * Official page here...
+ * http://f2.co.kr/eng/product/intro1-17.asp
+ *
+ * PCB Layout
+ *              KA12    VROM1.
+ *
+ *              BS901   AD-65    ROML01.   ROMU01.
+ *                               ROML00.   ROMU00.
+ *                  62256
+ *                  62256
+ *
+ * T2316162A  E1-16T  PROM1.          QL2003-XPL84C
+ *
+ *                  62256
+ *                  62256       62256
+ *                              62256
+ *     93C46.IC3                62256
+ *                              62256
+ *     50.000MHz  QL2003-XPL84C
+ * B1 B2 B3                     28.000MHz
+ *
+ * Notes
+ * B1 B2 B3:      Push buttons for SERV, RESET, TEST
+ * T2316162A:     Main program RAM
+ * E1-16T:        Hyperstone E1-16T CPU
+ * QL2003-XPL84C: QuickLogic PLCC84 PLD
+ * AD-65:         Compatible to OKI M6295
+ * KA12:          Compatible to Y3012 or Y3014
+ * BS901          Compatible to YM2151
+ * PROM1:         Main program
+ * VROM1:         OKI samples
+ * ROML* / U*:    Graphics, device is MX29F1610ML (surface mounted SOP44 MASK ROM)
+ */
 
 ROM_START( vamphalf )
 	ROM_REGION16_BE( 0x100000, REGION_USER1, ROMREGION_ERASE00 ) /* Hyperstone CPU Code */
@@ -457,50 +447,47 @@ ROM_START( vamphalfk )
 ROM_END
 
 /*
-
-Mission Craft
-Sun, 2000
-
-PCB Layout
-----------
-
-SUN2000
-|---------------------------------------------|
-|       |------|  SND-ROM1     ROMH00  ROMH01 |
-|       |QDSP  |                              |
-|       |QS1001|                              |
-|DA1311A|------|  SND-ROM2                    |
-|       /------\                              |
-|       |QDSP  |               ROML00  ROML01 |
-|       |QS1000|                              |
-|  24MHz\------/                              |
-|                                 |---------| |
-|                                 | ACTEL   | |
-|J               62256            |A40MX04-F| |
-|A  *  PRG-ROM2  62256            |PL84     | |
-|M   PAL                          |         | |
-|M                    62256 62256 |---------| |
-|A                    62256 62256             |
-|             |-------|           |---------| |
-|             |GMS    |           | ACTEL   | |
-|  93C46      |30C2116|           |A40MX04-F| |
-|             |       | 62256     |PL84     | |
-|  HY5118164C |-------| 62256     |         | |
-|                                 |---------| |
-|SW2                                          |
-|SW1                                          |
-|   50MHz                              28MHz  |
-|---------------------------------------------|
-Notes:
-      GMS30C2116 - based on Hyperstone technology, clock running at 50.000MHz
-      QS1001A    - Wavetable audio chip, 1M ROM, manufactured by AdMOS (Now LG Semi.), SOP32
-      QS1000     - Wavetable audio chip manufactured by AdMOS (Now LG Semi.), QFP100
-                   provides Creative Waveblaster functionality and General Midi functions
-      SW1        - Used to enter test mode
-      SW2        - PCB Reset
-      *          - Empty socket for additional program ROM
-
-*/
+ * Mission Craft
+ * Sun, 2000
+ *
+ * PCB Layout
+ *
+ * SUN2000
+ * |---------------------------------------------|
+ * |       |------|  SND-ROM1     ROMH00  ROMH01 |
+ * |       |QDSP  |                              |
+ * |       |QS1001|                              |
+ * |DA1311A|------|  SND-ROM2                    |
+ * |       /------\                              |
+ * |       |QDSP  |               ROML00  ROML01 |
+ * |       |QS1000|                              |
+ * |  24MHz\------/                              |
+ * |                                 |---------| |
+ * |                                 | ACTEL   | |
+ * |J               62256            |A40MX04-F| |
+ * |A  *  PRG-ROM2  62256            |PL84     | |
+ * |M   PAL                          |         | |
+ * |M                    62256 62256 |---------| |
+ * |A                    62256 62256             |
+ * |             |-------|           |---------| |
+ * |             |GMS    |           | ACTEL   | |
+ * |  93C46      |30C2116|           |A40MX04-F| |
+ * |             |       | 62256     |PL84     | |
+ * |  HY5118164C |-------| 62256     |         | |
+ * |                                 |---------| |
+ * |SW2                                          |
+ * |SW1                                          |
+ * |   50MHz                              28MHz  |
+ * |---------------------------------------------|
+ * Notes:
+ *       GMS30C2116 - based on Hyperstone technology, clock running at 50.000MHz
+ *       QS1001A    - Wavetable audio chip, 1M ROM, manufactured by AdMOS (Now LG Semi.), SOP32
+ *       QS1000     - Wavetable audio chip manufactured by AdMOS (Now LG Semi.), QFP100
+ *                    provides Creative Waveblaster functionality and General Midi functions
+ *       SW1        - Used to enter test mode
+ *       SW2        - PCB Reset
+ *       *          - Empty socket for additional program ROM
+ */
 
 ROM_START( misncrft ) /* Version 2.7 */
 	ROM_REGION16_BE( 0x100000, REGION_USER1, ROMREGION_ERASE00 ) /* Hyperstone CPU Code */
@@ -551,38 +538,35 @@ ROM_START( misncrfta ) /* Version 2.4 */
 ROM_END
 
 /*
-
-Cool Minigame Collection
-Semicom, 1999
-
-PCB Layout
-----------
-
-F-E1-16-008
-|-------------------------------------------------------|
-|UPC1241            YM3012   VROM1                      |
-|      LM324  LM324 YM2151                              |
-|               MCM6206       M6295   ROML00    ROMU00  |
-|                                                       |
-|               MCM6206               ROML01    ROMU01  |
-|                                                       |
-|J              MCM6206               ROML02    ROMU02  |
-|A                                                      |
-|M              MCM6206               ROML03    ROMU03  |
-|M                                                      |
-|A              MCM6206                                 |
-|                                                       |
-|               MCM6206       QL2003    QL2003          |
-|                                                28MHz  |
-|               MCM6206                                 |
-|                                                       |
-|               MCM6206  E1-16T   GM71C1816     ROM1    |
-|                                                       |
-|              93C46                            ROM2    |
-|RESET  TEST          50MHz              PAL            |
-|-------------------------------------------------------|
-
-*/
+ * Cool Minigame Collection
+ * Semicom, 1999
+ *
+ * PCB Layout
+ *
+ * F-E1-16-008
+ * |-------------------------------------------------------|
+ * |UPC1241            YM3012   VROM1                      |
+ * |      LM324  LM324 YM2151                              |
+ * |               MCM6206       M6295   ROML00    ROMU00  |
+ * |                                                       |
+ * |               MCM6206               ROML01    ROMU01  |
+ * |                                                       |
+ * |J              MCM6206               ROML02    ROMU02  |
+ * |A                                                      |
+ * |M              MCM6206               ROML03    ROMU03  |
+ * |M                                                      |
+ * |A              MCM6206                                 |
+ * |                                                       |
+ * |               MCM6206       QL2003    QL2003          |
+ * |                                                28MHz  |
+ * |               MCM6206                                 |
+ * |                                                       |
+ * |               MCM6206  E1-16T   GM71C1816     ROM1    |
+ * |                                                       |
+ * |              93C46                            ROM2    |
+ * |RESET  TEST          50MHz              PAL            |
+ * |-------------------------------------------------------|
+ */
 
 ROM_START( coolmini )
 	ROM_REGION16_BE( 0x100000, REGION_USER1, ROMREGION_ERASE00 ) /* Hyperstone CPU Code */
@@ -623,48 +607,46 @@ ROM_START( coolminii )
 ROM_END
 
 /*
-
-Super Lup Lup Puzzle / Lup Lup Puzzle
-Omega System, 1999
-
-PCB Layout
-----------
-
-F-E1-16-001
-|----------------------------------------------|
-|       M6295       VROM1    N341256           |
-|  YM3016                                      |
-|       YMXXXX    |---------|N341256           |
-|                 |Quicklogi|                  |
-|                 |c        |N341256           |
-|J                |QL2003-  |                  |
-|A        N341256 |XPL84C   |N341256           |
-|M                |---------|                  |
-|M        N341256 |---------|N341256           |
-|A                |Quicklogi|                  |
-|         N341256 |c        |N341256           |
-|                 |QL2003-  |                  |
-|         N341256 |XPL84C   |N341256           |
-|                 |---------|    ROML00  ROMU00|
-|93C46            GM71C18163 N341256           |
-|PAL          E1-16T             ROML01  ROMU01|
-|TEST  ROM1                                    |
-|SERV                                          |
-|RESET ROM2   50MHz                 14.31818MHz|
-|----------------------------------------------|
-Notes:
-      E1-16T clock : 50.000MHz
-      M6295 clock  : 1.7897725MHz (14.31818/8). Sample Rate = 1789772.5 / 132
-      YMXXXX clock : 3.579545MHz (14.31818/4). Chip is either YM2151 or YM3812, actually stamped 'KA51'
-      VSync        : 60Hz
-      N341256      : NKK N341256SJ-15 32K x8 SRAM (SOJ28)
-      GM71C18163   : LG Semi GM71C18163 1M x16 EDO DRAM (SOJ44)
-
-      ROMs:
-           ROML00/01, ROMU00/01 - Macronix MX29F1610MC-12 SOP44 16MBit FlashROM
-           VROM1                - Macronix MX27C2000 2MBit DIP32 EPROM
-           ROM1/2               - ST M27C4001 4MBit DIP32 EPROM
-*/
+ * Super Lup Lup Puzzle / Lup Lup Puzzle
+ * Omega System, 1999
+ *
+ * PCB Layout
+ *
+ * F-E1-16-001
+ * |----------------------------------------------|
+ * |       M6295       VROM1    N341256           |
+ * |  YM3016                                      |
+ * |       YMXXXX    |---------|N341256           |
+ * |                 |Quicklogi|                  |
+ * |                 |c        |N341256           |
+ * |J                |QL2003-  |                  |
+ * |A        N341256 |XPL84C   |N341256           |
+ * |M                |---------|                  |
+ * |M        N341256 |---------|N341256           |
+ * |A                |Quicklogi|                  |
+ * |         N341256 |c        |N341256           |
+ * |                 |QL2003-  |                  |
+ * |         N341256 |XPL84C   |N341256           |
+ * |                 |---------|    ROML00  ROMU00|
+ * |93C46            GM71C18163 N341256           |
+ * |PAL          E1-16T             ROML01  ROMU01|
+ * |TEST  ROM1                                    |
+ * |SERV                                          |
+ * |RESET ROM2   50MHz                 14.31818MHz|
+ * |----------------------------------------------|
+ * Notes:
+ *       E1-16T clock : 50.000MHz
+ *       M6295 clock  : 1.7897725MHz (14.31818/8). Sample Rate = 1789772.5 / 132
+ *       YMXXXX clock : 3.579545MHz (14.31818/4). Chip is either YM2151 or YM3812, actually stamped 'KA51'
+ *       VSync        : 60Hz
+ *       N341256      : NKK N341256SJ-15 32K x8 SRAM (SOJ28)
+ *       GM71C18163   : LG Semi GM71C18163 1M x16 EDO DRAM (SOJ44)
+ *
+ *       ROMs:
+ *            ROML00/01, ROMU00/01 - Macronix MX29F1610MC-12 SOP44 16MBit FlashROM
+ *            VROM1                - Macronix MX27C2000 2MBit DIP32 EPROM
+ *            ROM1/2               - ST M27C4001 4MBit DIP32 EPROM
+ */
 
 
 ROM_START( luplup ) /* version 3.0 / 990128 */
@@ -769,7 +751,7 @@ ROM_END
 static int irq_active(void)
 {
 	UINT32 FCR = activecpu_get_reg(27);
-	if( !(FCR&(1<<29)) ) // int 2 (irq 4)
+	if( !(FCR&(1<<29)) ) /* int 2 (irq 4) */
 		return 1;
 	else
 		return 0;
@@ -1480,12 +1462,12 @@ GAME( 1999, jmpbreaka, jmpbreak, jmpbreak, common, jmpbreaka, ROT0, "F2 System",
 GAME( 1999, poosho, 0, jmpbreak, common, poosho, ROT0, "F2 System", "Poosho Poosho", 0 )
 GAME( 1999, newxpang, 0, newxpang, common, newxpang, ROT0, "F2 System", "New Cross Pang (set 1)", 0 )
 GAME( 1999, newxpanga, newxpang, jmpbreak, common, newxpanga, ROT0, "F2 System", "New Cross Pang (set 2)", 0 )
-GAME( 1999, suplup,     0,        suplup,   common, suplup,     ROT0,  "Omega System",                "Super Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 4.0 / 990518)", 0 ) // also has 'Puzzle Bang Bang' title but it can't be selected
+GAME( 1999, suplup,     0,        suplup,   common, suplup,     ROT0,  "Omega System",                "Super Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 4.0 / 990518)", 0 ) /* also has 'Puzzle Bang Bang' title but it can't be selected */
 GAME( 1999, luplup,     suplup,   suplup,   common, luplup,     ROT0,  "Omega System",                "Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 3.0 / 990128)", 0 )
 GAME( 1999, luplup29,   suplup,   suplup,   common, luplup29,   ROT0,  "Omega System",                "Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 2.9 / 990108)", 0 )
 GAME( 1999, luplup10,   suplup,   suplup,   common, luplup10,   ROT0,  "Omega System (Adko license)", "Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 1.05 / 981214)", 0 )
-GAME( 1999, puzlbang,   suplup,   suplup,   common, puzlbang,   ROT0,  "Omega System",                "Puzzle Bang Bang (Korea, version 2.9 / 990108)", 0 ) // Korean only
-GAME( 1999, puzlbanga,  suplup,   suplup,   common, puzlbanga,  ROT0,  "Omega System",                "Puzzle Bang Bang (Korea, version 2.8 / 990106)", 0 ) // Korean only
+GAME( 1999, puzlbang,   suplup,   suplup,   common, puzlbang,   ROT0,  "Omega System",                "Puzzle Bang Bang (Korea, version 2.9 / 990108)", 0 ) /* Korean only */
+GAME( 1999, puzlbanga,  suplup,   suplup,   common, puzlbanga,  ROT0,  "Omega System",                "Puzzle Bang Bang (Korea, version 2.8 / 990106)", 0 ) /* Korean only */
 GAME( 1999, vamphalf,   0,        vamphalf, common, vamphalf,   ROT0,  "Danbi / F2 System",           "Vamf x1/2 (Europe, version 1.1.0908)", 0 )
 GAME( 1999, vamphalfr1, vamphalf, vamphalf, common, vamphalfr1, ROT0,  "Danbi / F2 System",           "Vamf x1/2 (Europe, version 1.0.0903)", 0 )
 GAME( 1999, vamphalfk,  vamphalf, vamphalf, common, vamphalfk,  ROT0,  "Danbi / F2 System",           "Vamp x1/2 (Korea, version 1.1.0908)", 0 )

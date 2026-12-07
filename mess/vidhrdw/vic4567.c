@@ -1,12 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-// don't include this into the makefile
-// it is included in vic6567.c yet
+/*
+ * don't include this into the makefile
+ * it is included in vic6567.c yet
+ */
 
 #define OPTIMIZE
 
 #define VIC3_BITPLANES_MASK (vic2.reg[0x32])
-/* bit 0, 4 not used !?*/
+/* bit 0, 4 not used !? */
 /* I think hinibbles contains the banknumbers for interlaced modes */
 /* if hinibble set then x&1==0 should be in bank1 (0x10000), x&1==1 in bank 0 */
 #define VIC3_BITPLANE_ADDR_HELPER(x)  ( (vic2.reg[0x33+x]&0xf) <<12)

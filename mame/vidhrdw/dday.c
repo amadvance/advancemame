@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-  Convention: "sl" stands for "searchlight"
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ *
+ * Convention: "sl" stands for "searchlight"
+ */
 
 #include "driver.h"
 
@@ -26,11 +22,12 @@ static int sl_enable;
 static int timer_value;
 
 
-/* Note: There seems to be no way to reset this timer via hardware.
-         The game uses a difference method to reset it to 99.
-
-  Thanks Zwaxy for the timer info. */
-
+/**
+ * Note: There seems to be no way to reset this timer via hardware.
+ *        The game uses a difference method to reset it to 99.
+ *
+ * Thanks Zwaxy for the timer info.
+ */
 READ8_HANDLER( dday_countdown_timer_r )
 {
     return ((timer_value / 10) << 4) | (timer_value % 10);
@@ -54,12 +51,9 @@ static void start_countdown_timer(void)
 }
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ */
 PALETTE_INIT( dday )
 {
 	int i;
@@ -95,8 +89,10 @@ PALETTE_INIT( dday )
 	}
 
 
-	/* HACK!!! This table is handgenerated, but it matches the screenshot.
-       I have no clue how it really works */
+	/*
+	 * HACK!!! This table is handgenerated, but it matches the screenshot.
+	 * I have no clue how it really works
+	 */
 
 	colortable[0*8+0] = 0;
 	colortable[0*8+1] = 1;
@@ -172,12 +168,6 @@ PALETTE_INIT( dday )
 }
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_bg_tile_info(int tile_index)
 {
 	int code;
@@ -231,12 +221,9 @@ static void get_sl_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( dday )
 {
 	bg_tilemap   = tilemap_create(get_bg_tile_info,  tilemap_scan_rows,TILEMAP_SPLIT,8,8,32,32);
@@ -335,12 +322,6 @@ WRITE8_HANDLER( dday_control_w )
 
 	control = data;
 }
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( dday )
 {

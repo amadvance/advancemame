@@ -1,6 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* vidhrdw/tbowl.c */
 
 /* see drivers/tbowl.c for more info */
 
@@ -10,18 +9,15 @@ static tilemap *tx_tilemap, *bg_tilemap, *bg2_tilemap;
 UINT8 *tbowl_txvideoram, *tbowl_bgvideoram, *tbowl_bg2videoram;
 UINT8 *tbowl_spriteram;
 
-/*** Tilemap Stuff
-
-***/
-
 static UINT16 tbowl_xscroll;
 static UINT16 tbowl_yscroll;
 
 static UINT16 tbowl_bg2xscroll;
 static UINT16 tbowl_bg2yscroll;
 
-/* Foreground Layer (tx) Tilemap */
-
+/**
+ * Foreground Layer (tx) Tilemap
+ */
 static void get_tx_tile_info(int tile_index)
 {
 	int tileno;
@@ -42,8 +38,9 @@ WRITE8_HANDLER( tbowl_txvideoram_w )
 	}
 }
 
-/* Bottom BG Layer (bg) Tilemap */
-
+/**
+ * Bottom BG Layer (bg) Tilemap
+ */
 static void get_bg_tile_info(int tile_index)
 {
 	int tileno;
@@ -88,8 +85,9 @@ tbowl_yscroll = (tbowl_yscroll & 0x00ff) | (data << 8);
 tilemap_set_scrolly(bg_tilemap, 0, tbowl_yscroll );
 }
 
-/* Middle BG Layer (bg2) Tilemaps */
-
+/**
+ * Middle BG Layer (bg2) Tilemaps
+ */
 static void get_bg2_tile_info(int tile_index)
 {
 	int tileno;
@@ -155,7 +153,7 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		if (tbowl_spriteram[offs+0] & 0x80)	/* enable */
 		{
 			int code,color,sizex,sizey,flipx,flipy,xpos,ypos;
-			int x,y;//,priority,priority_mask;
+			int x,y; /* ,priority,priority_mask; */
 
 			code = (tbowl_spriteram[offs+2])+(tbowl_spriteram[offs+1]<<8);
 			color = (tbowl_spriteram[offs+3])&0x1f;
@@ -215,8 +213,6 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 }
 
-
-/*** Video Start / Update ***/
 
 VIDEO_START( tbowl )
 {

@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles,Ernesto Corvi
-/* Stern Cliff Hanger with Pioneer PR-8210 and TMS9128 video overlay. */
+/*
+ * Stern Cliff Hanger with Pioneer PR-8210 and TMS9128 video overlay.
+ */
 #include "driver.h"
 #include "hash.h"
 #include "cpu/i8039/i8039.h"

@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Martin Buchholz
-/***************************************************************************
-
-  Poly-Play
-  (c) 1985 by VEB Polytechnik Karl-Marx-Stadt
-
-  video hardware
-
-  driver written by Martin Buchholz (buchholz@mail.uni-greifswald.de)
-
-***************************************************************************/
+/*
+ * Poly-Play
+ * (c) 1985 by VEB Polytechnik Karl-Marx-Stadt
+ *
+ * video hardware
+ *
+ * driver written by Martin Buchholz (buchholz@mail.uni-greifswald.de)
+ */
 
 #include "driver.h"
 

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Carl
-/*************************************************************************
- *
- *		pc_joy.h
- *
- *		joystick port
- *
- *************************************************************************/
+/*
+ * Joystick port
+ */
 
 #ifndef PC_JOY_H
 #define PC_JOY_H

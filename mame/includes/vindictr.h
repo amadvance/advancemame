@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari Vindicators hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/vindictr.c -----------*/
+/*
+ * Atari Vindicators hardware
+ */
 
 WRITE16_HANDLER( vindictr_paletteram_w );
 

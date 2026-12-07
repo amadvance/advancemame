@@ -1,47 +1,45 @@
 // license:BSD-3-Clause
 // copyright-holders:Ryan Holtz
-/*********************************************************************\
-*
-*   SGI IP22 Indigo2/Indy workstation
-*
-*   Todo: Fix tod clock set problem
-*         Fix NVRAM saving
-*         Fix SCSI DMA to handle chains properly
-*         Probably many more things
-*
-*  NOTE: this driver does not work with the MIPS DRC!
-*  You must use the interpreter and take the speed hit :(
-*
-*  Memory map:
-*
-*  18000000 - 1effffff      RESERVED - Unused
-*  1f000000 - 1f3fffff      GIO - GFX
-*  1f400000 - 1f5fffff      GIO - EXP0
-*  1f600000 - 1f9fffff      GIO - EXP1 - Unused
-*  1fa00000 - 1fa02047      Memory Controller
-*  1fb00000 - 1fb1a7ff      HPC3 CHIP1
-*  1fb80000 - 1fb9a7ff      HPC3 CHIP0
-*  1fc00000 - 1fc7ffff      BIOS
-*
-*  References used:
-*    MipsLinux: http://www.mips-linux.org/
-*      linux-2.6.6/include/newport.h
-*      linux-2.6.6/include/asm-mips/sgi/gio.h
-*      linux-2.6.6/include/asm-mips/sgi/mc.h
-*      linux-2.6.6/include/asm-mips/sgi/hpc3.h
-*    NetBSD: http://www.netbsd.org/
-*    gxemul: http://gavare.se/gxemul/
-* 
-* Gentoo LiveCD r5 boot instructions:
-*     mess -cdrom gentoor5.chd ip225015
-*     enter the command interpreter and type "sashARCS".  press enter and 
-*     it'll autoboot.
-*
-* IRIX boot instructions:
-*     mess -cdrom irix656inst1.chd ip225015
-*     at the menu, choose either "run diagnostics" or "install system software"
-*
-\*********************************************************************/
+/*
+ *   SGI IP22 Indigo2/Indy workstation
+ *
+ *   Todo: Fix tod clock set problem
+ *         Fix NVRAM saving
+ *         Fix SCSI DMA to handle chains properly
+ *         Probably many more things
+ *
+ *  NOTE: this driver does not work with the MIPS DRC!
+ *  You must use the interpreter and take the speed hit :(
+ *
+ *  Memory map:
+ *
+ *  18000000 - 1effffff      RESERVED - Unused
+ *  1f000000 - 1f3fffff      GIO - GFX
+ *  1f400000 - 1f5fffff      GIO - EXP0
+ *  1f600000 - 1f9fffff      GIO - EXP1 - Unused
+ *  1fa00000 - 1fa02047      Memory Controller
+ *  1fb00000 - 1fb1a7ff      HPC3 CHIP1
+ *  1fb80000 - 1fb9a7ff      HPC3 CHIP0
+ *  1fc00000 - 1fc7ffff      BIOS
+ *
+ *  References used:
+ *    MipsLinux: http://www.mips-linux.org/
+ *      linux-2.6.6/include/newport.h
+ *      linux-2.6.6/include/asm-mips/sgi/gio.h
+ *      linux-2.6.6/include/asm-mips/sgi/mc.h
+ *      linux-2.6.6/include/asm-mips/sgi/hpc3.h
+ *    NetBSD: http://www.netbsd.org/
+ *    gxemul: http://gavare.se/gxemul/
+ *
+ * Gentoo LiveCD r5 boot instructions:
+ *     mess -cdrom gentoor5.chd ip225015
+ *     enter the command interpreter and type "sashARCS".  press enter and
+ *     it'll autoboot.
+ *
+ * IRIX boot instructions:
+ *     mess -cdrom irix656inst1.chd ip225015
+ *     at the menu, choose either "run diagnostics" or "install system software"
+ */
 
 #include "driver.h"
 #include "cpu/mips/mips3.h"
@@ -126,7 +124,7 @@ static NVRAM_HANDLER( ip22 )
 #define RTC_SECOND	nRTC_RAM[0x06]
 #define RTC_HUNDREDTH	nRTC_RAM[0x05]
 
-// interrupt sources handled by INT3
+/* interrupt sources handled by INT3 */
 #define INT3_LOCAL0_FIFO	(0x01)
 #define INT3_LOCAL0_SCSI0	(0x02)
 #define INT3_LOCAL0_SCSI1	(0x04)
@@ -146,42 +144,50 @@ static NVRAM_HANDLER( ip22 )
 #define INT3_LOCAL1_RETRACE	(0x80)
 
 static UINT32 int3_regs[64];
-/*static UINT8 nIOC_ParCntl;*/
+/* static UINT8 nIOC_ParCntl; */
 static UINT32 nIOC_ParReadCnt;
 
-// raise a local0 interrupt
+/**
+ * Raise a local0 interrupt
+ */
 static void int3_raise_local0_irq(UINT8 source_mask)
 {
-	// signal the interrupt is pending
+	/* signal the interrupt is pending */
 	int3_regs[0] |= source_mask;
 
-	// if it's not masked, also assert it now at the CPU
+	/* if it's not masked, also assert it now at the CPU */
 	if (int3_regs[1] & source_mask)
 	{
 		cpunum_set_input_line(0, MIPS3_IRQ0, ASSERT_LINE);
 	}
 }
 
-// lower a local0 interrupt
+/**
+ * Lower a local0 interrupt
+ */
 static void int3_lower_local0_irq(UINT8 source_mask)
 {
 	int3_regs[0] &= ~source_mask;
 }
 
-// raise a local1 interrupt
+/**
+ * Raise a local1 interrupt
+ */
 static void int3_raise_local1_irq(UINT8 source_mask)
 {
-	// signal the interrupt is pending
+	/* signal the interrupt is pending */
 	int3_regs[2] |= source_mask;
 
-	// if it's not masked, also assert it now at the CPU
+	/* if it's not masked, also assert it now at the CPU */
 	if (int3_regs[2] & source_mask)
 	{
 		cpunum_set_input_line(0, MIPS3_IRQ1, ASSERT_LINE);
 	}
 }
 
-// lower a local1 interrupt
+/**
+ * Lower a local1 interrupt
+ */
 static void int3_lower_local1_irq(UINT8 source_mask)
 {
 	int3_regs[2] &= ~source_mask;
@@ -206,12 +212,12 @@ static READ32_HANDLER( hpc3_pbus6_r )
 		verboselog( 2, "Serial 1 Command Transfer Read, 0x1fbd9830: %02x\n", 0x04 );
 		switch(activecpu_get_pc())
 		{
-			case 0x9fc1d9e4:	// interpreter (ip244415)
-			case 0x9fc1d9e0:	// DRC (ip244415)
-			case 0x9fc1f8e0:	// interpreter (ip224613)
-			case 0x9fc1f8dc:	// DRC (ip224613)
-			case 0x9fc204c8:	// interpreter (ip225015)
-			case 0x9fc204c4:	// DRC (ip225015)
+			case 0x9fc1d9e4:	/* interpreter (ip244415) */
+			case 0x9fc1d9e0:	/* DRC (ip244415) */
+			case 0x9fc1f8e0:	/* interpreter (ip224613) */
+			case 0x9fc1f8dc:	/* DRC (ip224613) */
+			case 0x9fc204c8:	/* interpreter (ip225015) */
+			case 0x9fc204c4:	/* DRC (ip225015) */
 				return 0x00000005;
 		}
 		return 0x00000004;
@@ -227,7 +233,7 @@ static READ32_HANDLER( hpc3_pbus6_r )
 		return kbdc8042_8_r(4);
 		break;
 	case 0x58/4:
-		return 0x20;	// chip rev 1, board rev 0, "Guinness" (Indy) => 0x01 for "Full House" (Indigo2)
+		return 0x20;	/* chip rev 1, board rev 0, "Guinness" (Indy) => 0x01 for "Full House" (Indigo2) */
 		break;
 	case 0x80/4:
 	case 0x84/4:
@@ -326,13 +332,13 @@ static WRITE32_HANDLER( hpc3_pbus6_w )
 	case 0xa4/4:
 		int3_regs[offset-0x80/4] = data;
 
-		// if no local0 interrupts now, clear the input to the CPU
+		/* if no local0 interrupts now, clear the input to the CPU */
 		if ((int3_regs[0] & int3_regs[1]) == 0)
 		{
 			cpunum_set_input_line(0, MIPS3_IRQ0, CLEAR_LINE);
 		}
 
-		// if no local1 interrupts now, clear the input to the CPU
+		/* if no local1 interrupts now, clear the input to the CPU */
 		if ((int3_regs[2] & int3_regs[3]) == 0)
 		{
 			cpunum_set_input_line(0, MIPS3_IRQ1, CLEAR_LINE);
@@ -882,20 +888,22 @@ static READ32_HANDLER( ffffffff_r )
 	return 0xffffffff;
 }
 
-// a bit hackish, but makes the memory detection work properly and allows a big cleanup of the mapping
+/**
+ * A bit hackish, but makes the memory detection work properly and allows a big cleanup of the mapping
+ */
 static WRITE32_HANDLER( ip22_write_ram )
 {
-	// if banks 2 or 3 are enabled, do nothing, we don't support that much memory
+	/* if banks 2 or 3 are enabled, do nothing, we don't support that much memory */
 	if (mc_r(0xc8/4, 0xffffffff) & 0x10001000)
 	{
-		// a random perturbation so the memory test fails
+		/* a random perturbation so the memory test fails */
 		data ^= 0xffffffff;
 	}
 
-	// if banks 0 or 1 have 2 subbanks, also kill it, we only want 128 MB
+	/* if banks 0 or 1 have 2 subbanks, also kill it, we only want 128 MB */
 	if (mc_r(0xc0/4, 0xffffffff) & 0x40004000)
 	{
-		// a random perturbation so the memory test fails
+		/* a random perturbation so the memory test fails */
 		data ^= 0xffffffff;
 	}
 	COMBINE_DATA(&ip22_mainram[offset]);
@@ -1196,7 +1204,9 @@ ADDRESS_MAP_END
 
 UINT32 nIntCounter;
 
-// mc_update wants once every millisecond (1/1000th of a second)
+/**
+ * mc_update wants once every millisecond (1/1000th of a second)
+ */
 static void ip22_timer(int refcon)
 {
 	mc_update(0);
@@ -1215,7 +1225,7 @@ static MACHINE_RESET( ip225015 )
 
 	timer_set(TIME_IN_MSEC(1), 0, ip22_timer);
 
-	// set up low RAM mirror
+	/* set up low RAM mirror */
 	memory_set_bankptr(1, ip22_mainram);
 
 	nPBUS_DMA_Active = 0;
@@ -1233,7 +1243,7 @@ static void dump_chain(UINT32 ch_base)
 	}
 }
 
-// HPC3 SCSI DMA control register bits
+/* HPC3 SCSI DMA control register bits */
 #define HPC3_DMACTRL_IRQ	(0x01)
 #define HPC3_DMACTRL_ENDIAN	(0x02)
 #define HPC3_DMACTRL_DIR	(0x04)
@@ -1252,7 +1262,7 @@ static void scsi_irq(int state)
 				if (nHPC_SCSI0DMACtrl & HPC3_DMACTRL_IRQ) logerror("IP22: Unhandled SCSI DMA IRQ\n");
 			}
 
-			// HPC3 DMA: host to device
+			/* HPC3 DMA: host to device */
 			if ((nHPC_SCSI0DMACtrl & HPC3_DMACTRL_ENABLE) && (nHPC_SCSI0DMACtrl & HPC3_DMACTRL_DIR))
 			{
 				UINT32 rptr, dptr, tmpword;
@@ -1261,12 +1271,14 @@ static void scsi_irq(int state)
 				rptr = program_read_dword(nHPC_SCSI0Descriptor);
 				length = program_read_dword(nHPC_SCSI0Descriptor+4) & 0x3fff;
 
-/*				printf("DMA to device: length %x\n", length);
-				printf("first words: %08x %08x %08x %08x\n",
-					program_read_dword(rptr),
-					program_read_dword(rptr+4),
-					program_read_dword(rptr+8),
-					program_read_dword(rptr+12));*/
+/*
+ * printf("DMA to device: length %x\n", length);
+ * printf("first words: %08x %08x %08x %08x\n",
+ *     program_read_dword(rptr),
+ *     program_read_dword(rptr+4),
+ *     program_read_dword(rptr+8),
+ *     program_read_dword(rptr+12));
+ */
 
 				if (length <= 4096)
 				{
@@ -1297,7 +1309,7 @@ static void scsi_irq(int state)
 					length = program_read_dword(nHPC_SCSI0Descriptor+4) & 0x3fff;
 					wd33c93_write_data(length, dma_buffer);
 
-					// clear DMA on the controller too
+					/* clear DMA on the controller too */
 					wd33c93_clear_dma();
 				}
 				else
@@ -1306,7 +1318,7 @@ static void scsi_irq(int state)
 				}
 			}
 
-			// HPC3 DMA: device to host
+			/* HPC3 DMA: device to host */
 			if ((nHPC_SCSI0DMACtrl & HPC3_DMACTRL_ENABLE) && !(nHPC_SCSI0DMACtrl & HPC3_DMACTRL_DIR))
 			{
 				UINT32 wptr, tmpword;
@@ -1323,7 +1335,7 @@ static void scsi_irq(int state)
 
 				if (words <= (1024/4))
 				{
-					// one-shot
+					/* one-shot */
 					wd33c93_read_data(wd33c93_get_dma_count(), dma_buffer);
 
 					while (words)
@@ -1371,15 +1383,15 @@ static void scsi_irq(int state)
 					}
 				}
 
-				// clear DMA on the controller too
+				/* clear DMA on the controller too */
 				wd33c93_clear_dma();
 			}
 		}
 
-		// clear HPC3 DMA active flag
+		/* clear HPC3 DMA active flag */
 		nHPC_SCSI0DMACtrl &= ~HPC3_DMACTRL_ENABLE;
 
-		// set the interrupt
+		/* set the interrupt */
 		int3_raise_local0_irq(INT3_LOCAL0_SCSI0);
 	}
 	else
@@ -1408,23 +1420,25 @@ static DRIVER_INIT( ip225015 )
 		KBDC8042_STANDARD, NULL, NULL
 	};
 
-	// IP22 uses 2 pieces of PC-compatible hardware: the 8042 PS/2 keyboard/mouse
-	// interface and the 8254 PIT.  Both are licensed cores embedded in the IOC custom chip.
+	/*
+	 * IP22 uses 2 pieces of PC-compatible hardware: the 8042 PS/2 keyboard/mouse
+	 * interface and the 8254 PIT.  Both are licensed cores embedded in the IOC custom chip.
+	 */
 	init_pc_common(PCCOMMON_KEYBOARD_AT | PCCOMMON_TIMER_NONE );
 	kbdc8042_init(&at8042);
 	pit8253_init(1, &ip22_pit8254_config);
 
-	// SCSI init
+	/* SCSI init */
 	wd33c93_init(&scsi_intf);
 
 	nIOC_ParReadCnt = 0;
 }
 
 INPUT_PORTS_START( ip225015 )
-	PORT_START	// unused IN0
-	PORT_START	// unused IN1
-	PORT_START	// unused IN2
-	PORT_START	// unused IN3
+	PORT_START	/* unused IN0 */
+	PORT_START	/* unused IN1 */
+	PORT_START	/* unused IN2 */
+	PORT_START	/* unused IN3 */
 	PORT_INCLUDE( at_keyboard )		/* IN4 - IN11 */
 	PORT_INCLUDE( pc_mouse_microsoft )	/* IN12 - IN14 */
 INPUT_PORTS_END
@@ -1496,7 +1510,7 @@ static void rtc_update(void)
 static INTERRUPT_GEN( ip22_vbl )
 {
 	nIntCounter++;
-//	if( nIntCounter == 60 )
+/* if( nIntCounter == 60 ) */
 	{
 		nIntCounter = 0;
 		rtc_update();
@@ -1514,7 +1528,7 @@ static void ip22_chdcd_getinfo(const device_class *devclass, UINT32 state, union
 	/* CHD CD-ROM */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
 		default: cdrom_device_getinfo(devclass, state, info); break;
@@ -1526,7 +1540,7 @@ static void ip22_harddisk_getinfo(const device_class *devclass, UINT32 state, un
 	/* harddisk */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
 		default: harddisk_device_getinfo(devclass, state, info); break;
@@ -1589,7 +1603,7 @@ SYSTEM_CONFIG_START( ip225015 )
 	CONFIG_DEVICE(ip22_harddisk_getinfo)
 SYSTEM_CONFIG_END
 
-/*     YEAR  NAME      PARENT    COMPAT    MACHINE   INPUT     INIT      CONFIG    COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT    COMPAT    MACHINE   INPUT     INIT      CONFIG    COMPANY   FULLNAME */
 COMP( 1993, ip225015, 0,        0,        ip225015, ip225015, ip225015, ip225015, "Silicon Graphics, Inc", "Indy (R5000, 150MHz)", GAME_NOT_WORKING )
 COMP( 1993, ip224613, 0,        0,        ip224613, ip225015, ip225015, ip225015, "Silicon Graphics, Inc", "Indy (R4600, 133MHz)", GAME_NOT_WORKING )
 COMP( 1994, ip244415, 0,        0,        ip244415, ip225015, ip225015, ip225015, "Silicon Graphics, Inc", "Indigo2 (R4400, 150MHz)", GAME_NOT_WORKING )

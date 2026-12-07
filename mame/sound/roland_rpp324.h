@@ -1,12 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Wilhelmsen
-/* Roland RPP-324 host interface. */
+/*
+ * Roland RPP-324 host interface.
+ */
 
 /*
-    Differences from MAME:
-
-    Host accesses use C memory handlers and the CUSTOM sound configuration.
-*/
+ * Differences from MAME:
+ *
+ * Host accesses use C memory handlers and the CUSTOM sound configuration.
+ */
 
 #ifndef ROLAND_RPP324_H
 #define ROLAND_RPP324_H

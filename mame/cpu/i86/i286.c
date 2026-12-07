@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/****************************************************************************
-*             real mode i286 emulator v1.4 by Fabrice Frances               *
-*               (initial work based on David Hedley's pcemu)                *
-****************************************************************************/
+/*
+ * real mode i286 emulator v1.4 by Fabrice Frances
+ *   (initial work based on David Hedley's pcemu)
+ */
 
 #include "host.h"
 #include "debugger.h"
@@ -70,9 +70,6 @@ static UINT8 i286_win_layout[] = {
 
 #include "i86time.c"
 
-/***************************************************************************/
-/* cpu state                                                               */
-/***************************************************************************/
 /* I86 registers */
 typedef union
 {                   /* eight general registers */
@@ -125,8 +122,6 @@ static char seg_prefix;         /* prefix segment indicator */
 static UINT8 parity_table[256];
 
 static struct i86_timing cycles;
-
-/***************************************************************************/
 
 #define I286
 #define PREFIX(fname) i286##fname
@@ -203,10 +198,9 @@ static void i286_reset (void)
 
 }
 
-/****************************************************************************/
-
-/* ASG 971222 -- added these interface functions */
-
+/**
+ * ASG 971222 -- added these interface functions
+ */
 static void i286_get_context(void *dst)
 {
 	if( dst )
@@ -267,7 +261,7 @@ static int i286_execute(int num_cycles)
 	while(i286_ICount>0)
 	{
 
-//#define VERBOSE_DEBUG
+/* #define VERBOSE_DEBUG */
 #ifdef VERBOSE_DEBUG
 		printf("[%04x:%04x]=%02x\tF:%04x\tAX=%04x\tBX=%04x\tCX=%04x\tDX=%04x %d%d%d%d%d%d%d%d%d\n",I.sregs[CS],I.pc - I.base[CS],ReadByte(I.pc),I.flags,I.regs.w[AX],I.regs.w[BX],I.regs.w[CX],I.regs.w[DX], I.AuxVal?1:0, I.OverVal?1:0, I.SignVal?1:0, I.ZeroVal?1:0, I.CarryVal?1:0, I.ParityVal?1:0,I.TF, I.IF, I.DirVal<0?1:0);
 #endif
@@ -277,7 +271,7 @@ static int i286_execute(int num_cycles)
 		seg_prefix=FALSE;
 		I.prevpc = I.pc;
 
-		TABLE286 // call instruction
+		TABLE286 /* call instruction */
     }
 
 	/* adjust for any interrupts that came in */
@@ -350,15 +344,11 @@ static void i286_init(int index, int clock, const void *config, int (*irqcallbac
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void i286_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:				set_irq_line(0, info->i);				break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	set_irq_line(INPUT_LINE_NMI, info->i);	break;
 
@@ -421,15 +411,11 @@ static void i286_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/****************************************************************************
- * Generic get_info
- ****************************************************************************/
-
 void i286_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(I);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0xff;							break;
@@ -483,7 +469,7 @@ void i286_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + I286_TR:			info->i = I.tr.base;					break;
 		case CPUINFO_INT_REGISTER + I286_TR_2:			info->i = I.tr.limit;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = i286_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = i286_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = i286_set_context;	break;
@@ -497,7 +483,7 @@ void i286_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = i286_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = i286_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "I80286"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Intel 80286"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.4"); break;

@@ -27,9 +27,10 @@ extern MACHINE_RESET( spectrum );
 extern SNAPSHOT_LOAD( spectrum );
 extern QUICKLOAD_LOAD( spectrum );
 
-/*-----------------27/02/00 10:49-------------------
- code for WAV reading writing
---------------------------------------------------*/
+/*
+ * -----------------27/02/00 10:49-------------------
+ * code for WAV reading writing
+ */
 DEVICE_LOAD( spectrum_cassette );
 DEVICE_UNLOAD( spectrum_cassette );
 
@@ -63,8 +64,11 @@ extern WRITE8_HANDLER ( spectrum_colorram_w );
 extern  READ8_HANDLER  ( spectrum_colorram_r );
 
 /* Spectrum screen size in pixels */
-#define SPEC_UNSEEN_LINES  16   /* Non-visible scanlines before first border
-                                   line. Some of these may be vertical retrace. */
+#define SPEC_UNSEEN_LINES  16
+/*
+ * Non-visible scanlines before first border
+ * line. Some of these may be vertical retrace.
+ */
 #define SPEC_TOP_BORDER    48   /* Number of border lines before actual screen */
 #define SPEC_DISPLAY_YSIZE 192  /* Vertical screen resolution */
 #define SPEC_BOTTOM_BORDER 56   /* Number of border lines at bottom of screen */
@@ -86,8 +90,10 @@ extern  READ8_HANDLER  ( spectrum_colorram_r );
 #define SPEC128_RETRACE_CYCLES  52
 #define SPEC128_CYCLES_PER_LINE 228
 
-/* Border sizes for TS2068. These are guesses based on the number of cycles
-   available per frame. */
+/*
+ * Border sizes for TS2068. These are guesses based on the number of cycles
+ * available per frame.
+ */
 #define TS2068_TOP_BORDER    32
 #define TS2068_BOTTOM_BORDER 32
 #define TS2068_SCREEN_HEIGHT (TS2068_TOP_BORDER + SPEC_DISPLAY_YSIZE + TS2068_BOTTOM_BORDER)

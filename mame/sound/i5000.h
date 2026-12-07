@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:hap
-/* Imagetek I5000 sound emulator */
+/*
+ * Imagetek I5000 sound emulator
+ */
 
 #ifndef __I5000_H__
 #define __I5000_H__

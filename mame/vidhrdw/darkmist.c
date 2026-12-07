@@ -2,7 +2,7 @@
 // copyright-holders:David Haywood, Nicola Salmoria, Tomasz Slanina
 #include "driver.h"
 
-/*defined in drivers/darkmist.c */
+/* defined in drivers/darkmist.c */
 
 extern unsigned char * darkmist_scroll;
 extern int darkmist_hw;
@@ -180,16 +180,15 @@ VIDEO_UPDATE( darkmist)
 	if(darkmist_hw & DISPLAY_SPR)
 	{
 /*
-    Sprites
-
-    76543210
-0 - TTTT TTTT - tile
-1 - xyBP PPP? - palette (P), flips (x,y), B - use spritebank,
-                ? - unknown, according to gamecode top bit of one of coords(y/x)
-2 - YYYY YYYY - y coord
-3 - XXXX XXXX - x coord
-
-*/
+ *     Sprites
+ *
+ *     76543210
+ * 0 - TTTT TTTT - tile
+ * 1 - xyBP PPP? - palette (P), flips (x,y), B - use spritebank,
+ *                 ? - unknown, according to gamecode top bit of one of coords(y/x)
+ * 2 - YYYY YYYY - y coord
+ * 3 - XXXX XXXX - x coord
+ */
 	int i,fx,fy,tile,palette;
 	for(i=0;i<spriteram_size;i+=32)
 	{

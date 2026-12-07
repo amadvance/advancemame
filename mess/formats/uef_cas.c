@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
 /*
-
-UEF format support (for electron driver)
-
-The UEF format supports gzipped images, i'm doing the gunzip step during uef_cas_to_wav_size
-because that is when the length of the orignal file is known. This is needed to determine
-the size of memory to alloc for the decoding.
-
-Not nice, but it works...
-
-*/
+ * UEF format support (for electron driver)
+ *
+ * The UEF format supports gzipped images, i'm doing the gunzip step during uef_cas_to_wav_size
+ * because that is when the length of the orignal file is known. This is needed to determine
+ * the size of memory to alloc for the decoding.
+ *
+ * Not nice, but it works...
+ */
 
 #include <string.h>
 #include "mame.h"
@@ -26,11 +24,11 @@ Not nice, but it works...
 static const UINT8 UEF_HEADER[10] = { 0x55, 0x45, 0x46, 0x20, 0x46, 0x69, 0x6c, 0x65, 0x21, 0x00 };
 
 /*
-	bytes are stored as
-	start bit	1 * 0
-	data bits	8 * X
-	stop bit	1 * 1
-*/
+ * bytes are stored as
+ * start bit   1 * 0
+ * data bits   8 * X
+ * stop bit    1 * 1
+ */
 
 /* gzip flag byte */
 #define ASCII_FLAG	0x01 /* bit 0 set: file probably ascii text */

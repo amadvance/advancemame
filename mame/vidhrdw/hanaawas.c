@@ -1,23 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
 static tilemap *bg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ */
 PALETTE_INIT( hanaawas )
 {
 	int i;
@@ -54,8 +47,10 @@ PALETTE_INIT( hanaawas )
 	/* color_prom now points to the beginning of the lookup table */
 
 
-	/* character lookup table.  The 1bpp tiles really only use colors 0-0x0f and the
-       3bpp ones 0x10-0x1f */
+	/*
+	 * character lookup table.  The 1bpp tiles really only use colors 0-0x0f and the
+	 * 3bpp ones 0x10-0x1f
+	 */
 
 	for (i = 0;i < TOTAL_COLORS(0)/8 ;i++)
 	{

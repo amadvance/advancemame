@@ -6,38 +6,37 @@ static tilemap *bg_tilemap, *fg_tilemap, *tx_tilemap;
 static unsigned char bg_tile_bank, fg_tile_bank, tx_tile_bank;
 unsigned char *lkage_scroll, *lkage_vreg;
 
-/*
-    lkage_scroll[0x00]: text layer horizontal scroll
-    lkage_scroll[0x01]: text layer vertical scroll
-    lkage_scroll[0x02]: foreground layer horizontal scroll
-    lkage_scroll[0x03]: foreground layer vertical scroll
-    lkage_scroll[0x04]: background layer horizontal scroll
-    lkage_scroll[0x05]: background layer vertical scroll
-
-    lkage_vreg[0]: 0x00,0x04
-        0x04: fg tile bank select
-        0x08: ?
-
-    lkage_vreg[1]: 0x7d
-        0xf0: background/foreground palette select
-        0x08: bg tile bank select
-        0x07: priority config?
-
-    lkage_vreg[2]: 0xf3
-        0x03: flip screen x/y
-        0xf0: normally 1111, but 1001 and 0001 inbetween stages (while the
-        backgrounds are are being redrawn). These bits are probably used to enable
-        individual layers, but we have no way of knowing the mapping.
-
-    lkage_vreg:
-        04 7d f3 : title screen 101
-        0c 7d f3 : high score   101
-        04 06 f3 : attract#1    110
-        04 1e f3 : attract#2    110
-        04 1e f3 : attract#3    110
-        00 4e f3 : attract#4    110
-*/
-
+/**
+ * lkage_scroll[0x00]: text layer horizontal scroll
+ * lkage_scroll[0x01]: text layer vertical scroll
+ * lkage_scroll[0x02]: foreground layer horizontal scroll
+ * lkage_scroll[0x03]: foreground layer vertical scroll
+ * lkage_scroll[0x04]: background layer horizontal scroll
+ * lkage_scroll[0x05]: background layer vertical scroll
+ *
+ * lkage_vreg[0]: 0x00,0x04
+ *     0x04: fg tile bank select
+ *     0x08: ?
+ *
+ * lkage_vreg[1]: 0x7d
+ *     0xf0: background/foreground palette select
+ *     0x08: bg tile bank select
+ *     0x07: priority config?
+ *
+ * lkage_vreg[2]: 0xf3
+ *     0x03: flip screen x/y
+ *     0xf0: normally 1111, but 1001 and 0001 inbetween stages (while the
+ *     backgrounds are are being redrawn). These bits are probably used to enable
+ *     individual layers, but we have no way of knowing the mapping.
+ *
+ * lkage_vreg:
+ *     04 7d f3 : title screen 101
+ *     0c 7d f3 : high score   101
+ *     04 06 f3 : attract#1    110
+ *     04 1e f3 : attract#2    110
+ *     04 1e f3 : attract#3    110
+ *     00 4e f3 : attract#4    110
+ */
 WRITE8_HANDLER( lkage_videoram_w )
 {
 	if( videoram[offset]!=data )
@@ -115,13 +114,14 @@ draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 	while( source<finish )
 	{
 		int attributes = source[2];
-		/* 0x01: horizontal flip
-         * 0x02: vertical flip
-         * 0x04: bank select
-         * 0x08: sprite size
-         * 0x70: color
-         * 0x80: priority
-         */
+		/*
+		 * 0x01: horizontal flip
+		 * 0x02: vertical flip
+		 * 0x04: bank select
+		 * 0x08: sprite size
+		 * 0x70: color
+		 * 0x80: priority
+		 */
 		int priority_mask = 0;
 		int color = (attributes>>4)&7;
 		int flipx = attributes&0x01;

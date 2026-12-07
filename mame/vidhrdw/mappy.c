@@ -12,33 +12,30 @@ static tilemap *bg_tilemap;
 static mame_bitmap *sprite_bitmap;
 
 
-/***************************************************************************
-
-  Convert the color PROMs.
-
-  All games except Phozon have one 32x8 palette PROM and two 256x4 color
-  lookup table PROMs (one for characters, one for sprites), except todruaga
-  which has a larger 1024x4 PROM for sprites.
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-  The way how the lookup tables are mapped to palette colors, and priority
-  handling, are controlled by a PAL (SPV-5 in Super Pacman, MPI-4 in Mappy),
-  so the two hardwares work differently.
-  Super Pacman has a special "super priority" for sprite colors, allowing
-  one pen to be over high priority tiles (used by Pac & Pal for ghost eyes),
-  which isn't present in Mappy.
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs.
+ *
+ * All games except Phozon have one 32x8 palette PROM and two 256x4 color
+ * lookup table PROMs (one for characters, one for sprites), except todruaga
+ * which has a larger 1024x4 PROM for sprites.
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ *
+ * The way how the lookup tables are mapped to palette colors, and priority
+ * handling, are controlled by a PAL (SPV-5 in Super Pacman, MPI-4 in Mappy),
+ * so the two hardwares work differently.
+ * Super Pacman has a special "super priority" for sprite colors, allowing
+ * one pen to be over high priority tiles (used by Pac & Pal for ghost eyes),
+ * which isn't present in Mappy.
+ */
 PALETTE_INIT( superpac )
 {
 	int i;
@@ -108,17 +105,14 @@ PALETTE_INIT( mappy )
 }
 
 
-/***************************************************************************
-
-  In Phozon, the palette PROMs are connected to the RGB output this way:
-
-  bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
-        -- 470 ohm resistor  -- RED/GREEN/BLUE
-        -- 1  kohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
-
+/**
+ * In Phozon, the palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( phozon )
 {
 	int i;
@@ -163,13 +157,9 @@ PALETTE_INIT( phozon )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
-/* convert from 32x32 to 36x28 */
+/**
+ * Convert from 32x32 to 36x28
+ */
 static UINT32 superpac_tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	int offs;
@@ -184,7 +174,9 @@ static UINT32 superpac_tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32
 	return offs;
 }
 
-/* tilemap is a composition of a 32x60 scrolling portion and two 2x28 fixed portions on the sides */
+/**
+ * Tilemap is a composition of a 32x60 scrolling portion and two 2x28 fixed portions on the sides
+ */
 static UINT32 mappy_tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	int offs;
@@ -192,11 +184,13 @@ static UINT32 mappy_tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 nu
 	col -= 2;
 	if (col & 0x20)
 	{
-		/* in the following code, note the +2 followed by & 0x0f. This causes unintuitive
-           mapping from logical to hardware coordinates, which is true to the hardware.
-           Not doing it that way would cause missing tiles in motos and todruaga */
+		/*
+		 * in the following code, note the +2 followed by & 0x0f. This causes unintuitive
+		 * mapping from logical to hardware coordinates, which is true to the hardware.
+		 * Not doing it that way would cause missing tiles in motos and todruaga
+		 */
 		if (row & 0x20)
-			offs = 0x7ff;	// outside visible area
+			offs = 0x7ff;	/* outside visible area */
 		else
 			offs = ((row + 2) & 0x0f) + (row & 0x10) + ((col & 3) << 5) + 0x780;
 	}
@@ -241,12 +235,9 @@ static void mappy_get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( superpac )
 {
 	bg_tilemap = tilemap_create(superpac_get_tile_info,superpac_tilemap_scan,TILEMAP_TRANSPARENT_COLOR,8,8,36,28);
@@ -299,12 +290,6 @@ VIDEO_START( mappy )
 
 
 
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
-
 WRITE8_HANDLER( superpac_videoram_w )
 {
 	mappy_videoram[offset] = data;
@@ -335,13 +320,9 @@ WRITE8_HANDLER( mappy_scroll_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
-/* also used by toypop.c */
+/**
+ * Also used by toypop.c
+ */
 void mappy_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int xoffs, int yoffs, int trans_color )
 {
 	int offs;
@@ -359,7 +340,7 @@ void mappy_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int xof
 			int sprite = spriteram[offs];
 			int color = spriteram[offs+1];
 			int sx = spriteram_2[offs+1] + 0x100 * (spriteram_3[offs+1] & 1) - 40 + xoffs;
-			int sy = 256 - spriteram_2[offs] + yoffs + 1;	// sprites are buffered and delayed by one scanline
+			int sy = 256 - spriteram_2[offs] + yoffs + 1;	/* sprites are buffered and delayed by one scanline */
 			int flipx = (spriteram_3[offs] & 0x01);
 			int flipy = (spriteram_3[offs] & 0x02) >> 1;
 			int sizex = (spriteram_3[offs] & 0x04) >> 2;
@@ -376,7 +357,7 @@ void mappy_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int xof
 			}
 
 			sy -= 16 * sizey;
-			sy = (sy & 0xff) - 32;	// fix wraparound
+			sy = (sy & 0xff) - 32;	/* fix wraparound */
 
 			for (y = 0;y <= sizey;y++)
 			{
@@ -395,27 +376,26 @@ void mappy_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int xof
 }
 
 
-/*
-sprite format:
-
-spriteram
-0   xxxxxxxx  tile number
-1   --xxxxxx  color
-
-spriteram_2
-0   xxxxxxxx  Y position
-1   xxxxxxxx  X position
-
-spriteram_3
-0   xx------  tile number LSB
-0   --xx----  Y size (16, 8, 32, 4?)
-0   ----xx--  X size (16, 8, 32, 4?)
-0   ------x-  Y flip
-0   -------x  X flip
-1   ------x-  disable
-1   -------x  X position MSB
-*/
-
+/**
+ * Sprite format:
+ *
+ * spriteram
+ * 0   xxxxxxxx  tile number
+ * 1   --xxxxxx  color
+ *
+ * spriteram_2
+ * 0   xxxxxxxx  Y position
+ * 1   xxxxxxxx  X position
+ *
+ * spriteram_3
+ * 0   xx------  tile number LSB
+ * 0   --xx----  Y size (16, 8, 32, 4?)
+ * 0   ----xx--  X size (16, 8, 32, 4?)
+ * 0   ------x-  Y flip
+ * 0   -------x  X flip
+ * 1   ------x-  disable
+ * 1   -------x  X position MSB
+ */
 static void phozon_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 	int offs;
@@ -450,7 +430,7 @@ static void phozon_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect 
 			}
 
 			sy -= 8 * sizey;
-			sy = (sy & 0xff) - 32;	// fix wraparound
+			sy = (sy & 0xff) - 32;	/* fix wraparound */
 
 			for (y = 0;y <= sizey;y++)
 			{

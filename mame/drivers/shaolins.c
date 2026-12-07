@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Allard van der Bas
-/***************************************************************************
-
-Shaolin's Road
-
-driver by Allard Van Der Bas
-
-***************************************************************************/
+/*
+ * Shaolin's Road
+ *
+ * driver by Allard Van Der Bas
+ */
 
 #include "driver.h"
 #include "sound/sn76496.h"
@@ -250,12 +248,6 @@ static MACHINE_DRIVER_START( shaolins )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( kicker )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */

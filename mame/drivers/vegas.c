@@ -1,275 +1,239 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Driver for Atari/Midway Vegas hardware games
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Gauntlet Legends [200MHz R5000, 8MB RAM, Vegas + Vegas SIO + Voodoo 2, 2-TMU * 4MB]
-        * War: Final Assault [250MHz R5000, 8MB RAM, Vegas + Vegas SIO + Voodoo 2, 2-TMU * 4MB]
-        * NBA on NBC
-        * Tenth Degree/ Juko Threat
-        * NBA Showtime Gold + NFL Blitz 2000 Gold
-
-    Durango PCB (uses an RM7000 or RM5271 @ 250MHz):
-        * Gauntlet Dark Legacy [Atari, 200MHz]
-        * Road Burners [250MHz QED5271, 32MB RAM, Durango + DSIO + Voodoo 2, 2-TMU * 4MB]
-        * San Francisco Rush 2049 [250MHz RM7000, 32MB RAM, Durango + Denver + Voodoo 3, 16MB]
-        * San Francisco Rush 2049 Tournament Edition (PIC ID = 348)
-        * CART Fury
-
-***************************************************************************
-
-    Interrupt summary:
-
-                        __________
-    UART clear-to-send |          |
-    -------(0x2000)--->|          |
-                       |          |
-    UART data ready    |          |
-    -------(0x1000)--->|          |                     __________
-                       |          |   VSYNC            |          |
-    Main-to-sound empty|  IOASIC  |   -------(0x20)--->|          |
-    -------(0x0080)--->|          |                    |          |
-                       |          |   Ethernet         |          |   SIO Summary
-    Sound-to-main full |          |   -------(0x10)--->|   SIO    |--------------+
-    -------(0x0040)--->|          |                    |          |              |
-                       |          |                    |          |              |
-    Sound FIFO empty   |          |   IOASIC Summary   |          |              |
-    -------(0x0008)--->|          |----------(0x04)--->|          |              |
-                       |__________|                    |__________|              |
-                                                                                 |
- +-------------------------------------------------------------------------------+
- |
- |                      __________                      __________
- |  IDE Controller     |          |                    |          |
- |  -------(0x0800)--->|          |                    |          |
- |                     |          |----------(IRQ5)--->|          |
- |  SIO Summary        |          |                    |          |
- +---------(0x0400)--->|          |----------(IRQ4)--->|          |
-                       |          |                    |          |
-    Timer 2            |          |----------(IRQ3)--->|   CPU    |
-    -------(0x0040)--->|   NILE   |                    |          |
-                       |          |----------(IRQ2)--->|          |
-    Timer 3            |          |                    |          |
-    -------(0x0020)--->|          |----------(IRQ1)--->|          |
-                       |          |                    |          |
-    UART Transmit      |          |----------(IRQ0)--->|          |
-    -------(0x0010)--->|          |                    |__________|
-                       |__________|
-
-
-***************************************************************************
-
- PCB Summary:
-
-    Three boards per game. CPU board, sound I/O board, and a video board.
-
-    CPU boards:
-        Vegas    - R5000 @ 200-250MHz, 8MB RAM
-        Vegas32  - R5000 @ 200-250MHz, 32MB RAM
-        Durango  - RM7000 or RM5271 @ 250-300MHz, 8-32MB RAM
-
-    Sound I/O boards:
-        Vegas SIO  - ADSP2104 @ 16MHz, boot ROM, 4MB RAM
-        Deluxe SIO - ADSP2181 @ 32MHz, no ROM, 4MB RAM
-        Denver SIO - ADSP2181 @ 33MHz, no ROM, 4MB RAM
-
-    Video boards:
-        Voodoo 2
-        Voodoo Banshee
-        Voodoo 3
-
-
-***************************************************************************
-
- Gauntlet Legends info:
-
-
- CPU PCB:  Vegas CPU  Midway no.5770-15563-06
- --------------------------------------------
-
- U16   33.3333MHz Oscillator (to U2 uPD82157N7-002)
- U9   100.0000MHz Oscillator (to U10 MPC948)
-
- U1   79RV5000-200      IDT 64-bit Processor     TBGA
- U2   uPD82157N7-002    NEC                      TBGA (huge)
- U3   uPD4516161ag5-A10 NEC 1Megx16 SDRAM        TSOP
- U4   uPD4516161ag5-A10 NEC 1Megx16 SDRAM        TSOP
- U5   uPD4516161ag5-A10 NEC 1Megx16 SDRAM        TSOP
- U6   uPD4516161ag5-A10 NEC 1Megx16 SDRAM        TSOP
- U13  EPM7032LC44-15T   Altera PLD               Midway no.A-22544
- U11  93LC46B           Microchip EEPROM         Midway no.A-22545
- U18  27C4001           Boot ROM
- U10  MPC948            Motorola low voltage clock distribution chip
- U21  PC1646U2          CMD EIDE Controller
-
-
- Sound I/O PCB: Vegas 7-7-7 SIO-4 PCB  Midway no.5770-15534-04
- -------------------------------------------------------------
-
- U1   33.3333MHz  Oscillator
- Y1   20.0000MHz  XTAL       (to U24 SMC91C94QFP)
- Y2    4.0000MHz  XTAL       (to U37 PIC micro)
- Y3   16.0000MHz  XTAL       (to U14 ADSP)
-
- U28  M4T28-BR12SH1    ST Timer Keeper Snap Hat RAM
- U14  ADSP2104         Analog Devices DSP
- U8   EPF6016TC144-2   Altera FLEX 6000 PLD    144 pin TQFP
- U11  5410-14589-00    Midway Custom           164 pin QFP
- U34  5410-14590-00    Midway Custom            80 pin PQFP
- U18  ADC0848CCN       NSC ADC
- U24  SMC91C94QFP      SMC ISA/PCMCIA Ethernet & Modem Controller
- U5   AD1866R          Analog Devices dual 16-bit audio DAC
- U31  IS61C256AH-15J   ISSI 32kx8 SRAM
- U32  IS61C256AH-15J   ISSI 32kx8 SRAM
- U33  IS61C256AH-15J   ISSI 32kx8 SRAM
- U25  TMS418160ADZ     TI 1048576x16 DRAM
- U26  TMS418160ADZ     TI 1048576x16 DRAM
- U37  PIC16C57C        Microchip PIC  Atari no.322 Gauntlet 27"
- U44  27C256           Vegas SIO Audio Boot ROM
- U1   AM7201-35JC      AMD opamp
- U2   AM7201-35JC      AMD opamp
-
-
- GFX Card: Quantum 3D - Obsidian2 PCI (3DFx Voodoo2)
- ---------------------------------------------------
-
- U1    500-0009-01      3DFX Pixel processor    256 pin PQFP
- U26   500-0010-01      3DFX Texture processor  208 pin PQFP
- U2    500-0010-01      3DFX Texture processor  208 pin PQFP
- U20   ICS5342-3        ICS DAC
- U21   XC9572           Xilinx CPLD Firmware 546-0014-02
- U53   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U54   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U55   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U56   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U37   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U38   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U39   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U40   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U45   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U46   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U47   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U48   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U49   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U50   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U51   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U52   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U57   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U58   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U59   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
- U60   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
-
-
-***************************************************************************
-
- Gauntlet Dark Legacy Info:
-
-
- CPU board: Durango 5770-15982-00    sticker with RM5271 on it
- --------------------------------
- 1x RM5271 CPU(assuming this is correct...don't want to remove the heatsink from my good board)
- 1x medium sized BGA, has heatsink
- 1x Atmel ATF1500A  PLD  A-22912
- 4x MT48LC1M16AT RAM
- 1x 93clc46b       label A-22911   config eeprom
- 1x texas instruments 8CA00YF (don't know what it is)
- 1x motorolla MPC948 clock distribution chip
- 100MHz crystal
- 1x CMDPCI646U2 IDE controller
- 1x 7segment LED display (cycles IOASIC if you try to load a game that doesnt match the PIC, spins during normal play)
- 1x 232ACBN serial port controller
- other misc 74xxx parts
- Boot ROM 1.7
-
- Connectors:
-   P1 4 pin marked "Reset/Interrupt"
-   P2 20 pin marked "PCI Extend"
-   P8B Standard PCI connector found on PC motherboards (although is custom mounted on the side of the PCB) Voodoo connects here
-   P3 DB15 labeled "Video In" Voodoo connects here, but is not required if you connect directly to the Voodoo card.
-   P4 Standard IDE connector marked "IDE HDD"
-   P5 9 pin marked "Serial"
-   Non-designated connector marked "EXP CONN" Standard PCI connector found on PC motherboards(custom mounted on the side of the PCB), SIO connects here
-
-
-
- SIO board: Vegas777 5770-15534-05
- ---------------------------------
- 1x Midway 5410-14589-00 IO chip
- 1x ADSP-2104  (16MHz crystal attached to clock pins)
- 1x ADC0848CCN analog input chip
- 1x ST M4t28-br12sh1  timekeeper
- 1x Altera Flex epf6016tc144   pld
- 1x Midway security PIC Gauntlet DL 27" 346xxxxxx (4MHz crystal attached)
- 2x KM416C1200CJ-6  RAM
- 1x SMSC LAN91C94 ethernet
- 1x Midway 5410-14590-00 ???
- 3x CY7C199-15VC  32Kx8 SRAM
- 1x AD1866 DAC
- 20MHz crystal attached to LAN chip
- other misc parts
- SIO ROM 1.0
-
-
-
- Voodoo card: Quantum3D Obsidian2 PCI 650-0818-03D
- -------------------------------------------------
- (SLI pin holes filled with solder, no connector, has no VGA input/passthrough connector, only VGA out)
-
- 1x XC9572 label 546-0014-02
- 20x silicon magic 100MHz   sm81c256k16cj-25   RAM (8MB for texture RAM, 2MB for framebuffer?)
- 2x 3dfx 500-0010-01 texelfx
- 1x 3dfx 500-0009-01 pixelfx
- 1x 14.318MHz crystal
- 1 x 3384q 10bit bus switch(i think)
- 1x ICS GenDAC ICS5342-3
- other misc IC's
-
-
-***************************************************************************
-
- Gauntlet Legends versus Gauntlet Dark Legacy
-
-
- CPU board: Vegas 5770-15563-06
- ------------------------------
- 4x NEC D4516161A65-A10-9NF 8MB RAM  (other difference here...this PCB only has spots for these chips, the Durango has alternate positions for RAM, I assume for larger chips)
- 1x 33.3333MHz crystal (in addition to the 100MHz crystal, on Durango this spot is present but unpopulated)
- 1x Atmel ATF1500A  PLD A-22560 (replaces A-22912 on Durango)
- 1x 93lc46b (A-22545 config EEPROM, dump is mostly FF and 00)
- Boot ROM "Gauntlet Update Boot v1.5 A-5343-30022-7"
-
-
-
- SIO board: Vegas777 5770-15534-05 (same as Legacy)
- --------------------------------------------------
- Security PIC "Gauntlet 27" 322xxxxxx"
- Sound ROM "Gauntlet 3D U44 Sound 1.0"
- 2x TMS418160ADZ RAM instead of 2x KM416C1200CJ-6 on Legacy
- 20MHz crystal attached to LAN chip
- 1x Valor  SF1012 ethernet physical interface(also on other board)
-
- Connectors:
-   P1 5 pin marked "Snd Line In"
-   P5 5 pin marked "Snd Line Out"
-   unmarked 4 pin PC style power connector(for hard drive)
-   standard JAMMA connection
-   P7 14 pin marked "PLYR4"
-   P14 14 pin marked "PLYR3"
-   P23 10 pin marked "Coin DR"
-   P10 unmarked 10 pin connector (no idea)
-   P21 99 pin unmarked -right on top of PCI edge connection to CPU board
-   P15 20 pin marked "Aux Latched Out"
-   P8 14 pin unmarked
-   P2 11 pin marked "Gun 2 I/O"
-   P4 11 pin marked "Gun 1 I/O"
-   P 18 standard ethernet connector
-
-
-**************************************************************************/
+/*
+ *    Driver for Atari/Midway Vegas hardware games
+ *
+ *    driver by Aaron Giles
+ *
+ *    Games supported:
+ *        * Gauntlet Legends [200MHz R5000, 8MB RAM, Vegas + Vegas SIO + Voodoo 2, 2-TMU * 4MB]
+ *        * War: Final Assault [250MHz R5000, 8MB RAM, Vegas + Vegas SIO + Voodoo 2, 2-TMU * 4MB]
+ *        * NBA on NBC
+ *        * Tenth Degree/ Juko Threat
+ *        * NBA Showtime Gold + NFL Blitz 2000 Gold
+ *
+ *    Durango PCB (uses an RM7000 or RM5271 @ 250MHz):
+ *        * Gauntlet Dark Legacy [Atari, 200MHz]
+ *        * Road Burners [250MHz QED5271, 32MB RAM, Durango + DSIO + Voodoo 2, 2-TMU * 4MB]
+ *        * San Francisco Rush 2049 [250MHz RM7000, 32MB RAM, Durango + Denver + Voodoo 3, 16MB]
+ *        * San Francisco Rush 2049 Tournament Edition (PIC ID = 348)
+ *        * CART Fury
+ *
+ *    Interrupt summary:
+ *
+ *                        __________
+ *    UART clear-to-send |          |
+ *    -------(0x2000)--->|          |
+ *                       |          |
+ *    UART data ready    |          |
+ *    -------(0x1000)--->|          |                     __________
+ *                       |          |   VSYNC            |          |
+ *    Main-to-sound empty|  IOASIC  |   -------(0x20)--->|          |
+ *    -------(0x0080)--->|          |                    |          |
+ *                       |          |   Ethernet         |          |   SIO Summary
+ *    Sound-to-main full |          |   -------(0x10)--->|   SIO    |--------------+
+ *    -------(0x0040)--->|          |                    |          |              |
+ *                       |          |                    |          |              |
+ *    Sound FIFO empty   |          |   IOASIC Summary   |          |              |
+ *    -------(0x0008)--->|          |----------(0x04)--->|          |              |
+ *                       |__________|                    |__________|              |
+ *                                                                                 |
+ * +-------------------------------------------------------------------------------+
+ * |
+ * |                      __________                      __________
+ * |  IDE Controller     |          |                    |          |
+ * |  -------(0x0800)--->|          |                    |          |
+ * |                     |          |----------(IRQ5)--->|          |
+ * |  SIO Summary        |          |                    |          |
+ * +---------(0x0400)--->|          |----------(IRQ4)--->|          |
+ *                       |          |                    |          |
+ *    Timer 2            |          |----------(IRQ3)--->|   CPU    |
+ *    -------(0x0040)--->|   NILE   |                    |          |
+ *                       |          |----------(IRQ2)--->|          |
+ *    Timer 3            |          |                    |          |
+ *    -------(0x0020)--->|          |----------(IRQ1)--->|          |
+ *                       |          |                    |          |
+ *    UART Transmit      |          |----------(IRQ0)--->|          |
+ *    -------(0x0010)--->|          |                    |__________|
+ *                       |__________|
+ *
+ * PCB Summary:
+ *
+ *    Three boards per game. CPU board, sound I/O board, and a video board.
+ *
+ *    CPU boards:
+ *        Vegas    - R5000 @ 200-250MHz, 8MB RAM
+ *        Vegas32  - R5000 @ 200-250MHz, 32MB RAM
+ *        Durango  - RM7000 or RM5271 @ 250-300MHz, 8-32MB RAM
+ *
+ *    Sound I/O boards:
+ *        Vegas SIO  - ADSP2104 @ 16MHz, boot ROM, 4MB RAM
+ *        Deluxe SIO - ADSP2181 @ 32MHz, no ROM, 4MB RAM
+ *        Denver SIO - ADSP2181 @ 33MHz, no ROM, 4MB RAM
+ *
+ *    Video boards:
+ *        Voodoo 2
+ *        Voodoo Banshee
+ *        Voodoo 3
+ *
+ * Gauntlet Legends info:
+ *
+ * CPU PCB:  Vegas CPU  Midway no.5770-15563-06
+ *
+ * U16   33.3333MHz Oscillator (to U2 uPD82157N7-002)
+ * U9   100.0000MHz Oscillator (to U10 MPC948)
+ *
+ * U1   79RV5000-200      IDT 64-bit Processor     TBGA
+ * U2   uPD82157N7-002    NEC                      TBGA (huge)
+ * U3   uPD4516161ag5-A10 NEC 1Megx16 SDRAM        TSOP
+ * U4   uPD4516161ag5-A10 NEC 1Megx16 SDRAM        TSOP
+ * U5   uPD4516161ag5-A10 NEC 1Megx16 SDRAM        TSOP
+ * U6   uPD4516161ag5-A10 NEC 1Megx16 SDRAM        TSOP
+ * U13  EPM7032LC44-15T   Altera PLD               Midway no.A-22544
+ * U11  93LC46B           Microchip EEPROM         Midway no.A-22545
+ * U18  27C4001           Boot ROM
+ * U10  MPC948            Motorola low voltage clock distribution chip
+ * U21  PC1646U2          CMD EIDE Controller
+ *
+ * Sound I/O PCB: Vegas 7-7-7 SIO-4 PCB  Midway no.5770-15534-04
+ *
+ * U1   33.3333MHz  Oscillator
+ * Y1   20.0000MHz  XTAL       (to U24 SMC91C94QFP)
+ * Y2    4.0000MHz  XTAL       (to U37 PIC micro)
+ * Y3   16.0000MHz  XTAL       (to U14 ADSP)
+ *
+ * U28  M4T28-BR12SH1    ST Timer Keeper Snap Hat RAM
+ * U14  ADSP2104         Analog Devices DSP
+ * U8   EPF6016TC144-2   Altera FLEX 6000 PLD    144 pin TQFP
+ * U11  5410-14589-00    Midway Custom           164 pin QFP
+ * U34  5410-14590-00    Midway Custom            80 pin PQFP
+ * U18  ADC0848CCN       NSC ADC
+ * U24  SMC91C94QFP      SMC ISA/PCMCIA Ethernet & Modem Controller
+ * U5   AD1866R          Analog Devices dual 16-bit audio DAC
+ * U31  IS61C256AH-15J   ISSI 32kx8 SRAM
+ * U32  IS61C256AH-15J   ISSI 32kx8 SRAM
+ * U33  IS61C256AH-15J   ISSI 32kx8 SRAM
+ * U25  TMS418160ADZ     TI 1048576x16 DRAM
+ * U26  TMS418160ADZ     TI 1048576x16 DRAM
+ * U37  PIC16C57C        Microchip PIC  Atari no.322 Gauntlet 27"
+ * U44  27C256           Vegas SIO Audio Boot ROM
+ * U1   AM7201-35JC      AMD opamp
+ * U2   AM7201-35JC      AMD opamp
+ *
+ * GFX Card: Quantum 3D - Obsidian2 PCI (3DFx Voodoo2)
+ *
+ * U1    500-0009-01      3DFX Pixel processor    256 pin PQFP
+ * U26   500-0010-01      3DFX Texture processor  208 pin PQFP
+ * U2    500-0010-01      3DFX Texture processor  208 pin PQFP
+ * U20   ICS5342-3        ICS DAC
+ * U21   XC9572           Xilinx CPLD Firmware 546-0014-02
+ * U53   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U54   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U55   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U56   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U37   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U38   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U39   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U40   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U45   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U46   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U47   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U48   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U49   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U50   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U51   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U52   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U57   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U58   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U59   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ * U60   SM81C256K16CJ-25 Silicon Magic 100MHz EDO RAM, 4Meg
+ *
+ * Gauntlet Dark Legacy Info:
+ *
+ * CPU board: Durango 5770-15982-00    sticker with RM5271 on it
+ * 1x RM5271 CPU(assuming this is correct...don't want to remove the heatsink from my good board)
+ * 1x medium sized BGA, has heatsink
+ * 1x Atmel ATF1500A  PLD  A-22912
+ * 4x MT48LC1M16AT RAM
+ * 1x 93clc46b       label A-22911   config eeprom
+ * 1x texas instruments 8CA00YF (don't know what it is)
+ * 1x motorolla MPC948 clock distribution chip
+ * 100MHz crystal
+ * 1x CMDPCI646U2 IDE controller
+ * 1x 7segment LED display (cycles IOASIC if you try to load a game that doesnt match the PIC, spins during normal play)
+ * 1x 232ACBN serial port controller
+ * other misc 74xxx parts
+ * Boot ROM 1.7
+ *
+ * Connectors:
+ *   P1 4 pin marked "Reset/Interrupt"
+ *   P2 20 pin marked "PCI Extend"
+ *   P8B Standard PCI connector found on PC motherboards (although is custom mounted on the side of the PCB) Voodoo connects here
+ *   P3 DB15 labeled "Video In" Voodoo connects here, but is not required if you connect directly to the Voodoo card.
+ *   P4 Standard IDE connector marked "IDE HDD"
+ *   P5 9 pin marked "Serial"
+ *   Non-designated connector marked "EXP CONN" Standard PCI connector found on PC motherboards(custom mounted on the side of the PCB), SIO connects here
+ *
+ * SIO board: Vegas777 5770-15534-05
+ * 1x Midway 5410-14589-00 IO chip
+ * 1x ADSP-2104  (16MHz crystal attached to clock pins)
+ * 1x ADC0848CCN analog input chip
+ * 1x ST M4t28-br12sh1  timekeeper
+ * 1x Altera Flex epf6016tc144   pld
+ * 1x Midway security PIC Gauntlet DL 27" 346xxxxxx (4MHz crystal attached)
+ * 2x KM416C1200CJ-6  RAM
+ * 1x SMSC LAN91C94 ethernet
+ * 1x Midway 5410-14590-00 ???
+ * 3x CY7C199-15VC  32Kx8 SRAM
+ * 1x AD1866 DAC
+ * 20MHz crystal attached to LAN chip
+ * other misc parts
+ * SIO ROM 1.0
+ *
+ * Voodoo card: Quantum3D Obsidian2 PCI 650-0818-03D
+ * (SLI pin holes filled with solder, no connector, has no VGA input/passthrough connector, only VGA out)
+ *
+ * 1x XC9572 label 546-0014-02
+ * 20x silicon magic 100MHz   sm81c256k16cj-25   RAM (8MB for texture RAM, 2MB for framebuffer?)
+ * 2x 3dfx 500-0010-01 texelfx
+ * 1x 3dfx 500-0009-01 pixelfx
+ * 1x 14.318MHz crystal
+ * 1 x 3384q 10bit bus switch(i think)
+ * 1x ICS GenDAC ICS5342-3
+ * other misc IC's
+ *
+ * Gauntlet Legends versus Gauntlet Dark Legacy
+ *
+ * CPU board: Vegas 5770-15563-06
+ * 4x NEC D4516161A65-A10-9NF 8MB RAM  (other difference here...this PCB only has spots for these chips, the Durango has alternate positions for RAM, I assume for larger chips)
+ * 1x 33.3333MHz crystal (in addition to the 100MHz crystal, on Durango this spot is present but unpopulated)
+ * 1x Atmel ATF1500A  PLD A-22560 (replaces A-22912 on Durango)
+ * 1x 93lc46b (A-22545 config EEPROM, dump is mostly FF and 00)
+ * Boot ROM "Gauntlet Update Boot v1.5 A-5343-30022-7"
+ *
+ * SIO board: Vegas777 5770-15534-05 (same as Legacy)
+ * Security PIC "Gauntlet 27" 322xxxxxx"
+ * Sound ROM "Gauntlet 3D U44 Sound 1.0"
+ * 2x TMS418160ADZ RAM instead of 2x KM416C1200CJ-6 on Legacy
+ * 20MHz crystal attached to LAN chip
+ * 1x Valor  SF1012 ethernet physical interface(also on other board)
+ *
+ * Connectors:
+ *   P1 5 pin marked "Snd Line In"
+ *   P5 5 pin marked "Snd Line Out"
+ *   unmarked 4 pin PC style power connector(for hard drive)
+ *   standard JAMMA connection
+ *   P7 14 pin marked "PLYR4"
+ *   P14 14 pin marked "PLYR3"
+ *   P23 10 pin marked "Coin DR"
+ *   P10 unmarked 10 pin connector (no idea)
+ *   P21 99 pin unmarked -right on top of PCI edge connection to CPU board
+ *   P15 20 pin marked "Aux Latched Out"
+ *   P8 14 pin unmarked
+ *   P2 11 pin marked "Gun 2 I/O"
+ *   P4 11 pin marked "Gun 1 I/O"
+ *   P 18 standard ethernet connector
+ */
 
 #include "driver.h"
 #include "cpu/adsp2100/adsp2100.h"
@@ -282,12 +246,6 @@
 #include <time.h>
 
 
-/*************************************
- *
- *  Debugging constants
- *
- *************************************/
-
 #define LOG_NILE			(0)
 #define LOG_NILE_IRQS		(0)
 #define LOG_PCI				(0)
@@ -299,24 +257,12 @@
 
 
 
-/*************************************
- *
- *  Core constants
- *
- *************************************/
-
 #define SYSTEM_CLOCK		100000000
 #define TIMER_CLOCK			TIME_IN_HZ(SYSTEM_CLOCK)
 
 #define MAX_DYNAMIC_ADDRESSES	32
 
 
-
-/*************************************
- *
- *  NILE constants
- *
- *************************************/
 
 #define DMA_SECS_PER_BYTE	(TIME_IN_HZ(100000000))
 
@@ -441,12 +387,6 @@
 
 
 
-/*************************************
- *
- *  Local variables
- *
- *************************************/
-
 static UINT32 *rambase, *rombase;
 static size_t ramsize;
 
@@ -502,12 +442,6 @@ static struct dynamic_address
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void vblank_assert(int state);
 static void timer_callback(int param);
 static void nile_uart_tx_done(int param);
@@ -515,12 +449,6 @@ static void ide_interrupt(int state);
 static void remap_dynamic_addresses(void);
 
 
-
-/*************************************
- *
- *  Video start and update
- *
- *************************************/
 
 static VIDEO_START( vegas_voodoo2 )
 {
@@ -561,12 +489,6 @@ static VIDEO_UPDATE( vegas )
 }
 
 
-
-/*************************************
- *
- *  Machine init
- *
- *************************************/
 
 static MACHINE_RESET( vegas )
 {
@@ -637,12 +559,6 @@ static MACHINE_RESET( vegas )
 }
 
 
-
-/*************************************
- *
- *  Timekeeper access
- *
- *************************************/
 
 static WRITE32_HANDLER( cmos_unlock_w )
 {
@@ -725,12 +641,6 @@ static NVRAM_HANDLER( timekeeper_save )
 
 
 
-/*************************************
- *
- *  PCI bridge accesses
- *
- *************************************/
-
 static READ32_HANDLER( pci_bridge_r )
 {
 	UINT32 result = pci_bridge_regs[offset];
@@ -760,12 +670,6 @@ static WRITE32_HANDLER( pci_bridge_w )
 }
 
 
-
-/*************************************
- *
- *  PCI IDE accesses
- *
- *************************************/
 
 static READ32_HANDLER( pci_ide_r )
 {
@@ -821,12 +725,6 @@ static WRITE32_HANDLER( pci_ide_w )
 }
 
 
-
-/*************************************
- *
- *  PCI 3dfx accesses
- *
- *************************************/
 
 static READ32_HANDLER( pci_3dfx_r )
 {
@@ -910,12 +808,6 @@ static WRITE32_HANDLER( pci_3dfx_w )
 }
 
 
-
-/*************************************
- *
- *  nile timers & interrupts
- *
- *************************************/
 
 static void update_nile_irqs(void)
 {
@@ -1012,12 +904,6 @@ static void timer_callback(int which)
 }
 
 
-
-/*************************************
- *
- *  Nile system controller
- *
- *************************************/
 
 static READ32_HANDLER( nile_r )
 {
@@ -1328,12 +1214,6 @@ static WRITE32_HANDLER( nile_w )
 
 
 
-/*************************************
- *
- *  IDE interrupts
- *
- *************************************/
-
 static void ide_interrupt(int state)
 {
 	ide_irq_state = state;
@@ -1350,12 +1230,6 @@ static struct ide_interface ide_intf =
 };
 
 
-
-/*************************************
- *
- *  SIO interrupts
- *
- *************************************/
 
 static void update_sio_irqs(void)
 {
@@ -1470,12 +1344,6 @@ static READ32_HANDLER( sio_led_r )
 
 
 
-/*************************************
- *
- *  SIO FPGA accesses
- *
- *************************************/
-
 static WRITE32_HANDLER( sio_w )
 {
 	if (!(mem_mask & 0x000000ff)) offset += 0;
@@ -1517,12 +1385,6 @@ static READ32_HANDLER( sio_r )
 }
 
 
-
-/*************************************
- *
- *  Analog input handling
- *
- *************************************/
 
 static READ32_HANDLER( analog_port_r )
 {
@@ -1573,12 +1435,6 @@ static WRITE32_HANDLER( analog_port_w )
 }
 
 
-
-/*************************************
- *
- *  Misc accesses
- *
- *************************************/
 
 static WRITE32_HANDLER( vegas_watchdog_w )
 {
@@ -1769,12 +1625,6 @@ static UINT32 gearshift_r(void *param)
 
 
 
-/*************************************
- *
- *  Dynamic addressing
- *
- *************************************/
-
 #define add_dynamic_address(s,e,r,w)	_add_dynamic_address(s,e,r,w,#r,#w)
 
 INLINE void _add_dynamic_address(offs_t start, offs_t end, read32_handler read, write32_handler write, const char *rdname, const char *wrname)
@@ -1789,7 +1639,9 @@ INLINE void _add_dynamic_address(offs_t start, offs_t end, read32_handler read, 
 }
 
 
-/* Convert a PCI I/O BAR to its CPU address through the Nile window. */
+/**
+ * Convert a PCI I/O BAR to its CPU address through the Nile window.
+ */
 static offs_t pci_io_address(offs_t address)
 {
 	int window;
@@ -1974,13 +1826,9 @@ static void remap_dynamic_addresses(void)
 
 
 
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
-
-/* the CPU writes fast RAM directly: this only sees the other writers (DMA) */
+/**
+ * The CPU writes fast RAM directly: this only sees the other writers (DMA)
+ */
 static WRITE32_HANDLER( vegas_ram_w )
 {
 	COMBINE_DATA(&rambase[offset]);
@@ -2003,12 +1851,6 @@ static ADDRESS_MAP_START( vegas_map_32mb, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( vegas_common )
 	PORT_START_TAG("DIPS")
@@ -2116,12 +1958,6 @@ INPUT_PORTS_START( vegas_common )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( gauntleg )
 	PORT_INCLUDE(vegas_common)
@@ -2643,12 +2479,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
-
 static struct mips3_config nbagold_config =
 {
 	32768,
@@ -2762,12 +2592,6 @@ MACHINE_DRIVER_START( sf2049se )
 	MDRV_VISIBLE_AREA(0, 511, 0, 255)
 MACHINE_DRIVER_END
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( gauntleg )
 	ROM_REGION32_LE( 0x80000, REGION_USER1, 0 )	/* EPROM 1.5 11/17/1998 */
@@ -2942,12 +2766,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver init
- *
- *************************************/
-
 static void init_common(int ioasic, int serialnum)
 {
 	static struct smc91c9x_interface ethernet_intf =
@@ -3090,15 +2908,7 @@ static DRIVER_INIT( cartfury )
 
 
 
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
-
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 /* Vegas + Vegas SIO + Voodoo 2 */
 GAME( 1998, gauntleg, 0,        vegas,    gauntleg, gauntleg, ROT0, "Atari Games",  "Gauntlet Legends (version 1.6)", 0 )
@@ -3126,9 +2936,9 @@ GAME( 1998, sf2049te, sf2049,   denver,   sf2049te, sf2049te, ROT0, "Atari Games
 GAME( 2000, cartfury, 0,        vegasv3,  cartfury, cartfury, ROT0, "Midway Games", "CART Fury Championship Racing (ver 1.00)", 0 )
 
 /*
-    In MAME 0.287, but with a different set: other dumps, other CHDs, or
-    the MAME ROMs combined differently. Same game and version as in MAME.
-*/
+ * In MAME 0.287, but with a different set: other dumps, other CHDs, or
+ * the MAME ROMs combined differently. Same game and version as in MAME.
+ */
 
 GAME( 1998, gauntl12, gauntleg, vegas,    gauntleg, gauntleg, ROT0, "Atari Games",  "Gauntlet Legends (version 1.2)", GAME_NO_SOUND )
 GAME( 1999, gauntd24, gauntdl,  vegas,    gauntdl,  gauntdl,  ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.4)", 0 )

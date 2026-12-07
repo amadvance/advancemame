@@ -1,16 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Coates
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-  CHANGES:
-  MAB 05 MAR 99 - changed overlay support to use artwork functions
-  AAT 12 MAY 02 - rewrote Ripcord and added pixel-wise collision
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ *
+ * CHANGES:
+ * MAB 05 MAR 99 - changed overlay support to use artwork functions
+ * AAT 12 MAY 02 - rewrote Ripcord and added pixel-wise collision
+ */
 
 #include "driver.h"
 #include "artwork.h"
@@ -21,9 +17,6 @@ static int clown_x=0,clown_y=0;
 int clown_z=0;
 
 static tilemap *bg_tilemap;
-
-/***************************************************************************
-***************************************************************************/
 
 WRITE8_HANDLER( circus_videoram_w )
 {
@@ -114,8 +107,8 @@ static void draw_robot_box (mame_bitmap *bitmap, int x, int y)
 
 static void circus_draw_fg( mame_bitmap *bitmap )
 {
-	/* The sync generator hardware is used to   */
-	/* draw the border and diving boards        */
+	/* The sync generator hardware is used to */
+	/* draw the border and diving boards */
 
 	draw_line (bitmap,0,18,255,18,0);
 	draw_line (bitmap,0,249,255,249,1);
@@ -196,8 +189,8 @@ static void robotbwl_draw_scoreboard( mame_bitmap *bitmap )
 {
 	int offs;
 
-	/* The sync generator hardware is used to   */
-	/* draw the bowling alley & scorecards      */
+	/* The sync generator hardware is used to */
+	/* draw the bowling alley & scorecards */
 
 	for(offs=15;offs<=63;offs+=24)
 	{
@@ -293,7 +286,7 @@ static void ripcord_draw_skydiver( mame_bitmap *bitmap )
 	dst_pixend = (sx + dst_width) & 0xff;
 	dst_lineend = dst_lineptr + dst_pitch * dst_height;
 
-	// draw sky diver and check collision on a pixel basis
+	/* draw sky diver and check collision on a pixel basis */
 	collision = 0;
 	do
 	{
@@ -318,10 +311,10 @@ static void ripcord_draw_skydiver( mame_bitmap *bitmap )
 
 	} while((dst_lineptr += dst_pitch) != dst_lineend);
 
-	// report collision only when the character is not blank and within display area
+	/* report collision only when the character is not blank and within display area */
 	if (collision && code!=0xf && clown_x>0 && clown_x<240 && clown_y>-12 && clown_y<240)
 	{
-		cpunum_set_input_line(0, 0, ASSERT_LINE); // interrupt accuracy is critical in Ripcord
+		cpunum_set_input_line(0, 0, ASSERT_LINE); /* interrupt accuracy is critical in Ripcord */
 		cpunum_set_input_line(0, 0, CLEAR_LINE);
 	}
 }

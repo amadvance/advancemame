@@ -1,11 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Wilhelmsen
-/* Roland RPP-324 RDAC block decoder. */
+/*
+ * Roland RPP-324 RDAC block decoder.
+ */
 
 /*
-    Differences from MAME:
-
-    Decoder state is passed explicitly to C functions.
+ * Differences from MAME:
+ *
+ * Decoder state is passed explicitly to C functions.
  */
 
 #ifndef ROLAND_RPP324_CODEC_H

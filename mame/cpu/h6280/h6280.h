@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*****************************************************************************
-
-    h6280.h Portable Hu6280 emulator interface
-
-    Copyright (c) 1999 Bryan McPhail, mish@tendril.co.uk
-
-    This source code is based (with permission!) on the 6502 emulator by
-    Juergen Buchmueller.  It is released as part of the Mame emulator project.
-    Let me know if you intend to use this code in any other project.
-
-******************************************************************************/
+/*
+ * h6280.h Portable Hu6280 emulator interface
+ *
+ * Copyright (c) 1999 Bryan McPhail, mish@tendril.co.uk
+ *
+ * This source code is based (with permission!) on the 6502 emulator by
+ * Juergen Buchmueller.  It is released as part of the Mame emulator project.
+ * Let me know if you intend to use this code in any other project.
+ */
 
 #ifndef _H6280_H
 #define _H6280_H

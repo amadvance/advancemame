@@ -1,131 +1,119 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Angel Kids / Space Position hardware driver
-
- driver by David Haywood
- with some help from Steph (DSWs, Inputs, other
- bits here and there)
-
-2 Board System, Uses Boards X090-PC-A & X090-PC-B
-
-Both games appear to be joint Sega / Nasco efforts
-(although all I see in Angel Kids is 'Exa Planning'
- but I think that has something to do with Nasco   )
-
-Space Position is encrypted, the main processor is
-D317-0005 (NEC Z80 Custom), see machine/segacrpt.c
-for details on this encryption scheme
-
-*/
+/*
+ * Angel Kids / Space Position hardware driver
+ *
+ *  driver by David Haywood
+ *  with some help from Steph (DSWs, Inputs, other
+ *  bits here and there)
+ *
+ * 2 Board System, Uses Boards X090-PC-A & X090-PC-B
+ *
+ * Both games appear to be joint Sega / Nasco efforts
+ * (although all I see in Angel Kids is 'Exa Planning'
+ *  but I think that has something to do with Nasco   )
+ *
+ * Space Position is encrypted, the main processor is
+ * D317-0005 (NEC Z80 Custom), see machine/segacrpt.c
+ * for details on this encryption scheme
+ */
 
 /* started 23/01/2002 */
 
-/* notes / todo:
+/*
+ * notes / todo:
+ *
+ * Decrypt Space Position Somehow (not something I
+ * can do)
+ * Unknown Reads / Writes
+ * Whats the Prom for? nothing important?
+ * Clock Speeds etc.
+ * Is the level order correct?
+ * the progress sprite on the side of the screen re-appears at the bottom when you get
+ * to the top, but the wrap-around is needed for other things, actual game bug?
+ */
 
-Decrypt Space Position Somehow (not something I
-can do)
-Unknown Reads / Writes
-Whats the Prom for? nothing important?
-Clock Speeds etc.
-Is the level order correct?
-the progress sprite on the side of the screen re-appears at the bottom when you get
-to the top, but the wrap-around is needed for other things, actual game bug?
-
-*/
-
-/* readme's
-
-------------------------------------------------------------------------
-
-Angel Kids
-833-6599-01
-Sega 1988
-
-Nasco X090-PC-A  (Sega 837-6600)
-
- SW1   SW2
-
-
- 8255
-
- 8255
-
-       11429 6116 Z80   YM2203 YM2203
-
-
- 11424 11425 11426 11427  -  -  -  -  5M5165 11428  Z80
-                                                         4MHz
-
-                                                         6MHz
-
-
-Nasco X090-PC-B
-
-                                  2016-55
-11437  11445    2016-55  2016-55             U5
-11436  11444
-11435  11443
-11434  11442
-11433  11441                  2016-55    2016-55
-11432  11440
-11431  11439    11446         2016-55
-
-                                             11148
-                                             11147
-   2016-55 2016-55 2016-55
-
-                                               18.432MHz
-
-11430  11438
-
-------------------------------------------------------------------------
-
-Space Position (JPN Ver.)
-(c)1986 Sega / Nasco
-X090-PC-A 171-5383
-X090-PC-B 171-5384
-
-
-CPU :D317-0005 (NEC Z80 Custom)
-Sound   :NEC D780C-1
-    :YM2203C x 2
-OSC :4.000MHz 6.000MHz
-    :18.432MHz
-
-
-EPR10120.C1 prg
-EPR10121.C2  |
-EPR10122.C3  |
-EPR10123.C4  |
-EPR10124.C5  |
-EPR10125.C10    /
-
-EPR10126.D4 snd
-
-EPR10127.06
-EPR10128.07
-EPR10129.08
-EPR10130.14
-EPR10131.15
-EPR10132.16
-
-EPR10133.17
-
-EPR10134.18
-EPR10135.19
-
-63S081N.U5
-
-
---- Team Japump!!! ---
-http://www.rainemu.com/japump/
-http://japump.i.am/
-Dumped by Chackn
-02/25/2000
-
-------------------------------------------------------------------------
-
-*/
+/*
+ * readme's
+ *
+ * Angel Kids
+ * 833-6599-01
+ * Sega 1988
+ *
+ * Nasco X090-PC-A  (Sega 837-6600)
+ *
+ *  SW1   SW2
+ *
+ *  8255
+ *
+ *  8255
+ *
+ *        11429 6116 Z80   YM2203 YM2203
+ *
+ *  11424 11425 11426 11427  -  -  -  -  5M5165 11428  Z80
+ *                                                          4MHz
+ *
+ *                                                          6MHz
+ *
+ * Nasco X090-PC-B
+ *
+ *                                   2016-55
+ * 11437  11445    2016-55  2016-55             U5
+ * 11436  11444
+ * 11435  11443
+ * 11434  11442
+ * 11433  11441                  2016-55    2016-55
+ * 11432  11440
+ * 11431  11439    11446         2016-55
+ *
+ *                                              11148
+ *                                              11147
+ *    2016-55 2016-55 2016-55
+ *
+ *                                                18.432MHz
+ *
+ * 11430  11438
+ *
+ * Space Position (JPN Ver.)
+ * (c)1986 Sega / Nasco
+ * X090-PC-A 171-5383
+ * X090-PC-B 171-5384
+ *
+ * CPU :D317-0005 (NEC Z80 Custom)
+ * Sound   :NEC D780C-1
+ *     :YM2203C x 2
+ * OSC :4.000MHz 6.000MHz
+ *     :18.432MHz
+ *
+ * EPR10120.C1 prg
+ * EPR10121.C2  |
+ * EPR10122.C3  |
+ * EPR10123.C4  |
+ * EPR10124.C5  |
+ * EPR10125.C10    /
+ *
+ * EPR10126.D4 snd
+ *
+ * EPR10127.06
+ * EPR10128.07
+ * EPR10129.08
+ * EPR10130.14
+ * EPR10131.15
+ * EPR10132.16
+ *
+ * EPR10133.17
+ *
+ * EPR10134.18
+ * EPR10135.19
+ *
+ * 63S081N.U5
+ *
+ * --- Team Japump!!! ---
+ * http://www.rainemu.com/japump/
+ * http://japump.i.am/
+ * Dumped by Chackn
+ * 02/25/2000
+ */
 
 
 #include "driver.h"
@@ -156,10 +144,6 @@ WRITE8_HANDLER( angelkds_layer_ctrl_write );
 VIDEO_START( angelkds );
 VIDEO_UPDATE( angelkds );
 
-/*** CPU Banking
-
-*/
-
 static WRITE8_HANDLER ( angelkds_cpu_bank_write )
 {
 	int bankaddress;
@@ -170,11 +154,11 @@ static WRITE8_HANDLER ( angelkds_cpu_bank_write )
 }
 
 
-/*** Fake Inputs
-
-these make the game a bit easier for testing purposes
-
-*/
+/*
+ * Fake Inputs
+ *
+ * these make the game a bit easier for testing purposes
+ */
 
 #define FAKEINPUTS 0
 
@@ -196,23 +180,21 @@ static READ8_HANDLER( angelkds_input_r )
 
 #endif
 
-/*** Memory Structures
-
-Angel Kids:
-I would have expected f003 to be the scroll register for the bottom
-part of the screen, in the attract mode this works fine, but in the
-game it doesn't, so maybe it wasn't really hooked up and instead
-only one of the register (f001) is used for both part?
-
-* update, it is correct, the screen is meant to split in two when
- the kid goes what would be offscreen, just looked kinda odd
-
-Interesting note, each Bank in the 0x8000 - 0xbfff appears to
-contain a level.
-
-
-
-*/
+/*
+ * Memory Structures
+ *
+ * Angel Kids:
+ * I would have expected f003 to be the scroll register for the bottom
+ * part of the screen, in the attract mode this works fine, but in the
+ * game it doesn't, so maybe it wasn't really hooked up and instead
+ * only one of the register (f001) is used for both part?
+ *
+ * * update, it is correct, the screen is meant to split in two when
+ *  the kid goes what would be offscreen, just looked kinda odd
+ *
+ * Interesting note, each Bank in the 0x8000 - 0xbfff appears to
+ * contain a level.
+ */
 
 static ADDRESS_MAP_START( readmem_main, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
@@ -249,11 +231,11 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writeport_main, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_WRITE(MWA8_NOP) // 00 on start-up, not again
+	AM_RANGE(0x00, 0x00) AM_WRITE(MWA8_NOP) /* 00 on start-up, not again */
 	AM_RANGE(0x42, 0x42) AM_WRITE(angelkds_cpu_bank_write)
-	AM_RANGE(0x43, 0x43) AM_WRITE(MWA8_NOP) // 9a on start-up, not again
-	AM_RANGE(0x83, 0x83) AM_WRITE(MWA8_NOP) // 9b on start-up, not again
-	AM_RANGE(0xc0, 0xc3) AM_WRITE(angelkds_main_sound_w) // 02 various points
+	AM_RANGE(0x43, 0x43) AM_WRITE(MWA8_NOP) /* 9a on start-up, not again */
+	AM_RANGE(0x83, 0x83) AM_WRITE(MWA8_NOP) /* 9b on start-up, not again */
+	AM_RANGE(0xc0, 0xc3) AM_WRITE(angelkds_main_sound_w) /* 02 various points */
 ADDRESS_MAP_END
 
 /* sub cpu */
@@ -284,21 +266,22 @@ static ADDRESS_MAP_START( writeport_sub, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x01, 0x01) AM_WRITE(YM2203_write_port_0_w)
 	AM_RANGE(0x40, 0x40) AM_WRITE(YM2203_control_port_1_w)
 	AM_RANGE(0x41, 0x41) AM_WRITE(YM2203_write_port_1_w)
-	AM_RANGE(0x80, 0x83) AM_WRITE(angelkds_sub_sound_w) // spcpostn
+	AM_RANGE(0x80, 0x83) AM_WRITE(angelkds_sub_sound_w) /* spcpostn */
 ADDRESS_MAP_END
 
 
 /* Input Ports */
 
-/* Here is the way to access to the different parts of the "test mode" :
-
-     - sound  : set "Coin A" Dip Switch to "Free Play" and "Coin B" Dip Switch to "Free Play"
-     - paddle : set "Coin A" Dip Switch to "3C_1C" and "Coin B" Dip Switch to "Free Play"
-
-If use different settings, you'll only see a black screen.
-
-I haven't found how to exit the tests. The only way seems to reset the game.
-*/
+/*
+ * Here is the way to access to the different parts of the "test mode" :
+ *
+ *      - sound  : set "Coin A" Dip Switch to "Free Play" and "Coin B" Dip Switch to "Free Play"
+ *      - paddle : set "Coin A" Dip Switch to "3C_1C" and "Coin B" Dip Switch to "Free Play"
+ *
+ * If use different settings, you'll only see a black screen.
+ *
+ * I haven't found how to exit the tests. The only way seems to reset the game.
+ */
 
 #define ANGELDSK_PLAYERS_INPUT( player ) \
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICKRIGHT_UP ) PORT_PLAYER(player) PORT_8WAY \
@@ -327,31 +310,39 @@ INPUT_PORTS_START( angelkds )
 	PORT_DIPSETTING(	0x70, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(	0x80, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(	0x90, DEF_STR( 2C_1C ) )
-//  PORT_DIPSETTING(    0x60, DEF_STR( 2C_1C ) )
-//  PORT_DIPSETTING(    0x50, DEF_STR( 2C_1C ) )
-//  PORT_DIPSETTING(    0x40, DEF_STR( 2C_1C ) )
+/*
+ * PORT_DIPSETTING(    0x60, DEF_STR( 2C_1C ) )
+ * PORT_DIPSETTING(    0x50, DEF_STR( 2C_1C ) )
+ * PORT_DIPSETTING(    0x40, DEF_STR( 2C_1C ) )
+ */
 	PORT_DIPSETTING(	0xf0, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x20, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x10, DEF_STR( 1C_1C ) )
+/*
+ * PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x20, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x10, DEF_STR( 1C_1C ) )
+ */
 	PORT_DIPSETTING(	0xe0, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(	0xd0, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(	0xc0, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(	0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(	0xa0, DEF_STR( 1C_6C ) )
-	PORT_DIPSETTING(	0x00, DEF_STR( Free_Play ) )	// needed to enter "test mode" (see above)
+	PORT_DIPSETTING(	0x00, DEF_STR( Free_Play ) )	/* needed to enter "test mode" (see above) */
 
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_B ) )
 	PORT_DIPSETTING(	0x07, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(	0x08, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(	0x09, DEF_STR( 2C_1C ) )
-//  PORT_DIPSETTING(    0x06, DEF_STR( 2C_1C ) )
-//  PORT_DIPSETTING(    0x05, DEF_STR( 2C_1C ) )
-//  PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
+/*
+ * PORT_DIPSETTING(    0x06, DEF_STR( 2C_1C ) )
+ * PORT_DIPSETTING(    0x05, DEF_STR( 2C_1C ) )
+ * PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
+ */
 	PORT_DIPSETTING(	0x0f, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x01, DEF_STR( 1C_1C ) )
+/*
+ * PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( 1C_1C ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( 1C_1C ) )
+ */
 	PORT_DIPSETTING(	0x0e, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(	0x0d, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(	0x0c, DEF_STR( 1C_4C ) )
@@ -376,7 +367,7 @@ INPUT_PORTS_START( angelkds )
 	PORT_DIPSETTING(	0x20, "4" )
 	PORT_DIPSETTING(	0x10, "5" )
 	PORT_DIPSETTING(    0x00, "99 (Cheat)")
-	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Unknown ) )	// Stored at 0xc023
+	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Unknown ) )	/* Stored at 0xc023 */
 	PORT_DIPSETTING(	0xc0, "4" )
 	PORT_DIPSETTING(	0x40, "5" )
 	PORT_DIPSETTING(	0x80, "6" )
@@ -387,8 +378,8 @@ INPUT_PORTS_START( angelkds )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )	// duplicated IPT_JOYSTICK_LEFTRIGHT
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_8WAY	// duplicated IPT_JOYSTICK_LEFTRIGHT
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* duplicated IPT_JOYSTICK_LEFTRIGHT */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_8WAY	/* duplicated IPT_JOYSTICK_LEFTRIGHT */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -515,8 +506,8 @@ INPUT_PORTS_START( spcpostn )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(1) PORT_8WAY
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED ) PORT_PLAYER(1) // probably unused
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED ) PORT_PLAYER(1) // probably unused
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED ) PORT_PLAYER(1) /* probably unused */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED ) PORT_PLAYER(1) /* probably unused */
 
 	PORT_START_TAG("I82")		/* inport $82 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )    PORT_PLAYER(2) PORT_8WAY
@@ -525,18 +516,18 @@ INPUT_PORTS_START( spcpostn )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_PLAYER(2) PORT_8WAY
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED ) PORT_PLAYER(2) // probably unused
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED ) PORT_PLAYER(2) // probably unused
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED ) PORT_PLAYER(2) /* probably unused */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED ) PORT_PLAYER(2) /* probably unused */
 
 INPUT_PORTS_END
 
-/*** Sound Hardware
-
-todo: verify / correct things
-seems a bit strange are all the addresses really
-sound related ?
-
-*/
+/*
+ * Sound Hardware
+ *
+ * todo: verify / correct things
+ * seems a bit strange are all the addresses really
+ * sound related ?
+ */
 
 static UINT8 angelkds_sound[4];
 static UINT8 angelkds_sound2[4];
@@ -576,11 +567,11 @@ static struct YM2203interface ym2203_interface =
 	irqhandler
 };
 
-/*** Graphics Decoding
-
-all the 8x8 tiles are in one format, the 16x16 sprites in another
-
-*/
+/*
+ * Graphics Decoding
+ *
+ * all the 8x8 tiles are in one format, the 16x16 sprites in another
+ */
 
 static const gfx_layout angelkds_charlayout =
 {
@@ -614,14 +605,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/*** Machine Driver
-
- 2 x z80 (one for game, one for sound)
- 2 x YM2203 (for sound)
-
- all fairly straightforward
-
-*/
+/*
+ * Machine Driver
+ *
+ * 2 x z80 (one for game, one for sound)
+ * 2 x YM2203 (for sound)
+ *
+ * all fairly straightforward
+ */
 
 static MACHINE_DRIVER_START( angelkds )
 	MDRV_CPU_ADD(Z80, 8000000) /* 8MHz? 6 seems too slow? */
@@ -664,18 +655,18 @@ static MACHINE_DRIVER_START( angelkds )
 	MDRV_SOUND_ROUTE(3, "mono", 0.45)
 MACHINE_DRIVER_END
 
-/*** Rom Loading
-
- REGION_CPU1 for the main code
- REGION_USER1 for the banked data
- REGION_CPU2 for the sound cpu code
- REGION_GFX1 for the 8x8 Txt Layer Tiles
- REGION_GFX2 for the 16x16 Sprites
- REGION_GFX3 for the 8x8 Bg Layer Tiles (top tilemap)
- REGION_GFX4 for the 8x8 Bg Layer Tiles (bottom tilemap)
- REGION_PROMS for the Prom (same between games)
-
-*/
+/*
+ * Rom Loading
+ *
+ * REGION_CPU1 for the main code
+ * REGION_USER1 for the banked data
+ * REGION_CPU2 for the sound cpu code
+ * REGION_GFX1 for the 8x8 Txt Layer Tiles
+ * REGION_GFX2 for the 16x16 Sprites
+ * REGION_GFX3 for the 8x8 Bg Layer Tiles (top tilemap)
+ * REGION_GFX4 for the 8x8 Bg Layer Tiles (bottom tilemap)
+ * REGION_PROMS for the Prom (same between games)
+ */
 
 ROM_START( angelkds )
 	/* Nasco X090-PC-A  (Sega 837-6600) */

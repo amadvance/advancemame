@@ -1,61 +1,58 @@
 // license:GPL-2.0+
 // copyright-holders:smf, David Haywood, Jonas Jago, Andrea Bogazzi
-/****************************************************************************
-
-Irem "M62" system
-
-Notes:
-- I believe that both kungfum bootlegs are derived from an Irem original which we
-  don't have (prototype/early revision?). They say "kanfu master" instead of
-  "kung-fu master" on the introduction screen, the only original doing that is
-  spartanx but the ROMs don't match after the copyright notice.
-
-Battle Bird (c) 1985 - Not Dumped
- This game is on IREM's M64 platform which is a two tiered boardset.
- Battle Bird is believed to have a limited release.
- Two pictures of the PCB set appeared on the internet as well as showing two screen shots.
- The picture of the board showed a genuine IREM License Seal PCB 1037 sticker and Serial # 353887
-     Top board: M64-S-A  Looks to contain Nec D780C, Yamaha YM2149 & YM2151 + 2 roms
-  Bottom board: M64-A-C  Mostly out of the picture, so no additional info.
-
-
-The following information is gathered from Kung Fu Master; the board was most
-likely modified for other games (or, not all the games in this driver are
-really M62).
-
-The M62 board can be set up for different configurations through the use of
-jumpers.
-
-A board:
-J1: \
-J2: / ROM or RAM at 0x4000
-J3: sound prg ROM size, 2764 or 27128
-J4: send output C of the secondy AY-3-8910 to SOUND IO instead of SOUND. Is
-    this to have it amplified more?
-J5: enable a tristate on accesses to the range a000-bfff (must not be done
-    when there is ROM at this address)
-J6:
-J7: main prg ROM type, 2764 or 27128
-
-B board:
-J1: selects whether bit 4 of obj color code selects or not high priority over tiles
-J2: selects whether bit 4 of obj color code goes to A7 of obj color PROMS
-J3: I'm not sure about this. It involves A8 of sprite ram.
-J4: pixels per scanline, 256 or 384. There's also a PROM @ 6F that controls
-    video timing and how long a scanline is.
-J5: output Horizontal Sync or Composite Sync
-J6: ??? where is this ???
-J7: \ main xtal, 18.432 MHz (for low resolution games?) or
-J8: / 24 MHz (for mid resolution games?)
-J9: obj ROM type, 2764 or 27128
-
-G board:
-JP1: \
-JP2: | Tiles with color code >= the value set here have priority over sprites
-JP3: |
-JP4: /
-
-**************************************************************************/
+/*
+ * Irem "M62" system
+ *
+ * Notes:
+ * - I believe that both kungfum bootlegs are derived from an Irem original which we
+ *   don't have (prototype/early revision?). They say "kanfu master" instead of
+ *   "kung-fu master" on the introduction screen, the only original doing that is
+ *   spartanx but the ROMs don't match after the copyright notice.
+ *
+ * Battle Bird (c) 1985 - Not Dumped
+ *  This game is on IREM's M64 platform which is a two tiered boardset.
+ *  Battle Bird is believed to have a limited release.
+ *  Two pictures of the PCB set appeared on the internet as well as showing two screen shots.
+ *  The picture of the board showed a genuine IREM License Seal PCB 1037 sticker and Serial # 353887
+ *      Top board: M64-S-A  Looks to contain Nec D780C, Yamaha YM2149 & YM2151 + 2 roms
+ *   Bottom board: M64-A-C  Mostly out of the picture, so no additional info.
+ *
+ * The following information is gathered from Kung Fu Master; the board was most
+ * likely modified for other games (or, not all the games in this driver are
+ * really M62).
+ *
+ * The M62 board can be set up for different configurations through the use of
+ * jumpers.
+ *
+ * A board:
+ * J1: \
+ * J2: / ROM or RAM at 0x4000
+ * J3: sound prg ROM size, 2764 or 27128
+ * J4: send output C of the secondy AY-3-8910 to SOUND IO instead of SOUND. Is
+ *     this to have it amplified more?
+ * J5: enable a tristate on accesses to the range a000-bfff (must not be done
+ *     when there is ROM at this address)
+ * J6:
+ * J7: main prg ROM type, 2764 or 27128
+ *
+ * B board:
+ * J1: selects whether bit 4 of obj color code selects or not high priority over tiles
+ * J2: selects whether bit 4 of obj color code goes to A7 of obj color PROMS
+ * J3: I'm not sure about this. It involves A8 of sprite ram.
+ * J4: pixels per scanline, 256 or 384. There's also a PROM @ 6F that controls
+ *     video timing and how long a scanline is.
+ * J5: output Horizontal Sync or Composite Sync
+ * J6: ??? where is this ???
+ * J7: \ main xtal, 18.432 MHz (for low resolution games?) or
+ * J8: / 24 MHz (for mid resolution games?)
+ * J9: obj ROM type, 2764 or 27128
+ *
+ * G board:
+ * JP1: \
+ * JP2: | Tiles with color code >= the value set here have priority over sprites
+ * JP3: |
+ * JP4: /
+ */
 
 #include "driver.h"
 #include "sndhrdw/irem.h"
@@ -169,7 +166,9 @@ logerror("unknown bank select %02x\n",data);
 
 /* Lode Runner 3 has, it seems, a poor man's protection consisting of a PAL */
 /* (I think; it's included in the ROM set) which is read at certain times, */
-/* and the game crashes if it doesn't match the expected values. */
+/**
+ * And the game crashes if it doesn't match the expected values.
+ */
 READ8_HANDLER( ldrun3_prot_5_r )
 {
 	return 5;
@@ -1178,8 +1177,8 @@ INPUT_PORTS_START( horizon )
 	PORT_DIPSETTING(    0x03, "3" )
 	PORT_DIPSETTING(    0x01, "4" )
 	PORT_DIPSETTING(    0x02, "5" )
-	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Bonus_Life ) ) // as per the service mode
-	PORT_DIPSETTING(    0x00, "100 and 80k" ) // this one is blank but verified manually
+	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Bonus_Life ) ) /* as per the service mode */
+	PORT_DIPSETTING(    0x00, "100 and 80k" ) /* this one is blank but verified manually */
 	PORT_DIPSETTING(    0x0c, "40k and every 80k" )
 	PORT_DIPSETTING(    0x08, "60k and every 100k" )
 	PORT_DIPSETTING(    0x04, "80k and every 120k" )
@@ -1609,12 +1608,6 @@ static MACHINE_DRIVER_START( horizon )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( kungfum )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -2219,7 +2212,7 @@ ROM_START( yanchamr )
 	ROM_LOAD( "ky_a-4d-.bin", 0x04000, 0x04000, CRC(401af828) SHA1(eec1c082f42e441071fcf005803205b2275b0327) )
 	ROM_LOAD( "ky_t-8k-.bin", 0x10000, 0x08000, CRC(e967de88) SHA1(75c0890eb98feb882fe01de5e93e228690e00904) )	/* banked at 8000-9fff */
 	ROM_LOAD( "ky_t-8l-.bin", 0x18000, 0x08000, CRC(a929110b) SHA1(87334f946e14c79426bc7a14e8da984bb8ef9cfc) )
-	/*  ROM_CONTINUE(             0x28000, 0x08000 ) */
+	/* ROM_CONTINUE(             0x28000, 0x08000 ) */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* sound CPU */
 	ROM_LOAD( "ky_a-3a-.bin", 0x4000, 0x04000, CRC(cb365f3b) SHA1(fefad25459eb00d228ee29931c5714ae895b76c7) )
@@ -2268,7 +2261,7 @@ ROM_START( lithero )
 	ROM_LOAD( "4.bin",        0x00000, 0x08000, CRC(80903766) SHA1(f16d603798f8a9ad62df8d89334758326257201a) )
 	ROM_LOAD( "11.bin",       0x10000, 0x08000, CRC(7a1ef8cb) SHA1(5c94a06a5f64365068daee3d7da7f2a8e52479da) ) /* banked at 8000-9fff */
 	ROM_LOAD( "12.bin",       0x18000, 0x08000, CRC(a929110b) SHA1(87334f946e14c79426bc7a14e8da984bb8ef9cfc) )
-	/*  ROM_CONTINUE(             0x28000, 0x08000 ) */
+	/* ROM_CONTINUE(             0x28000, 0x08000 ) */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* sound CPU */
 	ROM_LOAD( "ky_a-3a-.bin", 0x4000, 0x04000, CRC(cb365f3b) SHA1(fefad25459eb00d228ee29931c5714ae895b76c7) )

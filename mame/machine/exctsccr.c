@@ -1,24 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Jarek Parchanski, Nicola Salmoria, hap
-/*************************************************************************************
-
-Emulation of the Alpha 8302 microcontroller.
-
-All tables built manually from the analisis of the bootleg set.
-
-The main purpose of the MCU is to control the program flow.
-This tables are actually subroutine addresses, wich get pushed
-onto the stack one after the other. Basically then the program
-runs and when it returns on one of these subroutines, it expects
-to land on the proper 'next' subroutine.
-
-Ernesto Corvi - 10/30/98
-
-- 09/12/2004 Pierpaolo Prazzoli
-  added Exciting Soccer II protection
-  (still at least one issue because you can't control the player)
-
-*************************************************************************************/
+/*
+ * Emulation of the Alpha 8302 microcontroller.
+ *
+ * All tables built manually from the analisis of the bootleg set.
+ *
+ * The main purpose of the MCU is to control the program flow.
+ * This tables are actually subroutine addresses, wich get pushed
+ * onto the stack one after the other. Basically then the program
+ * runs and when it returns on one of these subroutines, it expects
+ * to land on the proper 'next' subroutine.
+ *
+ * Ernesto Corvi - 10/30/98
+ *
+ * - 09/12/2004 Pierpaolo Prazzoli
+ *   added Exciting Soccer II protection
+ *   (still at least one issue because you can't control the player)
+ */
 
 #include "driver.h"
 
@@ -211,7 +209,7 @@ static unsigned char exctscc2_mcu_table2[MCU_KEY_TABLE_SIZE] = {
 
 /* input = ?????? - data = 0x6300 */
 static unsigned char exctscc2_mcu_table3[MCU_KEY_TABLE_SIZE*4] = {
-	0x41, 0x29,	0xb2, 0x12, 0x91, 0x26, 0xa6, 0x16, //0x12b2?
+	0x41, 0x29,	0xb2, 0x12, 0x91, 0x26, 0xa6, 0x16, /* 0x12b2? */
 	0x5f, 0x20,	0xc4, 0x21, 0xc1, 0x24, 0x3e, 0x2f,
 
 	0x03, 0x31,	0x37, 0x31, 0x9e, 0x31, 0xe8, 0x31,
@@ -221,7 +219,7 @@ static unsigned char exctscc2_mcu_table3[MCU_KEY_TABLE_SIZE*4] = {
 	0x4d, 0x25,	0x32, 0x26, 0xd8, 0x37, 0x0e, 0x37,
 
 	0x48, 0x3d,	0x00, 0x00, 0xd5, 0x48, 0x54, 0x0c,
-	0xa0, 0x0c,	0xc4, 0xb2, 0xc4, 0xb2, 0xc4, 0xb2 //0x0ca0? //last 3 couples?
+	0xa0, 0x0c,	0xc4, 0xb2, 0xc4, 0xb2, 0xc4, 0xb2 /* 0x0ca0? //last 3 couples? */
 };
 
 /* input = 0x6007 - data = 0x629b */
@@ -294,7 +292,6 @@ WRITE8_HANDLER( exctscc2_mcu_control_w )
 			exctsccr_mcu_ram[0x02fc] = 0x25;
 			exctsccr_mcu_ram[0x02fe] = 0x09;
 		}
-/*******/
 
 		if ( exctsccr_mcu_ram[0x000f] == 0x02 ) {
 			exctsccr_mcu_ram[0x000f] = 0x08;

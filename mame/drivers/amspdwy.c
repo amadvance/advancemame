@@ -1,19 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -= American Speedway =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-CPU  :  Z80A x 2
-Sound:  YM2151
-
-
-(c)1987 Enerdyne Technologies, Inc. / PGD
-
-***************************************************************************/
+/*
+ *                             -= American Speedway =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * CPU  :  Z80A x 2
+ * Sound:  YM2151
+ *
+ * (c)1987 Enerdyne Technologies, Inc. / PGD
+ */
 
 #include "driver.h"
 #include "sound/2151intf.h"
@@ -29,21 +25,13 @@ VIDEO_START( amspdwy );
 VIDEO_UPDATE( amspdwy );
 
 
-/***************************************************************************
-
-
-                                    Main CPU
-
-
-***************************************************************************/
-
 /*
-    765-----    Buttons
-    ---4----    Sgn(Wheel Delta)
-    ----3210    Abs(Wheel Delta)
-
-    Or last value when wheel delta = 0
-*/
+ * 765-----    Buttons
+ * ---4----    Sgn(Wheel Delta)
+ * ----3210    Abs(Wheel Delta)
+ *
+ * Or last value when wheel delta = 0
+ */
 #define AMSPDWY_WHEEL_R( _n_ ) \
 READ8_HANDLER( amspdwy_wheel_##_n_##_r ) \
 { \
@@ -74,34 +62,34 @@ WRITE8_HANDLER( amspdwy_sound_w )
 }
 
 static ADDRESS_MAP_START( amspdwy_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM				)	// ROM
-//  AM_RANGE(0x8000, 0x801f) AM_READ(MRA8_RAM               )   // Palette
-	AM_RANGE(0x9000, 0x93ff) AM_READ(videoram_r			)	// Layer
-	AM_RANGE(0x9400, 0x97ff) AM_READ(videoram_r			)	// Mirror?
-	AM_RANGE(0x9800, 0x9bff) AM_READ(colorram_r			)	// Layer
-	AM_RANGE(0x9c00, 0x9fff) AM_READ(MRA8_RAM				)	// Unused?
-	AM_RANGE(0xa000, 0xa000) AM_READ(input_port_0_r		)	// DSW 1
-	AM_RANGE(0xa400, 0xa400) AM_READ(input_port_1_r		)	// DSW 2
-	AM_RANGE(0xa800, 0xa800) AM_READ(amspdwy_wheel_0_r		)	// Player 1
-	AM_RANGE(0xac00, 0xac00) AM_READ(amspdwy_wheel_1_r		)	// Player 2
-	AM_RANGE(0xb400, 0xb400) AM_READ(amspdwy_sound_r		)	// YM2151 Status + Buttons
-	AM_RANGE(0xc000, 0xc0ff) AM_READ(MRA8_RAM				)	// Sprites
-	AM_RANGE(0xe000, 0xe7ff) AM_READ(MRA8_RAM				)	// Work RAM
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM				)	/* ROM */
+/* AM_RANGE(0x8000, 0x801f) AM_READ(MRA8_RAM               )   // Palette */
+	AM_RANGE(0x9000, 0x93ff) AM_READ(videoram_r			)	/* Layer */
+	AM_RANGE(0x9400, 0x97ff) AM_READ(videoram_r			)	/* Mirror? */
+	AM_RANGE(0x9800, 0x9bff) AM_READ(colorram_r			)	/* Layer */
+	AM_RANGE(0x9c00, 0x9fff) AM_READ(MRA8_RAM				)	/* Unused? */
+	AM_RANGE(0xa000, 0xa000) AM_READ(input_port_0_r		)	/* DSW 1 */
+	AM_RANGE(0xa400, 0xa400) AM_READ(input_port_1_r		)	/* DSW 2 */
+	AM_RANGE(0xa800, 0xa800) AM_READ(amspdwy_wheel_0_r		)	/* Player 1 */
+	AM_RANGE(0xac00, 0xac00) AM_READ(amspdwy_wheel_1_r		)	/* Player 2 */
+	AM_RANGE(0xb400, 0xb400) AM_READ(amspdwy_sound_r		)	/* YM2151 Status + Buttons */
+	AM_RANGE(0xc000, 0xc0ff) AM_READ(MRA8_RAM				)	/* Sprites */
+	AM_RANGE(0xe000, 0xe7ff) AM_READ(MRA8_RAM				)	/* Work RAM */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( amspdwy_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM							)	// ROM
-	AM_RANGE(0x8000, 0x801f) AM_WRITE(amspdwy_paletteram_w) AM_BASE(&paletteram	)	// Palette
-	AM_RANGE(0x9000, 0x93ff) AM_WRITE(amspdwy_videoram_w) AM_BASE(&videoram		)	// Layer
-	AM_RANGE(0x9400, 0x97ff) AM_WRITE(amspdwy_videoram_w				)	// Mirror?
-	AM_RANGE(0x9800, 0x9bff) AM_WRITE(amspdwy_colorram_w) AM_BASE(&colorram		)	// Layer
-	AM_RANGE(0x9c00, 0x9fff) AM_WRITE(MWA8_RAM							)	// Unused?
-//  AM_RANGE(0xa000, 0xa000) AM_WRITE(MWA8_NOP                          )   // ?
-	AM_RANGE(0xa400, 0xa400) AM_WRITE(amspdwy_flipscreen_w				)	// Toggle Flip Screen?
-	AM_RANGE(0xb000, 0xb000) AM_WRITE(MWA8_NOP							)	// ? Exiting IRQ
-	AM_RANGE(0xb400, 0xb400) AM_WRITE(amspdwy_sound_w					)	// To Sound CPU
-	AM_RANGE(0xc000, 0xc0ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size	)	// Sprites
-	AM_RANGE(0xe000, 0xe7ff) AM_WRITE(MWA8_RAM							)	// Work RAM
+	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM							)	/* ROM */
+	AM_RANGE(0x8000, 0x801f) AM_WRITE(amspdwy_paletteram_w) AM_BASE(&paletteram	)	/* Palette */
+	AM_RANGE(0x9000, 0x93ff) AM_WRITE(amspdwy_videoram_w) AM_BASE(&videoram		)	/* Layer */
+	AM_RANGE(0x9400, 0x97ff) AM_WRITE(amspdwy_videoram_w				)	/* Mirror? */
+	AM_RANGE(0x9800, 0x9bff) AM_WRITE(amspdwy_colorram_w) AM_BASE(&colorram		)	/* Layer */
+	AM_RANGE(0x9c00, 0x9fff) AM_WRITE(MWA8_RAM							)	/* Unused? */
+/* AM_RANGE(0xa000, 0xa000) AM_WRITE(MWA8_NOP                          )   // ? */
+	AM_RANGE(0xa400, 0xa400) AM_WRITE(amspdwy_flipscreen_w				)	/* Toggle Flip Screen? */
+	AM_RANGE(0xb000, 0xb000) AM_WRITE(MWA8_NOP							)	/* ? Exiting IRQ */
+	AM_RANGE(0xb400, 0xb400) AM_WRITE(amspdwy_sound_w					)	/* To Sound CPU */
+	AM_RANGE(0xc000, 0xc0ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size	)	/* Sprites */
+	AM_RANGE(0xe000, 0xe7ff) AM_WRITE(MWA8_RAM							)	/* Work RAM */
 ADDRESS_MAP_END
 
 
@@ -117,39 +105,23 @@ ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-
-
-                                Sound CPU
-
-
-***************************************************************************/
-
 static ADDRESS_MAP_START( amspdwy_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM					)	// ROM
-	AM_RANGE(0x9000, 0x9000) AM_READ(soundlatch_r				)	// From Main CPU
-	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM					)	// Work RAM
-	AM_RANGE(0xffff, 0xffff) AM_READ(MRA8_NOP					)	// ??? IY = FFFF at the start ?
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM					)	/* ROM */
+	AM_RANGE(0x9000, 0x9000) AM_READ(soundlatch_r				)	/* From Main CPU */
+	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM					)	/* Work RAM */
+	AM_RANGE(0xffff, 0xffff) AM_READ(MRA8_NOP					)	/* ??? IY = FFFF at the start ? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( amspdwy_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM					)	// ROM
-//  AM_RANGE(0x8000, 0x8000) AM_WRITE(MWA8_NOP                  )   // ? Written with 0 at the start
-	AM_RANGE(0xa000, 0xa000) AM_WRITE(YM2151_register_port_0_w	)	// YM2151
-	AM_RANGE(0xa001, 0xa001) AM_WRITE(YM2151_data_port_0_w		)	//
-	AM_RANGE(0xc000, 0xdfff) AM_WRITE(MWA8_RAM					)	// Work RAM
+	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM					)	/* ROM */
+/* AM_RANGE(0x8000, 0x8000) AM_WRITE(MWA8_NOP                  )   // ? Written with 0 at the start */
+	AM_RANGE(0xa000, 0xa000) AM_WRITE(YM2151_register_port_0_w	)	/* YM2151 */
+	AM_RANGE(0xa001, 0xa001) AM_WRITE(YM2151_data_port_0_w		)
+	AM_RANGE(0xc000, 0xdfff) AM_WRITE(MWA8_RAM					)	/* Work RAM */
 ADDRESS_MAP_END
 
 
 
-
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
 
 INPUT_PORTS_START( amspdwy )
 
@@ -172,7 +144,7 @@ INPUT_PORTS_START( amspdwy )
 	PORT_START_TAG("DSW2")
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 2C_1C ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( 1C_1C ) )
+/* PORT_DIPSETTING(    0x02, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 1C_2C ) )
 	PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Difficulty ) )
@@ -185,38 +157,30 @@ INPUT_PORTS_START( amspdwy )
 	PORT_DIPSETTING(    0x00, "60 sec" )
 	PORT_BIT(     0xe0, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2")	// Player 1 Wheel + Coins
-	PORT_BIT( 0x1f, IP_ACTIVE_HIGH, IPT_SPECIAL )	// wheel
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(2)	// 2-3f
+	PORT_START_TAG("IN2")	/* Player 1 Wheel + Coins */
+	PORT_BIT( 0x1f, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* wheel */
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(2)	/* 2-3f */
 
-	PORT_START_TAG("IN3")	// Player 2 Wheel + Coins
+	PORT_START_TAG("IN3")	/* Player 2 Wheel + Coins */
 	PORT_BIT( 0x1f, IP_ACTIVE_HIGH, IPT_SPECIAL )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_COIN2 ) PORT_IMPULSE(2)
 
-	PORT_START_TAG("IN4")	// Player 1&2 Pedals + YM2151 Sound Status
+	PORT_START_TAG("IN4")	/* Player 1&2 Pedals + YM2151 Sound Status */
 	PORT_BIT( 0x0f, IP_ACTIVE_HIGH, IPT_SPECIAL )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
 	PORT_BIT( 0xc0, IP_ACTIVE_HIGH, IPT_SPECIAL )
 
-	PORT_START_TAG("IN5")	// Player 1 Analog Fake Port
+	PORT_START_TAG("IN5")	/* Player 1 Analog Fake Port */
 	PORT_BIT( 0xffff, 0x0000, IPT_DIAL ) PORT_SENSITIVITY(15) PORT_KEYDELTA(20) PORT_CODE_DEC(KEYCODE_LEFT) PORT_CODE_INC(KEYCODE_RIGHT) PORT_PLAYER(1)
 
-	PORT_START_TAG("IN6")	// Player 2 Analog Fake Port
+	PORT_START_TAG("IN6")	/* Player 2 Analog Fake Port */
 	PORT_BIT( 0xffff, 0x0000, IPT_DIAL ) PORT_SENSITIVITY(15) PORT_KEYDELTA(20) PORT_CODE_DEC(KEYCODE_D) PORT_CODE_INC(KEYCODE_G) PORT_PLAYER(2)
 
 INPUT_PORTS_END
 
 
 
-
-/***************************************************************************
-
-
-                                Graphics Layouts
-
-
-***************************************************************************/
 
 static const gfx_layout layout_8x8x2 =
 {
@@ -231,19 +195,11 @@ static const gfx_layout layout_8x8x2 =
 
 static const gfx_decode amspdwy_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_8x8x2,   0, 8 }, // [0] Layer & Sprites
+	{ REGION_GFX1, 0, &layout_8x8x2,   0, 8 }, /* [0] Layer & Sprites */
 	{ -1 }
 };
 
 
-
-/***************************************************************************
-
-
-                                Machine Drivers
-
-
-***************************************************************************/
 
 
 static void irq_handler(int irq)
@@ -293,61 +249,47 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
 
 
-                                ROMs Loading
-
-
-***************************************************************************/
-
-
-
-/***************************************************************************
-
-                            American Speedway
-
-USES TWO Z80 CPU'S W/YM2151 SOUND
-THE NUMBERS WITH THE NAMES ARE PROBABLY CHECKSUMS
-
-NAME    LOCATION    TYPE
-------------------------
-AUDI9363 U2         27256   CONN BD
-GAME5807 U33         "       "
-TRKS6092 U34         "       "
-HIHIE12A 4A         2732    REAR BD
-HILO9B3C 5A          "       "
-LOHI4644 2A          "       "
-LOLO1D51 1A          "       "
-
-                        American Speedway (Set 2)
-
-1987 Enerdyne Technologies, Inc. Has Rev 4 PGD written on the top board.
-
-Processors
-------------------
-Dual Z80As
-YM2151     (sound)
-
-RAM
-------------------
-12 2114
-5  82S16N
-
-Eproms
-==================
-
-Name        Loc   TYpe   Checksum
-----------  ----  -----  --------
-Game.u22    U33   27256  A222
-Tracks.u34  U34   27256  6092
-Audio.U02   U2    27256  9363
-LOLO1.1A    1A    2732   1D51
-LOHI.2A     2A    2732   4644
-HIHI.4A     3/4A  2732   E12A
-HILO.5A     5A    2732   9B3C
-
-***************************************************************************/
+/*
+ *                             American Speedway
+ *
+ * USES TWO Z80 CPU'S W/YM2151 SOUND
+ * THE NUMBERS WITH THE NAMES ARE PROBABLY CHECKSUMS
+ *
+ * NAME    LOCATION    TYPE
+ * AUDI9363 U2         27256   CONN BD
+ * GAME5807 U33         "       "
+ * TRKS6092 U34         "       "
+ * HIHIE12A 4A         2732    REAR BD
+ * HILO9B3C 5A          "       "
+ * LOHI4644 2A          "       "
+ * LOLO1D51 1A          "       "
+ *
+ *                         American Speedway (Set 2)
+ *
+ * 1987 Enerdyne Technologies, Inc. Has Rev 4 PGD written on the top board.
+ *
+ * Processors
+ * Dual Z80As
+ * YM2151     (sound)
+ *
+ * RAM
+ * 12 2114
+ * 5  82S16N
+ *
+ * Eproms
+ *
+ * Name        Loc   TYpe   Checksum
+ * ----------  ----  -----  --------
+ * Game.u22    U33   27256  A222
+ * Tracks.u34  U34   27256  6092
+ * Audio.U02   U2    27256  9363
+ * LOLO1.1A    1A    2732   1D51
+ * LOHI.2A     2A    2732   4644
+ * HIHI.4A     3/4A  2732   E12A
+ * HILO.5A     5A    2732   9B3C
+ */
 
 ROM_START( amspdwy )
 	ROM_REGION( 0x18000, REGION_CPU1, 0 )		/* Main Z80 Code */

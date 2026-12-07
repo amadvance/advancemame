@@ -1,65 +1,59 @@
 // license:BSD-3-Clause
 // copyright-holders:Roberto Fresca
 /*
-
-    Jack Potten's Poker (?)
-    Omega 1981 (?)
-
-    I'm not sure of the name because the board is not working, i guessed the name
-    by looking inside the roms.
-
-    Dumped by ShinobiZ (Thierry) and Coy (Gerald) on 26/12/1998.
-
-    CPU: SY6502
-    SND: SY6545 + AY-3-8912
-    OSC: 10.000
-
-    ROM:
-
-    Program roms are roms 23*.*, on the board, there is a number near each roms
-    looks to be the address of the rom :
-
-            23-91   1800
-            23-92   2000
-            23-93   2800
-            23-94   3000
-            23-9    3800
-
-    Graphics are in roms CG*.*, there is no type indication on these rams, i hope
-    i read them correctly.
-
-    There is also 3 sets of switches on the board :
-
-            SW1     1       300     SW2     1       OPT1
-                    2       600             2       OPT2
-                    3       1200            3       OPT3
-                    4       2400            4       OPT4
-                    5       4800            5       OPT5
-                    6       9600            6       DIS
-                    7       -               7       +VPOL
-                    8       -               8       +HPOL
-
-            SW3     no indications on the board
-
-    The color prom is included (82s129).
-
-    The sound rom is missing on the board :(
-
-    There is also two big chips (same size as the 6502) they are "SY6520/SY6820"
-
-    more infos -> coydumps@hotmail.com
-
-    ---
-
-    http://www.acedistribuslots.com/casino_electronics_inc.htm
-
-    ---
-
-    AGEMAME Driver by Curt Coder
-
-Any fixes for this driver should be forwarded to the AGEMAME forum at (http://www.mameworld.info)
-
-*/
+ *     Jack Potten's Poker (?)
+ *     Omega 1981 (?)
+ *
+ *     I'm not sure of the name because the board is not working, i guessed the name
+ *     by looking inside the roms.
+ *
+ *     Dumped by ShinobiZ (Thierry) and Coy (Gerald) on 26/12/1998.
+ *
+ *     CPU: SY6502
+ *     SND: SY6545 + AY-3-8912
+ *     OSC: 10.000
+ *
+ *     ROM:
+ *
+ *     Program roms are roms 23*.*, on the board, there is a number near each roms
+ *     looks to be the address of the rom :
+ *
+ *             23-91   1800
+ *             23-92   2000
+ *             23-93   2800
+ *             23-94   3000
+ *             23-9    3800
+ *
+ *     Graphics are in roms CG*.*, there is no type indication on these rams, i hope
+ *     i read them correctly.
+ *
+ *     There is also 3 sets of switches on the board :
+ *
+ *             SW1     1       300     SW2     1       OPT1
+ *                     2       600             2       OPT2
+ *                     3       1200            3       OPT3
+ *                     4       2400            4       OPT4
+ *                     5       4800            5       OPT5
+ *                     6       9600            6       DIS
+ *                     7       -               7       +VPOL
+ *                     8       -               8       +HPOL
+ *
+ *             SW3     no indications on the board
+ *
+ *     The color prom is included (82s129).
+ *
+ *     The sound rom is missing on the board :(
+ *
+ *     There is also two big chips (same size as the 6502) they are "SY6520/SY6820"
+ *
+ *     more infos -> coydumps@hotmail.com
+ *
+ *     http://www.acedistribuslots.com/casino_electronics_inc.htm
+ *
+ *     AGEMAME Driver by Curt Coder
+ *
+ * Any fixes for this driver should be forwarded to the AGEMAME forum at (http://www.mameworld.info)
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -127,14 +121,14 @@ static ADDRESS_MAP_START( vp906iii_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_RAM
 	AM_RANGE(0x0880, 0x0880) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x0881, 0x0881) AM_WRITE(AY8910_write_port_0_w)
-	AM_RANGE(0x08c4, 0x08c4) AM_READ(input_port_0_r) AM_WRITENOP // ???
-	AM_RANGE(0x08c5, 0x08c5) AM_WRITENOP // ???
-	AM_RANGE(0x08c6, 0x08c6) AM_READ(input_port_1_r) AM_WRITENOP // ???
-	AM_RANGE(0x08c7, 0x08c7) AM_WRITENOP // ???
-	AM_RANGE(0x08c8, 0x08c8) AM_READ(input_port_2_r) AM_WRITENOP // ???
-	AM_RANGE(0x08c9, 0x08c9) AM_WRITENOP // ???
-	AM_RANGE(0x08ca, 0x08ca) AM_READ(input_port_3_r) AM_WRITENOP // ???
-	AM_RANGE(0x08cb, 0x08cb) AM_WRITENOP // ???
+	AM_RANGE(0x08c4, 0x08c4) AM_READ(input_port_0_r) AM_WRITENOP /* ??? */
+	AM_RANGE(0x08c5, 0x08c5) AM_WRITENOP /* ??? */
+	AM_RANGE(0x08c6, 0x08c6) AM_READ(input_port_1_r) AM_WRITENOP /* ??? */
+	AM_RANGE(0x08c7, 0x08c7) AM_WRITENOP /* ??? */
+	AM_RANGE(0x08c8, 0x08c8) AM_READ(input_port_2_r) AM_WRITENOP /* ??? */
+	AM_RANGE(0x08c9, 0x08c9) AM_WRITENOP /* ??? */
+	AM_RANGE(0x08ca, 0x08ca) AM_READ(input_port_3_r) AM_WRITENOP /* ??? */
+	AM_RANGE(0x08cb, 0x08cb) AM_WRITENOP /* ??? */
 	AM_RANGE(0x1000, 0x13ff) AM_RAM AM_WRITE(vp906iii_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0x1400, 0x17ff) AM_RAM AM_WRITE(vp906iii_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0xd800, 0xffff) AM_ROM
@@ -233,15 +227,15 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 static MACHINE_DRIVER_START( vp906iii )
-	// basic machine hardware
-	MDRV_CPU_ADD(M6502, 10000000/12)	// ???
+	/* basic machine hardware */
+	MDRV_CPU_ADD(M6502, 10000000/12)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(vp906iii_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 0*8, 32*8-1)
@@ -254,7 +248,7 @@ static MACHINE_DRIVER_START( vp906iii )
 	MDRV_VIDEO_START(vp906iii)
 	MDRV_VIDEO_UPDATE(vp906iii)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(AY8910, 10000000/12)
@@ -277,7 +271,7 @@ ROM_START( comg239 )
 	ROM_LOAD( "cg-2c.u70",	 0x1800, 0x0800, CRC(f2f94661) SHA1(f37f7c0dff680fd02897dae64e13e297d0fdb3e7) )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )
-	ROM_LOAD( "sound.rom",	 0x0000, 0x0800, NO_DUMP ) // sound rom is missing according to readme info
+	ROM_LOAD( "sound.rom",	 0x0000, 0x0800, NO_DUMP ) /* sound rom is missing according to readme info */
 
 	ROM_REGION( 0x100, REGION_PROMS, 0 )
 	ROM_LOAD( "82s129n.u28", 0x0000, 0x0100, CRC(6db5a344) SHA1(5f1a81ac02a2a74252decd3bb95a5436cc943930) )

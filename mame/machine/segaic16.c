@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega 16-bit common hardware
-
-***************************************************************************/
+/*
+ * Sega 16-bit common hardware
+ */
 
 #include "driver.h"
 #include "segaic16.h"
@@ -15,24 +13,12 @@ extern void fd1094_machine_init(void);
 extern void *fd1094_get_decrypted_base(void);
 
 
-/*************************************
- *
- *  Debugging
- *
- *************************************/
-
 #define LOG_MEMORY_MAP	(0)
 #define LOG_MULTIPLY	(0)
 #define LOG_DIVIDE		(0)
 #define LOG_COMPARE		(0)
 
 
-
-/*************************************
- *
- *  Types
- *
- *************************************/
 
 struct memory_mapper_chip
 {
@@ -67,12 +53,6 @@ struct compare_timer_chip
 
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static struct memory_mapper_chip memory_mapper;
 static struct multiply_chip multiply[3];
 static struct divide_chip divide[3];
@@ -80,21 +60,9 @@ static struct compare_timer_chip compare_timer[2];
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void update_memory_mapping(struct memory_mapper_chip *chip);
 
 
-
-/*************************************
- *
- *  Misc helpers
- *
- *************************************/
 
 READ16_HANDLER( segaic16_open_bus_r )
 {
@@ -121,12 +89,6 @@ READ16_HANDLER( segaic16_open_bus_r )
 }
 
 
-
-/*************************************
- *
- *  Memory mapping chip
- *
- *************************************/
 
 void segaic16_memory_mapper_init(int cpunum, const struct segaic16_memory_map_entry *entrylist, void (*sound_w_callback)(UINT8), UINT8 (*sound_r_callback)(void))
 {
@@ -180,8 +142,8 @@ static void memory_mapper_w(struct memory_mapper_chip *chip, offs_t offset, UINT
 	{
 		case 0x02:
 			/* misc commands */
-			/*   00 - resume execution after 03 */
-			/*   03 - maybe controls halt and reset lines together? */
+			/* 00 - resume execution after 03 */
+			/* 03 - maybe controls halt and reset lines together? */
 			if ((oldval ^ chip->regs[offset]) & 3)
 			{
 				cpunum_set_input_line(chip->cpunum, INPUT_LINE_RESET, (chip->regs[offset] & 3) == 3 ? ASSERT_LINE : CLEAR_LINE);
@@ -203,8 +165,8 @@ static void memory_mapper_w(struct memory_mapper_chip *chip, offs_t offset, UINT
 
 		case 0x05:
 			/* read/write control */
-			/*   01 - write data latched in 00,01 to 2 * (address in 0A,0B,0C) */
-			/*   02 - read data into latches 00,01 from 2 * (address in 07,08,09) */
+			/* 01 - write data latched in 00,01 to 2 * (address in 0A,0B,0C) */
+			/* 02 - read data into latches 00,01 from 2 * (address in 07,08,09) */
 			if (data == 0x01)
 			{
 				offs_t addr = (chip->regs[0x0a] << 17) | (chip->regs[0x0b] << 9) | (chip->regs[0x0c] << 1);
@@ -266,11 +228,11 @@ static UINT16 memory_mapper_r(struct memory_mapper_chip *chip, offs_t offset, UI
 
 		case 0x02:
 			/* various input bits from the 68000 */
-			/*   01 - ???? */
-			/*   02 - ???? */
-			/*   04 - ???? */
-			/*   08 - ???? */
-			/*   40 - set if busy processing a read/write request */
+			/* 01 - ???? */
+			/* 02 - ???? */
+			/* 04 - ???? */
+			/* 08 - ???? */
+			/* 40 - set if busy processing a read/write request */
 			/* Together, 01+02 == 00 if the 68000 is halted */
 			/* Together, 01+02+04+08 == 0F if the 68000 is executing */
 			return (chip->regs[0x02] & 3) == 3 ? 0x00 : 0x0f;
@@ -406,12 +368,6 @@ WRITE16_HANDLER( segaic16_memory_mapper_lsb_w )
 
 
 
-/*************************************
- *
- *  Multiply chip
- *
- *************************************/
-
 static UINT16 multiply_r(int which, offs_t offset, UINT16 mem_mask)
 {
 	offset &= 3;
@@ -448,12 +404,6 @@ WRITE16_HANDLER( segaic16_multiply_2_w ) { multiply_w(2, offset, data, mem_mask)
 
 
 
-/*************************************
- *
- *  Divide chip
- *
- *************************************/
-
 static void update_divide(int which, int mode)
 {
 	/* clear the flags by default */
@@ -469,7 +419,7 @@ static void update_divide(int which, int mode)
 		/* perform signed divide */
 		if (divisor == 0)
 		{
-			quotient = dividend;//((INT32)(dividend ^ divisor) < 0) ? 0x8000 : 0x7fff;
+			quotient = dividend; /* ((INT32)(dividend ^ divisor) < 0) ? 0x8000 : 0x7fff; */
 			divide[which].regs[6] |= 0x4000;
 		}
 		else
@@ -503,7 +453,7 @@ static void update_divide(int which, int mode)
 		/* perform unsigned divide */
 		if (divisor == 0)
 		{
-			quotient = dividend;//0x7fffffff;
+			quotient = dividend; /* 0x7fffffff; */
 			divide[which].regs[6] |= 0x4000;
 		}
 		else
@@ -562,12 +512,6 @@ WRITE16_HANDLER( segaic16_divide_1_w ) { divide_w(1, offset, data, mem_mask); }
 WRITE16_HANDLER( segaic16_divide_2_w ) { divide_w(2, offset, data, mem_mask); }
 
 
-
-/*************************************
- *
- *  Compare/timer chip
- *
- *************************************/
 
 void segaic16_compare_timer_init(int which, void (*sound_write_callback)(UINT8), void (*timer_ack_callback)(void))
 {

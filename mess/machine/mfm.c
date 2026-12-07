@@ -9,8 +9,10 @@
 struct mfm_track
 {
 	/* used to speed up calculations */
-	/* these hold the number of id marks on the track
-	and the number of data marks */
+	/*
+	 * these hold the number of id marks on the track
+	 * and the number of data marks
+	 */
 	int		num_id_marks;
 	int		num_data_marks;
 	unsigned long *id_mark_offsets;
@@ -32,8 +34,10 @@ struct mfm_drive
 	void	*index_timer;
 
 	/* when index pulse occurs, execute callback */
-	/* an index pulse will occur if drive is connected,
-	and motor is on */
+	/*
+	 * an index pulse will occur if drive is connected,
+	 * and motor is on
+	 */
 	void (*index_pulse_callback)(int drive_id);
 };
 
@@ -47,7 +51,9 @@ struct mfm_data
 
 static struct mfm_drive drives[MAX_MFM_DRIVES];
 
-/* get time in cycles for a complete track */
+/**
+ * Get time in cycles for a complete track
+ */
 double	mfm_get_track_time(void)
 {
 	return mfm.track_time;
@@ -67,7 +73,9 @@ double	mfm_time_data_rate(void)
 
 
 
-/* get pointer to drive info */
+/**
+ * Get pointer to drive info
+ */
 static struct mfm_drive *mfm_get_drive(int drive_id)
 {
 	if ((drive_id<0) || (drive_id>=MAX_MFM_DRIVES))
@@ -76,7 +84,9 @@ static struct mfm_drive *mfm_get_drive(int drive_id)
 	return &drives[drive_id];
 }
 
-/* called every 300rpm when index is sensed */
+/**
+ * Called every 300rpm when index is sensed
+ */
 static void	index_timer_callback(int drive_id)
 {
 	struct mfm_drive *drive = mfm_get_drive(drive_id);
@@ -113,7 +123,9 @@ void	mfm_drive_exit(int drive_id)
 	}
 }
 
-/* set callback function when index pulses */
+/**
+ * Set callback function when index pulses
+ */
 void	mfm_drive_set_index_callback(int drive_id, void (*callback)(int,int))
 {
 	struct mfm_drive *drive = mfm_get_drive(drive_id);
@@ -146,9 +158,11 @@ void	mfm_drive_motor(int drive_id, int motor)
 		if (motor!=0)
 		{
 			/* switched on. start timer */
-			/* this is not quite correct. if the motor is stopped in the middle
-			of the track, the next index pulse will occur in half a track time, from
-			there after it will occur every 300hz */
+			/*
+			 * this is not quite correct. if the motor is stopped in the middle
+			 * of the track, the next index pulse will occur in half a track time, from
+			 * there after it will occur every 300hz
+			 */
 			drive->index_timer = timer_pulse(TIME_IN_HZ(300), drive_id, index_timer_callback);
 		}
 
@@ -159,7 +173,9 @@ void	mfm_drive_motor(int drive_id, int motor)
 
 
 
-/* this function is called when a drive/side is selected by the floppy disc controller */
+/**
+ * This function is called when a drive/side is selected by the floppy disc controller
+ */
 void	mfm_drive_select(int drive_id, int side)
 {
 
@@ -174,7 +190,9 @@ void	mfm_drive_select(int drive_id, int side)
 /* 32us per byte, 31250 bytes per second, 31250/5 = 6250 bytes per revolution */
 
 
-/* initialise crc */
+/**
+ * Initialise crc
+ */
 static void mfm_init_crc(unsigned short *crc)
 {
 	*crc = 0x0ffff;
@@ -244,7 +262,9 @@ unsigned char *mfm_alloc_internal_image(int num_tracks, int num_sides, DENSITY d
 	buffer = buffer % MFM_TRACK_SIZE; \
 	mfm_update_crc(crc_ptr,data)
 
-/* helper function to setup id. crc will be valid for id */
+/**
+ * Helper function to setup id. crc will be valid for id
+ */
 void	mfm_put_id(unsigned char **buffer, unsigned char c, unsigned char h, unsigned char r, unsigned char n)
 {
 	unsigned short crc;

@@ -1,29 +1,24 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker
-/***************************************************************************
-
-  mess/machine/spectrum.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-  Changes:
-
-  KT 31/1/00 - Added support for .Z80. At the moment only 48k files are supported!
-  DJR 8/2/00 - Added checks to avoid trying to load 128K .Z80 files into 48K machine!
-  DJR 20/2/00 - Added support for .TAP files.
-  -----------------27/02/00 10:54-------------------
-  KT 27/2/00 - Added my changes for the WAV support
-  --------------------------------------------------
-  DJR 14/3/00 - Fixed +3 tape loading and added option to 'rewind' tapes when end reached.
-  DJR 21/4/00 - Added support for 128K .SNA and .Z80 files.
-  DJR 21/4/00 - Ensure 48K Basic ROM is used when running 48K snapshots on 128K machine.
-  DJR 03/5/00 - Fixed bug of not decoding last byte of .Z80 blocks.
-  DJR 08/5/00 - Fixed TS2068 .TAP loading.
-  DJR 19/5/00 - .TAP files are now classified as cassette files.
-  DJR 02/6/00 - Added support for .SCR files (screendumps).
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ *
+ * Changes:
+ *
+ * KT 31/1/00 - Added support for .Z80. At the moment only 48k files are supported!
+ * DJR 8/2/00 - Added checks to avoid trying to load 128K .Z80 files into 48K machine!
+ * DJR 20/2/00 - Added support for .TAP files.
+ * -----------------27/02/00 10:54-------------------
+ * KT 27/2/00 - Added my changes for the WAV support
+ * DJR 14/3/00 - Fixed +3 tape loading and added option to 'rewind' tapes when end reached.
+ * DJR 21/4/00 - Added support for 128K .SNA and .Z80 files.
+ * DJR 21/4/00 - Ensure 48K Basic ROM is used when running 48K snapshots on 128K machine.
+ * DJR 03/5/00 - Fixed bug of not decoding last byte of .Z80 blocks.
+ * DJR 08/5/00 - Fixed TS2068 .TAP loading.
+ * DJR 19/5/00 - .TAP files are now classified as cassette files.
+ * DJR 02/6/00 - Added support for .SCR files (screendumps).
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -140,27 +135,25 @@ error:
 	return INIT_FAIL;
 }
 
-/*******************************************************************
+/**
+ * Override load routine (0x0556 in 48K ROM) if loading .TAP files
+ * Tape blocks are as follows.
+ * 2 bytes length of block excluding these 2 bytes (LSB first)
+ * 1 byte  flag byte (0x00 for headers, 0xff for data)
+ * n bytes data
+ * 1 byte  checksum
  *
- *      Override load routine (0x0556 in 48K ROM) if loading .TAP files
- *      Tape blocks are as follows.
- *      2 bytes length of block excluding these 2 bytes (LSB first)
- *      1 byte  flag byte (0x00 for headers, 0xff for data)
- *      n bytes data
- *      1 byte  checksum
+ * The load routine uses the following registers:
+ * IX              Start address for block
+ * DE              Length of block
+ * A               Flag byte (as above)
+ * Carry Flag      Set for Load, reset for verify
  *
- *      The load routine uses the following registers:
- *      IX              Start address for block
- *      DE              Length of block
- *      A               Flag byte (as above)
- *      Carry Flag      Set for Load, reset for verify
+ * On exit the carry flag is set if loading/verifying was successful.
  *
- *      On exit the carry flag is set if loading/verifying was successful.
- *
- *      Note: it is not always possible to trap the exact entry to the
- *      load routine so things get rather messy!
- *
- *******************************************************************/
+ * Note: it is not always possible to trap the exact entry to the
+ * load routine so things get rather messy!
+ */
 static int spectrum_setup_tap(offs_t address, UINT8 *snapshot_data, int snapshot_length)
 {
 	int i, tap_block_length, load_length;
@@ -168,7 +161,8 @@ static int spectrum_setup_tap(offs_t address, UINT8 *snapshot_data, int snapshot
 	unsigned short load_addr, return_addr, af_reg, de_reg, sp_reg;
 	static int data_loaded = 0;			/* Whether any data files (not headers) were loaded */
 
-	/* It is not always possible to trap the call to the actual load
+	/*
+	 * It is not always possible to trap the call to the actual load
 	 * routine so trap the LD-EDGE-1 and LD-EDGE-2 routines which
 	 * check the earphone socket.
 	 */
@@ -212,7 +206,8 @@ static int spectrum_setup_tap(offs_t address, UINT8 *snapshot_data, int snapshot
 	}
 	else
 	{
-		/* For TS2068 also check that EXROM is paged into bottom 8K.
+		/*
+		 * For TS2068 also check that EXROM is paged into bottom 8K.
 		 * Code is not relocatable so don't need to check EXROM in other pages.
 		 */
 		if (!(ts2068_port_f4_data & 0x01) || !(ts2068_port_ff_data & 0x80))
@@ -224,8 +219,10 @@ static int spectrum_setup_tap(offs_t address, UINT8 *snapshot_data, int snapshot
 	hi = snapshot_data[TapePosition + 1] & 0x0ff;
 	tap_block_length = (hi << 8) | lo;
 
-	/* By the time that load has been trapped the block type and carry
-	 * flags are in the AF' register. */
+	/*
+	 * By the time that load has been trapped the block type and carry
+	 * flags are in the AF' register.
+	 */
 	af_reg = cpunum_get_reg(0, Z80_AF2);
 	a_reg = (af_reg & 0xff00) >> 8;
 
@@ -237,8 +234,10 @@ static int spectrum_setup_tap(offs_t address, UINT8 *snapshot_data, int snapshot
 
 		load_length = MIN(de_reg, tap_block_length - 2);
 		load_length = MIN(load_length, 65536 - load_addr);
-		/* Actual number of bytes of block that can be loaded -
-		 * Don't try to load past the end of memory */
+		/*
+		 * Actual number of bytes of block that can be loaded -
+		 * Don't try to load past the end of memory
+		 */
 
 		for (i = 0; i < load_length; i++)
 			program_write_byte(load_addr + i, snapshot_data[TapePosition + i + 3]);
@@ -301,7 +300,8 @@ static int spectrum_setup_tap(offs_t address, UINT8 *snapshot_data, int snapshot
 		}
 	}
 
-	/* Leave the load routine by removing addresses from the stack
+	/*
+	 * Leave the load routine by removing addresses from the stack
 	 * until one outside the load routine is found.
 	 * eg. SA/LD-RET at address 053f (00e5 on TS2068)
 	 */
@@ -324,19 +324,17 @@ static int spectrum_setup_tap(offs_t address, UINT8 *snapshot_data, int snapshot
 	return return_addr;
 }
 
-/*******************************************************************
+/**
+ * Update the memory and paging of the spectrum being emulated
  *
- *      Update the memory and paging of the spectrum being emulated
+ * if port_7ffd_data is -1 then machine is 48K - no paging
+ * if port_1ffd_data is -1 then machine is 128K
+ * if neither port is -1 then machine is +2a/+3
  *
- *      if port_7ffd_data is -1 then machine is 48K - no paging
- *      if port_1ffd_data is -1 then machine is 128K
- *      if neither port is -1 then machine is +2a/+3
- *
- *      Note: the 128K .SNA and .Z80 file formats do not store the
- *      port 1FFD setting so it is necessary to calculate the appropriate
- *      value for the ROM paging.
- *
- *******************************************************************/
+ * Note: the 128K .SNA and .Z80 file formats do not store the
+ * port 1FFD setting so it is necessary to calculate the appropriate
+ * value for the ROM paging.
+ */
 static void spectrum_update_paging(void)
 {
 	if (spectrum_128_port_7ffd_data == -1)
@@ -355,7 +353,9 @@ static void spectrum_update_paging(void)
 	}
 }
 
-/* Page in the 48K Basic ROM. Used when running 48K snapshots on a 128K machine. */
+/**
+ * Page in the 48K Basic ROM. Used when running 48K snapshots on a 128K machine.
+ */
 static void spectrum_page_basicrom(void)
 {
 	if (spectrum_128_port_7ffd_data == -1)
@@ -364,40 +364,38 @@ static void spectrum_page_basicrom(void)
 	spectrum_update_paging();
 }
 
-/*******************************************************************
+/**
+ *     Load a .SP file.
  *
- *      Load a .SP file.
+ *     There are only 48K .SP files and their format is as follows:
+ *     Offset  Size    Description (all registers stored with LSB first)
+ *     0       2       "SP" (signature)
+ *     2       2       Program length in bytes (normally 49152 for 48K snaps, or 16384 for 16K snaps)
+ *     4       2       Program location (normally 16384)
+ *     6       8       BC,DE,HL,AF
+ *     14      4       IX,IY
+ *     18      8       BC',DE',HL',AF'
+ *     26      2       R,I
+ *     28      4       SP,PC
+ *     32      2       0 (reserved for future use)
+ *     34      1   Border color
+ *     35      1       0 (reserved for future use)
+ *     36      2       Status word
+ *     38      -       RAM dump
  *
- *      There are only 48K .SP files and their format is as follows:
- *      Offset  Size    Description (all registers stored with LSB first)
- *      0       2       "SP" (signature)
- *      2       2       Program length in bytes (normally 49152 for 48K snaps, or 16384 for 16K snaps)
- *      4       2       Program location (normally 16384)
- *      6       8       BC,DE,HL,AF
- *      14      4       IX,IY
- *      18      8       BC',DE',HL',AF'
- *      26      2       R,I
- *      28      4       SP,PC
- *      32      2       0 (reserved for future use)
- *      34      1	Border color
- *      35      1       0 (reserved for future use)
- *      36      2       Status word
- *      38      -       RAM dump
- *
- *	Status word:
- *	Bit	Description
- *	15-8	Reserved for future use
- *	7-6	Reserved for internal use (0)
- *	5	Flash: 0=INK/1=PAPER
- *	4	Interrupt pending for execution
- *	3	If 1, IM 0; if 0, bit 1 determines interrupt mode
- *	      	(Spectrum v 0.99e had this behaviour reversed, and this
- *		bit was not used in versions previous to v 0.99e)
- *	2	IFF2 (internal use)
- *	1	Interrupt Mode (if bit 3 reset): 0=>IM1, 1=>IM2
- *	0	IFF1: 0=DI/1=EI
- *
- *******************************************************************/
+ * Status word:
+ * Bit Description
+ * 15-8    Reserved for future use
+ * 7-6 Reserved for internal use (0)
+ * 5   Flash: 0=INK/1=PAPER
+ * 4   Interrupt pending for execution
+ * 3   If 1, IM 0; if 0, bit 1 determines interrupt mode
+ *         (Spectrum v 0.99e had this behaviour reversed, and this
+ *     bit was not used in versions previous to v 0.99e)
+ * 2   IFF2 (internal use)
+ * 1   Interrupt Mode (if bit 3 reset): 0=>IM1, 1=>IM2
+ * 0   IFF1: 0=DI/1=EI
+ */
 void spectrum_setup_sp(unsigned char *pSnapshot, unsigned long SnapshotSize)
 {
 	int i;
@@ -504,37 +502,35 @@ void spectrum_setup_sp(unsigned char *pSnapshot, unsigned long SnapshotSize)
 		program_write_byte(i + offset, pSnapshot[38 + i]);
 }
 
-/*******************************************************************
+/**
+ * Load a 48K or 128K .SNA file.
  *
- *      Load a 48K or 128K .SNA file.
+ * 48K Format as follows:
+ * Offset  Size    Description (all registers stored with LSB first)
+ * 0       1       I
+ * 1       18      HL',DE',BC',AF',HL,DE,BC,IY,IX
+ * 19      1       Interrupt (bit 2 contains IFF2 1=EI/0=DI
+ * 20      1       R
+ * 21      4       AF,SP
+ * 25      1       Interrupt Mode (0=IM0/1=IM1/2=IM2)
+ * 26      1       Border Colour (0..7)
+ * 27      48K     RAM dump 0x4000-0xffff
+ * PC is stored on stack.
  *
- *      48K Format as follows:
- *      Offset  Size    Description (all registers stored with LSB first)
- *      0       1       I
- *      1       18      HL',DE',BC',AF',HL,DE,BC,IY,IX
- *      19      1       Interrupt (bit 2 contains IFF2 1=EI/0=DI
- *      20      1       R
- *      21      4       AF,SP
- *      25      1       Interrupt Mode (0=IM0/1=IM1/2=IM2)
- *      26      1       Border Colour (0..7)
- *      27      48K     RAM dump 0x4000-0xffff
- *      PC is stored on stack.
+ * 128K Format as follows:
+ * Offset  Size    Description
+ * 0       27      Header as 48K
+ * 27      16K     RAM bank 5 (0x4000-0x7fff)
+ * 16411   16K     RAM bank 2 (0x8000-0xbfff)
+ * 32795   16K     RAM bank n (0xc000-0xffff - currently paged bank)
+ * 49179   2       PC
+ * 49181   1       port 7FFD setting
+ * 49182   1       TR-DOS rom paged (1=yes)
+ * 49183   16K     remaining RAM banks in ascending order
  *
- *      128K Format as follows:
- *      Offset  Size    Description
- *      0       27      Header as 48K
- *      27      16K     RAM bank 5 (0x4000-0x7fff)
- *      16411   16K     RAM bank 2 (0x8000-0xbfff)
- *      32795   16K     RAM bank n (0xc000-0xffff - currently paged bank)
- *      49179   2       PC
- *      49181   1       port 7FFD setting
- *      49182   1       TR-DOS rom paged (1=yes)
- *      49183   16K     remaining RAM banks in ascending order
- *
- *      The bank in 0xc000 is always included even if it is page 2 or 5
- *      in which case it is included twice.
- *
- *******************************************************************/
+ * The bank in 0xc000 is always included even if it is page 2 or 5
+ * in which case it is included twice.
+ */
 void spectrum_setup_sna(unsigned char *pSnapshot, unsigned long SnapshotSize)
 {
 	int i, j, usedbanks[8];
@@ -677,8 +673,10 @@ static void spectrum_z80_decompress_block(unsigned char *pSource, int Dest, int 
 		/* get byte */
 		ch = pSource[0];
 
-		/* either start 0f 0x0ed, 0x0ed, xx yy or
-		 * single 0x0ed */
+		/*
+		 * either start 0f 0x0ed, 0x0ed, xx yy or
+		 * single 0x0ed
+		 */
 		if (ch == (unsigned char) 0x0ed)
 		{
 			if (pSource[1] == (unsigned char) 0x0ed)
@@ -790,7 +788,9 @@ static SPECTRUM_Z80_SNAPSHOT_TYPE spectrum_identify_z80 (unsigned char *pSnapsho
 	return SPECTRUM_Z80_SNAPSHOT_INVALID;
 }
 
-/* now supports 48k & 128k .Z80 files */
+/**
+ * Now supports 48k & 128k .Z80 files
+ */
 void spectrum_setup_z80(unsigned char *pSnapshot, unsigned long SnapshotSize)
 {
 	int i;
@@ -1048,16 +1048,14 @@ void spectrum_setup_z80(unsigned char *pSnapshot, unsigned long SnapshotSize)
 	}
 }
 
-/*-----------------27/02/00 10:54-------------------
- SPECTRUM WAVE CASSETTE SUPPORT
---------------------------------------------------*/
+/*
+ * -----------------27/02/00 10:54-------------------
+ * SPECTRUM WAVE CASSETTE SUPPORT
+ */
 
-/*************************************
- *
- *      Interrupt handlers.
- *
- *************************************/
-
+/**
+ * Interrupt handlers.
+ */
 QUICKLOAD_LOAD(spectrum)
 {
 	int i;

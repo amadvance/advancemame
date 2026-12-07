@@ -1,20 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/**********************************************************************
-
-	Motorola 6883 SAM interface and emulation
-
-	This function emulates all the functionality of one M6883
-	synchronous address multiplexer.
-
-	Note that the real SAM chip was intimately involved in things like
-	memory and video addressing, which are things that the MAME core
-	largely handles.  Thus, this code only takes care of a small part
-	of the SAM's actual functionality; it simply tracks the SAM
-	registers and handles things like save states.  It then delegates
-	the bulk of the responsibilities back to the host.
-
-**********************************************************************/
+/*
+ * Motorola 6883 SAM interface and emulation
+ *
+ * This function emulates all the functionality of one M6883
+ * synchronous address multiplexer.
+ *
+ * Note that the real SAM chip was intimately involved in things like
+ * memory and video addressing, which are things that the MAME core
+ * largely handles.  Thus, this code only takes care of a small part
+ * of the SAM's actual functionality; it simply tracks the SAM
+ * registers and handles things like save states.  It then delegates
+ * the bulk of the responsibilities back to the host.
+ */
 
 #ifndef __6833SAM_H__
 #define __6833SAM_H__

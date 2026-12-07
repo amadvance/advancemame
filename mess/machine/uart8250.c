@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:smf, Carl
-/**********************************************************************
-
-	8250 UART interface and emulation
-
-	KT - 14-Jun-2000 - Improved Interrupt setting/clearing
-	KT - moved into seperate file so it can be used in Super I/O emulation and
-		any other system which uses a PC type COM port
-	KT - 24-Jun-2000 - removed pc specific input port tests. More compatible
-		with PCW16 and PCW16 doesn't requre the PC input port definitions
-		which are not required by the PCW16 hardware
-
-**********************************************************************/
+/*
+ * 8250 UART interface and emulation
+ *
+ * KT - 14-Jun-2000 - Improved Interrupt setting/clearing
+ * KT - moved into seperate file so it can be used in Super I/O emulation and
+ *     any other system which uses a PC type COM port
+ * KT - 24-Jun-2000 - removed pc specific input port tests. More compatible
+ *     with PCW16 and PCW16 doesn't requre the PC input port definitions
+ *     which are not required by the PCW16 hardware
+ */
 
 #include "driver.h"
 #include "machine/uart8250.h"
@@ -23,7 +21,7 @@
 if( M )logerror("%11.6f: %-24s",timer_get_time(),(char*)M ); logerror A;
 
 
-//#define VERBOSE_COM 0
+/* #define VERBOSE_COM 0 */
 #ifdef VERBOSE_COM
 #define COM_LOG(n,m,a) LOG(VERBOSE_COM,n,m,a)
 #else
@@ -48,7 +46,7 @@ typedef struct {
 /* holds int pending state for com */
 	UINT8 int_pending;
 
-	// sending circuit
+	/* sending circuit */
 	struct {
 		int active;
 		UINT8 data;
@@ -64,13 +62,15 @@ UART8250 uart[4]={ { { TYPE8250 } } };
 #define COM_INT_PENDING_RECEIVER_LINE_STATUS 0x0004
 #define COM_INT_PENDING_MODEM_STATUS_REGISTER 0x0008
 
-#define DLAB(n) (uart[n].lcr&0x80) //divisor latch access bit
+#define DLAB(n) (uart[n].lcr&0x80) /* divisor latch access bit */
 #define LOOP(n) (uart[n].mcr&0x10)
 
 
 
 
-/* setup iir with the priority id */
+/**
+ * Setup iir with the priority id
+ */
 static void uart8250_setup_iir(int n)
 {
 	uart[n].iir &= ~(0x04|0x02);
@@ -98,7 +98,9 @@ static void uart8250_setup_iir(int n)
 }
 
 
-/* ints will continue to be set for as long as there are ints pending */
+/**
+ * Ints will continue to be set for as long as there are ints pending
+ */
 static void uart8250_update_interrupt(int n)
 {
 	int state;
@@ -139,7 +141,9 @@ static void uart8250_update_interrupt(int n)
 
 
 
-/* set pending bit and trigger int */
+/**
+ * Set pending bit and trigger int
+ */
 static void uart8250_trigger_int(int n, int flag)
 {
 	uart[n].int_pending |= flag;
@@ -149,8 +153,10 @@ static void uart8250_trigger_int(int n, int flag)
 
 
 
-/* clear pending bit, if any ints are pending, then int will be triggered, otherwise it
-will be cleared */
+/**
+ * Clear pending bit, if any ints are pending, then int will be triggered, otherwise it
+ * will be cleared
+ */
 static void uart8250_clear_int(int n, int flag)
 {
 	uart[n].int_pending &= ~flag;
@@ -169,7 +175,9 @@ void uart8250_init(int nr, const uart8250_interface *new_interface)
 
 
 
-/* 1 based */
+/**
+ * 1 based
+ */
 void uart8250_reset(int n)
 {
 	uart[n].ier = 0;
@@ -303,8 +311,10 @@ UINT8 uart8250_r(int n, offs_t idx)
 		case 2:
 			data = uart[n].iir;
 			COM_LOG(2,"COM_iir_r",("COM%d $%02x\n", n+1, data));
-			/* this may not be correct. It says that reading this register will
-			clear the int if this is the source of the int?? */
+			/*
+			 * this may not be correct. It says that reading this register will
+			 * clear the int if this is the source of the int??
+			 */
 			uart8250_clear_int(n, COM_INT_PENDING_TRANSMITTER_HOLDING_REGISTER_EMPTY);
             break;
 		case 3:
@@ -381,9 +391,6 @@ void uart8250_receive(int n, int data)
 
 }
 
-/**************************************************************************
- *	change the modem status register
- **************************************************************************/
 void uart8250_handshake_in(int n, int new_msr)
 {
 	/* no change in modem status bits? */
@@ -395,8 +402,8 @@ void uart8250_handshake_in(int n, int new_msr)
 
 	uart8250_trigger_int(n, COM_INT_PENDING_MODEM_STATUS_REGISTER);
 
-//	/* set up interrupt information register */
-  //  COM_iir[n] &= ~(0x06 | 0x01);
+/* set up interrupt information register */
+  /* COM_iir[n] &= ~(0x06 | 0x01); */
 
 }
 

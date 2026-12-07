@@ -2,12 +2,12 @@
 // copyright-holders:smf
 
 /*
-    Differences from MAME:
-
-    One ATA flash PC card behind a Ricoh RF5C296 controller, as plain C
-    functions instead of the pccard slot, the rf5c296 device and the ATA
-    device classes (see ataflash.c).
-*/
+ * Differences from MAME:
+ *
+ * One ATA flash PC card behind a Ricoh RF5C296 controller, as plain C
+ * functions instead of the pccard slot, the rf5c296 device and the ATA
+ * device classes (see ataflash.c).
+ */
 
 #ifndef ATAFLASH_H
 #define ATAFLASH_H

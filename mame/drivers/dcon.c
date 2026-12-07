@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    D-Con                                   (c) 1992 Success
-    SD Gundam Psycho Salamander no Kyoui    (c) 1991 Banpresto/Bandai
-
-    These games run on Seibu hardware.
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-    Coin inputs are handled by the sound CPU, so they don't work with sound
-    disabled. Use the service switch instead.
-
-***************************************************************************/
+/*
+ * D-Con                                   (c) 1992 Success
+ * SD Gundam Psycho Salamander no Kyoui    (c) 1991 Banpresto/Bandai
+ *
+ * These games run on Seibu hardware.
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * Coin inputs are handled by the sound CPU, so they don't work with sound
+ * disabled. Use the service switch instead.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -31,8 +29,6 @@ VIDEO_UPDATE( dcon );
 VIDEO_UPDATE( sdgndmps );
 
 extern UINT16 *dcon_back_data,*dcon_fore_data,*dcon_mid_data,*dcon_scroll_ram,*dcon_textram;
-
-/***************************************************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x00000, 0x7ffff) AM_READ(MRA16_ROM)
@@ -66,8 +62,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc0080, 0xc0081) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0xc00c0, 0xc00c1) AM_WRITE(MWA16_NOP)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 #define DCON_PLAYERS_CONTROLS \
 	PORT_START \
@@ -233,8 +227,6 @@ INPUT_PORTS_START( sdgndmps )
 INPUT_PORTS_END
 
 
-/******************************************************************************/
-
 static const gfx_layout dcon_charlayout =
 {
 	8,8,		/* 8*8 characters */
@@ -273,8 +265,6 @@ static const gfx_decode dcon_gfxdecodeinfo[] =
 	{ REGION_GFX5, 0, &dcon_tilelayout,           0, 64 },
 	{ -1 } /* end of array */
 };
-
-/******************************************************************************/
 
 /* Parameters: YM3812 frequency, Oki frequency, Oki memory region */
 SEIBU_SOUND_SYSTEM_YM3812_HARDWARE
@@ -333,8 +323,6 @@ static MACHINE_DRIVER_START( sdgndmps )
 	/* sound hardware */
 	SEIBU_SOUND_SYSTEM_YM2151_INTERFACE(14318180/4,8000,1)
 MACHINE_DRIVER_END
-
-/***************************************************************************/
 
 ROM_START( dcon )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )
@@ -406,7 +394,6 @@ ROM_START( sdgndmps )
 	ROM_LOAD( "bnd-007.88",   0x00000, 512, CRC(96f7646e) SHA1(400a831b83d6ac4d2a46ef95b97b1ee237099e44) ) /* Priority */
 ROM_END
 
-/***************************************************************************/
 static DRIVER_INIT( sdgndmps )
 {
 	UINT16 *RAM = (UINT16 *)memory_region(REGION_CPU1);

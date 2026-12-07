@@ -1,59 +1,56 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -= Jaleco Driving Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Note:   if MAME_DEBUG is defined, pressing Z or X with:
-
-        Q,W,E       shows scroll 0,1,2
-        R,T         shows road 0,1
-        A,S,D,F     shows sprites with priority 0,1,2,3
-        X           shows some info on each sprite
-        M           disables sprites zooming
-        U           toggles the display of some hardware registers'
-                    values ($80000/2/4/6)
-
-        Keys can be used together!
-        Additionally, layers can be disabled, writing to $82400
-        (fake video register):
-
-            ---- ---- --54 ----     Enable Road 1,0
-            ---- ---- ---- 3---     Enable Sprites
-            ---- ---- ---- -210     Enable Scroll 2,1,0
-
-        0 is the same as 0x3f
-
-[ 3 Scrolling Layers ]
-
-    see Megasys1.c
-
-        Tile Format:            Cisco Heat              F1 GP Star
-
-                Colour      fedc b--- ---- ----     fedc ---- ---- ----
-                Code        ---- -a98 7654 3210     ---- ba98 7654 3210
-
-        Layer Size:         May be different from Megasys1?
-
-[ 2 Road Layers ]
-
-    Each of the 256 (not all visible) lines of the screen
-    can display any of the lines of gfx in ROM, which are
-    larger than the sceen and can therefore be scrolled
-
-                                    Cisco Heat              F1 GP Star
-                Line Width          1024                    1024
-                Zoom                No                      Yes
-
-[ 256 Sprites ]
-
-    Sprites are made of several 16x16 tiles (up to 256x256 pixels)
-    and can be zoomed in and out. See below for sprite RAM format.
-
-***************************************************************************/
+/*
+ *                             -= Jaleco Driving Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Note:   if MAME_DEBUG is defined, pressing Z or X with:
+ *
+ *         Q,W,E       shows scroll 0,1,2
+ *         R,T         shows road 0,1
+ *         A,S,D,F     shows sprites with priority 0,1,2,3
+ *         X           shows some info on each sprite
+ *         M           disables sprites zooming
+ *         U           toggles the display of some hardware registers'
+ *                     values ($80000/2/4/6)
+ *
+ *         Keys can be used together!
+ *         Additionally, layers can be disabled, writing to $82400
+ *         (fake video register):
+ *
+ *             ---- ---- --54 ----     Enable Road 1,0
+ *             ---- ---- ---- 3---     Enable Sprites
+ *             ---- ---- ---- -210     Enable Scroll 2,1,0
+ *
+ *         0 is the same as 0x3f
+ *
+ * [ 3 Scrolling Layers ]
+ *
+ *     see Megasys1.c
+ *
+ *         Tile Format:            Cisco Heat              F1 GP Star
+ *
+ *                 Colour      fedc b--- ---- ----     fedc ---- ---- ----
+ *                 Code        ---- -a98 7654 3210     ---- ba98 7654 3210
+ *
+ *         Layer Size:         May be different from Megasys1?
+ *
+ * [ 2 Road Layers ]
+ *
+ *     Each of the 256 (not all visible) lines of the screen
+ *     can display any of the lines of gfx in ROM, which are
+ *     larger than the sceen and can therefore be scrolled
+ *
+ *                                     Cisco Heat              F1 GP Star
+ *                 Line Width          1024                    1024
+ *                 Zoom                No                      Yes
+ *
+ * [ 256 Sprites ]
+ *
+ *     Sprites are made of several 16x16 tiles (up to 256x256 pixels)
+ *     and can be zoomed in and out. See below for sprite RAM format.
+ */
 
 #include "driver.h"
 #include "megasys1.h"
@@ -63,7 +60,7 @@ Note:   if MAME_DEBUG is defined, pressing Z or X with:
 static int cischeat_ip_select;
 
 #ifdef MAME_DEBUG
-static int debugsprites;	// For debug purposes
+static int debugsprites;	/* For debug purposes */
 #endif
 
 /* Variables that driver has access to: */
@@ -118,14 +115,6 @@ UINT16 *f1gpstr2_ioready;
 	}
 
 
-/***************************************************************************
-
-
-                            Video Hardware Init
-
-
-***************************************************************************/
-
 static void prepare_shadows(void)
 {
 	int i;
@@ -136,11 +125,9 @@ static void prepare_shadows(void)
 	gfx_drawmode_table[15] = DRAWMODE_NONE;
 }
 
-/**************************************************************************
-                                Cisco Heat
-**************************************************************************/
-
-/* 32 colour codes for the tiles */
+/**
+ * 32 colour codes for the tiles
+ */
 VIDEO_START( cischeat )
 {
 	if (video_start_megasys1())	return 1;
@@ -152,11 +139,9 @@ VIDEO_START( cischeat )
  	return 0;
 }
 
-/**************************************************************************
-                            F1 GrandPrix Star
-**************************************************************************/
-
-/* 16 colour codes for the tiles */
+/**
+ * 16 colour codes for the tiles
+ */
 VIDEO_START( f1gpstar )
 {
 	if (video_start_cischeat())	return 1;
@@ -173,77 +158,65 @@ VIDEO_START( bigrun )
 
 
 
-/***************************************************************************
-
-
-                        Hardware registers access
-
-
-***************************************************************************/
-
-/*  This function returns the status of the shift (ACTIVE_LOW):
-
-        1 - low  shift
-        0 - high shift
-
-    and allows the shift to be handled using two buttons */
-
+/**
+ * This function returns the status of the shift (ACTIVE_LOW):
+ *
+ *     1 - low  shift
+ *     0 - high shift
+ *
+ * and allows the shift to be handled using two buttons
+ */
 static int read_shift(void)
 {
 	static int ret = 1; /* start with low shift */
 	switch ( (readinputport(0) >> 2) & 3 )
 	{
-		case 1 : ret = 1;	break;	// low  shift: button 3
-		case 2 : ret = 0;	break;	// high shift: button 4
+		case 1 : ret = 1;	break;	/* low  shift: button 3 */
+		case 2 : ret = 0;	break;	/* high shift: button 4 */
 	}
 	return ret;
 }
 
 
-/*
-    F1 GP Star has a real pedal, while Cisco Heat's is connected to
-    a switch. The Former game stores, during boot, the value that
-    corresponds to the pedal not pressed, and compares against it:
-
-    The value returned must decrease when the pedal is pressed.
-    We support just 2 values for now..
-*/
-
+/**
+ * F1 GP Star has a real pedal, while Cisco Heat's is connected to
+ * a switch. The Former game stores, during boot, the value that
+ * corresponds to the pedal not pressed, and compares against it:
+ *
+ * The value returned must decrease when the pedal is pressed.
+ * We support just 2 values for now..
+ */
 static int read_accelerator(void)
 {
-	if (readinputport(0) & 1)	return 0x00;	// pedal pressed
+	if (readinputport(0) & 1)	return 0x00;	/* pedal pressed */
 	else						return 0xff;
 }
 
-
-/**************************************************************************
-                                Big Run
-**************************************************************************/
 
 READ16_HANDLER( bigrun_vregs_r )
 {
 	switch (offset)
 	{
-		case 0x0000/2 : return readinputport(1);	// Coins
+		case 0x0000/2 : return readinputport(1);	/* Coins */
 		case 0x0002/2 : return readinputport(2) +
-						(read_shift()<<1);			// Buttons
-		case 0x0004/2 : return readinputport(3);	// Motor Limit Switches
-		case 0x0006/2 : return readinputport(4);	// DSW 1 & 2
+						(read_shift()<<1);			/* Buttons */
+		case 0x0004/2 : return readinputport(3);	/* Motor Limit Switches */
+		case 0x0006/2 : return readinputport(4);	/* DSW 1 & 2 */
 
-		case 0x0008/2 :	return soundlatch2_word_r(0,0);	// From sound cpu
+		case 0x0008/2 :	return soundlatch2_word_r(0,0);	/* From sound cpu */
 
 		case 0x0010/2 :
 			switch (cischeat_ip_select & 0x3)
 			{
-				case 0 : return readinputport(6);		// Driving Wheel
-				case 1 : return 0xffff;					// Cockpit: Up / Down Position
-				case 2 : return 0xffff;					// Cockpit: Left / Right Position?
-				case 3 : return ~read_accelerator();	// Accelerator (Pedal)
+				case 0 : return readinputport(6);		/* Driving Wheel */
+				case 1 : return 0xffff;					/* Cockpit: Up / Down Position */
+				case 2 : return 0xffff;					/* Cockpit: Left / Right Position? */
+				case 3 : return ~read_accelerator();	/* Accelerator (Pedal) */
 				default: return 0xffff;
 			}
 
 
-		case 0x2200/2 : return readinputport(5);	// DSW 3 (4 bits)
+		case 0x2200/2 : return readinputport(5);	/* DSW 3 (4 bits) */
 
 		default:	SHOW_READ_ERROR("vreg %04X read!",offset*2);
 					return megasys1_vregs[offset];
@@ -257,35 +230,35 @@ WRITE16_HANDLER( bigrun_vregs_w )
 
 	switch (offset)
 	{
- 		case 0x0000/2   :	// leds
+ 		case 0x0000/2   :	/* leds */
 			if (ACCESSING_LSB)
 			{
 	 			coin_counter_w(0,new_data & 0x01);
 	 			coin_counter_w(1,new_data & 0x02);
-	 			set_led_status(0,new_data & 0x10);	// start button
-				set_led_status(1,new_data & 0x20);	// ?
+	 			set_led_status(0,new_data & 0x10);	/* start button */
+				set_led_status(1,new_data & 0x20);	/* ? */
 			}
 			break;
 
-		case 0x0002/2   :	// ?? 91/1/91/1 ...
+		case 0x0002/2   :	/* ?? 91/1/91/1 ... */
 			break;
 
- 		case 0x0004/2   :	// motor (seat?)
+ 		case 0x0004/2   :	/* motor (seat?) */
 			if (ACCESSING_LSB)
 				set_led_status(2, (new_data != old_data) ? 1 : 0);
  			break;
 
- 		case 0x0006/2   :	// motor (wheel?)
+ 		case 0x0006/2   :	/* motor (wheel?) */
 			break;
 
-		case 0x000a/2   :	// to sound cpu
+		case 0x000a/2   :	/* to sound cpu */
 			soundlatch_word_w(0,new_data,0);
 			break;
 
-		case 0x000c/2   :	break;	// ??
+		case 0x000c/2   :	break;	/* ?? */
 
 		case 0x0010/2   : cischeat_ip_select = new_data;	break;
-		case 0x0012/2   : cischeat_ip_select = new_data+1;	break; // value above + 1
+		case 0x0012/2   : cischeat_ip_select = new_data+1;	break; /* value above + 1 */
 
 		case 0x2000/2+0 : MEGASYS1_VREG_SCROLL(0,x)		break;
 		case 0x2000/2+1 : MEGASYS1_VREG_SCROLL(0,y)		break;
@@ -299,8 +272,8 @@ WRITE16_HANDLER( bigrun_vregs_w )
 		case 0x2100/2+1 : MEGASYS1_VREG_SCROLL(2,y)		break;
 		case 0x2100/2+2 : megasys1_set_vreg_flag(2,new_data);break;
 
-		case 0x2108/2   : break;	// ? written with 0 only
-		case 0x2208/2   : break;	// watchdog reset
+		case 0x2108/2   : break;	/* ? written with 0 only */
+		case 0x2208/2   : break;	/* watchdog reset */
 
 		/* Not sure about this one.. */
 		case 0x2308/2   :	cpunum_set_input_line(1, INPUT_LINE_RESET, (new_data & 2) ? ASSERT_LINE : CLEAR_LINE );
@@ -313,31 +286,27 @@ WRITE16_HANDLER( bigrun_vregs_w )
 }
 
 
-/**************************************************************************
-                                Cisco Heat
-**************************************************************************/
-
 READ16_HANDLER( cischeat_vregs_r )
 {
 	switch (offset)
 	{
-		case 0x0000/2 : return readinputport(1);	// Coins
+		case 0x0000/2 : return readinputport(1);	/* Coins */
 		case 0x0002/2 : return readinputport(2) +
-						(read_shift()<<1);			// Buttons
-		case 0x0004/2 : return readinputport(3);	// Motor Limit Switches
-		case 0x0006/2 : return readinputport(4);	// DSW 1 & 2
+						(read_shift()<<1);			/* Buttons */
+		case 0x0004/2 : return readinputport(3);	/* Motor Limit Switches */
+		case 0x0006/2 : return readinputport(4);	/* DSW 1 & 2 */
 
 		case 0x0010/2 :
 			switch (cischeat_ip_select & 0x3)
 			{
-				case 0 : return readinputport(6);	// Driving Wheel
-				case 1 : return ~0;					// Cockpit: Up / Down Position?
-				case 2 : return ~0;					// Cockpit: Left / Right Position?
+				case 0 : return readinputport(6);	/* Driving Wheel */
+				case 1 : return ~0;					/* Cockpit: Up / Down Position? */
+				case 2 : return ~0;					/* Cockpit: Left / Right Position? */
 				default: return ~0;
 			}
 
-		case 0x2200/2 : return readinputport(5);	// DSW 3 (4 bits)
-		case 0x2300/2 : return soundlatch2_r(0);	// From sound cpu
+		case 0x2200/2 : return readinputport(5);	/* DSW 3 (4 bits) */
+		case 0x2300/2 : return soundlatch2_r(0);	/* From sound cpu */
 
 		default:	SHOW_READ_ERROR("vreg %04X read!",offset*2);
 					return megasys1_vregs[offset];
@@ -351,29 +320,29 @@ WRITE16_HANDLER( cischeat_vregs_w )
 
 	switch (offset)
 	{
- 		case 0x0000/2   :	// leds
+ 		case 0x0000/2   :	/* leds */
 			if (ACCESSING_LSB)
 			{
 	 			coin_counter_w(0,new_data & 0x01);
 	 			coin_counter_w(1,new_data & 0x02);
-	 			set_led_status(0,new_data & 0x10);	// start button
-				set_led_status(1,new_data & 0x20);	// ?
+	 			set_led_status(0,new_data & 0x10);	/* start button */
+				set_led_status(1,new_data & 0x20);	/* ? */
 			}
 			break;
 
-		case 0x0002/2   :	// ?? 91/1/91/1 ...
+		case 0x0002/2   :	/* ?? 91/1/91/1 ... */
 			break;
 
- 		case 0x0004/2   :	// motor (seat?)
+ 		case 0x0004/2   :	/* motor (seat?) */
 			if (ACCESSING_LSB)
 				set_led_status(2, (new_data != old_data) ? 1 : 0);
  			break;
 
- 		case 0x0006/2   :	// motor (wheel?)
+ 		case 0x0006/2   :	/* motor (wheel?) */
 			break;
 
 		case 0x0010/2   : cischeat_ip_select = new_data;	break;
-		case 0x0012/2   : break; // value above + 1
+		case 0x0012/2   : break; /* value above + 1 */
 
 		case 0x2000/2+0 : MEGASYS1_VREG_SCROLL(0,x)		break;
 		case 0x2000/2+1 : MEGASYS1_VREG_SCROLL(0,y)		break;
@@ -387,8 +356,8 @@ WRITE16_HANDLER( cischeat_vregs_w )
 		case 0x2100/2+1 : MEGASYS1_VREG_SCROLL(2,y)		break;
 		case 0x2100/2+2 : megasys1_set_vreg_flag(2,new_data);break;
 
-		case 0x2108/2   : break;	// ? written with 0 only
-		case 0x2208/2   : break;	// watchdog reset
+		case 0x2108/2   : break;	/* ? written with 0 only */
+		case 0x2208/2   : break;	/* watchdog reset */
 
 		case 0x2300/2   :	/* Sound CPU: reads latch during int 4, and stores command */
 							soundlatch_word_w(0,new_data,0);
@@ -407,31 +376,27 @@ WRITE16_HANDLER( cischeat_vregs_w )
 
 
 
-/**************************************************************************
-                            F1 GrandPrix Star
-**************************************************************************/
-
 READ16_HANDLER( f1gpstar_vregs_r )
 {
 	switch (offset)
 	{
-		case 0x0000/2 :	// DSW 1&2: coinage changes with Country
+		case 0x0000/2 :	/* DSW 1&2: coinage changes with Country */
 		{
 			int val = readinputport(1);
-			if (val & 0x0200)	return readinputport(6) | val; 	// JP, US
-			else				return readinputport(7) | val; 	// UK, FR
+			if (val & 0x0200)	return readinputport(6) | val; 	/* JP, US */
+			else				return readinputport(7) | val; 	/* UK, FR */
 		}
 
-//      case 0x0002/2 : return 0xFFFF;
+/* case 0x0002/2 : return 0xFFFF; */
 		case 0x0004/2 :	return readinputport(2) +
-						       (read_shift()<<5);	// Buttons
+						       (read_shift()<<5);	/* Buttons */
 
-		case 0x0006/2 :	return readinputport(3);	// ? Read at boot only
-		case 0x0008/2 :	return soundlatch2_r(0);	// From sound cpu
+		case 0x0006/2 :	return readinputport(3);	/* ? Read at boot only */
+		case 0x0008/2 :	return soundlatch2_r(0);	/* From sound cpu */
 
-		case 0x000c/2 :	return readinputport(4);	// DSW 3
+		case 0x000c/2 :	return readinputport(4);	/* DSW 3 */
 
-		case 0x0010/2 :	// Accel + Driving Wheel
+		case 0x0010/2 :	/* Accel + Driving Wheel */
 			return (read_accelerator()&0xff) + ((readinputport(5)&0xff)<<8);
 
 		default:		SHOW_READ_ERROR("vreg %04X read!",offset*2);
@@ -454,10 +419,6 @@ READ16_HANDLER( f1gpstr2_vregs_r )
 	}
 }
 
-/**************************************************************************
-                            Wild Pilot
-**************************************************************************/
-
 READ16_HANDLER( wildplt_vregs_r )
 {
 	if ((offset >= 0x1000/2) && (offset < 0x2000/2))
@@ -465,13 +426,13 @@ READ16_HANDLER( wildplt_vregs_r )
 
 	switch (offset)
 	{
-		case 0x0000/2 :	return readinputport(0); // DSW 1 & 2
+		case 0x0000/2 :	return readinputport(0); /* DSW 1 & 2 */
 
-		case 0x0004/2 :	return readinputport(1); // Buttons
+		case 0x0004/2 :	return readinputport(1); /* Buttons */
 
-		case 0x0008/2 :	return soundlatch2_r(0); // From sound cpu
+		case 0x0008/2 :	return soundlatch2_r(0); /* From sound cpu */
 
-		case 0x0010/2 :	// X, Y
+		case 0x0010/2 :	/* X, Y */
 			return readinputport(2) | (readinputport(3)<<8);
 
 		case 0x0018/2 :
@@ -490,19 +451,19 @@ WRITE16_HANDLER( f1gpstar_vregs_w )
 	switch (offset)
 	{
 /*
-CPU #0 PC 00234A : Warning, vreg 0000 <- 0000
-CPU #0 PC 002350 : Warning, vreg 0002 <- 0000
-CPU #0 PC 00235C : Warning, vreg 0006 <- 0000
-*/
-		// "shudder" motors, leds
+ * CPU #0 PC 00234A : Warning, vreg 0000 <- 0000
+ * CPU #0 PC 002350 : Warning, vreg 0002 <- 0000
+ * CPU #0 PC 00235C : Warning, vreg 0006 <- 0000
+ */
+		/* "shudder" motors, leds */
 		case 0x0004/2   :
 			if (ACCESSING_LSB)
 			{
 	 			coin_counter_w(0,new_data & 0x01);
 	 			coin_counter_w(1,new_data & 0x02);
-				set_led_status(0,new_data & 0x04);	// start button
-				set_led_status(1,new_data & 0x20);	// ?
-				// wheel | seat motor
+				set_led_status(0,new_data & 0x04);	/* start button */
+				set_led_status(1,new_data & 0x20);	/* ? */
+				/* wheel | seat motor */
 				set_led_status(2, ((new_data >> 3) | (new_data >> 4)) & 1 );
 			}
 			break;
@@ -526,8 +487,8 @@ CPU #0 PC 00235C : Warning, vreg 0006 <- 0000
 		case 0x2100/2+1 : MEGASYS1_VREG_SCROLL(2,y)		break;
 		case 0x2100/2+2 : megasys1_set_vreg_flag(2,new_data);break;
 
-		case 0x2108/2   : break;	// ? written with 0 only
-		case 0x2208/2   : break;	// watchdog reset
+		case 0x2108/2   : break;	/* ? written with 0 only */
+		case 0x2208/2   : break;	/* watchdog reset */
 
 		/* Not sure about this one. Values: $10 then 0, $7 then 0 */
 		case 0x2308/2   :	cpunum_set_input_line(1, INPUT_LINE_RESET, (new_data & 1) ? ASSERT_LINE : CLEAR_LINE );
@@ -561,10 +522,6 @@ WRITE16_HANDLER( f1gpstr2_vregs_w )
 	}
 }
 
-/**************************************************************************
-                                Scud Hammer
-**************************************************************************/
-
 WRITE16_HANDLER( scudhamm_vregs_w )
 {
 	int new_data = COMBINE_DATA(&megasys1_vregs[offset]);
@@ -575,7 +532,7 @@ WRITE16_HANDLER( scudhamm_vregs_w )
 		case 0x000/2+1 : MEGASYS1_VREG_SCROLL(0,y)		break;
 		case 0x000/2+2 : megasys1_set_vreg_flag(0,new_data);break;
 
-//      UNUSED LAYER
+/* UNUSED LAYER */
 		case 0x008/2+0 :
 		case 0x008/2+1 :
 		case 0x008/2+2 :
@@ -594,42 +551,32 @@ WRITE16_HANDLER( scudhamm_vregs_w )
 
 
 
-/***************************************************************************
-
-
-                                Road Drawing
-
-
-***************************************************************************/
-
 /* horizontal size of 1 line and 1 tile of the road */
 #define X_SIZE (1024)
 #define TILE_SIZE (64)
 
 
-/**************************************************************************
+/*
+ *                     Cisco Heat road format
+ *
+ * Offset:     Bits:                   Value:
+ *
+ * 00.w                                Code
+ *
+ * 02.w                                X Scroll
+ *
+ * 04.w        fedc ---- ---- ----     unused?
+ *             ---- ba98 ---- ----     Priority
+ *             ---- ---- 76-- ----     unused?
+ *             ---- ---- --54 3210     Color
+ *
+ * 06.w                                Unused
+ */
 
-                        Cisco Heat road format
-
-
-    Offset:     Bits:                   Value:
-
-    00.w                                Code
-
-    02.w                                X Scroll
-
-    04.w        fedc ---- ---- ----     unused?
-                ---- ba98 ---- ----     Priority
-                ---- ---- 76-- ----     unused?
-                ---- ---- --54 3210     Color
-
-    06.w                                Unused
-
-**************************************************************************/
-
-/*  Draw the road in the given bitmap. The priority1 and priority2 parameters
-    specify the range of lines to draw  */
-
+/**
+ * Draw the road in the given bitmap. The priority1 and priority2 parameters
+ * specify the range of lines to draw
+ */
 void cischeat_draw_road(mame_bitmap *bitmap, const rectangle *cliprect, int road_num, int priority1, int priority2, int transparency)
 {
 	int curr_code,sx,sy;
@@ -688,38 +635,35 @@ void cischeat_draw_road(mame_bitmap *bitmap, const rectangle *cliprect, int road
 
 
 
-/**************************************************************************
+/*
+ *                     F1 GrandPrix Star road format
+ *
+ * Offset:     Bits:                   Value:
+ *
+ * 00.w        fedc ---- ---- ----     Priority
+ *             ---- ba98 7654 3210     X Scroll (After Zoom)
+ *
+ * 02.w        fedc ba-- ---- ----     unused?
+ *             ---- --98 7654 3210     X Zoom
+ *
+ * 04.w        fe-- ---- ---- ----     unused?
+ *             --dc ba98 ---- ----     Color
+ *             ---- ---- 7654 3210     ?
+ *
+ * 06.w                                Code
+ *
+ * Imagine an "empty" line, 2 * X_SIZE wide, with the gfx from
+ * the ROM - whose original size is X_SIZE - in the middle.
+ *
+ * Zooming acts on this latter and can shrink it to 1 pixel or
+ * widen it to 2 * X_SIZE, while *keeping it centered* in the
+ * empty line. Scrolling acts on the resulting line.
+ */
 
-                        F1 GrandPrix Star road format
-
-    Offset:     Bits:                   Value:
-
-    00.w        fedc ---- ---- ----     Priority
-                ---- ba98 7654 3210     X Scroll (After Zoom)
-
-    02.w        fedc ba-- ---- ----     unused?
-                ---- --98 7654 3210     X Zoom
-
-    04.w        fe-- ---- ---- ----     unused?
-                --dc ba98 ---- ----     Color
-                ---- ---- 7654 3210     ?
-
-    06.w                                Code
-
-
-    Imagine an "empty" line, 2 * X_SIZE wide, with the gfx from
-    the ROM - whose original size is X_SIZE - in the middle.
-
-    Zooming acts on this latter and can shrink it to 1 pixel or
-    widen it to 2 * X_SIZE, while *keeping it centered* in the
-    empty line. Scrolling acts on the resulting line.
-
-
-**************************************************************************/
-
-/*  Draw the road in the given bitmap. The priority1 and priority2 parameters
-    specify the range of lines to draw  */
-
+/**
+ * Draw the road in the given bitmap. The priority1 and priority2 parameters
+ * specify the range of lines to draw
+ */
 void f1gpstar_draw_road(mame_bitmap *bitmap, const rectangle *cliprect, int road_num, int priority1, int priority2, int transparency)
 {
 	int sx,sy;
@@ -734,7 +678,7 @@ void f1gpstar_draw_road(mame_bitmap *bitmap, const rectangle *cliprect, int road
 	int min_y = rect.min_y;
 	int max_y = rect.max_y;
 
-	int max_x = rect.max_x << 16;	// use fixed point values (16.16), for accuracy
+	int max_x = rect.max_x << 16;	/* use fixed point values (16.16), for accuracy */
 
 	if (priority1 < priority2)	{	min_priority = priority1;	max_priority = priority2; }
 	else						{	min_priority = priority2;	max_priority = priority1; }
@@ -771,8 +715,10 @@ void f1gpstar_draw_road(mame_bitmap *bitmap, const rectangle *cliprect, int road
 		xstart  = (X_SIZE - xscroll) * 0x10000;
 		xstart -= (X_SIZE * xscale) / 2;
 
-		/* let's approximate to the nearest greater integer value
-           to avoid holes in between tiles */
+		/*
+		 * let's approximate to the nearest greater integer value
+		 * to avoid holes in between tiles
+		 */
 		xscale += (1<<16)/TILE_SIZE;
 
 		/* Draw the line */
@@ -795,47 +741,46 @@ void f1gpstar_draw_road(mame_bitmap *bitmap, const rectangle *cliprect, int road
 }
 
 
-/***************************************************************************
-
-                Cisco Heat & F1 GP Star Sprites Drawing
-
-    Offset: Bits:                   Value:
-
-    00      fed- ---- ---- ----     unused?
-            ---c ---- ---- ----     Don't display this sprite
-            ---- ba98 ---- ----     unused?
-            ---- ---- 7654 ----     Number of tiles along Y, minus 1 (1-16)
-            ---- ---- ---- 3210     Number of tiles along X, minus 1 (1-16)
-
-    02/04   fed- ---- ---- ----     unused?
-            ---c ---- ---- ----     Flip X/Y
-            ---- ba9- ---- ----     ? X/Y zoom ?
-            ---- ---8 7654 3210     X/Y zoom
-
-    06/08   fedc ba-- ---- ----     ? X/Y position ?
-            ---- --98 7654 3210     X/Y position
-
-    0A                              0 ?
-
-    0C                              Code
-
-    0E      fed- ---- ---- ----     unused?
-            ---c ---- ---- ----     Use pen 0 as shadow
-            ---- ba98 ---- ----     Priority
-            ---- ---- 7--- ----     unused?
-            ---- ---- -654 3210     Color
-
-***************************************************************************/
+/*
+ *             Cisco Heat & F1 GP Star Sprites Drawing
+ *
+ * Offset: Bits:                   Value:
+ *
+ * 00      fed- ---- ---- ----     unused?
+ *         ---c ---- ---- ----     Don't display this sprite
+ *         ---- ba98 ---- ----     unused?
+ *         ---- ---- 7654 ----     Number of tiles along Y, minus 1 (1-16)
+ *         ---- ---- ---- 3210     Number of tiles along X, minus 1 (1-16)
+ *
+ * 02/04   fed- ---- ---- ----     unused?
+ *         ---c ---- ---- ----     Flip X/Y
+ *         ---- ba9- ---- ----     ? X/Y zoom ?
+ *         ---- ---8 7654 3210     X/Y zoom
+ *
+ * 06/08   fedc ba-- ---- ----     ? X/Y position ?
+ *         ---- --98 7654 3210     X/Y position
+ *
+ * 0A                              0 ?
+ *
+ * 0C                              Code
+ *
+ * 0E      fed- ---- ---- ----     unused?
+ *         ---c ---- ---- ----     Use pen 0 as shadow
+ *         ---- ba98 ---- ----     Priority
+ *         ---- ---- 7--- ----     unused?
+ *         ---- ---- -654 3210     Color
+ */
 
 #define SHRINK(_org_,_fact_) ( ( ( (_org_) << 16 ) * (_fact_ & 0x01ff) ) / 0x80 )
 
-/*  Draw sprites, in the given priority range, to a bitmap.
-
-    Priorities between 0 and 15 cover sprites whose priority nibble
-    is between 0 and 15. Priorities between 0+16 and 15+16 cover
-    sprites whose priority nibble is between 0 and 15 and whose
-    colour code's high bit is set.  */
-
+/**
+ * Draw sprites, in the given priority range, to a bitmap.
+ *
+ * Priorities between 0 and 15 cover sprites whose priority nibble
+ * is between 0 and 15. Priorities between 0+16 and 15+16 cover
+ * sprites whose priority nibble is between 0 and 15 and whose
+ * colour code's high bit is set.
+ */
 static void cischeat_draw_sprites(mame_bitmap *bitmap , const rectangle *cliprect, int priority1, int priority2)
 {
 	int x, sx, flipx, xzoom, xscale, xdim, xnum, xstart, xend, xinc;
@@ -895,8 +840,10 @@ static void cischeat_draw_sprites(mame_bitmap *bitmap , const rectangle *cliprec
 
 		if ( ( (xdim / 0x10000) == 0 ) || ( (ydim / 0x10000) == 0) )	continue;
 
-		/* the y pos passed to the hardware is the that of the last line,
-           we need the y pos of the first line  */
+		/*
+		 * the y pos passed to the hardware is the that of the last line,
+		 * we need the y pos of the first line
+		 */
 		sy -= (ydim * ynum);
 
 		code	=	source[ 6 ];
@@ -919,8 +866,10 @@ if ( (debugsprites) && ( ((attr & 0x0300)>>8) != (debugsprites-1) ) ) 	{ continu
 		yscale = ydim / 16;
 
 
-		/* let's approximate to the nearest greater integer value
-           to avoid holes in between tiles */
+		/*
+		 * let's approximate to the nearest greater integer value
+		 * to avoid holes in between tiles
+		 */
 		if (xscale & 0xffff)	xscale += (1<<16)/16;
 		if (yscale & 0xffff)	yscale += (1<<16)/16;
 
@@ -951,39 +900,36 @@ if ( (debugsprites) && ( ((attr & 0x0300)>>8) != (debugsprites-1) ) ) 	{ continu
 }
 
 
-/***************************************************************************
-
-                            Big Run Sprites Drawing
-
-    Offset: Bits:                   Value:
-
-    00      fed- ---- ---- ----     unused?
-            ---c ---- ---- ----     Don't display this sprite
-            ---- ba98 ---- ----     unused?
-            ---- ---- 7654 ----     Number of tiles along Y, minus 1 (1-16)
-            ---- ---- ---- 3210     Number of tiles along X, minus 1 (1-16)
-
-    02      fedc ba98 ---- ----     Y zoom
-            ---- ---- 7654 3210     X zoom
-
-    04/06   fed- ---- ---- ----
-            ---c ---- ---- ----     X/Y flip
-            ---- ba9- ---- ----
-            ---- ---8 7654 3210     X/Y position (signed)
-
-    08                              ?
-    0A                              ?
-
-    0C                              Code
-
-    0E      fed- ---- ---- ----     unused?
-            ---c ---- ---- ----     Use pen 0 as shadow
-            ---- ba98 ---- ----     Priority
-            ---- ---- 76-- ----     unused?
-            ---- ---- --54 3210     Color
-
-***************************************************************************/
-
+/**
+ *                         Big Run Sprites Drawing
+ *
+ * Offset: Bits:                   Value:
+ *
+ * 00      fed- ---- ---- ----     unused?
+ *         ---c ---- ---- ----     Don't display this sprite
+ *         ---- ba98 ---- ----     unused?
+ *         ---- ---- 7654 ----     Number of tiles along Y, minus 1 (1-16)
+ *         ---- ---- ---- 3210     Number of tiles along X, minus 1 (1-16)
+ *
+ * 02      fedc ba98 ---- ----     Y zoom
+ *         ---- ---- 7654 3210     X zoom
+ *
+ * 04/06   fed- ---- ---- ----
+ *         ---c ---- ---- ----     X/Y flip
+ *         ---- ba9- ---- ----
+ *         ---- ---8 7654 3210     X/Y position (signed)
+ *
+ * 08                              ?
+ * 0A                              ?
+ *
+ * 0C                              Code
+ *
+ * 0E      fed- ---- ---- ----     unused?
+ *         ---c ---- ---- ----     Use pen 0 as shadow
+ *         ---- ba98 ---- ----     Priority
+ *         ---- ---- 76-- ----     unused?
+ *         ---- ---- --54 3210     Color
+ */
 static void bigrun_draw_sprites(mame_bitmap *bitmap , const rectangle *cliprect, int priority1, int priority2)
 {
 	int x, sx, flipx, xzoom, xscale, xdim, xnum, xstart, xend, xinc;
@@ -1042,7 +988,7 @@ static void bigrun_draw_sprites(mame_bitmap *bitmap , const rectangle *cliprect,
 
 		if ( ( (xdim / 0x10000) == 0 ) || ( (ydim / 0x10000) == 0) )	continue;
 
-//      sy -= (ydim * ynum);
+/* sy -= (ydim * ynum); */
 
 		code	=	source[ 6 ];
 		attr	=	source[ 7 ];
@@ -1064,8 +1010,10 @@ if ( (debugsprites) && ( ((attr & 0x0300)>>8) != (debugsprites-1) ) ) 	{ continu
 		yscale = ydim / 16;
 
 
-		/* let's approximate to the nearest greater integer value
-           to avoid holes in between tiles */
+		/*
+		 * let's approximate to the nearest greater integer value
+		 * to avoid holes in between tiles
+		 */
 		if (xscale & 0xffff)	xscale += (1<<16)/16;
 		if (yscale & 0xffff)	yscale += (1<<16)/16;
 
@@ -1096,14 +1044,6 @@ if ( (debugsprites) && ( ((attr & 0x0300)>>8) != (debugsprites-1) ) ) 	{ continu
 }
 
 
-/***************************************************************************
-
-
-                                Screen Drawing
-
-
-***************************************************************************/
-
 #define CISCHEAT_LAYERSCTRL \
 debugsprites = 0; \
 if ( code_pressed(KEYCODE_Z) || code_pressed(KEYCODE_X) ) \
@@ -1131,10 +1071,6 @@ if ( code_pressed(KEYCODE_Z) || code_pressed(KEYCODE_X) ) \
 			megasys1_vregs[0],megasys1_vregs[1],megasys1_vregs[2],megasys1_vregs[3],megasys1_vregs[0xc/2] ); \
 }
 
-
-/**************************************************************************
-                                Big Run
-**************************************************************************/
 
 VIDEO_UPDATE( bigrun )
 {
@@ -1187,10 +1123,6 @@ VIDEO_UPDATE( bigrun )
 }
 
 
-/**************************************************************************
-                                Cisco Heat
-**************************************************************************/
-
 VIDEO_UPDATE( cischeat )
 {
 	int megasys1_active_layers1, flag;
@@ -1241,10 +1173,6 @@ VIDEO_UPDATE( cischeat )
 
 
 
-/**************************************************************************
-                            F1 GrandPrix Star
-**************************************************************************/
-
 VIDEO_UPDATE( f1gpstar )
 {
 	int megasys1_active_layers1, flag;
@@ -1269,7 +1197,7 @@ VIDEO_UPDATE( f1gpstar )
 
 	fillbitmap(bitmap,Machine->pens[0],cliprect);
 
-/*  1: clouds 5, grad 7, road 0     2: clouds 5, grad 7, road 0, tunnel roof 0 */
+/* 1: clouds 5, grad 7, road 0     2: clouds 5, grad 7, road 0, tunnel roof 0 */
 
 	/* road 1!! 0!! */					/* bitmap, road, min_priority, max_priority, transparency */
 	if (megasys1_active_layers & 0x20)	f1gpstar_draw_road(bitmap,cliprect,1,6,7,TRANSPARENCY_PEN);
@@ -1298,10 +1226,6 @@ VIDEO_UPDATE( f1gpstar )
 }
 
 
-
-/**************************************************************************
-                                Scud Hammer
-**************************************************************************/
 
 extern UINT16 scudhamm_motor_command;
 
@@ -1341,15 +1265,17 @@ if ( code_pressed(KEYCODE_Z) || code_pressed(KEYCODE_X) )
 #endif
 
 	cischeat_tmap_SET_SCROLL(0)
-//  cischeat_tmap_SET_SCROLL(1)
+/* cischeat_tmap_SET_SCROLL(1) */
 	cischeat_tmap_SET_SCROLL(2)
 
 	fillbitmap(bitmap,Machine->pens[0],cliprect);
 
 	flag = 0;
 	cischeat_tmap_DRAW(0)
-//  else fillbitmap(bitmap,Machine->pens[0],cliprect);
-//  cischeat_tmap_DRAW(1)
+/*
+ * else fillbitmap(bitmap,Machine->pens[0],cliprect);
+ * cischeat_tmap_DRAW(1)
+ */
 	if (megasys1_active_layers & 0x08)	cischeat_draw_sprites(bitmap,cliprect,0,15);
 	cischeat_tmap_DRAW(2)
 

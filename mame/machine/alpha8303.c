@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:hap
-/***************************************************************************
-
-    Alpha Denshi ALPHA-8303 protection controller.
-    Hitachi HD44801 with external bytecode program RAM.
-
-***************************************************************************/
+/*
+ * Alpha Denshi ALPHA-8303 protection controller.
+ * Hitachi HD44801 with external bytecode program RAM.
+ */
 
 #include "driver.h"
 #include "includes/alpha8303.h"
@@ -24,7 +22,9 @@ static UINT8 *firmware;
 static int bus;
 static mame_timer *execution_timer;
 
-/* The upper RAM files mirror their sixteen physical nibbles. */
+/**
+ * The upper RAM files mirror their sixteen physical nibbles.
+ */
 static UINT8 data_read(int address)
 {
 	address &= 0xff;
@@ -47,8 +47,10 @@ static UINT16 rom_read(int address)
 
 static void update_external_ram(void)
 {
-	/* WR is a level, not a strobe.  Address and data changes can each
-	   complete a write while the controller owns the shared bus. */
+	/*
+	 * WR is a level, not a strobe.  Address and data changes can each
+	 * complete a write while the controller owns the shared bus.
+	 */
 	if (bus && (mcu.d & 0x0c) == 0x0c)
 	{
 		int address = ((mcu.d << 8) & 0x300) | (mcu.r[2] << 4) | mcu.r[3];
@@ -1047,8 +1049,10 @@ static void execute_run(void)
 
 static void execute_tick(int param)
 {
-	/* Eight machine cycles per 64 us at 500 kHz, four clocks per cycle.
-	   Preserve cycle debt so multi-cycle instructions never accelerate time. */
+	/*
+	 * Eight machine cycles per 64 us at 500 kHz, four clocks per cycle.
+	 * Preserve cycle debt so multi-cycle instructions never accelerate time.
+	 */
 	mcu.icount += 8;
 	execute_run();
 }

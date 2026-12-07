@@ -1,81 +1,76 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Data East Hardware
- 'Simple' 156 based board  (PCB DE-0409-1)
-
- and Mitchell PCB MT5601-0 (slightly different component arrangement to Deco PCB)
-
-
-  this is a 32-bit cpu connected to 16-bit hardware
-  only ROM and System Work Ram is accessed via all 32 data lines
-  we should throw away the MSB for other accesses
-
-  Info from Charles MacDonald:
-
-  - The sound effects 6295 is clocked at exactly half the rate of the
-  music 6295.
-  - Both have the SS pin pulled high to select the sample rate of the
-  ADPCM data. Depends on the input clock though, the rates are described
-  in the data sheet.
-  - Both are connected directly to their ROMs with no swapping on the
-  address or data lines. The music ROM is a 16-bit ROM in byte mode.
-
-  The 156 data bus has pull-up resistors so reading unused locations will
-  return $FFFF.
-
-  I traced out all the connections and confirmed that both video chips (52
-  and 141) really are on the lower 16 bits of the 32-bit data bus, same
-  with the palette RAM. Just the program ROM and 4K internal RAM to the
-  223 should be accessed as 32-bit. Not sure why that part isn't working
-  right though.
-
-  notes:
-
-  Magical Drop / Magical Drop Plus / Chain Reaction
-
-  Random crashes at 7mhz..
-
--- check this ---
-
-I think the OKI M6295 clocks from Heavy Smash are correct at least for the
-Mitchell games:
-
-
- - OKI M6295(1) clock: 1.000MHz (28 / 28), sample rate = 1000000 / 132
- - OKI M6295(2) clock: 2.000MHz (28 / 14), sample rate = 2000000 / 132
-
-
--- additional notes from Charles --
-
-Each game has a 512K block of memory that is decoded in the same way.
-One of the PALs controls where this block starts at, for example
-0x380000 for Magical Drop and 0x180000 for Osman:
-
-000000-00FFFF : Main RAM (16K)
-010000-01FFFF : Sprite RAM (8K)
-020000-02FFFF : Palette RAM (4K)
-030000-03FFFF : simpl156_system_r / simpl156_eeprom_w
-040000-04FFFF : PF1,2 control registers
-050000-05FFFF : PF1,2 name tables
-060000-06FFFF : PF1,2 row scroll
-070000-07FFFF : Control register
-
-The ordering of items within the block does not change and the size of
-each region is always 64K. If any RAM or other I/O has to be mirrored,
-it likely fills out the entire 64K range.
-
-The control register (marked as MWA_NOP in the driver) pulls one of the
-DE156 pins high for a brief moment and low again. Perhaps it triggers an
-interrupt or reset? It doesn't seem to be connected to anything else, at
-least on my board.
-
-The sprite chip has 16K RAM but the highest address line is tied to
-ground, so only 8K is available. This is correctly implemented in the
-driver, I'm mentioning it to confirm it isn't banked or anything like that.
-
-
-
-*/
+/*
+ * Data East Hardware
+ *  'Simple' 156 based board  (PCB DE-0409-1)
+ *
+ *  and Mitchell PCB MT5601-0 (slightly different component arrangement to Deco PCB)
+ *
+ *   this is a 32-bit cpu connected to 16-bit hardware
+ *   only ROM and System Work Ram is accessed via all 32 data lines
+ *   we should throw away the MSB for other accesses
+ *
+ *   Info from Charles MacDonald:
+ *
+ *   - The sound effects 6295 is clocked at exactly half the rate of the
+ *   music 6295.
+ *   - Both have the SS pin pulled high to select the sample rate of the
+ *   ADPCM data. Depends on the input clock though, the rates are described
+ *   in the data sheet.
+ *   - Both are connected directly to their ROMs with no swapping on the
+ *   address or data lines. The music ROM is a 16-bit ROM in byte mode.
+ *
+ *   The 156 data bus has pull-up resistors so reading unused locations will
+ *   return $FFFF.
+ *
+ *   I traced out all the connections and confirmed that both video chips (52
+ *   and 141) really are on the lower 16 bits of the 32-bit data bus, same
+ *   with the palette RAM. Just the program ROM and 4K internal RAM to the
+ *   223 should be accessed as 32-bit. Not sure why that part isn't working
+ *   right though.
+ *
+ *   notes:
+ *
+ *   Magical Drop / Magical Drop Plus / Chain Reaction
+ *
+ *   Random crashes at 7mhz..
+ *
+ * -- check this ---
+ *
+ * I think the OKI M6295 clocks from Heavy Smash are correct at least for the
+ * Mitchell games:
+ *
+ *  - OKI M6295(1) clock: 1.000MHz (28 / 28), sample rate = 1000000 / 132
+ *  - OKI M6295(2) clock: 2.000MHz (28 / 14), sample rate = 2000000 / 132
+ *
+ * -- additional notes from Charles --
+ *
+ * Each game has a 512K block of memory that is decoded in the same way.
+ * One of the PALs controls where this block starts at, for example
+ * 0x380000 for Magical Drop and 0x180000 for Osman:
+ *
+ * 000000-00FFFF : Main RAM (16K)
+ * 010000-01FFFF : Sprite RAM (8K)
+ * 020000-02FFFF : Palette RAM (4K)
+ * 030000-03FFFF : simpl156_system_r / simpl156_eeprom_w
+ * 040000-04FFFF : PF1,2 control registers
+ * 050000-05FFFF : PF1,2 name tables
+ * 060000-06FFFF : PF1,2 row scroll
+ * 070000-07FFFF : Control register
+ *
+ * The ordering of items within the block does not change and the size of
+ * each region is always 64K. If any RAM or other I/O has to be mirrored,
+ * it likely fills out the entire 64K range.
+ *
+ * The control register (marked as MWA_NOP in the driver) pulls one of the
+ * DE156 pins high for a brief moment and low again. Perhaps it triggers an
+ * interrupt or reset? It doesn't seem to be connected to anything else, at
+ * least on my board.
+ *
+ * The sprite chip has 16K RAM but the highest address line is tied to
+ * ground, so only 8K is available. This is correctly implemented in the
+ * driver, I'm mentioning it to confirm it isn't banked or anything like that.
+ */
 
 extern void decrypt156(void);
 
@@ -100,8 +95,8 @@ INPUT_PORTS_START( simpl156 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
-	PORT_BIT( 0x00f0, IP_ACTIVE_HIGH, IPT_VBLANK ) // all bits? check..
-	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_SPECIAL ) // eeprom?..
+	PORT_BIT( 0x00f0, IP_ACTIVE_HIGH, IPT_VBLANK ) /* all bits? check.. */
+	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_SPECIAL ) /* eeprom?.. */
 
 
 	PORT_START	/* 16bit */
@@ -211,8 +206,9 @@ static WRITE32_HANDLER( oki2_w )
 	OKIM6295_data_1_w(0, data & 0xff);
 }
 
-/* we need to throw away bits for all ram accesses as the devices are connected as 16-bit */
-
+/**
+ * We need to throw away bits for all ram accesses as the devices are connected as 16-bit
+ */
 READ32_HANDLER( simpl156_spriteram_r )
 {
 	return spriteram32[offset]^0xffff0000;
@@ -312,11 +308,11 @@ WRITE32_HANDLER( simpl156_pf2_data_w )
 
 /* Chain Reaction */
 static ADDRESS_MAP_START( chainrec_map, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x000000, 0x07ffff) AM_ROM // rom (32-bit)
+	AM_RANGE(0x000000, 0x07ffff) AM_ROM /* rom (32-bit) */
 	AM_RANGE(0x200000, 0x200003) AM_READ(simpl156_inputs_read)
-	AM_RANGE(0x201000, 0x201fff) AM_RAM AM_BASE(&simpl156_systemram) // work ram (32-bit)
+	AM_RANGE(0x201000, 0x201fff) AM_RAM AM_BASE(&simpl156_systemram) /* work ram (32-bit) */
 	AM_RANGE(0x3c0000, 0x3c0003) AM_READWRITE(oki2_r,oki2_w)
-	AM_RANGE(0x400000, 0x407fff) AM_READWRITE(simpl156_mainram_r, simpl156_mainram_w) AM_BASE(&simpl156_mainram) // main ram?
+	AM_RANGE(0x400000, 0x407fff) AM_READWRITE(simpl156_mainram_r, simpl156_mainram_w) AM_BASE(&simpl156_mainram) /* main ram? */
 	AM_RANGE(0x410000, 0x411fff) AM_READWRITE(simpl156_spriteram_r, simpl156_spriteram_w) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x420000, 0x420fff) AM_READWRITE(simpl156_palette_r,simpl156_palette_w)
 	AM_RANGE(0x430000, 0x430003) AM_READWRITE(simpl156_system_r,simpl156_eeprom_w)
@@ -326,7 +322,7 @@ static ADDRESS_MAP_START( chainrec_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x454000, 0x455fff) AM_READWRITE(simpl156_pf2_data_r, simpl156_pf2_data_w)
 	AM_RANGE(0x460000, 0x461fff) AM_READWRITE(simpl156_pf1_rowscroll_r, simpl156_pf1_rowscroll_w)
 	AM_RANGE(0x464000, 0x465fff) AM_READWRITE(simpl156_pf2_rowscroll_r, simpl156_pf2_rowscroll_w)
-	AM_RANGE(0x470000, 0x470003) AM_RAM AM_WRITE(MWA32_NOP) // ??
+	AM_RANGE(0x470000, 0x470003) AM_RAM AM_WRITE(MWA32_NOP) /* ?? */
 	AM_RANGE(0x480000, 0x480003) AM_READWRITE(oki_r,oki_w)
 ADDRESS_MAP_END
 
@@ -335,9 +331,9 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( magdrop_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
 	AM_RANGE(0x200000, 0x200003) AM_READ(simpl156_inputs_read)
-	AM_RANGE(0x201000, 0x201fff) AM_RAM AM_BASE(&simpl156_systemram) // work ram (32-bit)
+	AM_RANGE(0x201000, 0x201fff) AM_RAM AM_BASE(&simpl156_systemram) /* work ram (32-bit) */
 	AM_RANGE(0x340000, 0x340003) AM_READWRITE(oki2_r,oki2_w)
-	AM_RANGE(0x380000, 0x387fff) AM_READWRITE(simpl156_mainram_r, simpl156_mainram_w) AM_BASE(&simpl156_mainram) // main ram?
+	AM_RANGE(0x380000, 0x387fff) AM_READWRITE(simpl156_mainram_r, simpl156_mainram_w) AM_BASE(&simpl156_mainram) /* main ram? */
 	AM_RANGE(0x390000, 0x391fff) AM_READWRITE(simpl156_spriteram_r, simpl156_spriteram_w) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x3a0000, 0x3a0fff) AM_READWRITE(simpl156_palette_r,simpl156_palette_w)
 	AM_RANGE(0x3b0000, 0x3b0003) AM_READWRITE(simpl156_system_r,simpl156_eeprom_w)
@@ -347,7 +343,7 @@ static ADDRESS_MAP_START( magdrop_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x3d4000, 0x3d5fff) AM_READWRITE(simpl156_pf2_data_r, simpl156_pf2_data_w)
 	AM_RANGE(0x3e0000, 0x3e1fff) AM_READWRITE(simpl156_pf1_rowscroll_r, simpl156_pf1_rowscroll_w)
 	AM_RANGE(0x3e4000, 0x3e5fff) AM_READWRITE(simpl156_pf2_rowscroll_r, simpl156_pf2_rowscroll_w)
-	AM_RANGE(0x3f0000, 0x3f0003) AM_RAM AM_WRITE(MWA32_NOP) //?
+	AM_RANGE(0x3f0000, 0x3f0003) AM_RAM AM_WRITE(MWA32_NOP) /* ? */
 	AM_RANGE(0x400000, 0x400003) AM_READWRITE(oki_r,oki_w)
 ADDRESS_MAP_END
 
@@ -355,9 +351,9 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( magdropp_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
 	AM_RANGE(0x200000, 0x200003) AM_READ(simpl156_inputs_read)
-	AM_RANGE(0x201000, 0x201fff) AM_RAM AM_BASE(&simpl156_systemram) // work ram (32-bit)
+	AM_RANGE(0x201000, 0x201fff) AM_RAM AM_BASE(&simpl156_systemram) /* work ram (32-bit) */
 	AM_RANGE(0x4c0000, 0x4c0003) AM_READWRITE(oki2_r,oki2_w)
-	AM_RANGE(0x680000, 0x687fff) AM_READWRITE(simpl156_mainram_r, simpl156_mainram_w) AM_BASE(&simpl156_mainram) // main ram?
+	AM_RANGE(0x680000, 0x687fff) AM_READWRITE(simpl156_mainram_r, simpl156_mainram_w) AM_BASE(&simpl156_mainram) /* main ram? */
 	AM_RANGE(0x690000, 0x691fff) AM_READWRITE(simpl156_spriteram_r, simpl156_spriteram_w) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x6a0000, 0x6a0fff) AM_READWRITE(simpl156_palette_r,simpl156_palette_w)
 	AM_RANGE(0x6b0000, 0x6b0003) AM_READWRITE(simpl156_system_r,simpl156_eeprom_w)
@@ -367,7 +363,7 @@ static ADDRESS_MAP_START( magdropp_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x6d4000, 0x6d5fff) AM_READWRITE(simpl156_pf2_data_r, simpl156_pf2_data_w)
 	AM_RANGE(0x6e0000, 0x6e1fff) AM_READWRITE(simpl156_pf1_rowscroll_r, simpl156_pf1_rowscroll_w)
 	AM_RANGE(0x6e4000, 0x6e5fff) AM_READWRITE(simpl156_pf2_rowscroll_r, simpl156_pf2_rowscroll_w)
-	AM_RANGE(0x6f0000, 0x6f0003) AM_RAM AM_WRITE(MWA32_NOP) // ?
+	AM_RANGE(0x6f0000, 0x6f0003) AM_RAM AM_WRITE(MWA32_NOP) /* ? */
 	AM_RANGE(0x780000, 0x780003) AM_READWRITE(oki_r,oki_w)
 ADDRESS_MAP_END
 
@@ -376,7 +372,7 @@ static ADDRESS_MAP_START( mitchell156_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
 	AM_RANGE(0x100000, 0x100003) AM_READWRITE(oki_r,oki_w)
 	AM_RANGE(0x140000, 0x140003) AM_READWRITE(oki2_r,oki2_w)
-	AM_RANGE(0x180000, 0x187fff) AM_READWRITE(simpl156_mainram_r, simpl156_mainram_w) AM_BASE(&simpl156_mainram) // main ram
+	AM_RANGE(0x180000, 0x187fff) AM_READWRITE(simpl156_mainram_r, simpl156_mainram_w) AM_BASE(&simpl156_mainram) /* main ram */
 	AM_RANGE(0x190000, 0x191fff) AM_READWRITE(simpl156_spriteram_r, simpl156_spriteram_w) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x1a0000, 0x1a0fff) AM_READWRITE(simpl156_palette_r,simpl156_palette_w)
 	AM_RANGE(0x1b0000, 0x1b0003) AM_READWRITE(simpl156_system_r,simpl156_eeprom_w)
@@ -386,15 +382,15 @@ static ADDRESS_MAP_START( mitchell156_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x1d4000, 0x1d5fff) AM_READWRITE(simpl156_pf2_data_r, simpl156_pf2_data_w)
 	AM_RANGE(0x1e0000, 0x1e1fff) AM_READWRITE(simpl156_pf1_rowscroll_r, simpl156_pf1_rowscroll_w)
 	AM_RANGE(0x1e4000, 0x1e5fff) AM_READWRITE(simpl156_pf2_rowscroll_r, simpl156_pf2_rowscroll_w)
-	AM_RANGE(0x1f0000, 0x1f0003) AM_RAM AM_WRITE(MWA32_NOP) // ?
+	AM_RANGE(0x1f0000, 0x1f0003) AM_RAM AM_WRITE(MWA32_NOP) /* ? */
 	AM_RANGE(0x200000, 0x200003) AM_READ(simpl156_inputs_read)
-	AM_RANGE(0x201000, 0x201fff) AM_RAM AM_BASE(&simpl156_systemram) // work ram (32-bit)
+	AM_RANGE(0x201000, 0x201fff) AM_RAM AM_BASE(&simpl156_systemram) /* work ram (32-bit) */
 ADDRESS_MAP_END
 
 /* Joe and Mac Returns */
 static ADDRESS_MAP_START( joemacr_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
-	AM_RANGE(0x100000, 0x107fff) AM_READWRITE(simpl156_mainram_r, simpl156_mainram_w) AM_BASE(&simpl156_mainram) // main ram
+	AM_RANGE(0x100000, 0x107fff) AM_READWRITE(simpl156_mainram_r, simpl156_mainram_w) AM_BASE(&simpl156_mainram) /* main ram */
 	AM_RANGE(0x110000, 0x111fff) AM_READWRITE(simpl156_spriteram_r, simpl156_spriteram_w) AM_BASE(&spriteram32) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x120000, 0x120fff) AM_READWRITE(simpl156_palette_r,simpl156_palette_w)
 	AM_RANGE(0x130000, 0x130003) AM_READWRITE(simpl156_system_r,simpl156_eeprom_w)
@@ -404,11 +400,11 @@ static ADDRESS_MAP_START( joemacr_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x154000, 0x155fff) AM_READWRITE(simpl156_pf2_data_r, simpl156_pf2_data_w)
 	AM_RANGE(0x160000, 0x161fff) AM_READWRITE(simpl156_pf1_rowscroll_r, simpl156_pf1_rowscroll_w)
 	AM_RANGE(0x164000, 0x165fff) AM_READWRITE(simpl156_pf2_rowscroll_r, simpl156_pf2_rowscroll_w)
-	AM_RANGE(0x170000, 0x170003) AM_RAM AM_WRITE(MWA32_NOP) // ?
+	AM_RANGE(0x170000, 0x170003) AM_RAM AM_WRITE(MWA32_NOP) /* ? */
 	AM_RANGE(0x180000, 0x180003) AM_READWRITE(oki_r,oki_w)
 	AM_RANGE(0x1c0000, 0x1c0003) AM_READWRITE(oki2_r,oki2_w)
 	AM_RANGE(0x200000, 0x200003) AM_READ(simpl156_inputs_read)
-	AM_RANGE(0x201000, 0x201fff) AM_RAM AM_BASE(&simpl156_systemram) // work ram (32-bit)
+	AM_RANGE(0x201000, 0x201fff) AM_RAM AM_BASE(&simpl156_systemram) /* work ram (32-bit) */
 ADDRESS_MAP_END
 
 
@@ -461,7 +457,7 @@ NVRAM_HANDLER( simpl156 )
 		EEPROM_save(file);
 	else
 	{
-		EEPROM_init(&eeprom_interface_93C46);// 93c45
+		EEPROM_init(&eeprom_interface_93C46); /* 93c45 */
 
 		if (file) EEPROM_load(file);
 		else
@@ -487,7 +483,7 @@ static MACHINE_DRIVER_START( chainrec )
 
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(800)
-	MDRV_NVRAM_HANDLER(simpl156) // 93C45
+	MDRV_NVRAM_HANDLER(simpl156) /* 93C45 */
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -585,43 +581,39 @@ DRIVER_INIT(simpl156)
 
 
 /*
-Osman
-Mitchell Corp., 1996
-
-This game runs on Data East hardware. The game is very
-similar to Strider.
-
-PCB Layout
-----------
-
-DEC-22VO
-MT5601-0
-------------------------------------------------------------
-|                 MCF04.14H     MCF-03.14D     MCF-02.14A  |
-|                                                          |
-|     OKI M6295   SA01-0.13H            52     MCF-01.13A  |
-|                                                          |
---|   OKI M6295                                            |
-  |                                                        |
---|                               CY7C185-25   MCF-00.9A   |
-|                                 CY7C185-25               |
-|                                                          |
-|                                                          |
-|J                     GAL16V8           28.000MHz         |
-|A                  CY7C185-25                             |
-|M                  CY7C185-25     141                     |
-|M                                                         |
-|A          223                                            |
-|                                             GAL16V8      |
-|                                GAL16V8                   |
-|                             CY7C185-25   223             |
---|                93C45.2H   CY7C185-25                   |
-  |                                                  156   |
---| TESTSW                  SA00-0.1E                      |
-|                                                          |
-------------------------------------------------------------
-
-*/
+ * Osman
+ * Mitchell Corp., 1996
+ *
+ * This game runs on Data East hardware. The game is very
+ * similar to Strider.
+ *
+ * PCB Layout
+ *
+ * DEC-22VO
+ * MT5601-0
+ * |                 MCF04.14H     MCF-03.14D     MCF-02.14A  |
+ * |                                                          |
+ * |     OKI M6295   SA01-0.13H            52     MCF-01.13A  |
+ * |                                                          |
+ * --|   OKI M6295                                            |
+ *   |                                                        |
+ * --|                               CY7C185-25   MCF-00.9A   |
+ * |                                 CY7C185-25               |
+ * |                                                          |
+ * |                                                          |
+ * |J                     GAL16V8           28.000MHz         |
+ * |A                  CY7C185-25                             |
+ * |M                  CY7C185-25     141                     |
+ * |M                                                         |
+ * |A          223                                            |
+ * |                                             GAL16V8      |
+ * |                                GAL16V8                   |
+ * |                             CY7C185-25   223             |
+ * --|                93C45.2H   CY7C185-25                   |
+ *   |                                                  156   |
+ * --| TESTSW                  SA00-0.1E                      |
+ * |                                                          |
+ */
 
 ROM_START( osman )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* DE156 code (encrypted) */
@@ -646,8 +638,10 @@ ROM_START( osman )
 	ROM_LOAD( "mcf-05.12f",    0x00000, 0x200000, CRC(f007d376) SHA1(4ba20e5dabeacc3278b7f30c4462864cbe8f6984) )
 ROM_END
 
-/* NOTE: Cannon Dancer uses IDENTICAL roms to Osman
-   Region is contained in the eeprom settings which we set in the INIT function */
+/*
+ * NOTE: Cannon Dancer uses IDENTICAL roms to Osman
+ * Region is contained in the eeprom settings which we set in the INIT function
+ */
 ROM_START( candance )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* DE156 code (encrypted) */
 	ROM_LOAD( "sa00-0.1e",    0x000000, 0x080000, CRC(ec6b3257) SHA1(10a42a680ce122ab030eaa2ccd99d302cb77854e) )
@@ -672,28 +666,25 @@ ROM_START( candance )
 ROM_END
 
 /*
-
-Chain Reaction
-Data East 1995
-
-DE-0409-1
-
-156           E1
-       223    2063     93C45
-              2063
-                              223
-               141
-       28MHz         5864
-                     5864
-            6264
-            6264
-  MCC-00
-
-  U5  U6     52      MCC-03   AD-65
-  U3  U4             MCC-04   AD-65
-
-
-*/
+ * Chain Reaction
+ * Data East 1995
+ *
+ * DE-0409-1
+ *
+ * 156           E1
+ *        223    2063     93C45
+ *               2063
+ *                               223
+ *                141
+ *        28MHz         5864
+ *                      5864
+ *             6264
+ *             6264
+ *   MCC-00
+ *
+ *   U5  U6     52      MCC-03   AD-65
+ *   U3  U4             MCC-04   AD-65
+ */
 
 ROM_START( chainrec )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* DE156 code (encrypted) */
@@ -757,19 +748,19 @@ ROM_START( magdropp )
 	ROM_LOAD( "eeprom.2h",    0x00, 0x80, CRC(d13d9edd) SHA1(e98ee2b696f0a7a8752dc30ef8b41bfe6598cbe4) )
 ROM_END
 
-/* Charlie Ninja
-
-Charlie Ninja by Mitchell
-
-rom E1  27c4002  labeled "ND 00-1"
-rom H13  27c2001  labeled "ND 01-0"
-
-maskrom b14  27c800  labeled "MBR-01"
-maskrom h14  27c800  labeled "MBR-03"
-maskrom h12  27c800  labeled "MBR-02"
-maskrom b9   27c160  labeled "MBR-00"
-
-*/
+/*
+ * Charlie Ninja
+ *
+ * Charlie Ninja by Mitchell
+ *
+ * rom E1  27c4002  labeled "ND 00-1"
+ * rom H13  27c2001  labeled "ND 01-0"
+ *
+ * maskrom b14  27c800  labeled "MBR-01"
+ * maskrom h14  27c800  labeled "MBR-03"
+ * maskrom h12  27c800  labeled "MBR-02"
+ * maskrom b9   27c160  labeled "MBR-00"
+ */
 
 ROM_START( charlien )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* DE156 code (encrypted) */
@@ -789,59 +780,59 @@ ROM_START( charlien )
 	ROM_LOAD( "nd01-0.h13",    0x00000, 0x40000,  CRC(635a100a) SHA1(f6ec70890892e7557097ccd519de37247bb8c98d) )
 
 	ROM_REGION( 0x200000, REGION_SOUND2, 0 ) /* samples? (banked?) */
-	ROM_LOAD( "mbr-02.h12",    0x00000, 0x100000, CRC(4f67d333) SHA1(608f921bfa6b7020c0ce72e5229b3f1489208b23) ) // 00, 01, 04, 05
+	ROM_LOAD( "mbr-02.h12",    0x00000, 0x100000, CRC(4f67d333) SHA1(608f921bfa6b7020c0ce72e5229b3f1489208b23) ) /* 00, 01, 04, 05 */
 ROM_END
 
 
 /*
-This is a bootleg (converted) board, dumped by Marco_A
-there was a 42-pin rom which isn't dumped, i imagine its sound..
-
-there is a rom which still looks to be encrypted, i guess its the cpu code
-*/
+ * This is a bootleg (converted) board, dumped by Marco_A
+ * there was a 42-pin rom which isn't dumped, i imagine its sound..
+ *
+ * there is a rom which still looks to be encrypted, i guess its the cpu code
+ */
 
 ROM_START( joemacr )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* DE156 code (encrypted) */
 	ROM_LOAD( "05.rom",    0x000000, 0x080000,  CRC(74e9a158) SHA1(eee447303ac0884e152b89f59a9694afade87336) )
 
-	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE )  // rebuilt with roms from other set
+	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE )  /* rebuilt with roms from other set */
 	ROM_LOAD( "01.rom",    0x000000, 0x080000,  CRC(4da4a2c1) SHA1(1ed4bd4337d8b185b56e326e662a8715e4d09e17) )
 	ROM_LOAD( "02.rom",    0x080000, 0x080000,  CRC(642c08db) SHA1(9a541fd56ae34c24f803e08869702be6fafd81d1) )
 
 	ROM_REGION( 0x100000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD16_BYTE( "mbn01",    0x000001, 0x080000, CRC(a3a37353) SHA1(c4509c8268afb647c20e71b42ae8ebd2bdf075e6) ) // 03.bin
-	ROM_LOAD16_BYTE( "mbn02",    0x000000, 0x080000,  CRC(aa2230c5) SHA1(43b7ac5c69cde1840a5255a8897e1c5d5f89fd7b) ) // 04.bin
+	ROM_LOAD16_BYTE( "mbn01",    0x000001, 0x080000, CRC(a3a37353) SHA1(c4509c8268afb647c20e71b42ae8ebd2bdf075e6) ) /* 03.bin */
+	ROM_LOAD16_BYTE( "mbn02",    0x000000, 0x080000,  CRC(aa2230c5) SHA1(43b7ac5c69cde1840a5255a8897e1c5d5f89fd7b) ) /* 04.bin */
 
 	ROM_REGION( 0x80000, REGION_SOUND1, 0 ) /* Oki samples */
-	ROM_LOAD( "mbn04",    0x00000, 0x40000,  CRC(dcbd4771) SHA1(2a1ab6b0fc372333c7eb17aab077fe1ca5ba1dea) ) // 07.rom
+	ROM_LOAD( "mbn04",    0x00000, 0x40000,  CRC(dcbd4771) SHA1(2a1ab6b0fc372333c7eb17aab077fe1ca5ba1dea) ) /* 07.rom */
 
 	ROM_REGION( 0x200000, REGION_SOUND2, 0 ) /* samples? (banked?) not in this set */
 	ROM_LOAD( "mbn03",    0x00000, 0x200000, CRC(70b71a2a) SHA1(45851b0692de73016fc9b913316001af4690534c) )
 ROM_END
 
-/* Joe and Mac Returns
-
-Joe and Mac Returns
-Data East 1994
-
-DE-0491-1
-
-156         MW00
-      223              223
-             141
-
-  MBN00
-
-  MBN01   52   MBN03  M6295
-  MBN02        MBN04  M6295
-
-*/
+/*
+ * Joe and Mac Returns
+ *
+ * Joe and Mac Returns
+ * Data East 1994
+ *
+ * DE-0491-1
+ *
+ * 156         MW00
+ *       223              223
+ *              141
+ *
+ *   MBN00
+ *
+ *   MBN01   52   MBN03  M6295
+ *   MBN02        MBN04  M6295
+ */
 
 ROM_START( joemacra )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* DE156 code (encrypted) */
 	ROM_LOAD( "mw00",    0x000000, 0x080000,  CRC(e1b78f40) SHA1(e611c317ada5a049a5e05d69c051e22a43fa2845) )
 
-	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE ) // rebuilt with roms from other set
+	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE ) /* rebuilt with roms from other set */
 	ROM_LOAD( "mbn00",    0x000000, 0x100000, CRC(11b2dac7) SHA1(71a50f606caddeb0ef266e2d3df9e429a4873f21) )
 
 	ROM_REGION( 0x100000, REGION_GFX2, ROMREGION_DISPOSE )
@@ -857,46 +848,44 @@ ROM_END
 
 
 /*
-
-Ganbare! Gonta!! 2 (Lady Killer Part 2 - Party Time)
-(c)1995 Mitchell
-DEC-22V0 (board is manufactured by DECO)
-MT5601-0
-
-CPU  : surface-scratched 100pin PQFP DECO custom?
-Sound: M6295x2
-OSC  : 28.0000MHz
-
-ROMs:
-rd_00-0.1e - Main program (27c4096)
-
-mcb-00.9a  - Graphics? (23c16000)
-
-mcb-01.13a - Graphics (23c16000)
-mcb-02.14a |
-mcb-03.14d |
-mcb-05.14h /
-
-rd_01-0.13h - Samples (27c020)
-
-mcb-04.12f - Samples (23c16000)
-
-GALs (16V8B, not dumped):
-vz-00.5c
-vz-01.4e
-vz-02.8f
-
-Custom chips:
-Surface-scratched 128pin PQFP (location 12d) DECO 52?
-Surface-scratched 100pin PQFP (location 5j)
-Surface-scratched 160pin PQFP (location 6e) DECO 56?
-Surface-scratched 100pin PQFP (location 2a)
-Surface-scratched 100pin PQFP (location 3d)
-
-Other:
-EEPROM 93C45
-
-*/
+ * Ganbare! Gonta!! 2 (Lady Killer Part 2 - Party Time)
+ * (c)1995 Mitchell
+ * DEC-22V0 (board is manufactured by DECO)
+ * MT5601-0
+ *
+ * CPU  : surface-scratched 100pin PQFP DECO custom?
+ * Sound: M6295x2
+ * OSC  : 28.0000MHz
+ *
+ * ROMs:
+ * rd_00-0.1e - Main program (27c4096)
+ *
+ * mcb-00.9a  - Graphics? (23c16000)
+ *
+ * mcb-01.13a - Graphics (23c16000)
+ * mcb-02.14a |
+ * mcb-03.14d |
+ * mcb-05.14h /
+ *
+ * rd_01-0.13h - Samples (27c020)
+ *
+ * mcb-04.12f - Samples (23c16000)
+ *
+ * GALs (16V8B, not dumped):
+ * vz-00.5c
+ * vz-01.4e
+ * vz-02.8f
+ *
+ * Custom chips:
+ * Surface-scratched 128pin PQFP (location 12d) DECO 52?
+ * Surface-scratched 100pin PQFP (location 5j)
+ * Surface-scratched 160pin PQFP (location 6e) DECO 56?
+ * Surface-scratched 100pin PQFP (location 2a)
+ * Surface-scratched 100pin PQFP (location 3d)
+ *
+ * Other:
+ * EEPROM 93C45
+ */
 
 ROM_START( prtytime )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* DE156 code (encrypted) */
@@ -957,62 +946,62 @@ unsigned char chainrec_eeprom[128] = {
 	0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF
 };
 
-/* Cannon Dancer / Osman are odd, they don't init their own Eeprom...
-  Roms on boths games are identical, and the Eeprom contains several settings the user isn't
-  permitted to change, including region and button config..  the first  2 bytes must match the
-  last first 2 bytes in the last block of 8 bytes, and the at 0x20 there must be 0088 or the game won't
-  boot */
+/*
+ * Cannon Dancer / Osman are odd, they don't init their own Eeprom...
+ * Roms on boths games are identical, and the Eeprom contains several settings the user isn't
+ * permitted to change, including region and button config..  the first  2 bytes must match the
+ * last first 2 bytes in the last block of 8 bytes, and the at 0x20 there must be 0088 or the game won't
+ * boot
+ */
 
-  /* the second byte of Eeprom contains the following
-
-  (Switch 0 in test mode)
-
-   -bssllfr (byte 0x01 / 0x79 of eeprom)
-
-  *- = unknown / unused  (no observed effect)
-  *b = button config (2 buttons, or 3 buttons)
-   s = number of special weapons (bombs)
-   l = lives
-   f = flip (screen rotation)
-  *r = region
-
-
-  other settings
-
-  Switch 1  (byte 0x00 / 0x78 of eeprom)
-
-  ppdd -ecs
-
-  p = number of players (health bar?)
-  d = difficulty
- *- = unknown / unused  (no observed effect)
-  e = extend score
-  c = continue
-  s = demo sound
-
- Switch 2  (byte 0x7d of eeprom)
-
-  cccC CCxb
-
-  ccc = coin1
-  CCC = coin 2
- *x = breaks attract mode / game..
-  b = blood
-
-
-  items marked * the user can't configure in test mode
-
-  I don't know if any of the other bytes in the eeprom are tested / used.
-
-  1 in eeprom is 0 in test mode
-
-  Both games are currently configured to 3 buttons, its possible the game was never
-  released with a 2 button configuration.
-
-   NOTE: an actual read of the eeprom appears to be byteswapped vs. this data / the file
-         MAME outputs
-
-*/
+  /*
+   * the second byte of Eeprom contains the following
+   *
+   *  (Switch 0 in test mode)
+   *
+   *   -bssllfr (byte 0x01 / 0x79 of eeprom)
+   *
+   *  *- = unknown / unused  (no observed effect)
+   *  *b = button config (2 buttons, or 3 buttons)
+   *   s = number of special weapons (bombs)
+   *   l = lives
+   *   f = flip (screen rotation)
+   *  *r = region
+   *
+   *  other settings
+   *
+   *  Switch 1  (byte 0x00 / 0x78 of eeprom)
+   *
+   *  ppdd -ecs
+   *
+   *  p = number of players (health bar?)
+   *  d = difficulty
+   * *- = unknown / unused  (no observed effect)
+   *  e = extend score
+   *  c = continue
+   *  s = demo sound
+   *
+   * Switch 2  (byte 0x7d of eeprom)
+   *
+   *  cccC CCxb
+   *
+   *  ccc = coin1
+   *  CCC = coin 2
+   * *x = breaks attract mode / game..
+   *  b = blood
+   *
+   *  items marked * the user can't configure in test mode
+   *
+   *  I don't know if any of the other bytes in the eeprom are tested / used.
+   *
+   *  1 in eeprom is 0 in test mode
+   *
+   *  Both games are currently configured to 3 buttons, its possible the game was never
+   *  released with a 2 button configuration.
+   *
+   *   NOTE: an actual read of the eeprom appears to be byteswapped vs. this data / the file
+   *         MAME outputs
+   */
 
 unsigned char osman_eeprom[128] = {
 	0xFF, 0xBE, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
@@ -1056,7 +1045,9 @@ unsigned char gangonta_eeprom[128] = {
 	0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF
 };
 
-/* Everything seems more stable if we run the CPU speed x4 and use Idle skips.. maybe it has an internal multipler? */
+/**
+ * Everything seems more stable if we run the CPU speed x4 and use Idle skips.. maybe it has an internal multipler?
+ */
 static READ32_HANDLER( joemacr_speedup_r )
 {
 	if (activecpu_get_pc()==0x284)  cpu_spinuntil_time(TIME_IN_USEC(400));
@@ -1142,8 +1133,8 @@ GAME( 1996, candance,osman,    mitchell156,    simpl156, candance,      ROT0, "M
 GAME( 1995, chainrec,0,        chainrec,       simpl156, chainrec,      ROT0, "Data East","Chain Reaction (World, Version 2.2, 1995.09.25)", 0 )
 GAME( 1995, magdrop, chainrec, magdrop,        simpl156, chainrec,      ROT0, "Data East","Magical Drop (Japan, Version 1.1, 1995.06.21)", 0 )
 GAME( 1995, magdropp,chainrec, magdropp,       simpl156, chainrec,      ROT0, "Data East","Magical Drop Plus 1 (Japan, Version 2.1, 1995.09.12)", 0 )
-GAME( 1995, charlien,0,        mitchell156,    simpl156, charlien,      ROT0, "Mitchell", "Charlie Ninja" , 0) // language in service mode
+GAME( 1995, charlien,0,        mitchell156,    simpl156, charlien,      ROT0, "Mitchell", "Charlie Ninja" , 0) /* language in service mode */
 GAME( 1994, joemacr, 0,        joemacr,        simpl156, joemacr,       ROT0, "Data East", "Joe & Mac Returns (World, Version 1.1, 1994.05.27)", 0 )
 GAME( 1994, joemacra,joemacr,  joemacr,        simpl156, joemacr,       ROT0, "Data East", "Joe & Mac Returns (World, Version 1.0, 1994.05.19)", 0 )
-GAME( 1995, prtytime,0,        mitchell156,    simpl156, prtytime,      ROT90,"Mitchell", "Party Time: Gonta the Diver II / Ganbare! Gonta!! 2 (World Release)", 0) // language is in service mode
-GAME( 1995, gangonta,prtytime, mitchell156,    simpl156, gangonta,      ROT90,"Mitchell", "Ganbare! Gonta!! 2 / Party Time: Gonta the Diver II (Japan Release)", 0) // language is in service mode
+GAME( 1995, prtytime,0,        mitchell156,    simpl156, prtytime,      ROT90,"Mitchell", "Party Time: Gonta the Diver II / Ganbare! Gonta!! 2 (World Release)", 0) /* language is in service mode */
+GAME( 1995, gangonta,prtytime, mitchell156,    simpl156, gangonta,      ROT90,"Mitchell", "Ganbare! Gonta!! 2 / Party Time: Gonta the Diver II (Japan Release)", 0) /* language is in service mode */

@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
 
-/* TMS57002 DASP interface. */
+/*
+ * TMS57002 DASP interface.
+ */
 
 #ifndef TMS57002_H
 #define TMS57002_H

@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi, Uki
-/******************************************************************************
-
-    Video Hardware for Video System Mahjong series.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2001/02/04 -
-
-******************************************************************************/
+/*
+ * Video Hardware for Video System Mahjong series.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2001/02/04 -
+ */
 
 #include "driver.h"
 
@@ -19,11 +17,6 @@ static UINT16 *fromanc2_videoram[2][4];
 static tilemap *fromanc2_tilemap[2][4];
 
 
-/******************************************************************************
-
-
-
-******************************************************************************/
 void fromanc2_set_dispvram_w(int vram)
 {
 	fromanc2_dispvram = (vram ? 1 : 0);
@@ -37,12 +30,6 @@ void fromanc2_set_dispvram_w(int vram)
 		if (fromanc2_tilemap[fromanc2_dispvram][3]) tilemap_mark_all_tiles_dirty(fromanc2_tilemap[fromanc2_dispvram][3]);
 	}
 }
-
-/******************************************************************************
-
-  Callbacks for the TileMap code
-
-******************************************************************************/
 
 INLINE void fromanc2_get_tile_info(int tile_index, int vram, int layer)
 {
@@ -82,12 +69,6 @@ static void fromancr_get_v1_l1_tile_info(int tile_index) { fromancr_get_tile_inf
 static void fromancr_get_v1_l2_tile_info(int tile_index) { fromancr_get_tile_info(tile_index, 1, 2); }
 
 
-/******************************************************************************
-
-  Memory handlers
-
-******************************************************************************/
-
 READ16_HANDLER( fromanc2_paletteram_0_r )
 {
 	return fromanc2_paletteram[0][offset];
@@ -105,7 +86,7 @@ WRITE16_HANDLER( fromanc2_paletteram_0_w )
 
 	COMBINE_DATA(&fromanc2_paletteram[0][offset]);
 
-	// GGGG_GRRR_RRBB_BBBx
+	/* GGGG_GRRR_RRBB_BBBx */
 	r = (data >>  6) & 0x1f;
 	g = (data >> 11) & 0x1f;
 	b = (data >>  1) & 0x1f;
@@ -125,7 +106,7 @@ WRITE16_HANDLER( fromanc2_paletteram_1_w )
 
 	COMBINE_DATA(&fromanc2_paletteram[1][offset]);
 
-	// GGGG_GRRR_RRBB_BBBx
+	/* GGGG_GRRR_RRBB_BBBx */
 	r = (data >>  6) & 0x1f;
 	g = (data >> 11) & 0x1f;
 	b = (data >>  1) & 0x1f;
@@ -156,7 +137,7 @@ WRITE16_HANDLER( fromancr_paletteram_0_w )
 
 	COMBINE_DATA(&fromanc2_paletteram[0][offset]);
 
-	// xGGG_GGRR_RRRB_BBBB
+	/* xGGG_GGRR_RRRB_BBBB */
 	r = (data >>  5) & 0x1f;
 	g = (data >> 10) & 0x1f;
 	b = (data >>  0) & 0x1f;
@@ -176,7 +157,7 @@ WRITE16_HANDLER( fromancr_paletteram_1_w )
 
 	COMBINE_DATA(&fromanc2_paletteram[1][offset]);
 
-	// xGGG_GGRR_RRRB_BBBB
+	/* xGGG_GGRR_RRRB_BBBB */
 	r = (data >>  5) & 0x1f;
 	g = (data >> 10) & 0x1f;
 	b = (data >>  0) & 0x1f;
@@ -207,7 +188,7 @@ WRITE16_HANDLER( fromanc4_paletteram_0_w )
 
 	COMBINE_DATA(&fromanc2_paletteram[0][offset]);
 
-	// xRRR_RRGG_GGGB_BBBB
+	/* xRRR_RRGG_GGGB_BBBB */
 	r = (data >> 10) & 0x1f;
 	g = (data >>  5) & 0x1f;
 	b = (data >>  0) & 0x1f;
@@ -227,7 +208,7 @@ WRITE16_HANDLER( fromanc4_paletteram_1_w )
 
 	COMBINE_DATA(&fromanc2_paletteram[1][offset]);
 
-	// xRRR_RRGG_GGGB_BBBB
+	/* xRRR_RRGG_GGGB_BBBB */
 	r = (data >> 10) & 0x1f;
 	g = (data >>  5) & 0x1f;
 	b = (data >>  0) & 0x1f;
@@ -261,7 +242,7 @@ WRITE16_HANDLER( fromanc2_gfxreg_0_w )
 		case 0x01:	fromanc2_scrolly[0][0] = -(data - 0x000); break;
 		case 0x02:	fromanc2_scrollx[0][1] = -(data - 0x004); break;
 		case 0x03:	fromanc2_scrolly[0][1] = -(data - 0x000); break;
-		// offset 0x04 - 0x11 unknown
+		/* offset 0x04 - 0x11 unknown */
 		default:	break;
 	}
 }
@@ -273,7 +254,7 @@ WRITE16_HANDLER( fromanc2_gfxreg_1_w )
 		case 0x01:	fromanc2_scrolly[1][0] = -(data - 0x1ef); break;
 		case 0x02:	fromanc2_scrollx[1][1] = -(data - 0x1c2); break;
 		case 0x03:	fromanc2_scrolly[1][1] = -(data - 0x1ef); break;
-		// offset 0x04 - 0x11 unknown
+		/* offset 0x04 - 0x11 unknown */
 		default:	break;
 	}
 }
@@ -285,7 +266,7 @@ WRITE16_HANDLER( fromanc2_gfxreg_2_w )
 		case 0x01:	fromanc2_scrolly[0][2] = -(data - 0x1ef); break;
 		case 0x02:	fromanc2_scrollx[0][3] = -(data - 0x1c3); break;
 		case 0x03:	fromanc2_scrolly[0][3] = -(data - 0x1ef); break;
-		// offset 0x04 - 0x11 unknown
+		/* offset 0x04 - 0x11 unknown */
 		default:	break;
 	}
 }
@@ -297,7 +278,7 @@ WRITE16_HANDLER( fromanc2_gfxreg_3_w )
 		case 0x01:	fromanc2_scrolly[1][2] = -(data - 0x1ef); break;
 		case 0x02:	fromanc2_scrollx[1][3] = -(data - 0x1c3); break;
 		case 0x03:	fromanc2_scrolly[1][3] = -(data - 0x1ef); break;
-		// offset 0x04 - 0x11 unknown
+		/* offset 0x04 - 0x11 unknown */
 		default:	break;
 	}
 }
@@ -346,7 +327,7 @@ WRITE16_HANDLER( fromancr_gfxreg_0_w )
 		case 0x01:	fromanc2_scrolly[0][0] = -(data - 0x1ef); break;
 		case 0x02:	fromanc2_scrollx[1][0] = -(data - 0x1c3); break;
 		case 0x03:	fromanc2_scrolly[1][0] = -(data - 0x1ef); break;
-		// offset 0x04 - 0x11 unknown
+		/* offset 0x04 - 0x11 unknown */
 		default:	break;
 	}
 }
@@ -358,17 +339,17 @@ WRITE16_HANDLER( fromancr_gfxreg_1_w )
 		case 0x01:	fromanc2_scrolly[0][1] = -(data - 0x000); break;
 		case 0x02:	fromanc2_scrollx[1][1] = -(data - 0x004); break;
 		case 0x03:	fromanc2_scrolly[1][1] = -(data - 0x000); break;
-		// offset 0x04 - 0x11 unknown
+		/* offset 0x04 - 0x11 unknown */
 		default:	break;
 	}
 }
 
 void fromancr_gfxbank_w(int data)
 {
-	fromanc2_gfxbank[0][0] = (data & 0x0010) >>  4;	// BG (1P)
-	fromanc2_gfxbank[0][1] = (data & 0xf000) >> 12;	// FG (1P)
-	fromanc2_gfxbank[1][0] = (data & 0x0008) >>  3;	// BG (2P)
-	fromanc2_gfxbank[1][1] = (data & 0x0f00) >>  8;	// FG (2P)
+	fromanc2_gfxbank[0][0] = (data & 0x0010) >>  4;	/* BG (1P) */
+	fromanc2_gfxbank[0][1] = (data & 0xf000) >> 12;	/* FG (1P) */
+	fromanc2_gfxbank[1][0] = (data & 0x0008) >>  3;	/* BG (2P) */
+	fromanc2_gfxbank[1][1] = (data & 0x0f00) >>  8;	/* FG (2P) */
 	tilemap_mark_all_tiles_dirty(fromanc2_tilemap[0][0]);
 	tilemap_mark_all_tiles_dirty(fromanc2_tilemap[0][1]);
 	tilemap_mark_all_tiles_dirty(fromanc2_tilemap[1][0]);
@@ -400,7 +381,7 @@ WRITE16_HANDLER( fromanc4_gfxreg_0_w )
 					tilemap_mark_all_tiles_dirty(fromanc2_tilemap[0][2]);
 					tilemap_mark_all_tiles_dirty(fromanc2_tilemap[1][2]);
 					break;
-		// offset 0x04, 0x06 - 0x11 unknown
+		/* offset 0x04, 0x06 - 0x11 unknown */
 		default:	break;
 	}
 }
@@ -417,7 +398,7 @@ WRITE16_HANDLER( fromanc4_gfxreg_1_w )
 					tilemap_mark_all_tiles_dirty(fromanc2_tilemap[0][1]);
 					tilemap_mark_all_tiles_dirty(fromanc2_tilemap[1][1]);
 					break;
-		// offset 0x04, 0x06 - 0x11 unknown
+		/* offset 0x04, 0x06 - 0x11 unknown */
 		default:	break;
 	}
 }
@@ -434,18 +415,15 @@ WRITE16_HANDLER( fromanc4_gfxreg_2_w )
 					tilemap_mark_all_tiles_dirty(fromanc2_tilemap[0][0]);
 					tilemap_mark_all_tiles_dirty(fromanc2_tilemap[1][0]);
 					break;
-		// offset 0x04, 0x06 - 0x11 unknown
+		/* offset 0x04, 0x06 - 0x11 unknown */
 		default:	break;
 	}
 }
 
 
-/******************************************************************************
-
-  Start the video hardware emulation.
-
-******************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( fromanc2 )
 {
 	fromanc2_tilemap[0][0] = tilemap_create(fromanc2_get_v0_l0_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE,      8, 8, 64, 64);
@@ -572,12 +550,6 @@ VIDEO_START( fromanc4 )
 
 	return 0;
 }
-
-/******************************************************************************
-
-  Display refresh
-
-******************************************************************************/
 
 VIDEO_UPDATE( fromanc2 )
 {

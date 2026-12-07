@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-    generic.h
-
-    Generic simple sound functions.
-
-***************************************************************************/
+/*
+ * Generic simple sound functions.
+ */
 
 #ifndef __SOUND_GENERIC_H__
 #define __SOUND_GENERIC_H__
@@ -14,12 +10,6 @@
 #include "memory.h"
 
 
-
-/***************************************************************************
-
-    Function prototypes
-
-***************************************************************************/
 
 int generic_sound_init(void);
 
@@ -49,9 +39,11 @@ WRITE8_HANDLER( soundlatch2_clear_w );
 WRITE8_HANDLER( soundlatch3_clear_w );
 WRITE8_HANDLER( soundlatch4_clear_w );
 
-/* If you're going to use soundlatchX_clear_w, and the cleared value is
-   something other than 0x00, use this function from machine_init. Note
-   that this one call effects all 4 latches */
+/*
+ * If you're going to use soundlatchX_clear_w, and the cleared value is
+ * something other than 0x00, use this function from machine_init. Note
+ * that this one call effects all 4 latches
+ */
 void soundlatch_setclearedvalue(int value);
 
 

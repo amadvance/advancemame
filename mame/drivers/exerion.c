@@ -1,31 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Jaleco Exerion hardware
-
-****************************************************************************
-
-    Exerion is a unique driver in that it has idiosyncracies that are straight
-    out of Bizarro World. I submit for your approval:
-
-    * The mystery reads from $d802 - timer-based protection?
-    * The freakish graphics encoding scheme, which no other MAME-supported game uses
-    * The sprite-ram, and all the funky parameters that go along with it
-
-***************************************************************************/
+/*
+ * Jaleco Exerion hardware
+ *
+ * Exerion is a unique driver in that it has idiosyncracies that are straight
+ * out of Bizarro World. I submit for your approval:
+ *
+ * * The mystery reads from $d802 - timer-based protection?
+ * * The freakish graphics encoding scheme, which no other MAME-supported game uses
+ * * The sprite-ram, and all the funky parameters that go along with it
+ */
 
 #include "driver.h"
 #include "exerion.h"
 #include "sound/ay8910.h"
 
 static UINT8 *exerion_ram;
-
-/*************************************
- *
- *  Interrupts & inputs
- *
- *************************************/
 
 static READ8_HANDLER( exerion_port01_r )
 {
@@ -53,12 +43,6 @@ static INTERRUPT_GEN( exerion_interrupt )
 }
 
 
-
-/*************************************
- *
- *  Protection??
- *
- *************************************/
 
 /* This is the first of many Exerion "features." No clue if it's */
 /* protection or some sort of timer. */
@@ -92,12 +76,6 @@ static READ8_HANDLER( exerion_protection_r )
 
 
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x5fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x6008, 0x600b) AM_READ(exerion_protection_r)
@@ -126,12 +104,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Sub CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( cpu2_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x4000, 0x47ff) AM_READ(MRA8_RAM)
@@ -147,12 +119,6 @@ static ADDRESS_MAP_START( cpu2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( exerion )
 	PORT_START_TAG("IN0")      /* player 1 inputs (muxed on 0xa000) */
@@ -221,12 +187,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics layouts
- *
- *************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -283,12 +243,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static struct AY8910interface ay8910_interface =
 {
 	exerion_porta_r,
@@ -298,12 +252,6 @@ static struct AY8910interface ay8910_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( exerion )
 
@@ -340,12 +288,6 @@ static MACHINE_DRIVER_START( exerion )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( exerion )
 	ROM_REGION( 0x6000, REGION_CPU1, 0 )     /* 64k for code */
@@ -438,12 +380,6 @@ ROM_START( exerionb )
 ROM_END
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( exerion )
 {
 	UINT32 oldaddr, newaddr, length;
@@ -509,12 +445,6 @@ static DRIVER_INIT( exerionb )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1983, exerion,  0,       exerion, exerion, exerion,  ROT90, "Jaleco", "Exerion", 0 )
 GAME( 1983, exeriont, exerion, exerion, exerion, exerion,  ROT90, "Jaleco (Taito America license)", "Exerion (Taito)", 0 )

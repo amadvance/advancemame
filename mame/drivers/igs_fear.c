@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, XingXing, Vas Crabb, Angelo Salese, cam900
-/* Fearless Pinocchio, IGS PCB-0433: IGS027A, MX10EXA and ICS2115. */
+/*
+ * Fearless Pinocchio, IGS PCB-0433: IGS027A, MX10EXA and ICS2115.
+ */
 
 #include "driver.h"
 #include "cpu/arm7/arm7core.h"

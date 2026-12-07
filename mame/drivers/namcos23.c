@@ -1,328 +1,312 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Phil Stroffolino, Olivier Galibert
 /*
-    Namco (Super) System 23
-    Extremely preliminary driver by R. Belmont, thanks to Phil Stroffolino & Olivier Galibert
-
-    Hardware: R4650 (MIPS III with IDT special instructions) main CPU @ 166 MHz
-              H8/3002 MCU for sound/inputs
-          Custom polygon hardware
-      1 text tilemap
-          Sprites?
-
-    NOTES:
-    - First 128k of main program ROM is the BIOS, and after that is a 64-bit MIPS ELF image.
-
-    - Text layer is (almost?) identical to System 22 & Super System 22.
-
-    TODO:
-    - Text layer does not refresh properly in all cases, in spite of forced all-dirty.
-      Why?
-
-    - Palette is not right.  Games always write 16 bits at a time where the top 8 bits of each 16
-      appear to always be 0 (some sort of gamma correct?).
-
-    - H8/3002 does not handshake.  Protocol should be the same as System 12 where the MIPS
-      writes 0x3163 to offset 0x3002 in the shared RAM and the H8/3002 notices and sets it to 0x7106.
-      The H8 currently never reads that location (core bug?).
-
-    - Hook up actual inputs via the 2 serial latches at d00004 and d00006.
-      Works like this: write to d00004, then read d00004 12 times.  Ditto at
-      d00006.  This gives 24 bits of inputs from the I/O board (?).
-
-    - The entire 3D subsystem.  Is there a DSP living down there?  If not, why the 300k
-      download on initial startup?
-
-    - There are currently no differences seen between System 23 (Time Crisis 2) and
-      Super System 23 (GP500, Final Furlong 2).  These will presumably appear when
-      the 3D hardware is emulated.
-
-    - Serial number data is at offset 0x201 in the BIOS.  Until the games are running
-      and displaying it I'm not going to meddle with it though.
-*/
+ * Namco (Super) System 23
+ * Extremely preliminary driver by R. Belmont, thanks to Phil Stroffolino & Olivier Galibert
+ *
+ * Hardware: R4650 (MIPS III with IDT special instructions) main CPU @ 166 MHz
+ *           H8/3002 MCU for sound/inputs
+ *       Custom polygon hardware
+ *   1 text tilemap
+ *       Sprites?
+ *
+ * NOTES:
+ * - First 128k of main program ROM is the BIOS, and after that is a 64-bit MIPS ELF image.
+ *
+ * - Text layer is (almost?) identical to System 22 & Super System 22.
+ *
+ * TODO:
+ * - Text layer does not refresh properly in all cases, in spite of forced all-dirty.
+ *   Why?
+ *
+ * - Palette is not right.  Games always write 16 bits at a time where the top 8 bits of each 16
+ *   appear to always be 0 (some sort of gamma correct?).
+ *
+ * - H8/3002 does not handshake.  Protocol should be the same as System 12 where the MIPS
+ *   writes 0x3163 to offset 0x3002 in the shared RAM and the H8/3002 notices and sets it to 0x7106.
+ *   The H8 currently never reads that location (core bug?).
+ *
+ * - Hook up actual inputs via the 2 serial latches at d00004 and d00006.
+ *   Works like this: write to d00004, then read d00004 12 times.  Ditto at
+ *   d00006.  This gives 24 bits of inputs from the I/O board (?).
+ *
+ * - The entire 3D subsystem.  Is there a DSP living down there?  If not, why the 300k
+ *   download on initial startup?
+ *
+ * - There are currently no differences seen between System 23 (Time Crisis 2) and
+ *   Super System 23 (GP500, Final Furlong 2).  These will presumably appear when
+ *   the 3D hardware is emulated.
+ *
+ * - Serial number data is at offset 0x201 in the BIOS.  Until the games are running
+ *   and displaying it I'm not going to meddle with it though.
+ */
 
 /*
-
-PCB Layouts
------------
-
-SYSTEM23 MAIN PCB 8660962302 8660971105 (8660961105)
-|----------------------------------------------------------------------------|
-|       J5                    3V_BATT                                        |
-|                     LED1-8         *R4543     *MAX734          ADM485JR    |
-|  |-------| LED10-11         LC35256                 CXA1779P  *3414 *3414  |
-|  |H8/3002|          *2061ASC-1                                             |
-|  |       |       SW4                                *LM358                 |
-|  |-------|                    DS8921                *MB88347  *MB87078     |
-|J18                                                  *LC78832  *LC78832     |
-|              SW3  14.7456MHz                  |----|   |----|  CXD1178Q    |
-|             |------| |----| |----||---------| |C435|   |C435|              |
-|    N341256  | C416 | |C422| |IDT ||         | |----|   |----|              |
-|             |      | |----| |7200||   C403  |                              |
-|    N341256  |      |        |----||         |                 |---------|  |
-|             |------|        |----||         | PAL(2)  N341256 |         |  |
-|   |----| *PST575            |IDT ||---------|                 |  C417   |  |
-|   |C352|           CY7C182  |7200|                            |         |  |
-|   |----| LED9               |----|                    N341256 |         |  |
-|                            J12                                |---------|  |
-|     KM416S1020            |-------|   PAL(3)  M5M4V4265                    |
-|                           |XILINX |                                        |
-|J16                        |XC95108|                                     J17|
-|     KM416S1020            |-------|       |---------|  |---------| N341256 |
-|                                           |         |  |         |         |
-|                                           |   C421  |  |   C404  | N341256 |
-|       |---------|              N341256    |         |  |         |         |
-|       |         |                         |         |  |         | N341256 |
-|       |   C413  |              N341256    |---------|  |---------|         |
-|       |         |                                                          |
-|       |         |                           M5M4V4265                      |
-|       |---------| SW2    LC321664                                          |
-|               *PST575                                                      |
-|                                                             *KM681000      |
-|       |----------|    |---------|                        |-------------|   |
-|       |NKK       |    |         |                        |             |   |
-|       |NR4650-138|    |   C361  |           CY2291       |    C412     |   |
-|J14    |          |    |         |                        |             |J15|
-|       |          |    |         |           14.31818MHz  |             |   |
-|       |----------|    |---------|  PAL(1)                |-------------|   |
-|                                                             *KM681000      |
-|                                                       HM5216165  HM5216165 |
-|----------------------------------------------------------------------------|
-
-
-SystemSuper23 MAIN(1) PCB 8672960904 8672960104 (8672970104)
-|----------------------------------------------------------------------------|
-|       J5                    3V_BATT                                        |
-|                     LED1-8         *R4543     *MAX734          ADM485JR    |
-|  |-------| LED10-11         LC35256                 CXA1779P   3414  3414  |
-|  |H8/3002|          *2061ASC-1                                             |
-|  |       |       SW4                                *LM358                 |
-|  |-------|                    DS8921                *MB88347  *MB87078     |
-|J18                                                  *LC78832  *LC78832     |
-|               SW3  14.7456MHz                |----|    |----|  CXD1178Q    |
-|              |------|  |----|   |---------|  |C435|    |C435|              |
-|    N341256   | C416 |  |C422|   |         |  |----|    |----|              |
-|              |      |  |----|   |   C444  |                                |
-|    N341256   |      |           |         |                   |---------|  |
-|              |------|           |         |  PAL(2) CY7C1399  |         |  |
-|   |----| *PST575                |---------|                   |  C417   |  |
-|   |C352|           CY7C182                                    |         |  |
-|   |----| LED9                                       CY7C1399  |         |  |
-|                                                               |---------|  |
-|     KM416S1020           EPM7064      PAL(3)  KM416V2540                   |
-|                                                                            |
-|J16                                                                      J17|
-|     KM416S1020                            |---------|  |---------| N341256 |
-|                                CY7C1399   |         |  |         |         |
-|                                           |   C421  |  |   C404  | N341256 |
-|       |---------|              CY7C1399   |         |  |         |         |
-|       |         |                         |         |  |         | N341256 |
-|       |   C413  |                         |---------|  |---------|         |
-|       |         |                                                          |
-|       |         |                             KM416V2540                   |
-|       |---------| SW2    LC321664                                          |
-|               *PST575                                                      |
-|                                                           *KM416S1020      |
-|       |----------|    |---------|                        |-------------|   |
-|       |NKK       |    |         |                        |             |   |
-|       |NR4650-167|    |   C361  |           CY2291       |    C447     |   |
-|J14    |          |    |         |                        |             |J15|
-|       |          |    |         |           14.31818MHz  |             |   |
-|       |----------|    |---------|  PAL(1)                |-------------|   |
-|                                                           *KM416S1020      |
-|                                                          71V124   71V124   |
-|----------------------------------------------------------------------------|
-Notes:
-      * - These parts are underneath the PCB.
-
-      Main Parts List:
-
-      CPU
-      ---
-          NKK NR4650 - R4600-based 64bit RISC CPU (Main CPU, QFP208, clock input source = CY2291)
-          H8/3002    - Hitachi H8/3002 HD6413002F17 (Sound CPU, QFP100, running at 14.7456MHz)
-
-      RAM
-      ---
-          N341256    - NKK 32K x8 SRAM (x5, SOJ28)
-          LC35256    - Sanyo 32K x8 SRAM (SOP28)
-          KM416S1020 - Samsung 16M SDRAM (x4, TSOP48)
-          KM416V2540 - Samsung 256K x16 EDO DRAM (x2, TSOP40/44)
-          LC321664   - Sanyo 64K x16 EDO DRAM (SOJ40)
-          71V124     - IDT 128K x8 SRAM (x2, SOJ32)
-          CY7C1399   - Cypress 32K x8 SRAM (x4, SOJ28)
-          CY7C182    - Cypress 8K x9 SRAM (SOJ28)
-          M5M4V4265  - Mitsubishi 256K x16 DRAM (x2, TSOP40/44)
-          HM5216165  - Hitachi 1M x16 SDRAM (x2, TSOP48)
-          KM681000   - Samsung 128K x8 SRAM (x2, SOP32)
-
-      Namco Customs
-      -------------
-                    C352 (QFP100)
-                    C361 (QFP120)
-                    C403 (QFP136)
-                    C404 (QFP208)
-                    C412 (QFP256)
-                    C413 (QFP208)
-                    C416 (QFP176)
-                    C417 (QFP208)
-                    C421 (QFP208)
-                    C422 (QFP64)
-                    C435 (x2, QFP144)
-                    C444 (QFP136)
-                    C447 (QFP256)
-
-      Other ICs
-      ---------
-               XC95108  - Xilinx XC95108 In-System Programmable CPLD (QFP100, labelled 'S23MA9B')
-               EPM7064  - Altera MAX EPM7064STC100-10 CPLD (TQFP100, labelled 'SS23MA4A')
-               DS8921   - National RS422/423 Differential Line Driver and Receiver Pair (SOIC8)
-               CXD1178Q - SONY CXD1178Q  8-bit RGB 3-channel D/A converter (QFP48)
-               PAL(1)   - PALCE16V8H (PLCC20, stamped 'PAD23')
-               PAL(2)   - PALCE22V10H (PLCC28, stamped 'S23MA5')
-               PAL(3)   - PALCE22V10H (PLCC28, stamped 'SS23MA6B')
-               PAL(1)   - PALCE16V8H (PLCC20, stamped 'SS23MA1B')
-               PAL(2)   - PALCE22V10H (PLCC28, stamped 'SS23MA2A')
-               PAL(3)   - PALCE22V10H (PLCC28, stamped 'SS23MA3A')
-               MAX734   - MAX734 +12V 120mA Flash Memory Programming Supply Switching Regulator (SOIC8)
-               PST575   - PST575 System Reset IC (SOIC4)
-               3414     - NJM3414 70mA Dual Op Amp (x2, SOIC8)
-               LM358    - National LM358 Low Power Dual Operational Amplifier (SOIC8)
-               MB87078  - Fujitsu MB87078 Electronic Volume Control IC (SOIC24)
-               MB88347  - Fujitsu MB88347 8bit 8 channel D/A converter with OP AMP output buffers (SOIC16)
-               ADM485   - Analog Devices Low Power EIA RS485 transceiver (SOIC8)
-               CXA1779P - SONY CXA1779P TV/Video circuit RGB Pre-Driver (DIP28)
-               CY2291   - Cypress CY2291 Three-PLL General Purpose EPROM Programmable Clock Generator (SOIC20)
-               2061ASC-1- IC Designs 2061ASC-1 clock generator IC (SOIC16, also found on Namco System 11 PCBs)
-               R4543    - EPSON Real Time Clock Module (SOIC14)
-               IDT7200  - Integrated Devices Technology IDT7200 256 x9 CMOS Asynchronous FIFO
-
-      Misc
-      ----
-          J18   - Connector for MSPM(FRA) PCB
-          J5    - Connector for EMI PCB
-          J14 \
-          J15 \
-          J16 \
-          J17 \ - Connectors for MEM(M) PCB
-          SW2   - 2 position DIP Switch
-          SW3   - 2 position DIP Switch
-          SW4   - 8 position DIP Switch
-
-
-Program ROM PCB
----------------
-
-MSPM(FRA) PCB 8699017500 (8699017400)
-|--------------------------|
-|            J1            |
-|                          |
-|  IC3               IC1   |
-|                          |
-|                          |
-|                    IC2   |
-|--------------------------|
-Notes:
-      J1 -  Connector to plug into Main PCB
-      IC1 \
-      IC2 / Main Program  (Fujitsu 29F016 16MBit FlashROM, TSOP48)
-      IC3 - Sound Program (Fujitsu 29F400T 4MBit FlashROM, TSOP48)
-
-      Games that use this PCB include...
-
-      Game           Code and revision
-      --------------------------------
-      Time Crisis 2  TSS3 Ver.B
-
-
-MSPM(FRA) PCB 8699017501 (8699017401)
-|--------------------------|
-|            J1            |
-|                          |
-|  IC2               IC3   |
-|                          |
-|                          |
-|  IC1                     |
-|--------------------------|
-Notes:
-      J1 -  Connector to plug into Main PCB
-      IC1 \
-      IC2 / Main Program  (Fujitsu 29F016 16MBit FlashROM, TSOP48)
-      IC3 - Sound Program (ST M29F400T 4MBit FlashROM, TSOP48)
-
-      Games that use this PCB include...
-
-      Game           Code and revision
-      --------------------------------
-      GP500          5GP3 Ver.C
-
-
-ROM PCB
--------
-
-Printed on the PCB      - 8660960601 (8660970601) SYSTEM23 MEM(M) PCB
-Sticker (GP500)         - 8672961100
-Sticker (Time Crisis 2) - 8660962302
-|----------------------------------------------------------------------------|
-| KEYCUS    MTBH.2M      CGLL.4M        CGLL.5M         CCRL.7M       PAL(3) |
-|                                                                            |
-|                                                                            |
-|J1         MTAH.2J      CGLM.4K        CGLM.5K         CCRH.7K            J4|
-|                                                                            |
-|   PAL(4)                                            JP5                    |
-|                        CGUM.4J        CGUM.5J       JP4                    |
-|           MTAL.2H                                   JP3                    |
-|                                                     JP2                    |
-|                        CGUU.4F        CGUU.5F                              |
-|                                                       CCRL.7F              |
-|           MTBL.2F                                                          |
-|                            PAL(1)    PAL(2)                                |
-|                                                       CCRH.7E              |
-|                                                                            |
-|         JP1                                                                |
-|                                                                            |
-|       WAVEL.2C      PT3L.3C      PT2L.4C      PT1L.5C      PT0L.7C         |
-|J2                                                                        J3|
-|                                                                            |
-|       WAVEH.2A      PT3H.3A      PT2H.4A      PT1H.5A      PT0H.7A         |
-|                                                                            |
-|                                                                            |
-|----------------------------------------------------------------------------|
-Notes:
-      J1   \
-      J2   \
-      J3   \
-      J4   \   - Connectors to main PCB
-      JP1      - ROM size configuration jumper for WAVE ROMs. Set to 64M, alt. setting 32M
-      JP2      - ROM size configuration jumper for CG ROMs. Set to 64M, alt. setting 32M
-      JP3      - ROM size configuration jumper for CG ROMs. Set to 64M, alt. setting 32M
-      JP4      - ROM size configuration jumper for CG ROMs. Set to 64M, alt. setting 32M
-      JP5      - ROM size configuration jumper for CG ROMs. Set to 64M, alt. setting 32M
-                 Other ROMs
-                           CCRL - size fixed at 32M
-                           CCRH - size fixed at 16M
-                           PT*  - size fixed at 32M
-                           MT*  - size fixed at 64M
-
-      KEYCUS   - Mach211 CPLD (PLCC44)
-      PAL(1)   - PALCE20V8H  (PLCC28, stamped 'SS22M2')  \ Both identical
-      PAL(2)   - PALCE20V8H  (PLCC28, stamped 'SS22M2')  /
-      PAL(3)   - PALCE16V8H  (PLCC20, stamped 'SS22M1')
-      PAL(4)   - PALCE16V8H  (PLCC20, labelled 'SS23MM1')
-                 Note this PAL is not populated when used on Super System 23
-
-      All ROMs are SOP44 MaskROMs
-      Note: ROMs at locations 7M, 7K, 5M, 5K, 5J & 5F are not included in the archive since they're copies of
-            other ROMs which are included in the archive.
-            Each ROM is stamped with the Namco game code, then the ROM-use code (such as CCRL, CCRH, PT* or MT*).
-
-                           MaskROM
-            Game           Code     Keycus
-            -------------------------------
-            GP500          5GP1     KC029
-            Time Crisis 2  TSS1     KC010
-        Final Furlong 2 ????     ?????
-*/
+ * PCB Layouts
+ *
+ * SYSTEM23 MAIN PCB 8660962302 8660971105 (8660961105)
+ * |----------------------------------------------------------------------------|
+ * |       J5                    3V_BATT                                        |
+ * |                     LED1-8         *R4543     *MAX734          ADM485JR    |
+ * |  |-------| LED10-11         LC35256                 CXA1779P  *3414 *3414  |
+ * |  |H8/3002|          *2061ASC-1                                             |
+ * |  |       |       SW4                                *LM358                 |
+ * |  |-------|                    DS8921                *MB88347  *MB87078     |
+ * |J18                                                  *LC78832  *LC78832     |
+ * |              SW3  14.7456MHz                  |----|   |----|  CXD1178Q    |
+ * |             |------| |----| |----||---------| |C435|   |C435|              |
+ * |    N341256  | C416 | |C422| |IDT ||         | |----|   |----|              |
+ * |             |      | |----| |7200||   C403  |                              |
+ * |    N341256  |      |        |----||         |                 |---------|  |
+ * |             |------|        |----||         | PAL(2)  N341256 |         |  |
+ * |   |----| *PST575            |IDT ||---------|                 |  C417   |  |
+ * |   |C352|           CY7C182  |7200|                            |         |  |
+ * |   |----| LED9               |----|                    N341256 |         |  |
+ * |                            J12                                |---------|  |
+ * |     KM416S1020            |-------|   PAL(3)  M5M4V4265                    |
+ * |                           |XILINX |                                        |
+ * |J16                        |XC95108|                                     J17|
+ * |     KM416S1020            |-------|       |---------|  |---------| N341256 |
+ * |                                           |         |  |         |         |
+ * |                                           |   C421  |  |   C404  | N341256 |
+ * |       |---------|              N341256    |         |  |         |         |
+ * |       |         |                         |         |  |         | N341256 |
+ * |       |   C413  |              N341256    |---------|  |---------|         |
+ * |       |         |                                                          |
+ * |       |         |                           M5M4V4265                      |
+ * |       |---------| SW2    LC321664                                          |
+ * |               *PST575                                                      |
+ * |                                                             *KM681000      |
+ * |       |----------|    |---------|                        |-------------|   |
+ * |       |NKK       |    |         |                        |             |   |
+ * |       |NR4650-138|    |   C361  |           CY2291       |    C412     |   |
+ * |J14    |          |    |         |                        |             |J15|
+ * |       |          |    |         |           14.31818MHz  |             |   |
+ * |       |----------|    |---------|  PAL(1)                |-------------|   |
+ * |                                                             *KM681000      |
+ * |                                                       HM5216165  HM5216165 |
+ * |----------------------------------------------------------------------------|
+ *
+ * SystemSuper23 MAIN(1) PCB 8672960904 8672960104 (8672970104)
+ * |----------------------------------------------------------------------------|
+ * |       J5                    3V_BATT                                        |
+ * |                     LED1-8         *R4543     *MAX734          ADM485JR    |
+ * |  |-------| LED10-11         LC35256                 CXA1779P   3414  3414  |
+ * |  |H8/3002|          *2061ASC-1                                             |
+ * |  |       |       SW4                                *LM358                 |
+ * |  |-------|                    DS8921                *MB88347  *MB87078     |
+ * |J18                                                  *LC78832  *LC78832     |
+ * |               SW3  14.7456MHz                |----|    |----|  CXD1178Q    |
+ * |              |------|  |----|   |---------|  |C435|    |C435|              |
+ * |    N341256   | C416 |  |C422|   |         |  |----|    |----|              |
+ * |              |      |  |----|   |   C444  |                                |
+ * |    N341256   |      |           |         |                   |---------|  |
+ * |              |------|           |         |  PAL(2) CY7C1399  |         |  |
+ * |   |----| *PST575                |---------|                   |  C417   |  |
+ * |   |C352|           CY7C182                                    |         |  |
+ * |   |----| LED9                                       CY7C1399  |         |  |
+ * |                                                               |---------|  |
+ * |     KM416S1020           EPM7064      PAL(3)  KM416V2540                   |
+ * |                                                                            |
+ * |J16                                                                      J17|
+ * |     KM416S1020                            |---------|  |---------| N341256 |
+ * |                                CY7C1399   |         |  |         |         |
+ * |                                           |   C421  |  |   C404  | N341256 |
+ * |       |---------|              CY7C1399   |         |  |         |         |
+ * |       |         |                         |         |  |         | N341256 |
+ * |       |   C413  |                         |---------|  |---------|         |
+ * |       |         |                                                          |
+ * |       |         |                             KM416V2540                   |
+ * |       |---------| SW2    LC321664                                          |
+ * |               *PST575                                                      |
+ * |                                                           *KM416S1020      |
+ * |       |----------|    |---------|                        |-------------|   |
+ * |       |NKK       |    |         |                        |             |   |
+ * |       |NR4650-167|    |   C361  |           CY2291       |    C447     |   |
+ * |J14    |          |    |         |                        |             |J15|
+ * |       |          |    |         |           14.31818MHz  |             |   |
+ * |       |----------|    |---------|  PAL(1)                |-------------|   |
+ * |                                                           *KM416S1020      |
+ * |                                                          71V124   71V124   |
+ * |----------------------------------------------------------------------------|
+ * Notes:
+ *       * - These parts are underneath the PCB.
+ *
+ *       Main Parts List:
+ *
+ *       CPU
+ *           NKK NR4650 - R4600-based 64bit RISC CPU (Main CPU, QFP208, clock input source = CY2291)
+ *           H8/3002    - Hitachi H8/3002 HD6413002F17 (Sound CPU, QFP100, running at 14.7456MHz)
+ *
+ *       RAM
+ *           N341256    - NKK 32K x8 SRAM (x5, SOJ28)
+ *           LC35256    - Sanyo 32K x8 SRAM (SOP28)
+ *           KM416S1020 - Samsung 16M SDRAM (x4, TSOP48)
+ *           KM416V2540 - Samsung 256K x16 EDO DRAM (x2, TSOP40/44)
+ *           LC321664   - Sanyo 64K x16 EDO DRAM (SOJ40)
+ *           71V124     - IDT 128K x8 SRAM (x2, SOJ32)
+ *           CY7C1399   - Cypress 32K x8 SRAM (x4, SOJ28)
+ *           CY7C182    - Cypress 8K x9 SRAM (SOJ28)
+ *           M5M4V4265  - Mitsubishi 256K x16 DRAM (x2, TSOP40/44)
+ *           HM5216165  - Hitachi 1M x16 SDRAM (x2, TSOP48)
+ *           KM681000   - Samsung 128K x8 SRAM (x2, SOP32)
+ *
+ *       Namco Customs
+ *                     C352 (QFP100)
+ *                     C361 (QFP120)
+ *                     C403 (QFP136)
+ *                     C404 (QFP208)
+ *                     C412 (QFP256)
+ *                     C413 (QFP208)
+ *                     C416 (QFP176)
+ *                     C417 (QFP208)
+ *                     C421 (QFP208)
+ *                     C422 (QFP64)
+ *                     C435 (x2, QFP144)
+ *                     C444 (QFP136)
+ *                     C447 (QFP256)
+ *
+ *       Other ICs
+ *                XC95108  - Xilinx XC95108 In-System Programmable CPLD (QFP100, labelled 'S23MA9B')
+ *                EPM7064  - Altera MAX EPM7064STC100-10 CPLD (TQFP100, labelled 'SS23MA4A')
+ *                DS8921   - National RS422/423 Differential Line Driver and Receiver Pair (SOIC8)
+ *                CXD1178Q - SONY CXD1178Q  8-bit RGB 3-channel D/A converter (QFP48)
+ *                PAL(1)   - PALCE16V8H (PLCC20, stamped 'PAD23')
+ *                PAL(2)   - PALCE22V10H (PLCC28, stamped 'S23MA5')
+ *                PAL(3)   - PALCE22V10H (PLCC28, stamped 'SS23MA6B')
+ *                PAL(1)   - PALCE16V8H (PLCC20, stamped 'SS23MA1B')
+ *                PAL(2)   - PALCE22V10H (PLCC28, stamped 'SS23MA2A')
+ *                PAL(3)   - PALCE22V10H (PLCC28, stamped 'SS23MA3A')
+ *                MAX734   - MAX734 +12V 120mA Flash Memory Programming Supply Switching Regulator (SOIC8)
+ *                PST575   - PST575 System Reset IC (SOIC4)
+ *                3414     - NJM3414 70mA Dual Op Amp (x2, SOIC8)
+ *                LM358    - National LM358 Low Power Dual Operational Amplifier (SOIC8)
+ *                MB87078  - Fujitsu MB87078 Electronic Volume Control IC (SOIC24)
+ *                MB88347  - Fujitsu MB88347 8bit 8 channel D/A converter with OP AMP output buffers (SOIC16)
+ *                ADM485   - Analog Devices Low Power EIA RS485 transceiver (SOIC8)
+ *                CXA1779P - SONY CXA1779P TV/Video circuit RGB Pre-Driver (DIP28)
+ *                CY2291   - Cypress CY2291 Three-PLL General Purpose EPROM Programmable Clock Generator (SOIC20)
+ *                2061ASC-1- IC Designs 2061ASC-1 clock generator IC (SOIC16, also found on Namco System 11 PCBs)
+ *                R4543    - EPSON Real Time Clock Module (SOIC14)
+ *                IDT7200  - Integrated Devices Technology IDT7200 256 x9 CMOS Asynchronous FIFO
+ *
+ *       Misc
+ *           J18   - Connector for MSPM(FRA) PCB
+ *           J5    - Connector for EMI PCB
+ *           J14 \
+ *           J15 \
+ *           J16 \
+ *           J17 \ - Connectors for MEM(M) PCB
+ *           SW2   - 2 position DIP Switch
+ *           SW3   - 2 position DIP Switch
+ *           SW4   - 8 position DIP Switch
+ *
+ * Program ROM PCB
+ *
+ * MSPM(FRA) PCB 8699017500 (8699017400)
+ * |--------------------------|
+ * |            J1            |
+ * |                          |
+ * |  IC3               IC1   |
+ * |                          |
+ * |                          |
+ * |                    IC2   |
+ * |--------------------------|
+ * Notes:
+ *       J1 -  Connector to plug into Main PCB
+ *       IC1 \
+ *       IC2 / Main Program  (Fujitsu 29F016 16MBit FlashROM, TSOP48)
+ *       IC3 - Sound Program (Fujitsu 29F400T 4MBit FlashROM, TSOP48)
+ *
+ *       Games that use this PCB include...
+ *
+ *       Game           Code and revision
+ *       Time Crisis 2  TSS3 Ver.B
+ *
+ * MSPM(FRA) PCB 8699017501 (8699017401)
+ * |--------------------------|
+ * |            J1            |
+ * |                          |
+ * |  IC2               IC3   |
+ * |                          |
+ * |                          |
+ * |  IC1                     |
+ * |--------------------------|
+ * Notes:
+ *       J1 -  Connector to plug into Main PCB
+ *       IC1 \
+ *       IC2 / Main Program  (Fujitsu 29F016 16MBit FlashROM, TSOP48)
+ *       IC3 - Sound Program (ST M29F400T 4MBit FlashROM, TSOP48)
+ *
+ *       Games that use this PCB include...
+ *
+ *       Game           Code and revision
+ *       GP500          5GP3 Ver.C
+ *
+ * ROM PCB
+ *
+ * Printed on the PCB      - 8660960601 (8660970601) SYSTEM23 MEM(M) PCB
+ * Sticker (GP500)         - 8672961100
+ * Sticker (Time Crisis 2) - 8660962302
+ * |----------------------------------------------------------------------------|
+ * | KEYCUS    MTBH.2M      CGLL.4M        CGLL.5M         CCRL.7M       PAL(3) |
+ * |                                                                            |
+ * |                                                                            |
+ * |J1         MTAH.2J      CGLM.4K        CGLM.5K         CCRH.7K            J4|
+ * |                                                                            |
+ * |   PAL(4)                                            JP5                    |
+ * |                        CGUM.4J        CGUM.5J       JP4                    |
+ * |           MTAL.2H                                   JP3                    |
+ * |                                                     JP2                    |
+ * |                        CGUU.4F        CGUU.5F                              |
+ * |                                                       CCRL.7F              |
+ * |           MTBL.2F                                                          |
+ * |                            PAL(1)    PAL(2)                                |
+ * |                                                       CCRH.7E              |
+ * |                                                                            |
+ * |         JP1                                                                |
+ * |                                                                            |
+ * |       WAVEL.2C      PT3L.3C      PT2L.4C      PT1L.5C      PT0L.7C         |
+ * |J2                                                                        J3|
+ * |                                                                            |
+ * |       WAVEH.2A      PT3H.3A      PT2H.4A      PT1H.5A      PT0H.7A         |
+ * |                                                                            |
+ * |                                                                            |
+ * |----------------------------------------------------------------------------|
+ * Notes:
+ *       J1   \
+ *       J2   \
+ *       J3   \
+ *       J4   \   - Connectors to main PCB
+ *       JP1      - ROM size configuration jumper for WAVE ROMs. Set to 64M, alt. setting 32M
+ *       JP2      - ROM size configuration jumper for CG ROMs. Set to 64M, alt. setting 32M
+ *       JP3      - ROM size configuration jumper for CG ROMs. Set to 64M, alt. setting 32M
+ *       JP4      - ROM size configuration jumper for CG ROMs. Set to 64M, alt. setting 32M
+ *       JP5      - ROM size configuration jumper for CG ROMs. Set to 64M, alt. setting 32M
+ *                  Other ROMs
+ *                            CCRL - size fixed at 32M
+ *                            CCRH - size fixed at 16M
+ *                            PT*  - size fixed at 32M
+ *                            MT*  - size fixed at 64M
+ *
+ *       KEYCUS   - Mach211 CPLD (PLCC44)
+ *       PAL(1)   - PALCE20V8H  (PLCC28, stamped 'SS22M2')  \ Both identical
+ *       PAL(2)   - PALCE20V8H  (PLCC28, stamped 'SS22M2')  /
+ *       PAL(3)   - PALCE16V8H  (PLCC20, stamped 'SS22M1')
+ *       PAL(4)   - PALCE16V8H  (PLCC20, labelled 'SS23MM1')
+ *                  Note this PAL is not populated when used on Super System 23
+ *
+ *       All ROMs are SOP44 MaskROMs
+ *       Note: ROMs at locations 7M, 7K, 5M, 5K, 5J & 5F are not included in the archive since they're copies of
+ *             other ROMs which are included in the archive.
+ *             Each ROM is stamped with the Namco game code, then the ROM-use code (such as CCRL, CCRH, PT* or MT*).
+ *
+ *                            MaskROM
+ *             Game           Code     Keycus
+ *             GP500          5GP1     KC029
+ *             Time Crisis 2  TSS1     KC010
+ *         Final Furlong 2 ????     ?????
+ */
 
 
 #include "driver.h"
@@ -345,12 +329,12 @@ static UINT16 nthword( const UINT32 *pSource, int offs )
 static void TextTilemapGetInfo( int tile_index )
 {
 	UINT16 data = nthword( namcos23_textram,tile_index );
-  /**
-    * x---.----.----.---- blend
-    * xxxx.----.----.---- palette select
-    * ----.xx--.----.---- flip
-    * ----.--xx.xxxx.xxxx code
-    */
+  /*
+   * x---.----.----.---- blend
+   * xxxx.----.----.---- palette select
+   * ----.xx--.----.---- flip
+   * ----.--xx.xxxx.xxxx code
+   */
 	SET_TILE_INFO( 0, data&0x03ff, data>>12, TILE_FLIPYX((data&0x0c00)>>10) );
 	if( data&0x8000 )
 	{
@@ -440,8 +424,9 @@ READ32_HANDLER( namcos23_paletteram_r )
 	return paletteram32[offset];
 }
 
-/* each LONGWORD is 2 colors.  each OFFSET is 2 colors */
-
+/**
+ * Each LONGWORD is 2 colors.  each OFFSET is 2 colors
+ */
 WRITE32_HANDLER( namcos23_paletteram_w )
 {
 	COMBINE_DATA( &paletteram32[offset] );
@@ -449,22 +434,28 @@ WRITE32_HANDLER( namcos23_paletteram_w )
 	UpdatePalette((offset % (0x8000/4))*2);
 }
 
-// must return this magic number
+/**
+ * Must return this magic number
+ */
 static READ32_HANDLER(s23_unk_r)
 {
 	return 0x008e008e;
 }
 
-// this & 8 and this & 4 are checked
-// offset = 1 for magic latch
+/**
+ * This & 8 and this & 4 are checked
+ * offset = 1 for magic latch
+ */
 static READ32_HANDLER(sysctl_stat_r)
 {
-	if (offset == 1) return 0x0000ffff;	// all inputs in
+	if (offset == 1) return 0x0000ffff;	/* all inputs in */
 
 	return 0xffffffff;
 }
 
-// as with System 22, we need to halt the MCU while checking shared RAM
+/**
+ * As with System 22, we need to halt the MCU while checking shared RAM
+ */
 static WRITE32_HANDLER( s23_mcuen_w )
 {
 	printf("mcuen_w: mask %08x, data %08x\n", mem_mask, data);
@@ -488,14 +479,14 @@ static ADDRESS_MAP_START( ss23_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x02000000, 0x02000003) AM_READ( s23_unk_r )
 	AM_RANGE(0x04400000, 0x0440ffff) AM_BASE(&namcos23_shared_ram)
 	AM_RANGE(0x04c3ff08, 0x04c3ff0b) AM_WRITE( s23_mcuen_w )
-	AM_RANGE(0x04c3ff0c, 0x04c3ff0f) AM_RAM				// 3d FIFO
-	AM_RANGE(0x06800000, 0x06800fff) AM_RAM 			// text layer palette
-	AM_RANGE(0x06800000, 0x06803fff) AM_WRITE( s23_txtchar_w ) AM_BASE(&namcos23_charram)	// text layer characters
+	AM_RANGE(0x04c3ff0c, 0x04c3ff0f) AM_RAM				/* 3d FIFO */
+	AM_RANGE(0x06800000, 0x06800fff) AM_RAM 			/* text layer palette */
+	AM_RANGE(0x06800000, 0x06803fff) AM_WRITE( s23_txtchar_w ) AM_BASE(&namcos23_charram)	/* text layer characters */
 	AM_RANGE(0x06804000, 0x0681dfff) AM_RAM
 	AM_RANGE(0x0681e000, 0x0681ffff) AM_READ(namcos23_textram_r) AM_WRITE(namcos23_textram_w) AM_BASE(&namcos23_textram)
 	AM_RANGE(0x06a08000, 0x06a2ffff) AM_READ(namcos23_paletteram_r) AM_WRITE(namcos23_paletteram_w) AM_BASE(&paletteram32)
 	AM_RANGE(0x06a30000, 0x06a3ffff) AM_RAM
-	AM_RANGE(0x06820008, 0x0682000f) AM_READ( ss23_vstat_r )	// vblank status?
+	AM_RANGE(0x06820008, 0x0682000f) AM_READ( ss23_vstat_r )	/* vblank status? */
 	AM_RANGE(0x08000000, 0x08017fff) AM_RAM
 	AM_RANGE(0x0d000000, 0x0d000007) AM_READ(sysctl_stat_r)
 	AM_RANGE(0x0fc00000, 0x0fffffff) AM_WRITENOP AM_ROM AM_REGION(REGION_USER1, 0)
@@ -521,8 +512,8 @@ static ADDRESS_MAP_START( s23h8rwmap, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x080000, 0x08ffff) AM_READWRITE( sharedram_sub_r, sharedram_sub_w )
 	AM_RANGE(0x280000, 0x287fff) AM_READWRITE( c352_0_r, c352_0_w )
-	AM_RANGE(0x300000, 0x300001) AM_READNOP //( input_port_1_word_r )
-	AM_RANGE(0x300002, 0x300003) AM_READNOP //( input_port_2_word_r )
+	AM_RANGE(0x300000, 0x300001) AM_READNOP /* ( input_port_1_word_r ) */
+	AM_RANGE(0x300002, 0x300003) AM_READNOP /* ( input_port_2_word_r ) */
 	AM_RANGE(0x300010, 0x300011) AM_NOP
 	AM_RANGE(0x300030, 0x300031) AM_NOP
 ADDRESS_MAP_END
@@ -532,9 +523,11 @@ static READ8_HANDLER( s23_mcu_p8_r )
 	return 0x02;
 }
 
-// emulation of the Epson R4543 real time clock
-// in System 12, bit 0 of H8/3002 port A is connected to it's chip enable
-// the actual I/O takes place through the H8/3002's serial port B.
+/*
+ * emulation of the Epson R4543 real time clock
+ * in System 12, bit 0 of H8/3002 port A is connected to it's chip enable
+ * the actual I/O takes place through the H8/3002's serial port B.
+ */
 
 static int s23_porta = 0, s23_rtcstate = 0;
 
@@ -545,8 +538,10 @@ static READ8_HANDLER( s23_mcu_pa_r )
 
 static WRITE8_HANDLER( s23_mcu_pa_w )
 {
-	// bit 0 = chip enable for the RTC
-	// reset the state on the rising edge of the bit
+	/*
+	 * bit 0 = chip enable for the RTC
+	 * reset the state on the rising edge of the bit
+	 */
 	if ((!(s23_porta & 1)) && (data & 1))
 	{
 		s23_rtcstate = 0;
@@ -573,25 +568,25 @@ static READ8_HANDLER( s23_mcu_rtc_r )
 	switch (s23_rtcstate)
 	{
 		case 0:
-			ret = make_bcd(exptime->tm_sec);	// seconds (BCD, 0-59) in bits 0-6, bit 7 = battery low
+			ret = make_bcd(exptime->tm_sec);	/* seconds (BCD, 0-59) in bits 0-6, bit 7 = battery low */
 			break;
 		case 1:
-			ret = make_bcd(exptime->tm_min);	// minutes (BCD, 0-59)
+			ret = make_bcd(exptime->tm_min);	/* minutes (BCD, 0-59) */
 			break;
 		case 2:
-			ret = make_bcd(exptime->tm_hour);	// hour (BCD, 0-23)
+			ret = make_bcd(exptime->tm_hour);	/* hour (BCD, 0-23) */
 			break;
 		case 3:
-			ret = make_bcd(weekday[exptime->tm_wday]); // day of the week (1 = Monday, 7 = Sunday)
+			ret = make_bcd(weekday[exptime->tm_wday]); /* day of the week (1 = Monday, 7 = Sunday) */
 			break;
 		case 4:
-			ret = make_bcd(exptime->tm_mday);	// day (BCD, 1-31)
+			ret = make_bcd(exptime->tm_mday);	/* day (BCD, 1-31) */
 			break;
 		case 5:
-			ret = make_bcd(exptime->tm_mon + 1);	// month (BCD, 1-12)
+			ret = make_bcd(exptime->tm_mon + 1);	/* month (BCD, 1-12) */
 			break;
 		case 6:
-			ret = make_bcd(exptime->tm_year % 100);	// year (BCD, 0-99)
+			ret = make_bcd(exptime->tm_year % 100);	/* year (BCD, 0-99) */
 			break;
 	}
 
@@ -610,7 +605,7 @@ static READ8_HANDLER( s23_mcu_portB_r )
 
 static WRITE8_HANDLER( s23_mcu_portB_w )
 {
-	// bit 7 = chip enable for the video settings controller
+	/* bit 7 = chip enable for the video settings controller */
 	if (data & 0x80)
 	{
 		s23_setstate = 0;
@@ -623,7 +618,7 @@ static WRITE8_HANDLER( s23_mcu_settings_w )
 {
 	if (s23_setstate)
 	{
-		// data
+		/* data */
 		s23_settings[s23_setnum] = data;
 
 		if (s23_setnum == 7)
@@ -636,7 +631,7 @@ static WRITE8_HANDLER( s23_mcu_settings_w )
 		}
 	}
 	else
-	{	// setting number
+	{	/* setting number */
 		s23_setnum = (data >> 4)-1;
 	}
 
@@ -823,9 +818,10 @@ ROM_START( 500gp )
 	ROM_LOAD16_BYTE( "5gp1mtal.2h",  0x0000000, 0x800000, CRC(1bb00c7b) SHA1(922be45d57330c31853b2dc1642c589952b09188) )
         ROM_LOAD16_BYTE( "5gp1mtah.2j",  0x0000001, 0x800000, CRC(246e4b7a) SHA1(75743294b8f48bffb84f062febfbc02230d49ce9) )
 
-		/* COMMON FUJII YASUI WAKAO KURE INOUE
-         * 0x000000..0x57ffff: all 0xff
-         */
+		/*
+		 * COMMON FUJII YASUI WAKAO KURE INOUE
+		 * 0x000000..0x57ffff: all 0xff
+		 */
         ROM_LOAD16_BYTE( "5gp1mtbl.2f",  0x1000000, 0x800000, CRC(66640606) SHA1(c69a0219748241c49315d7464f8156f8068e9cf5) )
         ROM_LOAD16_BYTE( "5gp1mtbh.2m",  0x1000001, 0x800000, CRC(352360e8) SHA1(d621dfac3385059c52d215f6623901589a8658a3) )
 

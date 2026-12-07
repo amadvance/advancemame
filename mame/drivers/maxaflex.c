@@ -1,19 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Mariusz Wojcieszek, Aaron Giles
-/******************************************************************************
-    Exidy Max-A-Flex driver
-
-    by Mariusz Wojcieszek
-
-    Based on Atari 400/800 MESS Driver by Juergen Buchmueller
-
-    TODO:
-    - add DAC on supervisor board (AUDIO port)
-    - add AUDMUTE port - muting all sounds on system
-    - fix LCD digits display controlling
-    - change lamps and time counter display to use artwork
-
-******************************************************************************/
+/*
+ * Exidy Max-A-Flex driver
+ *
+ * by Mariusz Wojcieszek
+ *
+ * Based on Atari 400/800 MESS Driver by Juergen Buchmueller
+ *
+ * TODO:
+ * - add DAC on supervisor board (AUDIO port)
+ * - add AUDMUTE port - muting all sounds on system
+ * - fix LCD digits display controlling
+ * - change lamps and time counter display to use artwork
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -33,17 +32,17 @@ static mame_timer *mcu_timer;
 static INT8 digitA, digitB, digitC;
 static UINT8 lamps;
 
-/* Port A:
-    0   (in)  DSW
-    1   (in)  DSW
-    2   (in)  DSW
-    3   (in)  DSW
-    4   (in)  coin
-    5   (in)  START button
-    6   -
-    7   (out) AUDIO
-*/
-
+/**
+ * Port A:
+ *  0   (in)  DSW
+ *  1   (in)  DSW
+ *  2   (in)  DSW
+ *  3   (in)  DSW
+ *  4   (in)  coin
+ *  5   (in)  START button
+ *  6   -
+ *  7   (out) AUDIO
+ */
 READ8_HANDLER( mcu_portA_r )
 {
 	portA_in = readinputport(5) | (readinputport(4) << 4) | (readinputport(0) << 5);
@@ -55,17 +54,17 @@ WRITE8_HANDLER( mcu_portA_w )
 	portA_out = data;
 }
 
-/* Port B:
-    0   (out)   Select 7-segment display to control by writing port C
-    1   (out)
-    2   (out)   clear coin interupt
-    3   (out)   STRKEY - line connected to keyboard input in 600XL, seems to be not used
-    4   (out)   RES600 - reset 600
-    5   (out)   AUDMUTE - mutes audio
-    6   (out)   latch for lamps
-    7   (out)   TOFF - enables/disables user controls
-*/
-
+/**
+ * Port B:
+ *  0   (out)   Select 7-segment display to control by writing port C
+ *  1   (out)
+ *  2   (out)   clear coin interupt
+ *  3   (out)   STRKEY - line connected to keyboard input in 600XL, seems to be not used
+ *  4   (out)   RES600 - reset 600
+ *  5   (out)   AUDMUTE - mutes audio
+ *  6   (out)   latch for lamps
+ *  7   (out)   TOFF - enables/disables user controls
+ */
 READ8_HANDLER( mcu_portB_r )
 {
 	return (portB_in & ~ddrB) | (portB_out & ddrB);
@@ -97,11 +96,13 @@ WRITE8_HANDLER( mcu_portB_w )
 	}
 }
 
-/* Port C:
-    0   (out)   lamp COIN
-    1   (out)   lamp PLAY
-    2   (out)   lamp START
-    3   (out)   lamp OVER */
+/**
+ * Port C:
+ *  0   (out)   lamp COIN
+ *  1   (out)   lamp PLAY
+ *  2   (out)   lamp START
+ *  3   (out)   lamp OVER
+ */
 READ8_HANDLER( mcu_portC_r )
 {
 	return (portC_in & ~ddrC) | (portC_out & ddrC);
@@ -148,13 +149,15 @@ void mcu_timer_proc( int param )
 	{
 		if ( (tcr & 0x40) == 0 )
 		{
-			//timer interrupt!
+			/* timer interrupt! */
 			cpunum_set_input_line(1, M68705_INT_TIMER, PULSE_LINE );
 		}
 	}
 }
 
-/* Timer Data Reg */
+/**
+ * Timer Data Reg
+ */
 READ8_HANDLER( mcu_tdr_r )
 {
 	return tdr;
@@ -165,7 +168,9 @@ WRITE8_HANDLER( mcu_tdr_w )
 	tdr = data;
 }
 
-/* Timer control reg */
+/**
+ * Timer control reg
+ */
 READ8_HANDLER( mcu_tcr_r )
 {
 	return tcr & ~0x08;
@@ -180,7 +185,7 @@ WRITE8_HANDLER( mcu_tcr_w )
 	{
 		if ( !(tcr & 0x20) )
 		{
-			/* internal clock / 4*/
+			/* internal clock / 4 */
 			period_in_hz = 3579545 / 4;
 		}
 		else
@@ -464,7 +469,9 @@ static unsigned short atari_colortable[] =
 	0xf0,0xf1,0xf2,0xf3,0xf4,0xf5,0xf6,0xf7,0xf8,0xf9,0xfa,0xfb,0xfc,0xfd,0xfe,0xff
 };
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 static PALETTE_INIT( atari )
 {
 	palette_set_colors(0, atari_palette, sizeof(atari_palette) / 3);

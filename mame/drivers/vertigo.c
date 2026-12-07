@@ -1,27 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Mathis Rosenhauer
-/***************************************************************************
-
-    Exidy Vertigo hardware
-
-    driver by Mathis Rosenhauer
-
-    Games supported:
-        * Top Gunner
-
-***************************************************************************/
+/*
+ * Exidy Vertigo hardware
+ *
+ * driver by Mathis Rosenhauer
+ *
+ * Games supported:
+ *     * Top Gunner
+ */
 
 #include "driver.h"
 #include "vidhrdw/vector.h"
 #include "vertigo.h"
 #include "exidy440.h"
 #include "machine/pit8253.h"
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( vertigo_main, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x000007) AM_ROM
@@ -40,12 +32,6 @@ static ADDRESS_MAP_START( vertigo_main, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x800000, 0x81ffff) AM_ROM
 ADDRESS_MAP_END
 
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( vertigo_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0x8016) AM_READWRITE(exidy440_m6844_r,exidy440_m6844_w) AM_BASE(&exidy440_m6844_data)
 	AM_RANGE(0x8400, 0x8407) AM_READWRITE(MRA8_RAM, exidy440_sound_volume_w) AM_BASE(&exidy440_sound_volume)
@@ -56,22 +42,10 @@ static ADDRESS_MAP_START( vertigo_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
-/*************************************
- *
- *  Motor CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( vertigo_motor, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x010, 0x07f) AM_RAM
 	AM_RANGE(0x080, 0x7ff) AM_ROM
 ADDRESS_MAP_END
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( vertigo )
 	PORT_START_TAG("IN0")
@@ -101,23 +75,11 @@ INPUT_PORTS_START( vertigo )
 
 INPUT_PORTS_END
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct CustomSound_interface custom_interface =
 {
 	exidy440_sh_start,
 	exidy440_sh_stop
 };
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( vertigo )
 
@@ -132,9 +94,9 @@ static MACHINE_DRIVER_START( vertigo )
 
 	/* motor controller */
 	/*
-    MDRV_CPU_ADD(M6805, 1000000)
-    MDRV_CPU_PROGRAM_MAP(vertigo_motor,0)
-    */
+	 * MDRV_CPU_ADD(M6805, 1000000)
+	 * MDRV_CPU_PROGRAM_MAP(vertigo_motor,0)
+	 */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_MACHINE_RESET(vertigo)
@@ -159,12 +121,6 @@ static MACHINE_DRIVER_START( vertigo )
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 
 MACHINE_DRIVER_END
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( topgunnr )
 	ROM_REGION( 0xf00000, REGION_CPU1, 0 )
@@ -224,11 +180,5 @@ ROM_START( topgunnr )
 	ROM_REGION( 0x800, REGION_CPU3, 0 )
 	ROM_LOAD( "vga3_4.bd1",	 0x080, 0x780, CRC(a50dde56) SHA1(ef13f4cf01c9d483f2dc829a2e23965a6053f37a) )
 ROM_END
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1986, topgunnr, 0, vertigo, vertigo, 0, ROT0, "Exidy", "Top Gunner", GAME_SUPPORTS_SAVE )

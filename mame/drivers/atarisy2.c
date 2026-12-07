@@ -1,128 +1,113 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari System 2 hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Paperboy (1984) [3 sets]
-        * 720 Degrees (1986) [6 sets]
-        * Super Sprint (1986) [7 sets]
-        * Championship Sprint (1986) [8 sets]
-        * APB - All Points Bulletin (1987) [9 sets]
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map
-
-****************************************************************************
-
-    ========================================================================
-    MAIN CPU
-    ========================================================================
-    0000-0FFF   R/W   xxxxxxxx xxxxxxxx   Program RAM
-    1000-107F   R/W   xxxxxxxx xxxxxxxx   Motion object palette RAM (64 entries)
-                R/W   xxxx---- --------      (Intensity)
-                R/W   ----xxxx --------      (Red)
-                R/W   -------- xxxx----      (Green)
-                R/W   -------- ----xxxx      (Blue)
-    1080-10BF   R/W   xxxxxxxx xxxxxxxx   Alphanumerics palette RAM (32 entries)
-    1100-11FF   R/W   xxxxxxxx xxxxxxxx   Playfield palette RAM (128 entries)
-    1400        R     -------- xxxxxxxx   ADC data read
-    1400          W   xxxxxx-- --------   Bank 1 ROM select
-    1402          W   xxxxxx-- --------   Bank 2 ROM select
-    1480-148F     W   -------- --------   ADC strobe/select
-    1580          W   -------- --------   Sound command read IRQ reset
-    15A0          W   -------- --------   Sound CPU reset
-    15C0          W   -------- --------   32V IRQ reset
-    15E0          W   -------- --------   VBLANK IRQ reset
-    1600          W   -------- ----xxxx   IRQ enable
-                  W   -------- ----x---      (VBLANK IRQ enable)
-                  W   -------- -----x--      (32V IRQ enable)
-                  W   -------- ------x-      (Sound response IRQ enable)
-                  W   -------- -------x      (Sound command read IRQ enable)
-    1680          W   -------- xxxxxxxx   Sound command
-    1700          W   xxxxxxxx xx--xxxx   Playfield X scroll/bank 1 select
-                  W   xxxxxxxx xx------      (Playfield X scroll)
-                  W   -------- ----xxxx      (Playfield bank 1 select)
-    1780          W   -xxxxxxx xx--xxxx   Playfield Y scroll/bank 2 select
-                  W   -xxxxxxx xx------      (Playfield Y scroll)
-                  W   -------- ----xxxx      (Playfield bank 2 select)
-    1800        R     x------- xxxxxxxx   Switch inputs
-                R     x------- --------      (Test switch)
-                R     -------- xx--xxxx      (Game-specific switches)
-                R     -------- --x-----      (Sound command buffer full)
-                R     -------- ---x----      (Sound response buffer full)
-    1800          W   -------- --------   Watchdog reset
-    1C00        R     -------- xxxxxxxx   Sound response read
-    2000-37FF   R/W   xxx---xx xxxxxxxx   Alphanumerics RAM (bank 0, 64x32 tiles)
-                R/W   xxx----- --------      (Palette select)
-                R/W   ------xx xxxxxxxx      (Tile index)
-    3800-3FFF   R/W   xxxxxxxx xxxxxxxx   Motion object RAM (bank 0, 256 entries x 4 words)
-                R/W   xxxxxxxx xx------      (0: Y position)
-                R/W   -------- -----xxx      (0: Tile index, 3 MSB)
-                R/W   x------- --------      (1: Hold position from last object)
-                R/W   -x------ --------      (1: Horizontal flip)
-                R/W   --xxx--- --------      (1: Number of Y tiles - 1)
-                R/W   -----xxx xxxxxxxx      (1: Tile index, 11 LSB)
-                R/W   xxxxxxxx xx------      (2: X position)
-                R/W   xx------ --------      (3: Priority)
-                R/W   -xxx---- --------      (3: Palette select)
-                R/W   -------- xxxxxxxx      (3: Link to the next object)
-    2000-3FFF   R/W   --xxxxxx xxxxxxxx   Playfield RAM (banks 2 & 3, 128x64 tiles)
-                R/W   --xxx--- --------      (Palette select)
-                R/W   -----x-- --------      (Tile bank select)
-                R/W   ------xx xxxxxxxx      (Tile index, 10 LSB)
-    4000-5FFF   R     xxxxxxxx xxxxxxxx   Bank 1 ROM
-    6000-7FFF   R     xxxxxxxx xxxxxxxx   Bank 2 ROM
-    8000-FFFF   R     xxxxxxxx xxxxxxxx   Program ROM (slapstic mapped here as well)
-    ========================================================================
-    Interrupts:
-        IRQ0 = sound command read
-        IRQ1 = sound command write
-        IRQ2 = 32V
-        IRQ3 = VBLANK
-    ========================================================================
-
-
-    ========================================================================
-    SOUND CPU
-    ========================================================================
-    0000-0FFF   R/W   xxxxxxxx   Program RAM
-    1000-17FF   R/W   xxxxxxxx   EEPROM
-    1800-180F   R/W   xxxxxxxx   POKEY 1 (left) communications
-    1810-1813   R     xxxxxxxx   LETA analog inputs
-    1830-183F   R/W   xxxxxxxx   POKEY 2 (right) communications
-    1850-1851   R/W   xxxxxxxx   YM2151 communications
-    1860        R     xxxxxxxx   Sound command read
-    1870          W   xxxxxxxx   TMS5220 data latch
-    1872          W   --------   TMS5220 data strobe low
-    1873          W   --------   TMS5220 data strobe high
-    1874          W   xxxxxxxx   Sound response write
-    1876          W   ------xx   Coin counters
-    1878          W   --------   Interrupt acknowledge
-    187A          W   xxxxxxxx   Mixer control
-                  W   xxx-----      (TMS5220 volume)
-                  W   ---xx---      (POKEY volume)
-                  W   -----xxx      (YM2151 volume)
-    187C          W   --xxxx--   Misc. control bits
-                  W   --x-----      (TMS5220 frequency control)
-                  W   ---x----      (LETA resolution control)
-                  W   ----xx--      (LEDs)
-    187E          W   -------x   Sound enable
-    4000-FFFF   R     xxxxxxxx   Program ROM
-    ========================================================================
-    Interrupts:
-        IRQ = YM2151 interrupt
-        NMI = latch on sound command
-    ========================================================================
-
-****************************************************************************/
+/*
+ * Atari System 2 hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Paperboy (1984) [3 sets]
+ *     * 720 Degrees (1986) [6 sets]
+ *     * Super Sprint (1986) [7 sets]
+ *     * Championship Sprint (1986) [8 sets]
+ *     * APB - All Points Bulletin (1987) [9 sets]
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map
+ *
+ * MAIN CPU
+ * 0000-0FFF   R/W   xxxxxxxx xxxxxxxx   Program RAM
+ * 1000-107F   R/W   xxxxxxxx xxxxxxxx   Motion object palette RAM (64 entries)
+ *             R/W   xxxx---- --------      (Intensity)
+ *             R/W   ----xxxx --------      (Red)
+ *             R/W   -------- xxxx----      (Green)
+ *             R/W   -------- ----xxxx      (Blue)
+ * 1080-10BF   R/W   xxxxxxxx xxxxxxxx   Alphanumerics palette RAM (32 entries)
+ * 1100-11FF   R/W   xxxxxxxx xxxxxxxx   Playfield palette RAM (128 entries)
+ * 1400        R     -------- xxxxxxxx   ADC data read
+ * 1400          W   xxxxxx-- --------   Bank 1 ROM select
+ * 1402          W   xxxxxx-- --------   Bank 2 ROM select
+ * 1480-148F     W   -------- --------   ADC strobe/select
+ * 1580          W   -------- --------   Sound command read IRQ reset
+ * 15A0          W   -------- --------   Sound CPU reset
+ * 15C0          W   -------- --------   32V IRQ reset
+ * 15E0          W   -------- --------   VBLANK IRQ reset
+ * 1600          W   -------- ----xxxx   IRQ enable
+ *               W   -------- ----x---      (VBLANK IRQ enable)
+ *               W   -------- -----x--      (32V IRQ enable)
+ *               W   -------- ------x-      (Sound response IRQ enable)
+ *               W   -------- -------x      (Sound command read IRQ enable)
+ * 1680          W   -------- xxxxxxxx   Sound command
+ * 1700          W   xxxxxxxx xx--xxxx   Playfield X scroll/bank 1 select
+ *               W   xxxxxxxx xx------      (Playfield X scroll)
+ *               W   -------- ----xxxx      (Playfield bank 1 select)
+ * 1780          W   -xxxxxxx xx--xxxx   Playfield Y scroll/bank 2 select
+ *               W   -xxxxxxx xx------      (Playfield Y scroll)
+ *               W   -------- ----xxxx      (Playfield bank 2 select)
+ * 1800        R     x------- xxxxxxxx   Switch inputs
+ *             R     x------- --------      (Test switch)
+ *             R     -------- xx--xxxx      (Game-specific switches)
+ *             R     -------- --x-----      (Sound command buffer full)
+ *             R     -------- ---x----      (Sound response buffer full)
+ * 1800          W   -------- --------   Watchdog reset
+ * 1C00        R     -------- xxxxxxxx   Sound response read
+ * 2000-37FF   R/W   xxx---xx xxxxxxxx   Alphanumerics RAM (bank 0, 64x32 tiles)
+ *             R/W   xxx----- --------      (Palette select)
+ *             R/W   ------xx xxxxxxxx      (Tile index)
+ * 3800-3FFF   R/W   xxxxxxxx xxxxxxxx   Motion object RAM (bank 0, 256 entries x 4 words)
+ *             R/W   xxxxxxxx xx------      (0: Y position)
+ *             R/W   -------- -----xxx      (0: Tile index, 3 MSB)
+ *             R/W   x------- --------      (1: Hold position from last object)
+ *             R/W   -x------ --------      (1: Horizontal flip)
+ *             R/W   --xxx--- --------      (1: Number of Y tiles - 1)
+ *             R/W   -----xxx xxxxxxxx      (1: Tile index, 11 LSB)
+ *             R/W   xxxxxxxx xx------      (2: X position)
+ *             R/W   xx------ --------      (3: Priority)
+ *             R/W   -xxx---- --------      (3: Palette select)
+ *             R/W   -------- xxxxxxxx      (3: Link to the next object)
+ * 2000-3FFF   R/W   --xxxxxx xxxxxxxx   Playfield RAM (banks 2 & 3, 128x64 tiles)
+ *             R/W   --xxx--- --------      (Palette select)
+ *             R/W   -----x-- --------      (Tile bank select)
+ *             R/W   ------xx xxxxxxxx      (Tile index, 10 LSB)
+ * 4000-5FFF   R     xxxxxxxx xxxxxxxx   Bank 1 ROM
+ * 6000-7FFF   R     xxxxxxxx xxxxxxxx   Bank 2 ROM
+ * 8000-FFFF   R     xxxxxxxx xxxxxxxx   Program ROM (slapstic mapped here as well)
+ * Interrupts:
+ *     IRQ0 = sound command read
+ *     IRQ1 = sound command write
+ *     IRQ2 = 32V
+ *     IRQ3 = VBLANK
+ *
+ * SOUND CPU
+ * 0000-0FFF   R/W   xxxxxxxx   Program RAM
+ * 1000-17FF   R/W   xxxxxxxx   EEPROM
+ * 1800-180F   R/W   xxxxxxxx   POKEY 1 (left) communications
+ * 1810-1813   R     xxxxxxxx   LETA analog inputs
+ * 1830-183F   R/W   xxxxxxxx   POKEY 2 (right) communications
+ * 1850-1851   R/W   xxxxxxxx   YM2151 communications
+ * 1860        R     xxxxxxxx   Sound command read
+ * 1870          W   xxxxxxxx   TMS5220 data latch
+ * 1872          W   --------   TMS5220 data strobe low
+ * 1873          W   --------   TMS5220 data strobe high
+ * 1874          W   xxxxxxxx   Sound response write
+ * 1876          W   ------xx   Coin counters
+ * 1878          W   --------   Interrupt acknowledge
+ * 187A          W   xxxxxxxx   Mixer control
+ *               W   xxx-----      (TMS5220 volume)
+ *               W   ---xx---      (POKEY volume)
+ *               W   -----xxx      (YM2151 volume)
+ * 187C          W   --xxxx--   Misc. control bits
+ *               W   --x-----      (TMS5220 frequency control)
+ *               W   ---x----      (LETA resolution control)
+ *               W   ----xx--      (LEDs)
+ * 187E          W   -------x   Sound enable
+ * 4000-FFFF   R     xxxxxxxx   Program ROM
+ * Interrupts:
+ *     IRQ = YM2151 interrupt
+ *     NMI = latch on sound command
+ */
 
 
 #include "driver.h"
@@ -136,12 +121,6 @@
 #include <math.h>
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT8 interrupt_enable;
 static UINT16 *bankselect;
@@ -160,12 +139,6 @@ static UINT8 p2portrd_state;
 static UINT16 *rombank1, *rombank2;
 
 
-
-/*************************************
- *
- *  Interrupt updating
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -192,12 +165,6 @@ static void update_interrupts(void)
 
 
 
-/*************************************
- *
- *  Every 8-scanline update
- *
- *************************************/
-
 static void scanline_update(int scanline)
 {
 	if (scanline <= Machine->drv->screen_height)
@@ -210,12 +177,6 @@ static void scanline_update(int scanline)
 }
 
 
-
-/*************************************
- *
- *  Initialization
- *
- *************************************/
 
 static offs_t atarisy2_opbase_handler(offs_t pc)
 {
@@ -244,12 +205,6 @@ static MACHINE_RESET( atarisy2 )
 }
 
 
-
-/*************************************
- *
- *  Interrupt handlers
- *
- *************************************/
 
 static INTERRUPT_GEN( vblank_int )
 {
@@ -289,12 +244,9 @@ static WRITE16_HANDLER( int_enable_w )
 
 
 
-/*************************************
- *
- *  Bank selection.
- *
- *************************************/
-
+/**
+ * Bank selection.
+ */
 static WRITE16_HANDLER( bankselect_w )
 {
 	static int bankoffset[64] =
@@ -329,12 +281,9 @@ static WRITE16_HANDLER( bankselect_w )
 
 
 
-/*************************************
- *
- *  I/O read dispatch.
- *
- *************************************/
-
+/**
+ * I/O read dispatch.
+ */
 static READ16_HANDLER( switch_r )
 {
 	int result = input_port_1_r(offset) | (input_port_2_r(offset) << 8);
@@ -371,12 +320,6 @@ static WRITE8_HANDLER( switch_6502_w )
 }
 
 
-
-/*************************************
- *
- *  Controls read
- *
- *************************************/
 
 static WRITE16_HANDLER( adc_strobe_w )
 {
@@ -448,98 +391,91 @@ static READ8_HANDLER( leta_r )
 
 
 
-/*************************************
+/**
+ * Information from Derrick R on the mixing for this board:
  *
- *  Global sound control
+ * Lets start at the YM3012. The fist Op-Amp is a
+ * non-inverting gain stage.  The small cap can be
+ * ignored, it will filter out of the audio range.
+ *  Gain = R106/R107 + 1 = 100/18 + 1 = 6.556
+ * Also the CH1 output is referenced to 2.5V.  Anything
+ * above is positive, below is negative.  Then amplified
+ * by 6.556 and clipped to -15V and (15V-1.5V=13.5V).
+ * This is usefull to work out the relative signal levels
+ * of each effect.
  *
- *************************************/
-
-/*
-    Information from Derrick R on the mixing for this board:
-
-    Lets start at the YM3012. The fist Op-Amp is a
-    non-inverting gain stage.  The small cap can be
-    ignored, it will filter out of the audio range.
-     Gain = R106/R107 + 1 = 100/18 + 1 = 6.556
-    Also the CH1 output is referenced to 2.5V.  Anything
-    above is positive, below is negative.  Then amplified
-    by 6.556 and clipped to -15V and (15V-1.5V=13.5V).
-    This is usefull to work out the relative signal levels
-    of each effect.
-
-    This then goes to the stage you were asking about.  We
-    use milman to work out the voltage at the center of
-    R74/R124 and the switched in resistors.
-
-    -------------- Vout
-    |    |   |
-    R74  RP  R124
-    |    |   |
-    Vin  0   0
-
-    Vin is the output of the first gain stage
-    RP = is the switched resistors in parallel
-
-    Vout = RT * IT
-
-    IT is the total current
-    IT = Vin/R74 + 0/RP + 0/R124 = Vin/R74
-
-    RT = all resistors in parallel
-    RT = 1/ (1/R74 + 1/R124 + 1/RP)
-    Note if no RP resistors are switched in then
-     RT= 1/ (1/R74 + 1/R124)
-
-    So If we assume Vin=1V, we have this:
-    0  .5
-    1  .333
-    2  .242
-    3  .195
-    4  .153
-    5  .133
-    6  .115
-    7  .103
-
-    Or half of Frank's values and in the proper order.
-    This is important because later everything together
-    will work out the relative volumes for the effects.
-
-    This then goes to the final inverting op-amp which has
-    a gain of -R123/R124.  Or in this case -1.  Again the
-    cap can be ignored.  This gives us the voltage at YAM1
-    (Vyam1)
-
-    Everything is mixed at the bottom left of page 16.
-    Using the summing formula:
-    Vout = -R148 * (Vpaud1/R142 + Vtiaud/R143 +
-    Vyam1/R144)
-    Or shortened for just YAM1:
-    Vout = -R148/R142 * Vyam1 = -2.128 * Vyam1
-
-    OK so from the top, the YM3012 has a 0-5V out.  The
-    first op-amp converts this to +/-2.5V.  Adds a gain of
-    6.556. This gives a maximum of +/-16.389V which is
-    clipped to +13.5V/-15V.
-    Then the gain table is applied.  Then a gain of -1,
-    which will not cause the amp stage to clip.  (I
-    mention it beause the speech amp has a gain of -4.7
-    and might clip).
-
-    Then a final gain of -R148/R144 = -100/47 = -2.128.
-    Which clips to +/-13.5V.  But...
-
-    It actually would be better to use the summing formula
-    mentioned earlier to mix the 3 effects together.
-    Because the final clipping is dependant on the sum of
-    all 3 effects.
-
-    I went into complete detail, because the other effects
-    use similar stages, but with different values.
-
-    Hope it helps.  My personally opinion is clipping is
-    important.  So it would be nice to add it in properly.
-*/
-
+ * This then goes to the stage you were asking about.  We
+ * use milman to work out the voltage at the center of
+ * R74/R124 and the switched in resistors.
+ *
+ * -------------- Vout
+ * |    |   |
+ * R74  RP  R124
+ * |    |   |
+ * Vin  0   0
+ *
+ * Vin is the output of the first gain stage
+ * RP = is the switched resistors in parallel
+ *
+ * Vout = RT * IT
+ *
+ * IT is the total current
+ * IT = Vin/R74 + 0/RP + 0/R124 = Vin/R74
+ *
+ * RT = all resistors in parallel
+ * RT = 1/ (1/R74 + 1/R124 + 1/RP)
+ * Note if no RP resistors are switched in then
+ *  RT= 1/ (1/R74 + 1/R124)
+ *
+ * So If we assume Vin=1V, we have this:
+ * 0  .5
+ * 1  .333
+ * 2  .242
+ * 3  .195
+ * 4  .153
+ * 5  .133
+ * 6  .115
+ * 7  .103
+ *
+ * Or half of Frank's values and in the proper order.
+ * This is important because later everything together
+ * will work out the relative volumes for the effects.
+ *
+ * This then goes to the final inverting op-amp which has
+ * a gain of -R123/R124.  Or in this case -1.  Again the
+ * cap can be ignored.  This gives us the voltage at YAM1
+ * (Vyam1)
+ *
+ * Everything is mixed at the bottom left of page 16.
+ * Using the summing formula:
+ * Vout = -R148 * (Vpaud1/R142 + Vtiaud/R143 +
+ * Vyam1/R144)
+ * Or shortened for just YAM1:
+ * Vout = -R148/R142 * Vyam1 = -2.128 * Vyam1
+ *
+ * OK so from the top, the YM3012 has a 0-5V out.  The
+ * first op-amp converts this to +/-2.5V.  Adds a gain of
+ * 6.556. This gives a maximum of +/-16.389V which is
+ * clipped to +13.5V/-15V.
+ * Then the gain table is applied.  Then a gain of -1,
+ * which will not cause the amp stage to clip.  (I
+ * mention it beause the speech amp has a gain of -4.7
+ * and might clip).
+ *
+ * Then a final gain of -R148/R144 = -100/47 = -2.128.
+ * Which clips to +/-13.5V.  But...
+ *
+ * It actually would be better to use the summing formula
+ * mentioned earlier to mix the 3 effects together.
+ * Because the final clipping is dependant on the sum of
+ * all 3 effects.
+ *
+ * I went into complete detail, because the other effects
+ * use similar stages, but with different values.
+ *
+ * Hope it helps.  My personally opinion is clipping is
+ * important.  So it would be nice to add it in properly.
+ */
 static WRITE8_HANDLER( mixer_w )
 {
 	double rbott, rtop, gain;
@@ -613,12 +549,6 @@ static READ8_HANDLER( sound_6502_r )
 
 
 
-/*************************************
- *
- *  Speech chip
- *
- *************************************/
-
 static WRITE8_HANDLER( tms5220_w )
 {
 	tms5220_data = data;
@@ -635,12 +565,6 @@ static WRITE8_HANDLER( tms5220_strobe_w )
 
 
 
-/*************************************
- *
- *  Misc. sound
- *
- *************************************/
-
 static WRITE8_HANDLER( coincount_w )
 {
 	coin_counter_w(0, (data >> 0) & 1);
@@ -648,12 +572,6 @@ static WRITE8_HANDLER( coincount_w )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0000, 0x0fff) AM_RAM
@@ -679,12 +597,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0fff) AM_RAM
 	AM_RANGE(0x1000, 0x17ff) AM_RAM AM_BASE((UINT8 **)&atarigen_eeprom) AM_SIZE(&atarigen_eeprom_size)
@@ -707,12 +619,6 @@ static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( paperboy )
 	PORT_START_TAG("1840")	/*(sound) */
@@ -881,7 +787,7 @@ INPUT_PORTS_START( 720 )
 	PORT_DIPSETTING(    0x10, "*2" )
 	PORT_DIPNAME( 0xe0, 0x00, "Bonus Coins" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-/*  PORT_DIPSETTING(    0xc0, DEF_STR( None ) )*/
+/* PORT_DIPSETTING(    0xc0, DEF_STR( None ) ) */
 	PORT_DIPSETTING(    0x80, "1 each 5" )
 	PORT_DIPSETTING(    0x40, "1 each 4" )
 	PORT_DIPSETTING(    0xa0, "1 each 3" )
@@ -1211,12 +1117,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout anlayout =
 {
 	8,8,
@@ -1263,12 +1163,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct POKEYinterface pokey_interface_1 =
 {
 	{ 0 },
@@ -1282,12 +1176,6 @@ static struct POKEYinterface pokey_interface_2 =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static struct t11_setup t11_data =
 {
@@ -1362,12 +1250,6 @@ static MACHINE_DRIVER_START( sprint )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( paperboy )
 	ROM_REGION( 0x90000, REGION_CPU1, 0 )	/* 9*64k for T11 code */
@@ -3161,12 +3043,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( paperboy )
 {
 	static const UINT16 compressed_default_eeprom[] =
@@ -3375,12 +3251,6 @@ static DRIVER_INIT( apb )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1984, paperboy, 0,        atarisy2, paperboy, paperboy, ROT0,   "Atari Games", "Paperboy (rev 3)", 0 )
 GAME( 1984, paperbr2, paperboy, atarisy2, paperboy, paperboy, ROT0,   "Atari Games", "Paperboy (rev 2)", 0 )

@@ -1,135 +1,133 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
-/***************************************************************************
-
-Nintendo VS UniSystem and DualSystem - (c) 1984 Nintendo of America
-
-    Portions of this code are heavily based on
-    Brad Oliver's MESS implementation of the NES.
-
-RP2C04-001:
-- Baseball
-- Freedom Force
-- Gradius
-- Hogan's Alley
-- Mach Rider (Japan, Fighting Course)
-- Pinball
-- Platoon
-- Super Xevious
-
-RP2C04-002:
-- Castlevania
-- Ladies golf
-- Mach Rider (Endurance Course)
-- Raid on Bungeling Bay (Japan)
-- Slalom
-- Stroke N' Match Golf
-- Wrecking Crew
-
-RP2C04-003:
-- Dr mario
-- Excite Bike
-- Goonies
-- Soccer
-- TKO Boxing
-
-RP2c05-004:
-- Clu Clu Land
-- Excite Bike (Japan)
-- Ice Climber
-- Ice Climber Dual (Japan)
-- Super Mario Bros.
-
-Rcp2c03b:
-- Battle City
-- Duck Hunt
-- Mahjang
-- Pinball (Japan)
-- Rbi Baseball
-- Star Luster
-- Stroke and Match Golf (Japan)
-- Super Skykid
-- Tennis
-- Tetris
-
-RC2C05-01:
-- Ninja Jajamaru Kun (Japan)
-
-RC2C05-02:
-- Mighty Bomb Jack (Japan)
-
-RC2C05-03:
-- Gumshoe
-
-RC2C05-04:
-- Top Gun
-
-Graphic hack games:
-- Skate Kids                                (by Two-Bit Score, 1988; hack of Vs. Super Mario Bros.)
-
-Needed roms:
-- Babel no Tou                              (by Namco, 198?)
-- Family Boxing                             (by Namco/Woodplace, 198?)
-- Family Stadium '87                        (by Namco, 1987)
-- Family Stadium '88                        (by Namco, 1988)
-- Family Tennis                             (by Namco, 198?)
-- Head to Head Baseball                     (ever finished/released?, by Nintendo, 1986)
-- Japanese version of Vs. Soccer            (1985)
-- Japanese version of Vs. Super Mario Bros. (1986)
-- Lionex                                    (prototype by Sunsoft, 1987)
-- Madura no Tsubasa                         (prototype by Sunsoft, 1987)
-- Predators                                 (prototype by Williams, 84)
-- Pro Yakyuu Family Stadium                 (by Namco, 1986?)
-- Quest of Ki                               (by Namco/Game Studio, 198?)
-- Super Chinese                             (by Namco/Culture Brain, 1988)
-- Toukaidou 53tsugi                         (prototype by Sunsoft, 1985)
-- Trojan                                    (by Capcom, 1987)
-- Urban Champion                            (1984)
-- Volleyball                                (1986)
-- Walkure no Bouken                         (by Namco, 198?)
-- Wild Gunman                               (1984, light gun game)
-
-TO DO:
-    - Check others bits in coin counter
-    - Check other values in bnglngby irq
-    - Top Gun: cpu #0 (PC=00008016): unmapped memory byte read from 00007FFF ???
-
-Changes:
-
-  27/05/2004 Pierpaolo Prazzoli
-
-  - Fixed Vs. Gumshoe (fully working now)
-  - Changed coin inputs to use bit impulse
-
-  16/10/2003 Pierpaolo Prazzoli
-
-  - Added
-        - Vs. Freedom Force
-        - Vs. Super Xevious
-
-  24/12/2002 Pierpaolo Prazzoli
-
-  - Added
-        - Vs. Mighty Bomb Jack (Japan)
-        - Vs. Ninja Jajamaru Kun (Japan)
-        - Vs. Raid on Bungeling Bay (Japan)
-        - Vs. Top Gun
-        - Vs. Mach Rider (Japan, Fighting Course Version)
-        - Vs. Ice Climber (Japan)
-        - Vs. Gumshoe (partially working)
-        - Vs. Freedom Force (not working)
-        - Vs. Stroke and Match Golf (Men set 2) (not working)
-        - Vs. BaseBall (Japan set 3) (not working)
-  - Added coin counter
-  - Added Extra Ram in vstetris
-  - Added Demo Sound in vsmahjng
-  - Fixed vsskykid inputs
-  - Fixed protection in Vs. Super Xevious
-  - Corrected or checked dip-switches in Castlevania, Duck Hunt, Excitebike,
-    Gradius, Hogan's Alley, Ice Climber, R.B.I. Baseball, Slalom, Soccer,
-    Super Mario Bros., Top Gun, BaseBall, Tennis, Stroke and Match Golf
-
-***************************************************************************/
+/*
+ * Nintendo VS UniSystem and DualSystem - (c) 1984 Nintendo of America
+ *
+ *     Portions of this code are heavily based on
+ *     Brad Oliver's MESS implementation of the NES.
+ *
+ * RP2C04-001:
+ * - Baseball
+ * - Freedom Force
+ * - Gradius
+ * - Hogan's Alley
+ * - Mach Rider (Japan, Fighting Course)
+ * - Pinball
+ * - Platoon
+ * - Super Xevious
+ *
+ * RP2C04-002:
+ * - Castlevania
+ * - Ladies golf
+ * - Mach Rider (Endurance Course)
+ * - Raid on Bungeling Bay (Japan)
+ * - Slalom
+ * - Stroke N' Match Golf
+ * - Wrecking Crew
+ *
+ * RP2C04-003:
+ * - Dr mario
+ * - Excite Bike
+ * - Goonies
+ * - Soccer
+ * - TKO Boxing
+ *
+ * RP2c05-004:
+ * - Clu Clu Land
+ * - Excite Bike (Japan)
+ * - Ice Climber
+ * - Ice Climber Dual (Japan)
+ * - Super Mario Bros.
+ *
+ * Rcp2c03b:
+ * - Battle City
+ * - Duck Hunt
+ * - Mahjang
+ * - Pinball (Japan)
+ * - Rbi Baseball
+ * - Star Luster
+ * - Stroke and Match Golf (Japan)
+ * - Super Skykid
+ * - Tennis
+ * - Tetris
+ *
+ * RC2C05-01:
+ * - Ninja Jajamaru Kun (Japan)
+ *
+ * RC2C05-02:
+ * - Mighty Bomb Jack (Japan)
+ *
+ * RC2C05-03:
+ * - Gumshoe
+ *
+ * RC2C05-04:
+ * - Top Gun
+ *
+ * Graphic hack games:
+ * - Skate Kids                                (by Two-Bit Score, 1988; hack of Vs. Super Mario Bros.)
+ *
+ * Needed roms:
+ * - Babel no Tou                              (by Namco, 198?)
+ * - Family Boxing                             (by Namco/Woodplace, 198?)
+ * - Family Stadium '87                        (by Namco, 1987)
+ * - Family Stadium '88                        (by Namco, 1988)
+ * - Family Tennis                             (by Namco, 198?)
+ * - Head to Head Baseball                     (ever finished/released?, by Nintendo, 1986)
+ * - Japanese version of Vs. Soccer            (1985)
+ * - Japanese version of Vs. Super Mario Bros. (1986)
+ * - Lionex                                    (prototype by Sunsoft, 1987)
+ * - Madura no Tsubasa                         (prototype by Sunsoft, 1987)
+ * - Predators                                 (prototype by Williams, 84)
+ * - Pro Yakyuu Family Stadium                 (by Namco, 1986?)
+ * - Quest of Ki                               (by Namco/Game Studio, 198?)
+ * - Super Chinese                             (by Namco/Culture Brain, 1988)
+ * - Toukaidou 53tsugi                         (prototype by Sunsoft, 1985)
+ * - Trojan                                    (by Capcom, 1987)
+ * - Urban Champion                            (1984)
+ * - Volleyball                                (1986)
+ * - Walkure no Bouken                         (by Namco, 198?)
+ * - Wild Gunman                               (1984, light gun game)
+ *
+ * TO DO:
+ *     - Check others bits in coin counter
+ *     - Check other values in bnglngby irq
+ *     - Top Gun: cpu #0 (PC=00008016): unmapped memory byte read from 00007FFF ???
+ *
+ * Changes:
+ *
+ *   27/05/2004 Pierpaolo Prazzoli
+ *
+ *   - Fixed Vs. Gumshoe (fully working now)
+ *   - Changed coin inputs to use bit impulse
+ *
+ *   16/10/2003 Pierpaolo Prazzoli
+ *
+ *   - Added
+ *         - Vs. Freedom Force
+ *         - Vs. Super Xevious
+ *
+ *   24/12/2002 Pierpaolo Prazzoli
+ *
+ *   - Added
+ *         - Vs. Mighty Bomb Jack (Japan)
+ *         - Vs. Ninja Jajamaru Kun (Japan)
+ *         - Vs. Raid on Bungeling Bay (Japan)
+ *         - Vs. Top Gun
+ *         - Vs. Mach Rider (Japan, Fighting Course Version)
+ *         - Vs. Ice Climber (Japan)
+ *         - Vs. Gumshoe (partially working)
+ *         - Vs. Freedom Force (not working)
+ *         - Vs. Stroke and Match Golf (Men set 2) (not working)
+ *         - Vs. BaseBall (Japan set 3) (not working)
+ *   - Added coin counter
+ *   - Added Extra Ram in vstetris
+ *   - Added Demo Sound in vsmahjng
+ *   - Fixed vsskykid inputs
+ *   - Fixed protection in Vs. Super Xevious
+ *   - Corrected or checked dip-switches in Castlevania, Duck Hunt, Excitebike,
+ *     Gradius, Hogan's Alley, Ice Climber, R.B.I. Baseball, Slalom, Soccer,
+ *     Super Mario Bros., Top Gun, BaseBall, Tennis, Stroke and Match Golf
+ */
 
 #include "driver.h"
 #include "vidhrdw/ppu2c03b.h"
@@ -194,8 +192,6 @@ extern READ8_HANDLER( vsnes_in1_1_r );
 extern WRITE8_HANDLER( vsnes_in0_w );
 extern WRITE8_HANDLER( vsnes_in0_1_w );
 
-/******************************************************************************/
-
 /* local stuff */
 static UINT8 *work_ram, *work_ram_1;
 static int coin;
@@ -210,7 +206,7 @@ static WRITE8_HANDLER( vsnes_coin_counter_w )
 {
 	coin_counter_w( 0, data & 0x01 );
 	coin = data;
-	if( data & 0xfe ) //"bnglngby" and "cluclu"
+	if( data & 0xfe ) /* "bnglngby" and "cluclu" */
 	{
 		logerror("vsnes_coin_counter_w: pc = 0x%04x - data = 0x%02x\n", activecpu_get_pc(), data);
 	}
@@ -218,21 +214,20 @@ static WRITE8_HANDLER( vsnes_coin_counter_w )
 
 static READ8_HANDLER( vsnes_coin_counter_r )
 {
-	//only for platoon
+	/* only for platoon */
 	return coin;
 }
 
 static WRITE8_HANDLER( vsnes_coin_counter_1_w )
 {
 	coin_counter_w( 1, data & 0x01 );
-	if( data & 0xfe ) //vsbball service mode
+	if( data & 0xfe ) /* vsbball service mode */
 	{
-		//do something?
+		/* do something? */
 		logerror("vsnes_coin_counter_1_w: pc = 0x%04x - data = 0x%02x\n", activecpu_get_pc(), data);
 	}
 
 }
-/******************************************************************************/
 
 static READ8_HANDLER( psg_4015_r )
 {
@@ -289,8 +284,6 @@ static ADDRESS_MAP_START( vsnes_cpu2_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4020, 0x4020) AM_WRITE(vsnes_coin_counter_1_w)
 	AM_RANGE(0x8000, 0xffff) AM_ROM
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 #define VS_CONTROLS( SELECT_IN0, START_IN0, SELECT_IN1, START_IN1 ) \
 	PORT_START	/* IN0 */ \
@@ -542,7 +535,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( topgun )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 4C_1C ) )
@@ -571,7 +564,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( platoon )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Unknown ) )      PORT_DIPLOCATION("SW1:1")
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( On ) )
@@ -598,25 +591,25 @@ INPUT_PORTS_START( platoon )
 INPUT_PORTS_END
 
 /*
-Stroke Play Off On
-Hole in 1 +5 +4
-Double Eagle +4 +3
-Eagle +3 +2
-Birdie +2 +1
-Par +1 0
-Bogey 0 -1
-Other 0 -2
-
-Match Play OFF ON
-Win Hole +1 +2
-Tie 0 0
-Lose Hole -1 -2
-*/
+ * Stroke Play Off On
+ * Hole in 1 +5 +4
+ * Double Eagle +4 +3
+ * Eagle +3 +2
+ * Birdie +2 +1
+ * Par +1 0
+ * Bogey 0 -1
+ * Other 0 -2
+ *
+ * Match Play OFF ON
+ * Win Hole +1 +2
+ * Tie 0 0
+ * Lose Hole -1 -2
+ */
 
 INPUT_PORTS_START( golf )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x01, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x07, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 3C_1C ) )
@@ -630,23 +623,23 @@ INPUT_PORTS_START( golf )
 	PORT_DIPSETTING(    0x00, "Large" )
 	PORT_DIPSETTING(    0x08, "Small" )
 	PORT_DIPNAME( 0x10, 0x00, "Points per Stroke" )     PORT_DIPLOCATION("SW1:5")
-	PORT_DIPSETTING(    0x00, DEF_STR( Easier ) )       // See table below for "OFF" setting
-	PORT_DIPSETTING(    0x10, DEF_STR( Harder ) )       // See table below for "ON" setting
+	PORT_DIPSETTING(    0x00, DEF_STR( Easier ) )       /* See table below for "OFF" setting */
+	PORT_DIPSETTING(    0x10, DEF_STR( Harder ) )       /* See table below for "ON" setting */
 /*
-Stroke Play   OFF/ON
-Hole in 1     +5  +4
-Double Eagle  +4  +3
-Eagle         +3  +2
-Birdie        +2  +1
-Par           +1   0
-Bogey          0  -1
-Other          0  -2 (IE: Double Bogey and Over)
-
-Match Play  OFF/ON
-Win Hole    +1  +2
-Tie          0   0
-Lose Hole   -1  -2
-*/
+ * Stroke Play   OFF/ON
+ * Hole in 1     +5  +4
+ * Double Eagle  +4  +3
+ * Eagle         +3  +2
+ * Birdie        +2  +1
+ * Par           +1   0
+ * Bogey          0  -1
+ * Other          0  -2 (IE: Double Bogey and Over)
+ *
+ * Match Play  OFF/ON
+ * Win Hole    +1  +2
+ * Tie          0   0
+ * Lose Hole   -1  -2
+ */
 	PORT_DIPNAME( 0x60, 0x20, "Starting Points" )       PORT_DIPLOCATION("SW1:6,7")
 	PORT_DIPSETTING(    0x00, "10" )
 	PORT_DIPSETTING(    0x40, "13" )
@@ -661,7 +654,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( golf4s )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_START3, IPT_START2, IPT_START4 )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x01, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x07, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 3C_1C ) )
@@ -675,23 +668,23 @@ INPUT_PORTS_START( golf4s )
 	PORT_DIPSETTING(    0x00, "Large" )
 	PORT_DIPSETTING(    0x08, "Small" )
 	PORT_DIPNAME( 0x10, 0x00, "Points per Stroke" )     PORT_DIPLOCATION("SW1:5")
-	PORT_DIPSETTING(    0x00, DEF_STR( Easier ) )       // See table below for "OFF" setting
-	PORT_DIPSETTING(    0x10, DEF_STR( Harder ) )       // See table below for "ON" setting
+	PORT_DIPSETTING(    0x00, DEF_STR( Easier ) )       /* See table below for "OFF" setting */
+	PORT_DIPSETTING(    0x10, DEF_STR( Harder ) )       /* See table below for "ON" setting */
 /*
-Stroke Play   OFF/ON
-Hole in 1     +5  +4
-Double Eagle  +4  +3
-Eagle         +3  +2
-Birdie        +2  +1
-Par           +1   0
-Bogey          0  -1
-Other          0  -2 (IE: Double Bogey and Over)
-
-Match Play  OFF/ON
-Win Hole    +1  +2
-Tie          0   0
-Lose Hole   -1  -2
-*/
+ * Stroke Play   OFF/ON
+ * Hole in 1     +5  +4
+ * Double Eagle  +4  +3
+ * Eagle         +3  +2
+ * Birdie        +2  +1
+ * Par           +1   0
+ * Bogey          0  -1
+ * Other          0  -2 (IE: Double Bogey and Over)
+ *
+ * Match Play  OFF/ON
+ * Win Hole    +1  +2
+ * Tie          0   0
+ * Lose Hole   -1  -2
+ */
 	PORT_DIPNAME( 0x60, 0x20, "Starting Points" )       PORT_DIPLOCATION("SW1:6,7")
 	PORT_DIPSETTING(    0x00, "10" )
 	PORT_DIPSETTING(    0x40, "13" )
@@ -705,7 +698,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( golfj )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x01, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x07, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 3C_1C ) )
@@ -719,23 +712,23 @@ INPUT_PORTS_START( golfj )
 	PORT_DIPSETTING(    0x00, "Large" )
 	PORT_DIPSETTING(    0x08, "Small" )
 	PORT_DIPNAME( 0x10, 0x00, "Points per Stroke" )     PORT_DIPLOCATION("SW1:5")
-	PORT_DIPSETTING(    0x00, DEF_STR( Easier ) )       // See table below for "OFF" setting
-	PORT_DIPSETTING(    0x10, DEF_STR( Harder ) )       // See table below for "ON" setting
+	PORT_DIPSETTING(    0x00, DEF_STR( Easier ) )       /* See table below for "OFF" setting */
+	PORT_DIPSETTING(    0x10, DEF_STR( Harder ) )       /* See table below for "ON" setting */
 /*
-Stroke Play   OFF/ON
-Hole in 1     +5  +4
-Double Eagle  +4  +3
-Eagle         +3  +2
-Birdie        +2  +1
-Par           +1   0
-Bogey          0  -1
-Other          0  -2 (IE: Double Bogey and Over)
-
-Match Play  OFF/ON
-Win Hole    +1  +2
-Tie          0   0
-Lose Hole   -1  -2
-*/
+ * Stroke Play   OFF/ON
+ * Hole in 1     +5  +4
+ * Double Eagle  +4  +3
+ * Eagle         +3  +2
+ * Birdie        +2  +1
+ * Par           +1   0
+ * Bogey          0  -1
+ * Other          0  -2 (IE: Double Bogey and Over)
+ *
+ * Match Play  OFF/ON
+ * Win Hole    +1  +2
+ * Tie          0   0
+ * Lose Hole   -1  -2
+ */
 	PORT_DIPNAME( 0x60, 0x20, "Starting Points" )       PORT_DIPLOCATION("SW1:6,7")
 	PORT_DIPSETTING(    0x00, "300" )
 	PORT_DIPSETTING(    0x40, "400" )
@@ -749,7 +742,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( vstennis )
 	VS_DUAL_CONTROLS_L /* left side controls */
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x03, 0x00, "Difficulty Vs. Computer" )   PORT_DIPLOCATION("SW1:1,2")
 	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Normal ) )
@@ -775,8 +768,8 @@ INPUT_PORTS_START( vstennis )
 
 	VS_DUAL_CONTROLS_R /* Right Side Controls */
 
-	PORT_START /* DSW1 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
-	PORT_SERVICE( 0x01, IP_ACTIVE_HIGH )                /// PORT_DIPLOCATION("SW2:1")
+	PORT_START /* DSW1 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
+	PORT_SERVICE( 0x01, IP_ACTIVE_HIGH )                /* PORT_DIPLOCATION("SW2:1") */
 	PORT_DIPNAME( 0x06, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW2:2,3")
 	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
@@ -800,7 +793,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( wrecking )
 	VS_DUAL_CONTROLS_REVERSE_L /* left side controls */
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Lives ) )        PORT_DIPLOCATION("SW1:1,2")
 	PORT_DIPSETTING(    0x00, "3" )
 	PORT_DIPSETTING(    0x02, "4" )
@@ -815,7 +808,7 @@ INPUT_PORTS_START( wrecking )
 	PORT_DIPSETTING(    0x14, "80,000 Pts" )
 	PORT_DIPSETTING(    0x0c, "100,000 Pts" )
 	PORT_DIPSETTING(    0x1c, DEF_STR( None ) )
-	PORT_DIPNAME( 0xe0, 0xe0, "Additional Bonus Lives" )    PORT_DIPLOCATION("SW1:6,7,8") // Manual shows NONE as Factory Shipment Setting
+	PORT_DIPNAME( 0xe0, 0xe0, "Additional Bonus Lives" )    PORT_DIPLOCATION("SW1:6,7,8") /* Manual shows NONE as Factory Shipment Setting */
 	PORT_DIPSETTING(    0x00, "20,000 Pts" )
 	PORT_DIPSETTING(    0x80, "30,000 Pts" )
 	PORT_DIPSETTING(    0x40, "40,000 Pts" )
@@ -827,7 +820,7 @@ INPUT_PORTS_START( wrecking )
 
 	VS_DUAL_CONTROLS_REVERSE_R /* right side controls */
 
-	PORT_START /* DSW1 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW1 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x01, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW2:1,2,3")
 	PORT_DIPSETTING(    0x07, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 3C_1C ) )
@@ -843,12 +836,12 @@ INPUT_PORTS_START( wrecking )
 	PORT_DIPSETTING(    0x10, DEF_STR( Medium ) )
 	PORT_DIPSETTING(    0x18, DEF_STR( Hard ) )
 	PORT_DIPNAME( 0x20, 0x00, "Copyright" )             PORT_DIPLOCATION("SW2:6")
-	PORT_DIPSETTING(    0x00, DEF_STR( Japan ) )        // (c) Nintendo Co., Ltd.
-	PORT_DIPSETTING(    0x20, DEF_STR( USA ) )          // (c) Nintendo of America Inc.
-	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW2:7")       // Manual states this is Unused
+	PORT_DIPSETTING(    0x00, DEF_STR( Japan ) )        /* (c) Nintendo Co., Ltd. */
+	PORT_DIPSETTING(    0x20, DEF_STR( USA ) )          /* (c) Nintendo of America Inc. */
+	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW2:7")       /* Manual states this is Unused */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW2:8")       // Manual states this is Unused
+	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW2:8")       /* Manual states this is Unused */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 INPUT_PORTS_END
@@ -856,7 +849,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( balonfgt )
 	VS_DUAL_CONTROLS_REVERSE_L /* left side controls */
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 3C_1C ) )
@@ -866,23 +859,23 @@ INPUT_PORTS_START( balonfgt )
 	PORT_DIPSETTING(    0x02, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0x06, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0x07, DEF_STR( Free_Play ) )
-	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW1:4")       // Manual states this is Unused
+	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW1:4")       /* Manual states this is Unused */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( On ) )
-	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW1:5")       // Manual states this is Unused
+	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW1:5")       /* Manual states this is Unused */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW1:6")       // Manual states this is Unused
+	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW1:6")       /* Manual states this is Unused */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW1:7")       // Manual states this is Unused
+	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW1:7")       /* Manual states this is Unused */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
-	PORT_SERVICE( 0x80, IP_ACTIVE_HIGH )                /// PORT_DIPLOCATION("SW1:8")
+	PORT_SERVICE( 0x80, IP_ACTIVE_HIGH )                /* PORT_DIPLOCATION("SW1:8") */
 
 	VS_DUAL_CONTROLS_REVERSE_R /* right side controls */
 
-	PORT_START /* DSW1 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW1 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Lives ) )        PORT_DIPLOCATION("SW2:1,2")
 	PORT_DIPSETTING(    0x00, "3" )
 	PORT_DIPSETTING(    0x02, "4" )
@@ -901,7 +894,7 @@ INPUT_PORTS_START( balonfgt )
 	PORT_DIPSETTING(    0x40, "20,000 Pts" )
 	PORT_DIPSETTING(    0x20, "40,000 Pts" )
 	PORT_DIPSETTING(    0x60, DEF_STR( None ) )
-	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW2:8")       // Manual states this is Unused
+	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW2:8")       /* Manual states this is Unused */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 INPUT_PORTS_END
@@ -909,7 +902,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( vsmahjng )
 	VS_DUAL_CONTROLS_REVERSE_L /* left side controls */
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x01, 0x00, "Rules" )                 PORT_DIPLOCATION("SW1:1")
 	PORT_DIPSETTING(    0x00, "Kansai" )
 	PORT_DIPSETTING(    0x01, "Kantou" )
@@ -934,8 +927,8 @@ INPUT_PORTS_START( vsmahjng )
 
 	VS_DUAL_CONTROLS_REVERSE_R /* right side controls */
 
-	PORT_START /* DSW1 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
-	PORT_SERVICE( 0x01, IP_ACTIVE_HIGH )                /// PORT_DIPLOCATION("SW2:1")
+	PORT_START /* DSW1 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
+	PORT_SERVICE( 0x01, IP_ACTIVE_HIGH )                /* PORT_DIPLOCATION("SW2:1") */
 	PORT_DIPNAME( 0x06, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW2:2,3")
 	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
@@ -960,7 +953,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( vsbball )
 	VS_DUAL_CONTROLS_REVERSE_L /* left side controls */
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x03, 0x01, "Player Defense Strength" )   PORT_DIPLOCATION("SW1:1,2")
 	PORT_DIPSETTING(    0x00, "Weak" )
 	PORT_DIPSETTING(    0x02, DEF_STR( Normal ) )
@@ -984,8 +977,8 @@ INPUT_PORTS_START( vsbball )
 
 	VS_DUAL_CONTROLS_REVERSE_R /* right side controls */
 
-	PORT_START /* DSW1 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
-	PORT_SERVICE( 0x01, IP_ACTIVE_HIGH )                /// PORT_DIPLOCATION("SW2:1")
+	PORT_START /* DSW1 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
+	PORT_SERVICE( 0x01, IP_ACTIVE_HIGH )                /* PORT_DIPLOCATION("SW2:1") */
 	PORT_DIPNAME( 0x06, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW2:2,3")
 	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
@@ -1011,7 +1004,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( iceclmrj )
 	VS_DUAL_CONTROLS_REVERSE_L /* left side controls */
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, "Coinage (Left Side)" )   PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 3C_1C ) )
@@ -1038,7 +1031,7 @@ INPUT_PORTS_START( iceclmrj )
 
 	VS_DUAL_CONTROLS_REVERSE_R /* right side controls */
 
-	PORT_START /* DSW1 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW1 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, "Coinage (Right Side)" )  PORT_DIPLOCATION("SW2:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 3C_1C ) )
@@ -1067,7 +1060,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( drmario )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x03, 0x03, "Drop Rate Increases After" ) PORT_DIPLOCATION("SW1:1,2")
 	PORT_DIPSETTING(    0x00, "7 Pills" )
 	PORT_DIPSETTING(    0x01, "8 Pills" )
@@ -1094,7 +1087,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( rbibb )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2")
 	PORT_DIPSETTING(    0x03, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
@@ -1119,7 +1112,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( btlecity )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x01, 0x01, "Credits for 2 Players" ) PORT_DIPLOCATION("SW1:1")
 	PORT_DIPSETTING(    0x00, "1" )
 	PORT_DIPSETTING(    0x01, "2" )
@@ -1148,7 +1141,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( cluclu )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 3C_1C ) )
@@ -1177,7 +1170,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( cstlevna )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 4C_1C ) )
@@ -1195,10 +1188,10 @@ INPUT_PORTS_START( cstlevna )
 	PORT_DIPSETTING(    0x20, "Timer x 6, Hearts x 60" )
 	PORT_DIPSETTING(    0x10, "Timer x 8, Hearts x 80" )
 	PORT_DIPSETTING(    0x30, "Timer x 9, Hearts x 90" )
-	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Difficulty ) )   PORT_DIPLOCATION("SW1:7")  // Damage taken
-	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )                     // Normal
-	PORT_DIPSETTING(    0x40, DEF_STR( Hard ) )                     // Double
-	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW1:8")       // Manual states Must be Set to "OFF"
+	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Difficulty ) )   PORT_DIPLOCATION("SW1:7")  /* Damage taken */
+	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )                     /* Normal */
+	PORT_DIPSETTING(    0x40, DEF_STR( Hard ) )                     /* Double */
+	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW1:8")       /* Manual states Must be Set to "OFF" */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 INPUT_PORTS_END
@@ -1206,7 +1199,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( iceclimb )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 3C_1C ) )
@@ -1238,7 +1231,7 @@ INPUT_PORTS_START( iceclmbj )
 	PORT_BIT ( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)	/* BUTTON A on a nes */
 	PORT_BIT ( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)	/* BUTTON B on a nes */
 	PORT_BIT ( 0x04, IP_ACTIVE_HIGH, IPT_START1 )				/* SELECT on a nes */
-	PORT_BIT ( 0x08, IP_ACTIVE_LOW,  IPT_SPECIAL ) // protection /* START on a nes */
+	PORT_BIT ( 0x08, IP_ACTIVE_LOW,  IPT_SPECIAL ) /* protection START on a nes */
 	PORT_BIT ( 0x10, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT ( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT ( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
@@ -1248,7 +1241,7 @@ INPUT_PORTS_START( iceclmbj )
 	PORT_BIT ( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	/* BUTTON A on a nes */
 	PORT_BIT ( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	/* BUTTON B on a nes */
 	PORT_BIT ( 0x04, IP_ACTIVE_HIGH, IPT_START2 )				/* SELECT on a nes */
-	PORT_BIT ( 0x08, IP_ACTIVE_LOW,  IPT_SPECIAL ) // protection /* START on a nes */
+	PORT_BIT ( 0x08, IP_ACTIVE_LOW,  IPT_SPECIAL ) /* protection START on a nes */
 	PORT_BIT ( 0x10, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT ( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT ( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -1264,7 +1257,7 @@ INPUT_PORTS_START( iceclmbj )
 	PORT_BIT ( 0x40, IP_ACTIVE_HIGH, IPT_COIN2 )
 	PORT_BIT ( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 3C_1C ) )
@@ -1293,7 +1286,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( excitebk )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 3C_1C ) )
@@ -1308,10 +1301,10 @@ INPUT_PORTS_START( excitebk )
 	PORT_DIPSETTING(    0x10, "Every 100k" )
 	PORT_DIPSETTING(    0x08, "100k Only" )
 	PORT_DIPSETTING(    0x18, DEF_STR( None ) )
-	PORT_DIPNAME( 0x20, 0x00, "1st Half Qualifying Time" )  PORT_DIPLOCATION("SW1:6") // Manual calls this "Time/Challenge"
+	PORT_DIPNAME( 0x20, 0x00, "1st Half Qualifying Time" )  PORT_DIPLOCATION("SW1:6") /* Manual calls this "Time/Challenge" */
 	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Hard ) )
-	PORT_DIPNAME( 0x40, 0x00, "2nd Half Qualifying Time" )  PORT_DIPLOCATION("SW1:7") // Manual calls this "Time/Excitebike"
+	PORT_DIPNAME( 0x40, 0x00, "2nd Half Qualifying Time" )  PORT_DIPLOCATION("SW1:7") /* Manual calls this "Time/Excitebike" */
 	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Hard ) )
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) ) PORT_DIPLOCATION("SW1:8")
@@ -1350,7 +1343,7 @@ INPUT_PORTS_START( jajamaru )
 	PORT_BIT ( 0x40, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT ( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 3C_1C ) )
@@ -1364,7 +1357,7 @@ INPUT_PORTS_START( jajamaru )
 	PORT_DIPSETTING(    0x00, "3" )
 	PORT_DIPSETTING(    0x10, "4" )
 	PORT_DIPSETTING(    0x08, "5" )
-	PORT_DIPSETTING(    0x18, "6" )                     // status bar only shows up to 4 reserve lives
+	PORT_DIPSETTING(    0x18, "6" )                     /* status bar only shows up to 4 reserve lives */
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) PORT_DIPLOCATION("SW1:6")
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( On ) )
@@ -1379,7 +1372,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( machridr )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 3C_1C ) )
@@ -1436,7 +1429,7 @@ INPUT_PORTS_START( machridj )
 	PORT_BIT ( 0x60, IP_ACTIVE_HIGH, IPT_COIN2 )
 	PORT_BIT ( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 3C_1C ) )
@@ -1451,10 +1444,12 @@ INPUT_PORTS_START( machridj )
 	PORT_DIPSETTING(    0x00, "4" )
 	PORT_DIPSETTING(    0x10, "5" )
 	PORT_DIPSETTING(    0x08, "6" )
-// # of lives is determined by remaining energy bars at the end of level 1
-// formula: lives = min(floor(energy / divisor) + 1, maxval)
-// maxval:     3   4   5   6
-// divisor:    4   3   2   1
+/*
+ * # of lives is determined by remaining energy bars at the end of level 1
+ * formula: lives = min(floor(energy / divisor) + 1, maxval)
+ * maxval:     3   4   5   6
+ * divisor:    4   3   2   1
+ */
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) PORT_DIPLOCATION("SW1:6")
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( On ) )
@@ -1469,7 +1464,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( suprmrio )
 	VS_CONTROLS( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
@@ -1635,7 +1630,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( vstetris )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Unknown ) ) PORT_DIPLOCATION("SW1:1")
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( On ) )
@@ -1661,7 +1656,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( vsskykid )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_START2, IPT_UNKNOWN, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x03, 0x01, DEF_STR( Difficulty ) )   PORT_DIPLOCATION("SW1:1,2")
 	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Normal ) )
@@ -1675,7 +1670,7 @@ INPUT_PORTS_START( vsskykid )
 	PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 1C_2C ) )
-	PORT_DIPNAME( 0xe0, 0x20, "Color Palette" ) // marked as MUST BE OFF
+	PORT_DIPNAME( 0xe0, 0x20, "Color Palette" ) /* marked as MUST BE OFF */
 	PORT_DIPSETTING(	0x20, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x00, "Wrong 1" )
 	PORT_DIPSETTING(	0x40, "Wrong 2" )
@@ -1686,7 +1681,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( vspinbal )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x01, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x07, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 3C_1C ) )
@@ -1744,7 +1739,7 @@ INPUT_PORTS_START( vspinblj )
 	PORT_BIT ( 0x40, IP_ACTIVE_HIGH, IPT_COIN2 )
 	PORT_BIT ( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x01, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x07, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 3C_1C ) )
@@ -1773,7 +1768,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( goonies )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 4C_1C ) )
@@ -1802,7 +1797,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( vssoccer )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 3C_1C ) )
@@ -1830,7 +1825,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( vssoccera )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 3C_1C ) )
@@ -1858,7 +1853,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( vsgradus )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 4C_1C ) )
@@ -1887,7 +1882,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( vsslalom )
 	VS_CONTROLS_REVERSE( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 4C_1C ) )
@@ -1908,7 +1903,7 @@ INPUT_PORTS_START( vsslalom )
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Allow_Continue ) )   PORT_DIPLOCATION("SW1:7")
 	PORT_DIPSETTING(    0x40, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x80, 0x00, "Inverted input" )        PORT_DIPLOCATION("SW1:8")       // Manual states Not Used - Must be Set to "OFF"
+	PORT_DIPNAME( 0x80, 0x00, "Inverted input" )        PORT_DIPLOCATION("SW1:8")       /* Manual states Not Used - Must be Set to "OFF" */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 INPUT_PORTS_END
@@ -1942,7 +1937,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( tkoboxng )
 	VS_CONTROLS( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2")
 	PORT_DIPSETTING(    0x03, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
@@ -1965,7 +1960,7 @@ INPUT_PORTS_START( bnglngby )
 	PORT_BIT ( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2)	/* BUTTON A on a nes */
 	PORT_BIT ( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)	/* BUTTON B on a nes */
 	PORT_BIT ( 0x04, IP_ACTIVE_HIGH, IPT_START1 )				/* SELECT on a nes */
-	PORT_BIT ( 0x08, IP_ACTIVE_LOW,  IPT_SPECIAL ) // protection /* START on a nes */
+	PORT_BIT ( 0x08, IP_ACTIVE_LOW,  IPT_SPECIAL ) /* protection START on a nes */
 	PORT_BIT ( 0x10, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT ( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT ( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
@@ -1975,7 +1970,7 @@ INPUT_PORTS_START( bnglngby )
 	PORT_BIT ( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	/* BUTTON A on a nes */
 	PORT_BIT ( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	/* BUTTON B on a nes */
 	PORT_BIT ( 0x04, IP_ACTIVE_HIGH, IPT_START2 )				/* SELECT on a nes */
-	PORT_BIT ( 0x08, IP_ACTIVE_LOW,  IPT_SPECIAL ) // protection /* START on a nes */
+	PORT_BIT ( 0x08, IP_ACTIVE_LOW,  IPT_SPECIAL ) /* protection START on a nes */
 	PORT_BIT ( 0x10, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT ( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT ( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -1991,7 +1986,7 @@ INPUT_PORTS_START( bnglngby )
 	PORT_BIT ( 0x40, IP_ACTIVE_HIGH, IPT_COIN2 )
 	PORT_BIT ( 0x80, IP_ACTIVE_LOW,  IPT_SPECIAL )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 3C_1C ) )
@@ -2004,11 +1999,13 @@ INPUT_PORTS_START( bnglngby )
 	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Lives ) )        PORT_DIPLOCATION("SW1:4")
 	PORT_DIPSETTING(    0x00, "3" )
 	PORT_DIPSETTING(    0x08, "4" )
-	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) ) PORT_DIPLOCATION("SW1:5")      // stored in $f5, is it ever used?
+	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) ) PORT_DIPLOCATION("SW1:5")      /* stored in $f5, is it ever used? */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
-// TODO: check if there's a more specific meaning than difficulty for this.
-// The game seems to peg several things to level# ($d2) + DIP determined value ($0233).
+/*
+ * TODO: check if there's a more specific meaning than difficulty for this.
+ * The game seems to peg several things to level# ($d2) + DIP determined value ($0233).
+ */
 	PORT_DIPNAME( 0x60, 0x00, DEF_STR( Difficulty ) )   PORT_DIPLOCATION("SW1:6,7")
 	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Normal ) )
@@ -2022,7 +2019,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START( mightybj )
 	VS_CONTROLS( IPT_START1, IPT_UNKNOWN, IPT_START2, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:1,2,3")
 	PORT_DIPSETTING(    0x07, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
@@ -2079,7 +2076,7 @@ INPUT_PORTS_START( supxevs )
 	PORT_BIT ( 0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT ( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
-	PORT_START /* DSW0 */  // bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017
+	PORT_START /* DSW0 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
 	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Bonus_Life ) )   PORT_DIPLOCATION("SW1:1")
 	PORT_DIPSETTING(    0x00, "50k, 150k, every 150k" )
 	PORT_DIPSETTING(    0x01, "70k, 200k, every 200k" )
@@ -2092,13 +2089,15 @@ INPUT_PORTS_START( supxevs )
 	PORT_DIPNAME( 0x08, 0x00, "Hidden Password Screen" )  PORT_DIPLOCATION("SW1:4")
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( No ) )
-// Set to Yes and hold both A and B while pressing P1 start to access Password Screen
-//     Level 2:  5135
-//     Level 3:  3706
-//     Level 4:  6853
-//     Level 5:  3381
-//     Level 6:  3913
-//     Level 7:  2311
+/*
+ * Set to Yes and hold both A and B while pressing P1 start to access Password Screen
+ *     Level 2:  5135
+ *     Level 3:  3706
+ *     Level 4:  6853
+ *     Level 5:  3381
+ *     Level 6:  3913
+ *     Level 7:  2311
+ */
 	PORT_DIPNAME( 0x30, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW1:5,6")
 	PORT_DIPSETTING(    0x30, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( 2C_1C ) )
@@ -2213,8 +2212,6 @@ static MACHINE_DRIVER_START( vsdual )
 MACHINE_DRIVER_END
 
 
-/******************************************************************************/
-
 
 ROM_START( suprmrio )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* 6502 memory */
@@ -2295,14 +2292,14 @@ ROM_START( hogalley )
 	ROM_LOAD( "mds-ha4-1 e-1.1a or 6a",  0xe000, 0x2000, CRC(f9526852) SHA1(244c6a12801d4aa774a416f7c3dd8465d01dbca2) )
 
 	ROM_REGION( 0x4000,REGION_GFX1, 0 ) /* PPU memory */
-	ROM_LOAD( "mds-ha4-1 e-1.2b or 8b",  0x0000, 0x2000, CRC(fc5a91ad) SHA1(7ce6c64d81a9626d0b34bdc0a2a28fee457ebcb1) ) // there is another dump ( CRC 0x7623e954 ) where 0xFE1 = 04, the dump we use is probably the correct one
+	ROM_LOAD( "mds-ha4-1 e-1.2b or 8b",  0x0000, 0x2000, CRC(fc5a91ad) SHA1(7ce6c64d81a9626d0b34bdc0a2a28fee457ebcb1) ) /* there is another dump ( CRC 0x7623e954 ) where 0xFE1 = 04, the dump we use is probably the correct one */
 	ROM_LOAD( "mds-ha4-1 e-1.2a or 8a",  0x2000, 0x2000, CRC(78c842b6) SHA1(39f2a7fc1f1cbe2378a369e45b5cbb05057db3f0) )
 ROM_END
 
 ROM_START( vsgshoe )
 	ROM_REGION( 0x14000,REGION_CPU1, 0 ) /* 6502 memory */
 	/* 2 banks mapped at 0x8000 */
-	ROM_LOAD( "mds-gm5.1d",  0x10000, 0x4000, CRC(063b342f) SHA1(66f69de27db5b08969f9250d0a6760e7311bd9bf) ) // its probably not bad .. just banked somehow
+	ROM_LOAD( "mds-gm5.1d",  0x10000, 0x4000, CRC(063b342f) SHA1(66f69de27db5b08969f9250d0a6760e7311bd9bf) ) /* its probably not bad .. just banked somehow */
 	ROM_LOAD( "mds-gm5.1c",  0x0a000, 0x2000, CRC(e1b7915e) SHA1(ed0fdf74b05a3ccd1645c4f580436fd439f81dea) )
 	ROM_LOAD( "mds-gm5.1b",  0x0c000, 0x2000, CRC(5b73aa3c) SHA1(4069a6139091fbff48758953bd894808a8356d46) )
 	ROM_LOAD( "mds-gm5.1a",  0x0e000, 0x2000, CRC(70e606bc) SHA1(8207ded20cb9109d605ce73deb722de3514ed9bf) )
@@ -2911,9 +2908,7 @@ ROM_START( iceclmrd )
 	ROM_LOAD( "mds-ic4-4 a.8a",  0x2000, 0x2000, CRC(4ec44fb3) SHA1(676e0ab574dec08df562c6f278e8a9cc7c8afa41) )
 ROM_END
 
-/******************************************************************************/
-
-/*    YEAR  NAME      PARENT    MACHINE  INPUT     INIT        MONITOR  */
+/* YEAR  NAME      PARENT    MACHINE  INPUT     INIT        MONITOR */
 GAME( 1985, btlecity,      0,             vsnes,   btlecity, btlecity, ROT0, "Namco", "Vs. Battle City", 0 )
 GAME( 1985, starlstr,      0,             vsnes,   starlstr, vsnormal, ROT0, "Namco", "Vs. Star Luster", 0 )
 GAME( 1987, cstlevna,      0,             vsnes,   cstlevna, cstlevna, ROT0, "Konami", "Vs. Castlevania", 0 )

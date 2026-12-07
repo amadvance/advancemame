@@ -1,12 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Paul Priest
-/*----------- defined in drivers/psikyosh.c -----------*/
+/*
+ * defined in drivers/psikyosh.c
+ */
 
-#define MASTER_CLOCK 57272700	// main oscillator frequency
+#define MASTER_CLOCK 57272700	/* main oscillator frequency */
 
 extern UINT32 *psikyosh_bgram, *psikyosh_zoomram, *psikyosh_vidregs, *psh_ram;
-
-/*----------- defined in vidhrdw/psikyosh.c -----------*/
 
 VIDEO_START( psikyosh );
 VIDEO_UPDATE( psikyosh );

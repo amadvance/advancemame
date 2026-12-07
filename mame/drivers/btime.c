@@ -1,52 +1,48 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari, Couriersud
-/***************************************************************************
-
-Burger Time
-
-driver by Zsolt Vasvari
-
-hardware description:
-
-Actually Lock'n'Chase is (C)1981 while Burger Time is (C)1982, so it might
-be more accurate to say 'Lock'n'Chase hardware'.
-
-The bootleg called Cook Race runs on hardware similar but different. The fact
-that it addresses the program ROMs in the range 0500-3fff instead of the usual
-c000-ffff makes me suspect that it is a bootleg of the *tape system* version.
-Little is known about that system, but it is quite likely that it would have
-RAM in the range 0000-3fff and load the program there from tape.
-
-
-This hardware is pretty straightforward, but has a couple of interesting
-twists. There are two ports to the video and color RAMs, one normal access,
-and one with X and Y coordinates swapped. The sprite RAM occupies the
-first row of the swapped area, so it appears in the regular video RAM as
-the first column of on the left side.
-
-These games don't have VBLANK interrupts, but instead an IRQ or NMI
-(depending on the particular board) is generated when a coin is inserted.
-
-Some of the games also have a background playfield which, in the
-case of Bump 'n' Jump and Zoar, can be scrolled vertically.
-
-These boards use two 8910's for sound, controlled by a dedicated 6502. The
-main processor triggers an IRQ request when writing a command to the sound
-CPU.
-
-Main clock: XTAL = 12 MHz
-Horizontal video frequency: HSYNC = XTAL/768?? = 15.625 kHz ??
-Video frequency: VSYNC = HSYNC/272 = 57.44 Hz ?
-VBlank duration: 1/VSYNC * (24/272) = 1536 us ?
-
-
-Note on Lock'n'Chase:
-
-The watchdog test prints "WATCHDOG TEST ER". Just by looking at the code,
-I can't see how it could print anything else, there is only one path it
-can take. Should the game reset????
-
-***************************************************************************/
+/*
+ * Burger Time
+ *
+ * driver by Zsolt Vasvari
+ *
+ * hardware description:
+ *
+ * Actually Lock'n'Chase is (C)1981 while Burger Time is (C)1982, so it might
+ * be more accurate to say 'Lock'n'Chase hardware'.
+ *
+ * The bootleg called Cook Race runs on hardware similar but different. The fact
+ * that it addresses the program ROMs in the range 0500-3fff instead of the usual
+ * c000-ffff makes me suspect that it is a bootleg of the *tape system* version.
+ * Little is known about that system, but it is quite likely that it would have
+ * RAM in the range 0000-3fff and load the program there from tape.
+ *
+ * This hardware is pretty straightforward, but has a couple of interesting
+ * twists. There are two ports to the video and color RAMs, one normal access,
+ * and one with X and Y coordinates swapped. The sprite RAM occupies the
+ * first row of the swapped area, so it appears in the regular video RAM as
+ * the first column of on the left side.
+ *
+ * These games don't have VBLANK interrupts, but instead an IRQ or NMI
+ * (depending on the particular board) is generated when a coin is inserted.
+ *
+ * Some of the games also have a background playfield which, in the
+ * case of Bump 'n' Jump and Zoar, can be scrolled vertically.
+ *
+ * These boards use two 8910's for sound, controlled by a dedicated 6502. The
+ * main processor triggers an IRQ request when writing a command to the sound
+ * CPU.
+ *
+ * Main clock: XTAL = 12 MHz
+ * Horizontal video frequency: HSYNC = XTAL/768?? = 15.625 kHz ??
+ * Video frequency: VSYNC = HSYNC/272 = 57.44 Hz ?
+ * VBlank duration: 1/VSYNC * (24/272) = 1536 us ?
+ *
+ * Note on Lock'n'Chase:
+ *
+ * The watchdog test prints "WATCHDOG TEST ER". Just by looking at the code,
+ * I can't see how it could print anything else, there is only one path it
+ * can take. Should the game reset????
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -466,12 +462,10 @@ static ADDRESS_MAP_START( disco_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-
-These games don't have VBlank interrupts.
-Interrupts are still used by the game, coin insertion generates an IRQ.
-
-***************************************************************************/
+/**
+ * These games don't have VBlank interrupts.
+ * Interrupts are still used by the game, coin insertion generates an IRQ.
+ */
 static void btime_interrupt(int generated_interrupt, int active_high)
 {
 	static int coin;
@@ -1248,18 +1242,20 @@ INPUT_PORTS_START( sdtennis )
 	PORT_DIPSETTING(    0x04, "2 Sets won" )
 	PORT_DIPSETTING(    0x02, "3 Sets won"  )
 	PORT_DIPSETTING(    0x00, DEF_STR( None )  )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )		// Check code at 0xc55b
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )		/* Check code at 0xc55b */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )		// Check code at 0xc5af
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )		/* Check code at 0xc5af */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0xe0, 0xe0, "Copyright" )
 	PORT_DIPSETTING(    0xe0, "Data East Corporation" )
 	PORT_DIPSETTING(    0xc0, "Data East USA" )
 	/* Other values are the same as 0xe0 */
-	/* 0x60 also gives a special coinage : COIN1 gives 3 credits and COIN2 gives 8 credits
-      whatever the coinage Dip Switch are (they are not read in this case) */
+	/*
+	 * 0x60 also gives a special coinage : COIN1 gives 3 credits and COIN2 gives 8 credits
+	 * whatever the coinage Dip Switch are (they are not read in this case)
+	 */
 INPUT_PORTS_END
 
 static const gfx_layout charlayout =
@@ -1567,12 +1563,6 @@ static MACHINE_DRIVER_START( protenn )
 	MDRV_SOUND_CONFIG(protenn_ay8910_interface)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-    Game driver(s)
-
-***************************************************************************/
-
 ROM_START( btime )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "aa04.9b",      0xc000, 0x1000, CRC(368a25b5) SHA1(ed3f3712423979dcb351941fa85dce6a0a7bb16b) )
@@ -1683,8 +1673,10 @@ ROM_START( cookrace )
 	ROM_LOAD( "b7",           0x0020, 0x0020, CRC(e4268fa6) SHA1(93f74e633c3a19755e78e0e2883109cd8ccde9a8) )	/* unknown */
 ROM_END
 
-/* There is a flyer with a screen shot for Lock'n'Chase at:
-   http://www.gamearchive.com/flyers/video/taito/locknchase_f.jpg  */
+/*
+ * There is a flyer with a screen shot for Lock'n'Chase at:
+ * http://www.gamearchive.com/flyers/video/taito/locknchase_f.jpg
+ */
 
 ROM_START( lnc )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -1942,9 +1934,11 @@ static READ8_HANDLER( wtennis_reset_hack_r )
 {
 	UINT8 *RAM = memory_region(REGION_CPU1);
 
-	/* Otherwise the game goes into test mode and there is no way out that I
-       can see.  I'm not sure how it can work, it probably somehow has to do
-       with the tape system */
+	/*
+	 * Otherwise the game goes into test mode and there is no way out that I
+	 * can see.  I'm not sure how it can work, it probably somehow has to do
+	 * with the tape system
+	 */
 
 	RAM[0xfc30] = 0;
 
@@ -1968,10 +1962,12 @@ static DRIVER_INIT( zoar )
 {
 	UINT8 *rom = memory_region(REGION_CPU1);
 
-	/* At location 0xD50A is what looks like an undocumented opcode. I tried
-       implementing it given what opcode 0x23 should do, but it still didn't
-       work in demo mode. So this could be another protection or a bad ROM read.
-       I'm NOPing it out for now. */
+	/*
+	 * At location 0xD50A is what looks like an undocumented opcode. I tried
+	 * implementing it given what opcode 0x23 should do, but it still didn't
+	 * work in demo mode. So this could be another protection or a bad ROM read.
+	 * I'm NOPing it out for now.
+	 */
 	memset(&rom[0xd50a],0xea,8);
 
     init_btime();

@@ -1,53 +1,51 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-Rock'n'Rage(GX620) (c) 1986 Konami
-
-Driver by Manuel Abadia <manu@teleline.es>
-
-GX620 PWB302109A
-|------------------------------------------------------|
-| LA4445  VOL1 JP1  LM324    6809    6309              |
-|         VOL2 JP2  YM2151                             |
-|         YM3012 3.579545MHz                           |
-|                                                      |
-|       CN1                                            |
-|         LM324                007420                  |
-|                    6116 620G3.11C   6264  620N2.15C  |
-|                                             620N1.16C|
-|J                                                     |
-|A                                                     |
-|M                                   24MHz             |
-|M        620D4.6E                                     |
-|A                             |-------|               |
-|            VLM5030           |007342 |               |
-|  DSW3(4) DSW2(8)             |       |         6264  |
-|          DSW1(8) 620D11B.7F  |       |620D6B.15F     |
-|    |-----------|   620G10B.8F|-------|  620D5B.16F   |
-|    |           |                                     |
-|    |  007327   |            620D9.11G                |
-|    |           | 620G11A.7G   620D8.12G  620D6A.15G  |
-|    |-----------|    620D10A.8G  620D7.13G  620D5A.16G|
-|------------------------------------------------------|
-
-Notes:
-      6809 clock 1.500MHz [24/16]
-      6309 clock 3.000MHz [24/8]
-      VLM5030 clock 3.579545MHz
-      YM2151 clock 3.579545MHz
-      VSync 60Hz
-      HSync 15.16kHz
-      JP1/JP2 - 4-pin jumper to set stereo/mono output
-      CN1 - 4 pin right speaker sound output connector
-      6116 - 2k x8 SRAM (DIP24)
-      6264 - 8k x8 SRAM (DIP28)
-      Konami custom ICs -
-                          007342 3905 67 3147B (PGA181)
-                          007420 3916 67 23 52 A (SDIP64)
-                          007327 (custom ceramic wide DIP40)
-
-***************************************************************************/
+/*
+ * Rock'n'Rage(GX620) (c) 1986 Konami
+ *
+ * Driver by Manuel Abadia <manu@teleline.es>
+ *
+ * GX620 PWB302109A
+ * |------------------------------------------------------|
+ * | LA4445  VOL1 JP1  LM324    6809    6309              |
+ * |         VOL2 JP2  YM2151                             |
+ * |         YM3012 3.579545MHz                           |
+ * |                                                      |
+ * |       CN1                                            |
+ * |         LM324                007420                  |
+ * |                    6116 620G3.11C   6264  620N2.15C  |
+ * |                                             620N1.16C|
+ * |J                                                     |
+ * |A                                                     |
+ * |M                                   24MHz             |
+ * |M        620D4.6E                                     |
+ * |A                             |-------|               |
+ * |            VLM5030           |007342 |               |
+ * |  DSW3(4) DSW2(8)             |       |         6264  |
+ * |          DSW1(8) 620D11B.7F  |       |620D6B.15F     |
+ * |    |-----------|   620G10B.8F|-------|  620D5B.16F   |
+ * |    |           |                                     |
+ * |    |  007327   |            620D9.11G                |
+ * |    |           | 620G11A.7G   620D8.12G  620D6A.15G  |
+ * |    |-----------|    620D10A.8G  620D7.13G  620D5A.16G|
+ * |------------------------------------------------------|
+ *
+ * Notes:
+ *       6809 clock 1.500MHz [24/16]
+ *       6309 clock 3.000MHz [24/8]
+ *       VLM5030 clock 3.579545MHz
+ *       YM2151 clock 3.579545MHz
+ *       VSync 60Hz
+ *       HSync 15.16kHz
+ *       JP1/JP2 - 4-pin jumper to set stereo/mono output
+ *       CN1 - 4 pin right speaker sound output connector
+ *       6116 - 2k x8 SRAM (DIP24)
+ *       6264 - 8k x8 SRAM (DIP28)
+ *       Konami custom ICs -
+ *                           007342 3905 67 3147B (PGA181)
+ *                           007420 3916 67 23 52 A (SDIP64)
+ *                           007327 (custom ceramic wide DIP40)
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -149,12 +147,6 @@ static ADDRESS_MAP_START( rockrage_writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)					/* ROM */
 ADDRESS_MAP_END
 
-/***************************************************************************
-
-    Input Ports
-
-***************************************************************************/
-
 INPUT_PORTS_START( rockrage )
 	PORT_START	/* DSW #1 */
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_A ) )
@@ -190,7 +182,7 @@ INPUT_PORTS_START( rockrage )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Invalid" )
+/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START	/* DSW #2 */
 	PORT_DIPNAME( 0x03, 0x01, DEF_STR( Lives ) )
@@ -282,12 +274,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/***************************************************************************
-
-    Machine Driver
-
-***************************************************************************/
-
 static struct VLM5030interface vlm5030_interface =
 {
 	REGION_SOUND1,	/* memory region of speech rom */
@@ -332,12 +318,6 @@ static MACHINE_DRIVER_START( rockrage )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.60)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
 
 ROM_START( rockrage )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 ) /* code + banked roms */
@@ -417,12 +397,6 @@ ROM_START( rockragj )
 	ROM_REGION( 0x08000, REGION_SOUND1, 0 ) /* VLM3050 data */
 	ROM_LOAD( "620k04.6e", 0x00000, 0x08000, CRC(8be969f3) SHA1(9856b4c13fac77b645aed67a08cb4965b4966492) )
 ROM_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 GAME( 1986, rockrage, 0,        rockrage, rockrage, 0, ROT0, "Konami", "Rock 'n Rage (World?)", 0 )
 GAME( 1986, rockraga, rockrage, rockrage, rockrage, 0, ROT0, "Konami", "Rock 'n Rage (Prototype?)", 0 )

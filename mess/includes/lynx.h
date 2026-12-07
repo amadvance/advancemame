@@ -86,8 +86,8 @@ void lynx_custom_update (void);
 	int b, p, j;
 	int t, count, color;
 
-	for( p=0, j=0, b=0, xi=blitter.x, wi=0; ; ) { // through the rle entries
-	    if (p<5+bits) { // under 7 bits no complete entry
+	for( p=0, j=0, b=0, xi=blitter.x, wi=0; ; ) { /* through the rle entries */
+	    if (p<5+bits) { /* under 7 bits no complete entry */
 		j++;
 		if (j>=blitter.mem[blitter.bitmap]) return;
 		p+=8;
@@ -96,7 +96,7 @@ void lynx_custom_update (void);
 	    }
 	    t=(b>>(p-1))&1;p--;
 	    count=((b>>(p-4))&0xf)+1;p-=4;
-	    if (t) { // count of different pixels
+	    if (t) { /* count of different pixels */
 		for (;count; count--) {
 		    if (p<bits) {
 			j++;
@@ -113,7 +113,7 @@ void lynx_custom_update (void);
 		    }
 		    wi-=blitter.width;
 		}
-	    } else { // count of same pixels
+	    } else { /* count of same pixels */
 		if (count==0) return;
 		if (p<bits) {
 		    j++;

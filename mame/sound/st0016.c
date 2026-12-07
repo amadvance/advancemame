@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Tomasz Slanina, David Haywood
-/************************************
-      Seta custom ST-0016 chip
-      sound emulation by R. Belmont, Tomasz Slanina, and David Haywood
-************************************/
+/*
+ * Seta custom ST-0016 chip
+ * sound emulation by R. Belmont, Tomasz Slanina, and David Haywood
+ */
 
 #include <math.h>
 #include "sndintrf.h"
@@ -91,10 +91,10 @@ static void st0016_update(void *param, stream_sample_t **inputs, stream_sample_t
 				info->vpos[v] += (info->frac[v]>>16);
 				info->frac[v] &= 0xffff;
 
-				// stop if we're at the end
+				/* stop if we're at the end */
 				if (info->lponce[v])
 				{
-					// we've looped once, check loop end rather than sample end
+					/* we've looped once, check loop end rather than sample end */
 					if ((info->vpos[v] + sptr) >= leptr)
 					{
 						info->vpos[v] = (lsptr - sptr);
@@ -102,10 +102,10 @@ static void st0016_update(void *param, stream_sample_t **inputs, stream_sample_t
 				}
 				else
 				{
-					// not looped yet, check sample end
+					/* not looped yet, check sample end */
 					if ((info->vpos[v] + sptr) >= eptr)
 					{
-						if (slot[0x16] & 0x01)	// loop?
+						if (slot[0x16] & 0x01)	/* loop? */
 						{
 							info->vpos[v] = (lsptr - sptr);
 							info->lponce[v] = 1;
@@ -146,10 +146,6 @@ static void *st0016_start(int sndindex, int clock, const void *config)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void st0016_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -163,15 +159,15 @@ void st0016_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = st0016_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = st0016_start;				break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "ST0016";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Seta custom";				break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

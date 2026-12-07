@@ -46,18 +46,12 @@ static READ8_HANDLER( kopunch_in_r )
 static WRITE8_HANDLER( kopunch_lamp_w )
 {
 	set_led_status(0,~data & 0x80);
-
-//  if ((data & 0x7f) != 0x7f)
-//      ui_popup("port 38 = %02x",data);
 }
 
 static WRITE8_HANDLER( kopunch_coin_w )
 {
 	coin_counter_w(0,~data & 0x80);
 	coin_counter_w(1,~data & 0x40);
-
-//  if ((data & 0x3f) != 0x3f)
-//      ui_popup("port 34 = %02x",data);
 }
 
 
@@ -67,7 +61,7 @@ static ADDRESS_MAP_START( kopunch_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x2000, 0x23ff) AM_RAM
 	AM_RANGE(0x6000, 0x63ff) AM_RAM AM_WRITE(kopunch_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0x7000, 0x70ff) AM_RAM AM_WRITE(kopunch_videoram2_w) AM_BASE(&kopunch_videoram2)
-	AM_RANGE(0x7100, 0x7aff) AM_RAM	// ???
+	AM_RANGE(0x7100, 0x7aff) AM_RAM	/* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( kopunch_io_map, ADDRESS_SPACE_IO, 8 )
@@ -191,12 +185,6 @@ static MACHINE_DRIVER_START( kopunch )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( kopunch )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "epr1105.x",    0x0000, 0x1000, CRC(34ef5e79) SHA1(2827c68f4c902f447a304d3ab0258c7819a0e4ca) )
@@ -225,12 +213,14 @@ ROM_END
 static DRIVER_INIT( kopunch )
 {
 
-	/* It looks like there is a security chip, that changes instruction of the form:
-        0334: 3E 0C       ld   a,$0C
-        0336: 30 FB       jr   nc,$0333
-       into something else (maybe just a nop) with the effect of resuming execution
-       from the operand of the JR  NC instruction (in the example above, 0337).
-       For now, I'm just patching the affected instructions. */
+	/*
+	 * It looks like there is a security chip, that changes instruction of the form:
+	 *  0334: 3E 0C       ld   a,$0C
+	 *  0336: 30 FB       jr   nc,$0333
+	 * into something else (maybe just a nop) with the effect of resuming execution
+	 * from the operand of the JR  NC instruction (in the example above, 0337).
+	 * For now, I'm just patching the affected instructions.
+	 */
 
 }
 

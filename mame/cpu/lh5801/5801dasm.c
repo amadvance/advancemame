@@ -1,13 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/*****************************************************************************
+/*
+ * Portable lh5801 emulator interface
  *
- *	 disasm.c
- *	 portable lh5801 emulator interface
- *
- *	 Copyright (c) 2000 Peter Trauner, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2000 Peter Trauner, all rights reserved.
+ */
 
 #include <stdio.h>
 #ifdef MAME_DEBUG
@@ -19,7 +16,7 @@
 typedef enum { 
 	Imp,
 	Reg,
-	Vec, // imm byte (vector at 0xffxx)
+	Vec, /* imm byte (vector at 0xffxx) */
 	Vej,
 	Imm,
 	RegImm,
@@ -55,33 +52,33 @@ typedef enum {
 
 	LDA, STA, LDI, LDX, STX,
 	LDE, SDE, LIN, SIN,
-	TIN, // (x++)->(y++)
+	TIN, /* (x++)->(y++) */
 	ADC, ADI, ADR, SBC, SBI, 
-	DCA, DCS, // bcd add and sub
-	CPA, CPI, CIN, // A compared with (x++)
+	DCA, DCS, /* bcd add and sub */
+	CPA, CPI, CIN, /* A compared with (x++) */
 	AND, ANI, ORA, ORI, EOR, EAI, BIT, BII,
 	INC, DEC,
-	DRL, DRR, // digit rotates
+	DRL, DRR, /* digit rotates */
 	ROL, ROR,
 	SHL, SHR,
-	AEX, // A nibble swap
+	AEX, /* A nibble swap */
 
 	BCR, BCS, BHR, BHS, BZR, BZS, BVR, BVS, 
-	BCH, LOP, // loop with ul
+	BCH, LOP, /* loop with ul */
 	JMP, SJP, RTN, RTI, HLT,
 	VCR, VCS, VHR, VHS, VVS, VZR, VZS,
 	VMJ, VEJ,
 	PSH, POP, ATT, TTA,
 	REC, SEC, RIE, SIE,
 
-	AM0, AM1, // load timer reg
-	ITA, // reads input port
-	ATP, // akku send to data bus
-	CDV, // clears internal divider
-	OFF, // clears bf flip flop
-	RDP, SDP,// reset display flip flop
-	RPU, SPU,// flip flop pu off
-	RPV, SPV,// flip flop pv off
+	AM0, AM1, /* load timer reg */
+	ITA, /* reads input port */
+	ATP, /* akku send to data bus */
+	CDV, /* clears internal divider */
+	OFF, /* clears bf flip flop */
+	RDP, SDP, /* reset display flip flop */
+	RPU, SPU, /* flip flop pu off */
+	RPV, SPV, /* flip flop pv off */
 } Ins;
 
 char *InsNames[]={
@@ -119,7 +116,7 @@ char *InsNames[]={
 typedef struct { Ins ins; Adr adr; Regs reg; } Entry;
 
 static const Entry table[0x100]={
-	{ SBC, Reg, XL }, // 0
+	{ SBC, Reg, XL }, /* 0 */
 	{ SBC, ME0, X },
 	{ ADC, Reg, XL },
 	{ ADC, ME0, X },
@@ -135,7 +132,7 @@ static const Entry table[0x100]={
 	{ EOR, ME0, X },
 	{ STA, ME0, X },
 	{ BIT, ME0, X },
-	{ SBC, Reg, YL }, // 0x10
+	{ SBC, Reg, YL }, /* 0x10 */
 	{ SBC, ME0, Y },
 	{ ADC, Reg, YL },
 	{ ADC, ME0, Y },
@@ -151,7 +148,7 @@ static const Entry table[0x100]={
 	{ EOR, ME0, Y },
 	{ STA, ME0, Y },
 	{ BIT, ME0, Y },
-	{ SBC, Reg, UL }, // 0x20
+	{ SBC, Reg, UL }, /* 0x20 */
 	{ SBC, ME0, U },
 	{ ADC, Reg, UL },
 	{ ADC, ME0, U },
@@ -167,7 +164,7 @@ static const Entry table[0x100]={
 	{ EOR, ME0, U },
 	{ STA, ME0, U },
 	{ BIT, ME0, U },
-	{ ILL }, // 0x30
+	{ ILL }, /* 0x30 */
 	{ ILL },
 	{ ILL },
 	{ ILL },
@@ -183,7 +180,7 @@ static const Entry table[0x100]={
 	{ ILL },
 	{ ILL },
 	{ ILL },
-	{ INC, Reg, XL }, //0x40
+	{ INC, Reg, XL }, /* 0x40 */
 	{ SIN, Reg, X },
 	{ DEC, Reg, XL },
 	{ SDE, Reg, X },
@@ -199,7 +196,7 @@ static const Entry table[0x100]={
 	{ BII, ME0Imm, X },
 	{ CPI, RegImm, XL },
 	{ ADI, ME0Imm, X },
-	{ INC, Reg, YL }, //0x50
+	{ INC, Reg, YL }, /* 0x50 */
 	{ SIN, Reg, Y },
 	{ DEC, Reg, YL },
 	{ SDE, Reg, Y },
@@ -215,7 +212,7 @@ static const Entry table[0x100]={
 	{ BII, ME0Imm, Y },
 	{ CPI, RegImm, YL },
 	{ ADI, ME0Imm, Y },
-	{ INC, Reg, UL }, //0x60
+	{ INC, Reg, UL }, /* 0x60 */
 	{ SIN, Reg, U },
 	{ DEC, Reg, UL },
 	{ SDE, Reg, U },
@@ -231,7 +228,7 @@ static const Entry table[0x100]={
 	{ BII, ME0Imm, U },
 	{ CPI, RegImm, UL },
 	{ ADI, ME0Imm, U },
-	{ ILL }, // 0X70
+	{ ILL }, /* 0X70 */
 	{ ILL },
 	{ ILL },
 	{ ILL },
@@ -247,7 +244,7 @@ static const Entry table[0x100]={
 	{ ILL },
 	{ ILL },
 	{ ILL },
-	{ SBC, Reg, XH }, // 0x80
+	{ SBC, Reg, XH }, /* 0x80 */
 	{ BCR, RelP },
 	{ ADC, Reg, XH },
 	{ BCS, RelP },
@@ -263,7 +260,7 @@ static const Entry table[0x100]={
 	{ BVR, RelP },
 	{ BCH, RelP },
 	{ BVS, RelP },
-	{ SBC, Reg, YH }, // 0x90
+	{ SBC, Reg, YH }, /* 0x90 */
 	{ BCR, RelM },
 	{ ADC, Reg, YH },
 	{ BCS, RelM },
@@ -279,7 +276,7 @@ static const Entry table[0x100]={
 	{ BVR, RelM },
 	{ BCH, RelM },
 	{ BVS, RelM },
-	{ SBC, Reg, UH }, // 0xa0
+	{ SBC, Reg, UH }, /* 0xa0 */
 	{ SBC, Abs },
 	{ ADC, Reg, UH },
 	{ ADC, Abs },
@@ -295,7 +292,7 @@ static const Entry table[0x100]={
 	{ EOR, Abs },
 	{ STA, Abs },
 	{ BIT, Abs },
-	{ ILL }, //0xb0
+	{ ILL }, /* 0xb0 */
 	{ SBI },
 	{ ILL },
 	{ ADI, RegImm, A },
@@ -311,7 +308,7 @@ static const Entry table[0x100]={
 	{ EAI, Imm },
 	{ SJP, Imm16 },
 	{ BII, RegImm, A },
-	{ VEJ, Vej }, // 0xc0
+	{ VEJ, Vej }, /* 0xc0 */
 	{ VCR, Vec },
 	{ VEJ, Vej },
 	{ VCS, Vec },
@@ -327,7 +324,7 @@ static const Entry table[0x100]={
 	{ VMJ, Vec },
 	{ VEJ, Vej },
 	{ VVS, Vec },
-	{ VEJ, Vej }, // 0xd0
+	{ VEJ, Vej }, /* 0xd0 */
 	{ ROR, Imp },
 	{ VEJ, Vej },
 	{ DRR, Imp },
@@ -343,7 +340,7 @@ static const Entry table[0x100]={
 	{ INC, Reg, A },
 	{ VEJ, Vej },
 	{ DEC, Reg, A },
-	{ VEJ, Vej }, //0xe0
+	{ VEJ, Vej }, /* 0xe0 */
 	{ SPU, Imp },
 	{ VEJ, Vej },
 	{ RPU, Imp },
@@ -359,7 +356,7 @@ static const Entry table[0x100]={
 	{ BII, AbsImm },
 	{ VEJ, Vej },
 	{ ADI, AbsImm },
-	{ VEJ, Vej }, //0xf0
+	{ VEJ, Vej }, /* 0xf0 */
 	{ AEX, Imp },
 	{ VEJ, Vej },
 	{ ILL },
@@ -377,7 +374,7 @@ static const Entry table[0x100]={
 	{ ILL }
 };
 static const Entry table_fd[0x100]={
-	{ ILL2 }, // 0x00
+	{ ILL2 }, /* 0x00 */
 	{ SBC, ME1, X },
 	{ ILL2 },
 	{ ADC, ME1, X },
@@ -393,7 +390,7 @@ static const Entry table_fd[0x100]={
 	{ EOR, ME1, X },
 	{ STA, ME1, X },
 	{ BIT, ME1, X },
-	{ ILL2 }, // 0x10
+	{ ILL2 }, /* 0x10 */
 	{ SBC, ME1, Y },
 	{ ILL2 },
 	{ ADC, ME1, Y },
@@ -409,7 +406,7 @@ static const Entry table_fd[0x100]={
 	{ EOR, ME1, Y },
 	{ STA, ME1, Y },
 	{ BIT, ME1, Y },
-	{ ILL2 }, // 0x20
+	{ ILL2 }, /* 0x20 */
 	{ SBC, ME1, U },
 	{ ILL2 },
 	{ ADC, ME1, U },
@@ -425,7 +422,7 @@ static const Entry table_fd[0x100]={
 	{ EOR, ME1, U },
 	{ STA, ME1, U },
 	{ BIT, ME1, U },
-	{ ILL2 }, // 0x30
+	{ ILL2 }, /* 0x30 */
 	{ ILL2 },
 	{ ILL2 },
 	{ ILL2 },
@@ -441,9 +438,9 @@ static const Entry table_fd[0x100]={
 	{ ILL2 },
 	{ ILL2 },
 	{ ILL2 },
-	{ INC, Reg, XH }, // 0x40
+	{ INC, Reg, XH }, /* 0x40 */
 	{ ILL2 },
-	{ DEC, Reg, XH }, //46 in other part of manual
+	{ DEC, Reg, XH }, /* 46 in other part of manual */
 	{ ILL2 },
 	{ ILL2 },
 	{ ILL2 },
@@ -457,9 +454,9 @@ static const Entry table_fd[0x100]={
 	{ BII, ME1Imm, X },
 	{ STX, Reg, S },
 	{ ADI, ME1Imm, X },
-	{ INC, Reg, YH }, // 0x50
+	{ INC, Reg, YH }, /* 0x50 */
 	{ ILL2 },
-	{ DEC, Reg, YH }, // 56 in other part of manual
+	{ DEC, Reg, YH }, /* 56 in other part of manual */
 	{ ILL2 },
 	{ ILL2 },
 	{ ILL2 },
@@ -473,9 +470,9 @@ static const Entry table_fd[0x100]={
 	{ BII, ME1Imm, Y },
 	{ STX, Reg, P },
 	{ ADI, ME1Imm, Y },
-	{ INC, Reg, UH }, // 0x60
+	{ INC, Reg, UH }, /* 0x60 */
 	{ ILL2 },
-	{ DEC, Reg, UH }, // 66 in other part of manual
+	{ DEC, Reg, UH }, /* 66 in other part of manual */
 	{ ILL2 },
 	{ ILL2 },
 	{ ILL2 },
@@ -489,7 +486,7 @@ static const Entry table_fd[0x100]={
 	{ BII, ME1Imm, U },
 	{ ILL  },
 	{ ADI, ME1Imm, U },
-	{ ILL2 }, // 0x70
+	{ ILL2 }, /* 0x70 */
 	{ ILL2 },
 	{ ILL2 },
 	{ ILL2 },
@@ -505,7 +502,7 @@ static const Entry table_fd[0x100]={
 	{ ILL2 },
 	{ ILL2 },
 	{ ILL2 },
-	{ ILL2 }, // 0x80
+	{ ILL2 }, /* 0x80 */
 	{ SIE, Imp },
 	{ ILL2 },
 	{ ILL2 },
@@ -521,7 +518,7 @@ static const Entry table_fd[0x100]={
 	{ ILL2 },
 	{ CDV, Imp },
 	{ ILL2 },
-	{ ILL2 }, // 0x90
+	{ ILL2 }, /* 0x90 */
 	{ ILL2 },
 	{ ILL2 },
 	{ ILL2 },
@@ -537,7 +534,7 @@ static const Entry table_fd[0x100]={
 	{ ILL2 },
 	{ ILL2 },
 	{ ILL2 },
-	{ ILL2 }, // 0xa0
+	{ ILL2 }, /* 0xa0 */
 	{ SBC, ME1Abs },
 	{ ILL2 },
 	{ ADC, ME1Abs },
@@ -553,7 +550,7 @@ static const Entry table_fd[0x100]={
 	{ EOR, ME1Abs },
 	{ STA, ME1Abs },
 	{ BIT, ME1Abs },
-	{ ILL2 }, // 0xb0
+	{ ILL2 }, /* 0xb0 */
 	{ HLT, Imp },
 	{ ILL2 },
 	{ ILL2 },
@@ -569,7 +566,7 @@ static const Entry table_fd[0x100]={
 	{ ILL2 },
 	{ RIE, Imp },
 	{ ILL2 },
-	{ RDP, Imp }, // 0xc0
+	{ RDP, Imp }, /* 0xc0 */
 	{ SDP, Imp },
 	{ ILL2 },
 	{ ILL2 },
@@ -585,7 +582,7 @@ static const Entry table_fd[0x100]={
 	{ ILL2 },
 	{ AM0, Imp },
 	{ ILL2 },
-	{ ILL2 }, // 0xd0
+	{ ILL2 }, /* 0xd0 */
 	{ ILL2 },
 	{ ILL2 },
 	{ DRR, ME1, X },
@@ -601,7 +598,7 @@ static const Entry table_fd[0x100]={
 	{ ILL2 },
 	{ AM1, Imp },
 	{ ILL2 },
-	{ ILL2 }, // 0xe0
+	{ ILL2 }, /* 0xe0 */
 	{ ILL2 },
 	{ ILL2 },
 	{ ILL2 },
@@ -617,7 +614,7 @@ static const Entry table_fd[0x100]={
 	{ BII, ME1AbsImm },
 	{ ILL2 },
 	{ ADI, ME1AbsImm },
-	{ ILL2 }, // 0xf0	
+	{ ILL2 }, /* 0xf0 */
 	{ ILL2 },
 	{ ILL2 },
 	{ ILL2 },

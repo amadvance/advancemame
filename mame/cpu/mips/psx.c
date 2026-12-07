@@ -12,7 +12,6 @@
  * There is a stall circuit for load delays, but
  * it doesn't work if the load occurs in a branch
  * delay slot.
- *
  */
 
 #include "driver.h"
@@ -253,7 +252,9 @@ void psxcpu_add_fastram( offs_t start, offs_t end, int readonly, void *base )
 #endif
 }
 
-/* the region holding all 'size' bytes at 'address', or NULL */
+/**
+ * The region holding all 'size' bytes at 'address', or NULL
+ */
 INLINE struct psx_fastram *find_fastram( offs_t address, int size )
 {
 	struct psx_fastram *r = fastram_last;
@@ -1242,7 +1243,9 @@ static void mips_init( int index, int clock, const void *config, int (*irqcallba
 	state_save_register_item_array( "psxcpu", index, mipscpu.cp2dr );
 }
 
-/* Register only direct RAM mappings; handlers and banked ROM stay interpreted. */
+/**
+ * Register only direct RAM mappings; handlers and banked ROM stay interpreted.
+ */
 static void psx_find_ram( void )
 {
 	static const UINT32 bases[] = { 0, 0x00400000, 0x80000000, 0x80400000, 0xa0000000, 0xa0400000 };
@@ -2589,22 +2592,23 @@ static void set_irq_line( int irqline, int state )
 		mips_set_cp0r( CP0_CAUSE, mipscpu.cp0r[ CP0_CAUSE ] |= ip );
 		if( mipscpu.irq_callback )
 		{
-			/* HOLD_LINE interrupts are not supported by the architecture.
-            By acknowledging the interupt here they are treated like PULSE_LINE
-            interrupts, so if the interrupt isn't enabled it will be ignored.
-            There is also a problem with PULSE_LINE interrupts as the interrupt
-            pending bits aren't latched the emulated code won't know what caused
-            the interrupt. */
+			/*
+			 * HOLD_LINE interrupts are not supported by the architecture.
+			 * By acknowledging the interupt here they are treated like PULSE_LINE
+			 * interrupts, so if the interrupt isn't enabled it will be ignored.
+			 * There is also a problem with PULSE_LINE interrupts as the interrupt
+			 * pending bits aren't latched the emulated code won't know what caused
+			 * the interrupt.
+			 */
 			(*mipscpu.irq_callback)( irqline );
 		}
 		break;
 	}
 }
 
-/****************************************************************************
+/**
  * Return a formatted string for a register
- ****************************************************************************/
-
+ */
 static offs_t mips_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes)
 {
 #ifdef MAME_DEBUG
@@ -3298,7 +3302,7 @@ static void docop2( int gteop )
 			return;
 		}
 		break;
-	// DCPL 0x29
+	/* DCPL 0x29 */
 	case 0x2a:
 		if( gteop == 0x0f8002a )
 		{
@@ -3483,15 +3487,11 @@ static void docop2( int gteop )
 	mips_stop();
 }
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void mips_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + MIPS_IRQ0:		set_irq_line(MIPS_IRQ0, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + MIPS_IRQ1:		set_irq_line(MIPS_IRQ1, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + MIPS_IRQ2:		set_irq_line(MIPS_IRQ2, info->i);		break;
@@ -3639,15 +3639,11 @@ static void mips_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void mips_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(mipscpu);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 6;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -3680,9 +3676,11 @@ static void mips_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_PC:							info->i = mipscpu.pc;					break;
 		case CPUINFO_INT_REGISTER + MIPS_PC:			info->i = mipscpu.pc;					break;
 		case CPUINFO_INT_SP:
-			/* because there is no hardware stack and the pipeline causes the cpu to execute the
-            instruction after a subroutine call before the subroutine is executed there is little
-            chance of cmd_step_over() in mamedbg.c working. */
+			/*
+			 * because there is no hardware stack and the pipeline causes the cpu to execute the
+			 * instruction after a subroutine call before the subroutine is executed there is little
+			 * chance of cmd_step_over() in mamedbg.c working.
+			 */
 								info->i = 0;													break;
 		case CPUINFO_INT_REGISTER + MIPS_DELAYV:		info->i = mipscpu.delayv;				break;
 		case CPUINFO_INT_REGISTER + MIPS_DELAYR:		info->i = mipscpu.delayr;				break;
@@ -3817,7 +3815,7 @@ static void mips_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + MIPS_CP2CR30:		info->i = mipscpu.cp2cr[ 30 ].d;		break;
 		case CPUINFO_INT_REGISTER + MIPS_CP2CR31:		info->i = mipscpu.cp2cr[ 31 ].d;		break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = mips_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = mips_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = mips_set_context;	break;
@@ -3831,7 +3829,7 @@ static void mips_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = mips_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = mips_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "PSX CPU"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "mipscpu"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.5"); break;
@@ -3978,15 +3976,12 @@ static void mips_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_PSXCPU)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void psxcpu_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "PSX CPU"); break;
 
 		default:

@@ -1,54 +1,50 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, David Haywood
-/***************************************************************************
-
-                            -= Kaneko 16 Bit Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Note:   if MAME_DEBUG is defined, pressing:
-
-        Q  with  X/C/V/B/ Z   shows Layer 0 (tiles with priority 0/1/2/3/ All)
-        W  with  X/C/V/B/ Z   shows Layer 1 (tiles with priority 0/1/2/3/ All)
-        E  with  X/C/V/B/ Z   shows Layer 2 (tiles with priority 0/1/2/3/ All)
-        R  with  X/C/V/B/ Z   shows Layer 3 (tiles with priority 0/1/2/3/ All)
-        A  with  X/C/V/B/ Z   shows Sprites (tiles with priority 0/1/2/3/ All)
-
-        Keys can be used together!
-
-    [ 1 High Color Layer ]
-
-        In ROM  (Optional)
-
-    [ Scrolling Layers ]
-
-        Each VIEW2 chip generates 2 layers. Up to 2 chips are used
-        (4 layers)
-
-        Layer Size:             512 x 512
-        Tiles:                  16 x 16 x 4
-
-        Line scroll is supported by the chip: each layer has RAM
-        for 512 horizontal scroll offsets (one per tilemap line)
-        that are added to the global scroll values.
-        See e.g. blazeon (2nd demo level), mgcrystl, sandscrp.
-
-    [ 1024 Sprites ]
-
-        Sprites are 16 x 16 x 4 in the older games, 16 x 16 x 8 in
-        gtmr & gtmr2.
-        Sprites types 0 and 2 can also have a simple effect keeping
-        sprites on the screen
-
-
-**************************************************************************/
+/*
+ *                             -= Kaneko 16 Bit Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Note:   if MAME_DEBUG is defined, pressing:
+ *
+ *         Q  with  X/C/V/B/ Z   shows Layer 0 (tiles with priority 0/1/2/3/ All)
+ *         W  with  X/C/V/B/ Z   shows Layer 1 (tiles with priority 0/1/2/3/ All)
+ *         E  with  X/C/V/B/ Z   shows Layer 2 (tiles with priority 0/1/2/3/ All)
+ *         R  with  X/C/V/B/ Z   shows Layer 3 (tiles with priority 0/1/2/3/ All)
+ *         A  with  X/C/V/B/ Z   shows Sprites (tiles with priority 0/1/2/3/ All)
+ *
+ *         Keys can be used together!
+ *
+ *     [ 1 High Color Layer ]
+ *
+ *         In ROM  (Optional)
+ *
+ *     [ Scrolling Layers ]
+ *
+ *         Each VIEW2 chip generates 2 layers. Up to 2 chips are used
+ *         (4 layers)
+ *
+ *         Layer Size:             512 x 512
+ *         Tiles:                  16 x 16 x 4
+ *
+ *         Line scroll is supported by the chip: each layer has RAM
+ *         for 512 horizontal scroll offsets (one per tilemap line)
+ *         that are added to the global scroll values.
+ *         See e.g. blazeon (2nd demo level), mgcrystl, sandscrp.
+ *
+ *     [ 1024 Sprites ]
+ *
+ *         Sprites are 16 x 16 x 4 in the older games, 16 x 16 x 8 in
+ *         gtmr & gtmr2.
+ *         Sprites types 0 and 2 can also have a simple effect keeping
+ *         sprites on the screen
+ */
 
 #include "driver.h"
 #include "kaneko16.h"
 
 
-UINT16 kaneko16_disp_enable = 1; // default enabled for games not using it
+UINT16 kaneko16_disp_enable = 1; /* default enabled for games not using it */
 
 
 tilemap *kaneko16_tmap_0, *kaneko16_tmap_1;
@@ -61,7 +57,7 @@ int kaneko16_sprite_fliptype = 0;
 
 
 int kaneko16_sprite_type;
-int kaneko16_keep_sprites = 0; // default disabled for games not using it
+int kaneko16_keep_sprites = 0; /* default disabled for games not using it */
 UINT16 kaneko16_sprite_xoffs, kaneko16_sprite_flipx;
 UINT16 kaneko16_sprite_yoffs, kaneko16_sprite_flipy;
 UINT16 *kaneko16_sprites_regs;
@@ -94,24 +90,22 @@ WRITE16_HANDLER( kaneko16_display_enable )
 	COMBINE_DATA(&kaneko16_disp_enable);
 }
 
-/***************************************************************************
-
-                        Callbacks for the TileMap code
-
-                              [ Tiles Format ]
-
-Offset:
-
-0000.w          fedc b--- ---- ----     unused?
-                ---- -a9- ---- ----     High Priority (vs Sprites)
-                ---- ---8 ---- ----     High Priority (vs Tiles)
-                ---- ---- 7654 32--     Color
-                ---- ---- ---- --1-     Flip X
-                ---- ---- ---- ---0     Flip Y
-
-0002.w                                  Code
-
-***************************************************************************/
+/*
+ *                         Callbacks for the TileMap code
+ *
+ *                               [ Tiles Format ]
+ *
+ * Offset:
+ *
+ * 0000.w          fedc b--- ---- ----     unused?
+ *                 ---- -a9- ---- ----     High Priority (vs Sprites)
+ *                 ---- ---8 ---- ----     High Priority (vs Tiles)
+ *                 ---- ---- 7654 32--     Color
+ *                 ---- ---- ---- --1-     Flip X
+ *                 ---- ---- ---- ---0     Flip Y
+ *
+ * 0002.w                                  Code
+ */
 
 #define KANEKO16_LAYER(_N_) \
 static void get_tile_info_##_N_(int tile_index) \
@@ -189,7 +183,7 @@ VIDEO_START( kaneko16_1xVIEW2 )
 		tilemap_set_transparent_pen(kaneko16_tmap_0, 0);
 		tilemap_set_transparent_pen(kaneko16_tmap_1, 0);
 
-		tilemap_set_scroll_rows(kaneko16_tmap_0, 0x200);	// Line Scroll
+		tilemap_set_scroll_rows(kaneko16_tmap_0, 0x200);	/* Line Scroll */
 		tilemap_set_scroll_rows(kaneko16_tmap_1, 0x200);
 
 		return 0;
@@ -234,7 +228,7 @@ VIDEO_START( kaneko16_2xVIEW2 )
 		tilemap_set_transparent_pen(kaneko16_tmap_2, 0);
 		tilemap_set_transparent_pen(kaneko16_tmap_3, 0);
 
-		tilemap_set_scroll_rows(kaneko16_tmap_2, 0x200);	// Line Scroll
+		tilemap_set_scroll_rows(kaneko16_tmap_2, 0x200);	/* Line Scroll */
 		tilemap_set_scroll_rows(kaneko16_tmap_3, 0x200);
 
 		return 0;
@@ -251,7 +245,9 @@ VIDEO_START( sandscrp_1xVIEW2 )
 	return 0;
 }
 
-/* lazy way but will do for now */
+/**
+ * Lazy way but will do for now
+ */
 VIDEO_START( wingforce_1xVIEW2 )
 {
 	if (	video_start_kaneko16_sprites()	)
@@ -298,15 +294,16 @@ VIDEO_START( wingforce_1xVIEW2 )
 		tilemap_set_transparent_pen(kaneko16_tmap_0, 0);
 		tilemap_set_transparent_pen(kaneko16_tmap_1, 0);
 
-		tilemap_set_scroll_rows(kaneko16_tmap_0, 0x200);	// Line Scroll
+		tilemap_set_scroll_rows(kaneko16_tmap_0, 0x200);	/* Line Scroll */
 		tilemap_set_scroll_rows(kaneko16_tmap_1, 0x200);
 
 		return 0;
 	}
 }
 
-/* Berlwall has an additional hi-color background */
-
+/**
+ * Berlwall has an additional hi-color background
+ */
 PALETTE_INIT( berlwall )
 {
 	int i;
@@ -341,13 +338,13 @@ VIDEO_START( berlwall )
 		return 1;
 
 /*
-    8aba is used as background color
-    8aba/2 = 455d = 10001 01010 11101 = $11 $0a $1d
-*/
+ * 8aba is used as background color
+ * 8aba/2 = 455d = 10001 01010 11101 = $11 $0a $1d
+ */
 
-	for (sx = 0 ; sx < 32 ; sx++)	// horizontal screens
-	 for (x = 0 ; x < 256 ; x++)	// horizontal pixels
-	  for (y = 0 ; y < 256 ; y++)	// vertical pixels
+	for (sx = 0 ; sx < 32 ; sx++)	/* horizontal screens */
+	 for (x = 0 ; x < 256 ; x++)	/* horizontal pixels */
+	  for (y = 0 ; y < 256 ; y++)	/* vertical pixels */
 	  {
 			int addr  = sx * (256 * 256) + x + y * 256;
 			int data = RAM[addr * 2 + 0] * 256 + RAM[addr * 2 + 1];
@@ -380,73 +377,71 @@ VIDEO_START( berlwall )
 }
 
 
-/***************************************************************************
-
-                                Sprites Drawing
-
-    Sprite data is layed out in RAM in different ways for different games
-    (type 0,1,2,etc.). This basically involves the bits in the attribute
-    word to be shuffled around and/or the words being in different order.
-
-    Each sprite is always stuffed in 4 words. There may be some extra
-    padding words though (e.g. type 2 sprites are like type 0 but the
-    data is held in the last 8 bytes of every 16). Examples are:
-
-    Type 0: shogwarr, blazeon, bakubrkr.
-    Type 1: gtmr.
-    Type 2: berlwall
-
-Offset:         Format:                     Value:
-
-0000.w          Attribute (type 0 & 2)
-
-                    f--- ---- ---- ----     Multisprite: Use Latched Code + 1
-                    -e-- ---- ---- ----     Multisprite: Use Latched Color (And Flip?)
-                    --d- ---- ---- ----     Multisprite: Use Latched X,Y As Offsets
-                    ---c ba-- ---- ----
-                    ---- --9- ---- ----     High Priority (vs FG Tiles Of High Priority)
-                    ---- ---8 ---- ----     High Priority (vs BG Tiles Of High Priority)
-                    ---- ---- 7654 32--     Color
-                    ---- ---- ---- --1-     X Flip
-                    ---- ---- ---- ---0     Y Flip
-
-                Attribute (type 1)
-
-                    f--- ---- ---- ----     Multisprite: Use Latched Code + 1
-                    -e-- ---- ---- ----     Multisprite: Use Latched Color (And Flip?)
-                    --d- ---- ---- ----     Multisprite: Use Latched X,Y As Offsets
-                    ---c ba-- ---- ----
-                    ---- --9- ---- ----     X Flip
-                    ---- ---8 ---- ----     Y Flip
-                    ---- ---- 7--- ----     High Priority (vs FG Tiles Of High Priority)
-                    ---- ---- -6-- ----     High Priority (vs BG Tiles Of High Priority)
-                    ---- ---- --54 3210     Color
-
-0002.w                                      Code
-0004.w                                      X Position << 6
-0006.w                                      Y Position << 6
-
-    Type 3: sandscrp
-
-Offset:         Format:             Value:
-
-07.b            7654 ----           Color
-                ---- 3---
-                ---- -2--           Multi Sprite
-                ---- --1-           Y (High Bit)
-                ---- ---0           X (High Bit)
-
-09.b                                X (Low Bits)
-
-0B.b                                Y (Low Bits)
-
-0D.b                                Code (Low Bits)
-
-0F.b            7--- ----           Flip X
-                -6-- ----           Flip Y
-                --54 3210           Code (High Bits)
-
-***************************************************************************/
+/*
+ *                                 Sprites Drawing
+ *
+ *     Sprite data is layed out in RAM in different ways for different games
+ *     (type 0,1,2,etc.). This basically involves the bits in the attribute
+ *     word to be shuffled around and/or the words being in different order.
+ *
+ *     Each sprite is always stuffed in 4 words. There may be some extra
+ *     padding words though (e.g. type 2 sprites are like type 0 but the
+ *     data is held in the last 8 bytes of every 16). Examples are:
+ *
+ *     Type 0: shogwarr, blazeon, bakubrkr.
+ *     Type 1: gtmr.
+ *     Type 2: berlwall
+ *
+ * Offset:         Format:                     Value:
+ *
+ * 0000.w          Attribute (type 0 & 2)
+ *
+ *                     f--- ---- ---- ----     Multisprite: Use Latched Code + 1
+ *                     -e-- ---- ---- ----     Multisprite: Use Latched Color (And Flip?)
+ *                     --d- ---- ---- ----     Multisprite: Use Latched X,Y As Offsets
+ *                     ---c ba-- ---- ----
+ *                     ---- --9- ---- ----     High Priority (vs FG Tiles Of High Priority)
+ *                     ---- ---8 ---- ----     High Priority (vs BG Tiles Of High Priority)
+ *                     ---- ---- 7654 32--     Color
+ *                     ---- ---- ---- --1-     X Flip
+ *                     ---- ---- ---- ---0     Y Flip
+ *
+ *                 Attribute (type 1)
+ *
+ *                     f--- ---- ---- ----     Multisprite: Use Latched Code + 1
+ *                     -e-- ---- ---- ----     Multisprite: Use Latched Color (And Flip?)
+ *                     --d- ---- ---- ----     Multisprite: Use Latched X,Y As Offsets
+ *                     ---c ba-- ---- ----
+ *                     ---- --9- ---- ----     X Flip
+ *                     ---- ---8 ---- ----     Y Flip
+ *                     ---- ---- 7--- ----     High Priority (vs FG Tiles Of High Priority)
+ *                     ---- ---- -6-- ----     High Priority (vs BG Tiles Of High Priority)
+ *                     ---- ---- --54 3210     Color
+ *
+ * 0002.w                                      Code
+ * 0004.w                                      X Position << 6
+ * 0006.w                                      Y Position << 6
+ *
+ *     Type 3: sandscrp
+ *
+ * Offset:         Format:             Value:
+ *
+ * 07.b            7654 ----           Color
+ *                 ---- 3---
+ *                 ---- -2--           Multi Sprite
+ *                 ---- --1-           Y (High Bit)
+ *                 ---- ---0           X (High Bit)
+ *
+ * 09.b                                X (Low Bits)
+ *
+ * 0B.b                                Y (Low Bits)
+ *
+ * 0D.b                                Code (Low Bits)
+ *
+ * 0F.b            7--- ----           Flip X
+ *                 -6-- ----           Flip Y
+ *                 --54 3210           Code (High Bits)
+ */
 
 #define USE_LATCHED_XY		1
 #define USE_LATCHED_CODE	2
@@ -472,7 +467,7 @@ int kaneko16_parse_sprite_type012(int i, struct tempsprite *s)
 	s->priority		=		(attr & 0x00c0) >> 6;
 	s->flipy		=		(attr & 0x0100);
 	s->flipx		=		(attr & 0x0200);
-	s->code			+=		(s->y & 1) << 16;	// bloodwar
+	s->code			+=		(s->y & 1) << 16;	/* bloodwar */
 	}
 	else
 	{
@@ -519,9 +514,9 @@ int kaneko16_parse_sprite_type3(int i, struct tempsprite *s)
 	s->flipy		=		s->code & 0x4000;
 	s->flipx		=		s->code & 0x8000;
 
-	s->priority		=		3;	// ?
-	s->xoffs		=		0;	// ?
-	s->yoffs		=		0;	// ?
+	s->priority		=		3;	/* ? */
+	s->xoffs		=		0;	/* ? */
+	s->yoffs		=		0;	/* ? */
 
 	s->x			|=		(attr & 0x01) ? 0xff00 : 0;
 	s->y			|=		(attr & 0x02) ? 0xff00 : 0;
@@ -532,7 +527,9 @@ int kaneko16_parse_sprite_type3(int i, struct tempsprite *s)
 	return					(attr & 0x04) ? USE_LATCHED_XY : 0;
 }
 
-// custom function to draw a single sprite. needed to keep correct sprites - sprites and sprites - tilemaps priorities
+/**
+ * Custom function to draw a single sprite. needed to keep correct sprites - sprites and sprites - tilemaps priorities
+ */
 static void kaneko16_draw_sprites_custom(mame_bitmap *dest_bmp,const gfx_element *gfx,
 		unsigned int code,unsigned int color,int flipx,int flipy,int sx,int sy,
 		const rectangle *clip,int priority)
@@ -620,7 +617,7 @@ static void kaneko16_draw_sprites_custom(mame_bitmap *dest_bmp,const gfx_element
 					{
 						if (pri[x] < priority)
 							dest[x] = pal[c];
-						pri[x] = 0xff; // mark it "already drawn"
+						pri[x] = 0xff; /* mark it "already drawn" */
 					}
 					x_index += dx;
 				}
@@ -631,18 +628,21 @@ static void kaneko16_draw_sprites_custom(mame_bitmap *dest_bmp,const gfx_element
 	}
 }
 
-/* Build a list of sprites to display & draw them */
-
+/**
+ * Build a list of sprites to display & draw them
+ */
 void kaneko16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int pri)
 {
-	/* Sprites *must* be parsed from the first in RAM to the last,
-       because of the multisprite feature. But they *must* be drawn
-       from the last in RAM (frontmost) to the firtst in order to
-       cope with priorities using pdrawgfx.
-
-       Hence we parse them from first to last and put the result
-       in a temp buffer, then draw the buffer's contents from last
-       to first. */
+	/*
+	 * Sprites *must* be parsed from the first in RAM to the last,
+	 * because of the multisprite feature. But they *must* be drawn
+	 * from the last in RAM (frontmost) to the firtst in order to
+	 * cope with priorities using pdrawgfx.
+	 *
+	 * Hence we parse them from first to last and put the result
+	 * in a temp buffer, then draw the buffer's contents from last
+	 * to first.
+	 */
 
 	int max	=	(Machine->drv->screen_width > 0x100) ? (0x200<<6) : (0x100<<6);
 
@@ -673,13 +673,13 @@ void kaneko16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int p
 			default:	flags = -1;
 		}
 
-		if (flags == -1)	// End of Sprites
+		if (flags == -1)	/* End of Sprites */
 			break;
 
 		if (flags & USE_LATCHED_CODE)
-			s->code = ++code;	// Use the latched code + 1 ..
+			s->code = ++code;	/* Use the latched code + 1 .. */
 		else
-			code = s->code;		// .. or latch this value
+			code = s->code;		/* .. or latch this value */
 
 		if (flags & USE_LATCHED_COLOR)
 		{
@@ -708,7 +708,7 @@ void kaneko16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int p
 			}
 		}
 
-		// brap boys explicitly doesn't want the flip to be latched, maybe there is a different bit to enable that behavior?
+		/* brap boys explicitly doesn't want the flip to be latched, maybe there is a different bit to enable that behavior? */
 		if (kaneko16_sprite_fliptype==1)
 		{
 			flipx		=	s->flipx;
@@ -720,7 +720,7 @@ void kaneko16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int p
 			s->x += x;
 			s->y += y;
 		}
-		// Always latch the latest result
+		/* Always latch the latest result */
 		x	=	s->x;
 		y	=	s->y;
 
@@ -743,8 +743,10 @@ void kaneko16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int p
 	}
 
 
-	/* Let's finally draw the sprites we buffered, in reverse order
-       (for pdrawgfx) */
+	/*
+	 * Let's finally draw the sprites we buffered, in reverse order
+	 * (for pdrawgfx)
+	 */
 
 	for (s--; s >= spritelist.first_sprite; s--)
 	{
@@ -763,7 +765,7 @@ void kaneko16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int p
 										cliprect,
 										primask );
 
-		// wrap around x for sandscrp
+		/* wrap around x for sandscrp */
 		if (kaneko16_sprite_type == 3)
 			kaneko16_draw_sprites_custom(	bitmap,Machine->gfx[0],
 											s->code,
@@ -779,74 +781,68 @@ void kaneko16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int p
 
 
 
-/***************************************************************************
-
-
-                            Sprites Registers
-
-    Offset:         Format:                     Value:
-
-    0000.w          f--- ---- ---- ----         Sprites Disable?? (see blazeon)
-                    -edc ba98 7654 3---
-                    ---- ---- ---- -2--         Keep sprites on screen (only sprites types 0 and 2)
-                    ---- ---- ---- --1-         Flip X
-                    ---- ---- ---- ---0         Flip Y
-
-    0002.w                                      Y Offset << 6 (Global)
-
-
-    0004..000e.w                                ?
-
-
-    0010.w                                      X Offset << 6 #0
-    0012.w                                      Y Offset << 6 #0
-
-    0014.w                                      X Offset << 6 #1
-    0016.w                                      Y Offset << 6 #1
-
-    0018.w                                      X Offset << 6 #2
-    001a.w                                      Y Offset << 6 #2
-
-    001c.w                                      X Offset << 6 #3
-    001e.w                                      Y Offset << 6 #3
-
-***************************************************************************/
-
 /*
-[gtmr]
+ *                         Sprites Registers
+ *
+ * Offset:         Format:                     Value:
+ *
+ * 0000.w          f--- ---- ---- ----         Sprites Disable?? (see blazeon)
+ *                 -edc ba98 7654 3---
+ *                 ---- ---- ---- -2--         Keep sprites on screen (only sprites types 0 and 2)
+ *                 ---- ---- ---- --1-         Flip X
+ *                 ---- ---- ---- ---0         Flip Y
+ *
+ * 0002.w                                      Y Offset << 6 (Global)
+ *
+ * 0004..000e.w                                ?
+ *
+ * 0010.w                                      X Offset << 6 #0
+ * 0012.w                                      Y Offset << 6 #0
+ *
+ * 0014.w                                      X Offset << 6 #1
+ * 0016.w                                      Y Offset << 6 #1
+ *
+ * 0018.w                                      X Offset << 6 #2
+ * 001a.w                                      Y Offset << 6 #2
+ *
+ * 001c.w                                      X Offset << 6 #3
+ * 001e.w                                      Y Offset << 6 #3
+ */
 
-Initial self test:
-600000: 4BC0 94C0 4C40 94C0-0404 0002 0000 0000     (Layers 1 regs)
-680000: 4BC0 94C0 4C40 94C0-1C1C 0002 0000 0000     (Layers 2 regs)
-Race start:
-600000: DC00 7D00 DC80 7D00-0404 0002 0000 0000     (Layers 1 regs)
-680000: DC00 7D00 DC80 7D00-1C1C 0002 0000 0000     (Layers 2 regs)
-
-[gtmr]
-700000: 0040 0000 0001 0180-0000 0000 0000 0000     (Sprites  regs)
-700010: 0040 0000 0040 0000-0040 0000 2840 1E00     ; 1,0 .. a1,78
-                                                    ; a0*2=screenx/2
-                                                    ; 78*2=screeny/2
-FLIP ON:
-700000: 0043 FFC0 0001 0180-0000 0000 0000 0000     (Sprites  regs)
-700010: 2FC0 4400 2FC0 4400-2FC0 4400 57C0 6200     ; bf,110 .. 15f,188
-                                                    ; 15f-bf=a0! 188-110=78!
-
-[berlwall]
-600000: 48CC 03C0 0001 0100-0000 0000 0000 0000     (Sprites  regs)
-600010: 0000 0000 0000 0000-0000 0000 0000 0000
-FLIP ON:
-600000: 48CF FC00 0001 0100-0000 0000 0000 0000     (Sprites  regs)
-600010: 0000 0000 0000 0000-0000 0000 0000 0000
-
-[mgcrystl]
-900000: 4FCC 0000 0040 00C0-xxxx 0001 0001 0001     (Sprites  regs)
-900010: 0000 FC40 A000 9C40-1E00 1A40 0000 FC40
-FLIP ON:
-900000: 4FCF 0000 0040 00C0-xxxx 0001 0001 0001     (Sprites  regs)
-900010: 0000 0400 A000 A400-1E00 2200 0000 0400     ; +1f<<6 on y
-*/
-
+/**
+ * [gtmr]
+ *
+ * Initial self test:
+ * 600000: 4BC0 94C0 4C40 94C0-0404 0002 0000 0000     (Layers 1 regs)
+ * 680000: 4BC0 94C0 4C40 94C0-1C1C 0002 0000 0000     (Layers 2 regs)
+ * Race start:
+ * 600000: DC00 7D00 DC80 7D00-0404 0002 0000 0000     (Layers 1 regs)
+ * 680000: DC00 7D00 DC80 7D00-1C1C 0002 0000 0000     (Layers 2 regs)
+ *
+ * [gtmr]
+ * 700000: 0040 0000 0001 0180-0000 0000 0000 0000     (Sprites  regs)
+ * 700010: 0040 0000 0040 0000-0040 0000 2840 1E00     ; 1,0 .. a1,78
+ *                                                     ; a0*2=screenx/2
+ *                                                     ; 78*2=screeny/2
+ * FLIP ON:
+ * 700000: 0043 FFC0 0001 0180-0000 0000 0000 0000     (Sprites  regs)
+ * 700010: 2FC0 4400 2FC0 4400-2FC0 4400 57C0 6200     ; bf,110 .. 15f,188
+ *                                                     ; 15f-bf=a0! 188-110=78!
+ *
+ * [berlwall]
+ * 600000: 48CC 03C0 0001 0100-0000 0000 0000 0000     (Sprites  regs)
+ * 600010: 0000 0000 0000 0000-0000 0000 0000 0000
+ * FLIP ON:
+ * 600000: 48CF FC00 0001 0100-0000 0000 0000 0000     (Sprites  regs)
+ * 600010: 0000 0000 0000 0000-0000 0000 0000 0000
+ *
+ * [mgcrystl]
+ * 900000: 4FCC 0000 0040 00C0-xxxx 0001 0001 0001     (Sprites  regs)
+ * 900010: 0000 FC40 A000 9C40-1E00 1A40 0000 FC40
+ * FLIP ON:
+ * 900000: 4FCF 0000 0040 00C0-xxxx 0001 0001 0001     (Sprites  regs)
+ * 900010: 0000 0400 A000 A400-1E00 2200 0000 0400     ; +1f<<6 on y
+ */
 READ16_HANDLER( kaneko16_sprites_regs_r )
 {
 	return kaneko16_sprites_regs[offset];
@@ -877,58 +873,54 @@ WRITE16_HANDLER( kaneko16_sprites_regs_w )
 }
 
 
-/***************************************************************************
+/*
+ *                             Layers Registers
+ *
+ *     Offset:         Format:                     Value:
+ *
+ *     0000.w                                      FG Scroll X
+ *     0002.w                                      FG Scroll Y
+ *
+ *     0004.w                                      BG Scroll X
+ *     0006.w                                      BG Scroll Y
+ *
+ *     0008.w          Layers Control
+ *
+ *                     fed- ---- ---- ----
+ *                     ---c ---- ---- ----     BG Disable
+ *                     ---- b--- ---- ----     Line Scroll (Always 1 in berlwall & bakubrkr)
+ *                     ---- -a-- ---- ----     ? Always 1 in gtmr     & bakubrkr ?
+ *                     ---- --9- ---- ----     BG Flip X
+ *                     ---- ---8 ---- ----     BG Flip Y
+ *
+ *                     ---- ---- 765- ----
+ *                     ---- ---- ---4 ----     FG Disable
+ *                     ---- ---- ---- 3---     Line Scroll (Always 1 in berlwall & bakubrkr)
+ *                     ---- ---- ---- -2--     ? Always 1 in gtmr     & bakubrkr ?
+ *                     ---- ---- ---- --1-     FG Flip X
+ *                     ---- ---- ---- ---0     FG Flip Y
+ *
+ *     000a.w                                      ? always 0x0002 ?
+ *
+ * There are more!
+ */
 
-                            Layers Registers
-
-
-    Offset:         Format:                     Value:
-
-    0000.w                                      FG Scroll X
-    0002.w                                      FG Scroll Y
-
-    0004.w                                      BG Scroll X
-    0006.w                                      BG Scroll Y
-
-    0008.w          Layers Control
-
-                    fed- ---- ---- ----
-                    ---c ---- ---- ----     BG Disable
-                    ---- b--- ---- ----     Line Scroll (Always 1 in berlwall & bakubrkr)
-                    ---- -a-- ---- ----     ? Always 1 in gtmr     & bakubrkr ?
-                    ---- --9- ---- ----     BG Flip X
-                    ---- ---8 ---- ----     BG Flip Y
-
-                    ---- ---- 765- ----
-                    ---- ---- ---4 ----     FG Disable
-                    ---- ---- ---- 3---     Line Scroll (Always 1 in berlwall & bakubrkr)
-                    ---- ---- ---- -2--     ? Always 1 in gtmr     & bakubrkr ?
-                    ---- ---- ---- --1-     FG Flip X
-                    ---- ---- ---- ---0     FG Flip Y
-
-    000a.w                                      ? always 0x0002 ?
-
-There are more!
-
-***************************************************************************/
-
-/*  [gtmr]
-
-    car select screen scroll values:
-    Flipscreen off:
-        $6x0000: $72c0 ; $fbc0 ; 7340 ; 0
-        $72c0/$40 = $1cb = $200-$35 /   $7340/$40 = $1cd = $1cb+2
-
-        $fbc0/$40 = -$11
-
-    Flipscreen on:
-        $6x0000: $5d00 ; $3780 ; $5c80 ; $3bc0
-        $5d00/$40 = $174 = $200-$8c /   $5c80/$40 = $172 = $174-2
-
-        $3780/$40 = $de /   $3bc0/$40 = $ef
-
-*/
-
+/**
+ * [gtmr]
+ *
+ * car select screen scroll values:
+ * Flipscreen off:
+ *     $6x0000: $72c0 ; $fbc0 ; 7340 ; 0
+ *     $72c0/$40 = $1cb = $200-$35 /   $7340/$40 = $1cd = $1cb+2
+ *
+ *     $fbc0/$40 = -$11
+ *
+ * Flipscreen on:
+ *     $6x0000: $5d00 ; $3780 ; $5c80 ; $3bc0
+ *     $5d00/$40 = $174 = $200-$8c /   $5c80/$40 = $172 = $174-2
+ *
+ *     $3780/$40 = $de /   $3bc0/$40 = $ef
+ */
 WRITE16_HANDLER( kaneko16_layers_0_regs_w )
 {
 	COMBINE_DATA(&kaneko16_layers_0_regs[offset]);
@@ -942,7 +934,9 @@ WRITE16_HANDLER( kaneko16_layers_1_regs_w )
 
 
 
-/* Select the high color background image (out of 32 in the ROMs) */
+/**
+ * Select the high color background image (out of 32 in the ROMs)
+ */
 READ16_HANDLER( kaneko16_bg15_select_r )
 {
 	return kaneko16_bg15_select[0];
@@ -952,7 +946,9 @@ WRITE16_HANDLER( kaneko16_bg15_select_w )
 	COMBINE_DATA(&kaneko16_bg15_select[0]);
 }
 
-/* ? */
+/**
+ * ?
+ */
 READ16_HANDLER( kaneko16_bg15_reg_r )
 {
 	return kaneko16_bg15_reg[0];
@@ -964,14 +960,6 @@ WRITE16_HANDLER( kaneko16_bg15_reg_w )
 
 
 
-
-/***************************************************************************
-
-
-                                Screen Drawing
-
-
-***************************************************************************/
 
 VIDEO_UPDATE( kaneko16 )
 {
@@ -1054,18 +1042,18 @@ if ( code_pressed(KEYCODE_Z) ||
      code_pressed(KEYCODE_V) || code_pressed(KEYCODE_B) )
 {	int msk = 0, val = 0;
 
-	if (code_pressed(KEYCODE_X))	val = 1;	// priority 0 only
-	if (code_pressed(KEYCODE_C))	val = 2;	// ""       1
-	if (code_pressed(KEYCODE_V))	val = 4;	// ""       2
-	if (code_pressed(KEYCODE_B))	val = 8;	// ""       3
+	if (code_pressed(KEYCODE_X))	val = 1;	/* priority 0 only */
+	if (code_pressed(KEYCODE_C))	val = 2;	/* ""       1 */
+	if (code_pressed(KEYCODE_V))	val = 4;	/* ""       2 */
+	if (code_pressed(KEYCODE_B))	val = 8;	/* ""       3 */
 
-	if (code_pressed(KEYCODE_Z))	val = 1|2|4|8;	// All of the above priorities
+	if (code_pressed(KEYCODE_Z))	val = 1|2|4|8;	/* All of the above priorities */
 
-	if (code_pressed(KEYCODE_Q))	msk |= val << 0;	// for tmap 0
-	if (code_pressed(KEYCODE_W))	msk |= val << 4;	// ""       1
-	if (code_pressed(KEYCODE_E))	msk |= val << 8;	// ""       2
-	if (code_pressed(KEYCODE_R))	msk |= val << 12;	// ""       3
-	if (code_pressed(KEYCODE_A))	msk |= val << 16;	// for sprites
+	if (code_pressed(KEYCODE_Q))	msk |= val << 0;	/* for tmap 0 */
+	if (code_pressed(KEYCODE_W))	msk |= val << 4;	/* ""       1 */
+	if (code_pressed(KEYCODE_E))	msk |= val << 8;	/* ""       2 */
+	if (code_pressed(KEYCODE_R))	msk |= val << 12;	/* ""       3 */
+	if (code_pressed(KEYCODE_A))	msk |= val << 16;	/* for sprites */
 	if (msk != 0) layers_ctrl &= msk;
 
 }
@@ -1100,9 +1088,11 @@ if ( code_pressed(KEYCODE_Z) ||
 		if(kaneko16_sprite_type == 1)
 			fillbitmap(bitmap,Machine->pens[0x7f00],cliprect);
 		else
-			/* Fill the bitmap with pen 0. This is wrong, but will work most of
-            the times. To do it right, each pixel should be drawn with pen 0
-            of the bottomost tile that covers it (which is pretty tricky to do) */
+			/*
+			 * Fill the bitmap with pen 0. This is wrong, but will work most of
+			 * the times. To do it right, each pixel should be drawn with pen 0
+			 * of the bottomost tile that covers it (which is pretty tricky to do)
+			 */
 			fillbitmap(bitmap,Machine->pens[0],cliprect);
 	}
 
@@ -1122,8 +1112,10 @@ if ( code_pressed(KEYCODE_Z) ||
 		}
 	}
 
-	/* Sprites last (rendered with pdrawgfx, so they can slip
-       in between the layers) */
+	/*
+	 * Sprites last (rendered with pdrawgfx, so they can slip
+	 * in between the layers)
+	 */
 
 	if (layers_ctrl & (0xf<<16))
 	{

@@ -1,86 +1,78 @@
 // license:BSD-3-Clause
 // copyright-holders:Carlos A. Lozano
-/******************************************************************
-Terra Cresta (preliminary)
-Nichibutsu 1985
-68000 + Z80
-
-driver by Carlos A. Lozano (calb@gsyc.inf.uc3m.es)
-
-TODO:
-
-  - I'm playing samples with a DAC, but they could be ADPCM
-  - find correct high-scores table for 'amazon'
-
-
-Stephh's notes (based on the games M68000 code and some tests) :
-
-
-1) 'terracr*'
-
-  - Each high-score name is made up of 10 chars.
-
-
-2) 'amazon'
-
-  - Each high-score name is made up of 3 chars followed by 7 0x00.
-
-
-3) 'amatelas'
-
-  - Each high-score name is made up of 10 chars.
-
-
-4) 'horekid*'
-
-  - Each high-score name is made up of 3 chars.
-
-  - There is a "debug mode" ! To activate it, you need to have cheats ON.
-    Set "Debug Mode" Dip Switch to ON and be sure that "Cabinet" Dip Switch
-    is set to "Upright". Its features (see below) only affect player 1 !
-    Features :
-      * invulnerability and infinite time :
-          . insert a coin
-          . press FAKE button 3 and START1 (player 1 buttons 1 and 2 must NOT be pressed !)
-      * level select (there are 32 levels) :
-          . insert a coin
-          . press FAKE button 3 ("00" will be displayed - this is an hex. display)
-          . press FAKE button 3 and player 1 button 1 to increase level
-          . press FAKE button 3 and player 1 button 2 to decrease level
-          . press START1 to start a game with the selected level
-    FAKE button 3 is in fact the same as pressing simultaneously player 2 buttons 1 and 2.
-    (I've code this that way because my keyboard doesn't accept too many keys pressed)
-
-
-
-Amazon
-(c)1986 Nichibutsu
-
-AT-1
-                                                16MHz
-
-                  6116    -     -    10    9
-                  6116    -     -    12    11   68000-8
-
- 6116
- 6116
-                                              SW
-    15 14 13   clr.12f clr.11f clr.10f        SW
-
-    16   1412M2 XBA
-
-
-AT-2
-
- 2G    6  7                              8
-    4E 4  5                              6116
-
-                                         Z80A   YM3526
-      2148 2148
-      2148 2148         2148 2148
-                                         1 2 3  6116
- 22MHz
-*/
+/*
+ * Terra Cresta (preliminary)
+ * Nichibutsu 1985
+ * 68000 + Z80
+ *
+ * driver by Carlos A. Lozano (calb@gsyc.inf.uc3m.es)
+ *
+ * TODO:
+ *
+ *   - I'm playing samples with a DAC, but they could be ADPCM
+ *   - find correct high-scores table for 'amazon'
+ *
+ * Stephh's notes (based on the games M68000 code and some tests) :
+ *
+ * 1) 'terracr*'
+ *
+ *   - Each high-score name is made up of 10 chars.
+ *
+ * 2) 'amazon'
+ *
+ *   - Each high-score name is made up of 3 chars followed by 7 0x00.
+ *
+ * 3) 'amatelas'
+ *
+ *   - Each high-score name is made up of 10 chars.
+ *
+ * 4) 'horekid*'
+ *
+ *   - Each high-score name is made up of 3 chars.
+ *
+ *   - There is a "debug mode" ! To activate it, you need to have cheats ON.
+ *     Set "Debug Mode" Dip Switch to ON and be sure that "Cabinet" Dip Switch
+ *     is set to "Upright". Its features (see below) only affect player 1 !
+ *     Features :
+ *       * invulnerability and infinite time :
+ *           . insert a coin
+ *           . press FAKE button 3 and START1 (player 1 buttons 1 and 2 must NOT be pressed !)
+ *       * level select (there are 32 levels) :
+ *           . insert a coin
+ *           . press FAKE button 3 ("00" will be displayed - this is an hex. display)
+ *           . press FAKE button 3 and player 1 button 1 to increase level
+ *           . press FAKE button 3 and player 1 button 2 to decrease level
+ *           . press START1 to start a game with the selected level
+ *     FAKE button 3 is in fact the same as pressing simultaneously player 2 buttons 1 and 2.
+ *     (I've code this that way because my keyboard doesn't accept too many keys pressed)
+ *
+ * Amazon
+ * (c)1986 Nichibutsu
+ *
+ * AT-1
+ *                                                 16MHz
+ *
+ *                   6116    -     -    10    9
+ *                   6116    -     -    12    11   68000-8
+ *
+ *  6116
+ *  6116
+ *                                               SW
+ *     15 14 13   clr.12f clr.11f clr.10f        SW
+ *
+ *     16   1412M2 XBA
+ *
+ * AT-2
+ *
+ *  2G    6  7                              8
+ *     4E 4  5                              6116
+ *
+ *                                          Z80A   YM3526
+ *       2148 2148
+ *       2148 2148         2148 2148
+ *                                          1 2 3  6116
+ *  22MHz
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -149,7 +141,7 @@ static READ16_HANDLER( horekid_IN2_r )
 {
 	int data = readinputportbytag("IN1");
 
-	if (!(data & 0x40))		// FAKE button 3 for "Debug Mode"
+	if (!(data & 0x40))		/* FAKE button 3 for "Debug Mode" */
 	{
 		data &=  0x40;
 		data |= ~0x30;
@@ -320,10 +312,10 @@ INPUT_PORTS_START( terracre )
 	PORT_DIPSETTING(      0x0001, "5" )
 	PORT_DIPSETTING(      0x0000, "6" )
 	PORT_DIPNAME( 0x000c, 0x000c, DEF_STR( Bonus_Life ) )
-	PORT_DIPSETTING(      0x000c, "20k then every 60k" )	// "20000 60000" in the "test mode"
-	PORT_DIPSETTING(      0x0008, "30k then every 70k" )	// "30000 70000" in the "test mode"
-	PORT_DIPSETTING(      0x0004, "40k then every 80k" )	// "40000 80000" in the "test mode"
-	PORT_DIPSETTING(      0x0000, "50k then every 90k" )	// "50000 90000" in the "test mode"
+	PORT_DIPSETTING(      0x000c, "20k then every 60k" )	/* "20000 60000" in the "test mode" */
+	PORT_DIPSETTING(      0x0008, "30k then every 70k" )	/* "30000 70000" in the "test mode" */
+	PORT_DIPSETTING(      0x0004, "40k then every 80k" )	/* "40000 80000" in the "test mode" */
+	PORT_DIPSETTING(      0x0000, "50k then every 90k" )	/* "50000 90000" in the "test mode" */
 	PORT_DIPNAME( 0x0010, 0x0010, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0010, DEF_STR( On ) )
@@ -349,7 +341,7 @@ INPUT_PORTS_START( terracre )
 	PORT_DIPNAME( 0x1000, 0x1000, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x1000, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Hard ) )
-	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Flip_Screen ) )	// not in the "test mode"
+	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Flip_Screen ) )	/* not in the "test mode" */
 	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x4000, 0x4000, "Complete Invulnerability (Cheat)")
@@ -398,10 +390,10 @@ INPUT_PORTS_START( amazon )
 	PORT_DIPSETTING(      0x0001, "5" )
 	PORT_DIPSETTING(      0x0000, "6" )
 	PORT_DIPNAME( 0x000c, 0x000c, DEF_STR( Bonus_Life ) )
-	PORT_DIPSETTING(      0x000c, "20k then every 40k" )	// "20000 40000" in the "test mode"
-	PORT_DIPSETTING(      0x0008, "50k then every 40k" )	// "50000 40000" in the "test mode"
-	PORT_DIPSETTING(      0x0004, "20k then every 70k" )	// "20000 70000" in the "test mode"
-	PORT_DIPSETTING(      0x0000, "50k then every 70k" )	// "50000 70000" in the "test mode"
+	PORT_DIPSETTING(      0x000c, "20k then every 40k" )	/* "20000 40000" in the "test mode" */
+	PORT_DIPSETTING(      0x0008, "50k then every 40k" )	/* "50000 40000" in the "test mode" */
+	PORT_DIPSETTING(      0x0004, "20k then every 70k" )	/* "20000 70000" in the "test mode" */
+	PORT_DIPSETTING(      0x0000, "50k then every 70k" )	/* "50000 70000" in the "test mode" */
 	PORT_DIPNAME( 0x0010, 0x0010, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0010, DEF_STR( On ) )
@@ -427,7 +419,7 @@ INPUT_PORTS_START( amazon )
 	PORT_DIPNAME( 0x1000, 0x1000, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x1000, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Hard ) )
-	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Flip_Screen ) )	// not in the "test mode"
+	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Flip_Screen ) )	/* not in the "test mode" */
 	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x4000, 0x4000, "Level" )
@@ -446,10 +438,10 @@ INPUT_PORTS_START( horekid )
 	PORT_DIPSETTING(      0x0001, "5" )
 	PORT_DIPSETTING(      0x0000, "6" )
 	PORT_DIPNAME( 0x000c, 0x000c, DEF_STR( Bonus_Life ) )
-	PORT_DIPSETTING(      0x000c, "20k then every 60k" )	// "20000 60000" in the "test mode"
-	PORT_DIPSETTING(      0x0008, "50k then every 60k" )	// "50000 60000" in the "test mode"
-	PORT_DIPSETTING(      0x0004, "20k then every 90k" )	// "20000 90000" in the "test mode"
-	PORT_DIPSETTING(      0x0000, "50k then every 90k" )	// "50000 90000" in the "test mode"
+	PORT_DIPSETTING(      0x000c, "20k then every 60k" )	/* "20000 60000" in the "test mode" */
+	PORT_DIPSETTING(      0x0008, "50k then every 60k" )	/* "50000 60000" in the "test mode" */
+	PORT_DIPSETTING(      0x0004, "20k then every 90k" )	/* "20000 90000" in the "test mode" */
+	PORT_DIPSETTING(      0x0000, "50k then every 90k" )	/* "50000 90000" in the "test mode" */
 	PORT_DIPNAME( 0x0010, 0x0010, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0010, DEF_STR( On ) )
@@ -479,9 +471,11 @@ INPUT_PORTS_START( horekid )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0xc000, 0xc000, "Debug Mode (Cheat)")
 	PORT_DIPSETTING(      0xc000, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x8000, DEF_STR( On ) )		// "Cabinet" Dip Switch must be set to "Upright" too !
-//  PORT_DIPSETTING(      0x4000, DEF_STR( Off ) )      // duplicated setting
-//  PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )      // duplicated setting
+	PORT_DIPSETTING(      0x8000, DEF_STR( On ) )		/* "Cabinet" Dip Switch must be set to "Upright" too ! */
+/*
+ * PORT_DIPSETTING(      0x4000, DEF_STR( Off ) )      // duplicated setting
+ * PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )      // duplicated setting
+ */
 
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_START1 )
@@ -500,7 +494,7 @@ INPUT_PORTS_START( horekid )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_NAME ("P2 Buttons 1+2 (Debug Cheat)") 	// fake button for "Debug Mode" (see read handler)
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_NAME ("P2 Buttons 1+2 (Debug Cheat)") 	/* fake button for "Debug Mode" (see read handler) */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("IN2")
@@ -726,9 +720,7 @@ ROM_START( terracre )
 	ROM_LOAD( "tc2a_4e.bin",  0x0400, 0x0100, CRC(2c43991f) SHA1(312112832bee511b0545524295aa9bc2e756db0f) )	/* sprite palette bank */
 ROM_END
 
-/**********************************************************/
 /* Notes: All the roms are the same except the SOUND ROMs */
-/**********************************************************/
 
 ROM_START( terracrb )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )	/* 128K for 68000 code */
@@ -767,9 +759,7 @@ ROM_START( terracrb )
 	ROM_LOAD( "tc2a_4e.bin",  0x0400, 0x0100, CRC(2c43991f) SHA1(312112832bee511b0545524295aa9bc2e756db0f) )	/* sprite palette bank */
 ROM_END
 
-/**********************************************************/
 /* Notes: All the roms are the same except the SOUND ROMs */
-/**********************************************************/
 
 ROM_START( terracra )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )	/* 128K for 68000 code */
@@ -973,7 +963,7 @@ DRIVER_INIT( horekid )
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x44004, 0x44005, 0, 0, horekid_IN2_r);
 }
 
-/*    YEAR, NAME,   PARENT,     MACHINE, INPUT,    INIT,     MONITOR,  COMPANY,      FULLNAME, FLAGS */
+/* YEAR, NAME,   PARENT,     MACHINE, INPUT,    INIT,     MONITOR,  COMPANY,      FULLNAME, FLAGS */
 GAME( 1985, terracre, 0,        ym3526,  terracre, 0,        ROT270,  "Nichibutsu", "Terra Cresta (YM3526 set 1)", 0 )
 GAME( 1985, terracrb, terracre, ym3526,  terracre, 0,        ROT270,  "Nichibutsu", "Terra Cresta (YM3526 set 2)", 0 )
 GAME( 1985, terracra, terracre, ym2203,  terracre, 0,        ROT270,  "Nichibutsu", "Terra Cresta (YM2203)", 0 )

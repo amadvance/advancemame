@@ -1,31 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                              -= Paradise / Target Ball / Torus =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Note:   if MAME_DEBUG is defined, pressing Z with:
-
-        Q       shows the background layer
-        W       shows the midground layer
-        E       shows the foreground layer
-        R       shows the pixmap layer
-        A       shows sprites
-
-        There are 4 Fixed 256 x 256 Layers.
-
-        Background tiles are 8x8x4 with a register selecting which
-        color code to use.
-
-        midground and foreground tiles are 8x8x8 with no color code.
-        Then there's a 16 color pixel layer.
-
-        Bog standard 16x16x8 sprites, apparently with no color code nor flipping.
-
-***************************************************************************/
+/*
+ *                               -= Paradise / Target Ball / Torus =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Note:   if MAME_DEBUG is defined, pressing Z with:
+ *
+ *         Q       shows the background layer
+ *         W       shows the midground layer
+ *         E       shows the foreground layer
+ *         R       shows the pixmap layer
+ *         A       shows sprites
+ *
+ *         There are 4 Fixed 256 x 256 Layers.
+ *
+ *         Background tiles are 8x8x4 with a register selecting which
+ *         color code to use.
+ *
+ *         midground and foreground tiles are 8x8x8 with no color code.
+ *         Then there's a 16 color pixel layer.
+ *
+ *         Bog standard 16x16x8 sprites, apparently with no color code nor flipping.
+ */
 
 #include "driver.h"
 #include "paradise.h"
@@ -51,7 +48,9 @@ WRITE8_HANDLER( tgtball_flipscreen_w )
 }
 
 
-/* 800 bytes for red, followed by 800 bytes for green & 800 bytes for blue */
+/**
+ * 800 bytes for red, followed by 800 bytes for green & 800 bytes for blue
+ */
 WRITE8_HANDLER( paradise_palette_w )
 {
 	paletteram[offset] = data;
@@ -65,20 +64,20 @@ WRITE8_HANDLER( paradise_palette_w )
 			paletteram[offset], paletteram[offset + 0x800], paletteram[offset + 0x1000]);
 }
 
-/***************************************************************************
-
-                                    Tilemaps
-
-    Offset:
-
-    $000.b      Code (Low  Bits)
-    $400.b      Code (High Bits)
-
-***************************************************************************/
+/*
+ *                                 Tilemaps
+ *
+ * Offset:
+ *
+ * $000.b      Code (Low  Bits)
+ * $400.b      Code (High Bits)
+ */
 
 static tilemap *tilemap_0,*tilemap_1,*tilemap_2;
 
-/* Background */
+/**
+ * Background
+ */
 WRITE8_HANDLER( paradise_vram_0_w )
 {
 	if (paradise_vram_0[offset] != data)
@@ -88,7 +87,9 @@ WRITE8_HANDLER( paradise_vram_0_w )
 	}
 }
 
-/* 16 color tiles with paradise_palbank as color code */
+/**
+ * 16 color tiles with paradise_palbank as color code
+ */
 WRITE8_HANDLER( paradise_palbank_w )
 {
 	int i;
@@ -114,7 +115,9 @@ static void get_tile_info_0( int tile_index )
 }
 
 
-/* Midground */
+/**
+ * Midground
+ */
 WRITE8_HANDLER( paradise_vram_1_w )
 {
 	if (paradise_vram_1[offset] != data)
@@ -131,7 +134,9 @@ static void get_tile_info_1( int tile_index )
 }
 
 
-/* Foreground */
+/**
+ * Foreground
+ */
 WRITE8_HANDLER( paradise_vram_2_w )
 {
 	if (paradise_vram_2[offset] != data)
@@ -147,8 +152,9 @@ static void get_tile_info_2( int tile_index )
 	SET_TILE_INFO(3, code, 0, 0);
 }
 
-/* 256 x 256 bitmap. 4 bits per pixel so every byte encodes 2 pixels */
-
+/**
+ * 256 x 256 bitmap. 4 bits per pixel so every byte encodes 2 pixels
+ */
 WRITE8_HANDLER( paradise_pixmap_w )
 {
 	int x,y;
@@ -162,12 +168,6 @@ WRITE8_HANDLER( paradise_pixmap_w )
 	plot_pixel(tmpbitmap, x+1,y, 0x80f - (data & 0x0f));
 }
 
-
-/***************************************************************************
-
-                            Vide Hardware Init
-
-***************************************************************************/
 
 VIDEO_START( paradise )
 {
@@ -183,8 +183,10 @@ VIDEO_START( paradise )
 	/* pixmap */
 	tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height);
 
-	/* paletteram and videoram (pixmap) are accessed through CPU ports, that don't
-       get memory automatically allocated for them */
+	/*
+	 * paletteram and videoram (pixmap) are accessed through CPU ports, that don't
+	 * get memory automatically allocated for them
+	 */
 	paletteram	=	auto_malloc(0x1800);
 	videoram	=	auto_malloc(0x8000);
 
@@ -198,13 +200,9 @@ VIDEO_START( paradise )
 }
 
 
-/***************************************************************************
-
-                            Sprites Drawing
-
-***************************************************************************/
-
-/* Sprites / Layers priority */
+/**
+ * Sprites / Layers priority
+ */
 WRITE8_HANDLER( paradise_priority_w )
 {
 	paradise_priority = data;
@@ -220,7 +218,7 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		int y		=	spriteram[i+2] - 2;
 		int attr	=	spriteram[i+3];
 
-		int flipx	=	0;	// ?
+		int flipx	=	0;	/* ? */
 		int flipy	=	0;
 
 		if (flip_screen)	{	x = 0xf0 - x;	flipx = !flipx;
@@ -250,12 +248,6 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 	}
 }
 
-
-/***************************************************************************
-
-                                Screen Drawing
-
-***************************************************************************/
 
 VIDEO_UPDATE( paradise )
 {
@@ -300,7 +292,9 @@ if (code_pressed(KEYCODE_Z))
 	}
 }
 
-/* no pix layer, no tilemap_0, different priority bits */
+/**
+ * No pix layer, no tilemap_0, different priority bits
+ */
 VIDEO_UPDATE( torus )
 {
 	fillbitmap(bitmap,get_black_pen(),cliprect);
@@ -329,7 +323,9 @@ VIDEO_UPDATE( torus )
 	}
 }
 
-/* I don't know how the priority bits work on this one */
+/**
+ * I don't know how the priority bits work on this one
+ */
 VIDEO_UPDATE( madball )
 {
 	fillbitmap(bitmap,get_black_pen(),cliprect);

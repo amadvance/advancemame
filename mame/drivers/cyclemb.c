@@ -1,58 +1,51 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese
 /*
-
-Cycle Maabou (c) 1984 Taito Corporation / Seta
-Sky Destroyer (c) 1985 Taito Corporation
-
-TODO:
-- low-level emulation of inputs/soundlatch (controlled by several i8741, like Gladiator / Ougon no Shiro);
-- color prom resistor network is guessed, cyclemb yellows are more reddish on pcb video and photos;
-
-Cycle Mahbou
-(c)1984 Taito/Seta
-
-----------------------------------------
-Top
-P1-002A
-----------------------------------------
-P0_20.3D     [53e3a36e]
-P0_21.3E     [a7dab6d8]
-
-
-----------------------------------------
-Bottom
-P0-001A
-CPU  :Z80A x2
-OSC  :18.000MHz
-Other:AP-001,AP-004,AP-005,AP-006,P7,P8,P9
-----------------------------------------
-P0_1.1A      [a1588264]
-P0_2.1B      [04141837]
-P0_3.1C      [a9dd4b22]
-P0_4.1E      [456a30df]
-P0_5.1F      [a3b9c297]
-P0_6.1H      [ec76a0a6]
-P0_7.1K      [6507d23f]
-P0_10.1N     [a98415db]
-P0_11.1R     [626556fe]
-P0_12.1S     [1e08902c]
-P0_13.1T     [086639c1]
-P0_14.1U     [3f5fe2b6]
-
-P0_15.10C    [9cc52c32]
-P0_16.10D    [8d03227e]
-
-AP-002.7B    [Not Dump] 8741
-AP-003.7C    [Not Dump] /
-
-P1.2E        [6297104c] 82S123
-P2.4E        [70a09cc5] /
-
-P0_3.11T     [be89c1f7] 82S129
-P0_4.11U     [4886d832] /
-
-*/
+ * Cycle Maabou (c) 1984 Taito Corporation / Seta
+ * Sky Destroyer (c) 1985 Taito Corporation
+ *
+ * TODO:
+ * - low-level emulation of inputs/soundlatch (controlled by several i8741, like Gladiator / Ougon no Shiro);
+ * - color prom resistor network is guessed, cyclemb yellows are more reddish on pcb video and photos;
+ *
+ * Cycle Mahbou
+ * (c)1984 Taito/Seta
+ *
+ * Top
+ * P1-002A
+ * P0_20.3D     [53e3a36e]
+ * P0_21.3E     [a7dab6d8]
+ *
+ * Bottom
+ * P0-001A
+ * CPU  :Z80A x2
+ * OSC  :18.000MHz
+ * Other:AP-001,AP-004,AP-005,AP-006,P7,P8,P9
+ * P0_1.1A      [a1588264]
+ * P0_2.1B      [04141837]
+ * P0_3.1C      [a9dd4b22]
+ * P0_4.1E      [456a30df]
+ * P0_5.1F      [a3b9c297]
+ * P0_6.1H      [ec76a0a6]
+ * P0_7.1K      [6507d23f]
+ * P0_10.1N     [a98415db]
+ * P0_11.1R     [626556fe]
+ * P0_12.1S     [1e08902c]
+ * P0_13.1T     [086639c1]
+ * P0_14.1U     [3f5fe2b6]
+ *
+ * P0_15.10C    [9cc52c32]
+ * P0_16.10D    [8d03227e]
+ *
+ * AP-002.7B    [Not Dump] 8741
+ * AP-003.7C    [Not Dump] /
+ *
+ * P1.2E        [6297104c] 82S123
+ * P2.4E        [70a09cc5] /
+ *
+ * P0_3.11T     [be89c1f7] 82S129
+ * P0_4.11U     [4886d832] /
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"

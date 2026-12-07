@@ -26,7 +26,7 @@ void pc1500a_vh_screenrefresh (mame_bitmap *bitmap, int full_refresh);
 void trs80pc2_vh_screenrefresh (mame_bitmap *bitmap, int full_refresh);
 
 
-// on key directly connected to bf1 and +5v
+/* on key directly connected to bf1 and +5v */
 #define KEY_DEF (readinputport(0)&1)
 #define KEY_CALLSIGN (readinputport(0)&2)
 #define KEY_QUOTE (readinputport(0)&4)

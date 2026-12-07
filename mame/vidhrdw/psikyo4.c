@@ -1,32 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Paul Priest
 /*
-
-Psikyo PS6807 (PS4):
-See mame/drivers/psikyo4.c for more info
-
-Each sprite has a flag denoting the screen to which it should be drawn.
-
-*/
+ * Psikyo PS6807 (PS4):
+ * See mame/drivers/psikyo4.c for more info
+ *
+ * Each sprite has a flag denoting the screen to which it should be drawn.
+ */
 
 /*
-Vid Regs:
-
-0x3003fe4 -- ??xx???? vblank? 86??0000 always?
-0x3003fe8 -- c0c0???? flipscreen for screen 1 and 2 resp.
-             ????8080 Screen size select
-0x3003fec -- a0000xxx always? is in two working games. 0x00000fff is bank select for gfx test
-0x3003ff0 -- 000000ff brightness for screen 1, ffffff00 are probably seperate rgb brightness (not used)
-0x3003ff4 -- ffffff00 screen 1 clear colour
-0x3003ff8 -- 000000ff brightness for screen 2, ffffff00 are probably seperate rgb brightness (not used)
-0x3003ffc -- ffffff00 screen 2 clear colour
-
-HotDebut: 86010000 00009998 80000000 Small Screen
-LodeRnDF: 86010000 00009998 a0000000 Small Screen
-
-HotGmck:  86010000 1f201918 a0000000 Large Screen
-HgKairak: 86010000 1f201918 a0000000 Large Screen
-*/
+ * Vid Regs:
+ *
+ * 0x3003fe4 -- ??xx???? vblank? 86??0000 always?
+ * 0x3003fe8 -- c0c0???? flipscreen for screen 1 and 2 resp.
+ *              ????8080 Screen size select
+ * 0x3003fec -- a0000xxx always? is in two working games. 0x00000fff is bank select for gfx test
+ * 0x3003ff0 -- 000000ff brightness for screen 1, ffffff00 are probably seperate rgb brightness (not used)
+ * 0x3003ff4 -- ffffff00 screen 1 clear colour
+ * 0x3003ff8 -- 000000ff brightness for screen 2, ffffff00 are probably seperate rgb brightness (not used)
+ * 0x3003ffc -- ffffff00 screen 2 clear colour
+ *
+ * HotDebut: 86010000 00009998 80000000 Small Screen
+ * LodeRnDF: 86010000 00009998 a0000000 Small Screen
+ *
+ * HotGmck:  86010000 1f201918 a0000000 Large Screen
+ * HgKairak: 86010000 1f201918 a0000000 Large Screen
+ */
 
 #include "driver.h"
 
@@ -37,27 +35,28 @@ static UINT32 screen; /* for PS4 games when DUAL_SCREEN=0 */
 /* defined in drivers/psikyo4.c */
 extern UINT32 *psikyo4_vidregs;
 
-/* --- SPRITES --- */
 static void psikyo4_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect, UINT32 scr )
 {
-	/*- Sprite Format 0x0000 - 0x2bff -**
-
-    0 hhhh --yy yyyy yyyy | wwww --xx xxxx xxxx  1  Ffpp pppp ---- -nnn | nnnn nnnn nnnn nnnn
-
-    y = ypos
-    x = xpos
-
-    h = height
-    w = width
-
-    f = flip (x)
-    F = flip (y) Unused?
-
-    n = tile number
-
-    p = palette
-
-    **- End Sprite Format -*/
+	/*
+	 * - Sprite Format 0x0000 - 0x2bff -**
+	 *
+	 * 0 hhhh --yy yyyy yyyy | wwww --xx xxxx xxxx  1  Ffpp pppp ---- -nnn | nnnn nnnn nnnn nnnn
+	 *
+	 * y = ypos
+	 * x = xpos
+	 *
+	 * h = height
+	 * w = width
+	 *
+	 * f = flip (x)
+	 * F = flip (y) Unused?
+	 *
+	 * n = tile number
+	 *
+	 * p = palette
+	 *
+	 * **- End Sprite Format -
+	 */
 
 	const gfx_element *gfx = Machine->gfx[0];
 	UINT32 *source = spriteram32;

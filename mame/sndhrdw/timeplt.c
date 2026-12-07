@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-    This code is used by the following module:
-
-    timeplt.c
-    pooyan.c
-    locomotn.c
-    tutankhm.c
-    rocnrope.c
-
-***************************************************************************/
+/*
+ * This code is used by the following module:
+ *
+ * timeplt.c
+ * pooyan.c
+ * locomotn.c
+ * tutankhm.c
+ * rocnrope.c
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -77,22 +75,22 @@ struct AY8910interface timeplt_ay8910_interface =
 };
 
 
-/* The timer clock which feeds the upper 4 bits of                      */
-/* AY-3-8910 port A is based on the same clock                          */
-/* feeding the sound CPU Z80.  It is a divide by                        */
-/* 5120, formed by a standard divide by 512,                            */
-/* followed by a divide by 10 using a 4 bit                             */
-/* bi-quinary count sequence. (See LS90 data sheet                      */
-/* for an example).                                                     */
+/* The timer clock which feeds the upper 4 bits of */
+/* AY-3-8910 port A is based on the same clock */
+/* feeding the sound CPU Z80.  It is a divide by */
+/* 5120, formed by a standard divide by 512, */
+/* followed by a divide by 10 using a 4 bit */
+/* bi-quinary count sequence. (See LS90 data sheet */
+/* for an example). */
 /*                                                                      */
-/* Bit 4 comes from the output of the divide by 1024                    */
-/*       0, 1, 0, 1, 0, 1, 0, 1, 0, 1                                   */
-/* Bit 5 comes from the QC output of the LS90 producing a sequence of   */
-/*       0, 0, 1, 1, 0, 0, 1, 1, 1, 0                                   */
-/* Bit 6 comes from the QD output of the LS90 producing a sequence of   */
-/*       0, 0, 0, 0, 1, 0, 0, 0, 0, 1                                   */
-/* Bit 7 comes from the QA output of the LS90 producing a sequence of   */
-/*       0, 0, 0, 0, 0, 1, 1, 1, 1, 1                                   */
+/* Bit 4 comes from the output of the divide by 1024 */
+/* 0, 1, 0, 1, 0, 1, 0, 1, 0, 1 */
+/* Bit 5 comes from the QC output of the LS90 producing a sequence of */
+/* 0, 0, 1, 1, 0, 0, 1, 1, 1, 0 */
+/* Bit 6 comes from the QD output of the LS90 producing a sequence of */
+/* 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 */
+/* Bit 7 comes from the QA output of the LS90 producing a sequence of */
+/* 0, 0, 0, 0, 0, 1, 1, 1, 1, 1 */
 
 static int timeplt_timer[10] =
 {

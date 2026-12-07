@@ -1,46 +1,43 @@
 // license:BSD-3-Clause
 // copyright-holders:Charles MacDonald, Wilbert Pol, Angelo Salese
-/****************************************************************************
+/*
+ * PC-Engine / Turbo Grafx 16 driver
+ * by Charles Mac Donald
+ * E-Mail: cgfm2@hooked.net
+ *
+ * Thanks to David Shadoff and Brian McPhail for help with the driver.
+ */
 
- PC-Engine / Turbo Grafx 16 driver
- by Charles Mac Donald
- E-Mail: cgfm2@hooked.net
+/*
+ *           To-Do List:
+ * - convert h6280-based drivers to internal memory map for the I/O region
+ * - test sprite collision and overflow interrupts
+ * - sprite precaching
+ * - fix RCR interrupt
+ * - rewrite the base renderer loop
+ * - Add CD support
+ * - SuperGrafix Driver
+ * - Banking for SF2 (and others?)
+ * - Add 6 button joystick support
+ * - Add 263 line mode
+ * - Sprite DMA should use vdc VRAM functions
+ */
 
- Thanks to David Shadoff and Brian McPhail for help with the driver.
-
-****************************************************************************/
-
-/**********************************************************************
-          To-Do List:
-- convert h6280-based drivers to internal memory map for the I/O region
-- test sprite collision and overflow interrupts
-- sprite precaching
-- fix RCR interrupt
-- rewrite the base renderer loop
-- Add CD support
-- SuperGrafix Driver
-- Banking for SF2 (and others?)
-- Add 6 button joystick support
-- Add 263 line mode
-- Sprite DMA should use vdc VRAM functions
-**********************************************************************/
-
-/**********************************************************************
-                          Known Bugs
-***********************************************************************
-- Afterburner 2 crashes: RTI to BRK, BRK vector -> BRK
-- TV Sports games freeze.
-- Adventure Island black screens: v-blank as pulse, not assert?
-- Street Fighter 2: missing letter on title screen
-- Deep Blue: missing graphics
-- Aero Blasters: no title screen
-- Darius Plus: locks up because of PC wrapping?
-- Cyber Knight: bad graphics
-- Rastan Saga 2: bad graphics
-- Ankuku Densetsu: graphics flake out during intro
-- Racing Damashii: windows lose borders, track misaligned
-- Violent Soldier: corruption on title screen
-**********************************************************************/
+/*
+ *                           Known Bugs
+ * - Afterburner 2 crashes: RTI to BRK, BRK vector -> BRK
+ * - TV Sports games freeze.
+ * - Adventure Island black screens: v-blank as pulse, not assert?
+ * - Street Fighter 2: missing letter on title screen
+ * - Deep Blue: missing graphics
+ * - Aero Blasters: no title screen
+ * - Darius Plus: locks up because of PC wrapping?
+ * - Cyber Knight: bad graphics
+ * - Rastan Saga 2: bad graphics
+ * - Ankuku Densetsu: graphics flake out during intro
+ * - Racing Damashii: windows lose borders, track misaligned
+ * - Violent Soldier: corruption on title screen
+ */
 
 #include <assert.h>
 
@@ -63,7 +60,7 @@ static INTERRUPT_GEN( pce_interrupt )
 
 	if(vdc.curline==0)
 	{
-		//state is now in the VDS region, nothing even tries to draw here.
+		/* state is now in the VDS region, nothing even tries to draw here. */
 		vdc.top_blanking=(vdc.vdc_data[VPR].b.l&0x1F)+1;
 		vdc.top_overscan=(vdc.vdc_data[VPR].b.h)+2;
 		vdc.current_bitmap_line=0;
@@ -159,7 +156,7 @@ static INTERRUPT_GEN( pce_interrupt )
     }
 	else
     {
-		//rendering can take place here, but it's never on screen!
+		/* rendering can take place here, but it's never on screen! */
         	switch(vdc.current_segment)
 			{
 			default:
@@ -291,15 +288,15 @@ static void pce_cartslot_getinfo(const device_class *devclass, UINT32 state, uni
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_pce_cart; break;
 		case DEVINFO_PTR_PARTIAL_HASH:					info->partialhash = pce_partialhash; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "pce"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -310,16 +307,10 @@ SYSTEM_CONFIG_START(pce)
 	CONFIG_DEVICE(pce_cartslot_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 #define rom_pce NULL
 #define rom_tg16 NULL
 
-/*	  YEAR  NAME    PARENT	COMPAT	MACHINE	INPUT	 INIT	CONFIG  COMPANY	 FULLNAME */
+/* YEAR  NAME    PARENT	COMPAT	MACHINE	INPUT	 INIT	CONFIG  COMPANY	 FULLNAME */
 CONS( 1987, pce,    0,      0,      pce,    pce,     pce,   pce,	"Nippon Electronic Company", "PC Engine", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 CONS( 1989, tg16,   pce,    0,      pce,    pce,     tg16,  pce,	"Nippon Electronic Company", "TurboGrafx 16", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 

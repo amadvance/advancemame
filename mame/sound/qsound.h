@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman, Miguel Angel Horna
-/*********************************************************
-
-    Capcom Q-Sound system
-
-*********************************************************/
+/*
+ * Capcom Q-Sound system
+ */
 
 #ifndef __QSOUND_H__
 #define __QSOUND_H__

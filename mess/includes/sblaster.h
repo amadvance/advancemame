@@ -1,18 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Miodrag Milanovic
 /*
-  8bit analog output
-  8bit analog input
-  optional dma, irq
-
-  midi serial port
-
-  pro:
-  mixer
-
-  16:
-  additional 16 bit adc ,dac
-*/
+ * 8bit analog output
+ * 8bit analog input
+ * optional dma, irq
+ *
+ * midi serial port
+ *
+ * pro:
+ * mixer
+ *
+ * 16:
+ * additional 16 bit adc ,dac
+ */
 
 #include "driver.h"
 
@@ -28,5 +28,7 @@ typedef struct {
 void soundblaster_config(const SOUNDBLASTER_CONFIG *config);
 void soundblaster_reset(void);
 
-//        { SOUND_CUSTOM, &soundblaster_interface },
-//extern struct CustomSound_interface soundblaster_interface;
+/*
+ *         { SOUND_CUSTOM, &soundblaster_interface },
+ * extern struct CustomSound_interface soundblaster_interface;
+ */

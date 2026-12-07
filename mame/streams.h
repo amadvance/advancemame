@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    streams.h
-
-    Handle general purpose audio streams
-
-***************************************************************************/
+/*
+ * Handle general purpose audio streams
+ */
 
 #ifndef STREAMS_H
 #define STREAMS_H

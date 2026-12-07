@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/* This program is based on DIS68k by Aaron Giles */
+/*
+ * This program is based on DIS68k by Aaron Giles
+ */
 
 #include "mamecore.h"
 

@@ -1,776 +1,708 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves
-/***************************************************************************
-
-Taito Z System [twin 68K with optional Z80]
--------------------------------------------
-
-David Graves
-
-(this is based on the F2 driver by Bryan McPhail, Brad Oliver, Andrew Prime,
-Nicola Salmoria. Thanks to Richard Bush and the Raine team, whose open
-source was very helpful in many areas particularly the sprites.)
-
-- Changes Log -
-
-05-01-04 Added Racing Beat
-01-26-02 Added Enforce
-10-17-01 TC0150ROD support improved (e.g. Aquajack)
-09-01-01 Preliminary TC0150ROD support
-08-28-01 Fixed uncentered steer inputs, Nightstr controls
-05-27-01 Inputs through taitoic ioc routines, contcirc subwoofer filter
-04-12-01 Centered steering AD inputs, added digital steer
-02-18-01 Added Spacegun gunsights (Insideoutboy)
-
-
-                *****
-
-The Taito Z system has a number of similarities with the Taito F2 system,
-and uses some of the same custom Taito components.
-
-TaitoZ supports 5 separate layers of graphics - one 64x64 tiled scrolling
-background plane of 8x8 tiles, a similar foreground plane, another optional
-plane used for drawing a road (e.g. Chasehq), a sprite plane [with varying
-properties], and a text plane with character definitions held in ram.
-
-(Double Axle has four rather than two background planes, and they contain
-32x32 16x16 tiles. This is because it uses a TC0480SCP rather than the
-older TC0100SCN tilemap generator used in previous Taito Z games. The
-hardware for Taito's Super Chase was a further development of this, with a
-68020 for main CPU and Ensoniq sound - standard features of Taito's F3
-system. Taito's F3 system superceded both Taito B and F2 systems, but the
-Taito Z system was enhanced with F3 features and continued in games like
-Super Chase and Under Fire up to the mid 1990s.)
-
-Each Taito Z game used one of the following sprite systems - allowing the
-use of big sprites with minimal CPU overhead [*]:
-
-(i)  16x8 tiles aggregated through a spritemap rom into 128x128 sprites
-(ii) 16x16 tiles aggregated through a spritemap rom into three sprite sizes:
-      128 x 128
-       64 x 128
-       32 x 128
-(iii) 16x8 tiles aggregated through a spritemap rom into 64x64 sprites
-
-[* in Taito B/F2/F3 the CPU has to keep track of all the 16x16 tiles within
-a big sprite]
-
-The Z system has twin 68K CPUs which communicate via shared ram.
-Typically they share $4000 bytes, but Spacegun / Dbleaxle share $10000.
-
-The first 68000 handles screen, palette and sprites, and sometimes other
-jobs [e.g. inputs; in one game it also handles the road].
-
-The second 68000 may handle functions such as:
-    (i)  inputs/dips, sound (through a YM2610) and/or
-    (ii) the "road" that's in every TaitoZ game except Spacegun.
-
-Most Z system games have a Z80 as well, which takes over sound duties.
-Commands are written to it by the one of the 68000s.
-
-The memory map for the Taito Z games is similar in outline but usually
-shuffled around: some games have different i/o because of analogue
-sticks, light guns, cockpit hardware etc.
-
-
-Contcirc board (B.Troha)
---------------
-
-Taito Sound PCB J1100137A K1100314A:
-
-  Zilog Z0840004PSC     XTAL OSC          Yamaha
-  Z80 CPU               16.000 MHz        YM2610
-
-  TC0060DCA              B33-30
-  TC0060DCA
-                                            TC0140SYT
-
-                                          B33-08
-                                          B33-09
-                                          B33-10
-
-Notes: B33-30 is a OKI M27512-15
-
-
-Taito Video Baord PCB J1100139A K1100316A:
-
- B33-03     TC0050VDZ     TC0050VDZ                       TC0050VDZ
- B33-04
- B33-05
- B33-06                      TC0020VAR
-
-     B14-31
-
- B33-07
-
-                      B14-30
-
-Notes: B14-31 is 27HC64 (Sharp LH5763J-70)
-       B14-30 is OKI M27512-15
-DG:    TC0020VAR + 3xTC0050VDZ may be precursor to 370MSO/300FLA combo
-
-
-Taito CPU Board J110138A K1100315A:
-
-                                            XTAL OSC  XTAL OSC
-                                            24.000MHz 26.686MHz
-
-                                                 B33-02
-B33-01
-                  TC0150ROD                 TC0100SCN        NEC D43256C-10L
-                                                             NEC D43256C-10L
-
-                                                      TC0110PCR
-
-                                          TC0070RGB
- MC6800P12 IC-25 MC68000P12 IC-35
-           IC-26            IC 36           TC0040IOC
-                                              DSWA  DSWB
-
-Notes: IC-41 Is 271001 Listed as JH1 (unsocketed / unused)
-       IC-42 Is 271001 Listed as JL1 (unsocketed / unused)
-
-
-
-Aquajack top board (Guru)
-------------------
-
-68000-12 x 2
-OSC: 26.686, 24.000, 16.000
-I dont see any recognisable sound chips, but I do see a YM3016F
-
-TCO110PCR
-TCO220IOC
-TCO100SCN
-TCO140SYT
-TCO3200BR
-TCO150ROD
-TCO020VAR
-TCO050VDZ
-TCO050VDZ
-TCO050VDZ
-
-ChaseHQ (Guru)
--------
-
-Video board
------------
-                 Pal  b52-28d  b52-28b
-                 Pal      17d      17b
-                 Pal      28c      28a
-                 Pal      77c      17a
-
-b52-30
-    34
-    31
-    35
-    32                     b52-27  pal20       TC020VAR  b52-03  b52-127
-    36                         51                        b52-126  b52-124 Pal
-                               50
-                               49                  Pal   b52-125
-    33   Pal  b52-19                                      Pal   b52-25
-    37    38                 b52-18b                      Pal   122
-         Pal      Pal        b52-18a                      Pal   123
-         b52-20   b52-21     b52-18
-
-
-CPU board
----------
-                                                    b52-119 Pal
-                                                    b52-118 Pal
-                                68000-12
-                            b52-131    129
-b52-113                     b52-130    136
-b52-114
-b52-115                 TC0140SYT
-b52-116
-
-             YM2610                          b52-29
-                                                      26.686MHz
-                                                      24 MHz
-           16MHz                             TC0100SCN
-
-       Pal b52-121
-       Pal b52-120                      TC0170ABT   TC0110PCR    b52-01
-          68000-12
-                                        b52-06
-         TC0040IOC  b52-133 b52-132  TC0150ROD    b52-28
-
-
-
-ChaseHQ2(SCI) custom chips (Guru) (DG: same as Bshark except 0140SYT?)
---------------------------
-
-CPU PCB:
-TC0170ABT
-TC0150ROD
-TC0140SYT
-TC0220IOC
-
-c09-23.rom is a
-PROM type AM27S21PC, location looks like this...
-
--------------
-|   68000   |
--------------
-
-c09-25    c09-26
-c09-24
-
-|-------|
-|       |
-| ABT   |
-|       |
-|-------|
-
-c09-23     c09-07
-
-|-------|
-|       |
-| ROD   |
-|       |
-|-------|
-
-c09-32   c09-33
--------------
-|   68000   |
--------------
-
-c09-21  c09-22
-
-Lower PCB:
-TCO270MOD
-TC0300FLA
-TC0260DAR
-TC0370MSO
-TC0100SCN
-TC0380BSH
-
-c09-16.rom is located next to
-c09-05, which is located next to Taito TCO370MSO.
-
-SCI (Guru)
-Taito, 1989
-
-Controls for this game are one wheel, one switch for shift lever (used for high gear)
-and one switch each for accelerate, brake, gun and nitro.
-
-Note that the gear is low by default and is shifted to high gear by a lever which
-holds the switch closed. The lever is not self-centering or spring-loaded to go back to
-low. The lever must be physically shifted back to low when required.
-
-
-PCB Layout
-----------
-
-CPU PCB  K1100490A  J1100209A
-|----------------------------------------------------|
-| 24MHz  C09-14.42  TCO140SYT   C09-22.3   C09-21.2  |
-|        C09-13.43                    68000          |
-|        C09-12.44              C09-33.6   C09-32.5  |
-|        YM2610     C09-15.29   6264       6264      |
-| YM3016 TL074 TL074  Z80                            |
-|                   C09-34.31   6264       TCO150ROD |
-|D             VOL    6264      6264                 |
-|                                                    |
-|        MB3735                 C09-07.15  C09-23.14 |
-|          D633        16MHz                         |
-|   62064             6264      6264       TCO170ABT |
-|                    C09-28.37  6264                 |
-|G  62003            C09-36.38           C09-24.22   |
-|        TCO220IOC    6264     C09-26.26 C09-25.25   |
-|                    C09-30.40        68000          |
-|        DSWB DSWA   C09-31.41                       |
-|----------------------------------------------------|
-
-Notes:
-      Clocks:
-             68000 : 16.000MHz (both)
-             Z80   : 4.000MHz
-             YM2610: 8.000MHz
-
-      Vsync: 60Hz
-
-      Misc parts:
-                 MB3735: 15w Power AMP with dual output (used for stereo sounds ; CH1/CH2)
-                 TL074 : JFET Lo Noise Quad OP Amp
-                 6264  : 8k x8 SRAM
-               TD62064 : NPN 50V 1.5A Quad Darlinton Switch (for driving coin meters)
-               TD62003 : PNP 50V 0.5A Quad Darlinton Switch (for driving coin meters)
-                  D633 : Si NPN POWER transistor used in 68k reset circuit (TIP122 compatible)
-      ROMs:
-            C09-12 thru C09-14 - MB834100
-            C09-07             - HN62404
-            C09-32 thru C09-33 - AM27C512
-            C09-30 thru C09-31 - TC571000
-            C09-38 and C09-36  - TC571000
-            C09-23             - AM27S21
-            C09-22 and C09-26  - MMI PAL16L8B
-            C09-21 and
-            C09-24 thru C09-25 - MMI PAL20L8B
-
-PINOUT CONNECTOR D (Note: All pinouts typed from an original Taito document)
-------------------
-
-1  +24V
-2  +24V
-3  GND
-4  GND
-5  D OUT
-
-Question: +24V and D OUT are for?
-
-
-PINOUT CONNECTOR G (the meanings of some of these is a bit vague - PTL OUTx, DRV0, HANDLE CENTER SW etc)
-
-         PARTS     |    SOLDER
-    ---------------|---------------
-             GND  1|A GND
-             GND  2|B GND
-             +5V  3|C +5V
-             +5V  4|D +5V
-             -5V  5|E -5V
-            +12V  6|F +12V
-             KEY  7|H KEY
-       COUNTER A  8|J COUNTER B
-     C LOCKOUT A  9|K C LOCKOUT B
-        SPK CH1+ 10|L SPK CH2+
-        SPK CH1- 11|M SPK CH2-
-         VOLUME2 12|N VOLUME1
-         VOLUME3 13|P MUTE
-             GND 14|R SERVICE SW
-             GND 15|S BRAKE SW0
-          COIN A 16|T COIN B
-       BRAKE SW1 17|U BRAKE SW2
-        NITRO SW 18|V TILT
-HANDLE CENTER SW 19|W START SW
-        SHIFT SW 20|X ACCEL SW0
-       ACCEL SW1 21|Y ACCEL SW2
-        PTL OUT1 22|Z PTL OUT2
-            DRV0 23|a GUN SW
-         PADL X1 24|b PADL X2
-         PADL Y1 25|c PADL Y2
-       HANDLE Z1 26|d HANDLE Z2
-             GND 27|e GND
-             GND 28|f GND
-
-Question: What hardware is used for steering and where is it connected? It doesn't seem to use
-          a regular potentiometer for the steering??
-
-
-PCB Layout
-----------
-
-VIDEO PCB  K1100491A  J1100210A
-|-----------------------------------------------------|
-|          TCO370MSO  C09-17.24  43256                |
-|H                    C09-18.25  43256                |
-|          C09-05.16                                  |
-|          C09-16.17  26.686MHz  TCO100SCN  6264      |
-|   C1815                                             |
-|V  C1815                                   6264      |
-|   C1815  TCO260DAR             C09-06.37            |
-|6264                                                 |
-|                                                     |
-|                                TCO380BSH   C09-19.67|
-|TCO270MOD TCO300FLA                                  |
-|                                                     |
-|43256    43256   43256   43256   C09-04.52  C09-20.71|
-|43256    43256   43256   43256   C09-03.53           |
-|43256    43256   43256   43256   C09-02.54           |
-|43256    43256   43256   43256   C09-01.55           |
-|-----------------------------------------------------|
-
-Notes:
-      ROMs:
-            C09-01 thru C09-05 - 234000
-            C09-06             - HN62404
-            C09-17 thru C09-18 - MMI 63S441
-            C09-19             - MMI PAL16L8B
-            C09-20             - AM27S21
-
-      Misc parts:
-                6264: 8k x8 SRAM
-               43256: 32k x8 SRAM
-               C1815: transistor used for driving RGB
-
-PINOUT CONNECTOR H
-------------------
-
-1  GND
-2  GND
-3  GND
-4  GND
-5  +5V
-6  +5V
-7  +5V
-8  +5V
-9  -5V
-10 POST
-11 +12V
-12 NC
-
-
-PINOUT CONNECTOR V
-------------------
-
-1  GND
-2  RED
-3  GREEN
-4  BLUE
-5  SYNC
-6  NC
-7  NC
-
-
-
-
-
-BShark custom chips
--------------------
-
-TC0220IOC (known io chip)
-TC0260DAR (known palette chip)
-TC0400YSC  substitute for TC0140SYT when 68K writes directly to YM2610 ??
-TC0170ABT  = same in Dblaxle
-TC0100SCN (known tilemap chip)
-TC0370MSO  = same in Dblaxle, Motion Objects ?
-TC0300FLA  = same in Dblaxle
-TC0270MOD  ???
-TC0380BSH  ???
-TC0150ROD (known road generator chip)
-
-
-DblAxle custom chip info
-------------------------
-
-TC0150ROD is next to road lines gfx chip [c78-09] but also
-c78-15, an unused 256 byte rom. Perhaps this contains color
-info for the road lines? Raine makes an artificial "pal map"
-for the road, AFAICS.
-
-TC0170ABT is between 68000 CPUA and the TC0140SYT. Next to
-that is the Z80A, the YM2610, and the three adpcm roms.
-
-On the graphics board we have the TC0480SCP next to its two
-scr gfx roms: c78-10 & 11.
-
-The STY object mapping rom is next to c78-25, an unused
-0x10000 byte rom which compresses by 98%. To right of this
-are TC0370MSO (motion objects?), then TC0300FLA.
-
-Below c78-25 are two unused 1K roms: c84-10 and c84-11.
-Below right is another unused 256 byte rom, c78-21.
-(At the bottom are the 5 obj gfx roms.)
-
-K11000635A
-----------
- 43256   c78-11 SCN1 CHR
- 43256   c78-10 SCN0 CHR   TC0480SCP
-
- c78-04
- STY ROM
-            c78-25   TC0370MSO   TC0300FLA
-            c84-10
-            c84-11                                      c78-21
-
-                       43256 43256 43256 43256
-                 43256 43256 43256 43256 43256
-                 43256 43256 43256 43256 43256
-                                   43256 43256
-
-                             c78-05L
-            c78-06 OBJ1
-                             c78-05H
-
-            c78-08 OBJ3      c78-07 OBJ2
-
-Power Wheels
-------------
-
-Cpu PCB
-
-CPU:    68000-16 x2
-Sound:  Z80-A
-    YM2610
-OSC:    32.000MHz
-Chips:  TC0140SYT
-    TC0150ROD
-    TC0170ABT
-    TC0310FAM
-    TC0510NIO
-
-
-Video PCB
-
-OSC:    26.686MHz
-Chips:  TC0260DAR
-    TC0270MOD
-    TC0300FLA
-    TC0370MSO
-    TC0380BSH
-    TC0480SCP
-
-
-LAN interface board
-
-OSC:    40.000MHz
-    16.000MHz
-Chips:  uPD72105C
-
-
-TODO Lists
-==========
-
-Add cpu idle time skip to improve speed.
-
-Is the no-Z80 sound handling correct: some voices in Bshark
-aren't that clear.
-
-Make taitosnd cpu-independent so we can restore Z80 to CPU3.
-
-Cockpit hardware
-
-DIPs - e.g. coinage
-
-Sprite zooming - dimensions may be got from the unused 64K rom
-on the video board (it's in the right place for it, both with
-Contcirc video chips and the chips used on later boards). These
-64K roms compare as follows - makes sense as these groups
-comprise the three sprite layout types used in TaitoZ games:
-
-   Contcirc / Enforce                =IDENTICAL
-   ChaseHQ / Nightstr                =IDENTICAL
-   Bshark / SCI / Dblaxle / Racingb  =IDENTICAL
-
-   Missing from Aquajack / Spacegun dumps (I would bet they are
-   the same as Bshark). Can anyone dump these two along with any
-   proms on the video board?
-
-
-Continental Circus
-------------------
-
-Road priority incompletely understood - e.g. start barrier should
-be darkening LH edge of road as well as RH edge.
-
-The 8 level accel / brake should be possible to control with
-analogue pedal. Don't think mame can do this.
-
-Junk (?) stuff often written in high byte of sound word.
-
-Speculative YM2610 a/b/c channel filtering as these may be
-outputs to subwoofer (vibration). They sound better, anyway.
-
-
-Chasehq
--------
-
-Motor CPU: appears to be identical to one in Topspeed.
-
-[Used to have junk sprites when you reach criminal car (the 'criminals
-here' sprite): two bits above tile number are used. Are these
-meaningless, or is some effect missing?]
-
-
-Enforce
--------
-
-Test mode - SHIFT: LO/HI is not understood (appears to depend on Demo
-Sound DSW)
-
-Landscape in the background can be made to scroll rapidly with DSW.
-True to original?
-
-Some layer offsets are out a little.
-
-
-Battle Shark
-------------
-
-Is road on the road stages correct? Hard to tell.
-
-Does the original have the "seeking" crosshair effect, making it a
-challenge to control?
-
-
-SCI
----
-
-Road seems ok, but are the green bushes in round 1 a little too far
-to the edge of the interroad verge?
-
-Sprite frames were plotted in opposite order so flickered. Reversing
-this has lost us alternate frames: probably need to buffer sprite
-ram by one frame to solve this?
-
-
-Night Striker
--------------
-
-Road A/B priority problems will manifest in the choice tunnels with,
-one or the other having higher priority in top and bottom halves. Can
-someone provide a sequence of screenshots showing exactly what happens
-at the road split point.
-
-Strange page in test mode which lets you alter all sorts of settings,
-may relate to sit-in cockpit version. Can't find a dip that disables
-this.
-
-Does a variety of writes to TC0220IOC offset 3... significant?
-
-
-Aqua Jack
----------
-
-Sprites left on screen under hiscore table. Deliberate? Or is there
-a sprite disable bit somewhere.
-
-Should road body be largely transparent as I've implemented it?
-
-Sprite/sprite priorities often look bad. Sprites go to max size for
-a frame before they explode - surely a bug.
-
-Hangs briefly fairly often without massive cpu interleaving (500).
-Keys aren't very responsive in test mode.
-
-The problem code is this:
-
-CPUA
-$1fe02 hangs waiting for ($6002,A5) in shared ram to be zero.
-
-CPUB
-$1056 calls $11ea routine which starts by setting ($6002,A5) non-
-zero. At end (after $1218 waiting for a bit from sound comm port)
-it alters ($6002,A5) to zero (but this value lasts briefly!).
-
-Unless context rapidly switches back to cpua this change is missed
-because $11ea gets called again *very* rapidly at times when sounds
-are being written [that's when the problem manifested].
-
-$108a-c2 reads 0x20 bytes from unmapped area, not sure
-what it's doing. Perhaps this machine had some optional
-exotic input device...
-
-
-Spacegun
---------
-
-Problem with the zoomed sprites not matching up very well
-when forming the background. They jerk a bit relative to
-each other... probably a cpu sync thing, perhaps also some
-fine-tuning required on the zoomed sprite dimension calcs.
-
-Light gun interrupt timing arbitrary.
-
-
-Double Axle
------------
-
-Road occasionally has incorrectly unclipped line appearing at top
-(ice stage). Also road 'ghost' often remains on screen - also an
-interrupt issue I presume.
-
-Double Axle has poor sound: one ADPCM rom should be twice as long?
-[In log we saw stuff like this, suggesting extra ADPCM rom needed:
-YM2610: ADPCM-A end out of range: $001157ff
-YM2610: ADPCM-A start out of range: $00111f00]
-
-Various sprites go missing e.g. mountains half way through cross
-country course. Fall off the ledge and crash and you will see
-the explosion sprites make other mountain sprites vanish, as
-though their entries in spriteram are being overwritten. (Perhaps
-an int6 timing/number issue: sprites seem to be ChaseHQ2ish with
-a spriteframe toggle - currently this never changes which may be
-wrong.)
-
-
-Racing Beat
------------
-
-Sprites (and main road) very wrong
-
-M43E0227A
-K11E0674A
-K1100650A J1100264A CPU PCB
-|-------------------------------------------------------------|
-|6264       62256        32MHz          DSWA   DSWB           |
-|           62256                                             |
-|C84-104.2                                                    |
-|C84-110.3  TC0170ABT                          TC0510NIO      |
-|C84-103.4                                                    |
-|C84-111.5                                     MB3771         |
-|                                   C84_101.42                |
-|6264                 TC0140SYT                               |
-|                                    6264                     |
-|                                                             |
-|                                                             |
-|                         C84-85.31         Z80               |
-|68000                                                        |
-|                                                             |
-|                                                             |
-|PAL     PAL                                YM2610            |
-|                         C84-86.33                           |
-|PAL                                                          |
-|                             6264          C84-87.46         |
-|                                                             |
-|                                                             |
-|                   PAL   C84-99.35         YM3016            |
-|6264   6264                                                  |
-|                                                             |
-|                   PAL   C84-100.36        TL074             |
-|           TC0150ROD                                         |
-|C84-84.12                    6264                            |
-|                   PAL                                       |
-|                                                TL074        |
-|    C84-07.22                                        MB3735  |
-|                  68000                                      |
-|-------------------------------------------------------------|
-Notes:
-      68000s running at 16MHz
-      Z80 running at 4MHz
-      YM2610 running at 8MHz
-
-
-K11X0675A
-K1100635A
-J1100256A VIDEO PCB
-|-------------------------------------------------------------|
-|                        26.686MHz       6264                 |
-|62256    C84-89.11                              TC0260DAR    |
-|                                                             |
-|62256    C84-90.12                                           |
-|                        TC0480SCP       6264                 |
-|                                                             |
-|                                        6264                 |
-|C84-88.3                                                     |
-|                                                             |
-|                                                             |
-|         C84-19.15                                           |
-|                        TC0370MSO     TC0300FLA    PAL       |
-|         C84-10.16                                           |
-|         C84-11.17                                           |
-|                                                    C84-09.74|
-|                                                             |
-|                    62256   62256   62256   62256            |
-|                                                             |
-|                                                             |
-|            62256   62256   62256   62256   62256            |
-|                                                             |
-|                                                             |
-|            62256   62256   62256   62256   62256            |
-|                                                             |
-|                                                             |
-|                                    62256   62256            |
-|  C84-91.23    C84-93.31                                     |
-|                                                             |
-|                              TC0380BSH           TC0270MOD  |
-|  C84-92.25    C84-94.33                                     |
-|                                                             |
-|-------------------------------------------------------------|
-
-
-***************************************************************************/
+/*
+ * Taito Z System [twin 68K with optional Z80]
+ *
+ * David Graves
+ *
+ * (this is based on the F2 driver by Bryan McPhail, Brad Oliver, Andrew Prime,
+ * Nicola Salmoria. Thanks to Richard Bush and the Raine team, whose open
+ * source was very helpful in many areas particularly the sprites.)
+ *
+ * - Changes Log -
+ *
+ * 05-01-04 Added Racing Beat
+ * 01-26-02 Added Enforce
+ * 10-17-01 TC0150ROD support improved (e.g. Aquajack)
+ * 09-01-01 Preliminary TC0150ROD support
+ * 08-28-01 Fixed uncentered steer inputs, Nightstr controls
+ * 05-27-01 Inputs through taitoic ioc routines, contcirc subwoofer filter
+ * 04-12-01 Centered steering AD inputs, added digital steer
+ * 02-18-01 Added Spacegun gunsights (Insideoutboy)
+ *
+ * The Taito Z system has a number of similarities with the Taito F2 system,
+ * and uses some of the same custom Taito components.
+ *
+ * TaitoZ supports 5 separate layers of graphics - one 64x64 tiled scrolling
+ * background plane of 8x8 tiles, a similar foreground plane, another optional
+ * plane used for drawing a road (e.g. Chasehq), a sprite plane [with varying
+ * properties], and a text plane with character definitions held in ram.
+ *
+ * (Double Axle has four rather than two background planes, and they contain
+ * 32x32 16x16 tiles. This is because it uses a TC0480SCP rather than the
+ * older TC0100SCN tilemap generator used in previous Taito Z games. The
+ * hardware for Taito's Super Chase was a further development of this, with a
+ * 68020 for main CPU and Ensoniq sound - standard features of Taito's F3
+ * system. Taito's F3 system superceded both Taito B and F2 systems, but the
+ * Taito Z system was enhanced with F3 features and continued in games like
+ * Super Chase and Under Fire up to the mid 1990s.)
+ *
+ * Each Taito Z game used one of the following sprite systems - allowing the
+ * use of big sprites with minimal CPU overhead [*]:
+ *
+ * (i)  16x8 tiles aggregated through a spritemap rom into 128x128 sprites
+ * (ii) 16x16 tiles aggregated through a spritemap rom into three sprite sizes:
+ *       128 x 128
+ *        64 x 128
+ *        32 x 128
+ * (iii) 16x8 tiles aggregated through a spritemap rom into 64x64 sprites
+ *
+ * [* in Taito B/F2/F3 the CPU has to keep track of all the 16x16 tiles within
+ * a big sprite]
+ *
+ * The Z system has twin 68K CPUs which communicate via shared ram.
+ * Typically they share $4000 bytes, but Spacegun / Dbleaxle share $10000.
+ *
+ * The first 68000 handles screen, palette and sprites, and sometimes other
+ * jobs [e.g. inputs; in one game it also handles the road].
+ *
+ * The second 68000 may handle functions such as:
+ *     (i)  inputs/dips, sound (through a YM2610) and/or
+ *     (ii) the "road" that's in every TaitoZ game except Spacegun.
+ *
+ * Most Z system games have a Z80 as well, which takes over sound duties.
+ * Commands are written to it by the one of the 68000s.
+ *
+ * The memory map for the Taito Z games is similar in outline but usually
+ * shuffled around: some games have different i/o because of analogue
+ * sticks, light guns, cockpit hardware etc.
+ *
+ * Contcirc board (B.Troha)
+ *
+ * Taito Sound PCB J1100137A K1100314A:
+ *
+ *   Zilog Z0840004PSC     XTAL OSC          Yamaha
+ *   Z80 CPU               16.000 MHz        YM2610
+ *
+ *   TC0060DCA              B33-30
+ *   TC0060DCA
+ *                                             TC0140SYT
+ *
+ *                                           B33-08
+ *                                           B33-09
+ *                                           B33-10
+ *
+ * Notes: B33-30 is a OKI M27512-15
+ *
+ * Taito Video Baord PCB J1100139A K1100316A:
+ *
+ *  B33-03     TC0050VDZ     TC0050VDZ                       TC0050VDZ
+ *  B33-04
+ *  B33-05
+ *  B33-06                      TC0020VAR
+ *
+ *      B14-31
+ *
+ *  B33-07
+ *
+ *                       B14-30
+ *
+ * Notes: B14-31 is 27HC64 (Sharp LH5763J-70)
+ *        B14-30 is OKI M27512-15
+ * DG:    TC0020VAR + 3xTC0050VDZ may be precursor to 370MSO/300FLA combo
+ *
+ * Taito CPU Board J110138A K1100315A:
+ *
+ *                                             XTAL OSC  XTAL OSC
+ *                                             24.000MHz 26.686MHz
+ *
+ *                                                  B33-02
+ * B33-01
+ *                   TC0150ROD                 TC0100SCN        NEC D43256C-10L
+ *                                                              NEC D43256C-10L
+ *
+ *                                                       TC0110PCR
+ *
+ *                                           TC0070RGB
+ *  MC6800P12 IC-25 MC68000P12 IC-35
+ *            IC-26            IC 36           TC0040IOC
+ *                                               DSWA  DSWB
+ *
+ * Notes: IC-41 Is 271001 Listed as JH1 (unsocketed / unused)
+ *        IC-42 Is 271001 Listed as JL1 (unsocketed / unused)
+ *
+ * Aquajack top board (Guru)
+ *
+ * 68000-12 x 2
+ * OSC: 26.686, 24.000, 16.000
+ * I dont see any recognisable sound chips, but I do see a YM3016F
+ *
+ * TCO110PCR
+ * TCO220IOC
+ * TCO100SCN
+ * TCO140SYT
+ * TCO3200BR
+ * TCO150ROD
+ * TCO020VAR
+ * TCO050VDZ
+ * TCO050VDZ
+ * TCO050VDZ
+ *
+ * ChaseHQ (Guru)
+ *
+ * Video board
+ *                  Pal  b52-28d  b52-28b
+ *                  Pal      17d      17b
+ *                  Pal      28c      28a
+ *                  Pal      77c      17a
+ *
+ * b52-30
+ *     34
+ *     31
+ *     35
+ *     32                     b52-27  pal20       TC020VAR  b52-03  b52-127
+ *     36                         51                        b52-126  b52-124 Pal
+ *                                50
+ *                                49                  Pal   b52-125
+ *     33   Pal  b52-19                                      Pal   b52-25
+ *     37    38                 b52-18b                      Pal   122
+ *          Pal      Pal        b52-18a                      Pal   123
+ *          b52-20   b52-21     b52-18
+ *
+ * CPU board
+ *                                                     b52-119 Pal
+ *                                                     b52-118 Pal
+ *                                 68000-12
+ *                             b52-131    129
+ * b52-113                     b52-130    136
+ * b52-114
+ * b52-115                 TC0140SYT
+ * b52-116
+ *
+ *              YM2610                          b52-29
+ *                                                       26.686MHz
+ *                                                       24 MHz
+ *            16MHz                             TC0100SCN
+ *
+ *        Pal b52-121
+ *        Pal b52-120                      TC0170ABT   TC0110PCR    b52-01
+ *           68000-12
+ *                                         b52-06
+ *          TC0040IOC  b52-133 b52-132  TC0150ROD    b52-28
+ *
+ * ChaseHQ2(SCI) custom chips (Guru) (DG: same as Bshark except 0140SYT?)
+ *
+ * CPU PCB:
+ * TC0170ABT
+ * TC0150ROD
+ * TC0140SYT
+ * TC0220IOC
+ *
+ * c09-23.rom is a
+ * PROM type AM27S21PC, location looks like this...
+ *
+ * |   68000   |
+ *
+ * c09-25    c09-26
+ * c09-24
+ *
+ * |-------|
+ * |       |
+ * | ABT   |
+ * |       |
+ * |-------|
+ *
+ * c09-23     c09-07
+ *
+ * |-------|
+ * |       |
+ * | ROD   |
+ * |       |
+ * |-------|
+ *
+ * c09-32   c09-33
+ * |   68000   |
+ *
+ * c09-21  c09-22
+ *
+ * Lower PCB:
+ * TCO270MOD
+ * TC0300FLA
+ * TC0260DAR
+ * TC0370MSO
+ * TC0100SCN
+ * TC0380BSH
+ *
+ * c09-16.rom is located next to
+ * c09-05, which is located next to Taito TCO370MSO.
+ *
+ * SCI (Guru)
+ * Taito, 1989
+ *
+ * Controls for this game are one wheel, one switch for shift lever (used for high gear)
+ * and one switch each for accelerate, brake, gun and nitro.
+ *
+ * Note that the gear is low by default and is shifted to high gear by a lever which
+ * holds the switch closed. The lever is not self-centering or spring-loaded to go back to
+ * low. The lever must be physically shifted back to low when required.
+ *
+ * PCB Layout
+ *
+ * CPU PCB  K1100490A  J1100209A
+ * |----------------------------------------------------|
+ * | 24MHz  C09-14.42  TCO140SYT   C09-22.3   C09-21.2  |
+ * |        C09-13.43                    68000          |
+ * |        C09-12.44              C09-33.6   C09-32.5  |
+ * |        YM2610     C09-15.29   6264       6264      |
+ * | YM3016 TL074 TL074  Z80                            |
+ * |                   C09-34.31   6264       TCO150ROD |
+ * |D             VOL    6264      6264                 |
+ * |                                                    |
+ * |        MB3735                 C09-07.15  C09-23.14 |
+ * |          D633        16MHz                         |
+ * |   62064             6264      6264       TCO170ABT |
+ * |                    C09-28.37  6264                 |
+ * |G  62003            C09-36.38           C09-24.22   |
+ * |        TCO220IOC    6264     C09-26.26 C09-25.25   |
+ * |                    C09-30.40        68000          |
+ * |        DSWB DSWA   C09-31.41                       |
+ * |----------------------------------------------------|
+ *
+ * Notes:
+ *       Clocks:
+ *              68000 : 16.000MHz (both)
+ *              Z80   : 4.000MHz
+ *              YM2610: 8.000MHz
+ *
+ *       Vsync: 60Hz
+ *
+ *       Misc parts:
+ *                  MB3735: 15w Power AMP with dual output (used for stereo sounds ; CH1/CH2)
+ *                  TL074 : JFET Lo Noise Quad OP Amp
+ *                  6264  : 8k x8 SRAM
+ *                TD62064 : NPN 50V 1.5A Quad Darlinton Switch (for driving coin meters)
+ *                TD62003 : PNP 50V 0.5A Quad Darlinton Switch (for driving coin meters)
+ *                   D633 : Si NPN POWER transistor used in 68k reset circuit (TIP122 compatible)
+ *       ROMs:
+ *             C09-12 thru C09-14 - MB834100
+ *             C09-07             - HN62404
+ *             C09-32 thru C09-33 - AM27C512
+ *             C09-30 thru C09-31 - TC571000
+ *             C09-38 and C09-36  - TC571000
+ *             C09-23             - AM27S21
+ *             C09-22 and C09-26  - MMI PAL16L8B
+ *             C09-21 and
+ *             C09-24 thru C09-25 - MMI PAL20L8B
+ *
+ * PINOUT CONNECTOR D (Note: All pinouts typed from an original Taito document)
+ *
+ * 1  +24V
+ * 2  +24V
+ * 3  GND
+ * 4  GND
+ * 5  D OUT
+ *
+ * Question: +24V and D OUT are for?
+ *
+ * PINOUT CONNECTOR G (the meanings of some of these is a bit vague - PTL OUTx, DRV0, HANDLE CENTER SW etc)
+ *
+ *          PARTS     |    SOLDER
+ *     ---------------|---------------
+ *              GND  1|A GND
+ *              GND  2|B GND
+ *              +5V  3|C +5V
+ *              +5V  4|D +5V
+ *              -5V  5|E -5V
+ *             +12V  6|F +12V
+ *              KEY  7|H KEY
+ *        COUNTER A  8|J COUNTER B
+ *      C LOCKOUT A  9|K C LOCKOUT B
+ *         SPK CH1+ 10|L SPK CH2+
+ *         SPK CH1- 11|M SPK CH2-
+ *          VOLUME2 12|N VOLUME1
+ *          VOLUME3 13|P MUTE
+ *              GND 14|R SERVICE SW
+ *              GND 15|S BRAKE SW0
+ *           COIN A 16|T COIN B
+ *        BRAKE SW1 17|U BRAKE SW2
+ *         NITRO SW 18|V TILT
+ * HANDLE CENTER SW 19|W START SW
+ *         SHIFT SW 20|X ACCEL SW0
+ *        ACCEL SW1 21|Y ACCEL SW2
+ *         PTL OUT1 22|Z PTL OUT2
+ *             DRV0 23|a GUN SW
+ *          PADL X1 24|b PADL X2
+ *          PADL Y1 25|c PADL Y2
+ *        HANDLE Z1 26|d HANDLE Z2
+ *              GND 27|e GND
+ *              GND 28|f GND
+ *
+ * Question: What hardware is used for steering and where is it connected? It doesn't seem to use
+ *           a regular potentiometer for the steering??
+ *
+ * PCB Layout
+ *
+ * VIDEO PCB  K1100491A  J1100210A
+ * |-----------------------------------------------------|
+ * |          TCO370MSO  C09-17.24  43256                |
+ * |H                    C09-18.25  43256                |
+ * |          C09-05.16                                  |
+ * |          C09-16.17  26.686MHz  TCO100SCN  6264      |
+ * |   C1815                                             |
+ * |V  C1815                                   6264      |
+ * |   C1815  TCO260DAR             C09-06.37            |
+ * |6264                                                 |
+ * |                                                     |
+ * |                                TCO380BSH   C09-19.67|
+ * |TCO270MOD TCO300FLA                                  |
+ * |                                                     |
+ * |43256    43256   43256   43256   C09-04.52  C09-20.71|
+ * |43256    43256   43256   43256   C09-03.53           |
+ * |43256    43256   43256   43256   C09-02.54           |
+ * |43256    43256   43256   43256   C09-01.55           |
+ * |-----------------------------------------------------|
+ *
+ * Notes:
+ *       ROMs:
+ *             C09-01 thru C09-05 - 234000
+ *             C09-06             - HN62404
+ *             C09-17 thru C09-18 - MMI 63S441
+ *             C09-19             - MMI PAL16L8B
+ *             C09-20             - AM27S21
+ *
+ *       Misc parts:
+ *                 6264: 8k x8 SRAM
+ *                43256: 32k x8 SRAM
+ *                C1815: transistor used for driving RGB
+ *
+ * PINOUT CONNECTOR H
+ *
+ * 1  GND
+ * 2  GND
+ * 3  GND
+ * 4  GND
+ * 5  +5V
+ * 6  +5V
+ * 7  +5V
+ * 8  +5V
+ * 9  -5V
+ * 10 POST
+ * 11 +12V
+ * 12 NC
+ *
+ * PINOUT CONNECTOR V
+ *
+ * 1  GND
+ * 2  RED
+ * 3  GREEN
+ * 4  BLUE
+ * 5  SYNC
+ * 6  NC
+ * 7  NC
+ *
+ * BShark custom chips
+ *
+ * TC0220IOC (known io chip)
+ * TC0260DAR (known palette chip)
+ * TC0400YSC  substitute for TC0140SYT when 68K writes directly to YM2610 ??
+ * TC0170ABT  = same in Dblaxle
+ * TC0100SCN (known tilemap chip)
+ * TC0370MSO  = same in Dblaxle, Motion Objects ?
+ * TC0300FLA  = same in Dblaxle
+ * TC0270MOD  ???
+ * TC0380BSH  ???
+ * TC0150ROD (known road generator chip)
+ *
+ * DblAxle custom chip info
+ *
+ * TC0150ROD is next to road lines gfx chip [c78-09] but also
+ * c78-15, an unused 256 byte rom. Perhaps this contains color
+ * info for the road lines? Raine makes an artificial "pal map"
+ * for the road, AFAICS.
+ *
+ * TC0170ABT is between 68000 CPUA and the TC0140SYT. Next to
+ * that is the Z80A, the YM2610, and the three adpcm roms.
+ *
+ * On the graphics board we have the TC0480SCP next to its two
+ * scr gfx roms: c78-10 & 11.
+ *
+ * The STY object mapping rom is next to c78-25, an unused
+ * 0x10000 byte rom which compresses by 98%. To right of this
+ * are TC0370MSO (motion objects?), then TC0300FLA.
+ *
+ * Below c78-25 are two unused 1K roms: c84-10 and c84-11.
+ * Below right is another unused 256 byte rom, c78-21.
+ * (At the bottom are the 5 obj gfx roms.)
+ *
+ * K11000635A
+ *  43256   c78-11 SCN1 CHR
+ *  43256   c78-10 SCN0 CHR   TC0480SCP
+ *
+ *  c78-04
+ *  STY ROM
+ *             c78-25   TC0370MSO   TC0300FLA
+ *             c84-10
+ *             c84-11                                      c78-21
+ *
+ *                        43256 43256 43256 43256
+ *                  43256 43256 43256 43256 43256
+ *                  43256 43256 43256 43256 43256
+ *                                    43256 43256
+ *
+ *                              c78-05L
+ *             c78-06 OBJ1
+ *                              c78-05H
+ *
+ *             c78-08 OBJ3      c78-07 OBJ2
+ *
+ * Power Wheels
+ *
+ * Cpu PCB
+ *
+ * CPU:    68000-16 x2
+ * Sound:  Z80-A
+ *     YM2610
+ * OSC:    32.000MHz
+ * Chips:  TC0140SYT
+ *     TC0150ROD
+ *     TC0170ABT
+ *     TC0310FAM
+ *     TC0510NIO
+ *
+ * Video PCB
+ *
+ * OSC:    26.686MHz
+ * Chips:  TC0260DAR
+ *     TC0270MOD
+ *     TC0300FLA
+ *     TC0370MSO
+ *     TC0380BSH
+ *     TC0480SCP
+ *
+ * LAN interface board
+ *
+ * OSC:    40.000MHz
+ *     16.000MHz
+ * Chips:  uPD72105C
+ *
+ * TODO Lists
+ *
+ * Add cpu idle time skip to improve speed.
+ *
+ * Is the no-Z80 sound handling correct: some voices in Bshark
+ * aren't that clear.
+ *
+ * Make taitosnd cpu-independent so we can restore Z80 to CPU3.
+ *
+ * Cockpit hardware
+ *
+ * DIPs - e.g. coinage
+ *
+ * Sprite zooming - dimensions may be got from the unused 64K rom
+ * on the video board (it's in the right place for it, both with
+ * Contcirc video chips and the chips used on later boards). These
+ * 64K roms compare as follows - makes sense as these groups
+ * comprise the three sprite layout types used in TaitoZ games:
+ *
+ *    Contcirc / Enforce                =IDENTICAL
+ *    ChaseHQ / Nightstr                =IDENTICAL
+ *    Bshark / SCI / Dblaxle / Racingb  =IDENTICAL
+ *
+ *    Missing from Aquajack / Spacegun dumps (I would bet they are
+ *    the same as Bshark). Can anyone dump these two along with any
+ *    proms on the video board?
+ *
+ * Continental Circus
+ *
+ * Road priority incompletely understood - e.g. start barrier should
+ * be darkening LH edge of road as well as RH edge.
+ *
+ * The 8 level accel / brake should be possible to control with
+ * analogue pedal. Don't think mame can do this.
+ *
+ * Junk (?) stuff often written in high byte of sound word.
+ *
+ * Speculative YM2610 a/b/c channel filtering as these may be
+ * outputs to subwoofer (vibration). They sound better, anyway.
+ *
+ * Chasehq
+ *
+ * Motor CPU: appears to be identical to one in Topspeed.
+ *
+ * [Used to have junk sprites when you reach criminal car (the 'criminals
+ * here' sprite): two bits above tile number are used. Are these
+ * meaningless, or is some effect missing?]
+ *
+ * Enforce
+ *
+ * Test mode - SHIFT: LO/HI is not understood (appears to depend on Demo
+ * Sound DSW)
+ *
+ * Landscape in the background can be made to scroll rapidly with DSW.
+ * True to original?
+ *
+ * Some layer offsets are out a little.
+ *
+ * Battle Shark
+ *
+ * Is road on the road stages correct? Hard to tell.
+ *
+ * Does the original have the "seeking" crosshair effect, making it a
+ * challenge to control?
+ *
+ * SCI
+ *
+ * Road seems ok, but are the green bushes in round 1 a little too far
+ * to the edge of the interroad verge?
+ *
+ * Sprite frames were plotted in opposite order so flickered. Reversing
+ * this has lost us alternate frames: probably need to buffer sprite
+ * ram by one frame to solve this?
+ *
+ * Night Striker
+ *
+ * Road A/B priority problems will manifest in the choice tunnels with,
+ * one or the other having higher priority in top and bottom halves. Can
+ * someone provide a sequence of screenshots showing exactly what happens
+ * at the road split point.
+ *
+ * Strange page in test mode which lets you alter all sorts of settings,
+ * may relate to sit-in cockpit version. Can't find a dip that disables
+ * this.
+ *
+ * Does a variety of writes to TC0220IOC offset 3... significant?
+ *
+ * Aqua Jack
+ *
+ * Sprites left on screen under hiscore table. Deliberate? Or is there
+ * a sprite disable bit somewhere.
+ *
+ * Should road body be largely transparent as I've implemented it?
+ *
+ * Sprite/sprite priorities often look bad. Sprites go to max size for
+ * a frame before they explode - surely a bug.
+ *
+ * Hangs briefly fairly often without massive cpu interleaving (500).
+ * Keys aren't very responsive in test mode.
+ *
+ * The problem code is this:
+ *
+ * CPUA
+ * $1fe02 hangs waiting for ($6002,A5) in shared ram to be zero.
+ *
+ * CPUB
+ * $1056 calls $11ea routine which starts by setting ($6002,A5) non-
+ * zero. At end (after $1218 waiting for a bit from sound comm port)
+ * it alters ($6002,A5) to zero (but this value lasts briefly!).
+ *
+ * Unless context rapidly switches back to cpua this change is missed
+ * because $11ea gets called again *very* rapidly at times when sounds
+ * are being written [that's when the problem manifested].
+ *
+ * $108a-c2 reads 0x20 bytes from unmapped area, not sure
+ * what it's doing. Perhaps this machine had some optional
+ * exotic input device...
+ *
+ * Spacegun
+ *
+ * Problem with the zoomed sprites not matching up very well
+ * when forming the background. They jerk a bit relative to
+ * each other... probably a cpu sync thing, perhaps also some
+ * fine-tuning required on the zoomed sprite dimension calcs.
+ *
+ * Light gun interrupt timing arbitrary.
+ *
+ * Double Axle
+ *
+ * Road occasionally has incorrectly unclipped line appearing at top
+ * (ice stage). Also road 'ghost' often remains on screen - also an
+ * interrupt issue I presume.
+ *
+ * Double Axle has poor sound: one ADPCM rom should be twice as long?
+ * [In log we saw stuff like this, suggesting extra ADPCM rom needed:
+ * YM2610: ADPCM-A end out of range: $001157ff
+ * YM2610: ADPCM-A start out of range: $00111f00]
+ *
+ * Various sprites go missing e.g. mountains half way through cross
+ * country course. Fall off the ledge and crash and you will see
+ * the explosion sprites make other mountain sprites vanish, as
+ * though their entries in spriteram are being overwritten. (Perhaps
+ * an int6 timing/number issue: sprites seem to be ChaseHQ2ish with
+ * a spriteframe toggle - currently this never changes which may be
+ * wrong.)
+ *
+ * Racing Beat
+ *
+ * Sprites (and main road) very wrong
+ *
+ * M43E0227A
+ * K11E0674A
+ * K1100650A J1100264A CPU PCB
+ * |-------------------------------------------------------------|
+ * |6264       62256        32MHz          DSWA   DSWB           |
+ * |           62256                                             |
+ * |C84-104.2                                                    |
+ * |C84-110.3  TC0170ABT                          TC0510NIO      |
+ * |C84-103.4                                                    |
+ * |C84-111.5                                     MB3771         |
+ * |                                   C84_101.42                |
+ * |6264                 TC0140SYT                               |
+ * |                                    6264                     |
+ * |                                                             |
+ * |                                                             |
+ * |                         C84-85.31         Z80               |
+ * |68000                                                        |
+ * |                                                             |
+ * |                                                             |
+ * |PAL     PAL                                YM2610            |
+ * |                         C84-86.33                           |
+ * |PAL                                                          |
+ * |                             6264          C84-87.46         |
+ * |                                                             |
+ * |                                                             |
+ * |                   PAL   C84-99.35         YM3016            |
+ * |6264   6264                                                  |
+ * |                                                             |
+ * |                   PAL   C84-100.36        TL074             |
+ * |           TC0150ROD                                         |
+ * |C84-84.12                    6264                            |
+ * |                   PAL                                       |
+ * |                                                TL074        |
+ * |    C84-07.22                                        MB3735  |
+ * |                  68000                                      |
+ * |-------------------------------------------------------------|
+ * Notes:
+ *       68000s running at 16MHz
+ *       Z80 running at 4MHz
+ *       YM2610 running at 8MHz
+ *
+ * K11X0675A
+ * K1100635A
+ * J1100256A VIDEO PCB
+ * |-------------------------------------------------------------|
+ * |                        26.686MHz       6264                 |
+ * |62256    C84-89.11                              TC0260DAR    |
+ * |                                                             |
+ * |62256    C84-90.12                                           |
+ * |                        TC0480SCP       6264                 |
+ * |                                                             |
+ * |                                        6264                 |
+ * |C84-88.3                                                     |
+ * |                                                             |
+ * |                                                             |
+ * |         C84-19.15                                           |
+ * |                        TC0370MSO     TC0300FLA    PAL       |
+ * |         C84-10.16                                           |
+ * |         C84-11.17                                           |
+ * |                                                    C84-09.74|
+ * |                                                             |
+ * |                    62256   62256   62256   62256            |
+ * |                                                             |
+ * |                                                             |
+ * |            62256   62256   62256   62256   62256            |
+ * |                                                             |
+ * |                                                             |
+ * |            62256   62256   62256   62256   62256            |
+ * |                                                             |
+ * |                                                             |
+ * |                                    62256   62256            |
+ * |  C84-91.23    C84-93.31                                     |
+ * |                                                             |
+ * |                              TC0380BSH           TC0270MOD  |
+ * |  C84-92.25    C84-94.33                                     |
+ * |                                                             |
+ * |-------------------------------------------------------------|
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -795,7 +727,7 @@ WRITE16_HANDLER( contcirc_out_w );
 READ16_HANDLER ( sci_spriteframe_r );
 WRITE16_HANDLER( sci_spriteframe_w );
 
-//  These TC0150ROD prototypes will go in taitoic.h  //
+/* These TC0150ROD prototypes will go in taitoic.h  // */
 READ16_HANDLER ( TC0150ROD_word_r );	/* Road generator */
 WRITE16_HANDLER( TC0150ROD_word_w );
 
@@ -822,8 +754,10 @@ static WRITE16_HANDLER( sharedram_w )
 static void parse_control(void)
 {
 	/* bit 0 enables cpu B */
-	/* however this fails when recovering from a save state
-       if cpu B is disabled !! */
+	/*
+	 * however this fails when recovering from a save state
+	 * if cpu B is disabled !!
+	 */
 	cpunum_set_input_line(2, INPUT_LINE_RESET, (cpua_ctrl &0x1) ? CLEAR_LINE : ASSERT_LINE);
 
 }
@@ -831,8 +765,10 @@ static void parse_control(void)
 static void parse_control_noz80(void)
 {
 	/* bit 0 enables cpu B */
-	/* however this fails when recovering from a save state
-       if cpu B is disabled !! */
+	/*
+	 * however this fails when recovering from a save state
+	 * if cpu B is disabled !!
+	 */
 	cpunum_set_input_line(1, INPUT_LINE_RESET, (cpua_ctrl &0x1) ? CLEAR_LINE : ASSERT_LINE);
 
 }
@@ -860,20 +796,17 @@ static WRITE16_HANDLER( cpua_noz80_ctrl_w )	/* assumes no Z80 */
 }
 
 
-/***********************************************************
-                        INTERRUPTS
-***********************************************************/
-
-/* 68000 A */
-
+/**
+ * 68000 A
+ */
 static void taitoz_interrupt6(int x)
 {
 	cpunum_set_input_line(0,6,HOLD_LINE);
 }
 
-/* 68000 B */
-
-
+/**
+ * 68000 B
+ */
 static void taitoz_sg_cpub_interrupt5(int x)
 {
 	cpunum_set_input_line(1,5,HOLD_LINE);	/* assumes no Z80 */
@@ -882,13 +815,13 @@ static void taitoz_sg_cpub_interrupt5(int x)
 
 
 
-/***** Routines for particular games *****/
-
 static INTERRUPT_GEN( sci_interrupt )
 {
-	/* Need 2 int4's per int6 else (-$6b63,A5) never set to 1 which
-       causes all sprites to vanish! Spriteram has areas for 2 frames
-       so in theory only needs updating every other frame. */
+	/*
+	 * Need 2 int4's per int6 else (-$6b63,A5) never set to 1 which
+	 * causes all sprites to vanish! Spriteram has areas for 2 frames
+	 * so in theory only needs updating every other frame.
+	 */
 
 	sci_int6 = !sci_int6;
 
@@ -897,14 +830,15 @@ static INTERRUPT_GEN( sci_interrupt )
 	cpunum_set_input_line(0, 4, HOLD_LINE);
 }
 
-/* Double Axle seems to keep only 1 sprite frame in sprite ram,
-   which is probably wrong. Game seems to work with no int 6's
-   at all. Cpu control byte has 0,4,8,c poked into 2nd nibble
-   and it seems possible this should be causing int6's ? */
-
+/**
+ * Double Axle seems to keep only 1 sprite frame in sprite ram,
+ * which is probably wrong. Game seems to work with no int 6's
+ * at all. Cpu control byte has 0,4,8,c poked into 2nd nibble
+ * and it seems possible this should be causing int6's ?
+ */
 static INTERRUPT_GEN( dblaxle_interrupt )
 {
-	// Unsure how many int6's per frame, copy SCI for now
+	/* Unsure how many int6's per frame, copy SCI for now */
 	dblaxle_int6 = !dblaxle_int6;
 
 	if (dblaxle_int6)
@@ -915,15 +849,11 @@ static INTERRUPT_GEN( dblaxle_interrupt )
 
 static INTERRUPT_GEN( dblaxle_cpub_interrupt )
 {
-	// Unsure how many int6's per frame
+	/* Unsure how many int6's per frame */
 	timer_set(TIME_IN_CYCLES(200000-500,0),0, taitoz_interrupt6);
 	cpunum_set_input_line(2, 4, HOLD_LINE);
 }
 
-
-/******************************************************************
-                              EEPROM
-******************************************************************/
 
 static UINT8 default_eeprom[128]=
 {
@@ -975,11 +905,13 @@ static WRITE16_HANDLER( spacegun_output_bypass_w )
 	{
 		case 0x03:
 
-/*          0000xxxx    (unused)
-            000x0000    eeprom reset (active low)
-            00x00000    eeprom clock
-            0x000000    eeprom data
-            x0000000    (unused)                  */
+/*
+ * 0000xxxx    (unused)
+ * 000x0000    eeprom reset (active low)
+ * 00x00000    eeprom clock
+ * 0x000000    eeprom data
+ * x0000000    (unused)
+ */
 
 			COMBINE_DATA(&eep_latch);
 			EEPROM_write_bit(data & 0x40);
@@ -992,10 +924,6 @@ static WRITE16_HANDLER( spacegun_output_bypass_w )
 	}
 }
 
-
-/**********************************************************
-                       GAME INPUTS
-**********************************************************/
 
 static READ16_HANDLER( contcirc_input_bypass_r )
 {
@@ -1145,11 +1073,12 @@ logerror("CPU #0 PC %06x: warning - read unmapped stick offset %06x\n",activecpu
 
 static WRITE16_HANDLER( bshark_stick_w )
 {
-	/* Each write invites a new interrupt as soon as the
-       hardware has got the next a/d conversion ready. We set a token
-       delay of 10000 cycles; our "coords" are always ready
-       but we don't want CPUA to have an int6 before int4 is over (?)
-    */
+	/*
+	 * Each write invites a new interrupt as soon as the
+	 * hardware has got the next a/d conversion ready. We set a token
+	 * delay of 10000 cycles; our "coords" are always ready
+	 * but we don't want CPUA to have an int6 before int4 is over (?)
+	 */
 
 	timer_set(TIME_IN_CYCLES(10000,0),0, taitoz_interrupt6);
 }
@@ -1226,13 +1155,15 @@ static READ16_HANDLER( spacegun_lightgun_r )
 
 static WRITE16_HANDLER( spacegun_lightgun_w )
 {
-	/* Each write invites a new lightgun interrupt as soon as the
-       hardware has got the next coordinate ready. We set a token
-       delay of 10000 cycles; our "lightgun" coords are always ready
-       but we don't want CPUB to have an int5 before int4 is over (?).
-
-       Four lightgun interrupts happen before the collected coords
-       are moved to shared ram where CPUA can use them. */
+	/*
+	 * Each write invites a new lightgun interrupt as soon as the
+	 * hardware has got the next coordinate ready. We set a token
+	 * delay of 10000 cycles; our "lightgun" coords are always ready
+	 * but we don't want CPUB to have an int5 before int4 is over (?).
+	 *
+	 * Four lightgun interrupts happen before the collected coords
+	 * are moved to shared ram where CPUA can use them.
+	 */
 
 	timer_set(TIME_IN_CYCLES(10000,0),0, taitoz_sg_cpub_interrupt5);
 }
@@ -1304,10 +1235,6 @@ static READ16_HANDLER( aquajack_unknown_r )
 }
 
 
-/*****************************************************
-                        SOUND
-*****************************************************/
-
 static INT32 banknum = -1;
 
 static void reset_sound_region(void)	/* assumes Z80 sandwiched between 68Ks */
@@ -1341,10 +1268,9 @@ static READ16_HANDLER( taitoz_sound_r )
 
 
 
-/***********************************************************
-                   SAVE STATES
-***********************************************************/
-
+/**
+ * SAVE STATES
+ */
 static MACHINE_START( taitoz )
 {
 	state_save_register_global(cpua_ctrl);
@@ -1360,10 +1286,6 @@ static MACHINE_START( taitoz )
 	return 0;
 }
 
-
-/***********************************************************
-                   MEMORY STRUCTURES
-***********************************************************/
 
 
 static ADDRESS_MAP_START( contcirc_readmem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -1469,7 +1391,7 @@ static ADDRESS_MAP_START( enforce_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x100000, 0x103fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x104000, 0x107fff) AM_WRITE(sharedram_w) AM_BASE(&taitoz_sharedram) AM_SIZE(&taitoz_sharedram_size)
-	AM_RANGE(0x200000, 0x200001) AM_WRITE(cpua_ctrl_w)	// works without?
+	AM_RANGE(0x200000, 0x200001) AM_WRITE(cpua_ctrl_w)	/* works without? */
 	AM_RANGE(0x300000, 0x3006ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x400000, 0x401fff) AM_WRITE(TC0150ROD_word_w)	/* "root ram" ??? */
 	AM_RANGE(0x500000, 0x500007) AM_WRITE(TC0110PCR_step1_rbswap_word_w)	/* palette */
@@ -1525,7 +1447,7 @@ static ADDRESS_MAP_START( bshark_cpub_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x108000, 0x10bfff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x110000, 0x113fff) AM_READ(sharedram_r)
-//  AM_RANGE(0x40000a, 0x40000b) AM_READ(taitoz_unknown_r)  // ???
+/* AM_RANGE(0x40000a, 0x40000b) AM_READ(taitoz_unknown_r)  // ??? */
 	AM_RANGE(0x600000, 0x600001) AM_READ(YM2610_status_port_0_A_lsb_r)
 	AM_RANGE(0x600002, 0x600003) AM_READ(YM2610_read_port_0_lsb_r)
 	AM_RANGE(0x600004, 0x600005) AM_READ(YM2610_status_port_0_B_lsb_r)
@@ -1538,12 +1460,12 @@ static ADDRESS_MAP_START( bshark_cpub_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x108000, 0x10bfff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x110000, 0x113fff) AM_WRITE(sharedram_w)
-//	AM_RANGE(0x400000, 0x400007) AM_WRITE(MWA16_NOP)   // pan ???
+/* AM_RANGE(0x400000, 0x400007) AM_WRITE(MWA16_NOP)   // pan ??? */
 	AM_RANGE(0x600000, 0x600001) AM_WRITE(YM2610_control_port_0_A_lsb_w)
 	AM_RANGE(0x600002, 0x600003) AM_WRITE(YM2610_data_port_0_A_lsb_w)
 	AM_RANGE(0x600004, 0x600005) AM_WRITE(YM2610_control_port_0_B_lsb_w)
 	AM_RANGE(0x600006, 0x600007) AM_WRITE(YM2610_data_port_0_B_lsb_w)
-	AM_RANGE(0x60000c, 0x60000d) AM_WRITE(MWA16_NOP)	// interrupt controller?
+	AM_RANGE(0x60000c, 0x60000d) AM_WRITE(MWA16_NOP)	/* interrupt controller? */
 	AM_RANGE(0x60000e, 0x60000f) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0x800000, 0x801fff) AM_WRITE(TC0150ROD_word_w)	/* "root ram" */
 ADDRESS_MAP_END
@@ -1584,8 +1506,8 @@ static ADDRESS_MAP_START( sci_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x800000, 0x801fff) AM_READ(paletteram16_word_r)
 	AM_RANGE(0xa00000, 0xa0ffff) AM_READ(TC0100SCN_word_0_r)	/* tilemaps */
 	AM_RANGE(0xa20000, 0xa2000f) AM_READ(TC0100SCN_ctrl_word_0_r)
-	AM_RANGE(0xc00000, 0xc03fff) AM_READ(MRA16_RAM)	/* spriteram */	// Raine draws only 0x1000
-	AM_RANGE(0xc08000, 0xc08001) AM_READ(sci_spriteframe_r)	// debugging
+	AM_RANGE(0xc00000, 0xc03fff) AM_READ(MRA16_RAM)	/* spriteram */	/* Raine draws only 0x1000 */
+	AM_RANGE(0xc08000, 0xc08001) AM_READ(sci_spriteframe_r)	/* debugging */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sci_writemem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -1594,7 +1516,7 @@ static ADDRESS_MAP_START( sci_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x108000, 0x10bfff) AM_WRITE(sharedram_w) AM_BASE(&taitoz_sharedram) AM_SIZE(&taitoz_sharedram_size)
 	AM_RANGE(0x10c000, 0x10ffff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x200000, 0x20000f) AM_WRITE(TC0220IOC_halfword_w)
-//  AM_RANGE(0x400000, 0x400001) AM_WRITE(cpua_ctrl_w)  // ?? doesn't seem to fit what's written
+/* AM_RANGE(0x400000, 0x400001) AM_WRITE(cpua_ctrl_w)  // ?? doesn't seem to fit what's written */
 	AM_RANGE(0x420000, 0x420003) AM_WRITE(taitoz_sound_w)
 	AM_RANGE(0x800000, 0x801fff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0xa00000, 0xa0ffff) AM_WRITE(TC0100SCN_word_0_w)	/* tilemaps */
@@ -1642,9 +1564,6 @@ static ADDRESS_MAP_START( nightstr_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(TC0100SCN_word_0_w)	/* tilemaps */
 	AM_RANGE(0xc20000, 0xc2000f) AM_WRITE(TC0100SCN_ctrl_word_0_w)
 	AM_RANGE(0xd00000, 0xd007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
-//  AM_RANGE(0xe00000, 0xe00001) AM_WRITE(MWA16_NOP)    /* ??? */
-//  AM_RANGE(0xe00008, 0xe00009) AM_WRITE(MWA16_NOP)    /* ??? */
-//  AM_RANGE(0xe00010, 0xe00011) AM_WRITE(MWA16_NOP)    /* ??? */
 	AM_RANGE(0xe40000, 0xe40007) AM_WRITE(bshark_stick_w)
 ADDRESS_MAP_END
 
@@ -1678,7 +1597,7 @@ static ADDRESS_MAP_START( aquajack_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x100000, 0x103fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x104000, 0x107fff) AM_WRITE(sharedram_w) AM_BASE(&taitoz_sharedram) AM_SIZE(&taitoz_sharedram_size)
-	AM_RANGE(0x200000, 0x200001) AM_WRITE(cpua_ctrl_w)	// not needed, but it's probably like the others
+	AM_RANGE(0x200000, 0x200001) AM_WRITE(cpua_ctrl_w)	/* not needed, but it's probably like the others */
 	AM_RANGE(0x300000, 0x300007) AM_WRITE(TC0110PCR_step1_word_w)	/* palette */
 	AM_RANGE(0x800000, 0x801fff) AM_WRITE(TC0150ROD_word_w)
 	AM_RANGE(0xa00000, 0xa0ffff) AM_WRITE(TC0100SCN_word_0_w)	/* tilemaps */
@@ -1692,8 +1611,8 @@ static ADDRESS_MAP_START( aquajack_cpub_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x104000, 0x107fff) AM_READ(sharedram_r)
 	AM_RANGE(0x200000, 0x20000f) AM_READ(TC0220IOC_halfword_r)
 	AM_RANGE(0x300000, 0x300003) AM_READ(taitoz_sound_r)
-	AM_RANGE(0x800800, 0x80083f) AM_READ(aquajack_unknown_r) // Read regularly after write to 800800...
-//  AM_RANGE(0x900000, 0x900007) AM_READ(taitoz_unknown_r)
+	AM_RANGE(0x800800, 0x80083f) AM_READ(aquajack_unknown_r) /* Read regularly after write to 800800... */
+/* AM_RANGE(0x900000, 0x900007) AM_READ(taitoz_unknown_r) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( aquajack_cpub_writemem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -1702,8 +1621,10 @@ static ADDRESS_MAP_START( aquajack_cpub_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x104000, 0x107fff) AM_WRITE(sharedram_w) AM_BASE(&taitoz_sharedram)
 	AM_RANGE(0x200000, 0x20000f) AM_WRITE(TC0220IOC_halfword_w)
 	AM_RANGE(0x300000, 0x300003) AM_WRITE(taitoz_sound_w)
-//  AM_RANGE(0x800800, 0x800801) AM_WRITE(taitoz_unknown_w)
-//  AM_RANGE(0x900000, 0x900007) AM_WRITE(taitoz_unknown_w)
+/*
+ * AM_RANGE(0x800800, 0x800801) AM_WRITE(taitoz_unknown_w)
+ * AM_RANGE(0x900000, 0x900007) AM_WRITE(taitoz_unknown_w)
+ */
 ADDRESS_MAP_END
 
 
@@ -1749,10 +1670,8 @@ static ADDRESS_MAP_START( spacegun_cpub_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc00002, 0xc00003) AM_WRITE(YM2610_data_port_0_A_lsb_w)
 	AM_RANGE(0xc00004, 0xc00005) AM_WRITE(YM2610_control_port_0_B_lsb_w)
 	AM_RANGE(0xc00006, 0xc00007) AM_WRITE(YM2610_data_port_0_B_lsb_w)
-	AM_RANGE(0xc0000c, 0xc0000d) AM_WRITE(MWA16_NOP)	// interrupt controller?
+	AM_RANGE(0xc0000c, 0xc0000d) AM_WRITE(MWA16_NOP)	/* interrupt controller? */
 	AM_RANGE(0xc0000e, 0xc0000f) AM_WRITE(MWA16_NOP)
-//  AM_RANGE(0xc20000, 0xc20003) AM_WRITE(YM2610_????)  /* Pan (acc. to Raine) */
-//  AM_RANGE(0xe00000, 0xe00001) AM_WRITE(MWA16_NOP)    /* ??? */
 	AM_RANGE(0xf00000, 0xf00007) AM_WRITE(spacegun_lightgun_w)
 ADDRESS_MAP_END
 
@@ -1768,7 +1687,7 @@ static ADDRESS_MAP_START( dblaxle_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xa00000, 0xa0ffff) AM_READ(TC0480SCP_word_r)	  /* tilemaps */
 	AM_RANGE(0xa30000, 0xa3002f) AM_READ(TC0480SCP_ctrl_word_r)
 	AM_RANGE(0xc00000, 0xc03fff) AM_READ(MRA16_RAM)	/* spriteram */
-	AM_RANGE(0xc08000, 0xc08001) AM_READ(sci_spriteframe_r)	// debugging
+	AM_RANGE(0xc08000, 0xc08001) AM_READ(sci_spriteframe_r)	/* debugging */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( dblaxle_writemem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -1814,7 +1733,7 @@ static ADDRESS_MAP_START( racingb_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x900000, 0x90ffff) AM_READ(TC0480SCP_word_r)	  /* tilemaps */
 	AM_RANGE(0x930000, 0x93002f) AM_READ(TC0480SCP_ctrl_word_r)
 	AM_RANGE(0xb00000, 0xb03fff) AM_READ(MRA16_RAM)	/* spriteram */
-	AM_RANGE(0xb08000, 0xb08001) AM_READ(sci_spriteframe_r)	// debugging
+	AM_RANGE(0xb08000, 0xb08001) AM_READ(sci_spriteframe_r)	/* debugging */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( racingb_writemem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -1848,8 +1767,6 @@ static ADDRESS_MAP_START( racingb_cpub_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************/
-
 static ADDRESS_MAP_START( z80_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK10)
@@ -1877,10 +1794,6 @@ static ADDRESS_MAP_START( z80_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf200, 0xf200) AM_WRITE(sound_bankswitch_w)
 ADDRESS_MAP_END
 
-
-/***********************************************************
-                   INPUT PORTS, DIPs
-***********************************************************/
 
 #define TAITO_Z_COINAGE_JAPAN_8 \
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) ) \
@@ -1930,7 +1843,7 @@ INPUT_PORTS_START( contcirc )
 	PORT_START /* DSW A */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Upright ) )
-	PORT_DIPSETTING(    0x00, "Cockpit" )	// analogue accelerator pedal
+	PORT_DIPSETTING(    0x00, "Cockpit" )	/* analogue accelerator pedal */
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1951,7 +1864,7 @@ INPUT_PORTS_START( contcirc )
 	PORT_DIPSETTING(    0x0c, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
-	PORT_DIPNAME( 0x10, 0x10, "Steering wheel" )	//not sure what effect this has
+	PORT_DIPNAME( 0x10, 0x10, "Steering wheel" )	/* not sure what effect this has */
 	PORT_DIPSETTING(    0x10, "Free" )
 	PORT_DIPSETTING(    0x00, "Locked" )
 	PORT_DIPNAME( 0x20, 0x00, "Enable 3d alternate frames" )
@@ -2001,7 +1914,7 @@ INPUT_PORTS_START( contcrcu )
 	PORT_START /* DSW A */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Upright ) )
-	PORT_DIPSETTING(    0x00, "Cockpit" )	// analogue accelerator pedal
+	PORT_DIPSETTING(    0x00, "Cockpit" )	/* analogue accelerator pedal */
 	PORT_DIPNAME( 0x02, 0x02, "Discounted continues" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( On ) )
@@ -2009,7 +1922,7 @@ INPUT_PORTS_START( contcrcu )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( On ) )
-	TAITO_Z_COINAGE_JAPAN_8		// confirmed
+	TAITO_Z_COINAGE_JAPAN_8		/* confirmed */
 
 	PORT_START /* DSW B */
 	PORT_DIPNAME( 0x03, 0x03, "Difficulty 1 (time/speed)" )
@@ -2022,16 +1935,16 @@ INPUT_PORTS_START( contcrcu )
 	PORT_DIPSETTING(    0x0c, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
-	PORT_DIPNAME( 0x10, 0x10, "Steering wheel" )	//not sure what effect this has
+	PORT_DIPNAME( 0x10, 0x10, "Steering wheel" )	/* not sure what effect this has */
 	PORT_DIPSETTING(    0x10, "Free" )
 	PORT_DIPSETTING(    0x00, "Locked" )
 	PORT_DIPNAME( 0x20, 0x00, "Enable 3d alternate frames" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )	//acc. to manual
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )	/* acc. to manual */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	//acc. to manual
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	/* acc. to manual */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -2072,7 +1985,7 @@ INPUT_PORTS_START( contcrcj )
 	PORT_START /* DSW A */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Upright ) )
-	PORT_DIPSETTING(    0x00, "Cockpit" )	// analogue accelerator pedal
+	PORT_DIPSETTING(    0x00, "Cockpit" )	/* analogue accelerator pedal */
 	PORT_DIPNAME( 0x02, 0x02, "Discounted continues" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( On ) )
@@ -2080,7 +1993,7 @@ INPUT_PORTS_START( contcrcj )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( On ) )
-	TAITO_Z_COINAGE_JAPAN_8		// confirmed
+	TAITO_Z_COINAGE_JAPAN_8		/* confirmed */
 
 	PORT_START /* DSW B */
 	PORT_DIPNAME( 0x03, 0x03, "Difficulty 1 (time/speed)" )
@@ -2093,16 +2006,16 @@ INPUT_PORTS_START( contcrcj )
 	PORT_DIPSETTING(    0x0c, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
-	PORT_DIPNAME( 0x10, 0x10, "Steering wheel" )	//not sure what effect this has
+	PORT_DIPNAME( 0x10, 0x10, "Steering wheel" )	/* not sure what effect this has */
 	PORT_DIPSETTING(    0x10, "Free" )
 	PORT_DIPSETTING(    0x00, "Locked" )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )	// Japan & US set 2 CANNOT turn off 3D effect!!
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )	/* Japan & US set 2 CANNOT turn off 3D effect!! */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )	//acc. to manual
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )	/* acc. to manual */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	//acc. to manual
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )	/* acc. to manual */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -2139,7 +2052,7 @@ INPUT_PORTS_START( contcrcj )
 	PORT_DIPSETTING(    0x00, "Analogue" )
 INPUT_PORTS_END
 
-INPUT_PORTS_START( chasehq )	// IN3-6 perhaps used with cockpit setup? //
+INPUT_PORTS_START( chasehq )	/* IN3-6 perhaps used with cockpit setup? // */
 	PORT_START /* DSW A */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Cabinet ) )	/* US Manual states DIPS 1 & 2 "MUST REMAIN OFF" */
 	PORT_DIPSETTING(    0x03, "Upright / Steering Lock" )
@@ -2245,7 +2158,7 @@ INPUT_PORTS_START( chasehq )	// IN3-6 perhaps used with cockpit setup? //
 	PORT_DIPSETTING(    0x00, "Analogue" )
 INPUT_PORTS_END
 
-INPUT_PORTS_START( chasehqj )	// IN3-6 perhaps used with cockpit setup? //
+INPUT_PORTS_START( chasehqj )	/* IN3-6 perhaps used with cockpit setup? // */
 	PORT_START /* DSW A */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x03, "Upright / Steering Lock" )
@@ -2379,8 +2292,8 @@ INPUT_PORTS_START( enforce )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Demo_Sounds ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )	// Says SHIFT HI in test mode !?
-	PORT_DIPSETTING(    0x08, DEF_STR( On ) )		// Says SHIFT LO in test mode !?
+	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )	/* Says SHIFT HI in test mode !? */
+	PORT_DIPSETTING(    0x08, DEF_STR( On ) )		/* Says SHIFT LO in test mode !? */
 	TAITO_Z_COINAGE_WORLD_8
 
 	PORT_START /* DSW B */
@@ -2435,8 +2348,8 @@ INPUT_PORTS_START( enforcej )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Demo_Sounds ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )	// Says SHIFT HI in test mode !?
-	PORT_DIPSETTING(    0x08, DEF_STR( On ) )		// Says SHIFT LO in test mode !?
+	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )	/* Says SHIFT HI in test mode !? */
+	PORT_DIPSETTING(    0x08, DEF_STR( On ) )		/* Says SHIFT LO in test mode !? */
 	TAITO_Z_COINAGE_JAPAN_8
 
 	PORT_START /* DSW B */
@@ -2491,8 +2404,8 @@ INPUT_PORTS_START( enforceja )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Demo_Sounds ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )	// Says SHIFT HI in test mode !?
-	PORT_DIPSETTING(    0x08, DEF_STR( On ) )		// Says SHIFT LO in test mode !?
+	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )	/* Says SHIFT HI in test mode !? */
+	PORT_DIPSETTING(    0x08, DEF_STR( On ) )		/* Says SHIFT LO in test mode !? */
 	TAITO_Z_COINAGE_JAPAN_8
 
 	PORT_START /* DSW B */
@@ -2544,7 +2457,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( bshark )
 	PORT_START /* DSW A */
-	PORT_DIPNAME( 0x01, 0x01, "Mirror screen" )	// manual says first two must be off
+	PORT_DIPNAME( 0x01, 0x01, "Mirror screen" )	/* manual says first two must be off */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) )
@@ -2563,7 +2476,7 @@ INPUT_PORTS_START( bshark )
 	PORT_DIPSETTING(    0x08, DEF_STR( Medium ) )
 	PORT_DIPSETTING(    0x04, "Fast" )
 	PORT_DIPSETTING(    0x00, "Fastest" )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )	// manual says all these must be off
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )	/* manual says all these must be off */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
@@ -2613,7 +2526,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( bsharku )
 	PORT_START /* DSW A */
-	PORT_DIPNAME( 0x01, 0x01, "Mirror screen" )	// manual says first two must be off
+	PORT_DIPNAME( 0x01, 0x01, "Mirror screen" )	/* manual says first two must be off */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) )
@@ -2632,7 +2545,7 @@ INPUT_PORTS_START( bsharku )
 	PORT_DIPSETTING(    0x08, DEF_STR( Medium ) )
 	PORT_DIPSETTING(    0x04, "Fast" )
 	PORT_DIPSETTING(    0x00, "Fastest" )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )	// manual says all these must be off
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )	/* manual says all these must be off */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
@@ -3354,7 +3267,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( spacegun )
 	PORT_START /* DSW A */
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )	// Manual says Always Off
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )	/* Manual says Always Off */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, "Always have gunsight power up" )
@@ -3368,7 +3281,7 @@ INPUT_PORTS_START( spacegun )
 
 	PORT_START /* DSW B */
 	TAITO_Z_DIFFICULTY_8
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )	// Manual lists dips 3 through 6 and 8 as Always off
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )	/* Manual lists dips 3 through 6 and 8 as Always off */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )
@@ -3424,7 +3337,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( spacegnj )
 	PORT_START /* DSW A */
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )	// Manual says Always Off
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )	/* Manual says Always Off */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, "Always have gunsight power up" )
@@ -3438,7 +3351,7 @@ INPUT_PORTS_START( spacegnj )
 
 	PORT_START /* DSW B */
 	TAITO_Z_DIFFICULTY_8
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )	// Manual lists dips 3 through 6 and 8 as Always off
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )	/* Manual lists dips 3 through 6 and 8 as Always off */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )
@@ -3494,7 +3407,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( spacegnu )
 	PORT_START /* DSW A */
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )	// Manual says Always Off
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )	/* Manual says Always Off */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, "Always have gunsight power up" )
@@ -3508,7 +3421,7 @@ INPUT_PORTS_START( spacegnu )
 
 	PORT_START /* DSW B */
 	TAITO_Z_DIFFICULTY_8
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )	// Manual lists dips 3 through 6 and 8 as Always off
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )	/* Manual lists dips 3 through 6 and 8 as Always off */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unused ) )
@@ -3578,7 +3491,7 @@ INPUT_PORTS_START( dblaxle )
 
 	PORT_START /* DSW B */
 	TAITO_Z_DIFFICULTY_8
-	PORT_DIPNAME( 0x04, 0x00, "Multi-machine hookup ?" )	// doesn't boot if on
+	PORT_DIPNAME( 0x04, 0x00, "Multi-machine hookup ?" )	/* doesn't boot if on */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( On ) )
 	PORT_DIPNAME( 0x08, 0x08, "Player Truck" )
@@ -3587,7 +3500,7 @@ INPUT_PORTS_START( dblaxle )
 	PORT_DIPNAME( 0x10, 0x10, "Back button" )
 	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x00, "Inverted" )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	// causes "Root CPU Error" on "Icy Road" (Tourniquet)
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	/* causes "Root CPU Error" on "Icy Road" (Tourniquet) */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
@@ -3646,7 +3559,7 @@ INPUT_PORTS_START( dblaxles )
 
 	PORT_START /* DSW B */
 	TAITO_Z_DIFFICULTY_8
-	PORT_DIPNAME( 0x04, 0x00, "Back Gear" )	// If set to NORMAL you need to keep REVERSE pressed to go forward
+	PORT_DIPNAME( 0x04, 0x00, "Back Gear" )	/* If set to NORMAL you need to keep REVERSE pressed to go forward */
 	PORT_DIPSETTING(    0x04, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x00, "No Back Gear" )
 	PORT_DIPNAME( 0x08, 0x08, "Vibration Mode" )
@@ -3661,9 +3574,9 @@ INPUT_PORTS_START( dblaxles )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Allow_Continue ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x00, "Buy-In" )	// manual states "In countries except North America this setting should be ON"
+	PORT_DIPNAME( 0x80, 0x00, "Buy-In" )	/* manual states "In countries except North America this setting should be ON" */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x80, DEF_STR( On ) )	// You buy truck upgrades like Big Tires, Engine and Nitro canisters before the race
+	PORT_DIPSETTING(    0x80, DEF_STR( On ) )	/* You buy truck upgrades like Big Tires, Engine and Nitro canisters before the race */
 
 	PORT_START      /* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -3714,7 +3627,7 @@ INPUT_PORTS_START( pwheelsj )
 
 	PORT_START /* DSW B */
 	TAITO_Z_DIFFICULTY_8
-	PORT_DIPNAME( 0x04, 0x00, "Multi-machine hookup ?" )	// doesn't boot if on
+	PORT_DIPNAME( 0x04, 0x00, "Multi-machine hookup ?" )	/* doesn't boot if on */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( On ) )
 	PORT_DIPNAME( 0x08, 0x08, "Player Truck" )
@@ -3723,7 +3636,7 @@ INPUT_PORTS_START( pwheelsj )
 	PORT_DIPNAME( 0x10, 0x10, "Back button" )
 	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x00, "Inverted" )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	// causes "Root CPU Error" on "Icy Road" (Tourniquet)
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	/* causes "Root CPU Error" on "Icy Road" (Tourniquet) */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
@@ -3769,8 +3682,8 @@ INPUT_PORTS_END
 INPUT_PORTS_START( racingb )
 	PORT_START
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Cabinet ) )
-	PORT_DIPSETTING(    0x00, "Type 0" ) // free steering wheel
-	PORT_DIPSETTING(    0x01, "Type 1" ) // locked steering wheel
+	PORT_DIPSETTING(    0x00, "Type 0" ) /* free steering wheel */
+	PORT_DIPSETTING(    0x01, "Type 1" ) /* locked steering wheel */
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -3794,7 +3707,7 @@ INPUT_PORTS_START( racingb )
 	PORT_DIPNAME( 0x08, 0x08, "Steering Wheel Type" )
 	PORT_DIPSETTING(    0x00, "Free" )
 	PORT_DIPSETTING(    0x08, "Locked" )
-	PORT_DIPNAME( 0x10, 0x10, "Network" )  // gives a LAN error
+	PORT_DIPNAME( 0x10, 0x10, "Network" )  /* gives a LAN error */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x60, 0x60, "Player Car" )
@@ -3802,27 +3715,27 @@ INPUT_PORTS_START( racingb )
 	PORT_DIPSETTING(    0x40, "Blue" )
 	PORT_DIPSETTING(    0x20, "Green" )
 	PORT_DIPSETTING(    0x00, "Yellow" )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) ) // affects car color too?
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) ) /* affects car color too? */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1) //gear shift
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1) /* gear shift */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) //brake
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) /* brake */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1) //pit in
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1) /* pit in */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1) //centre
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1) /* centre */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) //gas
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) /* gas */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -3839,10 +3752,6 @@ INPUT_PORTS_START( racingb )
 	PORT_DIPSETTING(    0x00, "Analogue" )
 INPUT_PORTS_END
 
-
-/***********************************************************
-                       GFX DECODING
-***********************************************************/
 
 static const gfx_layout tile16x8_layout =
 {
@@ -3896,8 +3805,10 @@ static const gfx_decode taitoz_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/* taitoic.c TC0100SCN routines expect scr stuff to be in second gfx
-   slot, so 2nd batch of obj must be placed third */
+/*
+ * taitoic.c TC0100SCN routines expect scr stuff to be in second gfx
+ * slot, so 2nd batch of obj must be placed third
+ */
 
 static const gfx_decode chasehq_gfxdecodeinfo[] =
 {
@@ -3916,24 +3827,28 @@ static const gfx_decode dblaxle_gfxdecodeinfo[] =
 
 
 
-/**************************************************************
-                         YM2610 (SOUND)
+/*
+ *                          YM2610 (SOUND)
+ *
+ * The first interface is for game boards with twin 68000 and Z80.
+ * Interface B is for games which lack a Z80 (Spacegun, Bshark).
+ */
 
-The first interface is for game boards with twin 68000 and Z80.
-Interface B is for games which lack a Z80 (Spacegun, Bshark).
-**************************************************************/
-
-/* handler called by the YM2610 emulator when the internal timers cause an IRQ */
-static void irqhandler(int irq)	// assumes Z80 sandwiched between 68Ks
+/**
+ * Handler called by the YM2610 emulator when the internal timers cause an IRQ
+ */
+static void irqhandler(int irq)	/* assumes Z80 sandwiched between 68Ks */
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
 }
 
-/* handler called by the YM2610 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the YM2610 emulator when the internal timers cause an IRQ
+ */
 static void irqhandlerb(int irq)
 {
-	// DG: this is probably specific to Z80 and wrong?
-//  cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
+	/* DG: this is probably specific to Z80 and wrong? */
+/* cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE); */
 }
 
 static struct YM2610interface ym2610_interface =
@@ -3951,43 +3866,37 @@ static struct YM2610interface ym2610_interfaceb =
 };
 
 
-/**************************************************************
-                         SUBWOOFER (SOUND)
-**************************************************************/
 
 
-
-/***********************************************************
-                      MACHINE DRIVERS
-
-CPU Interleaving
-----------------
-
-Chasehq2 needs high interleaving to have sound (not checked
-since May 2001 - may have changed).
-
-Enforce with interleave of 1 sometimes lets you take over from
-the demo game when you coin up! Set to 10 seems to cure this.
-
-Bshark needs the high cpu interleaving to run test mode.
-
-Nightstr needs the high cpu interleaving to get through init.
-
-Aquajack has it VERY high to cure frequent sound-related
-hangs.
-
-Dblaxle has 10 to boot up reliably but very occasionally gets
-a "root cpu error" still.
-
-Racingb inherited interleave from Dblaxle - other values not
-tested!
-
-Mostly it's the 2nd 68K which writes to road chip, so syncing
-between it and the master 68K may be important. Contcirc
-and ChaseHQ have interleave of only 1 - possible cause of
-Contcirc road glitchiness in attract?
-
-***********************************************************/
+/*
+ *                       MACHINE DRIVERS
+ *
+ * CPU Interleaving
+ *
+ * Chasehq2 needs high interleaving to have sound (not checked
+ * since May 2001 - may have changed).
+ *
+ * Enforce with interleave of 1 sometimes lets you take over from
+ * the demo game when you coin up! Set to 10 seems to cure this.
+ *
+ * Bshark needs the high cpu interleaving to run test mode.
+ *
+ * Nightstr needs the high cpu interleaving to get through init.
+ *
+ * Aquajack has it VERY high to cure frequent sound-related
+ * hangs.
+ *
+ * Dblaxle has 10 to boot up reliably but very occasionally gets
+ * a "root cpu error" still.
+ *
+ * Racingb inherited interleave from Dblaxle - other values not
+ * tested!
+ *
+ * Mostly it's the 2nd 68K which writes to road chip, so syncing
+ * between it and the master 68K may be important. Contcirc
+ * and ChaseHQ have interleave of only 1 - possible cause of
+ * Contcirc road glitchiness in attract?
+ */
 
 /* Contcirc vis area seems narrower than the other games... */
 
@@ -4031,7 +3940,7 @@ static MACHINE_DRIVER_START( contcirc )
 	MDRV_SOUND_ROUTE(1, "left",  1.0)
 	MDRV_SOUND_ROUTE(2, "right", 1.0)
 
-//  MDRV_SOUND_ADD(CUSTOM, subwoofer_interface)
+/* MDRV_SOUND_ADD(CUSTOM, subwoofer_interface) */
 MACHINE_DRIVER_END
 
 
@@ -4118,7 +4027,7 @@ static MACHINE_DRIVER_START( enforce )
 	MDRV_SOUND_ROUTE(1, "left",  1.0)
 	MDRV_SOUND_ROUTE(2, "right", 1.0)
 
-//  MDRV_SOUND_ADD(CUSTOM, subwoofer_interface)
+/* MDRV_SOUND_ADD(CUSTOM, subwoofer_interface) */
 MACHINE_DRIVER_END
 
 
@@ -4454,20 +4363,22 @@ static MACHINE_DRIVER_START( racingb )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                 DRIVERS
-
-Contcirc, Dblaxle sound sample rom order is uncertain as sound imperfect
-***************************************************************************/
+/*
+ *                                  DRIVERS
+ *
+ * Contcirc, Dblaxle sound sample rom order is uncertain as sound imperfect
+ */
 
 ROM_START( contcirc )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 256K for 68000 code (CPU A) */
 	ROM_LOAD16_BYTE( "b33-ww.ic25", 0x00000, 0x20000, CRC(f5c92e42) SHA1(42dfa1895e601df76d7022b83f05c4e5c843fd12) )
 	ROM_LOAD16_BYTE( "b33-xx.ic26", 0x00001, 0x20000, CRC(e7c1d1fa) SHA1(75e851629a54facb8804ee8a953ab3265633bbf4) )
-// this was bogus and has been removed.
-// someone hacked the copyright year from 1987 to 1989, and changed an unused byte from FF to F3 to keep
-// the checksum the same. There are no other differences.
-//  ROM_LOAD16_BYTE( "cc_26.bin", 0x00001, 0x20000, CRC(1345ebe6) SHA1(88b9cc8ba2f7061beb8f6b763583cd45b03bcea1) )
+/*
+ * this was bogus and has been removed.
+ * someone hacked the copyright year from 1987 to 1989, and changed an unused byte from FF to F3 to keep
+ * the checksum the same. There are no other differences.
+ *  ROM_LOAD16_BYTE( "cc_26.bin", 0x00001, 0x20000, CRC(1345ebe6) SHA1(88b9cc8ba2f7061beb8f6b763583cd45b03bcea1) )
+ */
 
 	ROM_REGION( 0x40000, REGION_CPU3, 0 )	/* 256K for 68000 code (CPU B) */
 	ROM_LOAD16_BYTE( "b33-yy.ic35",      0x00000, 0x20000, CRC(16522f2d) SHA1(1d2823d61518936d342df3ed712da5bdfdf6e55a) )
@@ -4500,10 +4411,10 @@ ROM_START( contcirc )
 	ROM_LOAD( "b33-08.19", 0x00000, 0x80000, CRC(caa1c4c8) SHA1(15ef4f36e56fab793d2249252c456677ca6a85c9) )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "b14-30.97",   0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	// sprite vertical zoom
-	ROM_LOAD( "b14-31.50",   0x00000, 0x02000, CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	// sprite horizontal zoom
-	ROM_LOAD( "b33-17.16",   0x00000, 0x00100, CRC(7b7d8ff4) SHA1(18842ed8160739cd2e2ccc2db605153dbed6cc0a) )	// road/sprite priority and palette select
-	ROM_LOAD( "b33-18.17",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "b14-30.97",   0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	/* sprite vertical zoom */
+	ROM_LOAD( "b14-31.50",   0x00000, 0x02000, CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	/* sprite horizontal zoom */
+	ROM_LOAD( "b33-17.16",   0x00000, 0x00100, CRC(7b7d8ff4) SHA1(18842ed8160739cd2e2ccc2db605153dbed6cc0a) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "b33-18.17",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 ROM_END
 
 ROM_START( contcircu )
@@ -4542,10 +4453,10 @@ ROM_START( contcircu )
 	ROM_LOAD( "b33-08.19", 0x00000, 0x80000, CRC(caa1c4c8) SHA1(15ef4f36e56fab793d2249252c456677ca6a85c9) )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "b14-30.97",   0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	// sprite vertical zoom
-	ROM_LOAD( "b14-31.50",   0x00000, 0x02000, CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	// sprite horizontal zoom
-	ROM_LOAD( "b33-17.16",   0x00000, 0x00100, CRC(7b7d8ff4) SHA1(18842ed8160739cd2e2ccc2db605153dbed6cc0a) )	// road/sprite priority and palette select
-	ROM_LOAD( "b33-18.17",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "b14-30.97",   0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	/* sprite vertical zoom */
+	ROM_LOAD( "b14-31.50",   0x00000, 0x02000, CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	/* sprite horizontal zoom */
+	ROM_LOAD( "b33-17.16",   0x00000, 0x00100, CRC(7b7d8ff4) SHA1(18842ed8160739cd2e2ccc2db605153dbed6cc0a) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "b33-18.17",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 ROM_END
 
 ROM_START( contcircua )
@@ -4584,10 +4495,10 @@ ROM_START( contcircua )
 	ROM_LOAD( "b33-08.19", 0x00000, 0x80000, CRC(caa1c4c8) SHA1(15ef4f36e56fab793d2249252c456677ca6a85c9) )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "b14-30.97",   0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	// sprite vertical zoom
-	ROM_LOAD( "b14-31.50",   0x00000, 0x02000, CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	// sprite horizontal zoom
-	ROM_LOAD( "b33-17.16",   0x00000, 0x00100, CRC(7b7d8ff4) SHA1(18842ed8160739cd2e2ccc2db605153dbed6cc0a) )	// road/sprite priority and palette select
-	ROM_LOAD( "b33-18.17",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "b14-30.97",   0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	/* sprite vertical zoom */
+	ROM_LOAD( "b14-31.50",   0x00000, 0x02000, CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	/* sprite horizontal zoom */
+	ROM_LOAD( "b33-17.16",   0x00000, 0x00100, CRC(7b7d8ff4) SHA1(18842ed8160739cd2e2ccc2db605153dbed6cc0a) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "b33-18.17",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 ROM_END
 
 ROM_START( contcircj )
@@ -4626,10 +4537,10 @@ ROM_START( contcircj )
 	ROM_LOAD( "b33-08.19", 0x00000, 0x80000, CRC(caa1c4c8) SHA1(15ef4f36e56fab793d2249252c456677ca6a85c9) )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "b14-30.97",   0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	// sprite vertical zoom
-	ROM_LOAD( "b14-31.50",   0x00000, 0x02000, CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	// sprite horizontal zoom
-	ROM_LOAD( "b33-17.16",   0x00000, 0x00100, CRC(7b7d8ff4) SHA1(18842ed8160739cd2e2ccc2db605153dbed6cc0a) )	// road/sprite priority and palette select
-	ROM_LOAD( "b33-18.17",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "b14-30.97",   0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	/* sprite vertical zoom */
+	ROM_LOAD( "b14-31.50",   0x00000, 0x02000, CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	/* sprite horizontal zoom */
+	ROM_LOAD( "b33-17.16",   0x00000, 0x00100, CRC(7b7d8ff4) SHA1(18842ed8160739cd2e2ccc2db605153dbed6cc0a) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "b33-18.17",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 ROM_END
 
 ROM_START( chasehq )
@@ -4677,10 +4588,10 @@ ROM_START( chasehq )
 	ROM_LOAD( "b52-116.70", 0x00000, 0x80000, CRC(ad46983c) SHA1(6fcad67456fbd8c967cd4786815f70b57a24a969) )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "b52-01.7",    0x00000, 0x00100, CRC(89719d17) SHA1(50181b8172b0fc08b149db18caf10659be9c517f) )	// road/sprite priority and palette select
+	ROM_LOAD( "b52-01.7",    0x00000, 0x00100, CRC(89719d17) SHA1(50181b8172b0fc08b149db18caf10659be9c517f) )	/* road/sprite priority and palette select */
 	ROM_LOAD( "b52-03.135",  0x00000, 0x00400, CRC(a3f8490d) SHA1(349b8c9ba914603f72f800a3fc8e8277d756deb1) )
-	ROM_LOAD( "b52-06.24",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
-	ROM_LOAD( "b52-18.93",   0x00000, 0x00100, CRC(60bdaf1a) SHA1(0cb9c6b821de9ccc1f38336608dd7ead46cb8d24) )	// identical to b52-18b
+	ROM_LOAD( "b52-06.24",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
+	ROM_LOAD( "b52-18.93",   0x00000, 0x00100, CRC(60bdaf1a) SHA1(0cb9c6b821de9ccc1f38336608dd7ead46cb8d24) )	/* identical to b52-18b */
 	ROM_LOAD( "b52-18a",     0x00000, 0x00100, CRC(6271be0d) SHA1(84282af98fc0de10e88282f7187cd865133ed6ce) )
 	ROM_LOAD( "b52-49.68",   0x00000, 0x02000, CRC(60dd2ed1) SHA1(8673b6b3355975fb91cd1491e0ac7c0f590e3824) )
 	ROM_LOAD( "b52-50.66",   0x00000, 0x10000, CRC(c189781c) SHA1(af3904ce51f715970965d110313491dbacf188b8) )
@@ -4689,8 +4600,10 @@ ROM_START( chasehq )
 	ROM_LOAD( "b52-127.156", 0x00000, 0x00400, CRC(77682a4f) SHA1(da2b3143f1c8688a22d8ec47bbb73b2f2e578480) )
 	ROM_LOAD( "27c256.ic17", 0x00000, 0x08000, CRC(e52dfee1) SHA1(6e58e18eb2de3c899b950a4307ea21cd23683657) )
 
-	// Various pals are listed in Malcor's notes: b52-118 thru 125,
-	// b52-16 thru 21, b52-25 thru 27
+	/*
+	 * Various pals are listed in Malcor's notes: b52-118 thru 125,
+	 * b52-16 thru 21, b52-25 thru 27
+	 */
 ROM_END
 
 ROM_START( chasehqj )
@@ -4738,10 +4651,10 @@ ROM_START( chasehqj )
 	ROM_LOAD( "b52-42.70", 0x00000, 0x80000, CRC(6e617df1) SHA1(e3d1678132130c66506f2e1419db2f6b5b062f74) )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "b52-01.7",    0x00000, 0x00100, CRC(89719d17) SHA1(50181b8172b0fc08b149db18caf10659be9c517f) )	// road/sprite priority and palette select
+	ROM_LOAD( "b52-01.7",    0x00000, 0x00100, CRC(89719d17) SHA1(50181b8172b0fc08b149db18caf10659be9c517f) )	/* road/sprite priority and palette select */
 	ROM_LOAD( "b52-03.135",  0x00000, 0x00400, CRC(a3f8490d) SHA1(349b8c9ba914603f72f800a3fc8e8277d756deb1) )
-	ROM_LOAD( "b52-06.24",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
-	ROM_LOAD( "b52-18.93",   0x00000, 0x00100, CRC(60bdaf1a) SHA1(0cb9c6b821de9ccc1f38336608dd7ead46cb8d24) )	// identical to b52-18b
+	ROM_LOAD( "b52-06.24",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
+	ROM_LOAD( "b52-18.93",   0x00000, 0x00100, CRC(60bdaf1a) SHA1(0cb9c6b821de9ccc1f38336608dd7ead46cb8d24) )	/* identical to b52-18b */
 	ROM_LOAD( "b52-18a",     0x00000, 0x00100, CRC(6271be0d) SHA1(84282af98fc0de10e88282f7187cd865133ed6ce) )
 	ROM_LOAD( "b52-49.68",   0x00000, 0x02000, CRC(60dd2ed1) SHA1(8673b6b3355975fb91cd1491e0ac7c0f590e3824) )
 	ROM_LOAD( "b52-50.66",   0x00000, 0x10000, CRC(c189781c) SHA1(af3904ce51f715970965d110313491dbacf188b8) )
@@ -4796,10 +4709,10 @@ ROM_START( chasehqju )
 	ROM_LOAD( "b52-42.70", 0x00000, 0x80000, CRC(6e617df1) SHA1(e3d1678132130c66506f2e1419db2f6b5b062f74) )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "b52-01.7",    0x00000, 0x00100, CRC(89719d17) SHA1(50181b8172b0fc08b149db18caf10659be9c517f) )	// road/sprite priority and palette select
+	ROM_LOAD( "b52-01.7",    0x00000, 0x00100, CRC(89719d17) SHA1(50181b8172b0fc08b149db18caf10659be9c517f) )	/* road/sprite priority and palette select */
 	ROM_LOAD( "b52-03.135",  0x00000, 0x00400, CRC(a3f8490d) SHA1(349b8c9ba914603f72f800a3fc8e8277d756deb1) )
-	ROM_LOAD( "b52-06.24",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
-	ROM_LOAD( "b52-18.93",   0x00000, 0x00100, CRC(60bdaf1a) SHA1(0cb9c6b821de9ccc1f38336608dd7ead46cb8d24) )	// identical to b52-18b
+	ROM_LOAD( "b52-06.24",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
+	ROM_LOAD( "b52-18.93",   0x00000, 0x00100, CRC(60bdaf1a) SHA1(0cb9c6b821de9ccc1f38336608dd7ead46cb8d24) )	/* identical to b52-18b */
 	ROM_LOAD( "b52-18a",     0x00000, 0x00100, CRC(6271be0d) SHA1(84282af98fc0de10e88282f7187cd865133ed6ce) )
 	ROM_LOAD( "b52-49.68",   0x00000, 0x02000, CRC(60dd2ed1) SHA1(8673b6b3355975fb91cd1491e0ac7c0f590e3824) )
 	ROM_LOAD( "b52-50.66",   0x00000, 0x10000, CRC(c189781c) SHA1(af3904ce51f715970965d110313491dbacf188b8) )
@@ -4853,10 +4766,10 @@ ROM_START( chasehqu )
 	ROM_LOAD( "b52-116.70", 0x00000, 0x80000, CRC(ad46983c) SHA1(6fcad67456fbd8c967cd4786815f70b57a24a969) )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "b52-01.7",    0x00000, 0x00100, CRC(89719d17) SHA1(50181b8172b0fc08b149db18caf10659be9c517f) )	// road/sprite priority and palette select
+	ROM_LOAD( "b52-01.7",    0x00000, 0x00100, CRC(89719d17) SHA1(50181b8172b0fc08b149db18caf10659be9c517f) )	/* road/sprite priority and palette select */
 	ROM_LOAD( "b52-03.135",  0x00000, 0x00400, CRC(a3f8490d) SHA1(349b8c9ba914603f72f800a3fc8e8277d756deb1) )
-	ROM_LOAD( "b52-06.24",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
-	ROM_LOAD( "b52-18.93",   0x00000, 0x00100, CRC(60bdaf1a) SHA1(0cb9c6b821de9ccc1f38336608dd7ead46cb8d24) )	// identical to b52-18b
+	ROM_LOAD( "b52-06.24",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
+	ROM_LOAD( "b52-18.93",   0x00000, 0x00100, CRC(60bdaf1a) SHA1(0cb9c6b821de9ccc1f38336608dd7ead46cb8d24) )	/* identical to b52-18b */
 	ROM_LOAD( "b52-18a",     0x00000, 0x00100, CRC(6271be0d) SHA1(84282af98fc0de10e88282f7187cd865133ed6ce) )
 	ROM_LOAD( "b52-49.68",   0x00000, 0x02000, CRC(60dd2ed1) SHA1(8673b6b3355975fb91cd1491e0ac7c0f590e3824) )
 	ROM_LOAD( "b52-50.66",   0x00000, 0x10000, CRC(c189781c) SHA1(af3904ce51f715970965d110313491dbacf188b8) )
@@ -4865,8 +4778,10 @@ ROM_START( chasehqu )
 	ROM_LOAD( "b52-127.156", 0x00000, 0x00400, CRC(77682a4f) SHA1(da2b3143f1c8688a22d8ec47bbb73b2f2e578480) )
 	ROM_LOAD( "27c256.ic17", 0x00000, 0x08000, CRC(e52dfee1) SHA1(6e58e18eb2de3c899b950a4307ea21cd23683657) )
 
-	// Various pals are listed in Malcor's notes: b52-118 thru 125,
-	// b52-16 thru 21, b52-25 thru 27
+	/*
+	 * Various pals are listed in Malcor's notes: b52-118 thru 125,
+	 * b52-16 thru 21, b52-25 thru 27
+	 */
 ROM_END
 
 ROM_START( enforce )
@@ -4905,12 +4820,12 @@ ROM_START( enforce )
 	ROM_LOAD( "b58-10.14", 0x00000, 0x80000, CRC(edce0cc1) SHA1(1f6cbc60502b8b12b349e48446ce3a4a1f76bccd) )	/* ??? */
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "b58-26.104", 0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	// sprite vertical zoom
-	ROM_LOAD( "b58-27.56",   0x00000, 0x02000, CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	// sprite horizontal zoom
-	ROM_LOAD( "b58-23.52",   0x00000, 0x00100, CRC(7b7d8ff4) SHA1(18842ed8160739cd2e2ccc2db605153dbed6cc0a) )	// road/sprite priority and palette select
-	ROM_LOAD( "b58-24.51",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "b58-26.104", 0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	/* sprite vertical zoom */
+	ROM_LOAD( "b58-27.56",   0x00000, 0x02000, CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	/* sprite horizontal zoom */
+	ROM_LOAD( "b58-23.52",   0x00000, 0x00100, CRC(7b7d8ff4) SHA1(18842ed8160739cd2e2ccc2db605153dbed6cc0a) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "b58-24.51",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "b58-25.75",   0x00000, 0x00100, CRC(de547342) SHA1(3b2b116d4016ddbf46c41c625c7fcfd76129baa7) )
-// Add pals...
+/* Add pals... */
 ROM_END
 
 ROM_START( enforcej )
@@ -4949,12 +4864,12 @@ ROM_START( enforcej )
 	ROM_LOAD( "b58-10.14", 0x00000, 0x80000, CRC(edce0cc1) SHA1(1f6cbc60502b8b12b349e48446ce3a4a1f76bccd) )	/* ??? */
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "b58-26.104", 0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	// sprite vertical zoom
-	ROM_LOAD( "b58-27.56",   0x00000, 0x02000, CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	// sprite horizontal zoom
-	ROM_LOAD( "b58-23.52",   0x00000, 0x00100, CRC(7b7d8ff4) SHA1(18842ed8160739cd2e2ccc2db605153dbed6cc0a) )	// road/sprite priority and palette select
-	ROM_LOAD( "b58-24.51",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "b58-26.104", 0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	/* sprite vertical zoom */
+	ROM_LOAD( "b58-27.56",   0x00000, 0x02000, CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	/* sprite horizontal zoom */
+	ROM_LOAD( "b58-23.52",   0x00000, 0x00100, CRC(7b7d8ff4) SHA1(18842ed8160739cd2e2ccc2db605153dbed6cc0a) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "b58-24.51",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "b58-25.75",   0x00000, 0x00100, CRC(de547342) SHA1(3b2b116d4016ddbf46c41c625c7fcfd76129baa7) )
-// Add pals...
+/* Add pals... */
 ROM_END
 
 ROM_START( enforceja )
@@ -4993,12 +4908,12 @@ ROM_START( enforceja )
 	ROM_LOAD( "b58-10.14", 0x00000, 0x80000, CRC(edce0cc1) SHA1(1f6cbc60502b8b12b349e48446ce3a4a1f76bccd) )	/* ??? */
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "b58-26.104", 0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	// sprite vertical zoom
-	ROM_LOAD( "b58-27.56",   0x00000, 0x02000, CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	// sprite horizontal zoom
-	ROM_LOAD( "b58-23.52",   0x00000, 0x00100, CRC(7b7d8ff4) SHA1(18842ed8160739cd2e2ccc2db605153dbed6cc0a) )	// road/sprite priority and palette select
-	ROM_LOAD( "b58-24.51",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "b58-26.104", 0x00000, 0x10000, CRC(dccb0c7f) SHA1(42f0af72f559133b74912a4478e1323062be4b77) )	/* sprite vertical zoom */
+	ROM_LOAD( "b58-27.56",   0x00000, 0x02000, CRC(5c6b013d) SHA1(6d02d4560076213b6fb6fe856143bb533090603e) )	/* sprite horizontal zoom */
+	ROM_LOAD( "b58-23.52",   0x00000, 0x00100, CRC(7b7d8ff4) SHA1(18842ed8160739cd2e2ccc2db605153dbed6cc0a) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "b58-24.51",   0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "b58-25.75",   0x00000, 0x00100, CRC(de547342) SHA1(3b2b116d4016ddbf46c41c625c7fcfd76129baa7) )
-// Add pals...
+/* Add pals... */
 ROM_END
 
 ROM_START( bshark )
@@ -5037,8 +4952,8 @@ ROM_START( bshark )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
 	ROM_LOAD( "c34_18.22", 0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )
-	ROM_LOAD( "c34_19.72", 0x00000, 0x00100, CRC(2ee9c404) SHA1(3a2ddaaaf7abe9f47f7e062b002fd3a61c80f60b) )	// road/sprite priority and palette select
-	ROM_LOAD( "c34_20.89", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "c34_19.72", 0x00000, 0x00100, CRC(2ee9c404) SHA1(3a2ddaaaf7abe9f47f7e062b002fd3a61c80f60b) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "c34_20.89", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "c34_21.7",  0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 	ROM_LOAD( "c34_22.8",  0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
 ROM_END
@@ -5079,8 +4994,8 @@ ROM_START( bsharku )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
 	ROM_LOAD( "c34_18.22", 0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )
-	ROM_LOAD( "c34_19.72", 0x00000, 0x00100, CRC(2ee9c404) SHA1(3a2ddaaaf7abe9f47f7e062b002fd3a61c80f60b) )	// road/sprite priority and palette select
-	ROM_LOAD( "c34_20.89", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "c34_19.72", 0x00000, 0x00100, CRC(2ee9c404) SHA1(3a2ddaaaf7abe9f47f7e062b002fd3a61c80f60b) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "c34_20.89", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "c34_21.7",  0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 	ROM_LOAD( "c34_22.8",  0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
 ROM_END
@@ -5121,8 +5036,8 @@ ROM_START( bsharkuo )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
 	ROM_LOAD( "c34_18.22", 0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )
-	ROM_LOAD( "c34_19.72", 0x00000, 0x00100, CRC(2ee9c404) SHA1(3a2ddaaaf7abe9f47f7e062b002fd3a61c80f60b) )	// road/sprite priority and palette select
-	ROM_LOAD( "c34_20.89", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "c34_19.72", 0x00000, 0x00100, CRC(2ee9c404) SHA1(3a2ddaaaf7abe9f47f7e062b002fd3a61c80f60b) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "c34_20.89", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "c34_21.7",  0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 	ROM_LOAD( "c34_22.8",  0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
 ROM_END
@@ -5163,8 +5078,8 @@ ROM_START( bsharkj )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
 	ROM_LOAD( "c34_18.22", 0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )
-	ROM_LOAD( "c34_19.72", 0x00000, 0x00100, CRC(2ee9c404) SHA1(3a2ddaaaf7abe9f47f7e062b002fd3a61c80f60b) )	// road/sprite priority and palette select
-	ROM_LOAD( "c34_20.89", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "c34_19.72", 0x00000, 0x00100, CRC(2ee9c404) SHA1(3a2ddaaaf7abe9f47f7e062b002fd3a61c80f60b) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "c34_20.89", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "c34_21.7",  0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 	ROM_LOAD( "c34_22.8",  0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
 ROM_END
@@ -5205,8 +5120,8 @@ ROM_START( bsharkjjs )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
 	ROM_LOAD( "c34_18.22", 0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )
-	ROM_LOAD( "c34_19.72", 0x00000, 0x00100, CRC(2ee9c404) SHA1(3a2ddaaaf7abe9f47f7e062b002fd3a61c80f60b) )	// road/sprite priority and palette select
-	ROM_LOAD( "c34_20.89", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "c34_19.72", 0x00000, 0x00100, CRC(2ee9c404) SHA1(3a2ddaaaf7abe9f47f7e062b002fd3a61c80f60b) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "c34_20.89", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "c34_21.7",  0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 	ROM_LOAD( "c34_22.8",  0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
 ROM_END
@@ -5251,15 +5166,16 @@ ROM_START( sci )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
 	ROM_LOAD( "c09-16.17", 0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )
-	ROM_LOAD( "c09-20.71", 0x00000, 0x00100, CRC(cd8ffd80) SHA1(133bcd291a3751bce5293cb6b685f87258e8db19) )	// road/sprite priority and palette select
-	ROM_LOAD( "c09-23.14", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "c09-20.71", 0x00000, 0x00100, CRC(cd8ffd80) SHA1(133bcd291a3751bce5293cb6b685f87258e8db19) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "c09-23.14", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "c09-17.24", 0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 	ROM_LOAD( "c09-18.25", 0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
-//  ROM_LOAD( "c09-21.rom", 0x00000, 0x00???, NO_DUMP ) /* pals (Guru dump) */
-//  ROM_LOAD( "c09-22.rom", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c09-24.rom", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c09-25.rom", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c09-26.rom", 0x00000, 0x00???, NO_DUMP )
+/*
+ * ROM_LOAD( "c09-22.rom", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c09-24.rom", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c09-25.rom", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c09-26.rom", 0x00000, 0x00???, NO_DUMP )
+ */
 ROM_END
 
 ROM_START( scia )
@@ -5302,8 +5218,8 @@ ROM_START( scia )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
 	ROM_LOAD( "c09-16.17", 0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )
-	ROM_LOAD( "c09-20.71", 0x00000, 0x00100, CRC(cd8ffd80) SHA1(133bcd291a3751bce5293cb6b685f87258e8db19) )	// road/sprite priority and palette select
-	ROM_LOAD( "c09-23.14", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "c09-20.71", 0x00000, 0x00100, CRC(cd8ffd80) SHA1(133bcd291a3751bce5293cb6b685f87258e8db19) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "c09-23.14", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "c09-17.24", 0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 	ROM_LOAD( "c09-18.25", 0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
 ROM_END
@@ -5348,15 +5264,16 @@ ROM_START( scij )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
 	ROM_LOAD( "c09-16.17", 0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )
-	ROM_LOAD( "c09-20.71", 0x00000, 0x00100, CRC(cd8ffd80) SHA1(133bcd291a3751bce5293cb6b685f87258e8db19) )	// road/sprite priority and palette select
-	ROM_LOAD( "c09-23.14", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "c09-20.71", 0x00000, 0x00100, CRC(cd8ffd80) SHA1(133bcd291a3751bce5293cb6b685f87258e8db19) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "c09-23.14", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "c09-17.24", 0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 	ROM_LOAD( "c09-18.25", 0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
-//  ROM_LOAD( "c09-21.rom", 0x00000, 0x00???, NO_DUMP ) /* pals (Guru dump) */
-//  ROM_LOAD( "c09-22.rom", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c09-24.rom", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c09-25.rom", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c09-26.rom", 0x00000, 0x00???, NO_DUMP )
+/*
+ * ROM_LOAD( "c09-22.rom", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c09-24.rom", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c09-25.rom", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c09-26.rom", 0x00000, 0x00???, NO_DUMP )
+ */
 ROM_END
 
 ROM_START( sciu )
@@ -5399,8 +5316,8 @@ ROM_START( sciu )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
 	ROM_LOAD( "c09-16.17", 0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )
-	ROM_LOAD( "c09-20.71", 0x00000, 0x00100, CRC(cd8ffd80) SHA1(133bcd291a3751bce5293cb6b685f87258e8db19) )	// road/sprite priority and palette select
-	ROM_LOAD( "c09-23.14", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "c09-20.71", 0x00000, 0x00100, CRC(cd8ffd80) SHA1(133bcd291a3751bce5293cb6b685f87258e8db19) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "c09-23.14", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "c09-17.24", 0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 	ROM_LOAD( "c09-18.25", 0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
 ROM_END
@@ -5445,15 +5362,16 @@ ROM_START( scin )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
 	ROM_LOAD( "c09-16.17", 0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )
-	ROM_LOAD( "c09-20.71", 0x00000, 0x00100, CRC(cd8ffd80) SHA1(133bcd291a3751bce5293cb6b685f87258e8db19) )	// road/sprite priority and palette select
-	ROM_LOAD( "c09-23.14", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
+	ROM_LOAD( "c09-20.71", 0x00000, 0x00100, CRC(cd8ffd80) SHA1(133bcd291a3751bce5293cb6b685f87258e8db19) )	/* road/sprite priority and palette select */
+	ROM_LOAD( "c09-23.14", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "c09-17.24", 0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 	ROM_LOAD( "c09-18.25", 0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
-//  ROM_LOAD( "c09-21.rom", 0x00000, 0x00???, NO_DUMP ) /* pals (Guru dump) */
-//  ROM_LOAD( "c09-22.rom", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c09-24.rom", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c09-25.rom", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c09-26.rom", 0x00000, 0x00???, NO_DUMP )
+/*
+ * ROM_LOAD( "c09-22.rom", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c09-24.rom", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c09-25.rom", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c09-26.rom", 0x00000, 0x00???, NO_DUMP )
+ */
 ROM_END
 
 ROM_START( nightstr )
@@ -5506,8 +5424,8 @@ ROM_START( nightstr )
 	ROM_LOAD( "b91-29.bin", 0x00000, 0x2000,  CRC(ad685be8) SHA1(e7681d76fa216c124c54544393c4f6a08fd7d74d) )
 	ROM_LOAD( "b91-30.bin", 0x00000, 0x10000, CRC(30cc1f79) SHA1(3b0e3e6e8bce7a7d04a5b0103e2ce4e18e52a68e) )
 	ROM_LOAD( "b91-31.bin", 0x00000, 0x10000, CRC(c189781c) SHA1(af3904ce51f715970965d110313491dbacf188b8) )
-	ROM_LOAD( "b91-32.bin", 0x00000, 0x0100,  CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
-	ROM_LOAD( "b91-33.bin", 0x00000, 0x0100,  CRC(89719d17) SHA1(50181b8172b0fc08b149db18caf10659be9c517f) )	// road/sprite priority and palette select
+	ROM_LOAD( "b91-32.bin", 0x00000, 0x0100,  CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
+	ROM_LOAD( "b91-33.bin", 0x00000, 0x0100,  CRC(89719d17) SHA1(50181b8172b0fc08b149db18caf10659be9c517f) )	/* road/sprite priority and palette select */
 ROM_END
 
 ROM_START( nightstrj )
@@ -5560,8 +5478,8 @@ ROM_START( nightstrj )
 	ROM_LOAD( "b91-29.bin", 0x00000, 0x2000,  CRC(ad685be8) SHA1(e7681d76fa216c124c54544393c4f6a08fd7d74d) )
 	ROM_LOAD( "b91-30.bin", 0x00000, 0x10000, CRC(30cc1f79) SHA1(3b0e3e6e8bce7a7d04a5b0103e2ce4e18e52a68e) )
 	ROM_LOAD( "b91-31.bin", 0x00000, 0x10000, CRC(c189781c) SHA1(af3904ce51f715970965d110313491dbacf188b8) )
-	ROM_LOAD( "b91-32.bin", 0x00000, 0x0100,  CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
-	ROM_LOAD( "b91-33.bin", 0x00000, 0x0100,  CRC(89719d17) SHA1(50181b8172b0fc08b149db18caf10659be9c517f) )	// road/sprite priority and palette select
+	ROM_LOAD( "b91-32.bin", 0x00000, 0x0100,  CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
+	ROM_LOAD( "b91-33.bin", 0x00000, 0x0100,  CRC(89719d17) SHA1(50181b8172b0fc08b149db18caf10659be9c517f) )	/* road/sprite priority and palette select */
 ROM_END
 
 ROM_START( nightstru )
@@ -5614,8 +5532,8 @@ ROM_START( nightstru )
 	ROM_LOAD( "b91-29.bin", 0x00000, 0x2000,  CRC(ad685be8) SHA1(e7681d76fa216c124c54544393c4f6a08fd7d74d) )
 	ROM_LOAD( "b91-30.bin", 0x00000, 0x10000, CRC(30cc1f79) SHA1(3b0e3e6e8bce7a7d04a5b0103e2ce4e18e52a68e) )
 	ROM_LOAD( "b91-31.bin", 0x00000, 0x10000, CRC(c189781c) SHA1(af3904ce51f715970965d110313491dbacf188b8) )
-	ROM_LOAD( "b91-32.bin", 0x00000, 0x0100,  CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
-	ROM_LOAD( "b91-33.bin", 0x00000, 0x0100,  CRC(89719d17) SHA1(50181b8172b0fc08b149db18caf10659be9c517f) )	// road/sprite priority and palette select
+	ROM_LOAD( "b91-32.bin", 0x00000, 0x0100,  CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
+	ROM_LOAD( "b91-33.bin", 0x00000, 0x0100,  CRC(89719d17) SHA1(50181b8172b0fc08b149db18caf10659be9c517f) )	/* road/sprite priority and palette select */
 ROM_END
 
 ROM_START( aquajack )
@@ -5764,14 +5682,14 @@ ROM_START( spacegun )
 	ROM_REGION( 0x80000, REGION_SOUND2, 0 )	/* Delta-T samples */
 	ROM_LOAD( "c57-08.75", 0x00000, 0x80000, CRC(22593550) SHA1(e802e947e6947d146e1b57dbff7ac021e19e7b2b) )
 
-/*  (no unused 0x10000 rom like the rest?) */
-//  ROM_REGION( 0x10000, REGION_USER2, 0 )  /* unused ROMs */
-//  ROM_LOAD( "c57-09.9",  0x00000, 0xada, CRC(306f130b) )  /* pals */
-//  ROM_LOAD( "c57-10.47", 0x00000, 0xcd5, CRC(f11474bd) )
-//  ROM_LOAD( "c57-11.48", 0x00000, 0xada, CRC(b33be19f) )
-//  ROM_LOAD( "c57-12.61", 0x00000, 0xcd5, CRC(f1847096) )
-//  ROM_LOAD( "c57-13.72", 0x00000, 0xada, CRC(795f0a85) )
-//  ROM_LOAD( "c57-14.96", 0x00000, 0xada, CRC(5b3c40b7) )
+/* (no unused 0x10000 rom like the rest?) */
+/*
+ * ROM_LOAD( "c57-10.47", 0x00000, 0xcd5, CRC(f11474bd) )
+ * ROM_LOAD( "c57-11.48", 0x00000, 0xada, CRC(b33be19f) )
+ * ROM_LOAD( "c57-12.61", 0x00000, 0xcd5, CRC(f1847096) )
+ * ROM_LOAD( "c57-13.72", 0x00000, 0xada, CRC(795f0a85) )
+ * ROM_LOAD( "c57-14.96", 0x00000, 0xada, CRC(5b3c40b7) )
+ */
 ROM_END
 
 ROM_START( spacegunj )
@@ -5803,14 +5721,14 @@ ROM_START( spacegunj )
 	ROM_REGION( 0x80000, REGION_SOUND2, 0 )	/* Delta-T samples */
 	ROM_LOAD( "c57-08.75", 0x00000, 0x80000, CRC(22593550) SHA1(e802e947e6947d146e1b57dbff7ac021e19e7b2b) )
 
-/*  (no unused 0x10000 rom like the rest?) */
-//  ROM_REGION( 0x10000, REGION_USER2, 0 )  /* unused ROMs */
-//  ROM_LOAD( "c57-09.9",  0x00000, 0xada, CRC(306f130b) )  /* pals */
-//  ROM_LOAD( "c57-10.47", 0x00000, 0xcd5, CRC(f11474bd) )
-//  ROM_LOAD( "c57-11.48", 0x00000, 0xada, CRC(b33be19f) )
-//  ROM_LOAD( "c57-12.61", 0x00000, 0xcd5, CRC(f1847096) )
-//  ROM_LOAD( "c57-13.72", 0x00000, 0xada, CRC(795f0a85) )
-//  ROM_LOAD( "c57-14.96", 0x00000, 0xada, CRC(5b3c40b7) )
+/* (no unused 0x10000 rom like the rest?) */
+/*
+ * ROM_LOAD( "c57-10.47", 0x00000, 0xcd5, CRC(f11474bd) )
+ * ROM_LOAD( "c57-11.48", 0x00000, 0xada, CRC(b33be19f) )
+ * ROM_LOAD( "c57-12.61", 0x00000, 0xcd5, CRC(f1847096) )
+ * ROM_LOAD( "c57-13.72", 0x00000, 0xada, CRC(795f0a85) )
+ * ROM_LOAD( "c57-14.96", 0x00000, 0xada, CRC(5b3c40b7) )
+ */
 ROM_END
 
 ROM_START( spacegunu )
@@ -5842,14 +5760,14 @@ ROM_START( spacegunu )
 	ROM_REGION( 0x80000, REGION_SOUND2, 0 )	/* Delta-T samples */
 	ROM_LOAD( "c57-08.75", 0x00000, 0x80000, CRC(22593550) SHA1(e802e947e6947d146e1b57dbff7ac021e19e7b2b) )
 
-/*  (no unused 0x10000 rom like the rest?) */
-//  ROM_REGION( 0x10000, REGION_USER2, 0 )  /* unused ROMs */
-//  ROM_LOAD( "c57-09.9",  0x00000, 0xada, CRC(306f130b) )  /* pals */
-//  ROM_LOAD( "c57-10.47", 0x00000, 0xcd5, CRC(f11474bd) )
-//  ROM_LOAD( "c57-11.48", 0x00000, 0xada, CRC(b33be19f) )
-//  ROM_LOAD( "c57-12.61", 0x00000, 0xcd5, CRC(f1847096) )
-//  ROM_LOAD( "c57-13.72", 0x00000, 0xada, CRC(795f0a85) )
-//  ROM_LOAD( "c57-14.96", 0x00000, 0xada, CRC(5b3c40b7) )
+/* (no unused 0x10000 rom like the rest?) */
+/*
+ * ROM_LOAD( "c57-10.47", 0x00000, 0xcd5, CRC(f11474bd) )
+ * ROM_LOAD( "c57-11.48", 0x00000, 0xada, CRC(b33be19f) )
+ * ROM_LOAD( "c57-12.61", 0x00000, 0xcd5, CRC(f1847096) )
+ * ROM_LOAD( "c57-13.72", 0x00000, 0xada, CRC(795f0a85) )
+ * ROM_LOAD( "c57-14.96", 0x00000, 0xada, CRC(5b3c40b7) )
+ */
 ROM_END
 
 ROM_START( dblaxle )
@@ -5891,9 +5809,9 @@ ROM_START( dblaxle )
 	ROM_LOAD( "c78-14.31",  0x00000, 0x80000, CRC(9cad4dfb) SHA1(9187ef827a3f1bc9233d0e45e72c72c0956c5912) )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "c78-25.15",  0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )	// 98% compression
-	ROM_LOAD( "c78-15.22",  0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
-	ROM_LOAD( "c78-21.74",  0x00000, 0x00100, CRC(2926bf27) SHA1(bfbbe6c71bb29a05959f3de0d940816139f9ebfe) )	// road/sprite priority and palette select
+	ROM_LOAD( "c78-25.15",  0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )	/* 98% compression */
+	ROM_LOAD( "c78-15.22",  0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
+	ROM_LOAD( "c78-21.74",  0x00000, 0x00100, CRC(2926bf27) SHA1(bfbbe6c71bb29a05959f3de0d940816139f9ebfe) )	/* road/sprite priority and palette select */
 	ROM_LOAD( "c84-10.16",  0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
 	ROM_LOAD( "c84-11.17",  0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 ROM_END
@@ -5937,9 +5855,9 @@ ROM_START( dblaxleua )
 	ROM_LOAD( "c78-14.31",  0x00000, 0x80000, CRC(9cad4dfb) SHA1(9187ef827a3f1bc9233d0e45e72c72c0956c5912) )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "c78-25.15",  0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )	// 98% compression
-	ROM_LOAD( "c78-15.22",  0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
-	ROM_LOAD( "c78-21.74",  0x00000, 0x00100, CRC(2926bf27) SHA1(bfbbe6c71bb29a05959f3de0d940816139f9ebfe) )	// road/sprite priority and palette select
+	ROM_LOAD( "c78-25.15",  0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )	/* 98% compression */
+	ROM_LOAD( "c78-15.22",  0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
+	ROM_LOAD( "c78-21.74",  0x00000, 0x00100, CRC(2926bf27) SHA1(bfbbe6c71bb29a05959f3de0d940816139f9ebfe) )	/* road/sprite priority and palette select */
 	ROM_LOAD( "c84-10.16",  0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
 	ROM_LOAD( "c84-11.17",  0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 ROM_END
@@ -5984,9 +5902,9 @@ ROM_START( dblaxleu )
 	ROM_LOAD( "c78-14.31",  0x00000, 0x80000, CRC(9cad4dfb) SHA1(9187ef827a3f1bc9233d0e45e72c72c0956c5912) )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "c78-25.15",  0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )	// 98% compression
-	ROM_LOAD( "c78-15.22",  0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
-	ROM_LOAD( "c78-21.74",  0x00000, 0x00100, CRC(2926bf27) SHA1(bfbbe6c71bb29a05959f3de0d940816139f9ebfe) )	// road/sprite priority and palette select
+	ROM_LOAD( "c78-25.15",  0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )	/* 98% compression */
+	ROM_LOAD( "c78-15.22",  0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
+	ROM_LOAD( "c78-21.74",  0x00000, 0x00100, CRC(2926bf27) SHA1(bfbbe6c71bb29a05959f3de0d940816139f9ebfe) )	/* road/sprite priority and palette select */
 	ROM_LOAD( "c84-10.16",  0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
 	ROM_LOAD( "c84-11.17",  0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 ROM_END
@@ -6030,9 +5948,9 @@ ROM_START( dblaxleul )
 	ROM_LOAD( "c78-14.31",  0x00000, 0x80000, CRC(9cad4dfb) SHA1(9187ef827a3f1bc9233d0e45e72c72c0956c5912) )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "c78-25.15",  0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )	// 98% compression
-	ROM_LOAD( "c78-15.22",  0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
-	ROM_LOAD( "c78-21.74",  0x00000, 0x00100, CRC(2926bf27) SHA1(bfbbe6c71bb29a05959f3de0d940816139f9ebfe) )	// road/sprite priority and palette select
+	ROM_LOAD( "c78-25.15",  0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )	/* 98% compression */
+	ROM_LOAD( "c78-15.22",  0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
+	ROM_LOAD( "c78-21.74",  0x00000, 0x00100, CRC(2926bf27) SHA1(bfbbe6c71bb29a05959f3de0d940816139f9ebfe) )	/* road/sprite priority and palette select */
 	ROM_LOAD( "c84-10.16",  0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
 	ROM_LOAD( "c84-11.17",  0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 ROM_END
@@ -6076,9 +5994,9 @@ ROM_START( pwheelsj )
 	ROM_LOAD( "c78-03.31",  0x00000, 0x80000, CRC(9b926a2f) SHA1(cc2d612441a5cc587e097bb8380b56753b9a4f7c) )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
-	ROM_LOAD( "c78-25.15",  0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )	// 98% compression
-	ROM_LOAD( "c78-15.22",  0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	// road A/B internal priority
-	ROM_LOAD( "c78-21.74",  0x00000, 0x00100, CRC(2926bf27) SHA1(bfbbe6c71bb29a05959f3de0d940816139f9ebfe) )	// road/sprite priority and palette select
+	ROM_LOAD( "c78-25.15",  0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )	/* 98% compression */
+	ROM_LOAD( "c78-15.22",  0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
+	ROM_LOAD( "c78-21.74",  0x00000, 0x00100, CRC(2926bf27) SHA1(bfbbe6c71bb29a05959f3de0d940816139f9ebfe) )	/* road/sprite priority and palette select */
 	ROM_LOAD( "c84-10.16",  0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
 	ROM_LOAD( "c84-11.17",  0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 ROM_END
@@ -6123,8 +6041,8 @@ ROM_START( racingb )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
 	ROM_LOAD( "c84-19.15",  0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )
-	ROM_LOAD( "c84-07.22",  0x00000, 0x00100, CRC(95a15c77) SHA1(10246020776cf23c0659f41db66ae2c86db09ed2) )	// road A/B internal priority? bad dump?
-	ROM_LOAD( "c84-09.74",  0x00000, 0x00100, CRC(71217472) SHA1(69352cd484b4d5b41b37697aea24107dff8f1b24) )	// road/sprite priority and palette select?
+	ROM_LOAD( "c84-07.22",  0x00000, 0x00100, CRC(95a15c77) SHA1(10246020776cf23c0659f41db66ae2c86db09ed2) )	/* road A/B internal priority? bad dump? */
+	ROM_LOAD( "c84-09.74",  0x00000, 0x00100, CRC(71217472) SHA1(69352cd484b4d5b41b37697aea24107dff8f1b24) )	/* road/sprite priority and palette select? */
 	ROM_LOAD( "c84-10.16",  0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
 	ROM_LOAD( "c84-11.17",  0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 ROM_END
@@ -6169,8 +6087,8 @@ ROM_START( racingbj )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	/* unused ROMs */
 	ROM_LOAD( "c84-19.15",  0x00000, 0x10000, CRC(7245a6f6) SHA1(5bdde4e3bcde8c59dc84478c3cc079d7ef8ee9c5) )
-	ROM_LOAD( "c84-07.22",  0x00000, 0x00100, CRC(95a15c77) SHA1(10246020776cf23c0659f41db66ae2c86db09ed2) )	// road A/B internal priority? bad dump?
-	ROM_LOAD( "c84-09.74",  0x00000, 0x00100, CRC(71217472) SHA1(69352cd484b4d5b41b37697aea24107dff8f1b24) )	// road/sprite priority and palette select?
+	ROM_LOAD( "c84-07.22",  0x00000, 0x00100, CRC(95a15c77) SHA1(10246020776cf23c0659f41db66ae2c86db09ed2) )	/* road A/B internal priority? bad dump? */
+	ROM_LOAD( "c84-09.74",  0x00000, 0x00100, CRC(71217472) SHA1(69352cd484b4d5b41b37697aea24107dff8f1b24) )	/* road/sprite priority and palette select? */
 	ROM_LOAD( "c84-10.16",  0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
 	ROM_LOAD( "c84-11.17",  0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 ROM_END

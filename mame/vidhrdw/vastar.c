@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Allard van der Bas
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -19,12 +15,6 @@ UINT8 *vastar_sprite_priority;
 static tilemap *fg_tilemap, *bg1_tilemap, *bg2_tilemap;
 
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_fg_tile_info(int tile_index)
 {
@@ -69,12 +59,9 @@ static void get_bg2_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( vastar )
 {
 	fg_tilemap  = tilemap_create(get_fg_tile_info, tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
@@ -94,12 +81,6 @@ VIDEO_START( vastar )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( vastar_fgvideoram_w )
 {
@@ -130,12 +111,6 @@ READ8_HANDLER( vastar_bg2videoram_r )
 	return vastar_bg2videoram[offset];
 }
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
@@ -215,7 +190,7 @@ VIDEO_UPDATE( vastar )
 		tilemap_draw(bitmap,cliprect, fg_tilemap, 0,0);
 		break;
 
-	case 1: // ?? planet probe
+	case 1: /* ?? planet probe */
 		tilemap_draw(bitmap,cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY,0);
 		tilemap_draw(bitmap,cliprect, bg2_tilemap, 0,0);
 		draw_sprites(bitmap,cliprect);
@@ -262,7 +237,7 @@ VIDEO_UPDATE( pprobe )
 		draw_sprites(bitmap,cliprect);
 		break;
 
-	case 1: // ?? planet probe
+	case 1: /* ?? planet probe */
 		tilemap_draw(bitmap,cliprect, bg1_tilemap, TILEMAP_IGNORE_TRANSPARENCY,0);
 		tilemap_draw(bitmap,cliprect, bg2_tilemap, 0,0);
 		draw_sprites(bitmap,cliprect);

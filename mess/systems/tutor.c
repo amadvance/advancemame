@@ -1,78 +1,74 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	Experimental Tomy Tutor driver
-
-	This computer is known as Tomy Tutor in US, and as Grandstand Tutor in UK.
-	It was initially released in Japan in 1982 or 1983 under the name of Pyuuta
-	(Pi-yu-u-ta, with a Kanji for the "ta").  The Japanese versions are
-	different from the English-language versions, as they have different ROMs
-	with Japanese messages and support for the katakana syllabus.  There are at
-	least 4 versions:
-	* original Pyuuta (1982 or 1983) with title screens in Japanese but no
-	  Basic
-	* Pyuuta Jr. (1983?) which is a console with a simplified keyboard
-	* Tomy/Grandstand Tutor (circa October 1983?) with title screens in English
-	  and integrated Basic
-	* Pyuuta Mk. 2 (1984?) with a better-looking keyboard and integrated Basic
-
-	The Tomy Tutor features a TMS9995 CPU @10.7MHz (which includes a
-	timer/counter and 256 bytes of 16-bit RAM), 48kb of ROM (32kb on early
-	models that did not have the BASIC interpreter), a tms9918a/9929a VDP (or
-	equivalent?) with 16kb of VRAM, and a sn76496 sound generator (or
-	equivalent?).  There is a tape interface, a 56-key keyboard, an interface
-	for two joysticks, a cartridge port and an extension port.  The OS design
-	does not seem to be particularly expandable (I don't see any hook for
-	additional DSRs), but there were prototypes for a parallel port (emulated)
-	and a speech synthesizer unit (not emulated).
-
-
-	The Tutor appears to be related to Texas Instruments' TI99 series.
-
-	The general architecture is relatively close to the ti99/4(a): arguably,
-	the Tutor does not include any GROM (it uses regular CPU ROMs for GPL
-	code), and its memory map is quite different due to the fact it was
-	designed with a tms9995 in mind (vs. a tms9985 for ti99/4), but, apart from
-	that, it has a similar architecture with only 256 bytes of CPU RAM and 16kb
-	of VRAM.
-
-	While the OS is not derived directly from the TI99/4(a) OS, there are
-	disturbing similarities: the Japanese title screen is virtually identical
-	to the TI-99 title screen.  Moreover, the Tutor BASIC seems to be be
-	derived from TI Extended BASIC, as both BASIC uses similar tokens and
-	syntax, and are partially written in GPL (there is therefore a GPL
-	interpreter in Tutor ROMs, although the Tutor GPL is incompatible with TI
-	GPL, does not seem to be used by any program other than Tutor Basic, and it
-	seems unlikely that the original Pyuuta had this GPL interpreter in ROMs).
-
-	It appears that TI has sold the licence of the TI BASIC to Tomy, probably
-	after it terminated its TI99 series.  It is not impossible that the entire
-	Tutor concept is derived from a TI project under licence: this machine
-	looks like a crossbreed of the TI99/2 and the TI99/4 (or /4a, /4b, /5), and
-	it could either have been an early version of the TI99/2 project with a
-	tms9918a/99289a VDP instead of the DMA video controller, or a "TI99/3" that
-	would have closed the gap between the extremely low-end TI99/2 and the
-	relatively mid-range TI99/5.
-
-
-	Raphael Nabet, 2003
-
-
-TODO :
-	* debug the tape interface (Saved tapes sound OK, both Verify and Load
-	  recognize the tape as a Tomy tape, but the data seems to be corrupted and
-	  we end with a read error.)
-	* guess which device is located at the >e600 base
-	* find info about other Tutor variants
-
-
-	Interrupts:
-
-	Interrupt levels 1 (external interrupt 1) and 2 (error interrupt) do not
-	seem to be used: triggering these seems to cause a soft reset.  XOPs are
-	not used at all: the ROM area where these vectors should be defined is used
-	by a ROM branch table.
-*/
+ *     Experimental Tomy Tutor driver
+ *
+ *     This computer is known as Tomy Tutor in US, and as Grandstand Tutor in UK.
+ *     It was initially released in Japan in 1982 or 1983 under the name of Pyuuta
+ *     (Pi-yu-u-ta, with a Kanji for the "ta").  The Japanese versions are
+ *     different from the English-language versions, as they have different ROMs
+ *     with Japanese messages and support for the katakana syllabus.  There are at
+ *     least 4 versions:
+ *     * original Pyuuta (1982 or 1983) with title screens in Japanese but no
+ *       Basic
+ *     * Pyuuta Jr. (1983?) which is a console with a simplified keyboard
+ *     * Tomy/Grandstand Tutor (circa October 1983?) with title screens in English
+ *       and integrated Basic
+ *     * Pyuuta Mk. 2 (1984?) with a better-looking keyboard and integrated Basic
+ *
+ *     The Tomy Tutor features a TMS9995 CPU @10.7MHz (which includes a
+ *     timer/counter and 256 bytes of 16-bit RAM), 48kb of ROM (32kb on early
+ *     models that did not have the BASIC interpreter), a tms9918a/9929a VDP (or
+ *     equivalent?) with 16kb of VRAM, and a sn76496 sound generator (or
+ *     equivalent?).  There is a tape interface, a 56-key keyboard, an interface
+ *     for two joysticks, a cartridge port and an extension port.  The OS design
+ *     does not seem to be particularly expandable (I don't see any hook for
+ *     additional DSRs), but there were prototypes for a parallel port (emulated)
+ *     and a speech synthesizer unit (not emulated).
+ *
+ *     The Tutor appears to be related to Texas Instruments' TI99 series.
+ *
+ *     The general architecture is relatively close to the ti99/4(a): arguably,
+ *     the Tutor does not include any GROM (it uses regular CPU ROMs for GPL
+ *     code), and its memory map is quite different due to the fact it was
+ *     designed with a tms9995 in mind (vs. a tms9985 for ti99/4), but, apart from
+ *     that, it has a similar architecture with only 256 bytes of CPU RAM and 16kb
+ *     of VRAM.
+ *
+ *     While the OS is not derived directly from the TI99/4(a) OS, there are
+ *     disturbing similarities: the Japanese title screen is virtually identical
+ *     to the TI-99 title screen.  Moreover, the Tutor BASIC seems to be be
+ *     derived from TI Extended BASIC, as both BASIC uses similar tokens and
+ *     syntax, and are partially written in GPL (there is therefore a GPL
+ *     interpreter in Tutor ROMs, although the Tutor GPL is incompatible with TI
+ *     GPL, does not seem to be used by any program other than Tutor Basic, and it
+ *     seems unlikely that the original Pyuuta had this GPL interpreter in ROMs).
+ *
+ *     It appears that TI has sold the licence of the TI BASIC to Tomy, probably
+ *     after it terminated its TI99 series.  It is not impossible that the entire
+ *     Tutor concept is derived from a TI project under licence: this machine
+ *     looks like a crossbreed of the TI99/2 and the TI99/4 (or /4a, /4b, /5), and
+ *     it could either have been an early version of the TI99/2 project with a
+ *     tms9918a/99289a VDP instead of the DMA video controller, or a "TI99/3" that
+ *     would have closed the gap between the extremely low-end TI99/2 and the
+ *     relatively mid-range TI99/5.
+ *
+ *     Raphael Nabet, 2003
+ *
+ * TODO :
+ *     * debug the tape interface (Saved tapes sound OK, both Verify and Load
+ *       recognize the tape as a Tomy tape, but the data seems to be corrupted and
+ *       we end with a read error.)
+ *     * guess which device is located at the >e600 base
+ *     * find info about other Tutor variants
+ *
+ *     Interrupts:
+ *
+ *     Interrupt levels 1 (external interrupt 1) and 2 (error interrupt) do not
+ *     seem to be used: triggering these seems to cause a soft reset.  XOPs are
+ *     not used at all: the ROM area where these vectors should be defined is used
+ *     by a ROM branch table.
+ */
 
 #include "driver.h"
 #include "cpu/tms9900/tms9900.h"
@@ -128,20 +124,19 @@ static void tutor_vblank_interrupt(void)
 	TMS9928A_interrupt();
 }
 
-/*
-	Keyboard:
-
-	Keyboard ports are located at CRU logical address >ec00->ec7e (CRU physical
-	address >7600->763f).  There is one bit per key (bit >00 for keycode >00,
-	bit >01 for keycode >01, etc.), each bit is set to one when the key is
-	down.
-
-	Joystick:
-
-	Joystick ports seem to overlap keyboard ports, i.e. some CRU bits are
-	mapped to both a keyboard key and a joystick switch.
-*/
-
+/**
+ * Keyboard:
+ *
+ * Keyboard ports are located at CRU logical address >ec00->ec7e (CRU physical
+ * address >7600->763f).  There is one bit per key (bit >00 for keycode >00,
+ * bit >01 for keycode >01, etc.), each bit is set to one when the key is
+ * down.
+ *
+ * Joystick:
+ *
+ * Joystick ports seem to overlap keyboard ports, i.e. some CRU bits are
+ * mapped to both a keyboard key and a joystick switch.
+ */
 static READ8_HANDLER(read_keyboard)
 {
 	return readinputport(offset);
@@ -159,20 +154,19 @@ static void device_unload_tutor_cart(mess_image *image)
 	memset(memory_region(REGION_CPU1) + cartridge_base, 0, 0x6000);
 }
 
-/*
-	Cartridge mapping:
-
-	Cartridges share the >8000 address base with BASIC.  A write to @>e10c
-	disables the BASIC ROM and enable the cartridge.  A write to @>e108
-	disables the cartridge and enables the BASIC ROM.
-
-	In order to be recognized by the system ROM, a cartridge should start with
-	>55, >66 or >aa.  This may may correspond to three different ROM header
-	versions (I am not sure).
-
-	Cartridge may also define a boot ROM at base >0000 (see below).
-*/
-
+/**
+ * Cartridge mapping:
+ *
+ * Cartridges share the >8000 address base with BASIC.  A write to @>e10c
+ * disables the BASIC ROM and enable the cartridge.  A write to @>e108
+ * disables the cartridge and enables the BASIC ROM.
+ *
+ * In order to be recognized by the system ROM, a cartridge should start with
+ * >55, >66 or >aa.  This may may correspond to three different ROM header
+ * versions (I am not sure).
+ *
+ * Cartridge may also define a boot ROM at base >0000 (see below).
+ */
 static  READ8_HANDLER(tutor_mapper_r)
 {
 	int reply;
@@ -220,37 +214,40 @@ static WRITE8_HANDLER(tutor_mapper_w)
 	}
 }
 
-/*
-	Cassette interface:
-
-	The cassette interface uses several ports in the >e000 range.
-
-	Writing to *CPU* address @>ee00 will set the tape output to 0.  Writing to
-	*CPU* address @>ee20 will set the tape output to 1.
-
-	Tape input level can be read from *CRU* logical address >ed00 (CRU physical
-	address >7680).
-
-	Writing to @>ee40 enables tape interrupts; writing to @>ee60 disables tape
-	interrupts.  Tape interrupts are level-4 interrupt that occur when the tape
-	input level is high(?).
-
-	There are other output ports: @>ee80, @>eea0, @>eec0 & @>eee0.  I don't
-	know their exact meaning.
-*/
-
+/**
+ * Cassette interface:
+ *
+ * The cassette interface uses several ports in the >e000 range.
+ *
+ * Writing to *CPU* address @>ee00 will set the tape output to 0.  Writing to
+ * *CPU* address @>ee20 will set the tape output to 1.
+ *
+ * Tape input level can be read from *CRU* logical address >ed00 (CRU physical
+ * address >7680).
+ *
+ * Writing to @>ee40 enables tape interrupts; writing to @>ee60 disables tape
+ * interrupts.  Tape interrupts are level-4 interrupt that occur when the tape
+ * input level is high(?).
+ *
+ * There are other output ports: @>ee80, @>eea0, @>eec0 & @>eee0.  I don't
+ * know their exact meaning.
+ */
 static void tape_interrupt_handler(int dummy)
 {
 	cpunum_set_input_line(0, 1, (cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) > 0.0) ? ASSERT_LINE : CLEAR_LINE);
 }
 
-/* CRU handler */
+/**
+ * CRU handler
+ */
 static  READ8_HANDLER(tutor_cassette_r)
 {
 	return (cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) > 0.0) ? 1 : 0;
 }
 
-/* memory handler */
+/**
+ * Memory handler
+ */
 static WRITE8_HANDLER(tutor_cassette_w)
 {
 	if (offset & /*0x1f*/0x1e)
@@ -304,7 +301,9 @@ static void device_unload_tutor_printer(mess_image *image)
 	printer_fp = NULL;
 }
 
-/* memory handlers */
+/**
+ * Memory handlers
+ */
 static  READ8_HANDLER(tutor_printer_r)
 {
 	int reply;
@@ -354,37 +353,37 @@ static WRITE8_HANDLER(tutor_printer_w)
 }
 
 /*
-	Memory map summary:
-
-	@>0000-@>7fff: system ROM (can be paged out, see above).
-	@>8000-@>bfff: basic ROM (can be paged out, see above).
-	@>c000-@>dfff: free for future expansion? Used by 24kb cartridges?
-
-	@>e000(r/w): VDP data
-	@>e002(r/w): VDP register
-
-	@>e100(w): enable cart and disable system ROM at base >0000??? (the system will only link to such a ROM if @>e110 is >42???)
-	@>e108(w): disable cart and enable BASIC ROM at base >8000?
-	@>e10c(w): enable cart and disable BASIC ROM at base >8000?
-	@>e110(r): cartridges should return >42 if they have a ROM at base >0000 and they want the Tutor to boot from this ROM (with a blwp@>0000)???
-
-	@>e200(w): sound write
-
-	@>e600(r): handshake in from whatever device???
-	@>e610(w): ???
-	@>e620(w): ???
-	@>e680(w): handshake out to this device???
-
-	@>e810(w): parallel port data bus
-	@>e820(r): parallel port busy input
-	@>e840(w): parallel port strobe output
-
-	@>ee00-@>eee0(w): tape interface (see above)
-
-	@>f000-@>f0fb: tms9995 internal RAM 1
-	@>fffa-@>fffb: tms9995 internal decrementer
-	@>f000-@>f0fb: tms9995 internal RAM 2
-*/
+ * Memory map summary:
+ *
+ * @>0000-@>7fff: system ROM (can be paged out, see above).
+ * @>8000-@>bfff: basic ROM (can be paged out, see above).
+ * @>c000-@>dfff: free for future expansion? Used by 24kb cartridges?
+ *
+ * @>e000(r/w): VDP data
+ * @>e002(r/w): VDP register
+ *
+ * @>e100(w): enable cart and disable system ROM at base >0000??? (the system will only link to such a ROM if @>e110 is >42???)
+ * @>e108(w): disable cart and enable BASIC ROM at base >8000?
+ * @>e10c(w): enable cart and disable BASIC ROM at base >8000?
+ * @>e110(r): cartridges should return >42 if they have a ROM at base >0000 and they want the Tutor to boot from this ROM (with a blwp@>0000)???
+ *
+ * @>e200(w): sound write
+ *
+ * @>e600(r): handshake in from whatever device???
+ * @>e610(w): ???
+ * @>e620(w): ???
+ * @>e680(w): handshake out to this device???
+ *
+ * @>e810(w): parallel port data bus
+ * @>e820(r): parallel port busy input
+ * @>e840(w): parallel port strobe output
+ *
+ * @>ee00-@>eee0(w): tape interface (see above)
+ *
+ * @>f000-@>f0fb: tms9995 internal RAM 1
+ * @>fffa-@>fffb: tms9995 internal decrementer
+ * @>f000-@>f0fb: tms9995 internal RAM 2
+ */
 
 
 static ADDRESS_MAP_START(tutor_memmap, ADDRESS_SPACE_PROGRAM, 8)
@@ -405,14 +404,14 @@ static ADDRESS_MAP_START(tutor_memmap, ADDRESS_SPACE_PROGRAM, 8)
 ADDRESS_MAP_END
 
 /*
-	CRU map summary:
-
-	>1ee0->1efe: tms9995 flag register
-	>1fda: tms9995 MID flag
-
-	>ec00->ec7e(r): keyboard interface
-	>ed00(r): tape input
-*/
+ * CRU map summary:
+ *
+ * >1ee0->1efe: tms9995 flag register
+ * >1fda: tms9995 MID flag
+ *
+ * >ec00->ec7e(r): keyboard interface
+ * >ed00(r): tape input
+ */
 
 static ADDRESS_MAP_START(tutor_readcru, ADDRESS_SPACE_IO, 8)
 
@@ -421,10 +420,11 @@ static ADDRESS_MAP_START(tutor_readcru, ADDRESS_SPACE_IO, 8)
 
 ADDRESS_MAP_END
 
-/*static ADDRESS_MAP_START(tutor_writecru, ADDRESS_SPACE_IO, 8)
-
-
-ADDRESS_MAP_END*/
+/*
+ * static ADDRESS_MAP_START(tutor_writecru, ADDRESS_SPACE_IO, 8)
+ *
+ * ADDRESS_MAP_END
+ */
 
 
 
@@ -511,8 +511,10 @@ INPUT_PORTS_START(tutor)
 		PORT_BIT(0x21, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 		PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("LOCK") PORT_CODE(KEYCODE_CAPSLOCK)
-		/* only one shift key located on the left, but we support both for
-		emulation to be friendlier */
+		/*
+		 * only one shift key located on the left, but we support both for
+		 * emulation to be friendlier
+		 */
 		PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_LSHIFT) PORT_CODE(KEYCODE_RSHIFT)
 		PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("MON") PORT_CODE(KEYCODE_F1)
 		PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("RT") PORT_CODE(KEYCODE_ENTER)
@@ -557,14 +559,14 @@ static MACHINE_DRIVER_START(tutor)
 	MDRV_CPU_PROGRAM_MAP(tutor_memmap, 0)
 	MDRV_CPU_IO_MAP(tutor_readcru, /*tutor_writecru*/0)
 	MDRV_CPU_VBLANK_INT(tutor_vblank_interrupt, 1)
-	/*MDRV_CPU_PERIODIC_INT(func, rate)*/
+	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/*MDRV_INTERLEAVE(interleave)*/
+	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( tutor )
-	/*MDRV_NVRAM_HANDLER( NULL )*/
+	/* MDRV_NVRAM_HANDLER( NULL ) */
 
 	/* video hardware */
 	MDRV_TMS9928A( &tms9929a_interface )
@@ -578,11 +580,9 @@ static MACHINE_DRIVER_START(tutor)
 MACHINE_DRIVER_END
 
 
-/*
-  ROM loading
-*/
+/* ROM loading */
 ROM_START(tutor)
-	/*CPU memory space*/
+	/* CPU memory space */
 	ROM_REGION(0x14000,REGION_CPU1,0)
 	ROM_LOAD("tutor1.bin", 0x0000, 0x8000, CRC(702c38ba) SHA1(ce60607c3038895e31915d41bb5cf71cb8522d7a))      /* system ROM */
 	ROM_LOAD("tutor2.bin", 0x8000, 0x4000, CRC(05f228f5) SHA1(46a14a45f6f9e2c30663a2b87ce60c42768a78d0))      /* BASIC ROM */
@@ -593,14 +593,14 @@ static void tutor_cartslot_getinfo(const device_class *devclass, UINT32 state, u
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_tutor_cart; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_tutor_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), ""); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -612,7 +612,7 @@ static void tutor_cassette_getinfo(const device_class *devclass, UINT32 state, u
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -624,18 +624,18 @@ static void tutor_parallel_getinfo(const device_class *devclass, UINT32 state, u
 	/* parallel */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_PARALLEL; break;
 		case DEVINFO_INT_READABLE:						info->i = 0; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_tutor_printer; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_tutor_printer; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), ""); break;
 	}
 }
@@ -649,5 +649,5 @@ SYSTEM_CONFIG_START(tutor)
 
 SYSTEM_CONFIG_END
 
-/*		YEAR	NAME	PARENT		COMPAT	MACHINE		INPUT	INIT	CONFIG		COMPANY		FULLNAME */
+/* YEAR	NAME	PARENT		COMPAT	MACHINE		INPUT	INIT	CONFIG		COMPANY		FULLNAME */
 COMP(	1983?,	tutor,	0,			0,		tutor,		tutor,	tutor,	tutor,		"Tomy",		"Tomy Tutor" , 0)

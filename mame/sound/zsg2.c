@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, R. Belmont, hap, superctr
 
-/* ZOOM ZSG-2 wavetable synthesizer. The decoded sample cache depends only on ROM. */
+/*
+ * ZOOM ZSG-2 wavetable synthesizer. The decoded sample cache depends only on ROM.
+ */
 
 #include <math.h>
 #include <stdio.h>

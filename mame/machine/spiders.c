@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins,Zsolt Vasvari
-/***************************************************************************
-
-  machine/spiders.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 #include "spiders.h"
@@ -18,7 +14,9 @@
 
 
 /* Declare inividual irq handlers, may be able to combine later */
-/* Main CPU */
+/**
+ * Main CPU
+ */
 void spiders_irq0a(int state) { cpunum_set_input_line(0,M6809_IRQ_LINE,state ? ASSERT_LINE : CLEAR_LINE); }
 void spiders_irq0b(int state) { cpunum_set_input_line(0,M6809_IRQ_LINE,state ? ASSERT_LINE : CLEAR_LINE); }
 void spiders_irq1a(int state) { cpunum_set_input_line(0,M6809_IRQ_LINE,state ? ASSERT_LINE : CLEAR_LINE); }
@@ -26,7 +24,9 @@ void spiders_irq1b(int state) { cpunum_set_input_line(0,M6809_IRQ_LINE,state ? A
 void spiders_irq2a(int state) { cpunum_set_input_line(0,M6809_IRQ_LINE,state ? ASSERT_LINE : CLEAR_LINE); }
 void spiders_irq2b(int state) { cpunum_set_input_line(0,M6809_IRQ_LINE,state ? ASSERT_LINE : CLEAR_LINE); }
 
-/* Sound CPU */
+/**
+ * Sound CPU
+ */
 void spiders_irq3a(int state) { cpunum_set_input_line(1,M6802_IRQ_LINE,state ? ASSERT_LINE : CLEAR_LINE); }
 
 static WRITE8_HANDLER( spiders_soundcmd_w )
@@ -98,12 +98,6 @@ static const pia6821_interface pia_3_intf =
 };
 
 
-/***************************************************************************
-
-    Spiders Machine initialisation
-
-***************************************************************************/
-
 MACHINE_START( spiders )
 {
 	pia_config(0, PIA_STANDARD_ORDERING, &pia_0_intf);
@@ -121,12 +115,6 @@ MACHINE_RESET( spiders )
 
 
 
-/***************************************************************************
-
-    Timed interrupt handler - Updated PIA input ports
-
-***************************************************************************/
-
 INTERRUPT_GEN( spiders_timed_irq )
 {
 	/* Update CA1 on PIA1 - copy of PA1 (COIN1) */
@@ -142,24 +130,22 @@ INTERRUPT_GEN( spiders_timed_irq )
 }
 
 
-/***************************************************************************
-
-    Video access port definition (On PIA 2)
-
-    Bit 7 6 5 4 3 2 1 0
-        X                Mode Setup/Read 1/0
-            X X          Latch select (see below)
-                X X X X  Data nibble
-
-    When in setup mode data is clocked into the latch by a read from port a.
-    When in read mode the read from port a auto increments the address.
-
-    Latch 0 - Low byte low nibble
-          1 - Low byte high nibble
-          2 - High order low nibble
-          3 - High order high nibble
-
-***************************************************************************/
+/*
+ * Video access port definition (On PIA 2)
+ *
+ * Bit 7 6 5 4 3 2 1 0
+ *     X                Mode Setup/Read 1/0
+ *         X X          Latch select (see below)
+ *             X X X X  Data nibble
+ *
+ * When in setup mode data is clocked into the latch by a read from port a.
+ * When in read mode the read from port a auto increments the address.
+ *
+ * Latch 0 - Low byte low nibble
+ *       1 - Low byte high nibble
+ *       2 - High order low nibble
+ *       3 - High order high nibble
+ */
 
 static int vrom_address;
 static int vrom_ctrl_mode;

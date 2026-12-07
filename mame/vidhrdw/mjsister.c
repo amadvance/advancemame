@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/*****************************************************************************
-
-Mahjong Sisters (c) 1986 Toa Plan
-
-Video hardware
-    driver by Uki
-
-*****************************************************************************/
+/*
+ * Mahjong Sisters (c) 1986 Toa Plan
+ *
+ * Video hardware
+ *     driver by Uki
+ */
 
 #include "driver.h"
 
@@ -20,8 +18,6 @@ int mjsister_colorbank;
 
 static mame_bitmap *mjsister_tmpbitmap0, *mjsister_tmpbitmap1;
 static UINT8 *mjsister_videoram0, *mjsister_videoram1;
-
-/****************************************************************************/
 
 VIDEO_START( mjsister )
 {

@@ -1,10 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski, Phil Stroffolino, Tomasz Slanina, Adam Bousley
-/**************************************************************************
-
-Taito America's Change Lanes
-
-***************************************************************************/
+/*
+ * Taito America's Change Lanes
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"

@@ -1,21 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Miodrag Milanovic
 /*
-	This code handles the floppy drives.
-	All FDD actions should be performed using these functions.
-
-	The functions are emulated and a disk image is used.
-
-  Disk image operation:
-  - set disk image functions using floppy_drive_set_disk_image_interface
-
-  Real disk operation:
-  - set unit id
-
-  TODO:
-	- Disk change handling.
-	- Override write protect if disk image has been opened in read mode
-*/
+ *   This code handles the floppy drives.
+ *   All FDD actions should be performed using these functions.
+ *
+ *   The functions are emulated and a disk image is used.
+ *
+ * Disk image operation:
+ * - set disk image functions using floppy_drive_set_disk_image_interface
+ *
+ * Real disk operation:
+ * - set unit id
+ *
+ * TODO:
+ *   - Disk change handling.
+ *   - Override write protect if disk image has been opened in read mode
+ */
 
 #include "driver.h"
 #include "devices/flopdrv.h"
@@ -31,7 +31,9 @@ static struct floppy_drive *get_drive(mess_image *img)
 
 static void	floppy_drive_index_callback(void *image_ptr);
 
-/* this is called on device init */
+/**
+ * This is called on device init
+ */
 int floppy_drive_init(mess_image *img, const floppy_interface *iface)
 {
 	struct floppy_drive *pDrive;
@@ -62,8 +64,10 @@ int floppy_drive_init(mess_image *img, const floppy_interface *iface)
 
 
 
-/* this callback is executed every 300 times a second to emulate the index
-pulse. What is the length of the index pulse?? */
+/**
+ * This callback is executed every 300 times a second to emulate the index
+ * pulse. What is the length of the index pulse??
+ */
 static void	floppy_drive_index_callback(void *image_ptr)
 {
 	mess_image *img = image_ptr;
@@ -74,7 +78,9 @@ static void	floppy_drive_index_callback(void *image_ptr)
 }
 
 
-/* set the callback for the index pulse */
+/**
+ * Set the callback for the index pulse
+ */
 void floppy_drive_set_index_pulse_callback(mess_image *img, void (*callback)(mess_image *img))
 {
 	struct floppy_drive *pDrive = get_drive(img);
@@ -88,24 +94,23 @@ void floppy_drive_set_ready_state_change_callback(mess_image *img, void (*callba
 	pDrive->ready_state_change_callback = callback;
 }
 
-/*************************************************************************/
-/* IO_FLOPPY device functions */
-
-/* return and set current status
-  use for setting:-
-  1) write protect/enable
-  2) drive present/missing
-*/
-
+/**
+ * Return and set current status
+ * use for setting:-
+ * 1) write protect/enable
+ * 2) drive present/missing
+ */
 int	floppy_status(mess_image *img, int new_status)
 {
 	/* return current status only? */
 	if (new_status!=-1)
 	{
-		/* we don't set the flags directly.
-		The flags are "cooked" when we do a floppy_drive_get_flag_state depending on
-		if drive is connected etc. So if we wrote the flags back it would
-		corrupt this information. Therefore we update the flags depending on new_status */
+		/*
+		 * we don't set the flags directly.
+		 * The flags are "cooked" when we do a floppy_drive_get_flag_state depending on
+		 * if drive is connected etc. So if we wrote the flags back it would
+		 * corrupt this information. Therefore we update the flags depending on new_status
+		 */
 
 		floppy_drive_set_flag_state(img, FLOPPY_DRIVE_DISK_WRITE_PROTECTED, (new_status & FLOPPY_DRIVE_DISK_WRITE_PROTECTED));
 	}
@@ -114,7 +119,9 @@ int	floppy_status(mess_image *img, int new_status)
 	return floppy_drive_get_flag_state(img,0x0ff);
 }
 
-/* set interface for image interface */
+/**
+ * Set interface for image interface
+ */
 void floppy_drive_set_disk_image_interface(mess_image *img, const floppy_interface *iface)
 {
 	struct floppy_drive *pDrive = get_drive(img);
@@ -124,7 +131,9 @@ void floppy_drive_set_disk_image_interface(mess_image *img, const floppy_interfa
 		memset(&pDrive->interface_, 0, sizeof(floppy_interface));
 }
 
-/* set flag state */
+/**
+ * Set flag state
+ */
 void floppy_drive_set_flag_state(mess_image *img, int flag, int state)
 {
 	struct floppy_drive *drv = get_drive(img);
@@ -213,15 +222,21 @@ void floppy_drive_set_motor_state(mess_image *img, int state)
 
 }
 
-/* for pc, drive is always ready, for amstrad,pcw,spectrum it is only ready under
-a fixed set of circumstances */
-/* use this to set ready state of drive */
+/*
+ * for pc, drive is always ready, for amstrad,pcw,spectrum it is only ready under
+ * a fixed set of circumstances
+ */
+/**
+ * Use this to set ready state of drive
+ */
 void floppy_drive_set_ready_state(mess_image *img, int state, int flag)
 {
 	if (flag)
 	{
-		/* set ready only if drive is present, disk is in the drive,
-		and disk motor is on - for Amstrad, Spectrum and PCW*/
+		/*
+		 * set ready only if drive is present, disk is in the drive,
+		 * and disk motor is on - for Amstrad, Spectrum and PCW
+		 */
 
 		/* drive present? */
 		if (image_slotexists(img))
@@ -250,7 +265,9 @@ void floppy_drive_set_ready_state(mess_image *img, int state, int flag)
 }
 
 
-/* get flag state */
+/**
+ * Get flag state
+ */
 int	floppy_drive_get_flag_state(mess_image *img, int flag)
 {
 	struct floppy_drive *drv = get_drive(img);
@@ -359,7 +376,9 @@ void floppy_drive_seek(mess_image *img, signed int signed_tracks)
 }
 
 
-/* this is not accurate. But it will do for now */
+/**
+ * This is not accurate. But it will do for now
+ */
 int	floppy_drive_get_next_id(mess_image *img, int side, chrn_id *id)
 {
 	struct floppy_drive *pDrive;

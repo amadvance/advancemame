@@ -1,21 +1,16 @@
 // license:GPL-2.0+
 // copyright-holders:Wilbert Pol, Kevin Thacker
-/***************************************************************************
-
-  nc.c
-
-  Functions to emulate the video hardware of the Amstrad PCW.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the Amstrad PCW.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
 #include "includes/nc.h"
 
-/***************************************************************************
-  Start the video hardware emulation.
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( nc )
 {
 	return 0;
@@ -37,7 +32,9 @@ static unsigned char nc_palette[NC_NUM_COLOURS * 3] =
 };
 
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 PALETTE_INIT( nc )
 {
 	palette_set_colors(0, nc_palette, sizeof(nc_palette) / 3);
@@ -55,11 +52,11 @@ void nc200_video_set_backlight(int state)
 }
 
 
-/***************************************************************************
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function,
-  it will be called by the main emulation engine.
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function,
+ * it will be called by the main emulation engine.
+ */
 VIDEO_UPDATE( nc )
 {
 	int y;

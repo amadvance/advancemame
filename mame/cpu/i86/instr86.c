@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/****************************************************************************
-*             real mode i286 emulator v1.4 by Fabrice Frances               *
-*               (initial work based on David Hedley's pcemu)                *
-****************************************************************************/
+/*
+ * real mode i286 emulator v1.4 by Fabrice Frances
+ *   (initial work based on David Hedley's pcemu)
+ */
 
 /*
  * file will be included in all cpu variants
@@ -330,8 +330,10 @@ static void PREFIX86(_rotate_shift_Word)(unsigned ModRM, unsigned count)
 
 static void PREFIX(rep)(int flagval)
 {
-    /* Handles rep- and repnz- prefixes. flagval is the value of ZF for the
-         loop  to continue for CMPS and SCAS instructions. */
+    /*
+     * Handles rep- and repnz- prefixes. flagval is the value of ZF for the
+     *   loop  to continue for CMPS and SCAS instructions.
+     */
 
 	unsigned next = FETCHOP;
 	unsigned count = I.regs.w[CX];
@@ -672,8 +674,9 @@ static void PREFIX86(_push_cs)(void)    /* Opcode 0x0e */
 	PUSH(I.sregs[CS]);
 }
 
-/* Opcode 0x0f invalid */
-
+/**
+ * Opcode 0x0f invalid
+ */
 static void PREFIX86(_adc_br8)(void)    /* Opcode 0x10 */
 {
     DEF_br8(dst,src);
@@ -1328,8 +1331,10 @@ static void PREFIX86(_jo)(void)    /* Opcode 0x70 */
 	{
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1339,8 +1344,10 @@ static void PREFIX86(_jno)(void)    /* Opcode 0x71 */
 	if (!OF) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1350,8 +1357,10 @@ static void PREFIX86(_jb)(void)    /* Opcode 0x72 */
 	if (CF) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1361,8 +1370,10 @@ static void PREFIX86(_jnb)(void)    /* Opcode 0x73 */
 	if (!CF) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1372,8 +1383,10 @@ static void PREFIX86(_jz)(void)    /* Opcode 0x74 */
 	if (ZF) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1383,8 +1396,10 @@ static void PREFIX86(_jnz)(void)    /* Opcode 0x75 */
 	if (!ZF) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1394,8 +1409,10 @@ static void PREFIX86(_jbe)(void)    /* Opcode 0x76 */
     if (CF || ZF) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1405,8 +1422,10 @@ static void PREFIX86(_jnbe)(void)    /* Opcode 0x77 */
 	 if (!(CF || ZF)) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1416,8 +1435,10 @@ static void PREFIX86(_js)(void)    /* Opcode 0x78 */
     if (SF) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1427,8 +1448,10 @@ static void PREFIX86(_jns)(void)    /* Opcode 0x79 */
     if (!SF) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1438,8 +1461,10 @@ static void PREFIX86(_jp)(void)    /* Opcode 0x7a */
     if (PF) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1449,8 +1474,10 @@ static void PREFIX86(_jnp)(void)    /* Opcode 0x7b */
     if (!PF) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1460,8 +1487,10 @@ static void PREFIX86(_jl)(void)    /* Opcode 0x7c */
     if ((SF!=OF)&&!ZF) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1471,8 +1500,10 @@ static void PREFIX86(_jnl)(void)    /* Opcode 0x7d */
     if (ZF||(SF==OF)) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1482,8 +1513,10 @@ static void PREFIX86(_jle)(void)    /* Opcode 0x7e */
     if (ZF||(SF!=OF)) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -1493,8 +1526,10 @@ static void PREFIX86(_jnle)(void)    /* Opcode 0x7f */
     if ((SF==OF)&&!ZF) {
 		I.pc += tmp;
 		ICOUNT -= cycles.jcc_t;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.jcc_nt;
 }
 
@@ -2424,9 +2459,11 @@ static void PREFIX86(_rotshft_wcl)(void)    /* Opcode 0xd3 */
 	PREFIX(_rotate_shift_Word)(FETCHOP,I.regs.b[CL]);
 }
 
-/* OB: Opcode works on NEC V-Series but not the Variants              */
-/*     one could specify any byte value as operand but the NECs */
-/*     always substitute 0x0a.              */
+/* OB: Opcode works on NEC V-Series but not the Variants */
+/* one could specify any byte value as operand but the NECs */
+/**
+ * Always substitute 0x0a.
+ */
 static void PREFIX86(_aam)(void)    /* Opcode 0xd4 */
 {
 	unsigned mult = FETCH;
@@ -2469,9 +2506,9 @@ static void PREFIX86(_aad)(void)    /* Opcode 0xd5 */
 	SetPF(I.regs.b[AL]);
 	I.SignVal = 0;
 #else
-/* OB: Opcode works on NEC V-Series but not the Variants    */
-/*     one could specify any byte value as operand but the NECs */
-/*     always substitute 0x0a.                  */
+/* OB: Opcode works on NEC V-Series but not the Variants */
+/* one could specify any byte value as operand but the NECs */
+/* always substitute 0x0a. */
 	I.regs.b[AL] = I.regs.b[AH] * 10 + I.regs.b[AL];
 	I.regs.b[AH] = 0;
 
@@ -2508,8 +2545,10 @@ static void PREFIX86(_loopne)(void)    /* Opcode 0xe0 */
     if (!ZF && tmp) {
 		ICOUNT -= cycles.loop_t;
 		I.pc += disp;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.loop_nt;
 }
 
@@ -2523,8 +2562,10 @@ static void PREFIX86(_loope)(void)    /* Opcode 0xe1 */
 	if (ZF && tmp) {
 		ICOUNT -= cycles.loope_t;
 		 I.pc += disp;
-/* ASG - can probably assume this is safe
-         CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *       CHANGE_PC(I.pc);
+ */
 	 } else ICOUNT -= cycles.loope_nt;
 }
 
@@ -2538,8 +2579,10 @@ static void PREFIX86(_loop)(void)    /* Opcode 0xe2 */
     if (tmp) {
 		ICOUNT -= cycles.loop_t;
 		I.pc += disp;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else ICOUNT -= cycles.loop_nt;
 }
 
@@ -2550,8 +2593,10 @@ static void PREFIX86(_jcxz)(void)    /* Opcode 0xe3 */
 	if (I.regs.w[CX] == 0) {
 		ICOUNT -= cycles.jcxz_t;
 		I.pc += disp;
-/* ASG - can probably assume this is safe
-        CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *      CHANGE_PC(I.pc);
+ */
 	} else
 		ICOUNT -= cycles.jcxz_nt;
 }
@@ -2639,8 +2684,10 @@ static void PREFIX86(_jmp_d8)(void)    /* Opcode 0xeb */
 {
 	int tmp = (int)((INT8)FETCH);
 	I.pc += tmp;
-/* ASG - can probably assume this is safe
-    CHANGE_PC(I.pc);*/
+/*
+ * ASG - can probably assume this is safe
+ *  CHANGE_PC(I.pc);
+ */
 	ICOUNT -= cycles.jmp_short;
 }
 
@@ -2674,7 +2721,9 @@ static void PREFIX86(_outdxax)(void)    /* Opcode 0xef */
 	write_port(port+1, I.regs.b[AH]);
 }
 
-/* I think thats not a V20 instruction...*/
+/**
+ * I think thats not a V20 instruction...
+ */
 static void PREFIX86(_lock)(void)    /* Opcode 0xf0 */
 {
 	ICOUNT -= cycles.nop;
@@ -3162,7 +3211,7 @@ static void PREFIX86(_invalid)(void)
 	i286_trap2(ILLEGAL_INSTRUCTION);
 #else
 	 /* makes the cpu loops forever until user resets it */
-	/*{ DEBUGGER_BREAK; } */
+	/* { DEBUGGER_BREAK; } */
 	logerror("illegal instruction %.2x at %.5x\n",PEEKBYTE(I.pc), I.pc);
 	I.pc--;
 	ICOUNT -= 10;

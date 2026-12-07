@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:hap, Tim Lindner
-/*****************************************************************************
+/*
+ * tms70op.c (Op code functions)
+ * Portable TMS7000 emulator (Texas Instruments 7000)
  *
- *	 tms70op.c (Op code functions)
- *	 Portable TMS7000 emulator (Texas Instruments 7000)
- *
- *	 Copyright (c) 2001 tim lindner, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2001 tim lindner, all rights reserved.
+ */
 
-//SJE: Changed all references to ICount to icount (to match MAME requirements)
+/* SJE: Changed all references to ICount to icount (to match MAME requirements) */
 
 #include "cpuexec.h"
 
@@ -3679,9 +3677,12 @@ static void swap_r_exl( void )
 	IMMBYTE(r);
 
 	if (r == 0)
-	{	/* opcode D7 00 (LVDP) mostly equivalent to MOVP P46,A??? (timings must
-		be different, possibly the microcode polls the state of the VDP RDY
-		line prior to doing the transfer) */
+	{
+	/*
+	 * opcode D7 00 (LVDP) mostly equivalent to MOVP P46,A??? (timings must
+	 * be different, possibly the microcode polls the state of the VDP RDY
+	 * line prior to doing the transfer)
+	 */
 		t=RM(0x012e);
 		WRA(t);
 
@@ -3744,7 +3745,7 @@ static void xchb_a( void )
 static void xchb_b( void )
 {
 	UINT16	t;
-/*	UINT16	u;	*/
+/* UINT16	u; */
 
 	t = RDB;
 

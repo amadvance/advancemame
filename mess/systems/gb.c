@@ -1,43 +1,41 @@
 // license:BSD-3-Clause
 // copyright-holders:Anthony Kruize,Wilbert Pol
-/***************************************************************************
-
-  gb.c
-
-  Driver file to handle emulation of the Nintendo Gameboy.
-  By:
-
-  Hans de Goede               1998
-  Anthony Kruize              2002
-  Wilbert Pol                 2004 (Megaduck/Cougar Boy)
-
-  Todo list:
-  Done entries kept for historical reasons, besides that it's nice to see
-  what is already done instead of what has to be done.
-
-Priority:  Todo:                                                  Done:
-  2        Replace Marat's  vidhrdw/gb.c  by Playboy code           *
-  2        Clean & speed up vidhrdw/gb.c                            *
-  2        Replace Marat's  Z80gb/Z80gb.c by Playboy code           *
-  2        Transform Playboys Z80gb.c to big case method            *
-  2        Clean up Z80gb.c                                         *
-  2        Fix / optimise halt instruction                          *
-  2        Do correct lcd stat timing                               In Progress
-  2        Generate lcd stat interrupts                             *
-  2        Replace Marat's code in machine/gb.c by Playboy code     ?
-  1        Check, and fix if needed flags bug which troubles ffa    ?
-  1        Save/restore battery backed ram                          *
-  1        Add sound                                                *
-  0        Add supergb support                                      *
-  0        Add palette editting, save & restore
-  0        Add somekind of backdrop support
-  0        Speedups if remotly possible
-
-  2 = has to be done before first public release
-  1 = should be added later on
-  0 = bells and whistles
-
-***************************************************************************/
+/*
+ *   gb.c
+ *
+ *   Driver file to handle emulation of the Nintendo Gameboy.
+ *   By:
+ *
+ *   Hans de Goede               1998
+ *   Anthony Kruize              2002
+ *   Wilbert Pol                 2004 (Megaduck/Cougar Boy)
+ *
+ *   Todo list:
+ *   Done entries kept for historical reasons, besides that it's nice to see
+ *   what is already done instead of what has to be done.
+ *
+ * Priority:  Todo:                                                  Done:
+ *   2        Replace Marat's  vidhrdw/gb.c  by Playboy code           *
+ *   2        Clean & speed up vidhrdw/gb.c                            *
+ *   2        Replace Marat's  Z80gb/Z80gb.c by Playboy code           *
+ *   2        Transform Playboys Z80gb.c to big case method            *
+ *   2        Clean up Z80gb.c                                         *
+ *   2        Fix / optimise halt instruction                          *
+ *   2        Do correct lcd stat timing                               In Progress
+ *   2        Generate lcd stat interrupts                             *
+ *   2        Replace Marat's code in machine/gb.c by Playboy code     ?
+ *   1        Check, and fix if needed flags bug which troubles ffa    ?
+ *   1        Save/restore battery backed ram                          *
+ *   1        Add sound                                                *
+ *   0        Add supergb support                                      *
+ *   0        Add palette editting, save & restore
+ *   0        Add somekind of backdrop support
+ *   0        Speedups if remotly possible
+ *
+ *   2 = has to be done before first public release
+ *   1 = should be added later on
+ *   0 = bells and whistles
+ */
 #include "driver.h"
 #include "vidhrdw/generic.h"
 #include "includes/gb.h"
@@ -143,10 +141,12 @@ INPUT_PORTS_END
 static unsigned char palette[] =
 {
 /* Simple black and white palette */
-/*	0xFF,0xFF,0xFF,
-	0xB0,0xB0,0xB0,
-	0x60,0x60,0x60,
-	0x00,0x00,0x00 */
+/*
+ * 0xFF,0xFF,0xFF,
+ * 0xB0,0xB0,0xB0,
+ * 0x60,0x60,0x60,
+ * 0x00,0x00,0x00
+ */
 
 /* Possibly needs a little more green in it */
 	0xFF,0xFB,0x87,		/* Background */
@@ -161,7 +161,9 @@ static unsigned char palette[] =
 	0x41,0x41,0x41,		/* Dark       */
 };
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 static PALETTE_INIT( gb )
 {
 	int ii;
@@ -302,15 +304,15 @@ static void gameboy_cartslot_getinfo(const device_class *devclass, UINT32 state,
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_gb_cart; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_gb_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "gb,gmb,cgb,gbc,sgb"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -321,7 +323,7 @@ static void gameboy_cartslot_getinfo_gb(const device_class *devclass, UINT32 sta
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 0; break;
 
 		default:										gameboy_cartslot_getinfo(devclass, state, info); break;
@@ -372,14 +374,14 @@ static void megaduck_cartslot_getinfo(const device_class *devclass, UINT32 state
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_megaduck_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "bin"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -390,12 +392,6 @@ SYSTEM_CONFIG_START(megaduck)
 	CONFIG_DEVICE(megaduck_cartslot_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( gameboy )
 	ROM_REGION( 0x0100, REGION_CPU1, 0 )
 	ROM_LOAD( "dmg_boot.bin", 0x0000, 0x0100, CRC(59c8598e) SHA1(4ed31ec6b0b175bb109c0eb5fd3d193da823339f) )
@@ -403,17 +399,17 @@ ROM_END
 
 ROM_START( supergb )
 	ROM_REGION( 0x10000, REGION_CPU1, ROMREGION_ERASEFF )
-/*	ROM_LOAD( "sgb_boot.bin", 0x0000, 0x0100, NO_DUMP ) */
+/* ROM_LOAD( "sgb_boot.bin", 0x0000, 0x0100, NO_DUMP ) */
 ROM_END
 
 ROM_START( gbpocket )
 	ROM_REGION( 0x10000, REGION_CPU1, ROMREGION_ERASEFF )
-/*	ROM_LOAD( "gbp_boot.bin", 0x0000, 0x0100, NO_DUMP ) */
+/* ROM_LOAD( "gbp_boot.bin", 0x0000, 0x0100, NO_DUMP ) */
 ROM_END
 
 ROM_START( gbcolor )
 	ROM_REGION( 0x10000, REGION_CPU1, ROMREGION_ERASEFF )
-/*	ROM_LOAD( "gbc_boot.bin", 0x0000, 0x0100, NO_DUMP ) */
+/* ROM_LOAD( "gbc_boot.bin", 0x0000, 0x0100, NO_DUMP ) */
 ROM_END
 
 
@@ -421,14 +417,16 @@ ROM_START( megaduck )
 	ROM_REGION( 0x10000, REGION_CPU1, ROMREGION_ERASEFF )
 ROM_END
 
-/*    YEAR  NAME      PARENT   COMPAT	MACHINE   INPUT    INIT  CONFIG   COMPANY     FULLNAME */
+/* YEAR  NAME      PARENT   COMPAT	MACHINE   INPUT    INIT  CONFIG   COMPANY     FULLNAME */
 CONS( 1990, gameboy,  0,       0,		gameboy,  gameboy, 0,    gameboy_gb, "Nintendo", "GameBoy"  , 0)
 CONS( 1994, supergb,  0,       gameboy,	supergb,  gameboy, 0,    gameboy, "Nintendo", "Super GameBoy" , 0)
 CONS( 1996, gbpocket, gameboy, 0,		gbpocket, gameboy, 0,    gameboy, "Nintendo", "GameBoy Pocket" , 0)
 CONS( 1998, gbcolor,  0,       gameboy,	gbcolor,  gameboy, 0,    gameboy, "Nintendo", "GameBoy Color" , 0)
 
-/* Sound is not 100% yet, it generates some sounds which could be ok. Since we're lacking a real
-   system there's no way to verify. Same goes for the colors of the LCD. We are no using the default
-   GameBoy green colors */
+/*
+ * Sound is not 100% yet, it generates some sounds which could be ok. Since we're lacking a real
+ * system there's no way to verify. Same goes for the colors of the LCD. We are no using the default
+ * GameBoy green colors
+ */
 CONS( 1993, megaduck, 0,       0,       megaduck, gameboy, 0,    megaduck,"Creatronic/Videojet/Timlex/Cougar",  "MegaDuck/Cougar Boy" , 0)
 

@@ -1,176 +1,171 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, Bryan McPhail,Stephane Humbert
-/***************************************************************************
-
-    SNK/Alpha 68000 based games:
-
-    (Game)                  (PCB Number)     (Manufacturer)
-
-    Paddle Mania            Alpha 68K-96 I   SNK 1988
-    Time Soldiers (Ver 3)   Alpha 68K-96 II  SNK/Romstar 1987
-    Time Soldiers (Ver 1)   Alpha 68K-96 II  SNK/Romstar 1987
-    Battlefield (Ver 1)     Alpha 68K-96 II  SNK 1987
-    Sky Soldiers            Alpha 68K-96 II  SNK/Romstar 1988
-    Gold Medalist           Alpha 68K-96 II  SNK 1988
-    Gold Medalist           (Bootleg)        SNK 1988
-    Sky Adventure           Alpha 68K-96 V   SNK 1989
-    Gang Wars               Alpha 68K-96 V   Alpha 1989
-    Gang Wars               (Bootleg)        Alpha 1989
-    Super Champion Baseball (V board?)       SNK/Alpha/Romstar/Sega 1989
-    The Next Space          A8004-1 PIC      SNK 1989
-
-General notes:
-
-    All II & V games are 68000, z80 plus a custom Alpha microcontroller,
-    the microcontroller is able to write to anywhere within main memory.
-
-    Gold Medalist (bootleg) has a 68705 in place of the Alpha controller.
-
-    V boards have more memory and double the amount of colours as II boards.
-
-    Time Soldiers - make the ROM writable and the game will enter a 'debug'
-    kind of mode, probably from the development system used.
-
-    Time Soldiers - Title screen is corrupt when set to 'Japanese language',
-    the real board does this too!  (Battlefield is corrupt when set to English
-    too).
-
-    The Next Space is not an Alpha game, but the video hardware is identical
-    to Paddlemania.
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-
-Stephh's additional notes (based on the games M68000 code and some tests) :
-
- 1)  'sstingry'
-
-  - You can test the ports (inputs, Dip Switches and sound) by pressing
-    player 1 buttons 1 and 2 during the P.O.S.T.
-
- 2)  'kyros'
-
-  - You can enter sort of "test mode" by pressing player 1 buttons 1 and 2
-    when you reset the game.
-
- 3)  'paddlema'
-
-  - "Game Time" Dip Switch is the time for match type A. Here is what you
-    have to add for games B to E :
-
-      Match Type       B        C        D        E
-      Time to add    00:10    01:00    01:30    02:00
-
-  - When "Game Mode" Dip Switch is set to "Win Match Against CPU", this has
-    an effect on matches types A and B : player is awarded 99 points at the
-    round, which is enough to win all matches then see the ending credits.
-
-  - "Button A" and "Button B" do the same thing : they BOTH start a game
-    and select difficulty/court. I've mapped them this way because you
-    absolutely need the 2 buttons when you are in the "test mode".
-
- 4)  'timesold', 'timesol1' and 'btlfield'
-
-  - The "Unused" Dip Switch is sort of "Debug Mode" Dip Switch and has an
-    effect ONLY if 0x008fff.b is writable (as Bryan mentioned it).
-    Its role seems only to be limited to display some coordonates.
-
- 5)  'skysoldr'
-
-  - As in "Time Soldiers / Battle Field" there is a something that is sort
-    of "Debug Mode" Dip Switch : this is the "Manufacturer" Dip Switch when
-    it is set to "Romstar". Again, it has an effect only if 0x000074.w is
-    writable and its role seems only to be limited to display some coordonates.
-
- 7)  'skyadvnt', 'skyadvnu' and 'skyadvnj'
-
-  - As in 'skysoldr', you can access to some "hidden features" if 0x000074.w
-    is writable :
-
-      * bit 4 (when "Unused" Dip Switch is set to "On") determines invulnerability
-      * bit 6 (when "Difficulty" Dip Switch is set to DEF_STR( Hard ) or DEF_STR( Hardest ))
-        determines if some coordonates are displayed.
-
- 8)  'gangwarb'
-
-  - When "Coin Slots" Dip Switch is set to "Common", COIN2 only adds ONE credit
-    and this has nothing to do with the microcontroller stuff.
-  - There is no Dip Switch to determine if you are allowed to continue a game
-    or not, so you ALWAYS have the possibility to continue a game.
-
- 9)  'sbasebal'
-
-  - IMO, there must exist a Japan version of this game which is currently
-    undumped ! Set the SBASEBAL_HACK to 1 and you'll notice the following
-    differences :
-
-      * different manufacturer (no more SNK licence)
-      * different coinage (check code at 0x00035c) and additional COIN2
-      * different game time (check code at 0x001d20)
-      * different table for "Unknown" Dip Switch
-
-
-Stephh's log (2002.06.19) :
-
-  - Create macros for players inputs and "Coinage" Dip Switch
-  - Full check and fix of Dip Switches and Inputs in ALL games (PHEW ! :p)
-    Read MY additional notes for unknown issues though ...
-  - Improve coin handler for all games (thanks Acho A. Tang for the sample
-    for 'sstingry', even if I had to rewrite it !)
-  - Fix screen flipping in 'sbasebal' (this was a Dip Switch issue)
-  - Add READ16_HANDLER( *_cycle_r ) for the following games :
-      * timesol1  (based on the one from 'timesold')
-      * btlfield  (based on the one from 'timesold')
-      * gangwarb  (I splitted the one from 'gangwars')
-      * skyadvnt, skyadvnu and skyadvnj
-  - Change manufacturer for the following games :
-      * timesold
-      * timesol1
-      * btlfield
-      * skysoldr
-    I can send you the ending pics where "Alpha Denshi Co." is mentioned.
-  - microcontroller_id is no more static to be used in vidhrdw/alpha68k.c
-    (in which I've removed the no more needed 'game_id' and 'strcmp')
-
-
-Revision History:
-
-Pierpaolo Prazzoli, 25-06-2004
-
-- Added Mahjong Block Jongbou (hold P1 button1 during boot to enter test mode)
-- Added cocktail support to Super Stingray and Kyros
-- Added coin counters to The Next Space
-
-Acho A. Tang, xx-xx-2002
-
-[Super Stingray]
-- improved color, added sound, game timer and coin handler, corrected DIP settings
-note: CLUT and color remap PROMs missing
-
-[Kyros]
-- fixed color, added sound and coin handler, corrected DIP settings
-
-[Paddle Mania]
-- reactivated driver
-- improved color, added sound, fixed control and priority, corrected DIP settings
-
-[Time Soldiers]
-- fixed priority
-
-[Gold Medalist]
-- fixed gameplay, control and priority, corrected DIP settings
-- fixed garbled voices using sound ROMs from the bootleg set
-
-[Sky Adventure]
-- fixed sprite position and priority
-
-[Gang Wars]
-- fixed color in the 2nd last graphics bank
-
-[The Next Space]
-- fixed color and sprite glitches, added sound, filled DIP settings
-
-***************************************************************************/
+/*
+ *     SNK/Alpha 68000 based games:
+ *
+ *     (Game)                  (PCB Number)     (Manufacturer)
+ *
+ *     Paddle Mania            Alpha 68K-96 I   SNK 1988
+ *     Time Soldiers (Ver 3)   Alpha 68K-96 II  SNK/Romstar 1987
+ *     Time Soldiers (Ver 1)   Alpha 68K-96 II  SNK/Romstar 1987
+ *     Battlefield (Ver 1)     Alpha 68K-96 II  SNK 1987
+ *     Sky Soldiers            Alpha 68K-96 II  SNK/Romstar 1988
+ *     Gold Medalist           Alpha 68K-96 II  SNK 1988
+ *     Gold Medalist           (Bootleg)        SNK 1988
+ *     Sky Adventure           Alpha 68K-96 V   SNK 1989
+ *     Gang Wars               Alpha 68K-96 V   Alpha 1989
+ *     Gang Wars               (Bootleg)        Alpha 1989
+ *     Super Champion Baseball (V board?)       SNK/Alpha/Romstar/Sega 1989
+ *     The Next Space          A8004-1 PIC      SNK 1989
+ *
+ * General notes:
+ *
+ *     All II & V games are 68000, z80 plus a custom Alpha microcontroller,
+ *     the microcontroller is able to write to anywhere within main memory.
+ *
+ *     Gold Medalist (bootleg) has a 68705 in place of the Alpha controller.
+ *
+ *     V boards have more memory and double the amount of colours as II boards.
+ *
+ *     Time Soldiers - make the ROM writable and the game will enter a 'debug'
+ *     kind of mode, probably from the development system used.
+ *
+ *     Time Soldiers - Title screen is corrupt when set to 'Japanese language',
+ *     the real board does this too!  (Battlefield is corrupt when set to English
+ *     too).
+ *
+ *     The Next Space is not an Alpha game, but the video hardware is identical
+ *     to Paddlemania.
+ *
+ *     Emulation by Bryan McPhail, mish@tendril.co.uk
+ *
+ * Stephh's additional notes (based on the games M68000 code and some tests) :
+ *
+ *  1)  'sstingry'
+ *
+ *   - You can test the ports (inputs, Dip Switches and sound) by pressing
+ *     player 1 buttons 1 and 2 during the P.O.S.T.
+ *
+ *  2)  'kyros'
+ *
+ *   - You can enter sort of "test mode" by pressing player 1 buttons 1 and 2
+ *     when you reset the game.
+ *
+ *  3)  'paddlema'
+ *
+ *   - "Game Time" Dip Switch is the time for match type A. Here is what you
+ *     have to add for games B to E :
+ *
+ *       Match Type       B        C        D        E
+ *       Time to add    00:10    01:00    01:30    02:00
+ *
+ *   - When "Game Mode" Dip Switch is set to "Win Match Against CPU", this has
+ *     an effect on matches types A and B : player is awarded 99 points at the
+ *     round, which is enough to win all matches then see the ending credits.
+ *
+ *   - "Button A" and "Button B" do the same thing : they BOTH start a game
+ *     and select difficulty/court. I've mapped them this way because you
+ *     absolutely need the 2 buttons when you are in the "test mode".
+ *
+ *  4)  'timesold', 'timesol1' and 'btlfield'
+ *
+ *   - The "Unused" Dip Switch is sort of "Debug Mode" Dip Switch and has an
+ *     effect ONLY if 0x008fff.b is writable (as Bryan mentioned it).
+ *     Its role seems only to be limited to display some coordonates.
+ *
+ *  5)  'skysoldr'
+ *
+ *   - As in "Time Soldiers / Battle Field" there is a something that is sort
+ *     of "Debug Mode" Dip Switch : this is the "Manufacturer" Dip Switch when
+ *     it is set to "Romstar". Again, it has an effect only if 0x000074.w is
+ *     writable and its role seems only to be limited to display some coordonates.
+ *
+ *  7)  'skyadvnt', 'skyadvnu' and 'skyadvnj'
+ *
+ *   - As in 'skysoldr', you can access to some "hidden features" if 0x000074.w
+ *     is writable :
+ *
+ *       * bit 4 (when "Unused" Dip Switch is set to "On") determines invulnerability
+ *       * bit 6 (when "Difficulty" Dip Switch is set to DEF_STR( Hard ) or DEF_STR( Hardest ))
+ *         determines if some coordonates are displayed.
+ *
+ *  8)  'gangwarb'
+ *
+ *   - When "Coin Slots" Dip Switch is set to "Common", COIN2 only adds ONE credit
+ *     and this has nothing to do with the microcontroller stuff.
+ *   - There is no Dip Switch to determine if you are allowed to continue a game
+ *     or not, so you ALWAYS have the possibility to continue a game.
+ *
+ *  9)  'sbasebal'
+ *
+ *   - IMO, there must exist a Japan version of this game which is currently
+ *     undumped ! Set the SBASEBAL_HACK to 1 and you'll notice the following
+ *     differences :
+ *
+ *       * different manufacturer (no more SNK licence)
+ *       * different coinage (check code at 0x00035c) and additional COIN2
+ *       * different game time (check code at 0x001d20)
+ *       * different table for "Unknown" Dip Switch
+ *
+ * Stephh's log (2002.06.19) :
+ *
+ *   - Create macros for players inputs and "Coinage" Dip Switch
+ *   - Full check and fix of Dip Switches and Inputs in ALL games (PHEW ! :p)
+ *     Read MY additional notes for unknown issues though ...
+ *   - Improve coin handler for all games (thanks Acho A. Tang for the sample
+ *     for 'sstingry', even if I had to rewrite it !)
+ *   - Fix screen flipping in 'sbasebal' (this was a Dip Switch issue)
+ *   - Add READ16_HANDLER( *_cycle_r ) for the following games :
+ *       * timesol1  (based on the one from 'timesold')
+ *       * btlfield  (based on the one from 'timesold')
+ *       * gangwarb  (I splitted the one from 'gangwars')
+ *       * skyadvnt, skyadvnu and skyadvnj
+ *   - Change manufacturer for the following games :
+ *       * timesold
+ *       * timesol1
+ *       * btlfield
+ *       * skysoldr
+ *     I can send you the ending pics where "Alpha Denshi Co." is mentioned.
+ *   - microcontroller_id is no more static to be used in vidhrdw/alpha68k.c
+ *     (in which I've removed the no more needed 'game_id' and 'strcmp')
+ *
+ * Revision History:
+ *
+ * Pierpaolo Prazzoli, 25-06-2004
+ *
+ * - Added Mahjong Block Jongbou (hold P1 button1 during boot to enter test mode)
+ * - Added cocktail support to Super Stingray and Kyros
+ * - Added coin counters to The Next Space
+ *
+ * Acho A. Tang, xx-xx-2002
+ *
+ * [Super Stingray]
+ * - improved color, added sound, game timer and coin handler, corrected DIP settings
+ * note: CLUT and color remap PROMs missing
+ *
+ * [Kyros]
+ * - fixed color, added sound and coin handler, corrected DIP settings
+ *
+ * [Paddle Mania]
+ * - reactivated driver
+ * - improved color, added sound, fixed control and priority, corrected DIP settings
+ *
+ * [Time Soldiers]
+ * - fixed priority
+ *
+ * [Gold Medalist]
+ * - fixed gameplay, control and priority, corrected DIP settings
+ * - fixed garbled voices using sound ROMs from the bootleg set
+ *
+ * [Sky Adventure]
+ * - fixed sprite position and priority
+ *
+ * [Gang Wars]
+ * - fixed color in the 2nd last graphics bank
+ *
+ * [The Next Space]
+ * - fixed color and sprite glitches, added sound, filled DIP settings
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -201,9 +196,9 @@ static int coin_id;
 
 static unsigned trigstate=0, deposits1=0, deposits2=0, credits=0;
 
-/******************************************************************************/
-
-/* resets the values related to the microcontroller */
+/**
+ * Resets the values related to the microcontroller
+ */
 MACHINE_RESET( common )
 {
 	trigstate = 0;
@@ -216,8 +211,6 @@ MACHINE_RESET( tnexspce )
 {
 	alpha68k_flipscreen_w(0);
 }
-
-/******************************************************************************/
 
 WRITE16_HANDLER( tnexspce_coin_counters_w )
 {
@@ -240,8 +233,6 @@ static WRITE16_HANDLER( alpha_microcontroller_w )
 	if (offset==0x2d && ACCESSING_LSB)
 		alpha68k_flipscreen_w(data & 1);
 }
-
-/******************************************************************************/
 
 static READ16_HANDLER( control_1_r )
 {
@@ -273,7 +264,9 @@ static READ16_HANDLER( control_3_r )
 	return (( ~(1 << (readinputportbytag("IN6") * 12 / 256)) )<<8)&0xff00;
 }
 
-/* High 4 bits of CN1 & CN2 */
+/**
+ * High 4 bits of CN1 & CN2
+ */
 static READ16_HANDLER( control_4_r )
 {
 	if (invert_controls)
@@ -283,8 +276,6 @@ static READ16_HANDLER( control_4_r )
 	return ((( ~(1 << (readinputportbytag("IN6") * 12 / 256))  ) <<4)&0xf000)
 		 + ((( ~(1 << (readinputportbytag("IN5") * 12 / 256))  )    )&0x0f00);
 }
-
-/******************************************************************************/
 
 static WRITE16_HANDLER( alpha68k_II_sound_w )
 {
@@ -300,7 +291,9 @@ static WRITE16_HANDLER( alpha68k_V_sound_w )
 	if(ACCESSING_MSB)
 		alpha68k_V_video_bank_w((data>>8)&0xff);
 }
-//AT
+/**
+ * AT
+ */
 static WRITE16_HANDLER( paddlema_soundlatch_w )
 {
 	if (ACCESSING_LSB)
@@ -318,17 +311,18 @@ static WRITE16_HANDLER( tnexspce_soundlatch_w )
 		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 	}
 }
-//ZT
-/******************************************************************************/
 
-/* Time Soldiers, Sky Soldiers, Gold Medalist */
+/**
+ * Time Soldiers, Sky Soldiers, Gold Medalist
+ */
 static READ16_HANDLER( alpha_II_trigger_r )
 {
-	/* possible jump codes:
-         - Time Soldiers : 0x21,0x22,0x23,0x24,0x34,0x37,0x3a,0x3d,0x40,0x43,0x46,0x49
-         - Sky Soldiers  : 0x21,0x22,0x23,0x24,0x34,0x37,0x3a,0x3d,0x40,0x43,0x46,0x49
-         - Gold Medalist : 0x21,0x23,0x24,0x5b
-    */
+	/*
+	 * possible jump codes:
+	 *   - Time Soldiers : 0x21,0x22,0x23,0x24,0x34,0x37,0x3a,0x3d,0x40,0x43,0x46,0x49
+	 *   - Sky Soldiers  : 0x21,0x22,0x23,0x24,0x34,0x37,0x3a,0x3d,0x40,0x43,0x46,0x49
+	 *   - Gold Medalist : 0x21,0x23,0x24,0x5b
+	 */
 	static unsigned coinvalue=0, microcontroller_data=0;
 	static UINT8 coinage1[8][2]={{1,1},{1,2},{1,3},{1,4},{1,5},{1,6},{2,3},{3,2}};
 	static UINT8 coinage2[8][2]={{1,1},{2,1},{3,1},{4,1},{5,1},{6,1},{7,1},{8,1}};
@@ -350,7 +344,7 @@ static READ16_HANDLER( alpha_II_trigger_r )
 			if ((readinputportbytag("IN2")&0x3)==3) latch=0;
 			if ((readinputportbytag("IN2")&0x1)==0 && !latch)
 			{
-				shared_ram[0x29] = (source&0xff00)|(coin_id&0xff);	// coinA
+				shared_ram[0x29] = (source&0xff00)|(coin_id&0xff);	/* coinA */
 				shared_ram[0x22] = (source&0xff00)|0x0;
 				latch=1;
 
@@ -373,7 +367,7 @@ static READ16_HANDLER( alpha_II_trigger_r )
 			}
 			else if ((readinputportbytag("IN2")&0x2)==0 && !latch)
 			{
-				shared_ram[0x29] = (source&0xff00)|(coin_id>>8);	// coinB
+				shared_ram[0x29] = (source&0xff00)|(coin_id>>8);	/* coinB */
 				shared_ram[0x22] = (source&0xff00)|0x0;
 				latch=1;
 
@@ -397,7 +391,7 @@ static READ16_HANDLER( alpha_II_trigger_r )
 			else
 			{
 				if (microcontroller_id == 0x8803)		/* Gold Medalist */
-					microcontroller_data = 0x21;				// timer
+					microcontroller_data = 0x21;				/* timer */
 				else
 					microcontroller_data = 0x00;
 				shared_ram[0x29] = (source&0xff00)|microcontroller_data;
@@ -417,14 +411,17 @@ static READ16_HANDLER( alpha_II_trigger_r )
 	return 0; /* Values returned don't matter */
 }
 
-/* Sky Adventure, Gang Wars, Super Champion Baseball */
+/**
+ * Sky Adventure, Gang Wars, Super Champion Baseball
+ */
 static READ16_HANDLER( alpha_V_trigger_r )
 {
-	/* possible jump codes:
-         - Sky Adventure           : 0x21,0x22,0x23,0x24,0x34,0x37,0x3a,0x3d,0x40,0x43,0x46,0x49
-         - Gang Wars               : 0x21,0x23,0x24,0x54
-         - Super Champion Baseball : 0x21,0x23,0x24
-    */
+	/*
+	 * possible jump codes:
+	 *   - Sky Adventure           : 0x21,0x22,0x23,0x24,0x34,0x37,0x3a,0x3d,0x40,0x43,0x46,0x49
+	 *   - Gang Wars               : 0x21,0x23,0x24,0x54
+	 *   - Super Champion Baseball : 0x21,0x23,0x24
+	 */
 	static unsigned coinvalue=0, microcontroller_data=0;
 	static UINT8 coinage1[8][2]={{1,1},{1,5},{1,3},{2,3},{1,2},{1,6},{1,4},{3,2}};
 	static UINT8 coinage2[8][2]={{1,1},{5,1},{3,1},{7,1},{2,1},{6,1},{4,1},{8,1}};
@@ -444,7 +441,7 @@ static READ16_HANDLER( alpha_V_trigger_r )
 			if ((readinputportbytag("IN2")&0x3)==3) latch=0;
 			if ((readinputportbytag("IN2")&0x1)==0 && !latch)
 			{
-				shared_ram[0x29] = (source&0xff00)|(coin_id&0xff);	// coinA
+				shared_ram[0x29] = (source&0xff00)|(coin_id&0xff);	/* coinA */
 				shared_ram[0x22] = (source&0xff00)|0x0;
 				latch=1;
 
@@ -463,7 +460,7 @@ static READ16_HANDLER( alpha_V_trigger_r )
 			}
 			else if ((readinputportbytag("IN2")&0x2)==0 && !latch)
 			{
-				shared_ram[0x29] = (source&0xff00)|(coin_id>>8);	// coinB
+				shared_ram[0x29] = (source&0xff00)|(coin_id>>8);	/* coinB */
 				shared_ram[0x22] = (source&0xff00)|0x0;
 				latch=1;
 
@@ -501,7 +498,7 @@ static READ16_HANDLER( alpha_V_trigger_r )
 			if ((readinputportbytag("IN2")&0x3)==3) latch=0;
 			if ((readinputportbytag("IN2")&0x1)==0 && !latch)
 			{
-				shared_ram[0x1f29] = (source&0xff00)|(coin_id&0xff);	// coinA
+				shared_ram[0x1f29] = (source&0xff00)|(coin_id&0xff);	/* coinA */
 				shared_ram[0x1f22] = (source&0xff00)|0x0;
 				latch=1;
 
@@ -520,7 +517,7 @@ static READ16_HANDLER( alpha_V_trigger_r )
 			}
 			else if ((readinputportbytag("IN2")&0x2)==0 && !latch)
 			{
-				shared_ram[0x1f29] = (source&0xff00)|(coin_id>>8);	// coinB
+				shared_ram[0x1f29] = (source&0xff00)|(coin_id>>8);	/* coinB */
 				shared_ram[0x1f22] = (source&0xff00)|0x0;
 				latch=1;
 
@@ -543,9 +540,11 @@ static READ16_HANDLER( alpha_V_trigger_r )
 				shared_ram[0x1f29] = (source&0xff00)|microcontroller_data;
 			}
 
-			/* Gang Wars expects the first dip to appear in RAM at 0x02c6,
-               the microcontroller supplies it (it does for all the other games,
-               but usually to 0x0 in RAM) when 0x21 is read (code at 0x009332) */
+			/*
+			 * Gang Wars expects the first dip to appear in RAM at 0x02c6,
+			 * the microcontroller supplies it (it does for all the other games,
+			 * but usually to 0x0 in RAM) when 0x21 is read (code at 0x009332)
+			 */
 			source=shared_ram[0x0163];
 			shared_ram[0x0163] = (source&0x00ff)|(readinputportbytag("IN4")<<8);
 
@@ -563,25 +562,23 @@ static READ16_HANDLER( alpha_V_trigger_r )
 	return 0; /* Values returned don't matter */
 }
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( alpha68k_I_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM) // main program
-	AM_RANGE(0x080000, 0x083fff) AM_READ(MRA16_RAM) // work RAM
-	AM_RANGE(0x100000, 0x103fff) AM_READ(MRA16_RAM) // video RAM
-	AM_RANGE(0x180000, 0x180001) AM_READ(input_port_3_word_r) // LSB: DSW0
-	AM_RANGE(0x180008, 0x180009) AM_READ(input_port_4_word_r) // LSB: DSW1
-	AM_RANGE(0x300000, 0x300001) AM_READ(input_port_0_word_r) // joy1, joy2
-	AM_RANGE(0x340000, 0x340001) AM_READ(input_port_1_word_r) // coin, start, service
-	AM_RANGE(0x380000, 0x380001) AM_READ(input_port_2_word_r) // joy3, joy4
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM) /* main program */
+	AM_RANGE(0x080000, 0x083fff) AM_READ(MRA16_RAM) /* work RAM */
+	AM_RANGE(0x100000, 0x103fff) AM_READ(MRA16_RAM) /* video RAM */
+	AM_RANGE(0x180000, 0x180001) AM_READ(input_port_3_word_r) /* LSB: DSW0 */
+	AM_RANGE(0x180008, 0x180009) AM_READ(input_port_4_word_r) /* LSB: DSW1 */
+	AM_RANGE(0x300000, 0x300001) AM_READ(input_port_0_word_r) /* joy1, joy2 */
+	AM_RANGE(0x340000, 0x340001) AM_READ(input_port_1_word_r) /* coin, start, service */
+	AM_RANGE(0x380000, 0x380001) AM_READ(input_port_2_word_r) /* joy3, joy4 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( alpha68k_I_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0x080000, 0x083fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x100000, 0x103fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16)
-	AM_RANGE(0x180000, 0x180001) AM_WRITE(MWA16_NOP) // MSB: watchdog(?)
-	AM_RANGE(0x380000, 0x380001) AM_WRITE(paddlema_soundlatch_w) // LSB: sound latch write and RST38 trigger
+	AM_RANGE(0x180000, 0x180001) AM_WRITE(MWA16_NOP) /* MSB: watchdog(?) */
+	AM_RANGE(0x380000, 0x380001) AM_WRITE(paddlema_soundlatch_w) /* LSB: sound latch write and RST38 trigger */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( alpha68k_II_map, ADDRESS_SPACE_PROGRAM, 16 )
@@ -648,15 +645,13 @@ static ADDRESS_MAP_START( tnexspce_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x070000, 0x073fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x0a0000, 0x0a3fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16)
-	AM_RANGE(0x0d0000, 0x0d0001) AM_WRITE(MWA16_NOP) // unknown write port (0)
-	AM_RANGE(0x0e0006, 0x0e0007) AM_WRITE(MWA16_NOP) // unknown write port (0)
-	AM_RANGE(0x0e000e, 0x0e000f) AM_WRITE(MWA16_NOP) // unknown write port (0)
+	AM_RANGE(0x0d0000, 0x0d0001) AM_WRITE(MWA16_NOP) /* unknown write port (0) */
+	AM_RANGE(0x0e0006, 0x0e0007) AM_WRITE(MWA16_NOP) /* unknown write port (0) */
+	AM_RANGE(0x0e000e, 0x0e000f) AM_WRITE(MWA16_NOP) /* unknown write port (0) */
 	AM_RANGE(0x0f0000, 0x0f0001) AM_WRITE(tnexspce_unknown_w)
 	AM_RANGE(0x0f0002, 0x0f0005) AM_WRITE(tnexspce_coin_counters_w)
 	AM_RANGE(0x0f0008, 0x0f0009) AM_WRITE(tnexspce_soundlatch_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static WRITE8_HANDLER( sound_bank_w )
 {
@@ -677,14 +672,14 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x8000, 0x87ff) AM_WRITE(MWA8_RAM)
 ADDRESS_MAP_END
-//AT
+/* AT */
 
 static ADDRESS_MAP_START( alpha68k_I_s_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x9fff) AM_READ(MRA8_ROM) // sound program
+	AM_RANGE(0x0000, 0x9fff) AM_READ(MRA8_ROM) /* sound program */
 	AM_RANGE(0xe000, 0xe000) AM_READ(soundlatch_r)
 	AM_RANGE(0xe800, 0xe800) AM_READ(YM3812_status_port_0_r)
-	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM) // work RAM
-	AM_RANGE(0xfc00, 0xfc00) AM_READ(MRA8_RAM) // unknown port
+	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM) /* work RAM */
+	AM_RANGE(0xfc00, 0xfc00) AM_READ(MRA8_RAM) /* unknown port */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( alpha68k_I_s_writemem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -693,20 +688,20 @@ static ADDRESS_MAP_START( alpha68k_I_s_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe800, 0xe800) AM_WRITE(YM3812_control_port_0_w)
 	AM_RANGE(0xec00, 0xec00) AM_WRITE(YM3812_write_port_0_w)
 	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0xfc00, 0xfc00) AM_WRITE(MWA8_RAM) // unknown port
+	AM_RANGE(0xfc00, 0xfc00) AM_WRITE(MWA8_RAM) /* unknown port */
 ADDRESS_MAP_END
-//ZT
+/* ZT */
 
 static ADDRESS_MAP_START( tnexspce_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xefff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM)
-	AM_RANGE(0xf800, 0xf800) AM_READ(soundlatch_r) //AT
+	AM_RANGE(0xf800, 0xf800) AM_READ(soundlatch_r) /* AT */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( tnexspce_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xefff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0xf800, 0xf800) AM_WRITE(soundlatch_clear_w) //AT
+	AM_RANGE(0xf800, 0xf800) AM_WRITE(soundlatch_clear_w) /* AT */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_readport, ADDRESS_SPACE_IO, 8 )
@@ -725,12 +720,12 @@ static ADDRESS_MAP_START( sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x0e, 0x0e) AM_WRITE(sound_bank_w)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( tnexspce_sound_readport, ADDRESS_SPACE_IO, 8 ) //AT
+static ADDRESS_MAP_START( tnexspce_sound_readport, ADDRESS_SPACE_IO, 8 ) /* AT */
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x00, 0x00) AM_READ(YM3812_status_port_0_r)
-	AM_RANGE(0x3b, 0x3b) AM_READ(MRA8_NOP) // unknown read port
-	AM_RANGE(0x3d, 0x3d) AM_READ(MRA8_NOP) // unknown read port
-	AM_RANGE(0x7b, 0x7b) AM_READ(MRA8_NOP) // unknown read port
+	AM_RANGE(0x3b, 0x3b) AM_READ(MRA8_NOP) /* unknown read port */
+	AM_RANGE(0x3d, 0x3d) AM_READ(MRA8_NOP) /* unknown read port */
+	AM_RANGE(0x7b, 0x7b) AM_READ(MRA8_NOP) /* unknown read port */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( tnexspce_sound_writeport, ADDRESS_SPACE_IO, 8 )
@@ -738,8 +733,6 @@ static ADDRESS_MAP_START( tnexspce_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x00) AM_WRITE(YM3812_control_port_0_w)
 	AM_RANGE(0x20, 0x20) AM_WRITE(YM3812_write_port_0_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 #define ALPHA68K_PLAYER_INPUT_LSB( player, button3, start, active ) \
 	PORT_BIT( 0x0001, active, IPT_JOYSTICK_UP    ) PORT_PLAYER(player) \
@@ -800,7 +793,7 @@ ADDRESS_MAP_END
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )\
 
 INPUT_PORTS_START( paddlema )
-	PORT_START_TAG("IN0")	// (bottom players)
+	PORT_START_TAG("IN0")	/* (bottom players) */
 	ALPHA68K_PLAYER_INPUT_LSB( 1, IPT_UNKNOWN, IPT_UNKNOWN, IP_ACTIVE_LOW )
 	ALPHA68K_PLAYER_INPUT_MSB( 2, IPT_UNKNOWN, IPT_UNKNOWN, IP_ACTIVE_LOW )
 
@@ -818,15 +811,15 @@ INPUT_PORTS_START( paddlema )
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_SERVICE2 )			// "Test" ?
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_SERVICE2 )			/* "Test" ? */
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	PORT_START_TAG("IN2")	// (top players)
+	PORT_START_TAG("IN2")	/* (top players) */
 	ALPHA68K_PLAYER_INPUT_LSB( 3, IPT_UNKNOWN, IPT_UNKNOWN, IP_ACTIVE_LOW )
 	ALPHA68K_PLAYER_INPUT_MSB( 4, IPT_UNKNOWN, IPT_UNKNOWN, IP_ACTIVE_LOW )
 
-	PORT_START_TAG("IN3") //DSW0
+	PORT_START_TAG("IN3") /* DSW0 */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Coin_B ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 1C_3C ) )
@@ -837,7 +830,7 @@ INPUT_PORTS_START( paddlema )
 	PORT_DIPSETTING(    0x04, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Game_Time ) )				// See notes
+	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Game_Time ) )				/* See notes */
 	PORT_DIPSETTING(    0x00, "1:00" )
 	PORT_DIPSETTING(    0x20, "1:10" )
 	PORT_DIPSETTING(    0x10, "1:20" )
@@ -846,9 +839,9 @@ INPUT_PORTS_START( paddlema )
 	PORT_DIPSETTING(    0x80, "A to B" )
 	PORT_DIPSETTING(    0x00, "A to C" )
 	PORT_DIPSETTING(    0x40, "A to E" )
-//  PORT_DIPSETTING(    0xc0, "A to B" )                // Possibility of "A only" in another version ?
+/* PORT_DIPSETTING(    0xc0, "A to B" )                // Possibility of "A only" in another version ? */
 
-	PORT_START_TAG("IN4")	// DSW1
+	PORT_START_TAG("IN4")	/* DSW1 */
 	PORT_SERVICE( 0x01, IP_ACTIVE_HIGH )
 	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
@@ -892,12 +885,12 @@ INPUT_PORTS_START( timesold )
 	PORT_DIPNAME( 0x18, 0x18, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x18, DEF_STR( Normal ) )
-//  PORT_DIPSETTING(    0x08, DEF_STR( Normal ) )
-	PORT_DIPSETTING(    0x10, DEF_STR( Hard ) )					// "Difficult"
+/* PORT_DIPSETTING(    0x08, DEF_STR( Normal ) ) */
+	PORT_DIPSETTING(    0x10, DEF_STR( Hard ) )					/* "Difficult" */
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Language ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( English ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Japanese ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )			// See notes
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )			/* See notes */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x80, "Invulnerability (Cheat)")
@@ -944,12 +937,12 @@ INPUT_PORTS_START( btlfield )
 	PORT_DIPNAME( 0x18, 0x18, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x18, DEF_STR( Normal ) )
-//  PORT_DIPSETTING(    0x08, DEF_STR( Normal ) )
-	PORT_DIPSETTING(    0x10, DEF_STR( Hard ) )					// "Difficult"
+/* PORT_DIPSETTING(    0x08, DEF_STR( Normal ) ) */
+	PORT_DIPSETTING(    0x10, DEF_STR( Hard ) )					/* "Difficult" */
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Language ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( English ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Japanese ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )			// See notes
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )			/* See notes */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x80, "Invulnerability (Cheat)")
@@ -995,12 +988,12 @@ INPUT_PORTS_START( btlfildb )
 	PORT_DIPNAME( 0x18, 0x18, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x18, DEF_STR( Normal ) )
-//  PORT_DIPSETTING(    0x08, DEF_STR( Normal ) )
-	PORT_DIPSETTING(    0x10, DEF_STR( Hard ) )					// "Difficult"
+/* PORT_DIPSETTING(    0x08, DEF_STR( Normal ) ) */
+	PORT_DIPSETTING(    0x10, DEF_STR( Hard ) )					/* "Difficult" */
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Language ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( English ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Japanese ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )			// See notes
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )			/* See notes */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x80, "Invulnerability (Cheat)")
@@ -1053,14 +1046,14 @@ INPUT_PORTS_START( skysoldr )
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x18, 0x18, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(    0x08, DEF_STR( Easy ) )					// "1"
-	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )				// "2"
-	PORT_DIPSETTING(    0x18, DEF_STR( Hard ) )					// "3"
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )				// "4"
+	PORT_DIPSETTING(    0x08, DEF_STR( Easy ) )					/* "1" */
+	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )				/* "2" */
+	PORT_DIPSETTING(    0x18, DEF_STR( Hard ) )					/* "3" */
+	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )				/* "4" */
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Language ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( English ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Japanese ) )
-	PORT_DIPNAME( 0x40, 0x40, "Manufacturer" )			// See notes
+	PORT_DIPNAME( 0x40, 0x40, "Manufacturer" )			/* See notes */
 	PORT_DIPSETTING(    0x40, "SNK" )
 	PORT_DIPSETTING(    0x00, "Romstar" )
 	PORT_DIPNAME( 0x80, 0x80, "Invulnerability (Cheat)")
@@ -1169,10 +1162,10 @@ INPUT_PORTS_START( skyadvnt )
 	PORT_DIPSETTING(    0x0c, "3" )
 	PORT_DIPSETTING(    0x04, "4" )
 	PORT_DIPSETTING(    0x00, "5" )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )		// See notes
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )		/* See notes */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Difficulty ) )	// See notes
+	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Difficulty ) )	/* See notes */
 	PORT_DIPSETTING(    0x40, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x60, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Hard ) )
@@ -1215,10 +1208,10 @@ INPUT_PORTS_START( skyadvnu )
 	PORT_DIPSETTING(    0x0c, "3" )
 	PORT_DIPSETTING(    0x04, "4" )
 	PORT_DIPSETTING(    0x00, "5" )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )		// See notes
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )		/* See notes */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Difficulty ) )	// See notes
+	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Difficulty ) )	/* See notes */
 	PORT_DIPSETTING(    0x40, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x60, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Hard ) )
@@ -1267,9 +1260,9 @@ INPUT_PORTS_START( gangwars )
 	PORT_DIPSETTING(    0x0c, "3" )
 	PORT_DIPSETTING(    0x04, "4" )
 	PORT_DIPSETTING(    0x00, "5" )
-	PORT_DIPNAME( 0x10, 0x00, "Timer Speed" )		// Check code at 0x01923a
-	PORT_DIPSETTING(    0x00, DEF_STR( Normal ) )		// 1 second = 0x01ff
-	PORT_DIPSETTING(    0x10, "Fast" )			// 1 second = 0x013f
+	PORT_DIPNAME( 0x10, 0x00, "Timer Speed" )		/* Check code at 0x01923a */
+	PORT_DIPSETTING(    0x00, DEF_STR( Normal ) )		/* 1 second = 0x01ff */
+	PORT_DIPSETTING(    0x10, "Fast" )			/* 1 second = 0x013f */
 	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x60, DEF_STR( Normal ) )
@@ -1321,9 +1314,9 @@ INPUT_PORTS_START( gangwarb )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x08, "3" )
 	PORT_DIPSETTING(    0x00, "4" )
-	PORT_DIPNAME( 0x10, 0x00, "Timer Speed" )		// Check code at 0x01923a
-	PORT_DIPSETTING(    0x00, DEF_STR( Normal ) )		// 1 second = 0x01ff
-	PORT_DIPSETTING(    0x10, "Fast" )			// 1 second = 0x013f
+	PORT_DIPNAME( 0x10, 0x00, "Timer Speed" )		/* Check code at 0x01923a */
+	PORT_DIPSETTING(    0x00, DEF_STR( Normal ) )		/* 1 second = 0x01ff */
+	PORT_DIPSETTING(    0x10, "Fast" )			/* 1 second = 0x013f */
 	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x60, DEF_STR( Normal ) )
@@ -1367,7 +1360,7 @@ INPUT_PORTS_START( sbasebal )
 #if SBASEBAL_HACK
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
 #else
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNUSED )	// COIN2 - unused due to code at 0x0002b4
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNUSED )	/* COIN2 - unused due to code at 0x0002b4 */
 #endif
 
 	PORT_START_TAG("IN3")  /* Service + dip */
@@ -1384,7 +1377,7 @@ INPUT_PORTS_START( sbasebal )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	// Check code at 0x0089e6
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	/* Check code at 0x0089e6 */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0xc0, 0x80, DEF_STR( Game_Time ) )
@@ -1401,7 +1394,7 @@ INPUT_PORTS_START( sbasebal )
 #endif
 
 	PORT_START_TAG("IN4") /* A 6 way dip switch */
-	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) )	// Check code at 0x009d3a
+	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) )	/* Check code at 0x009d3a */
 	PORT_DIPSETTING(    0x02, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Hard ) )
@@ -1487,8 +1480,6 @@ INPUT_PORTS_START( tnexspce )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,    /* 8*8 chars */
@@ -1543,7 +1534,7 @@ static const gfx_layout tnexspce_layout =
 	8,8,    /* 8x8 */
 	RGN_FRAC(1,1),  /* Number of tiles */
 	4,      /* 4 bits per pixel */
-	{ 8,12,0,4 }, //AT: changed bit plane sequence
+	{ 8,12,0,4 }, /* AT: changed bit plane sequence */
 	{ 8*16+3, 8*16+2, 8*16+1, 8*16+0, 3, 2, 1, 0 },
 	{ 0*16, 1*16, 2*16, 3*16, 4*16, 5*16, 6*16, 7*16 },
 	32*8 /* every char takes 32 consecutive bytes */
@@ -1559,8 +1550,6 @@ static const gfx_layout paddle_layout =
 	{ 0*8, 1*8, 2*8, 3*8, 4*8, 5*8, 6*8, 7*8 },
 	16*8    /* every char takes 16 consecutive bytes */
 };
-
-/******************************************************************************/
 
 static const gfx_decode alpha68k_II_gfxdecodeinfo[] =
 {
@@ -1588,8 +1577,6 @@ static const gfx_decode tnexspce_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/******************************************************************************/
-
 static struct YM2203interface ym2203_interface =
 {
 	soundlatch_r
@@ -1612,9 +1599,7 @@ static INTERRUPT_GEN( alpha68k_interrupt )
 	else
 		cpunum_set_input_line(0, 2, HOLD_LINE);
 }
-//ZT
-
-/******************************************************************************/
+/* ZT */
 
 static MACHINE_DRIVER_START( alpha68k_I )
 
@@ -1623,7 +1608,7 @@ static MACHINE_DRIVER_START( alpha68k_I )
 	MDRV_CPU_PROGRAM_MAP(alpha68k_I_readmem,alpha68k_I_writemem)
 	MDRV_CPU_VBLANK_INT(irq1_line_hold,1)/* VBL */
 
-	MDRV_CPU_ADD(Z80, 4000000) // 4Mhz seems to yield the correct tone
+	MDRV_CPU_ADD(Z80, 4000000) /* 4Mhz seems to yield the correct tone */
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(alpha68k_I_s_readmem, alpha68k_I_s_writemem)
 
@@ -1635,11 +1620,11 @@ static MACHINE_DRIVER_START( alpha68k_I )
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
 	MDRV_GFXDECODE(paddle_gfxdecodeinfo)
-//AT
+/* AT */
 	MDRV_PALETTE_LENGTH(256)
 	MDRV_COLORTABLE_LENGTH(1024)
 	MDRV_PALETTE_INIT(paddlem)
-//ZT
+/* ZT */
 	MDRV_VIDEO_UPDATE(alpha68k_I)
 
 	/* sound hardware */
@@ -1661,7 +1646,7 @@ static MACHINE_DRIVER_START( alpha68k_II )
 	/* audio CPU */ /* Correct?? */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
 	MDRV_CPU_IO_MAP(sound_readport,sound_writeport)
-	MDRV_CPU_PERIODIC_INT(nmi_line_pulse, TIME_IN_HZ(7500)) //AT
+	MDRV_CPU_PERIODIC_INT(nmi_line_pulse, TIME_IN_HZ(7500)) /* AT */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -1698,7 +1683,7 @@ static MACHINE_DRIVER_START( btlfildb )
 	MDRV_CPU_VBLANK_INT(alpha68k_interrupt,2)
 MACHINE_DRIVER_END
 
-//AT
+/* AT */
 static MACHINE_DRIVER_START( alpha68k_II_gm )
 
 	/* basic machine hardware */
@@ -1740,7 +1725,7 @@ static MACHINE_DRIVER_START( alpha68k_II_gm )
 	MDRV_SOUND_ADD(DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.75)
 MACHINE_DRIVER_END
-//ZT
+/* ZT */
 
 static MACHINE_DRIVER_START( alpha68k_V )
 
@@ -1753,7 +1738,7 @@ static MACHINE_DRIVER_START( alpha68k_V )
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
 	MDRV_CPU_IO_MAP(sound_readport,sound_writeport)
-	MDRV_CPU_PERIODIC_INT(nmi_line_pulse, TIME_IN_HZ(8500)) //AT
+	MDRV_CPU_PERIODIC_INT(nmi_line_pulse, TIME_IN_HZ(8500)) /* AT */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -1795,7 +1780,7 @@ static MACHINE_DRIVER_START( alpha68k_V_sb )
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
 	MDRV_CPU_IO_MAP(sound_readport,sound_writeport)
-	MDRV_CPU_PERIODIC_INT(nmi_line_pulse, TIME_IN_HZ(8500)) //AT
+	MDRV_CPU_PERIODIC_INT(nmi_line_pulse, TIME_IN_HZ(8500)) /* AT */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -1862,8 +1847,6 @@ static MACHINE_DRIVER_START( tnexspce )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/******************************************************************************/
 
 ROM_START( paddlema )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )
@@ -2092,15 +2075,15 @@ ROM_START( goldmedl )
 	ROM_LOAD16_BYTE( "gm.4",      0x00001,  0x10000, CRC(16db4326) SHA1(7c82afcdabbb9ce082025b444ad967817ba36879) )
 	ROM_LOAD16_BYTE( "gm.1",      0x20000,  0x10000, CRC(54a11e28) SHA1(5e36c86b4d30b07539d9d00c682cbc3d88b6ba01) )
 	ROM_LOAD16_BYTE( "gm.2",      0x20001,  0x10000, CRC(4b6a13e4) SHA1(fb6bd4690f4f7aa7ae082c31c366c09e1eda801d) )
-//AT
+/* AT */
 
-	ROM_REGION( 0x80000, REGION_CPU2, 0 ) // banking is slightly different from other Alpha68kII games
-	ROM_LOAD( "38.bin",          0x00000,  0x08000, CRC(4bf251b8) SHA1(d69a6607e92dbe8081c7c66b6853f02d578ef73f) ) // we use the bootleg set instead
+	ROM_REGION( 0x80000, REGION_CPU2, 0 ) /* banking is slightly different from other Alpha68kII games */
+	ROM_LOAD( "38.bin",          0x00000,  0x08000, CRC(4bf251b8) SHA1(d69a6607e92dbe8081c7c66b6853f02d578ef73f) ) /* we use the bootleg set instead */
 	ROM_CONTINUE(                0x18000,  0x08000 )
 	ROM_LOAD( "39.bin",          0x20000,  0x10000, CRC(1d92be86) SHA1(9b6e7141653ee7b7b1915a545d381419aec4e483) )
 	ROM_LOAD( "40.bin",          0x30000,  0x10000, CRC(8dafc4e8) SHA1(7d4898557ad638ab8461060bc7ae406d7d24c5a4) )
 	ROM_LOAD( "1.bin",           0x40000,  0x10000, CRC(1e78062c) SHA1(821c037edf32eb8b03e5c487d3bab0622337e80b) )
-//ZT
+/* ZT */
 	ROM_REGION( 0x010000, REGION_GFX1, ROMREGION_DISPOSE )  /* chars */
 	ROM_LOAD( "gm.5",           0x000000, 0x08000, CRC(667f33f1) SHA1(6d05603b49927f09c9bb34e787b003eceaaf7062) )
 	ROM_LOAD( "gm.6",           0x008000, 0x08000, CRC(56020b13) SHA1(17e176a9c82ed0d6cb5c4014034ce4e16b8ef4fb) )
@@ -2112,7 +2095,7 @@ ROM_START( goldmedl )
 	ROM_LOAD( "goldchr0.c43",   0x180000, 0x80000, CRC(76572c3f) SHA1(e7a1abf4240510810a0f9663295c0fbab9e55a63) )
 ROM_END
 
-// it runs in an Alpha-68K96III system board
+/* it runs in an Alpha-68K96III system board */
 ROM_START( goldmeda )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "gm3-7.bin", 0x00000, 0x10000, CRC(11a63f4c) SHA1(840a8f1f6d80d0395c65f8ad30cc6bfe5a9693f4) )
@@ -2120,8 +2103,8 @@ ROM_START( goldmeda )
 	ROM_LOAD16_BYTE( "gm1-7.bin", 0x20000, 0x10000, CRC(6d87b8a6) SHA1(6f47b42d6577691334784e961a991de2ad67f677) )
 	ROM_LOAD16_BYTE( "gm2-7.bin", 0x20001, 0x10000, CRC(8d579505) SHA1(81f225edbba1cac65275e2929336d076afbbd2bf) )
 
-	ROM_REGION( 0x80000, REGION_CPU2, 0 ) // banking is slightly different from other Alpha68kII games
-	ROM_LOAD( "38.bin",          0x00000,  0x08000, CRC(4bf251b8) SHA1(d69a6607e92dbe8081c7c66b6853f02d578ef73f) ) // we use the bootleg set instead
+	ROM_REGION( 0x80000, REGION_CPU2, 0 ) /* banking is slightly different from other Alpha68kII games */
+	ROM_LOAD( "38.bin",          0x00000,  0x08000, CRC(4bf251b8) SHA1(d69a6607e92dbe8081c7c66b6853f02d578ef73f) ) /* we use the bootleg set instead */
 	ROM_CONTINUE(                0x18000,  0x08000 )
 	ROM_LOAD( "39.bin",          0x20000,  0x10000, CRC(1d92be86) SHA1(9b6e7141653ee7b7b1915a545d381419aec4e483) )
 	ROM_LOAD( "40.bin",          0x30000,  0x10000, CRC(8dafc4e8) SHA1(7d4898557ad638ab8461060bc7ae406d7d24c5a4) )
@@ -2137,11 +2120,11 @@ ROM_START( goldmeda )
 	ROM_LOAD( "goldchr1.c44",   0x100000, 0x80000, CRC(55db41cd) SHA1(15fa192ea2b829dc6dc0cb88fc2c5e5a30af6c91) )
 	ROM_LOAD( "goldchr0.c43",   0x180000, 0x80000, CRC(76572c3f) SHA1(e7a1abf4240510810a0f9663295c0fbab9e55a63) )
 
-	ROM_REGION( 0x10000, REGION_USER1, 0 ) // unknown
+	ROM_REGION( 0x10000, REGION_USER1, 0 ) /* unknown */
 	ROM_LOAD( "gm5-1.bin", 0x000000, 0x10000, CRC(77c601a3) SHA1(5db88b0000fa5e460aa431ca7b75e8fcf629e31e) )
 ROM_END
 
-//AT: the bootleg set has strong resemblance of "goldmed7" on an Alpha-68K96III system board
+/* AT: the bootleg set has strong resemblance of "goldmed7" on an Alpha-68K96III system board */
 ROM_START( goldmedb )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "l_3.bin",   0x00000,  0x10000, CRC(5e106bcf) SHA1(421ddfdd5ef1e9b5b7c45617fd690df982d63c4b) )
@@ -2149,7 +2132,7 @@ ROM_START( goldmedb )
 	ROM_LOAD16_BYTE( "l_1.bin",   0x20000,  0x08000, CRC(7eec7ee5) SHA1(4fbb0832f50a83e5060c6891aacccc8f28a84086) )
 	ROM_LOAD16_BYTE( "l_2.bin",   0x20001,  0x08000, CRC(bf59e4f9) SHA1(76c276c54f0f1cc08db7f0169fb7a1357278a1fd) )
 
-	ROM_REGION( 0x80000, REGION_CPU2, 0 ) //AT: looks identical to goldsnd0.c47
+	ROM_REGION( 0x80000, REGION_CPU2, 0 ) /* AT: looks identical to goldsnd0.c47 */
 	ROM_LOAD( "38.bin",          0x00000,  0x08000, CRC(4bf251b8) SHA1(d69a6607e92dbe8081c7c66b6853f02d578ef73f) )
 	ROM_CONTINUE(                0x18000,  0x08000 )
 	ROM_LOAD( "39.bin",          0x20000,  0x10000, CRC(1d92be86) SHA1(9b6e7141653ee7b7b1915a545d381419aec4e483) )
@@ -2159,7 +2142,7 @@ ROM_START( goldmedb )
 	ROM_REGION( 0x010000, REGION_GFX1, ROMREGION_DISPOSE )  /* chars */
 	ROM_LOAD( "gm.5",           0x000000, 0x08000, CRC(667f33f1) SHA1(6d05603b49927f09c9bb34e787b003eceaaf7062) )
 	ROM_LOAD( "gm.6",           0x008000, 0x08000, CRC(56020b13) SHA1(17e176a9c82ed0d6cb5c4014034ce4e16b8ef4fb) )
-//  ROM_LOAD( "33.bin",         0x000000, 0x10000, CRC(05600b13) )
+/* ROM_LOAD( "33.bin",         0x000000, 0x10000, CRC(05600b13) ) */
 
 	/* I haven't yet verified if these are the same as the bootleg */
 
@@ -2169,8 +2152,8 @@ ROM_START( goldmedb )
 	ROM_LOAD( "goldchr1.c44",   0x100000, 0x80000, CRC(55db41cd) SHA1(15fa192ea2b829dc6dc0cb88fc2c5e5a30af6c91) )
 	ROM_LOAD( "goldchr0.c43",   0x180000, 0x80000, CRC(76572c3f) SHA1(e7a1abf4240510810a0f9663295c0fbab9e55a63) )
 
-	ROM_REGION( 0x10000, REGION_USER1, 0 ) //AT: banked data for the main 68k code?
-	ROM_LOAD( "l_5.bin",   0x00000,  0x10000, CRC(77c601a3) SHA1(5db88b0000fa5e460aa431ca7b75e8fcf629e31e) ) // identical to gm5-1.bin in "goldmed7"
+	ROM_REGION( 0x10000, REGION_USER1, 0 ) /* AT: banked data for the main 68k code? */
+	ROM_LOAD( "l_5.bin",   0x00000,  0x10000, CRC(77c601a3) SHA1(5db88b0000fa5e460aa431ca7b75e8fcf629e31e) ) /* identical to gm5-1.bin in "goldmed7" */
 ROM_END
 
 ROM_START( skyadvnt )
@@ -2252,13 +2235,11 @@ ROM_START( gangwars )
 	ROM_LOAD( "u11",            0x30000, 0x10000, CRC(2218ceb9) SHA1(69a843308cb0628ad856a09a33cd148f36ce0d24) )
 
 /*
-
-These roms are from the bootleg version, the original graphics
-should be the same.  The original uses 4 512k mask roms and 4 128k
-eeproms to store the same data.  The 512k roms are not dumped but
-the 128k ones are and match these ones.
-
-*/
+ * These roms are from the bootleg version, the original graphics
+ * should be the same.  The original uses 4 512k mask roms and 4 128k
+ * eeproms to store the same data.  The 512k roms are not dumped but
+ * the 128k ones are and match these ones.
+ */
 
 	ROM_REGION( 0x020000, REGION_GFX1, ROMREGION_DISPOSE )  /* chars */
 	ROM_LOAD( "gwb_ic.m19",     0x000000, 0x10000, CRC(b75bf1d0) SHA1(c22c0049274c45701be0a7be2afc0517620a3a10) )
@@ -2272,8 +2253,8 @@ the 128k ones are and match these ones.
 	ROM_LOAD( "gwb_ic.313",     0x050000, 0x10000, CRC(c18f4ca8) SHA1(f5cb666d5aa53f201b6664d1c18b89a211230e78) )
 	ROM_LOAD( "gwb_ic.314",     0x060000, 0x10000, CRC(dfc44b60) SHA1(311422d4ea77118c0058e9f1a824f74cfa79cb87) )
 	ROM_LOAD( "gwb_ic.307",     0x070000, 0x10000, CRC(28082a7f) SHA1(e30bade13e03bca49c1f7001c9440ce251ece15d) )
-//  ROM_LOAD( "gwb_ic.320",     0x080000, 0x10000, CRC(9a7b51d8) SHA1(0ab01972d838c938bfd07d7b4661a0ecd009b2cb) )
-	ROM_LOAD( "gwb_ic.280",     0x080000, 0x10000, CRC(222b3dcd) SHA1(f9afe24c01daefe61939672efa2cb68bcc7235f0) ) //AT
+/* ROM_LOAD( "gwb_ic.320",     0x080000, 0x10000, CRC(9a7b51d8) SHA1(0ab01972d838c938bfd07d7b4661a0ecd009b2cb) ) */
+	ROM_LOAD( "gwb_ic.280",     0x080000, 0x10000, CRC(222b3dcd) SHA1(f9afe24c01daefe61939672efa2cb68bcc7235f0) ) /* AT */
 	ROM_LOAD( "gwb_ic.321",     0x090000, 0x10000, CRC(6b421c7b) SHA1(d96f91dc7e5f46990b05701483edf43a828a8879) )
 	ROM_LOAD( "gwb_ic.300",     0x0a0000, 0x10000, CRC(f3fa0877) SHA1(7950ef86ee66d19693f0b7071a3a34d9200f5a19) )
 	ROM_LOAD( "gwb_ic.301",     0x0b0000, 0x10000, CRC(f8c866de) SHA1(c6baa41bab35d4d9e80c5c52db74e9eb6b9605f5) )
@@ -2283,8 +2264,8 @@ the 128k ones are and match these ones.
 	ROM_LOAD( "gwb_ic.305",     0x0f0000, 0x10000, CRC(5e04a9aa) SHA1(663330b467eb6406719d4d6cf7b05835b1600a37) )
 	ROM_LOAD( "gwb_ic.306",     0x100000, 0x10000, CRC(e2172955) SHA1(af13776e6537e736815a1180a1f6bad385724b0c) )
 	ROM_LOAD( "gwb_ic.299",     0x110000, 0x10000, CRC(e39f5599) SHA1(3c08a8163b528ebbcb627c511ccc2edacf0653c2) )
-//  ROM_LOAD( "gwb_ic.318",     0x120000, 0x10000, CRC(9aeaddf9) SHA1(d609314015376672be8147b9eabbfe4c5611ab73) )
-	ROM_LOAD( "gwb_ic.320",     0x120000, 0x10000, CRC(9a7b51d8) SHA1(0ab01972d838c938bfd07d7b4661a0ecd009b2cb) ) //AT
+/* ROM_LOAD( "gwb_ic.318",     0x120000, 0x10000, CRC(9aeaddf9) SHA1(d609314015376672be8147b9eabbfe4c5611ab73) ) */
+	ROM_LOAD( "gwb_ic.320",     0x120000, 0x10000, CRC(9a7b51d8) SHA1(0ab01972d838c938bfd07d7b4661a0ecd009b2cb) ) /* AT */
 	ROM_LOAD( "gwb_ic.319",     0x130000, 0x10000, CRC(c5b862b7) SHA1(a48be3e32ae5a656d8d239796e6e7bddd4a0805b) )
 	ROM_LOAD( "gwb_ic.292",     0x140000, 0x10000, CRC(c125f7be) SHA1(5d68abd91fa4fa18275c0597c51ce6d3e743d84d) )
 	ROM_LOAD( "gwb_ic.293",     0x150000, 0x10000, CRC(c04fce8e) SHA1(499edd3b16770d20368f49e5c66c299740831ff0) )
@@ -2294,8 +2275,8 @@ the 128k ones are and match these ones.
 	ROM_LOAD( "gwb_ic.297",     0x190000, 0x10000, CRC(10373f63) SHA1(98ee65c68823530ad2eefd6e570db2f38b59c48e) )
 	ROM_LOAD( "gwb_ic.298",     0x1a0000, 0x10000, CRC(df37ec4d) SHA1(d2670dde87970a6f33ca3cd81bdc9991d663bac6) )
 	ROM_LOAD( "gwb_ic.291",     0x1b0000, 0x10000, CRC(beb07a2e) SHA1(f2751bef1850db7173f119fc0cfeefdf47ed7a86) )
-//  ROM_LOAD( "gwb_ic.316",     0x1c0000, 0x10000, CRC(655b1518) SHA1(d97fd911901f92786bc22dac8e085cf4fa0cb1e9) )
-	ROM_LOAD( "gwb_ic.318",     0x1c0000, 0x10000, CRC(9aeaddf9) SHA1(d609314015376672be8147b9eabbfe4c5611ab73) ) //AT
+/* ROM_LOAD( "gwb_ic.316",     0x1c0000, 0x10000, CRC(655b1518) SHA1(d97fd911901f92786bc22dac8e085cf4fa0cb1e9) ) */
+	ROM_LOAD( "gwb_ic.318",     0x1c0000, 0x10000, CRC(9aeaddf9) SHA1(d609314015376672be8147b9eabbfe4c5611ab73) ) /* AT */
 	ROM_LOAD( "gwb_ic.317",     0x1d0000, 0x10000, CRC(1622fadd) SHA1(240eaf117145773e388220513c2906ad2ac5d68b) )
 	ROM_LOAD( "gwb_ic.284",     0x1e0000, 0x10000, CRC(4aa95d66) SHA1(e5bb51fd32a7e9dc23aa13de35b8757dc11f7908) )
 	ROM_LOAD( "gwb_ic.285",     0x1f0000, 0x10000, CRC(3a1f3ce0) SHA1(edd8820111a3ef9558286280dc819c6d9f21212f) )
@@ -2305,8 +2286,8 @@ the 128k ones are and match these ones.
 	ROM_LOAD( "gwb_ic.289",     0x230000, 0x10000, CRC(c754d69f) SHA1(e64b8e1f719f5a95b7bcab2d25a40c8b819f7d4f) )
 	ROM_LOAD( "gwb_ic.290",     0x240000, 0x10000, CRC(306d1963) SHA1(2f19ba97b9bd1744b656095ae0244df2db03b09b) )
 	ROM_LOAD( "gwb_ic.283",     0x250000, 0x10000, CRC(b46e5761) SHA1(3c4c13c5896186fe36ace8704afeef84b0a0cb78) )
-//  ROM_LOAD( "gwb_ic.280",     0x260000, 0x10000, CRC(222b3dcd) SHA1(f9afe24c01daefe61939672efa2cb68bcc7235f0) )
-	ROM_LOAD( "gwb_ic.316",     0x260000, 0x10000, CRC(655b1518) SHA1(d97fd911901f92786bc22dac8e085cf4fa0cb1e9) ) //AT
+/* ROM_LOAD( "gwb_ic.280",     0x260000, 0x10000, CRC(222b3dcd) SHA1(f9afe24c01daefe61939672efa2cb68bcc7235f0) ) */
+	ROM_LOAD( "gwb_ic.316",     0x260000, 0x10000, CRC(655b1518) SHA1(d97fd911901f92786bc22dac8e085cf4fa0cb1e9) ) /* AT */
 	ROM_LOAD( "gwb_ic.315",     0x270000, 0x10000, CRC(e7c9b103) SHA1(6f70ca9b6a7439f9250145477f682f7487e11710) )
 
 	ROM_REGION16_BE( 0x40000, REGION_USER1, 0 ) /* Extra code bank */
@@ -2338,8 +2319,8 @@ ROM_START( gangwarb )
 	ROM_LOAD( "gwb_ic.313",     0x050000, 0x10000, CRC(c18f4ca8) SHA1(f5cb666d5aa53f201b6664d1c18b89a211230e78) )
 	ROM_LOAD( "gwb_ic.314",     0x060000, 0x10000, CRC(dfc44b60) SHA1(311422d4ea77118c0058e9f1a824f74cfa79cb87) )
 	ROM_LOAD( "gwb_ic.307",     0x070000, 0x10000, CRC(28082a7f) SHA1(e30bade13e03bca49c1f7001c9440ce251ece15d) )
-//  ROM_LOAD( "gwb_ic.320",     0x080000, 0x10000, CRC(9a7b51d8) SHA1(0ab01972d838c938bfd07d7b4661a0ecd009b2cb) )
-	ROM_LOAD( "gwb_ic.280",     0x080000, 0x10000, CRC(222b3dcd) SHA1(f9afe24c01daefe61939672efa2cb68bcc7235f0) ) //AT
+/* ROM_LOAD( "gwb_ic.320",     0x080000, 0x10000, CRC(9a7b51d8) SHA1(0ab01972d838c938bfd07d7b4661a0ecd009b2cb) ) */
+	ROM_LOAD( "gwb_ic.280",     0x080000, 0x10000, CRC(222b3dcd) SHA1(f9afe24c01daefe61939672efa2cb68bcc7235f0) ) /* AT */
 	ROM_LOAD( "gwb_ic.321",     0x090000, 0x10000, CRC(6b421c7b) SHA1(d96f91dc7e5f46990b05701483edf43a828a8879) )
 	ROM_LOAD( "gwb_ic.300",     0x0a0000, 0x10000, CRC(f3fa0877) SHA1(7950ef86ee66d19693f0b7071a3a34d9200f5a19) )
 	ROM_LOAD( "gwb_ic.301",     0x0b0000, 0x10000, CRC(f8c866de) SHA1(c6baa41bab35d4d9e80c5c52db74e9eb6b9605f5) )
@@ -2349,8 +2330,8 @@ ROM_START( gangwarb )
 	ROM_LOAD( "gwb_ic.305",     0x0f0000, 0x10000, CRC(5e04a9aa) SHA1(663330b467eb6406719d4d6cf7b05835b1600a37) )
 	ROM_LOAD( "gwb_ic.306",     0x100000, 0x10000, CRC(e2172955) SHA1(af13776e6537e736815a1180a1f6bad385724b0c) )
 	ROM_LOAD( "gwb_ic.299",     0x110000, 0x10000, CRC(e39f5599) SHA1(3c08a8163b528ebbcb627c511ccc2edacf0653c2) )
-//  ROM_LOAD( "gwb_ic.318",     0x120000, 0x10000, CRC(9aeaddf9) SHA1(d609314015376672be8147b9eabbfe4c5611ab73) )
-	ROM_LOAD( "gwb_ic.320",     0x120000, 0x10000, CRC(9a7b51d8) SHA1(0ab01972d838c938bfd07d7b4661a0ecd009b2cb) ) //AT
+/* ROM_LOAD( "gwb_ic.318",     0x120000, 0x10000, CRC(9aeaddf9) SHA1(d609314015376672be8147b9eabbfe4c5611ab73) ) */
+	ROM_LOAD( "gwb_ic.320",     0x120000, 0x10000, CRC(9a7b51d8) SHA1(0ab01972d838c938bfd07d7b4661a0ecd009b2cb) ) /* AT */
 	ROM_LOAD( "gwb_ic.319",     0x130000, 0x10000, CRC(c5b862b7) SHA1(a48be3e32ae5a656d8d239796e6e7bddd4a0805b) )
 	ROM_LOAD( "gwb_ic.292",     0x140000, 0x10000, CRC(c125f7be) SHA1(5d68abd91fa4fa18275c0597c51ce6d3e743d84d) )
 	ROM_LOAD( "gwb_ic.293",     0x150000, 0x10000, CRC(c04fce8e) SHA1(499edd3b16770d20368f49e5c66c299740831ff0) )
@@ -2360,8 +2341,8 @@ ROM_START( gangwarb )
 	ROM_LOAD( "gwb_ic.297",     0x190000, 0x10000, CRC(10373f63) SHA1(98ee65c68823530ad2eefd6e570db2f38b59c48e) )
 	ROM_LOAD( "gwb_ic.298",     0x1a0000, 0x10000, CRC(df37ec4d) SHA1(d2670dde87970a6f33ca3cd81bdc9991d663bac6) )
 	ROM_LOAD( "gwb_ic.291",     0x1b0000, 0x10000, CRC(beb07a2e) SHA1(f2751bef1850db7173f119fc0cfeefdf47ed7a86) )
-//  ROM_LOAD( "gwb_ic.316",     0x1c0000, 0x10000, CRC(655b1518) SHA1(d97fd911901f92786bc22dac8e085cf4fa0cb1e9) )
-	ROM_LOAD( "gwb_ic.318",     0x1c0000, 0x10000, CRC(9aeaddf9) SHA1(d609314015376672be8147b9eabbfe4c5611ab73) ) //AT
+/* ROM_LOAD( "gwb_ic.316",     0x1c0000, 0x10000, CRC(655b1518) SHA1(d97fd911901f92786bc22dac8e085cf4fa0cb1e9) ) */
+	ROM_LOAD( "gwb_ic.318",     0x1c0000, 0x10000, CRC(9aeaddf9) SHA1(d609314015376672be8147b9eabbfe4c5611ab73) ) /* AT */
 	ROM_LOAD( "gwb_ic.317",     0x1d0000, 0x10000, CRC(1622fadd) SHA1(240eaf117145773e388220513c2906ad2ac5d68b) )
 	ROM_LOAD( "gwb_ic.284",     0x1e0000, 0x10000, CRC(4aa95d66) SHA1(e5bb51fd32a7e9dc23aa13de35b8757dc11f7908) )
 	ROM_LOAD( "gwb_ic.285",     0x1f0000, 0x10000, CRC(3a1f3ce0) SHA1(edd8820111a3ef9558286280dc819c6d9f21212f) )
@@ -2371,8 +2352,8 @@ ROM_START( gangwarb )
 	ROM_LOAD( "gwb_ic.289",     0x230000, 0x10000, CRC(c754d69f) SHA1(e64b8e1f719f5a95b7bcab2d25a40c8b819f7d4f) )
 	ROM_LOAD( "gwb_ic.290",     0x240000, 0x10000, CRC(306d1963) SHA1(2f19ba97b9bd1744b656095ae0244df2db03b09b) )
 	ROM_LOAD( "gwb_ic.283",     0x250000, 0x10000, CRC(b46e5761) SHA1(3c4c13c5896186fe36ace8704afeef84b0a0cb78) )
-//  ROM_LOAD( "gwb_ic.280",     0x260000, 0x10000, CRC(222b3dcd) SHA1(f9afe24c01daefe61939672efa2cb68bcc7235f0) )
-	ROM_LOAD( "gwb_ic.316",     0x260000, 0x10000, CRC(655b1518) SHA1(d97fd911901f92786bc22dac8e085cf4fa0cb1e9) ) //AT
+/* ROM_LOAD( "gwb_ic.280",     0x260000, 0x10000, CRC(222b3dcd) SHA1(f9afe24c01daefe61939672efa2cb68bcc7235f0) ) */
+	ROM_LOAD( "gwb_ic.316",     0x260000, 0x10000, CRC(655b1518) SHA1(d97fd911901f92786bc22dac8e085cf4fa0cb1e9) ) /* AT */
 	ROM_LOAD( "gwb_ic.315",     0x270000, 0x10000, CRC(e7c9b103) SHA1(6f70ca9b6a7439f9250145477f682f7487e11710) )
 
 	ROM_REGION16_BE( 0x40000, REGION_USER1, 0 ) /* Extra code bank */
@@ -2416,15 +2397,13 @@ ROM_START( tnextspc )
 	ROM_REGION( 0x8000, REGION_USER1, 0 )
 	ROM_LOAD( "ns_2.bin",    0x0000,  0x8000,  CRC(05771d48) SHA1(9e9376b1449679f554eabf8cea023714dd1ed487) ) /* Colour lookup */
 
-	ROM_REGION( 0x1000, REGION_PROMS, 0 ) //AT: corrected PROM order
+	ROM_REGION( 0x1000, REGION_PROMS, 0 ) /* AT: corrected PROM order */
 	ROM_LOAD( "ns_p2.prm", 0x0000,  0x0100,  CRC(1f388d48) SHA1(5e7dc37b4e177483f4fc65b801dca8ef132ac282) ) /* R */
 	ROM_LOAD( "ns_p3.prm", 0x0100,  0x0100,  CRC(0254533a) SHA1(d0ec0d03ed78482cd9344661eab3305640e85682) ) /* G */
 	ROM_LOAD( "ns_p1.prm", 0x0200,  0x0100,  CRC(488fd0e9) SHA1(cde18e9ca0b320ded821bea537c88424b02e8910) ) /* B */
 	ROM_LOAD( "ns_p5.prm", 0x0300,  0x0400,  CRC(9c8527bf) SHA1(6b52ab37ea6c07a4814ed33deadd59d137b5fd4d) ) /* Clut high nibble */
 	ROM_LOAD( "ns_p4.prm", 0x0700,  0x0400,  CRC(cc9ff769) SHA1(e9de0371fd8bae7f08924891d78799ace97902b1) ) /* Clut low nibble */
 ROM_END
-
-/******************************************************************************/
 
 static READ16_HANDLER( timesold_cycle_r )
 {
@@ -2510,12 +2489,10 @@ static READ16_HANDLER( gangwarb_cycle_r )
 	return ret;
 }
 
-/******************************************************************************/
-
 static DRIVER_INIT( paddlema )
 {
 	microcontroller_id=0;
-	coin_id=0;				// Not needed !
+	coin_id=0;				/* Not needed ! */
 }
 
 static DRIVER_INIT( timesold )
@@ -2546,7 +2523,7 @@ static DRIVER_INIT( btlfildb )
 {
 	invert_controls=1;
 	microcontroller_id=0;
-	coin_id=0x22|(0x22<<8); //not checked
+	coin_id=0x22|(0x22<<8); /* not checked */
 }
 
 static DRIVER_INIT( skysoldr )
@@ -2561,7 +2538,7 @@ static DRIVER_INIT( skysoldr )
 static DRIVER_INIT( goldmedl )
 {
 	invert_controls=0;
-	microcontroller_id=0x8803; //AT
+	microcontroller_id=0x8803; /* AT */
 	coin_id=0x23|(0x24<<8);
 }
 
@@ -2569,7 +2546,7 @@ static DRIVER_INIT( goldmeda )
 {
 	memory_set_bankptr(8, memory_region(REGION_CPU1) + 0x20000);
 	invert_controls=0;
-	microcontroller_id=0x8803; //Guess - routine to handle coinage is the same as in 'goldmedl'
+	microcontroller_id=0x8803; /* Guess - routine to handle coinage is the same as in 'goldmedl' */
 	coin_id=0x23|(0x24<<8);
 }
 
@@ -2626,7 +2603,7 @@ static DRIVER_INIT( sbasebal )
 #endif
 
 	invert_controls=0;
-	microcontroller_id=0x8512;	// Same as 'gangwars' ?
+	microcontroller_id=0x8512;	/* Same as 'gangwars' ? */
 	coin_id=0x23|(0x24<<8);
 }
 
@@ -2634,10 +2611,8 @@ static DRIVER_INIT( tnexspce )
 {
 	invert_controls=0;
 	microcontroller_id=0x890a;
-	coin_id=0;				// Not needed !
+	coin_id=0;				/* Not needed ! */
 }
-
-/******************************************************************************/
 
 GAME( 1988, paddlema, 0,        alpha68k_I,    paddlema, paddlema, ROT90, "SNK",                "Paddle Mania", 0 )
 GAME( 1987, timesold, 0,        alpha68k_II,   timesold, timesold, ROT90, "[Alpha Denshi Co.] (SNK/Romstar license)", "Time Soldiers (US Rev 3)", 0 )

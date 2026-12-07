@@ -1,10 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
-/*****************************************************************************
-*
-*   Yamaha YM2151 driver (version 2.150 final beta)
-*
-******************************************************************************/
+/*
+ * Yamaha YM2151 driver (version 2.150 final beta)
+ */
 
 #include <math.h>
 
@@ -16,7 +14,7 @@
 /* undef this to not use MAME timer system */
 #define USE_MAME_TIMERS
 
-/*#define FM_EMU*/
+/* #define FM_EMU */
 #ifdef FM_EMU
 	#define INLINE static __inline__
 	#ifdef USE_MAME_TIMERS
@@ -24,7 +22,7 @@
 	#endif
 #endif
 #ifdef USE_MAME_TIMERS
-	/*#define LOG_CYM_FILE*/
+	/* #define LOG_CYM_FILE */
 	#ifdef LOG_CYM_FILE
 		FILE * cymfile = NULL;
 	#endif
@@ -141,27 +139,29 @@ typedef struct
 	UINT32		timer_A_index_old;		/* timer A previous index */
 	UINT32		timer_B_index_old;		/* timer B previous index */
 
-	/*  Frequency-deltas to get the closest frequency possible.
-    *   There are 11 octaves because of DT2 (max 950 cents over base frequency)
-    *   and LFO phase modulation (max 800 cents below AND over base frequency)
-    *   Summary:   octave  explanation
-    *              0       note code - LFO PM
-    *              1       note code
-    *              2       note code
-    *              3       note code
-    *              4       note code
-    *              5       note code
-    *              6       note code
-    *              7       note code
-    *              8       note code
-    *              9       note code + DT2 + LFO PM
-    *              10      note code + DT2 + LFO PM
-    */
+	/*
+	 * Frequency-deltas to get the closest frequency possible.
+	 * There are 11 octaves because of DT2 (max 950 cents over base frequency)
+	 * and LFO phase modulation (max 800 cents below AND over base frequency)
+	 * Summary:   octave  explanation
+	 *            0       note code - LFO PM
+	 *            1       note code
+	 *            2       note code
+	 *            3       note code
+	 *            4       note code
+	 *            5       note code
+	 *            6       note code
+	 *            7       note code
+	 *            8       note code
+	 *            9       note code + DT2 + LFO PM
+	 *            10      note code + DT2 + LFO PM
+	 */
 	UINT32		freq[11*768];			/* 11 octaves, 768 'cents' per octave */
 
-	/*  Frequency deltas for DT1. These deltas alter operator frequency
-    *   after it has been taken from frequency-deltas table.
-    */
+	/*
+	 * Frequency deltas for DT1. These deltas alter operator frequency
+	 * after it has been taken from frequency-deltas table.
+	 */
 	INT32		dt1_freq[8*32];			/* 8 DT1 levels, 32 KC values */
 
 	UINT32		noise_tab[32];			/* 17bit Noise Generator periods */
@@ -212,11 +212,12 @@ typedef struct
 #endif
 
 
-/*  TL_TAB_LEN is calculated as:
-*   13 - sinus amplitude bits     (Y axis)
-*   2  - sinus sign bit           (Y axis)
-*   TL_RES_LEN - sinus resolution (X axis)
-*/
+/*
+ * TL_TAB_LEN is calculated as:
+ * 13 - sinus amplitude bits     (Y axis)
+ * 2  - sinus sign bit           (Y axis)
+ * TL_RES_LEN - sinus resolution (X axis)
+ */
 #define TL_TAB_LEN (13*2*TL_RES_LEN)
 static signed int tl_tab[TL_TAB_LEN];
 
@@ -233,7 +234,7 @@ static UINT32 d1l_tab[16];
 #define RATE_STEPS (8)
 static UINT8 eg_inc[19*RATE_STEPS]={
 
-/*cycle:0 1  2 3  4 5  6 7*/
+/* cycle:0 1  2 3  4 5  6 7 */
 
 /* 0 */ 0,1, 0,1, 0,1, 0,1, /* rates 00..11 0 (increment by 0 or 1) */
 /* 1 */ 0,1, 0,1, 1,1, 0,1, /* rates 00..11 1 */
@@ -263,7 +264,7 @@ static UINT8 eg_inc[19*RATE_STEPS]={
 
 #define O(a) (a*RATE_STEPS)
 
-/*note that there is no O(17) in this table - it's directly in the code */
+/* note that there is no O(17) in this table - it's directly in the code */
 static UINT8 eg_rate_select[32+64+32]={	/* Envelope Generator rates (32 + 64 rates + 32 RKS) */
 /* 32 dummy (infinite time) rates */
 O(18),O(18),O(18),O(18),O(18),O(18),O(18),O(18),
@@ -306,9 +307,9 @@ O(16),O(16),O(16),O(16),O(16),O(16),O(16),O(16)
 };
 #undef O
 
-/*rate  0,    1,    2,   3,   4,   5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15*/
-/*shift 11,   10,   9,   8,   7,   6,  5,  4,  3,  2, 1,  0,  0,  0,  0,  0 */
-/*mask  2047, 1023, 511, 255, 127, 63, 31, 15, 7,  3, 1,  0,  0,  0,  0,  0 */
+/* rate  0,    1,    2,   3,   4,   5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15 */
+/* shift 11,   10,   9,   8,   7,   6,  5,  4,  3,  2, 1,  0,  0,  0,  0,  0 */
+/* mask  2047, 1023, 511, 255, 127, 63, 31, 15, 7,  3, 1,  0,  0,  0,  0,  0 */
 
 #define O(a) (a*1)
 static UINT8 eg_rate_shift[32+64+32]={	/* Envelope Generator counter shifts (32 + 64 rates + 32 RKS) */
@@ -354,22 +355,24 @@ O( 0),O( 0),O( 0),O( 0),O( 0),O( 0),O( 0),O( 0)
 };
 #undef O
 
-/*  DT2 defines offset in cents from base note
-*
-*   This table defines offset in frequency-deltas table.
-*   User's Manual page 22
-*
-*   Values below were calculated using formula: value =  orig.val / 1.5625
-*
-*   DT2=0 DT2=1 DT2=2 DT2=3
-*   0     600   781   950
-*/
+/*
+ * DT2 defines offset in cents from base note
+ *
+ * This table defines offset in frequency-deltas table.
+ * User's Manual page 22
+ *
+ * Values below were calculated using formula: value =  orig.val / 1.5625
+ *
+ * DT2=0 DT2=1 DT2=2 DT2=3
+ * 0     600   781   950
+ */
 static UINT32 dt2_tab[4] = { 0, 384, 500, 608 };
 
-/*  DT1 defines offset in Hertz from base note
-*   This table is converted while initialization...
-*   Detune table shown in YM2151 User's Manual is wrong (verified on the real chip)
-*/
+/*
+ * DT1 defines offset in Hertz from base note
+ * This table is converted while initialization...
+ * Detune table shown in YM2151 User's Manual is wrong (verified on the real chip)
+ */
 
 static UINT8 dt1_tab[4*32] = { /* 4*32 DT1 values */
 /* DT1=0 */
@@ -442,22 +445,21 @@ static UINT16 phaseinc_rom[768]={
 
 
 /*
-    Noise LFO waveform.
-
-    Here are just 256 samples out of much longer data.
-
-    It does NOT repeat every 256 samples on real chip and I wasnt able to find
-    the point where it repeats (even in strings as long as 131072 samples).
-
-    I only put it here because its better than nothing and perhaps
-    someone might be able to figure out the real algorithm.
-
-
-    Note that (due to the way the LFO output is calculated) it is quite
-    possible that two values: 0x80 and 0x00 might be wrong in this table.
-    To be exact:
-        some 0x80 could be 0x81 as well as some 0x00 could be 0x01.
-*/
+ * Noise LFO waveform.
+ *
+ * Here are just 256 samples out of much longer data.
+ *
+ * It does NOT repeat every 256 samples on real chip and I wasnt able to find
+ * the point where it repeats (even in strings as long as 131072 samples).
+ *
+ * I only put it here because its better than nothing and perhaps
+ * someone might be able to figure out the real algorithm.
+ *
+ * Note that (due to the way the LFO output is calculated) it is quite
+ * possible that two values: 0x80 and 0x00 might be wrong in this table.
+ * To be exact:
+ *     some 0x80 could be 0x81 as well as some 0x00 could be 0x01.
+ */
 
 static UINT8 lfo_noise_waveform[256] = {
 0xFF,0xEE,0xD3,0x80,0x58,0xDA,0x7F,0x94,0x9E,0xE3,0xFA,0x00,0x4D,0xFA,0xFF,0x6A,
@@ -642,10 +644,10 @@ static void init_chip_tables(YM2151 *chip)
 		{
 			Hz = ( (double)dt1_tab[j*32+i] * ((double)chip->clock/64.0) ) / (double)(1<<20);
 
-			/*calculate phase increment*/
+			/* calculate phase increment */
 			phaseinc = (Hz*SIN_LEN) / (double)chip->sampfreq;
 
-			/*positive and negative values*/
+			/* positive and negative values */
 			chip->dt1_freq[ (j+0)*32 + i ] = phaseinc * mult;
 			chip->dt1_freq[ (j+4)*32 + i ] = -chip->dt1_freq[ (j+0)*32 + i ];
 
@@ -654,7 +656,7 @@ static void init_chip_tables(YM2151 *chip)
 
 
 	/* calculate timers' deltas */
-	/* User's Manual pages 15,16  */
+	/* User's Manual pages 15,16 */
 	mult = (1<<TIMER_SH);
 	for (i=0; i<1024; i++)
 	{
@@ -836,7 +838,7 @@ INLINE void set_connect( YM2151Operator *om1, int cha, int v)
 
 	case 1:
 		/* M1------+-MEM---M2---C2---OUT */
-		/*      C1-+                     */
+		/* C1-+ */
 		om1->connect = &mem;
 		oc1->connect = &mem;
 		om2->connect = &c2;
@@ -845,7 +847,7 @@ INLINE void set_connect( YM2151Operator *om1, int cha, int v)
 
 	case 2:
 		/* M1-----------------+-C2---OUT */
-		/*      C1---MEM---M2-+          */
+		/* C1---MEM---M2-+ */
 		om1->connect = &c2;
 		oc1->connect = &mem;
 		om2->connect = &c2;
@@ -854,7 +856,7 @@ INLINE void set_connect( YM2151Operator *om1, int cha, int v)
 
 	case 3:
 		/* M1---C1---MEM------+-C2---OUT */
-		/*                 M2-+          */
+		/* M2-+ */
 		om1->connect = &c1;
 		oc1->connect = &mem;
 		om2->connect = &c2;
@@ -863,7 +865,7 @@ INLINE void set_connect( YM2151Operator *om1, int cha, int v)
 
 	case 4:
 		/* M1---C1-+-OUT */
-		/* M2---C2-+     */
+		/* M2---C2-+ */
 		/* MEM: not used */
 		om1->connect = &c1;
 		oc1->connect = &chanout[cha];
@@ -872,9 +874,9 @@ INLINE void set_connect( YM2151Operator *om1, int cha, int v)
 		break;
 
 	case 5:
-		/*    +----C1----+     */
+		/* +----C1----+ */
 		/* M1-+-MEM---M2-+-OUT */
-		/*    +----C2----+     */
+		/* +----C2----+ */
 		om1->connect = 0;	/* special mark */
 		oc1->connect = &chanout[cha];
 		om2->connect = &chanout[cha];
@@ -882,9 +884,9 @@ INLINE void set_connect( YM2151Operator *om1, int cha, int v)
 		break;
 
 	case 6:
-		/* M1---C1-+     */
-		/*      M2-+-OUT */
-		/*      C2-+     */
+		/* M1---C1-+ */
+		/* M2-+-OUT */
+		/* C2-+ */
 		/* MEM: not used */
 		om1->connect = &c1;
 		oc1->connect = &chanout[cha];
@@ -893,11 +895,11 @@ INLINE void set_connect( YM2151Operator *om1, int cha, int v)
 		break;
 
 	case 7:
-		/* M1-+     */
+		/* M1-+ */
 		/* C1-+-OUT */
-		/* M2-+     */
-		/* C2-+     */
-		/* MEM: not used*/
+		/* M2-+ */
+		/* C2-+ */
+		/* MEM: not used */
 		om1->connect = &chanout[cha];
 		oc1->connect = &chanout[cha];
 		om2->connect = &chanout[cha];
@@ -997,7 +999,9 @@ INLINE void refresh_EG(YM2151Operator * op)
 }
 
 
-/* write a register on YM2151 chip number 'n' */
+/**
+ * Write a register on YM2151 chip number 'n'
+ */
 void YM2151WriteReg(void *_chip, int r, int v)
 {
 	YM2151 *chip = _chip;
@@ -1328,11 +1332,11 @@ int YM2151ReadStatus( void *_chip )
 
 
 
-//#ifdef USE_MAME_TIMERS
-#if 1 // disabled for now due to crashing with winalloc.c (ERROR_NOT_ENOUGH_MEMORY)
-/*
-*   state save support for MAME
-*/
+/* #ifdef USE_MAME_TIMERS */
+#if 1 /* disabled for now due to crashing with winalloc.c (ERROR_NOT_ENOUGH_MEMORY) */
+/**
+ * State save support for MAME
+ */
 void YM2151Postload(void *chip)
 {
 	YM2151 *YM2151_chip = (YM2151 *)chip;
@@ -1454,13 +1458,13 @@ static void ym2151_state_save_register( YM2151 *chip, int sndindex )
 #endif
 
 
-/*
-*   Initialize YM2151 emulator(s).
-*
-*   'num' is the number of virtual YM2151's to allocate
-*   'clock' is the chip clock in Hz
-*   'rate' is sampling rate
-*/
+/**
+ * Initialize YM2151 emulator(s).
+ *
+ * 'num' is the number of virtual YM2151's to allocate
+ * 'clock' is the chip clock in Hz
+ * 'rate' is sampling rate
+ */
 void * YM2151Init(int index, int clock, int rate)
 {
 	YM2151 *PSG;
@@ -1537,9 +1541,9 @@ void YM2151Shutdown(void *_chip)
 
 
 
-/*
-*   Reset chip number 'n'.
-*/
+/**
+ * Reset chip number 'n'.
+ */
 void YM2151ResetChip(void *_chip)
 {
 	int i;
@@ -1752,210 +1756,200 @@ INLINE void chan7_calc(void)
 
 
 
-/*
-The 'rate' is calculated from following formula (example on decay rate):
-  rks = notecode after key scaling (a value from 0 to 31)
-  DR = value written to the chip register
-  rate = 2*DR + rks; (max rate = 2*31+31 = 93)
-Four MSBs of the 'rate' above are the 'main' rate (from 00 to 15)
-Two LSBs of the 'rate' above are the value 'x' (the shape type).
-(eg. '11 2' means that 'rate' is 11*4+2=46)
-
-NOTE: A 'sample' in the description below is actually 3 output samples,
-thats because the Envelope Generator clock is equal to internal_clock/3.
-
-Single '-' (minus) character in the diagrams below represents one sample
-on the output; this is for rates 11 x (11 0, 11 1, 11 2 and 11 3)
-
-these 'main' rates:
-00 x: single '-' = 2048 samples; (ie. level can change every 2048 samples)
-01 x: single '-' = 1024 samples;
-02 x: single '-' = 512 samples;
-03 x: single '-' = 256 samples;
-04 x: single '-' = 128 samples;
-05 x: single '-' = 64 samples;
-06 x: single '-' = 32 samples;
-07 x: single '-' = 16 samples;
-08 x: single '-' = 8 samples;
-09 x: single '-' = 4 samples;
-10 x: single '-' = 2 samples;
-11 x: single '-' = 1 sample; (ie. level can change every 1 sample)
-
-Shapes for rates 11 x look like this:
-rate:       step:
-11 0        01234567
-
-level:
-0           --
-1             --
-2               --
-3                 --
-
-rate:       step:
-11 1        01234567
-
-level:
-0           --
-1             --
-2               -
-3                -
-4                 --
-
-rate:       step:
-11 2        01234567
-
-level:
-0           --
-1             -
-2              -
-3               --
-4                 -
-5                  -
-
-rate:       step:
-11 3        01234567
-
-level:
-0           --
-1             -
-2              -
-3               -
-4                -
-5                 -
-6                  -
-
-
-For rates 12 x, 13 x, 14 x and 15 x output level changes on every
-sample - this means that the waveform looks like this: (but the level
-changes by different values on different steps)
-12 3        01234567
-
-0           -
-2            -
-4             -
-8              -
-10              -
-12               -
-14                -
-18                 -
-20                  -
-
-Notes about the timing:
-----------------------
-
-1. Synchronism
-
-Output level of each two (or more) voices running at the same 'main' rate
-(eg 11 0 and 11 1 in the diagram below) will always be changing in sync,
-even if there're started with some delay.
-
-Note that, in the diagram below, the decay phase in channel 0 starts at
-sample #2, while in channel 1 it starts at sample #6. Anyway, both channels
-will always change their levels at exactly the same (following) samples.
-
-(S - start point of this channel, A-attack phase, D-decay phase):
-
-step:
-01234567012345670123456
-
-channel 0:
-  --
- |  --
- |    -
- |     -
- |      --
- |        --
-|           --
-|             -
-|              -
-|               --
-AADDDDDDDDDDDDDDDD
-S
-
-01234567012345670123456
-channel 1:
-      -
-     | -
-     |  --
-     |    --
-     |      --
-     |        -
-    |          -
-    |           --
-    |             --
-    |               --
-    AADDDDDDDDDDDDDDDD
-    S
-01234567012345670123456
-
-
-2. Shifted (delayed) synchronism
-
-Output of each two (or more) voices running at different 'main' rate
-(9 1, 10 1 and 11 1 in the diagrams below) will always be changing
-in 'delayed-sync' (even if there're started with some delay as in "1.")
-
-Note that the shapes are delayed by exactly one sample per one 'main' rate
-increment. (Normally one would expect them to start at the same samples.)
-
-See diagram below (* - start point of the shape).
-
-cycle:
-0123456701234567012345670123456701234567012345670123456701234567
-
-rate 09 1
-*-------
-        --------
-                ----
-                    ----
-                        --------
-                                *-------
-                                |       --------
-                                |               ----
-                                |                   ----
-                                |                       --------
-rate 10 1                       |
---                              |
-  *---                          |
-      ----                      |
-          --                    |
-            --                  |
-              ----              |
-                  *---          |
-                  |   ----      |
-                  |       --    | | <- one step (two samples) delay between 9 1 and 10 1
-                  |         --  | |
-                  |           ----|
-                  |               *---
-                  |                   ----
-                  |                       --
-                  |                         --
-                  |                           ----
-rate 11 1         |
--                 |
- --               |
-   *-             |
-     --           |
-       -          |
-        -         |
-         --       |
-           *-     |
-             --   |
-               -  || <- one step (one sample) delay between 10 1 and 11 1
-                - ||
-                 --|
-                   *-
-                     --
-                       -
-                        -
-                         --
-                           *-
-                             --
-                               -
-                                -
-                                 --
-*/
-
+/**
+ * The 'rate' is calculated from following formula (example on decay rate):
+ *   rks = notecode after key scaling (a value from 0 to 31)
+ *   DR = value written to the chip register
+ *   rate = 2*DR + rks; (max rate = 2*31+31 = 93)
+ * Four MSBs of the 'rate' above are the 'main' rate (from 00 to 15)
+ * Two LSBs of the 'rate' above are the value 'x' (the shape type).
+ * (eg. '11 2' means that 'rate' is 11*4+2=46)
+ *
+ * NOTE: A 'sample' in the description below is actually 3 output samples,
+ * thats because the Envelope Generator clock is equal to internal_clock/3.
+ *
+ * Single '-' (minus) character in the diagrams below represents one sample
+ * on the output; this is for rates 11 x (11 0, 11 1, 11 2 and 11 3)
+ *
+ * these 'main' rates:
+ * 00 x: single '-' = 2048 samples; (ie. level can change every 2048 samples)
+ * 01 x: single '-' = 1024 samples;
+ * 02 x: single '-' = 512 samples;
+ * 03 x: single '-' = 256 samples;
+ * 04 x: single '-' = 128 samples;
+ * 05 x: single '-' = 64 samples;
+ * 06 x: single '-' = 32 samples;
+ * 07 x: single '-' = 16 samples;
+ * 08 x: single '-' = 8 samples;
+ * 09 x: single '-' = 4 samples;
+ * 10 x: single '-' = 2 samples;
+ * 11 x: single '-' = 1 sample; (ie. level can change every 1 sample)
+ *
+ * Shapes for rates 11 x look like this:
+ * rate:       step:
+ * 11 0        01234567
+ *
+ * level:
+ * 0           --
+ * 1             --
+ * 2               --
+ * 3                 --
+ *
+ * rate:       step:
+ * 11 1        01234567
+ *
+ * level:
+ * 0           --
+ * 1             --
+ * 2               -
+ * 3                -
+ * 4                 --
+ *
+ * rate:       step:
+ * 11 2        01234567
+ *
+ * level:
+ * 0           --
+ * 1             -
+ * 2              -
+ * 3               --
+ * 4                 -
+ * 5                  -
+ *
+ * rate:       step:
+ * 11 3        01234567
+ *
+ * level:
+ * 0           --
+ * 1             -
+ * 2              -
+ * 3               -
+ * 4                -
+ * 5                 -
+ * 6                  -
+ *
+ * For rates 12 x, 13 x, 14 x and 15 x output level changes on every
+ * sample - this means that the waveform looks like this: (but the level
+ * changes by different values on different steps)
+ * 12 3        01234567
+ *
+ * 0           -
+ * 2            -
+ * 4             -
+ * 8              -
+ * 10              -
+ * 12               -
+ * 14                -
+ * 18                 -
+ * 20                  -
+ *
+ * Notes about the timing:
+ *
+ * 1. Synchronism
+ *
+ * Output level of each two (or more) voices running at the same 'main' rate
+ * (eg 11 0 and 11 1 in the diagram below) will always be changing in sync,
+ * even if there're started with some delay.
+ *
+ * Note that, in the diagram below, the decay phase in channel 0 starts at
+ * sample #2, while in channel 1 it starts at sample #6. Anyway, both channels
+ * will always change their levels at exactly the same (following) samples.
+ *
+ * (S - start point of this channel, A-attack phase, D-decay phase):
+ *
+ * step:
+ * 01234567012345670123456
+ *
+ * channel 0:
+ *   --
+ *  |  --
+ *  |    -
+ *  |     -
+ *  |      --
+ *  |        --
+ * |           --
+ * |             -
+ * |              -
+ * |               --
+ * AADDDDDDDDDDDDDDDD
+ * S
+ *
+ * 01234567012345670123456
+ * channel 1:
+ *       -
+ *      | -
+ *      |  --
+ *      |    --
+ *      |      --
+ *      |        -
+ *     |          -
+ *     |           --
+ *     |             --
+ *     |               --
+ *     AADDDDDDDDDDDDDDDD
+ *     S
+ * 01234567012345670123456
+ *
+ * 2. Shifted (delayed) synchronism
+ *
+ * Output of each two (or more) voices running at different 'main' rate
+ * (9 1, 10 1 and 11 1 in the diagrams below) will always be changing
+ * in 'delayed-sync' (even if there're started with some delay as in "1.")
+ *
+ * Note that the shapes are delayed by exactly one sample per one 'main' rate
+ * increment. (Normally one would expect them to start at the same samples.)
+ *
+ * See diagram below (* - start point of the shape).
+ *
+ * cycle:
+ * 0123456701234567012345670123456701234567012345670123456701234567
+ *
+ * rate 09 1
+ *                                 |       --------
+ *                                 |               ----
+ *                                 |                   ----
+ *                                 |                       --------
+ * rate 10 1                       |
+ * --                              |
+ *   *---                          |
+ *       ----                      |
+ *           --                    |
+ *             --                  |
+ *               ----              |
+ *                   *---          |
+ *                   |   ----      |
+ *                   |       --    | | <- one step (two samples) delay between 9 1 and 10 1
+ *                   |         --  | |
+ *                   |           ----|
+ *                   |               *---
+ *                   |                   ----
+ *                   |                       --
+ *                   |                         --
+ *                   |                           ----
+ * rate 11 1         |
+ * -                 |
+ *  --               |
+ *    *-             |
+ *      --           |
+ *        -          |
+ *         -         |
+ *          --       |
+ *            *-     |
+ *              --   |
+ *                -  || <- one step (one sample) delay between 10 1 and 11 1
+ *                 - ||
+ *                  --|
+ *                    *-
+ *                      --
+ *                        -
+ *                         -
+ *                          --
+ *                            *-
+ *                              --
+ *                                -
+ *                                 -
+ *                                  --
+ */
 INLINE void advance_eg(void)
 {
 	YM2151Operator *op;
@@ -2063,7 +2057,7 @@ INLINE void advance(void)
 	}
 
 	i = PSG->lfo_phase;
-	/* calculate LFO AM and PM waveform value (all verified on real chip, except for noise algorithm which is impossible to analyse)*/
+	/* calculate LFO AM and PM waveform value (all verified on real chip, except for noise algorithm which is impossible to analyse) */
 	switch (PSG->lfo_wsel)
 	{
 	case 0:
@@ -2091,7 +2085,7 @@ INLINE void advance(void)
 	case 2:
 		/* triangle */
 		/* AM: 255 down to 1 step -2; 0 up to 254 step +2 */
-		/* PM: 0 to 126 step +2, 127 to 1 step -2, 0 to -126 step -2, -127 to -1 step +2*/
+		/* PM: 0 to 126 step +2, 127 to 1 step -2, 0 to -126 step -2, -127 to -1 step +2 */
 		if (i<128)
 			a = 255 - (i*2);
 		else
@@ -2109,10 +2103,12 @@ INLINE void advance(void)
 	case 3:
 	default:	/*keep the compiler happy*/
 		/* random */
-		/* the real algorithm is unknown !!!
-            We just use a snapshot of data from real chip */
+		/*
+		 * the real algorithm is unknown !!!
+		 *  We just use a snapshot of data from real chip
+		 */
 
-		/* AM: range 0 to 255    */
+		/* AM: range 0 to 255 */
 		/* PM: range -128 to 127 */
 
 		a = lfo_noise_waveform[i];
@@ -2123,11 +2119,12 @@ INLINE void advance(void)
 	PSG->lfp = p * PSG->pmd / 128;
 
 
-	/*  The Noise Generator of the YM2151 is 17-bit shift register.
-    *   Input to the bit16 is negated (bit0 XOR bit3) (EXNOR).
-    *   Output of the register is negated (bit0 XOR bit3).
-    *   Simply use bit16 as the noise output.
-    */
+	/*
+	 * The Noise Generator of the YM2151 is 17-bit shift register.
+	 * Input to the bit16 is negated (bit0 XOR bit3) (EXNOR).
+	 * Output of the register is negated (bit0 XOR bit3).
+	 * Simply use bit16 as the noise output.
+	 */
 	PSG->noise_p += PSG->noise_f;
 	i = (PSG->noise_p>>16);		/* number of events (shifts of the shift register) */
 	PSG->noise_p &= 0xffff;
@@ -2182,14 +2179,15 @@ INLINE void advance(void)
 	}while (i);
 
 
-	/* CSM is calculated *after* the phase generator calculations (verified on real chip)
-    * CSM keyon line seems to be ORed with the KO line inside of the chip.
-    * The result is that it only works when KO (register 0x08) is off, ie. 0
-    *
-    * Interesting effect is that when timer A is set to 1023, the KEY ON happens
-    * on every sample, so there is no KEY OFF at all - the result is that
-    * the sound played is the same as after normal KEY ON.
-    */
+	/*
+	 * CSM is calculated *after* the phase generator calculations (verified on real chip)
+	 * CSM keyon line seems to be ORed with the KO line inside of the chip.
+	 * The result is that it only works when KO (register 0x08) is off, ie. 0
+	 *
+	 * Interesting effect is that when timer A is set to 1023, the KEY ON happens
+	 * on every sample, so there is no KEY OFF at all - the result is that
+	 * the sound played is the same as after normal KEY ON.
+	 */
 
 	if (PSG->csm_req)			/* CSM KEYON/KEYOFF seqeunce request */
 	{
@@ -2268,12 +2266,13 @@ INLINE void advance(void)
 #endif
 
 
-/*  Generate samples for one of the YM2151's
-*
-*   'num' is the number of virtual YM2151
-*   '**buffers' is table of pointers to the buffers: left and right
-*   'length' is the number of samples that should be generated
-*/
+/**
+ * Generate samples for one of the YM2151's
+ *
+ * 'num' is the number of virtual YM2151
+ * '**buffers' is table of pointers to the buffers: left and right
+ * 'length' is the number of samples that should be generated
+ */
 void YM2151UpdateOne(void *chip, SAMP **buffers, int length)
 {
 	int i;

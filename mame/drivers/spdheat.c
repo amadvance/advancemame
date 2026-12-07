@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/***************************************************************************
-
-    Super Dead Heat hardware
-
-    driver by Phil Bennett
-
-***************************************************************************/
+/*
+ * Super Dead Heat hardware
+ *
+ * driver by Phil Bennett
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -241,8 +239,10 @@ static VIDEO_UPDATE( spdheat )
 	const rectangle source_clip = { 0, 255, 16, 239 };
 	int monitor;
 
-	/* Keep the four independent palettes while composing the cabinet's 2x2 view.
-	   Remove each monitor's blank lines before placing it in the shared bitmap. */
+	/*
+	 * Keep the four independent palettes while composing the cabinet's 2x2 view.
+	 * Remove each monitor's blank lines before placing it in the shared bitmap.
+	 */
 	for (monitor = 0; monitor < 4; ++monitor)
 	{
 		rectangle dest_clip;

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/***************************************************************************
-
-    z80daisy.c
-
-    Z80/180 daisy chaining support functions.
-
-***************************************************************************/
+/*
+ * Z80/180 daisy chaining support functions.
+ */
 
 #include "cpuintrf.h"
 #include "mame.h"

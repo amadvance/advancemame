@@ -1,93 +1,90 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, R. Belmont
-/***************************************************************************
-
-	machine/bebox.c
-
-	BeBox
-
-	Memory map:
-
-	00000000 - 3FFFFFFF   Physical RAM
-	40000000 - 7FFFFFFF   Motherboard glue registers
-	80000000 - 807FFFFF   ISA I/O
-	81000000 - BF7FFFFF   PCI I/O
-	BFFFFFF0 - BFFFFFFF   PCI/ISA interrupt acknowledge
-	FF000000 - FFFFFFFF   ROM/flash
-
-	In ISA space, peripherals are generally in similar places as they are on
-	standard PC hardware (e.g. - the keyboard is 80000060 and 80000064).  The
-	following table shows more:
-
-	Keyboard/Mouse      (Intel 8242)   80000060, 80000064
-	Real Time Clock     (BQ3285)       80000070, 80000074
-	IDE ATA Interface                  800001F0-F7, 800003F6-7
-	COM2                               800002F8-F
-	GeekPort A/D Control               80000360-1
-	GeekPort A/D Data                  80000362-3
-	GeekPort A/D Rate                  80000364
-	GeekPort OE                        80000366
-	Infrared Interface                 80000368-A
-	COM3                               80000380-7
-	COM4                               80000388-F
-	GeekPort D/A                       80000390-3
-	GeekPort GPA/GPB                   80000394
-	Joystick Buttons                   80000397
-	SuperIO Config (PReP standard)     80000398-9
-	MIDI Port 1                        800003A0-7
-	MIDI Port 2                        800003A8-F
-	Parallel                           800003BC-E
-	Floppy                             800003F0-7
-	COM1                               800003F8-F
-	AD1848                             80000830-4
-
-
-  Interrupt bit masks:
-
-	bit 31	- N/A (used to set/clear masks)
-	bit 30	- SMI interrupt to CPU 0 (CPU 0 only)
-	bit 29	- SMI interrupt to CPU 1 (CPU 1 only)
-	bit 28	- Unused
-	bit 27	- COM1 (PC IRQ #4)
-	bit 26	- COM2 (PC IRQ #3)
-	bit 25	- COM3
-	bit 24	- COM4
-	bit 23	- MIDI1
-	bit 22	- MIDI2
-	bit 21	- SCSI
-	bit 20	- PCI Slot #1
-	bit 19	- PCI Slot #2
-	bit 18	- PCI Slot #3
-	bit 17	- Sound
-	bit 16	- Keyboard (PC IRQ #1)
-	bit 15	- Real Time Clock (PC IRQ #8)
-	bit 14	- PC IRQ #5
-	bit 13	- Floppy Disk (PC IRQ #6)
-	bit 12	- Parallel Port (PC IRQ #7)
-	bit 11	- PC IRQ #9
-	bit 10	- PC IRQ #10
-	bit  9	- PC IRQ #11
-	bit  8	- Mouse (PC IRQ #12)
-	bit  7	- IDE (PC IRQ #14)
-	bit  6	- PC IRQ #15
-	bit  5	- PIC8259
-	bit  4  - Infrared Controller
-	bit  3  - Analog To Digital
-	bit  2  - GeekPort
-	bit  1  - Unused
-	bit  0  - Unused
-
-	Be documentation uses PowerPC bit numbering conventions (i.e. - bit #0 is
-	the most significant bit)
-
-	PCI Devices:
-		#0		Motorola MPC105
-		#11		Intel 82378 PCI/ISA bridge
-		#12		NCR 53C810 SCSI
-
-	More hardware information at http://www.netbsd.org/Ports/bebox/hardware.html
-
-***************************************************************************/
+/*
+ *   machine/bebox.c
+ *
+ *   BeBox
+ *
+ *   Memory map:
+ *
+ *   00000000 - 3FFFFFFF   Physical RAM
+ *   40000000 - 7FFFFFFF   Motherboard glue registers
+ *   80000000 - 807FFFFF   ISA I/O
+ *   81000000 - BF7FFFFF   PCI I/O
+ *   BFFFFFF0 - BFFFFFFF   PCI/ISA interrupt acknowledge
+ *   FF000000 - FFFFFFFF   ROM/flash
+ *
+ *   In ISA space, peripherals are generally in similar places as they are on
+ *   standard PC hardware (e.g. - the keyboard is 80000060 and 80000064).  The
+ *   following table shows more:
+ *
+ *   Keyboard/Mouse      (Intel 8242)   80000060, 80000064
+ *   Real Time Clock     (BQ3285)       80000070, 80000074
+ *   IDE ATA Interface                  800001F0-F7, 800003F6-7
+ *   COM2                               800002F8-F
+ *   GeekPort A/D Control               80000360-1
+ *   GeekPort A/D Data                  80000362-3
+ *   GeekPort A/D Rate                  80000364
+ *   GeekPort OE                        80000366
+ *   Infrared Interface                 80000368-A
+ *   COM3                               80000380-7
+ *   COM4                               80000388-F
+ *   GeekPort D/A                       80000390-3
+ *   GeekPort GPA/GPB                   80000394
+ *   Joystick Buttons                   80000397
+ *   SuperIO Config (PReP standard)     80000398-9
+ *   MIDI Port 1                        800003A0-7
+ *   MIDI Port 2                        800003A8-F
+ *   Parallel                           800003BC-E
+ *   Floppy                             800003F0-7
+ *   COM1                               800003F8-F
+ *   AD1848                             80000830-4
+ *
+ * Interrupt bit masks:
+ *
+ *   bit 31  - N/A (used to set/clear masks)
+ *   bit 30  - SMI interrupt to CPU 0 (CPU 0 only)
+ *   bit 29  - SMI interrupt to CPU 1 (CPU 1 only)
+ *   bit 28  - Unused
+ *   bit 27  - COM1 (PC IRQ #4)
+ *   bit 26  - COM2 (PC IRQ #3)
+ *   bit 25  - COM3
+ *   bit 24  - COM4
+ *   bit 23  - MIDI1
+ *   bit 22  - MIDI2
+ *   bit 21  - SCSI
+ *   bit 20  - PCI Slot #1
+ *   bit 19  - PCI Slot #2
+ *   bit 18  - PCI Slot #3
+ *   bit 17  - Sound
+ *   bit 16  - Keyboard (PC IRQ #1)
+ *   bit 15  - Real Time Clock (PC IRQ #8)
+ *   bit 14  - PC IRQ #5
+ *   bit 13  - Floppy Disk (PC IRQ #6)
+ *   bit 12  - Parallel Port (PC IRQ #7)
+ *   bit 11  - PC IRQ #9
+ *   bit 10  - PC IRQ #10
+ *   bit  9  - PC IRQ #11
+ *   bit  8  - Mouse (PC IRQ #12)
+ *   bit  7  - IDE (PC IRQ #14)
+ *   bit  6  - PC IRQ #15
+ *   bit  5  - PIC8259
+ *   bit  4  - Infrared Controller
+ *   bit  3  - Analog To Digital
+ *   bit  2  - GeekPort
+ *   bit  1  - Unused
+ *   bit  0  - Unused
+ *
+ *   Be documentation uses PowerPC bit numbering conventions (i.e. - bit #0 is
+ *   the most significant bit)
+ *
+ *   PCI Devices:
+ *       #0      Motorola MPC105
+ *       #11     Intel 82378 PCI/ISA bridge
+ *       #12     NCR 53C810 SCSI
+ *
+ *   More hardware information at http://www.netbsd.org/Ports/bebox/hardware.html
+ */
 
 #include "includes/bebox.h"
 #include "vidhrdw/pc_vga.h"
@@ -115,12 +112,6 @@ static UINT32 bebox_cpu_imask[2];
 static UINT32 bebox_interrupts;
 static UINT32 bebox_crossproc_interrupts;
 
-
-/*************************************
- *
- *	Interrupts and Motherboard Registers
- *
- *************************************/
 
 static void bebox_update_interrupts(void);
 
@@ -326,12 +317,6 @@ static void bebox_set_irq_bit(unsigned int interrupt_bit, int val)
 }
 
 
-/*************************************
- *
- *	COM ports
- *
- *************************************/
-
 static void bebox_uart_transmit(int id, int data)
 {
 	if (LOG_UART)
@@ -356,12 +341,6 @@ static const uart8250_interface bebox_uart_inteface =
 };
 
 
-/*************************************
- *
- *	Floppy Disk Controller
- *
- *************************************/
-
 #define FDC_DMA 2
 
 static void bebox_fdc_interrupt(int state)
@@ -379,8 +358,10 @@ static void bebox_fdc_dma_drq(int state, int read_)
 
 static mess_image *bebox_fdc_get_image(int floppy_index)
 {
-	/* the BeBox boot ROM seems to query for floppy #1 when it should be
-	 * querying for floppy #0 */
+	/*
+	 * the BeBox boot ROM seems to query for floppy #1 when it should be
+	 * querying for floppy #0
+	 */
 	return image_from_devtype_and_index(IO_FLOPPY, 0);
 }
 
@@ -393,12 +374,6 @@ static const struct pc_fdc_interface bebox_fdc_interface =
 	bebox_fdc_get_image
 };
 
-
-/*************************************
- *
- *	8259 PIC
- *
- *************************************/
 
 READ64_HANDLER( bebox_interrupt_ack_r )
 {
@@ -429,12 +404,6 @@ static void bebox_pic_set_int_line(int which, int interrupt)
 }
 
 
-
-/*************************************
- *
- *	Floppy/IDE/ATA
- *
- *************************************/
 
 static READ8_HANDLER( bebox_800001F0_8_r ) { return ide_controller_0_r(offset + 0x1F0); }
 static WRITE8_HANDLER( bebox_800001F0_8_w ) { ide_controller_0_w(offset + 0x1F0, data); }
@@ -486,12 +455,6 @@ static struct ide_interface bebox_ide_interface =
 	bebox_ide_interrupt
 };
 
-
-/*************************************
- *
- *	Video card (Cirrus Logic CL-GD5430)
- *
- *************************************/
 
 static read8_handler bebox_vga_memory_rh;
 static write8_handler bebox_vga_memory_wh;
@@ -551,12 +514,6 @@ static const struct pc_vga_interface bebox_vga_interface =
 	0x80000000
 };
 
-
-/*************************************
- *
- *	8237 DMA
- *
- *************************************/
 
 static UINT16 dma_offset[2][4];
 static UINT8 at_pages[0x10];
@@ -688,12 +645,6 @@ static const struct dma8237_interface bebox_dma =
 };
 
 
-/*************************************
- *
- *	8254 PIT
- *
- *************************************/
-
 static void bebox_timer0_w(int state)
 {
 	pic8259_set_irq_line(0, 0, state);
@@ -723,12 +674,6 @@ static const struct pit8253_config bebox_pit8254_config =
 };
 
 
-/*************************************
- *
- *	Flash ROM
- *
- *************************************/
-
 static READ8_HANDLER( bebox_flash8_r )
 {
 	offset = (offset & ~7) | (7 - (offset & 7));
@@ -755,12 +700,6 @@ WRITE64_HANDLER( bebox_flash_w )
 }
 
 
-/*************************************
- *
- *	Keyboard
- *
- *************************************/
-
 static void bebox_keyboard_interrupt(int state)
 {
 	bebox_set_irq_bit(16, state);
@@ -775,12 +714,6 @@ static const struct kbdc8042_interface bebox_8042_interface =
 	bebox_keyboard_interrupt
 };
 
-
-/*************************************
- *
- *	SCSI
- *
- *************************************/
 
 static UINT32 scsi53c810_data[0x100 / 4];
 
@@ -908,14 +841,15 @@ static void scsi53c810_pci_write(int function, int offset, UINT32 data, UINT32 m
 		switch(offset)
 		{
 			case 0x04:
-				/* command
+				/*
+				 * command
 				 *
-				 * bit 8:	SERR/ Enable
-				 * bit 6:	Enable Parity Response
-				 * bit 4:	Write and Invalidate Mode
-				 * bit 2:	Enable Bus Mastering
-				 * bit 1:	Enable Memory Space
-				 * bit 0:	Enable IO Space
+				 * bit 8:   SERR/ Enable
+				 * bit 6:   Enable Parity Response
+				 * bit 4:   Write and Invalidate Mode
+				 * bit 2:   Enable Bus Mastering
+				 * bit 1:   Enable Memory Space
+				 * bit 0:   Enable IO Space
 				 */
 				if (data & 0x02)
 				{
@@ -956,12 +890,6 @@ static struct LSI53C810interface scsi53c810_intf =
 	&scsi53c810_fetch,
 };
 
-
-/*************************************
- *
- *	Driver main
- *
- *************************************/
 
 NVRAM_HANDLER( bebox )
 {
@@ -1027,7 +955,8 @@ DRIVER_INIT( bebox )
 	/* SCSI */
 	lsi53c810_init(&scsi53c810_intf);
 
-	/* The following is a verrrry ugly hack put in to support NetBSD for
+	/*
+	 * The following is a verrrry ugly hack put in to support NetBSD for
 	 * NetBSD.  When NetBSD/bebox it does most of its work on CPU #0 and then
 	 * lets CPU #1 go.  However, it seems that CPU #1 jumps into never-never
 	 * land, crashes, and then goes into NetBSD's crash handler which catches

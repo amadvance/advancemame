@@ -1,28 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Olivier Galibert
-/***************************************************************************
-
- Scramble hardware
-
-
-Interesting tidbit:
-
-There is a bug in Amidars and Triple Punch. Look at the loop at 0x2715.
-It expects DE to be saved during the call to 0x2726, but it can be destroyed,
-causing the loop to read all kinds of bogus memory locations.
-
-
-To Do:
-
-- Mariner has discrete sound circuits connected to the 8910's output ports
-
-
-Notes:
-
-- While Atlantis has a cabinet switch, it doesn't use the 2nd player controls
-  in cocktail mode.
-
-***************************************************************************/
+/*
+ *  Scramble hardware
+ *
+ * Interesting tidbit:
+ *
+ * There is a bug in Amidars and Triple Punch. Look at the loop at 0x2715.
+ * It expects DE to be saved during the call to 0x2726, but it can be destroyed,
+ * causing the loop to read all kinds of bogus memory locations.
+ *
+ * To Do:
+ *
+ * - Mariner has discrete sound circuits connected to the 8910's output ports
+ *
+ * Notes:
+ *
+ * - While Atlantis has a cabinet switch, it doesn't use the 2nd player controls
+ *   in cocktail mode.
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -388,10 +383,6 @@ static void hdt_reset(void *token)
 
 static const struct CustomSound_interface harem_speech_interface = { hdt_start, 0, hdt_reset, 0 };
 static struct AY8910interface harem_ay_interface = { 0, 0, harem_speech_data_w, harem_speech_control_w };
-
-/***************************************************************************
-    AD2083 TMS5110 implementation (still wrong!)
-***************************************************************************/
 
 static INT32 speech_rom_address = 0;
 static INT32 speech_rom_address_hi = 0;
@@ -993,7 +984,7 @@ static WRITE8_HANDLER( scorpion_extra_sound_w )
 
 static WRITE8_HANDLER( scorpion_sound_cmd_w )
 {
-	// data == 0xfc -> don't play anything
+	/* data == 0xfc -> don't play anything */
 	if(data == 0xf8)
 	{
 		/* play the sample/speech */
@@ -1826,9 +1817,9 @@ INPUT_PORTS_END
 INPUT_PORTS_START( sfx )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	// "Fire" left
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	/* "Fire" left */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	// "Fire" right
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	/* "Fire" right */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN2 )
@@ -1840,8 +1831,8 @@ INPUT_PORTS_START( sfx )
 	PORT_DIPSETTING(    0x01, "4" )
 	PORT_DIPSETTING(    0x00, "5" )
 	PORT_DIPSETTING(    0x03, "Invulnerability (Cheat)")
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	// "Fire" left
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	// "Fire" right
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	/* "Fire" left */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	/* "Fire" right */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_START2 )
@@ -1969,7 +1960,7 @@ INPUT_PORTS_START( ad2083 )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_COIN2 )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_COIN1 )
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_SERVICE1 )
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // if ON it doesn't accept any COIN
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* if ON it doesn't accept any COIN */
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_START2 )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_START1 )
 
@@ -2331,7 +2322,7 @@ static MACHINE_DRIVER_START( fscramble )
 	MDRV_SOUND_ADD_TAG("filter1B", FILTER_RC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.3)
 	MDRV_SOUND_ADD_TAG("filter1C", FILTER_RC, 0)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.15) // scramblec057gre
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.15) /* scramblec057gre */
 
 	MDRV_SOUND_MODIFY("8910.2")
 	MDRV_SOUND_ROUTE(0, "filter2A", 1.0)
@@ -2343,7 +2334,7 @@ static MACHINE_DRIVER_START( fscramble )
 	MDRV_SOUND_ADD_TAG("filter2B", FILTER_RC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.3)
 	MDRV_SOUND_ADD_TAG("filter2C", FILTER_RC, 0)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.15) // scramblec057gre
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.15) /* scramblec057gre */
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( explorer )
@@ -2706,12 +2697,6 @@ static MACHINE_DRIVER_START( ad2083 )
 	MDRV_SOUND_CONFIG(tms5110_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( scramble )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
@@ -3240,18 +3225,16 @@ ROM_START( hotshockb )
 ROM_END
 
 /*
-
-Conqueror (c) ???? ????
-
-CPU: Z80 (x2)
-Sound: AY-3-8910 (x2)
-RAM: 74S201 (x5), 2114 (x8), Mostek MN4801AN-3IRL
-X1: ??
-
-Notes: Has a very crude, homemade looking potted module which crumbled apart when handled.
-Contained two 20-pin DIP chips with no markings. Could be PROMs, PLDs or TTL
-
-*/
+ * Conqueror (c) ???? ????
+ *
+ * CPU: Z80 (x2)
+ * Sound: AY-3-8910 (x2)
+ * RAM: 74S201 (x5), 2114 (x8), Mostek MN4801AN-3IRL
+ * X1: ??
+ *
+ * Notes: Has a very crude, homemade looking potted module which crumbled apart when handled.
+ * Contained two 20-pin DIP chips with no markings. Could be PROMs, PLDs or TTL
+ */
 
 ROM_START( conquer )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

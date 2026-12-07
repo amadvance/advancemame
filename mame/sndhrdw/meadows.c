@@ -1,12 +1,11 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/***************************************************************************
-    meadows.c
-    Sound handler
-    Dead Eye, Gypsy Juggler
-
-    J. Buchmueller, June '98
-****************************************************************************/
+/*
+ * Sound handler
+ * Dead Eye, Gypsy Juggler
+ *
+ * J. Buchmueller, June '98
+ */
 
 #include "driver.h"
 #include "cpu/s2650/s2650.h"
@@ -36,9 +35,6 @@ static	int freq1 = 1000;
 static	int freq2 = 1000;
 static	INT16 waveform[2] = { -120*256, 120*256 };
 
-/************************************/
-/* Sound handler start              */
-/************************************/
 void meadows_sh_start(void)
 {
 	int vol[2];
@@ -51,9 +47,6 @@ void meadows_sh_start(void)
 	sample_start_raw(1,waveform,sizeof(waveform)/2,freq2,1);
 }
 
-/************************************/
-/* Sound handler update             */
-/************************************/
 void meadows_sh_update(void)
 {
 static  unsigned char latched_0c01 = 0;
@@ -112,9 +105,9 @@ int preset, amp;
 	latched_0c03 = meadows_0c03;
 }
 
-/************************************/
-/* Write DAC value                  */
-/************************************/
+/**
+ * Write DAC value
+ */
 void meadows_sh_dac_w(int data)
 {
 	meadows_dac = data;

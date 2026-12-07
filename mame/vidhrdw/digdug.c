@@ -13,25 +13,22 @@ static INT32 bg_select, tx_color_mode, bg_disable, bg_color_bank;
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs.
-
-  digdug has one 32x8 palette PROM and two 256x4 color lookup table PROMs
-  (one for characters, one for sprites).
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs.
+ *
+ * digdug has one 32x8 palette PROM and two 256x4 color lookup table PROMs
+ * (one for characters, one for sprites).
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( digdug )
 {
 	int i;
@@ -73,13 +70,9 @@ PALETTE_INIT( digdug )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
-/* convert from 32x32 to 36x28 */
+/**
+ * Convert from 32x32 to 36x28
+ */
 static UINT32 tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	int offs;
@@ -99,11 +92,13 @@ static void bg_get_tile_info(int tile_index)
 {
 	UINT8 *rom = memory_region(REGION_GFX4);
 	int code = rom[tile_index | (bg_select << 10)];
-	/* when the background is "disabled", it is actually still drawn, but using
-       a color code that makes all pixels black. There are pullups setting the
-       code to 0xf, but also solder pads that optionally connect the lines with
-       tilemap RAM, therefore allowing to pick some bits of the color code from
-       the top 4 bits of alpha code. This feature is not used by Dig Dug. */
+	/*
+	 * when the background is "disabled", it is actually still drawn, but using
+	 * a color code that makes all pixels black. There are pullups setting the
+	 * code to 0xf, but also solder pads that optionally connect the lines with
+	 * tilemap RAM, therefore allowing to pick some bits of the color code from
+	 * the top 4 bits of alpha code. This feature is not used by Dig Dug.
+	 */
 	int color = bg_disable ? 0xf : (code >> 4);
 	SET_TILE_INFO(
 			2,
@@ -117,21 +112,25 @@ static void tx_get_tile_info(int tile_index)
 	unsigned char code = digdug_videoram[tile_index];
 	int color;
 
-	/* the hardware has two ways to pick the color, either straight from the
-       bottom 4 bits of the character code, or from the top 4 bits through a
-       formula. The former method isnot used by Dig Dug and seems kind of
-       useless (I don't know what use they were thinking of when they added
-       it), anyway here it is reproduced faithfully. */
+	/*
+	 * the hardware has two ways to pick the color, either straight from the
+	 * bottom 4 bits of the character code, or from the top 4 bits through a
+	 * formula. The former method isnot used by Dig Dug and seems kind of
+	 * useless (I don't know what use they were thinking of when they added
+	 * it), anyway here it is reproduced faithfully.
+	 */
 	if (tx_color_mode)
 		color = code & 0x0f;
 	else
 		color = ((code >> 4) & 0x0e) | ((code >> 3) & 2);
 
-	/* the hardware has two character sets, one normal and one x-flipped. When
-       screen is flipped, character y flip is done by the hardware inverting the
-       timing signals, while x flip is done by selecting the 2nd character set.
-       We reproduce this here, but since the tilemap system automatically flips
-       characters when screen is flipped, we have to flip them back. */
+	/*
+	 * the hardware has two character sets, one normal and one x-flipped. When
+	 * screen is flipped, character y flip is done by the hardware inverting the
+	 * timing signals, while x flip is done by selecting the 2nd character set.
+	 * We reproduce this here, but since the tilemap system automatically flips
+	 * characters when screen is flipped, we have to flip them back.
+	 */
 	SET_TILE_INFO(
 			0,
 			(code & 0x7f) | (flip_screen ? 0x80 : 0),
@@ -141,12 +140,9 @@ static void tx_get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( digdug )
 {
 	bg_tilemap = tilemap_create(bg_get_tile_info,tilemap_scan,TILEMAP_OPAQUE,     8,8,36,28);
@@ -170,12 +166,6 @@ VIDEO_START( digdug )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 READ8_HANDLER( digdug_videoram_r )
 {
@@ -250,12 +240,6 @@ WRITE8_HANDLER( digdug_PORT_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 static rectangle spritevisiblearea =
 {
 	2*8, 34*8-1,
@@ -276,7 +260,7 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 		int sprite = spriteram[offs];
 		int color = spriteram[offs+1] & 0x3f;
 		int sx = spriteram_2[offs+1] - 40+1;
-		int sy = 256 - spriteram_2[offs] + 1;	// sprites are buffered and delayed by one scanline
+		int sy = 256 - spriteram_2[offs] + 1;	/* sprites are buffered and delayed by one scanline */
 		int flipx = (spriteram_3[offs] & 0x01);
 		int flipy = (spriteram_3[offs] & 0x02) >> 1;
 		int size  = (sprite & 0x80) >> 7;
@@ -292,7 +276,7 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 		}
 
 		sy -= 16 * size;
-		sy = (sy & 0xff) - 32;	// fix wraparound
+		sy = (sy & 0xff) - 32;	/* fix wraparound */
 
 		for (y = 0;y <= size;y++)
 		{

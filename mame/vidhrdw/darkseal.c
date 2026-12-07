@@ -1,91 +1,85 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-   Dark Seal Video emulation - Bryan McPhail, mish@tendril.co.uk
-
-****************************************************************************
-
-Data East custom chip 55:  Generates two playfields, playfield 1 is underneath
-playfield 2.  Dark Seal uses two of these chips.  1 playfield is _always_ off
-in this game.
-
-    16 bytes of control registers per chip.
-
-    Word 0:
-        Mask 0x0080: Flip screen
-        Mask 0x007f: ?
-    Word 2:
-        Mask 0xffff: Playfield 2 X scroll (top playfield)
-    Word 4:
-        Mask 0xffff: Playfield 2 Y scroll (top playfield)
-    Word 6:
-        Mask 0xffff: Playfield 1 X scroll (bottom playfield)
-    Word 8:
-        Mask 0xffff: Playfield 1 Y scroll (bottom playfield)
-    Word 0xa:
-        Mask 0xc000: Playfield 1 shape??
-        Mask 0x3000: Playfield 1 rowscroll style (maybe mask 0x3800??)
-        Mask 0x0300: Playfield 1 colscroll style (maybe mask 0x0700??)?
-
-        Mask 0x00c0: Playfield 2 shape??
-        Mask 0x0030: Playfield 2 rowscroll style (maybe mask 0x0038??)
-        Mask 0x0003: Playfield 2 colscroll style (maybe mask 0x0007??)?
-    Word 0xc:
-        Mask 0x8000: Playfield 1 is 8*8 tiles else 16*16
-        Mask 0x4000: Playfield 1 rowscroll enabled
-        Mask 0x2000: Playfield 1 colscroll enabled
-        Mask 0x1f00: ?
-
-        Mask 0x0080: Playfield 2 is 8*8 tiles else 16*16
-        Mask 0x0040: Playfield 2 rowscroll enabled
-        Mask 0x0020: Playfield 2 colscroll enabled
-        Mask 0x001f: ?
-    Word 0xe:
-        ??
-
-Locations 0 & 0xe are mostly unknown:
-
-                             0      14
-Caveman Ninja (bottom):     0053    1100 (changes to 1111 later)
-Caveman Ninja (top):        0010    0081
-Two Crude (bottom):         0053    0000
-Two Crude (top):            0010    0041
-Dark Seal (bottom):         0010    0000
-Dark Seal (top):            0053    4101
-Tumblepop:                  0010    0000
-Super Burger Time:          0010    0000
-
-Location 0xe looks like it could be a mirror of another byte..
-
-**************************************************************************
-
-Sprites - Data East custom chip 52
-
-    8 bytes per sprite, unknowns bits seem unused.
-
-    Word 0:
-        Mask 0x8000 - ?
-        Mask 0x4000 - Y flip
-        Mask 0x2000 - X flip
-        Mask 0x1000 - Sprite flash
-        Mask 0x0800 - ?
-        Mask 0x0600 - Sprite height (1x, 2x, 4x, 8x)
-        Mask 0x01ff - Y coordinate
-
-    Word 2:
-        Mask 0xffff - Sprite number
-
-    Word 4:
-        Mask 0x8000 - ?
-        Mask 0x4000 - Sprite is drawn beneath top 8 pens of playfield 4
-        Mask 0x3e00 - Colour (32 palettes, most games only use 16)
-        Mask 0x01ff - X coordinate
-
-    Word 6:
-        Always unused.
-
-***************************************************************************/
+/*
+ *    Dark Seal Video emulation - Bryan McPhail, mish@tendril.co.uk
+ *
+ * Data East custom chip 55:  Generates two playfields, playfield 1 is underneath
+ * playfield 2.  Dark Seal uses two of these chips.  1 playfield is _always_ off
+ * in this game.
+ *
+ *     16 bytes of control registers per chip.
+ *
+ *     Word 0:
+ *         Mask 0x0080: Flip screen
+ *         Mask 0x007f: ?
+ *     Word 2:
+ *         Mask 0xffff: Playfield 2 X scroll (top playfield)
+ *     Word 4:
+ *         Mask 0xffff: Playfield 2 Y scroll (top playfield)
+ *     Word 6:
+ *         Mask 0xffff: Playfield 1 X scroll (bottom playfield)
+ *     Word 8:
+ *         Mask 0xffff: Playfield 1 Y scroll (bottom playfield)
+ *     Word 0xa:
+ *         Mask 0xc000: Playfield 1 shape??
+ *         Mask 0x3000: Playfield 1 rowscroll style (maybe mask 0x3800??)
+ *         Mask 0x0300: Playfield 1 colscroll style (maybe mask 0x0700??)?
+ *
+ *         Mask 0x00c0: Playfield 2 shape??
+ *         Mask 0x0030: Playfield 2 rowscroll style (maybe mask 0x0038??)
+ *         Mask 0x0003: Playfield 2 colscroll style (maybe mask 0x0007??)?
+ *     Word 0xc:
+ *         Mask 0x8000: Playfield 1 is 8*8 tiles else 16*16
+ *         Mask 0x4000: Playfield 1 rowscroll enabled
+ *         Mask 0x2000: Playfield 1 colscroll enabled
+ *         Mask 0x1f00: ?
+ *
+ *         Mask 0x0080: Playfield 2 is 8*8 tiles else 16*16
+ *         Mask 0x0040: Playfield 2 rowscroll enabled
+ *         Mask 0x0020: Playfield 2 colscroll enabled
+ *         Mask 0x001f: ?
+ *     Word 0xe:
+ *         ??
+ *
+ * Locations 0 & 0xe are mostly unknown:
+ *
+ *                              0      14
+ * Caveman Ninja (bottom):     0053    1100 (changes to 1111 later)
+ * Caveman Ninja (top):        0010    0081
+ * Two Crude (bottom):         0053    0000
+ * Two Crude (top):            0010    0041
+ * Dark Seal (bottom):         0010    0000
+ * Dark Seal (top):            0053    4101
+ * Tumblepop:                  0010    0000
+ * Super Burger Time:          0010    0000
+ *
+ * Location 0xe looks like it could be a mirror of another byte..
+ *
+ * Sprites - Data East custom chip 52
+ *
+ *     8 bytes per sprite, unknowns bits seem unused.
+ *
+ *     Word 0:
+ *         Mask 0x8000 - ?
+ *         Mask 0x4000 - Y flip
+ *         Mask 0x2000 - X flip
+ *         Mask 0x1000 - Sprite flash
+ *         Mask 0x0800 - ?
+ *         Mask 0x0600 - Sprite height (1x, 2x, 4x, 8x)
+ *         Mask 0x01ff - Y coordinate
+ *
+ *     Word 2:
+ *         Mask 0xffff - Sprite number
+ *
+ *     Word 4:
+ *         Mask 0x8000 - ?
+ *         Mask 0x4000 - Sprite is drawn beneath top 8 pens of playfield 4
+ *         Mask 0x3e00 - Colour (32 palettes, most games only use 16)
+ *         Mask 0x01ff - X coordinate
+ *
+ *     Word 6:
+ *         Always unused.
+ */
 
 #include "driver.h"
 
@@ -98,9 +92,9 @@ static UINT16 darkseal_control_1[8];
 static tilemap *pf1_tilemap,*pf2_tilemap,*pf3_tilemap;
 static int flipscreen;
 
-/***************************************************************************/
-
-/* Function for all 16x16 1024x1024 layers */
+/**
+ * Function for all 16x16 1024x1024 layers
+ */
 static UINT32 darkseal_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
@@ -138,8 +132,6 @@ static void get_fg_tile_info(int tile_index)
 			0);
 }
 
-/******************************************************************************/
-
 static void update_24bitcol(int offset)
 {
 	int r,g,b;
@@ -162,8 +154,6 @@ WRITE16_HANDLER( darkseal_palette_24bit_b_w )
 	COMBINE_DATA(&paletteram16_2[offset]);
 	update_24bitcol(offset);
 }
-
-/******************************************************************************/
 
 static void darkseal_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
@@ -230,8 +220,6 @@ static void darkseal_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 }
 
-/******************************************************************************/
-
 WRITE16_HANDLER( darkseal_pf1_data_w )
 {
 	UINT16 oldword=darkseal_pf1_data[offset];
@@ -271,8 +259,6 @@ WRITE16_HANDLER( darkseal_control_1_w )
 	COMBINE_DATA(&darkseal_control_1[offset]);
 }
 
-/******************************************************************************/
-
 VIDEO_START( darkseal )
 {
 	pf1_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows,TILEMAP_TRANSPARENT, 8, 8,64,64);
@@ -287,8 +273,6 @@ VIDEO_START( darkseal )
 
 	return 0;
 }
-
-/******************************************************************************/
 
 VIDEO_UPDATE( darkseal )
 {
@@ -320,4 +304,3 @@ VIDEO_UPDATE( darkseal )
 	tilemap_draw(bitmap,cliprect,pf1_tilemap,0,0);
 }
 
-/******************************************************************************/

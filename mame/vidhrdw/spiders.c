@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins,Zsolt Vasvari
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "spiders.h"
@@ -17,16 +13,14 @@ static int *screenbuffer;
 
 #define SCREENBUFFER_SIZE	0x2000
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( spiders )
 {
 	int loop;
 
-	// Use a temp bitmap so user change (dip switches, etc.) does not effect the bitmap
+	/* Use a temp bitmap so user change (dip switches, etc.) does not effect the bitmap */
 	if ((tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
 		return 1;
 
@@ -46,13 +40,11 @@ VIDEO_START( spiders )
 	return 0;
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( spiders )
 {
 	int loop,data0,data1,data2,col;
@@ -74,7 +66,7 @@ VIDEO_UPDATE( spiders )
 		increment=1;
 	}
 
-	// Access bank1
+	/* Access bank1 */
 	if(crtc6845_page_flip)
 		video_addr+=0x2000;
 
@@ -96,7 +88,7 @@ VIDEO_UPDATE( spiders )
 		}
 		combo=data0|(data1<<8)|(data2<<16);
 
-        // Check if we need to update the bitmap or the bitmap already has the right colour
+        /* Check if we need to update the bitmap or the bitmap already has the right colour */
 		if(screenbuffer[loop]!=combo)
 		{
 			y=loop/0x20;

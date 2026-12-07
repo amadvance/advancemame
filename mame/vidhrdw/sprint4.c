@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Sprint 4 + Ultra Tank video emulation
-
-***************************************************************************/
+/*
+ * Atari Sprint 4 + Ultra Tank video emulation
+ */
 
 #include "driver.h"
 #include "sprint4.h"

@@ -1,175 +1,163 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/******************************************************************************
-
-  Sega encryption emulation                                 by Nicola Salmoria
-
-
-  Several Sega Z80 games have program ROMs encrypted using a common algorithm
-  (but with a different key).
-  The hardware used to implement this encryption is either a custom CPU, or an
-  epoxy block which probably contains a standard Z80 + PALs.
-
-  The encryption affects D3, D5, and D7, and depends on M1, A0, A4, A8 and A12.
-  D0, D1, D3, D4 and D6 are always unaffected.
-
-  The encryption consists of a permutation of the three bits, which can also be
-  inverted. Therefore there are 3! * 2^3 = 48 different possible encryptions.
-
-  For simplicity, the decryption is implemented using conversion tables.
-  We need 32 of these tables, one for every possible combination of M1, A0, A4,
-  A8 and A12. However, all the games currently known are full of repetitions
-  and only use 6 different tables, the only exceptions being Pengo, Yamato and
-  Spatter which have 7 (but one of them is the identity: { 0x00, 0x08, 0x20, 0x28 } ).
-  This is most likely a limitation of the hardware.
-  Some of the early games are even weaker: of the 6 different tables, they use
-  3 for opcodes and 3 for data, and always coupled in the same way.
-
-  In all games currently known, only bytes in the memory range 0x0000-0x7fff
-  (A15 = 0) are encrypted. My guess is that this was done to allow games to
-  copy code to RAM (in the memory range 0x8000-0xffff) and execute it from
-  there without the CPU trying to decrypt it and messing everything up.
-  However Zaxxon has RAM at 0x6000, and the CPU doesn't seem to interfere with
-  it; but it doesn't execute code from there, so it's possible that the CPU is
-  encrypting the data while writing it and decrypting it while reading (that
-  would seem kind of strange though). Video and sprite RAM and memory mapped
-  ports are all placed above 0x8000.
-
-  Given its strict limitations, this encryption is reasonably easy to break,
-  and very vulnerable to known plaintext attacks.
-
-
-
-  Ninja Princess:
-
-  there is a (bootleg?) board which has a standard Z80 + 2 bipolar PROMs
-  instead of the custom CPU. The encryption table is different from the
-  original Ninja Princess; it is actually the same as Flicky.
-
-  The first PROM is 32x8 and contains the number (0..5) of the table to
-  use depending on M1, A0, A4, A8, A12:
-
-  00: 11 00 33 22 00 44 44 00 11 33 33 22 44 44 44 22
-  10: 11 55 55 33 44 22 55 22 11 33 55 33 44 44 11 22
-
-  The second PROM is 256x4 and contains the 6 different XOR tables:
-
-       A  D  B  C  C  B  D  A
-  00: 09 09 0A 0A 0A 0A 09 09
-  08: 0E 08 0B 0D 0D 0B 08 0E
-  10: 0A 0C 0A 0C 0C 0A 0C 0A
-  18: 0B 0E 0E 0B 0B 0E 0E 0B
-  20: 0C 0C 0F 0F 0F 0F 0C 0C
-  28: 08 0D 0B 0E 0E 0B 0D 08
-  [the remaining bytes are all 0F]
-  bit 3 is not used.
-  bits 0-2 is the XOR code inverted (0 = 0xa8, 1 = 0xa0 ... 6 = 0x08 7 = 0x00)
-
-  Here is a diagram showing how it works:
-
-  data to                             XOR
-  decode                             value
-                      A ---
-  D7  --------------- 0|   |
-  D3  --------------- 1|   |
-  D5  --------------- 2| P |D
-          A --- D      | R |0 ---|>--- D3
-  M1  --- 0| P |0 --- 3| O |1 ---|>--- D5
-  A0  --- 1| R |1 --- 4| M |2 ---|>--- D7
-  A4  --- 2| O |2 --- 5| 2 |3 ---
-  A8  --- 3| M |3 --- 6|   |
-  A12 --- 4| 1 |4 --- 7|   |
-            ---         ---
-
-
-  My Hero:
-
-  the bootleg does the decryption using a single 256x4 PROM, mapped in the
-  obvious way:
-
-  data to            XOR
-  decode            value
-          A ---
-  D3  --- 0|   |
-  D5  --- 1|   |D
-  D7  --- 2| P |0 --- D3
-  A0  --- 3| R |1 --- D5
-  A4  --- 4| O |2 --- D7
-  A8  --- 5| M |3 ---
-  A12 --- 6|   |
-  M1  --- 7|   |
-            ---
-
-
-
-  List of encrypted games currently known:
-
- CPU Part #         Game                   Comments
-  ???-????      Buck Rogers            unencrypted version available
-  315-5010      Pengo                  unencrypted version available
-  315-5013      Super Zaxxon           used Zaxxon for known plaintext attack
-  ???-????      Super Locomotive
-  315-5018      Yamato
-  ???-????      Top Roller             same key as Yamato
-  315-5028      Sindbad Mystery
-  315-5030      Up'n Down &            unencrypted version available
-           M120 Razzmatazz
-  315-5033      Regulus                unencrypted version available
-  315-5041 M140 Mister Viking
-  315-5048      SWAT                   used Bull Fight for k.p.a.
-  315-5051      Flicky &
-                Ninja Princess (bootleg)
-  315-5061      Future Spy
-  315-5064      Water Match            used Mister Viking for k.p.a.
-  315-5065      Bull Fight
-  315-5069      Star Force             game by Tehkan; same key as Super Locomotive
-  ???-????      Pinball Action         game by Tehkan; also has a simple bitswap on top
-  ???-????      Spatter
-  315-5093      Pitfall II
-  315-5098      Ninja Princess         unencrypted version available; same key as Up'n Down
-  315-5102      Sega Ninja             unencrypted version available
-  315-5110      I'm Sorry              used My Hero for k.p.a.
-  315-5114      ?? pcb 834-5492        same key as Regulus
-  315-5115      TeddyBoy Blues
-  315-5132      My Hero
-  315-5135      Heavy Metal &
-                Wonder Boy (set 1a & 3; bootlegs?)
-  ???-????      Lovely Cards
-
-
-  The following games use a different encryption algorithm:
-
-  315-5162      4D Warriors &          used I'm Sorry for k.p.a.
-                Rafflesia
-  315-5177      Astro Flash &
-                Wonder Boy (set 1)
-  315-5178      Wonder Boy (set 2)     unencrypted version available
-  315-5179      Robo-Wrestle 2001
-
-
-  The following games seem to use the same algorithm as the above ones, but
-  using a key which almost doesn't change
-
-  317-0004      Calorie Kun            unencrypted bootleg available
-  317-0005      Space Position
-  317-0006      Gardia (set 1)
-  317-0007      Gardia (set 2)
-
-
-  Some text found in the ROMs:
-
-  Buck Rogers      SECULITY BY MASATOSHI,MIZUNAGA
-  Super Locomotive SEGA FUKUMURA MIZUNAGA
-  Yamato           SECULITY BY M,MIZUNAGA
-  Regulus          SECULITY BY SYUICHI,KATAGI
-  Up'n Down        19/SEP 1983   MASATOSHI,MIZUNAGA
-  Mister Viking    SECURITY BY S.KATAGI  CONTROL CHIP M140
-  SWAT             SECURITY BY S.KATAGI
-  Flicky           SECURITY BY S.KATAGI
-  Water Match      PROGRAMED BY KAWAHARA&NAKAGAWA
-  Star Force       STAR FORCE TEHKAN. SECURITY BY SEGA ENTERPRISESE
-
-******************************************************************************/
+/*
+ *  Sega encryption emulation                                 by Nicola Salmoria
+ *
+ *  Several Sega Z80 games have program ROMs encrypted using a common algorithm
+ *  (but with a different key).
+ *  The hardware used to implement this encryption is either a custom CPU, or an
+ *  epoxy block which probably contains a standard Z80 + PALs.
+ *
+ *  The encryption affects D3, D5, and D7, and depends on M1, A0, A4, A8 and A12.
+ *  D0, D1, D3, D4 and D6 are always unaffected.
+ *
+ *  The encryption consists of a permutation of the three bits, which can also be
+ *  inverted. Therefore there are 3! * 2^3 = 48 different possible encryptions.
+ *
+ *  For simplicity, the decryption is implemented using conversion tables.
+ *  We need 32 of these tables, one for every possible combination of M1, A0, A4,
+ *  A8 and A12. However, all the games currently known are full of repetitions
+ *  and only use 6 different tables, the only exceptions being Pengo, Yamato and
+ *  Spatter which have 7 (but one of them is the identity: { 0x00, 0x08, 0x20, 0x28 } ).
+ *  This is most likely a limitation of the hardware.
+ *  Some of the early games are even weaker: of the 6 different tables, they use
+ *  3 for opcodes and 3 for data, and always coupled in the same way.
+ *
+ *  In all games currently known, only bytes in the memory range 0x0000-0x7fff
+ *  (A15 = 0) are encrypted. My guess is that this was done to allow games to
+ *  copy code to RAM (in the memory range 0x8000-0xffff) and execute it from
+ *  there without the CPU trying to decrypt it and messing everything up.
+ *  However Zaxxon has RAM at 0x6000, and the CPU doesn't seem to interfere with
+ *  it; but it doesn't execute code from there, so it's possible that the CPU is
+ *  encrypting the data while writing it and decrypting it while reading (that
+ *  would seem kind of strange though). Video and sprite RAM and memory mapped
+ *  ports are all placed above 0x8000.
+ *
+ *  Given its strict limitations, this encryption is reasonably easy to break,
+ *  and very vulnerable to known plaintext attacks.
+ *
+ *  Ninja Princess:
+ *
+ *  there is a (bootleg?) board which has a standard Z80 + 2 bipolar PROMs
+ *  instead of the custom CPU. The encryption table is different from the
+ *  original Ninja Princess; it is actually the same as Flicky.
+ *
+ *  The first PROM is 32x8 and contains the number (0..5) of the table to
+ *  use depending on M1, A0, A4, A8, A12:
+ *
+ *  00: 11 00 33 22 00 44 44 00 11 33 33 22 44 44 44 22
+ *  10: 11 55 55 33 44 22 55 22 11 33 55 33 44 44 11 22
+ *
+ *  The second PROM is 256x4 and contains the 6 different XOR tables:
+ *
+ *       A  D  B  C  C  B  D  A
+ *  00: 09 09 0A 0A 0A 0A 09 09
+ *  08: 0E 08 0B 0D 0D 0B 08 0E
+ *  10: 0A 0C 0A 0C 0C 0A 0C 0A
+ *  18: 0B 0E 0E 0B 0B 0E 0E 0B
+ *  20: 0C 0C 0F 0F 0F 0F 0C 0C
+ *  28: 08 0D 0B 0E 0E 0B 0D 08
+ *  [the remaining bytes are all 0F]
+ *  bit 3 is not used.
+ *  bits 0-2 is the XOR code inverted (0 = 0xa8, 1 = 0xa0 ... 6 = 0x08 7 = 0x00)
+ *
+ *  Here is a diagram showing how it works:
+ *
+ *  data to                             XOR
+ *  decode                             value
+ *                      A ---
+ *  D7  --------------- 0|   |
+ *  D3  --------------- 1|   |
+ *  D5  --------------- 2| P |D
+ *          A --- D      | R |0 ---|>--- D3
+ *  M1  --- 0| P |0 --- 3| O |1 ---|>--- D5
+ *  A0  --- 1| R |1 --- 4| M |2 ---|>--- D7
+ *  A4  --- 2| O |2 --- 5| 2 |3 ---
+ *  A8  --- 3| M |3 --- 6|   |
+ *  A12 --- 4| 1 |4 --- 7|   |
+ *            ---         ---
+ *
+ *  My Hero:
+ *
+ *  the bootleg does the decryption using a single 256x4 PROM, mapped in the
+ *  obvious way:
+ *
+ *  data to            XOR
+ *  decode            value
+ *          A ---
+ *  D3  --- 0|   |
+ *  D5  --- 1|   |D
+ *  D7  --- 2| P |0 --- D3
+ *  A0  --- 3| R |1 --- D5
+ *  A4  --- 4| O |2 --- D7
+ *  A8  --- 5| M |3 ---
+ *  A12 --- 6|   |
+ *  M1  --- 7|   |
+ *
+ *  List of encrypted games currently known:
+ *
+ * CPU Part #         Game                   Comments
+ *  ???-????      Buck Rogers            unencrypted version available
+ *  315-5010      Pengo                  unencrypted version available
+ *  315-5013      Super Zaxxon           used Zaxxon for known plaintext attack
+ *  ???-????      Super Locomotive
+ *  315-5018      Yamato
+ *  ???-????      Top Roller             same key as Yamato
+ *  315-5028      Sindbad Mystery
+ *  315-5030      Up'n Down &            unencrypted version available
+ *           M120 Razzmatazz
+ *  315-5033      Regulus                unencrypted version available
+ *  315-5041 M140 Mister Viking
+ *  315-5048      SWAT                   used Bull Fight for k.p.a.
+ *  315-5051      Flicky &
+ *                Ninja Princess (bootleg)
+ *  315-5061      Future Spy
+ *  315-5064      Water Match            used Mister Viking for k.p.a.
+ *  315-5065      Bull Fight
+ *  315-5069      Star Force             game by Tehkan; same key as Super Locomotive
+ *  ???-????      Pinball Action         game by Tehkan; also has a simple bitswap on top
+ *  ???-????      Spatter
+ *  315-5093      Pitfall II
+ *  315-5098      Ninja Princess         unencrypted version available; same key as Up'n Down
+ *  315-5102      Sega Ninja             unencrypted version available
+ *  315-5110      I'm Sorry              used My Hero for k.p.a.
+ *  315-5114      ?? pcb 834-5492        same key as Regulus
+ *  315-5115      TeddyBoy Blues
+ *  315-5132      My Hero
+ *  315-5135      Heavy Metal &
+ *                Wonder Boy (set 1a & 3; bootlegs?)
+ *  ???-????      Lovely Cards
+ *
+ *  The following games use a different encryption algorithm:
+ *
+ *  315-5162      4D Warriors &          used I'm Sorry for k.p.a.
+ *                Rafflesia
+ *  315-5177      Astro Flash &
+ *                Wonder Boy (set 1)
+ *  315-5178      Wonder Boy (set 2)     unencrypted version available
+ *  315-5179      Robo-Wrestle 2001
+ *
+ *  The following games seem to use the same algorithm as the above ones, but
+ *  using a key which almost doesn't change
+ *
+ *  317-0004      Calorie Kun            unencrypted bootleg available
+ *  317-0005      Space Position
+ *  317-0006      Gardia (set 1)
+ *  317-0007      Gardia (set 2)
+ *
+ *  Some text found in the ROMs:
+ *
+ *  Buck Rogers      SECULITY BY MASATOSHI,MIZUNAGA
+ *  Super Locomotive SEGA FUKUMURA MIZUNAGA
+ *  Yamato           SECULITY BY M,MIZUNAGA
+ *  Regulus          SECULITY BY SYUICHI,KATAGI
+ *  Up'n Down        19/SEP 1983   MASATOSHI,MIZUNAGA
+ *  Mister Viking    SECURITY BY S.KATAGI  CONTROL CHIP M140
+ *  SWAT             SECURITY BY S.KATAGI
+ *  Flicky           SECURITY BY S.KATAGI
+ *  Water Match      PROGRAMED BY KAWAHARA&NAKAGAWA
+ *  Star Force       STAR FORCE TEHKAN. SECURITY BY SEGA ENTERPRISESE
+ */
 
 #include "driver.h"
 #include "segacrpt.h"
@@ -226,8 +214,8 @@ void buckrog_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x80,0x00,0x88,0x08 }, { 0x28,0x20,0xa8,0xa0 },	/* ...0...0...0...0 */
 		{ 0x88,0xa8,0x80,0xa0 }, { 0xa0,0x80,0x20,0x00 },	/* ...0...0...0...1 */
 		{ 0x28,0xa8,0x08,0x88 }, { 0xa8,0xa0,0x88,0x80 },	/* ...0...0...1...0 */
@@ -255,8 +243,8 @@ void pengo_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0xa0,0x80,0xa8,0x88 }, { 0x28,0xa8,0x08,0x88 },	/* ...0...0...0...0 */
 		{ 0x28,0xa8,0x08,0x88 }, { 0xa0,0x80,0xa8,0x88 },	/* ...0...0...0...1 */
 		{ 0xa0,0x80,0x20,0x00 }, { 0xa0,0x80,0x20,0x00 },	/* ...0...0...1...0 */
@@ -284,8 +272,8 @@ void szaxxon_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x88,0xa8,0x80,0xa0 }, { 0x28,0x20,0xa8,0xa0 },	/* ...0...0...0...0 */
 		{ 0x08,0x28,0x88,0xa8 }, { 0x88,0x80,0x08,0x00 },	/* ...0...0...0...1 */
 		{ 0xa8,0x28,0xa0,0x20 }, { 0x20,0xa0,0x00,0x80 },	/* ...0...0...1...0 */
@@ -313,8 +301,8 @@ void suprloco_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x20,0x00,0xa0,0x80 }, { 0xa8,0xa0,0x88,0x80 },	/* ...0...0...0...0 */
 		{ 0x20,0x00,0xa0,0x80 }, { 0xa8,0xa0,0x88,0x80 },	/* ...0...0...0...1 */
 		{ 0x20,0x00,0xa0,0x80 }, { 0xa8,0xa0,0x88,0x80 },	/* ...0...0...1...0 */
@@ -342,8 +330,8 @@ void yamato_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x88,0xa8,0x08,0x28 }, { 0x88,0xa8,0x80,0xa0 },	/* ...0...0...0...0 */
 		{ 0x20,0xa0,0x28,0xa8 }, { 0x88,0xa8,0x80,0xa0 },	/* ...0...0...0...1 */
 		{ 0x88,0xa8,0x80,0xa0 }, { 0x88,0xa8,0x80,0xa0 },	/* ...0...0...1...0 */
@@ -373,8 +361,8 @@ void toprollr_decode(void)
 
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x88,0xa8,0x08,0x28 }, { 0x88,0xa8,0x80,0xa0 },	/* ...0...0...0...0 */
 		{ 0x20,0xa0,0x28,0xa8 }, { 0x88,0xa8,0x80,0xa0 },	/* ...0...0...0...1 */
 		{ 0x88,0xa8,0x80,0xa0 }, { 0x88,0xa8,0x80,0xa0 },	/* ...0...0...1...0 */
@@ -437,8 +425,8 @@ void sindbadm_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x28,0xa8,0x08,0x88 }, { 0x88,0x80,0x08,0x00 },	/* ...0...0...0...0 */
 		{ 0xa8,0xa0,0x88,0x80 }, { 0x00,0x20,0x80,0xa0 },	/* ...0...0...0...1 */
 		{ 0xa8,0xa0,0x88,0x80 }, { 0x00,0x20,0x80,0xa0 },	/* ...0...0...1...0 */
@@ -466,8 +454,8 @@ void regulus_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x28,0x08,0xa8,0x88 }, { 0x88,0x80,0x08,0x00 },	/* ...0...0...0...0 */
 		{ 0x28,0x08,0xa8,0x88 }, { 0x28,0xa8,0x08,0x88 },	/* ...0...0...0...1 */
 		{ 0x88,0x80,0x08,0x00 }, { 0x88,0x08,0x80,0x00 },	/* ...0...0...1...0 */
@@ -495,8 +483,8 @@ void mrviking_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x28,0xa8,0x08,0x88 }, { 0x88,0x80,0x08,0x00 },	/* ...0...0...0...0 */
 		{ 0x88,0x08,0x80,0x00 }, { 0x88,0x80,0x08,0x00 },	/* ...0...0...0...1 */
 		{ 0x28,0x08,0xa8,0x88 }, { 0x28,0xa8,0x08,0x88 },	/* ...0...0...1...0 */
@@ -524,8 +512,8 @@ void swat_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x88,0x08,0x80,0x00 }, { 0xa0,0xa8,0x80,0x88 },	/* ...0...0...0...0 */
 		{ 0x88,0x08,0x80,0x00 }, { 0x88,0xa8,0x80,0xa0 },	/* ...0...0...0...1 */
 		{ 0xa0,0x80,0x20,0x00 }, { 0x88,0x08,0x80,0x00 },	/* ...0...0...1...0 */
@@ -553,8 +541,8 @@ void flicky_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x08,0x88,0x00,0x80 }, { 0xa0,0x80,0xa8,0x88 },	/* ...0...0...0...0 */
 		{ 0x80,0x00,0xa0,0x20 }, { 0x88,0x80,0x08,0x00 },	/* ...0...0...0...1 */
 		{ 0xa0,0x80,0xa8,0x88 }, { 0x28,0x08,0x20,0x00 },	/* ...0...0...1...0 */
@@ -582,8 +570,8 @@ void futspy_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x28,0x08,0x20,0x00 }, { 0x28,0x08,0x20,0x00 },	/* ...0...0...0...0 */
 		{ 0x80,0x00,0xa0,0x20 }, { 0x08,0x88,0x00,0x80 },	/* ...0...0...0...1 */
 		{ 0x80,0x00,0xa0,0x20 }, { 0x08,0x88,0x00,0x80 },	/* ...0...0...1...0 */
@@ -611,8 +599,8 @@ void wmatch_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x88,0xa8,0x80,0xa0 }, { 0xa0,0x80,0x20,0x00 },	/* ...0...0...0...0 */
 		{ 0x08,0x88,0x00,0x80 }, { 0x88,0xa8,0x80,0xa0 },	/* ...0...0...0...1 */
 		{ 0x20,0x00,0xa0,0x80 }, { 0x20,0x28,0xa0,0xa8 },	/* ...0...0...1...0 */
@@ -640,8 +628,8 @@ void bullfgtj_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0xa0,0xa8,0x20,0x28 }, { 0x80,0xa0,0x00,0x20 },	/* ...0...0...0...0 */
 		{ 0x20,0x28,0x00,0x08 }, { 0x20,0x28,0x00,0x08 },	/* ...0...0...0...1 */
 		{ 0xa0,0xa8,0x20,0x28 }, { 0x08,0x28,0x00,0x20 },	/* ...0...0...1...0 */
@@ -669,8 +657,8 @@ void pbaction_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0xa8,0xa0,0x88,0x80 }, { 0x28,0xa8,0x08,0x88 },	/* ...0...0...0...0 */
 		{ 0x28,0x08,0xa8,0x88 }, { 0xa8,0xa0,0x88,0x80 },	/* ...0...0...0...1 */
 		{ 0x28,0x20,0xa8,0xa0 }, { 0x28,0xa8,0x08,0x88 },	/* ...0...0...1...0 */
@@ -698,8 +686,8 @@ void spatter_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x88,0x08,0x80,0x00 }, { 0x00,0x08,0x20,0x28 },	/* ...0...0...0...0 */
 		{ 0x28,0xa8,0x08,0x88 }, { 0x28,0xa8,0x08,0x88 },	/* ...0...0...0...1 */
 		{ 0x28,0x20,0xa8,0xa0 }, { 0x28,0x20,0xa8,0xa0 },	/* ...0...0...1...0 */
@@ -727,8 +715,8 @@ void pitfall2_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0xa0,0x80,0xa8,0x88 }, { 0xa0,0x80,0xa8,0x88 },	/* ...0...0...0...0 */
 		{ 0x08,0x88,0x28,0xa8 }, { 0x28,0xa8,0x20,0xa0 },	/* ...0...0...0...1 */
 		{ 0xa0,0x80,0xa8,0x88 }, { 0xa0,0x80,0xa8,0x88 },	/* ...0...0...1...0 */
@@ -756,8 +744,8 @@ void nprinces_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x08,0x88,0x00,0x80 }, { 0xa0,0x20,0x80,0x00 },	/* ...0...0...0...0 */
 		{ 0xa8,0xa0,0x28,0x20 }, { 0x88,0xa8,0x80,0xa0 },	/* ...0...0...0...1 */
 		{ 0x88,0x80,0x08,0x00 }, { 0x28,0x08,0xa8,0x88 },	/* ...0...0...1...0 */
@@ -785,8 +773,8 @@ void seganinj_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x88,0xa8,0x80,0xa0 }, { 0x88,0x08,0x80,0x00 },	/* ...0...0...0...0 */
 		{ 0x28,0xa8,0x08,0x88 }, { 0xa0,0xa8,0x80,0x88 },	/* ...0...0...0...1 */
 		{ 0xa8,0xa0,0x28,0x20 }, { 0xa8,0xa0,0x28,0x20 },	/* ...0...0...1...0 */
@@ -814,8 +802,8 @@ void imsorry_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x88,0x08,0x80,0x00 }, { 0x00,0x20,0x80,0xa0 },	/* ...0...0...0...0 */
 		{ 0x00,0x20,0x80,0xa0 }, { 0x88,0x08,0x80,0x00 },	/* ...0...0...0...1 */
 		{ 0x88,0x08,0xa8,0x28 }, { 0x00,0x20,0x80,0xa0 },	/* ...0...0...1...0 */
@@ -843,8 +831,8 @@ void teddybb_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x20,0x28,0x00,0x08 }, { 0x80,0x00,0xa0,0x20 },	/* ...0...0...0...0 */
 		{ 0x20,0x28,0x00,0x08 }, { 0xa0,0xa8,0x20,0x28 },	/* ...0...0...0...1 */
 		{ 0x28,0x08,0xa8,0x88 }, { 0xa0,0x80,0xa8,0x88 },	/* ...0...0...1...0 */
@@ -872,8 +860,8 @@ void myheroj_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x20,0x00,0xa0,0x80 }, { 0x80,0xa0,0x88,0xa8 },	/* ...0...0...0...0 */
 		{ 0x20,0x00,0xa0,0x80 }, { 0x80,0xa0,0x88,0xa8 },	/* ...0...0...0...1 */
 		{ 0xa8,0xa0,0x88,0x80 }, { 0xa8,0xa0,0x88,0x80 },	/* ...0...0...1...0 */
@@ -901,8 +889,8 @@ void hvymetal_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0x88,0xa8,0x80,0xa0 }, { 0xa0,0x80,0xa8,0x88 },	/* ...0...0...0...0 */
 		{ 0x88,0xa8,0x80,0xa0 }, { 0x88,0x80,0x08,0x00 },	/* ...0...0...0...1 */
 		{ 0xa0,0x80,0xa8,0x88 }, { 0x88,0xa8,0x80,0xa0 },	/* ...0...0...1...0 */
@@ -930,8 +918,8 @@ void lvcards_decode(void)
 {
 	static const unsigned char convtable[32][4] =
 	{
-		/*       opcode                   data                     address      */
-		/*  A    B    C    D         A    B    C    D                           */
+		/* opcode                   data                     address */
+		/* A    B    C    D         A    B    C    D */
 		{ 0xa8,0x88,0xa0,0x80 }, { 0xa8,0x28,0x88,0x08 },	/* ...0...0...0...0 */
 		{ 0xa8,0x28,0x88,0x08 }, { 0xa8,0x28,0x88,0x08 },	/* ...0...0...0...1 */
 		{ 0xa0,0x80,0x20,0x00 }, { 0xa0,0x80,0x20,0x00 },	/* ...0...0...1...0 */
@@ -956,17 +944,14 @@ void lvcards_decode(void)
 
 
 
-/******************************************************************************
-
-  New encryption
-
-  This encryption is quite different from the older one. It permutates bits
-  D0, D2, D4 and D6, then inverts some of them.
-
-  The permutation and inversion depend on A0, A3, A6, A9, A12, and A14.
-
-******************************************************************************/
-
+/**
+ * New encryption
+ *
+ * This encryption is quite different from the older one. It permutates bits
+ * D0, D2, D4 and D6, then inverts some of them.
+ *
+ * The permutation and inversion depend on A0, A3, A6, A9, A12, and A14.
+ */
 static void sega_decode_2(const unsigned char opcode_xor[64],const int opcode_swap_select[64],
 		const unsigned char data_xor[64],const int data_swap_select[64])
 {
@@ -1224,13 +1209,10 @@ void robowres_decode(void)
 }
 
 
-/******************************************************************************
-
-  These games (all 317-xxxx CPUs) use the same algorithm, but the key doesn't
-  change much - just one or two positions shift in the table.
-
-******************************************************************************/
-
+/**
+ * These games (all 317-xxxx CPUs) use the same algorithm, but the key doesn't
+ * change much - just one or two positions shift in the table.
+ */
 static void sega_decode_317(int order, int opcode_shift, int data_shift)
 {
 	static const unsigned char xor1_317[1+64] =

@@ -1,24 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Andrew Gardner
-/***************************************************************************
-
-    dsp56kdasm.c
-    Disassembler for the portable Motorola/Freescale dsp56k emulator.
-    Written by Andrew Gardner
-
-***************************************************************************/
+/*
+ * Disassembler for the portable Motorola/Freescale dsp56k emulator.
+ * Written by Andrew Gardner
+ */
 
 #include "dsp56k.h"
 
 #define ROPCODE(pc)   cpu_readop16(pc)
 
-/* todo: fix the syntax for many opcodes to be true DSP56k assembly
- *
- *
-*/
+/* todo: fix the syntax for many opcodes to be true DSP56k assembly */
 
 
-// Main opcode categories
+/* Main opcode categories */
 static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int parallelType) ;
 static unsigned DecodeDXMDROpcode(char *buffer, UINT16 op, unsigned pc) ;
 static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc) ;
@@ -26,7 +20,7 @@ static unsigned DecodeMisfitOpcode(char *buffer, UINT16 op, unsigned pc) ;
 static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc) ;
 
 
-// Parallel memory operation decoding
+/* Parallel memory operation decoding */
 static void AppendXMDM(char *buffer, UINT16 op) ;
 static void AppendXMDMSpecial(char *buffer, UINT16 op, char *working) ;
 static void AppendARU(char *buffer, UINT16 op) ;
@@ -35,14 +29,14 @@ static void AppendRRDM(char *buffer, UINT16 op, char *working) ;
 static void AppendDXMDR(char *buffer, UINT16 op) ;
 
 
-// Helper functions
+/* Helper functions */
 #define BITS(CUR,MASK) (Dsp56kOpMask(CUR,MASK))
 static UINT16 Dsp56kOpMask(UINT16 op, UINT16 mask) ;
 
 
 enum bbbType  { BBB_UPPER, BBB_MIDDLE, BBB_LOWER } ;
 
-// Table decoder functions...
+/* Table decoder functions... */
 static int  DecodeBBBTable  (UINT16 BBB             ) ;
 static void DecodeccccTable (UINT16 cccc,           char *mnemonic) ;
 static void DecodeDDDDDTable(UINT16 DDDDD,          char *SD) ;
@@ -85,7 +79,9 @@ static void AssembleRegFromWTable(UINT16 W, char *args, char ma, char *SD, UINT8
 static void AssembleAddressFromIOShortAddress(UINT16 pp, char *ea) ;
 static void AssembleAddressFrom6BitSignedRelativeShortAddress(UINT16 srs, char *ea) ;
 
-// Main disassembly function
+/**
+ * Main disassembly function
+ */
 unsigned dasm_dsp56k(char *buffer, unsigned pc)
 {
 	UINT16 op = ROPCODE(pc<<1);
@@ -93,7 +89,7 @@ unsigned dasm_dsp56k(char *buffer, unsigned pc)
 
 	pc <<= 1 ;
 
-	if (BITS(op,0x8000))													// First, the parallel data move instructions
+	if (BITS(op,0x8000))													/* First, the parallel data move instructions */
 	{
 		size = DecodeDataALUOpcode(buffer, op, pc, PARALLEL_TYPE_XMDM) ;
 	}
@@ -135,7 +131,7 @@ unsigned dasm_dsp56k(char *buffer, unsigned pc)
 	if (size == 0)
 	{
 		sprintf(buffer, "unknown") ;
-		size = 1 ;						// Just to get the debugger past the bad opcode
+		size = 1 ;						/* Just to get the debugger past the bad opcode */
 	}
 
 	return size ;
@@ -154,14 +150,14 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 		case 0x0:
 			if (BITS(op,0x0007) == 0x1)
 			{
-				// CLR - 1mRR HHHW 0000 F001
+				/* CLR - 1mRR HHHW 0000 F001 */
 				DecodeFTable(BITS(op,0x0008), D) ;
 				sprintf(buffer, "clr       %s", D) ;
 				retSize = 1 ;
 			}
 			else
 			{
-				// ADD - 1mRR HHHW 0000 FJJJ
+				/* ADD - 1mRR HHHW 0000 FJJJ */
 				DecodeJJJFTable(BITS(op,0x0007), BITS(op,0x0008), S1, D) ;
 				sprintf(buffer, "add       %s,%s", S1, D) ;
 				retSize = 1 ;
@@ -171,14 +167,16 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 		case 0x1:
 			if (BITS(op,0x000f) == 0x1)
 			{
-				// MOVE - 1mRR HHHW 0001 0001
-				// Funny operation :)
+				/*
+				 * MOVE - 1mRR HHHW 0001 0001
+				 * Funny operation :)
+				 */
 				sprintf(buffer, "move      ") ;
 				retSize = 1 ;
 			}
 			else
 			{
-				// TFR - 1mRR HHHW 0001 FJJJ
+				/* TFR - 1mRR HHHW 0001 FJJJ */
 				DecodeJJJFTable(BITS(op,0x0007), BITS(op,0x0008), S1, D) ;
 				sprintf(buffer, "tfr       %s,%s", S1, D) ;
 				retSize = 1 ;
@@ -188,23 +186,23 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 		case 0x2:
 			if (BITS(op,0x0007) == 0x0)
 			{
-				// RND - 1mRR HHHW 0010 F000
+				/* RND - 1mRR HHHW 0010 F000 */
 			}
 			else if (BITS(op,0x0007) == 0x1)
 			{
-				// TST - 1mRR HHHW 0010 F001
+				/* TST - 1mRR HHHW 0010 F001 */
 			}
 			else if (BITS(op,0x0007) == 0x2)
 			{
-				// INC - 1mRR HHHW 0010 F010
+				/* INC - 1mRR HHHW 0010 F010 */
 			}
 			else if (BITS(op,0x0007) == 0x3)
 			{
-				// INC24 - 1mRR HHHW 0010 F011
+				/* INC24 - 1mRR HHHW 0010 F011 */
 			}
 			else
 			{
-				// OR - 1mRR HHHW 0010 F1JJ
+				/* OR - 1mRR HHHW 0010 F1JJ */
 				DecodeJJFTable(BITS(op,0x0003),BITS(op,0x0008), S1, D) ;
 				sprintf(buffer, "or        %s,%s", S1, D) ;
 				retSize = 1 ;
@@ -214,7 +212,7 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 		case 0x3:
 			if (BITS(op,0x0007) == 0x0)
 			{
-				// ASR - 1mRR HHHW 0011 F000
+				/* ASR - 1mRR HHHW 0011 F000 */
 				DecodeFTable(BITS(op,0x0008), D) ;
 				sprintf(buffer, "asr       %s", D) ;
 				retSize = 1 ;
@@ -224,7 +222,7 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 			}
 			else if (BITS(op,0x0007) == 0x2)
 			{
-				// LSR - 1mRR HHHW 0011 F010
+				/* LSR - 1mRR HHHW 0011 F010 */
 				DecodeFTable(BITS(op,0x0008), D) ;
 				sprintf(buffer, "lsr       %s", D) ;
 				retSize = 1 ;
@@ -234,7 +232,7 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 			}
 			else
 			{
-				// EOR - 1mRR HHHW 0011 F1JJ
+				/* EOR - 1mRR HHHW 0011 F1JJ */
 				DecodeJJFTable(BITS(op,0x0003),BITS(op,0x0008), S1, D) ;
 				sprintf(buffer, "eor       %s,%s", S1, D) ;
 				retSize = 1 ;
@@ -244,27 +242,29 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 		case 0x4:
 			if (BITS(op,0x0007) == 0x1)
 			{
-				// SUBL - 1mRR HHHW 0100 F001
-				// There's something strange about this opcode - there's only one option for F!
+				/*
+				 * SUBL - 1mRR HHHW 0100 F001
+				 * There's something strange about this opcode - there's only one option for F!
+				 */
 			}
 			else
 			{
-				// SUB - 1mRR HHHW 0100 FJJJ
+				/* SUB - 1mRR HHHW 0100 FJJJ */
 			}
 			break ;
 
 		case 0x5:
 			if (BITS(op,0x0007) == 0x1)
 			{
-				// CLR24 - 1mRR HHHW 0101 F001
+				/* CLR24 - 1mRR HHHW 0101 F001 */
 			}
 			else if (BITS(op,0x0006) == 0x1)
 			{
-				// SBC - 1mRR HHHW 0101 F01J
+				/* SBC - 1mRR HHHW 0101 F01J */
 			}
 			else
 			{
-				// CMP - 1mRR HHHW 0101 FJJJ
+				/* CMP - 1mRR HHHW 0101 FJJJ */
 				DecodeJJJFTable(BITS(op,0x0007), BITS(op,0x0008), S1, D) ;
 				sprintf(buffer, "cmp       %s,%s", S1,D) ;
 				retSize = 1 ;
@@ -274,29 +274,29 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 		case 0x6:
 			if (BITS(op,0x0007) == 0x0)
 			{
-				// NEG - 1mRR HHHW 0110 F000
+				/* NEG - 1mRR HHHW 0110 F000 */
 			}
 			else if (BITS(op,0x0007) == 0x1)
 			{
-				// NOT - 1mRR HHHW 0110 F001
+				/* NOT - 1mRR HHHW 0110 F001 */
 				DecodeFTable(BITS(op,0x0008), D) ;
 				sprintf(buffer, "not       %s", D) ;
 				retSize = 1 ;
 			}
 			else if (BITS(op,0x0007) == 0x2)
 			{
-				// DEC - 1mRR HHHW 0110 F010
+				/* DEC - 1mRR HHHW 0110 F010 */
 			}
 			else if (BITS(op,0x0007) == 0x3)
 			{
-				// DEC24 - 1mRR HHHW 0110 F011
+				/* DEC24 - 1mRR HHHW 0110 F011 */
 				DecodeFTable(BITS(op,0x0008), D) ;
 				sprintf(buffer, "dec24     %s", D) ;
 				retSize = 1 ;
 			}
 			else
 			{
-				// AND - 1mRR HHHW 0110 F1JJ
+				/* AND - 1mRR HHHW 0110 F1JJ */
 				DecodeJJFTable(BITS(op,0x0003),BITS(op,0x0008), S1, D) ;
 				sprintf(buffer, "and       %s,%s", S1, D) ;
 				retSize = 1 ;
@@ -306,19 +306,19 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 		case 0x7:
 			if (BITS(op,0x0007) == 0x1)
 			{
-				// ABS - 1mRR HHHW 0111 F001
+				/* ABS - 1mRR HHHW 0111 F001 */
 			}
 			else if (BITS(op,0x0007) == 0x2)
 			{
-				// ROR - 1mRR HHHW 0111 F010
+				/* ROR - 1mRR HHHW 0111 F010 */
 			}
 			else if (BITS(op,0x0007) == 0x3)
 			{
-				// ROL - 1mRR HHHW 0111 F011
+				/* ROL - 1mRR HHHW 0111 F011 */
 			}
 			else
 			{
-				// CMPM - 1mRR HHHW 0111 FJJJ
+				/* CMPM - 1mRR HHHW 0111 FJJJ */
 			}
 
 			break ;
@@ -337,7 +337,7 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 			break ;
 
 		case PARALLEL_TYPE_NODM:
-			// Do Nothing :)...
+			/* Do Nothing :)... */
 			break ;
 
 		case PARALLEL_TYPE_ARU:
@@ -366,21 +366,25 @@ static unsigned DecodeDXMDROpcode(char *buffer, UINT16 op, unsigned pc)
 	{
 		if (BITS(op,0x0014) != 0x2)
 		{
-			// ADD - 011m mKKK 0rru Fuuu
-			// SUB - 011m mKKK 0rru Fuuu
+			/*
+			 * ADD - 011m mKKK 0rru Fuuu
+			 * SUB - 011m mKKK 0rru Fuuu
+			 */
 			DecodeuuuuFTable(BITS(op,0x0013), BITS(op,0x0008), arg, S1, D) ;
 			sprintf(buffer, "%s       %s,%s", arg, S1, D) ;
 			retSize = 1 ;
 		}
 		else if (BITS(op,0x0014) == 0x2)
 		{
-			// TFR - 011m mKKK 0rr1 F0DD
+			/* TFR - 011m mKKK 0rr1 F0DD */
 			DecodeDDFTable(BITS(op,0x0003), BITS(op,0x0008), S1, D) ;
 			sprintf(buffer, "tfr       %s,%s", S1, D) ;
 			retSize = 1 ;
 
-			// MOVE - 011m mKKK 0rr1 0000
-			// !!! What?  The opcode is .identical. to the TFR one.  Wait, that makes sense, right?
+			/*
+			 * MOVE - 011m mKKK 0rr1 0000
+			 * !!! What?  The opcode is .identical. to the TFR one.  Wait, that makes sense, right?
+			 */
 		}
 	}
 	else
@@ -388,30 +392,34 @@ static unsigned DecodeDXMDROpcode(char *buffer, UINT16 op, unsigned pc)
 		switch (BITS(op,0x0014))
 		{
 			case 0x0:
-				// MPY - 011m mKKK 1xx0 F0QQ
-				// What the hell are those two x's : i bet they're supposed to be -'s?
+				/*
+				 * MPY - 011m mKKK 1xx0 F0QQ
+				 * What the hell are those two x's : i bet they're supposed to be -'s?
+				 */
 				DecodeQQFTable(BITS(op,0x0003), BITS(op,0x0008), S1, S2, D) ;
 				sprintf(buffer, "mpy       %s,%s,%s", S1, S2, D) ;
 				retSize = 1 ;
 				break ;
 
 			case 0x1:
-				// MAC - 011m mKKK 1xx0 F1QQ
-				// What the hell are those two x's : i bet they're supposed to be -'s?
+				/*
+				 * MAC - 011m mKKK 1xx0 F1QQ
+				 * What the hell are those two x's : i bet they're supposed to be -'s?
+				 */
 				DecodeQQFTable(BITS(op,0x0003), BITS(op,0x0008), S1, S2, D) ;
 				sprintf(buffer, "mac       %s,%s,%s", S1, S2, D) ;
 				retSize = 1 ;
 				break ;
 
 			case 0x2:
-				// MPYR - 011m mKKK 1--1 F0QQ
+				/* MPYR - 011m mKKK 1--1 F0QQ */
 				DecodeQQFTable(BITS(op,0x0003), BITS(op,0x0008), S1, S2, D) ;
 				sprintf(buffer, "mpyr      %s,%s,%s", S1, S2, D) ;
 				retSize = 1 ;
 				break ;
 
 			case 0x3:
-				// MACR - 011m mKKK 1--1 F1QQ
+				/* MACR - 011m mKKK 1--1 F1QQ */
 				DecodeQQFTable(BITS(op,0x0003), BITS(op,0x0008), S1, S2, D) ;
 				sprintf(buffer, "macr      %s,%s,%s", S1, S2, D) ;
 				retSize = 1 ;
@@ -441,7 +449,7 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 
 	if (BITS(op,0x0f00) == 0x4)
 	{
-		// Bitfield Immediate
+		/* Bitfield Immediate */
 		int upperMiddleLower = -1 ;
 		UINT16 iVal = 0x0000 ;
         UINT16 rVal = 0x0000 ;
@@ -449,7 +457,7 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 
 		UINT32 op2 = ROPCODE(pc+2) ;
 
-		// Decode the common parts
+		/* Decode the common parts */
 		upperMiddleLower = DecodeBBBTable(BITS(op2,0xe000)) ;
 		iVal = BITS(op2,0x00ff) ;
 
@@ -467,7 +475,7 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 				break ;
 
 			case 0x5: case 0x1:
-				// !! Probably want to combine this into something that returns a 'string'... !!
+				/* !! Probably want to combine this into something that returns a 'string'... !! */
 				rVal = DecodeRRTable(BITS(op,0x0003)) ;
 				sprintf(D, "X:(R%d)", rVal) ;
 				break ;
@@ -479,15 +487,15 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 
 		switch(BITS(op2,0x1f00))
 		{
-			// !!! retsize = 2 put here for debugging help - put it at the end eventually...
+			/* !!! retsize = 2 put here for debugging help - put it at the end eventually... */
 			case 0x12: sprintf(buffer, "bfchg     #%04x,%s", iVal, D)  ; retSize = 2 ; break ;
 			case 0x04: sprintf(buffer, "bfclr     #%04x,%s", iVal, D)  ; retSize = 2 ; break ;
 			case 0x18: sprintf(buffer, "bfset     #%04x,%s", iVal, D)  ; retSize = 2 ; break ;
 			case 0x00: sprintf(buffer, "bftstl    #%04x,%s", iVal, D) ; retSize = 2 ; break ;
 		}
 
-		// uncomment me someday
-//      retSize = 2 ;
+		/* uncomment me someday */
+/* retSize = 2 ; */
 	}
 	else if (BITS(op,0x0f00) == 0x5)
 	{
@@ -496,68 +504,70 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 			case 0x0:
 				if (BITS(op,0x0006) == 0x0)
 				{
-					// TFR(2) - 0001 0101 0000 F00J
-					// !?! Documentation bug !?!
-					// !!!  the source and destination are backwards for TFR(2), and no mention of it is made !!!
+					/*
+					 * TFR(2) - 0001 0101 0000 F00J
+					 * !?! Documentation bug !?!
+					 * !!!  the source and destination are backwards for TFR(2), and no mention of it is made !!!
+					 */
 				}
 				else if (BITS(op,0x0006) == 0x1)
 				{
-					// ADC - 0001 0101 0000 F01J
+					/* ADC - 0001 0101 0000 F01J */
 				}
 				break ;
 
 			case 0x3:
-					// TST(2) - 0001 0101 0001 -1DD
+					/* TST(2) - 0001 0101 0001 -1DD */
 					DecodeDDTable(BITS(op,0x0003), S1) ;
 					sprintf(buffer, "tst(2)    %s", S1) ;
 					retSize = 1 ;
 				break ;
 
 			case 0x4:
-					// NORM - 0001 0101 0010 F0RR
+					/* NORM - 0001 0101 0010 F0RR */
 				break ;
 
 			case 0x6:
 				if (BITS(op,0x0003) == 0x0)
 				{
-					// ASR4 - 0001 0101 0011 F000
+					/* ASR4 - 0001 0101 0011 F000 */
 				}
 				else if (BITS(op,0x0003) == 0x1)
 				{
-					// ASL4 - 0001 0101 0011 F001
+					/* ASL4 - 0001 0101 0011 F001 */
 				}
 				break ;
 
 			case 0x1: case 0x5: case 0x9: case 0xd:
-					// DIV - 0001 0101 0--0 F1DD
+					/* DIV - 0001 0101 0--0 F1DD */
 				break ;
 
 			case 0xa:
 				if (BITS(op,0x0003) == 0x0)
 				{
-					// ZERO - 0001 0101 0101 F000
+					/* ZERO - 0001 0101 0101 F000 */
 				}
 				else if (BITS(op,0x0003) == 0x2)
 				{
-					// EXT - 0001 0101 0101 F010
+					/* EXT - 0001 0101 0101 F010 */
 				}
 				break ;
 
 			case 0xc:
 				if (BITS(op,0x0003) == 0x0)
 				{
-					// NEGC - 0001 0101 0110 F000
+					/* NEGC - 0001 0101 0110 F000 */
 				}
 				break ;
 
 			case 0xe:
 				if (BITS(op,0x0003) == 0x0)
 				{
-					// ASR16 - 0001 0101 0111 F000
+					/* ASR16 - 0001 0101 0111 F000 */
 				}
 				else if (BITS(op,0x0003) == 0x1)
 				{
-					// SWAP - 0001 0101 0111 F001
+					/* SWAP - 0001 0101 0111 F001 */
 				}
 				break ;
 		}
@@ -565,21 +575,21 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 		switch(BITS(op,0x00f0))
 		{
 			case 0x8:
-				// IMPY - 0001 0101 1000 FQQQ
+				/* IMPY - 0001 0101 1000 FQQQ */
 				break ;
 			case 0xa:
-				// IMAC - 0001 0101 1010 FQQQ
+				/* IMAC - 0001 0101 1010 FQQQ */
 				break ;
 			case 0x9: case 0xb:
-				// DMAC(ss,su,uu) - 0001 0101 10s1 FsQQ
+				/* DMAC(ss,su,uu) - 0001 0101 10s1 FsQQ */
 				break ;
 			case 0xc:
-				// MPY(su,uu) - 0001 0101 1100 FsQQ
+				/* MPY(su,uu) - 0001 0101 1100 FsQQ */
 				break ;
 			case 0xe:
-				// MAC(su,uu) - 0001 0101 1110 FsQQ
+				/* MAC(su,uu) - 0001 0101 1110 FsQQ */
 				DecodesTable(BITS(op,0x0004), A) ;
-				DecodeQQFTableSp(BITS(op,0x0003), BITS(op,0x0008), S2, S1, D) ;		// Special QQF
+				DecodeQQFTableSp(BITS(op,0x0003), BITS(op,0x0008), S2, S1, D) ;		/* Special QQF */
 				sprintf(buffer, "mac(%s)   %s,%s,%s", A, S1, S2, D) ;
 				retSize = 1 ;
 				break ;
@@ -597,27 +607,27 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 		{
 			if (!BITS(op,0x0100))
 			{
-				// ANDI - 0001 1EE0 iiii iiii
+				/* ANDI - 0001 1EE0 iiii iiii */
 				DecodeEETable(BITS(op,0x0600), D) ;
 				sprintf(buffer, "and(i)    #%02x,%s", BITS(op,0x00ff), D) ;
 				retSize = 1 ;
 			}
 			else
 			{
-				// ORI - 0001 1EE1 iiii iiii
+				/* ORI - 0001 1EE1 iiii iiii */
 			}
 		}
 		else
 		{
 			if (!BITS(op,0x0020))
 			{
-				// MOVE(S) - 0001 100W HH0a aaaa
+				/* MOVE(S) - 0001 100W HH0a aaaa */
 			}
 			else
 			{
-				char fullAddy[8] ;									// Convert Short Absolute Address to full 16-bit
+				char fullAddy[8] ;									/* Convert Short Absolute Address to full 16-bit */
 
-				// MOVE(P) - 0001 100W HH1p pppp
+				/* MOVE(P) - 0001 100W HH1p pppp */
 				DecodeHHTable(BITS(op,0x00c0), SD) ;
 
 				AssembleAddressFromIOShortAddress(BITS(op,0x001f), fullAddy) ;
@@ -631,7 +641,7 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 	}
 	else if ((BITS(op,0x0c00) == 0x0))
 	{
-		// T.cc - 0001 00cc ccTT Fh0h
+		/* T.cc - 0001 00cc ccTT Fh0h */
 		DecodeccccTable(BITS(op,0x03c0), M) ;
 		Rnum = DecodeRRTable(BITS(op,0x0030)) ;
 		Decodeh0hFTable(BITS(op,0x0007),BITS(op,0x0008), S1, D) ;
@@ -639,7 +649,7 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 			sprintf(buffer, "t.%s  %s,%s", M, S1, D) ;
 		else
 			sprintf(buffer, "t.%s  %s,%s  R0,R%d", M, S1, D, Rnum) ;
-		// !! Might not be right - gotta' double-check !!
+		/* !! Might not be right - gotta' double-check !! */
 		retSize = 1 ;
 	}
 
@@ -663,18 +673,18 @@ unsigned DecodeMisfitOpcode(char *buffer, UINT16 op, unsigned pc)
 	{
 		switch(BITS(op,0x0c00))
 		{
-			// MOVE(I) - 0010 00DD BBBB BBBB
+			/* MOVE(I) - 0010 00DD BBBB BBBB */
 			case 0x0:
 				DecodeDDTable(BITS(op,0x0300), D1) ;
 				sprintf(buffer, "move(i)   #%02x,%s", BITS(op,0x00ff), D1) ;
 				retSize = 1 ;
 				break ;
 
-			// TFR(3) - 0010 01mW RRDD FHHH
+			/* TFR(3) - 0010 01mW RRDD FHHH */
 			case 0x1:
 				break ;
 
-			// MOVE(C) - 0010 10dd dddD DDDD
+			/* MOVE(C) - 0010 10dd dddD DDDD */
 			case 0x2:
 				DecodeDDDDDTable(BITS(op,0x03e0), S1) ;
 				DecodeDDDDDTable(BITS(op,0x001f), D1) ;
@@ -682,7 +692,7 @@ unsigned DecodeMisfitOpcode(char *buffer, UINT16 op, unsigned pc)
 				retSize = 1 ;
 				break ;
 
-			// B.cc - 0010 11cc ccee eeee
+			/* B.cc - 0010 11cc ccee eeee */
 			case 0x3:
 				DecodeccccTable(BITS(op,0x3c0), M) ;
 				AssembleAddressFrom6BitSignedRelativeShortAddress(BITS(op,0x003f), ea) ;
@@ -695,7 +705,7 @@ unsigned DecodeMisfitOpcode(char *buffer, UINT16 op, unsigned pc)
 	{
 		if (BITS(op,0x0010) == 0x0)
 		{
-			// MOVE(C) - 0011 1WDD DDD0 MMRR
+			/* MOVE(C) - 0011 1WDD DDD0 MMRR */
 			DecodeDDDDDTable(BITS(op,0x03e0), SD) ;
 			Rnum = DecodeRRTable(BITS(op,0x0003)) ;
 			AssembleeaFromMMTable(BITS(op,0x000c), Rnum, ea) ;
@@ -707,18 +717,18 @@ unsigned DecodeMisfitOpcode(char *buffer, UINT16 op, unsigned pc)
 		{
 			if (BITS(op,0x0004) == 0x0)
 			{
-				// MOVE(C) - 0011 1WDD DDD1 q0RR
+				/* MOVE(C) - 0011 1WDD DDD1 q0RR */
 			}
 			else
 			{
 				switch(BITS(op,0x0006))
 				{
-					// MOVE(C) - 0011 1WDD DDD1 t10- xxxx xxxx xxxx xxxx
+					/* MOVE(C) - 0011 1WDD DDD1 t10- xxxx xxxx xxxx xxxx */
 					case 0x2:
 						DecodeDDDDDTable(BITS(op,0x03e0), SD) ;
 						AssembleeaFromtTable(BITS(op,0x0008), ROPCODE(pc+2), ea) ;
-						// !!! I'm pretty sure this is  in the right order - same issue as the WTables !!!
-						if (BITS(op,0x0400))												// fixed - 02/03/05
+						/* !!! I'm pretty sure this is  in the right order - same issue as the WTables !!! */
+						if (BITS(op,0x0400))												/* fixed - 02/03/05 */
 							sprintf(args, "%s,%s", ea, SD) ;
 						else
 							sprintf(args, "%s,%s", SD, ea) ;
@@ -726,7 +736,7 @@ unsigned DecodeMisfitOpcode(char *buffer, UINT16 op, unsigned pc)
 						retSize = 2 ;
 						break ;
 
-					// MOVE(C) - 0011 1WDD DDD1 Z11-
+					/* MOVE(C) - 0011 1WDD DDD1 Z11- */
 					case 0x3:
 						break ;
 				}
@@ -753,55 +763,55 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 	{
 		switch (BITS(op,0x000f))
 		{
-			// NOP - 0000 0000 0000 0000
+			/* NOP - 0000 0000 0000 0000 */
 			case 0x0:
 				sprintf(buffer, "nop") ;
 				retSize = 1 ;
 				break ;
 
-			// Debug - 0000 0000 0000 0001
+			/* Debug - 0000 0000 0000 0001 */
 			case 0x1:
 				break ;
 
-			// DO FOREVER - 0000 0000 0000 0010 xxxx xxxx xxxx xxxx
+			/* DO FOREVER - 0000 0000 0000 0010 xxxx xxxx xxxx xxxx */
 			case 0x2:
 				break ;
 
-			// chkaau - 0000 0000 0000 0100
+			/* chkaau - 0000 0000 0000 0100 */
 			case 0x4:
 				break ;
 
-			// SWI - 0000 0000 0000 0101
+			/* SWI - 0000 0000 0000 0101 */
 			case 0x5:
 				break ;
 
-			// RTS - 0000 0000 0000 0110
+			/* RTS - 0000 0000 0000 0110 */
 			case 0x6:
 				sprintf(buffer, "rts") ;
 				retSize = 1 ;
 				break ;
 
-			// RTI - 0000 0000 0000 0111
+			/* RTI - 0000 0000 0000 0111 */
 			case 0x7:
 				break ;
 
-			// RESET - 0000 0000 0000 1000
+			/* RESET - 0000 0000 0000 1000 */
 			case 0x8:
 				break ;
 
-			// Enddo - 0000 0000 0000 1001
+			/* Enddo - 0000 0000 0000 1001 */
 			case 0x9:
 				break ;
 
-			// STOP - 0000 0000 0000 1010
+			/* STOP - 0000 0000 0000 1010 */
 			case 0xa:
 				break ;
 
-			// WAIT - 0000 0000 0000 1011
+			/* WAIT - 0000 0000 0000 1011 */
 			case 0xb:
 				break ;
 
-			// ILLEGAL - 0000 0000 0000 1111
+			/* ILLEGAL - 0000 0000 0000 1111 */
 			case 0xf:
 				break ;
 
@@ -812,15 +822,15 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 		switch(BITS(op,0x00e0))
 		{
 			case 0x2:
-				// DEBUG.cc - 0000 0000 0101 cccc
+				/* DEBUG.cc - 0000 0000 0101 cccc */
 				break ;
 
 			case 0x6:
-				// DO - 0000 0000 110- --RR xxxx xxxx xxxx xxxx
+				/* DO - 0000 0000 110- --RR xxxx xxxx xxxx xxxx */
 				break ;
 
 			case 0x7:
-				// REP - 0000 0000 111- --RR
+				/* REP - 0000 0000 111- --RR */
 				break ;
 		}
 	}
@@ -828,25 +838,25 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 	{
 		if (BITS(op,0x00f0) == 0x1)
 		{
-			// BRK.cc - 0000 0001 0001 cccc
+			/* BRK.cc - 0000 0001 0001 cccc */
 		}
 		else if (BITS(op,0x00f0) == 0x2)
 		{
-			switch(BITS(op,0x000c))								// Consolidation can happen here
+			switch(BITS(op,0x000c))								/* Consolidation can happen here */
 			{
-				// JSR - 0000 0001 0010 00RR
+				/* JSR - 0000 0001 0010 00RR */
 				case 0x0:
 					break ;
 
-				// JMP - 0000 0001 0010 01RR
+				/* JMP - 0000 0001 0010 01RR */
 				case 0x1:
 					break ;
 
-				// BSR - 0000 0001 0010 10RR
+				/* BSR - 0000 0001 0010 10RR */
 				case 0x2:
 					break ;
 
-				// BRA - 0000 0001 0010 11RR
+				/* BRA - 0000 0001 0010 11RR */
 				case 0x3:
 					break ;
 			}
@@ -855,35 +865,37 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 		{
 			switch(BITS(op,0x000c))
 			{
-				// JSR - 0000 0001 0011 00-- xxxx xxxx xxxx xxxx
+				/* JSR - 0000 0001 0011 00-- xxxx xxxx xxxx xxxx */
 				case 0x0:
 					break ;
 
-				// JMP - 0000 0001 0011 01-- xxxx xxxx xxxx xxxx
+				/* JMP - 0000 0001 0011 01-- xxxx xxxx xxxx xxxx */
 				case 0x1:
 					sprintf(buffer, "jmp       %04x", ROPCODE(pc+2)) ;
 					retSize = 2 ;
 					break ;
 
-				// BSR - 0000 0001 0011 10-- xxxx xxxx xxxx xxxx
+				/* BSR - 0000 0001 0011 10-- xxxx xxxx xxxx xxxx */
 				case 0x2:
 					sprintf(buffer, "bsr       %d (0x%04x)", ROPCODE(pc+2), ROPCODE(pc+2)) ;
 					retSize = 2 ;
 					break ;
 
-				// BRA - 0000 0001 0011 11-- xxxx xxxx xxxx xxxx
+				/* BRA - 0000 0001 0011 11-- xxxx xxxx xxxx xxxx */
 				case 0x3:
 					break ;
 			}
 		}
 		else if (BITS(op,0x00f0) == 0x5)
 		{
-			// REP.cc - 0000 0001 0101 cccc
-			// !!! Should I decode the next instruction and put it here ???  probably...
+			/*
+			 * REP.cc - 0000 0001 0101 cccc
+			 * !!! Should I decode the next instruction and put it here ???  probably...
+			 */
 		}
 		else if (BITS(op,0x0080) == 0x1)
 		{
-			// LEA - 0000 0001 10TT MMRR - 0000 0001 11NN MMRR
+			/* LEA - 0000 0001 10TT MMRR - 0000 0001 11NN MMRR */
 		}
 	}
 	else if (BITS(op,0x0e00) == 0x1)
@@ -891,32 +903,32 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 
 		if (BITS(op,0x0020) == 0x0)
 		{
-			// MOVE(M) - 0000 001W RR0M MHHH
+			/* MOVE(M) - 0000 001W RR0M MHHH */
 			Rnum = DecodeRRTable(BITS(op,0x00c0)) ;
 			DecodeHHHTable(BITS(op,0x0007), SD) ;
 			AssembleeaFromMMTable(BITS(op,0x0018), Rnum, ea) ;
 			AssembleArgumentsFromWTable(BITS(op,0x0100), args, 'P', SD, ea) ;
 			sprintf(buffer, "move(m)   %s", args) ;
-			// !!! The docs list the read/write order backwards for all move(m)'s - crackbabies ???
+			/* !!! The docs list the read/write order backwards for all move(m)'s - crackbabies ??? */
 			retSize = 1 ;
 		}
 		else
 		{
-			// MOVE(M) - 0000 001W RR11 mmRR
+			/* MOVE(M) - 0000 001W RR11 mmRR */
 		}
 	}
 	else if (BITS(op,0x0f00) == 0x4)
 	{
 		if (BITS(op,0x0020) == 0x0)
 		{
-			// DO - 0000 0100 000D DDDD xxxx xxxx xxxx xxxx
+			/* DO - 0000 0100 000D DDDD xxxx xxxx xxxx xxxx */
 			DecodeDDDDDTable(BITS(op,0x001f), S1) ;
 			sprintf(buffer, "do        %s,%04x", S1, ROPCODE(pc+2)) ;
 			retSize = 2 ;
 		}
 		else
 		{
-			// REP - 0000 0100 001D DDDD
+			/* REP - 0000 0100 001D DDDD */
 		}
 	}
 	else if (BITS(op,0x0f00) == 0x5)
@@ -926,21 +938,21 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 
 		if (BITS(op2,0xfe20) == 0x02)
 		{
-			// MOVE(M) - 0000 0101 BBBB BBBB | 0000 001W --0- -HHH
+			/* MOVE(M) - 0000 0101 BBBB BBBB | 0000 001W --0- -HHH */
 			B = BITS(op,0x00ff) ;
 			DecodeHHHTable(BITS(op2,0x0007), SD) ;
 			AssembleRegFromWTable(BITS(op2,0x0100), args, 'P', SD, B) ;
 			sprintf(buffer, "move(m)   %s", args) ;
-			// !!! The docs list the read/write order backwards for all move(m)'s - crackbabies ???
+			/* !!! The docs list the read/write order backwards for all move(m)'s - crackbabies ??? */
 			retSize = 2 ;
 		}
 		else if (BITS(op2,0xf810) == 0x0e)
 		{
-			// MOVE(C) - 0000 0101 BBBB BBBB | 0011 1WDD DDD0 ----
+			/* MOVE(C) - 0000 0101 BBBB BBBB | 0011 1WDD DDD0 */
 		}
 		else if (BITS(op2,0x00ff) == 0x11)
 		{
-			// MOVE - 0000 0101 BBBB BBBB | ---- HHHW 0001 0001
+			/* MOVE - 0000 0101 BBBB BBBB | ---- HHHW 0001 0001 */
 		}
 	}
 	else if (BITS(op,0x0f00) == 0x6)
@@ -948,19 +960,19 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 		switch(BITS(op,0x0030))
 		{
 			case 0x0:
-				// JS.cc - 0000 0110 RR00 cccc
+				/* JS.cc - 0000 0110 RR00 cccc */
 				break ;
 
 			case 0x1:
-				// JS.cc - 0000 0110 --01 cccc xxxx xxxx xxxx xxxx
+				/* JS.cc - 0000 0110 --01 cccc xxxx xxxx xxxx xxxx */
 				break ;
 
 			case 0x2:
-				// J.cc - 0000 0110 RR10 cccc
+				/* J.cc - 0000 0110 RR10 cccc */
 				break ;
 
 			case 0x3:
-				// J.cc - 0000 0110 --11 cccc xxxx xxxx xxxx xxxx
+				/* J.cc - 0000 0110 --11 cccc xxxx xxxx xxxx xxxx */
 				break ;
 		}
 	}
@@ -969,22 +981,22 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 		switch(BITS(op,0x0030))
 		{
 			case 0x0:
-				// BS.cc - 0000 0111 RR00 cccc
+				/* BS.cc - 0000 0111 RR00 cccc */
 				break ;
 
 			case 0x1:
-				// BS.cc - 0000 0111 --01 cccc xxxx xxxx xxxx xxxx
+				/* BS.cc - 0000 0111 --01 cccc xxxx xxxx xxxx xxxx */
 				DecodeccccTable(BITS(op,0x000f), M) ;
 				sprintf(buffer, "bs.%s %d (0x%04x)", M, (INT16)ROPCODE(pc+2), ROPCODE(pc+2)) ;
 				retSize = 2 ;
 				break ;
 
 			case 0x2:
-				// B.cc - 0000 0111 RR10 cccc
+				/* B.cc - 0000 0111 RR10 cccc */
 				break ;
 
 			case 0x3:
-				// B.cc - 0000 0111 --11 cccc xxxx xxxx xxxx xxxx
+				/* B.cc - 0000 0111 --11 cccc xxxx xxxx xxxx xxxx */
 				DecodeccccTable(BITS(op,0x000f), M) ;
 				sprintf(buffer, "b.%s  %04x (%d)", M, ROPCODE(pc+2), ROPCODE(pc+2)) ;
 				retSize = 2 ;
@@ -995,20 +1007,20 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 	{
 		switch (BITS(op,0x0700))
 		{
-			// JSR - 0000 1010 AAAA AAAA
+			/* JSR - 0000 1010 AAAA AAAA */
 			case 0x2:
 				break ;
 
-			// BRA - 0000 1011 aaaa aaaa
+			/* BRA - 0000 1011 aaaa aaaa */
 			case 0x3:
 				sprintf(buffer, "bra       %d (0x%02x)", (INT8)BITS(op,0x00ff), BITS(op,0x00ff)) ;
 				retSize = 1 ;
 				break ;
 
-			// MOVE(P) - 0000 110W RRmp pppp
+			/* MOVE(P) - 0000 110W RRmp pppp */
 			case 0x4: case 0x5:
 			{
-				char fullAddy[8] ;									// Convert Short Absolute Address to full 16-bit
+				char fullAddy[8] ;									/* Convert Short Absolute Address to full 16-bit */
 				Rnum = DecodeRRTable(BITS(op,0x00c0)) ;
 				AssembleeaFrommTable(BITS(op,0x0020), Rnum, ea) ;
 
@@ -1016,20 +1028,20 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 
 				sprintf(SD, "X:%02x (%s)", BITS(op,0x001f), fullAddy) ;
 
-				// !! order (pretty sure pp is S/D in the docs) !!
+				/* !! order (pretty sure pp is S/D in the docs) !! */
 				AssembleArgumentsFromWTable(BITS(op,0x0100), args, 'X', SD, ea) ;
 				sprintf(buffer, "move(p)   %s", args) ;
 				retSize = 1 ;
 				break ;
 			}
 
-			// DO - 0000 1110 iiii iiii xxxx xxxx xxxx xxxx
+			/* DO - 0000 1110 iiii iiii xxxx xxxx xxxx xxxx */
 			case 0x6:
 				sprintf(buffer, "do        #%02x,%04x", BITS(op,0x00ff), ROPCODE(pc+2)) ;
 				retSize = 2 ;
 				break ;
 
-			// REP - 0000 1111 iiii iiii
+			/* REP - 0000 1111 iiii iiii */
 			case 0x7:
 				sprintf(buffer, "rep       #%02x", BITS(op,0x00ff)) ;
 				retSize = 1 ;
@@ -1044,10 +1056,6 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 
 
 
-////////////////////////////////////////
-// PARALLEL MEMORY OPERATION DECODING //
-////////////////////////////////////////
-
 static void AppendXMDM(char *buffer, UINT16 op)
 {
 	int Rnum ;
@@ -1055,7 +1063,7 @@ static void AppendXMDM(char *buffer, UINT16 op)
 	char ea[32] ;
 	char args[80] ;
 
-	// 1mRR HHHW ---- ----
+	/* 1mRR HHHW */
 	Rnum = DecodeRRTable(BITS(op,0x3000)) ;
 	DecodeHHHTable(BITS(op,0x0e00), SD) ;
 	AssembleeaFrommTable(BITS(op,0x4000), Rnum, ea) ;
@@ -1065,15 +1073,21 @@ static void AppendXMDM(char *buffer, UINT16 op)
 	strcat(buffer, args) ;
 }
 
-// !!! NOT FULLY IMPLEMENTED !!!
+/**
+ * !!! NOT FULLY IMPLEMENTED !!!
+ */
 static void AppendXMDMSpecial(char *buffer, UINT16 op, char *working)
 {
-	// This is actually a little tricky 'cuz X:(F1) comes from the 'Data ALU' operation...
-	// (page 326 of the family manual)
+	/*
+	 * This is actually a little tricky 'cuz X:(F1) comes from the 'Data ALU' operation...
+	 * (page 326 of the family manual)
+	 */
 
-	// !! Also, p326 mentions 'F1' is the upper word of the accumulator which is not used by the parallel data ALU operation
-	//                        (in case of no Data ALU operation, A1 is chosen as F)
-	//    my question is : when is there .not. a Data ALU operation ??
+	/*
+	 * !! Also, p326 mentions 'F1' is the upper word of the accumulator which is not used by the parallel data ALU operation
+	 *                        (in case of no Data ALU operation, A1 is chosen as F)
+	 *    my question is : when is there .not. a Data ALU operation ??
+	 */
 
 	char SD[32] ;
 	char args[80] ;
@@ -1141,7 +1155,7 @@ static void AppendDXMDR(char *buffer, UINT16 op)
 
 	char temp[128] ;
 
-	// 011m mKKK -rr- ----
+	/* 011m mKKK -rr- */
 	Rnum = BITS(op,0x0060) ;
 	DecodeKKKTable(BITS(op,0x0700), D1, D2) ;
 	AssembleeaFrommmTable(BITS(op,0x1800), Rnum, 3, ea1, ea2) ;
@@ -1152,10 +1166,6 @@ static void AppendDXMDR(char *buffer, UINT16 op)
 
 
 
-/////////////////////////////
-// TABLE DECODER FUNCTIONS //
-/////////////////////////////
-
 static int DecodeBBBTable(UINT16 BBB)
 {
 	switch(BBB)
@@ -1165,7 +1175,7 @@ static int DecodeBBBTable(UINT16 BBB)
 		case 0x1: return BBB_LOWER  ; break ;
 	}
 
-	return BBB_LOWER ;                          // Not really safe...
+	return BBB_LOWER ;                          /* Not really safe... */
 }
 
 static void DecodeccccTable(UINT16 cccc, char *mnemonic)
@@ -1223,7 +1233,7 @@ static void DecodeDDDDDTable(UINT16 DDDDD, char *SD)
 		case 0x18: sprintf(SD, "SSH") ; break ;
 		case 0x19: sprintf(SD, "SSL") ; break ;
 		case 0x1a: sprintf(SD, "LA") ;  break ;
-		//no 0x1b
+		/* no 0x1b */
 		case 0x1c: sprintf(SD, "N0") ;  break ;
 		case 0x1d: sprintf(SD, "N1") ;  break ;
 		case 0x1e: sprintf(SD, "N2") ;  break ;
@@ -1321,7 +1331,9 @@ static void DecodeHHHTable(UINT16 HHH, char *SD)
 	}
 }
 
-// I don't know if this is ever used?
+/**
+ * I don't know if this is ever used?
+ */
 static void DecodeIIIITable(UINT16 IIII, char *S, char *D)
 {
 	switch(IIII)
@@ -1524,7 +1536,7 @@ static void DecodeuuuuFTable(UINT16 uuuu, UINT16 F, char *arg, char *S, char *D)
 
 	switch(switchVal)
 	{
-		// The add and sub cases are piled on top of one another
+		/* The add and sub cases are piled on top of one another */
 		case 0x00: sprintf(arg, "add") ; case 0x08: sprintf(arg, "sub") ; sprintf(S, "X0") ; sprintf(D, "A") ; break ;
 		case 0x01: sprintf(arg, "add") ; case 0x09: sprintf(arg, "sub") ; sprintf(S, "X0") ; sprintf(D, "B") ; break ;
 		case 0x02: sprintf(arg, "add") ; case 0x0a: sprintf(arg, "sub") ; sprintf(S, "Y0") ; sprintf(D, "A") ; break ;
@@ -1540,7 +1552,7 @@ static void DecodeuuuuFTable(UINT16 uuuu, UINT16 F, char *arg, char *S, char *D)
 
 static void DecodeZTable(UINT16 Z, char *ea)
 {
-	// This is fixed as per the Family Manual addendum
+	/* This is fixed as per the Family Manual addendum */
 	switch(Z)
 	{
 		case 0x1: sprintf(ea, "(A1)") ; break ;
@@ -1597,13 +1609,15 @@ static void AssembleeaFromtTable(UINT16 t,  UINT16 val, char *ea)
 {
 	switch(t)
 	{
-		// !!! Looking at page 336 of UM, I'm not sure if 0 is X: or if 0 is just # !!!
+		/* !!! Looking at page 336 of UM, I'm not sure if 0 is X: or if 0 is just # !!! */
 		case 0x0: sprintf(ea, "X:%04x", val) ; break ;
 		case 0x1: sprintf(ea, "#%04x", val) ;  break ;
 	}
 }
 
-// Not sure if this one is even used?
+/**
+ * Not sure if this one is even used?
+ */
 static void AssembleeaFromzTable(UINT16 z, int n, char *ea)
 {
 	switch(z)
@@ -1615,7 +1629,7 @@ static void AssembleeaFromzTable(UINT16 z, int n, char *ea)
 
 static void AssembleDFromPTable(UINT16 P, UINT16 ppppp, char *D)
 {
-	char fullAddy[8] ;		// Convert Short Absolute Address to full 16-bit
+	char fullAddy[8] ;		/* Convert Short Absolute Address to full 16-bit */
 
 	switch(P)
 	{
@@ -1663,10 +1677,6 @@ static void AssembleAddressFrom6BitSignedRelativeShortAddress(UINT16 srs, char *
 
 
 
-//////////////////////
-// HELPER FUNCTIONS //
-//////////////////////
-
 static UINT16 Dsp56kOpMask(UINT16 cur, UINT16 mask)
 {
 	int i ;
@@ -1675,10 +1685,10 @@ static UINT16 Dsp56kOpMask(UINT16 cur, UINT16 mask)
 	UINT16 temp = 0x0000 ;
 	int offsetCount = 0 ;
 
-	// Shift everything right, eliminating 'whitespace'...
+	/* Shift everything right, eliminating 'whitespace'... */
 	for (i = 0; i < 16; i++)
 	{
-		if (mask & (0x1<<i))		// If mask bit is non-zero
+		if (mask & (0x1<<i))		/* If mask bit is non-zero */
 		{
 			temp |= (((retVal >> i) & 0x1) << offsetCount) ;
 			offsetCount++ ;
@@ -1691,227 +1701,193 @@ static UINT16 Dsp56kOpMask(UINT16 cur, UINT16 mask)
 
 
 /*
-
-Data ALU Ops
---------------------
-
-CLR             X       1xxx xxxx 0000 x001
-ADD             X       1xxx xxxx 0000 xxxx
-
-MOVE            X       1xxx xxxx 0001 0001
-TFR             X       1xxx xxxx 0001 xxxx
-
-RND             X       1xxx xxxx 0010 x000
-TST             X       1xxx xxxx 0010 x001
-INC             X       1xxx xxxx 0010 x010
-INC24           X       1xxx xxxx 0010 x011
-OR              X       1xxx xxxx 0010 x1xx
-
-ASR             X       1xxx xxxx 0011 x000
-ASL             X       1xxx xxxx 0011 x001
-LSR             X       1xxx xxxx 0011 x010
-LSL             X       1xxx xxxx 0011 x011
-EOR             X       1xxx xxxx 0011 x1xx
-
-SUBL            X       1xxx xxxx 0100 x001
-SUB             X       1xxx xxxx 0100 xxxx
-
-CLR24           X       1xxx xxxx 0101 x001
-SBC             X       1xxx xxxx 0101 x01x
-CMP             X       1xxx xxxx 0101 xxxx
-
-NEG             X       1xxx xxxx 0110 x000
-NOT             X       1xxx xxxx 0110 x001
-DEC             X       1xxx xxxx 0110 x010
-DEC24           X       1xxx xxxx 0110 x011
-AND             X       1xxx xxxx 0110 x1xx
-
-ABS             X       1xxx xxxx 0111 x001
-ROR             X       1xxx xxxx 0111 x010
-ROL             X       1xxx xxxx 0111 x011
-CMPM            X       1xxx xxxx 0111 xxxx
-
-MPY             X       1xxx xxxx 1x00 xxxx
-MPYR            X       1xxx xxxx 1x01 xxxx
-MAC             X       1xxx xxxx 1x10 xxxx
-MACR            X       1xxx xxxx 1x11 xxxx
-
-
-VERY STRANGE XMDM!      0101 HHHW xxxx xxxx
-
-
-DXMDR
------------------
-
-ADD             X       011x xxxx 0xxx xxxx
-SUB             X       011x xxxx 0xxx xxxx
-TFR             X       011x xxxx 0xx1 x0xx
-MOVE            X       011x xxxx 0xx1 0000
-
-MPY             X       011x xxxx 1xx0 x0xx
-MAC             X       011x xxxx 1xx0 x1xx
-MPYR            X       011x xxxx 1XX1 x0xx
-MACR            X       011x xxxx 1XX1 x1xx
-
-
-BITFIELD
------------------
-
-BFTSTL          X       0001 0100 000x xxxx . xxx0 0000 xxxx xxxx
-BFTSTH          X       0001 0100 000x xxxx . xxx1 0000 xxxx xxxx
-BFTSTL          X       0001 0100 001X XXxx . xxx0 0000 xxxx xxxx
-BFTSTH          X       0001 0100 001X XXxx . xxx1 0000 xxxx xxxx
-BFTSTL          X       0001 0100 01xx xxxx . xxx0 0000 xxxx xxxx
-BFTSTH          X       0001 0100 01xx xxxx . xxx1 0000 xxxx xxxx
-BFCLR           X       0001 0100 100x xxxx . xxx0 0100 xxxx xxxx
-BFCHG           X       0001 0100 100x xxxx . xxx1 0010 xxxx xxxx
-BFSET           X       0001 0100 100x xxxx . xxx1 1000 xxxx xxxx
-BFCLR           X       0001 0100 101X XXxx . xxx0 0100 xxxx xxxx
-BFCHG           X       0001 0100 101X XXxx . xxx1 0010 xxxx xxxx
-BFSET           X       0001 0100 101X XXxx . xxx1 1000 xxxx xxxx
-BFCHG           X       0001 0100 11xx xxxx . xxx1 0010 xxxx xxxx
-BFCLR           X       0001 0100 11xx xxxx . xxx0 0100 xxxx xxxx
-BFSET           X       0001 0100 11xx xxxx . xxx1 1000 xxxx xxxx
-
-
-NPM
------------------
-
-TFR2            X       0001 0101 0000 x00x
-ADC             X       0001 0101 0000 x01x
-
-TST2            X       0001 0101 0001 X1xx
-
-NORM            X       0001 0101 0010 x0xx
-
-ASR4            X       0001 0101 0011 x000
-ASL4            X       0001 0101 0011 x001
-
-DIV             X       0001 0101 0XX0 x1xx
-
-ZERO            X       0001 0101 0101 x000
-EXT             X       0001 0101 0101 x010
-
-NEGC            X       0001 0101 0110 x000
-
-ASR16           X       0001 0101 0111 x000
-SWAP            X       0001 0101 0111 x001
-
-IMPY            X       0001 0101 1000 xxxx
-IMAC            X       0001 0101 1010 xxxx
-DMAC(ss,su,uu)  X       0001 0101 10x1 xxxx
-MPY(su,uu)      X       0001 0101 1100 xxxx
-MAC(su,uu)      X       0001 0101 1110 xxxx
-
-
-XMDWRDM
------------------
-
-MPY             X       0001 0110 xxxx xxxx
-MAC             X       0001 0111 xxxx xxxx
-
-
-IMMEDIATE
------------------
-
-ANDI            X       0001 1xx0 xxxx xxxx
-ORI             X       0001 1xx1 xxxx xxxx
-
-
-SPECIAL
------------------
-
-MOVE(S)         X       0001 100x xx0x xxxx
-MOVE(P)         X       0001 100x xx1x xxxx
-
------------------
-
-Tcc             X       0001 00xx xxxx xx0x
-
------------------
-
-MOVE(I)         X       0010 00xx xxxx xxxx
-TFR3            X       0010 01xx xxxx xxxx
-MOVE(C)         X       0010 10xx xxxx xxxx
-Bcc             X       0010 11xx xxxx xxxx
-
------------------
-
-MOVE(C)         X       0011 1xxx xxx0 xxxx
-MOVE(C)         X       0011 1xxx xxx1 x0xx
-MOVE(C)         X       0011 1xxx xxx1 x10X xxxx xxxx xxxx xxxx
-MOVE(C)         X       0011 1xxx xxx1 x11X
-
------------------
-
-NOP             X       0000 0000 0000 0000
-DEBUG           X       0000 0000 0000 0001
-DO FOREVER      X       0000 0000 0000 0010 xxxx xxxx xxxx xxxx
-CHKAAU          X       0000 0000 0000 0100
-SWI             X       0000 0000 0000 0101
-RTS             X       0000 0000 0000 0110
-RTI             X       0000 0000 0000 0111
-RESET           X       0000 0000 0000 1000
-ENDDO           X       0000 0000 0000 1001
-STOP            X       0000 0000 0000 1010
-WAIT            X       0000 0000 0000 1011
-ILLEGAL         X       0000 0000 0000 1111
-
-DEBUGcc         X       0000 0000 0101 xxxx
-DOLoop          X       0000 0000 110X XXxx xxxx xxxx xxxx xxxx
-REP             X       0000 0000 111X XXxx
-
-BRKcc           X       0000 0001 0001 xxxx
-
-JSR             X       0000 0001 0010 00xx
-JMP             X       0000 0001 0010 01xx
-BSR             X       0000 0001 0010 10xx
-BRA             X       0000 0001 0010 11xx
-
-JSR             X       0000 0001 0011 00XX xxxx xxxx xxxx xxxx
-JMP             X       0000 0001 0011 01XX xxxx xxxx xxxx xxxx
-BSR             X       0000 0001 0011 10XX xxxx xxxx xxxx xxxx
-BRA             X       0000 0001 0011 11XX xxxx xxxx xxxx xxxx
-
-REPcc           X       0000 0001 0101 xxxx
-
-LEA             X       0000 0001 10xx xxxx
-LEA             X       0000 0001 11xx xxxx
-
------------------
-
-MOVE(M)         X       0000 001x xx0x xxxx
-MOVE(M)         X       0000 001x xx11 xxxx
-
------------------
-
-DOLoop          X       0000 0100 000x xxxx xxxx xxxx xxxx xxxx
-REP             X       0000 0100 001x xxxx
-
------------------
-
-MOVE(M)         X       0000 0101 xxxx xxxx 0000 001x XX0X Xxxx
-MOVE(C)         X       0000 0101 xxxx xxxx 0011 1xxx xxx0 XXXX
-MOVE            X       0000 0101 xxxx xxxx XXXX xxxx 0001 0001
-
------------------
-
-JScc            X       0000 0110 xx00 xxxx
-JScc            X       0000 0110 XX01 xxxx xxxx xxxx xxxx xxxx
-Jcc             X       0000 0110 xx10 xxxx
-Jcc             X       0000 0110 XX11 xxxx xxxx xxxx xxxx xxxx
-
-BScc            X       0000 0111 xx00 xxxx
-BScc            X       0000 0111 XX01 xxxx xxxx xxxx xxxx xxxx
-Bcc             X       0000 0111 xx10 xxxx
-Bcc             X       0000 0111 XX11 xxxx xxxx xxxx xxxx xxxx
-
------------------
-
-JSR             X       0000 1010 xxxx xxxx
-BRA             X       0000 1011 xxxx xxxx
-MOVE(P)         X       0000 110x xxxx xxxx
-DOLoop          X       0000 1110 xxxx xxxx xxxx xxxx xxxx xxxx
-REP             X       0000 1111 xxxx xxxx
-
-*/
+ * Data ALU Ops
+ *
+ * CLR             X       1xxx xxxx 0000 x001
+ * ADD             X       1xxx xxxx 0000 xxxx
+ *
+ * MOVE            X       1xxx xxxx 0001 0001
+ * TFR             X       1xxx xxxx 0001 xxxx
+ *
+ * RND             X       1xxx xxxx 0010 x000
+ * TST             X       1xxx xxxx 0010 x001
+ * INC             X       1xxx xxxx 0010 x010
+ * INC24           X       1xxx xxxx 0010 x011
+ * OR              X       1xxx xxxx 0010 x1xx
+ *
+ * ASR             X       1xxx xxxx 0011 x000
+ * ASL             X       1xxx xxxx 0011 x001
+ * LSR             X       1xxx xxxx 0011 x010
+ * LSL             X       1xxx xxxx 0011 x011
+ * EOR             X       1xxx xxxx 0011 x1xx
+ *
+ * SUBL            X       1xxx xxxx 0100 x001
+ * SUB             X       1xxx xxxx 0100 xxxx
+ *
+ * CLR24           X       1xxx xxxx 0101 x001
+ * SBC             X       1xxx xxxx 0101 x01x
+ * CMP             X       1xxx xxxx 0101 xxxx
+ *
+ * NEG             X       1xxx xxxx 0110 x000
+ * NOT             X       1xxx xxxx 0110 x001
+ * DEC             X       1xxx xxxx 0110 x010
+ * DEC24           X       1xxx xxxx 0110 x011
+ * AND             X       1xxx xxxx 0110 x1xx
+ *
+ * ABS             X       1xxx xxxx 0111 x001
+ * ROR             X       1xxx xxxx 0111 x010
+ * ROL             X       1xxx xxxx 0111 x011
+ * CMPM            X       1xxx xxxx 0111 xxxx
+ *
+ * MPY             X       1xxx xxxx 1x00 xxxx
+ * MPYR            X       1xxx xxxx 1x01 xxxx
+ * MAC             X       1xxx xxxx 1x10 xxxx
+ * MACR            X       1xxx xxxx 1x11 xxxx
+ *
+ * VERY STRANGE XMDM!      0101 HHHW xxxx xxxx
+ *
+ * DXMDR
+ *
+ * ADD             X       011x xxxx 0xxx xxxx
+ * SUB             X       011x xxxx 0xxx xxxx
+ * TFR             X       011x xxxx 0xx1 x0xx
+ * MOVE            X       011x xxxx 0xx1 0000
+ *
+ * MPY             X       011x xxxx 1xx0 x0xx
+ * MAC             X       011x xxxx 1xx0 x1xx
+ * MPYR            X       011x xxxx 1XX1 x0xx
+ * MACR            X       011x xxxx 1XX1 x1xx
+ *
+ * BITFIELD
+ *
+ * BFTSTL          X       0001 0100 000x xxxx . xxx0 0000 xxxx xxxx
+ * BFTSTH          X       0001 0100 000x xxxx . xxx1 0000 xxxx xxxx
+ * BFTSTL          X       0001 0100 001X XXxx . xxx0 0000 xxxx xxxx
+ * BFTSTH          X       0001 0100 001X XXxx . xxx1 0000 xxxx xxxx
+ * BFTSTL          X       0001 0100 01xx xxxx . xxx0 0000 xxxx xxxx
+ * BFTSTH          X       0001 0100 01xx xxxx . xxx1 0000 xxxx xxxx
+ * BFCLR           X       0001 0100 100x xxxx . xxx0 0100 xxxx xxxx
+ * BFCHG           X       0001 0100 100x xxxx . xxx1 0010 xxxx xxxx
+ * BFSET           X       0001 0100 100x xxxx . xxx1 1000 xxxx xxxx
+ * BFCLR           X       0001 0100 101X XXxx . xxx0 0100 xxxx xxxx
+ * BFCHG           X       0001 0100 101X XXxx . xxx1 0010 xxxx xxxx
+ * BFSET           X       0001 0100 101X XXxx . xxx1 1000 xxxx xxxx
+ * BFCHG           X       0001 0100 11xx xxxx . xxx1 0010 xxxx xxxx
+ * BFCLR           X       0001 0100 11xx xxxx . xxx0 0100 xxxx xxxx
+ * BFSET           X       0001 0100 11xx xxxx . xxx1 1000 xxxx xxxx
+ *
+ * NPM
+ *
+ * TFR2            X       0001 0101 0000 x00x
+ * ADC             X       0001 0101 0000 x01x
+ *
+ * TST2            X       0001 0101 0001 X1xx
+ *
+ * NORM            X       0001 0101 0010 x0xx
+ *
+ * ASR4            X       0001 0101 0011 x000
+ * ASL4            X       0001 0101 0011 x001
+ *
+ * DIV             X       0001 0101 0XX0 x1xx
+ *
+ * ZERO            X       0001 0101 0101 x000
+ * EXT             X       0001 0101 0101 x010
+ *
+ * NEGC            X       0001 0101 0110 x000
+ *
+ * ASR16           X       0001 0101 0111 x000
+ * SWAP            X       0001 0101 0111 x001
+ *
+ * IMPY            X       0001 0101 1000 xxxx
+ * IMAC            X       0001 0101 1010 xxxx
+ * DMAC(ss,su,uu)  X       0001 0101 10x1 xxxx
+ * MPY(su,uu)      X       0001 0101 1100 xxxx
+ * MAC(su,uu)      X       0001 0101 1110 xxxx
+ *
+ * XMDWRDM
+ *
+ * MPY             X       0001 0110 xxxx xxxx
+ * MAC             X       0001 0111 xxxx xxxx
+ *
+ * IMMEDIATE
+ *
+ * ANDI            X       0001 1xx0 xxxx xxxx
+ * ORI             X       0001 1xx1 xxxx xxxx
+ *
+ * SPECIAL
+ *
+ * MOVE(S)         X       0001 100x xx0x xxxx
+ * MOVE(P)         X       0001 100x xx1x xxxx
+ *
+ * Tcc             X       0001 00xx xxxx xx0x
+ *
+ * MOVE(I)         X       0010 00xx xxxx xxxx
+ * TFR3            X       0010 01xx xxxx xxxx
+ * MOVE(C)         X       0010 10xx xxxx xxxx
+ * Bcc             X       0010 11xx xxxx xxxx
+ *
+ * MOVE(C)         X       0011 1xxx xxx0 xxxx
+ * MOVE(C)         X       0011 1xxx xxx1 x0xx
+ * MOVE(C)         X       0011 1xxx xxx1 x10X xxxx xxxx xxxx xxxx
+ * MOVE(C)         X       0011 1xxx xxx1 x11X
+ *
+ * NOP             X       0000 0000 0000 0000
+ * DEBUG           X       0000 0000 0000 0001
+ * DO FOREVER      X       0000 0000 0000 0010 xxxx xxxx xxxx xxxx
+ * CHKAAU          X       0000 0000 0000 0100
+ * SWI             X       0000 0000 0000 0101
+ * RTS             X       0000 0000 0000 0110
+ * RTI             X       0000 0000 0000 0111
+ * RESET           X       0000 0000 0000 1000
+ * ENDDO           X       0000 0000 0000 1001
+ * STOP            X       0000 0000 0000 1010
+ * WAIT            X       0000 0000 0000 1011
+ * ILLEGAL         X       0000 0000 0000 1111
+ *
+ * DEBUGcc         X       0000 0000 0101 xxxx
+ * DOLoop          X       0000 0000 110X XXxx xxxx xxxx xxxx xxxx
+ * REP             X       0000 0000 111X XXxx
+ *
+ * BRKcc           X       0000 0001 0001 xxxx
+ *
+ * JSR             X       0000 0001 0010 00xx
+ * JMP             X       0000 0001 0010 01xx
+ * BSR             X       0000 0001 0010 10xx
+ * BRA             X       0000 0001 0010 11xx
+ *
+ * JSR             X       0000 0001 0011 00XX xxxx xxxx xxxx xxxx
+ * JMP             X       0000 0001 0011 01XX xxxx xxxx xxxx xxxx
+ * BSR             X       0000 0001 0011 10XX xxxx xxxx xxxx xxxx
+ * BRA             X       0000 0001 0011 11XX xxxx xxxx xxxx xxxx
+ *
+ * REPcc           X       0000 0001 0101 xxxx
+ *
+ * LEA             X       0000 0001 10xx xxxx
+ * LEA             X       0000 0001 11xx xxxx
+ *
+ * MOVE(M)         X       0000 001x xx0x xxxx
+ * MOVE(M)         X       0000 001x xx11 xxxx
+ *
+ * DOLoop          X       0000 0100 000x xxxx xxxx xxxx xxxx xxxx
+ * REP             X       0000 0100 001x xxxx
+ *
+ * MOVE(M)         X       0000 0101 xxxx xxxx 0000 001x XX0X Xxxx
+ * MOVE(C)         X       0000 0101 xxxx xxxx 0011 1xxx xxx0 XXXX
+ * MOVE            X       0000 0101 xxxx xxxx XXXX xxxx 0001 0001
+ *
+ * JScc            X       0000 0110 xx00 xxxx
+ * JScc            X       0000 0110 XX01 xxxx xxxx xxxx xxxx xxxx
+ * Jcc             X       0000 0110 xx10 xxxx
+ * Jcc             X       0000 0110 XX11 xxxx xxxx xxxx xxxx xxxx
+ *
+ * BScc            X       0000 0111 xx00 xxxx
+ * BScc            X       0000 0111 XX01 xxxx xxxx xxxx xxxx xxxx
+ * Bcc             X       0000 0111 xx10 xxxx
+ * Bcc             X       0000 0111 XX11 xxxx xxxx xxxx xxxx xxxx
+ *
+ * JSR             X       0000 1010 xxxx xxxx
+ * BRA             X       0000 1011 xxxx xxxx
+ * MOVE(P)         X       0000 110x xxxx xxxx
+ * DOLoop          X       0000 1110 xxxx xxxx xxxx xxxx xxxx xxxx
+ * REP             X       0000 1111 xxxx xxxx
+ */

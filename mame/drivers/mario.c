@@ -1,24 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/***************************************************************************
-
-Mario Bros memory map (preliminary):
-
-driver by Mirko Buffoni
-
-
-0000-5fff ROM
-6000-6fff RAM
-7000-73ff ?
-7400-77ff Video RAM
-f000-ffff ROM
-
-read:
-7c00      IN0
-7c80      IN1
-7f80      DSW
-
-*
+/*
+ * Mario Bros memory map (preliminary):
+ *
+ * driver by Mirko Buffoni
+ *
+ * 0000-5fff ROM
+ * 6000-6fff RAM
+ * 7000-73ff ?
+ * 7400-77ff Video RAM
+ * f000-ffff ROM
+ *
+ * read:
+ * 7c00      IN0
+ * 7c80      IN1
+ * 7f80      DSW
+ *
  * IN0 (bits NOT inverted)
  * bit 7 : TEST
  * bit 6 : START 2
@@ -29,7 +26,6 @@ read:
  * bit 1 : LEFT player 1
  * bit 0 : RIGHT player 1
  *
-*
  * IN1 (bits NOT inverted)
  * bit 7 : ?
  * bit 6 : COIN 2
@@ -40,7 +36,6 @@ read:
  * bit 1 : LEFT player 2
  * bit 0 : RIGHT player 2
  *
-*
  * DSW (bits NOT inverted)
  * bit 7 : \ difficulty
  * bit 6 : / 00 = easy  01 = medium  10 = hard  11 = hardest
@@ -51,24 +46,21 @@ read:
  * bit 1 : \ 00 = 3 lives  01 = 4 lives
  * bit 0 : / 10 = 5 lives  11 = 6 lives
  *
-
-write:
-7d00      vertical scroll (pow)
-7d80      ?
-7e00      sound
-7e80-7e82 ?
-7e83      sprite palette bank select
-7e84      interrupt enable
-7e85      ?
-7f00-7f07 sound triggers
-
-
-I/O ports
-
-write:
-00        ?
-
-***************************************************************************/
+ * write:
+ * 7d00      vertical scroll (pow)
+ * 7d80      ?
+ * 7e00      sound
+ * 7e80-7e82 ?
+ * 7e83      sprite palette bank select
+ * 7e84      interrupt enable
+ * 7e85      ?
+ * 7f00-7f07 sound triggers
+ *
+ * I/O ports
+ *
+ * write:
+ * 00        ?
+ */
 
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
@@ -91,9 +83,7 @@ extern PALETTE_INIT( mario );
 extern VIDEO_START( mario );
 extern VIDEO_UPDATE( mario );
 
-/*
- *  from sndhrdw/mario.c
- */
+/* from sndhrdw/mario.c */
 extern WRITE8_HANDLER( mario_sh_w );
 extern WRITE8_HANDLER( mario_sh1_w );
 extern WRITE8_HANDLER( mario_sh2_w );
@@ -179,7 +169,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x7f00, 0x7f07) AM_WRITE(mario_sh3_w) /* Misc discrete samples */
 	AM_RANGE(0x7e00, 0x7e00) AM_WRITE(mario_sh_tuneselect_w)
 	AM_RANGE(0x7000, 0x73ff) AM_WRITE(MWA8_NOP)	/* ??? */
-//  AM_RANGE(0x7e85, 0x7e85) AM_WRITE(MWA8_RAM) /* Sets alternative 1 and 0 */
 	AM_RANGE(0xf000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
@@ -474,12 +463,6 @@ MACHINE_DRIVER_END
 
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( mario )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

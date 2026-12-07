@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Acho A. Tang, Nicola Salmoria, hap
-/*******************************************************************************
-
-Splendor Blast    (c) 1985 Alpha Denshi Co.
-Splendor Blast II (c) 1985 Alpha Denshi Co.
-High Voltage      (c) 1985 Alpha Denshi Co.
-
-Driver by Acho A. Tang, Nicola Salmoria
-
-*******************************************************************************/
+/*
+ * Splendor Blast    (c) 1985 Alpha Denshi Co.
+ * Splendor Blast II (c) 1985 Alpha Denshi Co.
+ * High Voltage      (c) 1985 Alpha Denshi Co.
+ *
+ * Driver by Acho A. Tang, Nicola Salmoria
+ */
 
 #include "driver.h"
 #include "includes/alpha8303.h"

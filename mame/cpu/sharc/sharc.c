@@ -1,39 +1,40 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
-/* Analog Devices ADSP-2106x SHARC emulator v3.0
-
-   Written by Ville Linde
-*/
+/*
+ * Analog Devices ADSP-2106x SHARC emulator v3.0
+ *
+ * Written by Ville Linde
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C (sharc.cpp, sharcops.hxx, sharcops_table.cpp, compute.hxx,
-    sharcdma.hxx and sharcinternal.ipp). The UML recompiler is not ported:
-    sharcjit.c is an own recompiler built on sljit, enabled by the jit
-    option.
-
-    Memory: the internal memory (two blocks of 32K 32-bit words, seen as
-    48-bit program words, 32-bit data words and 16-bit short words, as the
-    pgm_2m / data_2m maps of MAME) and the IOP registers live in the core.
-    Every other data space (DM) address goes to the data_r/data_w callbacks of
-    struct sharc_config (MDRV_CPU_CONFIG), or to the data memory map of the
-    machine driver when the config has no callback. Every other program space
-    address goes to the optional pgm_r/pgm_w callbacks.
-
-    Other differences:
-    - the state of each SHARC is in its own instance, switched with the CPU
-      context, so the machines with two SHARCs work. The helpers
-      (sharc_external_dma_write, ...) act on the current instance and may be
-      called while another CPU is active.
-    - sharc_stall(), for driver callbacks that cannot complete (FIFOs): see
-      sharcops.c; the instruction is rewound (fetch stage and loop stack
-      state) and executed again on the next timeslice.
-    - MAME fatal errors (unimplemented features, stack overflows) are logged
-      with logerror and the operation is skipped.
-    - the delayed IOP write (DMA channel 6/7 start) uses a timer, as MAME uses
-      an emu timer.
-*/
+ * Differences from MAME:
+ *
+ * Written in C (sharc.cpp, sharcops.hxx, sharcops_table.cpp, compute.hxx,
+ * sharcdma.hxx and sharcinternal.ipp). The UML recompiler is not ported:
+ * sharcjit.c is an own recompiler built on sljit, enabled by the jit
+ * option.
+ *
+ * Memory: the internal memory (two blocks of 32K 32-bit words, seen as
+ * 48-bit program words, 32-bit data words and 16-bit short words, as the
+ * pgm_2m / data_2m maps of MAME) and the IOP registers live in the core.
+ * Every other data space (DM) address goes to the data_r/data_w callbacks of
+ * struct sharc_config (MDRV_CPU_CONFIG), or to the data memory map of the
+ * machine driver when the config has no callback. Every other program space
+ * address goes to the optional pgm_r/pgm_w callbacks.
+ *
+ * Other differences:
+ * - the state of each SHARC is in its own instance, switched with the CPU
+ *   context, so the machines with two SHARCs work. The helpers
+ *   (sharc_external_dma_write, ...) act on the current instance and may be
+ *   called while another CPU is active.
+ * - sharc_stall(), for driver callbacks that cannot complete (FIFOs): see
+ *   sharcops.c; the instruction is rewound (fetch stage and loop stack
+ *   state) and executed again on the next timeslice.
+ * - MAME fatal errors (unimplemented features, stack overflows) are logged
+ *   with logerror and the operation is skipped.
+ * - the delayed IOP write (DMA channel 6/7 start) uses a timer, as MAME uses
+ *   an emu timer.
+ */
 
 #include <math.h>
 #include <stdio.h>
@@ -49,10 +50,6 @@
 
 #define SHARC_JIT_SUPPORTED		SLJIT_MAME_SUPPORTED
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 /* ASTAT shifts */
 #define AZ_SHIFT    0
@@ -157,10 +154,6 @@
 #define SHARC_U64(hi, lo)       ((((UINT64)(hi)) << 32) | (UINT32)(lo))
 
 
-/***************************************************************************
-    STATE
-***************************************************************************/
-
 typedef union
 {
 	INT32 r;
@@ -216,8 +209,10 @@ typedef struct
 	UINT32 astat;
 } SHARC_STATUS;
 
-/* sharc_internal_state of MAME, interpreter fields; no pointers in here
-   (it is saved as a whole) */
+/*
+ * sharc_internal_state of MAME, interpreter fields; no pointers in here
+ * (it is saved as a whole)
+ */
 typedef struct
 {
 	SHARC_REG r[16];
@@ -325,8 +320,10 @@ typedef struct
 	UINT32 lastack[6];
 } sharc_fetch_snapshot;
 
-/* the state of one SHARC: the machines with two of them (Hang Pilot, the
-   two board Hornet games) switch the current instance with the CPU context */
+/*
+ * the state of one SHARC: the machines with two of them (Hang Pilot, the
+ * two board Hornet games) switch the current instance with the CPU context
+ */
 typedef struct
 {
 	sharc_regs regs;
@@ -365,10 +362,6 @@ int sharc_icount;
 static void (*sharc_op[512])(void);
 
 
-/***************************************************************************
-    HELPERS
-***************************************************************************/
-
 #define REG(x)      (m_core->r[x].r)
 #define UIREG(x)    ((UINT32)m_core->r[x].r)
 #define FREG(x)     (m_core->r[x].f)
@@ -383,7 +376,9 @@ static UINT32 make_bitmask32(int n)
 	return (n >= 32) ? 0xffffffffU : ((1U << n) - 1);
 }
 
-/* util::sext */
+/**
+ * util::sext
+ */
 static INT32 sext32(UINT32 v, int bits)
 {
 	if (bits >= 32)
@@ -394,7 +389,9 @@ static INT32 sext32(UINT32 v, int bits)
 	return (INT32)v;
 }
 
-/* std::rotl */
+/**
+ * std::rotl
+ */
 static UINT32 rotl32(UINT32 x, int s)
 {
 	unsigned r = (unsigned)s & 31;
@@ -477,23 +474,21 @@ static void systemreg_write_latency_effect(void);
 static void sharc_dma_exec(int channel);
 
 
-/***************************************************************************
-    MEMORY
-***************************************************************************/
-
 /*
-   48-bit program words in a 32-bit block (MAME pm_r / pm_w):
-   0 012 0h 0l 1h
-   1 453 2h 2l 1l
-   2 678 3h 3l 4h
-   3 ab9 5h 5l 4l
-   4 cde 6h 6l 7h
-*/
+ * 48-bit program words in a 32-bit block (MAME pm_r / pm_w):
+ * 0 012 0h 0l 1h
+ * 1 453 2h 2l 1l
+ * 2 678 3h 3l 4h
+ * 3 ab9 5h 5l 4l
+ * 4 cde 6h 6l 7h
+ */
 
 /* a write to word 'w' of internal memory block 'b': the recompiler drops its translations over it */
 #define SHARC_JIT_WRITE(b, w)	do { if (sharc_cur->jit_codemap && sharc_cur->jit_codemap[((b) << 15) | (w)]) sharc_jit_code_written(); } while (0)
 
-/* returns the block for an internal program address and its block offset, or NULL */
+/**
+ * Returns the block for an internal program address and its block offset, or NULL
+ */
 static UINT32 *pm_internal(UINT32 address, UINT32 *base, int *odd)
 {
 	UINT32 offset, slot;
@@ -562,7 +557,9 @@ static void pm_write48(UINT32 address, UINT64 data)
 		sharc_cfg->pgm_w(address, data & SHARC_U64(0xffff, 0xffffffff));
 }
 
-/* When PM bus is used to transfer 32-bit data, it is aligned to the upper 32 bits of the bus */
+/**
+ * When PM bus is used to transfer 32-bit data, it is aligned to the upper 32 bits of the bus
+ */
 static UINT32 pm_read32(UINT32 address)
 {
 	return (UINT32)(pm_read48(address) >> 16);
@@ -594,7 +591,9 @@ static void pm_write32(UINT32 address, UINT32 data)
 static UINT32 iop_r(UINT32 offset);
 static void iop_w(UINT32 offset, UINT32 data);
 
-/* data space addresses handled by the driver callbacks */
+/**
+ * Data space addresses handled by the driver callbacks
+ */
 static int dm_is_external(UINT32 address)
 {
 	return !(address < 0x100 || (address >= 0x20000 && address < 0x80000));
@@ -675,8 +674,10 @@ static void dm_write32(UINT32 address, UINT32 data)
 		data_write_dword_32le(address << 2, data);
 }
 
-/* stall support: external DM accesses are done first by the opcodes;
-   return 1 if the driver stalled the access */
+/**
+ * Stall support: external DM accesses are done first by the opcodes;
+ * return 1 if the driver stalled the access
+ */
 static int dm_pre_r(UINT32 address)
 {
 	UINT32 data;
@@ -711,14 +712,12 @@ static int dm_pre_w(UINT32 address, UINT32 data)
 }
 
 
-/***************************************************************************
-    IOP REGISTERS
-***************************************************************************/
-
 static void sharc_iop_delayed_write_callback(int param)
 {
-	/* the callback runs while another CPU may be active: param is the CPU
-	   number of the instance the timer belongs to */
+	/*
+	 * the callback runs while another CPU may be active: param is the CPU
+	 * number of the instance the timer belongs to
+	 */
 	sharc_instance *saved = sharc_cur;
 	sharc_cur = sharc_instances[param];
 
@@ -852,9 +851,10 @@ static void iop_w(UINT32 offset, UINT32 data)
 
 
 #include "sharcdma.c"
-/* port: set by a jump to itself on a FLAG input condition (a wait on the
-   outside, see sharc_core_execute) */
-
+/**
+ * Port: set by a jump to itself on a FLAG input condition (a wait on the
+ * outside, see sharc_core_execute)
+ */
 static int sharc_cond_is_flag(int cond)
 {
 	return (cond >= 0x09 && cond <= 0x0c) || (cond >= 0x19 && cond <= 0x1c);
@@ -863,10 +863,6 @@ static int sharc_cond_is_flag(int cond)
 #include "sharcops.c"
 #include "sharcjit.c"
 
-
-/***************************************************************************
-    OPCODE TABLE
-***************************************************************************/
 
 static void build_opcode_table(void)
 {
@@ -901,15 +897,13 @@ static void build_opcode_table(void)
 }
 
 
-/***************************************************************************
-    HOST INTERFACE
-***************************************************************************/
-
 void sharc_external_iop_write(UINT32 address, UINT32 data)
 {
-	/* host packing mode used to determine width of external host bus width (16/32)
-	   if writing to external port DMA buffer, just write the data directly;
-	   external_dma_write() handles packed data */
+	/*
+	 * host packing mode used to determine width of external host bus width (16/32)
+	 * if writing to external port DMA buffer, just write the data directly;
+	 * external_dma_write() handles packed data
+	 */
 	if (m_core->syscon & 0x10 && address != 0x04)
 	{
 		if ((m_core->iop_write_num++ & 1) == 0)
@@ -940,9 +934,9 @@ void sharc_external_iop_write(UINT32 address, UINT32 data)
 void sharc_external_dma_write(UINT32 address, UINT64 data)
 {
 	/*
-	All addresses in the 17-bit index registers are offset by 0x0002 0000, the
-	first internal RAM location, before they are used by the DMA controller.
-	*/
+	 * All addresses in the 17-bit index registers are offset by 0x0002 0000, the
+	 * first internal RAM location, before they are used by the DMA controller.
+	 */
 
 	UINT32 index = (m_core->dma[6].int_index & 0x1ffff) | 0x20000;
 	unsigned mswf = BIT(m_core->dma[6].control, 8);
@@ -1014,10 +1008,6 @@ void sharc_stall(void)
 }
 
 
-/***************************************************************************
-    EXECUTION
-***************************************************************************/
-
 static void check_interrupts(void)
 {
 	if ((m_core->imask & m_core->irq_pending) && (m_core->mode1 & MODE1_IRPTEN) && !m_core->interrupt_active &&
@@ -1074,7 +1064,9 @@ static void snapshot_loop_state(void)
 	memcpy(snap.lastack, m_core->lastack, sizeof(snap.lastack));
 }
 
-/* undo the fetch stage of a stalled instruction */
+/**
+ * Undo the fetch stage of a stalled instruction
+ */
 static void rewind_instruction(void)
 {
 	m_core->pc = snap.pc;
@@ -1188,10 +1180,12 @@ static int sharc_core_execute(int cycles)
 				}
 				else
 				{
-					/* port: a one-instruction NOP loop until a FLAG input
-					   changes waits on the outside (the Model 2B FIFO flags).
-					   No other CPU runs during this timeslice, so the flag
-					   cannot change before it ends: give it up below */
+					/*
+					 * port: a one-instruction NOP loop until a FLAG input
+					 * changes waits on the outside (the Model 2B FIFO flags).
+					 * No other CPU runs during this timeslice, so the flag
+					 * cannot change before it ends: give it up below
+					 */
 					if (m_core->opcode == 0 && TOP_PC() == m_core->pc && sharc_cond_is_flag(m_core->laddr.code))
 						flag_wait = 1;
 					CHANGE_PC(TOP_PC());
@@ -1231,8 +1225,10 @@ static int sharc_core_execute(int cycles)
 
 		if (m_core->stalled)
 		{
-			/* port: a driver callback could not complete the access;
-			   nothing was committed: rewind and give up the timeslice */
+			/*
+			 * port: a driver callback could not complete the access;
+			 * nothing was committed: rewind and give up the timeslice
+			 */
 			m_core->stalled = 0;
 			rewind_instruction();
 			sharc_icount = 0;
@@ -1262,9 +1258,11 @@ static int sharc_core_execute(int cycles)
 		if (dma_stalled)
 			sharc_icount = 0;
 
-		/* port: waiting on a FLAG input (a NOP loop, see above, or a jump to
-		   itself): the rest of the timeslice is the same wait; only the DMA
-		   keeps running */
+		/*
+		 * port: waiting on a FLAG input (a NOP loop, see above, or a jump to
+		 * itself): the rest of the timeslice is the same wait; only the DMA
+		 * keeps running
+		 */
 		if (flag_wait && sharc_icount > 0)
 		{
 			while (sharc_icount > 0 && (m_core->dma_status & ((1 << 6) | (1 << 7))) && !m_core->write_stalled)
@@ -1282,10 +1280,6 @@ static int sharc_core_execute(int cycles)
 	return cycles - sharc_icount;
 }
 
-
-/***************************************************************************
-    CPU INTERFACE
-***************************************************************************/
 
 static void sharc_core_init(int cpu)
 {
@@ -1459,8 +1453,10 @@ static void sharc_core_set_reg(int regnum, unsigned val)
 
 static void sharc_core_set_irq_line(int irqline, int state)
 {
-	/* as MAME execute_set_input: the IRQ0-2 pins are latched while
-	   asserted (MODE2 edge/level sensitivity is not emulated by MAME) */
+	/*
+	 * as MAME execute_set_input: the IRQ0-2 pins are latched while
+	 * asserted (MODE2 edge/level sensitivity is not emulated by MAME)
+	 */
 	if (irqline >= 0 && irqline <= 2)
 	{
 		if (state != CLEAR_LINE)
@@ -1475,10 +1471,6 @@ static void sharc_core_set_irq_line(int irqline, int state)
 }
 
 
-
-/***************************************************************************
-    get_info interface
-***************************************************************************/
 
 typedef struct
 {
@@ -1556,8 +1548,10 @@ void adsp21062_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_MIN_CYCLES:					info->i = 1;							break;
 		case CPUINFO_INT_MAX_CYCLES:					info->i = 40;							break;
 
-		/* the external data memory is the data space of the machine driver
-		   (or the callbacks of the config) */
+		/*
+		 * the external data memory is the data space of the machine driver
+		 * (or the callbacks of the config)
+		 */
 		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 32;					break;
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 32;					break;
 		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM:	info->i = 0;					break;

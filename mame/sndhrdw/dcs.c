@@ -1,155 +1,149 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Midway DCS Audio Board
-
-****************************************************************************
-
-    There are several variations of this board, which was in use by
-    Midway and eventually Atari for almost 10 years.
-
-    DCS ROM-based mono:
-        * ADSP-2105 @ 10MHz
-        * single channel output
-        * 2k external shared program/data RAM
-        * ROM-based, up to 8MB total
-        * used in:
-            Mortal Kombat 2 (1993)
-            Cruisin' USA (1994)
-            Revolution X (1994)
-            Killer Instinct (1994)
-            Killer Instinct 2 (1995)
-            Cruisin' World (1996)
-            Offroad Challenge (1997)
-
-        * 8k external shared program/data RAM
-        * used in:
-            Mortal Kombat 3 (1994)
-            Ultimate Mortal Kombat 3 (1994)
-            2 On 2 Open Ice Challenge (1995)
-            WWF Wrestlemania (1995)
-            NBA Hangtime (1996)
-            NBA Maximum Hangtime (1996)
-            Rampage World Tour (1997)
-
-    DCS2 RAM-based stereo (Seattle):
-        * ADSP-2115 @ 16MHz
-        * dual channel output (stereo)
-        * SDRC ASIC for RAM/ROM access
-        * RAM-based, 2MB total
-        * used in:
-            War Gods (1995)
-            Wayne Gretzky's 3D Hockey (1996)
-            Mace: The Dark Age (1996)
-            Biofreaks (1997)
-            NFL Blitz (1997)
-            California Speed (1998)
-            Vapor TRX (1998)
-            NFL Blitz '99 (1998)
-            CarnEvil (1998)
-            Hyperdrive (1998)
-            NFL Blitz 2000 Gold (1999)
-
-    DCS2 ROM-based stereo (Zeus):
-        * ADSP-2104 @ 16MHz
-        * dual channel output (stereo)
-        * SDRC ASIC for RAM/ROM access
-        * ROM-based, up to 16MB total
-        * used in:
-            Mortal Kombat 4 (1997)
-            Invasion (1999)
-            Cruisin' Exotica (1999)
-            The Grid (2001)
-
-    DCS2 RAM-based stereo (Vegas):
-        * ADSP-2104 @ 16MHz
-        * dual channel output (stereo)
-        * SDRC ASIC for RAM/ROM access
-        * RAM-based, 4MB total
-        * used in:
-            Gauntlet Legends (1998)
-            Tenth Degree (1998)
-            Gauntlet Dark Legacy (1999)
-            War: The Final Assault (1999)
-
-    DCS2 RAM-based stereo (DSIO):
-        * ADSP-2181 @ 16.667MHz
-        * dual channel output (stereo)
-        * custom ASIC for RAM/ROM access
-        * RAM-based, 4MB total
-        * used in:
-            Road Burners (1999)
-
-    DCS2 RAM-based multi-channel (Denver):
-        * ADSP-2181 @ 16.667MHz
-        * 2-6 channel output
-        * custom ASIC for RAM/ROM access
-        * RAM-based, 4MB total
-        * used in:
-            San Francisco Rush: 2049 (1998)
-
-    Unknown other DCS boards:
-        * NBA Showtime
-        * NBA Showtime / NFL Blitz 2000 Gold
-        * Cart Fury
-
-*****************************************************************************
-
-    SDRC (Sound DRAM Control) ASIC
-        * Boot ROM = 32k x 8
-        * Data ROM = Up to 16MB ROM (4 chip selects)
-        * SRAM = 32k x 24 or 8k x 24
-            * common map:
-                 PGM 0800-0fff -> RAM 4800-4fff
-                 PGM 1000-1fff -> RAM 5000-5fff
-                 PGM 2000-2fff -> RAM 6000-6fff
-                 PGM 3000-3fff -> RAM 7000-7fff
-            * bank = 0:
-                DATA 0800-0fff -> RAM 0800-0fff
-                DATA 1000-17ff -> RAM 0000-07ff
-                DATA 1800-1fff -> RAM 1800-1fff
-                DATA 2000-27ff -> RAM 1000-17ff
-                DATA 2800-2fff -> RAM 2800-2fff
-                DATA 3000-37ff -> RAM 2000-27ff
-            * bank = 1:
-                DATA 0800-0fff -> unmapped
-                DATA 1000-17ff -> unmapped
-                DATA 1800-1fff -> RAM 3800-3fff
-                DATA 2000-27ff -> RAM 3000-37ff
-                DATA 2800-2fff -> RAM 2800-2fff
-                DATA 3000-37ff -> RAM 2000-27ff
-
-    0480 (reset = XXX0 0X00 0X00 XX00)
-        15:13 = SMODE (write only)
-          12  = SM_BK (SRAM bank: 0 or 1)
-          11  = SM_EN (SRAM enable: 0=disabled, 1=enabled)
-         9:7  = ROM_PG (ROM page select: 0-7)
-          5   = ROM_MS (ROM memory select: 0=boot memory, 1=data memory)
-          4   = ROM_SZ (ROM area size: 0=4k words, 1=1k words)
-         1:0  = ROM_ST (ROM memory start: 0=0000, 1=3000, 2=3400, 3=none)
-
-    0481 (reset = 000X 00X0 0X00 XX00)
-          15  = AREF_ACT (read only, 1=DRAM auto refresh in progress)
-          14  = /MUTE (mute output)
-          13  = /LED (LED output)
-        11:10 = /RES_TFS (Reset TFS outputs: low bit = channel 1&2, high = channel 3&4)
-          8   = TFS_INV (TFS output polarity: 0=same, 1=inverted)
-          7   = DM_3WS (DRAM wait states: 0=2, 1=3)
-         5:4  = DM_REF (DRAM refresh: 0=disabled, 1=manual, 2=auto, 3=auto 2x)
-         1:0  = DM_ST (DRAM memory start: 0=none, 1=0000, 2=3000, 3=3400)
-
-    0482 (reset = XXX0 0000 0000 0000)
-        10:0  = DM_PG[10..0] (DRAM page)
-        12:0  = EPM_PG[12..0] (EPROM page [low 10 bits used for 4k pages])
-
-    0483 (reset = 1010 0000 1000 0001)
-        15:8  = SDRC_ID[7..0] (revision: 5A = ASIC version, A0 = FPGA version)
-          7   = SEC_D7
-          6   = SEC_D[6..1]
-          0   = SEC_D0
-
-****************************************************************************/
+/*
+ * Midway DCS Audio Board
+ *
+ * There are several variations of this board, which was in use by
+ * Midway and eventually Atari for almost 10 years.
+ *
+ * DCS ROM-based mono:
+ *     * ADSP-2105 @ 10MHz
+ *     * single channel output
+ *     * 2k external shared program/data RAM
+ *     * ROM-based, up to 8MB total
+ *     * used in:
+ *         Mortal Kombat 2 (1993)
+ *         Cruisin' USA (1994)
+ *         Revolution X (1994)
+ *         Killer Instinct (1994)
+ *         Killer Instinct 2 (1995)
+ *         Cruisin' World (1996)
+ *         Offroad Challenge (1997)
+ *
+ *     * 8k external shared program/data RAM
+ *     * used in:
+ *         Mortal Kombat 3 (1994)
+ *         Ultimate Mortal Kombat 3 (1994)
+ *         2 On 2 Open Ice Challenge (1995)
+ *         WWF Wrestlemania (1995)
+ *         NBA Hangtime (1996)
+ *         NBA Maximum Hangtime (1996)
+ *         Rampage World Tour (1997)
+ *
+ * DCS2 RAM-based stereo (Seattle):
+ *     * ADSP-2115 @ 16MHz
+ *     * dual channel output (stereo)
+ *     * SDRC ASIC for RAM/ROM access
+ *     * RAM-based, 2MB total
+ *     * used in:
+ *         War Gods (1995)
+ *         Wayne Gretzky's 3D Hockey (1996)
+ *         Mace: The Dark Age (1996)
+ *         Biofreaks (1997)
+ *         NFL Blitz (1997)
+ *         California Speed (1998)
+ *         Vapor TRX (1998)
+ *         NFL Blitz '99 (1998)
+ *         CarnEvil (1998)
+ *         Hyperdrive (1998)
+ *         NFL Blitz 2000 Gold (1999)
+ *
+ * DCS2 ROM-based stereo (Zeus):
+ *     * ADSP-2104 @ 16MHz
+ *     * dual channel output (stereo)
+ *     * SDRC ASIC for RAM/ROM access
+ *     * ROM-based, up to 16MB total
+ *     * used in:
+ *         Mortal Kombat 4 (1997)
+ *         Invasion (1999)
+ *         Cruisin' Exotica (1999)
+ *         The Grid (2001)
+ *
+ * DCS2 RAM-based stereo (Vegas):
+ *     * ADSP-2104 @ 16MHz
+ *     * dual channel output (stereo)
+ *     * SDRC ASIC for RAM/ROM access
+ *     * RAM-based, 4MB total
+ *     * used in:
+ *         Gauntlet Legends (1998)
+ *         Tenth Degree (1998)
+ *         Gauntlet Dark Legacy (1999)
+ *         War: The Final Assault (1999)
+ *
+ * DCS2 RAM-based stereo (DSIO):
+ *     * ADSP-2181 @ 16.667MHz
+ *     * dual channel output (stereo)
+ *     * custom ASIC for RAM/ROM access
+ *     * RAM-based, 4MB total
+ *     * used in:
+ *         Road Burners (1999)
+ *
+ * DCS2 RAM-based multi-channel (Denver):
+ *     * ADSP-2181 @ 16.667MHz
+ *     * 2-6 channel output
+ *     * custom ASIC for RAM/ROM access
+ *     * RAM-based, 4MB total
+ *     * used in:
+ *         San Francisco Rush: 2049 (1998)
+ *
+ * Unknown other DCS boards:
+ *     * NBA Showtime
+ *     * NBA Showtime / NFL Blitz 2000 Gold
+ *     * Cart Fury
+ *
+ * SDRC (Sound DRAM Control) ASIC
+ *     * Boot ROM = 32k x 8
+ *     * Data ROM = Up to 16MB ROM (4 chip selects)
+ *     * SRAM = 32k x 24 or 8k x 24
+ *         * common map:
+ *              PGM 0800-0fff -> RAM 4800-4fff
+ *              PGM 1000-1fff -> RAM 5000-5fff
+ *              PGM 2000-2fff -> RAM 6000-6fff
+ *              PGM 3000-3fff -> RAM 7000-7fff
+ *         * bank = 0:
+ *             DATA 0800-0fff -> RAM 0800-0fff
+ *             DATA 1000-17ff -> RAM 0000-07ff
+ *             DATA 1800-1fff -> RAM 1800-1fff
+ *             DATA 2000-27ff -> RAM 1000-17ff
+ *             DATA 2800-2fff -> RAM 2800-2fff
+ *             DATA 3000-37ff -> RAM 2000-27ff
+ *         * bank = 1:
+ *             DATA 0800-0fff -> unmapped
+ *             DATA 1000-17ff -> unmapped
+ *             DATA 1800-1fff -> RAM 3800-3fff
+ *             DATA 2000-27ff -> RAM 3000-37ff
+ *             DATA 2800-2fff -> RAM 2800-2fff
+ *             DATA 3000-37ff -> RAM 2000-27ff
+ *
+ * 0480 (reset = XXX0 0X00 0X00 XX00)
+ *     15:13 = SMODE (write only)
+ *       12  = SM_BK (SRAM bank: 0 or 1)
+ *       11  = SM_EN (SRAM enable: 0=disabled, 1=enabled)
+ *      9:7  = ROM_PG (ROM page select: 0-7)
+ *       5   = ROM_MS (ROM memory select: 0=boot memory, 1=data memory)
+ *       4   = ROM_SZ (ROM area size: 0=4k words, 1=1k words)
+ *      1:0  = ROM_ST (ROM memory start: 0=0000, 1=3000, 2=3400, 3=none)
+ *
+ * 0481 (reset = 000X 00X0 0X00 XX00)
+ *       15  = AREF_ACT (read only, 1=DRAM auto refresh in progress)
+ *       14  = /MUTE (mute output)
+ *       13  = /LED (LED output)
+ *     11:10 = /RES_TFS (Reset TFS outputs: low bit = channel 1&2, high = channel 3&4)
+ *       8   = TFS_INV (TFS output polarity: 0=same, 1=inverted)
+ *       7   = DM_3WS (DRAM wait states: 0=2, 1=3)
+ *      5:4  = DM_REF (DRAM refresh: 0=disabled, 1=manual, 2=auto, 3=auto 2x)
+ *      1:0  = DM_ST (DRAM memory start: 0=none, 1=0000, 2=3000, 3=3400)
+ *
+ * 0482 (reset = XXX0 0000 0000 0000)
+ *     10:0  = DM_PG[10..0] (DRAM page)
+ *     12:0  = EPM_PG[12..0] (EPROM page [low 10 bits used for 4k pages])
+ *
+ * 0483 (reset = 1010 0000 1000 0001)
+ *     15:8  = SDRC_ID[7..0] (revision: 5A = ASIC version, A0 = FPGA version)
+ *       7   = SEC_D7
+ *       6   = SEC_D[6..1]
+ *       0   = SEC_D0
+ */
 
 #include "driver.h"
 #include "cpu/adsp2100/adsp2100.h"
@@ -167,12 +161,6 @@
 #define HLE_TRANSFERS				(1)
 
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 #define LCTRL_OUTPUT_EMPTY			0x400
 #define LCTRL_INPUT_EMPTY			0x800
@@ -262,12 +250,6 @@ enum
 
 
 
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
-
 struct _sdrc_state
 {
 	UINT16		reg[4];
@@ -351,12 +333,6 @@ typedef struct _hle_transfer_state hle_transfer_state;
 
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static dcs_state dcs;
 static sdrc_state sdrc;
 static dsio_state dsio;
@@ -374,12 +350,6 @@ static UINT32 *dcs_external_program_ram;
 
 
 
-
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
 
 static READ16_HANDLER( dcs_dataram_r );
 static WRITE16_HANDLER( dcs_dataram_w );
@@ -426,12 +396,6 @@ static void transfer_watchdog_callback(int param);
 static int preprocess_write(UINT16 data);
 
 
-
-/*************************************
- *
- *  Original DCS Memory Maps
- *
- *************************************/
 
 /* DCS 2k memory map */
 ADDRESS_MAP_START( dcs_2k_program_map, ADDRESS_SPACE_PROGRAM, 32 )
@@ -482,12 +446,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  DCS2 Memory Maps
- *
- *************************************/
-
 ADDRESS_MAP_START( dcs2_program_map, ADDRESS_SPACE_PROGRAM, 32 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x0000, 0x03ff) AM_RAM	AM_BASE(&dcs_internal_program_ram)
@@ -507,12 +465,6 @@ ADDRESS_MAP_START( dcs2_data_map, ADDRESS_SPACE_DATA, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  DSIO Memory Maps
- *
- *************************************/
 
 ADDRESS_MAP_START( dsio_program_map, ADDRESS_SPACE_PROGRAM, 32 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -540,12 +492,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Denver Memory Maps
- *
- *************************************/
-
 ADDRESS_MAP_START( denver_program_map, ADDRESS_SPACE_PROGRAM, 32 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x0000, 0x3fff) AM_RAM	AM_BASE(&dcs_internal_program_ram)
@@ -571,12 +517,6 @@ ADDRESS_MAP_START( denver_io_map, ADDRESS_SPACE_IO, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Original DCS Machine Drivers
- *
- *************************************/
 
 /* Basic DCS system with ADSP-2105 and 2k of SRAM (T-unit, V-unit, Killer Instinct) */
 MACHINE_DRIVER_START( dcs_audio_2k )
@@ -611,12 +551,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  DCS2 Machine Drivers
- *
- *************************************/
-
 MACHINE_DRIVER_START( dcs2_audio_2115 )
 	MDRV_CPU_ADD_TAG("dcs2", ADSP2115, 16000000)
 	MDRV_CPU_PROGRAM_MAP(dcs2_program_map,0)
@@ -639,12 +573,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  DSIO Machine Drivers
- *
- *************************************/
-
 MACHINE_DRIVER_START( dcs2_audio_dsio )
 	MDRV_CPU_ADD_TAG("dsio", ADSP2181, 32000000)
 	MDRV_CPU_PROGRAM_MAP(dsio_program_map,0)
@@ -661,12 +589,6 @@ MACHINE_DRIVER_START( dcs2_audio_dsio )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  Denver Machine Drivers
- *
- *************************************/
 
 MACHINE_DRIVER_START( dcs2_audio_denver )
 	MDRV_CPU_ADD_TAG("denver", ADSP2181, 33333333)
@@ -696,12 +618,6 @@ MACHINE_DRIVER_START( dcs2_audio_denver )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ADSP booting
- *
- *************************************/
 
 static void dcs_boot(void)
 {
@@ -756,12 +672,6 @@ static void dcs_boot(void)
 }
 
 
-
-/*************************************
- *
- *  System reset
- *
- *************************************/
 
 static void dcs_reset(int param)
 {
@@ -833,12 +743,6 @@ static void dcs_reset(int param)
 }
 
 
-
-/*************************************
- *
- *  System setup
- *
- *************************************/
 
 void dcs_init(void)
 {
@@ -927,17 +831,21 @@ void dcs2_init(int dram_in_mb, offs_t polling_offset)
 		}
 	}
 
-	/* DSIO/Denver program RAM never banks. The polling handlers above are
-	   data reads of that RAM, not instruction fetches: resolving them as
-	   opcode banks on every branch needlessly scans the memory bank list. */
+	/*
+	 * DSIO/Denver program RAM never banks. The polling handlers above are
+	 * data reads of that RAM, not instruction fetches: resolving them as
+	 * opcode banks on every branch needlessly scans the memory bank list.
+	 */
 	if (dcs.rev >= 3)
 		memory_set_opbase_handler(dcs.cpunum, dsio_opbase);
 
 	if (dcs.rev == 4)
 	{
-		/* DMOVLAY, Denver page writes and IDMA temporarily change this
-		   bank. Keep those accesses on the live map instead of embedding
-		   RAM pointers in translated instructions. Reads have no side effects. */
+		/*
+		 * DMOVLAY, Denver page writes and IDMA temporarily change this
+		 * bank. Keep those accesses on the live map instead of embedding
+		 * RAM pointers in translated instructions. Reads have no side effects.
+		 */
 		adsp2100_jit_banked_data(0x0000, 0x1fff);
 		adsp2100_jit_pure_read(0x0000, 0x1fff);
 		adsp2100_set_jit(options.jit);
@@ -965,12 +873,6 @@ void dcs_set_auto_ack(int state)
 
 
 
-/*************************************
- *
- *  Original DCS read/write handlers
- *
- *************************************/
-
 static READ16_HANDLER( dcs_dataram_r )
 {
 	return dcs_external_program_ram[offset] >> 8;
@@ -994,12 +896,6 @@ static WRITE16_HANDLER( dcs_data_bank_select_w )
 }
 
 
-
-/*************************************
- *
- *  SDRC ASIC Memory handling
- *
- *************************************/
 
 INLINE void sdrc_update_bank_pointers(void)
 {
@@ -1102,12 +998,6 @@ static void sdrc_reset(void)
 }
 
 
-
-/*************************************
- *
- *  SDRC ASIC read/write
- *
- *************************************/
 
 static READ16_HANDLER( sdrc_r )
 {
@@ -1224,12 +1114,6 @@ static WRITE16_HANDLER( sdrc_w )
 
 
 
-/*************************************
- *
- *  DSIO ASIC read/write
- *
- *************************************/
-
 static void dmovlay_remap_memory(void)
 {
 	if (dcs.dmovlay_val == 0)
@@ -1303,12 +1187,6 @@ static WRITE16_HANDLER( dsio_w )
 
 
 
-/*************************************
- *
- *  Denver ASIC read/write
- *
- *************************************/
-
 static void denver_reset(void)
 {
 	memset(&dsio, 0, sizeof(dsio));
@@ -1380,12 +1258,6 @@ static WRITE16_HANDLER( denver_w )
 
 
 
-/*************************************
- *
- *  DSIO/Denver IDMA access
- *
- *************************************/
-
 WRITE32_HANDLER( dsio_idma_addr_w )
 {
 	if (LOG_DCS_TRANSFERS)
@@ -1443,10 +1315,6 @@ READ32_HANDLER( dsio_idma_data_r )
 }
 
 
-
-/***************************************************************************
-    DCS COMMUNICATIONS
-****************************************************************************/
 
 void dcs_set_io_callbacks(void (*output_full_cb)(int), void (*input_empty_cb)(int))
 {
@@ -1514,10 +1382,6 @@ static READ16_HANDLER( fifo_input_r )
 
 
 
-/***************************************************************************
-    INPUT LATCH (data from host to DCS)
-****************************************************************************/
-
 static void dcs_delayed_data_w(int data)
 {
 	if (LOG_DCS_IO)
@@ -1573,10 +1437,6 @@ static READ16_HANDLER( input_latch_r )
 
 
 
-/***************************************************************************
-    OUTPUT LATCH (data from DCS to host)
-****************************************************************************/
-
 static void latch_delayed_w(int data)
 {
 	if (!dcs.last_output_full && dcs.output_full_cb)
@@ -1621,10 +1481,9 @@ int dcs_data_r(void)
 
 
 
-/***************************************************************************
-    OUTPUT CONTROL BITS (has 3 additional lines to the host)
-****************************************************************************/
-
+/**
+ * OUTPUT CONTROL BITS (has 3 additional lines to the host)
+ */
 static void output_control_delayed_w(int data)
 {
 	if (LOG_DCS_IO)
@@ -1655,12 +1514,6 @@ int dcs_data2_r(void)
 }
 
 
-
-/*************************************
- *
- *  Timer management
- *
- *************************************/
 
 static void update_timer_count(void)
 {
@@ -1773,29 +1626,24 @@ static void timer_enable_callback(int enable)
 
 
 
-/***************************************************************************
-    ADSP CONTROL & TRANSMIT CALLBACK
-****************************************************************************/
-
-/*
-    The ADSP2105 memory map when in boot rom mode is as follows:
-
-    Program Memory:
-    0x0000-0x03ff = Internal Program Ram (contents of boot rom gets copied here)
-    0x0400-0x07ff = Reserved
-    0x0800-0x3fff = External Program Ram
-
-    Data Memory:
-    0x0000-0x03ff = External Data - 0 Waitstates
-    0x0400-0x07ff = External Data - 1 Waitstates
-    0x0800-0x2fff = External Data - 2 Waitstates
-    0x3000-0x33ff = External Data - 3 Waitstates
-    0x3400-0x37ff = External Data - 4 Waitstates
-    0x3800-0x39ff = Internal Data Ram
-    0x3a00-0x3bff = Reserved (extra internal ram space on ADSP2101, etc)
-    0x3c00-0x3fff = Memory Mapped control registers & reserved.
-*/
-
+/**
+ * The ADSP2105 memory map when in boot rom mode is as follows:
+ *
+ * Program Memory:
+ * 0x0000-0x03ff = Internal Program Ram (contents of boot rom gets copied here)
+ * 0x0400-0x07ff = Reserved
+ * 0x0800-0x3fff = External Program Ram
+ *
+ * Data Memory:
+ * 0x0000-0x03ff = External Data - 0 Waitstates
+ * 0x0400-0x07ff = External Data - 1 Waitstates
+ * 0x0800-0x2fff = External Data - 2 Waitstates
+ * 0x3000-0x33ff = External Data - 3 Waitstates
+ * 0x3400-0x37ff = External Data - 4 Waitstates
+ * 0x3800-0x39ff = Internal Data Ram
+ * 0x3a00-0x3bff = Reserved (extra internal ram space on ADSP2101, etc)
+ * 0x3c00-0x3fff = Memory Mapped control registers & reserved.
+ */
 static READ16_HANDLER( adsp_control_r )
 {
 	static UINT16 progflags = 0;
@@ -1907,10 +1755,6 @@ static WRITE16_HANDLER( adsp_control_w )
 	}
 }
 
-
-/***************************************************************************
-    DCS IRQ GENERATION CALLBACKS
-****************************************************************************/
 
 static void dcs_irq(int state)
 {
@@ -2049,19 +1893,17 @@ static void sound_tx_callback(int port, INT32 data)
 
 
 
-/***************************************************************************
-    VERY BASIC & SAFE OPTIMIZATIONS
-****************************************************************************/
-
 static OPBASE_HANDLER( dsio_opbase )
 {
 	opcode_base = opcode_arg_base = (UINT8 *)dcs_internal_program_ram;
 	opcode_mask = 0xffff;
 	opcode_memory_min = 0;
 	opcode_memory_max = 0xffff;
-	/* The opcode window covers all program RAM even where data reads use
-	   a polling handler. Cache the same lookup tag change_pc() compares,
-	   so branches in that region do not reinstall this fixed mapping. */
+	/*
+	 * The opcode window covers all program RAM even where data reads use
+	 * a polling handler. Cache the same lookup tag change_pc() compares,
+	 * so branches in that region do not reinstall this fixed mapping.
+	 */
 	opcode_entry = active_address_space[ADDRESS_SPACE_PROGRAM].readlookup[
 		LEVEL1_INDEX(address & active_address_space[ADDRESS_SPACE_PROGRAM].addrmask)];
 	return ~0;
@@ -2088,10 +1930,6 @@ static READ32_HANDLER( dcs_polling32_2_r )
 }
 
 
-
-/***************************************************************************
-    DATA TRANSFER HLE MECHANISM
-****************************************************************************/
 
 void dcs_fifo_notify(int count, int max)
 {

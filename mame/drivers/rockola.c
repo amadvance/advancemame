@@ -1,126 +1,116 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Dan Boris
-/***************************************************************************
-
-    Sasuke vs. Commander
-    SNK/Rock-Ola
-
-    driver by ?
-
-    Games supported:
-        * Sasuke vs. Commander
-        * Satan of Saturn
-        * Zarzon
-        * Vanguard
-        * Fantasy                   G-202
-        * Pioneer Balloon               G-204
-        * Nibbler                   G-208
-
-****************************************************************************
-
-Vanguard memory map (preliminary)
-
-0000-03ff RAM
-0400-07ff Video RAM 1
-0800-0bff Video RAM 2
-0c00-0fff Color RAM (3 bits for video RAM 1 and 3 bits for video RAM 2)
-1000-1fff Character generator RAM
-4000-bfff ROM
-
-read:
-3104      IN0
-3105      IN1
-3106      DSW ??
-3107      IN2
-
-write
-3100      Sound Port 0
-3101      Sound Port 1
-3103      bit 7 = flip screen
-3200      y scroll register
-3300      x scroll register
-
-****************************************************************************
-
-Fantasy and Nibbler memory map (preliminary)
-
-0000-03ff RAM
-0400-07ff Video RAM 1
-0800-0bff Video RAM 2
-0c00-0fff Color RAM (3 bits for video RAM 1 and 3 bits for video RAM 2)
-1000-1fff Character generator RAM
-3000-bfff ROM
-
-read:
-2104      IN0
-2105      IN1
-2106      DSW
-2107      IN2
-
-write
-2000-2001 To the HD46505S video controller
-2100      Sound Port 0
-2101      Sound Port 1
-2103      bit 7 = flip screen
-          bit 4-6 = music 2
-          bit 3 = char bank selector
-          bit 0-2 = background color
-2200      y scroll register
-2300      x scroll register
-
-Interrupts: VBlank causes an IRQ. Coin insertion causes a NMI.
-
-****************************************************************************
-
-Pioneer Balloon memory map (preliminary)
-
-0000-03ff RAM          IC13 cpu
-0400-07ff Video RAM 1  IC67 video
-0800-0bff Video RAM 2  ???? video
-0c00-0fff Color RAM    IC68 (3 bits for VRAM 1 and 3 bits for VRAM 2)
-1000-1fff RAM          ???? Character generator
-3000-3fff ROM 4/5      IC12
-4000-4fff ROM 1        IC07
-5000-5fff ROM 2        IC08
-6000-6fff ROM 3        IC09
-7000-7fff ROM 4        IC10
-8000-8fff ROM 5        IC14
-9000-9fff ROM 6        IC15
-read:
-b104      IN0
-b105      IN1
-b106      DSW
-b107      IN2
-
-write
-b000      Sound Port 0
-b001      Sound Port 1
-b100      ????
-b103      bit 7 = flip screen
-          bit 4-6 = music 2
-          bit 3 = char bank selector
-          bit 0-2 = background color
-b106      ????
-b200      y scroll register
-b300      x scroll register
-
-Interrupts: VBlank causes an IRQ. Coin insertion causes a NMI.
-
-***************************************************************************/
+/*
+ *     Sasuke vs. Commander
+ *     SNK/Rock-Ola
+ *
+ *     driver by ?
+ *
+ *     Games supported:
+ *         * Sasuke vs. Commander
+ *         * Satan of Saturn
+ *         * Zarzon
+ *         * Vanguard
+ *         * Fantasy                   G-202
+ *         * Pioneer Balloon               G-204
+ *         * Nibbler                   G-208
+ *
+ * Vanguard memory map (preliminary)
+ *
+ * 0000-03ff RAM
+ * 0400-07ff Video RAM 1
+ * 0800-0bff Video RAM 2
+ * 0c00-0fff Color RAM (3 bits for video RAM 1 and 3 bits for video RAM 2)
+ * 1000-1fff Character generator RAM
+ * 4000-bfff ROM
+ *
+ * read:
+ * 3104      IN0
+ * 3105      IN1
+ * 3106      DSW ??
+ * 3107      IN2
+ *
+ * write
+ * 3100      Sound Port 0
+ * 3101      Sound Port 1
+ * 3103      bit 7 = flip screen
+ * 3200      y scroll register
+ * 3300      x scroll register
+ *
+ * Fantasy and Nibbler memory map (preliminary)
+ *
+ * 0000-03ff RAM
+ * 0400-07ff Video RAM 1
+ * 0800-0bff Video RAM 2
+ * 0c00-0fff Color RAM (3 bits for video RAM 1 and 3 bits for video RAM 2)
+ * 1000-1fff Character generator RAM
+ * 3000-bfff ROM
+ *
+ * read:
+ * 2104      IN0
+ * 2105      IN1
+ * 2106      DSW
+ * 2107      IN2
+ *
+ * write
+ * 2000-2001 To the HD46505S video controller
+ * 2100      Sound Port 0
+ * 2101      Sound Port 1
+ * 2103      bit 7 = flip screen
+ *           bit 4-6 = music 2
+ *           bit 3 = char bank selector
+ *           bit 0-2 = background color
+ * 2200      y scroll register
+ * 2300      x scroll register
+ *
+ * Interrupts: VBlank causes an IRQ. Coin insertion causes a NMI.
+ *
+ * Pioneer Balloon memory map (preliminary)
+ *
+ * 0000-03ff RAM          IC13 cpu
+ * 0400-07ff Video RAM 1  IC67 video
+ * 0800-0bff Video RAM 2  ???? video
+ * 0c00-0fff Color RAM    IC68 (3 bits for VRAM 1 and 3 bits for VRAM 2)
+ * 1000-1fff RAM          ???? Character generator
+ * 3000-3fff ROM 4/5      IC12
+ * 4000-4fff ROM 1        IC07
+ * 5000-5fff ROM 2        IC08
+ * 6000-6fff ROM 3        IC09
+ * 7000-7fff ROM 4        IC10
+ * 8000-8fff ROM 5        IC14
+ * 9000-9fff ROM 6        IC15
+ * read:
+ * b104      IN0
+ * b105      IN1
+ * b106      DSW
+ * b107      IN2
+ *
+ * write
+ * b000      Sound Port 0
+ * b001      Sound Port 1
+ * b100      ????
+ * b103      bit 7 = flip screen
+ *           bit 4-6 = music 2
+ *           bit 3 = char bank selector
+ *           bit 0-2 = background color
+ * b106      ????
+ * b200      y scroll register
+ * b300      x scroll register
+ *
+ * Interrupts: VBlank causes an IRQ. Coin insertion causes a NMI.
+ */
 
 /*
-
-    TODO:
-
-    - sasuke/satansat/vanguard discrete sound
-    - vanguard/fantasy speech (hd38880/hd38882 emulation)
-    - music freq (Satan of Saturn and clone)
-    - correct music waveform/volume control
-    - clean up dips/inputs for all games
-    - correct ROM names
-    - fantasy is German? (the continue text is in German)
-
-*/
+ * TODO:
+ *
+ * - sasuke/satansat/vanguard discrete sound
+ * - vanguard/fantasy speech (hd38880/hd38882 emulation)
+ * - music freq (Satan of Saturn and clone)
+ * - correct music waveform/volume control
+ * - clean up dips/inputs for all games
+ * - correct ROM names
+ * - fantasy is German? (the continue text is in German)
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -191,23 +181,29 @@ static void sasuke_start_counter(void)
 	sasuke_counter = 0;
 
 	sasuke_timer = timer_alloc(sasuke_update_counter);
-	timer_adjust(sasuke_timer, TIME_NOW, 0, TIME_IN_HZ(11289000/8));	// 1.4 MHz
+	timer_adjust(sasuke_timer, TIME_NOW, 0, TIME_IN_HZ(11289000/8));	/* 1.4 MHz */
 }
 
 
-/* IN1 + music0 playing */
+/**
+ * IN1 + music0 playing
+ */
 static READ8_HANDLER( sasuke_port_1_r )
 {
 	return readinputport(1) | (rockola_music0_playing() ? 0x80 : 0x00);
 }
 
-/* IN2 + binary counter */
+/**
+ * IN2 + binary counter
+ */
 static READ8_HANDLER( sasuke_port_3_r )
 {
 	return readinputport(3) | sasuke_counter;
 }
 
-/* IN2 + music0 playing */
+/**
+ * IN2 + music0 playing
+ */
 static READ8_HANDLER( vanguard_port_3_r )
 {
 	return readinputport(3) | (rockola_music0_playing() ? 0x10 : 0x00);
@@ -228,10 +224,10 @@ static ADDRESS_MAP_START( sasuke_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xb000, 0xb001) AM_WRITE(sasuke_sound_w)
 	AM_RANGE(0xb002, 0xb002) AM_WRITE(satansat_b002_w)	/* flip screen & irq enable */
 	AM_RANGE(0xb003, 0xb003) AM_WRITE(satansat_backcolor_w)
-	AM_RANGE(0xb004, 0xb004) AM_READ(input_port_0_r)	// IN0
-	AM_RANGE(0xb005, 0xb005) AM_READ(sasuke_port_1_r)	// IN1 + music0 playing
+	AM_RANGE(0xb004, 0xb004) AM_READ(input_port_0_r)	/* IN0 */
+	AM_RANGE(0xb005, 0xb005) AM_READ(sasuke_port_1_r)	/* IN1 + music0 playing */
 	AM_RANGE(0xb006, 0xb006) AM_READ(input_port_2_r)	/* DSW */
-	AM_RANGE(0xb007, 0xb007) AM_READ(sasuke_port_3_r)	// IN2 + binary counter
+	AM_RANGE(0xb007, 0xb007) AM_READ(sasuke_port_3_r)	/* IN2 + binary counter */
 	AM_RANGE(0xf800, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
@@ -247,10 +243,10 @@ static ADDRESS_MAP_START( satansat_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xb000, 0xb001) AM_WRITE(satansat_sound_w)
 	AM_RANGE(0xb002, 0xb002) AM_WRITE(satansat_b002_w)	/* flip screen & irq enable */
 	AM_RANGE(0xb003, 0xb003) AM_WRITE(satansat_backcolor_w)
-	AM_RANGE(0xb004, 0xb004) AM_READ(input_port_0_r)	// IN0
-	AM_RANGE(0xb005, 0xb005) AM_READ(sasuke_port_1_r)	// IN1 + music0 playing
+	AM_RANGE(0xb004, 0xb004) AM_READ(input_port_0_r)	/* IN0 */
+	AM_RANGE(0xb005, 0xb005) AM_READ(sasuke_port_1_r)	/* IN1 + music0 playing */
 	AM_RANGE(0xb006, 0xb006) AM_READ(input_port_2_r)	/* DSW */
-	AM_RANGE(0xb007, 0xb007) AM_READ(sasuke_port_3_r)	// IN2 + binary counter
+	AM_RANGE(0xb007, 0xb007) AM_READ(sasuke_port_3_r)	/* IN2 + binary counter */
 	AM_RANGE(0xf800, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
@@ -264,13 +260,13 @@ static ADDRESS_MAP_START( vanguard_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x3001, 0x3001) AM_WRITE(crtc6845_register_w)
 	AM_RANGE(0x3100, 0x3102) AM_WRITE(vanguard_sound_w)
 	AM_RANGE(0x3103, 0x3103) AM_WRITE(rockola_flipscreen_w)
-	AM_RANGE(0x3104, 0x3104) AM_READ(input_port_0_r)	// IN0
-	AM_RANGE(0x3105, 0x3105) AM_READ(input_port_1_r)	// IN1
+	AM_RANGE(0x3104, 0x3104) AM_READ(input_port_0_r)	/* IN0 */
+	AM_RANGE(0x3105, 0x3105) AM_READ(input_port_1_r)	/* IN1 */
 	AM_RANGE(0x3106, 0x3106) AM_READ(input_port_2_r)	/* DSW */
-	AM_RANGE(0x3107, 0x3107) AM_READ(vanguard_port_3_r)	// IN2 + music0 playing
+	AM_RANGE(0x3107, 0x3107) AM_READ(vanguard_port_3_r)	/* IN2 + music0 playing */
 	AM_RANGE(0x3200, 0x3200) AM_WRITE(rockola_scrollx_w)
 	AM_RANGE(0x3300, 0x3300) AM_WRITE(rockola_scrolly_w)
-	AM_RANGE(0x3400, 0x3400) AM_WRITE(vanguard_speech_w)	// speech
+	AM_RANGE(0x3400, 0x3400) AM_WRITE(vanguard_speech_w)	/* speech */
 	AM_RANGE(0x4000, 0xbfff) AM_ROM
 	AM_RANGE(0xf000, 0xffff) AM_ROM	/* for the reset / interrupt vectors */
 ADDRESS_MAP_END
@@ -284,13 +280,13 @@ static ADDRESS_MAP_START( fantasy_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x2000, 0x2000) AM_WRITE(crtc6845_address_w)
 	AM_RANGE(0x2001, 0x2001) AM_WRITE(crtc6845_register_w)
 	AM_RANGE(0x2100, 0x2103) AM_WRITE(fantasy_sound_w)
-	AM_RANGE(0x2104, 0x2104) AM_READ(input_port_0_r)	// IN0
-	AM_RANGE(0x2105, 0x2105) AM_READ(input_port_1_r)	// IN1
+	AM_RANGE(0x2104, 0x2104) AM_READ(input_port_0_r)	/* IN0 */
+	AM_RANGE(0x2105, 0x2105) AM_READ(input_port_1_r)	/* IN1 */
 	AM_RANGE(0x2106, 0x2106) AM_READ(input_port_2_r)	/* DSW */
-	AM_RANGE(0x2107, 0x2107) AM_READ(input_port_3_r)	// IN2
+	AM_RANGE(0x2107, 0x2107) AM_READ(input_port_3_r)	/* IN2 */
 	AM_RANGE(0x2200, 0x2200) AM_WRITE(rockola_scrollx_w)
 	AM_RANGE(0x2300, 0x2300) AM_WRITE(rockola_scrolly_w)
-	AM_RANGE(0x2400, 0x2400) AM_WRITE(fantasy_speech_w)	// speech
+	AM_RANGE(0x2400, 0x2400) AM_WRITE(fantasy_speech_w)	/* speech */
 	AM_RANGE(0x3000, 0xbfff) AM_ROM
 	AM_RANGE(0xf000, 0xffff) AM_ROM
 ADDRESS_MAP_END
@@ -305,10 +301,10 @@ static ADDRESS_MAP_START( pballoon_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xb000, 0xb000) AM_WRITE(crtc6845_address_w)
 	AM_RANGE(0xb001, 0xb001) AM_WRITE(crtc6845_register_w)
 	AM_RANGE(0xb100, 0xb103) AM_WRITE(fantasy_sound_w)
-	AM_RANGE(0xb104, 0xb104) AM_READ(input_port_0_r)	// IN0
-	AM_RANGE(0xb105, 0xb105) AM_READ(input_port_1_r)	// IN1
+	AM_RANGE(0xb104, 0xb104) AM_READ(input_port_0_r)	/* IN0 */
+	AM_RANGE(0xb105, 0xb105) AM_READ(input_port_1_r)	/* IN1 */
 	AM_RANGE(0xb106, 0xb106) AM_READ(input_port_2_r)	/* DSW */
-	AM_RANGE(0xb107, 0xb107) AM_READ(input_port_3_r)	// IN2
+	AM_RANGE(0xb107, 0xb107) AM_READ(input_port_3_r)	/* IN2 */
 	AM_RANGE(0xb200, 0xb200) AM_WRITE(rockola_scrollx_w)
 	AM_RANGE(0xb300, 0xb300) AM_WRITE(rockola_scrolly_w)
 	AM_RANGE(0xf000, 0xffff) AM_ROM
@@ -318,7 +314,7 @@ ADDRESS_MAP_END
 
 /* Derived from Zarzon. Might not reflect the actual hardware. */
 INPUT_PORTS_START( sasuke )
-	PORT_START  // IN0
+	PORT_START  /* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_2WAY
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_2WAY
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON1 )
@@ -328,7 +324,7 @@ INPUT_PORTS_START( sasuke )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_START1 )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_START2 )
 
-	PORT_START	// IN1
+	PORT_START	/* IN1 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT( 0x7C, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -359,14 +355,14 @@ INPUT_PORTS_START( sasuke )
 	PORT_DIPSETTING (   0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING (   0x80, DEF_STR( On ) )
 
-	PORT_START  // IN2
+	PORT_START  /* IN2 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(1)
 	PORT_BIT( 0x0e, IP_ACTIVE_HIGH, IPT_UNKNOWN )	/* NC */
 	PORT_BIT( 0xf0, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* connected to a binary counter */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( satansat )
-	PORT_START  // IN0
+	PORT_START  /* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_2WAY
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_2WAY
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON1 )
@@ -376,7 +372,7 @@ INPUT_PORTS_START( satansat )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON2 )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_COCKTAIL
 
-	PORT_START	// IN1
+	PORT_START	/* IN1 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_START1 )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_START2 )
 	PORT_BIT( 0x7C, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -406,14 +402,14 @@ INPUT_PORTS_START( satansat )
 	PORT_DIPSETTING (   0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING (   0x80, DEF_STR( On ) )
 
-	PORT_START  // IN2
+	PORT_START  /* IN2 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(1)
 	PORT_BIT( 0x0e, IP_ACTIVE_HIGH, IPT_UNKNOWN )	/* NC */
 	PORT_BIT( 0xf0, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* connected to a binary counter */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( vanguard )
-	PORT_START	// IN0
+	PORT_START	/* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON3 )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON4 )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON2 )
@@ -423,7 +419,7 @@ INPUT_PORTS_START( vanguard )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY
 
-	PORT_START	// IN1
+	PORT_START	/* IN1 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_COCKTAIL
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON4 ) PORT_COCKTAIL
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_COCKTAIL
@@ -433,7 +429,7 @@ INPUT_PORTS_START( vanguard )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_COCKTAIL
 
-	PORT_START	// DSW0
+	PORT_START	/* DSW0 */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
@@ -448,22 +444,22 @@ INPUT_PORTS_START( vanguard )
 	PORT_DIPSETTING(    0x4c, "1 Coin/6 Credits 2/13" )
 	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_7C ) )
 /*
-    PORT_DIPSETTING(    0x06, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(    0x0a, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(    0x0e, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(    0x40, "1 Coin/1 Credit + Bonus" )
-    PORT_DIPSETTING(    0x46, "1 Coin/1 Credit + Bonus" )
-    PORT_DIPSETTING(    0x4a, "1 Coin/1 Credit + Bonus" )
-    PORT_DIPSETTING(    0x4e, "1 Coin/1 Credit + Bonus" )
-*/
+ * PORT_DIPSETTING(    0x06, DEF_STR( 1C_2C ) )
+ * PORT_DIPSETTING(    0x0a, DEF_STR( 1C_2C ) )
+ * PORT_DIPSETTING(    0x0e, DEF_STR( 1C_2C ) )
+ * PORT_DIPSETTING(    0x40, "1 Coin/1 Credit + Bonus" )
+ * PORT_DIPSETTING(    0x46, "1 Coin/1 Credit + Bonus" )
+ * PORT_DIPSETTING(    0x4a, "1 Coin/1 Credit + Bonus" )
+ * PORT_DIPSETTING(    0x4e, "1 Coin/1 Credit + Bonus" )
+ */
 	PORT_DIPNAME( 0x30, 0x00, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x00, "3" )
 	PORT_DIPSETTING(    0x10, "4" )
 	PORT_DIPSETTING(    0x20, "5" )
-/*  PORT_DIPSETTING(    0x30, "3" ) */
+/* PORT_DIPSETTING(    0x30, "3" ) */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNUSED )
 
-	PORT_START	// IN2
+	PORT_START	/* IN2 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN2 ) PORT_IMPULSE(1)
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(1)
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -475,7 +471,7 @@ INPUT_PORTS_START( vanguard )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( fantasy )
-	PORT_START	// IN0
+	PORT_START	/* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -485,7 +481,7 @@ INPUT_PORTS_START( fantasy )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY
 
-	PORT_START	// IN1
+	PORT_START	/* IN1 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -495,7 +491,7 @@ INPUT_PORTS_START( fantasy )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_COCKTAIL
 
-	PORT_START	// DSW0
+	PORT_START	/* DSW0 */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
@@ -510,24 +506,24 @@ INPUT_PORTS_START( fantasy )
 	PORT_DIPSETTING(    0x4c, "1 Coin/6 Credits 2/13" )
 	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_7C ) )
 /*
-    PORT_DIPSETTING(    0x06, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(    0x0a, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(    0x0e, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(    0x40, "1 Coin/1 Credit + Bonus" )
-    PORT_DIPSETTING(    0x46, "1 Coin/1 Credit + Bonus" )
-    PORT_DIPSETTING(    0x4a, "1 Coin/1 Credit + Bonus" )
-    PORT_DIPSETTING(    0x4e, "1 Coin/1 Credit + Bonus" )
-*/
+ * PORT_DIPSETTING(    0x06, DEF_STR( 1C_2C ) )
+ * PORT_DIPSETTING(    0x0a, DEF_STR( 1C_2C ) )
+ * PORT_DIPSETTING(    0x0e, DEF_STR( 1C_2C ) )
+ * PORT_DIPSETTING(    0x40, "1 Coin/1 Credit + Bonus" )
+ * PORT_DIPSETTING(    0x46, "1 Coin/1 Credit + Bonus" )
+ * PORT_DIPSETTING(    0x4a, "1 Coin/1 Credit + Bonus" )
+ * PORT_DIPSETTING(    0x4e, "1 Coin/1 Credit + Bonus" )
+ */
 	PORT_DIPNAME( 0x30, 0x00, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x00, "3" )
 	PORT_DIPSETTING(    0x10, "4" )
 	PORT_DIPSETTING(    0x20, "5" )
-/*  PORT_DIPSETTING(    0x30, "3" ) */
+/* PORT_DIPSETTING(    0x30, "3" ) */
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Allow_Continue ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
 
-	PORT_START	// IN2
+	PORT_START	/* IN2 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN2 ) PORT_IMPULSE(1)
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(1)
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -539,8 +535,8 @@ INPUT_PORTS_START( fantasy )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( nibbler )
-	PORT_START	// IN0
-	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Debug 0") PORT_CODE(KEYCODE_Z) // slow down
+	PORT_START	/* IN0 */
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Debug 0") PORT_CODE(KEYCODE_Z) /* slow down */
 	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Debug 1") PORT_CODE(KEYCODE_X)
 	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Debug 2") PORT_CODE(KEYCODE_C)
 	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Debug 3") PORT_CODE(KEYCODE_V)
@@ -549,17 +545,17 @@ INPUT_PORTS_START( nibbler )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY
 
-	PORT_START	// IN1
-	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Debug 4") PORT_CODE(KEYCODE_B) // pause
-	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Debug 5") PORT_CODE(KEYCODE_N) // unpause
-	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Debug 6") PORT_CODE(KEYCODE_M) // end game
+	PORT_START	/* IN1 */
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Debug 4") PORT_CODE(KEYCODE_B) /* pause */
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Debug 5") PORT_CODE(KEYCODE_N) /* unpause */
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Debug 6") PORT_CODE(KEYCODE_M) /* end game */
 	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_NAME("Debug 7") PORT_CODE(KEYCODE_K)
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_COCKTAIL
 
-	PORT_START	// DSW0
+	PORT_START	/* DSW0 */
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x00, "3" )
 	PORT_DIPSETTING(    0x01, "4" )
@@ -581,7 +577,7 @@ INPUT_PORTS_START( nibbler )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( 2C_3C ) )
 
-	PORT_START	// IN2
+	PORT_START	/* IN2 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN2 ) PORT_IMPULSE(1)
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(1)
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -593,7 +589,7 @@ INPUT_PORTS_START( nibbler )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( pballoon )
-	PORT_START	// IN0
+	PORT_START	/* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -603,7 +599,7 @@ INPUT_PORTS_START( pballoon )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY
 
-	PORT_START	// IN1
+	PORT_START	/* IN1 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -613,7 +609,7 @@ INPUT_PORTS_START( pballoon )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_COCKTAIL
 
-	PORT_START	// DSW0
+	PORT_START	/* DSW0 */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
@@ -628,24 +624,24 @@ INPUT_PORTS_START( pballoon )
 	PORT_DIPSETTING(    0x4c, "1 Coin/6 Credits 2/11" )
 	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_7C ) )
 /*
-    PORT_DIPSETTING(    0x06, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(    0x0a, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(    0x0e, DEF_STR( 1C_2C ) )
-    PORT_DIPSETTING(    0x40, "1 Coin/1 Credit + Bonus" )
-    PORT_DIPSETTING(    0x46, "1 Coin/1 Credit + Bonus" )
-    PORT_DIPSETTING(    0x4a, "1 Coin/1 Credit + Bonus" )
-    PORT_DIPSETTING(    0x4e, "1 Coin/1 Credit + Bonus" )
-*/
+ * PORT_DIPSETTING(    0x06, DEF_STR( 1C_2C ) )
+ * PORT_DIPSETTING(    0x0a, DEF_STR( 1C_2C ) )
+ * PORT_DIPSETTING(    0x0e, DEF_STR( 1C_2C ) )
+ * PORT_DIPSETTING(    0x40, "1 Coin/1 Credit + Bonus" )
+ * PORT_DIPSETTING(    0x46, "1 Coin/1 Credit + Bonus" )
+ * PORT_DIPSETTING(    0x4a, "1 Coin/1 Credit + Bonus" )
+ * PORT_DIPSETTING(    0x4e, "1 Coin/1 Credit + Bonus" )
+ */
 	PORT_DIPNAME( 0x30, 0x00, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x00, "3" )
 	PORT_DIPSETTING(    0x10, "4" )
 	PORT_DIPSETTING(    0x20, "5" )
-/*  PORT_DIPSETTING(    0x30, "3" ) */
+/* PORT_DIPSETTING(    0x30, "3" ) */
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START	// IN2
+	PORT_START	/* IN2 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN2 ) PORT_IMPULSE(1)
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(1)
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNKNOWN )
@@ -759,7 +755,7 @@ static struct SN76477interface sasuke_sn76477_intf_1 =
 	CAP_U(2.2),		/* 23  oneshot_cap   */
 	RES_K(100)		/* 24  oneshot_res   */
 
-	// ic48     GND: 2,22,26,27,28  +5V: 1,15,25
+	/* ic48     GND: 2,22,26,27,28  +5V: 1,15,25 */
 };
 
 static struct SN76477interface sasuke_sn76477_intf_2 =
@@ -781,7 +777,7 @@ static struct SN76477interface sasuke_sn76477_intf_2 =
 	CAP_U(22),		/* 23  oneshot_cap   */
 	RES_K(47)		/* 24  oneshot_res   */
 
-	// ic51     GND: 2,26,27        +5V: 1,15,22,25,28
+	/* ic51     GND: 2,26,27        +5V: 1,15,22,25,28 */
 };
 
 static struct SN76477interface sasuke_sn76477_intf_3 =
@@ -803,7 +799,7 @@ static struct SN76477interface sasuke_sn76477_intf_3 =
 	CAP_U(2.2),		/* 23  oneshot_cap   */
 	RES_K(150)		/* 24  oneshot_res   */
 
-	// ic52     GND: 2,22,27,28     +5V: 1,15,25,26
+	/* ic52     GND: 2,22,27,28     +5V: 1,15,25,26 */
 };
 
 static struct SN76477interface satansat_sn76477_intf =
@@ -825,7 +821,7 @@ static struct SN76477interface satansat_sn76477_intf =
 	0,				/* 23  oneshot_cap   */
 	0				/* 24  oneshot_res   */
 
-	// ???      GND: 2,26,27        +5V: 15,25
+	/* ???      GND: 2,26,27        +5V: 15,25 */
 };
 
 static struct SN76477interface vanguard_sn76477_intf_1 =
@@ -847,7 +843,7 @@ static struct SN76477interface vanguard_sn76477_intf_1 =
 	0,				/* 23  oneshot_cap   */
 	0				/* 24  oneshot_res   */
 
-	// SHOT A   GND: 2,9,26,27  +5V: 15,25
+	/* SHOT A   GND: 2,9,26,27  +5V: 15,25 */
 };
 
 static struct SN76477interface vanguard_sn76477_intf_2 =
@@ -869,7 +865,7 @@ static struct SN76477interface vanguard_sn76477_intf_2 =
 	0,				/* 23  oneshot_cap   */
 	0				/* 24  oneshot_res   */
 
-	// SHOT B   GND: 1,2,26,27  +5V: 15,25,28
+	/* SHOT B   GND: 1,2,26,27  +5V: 15,25,28 */
 };
 
 static struct SN76477interface fantasy_sn76477_intf =
@@ -891,11 +887,12 @@ static struct SN76477interface fantasy_sn76477_intf =
 	0,				/* 23  oneshot_cap   */
 	0				/* 24  oneshot_res   */
 
-	// BOMB     GND:    2,9,26,27       +5V: 15,25
+	/* BOMB     GND:    2,9,26,27       +5V: 15,25 */
 };
 
-/* Interrupt Generators */
-
+/**
+ * Interrupt Generators
+ */
 static INTERRUPT_GEN( satansat_interrupt )
 {
 	if (cpu_getiloops() != 0)
@@ -929,50 +926,53 @@ static INTERRUPT_GEN( rockola_interrupt )
 		cpunum_set_input_line(0, M6502_IRQ_LINE, HOLD_LINE);	/* one IRQ per frame */
 }
 
-/* Machine Initialization */
-
+/**
+ * Machine Initialization
+ */
 static MACHINE_RESET( sasuke )
 {
-	//rockola_set_music_clock(M_LN2 * (RES_K(1) + RES_K(10) * 2) * CAP_U(1));
-	// adjusted
+	/*
+	 * rockola_set_music_clock(M_LN2 * (RES_K(1) + RES_K(10) * 2) * CAP_U(1));
+	 *  adjusted
+	 */
 	rockola_set_music_clock(1 / 72.1);
 
-	// adjusted
+	/* adjusted */
 	rockola_set_music_freq(38000);
 
-	// ic48
-	SN76477_envelope_1_w(0, 1);	// pin 1
-	SN76477_envelope_2_w(0, 0);	// pin 28
-	SN76477_vco_w(0, 0);		// pin 22
-	SN76477_mixer_a_w(0, 0);	// pin 26
-	SN76477_mixer_b_w(0, 1);	// pin 25
-	SN76477_mixer_c_w(0, 0);	// pin 27
+	/* ic48 */
+	SN76477_envelope_1_w(0, 1);	/* pin 1 */
+	SN76477_envelope_2_w(0, 0);	/* pin 28 */
+	SN76477_vco_w(0, 0);		/* pin 22 */
+	SN76477_mixer_a_w(0, 0);	/* pin 26 */
+	SN76477_mixer_b_w(0, 1);	/* pin 25 */
+	SN76477_mixer_c_w(0, 0);	/* pin 27 */
 
-	// ic51
-	SN76477_envelope_1_w(1, 1);	// pin 1
-	SN76477_envelope_2_w(1, 1);	// pin 28
-	SN76477_vco_w(1, 1);		// pin 22
-	SN76477_mixer_a_w(1, 0);	// pin 26
-	SN76477_mixer_b_w(1, 1);	// pin 25
-	SN76477_mixer_c_w(1, 0);	// pin 27
+	/* ic51 */
+	SN76477_envelope_1_w(1, 1);	/* pin 1 */
+	SN76477_envelope_2_w(1, 1);	/* pin 28 */
+	SN76477_vco_w(1, 1);		/* pin 22 */
+	SN76477_mixer_a_w(1, 0);	/* pin 26 */
+	SN76477_mixer_b_w(1, 1);	/* pin 25 */
+	SN76477_mixer_c_w(1, 0);	/* pin 27 */
 
-	// ic52
-	SN76477_envelope_1_w(2, 1);	// pin 1
-	SN76477_envelope_2_w(2, 0);	// pin 28
-	SN76477_vco_w(2, 0);		// pin 22
-	SN76477_mixer_a_w(2, 1);	// pin 26
-	SN76477_mixer_b_w(2, 1);	// pin 25
-	SN76477_mixer_c_w(2, 0);	// pin 27
+	/* ic52 */
+	SN76477_envelope_1_w(2, 1);	/* pin 1 */
+	SN76477_envelope_2_w(2, 0);	/* pin 28 */
+	SN76477_vco_w(2, 0);		/* pin 22 */
+	SN76477_mixer_a_w(2, 1);	/* pin 26 */
+	SN76477_mixer_b_w(2, 1);	/* pin 25 */
+	SN76477_mixer_c_w(2, 0);	/* pin 27 */
 
 	sasuke_start_counter();
 }
 
 static MACHINE_RESET( satansat )
 {
-	// same as sasuke
+	/* same as sasuke */
 	rockola_set_music_freq(38000);
 
-	// ???
+	/* ??? */
 	SN76477_mixer_a_w(0, 0);
 	SN76477_mixer_b_w(0, 1);
 	SN76477_mixer_c_w(0, 0);
@@ -982,15 +982,15 @@ static MACHINE_RESET( satansat )
 
 static MACHINE_RESET( vanguard )
 {
-	// 41.6 Hz update (measured)
+	/* 41.6 Hz update (measured) */
 	rockola_set_music_clock(1 / 41.6);
 
-	// SHOT A
+	/* SHOT A */
 	SN76477_mixer_a_w(0, 0);
 	SN76477_mixer_b_w(0, 1);
 	SN76477_mixer_c_w(0, 0);
 
-	// SHOT B
+	/* SHOT B */
 	SN76477_envelope_1_w(1, 0);
 	SN76477_envelope_2_w(1, 1);
 	SN76477_mixer_a_w(1, 0);
@@ -1000,7 +1000,7 @@ static MACHINE_RESET( vanguard )
 
 static MACHINE_RESET( fantasy )
 {
-	// BOMB
+	/* BOMB */
 	SN76477_mixer_a_w(0, 0);
 	SN76477_mixer_b_w(0, 1);
 	SN76477_mixer_c_w(0, 0);
@@ -1008,7 +1008,7 @@ static MACHINE_RESET( fantasy )
 
 static MACHINE_RESET( pballoon )
 {
-	// 40.3 Hz update (measured)
+	/* 40.3 Hz update (measured) */
 	rockola_set_music_clock(1 / 40.3);
 
 	machine_reset_fantasy();
@@ -1017,8 +1017,8 @@ static MACHINE_RESET( pballoon )
 /* Machine Drivers */
 
 static MACHINE_DRIVER_START( sasuke )
-	// basic machine hardware
-	MDRV_CPU_ADD_TAG("main", M6502, 11289000/16) // 700 kHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG("main", M6502, 11289000/16) /* 700 kHz */
 	MDRV_CPU_PROGRAM_MAP(sasuke_map, 0)
 	MDRV_CPU_VBLANK_INT(satansat_interrupt, 2)
 
@@ -1027,7 +1027,7 @@ static MACHINE_DRIVER_START( sasuke )
 
 	MDRV_MACHINE_RESET(sasuke)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 0*8, 28*8-1)
@@ -1039,7 +1039,7 @@ static MACHINE_DRIVER_START( sasuke )
 	MDRV_VIDEO_START(satansat)
 	MDRV_VIDEO_UPDATE(rockola)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(CUSTOM, 0)
@@ -1064,17 +1064,17 @@ static MACHINE_DRIVER_START( sasuke )
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( satansat )
-	// basic machine hardware
+	/* basic machine hardware */
 	MDRV_IMPORT_FROM(sasuke)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(satansat_map, 0)
 
 	MDRV_MACHINE_RESET(satansat)
 
-	// video hardware
+	/* video hardware */
 	MDRV_GFXDECODE(satansat_gfxdecodeinfo)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SOUND_REPLACE("samples", SAMPLES, 0)
 	MDRV_SOUND_CONFIG(vanguard_samples_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
@@ -1088,9 +1088,11 @@ static MACHINE_DRIVER_START( satansat )
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( vanguard )
-	// basic machine hardware
-	//MDRV_CPU_ADD_TAG("main", M6502, 11289000/8)   // 1.4 MHz
-	MDRV_CPU_ADD_TAG("main", M6502, 930000)		// adjusted
+	/*
+	 *  basic machine hardware
+	 * MDRV_CPU_ADD_TAG("main", M6502, 11289000/8)   // 1.4 MHz
+	 */
+	MDRV_CPU_ADD_TAG("main", M6502, 930000)		/* adjusted */
 	MDRV_CPU_PROGRAM_MAP(vanguard_map, 0)
 	MDRV_CPU_VBLANK_INT(rockola_interrupt, 2)
 
@@ -1099,7 +1101,7 @@ static MACHINE_DRIVER_START( vanguard )
 
 	MDRV_MACHINE_RESET(vanguard)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 0*8, 28*8-1)
@@ -1111,7 +1113,7 @@ static MACHINE_DRIVER_START( vanguard )
 	MDRV_VIDEO_START(rockola)
 	MDRV_VIDEO_UPDATE(rockola)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(CUSTOM, 0)
@@ -1132,14 +1134,14 @@ static MACHINE_DRIVER_START( vanguard )
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( fantasy )
-	// basic machine hardware
+	/* basic machine hardware */
 	MDRV_IMPORT_FROM(vanguard)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(fantasy_map, 0)
 
 	MDRV_MACHINE_RESET(fantasy)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SOUND_REPLACE("samples", SAMPLES, 0)
 	MDRV_SOUND_CONFIG(fantasy_samples_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
@@ -1152,22 +1154,22 @@ static MACHINE_DRIVER_START( fantasy )
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( nibbler )
-	// basic machine hardware
+	/* basic machine hardware */
 	MDRV_IMPORT_FROM(fantasy)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SOUND_REMOVE("samples")
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( pballoon )
-	// basic machine hardware
+	/* basic machine hardware */
 	MDRV_IMPORT_FROM(nibbler)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(pballoon_map, 0)
 
 	MDRV_MACHINE_RESET(pballoon)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
 MACHINE_DRIVER_END
 
@@ -1277,7 +1279,6 @@ ROM_START( vanguard )
 	ROM_LOAD( "sk4_ic52.bin", 0x0800, 0x0800, CRC(cc4a0b6f) SHA1(251b24d60083d516c4ba686d75b41e04d10f7198) )  /* sound ROM 2 */
 
 	ROM_REGION( 0x5800, REGION_SOUND2, 0 )	/* space for the speech ROMs (not supported) */
-	//ROM_LOAD( "hd38882.bin",  0x0000, 0x4000, NO_DUMP )   /* HD38882 internal ROM */
 	ROM_LOAD( "sk6_ic07.bin", 0x4000, 0x0800, CRC(2b7cbae9) SHA1(3d44a0232d7c94d8170cc06e90cc30bd57c99202) )
 	ROM_LOAD( "sk6_ic08.bin", 0x4800, 0x0800, CRC(3b7e9d7c) SHA1(d9033188068b2aaa1502c89cf09f955eded8fa7a) )
 	ROM_LOAD( "sk6_ic11.bin", 0x5000, 0x0800, CRC(c36df041) SHA1(8b51934229b961180d1edb99be3a4d337d37f66f) )
@@ -1308,7 +1309,6 @@ ROM_START( vangrdce )
 	ROM_LOAD( "sk4_ic52.bin", 0x0800, 0x0800, CRC(cc4a0b6f) SHA1(251b24d60083d516c4ba686d75b41e04d10f7198) )  /* confirmed, 6/21/05 */
 
 	ROM_REGION( 0x5800, REGION_SOUND2, 0 )	/* space for the speech ROMs (not supported) */
-	//ROM_LOAD( "hd38882.bin",  0x0000, 0x4000, NO_DUMP )   /* HD38882 internal ROM */
 	ROM_LOAD( "sk6_ic07.bin", 0x4000, 0x0800, CRC(2b7cbae9) SHA1(3d44a0232d7c94d8170cc06e90cc30bd57c99202) )
 	ROM_LOAD( "sk6_ic08.bin", 0x4800, 0x0800, CRC(3b7e9d7c) SHA1(d9033188068b2aaa1502c89cf09f955eded8fa7a) )
 	ROM_LOAD( "sk6_ic11.bin", 0x5000, 0x0800, CRC(c36df041) SHA1(8b51934229b961180d1edb99be3a4d337d37f66f) )
@@ -1339,7 +1339,6 @@ ROM_START( vanguarj )
 	ROM_LOAD( "sk4_ic52.bin", 0x0800, 0x0800, CRC(cc4a0b6f) SHA1(251b24d60083d516c4ba686d75b41e04d10f7198) )  /* sound ROM 2 */
 
 	ROM_REGION( 0x5800, REGION_SOUND2, 0 )	/* space for the speech ROMs (not supported) */
-	//ROM_LOAD( "hd38882.bin",  0x0000, 0x4000, NO_DUMP )   /* HD38882 internal ROM */
 	ROM_LOAD( "sk6_ic07.bin", 0x4000, 0x0800, CRC(2b7cbae9) SHA1(3d44a0232d7c94d8170cc06e90cc30bd57c99202) )
 	ROM_LOAD( "sk6_ic08.bin", 0x4800, 0x0800, CRC(3b7e9d7c) SHA1(d9033188068b2aaa1502c89cf09f955eded8fa7a) )
 	ROM_LOAD( "sk6_ic11.bin", 0x5000, 0x0800, CRC(c36df041) SHA1(8b51934229b961180d1edb99be3a4d337d37f66f) )
@@ -1372,7 +1371,6 @@ ROM_START( fantasyu )
 	ROM_LOAD( "fs_c_53.bin",  0x1000, 0x0800, CRC(49fd4ae8) SHA1(96ff1267c0ffab1e8a0769fa869516e2546ab640) )
 
 	ROM_REGION( 0x5800, REGION_SOUND2, 0 )	/* space for the speech ROMs (not supported) */
-	//ROM_LOAD( "hd38882.bin",  0x0000, 0x4000, NO_DUMP )   /* HD38882 internal ROM */
 	ROM_LOAD( "fs_d_7.bin",   0x4000, 0x0800, CRC(a7ef4cc6) SHA1(8df71cb18fcfe9a2f592f83bc01cf2314ae30e32) )
 	ROM_LOAD( "fs_e_8.bin",   0x4800, 0x0800, CRC(19b8fb3e) SHA1(271c76f68866c28bc6755238a71970d5f7c81ecb) )
 	ROM_LOAD( "fs_f_11.bin",  0x5000, 0x0800, CRC(3a352e1f) SHA1(af880ce3daed0877d454421bd08c86ff71f6bf72) )
@@ -1405,7 +1403,6 @@ ROM_START( fantasy )
 	ROM_LOAD( "fs_c_53.bin",  0x1000, 0x0800, CRC(49fd4ae8) SHA1(96ff1267c0ffab1e8a0769fa869516e2546ab640) )
 
 	ROM_REGION( 0x5800, REGION_SOUND2, 0 )	/* space for the speech ROMs (not supported) */
-	//ROM_LOAD( "hd38882.bin",  0x0000, 0x4000, NO_DUMP )   /* HD38882 internal ROM */
 	ROM_LOAD( "fs_d_7.bin",   0x4000, 0x0800, CRC(a7ef4cc6) SHA1(8df71cb18fcfe9a2f592f83bc01cf2314ae30e32) )
 	ROM_LOAD( "fs_e_8.bin",   0x4800, 0x0800, CRC(19b8fb3e) SHA1(271c76f68866c28bc6755238a71970d5f7c81ecb) )
 	ROM_LOAD( "fs_f_11.bin",  0x5000, 0x0800, CRC(3a352e1f) SHA1(af880ce3daed0877d454421bd08c86ff71f6bf72) )
@@ -1438,7 +1435,6 @@ ROM_START( fantasyj )
 	ROM_LOAD( "fs_c_53.bin",  0x1000, 0x0800, CRC(49fd4ae8) SHA1(96ff1267c0ffab1e8a0769fa869516e2546ab640) )
 
 	ROM_REGION( 0x5800, REGION_SOUND2, 0 )	/* space for the speech ROMs (not supported) */
-	//ROM_LOAD( "hd38882.bin",  0x0000, 0x4000, NO_DUMP )   /* HD38882 internal ROM */
 	ROM_LOAD( "fs_d_7.bin",   0x4000, 0x0800, CRC(a7ef4cc6) SHA1(8df71cb18fcfe9a2f592f83bc01cf2314ae30e32) )
 	ROM_LOAD( "fs_e_8.bin",   0x4800, 0x0800, CRC(19b8fb3e) SHA1(271c76f68866c28bc6755238a71970d5f7c81ecb) )
 	ROM_LOAD( "fs_f_11.bin",  0x5000, 0x0800, CRC(3a352e1f) SHA1(af880ce3daed0877d454421bd08c86ff71f6bf72) )
@@ -1528,26 +1524,26 @@ ROM_START( nibblerb )
 	ROM_LOAD( "50-144.012",     0x3000, 0x1000, CRC(68af8f4b) SHA1(be6ddd3a9abb05563c927b1ec54dbaab44b65492) )
 	ROM_LOAD( "50-140.007",     0x4000, 0x1000, CRC(c18b3009) SHA1(c3703d0300f5f1546417ecdc27ab747d9c7eb267) )
 	ROM_LOAD( "50-141.008",     0x5000, 0x1000, CRC(b50fd79c) SHA1(cd9847bf8d570ca9411d1bbcbccb3c94220349f9) )
-	ROM_LOAD( "ic9",            0x6000, 0x1000, CRC(a599df10) SHA1(68ee8b5199ec24409fcbb40c887a1eec44c68dcf) ) // 50-142.009
-	ROM_LOAD( "ic10",           0x7000, 0x1000, CRC(a6b5abe5) SHA1(a0f228dac801a54dfa1947d6b2f6b4e3d005e0b2) ) // 50-143.010
+	ROM_LOAD( "ic9",            0x6000, 0x1000, CRC(a599df10) SHA1(68ee8b5199ec24409fcbb40c887a1eec44c68dcf) ) /* 50-142.009 */
+	ROM_LOAD( "ic10",           0x7000, 0x1000, CRC(a6b5abe5) SHA1(a0f228dac801a54dfa1947d6b2f6b4e3d005e0b2) ) /* 50-143.010 */
 	ROM_LOAD( "50-145.014",     0x8000, 0x1000, CRC(29ea246a) SHA1(bf1afbddbea5ab7e93e5ac69c6445749dd65ed3b) )
 	ROM_RELOAD(                 0xf000, 0x1000 )	/* for the reset and interrupt vectors */
-	ROM_LOAD( "g-0960-54.ic15", 0x9000, 0x1000, CRC(7205fb8d) SHA1(bc341bc11a383aa8b8dd7b2be851907a3ec56f8b) ) // 50-146.015
-	ROM_LOAD( "g-0960-55.ic16", 0xa000, 0x1000, CRC(4bb39815) SHA1(1755c28d7d300524ab839aedcc744254544e9c19) ) // 50-147.016
-	ROM_LOAD( "g-0960-56.ic17", 0xb000, 0x1000, CRC(ed680f19) SHA1(b44203585f32ebe2a3bf0597eac7c0faa7e81a92) ) // 50-148.017
+	ROM_LOAD( "g-0960-54.ic15", 0x9000, 0x1000, CRC(7205fb8d) SHA1(bc341bc11a383aa8b8dd7b2be851907a3ec56f8b) ) /* 50-146.015 */
+	ROM_LOAD( "g-0960-55.ic16", 0xa000, 0x1000, CRC(4bb39815) SHA1(1755c28d7d300524ab839aedcc744254544e9c19) ) /* 50-147.016 */
+	ROM_LOAD( "g-0960-56.ic17", 0xb000, 0x1000, CRC(ed680f19) SHA1(b44203585f32ebe2a3bf0597eac7c0faa7e81a92) ) /* 50-148.017 */
 
 	ROM_REGION( 0x2000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "g-0960-57.ic50", 0x0000, 0x1000, CRC(01d4d0c2) SHA1(5a8026210a872351ce4e39e27f6479d3ca0689e2) ) // 50-150.051
-	ROM_LOAD( "g-0960-58.ic51", 0x1000, 0x1000, CRC(feff7faf) SHA1(50005502578a4ea9b9c8f36998670b787d2d0b20) ) // 50-149.050
+	ROM_LOAD( "g-0960-57.ic50", 0x0000, 0x1000, CRC(01d4d0c2) SHA1(5a8026210a872351ce4e39e27f6479d3ca0689e2) ) /* 50-150.051 */
+	ROM_LOAD( "g-0960-58.ic51", 0x1000, 0x1000, CRC(feff7faf) SHA1(50005502578a4ea9b9c8f36998670b787d2d0b20) ) /* 50-149.050 */
 
 	ROM_REGION( 0x0040, REGION_PROMS, 0 )
 	ROM_LOAD( "g-0708-05.ic7",  0x0000, 0x0020, CRC(a5709ff3) SHA1(fbd07b756235f2d03aea3d777ca741ade54be200) ) /* foreground colors */
 	ROM_LOAD( "g-0708-04.ic6",  0x0020, 0x0020, CRC(dacd592d) SHA1(c7709c680e2764885a40bc256d07dffc9e827cd6) ) /* background colors */
 
 	ROM_REGION( 0x1800, REGION_SOUND1, 0 )	/* sound ROMs */
-	ROM_LOAD( "g-0959-43.ic51", 0x0000, 0x0800, CRC(0345f8b7) SHA1(c00992dc7222cc53d9fdff4ab47a7abdf90c5116) ) // not in this set / board according to readme but it seems to be needed?!
-	ROM_LOAD( "g-0959-44.ic52", 0x0800, 0x0800, CRC(87d67dee) SHA1(bd292eab3671cb953279f3136a450deac3818367) ) // 50-152.052
-	ROM_LOAD( "g-0959-45.ic53", 0x1000, 0x0800, CRC(33189917) SHA1(01a1b1693db0172609780daeb60430fa0c8bcec2) ) // 50-151.053
+	ROM_LOAD( "g-0959-43.ic51", 0x0000, 0x0800, CRC(0345f8b7) SHA1(c00992dc7222cc53d9fdff4ab47a7abdf90c5116) ) /* not in this set / board according to readme but it seems to be needed?! */
+	ROM_LOAD( "g-0959-44.ic52", 0x0800, 0x0800, CRC(87d67dee) SHA1(bd292eab3671cb953279f3136a450deac3818367) ) /* 50-152.052 */
+	ROM_LOAD( "g-0959-45.ic53", 0x1000, 0x0800, CRC(33189917) SHA1(01a1b1693db0172609780daeb60430fa0c8bcec2) ) /* 50-151.053 */
 ROM_END
 
 ROM_START( nibblero )

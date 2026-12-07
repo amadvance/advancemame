@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	hashfile.h
-
-	Code for parsing hash info (*.hsi) files
-
-*********************************************************************/
+/*
+ * Code for parsing hash info (*.hsi) files
+ */
 
 #ifndef HASHFILE_H
 #define HASHFILE_H

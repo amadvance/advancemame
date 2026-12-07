@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega System 16B hardware
-
-***************************************************************************/
+/*
+ * Sega System 16B hardware
+ */
 
 #include "driver.h"
 #include "segaic16.h"
 #include "includes/segas16b.h"
 
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 static int video_start_common(int type)
 {
@@ -47,12 +39,6 @@ VIDEO_START( timscanr )
 }
 
 
-
-/*************************************
- *
- *  Video update
- *
- *************************************/
 
 VIDEO_UPDATE( system16b )
 {

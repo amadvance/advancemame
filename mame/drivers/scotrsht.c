@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, ???
-/***************************************************************************
-
- GX545 Scooter Shooter - (c) 1985 Konami
-
- It uses a mixed hardware based on Jailbreak and Iron Horse
-
-***************************************************************************/
+/*
+ * GX545 Scooter Shooter - (c) 1985 Konami
+ *
+ * It uses a mixed hardware based on Jailbreak and Iron Horse
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -258,12 +256,6 @@ static MACHINE_DRIVER_START( scotrsht )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.40)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( scotrsht )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */

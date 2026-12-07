@@ -1,54 +1,45 @@
 // license:GPL-2.0+
 // copyright-holders:David Graves, Jarek Burczynski,Stephane Humbert
-/****************************************************************************
-
-Operation Wolf  (c) Taito 1987
-==============
-
-David Graves, Jarek Burczynski
-C-Chip emulation by Bryan McPhail
-
-Sources:        MAME Rastan driver
-            MAME Taito F2 driver
-            Raine source - many thanks to Richard Bush
-              and the Raine Team.
-
-Main CPU: MC68000 uses irq 5.
-Sound   : Z80 & YM2151 & MSM5205
-
-
-Operation Wolf uses similar hardware to Rainbow Islands and Rastan.
-The screen layout and registers and sprites appear to be identical.
-
-
-Gun Travel
-----------
-
-Horizontal gun travel maybe could be widened to include more
-of the status bar (you can shoot enemies underneath it).
-
-To keep the input span 0-255 a multiplier (300/256 ?)
-would be used.
-
-
-TODO
-====
-
-Need to verify Opwolf against original board: various reports
-claim there are discrepancies (perhaps limitations of the fake
-Z80 c-chip substitute to blame?).
-
-There are a few unmapped writes for the sound Z80 in the log.
-
-Unknown writes to the MSM5205 control addresses
-
-Raine source has standard Asuka/Mofflot sprite/tile priority:
-0x2000 in sprite_ctrl puts all sprites under top bg layer. But
-Raine simply kludges in this value, failing to read it from a
-register. So what is controlling priority.
-
-
-***************************************************************************/
+/*
+ * Operation Wolf  (c) Taito 1987
+ *
+ * David Graves, Jarek Burczynski
+ * C-Chip emulation by Bryan McPhail
+ *
+ * Sources:        MAME Rastan driver
+ *             MAME Taito F2 driver
+ *             Raine source - many thanks to Richard Bush
+ *               and the Raine Team.
+ *
+ * Main CPU: MC68000 uses irq 5.
+ * Sound   : Z80 & YM2151 & MSM5205
+ *
+ * Operation Wolf uses similar hardware to Rainbow Islands and Rastan.
+ * The screen layout and registers and sprites appear to be identical.
+ *
+ * Gun Travel
+ *
+ * Horizontal gun travel maybe could be widened to include more
+ * of the status bar (you can shoot enemies underneath it).
+ *
+ * To keep the input span 0-255 a multiplier (300/256 ?)
+ * would be used.
+ *
+ * TODO
+ *
+ * Need to verify Opwolf against original board: various reports
+ * claim there are discrepancies (perhaps limitations of the fake
+ * Z80 c-chip substitute to blame?).
+ *
+ * There are a few unmapped writes for the sound Z80 in the log.
+ *
+ * Unknown writes to the MSM5205 control addresses
+ *
+ * Raine source has standard Asuka/Mofflot sprite/tile priority:
+ * 0x2000 in sprite_ctrl puts all sprites under top bg layer. But
+ * Raine simply kludges in this value, failing to read it from a
+ * register. So what is controlling priority.
+ */
 
 #include "driver.h"
 #include "vidhrdw/taitoic.h"
@@ -83,10 +74,6 @@ static WRITE16_HANDLER( cchip_w )
 	cchip_ram[offset] = data &0xff;
 }
 
-/**********************************************************
-                GAME INPUTS
-**********************************************************/
-
 static READ16_HANDLER( opwolf_lightgun_r )
 {
 	int scaled;
@@ -114,18 +101,10 @@ static READ8_HANDLER( z80_input2_r )
 }
 
 
-/******************************************************
-                SOUND
-******************************************************/
-
 static WRITE8_HANDLER( sound_bankswitch_w )
 {
 	memory_set_bank(10, (data-1) & 0x03);
 }
-
-/***********************************************************
-             MEMORY STRUCTURES
-***********************************************************/
 
 
 static ADDRESS_MAP_START( opwolf_readmem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -150,7 +129,7 @@ static ADDRESS_MAP_START( opwolf_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0ffc00, 0x0ffc01) AM_WRITE(opwolf_cchip_bank_w)
 	AM_RANGE(0x100000, 0x107fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x200000, 0x200fff) AM_WRITE(paletteram16_xxxxRRRRGGGGBBBB_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x380000, 0x380003) AM_WRITE(rainbow_spritectrl_w)	// usually 0x4, changes when you fire
+	AM_RANGE(0x380000, 0x380003) AM_WRITE(rainbow_spritectrl_w)	/* usually 0x4, changes when you fire */
 	AM_RANGE(0x3c0000, 0x3c0001) AM_WRITE(MWA16_NOP)	/* watchdog ?? */
 	AM_RANGE(0x3e0000, 0x3e0001) AM_WRITE(taitosound_port16_msb_w)
 	AM_RANGE(0x3e0002, 0x3e0003) AM_WRITE(taitosound_comm16_msb_w)
@@ -184,7 +163,7 @@ static ADDRESS_MAP_START( opwolfb_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0ff000, 0x0fffff) AM_WRITE(cchip_w)
 	AM_RANGE(0x100000, 0x107fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x200000, 0x200fff) AM_WRITE(paletteram16_xxxxRRRRGGGGBBBB_word_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x380000, 0x380003) AM_WRITE(rainbow_spritectrl_w)	// usually 0x4, changes when you fire
+	AM_RANGE(0x380000, 0x380003) AM_WRITE(rainbow_spritectrl_w)	/* usually 0x4, changes when you fire */
 	AM_RANGE(0x3c0000, 0x3c0001) AM_WRITE(MWA16_NOP)	/* watchdog ?? */
 	AM_RANGE(0x3e0000, 0x3e0001) AM_WRITE(taitosound_port16_msb_w)
 	AM_RANGE(0x3e0002, 0x3e0003) AM_WRITE(taitosound_comm16_msb_w)
@@ -196,9 +175,7 @@ static ADDRESS_MAP_START( opwolfb_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xd00000, 0xd03fff) AM_WRITE(PC090OJ_word_0_w)	/* sprite ram */
 ADDRESS_MAP_END
 
-/***************************************************************************
-    This extra Z80 substitutes for the c-chip in the bootleg
- */
+/* This extra Z80 substitutes for the c-chip in the bootleg */
 
 static ADDRESS_MAP_START( sub_z80_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
@@ -214,8 +191,6 @@ static ADDRESS_MAP_START( sub_z80_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc000, 0xc7ff) AM_WRITE(MWA8_RAM) AM_BASE(&cchip_ram)
 ADDRESS_MAP_END
 
-/***************************************************************************/
-
 static ADDRESS_MAP_START( z80_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK10)
@@ -228,16 +203,17 @@ ADDRESS_MAP_END
 
 static UINT32 adpcm_pos[2],adpcm_end[2];
 
-//static unsigned char adpcm_d[0x08];
-//0 - start ROM offset LSB
-//1 - start ROM offset MSB
-//2 - end ROM offset LSB
-//3 - end ROM offset MSB
-//start & end need to be multiplied by 16 to get a proper _byte_ address in adpcm ROM
-//4 - always zero write (start trigger ?)
-//5 - different values
-//6 - different values
-
+/**
+ * Static unsigned char adpcm_d[0x08];
+ * 0 - start ROM offset LSB
+ * 1 - start ROM offset MSB
+ * 2 - end ROM offset LSB
+ * 3 - end ROM offset MSB
+ * start & end need to be multiplied by 16 to get a proper _byte_ address in adpcm ROM
+ * 4 - always zero write (start trigger ?)
+ * 5 - different values
+ * 6 - different values
+ */
 static MACHINE_START( opwolf )
 {
 	state_save_register_global_array(adpcm_b);
@@ -280,7 +256,7 @@ static WRITE8_HANDLER( opwolf_adpcm_b_w )
 
 	adpcm_b[offset] = data;
 
-	if (offset==0x04) //trigger ?
+	if (offset==0x04) /* trigger ? */
 	{
 		start = adpcm_b[0] + adpcm_b[1]*256;
 		end   = adpcm_b[2] + adpcm_b[3]*256;
@@ -301,7 +277,7 @@ static WRITE8_HANDLER( opwolf_adpcm_c_w )
 
 	adpcm_c[offset] = data;
 
-	if (offset==0x04) //trigger ?
+	if (offset==0x04) /* trigger ? */
 	{
 		start = adpcm_c[0] + adpcm_c[1]*256;
 		end   = adpcm_c[2] + adpcm_c[3]*256;
@@ -337,10 +313,6 @@ static ADDRESS_MAP_START( z80_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xe000) AM_WRITE(opwolf_adpcm_e_w)
 ADDRESS_MAP_END
 
-
-/***********************************************************
-             INPUT PORTS, DIPs
-***********************************************************/
 
 #define TAITO_COINAGE_WORLD_8 \
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) ) \
@@ -402,7 +374,7 @@ INPUT_PORTS_START( opwolf )
 	PORT_DIPSETTING(    0x04, "5" )
 	PORT_DIPSETTING(    0x0c, "6" )
 	PORT_DIPSETTING(    0x08, "7" )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )	// Manual says all 3 unused
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )	/* Manual says all 3 unused */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )
@@ -422,10 +394,6 @@ INPUT_PORTS_START( opwolf )
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0x00,0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(15) PORT_PLAYER(1)
 INPUT_PORTS_END
 
-
-/**************************************************************
-                GFX DECODING
-**************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -486,12 +454,9 @@ static const gfx_decode opwolfb_gfxdecodeinfo[] =
 };
 
 
-/**************************************************************
-                 YM2151 (SOUND)
-**************************************************************/
-
-/* handler called by the YM2151 emulator when the internal timers cause an IRQ */
-
+/**
+ * Handler called by the YM2151 emulator when the internal timers cause an IRQ
+ */
 static void irq_handler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -512,10 +477,6 @@ static struct MSM5205interface msm5205_interface =
 };
 
 
-
-/***********************************************************
-                 MACHINE DRIVERS
-***********************************************************/
 
 static MACHINE_DRIVER_START( opwolf )
 
@@ -614,10 +575,6 @@ static MACHINE_DRIVER_START( opwolfb )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                    DRIVERS
-***************************************************************************/
-
 ROM_START( opwolf )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )     /* 256k for 68000 code */
 	ROM_LOAD16_BYTE( "b20-05-02.40",  0x00000, 0x10000, CRC(3ffbfe3a) SHA1(e41257e6af18bab4e36267a0c25a6aaa742972d2) )
@@ -712,7 +669,7 @@ static DRIVER_INIT( opwolf )
 
 	opwolf_cchip_init();
 
-	// World & US version have different gun offsets, presumably slightly different gun hardware
+	/* World & US version have different gun offsets, presumably slightly different gun hardware */
 	opwolf_gun_xoffs = 0xec - (rom[0x1ffd8]&0xff);
 	opwolf_gun_yoffs = 0x1c - (rom[0x1ffd7]&0xff);
 
@@ -731,7 +688,7 @@ static DRIVER_INIT( opwolfb )
 
 
 
-/*    year  rom       parent    machine   inp       init */
+/* year  rom       parent    machine   inp       init */
 GAME( 1987, opwolf,   0,        opwolf,   opwolf,   opwolf,   ROT0, "Taito Corporation Japan", "Operation Wolf (World)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE )
 GAME( 1987, opwolfu,  opwolf,   opwolf,   opwolf,   opwolf,   ROT0, "Taito America Corporation", "Operation Wolf (US)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE )
 GAME( 1987, opwolfb,  opwolf,   opwolfb,  opwolf,   opwolfb,  ROT0, "bootleg", "Operation Bear", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE )

@@ -1,17 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Karl Stenerud
-/* ======================================================================== */
-/* =============================== COPYRIGHT ============================== */
-/* ======================================================================== */
 /*
-
-SPC700 CPU Emulator V0.90
-
-Copyright (c) 2000 Karl Stenerud
-All rights reserved.
-
-
-*/
+ * COPYRIGHT
+ */
+/*
+ * SPC700 CPU Emulator V0.90
+ *
+ * Copyright (c) 2000 Karl Stenerud
+ * All rights reserved.
+ */
 
 
 #include "spc700ds.h"

@@ -1,12 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, R. Belmont, hap
 /*
-    Yamaha YMF271-F "OPX" emulator v0.1
-    By R. Belmont.
-    Based in part on YMF278B emulator by R. Belmont and O. Galibert.
-    12June04 update by Toshiaki Nijiura
-    Copyright (c) 2003 R. Belmont.
-*/
+ * Yamaha YMF271-F "OPX" emulator v0.1
+ * By R. Belmont.
+ * Based in part on YMF278B emulator by R. Belmont and O. Galibert.
+ * 12June04 update by Toshiaki Nijiura
+ * Copyright (c) 2003 R. Belmont.
+ */
 
 #include <math.h>
 #include "sndintrf.h"
@@ -15,7 +15,7 @@
 
 #define VERBOSE		(1)
 
-#define CLOCK (44100 * 384)	// = 16.9344 MHz
+#define CLOCK (44100 * 384)	/* = 16.9344 MHz */
 
 #define MAXOUT		(+32767)
 #define MINOUT		(-32768)
@@ -67,10 +67,10 @@ typedef struct
 	INT8 active;
 	INT8 bits;
 
-	// envelope generator
+	/* envelope generator */
 	INT32 volume;
 	INT32 env_state;
-	INT32 env_attack_step;		// volume increase step in attack state
+	INT32 env_attack_step;		/* volume increase step in attack state */
 	INT32 env_decay1_step;
 	INT32 env_decay2_step;
 	INT32 env_release_step;
@@ -118,7 +118,7 @@ typedef struct
 	UINT32 clock;
 } YMF271Chip;
 
-// slot mapping assists
+/* slot mapping assists */
 static const int fm_tab[] = { 0, 1, 2, -1, 3, 4, 5, -1, 6, 7, 8, -1, 9, 10, 11, -1 };
 static const int pcm_tab[] = { 0, 4, 8, -1, 12, 16, 20, -1, 24, 28, 32, -1, 36, 40, 44, -1 };
 
@@ -238,7 +238,7 @@ static const double channel_attenuation_table[16] =
 
 static const int modulation_level[8] = { 16, 8, 4, 2, 1, 32, 64, 128 };
 
-// feedback_level * 16
+/* feedback_level * 16 */
 static const int feedback_level[8] = { 0, 1, 2, 4, 8, 16, 32, 64 };
 
 static int channel_attenuation[16];
@@ -315,27 +315,27 @@ INLINE void calculate_step(YMF271Slot *slot)
 {
 	double st;
 
-	if (slot->waveform == 7)	// external waveform (PCM)
+	if (slot->waveform == 7)	/* external waveform (PCM) */
 	{
 		st = (double)(2 * (slot->fns | 2048)) * pow_table[slot->block] * (double)(slot->chip_rate >> slot->fs);
 		st = st * multiple_table[slot->multiple];
 
-		// LFO phase modulation
+		/* LFO phase modulation */
 		st *= slot->lfo_phasemod;
 
-		st /= (double)(524288/65536);		// pre-multiply with 65536
+		st /= (double)(524288/65536);		/* pre-multiply with 65536 */
 
 		slot->step = (UINT64)st / (UINT64)Machine->sample_rate;
 	}
-	else						// internal waveform (FM)
+	else						/* internal waveform (FM) */
 	{
 		st = (double)(2 * slot->fns) * pow_table[slot->block] * (double)slot->chip_rate;
 		st = st * multiple_table[slot->multiple] * (double)(SIN_LEN);
 
-		// LFO phase modulation
+		/* LFO phase modulation */
 		st *= slot->lfo_phasemod;
 
-		st /= (double)(536870912/65536);	// pre-multiply with 65536
+		st /= (double)(536870912/65536);	/* pre-multiply with 65536 */
 
 		slot->step = (UINT64)st / (UINT64)Machine->sample_rate;
 	}
@@ -412,35 +412,35 @@ static void init_envelope(YMF271Slot *slot)
 		keycode = GET_EXTERNAL_KEYCODE(slot->block, slot->fns);
 	}
 
-	// init attack state
+	/* init attack state */
 	rate = GET_KEYSCALED_RATE(slot->ar * 2, keycode, slot->keyscale);
 	time = ARTime[rate];
 
-	attack_length = (UINT32)((time * 44100.0) / 1000.0);		// attack end time in samples
+	attack_length = (UINT32)((time * 44100.0) / 1000.0);		/* attack end time in samples */
 	slot->env_attack_step = (int)(((double)(160-0) / (double)(attack_length)) * 65536.0);
 
-	// init decay1 state
+	/* init decay1 state */
 	rate = GET_KEYSCALED_RATE(slot->decay1rate * 2, keycode, slot->keyscale);
 	time = DCTime[rate];
 
 	decay1_length = (UINT32)((time * 44100.0) / 1000.0);
 	slot->env_decay1_step = (int)(((double)(255-decay_level) / (double)(decay1_length)) * 65536.0);
 
-	// init decay2 state
+	/* init decay2 state */
 	rate = GET_KEYSCALED_RATE(slot->decay2rate * 2, keycode, slot->keyscale);
 	time = DCTime[rate];
 
 	decay2_length = (UINT32)((time * 44100.0) / 1000.0);
 	slot->env_decay2_step = (int)(((double)(255-0) / (double)(decay2_length)) * 65536.0);
 
-	// init release state
+	/* init release state */
 	rate = GET_KEYSCALED_RATE(slot->relrate * 4, keycode, slot->keyscale);
 	time = ARTime[rate];
 
 	release_length = (UINT32)((time * 44100.0) / 1000.0);
 	slot->env_release_step = (int)(((double)(255-0) / (double)(release_length)) * 65536.0);
 
-	slot->volume = (255-160) << ENV_VOLUME_SHIFT;		// -60db
+	slot->volume = (255-160) << ENV_VOLUME_SHIFT;		/* -60db */
 	slot->env_state = ENV_ATTACK;
 }
 
@@ -462,8 +462,10 @@ INLINE void update_lfo(YMF271Slot *slot)
 	slot->lfo_amplitude = alfo_table[slot->lfowave][(slot->lfo_phase >> LFO_SHIFT) & (LFO_LENGTH-1)];
 	slot->lfo_phasemod = plfo_table[slot->lfowave][slot->pms][(slot->lfo_phase >> LFO_SHIFT) & (LFO_LENGTH-1)];
 
-	/* The phase step changes only with the pitch registers or LFO value.
-	   Reusing it avoids floating-point arithmetic for every silent LFO tick. */
+	/*
+	 * The phase step changes only with the pitch registers or LFO value.
+	 * Reusing it avoids floating-point arithmetic for every silent LFO tick.
+	 */
 	if (slot->step_dirty || slot->lfo_phasemod != previous_modulation)
 		calculate_step(slot);
 }
@@ -476,10 +478,10 @@ INLINE int calculate_slot_volume(YMF271Slot *slot)
 
 	switch (slot->ams)
 	{
-		case 0: lfo_volume = 65536; break;	// 0dB
-		case 1: lfo_volume = 65536 - (((UINT64)slot->lfo_amplitude * 33124) >> 16); break;	// 5.90625dB
-		case 2: lfo_volume = 65536 - (((UINT64)slot->lfo_amplitude * 16742) >> 16); break;	// 11.8125dB
-		case 3: lfo_volume = 65536 - (((UINT64)slot->lfo_amplitude * 4277) >> 16); break;	// 23.625dB
+		case 0: lfo_volume = 65536; break;	/* 0dB */
+		case 1: lfo_volume = 65536 - (((UINT64)slot->lfo_amplitude * 33124) >> 16); break;	/* 5.90625dB */
+		case 2: lfo_volume = 65536 - (((UINT64)slot->lfo_amplitude * 16742) >> 16); break;	/* 11.8125dB */
+		case 3: lfo_volume = 65536 - (((UINT64)slot->lfo_amplitude * 4277) >> 16); break;	/* 23.625dB */
 	}
 
 	env_volume = ((UINT64)env_volume_table[255 - (slot->volume >> ENV_VOLUME_SHIFT)] * (UINT64)lfo_volume) >> 16;
@@ -543,16 +545,18 @@ static void update_pcm(YMF271Chip *chip, int slotnum, INT32 *mixp, int length)
 		slot->stepptr += slot->step;
 		if ((slot->stepptr>>16) > slot->endaddr)
 		{
-			// kill non-frac
+			/* kill non-frac */
 			slot->stepptr &= 0xffff;
 			slot->stepptr |= (slot->loopaddr<<16);
 		}
 	}
 }
 
-// calculates 2 operator FM using algorithm 0
-// <--------|
-// +--[S1]--+--[S3]-->
+/**
+ * Calculates 2 operator FM using algorithm 0
+ * <--------|
+ * +--[S1]--+--[S3]-->
+ */
 INLINE INT32 calculate_2op_fm_0(YMF271Chip *chip, int slotnum1, int slotnum2)
 {
 	YMF271Slot *slot1 = &chip->slots[slotnum1];
@@ -587,9 +591,11 @@ INLINE INT32 calculate_2op_fm_0(YMF271Chip *chip, int slotnum1, int slotnum2)
 	return slot2_output;
 }
 
-// calculates 2 operator FM using algorithm 1
-// <-----------------|
-// +--[S1]--+--[S3]--|-->
+/**
+ * Calculates 2 operator FM using algorithm 1
+ * <-----------------|
+ * +--[S1]--+--[S3]--|-->
+ */
 INLINE INT32 calculate_2op_fm_1(YMF271Chip *chip, int slotnum1, int slotnum2)
 {
 	YMF271Slot *slot1 = &chip->slots[slotnum1];
@@ -624,7 +630,9 @@ INLINE INT32 calculate_2op_fm_1(YMF271Chip *chip, int slotnum1, int slotnum2)
 	return slot2_output;
 }
 
-// calculates the output of one FM operator
+/**
+ * Calculates the output of one FM operator
+ */
 INLINE INT32 calculate_1op_fm_0(YMF271Chip *chip, int slotnum, int phase_modulation)
 {
 	YMF271Slot *slot = &chip->slots[slotnum];
@@ -646,9 +654,11 @@ INLINE INT32 calculate_1op_fm_0(YMF271Chip *chip, int slotnum, int phase_modulat
 	return slot_output;
 }
 
-// calculates the output of one FM operator with feedback modulation
-// <--------|
-// +--[S1]--|
+/**
+ * Calculates the output of one FM operator with feedback modulation
+ * <--------|
+ * +--[S1]--|
+ */
 INLINE INT32 calculate_1op_fm_1(YMF271Chip *chip, int slotnum)
 {
 	YMF271Slot *slot = &chip->slots[slotnum];
@@ -695,7 +705,7 @@ static void ymf271_update(void *param, stream_sample_t **inputs, stream_sample_t
 
 		switch (slot_group->sync)
 		{
-			case 0:		// 4 operator FM
+			case 0:		/* 4 operator FM */
 			{
 				int slot1 = j + (0*12);
 				int slot2 = j + (1*12);
@@ -710,79 +720,97 @@ static void ymf271_update(void *param, stream_sample_t **inputs, stream_sample_t
 						INT64 output1 = 0, output2 = 0, output3 = 0, output4 = 0, phase_mod1 = 0, phase_mod2 = 0;
 						switch (chip->slots[slot1].algorithm)
 						{
-							// <--------|
-							// +--[S1]--+--[S3]--+--[S2]--+--[S4]-->
+							/*
+							 * <--------|
+							 * +--[S1]--+--[S3]--+--[S2]--+--[S4]-->
+							 */
 							case 0:
 								phase_mod1 = calculate_2op_fm_0(chip, slot1, slot3);
 								phase_mod2 = calculate_1op_fm_0(chip, slot2, phase_mod1);
 								output4 = calculate_1op_fm_0(chip, slot4, phase_mod2);
 								break;
 
-							// <-----------------|
-							// +--[S1]--+--[S3]--+--[S2]--+--[S4]-->
+							/*
+							 * <-----------------|
+							 * +--[S1]--+--[S3]--+--[S2]--+--[S4]-->
+							 */
 							case 1:
 								phase_mod1 = calculate_2op_fm_1(chip, slot1, slot3);
 								phase_mod2 = calculate_1op_fm_0(chip, slot2, phase_mod1);
 								output4 = calculate_1op_fm_0(chip, slot4, phase_mod2);
 								break;
 
-							// <--------|
-							// +--[S1]--|
-							// ---[S3]--+--[S2]--+--[S4]-->
+							/*
+							 * <--------|
+							 * +--[S1]--|
+							 * ---[S3]--+--[S2]--+--[S4]-->
+							 */
 							case 2:
 								phase_mod1 = (calculate_1op_fm_1(chip, slot1) + calculate_1op_fm_0(chip, slot3, 0)) / 2;
 								phase_mod2 = calculate_1op_fm_0(chip, slot2, phase_mod1);
 								output4 = calculate_1op_fm_0(chip, slot4, phase_mod2);
 								break;
 
-							//          <--------|
-							//          +--[S1]--|
-							// ---[S3]--+--[S2]--+--[S4]-->
+							/*
+							 *          <--------|
+							 *          +--[S1]--|
+							 * ---[S3]--+--[S2]--+--[S4]-->
+							 */
 							case 3:
 								phase_mod1 = calculate_1op_fm_0(chip, slot3, 0);
 								phase_mod2 = (calculate_1op_fm_0(chip, slot2, phase_mod1) + calculate_1op_fm_1(chip, slot1)) / 2;
 								output4 = calculate_1op_fm_0(chip, slot4, phase_mod2);
 								break;
 
-							// <--------|  --[S2]--|
-							// ---[S1]--|-+--[S3]--+--[S4]-->
+							/*
+							 * <--------|  --[S2]--|
+							 * ---[S1]--|-+--[S3]--+--[S4]-->
+							 */
 							case 4:
 								phase_mod1 = (calculate_2op_fm_0(chip, slot1, slot3) + calculate_1op_fm_0(chip, slot2, 0)) / 2;
 								output4 = calculate_1op_fm_0(chip, slot4, phase_mod1);
 								break;
 
-							//           --[S2]-----|
-							// <-----------------|  |
-							// ---[S1]--+--[S3]--|--+--[S4]-->
+							/*
+							 *           --[S2]-----|
+							 * <-----------------|  |
+							 * ---[S1]--+--[S3]--|--+--[S4]-->
+							 */
 							case 5:
 								phase_mod1 = (calculate_2op_fm_1(chip, slot1, slot3) + calculate_1op_fm_0(chip, slot2, 0)) / 2;
 								output4 = calculate_1op_fm_0(chip, slot4, phase_mod1);
 								break;
 
-							// ---[S2]-----+--[S4]--|
-							//                      |
-							// <--------|           |
-							// +--[S1]--|--+--[S3]--+-->
+							/*
+							 * ---[S2]-----+--[S4]--|
+							 *                      |
+							 * <--------|           |
+							 * +--[S1]--|--+--[S3]--+-->
+							 */
 							case 6:
 								output3 = calculate_2op_fm_0(chip, slot1, slot3);
 								phase_mod1 = calculate_1op_fm_0(chip, slot2, 0);
 								output4 = calculate_1op_fm_0(chip, slot4, phase_mod1);
 								break;
 
-							// ---[S2]--+--[S4]-----|
-							//                      |
-							// <-----------------|  |
-							// +--[S1]--+--[S3]--|--+-->
+							/*
+							 * ---[S2]--+--[S4]-----|
+							 *                      |
+							 * <-----------------|  |
+							 * +--[S1]--+--[S3]--|--+-->
+							 */
 							case 7:
 								output3 = calculate_2op_fm_1(chip, slot1, slot3);
 								phase_mod1 = calculate_1op_fm_0(chip, slot2, 0);
 								output4 = calculate_1op_fm_0(chip, slot4, phase_mod1);
 								break;
 
-							// ---[S3]--+--[S2]--+--[S4]--|
-							//                            |
-							// <--------|                 |
-							// +--[S1]--|-----------------+-->
+							/*
+							 * ---[S3]--+--[S2]--+--[S4]--|
+							 *                            |
+							 * <--------|                 |
+							 * +--[S1]--|-----------------+-->
+							 */
 							case 8:
 								output1 = calculate_1op_fm_1(chip, slot1);
 								phase_mod1 = calculate_1op_fm_0(chip, slot3, 0);
@@ -790,40 +818,48 @@ static void ymf271_update(void *param, stream_sample_t **inputs, stream_sample_t
 								output4 = calculate_1op_fm_0(chip, slot4, phase_mod2);
 								break;
 
-							//         <--------|
-							// -----------[S1]--|
-							//                  |
-							// --[S3]--|        |
-							// --[S2]--+--[S4]--+-->
+							/*
+							 *         <--------|
+							 * -----------[S1]--|
+							 *                  |
+							 * --[S3]--|        |
+							 * --[S2]--+--[S4]--+-->
+							 */
 							case 9:
 								phase_mod1 = (calculate_1op_fm_0(chip, slot2, 0) + calculate_1op_fm_0(chip, slot3, 0)) / 2;
 								output4 = calculate_1op_fm_0(chip, slot4, phase_mod1);
 								output1 = calculate_1op_fm_1(chip, slot1);
 								break;
 
-							//           --[S4]--|
-							//           --[S2]--+
-							// <--------|        |
-							// +--[S1]--+--[S3]--+-->
+							/*
+							 *           --[S4]--|
+							 *           --[S2]--+
+							 * <--------|        |
+							 * +--[S1]--+--[S3]--+-->
+							 */
 							case 10:
 								output3 = calculate_2op_fm_0(chip, slot1, slot3);
 								output2 = calculate_1op_fm_0(chip, slot2, 0);
 								output4 = calculate_1op_fm_0(chip, slot4, 0);
 								break;
 
-							//           --[S4]-----|
-							//           --[S2]-----+
-							// <-----------------|  |
-							// +--[S1]--+--[S3]--|--+-->
+							/*
+							 *           --[S4]-----|
+							 *           --[S2]-----+
+							 * <-----------------|  |
+							 * +--[S1]--+--[S3]--|--+-->
+							 */
 							case 11:
 								output3 = calculate_2op_fm_1(chip, slot1, slot3);
 								output2 = calculate_1op_fm_0(chip, slot2, 0);
 								output4 = calculate_1op_fm_0(chip, slot4, 0);
 								break;
 
-							//            |--+--[S4]--+
-							// <--------| |--+--[S3]--+
-							// +--[S1]--+-|--+--[S2]--+-->
+							/*
+							 *            |--+--[S4]--+
+							 * <--------| |--+--[S3]--+
+							 * +--[S1]--+-|--+--[S2]--+-->
+							 */
 							case 12:
 								phase_mod1 = calculate_1op_fm_1(chip, slot1);
 								output2 = calculate_1op_fm_0(chip, slot2, phase_mod1);
@@ -831,11 +867,13 @@ static void ymf271_update(void *param, stream_sample_t **inputs, stream_sample_t
 								output4 = calculate_1op_fm_0(chip, slot4, phase_mod1);
 								break;
 
-							// ---[S3]--+--[S2]--+
-							//                   |
-							// ---[S4]-----------+
-							// <--------|        |
-							// +--[S1]--|--------+-->
+							/*
+							 * ---[S3]--+--[S2]--+
+							 *                   |
+							 * ---[S4]-----------+
+							 * <--------|        |
+							 * +--[S1]--|--------+-->
+							 */
 							case 13:
 								output1 = calculate_1op_fm_1(chip, slot1);
 								phase_mod1 = calculate_1op_fm_0(chip, slot3, 0);
@@ -843,10 +881,12 @@ static void ymf271_update(void *param, stream_sample_t **inputs, stream_sample_t
 								output4 = calculate_1op_fm_0(chip, slot4, 0);
 								break;
 
-							// ---[S2]----+--[S4]--+
-							//                     |
-							// <--------| +--[S3]--|
-							// +--[S1]--+-|--------+-->
+							/*
+							 * ---[S2]----+--[S4]--+
+							 *                     |
+							 * <--------| +--[S3]--|
+							 * +--[S1]--+-|--------+-->
+							 */
 							case 14:
 								output1 = calculate_1op_fm_1(chip, slot1);
 								phase_mod1 = output1;
@@ -855,11 +895,13 @@ static void ymf271_update(void *param, stream_sample_t **inputs, stream_sample_t
 								output4 = calculate_1op_fm_0(chip, slot4, phase_mod2);
 								break;
 
-							//  --[S4]-----+
-							//  --[S2]-----+
-							//  --[S3]-----+
-							// <--------|  |
-							// +--[S1]--|--+-->
+							/*
+							 *  --[S4]-----+
+							 *  --[S2]-----+
+							 *  --[S3]-----+
+							 * <--------|  |
+							 * +--[S1]--|--+-->
+							 */
 							case 15:
 								output1 = calculate_1op_fm_1(chip, slot1);
 								output2 = calculate_1op_fm_0(chip, slot2, 0);
@@ -881,7 +923,7 @@ static void ymf271_update(void *param, stream_sample_t **inputs, stream_sample_t
 				break;
 			}
 
-			case 1:		// 2x 2 operator FM
+			case 1:		/* 2x 2 operator FM */
 			{
 				for (op = 0; op < 2; op++)
 				{
@@ -896,28 +938,35 @@ static void ymf271_update(void *param, stream_sample_t **inputs, stream_sample_t
 							INT64 output1 = 0, output2 = 0, phase_mod = 0;
 							switch (chip->slots[slot1].algorithm & 3)
 							{
-								// <--------|
-								// +--[S1]--+--[S3]-->
+								/*
+								 * <--------|
+								 * +--[S1]--+--[S3]-->
+								 */
 								case 0:
 									output2 = calculate_2op_fm_0(chip, slot1, slot2);
 									break;
 
-								// <-----------------|
-								// +--[S1]--+--[S3]--|-->
+								/*
+								 * <-----------------|
+								 * +--[S1]--+--[S3]--|-->
+								 */
 								case 1:
 									output2 = calculate_2op_fm_1(chip, slot1, slot2);
 									break;
 
-								// ---[S3]-----|
-								// <--------|  |
-								// +--[S1]--|--+-->
+								/*
+								 * ---[S3]-----|
+								 * <--------|  |
+								 * +--[S1]--|--+-->
+								 */
 								case 2:
 									output1 = calculate_1op_fm_1(chip, slot1);
 									output2 = calculate_1op_fm_0(chip, slot2, 0);
 									break;
-								//
-								// <--------| +--[S3]--|
-								// +--[S1]--|-|--------+-->
+								/*
+								 * <--------| +--[S3]--|
+								 * +--[S1]--|-|--------+-->
+								 */
 								case 3:
 									output1 = calculate_1op_fm_1(chip, slot1);
 									phase_mod = output1;
@@ -935,7 +984,7 @@ static void ymf271_update(void *param, stream_sample_t **inputs, stream_sample_t
 				break;
 			}
 
-			case 2:		// 3 operator FM + PCM
+			case 2:		/* 3 operator FM + PCM */
 			{
 				int slot1 = j + (0*12);
 				int slot2 = j + (1*12);
@@ -949,66 +998,82 @@ static void ymf271_update(void *param, stream_sample_t **inputs, stream_sample_t
 						INT64 output1 = 0, output2 = 0, output3 = 0, phase_mod = 0;
 						switch (chip->slots[slot1].algorithm & 7)
 						{
-							// <--------|
-							// +--[S1]--+--[S3]--+--[S2]-->
+							/*
+							 * <--------|
+							 * +--[S1]--+--[S3]--+--[S2]-->
+							 */
 							case 0:
 								phase_mod = calculate_2op_fm_0(chip, slot1, slot3);
 								output2 = calculate_1op_fm_0(chip, slot2, phase_mod);
 								break;
 
-							// <-----------------|
-							// +--[S1]--+--[S3]--+--[S2]-->
+							/*
+							 * <-----------------|
+							 * +--[S1]--+--[S3]--+--[S2]-->
+							 */
 							case 1:
 								phase_mod = calculate_2op_fm_1(chip, slot1, slot3);
 								output2 = calculate_1op_fm_0(chip, slot2, phase_mod);
 								break;
 
-							// ---[S3]-----|
-							// <--------|  |
-							// +--[S1]--+--+--[S2]-->
+							/*
+							 * ---[S3]-----|
+							 * <--------|  |
+							 * +--[S1]--+--+--[S2]-->
+							 */
 							case 2:
 								phase_mod = (calculate_1op_fm_1(chip, slot1) + calculate_1op_fm_0(chip, slot3, 0)) / 2;
 								output2 = calculate_1op_fm_0(chip, slot2, phase_mod);
 								break;
 
-							// ---[S3]--+--[S2]--|
-							// <--------|        |
-							// +--[S1]--|--------+-->
+							/*
+							 * ---[S3]--+--[S2]--|
+							 * <--------|        |
+							 * +--[S1]--|--------+-->
+							 */
 							case 3:
 								phase_mod = calculate_1op_fm_0(chip, slot3, 0);
 								output2 = calculate_1op_fm_0(chip, slot2, phase_mod);
 								output1 = calculate_1op_fm_1(chip, slot1);
 								break;
 
-							// ------------[S2]--|
-							// <--------|        |
-							// +--[S1]--+--[S3]--+-->
+							/*
+							 * ------------[S2]--|
+							 * <--------|        |
+							 * +--[S1]--+--[S3]--+-->
+							 */
 							case 4:
 								output3 = calculate_2op_fm_0(chip, slot1, slot3);
 								output2 = calculate_1op_fm_0(chip, slot2, 0);
 								break;
 
-							// ------------[S2]--|
-							// <-----------------|
-							// +--[S1]--+--[S3]--+-->
+							/*
+							 * ------------[S2]--|
+							 * <-----------------|
+							 * +--[S1]--+--[S3]--+-->
+							 */
 							case 5:
 								output3 = calculate_2op_fm_1(chip, slot1, slot3);
 								output2 = calculate_1op_fm_0(chip, slot2, 0);
 								break;
 
-							// ---[S2]-----|
-							// ---[S3]-----+
-							// <--------|  |
-							// +--[S1]--+--+-->
+							/*
+							 * ---[S2]-----|
+							 * ---[S3]-----+
+							 * <--------|  |
+							 * +--[S1]--+--+-->
+							 */
 							case 6:
 								output1 = calculate_1op_fm_1(chip, slot1);
 								output3 = calculate_1op_fm_0(chip, slot3, 0);
 								output2 = calculate_1op_fm_0(chip, slot2, 0);
 								break;
 
-							// --------------[S2]--+
-							// <--------| +--[S3]--|
-							// +--[S1]--+-|--------+-->
+							/*
+							 * --------------[S2]--+
+							 * <--------| +--[S3]--|
+							 * +--[S1]--+-|--------+-->
+							 */
 							case 7:
 								output1 = calculate_1op_fm_1(chip, slot1);
 								phase_mod = output1;
@@ -1030,7 +1095,7 @@ static void ymf271_update(void *param, stream_sample_t **inputs, stream_sample_t
 				break;
 			}
 
-			case 3:		// PCM
+			case 3:		/* PCM */
 			{
 				update_pcm(chip, j + (0*12), mixp, length);
 				update_pcm(chip, j + (1*12), mixp, length);
@@ -1064,7 +1129,7 @@ static void write_register(YMF271Chip *chip, int slotnum, int reg, int data)
 
 			if (data & 1)
 			{
-				// key on
+				/* key on */
 				slot->step = 0;
 				slot->stepptr = 0;
 
@@ -1201,7 +1266,7 @@ static void ymf271_write_fm(YMF271Chip *chip, int grp, int adr, int data)
 
 	reg = (adr >> 4) & 0xf;
 
-	// check if the register is a synchronized register
+	/* check if the register is a synchronized register */
 	sync_reg = 0;
 	switch (reg)
 	{
@@ -1218,23 +1283,23 @@ static void ymf271_write_fm(YMF271Chip *chip, int grp, int adr, int data)
 			break;
 	}
 
-	// check if the slot is key on slot for synchronizing
+	/* check if the slot is key on slot for synchronizing */
 	sync_mode = 0;
 	switch (chip->groups[slot_group].sync)
 	{
-		case 0:		// 4 slot mode
+		case 0:		/* 4 slot mode */
 		{
 			if (grp == 0)
 				sync_mode = 1;
 			break;
 		}
-		case 1:		// 2x 2 slot mode
+		case 1:		/* 2x 2 slot mode */
 		{
 			if (grp == 0 || grp == 1)
 				sync_mode = 1;
 			break;
 		}
-		case 2:		// 3 slot + 1 slot mode
+		case 2:		/* 3 slot + 1 slot mode */
 		{
 			if (grp == 0)
 				sync_mode = 1;
@@ -1245,11 +1310,11 @@ static void ymf271_write_fm(YMF271Chip *chip, int grp, int adr, int data)
 			break;
 	}
 
-	if (sync_mode && sync_reg)		// key-on slot & synced register
+	if (sync_mode && sync_reg)		/* key-on slot & synced register */
 	{
 		switch (chip->groups[slot_group].sync)
 		{
-			case 0:		// 4 slot mode
+			case 0:		/* 4 slot mode */
 			{
 				write_register(chip, (12 * 0) + slot_group, reg, data);
 				write_register(chip, (12 * 1) + slot_group, reg, data);
@@ -1257,23 +1322,23 @@ static void ymf271_write_fm(YMF271Chip *chip, int grp, int adr, int data)
 				write_register(chip, (12 * 3) + slot_group, reg, data);
 				break;
 			}
-			case 1:		// 2x 2 slot mode
+			case 1:		/* 2x 2 slot mode */
 			{
-				if (grp == 0)		// Slot 1 - Slot 3
+				if (grp == 0)		/* Slot 1 - Slot 3 */
 				{
 					write_register(chip, (12 * 0) + slot_group, reg, data);
 					write_register(chip, (12 * 2) + slot_group, reg, data);
 				}
-				else				// Slot 2 - Slot 4
+				else				/* Slot 2 - Slot 4 */
 				{
 					write_register(chip, (12 * 1) + slot_group, reg, data);
 					write_register(chip, (12 * 3) + slot_group, reg, data);
 				}
 				break;
 			}
-			case 2:		// 3 slot + 1 slot mode
+			case 2:		/* 3 slot + 1 slot mode */
 			{
-				// 1 slot is handled normally
+				/* 1 slot is handled normally */
 				write_register(chip, (12 * 0) + slot_group, reg, data);
 				write_register(chip, (12 * 1) + slot_group, reg, data);
 				write_register(chip, (12 * 2) + slot_group, reg, data);
@@ -1283,7 +1348,7 @@ static void ymf271_write_fm(YMF271Chip *chip, int grp, int adr, int data)
 				break;
 		}
 	}
-	else		// write register normally
+	else		/* write register normally */
 	{
 		write_register(chip, (12 * grp) + slot_group, reg, data);
 	}
@@ -1429,25 +1494,25 @@ static void ymf271_write_timer(YMF271Chip *chip, int data)
 
 			case 0x13:
 				if (data & 1)
-				{	// timer A load
+				{	/* timer A load */
 					chip->timerAVal = chip->timerA;
 				}
 				if (data & 2)
-				{	// timer B load
+				{	/* timer B load */
 					chip->timerBVal = chip->timerB;
 				}
 				if (data & 4)
 				{
-					// timer A IRQ enable
+					/* timer A IRQ enable */
 					chip->enable |= 4;
 				}
 				if (data & 8)
 				{
-					// timer B IRQ enable
+					/* timer B IRQ enable */
 					chip->enable |= 8;
 				}
 				if (data & 0x10)
-				{	// timer A reset
+				{	/* timer A reset */
 					chip->irqstate &= ~1;
 					chip->status &= ~1;
 
@@ -1458,7 +1523,7 @@ static void ymf271_write_timer(YMF271Chip *chip, int data)
 					timer_adjust_ptr(chip->timA, TIME_IN_SEC(period), TIME_IN_SEC(period));
 				}
 				if (data & 0x20)
-				{	// timer B reset
+				{	/* timer B reset */
 					chip->irqstate &= ~2;
 					chip->status &= ~2;
 
@@ -1575,29 +1640,31 @@ static void init_tables(void)
 		double m = sin( ((i*2)+1) * M_PI / SIN_LEN );
 		double m2 = sin( ((i*4)+1) * M_PI / SIN_LEN );
 
-		// Waveform 0: sin(wt)    (0 <= wt <= 2PI)
+		/* Waveform 0: sin(wt)    (0 <= wt <= 2PI) */
 		wavetable[0][i] = (INT16)(m * MAXOUT);
 
-		// Waveform 1: sin?(wt)   (0 <= wt <= PI)     -sin?(wt)  (PI <= wt <= 2PI)
+		/* Waveform 1: sin?(wt)   (0 <= wt <= PI)     -sin?(wt)  (PI <= wt <= 2PI) */
 		wavetable[1][i] = (i < (SIN_LEN/2)) ? (INT16)((m * m) * MAXOUT) : (INT16)((m * m) * MINOUT);
 
-		// Waveform 2: sin(wt)    (0 <= wt <= PI)     -sin(wt)   (PI <= wt <= 2PI)
+		/* Waveform 2: sin(wt)    (0 <= wt <= PI)     -sin(wt)   (PI <= wt <= 2PI) */
 		wavetable[2][i] = (i < (SIN_LEN/2)) ? (INT16)(m * MAXOUT) : (INT16)(-m * MAXOUT);
 
-		// Waveform 3: sin(wt)    (0 <= wt <= PI)     0
+		/* Waveform 3: sin(wt)    (0 <= wt <= PI)     0 */
 		wavetable[3][i] = (i < (SIN_LEN/2)) ? (INT16)(m * MAXOUT) : 0;
 
-		// Waveform 4: sin(2wt)   (0 <= wt <= PI)     0
+		/* Waveform 4: sin(2wt)   (0 <= wt <= PI)     0 */
 		wavetable[4][i] = (i < (SIN_LEN/2)) ? (INT16)(m2 * MAXOUT) : 0;
 
-		// Waveform 5: |sin(2wt)| (0 <= wt <= PI)     0
+		/* Waveform 5: |sin(2wt)| (0 <= wt <= PI)     0 */
 		wavetable[5][i] = (i < (SIN_LEN/2)) ? (INT16)(fabs(m2) * MAXOUT) : 0;
 
-		// Waveform 6:     1      (0 <= wt <= 2PI)
+		/* Waveform 6:     1      (0 <= wt <= 2PI) */
 		wavetable[6][i] = (INT16)(1 * MAXOUT);
 
-		/* PCM waveform selection can persist while a group switches to FM.
-		   Match MAME by keeping that unsupported FM waveform silent. */
+		/*
+		 * PCM waveform selection can persist while a group switches to FM.
+		 * Match MAME by keeping that unsupported FM waveform silent.
+		 */
 		wavetable[7][i] = 0;
 	}
 
@@ -1607,7 +1674,7 @@ static void init_tables(void)
 		double ftri_wave, fsaw_wave;
 		double plfo[4];
 
-		// LFO phase modulation
+		/* LFO phase modulation */
 		plfo[0] = 0;
 
 		fsaw_wave = ((i % (LFO_LENGTH/2)) * PLFO_MAX) / (double)((LFO_LENGTH/2)-1);
@@ -1636,7 +1703,7 @@ static void init_tables(void)
 			plfo_table[j][7][i] = pow(2.0, (79.307 * plfo[j]) / 1200.0);
 		}
 
-		// LFO amplitude modulation
+		/* LFO amplitude modulation */
 		alfo_table[0][i] = 0;
 
 		alfo_table[1][i] = ALFO_MAX - ((i * ALFO_MAX) / LFO_LENGTH);
@@ -1821,10 +1888,6 @@ static void ymf271_reset(void *token)
 	}
 }
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void ymf271_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -1838,15 +1901,15 @@ void ymf271_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = ymf271_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = ymf271_start;				break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							info->reset = ymf271_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "YMF271";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Yamaha FM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

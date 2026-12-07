@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/**********************************************************************
-
-	Motorola 6850 ACIA interface and emulation
-
-	This function is a simple emulation of up to 4 MC6850
-	Asynchronous Communications Interface Adapter.
-
-**********************************************************************/
+/*
+ * Motorola 6850 ACIA interface and emulation
+ *
+ * This function is a simple emulation of up to 4 MC6850
+ * Asynchronous Communications Interface Adapter.
+ */
 
 #ifndef ACIA_6850
 #define ACIA_6850
@@ -54,7 +52,7 @@ WRITE8_HANDLER( acia6850_3_w );
 
 
 
-/***** coded added by GJ to emulate the core of a 6850 */
+/* coded added by GJ to emulate the core of a 6850 */
 
 
 

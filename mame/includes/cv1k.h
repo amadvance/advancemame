@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Luca Elia, MetalliC
 /*
-license:BSD-3-Clause
-copyright-holders:David Haywood, Luca Elia, MetalliC
-*/
+ * license:BSD-3-Clause
+ * copyright-holders:David Haywood, Luca Elia, MetalliC
+ */
 
 #ifndef CV1K_H
 #define CV1K_H

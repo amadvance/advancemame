@@ -7,40 +7,38 @@ static tilemap *bg_tilemap;
 static UINT8 bikkuric_video_enable;
 
 /*
-sprites are multiplexed, so we have to buffer the spriteram
-scanline by scanline.
-*/
+ * sprites are multiplexed, so we have to buffer the spriteram
+ * scanline by scanline.
+ */
 static unsigned char *sprite_mux_buffer,*sprite_mux_buffer_2;
 static int scanline;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Time Pilot has two 32x8 palette PROMs and two 256x4 lookup table PROMs
-  (one for characters, one for sprites).
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 7 -- 390 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 560 ohm resistor  -- BLUE
-        -- 820 ohm resistor  -- BLUE
-        -- 1.2kohm resistor  -- BLUE
-        -- 390 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-  bit 0 -- 560 ohm resistor  -- GREEN
-
-  bit 7 -- 820 ohm resistor  -- GREEN
-        -- 1.2kohm resistor  -- GREEN
-        -- 390 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-        -- 560 ohm resistor  -- RED
-        -- 820 ohm resistor  -- RED
-        -- 1.2kohm resistor  -- RED
-  bit 0 -- not connected
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Time Pilot has two 32x8 palette PROMs and two 256x4 lookup table PROMs
+ * (one for characters, one for sprites).
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 7 -- 390 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 560 ohm resistor  -- BLUE
+ *       -- 820 ohm resistor  -- BLUE
+ *       -- 1.2kohm resistor  -- BLUE
+ *       -- 390 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ * bit 0 -- 560 ohm resistor  -- GREEN
+ *
+ * bit 7 -- 820 ohm resistor  -- GREEN
+ *       -- 1.2kohm resistor  -- GREEN
+ *       -- 390 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ *       -- 560 ohm resistor  -- RED
+ *       -- 820 ohm resistor  -- RED
+ *       -- 1.2kohm resistor  -- RED
+ * bit 0 -- not connected
+ */
 PALETTE_INIT( timeplt )
 {
 	int i;
@@ -90,12 +88,6 @@ PALETTE_INIT( timeplt )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info(int tile_index)
 {
 	unsigned char attr = timeplt_colorram[tile_index];
@@ -116,12 +108,9 @@ static void bikkuric_get_tile_info(int tile_index)
 	SET_TILE_INFO(0, timeplt_videoram[tile_index] + ((attr & 0x60) << 3), attr & 31, 0);
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 static int timeplt_video_start(void (*tile_info_callback)(int))
 {
 	bg_tilemap = tilemap_create(tile_info_callback,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32);
@@ -136,12 +125,6 @@ static int timeplt_video_start(void (*tile_info_callback)(int))
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 VIDEO_START( timeplt )
 {
@@ -188,19 +171,15 @@ WRITE8_HANDLER( timeplt_flipscreen_w )
 	flip_screen_set(~data & 1);
 }
 
-/* Return the current video scan line */
+/**
+ * Return the current video scan line
+ */
 READ8_HANDLER( timeplt_scanline_r )
 {
 	return scanline;
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

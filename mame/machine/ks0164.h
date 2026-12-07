@@ -1,8 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, David Carne
 
-// Samsung KS0164 wavetable chip
-// KS0164 core
+/*
+ * Samsung KS0164 wavetable chip
+ * KS0164 core
+ */
 
 #ifndef ADV_KS0164_H
 #define ADV_KS0164_H

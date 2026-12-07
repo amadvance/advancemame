@@ -1,15 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller,Ernesto Corvi
-/*****************************************************************************
+/*
+ * Portable Z8000(2) emulator
+ * Opcode table (including mnemonics) and initialization
  *
- *   z8000tbl.c
- *   Portable Z8000(2) emulator
- *   Opcode table (including mnemonics) and initialization
- *
- *   Copyright (c) 1998 Juergen Buchmueller, all rights reserved.
- *   Bug fixes and MSB_FIRST compliance Ernesto Corvi.
- *
- *****************************************************************************/
+ * Copyright (c) 1998 Juergen Buchmueller, all rights reserved.
+ * Bug fixes and MSB_FIRST compliance Ernesto Corvi.
+ */
 
 static Z8000_init table[] = {
 {0x0000,0x000f, 1,2,  7,Z00_0000_dddd_imm8, 					 "addb    %rb3,%#b3"},

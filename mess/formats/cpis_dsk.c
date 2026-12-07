@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/*********************************************************************
-
-	formats/cpis_dsk.c
-
-	Telenova Compis disk images
-
-*********************************************************************/
+/*
+ * Telenova Compis disk images
+ */
 
 #include <string.h>
 
@@ -85,8 +81,6 @@ static FLOPPY_CONSTRUCT(compis_dsk_construct)
 }
 
 
-
-/* ----------------------------------------------------------------------- */
 
 FLOPPY_OPTIONS_START( compis )
 	FLOPPY_OPTION( compis_dsk, "dsk\0",		"Compis floppy disk image",	compis_dsk_identify, compis_dsk_construct,

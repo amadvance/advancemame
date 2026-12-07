@@ -1,10 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner, Robbbert
-/******************************************************************************
- Peter.Trauner@jk.uni-linz.ac.at May 2001
-
- Paul Robson's Emulator at www.classicgaming.com/studio2 made it possible
-******************************************************************************/
+/*
+ * Peter.Trauner@jk.uni-linz.ac.at May 2001
+ *
+ * Paul Robson's Emulator at www.classicgaming.com/studio2 made it possible
+ */
 
 #include "driver.h"
 #include "cpu/s2650/s2650.h"
@@ -92,7 +92,7 @@ INPUT_PORTS_START( vc4000 )
 	DIPS_HELPER( 0x20, "Player 2/Right 9", KEYCODE_9_PAD, CODE_NONE)
 	DIPS_HELPER( 0x10, "Player 2/Right Clear", KEYCODE_DEL_PAD, CODE_NONE)
 #ifndef ANALOG_HACK
-    // shit, auto centering too slow, so only using 5 bits, and scaling at videoside
+    /* shit, auto centering too slow, so only using 5 bits, and scaling at videoside */
     PORT_START
 PORT_BIT(0x1ff,0x70,IPT_AD_STICK_X) PORT_SENSITIVITY(100) PORT_KEYDELTA(1) PORT_MINMAX(20,225) PORT_CODE_DEC(KEYCODE_LEFT) PORT_CODE_INC(KEYCODE_RIGHT) PORT_CODE_DEC(JOYCODE_1_LEFT) PORT_CODE_INC(JOYCODE_1_RIGHT) PORT_RESET
     PORT_START
@@ -148,26 +148,28 @@ static INTERRUPT_GEN( vc4000 )
 
 static const unsigned char vc4000_palette[] =
 {
-	// background colors
-	0, 0, 0, // black
-	0, 0, 255, // blue
-	0, 255, 0, // green
-	0, 255, 255, // cyan
-	255, 0, 0, // red
-	255, 0, 255, // magenta
-	255, 255, 0, // yellow
-	255, 255, 255, // white
-	// sprite colors
-	// simplier to add another 8 colors else using colormapping
-	// xor 7, bit 2 not green, bit 1 not blue, bit 0 not red
-	255, 255, 255, // white
-	255, 255, 0, // yellow
-	255, 0, 255, // magenta
-	255, 0, 0, // red
-	0, 255, 255, // cyan
-	0, 255, 0, // green
-	0, 0, 255, // blue
-	0, 0, 0 // black
+	/* background colors */
+	0, 0, 0, /* black */
+	0, 0, 255, /* blue */
+	0, 255, 0, /* green */
+	0, 255, 255, /* cyan */
+	255, 0, 0, /* red */
+	255, 0, 255, /* magenta */
+	255, 255, 0, /* yellow */
+	255, 255, 255, /* white */
+	/*
+	 * sprite colors
+	 * simplier to add another 8 colors else using colormapping
+	 * xor 7, bit 2 not green, bit 1 not blue, bit 0 not red
+	 */
+	255, 255, 255, /* white */
+	255, 255, 0, /* yellow */
+	255, 0, 255, /* magenta */
+	255, 0, 0, /* red */
+	0, 255, 255, /* cyan */
+	0, 255, 0, /* green */
+	0, 0, 255, /* blue */
+	0, 0, 0 /* black */
 };
 
 static const unsigned short vc4000_colortable[1][2] =
@@ -221,12 +223,6 @@ SYSTEM_CONFIG_START(vc4000)
 	CONFIG_DEVICE(cartslot_device_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 static DRIVER_INIT( vc4000 )
 {
 	int i;
@@ -234,5 +230,5 @@ static DRIVER_INIT( vc4000 )
 	for (i=0; i<256; i++) gfx[i]=i;
 }
 
-/*    YEAR	NAME	PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY		FULLNAME */
+/* YEAR	NAME	PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY		FULLNAME */
 CONS(1978,	vc4000,	0,		0,		vc4000,	vc4000,	vc4000,	vc4000,	"Interton",	"VC4000", GAME_IMPERFECT_GRAPHICS )

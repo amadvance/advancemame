@@ -16,7 +16,6 @@
  * Additionnally, IOT functions have been modified to be external: IOT callback pointers are set
  * at emulation initiation, and most IOT callback functions are part of the machine emulation.
  *
- *
  * for the runnable java applet, with applet and Spacewar! source, go to:
  * http://lcs.www.media.mit.edu/groups/el/projects/spacewar/
  *
@@ -117,7 +116,6 @@
  *
  *                                                                    OPER. TIME
  * INSTRUCTION  CODE #  EXPLANATION                                     (usec)
- * ------------------------------------------------------------------------------
  * add Y        40      Add C(Y) to C(AC)                                 10
  * and Y        02      Logical AND C(Y) with C(AC)                       10
  * cal Y        16      Equals jda 100                                    10
@@ -152,7 +150,6 @@
  *
  *                                                                    OPER. TIME
  * INSTRUCTION  CODE #   EXPLANATION                                    (usec)
- * ------------------------------------------------------------------------------
  * cla        760200     Clear AC                                         5
  * clf        76000f     Clear selected Program Flag (f = flag #)         5
  * cli        764000     Clear IO                                         5
@@ -168,7 +165,6 @@
  * PERFORATED TAPE READER
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * rpa        720001     Read Perforated Tape Alphanumeric
  * rpb        720002     Read Perforated Tape Binary
  * rrb        720030     Read Reader Buffer
@@ -176,21 +172,18 @@
  * PERFORATED TAPE PUNCH
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * ppa        720005     Punch Perforated Tape Alphanumeric
  * ppb        720006     Punch Perforated Tape Binary
  *
  * ALPHANUMERIC ON-LINE TYPEWRITER
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * tyo        720003     Type Out
  * tyi        720004     Type In
  *
  * SEQUENCE BREAK SYSTEM TYPE 120
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * esm        720055     Enter Sequence Break Mode
  * lsm        720054     Leave Sequence Break Mode
  * cbs        720056     Clear Sequence Break System
@@ -202,7 +195,6 @@
  * HIGH SPEED DATA CONTROL TYPE 131
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * swc        72x046     Set Word Counter
  * sia        720346     Set Location Counter
  * sdf        720146     Stop Data Flow
@@ -212,13 +204,11 @@
  * PRECISION CRT DISPLAY TYPE 30
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * dpy        720007     Display One Point
  *
  * SYMBOL GENERATOR TYPE 33
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * gpl        722027     Generator Plot Left
  * gpr        720027     Generator Plot Right
  * glf        722026     Load Format
@@ -228,20 +218,17 @@
  * ULTRA-PRECISION CRT DISPLAY TYPE 31
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * dpp        720407     Display One Point on Ultra Precision CRT
  *
  * CARD PUNCH CONTROL TYPE 40-1
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * lag        720044     Load a Group
  * pac        720043     Punch a Card
  *
  * CARD READER TYPE 421
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * rac        720041     Read Card Alpha
  * rbc        720042     Read Card Binary
  * rcc        720032     Read Card Column
@@ -249,7 +236,6 @@
  * PROGRAMMED MAGNETIC TAPE CONTROL TYPE 51
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * msm        720073     Select Mode
  * mcs        720034     Check Status
  * mcb        720070     Clear Buffer
@@ -259,7 +245,6 @@
  * AUTOMATIC MAGNETIC TAPE CONTROL TYPE 52
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * muf        72ue76     Tape Unit and FinalT
  * mic        72ue75     Initial and Command
  * mrf        72u067     Reset Final
@@ -272,7 +257,6 @@
  * AUTOMATIC MAGNETIC TAPE CONTROL TYPE 510
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * sfc        720072     Skip if Tape Control Free
  * rsr        720172     Read State Register
  * crf        720272     Clear End-of-Record Flip-Flop
@@ -284,7 +268,6 @@
  * MULTIPLEXED A-D CONVERTER TYPE 138/139
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * rcb        720031     Read Converter Buffer
  * cad        720040     Convert a Voltage
  * scv        72mm47     Select Multiplexer (1 of 64 Channels)
@@ -293,7 +276,6 @@
  * AUTOMATIC LINE PRINTER TYPE 64
  *
  * INSTRUCTION  CODE #   EXPLANATION
- * ------------------------------------------------------------------------------
  * clrbuf     722045     Clear Buffer
  * lpb        720045     Load Printer Buffer
  * pas        721x45     Print and Space
@@ -302,7 +284,6 @@
  *
  *                                                                    OPER. TIME
  * INSTRUCTION  CODE #   EXPLANATION                                    (usec)
- * ------------------------------------------------------------------------------
  * sma        640400     Dkip on minus AC                                 5
  * spa        640200     Skip on plus AC                                  5
  * spi        642000     Skip on plus IO                                  5
@@ -315,7 +296,6 @@
  *
  *                                                                      OPER. TIME
  * INSTRUCTION  CODE #   EXPLANATION                                      (usec)
- * ------------------------------------------------------------------------------
  *   ral        661      Rotate AC left                                     5
  *   rar        671      Rotate AC right                                    5
  *   rcl        663      Rotate Combined AC & IO left                       5
@@ -332,9 +312,9 @@
 
 
 /*
-	TODO:
-	* support other extensions as time permits
-*/
+ * TODO:
+ * * support other extensions as time permits
+ */
 
 
 #include <stdio.h>
@@ -481,35 +461,36 @@ static signed int pdp1_ICount;
 
 
 /*
-	Interrupts are called "sequence break" in pdp1, but the general idea is the same.
-
-	There are several interrupt lines.  With the standard sequence break system, all lines
-	are logically or'ed to trigger a single interrupt level.  Interrupts can be triggered
-	by either a pulse or a level on the interrupt lines.  With the optional type 120 sequence
-	break system, each of 16 lines triggers is wired to a different priority level: additionnally,
-	each interrupt line can be masked out, and interrupt can be triggered through software.
-
-	Also, instructions can be interrupted in the middle of execution.  This is done by
-	decrementing the PC register: therefore the instruction is re-executed from start.
-
-	Interrupt routines should not execute most IOT, as the interrupt may interrupt another.
-
-	More details can be found in the handbook and the maintenance manual.
-*/
-/*
-	This function MUST be called every time pdp1.sbm, pdp1.b4, pdp1.irq_state or pdp1.b2 change.
-*/
+ * Interrupts are called "sequence break" in pdp1, but the general idea is the same.
+ *
+ * There are several interrupt lines.  With the standard sequence break system, all lines
+ * are logically or'ed to trigger a single interrupt level.  Interrupts can be triggered
+ * by either a pulse or a level on the interrupt lines.  With the optional type 120 sequence
+ * break system, each of 16 lines triggers is wired to a different priority level: additionnally,
+ * each interrupt line can be masked out, and interrupt can be triggered through software.
+ *
+ * Also, instructions can be interrupted in the middle of execution.  This is done by
+ * decrementing the PC register: therefore the instruction is re-executed from start.
+ *
+ * Interrupt routines should not execute most IOT, as the interrupt may interrupt another.
+ *
+ * More details can be found in the handbook and the maintenance manual.
+ */
+/**
+ * This function MUST be called every time pdp1.sbm, pdp1.b4, pdp1.irq_state or pdp1.b2 change.
+ */
 static void field_interrupt(void)
 {
-	/* current_irq: 1 bit for each active pending interrupt request
-	Pending interrupts are in b3 (simulated by (pdp1.irq_state & pdp1.b1) | pdp1.b2)), but they
-	are only honored if no higher priority interrupt routine is in execution (one bit set in b4
-	for each routine in execution).  The revelant mask is created with (pdp1.b4 | (- pdp1.b4)),
-	as the carry chain (remember that -b4 = (~ b4) + 1) does precisely what we want.
-	b4:    0001001001000
-	-b4:   1110110111000
-	b4|-b4:1111111111000
-	Neat, uh?
+	/*
+	 * current_irq: 1 bit for each active pending interrupt request
+	 * Pending interrupts are in b3 (simulated by (pdp1.irq_state & pdp1.b1) | pdp1.b2)), but they
+	 * are only honored if no higher priority interrupt routine is in execution (one bit set in b4
+	 * for each routine in execution).  The revelant mask is created with (pdp1.b4 | (- pdp1.b4)),
+	 * as the carry chain (remember that -b4 = (~ b4) + 1) does precisely what we want.
+	 * b4:    0001001001000
+	 * -b4:   1110110111000
+	 * b4|-b4:1111111111000
+	 * Neat, uh?
 	 */
 	int current_irq = ((pdp1.irq_state & pdp1.b1) | pdp1.b2) & ~ (pdp1.b4 | (- pdp1.b4));
 	int i;
@@ -622,25 +603,27 @@ static void pdp1_set_context (void *src)
 
 
 /*
-	flags:
-	* 1 for each instruction which supports indirect addressing (memory reference instructions,
-	  except cal and jda, and with the addition of jmp and jsp)
-	* 2 for memory reference instructions
-*/
+ * flags:
+ * * 1 for each instruction which supports indirect addressing (memory reference instructions,
+ *   except cal and jda, and with the addition of jmp and jsp)
+ * * 2 for memory reference instructions
+ */
 static const char instruction_kind[32] =
 {
-/*		and	ior	xor	xct			cal/jda */
+/* and	ior	xor	xct			cal/jda */
 	0,	3,	3,	3,	3,	0,	0,	2,
-/*	lac	lio	dac	dap	dip	dio	dzm		*/
+/* lac	lio	dac	dap	dip	dio	dzm */
 	3,	3,	3,	3,	3,	3,	3,	0,
-/*	add	sub	idx	isp	sad	sas	mus	dis	*/
+/* add	sub	idx	isp	sad	sas	mus	dis */
 	3,	3,	3,	3,	3,	3,	3,	3,
-/*	jmp	jsp	skp	sft	law	iot		opr	*/
+/* jmp	jsp	skp	sft	law	iot		opr */
 	1,	1,	0,	0,	0,	0,	0,	0
 };
 
 
-/* execute instructions on this CPU until icount expires */
+/**
+ * Execute instructions on this CPU until icount expires
+ */
 static int pdp1_execute(int cycles)
 {
 	pdp1_ICount = cycles;
@@ -650,8 +633,10 @@ static int pdp1_execute(int cycles)
 		CALL_MAME_DEBUG;
 
 
-		/* ioh should be cleared at the end of the instruction cycle, and ios at the
-		start of next instruction cycle, but who cares? */
+		/*
+		 * ioh should be cleared at the end of the instruction cycle, and ios at the
+		 * start of next instruction cycle, but who cares?
+		 */
 		if (pdp1.ioh && pdp1.ios)
 		{
 			pdp1.ioh = 0;
@@ -691,10 +676,15 @@ static int pdp1_execute(int cycles)
 						pdp1.rim_step = 0;
 					}
 					else if ((IR == DIO) || (IR == DAC))	/* dio or dac instruction ? */
-					{	/* there is a discrepancy: the pdp1 handbook tells that only dio should be used,
-						but the lisp tape uses the dac instruction instead */
-						/* Yet maintainance manual p. 6-25 states clearly that the data is located
-						in IO and transfered to MB, so DAC is likely to be a mistake. */
+					{
+					/*
+					 * there is a discrepancy: the pdp1 handbook tells that only dio should be used,
+					 * but the lisp tape uses the dac instruction instead
+					 */
+						/*
+						 * Yet maintainance manual p. 6-25 states clearly that the data is located
+						 * in IO and transfered to MB, so DAC is likely to be a mistake.
+						 */
 						pdp1.rim_step = 2;
 					}
 					else
@@ -738,9 +728,11 @@ static int pdp1_execute(int cycles)
 		else
 		{
 			/* yes, interrupt can occur in the midst of an instruction (impressing, huh?) */
-			/* Note that break cannot occur during a one-cycle jump that is deferred only once,
-			or another break cycle.  Also, it cannot interrupt the long cycle 1 of automatic
-			multiply/divide.  (maintainance manual 6-19) */
+			/*
+			 * Note that break cannot occur during a one-cycle jump that is deferred only once,
+			 * or another break cycle.  Also, it cannot interrupt the long cycle 1 of automatic
+			 * multiply/divide.  (maintainance manual 6-19)
+			 */
 			if (pdp1.sbs_request && (! pdp1.no_sequence_break) && (! pdp1.brk_ctr))
 			{	/* begin sequence break */
 				pdp1.brk_ctr = 1;
@@ -901,7 +893,7 @@ static void pdp1_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-	/* --- the following bits of info are set as 64-bit signed integers --- */
+	/* the following bits of info are set as 64-bit signed integers */
 	case CPUINFO_INT_INPUT_STATE + 0:
 	case CPUINFO_INT_INPUT_STATE + 1:
 	case CPUINFO_INT_INPUT_STATE + 2:
@@ -971,7 +963,7 @@ void pdp1_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-	/* --- the following bits of info are returned as 64-bit signed integers --- */
+	/* the following bits of info are returned as 64-bit signed integers */
 	case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(pdp1);					break;
 	case CPUINFO_INT_INPUT_LINES:						info->i = 16;							break;
 	case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -1050,7 +1042,7 @@ void pdp1_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_INT_REGISTER + PDP1_IOH:			info->i = pdp1.ioh;						break;
 	case CPUINFO_INT_REGISTER + PDP1_IOS:			info->i = pdp1.ios;						break;
 
-	/* --- the following bits of info are returned as pointers to data or functions --- */
+	/* the following bits of info are returned as pointers to data or functions */
 	case CPUINFO_PTR_SET_INFO:						info->setinfo = pdp1_set_info;			break;
 	case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = pdp1_get_context;	break;
 	case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = pdp1_set_context;	break;
@@ -1064,7 +1056,7 @@ void pdp1_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = pdp1_reg_layout;				break;
 	case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = pdp1_win_layout;				break;
 
-	/* --- the following bits of info are returned as NULL-terminated strings --- */
+	/* the following bits of info are returned as NULL-terminated strings */
 	case CPUINFO_STR_NAME: 							strcpy(info->s = cpuintrf_temp_str(), "PDP1");	break;
 	case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "DEC PDP-1");	break;
 	case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "2.0");	break;
@@ -1133,7 +1125,9 @@ void pdp1_get_info(UINT32 state, union cpuinfo *info)
 }
 
 
-/* execute one instruction */
+/**
+ * Execute one instruction
+ */
 static void execute_instruction(void)
 {
 	switch (IR)
@@ -1170,10 +1164,12 @@ static void execute_instruction(void)
 			MA = (PC & ADDRESS_EXTENSION_MASK) | (MB & BASE_ADDRESS_MASK);
 		else
 			/* CAL: equivalent to JDA 100 */
-			/* Note that I cannot tell for sure what happens to extension bits, but I did notice
-			that setting the extension bits to 0 would make cal basically useless, since
-			there would be no simple way the call routine could return to the callee
-			if it were located in another module with extend mode off (i.e. exd == 0). */
+			/*
+			 * Note that I cannot tell for sure what happens to extension bits, but I did notice
+			 * that setting the extension bits to 0 would make cal basically useless, since
+			 * there would be no simple way the call routine could return to the callee
+			 * if it were located in another module with extend mode off (i.e. exd == 0).
+			 */
 			MA = (PC & ADDRESS_EXTENSION_MASK) | 0100;
 
 		WRITE_PDP_18BIT(MA, (MB = AC));
@@ -1214,9 +1210,11 @@ static void execute_instruction(void)
 			AC = AC + MB;
 			AC = (AC + (AC >> 18)) & 0777777;	/* propagate carry around */
 
-			/* I think we need to check for overflow before checking for -0,
-			because the sum -0+-0 = -0 = +0 would generate an overflow
-			otherwise. */
+			/*
+			 * I think we need to check for overflow before checking for -0,
+			 * because the sum -0+-0 = -0 = +0 would generate an overflow
+			 * otherwise.
+			 */
 			if (ov2 && ((AC & 0400000) != (MB & 0400000)))
 				OV = 1;
 
@@ -1226,10 +1224,13 @@ static void execute_instruction(void)
 			break;
 		}
 	case SUB:		/* Subtract */
-		{	/* maintainance manual 7-14 seems to imply that substract does not test for -0.
-			  The sim 2.3 source says so explicitely, though they do not give a reference.
-			  It sounds a bit weird, but the reason is probably that doing so would
-			  require additionnal logic that does not exist. */
+		{
+		/*
+		 * maintainance manual 7-14 seems to imply that substract does not test for -0.
+		 * The sim 2.3 source says so explicitely, though they do not give a reference.
+		 * It sounds a bit weird, but the reason is probably that doing so would
+		 * require additionnal logic that does not exist.
+		 */
 			/* overflow is set if the 2 operands have the same sign and the final result has another */
 			int ov2;	/* 1 if the operands have the same sign*/
 
@@ -1323,10 +1324,12 @@ static void execute_instruction(void)
 		}
 		else
 		{	/* MUS */
-			/* should we check for -0??? (Maintainance manual 7-14 seems to imply we should not:
-			as a matter of fact, since the MUS instruction is supposed to have positive operands,
-			there is no need to check for -0, therefore such a simplification does not sound
-			absurd.) */
+			/*
+			 * should we check for -0??? (Maintainance manual 7-14 seems to imply we should not:
+			 * as a matter of fact, since the MUS instruction is supposed to have positive operands,
+			 * there is no need to check for -0, therefore such a simplification does not sound
+			 * absurd.)
+			 */
 			if ((IO & 1) == 1)
 			{
 				AC = AC + (MB = READ_PDP_18BIT(MA));
@@ -1339,19 +1342,21 @@ static void execute_instruction(void)
 	case DIS_DIV:	/* Divide Step or Divide */
 		if (pdp1.hw_mul_div)
 		{	/* DIV */
-			/* As a side note, the order of -0 detection and overflow checking does not matter,
-			because the sum of two positive number cannot give 0777777 (since positive
-			numbers are 0377777 at most, their sum is 0777776 at most).
-			Additionnally, we cannot have carry set and a result equal to 0777777  (since numbers
-			are 0777777 at most, their sum is 01777776 at most): this is nice, because it makes
-			the sequence:
-				AC = (AC + (AC >> 18)) & 0777777;	// propagate carry around
-				if (AC == 0777777)			// check for -0
-					AC = 0;
-			equivalent to:
-				if (AC >= 0777777)
-					AC = (AC + 1) & 0777777;
-			which is a bit more efficient. */
+			/*
+			 * As a side note, the order of -0 detection and overflow checking does not matter,
+			 * because the sum of two positive number cannot give 0777777 (since positive
+			 * numbers are 0377777 at most, their sum is 0777776 at most).
+			 * Additionnally, we cannot have carry set and a result equal to 0777777  (since numbers
+			 * are 0777777 at most, their sum is 01777776 at most): this is nice, because it makes
+			 * the sequence:
+			 *     AC = (AC + (AC >> 18)) & 0777777;   // propagate carry around
+			 *     if (AC == 0777777)          // check for -0
+			 *         AC = 0;
+			 * equivalent to:
+			 *     if (AC >= 0777777)
+			 *         AC = (AC + 1) & 0777777;
+			 * which is a bit more efficient.
+			 */
 			int acl;
 			int scr;
 			int smb, srm;
@@ -1457,8 +1462,10 @@ static void execute_instruction(void)
 			if (IO & 1)
 				AC += (MB ^ 0777777);
 			else
-				/* Note that if AC+MB = 0777777, we are in trouble.  I don't
-				know how a real PDP-1 behaves in this case. */
+				/*
+				 * Note that if AC+MB = 0777777, we are in trouble.  I don't
+				 * know how a real PDP-1 behaves in this case.
+				 */
 				AC += MB + 1;
 			AC = (AC + (AC >> 18)) & 0777777;	/* propagate carry around */
 			if (AC == 0777777)		/* check for -0 */
@@ -1504,9 +1511,11 @@ static void execute_instruction(void)
 		}
 	case SFT:		/* Shift Instruction Group */
 		{
-			/* Bit 5 specifies direction of shift, Bit 6 specifies the character of the shift
-			(arithmetic or logical), Bits 7 and 8 enable the registers (01 = AC, 10 = IO,
-			and 11 = both) and Bits 9 through 17 specify the number of steps. */
+			/*
+			 * Bit 5 specifies direction of shift, Bit 6 specifies the character of the shift
+			 * (arithmetic or logical), Bits 7 and 8 enable the registers (01 = AC, 10 = IO,
+			 * and 11 = both) and Bits 9 through 17 specify the number of steps.
+			 */
 			int nshift = 0;
 			int mask = MB & 0777;
 
@@ -1601,49 +1610,49 @@ static void execute_instruction(void)
 		break;
 	case IOT:		/* In-Out Transfer Instruction Group */
 		/*
-			The variations within this group of instructions perform all the in-out control
-			and information transfer functions.  If Bit 5 (normally the Indirect Address bit)
-			is a ONE, the computer will enter a special waiting state until the completion pulse
-			from the activated device has returned.  When this device delivers its completion,
-			the computer will resume operation of the instruction sequence. 
-
-			The computer may be interrupted from the special waiting state to serve a sequence
-			break request or a high speed channel request. 
-
-			Most in-out operations require a known minimum time before completion.  This time
-			may be utilized for programming.  The appropriate In-Out Transfer can be given with
-			no in-out wait (Bit 5 a ZERO and Bit 6 a ONE).  The instruction sequence then
-			continues.  This sequence must include an iot instruction 730000 which performs
-			nothing but the in-out wait. The computer will then enter the special waiting state
-			until the device returns the in-out restart pulse.  If the device has already
-			returned the completion pulse before the instruction 730000, the computer will
-			proceed immediately. 
-
-			Bit 6 determines whether a completion pulse will or will not be received from
-			the in-out device.  When it is different than Bit 5, a completion pulse will be
-			received.  When it is the same as Bit 5, a completion pulse will not be received. 
-
-			In addition to the control function of Bits 5 and 6, Bits 7 through 11 are also
-			used as control bits serving to extend greatly the power of the iot instructions.
-			For example, Bits 12 through 17, which are used to designate a class of input or
-			output devices such as typewriters, may be further defined by Bits 7 through 11
-			as referring to Typewriter 1, 2, 3, etc.  In several of the optional in-out devices,
-			in particular the magnetic tape, Bits 7 through 11 specify particular functions
-			such as forward, backward etc.  If a large number of specialized devices are to
-			be attached, these bits may be used to further the in-out transfer instruction
-			to perform totally distinct functions. 
-
-			Note that ioc is supposed to be set at the beggining of the memory cycle after
-			ioh is cleared.
-			However, we cannot set ioc at the beggining of every memory cycle as we
-			did before, because it breaks in the following case:
-			a) IOT instruction enables IO wait
-			b) sequence break in the middle of IO-halt
-			c) ioh is cleared in middle of sequence break routine
-			d) re-execute IOT instruction.  Unfortunately, ioc has been cleared, therefore
-			  we perform an IOT command pulse and IO wait again, which is completely WRONG.
-			Therefore ioc is cleared only after a IOT with wait is executed.
-		*/
+		 * The variations within this group of instructions perform all the in-out control
+		 * and information transfer functions.  If Bit 5 (normally the Indirect Address bit)
+		 * is a ONE, the computer will enter a special waiting state until the completion pulse
+		 * from the activated device has returned.  When this device delivers its completion,
+		 * the computer will resume operation of the instruction sequence.
+		 *
+		 * The computer may be interrupted from the special waiting state to serve a sequence
+		 * break request or a high speed channel request.
+		 *
+		 * Most in-out operations require a known minimum time before completion.  This time
+		 * may be utilized for programming.  The appropriate In-Out Transfer can be given with
+		 * no in-out wait (Bit 5 a ZERO and Bit 6 a ONE).  The instruction sequence then
+		 * continues.  This sequence must include an iot instruction 730000 which performs
+		 * nothing but the in-out wait. The computer will then enter the special waiting state
+		 * until the device returns the in-out restart pulse.  If the device has already
+		 * returned the completion pulse before the instruction 730000, the computer will
+		 * proceed immediately.
+		 *
+		 * Bit 6 determines whether a completion pulse will or will not be received from
+		 * the in-out device.  When it is different than Bit 5, a completion pulse will be
+		 * received.  When it is the same as Bit 5, a completion pulse will not be received.
+		 *
+		 * In addition to the control function of Bits 5 and 6, Bits 7 through 11 are also
+		 * used as control bits serving to extend greatly the power of the iot instructions.
+		 * For example, Bits 12 through 17, which are used to designate a class of input or
+		 * output devices such as typewriters, may be further defined by Bits 7 through 11
+		 * as referring to Typewriter 1, 2, 3, etc.  In several of the optional in-out devices,
+		 * in particular the magnetic tape, Bits 7 through 11 specify particular functions
+		 * such as forward, backward etc.  If a large number of specialized devices are to
+		 * be attached, these bits may be used to further the in-out transfer instruction
+		 * to perform totally distinct functions.
+		 *
+		 * Note that ioc is supposed to be set at the beggining of the memory cycle after
+		 * ioh is cleared.
+		 * However, we cannot set ioc at the beggining of every memory cycle as we
+		 * did before, because it breaks in the following case:
+		 * a) IOT instruction enables IO wait
+		 * b) sequence break in the middle of IO-halt
+		 * c) ioh is cleared in middle of sequence break routine
+		 * d) re-execute IOT instruction.  Unfortunately, ioc has been cleared, therefore
+		 *   we perform an IOT command pulse and IO wait again, which is completely WRONG.
+		 * Therefore ioc is cleared only after a IOT with wait is executed.
+		 */
 		if (MB & 010000)
 		{	/* IOT with IO wait */
 			if (pdp1.ioc)
@@ -1657,8 +1666,10 @@ static void execute_instruction(void)
 				/* test ios now in case the IOT callback has sent a completion pulse immediately */
 				if (pdp1.ioh && pdp1.ios)
 				{
-					/* ioh should be cleared at the end of the instruction cycle, and ios at the
-					start of next instruction cycle, but who cares? */
+					/*
+					 * ioh should be cleared at the end of the instruction cycle, and ios at the
+					 * start of next instruction cycle, but who cares?
+					 */
 					pdp1.ioh = 0;
 					pdp1.ios = 0;
 				}
@@ -1720,13 +1731,15 @@ no_fetch:
 }
 
 
-/*
-	Handle unimplemented IOT
-*/
+/**
+ * Handle unimplemented IOT
+ */
 static void null_iot(int op2, int nac, int mb, int *io, int ac)
 {
-	/* Note that the dummy IOT 0 is used to wait for the completion pulse
-	generated by the a pending IOT (IOT with completion pulse but no IO wait) */
+	/*
+	 * Note that the dummy IOT 0 is used to wait for the completion pulse
+	 * generated by the a pending IOT (IOT with completion pulse but no IO wait)
+	 */
 	if (LOG_IOT_EXTRA)
 	{
 		if (op2 == 000)
@@ -1740,11 +1753,11 @@ static void null_iot(int op2, int nac, int mb, int *io, int ac)
 }
 
 
-/*
-	Memory expansion control (type 15)
-
-	IOT 74: LEM/EEM
-*/
+/**
+ * Memory expansion control (type 15)
+ *
+ * IOT 74: LEM/EEM
+ */
 static void lem_eem_iot(int op2, int nac, int mb, int *io, int ac)
 {
 	if (! pdp1.extend_support)	/* extend mode supported? */
@@ -1761,13 +1774,13 @@ static void lem_eem_iot(int op2, int nac, int mb, int *io, int ac)
 }
 
 
-/*
-	Standard sequence break system
-
-	IOT 54: lsm
-	IOT 55: esm
-	IOT 56: cbs
-*/
+/**
+ * Standard sequence break system
+ *
+ * IOT 54: lsm
+ * IOT 55: esm
+ * IOT 56: cbs
+ */
 static void sbs_iot(int op2, int nac, int mb, int *io, int ac)
 {
 	switch (op2)
@@ -1802,14 +1815,14 @@ static void sbs_iot(int op2, int nac, int mb, int *io, int ac)
 }
 
 
-/*
-	type 20 sequence break system
-
-	IOT 50: dsc
-	IOT 51: asc
-	IOT 52: isb
-	IOT 53: cac
-*/
+/**
+ * Type 20 sequence break system
+ *
+ * IOT 50: dsc
+ * IOT 51: asc
+ * IOT 52: isb
+ * IOT 53: cac
+ */
 static void type_20_sbs_iot(int op2, int nac, int mb, int *io, int ac)
 {
 	int channel, mask;
@@ -1861,11 +1874,11 @@ static void type_20_sbs_iot(int op2, int nac, int mb, int *io, int ac)
 }
 
 
-/*
-	Simulate a pulse on start/clear line:
-	reset most registers and flip-flops, and initialize a few emulator state
-	variables.
-*/
+/**
+ * Simulate a pulse on start/clear line:
+ * reset most registers and flip-flops, and initialize a few emulator state
+ * variables.
+ */
 static void pulse_start_clear(void)
 {
 	/* processor registers */

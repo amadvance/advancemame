@@ -1,190 +1,172 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins,Stephane Humbert
-/***************************************************************************
-
-Slap Fight driver by K.Wilkins Jan 1998
-
-Slap Fight - Taito
-
-The three drivers provided are identical, only the 1st CPU EPROM is different
-which shows up in the boot message, one if Japanese domestic and the other
-is English. The proms which MAY be the original slapfight ones currently
-give a hardware error and fail to boot.
-
-slapfigh - Arcade ROMs from Japan http://home.onestop.net/j_rom/
-slapboot - Unknown source
-slpboota - ROMS Dumped by KW 29/12/97 from unmarked Slap Fight board (bootleg?)
-
-PCB Details from slpboota boardset:
-
-Upper PCB (Sound board)
----------
-Z80A CPU
-Toshiba TMM2016BP-10 (2KB SRAM)
-sf_s05 (Fujitsu MBM2764-25 8KB EPROM) - Sound CPU Code
-
-Yamaha YM2149F (Qty 2 - Pin compatible with AY-3-8190)
-Hitachi SRAM - HM6464 (8KB - Qty 4)
-
-sf_s01 (OKI M27256-N 32KB PROM)              Sprite Data (16x16 4bpp)
-sf_s02 (OKI M27256-N 32KB PROM)              Sprite Data
-sf_s03 (OKI M27256-N 32KB PROM)              Sprite Data
-sf_s04 (OKI M27256-N 32KB PROM)              Sprite Data
-
-
-Lower PCB
----------
-Z80B CPU
-12MHz Xtal
-Toshiba TMM2016BP-10 (2KB SRAM - Total Qty 6 = 2+2+1+1)
-
-sf_s10 (Fujitsu MBM2764-25 8KB EPROM)        Font/Character Data (8x8 2bpp)
-sf_s11 (Fujitsu MBM2764-25 8KB EPROM)
-
-sf_s06 (OKI M27256-N 32KB PROM)              Tile Data (8x8 4bpp)
-sf_s07 (OKI M27256-N 32KB PROM)              Tile Data
-sf_s08 (OKI M27256-N 32KB PROM)              Tile Data
-sf_s09 (OKI M27256-N 32KB PROM)              Tile Data
-
-sf_s16 (Fujitsu MBM2764-25 8KB EPROM)        Colour Tables (512B used?)
-
-sf_sH  (OKI M27256-N 32KB PROM)              Level Maps ???
-
-sf_s19 (NEC S27128 16KB EPROM)               CPU Code $0000-$3fff
-sf_s20 (Mitsubishi M5L27128K 16KB EPROM)     CPU Code $4000-$7fff
-
-
-Main CPU Memory Map
--------------------
-
-$0000-$3fff    ROM (SF_S19)
-$4000-$7fff    ROM (SF_S20)
-$8000-$bfff    ROM (SF_SH) - This is a 32K ROM - Paged ????? How ????
-
-$c000-$c7ff    2K RAM
-$c800-$cfff    READ:Unknown H/W  WRITE:Unknown H/W (Upper PCB)
-$d000-$d7ff    Background RAM1
-$d800-$dfff    Background RAM2
-$e000-$e7ff    Sprite RAM
-$e800-$efff    READ:Unknown H/W  WRITE:Unknown H/W
-$f000-$f7ff    READ:SF_S16       WRITE:Character RAM
-$f800-$ffff    READ:Unknown H/W  WRITE:Attribute RAM
-
-$c800-$cfff    Appears to be RAM BUT 1st 0x10 bytes are swapped with
-               the sound CPU and visversa for READ OPERATIONS
-
-
-Write I/O MAP
--------------
-Addr    Address based write                     Data based write
-
-$00     Reset sound CPU
-$01     Clear sound CPU reset
-$02
-$03
-$04
-$05
-$06     Clear/Disable Hardware interrupt
-$07     Enable Hardware interrupt
-$08     LOW Bank select for SF_SH               X axis character scroll reg
-$09     HIGH Bank select for SF_SH              X axis pixel scroll reg
-$0a
-$0b
-$0c
-$0e
-$0f
-
-Read I/O Map
-------------
-
-$00     Status regsiter - cycle 0xc7, 0x55, 0x00  (Thanks to Dave Spicer for the info)
-
-
-Known Info
-----------
-
-2K Character RAM at write only address $f000-$f7fff looks to be organised
-64x32 chars with the screen rotated thru 90 degrees clockwise. There
-appears to be some kind of attribute(?) RAM above at $f800-$ffff organised
-in the same manner.
-
-From the look of data in the buffer it is arranged thus: 37x32 (HxW) which
-would make the overall frame buffer 296x256.
-
-Print function maybe around $09a2 based on info from log file.
-
-$e000 looks like sprite ram, setup routines at $0008.
-
-
-Sound System CPU Details
-------------------------
-
-Memory Map
-$0000-$1fff  ROM(SF_S5)
-$a080        AY-3-8910(PSG1) Register address
-$a081        AY-3-8910(PSG1) Read register
-$a082        AY-3-8910(PSG1) Write register
-$a090        AY-3-8910(PSG2) Register address
-$a091        AY-3-8910(PSG2) Read register
-$a092        AY-3-8910(PSG2) Write register
-$c800-$cfff  RAM(2K)
-
-Strangely the RAM hardware registers seem to be overlaid at $c800
-$00a6 routine here reads I/O ports and stores in, its not a straight
-copy, the data is mangled before storage:
-PSG1-E -> $c808
-PSG1-F -> $c80b
-PSG2-E -> $c809
-PSG2-F -> $c80a - DIP Switch Bank 2 (Test mode is here)
-
--------------------------------GET STAR------------------------------------
-        following info by Luca Elia (l.elia@tin.it)
-
-                Interesting locations
-                ---------------------
-
-c803    credits
-c806    used as a watchdog: main cpu reads then writes FF.
-    If FF was read, jp 0000h. Sound cpu zeroes it.
-
-c807(1p)    left    7           c809    DSW1(cpl'd)
-c808(2p)    down    6           c80a    DSW2(cpl'd)
-active_H    right   5           c80b    ip 1(cpl'd)
-        up  4
-        0   3
-        0   2
-        but2    1
-        but1    0
-
-c21d(main)  1p lives
-
-Main cpu writes to unmapped ports 0e,0f,05,03 at startup.
-Before playing, f1 is written to e802 and 00 to port 03.
-If flip screen dsw is on, ff is written to e802 an 00 to port 02, instead.
-
-                Interesting routines (main cpu)
-                -------------------------------
-4a3 wait A irq's
-432 init the Ath sprite
-569 reads a sequence from e803
-607 prints the Ath string (FF terminated). String info is stored at
-    65bc in the form of: attribute, dest. address, string address (5 bytes)
-b73 checks lives. If zero, writes 0 to port 04 then jp 0000h.
-    Before that, sets I to FF as a flag, for the startup ram check
-    routine, to not alter the credit counter.
-1523    put name in hi-scores?
-
--------------------------------Performan-----------------------------------
-                 Interesting RAM locations (Main CPU).
-                 -------------------------------------
-
-$8056            Hero counter
-$8057            Level counter
-$8006 - $8035    High score table
-$8609 - $860f    High score characters to display to screen for highest score
-
-
-***************************************************************************/
+/*
+ * Slap Fight driver by K.Wilkins Jan 1998
+ *
+ * Slap Fight - Taito
+ *
+ * The three drivers provided are identical, only the 1st CPU EPROM is different
+ * which shows up in the boot message, one if Japanese domestic and the other
+ * is English. The proms which MAY be the original slapfight ones currently
+ * give a hardware error and fail to boot.
+ *
+ * slapfigh - Arcade ROMs from Japan http://home.onestop.net/j_rom/
+ * slapboot - Unknown source
+ * slpboota - ROMS Dumped by KW 29/12/97 from unmarked Slap Fight board (bootleg?)
+ *
+ * PCB Details from slpboota boardset:
+ *
+ * Upper PCB (Sound board)
+ * Z80A CPU
+ * Toshiba TMM2016BP-10 (2KB SRAM)
+ * sf_s05 (Fujitsu MBM2764-25 8KB EPROM) - Sound CPU Code
+ *
+ * Yamaha YM2149F (Qty 2 - Pin compatible with AY-3-8190)
+ * Hitachi SRAM - HM6464 (8KB - Qty 4)
+ *
+ * sf_s01 (OKI M27256-N 32KB PROM)              Sprite Data (16x16 4bpp)
+ * sf_s02 (OKI M27256-N 32KB PROM)              Sprite Data
+ * sf_s03 (OKI M27256-N 32KB PROM)              Sprite Data
+ * sf_s04 (OKI M27256-N 32KB PROM)              Sprite Data
+ *
+ * Lower PCB
+ * Z80B CPU
+ * 12MHz Xtal
+ * Toshiba TMM2016BP-10 (2KB SRAM - Total Qty 6 = 2+2+1+1)
+ *
+ * sf_s10 (Fujitsu MBM2764-25 8KB EPROM)        Font/Character Data (8x8 2bpp)
+ * sf_s11 (Fujitsu MBM2764-25 8KB EPROM)
+ *
+ * sf_s06 (OKI M27256-N 32KB PROM)              Tile Data (8x8 4bpp)
+ * sf_s07 (OKI M27256-N 32KB PROM)              Tile Data
+ * sf_s08 (OKI M27256-N 32KB PROM)              Tile Data
+ * sf_s09 (OKI M27256-N 32KB PROM)              Tile Data
+ *
+ * sf_s16 (Fujitsu MBM2764-25 8KB EPROM)        Colour Tables (512B used?)
+ *
+ * sf_sH  (OKI M27256-N 32KB PROM)              Level Maps ???
+ *
+ * sf_s19 (NEC S27128 16KB EPROM)               CPU Code $0000-$3fff
+ * sf_s20 (Mitsubishi M5L27128K 16KB EPROM)     CPU Code $4000-$7fff
+ *
+ * Main CPU Memory Map
+ *
+ * $0000-$3fff    ROM (SF_S19)
+ * $4000-$7fff    ROM (SF_S20)
+ * $8000-$bfff    ROM (SF_SH) - This is a 32K ROM - Paged ????? How ????
+ *
+ * $c000-$c7ff    2K RAM
+ * $c800-$cfff    READ:Unknown H/W  WRITE:Unknown H/W (Upper PCB)
+ * $d000-$d7ff    Background RAM1
+ * $d800-$dfff    Background RAM2
+ * $e000-$e7ff    Sprite RAM
+ * $e800-$efff    READ:Unknown H/W  WRITE:Unknown H/W
+ * $f000-$f7ff    READ:SF_S16       WRITE:Character RAM
+ * $f800-$ffff    READ:Unknown H/W  WRITE:Attribute RAM
+ *
+ * $c800-$cfff    Appears to be RAM BUT 1st 0x10 bytes are swapped with
+ *                the sound CPU and visversa for READ OPERATIONS
+ *
+ * Write I/O MAP
+ * Addr    Address based write                     Data based write
+ *
+ * $00     Reset sound CPU
+ * $01     Clear sound CPU reset
+ * $02
+ * $03
+ * $04
+ * $05
+ * $06     Clear/Disable Hardware interrupt
+ * $07     Enable Hardware interrupt
+ * $08     LOW Bank select for SF_SH               X axis character scroll reg
+ * $09     HIGH Bank select for SF_SH              X axis pixel scroll reg
+ * $0a
+ * $0b
+ * $0c
+ * $0e
+ * $0f
+ *
+ * Read I/O Map
+ *
+ * $00     Status regsiter - cycle 0xc7, 0x55, 0x00  (Thanks to Dave Spicer for the info)
+ *
+ * Known Info
+ *
+ * 2K Character RAM at write only address $f000-$f7fff looks to be organised
+ * 64x32 chars with the screen rotated thru 90 degrees clockwise. There
+ * appears to be some kind of attribute(?) RAM above at $f800-$ffff organised
+ * in the same manner.
+ *
+ * From the look of data in the buffer it is arranged thus: 37x32 (HxW) which
+ * would make the overall frame buffer 296x256.
+ *
+ * Print function maybe around $09a2 based on info from log file.
+ *
+ * $e000 looks like sprite ram, setup routines at $0008.
+ *
+ * Sound System CPU Details
+ *
+ * Memory Map
+ * $0000-$1fff  ROM(SF_S5)
+ * $a080        AY-3-8910(PSG1) Register address
+ * $a081        AY-3-8910(PSG1) Read register
+ * $a082        AY-3-8910(PSG1) Write register
+ * $a090        AY-3-8910(PSG2) Register address
+ * $a091        AY-3-8910(PSG2) Read register
+ * $a092        AY-3-8910(PSG2) Write register
+ * $c800-$cfff  RAM(2K)
+ *
+ * Strangely the RAM hardware registers seem to be overlaid at $c800
+ * $00a6 routine here reads I/O ports and stores in, its not a straight
+ * copy, the data is mangled before storage:
+ * PSG1-E -> $c808
+ * PSG1-F -> $c80b
+ * PSG2-E -> $c809
+ * PSG2-F -> $c80a - DIP Switch Bank 2 (Test mode is here)
+ *
+ * -------------------------------GET STAR------------------------------------
+ *         following info by Luca Elia (l.elia@tin.it)
+ *
+ *                 Interesting locations
+ *
+ * c803    credits
+ * c806    used as a watchdog: main cpu reads then writes FF.
+ *     If FF was read, jp 0000h. Sound cpu zeroes it.
+ *
+ * c807(1p)    left    7           c809    DSW1(cpl'd)
+ * c808(2p)    down    6           c80a    DSW2(cpl'd)
+ * active_H    right   5           c80b    ip 1(cpl'd)
+ *         up  4
+ *         0   3
+ *         0   2
+ *         but2    1
+ *         but1    0
+ *
+ * c21d(main)  1p lives
+ *
+ * Main cpu writes to unmapped ports 0e,0f,05,03 at startup.
+ * Before playing, f1 is written to e802 and 00 to port 03.
+ * If flip screen dsw is on, ff is written to e802 an 00 to port 02, instead.
+ *
+ *                 Interesting routines (main cpu)
+ * 4a3 wait A irq's
+ * 432 init the Ath sprite
+ * 569 reads a sequence from e803
+ * 607 prints the Ath string (FF terminated). String info is stored at
+ *     65bc in the form of: attribute, dest. address, string address (5 bytes)
+ * b73 checks lives. If zero, writes 0 to port 04 then jp 0000h.
+ *     Before that, sets I to FF as a flag, for the startup ram check
+ *     routine, to not alter the credit counter.
+ * 1523    put name in hi-scores?
+ *
+ * -------------------------------Performan-----------------------------------
+ *                  Interesting RAM locations (Main CPU).
+ *
+ * $8056            Hero counter
+ * $8057            Level counter
+ * $8006 - $8035    High score table
+ * $8609 - $860f    High score characters to display to screen for highest score
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -294,7 +276,7 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd000, 0xd7ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xd800, 0xdfff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xe000, 0xe7ff) AM_READ(MRA8_RAM)
-//  AM_RANGE(0xe803, 0xe803) AM_READ(mcu_r) // MCU lives here
+/* AM_RANGE(0xe803, 0xe803) AM_READ(mcu_r) // MCU lives here */
 	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xf800, 0xffff) AM_READ(MRA8_RAM)
 ADDRESS_MAP_END
@@ -323,8 +305,8 @@ static ADDRESS_MAP_START( slapbtuk_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd000, 0xd7ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xd800, 0xdfff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xe000, 0xe7ff) AM_READ(MRA8_RAM)
-//  AM_RANGE(0xe803, 0xe803) AM_READ(getstar_e803_r)
-	AM_RANGE(0xec00, 0xefff) AM_READ(MRA8_ROM) // it reads a copy of the logo from here!
+/* AM_RANGE(0xe803, 0xe803) AM_READ(getstar_e803_r) */
+	AM_RANGE(0xec00, 0xefff) AM_READ(MRA8_ROM) /* it reads a copy of the logo from here! */
 	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xf800, 0xffff) AM_READ(MRA8_RAM)
 ADDRESS_MAP_END
@@ -346,7 +328,6 @@ static ADDRESS_MAP_START( slapbtuk_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( slapfight_readport, ADDRESS_SPACE_IO, 8 )
-	//AM_RANGE(0x00, 0x00) AM_READ(slapfight_port_00_r)	/* status register */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( readport, ADDRESS_SPACE_IO, 8 )
@@ -399,7 +380,7 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x00) AM_WRITE(slapfight_port_00_w)
 	AM_RANGE(0x01, 0x01) AM_WRITE(slapfight_port_01_w)
 	AM_RANGE(0x02, 0x03) AM_WRITE(slapfight_flipscreen_w)
-//  AM_RANGE(0x04, 0x04) AM_WRITE(getstar_port_04_w)
+/* AM_RANGE(0x04, 0x04) AM_WRITE(getstar_port_04_w) */
 	AM_RANGE(0x06, 0x06) AM_WRITE(slapfight_port_06_w)
 	AM_RANGE(0x07, 0x07) AM_WRITE(slapfight_port_07_w)
 	AM_RANGE(0x08, 0x08) AM_WRITE(slapfight_port_08_w)	/* select bank 0 */
@@ -424,7 +405,7 @@ static ADDRESS_MAP_START( perfrman_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa090, 0xa090) AM_WRITE(AY8910_control_port_1_w)
 	AM_RANGE(0xa092, 0xa092) AM_WRITE(AY8910_write_port_1_w)
 	AM_RANGE(0xa0e0, 0xa0e0) AM_WRITE(getstar_sh_intenable_w) /* maybe a0f0 also -LE */
-//  AM_RANGE(0xa0f0, 0xa0f0) AM_WRITE(MWA8_NOP)
+/* AM_RANGE(0xa0f0, 0xa0f0) AM_WRITE(MWA8_NOP) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -511,7 +492,7 @@ INPUT_PORTS_START( perfrman )
 	PORT_DIPSETTING(    0x08, DEF_STR( On ) )
 	PORT_DIPNAME( 0x07, 0x07, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 3C_1C ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
+/* PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) ) */
 	PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x07, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 2C_3C ) )
@@ -551,7 +532,7 @@ INPUT_PORTS_START( tigerh )
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x07, 0x07, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 3C_1C ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
+/* PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) ) */
 	PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x07, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 2C_3C ) )
@@ -673,7 +654,7 @@ INPUT_PORTS_START( getstar )
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x07, 0x07, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 3C_1C ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
+/* PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) ) */
 	PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x07, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 2C_3C ) )
@@ -751,7 +732,7 @@ INPUT_PORTS_START( getstarj )
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x07, 0x07, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 3C_1C ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
+/* PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) ) */
 	PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x07, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 2C_3C ) )
@@ -824,7 +805,7 @@ INPUT_PORTS_START( getstarb )
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x07, 0x07, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 3C_1C ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
+/* PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) ) */
 	PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x07, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 2C_3C ) )
@@ -896,7 +877,7 @@ INPUT_PORTS_START( gtstarba )
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x07, 0x07, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 3C_1C ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
+/* PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) ) */
 	PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x07, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 2C_3C ) )
@@ -1370,8 +1351,10 @@ ROM_START( tigerh2 )
 	ROM_LOAD( "a47_03.bin",   0x0000,  0x2000, CRC(d105260f) SHA1(f6a0e393e29354bb37fb723828f3267d030a45ea) )
 
 	ROM_REGION( 0x0800, REGION_CPU3, 0 )
-	/* is this the right mcu for this set? the mcu handling code in the roms seems patched and it doesn't
-       work correctly */
+	/*
+	 * is this the right mcu for this set? the mcu handling code in the roms seems patched and it doesn't
+	 * work correctly
+	 */
 	ROM_LOAD( "a47_14.6a",   0x0000, 0x0800, CRC(4042489f) SHA1(b977e0821b6b1aa5a0a0f349cd78150af1a231df) )
 
 	ROM_REGION( 0x04000, REGION_GFX1, ROMREGION_DISPOSE )
@@ -1626,7 +1609,7 @@ ROM_START( slapfgtr )
 	ROM_REGION( 0x18000, REGION_CPU1, 0 )
 	ROM_LOAD( "k1-10.u90", 0x00000, 0x4000, CRC(2efe47af) SHA1(69ce3e83a0d8fa5ee4737c741d31cf32db6b9919) )
 	ROM_LOAD( "k1-09.u89", 0x04000, 0x4000, CRC(17c187c5) SHA1(6e1fd651f56036d1c6c830de8479df25fc182c10) )
-	ROM_LOAD( "k1-08.u88", 0x0e000, 0x2000, CRC(945af97f) SHA1(4d901be477b6101338eb1d86497e1bdc57f9c1b4) ) // contains another copy of the logo tilemap read at ec00!
+	ROM_LOAD( "k1-08.u88", 0x0e000, 0x2000, CRC(945af97f) SHA1(4d901be477b6101338eb1d86497e1bdc57f9c1b4) ) /* contains another copy of the logo tilemap read at ec00! */
 	ROM_LOAD( "k1-07.u87",    0x10000, 0x8000, CRC(3c42e4a7) SHA1(8e4da1e6e73603e484ba4f5609ac9ea92999a526) )	/* banked at 8000 */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )     /* 64k for the audio CPU */
@@ -1797,8 +1780,7 @@ ROM_START( gtstarba )
 
 	ROM_REGION( 0x04000, REGION_GFX1, ROMREGION_DISPOSE )	/* Region 1 - temporary for gfx */
 	/* these roms were in the set, but they're corrupt */
-//  ROM_LOAD( "gs_rb_8.bin",   0x00000, 0x2000, CRC(a30aaf04) SHA1(2509554c3851a68eaec1cadc01f4d69c7aa2c09d) )  /* Chars */
-//  ROM_LOAD( "gs_rb_7.bin",   0x02000, 0x2000, CRC(f47a93c6) SHA1(441fee1fb195bb2583d220f30dfcff617a31742a) )
+/* ROM_LOAD( "gs_rb_7.bin",   0x02000, 0x2000, CRC(f47a93c6) SHA1(441fee1fb195bb2583d220f30dfcff617a31742a) ) */
 	/* use the original roms instead */
 	ROM_LOAD( "a68_05.bin",   0x00000, 0x2000, CRC(e3d409e7) SHA1(0b6be4767f110729f4dd1a472ef8d9a0c718b684) )  /* Chars */
 	ROM_LOAD( "a68_04.bin",   0x02000, 0x2000, CRC(6e5ac9d4) SHA1(74f90b7a1ceb3b1c2fd92dff100d92dea0155530) )
@@ -1851,9 +1833,11 @@ READ8_HANDLER( gtstarba_port_0_read )
 READ8_HANDLER( gtstarba_dpram_r )
 {
 	/* requires this or it gets stuck with 'rom test' on screen */
-	/* it is possible the program roms are slighly corrupt like the gfx roms, or
-       that the bootleg simply shouldn't execute the code due to the modified
-       roms */
+	/*
+	 * it is possible the program roms are slighly corrupt like the gfx roms, or
+	 * that the bootleg simply shouldn't execute the code due to the modified
+	 * roms
+	 */
 	if (activecpu_get_pc()==0x6d54) return 0xff;
 	return slapfight_dpram[offset];
 }
@@ -1872,8 +1856,8 @@ READ8_HANDLER( slapfigh_mcu_r )
 	/* pass initial checks */
 	int protvalues[] = { 0xc7, 0x55, -1 };
 
-	if ((activecpu_get_pc()==0x1369) || // slapfigh
-		(activecpu_get_pc()==0x136d)) // slapfiga
+	if ((activecpu_get_pc()==0x1369) || /* slapfigh */
+		(activecpu_get_pc()==0x136d)) /* slapfiga */
 	{
 		int retdat = protvalues[slapfigh_prot_pos];
 		if (retdat == -1)
@@ -1903,7 +1887,7 @@ static DRIVER_INIT( slapfight )
  }
 
 
-/*   ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT    MONITOR COMPANY    FULLNAME     FLAGS ) */
+/* ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT    MONITOR COMPANY    FULLNAME     FLAGS ) */
 GAME( 1985, perfrman, 0,        perfrman, perfrman, 0,        ROT270, "[Toaplan] Data East Corporation","Performan (Japan)", 0 )
 GAME( 1985, perfrmau, perfrman, perfrman, perfrman, 0,        ROT270, "[Toaplan] Data East USA",        "Performan (US)", 0 )
 GAME( 1985, tigerh,   0,        tigerh,   tigerh,   tigerh,   ROT270, "Taito America Corp.", "Tiger Heli (US)", GAME_NO_COCKTAIL )
@@ -1916,7 +1900,7 @@ GAME( 1986, slapfigh, alcon,    slapfight,slapfigh, slapfight,ROT270, "Taito",  
 GAME( 1986, slapfiga, alcon,    slapfight,slapfigh, slapfight,ROT270, "Taito",    "Slap Fight (set 2)", GAME_NO_COCKTAIL )
 GAME( 1986, slapbtjp, alcon,    slapfigh, slapfigh, 0,        ROT270, "bootleg",  "Slap Fight (Japan bootleg)", GAME_NO_COCKTAIL )
 GAME( 1986, slapbtuk, alcon,    slapbtuk, slapfigh, 0,        ROT270, "bootleg",  "Slap Fight (English bootleg)", GAME_NO_COCKTAIL )
-GAME( 1986, slapfgtr, alcon,    slapbtuk, slapfigh, 0,        ROT270, "bootleg",  "Slap Fight (bootleg)", GAME_NO_COCKTAIL ) // PCB labeled 'slap fighter'
+GAME( 1986, slapfgtr, alcon,    slapbtuk, slapfigh, 0,        ROT270, "bootleg",  "Slap Fight (bootleg)", GAME_NO_COCKTAIL ) /* PCB labeled 'slap fighter' */
 GAME( 1986, grdian,   0,        slapfight,getstar,  slapfight,ROT0,   "Toaplan / Taito America Corporation (Kitkorp license)",  "Guardian (US)", GAME_NO_COCKTAIL )
 GAME( 1986, getstarj, grdian,   slapfight,getstarj, slapfight,ROT0,   "Taito",  "Get Star (Japan)", GAME_NO_COCKTAIL )
 GAME( 1986, getstarb, grdian,   slapfigh, getstarb, getstarb, ROT0,   "bootleg","Get Star (bootleg, set 1)", GAME_NO_COCKTAIL )

@@ -1,192 +1,184 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Andrea Mazzoleni
 
-/*************************************************************************
-
-    3dfx Voodoo Graphics SST-1/2 emulator
-
-    emulator by Aaron Giles
-
-    --------------------------
-
-    Specs:
-
-    Voodoo 1 (SST1):
-        2,4MB frame buffer RAM
-        1,2,4MB texture RAM
-        50MHz clock frequency
-        clears @ 2 pixels/clock (RGB and depth simultaneously)
-        renders @ 1 pixel/clock
-        64 entry PCI FIFO
-        memory FIFO up to 65536 entries
-
-    Voodoo 2:
-        2,4MB frame buffer RAM
-        2,4,8,16MB texture RAM
-        90MHz clock frquency
-        clears @ 2 pixels/clock (RGB and depth simultaneously)
-        renders @ 1 pixel/clock
-        ultrafast clears @ 16 pixels/clock
-        128 entry PCI FIFO
-        memory FIFO up to 65536 entries
-
-    Voodoo Banshee (h3):
-        Integrated VGA support
-        2,4,8MB frame buffer RAM
-        90MHz clock frquency
-        clears @ 2 pixels/clock (RGB and depth simultaneously)
-        renders @ 1 pixel/clock
-        ultrafast clears @ 32 pixels/clock
-
-    Voodoo 3 ("Avenger"/h4):
-        Integrated VGA support
-        4,8,16MB frame buffer RAM
-        143MHz clock frquency
-        clears @ 2 pixels/clock (RGB and depth simultaneously)
-        renders @ 1 pixel/clock
-        ultrafast clears @ 32 pixels/clock
-
-    --------------------------
-
-    still to be implemented:
-        * trilinear textures
-
-    things to verify:
-        * floating Z buffer
-
-
-iterated RGBA = 12.12 [24 bits]
-iterated Z    = 20.12 [32 bits]
-iterated W    = 18.32 [48 bits]
-
->mamepm blitz
-Stall PCI for HWM: 1
-PCI FIFO Empty Entries LWM: D
-LFB -> FIFO: 1
-Texture -> FIFO: 1
-Memory FIFO: 1
-Memory FIFO HWM: 2000
-Memory FIFO Write Burst HWM: 36
-Memory FIFO LWM for PCI: 5
-Memory FIFO row start: 120
-Memory FIFO row rollover: 3FF
-Video dither subtract: 0
-DRAM banking: 1
-Triple buffer: 0
-Video buffer offset: 60
-DRAM banking: 1
-
->mamepm wg3dh
-Stall PCI for HWM: 1
-PCI FIFO Empty Entries LWM: D
-LFB -> FIFO: 1
-Texture -> FIFO: 1
-Memory FIFO: 1
-Memory FIFO HWM: 2000
-Memory FIFO Write Burst HWM: 36
-Memory FIFO LWM for PCI: 5
-Memory FIFO row start: C0
-Memory FIFO row rollover: 3FF
-Video dither subtract: 0
-DRAM banking: 1
-Triple buffer: 0
-Video buffer offset: 40
-DRAM banking: 1
-
-
-As a point of reference, the 3D engine uses the following algorithm to calculate the linear memory address as a
-function of the video buffer offset (fbiInit2 bits(19:11)), the number of 32x32 tiles in the X dimension (fbiInit1
-bits(7:4) and bit(24)), X, and Y:
-
-    tilesInX[4:0] = {fbiInit1[24], fbiInit1[7:4], fbiInit6[30]}
-    rowBase = fbiInit2[19:11]
-    rowStart = ((Y>>5) * tilesInX) >> 1
-
-    if (!(tilesInX & 1))
-    {
-        rowOffset = (X>>6);
-        row[9:0] = rowStart + rowOffset (for color buffer 0)
-        row[9:0] = rowBase + rowStart + rowOffset (for color buffer 1)
-        row[9:0] = (rowBase<<1) + rowStart + rowOffset (for depth/alpha buffer when double color buffering[fbiInit5[10:9]=0])
-        row[9:0] = (rowBase<<1) + rowStart + rowOffset (for color buffer 2 when triple color buffering[fbiInit5[10:9]=1 or 2])
-        row[9:0] = (rowBase<<1) + rowBase + rowStart + rowOffset (for depth/alpha buffer when triple color buffering[fbiInit5[10:9]=2])
-        column[8:0] = ((Y % 32) <<4) + ((X % 32)>>1)
-        ramSelect[1] = ((X&0x20) ? 1 : 0) (for color buffers)
-        ramSelect[1] = ((X&0x20) ? 0 : 1) (for depth/alpha buffers)
-    }
-    else
-    {
-        rowOffset = (!(Y&0x20)) ? (X>>6) : ((X>31) ? (((X-32)>>6)+1) : 0)
-        row[9:0] = rowStart + rowOffset (for color buffer 0)
-        row[9:0] = rowBase + rowStart + rowOffset (for color buffer 1)
-        row[9:0] = (rowBase<<1) + rowStart + rowOffset (for depth/alpha buffer when double color buffering[fbiInit5[10:9]=0])
-        row[9:0] = (rowBase<<1) + rowStart + rowOffset (for color buffer 2 when triple color buffering[fbiInit5[10:9]=1 or 2])
-        row[9:0] = (rowBase<<1) + rowBase + rowStart + rowOffset (for depth/alpha buffer when triple color buffering[fbiInit5[10:9]=2])
-        column[8:0] = ((Y % 32) <<4) + ((X % 32)>>1)
-        ramSelect[1] = (((X&0x20)^(Y&0x20)) ? 1 : 0) (for color buffers)
-        ramSelect[1] = (((X&0x20)^(Y&0x20)) ? 0 : 1) (for depth/alpha buffers)
-    }
-    ramSelect[0] = X % 2
-    pixelMemoryAddress[21:0] = (row[9:0]<<12) + (column[8:0]<<3) + (ramSelect[1:0]<<1)
-    bankSelect = pixelMemoryAddress[21]
-
-**************************************************************************/
+/*
+ *     3dfx Voodoo Graphics SST-1/2 emulator
+ *
+ *     emulator by Aaron Giles
+ *
+ *     Specs:
+ *
+ *     Voodoo 1 (SST1):
+ *         2,4MB frame buffer RAM
+ *         1,2,4MB texture RAM
+ *         50MHz clock frequency
+ *         clears @ 2 pixels/clock (RGB and depth simultaneously)
+ *         renders @ 1 pixel/clock
+ *         64 entry PCI FIFO
+ *         memory FIFO up to 65536 entries
+ *
+ *     Voodoo 2:
+ *         2,4MB frame buffer RAM
+ *         2,4,8,16MB texture RAM
+ *         90MHz clock frquency
+ *         clears @ 2 pixels/clock (RGB and depth simultaneously)
+ *         renders @ 1 pixel/clock
+ *         ultrafast clears @ 16 pixels/clock
+ *         128 entry PCI FIFO
+ *         memory FIFO up to 65536 entries
+ *
+ *     Voodoo Banshee (h3):
+ *         Integrated VGA support
+ *         2,4,8MB frame buffer RAM
+ *         90MHz clock frquency
+ *         clears @ 2 pixels/clock (RGB and depth simultaneously)
+ *         renders @ 1 pixel/clock
+ *         ultrafast clears @ 32 pixels/clock
+ *
+ *     Voodoo 3 ("Avenger"/h4):
+ *         Integrated VGA support
+ *         4,8,16MB frame buffer RAM
+ *         143MHz clock frquency
+ *         clears @ 2 pixels/clock (RGB and depth simultaneously)
+ *         renders @ 1 pixel/clock
+ *         ultrafast clears @ 32 pixels/clock
+ *
+ *     still to be implemented:
+ *         * trilinear textures
+ *
+ *     things to verify:
+ *         * floating Z buffer
+ *
+ * iterated RGBA = 12.12 [24 bits]
+ * iterated Z    = 20.12 [32 bits]
+ * iterated W    = 18.32 [48 bits]
+ *
+ * >mamepm blitz
+ * Stall PCI for HWM: 1
+ * PCI FIFO Empty Entries LWM: D
+ * LFB -> FIFO: 1
+ * Texture -> FIFO: 1
+ * Memory FIFO: 1
+ * Memory FIFO HWM: 2000
+ * Memory FIFO Write Burst HWM: 36
+ * Memory FIFO LWM for PCI: 5
+ * Memory FIFO row start: 120
+ * Memory FIFO row rollover: 3FF
+ * Video dither subtract: 0
+ * DRAM banking: 1
+ * Triple buffer: 0
+ * Video buffer offset: 60
+ * DRAM banking: 1
+ *
+ * >mamepm wg3dh
+ * Stall PCI for HWM: 1
+ * PCI FIFO Empty Entries LWM: D
+ * LFB -> FIFO: 1
+ * Texture -> FIFO: 1
+ * Memory FIFO: 1
+ * Memory FIFO HWM: 2000
+ * Memory FIFO Write Burst HWM: 36
+ * Memory FIFO LWM for PCI: 5
+ * Memory FIFO row start: C0
+ * Memory FIFO row rollover: 3FF
+ * Video dither subtract: 0
+ * DRAM banking: 1
+ * Triple buffer: 0
+ * Video buffer offset: 40
+ * DRAM banking: 1
+ *
+ * As a point of reference, the 3D engine uses the following algorithm to calculate the linear memory address as a
+ * function of the video buffer offset (fbiInit2 bits(19:11)), the number of 32x32 tiles in the X dimension (fbiInit1
+ * bits(7:4) and bit(24)), X, and Y:
+ *
+ *     tilesInX[4:0] = {fbiInit1[24], fbiInit1[7:4], fbiInit6[30]}
+ *     rowBase = fbiInit2[19:11]
+ *     rowStart = ((Y>>5) * tilesInX) >> 1
+ *
+ *     if (!(tilesInX & 1))
+ *     {
+ *         rowOffset = (X>>6);
+ *         row[9:0] = rowStart + rowOffset (for color buffer 0)
+ *         row[9:0] = rowBase + rowStart + rowOffset (for color buffer 1)
+ *         row[9:0] = (rowBase<<1) + rowStart + rowOffset (for depth/alpha buffer when double color buffering[fbiInit5[10:9]=0])
+ *         row[9:0] = (rowBase<<1) + rowStart + rowOffset (for color buffer 2 when triple color buffering[fbiInit5[10:9]=1 or 2])
+ *         row[9:0] = (rowBase<<1) + rowBase + rowStart + rowOffset (for depth/alpha buffer when triple color buffering[fbiInit5[10:9]=2])
+ *         column[8:0] = ((Y % 32) <<4) + ((X % 32)>>1)
+ *         ramSelect[1] = ((X&0x20) ? 1 : 0) (for color buffers)
+ *         ramSelect[1] = ((X&0x20) ? 0 : 1) (for depth/alpha buffers)
+ *     }
+ *     else
+ *     {
+ *         rowOffset = (!(Y&0x20)) ? (X>>6) : ((X>31) ? (((X-32)>>6)+1) : 0)
+ *         row[9:0] = rowStart + rowOffset (for color buffer 0)
+ *         row[9:0] = rowBase + rowStart + rowOffset (for color buffer 1)
+ *         row[9:0] = (rowBase<<1) + rowStart + rowOffset (for depth/alpha buffer when double color buffering[fbiInit5[10:9]=0])
+ *         row[9:0] = (rowBase<<1) + rowStart + rowOffset (for color buffer 2 when triple color buffering[fbiInit5[10:9]=1 or 2])
+ *         row[9:0] = (rowBase<<1) + rowBase + rowStart + rowOffset (for depth/alpha buffer when triple color buffering[fbiInit5[10:9]=2])
+ *         column[8:0] = ((Y % 32) <<4) + ((X % 32)>>1)
+ *         ramSelect[1] = (((X&0x20)^(Y&0x20)) ? 1 : 0) (for color buffers)
+ *         ramSelect[1] = (((X&0x20)^(Y&0x20)) ? 0 : 1) (for depth/alpha buffers)
+ *     }
+ *     ramSelect[0] = X % 2
+ *     pixelMemoryAddress[21:0] = (row[9:0]<<12) + (column[8:0]<<3) + (ramSelect[1:0]<<1)
+ *     bankSelect = pixelMemoryAddress[21]
+ */
 
 /*
-    Differences from MAME:
-
-    Triangles and fast fills are queued with the polylgcy.c manager instead
-    of being rendered immediately, like the MAME versions from 0.121 to the
-    2021 rewrite, and the queued scanlines are rendered in parallel with
-    OpenMP, in the OSD async thread while the emulation continues. Unlike
-    those MAME versions, every register read by the rasterizers is sampled
-    in the poly_extra_data of the triangle, so the register writes don't
-    need to wait for the queued rendering. The queue is rendered
-    (voodoo_wait) only before the accesses that need the rendered frame
-    buffer or that change data referenced by the queued triangles: LFB
-    accesses, texture writes to the memory regions read by the queued
-    triangles, fog table writes and frame buffer layout changes. The swaps
-    don't wait, and the screen updates wait only for the rendering queued
-    before the last swap, so the rendering of a frame continues while the
-    next one is emulated. The NCC and palette lookup tables changed while
-    referenced by the queued triangles are moved to a new storage from a
-    pool, so the games that change them between the triangles don't break
-    the queue in small batches.
-    The scanline extents are computed with the original integer edge
-    walking, so the output is the same of the serial rendering. The stipple
-    register is rotated only when the rotating stipple is enabled, and these
-    triangles are rendered serially to keep the rotation order.
-    The rasterizers leave out the TMUs that don't change the texel, like
-    the 2021 rewrite: TMU1 when TMU0 returns its own texel, TMU0 when it
-    returns the TMU1 texel unchanged, and both when the color path doesn't
-    read the texel. The decision is taken for each triangle, with the TMUs
-    disabled by LOD min, and it's part of the rasterizer key, together
-    with a single form of the identity texture equations.
-    The pixel counters are estimated when the triangles are queued and the
-    LFB pixels written, with all the pixels passing every test, so the pixel
-    pipeline doesn't count them and the counter reads don't wait for the
-    rendering. The games read them for frame statistics (gauntleg, gauntdl,
-    mace, sfrush, sfrushrk, hangplt, nbapbp) and in a boot test of the
-    chroma key failures, which still read 0.
-    With the fast rendering (misc_render fast), the textures are always
-    point sampled, ignoring the bilinear filter of the texture mode, for
-    the speed. With misc_render auto, the default, the OSD switches between
-    the fast and the accurate rendering with the emulation load, and the
-    new mode is taken at the buffer swap, so every displayed frame is
-    rendered with a single mode. The mode is sampled in the triangles when
-    they are queued, so the switch doesn't wait for the rendering.
-    The table of the specialized rasterizers is the MAME one before the 2021
-    rewrite, merged with the AdvanceMAME entries and with the ones profiled
-    on nbashowt, cartfury, sf2049, sfrush and hangplt.
-    The rasterizers clip the scanlines before the pixel loop, skip the
-    blending of the opaque pixels and the texture combination of the
-    identity equations, reuse the perspective lookup across the scanlines
-    where its input is constant, and filter the textures and interpolate the
-    colors with SSE2 and NEON (voodsimd.h).
-    The pipelined LFB writes store the depth as written, without the W/Z
-    conversion and the depth bias, else the Golden Tee Fore! golfer fails
-    the depth test and disappears.
-*/
+ * Differences from MAME:
+ *
+ * Triangles and fast fills are queued with the polylgcy.c manager instead
+ * of being rendered immediately, like the MAME versions from 0.121 to the
+ * 2021 rewrite, and the queued scanlines are rendered in parallel with
+ * OpenMP, in the OSD async thread while the emulation continues. Unlike
+ * those MAME versions, every register read by the rasterizers is sampled
+ * in the poly_extra_data of the triangle, so the register writes don't
+ * need to wait for the queued rendering. The queue is rendered
+ * (voodoo_wait) only before the accesses that need the rendered frame
+ * buffer or that change data referenced by the queued triangles: LFB
+ * accesses, texture writes to the memory regions read by the queued
+ * triangles, fog table writes and frame buffer layout changes. The swaps
+ * don't wait, and the screen updates wait only for the rendering queued
+ * before the last swap, so the rendering of a frame continues while the
+ * next one is emulated. The NCC and palette lookup tables changed while
+ * referenced by the queued triangles are moved to a new storage from a
+ * pool, so the games that change them between the triangles don't break
+ * the queue in small batches.
+ * The scanline extents are computed with the original integer edge
+ * walking, so the output is the same of the serial rendering. The stipple
+ * register is rotated only when the rotating stipple is enabled, and these
+ * triangles are rendered serially to keep the rotation order.
+ * The rasterizers leave out the TMUs that don't change the texel, like
+ * the 2021 rewrite: TMU1 when TMU0 returns its own texel, TMU0 when it
+ * returns the TMU1 texel unchanged, and both when the color path doesn't
+ * read the texel. The decision is taken for each triangle, with the TMUs
+ * disabled by LOD min, and it's part of the rasterizer key, together
+ * with a single form of the identity texture equations.
+ * The pixel counters are estimated when the triangles are queued and the
+ * LFB pixels written, with all the pixels passing every test, so the pixel
+ * pipeline doesn't count them and the counter reads don't wait for the
+ * rendering. The games read them for frame statistics (gauntleg, gauntdl,
+ * mace, sfrush, sfrushrk, hangplt, nbapbp) and in a boot test of the
+ * chroma key failures, which still read 0.
+ * With the fast rendering (misc_render fast), the textures are always
+ * point sampled, ignoring the bilinear filter of the texture mode, for
+ * the speed. With misc_render auto, the default, the OSD switches between
+ * the fast and the accurate rendering with the emulation load, and the
+ * new mode is taken at the buffer swap, so every displayed frame is
+ * rendered with a single mode. The mode is sampled in the triangles when
+ * they are queued, so the switch doesn't wait for the rendering.
+ * The table of the specialized rasterizers is the MAME one before the 2021
+ * rewrite, merged with the AdvanceMAME entries and with the ones profiled
+ * on nbashowt, cartfury, sf2049, sfrush and hangplt.
+ * The rasterizers clip the scanlines before the pixel loop, skip the
+ * blending of the opaque pixels and the texture combination of the
+ * identity equations, reuse the perspective lookup across the scanlines
+ * where its input is constant, and filter the textures and interpolate the
+ * colors with SSE2 and NEON (voodsimd.h).
+ * The pipelined LFB writes store the depth as written, without the W/Z
+ * conversion and the depth bias, else the Golden Tee Fore! golfer fails
+ * the depth test and disappears.
+ */
 
 #ifndef EXPAND_RASTERIZERS
 #define EXPAND_RASTERIZERS
@@ -199,12 +191,6 @@ bits(7:4) and bit(24)), X, and Y:
 #include "vooddefs.h"
 #include <math.h>
 
-
-/*************************************
- *
- *  Debugging
- *
- *************************************/
 
 #define DEBUG_DEPTH			(0)
 #define DEBUG_LOD			(0)
@@ -223,12 +209,6 @@ bits(7:4) and bit(24)), X, and Y:
 
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static voodoo_state *voodoo[MAX_VOODOO];
 
 /* the driver composes the screen, so the video dimensions don't change the visible area */
@@ -238,12 +218,6 @@ static int voodoo_fixed_screen[MAX_VOODOO];
 UINT32 reciplog[(2 << RECIPLOG_LOOKUP_BITS) + 2];
 
 
-
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
 
 static void init_fbi(voodoo_state *v, fbi_state *f, void *memory, int fbmem);
 static void init_tmu_shared(tmu_shared_state *s);
@@ -285,12 +259,6 @@ static void lookup_restore(voodoo_state *v);
 
 
 
-/*************************************
- *
- *  Specific rasterizers
- *
- *************************************/
-
 #define RASTERIZER_ENTRY(fbzcp, alpha, fog, fbz, tex0, tex1) \
 	RASTERIZER(fbzcp##_##alpha##_##fog##_##fbz##_##tex0##_##tex1, (((tex1) != TEXMODE_NONE) ? 2 : ((tex0) != TEXMODE_NONE) ? 1 : 0), fbzcp, fbz, alpha, fog, tex0, tex1)
 
@@ -299,12 +267,6 @@ static void lookup_restore(voodoo_state *v);
 #undef RASTERIZER_ENTRY
 
 
-
-/*************************************
- *
- *  Rasterizer table
- *
- *************************************/
 
 #define RASTERIZER_ENTRY(fbzcp, alpha, fog, fbz, tex0, tex1) \
 	{ NULL, raster_##fbzcp##_##alpha##_##fog##_##fbz##_##tex0##_##tex1, FALSE, 0, 0, fbzcp, alpha, fog, fbz, tex0, tex1 },
@@ -318,12 +280,6 @@ static const raster_info predef_raster_table[] =
 #undef RASTERIZER_ENTRY
 
 
-
-/*************************************
- *
- *  Main create routine
- *
- *************************************/
 
 int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem1_in_mb)
 {
@@ -474,12 +430,6 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 
 
 
-/*************************************
- *
- *  Video update
- *
- *************************************/
-
 void voodoo_update(int which, mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	voodoo_state *v = voodoo[which];
@@ -615,12 +565,6 @@ void voodoo_update(int which, mame_bitmap *bitmap, const rectangle *cliprect)
 
 
 
-/*************************************
- *
- *  Chip reset
- *
- *************************************/
-
 void voodoo_reset(int which)
 {
 	soft_reset(voodoo[which]);
@@ -666,12 +610,6 @@ void voodoo_set_fixed_screen(int which, int fixed)
 
 
 
-/*************************************
- *
- *  Specific write handlers
- *
- *************************************/
-
 WRITE32_HANDLER( voodoo_0_w )
 {
 	voodoo_w(voodoo[0], offset, data, mem_mask);
@@ -685,12 +623,6 @@ WRITE32_HANDLER( voodoo_1_w )
 
 
 
-/*************************************
- *
- *  Specific read handlers
- *
- *************************************/
-
 READ32_HANDLER( voodoo_0_r )
 {
 	return voodoo_r(voodoo[0], offset);
@@ -703,12 +635,6 @@ READ32_HANDLER( voodoo_1_r )
 }
 
 
-
-/*************************************
- *
- *  Specific Banshee write handlers
- *
- *************************************/
 
 WRITE32_HANDLER( banshee_0_w )
 {
@@ -747,12 +673,6 @@ WRITE32_HANDLER( banshee_io_1_w )
 
 
 
-
-/*************************************
- *
- *  Specific Banshee read handlers
- *
- *************************************/
 
 READ32_HANDLER( banshee_0_r )
 {
@@ -802,12 +722,6 @@ READ32_HANDLER( banshee_rom_1_r )
 }
 
 
-
-/*************************************
- *
- *  Common initialization
- *
- *************************************/
 
 static void init_fbi(voodoo_state *v, fbi_state *f, void *memory, int fbmem)
 {
@@ -957,18 +871,12 @@ static void init_tmu(voodoo_state *v, tmu_state *t, int type, voodoo_reg *reg, v
 
 
 
-/*************************************
- *
- *  Queued rendering
- *
- *************************************/
-
-/*
-    Render all the queued triangles and fast fills, and add the per-thread
-    statistics to the registers. Must be called before any access that reads
-    the rendered pixels or the statistics, and before any change of data that
-    the queued triangles reference instead of copying (see poly_extra_data).
-*/
+/**
+ * Render all the queued triangles and fast fills, and add the per-thread
+ * statistics to the registers. Must be called before any access that reads
+ * the rendered pixels or the statistics, and before any change of data that
+ * the queued triangles reference instead of copying (see poly_extra_data).
+ */
 static void voodoo_wait(voodoo_state *v)
 {
 	int i;
@@ -994,7 +902,9 @@ static void voodoo_wait(voodoo_state *v)
 }
 
 
-/* sample the registers read by the pixel pipeline */
+/**
+ * Sample the registers read by the pixel pipeline
+ */
 INLINE void setup_extra_regs(voodoo_state *v, poly_extra_data *extra)
 {
 	extra->state = v;
@@ -1017,7 +927,9 @@ INLINE void setup_extra_regs(voodoo_state *v, poly_extra_data *extra)
 }
 
 
-/* sample the parameters read by the texture pipeline */
+/**
+ * Sample the parameters read by the texture pipeline
+ */
 INLINE void setup_extra_tmu(tmu_raster *r, const tmu_state *t)
 {
 	r->ram = t->ram;
@@ -1049,12 +961,12 @@ INLINE void setup_extra_tmu(tmu_raster *r, const tmu_state *t)
 }
 
 
-/*
-    Record what the triangle just queued reads from the TMU: the lookup
-    table, that is moved before changing it, and the texture memory
-    regions, that are waited before writing them. Both are released by
-    voodoo_wait().
-*/
+/**
+ * Record what the triangle just queued reads from the TMU: the lookup
+ * table, that is moved before changing it, and the texture memory
+ * regions, that are waited before writing them. Both are released by
+ * voodoo_wait().
+ */
 INLINE void capture_tmu(tmu_state *t)
 {
 	UINT32 first, count;
@@ -1089,7 +1001,9 @@ INLINE int texture_pending(const tmu_state *t, UINT32 addr)
 }
 
 
-/* point the lookups of the TMU to the current tables */
+/**
+ * Point the lookups of the TMU to the current tables
+ */
 static void update_tmu_lookup(tmu_state *t)
 {
 	t->texel[1] = t->texel[9] = t->ncc[TEXMODE_NCC_TABLE_SELECT(t->reg[textureMode].u)].texel;
@@ -1103,11 +1017,11 @@ static void update_tmu_lookup(tmu_state *t)
 }
 
 
-/*
-    Move a lookup table referenced by the queued triangles to a new storage
-    before changing it, so the queued triangles keep reading the previous
-    content. When the pool is exhausted, wait for the queue instead.
-*/
+/**
+ * Move a lookup table referenced by the queued triangles to a new storage
+ * before changing it, so the queued triangles keep reading the previous
+ * content. When the pool is exhausted, wait for the queue instead.
+ */
 static void unshare_lookup(voodoo_state *v, rgb_t **table, UINT8 *shared, int copy)
 {
 	rgb_t *fresh;
@@ -1127,7 +1041,9 @@ static void unshare_lookup(voodoo_state *v, rgb_t **table, UINT8 *shared, int co
 }
 
 
-/* return the lookup tables to their own storage, with the queue empty */
+/**
+ * Return the lookup tables to their own storage, with the queue empty
+ */
 static void lookup_restore(voodoo_state *v)
 {
 	int i, n;
@@ -1160,7 +1076,9 @@ static void lookup_restore(voodoo_state *v)
 }
 
 
-/* the palette entries are written in place by ncc_table_write() */
+/**
+ * The palette entries are written in place by ncc_table_write()
+ */
 static void unshare_palette(voodoo_state *v, tmu_state *t, offs_t regnum, UINT32 data)
 {
 	if (regnum < 4 || !(data & 0x80000000) || !t->ncc[0].palette)
@@ -1174,12 +1092,6 @@ static void unshare_palette(voodoo_state *v, tmu_state *t, offs_t regnum, UINT32
 }
 
 
-
-/*************************************
- *
- *  VBLANK management
- *
- *************************************/
 
 static void swap_buffers(voodoo_state *v)
 {
@@ -1361,12 +1273,6 @@ static void vblank_callback(void *param)
 
 
 
-/*************************************
- *
- *  Chip reset
- *
- *************************************/
-
 static void reset_counters(voodoo_state *v)
 {
 	v->reg[fbiPixelsIn].u = 0;
@@ -1386,12 +1292,6 @@ static void soft_reset(voodoo_state *v)
 }
 
 
-
-/*************************************
- *
- *  Recompute video memory layout
- *
- *************************************/
 
 static void recompute_video_memory(voodoo_state *v)
 {
@@ -1471,11 +1371,13 @@ static void recompute_video_memory(voodoo_state *v)
 		v->fbi.auxmax = (UINT16 *)((UINT8 *)v->fbi.ram + v->fbi.mask + 1) - v->fbi.aux;
 	}
 
-/*  printf("rgb[0] = %08X   rgb[1] = %08X   rgb[2] = %08X   aux = %08X\n",
-            (UINT8 *)v->fbi.rgb[0] - (UINT8 *)v->fbi.ram,
-            (UINT8 *)v->fbi.rgb[1] - (UINT8 *)v->fbi.ram,
-            v->fbi.rgb[2] ? ((UINT8 *)v->fbi.rgb[2] - (UINT8 *)v->fbi.ram) : 0,
-            (UINT8 *)v->fbi.aux - (UINT8 *)v->fbi.ram);*/
+/*
+ * printf("rgb[0] = %08X   rgb[1] = %08X   rgb[2] = %08X   aux = %08X\n",
+ *         (UINT8 *)v->fbi.rgb[0] - (UINT8 *)v->fbi.ram,
+ *         (UINT8 *)v->fbi.rgb[1] - (UINT8 *)v->fbi.ram,
+ *         v->fbi.rgb[2] ? ((UINT8 *)v->fbi.rgb[2] - (UINT8 *)v->fbi.ram) : 0,
+ *         (UINT8 *)v->fbi.aux - (UINT8 *)v->fbi.ram);
+ */
 
 	/* compute the memory FIFO location and size */
 	if (fifo_last_page > v->fbi.mask / 0x1000)
@@ -1511,12 +1413,6 @@ static void recompute_video_memory(voodoo_state *v)
 }
 
 
-
-/*************************************
- *
- *  NCC table management
- *
- *************************************/
 
 static void ncc_table_write(ncc_table *n, offs_t regnum, UINT32 data)
 {
@@ -1613,12 +1509,6 @@ static void ncc_table_update(ncc_table *n)
 
 
 
-/*************************************
- *
- *  Faux DAC implementation
- *
- *************************************/
-
 static void dacdata_w(dac_state *d, UINT8 regnum, UINT8 data)
 {
 	d->reg[regnum] = data;
@@ -1652,12 +1542,6 @@ static void dacdata_r(dac_state *d, UINT8 regnum)
 }
 
 
-
-/*************************************
- *
- *  Texuture parameter computation
- *
- *************************************/
 
 static void recompute_texture_params(tmu_state *t)
 {
@@ -1700,16 +1584,6 @@ static void recompute_texture_params(tmu_state *t)
 	/* LODs 1-3 are different depending on whether we are in multitex mode */
 	/* Several Voodoo 2 games leave the upper bits of TLOD == 0xff, meaning we think */
 	/* they want multitex mode when they really don't -- disable for now */
-	if (0)//TEXLOD_TMULTIBASEADDR(t->reg[tLOD].u))
-	{
-		base = (t->reg[texBaseAddr_1].u & t->texaddr_mask) << t->texaddr_shift;
-		t->lodoffset[1] = base & t->mask;
-		base = (t->reg[texBaseAddr_2].u & t->texaddr_mask) << t->texaddr_shift;
-		t->lodoffset[2] = base & t->mask;
-		base = (t->reg[texBaseAddr_3_8].u & t->texaddr_mask) << t->texaddr_shift;
-		t->lodoffset[3] = base & t->mask;
-	}
-	else
 	{
 		if (t->lodmask & (1 << 0))
 			base += (((t->wmask >> 0) + 1) * ((t->hmask >> 0) + 1)) << bppscale;
@@ -1801,12 +1675,6 @@ INLINE void prepare_tmu(voodoo_state *v, tmu_state *t)
 
 
 
-/*************************************
- *
- *  Command FIFO depth computation
- *
- *************************************/
-
 static int cmdfifo_compute_expected_depth(voodoo_state *v, cmdfifo_info *f)
 {
 	UINT32 *fifobase = v->fbi.ram;
@@ -1818,70 +1686,70 @@ static int cmdfifo_compute_expected_depth(voodoo_state *v, cmdfifo_info *f)
 	switch (command & 7)
 	{
 		/*
-            Packet type 0: 1 or 2 words
-
-              Word  Bits
-                0  31:29 = reserved
-                0  28:6  = Address [24:2]
-                0   5:3  = Function (0 = NOP, 1 = JSR, 2 = RET, 3 = JMP LOCAL, 4 = JMP AGP)
-                0   2:0  = Packet type (0)
-                1  31:11 = reserved (JMP AGP only)
-                1  10:0  = Address [35:25]
-        */
+		 * Packet type 0: 1 or 2 words
+		 *
+		 *   Word  Bits
+		 *     0  31:29 = reserved
+		 *     0  28:6  = Address [24:2]
+		 *     0   5:3  = Function (0 = NOP, 1 = JSR, 2 = RET, 3 = JMP LOCAL, 4 = JMP AGP)
+		 *     0   2:0  = Packet type (0)
+		 *     1  31:11 = reserved (JMP AGP only)
+		 *     1  10:0  = Address [35:25]
+		 */
 		case 0:
 			if (((command >> 3) & 7) == 4)
 				return 2;
 			return 1;
 
 		/*
-            Packet type 1: 1 + N words
-
-              Word  Bits
-                0  31:16 = Number of words
-                0    15  = Increment?
-                0  14:3  = Register base
-                0   2:0  = Packet type (1)
-                1  31:0  = Data word
-        */
+		 * Packet type 1: 1 + N words
+		 *
+		 *   Word  Bits
+		 *     0  31:16 = Number of words
+		 *     0    15  = Increment?
+		 *     0  14:3  = Register base
+		 *     0   2:0  = Packet type (1)
+		 *     1  31:0  = Data word
+		 */
 		case 1:
 			return 1 + (command >> 16);
 
 		/*
-            Packet type 2: 1 + N words
-
-              Word  Bits
-                0  31:3  = 2D Register mask
-                0   2:0  = Packet type (2)
-                1  31:0  = Data word
-        */
+		 * Packet type 2: 1 + N words
+		 *
+		 *   Word  Bits
+		 *     0  31:3  = 2D Register mask
+		 *     0   2:0  = Packet type (2)
+		 *     1  31:0  = Data word
+		 */
 		case 2:
 			for (i = 3; i <= 31; i++)
 				if (command & (1 << i)) count++;
 			return 1 + count;
 
 		/*
-            Packet type 3: 1 + N words
-
-              Word  Bits
-                0  31:29 = Number of dummy entries following the data
-                0   28   = Packed color data?
-                0   25   = Disable ping pong sign correction (0=normal, 1=disable)
-                0   24   = Culling sign (0=positive, 1=negative)
-                0   23   = Enable culling (0=disable, 1=enable)
-                0   22   = Strip mode (0=strip, 1=fan)
-                0   17   = Setup S1 and T1
-                0   16   = Setup W1
-                0   15   = Setup S0 and T0
-                0   14   = Setup W0
-                0   13   = Setup Wb
-                0   12   = Setup Z
-                0   11   = Setup Alpha
-                0   10   = Setup RGB
-                0   9:6  = Number of vertices
-                0   5:3  = Command (0=Independent tris, 1=Start new strip, 2=Continue strip)
-                0   2:0  = Packet type (3)
-                1  31:0  = Data word
-        */
+		 * Packet type 3: 1 + N words
+		 *
+		 *   Word  Bits
+		 *     0  31:29 = Number of dummy entries following the data
+		 *     0   28   = Packed color data?
+		 *     0   25   = Disable ping pong sign correction (0=normal, 1=disable)
+		 *     0   24   = Culling sign (0=positive, 1=negative)
+		 *     0   23   = Enable culling (0=disable, 1=enable)
+		 *     0   22   = Strip mode (0=strip, 1=fan)
+		 *     0   17   = Setup S1 and T1
+		 *     0   16   = Setup W1
+		 *     0   15   = Setup S0 and T0
+		 *     0   14   = Setup W0
+		 *     0   13   = Setup Wb
+		 *     0   12   = Setup Z
+		 *     0   11   = Setup Alpha
+		 *     0   10   = Setup RGB
+		 *     0   9:6  = Number of vertices
+		 *     0   5:3  = Command (0=Independent tris, 1=Start new strip, 2=Continue strip)
+		 *     0   2:0  = Packet type (3)
+		 *     1  31:0  = Data word
+		 */
 		case 3:
 			count = 2;		/* X/Y */
 			if (command & (1 << 28))
@@ -1903,33 +1771,33 @@ static int cmdfifo_compute_expected_depth(voodoo_state *v, cmdfifo_info *f)
 			return 1 + count + (command >> 29);
 
 		/*
-            Packet type 4: 1 + N words
-
-              Word  Bits
-                0  31:29 = Number of dummy entries following the data
-                0  28:15 = General register mask
-                0  14:3  = Register base
-                0   2:0  = Packet type (4)
-                1  31:0  = Data word
-        */
+		 * Packet type 4: 1 + N words
+		 *
+		 *   Word  Bits
+		 *     0  31:29 = Number of dummy entries following the data
+		 *     0  28:15 = General register mask
+		 *     0  14:3  = Register base
+		 *     0   2:0  = Packet type (4)
+		 *     1  31:0  = Data word
+		 */
 		case 4:
 			for (i = 15; i <= 28; i++)
 				if (command & (1 << i)) count++;
 			return 1 + count + (command >> 29);
 
 		/*
-            Packet type 5: 2 + N words
-
-              Word  Bits
-                0  31:30 = Space (0,1=reserved, 2=LFB, 3=texture)
-                0  29:26 = Byte disable W2
-                0  25:22 = Byte disable WN
-                0  21:3  = Num words
-                0   2:0  = Packet type (5)
-                1  31:30 = Reserved
-                1  29:0  = Base address [24:0]
-                2  31:0  = Data word
-        */
+		 * Packet type 5: 2 + N words
+		 *
+		 *   Word  Bits
+		 *     0  31:30 = Space (0,1=reserved, 2=LFB, 3=texture)
+		 *     0  29:26 = Byte disable W2
+		 *     0  25:22 = Byte disable WN
+		 *     0  21:3  = Num words
+		 *     0   2:0  = Packet type (5)
+		 *     1  31:30 = Reserved
+		 *     1  29:0  = Base address [24:0]
+		 *     2  31:0  = Data word
+		 */
 		case 5:
 			return 2 + ((command >> 3) & 0x7ffff);
 
@@ -1941,12 +1809,6 @@ static int cmdfifo_compute_expected_depth(voodoo_state *v, cmdfifo_info *f)
 }
 
 
-
-/*************************************
- *
- *  Command FIFO execution
- *
- *************************************/
 
 static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 {
@@ -1962,16 +1824,16 @@ static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 	switch (command & 7)
 	{
 		/*
-            Packet type 0: 1 or 2 words
-
-              Word  Bits
-                0  31:29 = reserved
-                0  28:6  = Address [24:2]
-                0   5:3  = Function (0 = NOP, 1 = JSR, 2 = RET, 3 = JMP LOCAL, 4 = JMP AGP)
-                0   2:0  = Packet type (0)
-                1  31:11 = reserved (JMP AGP only)
-                1  10:0  = Address [35:25]
-        */
+		 * Packet type 0: 1 or 2 words
+		 *
+		 *   Word  Bits
+		 *     0  31:29 = reserved
+		 *     0  28:6  = Address [24:2]
+		 *     0   5:3  = Function (0 = NOP, 1 = JSR, 2 = RET, 3 = JMP LOCAL, 4 = JMP AGP)
+		 *     0   2:0  = Packet type (0)
+		 *     1  31:11 = reserved (JMP AGP only)
+		 *     1  10:0  = Address [35:25]
+		 */
 		case 0:
 
 			/* extract parameters */
@@ -2014,15 +1876,15 @@ static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 			break;
 
 		/*
-            Packet type 1: 1 + N words
-
-              Word  Bits
-                0  31:16 = Number of words
-                0    15  = Increment?
-                0  14:3  = Register base
-                0   2:0  = Packet type (1)
-                1  31:0  = Data word
-        */
+		 * Packet type 1: 1 + N words
+		 *
+		 *   Word  Bits
+		 *     0  31:16 = Number of words
+		 *     0    15  = Increment?
+		 *     0  14:3  = Register base
+		 *     0   2:0  = Packet type (1)
+		 *     1  31:0  = Data word
+		 */
 		case 1:
 
 			/* extract parameters */
@@ -2038,13 +1900,13 @@ static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 			break;
 
 		/*
-            Packet type 2: 1 + N words
-
-              Word  Bits
-                0  31:3  = 2D Register mask
-                0   2:0  = Packet type (2)
-                1  31:0  = Data word
-        */
+		 * Packet type 2: 1 + N words
+		 *
+		 *   Word  Bits
+		 *     0  31:3  = 2D Register mask
+		 *     0   2:0  = Packet type (2)
+		 *     1  31:0  = Data word
+		 */
 		case 2:
 			if (LOG_CMDFIFO) logerror("  PACKET TYPE 2: mask=%X\n", (command >> 3) & 0x1ffffff);
 
@@ -2055,28 +1917,28 @@ static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 			break;
 
 		/*
-            Packet type 3: 1 + N words
-
-              Word  Bits
-                0  31:29 = Number of dummy entries following the data
-                0   28   = Packed color data?
-                0   25   = Disable ping pong sign correction (0=normal, 1=disable)
-                0   24   = Culling sign (0=positive, 1=negative)
-                0   23   = Enable culling (0=disable, 1=enable)
-                0   22   = Strip mode (0=strip, 1=fan)
-                0   17   = Setup S1 and T1
-                0   16   = Setup W1
-                0   15   = Setup S0 and T0
-                0   14   = Setup W0
-                0   13   = Setup Wb
-                0   12   = Setup Z
-                0   11   = Setup Alpha
-                0   10   = Setup RGB
-                0   9:6  = Number of vertices
-                0   5:3  = Command (0=Independent tris, 1=Start new strip, 2=Continue strip)
-                0   2:0  = Packet type (3)
-                1  31:0  = Data word
-        */
+		 * Packet type 3: 1 + N words
+		 *
+		 *   Word  Bits
+		 *     0  31:29 = Number of dummy entries following the data
+		 *     0   28   = Packed color data?
+		 *     0   25   = Disable ping pong sign correction (0=normal, 1=disable)
+		 *     0   24   = Culling sign (0=positive, 1=negative)
+		 *     0   23   = Enable culling (0=disable, 1=enable)
+		 *     0   22   = Strip mode (0=strip, 1=fan)
+		 *     0   17   = Setup S1 and T1
+		 *     0   16   = Setup W1
+		 *     0   15   = Setup S0 and T0
+		 *     0   14   = Setup W0
+		 *     0   13   = Setup Wb
+		 *     0   12   = Setup Z
+		 *     0   11   = Setup Alpha
+		 *     0   10   = Setup RGB
+		 *     0   9:6  = Number of vertices
+		 *     0   5:3  = Command (0=Independent tris, 1=Start new strip, 2=Continue strip)
+		 *     0   2:0  = Packet type (3)
+		 *     1  31:0  = Data word
+		 */
 		case 3:
 
 			/* extract parameters */
@@ -2179,15 +2041,15 @@ static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 			break;
 
 		/*
-            Packet type 4: 1 + N words
-
-              Word  Bits
-                0  31:29 = Number of dummy entries following the data
-                0  28:15 = General register mask
-                0  14:3  = Register base
-                0   2:0  = Packet type (4)
-                1  31:0  = Data word
-        */
+		 * Packet type 4: 1 + N words
+		 *
+		 *   Word  Bits
+		 *     0  31:29 = Number of dummy entries following the data
+		 *     0  28:15 = General register mask
+		 *     0  14:3  = Register base
+		 *     0   2:0  = Packet type (4)
+		 *     1  31:0  = Data word
+		 */
 		case 4:
 
 			/* extract parameters */
@@ -2205,18 +2067,18 @@ static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 			break;
 
 		/*
-            Packet type 5: 2 + N words
-
-              Word  Bits
-                0  31:30 = Space (0,1=reserved, 2=LFB, 3=texture)
-                0  29:26 = Byte disable W2
-                0  25:22 = Byte disable WN
-                0  21:3  = Num words
-                0   2:0  = Packet type (5)
-                1  31:30 = Reserved
-                1  29:0  = Base address [24:0]
-                2  31:0  = Data word
-        */
+		 * Packet type 5: 2 + N words
+		 *
+		 *   Word  Bits
+		 *     0  31:30 = Space (0,1=reserved, 2=LFB, 3=texture)
+		 *     0  29:26 = Byte disable W2
+		 *     0  25:22 = Byte disable WN
+		 *     0  21:3  = Num words
+		 *     0   2:0  = Packet type (5)
+		 *     1  31:30 = Reserved
+		 *     1  29:0  = Base address [24:0]
+		 *     2  31:0  = Data word
+		 */
 		case 5:
 
 			/* extract parameters */
@@ -2272,12 +2134,9 @@ static UINT32 cmdfifo_execute(voodoo_state *v, cmdfifo_info *f)
 
 
 
-/*************************************
- *
- *  Handle execution if we're ready
- *
- *************************************/
-
+/**
+ * Handle execution if we're ready
+ */
 static INT32 cmdfifo_execute_if_ready(voodoo_state *v, cmdfifo_info *f)
 {
 	int needed_depth;
@@ -2300,12 +2159,9 @@ static INT32 cmdfifo_execute_if_ready(voodoo_state *v, cmdfifo_info *f)
 
 
 
-/*************************************
- *
- *  Handle writes to the CMD FIFO
- *
- *************************************/
-
+/**
+ * Handle writes to the CMD FIFO
+ */
 static void cmdfifo_w(voodoo_state *v, cmdfifo_info *f, offs_t offset, UINT32 data)
 {
 	UINT32 addr = f->base + offset * 4;
@@ -2376,13 +2232,10 @@ static void cmdfifo_w(voodoo_state *v, cmdfifo_info *f, offs_t offset, UINT32 da
 
 
 
-/*************************************
- *
- *  Stall the activecpu until we are
- *  ready
- *
- *************************************/
-
+/**
+ * Stall the activecpu until we are
+ * ready
+ */
 static void stall_cpu_callback(void *param)
 {
 	check_stalled_cpu(param, mame_timer_get_time());
@@ -2463,12 +2316,6 @@ static void stall_cpu(voodoo_state *v, int state, mame_time current_time)
 }
 
 
-
-/*************************************
- *
- *  Voodoo register writes
- *
- *************************************/
 
 static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data)
 {
@@ -2911,7 +2758,7 @@ static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data)
 			break;
 
 		case fbiInit7:
-/*      case swapPending: -- Banshee */
+/* case swapPending: -- Banshee */
 			if (v->type == VOODOO_2 && (chips & 1) && INITEN_ENABLE_HW_INIT(v->pci.init_enable))
 			{
 				v->reg[regnum].u = data;
@@ -2943,7 +2790,7 @@ static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data)
 			break;
 
 		case cmdFifoAMin:
-/*      case colBufferAddr: -- Banshee */
+/* case colBufferAddr: -- Banshee */
 			if (v->type == VOODOO_2 && (chips & 1))
 				v->fbi.cmdfifo[0].amin = data;
 			else if (v->type >= VOODOO_BANSHEE && (chips & 1))
@@ -2954,7 +2801,7 @@ static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data)
 			break;
 
 		case cmdFifoAMax:
-/*      case colBufferStride: -- Banshee */
+/* case colBufferStride: -- Banshee */
 			if (v->type == VOODOO_2 && (chips & 1))
 				v->fbi.cmdfifo[0].amax = data;
 			else if (v->type >= VOODOO_BANSHEE && (chips & 1))
@@ -2967,7 +2814,7 @@ static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data)
 			break;
 
 		case cmdFifoDepth:
-/*      case auxBufferAddr: -- Banshee */
+/* case auxBufferAddr: -- Banshee */
 			if (v->type == VOODOO_2 && (chips & 1))
 				v->fbi.cmdfifo[0].depth = data;
 			else if (v->type >= VOODOO_BANSHEE && (chips & 1))
@@ -2978,7 +2825,7 @@ static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data)
 			break;
 
 		case cmdFifoHoles:
-/*      case auxBufferStride: -- Banshee */
+/* case auxBufferStride: -- Banshee */
 			if (v->type == VOODOO_2 && (chips & 1))
 				v->fbi.cmdfifo[0].holes = data;
 			else if (v->type >= VOODOO_BANSHEE && (chips & 1))
@@ -3124,12 +2971,6 @@ static INT32 register_w(voodoo_state *v, offs_t offset, UINT32 data)
 }
 
 
-
-/*************************************
- *
- *  Voodoo LFB writes
- *
- *************************************/
 
 static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask, int forcefront)
 {
@@ -3484,12 +3325,6 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 
 
 
-/*************************************
- *
- *  Voodoo texture RAM writes
- *
- *************************************/
-
 static INT32 texture_w(voodoo_state *v, offs_t offset, UINT32 data)
 {
 	int tmunum = (offset >> 19) & 0x03;
@@ -3609,12 +3444,6 @@ static INT32 texture_w(voodoo_state *v, offs_t offset, UINT32 data)
 }
 
 
-
-/*************************************
- *
- *  Flush data from the FIFOs
- *
- *************************************/
 
 static void flush_fifos(voodoo_state *v, mame_time current_time)
 {
@@ -3738,13 +3567,10 @@ static void flush_fifos(voodoo_state *v, mame_time current_time)
 
 
 
-/*************************************
- *
- *  Handle a write to the Voodoo
- *  memory space
- *
- *************************************/
-
+/**
+ * Handle a write to the Voodoo
+ * memory space
+ */
 static void voodoo_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask)
 {
 	int stall = FALSE;
@@ -3915,12 +3741,9 @@ static void voodoo_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mas
 
 
 
-/*************************************
- *
- *  Handle a register read
- *
- *************************************/
-
+/**
+ * Handle a register read
+ */
 static UINT32 register_r(voodoo_state *v, offs_t offset)
 {
 	int regnum = offset & 0xff;
@@ -4095,12 +3918,9 @@ static UINT32 register_r(voodoo_state *v, offs_t offset)
 
 
 
-/*************************************
- *
- *  Handle an LFB read
- *
- *************************************/
-
+/**
+ * Handle an LFB read
+ */
 static UINT32 lfb_r(voodoo_state *v, offs_t offset, int forcefront)
 {
 	UINT16 *buffer;
@@ -4171,13 +3991,10 @@ static UINT32 lfb_r(voodoo_state *v, offs_t offset, int forcefront)
 
 
 
-/*************************************
- *
- *  Handle a read from the Voodoo
- *  memory space
- *
- *************************************/
-
+/**
+ * Handle a read from the Voodoo
+ * memory space
+ */
 static UINT32 voodoo_r(voodoo_state *v, offs_t offset)
 {
 	/* if we have something pending, flush the FIFOs up to the current time */
@@ -4195,13 +4012,10 @@ static UINT32 voodoo_r(voodoo_state *v, offs_t offset)
 
 
 
-/*************************************
- *
- *  Handle a read from the Banshee
- *  I/O space
- *
- *************************************/
-
+/**
+ * Handle a read from the Banshee
+ * I/O space
+ */
 static UINT32 banshee_agp_r(voodoo_state *v, offs_t offset, UINT32 mem_mask)
 {
 	UINT32 result;
@@ -4337,11 +4151,11 @@ static UINT8 banshee_vga_r(voodoo_state *v, offs_t offset)
 		/* Input status 0 */
 		case 0x3c2:
 			/*
-                bit 7 = Interrupt Status. When its value is ?1?, denotes that an interrupt is pending.
-                bit 6:5 = Feature Connector. These 2 bits are readable bits from the feature connector.
-                bit 4 = Sense. This bit reflects the state of the DAC monitor sense logic.
-                bit 3:0 = Reserved. Read back as 0.
-            */
+			 * bit 7 = Interrupt Status. When its value is ?1?, denotes that an interrupt is pending.
+			 * bit 6:5 = Feature Connector. These 2 bits are readable bits from the feature connector.
+			 * bit 4 = Sense. This bit reflects the state of the DAC monitor sense logic.
+			 * bit 3:0 = Reserved. Read back as 0.
+			 */
 			result = 0x00;
 			if (LOG_REGISTERS)
 				logerror("%08X:banshee_vga_r(%X)\n", activecpu_get_pc(), 0x300+offset);
@@ -4389,14 +4203,14 @@ static UINT8 banshee_vga_r(voodoo_state *v, offs_t offset)
 		/* Input status 1 */
 		case 0x3da:
 			/*
-                bit 7:6 = Reserved. These bits read back 0.
-                bit 5:4 = Display Status. These 2 bits reflect 2 of the 8 pixel data outputs from the Attribute
-                            controller, as determined by the Attribute controller index 0x12 bits 4 and 5.
-                bit 3 = Vertical sync Status. A ?1? indicates vertical retrace is in progress.
-                bit 2:1 = Reserved. These bits read back 0x2.
-                bit 0 = Display Disable. When this bit is 1, either horizontal or vertical display end has occurred,
-                            otherwise video data is being displayed.
-            */
+			 * bit 7:6 = Reserved. These bits read back 0.
+			 * bit 5:4 = Display Status. These 2 bits reflect 2 of the 8 pixel data outputs from the Attribute
+			 *             controller, as determined by the Attribute controller index 0x12 bits 4 and 5.
+			 * bit 3 = Vertical sync Status. A ?1? indicates vertical retrace is in progress.
+			 * bit 2:1 = Reserved. These bits read back 0x2.
+			 * bit 0 = Display Disable. When this bit is 1, either horizontal or vertical display end has occurred,
+			 *             otherwise video data is being displayed.
+			 */
 			result = 0x04;
 			if (LOG_REGISTERS)
 				logerror("%08X:banshee_vga_r(%X)\n", activecpu_get_pc(), 0x300+offset);
@@ -4752,12 +4566,6 @@ static void banshee_io_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem
 
 
 
-/*************************************
- *
- *  Command handlers
- *
- *************************************/
-
 static INT32 fastfill(voodoo_state *v)
 {
 	int sx = (v->reg[clipLeftRight].u >> 16) & 0x3ff;
@@ -4851,11 +4659,11 @@ static INT32 swapbuffer(voodoo_state *v, UINT32 data)
 }
 
 
-/*
-    Compute the scanline extents of the current triangle in v->extents with
-    the integer edge walking of the original rasterizers, so the covered
-    pixels don't change. Returns the number of pixels.
-*/
+/**
+ * Compute the scanline extents of the current triangle in v->extents with
+ * the integer edge walking of the original rasterizers, so the covered
+ * pixels don't change. Returns the number of pixels.
+ */
 static INT32 compute_triangle_extents(voodoo_state *v, INT32 *pstarty, INT32 *pnumscan)
 {
 	INT32 dxdy_minmid, dxdy_minmax, dxdy_midmax;
@@ -5192,12 +5000,6 @@ static INT32 draw_triangle(voodoo_state *v)
 
 
 
-/*************************************
- *
- *  Triangle setup
- *
- *************************************/
-
 static INT32 setup_and_draw_triangle(voodoo_state *v)
 {
 	float dx1, dy1, dx2, dy2;
@@ -5320,12 +5122,6 @@ static INT32 setup_and_draw_triangle(voodoo_state *v)
 }
 
 
-
-/*************************************
- *
- *  Rasterizer management
- *
- *************************************/
 
 static raster_info *add_rasterizer(voodoo_state *v, const raster_info *cinfo)
 {
@@ -5455,12 +5251,6 @@ static void dump_rasterizer_stats(voodoo_state *v)
 
 
 
-/*************************************
- *
- *  Generic rasterizers
- *
- *************************************/
-
 RASTERIZER(generic_0tmu, 0, extra->fbzcp, extra->fbzmode, extra->alphamode,
 			extra->fogmode, 0, 0)
 
@@ -5471,12 +5261,6 @@ RASTERIZER(generic_2tmu, 2, extra->fbzcp, extra->fbzmode, extra->alphamode,
 			extra->fogmode, extra->tmu[0].texmode, extra->tmu[1].texmode)
 
 
-
-/*************************************
- *
- *  Fast fill rasterizer
- *
- *************************************/
 
 static void raster_fastfill(void *destbase, INT32 y, const poly_extent *extent, const void *extradata, int threadid)
 {
@@ -5515,23 +5299,21 @@ static void raster_fastfill(void *destbase, INT32 y, const poly_extent *extent, 
 
 #else
 
-/*************************************
+/*
+ * Specific rasterizers
  *
- *  Specific rasterizers
- *
- *  Table from MAME (voodoo_rast.ipp before the 2021 rewrite) merged with
- *  the AdvanceMAME entries and with the entries profiled on nbashowt,
- *  cartfury, sf2049, sfrush, hangplt, calspeed, hyprdriv, roadburn and
- *  tenthdeg, in the attract mode and in recorded races of sfrush, cartfury
- *  and calspeed. The entries are
- *  normalized as find_rasterizer() does: the alpha ref value is ignored
- *  and read at runtime, the identity texture equations are all written as
- *  0x08241000, and the TMUs that don't change the texel are TEXMODE_NONE
- *  (see normalize_tmus()).
- *
- *************************************/
+ * Table from MAME (voodoo_rast.ipp before the 2021 rewrite) merged with
+ * the AdvanceMAME entries and with the entries profiled on nbashowt,
+ * cartfury, sf2049, sfrush, hangplt, calspeed, hyprdriv, roadburn and
+ * tenthdeg, in the attract mode and in recorded races of sfrush, cartfury
+ * and calspeed. The entries are
+ * normalized as find_rasterizer() does: the alpha ref value is ignored
+ * and read at runtime, the identity texture equations are all written as
+ * 0x08241000, and the TMUs that don't change the texel are TEXMODE_NONE
+ * (see normalize_tmus()).
+ */
 
-/* blitz ------> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* blitz ------> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00000035, 0x00000000, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00002C35, 0x00515110, 0x00000000, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00582C35, 0x00515110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
@@ -5552,7 +5334,7 @@ RASTERIZER_ENTRY( 0x00582C35, 0x00515110, 0x00000000, 0x000B0739, 0x08241AC9, 0x
 RASTERIZER_ENTRY( 0x00582C35, 0x00515010, 0x00000000, 0x000B0739, 0x082410CF, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x01422C39, 0x00045110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
 
-/* blitz99 ----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* blitz99 ----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00000035, 0x00000009, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00000035, 0x00000009, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x01422C39, 0x00045110, 0x00000000, 0x000B073B, 0x082410C9, 0xFFFFFFFF )
@@ -5562,12 +5344,12 @@ RASTERIZER_ENTRY( 0x00008035, 0x00000009, 0x00000000, 0x000B0739, 0x08241A0F, 0x
 RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000000, 0x000B073B, 0x082410C9, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00002C35, 0x00515110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
 
-/* blitz2k ----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* blitz2k ----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00582C35, 0x00514110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000000, 0x000B073B, 0x082410CF, 0xFFFFFFFF )
 
-/* carnevil ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* carnevil ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00002435, 0x00045119, 0x00000000, 0x00030279, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00002425, 0x00045119, 0x00000000, 0x00030679, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00486116, 0x00045119, 0x00000000, 0x00030279, 0x0824180F, 0xFFFFFFFF )
@@ -5587,7 +5369,7 @@ RASTERIZER_ENTRY( 0x00482415, 0x00045119, 0x00000000, 0x00030279, 0x082418C9, 0x
 RASTERIZER_ENTRY( 0x00482415, 0x00045119, 0x00000000, 0x00030679, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00480015, 0x00045119, 0x00000000, 0x000306F9, 0x08241A0F, 0xFFFFFFFF )
 
-/* calspeed ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* calspeed ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00002815, 0x00045119, 0x00000001, 0x000B07F9, 0x0824100F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x01022819, 0x00000009, 0x00000001, 0x000B0739, 0x0824100F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00002815, 0x00045119, 0x00000001, 0x000B0739, 0x0824180F, 0xFFFFFFFF )
@@ -5623,7 +5405,7 @@ RASTERIZER_ENTRY( 0x01022C19, 0x00000009, 0x00000001, 0x000B07FB, 0x0824100F, 0x
 RASTERIZER_ENTRY( 0x00002C15, 0x00045119, 0x00000001, 0x000A0321, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00002815, 0x00045119, 0x00000001, 0x000A07E3, 0x082410CF, 0xFFFFFFFF )
 
-/* hyprdriv ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* hyprdriv ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000001, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000001, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x01420039, 0x00000000, 0x00000001, 0x000B07F9, 0x08241ACF, 0xFFFFFFFF )
@@ -5648,7 +5430,7 @@ RASTERIZER_ENTRY( 0x01422C19, 0x00000000, 0x00000000, 0x000B073B, 0x08241A0F, 0x
 RASTERIZER_ENTRY( 0x0142612A, 0x00000000, 0x00000000, 0x000B0739, 0xFFFFFFFF, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00582435, 0x00515110, 0x00000000, 0x000B0739, 0x08241AC9, 0xFFFFFFFF )
 
-/* mace -------> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* mace -------> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x0824100F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x08241ADF, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x082418DF, 0xFFFFFFFF )
@@ -5670,7 +5452,7 @@ RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0379, 0x0824188F, 0x
 RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x0824188F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x0824180F, 0xFFFFFFFF )
 
-/* sfrush -----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* sfrush -----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824101F )
 RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x0824101F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x082410DF )
@@ -5699,13 +5481,13 @@ RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x082708DF, 0x
 RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0x082700DF, 0x0824101F )
 RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B077B, 0x082410DB, 0xFFFFFFFF )
 
-/* sfrushrk ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* sfrushrk ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x082708DF, 0x0824101F )
 RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000001, 0x000B0379, 0x0824101F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0x082700DF, 0x0824101F )
 RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000001, 0x000B0779, 0xFFFFFFFF, 0x082418DF )
 
-/* vaportrx ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* vaportrx ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00482405, 0x00000000, 0x00000000, 0x000B0739, 0x0824100F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00482435, 0x00000000, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B07F9, 0x08241ACF, 0xFFFFFFFF )
@@ -5727,7 +5509,7 @@ RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0339, 0x0824184F, 0x
 RASTERIZER_ENTRY( 0x0142613A, 0x00045119, 0x00000000, 0x000B0739, 0xFFFFFFFF, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00482435, 0x00045110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
 
-/* wg3dh ------> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* wg3dh ------> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x0824181F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x0824189F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x0824109F, 0xFFFFFFFF )
@@ -5739,7 +5521,7 @@ RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0379, 0x0824181F, 0x
 RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x00000000, 0x000B0779, 0x0824105F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00002435, 0x00045119, 0x00000000, 0x000B0779, 0x082410DF, 0xFFFFFFFF )
 
-/* gauntleg ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* gauntleg ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x0824100F )
 RASTERIZER_ENTRY( 0x00600039, 0x00045119, 0x00000000, 0x000B0779, 0x0C22400F, 0x08241ACF )
 RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x08241A4F, 0xFFFFFFFF )
@@ -5757,7 +5539,7 @@ RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x00000000, 0x000B0379, 0x0824180F, 0x
 RASTERIZER_ENTRY( 0x00600C09, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x08241A0F )
 RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x00000000, 0x000B0379, 0xFFFFFFFF, 0x0824180F )
 
-/* gauntdl ----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* gauntdl ----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x08241ACF )
 RASTERIZER_ENTRY( 0x0060743A, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22400F, 0x08241ACF )
 RASTERIZER_ENTRY( 0x0060743A, 0x00045110, 0x000000C1, 0x000B0779, 0x0C22400F, 0x08241ACF )
@@ -5779,7 +5561,7 @@ RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x000000C1, 0x000B0779, 0x08241ACF, 0x
 RASTERIZER_ENTRY( 0x0060743A, 0x00045110, 0x000000C1, 0x000B0779, 0x0C22408F, 0x08241ACF )
 RASTERIZER_ENTRY( 0x00602439, 0x00044119, 0x00000000, 0x000B0379, 0xFFFFFFFF, 0x0824188F )
 
-/* gradius4 ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* gradius4 ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00000005, 0x00005119, 0x00000000, 0x00030BFB, 0x08241AC7, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x0000303A, 0x00004119, 0x00000000, 0x00030BFB, 0x082410C7, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00000005, 0x00005119, 0x00000000, 0x00030F7B, 0x08241A87, 0xFFFFFFFF )
@@ -5801,7 +5583,7 @@ RASTERIZER_ENTRY( 0x00000005, 0x00005119, 0x00000000, 0x00030B7B, 0x08241AC7, 0x
 RASTERIZER_ENTRY( 0x01420021, 0x00000119, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x01420021, 0x00005119, 0x00000000, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF )
 
-/* gtfore06 ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* gtfore06 ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x000000C1, 0x00010F79, 0x08241ACD, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00002425, 0x00045119, 0x000000C1, 0x00010F79, 0x0C224A0D, 0x08241ACD )
 RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x000000C1, 0x00010F79, 0xFFFFFFFF, 0x08241ACD )
@@ -5816,7 +5598,7 @@ RASTERIZER_ENTRY( 0x00002429, 0x00000000, 0x00000000, 0x00010FF9, 0xFFFFFFFF, 0x
 RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x00000000, 0x00010FF9, 0xFFFFFFFF, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x000000C1, 0x00010FF9, 0xFFFFFFFF, 0x08241ACD )
 
-/* virtpool ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* virtpool ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00002421, 0x00000000, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00002421, 0x00000000, 0x00000000, 0x000B07F9, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00482405, 0x00045110, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
@@ -5824,7 +5606,7 @@ RASTERIZER_ENTRY( 0x00482405, 0x00045110, 0x00000000, 0x000B0739, 0x08241A09, 0x
 RASTERIZER_ENTRY( 0x00002421, 0x00000000, 0x00000000, 0x000B073B, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00482405, 0x00045110, 0x00000000, 0x000B073B, 0x08241A0F, 0xFFFFFFFF )
 
-/* roadburn ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* roadburn ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0x0824100F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x00000000, 0x000B0779, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0xFFFFFFFF, 0x082418CF )
@@ -5837,7 +5619,7 @@ RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x08241ACF, 0x
 RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x082410CF, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00482435, 0x00045119, 0x00000000, 0x000B0779, 0x082418CF, 0xFFFFFFFF )
 
-/* cartfury ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* cartfury ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00000035, 0x00045119, 0x000000C1, 0x00030F39, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00420039, 0x00000000, 0x000000C1, 0x00030F39, 0x0824100F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x0142A409, 0x00000000, 0x000000C1, 0x00030F3B, 0x08241ACF, 0xFFFFFFFF )
@@ -5878,7 +5660,7 @@ RASTERIZER_ENTRY( 0x0142A409, 0x00000000, 0x00000000, 0x00030F39, 0x08241A0F, 0x
 RASTERIZER_ENTRY( 0x00580035, 0x00045110, 0x00000000, 0x00030B39, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00422439, 0x00000000, 0x000000C1, 0x00030F3B, 0x08241ACF, 0xFFFFFFFF )
 
-/* warfa ------> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* warfa ------> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00602439, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22400F, 0x08241ACF )
 RASTERIZER_ENTRY( 0x00602419, 0x00045119, 0x000000C1, 0x000B0779, 0x0C22400F, 0x08241A0F )
 RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x000000C1, 0x000B0779, 0x0824100F, 0xFFFFFFFF )
@@ -5891,7 +5673,7 @@ RASTERIZER_ENTRY( 0x00602C19, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x
 RASTERIZER_ENTRY( 0x00602439, 0x00044119, 0x000000C1, 0x000B0779, 0x0582480F, 0x0824180F )
 RASTERIZER_ENTRY( 0x00602C09, 0x00045119, 0x000000C1, 0x000B0779, 0x0482400F, 0x08241ACF )
 
-/* sf2049se ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* sf2049se ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0824100F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x000000C1, 0x000B0379, 0x0824180F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0xFFFFFFFF, 0x0824100F )
@@ -5924,13 +5706,13 @@ RASTERIZER_ENTRY( 0x00602401,  0x00045119, 0x000000C1, 0x000B0379, 0x082410CF, 0
 RASTERIZER_ENTRY( 0x00000030,  0x00045119, 0x000000C1, 0x000B03F9, 0xFFFFFFFF, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00482435,  0x00045119, 0x000000C1, 0x000B0779, 0x082418CF, 0xFFFFFFFF )
 
-/* nbapbp -----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* nbapbp -----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00424219, 0x00000000, 0x00000001, 0x00030B7B, 0x08241AC7, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00002809, 0x00004110, 0x00000001, 0x00030FFB, 0x08241AC7, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00424219, 0x00000000, 0x00000001, 0x00030F7B, 0x08241AC7, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x0200421A, 0x00001510, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0xFFFFFFFF )
 
-/* hangplt ----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* hangplt ----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0x08241087 )
 RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0x08241007 )
 RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0x082410C7 )
@@ -5948,7 +5730,7 @@ RASTERIZER_ENTRY( 0x02424211, 0x00000000, 0x00000001, 0x00030F7B, 0x082410C7, 0x
 RASTERIZER_ENTRY( 0x02426E11, 0x00000000, 0x00000001, 0x00030F7B, 0x08241007, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x02422C12, 0x00000000, 0x00000001, 0x00030F7B, 0xFFFFFFFF, 0xFFFFFFFF )
 
-/* nbashowt ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* nbashowt ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00002435, 0x00045119, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00582C35, 0x00045110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00002C35, 0x00045119, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
@@ -5966,7 +5748,7 @@ RASTERIZER_ENTRY( 0x00586535, 0x0004411D, 0x00000000, 0x000B0779, 0x08241A0F, 0x
 RASTERIZER_ENTRY( 0x01422C39, 0x00045110, 0x00000000, 0x000B0739, 0x08241ACF, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00002C35, 0x00044119, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )
 
-/* sf2049 -----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* sf2049 -----> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x00000000, 0x000B0779, 0x082418CF, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00602401, 0x00045119, 0x000000C1, 0x00030279, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0A452A0F, 0x0E472ACF )
@@ -5976,7 +5758,7 @@ RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0379, 0x0824180F, 0x
 RASTERIZER_ENTRY( 0x00482405, 0x00045119, 0x000000C1, 0x000B0379, 0x08241A0F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00602409, 0x00045119, 0x000000C1, 0x000B0779, 0x0A452A0F, 0x0E4720CF )
 
-/* tenthdeg ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1  */
+/* tenthdeg ---> fbzColorPath alphaMode   fogMode,    fbzMode,    texMode0,   texMode1 */
 RASTERIZER_ENTRY( 0x00006C15, 0x00045419, 0x00000000, 0x000B0739, 0x0824100F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00006C15, 0x00045419, 0x00000000, 0x000B07F9, 0x0824100F, 0xFFFFFFFF )
 RASTERIZER_ENTRY( 0x00006C05, 0x00045419, 0x00000000, 0x000B0739, 0x08241A0F, 0xFFFFFFFF )

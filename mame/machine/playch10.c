@@ -22,11 +22,9 @@ static int mirroring;
 
 static int MMC2_bank[4], MMC2_bank_latch[2];
 
-/*************************************
- *
- *  Init machine
- *
- *************************************/
+/**
+ * Init machine
+ */
 MACHINE_RESET( pc10 )
 {
 	/* initialize latches and flip-flops */
@@ -39,7 +37,7 @@ MACHINE_RESET( pc10 )
 
 	input_latch[0] = input_latch[1] = 0;
 
-	/* variables used only in MMC2 game (mapper 9)  */
+	/* variables used only in MMC2 game (mapper 9) */
 	MMC2_bank[0] = MMC2_bank[1] = MMC2_bank[2] = MMC2_bank[3] = 0;
 	MMC2_bank_latch[0] = MMC2_bank_latch[1] = 0xfe;
 
@@ -55,11 +53,6 @@ MACHINE_RESET( pc10 )
 	ppu2c03b_set_mirroring( 0, mirroring );
 }
 
-/*************************************
- *
- *  BIOS ports handling
- *
- *************************************/
 READ8_HANDLER( pc10_port_0_r )
 {
 	return readinputport( 0 ) | ( ( ~pc10_int_detect & 1 ) << 3 );
@@ -68,11 +61,11 @@ READ8_HANDLER( pc10_port_0_r )
 WRITE8_HANDLER( pc10_SDCS_w )
 {
 	/*
-        Hooked to CLR on LS194A - Sheet 2, bottom left.
-        Drives character and color code to 0.
-        It's used to keep the screen black during redraws.
-        Also hooked to the video sram. Prevent writes.
-    */
+	 * Hooked to CLR on LS194A - Sheet 2, bottom left.
+	 * Drives character and color code to 0.
+	 * It's used to keep the screen black during redraws.
+	 * Also hooked to the video sram. Prevent writes.
+	 */
 	pc10_sdcs = ~data & 1;
 }
 
@@ -131,11 +124,6 @@ WRITE8_HANDLER( pc10_CARTSEL_w )
 }
 
 
-/*************************************
- *
- *  RP5H01 handling
- *
- *************************************/
 READ8_HANDLER( pc10_prot_r )
 {
 	int data = 0xe7;
@@ -162,21 +150,16 @@ WRITE8_HANDLER( pc10_prot_w )
 		RP5H01_0_reset_w( 0, ~data & 0x01 );	/* D0 */
 		RP5H01_0_enable_w( 0, 1 );
 
-		/* this thing gets dense at some point                      */
-		/* it wants to jump and execute an opcode at $ffff, wich    */
-		/* is the actual protection memory area                     */
-		/* setting the whole 0x2000 region every time is a waste    */
-		/* so we just set $ffff with the current value              */
+		/* this thing gets dense at some point */
+		/* it wants to jump and execute an opcode at $ffff, wich */
+		/* is the actual protection memory area */
+		/* setting the whole 0x2000 region every time is a waste */
+		/* so we just set $ffff with the current value */
 		memory_region( REGION_CPU1 )[0xffff] = pc10_prot_r(0);
 	}
 }
 
 
-/*************************************
- *
- *  Input Ports
- *
- *************************************/
 WRITE8_HANDLER( pc10_in0_w )
 {
 	/* Toggling bit 0 high then low resets both controllers */
@@ -263,11 +246,6 @@ static struct RP5H01_interface rp5h01_interface =
 	{ 0 }
 };
 
-/*************************************
- *
- *  Common init for all games
- *
- *************************************/
 DRIVER_INIT( playch10 )
 {
 	/* initialize the security chip */
@@ -283,14 +261,9 @@ DRIVER_INIT( playch10 )
 	mirroring = PPU_MIRROR_NONE;
 }
 
-/**********************************************************************************
- *
- *  Game and Board-specific initialization
- *
- **********************************************************************************/
-
-/* Gun games */
-
+/**
+ * Gun games
+ */
 DRIVER_INIT( pc_gun )
 {
 	/* common init */
@@ -301,8 +274,9 @@ DRIVER_INIT( pc_gun )
 }
 
 
-/* Horizontal mirroring */
-
+/**
+ * Horizontal mirroring
+ */
 DRIVER_INIT( pc_hrz )
 {
 	/* common init */
@@ -425,10 +399,9 @@ static WRITE8_HANDLER( mmc1_rom_switch_w )
 	}
 }
 
-/**********************************************************************************/
-
-/* A Board games (Track & Field, Gradius) */
-
+/**
+ * A Board games (Track & Field, Gradius)
+ */
 static WRITE8_HANDLER( aboard_vrom_switch_w )
 {
 	ppu2c03b_set_videorom_bank( 0, 0, 8, ( data & 3 ), 512 );
@@ -446,10 +419,9 @@ DRIVER_INIT( pcaboard )
 	mirroring = PPU_MIRROR_VERT;
 }
 
-/**********************************************************************************/
-
-/* B Board games (Contra, Rush N' Attach, Pro Wrestling) */
-
+/**
+ * B Board games (Contra, Rush N' Attach, Pro Wrestling)
+ */
 static WRITE8_HANDLER( bboard_rom_switch_w )
 {
 	int bankoffset = 0x10000 + ( ( data & 7 ) * 0x4000 );
@@ -473,10 +445,9 @@ DRIVER_INIT( pcbboard )
 	mirroring = PPU_MIRROR_VERT;
 }
 
-/**********************************************************************************/
-
-/* C Board games (The Goonies) */
-
+/**
+ * C Board games (The Goonies)
+ */
 static WRITE8_HANDLER( cboard_vrom_switch_w )
 {
 	ppu2c03b_set_videorom_bank( 0, 0, 8, ( ( data >> 1 ) & 1 ), 512 );
@@ -491,10 +462,9 @@ DRIVER_INIT( pccboard )
 	init_playch10();
 }
 
-/**********************************************************************************/
-
-/* D Board games (Rad Racer) */
-
+/**
+ * D Board games (Rad Racer)
+ */
 DRIVER_INIT( pcdboard )
 {
 	/* We do manual banking, in case the code falls through */
@@ -510,8 +480,9 @@ DRIVER_INIT( pcdboard )
 	init_playch10();
 }
 
-/* D Board games with extra ram (Metroid) */
-
+/**
+ * D Board games with extra ram (Metroid)
+ */
 DRIVER_INIT( pcdboard_2 )
 {
 	/* extra ram at $6000-$7fff */
@@ -522,11 +493,11 @@ DRIVER_INIT( pcdboard_2 )
 	init_pcdboard();
 }
 
-/**********************************************************************************/
-
 /* E Board games (Mike Tyson's Punchout) - BROKEN - FIX ME */
 
-/* callback for the ppu_latch */
+/**
+ * Callback for the ppu_latch
+ */
 static void mapper9_latch( offs_t offset )
 {
 	if( (offset & 0x1ff0) == 0x0fd0 && MMC2_bank_latch[0] != 0xfd )
@@ -614,10 +585,9 @@ DRIVER_INIT( pceboard )
 	init_playch10();
 }
 
-/**********************************************************************************/
-
-/* F Board games (Ninja Gaiden, Double Dragon) */
-
+/**
+ * F Board games (Ninja Gaiden, Double Dragon)
+ */
 DRIVER_INIT( pcfboard )
 {
 	/* We do manual banking, in case the code falls through */
@@ -633,8 +603,9 @@ DRIVER_INIT( pcfboard )
 	init_playch10();
 }
 
-/* F Board games with extra ram (Baseball Stars) */
-
+/**
+ * F Board games with extra ram (Baseball Stars)
+ */
 DRIVER_INIT( pcfboard_2 )
 {
 	/* extra ram at $6000-$6fff */
@@ -644,8 +615,6 @@ DRIVER_INIT( pcfboard_2 )
 	/* common init */
 	init_pcfboard();
 }
-
-/**********************************************************************************/
 
 /* G Board games (Super Mario Bros. 3) */
 
@@ -829,10 +798,9 @@ DRIVER_INIT( pcgboard_type2 )
 	gboard_4screen = 1;
 }
 
-/**********************************************************************************/
-
-/* i Board games (Captain Sky Hawk, Solar Jetman) */
-
+/**
+ * I Board games (Captain Sky Hawk, Solar Jetman)
+ */
 static WRITE8_HANDLER( iboard_rom_switch_w )
 {
 	int bank = data & 7;
@@ -858,10 +826,9 @@ DRIVER_INIT( pciboard )
 	init_playch10();
 }
 
-/**********************************************************************************/
-
-/* H Board games (PinBot) */
-
+/**
+ * H Board games (PinBot)
+ */
 DRIVER_INIT( pchboard )
 {
 	memcpy( &memory_region( REGION_CPU2 )[0x08000], &memory_region( REGION_CPU2 )[0x4c000], 0x4000 );
@@ -883,10 +850,9 @@ DRIVER_INIT( pchboard )
 	init_playch10();
 }
 
-/**********************************************************************************/
-
-/* K Board games (Mario Open Golf) */
-
+/**
+ * K Board games (Mario Open Golf)
+ */
 DRIVER_INIT( pckboard )
 {
 	/* We do manual banking, in case the code falls through */

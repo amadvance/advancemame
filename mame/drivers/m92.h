@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*******************************************************************************
-
-    Irem M92 input port macros
-
-    Can probably be used for other Irem games..
-
-*******************************************************************************/
+/*
+ * Irem M92 input port macros
+ *
+ * Can probably be used for other Irem games..
+ */
 
 /* Player 1 and 2 have the same IN */
 #define IREM_JOYSTICK_1_2(_n_) \

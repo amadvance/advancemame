@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-	commodore pet series computer
-
-    peter.trauner@jk.uni-linz.ac.at
-***************************************************************************/
+/*
+ * commodore pet series computer
+ *
+ * peter.trauner@jk.uni-linz.ac.at
+ */
 #ifndef __PET_H_
 #define __PET_H_
 
@@ -102,8 +102,6 @@ extern int pet_font;
 #define KEY_PAD_EQUALS (input_port_4_word_r(0,0)&0x40)
 #define KEY_CURSOR_UP (input_port_4_word_r(0,0)&0x20)
 #define KEY_CURSOR_LEFT (input_port_4_word_r(0,0)&0x10)
-
-/* business keyboard ************************************************/
 
 #define KEY_B_ARROW_LEFT (input_port_0_word_r(0,0)&0x8000)
 #define KEY_B_1 (input_port_0_word_r(0,0)&0x4000)

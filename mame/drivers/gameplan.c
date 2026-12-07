@@ -1,82 +1,72 @@
 // license:BSD-3-Clause
 // copyright-holders:Chris Moore
-/***************************************************************************
-
-GAME PLAN driver, used for games like MegaTack, Killer Comet, Kaos, Challenger
-
-driver by Chris Moore
-
-Killer Comet memory map
-
-MAIN CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-00000-xxxxxxxxxx R/W xxxxxxxx RAM       can be either 256 bytes (2x2101) or 1kB (2x2114)
-00001-----------              n.c.
-00010-----------              n.c.
-00011-----------              n.c.
-00100-------xxxx R/W xxxxxxxx VIA 1     6522 for video interface
-00101-------xxxx R/W xxxxxxxx VIA 2     6522 for I/O interface
-00110-------xxxx R/W xxxxxxxx VIA 3     6522 for interface with sound CPU
-00111-----------              n.c.
-01--------------              n.c.
-10--------------              n.c.
-11000xxxxxxxxxxx R   xxxxxxxx ROM E2    program ROM
-11001xxxxxxxxxxx R   xxxxxxxx ROM F2    program ROM
-11010xxxxxxxxxxx R   xxxxxxxx ROM G2    program ROM
-11011xxxxxxxxxxx R   xxxxxxxx ROM J2    program ROM
-11100xxxxxxxxxxx R   xxxxxxxx ROM J1    program ROM
-11101xxxxxxxxxxx R   xxxxxxxx ROM G1    program ROM
-11110xxxxxxxxxxx R   xxxxxxxx ROM F1    program ROM
-11111xxxxxxxxxxx R   xxxxxxxx ROM E1    program ROM
-
-
-SOUND CPU:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-000-0----xxxxxxx R/W xxxxxxxx VIA 5     6532 internal RAM
-000-1------xxxxx R/W xxxxxxxx VIA 5     6532 for interface with main CPU
-001-------------              n.c.
-010-------------              n.c.
-011-------------              n.c.
-100-------------              n.c.
-101-----------xx R/W xxxxxxxx PSG 1     AY-3-8910
-110-------------              n.c.
-111--xxxxxxxxxxx R   xxxxxxxx ROM E1
-
-
-Notes:
-- There are two dip switch banks connected to the 8910 ports. They are only
-  used for testing.
-
-- Megatack's test mode reports the same fire buttons as Killer Comet, but this
-  is wrong: there is only one fire button, not three.
-
-TODO:
-- The board has, instead of a watchdog, a timed reset that has to be disabled
-  on startup. The disable line is tied to CA2 of VIA2, but I don't see writes
-  to that pin in the log. Missing support in machine/6522via.c?
-- Kaos needs a kludge to avoid a deadlock (see the via_irq() function below).
-  I don't know if this is a shortcoming of the driver or of 6522via.c.
-- Investigate and document the 8910 dip switches
-- Fix the input ports of Kaos
-- Killer Comet sound test mode gives one "NO"
-
-****************************************************************************/
+/*
+ * GAME PLAN driver, used for games like MegaTack, Killer Comet, Kaos, Challenger
+ *
+ * driver by Chris Moore
+ *
+ * Killer Comet memory map
+ *
+ * MAIN CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 00000-xxxxxxxxxx R/W xxxxxxxx RAM       can be either 256 bytes (2x2101) or 1kB (2x2114)
+ * 00001-----------              n.c.
+ * 00010-----------              n.c.
+ * 00011-----------              n.c.
+ * 00100-------xxxx R/W xxxxxxxx VIA 1     6522 for video interface
+ * 00101-------xxxx R/W xxxxxxxx VIA 2     6522 for I/O interface
+ * 00110-------xxxx R/W xxxxxxxx VIA 3     6522 for interface with sound CPU
+ * 00111-----------              n.c.
+ * 01--------------              n.c.
+ * 10--------------              n.c.
+ * 11000xxxxxxxxxxx R   xxxxxxxx ROM E2    program ROM
+ * 11001xxxxxxxxxxx R   xxxxxxxx ROM F2    program ROM
+ * 11010xxxxxxxxxxx R   xxxxxxxx ROM G2    program ROM
+ * 11011xxxxxxxxxxx R   xxxxxxxx ROM J2    program ROM
+ * 11100xxxxxxxxxxx R   xxxxxxxx ROM J1    program ROM
+ * 11101xxxxxxxxxxx R   xxxxxxxx ROM G1    program ROM
+ * 11110xxxxxxxxxxx R   xxxxxxxx ROM F1    program ROM
+ * 11111xxxxxxxxxxx R   xxxxxxxx ROM E1    program ROM
+ *
+ * SOUND CPU:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 000-0----xxxxxxx R/W xxxxxxxx VIA 5     6532 internal RAM
+ * 000-1------xxxxx R/W xxxxxxxx VIA 5     6532 for interface with main CPU
+ * 001-------------              n.c.
+ * 010-------------              n.c.
+ * 011-------------              n.c.
+ * 100-------------              n.c.
+ * 101-----------xx R/W xxxxxxxx PSG 1     AY-3-8910
+ * 110-------------              n.c.
+ * 111--xxxxxxxxxxx R   xxxxxxxx ROM E1
+ *
+ * Notes:
+ * - There are two dip switch banks connected to the 8910 ports. They are only
+ *   used for testing.
+ *
+ * - Megatack's test mode reports the same fire buttons as Killer Comet, but this
+ *   is wrong: there is only one fire button, not three.
+ *
+ * TODO:
+ * - The board has, instead of a watchdog, a timed reset that has to be disabled
+ *   on startup. The disable line is tied to CA2 of VIA2, but I don't see writes
+ *   to that pin in the log. Missing support in machine/6522via.c?
+ * - Kaos needs a kludge to avoid a deadlock (see the via_irq() function below).
+ *   I don't know if this is a shortcoming of the driver or of 6522via.c.
+ * - Investigate and document the 8910 dip switches
+ * - Fix the input ports of Kaos
+ * - Killer Comet sound test mode gives one "NO"
+ */
 
 #include "driver.h"
 #include "machine/6532riot.h"
 #include "machine/6522via.h"
 #include "sound/ay8910.h"
 
-
-/***************************************************************************
-
-VIA 1 - video
-
-****************************************************************************/
 
 static int cmd,portA;
 static UINT8 xpos,ypos;
@@ -97,15 +87,15 @@ WRITE8_HANDLER( video_CA2_w )
 
 	switch (cmd)
 	{
-		case 0:	// draw pixel
-			if (portA & 0x10)	// auto increment X
+		case 0:	/* draw pixel */
+			if (portA & 0x10)	/* auto increment X */
 			{
 				if (portA & 0x40)
 					xpos--;
 				else
 					xpos++;
 			}
-			if (portA & 0x20)	// auto increment Y
+			if (portA & 0x20)	/* auto increment Y */
 			{
 				if (portA & 0x80)
 					ypos--;
@@ -116,15 +106,15 @@ WRITE8_HANDLER( video_CA2_w )
 			plot_pixel(tmpbitmap, xpos, ypos, Machine->pens[portA & 7]);
 			break;
 
-		case 1:	// load X register
+		case 1:	/* load X register */
 			xpos = portA;
 			break;
 
-		case 2:	// load Y register
+		case 2:	/* load Y register */
 			ypos = portA;
 			break;
 
-		case 3:	// clear screen
+		case 3:	/* clear screen */
 			fillbitmap(tmpbitmap, Machine->pens[portA & 7], NULL);
 			break;
 	}
@@ -143,9 +133,11 @@ static void via_irq_delayed(int state)
 
 static void via_irq(int state)
 {
-	/* Kaos sits in a tight loop polling the VIA irq flags register, but that register is
-       cleared by the irq handler. Therefore, I wait a bit before triggering the irq to
-       leave time for the program to see the flag change. */
+	/*
+	 * Kaos sits in a tight loop polling the VIA irq flags register, but that register is
+	 * cleared by the irq handler. Therefore, I wait a bit before triggering the irq to
+	 * leave time for the program to see the flag change.
+	 */
 	timer_set(TIME_IN_USEC(50), state, via_irq_delayed);
 }
 
@@ -159,12 +151,6 @@ static struct via6522_interface via_0_interface =
 	/*irq                  */ via_irq
 };
 
-
-/***************************************************************************
-
-VIA 2 - I/O
-
-****************************************************************************/
 
 static int current_port;
 
@@ -201,12 +187,6 @@ static struct via6522_interface via_1_interface =
 	/*irq                  */ NULL
 };
 
-
-/***************************************************************************
-
-VIA 3 - sound
-
-****************************************************************************/
 
 static UINT8 sound_cmd, sound_ack, ca2;
 
@@ -251,12 +231,6 @@ static struct via6522_interface via_2_interface =
 	/*irq                  */ NULL
 };
 
-
-/***************************************************************************
-
-VIA 5 - sound
-
-****************************************************************************/
 
 static UINT8 *r6532_0_ram;
 

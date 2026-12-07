@@ -1,14 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Raphael Nabet
 /*
-	TX-0 emulator
-
-	Two variants:
-	* initial model 64kWord RAM
-	* later model 8kWord RAM
-
-	Raphael Nabet 2004
-*/
+ * TX-0 emulator
+ *
+ * Two variants:
+ * * initial model 64kWord RAM
+ * * later model 8kWord RAM
+ *
+ * Raphael Nabet 2004
+ */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -81,15 +81,17 @@ typedef struct
 	int address_mask;		/* address mask */
 	int ir_mask;			/* IR mask */
 
-	/* 8 standard I/O handlers:
-		0: cpy (8kW only)
-		1: r1l
-		2: dis
-		3: r3l
-		4: prt
-		5: reserved
-		6: p6h
-		7: p7h */
+	/*
+	 * 8 standard I/O handlers:
+	 *  0: cpy (8kW only)
+	 *  1: r1l
+	 *  2: dis
+	 *  3: r3l
+	 *  4: prt
+	 *  5: reserved
+	 *  6: p6h
+	 *  7: p7h
+	 */
 	void (*io_handlers[8])(void);
 	/* select instruction handler */
 	void (*sel_handler)(void);
@@ -197,7 +199,9 @@ static void tx0_set_context(void *src)
 }
 
 
-/* execute instructions on this CPU until icount expires */
+/**
+ * Execute instructions on this CPU until icount expires
+ */
 static int tx0_execute_64kw(int cycles)
 {
 	tx0_ICount = cycles;
@@ -305,7 +309,9 @@ static int tx0_execute_64kw(int cycles)
 	return cycles - tx0_ICount;
 }
 
-/* execute instructions on this CPU until icount expires */
+/**
+ * Execute instructions on this CPU until icount expires
+ */
 static int tx0_execute_8kw(int cycles)
 {
 	tx0_ICount = cycles;
@@ -439,7 +445,7 @@ static void tx0_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-	/* --- the following bits of info are set as 64-bit signed integers --- */
+	/* the following bits of info are set as 64-bit signed integers */
 	case CPUINFO_INT_SP:						(void) info->i;	/* no SP */					break;
 	case CPUINFO_INT_PC:
 	case CPUINFO_INT_REGISTER + TX0_PC:			PC = info->i & tx0.address_mask;			break;
@@ -490,7 +496,7 @@ void tx0_64kw_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-	/* --- the following bits of info are returned as 64-bit signed integers --- */
+	/* the following bits of info are returned as 64-bit signed integers */
 	case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(tx0);					break;
 	case CPUINFO_INT_INPUT_LINES:					info->i = 0;							break;
 	case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -552,7 +558,7 @@ void tx0_64kw_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_INT_REGISTER + TX0_IOH:			info->i = tx0.ioh;						break;
 	case CPUINFO_INT_REGISTER + TX0_IOS:			info->i = tx0.ios;						break;
 
-	/* --- the following bits of info are returned as pointers to data or functions --- */
+	/* the following bits of info are returned as pointers to data or functions */
 	case CPUINFO_PTR_SET_INFO:						info->setinfo = tx0_set_info;			break;
 	case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = tx0_get_context;		break;
 	case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = tx0_set_context;		break;
@@ -566,7 +572,7 @@ void tx0_64kw_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = tx0_reg_layout;				break;
 	case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = tx0_win_layout;				break;
 
-	/* --- the following bits of info are returned as NULL-terminated strings --- */
+	/* the following bits of info are returned as NULL-terminated strings */
 	case CPUINFO_STR_NAME: 							strcpy(info->s = cpuintrf_temp_str(), "TX-0");	break;
 	case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "TX-0");	break;
 	case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0");	break;
@@ -618,7 +624,7 @@ void tx0_8kw_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-	/* --- the following bits of info are returned as 64-bit signed integers --- */
+	/* the following bits of info are returned as 64-bit signed integers */
 	case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(tx0);					break;
 	case CPUINFO_INT_INPUT_LINES:					info->i = 0;							break;
 	case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -680,7 +686,7 @@ void tx0_8kw_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_INT_REGISTER + TX0_IOH:			info->i = tx0.ioh;						break;
 	case CPUINFO_INT_REGISTER + TX0_IOS:			info->i = tx0.ios;						break;
 
-	/* --- the following bits of info are returned as pointers to data or functions --- */
+	/* the following bits of info are returned as pointers to data or functions */
 	case CPUINFO_PTR_SET_INFO:						info->setinfo = tx0_set_info;			break;
 	case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = tx0_get_context;		break;
 	case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = tx0_set_context;		break;
@@ -694,7 +700,7 @@ void tx0_8kw_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = tx0_reg_layout;				break;
 	case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = tx0_win_layout;				break;
 
-	/* --- the following bits of info are returned as NULL-terminated strings --- */
+	/* the following bits of info are returned as NULL-terminated strings */
 	case CPUINFO_STR_NAME: 							strcpy(info->s = cpuintrf_temp_str(), "TX-0");	break;
 	case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "TX-0");	break;
 	case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0");	break;
@@ -743,7 +749,9 @@ void tx0_8kw_get_info(UINT32 state, union cpuinfo *info)
 }
 
 
-/* execute one instruction */
+/**
+ * Execute one instruction
+ */
 static void execute_instruction_64kw(void)
 {
 	if (! tx0.cycle)
@@ -759,8 +767,11 @@ static void execute_instruction_64kw(void)
 			if (AC & 0400000)
 			{
 				PC = MAR & ADDRESS_MASK_64KW;
-				tx0.cycle = 0;	/* instruction only takes one cycle if branch
-									is taken */
+				tx0.cycle = 0;
+				/*
+				 * instruction only takes one cycle if branch
+				 * is taken
+				 */
 			}
 			break;
 
@@ -774,39 +785,51 @@ static void execute_instruction_64kw(void)
 				AC &= 0777000;
 
 			if (((MAR & 0030000) >> 12) == 1)
-				/* (0.8) IOS In-Out Stop = Stop machine so that an In-Out command
-					(specified by digits 6 7 8 of MAR) may be executed */
+				/*
+				 * (0.8) IOS In-Out Stop = Stop machine so that an In-Out command
+				 *  (specified by digits 6 7 8 of MAR) may be executed
+				 */
 				tx0.ioh = 1;
 
 			if (((MAR & 0007000) >> 9) != 0)
 			{
 				/* ((MAR & 0007000) >> 9) is device ID */
 				/* 7: */
-				/* (0.8) P7H = Punch holes 1-6 in flexo tape specified by AC
-					digital positions 2, 5, 8, 11, 14, and 17.  Also punches a 7th
-					hole on tape. */
+				/*
+				 * (0.8) P7H = Punch holes 1-6 in flexo tape specified by AC
+				 *  digital positions 2, 5, 8, 11, 14, and 17.  Also punches a 7th
+				 *  hole on tape.
+				 */
 				/* 6: */
 				/* (0.8) P6H = Same as P7H but no seventh hole */
 				/* 4: */
-				/* (0.8) PNT = Print one flexowriter character specified by AC
-					digits 2, 5, 8, 11, 14, and 17. */
+				/*
+				 * (0.8) PNT = Print one flexowriter character specified by AC
+				 *  digits 2, 5, 8, 11, 14, and 17.
+				 */
 				/* 1: */
-				/* (0.8) R1C = Read one line of flexo tape so that tape positions
-					1, 2, 3, 4, 5, and 6 will be put in the AC digital positions 0,
-					3, 6, 9, 12 and 15. */
+				/*
+				 * (0.8) R1C = Read one line of flexo tape so that tape positions
+				 *  1, 2, 3, 4, 5, and 6 will be put in the AC digital positions 0,
+				 *  3, 6, 9, 12 and 15.
+				 */
 				/* 3: */
-				/* (0.8) R3C = Read one line of flexo tape into AC digits 0, 3, 6,
-					9, 12 and 15.  Then cycle the AC one digital position; read the
-					next line on tape into AC digits 0, 3, 6, 9, 12 and 15, cycle
-					the AC right one digital position and read the third and last
-					line into AC digits 0, 3, 6, 9, 12 and 15.  (This command is
-					equal to a triple CYR-R1C.) */
+				/*
+				 * (0.8) R3C = Read one line of flexo tape into AC digits 0, 3, 6,
+				 *  9, 12 and 15.  Then cycle the AC one digital position; read the
+				 *  next line on tape into AC digits 0, 3, 6, 9, 12 and 15, cycle
+				 *  the AC right one digital position and read the third and last
+				 *  line into AC digits 0, 3, 6, 9, 12 and 15.  (This command is
+				 *  equal to a triple CYR-R1C.)
+				 */
 				/* 2: */
-				/* (0.8) DIS = Intensify a point on the scope with x and y
-					coordinates where x is specified by AC digits 0-8 with digit 0
-					being used as the sign and y is specified by AC digits 9-17
-					with digit 9 being used as the sign for y.  The complement
-					system is in effect when the signs are negative. */
+				/*
+				 * (0.8) DIS = Intensify a point on the scope with x and y
+				 *  coordinates where x is specified by AC digits 0-8 with digit 0
+				 *  being used as the sign and y is specified by AC digits 9-17
+				 *  with digit 9 being used as the sign for y.  The complement
+				 *  system is in effect when the signs are negative.
+				 */
 				/* (5 is undefined) */
 				int index = (MAR & 0007000) >> 9;
 
@@ -841,14 +864,18 @@ static void execute_instruction_64kw(void)
 
 		case 3:		/* OPeRate */
 			if ((MAR & 0000104) == 0000100)
-				/* (1.1) PEN = Read the light pen flip-flops 1 and 2 into AC(0) and
-					AC(1). */
+				/*
+				 * (1.1) PEN = Read the light pen flip-flops 1 and 2 into AC(0) and
+				 *  AC(1).
+				 */
 				/*...*/;
 
 			if ((MAR & 0000104) == 0000004)
-				/* (1.1) TAC = Insert a one in each digital position of the AC
-					wherever there is a one in the corresponding digital position
-					of the TAC. */
+				/*
+				 * (1.1) TAC = Insert a one in each digital position of the AC
+				 *  wherever there is a one in the corresponding digital position
+				 *  of the TAC.
+				 */
 				/*...*/;
 
 			if (MAR & 0000040)
@@ -869,41 +896,52 @@ static void execute_instruction_64kw(void)
 			break;
 
 			if (((MAR & 0000600) >> 7) == 1)
-				/* (1.3) MLR = Store the contents of the MBR (memory buffer
-					register) in the live reg. */
+				/*
+				 * (1.3) MLR = Store the contents of the MBR (memory buffer
+				 *  register) in the live reg.
+				 */
 				LR = MBR;
 
 			if (((MAR & 0000600) >> 7) == 2)
-				/* (1.4) SHR = Shift the AC right one place, i.e. multiply the AC
-					by 2^-1 */
+				/*
+				 * (1.4) SHR = Shift the AC right one place, i.e. multiply the AC
+				 *  by 2^-1
+				 */
 				AC >>= 1;
 
 			if (((MAR & 0000600) >> 7) == 3)
-				/* (1.4) CYR = Cycle the AC right one digital position (AC(17) will
-					become AC(0)) */
+				/*
+				 * (1.4) CYR = Cycle the AC right one digital position (AC(17) will
+				 *  become AC(0))
+				 */
 				AC = (AC >> 1) | ((AC & 1) << 17);
 
 			if (MAR & 0000020)
-				/* (1.4) PAD = Partial add AC to MBR, that is, for every digital
-					position of the MBR that contains a one, complement the digit
-					in the corresponding digital position of the AC.  This is also
-					called a half add. */
+				/*
+				 * (1.4) PAD = Partial add AC to MBR, that is, for every digital
+				 *  position of the MBR that contains a one, complement the digit
+				 *  in the corresponding digital position of the AC.  This is also
+				 *  called a half add.
+				 */
 				AC ^= MBR;
 
 			if (MAR & 0000010)
-			{	/* (1.7) CRY = Partial add the 18 digits of the AC to the
-					corresponding 18 digits of the carry.
-					
-					To determine what the 18 digits of the carry are, use the
-					following rule:
-					
-					"Grouping the AC and MBR digits into pairs and proceeding from
-					right to left, assign the carry digit of the next pair to a one
-					if in the present pair MBR = 1 and AC = 0 or if in the present
-					pair AC = 1 and carry 1.
-					
-					(Note: the 0th digit pair determines the 17th pair's carry
-					digit)" */
+			{
+			/*
+			 * (1.7) CRY = Partial add the 18 digits of the AC to the
+			 * corresponding 18 digits of the carry.
+			 *
+			 * To determine what the 18 digits of the carry are, use the
+			 * following rule:
+			 *
+			 * "Grouping the AC and MBR digits into pairs and proceeding from
+			 * right to left, assign the carry digit of the next pair to a one
+			 * if in the present pair MBR = 1 and AC = 0 or if in the present
+			 * pair AC = 1 and carry 1.
+			 *
+			 * (Note: the 0th digit pair determines the 17th pair's carry
+			 * digit)"
+			 */
 				AC ^= MBR;
 
 				AC = AC + MBR;
@@ -926,13 +964,14 @@ static void indexed_address_eval(void)
 {
 	MAR = MAR + XR;
 	MAR = (MAR + (MAR >> 14)) & 0037777;	/* propagate carry around */
-	//if (MAR == 0037777)		/* check for -0 */
-	//	MAR = 0;
+	/* MAR = 0; */
 	if (MAR & 0020000)			/* fix negative (right???) */
 		MAR = (MAR + 1) & 0017777;
 }
 
-/* execute one instruction */
+/**
+ * Execute one instruction
+ */
 static void execute_instruction_8kw(void)
 {
 	if (! tx0.cycle)
@@ -961,8 +1000,11 @@ static void execute_instruction_8kw(void)
 			if (AC & 0400000)
 			{
 				PC = MAR & 0017777;
-				tx0.cycle = 0;	/* instruction only takes one cycle if branch
-									is taken */
+				tx0.cycle = 0;
+				/*
+				 * instruction only takes one cycle if branch
+				 * is taken
+				 */
 			}
 			break;
 
@@ -970,16 +1012,22 @@ static void execute_instruction_8kw(void)
 			if ((AC == 0000000) || (AC == 0777777))
 			{
 				PC = MAR & 0017777;
-				tx0.cycle = 0;	/* instruction only takes one cycle if branch
-									is taken */
+				tx0.cycle = 0;
+				/*
+				 * instruction only takes one cycle if branch
+				 * is taken
+				 */
 			}
 			break;
 
 		case 18:	/* Transfer and Set indeX */
 			XR = PC;
 			PC = MAR & 0017777;
-			tx0.cycle = 0;	/* instruction only takes one cycle if branch
-								is taken */
+			tx0.cycle = 0;
+			/*
+			 * instruction only takes one cycle if branch
+			 * is taken
+			 */
 			break;
 
 		case 19:	/* Transfer and IndeX */
@@ -990,8 +1038,11 @@ static void execute_instruction_8kw(void)
 				else
 					XR--;
 				PC = MAR & 0017777;
-				tx0.cycle = 0;	/* instruction only takes one cycle if branch
-									is taken */
+				tx0.cycle = 0;
+				/*
+				 * instruction only takes one cycle if branch
+				 * is taken
+				 */
 			}
 			break;
 
@@ -999,14 +1050,19 @@ static void execute_instruction_8kw(void)
 			indexed_address_eval();
 		case 20:	/* TRAnsfer */
 			PC = MAR & 0017777;
-			tx0.cycle = 0;	/* instruction only takes one cycle if branch
-								is taken */
+			tx0.cycle = 0;
+			/*
+			 * instruction only takes one cycle if branch
+			 * is taken
+			 */
 			break;
 
 		case 22:	/* Transfer on external LeVel */
-	/* instruction only takes one cycle if branch
-									is taken */
-			/*}*/
+	/*
+	 * instruction only takes one cycle if branch
+	 *                              is taken
+	 */
+			/* } */
 			break;
 
 		case 24:	/* OPeRate */
@@ -1049,29 +1105,41 @@ static void execute_instruction_8kw(void)
 				{	/* (IOS) In-Out group commands */
 					/* ((MAR & 0007000) >> 9) is device ID */
 					/* 0: */
-					/* (***) CPY = CoPY synchronizes transmission of information
-						between in-out equipment and computer. */
+					/*
+					 * (***) CPY = CoPY synchronizes transmission of information
+					 *  between in-out equipment and computer.
+					 */
 					/* 1: */
-					/* (IOS) R1L = Read 1 Line of tape from PETR into AC bits 0, 3,
-						6, 9, 12, 15, with CYR before read (inclusive or) */
+					/*
+					 * (IOS) R1L = Read 1 Line of tape from PETR into AC bits 0, 3,
+					 *  6, 9, 12, 15, with CYR before read (inclusive or)
+					 */
 					/* 3: */
-					/* (IOS) R3L = Read 3 Lines of tape from PETR into AC bits 0,
-						3, 6, 9, 12, 15, with CYR before each read (inclusive or) */
+					/*
+					 * (IOS) R3L = Read 3 Lines of tape from PETR into AC bits 0,
+					 *  3, 6, 9, 12, 15, with CYR before each read (inclusive or)
+					 */
 					/* 2: */
-					/* (IOS) DIS = DISplay a point on scope (AC bits 0-8 specify x
-						coordinate, AC bits 9-17 specify y coordinate). The
-						coordinate (0, 0) is usually at the lower left hand corner
-						of the scope.  A console switch is available to relocate
-						(0,0) to the center. */
+					/*
+					 * (IOS) DIS = DISplay a point on scope (AC bits 0-8 specify x
+					 *  coordinate, AC bits 9-17 specify y coordinate). The
+					 *  coordinate (0, 0) is usually at the lower left hand corner
+					 *  of the scope.  A console switch is available to relocate
+					 *  (0,0) to the center.
+					 */
 					/* 6: */
-					/* (IOS) P6H = Punch one 6-bit line of flexo tape (without 7th
-						hole) from ac bits 2, 5, 8, 11, 14, 17.  Note: lines
-						without 7th hole are ignored by PETR. */
+					/*
+					 * (IOS) P6H = Punch one 6-bit line of flexo tape (without 7th
+					 *  hole) from ac bits 2, 5, 8, 11, 14, 17.  Note: lines
+					 *  without 7th hole are ignored by PETR.
+					 */
 					/* 7: */
 						/* (IOS) P7H = same as P6H, but with 7th hole */
 					/* 4: */
-					/* (IOS) PRT = Print one six bit flexo character from AC bits
-						2, 5, 8, 11, 14, 17. */
+					/*
+					 * (IOS) PRT = Print one six bit flexo character from AC bits
+					 *  2, 5, 8, 11, 14, 17.
+					 */
 					/* (5 is undefined) */
 					int index = (MAR & 0007000) >> 9;
 
@@ -1164,8 +1232,7 @@ static void execute_instruction_8kw(void)
 			XR = XR + ((MBR & 0017777) | ((MBR >> 4) & 0020000));
 			XR = (XR + (XR >> 14)) & 0037777;	/* propagate carry around */
 
-			//if (XR == 0037777)		/* check for -0 */
-			//	XR = 0;
+			/* XR = 0; */
 			break;
 
 		case 13:	/* Load Lr indeXed */
@@ -1203,10 +1270,13 @@ static void execute_instruction_8kw(void)
 			else
 			{	/* Normal operate class instruction */
 				if (((IR & 001) == 00) && ((MAR & 017000) == 003000))
-				{	/* (1.1) PEN = set ac bit 0 from light PEN ff, and ac bit 1 from
-						light gun ff.  (ffs contain one if pen or gun saw displayed
-						point.)  Then clear both light pen and light gun ffs */
-					/*... = 0;*/
+				{
+				/*
+				 * (1.1) PEN = set ac bit 0 from light PEN ff, and ac bit 1 from
+				 * light gun ff.  (ffs contain one if pen or gun saw displayed
+				 * point.)  Then clear both light pen and light gun ffs
+				 */
+					/* ... = 0; */
 				}
 
 				if (((IR & 001) == 00) && ((MAR & 017000) == 001000))
@@ -1272,13 +1342,19 @@ static void execute_instruction_8kw(void)
 				{
 					switch (MAR & 0000300)
 					{
-					case 0000000:	/* (1.6) CYR = CYcle ac contents Right one binary
-										position (AC(17) -> AC(0)) */
+					case 0000000:
+					/*
+					 * (1.6) CYR = CYcle ac contents Right one binary
+					 * position (AC(17) -> AC(0))
+					 */
 						AC = (AC >> 1) | ((AC & 1) << 17);
 						break;
 
-					case 0000200:	/* (1.6) CYcle ac contents Right one binary
-										position (AC(0) unchanged) */
+					case 0000200:
+					/*
+					 * (1.6) CYcle ac contents Right one binary
+					 * position (AC(0) unchanged)
+					 */
 						AC = (AC >> 1) | (AC & 0400000);
 						break;
 
@@ -1294,8 +1370,11 @@ static void execute_instruction_8kw(void)
 					PF = (MBR >> 8) & 077;
 
 				if (MAR & 0000010)
-				{	/* (1.7?) CRY = Partial ADd the 18 digits of the AC to the
-						corresponding 18 digits of the carry. */
+				{
+				/*
+				 * (1.7?) CRY = Partial ADd the 18 digits of the AC to the
+				 * corresponding 18 digits of the carry.
+				 */
 					AC ^= MBR;
 
 					AC = AC + MBR;
@@ -1322,11 +1401,11 @@ static void execute_instruction_8kw(void)
 	}
 }
 
-/*
-	Simulate a pulse on reset line:
-	reset most registers and flip-flops, and initialize a few emulator state
-	variables.
-*/
+/**
+ * Simulate a pulse on reset line:
+ * reset most registers and flip-flops, and initialize a few emulator state
+ * variables.
+ */
 static void pulse_reset(void)
 {
 	/* processor registers */

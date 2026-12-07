@@ -1,32 +1,31 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, R. Belmont
 /*
-    namcoc7x.c - sound hardware for mid-90s Namco systems
-
-    System      MCU Synthesizer
-    ------------------------------------
-    NB-1        C351    C352
-    NB-2        C351    C352
-    System 22   C74 C352
-    FL      C75 C352
-    System 11   C76 C352
-
-    All of these MCUs are Mitsubishi M377xx family (65c816 based)
-    with 16k of internal BIOS ROM.  The BIOS is the same for all
-    chips of the same number.  We currently use the BIOS from a
-    Super System 22 game (Prop Cycle) to substitute for the
-    BIOS in these chips.  This is compatible enough to play
-    the sound and music, but not enough to read the inputs or
-    handle coinage (the other task these MCUs have).
-
-    These systems have 48k of shared RAM with the host.  Due to
-    the MCU's work variables being moved around we cannot enable
-    full sharing or else the main CPU can overwrite important
-    MCU work variables and crash it.
-
-    Emulation by R. Belmont.
-    Thanks to Cync and Cap for invaluable assistance.
-*/
+ * Sound hardware for mid-90s Namco systems
+ *
+ * System      MCU Synthesizer
+ * NB-1        C351    C352
+ * NB-2        C351    C352
+ * System 22   C74 C352
+ * FL      C75 C352
+ * System 11   C76 C352
+ *
+ * All of these MCUs are Mitsubishi M377xx family (65c816 based)
+ * with 16k of internal BIOS ROM.  The BIOS is the same for all
+ * chips of the same number.  We currently use the BIOS from a
+ * Super System 22 game (Prop Cycle) to substitute for the
+ * BIOS in these chips.  This is compatible enough to play
+ * the sound and music, but not enough to read the inputs or
+ * handle coinage (the other task these MCUs have).
+ *
+ * These systems have 48k of shared RAM with the host.  Due to
+ * the MCU's work variables being moved around we cannot enable
+ * full sharing or else the main CPU can overwrite important
+ * MCU work variables and crash it.
+ *
+ * Emulation by R. Belmont.
+ * Thanks to Cync and Cap for invaluable assistance.
+ */
 
 #include "driver.h"
 #include "sndhrdw/namcoc7x.h"
@@ -60,12 +59,14 @@ void namcoc7x_on_driver_init(void)
 	UINT8 *pROM = (UINT8 *)memory_region(REGION_USER4);
 	int cpunum;
 
-	// clear the first page of the data ROM
-	// (prevents external init routines from getting called - they assume a
-	//  RAM layout for a different BIOS and crash ours)
+	/*
+	 * clear the first page of the data ROM
+	 * (prevents external init routines from getting called - they assume a
+	 *  RAM layout for a different BIOS and crash ours)
+	 */
 	memset(pROM, 0xff, 0x100);
 
-	// install speedup cheat
+	/* install speedup cheat */
 	for (cpunum = 0; cpunum < MAX_CPU; cpunum++)
 		if (Machine->drv->cpu[cpunum].cpu_type == CPU_M37702)
 		{
@@ -79,7 +80,9 @@ void namcoc7x_set_host_ram(UINT32 *hostram)
 	namcoc7x_hostram = hostram;
 }
 
-// Only share the sound work area
+/**
+ * Only share the sound work area
+ */
 static READ16_HANDLER( c7x_shared_r )
 {
 	UINT16 *share16 = (UINT16 *)namcoc7x_hostram;
@@ -113,8 +116,8 @@ ADDRESS_MAP_START( namcoc7x_mcu_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x080000, 0x0fffff) AM_ROM AM_REGION(REGION_USER4, 0)
 	AM_RANGE(0x200000, 0x27ffff) AM_ROM AM_REGION(REGION_USER4, 0)
 	AM_RANGE(0x280000, 0x2fffff) AM_ROM AM_REGION(REGION_USER4, 0)
-	AM_RANGE(0x301000, 0x301001) AM_NOP	// watchdog? LEDs?
-	AM_RANGE(0x308000, 0x308003) AM_NOP	// volume control IC?
+	AM_RANGE(0x301000, 0x301001) AM_NOP	/* watchdog? LEDs? */
+	AM_RANGE(0x308000, 0x308003) AM_NOP	/* volume control IC? */
 ADDRESS_MAP_END
 
 ADDRESS_MAP_START( namcoc7x_mcu_share_map, ADDRESS_SPACE_PROGRAM, 16 )
@@ -124,8 +127,8 @@ ADDRESS_MAP_START( namcoc7x_mcu_share_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x080000, 0x0fffff) AM_ROM AM_REGION(REGION_USER4, 0)
 	AM_RANGE(0x200000, 0x27ffff) AM_ROM AM_REGION(REGION_USER4, 0)
 	AM_RANGE(0x280000, 0x2fffff) AM_ROM AM_REGION(REGION_USER4, 0)
-	AM_RANGE(0x301000, 0x301001) AM_NOP	// watchdog? LEDs?
-	AM_RANGE(0x308000, 0x308003) AM_NOP	// volume control IC?
+	AM_RANGE(0x301000, 0x301001) AM_NOP	/* watchdog? LEDs? */
+	AM_RANGE(0x308000, 0x308003) AM_NOP	/* volume control IC? */
 ADDRESS_MAP_END
 
 static int p4;

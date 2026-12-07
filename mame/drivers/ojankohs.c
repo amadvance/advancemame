@@ -1,37 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi, Uki
-/******************************************************************************
-
-    Game Driver for Video System Mahjong series.
-
-    Ojanko High School (Japan)
-    (c)1988 Video System Co.,Ltd.
-
-    Ojanko Yakata (Japan)
-    (c)1986 Video System Co.,Ltd.
-
-    Ojanko Yakata 2bankan (Japan)
-    (c)1987 Video System Co.,Ltd.
-
-    Chinese Casino [BET] (Japan)
-    (c)1987 Video System Co.,Ltd.
-
-    Ojanko Club (Japan)
-    (c)1986 Video System Co.,Ltd.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/06/10 -
-    Driver by Uki 2001/12/10 -
-
-******************************************************************************/
-/******************************************************************************
-Memo:
-
-- Sometimes RAM check in testmode fails (reason unknown).
-
-- The method to get matrix key data may be incorrect.
-  2player's input is not supported.
-
-******************************************************************************/
+/*
+ * Game Driver for Video System Mahjong series.
+ *
+ * Ojanko High School (Japan)
+ * (c)1988 Video System Co.,Ltd.
+ *
+ * Ojanko Yakata (Japan)
+ * (c)1986 Video System Co.,Ltd.
+ *
+ * Ojanko Yakata 2bankan (Japan)
+ * (c)1987 Video System Co.,Ltd.
+ *
+ * Chinese Casino [BET] (Japan)
+ * (c)1987 Video System Co.,Ltd.
+ *
+ * Ojanko Club (Japan)
+ * (c)1986 Video System Co.,Ltd.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/06/10 -
+ * Driver by Uki 2001/12/10 -
+ */
+/*
+ * Memo:
+ *
+ * - Sometimes RAM check in testmode fails (reason unknown).
+ *
+ * - The method to get matrix key data may be incorrect.
+ *   2player's input is not supported.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -183,7 +180,7 @@ static READ8_HANDLER( ojankoc_keymatrix_r )
 
 static READ8_HANDLER( ojankohs_ay8910_0_r )
 {
-	// DIPSW 1
+	/* DIPSW 1 */
 	return (((readinputportbytag("DSW1") & 0x01) << 7) | ((readinputportbytag("DSW1") & 0x02) << 5) |
 	        ((readinputportbytag("DSW1") & 0x04) << 3) | ((readinputportbytag("DSW1") & 0x08) << 1) |
 	        ((readinputportbytag("DSW1") & 0x10) >> 1) | ((readinputportbytag("DSW1") & 0x20) >> 3) |
@@ -192,7 +189,7 @@ static READ8_HANDLER( ojankohs_ay8910_0_r )
 
 static READ8_HANDLER( ojankohs_ay8910_1_r )
 {
-	// DIPSW 1
+	/* DIPSW 1 */
 	return (((readinputportbytag("DSW2") & 0x01) << 7) | ((readinputportbytag("DSW2") & 0x02) << 5) |
 	        ((readinputportbytag("DSW2") & 0x04) << 3) | ((readinputportbytag("DSW2") & 0x08) << 1) |
 	        ((readinputportbytag("DSW2") & 0x10) >> 1) | ((readinputportbytag("DSW2") & 0x20) >> 3) |
@@ -201,22 +198,22 @@ static READ8_HANDLER( ojankohs_ay8910_1_r )
 
 static READ8_HANDLER( ojankoy_ay8910_0_r )
 {
-	return readinputportbytag("DSW1");				// DIPSW 1
+	return readinputportbytag("DSW1");				/* DIPSW 1 */
 }
 
 static READ8_HANDLER( ojankoy_ay8910_1_r )
 {
-	return readinputportbytag("DSW2");				// DIPSW 2
+	return readinputportbytag("DSW2");				/* DIPSW 2 */
 }
 
 static READ8_HANDLER( ccasino_dipsw3_r )
 {
-	return (readinputportbytag("DSW3") ^ 0xff);		// DIPSW 3
+	return (readinputportbytag("DSW3") ^ 0xff);		/* DIPSW 3 */
 }
 
 static READ8_HANDLER( ccasino_dipsw4_r )
 {
-	return (readinputportbytag("DSW4") ^ 0xff);		// DIPSW 4
+	return (readinputportbytag("DSW4") ^ 0xff);		/* DIPSW 4 */
 }
 
 static WRITE8_HANDLER( ojankoy_coinctr_w )
@@ -295,8 +292,8 @@ static ADDRESS_MAP_START( writeport_ojankohs, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x05, 0x05) AM_WRITE(ojankohs_msm5205_w)
 	AM_RANGE(0x06, 0x06) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0x07, 0x07) AM_WRITE(AY8910_control_port_0_w)
-	AM_RANGE(0x10, 0x10) AM_WRITE(MWA8_NOP)				// unknown
-	AM_RANGE(0x11, 0x11) AM_WRITE(MWA8_NOP)				// unknown
+	AM_RANGE(0x10, 0x10) AM_WRITE(MWA8_NOP)				/* unknown */
+	AM_RANGE(0x11, 0x11) AM_WRITE(MWA8_NOP)				/* unknown */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writeport_ojankoy, ADDRESS_SPACE_IO, 8 )
@@ -330,7 +327,7 @@ static ADDRESS_MAP_START( writeport_ccasino, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x05, 0x05) AM_WRITE(ojankohs_msm5205_w)
 	AM_RANGE(0x06, 0x06) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0x07, 0x07) AM_WRITE(AY8910_control_port_0_w)
-	AM_RANGE(0x08, 0x0f) AM_WRITE(ccasino_palette_w)		// 16bit address access
+	AM_RANGE(0x08, 0x0f) AM_WRITE(ccasino_palette_w)		/* 16bit address access */
 	AM_RANGE(0x10, 0x10) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0x11, 0x11) AM_WRITE(MWA8_NOP)
 ADDRESS_MAP_END
@@ -355,9 +352,9 @@ ADDRESS_MAP_END
 INPUT_PORTS_START( ojankohs )
 	PORT_START_TAG("IN0")	/* (0) TEST SW */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE2 )		// ANALYZER
-	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	// TEST
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE2 )		/* ANALYZER */
+	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	/* TEST */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -370,7 +367,7 @@ INPUT_PORTS_START( ojankohs )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("DSW1")	/* (2) DIPSW-1 */
@@ -464,9 +461,9 @@ INPUT_PORTS_END
 INPUT_PORTS_START( ojankoy )
 	PORT_START_TAG("IN0")	/* (0) TEST SW */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE2 )		// ANALYZER
-	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	// TEST
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE2 )		/* ANALYZER */
+	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	/* TEST */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -479,7 +476,7 @@ INPUT_PORTS_START( ojankoy )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("DSW1")	/* (2) DIPSW-1 */
@@ -583,9 +580,9 @@ INPUT_PORTS_END
 INPUT_PORTS_START( ccasino )
 	PORT_START_TAG("IN0")	/* (0) TEST SW */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE2 )		// ANALYZER
-	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	// TEST
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE2 )		/* ANALYZER */
+	PORT_SERVICE_NO_TOGGLE( 0x08, IP_ACTIVE_LOW)	/* TEST */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -598,7 +595,7 @@ INPUT_PORTS_START( ccasino )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("DSW1")	/* (2) DIPSW-1 */

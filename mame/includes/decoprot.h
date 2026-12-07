@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, David Haywood
-/*----------- defined in machine/decoprot.c -----------*/
+/*
+ * defined in machine/decoprot.c
+ */
 
 READ16_HANDLER( deco16_60_prot_r );
 READ16_HANDLER( deco16_66_prot_r );

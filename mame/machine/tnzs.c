@@ -1,18 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, Mirko Buffoni, Takahiro Nogi,Stephane Humbert
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-  The I8742 MCU takes care of handling the coin inputs and the tilt switch.
-  To simulate this, we read the status in the interrupt handler for the main
-  CPU and update the counters appropriately. We also must take care of
-  handling the coin/credit settings ourselves.
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ *
+ * The I8742 MCU takes care of handling the coin inputs and the tilt switch.
+ * To simulate this, we read the status in the interrupt handler for the main
+ * CPU and update the counters appropriately. We also must take care of
+ * handling the coin/credit settings ourselves.
+ */
 
 #include "driver.h"
 #include "cpu/i8x41/i8x41.h"
@@ -252,16 +248,16 @@ static READ8_HANDLER( mcu_arknoid2_r )
 	else
 	{
 		/*
-        status bits:
-        0 = mcu is ready to send data (read from c000)
-        1 = mcu has read data (from c000)
-        2 = unused
-        3 = unused
-        4-7 = coin code
-              0 = nothing
-              1,2,3 = coin switch pressed
-              e = tilt
-        */
+		 * status bits:
+		 * 0 = mcu is ready to send data (read from c000)
+		 * 1 = mcu has read data (from c000)
+		 * 2 = unused
+		 * 3 = unused
+		 * 4-7 = coin code
+		 *       0 = nothing
+		 *       1,2,3 = coin switch pressed
+		 *       e = tilt
+		 */
 		if (mcu_reportcoin & 0x08) return 0xe1;	/* tilt */
 		if (mcu_reportcoin & 0x01) return 0x11;	/* coin 1 (will trigger "coin inserted" sound) */
 		if (mcu_reportcoin & 0x02) return 0x21;	/* coin 2 (will trigger "coin inserted" sound) */
@@ -282,14 +278,14 @@ static WRITE8_HANDLER( mcu_arknoid2_w )
 	else
 	{
 		/*
-        0xc1: read number of credits, then buttons
-        0x54+0x41: add value to number of credits
-        0x15: sub 1 credit (when "Continue Play" only)
-        0x84: coin 1 lockout (issued only in test mode)
-        0x88: coin 2 lockout (issued only in test mode)
-        0x80: release coin lockout (issued only in test mode)
-        during initialization, a sequence of 4 bytes sets coin/credit settings
-        */
+		 * 0xc1: read number of credits, then buttons
+		 * 0x54+0x41: add value to number of credits
+		 * 0x15: sub 1 credit (when "Continue Play" only)
+		 * 0x84: coin 1 lockout (issued only in test mode)
+		 * 0x88: coin 2 lockout (issued only in test mode)
+		 * 0x80: release coin lockout (issued only in test mode)
+		 * during initialization, a sequence of 4 bytes sets coin/credit settings
+		 */
 
 		if (mcu_initializing)
 		{
@@ -360,7 +356,6 @@ static READ8_HANDLER( mcu_extrmatn_r )
 					{
 						mcu_initializing = 3;
 						return 0xee;	/* tilt */
-//                      return 0x64;    /* theres a reset input somewhere */
 					}
 					else return mcu_credits;
 				}
@@ -377,16 +372,16 @@ static READ8_HANDLER( mcu_extrmatn_r )
 	else
 	{
 		/*
-        status bits:
-        0 = mcu is ready to send data (read from c000)
-        1 = mcu has read data (from c000)
-        2 = unused
-        3 = unused
-        4-7 = coin code
-              0 = nothing
-              1,2,3 = coin switch pressed
-              e = tilt
-        */
+		 * status bits:
+		 * 0 = mcu is ready to send data (read from c000)
+		 * 1 = mcu has read data (from c000)
+		 * 2 = unused
+		 * 3 = unused
+		 * 4-7 = coin code
+		 *       0 = nothing
+		 *       1,2,3 = coin switch pressed
+		 *       e = tilt
+		 */
 		if (mcu_reportcoin & 0x08) return 0xe1;	/* tilt */
 		if (mcu_reportcoin & 0x01) return 0x11;	/* coin 1 (will trigger "coin inserted" sound) */
 		if (mcu_reportcoin & 0x02) return 0x21;	/* coin 2 (will trigger "coin inserted" sound) */
@@ -407,18 +402,18 @@ static WRITE8_HANDLER( mcu_extrmatn_w )
 	else
 	{
 		/*
-        0xa0: read number of credits
-        0xa1: read number of credits, then buttons
-        0x01: read player 1 joystick + buttons
-        0x02: read player 2 joystick + buttons
-        0x1a: read coin switches
-        0x21: read service & tilt switches
-        0x4a+0x41: add value to number of credits
-        0x84: coin 1 lockout (issued only in test mode)
-        0x88: coin 2 lockout (issued only in test mode)
-        0x80: release coin lockout (issued only in test mode)
-        during initialization, a sequence of 4 bytes sets coin/credit settings
-        */
+		 * 0xa0: read number of credits
+		 * 0xa1: read number of credits, then buttons
+		 * 0x01: read player 1 joystick + buttons
+		 * 0x02: read player 2 joystick + buttons
+		 * 0x1a: read coin switches
+		 * 0x21: read service & tilt switches
+		 * 0x4a+0x41: add value to number of credits
+		 * 0x84: coin 1 lockout (issued only in test mode)
+		 * 0x88: coin 2 lockout (issued only in test mode)
+		 * 0x80: release coin lockout (issued only in test mode)
+		 * during initialization, a sequence of 4 bytes sets coin/credit settings
+		 */
 
 
 		if (mcu_initializing)
@@ -443,51 +438,48 @@ static WRITE8_HANDLER( mcu_extrmatn_w )
 
 
 
-/*********************************
-
-TNZS sync bug kludge
-
-In all TNZS versions there is code like this:
-
-0C5E: ld   ($EF10),a
-0C61: ld   a,($EF10)
-0C64: inc  a
-0C65: ret  nz
-0C66: jr   $0C61
-
-which is sometimes executed by the main cpu when it writes to shared RAM a
-command for the second CPU. The intended purpose of the code is to wait an
-acknowledge from the sub CPU: the sub CPU writes FF to the same location
-after reading the command.
-
-However the above code is wrong. The "ret nz" instruction means that the
-loop will be exited only when the contents of $EF10 are *NOT* $FF!!
-On the real board, this casues little harm: the main CPU will just write
-the command, read it back and, since it's not $FF, return immediately. There
-is a chance that the command might go lost, but this will cause no major
-harm, the worse that can happen is that the background tune will not change.
-
-In MAME, however, since CPU interleaving is not perfect, it can happen that
-the main CPU ends its timeslice after writing to EF10 but before reading it
-back. In the meantime, the sub CPU will run, read the command and write FF
-there - therefore causing the main CPU to enter an endless loop.
-
-Unlike the usual sync problems in MAME, which can be fixed by increasing the
-interleave factor, in this case increasing it will actually INCREASE the
-chance of entering the endless loop - because it will increase the chances of
-the main CPU ending its timeslice at the wrong moment.
-
-So what we do here is catch writes by the main CPU to the RAM location, and
-process them using a timer, in order to
-a) force a resync of the two CPUs
-b) make sure the main CPU will be the first one to run after the location is
-   changed
-
-Since the answer from the sub CPU is ignored, we don't even need to boost
-interleave.
-
-*********************************/
-
+/**
+ * TNZS sync bug kludge
+ *
+ * In all TNZS versions there is code like this:
+ *
+ * 0C5E: ld   ($EF10),a
+ * 0C61: ld   a,($EF10)
+ * 0C64: inc  a
+ * 0C65: ret  nz
+ * 0C66: jr   $0C61
+ *
+ * which is sometimes executed by the main cpu when it writes to shared RAM a
+ * command for the second CPU. The intended purpose of the code is to wait an
+ * acknowledge from the sub CPU: the sub CPU writes FF to the same location
+ * after reading the command.
+ *
+ * However the above code is wrong. The "ret nz" instruction means that the
+ * loop will be exited only when the contents of $EF10 are *NOT* $FF!!
+ * On the real board, this casues little harm: the main CPU will just write
+ * the command, read it back and, since it's not $FF, return immediately. There
+ * is a chance that the command might go lost, but this will cause no major
+ * harm, the worse that can happen is that the background tune will not change.
+ *
+ * In MAME, however, since CPU interleaving is not perfect, it can happen that
+ * the main CPU ends its timeslice after writing to EF10 but before reading it
+ * back. In the meantime, the sub CPU will run, read the command and write FF
+ * there - therefore causing the main CPU to enter an endless loop.
+ *
+ * Unlike the usual sync problems in MAME, which can be fixed by increasing the
+ * interleave factor, in this case increasing it will actually INCREASE the
+ * chance of entering the endless loop - because it will increase the chances of
+ * the main CPU ending its timeslice at the wrong moment.
+ *
+ * So what we do here is catch writes by the main CPU to the RAM location, and
+ * process them using a timer, in order to
+ * a) force a resync of the two CPUs
+ * b) make sure the main CPU will be the first one to run after the location is
+ *    changed
+ *
+ * Since the answer from the sub CPU is ignored, we don't even need to boost
+ * interleave.
+ */
 static void kludge_callback(int param)
 {
 	tnzs_sharedram[0x0f10] = param;

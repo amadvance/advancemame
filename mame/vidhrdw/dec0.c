@@ -1,100 +1,92 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-  Dec0 Video emulation - Bryan McPhail, mish@tendril.co.uk
-
-*********************************************************************
-
-    Each game uses the MXC-06 chip to produce sprites.
-
-    Sprite data:  The unknown bits seem to be unused.
-
-    Byte 0:
-        Bit 0 : Y co-ord hi bit
-        Bit 1,2 : Sprite width (1x, 2x, 4x, 8x) - NOT YET EMULATED (todo)
-        Bit 3,4 : Sprite height (1x, 2x, 4x, 8x)
-        Bit 5  - X flip
-        Bit 6  - Y flip
-        Bit 7  - Only display Sprite if set
-    Byte 1: Y-coords
-    Byte 2:
-        Bit 0,1,2,3: Hi bits of sprite number
-        Bit 4,5,6,7: (Probably unused MSB's of sprite)
-    Byte 3: Low bits of sprite number
-    Byte 4:
-        Bit 0 : X co-ords hi bit
-        Bit 1,2: ??
-        Bit 3: Sprite flash (sprite is displayed every other frame)
-        Bit 4,5,6,7:  - Colour
-    Byte 5: X-coords
-
-**********************************************************************
-
-  Palette data
-
-    0x000 - character palettes (Sprites on Midnight R)
-    0x200 - sprite palettes (Characters on Midnight R)
-    0x400 - tiles 1
-    0x600 - tiles 2
-
-    Bad Dudes, Robocop, Heavy Barrel, Hippodrome - 24 bit rgb
-    Sly Spy, Midnight Resistance - 12 bit rgb
-
-  Tile data
-
-    4 bit palette select, 12 bit tile select
-
-**********************************************************************
-
- All games contain three BAC06 background generator chips, usual (software)
-configuration is 2 chips of 16*16 tiles, 1 of 8*8.
-
- Playfield control registers:
-   bank 0:
-   0:
-        bit 0 (0x1) set = 8*8 tiles, else 16*16 tiles
-        Bit 1 (0x2) unknown
-        bit 2 (0x4) set enables rowscroll
-        bit 3 (0x8) set enables colscroll
-        bit 7 (0x80) set in playfield 1 is reverse screen (set via dip-switch)
-        bit 7 (0x80) in other playfields unknown
-   2: unknown (00 in bg, 03 in fg+text - maybe controls pf transparency?)
-   4: unknown (always 00)
-   6: playfield shape: 00 = 4x1, 01 = 2x2, 02 = 1x4 (low 4 bits only)
-
-   bank 1:
-   0: horizontal scroll
-   2: vertical scroll
-   4: colscroll shifter (low 4 bits, top 4 bits do nothing)
-   6: rowscroll shifter (low 4 bits, top 4 bits do nothing)
-
-   Row & column scroll can be applied simultaneously or by themselves.
-   The shift register controls the granularity of the scroll offsets
-   (more details given later).
-
-Playfield priority (Bad Dudes, etc):
-    In the bottommost playfield, pens 8-15 can have priority over the next playfield.
-    In that next playfield, pens 8-15 can have priority over sprites.
-
-Bit 0:  Playfield inversion
-Bit 1:  Enable playfield mixing (for palettes 8-15 only)
-Bit 2:  Enable playfield/sprite mixing (for palettes 8-15 only)
-
-Priority word (Midres):
-    Bit 0 set = Playfield 3 drawn over Playfield 2
-            ~ = Playfield 2 drawn over Playfield 3
-    Bit 1 set = Sprites are drawn inbetween playfields
-            ~ = Sprites are on top of playfields
-    Bit 2
-    Bit 3 set = ...
-
-Todo:
-    Implement multi-width sprites (used by Birdtry).
-    Implement sprite/tilemap orthogonality (not strictly needed as no
-    games make deliberate use of it).
-
-***************************************************************************/
+/*
+ *   Dec0 Video emulation - Bryan McPhail, mish@tendril.co.uk
+ *
+ *     Each game uses the MXC-06 chip to produce sprites.
+ *
+ *     Sprite data:  The unknown bits seem to be unused.
+ *
+ *     Byte 0:
+ *         Bit 0 : Y co-ord hi bit
+ *         Bit 1,2 : Sprite width (1x, 2x, 4x, 8x) - NOT YET EMULATED (todo)
+ *         Bit 3,4 : Sprite height (1x, 2x, 4x, 8x)
+ *         Bit 5  - X flip
+ *         Bit 6  - Y flip
+ *         Bit 7  - Only display Sprite if set
+ *     Byte 1: Y-coords
+ *     Byte 2:
+ *         Bit 0,1,2,3: Hi bits of sprite number
+ *         Bit 4,5,6,7: (Probably unused MSB's of sprite)
+ *     Byte 3: Low bits of sprite number
+ *     Byte 4:
+ *         Bit 0 : X co-ords hi bit
+ *         Bit 1,2: ??
+ *         Bit 3: Sprite flash (sprite is displayed every other frame)
+ *         Bit 4,5,6,7:  - Colour
+ *     Byte 5: X-coords
+ *
+ *   Palette data
+ *
+ *     0x000 - character palettes (Sprites on Midnight R)
+ *     0x200 - sprite palettes (Characters on Midnight R)
+ *     0x400 - tiles 1
+ *     0x600 - tiles 2
+ *
+ *     Bad Dudes, Robocop, Heavy Barrel, Hippodrome - 24 bit rgb
+ *     Sly Spy, Midnight Resistance - 12 bit rgb
+ *
+ *   Tile data
+ *
+ *     4 bit palette select, 12 bit tile select
+ *
+ *  All games contain three BAC06 background generator chips, usual (software)
+ * configuration is 2 chips of 16*16 tiles, 1 of 8*8.
+ *
+ *  Playfield control registers:
+ *    bank 0:
+ *    0:
+ *         bit 0 (0x1) set = 8*8 tiles, else 16*16 tiles
+ *         Bit 1 (0x2) unknown
+ *         bit 2 (0x4) set enables rowscroll
+ *         bit 3 (0x8) set enables colscroll
+ *         bit 7 (0x80) set in playfield 1 is reverse screen (set via dip-switch)
+ *         bit 7 (0x80) in other playfields unknown
+ *    2: unknown (00 in bg, 03 in fg+text - maybe controls pf transparency?)
+ *    4: unknown (always 00)
+ *    6: playfield shape: 00 = 4x1, 01 = 2x2, 02 = 1x4 (low 4 bits only)
+ *
+ *    bank 1:
+ *    0: horizontal scroll
+ *    2: vertical scroll
+ *    4: colscroll shifter (low 4 bits, top 4 bits do nothing)
+ *    6: rowscroll shifter (low 4 bits, top 4 bits do nothing)
+ *
+ *    Row & column scroll can be applied simultaneously or by themselves.
+ *    The shift register controls the granularity of the scroll offsets
+ *    (more details given later).
+ *
+ * Playfield priority (Bad Dudes, etc):
+ *     In the bottommost playfield, pens 8-15 can have priority over the next playfield.
+ *     In that next playfield, pens 8-15 can have priority over sprites.
+ *
+ * Bit 0:  Playfield inversion
+ * Bit 1:  Enable playfield mixing (for palettes 8-15 only)
+ * Bit 2:  Enable playfield/sprite mixing (for palettes 8-15 only)
+ *
+ * Priority word (Midres):
+ *     Bit 0 set = Playfield 3 drawn over Playfield 2
+ *             ~ = Playfield 2 drawn over Playfield 3
+ *     Bit 1 set = Sprites are drawn inbetween playfields
+ *             ~ = Sprites are on top of playfields
+ *     Bit 2
+ *     Bit 3 set = ...
+ *
+ * Todo:
+ *     Implement multi-width sprites (used by Birdtry).
+ *     Implement sprite/tilemap orthogonality (not strictly needed as no
+ *     games make deliberate use of it).
+ */
 
 #include "driver.h"
 #include "includes/dec0.h"
@@ -117,14 +109,10 @@ static UINT16 dec0_pri;
 static int bandit_video;
 static tilemap *bandit_pf2_column, *bandit_pf3_column;
 
-/******************************************************************************/
-
 WRITE16_HANDLER( dec0_update_sprites_w )
 {
 	memcpy(dec0_spriteram,spriteram16,0x800);
 }
-
-/******************************************************************************/
 
 static void update_24bitcol(int offset)
 {
@@ -148,8 +136,6 @@ WRITE16_HANDLER( dec0_paletteram_b_w )
 	COMBINE_DATA(&paletteram16_2[offset]);
 	update_24bitcol(offset);
 }
-
-/******************************************************************************/
 
 static void dec0_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,int pri_mask,int pri_val)
 {
@@ -217,8 +203,6 @@ static void dec0_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,int p
 	}
 }
 
-/******************************************************************************/
-
 static void custom_tilemap_draw(mame_bitmap *bitmap,
 								const rectangle *cliprect,
 								tilemap *tilemap_ptr,
@@ -241,23 +225,24 @@ static void custom_tilemap_draw(mame_bitmap *bitmap,
 	if (!src_bitmap)
 		return;
 
-	/* Column scroll & row scroll may per applied per pixel, there are
-    shift registers for each which control the granularity of the row/col
-    offset (down to per line level for row, and per 8 lines for column).
-
-    Nb:  The row & col selectors are _not_ affected by the shape of the
-    playfield (ie, 256*1024, 512*512 or 1024*256).  So even if the tilemap
-    width is only 256, 'src_x' should not wrap at 256 in the code below (to
-    do so would mean the top half of row RAM would never be accessed which
-    is incorrect).
-
-    Nb2:  Real hardware exhibits a strange bug with column scroll on 'mode 2'
-    (256*1024) - the first column has a strange additional offset, but
-    curiously the first 'wrap' (at scroll offset 256) does not have this offset,
-    it is displayed as expected.  The bug is confimed to only affect this mode,
-    the other two modes work as expected.  This bug is not emulated, as it
-    doesn't affect any games.
-    */
+	/*
+	 * Column scroll & row scroll may per applied per pixel, there are
+	 * shift registers for each which control the granularity of the row/col
+	 * offset (down to per line level for row, and per 8 lines for column).
+	 *
+	 * Nb:  The row & col selectors are _not_ affected by the shape of the
+	 * playfield (ie, 256*1024, 512*512 or 1024*256).  So even if the tilemap
+	 * width is only 256, 'src_x' should not wrap at 256 in the code below (to
+	 * do so would mean the top half of row RAM would never be accessed which
+	 * is incorrect).
+	 *
+	 * Nb2:  Real hardware exhibits a strange bug with column scroll on 'mode 2'
+	 * (256*1024) - the first column has a strange additional offset, but
+	 * curiously the first 'wrap' (at scroll offset 256) does not have this offset,
+	 * it is displayed as expected.  The bug is confimed to only affect this mode,
+	 * the other two modes work as expected.  This bug is not emulated, as it
+	 * doesn't affect any games.
+	 */
 
 	if (flip_screen)
 		src_y = (src_bitmap->height - 256) - scrolly;
@@ -297,8 +282,6 @@ static void custom_tilemap_draw(mame_bitmap *bitmap,
 		src_y++;
 	}
 }
-
-/******************************************************************************/
 
 static void dec0_pf1_draw(mame_bitmap *bitmap,const rectangle *cliprect,int flags)
 {
@@ -356,8 +339,6 @@ static void dec0_pf3_draw(mame_bitmap *bitmap,const rectangle *cliprect,int flag
 	};
 }
 
-/******************************************************************************/
-
 VIDEO_UPDATE( hbarrel )
 {
 	flip_screen_set(dec0_pf1_control_0[0]&0x80);
@@ -371,8 +352,6 @@ VIDEO_UPDATE( hbarrel )
 	dec0_drawsprites(bitmap,cliprect,0x08,0x00);
 	dec0_pf1_draw(bitmap,cliprect,0);
 }
-
-/******************************************************************************/
 
 static void bandit_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
@@ -498,8 +477,6 @@ VIDEO_UPDATE( baddudes )
 	dec0_pf1_draw(bitmap,cliprect,0);
 }
 
-/******************************************************************************/
-
 VIDEO_UPDATE( robocop )
 {
 	int trans;
@@ -542,21 +519,19 @@ VIDEO_UPDATE( robocop )
 	dec0_pf1_draw(bitmap,cliprect,0);
 }
 
-/******************************************************************************/
-
 VIDEO_UPDATE( birdtry )
 {
 	flip_screen_set(dec0_pf1_control_0[0]&0x80);
 
-	/* This game doesn't have the extra playfield chip on the game board, but
-    the palette does show through. */
+	/*
+	 * This game doesn't have the extra playfield chip on the game board, but
+	 * the palette does show through.
+	 */
 	fillbitmap(bitmap,Machine->pens[768],cliprect);
 	dec0_pf2_draw(bitmap,cliprect,0);
 	dec0_drawsprites(bitmap,cliprect,0x00,0x00);
 	dec0_pf1_draw(bitmap,cliprect,0);
 }
-
-/******************************************************************************/
 
 VIDEO_UPDATE( hippodrm )
 {
@@ -577,8 +552,6 @@ VIDEO_UPDATE( hippodrm )
 	dec0_pf1_draw(bitmap,cliprect,0);
 }
 
-/******************************************************************************/
-
 VIDEO_UPDATE( slyspy )
 {
 	flip_screen_set(dec0_pf1_control_0[0]&0x80);
@@ -594,8 +567,6 @@ VIDEO_UPDATE( slyspy )
 
 	dec0_pf1_draw(bitmap,cliprect,0);
 }
-
-/******************************************************************************/
 
 VIDEO_UPDATE( midres )
 {
@@ -633,8 +604,6 @@ VIDEO_UPDATE( midres )
 
 	dec0_pf1_draw(bitmap,cliprect,0);
 }
-
-/******************************************************************************/
 
 WRITE16_HANDLER( dec0_pf1_control_0_w )
 {
@@ -769,8 +738,6 @@ READ8_HANDLER( dec0_pf3_data_8bit_r )
 	return dec0_pf3_data[offset>>1]&0xff;
 }
 
-/******************************************************************************/
-
 static UINT32 bandit_column_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	return (row & 0x0f) + ((num_cols - 1 - col) << 4);
@@ -866,4 +833,3 @@ VIDEO_START( bandit )
 	return !bandit_pf2_column || !bandit_pf3_column;
 }
 
-/******************************************************************************/

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*********************************************************************
-
-	unicode.c
-
-	Unicode related functions
-
-*********************************************************************/
+/*
+ * Unicode related functions
+ */
 
 #include "unicode.h"
 #include "utils.h"

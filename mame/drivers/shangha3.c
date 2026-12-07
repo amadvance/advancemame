@@ -1,25 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Shanghai 3           (c)1993 Sunsoft     (68000     AY8910 OKI6295)
-Hebereke no Popoon   (c)1994 Sunsoft     (68000 Z80 YM3438 OKI6295)
-Blocken              (c)1994 KID / Visco (68000 Z80 YM3438 OKI6295)
-
-These games use the custom blitter GA9201 KA01-0249 (120pin IC)
-
-driver by Nicola Salmoria
-
-TODO:
-shangha3:
-- The zoom used for the "100" floating score when you remove tiles is very
-  rough.
-heberpop:
-- Unknown writes to sound ports 40/41
-blocken:
-- incomplete zoom support, and missing rotation support.
-
-***************************************************************************/
+/*
+ * Shanghai 3           (c)1993 Sunsoft     (68000     AY8910 OKI6295)
+ * Hebereke no Popoon   (c)1994 Sunsoft     (68000 Z80 YM3438 OKI6295)
+ * Blocken              (c)1994 KID / Visco (68000 Z80 YM3438 OKI6295)
+ *
+ * These games use the custom blitter GA9201 KA01-0249 (120pin IC)
+ *
+ * driver by Nicola Salmoria
+ *
+ * TODO:
+ * shangha3:
+ * - The zoom used for the "100" floating score when you remove tiles is very
+ *   rough.
+ * heberpop:
+ * - Unknown writes to sound ports 40/41
+ * blocken:
+ * - incomplete zoom support, and missing rotation support.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -40,18 +38,18 @@ VIDEO_UPDATE( shangha3 );
 
 
 /* this looks like a simple protection check */
-/*
-write    read
-78 78 -> 0
-9b 10 -> 1
-9b 20 -> 3
-9b 40 -> 7
-9b 80 -> f
-08    -> e
-10    -> c
-20    -> 8
-40    -> 0
-*/
+/**
+ * Write    read
+ * 78 78 -> 0
+ * 9b 10 -> 1
+ * 9b 20 -> 3
+ * 9b 40 -> 7
+ * 9b 80 -> f
+ * 08    -> e
+ * 10    -> c
+ * 20    -> 8
+ * 40    -> 0
+ */
 static READ16_HANDLER( shangha3_prot_r )
 {
 	static int count;
@@ -606,12 +604,6 @@ static MACHINE_DRIVER_START( blocken )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( shangha3 )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )

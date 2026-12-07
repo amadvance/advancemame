@@ -1,33 +1,31 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*********************************************************************
-
-    png.c
-
-    PNG reading functions.
-
-    07/15/1998 Created by Mathis Rosenhauer
-    10/02/1998 Code clean up and abstraction by Mike Balfour
-            and Mathis Rosenhauer
-    10/15/1998 Image filtering. MLR
-    11/09/1998 Bit depths 1-8 MLR
-    11/10/1998 Some additional PNG chunks recognized MLR
-    05/14/1999 Color type 2 and PNG save functions added
-    05/15/1999 Handle RGB555 while saving, use mame_fxxx
-            functions for writing MSH
-    04/27/2001 Simple MNG support MLR
-
-    TODO : Fully comply with the "Recommendations for Decoders"
-        of the W3C
-
-*********************************************************************/
+/*
+ * PNG reading functions.
+ *
+ * 07/15/1998 Created by Mathis Rosenhauer
+ * 10/02/1998 Code clean up and abstraction by Mike Balfour
+ *         and Mathis Rosenhauer
+ * 10/15/1998 Image filtering. MLR
+ * 11/09/1998 Bit depths 1-8 MLR
+ * 11/10/1998 Some additional PNG chunks recognized MLR
+ * 05/14/1999 Color type 2 and PNG save functions added
+ * 05/15/1999 Handle RGB555 while saving, use mame_fxxx
+ *         functions for writing MSH
+ * 04/27/2001 Simple MNG support MLR
+ *
+ * TODO : Fully comply with the "Recommendations for Decoders"
+ *     of the W3C
+ */
 
 #include <math.h>
 #include <zlib.h>
 #include "driver.h"
 #include "png.h"
 
-/* convert_uint is here so we don't have to deal with byte-ordering issues */
+/**
+ * convert_uint is here so we don't have to deal with byte-ordering issues
+ */
 static UINT32 convert_from_network_order (UINT8 *v)
 {
 	UINT32 i;
@@ -454,7 +452,9 @@ int mame_png_read_info(mame_file *fp, png_info *p)
 	return res;
 }
 
-/*  Expands a p->image from p->bit_depth to 8 bit */
+/**
+ * Expands a p->image from p->bit_depth to 8 bit
+ */
 int png_expand_buffer_8bit (png_info *p)
 {
 	int i,j, k;
@@ -530,12 +530,6 @@ void png_delete_unused_colors (png_info *p)
 	p->num_palette = pen;
 	p->num_trans = trns;
 }
-
-/********************************************************************************
-
-  PNG write functions
-
-********************************************************************************/
 
 struct _png_text
 {
@@ -744,14 +738,11 @@ static int png_pack_buffer (png_info *p)
 }
 
 
-/*********************************************************************
-
-  Writes an mame_bitmap in a PNG file. If the depth of the bitmap
-  is 8, a color type 3 PNG with palette is written. Otherwise a
-  color type 2 true color RGB PNG is written.
-
- *********************************************************************/
-
+/**
+ * Writes an mame_bitmap in a PNG file. If the depth of the bitmap
+ * is 8, a color type 3 PNG with palette is written. Otherwise a
+ * color type 2 true color RGB PNG is written.
+ */
 static int png_create_datastream(void *fp, mame_bitmap *bitmap)
 {
 	int i, j;
@@ -890,12 +881,6 @@ int png_write_bitmap(mame_file *fp, mame_bitmap *bitmap)
 	return 1;
 }
 
-/********************************************************************************
-
-  MNG write functions
-
-********************************************************************************/
-
 
 int mng_capture_start(mame_file *fp, mame_bitmap *bitmap)
 {
@@ -918,8 +903,10 @@ int mng_capture_start(mame_file *fp, mame_bitmap *bitmap)
 	convert_to_network_order(bitmap->height, mhdr+4);
 	convert_to_network_order(Machine->refresh_rate, mhdr+8);
 	convert_to_network_order(0x0041, mhdr+24); /* Simplicity profile */
-	/* frame count and play time unspecified because
-       we don't know at this stage */
+	/*
+	 * frame count and play time unspecified because
+	 * we don't know at this stage
+	 */
 	if (write_chunk(fp, MNG_CN_MHDR, mhdr, 28)==0)
 		return 0;
 

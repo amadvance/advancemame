@@ -1,30 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    express.c
-    Generic expressions engine.
-    Written by Aaron Giles
-    Copyright (c) 2005, Aaron Giles
-
-***************************************************************************/
+/*
+ * Generic expressions engine.
+ * Written by Aaron Giles
+ * Copyright (c) 2005, Aaron Giles
+ */
 
 #include "express.h"
 #include <ctype.h>
 
 
 
-/***************************************************************************
-    DEBUGGING
-***************************************************************************/
-
 #define DEBUG_TOKENS			0
 
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #ifndef DEFAULT_BASE
 #define DEFAULT_BASE			16			/* hex unless otherwise specified */
@@ -141,10 +130,6 @@ enum
 
 
 
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
-
 typedef union _int_ptr int_ptr;
 union _int_ptr
 {
@@ -193,24 +178,18 @@ struct _parsed_expression
 
 
 
-/***************************************************************************
-    STACK MANIPULATION
-***************************************************************************/
-
-/*-------------------------------------------------
-    init_token_stack - reset the token stack
--------------------------------------------------*/
-
+/**
+ * Reset the token stack
+ */
 INLINE void init_token_stack(parsed_expression *expr)
 {
 	expr->token_stack_ptr = 0;
 }
 
 
-/*-------------------------------------------------
-    push_token - push a token onto the stack
--------------------------------------------------*/
-
+/**
+ * Push a token onto the stack
+ */
 INLINE EXPRERR push_token(parsed_expression *expr, parse_token *token)
 {
 	/* check for overflow */
@@ -223,10 +202,9 @@ INLINE EXPRERR push_token(parsed_expression *expr, parse_token *token)
 }
 
 
-/*-------------------------------------------------
-    pop_token - pop a token off the stack
--------------------------------------------------*/
-
+/**
+ * Pop a token off the stack
+ */
 INLINE EXPRERR pop_token(parsed_expression *expr, parse_token *token)
 {
 	/* check for underflow */
@@ -239,11 +217,9 @@ INLINE EXPRERR pop_token(parsed_expression *expr, parse_token *token)
 }
 
 
-/*-------------------------------------------------
-    peek_token - look at a token some number of
-    entries up the stack
--------------------------------------------------*/
-
+/**
+ * Look at a token some number of entries up the stack
+ */
 INLINE parse_token *peek_token(parsed_expression *expr, int count)
 {
 	if (expr->token_stack_ptr <= count)
@@ -253,15 +229,9 @@ INLINE parse_token *peek_token(parsed_expression *expr, int count)
 
 
 
-/***************************************************************************
-    LVAL/RVAL EVALUATION
-***************************************************************************/
-
-/*-------------------------------------------------
-    pop_token_lval - pop a token off the stack
-    and ensure that it is a proper lval
--------------------------------------------------*/
-
+/**
+ * Pop a token off the stack and ensure that it is a proper lval
+ */
 INLINE EXPRERR pop_token_lval(parsed_expression *expr, parse_token *token, const symbol_table *table)
 {
 	/* check for underflow */
@@ -285,11 +255,9 @@ INLINE EXPRERR pop_token_lval(parsed_expression *expr, parse_token *token, const
 }
 
 
-/*-------------------------------------------------
-    pop_token_rval - pop a token off the stack
-    and ensure that it is a proper rval
--------------------------------------------------*/
-
+/**
+ * Pop a token off the stack and ensure that it is a proper rval
+ */
 INLINE EXPRERR pop_token_rval(parsed_expression *expr, parse_token *token, const symbol_table *table)
 {
 	/* check for underflow */
@@ -328,11 +296,9 @@ INLINE EXPRERR pop_token_rval(parsed_expression *expr, parse_token *token, const
 }
 
 
-/*-------------------------------------------------
-    get_lval_value - call the getter function
-    for a SYMBOL token
--------------------------------------------------*/
-
+/**
+ * Call the getter function for a SYMBOL token
+ */
 INLINE UINT64 get_lval_value(parse_token *token, const symbol_table *table)
 {
 	if (token->type == TOK_SYMBOL)
@@ -351,11 +317,9 @@ INLINE UINT64 get_lval_value(parse_token *token, const symbol_table *table)
 }
 
 
-/*-------------------------------------------------
-    set_lval_value - call the setter function
-    for a SYMBOL token
--------------------------------------------------*/
-
+/**
+ * Call the setter function for a SYMBOL token
+ */
 INLINE void set_lval_value(parse_token *token, const symbol_table *table, UINT64 value)
 {
 	if (token->type == TOK_SYMBOL)
@@ -374,15 +338,10 @@ INLINE void set_lval_value(parse_token *token, const symbol_table *table, UINT64
 
 
 
-/***************************************************************************
-    DEBUGGING
-***************************************************************************/
-
-/*-------------------------------------------------
-    print_token - debugging took to print a
-    human readable token representation
--------------------------------------------------*/
-
+/**
+ * print_token - debugging took to print a
+ * human readable token representation
+ */
 static void print_tokens(FILE *out, parsed_expression *expr)
 {
 #if DEBUG_TOKENS
@@ -473,15 +432,9 @@ static void print_tokens(FILE *out, parsed_expression *expr)
 
 
 
-/***************************************************************************
-    TOKENIZING
-***************************************************************************/
-
-/*-------------------------------------------------
-    parse_memory_operator - parse the several
-    forms of memory operators
--------------------------------------------------*/
-
+/**
+ * Parse the several forms of memory operators
+ */
 static int parse_memory_operator(const char *buffer, UINT16 *flags)
 {
 	int length = strlen(buffer);
@@ -526,11 +479,9 @@ static int parse_memory_operator(const char *buffer, UINT16 *flags)
 }
 
 
-/*-------------------------------------------------
-    parse_string_into_tokens - take an expression
-    string and break it into a sequence of tokens
--------------------------------------------------*/
-
+/**
+ * Take an expression string and break it into a sequence of tokens
+ */
 static EXPRERR parse_string_into_tokens(const char *stringstart, parsed_expression *expr, const symbol_table *table)
 {
 	#define SET_TOKEN_INFO(_length, _type, _value, _info) \
@@ -871,15 +822,9 @@ static EXPRERR parse_string_into_tokens(const char *stringstart, parsed_expressi
 
 
 
-/***************************************************************************
-    INFIX TO POSTFIX CONVERSION
-***************************************************************************/
-
-/*-------------------------------------------------
-    normalize_operator - resolve operator
-    ambiguities based on neighboring tokens
--------------------------------------------------*/
-
+/**
+ * Resolve operator ambiguities based on neighboring tokens
+ */
 static EXPRERR normalize_operator(parsed_expression *expr, int tokindex)
 {
 	parse_token *thistoken = &expr->token[tokindex];
@@ -929,8 +874,10 @@ static EXPRERR normalize_operator(parsed_expression *expr, int tokindex)
 		/* Determine if +/- is a unary or binary */
 		case TVL_ADD:
 		case TVL_SUBTRACT:
-			/* Assume we're unary if we are the first token, or if the previous token is not
-                a symbol, a number, or a right parenthesis */
+			/*
+			 * Assume we're unary if we are the first token, or if the previous token is not
+			 *  a symbol, a number, or a right parenthesis
+			 */
 			if (prevtoken == NULL ||
 				(prevtoken->type != TOK_SYMBOL && prevtoken->type != TOK_NUMBER &&
 				 (prevtoken->type != TOK_OPERATOR || prevtoken->value.i != TVL_RPAREN)))
@@ -969,11 +916,9 @@ static EXPRERR normalize_operator(parsed_expression *expr, int tokindex)
 }
 
 
-/*-------------------------------------------------
-    infix_to_postfix - convert an infix sequence
-    of tokens to a postfix sequence for processing
--------------------------------------------------*/
-
+/**
+ * Convert an infix sequence of tokens to a postfix sequence for processing
+ */
 static EXPRERR infix_to_postfix(parsed_expression *expr)
 {
 	parse_token *dest = expr->token;
@@ -1009,8 +954,10 @@ static EXPRERR infix_to_postfix(parsed_expression *expr)
 					return exprerr;
 			}
 
-			/* If the token is a closing parenthesis, pop all operators until we
-               reach an opening parenthesis and append them to the result string. */
+			/*
+			 * If the token is a closing parenthesis, pop all operators until we
+			 * reach an opening parenthesis and append them to the result string.
+			 */
 			else if (token->value.i == TVL_RPAREN)
 			{
 				/* loop until we can't peek at the stack anymore */
@@ -1033,9 +980,11 @@ static EXPRERR infix_to_postfix(parsed_expression *expr)
 					return exprerr;
 			}
 
-			/* If the token is an operator, pop operators until we reach an opening parenthesis,
-               an operator of lower precedence, or a right associative symbol of equal precedence.
-               Push the operator onto the stack. */
+			/*
+			 * If the token is an operator, pop operators until we reach an opening parenthesis,
+			 * an operator of lower precedence, or a right associative symbol of equal precedence.
+			 * Push the operator onto the stack.
+			 */
 			else
 			{
 				int our_precedence = token->info & TIN_PRECEDENCE_MASK;
@@ -1087,15 +1036,9 @@ static EXPRERR infix_to_postfix(parsed_expression *expr)
 
 
 
-/***************************************************************************
-    EXPRESSION EVALUATION
-***************************************************************************/
-
-/*-------------------------------------------------
-    execute_function - handle an execute function
-    operator
--------------------------------------------------*/
-
+/**
+ * Handle an execute function operator
+ */
 static EXPRERR execute_function(parsed_expression *expr, parse_token *token)
 {
 	UINT64 funcparams[MAX_FUNCTION_PARAMS];
@@ -1146,11 +1089,9 @@ static EXPRERR execute_function(parsed_expression *expr, parse_token *token)
 }
 
 
-/*-------------------------------------------------
-    execute_tokens - execute a postfix sequence
-    of tokens
--------------------------------------------------*/
-
+/**
+ * Execute a postfix sequence of tokens
+ */
 static EXPRERR execute_tokens(parsed_expression *expr, UINT64 *result)
 {
 	parse_token t1, t2, tempnum, tempmem;
@@ -1545,15 +1486,9 @@ static EXPRERR execute_tokens(parsed_expression *expr, UINT64 *result)
 
 
 
-/***************************************************************************
-    MISC HELPERS
-***************************************************************************/
-
-/*-------------------------------------------------
-    free_expression_strings - free all strings
-    allocated to an expression
--------------------------------------------------*/
-
+/**
+ * Free all strings allocated to an expression
+ */
 static void free_expression_strings(parsed_expression *expr)
 {
 	int strindex;
@@ -1574,15 +1509,9 @@ static void free_expression_strings(parsed_expression *expr)
 
 
 
-/***************************************************************************
-    CORE WRAPPER FUNCTIONS
-***************************************************************************/
-
-/*-------------------------------------------------
-    expression_evaluate - evaluate a string
-    expression using the passed symbol table
--------------------------------------------------*/
-
+/**
+ * Evaluate a string expression using the passed symbol table
+ */
 EXPRERR expression_evaluate(const char *expression, const symbol_table *table, UINT64 *result)
 {
 	parsed_expression temp_expression;
@@ -1613,11 +1542,9 @@ cleanup:
 }
 
 
-/*-------------------------------------------------
-    expression_parse - parse an expression and
-    return an allocated token array
--------------------------------------------------*/
-
+/**
+ * Parse an expression and return an allocated token array
+ */
 EXPRERR expression_parse(const char *expression, const symbol_table *table, parsed_expression **result)
 {
 	parsed_expression temp_expression;
@@ -1651,11 +1578,9 @@ cleanup:
 }
 
 
-/*-------------------------------------------------
-    expression_execute - execute a
-    previously-parsed expression
--------------------------------------------------*/
-
+/**
+ * Execute a previously-parsed expression
+ */
 EXPRERR expression_execute(parsed_expression *expr, UINT64 *result)
 {
 	/* execute the expression to get the result */
@@ -1663,11 +1588,9 @@ EXPRERR expression_execute(parsed_expression *expr, UINT64 *result)
 }
 
 
-/*-------------------------------------------------
-    expression_free - free a previously
-    allocated parsed expression
--------------------------------------------------*/
-
+/**
+ * Free a previously allocated parsed expression
+ */
 void expression_free(parsed_expression *expr)
 {
 	if (expr)
@@ -1678,11 +1601,9 @@ void expression_free(parsed_expression *expr)
 }
 
 
-/*-------------------------------------------------
-    expression_original_string - return a
-    pointer to the original expression string
--------------------------------------------------*/
-
+/**
+ * Return a pointer to the original expression string
+ */
 const char *expression_original_string(parsed_expression *expr)
 {
 	return expr->original_string;
@@ -1690,15 +1611,9 @@ const char *expression_original_string(parsed_expression *expr)
 
 
 
-/***************************************************************************
-    ERROR HANDLING
-***************************************************************************/
-
-/*-------------------------------------------------
-    exprerr_to_string - return a friendly
-    string for a given expression error
--------------------------------------------------*/
-
+/**
+ * Return a friendly string for a given expression error
+ */
 const char *exprerr_to_string(EXPRERR error)
 {
 	switch (EXPRERR_ERROR_CLASS(error))
@@ -1723,14 +1638,9 @@ const char *exprerr_to_string(EXPRERR error)
 
 
 
-/***************************************************************************
-    SYMBOL TABLES
-***************************************************************************/
-
-/*-------------------------------------------------
-    hash_string - simple string hash
--------------------------------------------------*/
-
+/**
+ * Simple string hash
+ */
 INLINE UINT32 hash_string(const char *string)
 {
 	UINT32 hash = 0;
@@ -1740,10 +1650,9 @@ INLINE UINT32 hash_string(const char *string)
 }
 
 
-/*-------------------------------------------------
-    symtable_alloc - allocate a symbol table
--------------------------------------------------*/
-
+/**
+ * Allocate a symbol table
+ */
 symbol_table *symtable_alloc(symbol_table *parent)
 {
 	symbol_table *table;
@@ -1760,11 +1669,9 @@ symbol_table *symtable_alloc(symbol_table *parent)
 }
 
 
-/*-------------------------------------------------
-    symtable_add - add a new symbol to a
-    symbol table
--------------------------------------------------*/
-
+/**
+ * Add a new symbol to a symbol table
+ */
 int symtable_add(symbol_table *table, const char *name, const symbol_entry *entry)
 {
 	internal_symbol_entry *symbol;
@@ -1810,11 +1717,9 @@ int symtable_add(symbol_table *table, const char *name, const symbol_entry *entr
 }
 
 
-/*-------------------------------------------------
-    symtable_add_register - add a new
-    register symbol to a symbol table
--------------------------------------------------*/
-
+/**
+ * Add a new register symbol to a symbol table
+ */
 int	symtable_add_register(symbol_table *table, const char *name, UINT32 ref, UINT64 (*getter)(UINT32), void (*setter)(UINT32, UINT64))
 {
 	symbol_entry symbol;
@@ -1827,11 +1732,9 @@ int	symtable_add_register(symbol_table *table, const char *name, UINT32 ref, UIN
 }
 
 
-/*-------------------------------------------------
-    symtable_add_function - add a new
-    function symbol to a symbol table
--------------------------------------------------*/
-
+/**
+ * Add a new function symbol to a symbol table
+ */
 int symtable_add_function(symbol_table *table, const char *name, UINT32 ref, UINT16 minparams, UINT16 maxparams, UINT64 (*execute)(UINT32, UINT32, UINT64 *))
 {
 	symbol_entry symbol;
@@ -1845,11 +1748,9 @@ int symtable_add_function(symbol_table *table, const char *name, UINT32 ref, UIN
 }
 
 
-/*-------------------------------------------------
-    symtable_add_value - add a new
-    value symbol to a symbol table
--------------------------------------------------*/
-
+/**
+ * Add a new value symbol to a symbol table
+ */
 int symtable_add_value(symbol_table *table, const char *name, UINT64 value)
 {
 	symbol_entry symbol;
@@ -1861,11 +1762,9 @@ int symtable_add_value(symbol_table *table, const char *name, UINT64 value)
 }
 
 
-/*-------------------------------------------------
-    symtable_find - find a symbol in a symbol
-    table
--------------------------------------------------*/
-
+/**
+ * Find a symbol in a symbol table
+ */
 const symbol_entry *symtable_find(const symbol_table *table, const char *name)
 {
 	UINT32 hash_index = hash_string(name) % SYM_TABLE_HASH_SIZE;
@@ -1887,11 +1786,9 @@ const symbol_entry *symtable_find(const symbol_table *table, const char *name)
 }
 
 
-/*-------------------------------------------------
-    symtable_find_indexed - find an indexed symbol
-    in a symbol table
--------------------------------------------------*/
-
+/**
+ * Find an indexed symbol in a symbol table
+ */
 const char *symtable_find_indexed(const symbol_table *table, int index, const symbol_entry **entry)
 {
 	const internal_symbol_entry *symbol;
@@ -1911,10 +1808,9 @@ const char *symtable_find_indexed(const symbol_table *table, int index, const sy
 }
 
 
-/*-------------------------------------------------
-    symtable_free - free a symbol table
--------------------------------------------------*/
-
+/**
+ * Free a symbol table
+ */
 void symtable_free(symbol_table *table)
 {
 	internal_symbol_entry *entry, *next;

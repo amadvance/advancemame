@@ -1,159 +1,152 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
 /*
-    Open questions:
-
-        - In f1en, the scrolling text in attract mode is very jumpy. Whatever
-          double buffering they are using seems to be out of sync with the sprite
-          rendering.
-
-        - In radr, NBG1 should be opaque on select screen, and NBG3 should be
-          opaque while driving. How is this controlled?
-
-        - In radr, they use $1A0 as the X center for zooming; however, this
-          contradicts the theory that bit 9 is a sign bit. For now, the code
-          assumes that the X center has 10 bits of resolution.
-
-        - In svf (the field) and radr (on the field), they use tilemap-specific
-          flip in conjunction with rowscroll AND rowselect. According to Charles,
-          in this case, the rowselect lookups should be done in reverse order,
-          but this results in an incorrect display. For now, we assume there is
-          a bug in the procedure and implement it so that it looks correct.
-
-
-    Information extracted from below, and from Modeler:
-
-    Tile format:
-        Bits               Usage
-        y------- --------  Tile Y flip
-        -x------ --------  Tile X flip
-        --?----- --------  Unknown
-        ---ccccc cccc----  Tile color palette
-        ---nnnnn nnnnnnnn  Tile index
-
-    Text format:
-        Bits               Usage
-        ccccccc- --------  Tile color palette
-        -------n nnnnnnnn  Tile index
-
-    Text RAM:
-        Offset     Bits                  Usage
-         $31FF00 : w--- ---- ---- ---- : Screen width (0= 320, 1= 412)
-                   ---- f--- ---- ---- : Bitmap format (1= 8bpp, 0= 4bpp)
-                   ---- -t-- ---- ---- : Tile banking related
-                   ---- --f- ---- ---- : 1= All layers X+Y flip
-                   ---- ---- ---- 4--- : 1= X+Y flip for NBG3
-                   ---- ---- ---- -2-- : 1= X+Y flip for NBG2
-                   ---- ---- ---- --1- : 1= X+Y flip for NBG1
-                   ---- ---- ---- ---0 : 1= X+Y flip for NBG0
-         $31FF02 : x--- ---- --x- ---- : Bitmap layer enable (?)
-                   ---1 ---- ---- ---- : 1= NBG1 page wrapping disable
-                   ---- 0--- ---- ---- : 1= NBG0 page wrapping disable
-                   ---- ---- --b- ---- : 1= Bitmap layer disable
-                   ---- ---- ---t ---- : 1= Text layer disable
-                   ---- ---- ---- 3--- : 1= NBG3 layer disable
-                   ---- ---- ---- -2-- : 1= NBG2 layer disable
-                   ---- ---- ---- --1- : 1= NBG1 layer disable
-                   ---- ---- ---- ---0 : 1= NBG0 layer disable
-
-        F02      cccccccc --------  Per-layer clipping modes (see Modeler)
-                 -------- ----d---  Disable tilemap layer 3
-                 -------- -----d--  Disable tilemap layer 2
-                 -------- ------d-  Disable tilemap layer 1
-                 -------- -------d  Disable tilemap layer 0
-        F04      tttttttt --------  Rowscroll/select table page number
-                 -------- ----s---  Enable rowselect for tilemap layer 3
-                 -------- -----s--  Enable rowselect for tilemap layer 2
-                 -------- ------c-  Enable rowscroll for tilemap layer 3
-                 -------- -------c  Enable rowscroll for tilemap layer 2
-        F06      cccc---- --------  Layer 3 clip select
-                 ----cccc --------  Layer 2 clip select
-                 -------- cccc----  Layer 1 clip select
-                 -------- ----cccc  Layer 0 clip select
-        F12      ------xx xxxxxxxx  Layer 0 X scroll
-        F16      -------y yyyyyyyy  Layer 0 Y scroll
-        F1A      ------xx xxxxxxxx  Layer 1 X scroll
-        F1E      -------y yyyyyyyy  Layer 1 Y scroll
-        F22      ------xx xxxxxxxx  Layer 2 X scroll
-        F26      -------y yyyyyyyy  Layer 2 Y scroll
-        F2A      ------xx xxxxxxxx  Layer 3 X scroll
-        F2E      -------y yyyyyyyy  Layer 3 Y scroll
-        F30      ------xx xxxxxxxx  Layer 0 X offset (Modeler says X center)
-        F32      -------y yyyyyyyy  Layer 0 Y offset (Modeler says Y center)
-        F34      ------xx xxxxxxxx  Layer 1 X offset
-        F36      -------y yyyyyyyy  Layer 1 Y offset
-        F38      ------xx xxxxxxxx  Layer 2 X offset
-        F3A      -------y yyyyyyyy  Layer 2 Y offset
-        F3C      ------xx xxxxxxxx  Layer 3 X offset
-        F3E      -------y yyyyyyyy  Layer 3 Y offset
-        F40      -wwwwwww --------  Layer 0 upper-right page select
-                 -------- -wwwwwww  Layer 0 upper-left page select
-        F42      -wwwwwww --------  Layer 0 lower-right page select
-                 -------- -wwwwwww  Layer 0 lower-left page select
-        F44      -wwwwwww --------  Layer 1 upper-right page select
-                 -------- -wwwwwww  Layer 1 upper-left page select
-        F46      -wwwwwww --------  Layer 1 lower-right page select
-                 -------- -wwwwwww  Layer 2 upper-left page select
-        F48      -wwwwwww --------  Layer 2 upper-right page select
-                 -------- -wwwwwww  Layer 2 lower-left page select
-        F4A      -wwwwwww --------  Layer 2 lower-right page select
-                 -------- -wwwwwww  Layer 3 upper-left page select
-                 -wwwwwww --------  Layer 3 upper-right page select
-        F4E      -------- -wwwwwww  Layer 3 lower-left page select
-                 -wwwwwww --------  Layer 3 lower-right page select
-        F50      xxxxxxxx xxxxxxxx  Layer 0 X step increment (0x200 = 1.0)
-        F52      yyyyyyyy yyyyyyyy  Layer 0 Y step increment (0x200 = 1.0)
-        F54      xxxxxxxx xxxxxxxx  Layer 1 X step increment (0x200 = 1.0)
-        F56      yyyyyyyy yyyyyyyy  Layer 1 Y step increment (0x200 = 1.0)
-        F58      xxxxxxxx xxxxxxxx  Layer 2 X step increment (0x200 = 1.0)
-        F5A      yyyyyyyy yyyyyyyy  Layer 2 Y step increment (0x200 = 1.0)
-        F5C      -------- tttt----  Text layer page select (page = 64 + t*8)
-                 -------- -----bbb  Text layer tile bank
-
-         $31FF5E : e--- ---- ---- ---- : Select backdrop color per 1= line, 0= screen
-                   ---x xxxx ---- ---- : Affects color in screen mode
-                   ---d dddd dddd dddd : Offset in CRAM for line mode
-
-        F60      xxxxxxxx xxxxxxxx  Clip rect 0, left
-        F62      yyyyyyyy yyyyyyyy  Clip rect 0, top
-        F64      xxxxxxxx xxxxxxxx  Clip rect 0, right
-        F66      yyyyyyyy yyyyyyyy  Clip rect 0, bottom
-        F68      xxxxxxxx xxxxxxxx  Clip rect 1, left
-        F6A      yyyyyyyy yyyyyyyy  Clip rect 1, top
-        F6C      xxxxxxxx xxxxxxxx  Clip rect 1, right
-        F6E      yyyyyyyy yyyyyyyy  Clip rect 1, bottom
-        F70      xxxxxxxx xxxxxxxx  Clip rect 2, left
-        F72      yyyyyyyy yyyyyyyy  Clip rect 2, top
-        F74      xxxxxxxx xxxxxxxx  Clip rect 2, right
-        F76      yyyyyyyy yyyyyyyy  Clip rect 2, bottom
-        F78      xxxxxxxx xxxxxxxx  Clip rect 3, left
-        F7A      yyyyyyyy yyyyyyyy  Clip rect 3, top
-        F7C      xxxxxxxx xxxxxxxx  Clip rect 3, right
-        F7E      yyyyyyyy yyyyyyyy  Clip rect 3, bottom
-
-         $31FF88 : ---- ---x xxxx xxxx : Bitmap X scroll
-         $31FF8A : ---- ---y yyyy yyyy : Bitmap Y scroll (bit 8 ONLY available when format is 4bpp)
-         $31FF8C : ---- ---b bbbb b--- : Bitmap palette base? (bit 3 ONLY available when format is 4bpp)
-
-         $31FF8E : ---- ---- --b- ---- : 1= Bitmap layer disable
-                   ---- ---- ---3 ---- : 1= NBG3 layer disable
-                   ---- ---- ---- 2--- : 1= NBG2 layer disable
-                   ---- ---- ---- -1-- : 1= NBG1 layer disable
-                   ---- ---- ---- --0- : 1= NBG0 layer disable
-                   ---- ---- ---- ---t : 1= Text layer disable
-*/
+ * Open questions:
+ *
+ *     - In f1en, the scrolling text in attract mode is very jumpy. Whatever
+ *       double buffering they are using seems to be out of sync with the sprite
+ *       rendering.
+ *
+ *     - In radr, NBG1 should be opaque on select screen, and NBG3 should be
+ *       opaque while driving. How is this controlled?
+ *
+ *     - In radr, they use $1A0 as the X center for zooming; however, this
+ *       contradicts the theory that bit 9 is a sign bit. For now, the code
+ *       assumes that the X center has 10 bits of resolution.
+ *
+ *     - In svf (the field) and radr (on the field), they use tilemap-specific
+ *       flip in conjunction with rowscroll AND rowselect. According to Charles,
+ *       in this case, the rowselect lookups should be done in reverse order,
+ *       but this results in an incorrect display. For now, we assume there is
+ *       a bug in the procedure and implement it so that it looks correct.
+ *
+ * Information extracted from below, and from Modeler:
+ *
+ * Tile format:
+ *     Bits               Usage
+ *     y------- --------  Tile Y flip
+ *     -x------ --------  Tile X flip
+ *     --?----- --------  Unknown
+ *     ---ccccc cccc----  Tile color palette
+ *     ---nnnnn nnnnnnnn  Tile index
+ *
+ * Text format:
+ *     Bits               Usage
+ *     ccccccc- --------  Tile color palette
+ *     -------n nnnnnnnn  Tile index
+ *
+ * Text RAM:
+ *     Offset     Bits                  Usage
+ *      $31FF00 : w--- ---- ---- ---- : Screen width (0= 320, 1= 412)
+ *                ---- f--- ---- ---- : Bitmap format (1= 8bpp, 0= 4bpp)
+ *                ---- -t-- ---- ---- : Tile banking related
+ *                ---- --f- ---- ---- : 1= All layers X+Y flip
+ *                ---- ---- ---- 4--- : 1= X+Y flip for NBG3
+ *                ---- ---- ---- -2-- : 1= X+Y flip for NBG2
+ *                ---- ---- ---- --1- : 1= X+Y flip for NBG1
+ *                ---- ---- ---- ---0 : 1= X+Y flip for NBG0
+ *      $31FF02 : x--- ---- --x- ---- : Bitmap layer enable (?)
+ *                ---1 ---- ---- ---- : 1= NBG1 page wrapping disable
+ *                ---- 0--- ---- ---- : 1= NBG0 page wrapping disable
+ *                ---- ---- --b- ---- : 1= Bitmap layer disable
+ *                ---- ---- ---t ---- : 1= Text layer disable
+ *                ---- ---- ---- 3--- : 1= NBG3 layer disable
+ *                ---- ---- ---- -2-- : 1= NBG2 layer disable
+ *                ---- ---- ---- --1- : 1= NBG1 layer disable
+ *                ---- ---- ---- ---0 : 1= NBG0 layer disable
+ *
+ *     F02      cccccccc --------  Per-layer clipping modes (see Modeler)
+ *              -------- ----d---  Disable tilemap layer 3
+ *              -------- -----d--  Disable tilemap layer 2
+ *              -------- ------d-  Disable tilemap layer 1
+ *              -------- -------d  Disable tilemap layer 0
+ *     F04      tttttttt --------  Rowscroll/select table page number
+ *              -------- ----s---  Enable rowselect for tilemap layer 3
+ *              -------- -----s--  Enable rowselect for tilemap layer 2
+ *              -------- ------c-  Enable rowscroll for tilemap layer 3
+ *              -------- -------c  Enable rowscroll for tilemap layer 2
+ *     F06      cccc---- --------  Layer 3 clip select
+ *              ----cccc --------  Layer 2 clip select
+ *              -------- cccc----  Layer 1 clip select
+ *              -------- ----cccc  Layer 0 clip select
+ *     F12      ------xx xxxxxxxx  Layer 0 X scroll
+ *     F16      -------y yyyyyyyy  Layer 0 Y scroll
+ *     F1A      ------xx xxxxxxxx  Layer 1 X scroll
+ *     F1E      -------y yyyyyyyy  Layer 1 Y scroll
+ *     F22      ------xx xxxxxxxx  Layer 2 X scroll
+ *     F26      -------y yyyyyyyy  Layer 2 Y scroll
+ *     F2A      ------xx xxxxxxxx  Layer 3 X scroll
+ *     F2E      -------y yyyyyyyy  Layer 3 Y scroll
+ *     F30      ------xx xxxxxxxx  Layer 0 X offset (Modeler says X center)
+ *     F32      -------y yyyyyyyy  Layer 0 Y offset (Modeler says Y center)
+ *     F34      ------xx xxxxxxxx  Layer 1 X offset
+ *     F36      -------y yyyyyyyy  Layer 1 Y offset
+ *     F38      ------xx xxxxxxxx  Layer 2 X offset
+ *     F3A      -------y yyyyyyyy  Layer 2 Y offset
+ *     F3C      ------xx xxxxxxxx  Layer 3 X offset
+ *     F3E      -------y yyyyyyyy  Layer 3 Y offset
+ *     F40      -wwwwwww --------  Layer 0 upper-right page select
+ *              -------- -wwwwwww  Layer 0 upper-left page select
+ *     F42      -wwwwwww --------  Layer 0 lower-right page select
+ *              -------- -wwwwwww  Layer 0 lower-left page select
+ *     F44      -wwwwwww --------  Layer 1 upper-right page select
+ *              -------- -wwwwwww  Layer 1 upper-left page select
+ *     F46      -wwwwwww --------  Layer 1 lower-right page select
+ *              -------- -wwwwwww  Layer 2 upper-left page select
+ *     F48      -wwwwwww --------  Layer 2 upper-right page select
+ *              -------- -wwwwwww  Layer 2 lower-left page select
+ *     F4A      -wwwwwww --------  Layer 2 lower-right page select
+ *              -------- -wwwwwww  Layer 3 upper-left page select
+ *              -wwwwwww --------  Layer 3 upper-right page select
+ *     F4E      -------- -wwwwwww  Layer 3 lower-left page select
+ *              -wwwwwww --------  Layer 3 lower-right page select
+ *     F50      xxxxxxxx xxxxxxxx  Layer 0 X step increment (0x200 = 1.0)
+ *     F52      yyyyyyyy yyyyyyyy  Layer 0 Y step increment (0x200 = 1.0)
+ *     F54      xxxxxxxx xxxxxxxx  Layer 1 X step increment (0x200 = 1.0)
+ *     F56      yyyyyyyy yyyyyyyy  Layer 1 Y step increment (0x200 = 1.0)
+ *     F58      xxxxxxxx xxxxxxxx  Layer 2 X step increment (0x200 = 1.0)
+ *     F5A      yyyyyyyy yyyyyyyy  Layer 2 Y step increment (0x200 = 1.0)
+ *     F5C      -------- tttt----  Text layer page select (page = 64 + t*8)
+ *              -------- -----bbb  Text layer tile bank
+ *
+ *      $31FF5E : e--- ---- ---- ---- : Select backdrop color per 1= line, 0= screen
+ *                ---x xxxx ---- ---- : Affects color in screen mode
+ *                ---d dddd dddd dddd : Offset in CRAM for line mode
+ *
+ *     F60      xxxxxxxx xxxxxxxx  Clip rect 0, left
+ *     F62      yyyyyyyy yyyyyyyy  Clip rect 0, top
+ *     F64      xxxxxxxx xxxxxxxx  Clip rect 0, right
+ *     F66      yyyyyyyy yyyyyyyy  Clip rect 0, bottom
+ *     F68      xxxxxxxx xxxxxxxx  Clip rect 1, left
+ *     F6A      yyyyyyyy yyyyyyyy  Clip rect 1, top
+ *     F6C      xxxxxxxx xxxxxxxx  Clip rect 1, right
+ *     F6E      yyyyyyyy yyyyyyyy  Clip rect 1, bottom
+ *     F70      xxxxxxxx xxxxxxxx  Clip rect 2, left
+ *     F72      yyyyyyyy yyyyyyyy  Clip rect 2, top
+ *     F74      xxxxxxxx xxxxxxxx  Clip rect 2, right
+ *     F76      yyyyyyyy yyyyyyyy  Clip rect 2, bottom
+ *     F78      xxxxxxxx xxxxxxxx  Clip rect 3, left
+ *     F7A      yyyyyyyy yyyyyyyy  Clip rect 3, top
+ *     F7C      xxxxxxxx xxxxxxxx  Clip rect 3, right
+ *     F7E      yyyyyyyy yyyyyyyy  Clip rect 3, bottom
+ *
+ *      $31FF88 : ---- ---x xxxx xxxx : Bitmap X scroll
+ *      $31FF8A : ---- ---y yyyy yyyy : Bitmap Y scroll (bit 8 ONLY available when format is 4bpp)
+ *      $31FF8C : ---- ---b bbbb b--- : Bitmap palette base? (bit 3 ONLY available when format is 4bpp)
+ *
+ *      $31FF8E : ---- ---- --b- ---- : 1= Bitmap layer disable
+ *                ---- ---- ---3 ---- : 1= NBG3 layer disable
+ *                ---- ---- ---- 2--- : 1= NBG2 layer disable
+ *                ---- ---- ---- -1-- : 1= NBG1 layer disable
+ *                ---- ---- ---- --0- : 1= NBG0 layer disable
+ *                ---- ---- ---- ---t : 1= Text layer disable
+ */
 
 #include "driver.h"
 #include "profiler.h"
 #include "segas32.h"
 
 
-
-/*************************************
- *
- *  Debugging
- *
- *************************************/
 
 #define SHOW_CLIPS				0
 #define QWERTY_LAYER_ENABLE		0
@@ -162,12 +155,6 @@
 #define LOG_SPRITES				0
 
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 #define MIXER_LAYER_TEXT		0
 #define MIXER_LAYER_NBG0		1
@@ -185,12 +172,6 @@
 
 
 
-/*************************************
- *
- *  Helper macros
- *
- *************************************/
-
 #ifdef LSB_FIRST
 #define SWAP_HALVES(x)			(x)
 #else
@@ -198,12 +179,6 @@
 #endif
 
 
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 struct layer_info
 {
@@ -229,29 +204,19 @@ struct cache_entry
 
 
 
-/*************************************
- *
- *  Globals
- *
- *************************************/
-
 UINT16 *system32_videoram;
 UINT16 *system32_spriteram;
 UINT16 *system32_paletteram[2];
 UINT16 system32_displayenable[2];
 UINT16 system32_tilebank_external;
-/* draw pen 0 of NBG0-3 when bits 8-11 of 0x1ff8e are set, as in mame2003-plus (current MAME
-   never does): it restores the text panels of titlef, the rear view of radr and the
-   backgrounds of dbzvrvs; disabled for sonic, sonicp and harddunk, as in mame2003-plus */
+/*
+ * draw pen 0 of NBG0-3 when bits 8-11 of 0x1ff8e are set, as in mame2003-plus (current MAME
+ * never does): it restores the text panels of titlef, the rear view of radr and the
+ * backgrounds of dbzvrvs; disabled for sonic, sonicp and harddunk, as in mame2003-plus
+ */
 int system32_opaque_blend;
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT8 is_multi32;
 
@@ -272,12 +237,6 @@ static UINT32 *spriteram_32bit;
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void get_tile_info(int tile_index);
 static void sprite_erase_buffer(void);
 static void sprite_swap_buffers(void);
@@ -285,12 +244,6 @@ static void sprite_render_list(void);
 
 
 
-
-/*************************************
- *
- *  Video start
- *
- *************************************/
 
 static int common_start(int multi32)
 {
@@ -350,12 +303,6 @@ VIDEO_START( multi32 )
 
 
 
-/*************************************
- *
- *  Sprite management
- *
- *************************************/
-
 static void update_sprites(int param)
 {
 	/* if automatic mode is selected, do it every frame (0) or every other frame (1) */
@@ -389,12 +336,6 @@ void system32_set_vblank(int state)
 }
 
 
-
-/*************************************
- *
- *  Common palette handling
- *
- *************************************/
 
 INLINE UINT16 xBBBBBGGGGGRRRRR_to_xBGRBBBBGGGGRRRR(UINT16 value)
 {
@@ -494,12 +435,6 @@ static void common_paletteram_w(int which, offs_t offset, UINT16 data, UINT16 me
 
 
 
-/*************************************
- *
- *  Palette RAM access
- *
- *************************************/
-
 READ16_HANDLER( system32_paletteram_r )
 {
 	return common_paletteram_r(0, offset);
@@ -545,12 +480,6 @@ WRITE32_HANDLER( multi32_paletteram_1_w )
 
 
 
-/*************************************
- *
- *  Video RAM access
- *
- *************************************/
-
 READ16_HANDLER( system32_videoram_r )
 {
 	return system32_videoram[offset];
@@ -593,64 +522,74 @@ WRITE32_HANDLER( multi32_videoram_w )
 
 
 
-/*************************************
- *
- *  Sprite control registers
- *
- *************************************/
-
 READ16_HANDLER( system32_sprite_control_r )
 {
 	switch (offset)
 	{
 		case 0:
-			/*  D1 : Seems to be '1' only during an erase in progress, this
-                     occurs very briefly though.
-                D0 : Selected frame buffer (0= A, 1= B) */
+			/*
+			 * D1 : Seems to be '1' only during an erase in progress, this
+			 *      occurs very briefly though.
+			 * D0 : Selected frame buffer (0= A, 1= B)
+			 */
 			return 0xfffc | (layer_data[MIXER_LAYER_SPRITES].bitmap < layer_data[MIXER_LAYER_SPRITES_2].bitmap);
 
 		case 1:
-			/*  D1 : ?
-                D0 : ?
-
-                Values seem to be:
-
-                0 = Unknown (relates to *approaching* out of time condition)
-                1 = Normal status
-                2 = Overdraw (rendering time is over but end-of-list command not read yet)
-                3 = Never occurs
-
-                Condition 2 can occur during rendering or list processing. */
+			/*
+			 * D1 : ?
+			 * D0 : ?
+			 *
+			 * Values seem to be:
+			 *
+			 * 0 = Unknown (relates to *approaching* out of time condition)
+			 * 1 = Normal status
+			 * 2 = Overdraw (rendering time is over but end-of-list command not read yet)
+			 * 3 = Never occurs
+			 *
+			 * Condition 2 can occur during rendering or list processing.
+			 */
 			return 0xfffc | 1;
 
 		case 2:
-			/*  D1 : 1= Vertical flip, 0= Normal orientation
-                D0 : 1= Horizontal flip, 0= Normal orientation */
+			/*
+			 * D1 : 1= Vertical flip, 0= Normal orientation
+			 * D0 : 1= Horizontal flip, 0= Normal orientation
+			 */
 			return 0xfffc | sprite_control_latched[2];
 
 		case 3:
-			/*  D1 : 1= Manual mode, 0= Automatic mode
-                D0 : 1= 30 Hz update, 0= 60 Hz update (automatic mode only) */
+			/*
+			 * D1 : 1= Manual mode, 0= Automatic mode
+			 * D0 : 1= 30 Hz update, 0= 60 Hz update (automatic mode only)
+			 */
 			return 0xfffc | sprite_control_latched[3];
 
 		case 4:
-			/*  D1 : ?
-                D0 : ? */
+			/*
+			 * D1 : ?
+			 * D0 : ?
+			 */
 			return 0xfffc | sprite_control_latched[4];
 
 		case 5:
-			/*  D1 : ?
-                D0 : ? */
+			/*
+			 * D1 : ?
+			 * D0 : ?
+			 */
 			return 0xfffc | sprite_control_latched[5];
 
 		case 6:
-			/*  D0 : 1= 416 pixels
-                     0= 320 pixels */
+			/*
+			 * D0 : 1= 416 pixels
+			 *      0= 320 pixels
+			 */
 			return 0xfffc | (sprite_control_latched[6] & 1);
 
 		case 7:
-			/*  D1 : ?
-                D0 : ? */
+			/*
+			 * D1 : ?
+			 * D0 : ?
+			 */
 			return 0xfffc;
 	}
 	return 0xffff;
@@ -680,12 +619,6 @@ WRITE32_HANDLER( multi32_sprite_control_w )
 }
 
 
-
-/*************************************
- *
- *  Sprite RAM access
- *
- *************************************/
 
 READ16_HANDLER( system32_spriteram_r )
 {
@@ -725,12 +658,6 @@ WRITE32_HANDLER( multi32_spriteram_w )
 
 
 
-/*************************************
- *
- *  Mixer control registers
- *
- *************************************/
-
 READ16_HANDLER( system32_mixer_r )
 {
 	return mixer_control[0][offset];
@@ -742,8 +669,10 @@ WRITE16_HANDLER( system32_mixer_w )
 }
 
 
-/* the 32-bit write is split in two 16-bit writes, the low half goes to the even
-   register on both endiannesses, avoiding a type-punned UINT32 access */
+/**
+ * The 32-bit write is split in two 16-bit writes, the low half goes to the even
+ * register on both endiannesses, avoiding a type-punned UINT32 access
+ */
 static void multi32_mixer_w(int which, offs_t offset, UINT32 data, UINT32 mem_mask)
 {
 	UINT16 *dst = &mixer_control[which][offset*2];
@@ -765,12 +694,6 @@ WRITE32_HANDLER( multi32_mixer_1_w )
 }
 
 
-
-/*************************************
- *
- *  Tilemap cache
- *
- *************************************/
 
 static tilemap *find_cache_entry(int page, int bank)
 {
@@ -815,12 +738,6 @@ static tilemap *find_cache_entry(int page, int bank)
 
 
 
-/*************************************
- *
- *  Tilemap callback
- *
- *************************************/
-
 static void get_tile_info(int tile_index)
 {
 	struct cache_entry *entry = tile_info.user_data;
@@ -829,12 +746,6 @@ static void get_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Clipping extents computation
- *
- *************************************/
 
 static int compute_clipping_extents(int enable, int clipout, int clipmask, const rectangle *cliprect, struct extents_list *list)
 {
@@ -936,12 +847,6 @@ static int compute_clipping_extents(int enable, int clipout, int clipmask, const
 }
 
 
-
-/*************************************
- *
- *  Zooming tilemaps (NBG0/1)
- *
- *************************************/
 
 INLINE void get_tilemaps(int bgnum, tilemap **tilemaps)
 {
@@ -1098,12 +1003,6 @@ static void update_tilemap_zoom(struct layer_info *layer, const rectangle *clipr
 
 
 
-/*************************************
- *
- *  Rowscroll/select tilemaps (NBG2/3)
- *
- *************************************/
-
 static void update_tilemap_rowscroll(struct layer_info *layer, const rectangle *cliprect, int bgnum)
 {
 	int clipenable, clipout, clips, clipdraw_start;
@@ -1236,12 +1135,6 @@ static void update_tilemap_rowscroll(struct layer_info *layer, const rectangle *
 }
 
 
-
-/*************************************
- *
- *  Text layer
- *
- *************************************/
 
 static void update_tilemap_text(struct layer_info *layer, const rectangle *cliprect)
 {
@@ -1394,12 +1287,6 @@ static void update_tilemap_text(struct layer_info *layer, const rectangle *clipr
 
 
 
-/*************************************
- *
- *  Bitmap layer
- *
- *************************************/
-
 static void update_bitmap(struct layer_info *layer, const rectangle *cliprect)
 {
 	int clipenable, clipout, clips, clipdraw_start;
@@ -1497,12 +1384,6 @@ static void update_bitmap(struct layer_info *layer, const rectangle *cliprect)
 
 
 
-/*************************************
- *
- *  Master tilemap chip updater
- *
- *************************************/
-
 static void update_background(struct layer_info *layer, const rectangle *cliprect)
 {
 	mame_bitmap *bitmap = layer->bitmap;
@@ -1556,12 +1437,6 @@ static UINT8 update_tilemaps(const rectangle *cliprect)
 
 
 
-/*************************************
- *
- *  Sprite buffer management
- *
- *************************************/
-
 static void sprite_erase_buffer(void)
 {
 	/* erase the visible sprite buffer and clear the checksums */
@@ -1595,43 +1470,35 @@ static void sprite_swap_buffers(void)
 
 
 
-/*************************************
+/*
+ * System 32-style sprites
  *
- *  Sprite render
- *
- *************************************/
-
-/*******************************************************************************************
- *
- *  System 32-style sprites
- *
- *      Offs  Bits               Usage
- *       +0   cc------ --------  Command (00=sprite, 01=clip, 02=jump, 03=end)
- *       +0   --i----- --------  Indirect palette enable
- *       +0   ---l---- --------  Indirect palette is inline in spriteram
- *       +0   ----s--- --------  Shadow sprite
- *       +0   -----r-- --------  Graphics from spriteram
- *       +0   ------8- --------  8bpp sprite
- *       +0   -------o --------  Opaque (no transparency)
- *       +0   -------- y-------  Flip Y
- *       +0   -------- -x------  Flip X
- *       +0   -------- --Y-----  Apply Y offset from last jump
- *       +0   -------- ---X----  Apply X offset from last jump
- *       +0   -------- ----aa--  Y alignment (00=center, 10=start, 01=end)
- *       +0   -------- ------AA  X alignment (00=center, 10=start, 01=end)
- *       +2   hhhhhhhh --------  Source data height
- *       +2   -------- wwwwwwww  Source data width
- *       +4   rrrr---- --------  Low bits of ROM bank
- *       +4   -----hhh hhhhhhhh  Onscreen height
- *       +6   -5--4--- --------  Bits 5 + 4 of ROM bank
- *       +6   -----www wwwwwwww  Onscreen width
- *       +8   ----yyyy yyyyyyyy  Y position
- *       +A   ----xxxx xxxxxxxx  X position
- *       +C   oooooooo oooooooo  Offset within selected sprite bank
- *       +E   -----ppp pppp----  Palette
- *       +E   -------- ----rrrr  Priority?
- *
- *******************************************************************************************/
+ *     Offs  Bits               Usage
+ *      +0   cc------ --------  Command (00=sprite, 01=clip, 02=jump, 03=end)
+ *      +0   --i----- --------  Indirect palette enable
+ *      +0   ---l---- --------  Indirect palette is inline in spriteram
+ *      +0   ----s--- --------  Shadow sprite
+ *      +0   -----r-- --------  Graphics from spriteram
+ *      +0   ------8- --------  8bpp sprite
+ *      +0   -------o --------  Opaque (no transparency)
+ *      +0   -------- y-------  Flip Y
+ *      +0   -------- -x------  Flip X
+ *      +0   -------- --Y-----  Apply Y offset from last jump
+ *      +0   -------- ---X----  Apply X offset from last jump
+ *      +0   -------- ----aa--  Y alignment (00=center, 10=start, 01=end)
+ *      +0   -------- ------AA  X alignment (00=center, 10=start, 01=end)
+ *      +2   hhhhhhhh --------  Source data height
+ *      +2   -------- wwwwwwww  Source data width
+ *      +4   rrrr---- --------  Low bits of ROM bank
+ *      +4   -----hhh hhhhhhhh  Onscreen height
+ *      +6   -5--4--- --------  Bits 5 + 4 of ROM bank
+ *      +6   -----www wwwwwwww  Onscreen width
+ *      +8   ----yyyy yyyyyyyy  Y position
+ *      +A   ----xxxx xxxxxxxx  X position
+ *      +C   oooooooo oooooooo  Offset within selected sprite bank
+ *      +E   -----ppp pppp----  Palette
+ *      +E   -------- ----rrrr  Priority?
+ */
 
 #define sprite_draw_pixel_16(trans)											\
 	/* only draw if onscreen, not 0 or 15 */								\
@@ -1739,8 +1606,10 @@ static int draw_one_sprite(UINT16 *data, int xoffs, int yoffs, const rectangle *
 	if (srcw == 0 || srch == 0 || dstw == 0 || dsth == 0)
 		goto bail;
 
-	/* Modes 0-3 use palette bit 15 as the top priority-group bit.
-	   Other modes reserve pixel bit 15 for shadow control. */
+	/*
+	 * Modes 0-3 use palette bit 15 as the top priority-group bit.
+	 * Other modes reserve pixel bit 15 for shadow control.
+	 */
 	if ((mixer_control[(is_multi32 && (data[3] & 0x0800)) ? 1 : 0][0x4c/2] & 0x0c) == 0)
 		color |= data[7] & 0x8000;
 	else
@@ -1982,12 +1851,6 @@ static void sprite_render_list(void)
 }
 
 
-
-/*************************************
- *
- *  Mixer layer render
- *
- *************************************/
 
 INLINE UINT8 compute_color_offsets(int which, int layerbit, int layerflag)
 {
@@ -2360,12 +2223,6 @@ static void mix_all_layers(int which, int xoffs, mame_bitmap *bitmap, const rect
 
 
 
-/*************************************
- *
- *  Master update routine
- *
- *************************************/
-
 static void print_mixer_data(int which)
 {
 #if PRINTF_MIXER_DATA
@@ -2557,15 +2414,6 @@ VIDEO_UPDATE( system32 )
 {
 	int showclip = -1;
 
-//  if (code_pressed(KEYCODE_V))
-//      showclip = 0;
-//  if (code_pressed(KEYCODE_B))
-//      showclip = 1;
-//  if (code_pressed(KEYCODE_N))
-//      showclip = 2;
-//  if (code_pressed(KEYCODE_M))
-//      showclip = 3;
-//  if (showclip != -1)
 for (showclip = 0; showclip < 4; showclip++)
 	{
 		int flip = (system32_videoram[0x1ff00/2] >> 9) & 1;
@@ -2701,165 +2549,159 @@ VIDEO_UPDATE( multi32 )
 
 
 /*
-
-Blending registers:
-
-?--- ---- ---- ----  Unknown
--c-- ---- ---- ----  Color selection
---l- ---- ---- ----  1= blend with line color
----s ---- ---- ----  1= blend with sprites, under certain conditions
----- b--- ---- ----  1= blend with bitmap
----- -3-- ---- ----  1= blend with NBG3
----- --2- ---- ----  1= blend with NBG2
----- ---1 ---- ----  1= blend with NBG1
----- ---- 0--- ----  1= blend with NBG0
----- ---- -t-- ----  1= blend with text
----- ---- --mm ----  sprite priority comparison (see below)
----- ---- ---- vvvv  sprite priority comparison value
-
-If sprite blending is enabled, blending is only performed if the
-underlying sprite pixel's group priority matches certain criteria.
-These criteria are specified in the low 6 bits of the register.
-If SPGP refers to the sprite pixel group prioity, then:
-
-   if (mm == 00) blending is performed only if (vvvv == SPGP)
-   if (mm == 01) blending is performed only if (vvvv >= SPGP)
-   if (mm == 10) blending is performed only if (vvvv <= SPGP)
-   if (mm == 11) blending is performed regardless of SPGP
-
-
-
-    equal priority order =
-
-        sprite
-        text
-        nbg0
-        nbg1
-        nbg2
-        nbg3
-        bitmap
-        line
-
-
-
-arescue:
-SC: 0003 0000 0000 0002 - 0002 0003 0000 0000
-00: 0011 0014 0018 001F - 0014 0015 0016 0017 - 0018 0019 001A 001B - 001C 001D 001E 001F
-20: 000E 0141 0142 014E - 0146 000F 0000 0000 - 4000 4000 5008 5008 - 4000 4000 4000 4000
-40: 0040 0040 0040 0000 - 0000 0000 BE4D 0C00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-alien3:
-SC: 0000 0000 0000 0000 - 0001 0003 0000 0000
-00: 0011 0017 001B 001F - 0014 0015 0016 0017 - 0018 0019 001A 001B - 001C 001D 001E 001F
-20: 000E 014C 014A 0147 - 0144 000B 0000 0000 - 0000 0000 1008 103C - 0000 4000 0000 0000
-40: FFEB FFEB FFEB 0000 - 0000 0000 BE4D 0C00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-arabfgt:
-SC: 0000 0000 0000 0000 - 0000 0000 0000 0000
-00: 000E 000A 0008 0006 - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-20: 007F 036D 036F 0366 - 0367 004F 0051 0050 - 0000 4000 57B0 4000 - 4000 0000 0000 4000
-40: 0000 0000 0000 0000 - 0000 0000 8049 0F00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-brival:
-SC: 0000 0000 0000 0000 - 0000 0000 0001 0000
-00: 000E 000A 0008 0006 - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-20: 007F 036D 036F 036C - 0367 004F 0051 0050 - 0000 4000 7FF0 4000 - 4000 0000 0000 4000
-40: 0000 0000 0000 0000 - 0000 0000 8049 0B00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-darkedge:
-SC: 0000 0000 0000 0000 - 0001 0003 0000 0000
-00: 000E 000C 0008 000E - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-20: 007F 025D 025B 0259 - 0257 007E 0071 0070 - 4000 0000 0000 0000 - 0000 0000 0000 0000
-40: 0020 0020 0020 0020 - 0020 0020 3E4D 0C00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-dbzvrvs:
-SC: 0000 0000 0000 0000 - 0001 0000 0000 0000
-00: 000D 000B 0009 000F - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-20: 007E 036C 036C 036A - 036A 007C 0073 0072 - 4000 0000 0000 0000 - 0000 0000 0000 0000
-40: 0000 0000 0000 0000 - 0000 0000 3E01 0300 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-f1en:
-SC: 0000 0000 0000 0000 - 0000 0000 0000 0000
-00: 000E 000A 0008 0006 - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-20: 007F 0361 0361 0361 - 036F 0041 0051 0050 - 4000 4000 4300 571B - 5216 0000 0000 0000
-40: 0000 0000 0000 0000 - 0000 0000 3E49 0021 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-ga2j: - 8 priorities + shadow
-SC: 0000 0000 0000 0000 - 0002 0003 0000 0000
-00: 000F 000D 000B 0009 - 0007 0007 0005 0003 - 000F 000D 000B 0009 - 0007 0007 0005 0003
-20: 003E 014E 0142 014C - 0148 003E 0030 0030 - 4000 5119 4099 4000 - 4000 4000 4000 C000
-40: 0000 0000 0000 0000 - 0000 0000 924E 0B00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-harddunk:
-SC: 0003 0000 0000 0000 - 0001 0001 0000 0000
-00: 000A 0006 000E 000A - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-20: 007F 036D 0000 036C - 0000 0074 0072 0070 - 0000 4000 4000 4000 - 4000 0000 0000 4000
-40: 0000 0000 0000 0000 - 0000 0000 9E05 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-holo:
-SC: 0003 0000 0000 0000 - 0002 0003 0000 0000
-00: 0011 0014 0018 001F - 0014 0015 0016 0017 - 0018 0019 001A 001B - 001C 001D 001E 001F
-20: 000F 0146 0143 014E - 014E 000E 0000 0000 - 4000 4000 5008 5008 - 4000 4000 4000 C000
-40: FF00 FF00 FF00 0000 - 0000 0000 BE4D 0C00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-jpark:
-SC: 0000 0000 0000 0000 - 0000 0003 0000 0000
-00: 000A 000D 0007 0006 - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-20: 007F 0368 036B 036E - 0369 007F 0077 0076 - 0000 4100 4200 15B0 - 0100 0000 0000 8010
-40: 0000 0000 0000 0000 - 0000 0000 9E4C 0B00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-orunners:
-SC: 0003 0000 0000 0000 - 0001 0003 0000 0000
-00: 000E 000A 0006 0002 - 000E 000A 0006 0002 - 000E 000A 0006 0002 - 000E 000A 0006 0002
-20: 003C 0141 0000 0142 - 0000 0038 0030 0030 - 5030 4000 4000 4000 - 4000 4000 4000 C000
-40: 0000 0000 0000 0000 - 0000 0000 BE4D 0A00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-radm: - 8 priorities + shadow
-SC: 0000 0000 0000 0000 - 0001 0002 0000 0000
-00: 000E 000E 000A 0008 - 0006 0004 0002 0000 - 000E 000C 000A 0008 - 0006 0004 0002 0000
-20: 007F 0367 0369 036B - 036D 0071 0071 0070 - 4000 100E 100E 100E - 100E 0000 0000 0000
-40: 0000 0000 0000 0000 - 0000 0000 3E49 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-radr: - 4 priorities
-SC: 0000 0000 0000 0000 - 0001 0002 0000 0000
-00: 000E 000A 0008 0006 - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-20: 007F 036E 036C 036D - 0367 0078 0071 0070 - 4000 4000 4300 571B - 5216 0000 0000 0000
-40: 0000 0000 0000 0000 - 0000 0000 3E49 0B00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-scross:
-SC: 0003 0000 0000 0002 - 0001 0001 0000 0000
-00: 001B 0017 001D 001F - 0010 0010 0010 0010 - 0010 0010 0010 0010 - 0010 0010 0010 0010
-20: 000E 015A 0000 0156 - 0000 0000 0000 0000 - 4000 4000 4000 4000 - 4000 4000 4000 C000
-40: 0000 0000 0000 0000 - 0000 0000 BE1D 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-slipstrm:
-SC: 0003 0000 00FC 0002 - 0001 0003 0001 0000
-00: 004D 004D 004D 004A - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-20: 007F 0108 010E 010B - 0109 0000 0000 0000 - 4030 4030 4030 7C90 - 4030 4000 0000 C040
-40: 0000 0000 0000 001F - 001F 001F 7F0D 0C00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-sonic: - 4 priorities
-SC: 0000 0000 0000 0000 - 0001 0002 0000 0000
-00: 003E 003B 003C 0036 - 0030 0030 0030 0030 - 0030 0030 0030 0030 - 0030 0030 0030 0030
-20: 002F 020E 020B 0208 - 0207 0021 0021 0020 - 0000 400B 4300 471B - 4216 0000 0000 0000
-40: 0000 0000 0000 0000 - 0000 0000 3E49 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-spidman: - 8 priorities + shadow
-SC: 0000 0000 0000 0000 - 0002 0003 0000 0000
-00: 000E 000C 000A 0008 - 0006 0004 0002 0000 - 000E 000C 000A 0008 - 0006 0004 0002 0000
-20: 003F 0149 0149 014C - 0140 003E 0030 0030 - 4000 4000 4000 4000 - 4000 4000 4000 C000
-40: 0000 0000 0000 0000 - 0000 0000 BE4E 0F00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-svf: - 4 priorities
-SC: 0003 0000 0000 0002 - 0002 0003 0000 0000
-00: 0014 0012 0018 001E - 0014 0015 0016 0017 - 0018 0019 001A 001B - 001C 001D 001E 001E
-20: 000F 0143 0141 0142 - 0142 000E 0000 0000 - 4000 4000 5008 5008 - 5008 4000 4000 C001
-40: 00FF 00FF 00FF 0000 - 0000 0000 BE4D 0900 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-titlef:
-SC: 0003 0000 0000 0000 - 0001 0001 0000 0000
-00: 000E 0002 0005 000F - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-20: 007F 0366 0000 0364 - 0000 0070 0071 0070 - 0000 4000 4000 4000 - 4000 0000 0000 4000
-40: 0000 0000 0000 0000 - 0000 0000 9E05 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
-
-*/
+ * Blending registers:
+ *
+ * ?--- ---- ---- ----  Unknown
+ * -c-- ---- ---- ----  Color selection
+ * --l- ---- ---- ----  1= blend with line color
+ * ---s ---- ---- ----  1= blend with sprites, under certain conditions
+ * ---- b--- ---- ----  1= blend with bitmap
+ * ---- -3-- ---- ----  1= blend with NBG3
+ * ---- --2- ---- ----  1= blend with NBG2
+ * ---- ---1 ---- ----  1= blend with NBG1
+ * ---- ---- 0--- ----  1= blend with NBG0
+ * ---- ---- -t-- ----  1= blend with text
+ * ---- ---- --mm ----  sprite priority comparison (see below)
+ * ---- ---- ---- vvvv  sprite priority comparison value
+ *
+ * If sprite blending is enabled, blending is only performed if the
+ * underlying sprite pixel's group priority matches certain criteria.
+ * These criteria are specified in the low 6 bits of the register.
+ * If SPGP refers to the sprite pixel group prioity, then:
+ *
+ *    if (mm == 00) blending is performed only if (vvvv == SPGP)
+ *    if (mm == 01) blending is performed only if (vvvv >= SPGP)
+ *    if (mm == 10) blending is performed only if (vvvv <= SPGP)
+ *    if (mm == 11) blending is performed regardless of SPGP
+ *
+ *     equal priority order =
+ *
+ *         sprite
+ *         text
+ *         nbg0
+ *         nbg1
+ *         nbg2
+ *         nbg3
+ *         bitmap
+ *         line
+ *
+ * arescue:
+ * SC: 0003 0000 0000 0002 - 0002 0003 0000 0000
+ * 00: 0011 0014 0018 001F - 0014 0015 0016 0017 - 0018 0019 001A 001B - 001C 001D 001E 001F
+ * 20: 000E 0141 0142 014E - 0146 000F 0000 0000 - 4000 4000 5008 5008 - 4000 4000 4000 4000
+ * 40: 0040 0040 0040 0000 - 0000 0000 BE4D 0C00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * alien3:
+ * SC: 0000 0000 0000 0000 - 0001 0003 0000 0000
+ * 00: 0011 0017 001B 001F - 0014 0015 0016 0017 - 0018 0019 001A 001B - 001C 001D 001E 001F
+ * 20: 000E 014C 014A 0147 - 0144 000B 0000 0000 - 0000 0000 1008 103C - 0000 4000 0000 0000
+ * 40: FFEB FFEB FFEB 0000 - 0000 0000 BE4D 0C00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * arabfgt:
+ * SC: 0000 0000 0000 0000 - 0000 0000 0000 0000
+ * 00: 000E 000A 0008 0006 - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ * 20: 007F 036D 036F 0366 - 0367 004F 0051 0050 - 0000 4000 57B0 4000 - 4000 0000 0000 4000
+ * 40: 0000 0000 0000 0000 - 0000 0000 8049 0F00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * brival:
+ * SC: 0000 0000 0000 0000 - 0000 0000 0001 0000
+ * 00: 000E 000A 0008 0006 - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ * 20: 007F 036D 036F 036C - 0367 004F 0051 0050 - 0000 4000 7FF0 4000 - 4000 0000 0000 4000
+ * 40: 0000 0000 0000 0000 - 0000 0000 8049 0B00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * darkedge:
+ * SC: 0000 0000 0000 0000 - 0001 0003 0000 0000
+ * 00: 000E 000C 0008 000E - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ * 20: 007F 025D 025B 0259 - 0257 007E 0071 0070 - 4000 0000 0000 0000 - 0000 0000 0000 0000
+ * 40: 0020 0020 0020 0020 - 0020 0020 3E4D 0C00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * dbzvrvs:
+ * SC: 0000 0000 0000 0000 - 0001 0000 0000 0000
+ * 00: 000D 000B 0009 000F - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ * 20: 007E 036C 036C 036A - 036A 007C 0073 0072 - 4000 0000 0000 0000 - 0000 0000 0000 0000
+ * 40: 0000 0000 0000 0000 - 0000 0000 3E01 0300 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * f1en:
+ * SC: 0000 0000 0000 0000 - 0000 0000 0000 0000
+ * 00: 000E 000A 0008 0006 - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ * 20: 007F 0361 0361 0361 - 036F 0041 0051 0050 - 4000 4000 4300 571B - 5216 0000 0000 0000
+ * 40: 0000 0000 0000 0000 - 0000 0000 3E49 0021 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * ga2j: - 8 priorities + shadow
+ * SC: 0000 0000 0000 0000 - 0002 0003 0000 0000
+ * 00: 000F 000D 000B 0009 - 0007 0007 0005 0003 - 000F 000D 000B 0009 - 0007 0007 0005 0003
+ * 20: 003E 014E 0142 014C - 0148 003E 0030 0030 - 4000 5119 4099 4000 - 4000 4000 4000 C000
+ * 40: 0000 0000 0000 0000 - 0000 0000 924E 0B00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * harddunk:
+ * SC: 0003 0000 0000 0000 - 0001 0001 0000 0000
+ * 00: 000A 0006 000E 000A - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ * 20: 007F 036D 0000 036C - 0000 0074 0072 0070 - 0000 4000 4000 4000 - 4000 0000 0000 4000
+ * 40: 0000 0000 0000 0000 - 0000 0000 9E05 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * holo:
+ * SC: 0003 0000 0000 0000 - 0002 0003 0000 0000
+ * 00: 0011 0014 0018 001F - 0014 0015 0016 0017 - 0018 0019 001A 001B - 001C 001D 001E 001F
+ * 20: 000F 0146 0143 014E - 014E 000E 0000 0000 - 4000 4000 5008 5008 - 4000 4000 4000 C000
+ * 40: FF00 FF00 FF00 0000 - 0000 0000 BE4D 0C00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * jpark:
+ * SC: 0000 0000 0000 0000 - 0000 0003 0000 0000
+ * 00: 000A 000D 0007 0006 - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ * 20: 007F 0368 036B 036E - 0369 007F 0077 0076 - 0000 4100 4200 15B0 - 0100 0000 0000 8010
+ * 40: 0000 0000 0000 0000 - 0000 0000 9E4C 0B00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * orunners:
+ * SC: 0003 0000 0000 0000 - 0001 0003 0000 0000
+ * 00: 000E 000A 0006 0002 - 000E 000A 0006 0002 - 000E 000A 0006 0002 - 000E 000A 0006 0002
+ * 20: 003C 0141 0000 0142 - 0000 0038 0030 0030 - 5030 4000 4000 4000 - 4000 4000 4000 C000
+ * 40: 0000 0000 0000 0000 - 0000 0000 BE4D 0A00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * radm: - 8 priorities + shadow
+ * SC: 0000 0000 0000 0000 - 0001 0002 0000 0000
+ * 00: 000E 000E 000A 0008 - 0006 0004 0002 0000 - 000E 000C 000A 0008 - 0006 0004 0002 0000
+ * 20: 007F 0367 0369 036B - 036D 0071 0071 0070 - 4000 100E 100E 100E - 100E 0000 0000 0000
+ * 40: 0000 0000 0000 0000 - 0000 0000 3E49 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * radr: - 4 priorities
+ * SC: 0000 0000 0000 0000 - 0001 0002 0000 0000
+ * 00: 000E 000A 0008 0006 - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ * 20: 007F 036E 036C 036D - 0367 0078 0071 0070 - 4000 4000 4300 571B - 5216 0000 0000 0000
+ * 40: 0000 0000 0000 0000 - 0000 0000 3E49 0B00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * scross:
+ * SC: 0003 0000 0000 0002 - 0001 0001 0000 0000
+ * 00: 001B 0017 001D 001F - 0010 0010 0010 0010 - 0010 0010 0010 0010 - 0010 0010 0010 0010
+ * 20: 000E 015A 0000 0156 - 0000 0000 0000 0000 - 4000 4000 4000 4000 - 4000 4000 4000 C000
+ * 40: 0000 0000 0000 0000 - 0000 0000 BE1D 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * slipstrm:
+ * SC: 0003 0000 00FC 0002 - 0001 0003 0001 0000
+ * 00: 004D 004D 004D 004A - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ * 20: 007F 0108 010E 010B - 0109 0000 0000 0000 - 4030 4030 4030 7C90 - 4030 4000 0000 C040
+ * 40: 0000 0000 0000 001F - 001F 001F 7F0D 0C00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * sonic: - 4 priorities
+ * SC: 0000 0000 0000 0000 - 0001 0002 0000 0000
+ * 00: 003E 003B 003C 0036 - 0030 0030 0030 0030 - 0030 0030 0030 0030 - 0030 0030 0030 0030
+ * 20: 002F 020E 020B 0208 - 0207 0021 0021 0020 - 0000 400B 4300 471B - 4216 0000 0000 0000
+ * 40: 0000 0000 0000 0000 - 0000 0000 3E49 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * spidman: - 8 priorities + shadow
+ * SC: 0000 0000 0000 0000 - 0002 0003 0000 0000
+ * 00: 000E 000C 000A 0008 - 0006 0004 0002 0000 - 000E 000C 000A 0008 - 0006 0004 0002 0000
+ * 20: 003F 0149 0149 014C - 0140 003E 0030 0030 - 4000 4000 4000 4000 - 4000 4000 4000 C000
+ * 40: 0000 0000 0000 0000 - 0000 0000 BE4E 0F00 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * svf: - 4 priorities
+ * SC: 0003 0000 0000 0002 - 0002 0003 0000 0000
+ * 00: 0014 0012 0018 001E - 0014 0015 0016 0017 - 0018 0019 001A 001B - 001C 001D 001E 001E
+ * 20: 000F 0143 0141 0142 - 0142 000E 0000 0000 - 4000 4000 5008 5008 - 5008 4000 4000 C001
+ * 40: 00FF 00FF 00FF 0000 - 0000 0000 BE4D 0900 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ *
+ * titlef:
+ * SC: 0003 0000 0000 0000 - 0001 0001 0000 0000
+ * 00: 000E 0002 0005 000F - 0000 0000 0000 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ * 20: 007F 0366 0000 0364 - 0000 0070 0071 0070 - 0000 4000 4000 4000 - 4000 0000 0000 4000
+ * 40: 0000 0000 0000 0000 - 0000 0000 9E05 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
+ */

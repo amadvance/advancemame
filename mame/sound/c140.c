@@ -1,48 +1,44 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Angelo Salese, hap
 /*
-C140.c
-
-Simulator based on AMUSE sources.
-The C140 sound chip is used by Namco System 2 and System 21
-The 219 ASIC (which incorporates a modified C140) is used by Namco NA-1 and NA-2
-This chip controls 24 channels (C140) or 16 (219) of PCM.
-16 bytes are associated with each channel.
-Channels can be 8 bit signed PCM, or 12 bit signed PCM.
-
-Timer behavior is not yet handled.
-
-Unmapped registers:
-    0x1f8:timer interval?   (Nx0.1 ms)
-    0x1fa:irq ack? timer restart?
-    0x1fe:timer switch?(0:off 1:on)
-
---------------
-
-    ASIC "219" notes
-
-    On the 219 ASIC used on NA-1 and NA-2, the high registers have the following
-    meaning instead:
-    0x1f7: bank for voices 0-3
-    0x1f1: bank for voices 4-7
-    0x1f3: bank for voices 8-11
-    0x1f5: bank for voices 12-15
-
-    Some games (bkrtmaq, xday2) write to 0x1fd for voices 12-15 instead.  Probably the bank registers
-    mirror at 1f8, in which case 1ff is also 0-3, 1f9 is also 4-7, 1fb is also 8-11, and 1fd is also 12-15.
-
-    Each bank is 0x20000 (128k), and the voice addresses on the 219 are all multiplied by 2.
-    Additionally, the 219's base pitch is the same as the C352's (42667).  But these changes
-    are IMO not sufficient to make this a separate file - all the other registers are
-    fully compatible.
-
-    Finally, the 219 only has 16 voices.
-*/
+ * Simulator based on AMUSE sources.
+ * The C140 sound chip is used by Namco System 2 and System 21
+ * The 219 ASIC (which incorporates a modified C140) is used by Namco NA-1 and NA-2
+ * This chip controls 24 channels (C140) or 16 (219) of PCM.
+ * 16 bytes are associated with each channel.
+ * Channels can be 8 bit signed PCM, or 12 bit signed PCM.
+ *
+ * Timer behavior is not yet handled.
+ *
+ * Unmapped registers:
+ *     0x1f8:timer interval?   (Nx0.1 ms)
+ *     0x1fa:irq ack? timer restart?
+ *     0x1fe:timer switch?(0:off 1:on)
+ *
+ *     ASIC "219" notes
+ *
+ *     On the 219 ASIC used on NA-1 and NA-2, the high registers have the following
+ *     meaning instead:
+ *     0x1f7: bank for voices 0-3
+ *     0x1f1: bank for voices 4-7
+ *     0x1f3: bank for voices 8-11
+ *     0x1f5: bank for voices 12-15
+ *
+ *     Some games (bkrtmaq, xday2) write to 0x1fd for voices 12-15 instead.  Probably the bank registers
+ *     mirror at 1f8, in which case 1ff is also 0-3, 1f9 is also 4-7, 1fb is also 8-11, and 1fd is also 12-15.
+ *
+ *     Each bank is 0x20000 (128k), and the voice addresses on the 219 are all multiplied by 2.
+ *     Additionally, the 219's base pitch is the same as the C352's (42667).  But these changes
+ *     are IMO not sufficient to make this a separate file - all the other registers are
+ *     fully compatible.
+ *
+ *     Finally, the 219 only has 16 voices.
+ */
 /*
-    2000.06.26  CAB     fixed compressed pcm playback
-    2002.07.20  R.Belmont   added support for multiple banking types
-    2006.01.08  R.Belmont   added support for NA-1/2 "219" derivative
-*/
+ * 2000.06.26  CAB     fixed compressed pcm playback
+ * 2002.07.20  R.Belmont   added support for multiple banking types
+ * 2006.01.08  R.Belmont   added support for NA-1/2 "219" derivative
+ */
 
 
 #include <math.h>
@@ -74,11 +70,11 @@ typedef struct
 	long	ptoffset;
 	long	pos;
 	long	key;
-	//--work
+	/* --work */
 	long	lastdt;
 	long	prevdt;
 	long	dltdt;
-	//--reg
+	/* --reg */
 	long	rvol;
 	long	lvol;
 	long	frequency;
@@ -103,7 +99,7 @@ struct c140_info
 	void *pRom;
 	UINT8 REG[0x200];
 
-	INT16 pcmtbl[8];		//2000.06.26 CAB
+	INT16 pcmtbl[8];		/* 2000.06.26 CAB */
 
 	VOICE voi[MAX_VOICE];
 };
@@ -125,8 +121,10 @@ READ8_HANDLER( C140_r )
 {
 	struct c140_info *info = sndti_token(SOUND_C140, 0);
 	offset&=0x1ff;
-	/* Final Lap polls bit 6 to schedule samples; returning the last write
-	 * leaves the sound CPU with an incorrect playback status. */
+	/*
+	 * Final Lap polls bit 6 to schedule samples; returning the last write
+	 * leaves the sound CPU with an incorrect playback status.
+	 */
 	if ((offset & 0x0f) == 5 && offset < 0x180)
 	{
 		stream_update(info->stream, 0);
@@ -135,13 +133,13 @@ READ8_HANDLER( C140_r )
 	return info->REG[offset];
 }
 
-/*
-   find_sample: compute the actual address of a sample given it's
-   address and banking registers, as well as the board type.
-
-   I suspect in "real life" this works like the Sega MultiPCM where the banking
-   is done by a small PAL or GAL external to the sound chip, which can be switched
-   per-game or at least per-PCB revision as addressing range needs grow.
+/**
+ * Compute the actual address of a sample given it's address and banking
+ * registers, as well as the board type.
+ *
+ * I suspect in "real life" this works like the Sega MultiPCM where the banking
+ * is done by a small PAL or GAL external to the sound chip, which can be switched
+ * per-game or at least per-PCB revision as addressing range needs grow.
  */
 static long find_sample(struct c140_info *info, long adrs, long bank, int voice)
 {
@@ -154,31 +152,35 @@ static long find_sample(struct c140_info *info, long adrs, long bank, int voice)
 	switch (info->banking_type)
 	{
 		case C140_TYPE_SYSTEM2:
-			// System 2 banking
+			/* System 2 banking */
 			newadr = ((adrs&0x200000)>>2)|(adrs&0x7ffff);
 			break;
 
 		case C140_TYPE_SYSTEM21_A:
-			// System 21 type A (simple) banking.
-			// similar to System 2's.
+			/*
+			 * System 21 type A (simple) banking.
+			 * similar to System 2's.
+			 */
 			newadr = ((adrs&0x300000)>>1)+(adrs&0x7ffff);
 			break;
 
 		case C140_TYPE_SYSTEM21_B:
-			// System 21 type B (chip select) banking
+			/* System 21 type B (chip select) banking */
 
-			// get base address of sample inside the bank
+			/* get base address of sample inside the bank */
 			newadr = ((adrs&0x100000)>>2) + (adrs&0x3ffff);
 
-			// now add the starting bank offsets based on the 2
-			// chip select bits.
-			// 0x40000 picks individual 512k ROMs
+			/*
+			 * now add the starting bank offsets based on the 2
+			 * chip select bits.
+			 * 0x40000 picks individual 512k ROMs
+			 */
 			if (adrs & 0x40000)
 			{
 				newadr += 0x80000;
 			}
 
-			// and 0x200000 which group of chips...
+			/* and 0x200000 which group of chips... */
 			if (adrs & 0x200000)
 			{
 				newadr += 0x100000;
@@ -186,7 +188,7 @@ static long find_sample(struct c140_info *info, long adrs, long bank, int voice)
 			break;
 
 		case C140_TYPE_ASIC219:
-			// ASIC219's banking is fairly simple
+			/* ASIC219's banking is fairly simple */
 			newadr = ((info->REG[asic219banks[voice/4]]&0x3) * 0x20000) + adrs;
 			break;
 	}
@@ -200,7 +202,7 @@ WRITE8_HANDLER( C140_w )
 
 	offset&=0x1ff;
 
-	// mirror the bank registers on the 219, fixes bkrtmaq (and probably xday2 based on notes in the HLE)
+	/* mirror the bank registers on the 219, fixes bkrtmaq (and probably xday2 based on notes in the HLE) */
 	if ((offset >= 0x1f8) && (info->banking_type == C140_TYPE_ASIC219))
 	{
 		offset -= 8;
@@ -225,7 +227,7 @@ WRITE8_HANDLER( C140_w )
 				v->bank = vreg->bank;
 				v->mode = data;
 
-				// on the 219 asic, addresses are in words
+				/* on the 219 asic, addresses are in words */
 				if (info->banking_type == C140_TYPE_ASIC219)
 				{
 					v->sample_loop = (vreg->loop_msb*256 + vreg->loop_lsb)*2;
@@ -288,7 +290,7 @@ static void update_stereo(void *param, stream_sample_t **inputs, stream_sample_t
 	/* get the number of voices to update */
 	voicecnt = (info->banking_type == C140_TYPE_ASIC219) ? 16 : 24;
 
-	//--- audio update
+	/* audio update */
 	for( i=0;i<voicecnt;i++ )
 	{
 		VOICE *v = &info->voi[i];
@@ -305,7 +307,7 @@ static void update_stereo(void *param, stream_sample_t **inputs, stream_sample_t
 			delta=(long)((float)frequency * pbase);
 
 			/* Calculate left/right channel volumes */
-			lvol=(vreg->volume_left*32)/MAX_VOICE; //32ch -> 24ch
+			lvol=(vreg->volume_left*32)/MAX_VOICE; /* 32ch -> 24ch */
 			rvol=(vreg->volume_right*32)/MAX_VOICE;
 
 			/* Set mixer buffer base pointers */
@@ -330,7 +332,7 @@ static void update_stereo(void *param, stream_sample_t **inputs, stream_sample_t
 			/* Switch on data type - compressed PCM is only for C140 */
 			if ((v->mode&8) && (info->banking_type != C140_TYPE_ASIC219))
 			{
-				//compressed PCM (maybe correct...)
+				/* compressed PCM (maybe correct...) */
 				/* Loop for enough to fill sample buffer as requested */
 				for(j=0;j<length;j++)
 				{
@@ -338,7 +340,7 @@ static void update_stereo(void *param, stream_sample_t **inputs, stream_sample_t
 					cnt = (offset>>16)&0x7fff;
 					offset &= 0xffff;
 					pos+=cnt;
-					//for(;cnt>0;cnt--)
+					/* for(;cnt>0;cnt--) */
 					{
 						/* Check for the end of the sample */
 						if(pos >= sz)
@@ -358,8 +360,8 @@ static void update_stereo(void *param, stream_sample_t **inputs, stream_sample_t
 						/* Read the chosen sample byte */
 						dt=pSampleData[pos];
 
-						/* decompress to 13bit range */		//2000.06.26 CAB
-						sdt=dt>>3;				//signed
+						/* decompress to 13bit range */		/* 2000.06.26 CAB */
+						sdt=dt>>3;				/* signed */
 						if(sdt<0)	sdt = (sdt<<(dt&7)) - info->pcmtbl[dt&7];
 						else		sdt = (sdt<<(dt&7)) + info->pcmtbl[dt&7];
 
@@ -406,7 +408,7 @@ static void update_stereo(void *param, stream_sample_t **inputs, stream_sample_t
 						lastdt=pSampleData[pos];
 						if ((v->mode & 0x40) && (info->banking_type == C140_TYPE_ASIC219))
 						{
-							lastdt ^= 0x80;	// flip signedness
+							lastdt ^= 0x80;	/* flip signedness */
 						}
 						dltdt=(lastdt - prevdt);
 					}
@@ -460,13 +462,13 @@ static void *c140_start(int sndindex, int clock, const void *config)
 	if (intf->region)
 		info->pRom=memory_region(intf->region);
 
-	/* make decompress pcm table */		//2000.06.26 CAB
+	/* make decompress pcm table */		/* 2000.06.26 CAB */
 	{
 		int i;
 		INT32 segbase=0;
 		for(i=0;i<8;i++)
 		{
-			info->pcmtbl[i]=segbase;	//segment base value
+			info->pcmtbl[i]=segbase;	/* segment base value */
 			segbase += 16<<i;
 		}
 	}
@@ -486,10 +488,6 @@ static void *c140_start(int sndindex, int clock, const void *config)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void c140_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -503,15 +501,15 @@ void c140_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = c140_set_info;			break;
 		case SNDINFO_PTR_START:							info->start = c140_start;				break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "C140";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Namco PCM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

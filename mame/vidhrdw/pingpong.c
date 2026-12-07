@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Jarek Parchanski
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -24,25 +20,23 @@ static rectangle spritevisiblearea =
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Ping Pong has a 32 bytes palette PROM and two 256 bytes color lookup table
-  PROMs (one for sprites, one for characters).
-  I don't know for sure how the palette PROM is connected to the RGB output,
-  but it's probably the usual:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Ping Pong has a 32 bytes palette PROM and two 256 bytes color lookup table
+ * PROMs (one for sprites, one for characters).
+ * I don't know for sure how the palette PROM is connected to the RGB output,
+ * but it's probably the usual:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( pingpong )
 {
 	int i;

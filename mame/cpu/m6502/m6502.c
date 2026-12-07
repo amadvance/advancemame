@@ -1,15 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * Portable 6502/65c02/65sc02/6510/n2a03 emulator V1.2
  *
- *   m6502.c
- *   Portable 6502/65c02/65sc02/6510/n2a03 emulator V1.2
- *
- *   Copyright (c) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
- *   65sc02 core Copyright (c) 2000 Peter Trauner.
- *   Deco16 portions Copyright (c) 2001-2003 Bryan McPhail.
- *
- *****************************************************************************/
+ * Copyright (c) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
+ * 65sc02 core Copyright (c) 2000 Peter Trauner.
+ * Deco16 portions Copyright (c) 2001-2003 Bryan McPhail.
+ */
 /* 2.February 2000 PeT added 65sc02 subtype */
 /* 10.March   2000 PeT added 6502 set overflow input line */
 /* 13.September 2000 PeT N2A03 jmp indirect */
@@ -53,9 +50,7 @@ static UINT8 m6502_win_layout[] = {
 	 0,23,80, 1,	/* command line window (bottom rows) */
 };
 
-/****************************************************************************
- * The 6502 registers.
- ****************************************************************************/
+/* The 6502 registers. */
 typedef struct
 {
 	UINT8	subtype;		/* currently selected cpu sub type */
@@ -91,9 +86,6 @@ int m6502_ICount = 0;
 
 static m6502_Regs m6502;
 
-/***************************************************************
- * include the opcode macros, functions and tables
- ***************************************************************/
 #include "t6502.c"
 
 #if (HAS_M6510)
@@ -119,12 +111,6 @@ static m6502_Regs m6502;
 #if (HAS_DECO16)
 #include "tdeco16.c"
 #endif
-
-/*****************************************************************************
- *
- *      6502 CPU interface functions
- *
- *****************************************************************************/
 
 static void m6502_common_init(int index, int clock, const void *config, int (*irqcallback)(int), UINT8 subtype, void (**insn)(void), const char *type)
 {
@@ -240,7 +226,7 @@ static int m6502_execute(int cycles)
 		(*m6502.insn[op])();
 #else
 		/* thought as irq request while executing sei */
-        /* sei sets I flag on the stack*/
+        /* sei sets I flag on the stack */
 		op = RDOP();
 
 		/* if an irq is pending, take it now */
@@ -318,9 +304,6 @@ static void m6502_set_irq_line(int irqline, int state)
 
 
 
-/****************************************************************************
- * 2A03 section
- ****************************************************************************/
 #if (HAS_N2A03)
 /* Layout of the registers in the debugger */
 static UINT8 n2a03_reg_layout[] = {
@@ -333,10 +316,12 @@ static void n2a03_init(int index, int clock, const void *config, int (*irqcallba
 	m6502_common_init(index, clock, config, irqcallback, SUBTYPE_2A03, insn2a03, "n2a03");
 }
 
-/* The N2A03 is integrally tied to its PSG (they're on the same die).
-   Bit 7 of address $4011 (the PSG's DPCM control register), when set,
-   causes an IRQ to be generated.  This function allows the IRQ to be called
-   from the PSG core when such an occasion arises. */
+/**
+ * The N2A03 is integrally tied to its PSG (they're on the same die).
+ * Bit 7 of address $4011 (the PSG's DPCM control register), when set,
+ * causes an IRQ to be generated.  This function allows the IRQ to be called
+ * from the PSG core when such an occasion arises.
+ */
 void n2a03_irq(void)
 {
   m6502_take_irq();
@@ -344,9 +329,6 @@ void n2a03_irq(void)
 #endif
 
 
-/****************************************************************************
- * 6510 section
- ****************************************************************************/
 #if (HAS_M6510)
 /* Layout of the registers in the debugger */
 static UINT8 m6510_reg_layout[] = {
@@ -412,9 +394,6 @@ ADDRESS_MAP_END
 #endif
 
 
-/****************************************************************************
- * 65C02 section
- ****************************************************************************/
 #if (HAS_M65C02)
 
 /* Layout of the registers in the debugger */
@@ -525,9 +504,6 @@ static void m65c02_set_irq_line(int irqline, int state)
 }
 #endif
 
-/****************************************************************************
- * 65SC02 section
- ****************************************************************************/
 #if (HAS_M65SC02)
 static void m65sc02_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
@@ -535,9 +511,6 @@ static void m65sc02_init(int index, int clock, const void *config, int (*irqcall
 }
 #endif
 
-/****************************************************************************
- * DECO16 section
- ****************************************************************************/
 #if (HAS_DECO16)
 /* Layout of the registers in the debugger */
 static UINT8 deco16_reg_layout[] = {
@@ -679,15 +652,11 @@ static int deco16_execute(int cycles)
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void m6502_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + M6502_IRQ_LINE:	m6502_set_irq_line(M6502_IRQ_LINE, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + M6502_SET_OVERFLOW:m6502_set_irq_line(M6502_SET_OVERFLOW, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	m6502_set_irq_line(INPUT_LINE_NMI, info->i); break;
@@ -703,7 +672,7 @@ static void m6502_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M6502_EA:			m6502.ea.w.l = info->i;					break;
 		case CPUINFO_INT_REGISTER + M6502_ZP:			m6502.zp.w.l = info->i;					break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_M6502_READINDEXED_CALLBACK:	m6502.rdmem_id = (read8_handler) info->f;	break;
 		case CPUINFO_PTR_M6502_WRITEINDEXED_CALLBACK:	m6502.wrmem_id = (write8_handler) info->f;	break;
 	}
@@ -711,15 +680,11 @@ static void m6502_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void m6502_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(m6502);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 2;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -758,7 +723,7 @@ void m6502_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + M6502_ZP:			info->i = m6502.zp.w.l;					break;
 		case CPUINFO_INT_REGISTER + M6502_SUBTYPE:		info->i = m6502.subtype;				break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = m6502_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = m6502_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = m6502_set_context;	break;
@@ -776,7 +741,7 @@ void m6502_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_M6502_READINDEXED_CALLBACK:	info->f = (genf *) m6502.rdmem_id;		break;
 		case CPUINFO_PTR_M6502_WRITEINDEXED_CALLBACK:	info->f = (genf *) m6502.wrmem_id;		break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M6502"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Mostek 6502"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.2"); break;
@@ -808,19 +773,16 @@ void m6502_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_N2A03)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void n2a03_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = n2a03_init;				break;
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = n2a03_reg_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "N2A03"); break;
 
 		default:
@@ -832,15 +794,12 @@ void n2a03_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_M6510) || (HAS_M6510T) || (HAS_M8502) || (HAS_M7501)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 static void m6510_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 		case CPUINFO_PTR_M6510_PORTREAD:	m6502.port_read = (UINT8 (*)(void)) info->f;	break;
 		case CPUINFO_PTR_M6510_PORTWRITE:	m6502.port_write = (void (*)(UINT8)) info->f;	break;
 
@@ -854,7 +813,7 @@ void m6510_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = m6510_set_info;			break;
 		case CPUINFO_PTR_INIT:							info->init = m6510_init;				break;
 		case CPUINFO_PTR_RESET:							info->reset = m6510_reset;				break;
@@ -866,10 +825,10 @@ void m6510_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_M6510_PORTREAD:				info->f = (genf *) m6502.port_read;		break;
 		case CPUINFO_PTR_M6510_PORTWRITE:				info->f = (genf *) m6502.port_write;		break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M6510"); break;
 
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_M6510_PORT:					info->i = m6510_get_port();	break;
 
 		default:
@@ -881,15 +840,12 @@ void m6510_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_M6510T)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void m6510t_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M6510T"); break;
 
 		default:
@@ -901,15 +857,12 @@ void m6510t_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_M7501)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void m7501_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M7501"); break;
 
 		default:
@@ -921,15 +874,12 @@ void m7501_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_M8502)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void m8502_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M8502"); break;
 
 		default:
@@ -941,18 +891,15 @@ void m8502_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_M65C02)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 static void m65c02_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	m65c02_set_irq_line(INPUT_LINE_NMI, info->i);	break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 
 		default:
 			m6502_set_info(state, info);
@@ -964,7 +911,7 @@ void m65c02_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = m65c02_set_info;		break;
 		case CPUINFO_PTR_INIT:							info->init = m65c02_init;				break;
 		case CPUINFO_PTR_RESET:							info->reset = m65c02_reset;				break;
@@ -974,7 +921,7 @@ void m65c02_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_DISASSEMBLE_NEW:				info->disassemble_new = m65c02_dasm;			break;
 #endif
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M65C02"); break;
 
 		default:
@@ -986,21 +933,18 @@ void m65c02_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_M65SC02)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void m65sc02_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = m65sc02_init;				break;
 #ifdef MAME_DEBUG
 		case CPUINFO_PTR_DISASSEMBLE_NEW:				info->disassemble_new = m65sc02_dasm;			break;
 #endif
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "M65SC02"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Metal Oxid Semiconductor MOS 6502"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0beta"); break;
@@ -1016,20 +960,17 @@ void m65sc02_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_DECO16)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 static void deco16_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + M6502_IRQ_LINE:	deco16_set_irq_line(M6502_IRQ_LINE, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + M6502_SET_OVERFLOW:deco16_set_irq_line(M6502_SET_OVERFLOW, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	deco16_set_irq_line(INPUT_LINE_NMI, info->i);	break;
 
-		/* --- the following bits of info are set as pointers to data or functions --- */
+		/* the following bits of info are set as pointers to data or functions */
 
 		default:
 			m6502_set_info(state, info);
@@ -1041,11 +982,11 @@ void deco16_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = 8;					break;
 		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = 8;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = deco16_set_info;		break;
 		case CPUINFO_PTR_INIT:							info->init = deco16_init;				break;
 		case CPUINFO_PTR_RESET:							info->reset = deco16_reset;				break;
@@ -1055,7 +996,7 @@ void deco16_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_DISASSEMBLE_NEW:				info->disassemble_new = deco16_dasm;			break;
 #endif
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "DECO CPU16"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "DECO"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "0.1"); break;

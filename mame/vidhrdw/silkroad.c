@@ -175,14 +175,4 @@ VIDEO_UPDATE(silkroad)
 
 	silkroad_drawsprites(bitmap,cliprect,1);
 	if(enable3)	tilemap_draw(bitmap,cliprect,fg3_tilemap,0,0);
-
-/*
-    ui_popup ("Regs %08x %08x %08x %08x %08x",
-    silkroad_regs[0],
-    silkroad_regs[1],
-    silkroad_regs[2],
-    silkroad_regs[4],
-    silkroad_regs[5]
-    );
-*/
 }

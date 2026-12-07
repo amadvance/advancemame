@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol,Stefan Jokisch
-/* TIA *Write* Addresses (6 bit) */
+/*
+ * TIA *Write* Addresses (6 bit)
+ */
 
 #define VSYNC	0x00	/* Vertical Sync Set/Clear              */
 #define	VBLANK	0x01    /* Vertical Blank Set/Clear	            */
@@ -15,28 +17,28 @@
 #define	COLUPF	0x08    /* Color-Luminance Playfield			*/
 #define	COLUBK	0x09    /* Color-Luminance BackGround			*/
 /*
-COLUP0, COLUP1, COLUPF, COLUBK:
-These addresses write data into the player, playfield
-and background color-luminance registers:
-
-COLOR           D7  D6  D5  D4 | D3  D2  D1  LUM
-grey/gold       0   0   0   0  | 0   0   0   black
-                0   0   0   1  | 0   0   1   dark grey
-orange/brt org  0   0   1   0  | 0   1   0
-                0   0   1   1  | 0   1   1   grey
-pink/purple     0   1   0   0  | 1   0   0
-                0   1   0   1  | 1   0   1
-purp/blue/blue  0   1   1   0  | 1   1   0   light grey
-                0   1   1   1  | 1   1   1   white
-blue/lt blue    1   0   0   0
-                1   0   0   1
-torq/grn blue   1   0   1   0
-                1   0   1   1
-grn/yel grn     1   1   0   0
-                1   1   0   1
-org.grn/lt org  1   1   1   0
-                1   1   1   1
-*/
+ * COLUP0, COLUP1, COLUPF, COLUBK:
+ * These addresses write data into the player, playfield
+ * and background color-luminance registers:
+ *
+ * COLOR           D7  D6  D5  D4 | D3  D2  D1  LUM
+ * grey/gold       0   0   0   0  | 0   0   0   black
+ *                 0   0   0   1  | 0   0   1   dark grey
+ * orange/brt org  0   0   1   0  | 0   1   0
+ *                 0   0   1   1  | 0   1   1   grey
+ * pink/purple     0   1   0   0  | 1   0   0
+ *                 0   1   0   1  | 1   0   1
+ * purp/blue/blue  0   1   1   0  | 1   1   0   light grey
+ *                 0   1   1   1  | 1   1   1   white
+ * blue/lt blue    1   0   0   0
+ *                 1   0   0   1
+ * torq/grn blue   1   0   1   0
+ *                 1   0   1   1
+ * grn/yel grn     1   1   0   0
+ *                 1   1   0   1
+ * org.grn/lt org  1   1   1   0
+ *                 1   1   1   1
+ */
 
 #define	CTRLPF	0x0A    /* Control Playfield, Ball, Collisions	*/
 #define	REFP0	0x0B    /* Reflection Player 0					*/
@@ -80,14 +82,14 @@ org.grn/lt org  1   1   1   0
 #define	CXCLR	0x2C    /* Clear Collision Latches				*/
 
 /* TIA *Read* Addresses */
-                        /*          bit 6  bit 7				*/
+                        /* bit 6  bit 7 */
 #define	CXM0P	0x00	/* Read Collision M0-P1  M0-P0			*/
 #define	CXM1P	0x01    /*                M1-P0  M1-P1			*/
 #define	CXP0FB	0x02	/*                P0-PF  P0-BL			*/
 #define	CXP1FB	0x03    /*                P1-PF  P1-BL			*/
 #define	CXM0FB	0x04    /*                M0-PF  M0-BL			*/
 #define	CXM1FB	0x05    /*                M1-PF  M1-BL			*/
-#define	CXBLPF	0x06    /*                BL-PF  -----			*/
+#define	CXBLPF	0x06    /* BL-PF */
 #define	CXPPMM	0x07    /*                P0-P1  M0-M1			*/
 #define	INPT0	0x08    /* Read Pot Port 0						*/
 #define	INPT1	0x09    /* Read Pot Port 1						*/

@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/*********************************************************************
-
-	machine/oric.c
-
-	Paul Cook
-	Kev Thacker
-
-	Thankyou to Fabrice Frances for his ORIC documentation which helped with this driver
-	http://oric.ifrance.com/oric/
-
-	TODO:
-	- there are problems loading some .wav's. Try to fix these.
-	- fix more graphics display problems
-	- check the printer works
-	- fix more disc drive/wd179x problems so more software will run
-
-*********************************************************************/
+/*
+ * Paul Cook
+ * Kev Thacker
+ *
+ * Thankyou to Fabrice Frances for his ORIC documentation which helped with this driver
+ * http://oric.ifrance.com/oric/
+ *
+ * TODO:
+ * - there are problems loading some .wav's. Try to fix these.
+ * - fix more graphics display problems
+ * - check the printer works
+ * - fix more disc drive/wd179x problems so more software will run
+ */
 
 
 #include <stdio.h>
@@ -42,10 +38,14 @@ static int enable_logging = 0;
 /* ==0 if oric1 or oric atmos, !=0 if telestrat */
 static int oric_is_telestrat = 0;
 
-/* This does not exist in the real hardware. I have used it to
-know which sources are interrupting */
-/* bit 2 = telestrat 2nd via interrupt, 1 = microdisc interface,
-0 = oric 1st via interrupt */
+/*
+ * This does not exist in the real hardware. I have used it to
+ * know which sources are interrupting
+ */
+/*
+ * bit 2 = telestrat 2nd via interrupt, 1 = microdisc interface,
+ * 0 = oric 1st via interrupt
+ */
 static unsigned char oric_irqs;
 
 enum
@@ -66,7 +66,9 @@ enum
 	ORIC_FLOPPY_INTERFACE_APPLE2_V2 = 4
 };
 
-/* called when ints are changed - cleared/set */
+/**
+ * Called when ints are changed - cleared/set
+ */
 static void oric_refresh_ints(void)
 {
 	/* telestrat has floppy hardware built-in! */
@@ -107,11 +109,15 @@ static unsigned char oric_via_port_a_data;
 
 
 
-/* refresh keyboard sense */
+/**
+ * Refresh keyboard sense
+ */
 static void oric_keyboard_sense_refresh(void)
 {
-	/* The following assumes that if a 0 is written, it can be used to detect if any key
-	has been pressed.. */
+	/*
+	 * The following assumes that if a 0 is written, it can be used to detect if any key
+	 * has been pressed..
+	 */
 	/* for each bit that is 0, it combines it's pressed state with the pressed state so far */
 
 	int i;
@@ -149,7 +155,9 @@ static void oric_keyboard_sense_refresh(void)
 }
 
 
-/* this is executed when a write to psg port a is done */
+/**
+ * This is executed when a write to psg port a is done
+ */
 WRITE8_HANDLER (oric_psg_porta_write)
 {
 	oric_keyboard_mask = data;
@@ -161,7 +169,9 @@ WRITE8_HANDLER (oric_psg_porta_write)
 /* bit 0 = BC1 state */
 static char oric_psg_control;
 
-/* this port is also used to read printer data */
+/**
+ * This port is also used to read printer data
+ */
 static  READ8_HANDLER ( oric_via_in_a_func )
 {
 
@@ -195,7 +205,9 @@ static  READ8_HANDLER ( oric_via_in_b_func )
 }
 
 
-/* read/write data depending on state of bdir, bc1 pins and data output to psg */
+/**
+ * read/write data depending on state of bdir, bc1 pins and data output to psg
+ */
 static void oric_psg_connection_refresh(void)
 {
 	if (oric_psg_control!=0)
@@ -237,35 +249,34 @@ static WRITE8_HANDLER ( oric_via_out_a_func )
 	}
 }
 
-/*
-PB0..PB2
- keyboard lines-demultiplexer line 7
-
-PB3
- keyboard sense line 0
-
-PB4
- printer strobe line 1
-
-PB5
- (not connected) ?? 1
-
-PB6
- tape connector motor control 0
-
-PB7 
- tape connector output high 1
-
+/**
+ * PB0..PB2
+ *  keyboard lines-demultiplexer line 7
+ *
+ * PB3
+ *  keyboard sense line 0
+ *
+ * PB4
+ *  printer strobe line 1
+ *
+ * PB5
+ *  (not connected) ?? 1
+ *
+ * PB6
+ *  tape connector motor control 0
+ *
+ * PB7
+ *  tape connector output high 1
  */
-
-
 static mess_image *cassette_device_image(void)
 {
 	return image_from_devtype_and_index(IO_CASSETTE, 0);
 }
 
-/* not called yet - this will update the via with the state of the tape data.
-This allows the via to trigger on bit changes and issue interrupts */
+/**
+ * Not called yet - this will update the via with the state of the tape data.
+ * This allows the via to trigger on bit changes and issue interrupts
+ */
 static void oric_refresh_tape(int dummy)
 {
 	int data;
@@ -276,10 +287,12 @@ static void oric_refresh_tape(int dummy)
 	if (cassette_input(cassette_device_image()) > 0.0038)
 		data |= 1;
 
-	/* "A simple cable to catch the vertical retrace signal !
-		This cable connects the video output for the television/monitor
-	to the via cb1 input. Interrupts can be generated from the vertical
-	sync, and flicker free games can be produced */
+	/*
+	 * "A simple cable to catch the vertical retrace signal !
+	 *     This cable connects the video output for the television/monitor
+	 * to the via cb1 input. Interrupts can be generated from the vertical
+	 * sync, and flicker free games can be produced
+	 */
 
 	input_port_9 = readinputport(9);
 	/* cable is enabled? */
@@ -414,43 +427,42 @@ static void	oric_via_irq_func(int state)
 
 
 /*
-VIA Lines
- Oric usage
-
-PA0..PA7
- PSG data bus, printer data lines
-
-CA1
- printer acknowledge line
-
-CA2
- PSG BC1 line
-
-PB0..PB2
- keyboard lines-demultiplexer
-
-PB3
- keyboard sense line
-
-PB4
- printer strobe line
-
-PB5
- (not connected)
-
-PB6
- tape connector motor control
-
-PB7
- tape connector output
-
-CB1
- tape connector input
-
-CB2
- PSG BDIR line
-
-*/
+ * VIA Lines
+ *  Oric usage
+ *
+ * PA0..PA7
+ *  PSG data bus, printer data lines
+ *
+ * CA1
+ *  printer acknowledge line
+ *
+ * CA2
+ *  PSG BC1 line
+ *
+ * PB0..PB2
+ *  keyboard lines-demultiplexer
+ *
+ * PB3
+ *  keyboard sense line
+ *
+ * PB4
+ *  printer strobe line
+ *
+ * PB5
+ *  (not connected)
+ *
+ * PB6
+ *  tape connector motor control
+ *
+ * PB7
+ *  tape connector output
+ *
+ * CB1
+ *  tape connector input
+ *
+ * CB2
+ *  PSG BDIR line
+ */
 
 struct via6522_interface oric_6522_interface=
 {
@@ -472,17 +484,13 @@ struct via6522_interface oric_6522_interface=
 
 
 
-/*********************/
-/* APPLE 2 INTERFACE */
-
-/*
-apple2 disc drive accessed through 0x0310-0x031f (read/write)
-oric via accessed through 0x0300-0x030f. (read/write)
-disk interface rom accessed through 0x0320-0x03ff (read only)
-
-CALL &320 to start, or use BOBY rom.
-*/
-
+/**
+ * apple2 disc drive accessed through 0x0310-0x031f (read/write)
+ * oric via accessed through 0x0300-0x030f. (read/write)
+ * disk interface rom accessed through 0x0320-0x03ff (read only)
+ *
+ * CALL &320 to start, or use BOBY rom.
+ */
 static void oric_install_apple2_interface(void)
 {
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0300, 0x030f, 0, 0, oric_IO_r);
@@ -519,18 +527,14 @@ static void oric_enable_memory(int low, int high, int rd, int wr)
 
 
 
-/************************/
-/* APPLE 2 INTERFACE V2 */
-
-/*
-apple2 disc drive accessed through 0x0310-0x031f (read/write)
-oric via accessed through 0x0300-0x030f. (read/write)
-disk interface rom accessed through 0x0320-0x03ff (read only)
-v2 registers accessed through 0x0380-0x0383 (write only)
-
-CALL &320 to start, or use BOBY rom.
-*/
-
+/**
+ * apple2 disc drive accessed through 0x0310-0x031f (read/write)
+ * oric via accessed through 0x0300-0x030f. (read/write)
+ * disk interface rom accessed through 0x0320-0x03ff (read only)
+ * v2 registers accessed through 0x0380-0x0383 (write only)
+ *
+ * CALL &320 to start, or use BOBY rom.
+ */
 static WRITE8_HANDLER(apple2_v2_interface_w)
 {
 	/* data is ignored, address is used to decode operation */
@@ -570,7 +574,9 @@ static WRITE8_HANDLER(apple2_v2_interface_w)
 }
 
 
-/* APPLE 2 INTERFACE V2 */
+/**
+ * APPLE 2 INTERFACE V2
+ */
 static void oric_install_apple2_v2_interface(void)
 {
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0300, 0x030f, 0, 0, oric_IO_r);
@@ -584,9 +590,6 @@ static void oric_install_apple2_v2_interface(void)
 	apple2_v2_interface_w(0,0);
 }
 
-/********************/
-/* JASMIN INTERFACE */
-
 
 /* bit 0: overlay ram access (1 means overlay ram enabled) */
 static unsigned char port_3fa_w;
@@ -597,14 +600,17 @@ static unsigned char port_3fb_w;
 
 static void oric_jasmin_set_mem_0x0c000(void)
 {
-	/* assumption:
-	1. It is possible to access all 16k overlay ram.
-	2. If os is enabled, and overlay ram is enabled, all 16k can be accessed.
-	3. if os is disabled, and overlay ram is enabled, jasmin rom takes priority.
-	*/
+	/*
+	 * assumption:
+	 * 1. It is possible to access all 16k overlay ram.
+	 * 2. If os is enabled, and overlay ram is enabled, all 16k can be accessed.
+	 * 3. if os is disabled, and overlay ram is enabled, jasmin rom takes priority.
+	 */
 
-	/* the ram is disabled in the jasmin rom which indicates that jasmin takes
-	priority over the ram */
+	/*
+	 * the ram is disabled in the jasmin rom which indicates that jasmin takes
+	 * priority over the ram
+	 */
 
 	/* basic rom disabled? */
 	if ((port_3fb_w & 0x01)==0)
@@ -789,9 +795,6 @@ static void oric_install_jasmin_interface(void)
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0300, 0x03ef, 0, 0, oric_IO_w);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x03f0, 0x03ff, 0, 0, oric_jasmin_w);
 }
-
-/*********************************/
-/* MICRODISC INTERFACE variables */
 
 /* used by Microdisc interfaces */
 static unsigned char oric_wd179x_int_state = 0;
@@ -1031,8 +1034,6 @@ static void oric_install_microdisc_interface(void)
 
 
 
-/*********************************************************/
-
 
 static void oric_wd179x_callback(int State)
 {
@@ -1070,8 +1071,10 @@ DEVICE_LOAD( oric_floppy )
 
 	if (device_load_basicdsk_floppy(image, file) == INIT_PASS)
 	{
-		/* I don't know what the geometry of the disc image should be, so the
-		default is 80 tracks, 2 sides, 9 sectors per track */
+		/*
+		 * I don't know what the geometry of the disc image should be, so the
+		 * default is 80 tracks, 2 sides, 9 sectors per track
+		 */
 		basicdsk_set_geometry(image, 80, 2, 9, 512, 1, 0, FALSE);
 		floppy_drive_set_disk_image_interface(image, &basicdsk_floppy_interface);
 		return INIT_PASS;
@@ -1194,55 +1197,52 @@ WRITE8_HANDLER ( oric_IO_w )
 
 
 
-/**** TELESTRAT ****/
-
 /*
-VIA lines
- Telestrat usage
-
-PA0..PA2
- Memory bank selection
-
-PA3
- "Midi" port pin 3
-
-PA4
- RS232/Minitel selection
-
-PA5
- Third mouse button (right joystick port pin 5)
-
-PA6
- "Midi" port pin 5
-
-PA7
- Second mouse button (right joystick port pin 9)
-
-CA1
- "Midi" port pin 1
-
-CA2
- not used ?
-
-PB0..PB4
- Joystick ports
-
-PB5
- Joystick doubler switch
-
-PB6
- Select Left Joystick port
-
-PB7
- Select Right Joystick port
-
-CB1
- Phone Ring detection
-
-CB2
- "Midi" port pin 4
-
-*/
+ * VIA lines
+ *  Telestrat usage
+ *
+ * PA0..PA2
+ *  Memory bank selection
+ *
+ * PA3
+ *  "Midi" port pin 3
+ *
+ * PA4
+ *  RS232/Minitel selection
+ *
+ * PA5
+ *  Third mouse button (right joystick port pin 5)
+ *
+ * PA6
+ *  "Midi" port pin 5
+ *
+ * PA7
+ *  Second mouse button (right joystick port pin 9)
+ *
+ * CA1
+ *  "Midi" port pin 1
+ *
+ * CA2
+ *  not used ?
+ *
+ * PB0..PB4
+ *  Joystick ports
+ *
+ * PB5
+ *  Joystick doubler switch
+ *
+ * PB6
+ *  Select Left Joystick port
+ *
+ * PB7
+ *  Select Right Joystick port
+ *
+ * CB1
+ *  Phone Ring detection
+ *
+ * CB2
+ *  "Midi" port pin 4
+ */
 
 static unsigned char telestrat_bank_selection;
 static unsigned char telestrat_via2_port_a_data;

@@ -1,58 +1,56 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller, David Haywood
-/***********************************************************************
-
-    DECO Cassette System driver
-
-(01) Highway Chase (12/80)
-(02) Sengoku Ninja tai (12/80)
-(03) Manhattan (1/81)
-(04) Terranean (81)
-(??) Missile Sprinter (81)
-(06) Nebula (3/81)
-(07) Astro Fantasia (3/81)
-(08) The Tower (2/81)
-(09) Super Astro Fighter (5/81)
-(??) Buramzon (81)
-(11) Lock N Chase (4/81)
-(12) The DECO BOY (Flash Boy) (8/81)
-(13) Pro Golf (9/81)
-(14) DS TeleJang (6/81)
-(15) Lucky Poker (2/81)
-(16) Treasure Island (1/82)
-(18) Explorer (11/82)
-(19) Disco No. 1 (3/82)
-(20) Tornado (82)
-(21) Mission X (3/82)
-(22) Pro Tennis (5/82)
-(??) Fishing (7/82)
-(25) Angler Dandler
-(26) Burger Time (6/83)
-(27) Burnin' Rubber (11/82)
-(27) Bump N Jump (4/83)
-(28) Grapolop (11/82)
-(29) Lappappa (11/82)
-(30) Skater (3/83)
-(31) Pro Bowling (10/83)
-(32) Night Star (4/83)
-(33) Pro Soccer (11/83)
-(34) Super Doubles Tennis
-(??) Cluster Buster (9/83)
-(??) Genesis (11/83) <I think is may be Boomer Rangr'>
-(??) Bambolin (83)
-(37) Zeroize (10/83)
-(38) Scrum Try (3/84)
-(39) Peter Pepper's Ice Cream Factory (2/84)
-(40) Fighting Ice Hockey (4/84)
-(41) Oh Zumou (5/84)
-(42) Hello Gate Ball (8/84)
-(??) Yellow Cab (84)
-(44) Boulder Dash (8/85)
-(??) Tokyo Mie Sinryohjyo (10/84)
-(??) Tokyo Mie Sinryohyo2 (1/85)
-(??) Geinohijin Sikaku Siken (5/85)
-
- ***********************************************************************/
+/*
+ *     DECO Cassette System driver
+ *
+ * (01) Highway Chase (12/80)
+ * (02) Sengoku Ninja tai (12/80)
+ * (03) Manhattan (1/81)
+ * (04) Terranean (81)
+ * (??) Missile Sprinter (81)
+ * (06) Nebula (3/81)
+ * (07) Astro Fantasia (3/81)
+ * (08) The Tower (2/81)
+ * (09) Super Astro Fighter (5/81)
+ * (??) Buramzon (81)
+ * (11) Lock N Chase (4/81)
+ * (12) The DECO BOY (Flash Boy) (8/81)
+ * (13) Pro Golf (9/81)
+ * (14) DS TeleJang (6/81)
+ * (15) Lucky Poker (2/81)
+ * (16) Treasure Island (1/82)
+ * (18) Explorer (11/82)
+ * (19) Disco No. 1 (3/82)
+ * (20) Tornado (82)
+ * (21) Mission X (3/82)
+ * (22) Pro Tennis (5/82)
+ * (??) Fishing (7/82)
+ * (25) Angler Dandler
+ * (26) Burger Time (6/83)
+ * (27) Burnin' Rubber (11/82)
+ * (27) Bump N Jump (4/83)
+ * (28) Grapolop (11/82)
+ * (29) Lappappa (11/82)
+ * (30) Skater (3/83)
+ * (31) Pro Bowling (10/83)
+ * (32) Night Star (4/83)
+ * (33) Pro Soccer (11/83)
+ * (34) Super Doubles Tennis
+ * (??) Cluster Buster (9/83)
+ * (??) Genesis (11/83) <I think is may be Boomer Rangr'>
+ * (??) Bambolin (83)
+ * (37) Zeroize (10/83)
+ * (38) Scrum Try (3/84)
+ * (39) Peter Pepper's Ice Cream Factory (2/84)
+ * (40) Fighting Ice Hockey (4/84)
+ * (41) Oh Zumou (5/84)
+ * (42) Hello Gate Ball (8/84)
+ * (??) Yellow Cab (84)
+ * (44) Boulder Dash (8/85)
+ * (??) Tokyo Mie Sinryohjyo (10/84)
+ * (??) Tokyo Mie Sinryohyo2 (1/85)
+ * (??) Geinohijin Sikaku Siken (5/85)
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -62,12 +60,9 @@
 static UINT8 *decrypted;
 static UINT8 *rambase;
 
-/***************************************************************************
- *
- *  write decrypted opcodes
- *
- ***************************************************************************/
-
+/**
+ * Write decrypted opcodes
+ */
 INLINE int swap_bits_5_6(int data)
 {
 	return (data & 0x9f) | ((data & 0x20) << 1) | ((data & 0x40) >> 1);
@@ -751,7 +746,7 @@ INPUT_PORTS_START( cptennis )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unused ) )                      PORT_DIPLOCATION("SW2:5")
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	// DIPs verified from DIPSW sheet
+	/* DIPs verified from DIPSW sheet */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( cprobowl )
@@ -1192,8 +1187,10 @@ ROM_START( decocass )
 
 ROM_END
 
-/* The Following use Dongle Type 1 (DE-0061)
-    (dongle data same for each game)         */
+/*
+ * The Following use Dongle Type 1 (DE-0061)
+ *  (dongle data same for each game)
+ */
 
 ROM_START( ctsttape )
 	DECOCASS_COMMON_ROMS
@@ -1326,8 +1323,10 @@ ROM_START( cprogolf )
 	ROM_LOAD( "dt-1130_9b.cas", 0x0000, 0x8000, CRC(02123cd1) SHA1(e4c630ed293725f23d539cb43beb97953558dabd) )
 ROM_END
 
-/* The Following use Dongle Type 2 (CS82-007)
-    (dongle data differs for each game)      */
+/*
+ * The Following use Dongle Type 2 (CS82-007)
+ *  (dongle data differs for each game)
+ */
 
 ROM_START( cmissnx )
 	DECOCASS_COMMON_ROMS
@@ -1401,8 +1400,10 @@ ROM_START( cfishing )
 ROM_END	
 	
 
-/* The Following use Dongle Type 3 (unknown part number?)
-    (dongle data differs for each game)      */
+/*
+ * The Following use Dongle Type 3 (unknown part number?)
+ *  (dongle data differs for each game)
+ */
 
 ROM_START( cburnrub )
 	DECOCASS_COMMON_ROMS
@@ -1554,8 +1555,10 @@ ROM_START( cppicf2 )
 	ROM_LOAD( "cppicf2.cas",   0x0000, 0x8000, CRC(78ffa1bc) SHA1(d15f2a240ae7b45885d32b5f507243f82e820d4b) )
 ROM_END
 
-/* The Following use Dongle Type 4 (unknown part number?)
-    (dongle data probably differs for each game, but only one is known using it atm) */
+/*
+ * The Following use Dongle Type 4 (unknown part number?)
+ *  (dongle data probably differs for each game, but only one is known using it atm)
+ */
 
 ROM_START( cscrtry )
 	DECOCASS_COMMON_ROMS
@@ -1577,8 +1580,10 @@ ROM_START( cscrtry2 )
 	ROM_LOAD( "cscrtry2.cas",  0x0000, 0x8000, CRC(04597842) SHA1(7f1fc3e06b61df880debe9056bdfbbb8600af739) )
 ROM_END
 
-/* The Following use Dongle Type 5 (unknown part number?)
-    (dongle data not read)       */
+/*
+ * The Following use Dongle Type 5 (unknown part number?)
+ *  (dongle data not read)
+ */
 
 ROM_START( cbdash )
 	DECOCASS_COMMON_ROMS
@@ -1601,8 +1606,10 @@ ROM_START( cflyball )
 	ROM_LOAD( "cflyball.cas",   0x0000, 0x10000, CRC(cb40d043) SHA1(57698bac7e0d552167efa99d08116bf19a3b29c9) )
 ROM_END
 
-/* The Following have unknown Dongles
-    (dongle data not read)       */
+/*
+ * The Following have unknown Dongles
+ *  (dongle data not read)
+ */
 
 ROM_START( chwy )
 	DECOCASS_COMMON_ROMS

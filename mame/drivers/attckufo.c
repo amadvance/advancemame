@@ -1,48 +1,47 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
-/***************************************
-Attack ufo / Ryoto Electric Co. 1980(?)
- driver  by Tomasz Slanina
-
-Video and sound emulation based on
- VIC 656x driver by PeT
-
-TODO:
- - correct I/O chip emulation
- - dips
- - is game speed ok? a bit slow sometimes
-
---
-
-CPU - 6502
-  2,38 +5
-  21 gnd
-  26-33 data bus
-
-I/O - CIA 6526 ?
-  37,38 +5
-  1 gnd
-  2-18 I/O
-  26-33 data bus
-
-Vid  - VIC 6560 derivative ???
-  40 +5
-  20 gnd
-  16-32 data bus
-
---
-
-Attack UFO
-???? 1980
-LOIPOIO-B
-
-2  1   2114 2114 2114 2114 2114
-8  7  6  5   4  3               40pin IC "C"
-
-53354    40pin IC "B" 14.318MHz 40pin IC "A"
-                                SW
-
-****************************************/
+/*
+ * Attack ufo / Ryoto Electric Co. 1980(?)
+ *  driver  by Tomasz Slanina
+ *
+ * Video and sound emulation based on
+ *  VIC 656x driver by PeT
+ *
+ * TODO:
+ *  - correct I/O chip emulation
+ *  - dips
+ *  - is game speed ok? a bit slow sometimes
+ *
+ * --
+ *
+ * CPU - 6502
+ *   2,38 +5
+ *   21 gnd
+ *   26-33 data bus
+ *
+ * I/O - CIA 6526 ?
+ *   37,38 +5
+ *   1 gnd
+ *   2-18 I/O
+ *   26-33 data bus
+ *
+ * Vid  - VIC 6560 derivative ???
+ *   40 +5
+ *   20 gnd
+ *   16-32 data bus
+ *
+ * --
+ *
+ * Attack UFO
+ * ???? 1980
+ * LOIPOIO-B
+ *
+ * 2  1   2114 2114 2114 2114 2114
+ * 8  7  6  5   4  3               40pin IC "C"
+ *
+ * 53354    40pin IC "B" 14.318MHz 40pin IC "A"
+ *                                 SW
+ */
 
 #include "driver.h"
 #include "includes/attckufo.h"
@@ -91,12 +90,12 @@ static READ8_HANDLER(attckufo_io_r)
 static WRITE8_HANDLER(attckufo_io_w)
 {
 	/*
-    offset, data:
-     0   $00,$30
-     1   $00,$04
-     2   $00
-     3   $00,$04
-    */
+	 * offset, data:
+	 *  0   $00,$30
+	 *  1   $00,$04
+	 *  2   $00
+	 *  3   $00,$04
+	 */
 }
 
 static ADDRESS_MAP_START( cpu_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -179,7 +178,7 @@ ROM_START( attckufo )
 	ROM_LOAD( "6", 0x3400, 0x0400, CRC(8103e031) SHA1(86bc8dd6c74b84804ede31a8454b5b3d3e4d88b1) )
 	ROM_LOAD( "7", 0x3800, 0x0400, CRC(43a41012) SHA1(edd14f49dc9ae7a5a14583b9a92ebbbdd021d7b1) )
 	ROM_LOAD( "8", 0x3c00, 0x0400, CRC(9ce93eb0) SHA1(68753e88db4e920446b9582b5cb713b1beec3b27) )
-	ROM_RELOAD(    0xfc00, 0x0400 ) //vectors
+	ROM_RELOAD(    0xfc00, 0x0400 ) /* vectors */
 
 	ROM_REGION( 0x400, REGION_USER1, 0 )
 	ROM_COPY( REGION_CPU1, 0x02000, 0x00000, 0x400)

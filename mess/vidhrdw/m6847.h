@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-    m6847.h
-
-	Implementation of Motorola 6847 video hardware chip
-
-**********************************************************************/
+/*
+ * Implementation of Motorola 6847 video hardware chip
+ */
 
 #ifndef __M6847_H__
 #define __M6847_H__

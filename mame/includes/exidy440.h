@@ -1,21 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Exidy 440 hardware
-
-*************************************************************************/
+/*
+ * Exidy 440 hardware
+ */
 
 #include "sound/custom.h"
 
 
-/*----------- defined in drivers/exidy440.c -----------*/
-
 extern UINT8 exidy440_bank;
 extern UINT8 exidy440_topsecret;
 
-
-/*----------- defined in sndhrdw/exidy440.c -----------*/
 
 extern UINT8 exidy440_sound_command;
 extern UINT8 exidy440_sound_command_ack;
@@ -32,8 +26,6 @@ READ8_HANDLER( exidy440_sound_command_r );
 WRITE8_HANDLER( exidy440_sound_volume_w );
 WRITE8_HANDLER( exidy440_sound_interrupt_clear_w );
 
-
-/*----------- defined in vidhrdw/exidy440.c -----------*/
 
 extern UINT8 *exidy440_imageram;
 extern UINT8 *exidy440_scanline;

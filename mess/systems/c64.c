@@ -1,193 +1,184 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-	commodore c64 home computer
-
-	PeT mess@utanet.at
-
-    documentation
-     www.funet.fi
-***************************************************************************/
+/*
+ * commodore c64 home computer
+ *
+ * PeT mess@utanet.at
+ *
+ * documentation
+ *  www.funet.fi
+ */
 
 /*
-------------------------------------
-max     commodore max (vic10/ultimax/vickie prototype)
-c64		commodore c64 (ntsc version)
-c64pal	commodore c64 (pal version)
-c64gs   commodore c64 game system (ntsc version)
-sx64    commodore sx64 (pal version)
-------------------------------------
-(preliminary version)
-
-if the game runs to fast with the ntsc version, try the pal version!
-
-c64
- design like the vic20
- better videochip with sprites
- famous sid6581 sound chip
- 64 kbyte ram
- 2nd gameport
-Educator 64-1
- standard c64
- bios color bios (as in pet64 series) when delivered with green monitor
-max  (vic10,ultimax,vickey prototype)
- delivered in japan only?
- (all modules should work with c64)
- cartridges neccessary
- low cost c64
- flat design
- only 4 kbyte sram
- simplier banking chip
-  no portlines from cpu
- only 1 cia6526 chip
-  restore key connection?
-  no serial bus
-  no userport
- keyboard
- tape port
- 2 gameports
-  lightpen (port a only) and joystick mentioned in advertisement
-  paddles
- cartridge/expansion port (some signals different to c64)
- no rom on board (minibasic with kernel delivered as cartridge?)
-c64gs
- game console without keyboard
- standard c64 mainboard!
- modified kernal
- basic rom
- 2. cia yes
- no userport
- no cbm serial port
- no keyboard connector
- no tapeport
-cbm4064/pet64/educator64-2
- build in green monitor
- other case
- differences, versions???
-(sx100 sx64 like prototype with build in black/white monitor)
-sx64
- movable compact (and heavy) all in one comp
- build in vc1541
- build in small color monitor
- no tape connector
-dx64 prototype
- two build in vc1541 (or 2 drives driven by one vc1541 circuit)
-
-state
------
-rasterline based video system
- no cpu holding
- imperfect scrolling support (when 40 columns or 25 lines)
- lightpen support not finished
- rasterline not finished
-no sound
-cia6526's look in machine/cia6526.c
-keyboard
-gameport a
- paddles 1,2
- joystick 1
- 2 button joystick/mouse joystick emulation
- no mouse
- lightpen (not finished)
-gameport b
- paddles 3,4
- joystick 2
- 2 button joystick/mouse joystick emulation
- no mouse
-simple tape support
- (not working, cia timing?)
-serial bus
- simple disk drives
- no printer or other devices
-expansion modules c64
- rom cartridges (exrom)
- ultimax rom cartridges (game)
- no other rom cartridges (bankswitching logic in it, switching exrom, game)
- no ieee488 support
- no cpm cartridge
- no speech cartridge (no circuit diagram found)
- no fm sound cartridge
- no other expansion modules
-expansion modules ultimax
- ultimax rom cartridges
- no other expansion modules
-no userport
- no rs232/v.24 interface
-no super cpu modification
-no second sid modification
-quickloader
-
-Keys
-----
-Some PC-Keyboards does not behave well when special two or more keys are
-pressed at the same time
-(with my keyboard printscreen clears the pressed pause key!)
-
-shift-cbm switches between upper-only and normal character set
-(when wrong characters on screen this can help)
-run (shift-stop) loads pogram from type and starts it
-
-Lightpen
---------
-Paddle 5 x-axe
-Paddle 6 y-axe
-
-Tape
-----
-(DAC 1 volume in noise volume)
-loading of wav, prg and prg files in zip archiv
-commandline -cassette image
-wav:
- 8 or 16(not tested) bit, mono, 125000 Hz minimum
- has the same problems like an original tape drive (tone head must
- be adjusted to get working(no load error,...) wav-files)
-zip:
- must be placed in current directory
- prg's are played in the order of the files in zip file
-
-use LOAD or LOAD"" or LOAD"",1 for loading of normal programs
-use LOAD"",1,1 for loading programs to their special address
-
-several programs relies on more features
-(loading other file types, writing, ...)
-
-Discs
------
-only file load from drive 8 and 9 implemented
- loads file from rom directory (*.prg,*.p00) (must NOT be specified on commandline)
- or file from d64 image (here also directory LOAD"$",8 supported)
-use LOAD"filename",8
-or LOAD"filename",8,1 (for loading machine language programs at their address)
-for loading
-type RUN or the appropriate sys call to start them
-
-several programs rely on more features
-(loading other file types, writing, ...)
-
-most games rely on starting own programs in the floppy drive
-(and therefor cpu level emulation is needed)
-
-Roms
-----
-.prg
-.crt
-.80 .90 .a0 .b0 .e0 .f0
-files with boot-sign in it
-  recogniced as roms
-
-.prg files loaded at address in its first two bytes
-.?0 files to address specified in extension
-.crt roms to addresses in crt file
-
-Quickloader
------------
-.prg and .p00 files supported
-loads program into memory and sets program end pointer
-(works with most programs)
-program ready to get started with RUN
-loads first rom when you press quickload key (f8)
-
-when problems start with -log and look into error.log file
+ * max     commodore max (vic10/ultimax/vickie prototype)
+ * c64     commodore c64 (ntsc version)
+ * c64pal  commodore c64 (pal version)
+ * c64gs   commodore c64 game system (ntsc version)
+ * sx64    commodore sx64 (pal version)
+ * (preliminary version)
+ *
+ * if the game runs to fast with the ntsc version, try the pal version!
+ *
+ * c64
+ *  design like the vic20
+ *  better videochip with sprites
+ *  famous sid6581 sound chip
+ *  64 kbyte ram
+ *  2nd gameport
+ * Educator 64-1
+ *  standard c64
+ *  bios color bios (as in pet64 series) when delivered with green monitor
+ * max  (vic10,ultimax,vickey prototype)
+ *  delivered in japan only?
+ *  (all modules should work with c64)
+ *  cartridges neccessary
+ *  low cost c64
+ *  flat design
+ *  only 4 kbyte sram
+ *  simplier banking chip
+ *   no portlines from cpu
+ *  only 1 cia6526 chip
+ *   restore key connection?
+ *   no serial bus
+ *   no userport
+ *  keyboard
+ *  tape port
+ *  2 gameports
+ *   lightpen (port a only) and joystick mentioned in advertisement
+ *   paddles
+ *  cartridge/expansion port (some signals different to c64)
+ *  no rom on board (minibasic with kernel delivered as cartridge?)
+ * c64gs
+ *  game console without keyboard
+ *  standard c64 mainboard!
+ *  modified kernal
+ *  basic rom
+ *  2. cia yes
+ *  no userport
+ *  no cbm serial port
+ *  no keyboard connector
+ *  no tapeport
+ * cbm4064/pet64/educator64-2
+ *  build in green monitor
+ *  other case
+ *  differences, versions???
+ * (sx100 sx64 like prototype with build in black/white monitor)
+ * sx64
+ *  movable compact (and heavy) all in one comp
+ *  build in vc1541
+ *  build in small color monitor
+ *  no tape connector
+ * dx64 prototype
+ *  two build in vc1541 (or 2 drives driven by one vc1541 circuit)
+ *
+ * state
+ * rasterline based video system
+ *  no cpu holding
+ *  imperfect scrolling support (when 40 columns or 25 lines)
+ *  lightpen support not finished
+ *  rasterline not finished
+ * no sound
+ * cia6526's look in machine/cia6526.c
+ * keyboard
+ * gameport a
+ *  paddles 1,2
+ *  joystick 1
+ *  2 button joystick/mouse joystick emulation
+ *  no mouse
+ *  lightpen (not finished)
+ * gameport b
+ *  paddles 3,4
+ *  joystick 2
+ *  2 button joystick/mouse joystick emulation
+ *  no mouse
+ * simple tape support
+ *  (not working, cia timing?)
+ * serial bus
+ *  simple disk drives
+ *  no printer or other devices
+ * expansion modules c64
+ *  rom cartridges (exrom)
+ *  ultimax rom cartridges (game)
+ *  no other rom cartridges (bankswitching logic in it, switching exrom, game)
+ *  no ieee488 support
+ *  no cpm cartridge
+ *  no speech cartridge (no circuit diagram found)
+ *  no fm sound cartridge
+ *  no other expansion modules
+ * expansion modules ultimax
+ *  ultimax rom cartridges
+ *  no other expansion modules
+ * no userport
+ *  no rs232/v.24 interface
+ * no super cpu modification
+ * no second sid modification
+ * quickloader
+ *
+ * Keys
+ * Some PC-Keyboards does not behave well when special two or more keys are
+ * pressed at the same time
+ * (with my keyboard printscreen clears the pressed pause key!)
+ *
+ * shift-cbm switches between upper-only and normal character set
+ * (when wrong characters on screen this can help)
+ * run (shift-stop) loads pogram from type and starts it
+ *
+ * Lightpen
+ * Paddle 5 x-axe
+ * Paddle 6 y-axe
+ *
+ * Tape
+ * (DAC 1 volume in noise volume)
+ * loading of wav, prg and prg files in zip archiv
+ * commandline -cassette image
+ * wav:
+ *  8 or 16(not tested) bit, mono, 125000 Hz minimum
+ *  has the same problems like an original tape drive (tone head must
+ *  be adjusted to get working(no load error,...) wav-files)
+ * zip:
+ *  must be placed in current directory
+ *  prg's are played in the order of the files in zip file
+ *
+ * use LOAD or LOAD"" or LOAD"",1 for loading of normal programs
+ * use LOAD"",1,1 for loading programs to their special address
+ *
+ * several programs relies on more features
+ * (loading other file types, writing, ...)
+ *
+ * Discs
+ * only file load from drive 8 and 9 implemented
+ *  loads file from rom directory (*.prg,*.p00) (must NOT be specified on commandline)
+ *  or file from d64 image (here also directory LOAD"$",8 supported)
+ * use LOAD"filename",8
+ * or LOAD"filename",8,1 (for loading machine language programs at their address)
+ * for loading
+ * type RUN or the appropriate sys call to start them
+ *
+ * several programs rely on more features
+ * (loading other file types, writing, ...)
+ *
+ * most games rely on starting own programs in the floppy drive
+ * (and therefor cpu level emulation is needed)
+ *
+ * Roms
+ * .prg
+ * .crt
+ * .80 .90 .a0 .b0 .e0 .f0
+ * files with boot-sign in it
+ *   recogniced as roms
+ *
+ * .prg files loaded at address in its first two bytes
+ * .?0 files to address specified in extension
+ * .crt roms to addresses in crt file
+ *
+ * Quickloader
+ * .prg and .p00 files supported
+ * loads program into memory and sets program end pointer
+ * (works with most programs)
+ * program ready to get started with RUN
+ * loads first rom when you press quickload key (f8)
+ *
+ * when problems start with -log and look into error.log file
  */
 
 #include "driver.h"
@@ -592,9 +583,9 @@ ROM_START (dx64)
 	ROM_REGION (0x19400, REGION_CPU1, 0)
     ROM_LOAD ("901226.01", 0x10000, 0x2000, CRC(f833d117) SHA1(79015323128650c742a3694c9429aa91f355905e))
     ROM_LOAD( "dx64kern.bin",     0x12000, 0x2000, CRC(58065128))
-    // vc1541 roms were not included in submission
+    /* vc1541 roms were not included in submission */
     VC1541_ROM (REGION_CPU2)
-//    VC1541_ROM (REGION_CPU3)
+/* VC1541_ROM (REGION_CPU3) */
 ROM_END
 
 ROM_START (vip64)
@@ -697,7 +688,7 @@ static void c64_cbmcartslot_getinfo(const device_class *devclass, UINT32 state, 
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "crt,80"); break;
 
 		default:										cbmcartslot_device_getinfo(devclass, state, info); break;
@@ -708,13 +699,13 @@ static void c64_quickload_getinfo(const device_class *devclass, UINT32 state, un
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "p00,prg"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_cbm_c64; break;
 
-		/* --- the following bits of info are returned as doubles --- */
+		/* the following bits of info are returned as doubles */
 		case DEVINFO_FLOAT_QUICKLOAD_DELAY:				info->d = CBM_QUICKLOAD_DELAY; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -738,10 +729,10 @@ static void ultimax_cbmcartslot_getinfo(const device_class *devclass, UINT32 sta
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 1; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "crt,e0,f0"); break;
 
 		default:										cbmcartslot_device_getinfo(devclass, state, info); break;
@@ -758,13 +749,7 @@ SYSTEM_CONFIG_START(c64gs)
 	CONFIG_DEVICE(c64_cbmcartslot_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*   YEAR  NAME		PARENT	COMPAT	MACHINE 		INPUT	INIT	CONFIG		COMPANY 						   FULLNAME */
+/* YEAR  NAME		PARENT	COMPAT	MACHINE 		INPUT	INIT	CONFIG		COMPANY 						   FULLNAME */
 COMP(1982, max,		0,		0,		ultimax,		ultimax,ultimax,ultimax,	"Commodore Business Machines Co.", "Commodore Max (Ultimax/VC10)", 0)
 COMP(1982, c64,		0,		0,		c64,			c64,	c64,	c64,		"Commodore Business Machines Co.", "Commodore 64 (NTSC)", 0)
 COMP(1982, cbm4064,	c64,	0,		pet64,			c64,	c64,	c64,		"Commodore Business Machines Co.", "CBM4064/PET64/Educator64 (NTSC)", 0)
@@ -775,9 +760,9 @@ CONS(1987, c64gs,	c64,	0,		c64gs,			c64gs,	c64gs,	c64gs,		"Commodore Business Ma
 /* testdrivers */
 COMP(1983, sx64,	c64,	0,		sx64,			sx64,	sx64,	sx64,		"Commodore Business Machines Co.", "SX64 (PAL)",                      GAME_NOT_WORKING)
 COMP(1983, vip64,	c64,	0,		sx64,			vip64,	sx64,	sx64,		"Commodore Business Machines Co.", "VIP64 (SX64 PAL), Swedish Expansion Kit", GAME_NOT_WORKING)
-// sx64 with second disk drive
+/* sx64 with second disk drive */
 COMP(198?, dx64,	c64,	0,		sx64,			sx64,	sx64,	sx64,		"Commodore Business Machines Co.", "DX64 (Prototype, PAL)",                      GAME_NOT_WORKING)
-/*c64 II (cbm named it still c64) */
-/*c64c (bios in 1 chip) */
-/*c64g late 8500/8580 based c64, sold at aldi/germany */
-/*c64cgs late c64, sold in ireland, gs bios?, but with keyboard */
+/* c64 II (cbm named it still c64) */
+/* c64c (bios in 1 chip) */
+/* c64g late 8500/8580 based c64, sold at aldi/germany */
+/* c64cgs late c64, sold in ireland, gs bios?, but with keyboard */

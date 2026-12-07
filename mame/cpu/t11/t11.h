@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*** T-11: Portable DEC T-11 emulator ******************************************/
+/*
+ * T-11: Portable DEC T-11 emulator
+ */
 
 #ifndef _T11_H
 #define _T11_H
@@ -34,15 +36,11 @@ struct t11_setup
 
 extern void t11_get_info(UINT32 state, union cpuinfo *info);
 
-/****************************************************************************/
-/* Read a byte from given memory location                                   */
-/****************************************************************************/
+/* Read a byte from given memory location */
 #define T11_RDMEM(A) ((unsigned)program_read_byte_16le(A))
 #define T11_RDMEM_WORD(A) ((unsigned)program_read_word_16le(A))
 
-/****************************************************************************/
-/* Write a byte to given memory location                                    */
-/****************************************************************************/
+/* Write a byte to given memory location */
 #define T11_WRMEM(A,V) (program_write_byte_16le(A,V))
 #define T11_WRMEM_WORD(A,V) (program_write_word_16le(A,V))
 

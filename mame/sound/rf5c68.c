@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert,Aaron Giles
-/*********************************************************/
-/*    ricoh RF5C68(or clone) PCM controller              */
-/*********************************************************/
+/*
+ * ricoh RF5C68(or clone) PCM controller
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -36,10 +36,6 @@ struct rf5c68pcm
 };
 
 
-
-/************************************************/
-/*    RF5C68 stream update                      */
-/************************************************/
 
 static void rf5c68_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
 {
@@ -119,10 +115,6 @@ static void rf5c68_update(void *param, stream_sample_t **inputs, stream_sample_t
 }
 
 
-/************************************************/
-/*    RF5C68 start                              */
-/************************************************/
-
 static void *rf5c68_start(int sndindex, int clock, const void *config)
 {
 	/* allocate memory for the chip */
@@ -135,10 +127,6 @@ static void *rf5c68_start(int sndindex, int clock, const void *config)
 	return chip;
 }
 
-
-/************************************************/
-/*    RF5C68 write register                     */
-/************************************************/
 
 WRITE8_HANDLER( RF5C68_reg_w )
 {
@@ -202,20 +190,12 @@ WRITE8_HANDLER( RF5C68_reg_w )
 }
 
 
-/************************************************/
-/*    RF5C68 read memory                        */
-/************************************************/
-
 READ8_HANDLER( RF5C68_r )
 {
 	struct rf5c68pcm *chip = sndti_token(SOUND_RF5C68, 0);
 	return chip->data[chip->wbank * 0x1000 + offset];
 }
 
-
-/************************************************/
-/*    RF5C68 write memory                       */
-/************************************************/
 
 WRITE8_HANDLER( RF5C68_w )
 {
@@ -224,10 +204,6 @@ WRITE8_HANDLER( RF5C68_w )
 }
 
 
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 static void rf5c68_set_info(void *token, UINT32 state, sndinfo *info)
 {
@@ -242,15 +218,15 @@ void rf5c68_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = rf5c68_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = rf5c68_start;				break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "RF5C68";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Ricoh PCM";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
@@ -259,4 +235,3 @@ void rf5c68_get_info(void *token, UINT32 state, sndinfo *info)
 	}
 }
 
-/**************** end of file ****************/

@@ -1,24 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * 65c02 opcode functions and function pointer table
  *
- *   tbl65c02.c
- *   65c02 opcode functions and function pointer table
- *
- *   Copyright (c) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
+ */
 
 #undef	OP
 #define OP(nn) INLINE void m65c02_##nn(void)
 
-/*****************************************************************************
- *****************************************************************************
- *
+/**
  *   overrides for 65C02 opcodes
  *
- *****************************************************************************
- * op    temp     cycles             rdmem   opc  wrmem   ********************/
+ * op    temp     cycles             rdmem   opc  wrmem
+ */
 OP(00) {		  m6502_ICount -= 7;		 BRK;		  } /* 7 BRK */
 #define m65c02_20 m6502_20									/* 6 JSR ABS */
 #define m65c02_40 m6502_40									/* 6 RTI */

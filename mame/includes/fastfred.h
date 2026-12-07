@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-  Fast Freddie/Jump Coaster hardware
-  driver by Zsolt Vasvari
-
-***************************************************************************/
-
-/*----------- defined in vidhrdw/fastfred.c -----------*/
+/*
+ * Fast Freddie/Jump Coaster hardware
+ * driver by Zsolt Vasvari
+ */
 
 extern UINT8 *fastfred_videoram;
 extern UINT8 *fastfred_spriteram;

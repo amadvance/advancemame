@@ -1,89 +1,83 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina, Angelo Salese, hap
-/* Cross Shooter (c) 1987 Seibu
-
- TS 01.05.2006:
-
- - added sprites, bgmap reading and few ixes here and there
-   airraid and cshootre are a bit "playable" ;) without gfx
-
-
-Haze's notes :
-
-  - interrupts are probably wrong .. it ends up writing to rom etc.
-  - how do the sprites / bg's work .. these big black unknown things on the pcb
-    also sound a bit disturbing, what are they?
-  - i can't decode the other gfx? rom
-  - there don't seem to be any sprites / bg's in ram, interrupts?
-  - palette? format isn't understood
-  - the other sets ('cshootre' and 'airraid') need decrypting ..
-    is the main one protected ? theres a 68705 on it
-
-
-Stephh's notes (based on the game Z80 code and some tests) :
-
-  - Memory notes (100% guess) :
-
-      * There are still some writes to the ROM area, but I think it's
-        related to wrong interrupts and/or incomplete memory mapping.
-      * Reads from 0xb0?? seem to be related to sound
-      * Write to 0xc500 happens LOTS of time - related to scanlines ?
-      * Write to 0xc600 might be used to disable the interrupts and
-        the possible communication between CPUs (if they are 2)
-      * Write to 0xc700 seems to be done when a coin is inserted
-        (also done once during P.O.S.T. - unknown purpose here).
-      * Write to 0xc801 might be sort of watchdog as it "pollutes"
-        the error.log file.
-
-
-  - Interrupts notes :
-
-      * I think that they aren't handled correctly : after a few frames,
-        the number of lives are reset to 0, causing a "GAME OVER" 8(
-            * - or is this protection from the 68705, haze
-
-
-  - Inputs notes :
-
-      * COINx don't work correcly : see "cshooter_coin_r" read handler.
-    * In game, bits 3 and 4 of 0xc202 ("START") are tested,
-        while bits 4 and 5 are tested in the "test mode".
-      * Pressing STARTx while in game adds lives (depending on the
-        "Lives" Dip Switch) for player x.
-
-
-  - Other notes :
-
-      * 0x0006 contains the "region" stuff (value in 'cshooter' = 0xc4) :
-          . bits 2 and 3 determine the manufacturer :
-              0x00 : "J.K.H. Corp."         (no logo)
-              0x04 : "Taito Corporation."   (+ logo)
-              0x08 : "International Games"  (+ logo)
-              0x0c : "Seibu Kaihatsu,Inc."  (+ logo)
-          . bits 6 and 7 determine the title screen :
-              0x00 : unknown - scrambled GFX *probably air raid, haze
-              0x40 : unknown - scrambled GFX (alternate entry) *probably air raid, haze
-              0x80 : "Cross Shooter"
-              0xc0 : "Cross Shooter" (same as 0x80)
-
-
-  - Addresses :
-
-      * 0xe222 : contents of DSW1 (0xc204)
-      * 0xe223 : contents of DSW2 (0xc203)
-      * 0xe228 : difficulty (from DSW2)
-      * 0xe229 : bonus life (from DSW2 - table at 0x6264)
-      * 0xe22b : lives      (from DSW2 - table at 0x7546)
-      * 0xe234 : credits (0x00-0xff, even if display is limited to 9)
-          . if 1 coin slot , total credits
-          . if 2 coin slots, credits for player 1
-      * 0xe235 : credits (0x00-0xff, even if display is limited to 9)
-          . if 1 coin slot , always 0x00 !
-          . if 2 coin slots, credits for player 2
-      * 0xe237 : lives for player 1
-      * 0xe238 : lives for player 2
-
-*/
+/*
+ * Cross Shooter (c) 1987 Seibu
+ *
+ *  TS 01.05.2006:
+ *
+ *  - added sprites, bgmap reading and few ixes here and there
+ *    airraid and cshootre are a bit "playable" ;) without gfx
+ *
+ * Haze's notes :
+ *
+ *   - interrupts are probably wrong .. it ends up writing to rom etc.
+ *   - how do the sprites / bg's work .. these big black unknown things on the pcb
+ *     also sound a bit disturbing, what are they?
+ *   - i can't decode the other gfx? rom
+ *   - there don't seem to be any sprites / bg's in ram, interrupts?
+ *   - palette? format isn't understood
+ *   - the other sets ('cshootre' and 'airraid') need decrypting ..
+ *     is the main one protected ? theres a 68705 on it
+ *
+ * Stephh's notes (based on the game Z80 code and some tests) :
+ *
+ *   - Memory notes (100% guess) :
+ *
+ *       * There are still some writes to the ROM area, but I think it's
+ *         related to wrong interrupts and/or incomplete memory mapping.
+ *       * Reads from 0xb0?? seem to be related to sound
+ *       * Write to 0xc500 happens LOTS of time - related to scanlines ?
+ *       * Write to 0xc600 might be used to disable the interrupts and
+ *         the possible communication between CPUs (if they are 2)
+ *       * Write to 0xc700 seems to be done when a coin is inserted
+ *         (also done once during P.O.S.T. - unknown purpose here).
+ *       * Write to 0xc801 might be sort of watchdog as it "pollutes"
+ *         the error.log file.
+ *
+ *   - Interrupts notes :
+ *
+ *       * I think that they aren't handled correctly : after a few frames,
+ *         the number of lives are reset to 0, causing a "GAME OVER" 8(
+ *             * - or is this protection from the 68705, haze
+ *
+ *   - Inputs notes :
+ *
+ *       * COINx don't work correcly : see "cshooter_coin_r" read handler.
+ *     * In game, bits 3 and 4 of 0xc202 ("START") are tested,
+ *         while bits 4 and 5 are tested in the "test mode".
+ *       * Pressing STARTx while in game adds lives (depending on the
+ *         "Lives" Dip Switch) for player x.
+ *
+ *   - Other notes :
+ *
+ *       * 0x0006 contains the "region" stuff (value in 'cshooter' = 0xc4) :
+ *           . bits 2 and 3 determine the manufacturer :
+ *               0x00 : "J.K.H. Corp."         (no logo)
+ *               0x04 : "Taito Corporation."   (+ logo)
+ *               0x08 : "International Games"  (+ logo)
+ *               0x0c : "Seibu Kaihatsu,Inc."  (+ logo)
+ *           . bits 6 and 7 determine the title screen :
+ *               0x00 : unknown - scrambled GFX *probably air raid, haze
+ *               0x40 : unknown - scrambled GFX (alternate entry) *probably air raid, haze
+ *               0x80 : "Cross Shooter"
+ *               0xc0 : "Cross Shooter" (same as 0x80)
+ *
+ *   - Addresses :
+ *
+ *       * 0xe222 : contents of DSW1 (0xc204)
+ *       * 0xe223 : contents of DSW2 (0xc203)
+ *       * 0xe228 : difficulty (from DSW2)
+ *       * 0xe229 : bonus life (from DSW2 - table at 0x6264)
+ *       * 0xe22b : lives      (from DSW2 - table at 0x7546)
+ *       * 0xe234 : credits (0x00-0xff, even if display is limited to 9)
+ *           . if 1 coin slot , total credits
+ *           . if 2 coin slots, credits for player 1
+ *       * 0xe235 : credits (0x00-0xff, even if display is limited to 9)
+ *           . if 1 coin slot , always 0x00 !
+ *           . if 2 coin slots, credits for player 2
+ *       * 0xe237 : lives for player 1
+ *       * 0xe238 : lives for player 2
+ */
 
 #include "driver.h"
 
@@ -102,7 +96,7 @@ static void get_cstx_tile_info(int tile_index)
 
 			rg,
 			(code & 0x1ff),
-			0x2c+(attr&0x1f), //test
+			0x2c+(attr&0x1f), /* test */
 			0);
 }
 
@@ -124,7 +118,7 @@ VIDEO_UPDATE(cshooter)
 	fillbitmap(bitmap, 0/*get_black_pen()*/, &Machine->visible_area);
 	tilemap_mark_all_tiles_dirty(cshooter_txtilemap);
 
-	//sprites
+	/* sprites */
 	{
 		int i;
 		for(i=0;i<spriteram_size;i+=4)
@@ -169,8 +163,9 @@ VIDEO_UPDATE(cshooter)
 }
 
 
-/* main cpu */
-
+/**
+ * Main cpu
+ */
 INTERRUPT_GEN( cshooter_interrupt )
 {
 	if(cpu_getiloops())
@@ -194,9 +189,11 @@ static MACHINE_RESET( cshooter )
 
 READ8_HANDLER ( cshooter_coin_r )
 {
-	/* Even reads must return 0xff - Odd reads must return the contents of input port 5.
-       Code at 0x5061 is executed once during P.O.S.T. where there is one read.
-       Code at 0x50b4 is then executed each frame (not sure) where there are 2 reads. */
+	/*
+	 * Even reads must return 0xff - Odd reads must return the contents of input port 5.
+	 * Code at 0x5061 is executed once during P.O.S.T. where there is one read.
+	 * Code at 0x50b4 is then executed each frame (not sure) where there are 2 reads.
+	 */
 
 	return ( (cshooter_counter++ & 1) ? 0xff : input_port_5_r(0) );
 }
@@ -229,14 +226,14 @@ static READ8_HANDLER(pal_r)
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x8000, 0xafff) AM_READ(MRA8_BANK1)
-	AM_RANGE(0xb000, 0xb0ff) AM_READ(MRA8_RAM)			// sound related ?
+	AM_RANGE(0xb000, 0xb0ff) AM_READ(MRA8_RAM)			/* sound related ? */
 	AM_RANGE(0xc000, 0xc1ff) AM_WRITE(pal_w) AM_READ(pal_r) AM_BASE(&paletteram)
 	AM_RANGE(0xc200, 0xc200) AM_READ(input_port_0_r)
 	AM_RANGE(0xc201, 0xc201) AM_READ(input_port_1_r)
 	AM_RANGE(0xc202, 0xc202) AM_READ(input_port_2_r)
 	AM_RANGE(0xc203, 0xc203) AM_READ(input_port_3_r)
 	AM_RANGE(0xc204, 0xc204) AM_READ(input_port_4_r)
-	AM_RANGE(0xc205, 0xc205) AM_READ(cshooter_coin_r)	// hack until I understand
+	AM_RANGE(0xc205, 0xc205) AM_READ(cshooter_coin_r)	/* hack until I understand */
 	AM_RANGE(0xd000, 0xd7ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xd800, 0xdfff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xe000, 0xffff) AM_READ(MRA8_RAM)
@@ -244,11 +241,11 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0x8000, 0xafff) AM_WRITE(MWA8_RAM)			// to be confirmed
+	AM_RANGE(0x8000, 0xafff) AM_WRITE(MWA8_RAM)			/* to be confirmed */
 	AM_RANGE(0xc500, 0xc500) AM_WRITE(cshooter_c500_w)
-	AM_RANGE(0xc600, 0xc600) AM_WRITE(MWA8_NOP)			// see notes
+	AM_RANGE(0xc600, 0xc600) AM_WRITE(MWA8_NOP)			/* see notes */
 	AM_RANGE(0xc700, 0xc700) AM_WRITE(cshooter_c700_w)
-	AM_RANGE(0xc801, 0xc801) AM_WRITE(MWA8_NOP)			// see notes
+	AM_RANGE(0xc801, 0xc801) AM_WRITE(MWA8_NOP)			/* see notes */
 	AM_RANGE(0xd000, 0xd7ff) AM_WRITE(cshooter_txram_w) AM_BASE(&cshooter_txram)
 	AM_RANGE(0xd800, 0xdfff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_RAM)
@@ -272,10 +269,10 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( s_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0xc000, 0xc000) AM_WRITE(MWA8_NOP) // YM2203_control_port_0_w ?
-	AM_RANGE(0xc001, 0xc001) AM_WRITE(MWA8_NOP) // YM2203_write_port_0_w
-	AM_RANGE(0xc800, 0xc800) AM_WRITE(MWA8_NOP) // YM2203_control_port_1_w ?
-	AM_RANGE(0xc801, 0xc801) AM_WRITE(MWA8_NOP) // YM2203_write_port_1_w
+	AM_RANGE(0xc000, 0xc000) AM_WRITE(MWA8_NOP) /* YM2203_control_port_0_w ? */
+	AM_RANGE(0xc001, 0xc001) AM_WRITE(MWA8_NOP) /* YM2203_write_port_0_w */
+	AM_RANGE(0xc800, 0xc800) AM_WRITE(MWA8_NOP) /* YM2203_control_port_1_w ? */
+	AM_RANGE(0xc801, 0xc801) AM_WRITE(MWA8_NOP) /* YM2203_write_port_1_w */
 	AM_RANGE(0xf800, 0xffff) AM_WRITE(MWA8_RAM)
 ADDRESS_MAP_END
 
@@ -428,75 +425,62 @@ static MACHINE_DRIVER_START( cshooter )
 MACHINE_DRIVER_END
 
 /*
-
------------------------------
-Cross Shooter by TAITO (1987)
------------------------------
-malcor
-
-
-
-
-Location    Type     File ID   Checksum
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-LB 4U       27256      R1        C2F0   [  main program  ]
-LB 2U       27512      R2        74EA   [  program/GFX   ]
-TB 11A      2764       R3        DFA7   [     fix?       ]
-LB 5C       27256      R4        D7B8   [ sound program  ]
-LB 7A       82S123     0.BPR     00A1   [   forgrounds   ]
-LB 9S       82S129     1.BPR     0194   [ motion objects ]
-TB 4E       82S129     2.BPR     00DC   [ motion objects ]
-LB J3       68705
-
-
-Notes:   LB - CPU board        S-0086-002-0B
-         TB - GFX board        S-0087-807
-
-         The PCB looks like a prototype, due to the modifications
-         to the PCB. The game is probably licenced from Seibu.
-
-         The bipolar PROMs are not used for colour.
-
-
-
-Brief hardware overview:
-------------------------
-
-Main processor  - Z80 6MHz
-                - 68705
-
-GFX             - custom TC15G008AP-0048  SEI0040BU
-            3 x - custom TC17G008AN-0015  SEI0020BU
-                - custom TC17G005AN-0028  SEI0030BU
-            3 x - custom SIPs. No ID, unusually large.
-
-Sound processor - Z80 6MHz (5.897MHz)
-            2 x - YM2203C
-
-
-The game data seems to be small. There may be graphics
-data in the custom SIPs. I am not sure though.
-
-*/
+ * Cross Shooter by TAITO (1987)
+ * malcor
+ *
+ * Location    Type     File ID   Checksum
+ * LB 4U       27256      R1        C2F0   [  main program  ]
+ * LB 2U       27512      R2        74EA   [  program/GFX   ]
+ * TB 11A      2764       R3        DFA7   [     fix?       ]
+ * LB 5C       27256      R4        D7B8   [ sound program  ]
+ * LB 7A       82S123     0.BPR     00A1   [   forgrounds   ]
+ * LB 9S       82S129     1.BPR     0194   [ motion objects ]
+ * TB 4E       82S129     2.BPR     00DC   [ motion objects ]
+ * LB J3       68705
+ *
+ * Notes:   LB - CPU board        S-0086-002-0B
+ *          TB - GFX board        S-0087-807
+ *
+ *          The PCB looks like a prototype, due to the modifications
+ *          to the PCB. The game is probably licenced from Seibu.
+ *
+ *          The bipolar PROMs are not used for colour.
+ *
+ * Brief hardware overview:
+ *
+ * Main processor  - Z80 6MHz
+ *                 - 68705
+ *
+ * GFX             - custom TC15G008AP-0048  SEI0040BU
+ *             3 x - custom TC17G008AN-0015  SEI0020BU
+ *                 - custom TC17G005AN-0028  SEI0030BU
+ *             3 x - custom SIPs. No ID, unusually large.
+ *
+ * Sound processor - Z80 6MHz (5.897MHz)
+ *             2 x - YM2203C
+ *
+ * The game data seems to be small. There may be graphics
+ * data in the custom SIPs. I am not sure though.
+ */
 
 
 ROM_START( cshootert )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )	// Main CPU?
+	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* Main CPU? */
 	ROM_LOAD( "r1",  0x00000, 0x08000, CRC(fbe8c518) SHA1(bff8319f4892e6d06f1c7a679f67dc8407279cfa) )
 
-	ROM_REGION( 0x10000, REGION_CPU2, 0 )	// Sub/Sound CPU?
+	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* Sub/Sound CPU? */
 	ROM_LOAD( "r4",  0x00000, 0x08000, CRC(84fed017) SHA1(9a564c9379eb48569cfba48562889277991864d8) )
 
 	ROM_REGION( 0x0800, REGION_CPU3, 0 )	/* 2k for the microcontroller */
 	ROM_LOAD( "68705.bin",    0x0000, 0x0800, NO_DUMP )
 
-	ROM_REGION( 0x02000, REGION_GFX1, 0 )	// TX Layer
-	ROM_LOAD( "r3",  0x00000, 0x02000, CRC(67b50a47) SHA1(b1f4aefc9437edbeefba5371149cc08c0b55c741) )	// only 1 byte difference with 3.f11, bad dump?
+	ROM_REGION( 0x02000, REGION_GFX1, 0 )	/* TX Layer */
+	ROM_LOAD( "r3",  0x00000, 0x02000, CRC(67b50a47) SHA1(b1f4aefc9437edbeefba5371149cc08c0b55c741) )	/* only 1 byte difference with 3.f11, bad dump? */
 
 	ROM_REGION( 0x10000, REGION_GFX2, 0 )
 	ROM_LOAD( "gfx.bin",    0x0000, 0x10000, NO_DUMP )
 
-	ROM_REGION( 0x10000, REGION_USER1, 0 )	// Sprites & Backgrounds ?
+	ROM_REGION( 0x10000, REGION_USER1, 0 )	/* Sprites & Backgrounds ? */
 	ROM_LOAD( "r2",  0x00000, 0x10000, CRC(5ddf9f4e) SHA1(69e4d422ca272bf2e9f00edbe7d23760485fdfe6) )
 
 	ROM_REGION( 0x220, REGION_PROMS, 0 )

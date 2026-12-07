@@ -1,18 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-    Kyugo hardware games
-
-***************************************************************************/
-
-/*----------- defined in drivers/kyugo.c -----------*/
+/*
+ * Kyugo hardware games
+ */
 
 MACHINE_RESET( kyugo );
 
 WRITE8_HANDLER( kyugo_sub_cpu_control_w );
-
-/*----------- defined in vidhrdw/kyugo.c -----------*/
 
 extern UINT8 *kyugo_fgvideoram;
 extern UINT8 *kyugo_bgvideoram;

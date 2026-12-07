@@ -1,162 +1,145 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Curt Coder
-/***************************************************************************
-	commodore b series computer
-
-	PeT mess@utanet.at
-
-	documentation
-	 vice emulator
-     www.funet.fi
-***************************************************************************/
+/*
+ * commodore b series computer
+ *
+ * PeT mess@utanet.at
+ *
+ * documentation
+ *  vice emulator
+ *  www.funet.fi
+ */
 
 /*
-CBM B Series:   6509 @ 2MHz, 6545/6845 Video, 6526 CIA, 6581 SID, BASIC 4.0+
-                (Sometimes called BASIC 4.5)
-                Commodore differentiated between the HP (High Profile) and
-                LP (Low Profile) series by naming all HP machine CBM.
-                (B128-80HP was CBM128-80).  Also, any machine with optional
-                8088 CPU card had 'X' after B or CBM (BX128-80).
-* CBM B128-80HP 128kB, Detached Keyboard, Cream.                            GP
-* CBM B128-80LP 128kB, One-Piece, Cream, New Keyboard.                      GP
-* CBM B256-80HP 256kB, Detached Keyboard, Cream.
-* CBM B256-80LP 256kB, One-Piece, Cream.                                    GP
-* CBM B128-40   6567, 6581, 6509, 6551, 128kB.  In B128-80LP case.
-  CBM B256-40   6567, 6581, 6509, 6551, 256kB.  In B128-80LP case.
-* CBM B500
-* CBM B500      256kB. board same as B128-80.                               GP
-
-CBM 500 Series: 6509, 6567, 6581, 6551.
-                Sometimes called PET II series.
-* CBM 500       256kB. (is this the 500, or should it 515?)                 EC
-* CBM 505       64kB.
-* CBM 510       128kB.
-* CBM P500      64kB                                                        GP
-
-CBM 600 Series: Same as B series LP
-* CBM 610       B128-80 LP                                                  CS
-* CBM 620       B256-80 LP                                                  CS
-
-CBM 700 Series: Same as B series HP.  Also named PET 700 Series
-* CBM 700       B128-80 LP (Note this unit is out of place here)
-* CBM 710       B128-80 HP                                                  SL
-* CBM 720       B256-80 HP                                                  GP
-* CBM 730       720 with 8088 coprocessor card
-
-CBM B or II Series
-B128-80LP/610/B256-80LP/620
-Pet700 Series B128-80HP/710/B256-80HP/720/BX256-80HP/730
----------------------------
-M6509 2 MHZ
-CRTC6545 6845 video chip
-RS232 Port/6551
-TAPE Port
-IEEE488 Port
-ROM Port
-Monitor Port
-Audio
-reset
-internal user port
-internal processor/dram slot
- optional 8088 cpu card
-2 internal system bus slots
-
-LP/600 series
--------------
-case with integrated powersupply
-
-HP/700 series
--------------
-separated keyboard, integrated monitor, no monitor port
-no standard monitor with tv frequencies, 25 character lines
-with 14 lines per character (like hercules/pc mda)
-
-B128-80LP/610
--------------
-128 KB RAM
-
-B256-80LP/620
--------------
-256 KB RAM
-
-B128-80HP/710
--------------
-128 KB RAM
-
-B256-80HP/720
--------------
-256 KB RAM
-
-BX256-80LP/730
---------------
-(720 with cpu upgrade)
-8088 upgrade CPU
-
-CBM Pet II Series
-500/505/515/P500/B128-40/B256-40
---------------------------------
-LP/600 case
-videochip vic6567
-2 gameports
-m6509 clock 1? MHZ
-
-CBM 500
--------
-256 KB RAM
-
-CBM 505/P500
--------
-64 KB RAM
-
-CBM 510
--------
-128 KB RAM
-
-
-state
------
-keyboard
-no sound
-no tape support
- no system roms supporting build in tape connector found
-no ieee488 support
- no floppy support
-no internal userport support
-no internal slot1/slot2 support
-no internal cpu/dram slot support
-preliminary quickloader
-
-state 600/700
--------------
-dirtybuffer based video system
- no lightpen support
- no rasterline
-
-state 500
------
-rasterline based video system
- no lightpen support
- no rasterline support
- memory access not complete
-no gameport a
- no paddles 1,2
- no joystick 1
- no 2 button joystick/mouse joystick emulation
- no mouse
- no lightpen
-no gameport b
- paddles 3,4
- joystick 2
- 2 button joystick/mouse joystick emulation
- no mouse
-
-Keys
-----
-Some PC-Keyboards does not behave well when special two or more keys are
-pressed at the same time
-(with my keyboard printscreen clears the pressed pause key!)
-
-when problems start with -log and look into error.log file
+ * CBM B Series:   6509 @ 2MHz, 6545/6845 Video, 6526 CIA, 6581 SID, BASIC 4.0+
+ *                 (Sometimes called BASIC 4.5)
+ *                 Commodore differentiated between the HP (High Profile) and
+ *                 LP (Low Profile) series by naming all HP machine CBM.
+ *                 (B128-80HP was CBM128-80).  Also, any machine with optional
+ *                 8088 CPU card had 'X' after B or CBM (BX128-80).
+ * * CBM B128-80HP 128kB, Detached Keyboard, Cream.                            GP
+ * * CBM B128-80LP 128kB, One-Piece, Cream, New Keyboard.                      GP
+ * * CBM B256-80HP 256kB, Detached Keyboard, Cream.
+ * * CBM B256-80LP 256kB, One-Piece, Cream.                                    GP
+ * * CBM B128-40   6567, 6581, 6509, 6551, 128kB.  In B128-80LP case.
+ *   CBM B256-40   6567, 6581, 6509, 6551, 256kB.  In B128-80LP case.
+ * * CBM B500
+ * * CBM B500      256kB. board same as B128-80.                               GP
+ *
+ * CBM 500 Series: 6509, 6567, 6581, 6551.
+ *                 Sometimes called PET II series.
+ * * CBM 500       256kB. (is this the 500, or should it 515?)                 EC
+ * * CBM 505       64kB.
+ * * CBM 510       128kB.
+ * * CBM P500      64kB                                                        GP
+ *
+ * CBM 600 Series: Same as B series LP
+ * * CBM 610       B128-80 LP                                                  CS
+ * * CBM 620       B256-80 LP                                                  CS
+ *
+ * CBM 700 Series: Same as B series HP.  Also named PET 700 Series
+ * * CBM 700       B128-80 LP (Note this unit is out of place here)
+ * * CBM 710       B128-80 HP                                                  SL
+ * * CBM 720       B256-80 HP                                                  GP
+ * * CBM 730       720 with 8088 coprocessor card
+ *
+ * CBM B or II Series
+ * B128-80LP/610/B256-80LP/620
+ * Pet700 Series B128-80HP/710/B256-80HP/720/BX256-80HP/730
+ * M6509 2 MHZ
+ * CRTC6545 6845 video chip
+ * RS232 Port/6551
+ * TAPE Port
+ * IEEE488 Port
+ * ROM Port
+ * Monitor Port
+ * Audio
+ * reset
+ * internal user port
+ * internal processor/dram slot
+ *  optional 8088 cpu card
+ * 2 internal system bus slots
+ *
+ * LP/600 series
+ * case with integrated powersupply
+ *
+ * HP/700 series
+ * separated keyboard, integrated monitor, no monitor port
+ * no standard monitor with tv frequencies, 25 character lines
+ * with 14 lines per character (like hercules/pc mda)
+ *
+ * B128-80LP/610
+ * 128 KB RAM
+ *
+ * B256-80LP/620
+ * 256 KB RAM
+ *
+ * B128-80HP/710
+ * 128 KB RAM
+ *
+ * B256-80HP/720
+ * 256 KB RAM
+ *
+ * BX256-80LP/730
+ * (720 with cpu upgrade)
+ * 8088 upgrade CPU
+ *
+ * CBM Pet II Series
+ * 500/505/515/P500/B128-40/B256-40
+ * LP/600 case
+ * videochip vic6567
+ * 2 gameports
+ * m6509 clock 1? MHZ
+ *
+ * CBM 500
+ * 256 KB RAM
+ *
+ * CBM 505/P500
+ * 64 KB RAM
+ *
+ * CBM 510
+ * 128 KB RAM
+ *
+ * state
+ * keyboard
+ * no sound
+ * no tape support
+ *  no system roms supporting build in tape connector found
+ * no ieee488 support
+ *  no floppy support
+ * no internal userport support
+ * no internal slot1/slot2 support
+ * no internal cpu/dram slot support
+ * preliminary quickloader
+ *
+ * state 600/700
+ * dirtybuffer based video system
+ *  no lightpen support
+ *  no rasterline
+ *
+ * state 500
+ * rasterline based video system
+ *  no lightpen support
+ *  no rasterline support
+ *  memory access not complete
+ * no gameport a
+ *  no paddles 1,2
+ *  no joystick 1
+ *  no 2 button joystick/mouse joystick emulation
+ *  no mouse
+ *  no lightpen
+ * no gameport b
+ *  paddles 3,4
+ *  joystick 2
+ *  2 button joystick/mouse joystick emulation
+ *  no mouse
+ *
+ * Keys
+ * Some PC-Keyboards does not behave well when special two or more keys are
+ * pressed at the same time
+ * (with my keyboard printscreen clears the pressed pause key!)
+ *
+ * when problems start with -log and look into error.log file
  */
 
 #include "driver.h"
@@ -177,60 +160,92 @@ when problems start with -log and look into error.log file
 #include "includes/cbmb.h"
 
 static ADDRESS_MAP_START( cbmb_readmem , ADDRESS_SPACE_PROGRAM, 8)
-//	AM_RANGE(0x00000, 0x00000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x00001, 0x00001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x00000, 0x00000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x00001, 0x00001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x00002, 0x0ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x10000, 0x10000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x10001, 0x10001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x10000, 0x10000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x10001, 0x10001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x10002, 0x1ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x20000, 0x20000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x20001, 0x20001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x20000, 0x20000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x20001, 0x20001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x20002, 0x2ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x30000, 0x30000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x30001, 0x30001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x30000, 0x30000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x30001, 0x30001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x30002, 0x3ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x40000, 0x40000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x40001, 0x40001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x40000, 0x40000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x40001, 0x40001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x40002, 0x4ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x50000, 0x50000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x50001, 0x50001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x50000, 0x50000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x50001, 0x50001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x50002, 0x5ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x60000, 0x60000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x60001, 0x60001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x60000, 0x60000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x60001, 0x60001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x60002, 0x6ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x70000, 0x70000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x70001, 0x70001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x70000, 0x70000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x70001, 0x70001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x70002, 0x7ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x80000, 0x80000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x80001, 0x80001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x80000, 0x80000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x80001, 0x80001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x80002, 0x8ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x90000, 0x90000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x90001, 0x90001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x90000, 0x90000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x90001, 0x90001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x90002, 0x9ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0xa0000, 0xa0000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0xa0001, 0xa0001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0xa0000, 0xa0000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0xa0001, 0xa0001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0xa0002, 0xaffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0xb0000, 0xb0000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0xb0001, 0xb0001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0xb0000, 0xb0000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0xb0001, 0xb0001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0xb0002, 0xbffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0xc0000, 0xc0000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0xc0001, 0xc0001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0xc0000, 0xc0000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0xc0001, 0xc0001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0xc0002, 0xcffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0xd0000, 0xd0000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0xd0001, 0xd0001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0xd0000, 0xd0000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0xd0001, 0xd0001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0xd0002, 0xdffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0xe0000, 0xe0000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0xe0001, 0xe0001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0xe0000, 0xe0000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0xe0001, 0xe0001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0xe0002, 0xeffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0xf0000, 0xf0000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0xf0001, 0xf0001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0xf0000, 0xf0000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0xf0001, 0xf0001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0xf0002, 0xf07ff) AM_READ( MRA8_RAM )
 	AM_RANGE(0xf1000, 0xf1fff) AM_READ( MRA8_ROM ) /* cartridges or ram */
 	AM_RANGE(0xf2000, 0xf3fff) AM_READ( MRA8_ROM ) /* cartridges or ram */
 	AM_RANGE(0xf4000, 0xf5fff) AM_READ( MRA8_ROM )
 	AM_RANGE(0xf6000, 0xf7fff) AM_READ( MRA8_ROM )
 	AM_RANGE(0xf8000, 0xfbfff) AM_READ( MRA8_ROM )
-	/*	{0xfc000, 0xfcfff, MRA8_ROM }, */
+	/* {0xfc000, 0xfcfff, MRA8_ROM }, */
 	AM_RANGE(0xfd000, 0xfd7ff) AM_READ( MRA8_ROM )
 	AM_RANGE(0xfd800, 0xfd8ff) AM_READ( crtc6845_0_port_r )
 	/* disk units */
@@ -244,53 +259,85 @@ static ADDRESS_MAP_START( cbmb_readmem , ADDRESS_SPACE_PROGRAM, 8)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( cbmb_writemem , ADDRESS_SPACE_PROGRAM, 8)
-//	AM_RANGE(0x00000, 0x00000) AM_WRITE( m6509_write_00000) AM_BASE( &cbmb_memory )
-//	AM_RANGE(0x00001, 0x00001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x00000, 0x00000) AM_WRITE( m6509_write_00000) AM_BASE( &cbmb_memory )
+ * AM_RANGE(0x00001, 0x00001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x00002, 0x0ffff) AM_WRITE( MWA8_NOP )
-//	AM_RANGE(0x10000, 0x10000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x10001, 0x10001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x10000, 0x10000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x10001, 0x10001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x10002, 0x1ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0x20000, 0x20000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x20001, 0x20001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x20000, 0x20000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x20001, 0x20001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x20002, 0x2ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0x30000, 0x30000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x30001, 0x30001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x30000, 0x30000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x30001, 0x30001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x30002, 0x3ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0x40000, 0x40000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x40001, 0x40001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x40000, 0x40000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x40001, 0x40001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x40002, 0x4ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0x50000, 0x50000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x50001, 0x50001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x50000, 0x50000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x50001, 0x50001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x50002, 0x5ffff) AM_WRITE( MWA8_NOP )
-//	AM_RANGE(0x60000, 0x60000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x60001, 0x60001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x60000, 0x60000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x60001, 0x60001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x60002, 0x6ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0x70000, 0x70000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x70001, 0x70001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x70000, 0x70000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x70001, 0x70001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x70002, 0x7ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0x80000, 0x80000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x80001, 0x80001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x80000, 0x80000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x80001, 0x80001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x80002, 0x8ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0x90000, 0x90000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x90001, 0x90001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x90000, 0x90000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x90001, 0x90001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x90002, 0x9ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0xa0000, 0xa0000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0xa0001, 0xa0001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0xa0000, 0xa0000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0xa0001, 0xa0001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0xa0002, 0xaffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0xb0000, 0xb0000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0xb0001, 0xb0001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0xb0000, 0xb0000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0xb0001, 0xb0001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0xb0002, 0xbffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0xc0000, 0xc0000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0xc0001, 0xc0001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0xc0000, 0xc0000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0xc0001, 0xc0001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0xc0002, 0xcffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0xd0000, 0xd0000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0xd0001, 0xd0001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0xd0000, 0xd0000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0xd0001, 0xd0001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0xd0002, 0xdffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0xe0000, 0xe0000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0xe0001, 0xe0001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0xe0000, 0xe0000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0xe0001, 0xe0001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0xe0002, 0xeffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0xf0000, 0xf0000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0xf0001, 0xf0001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0xf0000, 0xf0000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0xf0001, 0xf0001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0xf0002, 0xf07ff) AM_WRITE( MWA8_RAM )
 	AM_RANGE(0xf1000, 0xf1fff) AM_WRITE( MWA8_ROM ) /* cartridges */
 	AM_RANGE(0xf2000, 0xf3fff) AM_WRITE( MWA8_ROM ) /* cartridges */
@@ -310,60 +357,92 @@ static ADDRESS_MAP_START( cbmb_writemem , ADDRESS_SPACE_PROGRAM, 8)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( cbm500_readmem , ADDRESS_SPACE_PROGRAM, 8)
-//	AM_RANGE(0x00000, 0x00000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x00001, 0x00001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x00000, 0x00000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x00001, 0x00001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x00002, 0x0ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x10000, 0x10000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x10001, 0x10001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x10000, 0x10000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x10001, 0x10001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x10002, 0x1ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x20000, 0x20000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x20001, 0x20001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x20000, 0x20000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x20001, 0x20001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x20002, 0x2ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x30000, 0x30000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x30001, 0x30001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x30000, 0x30000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x30001, 0x30001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x30002, 0x3ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x40000, 0x40000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x40001, 0x40001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x40000, 0x40000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x40001, 0x40001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x40002, 0x4ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x50000, 0x50000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x50001, 0x50001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x50000, 0x50000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x50001, 0x50001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x50002, 0x5ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x60000, 0x60000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x60001, 0x60001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x60000, 0x60000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x60001, 0x60001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x60002, 0x6ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x70000, 0x70000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x70001, 0x70001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x70000, 0x70000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x70001, 0x70001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x70002, 0x7ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x80000, 0x80000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x80001, 0x80001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x80000, 0x80000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x80001, 0x80001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x80002, 0x8ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0x90000, 0x90000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0x90001, 0x90001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0x90000, 0x90000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0x90001, 0x90001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0x90002, 0x9ffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0xa0000, 0xa0000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0xa0001, 0xa0001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0xa0000, 0xa0000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0xa0001, 0xa0001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0xa0002, 0xaffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0xb0000, 0xb0000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0xb0001, 0xb0001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0xb0000, 0xb0000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0xb0001, 0xb0001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0xb0002, 0xbffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0xc0000, 0xc0000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0xc0001, 0xc0001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0xc0000, 0xc0000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0xc0001, 0xc0001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0xc0002, 0xcffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0xd0000, 0xd0000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0xd0001, 0xd0001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0xd0000, 0xd0000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0xd0001, 0xd0001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0xd0002, 0xdffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0xe0000, 0xe0000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0xe0001, 0xe0001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0xe0000, 0xe0000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0xe0001, 0xe0001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0xe0002, 0xeffff) AM_READ( MRA8_RAM)
-//	AM_RANGE(0xf0000, 0xf0000) AM_READ( m6509_read_00000 )
-//	AM_RANGE(0xf0001, 0xf0001) AM_READ( m6509_read_00001 )
+/*
+ * AM_RANGE(0xf0000, 0xf0000) AM_READ( m6509_read_00000 )
+ * AM_RANGE(0xf0001, 0xf0001) AM_READ( m6509_read_00001 )
+ */
 	AM_RANGE(0xf0002, 0xf07ff) AM_READ( MRA8_RAM )
 	AM_RANGE(0xf1000, 0xf1fff) AM_READ( MRA8_ROM ) /* cartridges or ram */
 	AM_RANGE(0xf2000, 0xf3fff) AM_READ( MRA8_ROM ) /* cartridges or ram */
 	AM_RANGE(0xf4000, 0xf5fff) AM_READ( MRA8_ROM )
 	AM_RANGE(0xf6000, 0xf7fff) AM_READ( MRA8_ROM )
 	AM_RANGE(0xf8000, 0xfbfff) AM_READ( MRA8_ROM )
-	/*	{0xfc000, 0xfcfff, MRA8_ROM }, */
+	/* {0xfc000, 0xfcfff, MRA8_ROM }, */
 	AM_RANGE(0xfd000, 0xfd3ff) AM_READ( MRA8_RAM ) /* videoram */
 	AM_RANGE(0xfd400, 0xfd7ff) AM_READ( MRA8_RAM ) /* colorram */
 	AM_RANGE(0xfd800, 0xfd8ff) AM_READ( vic2_port_r )
@@ -378,53 +457,85 @@ static ADDRESS_MAP_START( cbm500_readmem , ADDRESS_SPACE_PROGRAM, 8)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( cbm500_writemem , ADDRESS_SPACE_PROGRAM, 8)
-//	AM_RANGE(0x00000, 0x00000) AM_WRITE( m6509_write_00000) AM_BASE( &cbmb_memory )
-//	AM_RANGE(0x00001, 0x00001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x00000, 0x00000) AM_WRITE( m6509_write_00000) AM_BASE( &cbmb_memory )
+ * AM_RANGE(0x00001, 0x00001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x00002, 0x0ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0x10000, 0x10000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x10001, 0x10001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x10000, 0x10000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x10001, 0x10001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x10002, 0x1ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0x20000, 0x20000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x20001, 0x20001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x20000, 0x20000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x20001, 0x20001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x20002, 0x2ffff) AM_WRITE( MWA8_NOP )
-//	AM_RANGE(0x30000, 0x30000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x30001, 0x30001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x30000, 0x30000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x30001, 0x30001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x30002, 0x3ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0x40000, 0x40000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x40001, 0x40001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x40000, 0x40000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x40001, 0x40001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x40002, 0x4ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0x50000, 0x50000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x50001, 0x50001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x50000, 0x50000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x50001, 0x50001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x50002, 0x5ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0x60000, 0x60000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x60001, 0x60001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x60000, 0x60000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x60001, 0x60001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x60002, 0x6ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0x70000, 0x70000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x70001, 0x70001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x70000, 0x70000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x70001, 0x70001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x70002, 0x7ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0x80000, 0x80000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x80001, 0x80001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x80000, 0x80000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x80001, 0x80001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x80002, 0x8ffff) AM_WRITE( MWA8_NOP )
-//	AM_RANGE(0x90000, 0x90000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0x90001, 0x90001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0x90000, 0x90000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0x90001, 0x90001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0x90002, 0x9ffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0xa0000, 0xa0000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0xa0001, 0xa0001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0xa0000, 0xa0000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0xa0001, 0xa0001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0xa0002, 0xaffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0xb0000, 0xb0000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0xb0001, 0xb0001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0xb0000, 0xb0000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0xb0001, 0xb0001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0xb0002, 0xbffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0xc0000, 0xc0000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0xc0001, 0xc0001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0xc0000, 0xc0000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0xc0001, 0xc0001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0xc0002, 0xcffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0xd0000, 0xd0000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0xd0001, 0xd0001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0xd0000, 0xd0000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0xd0001, 0xd0001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0xd0002, 0xdffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0xe0000, 0xe0000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0xe0001, 0xe0001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0xe0000, 0xe0000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0xe0001, 0xe0001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0xe0002, 0xeffff) AM_WRITE( MWA8_RAM )
-//	AM_RANGE(0xf0000, 0xf0000) AM_WRITE( m6509_write_00000 )
-//	AM_RANGE(0xf0001, 0xf0001) AM_WRITE( m6509_write_00001 )
+/*
+ * AM_RANGE(0xf0000, 0xf0000) AM_WRITE( m6509_write_00000 )
+ * AM_RANGE(0xf0001, 0xf0001) AM_WRITE( m6509_write_00001 )
+ */
 	AM_RANGE(0xf0002, 0xf07ff) AM_WRITE( MWA8_RAM )
 	AM_RANGE(0xf1000, 0xf1fff) AM_WRITE( MWA8_ROM ) /* cartridges */
 	AM_RANGE(0xf2000, 0xf3fff) AM_WRITE( MWA8_ROM ) /* cartridges */
@@ -669,7 +780,7 @@ INPUT_PORTS_START (cbm500)
 	PORT_DIPSETTING(  0, DEF_STR( No ) )
 	PORT_DIPSETTING(  1, DEF_STR( Yes ) )
 #endif
-	/*C64_DIPS */
+	/* C64_DIPS */
 INPUT_PORTS_END
 
 unsigned char cbm700_palette[] =
@@ -704,7 +815,7 @@ static gfx_layout cbm700_charlayout =
 	1,                      /* 1 bits per pixel */
 	{ 0 },                  /* no bitplanes; 1 bit per pixel */
 	/* x offsets */
-	{ 0,1,2,3,4,5,6,7,7 }, // 8.column will be cleared in cbm700_vh_start
+	{ 0,1,2,3,4,5,6,7,7 }, /* 8.column will be cleared in cbm700_vh_start */
 	/* y offsets */
 	{ 0*8, 1*8, 2*8, 3*8, 4*8, 5*8, 6*8, 7*8,
 	  8*8, 9*8, 10*8, 11*8, 12*8, 13*8, 14*8, 15*8
@@ -874,7 +985,7 @@ static void cbmb_cbmcartslot_getinfo(const device_class *devclass, UINT32 state,
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "crt,10,20,40,60"); break;
 
 		default:										cbmcartslot_device_getinfo(devclass, state, info); break;
@@ -885,13 +996,13 @@ static void cbmb_quickload_getinfo(const device_class *devclass, UINT32 state, u
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "p00,prg"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_cbmb; break;
 
-		/* --- the following bits of info are returned as doubles --- */
+		/* the following bits of info are returned as doubles */
 		case DEVINFO_FLOAT_QUICKLOAD_DELAY:				info->d = CBM_QUICKLOAD_DELAY; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -911,13 +1022,13 @@ static void cbm500_quickload_getinfo(const device_class *devclass, UINT32 state,
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "p00,prg"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_cbm500; break;
 
-		/* --- the following bits of info are returned as doubles --- */
+		/* the following bits of info are returned as doubles */
 		case DEVINFO_FLOAT_QUICKLOAD_DELAY:				info->d = CBM_QUICKLOAD_DELAY; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -933,7 +1044,7 @@ SYSTEM_CONFIG_START(cbm500)
 #endif
 SYSTEM_CONFIG_END
 
-/*     YEAR		NAME	  PARENT	COMPAT	MACHINE		INPUT		INIT		CONFIG  COMPANY								FULLNAME */
+/* YEAR		NAME	  PARENT	COMPAT	MACHINE		INPUT		INIT		CONFIG  COMPANY								FULLNAME */
 COMP (1983,	cbm500,	  0,		0,		cbm500,		cbm500,		cbm500,		cbm500,	"Commodore Business Machines Co.",	"Commodore B128-40/Pet-II/P500 60Hz",		GAME_NOT_WORKING)
 COMP (1983,	cbm610,   0,		0,		cbm600, 	cbm600, 	cbm600, 	cbmb,	"Commodore Business Machines Co.",  "Commodore B128-80LP/610 60Hz",             GAME_NOT_WORKING)
 COMP (1983,	cbm620,	  cbm610,	0,		cbm600pal,	cbm600pal,	cbm600pal,	cbmb,	"Commodore Business Machines Co.",	"Commodore B256-80LP/620 50Hz",	GAME_NOT_WORKING)

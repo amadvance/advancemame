@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese
-/***************************************************************************
-
-	systems/pc8801.c
-
-	NEC PC-8801 series system driver
-
-***************************************************************************/
+/*
+ * NEC PC-8801 series system driver
+ */
 
 #include "driver.h"
 #include "inputx.h"
@@ -374,7 +370,9 @@ static MACHINE_DRIVER_START( pc88srh )
 	MDRV_VISIBLE_AREA(0, 640-1, 0, 400-1)
 MACHINE_DRIVER_END
 
-/* Floppy Device Info */
+/**
+ * Floppy Device Info
+ */
 static void pc88_floppy_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
 	switch (state)
@@ -433,6 +431,6 @@ ROM_START( pc88srh )
 ROM_END
 
 /* System Drivers */
-/*    YEAR  NAME     PARENT    COMPAT  MACHINE   INPUT   INIT    CONFIG  COMPANY                      FULLNAME                                      FLAGS */
+/* YEAR  NAME     PARENT    COMPAT  MACHINE   INPUT   INIT    CONFIG  COMPANY                      FULLNAME                                      FLAGS */
 COMP( 1985, pc88srl, 0,        0,      pc88srl,  pc88sr, pc8801, pc88,   "Nippon Electronic Company", "PC-8801 MKIISR (Lores display, VSYNC 15KHz)", 0 )
 COMP( 1985, pc88srh, pc88srl,  0,      pc88srh,  pc88sr, pc8801, pc88,   "Nippon Electronic Company", "PC-8801 MKIISR (Hires display, VSYNC 24KHz)", 0 )

@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    timer.c
-
-    Functions needed to generate timing and synchronization between several
-    CPUs.
-
-***************************************************************************/
+/*
+ * Functions needed to generate timing and synchronization between several
+ * CPUs.
+ */
 
 #include "driver.h"
 #include "profiler.h"
 #include <math.h>
 
-
-/***************************************************************************
-    DEBUGGING
-***************************************************************************/
 
 #define VERBOSE 0
 
@@ -28,17 +20,9 @@
 
 
 
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
-
 #define MAX_TIMERS		256
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 /* in timer.h: typedef struct _mame_timer mame_timer; */
 struct _mame_timer
@@ -62,10 +46,6 @@ struct _mame_timer
 };
 
 
-
-/***************************************************************************
-    GLOBALS
-***************************************************************************/
 
 /* conversion constants */
 subseconds_t subseconds_per_cycle[MAX_CPU];
@@ -91,26 +71,15 @@ mame_time time_never;
 
 
 
-/***************************************************************************
-    PROTOTYPES
-***************************************************************************/
-
 static void timer_postload(void);
 static void timer_logtimers(void);
 static void mame_timer_remove(mame_timer *which);
 
 
 
-/***************************************************************************
-
-    Inlines
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    get_current_time - return the current time
--------------------------------------------------*/
-
+/**
+ * Return the current time
+ */
 INLINE mame_time get_current_time(void)
 {
 	int activecpu;
@@ -129,10 +98,9 @@ INLINE mame_time get_current_time(void)
 }
 
 
-/*-------------------------------------------------
-    timer_new - allocate a new timer
--------------------------------------------------*/
-
+/**
+ * Allocate a new timer
+ */
 INLINE mame_timer *timer_new(void)
 {
 	mame_timer *timer;
@@ -153,11 +121,9 @@ INLINE mame_timer *timer_new(void)
 }
 
 
-/*-------------------------------------------------
-    timer_list_insert - insert a new timer into
-    the list at the appropriate location
--------------------------------------------------*/
-
+/**
+ * Insert a new timer into the list at the appropriate location
+ */
 INLINE void timer_list_insert(mame_timer *timer)
 {
 	mame_time expire = timer->enabled ? timer->expire : time_never;
@@ -208,11 +174,9 @@ INLINE void timer_list_insert(mame_timer *timer)
 }
 
 
-/*-------------------------------------------------
-    timer_list_remove - remove a timer from the
-    linked list
--------------------------------------------------*/
-
+/**
+ * Remove a timer from the linked list
+ */
 INLINE void timer_list_remove(mame_timer *timer)
 {
 	/* sanity checks for the debug build */
@@ -238,16 +202,9 @@ INLINE void timer_list_remove(mame_timer *timer)
 
 
 
-/***************************************************************************
-
-    Initialization
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    timer_init - initialize the timer system
--------------------------------------------------*/
-
+/**
+ * Initialize the timer system
+ */
 void timer_init(void)
 {
 	int i;
@@ -285,11 +242,9 @@ void timer_init(void)
 }
 
 
-/*-------------------------------------------------
-    timer_free - remove all timers on the current
-    resource tag
--------------------------------------------------*/
-
+/**
+ * Remove all timers on the current resource tag
+ */
 void timer_free(void)
 {
 	int tag = get_resource_tag();
@@ -309,28 +264,19 @@ void timer_free(void)
 
 
 
-/***************************************************************************
-
-    Scheduling helpers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    mame_timer_next_fire_time - return the
-    time when the next timer will fire
--------------------------------------------------*/
-
+/**
+ * Return the time when the next timer will fire
+ */
 mame_time mame_timer_next_fire_time(void)
 {
 	return timer_head->expire;
 }
 
 
-/*-------------------------------------------------
-    timer_adjust_global_time - adjust the global
-    time; this is also where we fire the timers
--------------------------------------------------*/
-
+/**
+ * timer_adjust_global_time - adjust the global
+ * time; this is also where we fire the timers
+ */
 void mame_timer_set_global_time(mame_time newbase)
 {
 	mame_timer *timer;
@@ -399,17 +345,9 @@ void mame_timer_set_global_time(mame_time newbase)
 
 
 
-/***************************************************************************
-
-    Save/restore helpers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    timer_register_save - register ourself with
-    the save state system
--------------------------------------------------*/
-
+/**
+ * Register ourself with the save state system
+ */
 static void timer_register_save(mame_timer *timer)
 {
 	char buf[256];
@@ -438,10 +376,9 @@ static void timer_register_save(mame_timer *timer)
 }
 
 
-/*-------------------------------------------------
-    timer_postload - after loading a save state
--------------------------------------------------*/
-
+/**
+ * After loading a save state
+ */
 static void timer_postload(void)
 {
 	mame_timer *privlist = NULL;
@@ -475,11 +412,9 @@ static void timer_postload(void)
 }
 
 
-/*-------------------------------------------------
-    timer_count_anonymous - count the number of
-    anonymous (non-saveable) timers
--------------------------------------------------*/
-
+/**
+ * Count the number of anonymous (non-saveable) timers
+ */
 int timer_count_anonymous(void)
 {
 	mame_timer *t;
@@ -499,17 +434,10 @@ int timer_count_anonymous(void)
 
 
 
-/***************************************************************************
-
-    Core timer allocation and deallocation
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    timer_alloc - allocate a permament timer that
-    isn't primed yet
--------------------------------------------------*/
-
+/**
+ * timer_alloc - allocate a permament timer that
+ * isn't primed yet
+ */
 INLINE mame_timer *_mame_timer_alloc_common(void (*callback)(int), void (*callback_ptr)(void *), void *param, const char *file, int line, const char *func, int temp)
 {
 	mame_time time = get_current_time();
@@ -557,11 +485,9 @@ mame_timer *_mame_timer_alloc_ptr(void (*callback_ptr)(void *), void *param, con
 }
 
 
-/*-------------------------------------------------
-    mame_timer_remove - remove a timer from the
-    system
--------------------------------------------------*/
-
+/**
+ * Remove a timer from the system
+ */
 static void mame_timer_remove(mame_timer *which)
 {
 	/* error if this is an inactive timer */
@@ -593,18 +519,11 @@ static void mame_timer_remove(mame_timer *which)
 
 
 
-/***************************************************************************
-
-    Core timer adjustment
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    timer_adjust - adjust the time when this
-    timer will fire, and whether or not it will
-    fire periodically
--------------------------------------------------*/
-
+/**
+ * timer_adjust - adjust the time when this
+ * timer will fire, and whether or not it will
+ * fire periodically
+ */
 INLINE void mame_timer_adjust_common(mame_timer *which, mame_time duration, INT32 param, mame_time period)
 {
 	mame_time time = get_current_time();
@@ -660,18 +579,11 @@ void mame_timer_adjust_ptr(mame_timer *which, mame_time duration, mame_time peri
 
 
 
-/***************************************************************************
-
-    Simplified anonymous timer management
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    timer_pulse - allocate a pulse timer, which
-    repeatedly calls the callback using the given
-    period
--------------------------------------------------*/
-
+/**
+ * timer_pulse - allocate a pulse timer, which
+ * repeatedly calls the callback using the given
+ * period
+ */
 void _mame_timer_pulse(mame_time period, INT32 param, void (*callback)(int), const char *file, int line, const char *func)
 {
 	mame_timer *timer = _mame_timer_alloc_common(callback, NULL, NULL, file, line, func, FALSE);
@@ -697,11 +609,10 @@ void _mame_timer_pulse_ptr(mame_time period, void *param, void (*callback)(void 
 }
 
 
-/*-------------------------------------------------
-    timer_set - allocate a one-shot timer, which
-    calls the callback after the given duration
--------------------------------------------------*/
-
+/**
+ * timer_set - allocate a one-shot timer, which
+ * calls the callback after the given duration
+ */
 void _mame_timer_set(mame_time duration, INT32 param, void (*callback)(int), const char *file, int line, const char *func)
 {
 	mame_timer *timer = _mame_timer_alloc_common(callback, NULL, NULL, file, line, func, TRUE);
@@ -728,16 +639,9 @@ void _mame_timer_set_ptr(mame_time duration, void *param, void (*callback)(void 
 
 
 
-/***************************************************************************
-
-    Miscellaneous other timer controls
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    timer_reset - reset the timing on a timer
--------------------------------------------------*/
-
+/**
+ * timer_reset - reset the timing on a timer
+ */
 void mame_timer_reset(mame_timer *which, mame_time duration)
 {
 	/* error if this is an inactive timer */
@@ -756,10 +660,9 @@ void mame_timer_reset(mame_timer *which, mame_time duration)
 }
 
 
-/*-------------------------------------------------
-    timer_enable - enable/disable a timer
--------------------------------------------------*/
-
+/**
+ * timer_enable - enable/disable a timer
+ */
 int mame_timer_enable(mame_timer *which, int enable)
 {
 	int old;
@@ -777,60 +680,49 @@ int mame_timer_enable(mame_timer *which, int enable)
 
 
 
-/***************************************************************************
-
-    Timing functions
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    timer_timeelapsed - return the time since the
-    last trigger
--------------------------------------------------*/
-
+/**
+ * timer_timeelapsed - return the time since the
+ * last trigger
+ */
 mame_time mame_timer_timeelapsed(mame_timer *which)
 {
 	return sub_mame_times(get_current_time(), which->start);
 }
 
 
-/*-------------------------------------------------
-    timer_timeleft - return the time until the
-    next trigger
--------------------------------------------------*/
-
+/**
+ * timer_timeleft - return the time until the
+ * next trigger
+ */
 mame_time mame_timer_timeleft(mame_timer *which)
 {
 	return sub_mame_times(which->expire, get_current_time());
 }
 
 
-/*-------------------------------------------------
-    timer_get_time - return the current time
--------------------------------------------------*/
-
+/**
+ * timer_get_time - return the current time
+ */
 mame_time mame_timer_get_time(void)
 {
 	return get_current_time();
 }
 
 
-/*-------------------------------------------------
-    timer_starttime - return the time when this
-    timer started counting
--------------------------------------------------*/
-
+/**
+ * timer_starttime - return the time when this
+ * timer started counting
+ */
 mame_time mame_timer_starttime(mame_timer *which)
 {
 	return which->start;
 }
 
 
-/*-------------------------------------------------
-    timer_firetime - return the time when this
-    timer will fire next
--------------------------------------------------*/
-
+/**
+ * timer_firetime - return the time when this
+ * timer will fire next
+ */
 mame_time mame_timer_firetime(mame_timer *which)
 {
 	return which->expire;
@@ -838,16 +730,9 @@ mame_time mame_timer_firetime(mame_timer *which)
 
 
 
-/***************************************************************************
-
-    Debugging
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    timer_logtimers - log all the timers
--------------------------------------------------*/
-
+/**
+ * Log all the timers
+ */
 static void timer_logtimers(void)
 {
 	mame_timer *t;

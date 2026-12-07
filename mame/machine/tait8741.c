@@ -1,32 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Jarek Parchanski
 /*
-
-Taito 8741 emulation
-
-1.The pair chip for the PIO and serial communication between MAIN CPU and the sub CPU
-2.The PIO for DIP SW and the controller reading.
-
-*/
+ * Taito 8741 emulation
+ *
+ * 1.The pair chip for the PIO and serial communication between MAIN CPU and the sub CPU
+ * 2.The PIO for DIP SW and the controller reading.
+ */
 
 #include "driver.h"
 #include "tait8741.h"
 
 #define __log__ 0
 
-/****************************************************************************
-
-gladiatr and Great Swordsman set.
-
-  -comminucation main and sub cpu
-  -dipswitch and key handling x 2chip
-
-  Total 4chip
-
-  It was supposed from the schematic of gladiator.
-  Now, because dump is done, change the MCU code of gladiator to the CPU emulation.
-
-****************************************************************************/
+/*
+ * gladiatr and Great Swordsman set.
+ *
+ *   -comminucation main and sub cpu
+ *   -dipswitch and key handling x 2chip
+ *
+ *   Total 4chip
+ *
+ *   It was supposed from the schematic of gladiator.
+ *   Now, because dump is done, change the MCU code of gladiator to the CPU emulation.
+ */
 
 #define CMD_IDLE 0
 #define CMD_08 1
@@ -51,17 +47,21 @@ typedef struct TAITO8741_status{
 }I8741;
 
 static const struct TAITO8741interface *intf;
-//static I8741 *taito8741;
+/* static I8741 *taito8741; */
 static I8741 taito8741[MAX_TAITO8741];
 
-/* for host data , write */
+/**
+ * For host data , write
+ */
 static void taito8741_hostdata_w(I8741 *st,int data)
 {
 	st->toData = data;
 	st->status |= 0x01;
 }
 
-/* from host data , read */
+/**
+ * From host data , read
+ */
 static int taito8741_hostdata_r(I8741 *st)
 {
 	if( !(st->status & 0x02) ) return -1;
@@ -69,7 +69,9 @@ static int taito8741_hostdata_r(I8741 *st)
 	return st->fromData;
 }
 
-/* from host command , read */
+/**
+ * From host command , read
+ */
 static int taito8741_hostcmd_r(I8741 *st)
 {
 	if(!(st->status & 0x04)) return -1;
@@ -78,14 +80,17 @@ static int taito8741_hostcmd_r(I8741 *st)
 }
 
 
-/* TAITO8741 I8741 emulation */
-
+/**
+ * TAITO8741 I8741 emulation
+ */
 void taito8741_serial_rx(I8741 *st,unsigned char *data)
 {
 	memcpy(st->rxd,data,8);
 }
 
-/* timer callback of serial tx finish */
+/**
+ * Timer callback of serial tx finish
+ */
 void taito8741_serial_tx(int num)
 {
 	I8741 *st = &taito8741[num];
@@ -122,7 +127,9 @@ void TAITO8741_reset(int num)
 	memset(st->txd,0,8);
 }
 
-/* 8741 update */
+/**
+ * 8741 update
+ */
 static void taito8741_update(int num)
 {
 	I8741 *st,*sst;
@@ -156,7 +163,7 @@ static void taito8741_update(int num)
 			}
 			break;
 		case CMD_IDLE:
-			/* ----- data in port check ----- */
+			/* data in port check */
 			data = taito8741_hostdata_r(st);
 			if( data != -1 )
 			{
@@ -181,7 +188,7 @@ static void taito8741_update(int num)
 					}
 				}
 			}
-			/* ----- new command fetch ----- */
+			/* new command fetch */
 			data = taito8741_hostcmd_r(st);
 			switch( data )
 			{
@@ -266,7 +273,9 @@ int TAITO8741_start(const struct TAITO8741interface *taito8741intf)
 	return 0;
 }
 
-/* read status port */
+/**
+ * Read status port
+ */
 static int I8741_status_r(int num)
 {
 	I8741 *st = &taito8741[num];
@@ -277,7 +286,9 @@ static int I8741_status_r(int num)
 	return st->status;
 }
 
-/* read data port */
+/**
+ * Read data port
+ */
 static int I8741_data_r(int num)
 {
 	I8741 *st = &taito8741[num];
@@ -298,7 +309,9 @@ static int I8741_data_r(int num)
 	return ret;
 }
 
-/* Write data port */
+/**
+ * Write data port
+ */
 static void I8741_data_w(int num, int data)
 {
 	I8741 *st = &taito8741[num];
@@ -311,7 +324,9 @@ static void I8741_data_w(int num, int data)
 	taito8741_update(num);
 }
 
-/* Write command port */
+/**
+ * Write command port
+ */
 static void I8741_command_w(int num, int data)
 {
 	I8741 *st = &taito8741[num];
@@ -324,7 +339,9 @@ static void I8741_command_w(int num, int data)
 	taito8741_update(num);
 }
 
-/* Write port handler */
+/**
+ * Write port handler
+ */
 WRITE8_HANDLER( TAITO8741_0_w )
 {
 	if(offset&1) I8741_command_w(0,data);
@@ -346,7 +363,9 @@ WRITE8_HANDLER( TAITO8741_3_w )
 	else         I8741_data_w(3,data);
 }
 
-/* Read port handler */
+/**
+ * Read port handler
+ */
 READ8_HANDLER( TAITO8741_0_r )
 {
 	if(offset&1) return I8741_status_r(0);
@@ -367,17 +386,15 @@ READ8_HANDLER( TAITO8741_3_r )
 	if(offset&1) return I8741_status_r(3);
 	return I8741_data_r(3);
 }
-/****************************************************************************
-
-joshi Vollyball set.
-
-  Only the chip of the communication between MAIN and the SUB.
-  For the I/O, there may be I8741 of the addition.
-
-  MCU code is not dumped.
-  There is some HACK operation because the emulation is imperfect.
-
-****************************************************************************/
+/*
+ * joshi Vollyball set.
+ *
+ *   Only the chip of the communication between MAIN and the SUB.
+ *   For the I/O, there may be I8741 of the addition.
+ *
+ *   MCU code is not dumped.
+ *   There is some HACK operation because the emulation is imperfect.
+ */
 
 int josvolly_nmi_enable;
 
@@ -405,7 +422,7 @@ void josvolly_8741_reset(void)
 	for(i=0;i<4;i++)
 	{
 		i8741[i].cmd = 0;
-		i8741[i].sts = 0; // 0xf0; /* init flag */
+		i8741[i].sts = 0; /* init flag */
 		i8741[i].txd = 0;
 		i8741[i].outport = 0xff;
 		i8741[i].rxd = 0;
@@ -422,7 +439,9 @@ void josvolly_8741_reset(void)
 	i8741[3].initReadPort = input_port_4_r;  /* DUMMY */
 }
 
-/* transmit data finish callback */
+/**
+ * Transmit data finish callback
+ */
 static void josvolly_8741_tx(int num)
 {
 	JV8741 *src = &i8741[num];

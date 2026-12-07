@@ -1,12 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    jaguar.h
-    Interface file for the portable Jaguar DSP emulator.
-    Written by Aaron Giles
-
-***************************************************************************/
+/*
+ * Interface file for the portable Jaguar DSP emulator.
+ * Written by Aaron Giles
+ */
 
 #ifndef _JAGUAR_H
 #define _JAGUAR_H
@@ -14,22 +11,10 @@
 #include "cpuintrf.h"
 
 
-/***************************************************************************
-    COMPILE-TIME DEFINITIONS
-***************************************************************************/
-
-
-/***************************************************************************
-    GLOBAL CONSTANTS
-***************************************************************************/
 
 #define JAGUAR_VARIANT_GPU		0
 #define JAGUAR_VARIANT_DSP		1
 
-
-/***************************************************************************
-    REGISTER ENUMERATION
-***************************************************************************/
 
 enum
 {
@@ -71,19 +56,11 @@ enum
 };
 
 
-/***************************************************************************
-    CONFIGURATION STRUCTURE
-***************************************************************************/
-
 struct jaguar_config
 {
 	void (*cpu_int_callback)(void);
 };
 
-
-/***************************************************************************
-    INTERRUPT CONSTANTS
-***************************************************************************/
 
 #define JAGUAR_IRQ0		0		/* IRQ0 */
 #define JAGUAR_IRQ1		1		/* IRQ1 */
@@ -92,10 +69,6 @@ struct jaguar_config
 #define JAGUAR_IRQ4		4		/* IRQ4 */
 #define JAGUAR_IRQ5		5		/* IRQ5 */
 
-
-/***************************************************************************
-    PUBLIC FUNCTIONS
-***************************************************************************/
 
 extern void jaguargpu_get_info(UINT32 state, union cpuinfo *info);
 extern void jaguargpu_ctrl_w(int cpunum, offs_t offset, UINT32 data, UINT32 mem_mask);

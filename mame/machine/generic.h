@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/*********************************************************************
-
-    generic.h
-
-    Generic simple machine functions.
-
-*********************************************************************/
+/*
+ * Generic simple machine functions.
+ */
 
 #ifndef __MACHINE_GENERIC_H__
 #define __MACHINE_GENERIC_H__
@@ -17,10 +13,6 @@
 
 
 
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
-
 /* total # of coin counters */
 #define COIN_COUNTERS		8
 
@@ -30,10 +22,6 @@
 #define MEMCARD_EJECT		2
 
 
-
-/***************************************************************************
-    GLOBAL VARIABLES
-***************************************************************************/
 
 extern UINT32 dispensed_tickets;
 extern UINT32 coin_count[COIN_COUNTERS];
@@ -46,19 +34,11 @@ extern UINT32 *generic_nvram32;
 
 
 
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
-
-
-/* ----- initialization ----- */
 
 /* set up all the common systems */
 void generic_machine_init(void);
 
 
-
-/* ----- coin counters ----- */
 
 /* write to a particular coin counter (clocks on active high edge) */
 void coin_counter_w(int num, int on);
@@ -70,8 +50,6 @@ void coin_lockout_w(int num, int on);
 void coin_lockout_global_w(int on);
 
 
-
-/* ----- NVRAM management ----- */
 
 /* load NVRAM from a file */
 void nvram_load(void);
@@ -90,8 +68,6 @@ void nvram_handler_generic_randfill(mame_file *file, int read_or_write);
 
 
 
-/* ----- memory card management ----- */
-
 /* create a new memory card with the given index */
 int memcard_create(int index, int overwrite);
 
@@ -106,15 +82,11 @@ int memcard_present(void);
 
 
 
-/* ----- interrupt enable and vector helpers ----- */
-
 void cpu_interrupt_enable(int cpu, int enabled);
 READ8_HANDLER( interrupt_enable_r );
 WRITE8_HANDLER( interrupt_enable_w );
 
 
-
-/* ----- common interrupt callbacks ----- */
 
 INTERRUPT_GEN( nmi_line_pulse );
 INTERRUPT_GEN( nmi_line_assert );
@@ -153,8 +125,6 @@ INTERRUPT_GEN( irq7_line_assert );
 
 
 
-/* ----- generic watchdog reset handlers ----- */
-
 /* 8-bit watchdog read/write handlers */
 WRITE8_HANDLER( watchdog_reset_w );
 READ8_HANDLER( watchdog_reset_r );
@@ -168,8 +138,6 @@ WRITE32_HANDLER( watchdog_reset32_w );
 READ32_HANDLER( watchdog_reset32_r );
 
 
-
-/* ----- generic input port read handlers ----- */
 
 /* 8-bit handlers */
 READ8_HANDLER( input_port_0_r );

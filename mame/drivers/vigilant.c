@@ -1,20 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-  Vigilante
-
-If you have any questions about how this driver works, don't hesitate to
-ask.  - Mike Balfour (mab22@po.cwru.edu)
-
-
-TS 2004.12.26.:
-- Buccaneers - incomplete dump, different sound hw (YM2203x2)
-    (to enter test mode press any button durning memory test)
-
-Buccaneers has a 5.6888 Mhz and a 18.432 Mhz OSC
-
-***************************************************************************/
+/*
+ *   Vigilante
+ *
+ * If you have any questions about how this driver works, don't hesitate to
+ * ask.  - Mike Balfour (mab22@po.cwru.edu)
+ *
+ * TS 2004.12.26.:
+ * - Buccaneers - incomplete dump, different sound hw (YM2203x2)
+ *     (to enter test mode press any button durning memory test)
+ *
+ * Buccaneers has a 5.6888 Mhz and a 18.432 Mhz OSC
+ */
 
 #include "driver.h"
 #include "sndhrdw/m72.h"
@@ -46,9 +43,6 @@ WRITE8_HANDLER( vigilant_bank_select_w )
 	memory_set_bankptr(1,&RAM[bankaddress]);
 }
 
-/***************************************************************************
- vigilant_out2_w
- **************************************************************************/
 WRITE8_HANDLER( vigilant_out2_w )
 {
 	/* D0 = FILP = Flip screen? */
@@ -59,7 +53,7 @@ WRITE8_HANDLER( vigilant_out2_w )
 	coin_counter_w(0,data & 0x02);
 	coin_counter_w(1,data & 0x04);
 
-//  data & 0x01 cocktail mode
+/* data & 0x01 cocktail mode */
 }
 
 WRITE8_HANDLER( kikcubic_coin_w )
@@ -151,7 +145,6 @@ static ADDRESS_MAP_START( kikcubic_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x00) AM_WRITE(kikcubic_coin_w)	/* also flip screen, and...? */
 	AM_RANGE(0x04, 0x04) AM_WRITE(vigilant_bank_select_w)
 	AM_RANGE(0x06, 0x06) AM_WRITE(m72_sound_command_w)
-//  AM_RANGE(0x07, 0x07) AM_WRITE(MWA8_NOP) /* ?? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -367,10 +360,12 @@ INPUT_PORTS_START( kikcubic )
 	PORT_DIPSETTING(	0x40, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(	0x30, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( Free_Play ) )
-//  PORT_DIPSETTING(    0x10, "Undefined" )
-//  PORT_DIPSETTING(    0x20, "Undefined" )
-//  PORT_DIPSETTING(    0x80, "Undefined" )
-//  PORT_DIPSETTING(    0x90, "Undefined" )
+/*
+ * PORT_DIPSETTING(    0x10, "Undefined" )
+ * PORT_DIPSETTING(    0x20, "Undefined" )
+ * PORT_DIPSETTING(    0x80, "Undefined" )
+ * PORT_DIPSETTING(    0x90, "Undefined" )
+ */
 
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
@@ -400,7 +395,7 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START( buccanrs )
 	PORT_START_TAG("IN0")
-	PORT_SERVICE( 0x2f, IP_ACTIVE_LOW ) // any of these bits while booting will enable service mode
+	PORT_SERVICE( 0x2f, IP_ACTIVE_LOW ) /* any of these bits while booting will enable service mode */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START1 )
@@ -485,7 +480,7 @@ INPUT_PORTS_START( buccanra )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_SERVICE( 0xf4, IP_ACTIVE_LOW ) // any of these bits while booting will enable service mode
+	PORT_SERVICE( 0xf4, IP_ACTIVE_LOW ) /* any of these bits while booting will enable service mode */
 INPUT_PORTS_END
 
 
@@ -892,12 +887,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
-
 ROM_START( vigilant )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 ) /* 64k for code + 128k for bankswitching */
 	ROM_LOAD( "g07_c03.bin",  0x00000, 0x08000, CRC(9dcca081) SHA1(6d086b70e6bf1fbafa746ef5c82334645f199be9) )
@@ -1055,7 +1044,7 @@ ROM_END
 
 ROM_START( buccanrs )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 ) /* 64k for code + 128k for bankswitching */
-	ROM_LOAD( "11.u58",  0x00000, 0x10000, CRC(bf1d7e6f) SHA1(55dcf993515b57c3eb1fab98097a2171df3e38ed) ) // both halves are identical (correct for rom type on this board tho)
+	ROM_LOAD( "11.u58",  0x00000, 0x10000, CRC(bf1d7e6f) SHA1(55dcf993515b57c3eb1fab98097a2171df3e38ed) ) /* both halves are identical (correct for rom type on this board tho) */
 	ROM_LOAD( "12.u25",  0x10000, 0x10000, CRC(87303ba8) SHA1(49a25393e853b9adf7df00a6f9c38a526a02ea4e) )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* 64k for sound */
@@ -1090,7 +1079,7 @@ ROM_END
 ROM_START( buccanra )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 ) /* 64k for code + 128k for bankswitching */
 	ROM_LOAD( "bc-011",  0x00000, 0x08000, CRC(6b657ef1) SHA1(a3356654d4b04177af23b39e924cc5ad64930bb6) )
-	ROM_LOAD( "12.u25",  0x10000, 0x10000, CRC(87303ba8) SHA1(49a25393e853b9adf7df00a6f9c38a526a02ea4e) ) // not from this set, hopefully its only a data rom
+	ROM_LOAD( "12.u25",  0x10000, 0x10000, CRC(87303ba8) SHA1(49a25393e853b9adf7df00a6f9c38a526a02ea4e) ) /* not from this set, hopefully its only a data rom */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* 64k for sound */
 	ROM_LOAD( "1.u128",  0x00000, 0x10000, CRC(eb65f8c3) SHA1(82566becb630ce92303905dc0c5bef9e80e9caad) )
@@ -1102,10 +1091,10 @@ ROM_START( buccanra )
 	ROM_REGION( 0x80000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD( "3.u100",  0x00000, 0x10000, CRC(16dc435f) SHA1(0c13e9786b356770c84f94684697e43d0ea9e7cc) )
 	ROM_CONTINUE(        0x20000, 0x10000 )
-	ROM_LOAD( "4.u80",   0x10000, 0x10000, CRC(4fe3bf97) SHA1(7910ace1eed80bfafa1f9f057ed67e23aa446a22) ) // was double size (2nd half blank) in this set)
+	ROM_LOAD( "4.u80",   0x10000, 0x10000, CRC(4fe3bf97) SHA1(7910ace1eed80bfafa1f9f057ed67e23aa446a22) ) /* was double size (2nd half blank) in this set) */
 	ROM_LOAD( "6.u52",   0x40000, 0x10000, CRC(078aef7f) SHA1(72e60d39d8af8bd31e9ae019b12620797eb0af7f) )
 	ROM_CONTINUE(        0x60000, 0x10000 )
-	ROM_LOAD( "5.u70",   0x50000, 0x10000, CRC(f650fa90) SHA1(c87081b4d6b09f865d08c5120da3d0fb3196a2c3) ) // was double size (2nd half blank) in this set)
+	ROM_LOAD( "5.u70",   0x50000, 0x10000, CRC(f650fa90) SHA1(c87081b4d6b09f865d08c5120da3d0fb3196a2c3) ) /* was double size (2nd half blank) in this set) */
 
 	ROM_REGION( 0x40000, REGION_GFX3, ROMREGION_DISPOSE )
 	ROM_LOAD( "9.u49",   0x20000, 0x20000, CRC(0c6188fb) SHA1(d49034384c6d0e94db2890223b32a2a49e79a639) )

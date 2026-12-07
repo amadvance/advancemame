@@ -1,15 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Gordon Jefferyes, Wilbert Pol
 
-/************************************************************************
-	crct6845
-
-	MESS Driver By:
-
- 	Gordon Jefferyes
- 	mess_bbc@gjeffery.dircon.co.uk
-
- ************************************************************************/
+/*
+ * crct6845
+ *
+ * MESS Driver By:
+ *
+ * Gordon Jefferyes
+ * mess_bbc@gjeffery.dircon.co.uk
+ */
 
 #include "driver.h"
 #include "vidhrdw/m6845.h"
@@ -32,41 +31,44 @@
 #define R3_sync_width crtc.registers[3]
 /* total number of character rows -1 */
 #define R4_vertical_total crtc.registers[4]
-/* *** Not implemented yet ***
-R5 Vertical total adjust
-This 5 bit write only register is programmed with the fraction
-for use in conjunction with register R4. It is programmed with
-a number of scan lines. If can be varied
-slightly in conjunction with R4 to move the whole display area
-up or down a little on the screen.
-BBC Emulator: It is usually set to 0 except
-when using mode 3,6 and 7 in which it is set to 2
-*/
+/*
+ * *** Not implemented yet ***
+ * R5 Vertical total adjust
+ * This 5 bit write only register is programmed with the fraction
+ * for use in conjunction with register R4. It is programmed with
+ * a number of scan lines. If can be varied
+ * slightly in conjunction with R4 to move the whole display area
+ * up or down a little on the screen.
+ * BBC Emulator: It is usually set to 0 except
+ * when using mode 3,6 and 7 in which it is set to 2
+ */
 #define R5_vertical_total_adjust crtc.registers[5]
 /* total number of displayed chr rows */
 #define R6_vertical_displayed crtc.registers[6]
 /* position of vertical sync pulse */
 #define R7_vertical_sync_position crtc.registers[7]
-/* *** Part not implemented ***
-R8 interlace settings
-Interlace mode (bits 0,1)
-Bit 1	Bit 0	Description
-0		0		Normal (non-interlaced) sync mode
-1		0		Normal (non-interlaced) sync mode
-0		1		Interlace sync mode
-1		1		Interlace sync and video
-*/
+/*
+ * *** Part not implemented ***
+ * R8 interlace settings
+ * Interlace mode (bits 0,1)
+ * Bit 1   Bit 0   Description
+ * 0       0       Normal (non-interlaced) sync mode
+ * 1       0       Normal (non-interlaced) sync mode
+ * 0       1       Interlace sync mode
+ * 1       1       Interlace sync and video
+ */
 #define R8_interlace_display_enabled crtc.registers[8]
 /* scan lines per character -1 */
 #define R9_scan_lines_per_character crtc.registers[9]
-/* *** Part not implemented yet ***
-R10 The cursor start register
-Bit 6 	Bit 5
-0		0		Solid cursor
-0		1		No cursor (This no cursor setting is working)
-1		0		slow flashing cursor
-1		1		fast flashing cursor
-*/
+/*
+ * *** Part not implemented yet ***
+ * R10 The cursor start register
+ * Bit 6   Bit 5
+ * 0       0       Solid cursor
+ * 0       1       No cursor (This no cursor setting is working)
+ * 1       0       slow flashing cursor
+ * 1       1       fast flashing cursor
+ */
 #define R10_cursor_start crtc.registers[10]
 /* cursor end row */
 #define R11_cursor_end crtc.registers[11]
@@ -78,9 +80,7 @@ Bit 6 	Bit 5
 #define R14_cursor_address_H crtc.registers[14]
 /* Cursor address low */
 #define R15_cursor_address_L crtc.registers[15]
-/* *** Not implemented yet *** */
 #define R16_light_pen_address_H crtc.registers[16]
-/* *** Not implemented yet *** */
 #define R17_light_pen_address_L crtc.registers[17]
 
 
@@ -88,28 +88,32 @@ static crtc6845_state crtc;
 static m6845_personality_t personality;
 
 
-// local copy of the 6845 external procedure calls
+/* local copy of the 6845 external procedure calls */
 static struct crtc6845_interface
 crct6845_calls= {
-	0,// Memory Address register
-	0,// Row Address register
-	0,// Horizontal status
-	0,// Vertical status
-	0,// Display Enabled status
-	0,// Cursor status
+	0, /* Memory Address register */
+	0, /* Row Address register */
+	0, /* Horizontal status */
+	0, /* Vertical status */
+	0, /* Display Enabled status */
+	0, /* Cursor status */
 
 
-	0,// Cursor status allways called
-	// As the BBC video emulation does not redraw all off the screen every time
-	// This function outputs:
-	// B1 set to 1 when at cursor position, set to 0 when past cursor
-	// B0 set to 1 when the cursor is on and 0 when the cursor is off
-	// this function is call at the cursor location even if the cursor is off
-	// this means that the cursor will get clear from the screen
+	0, /* Cursor status allways called */
+	/*
+	 * As the BBC video emulation does not redraw all off the screen every time
+	 * This function outputs:
+	 * B1 set to 1 when at cursor position, set to 0 when past cursor
+	 * B0 set to 1 when the cursor is on and 0 when the cursor is off
+	 * this function is call at the cursor location even if the cursor is off
+	 * this means that the cursor will get clear from the screen
+	 */
 
 };
 
-/* set up the local copy of the 6845 external procedure calls */
+/**
+ * Set up the local copy of the 6845 external procedure calls
+ */
 void crtc6845_config(const struct crtc6845_interface *intf)
 {
 	crct6845_calls.out_MA_func=*intf->out_MA_func;
@@ -128,7 +132,9 @@ void	crtc6845_start(void)
 
 /* 6845 registers */
 
-/* functions to set the 6845 registers */
+/**
+ * Functions to set the 6845 registers
+ */
 void crtc6845_address_w(int offset, int data)
 {
 	crtc.address_register=data & 0x1f;
@@ -323,9 +329,11 @@ void	crtc6845_reset(int which)
 	crtc.Vertical_Adjust_Done = False;
 }
 
-/* called when the internal horizontal display enabled or the
-vertical display enabled changed to set up the real
-display enabled output (which may be delayed 0,1 or 2 characters */
+/**
+ * Called when the internal horizontal display enabled or the
+ * vertical display enabled changed to set up the real
+ * display enabled output (which may be delayed 0,1 or 2 characters
+ */
 static void check_display_enabled(void)
 {
 	int Next_Display_Enabled;
@@ -368,7 +376,9 @@ void crtc6845_frameclock(void)
 	crtc.Cursor_Flash_Count=(crtc.Cursor_Flash_Count+1)%50;
 }
 
-/* clock the 6845 */
+/**
+ * Clock the 6845
+ */
 void crtc6845_clock(void)
 {
 	/* KT - I think the compiler might generate shit code when using "%" operator! */
@@ -399,7 +409,7 @@ void crtc6845_clock(void)
                 /* Vertical Sync Clock Pulse (In Vertical control) */
                 if (crtc.VSYNC)
                 {
-                        crtc.Vertical_Sync_Width_Counter=(crtc.Vertical_Sync_Width_Counter+1);	// & 0x0f;
+                        crtc.Vertical_Sync_Width_Counter=(crtc.Vertical_Sync_Width_Counter+1);	/* & 0x0f; */
                 }
 
 		if (crtc.Scan_Line_Counter_Reset)
@@ -415,8 +425,10 @@ void crtc6845_clock(void)
 			{
 				crtc.Character_Row_Counter_Reset=False;
 
-				/* if vertical adjust is set, the first time it will do the vertical, adjust, the
-				next time, it will not do it and complete the frame */
+				/*
+				 * if vertical adjust is set, the first time it will do the vertical, adjust, the
+				 * next time, it will not do it and complete the frame
+				 */
 
 				/* vertical adjust set? */
 				if (R5_vertical_total_adjust!=0)
@@ -483,7 +495,7 @@ void crtc6845_clock(void)
 				crtc.Vertical_Total_Adjust_Active = False;
 				crtc.Vertical_Total_Adjust_Counter = 0;
 
-				// KT this caused problems when R7 == 0 and R5 was set!
+				/* KT this caused problems when R7 == 0 and R5 was set! */
 				crtc6845_restart_frame();
 
 				/* Check for start of Vertical Sync Pulse */
@@ -528,8 +540,10 @@ void crtc6845_clock(void)
 	/* Check for start of Horizontal Sync Pulse */
 	if (crtc.Horizontal_Counter==R2_horizontal_sync_position)
 	{
-                /* KT - If horizontal sync width is 0, on UM6845R/HD6845S
-                no hsync is generated */
+                /*
+                 * KT - If horizontal sync width is 0, on UM6845R/HD6845S
+                 * no hsync is generated
+                 */
                 if (crtc.horizontal_sync_width!=0)
                 {
                         crtc.HSYNC=True;
@@ -552,7 +566,7 @@ void crtc6845_clock(void)
 
 
 
-	/* *** cursor checks still to be done *** */
+	/* cursor checks still to be done */
 	if (crtc.Memory_Address==crtc.cursor_address)
 	{
 		if ((crtc.Scan_Line_Counter>=(R10_cursor_start&0x1f)) && (crtc.Scan_Line_Counter<=R11_cursor_end) && (crtc.Display_Enabled))
@@ -563,8 +577,10 @@ void crtc6845_clock(void)
 	}
 
 
-    /* all the cursor and delay flags are stored in one byte so that we can very quickly (for speed) check if anything
-       needs doing with them, if any are on then we need to do more longer test to find which ones */
+    /*
+     * all the cursor and delay flags are stored in one byte so that we can very quickly (for speed) check if anything
+     * needs doing with them, if any are on then we need to do more longer test to find which ones
+     */
 	if (crtc.Delay_Flags)
 	{
         /* if the cursor is on, then turn it off on the next clock */
@@ -619,8 +635,9 @@ void crtc6845_clock(void)
 
 }
 
-/* functions to read the 6845 outputs */
-
+/**
+ * Functions to read the 6845 outputs
+ */
 int crtc6845_memory_address_r(int offset)  { return crtc.Memory_Address; }    /* MA = Memory Address output */
 int crtc6845_row_address_r(int offset)     { return crtc.Scan_Line_Counter; } /* RA = Row Address output */
 int crtc6845_horizontal_sync_r(int offset) { return crtc.HSYNC; }             /* HS = Horizontal Sync */

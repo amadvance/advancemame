@@ -1,348 +1,324 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves
-/***************************************************************************
-
-World Grand Prix    (c) Taito Corporation 1989
-================
-
-David Graves
-
-(Thanks to Richard Bush and the Raine team for their
-preliminary driver.)
-
-It seems likely there are a LOT of undumped versions of this game...
-If you have access to a board, please check the rom numbers to see if
-any are different from the ones listed below.
-
-                *****
-
-World Grand Prix runs on hardware which is pretty different from the
-system Taito commonly used for their pseudo-3d racing games of the
-time, the Z system. Different screen and sprite hardware is used.
-There's also a LAN hookup (for multiple machines).
-
-As well as a TC0100SCN tilemap generator (two 64x64 layers of 8x8
-tiles and a layer of 8x8 tiles with graphics data taken from RAM)
-there's a "piv" tilemap generator, which creates three scrollable
-row-scrollable zoomable 64x64 tilemaps composed of 16x16 tiles.
-
-As well as these six tilemap layers, there is a sprite layer with
-individually zoomable / rotatable sprites. Big sprites are created
-from 16x16 gfx chunks via a sprite mapping area in RAM.
-
-The piv and sprite layers are rotatable (but not individually, only
-together).
-
-World Grand Prix has twin 68K CPUs which communicate via $4000 bytes
-of shared ram.
-
-There is a Z80 as well, which takes over sound duties. Commands are
-written to it by the one of the 68000s (the same as Taito F2 games).
-
-Dumper's info (Raine)
--------------
-
-    TC0100SCN - known
-    TC0140SYT - known
-    TC0170ABT - ?
-    TC0220IOC - known
-    TC0240PBJ - motion objects ??
-    TC0250SCR - piv tilemaps ?? [TC0280GRD was a rotatable tilemap chip in DonDokoD, also 1989]
-    TC0260DAR - color related, paired with TC0360PRI in many F2 games
-    TC0330CHL - ? (perhaps lan related)
-This game has LAN interface board, it uses uPD72105C.
-
-Video Map
----------
-
-400000 area is used for sprites. The game does tile mapping
-    in ram to create big sprites from the 16x16 tiles of gfx0.
-    See notes in \vidhrdw\ for details.
-
-500000 area is for the "piv" tilemaps.
-    See notes in \vidhrdw\ for details.
-
-
-TODO
-====
-
-Offer fake-dip selectable analogue steer
-
-Is piv/sprite layers rotation control at 0x600000 ?
-
-Verify y-zoom is correct on the stages that use it (including Wgp2
-default course). Row zoom may be hard to verify, but Wgp2 course
-selection screen is probably a good test.
-
-Implement proper positioning/zoom/rotation for sprites.
-
-(The current sprite coord calculations are kludgy and flawed and
-ignore four control words. The sprites also seem jerky
-and have [int?] timing glitches.)
-
-DIP coinage
-
-
-Wgp
----
-
-Analogue brake pedal works but won't register in service mode.
-
-$28336 is code that shows brake value in service mode.
-$ac3e sub (called off int4) at $ac78 does three calcs to the six
-    AD values: results are stored at ($d22 / $d24 / $d26,A5)
-    It is the third one, ($d26,A5) which gets displayed
-    in service mode as brake.
-
-
-Wgp2
-----
-
-Piv y zoom may be imperfect. Check the up/down hill part of the
-default course. The road looks a little odd.
-
-Sprite colors seem ok except smoke after you crash. (And one sign on
-first bend of default course doesn't go yellow for a few frames.)
-
-[Used to die with common ram error. When CPUA enables CPUB, CPUB
-writes to $140000/2 - unfortunately while CPUA is in the middle of
-testing that ram. We hack prog for CPUB to disable the writes.]
-
-
-                *****
-
-[Wgp stopped with LAN error. (Looks like CPUB tells CPUA what is wrong
-with LAN in shared ram $142048. Examined at $e57c which prints out
-relevant lan error message). Ended up at $e57c from $b14e-xx code
-section. CPUA does PEA of $e57c which is the fallback if CPUB doesn't
-respond in timely fashion to command 0x1 poked by code at $b1a6.
-
-CPUB $830c-8332 loops waiting for command 1-8 in $140002 from CPUA.
-it executes this then clears $140002 to indicate command completed.
-It wasn't clearing this fast enough for CPUA, because $142048 wasn't
-clear:- and that affects the amount of code command 0x1 runs.
-
-CPUB code at $104d8 had already detected error on LAN and set $142048
-to 4. We now return correct lan status read from $380000, so
-no LAN problem is detected.]
-
-
-Code Documentation
-------------------
-
-CPUA
-----
-
-$1064e main game loop starting with a trap#$5
-
-Calls $37e78 sub off which spriteram eventually gets updated
-
-Strangely main loop does not seem to be synced to any interrupt.
-This may be why the sprites are so glitchy and don't seem to
-update every frame. Maybe trap#$5 should be getting us to a known
-point in the frame ??
-
-$21f4 copies sprite tilemapping data from data rom to tilemap
-area then flows into:
-
-$223c code that fills a sprite entry in spriteram
-
-[$12770 - $133cd seems to be an irregular lookup table used to
-calculate extra zoom word poked into each sprite entry.]
-
-$23a8 picks data out of data rom and stores it to sprite tile-
-mapping area by heading through to $21f4. (May also enter sprite
-details into spriteram.) It uses $a0000 area of data rom.
-
-(Alternate entry point at $23c2 uses $90000 area of data rom.)
-
-$25ee routine stores data from rom into sprite tilemapping area
-including the bad parts that produce junk sprites.
-
-It calls interesting sub at $25be which has a table of the number
-of sequential words to be pulled out of the data rom, depending
-on the first word value in the data rom for that entry ("code").
-Each code will pull out the following multiple of 16 words:
-
-    Code  Words   Tiles    Actual data rom entry
-     0      1      4x4      [same]
-     1      2      8x4      [same]
-     2      4      8x8      [same]
-     3      3      12x4     [same, see $98186]
-     4      6      12x8
-     5      9      12x12    [same]
-     6      2      4x8      [WRONG! says 8x12 in data rom, see $982bf]
-     7      6      8x12     [WRONG! says 4x8 in data rom]
-     8      1      (2x2)*4  [2x2 in data rom]  (copies 12 unwanted
-                                      words - causing junk sprites)
-
-$4083c0-47f in sprite mapping area has junk words - due to code 7
-making it read 6*16 words. 0x60 words are copied from the data rom
-when 0x20 would be correct. Careless programming: in the lookup
-table Taito got codes 6 and 7 back to front. Enable the patch in
-init_wgp to correct this... I can't see what changes.
-
-I'm guessing sprites may be variable size, and the junk sprites
-mapped +0x9b80-9d80 are 2x2 tiles rather than 4x4.
-
-If we only use the first 4 tilemapping words, then the junk sprites
-look fine. But their spacing is bad: they have gaps left between
-them. They'll need to be magnified to 2x size - the pixel zoom
-value must do this automatically.
-
-This ties in with the lookup table we need to draw the sprites:
-it makes sense if our standard 4x4 tile sprite is actually 4 2x2
-sprites.
-
-But what tells the sprite hardware if a sprite is 2x2 or 4x4 ??
-
-
-Data rom entry
---------------
-
-+0x00  Control word
-        (determines how many words copied to tilemapping area)
-
-+0x01  Sprite X size  [tiles]
-        (2,4,8 or 12)
-
-+0x02  Sprite Y size  [tiles]
-        (2,4,8 or 12)
-
-+0x03  sprite tile words, total (X size * Y size)
- on...
-
-The X size and Y size values don't seem to be used by the game, and
-may be a hangover from the gfx development system used.
-
-
-Data Rom
---------
-
-$80000-$8ffff   piv tilemaps, preceded by lookup table
-$90000-$9ffff   sprite tilemap data, preceded by lookup table
-$a0000-$affff   sprite tilemap data, preceded by lookup table
-$b0000-$cffff   TC0100SCN tilemaps, preceded by lookup table
-
-    Note that only just over half this space is used, rest is
-    0xff fill.
-
-$d0000-$dffff is the pivot port data table
-
-    Four separate start points are available, contained in the
-    first 4 long words.
-
-    (Data words up to $da410 then 0xff fill)
-
-$e0000-$e7ffe is a logarithmic curve table
-
-    This is used to look up perceived height of an object at
-    "distance" (offset/2).
-
-    ffff 8000 5555 4000 3333 2aaa  etc.
-    (tapering to value of 4 towards the end)
-
-    The sprite routine shifts this one bit right and subtracts one
-    before poking into spriteram. Hence 4 => 1
-
-$e7fff-$e83fe is an unknown word table
-$e83ff-$effff empty (0xff fill)
-$f0000-$f03ff unknown lookup table
-$f0400-$fcbff series of unknown lookup tables
-
-    Seems to be a series of (zoom/rotate ??) lookup
-    tables all $400 words long. (Total no. of tables = 25?)
-
-    Each table starts at zero and tends upwards: the first reaches 0xfe7.
-    The final one reaches 0x3ff (i.e. each successive word is 1 higher
-    than the last). The values in the tables tend to go up smoothly but
-    with discontinuities at regular intervals. The intervals change
-    between tables.
-
-$fcc00-$fffff empty (0xff fill)
-
-
-Additional notes :
-
-1) 'wgp' and 'wgpj'
-
-LAN stuff :
-
-LAN RAM seems to be 0x4000 bytes wide (0x380000-0x383fff in CPUB)
-
-Lan tests start at 0x00f86a (CPUB) where a copy of the 256 bytes from
-0x00f8d4 is made to 0x383f00. This is text about the version of the LAN
-stuff ("1990 VER 1.06") . Note that at least version 1.05 is required.
-
-Dip Switches :
-
-To see the effect of the "Communication" Dip Switch you must add the memory
-read/write handlers for 0x380000 to 0x383fff instead of using the 'lan_status_r'
-one. Of course, there will be an error message, but this might help in
-finding the useful addresses in the LAN RAM.
-
-Note that the first time you run the game with the new handlers (I've put
-standard RAM, let me know if you have a better idea), you'll need to reset
-the game ! Is it because the tests in CPUB are too late ?
-
-In the "test mode", if "Communication" Dip Switch is ON, you'll see "NG"
-("Not Good") under each machine ID (this is logical).
-
-Be aware that the "Machine ID" Dip Switch must be set to 1, or the tests are
-NOT performed (I can't explain why for the moment) !
-
-The "Machine ID" determines which motorbike you will use and has an incidence
-on the start position on the grid. Motorbike 2 seems to be the best one as
-it is always on 1st position (against 2nd position for motorbike 1).
-
-The "Slave / Master" Dip Switch is only a guess according to some other linked
-machines (eg: "Cadash"), and due to incomplete LAN RAM emulation, I haven't
-seen any visible effect 8(
-
-The "Motor Test" Dip Switch is a feature that is available (or not) in the
-"test mode". I can't tell for the moment if it has any effect during gameplay.
-
-2) 'wgpj'
-
-LAN stuff :
-
-Same stuff for the LAN RAM as in 'wgp' (the ROMS for CPUB are the same) ...
-
-Dip Switches :
-
-Same as the ones for 'wgp' if you except the "Coinage" Dip Switches.
-
-3) 'wgp2'
-
-LAN stuff :
-
-I haven't tested the LAN stuff for the moment.
-
-Dip Switches :
-
-They are almost the same as for 'wgpj' : the only is that there is no
-"Motor Test" Dip Switch has this feature is ALWAYS available in the "test mode".
-
-4) 'wgpjoy'
-
-LAN stuff :
-
-It is very surprising, but you also find the text about the LAN stuff in
-the ROMS (still version 1.06), but you can't perform lan tests in the
-"test mode".
-
-5) 'wgpjoya'
-
-LAN stuff :
-
-It is very surprising, but you also find the text about the LAN stuff in
-the ROMS (still version 1.06), but you can't perform lan tests in the
-"test mode".
-
-As the LAN version is the same, I'll have to look at the code to see where
-the differences are.
-
-***************************************************************************/
+/*
+ * World Grand Prix    (c) Taito Corporation 1989
+ *
+ * David Graves
+ *
+ * (Thanks to Richard Bush and the Raine team for their
+ * preliminary driver.)
+ *
+ * It seems likely there are a LOT of undumped versions of this game...
+ * If you have access to a board, please check the rom numbers to see if
+ * any are different from the ones listed below.
+ *
+ * World Grand Prix runs on hardware which is pretty different from the
+ * system Taito commonly used for their pseudo-3d racing games of the
+ * time, the Z system. Different screen and sprite hardware is used.
+ * There's also a LAN hookup (for multiple machines).
+ *
+ * As well as a TC0100SCN tilemap generator (two 64x64 layers of 8x8
+ * tiles and a layer of 8x8 tiles with graphics data taken from RAM)
+ * there's a "piv" tilemap generator, which creates three scrollable
+ * row-scrollable zoomable 64x64 tilemaps composed of 16x16 tiles.
+ *
+ * As well as these six tilemap layers, there is a sprite layer with
+ * individually zoomable / rotatable sprites. Big sprites are created
+ * from 16x16 gfx chunks via a sprite mapping area in RAM.
+ *
+ * The piv and sprite layers are rotatable (but not individually, only
+ * together).
+ *
+ * World Grand Prix has twin 68K CPUs which communicate via $4000 bytes
+ * of shared ram.
+ *
+ * There is a Z80 as well, which takes over sound duties. Commands are
+ * written to it by the one of the 68000s (the same as Taito F2 games).
+ *
+ * Dumper's info (Raine)
+ *
+ *     TC0100SCN - known
+ *     TC0140SYT - known
+ *     TC0170ABT - ?
+ *     TC0220IOC - known
+ *     TC0240PBJ - motion objects ??
+ *     TC0250SCR - piv tilemaps ?? [TC0280GRD was a rotatable tilemap chip in DonDokoD, also 1989]
+ *     TC0260DAR - color related, paired with TC0360PRI in many F2 games
+ *     TC0330CHL - ? (perhaps lan related)
+ * This game has LAN interface board, it uses uPD72105C.
+ *
+ * Video Map
+ *
+ * 400000 area is used for sprites. The game does tile mapping
+ *     in ram to create big sprites from the 16x16 tiles of gfx0.
+ *     See notes in \vidhrdw\ for details.
+ *
+ * 500000 area is for the "piv" tilemaps.
+ *     See notes in \vidhrdw\ for details.
+ *
+ * TODO
+ *
+ * Offer fake-dip selectable analogue steer
+ *
+ * Is piv/sprite layers rotation control at 0x600000 ?
+ *
+ * Verify y-zoom is correct on the stages that use it (including Wgp2
+ * default course). Row zoom may be hard to verify, but Wgp2 course
+ * selection screen is probably a good test.
+ *
+ * Implement proper positioning/zoom/rotation for sprites.
+ *
+ * (The current sprite coord calculations are kludgy and flawed and
+ * ignore four control words. The sprites also seem jerky
+ * and have [int?] timing glitches.)
+ *
+ * DIP coinage
+ *
+ * Wgp
+ *
+ * Analogue brake pedal works but won't register in service mode.
+ *
+ * $28336 is code that shows brake value in service mode.
+ * $ac3e sub (called off int4) at $ac78 does three calcs to the six
+ *     AD values: results are stored at ($d22 / $d24 / $d26,A5)
+ *     It is the third one, ($d26,A5) which gets displayed
+ *     in service mode as brake.
+ *
+ * Wgp2
+ *
+ * Piv y zoom may be imperfect. Check the up/down hill part of the
+ * default course. The road looks a little odd.
+ *
+ * Sprite colors seem ok except smoke after you crash. (And one sign on
+ * first bend of default course doesn't go yellow for a few frames.)
+ *
+ * [Used to die with common ram error. When CPUA enables CPUB, CPUB
+ * writes to $140000/2 - unfortunately while CPUA is in the middle of
+ * testing that ram. We hack prog for CPUB to disable the writes.]
+ *
+ * [Wgp stopped with LAN error. (Looks like CPUB tells CPUA what is wrong
+ * with LAN in shared ram $142048. Examined at $e57c which prints out
+ * relevant lan error message). Ended up at $e57c from $b14e-xx code
+ * section. CPUA does PEA of $e57c which is the fallback if CPUB doesn't
+ * respond in timely fashion to command 0x1 poked by code at $b1a6.
+ *
+ * CPUB $830c-8332 loops waiting for command 1-8 in $140002 from CPUA.
+ * it executes this then clears $140002 to indicate command completed.
+ * It wasn't clearing this fast enough for CPUA, because $142048 wasn't
+ * clear:- and that affects the amount of code command 0x1 runs.
+ *
+ * CPUB code at $104d8 had already detected error on LAN and set $142048
+ * to 4. We now return correct lan status read from $380000, so
+ * no LAN problem is detected.]
+ *
+ * Code Documentation
+ *
+ * CPUA
+ *
+ * $1064e main game loop starting with a trap#$5
+ *
+ * Calls $37e78 sub off which spriteram eventually gets updated
+ *
+ * Strangely main loop does not seem to be synced to any interrupt.
+ * This may be why the sprites are so glitchy and don't seem to
+ * update every frame. Maybe trap#$5 should be getting us to a known
+ * point in the frame ??
+ *
+ * $21f4 copies sprite tilemapping data from data rom to tilemap
+ * area then flows into:
+ *
+ * $223c code that fills a sprite entry in spriteram
+ *
+ * [$12770 - $133cd seems to be an irregular lookup table used to
+ * calculate extra zoom word poked into each sprite entry.]
+ *
+ * $23a8 picks data out of data rom and stores it to sprite tile-
+ * mapping area by heading through to $21f4. (May also enter sprite
+ * details into spriteram.) It uses $a0000 area of data rom.
+ *
+ * (Alternate entry point at $23c2 uses $90000 area of data rom.)
+ *
+ * $25ee routine stores data from rom into sprite tilemapping area
+ * including the bad parts that produce junk sprites.
+ *
+ * It calls interesting sub at $25be which has a table of the number
+ * of sequential words to be pulled out of the data rom, depending
+ * on the first word value in the data rom for that entry ("code").
+ * Each code will pull out the following multiple of 16 words:
+ *
+ *     Code  Words   Tiles    Actual data rom entry
+ *      0      1      4x4      [same]
+ *      1      2      8x4      [same]
+ *      2      4      8x8      [same]
+ *      3      3      12x4     [same, see $98186]
+ *      4      6      12x8
+ *      5      9      12x12    [same]
+ *      6      2      4x8      [WRONG! says 8x12 in data rom, see $982bf]
+ *      7      6      8x12     [WRONG! says 4x8 in data rom]
+ *      8      1      (2x2)*4  [2x2 in data rom]  (copies 12 unwanted
+ *                                       words - causing junk sprites)
+ *
+ * $4083c0-47f in sprite mapping area has junk words - due to code 7
+ * making it read 6*16 words. 0x60 words are copied from the data rom
+ * when 0x20 would be correct. Careless programming: in the lookup
+ * table Taito got codes 6 and 7 back to front. Enable the patch in
+ * init_wgp to correct this... I can't see what changes.
+ *
+ * I'm guessing sprites may be variable size, and the junk sprites
+ * mapped +0x9b80-9d80 are 2x2 tiles rather than 4x4.
+ *
+ * If we only use the first 4 tilemapping words, then the junk sprites
+ * look fine. But their spacing is bad: they have gaps left between
+ * them. They'll need to be magnified to 2x size - the pixel zoom
+ * value must do this automatically.
+ *
+ * This ties in with the lookup table we need to draw the sprites:
+ * it makes sense if our standard 4x4 tile sprite is actually 4 2x2
+ * sprites.
+ *
+ * But what tells the sprite hardware if a sprite is 2x2 or 4x4 ??
+ *
+ * Data rom entry
+ *
+ * +0x00  Control word
+ *         (determines how many words copied to tilemapping area)
+ *
+ * +0x01  Sprite X size  [tiles]
+ *         (2,4,8 or 12)
+ *
+ * +0x02  Sprite Y size  [tiles]
+ *         (2,4,8 or 12)
+ *
+ * +0x03  sprite tile words, total (X size * Y size)
+ *  on...
+ *
+ * The X size and Y size values don't seem to be used by the game, and
+ * may be a hangover from the gfx development system used.
+ *
+ * Data Rom
+ *
+ * $80000-$8ffff   piv tilemaps, preceded by lookup table
+ * $90000-$9ffff   sprite tilemap data, preceded by lookup table
+ * $a0000-$affff   sprite tilemap data, preceded by lookup table
+ * $b0000-$cffff   TC0100SCN tilemaps, preceded by lookup table
+ *
+ *     Note that only just over half this space is used, rest is
+ *     0xff fill.
+ *
+ * $d0000-$dffff is the pivot port data table
+ *
+ *     Four separate start points are available, contained in the
+ *     first 4 long words.
+ *
+ *     (Data words up to $da410 then 0xff fill)
+ *
+ * $e0000-$e7ffe is a logarithmic curve table
+ *
+ *     This is used to look up perceived height of an object at
+ *     "distance" (offset/2).
+ *
+ *     ffff 8000 5555 4000 3333 2aaa  etc.
+ *     (tapering to value of 4 towards the end)
+ *
+ *     The sprite routine shifts this one bit right and subtracts one
+ *     before poking into spriteram. Hence 4 => 1
+ *
+ * $e7fff-$e83fe is an unknown word table
+ * $e83ff-$effff empty (0xff fill)
+ * $f0000-$f03ff unknown lookup table
+ * $f0400-$fcbff series of unknown lookup tables
+ *
+ *     Seems to be a series of (zoom/rotate ??) lookup
+ *     tables all $400 words long. (Total no. of tables = 25?)
+ *
+ *     Each table starts at zero and tends upwards: the first reaches 0xfe7.
+ *     The final one reaches 0x3ff (i.e. each successive word is 1 higher
+ *     than the last). The values in the tables tend to go up smoothly but
+ *     with discontinuities at regular intervals. The intervals change
+ *     between tables.
+ *
+ * $fcc00-$fffff empty (0xff fill)
+ *
+ * Additional notes :
+ *
+ * 1) 'wgp' and 'wgpj'
+ *
+ * LAN stuff :
+ *
+ * LAN RAM seems to be 0x4000 bytes wide (0x380000-0x383fff in CPUB)
+ *
+ * Lan tests start at 0x00f86a (CPUB) where a copy of the 256 bytes from
+ * 0x00f8d4 is made to 0x383f00. This is text about the version of the LAN
+ * stuff ("1990 VER 1.06") . Note that at least version 1.05 is required.
+ *
+ * Dip Switches :
+ *
+ * To see the effect of the "Communication" Dip Switch you must add the memory
+ * read/write handlers for 0x380000 to 0x383fff instead of using the 'lan_status_r'
+ * one. Of course, there will be an error message, but this might help in
+ * finding the useful addresses in the LAN RAM.
+ *
+ * Note that the first time you run the game with the new handlers (I've put
+ * standard RAM, let me know if you have a better idea), you'll need to reset
+ * the game ! Is it because the tests in CPUB are too late ?
+ *
+ * In the "test mode", if "Communication" Dip Switch is ON, you'll see "NG"
+ * ("Not Good") under each machine ID (this is logical).
+ *
+ * Be aware that the "Machine ID" Dip Switch must be set to 1, or the tests are
+ * NOT performed (I can't explain why for the moment) !
+ *
+ * The "Machine ID" determines which motorbike you will use and has an incidence
+ * on the start position on the grid. Motorbike 2 seems to be the best one as
+ * it is always on 1st position (against 2nd position for motorbike 1).
+ *
+ * The "Slave / Master" Dip Switch is only a guess according to some other linked
+ * machines (eg: "Cadash"), and due to incomplete LAN RAM emulation, I haven't
+ * seen any visible effect 8(
+ *
+ * The "Motor Test" Dip Switch is a feature that is available (or not) in the
+ * "test mode". I can't tell for the moment if it has any effect during gameplay.
+ *
+ * 2) 'wgpj'
+ *
+ * LAN stuff :
+ *
+ * Same stuff for the LAN RAM as in 'wgp' (the ROMS for CPUB are the same) ...
+ *
+ * Dip Switches :
+ *
+ * Same as the ones for 'wgp' if you except the "Coinage" Dip Switches.
+ *
+ * 3) 'wgp2'
+ *
+ * LAN stuff :
+ *
+ * I haven't tested the LAN stuff for the moment.
+ *
+ * Dip Switches :
+ *
+ * They are almost the same as for 'wgpj' : the only is that there is no
+ * "Motor Test" Dip Switch has this feature is ALWAYS available in the "test mode".
+ *
+ * 4) 'wgpjoy'
+ *
+ * LAN stuff :
+ *
+ * It is very surprising, but you also find the text about the LAN stuff in
+ * the ROMS (still version 1.06), but you can't perform lan tests in the
+ * "test mode".
+ *
+ * 5) 'wgpjoya'
+ *
+ * LAN stuff :
+ *
+ * It is very surprising, but you also find the text about the LAN stuff in
+ * the ROMS (still version 1.06), but you can't perform lan tests in the
+ * "test mode".
+ *
+ * As the LAN version is the same, I'll have to look at the code to see where
+ * the differences are.
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -385,8 +361,10 @@ static WRITE16_HANDLER( sharedram_w )
 static void parse_control(void)
 {
 	/* bit 0 enables cpu B */
-	/* however this fails when recovering from a save state
-       if cpu B is disabled !! */
+	/*
+	 * however this fails when recovering from a save state
+	 * if cpu B is disabled !!
+	 */
 	cpunum_set_input_line(2, INPUT_LINE_RESET, (cpua_ctrl &0x1) ? CLEAR_LINE : ASSERT_LINE);
 
 	/* bit 1 is "vibration" acc. to test mode */
@@ -404,20 +382,17 @@ static WRITE16_HANDLER( cpua_ctrl_w )	/* assumes Z80 sandwiched between 68Ks */
 }
 
 
-/***********************************************************
-                        INTERRUPTS
-***********************************************************/
-
-/* 68000 A */
-
-
+/**
+ * 68000 A
+ */
 void wgp_interrupt6(int x)
 {
 	cpunum_set_input_line(0,6,HOLD_LINE);
 }
 
-/* 68000 B */
-
+/**
+ * 68000 B
+ */
 void wgp_cpub_interrupt6(int x)
 {
 	cpunum_set_input_line(2,6,HOLD_LINE);	/* assumes Z80 sandwiched between the 68Ks */
@@ -425,21 +400,16 @@ void wgp_cpub_interrupt6(int x)
 
 
 
-/***** Routines for particular games *****/
-
-/* FWIW offset of 10000,10500 on ints can get CPUB obeying the
-   first CPUA command the same frame; probably not necessary */
-
+/**
+ * FWIW offset of 10000,10500 on ints can get CPUB obeying the
+ * first CPUA command the same frame; probably not necessary
+ */
 static INTERRUPT_GEN( wgp_cpub_interrupt )
 {
 	timer_set(TIME_IN_CYCLES(200000-500,0),0, wgp_cpub_interrupt6);
 	cpunum_set_input_line(2, 4, HOLD_LINE);
 }
 
-
-/**********************************************************
-                         GAME INPUTS
-**********************************************************/
 
 static READ16_HANDLER( lan_status_r )
 {
@@ -450,21 +420,22 @@ static READ16_HANDLER( lan_status_r )
 
 static WRITE16_HANDLER( rotate_port_w )
 {
-	/* This port may be for piv/sprite layer rotation.
-
-    Wgp2 pokes a single set of values (see 2 routines from
-    $4e4a), so if this is rotation then Wgp2 *doesn't* use
-    it.
-
-    Wgp pokes a wide variety of values here, which appear
-    to move up and down as rotation control words might.
-    See $ae06-d8 which pokes piv ctrl words, then pokes
-    values to this port.
-
-    There is a lookup area in the data rom from $d0000-$da400
-    which contains sets of 4 words (used for ports 0-3).
-    NB: port 6 is not written.
-    */
+	/*
+	 * This port may be for piv/sprite layer rotation.
+	 *
+	 * Wgp2 pokes a single set of values (see 2 routines from
+	 * $4e4a), so if this is rotation then Wgp2 *doesn't* use
+	 * it.
+	 *
+	 * Wgp pokes a wide variety of values here, which appear
+	 * to move up and down as rotation control words might.
+	 * See $ae06-d8 which pokes piv ctrl words, then pokes
+	 * values to this port.
+	 *
+	 * There is a lookup area in the data rom from $d0000-$da400
+	 * which contains sets of 4 words (used for ports 0-3).
+	 * NB: port 6 is not written.
+	 */
 
 	switch (offset)
 	{
@@ -546,17 +517,15 @@ logerror("CPU #0 PC %06x: warning - read unmapped a/d input offset %06x\n",activ
 
 static WRITE16_HANDLER( wgp_adinput_w )
 {
-	/* Each write invites a new interrupt as soon as the
-       hardware has got the next a/d conversion ready. We set a token
-       delay of 10000 cycles although our inputs are always ready. */
+	/*
+	 * Each write invites a new interrupt as soon as the
+	 * hardware has got the next a/d conversion ready. We set a token
+	 * delay of 10000 cycles although our inputs are always ready.
+	 */
 
 	timer_set(TIME_IN_CYCLES(10000,0),0, wgp_interrupt6);
 }
 
-
-/**********************************************************
-                          SOUND
-**********************************************************/
 
 static INT32 banknum = -1;
 
@@ -587,10 +556,6 @@ READ16_HANDLER( wgp_sound_r )
 }
 
 
-/*****************************************************************
-                         MEMORY STRUCTURES
-*****************************************************************/
-
 static ADDRESS_MAP_START( wgp_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM)	/* main CPUA ram */
@@ -618,7 +583,7 @@ static ADDRESS_MAP_START( wgp_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x320000, 0x32000f) AM_WRITE(TC0100SCN_ctrl_word_0_w)
 	AM_RANGE(0x400000, 0x40bfff) AM_WRITE(MWA16_RAM) AM_BASE(&wgp_spritemap) AM_SIZE(&wgp_spritemap_size)
 	AM_RANGE(0x40c000, 0x40dfff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)	/* sprite ram */
-	AM_RANGE(0x40fff0, 0x40fff1) AM_WRITE(MWA16_NOP)	// ?? (writes 0x8000 and 0 alternately - Wgp2 just 0)
+	AM_RANGE(0x40fff0, 0x40fff1) AM_WRITE(MWA16_NOP)	/* ?? (writes 0x8000 and 0 alternately - Wgp2 just 0) */
 	AM_RANGE(0x500000, 0x501fff) AM_WRITE(MWA16_RAM)	/* unknown/unused */
 	AM_RANGE(0x502000, 0x517fff) AM_WRITE(wgp_pivram_word_w) AM_BASE(&wgp_pivram)	/* piv tilemaps */
 	AM_RANGE(0x520000, 0x52001f) AM_WRITE(wgp_piv_ctrl_word_w) AM_BASE(&wgp_piv_ctrlram)
@@ -631,10 +596,12 @@ static ADDRESS_MAP_START( wgp_cpub_readmem, ADDRESS_SPACE_PROGRAM, 16 )	/* LAN a
 	AM_RANGE(0x100000, 0x103fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x140000, 0x143fff) AM_READ(sharedram_r)
 	AM_RANGE(0x200000, 0x200003) AM_READ(wgp_sound_r)
-//  AM_RANGE(0x380000, 0x383fff) AM_READ(MRA16_RAM) // LAN RAM
-	AM_RANGE(0x380000, 0x380001) AM_READ(lan_status_r)	// ??
-	// a lan input area is read somewhere above the status
-	// (make the status return 0 and log)...
+/* AM_RANGE(0x380000, 0x383fff) AM_READ(MRA16_RAM) // LAN RAM */
+	AM_RANGE(0x380000, 0x380001) AM_READ(lan_status_r)	/* ?? */
+	/*
+	 * a lan input area is read somewhere above the status
+	 * (make the status return 0 and log)...
+	 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( wgp_cpub_writemem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -642,11 +609,9 @@ static ADDRESS_MAP_START( wgp_cpub_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100000, 0x103fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x140000, 0x143fff) AM_WRITE(sharedram_w)
 	AM_RANGE(0x200000, 0x200003) AM_WRITE(wgp_sound_w)
-//  AM_RANGE(0x380000, 0x383fff) AM_WRITE(MWA16_RAM)    // LAN RAM
+/* AM_RANGE(0x380000, 0x383fff) AM_WRITE(MWA16_RAM)    // LAN RAM */
 ADDRESS_MAP_END
 
-
-/***************************************************************************/
 
 static ADDRESS_MAP_START( z80_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
@@ -676,26 +641,23 @@ static ADDRESS_MAP_START( z80_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/***********************************************************
-                      INPUT PORTS, DIPs
-***********************************************************/
-
-/* Duplicated macros from most other Taito drivers :
-
-    asuka.c
-    exzisus.c
-    ninjaw.c
-    opwolf.c
-    othunder.c
-    taito_b.c
-    taito_f2.c
-    taito_h.c
-    taito_l.c
-    taito_x.c
-    taitoair.c
-    topspeed.c
-    warriorb.c
-*/
+/*
+ * Duplicated macros from most other Taito drivers :
+ *
+ *  asuka.c
+ *  exzisus.c
+ *  ninjaw.c
+ *  opwolf.c
+ *  othunder.c
+ *  taito_b.c
+ *  taito_f2.c
+ *  taito_h.c
+ *  taito_l.c
+ *  taito_x.c
+ *  taitoair.c
+ *  topspeed.c
+ *  warriorb.c
+ */
 
 /* Same as TAITO_DIFFICULTY_8 in most Taito drivers. */
 #define TAITO_DIFFICULTY_8 \
@@ -754,8 +716,10 @@ ADDRESS_MAP_END
 
 /* Driver specific macros */
 
-/* Slightly different from TAITO_COINAGE_WORLD_8 in MANY Taito drivers :
-   1C_7C instead of 1C_6C for "Coin B". */
+/*
+ * Slightly different from TAITO_COINAGE_WORLD_8 in MANY Taito drivers :
+ * 1C_7C instead of 1C_6C for "Coin B".
+ */
 #define WGP_COINAGE_WORLD_8 \
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) ) \
 	PORT_DIPSETTING(    0x00, DEF_STR( 4C_1C ) ) \
@@ -782,7 +746,7 @@ ADDRESS_MAP_END
 
 INPUT_PORTS_START( wgp )
 	PORT_START /* DSW A */
-	PORT_DIPNAME( 0x01, 0x01, "Motor Test" )				// Only available in "test mode"
+	PORT_DIPNAME( 0x01, 0x01, "Motor Test" )				/* Only available in "test mode" */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	TAITO_WGP_DSWA_2_4
@@ -839,23 +803,29 @@ INPUT_PORTS_START( wgp )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	/* accel */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	/* brake */
 
-/* It's not clear for accel and brake which is the input and
-   which the offset, but that doesn't matter. These continuous
-   inputs are replaced by discrete values derived from the fake
-   input port above, so keyboard control is feasible. */
+/*
+ * It's not clear for accel and brake which is the input and
+ * which the offset, but that doesn't matter. These continuous
+ * inputs are replaced by discrete values derived from the fake
+ * input port above, so keyboard control is feasible.
+ */
 
-//  PORT_START  /* accel, 0-255 */
-//  PORT_BIT( 0xff, 0x00, IPT_AD_STICK_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(20) PORT_KEYDELTA(25) PORT_REVERSE PORT_PLAYER(1)
+/*
+ * PORT_START accel, 0-255
+ * PORT_BIT( 0xff, 0x00, IPT_AD_STICK_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(20) PORT_KEYDELTA(25) PORT_REVERSE PORT_PLAYER(1)
+ */
 
 	PORT_START	/* steer */
 	PORT_BIT( 0xff, 0x80, IPT_AD_STICK_X ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(20) PORT_KEYDELTA(25) PORT_REVERSE PORT_PLAYER(1)
 
-//  PORT_START  /* steer offset */
+/* PORT_START steer offset */
 
-//  PORT_START  /* accel offset */
+/* PORT_START accel offset */
 
-//  PORT_START  /* brake, 0-0x30: needs to start at 0xff; then 0xcf is max brake */
-//  PORT_BIT( 0xff, 0xff, IPT_AD_STICK_X ) PORT_MINMAX(0xcf,0xff) PORT_SENSITIVITY(10) PORT_KEYDELTA(5) PORT_PLAYER(2)
+/*
+ * PORT_START brake, 0-0x30: needs to start at 0xff; then 0xcf is max brake
+ * PORT_BIT( 0xff, 0xff, IPT_AD_STICK_X ) PORT_MINMAX(0xcf,0xff) PORT_SENSITIVITY(10) PORT_KEYDELTA(5) PORT_PLAYER(2)
+ */
 
 	PORT_START	/* unknown */
 	PORT_BIT( 0xff, 0x00, IPT_AD_STICK_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(20) PORT_KEYDELTA(10) PORT_PLAYER(2)
@@ -864,7 +834,7 @@ INPUT_PORTS_END
 /* Same as 'wgp', but different coinage */
 INPUT_PORTS_START( wgpj )
 	PORT_START /* DSW A */
-	PORT_DIPNAME( 0x01, 0x01, "Motor Test" )				// Only available in "test mode"
+	PORT_DIPNAME( 0x01, 0x01, "Motor Test" )				/* Only available in "test mode" */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	TAITO_WGP_DSWA_2_4
@@ -921,23 +891,29 @@ INPUT_PORTS_START( wgpj )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	/* accel */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	/* brake */
 
-/* It's not clear for accel and brake which is the input and
-   which the offset, but that doesn't matter. These continuous
-   inputs are replaced by discrete values derived from the fake
-   input port above, so keyboard control is feasible. */
+/*
+ * It's not clear for accel and brake which is the input and
+ * which the offset, but that doesn't matter. These continuous
+ * inputs are replaced by discrete values derived from the fake
+ * input port above, so keyboard control is feasible.
+ */
 
-//  PORT_START  /* accel, 0-255 */
-//  PORT_BIT( 0xff, 0x00, IPT_AD_STICK_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(20) PORT_KEYDELTA(25) PORT_REVERSE PORT_PLAYER(1)
+/*
+ * PORT_START accel, 0-255
+ * PORT_BIT( 0xff, 0x00, IPT_AD_STICK_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(20) PORT_KEYDELTA(25) PORT_REVERSE PORT_PLAYER(1)
+ */
 
 	PORT_START	/* steer */
 	PORT_BIT( 0xff, 0x80, IPT_AD_STICK_X ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(20) PORT_KEYDELTA(25) PORT_REVERSE PORT_PLAYER(1)
 
-//  PORT_START  /* steer offset */
+/* PORT_START steer offset */
 
-//  PORT_START  /* accel offset */
+/* PORT_START accel offset */
 
-//  PORT_START  /* brake, 0-0x30: needs to start at 0xff; then 0xcf is max brake */
-//  PORT_BIT( 0xff, 0xff, IPT_AD_STICK_X ) PORT_MINMAX(0xcf,0xff) PORT_SENSITIVITY(10) PORT_KEYDELTA(5) PORT_PLAYER(2)
+/*
+ * PORT_START brake, 0-0x30: needs to start at 0xff; then 0xcf is max brake
+ * PORT_BIT( 0xff, 0xff, IPT_AD_STICK_X ) PORT_MINMAX(0xcf,0xff) PORT_SENSITIVITY(10) PORT_KEYDELTA(5) PORT_PLAYER(2)
+ */
 
 	PORT_START	/* unknown */
 	PORT_BIT( 0xff, 0x00, IPT_AD_STICK_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(20) PORT_KEYDELTA(10) PORT_PLAYER(2)
@@ -1066,32 +1042,34 @@ INPUT_PORTS_START( wgp2 )	/* Wgp2 has no "lumps" ? */
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	/* accel */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	/* brake */
 
-/* It's not clear for accel and brake which is the input and
-   which the offset, but that doesn't matter. These continuous
-   inputs are replaced by discrete values derived from the fake
-   input port above, so keyboard control is feasible. */
+/*
+ * It's not clear for accel and brake which is the input and
+ * which the offset, but that doesn't matter. These continuous
+ * inputs are replaced by discrete values derived from the fake
+ * input port above, so keyboard control is feasible.
+ */
 
-//  PORT_START  /* accel, 0-255 */
-//  PORT_BIT( 0xff, 0x00, IPT_AD_STICK_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(20) PORT_KEYDELTA(25) PORT_REVERSE PORT_PLAYER(1)
+/*
+ * PORT_START accel, 0-255
+ * PORT_BIT( 0xff, 0x00, IPT_AD_STICK_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(20) PORT_KEYDELTA(25) PORT_REVERSE PORT_PLAYER(1)
+ */
 
 	PORT_START	/* steer */
 	PORT_BIT( 0xff, 0x80, IPT_AD_STICK_X ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(20) PORT_KEYDELTA(25) PORT_REVERSE PORT_PLAYER(1)
 
-//  PORT_START  /* steer offset */
+/* PORT_START steer offset */
 
-//  PORT_START  /* accel offset */
+/* PORT_START accel offset */
 
-//  PORT_START  /* brake, 0-0x30: needs to start at 0xff; then 0xcf is max brake */
-//  PORT_BIT( 0xff, 0xff, IPT_AD_STICK_X ) PORT_MINMAX(0xcf,0xff) PORT_SENSITIVITY(10) PORT_KEYDELTA(5) PORT_PLAYER(2)
+/*
+ * PORT_START brake, 0-0x30: needs to start at 0xff; then 0xcf is max brake
+ * PORT_BIT( 0xff, 0xff, IPT_AD_STICK_X ) PORT_MINMAX(0xcf,0xff) PORT_SENSITIVITY(10) PORT_KEYDELTA(5) PORT_PLAYER(2)
+ */
 
 	PORT_START	/* unknown */
 	PORT_BIT( 0xff, 0x00, IPT_AD_STICK_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(20) PORT_KEYDELTA(10) PORT_PLAYER(2)
 INPUT_PORTS_END
 
-
-/***********************************************************
-                        GFX DECODING
-***********************************************************/
 
 static const gfx_layout wgp_tilelayout =
 {
@@ -1126,8 +1104,10 @@ static const gfx_layout charlayout =
 	32*8	/* every sprite takes 32 consecutive bytes */
 };
 
-/* taitoic.c TC0100SCN routines expect scr stuff to be in second gfx
-   slot */
+/*
+ * taitoic.c TC0100SCN routines expect scr stuff to be in second gfx
+ * slot
+ */
 
 static const gfx_decode wgp_gfxdecodeinfo[] =
 {
@@ -1138,12 +1118,10 @@ static const gfx_decode wgp_gfxdecodeinfo[] =
 };
 
 
-/**************************************************************
-                           YM2610 (SOUND)
-**************************************************************/
-
-/* handler called by the YM2610 emulator when the internal timers cause an IRQ */
-static void irqhandler(int irq)	// assumes Z80 sandwiched between 68Ks
+/**
+ * Handler called by the YM2610 emulator when the internal timers cause an IRQ
+ */
+static void irqhandler(int irq)	/* assumes Z80 sandwiched between 68Ks */
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
 }
@@ -1156,14 +1134,13 @@ static struct YM2610interface ym2610_interface =
 };
 
 
-/***********************************************************
-                      MACHINE DRIVERS
-
-Wgp has high interleaving to prevent "common ram error".
-However sync to vblank is lacking, which is causing the
-graphics glitches.
-***********************************************************/
-
+/**
+ *                       MACHINE DRIVERS
+ *
+ * Wgp has high interleaving to prevent "common ram error".
+ * However sync to vblank is lacking, which is causing the
+ * graphics glitches.
+ */
 static MACHINE_START( wgp )
 {
 	state_save_register_global(cpua_ctrl);
@@ -1261,10 +1238,6 @@ static MACHINE_DRIVER_START( wgp2 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-                                   DRIVERS
-***************************************************************************/
-
 ROM_START( wgp )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 256K for 68000 code (CPU A) */
 	ROM_LOAD16_BYTE( "c32-25.12",      0x00000, 0x20000, CRC(0cc81e77) SHA1(435190bc24423e1e34134dff3cd4b79e120852d1) )
@@ -1300,22 +1273,26 @@ ROM_START( wgp )
 	ROM_REGION( 0x80000, REGION_SOUND2, 0 )	/* Delta-T samples */
 	ROM_LOAD( "c32-12.7",  0x00000, 0x80000, CRC(df48a37b) SHA1(c0c191f4b8a5f55c0f1e52dac9cd3f7d15adace6) )
 
-//  Pals (Guru dump)
-//  ROM_LOAD( "c32-13.14", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c32-14.19", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c32-15.52", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c32-16.54", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c32-17.53", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c32-18.64", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c32-19.27", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c32-20.67", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c32-21.85", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c32-22.24", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c32-23.13", 0x00000, 0x00???, NO_DUMP )
+/*
+ * Pals (Guru dump)
+ * ROM_LOAD( "c32-13.14", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c32-14.19", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c32-15.52", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c32-16.54", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c32-17.53", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c32-18.64", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c32-19.27", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c32-20.67", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c32-21.85", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c32-22.24", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c32-23.13", 0x00000, 0x00???, NO_DUMP )
+ */
 
-//  Pals on lan interface board
-//  ROM_LOAD( "c32-34", 0x00000, 0x00???, NO_DUMP )
-//  ROM_LOAD( "c32-35", 0x00000, 0x00???, NO_DUMP )
+/*
+ * Pals on lan interface board
+ * ROM_LOAD( "c32-34", 0x00000, 0x00???, NO_DUMP )
+ * ROM_LOAD( "c32-35", 0x00000, 0x00???, NO_DUMP )
+ */
 ROM_END
 
 ROM_START( wgpj )
@@ -1397,8 +1374,8 @@ ROM_START( wgpjoya )	/* Older joystick version ??? */
 	ROM_LOAD16_WORD_SWAP( "c32-10.9",  0x80000, 0x80000, CRC(a44c66e9) SHA1(b5fa978e43303003969033b8096fd68885cfc202) )	/* data rom */
 
 	ROM_REGION( 0x40000, REGION_CPU3, 0 )	/* 256K for 68000 code (CPU B) */
-	ROM_LOAD16_BYTE( "c32-46.64", 0x00000, 0x20000, CRC(64191891) SHA1(91d1d51478f1c2785470de0ac2a048e367f7ea48) )	// older rev?
-	ROM_LOAD16_BYTE( "c32-45.63", 0x00001, 0x20000, CRC(759b39d5) SHA1(ed4ccd295c5595bdcac965b59293efb3c21ce48a) )	// older rev?
+	ROM_LOAD16_BYTE( "c32-46.64", 0x00000, 0x20000, CRC(64191891) SHA1(91d1d51478f1c2785470de0ac2a048e367f7ea48) )	/* older rev? */
+	ROM_LOAD16_BYTE( "c32-45.63", 0x00001, 0x20000, CRC(759b39d5) SHA1(ed4ccd295c5595bdcac965b59293efb3c21ce48a) )	/* older rev? */
 
 	ROM_REGION( 0x1c000, REGION_CPU2, 0 )	/* Z80 sound cpu */
 	ROM_LOAD( "c32-61.34",   0x00000, 0x04000, CRC(2fcad5a3) SHA1(f0f658490655b521af631af763c07e37834dc5a0) )
@@ -1461,8 +1438,10 @@ ROM_START( wgp2 )
 	ROM_REGION( 0x80000, REGION_SOUND2, 0 )	/* delta-t samples */
 	ROM_LOAD( "c32-12.7", 0x00000, 0x80000, CRC(df48a37b) SHA1(c0c191f4b8a5f55c0f1e52dac9cd3f7d15adace6) )
 
-//  WGP2 security board (has TC0190FMC)
-//  ROM_LOAD( "c73-06", 0x00000, 0x00???, NO_DUMP )
+/*
+ * WGP2 security board (has TC0190FMC)
+ * ROM_LOAD( "c73-06", 0x00000, 0x00???, NO_DUMP )
+ */
 ROM_END
 
 

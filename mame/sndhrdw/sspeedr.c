@@ -1,6 +1,8 @@
 // license:CC0-1.0
 // copyright-holders:Colin Douglas Howell
-/* Super Speed Race analog sound circuits. */
+/*
+ * Super Speed Race analog sound circuits.
+ */
 
 #include "driver.h"
 #include "sspeedr.h"
@@ -14,8 +16,10 @@
 #define SSR_CRASH NODE_07
 #define SSR_SOUND_ON NODE_08
 
-/* The CD4006 sections form a 17-stage chain with feedback after 5 and
- * 17 clocks. The sound output is taken after the thirteenth stage. */
+/*
+ * The CD4006 sections form a 17-stage chain with feedback after 5 and
+ * 17 clocks. The sound output is taken after the thirteenth stage.
+ */
 static const struct discrete_lfsr_desc sspeedr_noise =
 {
 	DISC_CLK_IS_FREQ, 17, 1, 4, 16,
@@ -23,8 +27,10 @@ static const struct discrete_lfsr_desc sspeedr_noise =
 	1, 0, 12
 };
 
-/* Convert the inverting comparator bias to the equivalent non-inverting
- * Norton VCO thresholds. Keep the three integrator RC pairs distinct. */
+/*
+ * Convert the inverting comparator bias to the equivalent non-inverting
+ * Norton VCO thresholds. Keep the three integrator RC pairs distinct.
+ */
 #define SSR_VCO_BIAS (4.5 / (4.5 / 470000.0 + 4.0 / 270000.0))
 #define SSR_VCO(r1,r2,c) \
 	{ DISC_OP_AMP_OSCILLATOR_VCO_1 | DISC_OP_AMP_IS_NORTON, \
@@ -47,8 +53,10 @@ DISCRETE_SOUND_START( sspeedr_discrete )
 	DISCRETE_INPUT_LOGIC(SSR_CRASH)
 	DISCRETE_INPUTX_NOT(SSR_SOUND_ON, 1, 0, 1)
 
-	/* C30 smooths the weighted pedal currents before C18 stores speed.
-	 * C19 adds much more inertia in high gear than in low gear. */
+	/*
+	 * C30 smooths the weighted pedal currents before C18 stores speed.
+	 * C19 adds much more inertia in high gear than in low gear.
+	 */
 	DISCRETE_RCFILTER(NODE_10, 1, SSR_PEDAL, 100000, 1e-6)
 	DISCRETE_SWITCH(NODE_11, 1, SSR_ENGINE_ON, 0, NODE_10)
 	DISCRETE_RCFILTER(NODE_12, 1, NODE_11, 47000, 22e-6)
@@ -63,8 +71,10 @@ DISCRETE_SOUND_START( sspeedr_discrete )
 	DISCRETE_OP_AMP_VCO1(NODE_22, 1, NODE_15, &sspeedr_engine_vco[2])
 	DISCRETE_ADDER2(NODE_23, 1, NODE_20, NODE_21)
 	DISCRETE_CRFILTER(NODE_24, 1, NODE_23, 10000, 10e-6)
-	/* The third oscillator controls the MC3340 attenuation. Its nonlinear
-	 * gain and the diode mixer are approximated by amplitude modulation. */
+	/*
+	 * The third oscillator controls the MC3340 attenuation. Its nonlinear
+	 * gain and the diode mixer are approximated by amplitude modulation.
+	 */
 	DISCRETE_MULTADD(NODE_25, 1, NODE_22, 0.25, 0.1)
 	DISCRETE_MULTIPLY(NODE_26, SSR_ENGINE_ON, NODE_24, NODE_25)
 

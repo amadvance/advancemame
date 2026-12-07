@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/*****************************************************************************
-
-XX Mission (c) 1986 UPL
-
-    Driver by Uki
-
-    31/Mar/2001 -
-
-*****************************************************************************/
+/*
+ * XX Mission (c) 1986 UPL
+ *
+ *     Driver by Uki
+ *
+ *     31/Mar/2001 -
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -107,8 +105,6 @@ INTERRUPT_GEN( xxmissio_interrupt_s )
 	cpunum_set_input_line(1, 0, HOLD_LINE);
 }
 
-/****************************************************************************/
-
 static ADDRESS_MAP_START( readmem1, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 
@@ -200,8 +196,6 @@ static ADDRESS_MAP_START( writemem2, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xffff) AM_WRITE(shared_workram_w)
 ADDRESS_MAP_END
 
-/****************************************************************************/
-
 INPUT_PORTS_START( xxmissio )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -274,8 +268,6 @@ INPUT_PORTS_START( xxmissio )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_VBLANK )
 INPUT_PORTS_END
 
-/****************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	16,8,   /* 16*8 characters */
@@ -320,8 +312,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX2, 0x0000, &bglayout,     512, 16 }, /* BG */
 	{ -1 } /* end of array */
 };
-
-/****************************************************************************/
 
 static struct YM2203interface ym2203_interface_1 =
 {
@@ -379,8 +369,6 @@ static MACHINE_DRIVER_START( xxmissio )
 	MDRV_SOUND_ROUTE(2, "mono", 0.15)
 	MDRV_SOUND_ROUTE(3, "mono", 0.40)
 MACHINE_DRIVER_END
-
-/****************************************************************************/
 
 ROM_START( xxmissio )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* CPU1 */

@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/**********************************************************
+/*
  * IY register related opcodes (FD prefix)
- **********************************************************/
+ */
 OP(fd,00) { illegal_1(); op_00();									} /* DB   FD          */
 OP(fd,01) { illegal_1(); op_01();									} /* DB   FD          */
 OP(fd,02) { illegal_1(); op_02();									} /* DB   FD          */

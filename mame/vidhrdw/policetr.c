@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    P&P Marketing Police Trainer hardware
-
-***************************************************************************/
+/*
+ * P&P Marketing Police Trainer hardware
+ */
 
 #include "driver.h"
 #include "cpu/mips/r3000.h"
@@ -35,12 +33,6 @@ static UINT32 srcbitmap_height_mask;
 
 
 
-/*************************************
- *
- *  Video system start
- *
- *************************************/
-
 VIDEO_START( policetr )
 {
 	/* the source bitmap is in ROM */
@@ -56,12 +48,6 @@ VIDEO_START( policetr )
 }
 
 
-
-/*************************************
- *
- *  Display list processor
- *
- *************************************/
 
 static void render_display_list(offs_t offset)
 {
@@ -145,12 +131,6 @@ static void render_display_list(offs_t offset)
 }
 
 
-
-/*************************************
- *
- *  Video controller writes
- *
- *************************************/
 
 WRITE32_HANDLER( policetr_video_w )
 {
@@ -263,12 +243,6 @@ WRITE32_HANDLER( policetr_video_w )
 
 
 
-/*************************************
- *
- *  Video controller reads
- *
- *************************************/
-
 READ32_HANDLER( policetr_video_r )
 {
 	int inputval;
@@ -304,8 +278,10 @@ READ32_HANDLER( policetr_video_r )
 		case 0x04:
 			return srcbitmap[(src_yoffs & srcbitmap_height_mask) * SRCBITMAP_WIDTH + src_xoffs % SRCBITMAP_WIDTH] << 24;
 
-		/* latch 0x50 is read at IRQ 4; the top 2 bits are checked. If they're not 0,
-            they skip the rest of the interrupt processing */
+		/*
+		 * latch 0x50 is read at IRQ 4; the top 2 bits are checked. If they're not 0,
+		 *  they skip the rest of the interrupt processing
+		 */
 		case 0x50:
 			return 0;
 	}
@@ -317,12 +293,6 @@ READ32_HANDLER( policetr_video_r )
 
 
 
-
-/*************************************
- *
- *  Palette access
- *
- *************************************/
 
 WRITE32_HANDLER( policetr_palette_offset_w )
 {
@@ -348,12 +318,6 @@ WRITE32_HANDLER( policetr_palette_data_w )
 }
 
 
-
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
 
 VIDEO_UPDATE( policetr )
 {

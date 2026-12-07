@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Curt Coder
-/* National Semiconductor COP400 */
+/*
+ * National Semiconductor COP400
+ */
 
 #include "cpuintrf.h"
 #include "debugger.h"

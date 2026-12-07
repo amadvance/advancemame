@@ -1,64 +1,56 @@
 // license:BSD-3-Clause
 // copyright-holders:Frank Palazzolo
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
----
-
-The Video system used in Space Tactics is unusual.
-Here are my notes on how the video system works:
-
-There are 4, 4K pages of Video RAM. (B,D,E & F)
-
-The first 1K of each VRAM page contains the following:
-0 0 V V V V V H H H H H   offset value for each 8x8 bitmap
-     (v-tile)  (h-tile)
-
-The offset values are used to generate an access into the
-last 2K of the VRAM page:
-1 D D D D D D D D V V V   here we find 8x8 character data
-     (offset)    (line)
-
-In addition, in Page B, the upper nibble of the offset is
-also used to select the color palette for the tile.
-
-Page B, D, E, and F all work similarly, except that pages
-D, E, and F can be offset from Page B by a given
-number of scanlines, based on the contents of the offset
-RAM
-
-The offset RAM is addressed in this format:
-1 0 0 0 P P P V V V V V V V V V
-        (Page)   (scanline)
-Page 4=D, 5=E, 6=F
-
-Page D, E, and F are drawn offset from the top of the screen,
-starting on the first scanline which contains a 1 in the
-appropriate memory location
-
----
-
-The composited monitor image is seen in a mirror.  It appears
-to move when the player moves the handle, due to motors which
-tilt the mirror up and down, and the monitor left and right.
-
----
-
-As if this wasn't enough, there are also "3D" fire beams made
-of 120 green LED's which are on a mechanism in front of the mirror.
-Along with a single red "sight" LED.  I am reading in the sequence
-ROMS and building up a character set to simulate the LEDS with
-conventional character graphics.
-
-Finally, there is a score display made of 7-segment LEDS, along
-with Credits, Barriers, and Rounds displays made of some other
-type of LED bar graphs.  I'm displaying them the best I can on the
-bottom line of the screen
-
-***************************************************************************/
+/*
+ *   vidhrdw.c
+ *
+ *   Functions to emulate the video hardware of the machine.
+ *
+ * The Video system used in Space Tactics is unusual.
+ * Here are my notes on how the video system works:
+ *
+ * There are 4, 4K pages of Video RAM. (B,D,E & F)
+ *
+ * The first 1K of each VRAM page contains the following:
+ * 0 0 V V V V V H H H H H   offset value for each 8x8 bitmap
+ *      (v-tile)  (h-tile)
+ *
+ * The offset values are used to generate an access into the
+ * last 2K of the VRAM page:
+ * 1 D D D D D D D D V V V   here we find 8x8 character data
+ *      (offset)    (line)
+ *
+ * In addition, in Page B, the upper nibble of the offset is
+ * also used to select the color palette for the tile.
+ *
+ * Page B, D, E, and F all work similarly, except that pages
+ * D, E, and F can be offset from Page B by a given
+ * number of scanlines, based on the contents of the offset
+ * RAM
+ *
+ * The offset RAM is addressed in this format:
+ * 1 0 0 0 P P P V V V V V V V V V
+ *         (Page)   (scanline)
+ * Page 4=D, 5=E, 6=F
+ *
+ * Page D, E, and F are drawn offset from the top of the screen,
+ * starting on the first scanline which contains a 1 in the
+ * appropriate memory location
+ *
+ * The composited monitor image is seen in a mirror.  It appears
+ * to move when the player moves the handle, due to motors which
+ * tilt the mirror up and down, and the monitor left and right.
+ *
+ * As if this wasn't enough, there are also "3D" fire beams made
+ * of 120 green LED's which are on a mechanism in front of the mirror.
+ * Along with a single red "sight" LED.  I am reading in the sequence
+ * ROMS and building up a character set to simulate the LEDS with
+ * conventional character graphics.
+ *
+ * Finally, there is a score display made of 7-segment LEDS, along
+ * with Credits, Barriers, and Rounds displays made of some other
+ * type of LED bar graphs.  I'm displaying them the best I can on the
+ * bottom line of the screen
+ */
 
 #include "driver.h"
 
@@ -67,12 +59,12 @@ extern int stactics_vert_pos;
 extern int stactics_horiz_pos;
 extern unsigned char *stactics_motor_on;
 
-/* These are needed by machine/stactics.c  */
+/* These are needed by machine/stactics.c */
 int stactics_vblank_count;
 int stactics_shot_standby;
 int stactics_shot_arrive;
 
-/* These are needed by driver/stactics.c   */
+/* These are needed by driver/stactics.c */
 unsigned char *stactics_scroll_ram;
 unsigned char *stactics_videoram_b;
 unsigned char *stactics_chardata_b;
@@ -184,10 +176,10 @@ PALETTE_INIT( stactics )
 		palette_set_color(i,r,g,b);
     }
 
-    /* The color prom in Space Tactics is used for both   */
+    /* The color prom in Space Tactics is used for both */
     /* color codes, and priority layering of the 4 layers */
 
-    /* Since we are taking care of the layering by our    */
+    /* Since we are taking care of the layering by our */
     /* drawing order, we don't need all of the color prom */
     /* entries */
 
@@ -221,12 +213,9 @@ PALETTE_INIT( stactics )
     }
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( stactics )
 {
     int i,j;
@@ -293,7 +282,7 @@ VIDEO_START( stactics )
                    Machine->drv->gfxdecodeinfo[4].gfxlayout);
     }
 
-    /* Decode the Fire Beam ROM for later      */
+    /* Decode the Fire Beam ROM for later */
     /* (I am basically just juggling the bytes */
     /* and storing it again to make it easier) */
 
@@ -369,19 +358,19 @@ WRITE8_HANDLER( stactics_scroll_ram_w )
         temp = (offset&0x700)>>8;
         switch(temp)
         {
-            case 4:  // Page D
+            case 4:  /* Page D */
             {
                 if (data&0x01)
                     d_offset = offset&0xff;
                 break;
             }
-            case 5:  // Page E
+            case 5:  /* Page E */
             {
                 if (data&0x01)
                     e_offset = offset&0xff;
                 break;
             }
-            case 6:  // Page F
+            case 6:  /* Page F */
             {
                 if (data&0x01)
                     f_offset = offset&0xff;
@@ -393,13 +382,13 @@ WRITE8_HANDLER( stactics_scroll_ram_w )
 
 WRITE8_HANDLER( stactics_speed_latch_w )
 {
-    /* This writes to a shift register which is clocked by   */
+    /* This writes to a shift register which is clocked by */
     /* a 555 oscillator.  This value determines the speed of */
-    /* the LED fire beams as follows:                        */
+    /* the LED fire beams as follows: */
 
-    /*   555_freq / bits_in_SR * edges_in_SR / states_in_PR67 / frame_rate */
-    /*      = num_led_states_per_frame  */
-    /*   36439 / 8 * x / 32 / 60 ~= 19/8*x */
+    /* 555_freq / bits_in_SR * edges_in_SR / states_in_PR67 / frame_rate */
+    /* = num_led_states_per_frame */
+    /* 36439 / 8 * x / 32 / 60 ~= 19/8*x */
 
     /* Here, we will count the number of rising edges in the shift register */
 
@@ -502,14 +491,11 @@ WRITE8_HANDLER( stactics_chardata_f_w )
 
 static const rectangle visible_screen_area = {0*8, 32*8, 0*8, 30*8};
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( stactics )
 {
     int offs, sx, sy, i;
@@ -662,7 +648,7 @@ VIDEO_UPDATE( stactics )
 
     /* Finally, draw stuff that is on the console or on top of the monitor (LED's) */
 
-    /***** Draw Score Display *****/
+    /* Draw Score Display */
 
     pixel_x = 16;
     pixel_y = 248;
@@ -695,7 +681,7 @@ VIDEO_UPDATE( stactics )
         pixel_x+=6;
     }
 
-    /***** Draw Credits Indicator *****/
+    /* Draw Credits Indicator */
 
     pixel_x = 64+16;
 
@@ -727,7 +713,7 @@ VIDEO_UPDATE( stactics )
         pixel_x+=2;
     }
 
-    /***** Draw Rounds Indicator *****/
+    /* Draw Rounds Indicator */
 
     pixel_x = 128+16;
 
@@ -759,7 +745,7 @@ VIDEO_UPDATE( stactics )
         pixel_x+=2;
     }
 
-    /***** Draw Barriers Indicator *****/
+    /* Draw Barriers Indicator */
 
     pixel_x = 192+16;
     /* Draw a B */
@@ -792,7 +778,7 @@ VIDEO_UPDATE( stactics )
 
     /* An LED fire beam! */
     /* (There were 120 green LEDS mounted in the cabinet in the game, */
-    /*  and one red one, for the sight)                               */
+    /* and one red one, for the sight) */
 
     /* First, update the firebeam state */
 
@@ -804,7 +790,7 @@ VIDEO_UPDATE( stactics )
 
     /* These are thresholds for the two shots from the LED fire ROM */
     /* (Note: There are two more for sound triggers, */
-    /*        whenever that gets implemented)        */
+    /* whenever that gets implemented) */
 
     if ((old_firebeam_state < 0x8b) & (firebeam_state >= 0x8b))
         stactics_shot_arrive = 1;

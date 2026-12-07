@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Tatsuyuki Satoh
-/* ----------- defined in vidhrdw/appoooh.c -----------*/
+/*
+ * defined in vidhrdw/appoooh.c
+ */
 
 extern unsigned char *appoooh_fg_videoram,*appoooh_fg_colorram;
 extern unsigned char *appoooh_bg_videoram,*appoooh_bg_colorram;

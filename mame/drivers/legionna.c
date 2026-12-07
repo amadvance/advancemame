@@ -1,58 +1,45 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves, Angelo Salese, David Haywood, Tomasz Slanina
-/***************************************************************************
-
-Legionnaire (c) Tad 1992
------------
-
-David Graves
-
-Made from MAME D-con and Toki drivers (by Bryan McPhail, Jarek Parchanski)
-
-
-Heated Barrel looks like a minor revision of the Legionnaire
-hardware. It has a graphics banking facility, which doubles the 0xfff
-different tiles available for use in the foreground layer.
-
-
-Legionnaire BK3 charsets
-------------------------
-
-The GFX roms contain two odd sections of 256 16x16 tiles marked as BK3.
-These need to be brought together and decoded as a single section of
-0x200 tiles.
-
-The COP transfers video and palette RAM into private display buffers.
-
-
-TODO
-----
-
-Protection support remains incomplete for the other hardware variants.
-
-Seibu sound system mentioned in log.
-
-
-Heated Barrel
--------------
-
-Big problems with layers not being cleared, especially the text
-layer. There may be a write to the COP controlling layer clearance?
-
-Ends with Access violation when you die on round 1 boss. A lot of
-non-existent area reads in log - maybe because of bad reads from
-the COP.
-
-
-Preliminary COP MCU memory map
-------------------------------
-
-0x400-0x5ff   Protection related
-0x600-0x6ff   Includes standard screen control words
-0x700-0x7ff   Includes standard Seibu sound system
-
-
-***************************************************************************/
+/*
+ * Legionnaire (c) Tad 1992
+ *
+ * David Graves
+ *
+ * Made from MAME D-con and Toki drivers (by Bryan McPhail, Jarek Parchanski)
+ *
+ * Heated Barrel looks like a minor revision of the Legionnaire
+ * hardware. It has a graphics banking facility, which doubles the 0xfff
+ * different tiles available for use in the foreground layer.
+ *
+ * Legionnaire BK3 charsets
+ *
+ * The GFX roms contain two odd sections of 256 16x16 tiles marked as BK3.
+ * These need to be brought together and decoded as a single section of
+ * 0x200 tiles.
+ *
+ * The COP transfers video and palette RAM into private display buffers.
+ *
+ * TODO
+ *
+ * Protection support remains incomplete for the other hardware variants.
+ *
+ * Seibu sound system mentioned in log.
+ *
+ * Heated Barrel
+ *
+ * Big problems with layers not being cleared, especially the text
+ * layer. There may be a write to the COP controlling layer clearance?
+ *
+ * Ends with Access violation when you die on round 1 boss. A lot of
+ * non-existent area reads in log - maybe because of bad reads from
+ * the COP.
+ *
+ * Preliminary COP MCU memory map
+ *
+ * 0x400-0x5ff   Protection related
+ * 0x600-0x6ff   Includes standard screen control words
+ * 0x700-0x7ff   Includes standard Seibu sound system
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -208,8 +195,6 @@ static WRITE16_HANDLER( sdgndmrb_cop_mcu_w )
 	}
 }
 
-/*****************************************************************************/
-
 static READ16_HANDLER( legionna_cop_r )
 {
 	if (offset >= 0x400/2 && offset < 0x600/2)
@@ -250,7 +235,9 @@ static WRITE16_HANDLER( godzilla_cop_w )
 		godzilla_text_scroll_base_w(mcu_ram[offset]);
 }
 
-/* same COP as Legionnaire, with the CRTC at 0x640 and the sound latches at 0x7c0 */
+/**
+ * Same COP as Legionnaire, with the CRTC at 0x640 and the sound latches at 0x7c0
+ */
 static READ16_HANDLER( heatbrl_cop_r )
 {
 	if (offset >= 0x400/2 && offset < 0x600/2)
@@ -420,8 +407,6 @@ static ADDRESS_MAP_START( cupsoc_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x107000, 0x107fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x108000, 0x11ffff) AM_WRITE(MWA16_RAM)
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 INPUT_PORTS_START( legionna )
 	SEIBU_COIN_INPUTS
@@ -599,8 +584,8 @@ INPUT_PORTS_START( heatbrl )
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_START3 )
 	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_START4 )
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_COIN4 )	// haven't found coin4, maybe it doesn't exist
-//  PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_COIN4 )	/* haven't found coin4, maybe it doesn't exist */
+/* PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN ) */
 
 	PORT_START
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW,  IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(3)
@@ -969,8 +954,6 @@ INPUT_PORTS_START( cupsoc )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/*****************************************************************************/
-
 
 static const gfx_layout legionna_charlayout =
 {
@@ -1058,8 +1041,6 @@ static const gfx_decode heatbrl_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/*****************************************************************************/
-
 static const gfx_layout cop_charlayout =
 {
 	8,8, RGN_FRAC(1,1), 4,
@@ -1102,8 +1083,6 @@ static const gfx_decode cop_heatbrl_gfxdecodeinfo[] =
 SEIBU_SOUND_SYSTEM_YM3812_HARDWARE
 
 SEIBU_SOUND_SYSTEM_YM2151_HARDWARE
-
-/*****************************************************************************/
 
 static MACHINE_DRIVER_START( legionna )
 
@@ -1246,12 +1225,6 @@ static MACHINE_DRIVER_START( cupsoc )
 	/* sound hardware */
 	SEIBU_SOUND_SYSTEM_YM3812_INTERFACE(14318180/4,8000,1)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( legionna )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )
@@ -1425,10 +1398,12 @@ ROM_START( heatbrlo )
 	ROM_LOAD16_BYTE( "barrel_6.u077",  0x000000, 0x10000, CRC(bea3c581) SHA1(7f7f0a74bf106acaf57c182d47f0c707da2011bd) )	/* chars */
 	ROM_LOAD16_BYTE( "barrel_5.u072",  0x000001, 0x10000, CRC(5604d155) SHA1(afc30347b1e1316ec25056c0c1576f78be5f1a72) )
 
-/* Sprite + tilemap gfx roms not dumped, for now we use ones from heatbrlu
-Readme mentions as undumped:
-barrel1,2,3,4.OBJ
-barrel1,2,3,4.BG */
+/*
+ * Sprite + tilemap gfx roms not dumped, for now we use ones from heatbrlu
+ * Readme mentions as undumped:
+ * barrel1,2,3,4.OBJ
+ * barrel1,2,3,4.BG
+ */
 
 	ROM_REGION( 0x200000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD16_WORD_SWAP( "heated-barrel_obj1.u085",  0x000000, 0x100000, CRC(f7a7c31c) SHA1(683e5c7a0732ff5fd56167dd82035ca050de0507) )	/* sprites */
@@ -1493,54 +1468,52 @@ ROM_START( heatbrlu )
 ROM_END
 
 /*
-
-Godzilla
-Banpresto 1993
-
-This game runs on Seibu hardware, similar to Legionairre.
-
-PCB Layout
-|----------------------------------------------------|
-|   YM2151  M6295  PCM.922   8    Z80          PAL   |
-|     YM3014                                   PAL   |
-|           YM3931  SEI0220  14.31818MHz  6116       |
-|         (SEI0100)                                  |
-|                                OBJ1.648   OBJ3.743 |
-|                      SEI0211                       |
-|J                               OBJ2.756   OBJ4.757 |
-|A                                                   |
-|M     DSW1-8                 2.025  4.026  62256    |
-|M     DSW2-8                               62256    |
-|A           S68E08.844 PAL   1.024  3.023  62256    |
-|      6264                   PAL  PAL      62256    |
-|      6264                                          |
-| SEI0200                   COPX-D2.313   SEI0300    |
-| TC110G21AF                              TC25SC900AF|
-|                                                    |
-|BK1.618             11.620  20MHz   PAL   PAL       |
-|          BK3.619   10.615          PAL   68000     |
-|----------------------------------------------------|
-
-Notes:
-      Z80 clock    : 3.579545MHz
-      68000 clock  : 10.000MHz
-      YM2151 clock : 3.579545MHz
-      M6295 clock  : 1.000MHz, sample rate = clk /132
-      VSync        : 61Hz
-      HSync        : 15.74kHz
-      S68E08.844   : 82S147 bipolar PROM
-      BK & OBJ     : 8M MASK (read as 238000)
-      Main PRG 1-4 : 27C010 EPROM
-      ROMs 8,10,11 : 27C512 EPROM
-      COPX-D2.313  : 4M MASK (read as 234200)
-      PCM          : 4M MASK (read as 27C040)
-
-      Custom SEIBU chips:
-                         SEI0211 and SEI0220: connected to OBJ ROMs
-                         SEI300             : connected to PRG ROMs and 68000
-                         SEI0200            : connected to BG ROMs
-
-*/
+ * Godzilla
+ * Banpresto 1993
+ *
+ * This game runs on Seibu hardware, similar to Legionairre.
+ *
+ * PCB Layout
+ * |----------------------------------------------------|
+ * |   YM2151  M6295  PCM.922   8    Z80          PAL   |
+ * |     YM3014                                   PAL   |
+ * |           YM3931  SEI0220  14.31818MHz  6116       |
+ * |         (SEI0100)                                  |
+ * |                                OBJ1.648   OBJ3.743 |
+ * |                      SEI0211                       |
+ * |J                               OBJ2.756   OBJ4.757 |
+ * |A                                                   |
+ * |M     DSW1-8                 2.025  4.026  62256    |
+ * |M     DSW2-8                               62256    |
+ * |A           S68E08.844 PAL   1.024  3.023  62256    |
+ * |      6264                   PAL  PAL      62256    |
+ * |      6264                                          |
+ * | SEI0200                   COPX-D2.313   SEI0300    |
+ * | TC110G21AF                              TC25SC900AF|
+ * |                                                    |
+ * |BK1.618             11.620  20MHz   PAL   PAL       |
+ * |          BK3.619   10.615          PAL   68000     |
+ * |----------------------------------------------------|
+ *
+ * Notes:
+ *       Z80 clock    : 3.579545MHz
+ *       68000 clock  : 10.000MHz
+ *       YM2151 clock : 3.579545MHz
+ *       M6295 clock  : 1.000MHz, sample rate = clk /132
+ *       VSync        : 61Hz
+ *       HSync        : 15.74kHz
+ *       S68E08.844   : 82S147 bipolar PROM
+ *       BK & OBJ     : 8M MASK (read as 238000)
+ *       Main PRG 1-4 : 27C010 EPROM
+ *       ROMs 8,10,11 : 27C512 EPROM
+ *       COPX-D2.313  : 4M MASK (read as 234200)
+ *       PCM          : 4M MASK (read as 27C040)
+ *
+ *       Custom SEIBU chips:
+ *                          SEI0211 and SEI0220: connected to OBJ ROMs
+ *                          SEI300             : connected to PRG ROMs and 68000
+ *                          SEI0200            : connected to BG ROMs
+ */
 
 ROM_START( godzilla )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 68000 code */
@@ -1581,56 +1554,53 @@ ROM_START( godzilla )
 ROM_END
 
 /*
-
-SD Gundam Sangokushi Rainbow Tairiku Senki
-(c)1993 Banpresto
-TYPE-R
-Board made by Seibu?
-
-CPU  : MC68000P10
-Sound: Z80A YM2151 M6295 Y3014B
-OSC  : 20.0000MHz (X11), 14.31818MHz (X71)
-
-ROMs:
-rb-p1.25 - Main programs (27c020)
-rb-p2.24 |
-rb-p3.26 |
-rb-p4.23 /
-
-rb-s.016 - Sound program (27c512)
-rb-ad.922 - Sound data (27c1001)
-
-rb-bg-01.618 - Background (TC538200AP)
-rb-bg-2.619  |
-rb-f1.620    | (27c512)
-rb-f2.615    /
-
-rb-spr01.748 - Sprites (TC538200AP)
-rb-spr23.756 /
-
-copx-d2.313 - ? (2M-16bit)
-
-s68e08.844 - (N82S147N)
-
-PALs:
-s68e01.122
-s68e02.310 (16L8ACN)
-s68e03.322 (16L8ACN)
-s68e04.551
-s68e05.552
-s68e06r.741 (18CV8)
-s68e07.842
-s68e09.015 (16L8ACN)
-
-
-Custom chips:
-SEI0100BU YM3931 9149 EALA
-SEI0220BP JAPAN S 9208 U ("S" for "Sharp")
-SEI0211 9215 ABBB
-SEI0200 TC110G21AF 0076 9324EAI JAPAN
-SEI300 TC25SC900AF 001 9211EAI JAPAN
-
-*/
+ * SD Gundam Sangokushi Rainbow Tairiku Senki
+ * (c)1993 Banpresto
+ * TYPE-R
+ * Board made by Seibu?
+ *
+ * CPU  : MC68000P10
+ * Sound: Z80A YM2151 M6295 Y3014B
+ * OSC  : 20.0000MHz (X11), 14.31818MHz (X71)
+ *
+ * ROMs:
+ * rb-p1.25 - Main programs (27c020)
+ * rb-p2.24 |
+ * rb-p3.26 |
+ * rb-p4.23 /
+ *
+ * rb-s.016 - Sound program (27c512)
+ * rb-ad.922 - Sound data (27c1001)
+ *
+ * rb-bg-01.618 - Background (TC538200AP)
+ * rb-bg-2.619  |
+ * rb-f1.620    | (27c512)
+ * rb-f2.615    /
+ *
+ * rb-spr01.748 - Sprites (TC538200AP)
+ * rb-spr23.756 /
+ *
+ * copx-d2.313 - ? (2M-16bit)
+ *
+ * s68e08.844 - (N82S147N)
+ *
+ * PALs:
+ * s68e01.122
+ * s68e02.310 (16L8ACN)
+ * s68e03.322 (16L8ACN)
+ * s68e04.551
+ * s68e05.552
+ * s68e06r.741 (18CV8)
+ * s68e07.842
+ * s68e09.015 (16L8ACN)
+ *
+ * Custom chips:
+ * SEI0100BU YM3931 9149 EALA
+ * SEI0220BP JAPAN S 9208 U ("S" for "Sharp")
+ * SEI0211 9215 ABBB
+ * SEI0200 TC110G21AF 0076 9324EAI JAPAN
+ * SEI300 TC25SC900AF 001 9211EAI JAPAN
+ */
 
 ROM_START( grainbow )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )

@@ -1,21 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Ryan Holtz
-/* ARM7 core helper Macros / Functions */
+/*
+ * ARM7 core helper Macros / Functions
+ */
 
 /* Macros that need to be defined according to the cpu implementation specific need */
 #define ARM7REG(reg)        m_r[reg]
 #define ARM7_ICOUNT         m_icount
 
 
-/***************
- * helper funcs
- ***************/
-
-// TODO LD:
-//  - SIGN_BITS_DIFFER = THUMB_SIGN_BITS_DIFFER
-//  - do while (0)
-//  - HandleALUAddFlags = HandleThumbALUAddFlags except for PC incr
-//  - HandleALUSubFlags = HandleThumbALUSubFlags except for PC incr
+/*
+ * TODO LD:
+ *  - SIGN_BITS_DIFFER = THUMB_SIGN_BITS_DIFFER
+ *  - do while (0)
+ *  - HandleALUAddFlags = HandleThumbALUAddFlags except for PC incr
+ *  - HandleALUSubFlags = HandleThumbALUSubFlags except for PC incr
+ */
 
 #define IsNeg(i) ((i) >> 31)
 #define IsPos(i) ((~(i)) >> 31)
@@ -55,13 +55,15 @@
 
 /* Set NZC flags for logical operations. */
 
-// This macro (which I didn't write) - doesn't make it obvious that the SIGN BIT = 31, just as the N Bit does,
-// therefore, N is set by default
+/*
+ * This macro (which I didn't write) - doesn't make it obvious that the SIGN BIT = 31, just as the N Bit does,
+ * therefore, N is set by default
+ */
 #define HandleALUNZFlags(rd)               \
 	(((rd) & SIGN_BIT) | ((!(rd)) << Z_BIT))
 
 
-// Long ALU Functions use bit 63
+/* Long ALU Functions use bit 63 */
 #define HandleLongALUNZFlags(rd)                            \
 	((((rd) & ((uint64_t)1U << 63)) >> 32) | ((!(rd)) << Z_BIT))
 
@@ -75,7 +77,7 @@
 
 
 
-// used to be functions, but no longer a need, so we'll use define for better speed.
+/* used to be functions, but no longer a need, so we'll use define for better speed. */
 #define GetRegister(rIndex)        m_r[sRegisterTable[GET_MODE][rIndex]]
 #define SetRegister(rIndex, value) m_r[sRegisterTable[GET_MODE][rIndex]] = value
 
@@ -84,8 +86,10 @@
 
 
 /* Macros that can be re-defined for custom cpu implementations - The core expects these to be defined */
-/* In this case, we are using the default arm7 handlers (supplied by the core)
-   - but simply changes these and define your own if needed for cpu implementation specific needs */
+/*
+ * In this case, we are using the default arm7 handlers (supplied by the core)
+ * - but simply changes these and define your own if needed for cpu implementation specific needs
+ */
 #define READ8(addr)         arm7_cpu_read8(addr)
 #define WRITE8(addr,data)   arm7_cpu_write8(addr,data)
 #define READ16(addr)        arm7_cpu_read16(addr)

@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Pierpaolo Prazzoli
 /*
-
- One + Two
- (c) Barko 1997
-
- Driver by David Haywood and Pierpaolo Prazzoli
-
-*/
+ * One + Two
+ * (c) Barko 1997
+ *
+ * Driver by David Haywood and Pierpaolo Prazzoli
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"

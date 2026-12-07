@@ -7,7 +7,6 @@
  *
  * Todo:
  *  Emulate write timing.
- *
  */
 
 #include "driver.h"
@@ -39,8 +38,9 @@ void at28c16_a9_12v( int chip, int a9_12v )
 	c->a9_12v = a9_12v;
 }
 
-/* nvram handlers */
-
+/**
+ * Nvram handlers
+ */
 static void at28c16_init( int chip )
 {
 	struct at28c16_chip *c;
@@ -91,8 +91,9 @@ NVRAM_HANDLER( at28c16_1 ) { nvram_handler_at28c16( 1, file, read_or_write ); }
 NVRAM_HANDLER( at28c16_2 ) { nvram_handler_at28c16( 2, file, read_or_write ); }
 NVRAM_HANDLER( at28c16_3 ) { nvram_handler_at28c16( 3, file, read_or_write ); }
 
-/* read / write */
-
+/**
+ * Read / write
+ */
 static UINT8 at28c16_read( UINT32 chip, offs_t offset )
 {
 	struct at28c16_chip *c;
@@ -135,8 +136,9 @@ static void at28c16_write( UINT32 chip, offs_t offset, UINT8 data )
 	}
 }
 
-/* 16bit memory handlers */
-
+/**
+ * 16bit memory handlers
+ */
 static UINT16 at28c16_16msb_read( UINT32 chip, offs_t offset, UINT32 mem_mask )
 {
 	UINT32 data = 0;
@@ -164,8 +166,9 @@ WRITE16_HANDLER( at28c16_16msb_1_w ) { at28c16_16msb_write( 1, offset, data, mem
 WRITE16_HANDLER( at28c16_16msb_2_w ) { at28c16_16msb_write( 2, offset, data, mem_mask ); }
 WRITE16_HANDLER( at28c16_16msb_3_w ) { at28c16_16msb_write( 3, offset, data, mem_mask ); }
 
-/* 32bit memory handlers */
-
+/**
+ * 32bit memory handlers
+ */
 static UINT32 at28c16_32le_read( UINT32 chip, offs_t offset, UINT32 mem_mask )
 {
 	UINT32 data = 0;

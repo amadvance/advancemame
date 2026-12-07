@@ -21,12 +21,6 @@ static UINT8 *namcos1_triram;
 static UINT8 *s1ram;
 
 
-/*******************************************************************************
-*                                                                              *
-*   BANK area handling                                                         *
-*                                                                              *
-*******************************************************************************/
-
 /* Bank handler definitions */
 typedef struct
 {
@@ -132,105 +126,103 @@ static WRITE8_HANDLER( no_key_w )
 }
 
 
-/*****************************************************************************
-
-  Key custom type 1 (CUS136, CUS143, CUS144)
-
-  16/8 bit division + key no.
-
-*****************************************************************************/
-
 /*
-the startup checks are the same in the three games using this kind of chip,
-apart from the [operating mode?] values written.
+ * Key custom type 1 (CUS136, CUS143, CUS144)
+ *
+ * 16/8 bit division + key no.
+ */
 
-dspirit: (CUS136)
-CPU #0 PC da06: keychip write 0000=01 [maybe to initialize chip?]
-CPU #0 PC da09: keychip read 0003     [return key no.]
-CPU #0 PC da14: keychip write 0003=f2 [operating mode?]
-CPU #0 PC da1d: keychip write 0000=xx [ \ operands]
-CPU #0 PC da22: keychip write 0001=xx [    "    " ]
-CPU #0 PC da22: keychip write 0002=xx [    "    " ]
-CPU #0 PC da25: keychip read 0001     [   division result (verified to be correct)]
-CPU #0 PC da25: keychip read 0002     [    "           "  (verified to be correct)]
-CPU #0 PC da28: keychip read 0000     [ /  "           "  (verified to be correct)]
-CPU #0 PC daf6: keychip write 0003=c2 [operating mode?]
-CPU #0 PC dafa: keychip write 0002=00-ff [???????]
-CPU #0 PC db00: keychip read 0003     [???? - stored in 0001]
-CPU #0 PC db07: keychip write 0001=82-ff [ \ ???????]
-CPU #0 PC db07: keychip write 0002=8d    [ / ???????]
-CPU #0 PC db0d: keychip read 0003     [???? - stored in 0002]
-CPU #0 PC db14: keychip read 0001     [ \ ???????]
-CPU #0 PC db14: keychip read 0002     [   ???????]
-CPU #0 PC db17: keychip write 0001=xx [   ???????]
-CPU #0 PC db17: keychip write 0002=xx [ / ???????]
-CPU #0 PC db1d: keychip read 0001     [???? - stored in 0003]
-CPU #0 PC db1d: keychip read 0002     [???? - stored in 0004]
-CPU #0 PC db24: keychip write 0003=f2 [operating mode?]
----- end of common checks
-CPU #0 PC 8191: keychip write 0003=01 [????]
-CPU #0 PC 8196: keychip write 0000=40 [ \ operands]
-CPU #0 PC 819c: keychip write 0002=00 [    "    " ]
-CPU #0 PC 819f: keychip write 0001=04 [    "    " ]
-CPU #0 PC 81a2: keychip read 0001     [   division result (verified to be correct)]
-CPU #0 PC 81a2: keychip read 0002     [ /  "           "  (verified to be correct)]
-if division result is wrong, reads again key no. from 03, and doesn't crash if it's correct
-
-wldcourt: (CUS143)
-CPU #0 PC db0a: keychip write 0000=01 [maybe to initialize chip?]
-CPU #0 PC db0d: keychip read 0003     [return key no.]
-CPU #0 PC db18: keychip write 0003=d9 [operating mode?]
-CPU #0 PC db21: keychip write 0000=xx [ \ operands]
-CPU #0 PC db26: keychip write 0001=xx [    "    " ]
-CPU #0 PC db26: keychip write 0002=xx [    "    " ]
-CPU #0 PC db29: keychip read 0001     [   division result (verified to be correct)]
-CPU #0 PC db29: keychip read 0002     [    "           "  (verified to be correct)]
-CPU #0 PC db2c: keychip read 0000     [ /  "           "  (verified to be correct)]
-CPU #0 PC dbfa: keychip write 0003=db [operating mode?]
-CPU #0 PC dbfe: keychip write 0002=00-ff [???????]
-CPU #0 PC dc04: keychip read 0003     [???? - stored in 0001]
-CPU #0 PC dc0b: keychip write 0001=82-ff [ \ ???????]
-CPU #0 PC dc0b: keychip write 0002=8d    [ / ???????]
-CPU #0 PC dc11: keychip read 0003     [???? - stored in 0002]
-CPU #0 PC dc18: keychip read 0001     [ \ ???????]
-CPU #0 PC dc18: keychip read 0002     [   ???????]
-CPU #0 PC dc1b: keychip write 0001=xx [   ???????]
-CPU #0 PC dc1b: keychip write 0002=xx [ / ???????]
-CPU #0 PC dc21: keychip read 0001     [???? - stored in 0003]
-CPU #0 PC dc21: keychip read 0002     [???? - stored in 0004]
-CPU #0 PC dc28: keychip write 0003=d9 [operating mode?]
----- end of common checks
-CPU #0 PC e31c: keychip read 0003     [return key no.]
-
-blazer: (CUS144)
-CPU #0 PC da0b: keychip write 0000=01 [maybe to initialize chip?]
-CPU #0 PC da0e: keychip read 0003     [return key no.]
-CPU #0 PC da19: keychip write 0003=b7 [operating mode?]
-CPU #0 PC da22: keychip write 0000=12 [ \ operands]
-CPU #0 PC da27: keychip write 0001=0a [    "    " ]
-CPU #0 PC da27: keychip write 0002=95 [    "    " ]
-CPU #0 PC da2a: keychip read 0001     [   division result (verified to be correct)]
-CPU #0 PC da2a: keychip read 0002     [    "           "  (verified to be correct)]
-CPU #0 PC da2d: keychip read 0000     [ /  "           "  (verified to be correct)]
-CPU #0 PC dafb: keychip write 0003=b6 [operating mode?]
-CPU #0 PC daff: keychip write 0002=00-ff [???????]
-CPU #0 PC db05: keychip read 0003     [???? - stored in 0001]
-CPU #0 PC db0c: keychip write 0001=82-ff [ \ ???????]
-CPU #0 PC db0c: keychip write 0002=8d    [ / ???????]
-CPU #0 PC db12: keychip read 0003     [???? - stored in 0002]
-CPU #0 PC db19: keychip read 0001     [ \ ???????]
-CPU #0 PC db19: keychip read 0002     [   ???????]
-CPU #0 PC db1c: keychip write 0001=xx [   ???????]
-CPU #0 PC db1c: keychip write 0002=xx [ / ???????]
-CPU #0 PC db22: keychip read 0001     [???? - stored in 0003]
-CPU #0 PC db22: keychip read 0002     [???? - stored in 0004]
-CPU #0 PC db29: keychip write 0003=b7 [operating mode?]
----- end of common checks
-
-puzlclub:
-CPU #0 PC e017: keychip write 0003=35 [they probably used RAM instead of a key chip for this prototype]
-CPU #0 PC e3d4: keychip read 0003     [AND #$37 = key no.]
-*/
+/**
+ * The startup checks are the same in the three games using this kind of chip,
+ * apart from the [operating mode?] values written.
+ *
+ * dspirit: (CUS136)
+ * CPU #0 PC da06: keychip write 0000=01 [maybe to initialize chip?]
+ * CPU #0 PC da09: keychip read 0003     [return key no.]
+ * CPU #0 PC da14: keychip write 0003=f2 [operating mode?]
+ * CPU #0 PC da1d: keychip write 0000=xx [ \ operands]
+ * CPU #0 PC da22: keychip write 0001=xx [    "    " ]
+ * CPU #0 PC da22: keychip write 0002=xx [    "    " ]
+ * CPU #0 PC da25: keychip read 0001     [   division result (verified to be correct)]
+ * CPU #0 PC da25: keychip read 0002     [    "           "  (verified to be correct)]
+ * CPU #0 PC da28: keychip read 0000     [ /  "           "  (verified to be correct)]
+ * CPU #0 PC daf6: keychip write 0003=c2 [operating mode?]
+ * CPU #0 PC dafa: keychip write 0002=00-ff [???????]
+ * CPU #0 PC db00: keychip read 0003     [???? - stored in 0001]
+ * CPU #0 PC db07: keychip write 0001=82-ff [ \ ???????]
+ * CPU #0 PC db07: keychip write 0002=8d    [ / ???????]
+ * CPU #0 PC db0d: keychip read 0003     [???? - stored in 0002]
+ * CPU #0 PC db14: keychip read 0001     [ \ ???????]
+ * CPU #0 PC db14: keychip read 0002     [   ???????]
+ * CPU #0 PC db17: keychip write 0001=xx [   ???????]
+ * CPU #0 PC db17: keychip write 0002=xx [ / ???????]
+ * CPU #0 PC db1d: keychip read 0001     [???? - stored in 0003]
+ * CPU #0 PC db1d: keychip read 0002     [???? - stored in 0004]
+ * CPU #0 PC db24: keychip write 0003=f2 [operating mode?]
+ * ---- end of common checks
+ * CPU #0 PC 8191: keychip write 0003=01 [????]
+ * CPU #0 PC 8196: keychip write 0000=40 [ \ operands]
+ * CPU #0 PC 819c: keychip write 0002=00 [    "    " ]
+ * CPU #0 PC 819f: keychip write 0001=04 [    "    " ]
+ * CPU #0 PC 81a2: keychip read 0001     [   division result (verified to be correct)]
+ * CPU #0 PC 81a2: keychip read 0002     [ /  "           "  (verified to be correct)]
+ * if division result is wrong, reads again key no. from 03, and doesn't crash if it's correct
+ *
+ * wldcourt: (CUS143)
+ * CPU #0 PC db0a: keychip write 0000=01 [maybe to initialize chip?]
+ * CPU #0 PC db0d: keychip read 0003     [return key no.]
+ * CPU #0 PC db18: keychip write 0003=d9 [operating mode?]
+ * CPU #0 PC db21: keychip write 0000=xx [ \ operands]
+ * CPU #0 PC db26: keychip write 0001=xx [    "    " ]
+ * CPU #0 PC db26: keychip write 0002=xx [    "    " ]
+ * CPU #0 PC db29: keychip read 0001     [   division result (verified to be correct)]
+ * CPU #0 PC db29: keychip read 0002     [    "           "  (verified to be correct)]
+ * CPU #0 PC db2c: keychip read 0000     [ /  "           "  (verified to be correct)]
+ * CPU #0 PC dbfa: keychip write 0003=db [operating mode?]
+ * CPU #0 PC dbfe: keychip write 0002=00-ff [???????]
+ * CPU #0 PC dc04: keychip read 0003     [???? - stored in 0001]
+ * CPU #0 PC dc0b: keychip write 0001=82-ff [ \ ???????]
+ * CPU #0 PC dc0b: keychip write 0002=8d    [ / ???????]
+ * CPU #0 PC dc11: keychip read 0003     [???? - stored in 0002]
+ * CPU #0 PC dc18: keychip read 0001     [ \ ???????]
+ * CPU #0 PC dc18: keychip read 0002     [   ???????]
+ * CPU #0 PC dc1b: keychip write 0001=xx [   ???????]
+ * CPU #0 PC dc1b: keychip write 0002=xx [ / ???????]
+ * CPU #0 PC dc21: keychip read 0001     [???? - stored in 0003]
+ * CPU #0 PC dc21: keychip read 0002     [???? - stored in 0004]
+ * CPU #0 PC dc28: keychip write 0003=d9 [operating mode?]
+ * ---- end of common checks
+ * CPU #0 PC e31c: keychip read 0003     [return key no.]
+ *
+ * blazer: (CUS144)
+ * CPU #0 PC da0b: keychip write 0000=01 [maybe to initialize chip?]
+ * CPU #0 PC da0e: keychip read 0003     [return key no.]
+ * CPU #0 PC da19: keychip write 0003=b7 [operating mode?]
+ * CPU #0 PC da22: keychip write 0000=12 [ \ operands]
+ * CPU #0 PC da27: keychip write 0001=0a [    "    " ]
+ * CPU #0 PC da27: keychip write 0002=95 [    "    " ]
+ * CPU #0 PC da2a: keychip read 0001     [   division result (verified to be correct)]
+ * CPU #0 PC da2a: keychip read 0002     [    "           "  (verified to be correct)]
+ * CPU #0 PC da2d: keychip read 0000     [ /  "           "  (verified to be correct)]
+ * CPU #0 PC dafb: keychip write 0003=b6 [operating mode?]
+ * CPU #0 PC daff: keychip write 0002=00-ff [???????]
+ * CPU #0 PC db05: keychip read 0003     [???? - stored in 0001]
+ * CPU #0 PC db0c: keychip write 0001=82-ff [ \ ???????]
+ * CPU #0 PC db0c: keychip write 0002=8d    [ / ???????]
+ * CPU #0 PC db12: keychip read 0003     [???? - stored in 0002]
+ * CPU #0 PC db19: keychip read 0001     [ \ ???????]
+ * CPU #0 PC db19: keychip read 0002     [   ???????]
+ * CPU #0 PC db1c: keychip write 0001=xx [   ???????]
+ * CPU #0 PC db1c: keychip write 0002=xx [ / ???????]
+ * CPU #0 PC db22: keychip read 0001     [???? - stored in 0003]
+ * CPU #0 PC db22: keychip read 0002     [???? - stored in 0004]
+ * CPU #0 PC db29: keychip write 0003=b7 [operating mode?]
+ * ---- end of common checks
+ *
+ * puzlclub:
+ * CPU #0 PC e017: keychip write 0003=35 [they probably used RAM instead of a key chip for this prototype]
+ * CPU #0 PC e3d4: keychip read 0003     [AND #$37 = key no.]
+ */
 static READ8_HANDLER( key_type1_r )
 {
 
@@ -269,134 +261,130 @@ static WRITE8_HANDLER( key_type1_w )
 }
 
 
-/*****************************************************************************
-
-  Key custom type 2 (CUS151 - CUS155)
-
-  16/16 bit division + key no.
-
-*****************************************************************************/
-
 /*
-pacmania: (CUS151)
-CPU #0 PC dac2: keychip write 0004=4b [operating mode?]
-CPU #0 PC dac5: keychip read 0004     [AND #$37 = key no.]
-CPU #0 PC dad9: keychip write 0000=xx
-CPU #0 PC dad9: keychip write 0001=xx
-CPU #0 PC dae0: keychip write 0002=xx
-CPU #0 PC dae0: keychip write 0003=xx
-CPU #0 PC dae4: keychip read 0000
-CPU #0 PC dae4: keychip read 0001
-CPU #0 PC daed: keychip read 0002
-CPU #0 PC daed: keychip read 0003
-CPU #1 PC f188: keychip write 0004=4b [operating mode?]
-CPU #1 PC f2d0: keychip write 0000=01
-CPU #1 PC f2d0: keychip write 0001=aa
-CPU #1 PC f30d: keychip write 0002=xx
-CPU #1 PC f30d: keychip write 0003=xx
-CPU #1 PC f310: keychip read 0003
-CPU #1 PC f55d: keychip write 0000=00
-CPU #1 PC f55d: keychip write 0001=10
-CPU #1 PC f562: keychip write 0004=4b [operating mode?]
-CPU #1 PC f5d3: keychip write 0002=xx
-CPU #1 PC f5d3: keychip write 0003=xx
-CPU #1 PC f5d6: keychip read 0003
-CPU #1 PC f5ef: keychip read 0001
-CPU #1 PC cbc6: keychip write 0000=00
-CPU #1 PC cbc6: keychip write 0001=02
-CPU #1 PC cbdd: keychip write 0002=xx
-CPU #1 PC cbdd: keychip write 0003=xx
-CPU #1 PC cbe8: keychip read 0002
-CPU #1 PC cbe8: keychip read 0003
+ * Key custom type 2 (CUS151 - CUS155)
+ *
+ * 16/16 bit division + key no.
+ */
 
-mmaze: (CUS152)
-CPU #0 PC 60f3: keychip write 0004=5b
-CPU #0 PC 60fe: keychip write 0000=00
-CPU #0 PC 60fe: keychip write 0001=01
-CPU #0 PC 6101: keychip write 0002=00
-CPU #0 PC 6101: keychip write 0003=01
-CPU #0 PC 6104: keychip read 0004
-CPU #0 PC 61ae: keychip write 0000=00
-CPU #0 PC 61ae: keychip write 0001=33
-CPU #0 PC 61b1: keychip write 0002=02
-CPU #0 PC 61b1: keychip write 0003=00
-CPU #0 PC 61b4: keychip read 0002
-CPU #0 PC 61b4: keychip read 0003
-CPU #0 PC 68fa: keychip write 0000=01
-CPU #0 PC 68fa: keychip write 0001=00
-CPU #0 PC 68fd: keychip write 0002=00
-CPU #0 PC 68fd: keychip write 0003=00
-CPU #0 PC 6900: keychip read 0002
-CPU #0 PC 6900: keychip read 0003
-CPU #0 PC bf6c: keychip write 0000=00
-CPU #0 PC bf6c: keychip write 0001=20
-CPU #0 PC bf6f: keychip write 0002=00
-CPU #0 PC bf6f: keychip write 0003=00
-CPU #0 PC bf72: keychip read 0002
-CPU #0 PC bf72: keychip read 0003
-CPU #0 PC 9576: keychip write 0000=00
-CPU #0 PC 9576: keychip write 0001=14
-CPU #0 PC 9579: keychip write 0002=00
-CPU #0 PC 9579: keychip write 0003=00
-CPU #0 PC 957c: keychip read 0002
-CPU #0 PC 957c: keychip read 0003
-CPU #0 PC 6538: keychip write 0000=00
-CPU #0 PC 6538: keychip write 0001=15
-CPU #0 PC 653b: keychip write 0002=00
-CPU #0 PC 653b: keychip write 0003=01
-CPU #0 PC 653e: keychip read 0002
-CPU #0 PC 653e: keychip read 0003
-
-galaga88: (CUS153)
-CPU #0 PC db02: keychip write 0004=2d [operating mode?]
-CPU #0 PC db05: keychip read 0004     [AND #$7F = key no.]
-CPU #0 PC db17: keychip write 0000=xx
-CPU #0 PC db17: keychip write 0001=xx
-CPU #0 PC db1e: keychip write 0002=xx
-CPU #0 PC db1e: keychip write 0003=xx
-CPU #0 PC db22: keychip read 0000
-CPU #0 PC db22: keychip read 0001
-CPU #0 PC db2b: keychip read 0002
-CPU #0 PC db2b: keychip read 0003
-CPU #0 PC e136: keychip write 0004=0c
-
-ws: (CUS154)
-CPU #0 PC e052: keychip write 0004=d3 [operating mode?]
-CPU #0 PC e82a: keychip read 0004     [AND #$3F = key no.]
-
-bakutotu: (CUS155)
-CPU #0 PC db38: keychip write 0004=03 [operating mode?]
-CPU #0 PC db3b: keychip read 0004     [AND #$37 = key no.]
-CPU #0 PC db4f: keychip write 0000=xx
-CPU #0 PC db4f: keychip write 0001=xx
-CPU #0 PC db56: keychip write 0002=xx
-CPU #0 PC db56: keychip write 0003=xx
-CPU #0 PC db5a: keychip read 0000
-CPU #0 PC db5a: keychip read 0001
-CPU #0 PC db63: keychip read 0002
-CPU #0 PC db63: keychip read 0003
-CPU #0 PC db70: keychip write 0004=0b
-CPU #0 PC db77: keychip write 0000=ff
-CPU #0 PC db77: keychip write 0001=ff
-CPU #0 PC db7e: keychip write 0002=ff
-CPU #0 PC db7e: keychip write 0003=ff
-CPU #0 PC db82: keychip read 0000
-CPU #0 PC db82: keychip read 0001
-CPU #0 PC db8b: keychip read 0002
-CPU #0 PC db8b: keychip read 0003
-CPU #0 PC db95: keychip write 0004=03
-CPU #0 PC e552: keychip read 0004     [AND #$3F = key no.]
-CPU #0 PC e560: keychip write 0000=00
-CPU #0 PC e560: keychip write 0001=73
-CPU #0 PC e566: keychip write 0002=a4
-CPU #0 PC e566: keychip write 0003=83
-CPU #0 PC e569: keychip read 0002
-CPU #0 PC e569: keychip read 0003
-CPU #0 PC e574: keychip read 0000
-CPU #0 PC e574: keychip read 0001
-
-*/
-
+/**
+ * Pacmania: (CUS151)
+ * CPU #0 PC dac2: keychip write 0004=4b [operating mode?]
+ * CPU #0 PC dac5: keychip read 0004     [AND #$37 = key no.]
+ * CPU #0 PC dad9: keychip write 0000=xx
+ * CPU #0 PC dad9: keychip write 0001=xx
+ * CPU #0 PC dae0: keychip write 0002=xx
+ * CPU #0 PC dae0: keychip write 0003=xx
+ * CPU #0 PC dae4: keychip read 0000
+ * CPU #0 PC dae4: keychip read 0001
+ * CPU #0 PC daed: keychip read 0002
+ * CPU #0 PC daed: keychip read 0003
+ * CPU #1 PC f188: keychip write 0004=4b [operating mode?]
+ * CPU #1 PC f2d0: keychip write 0000=01
+ * CPU #1 PC f2d0: keychip write 0001=aa
+ * CPU #1 PC f30d: keychip write 0002=xx
+ * CPU #1 PC f30d: keychip write 0003=xx
+ * CPU #1 PC f310: keychip read 0003
+ * CPU #1 PC f55d: keychip write 0000=00
+ * CPU #1 PC f55d: keychip write 0001=10
+ * CPU #1 PC f562: keychip write 0004=4b [operating mode?]
+ * CPU #1 PC f5d3: keychip write 0002=xx
+ * CPU #1 PC f5d3: keychip write 0003=xx
+ * CPU #1 PC f5d6: keychip read 0003
+ * CPU #1 PC f5ef: keychip read 0001
+ * CPU #1 PC cbc6: keychip write 0000=00
+ * CPU #1 PC cbc6: keychip write 0001=02
+ * CPU #1 PC cbdd: keychip write 0002=xx
+ * CPU #1 PC cbdd: keychip write 0003=xx
+ * CPU #1 PC cbe8: keychip read 0002
+ * CPU #1 PC cbe8: keychip read 0003
+ *
+ * mmaze: (CUS152)
+ * CPU #0 PC 60f3: keychip write 0004=5b
+ * CPU #0 PC 60fe: keychip write 0000=00
+ * CPU #0 PC 60fe: keychip write 0001=01
+ * CPU #0 PC 6101: keychip write 0002=00
+ * CPU #0 PC 6101: keychip write 0003=01
+ * CPU #0 PC 6104: keychip read 0004
+ * CPU #0 PC 61ae: keychip write 0000=00
+ * CPU #0 PC 61ae: keychip write 0001=33
+ * CPU #0 PC 61b1: keychip write 0002=02
+ * CPU #0 PC 61b1: keychip write 0003=00
+ * CPU #0 PC 61b4: keychip read 0002
+ * CPU #0 PC 61b4: keychip read 0003
+ * CPU #0 PC 68fa: keychip write 0000=01
+ * CPU #0 PC 68fa: keychip write 0001=00
+ * CPU #0 PC 68fd: keychip write 0002=00
+ * CPU #0 PC 68fd: keychip write 0003=00
+ * CPU #0 PC 6900: keychip read 0002
+ * CPU #0 PC 6900: keychip read 0003
+ * CPU #0 PC bf6c: keychip write 0000=00
+ * CPU #0 PC bf6c: keychip write 0001=20
+ * CPU #0 PC bf6f: keychip write 0002=00
+ * CPU #0 PC bf6f: keychip write 0003=00
+ * CPU #0 PC bf72: keychip read 0002
+ * CPU #0 PC bf72: keychip read 0003
+ * CPU #0 PC 9576: keychip write 0000=00
+ * CPU #0 PC 9576: keychip write 0001=14
+ * CPU #0 PC 9579: keychip write 0002=00
+ * CPU #0 PC 9579: keychip write 0003=00
+ * CPU #0 PC 957c: keychip read 0002
+ * CPU #0 PC 957c: keychip read 0003
+ * CPU #0 PC 6538: keychip write 0000=00
+ * CPU #0 PC 6538: keychip write 0001=15
+ * CPU #0 PC 653b: keychip write 0002=00
+ * CPU #0 PC 653b: keychip write 0003=01
+ * CPU #0 PC 653e: keychip read 0002
+ * CPU #0 PC 653e: keychip read 0003
+ *
+ * galaga88: (CUS153)
+ * CPU #0 PC db02: keychip write 0004=2d [operating mode?]
+ * CPU #0 PC db05: keychip read 0004     [AND #$7F = key no.]
+ * CPU #0 PC db17: keychip write 0000=xx
+ * CPU #0 PC db17: keychip write 0001=xx
+ * CPU #0 PC db1e: keychip write 0002=xx
+ * CPU #0 PC db1e: keychip write 0003=xx
+ * CPU #0 PC db22: keychip read 0000
+ * CPU #0 PC db22: keychip read 0001
+ * CPU #0 PC db2b: keychip read 0002
+ * CPU #0 PC db2b: keychip read 0003
+ * CPU #0 PC e136: keychip write 0004=0c
+ *
+ * ws: (CUS154)
+ * CPU #0 PC e052: keychip write 0004=d3 [operating mode?]
+ * CPU #0 PC e82a: keychip read 0004     [AND #$3F = key no.]
+ *
+ * bakutotu: (CUS155)
+ * CPU #0 PC db38: keychip write 0004=03 [operating mode?]
+ * CPU #0 PC db3b: keychip read 0004     [AND #$37 = key no.]
+ * CPU #0 PC db4f: keychip write 0000=xx
+ * CPU #0 PC db4f: keychip write 0001=xx
+ * CPU #0 PC db56: keychip write 0002=xx
+ * CPU #0 PC db56: keychip write 0003=xx
+ * CPU #0 PC db5a: keychip read 0000
+ * CPU #0 PC db5a: keychip read 0001
+ * CPU #0 PC db63: keychip read 0002
+ * CPU #0 PC db63: keychip read 0003
+ * CPU #0 PC db70: keychip write 0004=0b
+ * CPU #0 PC db77: keychip write 0000=ff
+ * CPU #0 PC db77: keychip write 0001=ff
+ * CPU #0 PC db7e: keychip write 0002=ff
+ * CPU #0 PC db7e: keychip write 0003=ff
+ * CPU #0 PC db82: keychip read 0000
+ * CPU #0 PC db82: keychip read 0001
+ * CPU #0 PC db8b: keychip read 0002
+ * CPU #0 PC db8b: keychip read 0003
+ * CPU #0 PC db95: keychip write 0004=03
+ * CPU #0 PC e552: keychip read 0004     [AND #$3F = key no.]
+ * CPU #0 PC e560: keychip write 0000=00
+ * CPU #0 PC e560: keychip write 0001=73
+ * CPU #0 PC e566: keychip write 0002=a4
+ * CPU #0 PC e566: keychip write 0003=83
+ * CPU #0 PC e569: keychip read 0002
+ * CPU #0 PC e569: keychip read 0003
+ * CPU #0 PC e574: keychip read 0000
+ * CPU #0 PC e574: keychip read 0001
+ */
 static READ8_HANDLER( key_type2_r )
 {
 
@@ -436,91 +424,89 @@ static WRITE8_HANDLER( key_type2_w )
 }
 
 
-/*****************************************************************************
-
-  Key custom type 3 (CUS181 - CUS185, CUS308 - CUS311)
-
-  Nibble swapper + rng + key no.
-
-*****************************************************************************/
-
 /*
-splatter: (CUS181)
-CPU #0 PC cd66: keychip write 003f=01 [maybe to initialize chip?]
-CPU #0 PC cd78: keychip read 004f     [rng]
-CPU #0 PC cd91: keychip read 003f     [key no.]
-CPU #0 PC f90c: keychip read 0036     [key no.]
-CPU #0 PC f91f: keychip read 0036     [key no.]
+ * Key custom type 3 (CUS181 - CUS185, CUS308 - CUS311)
+ *
+ * Nibble swapper + rng + key no.
+ */
 
-rompers: (CUS182)
-CPU #0 PC b891: keychip read 0070     [key no.]
-
-blastoff: (CUS183)
-CPU #0 PC db4f: keychip read 0000     [key no.]
-CPU #0 PC db55: keychip read 0070     [rng?]
-CPU #0 PC db57: keychip write 0030=xx [ARG for 58]
-CPU #0 PC db60: keychip write 0858=xx [debug leftover?]
-CPU #0 PC db67: keychip read 0858     [debug leftover?]
-CPU #0 PC db69: keychip read 0058     [ARG >> 4) | (ARG << 4]
-CPU #0 PC e01a: keychip read 0000     [key no.]
-CPU #0 PC e021: keychip read 0070     [rng?]
-CPU #0 PC e024: keychip write 0030=xx [arg for 58]
-CPU #0 PC e037: keychip read 0058     [ARG >> 4) | (ARG << 4]
-CPU #0 PC 6989: keychip read 0000     [ignored]
-CPU #0 PC 6989: keychip read 0001     [ignored]
-
-ws89: (CUS184)
-CPU #0 PC e050: keychip read 0020     [key no.]
-CPU #0 PC e835: keychip read 0020     [key no.]
-
-tankfrce: (CUS185)
-CPU #0 PC c441: keychip read 0057     [key no.]
-CPU #0 PC c444: keychip write 0017=b9 [ARG for 2b]
-CPU #0 PC c447: keychip read 002b     [0xb0 | (ARG & 0x0f)]
-CPU #0 PC f700: keychip read 0050     [key no.]
-
-dangseed: (CUS308)
-CPU #0 PC c628: keychip read 0067     [key no.]
-CPU #0 PC c62b: keychip write 0057=34 [ARG for 03]
-CPU #0 PC c62e: keychip read 0003     [0x30 | (ARG & 0x0f)]
-CPU #1 PC feb8: keychip write 0050=xx [ARG for 41 and 01]
-CPU #1 PC febb: keychip read 0041     [0x10 | (ARG >> 4)]   used for stars display
-CPU #1 PC fec0: keychip read 0001     [0x10 | (ARG & 0x0f)] used for stars display
-CPU #1 PC f74d: keychip write 0050=xx [ARG for 40 and 00]
-CPU #1 PC f750: keychip read 0040     [0x00 | (ARG >> 4)]   used for score display
-CPU #1 PC f755: keychip read 0000     [0x00 | (ARG & 0x0f)] used for score display
-CPU #1 PC c310: keychip write 0050=xx [ARG for 00]
-CPU #1 PC c31e: keychip read 0000     [0x00 | (ARG & 0x0f)] used for credits display
-
-pistoldm: (CUS309)
-CPU #0 PC c84a: keychip read 0017     [key no.]
-CPU #0 PC c84d: keychip write 0007=35 [ARG for 43]
-CPU #0 PC c850: keychip read 0043     [0x30 | (ARG & 0x0f)]
-CPU #0 PC cdef: keychip read 0020     [rng] used for several random events
-
-ws90: (CUS310)
-CPU #0 PC c82f: keychip read 0047     [key no.]
-CPU #0 PC c832: keychip write 007f=36 [ARG for 33]
-CPU #0 PC c835: keychip read 0033     [0x30 | (ARG & 0x0f)]
-CPU #0 PC e828: keychip read 0040     [key no.]
-
-soukobdx: (CUS311)
-CPU #0 PC ca90: keychip read 0027     [key no.]
-CPU #0 PC ca93: keychip write 0007=37 [ARG for 43]
-CPU #0 PC ca96: keychip read 0043     [0x30 | (ARG & 0x0f)]
-CPU #0 PC e45a: keychip read 0030     [discarded]
-*/
-
+/**
+ * Splatter: (CUS181)
+ * CPU #0 PC cd66: keychip write 003f=01 [maybe to initialize chip?]
+ * CPU #0 PC cd78: keychip read 004f     [rng]
+ * CPU #0 PC cd91: keychip read 003f     [key no.]
+ * CPU #0 PC f90c: keychip read 0036     [key no.]
+ * CPU #0 PC f91f: keychip read 0036     [key no.]
+ *
+ * rompers: (CUS182)
+ * CPU #0 PC b891: keychip read 0070     [key no.]
+ *
+ * blastoff: (CUS183)
+ * CPU #0 PC db4f: keychip read 0000     [key no.]
+ * CPU #0 PC db55: keychip read 0070     [rng?]
+ * CPU #0 PC db57: keychip write 0030=xx [ARG for 58]
+ * CPU #0 PC db60: keychip write 0858=xx [debug leftover?]
+ * CPU #0 PC db67: keychip read 0858     [debug leftover?]
+ * CPU #0 PC db69: keychip read 0058     [ARG >> 4) | (ARG << 4]
+ * CPU #0 PC e01a: keychip read 0000     [key no.]
+ * CPU #0 PC e021: keychip read 0070     [rng?]
+ * CPU #0 PC e024: keychip write 0030=xx [arg for 58]
+ * CPU #0 PC e037: keychip read 0058     [ARG >> 4) | (ARG << 4]
+ * CPU #0 PC 6989: keychip read 0000     [ignored]
+ * CPU #0 PC 6989: keychip read 0001     [ignored]
+ *
+ * ws89: (CUS184)
+ * CPU #0 PC e050: keychip read 0020     [key no.]
+ * CPU #0 PC e835: keychip read 0020     [key no.]
+ *
+ * tankfrce: (CUS185)
+ * CPU #0 PC c441: keychip read 0057     [key no.]
+ * CPU #0 PC c444: keychip write 0017=b9 [ARG for 2b]
+ * CPU #0 PC c447: keychip read 002b     [0xb0 | (ARG & 0x0f)]
+ * CPU #0 PC f700: keychip read 0050     [key no.]
+ *
+ * dangseed: (CUS308)
+ * CPU #0 PC c628: keychip read 0067     [key no.]
+ * CPU #0 PC c62b: keychip write 0057=34 [ARG for 03]
+ * CPU #0 PC c62e: keychip read 0003     [0x30 | (ARG & 0x0f)]
+ * CPU #1 PC feb8: keychip write 0050=xx [ARG for 41 and 01]
+ * CPU #1 PC febb: keychip read 0041     [0x10 | (ARG >> 4)]   used for stars display
+ * CPU #1 PC fec0: keychip read 0001     [0x10 | (ARG & 0x0f)] used for stars display
+ * CPU #1 PC f74d: keychip write 0050=xx [ARG for 40 and 00]
+ * CPU #1 PC f750: keychip read 0040     [0x00 | (ARG >> 4)]   used for score display
+ * CPU #1 PC f755: keychip read 0000     [0x00 | (ARG & 0x0f)] used for score display
+ * CPU #1 PC c310: keychip write 0050=xx [ARG for 00]
+ * CPU #1 PC c31e: keychip read 0000     [0x00 | (ARG & 0x0f)] used for credits display
+ *
+ * pistoldm: (CUS309)
+ * CPU #0 PC c84a: keychip read 0017     [key no.]
+ * CPU #0 PC c84d: keychip write 0007=35 [ARG for 43]
+ * CPU #0 PC c850: keychip read 0043     [0x30 | (ARG & 0x0f)]
+ * CPU #0 PC cdef: keychip read 0020     [rng] used for several random events
+ *
+ * ws90: (CUS310)
+ * CPU #0 PC c82f: keychip read 0047     [key no.]
+ * CPU #0 PC c832: keychip write 007f=36 [ARG for 33]
+ * CPU #0 PC c835: keychip read 0033     [0x30 | (ARG & 0x0f)]
+ * CPU #0 PC e828: keychip read 0040     [key no.]
+ *
+ * soukobdx: (CUS311)
+ * CPU #0 PC ca90: keychip read 0027     [key no.]
+ * CPU #0 PC ca93: keychip write 0007=37 [ARG for 43]
+ * CPU #0 PC ca96: keychip read 0043     [0x30 | (ARG & 0x0f)]
+ * CPU #0 PC e45a: keychip read 0030     [discarded]
+ */
 static READ8_HANDLER( key_type3_r )
 {
 	int op;
 
 
-	/* I need to handle blastoff's read from 0858. The game previously writes to 0858,
-       using it as temporary storage, so maybe it expects to act as RAM, however
-       it happens to work correctly also using the standard handling for 0058.
-       The schematics don't show A11 being used, so I go for this handling.
-      */
+	/*
+	 * I need to handle blastoff's read from 0858. The game previously writes to 0858,
+	 * using it as temporary storage, so maybe it expects to act as RAM, however
+	 * it happens to work correctly also using the standard handling for 0058.
+	 * The schematics don't show A11 being used, so I go for this handling.
+	 */
 	op = (offset & 0x70) >> 4;
 
 	if (op == key_reg)		return key_id;
@@ -542,12 +528,6 @@ static WRITE8_HANDLER( key_type3_w )
 
 
 
-/*******************************************************************************
-*                                                                              *
-*   Sound banking emulation (CUS121)                                           *
-*                                                                              *
-*******************************************************************************/
-
 WRITE8_HANDLER( namcos1_sound_bankswitch_w )
 {
 	UINT8 *rom = memory_region(REGION_CPU3) + 0xc000;
@@ -557,12 +537,6 @@ WRITE8_HANDLER( namcos1_sound_bankswitch_w )
 }
 
 
-
-/*******************************************************************************
-*                                                                              *
-*   Banking emulation (CUS117)                                                 *
-*                                                                              *
-*******************************************************************************/
 
 static int mcu_patch_data;
 static int namcos1_reset = 0;
@@ -633,14 +607,17 @@ static WRITE8_HANDLER( soundram_w )
 	}
 }
 
-/* ROM handlers */
-
+/**
+ * ROM handlers
+ */
 static WRITE8_HANDLER( rom_w )
 {
 	logerror("CPU #%d PC %04x: warning - write %02x to rom address %04x\n",cpu_getactivecpu(),activecpu_get_pc(),data,offset);
 }
 
-/* error handlers */
+/**
+ * Error handlers
+ */
 static READ8_HANDLER( unknown_r )
 {
 	logerror("CPU #%d PC %04x: warning - read from unknown chip\n",cpu_getactivecpu(),activecpu_get_pc() );
@@ -652,7 +629,9 @@ static WRITE8_HANDLER( unknown_w )
 	logerror("CPU #%d PC %04x: warning - wrote to unknown chip\n",cpu_getactivecpu(),activecpu_get_pc() );
 }
 
-/* Main bankswitching routine */
+/**
+ * Main bankswitching routine
+ */
 static void set_bank(int banknum, bankhandler *handler)
 {
 	int bankstart = (banknum & 7) * 0x2000;
@@ -726,7 +705,9 @@ WRITE8_HANDLER( namcos1_bankswitch_w )
 	namcos1_bankswitch(cpu_getactivecpu(), offset, data);
 }
 
-/* Sub cpu set start bank port */
+/**
+ * Sub cpu set start bank port
+ */
 WRITE8_HANDLER( namcos1_subcpu_bank_w )
 {
 
@@ -734,12 +715,6 @@ WRITE8_HANDLER( namcos1_subcpu_bank_w )
 	namcos1_bankswitch( 1, 0x0e00, 0x03 );
 	namcos1_bankswitch( 1, 0x0e01, data );
 }
-
-/*******************************************************************************
-*                                                                              *
-*   Initialization                                                             *
-*                                                                              *
-*******************************************************************************/
 
 static void namcos1_install_bank(int start,int end,read8_handler hr,write8_handler hw,
 			  int offset,unsigned char *pointer)
@@ -762,16 +737,18 @@ static void namcos1_build_banks(read8_handler key_r,write8_handler key_w)
 {
 	int i;
 
-	/**** kludge alert ****/
+	/* kludge alert */
 	UINT8 *dummyrom = auto_malloc(0x2000);
 
-	/* when the games want to reset because the test switch has been flipped (or
-       because the protection checks failed!) they just set the top bits of bank #7
-       to 0, effectively crashing and waiting for the watchdog to kick in.
-       To avoid crashes in MAME, I prepare a dummy ROM containing just BRA -2 so
-       the program doesn't start executing code in unmapped areas.
-       Conveniently, the opcode for BRA -2 is 20 FE, and FE 20 FE is LDU $20FE,
-       so misaligned entry points get immediatly corrected. */
+	/*
+	 * when the games want to reset because the test switch has been flipped (or
+	 * because the protection checks failed!) they just set the top bits of bank #7
+	 * to 0, effectively crashing and waiting for the watchdog to kick in.
+	 * To avoid crashes in MAME, I prepare a dummy ROM containing just BRA -2 so
+	 * the program doesn't start executing code in unmapped areas.
+	 * Conveniently, the opcode for BRA -2 is 20 FE, and FE 20 FE is LDU $20FE,
+	 * so misaligned entry points get immediatly corrected.
+	 */
 	for (i = 0;i < 0x2000;i+=2)
 	{
 		dummyrom[i]   = 0x20;
@@ -784,7 +761,7 @@ static void namcos1_build_banks(read8_handler key_r,write8_handler key_w)
 	/* clear all banks to unknown area */
 	for(i = 0;i < NAMCOS1_MAX_BANK;i++)
 		namcos1_install_bank(i,i,0,unknown_w,0,dummyrom);
-	/**** end of kludge alert ****/
+	/* end of kludge alert */
 
 
 	/* 3D glasses */
@@ -858,19 +835,9 @@ MACHINE_RESET( namcos1 )
 
 
 
-/*******************************************************************************
-*                                                                              *
-*   63701 MCU emulation (CUS64)                                                *
-*                                                                              *
-*******************************************************************************/
-
-/*******************************************************************************
-*                                                                              *
-*   MCU banking emulation and patch                                            *
-*                                                                              *
-*******************************************************************************/
-
-/* mcu banked rom area select */
+/**
+ * Mcu banked rom area select
+ */
 WRITE8_HANDLER( namcos1_mcu_bankswitch_w )
 {
 	int addr;
@@ -896,17 +863,18 @@ WRITE8_HANDLER( namcos1_mcu_bankswitch_w )
 
 
 /* This point is very obscure, but i havent found any better way yet. */
-/* Works with all games so far.                                       */
+/* Works with all games so far. */
 
 /* patch points of memory address */
 /* CPU0/1 bank[17f][1000] */
-/* CPU2   [7000]      */
-/* CPU3   [c000]      */
+/* CPU2   [7000] */
+/* CPU3   [c000] */
 
-/* This memory point should be set $A6 by anywhere, but         */
-/* I found set $A6 only initialize in MCU                       */
-/* This patch kill write this data by MCU case $A6 to xx(clear) */
-
+/* This memory point should be set $A6 by anywhere, but */
+/* I found set $A6 only initialize in MCU */
+/**
+ * This patch kill write this data by MCU case $A6 to xx(clear)
+ */
 WRITE8_HANDLER( namcos1_mcu_patch_w )
 {
 	if (mcu_patch_data == 0xa6) return;
@@ -916,11 +884,6 @@ WRITE8_HANDLER( namcos1_mcu_patch_w )
 
 
 
-/*******************************************************************************
-*                                                                              *
-*   driver specific initialize routine                                         *
-*                                                                              *
-*******************************************************************************/
 struct namcos1_specific
 {
 	/* keychip */
@@ -973,17 +936,11 @@ static void namcos1_driver_init(const struct namcos1_specific *specific )
 }
 
 
-/*******************************************************************************
-*   Shadowland / Youkai Douchuuki specific                                     *
-*******************************************************************************/
 DRIVER_INIT( shadowld )
 {
 	namcos1_driver_init(NULL);
 }
 
-/*******************************************************************************
-*   Dragon Spirit specific (CUS136)                                            *
-*******************************************************************************/
 DRIVER_INIT( dspirit )
 {
 	const struct namcos1_specific dspirit_specific=
@@ -993,9 +950,6 @@ DRIVER_INIT( dspirit )
 	namcos1_driver_init(&dspirit_specific);
 }
 
-/*******************************************************************************
-*   World Court specific (CUS143)                                              *
-*******************************************************************************/
 DRIVER_INIT( wldcourt )
 {
 	const struct namcos1_specific worldcourt_specific=
@@ -1005,9 +959,6 @@ DRIVER_INIT( wldcourt )
 	namcos1_driver_init(&worldcourt_specific);
 }
 
-/*******************************************************************************
-*   Blazer specific (CUS144)                                                   *
-*******************************************************************************/
 DRIVER_INIT( blazer )
 {
 	const struct namcos1_specific blazer_specific=
@@ -1017,9 +968,6 @@ DRIVER_INIT( blazer )
 	namcos1_driver_init(&blazer_specific);
 }
 
-/*******************************************************************************
-*   Puzzle Club specific                                                       *
-*******************************************************************************/
 DRIVER_INIT( puzlclub )
 {
 	const struct namcos1_specific puzlclub_specific=
@@ -1029,9 +977,6 @@ DRIVER_INIT( puzlclub )
 	namcos1_driver_init(&puzlclub_specific);
 }
 
-/*******************************************************************************
-*   Pac-Mania specific (CUS151)                                                *
-*******************************************************************************/
 DRIVER_INIT( pacmania )
 {
 	const struct namcos1_specific pacmania_specific=
@@ -1041,9 +986,6 @@ DRIVER_INIT( pacmania )
 	namcos1_driver_init(&pacmania_specific);
 }
 
-/*******************************************************************************
-*   Alice in Wonderland / Marchen Maze specific (CUS152)                       *
-*******************************************************************************/
 DRIVER_INIT( alice )
 {
 	const struct namcos1_specific alice_specific=
@@ -1053,9 +995,6 @@ DRIVER_INIT( alice )
 	namcos1_driver_init(&alice_specific);
 }
 
-/*******************************************************************************
-*   Galaga '88 specific (CUS153)                                               *
-*******************************************************************************/
 DRIVER_INIT( galaga88 )
 {
 	const struct namcos1_specific galaga88_specific=
@@ -1065,9 +1004,6 @@ DRIVER_INIT( galaga88 )
 	namcos1_driver_init(&galaga88_specific);
 }
 
-/*******************************************************************************
-*   World Stadium specific (CUS154)                                            *
-*******************************************************************************/
 DRIVER_INIT( ws )
 {
 	const struct namcos1_specific ws_specific=
@@ -1077,9 +1013,6 @@ DRIVER_INIT( ws )
 	namcos1_driver_init(&ws_specific);
 }
 
-/*******************************************************************************
-*   Bakutotsu Kijuutei specific (CUS155)                                       *
-*******************************************************************************/
 DRIVER_INIT( bakutotu )
 {
 	const struct namcos1_specific bakutotu_specific=
@@ -1090,9 +1023,6 @@ DRIVER_INIT( bakutotu )
 
 }
 
-/*******************************************************************************
-*   Splatter House specific (CUS181)                                           *
-*******************************************************************************/
 DRIVER_INIT( splatter )
 {
 	const struct namcos1_specific splatter_specific=
@@ -1103,9 +1033,6 @@ DRIVER_INIT( splatter )
 	namcos1_driver_init(&splatter_specific);
 }
 
-/*******************************************************************************
-*   Rompers specific (CUS182)                                                  *
-*******************************************************************************/
 DRIVER_INIT( rompers )
 {
 	const struct namcos1_specific rompers_specific=
@@ -1115,9 +1042,6 @@ DRIVER_INIT( rompers )
 	namcos1_driver_init(&rompers_specific);
 }
 
-/*******************************************************************************
-*   Blast Off specific (CUS183)                                                *
-*******************************************************************************/
 DRIVER_INIT( blastoff )
 {
 	const struct namcos1_specific blastoff_specific=
@@ -1127,9 +1051,6 @@ DRIVER_INIT( blastoff )
 	namcos1_driver_init(&blastoff_specific);
 }
 
-/*******************************************************************************
-*   World Stadium '89 specific (CUS184)                                        *
-*******************************************************************************/
 DRIVER_INIT( ws89 )
 {
 	const struct namcos1_specific ws89_specific=
@@ -1139,9 +1060,6 @@ DRIVER_INIT( ws89 )
 	namcos1_driver_init(&ws89_specific);
 }
 
-/*******************************************************************************
-*   Tank Force specific (CUS185)                                               *
-*******************************************************************************/
 DRIVER_INIT( tankfrce )
 {
 	const struct namcos1_specific tankfrce_specific=
@@ -1151,9 +1069,6 @@ DRIVER_INIT( tankfrce )
 	namcos1_driver_init(&tankfrce_specific);
 }
 
-/*******************************************************************************
-*   Dangerous Seed specific (CUS308)                                           *
-*******************************************************************************/
 DRIVER_INIT( dangseed )
 {
 	const struct namcos1_specific dangseed_specific=
@@ -1163,9 +1078,6 @@ DRIVER_INIT( dangseed )
 	namcos1_driver_init(&dangseed_specific);
 }
 
-/*******************************************************************************
-*   Pistol Daimyo no Bouken specific (CUS309)                                  *
-*******************************************************************************/
 DRIVER_INIT( pistoldm )
 {
 	const struct namcos1_specific pistoldm_specific=
@@ -1175,9 +1087,6 @@ DRIVER_INIT( pistoldm )
 	namcos1_driver_init(&pistoldm_specific);
 }
 
-/*******************************************************************************
-*   World Stadium '90 specific (CUS310)                                        *
-*******************************************************************************/
 DRIVER_INIT( ws90 )
 {
 	const struct namcos1_specific ws90_specific=
@@ -1187,9 +1096,6 @@ DRIVER_INIT( ws90 )
 	namcos1_driver_init(&ws90_specific);
 }
 
-/*******************************************************************************
-*   Souko Ban DX specific (CUS311)                                             *
-*******************************************************************************/
 DRIVER_INIT( soukobdx )
 {
 	const struct namcos1_specific soukobdx_specific=
@@ -1201,9 +1107,6 @@ DRIVER_INIT( soukobdx )
 
 
 
-/*******************************************************************************
-*   Quester specific                                                           *
-*******************************************************************************/
 static READ8_HANDLER( quester_paddle_r )
 {
 	static int qnum=0, qstrobe=0;
@@ -1243,10 +1146,6 @@ DRIVER_INIT( quester )
 }
 
 
-
-/*******************************************************************************
-*   Beraboh Man specific                                                       *
-*******************************************************************************/
 
 static READ8_HANDLER( berabohm_buttons_r )
 {
@@ -1304,10 +1203,12 @@ static READ8_HANDLER( berabohm_buttons_r )
 	{
 		res = readinputportbytag("CONTROL1") & 0x8f;
 
-		/* the strobe cannot happen too often, otherwise the MCU will waste too
-           much time reading the inputs and won't have enough cycles to play two
-           digital sounds at once. This value is enough to read all inputs at least
-           once per frame */
+		/*
+		 * the strobe cannot happen too often, otherwise the MCU will waste too
+		 * much time reading the inputs and won't have enough cycles to play two
+		 * digital sounds at once. This value is enough to read all inputs at least
+		 * once per frame
+		 */
 		if (++strobe_count > 4)
 		{
 			strobe_count = 0;
@@ -1333,10 +1234,6 @@ DRIVER_INIT( berabohm )
 
 
 
-/*******************************************************************************
-*   Face Off specific                                                          *
-*******************************************************************************/
-
 static READ8_HANDLER( faceoff_inputs_r )
 {
 	int res;
@@ -1352,10 +1249,12 @@ static READ8_HANDLER( faceoff_inputs_r )
 	{
 		res = readinputportbytag("CONTROL1") & 0x80;
 
-		/* the strobe cannot happen too often, otherwise the MCU will waste too
-           much time reading the inputs and won't have enough cycles to play two
-           digital sounds at once. This value is enough to read all inputs at least
-           once per frame */
+		/*
+		 * the strobe cannot happen too often, otherwise the MCU will waste too
+		 * much time reading the inputs and won't have enough cycles to play two
+		 * digital sounds at once. This value is enough to read all inputs at least
+		 * once per frame
+		 */
 		if (++strobe_count > 8)
 		{
 			strobe_count = 0;

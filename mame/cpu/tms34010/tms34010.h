@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn,Zsolt Vasvari
-/***************************************************************************
-
-    TMS34010: Portable Texas Instruments TMS34010 emulator
-
-    Copyright (C) Alex Pasadyn/Zsolt Vasvari 1998
-    Parts based on code by Aaron Giles
-
-***************************************************************************/
+/*
+ * TMS34010: Portable Texas Instruments TMS34010 emulator
+ *
+ * Copyright (C) Alex Pasadyn/Zsolt Vasvari 1998
+ * Parts based on code by Aaron Giles
+ */
 
 #ifndef _TMS34010_H
 #define _TMS34010_H

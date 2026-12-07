@@ -1,97 +1,98 @@
 // license:BSD-3-Clause
 // copyright-holders:Michael Zapf
 /*
-    99xxcore.h : generic tms99xx emulation
-
-    The TMS99XX_MODEL switch tells which emulator we want to build.  Set the
-    switch, then include 99xxcore.h, and you will have an emulator for this
-    processor.
-
-    Only ti990/10, tms9900, tms9980a/9981, and tms9995 work OK for now.  Note
-    that tms9995 has not been tested extensively.
-
-    tms9940 is WIP: it is probably still buggy (particularily the BCD support),
-    as it has not been tested.  tms9985 has been implemented as a 9940 with
-    a data bus, which should be mostly correct.
-
-    I think all software aspects of tms9985 and tms9989 are implemented.
-    You just need to implement bus interfaces, provided you know them.
-    (I don't...)
-
-    tms99000 cannot be implemented fully yet, due to lack of documentation.
-
-    ti990/12 is not supported at all, and it should probably be implemented as
-    a separate processor core, anyway.
-
-    Original tms9900 emulator by Edward Swartz
-    Smoothed out by Raphael Nabet
-    Originally converted for Mame by M.Coates
-    Processor timing, support for tms9980 and tms9995, and many bug fixes by R Nabet
-*/
+ * Generic tms99xx emulation
+ *
+ * The TMS99XX_MODEL switch tells which emulator we want to build.  Set the
+ * switch, then include 99xxcore.h, and you will have an emulator for this
+ * processor.
+ *
+ * Only ti990/10, tms9900, tms9980a/9981, and tms9995 work OK for now.  Note
+ * that tms9995 has not been tested extensively.
+ *
+ * tms9940 is WIP: it is probably still buggy (particularily the BCD support),
+ * as it has not been tested.  tms9985 has been implemented as a 9940 with
+ * a data bus, which should be mostly correct.
+ *
+ * I think all software aspects of tms9985 and tms9989 are implemented.
+ * You just need to implement bus interfaces, provided you know them.
+ * (I don't...)
+ *
+ * tms99000 cannot be implemented fully yet, due to lack of documentation.
+ *
+ * ti990/12 is not supported at all, and it should probably be implemented as
+ * a separate processor core, anyway.
+ *
+ * Original tms9900 emulator by Edward Swartz
+ * Smoothed out by Raphael Nabet
+ * Originally converted for Mame by M.Coates
+ * Processor timing, support for tms9980 and tms9995, and many bug fixes by R Nabet
+ */
 
 /*
-    The first member of the family was actually the ti990/10 minicomputer,
-    released in 1975.  tms9900 was released in 1976, and has the same
-    instruction set as ti990/10: however, tms9900 is slower, it does not
-    support privileges and memory mapping, and illegal instructions do not
-    cause an error interrupt.
-
-    The ti990 family later evoluted into the huge ti990/12 system, with support
-    for 144 different instructions, and microcode programming in case some user
-    found it was not enough.  ti990/10 was eventually replaced by a cheaper
-    ti990/10a board, built around a tms99000 microprocessor.
-
-    The tms9980 processor is merely a tms9900 with a 8-bit data bus (instead of
-    16-bit on tms9900).
-
-    tms9940 is a microcontroller, and is mostly similar to 9900/9980.  The
-    variant I know has 2kb of ROM, 128 bytes of RAM, a timer, 32 I/O line, some
-    of which can be reconfigured as a CRU bus, but no external memory bus.  It
-    includes three additional opcodes, which are not supported by any other
-    member of the family (with the probable exception of TMS9985).
-
-    tms9985 is similar to tms9940, but it supports an external 8-bit-wide
-    memory bus.  At least one variant included 8kb of ROM, 256 bytes of RAM.
-    It was ill-fated, as it was never released due to technical problems.
-
-    tms9989 is mostly alien to me.  I guess it is a close relative of tms9995,
-    although I am not sure.  I have read that the SBP68689 supports tms9995
-    opcodes, but that tms9989 does not.
-
-    tms9995 belongs to another generation.  It is quite faster than tms9900,
-    and supports 4 extra opcodes.  Its external bus is 8-bit-wide, and it has
-    256 bytes of internal 16-bit RAM.
-
-    tms99000 is the successor to both ti9900 and ti990/10.  It supports
-    privileges, and has a coprocessor interface which enables the use of an
-    external memory mapper.  Additionnally,  it can use a Macrostore ROM to
-    emulate additional instructions.
-
-    This feature allowed TI to expand the 99000 family with the tms99105 (which
-    was said to support 84 instructions types), the tms99110 (which supported
-    floating point instructions), and possibly another chip (tms99220???) which
-    included parts of the UCSD P-system in Macrostore.
-
-References :
-* 9900 family systems design, chapter 6, 7, 8
-* TMS 9980A/ TMS 9981 Product Data Book
-* TMS 9995 16-Bit Microcomputer Data Manual
-* Model 990/10A computer general description, section 4 (p/n 2302633-9701 A)
-* 990/99000 assembly language reference manual (p/n 2270509-9701 A)
-* Chapter 18 of unidentified book is the only reference on tms9940 I have found so far (Paperport format)
-    <ftp://ftp.whtech.com//datasheets/Hardware manuals/tms9900 9901 9904 9940 9980 (by a osborne).max>
-
-Other references can be found on spies.com:
-<http://www.spies.com/arcade/simulation/processors/index.html>
-<http://www.spies.com/~aek/pdf/ti/>
-
-*/
+ *     The first member of the family was actually the ti990/10 minicomputer,
+ *     released in 1975.  tms9900 was released in 1976, and has the same
+ *     instruction set as ti990/10: however, tms9900 is slower, it does not
+ *     support privileges and memory mapping, and illegal instructions do not
+ *     cause an error interrupt.
+ *
+ *     The ti990 family later evoluted into the huge ti990/12 system, with support
+ *     for 144 different instructions, and microcode programming in case some user
+ *     found it was not enough.  ti990/10 was eventually replaced by a cheaper
+ *     ti990/10a board, built around a tms99000 microprocessor.
+ *
+ *     The tms9980 processor is merely a tms9900 with a 8-bit data bus (instead of
+ *     16-bit on tms9900).
+ *
+ *     tms9940 is a microcontroller, and is mostly similar to 9900/9980.  The
+ *     variant I know has 2kb of ROM, 128 bytes of RAM, a timer, 32 I/O line, some
+ *     of which can be reconfigured as a CRU bus, but no external memory bus.  It
+ *     includes three additional opcodes, which are not supported by any other
+ *     member of the family (with the probable exception of TMS9985).
+ *
+ *     tms9985 is similar to tms9940, but it supports an external 8-bit-wide
+ *     memory bus.  At least one variant included 8kb of ROM, 256 bytes of RAM.
+ *     It was ill-fated, as it was never released due to technical problems.
+ *
+ *     tms9989 is mostly alien to me.  I guess it is a close relative of tms9995,
+ *     although I am not sure.  I have read that the SBP68689 supports tms9995
+ *     opcodes, but that tms9989 does not.
+ *
+ *     tms9995 belongs to another generation.  It is quite faster than tms9900,
+ *     and supports 4 extra opcodes.  Its external bus is 8-bit-wide, and it has
+ *     256 bytes of internal 16-bit RAM.
+ *
+ *     tms99000 is the successor to both ti9900 and ti990/10.  It supports
+ *     privileges, and has a coprocessor interface which enables the use of an
+ *     external memory mapper.  Additionnally,  it can use a Macrostore ROM to
+ *     emulate additional instructions.
+ *
+ *     This feature allowed TI to expand the 99000 family with the tms99105 (which
+ *     was said to support 84 instructions types), the tms99110 (which supported
+ *     floating point instructions), and possibly another chip (tms99220???) which
+ *     included parts of the UCSD P-system in Macrostore.
+ *
+ * References :
+ * * 9900 family systems design, chapter 6, 7, 8
+ * * TMS 9980A/ TMS 9981 Product Data Book
+ * * TMS 9995 16-Bit Microcomputer Data Manual
+ * * Model 990/10A computer general description, section 4 (p/n 2302633-9701 A)
+ * * 990/99000 assembly language reference manual (p/n 2270509-9701 A)
+ * * Chapter 18 of unidentified book is the only reference on tms9940 I have found so far (Paperport format)
+ *     <ftp://ftp.whtech.com//datasheets/Hardware manuals/tms9900 9901 9904 9940 9980 (by a osborne).max>
+ *
+ * Other references can be found on spies.com:
+ * <http://www.spies.com/arcade/simulation/processors/index.html>
+ * <http://www.spies.com/~aek/pdf/ti/>
+ */
 
 /* Set this to 1 to support HOLD_LINE */
-/* This is a weird HOLD_LINE, actually : we hold the interrupt line only until IAQ
-    (instruction acquisition) is enabled.  Well, this scheme could possibly exist on
-    a tms9900-based system, unlike a real HOLD_LINE.  (OK, this is just a pretext, I was just too
-    lazy to implement a true HOLD_LINE ;-) .) */
+/*
+ * This is a weird HOLD_LINE, actually : we hold the interrupt line only until IAQ
+ *  (instruction acquisition) is enabled.  Well, this scheme could possibly exist on
+ *  a tms9900-based system, unlike a real HOLD_LINE.  (OK, this is just a pretext, I was just too
+ *  lazy to implement a true HOLD_LINE ;-) .)
+ */
 /* BTW, this only works with tms9900 ! */
 #define SILLY_INTERRUPT_HACK 0
 
@@ -171,9 +172,7 @@ Other references can be found on spies.com:
 
 #endif
 
-/*
-    Now for some preprocessor wizardry.
-*/
+/* Now for some preprocessor wizardry. */
 #define concat2(a,b) a##b
 
 #define ICOUNT(prefix)				concat2(prefix,_ICount)
@@ -187,59 +186,59 @@ Other references can be found on spies.com:
 
 
 /*
-    I include this macro because we may eventually support other 99000 variants such as tms99110,
-    and this macro will remain true for every 99000 family member, even when we have
-    (TMS99XX_MODEL != TMS99000_ID).
-*/
+ * I include this macro because we may eventually support other 99000 variants such as tms99110,
+ * and this macro will remain true for every 99000 family member, even when we have
+ * (TMS99XX_MODEL != TMS99000_ID).
+ */
 #define IS_99000 (TMS99XX_MODEL == TMS99000_ID)
 
 /*
-    On microprocessor implementations (other than TMS9940 and, probably, TMS9985), the CKOF, CKON,
-    IDLE, LREX and RSET cause an external CRU write.  CKOF, CKON and LREX do nothing apart of this,
-    therefore they must be implemented with external hardware (CKON and CKOF are supposed to
-    enable/disable a line clock interrupt, and LREX to trigger a LOAD interrupt).  IDLE and RSET
-    are functional, but, on the one hand, the design allowed to light a diagnostic LED when
-    the processor is in IDLE state, and, on the other hand, the RSET instruction is supposed
-    to reset external devices as well.
-
-    On the TI990/10 and TI990/12 minicomputers, there is no such CRU write.  The line clock
-    interrupt latch is part of the CPU board, LREX is fully functional, the IDLE led is connected
-    to the board, and the RSET line is part of the TILINE bus connector.
-
-    On the TMS9940, CKOF, CKON, LREX and RSET are not supported.  IDLE, on the other hand, is
-    supported, and the CPU can be configured to output its IDLE state on the P16 I/O pin.
-*/
+ * On microprocessor implementations (other than TMS9940 and, probably, TMS9985), the CKOF, CKON,
+ * IDLE, LREX and RSET cause an external CRU write.  CKOF, CKON and LREX do nothing apart of this,
+ * therefore they must be implemented with external hardware (CKON and CKOF are supposed to
+ * enable/disable a line clock interrupt, and LREX to trigger a LOAD interrupt).  IDLE and RSET
+ * are functional, but, on the one hand, the design allowed to light a diagnostic LED when
+ * the processor is in IDLE state, and, on the other hand, the RSET instruction is supposed
+ * to reset external devices as well.
+ *
+ * On the TI990/10 and TI990/12 minicomputers, there is no such CRU write.  The line clock
+ * interrupt latch is part of the CPU board, LREX is fully functional, the IDLE led is connected
+ * to the board, and the RSET line is part of the TILINE bus connector.
+ *
+ * On the TMS9940, CKOF, CKON, LREX and RSET are not supported.  IDLE, on the other hand, is
+ * supported, and the CPU can be configured to output its IDLE state on the P16 I/O pin.
+ */
 #define EXTERNAL_INSTRUCTION_DECODING (TMS99XX_MODEL != TI990_10_ID) && (TMS99XX_MODEL != TI9940_ID) && (TMS99XX_MODEL != TI9985_ID)
 #define EXTERNAL_INSTRUCTION_CALLBACK (TMS99XX_MODEL == TI990_10_ID)
 
 /*
-    ti990/10, ti990/12 and tms99000 support privileges
-
-    privileged instructions:
-    CKOF, CKON, IDLE, LIMI, LREX, RSET,
-    LDD, LDS, LMF, (memory mapping instructions)
-    DINT, EINT, EMD , LCS, LIM, SLSP. (990/12 instructions)
-
-    instructions which are privileged when the effective CRU address is higher than 0xE00:
-    LDCR, SBO, SBZ, STCR, TB.
-
-    instructions whose behaviour is modified in user mode (only user flags in ST are affected):
-    RTWP,
-    LST. (ti990/12 and tms99000 instruction)
-*/
+ * ti990/10, ti990/12 and tms99000 support privileges
+ *
+ * privileged instructions:
+ * CKOF, CKON, IDLE, LIMI, LREX, RSET,
+ * LDD, LDS, LMF, (memory mapping instructions)
+ * DINT, EINT, EMD , LCS, LIM, SLSP. (990/12 instructions)
+ *
+ * instructions which are privileged when the effective CRU address is higher than 0xE00:
+ * LDCR, SBO, SBZ, STCR, TB.
+ *
+ * instructions whose behaviour is modified in user mode (only user flags in ST are affected):
+ * RTWP,
+ * LST. (ti990/12 and tms99000 instruction)
+ */
 #define HAS_PRIVILEGE ((TMS99XX_MODEL == TI990_10_ID) || IS_99000)
 
 /*
-    opcode groups
-
-    * 69 basic opcodes implemented on all family members
-    * 3 memory mapping opcodes implemented on ti990/10 with mapping option, ti990/12, and
-      the tim99610 mapper in conjunction with any tms99000 family member: LMF, LDS, LDD
-    * 3 opcodes implemented on tms9940 (and probably tms9985) only: DCA, DCS, LIIM
-    * 4 opcodes implemented on ti990/12, tms9989 and above: MPYS, DIVS, LST, LWP
-    * 1 opcode implemented on ti990/12, and tms99000: BIND
-    * 72 opcodes implemented on ti990/12 only (some of which are emulated by tms99105 & tms99110)
-*/
+ * opcode groups
+ *
+ * * 69 basic opcodes implemented on all family members
+ * * 3 memory mapping opcodes implemented on ti990/10 with mapping option, ti990/12, and
+ *   the tim99610 mapper in conjunction with any tms99000 family member: LMF, LDS, LDD
+ * * 3 opcodes implemented on tms9940 (and probably tms9985) only: DCA, DCS, LIIM
+ * * 4 opcodes implemented on ti990/12, tms9989 and above: MPYS, DIVS, LST, LWP
+ * * 1 opcode implemented on ti990/12, and tms99000: BIND
+ * * 72 opcodes implemented on ti990/12 only (some of which are emulated by tms99105 & tms99110)
+ */
 
 #define HAS_MAPPING ((TMS99XX_MODEL == TI990_10_ID) /*|| IS_99000*/)
 #define HAS_9995_OPCODES ((TMS99XX_MODEL == TMS9989_ID) || (TMS99XX_MODEL == TMS9995_ID) || IS_99000)
@@ -248,25 +247,25 @@ Other references can be found on spies.com:
 #define HAS_OVERFLOW_INTERRUPT ((TMS99XX_MODEL == TMS9995_ID) || IS_99000)
 
 /*
-    Under tms9900, opcodes >0200->03FF are incompletely decoded: bits 11 is ignored, and so are
-    bits 12-15 for instructions which do not require a register.  On the other hand, ti990/10
-    generates an illegal instruction error when bit 11 is set, but still ignores bits 12-15.
-    Additionally, ti990/12 and tms9995 will generate an illegal error when bits 12-15 are
-    non-zero.
-*/
+ * Under tms9900, opcodes >0200->03FF are incompletely decoded: bits 11 is ignored, and so are
+ * bits 12-15 for instructions which do not require a register.  On the other hand, ti990/10
+ * generates an illegal instruction error when bit 11 is set, but still ignores bits 12-15.
+ * Additionally, ti990/12 and tms9995 will generate an illegal error when bits 12-15 are
+ * non-zero.
+ */
 #define BETTER_0200_DECODING (TMS99XX_MODEL == TI990_10_ID)
 #define COMPLETE_0200_DECODING (TMS99XX_MODEL >= TMS9995_ID)
 
 /*
-    TI990/10 and tms9900 force unused bits in the ST register to 0.
-    TMS9995 does not.
-*/
+ * TI990/10 and tms9900 force unused bits in the ST register to 0.
+ * TMS9995 does not.
+ */
 #define USE_ST_MASK (TMS99XX_MODEL <= TMS9985_ID)
 
 /*
-    TI990/10, TMS9900 and TMS99000 have a 16-bit-wide memory bus, and use 16-bus accessors.
-    TMS9940 use 16-bit accessors, too, as it has an internal 16-bit bus, and no external bus.
-*/
+ * TI990/10, TMS9900 and TMS99000 have a 16-bit-wide memory bus, and use 16-bus accessors.
+ * TMS9940 use 16-bit accessors, too, as it has an internal 16-bit bus, and no external bus.
+ */
 #define USE_16_BIT_ACCESSORS ((TMS99XX_MODEL == TI990_10_ID) || (TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TMS9940_ID) || (IS_99000))
 
 
@@ -284,10 +283,6 @@ static void contextswitchX(UINT16 addr);
 #define contextswitchX(addr) contextswitch(addr)
 #endif
 static void field_interrupt(void);
-
-/***************************/
-/* Mame Interface Routines */
-/***************************/
 
 
 static UINT8 tms9900_reg_layout[] = {
@@ -360,8 +355,10 @@ static int TMS99XX_ICOUNT = 0;
 
 #if (HAS_OVERFLOW_INTERRUPT)
 
-/* This bit is set in ti990/12, TMS9995 and later chips to generate a level-2 interrupt when
-the Overflow status bit is set */
+/*
+ * This bit is set in ti990/12, TMS9995 and later chips to generate a level-2 interrupt when
+ * the Overflow status bit is set
+ */
 #define ST_OVIE 0x0020 /* OVerflow Interrupt Enable */
 
 #endif
@@ -384,8 +381,10 @@ the Overflow status bit is set */
 
 #endif
 
-/* On models before TMS9995 (TMS9989 ?), unused ST bits are always forced to 0, so we define
-a ST_MASK */
+/*
+ * On models before TMS9995 (TMS9989 ?), unused ST bits are always forced to 0, so we define
+ * a ST_MASK
+ */
 #if (USE_ST_MASK)
 	#if (TMS99XX_MODEL == TI990_10_ID)
 		#define ST_MASK 0xFF8F
@@ -453,8 +452,10 @@ typedef struct
 
 #if (TMS99XX_MODEL == TI990_10_ID) || (TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TMS9980_ID)
 	/* On tms9900, we cache the state of INTREQ* and IC0-IC3 here */
-	/* On tms9980/9981, we translate the state of IC0-IC2 to the equivalent state for a tms9900,
-    and store the result here */
+	/*
+	 * On tms9980/9981, we translate the state of IC0-IC2 to the equivalent state for a tms9900,
+	 * and store the result here
+	 */
 	int irq_level;	/* when INTREQ* is active, interrupt level on IC0-IC3 ; else always 16 */
 	int irq_state;	/* nonzero if the INTREQ* line is active (low) */
 					/* with TMS9940, bit 0 means INT1, bit 1 decrementer, bit 2 INT2 */
@@ -466,12 +467,17 @@ typedef struct
 #endif
 
 	/* interrupt callback */
-	/* note that this callback is used by tms9900_set_irq_line() and tms9980a_set_irq_line() to
-    retreive the value on IC0-IC3 (non-standard behaviour) */
+	/*
+	 * note that this callback is used by tms9900_set_irq_line() and tms9980a_set_irq_line() to
+	 * retreive the value on IC0-IC3 (non-standard behaviour)
+	 */
 	int (*irq_callback)(int irq_line);
 
-	int IDLE;       /* nonzero if processor is IDLE - i.e waiting for interrupt while writing
-                        special data on CRU bus */
+	int IDLE;
+	/*
+	 * nonzero if processor is IDLE - i.e waiting for interrupt while writing
+	 * special data on CRU bus
+	 */
 
 #ifdef MAME_DEBUG
 	UINT16 FR[16];  /* contains a copy of the workspace for the needs of the debugger */
@@ -505,7 +511,7 @@ typedef struct
 #endif
 
 #if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID) || (TMS99XX_MODEL == TMS9995_ID)
-	/* on-chip event counter/timer*/
+	/* on-chip event counter/timer */
 	int decrementer_enabled;
 	UINT16 decrementer_interval;
 	UINT16 decrementer_count;	/* used in event counter mode*/
@@ -525,8 +531,10 @@ typedef struct
 	int is_mp9537;
 #endif
 
-	/* Some instructions (i.e. XOP, BLWP, and MID) disable interrupt recognition until another
-    instruction is executed : so they set this flag */
+	/*
+	 * Some instructions (i.e. XOP, BLWP, and MID) disable interrupt recognition until another
+	 * instruction is executed : so they set this flag
+	 */
 	int disable_interrupt_recognition;
 
 	/* notify the driver of changes in IDLE state */
@@ -547,8 +555,11 @@ static tms99xx_Regs I =
 	0,        /* LOAD* inactive */
   16, 0,    /* INTREQ* inactive */
 };
-static UINT8 lastparity;  /* rather than handling ST_OP directly, we copy the last value which
-                                  would set it here */
+static UINT8 lastparity;
+/*
+ * rather than handling ST_OP directly, we copy the last value which
+ * would set it here
+ */
 
 static char lds_flag, ldd_flag;
 
@@ -559,12 +570,12 @@ static void reset_decrementer(void);
 
 #if (TMS99XX_MODEL == TI990_10_ID)
 
-/*
-    accessor for the internal ROM
-*/
+/**
+ * Accessor for the internal ROM
+ */
 READ16_HANDLER(ti990_10_internal_r)
 {
-	//return I.ROM[offset];
+	/* return I.ROM[offset]; */
 	return program_read_word_16be(0x1ffc00+offset);
 }
 
@@ -572,9 +583,9 @@ READ16_HANDLER(ti990_10_internal_r)
 
 #if (TMS99XX_MODEL == TMS9995_ID)
 
-/*
-    accessor for the first 252 bytes of internal RAM
-*/
+/**
+ * Accessor for the first 252 bytes of internal RAM
+ */
 READ8_HANDLER(tms9995_internal1_r)
 {
 	return I.RAM[offset];
@@ -585,9 +596,9 @@ WRITE8_HANDLER(tms9995_internal1_w)
 	I.RAM[offset]=data;
 }
 
-/*
-    accessor for the last 4 bytes of internal RAM
-*/
+/**
+ * Accessor for the last 4 bytes of internal RAM
+ */
 READ8_HANDLER(tms9995_internal2_r)
 {
 	return I.RAM[offset+0xfc];
@@ -799,11 +810,13 @@ WRITE8_HANDLER(tms9995_internal2_w)
 #endif
 
 #elif (TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TMS9940_ID)
-	/*16-bit data bus, 16-bit address bus (internal bus in the case of TMS9940)*/
-	/*Note that tms9900 actually never accesses a single byte : when performing byte operations,
-    it reads a 16-bit word, changes the revelant byte, then write a complete word.  You should
-    remember this when writing memory handlers.*/
-	/*This does not apply to tms9995 and tms99xxx, but does apply to tms9980 (see below).*/
+	/* 16-bit data bus, 16-bit address bus (internal bus in the case of TMS9940) */
+	/*
+	 * Note that tms9900 actually never accesses a single byte : when performing byte operations,
+	 * it reads a 16-bit word, changes the revelant byte, then write a complete word.  You should
+	 * remember this when writing memory handlers.
+	 */
+	/* This does not apply to tms9995 and tms99xxx, but does apply to tms9980 (see below). */
 
 	#define readword(addr)        program_read_word_16be(addr)
 	#define writeword(addr,data)  program_write_word_16be((addr), (data))
@@ -816,10 +829,12 @@ WRITE8_HANDLER(tms9995_internal2_w)
 #endif
 
 #elif (TMS99XX_MODEL == TMS9980_ID)
-	/*8-bit data bus, 14-bit address*/
-	/*Note that tms9980 never accesses a single byte (however crazy it may seem).  Although this
-    makes memory access slower, I have emulated this feature, because if I did otherwise,
-    there would be some implementation problems in some driver sooner or later.*/
+	/* 8-bit data bus, 14-bit address */
+	/*
+	 * Note that tms9980 never accesses a single byte (however crazy it may seem).  Although this
+	 * makes memory access slower, I have emulated this feature, because if I did otherwise,
+	 * there would be some implementation problems in some driver sooner or later.
+	 */
 
 	INLINE int readword(int addr)
 	{
@@ -831,8 +846,8 @@ WRITE8_HANDLER(tms9995_internal2_w)
 	}
 	#define writeword(addr,data)  { TMS99XX_ICOUNT -= 2; program_write_byte_8((addr), (data) >> 8); program_write_byte_8((addr) + 1, (data) & 0xff); }
 
-	/*This is how it really works*/
-	/*Note that every writebyte must match a readbyte (which is indeed the case)*/
+	/* This is how it really works */
+	/* Note that every writebyte must match a readbyte (which is indeed the case) */
 	static int extra_byte;	/* buffer holding the unused byte in a word read */
 
 	static int readbyte(int addr)
@@ -877,7 +892,7 @@ WRITE8_HANDLER(tms9995_internal2_w)
 #endif
 
 #elif (TMS99XX_MODEL == TMS9985_ID)
-	/*Note that every writebyte must match a readbyte (which is indeed the case)*/
+	/* Note that every writebyte must match a readbyte (which is indeed the case) */
 	static int extra_byte;	/* buffer holding the unused byte in a word read */
 
 	static int readword(int addr)
@@ -960,8 +975,8 @@ WRITE8_HANDLER(tms9995_internal2_w)
 #endif
 
 #elif (TMS99XX_MODEL == TMS9995_ID)
-	/*8-bit external data bus, with on-chip 16-bit RAM, and 16-bit address bus*/
-	/*The code is complex, so we use functions rather than macros*/
+	/* 8-bit external data bus, with on-chip 16-bit RAM, and 16-bit address bus */
+	/* The code is complex, so we use functions rather than macros */
 
 	static void decrementer_callback(int ignored);
 
@@ -1224,18 +1239,18 @@ WRITE8_HANDLER(tms9995_internal2_w)
 #define IMASK       (I.STATUS & ST_IM)
 
 /*
-    CYCLES macro : you provide timings for tms9900 and tms9995, and the macro chooses for you.
-
-    BTW, I have no idea what the timings are for tms9989 and tms99xxx...
-*/
+ * CYCLES macro : you provide timings for tms9900 and tms9995, and the macro chooses for you.
+ *
+ * BTW, I have no idea what the timings are for tms9989 and tms99xxx...
+ */
 #if TMS99XX_MODEL == TI990_10_ID
-	/* Use TI990/10 timings*/
+	/* Use TI990/10 timings */
 	#define CYCLES(a,b,c) TMS99XX_ICOUNT -= a
 #elif TMS99XX_MODEL <= TMS9985_ID
-	/* Use TMS9900/TMS9980 timings*/
+	/* Use TMS9900/TMS9980 timings */
 	#define CYCLES(a,b,c) TMS99XX_ICOUNT -= b
 #else
-	/* Use TMS9995 timings*/
+	/* Use TMS9995 timings */
 	#define CYCLES(a,b,c) TMS99XX_ICOUNT -= c*4
 #endif
 
@@ -1246,12 +1261,7 @@ static void set_flag1(int val);
 
 #endif
 
-/************************************************************************
- * Status register functions
- ************************************************************************/
 #include "99xxstat.h"
-
-/**************************************************************************/
 
 static void tms99xx_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
@@ -1290,9 +1300,9 @@ static void tms99xx_init(int index, int clock, const void *config, int (*irqcall
 
 }
 
-/*
-    TMS9900 hard reset
-*/
+/**
+ * TMS9900 hard reset
+ */
 static void tms99xx_reset(void)
 {
 	I.STATUS = 0; /* TMS9980 and TMS9995 Data Books say so */
@@ -1351,7 +1361,9 @@ static void tms99xx_exit(void)
 	/* nothing to do ? */
 }
 
-/* fetch : read one word at * PC, and increment PC. */
+/**
+ * Read one word at * PC, and increment PC.
+ */
 INLINE UINT16 fetch(void)
 {
 	UINT16 value = readword(I.PC);
@@ -1369,9 +1381,11 @@ static int tms99xx_execute(int cycles)
 
 	do
 					{
-		/* all TMS9900 chips I know do not honor interrupts after XOP, BLWP or MID (after any
-          interrupt-like instruction, actually), and they do not either after LDS and LDD
-          (There are good reasons for this). */
+		/*
+		 * all TMS9900 chips I know do not honor interrupts after XOP, BLWP or MID (after any
+		 * interrupt-like instruction, actually), and they do not either after LDS and LDD
+		 * (There are good reasons for this).
+		 */
 		if ((I.interrupt_pending) && (! I.disable_interrupt_recognition))
 		{
 			int level;
@@ -1535,8 +1549,10 @@ static int tms99xx_execute(int cycles)
 
 			#if (HAS_OVERFLOW_INTERRUPT)
 				#if (TMS99XX_MODEL == TMS9995_ID)
-					/* Note that TI had some problem implementing this...  I don't know if this feature works on
-                    a real-world TMS9995. */
+					/*
+					 * Note that TI had some problem implementing this...  I don't know if this feature works on
+					 * a real-world TMS9995.
+					 */
 					if ((I.STATUS & ST_OVIE) && (I.STATUS & ST_OV) && (I.irq_level > 2))
 						I.irq_level = 2;  /* interrupt request */
 				#else
@@ -1563,8 +1579,10 @@ static void tms99xx_set_context(void *src)
 	if( src )
 	{
 		I = *(tms99xx_Regs*)src;
-		/* We have to make additionnal checks, because Mame debugger can foolishly initialize
-        the context to all 0s */
+		/*
+		 * We have to make additionnal checks, because Mame debugger can foolishly initialize
+		 * the context to all 0s
+		 */
 		#if (TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TI990_10_ID)
 		if (! I.irq_state)
 			I.irq_level = 16;
@@ -1595,8 +1613,10 @@ static void tms99xx_set_irq_line(int irqline, int state)
 	}
 	else
 	{
-		/*if (I.irq_state == state)
-            return;*/
+		/*
+		 * if (I.irq_state == state)
+		 *   return;
+		 */
 
 		I.irq_state = state;
 
@@ -1619,50 +1639,50 @@ static void tms99xx_set_irq_line(int irqline, int state)
 #elif (TMS99XX_MODEL == TMS9900_ID)
 
 /*
-void tms99xx_set_irq_line(INPUT_LINE_NMI, int state) : change the state of the LOAD* line
-
-    state == 0 -> LOAD* goes high (inactive)
-    state != 0 -> LOAD* goes low (active)
-
-    While LOAD* is low, we keep triggering LOAD interrupts...
-
-    A problem : some peripherals lower the LOAD* line for a fixed time interval (causing the 1st
-    instruction of the LOAD interrupt routine to be repeated while the line is low), and will be
-    perfectly happy with the current scheme, but others might be more clever and wait for the IAQ
-    (Instruction acquisition) line to go high, and this needs a callback function to emulate.
-*/
+ * void tms99xx_set_irq_line(INPUT_LINE_NMI, int state) : change the state of the LOAD* line
+ *
+ *     state == 0 -> LOAD* goes high (inactive)
+ *     state != 0 -> LOAD* goes low (active)
+ *
+ *     While LOAD* is low, we keep triggering LOAD interrupts...
+ *
+ *     A problem : some peripherals lower the LOAD* line for a fixed time interval (causing the 1st
+ *     instruction of the LOAD interrupt routine to be repeated while the line is low), and will be
+ *     perfectly happy with the current scheme, but others might be more clever and wait for the IAQ
+ *     (Instruction acquisition) line to go high, and this needs a callback function to emulate.
+ */
 
 /*
-void tms99xx_set_irq_line(int irqline, int state) : sets the state of the interrupt line.
-
-    irqline is ignored, and should always be 0.
-
-    state == 0 -> INTREQ* goes high (inactive)
-    state != 0 -> INTREQ* goes low (active)
-*/
+ * void tms99xx_set_irq_line(int irqline, int state) : sets the state of the interrupt line.
+ *
+ *     irqline is ignored, and should always be 0.
+ *
+ *     state == 0 -> INTREQ* goes high (inactive)
+ *     state != 0 -> INTREQ* goes low (active)
+ */
 /*
-    R Nabet 991020, revised 991218 :
-    In short : interrupt code should call "cpu_set_irq_line(0, 0, ASSERT_LINE);" to set an
-    interrupt request (level-triggered interrupts).  Also, there MUST be a call to
-    "cpu_set_irq_line(0, 0, CLEAR_LINE);" in the machine code, when the interrupt line is released by
-    the hardware (generally in response to an action performed by the interrupt routines).
-    On tms9995 (9989 ?), you can use PULSE_LINE, too, since the processor latches the line...
-
-    **Note** : HOLD_LINE *NEVER* makes sense on the TMS9900 (or 9980, 9995...).  The reason is the
-    TMS9900 does NOT tell the world it acknoledges an interrupt, so no matter how much hardware you
-    use, you cannot know when the CPU takes the interrupt, hence you cannot release the line when
-    the CPU takes the interrupt.  Generally, the interrupt condition is cleared by the interrupt
-    routine (with some CRU or memory access).
-
-    Note that cpu_generate_interrupt uses HOLD_LINE, so your driver interrupt code
-    should always use the new style, i.e. return "ignore_interrupt()" and call
-    "cpu_set_irq_line(0, 0, ASSERT_LINE);" explicitely.
-
-    Last, many TMS9900-based hardware use a TMS9901 interrupt-handling chip.  If anybody wants
-    to emulate some hardware which uses it, note that I am writing some emulation in the TI99/4(A)
-    driver in MESS, so you should ask me.
-*/
-/*
+ * R Nabet 991020, revised 991218 :
+ * In short : interrupt code should call "cpu_set_irq_line(0, 0, ASSERT_LINE);" to set an
+ * interrupt request (level-triggered interrupts).  Also, there MUST be a call to
+ * "cpu_set_irq_line(0, 0, CLEAR_LINE);" in the machine code, when the interrupt line is released by
+ * the hardware (generally in response to an action performed by the interrupt routines).
+ * On tms9995 (9989 ?), you can use PULSE_LINE, too, since the processor latches the line...
+ *
+ * **Note** : HOLD_LINE *NEVER* makes sense on the TMS9900 (or 9980, 9995...).  The reason is the
+ * TMS9900 does NOT tell the world it acknoledges an interrupt, so no matter how much hardware you
+ * use, you cannot know when the CPU takes the interrupt, hence you cannot release the line when
+ * the CPU takes the interrupt.  Generally, the interrupt condition is cleared by the interrupt
+ * routine (with some CRU or memory access).
+ *
+ * Note that cpu_generate_interrupt uses HOLD_LINE, so your driver interrupt code
+ * should always use the new style, i.e. return "ignore_interrupt()" and call
+ * "cpu_set_irq_line(0, 0, ASSERT_LINE);" explicitely.
+ *
+ * Last, many TMS9900-based hardware use a TMS9901 interrupt-handling chip.  If anybody wants
+ * to emulate some hardware which uses it, note that I am writing some emulation in the TI99/4(A)
+ * driver in MESS, so you should ask me.
+ */
+/**
  * HJB 990430: changed to use irq_callback() to retrieve the vector
  * instead of using 16 irqlines.
  *
@@ -1686,7 +1706,7 @@ void tms99xx_set_irq_line(int irqline, int state) : sets the state of the interr
  *    cpu cores ;-) .)
  *
  * Note that this does not apply to tms9995.
-*/
+ */
 static void tms99xx_set_irq_line(int irqline, int state)
 {
 	if (irqline == INPUT_LINE_NMI)
@@ -1697,8 +1717,10 @@ static void tms99xx_set_irq_line(int irqline, int state)
 	}
 	else
 	{
-		/*if (I.irq_state == state)
-            return;*/
+		/*
+		 * if (I.irq_state == state)
+		 *   return;
+		 */
 
 		I.irq_state = state;
 
@@ -1719,10 +1741,9 @@ static void tms99xx_set_irq_line(int irqline, int state)
 }
 
 #elif (TMS99XX_MODEL == TMS9980_ID)
-/*
-    interrupt system similar to tms9900, but only 3 interrupt pins (IC0-IC2)
-*/
-
+/**
+ * Interrupt system similar to tms9900, but only 3 interrupt pins (IC0-IC2)
+ */
 static void tms99xx_set_irq_line(int irqline, int state)
 {
 	if (state == CLEAR_LINE)
@@ -1776,10 +1797,9 @@ static void tms99xx_set_irq_line(int irqline, int state)
 }
 
 #elif (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
-/*
-    2 interrupt pins (int1 and int2)
-*/
-
+/**
+ * 2 interrupt pins (int1 and int2)
+ */
 static void tms99xx_set_irq_line(int irqline, int state)
 	{
 	int mask;
@@ -1803,9 +1823,9 @@ static void tms99xx_set_irq_line(int irqline, int state)
 }
 
 #elif (TMS99XX_MODEL == TMS9995_ID)
-/*
-  this call-back is called by MESS timer system when the timer reaches 0.
-*/
+/**
+ * This call-back is called by MESS timer system when the timer reaches 0.
+ */
 static void decrementer_callback(int ignored)
 {
 	/* request decrementer interrupt */
@@ -1816,11 +1836,11 @@ static void decrementer_callback(int ignored)
 }
 
 
-/*
-    reset and load the timer/decrementer
-
-    Note that I don't know whether toggling flag0/flag1 causes the decrementer to be reloaded or not
-*/
+/**
+ * Reset and load the timer/decrementer
+ *
+ * Note that I don't know whether toggling flag0/flag1 causes the decrementer to be reloaded or not
+ */
 static void reset_decrementer(void)
 {
 	timer_adjust(I.timer, TIME_NEVER, 0, 0);
@@ -1838,14 +1858,14 @@ static void reset_decrementer(void)
 	}
 }
 
-/*
-    You have two interrupt line : one triggers level-1 interrupts, the other triggers level-4
-    interrupts (or decrements the decrementer register).
-
-    According to the hardware, you may use PULSE_LINE (edge-triggered interrupts), or ASSERT_LINE
-    (level-triggered interrupts).  Edge-triggered interrupts are way simpler, but if multiple devices
-    share the same line, they must use level-triggered interrupts.
-*/
+/**
+ * You have two interrupt line : one triggers level-1 interrupts, the other triggers level-4
+ * interrupts (or decrements the decrementer register).
+ *
+ * According to the hardware, you may use PULSE_LINE (edge-triggered interrupts), or ASSERT_LINE
+ * (level-triggered interrupts).  Edge-triggered interrupts are way simpler, but if multiple devices
+ * share the same line, they must use level-triggered interrupts.
+ */
 static void tms99xx_set_irq_line(int irqline, int state)
 {
 	if (irqline == INPUT_LINE_NMI)
@@ -1986,18 +2006,15 @@ static unsigned tms99xx_dasm(char *buffer, unsigned pc)
 }
 
 
-/*****************************************************************************/
 /*
-    CRU support code
-
-    The CRU bus is a 1-bit-wide I/O bus.  The CPU can read or write bits at random address.
-    Special instructions are dedicated to reading and writing one or several consecutive bits.
-
-
-
-    Note that TMS99000 additionally supports parallel CRU operations, although I don't know how
-    this feature is implemented.
-*/
+ * CRU support code
+ *
+ * The CRU bus is a 1-bit-wide I/O bus.  The CPU can read or write bits at random address.
+ * Special instructions are dedicated to reading and writing one or several consecutive bits.
+ *
+ * Note that TMS99000 additionally supports parallel CRU operations, although I don't know how
+ * this feature is implemented.
+ */
 
 enum
 {
@@ -2031,7 +2048,9 @@ enum
 
 #if (TMS99XX_MODEL == TMS9995_ID)
 
-/* set decrementer mode flag */
+/**
+ * Set decrementer mode flag
+ */
 static void set_flag0(int val)
 {
 	if (val)
@@ -2042,7 +2061,9 @@ static void set_flag0(int val)
 	reset_decrementer();
 }
 
-/* set decrementer enable flag */
+/**
+ * Set decrementer enable flag
+ */
 static void set_flag1(int val)
 {
 	if (val)
@@ -2064,14 +2085,16 @@ typedef enum
 #define WRITEPORT(port, data) io_write_byte_8(port, data)
 
 #if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
-/* on tms9940, we have to handle internal CRU ports */
+/**
+ * On tms9940, we have to handle internal CRU ports
+ */
 static void write_single_CRU(int port, int data)
 {
 	int mask;
 
 	if (! (port & 0x100))
 	{
-		/*if (I.config & CB0)*/
+		/* if (I.config & CB0) */
 			/* External CRU */
 			WRITEPORT(port, (data & 0x01));
 	}
@@ -2137,7 +2160,9 @@ static void write_single_CRU(int port, int data)
 	}
 }
 #elif (TMS99XX_MODEL == TMS9995_ID)
-/* on tms9995, we have to handle internal CRU ports */
+/**
+ * On tms9995, we have to handle internal CRU ports
+ */
 static void write_single_CRU(int port, int data)
 	{
 	/* Internal CRU */
@@ -2179,19 +2204,21 @@ static void write_single_CRU(int port, int data)
 		break;
 	}
 			/* External CRU */
-	/* Even though all the registers above are implemented internally, accesses
-    are passed to the external bus, too, and an external device might respond
-    to a write to these CRU address as well (particularly a write to the user
-    flag registers). */
+	/*
+	 * Even though all the registers above are implemented internally, accesses
+	 * are passed to the external bus, too, and an external device might respond
+	 * to a write to these CRU address as well (particularly a write to the user
+	 * flag registers).
+	 */
 	WRITEPORT(port, (data & 0x01));
 }
 #else
 #define write_single_CRU(port, data) WRITEPORT(port, data)
 #endif
 
-/*
-    performs a normal write to CRU bus (used by SBZ, SBO, LDCR : address range 0 -> 0xFFF)
-*/
+/**
+ * Performs a normal write to CRU bus (used by SBZ, SBO, LDCR : address range 0 -> 0xFFF)
+ */
 static cru_error_code writeCRU(int CRUAddr, int Number, UINT16 Value)
 {
 	int count;
@@ -2217,16 +2244,16 @@ static cru_error_code writeCRU(int CRUAddr, int Number, UINT16 Value)
 }
 
 #if EXTERNAL_INSTRUCTION_DECODING
-/*
-    Some opcodes perform a dummy write to a special CRU address, so that an external function may be
-    triggered.
-
-    Only the first 3 MSBs of the address matter : other address bits and the written value itself
-    are undefined.
-
-    How should we support this ? With callback functions ? Actually, as long as we do not support
-    hardware which makes use of this feature, it does not really matter :-) .
-*/
+/**
+ * Some opcodes perform a dummy write to a special CRU address, so that an external function may be
+ * triggered.
+ *
+ * Only the first 3 MSBs of the address matter : other address bits and the written value itself
+ * are undefined.
+ *
+ * How should we support this ? With callback functions ? Actually, as long as we do not support
+ * hardware which makes use of this feature, it does not really matter :-) .
+ */
 static void external_instruction_notify(int ext_op_ID)
 {
 #if 1
@@ -2273,17 +2300,19 @@ static void external_instruction_notify(int ext_op_ID)
 #endif
 
 /*
-    performs a normal read to CRU bus (used by TB, STCR : address range 0->0xFFF)
-
-    Note that on some hardware, e.g. TI99/4(a), all normal memory operations cause unwanted CRU
-    read at the same address.  This seems to be impossible to emulate efficiently, so, if you need
-    to emulate this, you're in trouble.
-*/
+ * performs a normal read to CRU bus (used by TB, STCR : address range 0->0xFFF)
+ *
+ * Note that on some hardware, e.g. TI99/4(a), all normal memory operations cause unwanted CRU
+ * read at the same address.  This seems to be impossible to emulate efficiently, so, if you need
+ * to emulate this, you're in trouble.
+ */
 #define READPORT(port) io_read_byte_8(port)
 
 
 #if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
-/* on tms9940, we have to handle internal CRU ports */
+/**
+ * On tms9940, we have to handle internal CRU ports
+ */
 static int read_single_CRU(int port)
 {
 	int reply;
@@ -2291,7 +2320,7 @@ static int read_single_CRU(int port)
 
 	if (! (port & 0x20))
 	{
-		/*if (I.config & CB0)*/
+		/* if (I.config & CB0) */
 			/* External CRU */
 			reply = READPORT(port, (data & 0x01));
 	}
@@ -2359,7 +2388,9 @@ static int read_single_CRU(int port)
 	return reply;
 }
 #elif (TMS99XX_MODEL == TMS9995_ID)
-/* on tms9995, we have to handle internal CRU ports */
+/**
+ * On tms9995, we have to handle internal CRU ports
+ */
 static int read_single_CRU(int port)
 {
 	switch (port)
@@ -2439,10 +2470,10 @@ static int readCRU(int CRUAddr, int Number)
 	return Value;
 	}
 
-/*****************************************************************************/
-
 #if HAS_MAPPING
-/* load a map file from memory */
+/**
+ * Load a map file from memory
+ */
 static void load_map_file(UINT16 src_addr, int src_map_file, int dst_file)
 {
 	int i;
@@ -2499,7 +2530,9 @@ static void load_map_file(UINT16 src_addr, int src_map_file, int dst_file)
 }
 #endif
 
-/* contextswitch : performs a BLWP, i.e. load PC, WP, and save old PC, old WP and ST... */
+/**
+ * Performs a BLWP, i.e. load PC, WP, and save old PC, old WP and ST...
+ */
 static void contextswitch(UINT16 addr)
 {
 	UINT16 oldWP, oldpc;
@@ -2521,10 +2554,14 @@ static void contextswitch(UINT16 addr)
 
 #if HAS_MAPPING || HAS_PRIVILEGE
 
-/* priviledged context switch, that occurs after a reset, interrupt or XOP:
-we enter priviledged mode and select map file 0 before doing the context switch */
-/* For CPU that have no priviledge support, contextswitchX would behave
-identically to contextswitch, so we can call contextswitch in all cases. */
+/*
+ * priviledged context switch, that occurs after a reset, interrupt or XOP:
+ * we enter priviledged mode and select map file 0 before doing the context switch
+ */
+/**
+ * For CPU that have no priviledge support, contextswitchX would behave
+ * identically to contextswitch, so we can call contextswitch in all cases.
+ */
 static void contextswitchX(UINT16 addr)
 {
 	UINT16 oldWP, oldpc, oldST;
@@ -2556,8 +2593,8 @@ static void contextswitchX(UINT16 addr)
 
 #endif
 
-/*
- * decipheraddr : compute and return the effective adress in word instructions.
+/**
+ * Compute and return the effective adress in word instructions.
  *
  * NOTA : the LSBit is always ignored in word adresses,
  * but we do not set it to 0 because of XOP...
@@ -2594,7 +2631,7 @@ static UINT16 decipheraddr(UINT16 opcode)
 			return(imm);
 		}
 	}
-	else /*if (ts == 0x30)*/
+	else
 	{	/* *Rx+ */
 		register UINT16 response;
 
@@ -2608,7 +2645,9 @@ static UINT16 decipheraddr(UINT16 opcode)
 	}
 }
 
-/* decipheraddrbyte : compute and return the effective adress in byte instructions. */
+/**
+ * Compute and return the effective adress in byte instructions.
+ */
 static UINT16 decipheraddrbyte(UINT16 opcode)
 {
 	register UINT16 ts = opcode & 0x30;
@@ -2641,7 +2680,7 @@ static UINT16 decipheraddrbyte(UINT16 opcode)
 			return(imm);
 		}
 	}
-	else /*if (ts == 0x30)*/
+	else
 	{	/* *Rx+ */
 		register UINT16 response;
 
@@ -2655,8 +2694,6 @@ static UINT16 decipheraddrbyte(UINT16 opcode)
 	}
 }
 
-
-/*************************************************************************/
 
 #if (TMS99XX_MODEL == TI990_10_ID)
 	/* TI990/10 generates an error interrupt */
@@ -2700,11 +2737,10 @@ static UINT16 decipheraddrbyte(UINT16 opcode)
 	#endif
 #endif
 
-/*==========================================================================
-   Illegal instructions                                        >0000->01FF (not for 9989 and later)
-                                                               >0C00->0FFF (not for 990/12 and 99110)
-============================================================================*/
-
+/**
+ * Illegal instructions                                        >0000->01FF (not for 9989 and later)
+ *                                                             >0C00->0FFF (not for 990/12 and 99110)
+ */
 static void illegal(UINT16 opcode)
 {
 	HANDLE_ILLEGAL;
@@ -2714,17 +2750,14 @@ static void illegal(UINT16 opcode)
 
 
 #if HAS_9995_OPCODES
-/*==========================================================================
-   Additionnal single-register instructions,                   >0040->00FF
- ---------------------------------------------------------------------------
-
-     0 1 2 3-4 5 6 7+8 9 A B-C D E F
-    ---------------------------------
-    |     o p c o d e       | reg # |
-    ---------------------------------
-
-tms9989 and later : LST, LWP
-============================================================================*/
+/**
+ *    Additionnal single-register instructions,                   >0040->00FF
+ *
+ *      0 1 2 3-4 5 6 7+8 9 A B-C D E F
+ *     |     o p c o d e       | reg # |
+ *
+ * tms9989 and later : LST, LWP
+ */
 static void h0040(UINT16 opcode)
 {
 	register UINT16 addr;
@@ -2762,18 +2795,15 @@ static void h0040(UINT16 opcode)
 }
 
 
-/*==========================================================================
-   Additionnal single-operand instructions,                    >0100->01FF
- ---------------------------------------------------------------------------
-
-     0 1 2 3-4 5 6 7+8 9 A B-C D E F
-    ---------------------------------
-    |    o p c o d e    |TS |   S   |
-    ---------------------------------
-
-tms9989 and later : DIVS, MPYS
-tms99xxx : BIND
-============================================================================*/
+/**
+ *    Additionnal single-operand instructions,                    >0100->01FF
+ *
+ *      0 1 2 3-4 5 6 7+8 9 A B-C D E F
+ *     |    o p c o d e    |TS |   S   |
+ *
+ * tms9989 and later : DIVS, MPYS
+ * tms99xxx : BIND
+ */
 static void h0100(UINT16 opcode)
 {
 	register UINT16 src;
@@ -2848,18 +2878,15 @@ static void h0100(UINT16 opcode)
 #endif
 
 
-/*==========================================================================
-   Immediate, Control instructions,                            >0200->03FF
- ---------------------------------------------------------------------------
-
-     0 1 2 3-4 5 6 7+8 9 A B-C D E F
-    ---------------------------------
-    |     o p c o d e     |0| reg # |
-    ---------------------------------
-
-  LI, AI, ANDI, ORI, CI, STWP, STST, LIMI, LWPI, IDLE, RSET, RTWP, CKON, CKOF, LREX
-systems with memory mapper: LMF
-============================================================================*/
+/**
+ *    Immediate, Control instructions,                            >0200->03FF
+ *
+ *      0 1 2 3-4 5 6 7+8 9 A B-C D E F
+ *     |     o p c o d e     |0| reg # |
+ *
+ *   LI, AI, ANDI, ORI, CI, STWP, STST, LIMI, LWPI, IDLE, RSET, RTWP, CKON, CKOF, LREX
+ * systems with memory mapper: LMF
+ */
 static void h0200(UINT16 opcode)
 {
 	register UINT16 addr;
@@ -2872,10 +2899,12 @@ static void h0200(UINT16 opcode)
 	if ((opcode >= 0x0320) && (opcode < 0x0340))
 	{	/* LMF */
 		/* LMF --- Load memory Map File */
-			/* Used by the memory mapper on ti990/10 with mapping option, ti990/12, and the TIM99610
-            mapper chip to be associated with tms99000.
-            Syntax: "LMF Rn,m" loads map file m (0 or 1) with six words of memory, starting at address
-            specified in workspace register Rn (0 thru 15). */
+			/*
+			 * Used by the memory mapper on ti990/10 with mapping option, ti990/12, and the TIM99610
+			 * mapper chip to be associated with tms99000.
+			 * Syntax: "LMF Rn,m" loads map file m (0 or 1) with six words of memory, starting at address
+			 * specified in workspace register Rn (0 thru 15).
+			 */
 			#if HAS_PRIVILEGE
 				if (I.STATUS & ST_PR)
 				{
@@ -3003,8 +3032,10 @@ static void h0200(UINT16 opcode)
 
 	case 10:  /* IDLE */
 		/* IDLE -- IDLE until a reset, interrupt, load */
-		/* The TMS99000 locks until an interrupt happen (like with 68k STOP instruction),
-           and continuously performs a special CRU write (code 2). */
+		/*
+		 * The TMS99000 locks until an interrupt happen (like with 68k STOP instruction),
+		 * and continuously performs a special CRU write (code 2).
+		 */
 		#if HAS_PRIVILEGE
 			if (I.STATUS & ST_PR)
 			{
@@ -3106,8 +3137,10 @@ static void h0200(UINT16 opcode)
 		/* An external circuitery could, for instance, disable the line clock interrupt. */
 		/* LREX -- Load or REstart eXecution */
 		/* Perform a special CRU write (code 7). */
-		/* An external circuitery could, for instance, activate the LOAD* line,
-           causing a non-maskable LOAD interrupt (vector -1). */
+		/*
+		 * An external circuitery could, for instance, activate the LOAD* line,
+		 * causing a non-maskable LOAD interrupt (vector -1).
+		 */
 		#if HAS_PRIVILEGE
 			if (I.STATUS & ST_PR)
 			{
@@ -3133,8 +3166,10 @@ static void h0200(UINT16 opcode)
 		/* Enable the line clock interrupt (100Hz or 120Hz, depending on the electrical alimentation frequency). */
 		/* CKOF -- ClocK OFf */
 		/* Disable the line clock interrupt. */
-		/* We use a callback because the line clock is implemented in machine
-           code, not in the CPU core. */
+		/*
+		 * We use a callback because the line clock is implemented in machine
+		 * code, not in the CPU core.
+		 */
 		#if HAS_PRIVILEGE
 			if (I.STATUS & ST_PR)
 			{
@@ -3152,8 +3187,10 @@ static void h0200(UINT16 opcode)
 
 	case 15:  /* LREX */
 		/* LREX -- Load or REstart eXecution */
-		/* Trigger a LOAD interrupt (vector -1).  (We use a callback, and I
-           have forgotten the reason why.) */
+		/*
+		 * Trigger a LOAD interrupt (vector -1).  (We use a callback, and I
+		 * have forgotten the reason why.)
+		 */
 		#if HAS_PRIVILEGE
 			if (I.STATUS & ST_PR)
 			{
@@ -3179,18 +3216,15 @@ static void h0200(UINT16 opcode)
 }
 
 
-/*==========================================================================
-   Single-operand instructions,                                >0400->07FF
- ---------------------------------------------------------------------------
-
-     0 1 2 3-4 5 6 7+8 9 A B-C D E F
-    ---------------------------------
-    |    o p c o d e    |TS |   S   |
-    ---------------------------------
-
-  BLWP, B, X, CLR, NEG, INV, INC, INCT, DEC, DECT, BL, SWPB, SETO, ABS
-systems with memory mapper: LDD, LDS
-============================================================================*/
+/**
+ *    Single-operand instructions,                                >0400->07FF
+ *
+ *      0 1 2 3-4 5 6 7+8 9 A B-C D E F
+ *     |    o p c o d e    |TS |   S   |
+ *
+ *   BLWP, B, X, CLR, NEG, INV, INC, INCT, DEC, DECT, BL, SWPB, SETO, ABS
+ * systems with memory mapper: LDD, LDS
+ */
 static void h0400(UINT16 opcode)
 {
 	register UINT16 addr = decipheraddr(opcode) & ~1;
@@ -3204,7 +3238,7 @@ static void h0400(UINT16 opcode)
 	case 0:   /* BLWP */
 		/* BLWP -- Branch and Link with Workspace Pointer */
 		/* Result: WP = *S+, PC = *S */
-		/*         New R13=old WP, New R14=Old PC, New R15=Old ST */
+		/* New R13=old WP, New R14=Old PC, New R15=Old ST */
 		contextswitch(addr);
 		CYCLES(3, 26, 11);
 		I.disable_interrupt_recognition = 1;
@@ -3222,8 +3256,10 @@ static void h0400(UINT16 opcode)
 		/* X ----- eXecute */
 		/* Executes instruction *S */
 		execute(readwordX(addr, src_map));
-		/* On tms9900, the X instruction actually takes 8 cycles, but we gain 2 cycles on the next
-        instruction, as we don't need to fetch it. */
+		/*
+		 * On tms9900, the X instruction actually takes 8 cycles, but we gain 2 cycles on the next
+		 * instruction, as we don't need to fetch it.
+		 */
 		CYCLES(1, 6, 2);
 		break;
 	case 3:   /* CLR */
@@ -3328,7 +3364,7 @@ static void h0400(UINT16 opcode)
 		I.STATUS &= ~ (ST_LGT | ST_AGT | ST_EQ | ST_C | ST_OV);
 
 		#if (TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID)
-		/* I guess ST_DC is cleared here, too*/
+		/* I guess ST_DC is cleared here, too */
 		I.STATUS &= ~ ST_DC;
 #endif
 
@@ -3384,11 +3420,15 @@ static void h0400(UINT16 opcode)
 
 
 #if HAS_MAPPING
-	/* Used by the memory mapper on ti990/10 with mapping option, ti990/12, and the TIM99610
-    mapper chip to be associated with tms99000. */
+	/*
+	 * Used by the memory mapper on ti990/10 with mapping option, ti990/12, and the TIM99610
+	 * mapper chip to be associated with tms99000.
+	 */
 	/* These opcode allow access to another page without the need of switching a page someplace. */
-	/* Note that, if I read the 990/10 schematics correctly, two consecutive LDS or LDD would
-    cause some trouble.  */
+	/*
+	 * Note that, if I read the 990/10 schematics correctly, two consecutive LDS or LDD would
+	 * cause some trouble.
+	 */
 	case 14:  /* LDS */
 		/* LDS --- Long Distance Source */
 
@@ -3431,17 +3471,14 @@ static void h0400(UINT16 opcode)
 }
 
 
-/*==========================================================================
-   Shift instructions,                                         >0800->0BFF
-  --------------------------------------------------------------------------
-
-     0 1 2 3-4 5 6 7+8 9 A B-C D E F
-    ---------------------------------
-    | o p c o d e   |   C   |   W   |
-    ---------------------------------
-
-  SRA, SRL, SLA, SRC
-============================================================================*/
+/**
+ *  Shift instructions,                                         >0800->0BFF
+ *
+ *    0 1 2 3-4 5 6 7+8 9 A B-C D E F
+ *   | o p c o d e   |   C   |   W   |
+ *
+ * SRA, SRL, SLA, SRC
+ */
 static void h0800(UINT16 opcode)
 {
 	register UINT16 addr;
@@ -3497,18 +3534,15 @@ static void h0800(UINT16 opcode)
 
 
 
-/*==========================================================================
-   Jump, CRU bit instructions,                                 >1000->1FFF
- ---------------------------------------------------------------------------
-
-     0 1 2 3-4 5 6 7+8 9 A B-C D E F
-    ---------------------------------
-    |  o p c o d e  | signed offset |
-    ---------------------------------
-
-  JMP, JLT, JLE, JEQ, JHE, JGT, JNE, JNC, JOC, JNO, JL, JH, JOP
-  SBO, SBZ, TB
-============================================================================*/
+/**
+ *  Jump, CRU bit instructions,                                 >1000->1FFF
+ *
+ *    0 1 2 3-4 5 6 7+8 9 A B-C D E F
+ *   |  o p c o d e  | signed offset |
+ *
+ * JMP, JLT, JLE, JEQ, JHE, JGT, JNE, JNC, JOC, JNO, JL, JH, JOP
+ * SBO, SBZ, TB
+ */
 static void h1000(UINT16 opcode)
 {
 	/* we convert 8 bit signed word offset to a 16 bit effective word offset. */
@@ -3722,20 +3756,19 @@ static void h1000(UINT16 opcode)
 }
 
 
-/*==========================================================================
-   General and One-Register instructions                       >2000->3FFF
- ---------------------------------------------------------------------------
+/*
+ *    General and One-Register instructions                       >2000->3FFF
+ *
+ *      0 1 2 3-4 5 6 7+8 9 A B-C D E F
+ *     |  opcode   |   D   |TS |   S   |
+ *
+ *   COC, CZC, XOR, LDCR, STCR, XOP, MPY, DIV
+ * tms9940 : DCA, DCS, LIIM
+ */
 
-     0 1 2 3-4 5 6 7+8 9 A B-C D E F
-    ---------------------------------
-    |  opcode   |   D   |TS |   S   |
-    ---------------------------------
-
-  COC, CZC, XOR, LDCR, STCR, XOP, MPY, DIV
-tms9940 : DCA, DCS, LIIM
-==========================================================================*/
-
-/* xop, ldcr and stcr are handled elsewhere */
+/**
+ * Xop, ldcr and stcr are handled elsewhere
+ */
 static void h2000(UINT16 opcode)
 {
 	register UINT16 dest = (opcode & 0x3C0) >> 6;
@@ -3922,7 +3955,9 @@ static void xop(UINT16 opcode)
 #endif
 }
 
-/* LDCR and STCR */
+/**
+ * LDCR and STCR
+ */
 static void ldcr_stcr(UINT16 opcode)
 {
 	register UINT16 cnt = (opcode & 0x3C0) >> 6;
@@ -4051,19 +4086,18 @@ static void ldcr_stcr(UINT16 opcode)
 }
 
 
-/*==========================================================================
-   Two-Operand instructions                                    >4000->FFFF
- ---------------------------------------------------------------------------
+/*
+ *  Two-Operand instructions                                    >4000->FFFF
+ *
+ *     0 1 2 3-4 5 6 7+8 9 A B-C D E F
+ *   |opcode|B|TD |   D   |TS |   S   |
+ *
+ * SZC, SZCB, S, SB, C, CB, A, AB, MOV, MOVB, SOC, SOCB
+ */
 
-      0 1 2 3-4 5 6 7+8 9 A B-C D E F
-    ----------------------------------
-    |opcode|B|TD |   D   |TS |   S   |
-    ----------------------------------
-
-  SZC, SZCB, S, SB, C, CB, A, AB, MOV, MOVB, SOC, SOCB
-============================================================================*/
-
-/* word instructions */
+/**
+ * Word instructions
+ */
 static void h4000w(UINT16 opcode)
 {
 	register UINT16 src;
@@ -4132,7 +4166,9 @@ static void h4000w(UINT16 opcode)
 	}
 }
 
-/* byte instruction */
+/**
+ * Byte instruction
+ */
 static void h4000b(UINT16 opcode)
 {
 	register UINT16 src;
@@ -4185,10 +4221,12 @@ static void h4000b(UINT16 opcode)
 		/* D = S */
 		setst_byte_laep(value);
 		#if (TMS99XX_MODEL <= TMS9985_ID)
-			/* On ti990/10 and tms9900, MOVB needs to read destination, because it cannot actually
-              read one single byte.  It reads a word, replaces the revelant byte, then write
-              the result.  A tms9980 should not need to do so, but still does, because it is just
-              a tms9900 with a 16 to 8 bit multiplexer (instead of a new chip design, like tms9995). */
+			/*
+			 * On ti990/10 and tms9900, MOVB needs to read destination, because it cannot actually
+			 * read one single byte.  It reads a word, replaces the revelant byte, then write
+			 * the result.  A tms9980 should not need to do so, but still does, because it is just
+			 * a tms9900 with a 16 to 8 bit multiplexer (instead of a new chip design, like tms9995).
+			 */
 			(void)readbyteX(dest, dst_map);
 #endif
 		writebyteX(dest, value, dst_map);
@@ -4210,7 +4248,7 @@ INLINE void execute(UINT16 opcode)
 {
 #if (! HAS_9995_OPCODES)
 
-	/* tms9900-like instruction set*/
+	/* tms9900-like instruction set */
 
 	static void (* jumptable[128])(UINT16) =
 	{
@@ -4280,15 +4318,11 @@ INLINE void execute(UINT16 opcode)
 #endif
 }
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void tms99xx_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:		tms99xx_set_irq_line(INPUT_LINE_NMI, info->i); break;
 		case CPUINFO_INT_INPUT_STATE + 0:					tms99xx_set_irq_line(0, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + 1:					tms99xx_set_irq_line(1, info->i);		break;
@@ -4318,16 +4352,8 @@ static void tms99xx_set_info(UINT32 state, union cpuinfo *info)
 						I.PC = info->i - I.map_files[I.cur_map].bias[2];
 					else
 					{
-						/*if ((info->i < top)
-                                && (info->i > I.map_files[I.cur_map].limit[0])
-                                && (info->i > I.map_files[I.cur_map].limit[1])
-                                && (info->i > I.map_files[I.cur_map].limit[2]))
-                            I.PC = info->i;
-                        else*/
-							I.PC = 0;
+						I.PC = 0;
 					}
-					/*if (info->i >= top)
-                        I.PC = 0;*/
 				}
 				I.PC &= 0xfffe;
 			}
@@ -4363,15 +4389,11 @@ static void tms99xx_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void TMS99XX_GET_INFO(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(I);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 3;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -4486,7 +4508,7 @@ void TMS99XX_GET_INFO(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + TMS9900_R14:		info->i = I.FR[14];						break;
 		case CPUINFO_INT_REGISTER + TMS9900_R15:		info->i = I.FR[15];						break;
 #endif
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = tms99xx_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = tms99xx_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = tms99xx_set_context;	break;
@@ -4500,7 +4522,7 @@ void TMS99XX_GET_INFO(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = tms9900_reg_layout;			break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = tms9900_win_layout;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), TMS99XX_CPU_NAME); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Texas Instruments 9900"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "2.0"); break;

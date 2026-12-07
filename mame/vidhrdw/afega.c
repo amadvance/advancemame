@@ -1,44 +1,41 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni,Nicola Salmoria,Bryan McPhail,David Haywood,R. Belmont,Alex Marshall,Angelo Salese,Luca Elia
-/***************************************************************************
-
-                              -= Afega Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Note:   if MAME_DEBUG is defined, pressing Z with:
-
-        Q / W           Shows Layer 0 / 1
-        A               Shows Sprites
-
-        Keys can be used together!
-
-    [ 2 Layers ]
-                                [ Layer 0 ]     [ Layer 1 ]
-
-        Tile Size:              16 x 16 x 4/8   8 x 8 x 4
-        Layer Size (pixels):    1024 x 1024     256 x 256
-        Layer Size (tiles):     64 x 64         32 x 32
-        Scrolling:              Yes             No
-
-        The layout is a bit weird. 16 consecutive tile codes define a
-        vertical column. 16 columns form a page (256 x 256).
-        Layer 0 is made of 4 x 4 pages. Layer 1 of just 1 page.
-
-    [ 256 Sprites ]
-
-        Sprites are made of 16 x 16 x 4 tiles. Size can vary from 1 to 16
-        tiles both horizontally and vertically.
-        Is there zooming ?
-
-    [ Priorities ]
-
-        The game only uses this scheme:
-
-        Back -> Front:  Layer 0, Sprites, Layer 1
-
-***************************************************************************/
+/*
+ *                               -= Afega Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Note:   if MAME_DEBUG is defined, pressing Z with:
+ *
+ *         Q / W           Shows Layer 0 / 1
+ *         A               Shows Sprites
+ *
+ *         Keys can be used together!
+ *
+ *     [ 2 Layers ]
+ *                                 [ Layer 0 ]     [ Layer 1 ]
+ *
+ *         Tile Size:              16 x 16 x 4/8   8 x 8 x 4
+ *         Layer Size (pixels):    1024 x 1024     256 x 256
+ *         Layer Size (tiles):     64 x 64         32 x 32
+ *         Scrolling:              Yes             No
+ *
+ *         The layout is a bit weird. 16 consecutive tile codes define a
+ *         vertical column. 16 columns form a page (256 x 256).
+ *         Layer 0 is made of 4 x 4 pages. Layer 1 of just 1 page.
+ *
+ *     [ 256 Sprites ]
+ *
+ *         Sprites are made of 16 x 16 x 4 tiles. Size can vary from 1 to 16
+ *         tiles both horizontally and vertically.
+ *         Is there zooming ?
+ *
+ *     [ Priorities ]
+ *
+ *         The game only uses this scheme:
+ *
+ *         Back -> Front:  Layer 0, Sprites, Layer 1
+ */
 
 #include "driver.h"
 
@@ -48,14 +45,9 @@ UINT16 *afega_vram_0, *afega_scroll_0;
 UINT16 *afega_vram_1, *afega_scroll_1;
 
 
-/***************************************************************************
-
-
-                        Palette - RRRRGGGGBBBB????
-
-
-***************************************************************************/
-
+/**
+ * Palette - RRRRGGGGBBBB????
+ */
 WRITE16_HANDLER( afega_palette_w )
 {
 	int r,g,b;
@@ -66,8 +58,10 @@ WRITE16_HANDLER( afega_palette_w )
 	palette_set_color( offset, r , g , b );
 }
 
-/* This game uses 8 bit tiles, so it ignores the color codes and just
-   uses the same 256 colors for every tile */
+/**
+ * This game uses 8 bit tiles, so it ignores the color codes and just
+ * uses the same 256 colors for every tile
+ */
 PALETTE_INIT( grdnstrm )
 {
 	int color, pen;
@@ -77,16 +71,14 @@ PALETTE_INIT( grdnstrm )
 }
 
 
-/***************************************************************************
-
-                                Tilemaps
-
-    Offset:     Bits:                   Value:
-
-        2.w     fedc ---- ---- ----     Color
-                ---- ba98 7654 3210     Code
-
-***************************************************************************/
+/*
+ *                             Tilemaps
+ *
+ * Offset:     Bits:                   Value:
+ *
+ *     2.w     fedc ---- ---- ----     Color
+ *             ---- ba98 7654 3210     Code
+ */
 
 #define TILES_PER_PAGE_X	(0x10)
 #define TILES_PER_PAGE_Y	(0x10)
@@ -150,14 +142,6 @@ WRITE16_HANDLER( afega_vram_1_w )
 }
 
 
-/***************************************************************************
-
-
-                            Video Hardware Init
-
-
-***************************************************************************/
-
 VIDEO_START( afega )
 {
 	stagger1_video = 0;
@@ -201,40 +185,36 @@ VIDEO_START( firehawk )
 }
 
 
-/***************************************************************************
-
-                                Sprites Drawing
-
-    Offset:     Bits:                   Value:
-
-        0.w     fedc ba-- ---- ----
-                ---- --9- ---- ----     Flip Y?
-                ---- ---8 7654 3---
-                ---- --------- -21-     Priority?
-                ---- ---- ---- ---0     1 = Draw This Sprite
-
-        2.w     fedc ba98 ---- ----
-                ---- ---- 7654 ----     Number Of Tiles Along Y - 1
-                ---- ---- ---- 3210     Number Of Tiles Along X - 1
-
-        4.w
-
-        6.w                             Code
-
-        8.w     fedc ba98 ---- ----
-                ---- ---- 7654 3210     X (Signed)
-
-        A.w
-
-        C.w     fedc ba98 ---- ----
-                ---- ---- 7654 3210     Y (Signed)
-
-        E.w     fedc ba98 7654 ----
-                ---- ---- ---- 3210     Color
-
-
-***************************************************************************/
-
+/**
+ *                             Sprites Drawing
+ *
+ * Offset:     Bits:                   Value:
+ *
+ *     0.w     fedc ba-- ---- ----
+ *             ---- --9- ---- ----     Flip Y?
+ *             ---- ---8 7654 3---
+ *             ---- --------- -21-     Priority?
+ *             ---- ---- ---- ---0     1 = Draw This Sprite
+ *
+ *     2.w     fedc ba98 ---- ----
+ *             ---- ---- 7654 ----     Number Of Tiles Along Y - 1
+ *             ---- ---- ---- 3210     Number Of Tiles Along X - 1
+ *
+ *     4.w
+ *
+ *     6.w                             Code
+ *
+ *     8.w     fedc ba98 ---- ----
+ *             ---- ---- 7654 3210     X (Signed)
+ *
+ *     A.w
+ *
+ *     C.w     fedc ba98 ---- ----
+ *             ---- ---- 7654 3210     Y (Signed)
+ *
+ *     E.w     fedc ba98 7654 ----
+ *             ---- ---- ---- 3210     Color
+ */
 static void afega_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect, UINT16 attr_mask)
 {
 	int offs;
@@ -303,18 +283,10 @@ if (code_pressed(KEYCODE_X))
 
 
 
-/***************************************************************************
-
-
-                                Screen Drawing
-
-
-***************************************************************************/
-
 static void video_update(int screen, mame_bitmap *bitmap, const rectangle *cliprect,
-	int dsw_flipscreen,			// 1 = Horizontal and vertical screen flip are hardwired to 2 dip switches
-	int xoffset, int yoffset,	// tilemap_0 offsets
-	int attr_mask				// "sprite active" mask
+	int dsw_flipscreen,			/* 1 = Horizontal and vertical screen flip are hardwired to 2 dip switches */
+	int xoffset, int yoffset,	/* tilemap_0 offsets */
+	int attr_mask				/* "sprite active" mask */
 	)
 {
 	int layers_ctrl = -1;
@@ -350,7 +322,7 @@ if ( code_pressed(KEYCODE_Z) )
 }
 
 VIDEO_UPDATE( afega )		{	video_update(screen,bitmap,cliprect, 1, -0x100,+0x000, 0x0001);	}
-VIDEO_UPDATE( bubl2000 )	{	video_update(screen,bitmap,cliprect, 0, -0x100,+0x000, 0x0001);	}	// no flipscreen support, I really would confirmation from the schematics
+VIDEO_UPDATE( bubl2000 )	{	video_update(screen,bitmap,cliprect, 0, -0x100,+0x000, 0x0001);	}	/* no flipscreen support, I really would confirmation from the schematics */
 VIDEO_UPDATE( redhawkb )	{	video_update(screen,bitmap,cliprect, 0, +0x000,+0x100, 0x0001);	}
 VIDEO_UPDATE( twinactn )	{	video_update(screen,bitmap,cliprect, 0, +0x000,+0x000, 0x0100);	}
 

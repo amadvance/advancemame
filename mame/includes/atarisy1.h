@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari System 1 hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/atarisy1.c -----------*/
+/*
+ * Atari System 1 hardware
+ */
 
 extern UINT16 *atarisy1_bankselect;
 

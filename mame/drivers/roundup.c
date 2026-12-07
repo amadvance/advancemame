@@ -1,120 +1,111 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Couriersud,Stephane Humbert
-/***************************************************************************
-
-The Pit/Round Up/Intrepid/Super Mouse memory map (preliminary)
-
-Driver by Zsolt Vasvari
-
-Main CPU:
-
-0000-4fff ROM
-8000-87ff RAM
-8800-8bff Color RAM        (Not used in Intrepid/Super Mouse)
-8c00-8fff Mirror for above (Not used in Intrepid/Super Mouse)
-9000-93ff Video RAM
-9400-97ff Mirror for above (Color RAM in Intrepid/Super Mouse)
-9800-983f Attributes RAM
-9840-985f Sprite RAM
-
-Read:
-
-a000      Input Port 0
-a800      Input Port 1
-b000      DIP Switches
-b800      Watchdog Reset
-
-Write:
-
-b000      NMI Enable
-b002      Coin Lockout
-b003      Sound Enable
-b005      Intrepid graphics bank select
-b006      Flip Screen X
-b007      Flip Screen Y
-b800      Sound Command
-
-
-Sound CPU:
-
-0000-0fff ROM  (0000-07ff in The Pit)
-3800-3bff RAM
-
-
-Port I/O Read:
-
-8f  AY8910 Read Port
-
-
-Port I/O Write:
-
-00  Reset Sound Command
-8c  AY8910 #2 Control Port    (Intrepid/Super Mouse only)
-8d  AY8910 #2 Write Port      (Intrepid/Super Mouse only)
-8e  AY8910 #1 Control Port
-8f  AY8910 #1 Write Port
-
-***********************************************************
-
-The Pit
-Taito, 1982
-
-PCB Layout
-----------
-
-HT-01A
-HRK001188
-|-------------------------------------------------------|
-| MB3730               5MHz                             |
-|                                 |---------------|    |-|
-|         AY3-8910     Z80(1)     |               |    | |
-|                                 |     EPOXY     |    | |
-|                                 |    MODULE     |    | |
-|                                 |               |    | |
-|2  82S123.IC4                    |               |    | |
-|2  VOL                           |---------------|    |-|
-|W                                                      |
-|A                                                      |
-|Y    DSW1(4)                                          |-|
-|     DSW2(4)     PIT07.IC30   PIT01.IC38              | |
-|            2114                                      | |
-|            2114 PIT06.IC31   PIT02.IC39              | |
-|            2114                                      | |
-|            2114              PIT03.IC40  Z80(2)      | |
-|                                                      |-|
-|                 PIT05.IC33   PIT04.IC41               |
-|-------------------------------------------------------|
-Notes:
-      Z80(1)clock- 2.500MHz [5/2]
-      Z80(2)clock- 3.072MHz [18.432/6]
-      8910 clock - 1.536MHz [18.432/12]
-      HSync      - 15.5kHz
-      VSync      - 60Hz
-
-HT-01B
-|-------------------------------------------------------|
-|                                                       |
-|                                            PIT08.IC9 |-|
-|                                                      | |
-| 18.432MHz                                  PIT09.IC8 | |
-|                                                      | |
-|                                               2114   | |
-|                                                      | |
-|                     2125                      2114   |-|
-|                                                       |
-|                     2125                              |
-|                                                      |-|
-|                     2125                             | |
-|                                                      | |
-|                     2125                             | |
-|                                                      | |
-|                     2125                      2114   | |
-|                                                      |-|
-|                     2125                      2114    |
-|-------------------------------------------------------|
-
-
-***************************************************************************/
+/*
+ * The Pit/Round Up/Intrepid/Super Mouse memory map (preliminary)
+ *
+ * Driver by Zsolt Vasvari
+ *
+ * Main CPU:
+ *
+ * 0000-4fff ROM
+ * 8000-87ff RAM
+ * 8800-8bff Color RAM        (Not used in Intrepid/Super Mouse)
+ * 8c00-8fff Mirror for above (Not used in Intrepid/Super Mouse)
+ * 9000-93ff Video RAM
+ * 9400-97ff Mirror for above (Color RAM in Intrepid/Super Mouse)
+ * 9800-983f Attributes RAM
+ * 9840-985f Sprite RAM
+ *
+ * Read:
+ *
+ * a000      Input Port 0
+ * a800      Input Port 1
+ * b000      DIP Switches
+ * b800      Watchdog Reset
+ *
+ * Write:
+ *
+ * b000      NMI Enable
+ * b002      Coin Lockout
+ * b003      Sound Enable
+ * b005      Intrepid graphics bank select
+ * b006      Flip Screen X
+ * b007      Flip Screen Y
+ * b800      Sound Command
+ *
+ * Sound CPU:
+ *
+ * 0000-0fff ROM  (0000-07ff in The Pit)
+ * 3800-3bff RAM
+ *
+ * Port I/O Read:
+ *
+ * 8f  AY8910 Read Port
+ *
+ * Port I/O Write:
+ *
+ * 00  Reset Sound Command
+ * 8c  AY8910 #2 Control Port    (Intrepid/Super Mouse only)
+ * 8d  AY8910 #2 Write Port      (Intrepid/Super Mouse only)
+ * 8e  AY8910 #1 Control Port
+ * 8f  AY8910 #1 Write Port
+ *
+ * The Pit
+ * Taito, 1982
+ *
+ * PCB Layout
+ *
+ * HT-01A
+ * HRK001188
+ * |-------------------------------------------------------|
+ * | MB3730               5MHz                             |
+ * |                                 |---------------|    |-|
+ * |         AY3-8910     Z80(1)     |               |    | |
+ * |                                 |     EPOXY     |    | |
+ * |                                 |    MODULE     |    | |
+ * |                                 |               |    | |
+ * |2  82S123.IC4                    |               |    | |
+ * |2  VOL                           |---------------|    |-|
+ * |W                                                      |
+ * |A                                                      |
+ * |Y    DSW1(4)                                          |-|
+ * |     DSW2(4)     PIT07.IC30   PIT01.IC38              | |
+ * |            2114                                      | |
+ * |            2114 PIT06.IC31   PIT02.IC39              | |
+ * |            2114                                      | |
+ * |            2114              PIT03.IC40  Z80(2)      | |
+ * |                                                      |-|
+ * |                 PIT05.IC33   PIT04.IC41               |
+ * |-------------------------------------------------------|
+ * Notes:
+ *       Z80(1)clock- 2.500MHz [5/2]
+ *       Z80(2)clock- 3.072MHz [18.432/6]
+ *       8910 clock - 1.536MHz [18.432/12]
+ *       HSync      - 15.5kHz
+ *       VSync      - 60Hz
+ *
+ * HT-01B
+ * |-------------------------------------------------------|
+ * |                                                       |
+ * |                                            PIT08.IC9 |-|
+ * |                                                      | |
+ * | 18.432MHz                                  PIT09.IC8 | |
+ * |                                                      | |
+ * |                                               2114   | |
+ * |                                                      | |
+ * |                     2125                      2114   |-|
+ * |                                                       |
+ * |                     2125                              |
+ * |                                                      |-|
+ * |                     2125                             | |
+ * |                                                      | |
+ * |                     2125                             | |
+ * |                                                      | |
+ * |                     2125                      2114   | |
+ * |                                                      |-|
+ * |                     2125                      2114    |
+ * |-------------------------------------------------------|
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -165,13 +156,13 @@ static ADDRESS_MAP_START( thepit_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9400, 0x97ff) AM_WRITE(videoram_w)
 	AM_RANGE(0x9800, 0x983f) AM_WRITE(thepit_attributes_w) AM_BASE(&thepit_attributesram)
 	AM_RANGE(0x9840, 0x985f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
-	AM_RANGE(0x9860, 0x98ff) AM_WRITE(MWA8_RAM) // Probably unused
-	AM_RANGE(0xa000, 0xa000) AM_WRITE(MWA8_NOP) // Not hooked up according to the schematics
+	AM_RANGE(0x9860, 0x98ff) AM_WRITE(MWA8_RAM) /* Probably unused */
+	AM_RANGE(0xa000, 0xa000) AM_WRITE(MWA8_NOP) /* Not hooked up according to the schematics */
 	AM_RANGE(0xb000, 0xb000) AM_WRITE(interrupt_enable_w)
-	AM_RANGE(0xb001, 0xb001) AM_WRITE(MWA8_NOP) // Unused, but initialized
-	AM_RANGE(0xb002, 0xb002) AM_WRITE(MWA8_NOP) // coin_lockout_w
+	AM_RANGE(0xb001, 0xb001) AM_WRITE(MWA8_NOP) /* Unused, but initialized */
+	AM_RANGE(0xb002, 0xb002) AM_WRITE(MWA8_NOP) /* coin_lockout_w */
 	AM_RANGE(0xb003, 0xb003) AM_WRITE(thepit_sound_enable_w)
-	AM_RANGE(0xb004, 0xb005) AM_WRITE(MWA8_NOP) // Unused, but initialized
+	AM_RANGE(0xb004, 0xb005) AM_WRITE(MWA8_NOP) /* Unused, but initialized */
 	AM_RANGE(0xb006, 0xb006) AM_WRITE(flip_screen_x_w)
 	AM_RANGE(0xb007, 0xb007) AM_WRITE(flip_screen_y_w)
 	AM_RANGE(0xb800, 0xb800) AM_WRITE(soundlatch_w)
@@ -197,12 +188,12 @@ static ADDRESS_MAP_START( intrepid_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9400, 0x97ff) AM_WRITE(colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0x9800, 0x983f) AM_WRITE(thepit_attributes_w) AM_BASE(&thepit_attributesram)
 	AM_RANGE(0x9840, 0x985f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
-	AM_RANGE(0x9860, 0x98ff) AM_WRITE(MWA8_RAM) // Probably unused
+	AM_RANGE(0x9860, 0x98ff) AM_WRITE(MWA8_RAM) /* Probably unused */
 	AM_RANGE(0xb000, 0xb000) AM_WRITE(interrupt_enable_w)
-	AM_RANGE(0xb001, 0xb001) AM_WRITE(MWA8_NOP) // Unused, but initialized
-	AM_RANGE(0xb002, 0xb002) AM_WRITE(MWA8_NOP) // coin_lockout_w
+	AM_RANGE(0xb001, 0xb001) AM_WRITE(MWA8_NOP) /* Unused, but initialized */
+	AM_RANGE(0xb002, 0xb002) AM_WRITE(MWA8_NOP) /* coin_lockout_w */
 	AM_RANGE(0xb003, 0xb003) AM_WRITE(thepit_sound_enable_w)
-	AM_RANGE(0xb004, 0xb004) AM_WRITE(MWA8_NOP) // Unused, but initialized
+	AM_RANGE(0xb004, 0xb004) AM_WRITE(MWA8_NOP) /* Unused, but initialized */
 	AM_RANGE(0xb005, 0xb005) AM_WRITE(intrepid_graphics_bank_select_w)
 	AM_RANGE(0xb006, 0xb006) AM_WRITE(flip_screen_x_w)
 	AM_RANGE(0xb007, 0xb007) AM_WRITE(flip_screen_y_w)
@@ -328,8 +319,10 @@ IN0_REAL
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 
-	/* Since the real inputs are multiplexed, we used this fake port
-       to read the 2nd player controls when the screen is flipped */
+	/*
+	 * Since the real inputs are multiplexed, we used this fake port
+	 * to read the 2nd player controls when the screen is flipped
+	 */
 	  IN2_FAKE
 INPUT_PORTS_END
 
@@ -370,8 +363,10 @@ IN0_REAL
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 
-	/* Since the real inputs are multiplexed, we used this fake port
-       to read the 2nd player controls when the screen is flipped */
+	/*
+	 * Since the real inputs are multiplexed, we used this fake port
+	 * to read the 2nd player controls when the screen is flipped
+	 */
 IN2_FAKE
 INPUT_PORTS_END
 
@@ -411,8 +406,10 @@ IN0_REAL
 	PORT_DIPSETTING(    0x00, "Fast" )
 	PORT_SERVICE( 0x80, IP_ACTIVE_HIGH )
 
-	/* Since the real inputs are multiplexed, we used this fake port
-       to read the 2nd player controls when the screen is flipped */
+	/*
+	 * Since the real inputs are multiplexed, we used this fake port
+	 * to read the 2nd player controls when the screen is flipped
+	 */
 IN2_FAKE
 INPUT_PORTS_END
 
@@ -454,8 +451,10 @@ IN0_REAL
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 
-	/* Since the real inputs are multiplexed, we used this fake port
-       to read the 2nd player controls when the screen is flipped */
+	/*
+	 * Since the real inputs are multiplexed, we used this fake port
+	 * to read the 2nd player controls when the screen is flipped
+	 */
 IN2_FAKE
 INPUT_PORTS_END
 
@@ -499,8 +498,10 @@ IN0_REAL
 	PORT_DIPSETTING(    0xc0, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
 
-	/* Since the real inputs are multiplexed, we used this fake port
-       to read the 2nd player controls when the screen is flipped */
+	/*
+	 * Since the real inputs are multiplexed, we used this fake port
+	 * to read the 2nd player controls when the screen is flipped
+	 */
 IN2_FAKE
 
 INPUT_PORTS_END
@@ -543,8 +544,10 @@ IN0_REAL
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 
-	/* Since the real inputs are multiplexed, we used this fake port
-       to read the 2nd player controls when the screen is flipped */
+	/*
+	 * Since the real inputs are multiplexed, we used this fake port
+	 * to read the 2nd player controls when the screen is flipped
+	 */
 IN2_FAKE
 INPUT_PORTS_END
 
@@ -574,8 +577,10 @@ IN0_REAL
 	PORT_DIPNAME( 0x18, 0x00, DEF_STR( Lives ) )  /* The game reads these together */
 	PORT_DIPSETTING(    0x00, "3" )
 	PORT_DIPSETTING(    0x08, "5" )
-  //PORT_DIPSETTING(    0x10, "5" )
-  //PORT_DIPSETTING(    0x18, "5" )
+  /*
+   * PORT_DIPSETTING(    0x10, "5" )
+   * PORT_DIPSETTING(    0x18, "5" )
+   */
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x10, "5000" )
 	PORT_DIPSETTING(    0x00, "10000" )
@@ -586,8 +591,10 @@ IN0_REAL
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 
-	/* Since the real inputs are multiplexed, we used this fake port
-       to read the 2nd player controls when the screen is flipped */
+	/*
+	 * Since the real inputs are multiplexed, we used this fake port
+	 * to read the 2nd player controls when the screen is flipped
+	 */
 IN2_FAKE
 INPUT_PORTS_END
 
@@ -641,8 +648,10 @@ INPUT_PORTS_START( rtriv )
 	PORT_DIPSETTING(    0x80, "6" ) PORT_CONDITION("DSW",0x20,PORTCOND_NOTEQUALS,0x20)
 	PORT_DIPSETTING(    0xc0, "7" ) PORT_CONDITION("DSW",0x20,PORTCOND_NOTEQUALS,0x20)
 
-	/* Since the real inputs are multiplexed, we used this fake port
-       to read the 2nd player controls when the screen is flipped */
+	/*
+	 * Since the real inputs are multiplexed, we used this fake port
+	 * to read the 2nd player controls when the screen is flipped
+	 */
 	PORT_START_TAG("IN2")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON1 )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON2 )
@@ -811,12 +820,6 @@ static MACHINE_DRIVER_START( suprmous )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( thepit )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for main CPU */
@@ -1118,7 +1121,7 @@ ROM_START( rtriv )
 	ROM_REGION( 0x2000, REGION_GFX1, ROMREGION_DISPOSE ) /* chars and sprites */
 	ROM_LOAD( "ngames8.8",    0x1000, 0x1000, BAD_DUMP CRC(f7644e1d) SHA1(d58d0d5739906b602f4c08a2fb9a16c32fcc245b) )
 	ROM_LOAD( "ngames9.9",    0x0000, 0x1000, CRC(db553afc) SHA1(e7561ca0b2a4543c41bf41c96d17784b299ab367) )
-	ROM_RELOAD(				  0x1000, 0x1000 ) // reload it until the other rom is re-dumped
+	ROM_RELOAD(				  0x1000, 0x1000 ) /* reload it until the other rom is re-dumped */
 
 	ROM_REGION( 0x40000, REGION_USER1, 0 ) /* Question roms */
 	ROM_LOAD( "rtriv-1f.d0",  0x00000, 0x8000, CRC(84787af0) SHA1(5c1c74128af2b2d62ae9ba730da500e818b3dbd8) )
@@ -1134,9 +1137,7 @@ ROM_START( rtriv )
 	ROM_LOAD( "rtriv.ic3",    0x0000, 0x0020, CRC(927ff40a) SHA1(3d699d981851989e9190505b0dede5202d688f2b) )
 ROM_END
 
-/*
-    Romar Triv questions read handler
-*/
+/* Romar Triv questions read handler */
 
 static int question_address = 0;
 static int question_rom = 0;
@@ -1144,18 +1145,18 @@ static int remap_address[16];
 
 static READ8_HANDLER( rtriv_question_r )
 {
-	// Set-up the remap table for every 16 bytes
+	/* Set-up the remap table for every 16 bytes */
 	if((offset & 0xc00) == 0x800)
 	{
 		remap_address[offset & 0x0f] = ((offset & 0xf0) >> 4) ^ 0x0f;
 	}
-	// Select which rom to read and the high 5 bits of address
+	/* Select which rom to read and the high 5 bits of address */
 	else if((offset & 0xc00) == 0x400)
 	{
 		question_rom = (offset & 0x70) >> 4;
 		question_address = ((offset & 0x80) << 3) | ((offset & 0x0f) << 11);
 	}
-	// Read the actual byte from question roms
+	/* Read the actual byte from question roms */
 	else if((offset & 0xc00) == 0xc00)
 	{
 		UINT8 *ROM = memory_region(REGION_USER1);
@@ -1166,12 +1167,12 @@ static READ8_HANDLER( rtriv_question_r )
 		return ROM[real_address];
 	}
 
-	return 0; // the value read from the configuration reads is discarded
+	return 0; /* the value read from the configuration reads is discarded */
 }
 
 DRIVER_INIT( rtriv )
 {
-	// Set-up the weirdest questions read ever done
+	/* Set-up the weirdest questions read ever done */
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4000, 0x4fff, 0, 0, rtriv_question_r);
 }
 

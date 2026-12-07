@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris, Olivier Galibert, Aaron Giles
-/***************************************************************************
-
-    Star Fire video system
-
-***************************************************************************/
+/*
+ * Star Fire video system
+ */
 
 #include "driver.h"
 
@@ -22,12 +20,9 @@ static UINT8 starfire_color;
 
 
 
-/*************************************
- *
- *  Initialize the video system
- *
- *************************************/
-
+/**
+ * Initialize the video system
+ */
 VIDEO_START( starfire )
 {
 	/* make a temporary bitmap */
@@ -48,12 +43,6 @@ VIDEO_START( starfire )
 
 
 
-/*************************************
- *
- *  Video control writes
- *
- *************************************/
-
 WRITE8_HANDLER( starfire_vidctrl_w )
 {
     starfire_vidctrl = data;
@@ -65,12 +54,6 @@ WRITE8_HANDLER( starfire_vidctrl1_w )
 }
 
 
-
-/*************************************
- *
- *  Color RAM read/writes
- *
- *************************************/
 
 static void starfire_palette_update(int offset, int cl, int cr)
 {
@@ -114,12 +97,6 @@ READ8_HANDLER( starfire_colorram_r )
 }
 
 
-
-/*************************************
- *
- *  Video RAM read/writes
- *
- *************************************/
 
 WRITE8_HANDLER( starfire_videoram_w )
 {
@@ -234,12 +211,6 @@ READ8_HANDLER( starfire_videoram_r )
 
 
 
-/*************************************
- *
- *  Periodic screen refresh callback
- *
- *************************************/
-
 void starfire_video_update(int scanline, int count)
 {
 	UINT8 *pix = &starfire_videoram[scanline];
@@ -275,12 +246,6 @@ void starfire_video_update(int scanline, int count)
 }
 
 
-
-/*************************************
- *
- *  Standard screen refresh callback
- *
- *************************************/
 
 VIDEO_UPDATE( starfire )
 {

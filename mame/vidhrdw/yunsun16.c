@@ -1,26 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                          -= Yun Sung 16 Bit Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-    [ 2 Scrolling Layers ]
-
-    Tiles are 16 x 16 x 8. The layout of the tilemap is a bit weird:
-    16 consecutive tile codes define a vertical column.
-    16 columns form a page (256 x 256).
-    The tilemap is made of 4 x 4 pages (1024 x 1024)
-
-    [ 512? Sprites ]
-
-    Sprites are 16 x 16 x 4 in size. There's RAM for 512, but
-    the game just copies 384 entries.
-
-
-***************************************************************************/
+/*
+ *                       -= Yun Sung 16 Bit Games =-
+ *
+ *                 driver by   Luca Elia (l.elia@tin.it)
+ *
+ * [ 2 Scrolling Layers ]
+ *
+ * Tiles are 16 x 16 x 8. The layout of the tilemap is a bit weird:
+ * 16 consecutive tile codes define a vertical column.
+ * 16 columns form a page (256 x 256).
+ * The tilemap is made of 4 x 4 pages (1024 x 1024)
+ *
+ * [ 512? Sprites ]
+ *
+ * Sprites are 16 x 16 x 4 in size. There's RAM for 512, but
+ * the game just copies 384 entries.
+ */
 
 #include "driver.h"
 
@@ -30,14 +26,6 @@ UINT16 *yunsun16_vram_0,   *yunsun16_vram_1;
 UINT16 *yunsun16_scroll_0, *yunsun16_scroll_1;
 UINT16 *yunsun16_priority;
 
-
-/***************************************************************************
-
-
-                                    Tilemaps
-
-
-***************************************************************************/
 
 static tilemap *tilemap_0, *tilemap_1;
 
@@ -93,14 +81,6 @@ WRITE16_HANDLER( yunsun16_vram_1_w )
 }
 
 
-/***************************************************************************
-
-
-                            Video Hardware Init
-
-
-***************************************************************************/
-
 static int sprites_scrolldx, sprites_scrolldy;
 
 VIDEO_START( yunsun16 )
@@ -131,26 +111,20 @@ VIDEO_START( yunsun16 )
 }
 
 
-/***************************************************************************
-
-
-                                Sprites Drawing
-
-
-        0.w                             X
-
-        2.w                             Y
-
-        4.w                             Code
-
-        6.w     fedc ba98 7--- ----
-                ---- ---- -6-- ----     Flip Y
-                ---- ---- --5- ----     Flip X
-                ---- ---- ---4 3210     Color
-
-
-***************************************************************************/
-
+/**
+ *                         Sprites Drawing
+ *
+ * 0.w                             X
+ *
+ * 2.w                             Y
+ *
+ * 4.w                             Code
+ *
+ * 6.w     fedc ba98 7--- ----
+ *         ---- ---- -6-- ----     Flip Y
+ *         ---- ---- --5- ----     Flip X
+ *         ---- ---- ---4 3210     Color
+ */
 static void yunsun16_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int offs;
@@ -182,7 +156,7 @@ static void yunsun16_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		x	+=	sprites_scrolldx;
 		y	+=	sprites_scrolldy;
 
-		if (flip_screen)	// not used?
+		if (flip_screen)	/* not used? */
 		{
 			flipx = !flipx;		x = max_x - x - 16;
 			flipy = !flipy;		y = max_y - y - 16;
@@ -198,14 +172,6 @@ static void yunsun16_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 	}
 }
 
-
-/***************************************************************************
-
-
-                                Screen Drawing
-
-
-***************************************************************************/
 
 
 VIDEO_UPDATE( yunsun16 )

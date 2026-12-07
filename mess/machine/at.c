@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Miodrag Milanovic, Carl
-/***************************************************************************
-    
-	IBM AT Compatibles
-
-***************************************************************************/
+/*
+ * IBM AT Compatibles
+ */
 
 #include "driver.h"
 

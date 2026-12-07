@@ -1,151 +1,145 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
-/***************************************************************************
-    N.Y. Captor - Taito '85
+/*
+ *     N.Y. Captor - Taito '85
+ *
+ *      Driver by Tomasz Slanina  analog [at] op.pl
+ *   Hardware similar to Fairyland Story
+ *   Cycle Shooting (Taito '86) is running on (almost) the same hardware
+ *   as NY Captor, but MCU dump is missing.
+ *
+ * What's new :
+ *  - added bootlegs - Bronx and Colt
+ *  - Cycle Shooting added (bigger VRAM than nycpator, dfferent (unknwn yet) banking and
+ *    gfx control , ROMs probably are wrong mapped, gfx too)
+ *  - Sub CPU halt (cpu #0 ,$d001)
+ *  - Improved communication between main cpu and sound cpu ($d400 cpu#0 , $d000 sound cpu)
+ *
+ * To do :
+ *  - REAL bg/sprite priority system
+ *  - cpu #0 , $d806 - only bits 0,1,2 used , something with sound control
+ *                     (code at $62x)
+ *  - better sound emulation (mixing ?)
+ *  - unknown R/W
+ *  - 13th bit in color defs (priority? bit is set for all colors in spot1,
+ *                            for 3/4 screen cols in spot2 etc)
+ * Notes :
+ *
+ *  $d000 - MCU data read/write
+ *  $d001 - Watchdog ?
+ *  $d002 - generic control  ----x--- ROM Bank
+ *
+ *  $d800 - Dip 0            ------xx Bonus life
+ *                                 00 150000 300000 300000
+ *                                 01 100000 300000 300000
+ *                                 10  20000  80000  80000
+ *                                 11  50000 150000 200000
+ *                           -----x-- Unknown
+ *                           ---xx--- Lives
+ *                              00    2
+ *                              01    1
+ *                              10    3
+ *                              11    5
+ *                           --x----- Free Play
+ *                             0      Yes
+ *                             1      No
+ *                           -x------ Allow Continue
+ *                            0       No
+ *                            1       Yes
+ *                           x------- Demo Sounds
+ *                           0        Off
+ *                           1        On
+ *
+ *  $d801 - Dip 1            Coinage
+ *
+ *  $d802 - Dip 2            -------x Freeze
+ *                                  0 On
+ *                                  1 Off
+ *                           ------x- Training Spot
+ *                                 0  No
+ *                                 1  Yes
+ *                           ----xx-- Difficulty
+ *                               00   Hardest
+ *                               01   Normal
+ *                               10   Hard
+ *                               11   Easy
+ *                           ---x---- Display Coinage
+ *                              0     No
+ *                              1     Yes
+ *                           --x----- Reset Damage
+ *                             0      Every 4 Stages
+ *                             1      Every Stage
+ *                           -x------ No Hit
+ *                            0       Yes
+ *                            1       No
+ *                           x------- Coin Slots
+ *                           0        1
+ *                           1        2
+ *
+ *  $d803 - Input Port 1     -------x Start1
+ *                           ------x- Unused
+ *                           -----x-- Service1
+ *                           ----x--- Tilt
+ *                           ---x---- Coin1
+ *                           --x----- Coin2
+ *                           xx------ Unknown
+ *
+ *  $d804 - Input Port 2     -------x Button1
+ *                           xxxxxxx- Unused
+ *
+ *  $d805 - MCU Status read  ------x- MCU has sent data to the main cpu
+ *
+ *  $d806 - Unknown
+ *
+ *  $d807 - MCU Status read  -------x MCU is ready to receive data from main cpu
+ *
+ * RAM :
+ *
+ *  $e18e - sync between 1st and 2nd Z80
+ *  $e18d - same as a bove
+ *
+ *  $e19d - coinage A (Word)
+ *  $e19f - coinage B (Word)
+ *
+ *  $e298 - spot
+ *  $e299 - lives
+ *  $e2a1 - damage
+ *  $e2a2 - stage
+ *
+ *  $e39c - video control byte stored here
+ *  $e39d - generic control value
+ *  $e39f - gun position update
+ *  $e397 - same as above ?
+ *
+ *  $e3a0 - gun Y position ($18 - $f0 = visible area)
+ *  $e3a1 - gun X position ($08 - $c0 = visible area)
+ *  $e3a2 - shot trigger
+ *
+ *  $e3a8 - timer for bullets reload
+ *  $e3aa - bullets
+ *
+ *  $df00 R - x - beam counter
+ *  $df01 R - y - beam counter
+ *  $df02 R - bit 0 - beam detector
+ *
+ *  $df03 W - video control byte
+ *
+ * Stephh's additional notes (based on the game Z80 code and some tests) :
+ *
+ *   - You need to press SERVICE1 while resetting the game to enter the "test mode".
+ *     Note that the grid is always displayed, so it's IMPOSSIBLE to see what's in it 8(
+ *
+ *   - When "Infinite Bullets" is set to ON, there is no timer to reload the bullets.
+ *   - When "No Hit" Dip Switch is ON, damage is still incremented, but there are
+ *     no test made if it reaches the limit (0x0a).
+ *
+ *   - Bit 2 of 0xd802 also determines the precision of a shot
+ *     (= range around a bullet where the enemies can be killed) :
+ *       * 0 : small range (0x0a)
+ *       * 1 : high  range (0x0c)
+ */
 
-     Driver by Tomasz Slanina  analog [at] op.pl
-****************************************************************************
-  Hardware similar to Fairyland Story
-  Cycle Shooting (Taito '86) is running on (almost) the same hardware
-  as NY Captor, but MCU dump is missing.
-
-
-What's new :
- - added bootlegs - Bronx and Colt
- - Cycle Shooting added (bigger VRAM than nycpator, dfferent (unknwn yet) banking and
-   gfx control , ROMs probably are wrong mapped, gfx too)
- - Sub CPU halt (cpu #0 ,$d001)
- - Improved communication between main cpu and sound cpu ($d400 cpu#0 , $d000 sound cpu)
-
-
-To do :
- - REAL bg/sprite priority system
- - cpu #0 , $d806 - only bits 0,1,2 used , something with sound control
-                    (code at $62x)
- - better sound emulation (mixing ?)
- - unknown R/W
- - 13th bit in color defs (priority? bit is set for all colors in spot1,
-                           for 3/4 screen cols in spot2 etc)
-Notes :
-
- $d000 - MCU data read/write
- $d001 - Watchdog ?
- $d002 - generic control  ----x--- ROM Bank
-
- $d800 - Dip 0            ------xx Bonus life
-                                00 150000 300000 300000
-                                01 100000 300000 300000
-                                10  20000  80000  80000
-                                11  50000 150000 200000
-                          -----x-- Unknown
-                          ---xx--- Lives
-                             00    2
-                             01    1
-                             10    3
-                             11    5
-                          --x----- Free Play
-                            0      Yes
-                            1      No
-                          -x------ Allow Continue
-                           0       No
-                           1       Yes
-                          x------- Demo Sounds
-                          0        Off
-                          1        On
-
- $d801 - Dip 1            Coinage
-
- $d802 - Dip 2            -------x Freeze
-                                 0 On
-                                 1 Off
-                          ------x- Training Spot
-                                0  No
-                                1  Yes
-                          ----xx-- Difficulty
-                              00   Hardest
-                              01   Normal
-                              10   Hard
-                              11   Easy
-                          ---x---- Display Coinage
-                             0     No
-                             1     Yes
-                          --x----- Reset Damage
-                            0      Every 4 Stages
-                            1      Every Stage
-                          -x------ No Hit
-                           0       Yes
-                           1       No
-                          x------- Coin Slots
-                          0        1
-                          1        2
-
- $d803 - Input Port 1     -------x Start1
-                          ------x- Unused
-                          -----x-- Service1
-                          ----x--- Tilt
-                          ---x---- Coin1
-                          --x----- Coin2
-                          xx------ Unknown
-
- $d804 - Input Port 2     -------x Button1
-                          xxxxxxx- Unused
-
- $d805 - MCU Status read  ------x- MCU has sent data to the main cpu
-
- $d806 - Unknown
-
- $d807 - MCU Status read  -------x MCU is ready to receive data from main cpu
-
-
-RAM :
-
- $e18e - sync between 1st and 2nd Z80
- $e18d - same as a bove
-
- $e19d - coinage A (Word)
- $e19f - coinage B (Word)
-
- $e298 - spot
- $e299 - lives
- $e2a1 - damage
- $e2a2 - stage
-
- $e39c - video control byte stored here
- $e39d - generic control value
- $e39f - gun position update
- $e397 - same as above ?
-
- $e3a0 - gun Y position ($18 - $f0 = visible area)
- $e3a1 - gun X position ($08 - $c0 = visible area)
- $e3a2 - shot trigger
-
- $e3a8 - timer for bullets reload
- $e3aa - bullets
-
- $df00 R - x - beam counter
- $df01 R - y - beam counter
- $df02 R - bit 0 - beam detector
-
- $df03 W - video control byte
-
-
-Stephh's additional notes (based on the game Z80 code and some tests) :
-
-  - You need to press SERVICE1 while resetting the game to enter the "test mode".
-    Note that the grid is always displayed, so it's IMPOSSIBLE to see what's in it 8(
-
-  - When "Infinite Bullets" is set to ON, there is no timer to reload the bullets.
-  - When "No Hit" Dip Switch is ON, damage is still incremented, but there are
-    no test made if it reaches the limit (0x0a).
-
-  - Bit 2 of 0xd802 also determines the precision of a shot
-    (= range around a bullet where the enemies can be killed) :
-      * 0 : small range (0x0a)
-      * 1 : high  range (0x0c)
-
-***************************************************************************/
-
-//#define USE_MCU
+/* #define USE_MCU */
 
 
 #include <math.h>
@@ -435,9 +429,9 @@ static ADDRESS_MAP_START( m68705_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/* Cycle Shooting */
-
-
+/**
+ * Cycle Shooting
+ */
 static READ8_HANDLER(cyclshtg_mcu_status_r)
 {
   return 0xff;
@@ -654,7 +648,7 @@ INPUT_PORTS_START( cyclshtg )
 
  	PORT_START_TAG("IN3")
   PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 )//?
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 ) /* ? */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )
   PORT_DIPNAME( 0x08, 0x08, DEF_STR( Tilt ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( No ) )
@@ -882,8 +876,8 @@ static const gfx_layout spritelayout =
 
 static const gfx_decode gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &charlayout,     0, 16 },//16 kolorow
-	{ REGION_GFX1, 0, &spritelayout, 256, 16 },//paleta 2, 16 kolorow
+	{ REGION_GFX1, 0, &charlayout,     0, 16 }, /* 16 kolorow */
+	{ REGION_GFX1, 0, &spritelayout, 256, 16 }, /* paleta 2, 16 kolorow */
 	{ -1 }	/* end of array */
 };
 
@@ -1043,10 +1037,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-  Game driver(s)
-***************************************************************************/
-
 ROM_START( nycaptor )
 	ROM_REGION( 0x18000, REGION_CPU1, 0 )
 	ROM_LOAD( "a50_04",   0x00000, 0x4000, CRC(33d971a3) SHA1(8bf6cb8d799739dc6f115d352453af278d58de9a) )
@@ -1109,106 +1099,103 @@ ROM_START( cyclshtg )
 ROM_END
 
 /*
-Bronx (Cycle Shooting bootleg)
-Taito, 1986
-
-The hardware is an almost exact copy of the original Taito hardware,
-minus the 68705 Microcontroller :-)
-
-PCB Layout
-----------
-
-Top Board
-
- |----------------------------------|
-|-|     VOL        VOL              |
-| | TDA2003    TDA2003       LM3900 |
-| |                                 |
-| |                                 |
-| |                                 |
-| |            LM3900               |
-| |                                 |
-| |                                 |
-|-|                            M5232|
- |                AY-3-8910         |
- |                    AY-3-8910     |
- |                                  |
- |                                  |
- |                                  |
- |                                  |
- |                             2016 |
- |             Z80  16    17    8MHz|
- |----------------------------------|
-Notes:
-      Z80 running at 4.000MHz
-      M5253 running at 2.000MHz
-      AY-3-8910's running at 2.000MHz
-      2016 - 2k x8 SRAM (DIP24)
-
-
-Middle Board
-
-|----------------------------------------------------|
-|                   74     Z80   ROM1       04  8MHz |
-|          |-|                              74       |
-|          | |       139   ROM7  ROM2                |
-|          | |                              240      |
-|          | |             ROM6  ROM3       155      |
-|          | |    245                                |
-|          | |             ROM5  ROM4       139      |
-|          | |    245                               |-|
-|2         | |                                      | |
-|2         |-|    175    6264       Z80             | |
-|W                                                  | |
-|A                                                  | |
-|Y             251      251                         | |
-|                                                   | |
-|              251                                  | |
-|                                                   |-|
-|              251      251  244    244        393   |
-|                                                    |
-|                       253  244    PAL        02    |
-|                                                    |
-|                       251  32     107        00    |
-|                            74     74               |
-|    DSWC     DSWB     DSWA         244              |
-|----------------------------------------------------|
-Notes:
-      Both Z80s running at 4.000MHz
-      6264 - 8k x8 SRAM (DIP28)
-
-
-Bottom Board
-
-|----------------------------------------------------|
-|   18.432MHz                                        |
-|                                                    |
-|                                            2016    |
-|                                                    |
-|                                                    |
-|                                                    |
-|                                                    |
-|                         6148                      |-|
-|1                                                  | |
-|8                        6148                      | |
-|W                                                  | |
-|A                                                  | |
-|Y                                6148              | |
-|                                                   | |
-|    8        12                  6148              | |
-|                                                   |-|
-|    9        13                  6148               |
-|                                                    |
-|    10       14          6148    6148               |
-|                                                    |
-|    11       15          6148                       |
-|                                                    |
-|                         6148                       |
-|----------------------------------------------------|
-Notes:
-      2016 - 2k x8 SRAM (DIP24)
-      6148 - 1k x4 SRAM (DIP18)
-*/
+ * Bronx (Cycle Shooting bootleg)
+ * Taito, 1986
+ *
+ * The hardware is an almost exact copy of the original Taito hardware,
+ * minus the 68705 Microcontroller :-)
+ *
+ * PCB Layout
+ *
+ * Top Board
+ *
+ *  |----------------------------------|
+ * |-|     VOL        VOL              |
+ * | | TDA2003    TDA2003       LM3900 |
+ * | |                                 |
+ * | |                                 |
+ * | |                                 |
+ * | |            LM3900               |
+ * | |                                 |
+ * | |                                 |
+ * |-|                            M5232|
+ *  |                AY-3-8910         |
+ *  |                    AY-3-8910     |
+ *  |                                  |
+ *  |                                  |
+ *  |                                  |
+ *  |                                  |
+ *  |                             2016 |
+ *  |             Z80  16    17    8MHz|
+ *  |----------------------------------|
+ * Notes:
+ *       Z80 running at 4.000MHz
+ *       M5253 running at 2.000MHz
+ *       AY-3-8910's running at 2.000MHz
+ *       2016 - 2k x8 SRAM (DIP24)
+ *
+ * Middle Board
+ *
+ * |----------------------------------------------------|
+ * |                   74     Z80   ROM1       04  8MHz |
+ * |          |-|                              74       |
+ * |          | |       139   ROM7  ROM2                |
+ * |          | |                              240      |
+ * |          | |             ROM6  ROM3       155      |
+ * |          | |    245                                |
+ * |          | |             ROM5  ROM4       139      |
+ * |          | |    245                               |-|
+ * |2         | |                                      | |
+ * |2         |-|    175    6264       Z80             | |
+ * |W                                                  | |
+ * |A                                                  | |
+ * |Y             251      251                         | |
+ * |                                                   | |
+ * |              251                                  | |
+ * |                                                   |-|
+ * |              251      251  244    244        393   |
+ * |                                                    |
+ * |                       253  244    PAL        02    |
+ * |                                                    |
+ * |                       251  32     107        00    |
+ * |                            74     74               |
+ * |    DSWC     DSWB     DSWA         244              |
+ * |----------------------------------------------------|
+ * Notes:
+ *       Both Z80s running at 4.000MHz
+ *       6264 - 8k x8 SRAM (DIP28)
+ *
+ * Bottom Board
+ *
+ * |----------------------------------------------------|
+ * |   18.432MHz                                        |
+ * |                                                    |
+ * |                                            2016    |
+ * |                                                    |
+ * |                                                    |
+ * |                                                    |
+ * |                                                    |
+ * |                         6148                      |-|
+ * |1                                                  | |
+ * |8                        6148                      | |
+ * |W                                                  | |
+ * |A                                                  | |
+ * |Y                                6148              | |
+ * |                                                   | |
+ * |    8        12                  6148              | |
+ * |                                                   |-|
+ * |    9        13                  6148               |
+ * |                                                    |
+ * |    10       14          6148    6148               |
+ * |                                                    |
+ * |    11       15          6148                       |
+ * |                                                    |
+ * |                         6148                       |
+ * |----------------------------------------------------|
+ * Notes:
+ *       2016 - 2k x8 SRAM (DIP24)
+ *       6148 - 1k x4 SRAM (DIP18)
+ */
 
 ROM_START( bronx )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )
@@ -1241,108 +1228,105 @@ ROM_START( bronx )
 ROM_END
 
 /*
-Colt (NY Captor bootleg)
-Terminator,1986
-
-The hardware is an almost exact copy of the original Taito hardware,
-minus the 68705 Microcontroller :-)
-The hardware is exactly the same as the bootleg Cycle Shooting hardware.
-
-PCB Layout
-----------
-
-Top Board
-
- |----------------------------------|
-|-|     VOL        VOL              |
-| | TDA2003    TDA2003       LM3900 |
-| |                                 |
-| |                                 |
-| |                                 |
-| |            LM3900               |
-| |                                 |
-| |                                 |
-|-|                            M5232|
- |                AY-3-8910         |
- |                    AY-3-8910     |
- |                                  |
- |                                  |
- |                                  |
- |                                  |
- |                             2016 |
- |             Z80  15    16    8MHz|
- |----------------------------------|
-Notes:
-      Z80 running at 4.000MHz
-      M5253 running at 2.000MHz
-      AY-3-8910's running at 2.000MHz
-      2016 - 2k x8 SRAM (DIP24)
-
-
-Middle Board
-
-|----------------------------------------------------|
-|                          Z80     04           8MHz |
-|          |-|                                       |
-|          | |              *      03                |
-|          | |                                       |
-|          | |              06     02                |
-|          | |                                       |
-|          | |              05     01                |
-|          | |                                      |-|
-|2         | |                                      | |
-|2         |-|           6264     Z80               | |
-|W                                                  | |
-|A                                                  | |
-|Y                                                  | |
-|                                                   | |
-|                                                   | |
-|                                                   |-|
-|                                                    |
-|                                PAL                 |
-|                                                    |
-|                                                    |
-|                                                    |
-|                                                    |
-|    DSWC  DSWB  DSWA                                |
-|----------------------------------------------------|
-Notes:
-      Both Z80s running at 4.000MHz
-      6264 - 8k x8 SRAM (DIP28)
-      * - socket not populated
-
-Bottom Board
-
-|----------------------------------------------------|
-|   18.432MHz                                        |
-|                                                    |
-|                                            2016    |
-|                                                    |
-|                                                    |
-|                                                    |
-|                                                    |
-|                         6148                      |-|
-|1                                                  | |
-|8                        6148                      | |
-|W                                                  | |
-|A                                                  | |
-|Y                                6148              | |
-|                                                   | |
-|    13       14                  6148              | |
-|                                                   |-|
-|    11       12                  6148               |
-|                                                    |
-|    09       10          6148    6148               |
-|                                                    |
-|    07       08          6148                       |
-|                                                    |
-|                         6148                       |
-|----------------------------------------------------|
-Notes:
-      2016 - 2k x8 SRAM (DIP24)
-      6148 - 1k x4 SRAM (DIP18)
-
-*/
+ * Colt (NY Captor bootleg)
+ * Terminator,1986
+ *
+ * The hardware is an almost exact copy of the original Taito hardware,
+ * minus the 68705 Microcontroller :-)
+ * The hardware is exactly the same as the bootleg Cycle Shooting hardware.
+ *
+ * PCB Layout
+ *
+ * Top Board
+ *
+ *  |----------------------------------|
+ * |-|     VOL        VOL              |
+ * | | TDA2003    TDA2003       LM3900 |
+ * | |                                 |
+ * | |                                 |
+ * | |                                 |
+ * | |            LM3900               |
+ * | |                                 |
+ * | |                                 |
+ * |-|                            M5232|
+ *  |                AY-3-8910         |
+ *  |                    AY-3-8910     |
+ *  |                                  |
+ *  |                                  |
+ *  |                                  |
+ *  |                                  |
+ *  |                             2016 |
+ *  |             Z80  15    16    8MHz|
+ *  |----------------------------------|
+ * Notes:
+ *       Z80 running at 4.000MHz
+ *       M5253 running at 2.000MHz
+ *       AY-3-8910's running at 2.000MHz
+ *       2016 - 2k x8 SRAM (DIP24)
+ *
+ * Middle Board
+ *
+ * |----------------------------------------------------|
+ * |                          Z80     04           8MHz |
+ * |          |-|                                       |
+ * |          | |              *      03                |
+ * |          | |                                       |
+ * |          | |              06     02                |
+ * |          | |                                       |
+ * |          | |              05     01                |
+ * |          | |                                      |-|
+ * |2         | |                                      | |
+ * |2         |-|           6264     Z80               | |
+ * |W                                                  | |
+ * |A                                                  | |
+ * |Y                                                  | |
+ * |                                                   | |
+ * |                                                   | |
+ * |                                                   |-|
+ * |                                                    |
+ * |                                PAL                 |
+ * |                                                    |
+ * |                                                    |
+ * |                                                    |
+ * |                                                    |
+ * |    DSWC  DSWB  DSWA                                |
+ * |----------------------------------------------------|
+ * Notes:
+ *       Both Z80s running at 4.000MHz
+ *       6264 - 8k x8 SRAM (DIP28)
+ *       * - socket not populated
+ *
+ * Bottom Board
+ *
+ * |----------------------------------------------------|
+ * |   18.432MHz                                        |
+ * |                                                    |
+ * |                                            2016    |
+ * |                                                    |
+ * |                                                    |
+ * |                                                    |
+ * |                                                    |
+ * |                         6148                      |-|
+ * |1                                                  | |
+ * |8                        6148                      | |
+ * |W                                                  | |
+ * |A                                                  | |
+ * |Y                                6148              | |
+ * |                                                   | |
+ * |    13       14                  6148              | |
+ * |                                                   |-|
+ * |    11       12                  6148               |
+ * |                                                    |
+ * |    09       10          6148    6148               |
+ * |                                                    |
+ * |    07       08          6148                       |
+ * |                                                    |
+ * |                         6148                       |
+ * |----------------------------------------------------|
+ * Notes:
+ *       2016 - 2k x8 SRAM (DIP24)
+ *       6148 - 1k x4 SRAM (DIP18)
+ */
 ROM_START( colt )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )
 	ROM_LOAD( "04.bin",   0x00000, 0x4000, CRC(dc61fdb2) SHA1(94fdd95082936b2445008aee60381ebe35385b4a) )
@@ -1356,7 +1340,7 @@ ROM_START( colt )
 	ROM_LOAD( "05.bin",   0x0000, 0x4000, CRC(2b6e017a) SHA1(60715e1c6fbcdd2c0e114035c342ba587dfc1b4b) )
 	ROM_LOAD( "a50_06",   0x4000, 0x4000, CRC(450d6783) SHA1(e652bf83fb6bdd8152dbafb05bb695259c2619cc) )
 
-	ROM_REGION( 0x08000, REGION_USER1, ROMREGION_ERASE00 ) //empty
+	ROM_REGION( 0x08000, REGION_USER1, ROMREGION_ERASE00 ) /* empty */
 
 	ROM_REGION( 0x10000, REGION_CPU3, 0 )
 	ROM_LOAD( "a50_15",   0x0000, 0x4000, CRC(f8a604e5) SHA1(8fae920fd09584b5e5ccd0db8b8934b393a23d50) )
@@ -1401,6 +1385,6 @@ static DRIVER_INIT(cyclshtg)
 
 GAME( 1985, nycaptor, 0,        nycaptor,  nycaptor, nycaptor, ROT0,  "Taito",   "N.Y. Captor", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1986, cyclshtg, 0,        cyclshtg,  cyclshtg, cyclshtg, ROT90, "Taito",   "Cycle Shooting", GAME_NOT_WORKING)
-//bootlegs
+/* bootlegs */
 GAME( 1986, bronx,    cyclshtg, bronx,     bronx,    bronx,    ROT90, "bootleg", "Bronx",GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME( 1986, colt ,    nycaptor, bronx,     nycaptor, colt,     ROT0,  "bootleg", "Colt",GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND|GAME_WRONG_COLORS)

@@ -1,151 +1,140 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Phil Stroffolino, Carlos A. Lozano
-/**********************************************************************
-
-Legion
-(c)1986 Nichibutsu
-
-Terra Force
-(c)1987 Nichibutsu
-
-Kodure Ookami
-(c)1987 Nichibutsu
-
-Crazy Climber 2
-(c)1988 Nichibutsu
-
-Armed Formation
-(c)1988 Nichibutsu
-
-68000 + Z80
-
-TODO:
-- simulate the mcu/blitter (particularly needed in terrafu and legion)
-
-
-Stephh's notes (based on the games M68000 code and some tests) :
-
-1a) 'legion'
-
-  - The ROM test (code at 0x00046e) checks range 0x000102-0x01ffff (!)
-    and reports an error if the checksum isn't correct.
-
-  - 3 Dip Switches which are told to be unused have an effect if
-    [0x062d53] != 0x00 (check code at 0x00d9b2).
-    As this value is ALWAYS set to 0x00 via code at 0x0001d4, I've
-    added a #define LEGION_HACK you need to change to 1 if you want
-    get the benefits of these Dip Switches.
-    Here is what these "unused" Dip Switch do :
-
-      * 1st unused Dip Switch (DSW0 bit 6) remains unused
-      * 2nd unused Dip Switch (DSW0 bit 7) determines if the "Invulnerability"
-        Dip Switches will be tested
-      * 3rd unused Dip Switch (DSW1 bit 6) gives invulnerability or not
-        to player 1 (DSW0 bit 7 must be ON too !)
-      * 4th unused Dip Switch (DSW1 bit 7) gives invulnerability or not
-        to player 2 (DSW0 bit 7 must be ON too !)
-
-    Also note bit 1 of 0x062d53 is also tested but I haven't been able
-    to find its purpose (any more infos are welcome)
-
-
-1b) 'legiono'
-
-  - The ROM test (code at 0x000466) checks range 0x000102-0x03ffff
-    but NEVER reports an error if the checksum isn't correct due
-    to the instruction at 0x000480 (see where it branches) :
-
-    000466: 7000                     moveq   #$0, D0
-    000468: 41FA FC98                lea     (-$368,PC), A0; ($102)
-    00046C: D058                     add.w   (A0)+, D0
-    00046E: B1FC 0004 0000           cmpa.l  #$40000, A0
-    000474: 66F6                     bne     46c
-    000476: 33C0 0006 2CAE           move.w  D0, $62cae.l
-    00047C: B078 0100                cmp.w   $100.w, D0
-    000480: 6600 0002                bne     484
-    000484: 41FA FF86                lea     (-$7a,PC), A0; ($40c)
-
-  - 3 Dip Switches which are told to be unused have an effect if
-    [0x062d53] != 0x00 (check code at 0x00d7ea).
-    As this value is ALWAYS set to 0x00 via code at 0x0001d4, I've
-    added a #define LEGION_HACK you need to change to 1 if you want
-    get the benefits of these Dip Switches.
-    Here is what these "unused" Dip Switch do :
-
-      * 1st unused Dip Switch (DSW0 bit 6) remains unused
-      * 2nd unused Dip Switch (DSW0 bit 7) determines if the "Invulnerability"
-        Dip Switches will be tested
-      * 3rd unused Dip Switch (DSW1 bit 6) gives invulnerability or not
-        to player 1 (DSW0 bit 7 must be ON too !)
-      * 4th unused Dip Switch (DSW1 bit 7) gives invulnerability or not
-        to player 2 (DSW0 bit 7 must be ON too !)
-
-    Also note bit 1 of 0x062d53 is also tested but I haven't been able
-    to find its purpose (any more infos are welcome)
-
-
-2a) 'terraf'
-
-  - The ROM test (code at 0x000292) ALWAYS displays "OK", but memory is
-    in fact NEVER scanned ! Original behaviour or is the game a bootleg ?
-
-    000292: 45F8 0000                lea     $0.w, A2
-    000296: 303C 7FFF                move.w  #$7fff, D0
-    00029A: 7200                     moveq   #$0, D1
-    00029C: D29A                     add.l   (A2)+, D1
-    00029E: 0C81 0000 0000           cmpi.l  #$0, D1
-    0002A4: 4E71                     nop
-    0002A6: 23FC 004F 004B 0006 83AA move.l  #$4f004b, $683aa.l
-    0002B0: 4EF9 0000 0124           jmp     $124.l
-    ...
-    0002C2: 4EF9 0000 0124           jmp     $124.l
-
-
-2b) 'terrafu'
-
-  - The ROM test (code at 0x000292) NEVER displays "OK", but memory is
-    in fact NEVER scanned ! Original behaviour or is the game a bootleg ?
-
-    000292: 45F8 0000                lea     $0.w, A2
-    000296: 303C 7FFF                move.w  #$7fff, D0
-    00029A: 7200                     moveq   #$0, D1
-    00029C: D29A                     add.l   (A2)+, D1
-    00029E: 0C81 0000 0000           cmpi.l  #$0, D1
-    0002A4: 661C                     bne     2c2
-    0002A6: 23FC 004F 004B 0006 83AA move.l  #$4f004b, $683aa.l
-    0002B0: 4EF9 0000 0124           jmp     $124.l
-    ...
-    0002C2: 4EF9 0000 0124           jmp     $124.l
-
-
-3)  'kodure'
-
-  - The ROM test (code at 0x004fac) checks range 0x000000-0x05ffff
-    and reports an error if the checksum isn't correct.
-
-
-4)  'cclimbr2'
-
-  - The ROM test (code at 0x012f6e) checks ranges 0x000100-0x014fff,
-    and 0x020000-0x024fff, and reports an error if the checksum isn't
-    correct.
-
-
-5)  'armedf'
-
-  - The ROM test (code at 0x00df5e) checks ranges 0x000100-0x014fff,
-    0x020000-0x024fff and 0x040000-0x04ffff, and reports an error if
-    the checksum isn't correct.
-
-***********************************************************************/
+/*
+ * Legion
+ * (c)1986 Nichibutsu
+ *
+ * Terra Force
+ * (c)1987 Nichibutsu
+ *
+ * Kodure Ookami
+ * (c)1987 Nichibutsu
+ *
+ * Crazy Climber 2
+ * (c)1988 Nichibutsu
+ *
+ * Armed Formation
+ * (c)1988 Nichibutsu
+ *
+ * 68000 + Z80
+ *
+ * TODO:
+ * - simulate the mcu/blitter (particularly needed in terrafu and legion)
+ *
+ * Stephh's notes (based on the games M68000 code and some tests) :
+ *
+ * 1a) 'legion'
+ *
+ *   - The ROM test (code at 0x00046e) checks range 0x000102-0x01ffff (!)
+ *     and reports an error if the checksum isn't correct.
+ *
+ *   - 3 Dip Switches which are told to be unused have an effect if
+ *     [0x062d53] != 0x00 (check code at 0x00d9b2).
+ *     As this value is ALWAYS set to 0x00 via code at 0x0001d4, I've
+ *     added a #define LEGION_HACK you need to change to 1 if you want
+ *     get the benefits of these Dip Switches.
+ *     Here is what these "unused" Dip Switch do :
+ *
+ *       * 1st unused Dip Switch (DSW0 bit 6) remains unused
+ *       * 2nd unused Dip Switch (DSW0 bit 7) determines if the "Invulnerability"
+ *         Dip Switches will be tested
+ *       * 3rd unused Dip Switch (DSW1 bit 6) gives invulnerability or not
+ *         to player 1 (DSW0 bit 7 must be ON too !)
+ *       * 4th unused Dip Switch (DSW1 bit 7) gives invulnerability or not
+ *         to player 2 (DSW0 bit 7 must be ON too !)
+ *
+ *     Also note bit 1 of 0x062d53 is also tested but I haven't been able
+ *     to find its purpose (any more infos are welcome)
+ *
+ * 1b) 'legiono'
+ *
+ *   - The ROM test (code at 0x000466) checks range 0x000102-0x03ffff
+ *     but NEVER reports an error if the checksum isn't correct due
+ *     to the instruction at 0x000480 (see where it branches) :
+ *
+ *     000466: 7000                     moveq   #$0, D0
+ *     000468: 41FA FC98                lea     (-$368,PC), A0; ($102)
+ *     00046C: D058                     add.w   (A0)+, D0
+ *     00046E: B1FC 0004 0000           cmpa.l  #$40000, A0
+ *     000474: 66F6                     bne     46c
+ *     000476: 33C0 0006 2CAE           move.w  D0, $62cae.l
+ *     00047C: B078 0100                cmp.w   $100.w, D0
+ *     000480: 6600 0002                bne     484
+ *     000484: 41FA FF86                lea     (-$7a,PC), A0; ($40c)
+ *
+ *   - 3 Dip Switches which are told to be unused have an effect if
+ *     [0x062d53] != 0x00 (check code at 0x00d7ea).
+ *     As this value is ALWAYS set to 0x00 via code at 0x0001d4, I've
+ *     added a #define LEGION_HACK you need to change to 1 if you want
+ *     get the benefits of these Dip Switches.
+ *     Here is what these "unused" Dip Switch do :
+ *
+ *       * 1st unused Dip Switch (DSW0 bit 6) remains unused
+ *       * 2nd unused Dip Switch (DSW0 bit 7) determines if the "Invulnerability"
+ *         Dip Switches will be tested
+ *       * 3rd unused Dip Switch (DSW1 bit 6) gives invulnerability or not
+ *         to player 1 (DSW0 bit 7 must be ON too !)
+ *       * 4th unused Dip Switch (DSW1 bit 7) gives invulnerability or not
+ *         to player 2 (DSW0 bit 7 must be ON too !)
+ *
+ *     Also note bit 1 of 0x062d53 is also tested but I haven't been able
+ *     to find its purpose (any more infos are welcome)
+ *
+ * 2a) 'terraf'
+ *
+ *   - The ROM test (code at 0x000292) ALWAYS displays "OK", but memory is
+ *     in fact NEVER scanned ! Original behaviour or is the game a bootleg ?
+ *
+ *     000292: 45F8 0000                lea     $0.w, A2
+ *     000296: 303C 7FFF                move.w  #$7fff, D0
+ *     00029A: 7200                     moveq   #$0, D1
+ *     00029C: D29A                     add.l   (A2)+, D1
+ *     00029E: 0C81 0000 0000           cmpi.l  #$0, D1
+ *     0002A4: 4E71                     nop
+ *     0002A6: 23FC 004F 004B 0006 83AA move.l  #$4f004b, $683aa.l
+ *     0002B0: 4EF9 0000 0124           jmp     $124.l
+ *     ...
+ *     0002C2: 4EF9 0000 0124           jmp     $124.l
+ *
+ * 2b) 'terrafu'
+ *
+ *   - The ROM test (code at 0x000292) NEVER displays "OK", but memory is
+ *     in fact NEVER scanned ! Original behaviour or is the game a bootleg ?
+ *
+ *     000292: 45F8 0000                lea     $0.w, A2
+ *     000296: 303C 7FFF                move.w  #$7fff, D0
+ *     00029A: 7200                     moveq   #$0, D1
+ *     00029C: D29A                     add.l   (A2)+, D1
+ *     00029E: 0C81 0000 0000           cmpi.l  #$0, D1
+ *     0002A4: 661C                     bne     2c2
+ *     0002A6: 23FC 004F 004B 0006 83AA move.l  #$4f004b, $683aa.l
+ *     0002B0: 4EF9 0000 0124           jmp     $124.l
+ *     ...
+ *     0002C2: 4EF9 0000 0124           jmp     $124.l
+ *
+ * 3)  'kodure'
+ *
+ *   - The ROM test (code at 0x004fac) checks range 0x000000-0x05ffff
+ *     and reports an error if the checksum isn't correct.
+ *
+ * 4)  'cclimbr2'
+ *
+ *   - The ROM test (code at 0x012f6e) checks ranges 0x000100-0x014fff,
+ *     and 0x020000-0x024fff, and reports an error if the checksum isn't
+ *     correct.
+ *
+ * 5)  'armedf'
+ *
+ *   - The ROM test (code at 0x00df5e) checks ranges 0x000100-0x014fff,
+ *     0x020000-0x024fff and 0x040000-0x04ffff, and reports an error if
+ *     the checksum isn't correct.
+ */
 
 /*
-
-    2003-06-01  Added cocktail support to all games
-
-    2005-04-02  Sebastien Chevalier : various update to video on terrafu, plus some typos here and there
-
-*/
+ * 2003-06-01  Added cocktail support to all games
+ *
+ * 2005-04-02  Sebastien Chevalier : various update to video on terrafu, plus some typos here and there
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -542,10 +531,6 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-/****************
-   Dip Switches
-*****************/
-
 #define NIHON_SINGLE_JOYSTICK(_n_) \
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(_n_) \
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(_n_) \
@@ -625,7 +610,7 @@ INPUT_PORTS_START( legion )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 #if LEGION_HACK
-	PORT_DIPNAME( 0x80, 0x80, "Allow Invulnerability (Cheat)" )		// see notes
+	PORT_DIPNAME( 0x80, 0x80, "Allow Invulnerability (Cheat)" )		/* see notes */
 	PORT_DIPSETTING(    0x80, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
 #else
@@ -672,12 +657,14 @@ INPUT_PORTS_START( terraf )
 
 	PORT_START_TAG("DSW0")
 	NIHON_LIVES
-//  PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
-//  PORT_DIPSETTING(    0x04, "20k" )
-//  PORT_DIPSETTING(    0x00, "50k" )
-//  PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
-//  PORT_DIPSETTING(    0x08, "60k" )
-//  PORT_DIPSETTING(    0x00, "90k" )
+/*
+ * PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
+ * PORT_DIPSETTING(    0x04, "20k" )
+ * PORT_DIPSETTING(    0x00, "50k" )
+ * PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
+ * PORT_DIPSETTING(    0x08, "60k" )
+ * PORT_DIPSETTING(    0x00, "90k" )
+ */
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x0c, "20k then every 60k" )
 	PORT_DIPSETTING(    0x04, "20k then every 90k" )
@@ -722,12 +709,14 @@ INPUT_PORTS_START( kodure )
 
 	PORT_START_TAG("DSW0")
 	NIHON_LIVES
-//  PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
-//  PORT_DIPSETTING(    0x04, "00k" )
-//  PORT_DIPSETTING(    0x00, "50k" )
-//  PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
-//  PORT_DIPSETTING(    0x08, "60k" )
-//  PORT_DIPSETTING(    0x00, "90k" )
+/*
+ * PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
+ * PORT_DIPSETTING(    0x04, "00k" )
+ * PORT_DIPSETTING(    0x00, "50k" )
+ * PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
+ * PORT_DIPSETTING(    0x08, "60k" )
+ * PORT_DIPSETTING(    0x00, "90k" )
+ */
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x08, "50k then every 60k" )
 	PORT_DIPSETTING(    0x00, "50k then every 90k" )
@@ -788,12 +777,14 @@ INPUT_PORTS_START( cclimbr2 )
 
 	PORT_START_TAG("DSW0")
 	NIHON_LIVES
-//  PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
-//  PORT_DIPSETTING(    0x04, "30k" )
-//  PORT_DIPSETTING(    0x00, "60k" )
-//  PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
-//  PORT_DIPSETTING(    0x08, "70k" )
-//  PORT_DIPSETTING(    0x00, "00k" )
+/*
+ * PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
+ * PORT_DIPSETTING(    0x04, "30k" )
+ * PORT_DIPSETTING(    0x00, "60k" )
+ * PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
+ * PORT_DIPSETTING(    0x08, "70k" )
+ * PORT_DIPSETTING(    0x00, "00k" )
+ */
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x0c, "30K and 100k" )
 	PORT_DIPSETTING(    0x08, "60k and 130k" )
@@ -841,12 +832,14 @@ INPUT_PORTS_START( armedf )
 
 	PORT_START_TAG("DSW0")
 	NIHON_LIVES
-//  PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
-//  PORT_DIPSETTING(    0x04, "20k" )
-//  PORT_DIPSETTING(    0x00, "40k" )
-//  PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
-//  PORT_DIPSETTING(    0x08, "60k" )
-//  PORT_DIPSETTING(    0x00, "80k" )
+/*
+ * PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
+ * PORT_DIPSETTING(    0x04, "20k" )
+ * PORT_DIPSETTING(    0x00, "40k" )
+ * PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
+ * PORT_DIPSETTING(    0x08, "60k" )
+ * PORT_DIPSETTING(    0x00, "80k" )
+ */
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x0c, "20k then every 60k" )
 	PORT_DIPSETTING(    0x04, "20k then every 80k" )
@@ -867,12 +860,12 @@ INPUT_PORTS_START( armedf )
 	PORT_START_TAG("DSW1")
 	NIHON_COINAGE_A
 	NIHON_COINAGE_B
-	PORT_DIPNAME( 0x30, 0x00, DEF_STR( Allow_Continue ) )		// not in the "test mode"
+	PORT_DIPNAME( 0x30, 0x00, DEF_STR( Allow_Continue ) )		/* not in the "test mode" */
 	PORT_DIPSETTING(    0x30, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x20, "3 Times" )
 	PORT_DIPSETTING(    0x10, "5 Times" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Flip_Screen ) )	// not in the "test mode"
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Flip_Screen ) )	/* not in the "test mode" */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )
@@ -1300,26 +1293,26 @@ ROM_START( legion )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )	/* 64K*8 for 68000 code */
 	ROM_LOAD16_BYTE( "lg1.bin", 0x000001, 0x010000, CRC(c4aeb724) SHA1(b4c0383f3b1fa6b1d5bdab0f3a5293c89a82a474) )
 	ROM_LOAD16_BYTE( "lg3.bin", 0x000000, 0x010000, CRC(777e4935) SHA1(225766940059b4c12e69332ea77eb618dbd1467b) )
-	ROM_LOAD16_BYTE( "legion.1b", 0x020001, 0x010000, CRC(c306660a) SHA1(31c6b868ba07677b5110c577335873354bff596f) ) // lg2
-	ROM_LOAD16_BYTE( "legion.1d", 0x020000, 0x010000, CRC(c2e45e1e) SHA1(95cc359145b1b03123262891feed358407ba105a) ) // lg4
+	ROM_LOAD16_BYTE( "legion.1b", 0x020001, 0x010000, CRC(c306660a) SHA1(31c6b868ba07677b5110c577335873354bff596f) ) /* lg2 */
+	ROM_LOAD16_BYTE( "legion.1d", 0x020000, 0x010000, CRC(c2e45e1e) SHA1(95cc359145b1b03123262891feed358407ba105a) ) /* lg4 */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* Z80 code (sound) */
-	ROM_LOAD( "legion.1h", 0x00000, 0x04000, CRC(2ca4f7f0) SHA1(7cf997af9dd74ced9d28c047069ccfb67d72e257) ) // lg9
+	ROM_LOAD( "legion.1h", 0x00000, 0x04000, CRC(2ca4f7f0) SHA1(7cf997af9dd74ced9d28c047069ccfb67d72e257) ) /* lg9 */
     ROM_LOAD( "legion.1i", 0x04000, 0x08000, CRC(79f4a827) SHA1(25e4c1b5b8466627244b7226310e67e4261333b6) ) /* lg10*/
 	
 	ROM_REGION( 0x08000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "lg8.bin", 0x00000, 0x08000, CRC(e0596570) SHA1(68ddc950efc55a16e6abc699e3bad18ea19d579f) )
 
 	ROM_REGION( 0x20000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "legion.1e", 0x00000, 0x10000, CRC(a9d70faf) SHA1(8b8b60ae49c55e931d6838e863463f6b2bf7adb0) ) // lg5
-	ROM_LOAD( "legion.1f", 0x18000, 0x08000, CRC(f018313b) SHA1(860bc9937202dc3a40c9fa7caad11c2c2aa19f5c) ) // lg6
+	ROM_LOAD( "legion.1e", 0x00000, 0x10000, CRC(a9d70faf) SHA1(8b8b60ae49c55e931d6838e863463f6b2bf7adb0) ) /* lg5 */
+	ROM_LOAD( "legion.1f", 0x18000, 0x08000, CRC(f018313b) SHA1(860bc9937202dc3a40c9fa7caad11c2c2aa19f5c) ) /* lg6 */
 
 	ROM_REGION( 0x20000, REGION_GFX3, ROMREGION_DISPOSE )
-	ROM_LOAD( "legion.1l", 0x00000, 0x10000, CRC(29b8adaa) SHA1(10338ebe7324960683de1f796dd311ed662e42b4) ) // lg13
+	ROM_LOAD( "legion.1l", 0x00000, 0x10000, CRC(29b8adaa) SHA1(10338ebe7324960683de1f796dd311ed662e42b4) ) /* lg13 */
 
 	ROM_REGION( 0x20000, REGION_GFX4, ROMREGION_DISPOSE )
-	ROM_LOAD( "legion.1k", 0x000000, 0x010000, CRC(ff5a0db9) SHA1(9308deb363d3b7686cc69485ec14201dd68f9a97) ) // lg12
-	ROM_LOAD( "legion.1j", 0x010000, 0x010000, CRC(bae220c8) SHA1(392ae0fb0351dcad7b0e8e0ed4a1dc6e07f493df) ) // lg11
+	ROM_LOAD( "legion.1k", 0x000000, 0x010000, CRC(ff5a0db9) SHA1(9308deb363d3b7686cc69485ec14201dd68f9a97) ) /* lg12 */
+	ROM_LOAD( "legion.1j", 0x010000, 0x010000, CRC(bae220c8) SHA1(392ae0fb0351dcad7b0e8e0ed4a1dc6e07f493df) ) /* lg11 */
 
 	ROM_REGION( 0x4000, REGION_GFX5, 0 )	/* data for mcu/blitter */
 	ROM_LOAD ( "lg7.bin", 0x0000, 0x4000, CRC(533e2b58) SHA1(a13ea4a530038760ffa87713903c59a932452717) )
@@ -1648,8 +1641,10 @@ ROM_END
 DRIVER_INIT( legion )
 {
 #if LEGION_HACK
-	/* This is a hack to allow you to use the extra features
-         of 3 of the "Unused" Dip Switches (see notes above). */
+	/*
+	 * This is a hack to allow you to use the extra features
+	 *   of 3 of the "Unused" Dip Switches (see notes above).
+	 */
 	UINT16 *RAM = (UINT16 *)memory_region(REGION_CPU1);
 	RAM[0x0001d6/2] = 0x0001;
 	/* To avoid checksum error */
@@ -1662,8 +1657,10 @@ DRIVER_INIT( legion )
 DRIVER_INIT( legiono )
 {
 #if LEGION_HACK
-	/* This is a hack to allow you to use the extra features
-         of 3 of the "Unused" Dip Switches (see notes above). */
+	/*
+	 * This is a hack to allow you to use the extra features
+	 *   of 3 of the "Unused" Dip Switches (see notes above).
+	 */
 	UINT16 *RAM = (UINT16 *)memory_region(REGION_CPU1);
 	RAM[0x0001d6/2] = 0x0001;
 	/* No need to patch the checksum routine (see notes) ! */
@@ -1678,7 +1675,7 @@ DRIVER_INIT( cclimbr2 )
 }
 
 
-/*     YEAR, NAME,   PARENT,   MACHINE,  INPUT,    INIT,     MONITOR, COMPANY,     FULLNAME, FLAGS */
+/* YEAR, NAME,   PARENT,   MACHINE,  INPUT,    INIT,     MONITOR, COMPANY,     FULLNAME, FLAGS */
 GAME( 1987, legion,   0,        legion,   legion,   legion,   ROT270, "Nichibutsu",     "Legion - Spinner-87 (World ver 2.03)",  GAME_IMPERFECT_GRAPHICS | GAME_UNEMULATED_PROTECTION )
 GAME( 1987, legiono,  legion,   legiono,  legion,   legiono,  ROT270, "Nichibutsu",     "Chouji Meikyuu Legion (Japan bootleg ver 1.05)",  GAME_IMPERFECT_GRAPHICS ) /* blitter protection removed */
 GAME( 1987, terraf,   0,        terraf,   terraf,   terraf,   ROT0,   "Nichibutsu",     "Terra Force",  GAME_IMPERFECT_GRAPHICS | GAME_UNEMULATED_PROTECTION )

@@ -1,12 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* vidhrdw/angelkds.c - see drivers/angelkds.c for more info */
+/*
+ * See drivers/angelkds.c for more info
+ */
 
-/* graphical issues
-
-enable / disable tilemap bits might be wrong
-
-*/
+/*
+ * graphical issues
+ *
+ * enable / disable tilemap bits might be wrong
+ */
 
 #include "driver.h"
 
@@ -14,10 +16,6 @@ enable / disable tilemap bits might be wrong
 static tilemap *tx_tilemap,*bgbot_tilemap ,*bgtop_tilemap;
 
 UINT8 *angelkds_txvideoram, *angelkds_bgbotvideoram, *angelkds_bgtopvideoram;
-
-/*** Text Layer Tilemap
-
-*/
 
 static int angelkds_txbank;
 
@@ -50,10 +48,6 @@ if (angelkds_txbank != data)
 	};
 
 }
-
-/*** Top Half Background Tilemap
-
-*/
 
 static int angelkds_bgtopbank;
 
@@ -92,10 +86,6 @@ WRITE8_HANDLER( angelkds_bgtopscroll_write )
 {
 	tilemap_set_scrollx(bgtop_tilemap, 0, data );
 }
-
-/*** Bottom Half Background Tilemap
-
-*/
 
 static int angelkds_bgbotbank;
 
@@ -142,13 +132,12 @@ WRITE8_HANDLER( angelkds_layer_ctrl_write )
 	angelkds_layer_ctrl = data;
 }
 
-/*** Sprites
-
-the sprites are similar to the tilemaps in the sense that there is
-a split down the middle of the screen
-
-*/
-
+/**
+ * Sprites
+ *
+ * the sprites are similar to the tilemaps in the sense that there is
+ * a split down the middle of the screen
+ */
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int enable_n)
 {
 	const UINT8 *source = spriteram+0x100-4;
@@ -158,21 +147,19 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int en
 	while( source>=finish )
 	{
 	/*
-
-    nnnn nnnn - EeFf B?cc - yyyy yyyy - xxxx xxxx
-
-    n = sprite number
-    E = Sprite Enabled in Top Half of Screen
-    e = Sprite Enabled in Bottom Half of Screen
-    F = Flip Y
-    f = Flip X
-    B = Tile Bank
-    ? = unknown, nothing / unused? recheck
-    c = color
-    y = Y position
-    x = X position
-
-    */
+	 * nnnn nnnn - EeFf B?cc - yyyy yyyy - xxxx xxxx
+	 *
+	 * n = sprite number
+	 * E = Sprite Enabled in Top Half of Screen
+	 * e = Sprite Enabled in Bottom Half of Screen
+	 * F = Flip Y
+	 * f = Flip X
+	 * B = Tile Bank
+	 * ? = unknown, nothing / unused? recheck
+	 * c = color
+	 * y = Y position
+	 * x = X position
+	 */
 
 
 	UINT16 tile_no = source[0];
@@ -250,12 +237,11 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int en
 }
 
 
-/*** Palette Handling
-
- 4 bits of Red, 4 bits of Green, 4 bits of Blue
-
-*/
-
+/**
+ * Palette Handling
+ *
+ * 4 bits of Red, 4 bits of Green, 4 bits of Blue
+ */
 WRITE8_HANDLER( angelkds_paletteram_w )
 {
 	int no, r,g,b;
@@ -274,10 +260,6 @@ WRITE8_HANDLER( angelkds_paletteram_w )
 	palette_set_color(no,r,g,b);
 }
 
-/*** Video Start & Update
-
-*/
-
 VIDEO_START( angelkds )
 {
 
@@ -293,8 +275,9 @@ VIDEO_START( angelkds )
 	return 0;
 }
 
-/* enable bits are uncertain */
-
+/**
+ * Enable bits are uncertain
+ */
 VIDEO_UPDATE( angelkds )
 {
 	rectangle clip;

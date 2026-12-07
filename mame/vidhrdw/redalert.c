@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "vidhrdw/res_net.h"
@@ -25,8 +21,10 @@ static unsigned char redalert_backcolor[0x400];
 
 
 /* There might be a color PROM that dictates this? */
-/* These guesses are based on comparing the color bars on the test
-   screen with the picture in the manual */
+/*
+ * These guesses are based on comparing the color bars on the test
+ * screen with the picture in the manual
+ */
 static unsigned char color_lookup[] = {
 	1,1,1,1,1,1,1,1,1,1,1,1,3,3,3,3,
 	1,1,1,1,1,1,1,1,3,3,3,3,3,3,3,3,
@@ -57,9 +55,9 @@ WRITE8_HANDLER( redalert_c040_w )
 	/* D3 connects to a "YI" line */
 
 	/*
-        D0 == 1             -> 1 player
-        D1 == 1 and D0 == 1 -> 2 players
-    */
+	 * D0 == 1             -> 1 player
+	 * D1 == 1 and D0 == 1 -> 2 players
+	 */
 	flip = !(data & 0x04);
 }
 
@@ -73,15 +71,11 @@ WRITE8_HANDLER( redalert_backcolor_w )
 WRITE8_HANDLER( demoneye_c040_w )
 {
 	/*
-        D0 == 1             -> 1 player
-        D1 == 1 and D0 == 1 -> 2 players
-    */
+	 * D0 == 1             -> 1 player
+	 * D1 == 1 and D0 == 1 -> 2 players
+	 */
 	flip = data & 0x04;
 }
-
-/***************************************************************************
-redalert_backram_w
-***************************************************************************/
 
 WRITE8_HANDLER( redalert_backram_w )
 {
@@ -100,10 +94,6 @@ WRITE8_HANDLER( redalert_backram_w )
 	}
 }
 
-/***************************************************************************
-redalert_spriteram1_w
-***************************************************************************/
-
 WRITE8_HANDLER( redalert_spriteram1_w )
 {
 	if (redalert_spriteram1[offset] != data)
@@ -113,10 +103,6 @@ WRITE8_HANDLER( redalert_spriteram1_w )
 		redalert_spriteram1[offset] = data;
 	}
 }
-
-/***************************************************************************
-redalert_spriteram2_w
-***************************************************************************/
 
 WRITE8_HANDLER( redalert_spriteram2_w )
 {
@@ -128,10 +114,6 @@ WRITE8_HANDLER( redalert_spriteram2_w )
 		redalert_spriteram2[offset] = data;
 	}
 }
-
-/***************************************************************************
-redalert_characterram_w
-***************************************************************************/
 
 WRITE8_HANDLER( redalert_characterram_w )
 {
@@ -165,13 +147,11 @@ WRITE8_HANDLER( redalert_spriteram3_w )
 }
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( redalert )
 {
 	int offs,i;

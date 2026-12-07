@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, Angelo Salese, hap
 /*
-   Motorola MC68HC11 emulator
-
-   Written by Ville Linde
+ * Motorola MC68HC11 emulator
+ *
+ * Written by Ville Linde
  */
 
 #include "debugger.h"
@@ -61,9 +61,6 @@ static UINT8 *internal_ram;
 static int internal_ram_size;
 
 #define HC11OP(XX)		hc11_##XX
-
-/*****************************************************************************/
-/* Internal registers */
 
 static UINT8 spi_data2;
 
@@ -305,8 +302,6 @@ INLINE void WRITE16(UINT32 address, UINT16 value)
 	WRITE8(address+1, (value >> 0) & 0xff);
 }
 
-/*****************************************************************************/
-
 static void (*hc11_optable[256])(void);
 static void (*hc11_optable_page2[256])(void);
 static void (*hc11_optable_page3[256])(void);
@@ -397,8 +392,6 @@ static int hc11_execute(int cycles)
 	return cycles-hc11.icount;
 }
 
-/*****************************************************************************/
-
 static UINT8 hc11_reg_layout[] =
 {
 	HC11_PC,		HC11_SP,
@@ -426,13 +419,11 @@ offs_t hc11_disasm(char *buffer, UINT32 pc)
 #endif
 }
 
-/*****************************************************************************/
-
 static void mc68hc11_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_PC:							hc11.pc = info->i; break;
 		case CPUINFO_INT_REGISTER + HC11_PC:			hc11.pc = info->i; change_pc(hc11.pc); break;
 		case CPUINFO_INT_REGISTER + HC11_SP:			hc11.sp = info->i; break;
@@ -447,7 +438,7 @@ void mc68hc11_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(hc11);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -480,7 +471,7 @@ void mc68hc11_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + HC11_IX:			info->i = hc11.ix;						break;
 		case CPUINFO_INT_REGISTER + HC11_IY:			info->i = hc11.iy;						break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = mc68hc11_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = hc11_get_context;		break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = hc11_set_context;		break;
@@ -494,7 +485,7 @@ void mc68hc11_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = hc11_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = hc11_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "MC68HC11"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Motorola MC68HC11"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;

@@ -3,10 +3,6 @@
 #ifndef __GSTRIKER_H
 #define __GSTRIKER_H
 
-/*----------- defined in vidhrdw/gstriker.c -----------*/
-
-/*** VS920A **********************************************/
-
 #define MAX_VS920A	2
 
 typedef struct
@@ -26,8 +22,6 @@ extern WRITE16_HANDLER( VS920A_0_vram_w );
 extern WRITE16_HANDLER( VS920A_1_vram_w );
 
 
-
-/*** MB60553 **********************************************/
 
 #define MAX_MB60553 2
 
@@ -53,8 +47,6 @@ extern WRITE16_HANDLER(MB60553_1_regs_w);
 extern WRITE16_HANDLER(MB60553_0_vram_w);
 extern WRITE16_HANDLER(MB60553_1_vram_w);
 
-
-/*** CG10103 **********************************************/
 
 #define MAX_CG10103 2
 

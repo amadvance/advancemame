@@ -1,24 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
 /*
-	super80.c
-
-	Super-80 computer sold by Dick Smith Electronics in 1981 as a kit.
-
-	Several variants of video hardware:
-	* 32*16 monochrome display
-	* 32*16 color display
-	* 80*24 monochrome display
-	* 80*24 color display
-
-	We only emulate the first variant for now.
-
-	architecture:
-	* z80 @ 2MHz
-	* 16k, 32k or 48k RAM (>0000->bfff), plus 4k of optional extra RAM in
-	  >f000->ffff
-	* 12k ROM (>c000->efff range)
-*/
+ * Super-80 computer sold by Dick Smith Electronics in 1981 as a kit.
+ *
+ * Several variants of video hardware:
+ * * 32*16 monochrome display
+ * * 32*16 color display
+ * * 80*24 monochrome display
+ * * 80*24 color display
+ *
+ * We only emulate the first variant for now.
+ *
+ * architecture:
+ * * z80 @ 2MHz
+ * * 16k, 32k or 48k RAM (>0000->bfff), plus 4k of optional extra RAM in
+ *   >f000->ffff
+ * * 12k ROM (>c000->efff range)
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -102,44 +100,44 @@ static VIDEO_UPDATE( super80 )
 		}
 }
 
-/*
-	port $F0: General Purpose output port
-	Bit 0 - cassette output
-	Bit 1 - cassette relay control; 0=relay on
-	Bit 2 - turns screen on and off;0=screen off
-	Bit 3 - Available for user projects [We will use it for sound]
-	Bit 4 - Available for user projects [We will use it for video switching]
-	Bit 5 - cassette LED; 0=LED on
-	Bit 6/7 - not decoded
-*/
+/**
+ * Port $F0: General Purpose output port
+ * Bit 0 - cassette output
+ * Bit 1 - cassette relay control; 0=relay on
+ * Bit 2 - turns screen on and off;0=screen off
+ * Bit 3 - Available for user projects [We will use it for sound]
+ * Bit 4 - Available for user projects [We will use it for video switching]
+ * Bit 5 - cassette LED; 0=LED on
+ * Bit 6/7 - not decoded
+ */
 static WRITE8_HANDLER (super80_gpo_w)
 {
 	speaker_level_w(0, (data & 0x08) ? 1 : 0);
 	charset = (data & 0x10) ? 1 : 0;
 }
 
-/*
-	port $F1: Video page output port
-	Bit 0 - not decoded
-	Bits 1 to 7 - choose video page to display
-	Bit 1 controls A9, bit 2 does A10, etc
-*/
+/**
+ * Port $F1: Video page output port
+ * Bit 0 - not decoded
+ * Bits 1 to 7 - choose video page to display
+ * Bit 1 controls A9, bit 2 does A10, etc
+ */
 static WRITE8_HANDLER (super80_vidpg_w)
 {
 	vidpg = (data & ~1) << 8;
 }
 
-/*
-	port $F2: General purpose input port
-	Bit 0 - cassette input
-	Bit 1 - Available for user projects
-	Bit 2 - Available for user projects
-	Bit 3 - not decoded
-	Bit 4 - Switch A [These switches are actual DIP switches on the motherboard]
-	Bit 5 - Switch B
-	Bit 6 - Switch C
-	Bit 7 - Switch D
-*/
+/**
+ * Port $F2: General purpose input port
+ * Bit 0 - cassette input
+ * Bit 1 - Available for user projects
+ * Bit 2 - Available for user projects
+ * Bit 3 - not decoded
+ * Bit 4 - Switch A [These switches are actual DIP switches on the motherboard]
+ * Bit 5 - Switch B
+ * Bit 6 - Switch C
+ * Bit 7 - Switch D
+ */
 static READ8_HANDLER (super80_gpi_r)
 {
 	return 0;
@@ -166,9 +164,11 @@ static READ8_HANDLER( pio_0_r )
 }
 
 static ADDRESS_MAP_START(super80_ports, ADDRESS_SPACE_IO, 8)
-	//AM_RANGE(0xdc, 0xdc) AM_READWRITE(super80_parallel_r, super80_parallel_w)
-	//AM_RANGE(0xdd, 0xdd) AM_READWRITE(super80_serial0_r, super80_serial0_w)
-	//AM_RANGE(0xde, 0xde) AM_READWRITE(super80_serial1_r, super80_serial1_w)
+	/*
+	 * AM_RANGE(0xdc, 0xdc) AM_READWRITE(super80_parallel_r, super80_parallel_w)
+	 * AM_RANGE(0xdd, 0xdd) AM_READWRITE(super80_serial0_r, super80_serial0_w)
+	 * AM_RANGE(0xde, 0xde) AM_READWRITE(super80_serial1_r, super80_serial1_w)
+	 */
 	AM_RANGE(0xf0, 0xf0) AM_WRITE(super80_gpo_w)
 	AM_RANGE(0xf1, 0xf1) AM_WRITE(super80_vidpg_w)
 	AM_RANGE(0xf2, 0xf2) AM_READ(super80_gpi_r)
@@ -317,9 +317,9 @@ static MACHINE_DRIVER_START( super80 )
 	MDRV_CPU_PROGRAM_MAP(super80_mem, 0)
 	MDRV_CPU_IO_MAP(super80_ports, 0)
 	MDRV_CPU_CONFIG(super80_daisy_chain)
-	//MDRV_CPU_VBLANK_INT(super80_interrupt,1)
+	/* MDRV_CPU_VBLANK_INT(super80_interrupt,1) */
 	MDRV_FRAMES_PER_SECOND(50)
-	//MDRV_VBLANK_DURATION(2500)
+	/* MDRV_VBLANK_DURATION(2500) */
 	MDRV_INTERLEAVE(1)
 
 	MDRV_MACHINE_RESET( super80 )
@@ -355,15 +355,9 @@ ROM_START( super80 )
 	ROM_LOAD("s80hdslc",  0x1000, 0x0800, CRC(cb4c81e2))
 ROM_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 SYSTEM_CONFIG_START(super80)
-	//CONFIG_DEVICE_CASSETTE			(1, NULL)
+	/* CONFIG_DEVICE_CASSETTE			(1, NULL) */
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT      CONFIG	COMPANY   FULLNAME */
+/* YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT      CONFIG	COMPANY   FULLNAME */
 COMP( 1981, super80,  0,		0,		super80,  super80,  0,        super80,	"Dick Smith",  "Super-80" , 0)

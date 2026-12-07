@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    fileio.c
-
-    File access functions.
-
-***************************************************************************/
+/*
+ * File access functions.
+ */
 
 #include <zlib.h>
 
@@ -20,10 +16,6 @@
 #endif
 
 
-/***************************************************************************
-    DEBUGGING
-***************************************************************************/
-
 /* Verbose outputs to error.log ? */
 #define VERBOSE 				0
 
@@ -35,10 +27,6 @@
 #endif
 
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #define PLAIN_FILE				0
 #define RAM_FILE				1
@@ -66,10 +54,6 @@
 
 
 
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
-
 /* typedef struct _mame_file mame_file -- declared in fileio.h */
 struct _mame_file
 {
@@ -88,19 +72,11 @@ struct _mame_file
 
 
 
-/***************************************************************************
-    GLOBALS
-***************************************************************************/
-
 #ifdef MESS
 int mess_ghost_images;
 #endif
 
 
-
-/***************************************************************************
-    PROTOTYPES
-***************************************************************************/
 
 static mame_file *generic_fopen(int pathtype, const char *gamename, const char *filename, const char *hash, UINT32 flags, osd_file_error *error);
 static const char *get_extension_for_filetype(int filetype);
@@ -108,33 +84,28 @@ static int checksum_file(int pathtype, int pathindex, const char *file, UINT8 **
 
 
 
-/*-------------------------------------------------
-    fileio_init - initialize the internal file
-    I/O system; note that the OS layer is free to
-    call mame_fopen before fileio_init
--------------------------------------------------*/
-
+/**
+ * Initialize the internal file I/O system; note that the OS layer is free to
+ * call mame_fopen before fileio_init
+ */
 void fileio_init(void)
 {
 	add_exit_callback(fileio_exit);
 }
 
 
-/*-------------------------------------------------
-    fileio_exit - clean up behind ourselves
--------------------------------------------------*/
-
+/**
+ * Clean up behind ourselves
+ */
 void fileio_exit(void)
 {
 	unzip_cache_clear();
 }
 
 
-/*-------------------------------------------------
-    mame_fopen_error - open a file for access and
-    return an error code
--------------------------------------------------*/
-
+/**
+ * Open a file for access and return an error code
+ */
 mame_file *mame_fopen_error(const char *gamename, const char *filename, int filetype, int openforwrite, osd_file_error *error)
 {
 	/* first verify that we can handle this type of file */
@@ -282,32 +253,27 @@ mame_file *mame_fopen_error(const char *gamename, const char *filename, int file
 }
 
 
-/*-------------------------------------------------
-    mame_fopen - open a file without returning
-    any error codes
--------------------------------------------------*/
-
+/**
+ * Open a file without returning any error codes
+ */
 mame_file *mame_fopen(const char *gamename, const char *filename, int filetype, int openforwrite)
 {
 	return mame_fopen_error(gamename, filename, filetype, openforwrite, NULL);
 }
 
 
-/*-------------------------------------------------
-    mame_fopen_rom - similar to mame_fopen, but
-    lets you specify an expected checksum
--------------------------------------------------*/
-
+/**
+ * Similar to mame_fopen, but lets you specify an expected checksum
+ */
 mame_file *mame_fopen_rom(const char *gamename, const char *filename, const char *exphash)
 {
 	return generic_fopen(FILETYPE_ROM, gamename, filename, exphash, FILEFLAG_OPENREAD | FILEFLAG_HASH, NULL);
 }
 
 
-/*-------------------------------------------------
-    mame_fclose - closes a file
--------------------------------------------------*/
-
+/**
+ * Closes a file
+ */
 void mame_fclose(mame_file *file)
 {
 #ifdef DEBUG_COOKIE
@@ -334,11 +300,9 @@ void mame_fclose(mame_file *file)
 }
 
 
-/*-------------------------------------------------
-    mame_faccess - determine whether or not the
-    given file exists in our search paths
--------------------------------------------------*/
-
+/**
+ * Determine whether or not the given file exists in our search paths
+ */
 int mame_faccess(const char *filename, int filetype)
 {
 	const char *extension = get_extension_for_filetype(filetype);
@@ -393,10 +357,9 @@ int mame_faccess(const char *filename, int filetype)
 }
 
 
-/*-------------------------------------------------
-    mame_fread - read from a file
--------------------------------------------------*/
-
+/**
+ * Read from a file
+ */
 UINT32 mame_fread(mame_file *file, void *buffer, UINT32 length)
 {
 	/* flush any buffered char */
@@ -428,10 +391,9 @@ UINT32 mame_fread(mame_file *file, void *buffer, UINT32 length)
 }
 
 
-/*-------------------------------------------------
-    mame_fwrite - write to a file
--------------------------------------------------*/
-
+/**
+ * Write to a file
+ */
 UINT32 mame_fwrite(mame_file *file, const void *buffer, UINT32 length)
 {
 	/* flush any buffered char */
@@ -448,10 +410,9 @@ UINT32 mame_fwrite(mame_file *file, const void *buffer, UINT32 length)
 }
 
 
-/*-------------------------------------------------
-    mame_fseek - seek within a file
--------------------------------------------------*/
-
+/**
+ * Seek within a file
+ */
 int mame_fseek(mame_file *file, INT64 offset, int whence)
 {
 	int err = 0;
@@ -487,17 +448,17 @@ int mame_fseek(mame_file *file, INT64 offset, int whence)
 }
 
 
-/*-------------------------------------------------
-    mame_fchecksum - verify the existence and
-    length of a file given a hash checksum
--------------------------------------------------*/
-
+/**
+ * Verify the existence and length of a file given a hash checksum
+ */
 int mame_fchecksum(const char *gamename, const char *filename, unsigned int *length, char *hash)
 {
 	mame_file *file;
 
-	/* first open the file; we pass the source hash because it contains
-       the expected checksum for the file (used to load by checksum) */
+	/*
+	 * first open the file; we pass the source hash because it contains
+	 * the expected checksum for the file (used to load by checksum)
+	 */
 	file = generic_fopen(FILETYPE_ROM, gamename, filename, hash, FILEFLAG_OPENREAD | FILEFLAG_HASH | FILEFLAG_VERIFY_ONLY, NULL);
 
 	/* if we didn't succeed return -1 */
@@ -512,10 +473,9 @@ int mame_fchecksum(const char *gamename, const char *filename, unsigned int *len
 }
 
 
-/*-------------------------------------------------
-    mame_fsize - returns the size of a file
--------------------------------------------------*/
-
+/**
+ * Returns the size of a file
+ */
 UINT64 mame_fsize(mame_file *file)
 {
 	/* switch off the file type */
@@ -540,20 +500,18 @@ UINT64 mame_fsize(mame_file *file)
 }
 
 
-/*-------------------------------------------------
-    mame_fhash - returns the hash for a file
--------------------------------------------------*/
-
+/**
+ * Returns the hash for a file
+ */
 const char *mame_fhash(mame_file *file)
 {
 	return file->hash;
 }
 
 
-/*-------------------------------------------------
-    mame_fgetc - read a character from a file
--------------------------------------------------*/
-
+/**
+ * Read a character from a file
+ */
 int mame_fgetc(mame_file *file)
 {
 	unsigned char buffer;
@@ -586,11 +544,9 @@ int mame_fgetc(mame_file *file)
 }
 
 
-/*-------------------------------------------------
-    mame_ungetc - put back a character read from
-    a file
--------------------------------------------------*/
-
+/**
+ * Put back a character read from a file
+ */
 int mame_ungetc(int c, mame_file *file)
 {
 	file->back_char = c;
@@ -599,10 +555,9 @@ int mame_ungetc(int c, mame_file *file)
 }
 
 
-/*-------------------------------------------------
-    mame_fgets - read a line from a text file
--------------------------------------------------*/
-
+/**
+ * Read a line from a text file
+ */
 char *mame_fgets(char *s, int n, mame_file *file)
 {
 	char *cur = s;
@@ -649,11 +604,9 @@ char *mame_fgets(char *s, int n, mame_file *file)
 }
 
 
-/*-------------------------------------------------
-    mame_feof - return 1 if we're at the end
-    of file
--------------------------------------------------*/
-
+/**
+ * Return 1 if we're at the end of file
+ */
 int mame_feof(mame_file *file)
 {
 	/* check for buffered chars */
@@ -675,10 +628,9 @@ int mame_feof(mame_file *file)
 }
 
 
-/*-------------------------------------------------
-    mame_ftell - return the current file position
--------------------------------------------------*/
-
+/**
+ * Return the current file position
+ */
 UINT64 mame_ftell(mame_file *file)
 {
 	/* switch off the file type */
@@ -696,11 +648,9 @@ UINT64 mame_ftell(mame_file *file)
 }
 
 
-/*-------------------------------------------------
-    mame_fread_swap - read from a data file,
-    swapping every other byte
--------------------------------------------------*/
-
+/**
+ * Read from a data file, swapping every other byte
+ */
 UINT32 mame_fread_swap(mame_file *file, void *buffer, UINT32 length)
 {
 	UINT8 *buf;
@@ -723,11 +673,9 @@ UINT32 mame_fread_swap(mame_file *file, void *buffer, UINT32 length)
 }
 
 
-/*-------------------------------------------------
-    mame_fwrite_swap - write to a data file,
-    swapping every other byte
--------------------------------------------------*/
-
+/**
+ * Write to a data file, swapping every other byte
+ */
 UINT32 mame_fwrite_swap(mame_file *file, const void *buffer, UINT32 length)
 {
 	UINT8 *buf;
@@ -758,9 +706,7 @@ UINT32 mame_fwrite_swap(mame_file *file, const void *buffer, UINT32 length)
 }
 
 
-/*-------------------------------------------------
-    mame_fputs - write a line to a text file
--------------------------------------------------*/
+/* mame_fputs - write a line to a text file */
 
 #if !defined(CRLF) || (CRLF < 1) || (CRLF > 3)
 #error CRLF undefined: must be 1 (CR), 2 (LF) or 3 (CR/LF)
@@ -794,10 +740,9 @@ int mame_fputs(mame_file *f, const char *s)
 }
 
 
-/*-------------------------------------------------
-    mame_vfprintf - vfprintf to a text file
--------------------------------------------------*/
-
+/**
+ * Vfprintf to a text file
+ */
 static int mame_vfprintf(mame_file *f, const char *fmt, va_list va)
 {
 	char buf[1024];
@@ -806,10 +751,9 @@ static int mame_vfprintf(mame_file *f, const char *fmt, va_list va)
 }
 
 
-/*-------------------------------------------------
-    mame_fprintf - vfprintf to a text file
--------------------------------------------------*/
-
+/**
+ * Vfprintf to a text file
+ */
 int CLIB_DECL mame_fprintf(mame_file *f, const char *fmt, ...)
 {
 	int rc;
@@ -821,11 +765,9 @@ int CLIB_DECL mame_fprintf(mame_file *f, const char *fmt, ...)
 }
 
 
-/*-------------------------------------------------
-    compose_path - form a pathname from standard
-    elements
--------------------------------------------------*/
-
+/**
+ * Form a pathname from standard elements
+ */
 INLINE void compose_path(char *output, size_t outputlen, const char *gamename, const char *filename, const char *extension)
 {
 	char *filename_base = output;
@@ -864,11 +806,9 @@ INLINE void compose_path(char *output, size_t outputlen, const char *gamename, c
 }
 
 
-/*-------------------------------------------------
-    get_extension_for_filetype - return extension
-    for a given file type
--------------------------------------------------*/
-
+/**
+ * Return extension for a given file type
+ */
 static const char *get_extension_for_filetype(int filetype)
 {
 	const char *extension;
@@ -955,11 +895,9 @@ static const char *get_extension_for_filetype(int filetype)
 }
 
 
-/*-------------------------------------------------
-    generic_fopen - master logic for finding and
-    opening a file
--------------------------------------------------*/
-
+/**
+ * Master logic for finding and opening a file
+ */
 static mame_file *generic_fopen(int pathtype, const char *gamename, const char *filename, const char* hash, UINT32 flags, osd_file_error *error)
 {
 	static const char *access_modes[] = { "rb", "rb", "wb", "r+b", "rb", "rb", "wbg", "r+bg" };
@@ -1018,7 +956,7 @@ static mame_file *generic_fopen(int pathtype, const char *gamename, const char *
 	{
 		char name[1024];
 
-		/* ----------------- STEP 1: OPEN THE FILE RAW -------------------- */
+		/* STEP 1: OPEN THE FILE RAW */
 
 		/* first look for path/gamename as a directory */
 		compose_path(name, sizeof(name), gamename, NULL, NULL);
@@ -1130,7 +1068,7 @@ static mame_file *generic_fopen(int pathtype, const char *gamename, const char *
 #endif
 		}
 
-		/* ----------------- STEP 2: OPEN THE FILE IN A ZIP -------------------- */
+		/* STEP 2: OPEN THE FILE IN A ZIP */
 
 		/* now look for it within a ZIP file */
 		if (!(flags & (FILEFLAG_OPENWRITE | FILEFLAG_NOZIP)))
@@ -1153,10 +1091,12 @@ static mame_file *generic_fopen(int pathtype, const char *gamename, const char *
 					UINT8 crcs[4];
 					UINT32 crc = 0;
 
-					/* Since this is a .ZIP file, we extract the CRC from the expected hash
-                       (if any), so that we can load by CRC if needed. We must check that
-                       the hash really contains a CRC, because it could be a NO_DUMP rom
-                       for which we do not know the CRC yet. */
+					/*
+					 * Since this is a .ZIP file, we extract the CRC from the expected hash
+					 * (if any), so that we can load by CRC if needed. We must check that
+					 * the hash really contains a CRC, because it could be a NO_DUMP rom
+					 * for which we do not know the CRC yet.
+					 */
 					if (hash && hash_data_extract_binary_checksum(hash, HASH_CRC, crcs) != 0)
 					{
 						/* Store the CRC in a single DWORD */
@@ -1190,9 +1130,11 @@ static mame_file *generic_fopen(int pathtype, const char *gamename, const char *
 					/* Try loading the file */
 					err = load_zipped_file(pathtype, pathindex, name, tempname, &file.data, &ziplength);
 
-					/* If it failed, since this is a ZIP file, we can try to load by CRC
-                       if an expected hash has been provided. unzip.c uses this ugly hack
-                       of specifying the CRC as filename. */
+					/*
+					 * If it failed, since this is a ZIP file, we can try to load by CRC
+					 * if an expected hash has been provided. unzip.c uses this ugly hack
+					 * of specifying the CRC as filename.
+					 */
 					if (err && hash)
 					{
 						char crcn[9];
@@ -1209,9 +1151,11 @@ static mame_file *generic_fopen(int pathtype, const char *gamename, const char *
 						file.length = ziplength;
 						file.type = ZIPPED_FILE;
 
-						/* Since we already loaded the file, we can easily calculate the
-                           checksum of all the functions. In practice, we use only the
-                           functions for which we have an expected checksum to compare with. */
+						/*
+						 * Since we already loaded the file, we can easily calculate the
+						 * checksum of all the functions. In practice, we use only the
+						 * functions for which we have an expected checksum to compare with.
+						 */
 						functions = hash_data_used_functions(hash);
 
 						hash_compute(file.hash, file.data, file.length, functions);
@@ -1244,10 +1188,9 @@ static mame_file *generic_fopen(int pathtype, const char *gamename, const char *
 }
 
 
-/*-------------------------------------------------
-    checksum_file - load and checksum a file
--------------------------------------------------*/
-
+/**
+ * Load and checksum a file
+ */
 static int checksum_file(int pathtype, int pathindex, const char *file, UINT8 **p, UINT64 *size, char *hash)
 {
 	UINT64 length;
@@ -1300,9 +1243,11 @@ static int checksum_file(int pathtype, int pathindex, const char *file, UINT8 **
 
 	*size = length;
 
-	/* compute the checksums (only the functions for which we have an expected
-       checksum). Take also care of crconly: if the user asked, we will calculate
-       only the CRC, but only if there is an expected CRC for this file. */
+	/*
+	 * compute the checksums (only the functions for which we have an expected
+	 * checksum). Take also care of crconly: if the user asked, we will calculate
+	 * only the CRC, but only if there is an expected CRC for this file.
+	 */
 	functions = hash_data_used_functions(hash);
 	hash_compute(hash, data, length, functions);
 
@@ -1317,9 +1262,11 @@ static int checksum_file(int pathtype, int pathindex, const char *file, UINT8 **
 	return 0;
 }
 
-/* Open an artwork member in one specific directory or archive.
+/**
+ * Open an artwork member in one specific directory or archive.
  * Use an exact ZIP member path, not the basename/CRC fallback normally used
- * for ROM sets. Returns a regular mame_file usable by the PNG/XML loaders. */
+ * for ROM sets. Returns a regular mame_file usable by the PNG/XML loaders.
+ */
 mame_file *mame_fopen_artwork_member(int path_index, const char *game,
                                     int zipped, const char *member)
 {

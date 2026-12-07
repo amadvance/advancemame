@@ -1,17 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/*********************************************************************
-
-    mc146818.h
-
-    Implementation of the MC146818 chip
-
-    Real time clock chip with batteru buffered ram
-    Used in IBM PC/AT, several PC clones, Amstrad NC200
-
-    Peter Trauner (peter.trauner@jk.uni-linz.ac.at)
-
-*********************************************************************/
+/*
+ * Implementation of the MC146818 chip
+ *
+ * Real time clock chip with batteru buffered ram
+ * Used in IBM PC/AT, several PC clones, Amstrad NC200
+ *
+ * Peter Trauner (peter.trauner@jk.uni-linz.ac.at)
+ */
 
 #ifndef MC146818_H
 #define MC146818_H
@@ -22,7 +18,7 @@
 typedef enum
 {
 	MC146818_STANDARD,
-	MC146818_IGNORE_CENTURY, // century is NOT set, for systems having other usage of this byte
+	MC146818_IGNORE_CENTURY, /* century is NOT set, for systems having other usage of this byte */
 	MC146818_ENHANCED
 } MC146818_TYPE;
 

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, Mirko Buffoni, Takahiro Nogi
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 #include "driver.h"
 #include <ctype.h>
 
@@ -19,25 +15,21 @@ extern unsigned char *tnzs_objctrl;
 
 static int tnzs_screenflip;
 
-/***************************************************************************
-
-  The New Zealand Story doesn't have a color PROM. It uses 1024 bytes of RAM
-  to dynamically create the palette. Each couple of bytes defines one
-  color (15 bits per pixel; the top bit of the second byte is unused).
-  Since the graphics use 4 bitplanes, hence 16 colors, this makes for 32
-  different color codes.
-
-***************************************************************************/
+/*
+ * The New Zealand Story doesn't have a color PROM. It uses 1024 bytes of RAM
+ * to dynamically create the palette. Each couple of bytes defines one
+ * color (15 bits per pixel; the top bit of the second byte is unused).
+ * Since the graphics use 4 bitplanes, hence 16 colors, this makes for 32
+ * different color codes.
+ */
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Arkanoid has a two 512x8 palette PROMs. The two bytes joined together
-  form 512 xRRRRRGGGGGBBBBB color values.
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Arkanoid has a two 512x8 palette PROMs. The two bytes joined together
+ * form 512 xRRRRRGGGGGBBBBB color values.
+ */
 PALETTE_INIT( arknoid2 )
 {
 	int i,col,r,g,b;
@@ -54,14 +46,11 @@ PALETTE_INIT( arknoid2 )
 
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 void tnzs_vh_draw_background(mame_bitmap *bitmap,unsigned char *m)
 {
 	int x,y,column,tot;
@@ -76,13 +65,15 @@ void tnzs_vh_draw_background(mame_bitmap *bitmap,unsigned char *m)
 	}
 
 
-	/* The byte at f200 is the y-scroll value for the first column.
-       The byte at f204 is the LSB of x-scroll value for the first column.
-
-       The other columns follow at 16-byte intervals.
-
-       The 9th bit of each x-scroll value is combined into 2 bytes
-       at f302-f303 */
+	/*
+	 * The byte at f200 is the y-scroll value for the first column.
+	 * The byte at f204 is the LSB of x-scroll value for the first column.
+	 *
+	 * The other columns follow at 16-byte intervals.
+	 *
+	 * The 9th bit of each x-scroll value is combined into 2 bytes
+	 * at f302-f303
+	 */
 
 	/* f301 controls how many columns are drawn. */
 	tot = tnzs_objctrl[1] & 0x1f;
@@ -200,8 +191,10 @@ void tnzs_vh_draw_foreground(mame_bitmap *bitmap,
 
 VIDEO_UPDATE( tnzs )
 {
-	/* If the byte at f300 has bit 6 set, flip the screen
-       (I'm not 100% sure about this) */
+	/*
+	 * If the byte at f300 has bit 6 set, flip the screen
+	 * (I'm not 100% sure about this)
+	 */
 	tnzs_screenflip = (tnzs_objctrl[0] & 0x40) >> 6;
 
 
@@ -225,7 +218,7 @@ VIDEO_EOF( tnzs )
 	int ctrl2	=	tnzs_objctrl[1];
 	if (~ctrl2 & 0x20)
 	{
-		// note I copy sprites only. seta.c also copies the "floating tilemap"
+		/* note I copy sprites only. seta.c also copies the "floating tilemap" */
 		if (ctrl2 & 0x40)
 		{
 			memcpy(&tnzs_objram[0x0000],&tnzs_objram[0x0800],0x0400);
@@ -237,7 +230,7 @@ VIDEO_EOF( tnzs )
 			memcpy(&tnzs_objram[0x1800],&tnzs_objram[0x1000],0x0400);
 		}
 
-		// and I copy the "floating tilemap" BACKWARDS - this fixes kabukiz
+		/* and I copy the "floating tilemap" BACKWARDS - this fixes kabukiz */
 		memcpy(&tnzs_objram[0x0400],&tnzs_objram[0x0c00],0x0400);
 		memcpy(&tnzs_objram[0x1400],&tnzs_objram[0x1c00],0x0400);
 	}

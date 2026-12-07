@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Allard van der Bas
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -15,21 +11,19 @@ extern UINT8 shaolins_nmi_enable;
 static int palettebank;
 static tilemap *bg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Shao-lin's Road has three 256x4 palette PROMs (one per gun) and two 256x4
-  lookup table PROMs (one for characters, one for sprites).
-  I don't know for sure how the palette PROMs are connected to the RGB
-  output, but it's probably the usual:
-
-  bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
-        -- 470 ohm resistor  -- RED/GREEN/BLUE
-        -- 1  kohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Shao-lin's Road has three 256x4 palette PROMs (one per gun) and two 256x4
+ * lookup table PROMs (one for characters, one for sprites).
+ * I don't know for sure how the palette PROMs are connected to the RGB
+ * output, but it's probably the usual:
+ *
+ * bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( shaolins )
 {
 	int i;

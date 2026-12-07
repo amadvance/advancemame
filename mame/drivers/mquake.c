@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Mariusz Wojcieszek
-/**************************************************************************************
-
-    Sente Super System
-
-    Preliminary driver by Mariusz Wojcieszek
-
-**************************************************************************************/
+/*
+ * Sente Super System
+ *
+ * Preliminary driver by Mariusz Wojcieszek
+ */
 
 
 #include "driver.h"
@@ -15,21 +13,18 @@
 
 
 
-/*************************************
+/**
+ * CIA-A port A access:
  *
- *  CIA-A port A access:
- *
- *  PA7 = game port 1, pin 6 (fire)
- *  PA6 = game port 0, pin 6 (fire)
- *  PA5 = /RDY (disk ready)
- *  PA4 = /TK0 (disk track 00)
- *  PA3 = /WPRO (disk write protect)
- *  PA2 = /CHNG (disk change)
- *  PA1 = /LED (LED, 0=bright / audio filter control)
- *  PA0 = OVL (ROM/RAM overlay bit)
- *
- *************************************/
-
+ * PA7 = game port 1, pin 6 (fire)
+ * PA6 = game port 0, pin 6 (fire)
+ * PA5 = /RDY (disk ready)
+ * PA4 = /TK0 (disk track 00)
+ * PA3 = /WPRO (disk write protect)
+ * PA2 = /CHNG (disk change)
+ * PA1 = /LED (LED, 0=bright / audio filter control)
+ * PA0 = OVL (ROM/RAM overlay bit)
+ */
 static UINT8 mquake_cia_0_porta_r(void)
 {
 	return readinputportbytag("CIA0PORTA");
@@ -52,21 +47,18 @@ static void mquake_cia_0_porta_w(UINT8 data)
 
 
 
-/*************************************
+/**
+ * CIA-A port B access:
  *
- *  CIA-A port B access:
- *
- *  PB7 = parallel data 7
- *  PB6 = parallel data 6
- *  PB5 = parallel data 5
- *  PB4 = parallel data 4
- *  PB3 = parallel data 3
- *  PB2 = parallel data 2
- *  PB1 = parallel data 1
- *  PB0 = parallel data 0
- *
- *************************************/
-
+ * PB7 = parallel data 7
+ * PB6 = parallel data 6
+ * PB5 = parallel data 5
+ * PB4 = parallel data 4
+ * PB3 = parallel data 3
+ * PB2 = parallel data 2
+ * PB1 = parallel data 1
+ * PB0 = parallel data 0
+ */
 static UINT8 mquake_cia_0_portb_r(void)
 {
 	/* parallel port */
@@ -81,12 +73,6 @@ static void mquake_cia_0_portb_w(UINT8 data)
 }
 
 
-
-/*************************************
- *
- *  ES5503 access
- *
- *************************************/
 
 static READ16_HANDLER( es5503_word_lsb_r )
 {
@@ -120,19 +106,15 @@ static WRITE16_HANDLER( coin_chip_w )
 	logerror("%06x:coin_chip_w(%02x) = %04x & %04x\n", activecpu_get_pc(), offset, data, mem_mask ^ 0xffff);
 }
 
-// inputs at 282000, 282002 (full word)
-// outputs at 284000, 284002, 284004, 284006, 284008, 28400a, 28400c, 28400e (0=off, FF=on in LSB)
-// coin chip I/O: read from 286002 (LSB), write to 28600A (low 4 bits)
-//     write to 286008 (LSB) = F = reset?
-// NVRAM at 200000-203FFF (both MSB and LSB)
+/*
+ * inputs at 282000, 282002 (full word)
+ * outputs at 284000, 284002, 284004, 284006, 284008, 28400a, 28400c, 28400e (0=off, FF=on in LSB)
+ * coin chip I/O: read from 286002 (LSB), write to 28600A (low 4 bits)
+ *     write to 286008 (LSB) = F = reset?
+ * NVRAM at 200000-203FFF (both MSB and LSB)
+ */
 
 
-
-/*************************************
- *
- *  Memory map
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -153,12 +135,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( mquake )
 	PORT_START_TAG("CIA0PORTA")
@@ -299,12 +275,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct CustomSound_interface amiga_custom_interface =
 {
 	amiga_sh_start
@@ -318,12 +288,6 @@ static struct ES5503interface es5503_intf =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( mquake )
 
@@ -366,12 +330,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( mquake )
 	ROM_REGION(0x80000, REGION_USER1, 0)
 	ROM_LOAD16_WORD_SWAP( "kick12.rom", 0x000000, 0x40000, CRC(a6ce1636) SHA1(11f9e62cf299f72184835b7b2a70a16333fc0d88) )
@@ -400,12 +358,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver init
- *
- *************************************/
-
 DRIVER_INIT(mquake)
 {
 	static const amiga_machine_interface mquake_intf =
@@ -422,11 +374,5 @@ DRIVER_INIT(mquake)
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1987, mquake, 0, mquake, mquake, mquake, 0, "Sente", "Moonquake", GAME_NOT_WORKING | GAME_NO_SOUND | GAME_IMPERFECT_GRAPHICS )

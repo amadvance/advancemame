@@ -1,22 +1,19 @@
 // license:GPL-2.0+
 // copyright-holders:Olivier Galibert, Juergen Buchmueller, Krzysztof Strzecha, Robbbert
-/***************************************************************************
-	zx.c
-
-    video hardware
-	Juergen Buchmueller <pullmoll@t-online.de>, Dec 1999
-
-	The ZX has a very unorthodox video RAM system.  To start a scanline,
-	the CPU must jump to video RAM at 0xC000, which is a mirror of the
-	RAM at 0x4000.  The video chip (ULA?) pulls a switcharoo and changes
-	the video bytes as they are fetched by the CPU.
-
-	The video chip draws the scanline until a HALT instruction (0x76) is
-	reached, which indicates no further video RAM for this scanline.  Any
-	other video byte is used to generate a tile and at the same time, 
-	appears to the CPU as a NOP (0x00) instruction.
-
-****************************************************************************/
+/*
+ * Video hardware
+ * Juergen Buchmueller <pullmoll@t-online.de>, Dec 1999
+ *
+ * The ZX has a very unorthodox video RAM system.  To start a scanline,
+ * the CPU must jump to video RAM at 0xC000, which is a mirror of the
+ * RAM at 0x4000.  The video chip (ULA?) pulls a switcharoo and changes
+ * the video bytes as they are fetched by the CPU.
+ *
+ * The video chip draws the scanline until a HALT instruction (0x76) is
+ * reached, which indicates no further video RAM for this scanline.  Any
+ * other video byte is used to generate a tile and at the same time,
+ * appears to the CPU as a NOP (0x00) instruction.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -34,7 +31,7 @@ int old_x = 0;
 int old_y = 0;
 int old_c = 0;
 
-/*
+/**
  * Toggle the video output between black and white.
  * This happens whenever the ULA scanline IRQs are enabled/disabled.
  * Normally this is done during the synchronized zx_ula_r() function,
@@ -82,16 +79,16 @@ void zx_ula_bkgnd(int color)
 	}
 }
 
-/*
+/**
  * PAL:  310 total lines,
- *			  0.. 55 vblank
- *			 56..247 192 visible lines
- *			248..303 vblank
- *			304...	 vsync
+ *            0.. 55 vblank
+ *           56..247 192 visible lines
+ *          248..303 vblank
+ *          304...   vsync
  * NTSC: 262 total lines
- *			  0.. 31 vblank
- *			 32..223 192 visible lines
- *			224..233 vblank
+ *            0.. 31 vblank
+ *           32..223 192 visible lines
+ *          224..233 vblank
  */
 static void zx_ula_nmi(int param)
 {
@@ -155,8 +152,10 @@ int zx_ula_r(int offs, int region)
 		for (x = 0; x < 256; x += 8)
 		{
 			chr = rom[offs & 0x7fff];
-/*			if (!halted)
-				logerror("ULA %3d[%d] VID, R:$%02X, PC:$%04x, CHR:%02x\n", y, ula_scancode_count, rreg, offs & 0x7fff, chr);*/
+/*
+ * if (!halted)
+ *     logerror("ULA %3d[%d] VID, R:$%02X, PC:$%04x, CHR:%02x\n", y, ula_scancode_count, rreg, offs & 0x7fff, chr);
+ */
 			if (chr & 0x40)
 			{
 				halted = 1;

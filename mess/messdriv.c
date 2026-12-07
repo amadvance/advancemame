@@ -1,18 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/******************************************************************************
-
-  messdriv.c
-
-  The list of all available drivers. Drivers have to be included here to be
-  recognized by the executable.
-
-  To save some typing, we use a hack here. This file is recursively #included
-  twice, with different definitions of the DRIVER() macro. The first one
-  declares external references to the drivers; the second one builds an array
-  storing all the drivers.
-
-******************************************************************************/
+/*
+ * The list of all available drivers. Drivers have to be included here to be
+ * recognized by the executable.
+ *
+ * To save some typing, we use a hack here. This file is recursively #included
+ * twice, with different definitions of the DRIVER() macro. The first one
+ * declares external references to the drivers; the second one builds an array
+ * storing all the drivers.
+ */
 
 #include "driver.h"
 
@@ -81,8 +77,6 @@ const game_driver *test_drivers[] =
 
 #else /* DRIVER_RECURSIVE */
 
-/****************CONSOLES****************************************************/
-
 	/* ATARI */
 	DRIVER( a2600 ) 	/* Atari 2600										*/
 	DRIVER( a5200 ) 	/* Atari 5200										*/
@@ -147,7 +141,7 @@ TESTDRIVER( vcg )		/* Palladium Video-Computer-Game					*/
 
 	/* GCE */
 	DRIVER( vectrex )	/* General Consumer Electric Vectrex - 1982-1984	*/
-						/* (aka Milton-Bradley Vectrex) 					*/
+						/* (aka Milton-Bradley Vectrex) */
 	DRIVER( raaspec )	/* RA+A Spectrum - Modified Vectrex 				*/
 
 	/* MATTEL */
@@ -174,7 +168,6 @@ TESTDRIVER( vcg )		/* Palladium Video-Computer-Game					*/
 	DRIVER( wscolor )	/* Bandai WonderSwan Color Handheld					*/
 
 
-/****************COMPUTERS***************************************************/
     /* ACORN */
 	DRIVER( atom )      /* 1979 Acorn Atom									*/
 	DRIVER( atomeb )    /* 1979 Acorn Atom									*/
@@ -184,7 +177,6 @@ TESTDRIVER( vcg )		/* Palladium Video-Computer-Game					*/
 	DRIVER( bbcbp128 )  /* 198? BBC Micro Model B+ 128K						*/
 	DRIVER( bbcm)		/* 198? BBC Master									*/
 	DRIVER( electron )	/* 1983 Acorn Electron							*/
-//TESTDRIVER( a310 )		/* 1988 Acorn Archimedes 310						*/
 
 	/* CAMBRIDGE COMPUTERS */
 	DRIVER( z88 )		/*													*/
@@ -209,12 +201,12 @@ TESTDRIVER( nc200 )		/* 19?? NC200										*/
 
 	/* APPLE */
 /*
- * CPU Model			 Month			 Year
- * -------------		 -----			 ----
+ * CPU Model             Month           Year
+ * -------------         -----           ----
  *
- * Apple III Plus		 December		 1983
- * Apple IIgs			 September		 1986
- * Apple IIc ROM 4		 ?				 198?
+ * Apple III Plus        December        1983
+ * Apple IIgs            September       1986
+ * Apple IIc ROM 4       ?               198?
  */
 	DRIVER( apple1 )	/* 1976 Apple 1 									*/
 	DRIVER( apple2 )	/* 1977 Apple ][ 									*/
@@ -236,20 +228,20 @@ TESTDRIVER( apple2g0 )  /* 1986 Apple IIgs ROM00							*/
 TESTDRIVER( las3000 )   /* 1983 Laser 3000									*/
 
 /*
- * Lisa 				 January			 1983
- * Lisa 2 				 January			 1984
- * Macintosh XL 		 January			 1985
+ * Lisa                  January             1983
+ * Lisa 2                January             1984
+ * Macintosh XL          January             1985
  */
 	DRIVER( lisa2 ) 	/* 1984 Apple Lisa 2								*/
 	DRIVER( lisa210 ) 	/* 1984 Apple Lisa 2/10								*/
 	DRIVER( macxl ) 	/* 1984 Apple Macintosh XL							*/
 /*
- * Macintosh 			 January			 1984
- * Macintosh 512k		 July?				 1984
- * Macintosh 512ke		 April				 1986
- * Macintosh Plus 		 January			 1986
- * Macintosh SE			 March				 1987
- * Macintosh II 		 March				 1987
+ * Macintosh             January             1984
+ * Macintosh 512k        July?               1984
+ * Macintosh 512ke       April               1986
+ * Macintosh Plus        January             1986
+ * Macintosh SE          March               1987
+ * Macintosh II          March               1987
  */
 	DRIVER( mac512ke )  /* 1986 Apple Macintosh 512ke						*/
 	DRIVER( macplus )	/* 1986 Apple Macintosh Plus						*/
@@ -257,20 +249,20 @@ TESTDRIVER( las3000 )   /* 1983 Laser 3000									*/
 
 	/* ATARI */
 /*
-400/800 10kB OS roms
-A    NTSC  (?)         (?)         (?)
-A    PAL   (?)         0x72b3fed4  CO15199, CO15299, CO12399B
-B    NTSC  (?)         0x0e86d61d  CO12499B, CO14599B, 12399B
-B    PAL   (?)         (?)         (?)
-
-XL/XE 16kB OS roms
-10   1200XL  10/26/1982  0xc5c11546  CO60616A, CO60617A
-11   1200XL  12/23/1982  (?)         CO60616B, CO60617B
-1    600XL   03/11/1983  0x643bcc98  CO62024
-2    XL/XE   05/10/1983  0x1f9cd270  CO61598B
-3    800XE   03/01/1985  0x29f133f7  C300717
-4    XEGS    05/07/1987  0x1eaf4002  C101687
-*/
+ * 400/800 10kB OS roms
+ * A    NTSC  (?)         (?)         (?)
+ * A    PAL   (?)         0x72b3fed4  CO15199, CO15299, CO12399B
+ * B    NTSC  (?)         0x0e86d61d  CO12499B, CO14599B, 12399B
+ * B    PAL   (?)         (?)         (?)
+ *
+ * XL/XE 16kB OS roms
+ * 10   1200XL  10/26/1982  0xc5c11546  CO60616A, CO60617A
+ * 11   1200XL  12/23/1982  (?)         CO60616B, CO60617B
+ * 1    600XL   03/11/1983  0x643bcc98  CO62024
+ * 2    XL/XE   05/10/1983  0x1f9cd270  CO61598B
+ * 3    800XE   03/01/1985  0x29f133f7  C300717
+ * 4    XEGS    05/07/1987  0x1eaf4002  C101687
+ */
 
 	DRIVER( a400 )		/* 1979 Atari 400									*/
 	DRIVER( a400pal )	/* 1979 Atari 400 PAL								*/
@@ -697,10 +689,10 @@ TESTDRIVER( mekd2 )		/* 1977 Motorola Evaluation Kit						*/
 
 	/* MATTEL */
 	DRIVER( intvkbd )	/* 1981 - Mattel Intellivision Keyboard Component	*/
-						/* (Test marketed, later recalled )					*/
+						/* (Test marketed, later recalled ) */
 	DRIVER( aquarius )	/* 1983 Aquarius									*/
 
-	/*EXIDY INC */
+	/* EXIDY INC */
 	DRIVER( exidy )		/* Sorcerer											*/
 	DRIVER( exidyd )	/* Sorcerer (diskless)								*/
 
@@ -804,7 +796,6 @@ TESTDRIVER( svi328c ) 	/* SVI-328 + 80 column card (Swedish)						*/
 	/* Tiger Electronics */
 	DRIVER( gamecom )	/* Tiger Game.com	*/
 
-/****************Games*******************************************************/
 	/* Computer Electronic */
 TESTDRIVER( mk1 )		/* Chess Champion MK I								*/
 	/* Quelle International */

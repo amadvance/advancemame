@@ -3,33 +3,26 @@
 #include "driver.h"
 #include "vrender0.h"
 
-/***********************************
-        VRENDER ZERO
-        VIDEO EMULATION By ElSemi
-
-
-    The VRender0 is a very special 2D sprite renderer. The spec says it's based on 3D
-    technology.
-    The device processes "display lists" that contain pointers to the texture, tex coords
-    and the step increments on x and y (dxx,dxy,dyx,dyy) allowing ROZ effects on sprites.
-    It supports alphablend with programmable factors per channel and for source and dest
-    color.
-
-************************************/
-/*************
-Missing:
-
-
-**************/
+/*
+ *     VRENDER ZERO
+ *     VIDEO EMULATION By ElSemi
+ *
+ * The VRender0 is a very special 2D sprite renderer. The spec says it's based on 3D
+ * technology.
+ * The device processes "display lists" that contain pointers to the texture, tex coords
+ * and the step increments on x and y (dxx,dxy,dyx,dyy) allowing ROZ effects on sprites.
+ * It supports alphablend with programmable factors per channel and for source and dest
+ * color.
+ */
 
 static UINT16 InternalPalette[256];
 static UINT32 LastPalUpdate=0xffffffff;
 
 /*
-Pick a rare enough color to disable transparency (that way I save a cmp per loop to check
-if I must draw transparent or not. The palette build will take this color in account so
-no color in the palette will have this value
-*/
+ * Pick a rare enough color to disable transparency (that way I save a cmp per loop to check
+ * if I must draw transparent or not. The palette build will take this color in account so
+ * no color in the palette will have this value
+ */
 #define NOTRANSCOLOR	0xecda
 
 #define RGB32(r,g,b) ((r<<16)|(g<<8)|(b<<0))
@@ -69,7 +62,7 @@ static _RenderState RenderState;
 typedef struct
 {
 	UINT16 *Dest;
-	UINT32 Pitch;	//in UINT16s
+	UINT32 Pitch;	/* in UINT16s */
 	UINT32 w,h;
 	UINT32 Tx;
 	UINT32 Ty;
@@ -208,7 +201,7 @@ static UINT16 Alpha(_Quad *Quad,UINT16 Src,UINT16 Dst)
 #define TILENAME(bpp,t,a) \
 static void DrawQuad##bpp##t##a(_Quad *Quad)
 
-//TRUST ON THE COMPILER OPTIMIZATIONS
+/* TRUST ON THE COMPILER OPTIMIZATIONS */
 #define TILETEMPL(bpp,t,a) \
 TILENAME(bpp,t,a)\
 {\
@@ -367,7 +360,9 @@ static _DrawTemplate DrawTile[]=
 
 #define Packet(i) program_read_word_32le(PacketPtr+2*i)
 
-//Returns TRUE if the operation was a flip (sync or async)
+/**
+ * Returns TRUE if the operation was a flip (sync or async)
+ */
 int ProcessPacket(UINT32 PacketPtr,UINT16 *Dest,UINT8 *TEXTURE)
 {
 	UINT32 Dx=Packet(1)&0x3ff;
@@ -377,9 +372,9 @@ int ProcessPacket(UINT32 PacketPtr,UINT16 *Dest,UINT8 *TEXTURE)
 	UINT32 Mode=0;
 	UINT16 Packet0=Packet(0);
 
-	if(Packet0&0x81)	//Sync or ASync flip
+	if(Packet0&0x81)	/* Sync or ASync flip */
 	{
-		LastPalUpdate=0xffffffff;	//Force update palette next frame
+		LastPalUpdate=0xffffffff;	/* Force update palette next frame */
 		return 1;
 	}
 
@@ -440,14 +435,14 @@ int ProcessPacket(UINT32 PacketPtr,UINT16 *Dest,UINT8 *TEXTURE)
 		{
 			UINT32 p=Pal[i];
 			UINT16 v=RGB32TO16(p);
-			if((v==Trans && p!=RenderState.TransColor) || v==NOTRANSCOLOR)	//Error due to conversion. caused transparent
+			if((v==Trans && p!=RenderState.TransColor) || v==NOTRANSCOLOR)	/* Error due to conversion. caused transparent */
 			{
 				if((v&0x1f)!=0x1f)
-					v++;									//Make the color a bit different (blueish) so it's not
+					v++;									/* Make the color a bit different (blueish) so it's not */
 				else
 					v--;
 			}
-			InternalPalette[i]=v;						//made transparent by mistake
+			InternalPalette[i]=v;						/* made transparent by mistake */
 		}
 		LastPalUpdate=RenderState.PalOffset;
 	}
@@ -485,7 +480,7 @@ int ProcessPacket(UINT32 PacketPtr,UINT16 *Dest,UINT8 *TEXTURE)
 		if(Packet0&0x10)
 		{
 			Quad.Shade=RenderState.ShadeColor;
-			if(!Mode)		//Alpha includes Shade
+			if(!Mode)		/* Alpha includes Shade */
 				Mode=2;
 		}
 		else
@@ -496,7 +491,7 @@ int ProcessPacket(UINT32 PacketPtr,UINT16 *Dest,UINT8 *TEXTURE)
 		Quad.Trans=Packet0&4;
 		Quad.Clamp=Packet0&0x20;
 
-		if(Packet0&0x8)	//Texture Enable
+		if(Packet0&0x8)	/* Texture Enable */
 		{
 			Quad.u.Imageb=TEXTURE+128*RenderState.FontOffset;
 			Quad.Tile=(UINT16*) (TEXTURE+128*RenderState.TileOffset);
@@ -504,7 +499,7 @@ int ProcessPacket(UINT32 PacketPtr,UINT16 *Dest,UINT8 *TEXTURE)
 				Quad.Pal=InternalPalette+(RenderState.PaletteBank*16);
 			else
 				Quad.Pal=InternalPalette;
-			if(RenderState.TextureMode)	//Tiled
+			if(RenderState.TextureMode)	/* Tiled */
 				DrawTile[RenderState.PixelFormat+4*Mode](&Quad);
 			else
 				DrawImage[RenderState.PixelFormat+4*Mode](&Quad);

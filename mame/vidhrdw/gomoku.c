@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi, David Haywood
-/******************************************************************************
-
-    Gomoku Narabe Renju
-    (c)1981 Nihon Bussan Co.,Ltd.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 1999/11/06 -
-    Updated to compile again by David Haywood 19th Oct 2002
-
-******************************************************************************/
+/*
+ * Gomoku Narabe Renju
+ * (c)1981 Nihon Bussan Co.,Ltd.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 1999/11/06 -
+ * Updated to compile again by David Haywood 19th Oct 2002
+ */
 
 #include "driver.h"
 
@@ -23,12 +21,6 @@ UINT8 *gomoku_colorram;
 UINT8 *gomoku_bgram;
 UINT8 *gomoku_bg_dirty;
 
-
-/******************************************************************************
-
-    palette RAM
-
-******************************************************************************/
 
 PALETTE_INIT( gomoku )
 {
@@ -58,12 +50,6 @@ PALETTE_INIT( gomoku )
 	}
 }
 
-
-/******************************************************************************
-
-    Tilemap callbacks
-
-******************************************************************************/
 
 static void get_fg_tile_info(int tile_index)
 {
@@ -108,12 +94,9 @@ WRITE8_HANDLER( gomoku_bg_dispsw_w )
 }
 
 
-/******************************************************************************
-
-    Start the video hardware emulation
-
-******************************************************************************/
-
+/**
+ * Start the video hardware emulation
+ */
 VIDEO_START( gomoku )
 {
 	unsigned char *GOMOKU_BG_X = memory_region( REGION_USER1 );
@@ -141,17 +124,17 @@ VIDEO_START( gomoku )
 	/* make background bitmap */
 	fillbitmap(gomoku_bg_bitmap, 0x20, 0);
 
-	// board
+	/* board */
 	for (y = 0; y < 256; y++)
 	{
 		for (x = 0; x < 256; x++)
 		{
 			bgdata = GOMOKU_BG_D[ GOMOKU_BG_X[x] + (GOMOKU_BG_Y[y] << 4) ];
 
-			color = 0x20;						// outside frame (black)
+			color = 0x20;						/* outside frame (black) */
 
-			if (bgdata & 0x01) color = 0x21;	// board (brown)
-			if (bgdata & 0x02) color = 0x20;	// frame line (while)
+			if (bgdata & 0x01) color = 0x21;	/* board (brown) */
+			if (bgdata & 0x02) color = 0x20;	/* frame line (while) */
 
 			plot_pixel(gomoku_bg_bitmap, (255 - x + 7), (255 - y - 1), color);
 		}
@@ -160,12 +143,6 @@ VIDEO_START( gomoku )
 	return 0;
 }
 
-
-/******************************************************************************
-
-    Display refresh
-
-******************************************************************************/
 
 VIDEO_UPDATE( gomoku )
 {
@@ -184,7 +161,7 @@ VIDEO_UPDATE( gomoku )
 		/* copy bg bitmap */
 		copybitmap(bitmap, gomoku_bg_bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
 
-		// stone
+		/* stone */
 		for (y = 0; y < 256; y++)
 		{
 			for (x = 0; x < 256; x++)
@@ -198,11 +175,11 @@ VIDEO_UPDATE( gomoku )
 				{
 					if (bgram & 0x01)
 					{
-						color = 0x2f;	// stone (black)
+						color = 0x2f;	/* stone (black) */
 					}
 					else if (bgram & 0x02)
 					{
-						color = 0x22;	// stone (white)
+						color = 0x22;	/* stone (white) */
 					}
 					else continue;
 				}
@@ -212,7 +189,7 @@ VIDEO_UPDATE( gomoku )
 			}
 		}
 
-		// cursor
+		/* cursor */
 		for (y = 0; y < 256; y++)
 		{
 			for (x = 0; x < 256; x++)
@@ -226,11 +203,11 @@ VIDEO_UPDATE( gomoku )
 				{
 					if (bgram & 0x04)
 					{
-							color = 0x2f;	// cursor (black)
+							color = 0x2f;	/* cursor (black) */
 					}
 					else if (bgram & 0x08)
 					{
-						color = 0x22;		// cursor (white)
+						color = 0x22;		/* cursor (white) */
 					}
 					else continue;
 				}

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Curt Coder
-/***************************************************************************
-
-  PeT mess@utanet.at
-
-***************************************************************************/
+/*
+ * PeT mess@utanet.at
+ */
 
 #include "driver.h"
 
@@ -46,7 +44,7 @@ VIDEO_START( cbm700 )
     /* remove pixel column 9 for character codes 0 - 175 and 224 - 255 */
 	for( i = 0; i < 256; i++)
 	{
-//		if( i < 176 || i > 223 )
+/* if( i < 176 || i > 223 ) */
 		{
 			int y;
 			for( y = 0; y < Machine->gfx[0]->height; y++ ) {

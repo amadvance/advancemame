@@ -1,22 +1,21 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/*****************************************************************************
- *
- *	 pc1403.c
- *	 portable sharp pc1403 video emulator interface
+/*
+ *   pc1403.c
+ *   portable sharp pc1403 video emulator interface
  *   (sharp pocket computers)
  *
- *	 Copyright (c) 2001 Peter Trauner, all rights reserved.
+ *   Copyright (c) 2001 Peter Trauner, all rights reserved.
  *
  * History of changes:
  * 21.07.2001 Several changes listed below were made by Mario Konegger
  *            (konegger@itp.tu-graz.ac.at)
- *	      Placed the grafical symbols onto the right place and added
- *	      some symbols, so the display is correct rebuit.
- *	      Added a strange behaviour of the display concerning the on/off
- *	      state and the BUSY-symbol, which I found out with experiments
- *	      with my own pc1403.
- *****************************************************************************/
+ *        Placed the grafical symbols onto the right place and added
+ *        some symbols, so the display is correct rebuit.
+ *        Added a strange behaviour of the display concerning the on/off
+ *        state and the BUSY-symbol, which I found out with experiments
+ *        with my own pc1403.
+ */
 
 
 #include "driver.h"
@@ -32,8 +31,8 @@ static struct {
 } pc1403_lcd;
 
 const struct { int x, y; } pos[]={
-    { 152,67 }, // pc1403
-    { 155,69 } // pc1403h
+    { 152,67 }, /* pc1403 */
+    { 155,69 } /* pc1403h */
 };
 
 static int DOWN=67, RIGHT=152;
@@ -124,13 +123,13 @@ static const POCKETC_FIGURE busy={
 	"111",
 	"1",
 	"111e" 
-}, kana={ // katakana charset
+}, kana={ /* katakana charset */
 	"  1     1 ",
 	" 11111 111",
 	"  1  1  1 ",
 	" 1   1  1 ",
 	"1   1  1e" 
-}, shoo={ // minor
+}, shoo={ /* minor */
 	"    1    ",
 	" 1  1  1 ",
 	"1   1   1",
@@ -191,8 +190,10 @@ VIDEO_UPDATE( pc1403 )
 				0, TRANSPARENCY_NONE,0);
 		}
 	}
-    /* if display is off, busy is always visible? it seems to behave like 
-that. */
+    /*
+     * if display is off, busy is always visible? it seems to behave like
+     * that.
+     */
     /* But if computer is off, busy is hidden. */
     if(!(pc1403_portc&8))
     {if (pc1403_portc&1) pocketc_draw_special(bitmap,RIGHT,DOWN-13,busy,

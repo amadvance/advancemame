@@ -1,44 +1,43 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* battlex.c - by David Haywood
-
-Stephh's notes :
-
-  - I don't know exactly how to call the "Free Play" Dip Switch 8(
-    It's effect is the following :
-      * you need to insert at least one credit and start a game
-      * when the game is over, you can start another games WITHOUT
-        inserting another coins
-    Note that the number of credits is decremented though.
-    Credits are BCD coded on 3 bytes (0x000000-0x999999) at addresses
-    0xa039 (LSB), 0xa03a and 0xa03b (MSB), but only the LSB is displayed.
-
-   - Setting the flipscreen dip to ON also hides the copyright message (?)
-
-TO DO :
-
-  - missing starfield
-
-  - game speed, its seems to be controlled by the IRQ's, how fast should it
-    be? firing seems frustratingly inconsistant
-
-  - background highlight colors still need verification.
-*/
+/*
+ * By David Haywood
+ *
+ * Stephh's notes :
+ *
+ *   - I don't know exactly how to call the "Free Play" Dip Switch 8(
+ *     It's effect is the following :
+ *       * you need to insert at least one credit and start a game
+ *       * when the game is over, you can start another games WITHOUT
+ *         inserting another coins
+ *     Note that the number of credits is decremented though.
+ *     Credits are BCD coded on 3 bytes (0x000000-0x999999) at addresses
+ *     0xa039 (LSB), 0xa03a and 0xa03b (MSB), but only the LSB is displayed.
+ *
+ *    - Setting the flipscreen dip to ON also hides the copyright message (?)
+ *
+ * TO DO :
+ *
+ *   - missing starfield
+ *
+ *   - game speed, its seems to be controlled by the IRQ's, how fast should it
+ *     be? firing seems frustratingly inconsistant
+ *
+ *   - background highlight colors still need verification.
+ */
 
 /*
-
-Battle Cross (c)1982 Omori
-
-CPU: Z80A
-Sound: AY-3-8910
-Other: 93419 (in socket marked 93219)
-
-RAM: 4116(x12), 2114(x2), 2114(x6)
-PROMS: none
-
-XTAL: 10.0 MHz
-
-*/
+ * Battle Cross (c)1982 Omori
+ *
+ * CPU: Z80A
+ * Sound: AY-3-8910
+ * Other: 93419 (in socket marked 93219)
+ *
+ * RAM: 4116(x12), 2114(x2), 2114(x6)
+ * PROMS: none
+ *
+ * XTAL: 10.0 MHz
+ */
 
 
 #include "driver.h"
@@ -56,8 +55,6 @@ extern VIDEO_START( battlex );
 extern VIDEO_START( dodgeman );
 extern VIDEO_UPDATE( battlex );
 
-
-/*** MEMORY & PORT READ / WRITE **********************************************/
 
 static int battlex_irq_pending;
 
@@ -116,8 +113,10 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x22, 0x22) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0x23, 0x23) AM_WRITE(AY8910_control_port_0_w)
 
-	/* 0x30 looks like scroll, but can't be ? changes (increases or decreases)
-        depending on the direction your ship is facing on lev 2. at least */
+	/*
+	 * 0x30 looks like scroll, but can't be ? changes (increases or decreases)
+	 *  depending on the direction your ship is facing on lev 2. at least
+	 */
 	AM_RANGE(0x30, 0x30) AM_WRITE(MWA8_NOP)
 
 	AM_RANGE(0x32, 0x32) AM_WRITE(battlex_scroll_x_lsb_w)
@@ -141,8 +140,6 @@ static ADDRESS_MAP_START( dodgeman_writeport, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-/*** INPUT PORTS *************************************************************/
-
 INPUT_PORTS_START( battlex )
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Coin_A ) )
@@ -150,7 +147,7 @@ INPUT_PORTS_START( battlex )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 1C_2C ) )
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Allow_Continue ) )			// Not on 1st stage
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Allow_Continue ) )			/* Not on 1st stage */
 	PORT_DIPSETTING(    0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Yes ) )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Demo_Sounds ) )
@@ -205,7 +202,7 @@ INPUT_PORTS_START( battlex )
 	PORT_DIPSETTING(    0x20, "10000" )
 	PORT_DIPSETTING(    0x40, "15000" )
 	PORT_DIPSETTING(    0x60, "20000" )
-	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Free_Play ) )		// See notes
+	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Free_Play ) )		/* See notes */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 INPUT_PORTS_END
@@ -218,8 +215,6 @@ INPUT_PORTS_START( dodgeman )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON2 )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_COCKTAIL
 INPUT_PORTS_END
-
-/*** GFX DECODE **************************************************************/
 
 
 static const gfx_layout battlex_charlayout =
@@ -254,8 +249,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX2, 0, &battlex_spritelayout,  0, 8 },
 	{ -1 } /* end of array */
 };
-
-/*** MACHINE DRIVERS *********************************************************/
 
 static MACHINE_DRIVER_START( battlex )
 
@@ -295,8 +288,6 @@ static MACHINE_DRIVER_START( dodgeman )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.40)
 MACHINE_DRIVER_END
 
-/*** ROM LOADING *************************************************************/
-
 ROM_START( battlex )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "p-rom1.6",    0x0000, 0x1000, CRC(b00ae551) SHA1(32a963fea23ea58fc3aab93cc814784a932f045e) )
@@ -308,7 +299,7 @@ ROM_START( battlex )
 
 	ROM_REGION( 0x4000, REGION_GFX1, ROMREGION_ERASE00 )
 	/* filled in later */
-//  ROM_LOAD( "2732.e",    0x0000, 0x1000, CRC(126842b7) SHA1(2da4f64e077232c1dd0853d07d801f9781517850) )
+/* ROM_LOAD( "2732.e",    0x0000, 0x1000, CRC(126842b7) SHA1(2da4f64e077232c1dd0853d07d801f9781517850) ) */
 
 	ROM_REGION( 0x3000, REGION_GFX2, 0 )
 	ROM_LOAD( "2732.f",    0x0000, 0x1000, CRC(2b69287a) SHA1(30c0edaec44118b95ec390bd41c1bd49a2802451) )
@@ -368,8 +359,6 @@ ROM_START( dodgeman )
 	ROM_REGION( 0x2000, REGION_USER2, 0 )
 	ROM_LOAD( "e.6e",         0x0000, 0x002000, CRC(c9a515df) SHA1(5232d2d1bd02b89cb651d817995daf33469f0e2f) )
 ROM_END
-
-/*** GAME DRIVERS ************************************************************/
 
 GAME( 1982, battlex, 0, battlex, battlex, battlex, ROT180, "Omori Electric Co., Ltd.", "Battle Cross", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS | GAME_NO_COCKTAIL )
 GAME( 1983, dodgeman, 0, dodgeman, dodgeman, battlex, ROT180, "Omori Electric Co., Ltd.", "Dodge Man", GAME_IMPERFECT_COLORS | GAME_NO_COCKTAIL )

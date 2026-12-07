@@ -1,13 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Dirk Best
 /*
-Dinamic / Inder arcade hardware
-- Mega Phoenix
-- Hammer Boy
-
-68000 main CPU, TMS34010 video, PIC16C54 inputs,
-Z80 / CTC sound board with four DAC channels.
-*/
+ * Dinamic / Inder arcade hardware
+ * - Mega Phoenix
+ * - Hammer Boy
+ *
+ * 68000 main CPU, TMS34010 video, PIC16C54 inputs,
+ * Z80 / CTC sound board with four DAC channels.
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -108,8 +108,10 @@ static void from_shiftreg(offs_t address, UINT16 *shiftreg)
 }
 static void display_changed(UINT32 address, int rowbytes, int scanline)
 {
-	/* The address reloaded at the start of VBLANK is for the next frame: finish the
-	 * current one with the old address, or a buffer still being drawn is shown. */
+	/*
+	 * The address reloaded at the start of VBLANK is for the next frame: finish the
+	 * current one with the old address, or a buffer still being drawn is shown.
+	 */
 	if (scanline <= cpu_getscanline())
 		force_partial_update(Machine->visible_area.max_y);
 	else

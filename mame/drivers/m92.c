@@ -1,201 +1,193 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*****************************************************************************
-
-    Irem M92 system games:
-
-    Gunforce (World)                M92-A   (c) 1991 Irem Corp
-    Gunforce (USA)                  M92-A   (c) 1991 Irem America Corp
-    Gunforce (Japan)                M92-A   (c) 1991 Irem Corp
-    Blademaster (World)                     (c) 1991 Irem Corp
-    Lethal Thunder (World)                  (c) 1991 Irem Corp
-    Thunder Blaster (Japan)                 (c) 1991 Irem Corp
-    Undercover Cops (World)                 (c) 1992 Irem Corp
-    Undercover Cops (Japan)                 (c) 1992 Irem Corp
-    Undercover Cops (Alpha Renewal)	    (c) 1992 Irem Corp
-    Mystic Riders (World)                   (c) 1992 Irem Corp
-    Gun Hohki (Japan)                       (c) 1992 Irem Corp
-    Major Title 2 (World)           M92-F   (c) 1992 Irem Corp
-    The Irem Skins Game (USA Set 1) M92-F   (c) 1992 Irem America Corp
-    The Irem Skins Game (USA Set 2) M92-F   (c) 1992 Irem America Corp
-    Hook (World)                            (c) 1992 Irem Corp
-    Hook (Japan)                            (c) 1992 Irem Corp
-    Hook (USA)                              (c) 1992 Irem America Corp
-    R-Type Leo (World)                      (c) 1992 Irem Corp
-    R-Type Leo (Japan)                      (c) 1992 Irem Corp
-    In The Hunt (World)             M92-E   (c) 1993 Irem Corp
-    In The Hunt (USA)               M92-E   (c) 1993 Irem Corp
-    Kaitei Daisensou (Japan)        M92-E   (c) 1993 Irem Corp
-    Ninja Baseball Bat Man (USA)            (c) 1993 Irem America Corp
-    Yakyuu Kakutou League-Man (Japan)       (c) 1993 Irem Corp
-    Perfect Soldiers (Japan)        M92-G   (c) 1993 Irem Corp
-    Dream Soccer '94 (Japan)        M92-G   (c) 1994 Irem Corp
-    Gunforce 2 (US)                 M92-G   (c) 1994 Irem Corp
-    Geostorm (Japan)                M92-G   (c) 1994 Irem Corp
-
-System notes:
-    Each game has an encrypted sound cpu (see irem_cpu.c), the sound cpu and
-    the sprite chip are on the game board rather than the main board and
-    can differ between games.
-
-    Irem Skins Game has an eeprom and ticket payout(?).
-    R-Type Leo & Lethal Thunder have a memory card.
-
-    Many games use raster IRQ's for special video effects, eg,
-        * Scrolling water in Undercover Cops
-        * Score display in R-Type Leo
-
-    These are slow to emulate, and can be turned on/off by pressing
-    F1 - they are on by default.
-    Todo:  Raster effects don't work in flipscreen mode.
-
-Glitch list!
-
-    Gunforce:
-        Animated water sometimes doesn't appear on level 5 (but it
-        always appears if you cheat and jump straight to the level).
-        Almost certainly a core bug.
-
-    Irem Skins:
-        - Priority bug: you can't see the arrow on the top right map.
-        - Gfx problems at the players information during attract mode in
-          Skins Game *only*, Major Title is fine (that part of attract mode
-          is different).
-        - Eeprom load/save not yet implemented - when done, MT2EEP should
-          be removed from the ROM definition.
-
-    Perfect Soliders:
-        Shortly into the fight, the sound CPU enters a tight loop, conitnuously
-        writing to the status port and with interrupts disabled. I don't see how
-        it is supposed to get out of that loop. Maybe it's not supposed to enter
-        it at all?
-
-    LeagueMan:
-        Raster effects don't work properly (not even cpu time per line?).
-
-    Dream Soccer '94:
-        Slight priority problems when goal scoring animation is played
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-    Thanks to Chris Hardy and Olli Bergmann too!
-
-
-Sound programs:
-
-Game                          Year  ID string
-----------------------------  ----  ------------
-Gunforce                      1991  -
-Blade Master                  1991  -
-Lethal Thunder                1991  -
-Undercover Cops               1992  Rev 3.40 M92
-Mystic Riders                 1992  Rev 3.44 M92
-Major Title 2                 1992  Rev 3.44 M92
-Hook                          1992  Rev 3.45 M92
-R-Type Leo                    1992  Rev 3.45 M92
-In The Hunt                   1993  Rev 3.45 M92
-Ninja Baseball Bat Man        1993  Rev 3.50 M92
-Perfect Soldiers              1993  Rev 3.50 M92
-World PK Soccer               1995  Rev 3.51 M92
-Fire Barrel                   1993  Rev 3.52 M92
-Dream Soccer '94              1994  Rev 3.53 M92
-Gunforce 2                    1994  Rev 3.53 M92
-
-Gun Force
-1991, Irem Corp.
-
-PCB Layout
-----------
-
-Top board (Standard M92 Main Board)
-
-M92-A-B   05C04170B1
-|---------------------------|-----|--------------------|
-|         MC3403  MC3403    |NANAO|                    |
-|   064D                    |GA20 |         DSW3       |
-|         MC3403  MC3403    |-----|                    |
-|                             YM2151                   |
-|   MC3403              YM3014                         |
-|                                                      |
-|J      CN6                           |-------|        |
-|                      D71059C        |NEC    |        |
-|A              6264                  |D71036L|        |
-|                      62256   18MHz  |V33    |        |
-|M                                    |-------|        |
-|               6264   62256                           |
-|M                           M92A-7J-.41(PAL)          |
-|                                     M92A-9J-.51(PAL) |
-|A                                                     |
-|                               |-----|     |-----|    |
-| CN4(4P)                       |NANAO|     |NANAO|    |
-|                               |GA21 |     |GA22 |    |
-|       M92A-3M-.11(PAL)        |-----|     |-----|    |
-|                                                      |
-|                       6264      6116                 |
-| CN5(3P)                                              |
-|       DSW2    DSW1    6264      6116      26.66666MHz|
-|------------------------------------------------------|
-Notes:
-      V33 clock   : 9.000MHz
-      GA20 clock  : 3.579545MHz (pin38)
-      YM2151 clock: 3.579545MHz
-      VSync       : 60Hz
-
-      6116 : 2K x8 SRAM
-      6264 : 8K x8 SRAM
-      62256: 32K x8 SRAM
-
-      CN4: Connector for 4th player controls
-      CN5: Connector for 3rd player controls
-      CN6: Connector for 2nd speaker (for stereo output)
-
-      Custom chips:
-                   NANAO GA20 (QFP80) - Sound chip
-                   NANAO GA21 (QFP136)
-                   NANAO GA22 (QFP160)
-
-
-
-Bottom board (Game Board, differs per game)
-
-M92-B-B   05C04171B1
-|--------------------------------------------------------|
-|              ROM_C0.9          ROM_001.29*  ROM_000.38 |
-|                        |-----|                         |
-|14.31818MHz   ROM_C1.10 |NANAO| ROM_011.30*  ROM_010.39 |
-|                        |GA23 |                         |
-| |----------| ROM_C2.11 |-----| ROM_021.31*  ROM_020.40 |
-| |NANAO     |                                           |
-| |08J27261A1| ROM_C3.12         ROM_031.32*  ROM_030.41 |
-| |011       |                                           |
-| |9108KK700 |                                           |
-| |----------|                                           |
-|                                                        |
-|               GF_B-SH0-.14                             |
-|                                                        |
-|                                       M92_B-7H-.43(PAL)|
-|                                                        |
-|               6264                  GF_B-L0-C.25       |
-|                                                        |
-|                                     GF_B-L1-C.26       |
-|               6264        62256                        |
-|  M92B-2L-.7(PAL)                    GF_B-H1-C.27       |
-|                           62256                        |
-|  ROM_DA.8     GF_B-SL0.17           GF_B-H0-C.28       |
-|                                                        |
-|--------------------------------------------------------|
-Notes:
-      *: Unpopulated position (shown for reference for other M92 games)
-
-      6264 : 8K x8 SRAM
-      62256: 32K x8 SRAM
-
-      Custom chips:
-                   NANAO 08J27261A1 (PLCC84, encrypted V30 sound CPU, clocked at 14.31818MHz on pins 78 & 79)
-                   NANAO GA23 (QFP180)
-
-
-
-*****************************************************************************/
+/*
+ *     Irem M92 system games:
+ *
+ *     Gunforce (World)                M92-A   (c) 1991 Irem Corp
+ *     Gunforce (USA)                  M92-A   (c) 1991 Irem America Corp
+ *     Gunforce (Japan)                M92-A   (c) 1991 Irem Corp
+ *     Blademaster (World)                     (c) 1991 Irem Corp
+ *     Lethal Thunder (World)                  (c) 1991 Irem Corp
+ *     Thunder Blaster (Japan)                 (c) 1991 Irem Corp
+ *     Undercover Cops (World)                 (c) 1992 Irem Corp
+ *     Undercover Cops (Japan)                 (c) 1992 Irem Corp
+ *     Undercover Cops (Alpha Renewal)     (c) 1992 Irem Corp
+ *     Mystic Riders (World)                   (c) 1992 Irem Corp
+ *     Gun Hohki (Japan)                       (c) 1992 Irem Corp
+ *     Major Title 2 (World)           M92-F   (c) 1992 Irem Corp
+ *     The Irem Skins Game (USA Set 1) M92-F   (c) 1992 Irem America Corp
+ *     The Irem Skins Game (USA Set 2) M92-F   (c) 1992 Irem America Corp
+ *     Hook (World)                            (c) 1992 Irem Corp
+ *     Hook (Japan)                            (c) 1992 Irem Corp
+ *     Hook (USA)                              (c) 1992 Irem America Corp
+ *     R-Type Leo (World)                      (c) 1992 Irem Corp
+ *     R-Type Leo (Japan)                      (c) 1992 Irem Corp
+ *     In The Hunt (World)             M92-E   (c) 1993 Irem Corp
+ *     In The Hunt (USA)               M92-E   (c) 1993 Irem Corp
+ *     Kaitei Daisensou (Japan)        M92-E   (c) 1993 Irem Corp
+ *     Ninja Baseball Bat Man (USA)            (c) 1993 Irem America Corp
+ *     Yakyuu Kakutou League-Man (Japan)       (c) 1993 Irem Corp
+ *     Perfect Soldiers (Japan)        M92-G   (c) 1993 Irem Corp
+ *     Dream Soccer '94 (Japan)        M92-G   (c) 1994 Irem Corp
+ *     Gunforce 2 (US)                 M92-G   (c) 1994 Irem Corp
+ *     Geostorm (Japan)                M92-G   (c) 1994 Irem Corp
+ *
+ * System notes:
+ *     Each game has an encrypted sound cpu (see irem_cpu.c), the sound cpu and
+ *     the sprite chip are on the game board rather than the main board and
+ *     can differ between games.
+ *
+ *     Irem Skins Game has an eeprom and ticket payout(?).
+ *     R-Type Leo & Lethal Thunder have a memory card.
+ *
+ *     Many games use raster IRQ's for special video effects, eg,
+ *         * Scrolling water in Undercover Cops
+ *         * Score display in R-Type Leo
+ *
+ *     These are slow to emulate, and can be turned on/off by pressing
+ *     F1 - they are on by default.
+ *     Todo:  Raster effects don't work in flipscreen mode.
+ *
+ * Glitch list!
+ *
+ *     Gunforce:
+ *         Animated water sometimes doesn't appear on level 5 (but it
+ *         always appears if you cheat and jump straight to the level).
+ *         Almost certainly a core bug.
+ *
+ *     Irem Skins:
+ *         - Priority bug: you can't see the arrow on the top right map.
+ *         - Gfx problems at the players information during attract mode in
+ *           Skins Game *only*, Major Title is fine (that part of attract mode
+ *           is different).
+ *         - Eeprom load/save not yet implemented - when done, MT2EEP should
+ *           be removed from the ROM definition.
+ *
+ *     Perfect Soliders:
+ *         Shortly into the fight, the sound CPU enters a tight loop, conitnuously
+ *         writing to the status port and with interrupts disabled. I don't see how
+ *         it is supposed to get out of that loop. Maybe it's not supposed to enter
+ *         it at all?
+ *
+ *     LeagueMan:
+ *         Raster effects don't work properly (not even cpu time per line?).
+ *
+ *     Dream Soccer '94:
+ *         Slight priority problems when goal scoring animation is played
+ *
+ *     Emulation by Bryan McPhail, mish@tendril.co.uk
+ *     Thanks to Chris Hardy and Olli Bergmann too!
+ *
+ * Sound programs:
+ *
+ * Game                          Year  ID string
+ * ----------------------------  ----  ------------
+ * Gunforce                      1991  -
+ * Blade Master                  1991  -
+ * Lethal Thunder                1991  -
+ * Undercover Cops               1992  Rev 3.40 M92
+ * Mystic Riders                 1992  Rev 3.44 M92
+ * Major Title 2                 1992  Rev 3.44 M92
+ * Hook                          1992  Rev 3.45 M92
+ * R-Type Leo                    1992  Rev 3.45 M92
+ * In The Hunt                   1993  Rev 3.45 M92
+ * Ninja Baseball Bat Man        1993  Rev 3.50 M92
+ * Perfect Soldiers              1993  Rev 3.50 M92
+ * World PK Soccer               1995  Rev 3.51 M92
+ * Fire Barrel                   1993  Rev 3.52 M92
+ * Dream Soccer '94              1994  Rev 3.53 M92
+ * Gunforce 2                    1994  Rev 3.53 M92
+ *
+ * Gun Force
+ * 1991, Irem Corp.
+ *
+ * PCB Layout
+ *
+ * Top board (Standard M92 Main Board)
+ *
+ * M92-A-B   05C04170B1
+ * |---------------------------|-----|--------------------|
+ * |         MC3403  MC3403    |NANAO|                    |
+ * |   064D                    |GA20 |         DSW3       |
+ * |         MC3403  MC3403    |-----|                    |
+ * |                             YM2151                   |
+ * |   MC3403              YM3014                         |
+ * |                                                      |
+ * |J      CN6                           |-------|        |
+ * |                      D71059C        |NEC    |        |
+ * |A              6264                  |D71036L|        |
+ * |                      62256   18MHz  |V33    |        |
+ * |M                                    |-------|        |
+ * |               6264   62256                           |
+ * |M                           M92A-7J-.41(PAL)          |
+ * |                                     M92A-9J-.51(PAL) |
+ * |A                                                     |
+ * |                               |-----|     |-----|    |
+ * | CN4(4P)                       |NANAO|     |NANAO|    |
+ * |                               |GA21 |     |GA22 |    |
+ * |       M92A-3M-.11(PAL)        |-----|     |-----|    |
+ * |                                                      |
+ * |                       6264      6116                 |
+ * | CN5(3P)                                              |
+ * |       DSW2    DSW1    6264      6116      26.66666MHz|
+ * |------------------------------------------------------|
+ * Notes:
+ *       V33 clock   : 9.000MHz
+ *       GA20 clock  : 3.579545MHz (pin38)
+ *       YM2151 clock: 3.579545MHz
+ *       VSync       : 60Hz
+ *
+ *       6116 : 2K x8 SRAM
+ *       6264 : 8K x8 SRAM
+ *       62256: 32K x8 SRAM
+ *
+ *       CN4: Connector for 4th player controls
+ *       CN5: Connector for 3rd player controls
+ *       CN6: Connector for 2nd speaker (for stereo output)
+ *
+ *       Custom chips:
+ *                    NANAO GA20 (QFP80) - Sound chip
+ *                    NANAO GA21 (QFP136)
+ *                    NANAO GA22 (QFP160)
+ *
+ * Bottom board (Game Board, differs per game)
+ *
+ * M92-B-B   05C04171B1
+ * |--------------------------------------------------------|
+ * |              ROM_C0.9          ROM_001.29*  ROM_000.38 |
+ * |                        |-----|                         |
+ * |14.31818MHz   ROM_C1.10 |NANAO| ROM_011.30*  ROM_010.39 |
+ * |                        |GA23 |                         |
+ * | |----------| ROM_C2.11 |-----| ROM_021.31*  ROM_020.40 |
+ * | |NANAO     |                                           |
+ * | |08J27261A1| ROM_C3.12         ROM_031.32*  ROM_030.41 |
+ * | |011       |                                           |
+ * | |9108KK700 |                                           |
+ * | |----------|                                           |
+ * |                                                        |
+ * |               GF_B-SH0-.14                             |
+ * |                                                        |
+ * |                                       M92_B-7H-.43(PAL)|
+ * |                                                        |
+ * |               6264                  GF_B-L0-C.25       |
+ * |                                                        |
+ * |                                     GF_B-L1-C.26       |
+ * |               6264        62256                        |
+ * |  M92B-2L-.7(PAL)                    GF_B-H1-C.27       |
+ * |                           62256                        |
+ * |  ROM_DA.8     GF_B-SL0.17           GF_B-H0-C.28       |
+ * |                                                        |
+ * |--------------------------------------------------------|
+ * Notes:
+ *       *: Unpopulated position (shown for reference for other M92 games)
+ *
+ *       6264 : 8K x8 SRAM
+ *       62256: 32K x8 SRAM
+ *
+ *       Custom chips:
+ *                    NANAO 08J27261A1 (PLCC84, encrypted V30 sound CPU, clocked at 14.31818MHz on pins 78 & 79)
+ *                    NANAO GA23 (QFP180)
+ */
 
 #include "driver.h"
 #include "m92.h"
@@ -236,8 +228,6 @@ extern unsigned char *m92_vram_data,*m92_spritecontrol;
 
 extern int m92_sprite_buffer_busy,m92_game_kludge;
 
-/*****************************************************************************/
-
 static void set_m92_bank(void)
 {
 	unsigned char *RAM = memory_region(REGION_CPU1);
@@ -253,8 +243,6 @@ static MACHINE_START( m92 )
 	return 0;
 }
 
-
-/*****************************************************************************/
 
 static READ8_HANDLER( m92_eeprom_r )
 {
@@ -290,8 +278,6 @@ static READ8_HANDLER( m92_port_4_r )
 {
 	return readinputport(4) | m92_sprite_buffer_busy; /* Bit 7 low indicates busy */
 }
-
-/*****************************************************************************/
 
 enum { VECTOR_INIT, YM2151_ASSERT, YM2151_CLEAR, V30_ASSERT, V30_CLEAR };
 
@@ -364,8 +350,6 @@ static WRITE8_HANDLER( m92_sound_reset_w )
    cpunum_set_input_line(1, INPUT_LINE_RESET, (data) ? CLEAR_LINE : ASSERT_LINE);
 }
 
-/*****************************************************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x9ffff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xa0000, 0xbffff) AM_READ(MRA8_BANK1)
@@ -429,7 +413,7 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x88, 0x8f) AM_WRITE(m92_pf2_control_w)
 	AM_RANGE(0x90, 0x97) AM_WRITE(m92_pf3_control_w)
 	AM_RANGE(0x98, 0x9f) AM_WRITE(m92_master_control_w)
-//  AM_RANGE(0xc0, 0xc1) AM_WRITE(m92_unknown_w)    // sound related?
+/* AM_RANGE(0xc0, 0xc1) AM_WRITE(m92_unknown_w)    // sound related? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( psoldier_writeport, ADDRESS_SPACE_IO, 8 )
@@ -441,10 +425,8 @@ static ADDRESS_MAP_START( psoldier_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x88, 0x8f) AM_WRITE(m92_pf2_control_w)
 	AM_RANGE(0x90, 0x97) AM_WRITE(m92_pf3_control_w)
 	AM_RANGE(0x98, 0x9f) AM_WRITE(m92_master_control_w)
-	AM_RANGE(0xc0, 0xc1) AM_WRITE(m92_sound_reset_w)	// sound related?
+	AM_RANGE(0xc0, 0xc1) AM_WRITE(m92_sound_reset_w)	/* sound related? */
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x1ffff) AM_READ(MRA8_ROM)
@@ -466,8 +448,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa8046, 0xa8047) AM_WRITE(m92_sound_status_w)
 	AM_RANGE(0xffff0, 0xfffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( bmaster )
 	IREM_JOYSTICK_1_2(1)
@@ -1032,12 +1012,12 @@ INPUT_PORTS_START( dsccr94j )
 	PORT_DIPSETTING(    0x10, "Match Mode" )
 	PORT_DIPSETTING(    0x00, "Power Mode" )
 /*
-   Match Mode: Winner advances to the next game.  Game Over for the loser
-   Power Mode: The Players can play the game until their respective powers run
-               out, reguardless of whether they win or lose the game.
-               Player 2 can join in any time during the game
-               Player power (time) can be adjusted by dip switch #3
-*/
+ * Match Mode: Winner advances to the next game.  Game Over for the loser
+ * Power Mode: The Players can play the game until their respective powers run
+ *             out, reguardless of whether they win or lose the game.
+ *             Player 2 can join in any time during the game
+ *             Player power (time) can be adjusted by dip switch #3
+ */
 	PORT_DIPNAME( 0x20, 0x20, "Starting Button" )
 	PORT_DIPSETTING(    0x00, "Button 1" )
 	PORT_DIPSETTING(    0x20, "Start Button" )
@@ -1105,8 +1085,6 @@ INPUT_PORTS_START( gunforc2 )
 	IREM_PORT_UNUSED	/* Game manual only mentions 2 dips */
 INPUT_PORTS_END
 
-/***************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,	/* 8*8 characters */
@@ -1157,8 +1135,6 @@ static const gfx_decode gfxdecodeinfo2[] =
 	{ -1 } /* end of array */
 };
 
-/***************************************************************************/
-
 static void sound_irq(int state)
 {
 	if (state)
@@ -1176,8 +1152,6 @@ static struct IremGA20_interface iremGA20_interface =
 {
 	REGION_SOUND1
 };
-
-/***************************************************************************/
 
 static INTERRUPT_GEN( m92_interrupt )
 {
@@ -1364,8 +1338,6 @@ static MACHINE_DRIVER_START( psoldier )
 	MDRV_SOUND_CONFIG(iremGA20_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************/
 
 ROM_START( bmaster )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
@@ -2171,8 +2143,6 @@ ROM_START( geostorm )
 	ROM_LOAD("a2_da.1l",  0x000000, 0x100000, CRC(3c8cdb6a) SHA1(d1f4186e8ddf99698443f8ee1c60a6e6bc367b09) )
 ROM_END
 
-/***************************************************************************/
-
 static READ8_HANDLER( lethalth_cycle_r )
 {
 	if (activecpu_get_pc()==0x1f4 && m92_ram[0x1e]==2 && offset==0)
@@ -2250,7 +2220,7 @@ static READ8_HANDLER( inthunt_cycle_r )
 
 	/* If possible skip this cpu segment - idle loop */
 	if (d>159 && d<0xf0000000 && line<247) {
-		if (activecpu_get_pc()==0x858 && m92_ram[0x25f]==0 && offset==1) { // 0x858
+		if (activecpu_get_pc()==0x858 && m92_ram[0x25f]==0 && offset==1) { /* 0x858 */
 			/* Adjust in-game counter, based on cycles left to run */
 			int old;
 
@@ -2266,7 +2236,7 @@ static READ8_HANDLER( inthunt_cycle_r )
 	return m92_ram[0x25e + offset];
 }
 
-static READ8_HANDLER( kaiteids_cycle_r ) // by bkc
+static READ8_HANDLER( kaiteids_cycle_r ) /* by bkc */
 {
 	int d=activecpu_geticount();
 	int line = 256 - cpu_getiloops();
@@ -2274,7 +2244,7 @@ static READ8_HANDLER( kaiteids_cycle_r ) // by bkc
 	/* If possible skip this cpu segment - idle loop */
 	if (d>159 && d<0xf0000000 && line<247) {
 		if ((activecpu_get_pc()==0x885 || activecpu_get_pc()==0x8ac)
-			&& m92_ram[0x25f]==0 && offset==1) { // 0x8ac , 0x885
+			&& m92_ram[0x25f]==0 && offset==1) { /* 0x8ac , 0x885 */
 			/* Adjust in-game counter, based on cycles left to run */
 			int old;
 
@@ -2421,8 +2391,6 @@ static READ8_HANDLER( gunforc2_snd_cycle_r )
 	return m92_snd_ram[0xc30 + offset];
 }
 
-/***************************************************************************/
-
 static void m92_startup(int hasbanks)
 {
 	unsigned char *RAM = memory_region(REGION_CPU1);
@@ -2540,8 +2508,10 @@ static DRIVER_INIT( lethalth )
 	/* NOP out the bankswitcher */
 	memory_install_write8_handler(0, ADDRESS_SPACE_IO, 0x20, 0x21, 0, 0, MWA8_NOP);
 
-	/* This game sets the raster IRQ position, but the interrupt routine
-        is just an iret, no need to emulate it */
+	/*
+	 * This game sets the raster IRQ position, but the interrupt routine
+	 *  is just an iret, no need to emulate it
+	 */
 	m92_raster_enable=0;
 	m92_game_kludge=3; /* No upper palette bank? It could be a different motherboard */
 }
@@ -2592,8 +2562,6 @@ static DRIVER_INIT( gunforc2 )
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xe9fa0, 0xe9fa1, 0, 0, gunforc2_cycle_r);
 	memory_install_read8_handler(1, ADDRESS_SPACE_PROGRAM, 0xa0c30, 0xa0c31, 0, 0, gunforc2_snd_cycle_r);
 }
-
-/***************************************************************************/
 
 /* The 'nonraster' machine is for games that don't use the raster interrupt feature - slightly faster to emulate */
 GAME( 1991, gunforce, 0,        raster,    gunforce, gunforce, ROT0,   "Irem",         "Gunforce - Battle Fire Engulfed Terror Island (World)", 0 )

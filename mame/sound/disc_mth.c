@@ -1,15 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins,Couriersud,Derrick Renaud,Frank Palazzolo
-/************************************************************************
- *
+/*
  *  MAME - Discrete sound system emulation library
  *
  *  Written by Keith Wilkins (mame@esplexo.co.uk)
  *
  *  (c) K.Wilkins 2000
  *  (c) D.Renaud 2003-2004
- *
- ************************************************************************
  *
  * DST_ADDDER            - Multichannel adder
  * DST_CLAMP             - Simple signal clamping circuit
@@ -36,16 +33,15 @@
  * DST_ASWITCH           - Analog switch
  * DST_TRANSFORM         - Multiple math functions
  * DST_TVCA_OP_AMP       - Triggered op amp voltage controlled amplifier
- *
- ************************************************************************/
+ */
 
 #include <float.h>
 
 struct dst_dac_r1_context
 {
-	double	iBias;		// current of the bias circuit
-	double	exponent;	// smoothing curve
-	double	rTotal;		// all resistors in parallel
+	double	iBias;		/* current of the bias circuit */
+	double	exponent;	/* smoothing curve */
+	double	rTotal;		/* all resistors in parallel */
 };
 
 struct dst_dflipflop_context
@@ -56,8 +52,8 @@ struct dst_dflipflop_context
 struct dst_integrate_context
 {
 	double	change;
-	double	vMaxIn;		// v1 - norton VBE
-	double	vMaxInD;	// v1 - norton VBE - diode drop
+	double	vMaxIn;		/* v1 - norton VBE */
+	double	vMaxInD;	/* v1 - norton VBE - diode drop */
 	double	vMaxOut;
 };
 
@@ -68,14 +64,14 @@ struct dst_mixer_context
 	int	type;
 	int	size;
 	double	rTotal;
-	struct	node_description* rNode[DISC_MIXER_MAX_INPS];	// Either pointer to input node OR NULL
-	double	exponent_rc[DISC_MIXER_MAX_INPS];	// For high pass filtering cause by cIn
-	double	vCap[DISC_MIXER_MAX_INPS];		// cap voltage of each input
-	double	exponent_cF;				// Low pass on mixed inputs
-	double	exponent_cAmp;				// Final high pass caused by out cap and amp input impedance
-	double	vCapF;					// cap voltage of cF
-	double	vCapAmp;				// cap voltage of cAmp
-	double	gain;					// used for DISC_MIXER_IS_OP_AMP_WITH_RI
+	struct	node_description* rNode[DISC_MIXER_MAX_INPS];	/* Either pointer to input node OR NULL */
+	double	exponent_rc[DISC_MIXER_MAX_INPS];	/* For high pass filtering cause by cIn */
+	double	vCap[DISC_MIXER_MAX_INPS];		/* cap voltage of each input */
+	double	exponent_cF;				/* Low pass on mixed inputs */
+	double	exponent_cAmp;				/* Final high pass caused by out cap and amp input impedance */
+	double	vCapF;					/* cap voltage of cF */
+	double	vCapAmp;				/* cap voltage of cAmp */
+	double	gain;					/* used for DISC_MIXER_IS_OP_AMP_WITH_RI */
 };
 
 struct dst_oneshot_context
@@ -105,24 +101,23 @@ struct dst_size_context
 
 struct dst_tvca_op_amp_context
 {
-	double	vOutMax;		// Maximum output voltage
-	double	vTrig[2];		// Voltage used to charge cap1 based on function F3
-	double	vTrig2;			// Voltage used to charge cap2
-	double	vTrig3;			// Voltage used to charge cap3
-	double	iFixed;			// Fixed current going into - input
-	double	exponentC[2];	// Charge exponents based on function F3
-	double	exponentD[2];	// Discharge exponents based on function F3
-	double	exponent2[2];	// Discharge/charge exponents based on function F4
-	double	exponent3[2];	// Discharge/charge exponents based on function F5
-	double	vCap1;			// charge on cap c1
-	double	vCap2;			// charge on cap c2
-	double	vCap3;			// charge on cap c3
-	double	r67;			// = r6 + r7 (for easy use later)
+	double	vOutMax;		/* Maximum output voltage */
+	double	vTrig[2];		/* Voltage used to charge cap1 based on function F3 */
+	double	vTrig2;			/* Voltage used to charge cap2 */
+	double	vTrig3;			/* Voltage used to charge cap3 */
+	double	iFixed;			/* Fixed current going into - input */
+	double	exponentC[2];	/* Charge exponents based on function F3 */
+	double	exponentD[2];	/* Discharge exponents based on function F3 */
+	double	exponent2[2];	/* Discharge/charge exponents based on function F4 */
+	double	exponent3[2];	/* Discharge/charge exponents based on function F5 */
+	double	vCap1;			/* charge on cap c1 */
+	double	vCap2;			/* charge on cap c2 */
+	double	vCap3;			/* charge on cap c3 */
+	double	r67;			/* = r6 + r7 (for easy use later) */
 };
 
 
-/************************************************************************
- *
+/*
  * DST_ADDER - This is a 4 channel input adder with enable function
  *
  * input[0]    - Enable input value
@@ -130,8 +125,7 @@ struct dst_tvca_op_amp_context
  * input[2]    - Channel1 input value
  * input[3]    - Channel2 input value
  * input[4]    - Channel3 input value
- *
- ************************************************************************/
+ */
 #define DST_ADDER__ENABLE	(*(node->input[0]))
 #define DST_ADDER__IN0		(*(node->input[1]))
 #define DST_ADDER__IN1		(*(node->input[2]))
@@ -151,8 +145,7 @@ void dst_adder_step(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_COMP_ADDER  - Selectable parallel component adder
  *
  * input[0]    - Enable input value
@@ -161,7 +154,7 @@ void dst_adder_step(struct node_description *node)
  * Also passed discrete_comp_adder_table structure
  *
  * Mar 2004, D Renaud.
- ************************************************************************/
+ */
 #define DST_COMP_ADDER__ENABLE	(*(node->input[0]))
 #define DST_COMP_ADDER__SELECT	(int)(*(node->input[1]))
 
@@ -198,8 +191,7 @@ void dst_comp_adder_step(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_CLAMP - Simple signal clamping circuit
  *
  * input[0]    - Enable ramp
@@ -207,8 +199,7 @@ void dst_comp_adder_step(struct node_description *node)
  * input[2]    - Minimum value
  * input[3]    - Maximum value
  * input[4]    - Clamp output when disabled
- *
- ************************************************************************/
+ */
 #define DST_CLAMP__ENABLE	(*(node->input[0]))
 #define DST_CLAMP__IN		(*(node->input[1]))
 #define DST_CLAMP__MIN		(*(node->input[2]))
@@ -230,8 +221,7 @@ void dst_clamp_step(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_DAC_R1 - R1 Ladder DAC with cap smoothing
  *
  * input[0]    - Enable
@@ -241,7 +231,7 @@ void dst_clamp_step(struct node_description *node)
  * also passed discrete_dac_r1_ladder structure
  *
  * Mar 2004, D Renaud.
- ************************************************************************/
+ */
 #define DST_DAC_R1__ENABLE		(*(node->input[0]))
 #define DST_DAC_R1__DATA		(int)(*(node->input[1]))
 #define DST_DAC_R1__VON			(*(node->input[2]))
@@ -275,10 +265,10 @@ void dst_dac_r1_step(struct node_description *node)
 	else
 	{
 		/*
-         * If module is disabled we will just leave the voltage where it was.
-         * We may want to set it to 0 in the future, but we will probably never
-         * disable this module.
-         */
+		 * If module is disabled we will just leave the voltage where it was.
+		 * We may want to set it to 0 in the future, but we will probably never
+		 * disable this module.
+		 */
 	}
 }
 
@@ -296,10 +286,10 @@ void dst_dac_r1_reset(struct node_description *node)
 		context->iBias = 0;
 
 	/*
-     * We will do a small amount of error checking.
-     * But if you are an idiot and pass a bad ladder table
-     * then you deserve a crash.
-     */
+	 * We will do a small amount of error checking.
+	 * But if you are an idiot and pass a bad ladder table
+	 * then you deserve a crash.
+	 */
 	if (info->ladderLength < 2)
 	{
 		/* You need at least 2 resistors for a ladder */
@@ -311,10 +301,10 @@ void dst_dac_r1_reset(struct node_description *node)
 	}
 
 	/*
-     * Calculate the total of all resistors in parallel.
-     * This is the combined resistance of the voltage sources.
-     * This is used for the charging curve.
-     */
+	 * Calculate the total of all resistors in parallel.
+	 * This is the combined resistance of the voltage sources.
+	 * This is used for the charging curve.
+	 */
 	context->rTotal = 0;
 	for(bit=0; bit < info->ladderLength; bit++)
 	{
@@ -336,8 +326,7 @@ void dst_dac_r1_reset(struct node_description *node)
 }
 
 
-/************************************************************************
-*
+/*
  * DST_DIODE_MIX  - Diode Mixer
  *
  * input[0]    - Enable input value
@@ -346,7 +335,7 @@ void dst_dac_r1_reset(struct node_description *node)
  * .....
  *
  * Dec 2004, D Renaud.
- ************************************************************************/
+ */
 #define DST_DIODE_MIX__ENABLE		(*(node->input[0]))
 #define DST_DIODE_MIX__VJUNC		(*(node->input[1]))
 #define DST_DIODE_MIX__INP(addr)	(*(node->input[2 + addr]))
@@ -382,15 +371,13 @@ void dst_diode_mix_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_DIVIDE  - Programmable divider with enable
  *
  * input[0]    - Enable input value
  * input[1]    - Channel0 input value
  * input[2]    - Divisor
- *
- ************************************************************************/
+ */
 #define DST_DIVIDE__ENABLE	(*(node->input[0]))
 #define DST_DIVIDE__IN		(*(node->input[1]))
 #define DST_DIVIDE__DIV		(*(node->input[2]))
@@ -416,16 +403,14 @@ void dst_divide_step(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_GAIN - This is a programmable gain module with enable function
  *
  * input[0]    - Enable input value
  * input[1]    - Channel0 input value
  * input[2]    - Gain value
  * input[3]    - Final addition offset
- *
- ************************************************************************/
+ */
 #define DST_GAIN__ENABLE	(*(node->input[0]))
 #define DST_GAIN__IN		(*(node->input[1]))
 #define DST_GAIN__GAIN		(*(node->input[2]))
@@ -445,8 +430,7 @@ void dst_gain_step(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_INTEGRATE - Integration circuits
  *
  * input[0] - Trigger 0
@@ -455,7 +439,7 @@ void dst_gain_step(struct node_description *node)
  * also passed discrete_integrate_info structure
  *
  * Mar 2004, D Renaud.
- ************************************************************************/
+ */
 #define DST_INTEGRATE__TRG0	(*(node->input[0]))
 #define DST_INTEGRATE__TRG1	(*(node->input[1]))
 
@@ -499,17 +483,18 @@ void dst_integrate_step(struct node_description *node)
 	struct dst_integrate_context *context = node->context;
 
 	int		trig0, trig1;
-	double	iNeg = 0;	// current into - input
-	double	iPos = 0;	// current into + input
+	double	iNeg = 0;	/* current into - input */
+	double	iPos = 0;	/* current into + input */
 
 	switch (info->type)
 	{
 		case DISC_INTEGRATE_OP_AMP_1:
 			if (DST_INTEGRATE__TRG0 != 0)
 			{
-				/* This forces the cap to completely charge,
-                 * and the output to go to it's max value.
-                 */
+				/*
+				 * This forces the cap to completely charge,
+				 * and the output to go to it's max value.
+				 */
 				node->output = context->vMaxOut;
 				return;
 			}
@@ -563,14 +548,12 @@ void dst_integrate_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_LOGIC_INV - Logic invertor gate implementation
  *
  * input[0]    - Enable
  * input[1]    - input[0] value
- *
- ************************************************************************/
+ */
 #define DST_LOGIC_INV__ENABLE	(*(node->input[0]))
 #define DST_LOGIC_INV__IN		(*(node->input[1]))
 
@@ -586,8 +569,7 @@ void dst_logic_inv_step(struct node_description *node)
 	}
 }
 
-/************************************************************************
- *
+/*
  * DST_LOGIC_AND - Logic AND gate implementation
  *
  * input[0]    - Enable
@@ -595,8 +577,7 @@ void dst_logic_inv_step(struct node_description *node)
  * input[2]    - input[1] value
  * input[3]    - input[2] value
  * input[4]    - input[3] value
- *
- ************************************************************************/
+ */
 #define DST_LOGIC_AND__ENABLE	(*(node->input[0]))
 #define DST_LOGIC_AND__IN0		(*(node->input[1]))
 #define DST_LOGIC_AND__IN1		(*(node->input[2]))
@@ -615,8 +596,7 @@ void dst_logic_and_step(struct node_description *node)
 	}
 }
 
-/************************************************************************
- *
+/*
  * DST_LOGIC_NAND - Logic NAND gate implementation
  *
  * input[0]    - Enable
@@ -624,8 +604,7 @@ void dst_logic_and_step(struct node_description *node)
  * input[2]    - input[1] value
  * input[3]    - input[2] value
  * input[4]    - input[3] value
- *
- ************************************************************************/
+ */
 #define DST_LOGIC_NAND__ENABLE	(*(node->input[0]))
 #define DST_LOGIC_NAND__IN0		(*(node->input[1]))
 #define DST_LOGIC_NAND__IN1		(*(node->input[2]))
@@ -644,8 +623,7 @@ void dst_logic_nand_step(struct node_description *node)
 	}
 }
 
-/************************************************************************
- *
+/*
  * DST_LOGIC_OR  - Logic OR  gate implementation
  *
  * input[0]    - Enable
@@ -653,8 +631,7 @@ void dst_logic_nand_step(struct node_description *node)
  * input[2]    - input[1] value
  * input[3]    - input[2] value
  * input[4]    - input[3] value
- *
- ************************************************************************/
+ */
 #define DST_LOGIC_OR__ENABLE	(*(node->input[0]))
 #define DST_LOGIC_OR__IN0		(*(node->input[1]))
 #define DST_LOGIC_OR__IN1		(*(node->input[2]))
@@ -673,8 +650,7 @@ void dst_logic_or_step(struct node_description *node)
 	}
 }
 
-/************************************************************************
- *
+/*
  * DST_LOGIC_NOR - Logic NOR gate implementation
  *
  * input[0]    - Enable
@@ -682,8 +658,7 @@ void dst_logic_or_step(struct node_description *node)
  * input[2]    - input[1] value
  * input[3]    - input[2] value
  * input[4]    - input[3] value
- *
- ************************************************************************/
+ */
 #define DST_LOGIC_NOR__ENABLE	(*(node->input[0]))
 #define DST_LOGIC_NOR__IN0		(*(node->input[1]))
 #define DST_LOGIC_NOR__IN1		(*(node->input[2]))
@@ -702,15 +677,13 @@ void dst_logic_nor_step(struct node_description *node)
 	}
 }
 
-/************************************************************************
- *
+/*
  * DST_LOGIC_XOR - Logic XOR gate implementation
  *
  * input[0]    - Enable
  * input[1]    - input[0] value
  * input[2]    - input[1] value
- *
- ************************************************************************/
+ */
 #define DST_LOGIC_XOR__ENABLE	(*(node->input[0]))
 #define DST_LOGIC_XOR__IN0		(*(node->input[1]))
 #define DST_LOGIC_XOR__IN1		(*(node->input[2]))
@@ -727,15 +700,13 @@ void dst_logic_xor_step(struct node_description *node)
 	}
 }
 
-/************************************************************************
- *
+/*
  * DST_LOGIC_NXOR - Logic NXOR gate implementation
  *
  * input[0]    - Enable
  * input[1]    - input[0] value
  * input[2]    - input[1] value
- *
- ************************************************************************/
+ */
 #define DST_LOGIC_XNOR__ENABLE	(*(node->input[0]))
 #define DST_LOGIC_XNOR__IN0		(*(node->input[1]))
 #define DST_LOGIC_XNOR__IN1		(*(node->input[2]))
@@ -753,8 +724,7 @@ void dst_logic_nxor_step(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_LOGIC_DFF - Standard D-type flip-flop implementation
  *
  * input[0]    - enable
@@ -762,8 +732,7 @@ void dst_logic_nxor_step(struct node_description *node)
  * input[2]    - /Set
  * input[3]    - clock
  * input[4]    - data
- *
- ************************************************************************/
+ */
 #define DST_LOGIC_DFF__ENABLE	 (*(node->input[0]))
 #define DST_LOGIC_DFF__RESET	!(*(node->input[1]))
 #define DST_LOGIC_DFF__SET		!(*(node->input[2]))
@@ -799,8 +768,7 @@ void dst_logic_dff_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_MIXER  - Mixer/Gain stage
  *
  * input[0]    - Enable input value
@@ -816,7 +784,7 @@ void dst_logic_dff_reset(struct node_description *node)
  * Also passed discrete_mixer_info structure
  *
  * Mar 2004, D Renaud.
- ************************************************************************/
+ */
 /*
  * The input resistors can be a combination of static values and nodes.
  * If a node is used then its value is in series with the static value.
@@ -858,7 +826,7 @@ void dst_mixer_step(struct node_description *node)
 	struct dst_mixer_context *context = node->context;
 
 	double	v, vTemp, rTotal, rTemp, rTemp2 = 0;
-	double	i = 0;		// total current of inputs
+	double	i = 0;		/* total current of inputs */
 	int	bit, connected;
 
 	if (DST_MIXER__ENABLE)
@@ -916,8 +884,10 @@ void dst_mixer_step(struct node_description *node)
 		if ((context->type & DISC_MIXER_TYPE_MASK) == DISC_MIXER_IS_OP_AMP_WITH_RI) i += info->vRef / info->rI;
 		rTotal = 1.0 / rTotal;
 
-		/* If resistor network or has rI then Millman is used.
-         * If op-amp then summing formula is used. */
+		/*
+		 * If resistor network or has rI then Millman is used.
+		 * If op-amp then summing formula is used.
+		 */
 		v = i * (((context->type & DISC_MIXER_TYPE_MASK) == DISC_MIXER_IS_OP_AMP) ? info->rF : rTotal);
 
 		if ((context->type & DISC_MIXER_TYPE_MASK) == DISC_MIXER_IS_OP_AMP_WITH_RI)
@@ -961,25 +931,25 @@ void dst_mixer_reset(struct node_description *node)
 	context->size = node->active_inputs - 1;
 
 	/*
-     * THERE IS NO ERROR CHECKING!!!!!!!!!
-     * If you are an idiot and pass a bad ladder table
-     * then you deserve a crash.
-     */
+	 * THERE IS NO ERROR CHECKING!!!!!!!!!
+	 * If you are an idiot and pass a bad ladder table
+	 * then you deserve a crash.
+	 */
 
 	context->type = ((info->type == DISC_MIXER_IS_OP_AMP) && info->rI) ? DISC_MIXER_IS_OP_AMP_WITH_RI : info->type;
 
 	/*
-     * Calculate the total of all resistors in parallel.
-     * This is the combined resistance of the voltage sources.
-     * Also calculate the exponents while we are here.
-     */
+	 * Calculate the total of all resistors in parallel.
+	 * This is the combined resistance of the voltage sources.
+	 * Also calculate the exponents while we are here.
+	 */
 	context->rTotal = 0;
 	for(bit=0; bit < context->size; bit++)
 	{
 		if (info->rNode[bit])
 		{
 			context->type = context->type | DISC_MIXER_HAS_R_NODE;
-			context->rNode[bit] = discrete_find_node(NULL, info->rNode[bit]);	// get node pointers
+			context->rNode[bit] = discrete_find_node(NULL, info->rNode[bit]);	/* get node pointers */
 		}
 		else
 			context->rNode[bit] = NULL;
@@ -1043,8 +1013,7 @@ void dst_mixer_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_MULTIPLEX - 1 of x multiplexer/switch
  *
  * input[0]    - Enable input value
@@ -1054,7 +1023,7 @@ void dst_mixer_reset(struct node_description *node)
  * .....
  *
  * Dec 2004, D Renaud.
- ************************************************************************/
+ */
 #define DST_MULTIPLEX__ENABLE		(*(node->input[0]))
 #define DST_MULTIPLEX__ADDR			(*(node->input[1]))
 #define DST_MULTIPLEX__INP(addr)	(*(node->input[2 + addr]))
@@ -1066,7 +1035,7 @@ void dst_multiplex_step(struct node_description *node)
 
 	if(DST_MULTIPLEX__ENABLE)
 	{
-		addr = DST_MULTIPLEX__ADDR;	// FP to INT
+		addr = DST_MULTIPLEX__ADDR;	/* FP to INT */
 		if ((addr >= 0)  && (addr < context->size))
 		{
 			node->output = DST_MULTIPLEX__INP(addr);
@@ -1093,8 +1062,7 @@ void dst_multiplex_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_ONESHOT - Usage of node_description values for one shot pulse
  *
  * input[0]    - Reset value
@@ -1104,7 +1072,7 @@ void dst_multiplex_reset(struct node_description *node)
  * input[4]    - type R/F edge, Retriggerable?
  *
  * Complete re-write Jan 2004, D Renaud.
- ************************************************************************/
+ */
 #define DST_ONESHOT__RESET	(*(node->input[0]))
 #define DST_ONESHOT__TRIG	(*(node->input[1]))
 #define DST_ONESHOT__AMP	(*(node->input[2]))
@@ -1181,8 +1149,7 @@ void dst_oneshot_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_RAMP - Ramp up/down model usage
  *
  * input[0]    - Enable ramp
@@ -1191,8 +1158,7 @@ void dst_oneshot_reset(struct node_description *node)
  * input[3]    - Start value
  * input[4]    - End value
  * input[5]    - Clamp value when disabled
- *
- ************************************************************************/
+ */
 #define DST_RAMP__ENABLE	(*(node->input[0]))
 #define DST_RAMP__DIR		(*(node->input[1]))
 #define DST_RAMP__GRAD		(*(node->input[2]))
@@ -1222,7 +1188,7 @@ void dst_ramp_step(struct node_description *node)
 	else
 	{
 		context->last_en = 0;
-		// Disabled so clamp to output
+		/* Disabled so clamp to output */
 		node->output=DST_RAMP__CLAMP;
 	}
 }
@@ -1238,16 +1204,14 @@ void dst_ramp_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_SAMPHOLD - Sample & Hold Implementation
  *
  * input[0]    - Enable
  * input[1]    - input[0] value
  * input[2]    - clock node
  * input[3]    - clock type
- *
- ************************************************************************/
+ */
 #define DST_SAMPHOLD__ENABLE	(*(node->input[0]))
 #define DST_SAMPHOLD__IN0		(*(node->input[1]))
 #define DST_SAMPHOLD__CLOCK		(*(node->input[2]))
@@ -1302,16 +1266,14 @@ void dst_samphold_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DSS_SWITCH - Programmable 2 pole switch module with enable function
  *
  * input[0]    - Enable input value
  * input[1]    - switch position
  * input[2]    - input[0]
  * input[3]    - input[1]
- *
- ************************************************************************/
+ */
 #define DSS_SWITCH__ENABLE	(*(node->input[0]))
 #define DSS_SWITCH__SWITCH	(*(node->input[1]))
 #define DSS_SWITCH__IN0		(*(node->input[2]))
@@ -1329,16 +1291,14 @@ void dst_switch_step(struct node_description *node)
 	}
 }
 
-/************************************************************************
- *
+/*
  * DSS_ASWITCH - Analog switch
  *
  * input[0]    - Enable input value
  * input[1]    - Control
  * input[2]    - Input
  * input[3]    - Threshold for enable
- *
- ************************************************************************/
+ */
 #define DSS_ASWITCH__ENABLE		(*(node->input[0]))
 #define DSS_ASWITCH__CTRL		(*(node->input[1]))
 #define DSS_ASWITCH__IN			(*(node->input[2]))
@@ -1357,8 +1317,7 @@ void dst_aswitch_step(struct node_description *node)
 	}
 }
 
-/************************************************************************
- *
+/*
  * DST_TRANSFORM - Programmable math module with enable function
  *
  * input[0]    - Enable input value
@@ -1367,8 +1326,7 @@ void dst_aswitch_step(struct node_description *node)
  * input[3]    - Channel2 input value
  * input[4]    - Channel3 input value
  * input[5]    - Channel4 input value
- *
- ************************************************************************/
+ */
 #define DST_TRANSFORM__ENABLE	(*(node->input[0]))
 #define DST_TRANSFORM__IN0		(*(node->input[1]))
 #define DST_TRANSFORM__IN1		(*(node->input[2]))
@@ -1381,7 +1339,7 @@ void dst_aswitch_step(struct node_description *node)
 double dst_transform_pop(double *stack,int *pointer)
 {
 	double value;
-	//decrement THEN read
+	/* decrement THEN read */
 	if(*pointer>0) (*pointer)--;
 	value=stack[*pointer];
 	return value;
@@ -1389,7 +1347,7 @@ double dst_transform_pop(double *stack,int *pointer)
 
 double dst_transform_push(double *stack,int *pointer,double value)
 {
-	//Store THEN increment
+	/* Store THEN increment */
 	if(*pointer<MAX_TRANS_STACK) stack[(*pointer)++]=value;
 	return value;
 }
@@ -1453,47 +1411,47 @@ void dst_transform_step(struct node_description *node)
 					dst_transform_push(trans_stack,&trans_stack_ptr,result);
 					dst_transform_push(trans_stack,&trans_stack_ptr,result);
 					break;
-				case 'i':	// * -1
+				case 'i':	/* * -1 */
 					number1=dst_transform_pop(trans_stack,&trans_stack_ptr);
 					result=-number1;
 					dst_transform_push(trans_stack,&trans_stack_ptr,result);
 					break;
-				case '!':	// Logical NOT of Last Value
+				case '!':	/* Logical NOT of Last Value */
 					number1=dst_transform_pop(trans_stack,&trans_stack_ptr);
 					result=!number1;
 					dst_transform_push(trans_stack,&trans_stack_ptr,result);
 					break;
-				case '=':	// Logical =
+				case '=':	/* Logical = */
 					number2=dst_transform_pop(trans_stack,&trans_stack_ptr);
 					number1=dst_transform_pop(trans_stack,&trans_stack_ptr);
 					result=(int)number1 == (int)number2;
 					dst_transform_push(trans_stack,&trans_stack_ptr,result);
 					break;
-				case '>':	// Logical >
+				case '>':	/* Logical > */
 					number2=dst_transform_pop(trans_stack,&trans_stack_ptr);
 					number1=dst_transform_pop(trans_stack,&trans_stack_ptr);
 					result=number1 > number2;
 					dst_transform_push(trans_stack,&trans_stack_ptr,result);
 					break;
-				case '<':	// Logical <
+				case '<':	/* Logical < */
 					number2=dst_transform_pop(trans_stack,&trans_stack_ptr);
 					number1=dst_transform_pop(trans_stack,&trans_stack_ptr);
 					result=number1 < number2;
 					dst_transform_push(trans_stack,&trans_stack_ptr,result);
 					break;
-				case '&':	// Bitwise AND
+				case '&':	/* Bitwise AND */
 					number2=dst_transform_pop(trans_stack,&trans_stack_ptr);
 					number1=dst_transform_pop(trans_stack,&trans_stack_ptr);
 					result=(int)number1 & (int)number2;
 					dst_transform_push(trans_stack,&trans_stack_ptr,result);
 					break;
-				case '|':	// Bitwise OR
+				case '|':	/* Bitwise OR */
 					number2=dst_transform_pop(trans_stack,&trans_stack_ptr);
 					number1=dst_transform_pop(trans_stack,&trans_stack_ptr);
 					result=(int)number1 | (int)number2;
 					dst_transform_push(trans_stack,&trans_stack_ptr,result);
 					break;
-				case '^':	// Bitwise XOR
+				case '^':	/* Bitwise XOR */
 					number2=dst_transform_pop(trans_stack,&trans_stack_ptr);
 					number1=dst_transform_pop(trans_stack,&trans_stack_ptr);
 					result=(int)number1 ^ (int)number2;
@@ -1514,8 +1472,7 @@ void dst_transform_step(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_TVCA_OP_AMP - Programmable math module with enable function
  *
  * input[0] - Trigger 0
@@ -1527,7 +1484,7 @@ void dst_transform_step(struct node_description *node)
  * also passed discrete_op_amp_tvca_info structure
  *
  * Mar 2004, D Renaud.
- ************************************************************************/
+ */
 #define DST_TVCA_OP_AMP__TRG0	(*(node->input[0]))
 #define DST_TVCA_OP_AMP__TRG1	(*(node->input[1]))
 #define DST_TVCA_OP_AMP__TRG2	(*(node->input[2]))
@@ -1540,11 +1497,11 @@ void dst_tvca_op_amp_step(struct node_description *node)
 	struct dst_tvca_op_amp_context *context = node->context;
 
 	int		trig0, trig1, trig2, f3;
-	double	i2 = 0;		// current through r2
-	double	i3 = 0;		// current through r2
-	double	iNeg = 0;	// current into - input
-	double	iPos = 0;	// current into + input
-	double	iOut = 0;	// current at output
+	double	i2 = 0;		/* current through r2 */
+	double	i3 = 0;		/* current through r2 */
+	double	iNeg = 0;	/* current into - input */
+	double	iPos = 0;	/* current into + input */
+	double	iOut = 0;	/* current at output */
 
 	trig0 = (int)DST_TVCA_OP_AMP__TRG0;
 	trig1 = (int)DST_TVCA_OP_AMP__TRG1;
@@ -1577,11 +1534,13 @@ void dst_tvca_op_amp_step(struct node_description *node)
 	}
 	else
 	{
-		/* F2 is at ground.  The diode blocks this so F2 and r5 are out of circuit.
-         * So now the discharge rate is dependent upon F3.
-         * If F3 is at ground then we discharge to 0V through r6.
-         * If F3 is out of circuit then we discharge to OP_AMP_NORTON_VBE through r6+r7.
-         * Also we don't go lower then OP_AMP_NORTON_VBE unless F3 is at ground. */
+		/*
+		 * F2 is at ground.  The diode blocks this so F2 and r5 are out of circuit.
+		 * So now the discharge rate is dependent upon F3.
+		 * If F3 is at ground then we discharge to 0V through r6.
+		 * If F3 is out of circuit then we discharge to OP_AMP_NORTON_VBE through r6+r7.
+		 * Also we don't go lower then OP_AMP_NORTON_VBE unless F3 is at ground.
+		 */
 		if (!(f3 && (context->vCap1 <= OP_AMP_NORTON_VBE)))
 			context->vCap1 += ((f3 ? OP_AMP_NORTON_VBE : 0.0) - context->vCap1) * context->exponentD[f3];
 	}
@@ -1624,8 +1583,10 @@ void dst_tvca_op_amp_reset(struct node_description *node)
 	context->r67 = info->r6 + info->r7;
 
 	context->vOutMax = info->vP - OP_AMP_NORTON_VBE;
-	/* This is probably overkill because R5 is usually much lower then r6 or r7,
-     * but it is better to play it safe. */
+	/*
+	 * This is probably overkill because R5 is usually much lower then r6 or r7,
+	 * but it is better to play it safe.
+	 */
 	context->vTrig[0] = (info->vP - 0.6) * (info->r6 / (info->r6 + info->r5));
 	context->vTrig[1] = (info->vP - 0.6 - OP_AMP_NORTON_VBE) * (context->r67 / (context->r67 + info->r5)) + OP_AMP_NORTON_VBE;
 	context->iFixed = context->vOutMax / info->r1;

@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*===========================================================================
-    ASTAT -- ALU/MAC status register
-===========================================================================*/
+/*
+ * ASTAT -- ALU/MAC status register
+ */
 
 /* flag definitions */
 #define SSFLAG			0x80
@@ -69,9 +69,7 @@ static const INT32 constants[] =
 
 
 
-/*===========================================================================
-    MSTAT -- ALU/MAC control register
-===========================================================================*/
+/* MSTAT -- ALU/MAC control register */
 
 /* flag definitions */
 #define MSTAT_BANK		0x01			/* register bank select */
@@ -82,7 +80,9 @@ static const INT32 constants[] =
 #define MSTAT_TIMER		0x20			/* timer enable */
 #define MSTAT_GOMODE	0x40			/* go mode enable */
 
-/* you must call this in order to change MSTAT */
+/**
+ * You must call this in order to change MSTAT
+ */
 INLINE void set_mstat(int new_value)
 {
 	if ((new_value ^ adsp2100.mstat) & MSTAT_BANK)
@@ -102,9 +102,7 @@ INLINE void set_mstat(int new_value)
 }
 
 
-/*===========================================================================
-    SSTAT -- stack status register
-===========================================================================*/
+/* SSTAT -- stack status register */
 
 /* flag definitions */
 #define PC_EMPTY		0x01			/* PC stack empty */
@@ -117,10 +115,6 @@ INLINE void set_mstat(int new_value)
 #define LOOP_OVER		0x80			/* loop stack overflow */
 
 
-
-/*===========================================================================
-    PC stack handlers
-===========================================================================*/
 
 INLINE UINT32 pc_stack_top(void)
 {
@@ -186,10 +180,6 @@ INLINE UINT32 pc_stack_pop_val(void)
 }
 
 
-/*===========================================================================
-    CNTR stack handlers
-===========================================================================*/
-
 INLINE UINT32 cntr_stack_top(void)
 {
 	if (adsp2100.cntr_sp > 0)
@@ -221,10 +211,6 @@ INLINE void cntr_stack_pop(void)
 	adsp2100.cntr = adsp2100.cntr_stack[adsp2100.cntr_sp];
 }
 
-
-/*===========================================================================
-    LOOP stack handlers
-===========================================================================*/
 
 INLINE UINT32 loop_stack_top(void)
 {
@@ -268,10 +254,6 @@ INLINE void loop_stack_pop(void)
 }
 
 
-/*===========================================================================
-    STAT stack handlers
-===========================================================================*/
-
 INLINE void stat_stack_push(void)
 {
 	if (adsp2100.stat_sp < STAT_STACK_DEPTH)
@@ -302,10 +284,6 @@ INLINE void stat_stack_pop(void)
 
 
 
-/*===========================================================================
-    condition code checking
-===========================================================================*/
-
 INLINE int CONDITION(int c)
 {
 	if (c != 14)
@@ -320,10 +298,6 @@ INLINE int CONDITION(int c)
 }
 
 
-
-/*===========================================================================
-    register writing
-===========================================================================*/
 
 static void wr_inval(INT32 val) { logerror( "ADSP %04x: Writing to an invalid register!\n", adsp2100.ppc ); }
 static void wr_ax0(INT32 val)   { adsp2100.core.ax0.s = val; }
@@ -459,10 +433,6 @@ static void (*wr_reg[4][16])(INT32) =
 
 
 
-/*===========================================================================
-    register reading
-===========================================================================*/
-
 static INT32 rd_inval(void) { logerror( "ADSP %04x: Writing to an invalid register!\n", adsp2100.ppc ); return 0; }
 static INT32 rd_ax0(void)   { return adsp2100.core.ax0.s; }
 static INT32 rd_ax1(void)   { return adsp2100.core.ax1.s; }
@@ -542,10 +512,6 @@ static INT32 (*rd_reg[4][16])(void) =
 
 
 
-/*===========================================================================
-    Modulus addressing logic
-===========================================================================*/
-
 INLINE void modify_address(UINT32 ireg, UINT32 mreg)
 {
 	UINT32 base = adsp2100.base[ireg];
@@ -559,10 +525,6 @@ INLINE void modify_address(UINT32 ireg, UINT32 mreg)
 }
 
 
-
-/*===========================================================================
-    Data memory accessors
-===========================================================================*/
 
 INLINE void data_write_dag1_f(UINT32 op, INT32 val, int fast)
 {
@@ -653,10 +615,6 @@ INLINE UINT32 data_read_dag2_f(UINT32 op, int fast)
 #define data_write_dag2(op, val)	data_write_dag2_f(op, val, 0)
 #define data_read_dag2(op)			data_read_dag2_f(op, 0)
 
-/*===========================================================================
-    Program memory accessors
-===========================================================================*/
-
 INLINE void pgm_write_dag2(UINT32 op, INT32 val)
 {
 	UINT32 ireg = 4 + ((op >> 2) & 3);
@@ -697,10 +655,6 @@ INLINE UINT32 pgm_read_dag2(UINT32 op)
 
 
 
-/*===========================================================================
-    ALU register reading
-===========================================================================*/
-
 #define ALU_GETXREG_UNSIGNED(x) (*(UINT16 *)alu_xregs[x])
 #define ALU_GETXREG_SIGNED(x)   (*( INT16 *)alu_xregs[x])
 #define ALU_GETYREG_UNSIGNED(y) (*(UINT16 *)alu_yregs[y])
@@ -727,10 +681,6 @@ static const void *alu_yregs[4] =
 };
 
 
-
-/*===========================================================================
-    MAC register reading
-===========================================================================*/
 
 #define MAC_GETXREG_UNSIGNED(x) (*(UINT16 *)mac_xregs[x])
 #define MAC_GETXREG_SIGNED(x)   (*( INT16 *)mac_xregs[x])
@@ -759,10 +709,6 @@ static const void *mac_yregs[4] =
 
 
 
-/*===========================================================================
-    SHIFT register reading
-===========================================================================*/
-
 #define SHIFT_GETXREG_UNSIGNED(x) (*(UINT16 *)shift_xregs[x])
 #define SHIFT_GETXREG_SIGNED(x)   (*( INT16 *)shift_xregs[x])
 
@@ -779,10 +725,6 @@ static const void *shift_xregs[8] =
 };
 
 
-
-/*===========================================================================
-    ALU operations (result in AR)
-===========================================================================*/
 
 static void alu_op_ar(int op)
 {
@@ -918,10 +860,6 @@ static void alu_op_ar(int op)
 
 
 
-/*===========================================================================
-    ALU operations (result in AR, constant yop)
-===========================================================================*/
-
 static void alu_op_ar_const(int op)
 {
 	INT32 xop = (op >> 8) & 7;
@@ -1043,10 +981,6 @@ static void alu_op_ar_const(int op)
 }
 
 
-
-/*===========================================================================
-    ALU operations (result in AF)
-===========================================================================*/
 
 static void alu_op_af(int op)
 {
@@ -1179,10 +1113,6 @@ static void alu_op_af(int op)
 
 
 
-/*===========================================================================
-    ALU operations (result in AF, constant yop)
-===========================================================================*/
-
 static void alu_op_af_const(int op)
 {
 	INT32 xop = (op >> 8) & 7;
@@ -1301,10 +1231,6 @@ static void alu_op_af_const(int op)
 }
 
 
-
-/*===========================================================================
-    ALU operations (no result)
-===========================================================================*/
 
 static void alu_op_none(int op)
 {
@@ -1430,10 +1356,6 @@ static void alu_op_none(int op)
 }
 
 
-
-/*===========================================================================
-    MAC operations (result in MR)
-===========================================================================*/
 
 static void mac_op_mr(int op)
 {
@@ -1579,10 +1501,6 @@ static void mac_op_mr(int op)
 
 
 
-/*===========================================================================
-    MAC operations (result in MR, yop == xop)
-===========================================================================*/
-
 static void mac_op_mr_xop(int op)
 {
 	INT8 shift = ((adsp2100.mstat & MSTAT_INTEGER) >> 4) ^ 1;
@@ -1710,10 +1628,6 @@ static void mac_op_mr_xop(int op)
 }
 
 
-
-/*===========================================================================
-    MAC operations (result in MF)
-===========================================================================*/
 
 static void mac_op_mf(int op)
 {
@@ -1856,10 +1770,6 @@ static void mac_op_mf(int op)
 
 
 
-/*===========================================================================
-    MAC operations (result in MF, yop == xop)
-===========================================================================*/
-
 static void mac_op_mf_xop(int op)
 {
 	INT8 shift = ((adsp2100.mstat & MSTAT_INTEGER) >> 4) ^ 1;
@@ -1984,10 +1894,6 @@ static void mac_op_mf_xop(int op)
 }
 
 
-
-/*===========================================================================
-    SHIFT operations (result in SR/SE/SB)
-===========================================================================*/
 
 static void shift_op(int op)
 {
@@ -2166,10 +2072,6 @@ static void shift_op(int op)
 }
 
 
-
-/*===========================================================================
-    Immediate SHIFT operations (result in SR/SE/SB)
-===========================================================================*/
 
 static void shift_op_imm(int op)
 {

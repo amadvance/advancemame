@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -73,16 +69,14 @@ VIDEO_START( kchamp )
 	return 0;
 }
 
-/*
-        Sprites
-        -------
-        Offset          Encoding
-            0             YYYYYYYY
-            1             TTTTTTTT
-            2             FGGTCCCC
-            3             XXXXXXXX
-*/
-
+/**
+ * Sprites
+ * Offset          Encoding
+ *     0             YYYYYYYY
+ *     1             TTTTTTTT
+ *     2             FGGTCCCC
+ *     3             XXXXXXXX
+ */
 static void kchamp_draw_sprites( mame_bitmap *bitmap )
 {
 	int offs;

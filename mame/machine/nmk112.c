@@ -1,13 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex W. Jackson
-/*  NMK112 - NMK custom IC for bankswitching the sample ROMs of a pair of
-    OKI6295 ADPCM chips
-
-    The address space of each OKI6295 is divided into four banks, each one
-    independently controlled. The sample table at the beginning of the
-    address space may be divided in four pages as well, banked together
-    with the sample data.  This allows each of the four voices on the chip
-    to play a sample from a different bank at the same time. */
+/*
+ * NMK112 - NMK custom IC for bankswitching the sample ROMs of a pair of
+ * OKI6295 ADPCM chips
+ *
+ * The address space of each OKI6295 is divided into four banks, each one
+ * independently controlled. The sample table at the beginning of the
+ * address space may be divided in four pages as well, banked together
+ * with the sample data.  This allows each of the four voices on the chip
+ * to play a sample from a different bank at the same time.
+ */
 
 #include "driver.h"
 #include "nmk112.h"

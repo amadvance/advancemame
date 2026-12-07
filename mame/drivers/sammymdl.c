@@ -1,88 +1,82 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/*************************************************************************************************************
-
-                                               -= Sammy Medal Games =-
-
-                                                 driver by Luca Elia
-
-CPU     :   Kawasaki KL5C80A12CFP (Z80 Compatible High Speed Microcontroller)
-Video   :   TAXAN KY-3211
-Sound   :   OKI M9810B
-NVRAM   :   93C46 and battery backed RAM
-
-Cartridge based system. Carts contain just some 16Mb flash eeproms.
-
-Info from Tatsuya Fujita:
-
-According to some news articles for the AOU show 2002 and 2003 the correct system name
-is "Treasure Fall" (despite the cart label is "Treasure Hall").
-
-Dumped games:
-
-1999 Dokidoki Kingyo Sukui
-1999 Shatekids
-2000 Animal Catch
-2000 Itazura Monkey
-2000 Pye-nage Taikai
-2000 Taihou de Doboon
-2001 Hae Hae Ka Ka Ka
-2001 Kotekitai Slot
-2002 Gun Kids
-2003 Go Go Cowboy (EN, prize)
-2003 Wantouchable
-
---------------------------------------------------------------------------------------
-
-PCB:
-
-  Sammy AM3AHF-01 SC MAIN PCB VER2 (Etched)
-  MAIN PCB VER2 VM12-6001-0 (Sticker)
-
-CPU:
-
-  KAWASAKI KL5C80A12CFP (@U1) - Z80 Compatible High Speed Microcontroller
-  XTAL 20 MHz  (@X1)
-  MX29F040TC-12 VM1211L01 (@U2) - 4M-bit [512kx8] CMOS Equal Sector Flash Memory
-  BSI BS62LV256SC-70      (@U4) - Very Low Power/Voltage CMOS SRAM 32K X 8 bit
-  (or Toshiba TC55257DFL-70L)
-
-Video:
-
-  TAXAN KY-3211 (@U17)
-  OKI M548262-60 (@U18) - 262144-Word x 8-Bit Multiport DRAM
-  XTAL 27 MHz (@X3)
-
-Sound:
-
-  OKI M9810B (@U11)
-  XTAL 4.09 MHz (@X2)
-  Trimmer (@VR1)
-  Toshiba TA7252AP (@U16) - 5.9W Audio Power Amplifier
-
-Other:
-
-  Xilinx XC9536 VM1212F01 (@U5) - In-System Programmable CPLD
-  MX29F0?TC (@U3) - Empty 32 Pin DIP Socket
-  M5295A (@U8) - Watchdog Timer (Near CUT-DEBUG MODE Jumper)
-  M93C46MN6T (@U6) - Serial EEPROM
-  RTC8564 (@U7) - not populated
-  SN75C1168 (@U10) - Dual RS-422 Transceiver
-  Cell Battery (@BAT)
-  25 Pin Edge Connector
-  56 Pin Cartridge Connector
-  6 Pin Connector - +5V (1), GND (2), TCLK (3), TDO (4), TDI (5), TMS (6)
-
-On Go Go Cowboy, U2 and U10 are unpopulated, but U3 is occupied by a
-ST M27C4001-10F1 EPROM.
-
---------------------------------------------------------------------------------------
-
-Notes:
-
-- "BACKUP RAM NG" error: in test mode, choose "SET MODE" -> "RAM CLEAR" and keep the button pressed for long.
-
-*************************************************************************************************************/
+/*
+ *                                                -= Sammy Medal Games =-
+ *
+ *                                                  driver by Luca Elia
+ *
+ * CPU     :   Kawasaki KL5C80A12CFP (Z80 Compatible High Speed Microcontroller)
+ * Video   :   TAXAN KY-3211
+ * Sound   :   OKI M9810B
+ * NVRAM   :   93C46 and battery backed RAM
+ *
+ * Cartridge based system. Carts contain just some 16Mb flash eeproms.
+ *
+ * Info from Tatsuya Fujita:
+ *
+ * According to some news articles for the AOU show 2002 and 2003 the correct system name
+ * is "Treasure Fall" (despite the cart label is "Treasure Hall").
+ *
+ * Dumped games:
+ *
+ * 1999 Dokidoki Kingyo Sukui
+ * 1999 Shatekids
+ * 2000 Animal Catch
+ * 2000 Itazura Monkey
+ * 2000 Pye-nage Taikai
+ * 2000 Taihou de Doboon
+ * 2001 Hae Hae Ka Ka Ka
+ * 2001 Kotekitai Slot
+ * 2002 Gun Kids
+ * 2003 Go Go Cowboy (EN, prize)
+ * 2003 Wantouchable
+ *
+ * PCB:
+ *
+ *   Sammy AM3AHF-01 SC MAIN PCB VER2 (Etched)
+ *   MAIN PCB VER2 VM12-6001-0 (Sticker)
+ *
+ * CPU:
+ *
+ *   KAWASAKI KL5C80A12CFP (@U1) - Z80 Compatible High Speed Microcontroller
+ *   XTAL 20 MHz  (@X1)
+ *   MX29F040TC-12 VM1211L01 (@U2) - 4M-bit [512kx8] CMOS Equal Sector Flash Memory
+ *   BSI BS62LV256SC-70      (@U4) - Very Low Power/Voltage CMOS SRAM 32K X 8 bit
+ *   (or Toshiba TC55257DFL-70L)
+ *
+ * Video:
+ *
+ *   TAXAN KY-3211 (@U17)
+ *   OKI M548262-60 (@U18) - 262144-Word x 8-Bit Multiport DRAM
+ *   XTAL 27 MHz (@X3)
+ *
+ * Sound:
+ *
+ *   OKI M9810B (@U11)
+ *   XTAL 4.09 MHz (@X2)
+ *   Trimmer (@VR1)
+ *   Toshiba TA7252AP (@U16) - 5.9W Audio Power Amplifier
+ *
+ * Other:
+ *
+ *   Xilinx XC9536 VM1212F01 (@U5) - In-System Programmable CPLD
+ *   MX29F0?TC (@U3) - Empty 32 Pin DIP Socket
+ *   M5295A (@U8) - Watchdog Timer (Near CUT-DEBUG MODE Jumper)
+ *   M93C46MN6T (@U6) - Serial EEPROM
+ *   RTC8564 (@U7) - not populated
+ *   SN75C1168 (@U10) - Dual RS-422 Transceiver
+ *   Cell Battery (@BAT)
+ *   25 Pin Edge Connector
+ *   56 Pin Cartridge Connector
+ *   6 Pin Connector - +5V (1), GND (2), TCLK (3), TDO (4), TDI (5), TMS (6)
+ *
+ * On Go Go Cowboy, U2 and U10 are unpopulated, but U3 is occupied by a
+ * ST M27C4001-10F1 EPROM.
+ *
+ * Notes:
+ *
+ * - "BACKUP RAM NG" error: in test mode, choose "SET MODE" -> "RAM CLEAR" and keep the button pressed for long.
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -92,16 +86,14 @@ Notes:
 #include "sound/okim9810.h"
 
 
-/***************************************************************************
-
-    Hardware layout
-
-    The CPU is a Z80 with a 1 MB physical address space reached through a
-    MMU with 1 KB pages. The memory is emulated as a flat 1 MB array and the
-    CPU sees it through a translation table, used both for the data accesses
-    and for the opcode fetches.
-
-***************************************************************************/
+/*
+ * Hardware layout
+ *
+ * The CPU is a Z80 with a 1 MB physical address space reached through a
+ * MMU with 1 KB pages. The memory is emulated as a flat 1 MB array and the
+ * CPU sees it through a translation table, used both for the data accesses
+ * and for the opcode fetches.
+ */
 
 #define PHYS_SIZE 0x100000
 
@@ -140,12 +132,6 @@ static UINT8 portb_data[3], portb_direction;
 
 static mame_bitmap *sprite_bitmap;
 
-
-/***************************************************************************
-
-    KP69 interrupt controller
-
-***************************************************************************/
 
 static struct
 {
@@ -368,12 +354,6 @@ static WRITE8_HANDLER( kp69_w )
 }
 
 
-/***************************************************************************
-
-    MMU
-
-***************************************************************************/
-
 static OPBASE_HANDLER( sammymdl_opbase )
 {
 	unsigned page = (address & 0xffff) >> 10;
@@ -489,23 +469,21 @@ static void map_pages(UINT32 start, UINT32 end, int type)
 }
 
 
-/***************************************************************************
-
-    Video
-
-    Sprite entry (0x10 bytes):
-
-    00      color (low 4 bits)
-    01      bit 6 = 256 colors, bit 4 = flip x, bit 3 = flip y, bit 2 = enabled, bits 1-0 = priority (0 = front)
-    02-03   tile code
-    04-05   bits 15-11 = x tiles - 1, bits 9-0 = x
-    06-07   bits 15-11 = y tiles - 1, bits 9-0 = y
-    08-09   destination x delta (0x100 = no zoom)
-    0a-0b   destination y delta
-    0c-0d   source x
-    0e-0f   source y
-
-***************************************************************************/
+/*
+ * Video
+ *
+ * Sprite entry (0x10 bytes):
+ *
+ * 00      color (low 4 bits)
+ * 01      bit 6 = 256 colors, bit 4 = flip x, bit 3 = flip y, bit 2 = enabled, bits 1-0 = priority (0 = front)
+ * 02-03   tile code
+ * 04-05   bits 15-11 = x tiles - 1, bits 9-0 = x
+ * 06-07   bits 15-11 = y tiles - 1, bits 9-0 = y
+ * 08-09   destination x delta (0x100 = no zoom)
+ * 0a-0b   destination y delta
+ * 0c-0d   source x
+ * 0e-0f   source y
+ */
 
 #define SPRITERAM (physmem + 0x70000)
 
@@ -768,12 +746,6 @@ static void vregs_w(int offset, UINT8 data)
 }
 
 
-/***************************************************************************
-
-    I/O
-
-***************************************************************************/
-
 static const UINT8 portb_masks[4] = { 0x00, 0x0f, 0xf0, 0xff };
 
 static UINT8 portb_dir_mask(int n)
@@ -964,11 +936,7 @@ static WRITE8_HANDLER( hopper_w )
 
 #define TIMER_CLOCK 10000000.0
 
-/***************************************************************************
-
-    Timer A (two channels, only the frequency divide modes are working)
-
-***************************************************************************/
+/* Timer A (two channels, only the frequency divide modes are working) */
 
 static void *timera_count_timer[2], *timera_pulse_timer[2];
 static UINT8 timera_status[2], timera_tmp[2];
@@ -1176,11 +1144,7 @@ static WRITE8_HANDLER( timera_w )
 	}
 }
 
-/***************************************************************************
-
-    Timer B (three channels, only the interrupt strobes are used)
-
-***************************************************************************/
+/* Timer B (three channels, only the interrupt strobes are used) */
 
 
 static void *timerb_timer[3];
@@ -1301,12 +1265,6 @@ static WRITE8_HANDLER( timerb_w )
 	}
 }
 
-/***************************************************************************
-
-    Memory maps
-
-***************************************************************************/
-
 static ADDRESS_MAP_START( sammymdl_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xffff) AM_READWRITE(memory_r, memory_w)
 ADDRESS_MAP_END
@@ -1327,12 +1285,6 @@ static ADDRESS_MAP_START( sammymdl_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xc0, 0xc0) AM_WRITE(MWA8_NOP)
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-
-    Graphics layout
-
-***************************************************************************/
 
 static const gfx_layout layout_16x16x4 =
 {
@@ -1363,12 +1315,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-
-/***************************************************************************
-
-    Input ports
-
-***************************************************************************/
 
 INPUT_PORTS_START( sammymdl )
 	PORT_START_TAG("BUTTON")
@@ -1429,12 +1375,6 @@ INPUT_PORTS_START( gocowboy )
 	PORT_BIT( 0xff, IP_ACTIVE_LOW, IPT_UNKNOWN )
 INPUT_PORTS_END
 
-
-/***************************************************************************
-
-    Machine drivers
-
-***************************************************************************/
 
 static void vblank_end(int level)
 {
@@ -1523,8 +1463,10 @@ static NVRAM_HANDLER( sammymdl )
 		{
 			memset(physmem + nvram_base, 0, nvram_size);
 
-			/* the backup ram test of the BIOS fails, and keeps failing on the next boots,
-			   without this signature: start with a state that passes it */
+			/*
+			 * the backup ram test of the BIOS fails, and keeps failing on the next boots,
+			 * without this signature: start with a state that passes it
+			 */
 			if (variant != VARIANT_GOCOWBOY)
 			{
 				physmem[nvram_base] = 0xaa;
@@ -1581,12 +1523,6 @@ static MACHINE_DRIVER_START( tdoboon )
 	MDRV_VISIBLE_AREA(0, 0x140-1, 0+4, 0xf0+4-1)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-    ROMs loading
-
-***************************************************************************/
 
 SYSTEM_BIOS_START( sammymdl )
 	SYSTEM_BIOS_ADD( 0, "v5", "IPL Ver. 5.0" )
@@ -1674,12 +1610,6 @@ ROM_START( gocowboy )
 	ROM_LOAD( "st93c46.u6", 0x00, 0x80, CRC(1af2d376) SHA1(afbe953f1a9ff0152fe1092a83482695dbe5e75d) )
 ROM_END
 
-
-/***************************************************************************
-
-    Driver initialization
-
-***************************************************************************/
 
 static void init_memory(int type, UINT32 nvram_start, UINT32 nvram_len)
 {
@@ -1789,12 +1719,6 @@ static DRIVER_INIT( gocowboy )
 	init_memory(VARIANT_GOCOWBOY, 0x60000, 0x8000);
 }
 
-
-/***************************************************************************
-
-    Game drivers
-
-***************************************************************************/
 
 DEVICEB( 1999, sammymdl,          sammymdl, "Sammy", "Sammy Medal Game System BIOS" )
 

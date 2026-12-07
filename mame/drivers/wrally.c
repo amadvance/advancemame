@@ -1,78 +1,71 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia, Mike Coates, Nicola Salmoria, Miguel Angel Horna
-/***************************************************************************
-
-World Rally (c) 1993 Gaelco (Designed & Developed by Zigurat. Produced by Gaelco)
-
-Driver by Manuel Abadia <manu@teleline.es>
-
-Thanks to GAELCO SA for the DS5002FP code and information about the encryption
-
-Main PCB components:
-====================
-
-CPUs related:
-=============
-* 1xDS5002FP @ D12 (Dallas security processor @ 12 MHz)
-* 1xHM62256ALFP-8T (32KB NVSRAM) @ C11 (encrypted DS5002FP program code)
-* 1xLithium cell
-* 2xMS6264A-20NC (8KB SRAM) @ D14 & D15 (shared memory between M68000 & DS5002FP)
-* 4x74LS157 (Quad 2 input multiplexer) @ F14, F15, F16 & F17 (used to select M68000 or DS5002FP address bus)
-* 4x74LS245 (Octal bus transceiver) @ C14, C15, C16 & C17 (used to store shared RAM data)
-* 2x74LS373 (Octal tristate latch) @ D16 & D17 (used by DS5002FP to access data from shared RAM)
-* 1xMC68000P12 @ C20 (Motorola 68000 @ 12 MHz)
-* 1xOSC24MHz @ B20
-* 2xM27C4001 @ C22 & C23 (M68000 program ROMs)
-* 1xPAL20L8 @ B23 (handles 1st level M68000 memory map)
-    0 -> DTACK (M68000 data ack)
-    1 -> SELACT
-    2 -> Input/sound (see below)
-    3 -> ACTEXT
-    4 -> SELMOV
-    5 -> CSW
-    6 -> CSR
-    7 -> EXT
-
-* 1x74LS138 (3 to 8 line decoder) @ B13 (handles 2nd level M68000 memory map)
-    0 -> IN0    DIPSW #1 & #2
-    1 -> IN1    Joystick 1P & 2P, COINSW, STARTSW
-    2 -> IN2    Wheel input
-    3 -> -
-    4 -> IN4    TESTSW & SERVICESW
-    5 -> OUT (see below)
-    6 -> CSBAN  OKIM6295 bankswitch
-    7 -> CSSON  OKIM6295 R/W
-
-* 1x74LS259 (8 bit addressable latches) @A7 (handles 3rd level M68000 memory map)
-    0 -> Coin lockout 1
-    1 -> Coin lockout 2
-    2 -> Coin counter 1
-    3 -> Coin counter 2
-    4 -> Sound muting
-    5 -> flip screen
-    6 -> ENA/D?
-    7 -> CKA/D?
-
-Sound related:
-==============
-* 1xOKIM6295 @ C6
-* 2xM27C4001 @ C1 & C3 (OKI ADPCM samples)
-* 1xPAL16R4 @ E2 (handles OKI ROM banking)
-
-Graphics related:
-=================
-* 1xOSC30MHz @ D5
-* 2xTPC1020AFN-84C (FPGA) @ G8 & G13 (GFX processing)
-* 2xMS6264A-20NC (8KB SRAM) @ I16 & I17 (Video RAM)
-* 4xUM6116BK-25 (2KB SRAM) @ H1, H2, H4 & H5
-* 2xUM6116BK-25 (2KB SRAM) @ H22 & H23
-
-Palette related:
-================
-* 2xMS6264A-20NC (8KB SRAM) @ C8 & C9 (palette RAM (xxxxBBBBRRRRGGGG))
-* 2x74HCT273 (octal D-Type flip-flop with clear) @ B8 & B9 (connected to RGB output)
-
-***************************************************************************/
+/*
+ * World Rally (c) 1993 Gaelco (Designed & Developed by Zigurat. Produced by Gaelco)
+ *
+ * Driver by Manuel Abadia <manu@teleline.es>
+ *
+ * Thanks to GAELCO SA for the DS5002FP code and information about the encryption
+ *
+ * Main PCB components:
+ *
+ * CPUs related:
+ * * 1xDS5002FP @ D12 (Dallas security processor @ 12 MHz)
+ * * 1xHM62256ALFP-8T (32KB NVSRAM) @ C11 (encrypted DS5002FP program code)
+ * * 1xLithium cell
+ * * 2xMS6264A-20NC (8KB SRAM) @ D14 & D15 (shared memory between M68000 & DS5002FP)
+ * * 4x74LS157 (Quad 2 input multiplexer) @ F14, F15, F16 & F17 (used to select M68000 or DS5002FP address bus)
+ * * 4x74LS245 (Octal bus transceiver) @ C14, C15, C16 & C17 (used to store shared RAM data)
+ * * 2x74LS373 (Octal tristate latch) @ D16 & D17 (used by DS5002FP to access data from shared RAM)
+ * * 1xMC68000P12 @ C20 (Motorola 68000 @ 12 MHz)
+ * * 1xOSC24MHz @ B20
+ * * 2xM27C4001 @ C22 & C23 (M68000 program ROMs)
+ * * 1xPAL20L8 @ B23 (handles 1st level M68000 memory map)
+ *     0 -> DTACK (M68000 data ack)
+ *     1 -> SELACT
+ *     2 -> Input/sound (see below)
+ *     3 -> ACTEXT
+ *     4 -> SELMOV
+ *     5 -> CSW
+ *     6 -> CSR
+ *     7 -> EXT
+ *
+ * * 1x74LS138 (3 to 8 line decoder) @ B13 (handles 2nd level M68000 memory map)
+ *     0 -> IN0    DIPSW #1 & #2
+ *     1 -> IN1    Joystick 1P & 2P, COINSW, STARTSW
+ *     2 -> IN2    Wheel input
+ *     3 -> -
+ *     4 -> IN4    TESTSW & SERVICESW
+ *     5 -> OUT (see below)
+ *     6 -> CSBAN  OKIM6295 bankswitch
+ *     7 -> CSSON  OKIM6295 R/W
+ *
+ * * 1x74LS259 (8 bit addressable latches) @A7 (handles 3rd level M68000 memory map)
+ *     0 -> Coin lockout 1
+ *     1 -> Coin lockout 2
+ *     2 -> Coin counter 1
+ *     3 -> Coin counter 2
+ *     4 -> Sound muting
+ *     5 -> flip screen
+ *     6 -> ENA/D?
+ *     7 -> CKA/D?
+ *
+ * Sound related:
+ * * 1xOKIM6295 @ C6
+ * * 2xM27C4001 @ C1 & C3 (OKI ADPCM samples)
+ * * 1xPAL16R4 @ E2 (handles OKI ROM banking)
+ *
+ * Graphics related:
+ * * 1xOSC30MHz @ D5
+ * * 2xTPC1020AFN-84C (FPGA) @ G8 & G13 (GFX processing)
+ * * 2xMS6264A-20NC (8KB SRAM) @ I16 & I17 (Video RAM)
+ * * 4xUM6116BK-25 (2KB SRAM) @ H1, H2, H4 & H5
+ * * 2xUM6116BK-25 (2KB SRAM) @ H22 & H23
+ *
+ * Palette related:
+ * * 2xMS6264A-20NC (8KB SRAM) @ C8 & C9 (palette RAM (xxxxBBBBRRRRGGGG))
+ * * 2x74HCT273 (octal D-Type flip-flop with clear) @ B8 & B9 (connected to RGB output)
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"

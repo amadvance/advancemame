@@ -1,31 +1,25 @@
 // license:LGPL-2.1+
 // copyright-holders:R. Belmont, Brad Martin
-/***************************************************************************
-
-  snes.c
-
-  File to handle the sound emulation of the Nintendo Super NES.
-
-  By R. Belmont, adapted from OpenSPC 0.3.99 by Brad Martin with permission.
-  Thanks to Brad and also to Charles Bilyu? of SNeESe.
-
-  OpenSPC's license terms (the LGPL) follow:
-
- ---------------------------------------------------------------------------
-
-  Copyright (c) 2003-2005 Brad Martin.
-
-  OpenSPC is free software; you can redistribute it and/or modify
-  it under the terms of the GNU Lesser General Public License as published by
-  the Free Software Foundation; either version 2 of the License, or
-  (at your option) any later version.
-
-  OpenSPC is distributed in the hope that it will be useful,
-  but WITHOUT ANY WARRANTY; without even the implied warranty of
-  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-  GNU Lesser General Public License for more details.
-
-***************************************************************************/
+/*
+ * File to handle the sound emulation of the Nintendo Super NES.
+ *
+ * By R. Belmont, adapted from OpenSPC 0.3.99 by Brad Martin with permission.
+ * Thanks to Brad and also to Charles Bilyu? of SNeESe.
+ *
+ * OpenSPC's license terms (the LGPL) follow:
+ *
+ * Copyright (c) 2003-2005 Brad Martin.
+ *
+ * OpenSPC is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * OpenSPC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -110,8 +104,6 @@ static const int gauss[]=
 	0x517, 0x518, 0x518, 0x518, 0x518, 0x518, 0x519, 0x519
 };
 
-/*========== DEFINES ==========*/
-
 #undef DEBUG
 #undef DBG_KEY
 #undef DBG_ENV
@@ -125,8 +117,6 @@ static const int gauss[]=
 
 #define CPU_RATE        ( 1024000 )
 #define SAMP_FREQ       ( 32000 )
-
-/*========== VARIABLES ==========*/
 
 static int                     keyed_on;
 static int                     keys;       /* 8-bits for 8 voices          */
@@ -144,10 +134,10 @@ static int              FIRptr;
 static int              echo_ptr;
 #endif
 
-/*========== CONSTANTS ==========*/
-
-/* Original SPC DSP took samples 32000 times a second, which is once every
-   (1024000/32000 = 32) cycles. */
+/*
+ * Original SPC DSP took samples 32000 times a second, which is once every
+ * (1024000/32000 = 32) cycles.
+ */
 static const int               TS_CYC = CPU_RATE / SAMP_FREQ;
 
 /* Ptrs to Gaussian table */
@@ -158,9 +148,11 @@ static const int *      G4 = &gauss[ 0   ];
 
 static const int        mask = 0xFF;
 
-/* This table is for envelope timing.  It represents the number of counts
-   that should be subtracted from the counter each sample period (32kHz).
-   The counter starts at 30720 (0x7800). */
+/*
+ * This table is for envelope timing.  It represents the number of counts
+ * that should be subtracted from the counter each sample period (32kHz).
+ * The counter starts at 30720 (0x7800).
+ */
 static const int        CNT_INIT = 0x7800;
 static const int        ENVCNT[ 0x20 ]
   = {
@@ -170,13 +162,11 @@ static const int        ENVCNT[ 0x20 ]
     0x0C00, 0x0F00, 0x1400, 0x1800, 0x1E00, 0x2800, 0x3C00, 0x7800
     };
 
-/*========== MACROS ==========*/
-
 /* Make reading the ADSR code easier */
 #define SL( v )         ( DSPregs[ ( ( v ) << 4 ) + 6 ] >> 5 )
-                                    /* Returns SUSTAIN level        */
+                                    /* Returns SUSTAIN level */
 #define SR( v )         ( DSPregs[ ( ( v ) << 4 ) + 6 ] & 0x1F )
-                                    /* Returns SUSTAIN rate         */
+                                    /* Returns SUSTAIN rate */
 
 /* Handle endianness */
 #ifdef MSB_FIRST
@@ -189,16 +179,12 @@ static const int        ENVCNT[ 0x20 ]
 #define MEtoLE16( x )   ( x )
 #endif
 
-/*========== PROCEDURES ==========*/
-
 static int AdvanceEnvelope          /* Run envelope step & retn ENVX*/
     (
     int                 v           /* Voice to process envelope for*/
     );
 
 /* Privately shared functions (for internal library use only) */
-
-/***** DSP_Reset *****/
 
 void DSP_Reset                      /* Reset emulated DSP           */
     ( void )
@@ -233,8 +219,6 @@ DSPregs[ 0x5C ]  = 0;
 }   /* DSP_Reset() */
 
 
-/***** DSP_Update *****/
-
 void DSP_Update                     /* Mix one sample of audio      */
     (
     short *             sound_ptr   /* Pointer to mix audio into    */
@@ -265,11 +249,13 @@ if( DSPregs[ 0x6C ] & 0x80 )
     DSP_Reset();
     }
 
-/* Here we check for keys on/off.  Docs say that successive writes to KON/KOF
-   must be separated by at least 2 Ts periods or risk being neglected.
-   Therefore DSP only looks at these during an update, and not at the time of
-   the write.  Only need to do this once however, since the regs haven't
-   changed over the whole period we need to catch up with. */
+/*
+ * Here we check for keys on/off.  Docs say that successive writes to KON/KOF
+ * must be separated by at least 2 Ts periods or risk being neglected.
+ * Therefore DSP only looks at these during an update, and not at the time of
+ * the write.  Only need to do this once however, since the regs haven't
+ * changed over the whole period we need to catch up with.
+ */
 #ifdef DBG_KEY
 DSPregs[ 0x4C ] &= mask;
 #endif
@@ -277,9 +263,11 @@ DSPregs[ 0x4C ] &= mask;
 /* Keying on a voice resets that bit in ENDX */
 DSPregs[ 0x7C ] &= ~DSPregs[ 0x4C ];
 
-/* Question: what is the expected behavior when pitch modulation is enabled on
-   voice 0?  Jurassic Park 2 does this.  For now, using outx of zero for first
-   voice. */
+/*
+ * Question: what is the expected behavior when pitch modulation is enabled on
+ * voice 0?  Jurassic Park 2 does this.  For now, using outx of zero for first
+ * voice.
+ */
 outx = 0;
 /* Same table for noise and envelope */
 noise_cnt -= ENVCNT[ DSPregs[ 0x6C ] & 0x1F ];
@@ -322,11 +310,13 @@ for( v = 0, m = 1, V = 0; v < 8; v++, V += 16, m <<= 1 )
         vp->sampptr    = 0;
         vp->mixfrac    = 3 * 4096;
 
-        /* NOTE: Real SNES does *not* appear to initialize the envelope
-           counter to anything in particular.  The first cycle always seems to
-           come at a random time sooner than expected; as yet, I have been
-           unable to find any pattern.  I doubt it will matter though, so
-           we'll go ahead and do the full time for now. */
+        /*
+         * NOTE: Real SNES does *not* appear to initialize the envelope
+         * counter to anything in particular.  The first cycle always seems to
+         * come at a random time sooner than expected; as yet, I have been
+         * unable to find any pattern.  I doubt it will matter though, so
+         * we'll go ahead and do the full time for now.
+         */
         vp->envcnt   = CNT_INIT;
         vp->envstate = ATTACK;
         }
@@ -365,8 +355,10 @@ for( v = 0, m = 1, V = 0; v < 8; v++, V += 16, m <<= 1 )
               & 0x3FFF;
 
 #ifndef NO_PMOD
-    /* Pitch mod uses OUTX from last voice for this one.  Luckily we haven't
-       modified OUTX since it was used for last voice. */
+    /*
+     * Pitch mod uses OUTX from last voice for this one.  Luckily we haven't
+     * modified OUTX since it was used for last voice.
+     */
     if(DSPregs[ 0x2D ] & m )
         {
 #ifdef DBG_PMOD
@@ -388,19 +380,23 @@ for( v = 0, m = 1, V = 0; v < 8; v++, V += 16, m <<= 1 )
 
     for( ; vp->mixfrac >= 0; vp->mixfrac -= 4096 )
         {
-        /* This part performs the BRR decode 'on-the-fly'.  This is more
-           correct than the old way, which could be fooled if the data and/or
-           the loop point changed while the sample was playing, or if the BRR
-           decode didn't produce the same result every loop because of the
-           filters.  The event interface still has no chance of keeping up
-           with those kinds of tricks, though. */
+        /*
+         * This part performs the BRR decode 'on-the-fly'.  This is more
+         * correct than the old way, which could be fooled if the data and/or
+         * the loop point changed while the sample was playing, or if the BRR
+         * decode didn't produce the same result every loop because of the
+         * filters.  The event interface still has no chance of keeping up
+         * with those kinds of tricks, though.
+         */
         if( !vp->header_cnt )
             {
             if( vp->end & 1 )
                 {
-                /* Docs say ENDX bit is set when decode of block with source
-                   end flag set is done.  Does this apply to looping samples?
-                   Some info I've seen suggests yes. */
+                /*
+                 * Docs say ENDX bit is set when decode of block with source
+                 * end flag set is done.  Does this apply to looping samples?
+                 * Some info I've seen suggests yes.
+                 */
                 DSPregs[ 0x7C ] |= m;
                 if( vp->end & 2 )
                     {
@@ -476,11 +472,13 @@ for( v = 0, m = 1, V = 0; v < 8; v++, V += 16, m <<= 1 )
                );
 #endif
 
-        /* For invalid ranges (D,E,F): if the nybble is negative, the result
-           is F000.  If positive, 0000.  Nothing else like previous range,
-           etc. seems to have any effect.  If range is valid, do the shift
-           normally.  Note these are both shifted right once to do the filters
-           properly, but the output will be shifted back again at the end. */
+        /*
+         * For invalid ranges (D,E,F): if the nybble is negative, the result
+         * is F000.  If positive, 0000.  Nothing else like previous range,
+         * etc. seems to have any effect.  If range is valid, do the shift
+         * normally.  Note these are both shifted right once to do the filters
+         * properly, but the output will be shifted back again at the end.
+         */
         if( vp->range <= 0xC )
             {
             outx = ( outx << vp->range ) >> 1;
@@ -570,11 +568,13 @@ for( v = 0, m = 1, V = 0; v < 8; v++, V += 16, m <<= 1 )
         }
     else
         {
-        /* Perform 4-Point Gaussian interpolation.  Take an approximation of a
-           Gaussian bell-curve, and move it through the sample data at a rate
-           determined by the pitch.  The sample output at any given time is
-           the sum of the products of each input sample point with the value
-           of the bell-curve corresponding to that point. */
+        /*
+         * Perform 4-Point Gaussian interpolation.  Take an approximation of a
+         * Gaussian bell-curve, and move it through the sample data at a rate
+         * determined by the pitch.  The sample output at any given time is
+         * the sum of the products of each input sample point with the value
+         * of the bell-curve corresponding to that point.
+         */
         vl  = vp->mixfrac >> 4;
         vr  = ( ( G4[ -vl-1 ] * vp->sampbuf[ vp->sampptr ] ) >> 11 ) & ~1;
         vr += ( ( G3[ -vl ]
@@ -582,10 +582,12 @@ for( v = 0, m = 1, V = 0; v < 8; v++, V += 16, m <<= 1 )
         vr += ( ( G2[ vl ]
                 * vp->sampbuf[ ( vp->sampptr + 2 ) & 3 ] ) >> 11 ) & ~1;
 
-        /* This is to do the wrapping properly.  Based on my tests with the
-           SNES, it appears clipping is done only if it is the fourth addition
-           that would cause a wrap.  If it has already wrapped before the
-           fourth addition, it is not clipped. */
+        /*
+         * This is to do the wrapping properly.  Based on my tests with the
+         * SNES, it appears clipping is done only if it is the fourth addition
+         * that would cause a wrap.  If it has already wrapped before the
+         * fourth addition, it is not clipped.
+         */
         vr  = ( signed short )vr;
         vr += ( ( G1[ vl ]
                 * vp->sampbuf[ ( vp->sampptr + 3 ) & 3 ] ) >> 11 ) & ~1;
@@ -639,8 +641,10 @@ outl = ( outl * ( signed char )DSPregs[ 0x0C ] ) >> 7;
 outr = ( outr * ( signed char )DSPregs[ 0x1C ] ) >> 7;
 
 #ifndef NO_ECHO
-/* Perform echo.  First, read mem at current location, and put those samples
-   into the FIR filter queue. */
+/*
+ * Perform echo.  First, read mem at current location, and put those samples
+ * into the FIR filter queue.
+ */
 #ifdef DBG_ECHO
 fprintf(
        stderr,
@@ -702,15 +706,19 @@ fprintf(
        );
 #endif
 
-/* FIRptr is left in the position of the oldest sample, the one that will be
-   replaced next update. */
+/*
+ * FIRptr is left in the position of the oldest sample, the one that will be
+ * replaced next update.
+ */
 outl += vl * ( signed char )DSPregs[ 0x2C ] >> 14;
 outr += vr * ( signed char )DSPregs[ 0x3C ] >> 14;
 
 if( !( DSPregs[ 0x6C ] & 0x20 ) )
     {
-    /* Add the echo feedback back into the original result, and save that into
-       memory for use later. */
+    /*
+     * Add the echo feedback back into the original result, and save that into
+     * memory for use later.
+     */
     echol += vl * ( signed char )DSPregs[ 0x0D ] >> 14;
     if( echol > 32767 )
         {
@@ -801,8 +809,6 @@ if( sound_ptr )
 }   /* DSP_Update() */
 
 
-/***** AdvanceEnvelope *****/
-
 static int AdvanceEnvelope          /* Run envelope step & retn ENVX*/
     (
     int                 v           /* Voice to process envelope for*/
@@ -817,12 +823,14 @@ envx = voice_state[ v ].envx;
 
 if( voice_state[ v ].envstate == RELEASE )
     {
-    /* Docs: "When in the state of "key off". the "click" sound is prevented
-       by the addition of the fixed value 1/256"  WTF???  Alright, I'm going
-       to choose to interpret that this way:  When a note is keyed off, start
-       the RELEASE state, which subtracts 1/256th each sample period (32kHz).
-       Note there's no need for a count because it always happens every
-       update. */
+    /*
+     * Docs: "When in the state of "key off". the "click" sound is prevented
+     * by the addition of the fixed value 1/256"  WTF???  Alright, I'm going
+     * to choose to interpret that this way:  When a note is keyed off, start
+     * the RELEASE state, which subtracts 1/256th each sample period (32kHz).
+     * Note there's no need for a count because it always happens every
+     * update.
+     */
     envx -= 0x8;                    /* 0x8 / 0x800 = 1/256th        */
     if( envx <= 0 )
         {
@@ -852,10 +860,11 @@ if( adsr1 & 0x80 )
     switch( voice_state[ v ].envstate )
         {
         case ATTACK:
-            /* Docs are very confusing.  "AR is multiplied by the fixed value
-               1/64..."  I believe it means to add 1/64th to ENVX once every
-               time ATTACK is updated, and that's what I'm going to implement.
-               */
+            /*
+             * Docs are very confusing.  "AR is multiplied by the fixed value
+             * 1/64..."  I believe it means to add 1/64th to ENVX once every
+             * time ATTACK is updated, and that's what I'm going to implement.
+             */
             t = adsr1 & 0xF;
             if( t == 0xF )
                 {
@@ -896,9 +905,11 @@ if( adsr1 & 0x80 )
             break;
 
         case DECAY:
-            /* Docs: "DR... [is multiplied] by the fixed value 1-1/256."
-               Well, at least that makes some sense.  Multiplying ENVX by
-               255/256 every time DECAY is updated. */
+            /*
+             * Docs: "DR... [is multiplied] by the fixed value 1-1/256."
+             * Well, at least that makes some sense.  Multiplying ENVX by
+             * 255/256 every time DECAY is updated.
+             */
             cnt -= ENVCNT[ ( ( adsr1 >> 3 ) & 0xE ) + 0x10 ];
             if( cnt <= 0 )
                 {
@@ -924,8 +935,10 @@ if( adsr1 & 0x80 )
             break;
 
         case SUSTAIN:
-            /* Docs: "SR [is multiplied] by the fixed value 1-1/256."
-               Multiplying ENVX by 255/256 every time SUSTAIN is updated. */
+            /*
+             * Docs: "SR [is multiplied] by the fixed value 1-1/256."
+             * Multiplying ENVX by 255/256 every time SUSTAIN is updated.
+             */
 #ifdef DBG_ENV
             if( ENVCNT[ SR( v ) ] == 0 )
                 {
@@ -957,26 +970,32 @@ if( adsr1 & 0x80 )
 
             voice_state[ v ].envx = envx;
 
-            /* Note: no way out of this state except by explicit KEY OFF (or
-               switch to GAIN). */
+            /*
+             * Note: no way out of this state except by explicit KEY OFF (or
+             * switch to GAIN).
+             */
             break;
 
-        case RELEASE:   /* Handled earlier to prevent GAIN mode from stopping
-                           KEY OFF events */
+        case RELEASE:
+        /*
+         * Handled earlier to prevent GAIN mode from stopping
+         * KEY OFF events
+         */
             break;
         }
     }
 else
     {
-    /* GAIN mode is set
-       Note: if the game switches between ADSR and GAIN modes partway
-       through, should the count be reset, or should it continue from
-       where it was?  Does the DSP actually watch for that bit to
-       change, or does it just go along with whatever it sees when it
-       performs the update?  I'm going to assume the latter and not
-       update the count, unless I see a game that obviously wants the
-       other behavior.  The effect would be pretty subtle, in any case.
-       */
+    /*
+     * GAIN mode is set
+     * Note: if the game switches between ADSR and GAIN modes partway
+     * through, should the count be reset, or should it continue from
+     * where it was?  Does the DSP actually watch for that bit to
+     * change, or does it just go along with whatever it sees when it
+     * performs the update?  I'm going to assume the latter and not
+     * update the count, unless I see a game that obviously wants the
+     * other behavior.  The effect would be pretty subtle, in any case.
+     */
     t = DSPregs[ ( v << 4 ) + 7 ];
     if( t < 0x80 )
         {
@@ -997,8 +1016,10 @@ else
         switch( t >> 5 )
             {
             case 4:
-                /* Docs: "Decrease (linear): Subtraction of the fixed value
-                   1/64." */
+                /*
+                 * Docs: "Decrease (linear): Subtraction of the fixed value
+                 * 1/64."
+                 */
                 cnt -= ENVCNT[ t & 0x1F ];
                 if( cnt > 0 )
                     {
@@ -1025,8 +1046,10 @@ else
                 break;
 
             case 5:
-                /* Docs: "Drecrease <sic> (exponential): Multiplication by
-                   the fixed value 1-1/256." */
+                /*
+                 * Docs: "Drecrease <sic> (exponential): Multiplication by
+                 * the fixed value 1-1/256."
+                 */
                 cnt -= ENVCNT[ t & 0x1F ];
                 if( cnt > 0 )
                     {
@@ -1049,8 +1072,10 @@ else
                 break;
 
             case 6:
-                /* Docs: "Increase (linear): Addition of the fixed value
-                   1/64." */
+                /*
+                 * Docs: "Increase (linear): Addition of the fixed value
+                 * 1/64."
+                 */
                 cnt -= ENVCNT[ t & 0x1F ];
                 if( cnt > 0 )
                 {
@@ -1077,9 +1102,11 @@ else
                 break;
 
             case 7:
-                /* Docs: "Increase (bent line): Addition of the constant
-                   1/64 up to .75 of the constaint <sic> 1/256 from .75 to
-                   1." */
+                /*
+                 * Docs: "Increase (bent line): Addition of the constant
+                 * 1/64 up to .75 of the constaint <sic> 1/256 from .75 to
+                 * 1."
+                 */
                 cnt -= ENVCNT[ t & 0x1F ];
                 if( cnt > 0 )
                     {
@@ -1125,7 +1152,7 @@ return( envx );
 static void snes_spc_timer( int t )
 {
 	timers[t].counter++;
-	if( timers[t].counter >= spc_ram[0xfa + t] ) // minus =
+	if( timers[t].counter >= spc_ram[0xfa + t] ) /* minus = */
 	{
 		timers[t].counter = 0;
 		spc_ram[0xfd + t]++;
@@ -1184,10 +1211,6 @@ void snes_sh_update( void *param, stream_sample_t **inputs, stream_sample_t **ou
 	}
 }
 
-/***************************
- *       I/O for DSP       *
- ***************************/
-
 READ8_HANDLER( snes_dsp_io_r )
 {
 	stream_update(channel, 0);
@@ -1216,9 +1239,6 @@ WRITE8_HANDLER( snes_dsp_io_w )
 	}
 }
 
-/***************************
- *     I/O for SPC700      *
- ***************************/
 READ8_HANDLER( spc_io_r )
 {
 	switch( offset )	/* Offset is from 0x00f0 */
@@ -1332,7 +1352,7 @@ WRITE8_HANDLER( spc_ram_w )
 {
 	spc_ram[offset] = data;
 
-	// if RAM is mapped in, mirror accordingly
+	/* if RAM is mapped in, mirror accordingly */
 	if ((!(spc_ram[0xf1] & 0x80)) && (offset >= 0xffc0))
 	{
 		ipl_region[offset-0xffc0] = data;

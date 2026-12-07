@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/***************************************************************************
-
-    PSX GPU
-
-    Preliminary software renderer by smf.
-    Thanks to Ryan Holtz, Pete B & Farfetch'd.
-
-    Supports:
-      type 1 1024x1024 framebuffer (CXD8538Q)
-      type 2 1024x512 framebuffer (CXD8561Q)
-      type 2 1024x1024 framebuffer (CXD8514Q/CXD8561Q/CXD8654Q)
-
-    Debug Keys:
-        M toggles mesh viewer.
-        V toggles vram viewer.
-        I toggles interleave in vram viewer.
-
-***************************************************************************/
+/*
+ * PSX GPU
+ *
+ * Preliminary software renderer by smf.
+ * Thanks to Ryan Holtz, Pete B & Farfetch'd.
+ *
+ * Supports:
+ *   type 1 1024x1024 framebuffer (CXD8538Q)
+ *   type 2 1024x512 framebuffer (CXD8561Q)
+ *   type 2 1024x1024 framebuffer (CXD8514Q/CXD8561Q/CXD8654Q)
+ *
+ * Debug Keys:
+ *     M toggles mesh viewer.
+ *     V toggles vram viewer.
+ *     I toggles interleave in vram viewer.
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -252,8 +250,10 @@ static UINT16 m_p_n_b1g1[ 0x10000 ];
 
 #define COORD_X( a ) ( (INT16)a.w.l )
 #define COORD_Y( a ) ( (INT16)a.w.h )
-/* Drawing primitives sign-extend bit 10 before adding the drawing offset.
-   VRAM fills and transfers keep their existing coordinate decoding. */
+/*
+ * Drawing primitives sign-extend bit 10 before adding the drawing offset.
+ * VRAM fills and transfers keep their existing coordinate decoding.
+ */
 #define S11_COORD_X( a ) ( (INT32)( ( a.w.l & 0x7ff ) ^ 0x400 ) - 0x400 )
 #define S11_COORD_Y( a ) ( (INT32)( ( a.w.h & 0x7ff ) ^ 0x400 ) - 0x400 )
 #define SIZE_W( a ) ( a.w.l )
@@ -764,7 +764,7 @@ static int psx_gpu_init( void )
 		}
 	}
 
-	// icky!!!
+	/* icky!!! */
 	state_save_register_memory( "globals", 0, "m_packet", (UINT8 *)&m_packet, 1, sizeof( m_packet ) );
 
 	state_save_register_global_pointer( m_p_vram, m_n_vram_size );
@@ -974,17 +974,16 @@ VIDEO_UPDATE( psx )
 #define WRITE_PIXEL( p ) *( p_vram ) = p
 
 /*
-type 1
-f  e| d| c  b| a  9| 8  7| 6  5| 4| 3  2  1  0
-    |ti|     |   tp|  abr|   ty|  |         tx
-*/
+ * type 1
+ * f  e| d| c  b| a  9| 8  7| 6  5| 4| 3  2  1  0
+ *     |ti|     |   tp|  abr|   ty|  |         tx
+ */
 
-/*
-type 2
-f  e| d  c| b| a  9| 8  7| 6  5| 4| 3  2  1  0
-    |iy|ix|ty|     |   tp|  abr|ty|         tx
-*/
-
+/**
+ * Type 2
+ * f  e| d  c| b| a  9| 8  7| 6  5| 4| 3  2  1  0
+ *     |iy|ix|ty|     |   tp|  abr|ty|         tx
+ */
 INLINE void decode_tpage( struct PSXGPU *p_psxgpu, UINT32 tpage )
 {
 	if( m_n_gputype == 2 )
@@ -3998,8 +3997,10 @@ READ32_HANDLER( psx_gpu_r )
 		break;
 	case 0x01:
 		verboselog( 1, "read GPU status (%08x)\n", m_n_gpustatus );
-		/* bit 31, as current MAME: the field (bit 13) when interlaced, else the parity of the line being drawn.
-		   Games store it at vblank and wait for it to change, Bloody Roar 2 after its intro movie */
+		/*
+		 * bit 31, as current MAME: the field (bit 13) when interlaced, else the parity of the line being drawn.
+		 * Games store it at vblank and wait for it to change, Bloody Roar 2 after its intro movie
+		 */
 		data = m_n_gpustatus & ~( 1L << 31 );
 		if( ( ( m_n_gpustatus & ( 1L << 22 ) ) != 0 && ( m_n_gpustatus & ( 1L << 13 ) ) != 0 ) ||
 			( ( m_n_gpustatus & ( 1L << 22 ) ) == 0 && ( cpu_getscanline() & 1 ) != 0 ) )

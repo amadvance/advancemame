@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/***************************************************************************
-
- Bishi Bashi Champ Mini Game Senshuken
- (c) 1996 Konami
-
- Video hardware emulation.
-
-***************************************************************************/
+/*
+ * Bishi Bashi Champ Mini Game Senshuken
+ * (c) 1996 Konami
+ *
+ * Video hardware emulation.
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -23,7 +21,7 @@ static void bishi_tile_callback(int layer, int *code, int *color)
 
 VIDEO_START(bishi)
 {
-	if (Machine->color_depth != 32) return 1; // ensure correct bpp to avoid crashing in-game
+	if (Machine->color_depth != 32) return 1; /* ensure correct bpp to avoid crashing in-game */
 
 	K055555_vh_start();
 	K054338_vh_start();
@@ -37,15 +35,17 @@ VIDEO_START(bishi)
 	K056832_set_LayerOffset(2,  4, 0);
 	K056832_set_LayerOffset(3,  6, 0);
 
-	// the 55555 is set to "0x10, 0x11, 0x12, 0x13", but these values are almost correct...
+	/* the 55555 is set to "0x10, 0x11, 0x12, 0x13", but these values are almost correct... */
 	layer_colorbase[0] = 0x00;
-	layer_colorbase[1] = 0x40;	// this one is wrong
+	layer_colorbase[1] = 0x40;	/* this one is wrong */
 	layer_colorbase[2] = 0x80;
 	layer_colorbase[3] = 0xc0;
 	return 0;
 }
 
-/* useful function to sort the three tile layers by priority order */
+/**
+ * Useful function to sort the three tile layers by priority order
+ */
 static void sortlayers(int *layer,int *pri)
 {
 #define SWAP(a,b) \
@@ -67,7 +67,7 @@ static void sortlayers(int *layer,int *pri)
 VIDEO_UPDATE(bishi)
 {
 	int layers[4], i;/*, old;*/
-/*  int bg_colorbase, new_colorbase, plane, dirty; */
+/* int bg_colorbase, new_colorbase, plane, dirty; */
 	static const int pris[4] = { K55_PRIINP_0, K55_PRIINP_3, K55_PRIINP_6, K55_PRIINP_7 };
 	static const int enables[4] = { K55_INP_VRAM_A, K55_INP_VRAM_B, K55_INP_VRAM_C, K55_INP_VRAM_D };
 

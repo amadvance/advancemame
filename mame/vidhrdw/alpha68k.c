@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli, Bryan McPhail,Stephane Humbert,hap
-/***************************************************************************
-
-   Alpha 68k video emulation - Bryan McPhail, mish@tendril.co.uk
-
-****************************************************************************/
+/*
+ * Alpha 68k video emulation - Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 
@@ -14,8 +12,6 @@ static int bank_base,flipscreen;
 extern void (*alpha68k_video_banking)(int *bank, int data);
 
 extern int microcontroller_id;
-
-/******************************************************************************/
 
 void alpha68k_flipscreen_w(int flip)
 {
@@ -45,8 +41,6 @@ WRITE16_HANDLER( alpha68k_paletteram_w )
 
 	palette_set_color(offset,r,g,b);
 }
-
-/******************************************************************************/
 
 static void get_tile_info(int tile_index)
 {
@@ -88,8 +82,6 @@ VIDEO_START( alpha68k )
 	return 0;
 }
 
-/******************************************************************************/
-//AT
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int j, int s, int e)
 {
 	int offs,mx,my,color,tile,fx,fy,i;
@@ -101,7 +93,7 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int j, 
 		my = -my & 0x1ff;
 		mx = ((mx + 0x100) & 0x1ff) - 0x100;
 		if (j==0 && s==0x7c0) my++;
-//ZT
+/* ZT */
 		if (flipscreen) {
 			mx=240-mx;
 			my=240-my;
@@ -136,8 +128,6 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int j, 
 	}
 }
 
-/******************************************************************************/
-
 VIDEO_UPDATE( alpha68k_II )
 {
 	static int last_bank=0;
@@ -148,35 +138,31 @@ VIDEO_UPDATE( alpha68k_II )
 	tilemap_set_flip(ALL_TILEMAPS,flipscreen ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
 
 	fillbitmap(bitmap,Machine->pens[2047],cliprect);
-//AT
+/* AT */
 	draw_sprites(bitmap,cliprect,0,0x07c0,0x0800);
 	draw_sprites(bitmap,cliprect,1,0x0000,0x0800);
 	draw_sprites(bitmap,cliprect,2,0x0000,0x0800);
 	draw_sprites(bitmap,cliprect,0,0x0000,0x07c0);
-//ZT
+/* ZT */
 	tilemap_draw(bitmap,cliprect,fix_tilemap,0,0);
 }
 
-/******************************************************************************/
-
-/*
-    Video banking:
-
-    Write to these locations in this order for correct bank:
-
-    20 28 30 for Bank 0
-    60 28 30 for Bank 1
-    20 68 30 etc
-    60 68 30
-    20 28 70
-    60 28 70
-    20 68 70
-    60 68 70 for Bank 7
-
-    Actual data values written don't matter!
-
-*/
-
+/**
+ * Video banking:
+ *
+ * Write to these locations in this order for correct bank:
+ *
+ * 20 28 30 for Bank 0
+ * 60 28 30 for Bank 1
+ * 20 68 30 etc
+ * 60 68 30
+ * 20 28 70
+ * 60 28 70
+ * 20 68 70
+ * 60 68 70 for Bank 7
+ *
+ * Actual data values written don't matter!
+ */
 WRITE16_HANDLER( alpha68k_II_video_bank_w )
 {
 	static int buffer_28,buffer_60,buffer_68;
@@ -213,8 +199,6 @@ WRITE16_HANDLER( alpha68k_II_video_bank_w )
 	logerror("%04x \n",offset);
 }
 
-/******************************************************************************/
-
 WRITE16_HANDLER( alpha68k_V_video_control_w )
 {
 	switch (offset) {
@@ -232,13 +216,13 @@ static void draw_sprites_V(mame_bitmap *bitmap, const rectangle *cliprect, int j
 
 	for (offs = s; offs < e; offs += 0x40 )
 	{
-//AT
+/* AT */
 		my = spriteram16[offs+3+(j<<1)];
 		mx = spriteram16[offs+2+(j<<1)]<<1 | my>>15;
 		my = -my & 0x1ff;
 		mx = ((mx + 0x100) & 0x1ff) - 0x100;
 		if (j==0 && s==0x7c0) my++;
-//ZT
+/* ZT */
 		if (flipscreen) {
 			mx=240-mx;
 			my=240-my;
@@ -290,7 +274,7 @@ VIDEO_UPDATE( alpha68k_V )
 	{
 		draw_sprites_V(bitmap,cliprect,0,0x07c0,0x0800,0,0x8000,0x7fff);
 		draw_sprites_V(bitmap,cliprect,1,0x0000,0x0800,0,0x8000,0x7fff);
-		//AT: *KLUDGE* fixes priest priority in level 1(could be a game bug)
+		/* AT: *KLUDGE* fixes priest priority in level 1(could be a game bug) */
 		if (spriteram16[0x1bde]==0x24 && (spriteram16[0x1bdf]>>8)==0x3b) {
 			draw_sprites_V(bitmap,cliprect,2,0x03c0,0x0800,0,0x8000,0x7fff);
 			draw_sprites_V(bitmap,cliprect,2,0x0000,0x03c0,0,0x8000,0x7fff);
@@ -329,8 +313,6 @@ VIDEO_UPDATE( alpha68k_V_sb )
 	tilemap_draw(bitmap,cliprect,fix_tilemap,0,0);
 }
 
-/******************************************************************************/
-//AT
 static void draw_sprites2(mame_bitmap *bitmap, const rectangle *cliprect, int c, int d, int yshift)
 {
 	int data, offs, mx, my, tile, color, fy, i;
@@ -360,7 +342,7 @@ static void draw_sprites2(mame_bitmap *bitmap, const rectangle *cliprect, int c,
 
 VIDEO_UPDATE( alpha68k_I )
 {
-	int yshift = (microcontroller_id == 0x890a) ? 1 : 0; // The Next Space is 1 pixel off
+	int yshift = (microcontroller_id == 0x890a) ? 1 : 0; /* The Next Space is 1 pixel off */
 
 	fillbitmap(bitmap,Machine->pens[0],cliprect);
 
@@ -369,8 +351,6 @@ VIDEO_UPDATE( alpha68k_I )
 	draw_sprites2(bitmap,cliprect,3,0x0c00,yshift);
 	draw_sprites2(bitmap,cliprect,1,0x0400,yshift);
 }
-//ZT
-/******************************************************************************/
 
 PALETTE_INIT( kyros )
 {
@@ -458,7 +438,7 @@ static void kyros_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, i
 	int data;
 	UINT8 *color_prom = memory_region(REGION_USER1);
 
-//AT
+/* AT */
 	for (offs=0; offs<0x400; offs+=0x20)
 	{
 		mx = spriteram16[offs+c];
@@ -490,7 +470,7 @@ static void kyros_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, i
 				drawgfx(bitmap, Machine->gfx[bank], tile, color, fx, fy, mx, my,
 						cliprect, TRANSPARENCY_PEN, 0);
 			}
-//ZT
+/* ZT */
 			if(flipscreen)
 				my=(my-8)&0xff;
 			else
@@ -501,18 +481,16 @@ static void kyros_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, i
 
 VIDEO_UPDATE( kyros )
 {
-	fillbitmap(bitmap,*videoram16 & 0xff,cliprect); //AT
+	fillbitmap(bitmap,*videoram16 & 0xff,cliprect); /* AT */
 
 	kyros_draw_sprites(bitmap,cliprect,2,0x0800);
 	kyros_draw_sprites(bitmap,cliprect,3,0x0c00);
 	kyros_draw_sprites(bitmap,cliprect,1,0x0400);
 }
 
-/******************************************************************************/
-
 static void sstingry_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int c,int d)
 {
-//AT
+/* AT */
 	int data,offs,mx,my,color,tile,i,bank,fy,fx;
 
 	for (offs=0; offs<0x400; offs+=0x20)
@@ -546,7 +524,7 @@ static void sstingry_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect
 				drawgfx(bitmap, Machine->gfx[bank], tile, color, fx, fy, mx, my,
 						cliprect, TRANSPARENCY_PEN, 0);
 			}
-//ZT
+/* ZT */
 			if(flipscreen)
 				my=(my-8)&0xff;
 			else
@@ -557,7 +535,7 @@ static void sstingry_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect
 
 VIDEO_UPDATE( sstingry )
 {
-	fillbitmap(bitmap,*videoram16 & 0xff,cliprect); //AT
+	fillbitmap(bitmap,*videoram16 & 0xff,cliprect); /* AT */
 
 	sstingry_draw_sprites(bitmap,cliprect,2,0x0800);
 	sstingry_draw_sprites(bitmap,cliprect,3,0x0c00);

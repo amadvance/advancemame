@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Curt Coder
-/***************************************************************************
-	commodore b series computer
-
-    peter.trauner@jk.uni-linz.ac.at
-***************************************************************************/
+/*
+ * commodore b series computer
+ *
+ * peter.trauner@jk.uni-linz.ac.at
+ */
 #include <ctype.h>
 #include "driver.h"
 #include "cpu/m6502/m6509.h"
@@ -35,26 +35,27 @@ static UINT8 *cbmb_chargen;
 UINT8 *cbmb_videoram;
 UINT8 *cbmb_colorram;
 
-/* tpi at 0xfde00
- in interrupt mode
- irq to m6509 irq
- pa7 ieee nrfd
- pa6 ieee ndac
- pa5 ieee eoi
- pa4 ieee dav
- pa3 ieee atn
- pa2 ieee ren
- pa1 ieee io chips te
- pa0 ieee io chip dc
- pb1 ieee seq
- pb0 ieee ifc
- cb ?
- ca chargen rom address line 12
- i4 acia irq
- i3 ?
- i2 cia6526 irq
- i1 self pb0
- i0 tod (50 or 60 hertz frequency)
+/**
+ * Tpi at 0xfde00
+ * in interrupt mode
+ * irq to m6509 irq
+ * pa7 ieee nrfd
+ * pa6 ieee ndac
+ * pa5 ieee eoi
+ * pa4 ieee dav
+ * pa3 ieee atn
+ * pa2 ieee ren
+ * pa1 ieee io chips te
+ * pa0 ieee io chip dc
+ * pb1 ieee seq
+ * pb0 ieee ifc
+ * cb ?
+ * ca chargen rom address line 12
+ * i4 acia irq
+ * i3 ?
+ * i2 cia6526 irq
+ * i1 self pb0
+ * i0 tod (50 or 60 hertz frequency)
  */
 static int cbmb_tpi0_port_a_r(void)
 {
@@ -64,7 +65,7 @@ static int cbmb_tpi0_port_a_r(void)
 	if (cbm_ieee_eoi_r()) data|=0x20;
 	if (cbm_ieee_dav_r()) data|=0x10;
 	if (cbm_ieee_atn_r()) data|=8;
-/*	if (cbm_ieee_ren_r()) data|=4; */
+/* if (cbm_ieee_ren_r()) data|=4; */
 	return data;
 }
 
@@ -78,18 +79,20 @@ static void cbmb_tpi0_port_a_w(int data)
 	logerror("cbm ieee %d %d\n",data&2, data&1);
 }
 
-/* tpi at 0xfdf00
-  cbm 500
-   port c7 video address lines?
-   port c6 ?
-  cbm 600
-   port c7 low
-   port c6 ntsc 1, 0 pal
-  cbm 700
-   port c7 high
-   port c6 ?
-  port c5 .. c0 keyboard line select
-  port a7..a0 b7..b0 keyboard input */
+/**
+ * Tpi at 0xfdf00
+ * cbm 500
+ *  port c7 video address lines?
+ *  port c6 ?
+ * cbm 600
+ *  port c7 low
+ *  port c6 ntsc 1, 0 pal
+ * cbm 700
+ *  port c7 high
+ *  port c6 ?
+ * port c5 .. c0 keyboard line select
+ * port a7..a0 b7..b0 keyboard input
+ */
 static void cbmb_keyboard_line_select_a(int line)
 {
 	cbmb_keyline_a=line;
@@ -167,14 +170,14 @@ static void cbmb_irq (int level)
 	}
 }
 
-/*
-  port a ieee in/out
-  pa7 trigger gameport 2
-  pa6 trigger gameport 1
-  pa1 ?
-  pa0 ?
-  pb7 .. 4 gameport 2
-  pb3 .. 0 gameport 1
+/**
+ * Port a ieee in/out
+ * pa7 trigger gameport 2
+ * pa6 trigger gameport 1
+ * pa1 ?
+ * pa0 ?
+ * pb7 .. 4 gameport 2
+ * pb3 .. 0 gameport 1
  */
 static UINT8 cbmb_cia_port_a_r(void)
 {

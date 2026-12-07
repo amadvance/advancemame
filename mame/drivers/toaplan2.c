@@ -1,272 +1,249 @@
 // license:BSD-3-Clause
 // copyright-holders:Quench, Yochizo, David Haywood
-/*****************************************************************************
-
-        ToaPlan      game hardware from 1991 - 1994
-        Raizing/8ing game hardware from 1993 onwards
-        -------------------------------------------------
-        Driver by: Quench and Yochizo
-
-   Raizing games and Truxton 2 are heavily dependent on the Raine source -
-   many thanks to Richard Bush and the Raine team. [Yochizo]
-
-
-
-Supported games:
-
-    Name        Board No      Maker         Game name
-    ----------------------------------------------------------------------------
-    tekipaki    TP-020        Toaplan       Teki Paki
-    ghox        TP-021        Toaplan       Ghox
-    dogyuun     TP-022        Toaplan       Dogyuun
-    dogyuunto   TP-022        Toaplan       Dogyuun (8/25/1992 location test)
-    kbash       TP-023        Toaplan       Knuckle Bash
-    kbash2      bootleg       Toaplan       Knuckle Bash 2
-    truxton2    TP-024        Toaplan       Truxton 2 / Tatsujin 2
-    pipibibs    TP-025        Toaplan       Pipi & Bibis
-    whoopee     TP-025        Toaplan       Whoopee
-    pipibibi    bootleg       Toaplan       Pipi & Bibis
-    fixeight    TP-026        Toaplan       FixEight
-    fixeighb    bootleg       Toaplan       FixEight
-    grindstm    TP-027        Toaplan       Grind Stormer  (1992)
-    grindsta    TP-027        Toaplan       Grind Stormer  (1992) (older)
-    vfive       TP-027        Toaplan       V-V  (V-Five)  (1993 - Japan only)
-    batsugun    TP-030        Toaplan       Batsugun
-    batugnsp    TP-030        Toaplan       Batsugun  (Special Version)
-    snowbro2    ??????        Toaplan       Snow Bros. 2 - With New Elves
-
-    sstriker    RA-MA7893-01  Raizing       Sorcer Striker
-    mahoudai    RA-MA7893-01  Raizing       Mahou Daisakusen
-    kingdmgp    RA-MA9402-03  Raizing/8ing  Kingdom Grandprix
-    shippumd    RA-MA9402-03  Raizing/8ing  Shippu Mahou Daisakusen
-    battleg     RA9503        Raizing/8ing  Battle Garegga (Type 2)
-    battlega    RA9503        Raizing/8ing  Battle Garegga
-    battlegb    RA9503        Raizing/8ing  Battle Garegga (New Version?)
-    battlegc    RA9503        Raizing/8ing  Battle Garegga
-    batrider    RA9704        Raizing/8ing  Armed Police Batrider - Rev B (Japan - Ver. Fri Feb 13 1998)
-    batridra    RA9704        Raizing/8ing  Armed Police Batrider (Japan - Ver. Mon Dec 22 1997)
-    batridrk    RA9704        Raizing/8ing  Armed Police Batrider (Korea - Ver. Fri Feb 13 1998)
-    bbakraid    ET68-V99      8ing          Battle Bakraid (Japan - Wed Apr 7th, 1999)
-    bbakradu    ET68-V99      8ing          Battle Bakraid - unlimited version (Japan - Tue Jun 8th, 1999)
-
-    SET NOTES:
-
-    sstriker - might be a bootleg / hack, the region jumper is read with this set but even when set
-               to Japan you get all english text etc which seems a little odd, but might be correct.
-    kingdmgp - might be a bootleg / hack, some of the tiles needed for the credits screen have been
-               stripped out, doesn't seem very professional, since its rare and should probably only
-               have a different graphics rom its nearly impossible for us to verify, a lot of boards
-               being sold as 'Kingdom Grand Prix' are infact conversions using Neill Corlett's
-               ghastly hack
-
-               ** update the above two look like genuine Korean release
-          ??      boards, Raizing probably just missed a few things
-
- ****************************************************************************
- * Battle Garegga and Armed Police Batrider have secret characters.         *
- * Try to input the following commands to use them.                         *
- * ======================================================================== *
- * Battle Garegga                                                           *
- *      After inserting a coin (pushing a credit button), input             *
- *      UP  UP  DOWN  DOWN  LEFT  RIGHT  LEFT  RIGHT  A  B  C  START        *
- *      then you can use Mahou Daisakusen characters.                       *
- *                                                                          *
- * ------------------------------------------------------------------------ *
- * Armed Police Batrider                                                    *
- *      After inserting a coin (pushing a credit button), input             *
- *      UP  UP  DOWN  DOWN  LEFT  RIGHT  LEFT  RIGHT  A  B  START           *
- *      then you can use Mahou Daisakusen and Battle Garegga characters.    *
- *                                                                          *
- ****************************************************************************
-
-
- ############################################################################
- # Battle Bakraid 'Unlimited Version' has unlocking codes to gain           #
- # access to extra players and game features.                               #
- # Special thanks go to the 'R8ZING Shooter Tribute' page for finding       #
- # and publishing this info.                                                #
- #                                                                          #
- # ======================================================================== #
- #      PLAYER SELECT: PHASE 2                                              #
- # Result:  3 more fighter planes available:                                #
- # Code:    UP  UP  DOWN  DOWN  LEFT  RIGHT  LEFT  RIGHT  A  B  Start       #
- # Conditions:                                                              #
- #      1. Start from the title screen                                      #
- #      2. Insert Coin                                                      #
- #      3. Watch the 20 sec. counter and enter each part of the code right  #
- #         between the counting.                                            #
- # Example: 12,up,11,up,10,down,9,down,8,left,7,right,6.left,5,r..          #
- # After entering the [B] button a chime should sound. Phase 2 unlocked!    #
- #                                                                          #
- # ------------------------------------------------------------------------ #
- #      PLAYER SELECT: PHASE 3                                              #
- # Result:  2 more fighter planes available:                                #
- # Code:    UP  UP  DOWN  DOWN  LEFT  RIGHT  LEFT  RIGHT  B  A  Start       #
- # Conditions:                                                              #
- #      1. Start from the title screen                                      #
- #      2. Insert Coin                                                      #
- #      3. Watch the 20 sec. counter and enter each part of the code right  #
- #         between the counting.                                            #
- # Important: The entering of this code has to be finished before the       #
- # counter passes 10 ! To do so, you will have to start after coin          #
- # insertion, right before it starts to count:                              #
- # Example: up,19,up,18,down,17,down,16,left,15,right,14.left,..            #
- # After entering the [A] button a chime should sound. Phase 3 unlocked!    #
- #                                                                          #
- # ------------------------------------------------------------------------ #
- #      TEAM EDIT: ENABLE                                                   #
- # Result:  Unlocks the 'team edit' feature to select a team of different   #
- #          ships. See selection secrets on how to enter the team edit mode.#
- # Code:    UP  DOWN  UP  DOWN  LEFT  RIGHT  LEFT  RIGHT  A  B  Start       #
- # Conditions:                                                              #
- #      1. Start from the title screen                                      #
- #      2. Insert Coin                                                      #
- #      3. Watch the 20 sec. counter and enter each part of the code right  #
- #         between the counting.                                            #
- # Important: This code hast to be entered so that the counter is at 0 when #
- # you press the final button [B]. To do so, start after second 9:          #
- # Example: 9,up,8,down,7,up,6,down,5,left,4,right,3,left,2,right,1,A,0,B   #
- # After entering the [B] button a chime should sound. Team edit unlocked!  #
- #                                                                          #
- # ------------------------------------------------------------------------ #
- #      SPECIAL COURSE : ENABLE                                             #
- # Result:  Unlocks the boss mode, a game mode where you fight the bosses   #
- #          only.                                                           #
- # Code:    UP  DOWN  UP  DOWN  LEFT  RIGHT  LEFT  RIGHT  B  A  Start       #
- # Conditions:                                                              #
- #      1. Start from the title screen                                      #
- #      2. Hold [C] button                                                  #
- #      3. Insert Coin                                                      #
- #      4. Watch the 20 sec. counter and enter each part of the code right  #
- #         between the counting.                                            #
- #      5. Release [C] button                                               #
- # After entering the [A] button a chime should sound. Special course       #
- # unlocked!                                                                #
- ############################################################################
-
-
-
-*************** Hardware Info ***************
-
-CPU:
- MC68000P10
- TMP68HC000N-16
-
-Sound CPU/MCU:
- HD647180X0FS6 (Hitachi Z180 Compatible CPU with internal 16k ROM)
- Z84C0006PEC (Z80)
-
-
-Sound Chips:
- YM3812
- YM2151
- YM2151 + YM3014
- YM2151 + M6295
- YM2151 + M6295 + M6295
- YMZ280B-F + YAC516-E (Digital to Analog Converter)
-
-
-Graphics Custom 208pin QFP:
- GP9001 L7A0498 TOA PLAN
-
-Found on....
-Fixeight
-Grind Stormer
-Truxton II
-Ghox
-Armed Police Batrider
-Battle Garegga
-Mahou Daisakusen
-Battle Bakraid
-
-**********************************************************************
-
-Fix Eight (bootleg)
-Toaplan, 1992
-
-PCB Layout
-----------
-
-|--------------------------------------------|
-|   1.BIN        PAL               14MHz  PAL|
-|   M6295        PAL                         |
-|   PAL     6116 4.BIN          681000 681000|
-|           6116                             |
-|           6116                681000 681000|
-|J          6116        PAL                  |
-|A                             PAL           |
-|M                                           |
-|M   62256  62256              PAL           |
-|A   2.BIN  3.BIN       PAL                  |
-|                       PAL                  |
-|       68000           PAL                  |
-| DSW2        |------|  5.BIN                |
-| DSW1   6264 |TPC   |                       |
-| 3.579545MHz |1020  |  6.BIN                |
-| 10MHz  6264 |------|  7.BIN                |
-|--------------------------------------------|
-Notes:
-      68000 clock at 10.000MHz
-      M6295 clock at 875kHz [14M/16]. Sample rate = 875000 / 165
-      VSync at 60Hz
-      6116  - 2k   x8 SRAM (x4)
-      6264  - 8k   x8 SRAM (x2)
-      62256 - 32k  x8 SRAM (x2)
-      681000- 128k x8 SRAM (x4)
-
-*********************************************************************
-
-Game status:
-
-Teki Paki                      Working.
-Ghox                           Working.
-Dogyuun                        Working, but no sound. MCU type is likely a NEC V25+. Chip is a PLCC94 stamped 'TS-002-MACH'.
-Dogyuun (location test)        Working.
-Knuckle Bash                   Working, but sound FX only (missing music). MCU type is a NEC V25+. Chip is a PLCC94 stamped 'TS-004-DASH'. Some PCBs use another version stamped 'NITRO' which is the same chip type.
-Truxton 2                      Working.
-Pipi & Bibis                   Working.
-Whoopee                        Working.
-Pipi & Bibis (Ryouta Kikaku)   Working.
-FixEight                       Not working properly. Missing background GFX, and sound FX only (missing music). Both controlled by MCU. MCU type is a NEC V25+. Chip is a PLCC94 stamped 'TS-001-TURBO'
-FixEight bootleg               Working. One unknown ROM (same as pipibibi one). Region hardcoded to Korea (@ $4d8)
-Grind Stormer                  Working, but no sound. MCU type is a NEC V25+. Chip is a PLCC94 stamped 'TS-007-SPY'.
-VFive                          Working, but no sound. MCU type is a NEC V25+. Chip is a PLCC94 stamped 'TS-007-SPY'.
-Batsugun                       Working, but sound FX only (missing music) and wrong GFX priorities. MCU type is a NEC V25+. Chip is a PLCC94 stamped 'TS-007-SPY'.
-Batsugun Sp'                   Working, but sound FX only (missing music) and wrong GFX priorities. MCU type is a NEC V25+. Chip is a PLCC94 stamped 'TS-007-SPY'.
-Snow Bros. 2                   Working.
-Mahou Daisakusen               Working.
-Shippu Mahou Daisakusen        Working.
-Battle Garegga                 Working.
-Armed Police Batrider          Working.
-Battle Bakraid                 Working.
-
-
-Notes:
-    See Input Port definition header below, for instructions
-      on how to enter pause/slow motion modes.
-    Code at $20A26 forces territory to Japan in V-Five. Some stuff
-      NOP'd at reset vector, and NEC V25+ CPU post test is skipped (bootleg ?)
-
-To Do / Unknowns:
-    - Whoopee/Teki Paki sometimes tests bit 5 of the territory port
-        just after testing for vblank. Why ?
-    - Whoppee is currently using the sound CPU ROM (Z80) from a differnt
-        (pirate ?) version of Pipi and Bibis (Ryouta Kikaku copyright).
-        It really has a HD647180 CPU, and its internal ROM needs to be dumped.
-    - Fix top character text layer (implement the line position table).
-    - Priority problem on 2nd player side of selection screen in FixEight (both original and bootleg)
-    - Fixeight bootleg text in sound check mode does not display properly
-        with the CPU set to 10MHz (ok at 16MHz). Possible error in video_count_r routine.
-
-    - Need to sort out the video status register. Currently should be enabled
-        by defining T2_VIDEO_CONTROL but sprite lag needs to be re-synched.
-        VIDEO_UPDATE should probably be AFTER Vblank.
-        Where did the magical '262' IRQ/Sec for the 68K come from? Probably
-        should be 256. CPU interleave on BBAKRAID is 262 aswell - why?
-    - Batrider IRQ4 being activated at EOF is rubish. It's sound related -
-        maybe acknowledgement from the Z80 when its NMI has completed (port 46)
-
-*****************************************************************************/
+/*
+ *         ToaPlan      game hardware from 1991 - 1994
+ *         Raizing/8ing game hardware from 1993 onwards
+ *         Driver by: Quench and Yochizo
+ *
+ *    Raizing games and Truxton 2 are heavily dependent on the Raine source -
+ *    many thanks to Richard Bush and the Raine team. [Yochizo]
+ *
+ * Supported games:
+ *
+ *     Name        Board No      Maker         Game name
+ *     tekipaki    TP-020        Toaplan       Teki Paki
+ *     ghox        TP-021        Toaplan       Ghox
+ *     dogyuun     TP-022        Toaplan       Dogyuun
+ *     dogyuunto   TP-022        Toaplan       Dogyuun (8/25/1992 location test)
+ *     kbash       TP-023        Toaplan       Knuckle Bash
+ *     kbash2      bootleg       Toaplan       Knuckle Bash 2
+ *     truxton2    TP-024        Toaplan       Truxton 2 / Tatsujin 2
+ *     pipibibs    TP-025        Toaplan       Pipi & Bibis
+ *     whoopee     TP-025        Toaplan       Whoopee
+ *     pipibibi    bootleg       Toaplan       Pipi & Bibis
+ *     fixeight    TP-026        Toaplan       FixEight
+ *     fixeighb    bootleg       Toaplan       FixEight
+ *     grindstm    TP-027        Toaplan       Grind Stormer  (1992)
+ *     grindsta    TP-027        Toaplan       Grind Stormer  (1992) (older)
+ *     vfive       TP-027        Toaplan       V-V  (V-Five)  (1993 - Japan only)
+ *     batsugun    TP-030        Toaplan       Batsugun
+ *     batugnsp    TP-030        Toaplan       Batsugun  (Special Version)
+ *     snowbro2    ??????        Toaplan       Snow Bros. 2 - With New Elves
+ *
+ *     sstriker    RA-MA7893-01  Raizing       Sorcer Striker
+ *     mahoudai    RA-MA7893-01  Raizing       Mahou Daisakusen
+ *     kingdmgp    RA-MA9402-03  Raizing/8ing  Kingdom Grandprix
+ *     shippumd    RA-MA9402-03  Raizing/8ing  Shippu Mahou Daisakusen
+ *     battleg     RA9503        Raizing/8ing  Battle Garegga (Type 2)
+ *     battlega    RA9503        Raizing/8ing  Battle Garegga
+ *     battlegb    RA9503        Raizing/8ing  Battle Garegga (New Version?)
+ *     battlegc    RA9503        Raizing/8ing  Battle Garegga
+ *     batrider    RA9704        Raizing/8ing  Armed Police Batrider - Rev B (Japan - Ver. Fri Feb 13 1998)
+ *     batridra    RA9704        Raizing/8ing  Armed Police Batrider (Japan - Ver. Mon Dec 22 1997)
+ *     batridrk    RA9704        Raizing/8ing  Armed Police Batrider (Korea - Ver. Fri Feb 13 1998)
+ *     bbakraid    ET68-V99      8ing          Battle Bakraid (Japan - Wed Apr 7th, 1999)
+ *     bbakradu    ET68-V99      8ing          Battle Bakraid - unlimited version (Japan - Tue Jun 8th, 1999)
+ *
+ *     SET NOTES:
+ *
+ *     sstriker - might be a bootleg / hack, the region jumper is read with this set but even when set
+ *                to Japan you get all english text etc which seems a little odd, but might be correct.
+ *     kingdmgp - might be a bootleg / hack, some of the tiles needed for the credits screen have been
+ *                stripped out, doesn't seem very professional, since its rare and should probably only
+ *                have a different graphics rom its nearly impossible for us to verify, a lot of boards
+ *                being sold as 'Kingdom Grand Prix' are infact conversions using Neill Corlett's
+ *                ghastly hack
+ *
+ *                ** update the above two look like genuine Korean release
+ *           ??      boards, Raizing probably just missed a few things
+ *
+ *  * Battle Garegga and Armed Police Batrider have secret characters.         *
+ *  * Try to input the following commands to use them.                         *
+ *  * Battle Garegga                                                           *
+ *  *      After inserting a coin (pushing a credit button), input             *
+ *  *      UP  UP  DOWN  DOWN  LEFT  RIGHT  LEFT  RIGHT  A  B  C  START        *
+ *  *      then you can use Mahou Daisakusen characters.                       *
+ *  *                                                                          *
+ *  * Armed Police Batrider                                                    *
+ *  *      After inserting a coin (pushing a credit button), input             *
+ *  *      UP  UP  DOWN  DOWN  LEFT  RIGHT  LEFT  RIGHT  A  B  START           *
+ *  *      then you can use Mahou Daisakusen and Battle Garegga characters.    *
+ *  *                                                                          *
+ *
+ *  # Battle Bakraid 'Unlimited Version' has unlocking codes to gain           #
+ *  # access to extra players and game features.                               #
+ *  # Special thanks go to the 'R8ZING Shooter Tribute' page for finding       #
+ *  # and publishing this info.                                                #
+ *  #                                                                          #
+ *  # ======================================================================== #
+ *  #      PLAYER SELECT: PHASE 2                                              #
+ *  # Result:  3 more fighter planes available:                                #
+ *  # Code:    UP  UP  DOWN  DOWN  LEFT  RIGHT  LEFT  RIGHT  A  B  Start       #
+ *  # Conditions:                                                              #
+ *  #      1. Start from the title screen                                      #
+ *  #      2. Insert Coin                                                      #
+ *  #      3. Watch the 20 sec. counter and enter each part of the code right  #
+ *  #         between the counting.                                            #
+ *  # Example: 12,up,11,up,10,down,9,down,8,left,7,right,6.left,5,r..          #
+ *  # After entering the [B] button a chime should sound. Phase 2 unlocked!    #
+ *  #                                                                          #
+ *  # ------------------------------------------------------------------------ #
+ *  #      PLAYER SELECT: PHASE 3                                              #
+ *  # Result:  2 more fighter planes available:                                #
+ *  # Code:    UP  UP  DOWN  DOWN  LEFT  RIGHT  LEFT  RIGHT  B  A  Start       #
+ *  # Conditions:                                                              #
+ *  #      1. Start from the title screen                                      #
+ *  #      2. Insert Coin                                                      #
+ *  #      3. Watch the 20 sec. counter and enter each part of the code right  #
+ *  #         between the counting.                                            #
+ *  # Important: The entering of this code has to be finished before the       #
+ *  # counter passes 10 ! To do so, you will have to start after coin          #
+ *  # insertion, right before it starts to count:                              #
+ *  # Example: up,19,up,18,down,17,down,16,left,15,right,14.left,..            #
+ *  # After entering the [A] button a chime should sound. Phase 3 unlocked!    #
+ *  #                                                                          #
+ *  # ------------------------------------------------------------------------ #
+ *  #      TEAM EDIT: ENABLE                                                   #
+ *  # Result:  Unlocks the 'team edit' feature to select a team of different   #
+ *  #          ships. See selection secrets on how to enter the team edit mode.#
+ *  # Code:    UP  DOWN  UP  DOWN  LEFT  RIGHT  LEFT  RIGHT  A  B  Start       #
+ *  # Conditions:                                                              #
+ *  #      1. Start from the title screen                                      #
+ *  #      2. Insert Coin                                                      #
+ *  #      3. Watch the 20 sec. counter and enter each part of the code right  #
+ *  #         between the counting.                                            #
+ *  # Important: This code hast to be entered so that the counter is at 0 when #
+ *  # you press the final button [B]. To do so, start after second 9:          #
+ *  # Example: 9,up,8,down,7,up,6,down,5,left,4,right,3,left,2,right,1,A,0,B   #
+ *  # After entering the [B] button a chime should sound. Team edit unlocked!  #
+ *  #                                                                          #
+ *  # ------------------------------------------------------------------------ #
+ *  #      SPECIAL COURSE : ENABLE                                             #
+ *  # Result:  Unlocks the boss mode, a game mode where you fight the bosses   #
+ *  #          only.                                                           #
+ *  # Code:    UP  DOWN  UP  DOWN  LEFT  RIGHT  LEFT  RIGHT  B  A  Start       #
+ *  # Conditions:                                                              #
+ *  #      1. Start from the title screen                                      #
+ *  #      2. Hold [C] button                                                  #
+ *  #      3. Insert Coin                                                      #
+ *  #      4. Watch the 20 sec. counter and enter each part of the code right  #
+ *  #         between the counting.                                            #
+ *  #      5. Release [C] button                                               #
+ *  # After entering the [A] button a chime should sound. Special course       #
+ *  # unlocked!                                                                #
+ *
+ * Hardware Info
+ *
+ * CPU:
+ *  MC68000P10
+ *  TMP68HC000N-16
+ *
+ * Sound CPU/MCU:
+ *  HD647180X0FS6 (Hitachi Z180 Compatible CPU with internal 16k ROM)
+ *  Z84C0006PEC (Z80)
+ *
+ * Sound Chips:
+ *  YM3812
+ *  YM2151
+ *  YM2151 + YM3014
+ *  YM2151 + M6295
+ *  YM2151 + M6295 + M6295
+ *  YMZ280B-F + YAC516-E (Digital to Analog Converter)
+ *
+ * Graphics Custom 208pin QFP:
+ *  GP9001 L7A0498 TOA PLAN
+ *
+ * Found on....
+ * Fixeight
+ * Grind Stormer
+ * Truxton II
+ * Ghox
+ * Armed Police Batrider
+ * Battle Garegga
+ * Mahou Daisakusen
+ * Battle Bakraid
+ *
+ * Fix Eight (bootleg)
+ * Toaplan, 1992
+ *
+ * PCB Layout
+ *
+ * |--------------------------------------------|
+ * |   1.BIN        PAL               14MHz  PAL|
+ * |   M6295        PAL                         |
+ * |   PAL     6116 4.BIN          681000 681000|
+ * |           6116                             |
+ * |           6116                681000 681000|
+ * |J          6116        PAL                  |
+ * |A                             PAL           |
+ * |M                                           |
+ * |M   62256  62256              PAL           |
+ * |A   2.BIN  3.BIN       PAL                  |
+ * |                       PAL                  |
+ * |       68000           PAL                  |
+ * | DSW2        |------|  5.BIN                |
+ * | DSW1   6264 |TPC   |                       |
+ * | 3.579545MHz |1020  |  6.BIN                |
+ * | 10MHz  6264 |------|  7.BIN                |
+ * |--------------------------------------------|
+ * Notes:
+ *       68000 clock at 10.000MHz
+ *       M6295 clock at 875kHz [14M/16]. Sample rate = 875000 / 165
+ *       VSync at 60Hz
+ *       6116  - 2k   x8 SRAM (x4)
+ *       6264  - 8k   x8 SRAM (x2)
+ *       62256 - 32k  x8 SRAM (x2)
+ *       681000- 128k x8 SRAM (x4)
+ *
+ * Game status:
+ *
+ * Teki Paki                      Working.
+ * Ghox                           Working.
+ * Dogyuun                        Working, but no sound. MCU type is likely a NEC V25+. Chip is a PLCC94 stamped 'TS-002-MACH'.
+ * Dogyuun (location test)        Working.
+ * Knuckle Bash                   Working, but sound FX only (missing music). MCU type is a NEC V25+. Chip is a PLCC94 stamped 'TS-004-DASH'. Some PCBs use another version stamped 'NITRO' which is the same chip type.
+ * Truxton 2                      Working.
+ * Pipi & Bibis                   Working.
+ * Whoopee                        Working.
+ * Pipi & Bibis (Ryouta Kikaku)   Working.
+ * FixEight                       Not working properly. Missing background GFX, and sound FX only (missing music). Both controlled by MCU. MCU type is a NEC V25+. Chip is a PLCC94 stamped 'TS-001-TURBO'
+ * FixEight bootleg               Working. One unknown ROM (same as pipibibi one). Region hardcoded to Korea (@ $4d8)
+ * Grind Stormer                  Working, but no sound. MCU type is a NEC V25+. Chip is a PLCC94 stamped 'TS-007-SPY'.
+ * VFive                          Working, but no sound. MCU type is a NEC V25+. Chip is a PLCC94 stamped 'TS-007-SPY'.
+ * Batsugun                       Working, but sound FX only (missing music) and wrong GFX priorities. MCU type is a NEC V25+. Chip is a PLCC94 stamped 'TS-007-SPY'.
+ * Batsugun Sp'                   Working, but sound FX only (missing music) and wrong GFX priorities. MCU type is a NEC V25+. Chip is a PLCC94 stamped 'TS-007-SPY'.
+ * Snow Bros. 2                   Working.
+ * Mahou Daisakusen               Working.
+ * Shippu Mahou Daisakusen        Working.
+ * Battle Garegga                 Working.
+ * Armed Police Batrider          Working.
+ * Battle Bakraid                 Working.
+ *
+ * Notes:
+ *     See Input Port definition header below, for instructions
+ *       on how to enter pause/slow motion modes.
+ *     Code at $20A26 forces territory to Japan in V-Five. Some stuff
+ *       NOP'd at reset vector, and NEC V25+ CPU post test is skipped (bootleg ?)
+ *
+ * To Do / Unknowns:
+ *     - Whoopee/Teki Paki sometimes tests bit 5 of the territory port
+ *         just after testing for vblank. Why ?
+ *     - Whoppee is currently using the sound CPU ROM (Z80) from a differnt
+ *         (pirate ?) version of Pipi and Bibis (Ryouta Kikaku copyright).
+ *         It really has a HD647180 CPU, and its internal ROM needs to be dumped.
+ *     - Fix top character text layer (implement the line position table).
+ *     - Priority problem on 2nd player side of selection screen in FixEight (both original and bootleg)
+ *     - Fixeight bootleg text in sound check mode does not display properly
+ *         with the CPU set to 10MHz (ok at 16MHz). Possible error in video_count_r routine.
+ *
+ *     - Need to sort out the video status register. Currently should be enabled
+ *         by defining T2_VIDEO_CONTROL but sprite lag needs to be re-synched.
+ *         VIDEO_UPDATE should probably be AFTER Vblank.
+ *         Where did the magical '262' IRQ/Sec for the 68K come from? Probably
+ *         should be 256. CPU interleave on BBAKRAID is 262 aswell - why?
+ *     - Batrider IRQ4 being activated at EOF is rubish. It's sound related -
+ *         maybe acknowledgement from the Z80 when its NMI has completed (port 46)
+ */
 
 
 #include "driver.h"
@@ -284,7 +261,6 @@ To Do / Unknowns:
 #include "toaplan2.h"
 
 
-/**************** Machine stuff ******************/
 #define HD64x180	0		/* Define if CPU support is available */
 
 #define CPU_2_NONE		0x00
@@ -292,7 +268,6 @@ To Do / Unknowns:
 #define CPU_2_HD647180	0xa5
 #define CPU_2_V25		0xff
 
-/************ Machine RAM related values ************/
 static UINT8 *toaplan2_shared_ram;
 static UINT8 *raizing_shared_ram;		/* Shared ram used in Shippumd and Mahoudai */
 static UINT16 *toaplan2_shared_ram16;	/* Really 8bit RAM connected to Z180 */
@@ -301,7 +276,6 @@ static UINT16 *battleg_commram16;		/* Comm ram used in Battle Garegga */
 static UINT16 *raizing_cpu_comm16;		/* Raizing commands for the Z80 */
 static UINT8  raizing_cpu_reply[2];		/* Raizing replies to the 68K */
 
-/************ Video RAM related values ************/
 extern UINT16 *toaplan2_txvideoram16;
 extern UINT16 *toaplan2_txvideoram16_offs;
 extern UINT16 *toaplan2_txscrollram16;
@@ -311,7 +285,6 @@ size_t toaplan2_tx_offs_vram_size;
 size_t toaplan2_tx_scroll_vram_size;
 size_t batrider_paletteram16_size;
 
-/********** Status related values **********/
 int toaplan2_sub_cpu = 0;
 static int mcu_data = 0;
 static int video_status;
@@ -325,7 +298,6 @@ static int bbakraid_unlimited_ver;
 static int current_scanline = 0;
 static int vblank_irq;
 
-/**************** Video stuff ******************/
 WRITE16_HANDLER( toaplan2_0_voffs_w );
 WRITE16_HANDLER( toaplan2_1_voffs_w );
 
@@ -370,7 +342,6 @@ VIDEO_UPDATE( batrider_0 );
 VIDEO_UPDATE( mahoudai_0 );
 
 
-/********* Video wrappers for PIPIBIBI *********/
 READ16_HANDLER ( pipibibi_videoram16_r );
 WRITE16_HANDLER( pipibibi_videoram16_w );
 READ16_HANDLER ( pipibibi_spriteram16_r );
@@ -378,7 +349,6 @@ WRITE16_HANDLER( pipibibi_spriteram16_w );
 WRITE16_HANDLER( pipibibi_scroll_w );
 
 
-/***************** Sound stuff *****************/
 void dogyuun_okisnd_w(int data);
 void kbash_okisnd_w(int data);
 void fixeight_okisnd_w(int data);
@@ -407,10 +377,6 @@ int thunder3 = 0;
 int thunder4 = 0;
 int thunder5 = 0;
 int thunder6 = 0;
-
-/***************************************************************************
-  Initialisation handlers
-***************************************************************************/
 
 
 static MACHINE_RESET( toaplan2 )
@@ -593,10 +559,6 @@ static DRIVER_INIT( bbakradu )
 }
 
 
-/***************************************************************************
-  Toaplan games
-***************************************************************************/
-
 #define T2_VIDEO_CONTROL 0		/* Need to adjust the sprite lag.. */
 
 READ16_HANDLER( toaplan2_inputport_0_word_r )
@@ -617,8 +579,7 @@ static void toaplan2_irq(int irq_line)
 #if T2_VIDEO_CONTROL
 	int vpos = cpu_getscanline();
 	if (vpos == 240) cpunum_set_input_line(0, irq_line, HOLD_LINE);
-	vblank_irq = 0; //Remove
-//  logerror("IRQ: scanline=%04x iloop=%04x beampos=%04x\n",vpos,cpu_getiloops(),cpu_gethorzbeampos());
+	vblank_irq = 0; /* Remove */
 #else
 	if (cpu_getiloops() == 0) current_scanline = 255;
 
@@ -647,7 +608,7 @@ static READ16_HANDLER( video_count_r )
 	/* | /H-Sync | /V-Sync | /Blank |       Scanline Count      | */
 	/* | Bit 15  | Bit 14  | Bit 8  |  Bit 7-0 (count from #EF) | */
 	/* +---------+---------+--------+---------------------------+ */
-	/*************** Control Signals are active low ***************/
+	/* Control Signals are active low */
 
 #if T2_VIDEO_CONTROL
 	int hpos = cpu_gethorzbeampos();
@@ -665,7 +626,7 @@ static READ16_HANDLER( video_count_r )
 	else
 		video_status |= 0xff;
 
-	current_scanline = prev_scanline = vpos; //Remove
+	current_scanline = prev_scanline = vpos; /* Remove */
 	logerror("VC: scanline=%04x iloop=%04x beampos=%04x VBL=%04x\n",vpos,cpu_getiloops(),hpos,cpu_getvblank());
 #else
 
@@ -695,7 +656,9 @@ static READ16_HANDLER( video_count_r )
 /* The video status of the GP9001 as in MAME 0.264, where the blank signal is */
 /* active in the horizontal sync too: some game boot tests write a word on */
 /* each blank, and take several seconds more without it. */
-/* current_scanline is the count in the low byte (the screen line + 15). */
+/**
+ * current_scanline is the count in the low byte (the screen line + 15).
+ */
 static READ16_HANDLER( gp9001_video_count_r )
 {
 	UINT16 status = 0xff00;		/* Set signals inactive */
@@ -764,16 +727,16 @@ static WRITE16_HANDLER( toaplan2_coin_word_w )
 	}
 }
 
-/****************************************************************************
-  NEC V25 sound CPU (Dogyuun, V-Five / Grind Stormer, Knuckle Bash,
-  Batsugun, FixEight), as in MAME 0.264.
-
-  The V25 drives the YM2151 and the OKI M6295. Its program is uploaded by the
-  68000 into the RAM they share (except Knuckle Bash, which has a ROM), and
-  it reads the DIP switches and the territory jumpers on its ports, then
-  passes them to the 68000 through the shared RAM. The Toaplan V25s run
-  encrypted opcodes: the decryption table is the one of MAME.
-****************************************************************************/
+/*
+ * NEC V25 sound CPU (Dogyuun, V-Five / Grind Stormer, Knuckle Bash,
+ * Batsugun, FixEight), as in MAME 0.264.
+ *
+ * The V25 drives the YM2151 and the OKI M6295. Its program is uploaded by the
+ * 68000 into the RAM they share (except Knuckle Bash, which has a ROM), and
+ * it reads the DIP switches and the territory jumpers on its ports, then
+ * passes them to the 68000 through the shared RAM. The Toaplan V25s run
+ * encrypted opcodes: the decryption table is the one of MAME.
+ */
 
 static const UINT8 nitro_decryption_table[256] =
 {
@@ -818,7 +781,9 @@ static const UINT8 ts001turbo_decryption_table[256] =
 static UINT8 *v25_shared_ram;			/* 8-bit RAM shared with the 68000 */
 static int v25_sound_reset_bit;		/* bit of the coin control register holding the V25 in reset */
 
-/* 68000 side: the low byte of each word */
+/**
+ * 68000 side: the low byte of each word
+ */
 static READ16_HANDLER( v25_shared_ram_68k_r )
 {
 	return v25_shared_ram[offset & 0x7fff];
@@ -830,7 +795,9 @@ static WRITE16_HANDLER( v25_shared_ram_68k_w )
 		v25_shared_ram[offset & 0x7fff] = data & 0xff;
 }
 
-/* V25 side */
+/**
+ * V25 side
+ */
 static READ8_HANDLER( v25_shared_ram_r )
 {
 	return v25_shared_ram[offset & 0x7fff];
@@ -846,7 +813,9 @@ static void v25_sound_reset_w(int data)
 	cpunum_set_input_line(1, INPUT_LINE_RESET, (data & v25_sound_reset_bit) ? CLEAR_LINE : ASSERT_LINE);
 }
 
-/* coin control, and the reset line of the V25 */
+/**
+ * Coin control, and the reset line of the V25
+ */
 static WRITE16_HANDLER( v25_coin_sound_reset_word_w )
 {
 	if (ACCESSING_LSB)
@@ -856,7 +825,9 @@ static WRITE16_HANDLER( v25_coin_sound_reset_word_w )
 	}
 }
 
-/* the RESET instruction of the 68000 resets the V25 */
+/**
+ * The RESET instruction of the 68000 resets the V25
+ */
 static void v25_68k_reset_instr(void)
 {
 	if (v25_sound_reset_bit)
@@ -865,7 +836,9 @@ static void v25_68k_reset_instr(void)
 		cpunum_set_input_line(1, INPUT_LINE_RESET, PULSE_LINE);
 }
 
-/* the DIP switches are read inverted by the V25 */
+/**
+ * The DIP switches are read inverted by the V25
+ */
 static READ8_HANDLER( v25_dswa_r ) { return ~readinputportbytag("DSWA") & 0xff; }
 static READ8_HANDLER( v25_dswb_r ) { return ~readinputportbytag("DSWB") & 0xff; }
 static READ8_HANDLER( v25_jmpr_r ) { return ~readinputportbytag("JMPR") & 0xff; }
@@ -888,7 +861,9 @@ static void v25_driver_init(int reset_bit, const UINT8 *table)
 	toaplan2_sub_cpu = CPU_2_V25;
 }
 
-/* Dogyuun, Batsugun: DSWB on PT, DSWA on P0 */
+/**
+ * Dogyuun, Batsugun: DSWB on PT, DSWA on P0
+ */
 static DRIVER_INIT( dogyuun )
 {
 	v25_driver_init(0x20, nitro_decryption_table);
@@ -901,7 +876,9 @@ static DRIVER_INIT( batsugun )
 	v25_set_port_handlers(1, v25_dswa_r, v25_dswb_r, v25_jmpr_r, NULL, NULL, NULL, NULL);
 }
 
-/* V-Five / Grind Stormer: DSWA on PT, DSWB on P0 */
+/**
+ * V-Five / Grind Stormer: DSWA on PT, DSWB on P0
+ */
 static DRIVER_INIT( vfive )
 {
 	v25_driver_init(0x10, nitro_decryption_table);
@@ -954,7 +931,9 @@ static DRIVER_INIT( fixeight )
 	state_save_register_item("fixeight", 0, fixeight_eeprom_out);
 }
 
-/* Knuckle Bash: the V25 runs from its ROM, and is not reset by the coin register */
+/**
+ * Knuckle Bash: the V25 runs from its ROM, and is not reset by the coin register
+ */
 static DRIVER_INIT( kbash )
 {
 	v25_driver_init(0x00, nitro_decryption_table);
@@ -1078,10 +1057,11 @@ static READ16_HANDLER( ghox_p2_h_analog_r )
 
 static READ16_HANDLER( shared_ram_r )
 {
-/*  Other games using a NEC V25+ secondary CPU, have shared memory between
-    the 68000 and the V25+ CPU. The 68000 reads the status of the V25+
-    via a location of the shared memory.
-*/
+/*
+ * Other games using a NEC V25+ secondary CPU, have shared memory between
+ * the 68000 and the V25+ CPU. The 68000 reads the status of the V25+
+ * via a location of the shared memory.
+ */
 	return toaplan2_shared_ram16[offset] & 0xff;
 }
 
@@ -1110,8 +1090,10 @@ static WRITE16_HANDLER( shared_ram_w )
 
 static READ16_HANDLER( toaplan2_snd_cpu_r )
 {
-/*** Status port includes NEC V25+ CPU POST codes. ************
- *** This is actually a part of the 68000/V25+ Shared RAM */
+/*
+ * Status port includes NEC V25+ CPU POST codes.
+ * ** This is actually a part of the 68000/V25+ Shared RAM
+ */
 
 	int response = 0xffff;
 
@@ -1268,11 +1250,12 @@ WRITE16_HANDLER( dogyuun_snd_cpu_w )
 
 static READ16_HANDLER( kbash_snd_cpu_r )
 {
-/*  Knuckle Bash's  68000 reads secondary CPU status via an I/O port.
-    If a value of 2 is read, then secondary CPU is busy.
-    Secondary CPU must report 0xff when no longer busy, to signify that it
-    has passed POST.
-*/
+/*
+ * Knuckle Bash's  68000 reads secondary CPU status via an I/O port.
+ * If a value of 2 is read, then secondary CPU is busy.
+ * Secondary CPU must report 0xff when no longer busy, to signify that it
+ * has passed POST.
+ */
 	return 0xff;
 }
 
@@ -1287,8 +1270,10 @@ static WRITE16_HANDLER( kbash_snd_cpu_w )
 
 static READ16_HANDLER( fixeight_sec_cpu_r )
 {
-/*** Status port includes NEC V25+ CPU POST codes. ************
- *** This is actually a part of the 68000/V25+ Shared RAM */
+/*
+ * Status port includes NEC V25+ CPU POST codes.
+ * ** This is actually a part of the 68000/V25+ Shared RAM
+ */
 
 	int response = 0xffff;
 
@@ -1600,10 +1585,6 @@ static WRITE16_HANDLER( fixeighb_oki_bankswitch_w )
 	}
 }
 
-/***************************************************************************
-  Raizing games
-***************************************************************************/
-
 static READ16_HANDLER( raizing_shared_ram_r )
 {
 	return raizing_shared_ram[offset] & 0xff;
@@ -1665,34 +1646,35 @@ static WRITE8_HANDLER( battleg_bankswitch_w )
 	}
 }
 
-// what chip do battleg and batrider actually use for soundrom banking?
-// it works the same way as the NMK112 but the interface is different...
-// interesting fact: these two games had the same composer & sfx designer
-// (Manabu NAMIKI) as the NMK games which used the NMK112
-// (macross2, tdragon2, quizpani...)
-
+/**
+ * What chip do battleg and batrider actually use for soundrom banking?
+ * it works the same way as the NMK112 but the interface is different...
+ * interesting fact: these two games had the same composer & sfx designer
+ * (Manabu NAMIKI) as the NMK games which used the NMK112
+ * (macross2, tdragon2, quizpani...)
+ */
 static WRITE8_HANDLER( raizing_okim6295_bankselect_0 )
 {
-	NMK112_okibank_w(0,  data		& 0x0f);	// chip 0 bank 0
-	NMK112_okibank_w(1, (data >> 4)	& 0x0f);	// chip 0 bank 1
+	NMK112_okibank_w(0,  data		& 0x0f);	/* chip 0 bank 0 */
+	NMK112_okibank_w(1, (data >> 4)	& 0x0f);	/* chip 0 bank 1 */
 }
 
 static WRITE8_HANDLER( raizing_okim6295_bankselect_1 )
 {
-	NMK112_okibank_w(2,  data		& 0x0f);	// chip 0 bank 2
-	NMK112_okibank_w(3, (data >> 4)	& 0x0f);	// chip 0 bank 3
+	NMK112_okibank_w(2,  data		& 0x0f);	/* chip 0 bank 2 */
+	NMK112_okibank_w(3, (data >> 4)	& 0x0f);	/* chip 0 bank 3 */
 }
 
 static WRITE8_HANDLER( raizing_okim6295_bankselect_2 )
 {
-	NMK112_okibank_w(4,  data		& 0x0f);	// chip 1 bank 0
-	NMK112_okibank_w(5, (data >> 4)	& 0x0f);	// chip 1 bank 1
+	NMK112_okibank_w(4,  data		& 0x0f);	/* chip 1 bank 0 */
+	NMK112_okibank_w(5, (data >> 4)	& 0x0f);	/* chip 1 bank 1 */
 }
 
 static WRITE8_HANDLER( raizing_okim6295_bankselect_3 )
 {
-	NMK112_okibank_w(6,  data		& 0x0f);	// chip 1 bank 2
-	NMK112_okibank_w(7, (data >> 4)	& 0x0f);	// chip 1 bank 3
+	NMK112_okibank_w(6,  data		& 0x0f);	/* chip 1 bank 2 */
+	NMK112_okibank_w(7, (data >> 4)	& 0x0f);	/* chip 1 bank 3 */
 }
 
 static WRITE8_HANDLER( batrider_bankswitch_w )
@@ -1717,11 +1699,12 @@ static WRITE8_HANDLER( batrider_bankswitch_w )
 
 static READ16_HANDLER( batrider_z80_busack_r )
 {
-	/* Bit 1 returns the status of BUSAK from the Z80.
-       BUSRQ is activated via bit 0x10 on the NVRAM write port.
-       These accesses are made when the 68K wants to read the Z80
-       ROM code. Failure to return the correct status incurrs a Sound Error.
-    */
+	/*
+	 * Bit 1 returns the status of BUSAK from the Z80.
+	 * BUSRQ is activated via bit 0x10 on the NVRAM write port.
+	 * These accesses are made when the 68K wants to read the Z80
+	 * ROM code. Failure to return the correct status incurrs a Sound Error.
+	 */
 
 	return raizing_Z80_busreq;			/* Loop BUSRQ to BUSAK */
 }
@@ -1744,8 +1727,6 @@ static READ16_HANDLER( raizing_z80rom_r )
 }
 
 
-
-/*###################### Battle Bakraid ##############################*/
 
 /* EEPROM contents with battle Bakraid Unlimited version features unlocked */
 static UINT8 bbakraid_unlimited_nvram[512] = {
@@ -1787,18 +1768,22 @@ static UINT8 bbakraid_unlimited_nvram[512] = {
 
 struct EEPROM_interface eeprom_interface_93C66 =
 {
-	/* Pin 6 of the 93C66 is connected to Gnd!
-       So it's configured for 512 bytes */
+	/*
+	 * Pin 6 of the 93C66 is connected to Gnd!
+	 * So it's configured for 512 bytes
+	 */
 
-	9,			// address bits
-	8,			// data bits
-	"*110",		// read         110 aaaaaaaaa
-	"*101",		// write        101 aaaaaaaaa dddddddd
-	"*111",		// erase        111 aaaaaaaaa
-	"*10000xxxxxxx",// lock         100x 00xxxx
-	"*10011xxxxxxx",// unlock       100x 11xxxx
-//  "*10001xxxx",   // write all    1 00 01xxxx dddddddd
-//  "*10010xxxx"    // erase all    1 00 10xxxx
+	9,			/* address bits */
+	8,			/* data bits */
+	"*110",		/* read         110 aaaaaaaaa */
+	"*101",		/* write        101 aaaaaaaaa dddddddd */
+	"*111",		/* erase        111 aaaaaaaaa */
+	"*10000xxxxxxx", /* lock         100x 00xxxx */
+	"*10011xxxxxxx", /* unlock       100x 11xxxx */
+/*
+ * "*10001xxxx",   // write all    1 00 01xxxx dddddddd
+ * "*10010xxxx"    // erase all    1 00 10xxxx
+ */
 };
 
 
@@ -1823,11 +1808,12 @@ static NVRAM_HANDLER( bbakraid )
 
 static READ16_HANDLER( bbakraid_nvram_r )
 {
-	/* Bit 1 returns the status of BUSAK from the Z80.
-       BUSRQ is activated via bit 0x10 on the NVRAM write port.
-       These accesses are made when the 68K wants to read the Z80
-       ROM code. Failure to return the correct status incurrs a Sound Error.
-    */
+	/*
+	 * Bit 1 returns the status of BUSAK from the Z80.
+	 * BUSRQ is activated via bit 0x10 on the NVRAM write port.
+	 * These accesses are made when the 68K wants to read the Z80
+	 * ROM code. Failure to return the correct status incurrs a Sound Error.
+	 */
 
 	int data;
 	data  = ((EEPROM_read_bit() & 0x01) << 4);
@@ -1843,20 +1829,19 @@ static WRITE16_HANDLER( bbakraid_nvram_w )
 
 	if ( ACCESSING_LSB )
 	{
-		// chip select
+		/* chip select */
 		EEPROM_set_cs_line((data & 0x01) ? CLEAR_LINE : ASSERT_LINE );
 
-		// latch the bit
+		/* latch the bit */
 		EEPROM_write_bit( (data & 0x04) >> 2 );
 
-		// clock line asserted: write latch or select next bit to read
+		/* clock line asserted: write latch or select next bit to read */
 		EEPROM_set_clock_line((data & 0x08) ? ASSERT_LINE : CLEAR_LINE );
 	}
 	raizing_Z80_busreq = data & 0x10;	/* see bbakraid_nvram_r above */
 }
 
 
-/****** Battle Bakraid 68K handlers ******/
 static READ16_HANDLER ( raizing_sndcomms_r )
 {
 	return (raizing_cpu_reply[offset] & 0xff);
@@ -1869,7 +1854,6 @@ static WRITE16_HANDLER ( raizing_sndcomms_w )
 	cpu_yield();
 }
 
-/****** Battle Bakraid Z80 handlers ******/
 static READ8_HANDLER ( raizing_command_r )
 {
 	UINT8 *raizing_cpu_comm = (UINT8 *)raizing_cpu_comm16;
@@ -2017,13 +2001,13 @@ static ADDRESS_MAP_START( dogyuun_68k_mem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x200018, 0x200019) AM_READ(port_tag_to_handler16("SYS"))
 	AM_RANGE(0x20001c, 0x20001d) AM_WRITE(v25_coin_sound_reset_word_w)
 	AM_RANGE(0x210000, 0x21ffff) AM_READWRITE(v25_shared_ram_68k_r, v25_shared_ram_68k_w)
-	/***** The following locations in 0x30000x are for video controller 1 ******/
+	/* The following locations in 0x30000x are for video controller 1 */
 	AM_RANGE(0x300000, 0x300001) AM_WRITE(toaplan2_0_voffs_w)	/* VideoRAM selector/offset */
 	AM_RANGE(0x300004, 0x300007) AM_READWRITE(toaplan2_0_videoram16_r, toaplan2_0_videoram16_w)	/* Tile/Sprite VideoRAM */
 	AM_RANGE(0x300008, 0x300009) AM_WRITE(toaplan2_0_scroll_reg_select_w)
 	AM_RANGE(0x30000c, 0x30000d) AM_READWRITE(toaplan2_inputport_0_word_r, toaplan2_0_scroll_reg_data_w)
 	AM_RANGE(0x400000, 0x400fff) AM_READWRITE(paletteram16_word_r, paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16)
-	/***** The following loctions in 0x50000x are for video controller 2 ******/
+	/* The following loctions in 0x50000x are for video controller 2 */
 	AM_RANGE(0x500000, 0x500001) AM_WRITE(toaplan2_1_voffs_w)	/* VideoRAM selector/offset */
 	AM_RANGE(0x500004, 0x500007) AM_READWRITE(toaplan2_1_videoram16_r, toaplan2_1_videoram16_w)	/* Tile/Sprite VideoRAM */
 	AM_RANGE(0x500008, 0x500009) AM_WRITE(toaplan2_1_scroll_reg_select_w)
@@ -2041,11 +2025,11 @@ static ADDRESS_MAP_START( dogyuun_z80_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x21c02c, 0x21c02d) AM_READ(port_tag_to_handler16("DSWA"))	/* Dip Switch A */
 	AM_RANGE(0x21c030, 0x21c031) AM_READ(port_tag_to_handler16("DSWB"))	/* Dip Switch B */
 	AM_RANGE(0x21f008, 0x21f009) AM_READ(port_tag_to_handler16("JMPR"))	/* Territory Jumper block */ /* no change over the V25 set assumed to be the same */
-	/***** The following in 0x30000x are for video controller 1 ******/
+	/* The following in 0x30000x are for video controller 1 */
 	AM_RANGE(0x300004, 0x300007) AM_READ(toaplan2_0_videoram16_r)/* tile layers */
 	AM_RANGE(0x30000c, 0x30000d) AM_READ(toaplan2_inputport_0_word_r)	/* VBlank */
 	AM_RANGE(0x400000, 0x400fff) AM_READ(paletteram16_word_r)
-	/***** The following in 0x50000x are for video controller 2 ******/
+	/* The following in 0x50000x are for video controller 2 */
 	AM_RANGE(0x500004, 0x500007) AM_READ(toaplan2_1_videoram16_r)/* tile layers 2 */
 	AM_RANGE(0x700000, 0x700001) AM_READ(video_count_r)			/* test bit 8 */
 ADDRESS_MAP_END
@@ -2055,13 +2039,13 @@ static ADDRESS_MAP_START( dogyuun_z80_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100000, 0x103fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x21c01d, 0x21c01d) AM_WRITE(toaplan2_coin_word_w)
 	AM_RANGE(0x218000, 0x218fff) AM_WRITE(toaplan2_shared_w)
-	/***** The following in 0x30000x are for video controller 1 ******/
+	/* The following in 0x30000x are for video controller 1 */
 	AM_RANGE(0x300000, 0x300001) AM_WRITE(toaplan2_0_voffs_w)	/* VideoRAM selector/offset */
 	AM_RANGE(0x300004, 0x300007) AM_WRITE(toaplan2_0_videoram16_w)/* Tile/Sprite VideoRAM */
 	AM_RANGE(0x300008, 0x300009) AM_WRITE(toaplan2_0_scroll_reg_select_w)
 	AM_RANGE(0x30000c, 0x30000d) AM_WRITE(toaplan2_0_scroll_reg_data_w)
 	AM_RANGE(0x400000, 0x400fff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16)
-	/***** The following in 0x50000x are for video controller 2 ******/
+	/* The following in 0x50000x are for video controller 2 */
 	AM_RANGE(0x500000, 0x500001) AM_WRITE(toaplan2_1_voffs_w)	/* VideoRAM selector/offset */
 	AM_RANGE(0x500004, 0x500007) AM_WRITE(toaplan2_1_videoram16_w)/* Tile/Sprite VideoRAM */
 	AM_RANGE(0x500008, 0x500009) AM_WRITE(toaplan2_1_scroll_reg_select_w)
@@ -2163,7 +2147,6 @@ static ADDRESS_MAP_START( pipibibi_68k_mem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x083800, 0x087fff) AM_RAM				/* SpriteRAM (unused) */
 	AM_RANGE(0x0c0000, 0x0c0fff) AM_READWRITE(paletteram16_word_r, paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x120000, 0x120fff) AM_RAM				/* Copy of SpriteRAM ? */
-//  AM_RANGE(0x13f000, 0x13f001) AM_WRITENOP        /* ??? */
 	AM_RANGE(0x180000, 0x182fff) AM_READWRITE(pipibibi_videoram16_r, pipibibi_videoram16_w)		/* TileRAM */
 	AM_RANGE(0x188000, 0x18800f) AM_WRITE(pipibibi_scroll_w)
 	AM_RANGE(0x190002, 0x190003) AM_READ(pipibibi_z80_status_r)	/* Z80 ready ? */
@@ -2250,13 +2233,13 @@ static ADDRESS_MAP_START( batsugun_68k_mem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x200018, 0x200019) AM_READ(port_tag_to_handler16("SYS"))
 	AM_RANGE(0x20001c, 0x20001d) AM_WRITE(v25_coin_sound_reset_word_w)	/* Coin count/lock, V25 reset line */
 	AM_RANGE(0x210000, 0x21ffff) AM_READWRITE(v25_shared_ram_68k_r, v25_shared_ram_68k_w)
-	/***** The following in 0x30000x are for video controller 1 ******/
+	/* The following in 0x30000x are for video controller 1 */
 	AM_RANGE(0x300000, 0x300001) AM_WRITE(toaplan2_0_voffs_w)	/* VideoRAM selector/offset */
 	AM_RANGE(0x300004, 0x300007) AM_READWRITE(toaplan2_0_videoram16_r, toaplan2_0_videoram16_w)	/* Tile/Sprite VideoRAM */
 	AM_RANGE(0x300008, 0x300009) AM_WRITE(toaplan2_0_scroll_reg_select_w)
 	AM_RANGE(0x30000c, 0x30000d) AM_READWRITE(toaplan2_inputport_0_word_r, toaplan2_0_scroll_reg_data_w)	/* VBlank */
 	AM_RANGE(0x400000, 0x400fff) AM_READWRITE(paletteram16_word_r, paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16)
-	/***** The following in 0x50000x are for video controller 2 ******/
+	/* The following in 0x50000x are for video controller 2 */
 	AM_RANGE(0x500000, 0x500001) AM_WRITE(toaplan2_1_voffs_w)	/* VideoRAM selector/offset */
 	AM_RANGE(0x500004, 0x500007) AM_READWRITE(toaplan2_1_videoram16_r, toaplan2_1_videoram16_w)	/* Tile/Sprite VideoRAM */
 	AM_RANGE(0x500008, 0x500009) AM_WRITE(toaplan2_1_scroll_reg_select_w)
@@ -2319,7 +2302,6 @@ static ADDRESS_MAP_START( shippumd_68k_mem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_ROM
 	AM_RANGE(0x100000, 0x10ffff) AM_RAM
 	AM_RANGE(0x218000, 0x21bfff) AM_READWRITE(raizing_shared_ram_r, raizing_shared_ram_w)
-//  AM_RANGE(0x21c008, 0x21c009) AM_WRITENOP                    /* ??? */
 	AM_RANGE(0x21c01c, 0x21c01d) AM_WRITE(toaplan2_coin_word_w)
 	AM_RANGE(0x21c020, 0x21c021) AM_READ(port_tag_to_handler16("IN1"))
 	AM_RANGE(0x21c024, 0x21c025) AM_READ(port_tag_to_handler16("IN2"))
@@ -2353,8 +2335,10 @@ static ADDRESS_MAP_START( battleg_68k_mem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x21c02c, 0x21c02d) AM_READ(port_tag_to_handler16("DSWA"))
 	AM_RANGE(0x21c030, 0x21c031) AM_READ(port_tag_to_handler16("DSWB"))
 	AM_RANGE(0x21c034, 0x21c035) AM_READ(port_tag_to_handler16("JMPR"))
-	/* Horizontal blanking keeps status updates from overwriting the RAM
-	 * test pattern before it can be checked. */
+	/*
+	 * Horizontal blanking keeps status updates from overwriting the RAM
+	 * test pattern before it can be checked.
+	 */
 	AM_RANGE(0x21c03c, 0x21c03d) AM_READ(gp9001_video_count_r)
 	AM_RANGE(0x300000, 0x300001) AM_WRITE(toaplan2_0_voffs_w)
 	AM_RANGE(0x300004, 0x300007) AM_READWRITE(toaplan2_0_videoram16_r, toaplan2_0_videoram16_w)	/* Tile/Sprite VideoRAM */
@@ -2510,7 +2494,7 @@ static ADDRESS_MAP_START( ghox_hd647180_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x40000, 0x4f7ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x80002, 0x80002) AM_READ(port_tag_to_handler8("DSWA"))
 	AM_RANGE(0x80004, 0x80004) AM_READ(port_tag_to_handler8("DSWB"))
-	AM_RANGE(0x80006, 0x80006) AM_READNOP // nothing?
+	AM_RANGE(0x80006, 0x80006) AM_READNOP /* nothing? */
 	AM_RANGE(0x80008, 0x80008) AM_READ(port_tag_to_handler8("IN1"))
 	AM_RANGE(0x8000a, 0x8000a) AM_READ(port_tag_to_handler8("IN2"))
 	AM_RANGE(0x8000c, 0x8000e) AM_READ(port_tag_to_handler8("SYS"))
@@ -2568,7 +2552,6 @@ ADDRESS_MAP_END
 #if V25
 static ADDRESS_MAP_START( V25_mem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x03fff) AM_ROM
-//  AM_RANGE(0x00000, 0x007ff) AM_RAM                           /* External shared RAM (Banked) */
 	AM_RANGE(0x04000, 0x04000) AM_READWRITE(YM2151_status_port_0_r, YM2151_register_port_0_w)
 	AM_RANGE(0x04001, 0x04001) AM_WRITE(YM2151_data_port_0_w)
 	AM_RANGE(0x04002, 0x04002) AM_READWRITE(OKIM6295_status_0_r, OKIM6295_data_0_w)
@@ -2605,14 +2588,14 @@ static ADDRESS_MAP_START( dogyuun_z80_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/*****************************************************************************
-    Input Port definitions
-    Service input of the TOAPLAN2_SYSTEM_INPUTS is used as a Pause type input.
-    If you press then release the following buttons, the following occurs:
-    Service & P2 start            : The game will pause.
-    P1 start                      : The game will continue.
-    Service & P1 start & P2 start : The game will play in slow motion.
-*****************************************************************************/
+/*
+ * Input Port definitions
+ * Service input of the TOAPLAN2_SYSTEM_INPUTS is used as a Pause type input.
+ * If you press then release the following buttons, the following occurs:
+ * Service & P2 start            : The game will pause.
+ * P1 start                      : The game will continue.
+ * Service & P1 start & P2 start : The game will play in slow motion.
+ */
 
 
 #define TOAPLAN2_COINAGE( mask, value)																				\
@@ -2686,7 +2669,7 @@ INPUT_PORTS_START( toaplan2 )
 	PORT_DIPNAME( 0x0002,	0x0000, DEF_STR( Flip_Screen ) )	PORT_DIPLOCATION("SW1:2")
 	PORT_DIPSETTING(		0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(		0x0002, DEF_STR( On ) )
-	PORT_SERVICE( 0x0004,	IP_ACTIVE_HIGH ) 				/// PORT_DIPLOCATION("SW1:3")
+	PORT_SERVICE( 0x0004,	IP_ACTIVE_HIGH ) 				/* PORT_DIPLOCATION("SW1:3") */
 	PORT_DIPNAME( 0x0008,	0x0000, DEF_STR( Demo_Sounds ) )	PORT_DIPLOCATION("SW1:4")
 	PORT_DIPSETTING(		0x0008, DEF_STR( Off ) )
 	PORT_DIPSETTING(		0x0000, DEF_STR( On ) )
@@ -2795,7 +2778,7 @@ INPUT_PORTS_START( ghox )
 	PORT_DIPSETTING(		0x0000b, "USA (Taito America Corporation)" )
 	PORT_DIPSETTING(		0x0000c, "USA (Taito Corporation Japan)" )
 	PORT_DIPSETTING(		0x00000, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(        0x0000e, "Japan (Taito Corporation)" )
+/* PORT_DIPSETTING(        0x0000e, "Japan (Taito Corporation)" ) */
 	PORT_DIPSETTING(		0x00004, "Korea" )
 	PORT_DIPSETTING(		0x00003, "Hong Kong (Honest Trading Co.)" )
 	PORT_DIPSETTING(		0x00005, "Taiwan" )
@@ -2855,19 +2838,19 @@ INPUT_PORTS_START( dogyuun )
 	PORT_DIPNAME( 0x000f,	0x0000, "Territory" )
 	PORT_DIPSETTING(		0x0003, DEF_STR( Europe ) )
 	PORT_DIPSETTING(		0x0001, DEF_STR( USA ) )
-//  PORT_DIPSETTING(        0x0007, DEF_STR( USA ) )
+/* PORT_DIPSETTING(        0x0007, DEF_STR( USA ) ) */
 	PORT_DIPSETTING(		0x0002, "USA (Atari Games Corp license)" )
-//  PORT_DIPSETTING(        0x000c, "USA (Atari Games Corp license)" )
+/* PORT_DIPSETTING(        0x000c, "USA (Atari Games Corp license)" ) */
 	PORT_DIPSETTING(		0x0000, DEF_STR( Japan ) )
 	PORT_DIPSETTING(		0x000f, "Japan (Taito Corp license)" )
 	PORT_DIPSETTING(		0x0008, "South East Asia (Charterfield license)" )
-//  PORT_DIPSETTING(        0x000d, "South East Asia (Charterfield license)" )
+/* PORT_DIPSETTING(        0x000d, "South East Asia (Charterfield license)" ) */
 	PORT_DIPSETTING(		0x0005, "Korea (Unite Trading license)" )
-//  PORT_DIPSETTING(        0x000a, "Korea (Unite Trading license)" )
+/* PORT_DIPSETTING(        0x000a, "Korea (Unite Trading license)" ) */
 	PORT_DIPSETTING(		0x0004, "Hong Kong (Charterfield license)" )
-//  PORT_DIPSETTING(        0x0009, "Hong Kong (Charterfield license)" )
+/* PORT_DIPSETTING(        0x0009, "Hong Kong (Charterfield license)" ) */
 	PORT_DIPSETTING(		0x0006, "Taiwan" )
-//  PORT_DIPSETTING(        0x000b, "Taiwan" )
+/* PORT_DIPSETTING(        0x000b, "Taiwan" ) */
 	PORT_BIT( 0x0010, IP_ACTIVE_HIGH, IPT_UNKNOWN )	/* Sound ready */
 
 	PORT_INCLUDE(toaplan2_extr)
@@ -3065,7 +3048,7 @@ INPUT_PORTS_START( pipibibi )
 	/* Bit Mask 0x80000 is used here to signify European Coinage for MAME purposes - not read on the real board! */
 	PORT_DIPNAME( 0x80007,	0x00000, "Territory" )
 	PORT_DIPSETTING(		0x00002, DEF_STR( World ) )
-//  PORT_DIPSETTING(        0x00003, DEF_STR( World ) )
+/* PORT_DIPSETTING(        0x00003, DEF_STR( World ) ) */
 	PORT_DIPSETTING(		0x00007, "World (Ryouta Kikaku)" )
 	PORT_DIPSETTING(		0x80005, DEF_STR( Europe ) )
 	PORT_DIPSETTING(		0x00004, DEF_STR( USA ) )
@@ -3180,15 +3163,17 @@ INPUT_PORTS_START( grindstm )
 	PORT_MODIFY("JMPR")
 	PORT_DIPNAME( 0x000f,	0x0009, "Territory" )
 	PORT_DIPSETTING(		0x0009, DEF_STR( Europe ) )
-//  PORT_DIPSETTING(        0x0008, DEF_STR( Europe ) )
+/* PORT_DIPSETTING(        0x0008, DEF_STR( Europe ) ) */
 	PORT_DIPSETTING(		0x000d, DEF_STR( USA ) )
-//  PORT_DIPSETTING(        0x000b, DEF_STR( USA ) )
+/* PORT_DIPSETTING(        0x000b, DEF_STR( USA ) ) */
 	PORT_DIPSETTING(		0x000c, "USA (American Sammy Corporation license)" )
-//  PORT_DIPSETTING(        0x000a, "USA (American Sammy Corporation license)" )
+/* PORT_DIPSETTING(        0x000a, "USA (American Sammy Corporation license)" ) */
 	PORT_DIPSETTING(		0x0007, "South East Asia" )
 	PORT_DIPSETTING(		0x0006, "South East Asia (Charterfield license)" )
-//  PORT_DIPSETTING(        0x000f, "Korea" )
-//  PORT_DIPSETTING(        0x000e, "Korea" )
+/*
+ * PORT_DIPSETTING(        0x000f, "Korea" )
+ * PORT_DIPSETTING(        0x000e, "Korea" )
+ */
 	PORT_DIPSETTING(		0x0001, "Korea" )
 	PORT_DIPSETTING(		0x0000, "Korea (Unite Trading license)" )
 	PORT_DIPSETTING(		0x0003, "Hong Kong" )
@@ -3248,9 +3233,9 @@ INPUT_PORTS_START( batsugun )
 	PORT_DIPSETTING(		0x000b, DEF_STR( USA ) )
 	PORT_DIPSETTING(		0x000a, "USA (Taito Corp license)" )
 	PORT_DIPSETTING(		0x000f, DEF_STR( Japan ) )
-//  PORT_DIPSETTING(        0x000e, DEF_STR( Japan ) )
+/* PORT_DIPSETTING(        0x000e, DEF_STR( Japan ) ) */
 	PORT_DIPSETTING(		0x000d, "Japan (Taito Corp license)" )
-//  PORT_DIPSETTING(        0x000c, "Japan (Taito Corp license)" )
+/* PORT_DIPSETTING(        0x000c, "Japan (Taito Corp license)" ) */
 	PORT_DIPSETTING(		0x0007, "South East Asia" )
 	PORT_DIPSETTING(		0x0006, "South East Asia (Taito Corp license)" )
 	PORT_DIPSETTING(		0x0001, "Korea" )
@@ -3369,7 +3354,6 @@ INPUT_PORTS_START( sstriker )
 	PORT_DIPNAME( 0x000e,	0x0004, "Territory" )
 	PORT_DIPSETTING(		0x0004, DEF_STR( Europe ) )
 	PORT_DIPSETTING(		0x0002, DEF_STR( USA ) )
-//  PORT_DIPSETTING(        0x0000, DEF_STR( Japan ) )  /* Wrong Title screen - use Mahoudai*/
 	PORT_DIPSETTING(		0x0006, "South East Asia" )
 	PORT_DIPSETTING(		0x0008, "China" )
 	PORT_DIPSETTING(		0x000a, "Korea (Unite Trading license)" )
@@ -3424,7 +3408,6 @@ INPUT_PORTS_START( kingdmgp )
 	PORT_DIPNAME( 0x000e,	0x0004, "Territory" )
 	PORT_DIPSETTING(		0x0004, DEF_STR( Europe ) )
 	PORT_DIPSETTING(		0x0002, DEF_STR( USA ) )
-//  PORT_DIPSETTING(        0x0000, DEF_STR( Japan ) )  /* Title screen is wrong when set to Japan */
 	PORT_DIPSETTING(		0x0006, "South East Asia" )
 	PORT_DIPSETTING(		0x0008, "China" )
 	PORT_DIPSETTING(		0x000a, "Korea (Unite Trading license)" )
@@ -3484,7 +3467,7 @@ INPUT_PORTS_START( battleg )
 	PORT_BIT( 0xff00, IP_ACTIVE_HIGH, IPT_UNKNOWN )	/* Unknown/Unused */
 
 	PORT_START_TAG("DSWA")
-	PORT_SERVICE( 0x0001,	IP_ACTIVE_HIGH )			/// PORT_DIPLOCATION("SW1:1")
+	PORT_SERVICE( 0x0001,	IP_ACTIVE_HIGH )			/* PORT_DIPLOCATION("SW1:1") */
 	PORT_DIPNAME( 0x0002,	0x0000, "Credits to Start" )	PORT_DIPLOCATION("SW1:2")
 	PORT_DIPSETTING(		0x0000, "1" )
 	PORT_DIPSETTING(		0x0002, "2" )
@@ -3502,7 +3485,7 @@ INPUT_PORTS_START( battleg )
 	PORT_DIPSETTING(		0x00a0, DEF_STR( 3C_1C ) )		PORT_CONDITION("DSWA",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0080, DEF_STR( 2C_1C ) )		PORT_CONDITION("DSWA",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0000, DEF_STR( 1C_1C ) )		PORT_CONDITION("DSWA",0x001c,PORTCOND_NOTEQUALS,0x001c)
-//  PORT_DIPSETTING(        0x00e0, DEF_STR( 1C_1C ) )      PORT_CONDITION("DSWA",0x001c,PORTCOND_NOTEQUALS,0x001c)
+/* PORT_DIPSETTING(        0x00e0, DEF_STR( 1C_1C ) )      PORT_CONDITION("DSWA",0x001c,PORTCOND_NOTEQUALS,0x001c) */
 	PORT_DIPSETTING(		0x0020, DEF_STR( 1C_2C ) )		PORT_CONDITION("DSWA",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0040, DEF_STR( 1C_3C ) )		PORT_CONDITION("DSWA",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0060, DEF_STR( 1C_4C ) )		PORT_CONDITION("DSWA",0x001c,PORTCOND_NOTEQUALS,0x001c)
@@ -3554,8 +3537,10 @@ INPUT_PORTS_START( battleg )
 	PORT_DIPNAME( 0x0003,	0x0001, "Territory" )
 	PORT_DIPSETTING(		0x0001, "Denmark (German Tuning license)" )
 	/* These two settings end up reporting ROM-0 as BAD */
-//  PORT_DIPSETTING(        0x0002, "USA (Fabtek license)" )
-//  PORT_DIPSETTING(        0x0000, DEF_STR( Japan ) )
+/*
+ * PORT_DIPSETTING(        0x0002, "USA (Fabtek license)" )
+ * PORT_DIPSETTING(        0x0000, DEF_STR( Japan ) )
+ */
 	PORT_DIPSETTING(		0x0003, "China" )
 
 	PORT_INCLUDE(toaplan2_extr)
@@ -3581,8 +3566,10 @@ INPUT_PORTS_START( battlegb )
 	PORT_DIPNAME( 0x0003,	0x0001, "Territory" )
 	PORT_DIPSETTING(		0x0001, "Austria (German Tuning license)" )
 	/* These two settings end up reporting ROM-0 as BAD */
-//  PORT_DIPSETTING(        0x0002, "USA (Fabtek license)" )
-//  PORT_DIPSETTING(        0x0000, DEF_STR( Japan ) )
+/*
+ * PORT_DIPSETTING(        0x0002, "USA (Fabtek license)" )
+ * PORT_DIPSETTING(        0x0000, DEF_STR( Japan ) )
+ */
 	PORT_DIPSETTING(		0x0003, "Hong Kong" )
 INPUT_PORTS_END
 
@@ -3610,7 +3597,7 @@ INPUT_PORTS_START( batrider )
 	PORT_BIT( 0x8080, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START_TAG("DSW")		/* DSWA and DSWB */
-	PORT_SERVICE( 0x0001,	IP_ACTIVE_HIGH )			/// PORT_DIPLOCATION("SW1:1")
+	PORT_SERVICE( 0x0001,	IP_ACTIVE_HIGH )			/* PORT_DIPLOCATION("SW1:1") */
 	PORT_DIPNAME( 0x0002,	0x0000, "Credits to Start" )	PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)	PORT_DIPLOCATION("SW1:2")
 	PORT_DIPSETTING(		0x0000, "1" )					PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0002, "2" )					PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
@@ -3631,7 +3618,7 @@ INPUT_PORTS_START( batrider )
 	PORT_DIPSETTING(		0x00a0, DEF_STR( 3C_1C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0080, DEF_STR( 2C_1C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0000, DEF_STR( 1C_1C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
-//  PORT_DIPSETTING(        0x00e0, DEF_STR( 1C_1C ) )      PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
+/* PORT_DIPSETTING(        0x00e0, DEF_STR( 1C_1C ) )      PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c) */
 	PORT_DIPSETTING(		0x0020, DEF_STR( 1C_2C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0040, DEF_STR( 1C_3C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0060, DEF_STR( 1C_4C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
@@ -3725,7 +3712,7 @@ INPUT_PORTS_START( batridrj )
 	PORT_BIT( 0x8080, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START_TAG("DSW")		/* DSWA and DSWB */
-	PORT_SERVICE( 0x0001,	IP_ACTIVE_HIGH )			/// PORT_DIPLOCATION("SW1:1")
+	PORT_SERVICE( 0x0001,	IP_ACTIVE_HIGH )			/* PORT_DIPLOCATION("SW1:1") */
 	PORT_DIPNAME( 0x0002,	0x0000, "Credits to Start" )	PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)	PORT_DIPLOCATION("SW1:2")
 	PORT_DIPSETTING(		0x0000, "1" )					PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0002, "2" )					PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
@@ -3746,7 +3733,7 @@ INPUT_PORTS_START( batridrj )
 	PORT_DIPSETTING(		0x00a0, DEF_STR( 3C_1C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0080, DEF_STR( 2C_1C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0000, DEF_STR( 1C_1C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
-//  PORT_DIPSETTING(        0x00e0, DEF_STR( 1C_1C ) )      PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
+/* PORT_DIPSETTING(        0x00e0, DEF_STR( 1C_1C ) )      PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c) */
 	PORT_DIPSETTING(		0x0020, DEF_STR( 1C_2C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0040, DEF_STR( 1C_3C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0060, DEF_STR( 1C_4C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
@@ -3841,7 +3828,7 @@ INPUT_PORTS_START( bbakraid )
 	PORT_BIT( 0x8080, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START_TAG("DSW")		/* DSWA and DSWB */
-	PORT_SERVICE( 0x0001,	IP_ACTIVE_HIGH )			/// PORT_DIPLOCATION("SW1:1")
+	PORT_SERVICE( 0x0001,	IP_ACTIVE_HIGH )			/* PORT_DIPLOCATION("SW1:1") */
 	PORT_DIPNAME( 0x0002,	0x0000, "Credits to Start" )	PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)	PORT_DIPLOCATION("SW1:2")
 	PORT_DIPSETTING(		0x0000, "1" )					PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0002, "2" )					PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
@@ -3862,7 +3849,7 @@ INPUT_PORTS_START( bbakraid )
 	PORT_DIPSETTING(		0x00a0, DEF_STR( 3C_1C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0080, DEF_STR( 2C_1C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0000, DEF_STR( 1C_1C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
-//  PORT_DIPSETTING(        0x00e0, DEF_STR( 1C_1C ) )      PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
+/* PORT_DIPSETTING(        0x00e0, DEF_STR( 1C_1C ) )      PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c) */
 	PORT_DIPSETTING(		0x0020, DEF_STR( 1C_2C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0040, DEF_STR( 1C_3C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
 	PORT_DIPSETTING(		0x0060, DEF_STR( 1C_4C ) )		PORT_CONDITION("DSW",0x001c,PORTCOND_NOTEQUALS,0x001c)
@@ -4049,8 +4036,6 @@ static const gfx_decode truxton2_gfxdecodeinfo[] =
 {
 	{ REGION_GFX1, 0,       &tilelayout            , 0, 128 },
 	{ REGION_GFX1, 0,       &spritelayout          , 0,  64 },
-//  { REGION_CPU1, 0x40000, &truxton2_tx_tilelayout, 0, 128 },  /* Truxton 2 */
-//  { REGION_CPU1, 0x68000, &truxton2_tx_tilelayout, 0, 128 },  /* Fix Eight */
 	{ 0, 0, &truxton2_tx_tilelayout,  0, 128 },
 	{ -1 } /* end of array */
 };
@@ -4865,13 +4850,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/* -------------------------- Toaplan games ------------------------- */
 ROM_START( tekipaki )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )			/* Main 68K code */
 	ROM_LOAD16_BYTE( "tp020-1.bin", 0x000000, 0x010000, CRC(d8420bd5) SHA1(30c1ad9e053cd7e79adb42aa428ebee28e144755) )
@@ -4923,7 +4901,7 @@ ROM_START( dogyuun )
 	/* Its likely to be a NEC V25+ (PLCC94). */
 #if V25
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )			/* Sound CPU code */
-//  ROM_LOAD( "tp022.mcu", 0x00000, 0x08000, NO_DUMP )
+/* ROM_LOAD( "tp022.mcu", 0x00000, 0x08000, NO_DUMP ) */
 #endif
 
 	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE )
@@ -4940,10 +4918,10 @@ ROM_END
 
 ROM_START( dogyuunto )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )			/* Main 68K code */
-	ROM_LOAD16_WORD_SWAP( "8-25.u11", 0x000000, 0x080000, CRC(4d3c952f) SHA1(194f3065c513238921047ead8b425c3d0538b9a7) ) // real hand-written label is '8/25'
+	ROM_LOAD16_WORD_SWAP( "8-25.u11", 0x000000, 0x080000, CRC(4d3c952f) SHA1(194f3065c513238921047ead8b425c3d0538b9a7) ) /* real hand-written label is '8/25' */
 
 	ROM_REGION( 0x08000,  REGION_CPU2, 0 )
-	ROM_LOAD( "u25", 0x00000, 0x08000, CRC(41a34a7e) SHA1(c4f7833249436fd064c7088c9776d12dee4a7d39) ) // only had a white label
+	ROM_LOAD( "u25", 0x00000, 0x08000, CRC(41a34a7e) SHA1(c4f7833249436fd064c7088c9776d12dee4a7d39) ) /* only had a white label */
 
 	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD16_WORD_SWAP( "tp022_3.w92", 0x000000, 0x100000, CRC(191b595f) SHA1(89344946daa18087cc83f92027cf5da659b1c7a5) )
@@ -4954,7 +4932,7 @@ ROM_START( dogyuunto )
 	ROM_LOAD16_WORD_SWAP( "tp022_6.w17", 0x200000, 0x200000, CRC(d48dc74f) SHA1(081b5a00a2ff2bd82b98b30aab3cb5b6ae1014d5) )
 
 	ROM_REGION( 0x40000, REGION_SOUND1, 0 )		/* ADPCM Samples */
-	ROM_LOAD( "2m.u29", 0x00000, 0x40000, CRC(5e7a77d8) SHA1(da6beb5e8e015965ff42fd52f5aa0c0ae5bcee4f) ) // '2M' hand-written
+	ROM_LOAD( "2m.u29", 0x00000, 0x40000, CRC(5e7a77d8) SHA1(da6beb5e8e015965ff42fd52f5aa0c0ae5bcee4f) ) /* '2M' hand-written */
 ROM_END
 
 
@@ -5065,7 +5043,7 @@ ROM_START( fixeight )
 	/* Its likely to be a NEC V25+ (PLCC94). */
 #if V25
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )			/* Secondary CPU code */
-//  ROM_LOAD( "tp-026.mcu", 0x0000, 0x8000, NO_DUMP )
+/* ROM_LOAD( "tp-026.mcu", 0x0000, 0x8000, NO_DUMP ) */
 #endif
 
 	ROM_REGION( 0x400000, REGION_GFX1, ROMREGION_DISPOSE )
@@ -5110,7 +5088,7 @@ ROM_START( grindstm )
 	/* Its likely to be a NEC V25+ (PLCC94). */
 #if V25
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )			/* Sound CPU code */
-//  ROM_LOAD( "tp027.mcu", 0x8000, 0x8000, NO_DUMP )
+/* ROM_LOAD( "tp027.mcu", 0x8000, 0x8000, NO_DUMP ) */
 #endif
 
 	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE )
@@ -5127,7 +5105,7 @@ ROM_START( grindsta )
 	/* Its likely to be a NEC V25+ (PLCC94). */
 #if V25
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )			/* Sound CPU code */
-//  ROM_LOAD( "tp027.mcu", 0x8000, 0x8000, NO_DUMP )
+/* ROM_LOAD( "tp027.mcu", 0x8000, 0x8000, NO_DUMP ) */
 #endif
 
 	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE )
@@ -5144,7 +5122,7 @@ ROM_START( vfive )
 	/* Its likely to be a NEC V25+ (PLCC94). */
 #if V25
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )			/* Sound CPU code */
-//  ROM_LOAD( "tp027.mcu", 0x8000, 0x8000, NO_DUMP )
+/* ROM_LOAD( "tp027.mcu", 0x8000, 0x8000, NO_DUMP ) */
 #endif
 
 	ROM_REGION( 0x200000, REGION_GFX1, ROMREGION_DISPOSE )
@@ -5161,7 +5139,7 @@ ROM_START( batsugun )
 	/* Its likely to be a NEC V25+ (PLCC94). */
 #if V25
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )			/* Sound CPU code */
-//  ROM_LOAD( "tp030.mcu", 0x8000, 0x8000, NO_DUMP )
+/* ROM_LOAD( "tp030.mcu", 0x8000, 0x8000, NO_DUMP ) */
 #endif
 
 	ROM_REGION( 0x400000, REGION_GFX1, ROMREGION_DISPOSE )
@@ -5187,7 +5165,7 @@ ROM_START( batsugna )
 	/* Its likely to be a NEC V25+ (PLCC94). */
 #if V25
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )			/* Sound CPU code */
-//  ROM_LOAD( "tp030.mcu", 0x8000, 0x8000, NO_DUMP )
+/* ROM_LOAD( "tp030.mcu", 0x8000, 0x8000, NO_DUMP ) */
 #endif
 
 	ROM_REGION( 0x400000, REGION_GFX1, ROMREGION_DISPOSE )
@@ -5213,7 +5191,7 @@ ROM_START( batugnsp )
 	/* Its likely to be a NEC V25+ (PLCC94). */
 #if V25
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )			/* Sound CPU code */
-//  ROM_LOAD( "tp030.mcu", 0x8000, 0x8000, NO_DUMP )
+/* ROM_LOAD( "tp030.mcu", 0x8000, 0x8000, NO_DUMP ) */
 #endif
 
 	ROM_REGION( 0x400000, REGION_GFX1, ROMREGION_DISPOSE )
@@ -5246,8 +5224,7 @@ ROM_START( snowbro2 )
 ROM_END
 
 
-/* -------------------------- Raizing games ------------------------- */
-/* one of these sstriker sets might be bad .. they're very similar    */
+/* one of these sstriker sets might be bad .. they're very similar */
 
 ROM_START( sstriker )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )			/* Main 68K code */
@@ -5768,11 +5745,9 @@ ROM_END
 
 /* Whoopee  init   to be changed to T2_Z180   when (if) HD647180 is dumped */
 
-/*  ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT      MONITOR COMPANY    FULLNAME     FLAGS ) */
+/* ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT      MONITOR COMPANY    FULLNAME     FLAGS ) */
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1991, tekipaki, 0,        tekipaki, tekipaki, T2_Z180,  ROT0,   "Toaplan", "Teki Paki", 0 )
 GAME( 1991, ghox,     0,        ghox,     ghox,     T2_Z180,  ROT270, "Toaplan", "Ghox", 0 )
@@ -5794,15 +5769,15 @@ GAME( 1993, batsugun, 0,        batsugun, batsugun, batsugun, ROT270, "Toaplan",
 GAME( 1993, batsugna, batsugun, batsugun, batsugun, batsugun, ROT270, "Toaplan", "Batsugun (set 2)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1993, batugnsp, batsugun, batsugun, batsugun, batsugun, ROT270, "Toaplan", "Batsugun (Special Ver.)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1994, snowbro2, 0,        snowbro2, snowbro2, T2_noZ80, ROT0,   "[Toaplan] Hanafram", "Snow Bros. 2 - With New Elves / Otenki Paradise", 0 )
-GAME( 1993, sstriker, 0,        mahoudai, sstriker, T2_Z80,   ROT270, "Raizing", "Sorcer Striker" , 0) // from korean board
-GAME( 1993, sstrikra, sstriker, mahoudai, sstriker, T2_Z80,   ROT270, "Raizing", "Sorcer Striker (World, alt)" , 0) // from korean board
+GAME( 1993, sstriker, 0,        mahoudai, sstriker, T2_Z80,   ROT270, "Raizing", "Sorcer Striker" , 0) /* from korean board */
+GAME( 1993, sstrikra, sstriker, mahoudai, sstriker, T2_Z80,   ROT270, "Raizing", "Sorcer Striker (World, alt)" , 0) /* from korean board */
 GAME( 1993, mahoudai, sstriker, mahoudai, mahoudai, T2_Z80,   ROT270, "Raizing (Able license)", "Mahou Daisakusen (Japan)", 0 )
-GAME( 1994, kingdmgp, 0,        shippumd, kingdmgp, T2_Z80,   ROT270, "Raizing / Eighting", "Kingdom Grandprix" , 0) // from korean board, missing letters on credits screen but this is correct
+GAME( 1994, kingdmgp, 0,        shippumd, kingdmgp, T2_Z80,   ROT270, "Raizing / Eighting", "Kingdom Grandprix" , 0) /* from korean board, missing letters on credits screen but this is correct */
 GAME( 1994, shippumd, kingdmgp, shippumd, shippumd, T2_Z80,   ROT270, "Raizing / Eighting", "Shippu Mahou Daisakusen (Japan)", 0 )
 GAME( 1996, bgaregga, 0,        battleg,  battlega, battleg,  ROT270, "Raizing / Eighting", "Battle Garegga (Europe / USA / Japan / Asia) (Sat Feb 3 1996)", 0 )
 GAME( 1996, bgareghk, bgaregga, battleg,  battlegb, battleg,  ROT270, "Raizing / Eighting", "Battle Garegga (Austria / Hong Kong) (Sat Feb 3 1996)", 0 )
 GAME( 1996, bgaregtw, bgaregga, battleg,  battlegb, battleg,  ROT270, "Raizing / Eighting", "Battle Garegga (Taiwan / Germany) (Thu Feb 1 1996)", 0 )
-GAME( 1996, bgaregnv, bgaregga, battleg,  battlegb, battleg,  ROT270, "Raizing / Eighting", "Battle Garegga - New Version (Austria / Hong Kong) (Sat Mar 2 1996)" , 0) // displays New Version when set to HK
+GAME( 1996, bgaregnv, bgaregga, battleg,  battlegb, battleg,  ROT270, "Raizing / Eighting", "Battle Garegga - New Version (Austria / Hong Kong) (Sat Mar 2 1996)" , 0) /* displays New Version when set to HK */
 GAME( 1996, bgaregt2, bgaregga, battleg,  battleg,  battleg,  ROT270, "Raizing / Eighting", "Battle Garegga - Type 2 (Europe / USA / Japan / Asia) (Sat Mar 2 1996)", 0 )
 GAME( 1996, bgaregcn, bgaregga, battleg,  battleg,  battleg,  ROT270, "Raizing / Eighting", "Battle Garegga - Type 2 (Denmark / China) (Tue Apr 2 1996)", 0 )
 GAME( 1998, batrider, 0,        batrider, batrider, battleg,  ROT270, "Raizing / Eighting", "Armed Police Batrider (Europe) (Fri Feb 13 1998)", 0 )
@@ -5816,9 +5791,7 @@ GAME( 1999, bbakraid, 0,        bbakraid, bbakraid, bbakradu, ROT270, "Eighting"
 GAME( 1999, bkraiduj, bbakraid, bbakraid, bbakraid, bbakradu, ROT270, "Eighting", "Battle Bakraid - Unlimited Version (Japan) (Tue Jun 8 1999)", 0 )
 GAME( 1999, bkraidj,  bbakraid, bbakraid, bbakraid, bbakraid, ROT270, "Eighting", "Battle Bakraid (Japan) (Wed Apr 7 1999)", 0 )
 
-/*
-    In HBMAME 0.289.4, not in MAME 0.287.
-*/
+/* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME( 2008, bgaregga01,  bgaregga,  battleg,  battlega, battleg,  ROT270, "Zack", "Battle Garegga (Zakk version, set 1)", 0 )
 GAME( 1994, kgpe,        kingdmgp,  shippumd, kingdmgp, T2_Z80,   ROT270, "Neil Corlett", "Kingdom Grand Prix", 0 )

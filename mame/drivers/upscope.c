@@ -1,29 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:Mariusz Wojcieszek
-/**********************************************************************************
-
-    Up Scope
-
-    Driver by Mariusz Wojcieszek
-
-***********************************************************************************
-
-    Up Scope
-    Grand Products 1986
-
-    rom board       +--------------+
-                                      amiga I/O board
-    u4  u3  u2  u1
-            u6  u5      Amiga 500      7404 7400
-                                       74374 6116  8255  TIP120 TIP120
-    u12 u11 u10 u9                         battery       TIP120 TIP120 TIP120 TIP120
-            u14 u13                                      TIP120 TIP120 TIP120 TIP120
-
-
-
-                    +---------------+
-
-**********************************************************************************/
+/*
+ * Up Scope
+ *
+ * Driver by Mariusz Wojcieszek
+ *
+ * Up Scope
+ * Grand Products 1986
+ *
+ * rom board       +--------------+
+ *                                   amiga I/O board
+ * u4  u3  u2  u1
+ *         u6  u5      Amiga 500      7404 7400
+ *                                    74374 6116  8255  TIP120 TIP120
+ * u12 u11 u10 u9                         battery       TIP120 TIP120 TIP120 TIP120
+ *         u14 u13                                      TIP120 TIP120 TIP120 TIP120
+ *
+ *                 +---------------+
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -31,21 +25,9 @@
 
 
 
-/*************************************
- *
- *  Debugging
- *
- *************************************/
-
 #define LOG_IO			0
 
 
-
-/*************************************
- *
- *  Globals
- *
- *************************************/
 
 static UINT8 prev_cia1_porta;
 static UINT8 parallel_data;
@@ -54,12 +36,9 @@ static UINT8 nvram_data_latch;
 
 
 
-/*************************************
- *
- *  Reset state
- *
- *************************************/
-
+/**
+ * Reset state
+ */
 static void upscope_reset(void)
 {
 	prev_cia1_porta = 0xff;
@@ -67,21 +46,18 @@ static void upscope_reset(void)
 
 
 
-/*************************************
+/**
+ * CIA-A port A access:
  *
- *  CIA-A port A access:
- *
- *  PA7 = game port 1, pin 6 (fire)
- *  PA6 = game port 0, pin 6 (fire)
- *  PA5 = /RDY (disk ready)
- *  PA4 = /TK0 (disk track 00)
- *  PA3 = /WPRO (disk write protect)
- *  PA2 = /CHNG (disk change)
- *  PA1 = /LED (LED, 0=bright / audio filter control)
- *  PA0 = OVL (ROM/RAM overlay bit)
- *
- *************************************/
-
+ * PA7 = game port 1, pin 6 (fire)
+ * PA6 = game port 0, pin 6 (fire)
+ * PA5 = /RDY (disk ready)
+ * PA4 = /TK0 (disk track 00)
+ * PA3 = /WPRO (disk write protect)
+ * PA2 = /CHNG (disk change)
+ * PA1 = /LED (LED, 0=bright / audio filter control)
+ * PA0 = OVL (ROM/RAM overlay bit)
+ */
 static void upscope_cia_0_porta_w(UINT8 data)
 {
 	/* switch banks as appropriate */
@@ -99,21 +75,18 @@ static void upscope_cia_0_porta_w(UINT8 data)
 
 
 
-/*************************************
+/**
+ * CIA-A port B access:
  *
- *  CIA-A port B access:
- *
- *  PB7 = parallel data 7
- *  PB6 = parallel data 6
- *  PB5 = parallel data 5
- *  PB4 = parallel data 4
- *  PB3 = parallel data 3
- *  PB2 = parallel data 2
- *  PB1 = parallel data 1
- *  PB0 = parallel data 0
- *
- *************************************/
-
+ * PB7 = parallel data 7
+ * PB6 = parallel data 6
+ * PB5 = parallel data 5
+ * PB4 = parallel data 4
+ * PB3 = parallel data 3
+ * PB2 = parallel data 2
+ * PB1 = parallel data 1
+ * PB0 = parallel data 0
+ */
 static void upscope_cia_0_portb_w(UINT8 data)
 {
 	parallel_data = data;
@@ -126,21 +99,18 @@ static UINT8 upscope_cia_0_portb_r(void)
 
 
 
-/*************************************
+/**
+ * CIA-B port A access:
  *
- *  CIA-B port A access:
- *
- *  PA7 = com line /DTR
- *  PA6 = com line /RTS
- *  PA5 = com line /carrier detect
- *  PA4 = com line /CTS
- *  PA3 = com line /DSR
- *  PA2 = SEL (Centronics parellel control)
- *  PA1 = POUT (Centronics parellel control)
- *  PA0 = BUSY (Centronics parellel control)
- *
- *************************************/
-
+ * PA7 = com line /DTR
+ * PA6 = com line /RTS
+ * PA5 = com line /carrier detect
+ * PA4 = com line /CTS
+ * PA3 = com line /DSR
+ * PA2 = SEL (Centronics parellel control)
+ * PA1 = POUT (Centronics parellel control)
+ * PA0 = BUSY (Centronics parellel control)
+ */
 static UINT8 upscope_cia_1_porta_r(void)
 {
 	return 0xf8 | (prev_cia1_porta & 0x07);
@@ -164,16 +134,17 @@ static void upscope_cia_1_porta_w(UINT8 data)
 			switch (nvram_address_latch)
 			{
 				case 0x01:
-					/* lamps:
-                        01 = Enemy Right
-                        02 = Enemy Left
-                        04 = Torpedo 1
-                        08 = Torpedo 2
-                        10 = Torpedo 3
-                        20 = Torpedo 4
-                        40 = Sight
-                        80 = Bubble Light
-                    */
+					/*
+					 * lamps:
+					 *  01 = Enemy Right
+					 *  02 = Enemy Left
+					 *  04 = Torpedo 1
+					 *  08 = Torpedo 2
+					 *  10 = Torpedo 3
+					 *  20 = Torpedo 4
+					 *  40 = Sight
+					 *  80 = Bubble Light
+					 */
 					break;
 
 				case 0x02:
@@ -229,12 +200,6 @@ static void upscope_cia_1_porta_w(UINT8 data)
 
 
 
-/*************************************
- *
- *  Memory map
- *
- *************************************/
-
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x000000, 0x07ffff) AM_RAMBANK(1) AM_BASE(&amiga_chip_ram)	AM_SIZE(&amiga_chip_ram_size)
@@ -247,12 +212,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( upscope )
 	PORT_START_TAG("POT1DAT")
@@ -269,24 +228,12 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct CustomSound_interface amiga_custom_interface =
 {
 	amiga_sh_start
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( upscope )
 
@@ -324,12 +271,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( upscope )
 	ROM_REGION(0x80000, REGION_USER1, 0)
 	ROM_LOAD16_WORD_SWAP( "kick12.rom", 0x000000, 0x40000, CRC(a6ce1636) SHA1(11f9e62cf299f72184835b7b2a70a16333fc0d88) )
@@ -353,12 +294,6 @@ ROM_START( upscope )
 ROM_END
 
 
-
-/*************************************
- *
- *  Driver init
- *
- *************************************/
 
 DRIVER_INIT( upscope )
 {
@@ -385,11 +320,5 @@ DRIVER_INIT( upscope )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1986, upscope, 0, upscope, upscope, upscope, ORIENTATION_FLIP_X, "Grand Products", "Up Scope", GAME_IMPERFECT_SOUND )

@@ -1,44 +1,42 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Tomasz Slanina, Philip Bennett
-/***************************************************************************
-
-    Midnight Landing
-
-    driver by Tomasz Slanina, Phil Bennett & Angelo Salese
-    Based on early work by David Haywood
-
-    CPU Board quick layout:
-    |----------------------------------------|
-    |    68000CP8        PAL     DSW  DSW    |
-    |    *   *                             J|--|
-    |    22  23   5165              uPD4701 |--|
-    |   6264 6264 5165     TMS32020 uPD4701 |--|
-    |                                       |--|
-    |                              PC050CM  |--|
-    |A                          MB3731 x 3  |--|
-    |    5165 5165              VR1 VR2 VR3 |--|
-    | PAL                                   |--|
-    | PAL               PAL                 |--|
-    |                                        |
-    | 16.000MHz   30   YM2151              R |
-    |B    *   *   31    384KHz               |
-    |     24  25  32   5205 5205             |
-    | #   26  27  33                         |
-    |     28  29  34                         |
-    |                              36        |
-    |                PAL           PC060HA   |
-    |PAL             PAL     35    Z80 CTC   |
-    |    68000CP8    PAL     Z80             |
-    |----------------------------------------|
-
-        A, B, R are flatcable connectors, and J is for Jamma
-        All numbered roms are prefixed with B09
-        XTALs are 16.0000MHz, 384KHz
-        VR1, VR2 & VR3 are sound pots
-        # denotes a MB3771 Power Supply Monitor
-        * denotes unpopulated ROM sockets
-
-****************************************************************************/
+/*
+ * Midnight Landing
+ *
+ * driver by Tomasz Slanina, Phil Bennett & Angelo Salese
+ * Based on early work by David Haywood
+ *
+ * CPU Board quick layout:
+ * |----------------------------------------|
+ * |    68000CP8        PAL     DSW  DSW    |
+ * |    *   *                             J|--|
+ * |    22  23   5165              uPD4701 |--|
+ * |   6264 6264 5165     TMS32020 uPD4701 |--|
+ * |                                       |--|
+ * |                              PC050CM  |--|
+ * |A                          MB3731 x 3  |--|
+ * |    5165 5165              VR1 VR2 VR3 |--|
+ * | PAL                                   |--|
+ * | PAL               PAL                 |--|
+ * |                                        |
+ * | 16.000MHz   30   YM2151              R |
+ * |B    *   *   31    384KHz               |
+ * |     24  25  32   5205 5205             |
+ * | #   26  27  33                         |
+ * |     28  29  34                         |
+ * |                              36        |
+ * |                PAL           PC060HA   |
+ * |PAL             PAL     35    Z80 CTC   |
+ * |    68000CP8    PAL     Z80             |
+ * |----------------------------------------|
+ *
+ *     A, B, R are flatcable connectors, and J is for Jamma
+ *     All numbered roms are prefixed with B09
+ *     XTALs are 16.0000MHz, 384KHz
+ *     VR1, VR2 & VR3 are sound pots
+ *     # denotes a MB3771 Power Supply Monitor
+ *     * denotes unpopulated ROM sockets
+ */
 
 #include "driver.h"
 #include "cpu/tms32025/tms32025.h"
@@ -65,12 +63,6 @@ static UINT8 msm_nibble[2];
 static UINT8 msm2_vck;
 static UINT8 msm2_vck2;
 
-/*************************************
- *
- *  Video update
- *
- *************************************/
-
 VIDEO_START( mlanding )
 {
 	return 0;
@@ -90,12 +82,6 @@ VIDEO_UPDATE( mlanding )
 	}
 
 }
-
-/*************************************
- *
- *  Video DMA
- *
- *************************************/
 
 static UINT32 exec_dma(void)
 {
@@ -230,12 +216,6 @@ static WRITE16_HANDLER( dma_stop_w )
 	timer_adjust(dma_done_timer, TIME_NEVER, 0, 0);
 }
 
-/*************************************
- *
- *  I/O
- *
- *************************************/
-
 static READ16_HANDLER( input_r )
 {
 	UINT8 dswa = readinputportbytag("DSWA");
@@ -264,12 +244,6 @@ static WRITE16_HANDLER( output_w )
 		coin_counter_w(1, data & 8);
 	}
 }
-
-/*************************************
- *
- *  Analog controls
- *
- *************************************/
 
 static READ16_HANDLER( analog1_msb_r )
 {
@@ -315,12 +289,6 @@ static READ16_HANDLER( analog3_lsb_r )
 		| ((y & 0xe00) != 0x800 ? 0x40 : 0);
 }
 
-/*************************************
- *
- *  DSP control
- *
- *************************************/
-
 static READ16_HANDLER( dsp_hold_signal_r )
 {
 	return dsp_hold_signal;
@@ -335,12 +303,6 @@ static WRITE16_HANDLER( dsp_control_w )
 	if (ACCESSING_LSB)
 		cpunum_set_input_line(4, INPUT_LINE_RESET, (data & 0x2) ? CLEAR_LINE : ASSERT_LINE);
 }
-
-/*************************************
- *
- *  Sound
- *
- *************************************/
 
 static WRITE8_HANDLER( sound_bankswitch_w )
 {
@@ -445,12 +407,6 @@ static void irq_handler(int irq)
 	cpunum_set_input_line(1, 0, irq ? ASSERT_LINE : CLEAR_LINE);
 }
 
-/*************************************
- *
- *  Mecha drive (motorized cabinet)
- *
- *************************************/
-
 static READ16_HANDLER( power_ram_r )
 {
 	return power_ram[offset];
@@ -466,12 +422,6 @@ static READ8_HANDLER( motor_r )
 {
 	return 0x10;
 }
-
-/*************************************
- *
- *  Initialization
- *
- *************************************/
 
 static const z80ctc_interface ctc_intf =
 {
@@ -532,12 +482,6 @@ static MACHINE_RESET( mlanding )
 	msm2_vck2 = 0;
 }
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x05ffff) AM_ROM
 	AM_RANGE(0x080000, 0x08ffff) AM_RAM
@@ -564,12 +508,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x2d0002, 0x2d0003) AM_READWRITE(taitosound_comm16_lsb_r, taitosound_comm16_lsb_w)
 ADDRESS_MAP_END
 
-/*************************************
- *
- *  Audio CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( audio_map_prog, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
 	AM_RANGE(0x8000, 0x8fff) AM_RAM
@@ -594,12 +532,6 @@ static ADDRESS_MAP_START( audio_map_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x00) AM_READWRITE(z80ctc_0_r, z80ctc_0_w)
 ADDRESS_MAP_END
 
-/*************************************
- *
- *  Sub CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( sub_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x01ffff) AM_ROM
 	AM_RANGE(0x040000, 0x043fff) AM_RAM
@@ -611,12 +543,6 @@ static ADDRESS_MAP_START( sub_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x200800, 0x203fff) AM_RAM AM_SHARE(3)
 ADDRESS_MAP_END
 
-/*************************************
- *
- *  Mecha CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( mecha_map_prog, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
 	AM_RANGE(0x8000, 0x87ff) AM_RAM
@@ -624,12 +550,6 @@ static ADDRESS_MAP_START( mecha_map_prog, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9000, 0x9003) AM_WRITENOP
 	AM_RANGE(0x9800, 0x9805) AM_READ(motor_r)
 ADDRESS_MAP_END
-
-/*************************************
- *
- *  DSP memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( dsp_map_prog, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0000, 0x03ff) AM_RAM AM_SHARE(2)
@@ -646,12 +566,6 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( dsp_map_io_write, ADDRESS_SPACE_IO, 16 )
 	AM_RANGE(TMS32025_HOLDA, TMS32025_HOLDA) AM_WRITE(dsp_hold_ack_w)
 ADDRESS_MAP_END
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( mlanding )
 	PORT_START_TAG("DSWA")
@@ -727,8 +641,10 @@ INPUT_PORTS_START( mlanding )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_COIN1 )
 	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	/* the input scaler needs a representable positive magnitude for the negative
-       endpoint; -2048 overflows its signed 12-bit intermediate, so use -2047 */
+	/*
+	 * the input scaler needs a representable positive magnitude for the negative
+	 * endpoint; -2048 overflows its signed 12-bit intermediate, so use -2047
+	 */
 
 	PORT_START_TAG("STICK_X")
 	PORT_BIT( 0x0fff, 0x0000, IPT_AD_STICK_X ) PORT_MINMAX(0x0801,0x7ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_NAME("Yoke X")
@@ -748,12 +664,6 @@ INPUT_PORTS_START( mlandingj )
 	PORT_DIPSETTING(    0x40, DEF_STR( Japanese ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( English ) )
 INPUT_PORTS_END
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static struct YM2151interface ym2151_interface =
 {
@@ -829,12 +739,6 @@ static MACHINE_DRIVER_START( mlanding )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.10)
 MACHINE_DRIVER_END
 
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
-
 ROM_START( mlanding )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "b09_29.ic44", 0x00000, 0x10000, CRC(ab3f38f3) SHA1(4357112ca11a8e7bfe08ba99ac3bddac046c230a) )
@@ -894,12 +798,6 @@ ROM_START( mlandingj )
 	ROM_REGION( 0x2000, REGION_SOUND2, 0 )
 	ROM_LOAD( "b09_36.ic111", 0x00000, 0x02000, CRC(51fd3a77) SHA1(1fcbadf1877e25848a1d1017322751560a4823c0) )
 ROM_END
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1987, mlanding,  0,        mlanding, mlanding,  0, ROT0, "Taito America Corporation", "Midnight Landing (Germany)", 0 )
 GAME( 1987, mlandingj, mlanding, mlanding, mlandingj, 0, ROT0, "Taito Corporation", "Midnight Landing (Japan, rev 3)", 0 )

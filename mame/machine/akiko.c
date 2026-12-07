@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mariusz Wojcieszek
-/* Akiko CD-ROM controller and chunky to planar converter */
+/*
+ * Akiko CD-ROM controller and chunky to planar converter
+ */
 
 #include "driver.h"
 

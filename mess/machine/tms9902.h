@@ -21,7 +21,5 @@ void tms9902_push_data(int which, int data);
 int tms9902_cru_r(int which, int offset);
 void tms9902_cru_w(int which, int offset, int data);
 
-/*********************** Standard 8-bit CPU interfaces *********************/
-
  READ8_HANDLER ( tms9902_0_cru_r );
 WRITE8_HANDLER ( tms9902_0_cru_w );

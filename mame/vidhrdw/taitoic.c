@@ -1,538 +1,493 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, David Graves
-/*******************************************************************************
-
-Taito Custom ICs
-================
-
-Thanks to Suzuki2go for his videos of Metal Black which made better
-emulation of TC0480SCP row and column effects possible.
-
-TODO
-----
-
-Tidy ups of new transparency-related code in TC0080VCO and TC0480SCP.
-Merge bryan_draw_scanline with its F3 equivalent?
-
-TC0080VCO seems bugged, various sigsevs after games have been reset.
-
-sizeof() s in the TC0110PCR section are probably unnecessary?
-
-                ---
-
-PC080SN
--------
-Tilemap generator. Two tilemaps, with gfx data fetched from ROM.
-Darius uses 3xPC080SN and has double width tilemaps. (NB: it
-has not been verified that Topspeed uses this chip. Possibly
-it had a variant with added rowscroll capability.)
-
-Standard memory layout (two 64x64 tilemaps with 8x8 tiles)
-
-0000-3fff BG
-4000-41ff BG rowscroll      (only verified to exist on Topspeed)
-4200-7fff unknown/unused?
-8000-bfff FG    (FG/BG layer order fixed per game; Topspeed has BG on top)
-c000-c1ff FG rowscroll      (only verified to exist on Topspeed)
-c200-ffff unknown/unused?
-
-Double width memory layout (two 128x64 tilemaps with 8x8 tiles)
-
-0000-7fff BG
-8000-ffff FG
-(Tile layout is different; tiles and colors are separated:
-0x0000-3fff  color / flip words
-0x4000-7fff  tile number words)
-
-Control registers
-
-+0x20000 (on from tilemaps)
-000-001 BG scroll Y
-002-003 FG scroll Y
-
-+0x40000
-000-001 BG scroll X
-002-003 FG scroll X
-
-+0x50000 control word (written infrequently, only 2 bits used)
-       ---------------x flip screen
-       ----------x----- 0x20 poked here in Topspeed init, followed
-                        by zero (Darius does the same).
-
-
-
-PC090OJ
--------
-
-        Information from Raine (todo: reformat)
-
-        OBJECT RAM
-        ----------
-
-        - 8 bytes/sprite
-        - 256 sprites (0x800 bytes)
-        - First sprite has *highest* priority
-
-        -----+--------+-------------------------
-        Byte | Bit(s) | Use
-        -----+76543210+-------------------------
-          0  |.x......| Flip Y Axis
-          0  |x.......| Flip X Axis
-          1  |....xxxx| Colour Bank
-          2  |.......x| Sprite Y
-          3  |xxxxxxxx| Sprite Y
-          4  |...xxxxx| Sprite Tile
-          5  |xxxxxxxx| Sprite Tile
-          6  |.......x| Sprite X
-          7  |xxxxxxxx| Sprite X
-        -----+--------+-------------------------
-
-        SPRITE CONTROL
-        --------------
-
-        - Maze of Flott [603D MASK] 201C 200B 200F
-        - Earth Joker 001C
-        - Cadash 0011 0013 0010 0000
-
-        -----+--------+-------------------------
-        Byte | Bit(s) | Use
-        -----+76543210+-------------------------
-          0  |.......x| ?
-          0  |......x.| Write Acknowledge?
-          0  |..xxxx..| Colour Bank Offset
-          0  |xx......| Unused
-          1  |...xxxxx| Unused
-          1  |..x.....| BG1:Sprite Priority
-          1  |.x......| Priority?
-          1  |x.......| Unused
-        -----+--------+-------------------------
-
-        OLD SPRITE CONTROL (RASTAN TYPE)
-        --------------------------------
-
-        -----+--------+-------------------------
-        Byte | Bit(s) | Use
-        -----+76543210+-------------------------
-          1  |.......x| BG1:Sprite Priority?
-          1  |......x.| Write Acknowledge?
-          1  |xxx.....| Colour Bank Offset
-        -----+--------+-------------------------
-
-
-
-TC0080VCO
----------
-Combined tilemap and motion object generator. The front tilemap
-fetches 3bpp gfx data from ram and only has 8 colors available.
-The other tilemaps use ROMs as usual. The same gfx set is used
-for both tilemaps and motion objects.
-
-There are two 64x64 tilemaps with 16x16 tiles; the optional
-front tilemap is 64x64 with 8x8 tiles.
-
-00000-00fff gfx data for FG0        (lo 2 bits per pixel)
-01000-01fff FG0 (64x64)             (two tilenums per word, no color bits)
-02000-0bfff chain ram               (sprite tile mapping/colors)
-0c000-0dfff BG0 tile numbers (64x64)
-0e000-0ffff BG1 tile numbers (64x64)
-10000-10fff gfx data for FG0        (hi bit per pixel: Ainferno proves not 4bpp)
-11000-11fff unknown / unused ?
-12000-1bfff chain ram               (sprite tile mapping/colors)
-1c000-1dfff BG0 color / flip bits (64x64)
-1e000-1ffff BG1 color / flip bits (64x64)
-20000-203ff BG0 rowscroll           (see Dleague title screen *)
-20400-207ff spriteram
-20800-2080f control registers
-
-[*only used in Dleague AFAIK. Note 0x200 words is not enough for a
-64x16 => 0x400 pixel high tilemap. So probably it wraps around and
-each rowscroll word affects 2 separate lines. Tacky, but wouldn't be
-noticeable unless y zoom more than halved the apparent pixel height
-meaning you could see more than half of the total tilemap...]
-
-[There is an oddity with this chip: FG0 areas can be addressed
-as chain ram, since the offsets used in spriteram are from the
-start of the TC0080VCO address space - not the start of chain ram.
-In practice only Dleague seems to do this, for c.10 frames as the
-pitcher bowls, and I think it's a coding error. Log it and see.]
-
-[Ainferno and Syvalion are only games using FG0 layer.]
-
-Control registers
-
-000-001 ----xx---------- screen invert
-        ------xx-------- unknown (always set)
-        ---------------- any others ???
-
-002-003 BG0 scroll X  (0x3ff is the tilemap span)
-004-005 BG1 scroll X
-006-007 BG0 scroll Y  (0x3ff is the tilemap span)
-008-009 BG1 scroll Y
-00a-00b unknown (Syvalion - FG0 scroll? - and Recordbr)
-00c-00d BG0 zoom (hi byte=X, lo byte=Y *)
-00e-00f BG1 zoom (hi byte=X, lo byte=Y *)
-
-[* X zoom normal=0x3f   Y zoom normal=0x7f]
-
-All we know is that as y zoom gets bigger the magnification grows:
-this seems to be the only zoom feature actually used in the games.
-
-
-TC0100SCN
----------
-Tilemap generator. The front tilemap fetches gfx data from RAM,
-the others use ROMs as usual.
-
-Standard memory layout (three 64x64 tilemaps with 8x8 tiles)
-
-0000-3fff BG0
-4000-5fff FG0
-6000-6fff gfx data for FG0
-7000-7fff unused (probably)
-8000-bfff BG1
-c000-c3ff BG0 rowscroll (second half unused*)
-c400-c7ff BG1 rowscroll (second half unused*)
-c800-dfff unused (probably)
-e000-e0ff BG0 colscroll [see info below]
-e100-ffff unused (probably)
-
-Double width tilemaps memory layout (two 128x64 tilemaps, one 128x32 tilemap)
-
-00000-07fff BG0 (128x64)
-08000-0ffff BG1 (128x64)
-10000-103ff BG0 rowscroll (second half unused*)
-10400-107ff BG1 rowscroll (second half unused*)
-10800-108ff BG0 colscroll [evidenced by Warriorb inits from $1634]
-10900-10fff unused (probably)
-11000-11fff gfx data for FG0
-12000-13fff FG0 (128x32)
-
-* Perhaps Taito wanted potential for double height tilemaps on the
-  TC0100SCN. The inits state the whole area is "linescroll".
-
-Control registers
-
-000-001 BG0 scroll X
-002-003 BG1 scroll X
-004-005 FG0 scroll X
-006-007 BG0 scroll Y
-008-009 BG1 scroll Y
-00a-00b FG0 scroll Y
-00c-00d ---------------x BG0 disable
-        --------------x- BG1 disable
-        -------------x-- FG0 disable
-        ------------x--- change priority order from BG0-BG1-FG0 to BG1-BG0-FG0
-        -----------x---- double width tilemaps + different memory map
-                              (cameltru and all the multi-screen games)
-        ----------x----- unknown (set in most of the TaitoZ games and Cadash)
-00e-00f ---------------x flip screen
-        ----------x----- this TC0100SCN is subsidiary [= not the main one]
-                              (Multi-screen games only. Could it mean: "write
-                               through what is written into main TC0100SCN" ?)
-        --x------------- unknown (thunderfox)
-
-
-Colscroll [standard layout]
-=========
-
-The e000-ff area is not divided into two halves, it appears to refer only
-to bg1 - the top most layer unless bg0/1 are flipped.
-
-128 words are available in 0xe0?? area. Every word scrolls 8
-pixels.
-
-Growl
------
-This uses column scroll in the boat scene [that's just after you have
-disposed of the fat men in fezzes] and in the underground lava cavern
-scene.
-
-Boat scene: code from $2eb58 appears to be doing see-saw motion for
-water layer under boat. $e08c is highest word written, it oscillates
-between fffa and 0005. Going back towards $e000 a middle point is reached
-which sticks at zero. By $e000 written values oscillate again.
-
-A total of 80 words are being written to [some below 0xe000, I think those
-won't do anything, sloppy coding...]
-
-Cavern scene: code from $3178a moves a sequence of 0s, 1s and 0x1ffs
-along. These words equate to 0, +1, -1 so will gently ripple bg 0
-up and down adding to the shimmering heat effect.
-
-Ninja Kids
-----------
-This uses column scroll in the fat flame boss scene [that's the end of
-round 2] and in the last round in the final confrontation with Satan scene.
-
-Fat flame boss: code at $8eee moves a sequence of 1s and 0s along. This
-is similar to the heat shimmer in Growl cavern scene.
-
-Final boss: code at $a024 moves a sine wave of values 0-4 along. When
-you are close to getting him the range of values expands to 0-10.
-
-Gunfront
---------
-In demo mode when the boss appears with the clouds, a sequence of 40 words
-forming sine wave between 0xffd0 and ffe0 is moved along. Bg0 has been
-given priority over bg1 so it's the foreground (clouds) affected.
-
-The 40 words will affect 40 8-pixel columns [rows, as this game is
-rotated] i.e. what is visible on screen at any point.
-
-Galmedes
---------
-Towards end of first round in empty starfield area, about three big ship
-sprites cross the screen (scrolling down with the starfield). 16 starfield
-columns [rows, as the game is rotated] scroll across with the ship.
-$84fc0 and neighbouring routines poke col scroll area.
-
-
-
-TC0150ROD
----------
-Road generator. Two roads allow for forking. Gfx data fetched from ROM.
-Refer to notes below.
-
-
-
-TC0280GRD
-TC0430GRW
----------
-These generate a zooming/rotating tilemap. The TC0280GRD has to be used in
-pairs, while the TC0430GRW is a newer, single-chip solution.
-Regardless of the hardware differences, the two are functionally identical
-except for incxx and incxy, which need to be multiplied by 2 in the TC0280GRD
-to bring them to the same scale of the other parameters (maybe the chip has
-half-pixel resolution?).
-
-control registers:
-000-003 start x
-004-005 incxx
-006-007 incyx
-008-00b start y
-00c-00d incxy
-00e-00f incyy
-
-
-
-TC0360PRI
----------
-Priority manager
-A higher priority value means higher priority. 0 could mean disable but
-I'm not sure. If two inputs have the same priority value, I think the first
-one has priority, but I'm not sure of that either.
-It seems the chip accepts three inputs from three different sources, and
-each one of them can declare to have four different priority levels.
-
-000 Top two bits indicate special blend mode (see taito_f2.c).  Other bits unused?
-001 in games with a roz layer, this is the roz palette bank (bottom 6 bits
-    affect roz color, top 2 bits affect priority)
-002 unknown
-003 unknown
-
-004 ----xxxx \       priority level 0 (usually FG1 if present)
-    xxxx---- | Input priority level 1 (usually FG0)
-005 ----xxxx |   #1  priority level 2 (usually BG0)
-    xxxx---- /       priority level 3 (usually BG1)
-
-006 ----xxxx \       priority level 0 (usually sprites with top color bits 00)
-    xxxx---- | Input priority level 1 (usually sprites with top color bits 01)
-007 ----xxxx |   #2  priority level 2 (usually sprites with top color bits 10)
-    xxxx---- /       priority level 3 (usually sprites with top color bits 11)
-
-008 ----xxxx \       priority level 0 (e.g. roz layer if top bits of register 001 are 00)
-    xxxx---- | Input priority level 1 (e.g. roz layer if top bits of register 001 are 01)
-009 ----xxxx |   #3  priority level 2 (e.g. roz layer if top bits of register 001 are 10)
-    xxxx---- /       priority level 3 (e.g. roz layer if top bits of register 001 are 11)
-
-00a unused
-00b unused
-00c unused
-00d unused
-00e unused
-00f unused
-
-
-
-TC0480SCP
----------
-Tilemap generator, has four zoomable tilemaps with 16x16 tiles.
-It also has a front tilemap with 8x8 tiles which fetches gfx data
-from RAM.
-
-BG2 and 3 are "special" layers which have row zoom and source
-columnscroll. The selectable layer priority order is a function
-of the need to have the "special" layers in particular priority
-positions.
-
-Standard memory layout (four 32x32 bg tilemaps, one 64x64 fg tilemap)
-
-0000-0fff BG0
-1000-1fff BG1
-2000-2fff BG2
-3000-3fff BG3
-4000-43ff BG0 rowscroll
-4400-47ff BG1 rowscroll
-4800-4bff BG2 rowscroll
-4c00-4fff BG3 rowscroll
-5000-53ff BG0 rowscroll low order bytes (see info below)
-5400-57ff BG1 rowscroll low order bytes
-5800-5bff BG2 rowscroll low order bytes
-5c00-5fff BG3 rowscroll low order bytes
-6000-63ff BG2 row zoom
-6400-67ff BG3 row zoom
-6800-6bff BG2 source colscroll
-6c00-6fff BG3 source colscroll
-7000-bfff unknown/unused?
-c000-dfff FG0
-e000-ffff gfx data for FG0 (4bpp)
-
-Double width tilemaps memory layout (four 64x32 bg tilemaps, one 64x64 fg tilemap)
-
-0000-1fff BG0
-2000-3fff BG1
-4000-5fff BG2
-6000-7fff BG3
-8000-83ff BG0 rowscroll
-8400-87ff BG1 rowscroll
-8800-8bff BG2 rowscroll
-8c00-8fff BG3 rowscroll
-9000-93ff BG0 rowscroll low order bytes (used for accuracy with row zoom or layer zoom)
-9400-97ff BG1 rowscroll low order bytes [*]
-9800-9bff BG2 rowscroll low order bytes
-9c00-9fff BG3 rowscroll low order bytes
-a000-a3ff BG2 row zoom [+]
-a400-a7ff BG3 row zoom
-a800-abff BG2 source colscroll
-ac00-afff BG3 source colscroll
-b000-bfff unknown (Slapshot and Superchs poke in TBA OVER error message in FG0 format)
-c000-dfff FG0
-e000-ffff gfx data for FG0 (4bpp)
-
-[* Gunbustr suggests that high bytes are irrelevant: it leaves them
-all zeroed. Superchs is the only game which uses high bytes that
-aren't the low byte of the main rowscroll (Footchmp/Undrfire have
-this verified in the code).]
-
-[+ Usual row zoom values are 0 - 0x7f. Gunbustr also uses 0x80-d0
-approx. Undrfire keeps to the 0-0x7f range but oddly also uses
-the high byte with a mask of 0x3f. Meaning of this high byte is
-unknown.]
-
-Bg layers tile word layout
-
-+0x00   %yx..bbbb cccccccc      b=control bits(?) c=color .=unused(?)
-+0x02   tilenum
-[y=yflip x=xflip b=unknown seen in Metalb]
-
-Control registers
-
-000-001 BG0 x scroll    (layer priority order is definable)
-002-003 BG1 x scroll
-004-005 BG2 x scroll
-006-007 BG3 x scroll
-008-009 BG0 y scroll
-00a-00b BG1 y scroll
-00c-00d BG2 y scroll
-00e-00f BG3 y scroll
-010-011 BG0 zoom        (high byte = X zoom, low byte = Y zoom,
-012-013 BG1 zoom         compression is allowed on Y axis only)
-014-015 BG2 zoom
-016-017 BG3 zoom
-018-019 Text layer x scroll
-01a-01b Text layer y scroll
-01c-01d Unused (not written)
-01e-01f Layer Control register
-        x-------    Double width tilemaps (4 bg tilemaps become 64x32, and the
-                    memory layout changes). Slapshot changes this on the fly.
-        -x------    Flip screen
-        --x-----    unknown
-
-                Set in Metalb init by whether a byte in prg ROM $7fffe is zero.
-                Subsequently Metalb changes it for some screen layer layouts.
-                Footchmp clears it, Hthero sets it [then both leave it alone].
-                Deadconx code at $10e2 is interesting, with possible values of:
-                0x0, 0x20, 0x40, 0x60 poked in (via ram buffer) to control reg,
-                dependent on byte in prg ROM $7fffd and whether screen is flipped.
-
-        ---xxx--    BG layer priority order
-
-        ...000..    0  1  2  3
-        ...001..    1  2  3  0  (no evidence of this)
-        ...010..    2  3  0  1  (no evidence of this)
-        ...011..    3  0  1  2
-        ...100..    3  2  1  0
-        ...101..    2  1  0  3  [Gunbustr attract and Metalb (c) screen]
-        ...110..    1  0  3  2  (no evidence of this)
-        ...111..    0  3  2  1
-
-        ------x-    BG3 row zoom enable
-        -------x    BG2 row zoom enable
-
-020-021 BG0 dx  (provides extra precision to x-scroll, only changed with xscroll)
-022-023 BG1 dx
-024-025 BG2 dx
-026-027 BG3 dx
-028-029 BG0 dy  (provides extra precision to y-scroll, only changed with yscroll)
-02a-02b BG1 dy
-02c-02d BG2 dy
-02e-02f BG3 dy
-
-[see code at $1b4a in Slapshot and $xxxxx in Undrfire for evidence of row areas]
-
-
-TC0110PCR
----------
-Interface to palette RAM, and simple tilemap/sprite priority handler. The
-priority order seems to be fixed.
-The data bus is 16 bits wide.
-
-000  W selects palette RAM address
-002 RW read/write palette RAM
-004  W unknown, often written to
-
-
-TC0220IOC
----------
-A simple I/O interface with integrated watchdog.
-It has four address inputs, which would suggest 16 bytes of addressing space,
-but only the first 8 seem to be used.
-
-000 R  IN00-07 (DSA)
-000  W watchdog reset
-001 R  IN08-15 (DSB)
-002 R  IN16-23 (1P)
-002  W unknown. Usually written on startup: initialize?
-003 R  IN24-31 (2P)
-004 RW coin counters and lockout
-005  W unknown
-006  W unknown
-007 R  INB0-7 (coin)
-
-
-TC0510NIO
----------
-Newer version of the I/O chip
-
-000 R  DSWA
-000  W watchdog reset
-001 R  DSWB
-001  W unknown (ssi)
-002 R  1P
-003 R  2P
-003  W unknown (yuyugogo, qzquest and qzchikyu use it a lot)
-004 RW coin counters and lockout
-005  W unknown
-006  W unknown (koshien and pulirula use it a lot)
-007 R  coin
-
-
-TC0640FIO
----------
-Newer version of the I/O chip ?
-
-
-***************************************************************************/
+/*
+ * Taito Custom ICs
+ *
+ * Thanks to Suzuki2go for his videos of Metal Black which made better
+ * emulation of TC0480SCP row and column effects possible.
+ *
+ * TODO
+ *
+ * Tidy ups of new transparency-related code in TC0080VCO and TC0480SCP.
+ * Merge bryan_draw_scanline with its F3 equivalent?
+ *
+ * TC0080VCO seems bugged, various sigsevs after games have been reset.
+ *
+ * sizeof() s in the TC0110PCR section are probably unnecessary?
+ *
+ * PC080SN
+ * Tilemap generator. Two tilemaps, with gfx data fetched from ROM.
+ * Darius uses 3xPC080SN and has double width tilemaps. (NB: it
+ * has not been verified that Topspeed uses this chip. Possibly
+ * it had a variant with added rowscroll capability.)
+ *
+ * Standard memory layout (two 64x64 tilemaps with 8x8 tiles)
+ *
+ * 0000-3fff BG
+ * 4000-41ff BG rowscroll      (only verified to exist on Topspeed)
+ * 4200-7fff unknown/unused?
+ * 8000-bfff FG    (FG/BG layer order fixed per game; Topspeed has BG on top)
+ * c000-c1ff FG rowscroll      (only verified to exist on Topspeed)
+ * c200-ffff unknown/unused?
+ *
+ * Double width memory layout (two 128x64 tilemaps with 8x8 tiles)
+ *
+ * 0000-7fff BG
+ * 8000-ffff FG
+ * (Tile layout is different; tiles and colors are separated:
+ * 0x0000-3fff  color / flip words
+ * 0x4000-7fff  tile number words)
+ *
+ * Control registers
+ *
+ * +0x20000 (on from tilemaps)
+ * 000-001 BG scroll Y
+ * 002-003 FG scroll Y
+ *
+ * +0x40000
+ * 000-001 BG scroll X
+ * 002-003 FG scroll X
+ *
+ * +0x50000 control word (written infrequently, only 2 bits used)
+ *        ---------------x flip screen
+ *        ----------x----- 0x20 poked here in Topspeed init, followed
+ *                         by zero (Darius does the same).
+ *
+ * PC090OJ
+ *
+ *         Information from Raine (todo: reformat)
+ *
+ *         OBJECT RAM
+ *
+ *         - 8 bytes/sprite
+ *         - 256 sprites (0x800 bytes)
+ *         - First sprite has *highest* priority
+ *
+ *         -----+--------+-------------------------
+ *         Byte | Bit(s) | Use
+ *         -----+76543210+-------------------------
+ *           0  |.x......| Flip Y Axis
+ *           0  |x.......| Flip X Axis
+ *           1  |....xxxx| Colour Bank
+ *           2  |.......x| Sprite Y
+ *           3  |xxxxxxxx| Sprite Y
+ *           4  |...xxxxx| Sprite Tile
+ *           5  |xxxxxxxx| Sprite Tile
+ *           6  |.......x| Sprite X
+ *           7  |xxxxxxxx| Sprite X
+ *         -----+--------+-------------------------
+ *
+ *         SPRITE CONTROL
+ *
+ *         - Maze of Flott [603D MASK] 201C 200B 200F
+ *         - Earth Joker 001C
+ *         - Cadash 0011 0013 0010 0000
+ *
+ *         -----+--------+-------------------------
+ *         Byte | Bit(s) | Use
+ *         -----+76543210+-------------------------
+ *           0  |.......x| ?
+ *           0  |......x.| Write Acknowledge?
+ *           0  |..xxxx..| Colour Bank Offset
+ *           0  |xx......| Unused
+ *           1  |...xxxxx| Unused
+ *           1  |..x.....| BG1:Sprite Priority
+ *           1  |.x......| Priority?
+ *           1  |x.......| Unused
+ *         -----+--------+-------------------------
+ *
+ *         OLD SPRITE CONTROL (RASTAN TYPE)
+ *
+ *         -----+--------+-------------------------
+ *         Byte | Bit(s) | Use
+ *         -----+76543210+-------------------------
+ *           1  |.......x| BG1:Sprite Priority?
+ *           1  |......x.| Write Acknowledge?
+ *           1  |xxx.....| Colour Bank Offset
+ *         -----+--------+-------------------------
+ *
+ * TC0080VCO
+ * Combined tilemap and motion object generator. The front tilemap
+ * fetches 3bpp gfx data from ram and only has 8 colors available.
+ * The other tilemaps use ROMs as usual. The same gfx set is used
+ * for both tilemaps and motion objects.
+ *
+ * There are two 64x64 tilemaps with 16x16 tiles; the optional
+ * front tilemap is 64x64 with 8x8 tiles.
+ *
+ * 00000-00fff gfx data for FG0        (lo 2 bits per pixel)
+ * 01000-01fff FG0 (64x64)             (two tilenums per word, no color bits)
+ * 02000-0bfff chain ram               (sprite tile mapping/colors)
+ * 0c000-0dfff BG0 tile numbers (64x64)
+ * 0e000-0ffff BG1 tile numbers (64x64)
+ * 10000-10fff gfx data for FG0        (hi bit per pixel: Ainferno proves not 4bpp)
+ * 11000-11fff unknown / unused ?
+ * 12000-1bfff chain ram               (sprite tile mapping/colors)
+ * 1c000-1dfff BG0 color / flip bits (64x64)
+ * 1e000-1ffff BG1 color / flip bits (64x64)
+ * 20000-203ff BG0 rowscroll           (see Dleague title screen *)
+ * 20400-207ff spriteram
+ * 20800-2080f control registers
+ *
+ * [*only used in Dleague AFAIK. Note 0x200 words is not enough for a
+ * 64x16 => 0x400 pixel high tilemap. So probably it wraps around and
+ * each rowscroll word affects 2 separate lines. Tacky, but wouldn't be
+ * noticeable unless y zoom more than halved the apparent pixel height
+ * meaning you could see more than half of the total tilemap...]
+ *
+ * [There is an oddity with this chip: FG0 areas can be addressed
+ * as chain ram, since the offsets used in spriteram are from the
+ * start of the TC0080VCO address space - not the start of chain ram.
+ * In practice only Dleague seems to do this, for c.10 frames as the
+ * pitcher bowls, and I think it's a coding error. Log it and see.]
+ *
+ * [Ainferno and Syvalion are only games using FG0 layer.]
+ *
+ * Control registers
+ *
+ * 000-001 ----xx---------- screen invert
+ *         ------xx-------- unknown (always set)
+ *         ---------------- any others ???
+ *
+ * 002-003 BG0 scroll X  (0x3ff is the tilemap span)
+ * 004-005 BG1 scroll X
+ * 006-007 BG0 scroll Y  (0x3ff is the tilemap span)
+ * 008-009 BG1 scroll Y
+ * 00a-00b unknown (Syvalion - FG0 scroll? - and Recordbr)
+ * 00c-00d BG0 zoom (hi byte=X, lo byte=Y *)
+ * 00e-00f BG1 zoom (hi byte=X, lo byte=Y *)
+ *
+ * [* X zoom normal=0x3f   Y zoom normal=0x7f]
+ *
+ * All we know is that as y zoom gets bigger the magnification grows:
+ * this seems to be the only zoom feature actually used in the games.
+ *
+ * TC0100SCN
+ * Tilemap generator. The front tilemap fetches gfx data from RAM,
+ * the others use ROMs as usual.
+ *
+ * Standard memory layout (three 64x64 tilemaps with 8x8 tiles)
+ *
+ * 0000-3fff BG0
+ * 4000-5fff FG0
+ * 6000-6fff gfx data for FG0
+ * 7000-7fff unused (probably)
+ * 8000-bfff BG1
+ * c000-c3ff BG0 rowscroll (second half unused*)
+ * c400-c7ff BG1 rowscroll (second half unused*)
+ * c800-dfff unused (probably)
+ * e000-e0ff BG0 colscroll [see info below]
+ * e100-ffff unused (probably)
+ *
+ * Double width tilemaps memory layout (two 128x64 tilemaps, one 128x32 tilemap)
+ *
+ * 00000-07fff BG0 (128x64)
+ * 08000-0ffff BG1 (128x64)
+ * 10000-103ff BG0 rowscroll (second half unused*)
+ * 10400-107ff BG1 rowscroll (second half unused*)
+ * 10800-108ff BG0 colscroll [evidenced by Warriorb inits from $1634]
+ * 10900-10fff unused (probably)
+ * 11000-11fff gfx data for FG0
+ * 12000-13fff FG0 (128x32)
+ *
+ * * Perhaps Taito wanted potential for double height tilemaps on the
+ *   TC0100SCN. The inits state the whole area is "linescroll".
+ *
+ * Control registers
+ *
+ * 000-001 BG0 scroll X
+ * 002-003 BG1 scroll X
+ * 004-005 FG0 scroll X
+ * 006-007 BG0 scroll Y
+ * 008-009 BG1 scroll Y
+ * 00a-00b FG0 scroll Y
+ * 00c-00d ---------------x BG0 disable
+ *         --------------x- BG1 disable
+ *         -------------x-- FG0 disable
+ *         ------------x--- change priority order from BG0-BG1-FG0 to BG1-BG0-FG0
+ *         -----------x---- double width tilemaps + different memory map
+ *                               (cameltru and all the multi-screen games)
+ *         ----------x----- unknown (set in most of the TaitoZ games and Cadash)
+ * 00e-00f ---------------x flip screen
+ *         ----------x----- this TC0100SCN is subsidiary [= not the main one]
+ *                               (Multi-screen games only. Could it mean: "write
+ *                                through what is written into main TC0100SCN" ?)
+ *         --x------------- unknown (thunderfox)
+ *
+ * Colscroll [standard layout]
+ *
+ * The e000-ff area is not divided into two halves, it appears to refer only
+ * to bg1 - the top most layer unless bg0/1 are flipped.
+ *
+ * 128 words are available in 0xe0?? area. Every word scrolls 8
+ * pixels.
+ *
+ * Growl
+ * This uses column scroll in the boat scene [that's just after you have
+ * disposed of the fat men in fezzes] and in the underground lava cavern
+ * scene.
+ *
+ * Boat scene: code from $2eb58 appears to be doing see-saw motion for
+ * water layer under boat. $e08c is highest word written, it oscillates
+ * between fffa and 0005. Going back towards $e000 a middle point is reached
+ * which sticks at zero. By $e000 written values oscillate again.
+ *
+ * A total of 80 words are being written to [some below 0xe000, I think those
+ * won't do anything, sloppy coding...]
+ *
+ * Cavern scene: code from $3178a moves a sequence of 0s, 1s and 0x1ffs
+ * along. These words equate to 0, +1, -1 so will gently ripple bg 0
+ * up and down adding to the shimmering heat effect.
+ *
+ * Ninja Kids
+ * This uses column scroll in the fat flame boss scene [that's the end of
+ * round 2] and in the last round in the final confrontation with Satan scene.
+ *
+ * Fat flame boss: code at $8eee moves a sequence of 1s and 0s along. This
+ * is similar to the heat shimmer in Growl cavern scene.
+ *
+ * Final boss: code at $a024 moves a sine wave of values 0-4 along. When
+ * you are close to getting him the range of values expands to 0-10.
+ *
+ * Gunfront
+ * In demo mode when the boss appears with the clouds, a sequence of 40 words
+ * forming sine wave between 0xffd0 and ffe0 is moved along. Bg0 has been
+ * given priority over bg1 so it's the foreground (clouds) affected.
+ *
+ * The 40 words will affect 40 8-pixel columns [rows, as this game is
+ * rotated] i.e. what is visible on screen at any point.
+ *
+ * Galmedes
+ * Towards end of first round in empty starfield area, about three big ship
+ * sprites cross the screen (scrolling down with the starfield). 16 starfield
+ * columns [rows, as the game is rotated] scroll across with the ship.
+ * $84fc0 and neighbouring routines poke col scroll area.
+ *
+ * TC0150ROD
+ * Road generator. Two roads allow for forking. Gfx data fetched from ROM.
+ * Refer to notes below.
+ *
+ * TC0280GRD
+ * TC0430GRW
+ * These generate a zooming/rotating tilemap. The TC0280GRD has to be used in
+ * pairs, while the TC0430GRW is a newer, single-chip solution.
+ * Regardless of the hardware differences, the two are functionally identical
+ * except for incxx and incxy, which need to be multiplied by 2 in the TC0280GRD
+ * to bring them to the same scale of the other parameters (maybe the chip has
+ * half-pixel resolution?).
+ *
+ * control registers:
+ * 000-003 start x
+ * 004-005 incxx
+ * 006-007 incyx
+ * 008-00b start y
+ * 00c-00d incxy
+ * 00e-00f incyy
+ *
+ * TC0360PRI
+ * Priority manager
+ * A higher priority value means higher priority. 0 could mean disable but
+ * I'm not sure. If two inputs have the same priority value, I think the first
+ * one has priority, but I'm not sure of that either.
+ * It seems the chip accepts three inputs from three different sources, and
+ * each one of them can declare to have four different priority levels.
+ *
+ * 000 Top two bits indicate special blend mode (see taito_f2.c).  Other bits unused?
+ * 001 in games with a roz layer, this is the roz palette bank (bottom 6 bits
+ *     affect roz color, top 2 bits affect priority)
+ * 002 unknown
+ * 003 unknown
+ *
+ * 004 ----xxxx \       priority level 0 (usually FG1 if present)
+ *     xxxx---- | Input priority level 1 (usually FG0)
+ * 005 ----xxxx |   #1  priority level 2 (usually BG0)
+ *     xxxx---- /       priority level 3 (usually BG1)
+ *
+ * 006 ----xxxx \       priority level 0 (usually sprites with top color bits 00)
+ *     xxxx---- | Input priority level 1 (usually sprites with top color bits 01)
+ * 007 ----xxxx |   #2  priority level 2 (usually sprites with top color bits 10)
+ *     xxxx---- /       priority level 3 (usually sprites with top color bits 11)
+ *
+ * 008 ----xxxx \       priority level 0 (e.g. roz layer if top bits of register 001 are 00)
+ *     xxxx---- | Input priority level 1 (e.g. roz layer if top bits of register 001 are 01)
+ * 009 ----xxxx |   #3  priority level 2 (e.g. roz layer if top bits of register 001 are 10)
+ *     xxxx---- /       priority level 3 (e.g. roz layer if top bits of register 001 are 11)
+ *
+ * 00a unused
+ * 00b unused
+ * 00c unused
+ * 00d unused
+ * 00e unused
+ * 00f unused
+ *
+ * TC0480SCP
+ * Tilemap generator, has four zoomable tilemaps with 16x16 tiles.
+ * It also has a front tilemap with 8x8 tiles which fetches gfx data
+ * from RAM.
+ *
+ * BG2 and 3 are "special" layers which have row zoom and source
+ * columnscroll. The selectable layer priority order is a function
+ * of the need to have the "special" layers in particular priority
+ * positions.
+ *
+ * Standard memory layout (four 32x32 bg tilemaps, one 64x64 fg tilemap)
+ *
+ * 0000-0fff BG0
+ * 1000-1fff BG1
+ * 2000-2fff BG2
+ * 3000-3fff BG3
+ * 4000-43ff BG0 rowscroll
+ * 4400-47ff BG1 rowscroll
+ * 4800-4bff BG2 rowscroll
+ * 4c00-4fff BG3 rowscroll
+ * 5000-53ff BG0 rowscroll low order bytes (see info below)
+ * 5400-57ff BG1 rowscroll low order bytes
+ * 5800-5bff BG2 rowscroll low order bytes
+ * 5c00-5fff BG3 rowscroll low order bytes
+ * 6000-63ff BG2 row zoom
+ * 6400-67ff BG3 row zoom
+ * 6800-6bff BG2 source colscroll
+ * 6c00-6fff BG3 source colscroll
+ * 7000-bfff unknown/unused?
+ * c000-dfff FG0
+ * e000-ffff gfx data for FG0 (4bpp)
+ *
+ * Double width tilemaps memory layout (four 64x32 bg tilemaps, one 64x64 fg tilemap)
+ *
+ * 0000-1fff BG0
+ * 2000-3fff BG1
+ * 4000-5fff BG2
+ * 6000-7fff BG3
+ * 8000-83ff BG0 rowscroll
+ * 8400-87ff BG1 rowscroll
+ * 8800-8bff BG2 rowscroll
+ * 8c00-8fff BG3 rowscroll
+ * 9000-93ff BG0 rowscroll low order bytes (used for accuracy with row zoom or layer zoom)
+ * 9400-97ff BG1 rowscroll low order bytes [*]
+ * 9800-9bff BG2 rowscroll low order bytes
+ * 9c00-9fff BG3 rowscroll low order bytes
+ * a000-a3ff BG2 row zoom [+]
+ * a400-a7ff BG3 row zoom
+ * a800-abff BG2 source colscroll
+ * ac00-afff BG3 source colscroll
+ * b000-bfff unknown (Slapshot and Superchs poke in TBA OVER error message in FG0 format)
+ * c000-dfff FG0
+ * e000-ffff gfx data for FG0 (4bpp)
+ *
+ * [* Gunbustr suggests that high bytes are irrelevant: it leaves them
+ * all zeroed. Superchs is the only game which uses high bytes that
+ * aren't the low byte of the main rowscroll (Footchmp/Undrfire have
+ * this verified in the code).]
+ *
+ * [+ Usual row zoom values are 0 - 0x7f. Gunbustr also uses 0x80-d0
+ * approx. Undrfire keeps to the 0-0x7f range but oddly also uses
+ * the high byte with a mask of 0x3f. Meaning of this high byte is
+ * unknown.]
+ *
+ * Bg layers tile word layout
+ *
+ * +0x00   %yx..bbbb cccccccc      b=control bits(?) c=color .=unused(?)
+ * +0x02   tilenum
+ * [y=yflip x=xflip b=unknown seen in Metalb]
+ *
+ * Control registers
+ *
+ * 000-001 BG0 x scroll    (layer priority order is definable)
+ * 002-003 BG1 x scroll
+ * 004-005 BG2 x scroll
+ * 006-007 BG3 x scroll
+ * 008-009 BG0 y scroll
+ * 00a-00b BG1 y scroll
+ * 00c-00d BG2 y scroll
+ * 00e-00f BG3 y scroll
+ * 010-011 BG0 zoom        (high byte = X zoom, low byte = Y zoom,
+ * 012-013 BG1 zoom         compression is allowed on Y axis only)
+ * 014-015 BG2 zoom
+ * 016-017 BG3 zoom
+ * 018-019 Text layer x scroll
+ * 01a-01b Text layer y scroll
+ * 01c-01d Unused (not written)
+ * 01e-01f Layer Control register
+ *         x-------    Double width tilemaps (4 bg tilemaps become 64x32, and the
+ *                     memory layout changes). Slapshot changes this on the fly.
+ *         -x------    Flip screen
+ *         --x-----    unknown
+ *
+ *                 Set in Metalb init by whether a byte in prg ROM $7fffe is zero.
+ *                 Subsequently Metalb changes it for some screen layer layouts.
+ *                 Footchmp clears it, Hthero sets it [then both leave it alone].
+ *                 Deadconx code at $10e2 is interesting, with possible values of:
+ *                 0x0, 0x20, 0x40, 0x60 poked in (via ram buffer) to control reg,
+ *                 dependent on byte in prg ROM $7fffd and whether screen is flipped.
+ *
+ *         ---xxx--    BG layer priority order
+ *
+ *         ...000..    0  1  2  3
+ *         ...001..    1  2  3  0  (no evidence of this)
+ *         ...010..    2  3  0  1  (no evidence of this)
+ *         ...011..    3  0  1  2
+ *         ...100..    3  2  1  0
+ *         ...101..    2  1  0  3  [Gunbustr attract and Metalb (c) screen]
+ *         ...110..    1  0  3  2  (no evidence of this)
+ *         ...111..    0  3  2  1
+ *
+ *         ------x-    BG3 row zoom enable
+ *         -------x    BG2 row zoom enable
+ *
+ * 020-021 BG0 dx  (provides extra precision to x-scroll, only changed with xscroll)
+ * 022-023 BG1 dx
+ * 024-025 BG2 dx
+ * 026-027 BG3 dx
+ * 028-029 BG0 dy  (provides extra precision to y-scroll, only changed with yscroll)
+ * 02a-02b BG1 dy
+ * 02c-02d BG2 dy
+ * 02e-02f BG3 dy
+ *
+ * [see code at $1b4a in Slapshot and $xxxxx in Undrfire for evidence of row areas]
+ *
+ * TC0110PCR
+ * Interface to palette RAM, and simple tilemap/sprite priority handler. The
+ * priority order seems to be fixed.
+ * The data bus is 16 bits wide.
+ *
+ * 000  W selects palette RAM address
+ * 002 RW read/write palette RAM
+ * 004  W unknown, often written to
+ *
+ * TC0220IOC
+ * A simple I/O interface with integrated watchdog.
+ * It has four address inputs, which would suggest 16 bytes of addressing space,
+ * but only the first 8 seem to be used.
+ *
+ * 000 R  IN00-07 (DSA)
+ * 000  W watchdog reset
+ * 001 R  IN08-15 (DSB)
+ * 002 R  IN16-23 (1P)
+ * 002  W unknown. Usually written on startup: initialize?
+ * 003 R  IN24-31 (2P)
+ * 004 RW coin counters and lockout
+ * 005  W unknown
+ * 006  W unknown
+ * 007 R  INB0-7 (coin)
+ *
+ * TC0510NIO
+ * Newer version of the I/O chip
+ *
+ * 000 R  DSWA
+ * 000  W watchdog reset
+ * 001 R  DSWB
+ * 001  W unknown (ssi)
+ * 002 R  1P
+ * 003 R  2P
+ * 003  W unknown (yuyugogo, qzquest and qzchikyu use it a lot)
+ * 004 RW coin counters and lockout
+ * 005  W unknown
+ * 006  W unknown (koshien and pulirula use it a lot)
+ * 007 R  coin
+ *
+ * TC0640FIO
+ * Newer version of the I/O chip ?
+ */
 
 #include "driver.h"
 #include "taitoic.h"
@@ -595,11 +550,10 @@ INLINE void taitoic_drawscanline(
 
 
 
-/***************************************************************************/
-
-/* Note: various assumptions are made in these routines, typically that
-   only CPU#0 is of interest. If in doubt, check the routine. */
-
+/**
+ * Note: various assumptions are made in these routines, typically that
+ * only CPU#0 is of interest. If in doubt, check the routine.
+ */
 static int has_write_handler(int cpunum, write16_handler handler)
 {
 	const address_map *map;
@@ -691,8 +645,6 @@ int has_TC0480SCP(void)
 }
 
 
-
-/***************************************************************************/
 
 
 
@@ -798,8 +750,9 @@ static void PC080SN_restore_scroll(int chip)
 }
 
 
-/* opaque parameter is no longer supported and will be removed */
-
+/**
+ * Opaque parameter is no longer supported and will be removed
+ */
 int PC080SN_vh_start(int chips,int gfxnum,int x_offset,int y_offset,int y_invert,
 				int opaque,int dblwidth)
 {
@@ -999,17 +952,19 @@ WRITE16_HANDLER( PC080SN_ctrl_word_1_w )
 	PC080SN_ctrl_word_w(1,offset,data,mem_mask);
 }
 
-/* This routine is needed as an override by Jumping, which
-   doesn't set proper scroll values for foreground tilemap */
-
+/**
+ * This routine is needed as an override by Jumping, which
+ * doesn't set proper scroll values for foreground tilemap
+ */
 void PC080SN_set_scroll(int chip,int tilemap_num,int scrollx,int scrolly)
 {
 	tilemap_set_scrollx(PC080SN_tilemap[chip][tilemap_num],0,scrollx);
 	tilemap_set_scrolly(PC080SN_tilemap[chip][tilemap_num],0,scrolly);
 }
 
-/* This routine is needed as an override by Jumping */
-
+/**
+ * This routine is needed as an override by Jumping
+ */
 void PC080SN_set_trans_pen(int chip,int tilemap_num,int pen)
 {
 	tilemap_set_transparent_pen(PC080SN_tilemap[chip][tilemap_num],pen);
@@ -1127,7 +1082,7 @@ static void topspeed_custom_draw(mame_bitmap *bitmap,const rectangle *cliprect,i
 		sx =       PC080SN_bgscrollx[chip][layer] + 16 - PC080SN_xoffs;
 		y_index =  PC080SN_bgscrolly[chip][layer] + min_y - PC080SN_yoffs;
 	}
-	else	// never used
+	else	/* never used */
 	{
 		sx = 0;
 		y_index = 0;
@@ -1203,21 +1158,19 @@ void PC080SN_tilemap_draw_special(mame_bitmap *bitmap,const rectangle *cliprect,
 
 
 
-/***************************************************************************/
-
 
 #define PC090OJ_RAM_SIZE 0x4000
 #define PC090OJ_ACTIVE_RAM_SIZE 0x800
 
-/* NB: PC090OJ_ctrl is the internal register controlling flipping
-
-   PC090OJ_sprite_ctrl is a representation of the hardware OUTSIDE the PC090OJ
-   which impacts on sprite plotting, and which varies between games. It
-   includes color banking and (optionally) priority. It allows each game to
-   control these aspects of the sprites in different ways, while keeping the
-   routines here modular.
-
-*/
+/*
+ * NB: PC090OJ_ctrl is the internal register controlling flipping
+ *
+ * PC090OJ_sprite_ctrl is a representation of the hardware OUTSIDE the PC090OJ
+ * which impacts on sprite plotting, and which varies between games. It
+ * includes color banking and (optionally) priority. It allows each game to
+ * control these aspects of the sprites in different ways, while keeping the
+ * routines here modular.
+ */
 
 static UINT16 PC090OJ_ctrl,PC090OJ_buffer,PC090OJ_gfxnum;
 UINT16 PC090OJ_sprite_ctrl;
@@ -1252,7 +1205,7 @@ int PC090OJ_vh_start(int gfxnum,int x_offset,int y_offset,int use_buffer)
 	return 0;
 }
 
-READ16_HANDLER( PC090OJ_word_0_r )	// in case we find a game using 2...
+READ16_HANDLER( PC090OJ_word_0_r )	/* in case we find a game using 2... */
 {
 	return PC090OJ_ram[offset];
 }
@@ -1273,7 +1226,7 @@ static void PC090OJ_word_w(offs_t offset,UINT16 data,UINT32 mem_mask)
 	}
 }
 
-WRITE16_HANDLER( PC090OJ_word_0_w )	// in case we find a game using 2...
+WRITE16_HANDLER( PC090OJ_word_0_w )	/* in case we find a game using 2... */
 {
 	PC090OJ_word_w(offset,data,mem_mask);
 }
@@ -1352,8 +1305,6 @@ void PC090OJ_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect,int pri
 
 
 
-/******************************************************************************/
-
 
 #define TC0080VCO_RAM_SIZE 0x21000
 #define TC0080VCO_CHAR_RAM_SIZE 0x2000
@@ -1365,8 +1316,10 @@ static UINT16 *TC0080VCO_ram,
 				*TC0080VCO_tx_ram_0,  *TC0080VCO_tx_ram_1,
 				*TC0080VCO_char_ram,  *TC0080VCO_bgscroll_ram;
 
-/* This sprite related stuff still needs to be accessed in
-   vidhrdw/taito_h */
+/*
+ * This sprite related stuff still needs to be accessed in
+ * vidhrdw/taito_h
+ */
 UINT16 *TC0080VCO_chain_ram_0, *TC0080VCO_chain_ram_1,
 				*TC0080VCO_spriteram, *TC0080VCO_scroll_ram;
 
@@ -1454,13 +1407,15 @@ static const gfx_layout TC0080VCO_charlayout =
 	8, 8,	/* 8x8 pixels */
 	256,	/* 256 chars */
 
-// can't be 4bpp as it becomes opaque in Ainferno...
-//  4,      /* 4 bits per pixel */
-//#ifdef LSB_FIRST
-//  { 0x10000*8 + 8, 0x10000*8, 8, 0 },
-//#else
-//  { 0x10000*8, 0x10000*8 + 8, 0, 8 },
-//#endif
+/*
+ *  can't be 4bpp as it becomes opaque in Ainferno...
+ *   4, 4 bits per pixel
+ * #ifdef LSB_FIRST
+ *   { 0x10000*8 + 8, 0x10000*8, 8, 0 },
+ * #else
+ *   { 0x10000*8, 0x10000*8 + 8, 0, 8 },
+ * #endif
+ */
 
 	3,		/* 3 bits per pixel */
 #ifdef LSB_FIRST
@@ -1540,7 +1495,7 @@ int TC0080VCO_vh_start(int gfxnum,int has_fg0,int bg_xoffs,int bg_yoffs,int bg_f
 	memset( TC0080VCO_ram,0,TC0080VCO_RAM_SIZE );
 	TC0080VCO_set_layer_ptrs();
 
-	/* use the given gfx set for bg tiles*/
+	/* use the given gfx set for bg tiles */
 	TC0080VCO_bg_gfx = gfxnum;
 
 	tilemap_set_transparent_pen( TC0080VCO_tilemap[0],0 );
@@ -1580,7 +1535,7 @@ int TC0080VCO_vh_start(int gfxnum,int has_fg0,int bg_xoffs,int bg_yoffs,int bg_f
 
 		/* set the color information */
 		Machine->gfx[gfx_index]->colortable = Machine->remapped_colortable;
-		Machine->gfx[gfx_index]->total_colors = 64;	// is this correct ?
+		Machine->gfx[gfx_index]->total_colors = 64;	/* is this correct ? */
 		TC0080VCO_tx_gfx = gfx_index;
 
 		tilemap_set_scrolldx(TC0080VCO_tilemap[2],0,0);
@@ -1589,7 +1544,7 @@ int TC0080VCO_vh_start(int gfxnum,int has_fg0,int bg_xoffs,int bg_yoffs,int bg_f
 		tilemap_set_transparent_pen( TC0080VCO_tilemap[2],0 );
 	}
 
-	state_save_register_func_postload(TC0080VCO_dirty_tilemaps);	// unnecessary ?
+	state_save_register_func_postload(TC0080VCO_dirty_tilemaps);	/* unnecessary ? */
 	state_save_register_func_postload(TC0080VCO_restore_scroll);
 
 	/* bg0 tilemap scrollable per pixel row */
@@ -1749,8 +1704,9 @@ void TC0080VCO_tilemap_update(void)
 }
 
 
-/* NB: orientation_flipx code in following routine has not been tested */
-
+/**
+ * NB: orientation_flipx code in following routine has not been tested
+ */
 static void TC0080VCO_bg0_tilemap_draw(mame_bitmap *bitmap,const rectangle *cliprect,int flags,UINT32 priority)
 {
 	UINT16 zoom = TC0080VCO_scroll_ram[6];
@@ -1825,9 +1781,11 @@ static void TC0080VCO_bg0_tilemap_draw(mame_bitmap *bitmap,const rectangle *clip
 			sx =  (( 0x200 + TC0080VCO_scroll_ram[1]) << 16)
 					- (max_x + min_x) * (zoomx-0x10000);
 
-			/* 0x130 correct for Dleague. Syvalion correct with 0x1f0.
-               min_y is 0x20 and 0x30; max_y is 0x10f and 0x1bf;
-               max_y + min_y seems a good bet... */
+			/*
+			 * 0x130 correct for Dleague. Syvalion correct with 0x1f0.
+			 * min_y is 0x20 and 0x30; max_y is 0x10f and 0x1bf;
+			 * max_y + min_y seems a good bet...
+			 */
 
 			y_index = ((-TC0080VCO_scroll_ram[3] - 2) << 16)
 					+ min_y * zoomy - (max_y + min_y) * (zoomy-0x10000);
@@ -1851,7 +1809,6 @@ static void TC0080VCO_bg0_tilemap_draw(mame_bitmap *bitmap,const rectangle *clip
 
 			x_step = zoomx;
 
-/*** NEW ***/
 			if (flags & TILEMAP_IGNORE_TRANSPARENCY)
 			{
 				for (i=0; i<screen_width; i++)
@@ -1871,15 +1828,12 @@ static void TC0080VCO_bg0_tilemap_draw(mame_bitmap *bitmap,const rectangle *clip
 					x_index += x_step;
 				}
 			}
-/***********/
 
 
-/*** NEW ***/
 			if (flags & TILEMAP_IGNORE_TRANSPARENCY)
 				taitoic_drawscanline(bitmap,0,y,scanline,0,ROT0,priority,cliprect);
 			else
 				taitoic_drawscanline(bitmap,0,y,scanline,1,ROT0,priority,cliprect);
-/***********/
 
 			y_index += zoomy;
 			if (!machine_flip) y++; else y--;
@@ -1989,8 +1943,6 @@ void TC0080VCO_tilemap_draw(mame_bitmap *bitmap,const rectangle *cliprect,int la
 }
 
 
-
-/***************************************************************************/
 
 
 #define TC0100SCN_RAM_SIZE 0x14000	/* enough for double-width tilemaps */
@@ -2136,8 +2088,9 @@ static void TC0100SCN_get_tx_tile_info_2(int tile_index)
 			TC0100SCN_chip_colbank[2],TC0100SCN_dblwidth[2]);
 }
 
-/* This array changes with TC0100SCN_MAX_CHIPS */
-
+/**
+ * This array changes with TC0100SCN_MAX_CHIPS
+ */
 void (*TC0100SCN_get_tile_info[TC0100SCN_MAX_CHIPS][3])(int tile_index) =
 {
 	{ TC0100SCN_get_bg_tile_info_0, TC0100SCN_get_fg_tile_info_0, TC0100SCN_get_tx_tile_info_0 },
@@ -2210,9 +2163,10 @@ void TC0100SCN_set_layer_ptrs(int i)
 	}
 }
 
-/* As we can't pass function calls with params in set...func_postload() calls
-   in the vh_start, this slightly obnoxious method is used */
-
+/**
+ * As we can't pass function calls with params in set...func_postload() calls
+ * in the vh_start, this slightly obnoxious method is used
+ */
 void TC0100SCN_dirty_tilemaps(int chip)
 {
 	tilemap_mark_all_tiles_dirty(TC0100SCN_tilemap[chip][0][TC0100SCN_dblwidth[chip]]);
@@ -2275,10 +2229,12 @@ int TC0100SCN_vh_start(int chips,int gfxnum,int x_offset,int y_offset,int flip_x
 		TC0100SCN_tilemap[i][1][1] = tilemap_create(TC0100SCN_get_tile_info[i][1],tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,128,64);
 		TC0100SCN_tilemap[i][2][1] = tilemap_create(TC0100SCN_get_tile_info[i][2],tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,128,32);
 
-		/* Set up clipping for multi-TC0100SCN games. We assume
-           this code won't ever affect single screen games:
-           Thundfox is the only one of those with two chips, and
-           we're safe as it uses single width tilemaps. */
+		/*
+		 * Set up clipping for multi-TC0100SCN games. We assume
+		 * this code won't ever affect single screen games:
+		 * Thundfox is the only one of those with two chips, and
+		 * we're safe as it uses single width tilemaps.
+		 */
 
 		myclip = Machine->visible_area;
 
@@ -2321,7 +2277,7 @@ int TC0100SCN_vh_start(int chips,int gfxnum,int x_offset,int y_offset,int flip_x
 
 		state_save_register_func_postload_int(TC0100SCN_set_layer_ptrs, i);
 		state_save_register_func_postload_int(TC0100SCN_dirty_chars, i);
-		state_save_register_func_postload_int(TC0100SCN_dirty_tilemaps, i);	// unnecessary ?
+		state_save_register_func_postload_int(TC0100SCN_dirty_tilemaps, i);	/* unnecessary ? */
 		state_save_register_func_postload_int(TC0100SCN_restore_scroll, i);
 
 		/* find first empty slot to decode gfx */
@@ -2342,8 +2298,10 @@ int TC0100SCN_vh_start(int chips,int gfxnum,int x_offset,int y_offset,int flip_x
 
 		TC0100SCN_tx_gfx[i] = gfx_index;
 
-		/* use the given gfx set for bg tiles; 2nd/3rd chips will
-           use the same gfx set */
+		/*
+		 * use the given gfx set for bg tiles; 2nd/3rd chips will
+		 * use the same gfx set
+		 */
 		gfxset_offs = i;
 		if (i > 1)
 			gfxset_offs = 1;
@@ -2357,9 +2315,11 @@ int TC0100SCN_vh_start(int chips,int gfxnum,int x_offset,int y_offset,int flip_x
 		tilemap_set_transparent_pen(TC0100SCN_tilemap[i][1][1],0);
 		tilemap_set_transparent_pen(TC0100SCN_tilemap[i][2][1],0);
 
-		/* Standard width tilemaps. I'm setting the optional chip #2
-           7 bits higher and 2 pixels to the left than chip #1 because
-           that's how thundfox wants it. */
+		/*
+		 * Standard width tilemaps. I'm setting the optional chip #2
+		 * 7 bits higher and 2 pixels to the left than chip #1 because
+		 * that's how thundfox wants it.
+		 */
 
 		xd = (i == 0) ?  (-x_offset) : (-x_offset-2);
 		yd = (i == 0) ? (8-y_offset) : (1-y_offset);
@@ -2371,10 +2331,12 @@ int TC0100SCN_vh_start(int chips,int gfxnum,int x_offset,int y_offset,int flip_x
 		tilemap_set_scrolldx(TC0100SCN_tilemap[i][2][0], xd-16, -flip_text_xoffs -xd-16-7);
 		tilemap_set_scrolldy(TC0100SCN_tilemap[i][2][0], yd,    -flip_text_yoffs -yd);
 
-		/* Double width tilemaps. We must correct offsets for
-           extra chips, as MAME sees offsets from LHS of whole
-           display not from the edges of individual screens.
-           NB flipscreen tilemap offsets are based on Cameltry */
+		/*
+		 * Double width tilemaps. We must correct offsets for
+		 * extra chips, as MAME sees offsets from LHS of whole
+		 * display not from the edges of individual screens.
+		 * NB flipscreen tilemap offsets are based on Cameltry
+		 */
 
 		xd = -x_offset;
 		yd = 8-y_offset;
@@ -2417,9 +2379,6 @@ int TC0100SCN_vh_start(int chips,int gfxnum,int x_offset,int y_offset,int flip_x
 
 	if (Machine->gfx[gfxnum]->color_granularity == 0x40)	/* Undrfire */
 		TC0100SCN_tx_col_mult = 4;
-
-//logerror("TC0100SCN bg gfx granularity %04x: multiplier %04x\n",
-//Machine->gfx[gfxnum]->color_granularity,TC0100SCN_tx_col_mult);
 
 	TC0100SCN_set_colbanks(0,0,0);	/* standard values, only Wgp changes them */
 
@@ -2704,18 +2663,18 @@ static void TC0100SCN_tilemap_draw_fg(mame_bitmap *bitmap,const rectangle *clipr
 	height_mask=src_bitmap->height - 1;
 
 	src_y=(TC0100SCN_fgscrolly[chip] + scrolly_delta)&height_mask;
-	if (TC0100SCN_ctrl[chip][0x7]&1) // Flipscreen
+	if (TC0100SCN_ctrl[chip][0x7]&1) /* Flipscreen */
 		src_y=256-src_y;
 
-	//We use cliprect->max_y and cliprect->max_x to support games which use more than 1 screen
+	/* We use cliprect->max_y and cliprect->max_x to support games which use more than 1 screen */
 
-	// Row offsets are 'screen space' 0-255 regardless of Y scroll
+	/* Row offsets are 'screen space' 0-255 regardless of Y scroll */
 	for (y=0; y<=cliprect->max_y; y++) {
 		src_x=(TC0100SCN_fgscrollx[chip] - TC0100SCN_fgscroll_ram[chip][(y + scrolly_delta)&0x1ff] + scrollx_delta + cliprect->min_x)&width_mask;
-		if (TC0100SCN_ctrl[chip][0x7]&1) // Flipscreen
+		if (TC0100SCN_ctrl[chip][0x7]&1) /* Flipscreen */
 			src_x=256 - 64 - src_x;
 
-		// Col offsets are 'tilemap' space 0-511, and apply to blocks of 8 pixels at once
+		/* Col offsets are 'tilemap' space 0-511, and apply to blocks of 8 pixels at once */
 		for (x=0; x<=(cliprect->max_x - cliprect->min_x); x++) {
 			column_offset=TC0100SCN_colscroll_ram[chip][(src_x&0x3ff) / 8];
 			p=(((UINT16*)src_bitmap->line[(src_y - column_offset)&height_mask])[src_x]);
@@ -2765,8 +2724,6 @@ int TC0100SCN_bottomlayer(int chip)
 	return (TC0100SCN_ctrl[chip][6] & 0x8) >> 3;
 }
 
-
-/***************************************************************************/
 
 #define TC0280GRD_RAM_SIZE 0x2000
 static UINT16 TC0280GRD_ctrl[8];
@@ -2897,8 +2854,6 @@ void TC0430GRW_zoom_draw(mame_bitmap *bitmap,const rectangle *cliprect,int xoffs
 }
 
 
-/***************************************************************************/
-
 UINT8 TC0360PRI_regs[16];
 
 int TC0360PRI_vh_start(void)
@@ -2931,8 +2886,6 @@ WRITE16_HANDLER( TC0360PRI_halfword_swap_w )
 	}
 }
 
-
-/***************************************************************************/
 
 
 #define TC0480SCP_RAM_SIZE 0x10000
@@ -3033,37 +2986,37 @@ void TC0480SCP_set_layer_ptrs(void)
 {
 	if (!TC0480SCP_dblwidth)
 	{
-		TC0480SCP_bg_ram[0]	  = TC0480SCP_ram + 0x0000; //0000
-		TC0480SCP_bg_ram[1]	  = TC0480SCP_ram + 0x0800; //1000
-		TC0480SCP_bg_ram[2]	  = TC0480SCP_ram + 0x1000; //2000
-		TC0480SCP_bg_ram[3]	  = TC0480SCP_ram + 0x1800; //3000
-		TC0480SCP_bgscroll_ram[0] = TC0480SCP_ram + 0x2000; //4000
-		TC0480SCP_bgscroll_ram[1] = TC0480SCP_ram + 0x2200; //4400
-		TC0480SCP_bgscroll_ram[2] = TC0480SCP_ram + 0x2400; //4800
-		TC0480SCP_bgscroll_ram[3] = TC0480SCP_ram + 0x2600; //4c00
-		TC0480SCP_rowzoom_ram[2]  = TC0480SCP_ram + 0x3000; //6000
-		TC0480SCP_rowzoom_ram[3]  = TC0480SCP_ram + 0x3200; //6400
-		TC0480SCP_bgcolumn_ram[2] = TC0480SCP_ram + 0x3400; //6800
-		TC0480SCP_bgcolumn_ram[3] = TC0480SCP_ram + 0x3600; //6c00
-		TC0480SCP_tx_ram		  = TC0480SCP_ram + 0x6000; //c000
-		TC0480SCP_char_ram	  = TC0480SCP_ram + 0x7000; //e000
+		TC0480SCP_bg_ram[0]	  = TC0480SCP_ram + 0x0000; /* 0000 */
+		TC0480SCP_bg_ram[1]	  = TC0480SCP_ram + 0x0800; /* 1000 */
+		TC0480SCP_bg_ram[2]	  = TC0480SCP_ram + 0x1000; /* 2000 */
+		TC0480SCP_bg_ram[3]	  = TC0480SCP_ram + 0x1800; /* 3000 */
+		TC0480SCP_bgscroll_ram[0] = TC0480SCP_ram + 0x2000; /* 4000 */
+		TC0480SCP_bgscroll_ram[1] = TC0480SCP_ram + 0x2200; /* 4400 */
+		TC0480SCP_bgscroll_ram[2] = TC0480SCP_ram + 0x2400; /* 4800 */
+		TC0480SCP_bgscroll_ram[3] = TC0480SCP_ram + 0x2600; /* 4c00 */
+		TC0480SCP_rowzoom_ram[2]  = TC0480SCP_ram + 0x3000; /* 6000 */
+		TC0480SCP_rowzoom_ram[3]  = TC0480SCP_ram + 0x3200; /* 6400 */
+		TC0480SCP_bgcolumn_ram[2] = TC0480SCP_ram + 0x3400; /* 6800 */
+		TC0480SCP_bgcolumn_ram[3] = TC0480SCP_ram + 0x3600; /* 6c00 */
+		TC0480SCP_tx_ram		  = TC0480SCP_ram + 0x6000; /* c000 */
+		TC0480SCP_char_ram	  = TC0480SCP_ram + 0x7000; /* e000 */
 	}
 	else
 	{
-		TC0480SCP_bg_ram[0]	  = TC0480SCP_ram + 0x0000; //0000
-		TC0480SCP_bg_ram[1]	  = TC0480SCP_ram + 0x1000; //2000
-		TC0480SCP_bg_ram[2]	  = TC0480SCP_ram + 0x2000; //4000
-		TC0480SCP_bg_ram[3]	  = TC0480SCP_ram + 0x3000; //6000
-		TC0480SCP_bgscroll_ram[0] = TC0480SCP_ram + 0x4000; //8000
-		TC0480SCP_bgscroll_ram[1] = TC0480SCP_ram + 0x4200; //8400
-		TC0480SCP_bgscroll_ram[2] = TC0480SCP_ram + 0x4400; //8800
-		TC0480SCP_bgscroll_ram[3] = TC0480SCP_ram + 0x4600; //8c00
-		TC0480SCP_rowzoom_ram[2]  = TC0480SCP_ram + 0x5000; //a000
-		TC0480SCP_rowzoom_ram[3]  = TC0480SCP_ram + 0x5200; //a400
-		TC0480SCP_bgcolumn_ram[2] = TC0480SCP_ram + 0x5400; //a800
-		TC0480SCP_bgcolumn_ram[3] = TC0480SCP_ram + 0x5600; //ac00
-		TC0480SCP_tx_ram		  = TC0480SCP_ram + 0x6000; //c000
-		TC0480SCP_char_ram	  = TC0480SCP_ram + 0x7000; //e000
+		TC0480SCP_bg_ram[0]	  = TC0480SCP_ram + 0x0000; /* 0000 */
+		TC0480SCP_bg_ram[1]	  = TC0480SCP_ram + 0x1000; /* 2000 */
+		TC0480SCP_bg_ram[2]	  = TC0480SCP_ram + 0x2000; /* 4000 */
+		TC0480SCP_bg_ram[3]	  = TC0480SCP_ram + 0x3000; /* 6000 */
+		TC0480SCP_bgscroll_ram[0] = TC0480SCP_ram + 0x4000; /* 8000 */
+		TC0480SCP_bgscroll_ram[1] = TC0480SCP_ram + 0x4200; /* 8400 */
+		TC0480SCP_bgscroll_ram[2] = TC0480SCP_ram + 0x4400; /* 8800 */
+		TC0480SCP_bgscroll_ram[3] = TC0480SCP_ram + 0x4600; /* 8c00 */
+		TC0480SCP_rowzoom_ram[2]  = TC0480SCP_ram + 0x5000; /* a000 */
+		TC0480SCP_rowzoom_ram[3]  = TC0480SCP_ram + 0x5200; /* a400 */
+		TC0480SCP_bgcolumn_ram[2] = TC0480SCP_ram + 0x5400; /* a800 */
+		TC0480SCP_bgcolumn_ram[3] = TC0480SCP_ram + 0x5600; /* ac00 */
+		TC0480SCP_tx_ram		  = TC0480SCP_ram + 0x6000; /* c000 */
+		TC0480SCP_char_ram	  = TC0480SCP_ram + 0x7000; /* e000 */
 	}
 }
 
@@ -3192,7 +3145,7 @@ int TC0480SCP_vh_start(int gfxnum,int pixels,int x_offset,int y_offset,int text_
 		state_save_register_global(TC0480SCP_dblwidth);
 		state_save_register_func_postload(TC0480SCP_set_layer_ptrs);
 		state_save_register_func_postload(TC0480SCP_dirty_chars);
-		state_save_register_func_postload(TC0480SCP_dirty_tilemaps);	// unnecessary ?
+		state_save_register_func_postload(TC0480SCP_dirty_tilemaps);	/* unnecessary ? */
 		state_save_register_func_postload(TC0480SCP_restore_scroll);
 
 		/* find first empty slot to decode gfx */
@@ -3231,13 +3184,17 @@ int TC0480SCP_vh_start(int gfxnum,int pixels,int x_offset,int y_offset,int text_
 		xd = -TC0480SCP_x_offs;
 		yd =  TC0480SCP_y_offs;
 
-		/* Metalb and Deadconx have minor screenflip issues: blue planet
-           is off on x axis by 1 and in Deadconx the dark blue screen
-           between stages also seems off by 1 pixel. */
+		/*
+		 * Metalb and Deadconx have minor screenflip issues: blue planet
+		 * is off on x axis by 1 and in Deadconx the dark blue screen
+		 * between stages also seems off by 1 pixel.
+		 */
 
-		/* It's not possible to get the text scrolldx calculations
-           harmonised with the other layers: xd-2, 315-xd is the
-           next valid pair:- the numbers diverge from xd, 319-xd */
+		/*
+		 * It's not possible to get the text scrolldx calculations
+		 * harmonised with the other layers: xd-2, 315-xd is the
+		 * next valid pair:- the numbers diverge from xd, 319-xd
+		 */
 
 		/* Single width offsets */
 		tilemap_set_scrolldx(TC0480SCP_tilemap[0][0], xd,   320-xd +TC0480SCP_flip_xoffs );
@@ -3280,8 +3237,9 @@ READ32_HANDLER( TC0480SCP_ctrl_long_r )
 	return (TC0480SCP_ctrl_word_r(offset*2,0)<<16)|TC0480SCP_ctrl_word_r(offset*2+1,0);
 }
 
-/* TODO: byte access ? */
-
+/**
+ * TODO: byte access ?
+ */
 WRITE32_HANDLER( TC0480SCP_ctrl_long_w )
 {
 	if (ACCESSING_MSW32) TC0480SCP_ctrl_word_w(offset*2,data>>16,mem_mask>>16);
@@ -3566,47 +3524,44 @@ void TC0480SCP_tilemap_update(void)
 }
 
 
-/*********************************************************************
-                BG0,1 LAYER DRAW
-
-TODO
-----
-
-Broken for any rotation except ROT0. ROT180 support could probably
-be added without too much difficulty: machine_flip is there as a
-place-holder for this purpose.
-
-Wouldn't work if y needs to be > 255 (i.e. if some game uses a
-bigger than usual vertical visible area). Refer to TC0080VCO
-custom draw routine for an example of dealing with this.
-
-
-Historical Issues
------------------
-
-1) bg layers got too far left and down, the greater the magnification.
-   Largely fixed by adding offsets (to sx&y) which get bigger as we
-   zoom in (why we have *zoomx and *zoomy in the calculations).
-
-2) Hthero and Footchmp bg layers behaved differently when zoomed.
-   Fixed by bringing tc0480scp_x&y_offs into calculations.
-
-3) Metalb "TAITO" text in attract too far to the right. Fixed by
-   bringing (layer*4) into offset calculations. But might be possible
-   to avoid this by stepping the scroll deltas for the four layers -
-   currently they are the same, and we have to kludge the offsets in
-   TC0480SCP_ctrl_word_write.
-
-4) Zoom movement was jagged: improved by bringing in scroll delta
-   values... but the results are noticably imperfect.
-
-**********************************************************************/
-
+/**
+ *                 BG0,1 LAYER DRAW
+ *
+ * TODO
+ *
+ * Broken for any rotation except ROT0. ROT180 support could probably
+ * be added without too much difficulty: machine_flip is there as a
+ * place-holder for this purpose.
+ *
+ * Wouldn't work if y needs to be > 255 (i.e. if some game uses a
+ * bigger than usual vertical visible area). Refer to TC0080VCO
+ * custom draw routine for an example of dealing with this.
+ *
+ * Historical Issues
+ *
+ * 1) bg layers got too far left and down, the greater the magnification.
+ *    Largely fixed by adding offsets (to sx&y) which get bigger as we
+ *    zoom in (why we have *zoomx and *zoomy in the calculations).
+ *
+ * 2) Hthero and Footchmp bg layers behaved differently when zoomed.
+ *    Fixed by bringing tc0480scp_x&y_offs into calculations.
+ *
+ * 3) Metalb "TAITO" text in attract too far to the right. Fixed by
+ *    bringing (layer*4) into offset calculations. But might be possible
+ *    to avoid this by stepping the scroll deltas for the four layers -
+ *    currently they are the same, and we have to kludge the offsets in
+ *    TC0480SCP_ctrl_word_write.
+ *
+ * 4) Zoom movement was jagged: improved by bringing in scroll delta
+ *    values... but the results are noticably imperfect.
+ */
 static void TC0480SCP_bg01_draw(mame_bitmap *bitmap,const rectangle *cliprect,int layer,int flags,UINT32 priority)
 {
-	/* X-axis zoom offers expansion only: 0 = no zoom, 0xff = max
-       Y-axis zoom offers expansion/compression: 0x7f = no zoom, 0xff = max
-       (0x1a in Footchmp hiscore = shrunk) */
+	/*
+	 * X-axis zoom offers expansion only: 0 = no zoom, 0xff = max
+	 * Y-axis zoom offers expansion/compression: 0x7f = no zoom, 0xff = max
+	 * (0x1a in Footchmp hiscore = shrunk)
+	 */
 
 	int zoomx = 0x10000 - (TC0480SCP_ctrl[0x08 + layer] &0xff00);
 	int zoomy = 0x10000 - (((TC0480SCP_ctrl[0x08 + layer] &0xff) - 0x7f) * 512);
@@ -3630,7 +3585,7 @@ static void TC0480SCP_bg01_draw(mame_bitmap *bitmap,const rectangle *cliprect,in
 		int x_index,x_step;
 		int machine_flip = 0;	/* for  ROT 180 ? */
 
-		UINT16 screen_width = 512; //cliprect->max_x - cliprect->min_x + 1;
+		UINT16 screen_width = 512; /* cliprect->max_x - cliprect->min_x + 1; */
 		UINT16 min_y = cliprect->min_y;
 		UINT16 max_y = cliprect->max_y;
 
@@ -3713,46 +3668,41 @@ static void TC0480SCP_bg01_draw(mame_bitmap *bitmap,const rectangle *cliprect,in
 }
 
 
-/****************************************************************
-                BG2,3 LAYER DRAW
-
-TODO
-----
-
-Broken for any rotation except ROT0. ROT180 support could probably
-be added without too much difficulty: machine_flip is there as a
-place-holder for this purpose.
-
-Wouldn't work if y needs to be > 255 (i.e. if some game uses a
-bigger than usual vertical visible area). Refer to TC0080VCO
-custom draw routine for an example of dealing with this.
-
-Low order words for overall layer zoom are not really understood.
-In Metalbj initial text screen zoom you can see they ARE words
-(not separate bytes); however, I just use the low byte to smooth
-the zooming sequences. This is noticeably imperfect on the Y axis.
-
-Verify behaviour of Taito logo (Gunbustr) against real machine
-to perfect the row zoom emulation.
-
-What do high bytes of row zoom do - if anything - in UndrFire?
-There is still jaggedness to the road in this game and Superchs.
-
-
-Historical Issues
------------------
-
-Sometimes BG2/3 were misaligned by 1 pixel horizontally: this
-was due to low order byte of 0 causing different (sx >> 16) than
-when it was 1-255. To prevent this we use (255-byte) so
-(sx >> 16) no longer depends on the low order byte.
-
-In flipscreen we have to bring in extra offsets, since various
-games don't have exactly (320-,256-) tilemap scroll deltas in
-flipscreen.
-
-****************************************************************/
-
+/**
+ *                 BG2,3 LAYER DRAW
+ *
+ * TODO
+ *
+ * Broken for any rotation except ROT0. ROT180 support could probably
+ * be added without too much difficulty: machine_flip is there as a
+ * place-holder for this purpose.
+ *
+ * Wouldn't work if y needs to be > 255 (i.e. if some game uses a
+ * bigger than usual vertical visible area). Refer to TC0080VCO
+ * custom draw routine for an example of dealing with this.
+ *
+ * Low order words for overall layer zoom are not really understood.
+ * In Metalbj initial text screen zoom you can see they ARE words
+ * (not separate bytes); however, I just use the low byte to smooth
+ * the zooming sequences. This is noticeably imperfect on the Y axis.
+ *
+ * Verify behaviour of Taito logo (Gunbustr) against real machine
+ * to perfect the row zoom emulation.
+ *
+ * What do high bytes of row zoom do - if anything - in UndrFire?
+ * There is still jaggedness to the road in this game and Superchs.
+ *
+ * Historical Issues
+ *
+ * Sometimes BG2/3 were misaligned by 1 pixel horizontally: this
+ * was due to low order byte of 0 causing different (sx >> 16) than
+ * when it was 1-255. To prevent this we use (255-byte) so
+ * (sx >> 16) no longer depends on the low order byte.
+ *
+ * In flipscreen we have to bring in extra offsets, since various
+ * games don't have exactly (320-,256-) tilemap scroll deltas in
+ * flipscreen.
+ */
 static void TC0480SCP_bg23_draw(mame_bitmap *bitmap,const rectangle *cliprect,int layer,int flags,UINT32 priority)
 {
 	mame_bitmap *srcbitmap = tilemap_get_pixmap(TC0480SCP_tilemap[layer][TC0480SCP_dblwidth]);
@@ -3768,16 +3718,18 @@ static void TC0480SCP_bg23_draw(mame_bitmap *bitmap,const rectangle *cliprect,in
 	int flipscreen = TC0480SCP_pri_reg & 0x40;
 	int machine_flip = 0;	/* for  ROT 180 ? */
 
-	UINT16 screen_width = 512; //cliprect->max_x - cliprect->min_x + 1;
+	UINT16 screen_width = 512; /* cliprect->max_x - cliprect->min_x + 1; */
 	UINT16 min_y = cliprect->min_y;
 	UINT16 max_y = cliprect->max_y;
 
 	int width_mask=0x1ff;
 	if (TC0480SCP_dblwidth)	width_mask=0x3ff;
 
-	/* X-axis zoom offers expansion only: 0 = no zoom, 0xff = max
-       Y-axis zoom offers expansion/compression: 0x7f = no zoom, 0xff = max
-       (0x1a in Footchmp hiscore = shrunk) */
+	/*
+	 * X-axis zoom offers expansion only: 0 = no zoom, 0xff = max
+	 * Y-axis zoom offers expansion/compression: 0x7f = no zoom, 0xff = max
+	 * (0x1a in Footchmp hiscore = shrunk)
+	 */
 
 	zoomx = 0x10000 - (TC0480SCP_ctrl[0x08 + layer] &0xff00);
 	zoomy = 0x10000 - (((TC0480SCP_ctrl[0x08 + layer] &0xff) - 0x7f) * 512);
@@ -3923,10 +3875,6 @@ int TC0480SCP_get_bg_priority(void)
 }
 
 
-/****************************************************************
-                            TC0150ROD
-****************************************************************/
-
 static UINT16 *TC0150ROD_ram;
 #define TC0150ROD_RAM_SIZE 0x2000
 
@@ -3949,169 +3897,153 @@ int TC0150ROD_vh_start(void)
 }
 
 
-/******************************************************************************
-
-    Memory map for TC0150ROD
-    ------------------------
-
-    0000-07ff  Road A, bank 0   [all are 256 lines]
-    0800-0fff  Road A, bank 1
-    1000-17ff  Road B, bank 0
-    1800-1fff  Road B, bank 1
-
-    1ffe-1fff  Control word
-               ........ xxxxxxxx    Screen line where priority changes
-               ......xx ........    Road A RAM page
-               ....xx.. ........    Road B RAM page
-               0000.... ........    Not used?
-
-
-
-    Road ram line layout (thanks to Raine for original table)
-    --------------------
-
-    -----+-----------------+----------------------------------------
-    Word | Bit(s)          |  Info
-    -----+-----------------+----------------------------------------
-      0  |x....... ........|  Draw background behind left road edge
-      0  |.x...... ........|  Left road edge from road A has priority over road B ?? (+)
-      0  |..x..... ........|  Left road edge from road A has priority over road B ?? (*)
-      0  |...xx... ........|  Left edge/background palette entry offset
-      0  |......xx xxxxxxxx|  Left edge   [pixels from road center] (@)
-         |                 |
-      1  |x....... ........|  Draw background behind right road edge
-      1  |.x...... ........|  Right road edge from road A has priority over road B ??
-      1  |..x..... ........|  Right road edge from road A has priority over road B ?? (*)
-      1  |...xx... ........|  Right edge/background palette entry offset
-      1  |......xx xxxxxxxx|  Right edge   [pixels from road center] (@)
-         |                 |
-      2  |x....... ........|  Draw background behind road body
-      2  |.x...... ........|  Road line body from Road A has higher priority than Road B ??
-      2  |..x..... ........|  Road line body from Road A has higher priority than Road B ??
-      2  |...xx... ........|  Body/background palette entry offset
-      2  |.....xxx xxxxxxxx|  X Offset   [offset is inverted] (^)
-         |                 |
-      3  |xxxx.... ........|  Color Bank  (selects group of 4 palette entries used for line)
-      3  |....xxxx xxxxxxxx|  Road Gfx Tile number (top 2 bits not used by any game)
-    -----+-----------------+-----------------------------------------
-
-    @ size of bitmask suggested by Nightstr stage C when boss appears
-    ^ bitmask confirmed in ChaseHQ code
-
-    * see Nightstr "stage choice tunnel"
-    + see Contcirc track at race start
-
-    These priority bits have a different meaning in road B ram. They appear to mean
-    that the relevant part of road B slips under road A. I.e. in road A they raise
-    priority, in road B they lower it.
-
-    We need a screenshot of Nightstr "stage choice tunnel" showing exactly what effect
-    happens at top and bottom of screen while tunnel bifurcates.
-
-
-Priority Levels - used by this code to represent the way the TC0150ROD appears to work
----------------
-
-To speed up the code, three bits in the existing pixel-color map are used to store
-priority information:
-
-x....... ........ = transparency
-.xxx.... ........ = pixel priority
-....xxxx xxxxxxxx = pixel pen
-
-There's a problem if any TaitoZ games using twice the palette space turn
-up that also use TC0150ROD. This seems unlikely.
-
-Pixel priority levels
----------------------
-0 = bottom (used for off-edge i.e. background)
-1,2,3,4 = ascending priority levels
-
-
-Priority bits refer to: (edge a, body a, edge b, body b)
-
-Standard:  bits=(0,0,0,0)
-     edge a, body a, edge b, body b
-     1       2       3       4
-
-Contcirc:  bits=(0,1,0,0) (body a up by 2)
-     edge a, edge b, body b, body a
-     1       3       4       4
-
-Nightstr bottom half:  bits=(0,1,1,0) (Contcirc PLUS edge b down by 2)
-     edge b, edge a, body b, body a
-     1       1       4       4
-
-Nightstr top half:  bits=(1,0,0,1) (edge b down by 1, body a up by 1)
-     edge a, edge b, body a, body b
-     1       2       3       4
-
-When numbers are the same, A goes on top...
-
-These may need revising once Nightstr / Contcirc screenshots showing road
-intersections are obtained.
-
-
-
-Road info
----------
-
-Road gfx is 2bpp, each word holds 8 pixels in this format:
-xxxxxxxx ........  lo 8 bits
-........ xxxxxxxx  hi 8 bits
-
-The line gfx is back to front: this is why we call 'left' 'right' and vice versa in
-this code: when the pixels are poked in they are done in reverse order, restoring
-the orientation.
-
-Each road gfx tile is 0x200 long in the rom. This comprises TWO road lines each
-of 1024x1 pixels.
-
-The first is the "edge" graphic. The second is the road body graphic. This means
-separate sets of colors can be used for road edge and road body, giving greater
-color variety.
-
-The edge graphic is stored with the edges touching each other. So we must pull LHS
-and RHS out separately to draw them.
-
-Gfx lines: generally 0-0x1ff are the standard group (higher tile number indexes
-wider lines). However this is just the way the games are: NOT a function of the
-TC0150ROD.
-
-Proof of background palette entry offset is in Contcirc in the tunnel on
-Monaco level, the flyer screenshot shows different background colors on left
-and right.
-
-To investigate the weird road A/B priority system look at Nightstr and also
-Contcirc. Contcirc: the "pit entry lane" in road B looks completely wrong if it is
-allowed on top of road A body.
-
-Aquajack road requires correct bank selection, or it goes crazy.
-
-Should pen0 in Road A body be transparent? It seems necessary for Bshark round 6
-and it makes Aquajack roads look much better. However, in Nightstr stage C
-this results in a black band in the middle of the water. Also, it leaves
-transparent areas in Dblaxle road which look obviously wrong. For time being a
-parameter has been added to select which games use the transparency.
-
-TODO
-----
-
-Contcirc: is road really meant to be so ugly when going uphill?
-
-ChaseHQ: take right fork on level 1, at either edge of road you can see black
-edge. Not obvious what is going wrong here. What color is it meant to be?
-
-Nightstr: is the choice tunnel split correct? Need verification from machine.
-
-Dblaxle: some stray background lines at top of road on occasional frames.
-
-Sprite/road Y positions sometimes don't match. Maybe we need to use a zoom
-lookup table from rom for the TaitoZ sprites.
-
-
-******************************************************************************/
-
+/**
+ *     Memory map for TC0150ROD
+ *
+ *     0000-07ff  Road A, bank 0   [all are 256 lines]
+ *     0800-0fff  Road A, bank 1
+ *     1000-17ff  Road B, bank 0
+ *     1800-1fff  Road B, bank 1
+ *
+ *     1ffe-1fff  Control word
+ *                ........ xxxxxxxx    Screen line where priority changes
+ *                ......xx ........    Road A RAM page
+ *                ....xx.. ........    Road B RAM page
+ *                0000.... ........    Not used?
+ *
+ *     Road ram line layout (thanks to Raine for original table)
+ *
+ *     -----+-----------------+----------------------------------------
+ *     Word | Bit(s)          |  Info
+ *     -----+-----------------+----------------------------------------
+ *       0  |x....... ........|  Draw background behind left road edge
+ *       0  |.x...... ........|  Left road edge from road A has priority over road B ?? (+)
+ *       0  |..x..... ........|  Left road edge from road A has priority over road B ?? (*)
+ *       0  |...xx... ........|  Left edge/background palette entry offset
+ *       0  |......xx xxxxxxxx|  Left edge   [pixels from road center] (@)
+ *          |                 |
+ *       1  |x....... ........|  Draw background behind right road edge
+ *       1  |.x...... ........|  Right road edge from road A has priority over road B ??
+ *       1  |..x..... ........|  Right road edge from road A has priority over road B ?? (*)
+ *       1  |...xx... ........|  Right edge/background palette entry offset
+ *       1  |......xx xxxxxxxx|  Right edge   [pixels from road center] (@)
+ *          |                 |
+ *       2  |x....... ........|  Draw background behind road body
+ *       2  |.x...... ........|  Road line body from Road A has higher priority than Road B ??
+ *       2  |..x..... ........|  Road line body from Road A has higher priority than Road B ??
+ *       2  |...xx... ........|  Body/background palette entry offset
+ *       2  |.....xxx xxxxxxxx|  X Offset   [offset is inverted] (^)
+ *          |                 |
+ *       3  |xxxx.... ........|  Color Bank  (selects group of 4 palette entries used for line)
+ *       3  |....xxxx xxxxxxxx|  Road Gfx Tile number (top 2 bits not used by any game)
+ *     -----+-----------------+-----------------------------------------
+ *
+ *     @ size of bitmask suggested by Nightstr stage C when boss appears
+ *     ^ bitmask confirmed in ChaseHQ code
+ *
+ *     * see Nightstr "stage choice tunnel"
+ *     + see Contcirc track at race start
+ *
+ *     These priority bits have a different meaning in road B ram. They appear to mean
+ *     that the relevant part of road B slips under road A. I.e. in road A they raise
+ *     priority, in road B they lower it.
+ *
+ *     We need a screenshot of Nightstr "stage choice tunnel" showing exactly what effect
+ *     happens at top and bottom of screen while tunnel bifurcates.
+ *
+ * Priority Levels - used by this code to represent the way the TC0150ROD appears to work
+ *
+ * To speed up the code, three bits in the existing pixel-color map are used to store
+ * priority information:
+ *
+ * x....... ........ = transparency
+ * .xxx.... ........ = pixel priority
+ * ....xxxx xxxxxxxx = pixel pen
+ *
+ * There's a problem if any TaitoZ games using twice the palette space turn
+ * up that also use TC0150ROD. This seems unlikely.
+ *
+ * Pixel priority levels
+ * 0 = bottom (used for off-edge i.e. background)
+ * 1,2,3,4 = ascending priority levels
+ *
+ * Priority bits refer to: (edge a, body a, edge b, body b)
+ *
+ * Standard:  bits=(0,0,0,0)
+ *      edge a, body a, edge b, body b
+ *      1       2       3       4
+ *
+ * Contcirc:  bits=(0,1,0,0) (body a up by 2)
+ *      edge a, edge b, body b, body a
+ *      1       3       4       4
+ *
+ * Nightstr bottom half:  bits=(0,1,1,0) (Contcirc PLUS edge b down by 2)
+ *      edge b, edge a, body b, body a
+ *      1       1       4       4
+ *
+ * Nightstr top half:  bits=(1,0,0,1) (edge b down by 1, body a up by 1)
+ *      edge a, edge b, body a, body b
+ *      1       2       3       4
+ *
+ * When numbers are the same, A goes on top...
+ *
+ * These may need revising once Nightstr / Contcirc screenshots showing road
+ * intersections are obtained.
+ *
+ * Road info
+ *
+ * Road gfx is 2bpp, each word holds 8 pixels in this format:
+ * xxxxxxxx ........  lo 8 bits
+ * ........ xxxxxxxx  hi 8 bits
+ *
+ * The line gfx is back to front: this is why we call 'left' 'right' and vice versa in
+ * this code: when the pixels are poked in they are done in reverse order, restoring
+ * the orientation.
+ *
+ * Each road gfx tile is 0x200 long in the rom. This comprises TWO road lines each
+ * of 1024x1 pixels.
+ *
+ * The first is the "edge" graphic. The second is the road body graphic. This means
+ * separate sets of colors can be used for road edge and road body, giving greater
+ * color variety.
+ *
+ * The edge graphic is stored with the edges touching each other. So we must pull LHS
+ * and RHS out separately to draw them.
+ *
+ * Gfx lines: generally 0-0x1ff are the standard group (higher tile number indexes
+ * wider lines). However this is just the way the games are: NOT a function of the
+ * TC0150ROD.
+ *
+ * Proof of background palette entry offset is in Contcirc in the tunnel on
+ * Monaco level, the flyer screenshot shows different background colors on left
+ * and right.
+ *
+ * To investigate the weird road A/B priority system look at Nightstr and also
+ * Contcirc. Contcirc: the "pit entry lane" in road B looks completely wrong if it is
+ * allowed on top of road A body.
+ *
+ * Aquajack road requires correct bank selection, or it goes crazy.
+ *
+ * Should pen0 in Road A body be transparent? It seems necessary for Bshark round 6
+ * and it makes Aquajack roads look much better. However, in Nightstr stage C
+ * this results in a black band in the middle of the water. Also, it leaves
+ * transparent areas in Dblaxle road which look obviously wrong. For time being a
+ * parameter has been added to select which games use the transparency.
+ *
+ * TODO
+ *
+ * Contcirc: is road really meant to be so ugly when going uphill?
+ *
+ * ChaseHQ: take right fork on level 1, at either edge of road you can see black
+ * edge. Not obvious what is going wrong here. What color is it meant to be?
+ *
+ * Nightstr: is the choice tunnel split correct? Need verification from machine.
+ *
+ * Dblaxle: some stray background lines at top of road on occasional frames.
+ *
+ * Sprite/road Y positions sometimes don't match. Maybe we need to use a zoom
+ * lookup table from rom for the TaitoZ sprites.
+ */
 void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int palette_offs,int type,int road_trans,UINT32 low_priority,UINT32 high_priority)
 {
 #ifdef MAME_DEBUG
@@ -4234,9 +4166,7 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 		if ((roada_bodyctrl &0x8000) || (roadb_bodyctrl &0x8000))
 			twin_road ++;
 
-		/********************************************************/
-		/*                        ROAD A                        */
-            /********************************************************/
+		/* ROAD A */
 
 		palroffs =(roada_clipr &0x1000) >> 11;
 		palloffs =(roada_clipl &0x1000) >> 11;
@@ -4267,9 +4197,11 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 			end = screen_width;	/* can't end off edge of screen */
 		}
 
-		/* We need to offset start pixel we draw for road edge when edge of
-           road is partially or wholly offscreen on the opposite side
-           e.g. Contcirc attract */
+		/*
+		 * We need to offset start pixel we draw for road edge when edge of
+		 * road is partially or wholly offscreen on the opposite side
+		 * e.g. Contcirc attract
+		 */
 
 		if (right_edge < 0)
 		{
@@ -4286,7 +4218,7 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 		background_only = (road_center > (screen_width - 2 + 1024/2)) ? 1 : 0;
 
 
-		/********* Draw main part of road *********/
+		/* Draw main part of road */
 
 		color = ((palette_offs + colbank + paloffs) << 4) + ((type) ? (1) : (4));
 		pri = priorities[2] << 12;
@@ -4325,7 +4257,7 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 		}
 
 
-		/********* Draw 'left' road edge *********/
+		/* Draw 'left' road edge */
 
 		color = ((palette_offs + colbank + palloffs) << 4) + ((type) ? (1) : (4));
 		pri = priorities[0] << 12;
@@ -4381,7 +4313,7 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 		}
 
 
-		/********* Draw 'right' road edge *********/
+		/* Draw 'right' road edge */
 
 		color = ((palette_offs + colbank + palroffs) << 4) + ((type) ? (1) : (4));
 		pri = priorities[1] << 12;
@@ -4423,9 +4355,7 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 		}
 
 
-		/********************************************************/
-		/*                        ROAD B                        */
-            /********************************************************/
+		/* ROAD B */
 
 		palroffs = (roadb_clipr &0x1000) >> 11;
 		palloffs = (roadb_clipl &0x1000) >> 11;
@@ -4438,18 +4368,22 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 
 		road_center = 0x5ff - ((-xoffset + x_offs) &0x7ff);
 
-// ChaseHQ glitches on right when road rejoins:
-// de7, de8 causes problems => 5e7/e8
-// 5ff - (a7 - 5e7)
-// 5ff - 2c0 = 33f / 340 which is not quite > screenwidth + 1024/2: so we subtract 2 more, fixed
+/*
+ * ChaseHQ glitches on right when road rejoins:
+ * de7, de8 causes problems => 5e7/e8
+ * 5ff - (a7 - 5e7)
+ * 5ff - 2c0 = 33f / 340 which is not quite > screenwidth + 1024/2: so we subtract 2 more, fixed
+ */
 
 
-// ChaseHQ glitches on right when road rejoins:
-// 0a6 and lower => 0x5ff 5fe etc.
-// 35c => 575 right road edge wraps back onto other side of screen
-// 5ff-54a     thru    5ff-331
-// b6          thru    2ce
-// 2a6 thru 0 thru 5a7 ??
+/*
+ * ChaseHQ glitches on right when road rejoins:
+ * 0a6 and lower => 0x5ff 5fe etc.
+ * 35c => 575 right road edge wraps back onto other side of screen
+ * 5ff-54a     thru    5ff-331
+ * b6          thru    2ce
+ * 2a6 thru 0 thru 5a7 ??
+ */
 
 		left_edge = road_center - (roadb_clipl &0x3ff);		/* start pixel for left edge */
 		right_edge = road_center + 1 + (roadb_clipr &0x3ff);	/* start pixel for right edge */
@@ -4475,9 +4409,11 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 			end = screen_width;	/* can't end off edge of screen */
 		}
 
-		/* We need to offset start pixel we draw for road edge when edge of
-           road is partially or wholly offscreen on the opposite side
-           e.g. Contcirc attract */
+		/*
+		 * We need to offset start pixel we draw for road edge when edge of
+		 * road is partially or wholly offscreen on the opposite side
+		 * e.g. Contcirc attract
+		 */
 
 		if (right_edge < 0)
 		{
@@ -4494,7 +4430,7 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 		background_only = (road_center > (screen_width - 2 + 1024/2)) ? 1 : 0;
 
 
-		/********* Draw main part of road *********/
+		/* Draw main part of road */
 
 		color = ((palette_offs + colbank + paloffs) << 4) + ((type) ? (1) : (4));
 		pri = priorities[5] << 12;
@@ -4532,7 +4468,7 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 		}
 
 
-		/********* Draw 'left' road edge *********/
+		/* Draw 'left' road edge */
 
 		color = ((palette_offs + colbank + palloffs) << 4) + ((type) ? (1) : (4));
 		pri = priorities[3] << 12;
@@ -4560,7 +4496,7 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 
 				roadb = roadb_line + screen_width - 1 - left_edge;
 
-				if (draw_top_road_line)		// rename to draw_roadb_line !?
+				if (draw_top_road_line)		/* rename to draw_roadb_line !? */
 				{
 					for (i=left_edge; i>=0; i--)
 					{
@@ -4588,7 +4524,7 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 		}
 
 
-		/********* Draw 'right' road edge *********/
+		/* Draw 'right' road edge */
 
 		color = ((palette_offs + colbank + palroffs) << 4) + ((type) ? (1) : (4));
 		pri = priorities[4] << 12;
@@ -4630,7 +4566,7 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 		}
 
 
-		/******** Combine the two lines according to pixel priorities ********/
+		/* Combine the two lines according to pixel priorities */
 
 		if (line_needs_drawing)
 		{
@@ -4670,8 +4606,6 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 	while (y <= max_y);
 
 }
-
-/***************************************************************************/
 
 
 static int TC0110PCR_type = 0;
@@ -5008,8 +4942,6 @@ logerror("PC %06x: warning - write %04x to TC0110PCR address %02x\n",activecpu_g
 	}
 }
 
-/***************************************************************************/
-
 
 static UINT8 TC0220IOC_regs[8];
 static UINT8 TC0220IOC_port;
@@ -5057,14 +4989,10 @@ WRITE8_HANDLER( TC0220IOC_w )
 			coin_lockout_w(1,~data & 0x02);
 			coin_counter_w(0,data & 0x04);
 			coin_counter_w(1,data & 0x08);
-
-//if (data &0xf0)
-//logerror("PC %06x: warning - write %02x to TC0220IOC address %02x\n",activecpu_get_pc(),data,offset);
-
 			break;
 
 		default:
-logerror("PC %06x: warning - write %02x to TC0220IOC address %02x\n",activecpu_get_pc(),data,offset);
+			logerror("PC %06x: warning - write %02x to TC0220IOC address %02x\n",activecpu_get_pc(),data,offset);
 			break;
 	}
 }
@@ -5170,8 +5098,6 @@ logerror("CPU #0 PC %06x: warning - write to LSB of TC0220IOC address %02x\n",ac
 }
 
 
-/***************************************************************************/
-
 
 static UINT8 TC0510NIO_regs[8];
 
@@ -5253,8 +5179,6 @@ WRITE16_HANDLER( TC0510NIO_halfword_wordswap_w )
 	TC0510NIO_halfword_w(offset ^ 1,data,mem_mask);
 }
 
-
-/***************************************************************************/
 
 static UINT8 TC0640FIO_regs[8];
 

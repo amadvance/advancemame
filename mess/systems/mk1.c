@@ -1,8 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/******************************************************************************
- PeT mess@utanet.at 2000,2001
-******************************************************************************/
+/*
+ * PeT mess@utanet.at 2000,2001
+ */
 
 #include "driver.h"
 
@@ -11,27 +11,25 @@
 #include "includes/mk1.h"
 
 /*
-chess champion mk i
-
-
-Signetics 7916E C48091 82S210-1 COPYRIGHT
-2 KB rom? 2716 kompatible?
-
-4 11 segment displays (2. point up left, verticals in the mid )
-
-2 x 2111 256x4 SRAM
-
-MOSTEK MK 3853N 7915 Philippines ( static memory interface for f8)
-
-MOSTEK MK 3850N-3 7917 Philipines (fairchild f8 cpu)
-
-16 keys (4x4 matrix)
-
-switch s/l (dark, light) pure hardware?
-(power on switch)
-
-speaker?
-
+ * chess champion mk i
+ *
+ * Signetics 7916E C48091 82S210-1 COPYRIGHT
+ * 2 KB rom? 2716 kompatible?
+ *
+ * 4 11 segment displays (2. point up left, verticals in the mid )
+ *
+ * 2 x 2111 256x4 SRAM
+ *
+ * MOSTEK MK 3853N 7915 Philippines ( static memory interface for f8)
+ *
+ * MOSTEK MK 3850N-3 7917 Philipines (fairchild f8 cpu)
+ *
+ * 16 keys (4x4 matrix)
+ *
+ * switch s/l (dark, light) pure hardware?
+ * (power on switch)
+ *
+ * speaker?
  */
 
 #ifdef MAME_DEBUG
@@ -200,13 +198,7 @@ static DRIVER_INIT( mk1 )
     f3853_init(&config);
 }
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-// seams to be developed by mostek (MK)
-/*     YEAR   NAME  PARENT  COMPAT	MACHINE INPUT   INIT	CONFIG	COMPANY                 FULLNAME */
+/* seams to be developed by mostek (MK) */
+/* YEAR   NAME  PARENT  COMPAT	MACHINE INPUT   INIT	CONFIG	COMPANY                 FULLNAME */
 CONS( 1979,  mk1,  0, 		0,		mk1,	mk1,	mk1,	NULL,	"Computer Electronic",  "Chess Champion MK I", GAME_NOT_WORKING)
 

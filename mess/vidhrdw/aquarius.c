@@ -1,20 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-  aquarius.c
-
-  Functions to emulate the video hardware of the aquarius.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the aquarius.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
 #include "includes/aquarius.h"
 
 static tilemap *aquarius_tilemap;
-
-/**************************************************************************/
 
 static void aquarius_gettileinfo(int memory_offset)
 {

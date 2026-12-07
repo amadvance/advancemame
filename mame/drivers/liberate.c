@@ -1,20 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*******************************************************************************
-
-    Pro Soccer                      (c) 1983 Data East Corporation
-    Pro Sport                       (c) 1983 Data East Corporation
-    Boomer Rang'R / Genesis         (c) 1983 Data East Corporation
-    Kamikaze Cabbie / Yellow Cab    (c) 1984 Data East Corporation
-    Liberation                      (c) 1984 Data East Corporation
-
-    Liberation was available on two pcbs - a dedicated twin pcb set and
-    a version on the Genesis/Yellow Cab pcb that had an extra cpu pcb attached
-    for the different protection.  The program is the same on both versions.
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-*******************************************************************************/
+/*
+ * Pro Soccer                      (c) 1983 Data East Corporation
+ * Pro Sport                       (c) 1983 Data East Corporation
+ * Boomer Rang'R / Genesis         (c) 1983 Data East Corporation
+ * Kamikaze Cabbie / Yellow Cab    (c) 1984 Data East Corporation
+ * Liberation                      (c) 1984 Data East Corporation
+ *
+ * Liberation was available on two pcbs - a dedicated twin pcb set and
+ * a version on the Genesis/Yellow Cab pcb that had an extra cpu pcb attached
+ * for the different protection.  The program is the same on both versions.
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -47,12 +45,6 @@ READ8_HANDLER( prosoccr_charram_r );
 WRITE8_HANDLER( prosoccr_charram_w );
 WRITE8_HANDLER( prosoccr_char_bank_w );
 void prosoccr_video_reset(void);
-
-/*************************************
- *
- *  Deco Initialization
- *
- *************************************/
 
 static READ8_HANDLER( deco16_bank_r )
 {
@@ -138,12 +130,6 @@ static WRITE8_HANDLER( prosoccr_main_w )
 	else
 		prosoccr_charram_w(offset,data);
 }
-
-/*************************************
- *
- *  Memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( prosport_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x01ff) AM_MIRROR(0x2000) AM_READ(MRA8_RAM)
@@ -243,12 +229,6 @@ static ADDRESS_MAP_START( liberatb_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( prosoccr_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
     AM_RANGE(0x0000, 0x01ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xa000, 0xa000) AM_READ(soundlatch_r)
@@ -279,12 +259,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0x8000) AM_WRITE(AY8910_control_port_1_w)
     AM_RANGE(0xc000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/*************************************
- *
- *  Generic port definitions
- *
- *************************************/
 
 static INPUT_PORTS_START( generic_input )
 	PORT_START_TAG("IN0")
@@ -370,12 +344,6 @@ static INPUT_PORTS_START( generic_input )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
-
-/*************************************
- *
- *  Game-specific port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( boomrang )
 	PORT_INCLUDE( generic_input )
@@ -538,12 +506,6 @@ INPUT_PORTS_START( prosoccr )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -651,12 +613,6 @@ static const gfx_decode prosport_gfxdecodeinfo[] =
 	{ -1 }
 };
 
-/*************************************
- *
- *  Deco16 interrupts
- *
- *************************************/
-
 static INTERRUPT_GEN( deco16_interrupt )
 {
 	static int latch=0;
@@ -669,12 +625,6 @@ static INTERRUPT_GEN( deco16_interrupt )
 			latch=0;
 	}
 }
-
-/*************************************
- *
- *  Machine driver(s)
- *
- *************************************/
 
 static MACHINE_DRIVER_START( liberate )
 
@@ -821,12 +771,6 @@ static MACHINE_DRIVER_START( prosport )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( prosoccr )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
@@ -1088,12 +1032,6 @@ ROM_START( liberatb )
 	ROM_LOAD( "bt14.bin", 0x0000, 32,  CRC(20281d61) SHA1(905dd2744c148d50332fcad34a57dc573d41bb0a) )
 ROM_END
 
-/*************************************
- *
- *  Game-specific driver inits
- *
- *************************************/
-
 static void sound_cpu_decrypt(void)
 {
 	UINT8 *decrypted = auto_malloc(0x4000);
@@ -1143,12 +1081,6 @@ static DRIVER_INIT( liberate )
 
 	sound_cpu_decrypt();
 }
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1983, prosoccr, 0,        prosoccr,  prosoccr, prosport, ROT270, "Data East Corporation", "Pro Soccer", 0 )
 GAME( 1983, prosport, 0,        prosport,  prosport, prosport, ROT270, "Data East Corporation", "Pro Sports - Bowling, Tennis, and Golf", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL )

@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega Hang On hardware
-
-****************************************************************************
-
-    Known bugs:
-        * none at this time
-
-    To do for each game:
-        * verify memory test
-        * verify inputs
-        * verify DIP switches
-        * verify protection
-        * check playability
-
-***************************************************************************/
+/*
+ * Sega Hang On hardware
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * To do for each game:
+ *     * verify memory test
+ *     * verify inputs
+ *     * verify DIP switches
+ *     * verify protection
+ *     * check playability
+ */
 
 #include "driver.h"
 #include "system16.h"
@@ -28,12 +24,6 @@
 #include "sound/segapcm.h"
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static UINT16 *workram;
 
 static UINT8 adc_select;
@@ -44,12 +34,6 @@ static void (*i8751_vblank_hook)(void);
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static WRITE8_HANDLER( sound_command_w );
 static WRITE8_HANDLER( video_lamps_w );
 static WRITE8_HANDLER( tilemap_sound_w );
@@ -59,12 +43,6 @@ static WRITE8_HANDLER( sub_control_adc_w );
 static READ8_HANDLER( adc_status_r );
 
 
-
-/*************************************
- *
- *  PPI interfaces
- *
- *************************************/
 
 static ppi8255_interface hangon_ppi_intf =
 {
@@ -79,12 +57,6 @@ static ppi8255_interface hangon_ppi_intf =
 
 
 
-/*************************************
- *
- *  Configuration
- *
- *************************************/
-
 static void hangon_generic_init(void)
 {
 	/* configure the 8255 interface */
@@ -95,12 +67,6 @@ static void hangon_generic_init(void)
 }
 
 
-
-/*************************************
- *
- *  Initialization & interrupts
- *
- *************************************/
 
 static MACHINE_RESET( hangon )
 {
@@ -118,12 +84,6 @@ static MACHINE_RESET( hangon )
 }
 
 
-
-/*************************************
- *
- *  I/O space
- *
- *************************************/
 
 static READ16_HANDLER( hangon_io_r )
 {
@@ -213,12 +173,6 @@ static WRITE16_HANDLER( sharrier_io_w )
 
 
 
-/*************************************
- *
- *  PPI I/O handlers
- *
- *************************************/
-
 static WRITE8_HANDLER( sound_command_w )
 {
 	/* Port A : Z80 sound command */
@@ -303,12 +257,6 @@ static READ8_HANDLER( adc_status_r )
 
 
 
-/*************************************
- *
- *  I8751 interrupt generation
- *
- *************************************/
-
 static INTERRUPT_GEN( i8751_main_cpu_vblank )
 {
 	/* if we have a fake 8751 handler, call it on VBLANK */
@@ -319,24 +267,12 @@ static INTERRUPT_GEN( i8751_main_cpu_vblank )
 
 
 
-/*************************************
- *
- *  Per-game I8751 workarounds
- *
- *************************************/
-
 static void sharrier_i8751_sim(void)
 {
 	workram[0x492/2] = (readinputport(4) << 8) | readinputport(5);
 }
 
 
-
-/*************************************
- *
- *  Sound communications?
- *
- *************************************/
 
 static void sound_irq(int irq)
 {
@@ -352,12 +288,6 @@ static READ8_HANDLER( sound_data_r )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( hangon_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -389,12 +319,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Second CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( sub_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) | AMEF_ABITS(19) )
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
@@ -403,12 +327,6 @@ static ADDRESS_MAP_START( sub_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( sound_map_2203, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -450,12 +368,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  i8751 MCU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( mcu_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x0000, 0x0fff) AM_ROM
@@ -466,12 +378,6 @@ static ADDRESS_MAP_START( mcu_data_map, ADDRESS_SPACE_DATA, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Generic port definitions
- *
- *************************************/
 
 static INPUT_PORTS_START( sharrier_generic )
 	PORT_START_TAG("SERVICE")
@@ -551,12 +457,6 @@ static INPUT_PORTS_START( sharrier_generic )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Game-specific port definitions
- *
- *************************************/
 
 static INPUT_PORTS_START( hangon )
 	PORT_INCLUDE( sharrier_generic )
@@ -735,12 +635,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct YM2203interface ym2203_interface =
 {
 	0,0,0,0,sound_irq
@@ -761,12 +655,6 @@ static struct SEGAPCMinterface segapcm_interface =
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -786,12 +674,6 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-
-/*************************************
- *
- *  Generic machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( hangon_base )
 
@@ -925,12 +807,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  Specific machine drivers
- *
- *************************************/
-
 static MACHINE_DRIVER_START( hangon )
 	MDRV_IMPORT_FROM(hangon_base)
 	MDRV_IMPORT_FROM(sound_board_2203)
@@ -977,18 +853,10 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
-
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Hang On
-    CPU: 68000 (317-????)
-*/
+/*
+ * Hang On
+ * CPU: 68000 (317-????)
+ */
 ROM_START( hangon )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "6918.rom", 0x000000, 0x8000, CRC(20b1c2b0) SHA1(01b4f5105e2bbeb6ec6dbd18bfb728e3a973e0ca) )
@@ -1036,12 +904,10 @@ ROM_START( hangon )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Super Hang On (bootleg upgrade)
-    CPU: 68000 (317-????)
-*/
+/*
+ * Super Hang On (bootleg upgrade)
+ * CPU: 68000 (317-????)
+ */
 ROM_START( shangupb )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "s-hangon.30", 0x000000, 0x10000, CRC(d95e82fc) SHA1(bc6cd0b0ac98a9c53f2e22ac086521704ab59e4d) )
@@ -1091,12 +957,10 @@ ROM_START( shangupb )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Space Harrier
-    CPU: 68000 + i8751 (315-5163A)
-*/
+/*
+ * Space Harrier
+ * CPU: 68000 + i8751 (315-5163A)
+ */
 ROM_START( sharrier )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr7188a.97",  0x000000, 0x8000, CRC(45e173c3) SHA1(cbab555c5053f3e4a3f75ff78c41528e2d9d34c7) )
@@ -1168,10 +1032,10 @@ ROM_START( sharrier )
 	ROM_REGION( 0x2000, REGION_PROMS, 0 ) /* zoom table */
 	ROM_LOAD( "sic123.bin", 0x0000, 0x2000, CRC(e3ec7bd6) SHA1(feec0fe664e16fac0fde61cf64b401b9b0575323) )
 ROM_END
-/**************************************************************************************************************************
-    Space Harrier
-    CPU: 68000 + i8751 (315-5163)
-*/
+/*
+ * Space Harrier
+ * CPU: 68000 + i8751 (315-5163)
+ */
 ROM_START( sharrirb )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr7188.97",  0x000000, 0x8000, CRC(7c30a036) SHA1(d3902342be714b4e181c87ad2bad7102e3eeec20) )
@@ -1245,12 +1109,10 @@ ROM_START( sharrirb )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Enduro Racer with YM2151 sound board
-    CPU: FD1089A (317-0013A)
-*/
+/*
+ * Enduro Racer with YM2151 sound board
+ * CPU: FD1089A (317-0013A)
+ */
 ROM_START( enduror )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "7640a.rom",0x00000, 0x8000, CRC(1d1dc5d4) SHA1(8e7ae5abd23e949de5d5e1772f90e53d05c866ec) )
@@ -1317,10 +1179,10 @@ ROM_START( enduror )
 	ROM_LOAD( "6844.rom", 0x0000, 0x2000, CRC(e3ec7bd6) SHA1(feec0fe664e16fac0fde61cf64b401b9b0575323) )
 ROM_END
 
-/**************************************************************************************************************************
-    Enduro Racer with YM2203 sound board
-    CPU: FD1089A (317-0013A)
-*/
+/*
+ * Enduro Racer with YM2203 sound board
+ * CPU: FD1089A (317-0013A)
+ */
 ROM_START( enduror1 )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "eprxxxx.ic97", 0x00000, 0x8000, CRC(a1bdadab) SHA1(f52d747a6947ad2dbc12765133adfb41eb5a5f2f) )
@@ -1388,20 +1250,20 @@ ROM_START( enduror1 )
 	ROM_LOAD( "6844.rom", 0x0000, 0x2000, CRC(e3ec7bd6) SHA1(feec0fe664e16fac0fde61cf64b401b9b0575323) )
 ROM_END
 
-/**************************************************************************************************************************
-    Enduro Racer (bootleg) with YM2203 sound board
-    CPU: 68000
-*/
+/*
+ * Enduro Racer (bootleg) with YM2203 sound board
+ * CPU: 68000
+ */
 ROM_START( endurobl )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "7.13j", 0x030000, 0x08000, CRC(f1d6b4b7) SHA1(32bd966191cbb36d1e60ed1a06d4caa023dd6b88) )
 	ROM_CONTINUE(             0x000000, 0x08000 )
-	ROM_LOAD16_BYTE( "4.13h", 0x030001, 0x08000, CRC(43bff873) SHA1(04e906c1965a6211fb8e13987db52f1f99cc0203) )				// rom de-coded
-	ROM_CONTINUE(             0x000001, 0x08000 )		// data de-coded
+	ROM_LOAD16_BYTE( "4.13h", 0x030001, 0x08000, CRC(43bff873) SHA1(04e906c1965a6211fb8e13987db52f1f99cc0203) )				/* rom de-coded */
+	ROM_CONTINUE(             0x000001, 0x08000 )		/* data de-coded */
 	ROM_LOAD16_BYTE( "8.14j", 0x010000, 0x08000, CRC(2153154a) SHA1(145d8ed59812d26ca412a01ae77cd7872adaba5a) )
 	ROM_LOAD16_BYTE( "5.14h", 0x010001, 0x08000, CRC(0a97992c) SHA1(7a6fc8c575637107ed07a30f6f0f8cb8877cbb43) )
-	ROM_LOAD16_BYTE( "9.15j", 0x020000, 0x08000, CRC(db3bff1c) SHA1(343ed27a690800683cdd5128dcdb28c7b45288a3) )	// one byte difference from
-	ROM_LOAD16_BYTE( "6.15h", 0x020001, 0x08000, CRC(54b1885a) SHA1(f53d906390e5414e73c4cdcbc102d3cb3e719e67) )	// 7638.rom / 7642.rom
+	ROM_LOAD16_BYTE( "9.15j", 0x020000, 0x08000, CRC(db3bff1c) SHA1(343ed27a690800683cdd5128dcdb28c7b45288a3) )	/* one byte difference from */
+	ROM_LOAD16_BYTE( "6.15h", 0x020001, 0x08000, CRC(54b1885a) SHA1(f53d906390e5414e73c4cdcbc102d3cb3e719e67) )	/* 7638.rom / 7642.rom */
 
 	ROM_REGION( 0x40000, REGION_CPU2, 0 ) /* second 68000 CPU */
 	ROM_LOAD16_BYTE("7634.rom", 0x0000, 0x8000, CRC(3e07fd32) SHA1(7acb9e9712ecfe928c421c84dece783e75077746) )
@@ -1461,17 +1323,17 @@ ROM_START( endurobl )
 	ROM_LOAD( "6844.rom", 0x0000, 0x2000, CRC(e3ec7bd6) SHA1(feec0fe664e16fac0fde61cf64b401b9b0575323) )
 ROM_END
 
-/**************************************************************************************************************************
-    Enduro Racer (bootleg) with 2xYM2203 sound board
-    CPU: 68000
-*/
+/*
+ * Enduro Racer (bootleg) with 2xYM2203 sound board
+ * CPU: 68000
+ */
 ROM_START( endurob2 )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 ) /* 68000 code */
 	/* the program roms should be twice the size */
 	ROM_LOAD16_BYTE( "enduro.a07", 0x000000, 0x08000, BAD_DUMP CRC(259069bc) SHA1(42fa47ce4a29294f9eff3eddbba6c305d750aaa5) )
-//  ROM_CONTINUE(                  0x030000, 0x08000 )
+/* ROM_CONTINUE(                  0x030000, 0x08000 ) */
 	ROM_LOAD16_BYTE( "enduro.a04", 0x000001, 0x08000, BAD_DUMP CRC(f584fbd9) SHA1(6c9ddcd1d9cf95c6250b705b27865644da45d197) )
-//  ROM_CONTINUE(                  0x030000, 0x08000 )
+/* ROM_CONTINUE(                  0x030000, 0x08000 ) */
 	ROM_LOAD16_BYTE( "enduro.a08", 0x010000, 0x08000, CRC(d234918c) SHA1(ce2493a4ceff48331551e915fdbe19107865436e) )
 	ROM_LOAD16_BYTE( "enduro.a05", 0x010001, 0x08000, CRC(a525dd57) SHA1(587f449ea317dc9eae06e755e7c63a652effbe15) )
 	ROM_LOAD16_BYTE( "enduro.a09", 0x020000, 0x08000, CRC(f6391091) SHA1(3160b342b6447cccf67c932c7c1a42354cdfb058) )
@@ -1536,12 +1398,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( hangon )
 {
 	hangon_generic_init();
@@ -1589,12 +1445,6 @@ static DRIVER_INIT( endurob2 )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1985, hangon,   0,        hangon,   hangon,   hangon,   ROT0, "Sega",    "Hang-On", 0 )
 GAME( 1992, shangupb, shangon,  shangupb, shangupb, hangon,   ROT0, "bootleg", "Super Hang-On (Hang-On upgrade, bootleg)", 0 )

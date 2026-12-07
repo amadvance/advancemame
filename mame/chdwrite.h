@@ -1,18 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Andrea Mazzoleni
-/***************************************************************************
-
-    chdwrite.h
-
-    Uncompressed CHD v5 differencing and writable image support
-
-***************************************************************************/
+/*
+ * Uncompressed CHD v5 differencing and writable image support
+ */
 
 /*
-    Differences from MAME:
-
-    See chdwrite.c.
-*/
+ * Differences from MAME:
+ *
+ * See chdwrite.c.
+ */
 
 #ifndef __CHDWRITE_H__
 #define __CHDWRITE_H__
@@ -21,10 +17,6 @@
 #include "fileio.h"
 #include "libchdr/chd.h"
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 typedef struct _chd_write_file chd_write_file;
 
@@ -38,10 +30,6 @@ struct _chd_write_callbacks
 	int (*fseek)(void *file, int64_t offset, int whence);
 };
 
-
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
 
 /* validate whether a parent CHD can be used for a CHD v5 differencing image */
 chd_error chd_validate_parent(chd_file *parent);

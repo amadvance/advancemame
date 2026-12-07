@@ -1,226 +1,223 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/***************************************************************************
-  Lazer Command memory map (preliminary)
+/*
+ * Lazer Command memory map (preliminary)
+ *
+ * driver by Juergen Buchmueller
+ *
+ * 0000-0bff ROM
+ *
+ * 1c00-1c1f RAM     CPU scratch pad is first 32 bytes of video RAM(not displayed)
+ *
+ * 1c20-1eff RAM     video buffer
+ *           xxxx    D0 - D5 character select
+ *                   D6      horz line below character (row #9)
+ *                   D7      vert line right of character (bit #0)
+ *
+ * 1f00-1f03         R/W hardware
+ *
+ *           1f00 W     audio channels
+ *                   D4 gun fire
+ *                   D5 explosion
+ *                   D6 tank engine
+ *                   D7 running man
+ *           1f00 R     player 1 joystick
+ *                   D0 up
+ *                   D1 down
+ *                   D2 right
+ *                   D3 left
+ *
+ *           1f01 W  D0 - D7 marker y position
+ *           1f01 R     player 2 joystick
+ *                   D0 up
+ *                   D1 down
+ *                   D2 right
+ *                   D3 left
+ *
+ *           1f02 W  D0 - D7 marker x position
+ *           1f02 R     player 1 + 2 buttons
+ *                   D0 button 1 player 2
+ *                   D1 button 1 player 1
+ *                   D2 button 2 player 2
+ *                   D3 button 2 player 1
+ *
+ *           1f03 W      attract mode
+ *                   D0 toggle on attract mode
+ *                      (attract mode switched off by coin detected)
+ *                   D4 clear coin detected toggle
+ *           1f03 R      coinage, coin detected and start buttons
+ *                   D0 coin 1/2 (DIP switch 4)
+ *                   D1 start 'expert'
+ *                   D2 start 'novice'
+ *                   D3 coin detected
+ *
+ * 1f04-1f07         Read only hardware
+ *
+ *           1f04 R     vertical scan counter
+ *                   D0 60 Hz
+ *                   D1 120 Hz
+ *                   D2 240 Hz
+ *                   D3 480 Hz
+ *
+ *           1f05 R     vertical scan counter
+ *                   D0 7.860 KHz
+ *                   D1 3.960 KHz
+ *                   D2 1.980 KHz
+ *                   D3 960 Hz
+ *
+ *           1f06 R  D0 - D7 readback of marker x position
+ *
+ *           1f07 R  D0 - D7 readback of marker y position
+ *
+ * I/O ports:
+ *
+ * 'data'         R          game time
+ *                   D0 - D1 60,90,120,180 seconds (DIP switch 1 - 2)
+ */
 
-  driver by Juergen Buchmueller
+/*
+ * Meadows Lanes memory map (preliminary)
+ *
+ * 0000-0bff ROM
+ *
+ * 0c00-0c1f RAM     CPU scratch pad is first 32 bytes of video RAM(not displayed)
+ *
+ * 0c20-0eff RAM     video buffer
+ *           xxxx    D0 - D5 character select
+ *                   D6      horz line below character (row #9)
+ *                   D7      vert line right of character (bit #0)
+ *
+ * 1000-17ff ROM
+ *
+ * 1f00-1f03         R/W hardware
+ *
+ *           1f00 W     audio control bits
+ *                   D0 - D3 not used
+ *                   D4 bowl and hit
+ *                   D5 hit
+ *                   D6 - D7 not used
+ *           1f00 R     bowl ball
+ *                   D0 fast
+ *                   D1 slow
+ *                      joystick
+ *                   D2 right
+ *                   D3 left
+ *
+ *           1f01 W  D0 - D7 marker y position
+ *           1f01 R     hook control
+ *                   D0 left
+ *                   D1 right
+ *                   D2 - D3 not used
+ *
+ *           1f02 W  D0 - D7 marker x position
+ *           1f02 R  D0 - D3 not used
+ *
+ *           1f03 W      attract mode
+ *                   D0 toggle on attract mode
+ *                      (attract mode switched off by coin detected)
+ *                   D4 clear coin detected toggle
+ *                   D5 can be jumpered to control inverse video
+ *                   D6 - D7 not used
+ *           1f03 R      coinage, coin detected and start buttons
+ *                   D0 coin 1/2 (DIP switch 4)
+ *                   D1 start
+ *                   D2 not used
+ *                   D3 coin detected
+ *
+ * 1f04-1f07         Read only hardware
+ *
+ *           1f04 R     vertical scan counter
+ *                   D0 60 Hz
+ *                   D1 120 Hz
+ *                   D2 240 Hz
+ *                   D3 480 Hz
+ *
+ *           1f05 R     vertical scan counter
+ *                   D0 7.860 KHz
+ *                   D1 3.960 KHz
+ *                   D2 1.980 KHz
+ *                   D3 960 Hz
+ *
+ *           1f06 R  D0 - D7 readback of marker x position
+ *
+ *           1f07 R  D0 - D7 readback of marker y position
+ *
+ * I/O ports:
+ *
+ * 'data'         R          game time
+ *                   D0 time on     (DIP switch 1)
+ *                   D1 3,5 seconds (DIP switch 2)
+ */
 
-  0000-0bff ROM
-
-  1c00-1c1f RAM     CPU scratch pad is first 32 bytes of video RAM(not displayed)
-
-  1c20-1eff RAM     video buffer
-            xxxx    D0 - D5 character select
-                    D6      horz line below character (row #9)
-                    D7      vert line right of character (bit #0)
-
-  1f00-1f03         R/W hardware
-
-            1f00 W     audio channels
-                    D4 gun fire
-                    D5 explosion
-                    D6 tank engine
-                    D7 running man
-            1f00 R     player 1 joystick
-                    D0 up
-                    D1 down
-                    D2 right
-                    D3 left
-
-            1f01 W  D0 - D7 marker y position
-            1f01 R     player 2 joystick
-                    D0 up
-                    D1 down
-                    D2 right
-                    D3 left
-
-            1f02 W  D0 - D7 marker x position
-            1f02 R     player 1 + 2 buttons
-                    D0 button 1 player 2
-                    D1 button 1 player 1
-                    D2 button 2 player 2
-                    D3 button 2 player 1
-
-            1f03 W      attract mode
-                    D0 toggle on attract mode
-                       (attract mode switched off by coin detected)
-                    D4 clear coin detected toggle
-            1f03 R      coinage, coin detected and start buttons
-                    D0 coin 1/2 (DIP switch 4)
-                    D1 start 'expert'
-                    D2 start 'novice'
-                    D3 coin detected
-
-  1f04-1f07         Read only hardware
-
-            1f04 R     vertical scan counter
-                    D0 60 Hz
-                    D1 120 Hz
-                    D2 240 Hz
-                    D3 480 Hz
-
-            1f05 R     vertical scan counter
-                    D0 7.860 KHz
-                    D1 3.960 KHz
-                    D2 1.980 KHz
-                    D3 960 Hz
-
-            1f06 R  D0 - D7 readback of marker x position
-
-            1f07 R  D0 - D7 readback of marker y position
-
-  I/O ports:
-
-  'data'         R          game time
-                    D0 - D1 60,90,120,180 seconds (DIP switch 1 - 2)
-
-***************************************************************************/
-
-/***************************************************************************
-  Meadows Lanes memory map (preliminary)
-
-  0000-0bff ROM
-
-  0c00-0c1f RAM     CPU scratch pad is first 32 bytes of video RAM(not displayed)
-
-  0c20-0eff RAM     video buffer
-            xxxx    D0 - D5 character select
-                    D6      horz line below character (row #9)
-                    D7      vert line right of character (bit #0)
-
-  1000-17ff ROM
-
-  1f00-1f03         R/W hardware
-
-            1f00 W     audio control bits
-                    D0 - D3 not used
-                    D4 bowl and hit
-                    D5 hit
-                    D6 - D7 not used
-            1f00 R     bowl ball
-                    D0 fast
-                    D1 slow
-                       joystick
-                    D2 right
-                    D3 left
-
-            1f01 W  D0 - D7 marker y position
-            1f01 R     hook control
-                    D0 left
-                    D1 right
-                    D2 - D3 not used
-
-            1f02 W  D0 - D7 marker x position
-            1f02 R  D0 - D3 not used
-
-            1f03 W      attract mode
-                    D0 toggle on attract mode
-                       (attract mode switched off by coin detected)
-                    D4 clear coin detected toggle
-                    D5 can be jumpered to control inverse video
-                    D6 - D7 not used
-            1f03 R      coinage, coin detected and start buttons
-                    D0 coin 1/2 (DIP switch 4)
-                    D1 start
-                    D2 not used
-                    D3 coin detected
-
-  1f04-1f07         Read only hardware
-
-            1f04 R     vertical scan counter
-                    D0 60 Hz
-                    D1 120 Hz
-                    D2 240 Hz
-                    D3 480 Hz
-
-            1f05 R     vertical scan counter
-                    D0 7.860 KHz
-                    D1 3.960 KHz
-                    D2 1.980 KHz
-                    D3 960 Hz
-
-            1f06 R  D0 - D7 readback of marker x position
-
-            1f07 R  D0 - D7 readback of marker y position
-
-  I/O ports:
-
-  'data'         R          game time
-                    D0 time on     (DIP switch 1)
-                    D1 3,5 seconds (DIP switch 2)
-
-***************************************************************************/
-
-/***************************************************************************
-  Bigfoot Bonkers memory map (preliminary)
-
-  driver by Juergen Buchmueller
-
-  0000-07ff ROM
-
-  1c00-1c1f RAM     CPU scratch pad is first 32 bytes of video RAM(not displayed)
-
-  1c20-1eff RAM     video buffer
-            xxxx    D0 - D5 character select
-                    D6      horz line below character (row #9)
-                    D7      vert line right of character (bit #0)
-
-  1f00-1f03         R/W hardware
-
-            1f00 W     audio channels
-                    D4 unused
-                    D5 tone 1
-                    D6 tone 2
-                    D7 unused
-            1f00 R     player 1 joystick
-                    D0 up
-                    D1 down
-                    D2 right
-                    D3 left
-
-            1f01 W  D0 - D7 unused
-            1f01 R     player 2 joystick
-                    D0 up
-                    D1 down
-                    D2 right
-                    D3 left
-
-            1f02 W  D0 - D7 unused
-            1f02 R     player 1 + 2 buttons
-                    D0 unused
-                    D1 unused
-                    D2 unused
-                    D3 unused
-
-            1f03 W      attract mode
-                    D0 toggle on attract mode
-                       (attract mode switched off by coin detected)
-                    D4 clear coin detected toggle
-            1f03 R      coinage, coin detected and start buttons
-                    D0 coin 1/2 (DIP switch 4)
-                    D1 start
-                    D2 start
-                    D3 coin detected
-
-  1f04-1f07         Read only hardware
-
-            1f04 R     vertical scan counter
-                    D0 60 Hz
-                    D1 120 Hz
-                    D2 240 Hz
-                    D3 480 Hz
-
-            1f05 R     vertical scan counter
-                    D0 7.860 KHz
-                    D1 3.960 KHz
-                    D2 1.980 KHz
-                    D3 960 Hz
-
-            1f06 R  D0 - D7 unused
-
-            1f07 R  D0 - D7 unused
-
-***************************************************************************/
+/*
+ * Bigfoot Bonkers memory map (preliminary)
+ *
+ * driver by Juergen Buchmueller
+ *
+ * 0000-07ff ROM
+ *
+ * 1c00-1c1f RAM     CPU scratch pad is first 32 bytes of video RAM(not displayed)
+ *
+ * 1c20-1eff RAM     video buffer
+ *           xxxx    D0 - D5 character select
+ *                   D6      horz line below character (row #9)
+ *                   D7      vert line right of character (bit #0)
+ *
+ * 1f00-1f03         R/W hardware
+ *
+ *           1f00 W     audio channels
+ *                   D4 unused
+ *                   D5 tone 1
+ *                   D6 tone 2
+ *                   D7 unused
+ *           1f00 R     player 1 joystick
+ *                   D0 up
+ *                   D1 down
+ *                   D2 right
+ *                   D3 left
+ *
+ *           1f01 W  D0 - D7 unused
+ *           1f01 R     player 2 joystick
+ *                   D0 up
+ *                   D1 down
+ *                   D2 right
+ *                   D3 left
+ *
+ *           1f02 W  D0 - D7 unused
+ *           1f02 R     player 1 + 2 buttons
+ *                   D0 unused
+ *                   D1 unused
+ *                   D2 unused
+ *                   D3 unused
+ *
+ *           1f03 W      attract mode
+ *                   D0 toggle on attract mode
+ *                      (attract mode switched off by coin detected)
+ *                   D4 clear coin detected toggle
+ *           1f03 R      coinage, coin detected and start buttons
+ *                   D0 coin 1/2 (DIP switch 4)
+ *                   D1 start
+ *                   D2 start
+ *                   D3 coin detected
+ *
+ * 1f04-1f07         Read only hardware
+ *
+ *           1f04 R     vertical scan counter
+ *                   D0 60 Hz
+ *                   D1 120 Hz
+ *                   D2 240 Hz
+ *                   D3 480 Hz
+ *
+ *           1f05 R     vertical scan counter
+ *                   D0 7.860 KHz
+ *                   D1 3.960 KHz
+ *                   D2 1.980 KHz
+ *                   D3 960 Hz
+ *
+ *           1f06 R  D0 - D7 unused
+ *
+ *           1f07 R  D0 - D7 unused
+ */
 
 #include "driver.h"
 #include "artwork.h"
@@ -232,27 +229,17 @@
 int marker_x, marker_y;
 
 
-/*************************************************************
-
-   externals
-
- *************************************************************/
 VIDEO_START( lazercmd );
 VIDEO_UPDATE( lazercmd );
 void lazercmd_marker_dirty(int marker);
 
-/*************************************************************
- *
- * Statics
- *
- *************************************************************/
 static int timer_count = 0;
 
-/*************************************************************
+/**
  * Interrupt for the cpu
  * Fake something toggling the sense input line of the S2650
  * The rate should be at about 1 Hz
- *************************************************************/
+ */
 static INTERRUPT_GEN( lazercmd_timer )
 {
 	static int sense_state = 0;
@@ -270,30 +257,32 @@ static INTERRUPT_GEN( bbonk_timer )
 		timer_count = 0;
 }
 
-/*************************************************************
- *
- * IO port read/write
- *
- *************************************************************/
-
-/* triggered by WRTC,r opcode */
+/**
+ * Triggered by WRTC,r opcode
+ */
 static WRITE8_HANDLER( lazercmd_ctrl_port_w )
 {
 }
 
-/* triggered by REDC,r opcode */
+/**
+ * Triggered by REDC,r opcode
+ */
 static READ8_HANDLER( lazercmd_ctrl_port_r )
 {
 	int data = 0;
 	return data;
 }
 
-/* triggered by WRTD,r opcode */
+/**
+ * Triggered by WRTD,r opcode
+ */
 static WRITE8_HANDLER( lazercmd_data_port_w )
 {
 }
 
-/* triggered by REDD,r opcode */
+/**
+ * Triggered by REDD,r opcode
+ */
 static READ8_HANDLER( lazercmd_data_port_r )
 {
 	int data;
@@ -423,12 +412,6 @@ static READ8_HANDLER( lazercmd_hardware_r )
 	return data;
 }
 
-
-/*************************************************************
- *
- * Video overlay
- *
- *************************************************************/
 
 #define JADE	MAKE_ARGB(0x04,0x2e,0xff,0x2e)
 #define MUSTARD MAKE_ARGB(0x04,0xff,0xb9,0x2e)
@@ -671,10 +654,12 @@ static MACHINE_DRIVER_START( lazercmd )
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(S2650,8064000/12)				/* 672 kHz? */
-/*          Main Clock is 8MHz divided by 12
-            but memory and IO access is only possible
-            within the line and frame blanking period
-            thus requiring an extra loading of approx 3-5 */
+/*
+ * Main Clock is 8MHz divided by 12
+ * but memory and IO access is only possible
+ * within the line and frame blanking period
+ * thus requiring an extra loading of approx 3-5
+ */
 	MDRV_CPU_PROGRAM_MAP(lazercmd_readmem,lazercmd_writemem)
 	MDRV_CPU_IO_MAP(lazercmd_readport,lazercmd_writeport)
 	MDRV_CPU_VBLANK_INT(lazercmd_timer, 128) 	/* 7680 Hz */
@@ -707,10 +692,12 @@ static MACHINE_DRIVER_START( medlanes )
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(S2650,8064000/12)				/* 672 kHz? */
-/*          Main Clock is 8MHz divided by 12
-            but memory and IO access is only possible
-            within the line and frame blanking period
-            thus requiring an extra loading of approx 3-5 */
+/*
+ * Main Clock is 8MHz divided by 12
+ * but memory and IO access is only possible
+ * within the line and frame blanking period
+ * thus requiring an extra loading of approx 3-5
+ */
 	MDRV_CPU_PROGRAM_MAP(medlanes_readmem,medlanes_writemem)
 	MDRV_CPU_IO_MAP(lazercmd_readport,lazercmd_writeport)
 	MDRV_CPU_VBLANK_INT(lazercmd_timer, 128) 	/* 7680 Hz */
@@ -743,10 +730,12 @@ static MACHINE_DRIVER_START( bbonk )
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(S2650,8064000/12)				/* 672 kHz? */
-/*          Main Clock is 8MHz divided by 12
-            but memory and IO access is only possible
-            within the line and frame blanking period
-            thus requiring an extra loading of approx 3-5 */
+/*
+ * Main Clock is 8MHz divided by 12
+ * but memory and IO access is only possible
+ * within the line and frame blanking period
+ * thus requiring an extra loading of approx 3-5
+ */
 	MDRV_CPU_PROGRAM_MAP(bbonk_readmem,bbonk_writemem)
 	MDRV_CPU_IO_MAP(lazercmd_readport,lazercmd_writeport)
 	MDRV_CPU_VBLANK_INT(bbonk_timer, 128) 	/* 7680 Hz */
@@ -773,12 +762,6 @@ static MACHINE_DRIVER_START( bbonk )
 	MDRV_SOUND_ADD(DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( lazercmd )
 	ROM_REGION( 0x8000, REGION_CPU1, 0 )			   /* 32K cpu, 4K for ROM/RAM */
@@ -829,24 +812,24 @@ int i, y;
 
 	artwork_set_overlay(lazercmd_overlay);
 
-/******************************************************************
+/*
  * The ROMs are 1K x 4 bit, so we have to mix
  * them into 8 bit bytes. The data is also inverted.
- ******************************************************************/
+ */
 	for (i = 0; i < 0x0c00; i++)
 	{
 		memory_region(REGION_CPU1)[i + 0x0000] =
 			((memory_region(REGION_CPU1)[i + 0x0000] << 4) |
 			 (memory_region(REGION_CPU1)[i + 0x1000] & 15)) ^ 0xff;
 	}
-/******************************************************************
+/*
  * To show the maze bit #6 and #7 of the video ram are used.
  * Bit #7: add a vertical line to the right of the character
  * Bit #6: add a horizontal line below the character
  * The video logic generates 10 lines per character row, but the
  * character generator only contains 8 rows, so we expand the
  * font to 8x10.
- ******************************************************************/
+ */
 	for (i = 0; i < 0x40; i++)
 	{
 unsigned char *d = &memory_region(REGION_GFX1)[0 * 64 * 10 + i * VERT_CHR];
@@ -869,24 +852,24 @@ int i, y;
 
 	artwork_set_overlay(medlanes_overlay);
 
-/******************************************************************
+/*
  * The ROMs are 1K x 4 bit, so we have to mix
  * them into 8 bit bytes. The data is also inverted.
- ******************************************************************/
+ */
 	for (i = 0; i < 0x4000; i++)
 	{
 		memory_region(REGION_CPU1)[i + 0x0000] =
 			~((memory_region(REGION_CPU1)[i + 0x0000] << 4) |
 			  (memory_region(REGION_CPU1)[i + 0x4000] & 15));
 	}
-/******************************************************************
+/*
  * To show the maze bit #6 and #7 of the video ram are used.
  * Bit #7: add a vertical line to the right of the character
  * Bit #6: add a horizontal line below the character
  * The video logic generates 10 lines per character row, but the
  * character generator only contains 8 rows, so we expand the
  * font to 8x10.
- ******************************************************************/
+ */
 	for (i = 0; i < 0x40; i++)
 	{
 unsigned char *d = &memory_region(REGION_GFX1)[0 * 64 * 10 + i * VERT_CHR];
@@ -907,24 +890,24 @@ DRIVER_INIT( bbonk )
 {
 int i, y;
 
-/******************************************************************
+/*
  * The ROMs are 1K x 4 bit, so we have to mix
  * them into 8 bit bytes. The data is also inverted.
- ******************************************************************/
+ */
 	for (i = 0; i < 0x0c00; i++)
 	{
 		memory_region(REGION_CPU1)[i + 0x0000] =
 			((memory_region(REGION_CPU1)[i + 0x0000] << 4) |
 			 (memory_region(REGION_CPU1)[i + 0x1000] & 15)) ^ 0xff;
 	}
-/******************************************************************
+/*
  * To show the maze bit #6 and #7 of the video ram are used.
  * Bit #7: add a vertical line to the right of the character
  * Bit #6: add a horizontal line below the character
  * The video logic generates 10 lines per character row, but the
  * character generator only contains 8 rows, so we expand the
  * font to 8x10.
- ******************************************************************/
+ */
 	for (i = 0; i < 0x40; i++)
 	{
 unsigned char *d = &memory_region(REGION_GFX1)[0 * 64 * 10 + i * VERT_CHR];

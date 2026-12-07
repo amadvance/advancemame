@@ -1,31 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Curt Coder
-/************************************************\
-* Multitech Micro Professor 1                    *
-*                                                *
-*     CPU: Z80 @ 1.79 MHz                        *
-*     ROM: 4-kilobyte ROM monitor                *
-*     RAM: 4 kilobytes                           *
-*   Input: Hex keypad                            *
-* Storage: Cassette tape                         *
-*   Video: 6x 7-segment LED display              *
-*   Sound: Speaker                               *
-*                                                *
-* TODO:                                          *
-*    Cassette storage emulation                  *
-*    Sound                                       *
-*    I/O board                                   *
-*	 MONI/INTR key interrupts					 *
-*	 PIO/CTC + interrupt daisy chain			 *
-\************************************************/
+/*
+ * Multitech Micro Professor 1
+ *
+ *     CPU: Z80 @ 1.79 MHz
+ *     ROM: 4-kilobyte ROM monitor
+ *     RAM: 4 kilobytes
+ *   Input: Hex keypad
+ * Storage: Cassette tape
+ *   Video: 6x 7-segment LED display
+ *   Sound: Speaker
+ *
+ * TODO:
+ *    Cassette storage emulation
+ *    Sound
+ *    I/O board
+ *    MONI/INTR key interrupts
+ *    PIO/CTC + interrupt daisy chain
+ */
 
 /*
-
-	Artwork picture downloaded from:
-
-	http://members.lycos.co.uk/leeedavison/z80/mpf1/
-
-*/
+ * Artwork picture downloaded from:
+ *
+ * http://members.lycos.co.uk/leeedavison/z80/mpf1/
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -93,7 +91,7 @@ static const char leddisplay[] =
 	"  dddddddddddddddddd    hhhh \r"
 	"  dddddddddddddddddd     hh  \r"
 	"   dddddddddddddddd          \r"
-}; // h is originally represented by p in original schematics
+}; /* h is originally represented by p in original schematics */
 
 static const char radius_7_led[] = {
        "     11111\r"
@@ -122,8 +120,9 @@ static UINT8 kbdlatch;
 
 
 
-/* vidhrdw */
-
+/**
+ * Vidhrdw
+ */
 static PALETTE_INIT( mpf1 )
 {
 	palette_set_color(0, 0x00, 0x00, 0x00);
@@ -152,11 +151,13 @@ VIDEO_UPDATE( mpf1 )
 	for(x = 0; x < 6; x++)
 		draw_led(bitmap, leddisplay, leddigit[x], xpositions[x], 377);
 
-	// tone-LED; the green one
+	/* tone-LED; the green one */
 	draw_led(bitmap, radius_7_led, led_tone * 2, 277, 375);
 
-	// halt-LED; the red one, is turned on when the processor is halted
-	// TODO: processor seems to halt, but restarts(?) at 0x0000 after a while -> fix
+	/*
+	 * halt-LED; the red one, is turned on when the processor is halted
+	 * TODO: processor seems to halt, but restarts(?) at 0x0000 after a while -> fix
+	 */
 	led_halt = (UINT8) cpunum_get_info_int(0, CPUINFO_INT_REGISTER + Z80_HALT);
 	draw_led(bitmap, radius_7_led, led_halt, 277, 394);
 }
@@ -170,44 +171,49 @@ static ADDRESS_MAP_START( mpf1_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mpf1_io_map, ADDRESS_SPACE_IO, 8 )
-    /* Appendix B.D from the MPF-I user's manual:
-       (contains possible typing/printing errors so I've cited it litteraly)
-
-    * D. Input/Output port addressing
-    *    
-    *    U96 (74LS139) is an I/O port decoder.
-    *    
-    *           IORQ    A7  A6   Selected I/O    Port Address
-    *            
-    *            0      0   0       8255          00 - 03
-    *            
-    *            0      0   1       CTC           40 - 43
-    *            
-    *            0      1   0       PIO           80 - 83
-    *            
-    *      Note; I/O port is not fully decoded, e.g. the 16 combinations
-    *            00 - 03,  04 - 07, 08 - 0B,.....3C - 3F, all select the s
-    *            8255.  The CTC & PIO are also selected by 16 different
-    *            combinations.
-    
-       Where the text states ".... , all select the s ...." it probably means
-       "... ., all select the same ....".
-       
-       So to asure that this "incompleteness" of the hardware does also exist in
-       this simulator I've expanded the port assignments accordingly. I've also
-       tested wether this is true for the actual hardware, and it is.
-    */
+    /*
+     * Appendix B.D from the MPF-I user's manual:
+     *    (contains possible typing/printing errors so I've cited it litteraly)
+     *
+     * * D. Input/Output port addressing
+     *
+     * *    U96 (74LS139) is an I/O port decoder.
+     *
+     * *           IORQ    A7  A6   Selected I/O    Port Address
+     *
+     * *            0      0   0       8255          00 - 03
+     *
+     * *            0      0   1       CTC           40 - 43
+     *
+     * *            0      1   0       PIO           80 - 83
+     *
+     * *      Note; I/O port is not fully decoded, e.g. the 16 combinations
+     * *            00 - 03,  04 - 07, 08 - 0B,.....3C - 3F, all select the s
+     * *            8255.  The CTC & PIO are also selected by 16 different
+     * *            combinations.
+     *
+     *    Where the text states ".... , all select the s ...." it probably means
+     *    "... ., all select the same ....".
+     *
+     *    So to asure that this "incompleteness" of the hardware does also exist in
+     *    this simulator I've expanded the port assignments accordingly. I've also
+     *    tested wether this is true for the actual hardware, and it is.
+     */
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	
-	// The 16 I/O port combinations for the 8255 (P8255A-5, 8628LLP, (c) 1981 AMD)
+	/* The 16 I/O port combinations for the 8255 (P8255A-5, 8628LLP, (c) 1981 AMD) */
 	AM_RANGE(0x00, 0x03) AM_READWRITE(ppi8255_0_r, ppi8255_0_w) AM_MIRROR(0x3C)
 
-//  TODO: create drivers to emulate the following two chips
-//  The 16 I/O port combinations for the CTC (Zilog, Z0843004PSC, Z80 CTC, 8644)
-//	AM_RANGE(0x40, 0x43) AM_WRITE(ctc_enable_w) AM_MIRROR(0x7C)
+/*
+ * TODO: create drivers to emulate the following two chips
+ * The 16 I/O port combinations for the CTC (Zilog, Z0843004PSC, Z80 CTC, 8644)
+ *   AM_RANGE(0x40, 0x43) AM_WRITE(ctc_enable_w) AM_MIRROR(0x7C)
+ */
 
-//  The 16 I/O port combinations for the PIO (Zilog, Z0842004PSC, Z80 PIO, 8735)
-//	AM_RANGE(0x80, 0x83) AM_READWRITE(pio_r, pio_w) AM_MIRROR(0xBF)
+/*
+ * The 16 I/O port combinations for the PIO (Zilog, Z0842004PSC, Z80 PIO, 8735)
+ *   AM_RANGE(0x80, 0x83) AM_READWRITE(pio_r, pio_w) AM_MIRROR(0xBF)
+ */
 
 ADDRESS_MAP_END
 
@@ -217,7 +223,7 @@ ADDRESS_MAP_END
 	PORT_BIT( bit, IP_ACTIVE_LOW, IPT_UNUSED )
 
 INPUT_PORTS_START( mpf1 )
-	PORT_START	// column 0
+	PORT_START	/* column 0 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("3 HL") PORT_CODE(KEYCODE_3)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("7 HL'") PORT_CODE(KEYCODE_7)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("B I*IF") PORT_CODE(KEYCODE_B)
@@ -227,7 +233,7 @@ INPUT_PORTS_START( mpf1 )
 	KEY_UNUSED( 0x40 )
 	KEY_UNUSED( 0x80 )
 
-	PORT_START	// column 1
+	PORT_START	/* column 1 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("2 DE") PORT_CODE(KEYCODE_2)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("6 DE'") PORT_CODE(KEYCODE_6)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("A SP") PORT_CODE(KEYCODE_A)
@@ -237,7 +243,7 @@ INPUT_PORTS_START( mpf1 )
 	KEY_UNUSED( 0x40 )
 	KEY_UNUSED( 0x80 )
 
-	PORT_START	// column 2
+	PORT_START	/* column 2 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("1 BC") PORT_CODE(KEYCODE_1)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("5 BC'") PORT_CODE(KEYCODE_5)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("9 IY") PORT_CODE(KEYCODE_9)
@@ -247,7 +253,7 @@ INPUT_PORTS_START( mpf1 )
 	KEY_UNUSED( 0x40 )
 	KEY_UNUSED( 0x80 )
 
-	PORT_START	// column 3
+	PORT_START	/* column 3 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("0 AF") PORT_CODE(KEYCODE_0)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("4 AF'") PORT_CODE(KEYCODE_4)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("8 IX") PORT_CODE(KEYCODE_8)
@@ -257,7 +263,7 @@ INPUT_PORTS_START( mpf1 )
 	KEY_UNUSED( 0x40 )
 	KEY_UNUSED( 0x80 )
 
-	PORT_START	// column 4
+	PORT_START	/* column 4 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("CBR") PORT_CODE(KEYCODE_N)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("PC") PORT_CODE(KEYCODE_M)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("REG") PORT_CODE(KEYCODE_COMMA)
@@ -267,7 +273,7 @@ INPUT_PORTS_START( mpf1 )
 	KEY_UNUSED( 0x40 )
 	KEY_UNUSED( 0x80 )
 
-	PORT_START	// column 5
+	PORT_START	/* column 5 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SBR") PORT_CODE(KEYCODE_H)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("-") PORT_CODE(KEYCODE_J)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("DATA") PORT_CODE(KEYCODE_K)
@@ -277,7 +283,7 @@ INPUT_PORTS_START( mpf1 )
 	KEY_UNUSED( 0x40 )
 	KEY_UNUSED( 0x80 )
 
-	PORT_START	// column 6
+	PORT_START	/* column 6 */
 	KEY_UNUSED( 0x01 )
 	KEY_UNUSED( 0x02 )
 	KEY_UNUSED( 0x04 )
@@ -287,13 +293,13 @@ INPUT_PORTS_START( mpf1 )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("USER KEY") PORT_CODE(KEYCODE_U)
 	KEY_UNUSED( 0x80 )
 
-	PORT_START	// interrupt keys
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("MONI") PORT_CODE(KEYCODE_M)	// causes NMI ?
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("INTR") PORT_CODE(KEYCODE_I)	// causes INT
+	PORT_START	/* interrupt keys */
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("MONI") PORT_CODE(KEYCODE_M)	/* causes NMI ? */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("INTR") PORT_CODE(KEYCODE_I)	/* causes INT */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( mpf1b )
-	PORT_START	// column 0
+	PORT_START	/* column 0 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("3 /") PORT_CODE(KEYCODE_3)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("7 >") PORT_CODE(KEYCODE_7)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("B STOP") PORT_CODE(KEYCODE_B)
@@ -303,7 +309,7 @@ INPUT_PORTS_START( mpf1b )
 	KEY_UNUSED( 0x40 )
 	KEY_UNUSED( 0x80 )
 
-	PORT_START	// column 1
+	PORT_START	/* column 1 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("2 *") PORT_CODE(KEYCODE_2)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("6 <") PORT_CODE(KEYCODE_6)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("A CALL") PORT_CODE(KEYCODE_A)
@@ -313,7 +319,7 @@ INPUT_PORTS_START( mpf1b )
 	KEY_UNUSED( 0x40 )
 	KEY_UNUSED( 0x80 )
 
-	PORT_START	// column 2
+	PORT_START	/* column 2 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("1 -") PORT_CODE(KEYCODE_1)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("5 =") PORT_CODE(KEYCODE_5)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("9 P") PORT_CODE(KEYCODE_9)
@@ -323,7 +329,7 @@ INPUT_PORTS_START( mpf1b )
 	KEY_UNUSED( 0x40 )
 	KEY_UNUSED( 0x80 )
 
-	PORT_START	// column 3
+	PORT_START	/* column 3 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("0 +") PORT_CODE(KEYCODE_0)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("4 * *") PORT_CODE(KEYCODE_4)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("8 M") PORT_CODE(KEYCODE_8)
@@ -333,7 +339,7 @@ INPUT_PORTS_START( mpf1b )
 	KEY_UNUSED( 0x40 )
 	KEY_UNUSED( 0x80 )
 
-	PORT_START	// column 4
+	PORT_START	/* column 4 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("IF/pgup") PORT_CODE(KEYCODE_PGUP)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("TO/down") PORT_CODE(KEYCODE_T) PORT_CODE(KEYCODE_DOWN)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("THEN/pgdn") PORT_CODE(KEYCODE_PGDN)
@@ -343,7 +349,7 @@ INPUT_PORTS_START( mpf1b )
 	KEY_UNUSED( 0x40 )
 	KEY_UNUSED( 0x80 )
 
-	PORT_START	// column 5
+	PORT_START	/* column 5 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("FOR/up") PORT_CODE(KEYCODE_H) PORT_CODE(KEYCODE_UP)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("LIST") PORT_CODE(KEYCODE_L)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("NEW") PORT_CODE(KEYCODE_N)
@@ -353,7 +359,7 @@ INPUT_PORTS_START( mpf1b )
 	KEY_UNUSED( 0x40 )
 	KEY_UNUSED( 0x80 )
 
-	PORT_START	// column 6
+	PORT_START	/* column 6 */
 	KEY_UNUSED( 0x01 )
 	KEY_UNUSED( 0x02 )
 	KEY_UNUSED( 0x04 )
@@ -363,13 +369,14 @@ INPUT_PORTS_START( mpf1b )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_LSHIFT) PORT_CODE(KEYCODE_RSHIFT)
 	KEY_UNUSED( 0x80 )
 
-	PORT_START	// interrupt keys
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("MONI") PORT_CODE(KEYCODE_M)	// causes NMI ?
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("INTR") PORT_CODE(KEYCODE_I)	// causes INT
+	PORT_START	/* interrupt keys */
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("MONI") PORT_CODE(KEYCODE_M)	/* causes NMI ? */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("INTR") PORT_CODE(KEYCODE_I)	/* causes INT */
 INPUT_PORTS_END
 
-/* Z80 PIO Interface */
-
+/**
+ * Z80 PIO Interface
+ */
 static void mpf1_pio_interrupt( int state )
 {
 	logerror("pio irq state: %02x\n",state);
@@ -386,9 +393,10 @@ static z80pio_interface pio_intf =
 
 /* PPI8255 Interface */
 
-//  PA7 = tape EAR = INPUT, meant to be connected to the earphone jacket of a taperecorder
-// ~PC7 = tape MIC = OUTPUT, meant to be connected to the microphone jacket of a taperecorder
-
+/**
+ *  PA7 = tape EAR = INPUT, meant to be connected to the earphone jacket of a taperecorder
+ * ~PC7 = tape MIC = OUTPUT, meant to be connected to the microphone jacket of a taperecorder
+ */
 static  READ8_HANDLER( mpf1_porta_r )
 {
 	UINT8 retval;
@@ -437,24 +445,28 @@ static WRITE8_HANDLER( mpf1_porta_w )
 
 static WRITE8_HANDLER( mpf1_portb_w )
 {
-    //int i;
-	/*	A	0x08
-		B	0x10
-		C	0x20
-		D	0x80
-		E	0x01
-		F	0x04
-		G	0x02
-		H	0x40 (represented by P in original schematics) */
+    /* int i; */
+	/*
+	 * A   0x08
+	 * B   0x10
+	 * C   0x20
+	 * D   0x80
+	 * E   0x01
+	 * F   0x04
+	 * G   0x02
+	 * H   0x40 (represented by P in original schematics)
+	 */
 		
-	/*  Original bit to leddisplay-segment assignment:
-		(and as such what is written as output to this port)
-		bit      7 6 5 4 3 2 1 0
-		segment  d p c b a f g e
-
-		The next statement converts this to the following assignment: (which is compatible with draw_led())
-		bit      7 6 5 4 3 2 1 0
-		segment  p g f e d c b a */
+	/*
+	 * Original bit to leddisplay-segment assignment:
+	 * (and as such what is written as output to this port)
+	 * bit      7 6 5 4 3 2 1 0
+	 * segment  d p c b a f g e
+	 *
+	 * The next statement converts this to the following assignment: (which is compatible with draw_led())
+	 * bit      7 6 5 4 3 2 1 0
+	 * segment  p g f e d c b a
+	 */
 	if( data | ( activecpu_get_pc() != 0x63C ) )
 	{
 		data = ( (data & 0x08) >> 3 ) |
@@ -489,14 +501,14 @@ static WRITE8_HANDLER( mpf1_portc_w )
 
 	data = ~kbdlatch;
 
-	// watchdog reset
+	/* watchdog reset */
 	watchdog_reset_w(0, ~data & 0x40);
 
-	// TONE led & speaker
+	/* TONE led & speaker */
 	led_tone = (~data & 0x80) >> 7;
 	set_led_status(0, led_tone);
 	
-	// speaker
+	/* speaker */
 	DAC_data_w(0, 0xFF * led_tone);
 
 	verboselog( 1, "PPI port C (LED/Kbd Col select) write: %02x\n", data );
@@ -515,20 +527,21 @@ static ppi8255_interface ppi8255_intf =
 	{ mpf1_portc_w },	/* Port C write */
 };
 
-/* Machine Initialization */
-
+/**
+ * Machine Initialization
+ */
 static MACHINE_RESET( mpf1 )
 {
-	// PIO
+	/* PIO */
 	z80pio_init(0, &pio_intf);
 	z80pio_reset(0);
 
-	// CTC
+	/* CTC */
 
-	// 8255
+	/* 8255 */
 	ppi8255_init(&ppi8255_intf);
 
-	// leds
+	/* leds */
 	for (lednum = 0; lednum < 6; lednum++)
 		leddigit[lednum] = 0;
 
@@ -538,8 +551,8 @@ static MACHINE_RESET( mpf1 )
 /* Machine Drivers */
 
 static MACHINE_DRIVER_START( mpf1 )
-	// basic machine hardware
-	MDRV_CPU_ADD(Z80, 3579500/2)	// 1.79 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD(Z80, 3579500/2)	/* 1.79 MHz */
 	MDRV_CPU_PROGRAM_MAP(mpf1_map, 0)
 	MDRV_CPU_IO_MAP(mpf1_io_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_pulse, 1)
@@ -549,7 +562,7 @@ static MACHINE_DRIVER_START( mpf1 )
 
 	MDRV_MACHINE_RESET( mpf1 )
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(462, 661)
 	MDRV_VISIBLE_AREA(0, 461, 0, 660)
@@ -559,7 +572,7 @@ static MACHINE_DRIVER_START( mpf1 )
 	MDRV_VIDEO_START(mpf1)
 	MDRV_VIDEO_UPDATE(mpf1)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 	MDRV_SOUND_ADD(DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)

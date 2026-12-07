@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/*******************************************************************************
-
-Momoko 120% (c) 1986 Jaleco
-
-Video hardware driver by Uki
-
-    02/Mar/2001 -
-
-*******************************************************************************/
+/*
+ * Momoko 120% (c) 1986 Jaleco
+ *
+ * Video hardware driver by Uki
+ *
+ *     02/Mar/2001 -
+ */
 
 #include "driver.h"
 
@@ -24,8 +22,6 @@ UINT8 momoko_bg_priority;
 UINT8 momoko_bg_mask;
 UINT8 momoko_fg_mask;
 UINT8 momoko_flipscreen;
-
-/****************************************************************************/
 
 WRITE8_HANDLER ( momoko_fg_scrollx_w )
 {
@@ -69,7 +65,6 @@ WRITE8_HANDLER( momoko_flipscreen_w )
 {
 	momoko_flipscreen = data & 0x01;
 }
-/****************************************************************************/
 
 void momoko_draw_bg_pri(mame_bitmap *bitmap, int chr, int col, int flipx, int flipy, int x,int y, int pri)
 {
@@ -100,8 +95,6 @@ void momoko_draw_bg_pri(mame_bitmap *bitmap, int chr, int col, int flipx, int fl
 		}
 	}
 }
-
-/****************************************************************************/
 
 VIDEO_UPDATE( momoko )
 {

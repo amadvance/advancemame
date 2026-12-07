@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari System 2 hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/atarisy2.c -----------*/
+/*
+ * Atari System 2 hardware
+ */
 
 READ16_HANDLER( atarisy2_slapstic_r );
 READ16_HANDLER( atarisy2_videoram_r );

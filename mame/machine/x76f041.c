@@ -1,8 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
 /*
- * x76f041.c
- *
  * Secure SerialFlash
  *
  * The X76F041 is a Password Access Security Supervisor, containing four 128 x 8 bit SecureFlash arrays.
@@ -10,7 +8,6 @@
  * operations and one for device configuration.
  *
  * The data sheet has an incorrect diagrams for sequential read with password, there shouldn't be an extra address after the 0xc0 command.
- *
  */
 
 /*
@@ -368,7 +365,9 @@ static int x76f041_data_offset( struct x76f041_chip *c )
 	return ( block_offset & 0x180 ) | ( ( block_offset + c->byte ) & 0x7f );
 }
 
-/* accept the password written twice by the program password configuration commands */
+/**
+ * Accept the password written twice by the program password configuration commands
+ */
 static void x76f041_program_password( struct x76f041_chip *c, UINT8 *password )
 {
 	c->password_temp[ c->byte++ ] = c->shift;

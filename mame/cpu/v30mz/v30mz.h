@@ -64,8 +64,6 @@ typedef enum { AH,AL,CH,CL,DH,DL,BH,BL,SPH,SPL,BPH,BPL,IXH,IXL,IYH,IYL } BREGS;
 #define OF		(I.OverVal!=0)
 #define MD		(I.MF!=0)
 
-/************************************************************************/
-
 #define CHANGE_PC change_pc((I.sregs[CS]<<4) + I.ip)
 
 #define SegBase(Seg) (I.sregs[Seg] << 4)
@@ -97,22 +95,21 @@ typedef enum { AH,AL,CH,CL,DH,DL,BH,BL,SPH,SPL,BPH,BPL,IXH,IXL,IYH,IYL } BREGS;
 
 #define GetModRM UINT32 ModRM=cpu_readop_arg((I.sregs[CS]<<4)+I.ip++)
 
-/* Cycle count macros:
-    CLK  - cycle count is the same on all processors
-    CLKS - cycle count differs between processors, list all counts
-    CLKW - cycle count for word read/write differs for odd/even source/destination address
-    CLKM - cycle count for reg/mem instructions
-    CLKR - cycle count for reg/mem instructions with different counts for odd/even addresses
-
-
-    Prefetch & buswait time is not emulated.
-    Extra cycles for PUSH'ing or POP'ing registers to odd addresses is not emulated.
-*/
+/*
+ * Cycle count macros:
+ *  CLK  - cycle count is the same on all processors
+ *  CLKS - cycle count differs between processors, list all counts
+ *  CLKW - cycle count for word read/write differs for odd/even source/destination address
+ *  CLKM - cycle count for reg/mem instructions
+ *  CLKR - cycle count for reg/mem instructions with different counts for odd/even addresses
+ *
+ *  Prefetch & buswait time is not emulated.
+ *  Extra cycles for PUSH'ing or POP'ing registers to odd addresses is not emulated.
+ */
 
 #define CLK(v30mz) do { nec_ICount-=v30mz; } while (0)
 #define CLKM(v30mz,v30mzm) do { nec_ICount-=( ModRM >=0xc0 )?v30mz:v30mzm; } while (0)
 
-/************************************************************************/
 #define CompressFlags() (WORD)(CF | (PF << 2) | (AF << 4) | (ZF << 6) \
 				| (SF << 7) | (I.TF << 8) | (I.IF << 9) \
 				| (I.DF << 10) | (OF << 11)| (MD << 15))

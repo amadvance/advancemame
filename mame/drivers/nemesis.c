@@ -1,42 +1,39 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Nemesis (Hacked?)       GX400
-    Nemesis (World?)        GX400
-    Twin Bee                GX412
-    Gradius                 GX456
-    Galactic Warriors       GX578
-    Konami GT               GX561
-    RF2                     GX561
-    Salamander (Version D)  GX587
-    Salamander (Version J)  GX587
-    Lifeforce (US)          GX587
-    Lifeforce (Japan)       GX587
-    Black Panther           GX604
-    City Bomber (World)     GX787
-    City Bomber (Japan)     GX787
-    Hyper Crash (Version D) GX790
-    Hyper Crash (Version C) GX790
-    Kitten Kaboodle         GX712
-    Nyan Nyan Panic (Japan) GX712
-
-
-driver by Bryan McPhail
-modified by Eisuke Watanabe
- spthx to Unagi,rassy,hina,nori,Tobikage,Tommy,Crimson,yasuken,cupmen,zoo
-
-Notes:
-- blkpnthr:
-There are sprite priority problems in upper part of the screen ,
-they can only be noticed in 2nd and 4th level .
-Enemy sprites are behind blue walls 2 level) or metal construction (4 )
-but when they get close to top of the screen they go in front of them.
---
-To display score, priority of upper part is always lower.
-So this is the correct behavior of real hardware, not an emulation bug.
-
-***************************************************************************/
+/*
+ *     Nemesis (Hacked?)       GX400
+ *     Nemesis (World?)        GX400
+ *     Twin Bee                GX412
+ *     Gradius                 GX456
+ *     Galactic Warriors       GX578
+ *     Konami GT               GX561
+ *     RF2                     GX561
+ *     Salamander (Version D)  GX587
+ *     Salamander (Version J)  GX587
+ *     Lifeforce (US)          GX587
+ *     Lifeforce (Japan)       GX587
+ *     Black Panther           GX604
+ *     City Bomber (World)     GX787
+ *     City Bomber (Japan)     GX787
+ *     Hyper Crash (Version D) GX790
+ *     Hyper Crash (Version C) GX790
+ *     Kitten Kaboodle         GX712
+ *     Nyan Nyan Panic (Japan) GX712
+ *
+ * driver by Bryan McPhail
+ * modified by Eisuke Watanabe
+ *  spthx to Unagi,rassy,hina,nori,Tobikage,Tommy,Crimson,yasuken,cupmen,zoo
+ *
+ * Notes:
+ * - blkpnthr:
+ * There are sprite priority problems in upper part of the screen ,
+ * they can only be noticed in 2nd and 4th level .
+ * Enemy sprites are behind blue walls 2 level) or metal construction (4 )
+ * but when they get close to top of the screen they go in front of them.
+ * --
+ * To display score, priority of upper part is always lower.
+ * So this is the correct behavior of real hardware, not an emulation bug.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -146,24 +143,18 @@ WRITE16_HANDLER( gx400_irq1_enable_word_w )
 {
 	if (ACCESSING_LSB)
 		irq1_on = data & 0x0001;
-/*  else
-logerror("irq1en = %08x\n",data);*/
 }
 
 WRITE16_HANDLER( gx400_irq2_enable_word_w )
 {
 	if (ACCESSING_LSB)
 		irq2_on = data & 0x0001;
-/*  else
-logerror("irq2en = %08x\n",data);*/
 }
 
 WRITE16_HANDLER( gx400_irq4_enable_word_w )
 {
 	if (ACCESSING_MSB)
 		irq4_on = data & 0x0100;
-/*  else
-logerror("irq4en = %08x\n",data);*/
 }
 
 static UINT8 *gx400_shared_ram;
@@ -214,22 +205,22 @@ WRITE16_HANDLER( konamigt_irq2_enable_word_w )
 READ16_HANDLER( konamigt_input_word_r )
 {
 /*
-    bit 0-7:   steering
-    bit 8-9:   brake
-    bit 10-11: unknown
-    bit 12-15: accel
-*/
+ * bit 0-7:   steering
+ * bit 8-9:   brake
+ * bit 10-11: unknown
+ * bit 12-15: accel
+ */
 
 	int data=readinputport(7);
 	int data2=readinputport(6);
 
 	int ret=0x0000;
 
-	if(data&0x20) ret|=0x0300;			// brake        (0-3)
+	if(data&0x20) ret|=0x0300;			/* brake        (0-3) */
 
-	if(data&0x40) ret|=0xf000;			// accel        (0-f)
+	if(data&0x40) ret|=0xf000;			/* accel        (0-f) */
 
-	ret|=data2&0x7f;					// steering wheel, not exactly sure if DIAL works ok.
+	ret|=data2&0x7f;					/* steering wheel, not exactly sure if DIAL works ok. */
 
 	return ret;
 }
@@ -239,16 +230,16 @@ static UINT16 hcrash_selected_ip;
 
 static WRITE16_HANDLER( selected_ip_w )
 {
-	if (ACCESSING_LSB) hcrash_selected_ip = data & 0xff;	// latch the value
+	if (ACCESSING_LSB) hcrash_selected_ip = data & 0xff;	/* latch the value */
 }
 
 static READ16_HANDLER( selected_ip_r )
 {
 	switch (hcrash_selected_ip & 0xf)
-	{												// From WEC Le Mans Schems:
-		case 0xc:  return input_port_8_r(offset);	// Accel - Schems: Accelevr
+	{												/* From WEC Le Mans Schems: */
+		case 0xc:  return input_port_8_r(offset);	/* Accel - Schems: Accelevr */
 		case 0:    return input_port_8_r(offset);
-		case 0xd:  return input_port_9_r(offset);	// Wheel - Schems: Handlevr
+		case 0xd:  return input_port_9_r(offset);	/* Wheel - Schems: Handlevr */
 		case 1:    return input_port_9_r(offset);
 
 		default: return ~0;
@@ -336,13 +327,13 @@ WRITE8_HANDLER( gx400_speech_start_w )
 static READ8_HANDLER( nemesis_portA_r )
 {
 /*
-   bit 0-3:   timer
-   bit 4 6:   unused (always high)
-   bit 5:     vlm5030 busy
-   bit 7:     unused by this software version. Bubble Memory version uses this bit.
-*/
+ * bit 0-3:   timer
+ * bit 4 6:   unused (always high)
+ * bit 5:     vlm5030 busy
+ * bit 7:     unused by this software version. Bubble Memory version uses this bit.
+ */
 
-	int res = (activecpu_gettotalcycles() / 1024) & 0x2f; // this should be 0x0f, but it doesn't work
+	int res = (activecpu_gettotalcycles() / 1024) & 0x2f; /* this should be 0x0f, but it doesn't work */
 
 	res |= 0xd0;
 
@@ -560,8 +551,6 @@ static ADDRESS_MAP_START( gx400_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe106, 0xe106) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0xe405, 0xe405) AM_WRITE(AY8910_write_port_1_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( salamand_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)  /* ROM BIOS */
@@ -799,8 +788,6 @@ static ADDRESS_MAP_START( city_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc000, 0xc000) AM_WRITE(city_sound_bank_w) /* 7232 bankswitch */
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( hcrash_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x00ffff) AM_ROM
 	AM_RANGE(0x040000, 0x05ffff) AM_ROM
@@ -815,7 +802,7 @@ static ADDRESS_MAP_START( hcrash_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0c000a, 0x0c000b) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x0c2000, 0x0c2001) AM_READ(konamigt_input_word_r)	/* Konami GT control */
 	AM_RANGE(0x0c2800, 0x0c2801) AM_WRITENOP
-	AM_RANGE(0x0c2802, 0x0c2803) AM_WRITE(gx400_irq2_enable_word_w) // or at 0x0c2804 ?
+	AM_RANGE(0x0c2802, 0x0c2803) AM_WRITE(gx400_irq2_enable_word_w) /* or at 0x0c2804 ? */
 	AM_RANGE(0x0c2804, 0x0c2805) AM_WRITENOP
 	AM_RANGE(0x0c4000, 0x0c4001) AM_WRITE(selected_ip_w) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x0c4002, 0x0c4003) AM_READ(selected_ip_r)	/* WEC Le Mans 24 control */ AM_WRITENOP /* latches the value read previously */
@@ -832,8 +819,6 @@ static ADDRESS_MAP_START( hcrash_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x190f80, 0x190fff) AM_READ(MRA16_RAM) AM_WRITE(MWA16_RAM) AM_BASE(&nemesis_yscroll2)
 	AM_RANGE(0x191000, 0x191fff) AM_RAM			/* not used */
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 #define GX400_COINAGE_DIP \
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_A ) ) \
@@ -888,9 +873,9 @@ INPUT_PORTS_START( nemesis )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	// power-up
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	// shoot
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	// missile
+	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	/* power-up */
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	/* shoot */
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	/* missile */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START	/* IN2 */
@@ -961,9 +946,9 @@ INPUT_PORTS_START( nemesuk )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	// power-up
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	// shoot
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	// missile
+	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	/* power-up */
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	/* shoot */
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	/* missile */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
 	PORT_START	/* IN2 */
@@ -1085,7 +1070,7 @@ INPUT_PORTS_START( konamigt )
 	PORT_START	/* IN7 */
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_BUTTON2 )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON1 )
-//  PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_BUTTON4 )
+/* PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_BUTTON4 ) */
 INPUT_PORTS_END
 
 
@@ -1156,7 +1141,7 @@ INPUT_PORTS_START( rf2 )
 	PORT_START	/* IN7 */
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_BUTTON2 )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON1 )
-//  PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_BUTTON4 )
+/* PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_BUTTON4 ) */
 
 INPUT_PORTS_END
 
@@ -1324,9 +1309,9 @@ INPUT_PORTS_START( gradius )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)		// power-up
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)		// shoot
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)		// missile
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)		/* power-up */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)		/* shoot */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)		/* missile */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START	/* IN2 */
@@ -1495,9 +1480,9 @@ INPUT_PORTS_START( lifefrcj )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	// power-up
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	// shoot
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	// missile
+	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)	/* power-up */
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1)	/* shoot */
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1)	/* missile */
 	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x80, DEF_STR( Cocktail ) )
@@ -1864,7 +1849,7 @@ INPUT_PORTS_START( hcrash )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_NAME("Brake (WEC Le Mans 24 cabinet)")
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON3 )
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_SPECIAL )	// must be 0 otherwise game freezes when using WEC Le Mans 24 cabinet
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* must be 0 otherwise game freezes when using WEC Le Mans 24 cabinet */
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
 
@@ -1903,7 +1888,7 @@ INPUT_PORTS_START( hcrash )
 	PORT_DIPSETTING(    0x03, "Konami GT without brake" )
 	PORT_DIPSETTING(    0x02, "WEC Le Mans 24 Upright" )
 	PORT_DIPSETTING(    0x01, "Konami GT with brake" )
-	// 0x00 WEC Le Mans 24 Upright again
+	/* 0x00 WEC Le Mans 24 Upright again */
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1929,7 +1914,7 @@ INPUT_PORTS_START( hcrash )
 	PORT_START	/* IN7 */
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_NAME("Brake (Konami GT cabinet)")
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON1 )
-//  PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_BUTTON4 )
+/* PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_BUTTON4 ) */
 
 	/* WEC Le Mans 24 specific control */
 	PORT_START	/* IN8 - Accelerator */
@@ -1938,8 +1923,6 @@ INPUT_PORTS_START( hcrash )
 	PORT_START	/* IN9 - Steering Wheel */
 	PORT_BIT( 0xff, 0x80, IPT_PADDLE ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(5)
 INPUT_PORTS_END
-
-/******************************************************************************/
 
 #ifdef LSB_FIRST
 #define XOR(x) ((x)^8)
@@ -2093,8 +2076,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-/******************************************************************************/
-
 static struct AY8910interface ay8910_interface_1 =
 {
 	nemesis_portA_r
@@ -2146,13 +2127,11 @@ static struct K007232_interface k007232_interface =
 	volume_callback	/* external port callback */
 };
 
-/******************************************************************************/
-
 static MACHINE_DRIVER_START( nemesis )
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68000,18432000/2)         /* 9.216 MHz? */
-//          14318180/2, /* From schematics, should be accurate */
+/* 14318180/2, From schematics, should be accurate */
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
 	MDRV_CPU_VBLANK_INT(nemesis_interrupt,1)
 
@@ -2565,12 +2544,6 @@ static MACHINE_DRIVER_START( hcrash )
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( nemesis )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )    /* 4 * 64k for code and rom */
 	ROM_LOAD16_BYTE( "456-d01.12a",   0x00000, 0x8000, CRC(35ff1aaa) SHA1(2879a5d2ff7dca217fe5cd40be871878294c491f) )
@@ -2835,110 +2808,107 @@ ROM_START( nyanpani )
 ROM_END
 
 /*
-
-Hyper Crash
-Konami, 1987
-
-PCB Layout
-----------
-
-GX790 PWB(B) 250093A
-|----------------------------------------------------------------------|
-|VOL-L      CN3    CN5     790C01.M10                                  |
-|VOL-R      CN4                                                        |
-|    MB3722        UPC324          6264   790C02.S9  790C03.T9        |-|
-|                                                                     | |
-|J      ADC0804    UPC324                                             | |
-|A                                                                    | |
-|M                     UPC324                                         | |
-|M                                 6264   790C05.S7  790C06.T7        | |
-|A                         007232                                     | |
-|                                                                     |-|
-|                                                                      |
-|                      YM3012                                          |
-|                                3.579545MHz                           |
-|                          YM2151                                      |
-|                                                                      |
-|                                   Z80           68000                |
-|                VLM5030                                              |-|
-|                     790C08.J4                                       | |
-|1                                                                    | |
-|8         AN6914                                                     | |
-|W         AN6914                                                     | |
-|A                                                                    | |
-|Y                DSW3(4)                                             | |
-|                                  790C09.N2   007593                 |-|
-|   CN7           DSW2(8)  DSW1(8)                                     |
-|   CN8      CN9                   6116                                |
-|----------------------------------------------------------------------|
-Notes:
-      68000 CPU clock - 6.144MHz [18.432/3]
-      Z80 clock     - 3.579545MHz
-      YM2151 clock  - 3.579545MHz
-      VLM5030 clock - 3.579545MHz
-      007232 clock  - 3.579545MHz
-      CN3/CN4 - 4 pin plug/jumper for stereo/mono output selection
-      CN5 - Right speaker output connection
-      CN7 - 4 pin steering connector
-      CN8 - 4 pin accelerate/brake connection
-      CN9 - 8 pin connection labelled 'ACTION SEAT'
-      VSync - 60Hz
-      HSync - 15.52kHz
-      Konami Custom ICs -
-                          007232 (SDIP64)
-                          007593 (custom ceramic flat pack with 56 legs)
-      ROMs -
-             790C02/05 - Fujitsu 27C512 OTP EPROM (DIP28)
-             790C03/06 - Fujitsu 27C256 EPROM (DIP28)
-             790C01    - Toshiba 571001 (in socket adapter to DIP28 pins on PCB)
-                         Actual socket on PCB is wired for 28 pin 1M MaskROM
-             790C09    - Fujitsu 27C256 EPROM (DIP28)
-             790C08    - Fujitsu 27C256 EPROM (DIP28)
-                         Note! PCB is wired for 27C128, top half of EPROM is blank.
-
-
-GX400PWB(A)200204C
-|----------------------------------------------------------------------|
-|                                                                      |
-|  4416 4416 4416 4416         6264           0005292                  |
-|                                                                     |-|
-|  4416 4416 4416 4416         6264                                   | |
-|                                                                     | |
-|                                                                     | |
-|                                                                     | |
-|                                                                     | |
-|                                                                     | |
-|                                                                     |-|
-|                                6264                                  |
-|   0005294   0005290    0005293              0005291   6116  6116     |
-|                                                                      |
-|                                                                      |
-|                                                                      |
-|                                                                      |
-|                                                                     |-|
-|                                                                     | |
-|                                                                     | |
-|                                                                     | |
-|                                                                     | |
-|4164 4164 4164 4164                                                  | |
-|4164 4164 4164 4164                                                  | |
-|                                      6116                           |-|
-|4164 4164 4164 4164      0005295                                      |
-|4164 4164 4164 4164                                  18.432MHz        |
-|----------------------------------------------------------------------|
-Notes:
-      4416 - 16K x4 DRAM
-      4164 - 64K x1 DRAM
-      6264 - 8K x8 SRAM
-      6116 - 2K x8 SRAM
-      Konami Custom ICs -
-                         0005290 (SDIP64)
-                         0005291 (ZIP64)
-                         0005292(SDIP64)
-                         0005293 (SDIP64), also stamped 'TC15G014AP-0019'
-                         0005294 (ZIP64)
-                         0005295 (SDIP64)
-*/
+ * Hyper Crash
+ * Konami, 1987
+ *
+ * PCB Layout
+ *
+ * GX790 PWB(B) 250093A
+ * |----------------------------------------------------------------------|
+ * |VOL-L      CN3    CN5     790C01.M10                                  |
+ * |VOL-R      CN4                                                        |
+ * |    MB3722        UPC324          6264   790C02.S9  790C03.T9        |-|
+ * |                                                                     | |
+ * |J      ADC0804    UPC324                                             | |
+ * |A                                                                    | |
+ * |M                     UPC324                                         | |
+ * |M                                 6264   790C05.S7  790C06.T7        | |
+ * |A                         007232                                     | |
+ * |                                                                     |-|
+ * |                                                                      |
+ * |                      YM3012                                          |
+ * |                                3.579545MHz                           |
+ * |                          YM2151                                      |
+ * |                                                                      |
+ * |                                   Z80           68000                |
+ * |                VLM5030                                              |-|
+ * |                     790C08.J4                                       | |
+ * |1                                                                    | |
+ * |8         AN6914                                                     | |
+ * |W         AN6914                                                     | |
+ * |A                                                                    | |
+ * |Y                DSW3(4)                                             | |
+ * |                                  790C09.N2   007593                 |-|
+ * |   CN7           DSW2(8)  DSW1(8)                                     |
+ * |   CN8      CN9                   6116                                |
+ * |----------------------------------------------------------------------|
+ * Notes:
+ *       68000 CPU clock - 6.144MHz [18.432/3]
+ *       Z80 clock     - 3.579545MHz
+ *       YM2151 clock  - 3.579545MHz
+ *       VLM5030 clock - 3.579545MHz
+ *       007232 clock  - 3.579545MHz
+ *       CN3/CN4 - 4 pin plug/jumper for stereo/mono output selection
+ *       CN5 - Right speaker output connection
+ *       CN7 - 4 pin steering connector
+ *       CN8 - 4 pin accelerate/brake connection
+ *       CN9 - 8 pin connection labelled 'ACTION SEAT'
+ *       VSync - 60Hz
+ *       HSync - 15.52kHz
+ *       Konami Custom ICs -
+ *                           007232 (SDIP64)
+ *                           007593 (custom ceramic flat pack with 56 legs)
+ *       ROMs -
+ *              790C02/05 - Fujitsu 27C512 OTP EPROM (DIP28)
+ *              790C03/06 - Fujitsu 27C256 EPROM (DIP28)
+ *              790C01    - Toshiba 571001 (in socket adapter to DIP28 pins on PCB)
+ *                          Actual socket on PCB is wired for 28 pin 1M MaskROM
+ *              790C09    - Fujitsu 27C256 EPROM (DIP28)
+ *              790C08    - Fujitsu 27C256 EPROM (DIP28)
+ *                          Note! PCB is wired for 27C128, top half of EPROM is blank.
+ *
+ * GX400PWB(A)200204C
+ * |----------------------------------------------------------------------|
+ * |                                                                      |
+ * |  4416 4416 4416 4416         6264           0005292                  |
+ * |                                                                     |-|
+ * |  4416 4416 4416 4416         6264                                   | |
+ * |                                                                     | |
+ * |                                                                     | |
+ * |                                                                     | |
+ * |                                                                     | |
+ * |                                                                     | |
+ * |                                                                     |-|
+ * |                                6264                                  |
+ * |   0005294   0005290    0005293              0005291   6116  6116     |
+ * |                                                                      |
+ * |                                                                      |
+ * |                                                                      |
+ * |                                                                      |
+ * |                                                                     |-|
+ * |                                                                     | |
+ * |                                                                     | |
+ * |                                                                     | |
+ * |                                                                     | |
+ * |4164 4164 4164 4164                                                  | |
+ * |4164 4164 4164 4164                                                  | |
+ * |                                      6116                           |-|
+ * |4164 4164 4164 4164      0005295                                      |
+ * |4164 4164 4164 4164                                  18.432MHz        |
+ * |----------------------------------------------------------------------|
+ * Notes:
+ *       4416 - 16K x4 DRAM
+ *       4164 - 64K x1 DRAM
+ *       6264 - 8K x8 SRAM
+ *       6116 - 2K x8 SRAM
+ *       Konami Custom ICs -
+ *                          0005290 (SDIP64)
+ *                          0005291 (ZIP64)
+ *                          0005292(SDIP64)
+ *                          0005293 (SDIP64), also stamped 'TC15G014AP-0019'
+ *                          0005294 (ZIP64)
+ *                          0005295 (SDIP64)
+ */
 
 ROM_START( hcrash )
 	ROM_REGION( 0x140000, REGION_CPU1, 0 )    /* 64k for code */

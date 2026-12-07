@@ -21,10 +21,12 @@ static int CyclesPerFrame=0;
 
 /* initialise */
 
-/* if the CPU is the controlling factor, the size of the buffer
-can be setup as:
-
-Number_of_CPU_Cycles_In_A_Frame/Minimum_Number_Of_Cycles_Per_Instruction */
+/**
+ * If the CPU is the controlling factor, the size of the buffer
+ * can be setup as:
+ *
+ * Number_of_CPU_Cycles_In_A_Frame/Minimum_Number_Of_Cycles_Per_Instruction
+ */
 void EventList_Initialise(int NumEntries)
 {
 	pEventListBuffer = auto_malloc(sizeof(EVENT_LIST_ITEM)*NumEntries);
@@ -33,7 +35,9 @@ void EventList_Initialise(int NumEntries)
 	EventList_Reset();
 }
 
-/* reset the change list */
+/**
+ * Reset the change list
+ */
 void    EventList_Reset(void)
 {
 	NumEvents = 0;
@@ -41,7 +45,9 @@ void    EventList_Reset(void)
 }
 
 
-/* add an event to the buffer */
+/**
+ * Add an event to the buffer
+ */
 void	EventList_AddItem(int ID, int Data, int Time)
 {
         if (NumEvents < TotalEvents)
@@ -56,14 +62,18 @@ void	EventList_AddItem(int ID, int Data, int Time)
         }
 }
 
-/* set the start time for use with EventList_AddItemOffset usually this will
-   be cpu_getcurrentcycles() at the time that the screen is being refreshed */
+/**
+ * Set the start time for use with EventList_AddItemOffset usually this will
+ * be cpu_getcurrentcycles() at the time that the screen is being refreshed
+ */
 void    EventList_SetOffsetStartTime(int StartTime)
 {
         LastFrameStartTime = StartTime;
 }
 
-/* add an event to the buffer with a time index offset from a specified time */
+/**
+ * Add an event to the buffer with a time index offset from a specified time
+ */
 void    EventList_AddItemOffset(int ID, int Data, int Time)
 {
 
@@ -86,13 +96,17 @@ void    EventList_AddItemOffset(int ID, int Data, int Time)
         }
 }
 
-/* get number of events */
+/**
+ * Get number of events
+ */
 int     EventList_NumEvents(void)
 {
 	return NumEvents;
 }
 
-/* get first item in buffer */
+/**
+ * Get first item in buffer
+ */
 EVENT_LIST_ITEM *EventList_GetFirstItem(void)
 {
 	return (EVENT_LIST_ITEM *)pEventListBuffer;

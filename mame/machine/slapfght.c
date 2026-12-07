@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins,Stephane Humbert
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 
@@ -34,7 +30,9 @@ static unsigned char portC_in,portC_out,ddrC;
 
 
 
-/* Perform basic machine initialisation */
+/**
+ * Perform basic machine initialisation
+ */
 MACHINE_RESET( slapfight )
 {
 	/* MAIN CPU */
@@ -52,8 +50,9 @@ MACHINE_RESET( slapfight )
 	mcu_val = 0;
 }
 
-/* Interrupt handlers cpu & sound */
-
+/**
+ * Interrupt handlers cpu & sound
+ */
 WRITE8_HANDLER( slapfight_dpram_w )
 {
     slapfight_dpram[offset]=data;
@@ -66,32 +65,40 @@ READ8_HANDLER( slapfight_dpram_r )
 
 
 
-/* Slapfight CPU input/output ports
+/*
+ * Slapfight CPU input/output ports
+ *
+ * These ports seem to control memory access
+ */
 
-  These ports seem to control memory access
-
-*/
-
-/* Reset and hold sound CPU */
+/**
+ * Reset and hold sound CPU
+ */
 WRITE8_HANDLER( slapfight_port_00_w )
 {
 	cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
 	getstar_sh_intenabled = 0;
 }
 
-/* Release reset on sound CPU */
+/**
+ * Release reset on sound CPU
+ */
 WRITE8_HANDLER( slapfight_port_01_w )
 {
 	cpunum_set_input_line(1, INPUT_LINE_RESET, CLEAR_LINE);
 }
 
-/* Disable and clear hardware interrupt */
+/**
+ * Disable and clear hardware interrupt
+ */
 WRITE8_HANDLER( slapfight_port_06_w )
 {
 	interrupt_enable_w(0,0);
 }
 
-/* Enable hardware interrupt */
+/**
+ * Enable hardware interrupt
+ */
 WRITE8_HANDLER( slapfight_port_07_w )
 {
 	interrupt_enable_w(0,1);
@@ -112,7 +119,9 @@ WRITE8_HANDLER( slapfight_port_09_w )
 }
 
 
-/* Status register */
+/**
+ * Status register
+ */
 READ8_HANDLER( slapfight_port_00_r )
 {
 	static const int states[3]={ 0xc7, 0x55, 0x00 };
@@ -226,12 +235,12 @@ READ8_HANDLER( slapfight_mcu_status_r )
 }
 
 
-/*
- Reads at e803 expect a sequence of values such that:
- - first value is different from successive
- - third value is (first+5)^0x56
- I don't know what writes to this address do (connected to port 0 reads?).
-*/
+/**
+ * Reads at e803 expect a sequence of values such that:
+ * - first value is different from successive
+ * - third value is (first+5)^0x56
+ * I don't know what writes to this address do (connected to port 0 reads?).
+ */
 READ8_HANDLER( getstar_e803_r )
 {
 	static const unsigned char seq[] = { 0, 1, ((0+5)^0x56) };
@@ -242,7 +251,9 @@ unsigned char val;
 	return val;
 }
 
-/* Enable hardware interrupt of sound cpu */
+/**
+ * Enable hardware interrupt of sound cpu
+ */
 WRITE8_HANDLER( getstar_sh_intenable_w )
 {
 	getstar_sh_intenabled = 1;
@@ -251,7 +262,9 @@ WRITE8_HANDLER( getstar_sh_intenable_w )
 
 
 
-/* Generate interrups only if they have been enabled */
+/**
+ * Generate interrups only if they have been enabled
+ */
 INTERRUPT_GEN( getstar_interrupt )
 {
 	if (getstar_sh_intenabled)
@@ -270,7 +283,7 @@ READ8_HANDLER( tigerh_68705_portA_r )
 
 WRITE8_HANDLER( tigerh_68705_portA_w )
 {
-	portA_out = data;//?
+	portA_out = data; /* ? */
 	from_mcu = portA_out;
 	mcu_sent = 1;
 }

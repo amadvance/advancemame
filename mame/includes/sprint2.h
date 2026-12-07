@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/*************************************************************************
-
-    Atari Sprint hardware
-
-*************************************************************************/
+/*
+ * Atari Sprint hardware
+ */
 
 #include "sound/discrete.h"
 
@@ -23,14 +21,10 @@
 #define DOMINOS_ATTRACT_EN         SPRINT2_ATTRACT_EN
 
 
-/*----------- defined in sndhrdw/sprint2.c -----------*/
-
 extern struct discrete_sound_block sprint2_discrete_interface[];
 extern struct discrete_sound_block sprint1_discrete_interface[];
 extern struct discrete_sound_block dominos_discrete_interface[];
 
-
-/*----------- defined in vidhrdw/sprint2.c -----------*/
 
 extern READ8_HANDLER( sprint2_collision1_r );
 extern READ8_HANDLER( sprint2_collision2_r );

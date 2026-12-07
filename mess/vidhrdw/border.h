@@ -1,10 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker, David Haywood
-/***************************************************************************
-
-  Sinclair ZX Spectrum border rendering engine
-
-***************************************************************************/
+/*
+ * Sinclair ZX Spectrum border rendering engine
+ */
 
 #ifndef __BORDER_H__
 #define __BORDER_H__

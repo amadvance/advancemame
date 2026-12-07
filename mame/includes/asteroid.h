@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver, Bernd Wiebelt, Allard van der Bas
-/*************************************************************************
-
-    Atari Asteroids hardware
-
-*************************************************************************/
+/*
+ * Atari Asteroids hardware
+ */
 
 #include "sound/discrete.h"
-
-/*----------- defined in machine/asteroid.c -----------*/
 
 INTERRUPT_GEN( asteroid_interrupt );
 INTERRUPT_GEN( asterock_interrupt );
@@ -29,8 +25,6 @@ MACHINE_RESET( asteroid );
 READ8_HANDLER( llander_IN0_r );
 
 
-/*----------- defined in sndhrdw/asteroid.c -----------*/
-
 extern struct discrete_sound_block asteroid_discrete_interface[];
 extern struct discrete_sound_block astdelux_discrete_interface[];
 
@@ -40,8 +34,6 @@ WRITE8_HANDLER( asteroid_sounds_w );
 WRITE8_HANDLER( asteroid_noise_reset_w );
 WRITE8_HANDLER( astdelux_sounds_w );
 
-
-/*----------- defined in sndhrdw/llander.c -----------*/
 
 extern struct discrete_sound_block llander_discrete_interface[];
 

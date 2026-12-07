@@ -1,28 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Paul Priest, Luca Elia, Andrea Bogazzi, Andrea Mazzoleni
-/* Jaleco MegaSystem 32 Video Hardware
-
-   Ported from current MAME (ms32_v.cpp, ms32_sprite.cpp: David Haywood,
-   Paul Priest, Luca Elia, Andrea Bogazzi).
-
-   The layers are drawn into palette index buffers and mixed with the
-   priority RAM like current MAME, then written as direct colour.
-
-   Layers:
-   - sprites: 256x256 8bpp pages, zoom, the first sprite drawn wins
-   - BG: 16x16 8bpp tiles, 64x64 tiles (or 256x16 with bgmode bit 0)
-   - ROZ: 16x16 8bpp tiles, 128x128 tiles, per-line ("super") or whole
-     screen rotation and zoom
-   - ASCII (text): 8x8 8bpp tiles, 64x64 tiles
-*/
+/*
+ * Jaleco MegaSystem 32 Video Hardware
+ *
+ * Ported from current MAME (ms32_v.cpp, ms32_sprite.cpp: David Haywood,
+ * Paul Priest, Luca Elia, Andrea Bogazzi).
+ *
+ * The layers are drawn into palette index buffers and mixed with the
+ * priority RAM like current MAME, then written as direct colour.
+ *
+ * Layers:
+ * - sprites: 256x256 8bpp pages, zoom, the first sprite drawn wins
+ * - BG: 16x16 8bpp tiles, 64x64 tiles (or 256x16 with bgmode bit 0)
+ * - ROZ: 16x16 8bpp tiles, 128x128 tiles, per-line ("super") or whole
+ *   screen rotation and zoom
+ * - ASCII (text): 8x8 8bpp tiles, 64x64 tiles
+ */
 
 /*
-    Differences from MAME:
-
-    The priority RAM lookups of the mixer are precomputed for each sprite
-    priority at every frame, and the lines without sprites are mixed
-    without them.
-*/
+ * Differences from MAME:
+ *
+ * The priority RAM lookups of the mixer are precomputed for each sprite
+ * priority at every frame, and the lines without sprites are mixed
+ * without them.
+ */
 
 #include "driver.h"
 #include "state.h"
@@ -172,7 +173,9 @@ VIDEO_START( ms32 )
 	return 0;
 }
 
-/* clear the video RAM at power on */
+/**
+ * Clear the video RAM at power on
+ */
 void ms32_video_init_ram(void)
 {
 	memset(priram_mem, 0, sizeof(priram_mem));
@@ -192,13 +195,17 @@ void ms32_video_init_ram(void)
 	ms32_tilemaplayoutcontrol = 0;
 }
 
-/* sprite RAM is latched at the start of VBLANK, after the frame is drawn */
+/**
+ * Sprite RAM is latched at the start of VBLANK, after the frame is drawn
+ */
 void ms32_latch_sprites(void)
 {
 	memcpy(sprram_buffer, ms32_sprram, 0x8000 * sizeof(UINT16));
 }
 
-/* F1 Super Battle copies the text RAM on the field interrupt */
+/**
+ * F1 Super Battle copies the text RAM on the field interrupt
+ */
 void ms32_f1superb_latch_tx(void)
 {
 	memcpy(txram_latch, ms32_txram, 0x2000 * sizeof(UINT16));
@@ -252,7 +259,9 @@ static void update_colors(void)
 	}
 }
 
-/* half brightness of an output pen, used for the shadow cases */
+/**
+ * Half brightness of an output pen, used for the shadow cases
+ */
 static UINT32 half_pen(UINT32 c)
 {
 	if (Machine->color_depth == 32)
@@ -261,9 +270,9 @@ static UINT32 half_pen(UINT32 c)
 }
 
 
-/********** Tile layers **********/
-
-/* scrolled tilemap of 8bpp tiles (ASCII and BG layers); rowflags as build_row_flags */
+/**
+ * Scrolled tilemap of 8bpp tiles (ASCII and BG layers); rowflags as build_row_flags
+ */
 static void draw_scroll_layer(const rectangle *clip, UINT16 *ram, const UINT8 *gfx, UINT32 count, const UINT8 *rowflags,
 		int tilesize, int cols, int rows, int scrollx, int scrolly, int colorbase, UINT8 pri,
 		UINT16 *dstbuf, UINT8 *pribuf)
@@ -337,7 +346,9 @@ static void draw_scroll_layer(const rectangle *clip, UINT16 *ram, const UINT8 *g
 	}
 }
 
-/* rotate / zoom with wraparound, as MAME's tilemap draw_roz */
+/**
+ * Rotate / zoom with wraparound, as MAME's tilemap draw_roz
+ */
 static void draw_roz_core(const rectangle *clip, UINT16 *ram, const UINT8 *gfx, UINT32 count, const UINT8 *rowflags,
 		int tilew, int tileh, int cols, int rows, int colorbase,
 		UINT32 startx, UINT32 starty, int incxx, int incxy, int incyx, int incyy, int wrap,
@@ -365,8 +376,10 @@ static void draw_roz_core(const rectangle *clip, UINT16 *ram, const UINT8 *gfx, 
 
 		if (incxy == 0)
 		{
-			/* the row of the map is the same for the whole line: fetch each
-			   tile once while the line stays in it */
+			/*
+			 * the row of the map is the same for the whole line: fetch each
+			 * tile once while the line stays in it
+			 */
 			UINT32 py = wrap ? ((cy >> 16) & ymask) : (cy >> 16);
 			if (wrap || py < height)
 			{
@@ -534,10 +547,12 @@ static void draw_tile_layers(const rectangle *cliprect)
 	else
 		scr_pri++;
 
-	/* Suchiepai 2 title & Gratia gameplay intermissions uses 0x0f
-	   hayaosi3 uses 0x09 during flames screen on attract (text should go above the rest)
-	   this is otherwise 0x17 most of the time except for 0x15 in hayaosi3, tetris plus 2 & world pk soccer 2
-	   kirarast flips between 0x16 in gameplay and 0x17 otherwise */
+	/*
+	 * Suchiepai 2 title & Gratia gameplay intermissions uses 0x0f
+	 * hayaosi3 uses 0x09 during flames screen on attract (text should go above the rest)
+	 * this is otherwise 0x17 most of the time except for 0x15 in hayaosi3, tetris plus 2 & world pk soccer 2
+	 * kirarast flips between 0x16 in gameplay and 0x17 otherwise
+	 */
 	if (ms32_priram[0x3a00 / 2] == 0x09)
 		asc_pri = 3;
 	if ((ms32_priram[0x3a00 / 2] & 0x0030) == 0x00)
@@ -563,27 +578,25 @@ static void draw_tile_layers(const rectangle *cliprect)
 }
 
 
-/********** Sprites **********/
-
-/*
-    Sprite format (16 byte per each sprite):
-    Offset Bits              Description
-           fedcba98 76543210
-    00     -------- xxxx---- Priority
-           -------- -----x-- Visible
-           -------- ------x- Flip Y
-           -------- -------x Flip X
-    02     xxxxxxxx -------- Source Y offset (1 pixel each)
-           -------- xxxxxxxx Source X offset (1 pixel each)
-    04     xxxx---- -------- Palette Select
-           ----xxxx xxxxxxxx Source Texture Select (each texture is 256 x 256 pixels)
-    06     xxxxxxxx -------- Source Width - 1 (1 pixel each)
-           -------- xxxxxxxx Source Height - 1 (1 pixel each)
-    08     ------xx xxxxxxxx Y (10 bits signed)
-    0a     -----xxx xxxxxxxx X (11 bits signed)
-    0c     xxxxxxxx xxxxxxxx Zoom X (0x200 = 50%, 0x100 = 100%, 0x80 = 200%)
-    0e     xxxxxxxx xxxxxxxx Zoom Y
-*/
+/**
+ * Sprite format (16 byte per each sprite):
+ * Offset Bits              Description
+ *        fedcba98 76543210
+ * 00     -------- xxxx---- Priority
+ *        -------- -----x-- Visible
+ *        -------- ------x- Flip Y
+ *        -------- -------x Flip X
+ * 02     xxxxxxxx -------- Source Y offset (1 pixel each)
+ *        -------- xxxxxxxx Source X offset (1 pixel each)
+ * 04     xxxx---- -------- Palette Select
+ *        ----xxxx xxxxxxxx Source Texture Select (each texture is 256 x 256 pixels)
+ * 06     xxxxxxxx -------- Source Width - 1 (1 pixel each)
+ *        -------- xxxxxxxx Source Height - 1 (1 pixel each)
+ * 08     ------xx xxxxxxxx Y (10 bits signed)
+ * 0a     -----xxx xxxxxxxx X (11 bits signed)
+ * 0c     xxxxxxxx xxxxxxxx Zoom X (0x200 = 50%, 0x100 = 100%, 0x80 = 200%)
+ * 0e     xxxxxxxx xxxxxxxx Zoom Y
+ */
 static void draw_sprite(const rectangle *clip, UINT32 code, UINT16 color, int flipx, int flipy,
 		INT32 destx, INT32 desty, UINT32 tx, UINT32 ty, UINT32 srcwidth, UINT32 srcheight, UINT32 incx, UINT32 incy)
 {
@@ -781,10 +794,10 @@ static void draw_sprites(const rectangle *cliprect)
 }
 
 
-/********** Mixing (current MAME) **********/
-
-/* what a pixel shows, from the sprite priority's mask, the tile layers
-   drawn there and whether the sprite pixel is opaque (current MAME's cases) */
+/*
+ * what a pixel shows, from the sprite priority's mask, the tile layers
+ * drawn there and whether the sprite pixel is opaque (current MAME's cases)
+ */
 enum { MIX_SPRITE, MIX_TILE, MIX_TILE_HALF, MIX_BLACK };
 
 static int mix_select(int primask, int src_tilepri, int sprite_opaque)
@@ -822,7 +835,9 @@ static int mix_select(int primask, int src_tilepri, int sprite_opaque)
 	}
 }
 
-/* the switch of mix_layers for one pixel */
+/**
+ * The switch of mix_layers for one pixel
+ */
 static UINT32 mix_pixel(UINT8 sel, UINT16 src_spri, UINT16 src_tile)
 {
 	switch (sel)
@@ -925,8 +940,6 @@ static void mix_layers(mame_bitmap *bitmap, const rectangle *cliprect)
 }
 
 
-/********** F1 Super Battle (current MAME) **********/
-
 static void draw_line_plane(const rectangle *cliprect, UINT16 *dstbuf, const UINT8 *gfx, UINT32 count,
 		int colorbase_add, const UINT16 *vram, const UINT16 *lineram, const UINT32 *ctrl, int wrap, UINT16 *line_colour)
 {
@@ -960,20 +973,20 @@ static void draw_line_plane(const rectangle *cliprect, UINT16 *dstbuf, const UIN
 	}
 }
 
-/*
-    Per-pixel lookup in priority RAM:
-    bit 12     sprite transparent
-    bit 11     text transparent
-    bit 10     unknown, always 1 on the games checked
-    bit 9      ROZ transparent
-    bit 8      road plane transparent
-    bit 7      BG transparent
-    bits 6-3   sprite priority (attribute bits 7-4)
-    bits 2-0   line depth, colour bits 6-4 of the ROZ line, or of the road plane line where ROZ is transparent
-
-    Output: bits 5-3 select the layer (0 sprite, 1 BG, 2 ROZ, 4 road plane, 6 text), bit 6 selects the backdrop.
-    TODO: bit 2 clear is approximated as half brightness, bits 1-0 are ignored
-*/
+/**
+ * Per-pixel lookup in priority RAM:
+ * bit 12     sprite transparent
+ * bit 11     text transparent
+ * bit 10     unknown, always 1 on the games checked
+ * bit 9      ROZ transparent
+ * bit 8      road plane transparent
+ * bit 7      BG transparent
+ * bits 6-3   sprite priority (attribute bits 7-4)
+ * bits 2-0   line depth, colour bits 6-4 of the ROZ line, or of the road plane line where ROZ is transparent
+ *
+ * Output: bits 5-3 select the layer (0 sprite, 1 BG, 2 ROZ, 4 road plane, 6 text), bit 6 selects the backdrop.
+ * TODO: bit 2 clear is approximated as half brightness, bits 1-0 are ignored
+ */
 static void f1superb_mix_layers(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int x, y;

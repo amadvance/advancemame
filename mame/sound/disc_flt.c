@@ -1,14 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins
-/************************************************************************
- *
+/*
  *  MAME - Discrete sound system emulation library
  *
  *  Written by Keith Wilkins (mame@esplexo.co.uk)
  *
  *  (c) K.Wilkins 2000
- *
- ***********************************************************************
  *
  * DST_CRFILTER          - Simple CR filter & also highpass filter
  * DST_FILTER1           - Generic 1st order filter
@@ -20,8 +17,7 @@
  * DST_RCDISC3           - Simple charge R1/c, discharge R0*R1/(R0+R1)/C
  * DST_RCDISC4           - Various charge/discharge circuits
  * DST_RCDISC5           - Diode in series with R//C
- *
- ************************************************************************/
+ */
 
 struct dss_filter1_context
 {
@@ -41,22 +37,22 @@ struct dss_filter2_context
 
 struct dst_op_amp_filt_context
 {
-	int		type;		// What kind of filter
-	int		is_norton;	// 1 = Norton op-amps
+	int		type;		/* What kind of filter */
+	int		is_norton;	/* 1 = Norton op-amps */
 	double	vRef;
 	double	vP;
 	double	vN;
-	double	rTotal;		// All input resistance in parallel.
-	double	iFixed;		// Current supplied by r3 & r4 if used.
+	double	rTotal;		/* All input resistance in parallel. */
+	double	iFixed;		/* Current supplied by r3 & r4 if used. */
 	double	exponentC1;
 	double	exponentC2;
 	double	exponentC3;
-	double	rRatio;		// divide ratio of resistance network
-	double	vC1;		// Charge on C1
-	double	vC1b;		// Charge on C1, part of C1 charge if needed
-	double	vC2;		// Charge on C2
-	double	vC3;		// Charge on C2
-	double	gain;		// Gain of the filter
+	double	rRatio;		/* divide ratio of resistance network */
+	double	vC1;		/* Charge on C1 */
+	double	vC1b;		/* Charge on C1, part of C1 charge if needed */
+	double	vC2;		/* Charge on C2 */
+	double	vC3;		/* Charge on C2 */
+	double	gain;		/* Gain of the filter */
 	double  x1, x2;		/* x[k-1], x[k-2], previous 2 input values */
 	double  y1, y2;		/* y[k-1], y[k-2], previous 2 output values */
 	double  a1,a2;		/* digital filter coefficients, denominator */
@@ -66,7 +62,7 @@ struct dst_op_amp_filt_context
 struct dst_rcdisc_context
 {
 	int state;
-	double t;           // time
+	double t;           /* time */
 	double exponent0;
 	double exponent1;
 };
@@ -87,8 +83,7 @@ struct dst_rcfilter_context
 };
 
 
-/************************************************************************
- *
+/*
  * DST_CRFILTER - Usage of node_description values for CR filter
  *
  * input[0]    - Enable input value
@@ -96,8 +91,7 @@ struct dst_rcfilter_context
  * input[2]    - Resistor value (initialization only)
  * input[3]    - Capacitor Value (initialization only)
  * input[4]    - Voltage reference. Usually 0V.
- *
- ************************************************************************/
+ */
 #define DST_CRFILTER__ENABLE		(*(node->input[0]))
 #define DST_CRFILTER__IN		(*(node->input[1]))
 #define DST_CRFILTER__R			(*(node->input[2]))
@@ -130,16 +124,14 @@ void dst_crfilter_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_FILTER1 - Generic 1st order filter
  *
  * input[0]    - Enable input value
  * input[1]    - input value
  * input[2]    - Frequency value (initialization only)
  * input[3]    - Filter type (initialization only)
- *
- ************************************************************************/
+ */
 #define DST_FILTER1__ENABLE	(*(node->input[0]))
 #define DST_FILTER1__IN		(*(node->input[1]))
 #define DST_FILTER1__FREQ	(*(node->input[2]))
@@ -151,7 +143,7 @@ static void calculate_filter1_coefficients(double fc, double type,
 	double den, w, two_over_T;
 
 	/* calculate digital filter coefficents */
-	/*w = 2.0*M_PI*fc; no pre-warping */
+	/* w = 2.0*M_PI*fc; no pre-warping */
 	w = discrete_current_context->sample_rate*2.0*tan(M_PI*fc/discrete_current_context->sample_rate); /* pre-warping */
 	two_over_T = 2.0*discrete_current_context->sample_rate;
 
@@ -197,8 +189,7 @@ void dst_filter1_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_FILTER2 - Generic 2nd order filter
  *
  * input[0]    - Enable input value
@@ -206,8 +197,7 @@ void dst_filter1_reset(struct node_description *node)
  * input[2]    - Frequency value (initialization only)
  * input[3]    - Damping value (initialization only)
  * input[4]    - Filter type (initialization only)
- *
- ************************************************************************/
+ */
 #define DST_FILTER2__ENABLE	(*(node->input[0]))
 #define DST_FILTER2__IN		(*(node->input[1]))
 #define DST_FILTER2__FREQ	(*(node->input[2]))
@@ -225,7 +215,7 @@ static void calculate_filter2_coefficients(double fc, double d, double type,
 	double two_over_T_squared = two_over_T * two_over_T;
 
 	/* calculate digital filter coefficents */
-	/*w = 2.0*M_PI*fc; no pre-warping */
+	/* w = 2.0*M_PI*fc; no pre-warping */
 	w = discrete_current_context->sample_rate*2.0*tan(M_PI*fc/discrete_current_context->sample_rate); /* pre-warping */
 	w_squared = w*w;
 
@@ -286,8 +276,7 @@ void dst_filter2_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_OP_AMP_FILT - Op Amp filter circuit RC filter
  *
  * input[0]    - Enable input value
@@ -298,7 +287,7 @@ void dst_filter2_reset(struct node_description *node)
  * also passed discrete_op_amp_filt_info structure
  *
  * Mar 2004, D Renaud.
- ************************************************************************/
+ */
 #define DST_OP_AMP_FILT__ENABLE	(*(node->input[0]))
 #define DST_OP_AMP_FILT__INP1	(*(node->input[1]))
 #define DST_OP_AMP_FILT__INP2	(*(node->input[2]))
@@ -374,9 +363,10 @@ void dst_op_amp_filt_step(struct node_description *node)
 				break;
 		}
 
-		/* Clip the output to the voltage rails.
-         * This way we get the original distortion in all it's glory.
-         */
+		/*
+		 * Clip the output to the voltage rails.
+		 * This way we get the original distortion in all it's glory.
+		 */
 		if (node->output > context->vP) node->output = context->vP;
 		if (node->output < context->vN) node->output = context->vN;
 		context->y1 = node->output - info->vRef;
@@ -418,7 +408,7 @@ void dst_op_amp_filt_reset(struct node_description *node)
 		context->vN =  info->vN + OP_AMP_VP_RAIL_OFFSET;
 
 		/* Work out the input resistance.  It is all input and bias resistors in parallel. */
-		context->rTotal  = 1.0 / info->r1;			// There has to be an R1.  Otherwise the table is wrong.
+		context->rTotal  = 1.0 / info->r1;			/* There has to be an R1.  Otherwise the table is wrong. */
 		if (info->r2 != 0) context->rTotal += 1.0 / info->r2;
 		if (info->r3 != 0) context->rTotal += 1.0 / info->r3;
 		context->rTotal = 1.0 / context->rTotal;
@@ -485,8 +475,7 @@ void dst_op_amp_filt_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_RCDISC -   Usage of node_description values for RC discharge
  *                (inverse slope of DST_RCFILTER)
  *
@@ -494,8 +483,7 @@ void dst_op_amp_filt_reset(struct node_description *node)
  * input[1]    - input value
  * input[2]    - Resistor value (initialization only)
  * input[3]    - Capacitor Value (initialization only)
- *
- ************************************************************************/
+ */
 #define DST_RCDISC__ENABLE	(*(node->input[0]))
 #define DST_RCDISC__IN		(*(node->input[1]))
 #define DST_RCDISC__R		(*(node->input[2]))
@@ -536,8 +524,7 @@ void dst_rcdisc_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_RCDISC2 -  Usage of node_description values for RC discharge
  *                Has switchable charge resistor/input
  *
@@ -547,8 +534,7 @@ void dst_rcdisc_reset(struct node_description *node)
  * input[3]    - input[1] value
  * input[4]    - Resistor1 value (initialization only)
  * input[5]    - Capacitor Value (initialization only)
- *
- ************************************************************************/
+ */
 #define DST_RCDISC2__ENABLE	(*(node->input[0]))
 #define DST_RCDISC2__IN0	(*(node->input[1]))
 #define DST_RCDISC2__R0		(*(node->input[2]))
@@ -562,7 +548,7 @@ void dst_rcdisc2_step(struct node_description *node)
 	struct dst_rcdisc_context *context = node->context;
 
 	/* Works differently to other as we are always on, no enable */
-	/* exponential based in difference between input/output   */
+	/* exponential based in difference between input/output */
 
 	diff = ((DST_RCDISC2__ENABLE == 0) ? DST_RCDISC2__IN0 : DST_RCDISC2__IN1) - node->output;
 	diff = diff - (diff * exp(discrete_current_context->sample_time / ((DST_RCDISC2__ENABLE == 0) ? context->exponent0 : context->exponent1)));
@@ -581,18 +567,15 @@ void dst_rcdisc2_reset(struct node_description *node)
 	context->exponent1=-1.0 * DST_RCDISC2__R1 * DST_RCDISC2__C;
 }
 
-/************************************************************************
- *
+/*
  * DST_RCDISC3 -  Usage of node_description values for RC discharge
- *
  *
  * input[0]    - Enable
  * input[1]    - input  value
  * input[2]    - Resistor0 value (initialization only)
  * input[4]    - Resistor1 value (initialization only)
  * input[5]    - Capacitor Value (initialization only)
- *
- ************************************************************************/
+ */
 #define DST_RCDISC3__ENABLE	(*(node->input[0]))
 #define DST_RCDISC3__IN		(*(node->input[1]))
 #define DST_RCDISC3__R1		(*(node->input[2]))
@@ -604,7 +587,7 @@ void dst_rcdisc3_step(struct node_description *node)
 	double diff;
 	struct dst_rcdisc_context *context = node->context;
 
-	/* Exponential based in difference between input/output   */
+	/* Exponential based in difference between input/output */
 
 	if(DST_RCDISC3__ENABLE)
 	{
@@ -640,8 +623,7 @@ void dst_rcdisc3_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_RCDISC4 -  Various charge/discharge circuits
  *
  * input[0]    - Enable input value
@@ -651,8 +633,7 @@ void dst_rcdisc3_reset(struct node_description *node)
  * input[4]    - C1 Capacitor Value (initialization only)
  * input[4]    - vP power source (initialization only)
  * input[4]    - circuit type (initialization only)
- *
- ************************************************************************/
+ */
 #define DST_RCDISC4__ENABLE	(*(node->input[0]))
 #define DST_RCDISC4__IN		(*(node->input[1]))
 #define DST_RCDISC4__R1		(*(node->input[2]))
@@ -719,9 +700,10 @@ void dst_rcdisc4_reset(struct node_description *node)
 	switch (context->type)
 	{
 		case 1:
-			/* We will simulate this as a voltage divider with 2 states depending
-             * on the input.  But we have to take the diodes into account.
-             */
+			/*
+			 * We will simulate this as a voltage divider with 2 states depending
+			 * on the input.  But we have to take the diodes into account.
+			 */
 			v = DST_RCDISC4__VP - .5;	/* diode drop */
 
 			/* When the input is 1, both R1 & R3 are basically in parallel. */
@@ -743,10 +725,11 @@ void dst_rcdisc4_reset(struct node_description *node)
 			break;
 
 		case 3:
-			/* We will simulate this as a voltage divider with 2 states depending
-             * on the input.  The 1k pullup is in parallel with the internal TTL
-             * resistance, so we will just use .5k in series with R1.
-             */
+			/*
+			 * We will simulate this as a voltage divider with 2 states depending
+			 * on the input.  The 1k pullup is in parallel with the internal TTL
+			 * resistance, so we will just use .5k in series with R1.
+			 */
 			r = 500.0 + DST_RCDISC4__R1;
 			context->v[1] = DST_RCDISC4__R2 / (r + DST_RCDISC4__R2) * (5.0 - 0.5);
 			rT = 1.0 / ( 1.0 / r + 1.0 / DST_RCDISC4__R2);
@@ -761,16 +744,14 @@ void dst_rcdisc4_reset(struct node_description *node)
 	}
 }
 
-/************************************************************************
- *
+/*
  * DST_RCDISC5 -  Diode in series with R//C
  *
  * input[0]    - Enable input value
  * input[1]    - input value
  * input[2]    - Resistor value (initialization only)
  * input[3]    - Capacitor Value (initialization only)
- *
- ************************************************************************/
+ */
 #define DST_RCDISC5__ENABLE	(*(node->input[0]))
 #define DST_RCDISC5__IN		(*(node->input[1]))
 #define DST_RCDISC5__R		(*(node->input[2]))
@@ -781,7 +762,7 @@ void dst_rcdisc5_step(struct node_description *node)
 	double diff,u;
 	struct dst_rcdisc_context *context = node->context;
 
-	/* Exponential based in difference between input/output   */
+	/* Exponential based in difference between input/output */
 
 	if(DST_RCDISC5__ENABLE)
 	{
@@ -812,8 +793,7 @@ void dst_rcdisc5_reset(struct node_description *node)
 	context->exponent0=-1.0 * DST_RCDISC5__R * DST_RCDISC5__C;
 }
 
-/************************************************************************
- *
+/*
  * DST_RCFILTER - Usage of node_description values for RC filter
  *
  * input[0]    - Enable input value
@@ -821,8 +801,7 @@ void dst_rcdisc5_reset(struct node_description *node)
  * input[2]    - Resistor value (initialization only)
  * input[3]    - Capacitor Value (initialization only)
  * input[4]    - Voltage reference. Usually 0V.
- *
- ************************************************************************/
+ */
 #define DST_RCFILTER__ENABLE		(*(node->input[0]))
 #define DST_RCFILTER__VIN		(*(node->input[1]))
 #define DST_RCFILTER__R			(*(node->input[2]))
@@ -833,9 +812,7 @@ void dst_rcfilter_step(struct node_description *node)
 {
 	struct dst_rcfilter_context *context = node->context;
 
-	/************************************************************************/
-	/* Next Value = PREV + (INPUT_VALUE - PREV)*(1-(EXP(-TIMEDELTA/RC)))    */
-	/************************************************************************/
+	/* Next Value = PREV + (INPUT_VALUE - PREV)*(1-(EXP(-TIMEDELTA/RC))) */
 
 	if(DST_RCFILTER__ENABLE)
 	{
@@ -862,16 +839,14 @@ void dst_rcfilter_reset(struct node_description *node)
 /* !!!!!!!!!!! NEW FILTERS for testing !!!!!!!!!!!!!!!!!!!!! */
 
 
-/************************************************************************
- *
+/*
  * DST_RCFILTERN - Usage of node_description values for RC filter
  *
  * input[0]    - Enable input value
  * input[1]    - input value
  * input[2]    - Resistor value (initialization only)
  * input[3]    - Capacitor Value (initialization only)
- *
- ************************************************************************/
+ */
 #define DST_RCFILTERN__ENABLE		(*(node->input[0]))
 #define DST_RCFILTERN__IN		(*(node->input[1]))
 #define DST_RCFILTERN__R		(*(node->input[2]))
@@ -886,8 +861,7 @@ void dst_rcfilterN_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_RCDISCN -   Usage of node_description values for RC discharge
  *                (inverse slope of DST_RCFILTER)
  *
@@ -895,8 +869,7 @@ void dst_rcfilterN_reset(struct node_description *node)
  * input[1]    - input value
  * input[2]    - Resistor value (initialization only)
  * input[3]    - Capacitor Value (initialization only)
- *
- ************************************************************************/
+ */
 #define DST_RCDISCN__ENABLE	(*(node->input[0]))
 #define DST_RCDISCN__IN		(*(node->input[1]))
 #define DST_RCDISCN__R		(*(node->input[2]))
@@ -932,8 +905,7 @@ void dst_rcdiscN_step(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DST_RCDISC2N -  Usage of node_description values for RC discharge
  *                Has switchable charge resistor/input
  *
@@ -943,8 +915,7 @@ void dst_rcdiscN_step(struct node_description *node)
  * input[3]    - input[1] value
  * input[4]    - Resistor1 value (initialization only)
  * input[5]    - Capacitor Value (initialization only)
- *
- ************************************************************************/
+ */
 #define DST_RCDISC2N__ENABLE		(*(node->input[0]))
 #define DST_RCDISC2N__IN0		(*(node->input[1]))
 #define DST_RCDISC2N__R0		(*(node->input[2]))

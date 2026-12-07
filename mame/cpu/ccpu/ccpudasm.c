@@ -1,14 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    ccpudasm.c
-    Core implementation for the portable Cinematronics CPU disassembler.
-
-    Written by Aaron Giles
-    Special thanks to Zonn Moore for his detailed documentation.
-
-***************************************************************************/
+/*
+ * Core implementation for the portable Cinematronics CPU disassembler.
+ *
+ * Written by Aaron Giles
+ * Special thanks to Zonn Moore for his detailed documentation.
+ */
 
 #include "ccpu.h"
 

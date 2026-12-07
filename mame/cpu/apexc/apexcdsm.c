@@ -1,12 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Raphael Nabet
 /*
-	cpu/apexc/apexcsm.c : APE(X)C CPU disassembler
-
-	By Raphael Nabet
-
-	see cpu/apexc.c for background and tech info
-*/
+ * APE(X)C CPU disassembler
+ *
+ * By Raphael Nabet
+ *
+ * see cpu/apexc.c for background and tech info
+ */
 
 
 #include "driver.h"
@@ -15,45 +15,45 @@
 #include "apexc.h"
 
 /*
-	Here is the format used for debugger output.
-
-	Since the only assembler for the APEXC that I know of uses numerical data
-	(yes, mnemonics are numbers), I do not know if there is an official way of writing
-	APEXC assembly on a text terminal.  The format I chose is closely inspired by
-	the assembly format found in Booth, but was slightly adapted to accomodate
-	the lack of subscripts and of a 'greater or equal' character.
-
-		Printed format						Name
-	0         1         2
-	012345678901234567890123456
-	Stop                (##/##)			one_address
-	I                   (##/##)			one_address
-	P                   (##/##)			one_address
-	B        <(##/##) >=(##/##)			branch
-	l (##)              (##/##)			shiftl
-	r (##)              (##/##)			shiftr
-	Illegal             (##/##)			one_address
-	X (##)    (##)      (##/##)			multiply
-	X         (##)      (##/##)			multiply
-	+c        (##/##)   (##/##)			two_address
-	-c        (##/##)   (##/##)			two_address
-	+         (##/##)   (##/##)			two_address
-	-         (##/##)   (##/##)			two_address
-	T         (##/##)   (##/##)			two_address
-	R  (1-##) (##/##)   (##/##)			store
-	R (##-32) (##/##)   (##/##)			store
-	R         (##/##)   (##/##)			store
-	A  (1-##) (##/##)   (##/##)			store
-	A (##-32) (##/##)   (##/##)			store
-	A         (##/##)   (##/##)			store
-	S         (##)      (##/##)			swap
-	+--------++--------++-----+
-	mnemonic   X field  Y field
-	 field
-
-	For vector instructions, replace the first space on the right of the mnemonic
-	with a 'v'.
-*/
+ * Here is the format used for debugger output.
+ *
+ * Since the only assembler for the APEXC that I know of uses numerical data
+ * (yes, mnemonics are numbers), I do not know if there is an official way of writing
+ * APEXC assembly on a text terminal.  The format I chose is closely inspired by
+ * the assembly format found in Booth, but was slightly adapted to accomodate
+ * the lack of subscripts and of a 'greater or equal' character.
+ *
+ *     Printed format                      Name
+ * 0         1         2
+ * 012345678901234567890123456
+ * Stop                (##/##)         one_address
+ * I                   (##/##)         one_address
+ * P                   (##/##)         one_address
+ * B        <(##/##) >=(##/##)         branch
+ * l (##)              (##/##)         shiftl
+ * r (##)              (##/##)         shiftr
+ * Illegal             (##/##)         one_address
+ * X (##)    (##)      (##/##)         multiply
+ * X         (##)      (##/##)         multiply
+ * +c        (##/##)   (##/##)         two_address
+ * -c        (##/##)   (##/##)         two_address
+ * +         (##/##)   (##/##)         two_address
+ * -         (##/##)   (##/##)         two_address
+ * T         (##/##)   (##/##)         two_address
+ * R  (1-##) (##/##)   (##/##)         store
+ * R (##-32) (##/##)   (##/##)         store
+ * R         (##/##)   (##/##)         store
+ * A  (1-##) (##/##)   (##/##)         store
+ * A (##-32) (##/##)   (##/##)         store
+ * A         (##/##)   (##/##)         store
+ * S         (##)      (##/##)         swap
+ * +--------++--------++-----+
+ * mnemonic   X field  Y field
+ *  field
+ *
+ * For vector instructions, replace the first space on the right of the mnemonic
+ * with a 'v'.
+ */
 typedef struct instr_desc
 {
 	const char *mnemonic;

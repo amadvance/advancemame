@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ryan Holtz, Aaron Giles
-/* Pioneer LD-V1000 laserdisc player simulation. */
+/*
+ * Pioneer LD-V1000 laserdisc player simulation.
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -916,7 +918,9 @@ void ldv1000_video(mame_bitmap *bitmap, const rectangle *cliprect)
 	else fillbitmap(bitmap, 0, cliprect);
 }
 
-/* The parallel HLE player and the firmware-driven player share one AV transport. */
+/**
+ * The parallel HLE player and the firmware-driven player share one AV transport.
+ */
 void laserdisc_raw_set_audio_hook(void (*hook)(int sample_rate, int samples, const INT16 *ch1))
 {
 	audio_hook = hook;

@@ -1,129 +1,117 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/***************************************************************************
-
-Ninja Gaiden memory map (preliminary)
-
-000000-03ffff ROM
-060000-063fff RAM
-070000-070fff Video RAM (text layer)
-072000-075fff VRAM (backgrounds)
-076000-077fff Sprite RAM
-078000-079fff Palette RAM
-
-07a100-07a1ff Unknown
-
-memory mapped ports:
-
-read:
-07a001    IN0
-07a002    IN2
-07a003    IN1
-07a004    DWSB
-07a005    DSWA
-see the input_ports definition below for details on the input bits
-
-write:
-07a104-07a105 text  layer Y scroll
-07a10c-07a10d text  layer X scroll
-07a204-07a205 front layer Y scroll
-07a20c-07a20d front layer X scroll
-07a304-07a305 back  layer Y scroll
-07a30c-07a30d back  layer X scroll
-
-Notes:
-- The sprite Y size control is slightly different from gaiden/wildfang to
-  raiga. In the first two, size X and Y change together, while in the latter
-  they are changed independently. This is handled with a variable set in
-  DRIVER_INIT, but it might also be a selectable hardware feature, since
-  the two extra bits used by raiga are perfectly merged with the rest.
-  Raiga also uses more sprites than the others, but there's no way to tell
-  if hardware is more powerful or the extra sprites were just not needed
-  in the earlier games.
-
-- The hardware supports blending sprites and background.
-  There are 3 copies of the palette;
-  - one for pixels that aren't blended
-  - one for pixels that are behind the object that will be blended
-  - one for the object that will be blended
-  Blending is performed by switching to the appropriate palettes for the
-  pixels behind the blended object and the object itself, and then adding
-  the RGB values.
-
-todo:
-
-- make sure all of the protection accesses in raiga are handled correctly.
-- work out how lower priority sprites are affected by blended sprites.
-
-***************************************************************************/
-/***************************************************************************
-
-Strato Fighter (US version)
-Tecmo, 1991
-
-
-PCB Layout
-----------
-
-Top Board
----------
-0210-A
-MG-Y.VO
------------------------------------------------
-|         MN50005XTA         4MHz  DSW2 DSW1  |
-|                    6264 6264       8049     |
-|           IOP8     1.3S 2.4S                |
-|24MHz                                        |
-|                                             |
-|18.432MHz                                   J|
-|                                             |
-|              68000P10                      A|
-|                                             |
-|          6116                              M|
-|          6116                               |
-|          6116                              M|
-|                                             |
-|                                            A|
-|                                             |
-|              6264    YM2203  YM3014         |
-|       Z80    3.4B                           |
-| 4MHz  6295   4.4A    YM2203  YM3014         |
------------------------------------------------
-
-Bottom Board
-------------
-0210-B
-MG-Y.VO
------------------------------------------------
-|                TECMO-5                      |
-|               -----------                   |
-|               | TECMO-06|                   |
-| ROM.M1 ROM.M3 | YM6048  |     6264          |
-|               -----------     6264          |
-|   4164  4164  4164  4164                    |
-|   4164  4164  4164  4164                    |
-|   4164  4164  4164  4164                    |
-|                                             |
-|                                             |
-|        TECMO-3      TECMO-3      TECMO-3    |
-| TECMO-4      TECMO-4      TECMO-4           |
-|                                             |
-|                                             |
-|                                             |
-|  6264  6264   6116   6116   6264            |
-| ROM.1B        ROM.4B        6116            |
-|                             ROM.7A          |
------------------------------------------------
-
-Notes:
-    68k clock:      9.216 MHz (18.432 / 2)
-    Z80 clock:      4.000 MHz
-    YM2203 clock:       4.000 MHz
-    MSM6295 clock:  1.000 MHz (samplerate 7575Hz, i.e. / 132)
-
-    IOP8 manufactured by Ricoh. Full part number: RICOH EPLIOP8BP (PAL or PIC?)
-
-***************************************************************************/
+/*
+ * Ninja Gaiden memory map (preliminary)
+ *
+ * 000000-03ffff ROM
+ * 060000-063fff RAM
+ * 070000-070fff Video RAM (text layer)
+ * 072000-075fff VRAM (backgrounds)
+ * 076000-077fff Sprite RAM
+ * 078000-079fff Palette RAM
+ *
+ * 07a100-07a1ff Unknown
+ *
+ * memory mapped ports:
+ *
+ * read:
+ * 07a001    IN0
+ * 07a002    IN2
+ * 07a003    IN1
+ * 07a004    DWSB
+ * 07a005    DSWA
+ * see the input_ports definition below for details on the input bits
+ *
+ * write:
+ * 07a104-07a105 text  layer Y scroll
+ * 07a10c-07a10d text  layer X scroll
+ * 07a204-07a205 front layer Y scroll
+ * 07a20c-07a20d front layer X scroll
+ * 07a304-07a305 back  layer Y scroll
+ * 07a30c-07a30d back  layer X scroll
+ *
+ * Notes:
+ * - The sprite Y size control is slightly different from gaiden/wildfang to
+ *   raiga. In the first two, size X and Y change together, while in the latter
+ *   they are changed independently. This is handled with a variable set in
+ *   DRIVER_INIT, but it might also be a selectable hardware feature, since
+ *   the two extra bits used by raiga are perfectly merged with the rest.
+ *   Raiga also uses more sprites than the others, but there's no way to tell
+ *   if hardware is more powerful or the extra sprites were just not needed
+ *   in the earlier games.
+ *
+ * - The hardware supports blending sprites and background.
+ *   There are 3 copies of the palette;
+ *   - one for pixels that aren't blended
+ *   - one for pixels that are behind the object that will be blended
+ *   - one for the object that will be blended
+ *   Blending is performed by switching to the appropriate palettes for the
+ *   pixels behind the blended object and the object itself, and then adding
+ *   the RGB values.
+ *
+ * todo:
+ *
+ * - make sure all of the protection accesses in raiga are handled correctly.
+ * - work out how lower priority sprites are affected by blended sprites.
+ */
+/*
+ * Strato Fighter (US version)
+ * Tecmo, 1991
+ *
+ * PCB Layout
+ *
+ * Top Board
+ * 0210-A
+ * MG-Y.VO
+ * |         MN50005XTA         4MHz  DSW2 DSW1  |
+ * |                    6264 6264       8049     |
+ * |           IOP8     1.3S 2.4S                |
+ * |24MHz                                        |
+ * |                                             |
+ * |18.432MHz                                   J|
+ * |                                             |
+ * |              68000P10                      A|
+ * |                                             |
+ * |          6116                              M|
+ * |          6116                               |
+ * |          6116                              M|
+ * |                                             |
+ * |                                            A|
+ * |                                             |
+ * |              6264    YM2203  YM3014         |
+ * |       Z80    3.4B                           |
+ * | 4MHz  6295   4.4A    YM2203  YM3014         |
+ *
+ * Bottom Board
+ * 0210-B
+ * MG-Y.VO
+ * |                TECMO-5                      |
+ * |               -----------                   |
+ * |               | TECMO-06|                   |
+ * | ROM.M1 ROM.M3 | YM6048  |     6264          |
+ * |               -----------     6264          |
+ * |   4164  4164  4164  4164                    |
+ * |   4164  4164  4164  4164                    |
+ * |   4164  4164  4164  4164                    |
+ * |                                             |
+ * |                                             |
+ * |        TECMO-3      TECMO-3      TECMO-3    |
+ * | TECMO-4      TECMO-4      TECMO-4           |
+ * |                                             |
+ * |                                             |
+ * |                                             |
+ * |  6264  6264   6116   6116   6264            |
+ * | ROM.1B        ROM.4B        6116            |
+ * |                             ROM.7A          |
+ *
+ * Notes:
+ *     68k clock:      9.216 MHz (18.432 / 2)
+ *     Z80 clock:      4.000 MHz
+ *     YM2203 clock:       4.000 MHz
+ *     MSM6295 clock:  1.000 MHz (samplerate 7575Hz, i.e. / 132)
+ *
+ *     IOP8 manufactured by Ricoh. Full part number: RICOH EPLIOP8BP (PAL or PIC?)
+ */
 
 
 #include "driver.h"
@@ -248,47 +236,44 @@ static READ16_HANDLER( wildfang_protection_r )
 
 
 /*
-
-Raiga Protection
-MCU read routine is at D9CE
-
-startup codes
-
-it reads 00/36/0e/11/33/34/2d, fetching some code copied to RAM,
-and a value which is used as an offset to point to the code in RAM.
-19/12/31/28 are read repeatedly, from the interrupt, and the returned
-value chanes, some kind of mode set command?
-
-level codes
-
-00 | score screen after level 1 (5457)
-01 | score screen after level 2 (494e)
-02 | score screen after level 3 (5f4b)
-03 | score screen after level 4 (4149)
-04 | score screen after level 5 (5345)
-05 | score screen after level 6 + first loop end sequence (525f)
-06 | score screen after second loop level 1 (4d49)
-07 | score screen after second loop level 2 (5941)
-08 | score screen after second loop level 3 (5241)
-09 | score screen after second loop level 4 (5349)
-0a | score screen after second loop level 5 (4d4f)
-0b | score screen after second loop level 6 + final end sequence (4a49)
-
-
-other game codes
-
-13 | Game over (594f)
-15 | at the start of second level attract mode (4e75)
-1c | start of level 4 attract mode (4e75)
-1e | after continue .. (5349)
-23 | after entering hi-score (4e75)
-25 | after attract level 1 (4849)
-2b | after japan / wdud screen, to get back to 'tecmo presents' (524f)
-
-also bonus life + when the boss appears but I think they use the
-same commands as some of the above
-
-*/
+ * Raiga Protection
+ * MCU read routine is at D9CE
+ *
+ * startup codes
+ *
+ * it reads 00/36/0e/11/33/34/2d, fetching some code copied to RAM,
+ * and a value which is used as an offset to point to the code in RAM.
+ * 19/12/31/28 are read repeatedly, from the interrupt, and the returned
+ * value chanes, some kind of mode set command?
+ *
+ * level codes
+ *
+ * 00 | score screen after level 1 (5457)
+ * 01 | score screen after level 2 (494e)
+ * 02 | score screen after level 3 (5f4b)
+ * 03 | score screen after level 4 (4149)
+ * 04 | score screen after level 5 (5345)
+ * 05 | score screen after level 6 + first loop end sequence (525f)
+ * 06 | score screen after second loop level 1 (4d49)
+ * 07 | score screen after second loop level 2 (5941)
+ * 08 | score screen after second loop level 3 (5241)
+ * 09 | score screen after second loop level 4 (5349)
+ * 0a | score screen after second loop level 5 (4d4f)
+ * 0b | score screen after second loop level 6 + final end sequence (4a49)
+ *
+ * other game codes
+ *
+ * 13 | Game over (594f)
+ * 15 | at the start of second level attract mode (4e75)
+ * 1c | start of level 4 attract mode (4e75)
+ * 1e | after continue .. (5349)
+ * 23 | after entering hi-score (4e75)
+ * 25 | after attract level 1 (4849)
+ * 2b | after japan / wdud screen, to get back to 'tecmo presents' (524f)
+ *
+ * also bonus life + when the boss appears but I think they use the
+ * same commands as some of the above
+ */
 
 /* these are used during startup */
 static int jumppoints_00[0x100] =
@@ -437,7 +422,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xdfff) AM_READ(MRA8_ROM)
-	AM_RANGE(0xe000, 0xefff) AM_READ(MRA8_RAM) // raiga only?
+	AM_RANGE(0xe000, 0xefff) AM_READ(MRA8_RAM) /* raiga only? */
 	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xf800, 0xf800) AM_READ(OKIM6295_status_0_r)
 	AM_RANGE(0xfc00, 0xfc00) AM_READ(MRA8_NOP)	/* ?? */
@@ -446,7 +431,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xdfff) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0xe000, 0xefff) AM_WRITE(MWA8_RAM) // raiga only?
+	AM_RANGE(0xe000, 0xefff) AM_WRITE(MWA8_RAM) /* raiga only? */
 	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0xf800, 0xf800) AM_WRITE(OKIM6295_data_0_w)
 	AM_RANGE(0xf810, 0xf810) AM_WRITE(YM2203_control_port_0_w)
@@ -610,7 +595,7 @@ INPUT_PORTS_START( wildfang )
 	PORT_DIPSETTING(      0x8000, "1" )
 	PORT_DIPSETTING(      0xc000, "2" )
 	PORT_DIPSETTING(      0x4000, "3" )
-/*  PORT_DIPSETTING(      0x0000, "2" ) */
+/* PORT_DIPSETTING(      0x0000, "2" ) */
 	/* When bit 0 is On,  use bits 4 and 5 for difficulty */
 	PORT_DIPNAME( 0x3000, 0x3000, "Difficulty (Tecmo Knight)" )
 	PORT_DIPSETTING(      0x3000, DEF_STR( Easy ) )
@@ -626,7 +611,7 @@ INPUT_PORTS_START( wildfang )
 	PORT_DIPNAME( 0x0200, 0x0200, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0200, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0100, 0x0100, "Title" )	// also affects Difficulty Table (see above)
+	PORT_DIPNAME( 0x0100, 0x0100, "Title" )	/* also affects Difficulty Table (see above) */
 	PORT_DIPSETTING(      0x0100, "Wild Fang" )
 	PORT_DIPSETTING(      0x0000, "Tecmo Knight" )
 INPUT_PORTS_END
@@ -691,7 +676,7 @@ INPUT_PORTS_START( tknight )
 	PORT_DIPSETTING(      0x8000, "1" )
 	PORT_DIPSETTING(      0xc000, "2" )
 	PORT_DIPSETTING(      0x4000, "3" )
-/*  PORT_DIPSETTING(      0x0000, "2" ) */
+/* PORT_DIPSETTING(      0x0000, "2" ) */
 	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -958,7 +943,9 @@ static const gfx_decode drgnbowl_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/* handler called by the 2203 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 2203 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -1060,12 +1047,6 @@ static MACHINE_DRIVER_START( drgnbowl )
 	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( shadoww )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 2*128k for 68000 code */
@@ -1325,50 +1306,49 @@ ROM_START( raiga )
 ROM_END
 
 /*
-Dragon Bowl
-Nics, 1992
-
-PCB Layout
-----------
-
-D.B.001 (sticker)
-|------------------------------------------------------|
-|   1.2R 2.3R               15.5R  17.6R  19.7R  21.8R |
-|   6116 3.3Q               14.5Q  16.6Q  18.7Q  20.8Q |
-|   Z80        6295     |--------|                     |
-|   3569  12MHz         |        |                     |
-|7105       PAL         | FPGA   |            6116     |
-|                       |        |                     |
-|    DIPA               |--------|   22.6M             |
-|J          PAL                      6116              |
-|A          |-------------|          6116              |
-|M          |    68000    |                            |
-|M   DIPB   |-------------|                            |
-|A            6264  6264                       2018    |
-|             4.3H  5.4H                 PAL   2018    |
-|                                                      |
-|                           |--------|                 |
-|        20MHz              |        |                 |
-|        6116               | FPGA   |                 |
-|        6116               |        |                 |
-|        6264   6264        |--------|                 |
-|                           7.5B   9.6B   11.7B  13.8B |
-|                           6.5A   8.6A   10.7A  12.8A |
-|------------------------------------------------------|
-Notes:
-      68000 : Motorola MC68000P10 CPU running at 10.000MHz [20/2] (DIP64)
-      Z80   : Goldstar Z8400B running at 6.000MHz [12/2] (DIP40)
-      6295  : Oki M6295 running at 1.000MHz [12/12] (QFP44), sample rate = 1000000 / 132
-      3569  : Looks like YM3812 or YM3526 or some other YM compatible YM35xx DIP24 chip.
-              Input clock is 4MHz on pin 24 and output clock is 2MHz on pin 23 (tied to DAC)
-      7105  : Likely YM3012 compatible DAC (pin 2 has 2MHz clock)
-      FPGA  : Unknown FPGA (x2, PLCC84)
-      2018  : 2K x8 SRAM (x2, NDIP24)
-      6116  : 2K x8 SRAM (x6, DIP24)
-      6264  : 8K x8 SRAM (x4, DIP28)
-      DIPA/B: 8 position DIP Switches
-      VSync : 60Hz
-*/
+ * Dragon Bowl
+ * Nics, 1992
+ *
+ * PCB Layout
+ *
+ * D.B.001 (sticker)
+ * |------------------------------------------------------|
+ * |   1.2R 2.3R               15.5R  17.6R  19.7R  21.8R |
+ * |   6116 3.3Q               14.5Q  16.6Q  18.7Q  20.8Q |
+ * |   Z80        6295     |--------|                     |
+ * |   3569  12MHz         |        |                     |
+ * |7105       PAL         | FPGA   |            6116     |
+ * |                       |        |                     |
+ * |    DIPA               |--------|   22.6M             |
+ * |J          PAL                      6116              |
+ * |A          |-------------|          6116              |
+ * |M          |    68000    |                            |
+ * |M   DIPB   |-------------|                            |
+ * |A            6264  6264                       2018    |
+ * |             4.3H  5.4H                 PAL   2018    |
+ * |                                                      |
+ * |                           |--------|                 |
+ * |        20MHz              |        |                 |
+ * |        6116               | FPGA   |                 |
+ * |        6116               |        |                 |
+ * |        6264   6264        |--------|                 |
+ * |                           7.5B   9.6B   11.7B  13.8B |
+ * |                           6.5A   8.6A   10.7A  12.8A |
+ * |------------------------------------------------------|
+ * Notes:
+ *       68000 : Motorola MC68000P10 CPU running at 10.000MHz [20/2] (DIP64)
+ *       Z80   : Goldstar Z8400B running at 6.000MHz [12/2] (DIP40)
+ *       6295  : Oki M6295 running at 1.000MHz [12/12] (QFP44), sample rate = 1000000 / 132
+ *       3569  : Looks like YM3812 or YM3526 or some other YM compatible YM35xx DIP24 chip.
+ *               Input clock is 4MHz on pin 24 and output clock is 2MHz on pin 23 (tied to DAC)
+ *       7105  : Likely YM3012 compatible DAC (pin 2 has 2MHz clock)
+ *       FPGA  : Unknown FPGA (x2, PLCC84)
+ *       2018  : 2K x8 SRAM (x2, NDIP24)
+ *       6116  : 2K x8 SRAM (x6, DIP24)
+ *       6264  : 8K x8 SRAM (x4, DIP28)
+ *       DIPA/B: 8 position DIP Switches
+ *       VSync : 60Hz
+ */
 
 ROM_START( drgnbowl )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 2*128k for 68000 code */

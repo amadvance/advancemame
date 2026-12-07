@@ -1,42 +1,38 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Raphael Nabet, R. Belmont
-/*********************************************************************
-
-	sonydriv.c
-
-	Apple/Sony 3.5" floppy drive emulation (to be interfaced with iwm.c)
-
-	Nate Woods, Raphael Nabet
-
-	This floppy drive was present in all variants of Lisa 2 (including Mac XL),
-	and in all Macintosh in production before 1988, when SIWM and superdrive
-	were introduced.
-
-	There were two variants :
-	- A single-sided 400k unit which was used on Lisa 2/Mac XL, and Macintosh
-	  128k/512k.  This unit needs the computer to send the proper pulses to
-	  control the drive motor rotation.  It can be connected to all early
-	  Macintosh (but not Mac Classic?) as an external unit.
-	- A double-sided 800k unit which was used on Macintosh Plus, 512ke, and
-	  early SE and II*.  This unit generates its own drive motor rotation
-	  control signals.  It can be connected to earlier (and later) Macintosh as
-	  an external or internal unit.  Some Lisa2/10 and Mac XL were upgraded to
-	  use it, too, but a fdc ROM upgrade was required.
-
-	* Note: I don't know for sure whether some Mac II were actually produced
-	  with a Superdrive unit, though Apple did sell an upgrade kit, made of
-	  a Superdrive unit, a SIWM controller and upgraded systems ROMs, which
-	  added HD and MFM support to existing Macintosh II.
-
-	TODO :
-	* bare images are supposed to be in Macintosh format (look for formatByte
-	  in sony_floppy_init(), and you will understand).  We need to support
-	  Lisa, Apple II...
-	* support for other image formats?
-	* should we support more than 2 floppy disk units? (Mac SE *MAY* have
-	  supported 3 drives)
-
-*********************************************************************/
+/*
+ * Apple/Sony 3.5" floppy drive emulation (to be interfaced with iwm.c)
+ *
+ * Nate Woods, Raphael Nabet
+ *
+ * This floppy drive was present in all variants of Lisa 2 (including Mac XL),
+ * and in all Macintosh in production before 1988, when SIWM and superdrive
+ * were introduced.
+ *
+ * There were two variants :
+ * - A single-sided 400k unit which was used on Lisa 2/Mac XL, and Macintosh
+ *   128k/512k.  This unit needs the computer to send the proper pulses to
+ *   control the drive motor rotation.  It can be connected to all early
+ *   Macintosh (but not Mac Classic?) as an external unit.
+ * - A double-sided 800k unit which was used on Macintosh Plus, 512ke, and
+ *   early SE and II*.  This unit generates its own drive motor rotation
+ *   control signals.  It can be connected to earlier (and later) Macintosh as
+ *   an external or internal unit.  Some Lisa2/10 and Mac XL were upgraded to
+ *   use it, too, but a fdc ROM upgrade was required.
+ *
+ * * Note: I don't know for sure whether some Mac II were actually produced
+ *   with a Superdrive unit, though Apple did sell an upgrade kit, made of
+ *   a Superdrive unit, a SIWM controller and upgraded systems ROMs, which
+ *   added HD and MFM support to existing Macintosh II.
+ *
+ * TODO :
+ * * bare images are supposed to be in Macintosh format (look for formatByte
+ *   in sony_floppy_init(), and you will understand).  We need to support
+ *   Lisa, Apple II...
+ * * support for other image formats?
+ * * should we support more than 2 floppy disk units? (Mac SE *MAY* have
+ *   supported 3 drives)
+ */
 
 #include "sonydriv.h"
 #include "mame.h"
@@ -57,9 +53,7 @@
 
 static const device_class parent_devclass = { floppy_device_getinfo, NULL };
 
-/*
-	These lines are normally connected to the PHI0-PHI3 lines of the IWM
-*/
+/* These lines are normally connected to the PHI0-PHI3 lines of the IWM */
 enum
 {
 	SONY_CA0		= 0x01,
@@ -77,9 +71,9 @@ static int sony_sel_line;			/* one single line Is 0 or 1 */
 static unsigned int rotation_speed;		/* drive rotation speed - ignored if ext_speed_control == 0 */
 
 /*
-	Structure that describes the state of a floppy drive, and the associated
-	disk image
-*/
+ * Structure that describes the state of a floppy drive, and the associated
+ * disk image
+ */
 typedef struct
 {
 	mess_image *img;
@@ -102,7 +96,9 @@ static floppy sony_floppy[2];			/* data for two floppy disk units */
 
 
 
-/* bit of code used in several places - I am unsure why it is here */
+/**
+ * Bit of code used in several places - I am unsure why it is here
+ */
 static int sony_enable2(void)
 {
 	return (sony_lines & SONY_CA1) && (sony_lines & SONY_LSTRB);
@@ -334,12 +330,13 @@ int sony_read_status(void)
 			result = f->disk_switched;
 			break;
 		case 0x0d:	/* Unknown */
-			/* I'm not sure what this one does, but the Mac Plus executes the
+			/*
+			 * I'm not sure what this one does, but the Mac Plus executes the
 			 * following code that uses this status:
 			 *
-			 *	417E52: moveq   #$d, D0		; Status 0x0d
-			 *	417E54: bsr     4185fe		; Query IWM status
-			 *	417E58: bmi     417e82		; If result=1, then skip
+			 *  417E52: moveq   #$d, D0     ; Status 0x0d
+			 *  417E54: bsr     4185fe      ; Query IWM status
+			 *  417E58: bmi     417e82      ; If result=1, then skip
 			 *
 			 * This code is called in the Sony driver's open method, and
 			 * _AddDrive does not get called if this status 0x0d returns 1.
@@ -510,13 +507,13 @@ void sonydriv_device_getinfo(const device_class *devclass, UINT32 state, union d
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:				info->i = 2; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_DEV_TAG:			strcpy(info->s = device_temp_str(), "sonydriv"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_UNLOAD:			info->unload = device_unload_sonydriv_floppy; break;
 		case DEVINFO_PTR_FLOPPY_OPTIONS:
 			if (device_get_info_int(devclass, DEVINFO_INT_SONYDRIV_ALLOWABLE_SIZES) & SONY_FLOPPY_SUPPORT2IMG)

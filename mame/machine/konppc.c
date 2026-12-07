@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
-/* Konami PowerPC-based 3D games common functions */
+/*
+ * Konami PowerPC-based 3D games common functions
+ */
 
 #include "driver.h"
 #include "cpu/sharc/sharc.h"
@@ -38,8 +40,6 @@ static int nwk_fifo_mask;
 static int k033906_reg_set[MAX_CG_BOARDS];
 static UINT32 *k033906_reg[MAX_CG_BOARDS];
 static UINT32 *k033906_ram[MAX_CG_BOARDS];
-
-/*****************************************************************************/
 
 void init_konami_cgboard(int board_id, int type)
 {
@@ -106,10 +106,9 @@ void set_cgboard_texture_bank(int bank)
 	cgboard_texture_bank = bank;
 }
 
-/*****************************************************************************/
-
-/* CG Board DSP interface for PowerPC */
-
+/**
+ * CG Board DSP interface for PowerPC
+ */
 READ32_HANDLER( cgboard_dsp_comm_r_ppc )
 {
 	if (cgboard_id >= num_cgboards)
@@ -251,15 +250,15 @@ WRITE32_HANDLER( cgboard_dsp_shared_w_ppc )
 {
 	if (cgboard_id >= num_cgboards)
 		return;
-	cpu_trigger(10000);		// Remove the timeout (a part of the GTI Club FIFO test workaround)
+	cpu_trigger(10000);		/* Remove the timeout (a part of the GTI Club FIFO test workaround) */
 	COMBINE_DATA(dsp_shared_ram[cgboard_id] + (offset + (dsp_shared_ram_bank[cgboard_id] * 0x4000)));
 }
 
-/*****************************************************************************/
-
 /* CG Board DSP interface for SHARC */
 
-/* the host board selector does not change the board wired to this DSP */
+/**
+ * The host board selector does not change the board wired to this DSP
+ */
 READ32_HANDLER( cgboard_dsp_comm_r_sharc )
 {
 	int board = cpu_getactivecpu() - 2;
@@ -338,10 +337,9 @@ WRITE32_HANDLER( cgboard_dsp_shared_w_sharc )
 	}
 }
 
-/*****************************************************************************/
-
-/* CG Board DSP interface for the SHARC of a specific board */
-
+/**
+ * CG Board DSP interface for the SHARC of a specific board
+ */
 static UINT32 board_comm_sharc_r(int board, offs_t offset)
 {
 	return dsp_comm_ppc[board][offset];
@@ -526,8 +524,6 @@ READ32_HANDLER( cgboard_1_k033906_r ) { return board_k033906_r(1, offset); }
 WRITE32_HANDLER( cgboard_1_k033906_w ) { board_k033906_w(1, offset, data); }
 READ32_HANDLER( nwk_voodoo_1_r ) { return board_nwk_voodoo_r(1, offset, mem_mask); }
 WRITE32_HANDLER( nwk_voodoo_fifo_1_w ) { board_nwk_voodoo_fifo_w(1, offset, data, mem_mask); }
-
-/*****************************************************************************/
 
 #define LED_ON		0xff00ff00
 

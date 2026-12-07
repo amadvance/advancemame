@@ -1,54 +1,50 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Pierpaolo Prazzoli
-/******************************************************************************************
-
-Sengoku Mahjong (c) 1991 Sigma
-
-driver by Angelo Salese & Pierpaolo Prazzoli
-
-Based on the D-Con driver.
-
-TODO:
-- Find tilemap enable registers (needed especially when you coin up at the intro).
-- Missing NVRAM emulation. (?)
-  At startup a "Warning : Data in stock is wrong check ram" message appears because of that.
-
-Notes:
-- Some strings written in the sound rom:
-  "SENGOKU-MAHJONG Z80 PROGRAM ROM VERSION 1.00 WRITTEN BY K.SAEKI" at location 0x00c0-0x00ff.
-  "Copyright 1990/1991 Sigma" at location 0x770-0x789.
-
-- To bypass the startup message, toggle "Reset" dip-switch or reset with F3.
-
-
-CPU:    uPD70116C-8 (V30)
-Sound:  Z80-A
-        YM3812
-        M6295
-OSC:    14.31818MHz
-        16.000MHz
-Chips:  SEI0100
-        SEI0160
-        SEI0200
-        SEI0210
-        SEI0220
-
-
-MAH1-1-1.915  samples
-
-MAH1-2-1.013  sound prg. (ic1013:27c512)
-
-MM01-1-1.21   main prg.
-MM01-2-1.24
-
-RS006.89      video timing?
-
-RSSENGO0.64   chr.
-RSSENGO1.68
-
-RSSENGO2.72   chr.
-
-*******************************************************************************************/
+/*
+ * Sengoku Mahjong (c) 1991 Sigma
+ *
+ * driver by Angelo Salese & Pierpaolo Prazzoli
+ *
+ * Based on the D-Con driver.
+ *
+ * TODO:
+ * - Find tilemap enable registers (needed especially when you coin up at the intro).
+ * - Missing NVRAM emulation. (?)
+ *   At startup a "Warning : Data in stock is wrong check ram" message appears because of that.
+ *
+ * Notes:
+ * - Some strings written in the sound rom:
+ *   "SENGOKU-MAHJONG Z80 PROGRAM ROM VERSION 1.00 WRITTEN BY K.SAEKI" at location 0x00c0-0x00ff.
+ *   "Copyright 1990/1991 Sigma" at location 0x770-0x789.
+ *
+ * - To bypass the startup message, toggle "Reset" dip-switch or reset with F3.
+ *
+ * CPU:    uPD70116C-8 (V30)
+ * Sound:  Z80-A
+ *         YM3812
+ *         M6295
+ * OSC:    14.31818MHz
+ *         16.000MHz
+ * Chips:  SEI0100
+ *         SEI0160
+ *         SEI0200
+ *         SEI0210
+ *         SEI0220
+ *
+ * MAH1-1-1.915  samples
+ *
+ * MAH1-2-1.013  sound prg. (ic1013:27c512)
+ *
+ * MM01-1-1.21   main prg.
+ * MM01-2-1.24
+ *
+ * RS006.89      video timing?
+ *
+ * RSSENGO0.64   chr.
+ * RSSENGO1.68
+ *
+ * RSSENGO2.72   chr.
+ */
 
 #include "driver.h"
 #include "sndhrdw/seibu.h"
@@ -64,7 +60,9 @@ WRITE8_HANDLER( sengokmj_txvram_w );
 VIDEO_START( sengokmj );
 VIDEO_UPDATE( sengokmj );
 
-/* Multiplexer device for the mahjong panel */
+/**
+ * Multiplexer device for the mahjong panel
+ */
 static READ8_HANDLER( mahjong_panel_r )
 {
 	if(!offset)
@@ -102,7 +100,7 @@ static WRITE8_HANDLER( sengokmj_out_w )
 
 		old = data;
 
-	// data & 2 -> hopper related ?
+	/* data & 2 -> hopper related ? */
 	}
 }
 
@@ -110,7 +108,7 @@ static WRITE8_HANDLER( sengokmj_out_w )
 static ADDRESS_MAP_START( sengokmj_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x003ff) AM_RAM
 	AM_RANGE(0x01000, 0x011ff) AM_RAM
-	AM_RANGE(0x01234, 0x01239) AM_NOP // ?
+	AM_RANGE(0x01234, 0x01239) AM_NOP /* ? */
 	AM_RANGE(0x06000, 0x067ff) AM_RAM
 	AM_RANGE(0x07800, 0x097ff) AM_RAM
 	AM_RANGE(0x09800, 0x099ff) AM_RAM
@@ -128,10 +126,10 @@ static ADDRESS_MAP_START( sengokmj_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x4000, 0x400f) AM_READWRITE(seibu_main_v30_r, seibu_main_v30_w)
 	AM_RANGE(0x8000, 0x800f) AM_MIRROR(0x30) AM_WRITE(seibu_main_v30_w)
 	AM_RANGE(0x8040, 0x804f) AM_WRITE(seibu_main_v30_w)
-	AM_RANGE(0x8100, 0x8101) AM_WRITENOP // always 0
+	AM_RANGE(0x8100, 0x8101) AM_WRITENOP /* always 0 */
 	AM_RANGE(0x8180, 0x8181) AM_WRITE(sengokmj_out_w)
-	AM_RANGE(0x8080, 0x8081) AM_WRITENOP // ?
-	AM_RANGE(0x80c0, 0x80c1) AM_WRITENOP // ?
+	AM_RANGE(0x8080, 0x8081) AM_WRITENOP /* ? */
+	AM_RANGE(0x80c0, 0x80c1) AM_WRITENOP /* ? */
 	AM_RANGE(0x8140, 0x8141) AM_WRITE(mahjong_panel_w)
 	AM_RANGE(0xc000, 0xc000) AM_READ(input_port_1_r)
 	AM_RANGE(0xc001, 0xc001) AM_READ(input_port_2_r)

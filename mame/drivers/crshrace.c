@@ -1,129 +1,123 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Crash Race       (c) 1993 Video System Co.
-
-driver by Nicola Salmoria
-
-Notes:
-- Keep player1 button1&2 pressed while entering service mode to get an
-  extended menu
-
-
-Stephh's notes (based on the games M68000 code and some tests) :
-
-0) all games
-
-  - There seems to be preliminary support for 3 simulataneous players, but the
-    game resets before the race starts if the 3 players don't play against each
-    other ! I can't tell however if it's an ingame or an emulation bug.
-    To test this, change CRSHRACE_3P_HACK to 1, set the "Reset on P.O.S.T. Error"
-    Dip Switch to "No" (because of the ROMS patch), and set the "Maximum Players"
-    Dip Switch to "3".
-
-  - There are 2 buttons for each player (one for accel and one for brake),
-    the 3rd one being for "debug" purpose (see notes below).
-  - The "Difficulty" Dip Switch also determines the time to complete the race.
-  - "Coin B" Dip Switches only has an effect if you set the "Coin Slot"
-    Dip Switch to "Same".
-    If you set it to "Individual", it will use the coinage from "Coin A".
-  - COIN3 adds 1 credit only if you set the "Coin Slot" Dip Switch to "Same".
-    If you set it to "Individual", it will add 1 credit to fake player 3,
-    thus having no effect.
-
-  - DSW 3 bit 0 used to be a "Max Players" Dip Switch (but it is now unused) :
-      * when Off, 2 players cabinet
-      * when On,  3 players cabinet
-
-  - DSW 3 bits 1 to 3 used to be a "Coin C" Dip Switch (but they are now unused)
-    which is in fact similar to the table for "Coin A" and "Coin B" :
-       1   2   3      Coinage
-      Off Off Off      1C_1C
-      On  Off Off      2C_1C
-      Off On  Off      3C_1C
-      On  On  Off      1C_2C
-      Off Off On       1C_3C
-      On  Off On       1C_4C
-      Off On  On       1C_5C
-      On  On  On       1C_6C
-
-  - DSW 3 bit 7 is tested only if an error has occured during P.O.S.T. :
-      * when Off, the game is reset
-      * when On,  don't bother with the error and continue
-
-  - There are NO differences between Country code 0x0004 ("World") and 0x0005.
-    Country code is stored at 0xfe1c9e and can have the following values :
-      * 0000 : Japan
-      * 0001 : USA & Canada
-      * 0002 : Korea
-      * 0003 : Hong Kong & Taiwan
-      * 0004 : World
-      * 0005 : ???
-
-  - When in the "test mode" with the extended menu, pressing "P1 button 3"
-    causes a "freeze"; press it again to unfreeze.
-  - When in the "test mode" with the extended menu, pressing "P2 button 3"
-    has an unknown effect (sound related ?), but sets bit 2 at 0xfe0019.
-
-  - There are writes to 0xfff00c and 0xfff00d, but these addresses aren't mapped :
-      * when "Flip Screen" Dip Switch is Off, 0x0001 is written to 0xfff00c.w
-      * when "Flip Screen" Dip Switch is Off, 0xc001 is written to 0xfff00c.w
-    I can't tell however what is the effect of these writes 8(
-
-
-1) 'crshrace'
-
-  - Even if there is code for it, there is NO possibility to select a 3 players
-    game due to code at 0x003778 which "invalidates" the previous reading of DSW 3 :
-
-    00363C: 13F8 F00B 00FE 1C85      move.b  $f00b.w, $fe1c85.l
-    ...
-    003650: 4639 00FE 1C85           not.b   $fe1c85.l
-    ...
-    003778: 51F9 00FE 1C85           sf      $fe1c85.l
-
-  - When in the "test mode" with the extended menu, pressing "P1 start" +
-    "P2 start" + the 3 buttons of the SAME player causes a reset of the game
-    (code at 0x003182).
-  - When in the "test play" menu of the "test mode", pressing "P1 button 1" +
-    "P1 button 2" + "P2 button 1" + "P2 button 2" + "P2 button 3" returns
-    to the "test mode" (code at 0x0040de).
-
-
-2) 'crshrac2'
-
-  - Even if there is code for it, there is NO possibility to select a 3 players
-    game due to code at 0x003796 which "invalidates" the previous reading of DSW 3 :
-
-    00365A: 13F8 F00B 00FE 1C85      move.b  $f00b.w, $fe1c85.l
-    ...
-    00366E: 4639 00FE 1C85           not.b   $fe1c85.l
-    ...
-    003796: 51F9 00FE 1C85           sf      $fe1c85.l
-
-  - When in the "test mode" with the extended menu, pressing "P1 start" +
-    "P2 start" + the 3 buttons of the SAME player causes a reset of the game
-    (code at 0x0031a0).
-  - When in the "test play" menu of the "test mode", pressing "P1 button 1" +
-    "P1 button 2" + "P2 button 1" + "P2 button 2" + "P2 button 3" returns
-    to the "test mode" (code at 0x0040fc).
-
-  - I can't determine the effect of DSW 1 bit 4 8( All I can tell is that code
-    at 0x00ea9c is called when initialising the race "parameters".
-
-
-TODO:
-- handle screen flip correctly
-- sprite lag - I think it needs sprites to be delayed TWO frames
-- is bg color in service mode right (blue)? Should it be black instead?
-- handling of layer priority & enable might not be correct, though it should be
-  enough to run this game.
-- unknown writes to fff044/fff046. They look like two more scroll registers,
-  but for what? The first starts at 0 when going over the start line and
-  increases during the race
-
-***************************************************************************/
+/*
+ * Crash Race       (c) 1993 Video System Co.
+ *
+ * driver by Nicola Salmoria
+ *
+ * Notes:
+ * - Keep player1 button1&2 pressed while entering service mode to get an
+ *   extended menu
+ *
+ * Stephh's notes (based on the games M68000 code and some tests) :
+ *
+ * 0) all games
+ *
+ *   - There seems to be preliminary support for 3 simulataneous players, but the
+ *     game resets before the race starts if the 3 players don't play against each
+ *     other ! I can't tell however if it's an ingame or an emulation bug.
+ *     To test this, change CRSHRACE_3P_HACK to 1, set the "Reset on P.O.S.T. Error"
+ *     Dip Switch to "No" (because of the ROMS patch), and set the "Maximum Players"
+ *     Dip Switch to "3".
+ *
+ *   - There are 2 buttons for each player (one for accel and one for brake),
+ *     the 3rd one being for "debug" purpose (see notes below).
+ *   - The "Difficulty" Dip Switch also determines the time to complete the race.
+ *   - "Coin B" Dip Switches only has an effect if you set the "Coin Slot"
+ *     Dip Switch to "Same".
+ *     If you set it to "Individual", it will use the coinage from "Coin A".
+ *   - COIN3 adds 1 credit only if you set the "Coin Slot" Dip Switch to "Same".
+ *     If you set it to "Individual", it will add 1 credit to fake player 3,
+ *     thus having no effect.
+ *
+ *   - DSW 3 bit 0 used to be a "Max Players" Dip Switch (but it is now unused) :
+ *       * when Off, 2 players cabinet
+ *       * when On,  3 players cabinet
+ *
+ *   - DSW 3 bits 1 to 3 used to be a "Coin C" Dip Switch (but they are now unused)
+ *     which is in fact similar to the table for "Coin A" and "Coin B" :
+ *        1   2   3      Coinage
+ *       Off Off Off      1C_1C
+ *       On  Off Off      2C_1C
+ *       Off On  Off      3C_1C
+ *       On  On  Off      1C_2C
+ *       Off Off On       1C_3C
+ *       On  Off On       1C_4C
+ *       Off On  On       1C_5C
+ *       On  On  On       1C_6C
+ *
+ *   - DSW 3 bit 7 is tested only if an error has occured during P.O.S.T. :
+ *       * when Off, the game is reset
+ *       * when On,  don't bother with the error and continue
+ *
+ *   - There are NO differences between Country code 0x0004 ("World") and 0x0005.
+ *     Country code is stored at 0xfe1c9e and can have the following values :
+ *       * 0000 : Japan
+ *       * 0001 : USA & Canada
+ *       * 0002 : Korea
+ *       * 0003 : Hong Kong & Taiwan
+ *       * 0004 : World
+ *       * 0005 : ???
+ *
+ *   - When in the "test mode" with the extended menu, pressing "P1 button 3"
+ *     causes a "freeze"; press it again to unfreeze.
+ *   - When in the "test mode" with the extended menu, pressing "P2 button 3"
+ *     has an unknown effect (sound related ?), but sets bit 2 at 0xfe0019.
+ *
+ *   - There are writes to 0xfff00c and 0xfff00d, but these addresses aren't mapped :
+ *       * when "Flip Screen" Dip Switch is Off, 0x0001 is written to 0xfff00c.w
+ *       * when "Flip Screen" Dip Switch is Off, 0xc001 is written to 0xfff00c.w
+ *     I can't tell however what is the effect of these writes 8(
+ *
+ * 1) 'crshrace'
+ *
+ *   - Even if there is code for it, there is NO possibility to select a 3 players
+ *     game due to code at 0x003778 which "invalidates" the previous reading of DSW 3 :
+ *
+ *     00363C: 13F8 F00B 00FE 1C85      move.b  $f00b.w, $fe1c85.l
+ *     ...
+ *     003650: 4639 00FE 1C85           not.b   $fe1c85.l
+ *     ...
+ *     003778: 51F9 00FE 1C85           sf      $fe1c85.l
+ *
+ *   - When in the "test mode" with the extended menu, pressing "P1 start" +
+ *     "P2 start" + the 3 buttons of the SAME player causes a reset of the game
+ *     (code at 0x003182).
+ *   - When in the "test play" menu of the "test mode", pressing "P1 button 1" +
+ *     "P1 button 2" + "P2 button 1" + "P2 button 2" + "P2 button 3" returns
+ *     to the "test mode" (code at 0x0040de).
+ *
+ * 2) 'crshrac2'
+ *
+ *   - Even if there is code for it, there is NO possibility to select a 3 players
+ *     game due to code at 0x003796 which "invalidates" the previous reading of DSW 3 :
+ *
+ *     00365A: 13F8 F00B 00FE 1C85      move.b  $f00b.w, $fe1c85.l
+ *     ...
+ *     00366E: 4639 00FE 1C85           not.b   $fe1c85.l
+ *     ...
+ *     003796: 51F9 00FE 1C85           sf      $fe1c85.l
+ *
+ *   - When in the "test mode" with the extended menu, pressing "P1 start" +
+ *     "P2 start" + the 3 buttons of the SAME player causes a reset of the game
+ *     (code at 0x0031a0).
+ *   - When in the "test play" menu of the "test mode", pressing "P1 button 1" +
+ *     "P1 button 2" + "P2 button 1" + "P2 button 2" + "P2 button 3" returns
+ *     to the "test mode" (code at 0x0040fc).
+ *
+ *   - I can't determine the effect of DSW 1 bit 4 8( All I can tell is that code
+ *     at 0x00ea9c is called when initialising the race "parameters".
+ *
+ * TODO:
+ * - handle screen flip correctly
+ * - sprite lag - I think it needs sprites to be delayed TWO frames
+ * - is bg color in service mode right (blue)? Should it be black instead?
+ * - handling of layer priority & enable might not be correct, though it should be
+ *   enough to run this game.
+ * - unknown writes to fff044/fff046. They look like two more scroll registers,
+ *   but for what? The first starts at 0 when going over the start line and
+ *   increases during the race
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -205,17 +199,17 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0xa00000, 0xa0ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16_2) AM_SIZE(&spriteram_2_size)			// RAM-5
-	AM_RANGE(0xd00000, 0xd01fff) AM_WRITE(crshrace_videoram1_w) AM_BASE(&crshrace_videoram1)				// RAM-3 H/L
-	AM_RANGE(0xe00000, 0xe01fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)				// RAM-6
+	AM_RANGE(0xa00000, 0xa0ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16_2) AM_SIZE(&spriteram_2_size)			/* RAM-5 */
+	AM_RANGE(0xd00000, 0xd01fff) AM_WRITE(crshrace_videoram1_w) AM_BASE(&crshrace_videoram1)				/* RAM-3 H/L */
+	AM_RANGE(0xe00000, 0xe01fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)				/* RAM-6 */
 	AM_RANGE(0xffc000, 0xffc001) AM_WRITE(crshrace_roz_bank_w)
-	AM_RANGE(0xfe0000, 0xfeffff) AM_WRITE(MWA16_RAM)	/* work RAM */								// RAM-1 H/L
-	AM_RANGE(0xffd000, 0xffdfff) AM_WRITE(crshrace_videoram2_w) AM_BASE(&crshrace_videoram2)				// RAM-2 H/L
-	AM_RANGE(0xffe000, 0xffefff) AM_WRITE(paletteram16_xGGGGGBBBBBRRRRR_word_w) AM_BASE(&paletteram16)	// RAM-4 H/L
+	AM_RANGE(0xfe0000, 0xfeffff) AM_WRITE(MWA16_RAM)	/* work RAM */								/* RAM-1 H/L */
+	AM_RANGE(0xffd000, 0xffdfff) AM_WRITE(crshrace_videoram2_w) AM_BASE(&crshrace_videoram2)				/* RAM-2 H/L */
+	AM_RANGE(0xffe000, 0xffefff) AM_WRITE(paletteram16_xGGGGGBBBBBRRRRR_word_w) AM_BASE(&paletteram16)	/* RAM-4 H/L */
 	AM_RANGE(0xfff000, 0xfff001) AM_WRITE(crshrace_gfxctrl_w)
 	AM_RANGE(0xfff008, 0xfff009) AM_WRITE(sound_command_w)
 	AM_RANGE(0xfff020, 0xfff03f) AM_WRITE(MWA16_RAM) AM_BASE(&K053936_0_ctrl)
-	AM_RANGE(0xfff044, 0xfff047) AM_WRITE(MWA16_RAM)	// ??? moves during race
+	AM_RANGE(0xfff044, 0xfff047) AM_WRITE(MWA16_RAM)	/* ??? moves during race */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -255,8 +249,8 @@ INPUT_PORTS_START( crshrace )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	// "Accel"
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	// "Brake"
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	/* "Accel" */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	/* "Brake" */
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -264,7 +258,7 @@ INPUT_PORTS_START( crshrace )
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_SERVICE2 )				// "Test"
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_SERVICE2 )				/* "Test" */
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_TILT )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_SERVICE1 )
 
@@ -273,8 +267,8 @@ INPUT_PORTS_START( crshrace )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	// "Accel"
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	// "Brake"
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	/* "Accel" */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	/* "Brake" */
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -301,7 +295,7 @@ INPUT_PORTS_START( crshrace )
 	PORT_DIPSETTING(      0x2000, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(      0x1000, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
-	PORT_DIPNAME( 0x8000, 0x8000, "2 to Start, 1 to Cont." )	// Other desc. was too long !
+	PORT_DIPNAME( 0x8000, 0x8000, "2 to Start, 1 to Cont." )	/* Other desc. was too long ! */
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	/* DSW2 : 0xfe1c84 = !(0xfff005) */
@@ -365,7 +359,7 @@ INPUT_PORTS_START( crshrace )
 	PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0040, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0080, 0x0080, "Reset on P.O.S.T. Error" )	// Check code at 0x003812
+	PORT_DIPNAME( 0x0080, 0x0080, "Reset on P.O.S.T. Error" )	/* Check code at 0x003812 */
 	PORT_DIPSETTING(      0x0000, DEF_STR( No ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Yes ) )
 
@@ -387,20 +381,20 @@ INPUT_PORTS_START( crshrace )
 	PORT_DIPSETTING(      0x0200, "Korea" )
 	PORT_DIPSETTING(      0x0400, "Hong Kong & Taiwan" )
 /*
-    the following are all the same and seem to act like the World setting, possibly
-    with a slightly different attract sequence
-    PORT_DIPSETTING(      0x0300, "5" )
-    PORT_DIPSETTING(      0x0500, "5" )
-    PORT_DIPSETTING(      0x0600, "5" )
-    PORT_DIPSETTING(      0x0700, "5" )
-    PORT_DIPSETTING(      0x0900, "5" )
-    PORT_DIPSETTING(      0x0a00, "5" )
-    PORT_DIPSETTING(      0x0b00, "5" )
-    PORT_DIPSETTING(      0x0c00, "5" )
-    PORT_DIPSETTING(      0x0d00, "5" )
-    PORT_DIPSETTING(      0x0e00, "5" )
-    PORT_DIPSETTING(      0x0f00, "5" )
-*/
+ * the following are all the same and seem to act like the World setting, possibly
+ * with a slightly different attract sequence
+ * PORT_DIPSETTING(      0x0300, "5" )
+ * PORT_DIPSETTING(      0x0500, "5" )
+ * PORT_DIPSETTING(      0x0600, "5" )
+ * PORT_DIPSETTING(      0x0700, "5" )
+ * PORT_DIPSETTING(      0x0900, "5" )
+ * PORT_DIPSETTING(      0x0a00, "5" )
+ * PORT_DIPSETTING(      0x0b00, "5" )
+ * PORT_DIPSETTING(      0x0c00, "5" )
+ * PORT_DIPSETTING(      0x0d00, "5" )
+ * PORT_DIPSETTING(      0x0e00, "5" )
+ * PORT_DIPSETTING(      0x0f00, "5" )
+ */
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* pending sound command */
 INPUT_PORTS_END
 
@@ -411,8 +405,8 @@ INPUT_PORTS_START( crshrac2 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	// "Accel"
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	// "Brake"
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	/* "Accel" */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	/* "Brake" */
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -420,7 +414,7 @@ INPUT_PORTS_START( crshrac2 )
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_COIN3 )
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_SERVICE2 )				// "Test"
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_SERVICE2 )				/* "Test" */
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_TILT )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_SERVICE1 )
 
@@ -429,8 +423,8 @@ INPUT_PORTS_START( crshrac2 )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	// "Accel"
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	// "Brake"
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)	/* "Accel" */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)	/* "Brake" */
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -446,7 +440,7 @@ INPUT_PORTS_START( crshrac2 )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_SERVICE( 0x0008, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x0010, 0x0010, DEF_STR( Unknown ) )		// Check code at 0x00ea36
+	PORT_DIPNAME( 0x0010, 0x0010, DEF_STR( Unknown ) )		/* Check code at 0x00ea36 */
 	PORT_DIPSETTING(      0x0010, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0020, 0x0020, DEF_STR( Unused ) )
@@ -479,7 +473,7 @@ INPUT_PORTS_START( crshrac2 )
 	PORT_DIPSETTING(      0x2000, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(      0x1000, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
-	PORT_DIPNAME( 0x8000, 0x8000, "2 to Start, 1 to Cont." )	// Other desc. was too long !
+	PORT_DIPNAME( 0x8000, 0x8000, "2 to Start, 1 to Cont." )	/* Other desc. was too long ! */
 	PORT_DIPSETTING(      0x8000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 
@@ -521,7 +515,7 @@ INPUT_PORTS_START( crshrac2 )
 	PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0040, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0080, 0x0080, "Reset on P.O.S.T. Error" )	// Check code at 0x003830
+	PORT_DIPNAME( 0x0080, 0x0080, "Reset on P.O.S.T. Error" )	/* Check code at 0x003830 */
 	PORT_DIPSETTING(      0x0000, DEF_STR( No ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Yes ) )
 
@@ -543,20 +537,20 @@ INPUT_PORTS_START( crshrac2 )
 	PORT_DIPSETTING(      0x0200, "Korea" )
 	PORT_DIPSETTING(      0x0400, "Hong Kong & Taiwan" )
 /*
-    the following are all the same and seem to act like the World setting, possibly
-    with a slightly different attract sequence
-    PORT_DIPSETTING(      0x0300, "5" )
-    PORT_DIPSETTING(      0x0500, "5" )
-    PORT_DIPSETTING(      0x0600, "5" )
-    PORT_DIPSETTING(      0x0700, "5" )
-    PORT_DIPSETTING(      0x0900, "5" )
-    PORT_DIPSETTING(      0x0a00, "5" )
-    PORT_DIPSETTING(      0x0b00, "5" )
-    PORT_DIPSETTING(      0x0c00, "5" )
-    PORT_DIPSETTING(      0x0d00, "5" )
-    PORT_DIPSETTING(      0x0e00, "5" )
-    PORT_DIPSETTING(      0x0f00, "5" )
-*/
+ * the following are all the same and seem to act like the World setting, possibly
+ * with a slightly different attract sequence
+ * PORT_DIPSETTING(      0x0300, "5" )
+ * PORT_DIPSETTING(      0x0500, "5" )
+ * PORT_DIPSETTING(      0x0600, "5" )
+ * PORT_DIPSETTING(      0x0700, "5" )
+ * PORT_DIPSETTING(      0x0900, "5" )
+ * PORT_DIPSETTING(      0x0a00, "5" )
+ * PORT_DIPSETTING(      0x0b00, "5" )
+ * PORT_DIPSETTING(      0x0c00, "5" )
+ * PORT_DIPSETTING(      0x0d00, "5" )
+ * PORT_DIPSETTING(      0x0e00, "5" )
+ * PORT_DIPSETTING(      0x0f00, "5" )
+ */
 	PORT_BIT( 0x8000, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* pending sound command */
 INPUT_PORTS_END
 
@@ -699,33 +693,33 @@ ROM_START( crshrac2 )
 	ROM_LOAD16_WORD_SWAP( "01-ic10.bin",  0x000000, 0x80000, CRC(b284aacd) SHA1(f0ef279cdec30eb32e8aa8cdd51e289b70f2d6f5) )
 
 	ROM_REGION( 0x100000, REGION_USER1, 0 )	/* extra ROM */
-	ROM_LOAD( "w21",          0x000000, 0x100000, CRC(a5df7325) SHA1(614095a086164af5b5e73245744411187d81deec) )	// IC14.BIN
+	ROM_LOAD( "w21",          0x000000, 0x100000, CRC(a5df7325) SHA1(614095a086164af5b5e73245744411187d81deec) )	/* IC14.BIN */
 
 	ROM_REGION( 0x100000, REGION_USER2, 0 )	/* extra ROM */
-	ROM_LOAD( "w22",          0x000000, 0x100000, CRC(fc9d666d) SHA1(45aafcce82b668f93e51b5e4d092b1d0077e5192) )	// IC13.BIN
+	ROM_LOAD( "w22",          0x000000, 0x100000, CRC(fc9d666d) SHA1(45aafcce82b668f93e51b5e4d092b1d0077e5192) )	/* IC13.BIN */
 
 	ROM_REGION( 0x30000, REGION_CPU2, 0 )	/* 64k for the audio CPU + banks */
-	ROM_LOAD( "2",            0x00000, 0x20000, CRC(e70a900f) SHA1(edfe5df2dab5a7dccebe1a6f978144bcd516ab03) )	// 02-IC58.BIN
+	ROM_LOAD( "2",            0x00000, 0x20000, CRC(e70a900f) SHA1(edfe5df2dab5a7dccebe1a6f978144bcd516ab03) )	/* 02-IC58.BIN */
 	ROM_RELOAD(               0x10000, 0x20000 )
 
 	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "h895",         0x000000, 0x100000, CRC(36ad93c3) SHA1(f68f229dd1a1f8bfd3b8f73b6627f5f00f809d34) )	// IC50.BIN
+	ROM_LOAD( "h895",         0x000000, 0x100000, CRC(36ad93c3) SHA1(f68f229dd1a1f8bfd3b8f73b6627f5f00f809d34) )	/* IC50.BIN */
 
 	ROM_REGION( 0x400000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "w18",          0x000000, 0x100000, CRC(b15df90d) SHA1(56e38e6c40a02553b6b8c5282aa8f16b20779ebf) )	// ROM-A.BIN
-	ROM_LOAD( "w19",          0x100000, 0x100000, CRC(28326b93) SHA1(997e9b250b984b012ce1d165add59c741fb18171) )	// ROM-B.BIN
-	ROM_LOAD( "w20",          0x200000, 0x100000, CRC(d4056ad1) SHA1(4b45b14aa0766d7aef72f060e1cd28d67690d5fe) )	// ROM-C.BIN
+	ROM_LOAD( "w18",          0x000000, 0x100000, CRC(b15df90d) SHA1(56e38e6c40a02553b6b8c5282aa8f16b20779ebf) )	/* ROM-A.BIN */
+	ROM_LOAD( "w19",          0x100000, 0x100000, CRC(28326b93) SHA1(997e9b250b984b012ce1d165add59c741fb18171) )	/* ROM-B.BIN */
+	ROM_LOAD( "w20",          0x200000, 0x100000, CRC(d4056ad1) SHA1(4b45b14aa0766d7aef72f060e1cd28d67690d5fe) )	/* ROM-C.BIN */
 	/* 300000-3fffff empty */
 
 	ROM_REGION( 0x400000, REGION_GFX3, ROMREGION_DISPOSE )
-	ROM_LOAD( "h897",         0x000000, 0x200000, CRC(e3230128) SHA1(758c65f113481cf25bf0359deecd6736a7c9ee7e) )	// IC29.BIN
-	ROM_LOAD( "h896",         0x200000, 0x200000, CRC(fff60233) SHA1(56b4b708883a80761dc5f9184780477d72b80351) )	// IC75.BIN
+	ROM_LOAD( "h897",         0x000000, 0x200000, CRC(e3230128) SHA1(758c65f113481cf25bf0359deecd6736a7c9ee7e) )	/* IC29.BIN */
+	ROM_LOAD( "h896",         0x200000, 0x200000, CRC(fff60233) SHA1(56b4b708883a80761dc5f9184780477d72b80351) )	/* IC75.BIN */
 
 	ROM_REGION( 0x100000, REGION_SOUND1, 0 ) /* sound samples */
-	ROM_LOAD( "h894",         0x000000, 0x100000, CRC(d53300c1) SHA1(4c3ff7d3156791cb960c28845a5f1906605bce55) )	// IC73.BIN
+	ROM_LOAD( "h894",         0x000000, 0x100000, CRC(d53300c1) SHA1(4c3ff7d3156791cb960c28845a5f1906605bce55) )	/* IC73.BIN */
 
 	ROM_REGION( 0x100000, REGION_SOUND2, 0 ) /* sound samples */
-	ROM_LOAD( "h893",         0x000000, 0x100000, CRC(32513b63) SHA1(c4ede4aaa2611cedb53d47448422a1926acf3052) )	// IC69.BIN
+	ROM_LOAD( "h893",         0x000000, 0x100000, CRC(32513b63) SHA1(c4ede4aaa2611cedb53d47448422a1926acf3052) )	/* IC69.BIN */
 ROM_END
 
 

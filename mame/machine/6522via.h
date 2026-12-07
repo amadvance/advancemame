@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Mathis Rosenhauer
-/**********************************************************************
-
-    Rockwell 6522 VIA interface and emulation
-
-    This function emulates all the functionality of up to 8 6522
-    versatile interface adapters.
-
-    This is based on the M6821 emulation in MAME.
-
-    Written by Mathis Rosenhauer
-
-**********************************************************************/
+/*
+ * Rockwell 6522 VIA interface and emulation
+ *
+ * This function emulates all the functionality of up to 8 6522
+ * versatile interface adapters.
+ *
+ * This is based on the M6821 emulation in MAME.
+ *
+ * Written by Mathis Rosenhauer
+ */
 
 #ifndef VIA_6522
 #define VIA_6522
@@ -65,8 +63,6 @@ void via_set_input_b(int which, int data);
 void via_set_input_cb1(int which, int data);
 void via_set_input_cb2(int which, int data);
 
-/******************* Standard 8-bit CPU interfaces, D0-D7 *******************/
-
 READ8_HANDLER( via_0_r );
 READ8_HANDLER( via_1_r );
 READ8_HANDLER( via_2_r );
@@ -84,8 +80,6 @@ WRITE8_HANDLER( via_4_w );
 WRITE8_HANDLER( via_5_w );
 WRITE8_HANDLER( via_6_w );
 WRITE8_HANDLER( via_7_w );
-
-/******************* 8-bit A/B port interfaces *******************/
 
 WRITE8_HANDLER( via_0_porta_w );
 WRITE8_HANDLER( via_1_porta_w );
@@ -122,8 +116,6 @@ READ8_HANDLER( via_4_portb_r );
 READ8_HANDLER( via_5_portb_r );
 READ8_HANDLER( via_6_portb_r );
 READ8_HANDLER( via_7_portb_r );
-
-/******************* 1-bit CA1/CA2/CB1/CB2 port interfaces *******************/
 
 WRITE8_HANDLER( via_0_ca1_w );
 WRITE8_HANDLER( via_1_ca1_w );

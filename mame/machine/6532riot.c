@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-  RIOT 6532 emulation
-
-TODO:
-- irq callback for timer overflow
-
-***************************************************************************/
+/*
+ *   RIOT 6532 emulation
+ *
+ * TODO:
+ * - irq callback for timer overflow
+ */
 
 #include "driver.h"
 #include "machine/6532riot.h"

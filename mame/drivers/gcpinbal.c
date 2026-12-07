@@ -1,36 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves, R. Belmont
-/***************************************************************************
-
-Grand Cross Pinball
-===================
-
-Made from Raine source
-
-
-Code
-----
-
-Inputs get tested at $4aca2 on
-
-
-TODO
-----
-
-Screen flipping support
-
-Understand role of bit 5 of IN1
-
-Eprom?
-
-MSM6295 banking?  (also missing in Raine)
-
-Stephh's notes (based on the game M68000 code and some tests) :
-
-  - Reset the game while pressing START1 to enter the "test mode"
-
-
-***************************************************************************/
+/*
+ * Grand Cross Pinball
+ *
+ * Made from Raine source
+ *
+ * Code
+ *
+ * Inputs get tested at $4aca2 on
+ *
+ * TODO
+ *
+ * Screen flipping support
+ *
+ * Understand role of bit 5 of IN1
+ *
+ * Eprom?
+ *
+ * MSM6295 banking?  (also missing in Raine)
+ *
+ * Stephh's notes (based on the game M68000 code and some tests) :
+ *
+ *   - Reset the game while pressing START1 to enter the "test mode"
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -43,10 +35,6 @@ Stephh's notes (based on the game M68000 code and some tests) :
 static int start, end, bank;
 static int adpcm_playing, adpcm_base, adpcm_trigger;
 
-/***********************************************************
-                      INTERRUPTS
-***********************************************************/
-
 void gcpinbal_interrupt1(int x)
 {
 	cpunum_set_input_line(0,1,HOLD_LINE);
@@ -54,7 +42,7 @@ void gcpinbal_interrupt1(int x)
 
 void gcpinbal_interrupt3(int x)
 {
-	// IRQ3 is from the M6585
+	/* IRQ3 is from the M6585 */
 	cpunum_set_input_line(0,3,HOLD_LINE);
 }
 
@@ -66,10 +54,6 @@ static INTERRUPT_GEN( gcpinbal_interrupt )
 	cpunum_set_input_line(0, 4, HOLD_LINE);
 }
 
-
-/***********************************************************
-                          IOC
-***********************************************************/
 
 static READ16_HANDLER( ioc_r )
 {
@@ -105,7 +89,7 @@ static WRITE16_HANDLER( ioc_w )
 
 	switch (offset)
 	{
-		// these are all written every frame
+		/* these are all written every frame */
 		case 0x3b:
 		case 0x47:
 			/* reset of the ES8712 */
@@ -121,7 +105,7 @@ static WRITE16_HANDLER( ioc_w )
 		case 0x10:
 			break;
 
-		// MSM6585 bank, coin LEDs, maybe others?
+		/* MSM6585 bank, coin LEDs, maybe others? */
 		case 0x44:
 			bank = (data & 0x10) ? 0x100000 : 0;
 			OKIM6295_set_bank_base(0, (data & 0x20) ? 0x40000 : 0);
@@ -130,13 +114,13 @@ static WRITE16_HANDLER( ioc_w )
 		case 0x45:
 			break;
 
-		// OKIM6295
+		/* OKIM6295 */
 		case 0x50:
 		case 0x51:
 			OKIM6295_data_0_w(0, data>>8);
 			break;
 
-		// MSM6585 ADPCM - mini emulation
+		/* MSM6585 ADPCM - mini emulation */
 		case 0x60:
 			start &= 0xffff00;
 			start |= (data>>8);
@@ -188,18 +172,10 @@ static WRITE16_HANDLER( ioc_w )
 }
 
 
-/************************************************
-                      SOUND
-************************************************/
-
 
 /* Controlled through ioc? */
 
 
-
-/***********************************************************
-                     MEMORY STRUCTURES
-***********************************************************/
 
 static ADDRESS_MAP_START( gcpinbal_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM)
@@ -221,10 +197,6 @@ ADDRESS_MAP_END
 
 
 
-/***********************************************************
-                   INPUT PORTS, DIPs
-***********************************************************/
-
 INPUT_PORTS_START( gcpinbal )
 	PORT_START	/* DSW */
 	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Difficulty ) )
@@ -237,13 +209,13 @@ INPUT_PORTS_START( gcpinbal )
 	PORT_DIPSETTING(      0x0008, "500k" )
 	PORT_DIPSETTING(      0x000c, "1000k" )
 	PORT_DIPSETTING(      0x0000, DEF_STR( None ) )
-	PORT_DIPNAME( 0x0010, 0x0010, DEF_STR( Flip_Screen ) )	// to be confirmed - code at 0x000508
+	PORT_DIPNAME( 0x0010, 0x0010, DEF_STR( Flip_Screen ) )	/* to be confirmed - code at 0x000508 */
 	PORT_DIPSETTING(      0x0010, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0020, 0x0020, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x0020, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Demo_Sounds ) )	// to be confirmed - code at 0x00b6d0, 0x00b7e4, 0x00bae4
+	PORT_DIPNAME( 0x0040, 0x0040, DEF_STR( Demo_Sounds ) )	/* to be confirmed - code at 0x00b6d0, 0x00b7e4, 0x00bae4 */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0040, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Unused ) )
@@ -277,18 +249,18 @@ INPUT_PORTS_START( gcpinbal )
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_PLAYER(1)	// Item right
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	// Inner flipper right
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)	// Outer flipper right
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON8 ) PORT_PLAYER(1)	// Tilt right
+	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_PLAYER(1)	/* Item right */
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	/* Inner flipper right */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)	/* Outer flipper right */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON8 ) PORT_PLAYER(1)	/* Tilt right */
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_START2 )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)	// Item left
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	// Inner flipper left
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)	// Outer flipper left
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON7 ) PORT_PLAYER(1)	// Tilt left
+	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)	/* Item left */
+	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	/* Inner flipper left */
+	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)	/* Outer flipper left */
+	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_BUTTON7 ) PORT_PLAYER(1)	/* Tilt left */
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_START1 )
 
 	PORT_START	/* IN1 */
@@ -297,7 +269,7 @@ INPUT_PORTS_START( gcpinbal )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNKNOWN )	// This bit gets tested (search for d8 00 87)
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* This bit gets tested (search for d8 00 87) */
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -311,10 +283,6 @@ INPUT_PORTS_START( gcpinbal )
 INPUT_PORTS_END
 
 
-
-/**************************************************************
-                       GFX DECODING
-**************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -343,7 +311,7 @@ static const gfx_layout tilelayout =
 	16,16,	/* 16*16 sprites */
 	RGN_FRAC(1,1),
 	4,	/* 4 bits per pixel */
-//  { 16, 48, 0, 32 },
+/* { 16, 48, 0, 32 }, */
 	{ 48, 16, 32, 0 },
 	{ 8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7 },
 	{ 0*64, 1*64, 2*64, 3*64, 4*64, 5*64, 6*64, 7*64, 8*64, 9*64, 10*64, 11*64, 12*64, 13*64, 14*64, 15*64 },
@@ -359,11 +327,9 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-/**************************************************************
-                            (SOUND)
-**************************************************************/
-
-/* the ES8712 feeds the ADPCM nibbles, low nibble first, at each VCK */
+/**
+ * The ES8712 feeds the ADPCM nibbles, low nibble first, at each VCK
+ */
 static void gcpinbal_vclk(int num)
 {
 	if (!adpcm_playing)
@@ -400,10 +366,6 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B		/* 16 kHz at 768 kHz */
 };
 
-/***********************************************************
-                        MACHINE DRIVERS
-***********************************************************/
-
 static MACHINE_DRIVER_START( gcpinbal )
 
 	/* basic machine hardware */
@@ -439,10 +401,6 @@ static MACHINE_DRIVER_START( gcpinbal )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-                                  DRIVERS
-***************************************************************************/
 
 ROM_START( pwrflip )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )     /* 512k for 68000 program */

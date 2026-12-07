@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni, Nicola Salmoria, Tomasz Slanina
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -19,12 +15,6 @@ static mame_bitmap *fg_bitmap[2];
 static int show_bitmap;
 static tilemap *bg_tilemap;
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void pb_get_bg_tile_info(int tile_index)
 {
@@ -48,12 +38,9 @@ static void sqix_get_bg_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( pbillian )
 {
 	bg_tilemap = tilemap_create(pb_get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8,32,32);
@@ -80,12 +67,6 @@ VIDEO_START( superqix )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( superqix_videoram_w )
 {
@@ -130,13 +111,13 @@ WRITE8_HANDLER( pbillian_0410_w )
 	UINT8 *rom = memory_region(REGION_CPU1);
 
 	/*
-     -------0  ? [not used]
-     ------1-  coin counter 1
-     -----2--  coin counter 2
-     ----3---  rom 2 HI (reserved for ROM banking , not used)
-     ---4----  nmi enable/disable
-     --5-----  flip screen
-    */
+	 * -------0  ? [not used]
+	 * ------1-  coin counter 1
+	 * -----2--  coin counter 2
+	 * ----3---  rom 2 HI (reserved for ROM banking , not used)
+	 * ---4----  nmi enable/disable
+	 * --5-----  flip screen
+	 */
 
 	coin_counter_w(0,data & 0x02);
 	coin_counter_w(1,data & 0x04);
@@ -172,12 +153,6 @@ WRITE8_HANDLER( superqix_0410_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void pb_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {

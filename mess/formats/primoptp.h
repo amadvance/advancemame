@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha
-/*********************************************************************
-
-	primoptp.h
-
-	Format code for Primo casette files
-
-*********************************************************************/
+/*
+ * Format code for Primo casette files
+ */
 
 #ifndef PRIMOPTP_H
 #define PRIMOPTP_H

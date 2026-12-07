@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, hap, superctr, cam900, zanac
 
-/* Taito Zoom sound board interface. */
+/*
+ * Taito Zoom sound board interface.
+ */
 
 #ifndef TAITOZOOM_H
 #define TAITOZOOM_H

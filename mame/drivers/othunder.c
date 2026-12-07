@@ -1,201 +1,184 @@
 // license:BSD-3-Clause
 // copyright-holders:David Graves
-/***************************************************************************
-
-Operation Thunderbolt  (Taito)
----------------------
-
-David Graves
-
-(this is based on the F2 driver by Bryan McPhail, Brad Oliver, Andrew Prime,
-Nicola Salmoria. Thanks to Richard Bush and the Raine team, whose open
-source was very helpful in many areas particularly the sprites.)
-
-                *****
-
-Operation Thunderbolt
-Taito, 1988
-
-PCB Layout
-----------
-
-K1100381A
-J1100166A MAIN PCB
-|-----------------------------------------------------------------------|
-|     VOL     VOL        YM3016   B67-13.40  16MHz  24MHz               |
-|                |------|                                           PAL |
-|                |TAITO |         Z80                                   |
-|                |TC0140|         6264          26.686MHz    6116  6116 |
-|                |SYT   |                                    6116  6116 |
-|                |------|         YM2610                     6116  6116 |
-|    ADC0808     B67-08.67                                   6116  6116 |
-|                                B67-07.44         |------|             |
-|J               B67-06.66                         |TAITO |    |------| |
-|A    |------|                                     |TC0020|    |TAITO | |
-|M    |TAITO |                62256  62256         |VAR   |    |TC0050| |
-|M    |TC0220|       |------|                      |------|    |VDZ   | |
-|A    |IOC   |       |TAITO |                                  |------| |
-|     |------|       |TC0100|  6116 6116                                |
-|                    |SCN   |                        |------|           |
-|    DSWA  DSWB      |------|         B67-05.43      |TAITO |           |
-|                                                    |TC0050|           |
-|                            |------|                |VDZ   |           |
-|     |------|    B67-23.64  |TAITO |   |----|       |------|  B67-04.4 |
-|     |TAITO |               |TC0320|   | 6  |                          |
-| 555 |TC0110|    B67-20.63  |OBR   |   | 8  |  PAL  |------|  B67-03.3 |
-|     |PCR   |               |------|   | 0  |       |TAITO |           |
-|     |------|    B67-15.62    62256    | 0  |  PAL  |TC0050|  B67-02.2 |
-|                                       | 0  |       |VDZ   |           |
-|         6264    B67-14.61    62256    |----|  PAL  |------|  B67-01.1 |
-|-----------------------------------------------------------------------|
-Notes:
-      68000 running at 12.000MHz [24/2]
-      Z80 running at 4.000MHz [24/6]
-      YM2610 running at 8.000MHz [16/2]
-      Taito Custom ICs -
-                         TC0220IOC
-                         TC0110PCR
-                         TC0140SYT
-                         TC0100SCN
-                         TC0320OBR
-                         TC0020VAR
-                         TC0050VDZ (x3)
-
-
-Operation Thunderbolt operates on hardware very similar to the Taito Z
-system, in particular the game Spacegun. The lightgun hardware in these
-two (as well as the eerom and calibration process) looks identical.
-
-The game has 4 separate layers of graphics - one 64x64 tiled scrolling
-background plane of 8x8 tiles, a similar foreground plane, a sprite plane,
-and a text plane with character definitions held in ram.
-
-The sprites are 16x8 tiles aggregated through a spritemap rom into 64x64
-zoomable sprites.
-
-The main difference is that Operation Thunderbolt uses only a single 68000
-CPU, whereas Spacegun has twin 68Ks. (Operation Thunderbolt has a Z80
-taking over sound duties, which Spacegun doesn't.)
-
-
-custom ICs
-----------
-TC0020VAR     sprites??
-TC0050VDZ x3  sprites??
-TC0070RGB     video DAC
-TC0100SCN     tilemaps
-TC0110PCR     palette
-TC0140SYT     main/sub CPU interface + sub cpu address decoder and I/O interface
-TC0220IOC     I/O interface
-TC0310FAM x2  sound volume and panning
-TC0320OBR     sprites
-
-
-memory map
-----------
-68000:
-
-The address decoding is done by two PALs (IC37 and IC33). Part of the decoding,
-and also interrupt control, is done by another PAL (IC36). Luckily this time,
-the PALs HAVE been read, so the memory map is accurate :)
-
-Address                  Dir Data             Name      Description
------------------------- --- ---------------- --------- -----------------------
-000000xxxxxxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx TROM0     program ROM
-000001xxxxxxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx TROM1     program ROM
-00001000xxxxxxxxxxxxxxxx R/W xxxxxxxxxxxxxxxx TRAMH     work RAM
-00001001-----------xxxx- R/W --------xxxxxxxx II/O      TC0220IOC
-0001-----------------xxx R/W xxxxxxxxxxxxxxxx CLCS      TC0110PCR
-0010--xxxxxxxxxxxxxxxxxx R/W xxxxxxxxxxxxxxxx SCCS      TC0100SCN
-0011------------------xx R/W ------------xxxx SSCS      TC0140SYT
-0100---------xxxxxxxxxxx R/W xxxxxxxxxxxxxxxx OBCS      TC0320OBR
-0101----------------xxx- R/W --------xxxxxxxx A/DOE     ADC0808 A/D converter (for lightgun)
-0110----------------000-   W ----------------           IRQ5 acknowledge (automatically enabled on reset)
-0110----------------001-   W ---------------- 6PR       IRQ6 acknowledge (automatically enabled on reset)
-0110----------------010-   W ---------------- n.c.
-0110----------------011-   W ---------------- n.c.
-0110----------------100-   W ---------------- n.c.
-0110----------------101-   W ---------------- n.c.
-0110----------------110-   W ---------------- n.c.
-0110----------------111-   W ---------------- n.c.
-
-
-Z80:
-
-all of the address decoding is done by the TC0140SYT, which uses address bits
-A0 and A9-A15, and data bits D0-D3.
-
-Address          Dir Data     Name        Description
----------------- --- -------- ----------- -----------------------
-00xxxxxxxxxxxxxx R   xxxxxxxx ROM         program ROM (TC0140SYT ROMCS0 pin)
-01xxxxxxxxxxxxxx R   xxxxxxxx ROM         program ROM (banked) (TC0140SYT ROMCS0, ROMA14 and ROMA15 pins)
-110xxxxxxxxxxxxx R/W xxxxxxxx SRAM        work RAM (TC0140SYT RAMCS pin)
-1110000-------xx R/W xxxxxxxx OP_T        YM2610 (TC0140SYT OPX pin)
-1110001--------x R/W ----xxxx             TC0140SYT control
-1110010-------00   W ---xxxxx CH1_VOLR_CT TC0310FAM #1 CS2 (TC0140SYT CSA pin)
-1110010-------01   W ---xxxxx CH1_VOLF_CT TC0310FAM #1 CS1 (TC0140SYT CSA pin)
-1110010-------10   W ---xxxxx CH2_VOLR_CT TC0310FAM #2 CS2 (TC0140SYT CSA pin)
-1110010-------11   W ---xxxxx CH2_VOLF_CT TC0310FAM #2 CS1 (TC0140SYT CSA pin)
-1110011---------   W                      ??
-1110100---------
-1110101--------- R   -------x ROTARY 1    TC0140SYT I/OA0 pin
-1110101--------- R   ------x- ROTARY 2    TC0140SYT I/OA1 pin
-1110101--------- R   -----x-- ROTARY 3    TC0140SYT I/OA2 pin
-1110110---------
-1110111---------   W                      ??
-1111000---------   W                      ??
-1111001---------   W ----xxxx             TC0140SYT ROM bankswitch
-
-
-
-Notes:
-------
-- The game checks an external input called ROTARY in the schematics, not
-  mentioned in the manual. The ROTARY input controls the separation between
-  left and right players, the game adjusts the values written to the external
-  volume controller depending on it.
-  Possible values are: 111 (max) 011 (high) -01 (med) --0 (low). It's a
-  rotary control so only one bit is supposed to be low.
-
-- The keyboard leds I'm turning on are actually the gun solenoid outputs, which
-  would rattle the gun while firing.
-
-- The newer US set has a dip switch option to continue with only one coin even
-  if coinage is set higher. I don't know if this is the only difference with the
-  older set.
-
-
-TODO:
------
-
-- With the correct clock speed of 12MHz for the 68000, garbage graphics remain
-  over the Taito logo on startup. This seems to be a bug in the original which
-  would have no effect if our timing was 100% right. The interrupt handling
-  should be quite correct, it's derived straight from the schematics and PAL
-  dump.
-  The current workaround is to make the 68000 run at 13MHz. Lowering below
-  12MHz would work as well, and possibly be closer to the real reason (wait
-  states slowing the CPU down?)
-
-- The "FIRE!" arrows pointing to padlocks are not in perfect sync with the
-  background scrolling. Should they?
-
-- The quality of the zoomed sprites could probably be better. Drawing them as
-  made by 16x8 tiles loses precision due to limitations of drawgfxzoom().
-
-- Schematics show a OBPRI output to control sprite priority. This doesn't seem
-  to be used however, and isn't hooked up. See othunder_TC0220IOC_w().
-
-- TC0100SCN problem: text vs. bg0/1 offsets are wrong: first level
-  wants bg0 4 further right. Cut screens (all?) want bg0 4 pixels
-  further left. But the bg0 x scroll value is zero in both cases!
-  (and the code setting it is a CLR, so there's no doubt it's meant
-  to be).
-  There are no set bits in the TC0100SCN ctrl regs which might be
-  causing this. So I'm mystified. (Maybe it's related to game being
-  ORIENTATION_FLIP_X ??)
-
-***************************************************************************/
+/*
+ * Operation Thunderbolt  (Taito)
+ *
+ * David Graves
+ *
+ * (this is based on the F2 driver by Bryan McPhail, Brad Oliver, Andrew Prime,
+ * Nicola Salmoria. Thanks to Richard Bush and the Raine team, whose open
+ * source was very helpful in many areas particularly the sprites.)
+ *
+ * Operation Thunderbolt
+ * Taito, 1988
+ *
+ * PCB Layout
+ *
+ * K1100381A
+ * J1100166A MAIN PCB
+ * |-----------------------------------------------------------------------|
+ * |     VOL     VOL        YM3016   B67-13.40  16MHz  24MHz               |
+ * |                |------|                                           PAL |
+ * |                |TAITO |         Z80                                   |
+ * |                |TC0140|         6264          26.686MHz    6116  6116 |
+ * |                |SYT   |                                    6116  6116 |
+ * |                |------|         YM2610                     6116  6116 |
+ * |    ADC0808     B67-08.67                                   6116  6116 |
+ * |                                B67-07.44         |------|             |
+ * |J               B67-06.66                         |TAITO |    |------| |
+ * |A    |------|                                     |TC0020|    |TAITO | |
+ * |M    |TAITO |                62256  62256         |VAR   |    |TC0050| |
+ * |M    |TC0220|       |------|                      |------|    |VDZ   | |
+ * |A    |IOC   |       |TAITO |                                  |------| |
+ * |     |------|       |TC0100|  6116 6116                                |
+ * |                    |SCN   |                        |------|           |
+ * |    DSWA  DSWB      |------|         B67-05.43      |TAITO |           |
+ * |                                                    |TC0050|           |
+ * |                            |------|                |VDZ   |           |
+ * |     |------|    B67-23.64  |TAITO |   |----|       |------|  B67-04.4 |
+ * |     |TAITO |               |TC0320|   | 6  |                          |
+ * | 555 |TC0110|    B67-20.63  |OBR   |   | 8  |  PAL  |------|  B67-03.3 |
+ * |     |PCR   |               |------|   | 0  |       |TAITO |           |
+ * |     |------|    B67-15.62    62256    | 0  |  PAL  |TC0050|  B67-02.2 |
+ * |                                       | 0  |       |VDZ   |           |
+ * |         6264    B67-14.61    62256    |----|  PAL  |------|  B67-01.1 |
+ * |-----------------------------------------------------------------------|
+ * Notes:
+ *       68000 running at 12.000MHz [24/2]
+ *       Z80 running at 4.000MHz [24/6]
+ *       YM2610 running at 8.000MHz [16/2]
+ *       Taito Custom ICs -
+ *                          TC0220IOC
+ *                          TC0110PCR
+ *                          TC0140SYT
+ *                          TC0100SCN
+ *                          TC0320OBR
+ *                          TC0020VAR
+ *                          TC0050VDZ (x3)
+ *
+ * Operation Thunderbolt operates on hardware very similar to the Taito Z
+ * system, in particular the game Spacegun. The lightgun hardware in these
+ * two (as well as the eerom and calibration process) looks identical.
+ *
+ * The game has 4 separate layers of graphics - one 64x64 tiled scrolling
+ * background plane of 8x8 tiles, a similar foreground plane, a sprite plane,
+ * and a text plane with character definitions held in ram.
+ *
+ * The sprites are 16x8 tiles aggregated through a spritemap rom into 64x64
+ * zoomable sprites.
+ *
+ * The main difference is that Operation Thunderbolt uses only a single 68000
+ * CPU, whereas Spacegun has twin 68Ks. (Operation Thunderbolt has a Z80
+ * taking over sound duties, which Spacegun doesn't.)
+ *
+ * custom ICs
+ * TC0020VAR     sprites??
+ * TC0050VDZ x3  sprites??
+ * TC0070RGB     video DAC
+ * TC0100SCN     tilemaps
+ * TC0110PCR     palette
+ * TC0140SYT     main/sub CPU interface + sub cpu address decoder and I/O interface
+ * TC0220IOC     I/O interface
+ * TC0310FAM x2  sound volume and panning
+ * TC0320OBR     sprites
+ *
+ * memory map
+ * 68000:
+ *
+ * The address decoding is done by two PALs (IC37 and IC33). Part of the decoding,
+ * and also interrupt control, is done by another PAL (IC36). Luckily this time,
+ * the PALs HAVE been read, so the memory map is accurate :)
+ *
+ * Address                  Dir Data             Name      Description
+ * ------------------------ --- ---------------- --------- -----------------------
+ * 000000xxxxxxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx TROM0     program ROM
+ * 000001xxxxxxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx TROM1     program ROM
+ * 00001000xxxxxxxxxxxxxxxx R/W xxxxxxxxxxxxxxxx TRAMH     work RAM
+ * 00001001-----------xxxx- R/W --------xxxxxxxx II/O      TC0220IOC
+ * 0001-----------------xxx R/W xxxxxxxxxxxxxxxx CLCS      TC0110PCR
+ * 0010--xxxxxxxxxxxxxxxxxx R/W xxxxxxxxxxxxxxxx SCCS      TC0100SCN
+ * 0011------------------xx R/W ------------xxxx SSCS      TC0140SYT
+ * 0100---------xxxxxxxxxxx R/W xxxxxxxxxxxxxxxx OBCS      TC0320OBR
+ * 0101----------------xxx- R/W --------xxxxxxxx A/DOE     ADC0808 A/D converter (for lightgun)
+ * 0110----------------000-   W ----------------           IRQ5 acknowledge (automatically enabled on reset)
+ * 0110----------------001-   W ---------------- 6PR       IRQ6 acknowledge (automatically enabled on reset)
+ * 0110----------------010-   W ---------------- n.c.
+ * 0110----------------011-   W ---------------- n.c.
+ * 0110----------------100-   W ---------------- n.c.
+ * 0110----------------101-   W ---------------- n.c.
+ * 0110----------------110-   W ---------------- n.c.
+ * 0110----------------111-   W ---------------- n.c.
+ *
+ * Z80:
+ *
+ * all of the address decoding is done by the TC0140SYT, which uses address bits
+ * A0 and A9-A15, and data bits D0-D3.
+ *
+ * Address          Dir Data     Name        Description
+ * ---------------- --- -------- ----------- -----------------------
+ * 00xxxxxxxxxxxxxx R   xxxxxxxx ROM         program ROM (TC0140SYT ROMCS0 pin)
+ * 01xxxxxxxxxxxxxx R   xxxxxxxx ROM         program ROM (banked) (TC0140SYT ROMCS0, ROMA14 and ROMA15 pins)
+ * 110xxxxxxxxxxxxx R/W xxxxxxxx SRAM        work RAM (TC0140SYT RAMCS pin)
+ * 1110000-------xx R/W xxxxxxxx OP_T        YM2610 (TC0140SYT OPX pin)
+ * 1110001--------x R/W ----xxxx             TC0140SYT control
+ * 1110010-------00   W ---xxxxx CH1_VOLR_CT TC0310FAM #1 CS2 (TC0140SYT CSA pin)
+ * 1110010-------01   W ---xxxxx CH1_VOLF_CT TC0310FAM #1 CS1 (TC0140SYT CSA pin)
+ * 1110010-------10   W ---xxxxx CH2_VOLR_CT TC0310FAM #2 CS2 (TC0140SYT CSA pin)
+ * 1110010-------11   W ---xxxxx CH2_VOLF_CT TC0310FAM #2 CS1 (TC0140SYT CSA pin)
+ * 1110011---------   W                      ??
+ * 1110100---------
+ * 1110101--------- R   -------x ROTARY 1    TC0140SYT I/OA0 pin
+ * 1110101--------- R   ------x- ROTARY 2    TC0140SYT I/OA1 pin
+ * 1110101--------- R   -----x-- ROTARY 3    TC0140SYT I/OA2 pin
+ * 1110110---------
+ * 1110111---------   W                      ??
+ * 1111000---------   W                      ??
+ * 1111001---------   W ----xxxx             TC0140SYT ROM bankswitch
+ *
+ * Notes:
+ * - The game checks an external input called ROTARY in the schematics, not
+ *   mentioned in the manual. The ROTARY input controls the separation between
+ *   left and right players, the game adjusts the values written to the external
+ *   volume controller depending on it.
+ *   Possible values are: 111 (max) 011 (high) -01 (med) --0 (low). It's a
+ *   rotary control so only one bit is supposed to be low.
+ *
+ * - The keyboard leds I'm turning on are actually the gun solenoid outputs, which
+ *   would rattle the gun while firing.
+ *
+ * - The newer US set has a dip switch option to continue with only one coin even
+ *   if coinage is set higher. I don't know if this is the only difference with the
+ *   older set.
+ *
+ * TODO:
+ *
+ * - With the correct clock speed of 12MHz for the 68000, garbage graphics remain
+ *   over the Taito logo on startup. This seems to be a bug in the original which
+ *   would have no effect if our timing was 100% right. The interrupt handling
+ *   should be quite correct, it's derived straight from the schematics and PAL
+ *   dump.
+ *   The current workaround is to make the 68000 run at 13MHz. Lowering below
+ *   12MHz would work as well, and possibly be closer to the real reason (wait
+ *   states slowing the CPU down?)
+ *
+ * - The "FIRE!" arrows pointing to padlocks are not in perfect sync with the
+ *   background scrolling. Should they?
+ *
+ * - The quality of the zoomed sprites could probably be better. Drawing them as
+ *   made by 16x8 tiles loses precision due to limitations of drawgfxzoom().
+ *
+ * - Schematics show a OBPRI output to control sprite priority. This doesn't seem
+ *   to be used however, and isn't hooked up. See othunder_TC0220IOC_w().
+ *
+ * - TC0100SCN problem: text vs. bg0/1 offsets are wrong: first level
+ *   wants bg0 4 further right. Cut screens (all?) want bg0 4 pixels
+ *   further left. But the bg0 x scroll value is zero in both cases!
+ *   (and the code setting it is a CLR, so there's no doubt it's meant
+ *   to be).
+ *   There are no set bits in the TC0100SCN ctrl regs which might be
+ *   causing this. So I'm mystified. (Maybe it's related to game being
+ *   ORIENTATION_FLIP_X ??)
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -210,10 +193,6 @@ VIDEO_UPDATE( othunder );
 
 extern UINT16 *othunder_ram;
 
-
-/***********************************************************
-                INTERRUPTS
-***********************************************************/
 
 static int vblank_irq, ad_irq, last_irq_level;
 
@@ -271,13 +250,13 @@ static void ad_interrupt(int x)
 }
 
 
-/******************************************************************
-                    EEPROM
-
-This is an earlier version of the eeprom used in some TaitoB games.
-The eeprom unlock command is different, and the write/clock/reset
-bits are different.
-******************************************************************/
+/*
+ *                     EEPROM
+ *
+ * This is an earlier version of the eeprom used in some TaitoB games.
+ * The eeprom unlock command is different, and the write/clock/reset
+ * bits are different.
+ */
 
 static UINT8 default_eeprom[128]=
 {
@@ -331,14 +310,16 @@ static WRITE16_HANDLER( othunder_TC0220IOC_w )
 		{
 			case 0x03:
 
-/*              0000000x    SOL-1 (gun solenoid)
-                000000x0    SOL-2 (gun solenoid)
-                00000x00    OBPRI (sprite priority)
-                0000x000    (unused)
-                000x0000    eeprom reset (active low)
-                00x00000    eeprom clock
-                0x000000    eeprom in data
-                x0000000    eeprom out data  */
+/*
+ * 0000000x    SOL-1 (gun solenoid)
+ * 000000x0    SOL-2 (gun solenoid)
+ * 00000x00    OBPRI (sprite priority)
+ * 0000x000    (unused)
+ * 000x0000    eeprom reset (active low)
+ * 00x00000    eeprom clock
+ * 0x000000    eeprom in data
+ * x0000000    eeprom out data
+ */
 
 				set_led_status(0, data & 1);
 				set_led_status(1, data & 2);
@@ -357,10 +338,6 @@ if (data & 4)
 	}
 }
 
-
-/**********************************************************
-            GAME INPUTS
-**********************************************************/
 
 static READ16_HANDLER( othunder_TC0220IOC_r )
 {
@@ -397,18 +374,16 @@ static READ16_HANDLER( othunder_lightgun_r )
 
 static WRITE16_HANDLER( othunder_lightgun_w )
 {
-	/* A write starts the A/D conversion. An interrupt will be triggered when
-       the conversion is complete.
-       The ADC60808 clock is 512kHz. Conversion takes between 0 and 8 clock
-       cycles, so would end in a maximum of 15.625us. We'll use 10. */
+	/*
+	 * A write starts the A/D conversion. An interrupt will be triggered when
+	 * the conversion is complete.
+	 * The ADC60808 clock is 512kHz. Conversion takes between 0 and 8 clock
+	 * cycles, so would end in a maximum of 15.625us. We'll use 10.
+	 */
 
 	timer_set(TIME_IN_USEC(10),0, ad_interrupt);
 }
 
-
-/*****************************************
-            SOUND
-*****************************************/
 
 static INT32 banknum = -1;
 
@@ -448,15 +423,19 @@ static READ16_HANDLER( othunder_sound_r )
 
 static WRITE8_HANDLER( othunder_TC0310FAM_w )
 {
-	/* there are two TC0310FAM, one for CH1 and one for CH2 from the YM2610. The
-       PSG output is routed to both chips. */
+	/*
+	 * there are two TC0310FAM, one for CH1 and one for CH2 from the YM2610. The
+	 * PSG output is routed to both chips.
+	 */
 	static int pan[4];
 	int voll,volr;
 
 	pan[offset] = data & 0x1f;
 
-	/* PSG output (single ANALOG OUT pin on the YM2610, but we have three channels
-       because we are using the AY-3-8910 emulation. */
+	/*
+	 * PSG output (single ANALOG OUT pin on the YM2610, but we have three channels
+	 * because we are using the AY-3-8910 emulation.
+	 */
 	volr = (pan[0] + pan[2]) * 100 / (2 * 0x1f);
 	voll = (pan[1] + pan[3]) * 100 / (2 * 0x1f);
 	flt_volume_set_volume(0, voll / 100.0);
@@ -476,16 +455,11 @@ static WRITE8_HANDLER( othunder_TC0310FAM_w )
 }
 
 
-/***********************************************************
-             MEMORY STRUCTURES
-***********************************************************/
-
 static ADDRESS_MAP_START( othunder_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
 	AM_RANGE(0x080000, 0x08ffff) AM_RAM AM_BASE(&othunder_ram)
 	AM_RANGE(0x090000, 0x09000f) AM_READWRITE(othunder_TC0220IOC_r, othunder_TC0220IOC_w)
-//  AM_RANGE(0x090006, 0x090007) AM_WRITE(eeprom_w)
-//  AM_RANGE(0x09000c, 0x09000d) AM_WRITE(MWA16_NOP)   /* ?? (keeps writing 0x77) */
+/* AM_RANGE(0x090006, 0x090007) AM_WRITE(eeprom_w) */
 	AM_RANGE(0x100000, 0x100007) AM_READWRITE(TC0110PCR_word_r, TC0110PCR_step1_rbswap_word_w)	/* palette */
 	AM_RANGE(0x200000, 0x20ffff) AM_READWRITE(TC0100SCN_word_0_r, TC0100SCN_word_0_w)	/* tilemaps */
 	AM_RANGE(0x220000, 0x22000f) AM_READWRITE(TC0100SCN_ctrl_word_0_r, TC0100SCN_ctrl_word_0_w)
@@ -495,8 +469,6 @@ static ADDRESS_MAP_START( othunder_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x600000, 0x600003) AM_WRITE(irq_ack_w)
 ADDRESS_MAP_END
 
-
-/***************************************************************************/
 
 static ADDRESS_MAP_START( z80_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_ROM
@@ -517,10 +489,6 @@ static ADDRESS_MAP_START( z80_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/***********************************************************
-             INPUT PORTS, DIPs
-***********************************************************/
 
 INPUT_PORTS_START( othundrj )
 	PORT_START_TAG( "DSWA" )
@@ -590,9 +558,11 @@ INPUT_PORTS_START( othundrj )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-	/* speed of 13 is compromise between moving aim around screen fast
-       enough and being accurate enough not to miss targets. 20 is too
-       inaccurate, and 10 is too slow. */
+	/*
+	 * speed of 13 is compromise between moving aim around screen fast
+	 * enough and being accurate enough not to miss targets. 20 is too
+	 * inaccurate, and 10 is too slow.
+	 */
 
 	PORT_START
 	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_X ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(13) PORT_REVERSE PORT_PLAYER(1)
@@ -634,16 +604,12 @@ INPUT_PORTS_START( othundu )
 	PORT_INCLUDE( othundrj )
 
 	PORT_MODIFY( "DSWB" )
-	PORT_DIPNAME( 0x40, 0x40, "Discounted Continue" )	// e.g. 2 coins to start 1 to continue
+	PORT_DIPNAME( 0x40, 0x40, "Discounted Continue" )	/* e.g. 2 coins to start 1 to continue */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
 
-
-/***********************************************************
-                GFX DECODING
-***********************************************************/
 
 static const gfx_layout tile16x8_layout =
 {
@@ -676,11 +642,9 @@ static const gfx_decode othunder_gfxdecodeinfo[] =
 
 
 
-/**************************************************************
-                 YM2610 (SOUND)
-**************************************************************/
-
-/* handler called by the YM2610 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the YM2610 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -695,14 +659,9 @@ static struct YM2610interface ym2610_interface =
 
 
 
-/***********************************************************
-                 MACHINE DRIVERS
-***********************************************************/
-
 static MACHINE_DRIVER_START( othunder )
 
 	/* basic machine hardware */
-//  MDRV_CPU_ADD(M68000, 24000000/2 )   /* 12 MHz */
 	MDRV_CPU_ADD(M68000, 13000000 )	/* fixes garbage graphics on startup */
 	MDRV_CPU_PROGRAM_MAP(othunder_map,0)
 	MDRV_CPU_VBLANK_INT(vblank_interrupt,1)
@@ -756,10 +715,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-                    DRIVERS
-***************************************************************************/
-
 ROM_START( othunder )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )	/* 512K for 68000 code */
 	ROM_LOAD16_BYTE( "b67-20.63",   0x00000, 0x20000, CRC(21439ea2) SHA1(d5b5a194e9698cf43513c0d56146772e8132ab07) )
@@ -789,11 +744,12 @@ ROM_START( othunder )
 	ROM_REGION( 0x80000, REGION_SOUND2, 0 )	/* Delta-T samples */
 	ROM_LOAD( "b67-07", 0x00000, 0x80000, CRC(4f834357) SHA1(f34705ce64870a8b24ec2639505079cc031fb719) )
 
-//  ROM_REGION( 0x10000, REGION_USER2, 0 )  /* PALs */
-//  ROM_LOAD( "b67-09", 0x00000, 0xd56, CRC(130fd2ab) )     // PAL read as PLHS18P8A/B but I don't see that in the schematics
-//  ROM_LOAD( "b67-10.33", 0x00000, 0xcd5, CRC(312f9e2a) )  // address decoding (PAL 20L8B)
-//  ROM_LOAD( "b67-11.36", 0x00000, 0xada, CRC(f863b864) )  // interrupt control (PAL 16L8B)
-//  ROM_LOAD( "b67-12.37", 0x00000, 0xcd5, CRC(653d86bb) )  // address decoding (PAL 20L8B)
+/*
+ * ROM_LOAD( "b67-09", 0x00000, 0xd56, CRC(130fd2ab) )     // PAL read as PLHS18P8A/B but I don't see that in the schematics
+ * ROM_LOAD( "b67-10.33", 0x00000, 0xcd5, CRC(312f9e2a) )  // address decoding (PAL 20L8B)
+ * ROM_LOAD( "b67-11.36", 0x00000, 0xada, CRC(f863b864) )  // interrupt control (PAL 16L8B)
+ * ROM_LOAD( "b67-12.37", 0x00000, 0xcd5, CRC(653d86bb) )  // address decoding (PAL 20L8B)
+ */
 ROM_END
 
 ROM_START( othunduo )

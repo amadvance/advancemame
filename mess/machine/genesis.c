@@ -1,26 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Sega Megadrive / Genesis */
+/*
+ * Sega Megadrive / Genesis
+ */
 
 /*
-
-Highlight calculation is wrong
-
-Horizontal window not supported
-
-various raster glitches eg road rash road gets corrupted - gunstar heroes - toejam and earl - contra hardcorps - lemmings
-
-needs serious cleanups
-
-based on cgfm docs
-
-no battery ram etc.
-
-vram fill not done
-
-io bug? controls don't work in decap attack
-
-*/
+ * Highlight calculation is wrong
+ *
+ * Horizontal window not supported
+ *
+ * various raster glitches eg road rash road gets corrupted - gunstar heroes - toejam and earl - contra hardcorps - lemmings
+ *
+ * needs serious cleanups
+ *
+ * based on cgfm docs
+ *
+ * no battery ram etc.
+ *
+ * vram fill not done
+ *
+ * io bug? controls don't work in decap attack
+ */
 
 #include "driver.h"
 #include "includes/genesis.h"
@@ -112,8 +112,10 @@ void genesis_vdp_start (genvdp *current_vdp)
 		if (Machine->gfx[gfx_index] == 0)
 			break;
 
-//	if (gfx_index == MAX_GFX_ELEMENTS)
-//		return 1;
+/*
+ * if (gfx_index == MAX_GFX_ELEMENTS)
+ *     return 1;
+ */
 
 	/* create the char set (gfx will then be updated dynamically from RAM) */
 	Machine->gfx[gfx_index] = allocgfx(&charlayout);
@@ -166,7 +168,7 @@ void genesis_vdp_draw_scanline (genvdp *current_vdp, int line)
 
 		destline[0] = (r<<(16+3))|(g<<(8+3))|(b<<(0+3));
 
-	//	;
+	/* ; */
 		destline++;
 	}
 
@@ -184,10 +186,12 @@ void genesis_vdp_spritebuffer_scanline (genvdp *current_vdp, int line, int reqpr
 	int spriteno = 0;
 	UINT16* spritebase = &genesis_vdp.genesis_vdp_vram[sbr>>1];
 
-//	Index + 0  :   ------yy yyyyyyyy
-//  Index + 2  :   ----hhvv -lllllll
-//	Index + 4  :   pccvhnnn nnnnnnnn
-//  Index + 6  :   ------xx xxxxxxxx
+/*
+ *   Index + 0  :   ------yy yyyyyyyy
+ * Index + 2  :   ----hhvv -lllllll
+ *   Index + 4  :   pccvhnnn nnnnnnnn
+ * Index + 6  :   ------xx xxxxxxxx
+ */
 
 	memset(genesis_vdp.genesis_vdp_sp_render_buffer, 0xffff, 1024);
 
@@ -257,7 +261,7 @@ void genesis_vdp_spritebuffer_scanline (genvdp *current_vdp, int line, int reqpr
 								}
 								else
 								{
-									if (!pri) // low priority sprites in shadow mode
+									if (!pri) /* low priority sprites in shadow mode */
 									{
 										int coldat;
 										coldat = (dat & 0x0f)|col<<4;
@@ -280,7 +284,7 @@ void genesis_vdp_spritebuffer_scanline (genvdp *current_vdp, int line, int reqpr
 										}
 
 									}
-									else // high priority sprites in shadow mode
+									else /* high priority sprites in shadow mode */
 									{
 										int coldat;
 										coldat = (dat & 0x0f)|col<<4;
@@ -327,13 +331,13 @@ void genesis_vdp_spritebuffer_scanline (genvdp *current_vdp, int line, int reqpr
 
 }
 
-/* this will render a scanline to a buffer using raw pen values
-00-3f are normal pens
-40-7f are shadow pens
-80-bf are highlight pens
-c0-ff are unused
-*/
-
+/**
+ * This will render a scanline to a buffer using raw pen values
+ * 00-3f are normal pens
+ * 40-7f are shadow pens
+ * 80-bf are highlight pens
+ * c0-ff are unused
+ */
 void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 {
 	const gfx_element *gfx = Machine->gfx[0];
@@ -366,19 +370,19 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 
 	switch (genesis_vdp.genesis_vdp_regs[0x0c]&0x81)
 	{
-		case 0x00: // 32 cell
+		case 0x00: /* 32 cell */
 			scrwidth=32;
 			window_size=32;
 		break;
-		case 0x01: // 40 cell corrupted
+		case 0x01: /* 40 cell corrupted */
 			scrwidth=40;
 			window_size=64;
 		break;
-		case 0x80: // illegal!
+		case 0x80: /* illegal! */
 			scrwidth=40;
 			window_size=64;
 		break;
-		case 0x81: // 40 cell
+		case 0x81: /* 40 cell */
 			scrwidth=40;
 			window_size=64;
 
@@ -415,20 +419,20 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 	/* Scroll B Low */
 	renderto = current_vdp->genesis_vdp_bg_render_buffer;
 	hscroll_line=0;
-	switch (genesis_vdp.genesis_vdp_regs[0x0b]&0x03) // linescroll mode
+	switch (genesis_vdp.genesis_vdp_regs[0x0b]&0x03) /* linescroll mode */
 	{
-		case 0: // full screen scroll
+		case 0: /* full screen scroll */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1];
 			break;
-		case 1: // line scroll
+		case 1: /* line scroll */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + (line *2)];
 			break;
-		case 2: // cell scroll
-//			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + ((line>>4) *2)];
+		case 2: /* cell scroll */
+/* hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + ((line>>4) *2)]; */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + ((line&0xf8) *2)];
 
 			break;
-		case 3: // line scroll
+		case 3: /* line scroll */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + (line *2)];
 			break;
 	}
@@ -519,30 +523,26 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 	}
 
 /*
-
- $11 - Window H Position
- -----------------------
- d7 - RIGT
- d6 - 0 (No effect)
- d5 - 0 (No effect)
- d4 - WHP5
- d3 - WHP4
- d2 - WHP3
- d1 - WHP2
- d0 - WHP1
-
- $12 - Window V Position
- -----------------------
-
- d7 - DOWN
- d6 - 0 (No effect)
- d5 - 0 (No effect)
- d4 - WVP4
- d3 - WVP3
- d2 - WVP2
- d1 - WVP1
- d0 - WVP0
-
+ * $11 - Window H Position
+ * d7 - RIGT
+ * d6 - 0 (No effect)
+ * d5 - 0 (No effect)
+ * d4 - WHP5
+ * d3 - WHP4
+ * d2 - WHP3
+ * d1 - WHP2
+ * d0 - WHP1
+ *
+ * $12 - Window V Position
+ *
+ * d7 - DOWN
+ * d6 - 0 (No effect)
+ * d5 - 0 (No effect)
+ * d4 - WVP4
+ * d3 - WVP3
+ * d2 - WVP2
+ * d1 - WVP1
+ * d0 - WVP0
  */
 
 
@@ -560,19 +560,19 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 	/* Scroll A Low */
 	renderto = current_vdp->genesis_vdp_bg_render_buffer;
 	hscroll_line=0;
-	switch (genesis_vdp.genesis_vdp_regs[0x0b]&0x03) // linescroll mode
+	switch (genesis_vdp.genesis_vdp_regs[0x0b]&0x03) /* linescroll mode */
 	{
-		case 0: // full screen scroll
+		case 0: /* full screen scroll */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)];
 			break;
-		case 1: // line scroll
+		case 1: /* line scroll */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + (line *2)];
 			break;
-		case 2: // cell scroll
-//			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + ((line>>4) *2)];
+		case 2: /* cell scroll */
+/* hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + ((line>>4) *2)]; */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + ((line&0xf8) *2)];
 			break;
-		case 3: // line scroll
+		case 3: /* line scroll */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + (line *2)];
 			break;
 	}
@@ -598,7 +598,7 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 			(( win_right)  && (_2tileblock< win_hpos))
 			);
 
-//		if ((line<=windowtpos) && (line>=windowtpos))
+/* if ((line<=windowtpos) && (line>=windowtpos)) */
 		if (block_is_not_vwindow && block_is_not_hwindow)
 		{
 			vscroll_cols = 0;
@@ -673,7 +673,7 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 				renderto+= hscroll_line;
 			}
 		}
-		else // window !*!
+		else /* window !*! */
 		{
 			vscroll_cols = line;
 			vscroll_tile = vscroll_cols >>3;
@@ -717,19 +717,19 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 	/* Scroll B High */
 	renderto = current_vdp->genesis_vdp_bg_render_buffer;
 	hscroll_line=0;
-	switch (genesis_vdp.genesis_vdp_regs[0x0b]&0x03) // linescroll mode
+	switch (genesis_vdp.genesis_vdp_regs[0x0b]&0x03) /* linescroll mode */
 	{
-		case 0: // full screen scroll
+		case 0: /* full screen scroll */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1];
 			break;
-		case 1: // line scroll
+		case 1: /* line scroll */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + (line *2)];
 			break;
-		case 2: // cell scroll
-//			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + ((line>>4) *2)];
+		case 2: /* cell scroll */
+/* hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + ((line>>4) *2)]; */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + ((line&0xf8) *2)];
 			break;
-		case 3: // line scroll
+		case 3: /* line scroll */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + (line *2)];
 			break;
 	}
@@ -827,19 +827,19 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 	/* Scroll A High */
 	renderto = current_vdp->genesis_vdp_bg_render_buffer;
 	hscroll_line=0;
-	switch (genesis_vdp.genesis_vdp_regs[0x0b]&0x03) // linescroll mode
+	switch (genesis_vdp.genesis_vdp_regs[0x0b]&0x03) /* linescroll mode */
 	{
-		case 0: // full screen scroll
+		case 0: /* full screen scroll */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)];
 			break;
-		case 1: // line scroll
+		case 1: /* line scroll */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + (line *2)];
 			break;
-		case 2: // cell scroll
-//			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + ((line>>4) *2)];
+		case 2: /* cell scroll */
+/* hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + ((line>>4) *2)]; */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + ((line&0xf8) *2)];
 			break;
-		case 3: // line scroll
+		case 3: /* line scroll */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + (line *2)];
 			break;
 	}
@@ -864,8 +864,8 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 			(( win_right)  && (_2tileblock< win_hpos))
 			);
 
-	//	if () block_is_not_vwindow = 0;
-//		if ((line<=windowtpos) && (line>=windowtpos))
+	/* if () block_is_not_vwindow = 0; */
+/* if ((line<=windowtpos) && (line>=windowtpos)) */
 		if (block_is_not_vwindow && block_is_not_hwindow)
 		{
 
@@ -944,7 +944,7 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 				renderto+= hscroll_line;
 			}
 		}
-		else // window !*!
+		else /* window !*! */
 		{
 			vscroll_cols = line;
 			vscroll_tile = vscroll_cols >>3;
@@ -994,7 +994,7 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 VIDEO_START(genesis)
 {
 	genesis_vdp_start (&genesis_vdp);
-	oldscreenmode = 0xff; // driver specific
+	oldscreenmode = 0xff; /* driver specific */
 	return 0;
 }
 
@@ -1003,26 +1003,26 @@ VIDEO_UPDATE(genesis)
 
 
 /*
-	ui_popup("%02x %02x %02x %02x %02x %02x %02x %02x %02x %02x r%02x %02x %02x %02x %02x %02x",
-
-	genesis_vdp.genesis_vdp_regs[0x00],
-	genesis_vdp.genesis_vdp_regs[0x01],
-	genesis_vdp.genesis_vdp_regs[0x02],
-	genesis_vdp.genesis_vdp_regs[0x03],
-	genesis_vdp.genesis_vdp_regs[0x04],
-	genesis_vdp.genesis_vdp_regs[0x05],
-	genesis_vdp.genesis_vdp_regs[0x06],
-	genesis_vdp.genesis_vdp_regs[0x07],
-	genesis_vdp.genesis_vdp_regs[0x08],
-	genesis_vdp.genesis_vdp_regs[0x09],
-	genesis_vdp.genesis_vdp_regs[0x0a],
-	genesis_vdp.genesis_vdp_regs[0x0b],
-	genesis_vdp.genesis_vdp_regs[0x0c],
-	genesis_vdp.genesis_vdp_regs[0x0d],
-	genesis_vdp.genesis_vdp_regs[0x0e],
-	genesis_vdp.genesis_vdp_regs[0x0f]
-	);
-*/
+ * ui_popup("%02x %02x %02x %02x %02x %02x %02x %02x %02x %02x r%02x %02x %02x %02x %02x %02x",
+ *
+ * genesis_vdp.genesis_vdp_regs[0x00],
+ * genesis_vdp.genesis_vdp_regs[0x01],
+ * genesis_vdp.genesis_vdp_regs[0x02],
+ * genesis_vdp.genesis_vdp_regs[0x03],
+ * genesis_vdp.genesis_vdp_regs[0x04],
+ * genesis_vdp.genesis_vdp_regs[0x05],
+ * genesis_vdp.genesis_vdp_regs[0x06],
+ * genesis_vdp.genesis_vdp_regs[0x07],
+ * genesis_vdp.genesis_vdp_regs[0x08],
+ * genesis_vdp.genesis_vdp_regs[0x09],
+ * genesis_vdp.genesis_vdp_regs[0x0a],
+ * genesis_vdp.genesis_vdp_regs[0x0b],
+ * genesis_vdp.genesis_vdp_regs[0x0c],
+ * genesis_vdp.genesis_vdp_regs[0x0d],
+ * genesis_vdp.genesis_vdp_regs[0x0e],
+ * genesis_vdp.genesis_vdp_regs[0x0f]
+ * );
+ */
 
 
 	int i;
@@ -1092,8 +1092,8 @@ READ16_HANDLER( genesis_68000_z80_read )
 
 	if ((offset >= 0) && (offset <= 0x3fff))
 	{
-		offset &=0x1fff; // due to mirror
-	//	logerror("Read Mask %04x from Z80 offset %04x\n", mem_mask, offset);
+		offset &=0x1fff; /* due to mirror */
+	/* logerror("Read Mask %04x from Z80 offset %04x\n", mem_mask, offset); */
 		return memory_region(REGION_CPU2)[offset^1] | (memory_region(REGION_CPU2)[offset] <<8);
 
 	}
@@ -1132,13 +1132,13 @@ WRITE16_HANDLER( genesis_68000_z80_write )
 
 	if ((offset >= 0) && (offset <= 0x3fff))
 	{
-		offset &=0x1fff; // due to mirror
+		offset &=0x1fff; /* due to mirror */
 
 
 		if ((ACCESSING_LSB) && (ACCESSING_MSB))
 		{
-		//	logerror("word access wrote to z80!\n");
-			// ignore LSB
+		/* logerror("word access wrote to z80!\n"); */
+			/* ignore LSB */
 			memory_region(REGION_CPU2)[offset] = (data & 0xff00)>>8;
 
 			return;
@@ -1179,8 +1179,8 @@ READ16_HANDLER( genesis_68000_z80_busreq_r )
 
 WRITE16_HANDLER( genesis_68000_z80_busreq_w )
 {
-//	logerror("genesis_68000_z80_busreq_w %04x",data);
-	// write 0100 requests z80 bus (z80 paused)
+/* logerror("genesis_68000_z80_busreq_w %04x",data); */
+	/* write 0100 requests z80 bus (z80 paused) */
 	if (data == 0x0000)
 	{
 		cpunum_set_input_line(1, INPUT_LINE_HALT,  CLEAR_LINE);
@@ -1200,9 +1200,11 @@ WRITE16_HANDLER( genesis_68000_z80_busreq_w )
 
 WRITE16_HANDLER ( genesis_68000_z80_reset_w )
 {
-	//logerror("genesis_68000_z80_reset_w %04x\n",data);
-	// write 0 set reset line? (pause)
-	// write 1 clear reset line? (run)
+	/*
+	 * logerror("genesis_68000_z80_reset_w %04x\n",data);
+	 *  write 0 set reset line? (pause)
+	 *  write 1 clear reset line? (run)
+	 */
 
 	if (data == 0x0000)
 	{
@@ -1222,7 +1224,7 @@ static UINT8 genesis_io_ram[0x20];
 void genesis_init_io (void)
 {
 
-	genesis_io_ram[0x00] = (genesis_region & 0xc0)| (0x00 & 0x3f); // region / pal / segacd etc. important!
+	genesis_io_ram[0x00] = (genesis_region & 0xc0)| (0x00 & 0x3f); /* region / pal / segacd etc. important! */
 	genesis_io_ram[0x01] = 0x7f;
 	genesis_io_ram[0x02] = 0x7f;
 	genesis_io_ram[0x03] = 0x7f;
@@ -1241,23 +1243,23 @@ void genesis_init_io (void)
 
 
   /*
-  	$A10001 = $80 (Bits 7,6,5 depend on the domestic/export, PAL/NTSC jumpers and having a Sega CD or not)
-    $A10003 = $7F
-    $A10005 = $7F
-    $A10007 = $7F
-    $A10009 = $00
-    $A1000B = $00
-    $A1000D = $00
-    $A1000F = $FF
-    $A10011 = $00
-    $A10013 = $00
-    $A10015 = $FF
-    $A10017 = $00
-    $A10019 = $00
-    $A1001B = $FB
-    $A1001D = $00
-    $A1001F = $00
-*/
+   * $A10001 = $80 (Bits 7,6,5 depend on the domestic/export, PAL/NTSC jumpers and having a Sega CD or not)
+   * $A10003 = $7F
+   * $A10005 = $7F
+   * $A10007 = $7F
+   * $A10009 = $00
+   * $A1000B = $00
+   * $A1000D = $00
+   * $A1000F = $FF
+   * $A10011 = $00
+   * $A10013 = $00
+   * $A10015 = $FF
+   * $A10017 = $00
+   * $A10019 = $00
+   * $A1001B = $FB
+   * $A1001D = $00
+   * $A1001F = $00
+   */
 
 }
 
@@ -1269,21 +1271,20 @@ READ16_HANDLER ( genesis_68000_io_r )
 
 	switch (offset)
 	{
-		case 0x00: // version register
+		case 0x00: /* version register */
 			return genesis_io_ram[offset];
 		case 0x01:
 
 /*
-                When TH=0          When TH=1
-    D6 : (TH)   0                  1
-    D5 : (TR)   Start button       Button C
-    D4 : (TL)   Button A           Button B
-    D3 : (D3)   0                  D-pad Right
-    D2 : (D2)   0                  D-pad Left
-    D1 : (D1)   D-pad Down         D-pad Down
-    D0 : (D0)   D-pad Up           D-pad Up
-
-*/
+ *             When TH=0          When TH=1
+ * D6 : (TH)   0                  1
+ * D5 : (TR)   Start button       Button C
+ * D4 : (TL)   Button A           Button B
+ * D3 : (D3)   0                  D-pad Right
+ * D2 : (D2)   0                  D-pad Left
+ * D1 : (D1)   D-pad Down         D-pad Down
+ * D0 : (D0)   D-pad Up           D-pad Up
+ */
 
 			/* process pad input for std 3 button pad */
 
@@ -1354,78 +1355,73 @@ READ16_HANDLER ( genesis_68000_io_r )
 	return genesis_io_ram[offset];
 
 /*
-   D7 : Console is 1= Export (USA, Europe, etc.) 0= Domestic (Japan)
-    D6 : Video type is 1= PAL, 0= NTSC
-    D5 : Sega CD unit is 1= not present, 0= connected.
-    D4 : Unused (always returns zero)
-    D3 : Bit 3 of version number
-    D2 : Bit 2 of version number
-    D1 : Bit 1 of version number
-    D0 : Bit 0 of version number
-    */
+ * D7 : Console is 1= Export (USA, Europe, etc.) 0= Domestic (Japan)
+ *  D6 : Video type is 1= PAL, 0= NTSC
+ *  D5 : Sega CD unit is 1= not present, 0= connected.
+ *  D4 : Unused (always returns zero)
+ *  D3 : Bit 3 of version number
+ *  D2 : Bit 2 of version number
+ *  D1 : Bit 1 of version number
+ *  D0 : Bit 0 of version number
+ */
 
 
 }
 
 /*
-
- The I/O chip is mapped to $A10000-$A1001F in the 68000/VDP/Z80 banked address space.
- It is normally read and written in byte units at odd addresses. The chip gets /LWR only,
- so writing to even addresses has no effect. Reading even addresses returns the same data
- ou'd get from an odd address. If a word-sized write is done, the LSB is sent to the I/O chip
- and the MSB is ignored.
-
+ * The I/O chip is mapped to $A10000-$A1001F in the 68000/VDP/Z80 banked address space.
+ * It is normally read and written in byte units at odd addresses. The chip gets /LWR only,
+ * so writing to even addresses has no effect. Reading even addresses returns the same data
+ * ou'd get from an odd address. If a word-sized write is done, the LSB is sent to the I/O chip
+ * and the MSB is ignored.
  */
 
-/*
-
-$A10001  	Version
-$A10003 	Port A data
-$A10005 	Port B data
-$A10007 	Port C data
-$A10009 	Port A control
-$A1000B 	Port B control
-$A1000D 	Port C control
-$A1000F 	Port A TxData
-$A10011 	Port A RxData
-$A10013 	Port A serial control
-$A10015 	Port B TxData
-$A10017 	Port B RxData
-$A10019 	Port B serial control
-$A1001B 	Port C TxData
-$A1001D 	Port C RxData
-$A1001F 	Port C serial contro
-
-*/
-
+/**
+ * $A10001     Version
+ * $A10003     Port A data
+ * $A10005     Port B data
+ * $A10007     Port C data
+ * $A10009     Port A control
+ * $A1000B     Port B control
+ * $A1000D     Port C control
+ * $A1000F     Port A TxData
+ * $A10011     Port A RxData
+ * $A10013     Port A serial control
+ * $A10015     Port B TxData
+ * $A10017     Port B RxData
+ * $A10019     Port B serial control
+ * $A1001B     Port C TxData
+ * $A1001D     Port C RxData
+ * $A1001F     Port C serial contro
+ */
 WRITE16_HANDLER ( genesis_68000_io_w )
 {
 
 
 	switch (offset)
 	{
-		case 0x00:  // Version (read only?)
+		case 0x00:  /* Version (read only?) */
 			logerror("attempted write to version register?!\n");
 			break;
-		case 0x01: // Port A data
-//			logerror("write to data port A with control register A %02x step1 %02x step2 %02x\n", genesis_io_ram[0x04], (genesis_io_ram[0x01] & !((genesis_io_ram[0x04]&0x7f)|0x80)),  (data & ((genesis_io_ram[0x04]&0x7f)|0x80))   );
+		case 0x01: /* Port A data */
+/* logerror("write to data port A with control register A %02x step1 %02x step2 %02x\n", genesis_io_ram[0x04], (genesis_io_ram[0x01] & !((genesis_io_ram[0x04]&0x7f)|0x80)),  (data & ((genesis_io_ram[0x04]&0x7f)|0x80))   ); */
 			genesis_io_ram[0x01] = (genesis_io_ram[0x01] & ((genesis_io_ram[0x04]^0xff)|0x80)) | (data & ((genesis_io_ram[0x04]&0x7f)|0x80));
 			break;
-		case 0x02: // Port B data
-//			logerror("write to data port B with control register B %02x\n", genesis_io_ram[0x05]);
+		case 0x02: /* Port B data */
+/* logerror("write to data port B with control register B %02x\n", genesis_io_ram[0x05]); */
 			genesis_io_ram[0x02] = (genesis_io_ram[0x02] & ((genesis_io_ram[0x05]^0xff)|0x80)) | (data & ((genesis_io_ram[0x05]&0x7f)|0x80));
 			break;
-		case 0x03: // Port C data
-//			logerror("write to data port C with control register C %02x\n", genesis_io_ram[0x06]);
+		case 0x03: /* Port C data */
+/* logerror("write to data port C with control register C %02x\n", genesis_io_ram[0x06]); */
 			genesis_io_ram[0x03] = (genesis_io_ram[0x03] & ((genesis_io_ram[0x06]^0xff)|0x80)) | (data & ((genesis_io_ram[0x06]&0x7f)|0x80));
 			break;
-		case 0x04: // Port A control
+		case 0x04: /* Port A control */
 			genesis_io_ram[offset]=data;
 			break;
-		case 0x05: // Port B control
+		case 0x05: /* Port B control */
 			genesis_io_ram[offset]=data;
 			break;
-		case 0x06: // Port C control
+		case 0x06: /* Port C control */
 			genesis_io_ram[offset]=data;
 			break;
 
@@ -1452,19 +1448,19 @@ UINT16 genesis_vdp_data_read ( genvdp *current_vdp )
 	UINT16 retdata;
 
 	retdata = 0;
-//	return 0;
+/* return 0; */
 
 	current_vdp -> genesis_vdp_command_pending = 0;
 
 	switch ((current_vdp -> genesis_vdp_cmdmode)&0xf)
 	{
-		case 0x00:// VRAM Read
+		case 0x00: /* VRAM Read */
 			retdata = current_vdp -> genesis_vdp_vram[((current_vdp -> genesis_vdp_cmdaddr)&0xffff)>>1];
 			break;
-		case 0x04: // VSRAM Read
+		case 0x04: /* VSRAM Read */
 			retdata = current_vdp -> genesis_vdp_vsram[((current_vdp -> genesis_vdp_cmdaddr)&0x7f)>>1];
 			break;
-		case 0x08: // CRAM Read
+		case 0x08: /* CRAM Read */
 			retdata = current_vdp -> genesis_vdp_cram[((current_vdp -> genesis_vdp_cmdaddr)&0x7f)>>1];
 			break;
 
@@ -1483,29 +1479,29 @@ UINT16 genesis_vdp_control_read ( genvdp *current_vdp )
 	current_vdp -> genesis_vdp_command_pending = 0;
 
 /*
- d15 - Always 0
- d14 - Always 0
- d13 - Always 1
- d12 - Always 1
- d11 - Always 0
- d10 - Always 1
- d9  - FIFO Empty
- d8  - FIFO Full
- d7  - Vertical interrupt pending
- d6  - Sprite overflow on current scan line
- d5  - Sprite collision
- d4  - Odd frame
- d3  - Vertical blanking
- d2  - Horizontal blanking
- d1  - DMA in progress
- d0  - PAL mode flag
+ * d15 - Always 0
+ * d14 - Always 0
+ * d13 - Always 1
+ * d12 - Always 1
+ * d11 - Always 0
+ * d10 - Always 1
+ * d9  - FIFO Empty
+ * d8  - FIFO Full
+ * d7  - Vertical interrupt pending
+ * d6  - Sprite overflow on current scan line
+ * d5  - Sprite collision
+ * d4  - Odd frame
+ * d3  - Vertical blanking
+ * d2  - Horizontal blanking
+ * d1  - DMA in progress
+ * d0  - PAL mode flag
  */
-	retvalue = 0x3400; // fixed bits
+	retvalue = 0x3400; /* fixed bits */
 
 	if (current_vdp->sline>=224) retvalue |= 0x0008;
 	if (current_vdp->sline>=224) retvalue |= 0x0080;
 
-	if (cpu_gethorzbeampos() > 0xc0) retvalue |= 0x0004; // ??
+	if (cpu_gethorzbeampos() > 0xc0) retvalue |= 0x0004; /* ?? */
 	if (!genesis_is_ntsc) retvalue |= 0x0001;
 
 
@@ -1519,7 +1515,7 @@ UINT16 genesis_vdp_hvcounter_read ( genvdp *current_vdp )
 {
 	int vcnt = current_vdp->sline;
 
-//	vcnt -=1;
+/* vcnt -=1; */
 
 
 	if (vcnt>0xea) vcnt -=5;
@@ -1540,35 +1536,35 @@ UINT16 genesis_vdp_read ( genvdp *current_vdp, offs_t offset, UINT16 mem_mask )
 
 	switch (offset)
 	{
-		case 0x00: // Data Port
-		case 0x02: // Data Port (mirror)
+		case 0x00: /* Data Port */
+		case 0x02: /* Data Port (mirror) */
 			retdata = genesis_vdp_data_read(&genesis_vdp);
 			break;
 
-		case 0x04: // Control Port (Status Register)
-		case 0x06: // Control Port (Status Register) (mirror)
+		case 0x04: /* Control Port (Status Register) */
+		case 0x06: /* Control Port (Status Register) (mirror) */
 			retdata = genesis_vdp_control_read(&genesis_vdp);
 			break;
 
-		case 0x08: // HV Counters
-		case 0x0a: // HV Counters (mirror)
-		case 0x0c: // HV Counters (mirror)
-		case 0x0e: // HV Counters (mirror)
+		case 0x08: /* HV Counters */
+		case 0x0a: /* HV Counters (mirror) */
+		case 0x0c: /* HV Counters (mirror) */
+		case 0x0e: /* HV Counters (mirror) */
 			retdata = genesis_vdp_hvcounter_read(&genesis_vdp);
 			break;
 
-		case 0x10: // SN76489 PSG
-		case 0x12: // SN76489 PSG (mirror)
-		case 0x14: // SN76489 PSG (mirror)
-		case 0x16: // SN76489 PSG (mirror)
+		case 0x10: /* SN76489 PSG */
+		case 0x12: /* SN76489 PSG (mirror) */
+		case 0x14: /* SN76489 PSG (mirror) */
+		case 0x16: /* SN76489 PSG (mirror) */
 			logerror("Read from SN76489 PSG (machine lockup!)\n");
 			retdata = 0x00;
 			break;
 
-		case 0x18: // nothing
-		case 0x1a: // nothing
-		case 0x1c: // nothing
-		case 0x1e: // nothing
+		case 0x18: /* nothing */
+		case 0x1a: /* nothing */
+		case 0x1c: /* nothing */
+		case 0x1e: /* nothing */
 			logerror("Read from unused VDP addresses\n"); break;
 			retdata = 0x00;
 			break;
@@ -1582,8 +1578,10 @@ void genesis_vdp_data_write ( genvdp *current_vdp, UINT16 data )
 	/* clear command pending flag */
 	current_vdp -> genesis_vdp_command_pending = 0;
 
-	/* handle DMA fill .. note i don't think some of this belongs here .. we should call set up dma again?
-	   wrong anyway .. see cgfm docs */
+	/*
+	 * handle DMA fill .. note i don't think some of this belongs here .. we should call set up dma again?
+	 * wrong anyway .. see cgfm docs
+	 */
 	if (current_vdp -> genesis_vdp_fill_mode == 1)
 	{
 		int i;
@@ -1611,15 +1609,15 @@ void genesis_vdp_data_write ( genvdp *current_vdp, UINT16 data )
 
 	switch ((current_vdp -> genesis_vdp_cmdmode)&0xf)
 	{
-		case 0x1: // VRAM Write
+		case 0x1: /* VRAM Write */
 			if (current_vdp -> genesis_vdp_cmdaddr & 1) data = ((data & 0xff00) >> 8)| ((data & 0x00ff) << 8);
 			current_vdp -> genesis_vdp_vram[((current_vdp -> genesis_vdp_cmdaddr)&0xffff)>>1]=data;
 			current_vdp -> genesis_vdp_vram_is_dirty [(((current_vdp -> genesis_vdp_cmdaddr)&0xffff)>>1)>>4]=1;
 			break;
-		case 0x3: // CRAM Write
+		case 0x3: /* CRAM Write */
 			current_vdp -> genesis_vdp_cram[((current_vdp -> genesis_vdp_cmdaddr)&0x7f)>>1]=data;
 			break;
-		case 0x5: // VSRAM Write
+		case 0x5: /* VSRAM Write */
 			current_vdp -> genesis_vdp_vsram[((current_vdp -> genesis_vdp_cmdaddr)&0x7f)>>1]=data;
 			break;
 		default:
@@ -1649,57 +1647,52 @@ void genesis_vdp_set_register ( genvdp *current_vdp, UINT16 data )
 
 }
 
-/*
-   1st write
-    CD1 CD0 A13 A12 A11 A10 A09 A08     (D31-D24)
-    A07 A06 A05 A04 A03 A02 A01 A00     (D23-D16)
-
-   2nd write
-   	 ?   ?   ?   ?   ?   ?   ?   ?      (D15-D8)
-    CD5 CD4 CD3 CD2  ?   ?  A15 A14     (D7-D0)
-
-*/
-
+/**
+ * 1st write
+ *  CD1 CD0 A13 A12 A11 A10 A09 A08     (D31-D24)
+ *  A07 A06 A05 A04 A03 A02 A01 A00     (D23-D16)
+ *
+ * 2nd write
+ *   ?   ?   ?   ?   ?   ?   ?   ?      (D15-D8)
+ *  CD5 CD4 CD3 CD2  ?   ?  A15 A14     (D7-D0)
+ */
 void what_mode ( genvdp *current_vdp )
 {
 /*
- 000000b : VRAM read
- 000001b : VRAM write
- 000011b : CRAM write
- 000100b : VSRAM read
- 000101b : VSRAM write
- 001000b : CRAM read
-
- 100001b : 68k -> VRAM DMA
- 100011b : 68k -> CRAM DMA
- 100101b : 68k -> VSRAM DMA
-
- #21: S08 S07 S06 S05 S04 S03 S02 S01
- #22: S16 S15 S14 S13 S12 S11 S10 S09
- #23:  0  S23 S22 S21 S20 S19 S18 S17
-
-
- 100001b : VRAM Fill?!
-
- #19: L07 L06 L05 L04 L03 L02 L01 L00
- #20: L15 L14 L13 L12 L11 L10 L08 L08
- The address bits in registers 21, 22, 23 are ignored:
- #21:  ?   ?   ?   ?   ?   ?   ?   ?
- #22:  ?   ?   ?   ?   ?   ?   ?   ?
- #23:  1   0   ?   ?   ?   ?   ?   ?
-
-
- 110000b : VRAM Copy
-
- #19: L07 L06 L05 L04 L03 L02 L01 L00
- #20: L15 L14 L13 L12 L11 L10 L08 L08
- The address bits in register 23 are ignored.
- Registers 21, 22 specify the source address in VRAM:
- #21: S07 S06 S05 S04 S03 S02 S01 S00
- #22: S15 S14 S13 S12 S11 S10 S09 S08
- #23:  1   1   ?   ?   ?   ?   ?   ?
-
-*/
+ * 000000b : VRAM read
+ * 000001b : VRAM write
+ * 000011b : CRAM write
+ * 000100b : VSRAM read
+ * 000101b : VSRAM write
+ * 001000b : CRAM read
+ *
+ * 100001b : 68k -> VRAM DMA
+ * 100011b : 68k -> CRAM DMA
+ * 100101b : 68k -> VSRAM DMA
+ *
+ * #21: S08 S07 S06 S05 S04 S03 S02 S01
+ * #22: S16 S15 S14 S13 S12 S11 S10 S09
+ * #23:  0  S23 S22 S21 S20 S19 S18 S17
+ *
+ * 100001b : VRAM Fill?!
+ *
+ * #19: L07 L06 L05 L04 L03 L02 L01 L00
+ * #20: L15 L14 L13 L12 L11 L10 L08 L08
+ * The address bits in registers 21, 22, 23 are ignored:
+ * #21:  ?   ?   ?   ?   ?   ?   ?   ?
+ * #22:  ?   ?   ?   ?   ?   ?   ?   ?
+ * #23:  1   0   ?   ?   ?   ?   ?   ?
+ *
+ * 110000b : VRAM Copy
+ *
+ * #19: L07 L06 L05 L04 L03 L02 L01 L00
+ * #20: L15 L14 L13 L12 L11 L10 L08 L08
+ * The address bits in register 23 are ignored.
+ * Registers 21, 22 specify the source address in VRAM:
+ * #21: S07 S06 S05 S04 S03 S02 S01 S00
+ * #22: S15 S14 S13 S12 S11 S10 S09 S08
+ * #23:  1   1   ?   ?   ?   ?   ?   ?
+ */
 }
 
 void genesis_vdp_do_dma ( genvdp *current_vdp )
@@ -1722,8 +1715,10 @@ void genesis_vdp_do_dma ( genvdp *current_vdp )
 
 		if ((sourceaddr >=0) &&  (sourceaddr <=0x3fffff))
 		{
-			// read from rom
-			//logerror("DMA FROM ROM!\n");
+			/*
+			 *  read from rom
+			 * logerror("DMA FROM ROM!\n");
+			 */
 			readdata = ((UINT16*)memory_region(REGION_CPU1))[sourceaddr>>1];
 		}
 
@@ -1731,7 +1726,7 @@ void genesis_vdp_do_dma ( genvdp *current_vdp )
 		{
 			sourceaddr &= 0xffff;
 			readdata = genesis_mainram[sourceaddr>>1];
-			// read from ram
+			/* read from ram */
 		}
 
 		switch ( current_vdp -> dma_transfer_type )
@@ -1746,7 +1741,7 @@ void genesis_vdp_do_dma ( genvdp *current_vdp )
 				if (current_vdp -> genesis_vdp_cmdaddr > 0x7f)
 				{
 					current_vdp -> dma_transfer_type = 0;
-					return; // abandon transfer
+					return; /* abandon transfer */
 				}
 				if (current_vdp -> genesis_vdp_cmdaddr & 1) readdata = ((readdata & 0xff00) >> 8)| ((readdata & 0x00ff) << 8);
 				current_vdp -> genesis_vdp_cram[(current_vdp -> genesis_vdp_cmdaddr&0x7f) >>1] = readdata;
@@ -1756,7 +1751,7 @@ void genesis_vdp_do_dma ( genvdp *current_vdp )
 				if (current_vdp -> genesis_vdp_cmdaddr > 0x7f)
 				{
 					current_vdp -> dma_transfer_type = 0;
-					return; // abandon transfer
+					return; /* abandon transfer */
 				}
 				if (current_vdp -> genesis_vdp_cmdaddr & 1) readdata = ((readdata & 0xff00) >> 8)| ((readdata & 0x00ff) << 8);
 				current_vdp -> genesis_vdp_vsram[(current_vdp -> genesis_vdp_cmdaddr&0x7f) >>1] = readdata;
@@ -1777,20 +1772,17 @@ void genesis_vdp_do_dma ( genvdp *current_vdp )
 
 }
 
-/*
-
- 110000b : VRAM Copy
-
- #19: L07 L06 L05 L04 L03 L02 L01 L00
- #20: L15 L14 L13 L12 L11 L10 L08 L08
- The address bits in register 23 are ignored.
- Registers 21, 22 specify the source address in VRAM:
- #21: S07 S06 S05 S04 S03 S02 S01 S00
- #22: S15 S14 S13 S12 S11 S10 S09 S08
- #23:  1   1   ?   ?   ?   ?   ?   ?
-
+/**
+ * 110000b : VRAM Copy
+ *
+ * #19: L07 L06 L05 L04 L03 L02 L01 L00
+ * #20: L15 L14 L13 L12 L11 L10 L08 L08
+ * The address bits in register 23 are ignored.
+ * Registers 21, 22 specify the source address in VRAM:
+ * #21: S07 S06 S05 S04 S03 S02 S01 S00
+ * #22: S15 S14 S13 S12 S11 S10 S09 S08
+ * #23:  1   1   ?   ?   ?   ?   ?   ?
  */
-
 void genesis_68k_set_vram_copy ( genvdp *current_vdp )
 {
 	int count;
@@ -1883,19 +1875,19 @@ void genesis_vdp_check_dma ( genvdp *current_vdp )
 		case 0x00:
 		case 0x40:
 			genesis_68k_xram_dma_set( current_vdp );
-			// 68k -> VRAM/CRAM/VSRAM transfer
+			/* 68k -> VRAM/CRAM/VSRAM transfer */
 			break;
 
 		case 0x80:
 			logerror("Vram fill!\n");
-			current_vdp -> genesis_vdp_fill_mode = 1; // do we need to set .. or can we check these bits later? ..
-			// vram fill
+			current_vdp -> genesis_vdp_fill_mode = 1; /* do we need to set .. or can we check these bits later? .. */
+			/* vram fill */
 			break;
 
 		case 0xc0:
 			logerror("Vram copy!\n");
 			genesis_68k_set_vram_copy( current_vdp );
-			// vram copy
+			/* vram copy */
 			break;
 	}
 }
@@ -1904,10 +1896,10 @@ void genesis_vdp_set_cmdmode_cmdaddr ( genvdp *current_vdp, UINT16 data )
 {
 	int modepart, addrpart;
 
-	if (current_vdp -> genesis_vdp_command_pending) // second part
+	if (current_vdp -> genesis_vdp_command_pending) /* second part */
 	{
-		modepart = (data & 0x00f0) >> 2; // CD5 CD4 CD3 CD2
-		addrpart = (data & 0x0003) << 14;// A15 A14
+		modepart = (data & 0x00f0) >> 2; /* CD5 CD4 CD3 CD2 */
+		addrpart = (data & 0x0003) << 14; /* A15 A14 */
 
 		current_vdp -> genesis_vdp_cmdmode = (current_vdp -> genesis_vdp_cmdmode &   0x03) | modepart;
 		current_vdp -> genesis_vdp_cmdaddr = (current_vdp -> genesis_vdp_cmdaddr & 0x3fff) | addrpart;
@@ -1916,10 +1908,10 @@ void genesis_vdp_set_cmdmode_cmdaddr ( genvdp *current_vdp, UINT16 data )
 		/* if bit 0x20 of the mode is set we have some kind of DMA transfer request */
 		if ((current_vdp -> genesis_vdp_cmdmode)&0x20) genesis_vdp_check_dma ( current_vdp );
 	}
-	else // first part
+	else /* first part */
 	{
-		modepart = (data & 0xc000) >> 14; // CD1 CD0
-		addrpart = (data & 0x3fff) >> 0; // A13 - A0;
+		modepart = (data & 0xc000) >> 14; /* CD1 CD0 */
+		addrpart = (data & 0x3fff) >> 0; /* A13 - A0; */
 
 		current_vdp -> genesis_vdp_cmdmode = (current_vdp -> genesis_vdp_cmdmode &   0x3c) | modepart;
 		current_vdp -> genesis_vdp_cmdaddr = (current_vdp -> genesis_vdp_cmdaddr & 0xc000) | addrpart;
@@ -1927,29 +1919,25 @@ void genesis_vdp_set_cmdmode_cmdaddr ( genvdp *current_vdp, UINT16 data )
 	}
 }
 
-/* Genesis Control Port
-
- 16-bit register settings writes or 32-bit control writes
-
-*/
-
-
-
-
+/**
+ * Genesis Control Port
+ *
+ * 16-bit register settings writes or 32-bit control writes
+ */
 void genesis_vdp_control_write ( genvdp *current_vdp, UINT16 data )
 {
-	if (current_vdp -> genesis_vdp_command_pending) // second part of a command word
+	if (current_vdp -> genesis_vdp_command_pending) /* second part of a command word */
 	{
 			genesis_vdp_set_cmdmode_cmdaddr(current_vdp,data);
 			current_vdp -> genesis_vdp_command_pending = 0;
 	}
-	else // first part of command word or register setting
+	else /* first part of command word or register setting */
 	{
 		/* if 10xxxxxx xxxxxxxx this is a register setting command */
 		if ((data & 0xc000) == 0x8000)
 		{
 			genesis_vdp_set_register(current_vdp,data&0x1fff);
-			// set register
+			/* set register */
 		}
 		else
 		{
@@ -1964,84 +1952,83 @@ void genesis_vdp_write ( genvdp *current_vdp, offs_t offset, UINT16 data, UINT16
 
 	switch (offset)
 	{
-		case 0x00: // Data Port
-		case 0x02: // Data Port (mirror)
+		case 0x00: /* Data Port */
+		case 0x02: /* Data Port (mirror) */
 			/* for 8-bit writes data gets duplicated in each half */
 			if (!ACCESSING_LSB)	data = (data & 0xff00) | ((data >>8 )& 0x00ff);
 			if (!ACCESSING_MSB)	data = (data & 0x00ff) | ((data <<8 )& 0xff00);
 			genesis_vdp_data_write(current_vdp,data);
 			break;
 
-		case 0x04: // Control Port
-		case 0x06: // Control Port (mirror)
+		case 0x04: /* Control Port */
+		case 0x06: /* Control Port (mirror) */
 			/* for 8-bit writes data gets duplicated in each half */
 			if (!ACCESSING_LSB)	data = (data & 0xff00) | ((data >>8 )& 0x00ff);
 			if (!ACCESSING_MSB)	data = (data & 0x00ff) | ((data <<8 )& 0xff00);
 			genesis_vdp_control_write(current_vdp,data);
 			break;
 
-		case 0x08: // HV Counters
-		case 0x0a: // HV Counters (mirror)
-		case 0x0c: // HV Counters (mirror)
-		case 0x0e: // HV Counters (mirror)
+		case 0x08: /* HV Counters */
+		case 0x0a: /* HV Counters (mirror) */
+		case 0x0c: /* HV Counters (mirror) */
+		case 0x0e: /* HV Counters (mirror) */
 			logerror("Attempting to write to HV Counters (machine lockup!)\n");
 			break;
 
-		case 0x10: // SN76489 PSG
+		case 0x10: /* SN76489 PSG */
 						SN76496_0_w(0, (data) & 0xff); break;
-		case 0x12: // SN76489 PSG (mirror)
+		case 0x12: /* SN76489 PSG (mirror) */
 						SN76496_0_w(0, (data) & 0xff); break;
-		case 0x14: // SN76489 PSG (mirror)
+		case 0x14: /* SN76489 PSG (mirror) */
 						SN76496_1_w(0, (data) & 0xff); break;
-		case 0x16: // SN76489 PSG (mirror)
+		case 0x16: /* SN76489 PSG (mirror) */
 						SN76496_1_w(0, (data) & 0xff); break;
 
 
-	//		break;
+	/* break; */
 
-		case 0x18: // nothing
-		case 0x1a: // nothing
+		case 0x18: /* nothing */
+		case 0x1a: /* nothing */
 			logerror("Write to VDP offset 0x18 / 0x1a, no effect!\n"); break;
 			break;
 
-		case 0x1c: // corrupt VDP state
-		case 0x1e: // corrupt VDP state (mirror)
+		case 0x1c: /* corrupt VDP state */
+		case 0x1e: /* corrupt VDP state (mirror) */
 			logerror("Write to VDP offset 0x1c / 0x1e, see http://cgfm2.emuviews.com/txt/newreg.txt \n"); break;
 			break;
 	}
 
 }
-/* Information from Charles MacDonald
-
- 5. The VDP is mirrored at certain locations from C00000h to DFFFFFh. In
-    order to explain what addresses are valid, here is a layout of each
-    address bit:
-
-    MSB                       LSB
-    110n n000 nnnn nnnn 000m mmmm
-
-    '1' - This bit must be 1.
-    '0' - This bit must be 0.
-    'n' - This bit can have any value.
-    'm' - VDP addresses (00-1Fh)
-
-    For example, you could read the status port at D8FF04h or C0A508h,
-    but not D00084h or CF00008h. Accessing invalid addresses will
-    lock up the machine.
-
-*/
-
+/**
+ * Information from Charles MacDonald
+ *
+ * 5. The VDP is mirrored at certain locations from C00000h to DFFFFFh. In
+ *    order to explain what addresses are valid, here is a layout of each
+ *    address bit:
+ *
+ *    MSB                       LSB
+ *    110n n000 nnnn nnnn 000m mmmm
+ *
+ *    '1' - This bit must be 1.
+ *    '0' - This bit must be 0.
+ *    'n' - This bit can have any value.
+ *    'm' - VDP addresses (00-1Fh)
+ *
+ *    For example, you could read the status port at D8FF04h or C0A508h,
+ *    but not D00084h or CF00008h. Accessing invalid addresses will
+ *    lock up the machine.
+ */
 READ16_HANDLER( genesis_68000_vdp_r )
 {
 	int retdata;
 
-	offset <<= 1; // convert word offset to byte offset;
-	if (offset & 0x2700e0) // throw out invalid offsets (see cgfm docs)
+	offset <<= 1; /* convert word offset to byte offset; */
+	if (offset & 0x2700e0) /* throw out invalid offsets (see cgfm docs) */
 	{
 		logerror ("invalid vdp read offset!\n");
 		return 0x00;
 	}
-	offset &= 0x1f; // only low 5 bits of offset matter
+	offset &= 0x1f; /* only low 5 bits of offset matter */
 
 	retdata = genesis_vdp_read( &genesis_vdp, offset, mem_mask );
 
@@ -2050,14 +2037,14 @@ READ16_HANDLER( genesis_68000_vdp_r )
 
 WRITE16_HANDLER( genesis_68000_vdp_w )
 {
-	offset <<= 1; // convert word offset to byte offset;
+	offset <<= 1; /* convert word offset to byte offset; */
 
-	if (offset & 0x2700e0) // throw out invalid offsets (see cgfm docs)
+	if (offset & 0x2700e0) /* throw out invalid offsets (see cgfm docs) */
 	{
 		logerror ("invalid vdp write offset!\n");
 		return;
 	}
-	offset &= 0x1f; // only low 5 bits of offset matter
+	offset &= 0x1f; /* only low 5 bits of offset matter */
 
 	genesis_vdp_write( &genesis_vdp, offset, data, mem_mask );
 }
@@ -2122,7 +2109,7 @@ WRITE8_HANDLER( genesis_z80_bank_sel_w )
  READ8_HANDLER ( genesis_banked_68k_r )
 {
 	UINT32 addr;
-//	UINT16 dat;
+/* UINT16 dat; */
 
 
 	addr = genesis_z80_bank_addr | offset;
@@ -2155,20 +2142,17 @@ WRITE8_HANDLER ( z80_ym2612_w )
 }
 
 
-/*
-
-Display
-
-0-223 - display (counter reloaded on 0)
-224 - vblank triggered?
-225-261 - blanking period (counter reloaded each line)
-
- The V counter counts up from 00h to EAh, then it jumps back to E5h and
- continues counting up to FFh. This allows it to cover the entire 262 line
- display.
-
-*/
-
+/**
+ * Display
+ *
+ * 0-223 - display (counter reloaded on 0)
+ * 224 - vblank triggered?
+ * 225-261 - blanking period (counter reloaded each line)
+ *
+ *  The V counter counts up from 00h to EAh, then it jumps back to E5h and
+ *  continues counting up to FFh. This allows it to cover the entire 262 line
+ *  display.
+ */
 void genesis_init_frame(void)
 {
 	int i;
@@ -2177,12 +2161,12 @@ void genesis_init_frame(void)
 		oldscreenmode = genesis_vdp.genesis_vdp_regs[0x0c]&0x81;
 		switch (genesis_vdp.genesis_vdp_regs[0x0c]&0x81)
 		{
-			case 0x00: // 32 cell
+			case 0x00: /* 32 cell */
 				set_visible_area(0,32*8-1,0,224-1);
 				break;
-			case 0x01: // 40 cell corrupted
-			case 0x80: // illegal!
-			case 0x81: // 40 cell
+			case 0x01: /* 40 cell corrupted */
+			case 0x80: /* illegal! */
+			case 0x81: /* 40 cell */
 				set_visible_area(0,40*8-1,0,224-1);
 			break;
 		}
@@ -2198,7 +2182,9 @@ void genesis_init_frame(void)
 	}
 }
 
-/* this (and the hv counter stuff) appear to be wrong .. various glitches .. rasters not working right in many games */
+/**
+ * This (and the hv counter stuff) appear to be wrong .. various glitches .. rasters not working right in many games
+ */
 INTERRUPT_GEN( genesis_interrupt )
 {
 	int scan, irqlevel = 0;
@@ -2206,12 +2192,12 @@ INTERRUPT_GEN( genesis_interrupt )
 
 	genesis_vdp.irq4_counter--;
 
-	if (scan == 0) genesis_init_frame(); // decode gfx tiles etc.
+	if (scan == 0) genesis_init_frame(); /* decode gfx tiles etc. */
 
 	if (scan==0) genesis_vdp.irq4_counter = genesis_vdp.genesis_vdp_regs[0x0a];
 
 
-//	if (scan>=0xea) genesis_vdp.irq4_counter +=5;
+/* if (scan>=0xea) genesis_vdp.irq4_counter +=5; */
 
 
 
@@ -2224,10 +2210,10 @@ INTERRUPT_GEN( genesis_interrupt )
 
 	if (scan == 0xe0)
 	{
-	//	if (!irqlevel)
+	/* if (!irqlevel) */
 			irqlevel = 6;
 
-		cpunum_set_input_line(1,0, HOLD_LINE); // z80 interrupt, always?
+		cpunum_set_input_line(1,0, HOLD_LINE); /* z80 interrupt, always? */
 	}
 
 
@@ -2240,11 +2226,14 @@ INTERRUPT_GEN( genesis_interrupt )
 	cpunum_set_input_line(0,irqlevel, HOLD_LINE);
 }
 
-//static void ym3438_interrupt(int state)
-//{
+/*
+ * static void ym3438_interrupt(int state)
+ * {
+ */
 	/* nothing? */
-//}
-
+/**
+ * }
+ */
 MACHINE_RESET ( genesis )
 {
 	/* prevent the z80 from running (code must be uploaded by the 68k first) */
@@ -2283,9 +2272,7 @@ void genesis_common_init( void )
 	memory_install_write8_handler(1, ADDRESS_SPACE_PROGRAM, 0x0000, 0x1fff, 0, 0, MWA8_BANK10);
 	memory_set_bankptr(10, memory_region(REGION_CPU2));
 
-//	memory_set_bankptr(1,memory_region(REGION_USER1)); /* cartridge at BANK1 */
 	memory_set_bankptr(2,genesis_mainram); /* BANK2 = mainram */
-//	memory_set_bankptr(3,memory_region(REGION_CPU2));  /* BANK3 = mainram */
 
 	/* prevent the z80 from running (code must be uploaded by the 68k first) */
 	cpunum_set_input_line(1, INPUT_LINE_HALT,  ASSERT_LINE);
@@ -2295,10 +2282,11 @@ void genesis_common_init( void )
 	genesis_z80_is_reset = 1;
 
 
-	/* copy the cart from user region to CPU region ..
-	  i load it in the user region to make handling weird games like ssf2
-	  easier
-	  */
+	/*
+	 * copy the cart from user region to CPU region ..
+	 * i load it in the user region to make handling weird games like ssf2
+	 * easier
+	 */
 	memcpy(memory_region(REGION_CPU1),memory_region(REGION_USER1),0x400000);
 
 }

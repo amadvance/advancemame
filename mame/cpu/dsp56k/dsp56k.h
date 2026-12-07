@@ -1,24 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Andrew Gardner
-/***************************************************************************
-
-    dsp56k.h
-    Interface file for the portable Motorola/Freescale DSP56k emulator.
-    Written by Andrew Gardner
-
-***************************************************************************/
+/*
+ * Interface file for the portable Motorola/Freescale DSP56k emulator.
+ * Written by Andrew Gardner
+ */
 
 #ifndef _DSP56K_H
 #define _DSP56K_H
 
 #include "cpuintrf.h"
 
-/***************************************************************************
-    REGISTER ENUMERATION
-***************************************************************************/
-
-// IRQ Lines
-// MODA and MODB are also known as IRQA and IRQB
+/*
+ * IRQ Lines
+ * MODA and MODB are also known as IRQA and IRQB
+ */
 #define DSP56K_IRQ_MODA		0
 #define DSP56K_IRQ_MODB		1
 #define DSP56K_IRQ_MODC		2
@@ -26,7 +21,7 @@
 
 enum
 {
-	// PCU
+	/* PCU */
 	DSP56K_PC=1,
 	DSP56K_SR,
 	DSP56K_LC,
@@ -34,18 +29,18 @@ enum
 	DSP56K_SP,
 	DSP56K_OMR,
 
-	// ALU
+	/* ALU */
 	DSP56K_X, DSP56K_Y,
 	DSP56K_A, DSP56K_B,
 
-	// AGU
+	/* AGU */
 	DSP56K_R0,DSP56K_R1,DSP56K_R2,DSP56K_R3,DSP56K_R4,DSP56K_R5,DSP56K_R6,DSP56K_R7,
 	DSP56K_N0,DSP56K_N1,DSP56K_N2,DSP56K_N3,DSP56K_N4,DSP56K_N5,DSP56K_N6,DSP56K_N7,
 	DSP56K_M0,DSP56K_M1,DSP56K_M2,DSP56K_M3,DSP56K_M4,DSP56K_M5,DSP56K_M6,DSP56K_M7,
 	DSP56K_TEMP,
 	DSP56K_STATUS,
 
-	// CPU STACK
+	/* CPU STACK */
 	DSP56K_ST0,
 	DSP56K_ST1,
 	DSP56K_ST2,
@@ -66,7 +61,7 @@ enum
 
 extern void dsp56k_get_info(UINT32 state, union cpuinfo *info) ;
 
-// For Debugger and opcodes
+/* For Debugger and opcodes */
 enum parallelMoveType { PARALLEL_TYPE_XMDM, PARALLEL_TYPE_XMDM_SPECIAL, PARALLEL_TYPE_NODM, PARALLEL_TYPE_ARU, PARALLEL_TYPE_RRDM } ;
 
 READ16_HANDLER( dsp56k_peripheral_r );

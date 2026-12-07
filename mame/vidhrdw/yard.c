@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:smf, David Haywood
-/***************************************************************************
-
-  vidhrdw.c
-
-  10 Yard Fight
-
-L Taylor
-J Clegg
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ *   vidhrdw.c
+ *
+ *   10 Yard Fight
+ *
+ * L Taylor
+ * J Clegg
+ *
+ *   Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -40,28 +38,26 @@ static rectangle clippanelflip =
 	1*8, 31*8-1
 };
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  10 Yard Fight has two 256x4 character palette PROMs, one 32x8 sprite
-  palette PROM, one 256x4 sprite color lookup table PROM, and two 256x4
-  radar palette PROMs.
-
-  I don't know for sure how the palette PROMs are connected to the RGB
-  output, but it's probably something like this; note that RED and BLUE
-  are swapped wrt the usual configuration.
-
-  bit 7 -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-  bit 0 -- 1  kohm resistor  -- BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * 10 Yard Fight has two 256x4 character palette PROMs, one 32x8 sprite
+ * palette PROM, one 256x4 sprite color lookup table PROM, and two 256x4
+ * radar palette PROMs.
+ *
+ * I don't know for sure how the palette PROMs are connected to the RGB
+ * output, but it's probably something like this; note that RED and BLUE
+ * are swapped wrt the usual configuration.
+ *
+ * bit 7 -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ * bit 0 -- 1  kohm resistor  -- BLUE
+ */
 PALETTE_INIT( yard )
 {
 	int i;

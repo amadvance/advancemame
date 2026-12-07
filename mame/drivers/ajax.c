@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-"AJAX/Typhoon"  (Konami GX770)
-
-Driver by:
-    Manuel Abadia <manu@teleline.es>
-
-TO DO:
-- Find the CPU core bug, that makes the 052001 to read from 0x0000
-
-***************************************************************************/
+/*
+ * "AJAX/Typhoon"  (Konami GX770)
+ *
+ * Driver by:
+ *     Manuel Abadia <manu@teleline.es>
+ *
+ * TO DO:
+ * - Find the CPU core bug, that makes the 052001 to read from 0x0000
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -34,8 +32,6 @@ INTERRUPT_GEN( ajax_interrupt );
 /* from vidhrdw/ajax.c */
 VIDEO_START( ajax );
 VIDEO_UPDATE( ajax );
-
-/****************************************************************************/
 
 static ADDRESS_MAP_START( ajax_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x01c0) AM_READ(ajax_ls138_f10_r)			/* inputs + DIPSW */
@@ -135,7 +131,7 @@ INPUT_PORTS_START( ajax )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Coin Slot 2 Invalid" )
+/* PORT_DIPSETTING(    0x00, "Coin Slot 2 Invalid" ) */
 
 	PORT_START_TAG("DSW2")
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -206,21 +202,20 @@ INPUT_PORTS_END
 
 
 
-/*  sound_bank_w:
-    Handled by the LS273 Octal +ve edge trigger D-type Flip-flop with Reset at B11:
-
-    Bit Description
-    --- -----------
-    7   CONT1 (???) \
-    6   CONT2 (???) / One or both bits are set to 1 when you kill a enemy
-    5   \
-    3   / 4MBANKH
-    4   \
-    2   / 4MBANKL
-    1   \
-    0   / 2MBANK
-*/
-
+/**
+ * Handled by the LS273 Octal +ve edge trigger D-type Flip-flop with Reset at B11:
+ *
+ * Bit Description
+ * --- -----------
+ * 7   CONT1 (???) \
+ * 6   CONT2 (???) / One or both bits are set to 1 when you kill a enemy
+ * 5   \
+ * 3   / 4MBANKH
+ * 4   \
+ * 2   / 4MBANKL
+ * 1   \
+ * 0   / 2MBANK
+ */
 static WRITE8_HANDLER( sound_bank_w )
 {
 	int bank_A, bank_B;

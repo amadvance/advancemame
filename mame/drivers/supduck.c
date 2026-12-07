@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-    Super Duck (c) 1992 Comad
-    68000, Z80 and OKIM6295 hardware with Capcom-style tilemaps and sprites.
-*/
+ * Super Duck (c) 1992 Comad
+ * 68000, Z80 and OKIM6295 hardware with Capcom-style tilemaps and sprites.
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"

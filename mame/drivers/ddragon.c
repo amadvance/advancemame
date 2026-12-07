@@ -1,70 +1,66 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett,Carlos A. Lozano, Rob Rosenbrock, Phil Stroffolino, Ernesto Corvi, David Haywood, R. Belmont
-/***************************************************************************
-
-Double Dragon     (c) 1987 Technos Japan
-Double Dragon II  (c) 1988 Technos Japan
-
-Driver by Carlos A. Lozano, Rob Rosenbrock, Phil Stroffolino, Ernesto Corvi
-Toffy / Super Toffy added by David Haywood
-Thanks to Bryan McPhail for spotting the Toffy program rom encryption
-Toffy / Super Toffy sound hooked up by R. Belmont.
-
-BM, 8/1/2006:
-
-Double Dragon has a crash which sometimes occurs at the very end of the game
-(right before the final animation sequence).  It occurs because of a jump look up
-table:
-
-    BAD3: LDY   #$BADD
-    BAD7: JSR   [A,Y]
-
-At the point of the crash A is 0x3e which causes a jump to 0x3401 (background tile
-ram) which obviously doesn't contain proper code and causes a crash.  The jump
-table has 32 entries, and only the last contains an invalid jump vector.  A is set
-to 0x3e as a result of code at 0x625f - it reads from the shared spriteram (0x2049
-in main cpu memory space), copies the value to 0x523 (main ram) where it is later
-fetched and shifted to make 0x3e.
-
-So..  it's not clear where the error is - the 0x1f value is actually written to
-shared RAM by the main CPU - perhaps the MCU should modify it before the main CPU
-reads it back?  Perhaps 0x1f should never be written at all?  If you want to trace
-this further please submit a proper fix!  In the meantime I have patched the error
-by making sure the invalid jump is never taken - this fixes the crash (see
-ddragon_spriteram_r).
-
-
-
-Modifications by Bryan McPhail, June-November 2003:
-
-Correct video & interrupt timing derived from Xain schematics and confirmed on real DD board.
-Corrected interrupt handling, epecially to MCU (but one semi-hack remains).
-TStrike now boots but sprites don't appear (I had them working at one point, can't remember what broke them again).
-Dangerous Dungeons fixed.
-World version of Double Dragon added (actually same roms as the bootleg, but confirmed from real board)
-Removed stereo audio flag (still on Toffy - does it have it?)
-
-todo:
-
-banking in Toffy / Super toffy
-
--- Read Me --
-
-Super Toffy - Unico 1994
-
-Main cpu:   MC6809EP
-Sound cpu:  MC6809P
-Sound:      YM2151
-Clocks:     12 MHz, 3.579MHz
-
-Graphics custom: MDE-2001
-
--- --
-
-Does this make Super Toffy the sequel to a rip-off / bootleg of a
-conversion kit which could be applied to a bootleg double dragon :-p?
-
-***************************************************************************/
+/*
+ * Double Dragon     (c) 1987 Technos Japan
+ * Double Dragon II  (c) 1988 Technos Japan
+ *
+ * Driver by Carlos A. Lozano, Rob Rosenbrock, Phil Stroffolino, Ernesto Corvi
+ * Toffy / Super Toffy added by David Haywood
+ * Thanks to Bryan McPhail for spotting the Toffy program rom encryption
+ * Toffy / Super Toffy sound hooked up by R. Belmont.
+ *
+ * BM, 8/1/2006:
+ *
+ * Double Dragon has a crash which sometimes occurs at the very end of the game
+ * (right before the final animation sequence).  It occurs because of a jump look up
+ * table:
+ *
+ *     BAD3: LDY   #$BADD
+ *     BAD7: JSR   [A,Y]
+ *
+ * At the point of the crash A is 0x3e which causes a jump to 0x3401 (background tile
+ * ram) which obviously doesn't contain proper code and causes a crash.  The jump
+ * table has 32 entries, and only the last contains an invalid jump vector.  A is set
+ * to 0x3e as a result of code at 0x625f - it reads from the shared spriteram (0x2049
+ * in main cpu memory space), copies the value to 0x523 (main ram) where it is later
+ * fetched and shifted to make 0x3e.
+ *
+ * So..  it's not clear where the error is - the 0x1f value is actually written to
+ * shared RAM by the main CPU - perhaps the MCU should modify it before the main CPU
+ * reads it back?  Perhaps 0x1f should never be written at all?  If you want to trace
+ * this further please submit a proper fix!  In the meantime I have patched the error
+ * by making sure the invalid jump is never taken - this fixes the crash (see
+ * ddragon_spriteram_r).
+ *
+ * Modifications by Bryan McPhail, June-November 2003:
+ *
+ * Correct video & interrupt timing derived from Xain schematics and confirmed on real DD board.
+ * Corrected interrupt handling, epecially to MCU (but one semi-hack remains).
+ * TStrike now boots but sprites don't appear (I had them working at one point, can't remember what broke them again).
+ * Dangerous Dungeons fixed.
+ * World version of Double Dragon added (actually same roms as the bootleg, but confirmed from real board)
+ * Removed stereo audio flag (still on Toffy - does it have it?)
+ *
+ * todo:
+ *
+ * banking in Toffy / Super toffy
+ *
+ * -- Read Me --
+ *
+ * Super Toffy - Unico 1994
+ *
+ * Main cpu:   MC6809EP
+ * Sound cpu:  MC6809P
+ * Sound:      YM2151
+ * Clocks:     12 MHz, 3.579MHz
+ *
+ * Graphics custom: MDE-2001
+ *
+ * -- --
+ *
+ * Does this make Super Toffy the sequel to a rip-off / bootleg of a
+ * conversion kit which could be applied to a bootleg double dragon :-p?
+ */
 
 #include "driver.h"
 #include "cpu/m6800/m6800.h"
@@ -96,9 +92,9 @@ static int adpcm_pos[2],adpcm_end[2],adpcm_idle[2];
 static UINT8* darktowr_mcu_ports, *darktowr_ram;
 static int VBLK;
 static UINT8 bank_data;
-/* end of private globals */
-
-
+/**
+ * End of private globals
+ */
 static MACHINE_RESET( ddragon )
 {
 	sprite_irq = INPUT_LINE_NMI;
@@ -141,8 +137,6 @@ static MACHINE_RESET( ddragon2 )
 	snd_cpu = 2;
 }
 
-/*****************************************************************************/
-
 static WRITE8_HANDLER( ddragon_bankswitch_w )
 {
 	UINT8 *RAM = memory_region(REGION_CPU1);
@@ -178,8 +172,6 @@ static WRITE8_HANDLER( toffy_bankswitch_w )
 	memory_set_bankptr( 1,&RAM[ 0x10000 + ( 0x4000 * ( ( data & 0x20) >> 5 ) ) ] );
 }
 
-/*****************************************************************************/
-
 static int darktowr_bank=0;
 
 static WRITE8_HANDLER( darktowr_bankswitch_w )
@@ -205,10 +197,11 @@ static READ8_HANDLER( darktowr_bank_r )
 	/* MCU is mapped into main cpu memory as a bank */
 	if (darktowr_bank==4) {
 
-		/* Horrible hack - the alternate TStrike set is mismatched against the MCU,
-        so just hack around the protection here.  (The hacks are 'right' as I have
-        the original source code & notes to this version of TStrike to examine).
-        */
+		/*
+		 * Horrible hack - the alternate TStrike set is mismatched against the MCU,
+		 * so just hack around the protection here.  (The hacks are 'right' as I have
+		 * the original source code & notes to this version of TStrike to examine).
+		 */
 		if(!strcmp(Machine->gamedrv->name, "tstrike"))
 		{
 			/* Static protection checks at boot-up */
@@ -262,8 +255,6 @@ static WRITE8_HANDLER( darktowr_mcu_w )
 	darktowr_mcu_ports[offset]=data;
 }
 
-/**************************************************************************/
-
 static WRITE8_HANDLER( ddragon_interrupt_w )
 {
 	switch (offset) {
@@ -296,9 +287,11 @@ static WRITE8_HANDLER( ddragon_hd63701_internal_registers_w )
 {
 	/* I don't know why port 0x17 is used..  Doesn't seem to be a standard MCU port */
 	if (offset==0x17) {
-		/* This is a guess, but makes sense.. The mcu definitely interrupts the main cpu.
-        I don't know what bit is the assert and what is the clear though (in comparison
-        it's quite obvious from the Double Dragon 2 code, below). */
+		/*
+		 * This is a guess, but makes sense.. The mcu definitely interrupts the main cpu.
+		 * I don't know what bit is the assert and what is the clear though (in comparison
+		 * it's quite obvious from the Double Dragon 2 code, below).
+		 */
 		if (data&3) {
 			cpunum_set_input_line(0,M6809_IRQ_LINE,ASSERT_LINE);
 			cpunum_set_input_line(1,sprite_irq, CLEAR_LINE );
@@ -339,8 +332,6 @@ static WRITE8_HANDLER( ddragon_spriteram_w )
 
 	ddragon_spriteram[offset] = data;
 }
-
-/*****************************************************************************/
 
 
 static WRITE8_HANDLER( dd_adpcm_w )
@@ -396,8 +387,6 @@ static READ8_HANDLER( dd_adpcm_status_r )
 {
 	return adpcm_idle[0] + (adpcm_idle[1] << 1);
 }
-
-/*****************************************************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_RAM)
@@ -570,8 +559,6 @@ static ADDRESS_MAP_START( mcu_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0008, 0x007f) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0x0080, 0x07ff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 #define COMMON_PORT4	PORT_START_TAG("IN4") \
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SERVICE1 ) \
@@ -883,12 +870,10 @@ INPUT_PORTS_START( toffy )
 	COMMON_PORT4
 INPUT_PORTS_END
 
-#undef COMMON_INPUT_PORTS //Are these needed? They're not used for any other macros.
+#undef COMMON_INPUT_PORTS /* Are these needed? They're not used for any other macros. */
 #undef COMMON_INPUT_DIP2
 #undef COMMON_INPUT_DIP1
 #undef COMMON_PORT4
-
-/*****************************************************************************/
 
 static const gfx_layout char_layout =
 {
@@ -921,8 +906,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX3, 0, &tile_layout, 256, 8 },	/* colors 256-383 */
 	{ -1 }
 };
-
-/*****************************************************************************/
 
 static void irq_handler(int irq)
 {
@@ -1158,7 +1141,7 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START( toffy )
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M6809,3579545) // 12 MHz / 2 or 3.579545 ?
+	MDRV_CPU_ADD(M6809,3579545) /* 12 MHz / 2 or 3.579545 ? */
 	MDRV_CPU_PROGRAM_MAP(readmem,toffy_writemem)
 	MDRV_CPU_VBLANK_INT(ddragon_interrupt,272)
 
@@ -1189,12 +1172,6 @@ static MACHINE_DRIVER_START( toffy )
 	MDRV_SOUND_ROUTE(0, "left", 0.60)
 	MDRV_SOUND_ROUTE(1, "right", 0.60)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( ddragon )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 )	/* 64k for code + bankswitched memory */
@@ -1500,18 +1477,18 @@ ROM_START( stoffy )
 	ROM_RELOAD( 0x10000, 0x10000 )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* Sound CPU? */
-	ROM_LOAD( "u142.1", 0x00000, 0x10000, CRC(541bd7f0) SHA1(3f0097f5877eae50651f94d46d7dd9127037eb6e) ) // same as 'toffy'
+	ROM_LOAD( "u142.1", 0x00000, 0x10000, CRC(541bd7f0) SHA1(3f0097f5877eae50651f94d46d7dd9127037eb6e) ) /* same as 'toffy' */
 
 	ROM_REGION( 0x10000, REGION_GFX1, 0 ) /* GFX? */
 	ROM_LOAD( "u35.7", 0x00000, 0x10000, CRC(83735d25) SHA1(d82c046db0112d7d2877339652b2111f12513a4f) )
 
 	ROM_REGION( 0x20000, REGION_GFX3, 0 ) /* GFX */
-	ROM_LOAD( "u78.4", 0x00000, 0x10000, CRC(9743a74d) SHA1(876696c5e88e58e6e44671c33a4c140be02a941e) ) // 0
-	ROM_LOAD( "u77.3", 0x10000, 0x10000, CRC(f267109a) SHA1(679d2147c79636796dda850345c04ad8a9daa6af) ) // 0
+	ROM_LOAD( "u78.4", 0x00000, 0x10000, CRC(9743a74d) SHA1(876696c5e88e58e6e44671c33a4c140be02a941e) ) /* 0 */
+	ROM_LOAD( "u77.3", 0x10000, 0x10000, CRC(f267109a) SHA1(679d2147c79636796dda850345c04ad8a9daa6af) ) /* 0 */
 
 	ROM_REGION( 0x20000, REGION_GFX2, 0 ) /* GFX */
-	ROM_LOAD( "u80.5", 0x00000, 0x10000, CRC(ff190865) SHA1(245e69651d0161fcb416bba8f743602b4ee83139) ) // 1 | should be u80.6 ?
-	ROM_LOAD( "u79.5", 0x10000, 0x10000, CRC(333d5b8a) SHA1(d3573db87e2318c144ee9ace6c975a70fc96f4c4) ) // 1
+	ROM_LOAD( "u80.5", 0x00000, 0x10000, CRC(ff190865) SHA1(245e69651d0161fcb416bba8f743602b4ee83139) ) /* 1 | should be u80.6 ? */
+	ROM_LOAD( "u79.5", 0x10000, 0x10000, CRC(333d5b8a) SHA1(d3573db87e2318c144ee9ace6c975a70fc96f4c4) ) /* 1 */
 ROM_END
 
 ROM_START( ddungeon )
@@ -1533,12 +1510,12 @@ ROM_START( ddungeon )
 	ROM_LOAD( "dd6.bin", 0x00000, 0x08000, CRC(057588ca) SHA1(d4a5dd3ea8cf455b54657473d4d52ab5e838ae15) )
 
 	ROM_REGION( 0x20000, REGION_GFX2, 0 ) /* GFX */
-	ROM_LOAD( "dd-7r.bin", 0x00000, 0x08000, CRC(50d6ab5d) SHA1(4c9cbd72d38b631ea2ca231045ef3f3e11cc7c07) ) // 1
-	ROM_LOAD( "dd-7k.bin", 0x10000, 0x08000, CRC(43264ad8) SHA1(74f031d6179390bc4fa99f4929a6886db8c2b510) ) // 1
+	ROM_LOAD( "dd-7r.bin", 0x00000, 0x08000, CRC(50d6ab5d) SHA1(4c9cbd72d38b631ea2ca231045ef3f3e11cc7c07) ) /* 1 */
+	ROM_LOAD( "dd-7k.bin", 0x10000, 0x08000, CRC(43264ad8) SHA1(74f031d6179390bc4fa99f4929a6886db8c2b510) ) /* 1 */
 
 	ROM_REGION( 0x20000, REGION_GFX3, 0 ) /* GFX */
-	ROM_LOAD( "dd-6b.bin", 0x00000, 0x08000, CRC(3deacae9) SHA1(6663f054ed3eed50c5cacfa5d22d465dfb179964) ) // 0
-	ROM_LOAD( "dd-7c.bin", 0x10000, 0x08000, CRC(5a2f31eb) SHA1(1b85533443e148adb2a9c2c09c43cbf2c35c86bc) ) // 0
+	ROM_LOAD( "dd-6b.bin", 0x00000, 0x08000, CRC(3deacae9) SHA1(6663f054ed3eed50c5cacfa5d22d465dfb179964) ) /* 0 */
+	ROM_LOAD( "dd-7c.bin", 0x10000, 0x08000, CRC(5a2f31eb) SHA1(1b85533443e148adb2a9c2c09c43cbf2c35c86bc) ) /* 0 */
 
 	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) /* adpcm samples */
 	ROM_LOAD( "21j-6",        0x00000, 0x10000, CRC(34755de3) SHA1(57c06d6ce9497901072fa50a92b6ed0d2d4d6528) )
@@ -1681,11 +1658,10 @@ ROM_START( tstrike )
 	ROM_LOAD( "21j-l-0",      0x0100, 0x0200, CRC(46339529) SHA1(64f4c42a826d67b7cbaa8a23a45ebc4eb6248891) )	/* unknown */
 ROM_END
 
-/** INITS **
-toffy / stoffy are 'encrytped
-
-*/
-
+/**
+ * INITS **
+ * toffy / stoffy are 'encrytped
+ */
 static void ddragon_restore_state(int dummy)
 {
 	ddragon_bankswitch_w(0, bank_data);

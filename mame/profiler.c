@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    profiler.c
-
-    Functions to manage profiling of MAME execution.
-
-***************************************************************************/
+/*
+ * Functions to manage profiling of MAME execution.
+ */
 
 #include "osdepend.h"
 #include "driver.h"

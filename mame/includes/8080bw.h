@@ -1,14 +1,7 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Tormod Tjaberg, Mirko Buffoni,Lee Taylor, Valerio Verrando, Zsolt Vasvari
-/*************************************************************************
-
-    8080bw.h
-
-*************************************************************************/
 
 #include "sound/discrete.h"
-
-/*----------- defined in machine/8080bw.c -----------*/
 
 WRITE8_HANDLER( c8080bw_shift_amount_w );
 WRITE8_HANDLER( c8080bw_shift_data_w );
@@ -32,8 +25,6 @@ READ8_HANDLER( seawolf_port_1_r );
 
 WRITE8_HANDLER( desertgu_controller_select_w );
 READ8_HANDLER( desertgu_port_1_r );
-
-/*----------- defined in sndhrdw/8080bw.c -----------*/
 
 MACHINE_RESET( invaders );
 MACHINE_RESET( vortex );
@@ -68,8 +59,6 @@ extern mame_timer *schaser_effect_555_timer;
 extern struct SN76477interface schaser_sn76477_interface;
 extern struct Samplesinterface seawolf_samples_interface;
 
-
-/*----------- defined in vidhrdw/8080bw.c -----------*/
 
 DRIVER_INIT( 8080bw );
 DRIVER_INIT( invaders );

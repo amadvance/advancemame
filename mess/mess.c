@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-	mess.c
-
-	This file is a set of function calls and defs required for MESS
-
-***************************************************************************/
+/*
+ * This file is a set of function calls and defs required for MESS
+ */
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -86,12 +82,11 @@ static int ram_init(const game_driver *gamedrv)
 
 
 
-/*****************************************************************************
- *  --Initialise Devices--
- *  Call the init() functions for all devices of a driver
- *  ith all user specified image names.
- ****************************************************************************/
-
+/**
+ * --Initialise Devices--
+ * Call the init() functions for all devices of a driver
+ * ith all user specified image names.
+ */
 int devices_init(const game_driver *gamedrv)
 {
 	int i;
@@ -116,7 +111,7 @@ int devices_init(const game_driver *gamedrv)
 	if (!Machine->devices)
 		return 1;
 
-	/* Check that the driver supports all devices requested (options struct)*/
+	/* Check that the driver supports all devices requested (options struct) */
 	for( i = 0; i < options.image_count; i++ )
 	{
 		if (options.image_files[i].device_tag)
@@ -247,7 +242,7 @@ error:
 
 
 
-/*
+/**
  * Call the exit() functions for all devices of a
  * driver for all images.
  */
@@ -367,12 +362,6 @@ UINT32 hash_data_extract_crc32(const char *d)
 	return crc;
 }
 
-
-/***************************************************************************
-
-	Dummy read handlers
-
-***************************************************************************/
 
 READ8_HANDLER( return8_00 )	{ return 0x00; }
 READ8_HANDLER( return8_FE )	{ return 0xFE; }

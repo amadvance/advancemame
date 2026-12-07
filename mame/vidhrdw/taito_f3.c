@@ -1,215 +1,205 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-   Taito F3 Video emulation - Bryan McPhail, mish@tendril.co.uk
-
-****************************************************************************
-
-Brief overview:
-
-    4 scrolling layers (512x512 or 1024x512) of 4/5/6 bpp tiles.
-    1 scrolling text layer (512x512, characters generated in vram), 4bpp chars.
-    1 scrolling pixel layer (512x256 pixels generated in pivot ram), 4bpp pixels.
-    2 sprite banks (for double buffering of sprites)
-    Sprites can be 4, 5 or 6 bpp
-    Sprite scaling.
-    Rowscroll on all playfields
-    Line by line zoom on all playfields
-    Column scroll on all playfields
-    Line by line sprite and playfield priority mixing
-
-Notes:
-    All special effects are controlled by an area in 'line ram'.  Typically
-    there are 256 values, one for each line of the screen (including clipped
-    lines at the top of the screen).  For example, at 0x8000 in lineram,
-    there are 4 sets of 256 values (one for each playfield) and each value
-    is the scale control for that line in the destination bitmap (screen).
-    Therefore each line can have a different zoom value for special effects.
-
-    This also applies to playfield priority, rowscroll, column scroll, sprite
-    priority and VRAM/pivot layers.
-
-    However - at the start of line ram there are also sets of 256 values
-    controlling each effect - effects can be selectively applied to individual
-    playfields or only certain lines out of the 256 can be active - in which
-    case the last allowed value can be latched (typically used so a game can
-    use one zoom or row value over the whole playfield).
-
-    The programmers of some of these games made strange use of flipscreen -
-    some games have all their graphics flipped in ROM, and use the flipscreen
-    bit to display them correctly!.
-
-    Most games display 232 scanlines, but some use lineram effects to clip
-    themselves to 224 or less.
-
-****************************************************************************
-
-Line ram memory map:
-
-    Here 'playfield 1' refers to the first playfield in memory, etc
-
-    0x0000: Column line control ram (256 lines)
-        100x:   Where bit 0 of x enables effect on playfield 1
-                Where bit 1 of x enables effect on playfield 2
-                Where bit 2 of x enables effect on playfield 3
-                Where bit 3 of x enables effect on playfield 4
-    0x0200: Line control ram for 0x5000 section.
-    0x0400: Line control ram for 0x6000 section.
-        180x:   Where bit 0 of x latches sprite alpha value
-                Where bit 1 of x latches tilemap alpha value
-    0x0600: Sprite control ram
-        1c0x:   Where x enables sprite control word for that line
-    0x0800: Zoom line control ram (256 lines)
-        200x:   Where bit 0 of x enables effect on playfield 1
-                Where bit 1 of x enables effect on playfield 2
-                Where bit 2 of x enables effect on playfield 3
-                Where bit 3 of x enables effect on playfield 4
-    0x0a00: Assumed unused.
-    0x0c00: Rowscroll line control ram (256 lines)
-        280x:   Where bit 0 of x enables effect on playfield 1
-                Where bit 1 of x enables effect on playfield 2
-                Where bit 2 of x enables effect on playfield 3
-                Where bit 3 of x enables effect on playfield 4
-    0x0e00: Priority line control ram (256 lines)
-        2c0x:   Where bit 0 of x enables effect on playfield 1
-                Where bit 1 of x enables effect on playfield 2
-                Where bit 2 of x enables effect on playfield 3
-                Where bit 3 of x enables effect on playfield 4
-
-    0x4000: Column scroll & clipping info
-
-    0x5000: Clip plane 0 (low bits)
-    0x5200: Clip plane 1 (low bits)
-    0x5400: Unused?
-    0x5600: Unused?
-
-    0x6000: Sync register
-    0x6004: Sprite alpha control
-        0xff00: VRAM/Pixel layer control
-            0xa000 enables pixel layer for this line (Disables VRAM layer)
-            0x2000 enables garbage pixels for this line (maybe another pixel bank?) [unemulated]
-            0x0800 seems to set the vram layer to be opaque [unemulated]
-            Effect of other bits is unknown.
-        0x00c0: Alpha mode for sprites with pri value 0x00
-        0x0030: Alpha mode for sprites with pri value 0x00
-        0x000c: Alpha mode for sprites with pri value 0x00
-        0x0003: Alpha mode for sprites with pri value 0x00
-    0x6200: Alpha blending control
-
-    0x6400 - controls X zoom of tile - each tile collapses to 16 single colour lines
-        xxx1 - affects bottom playfield
-        xxx2 -
-        xxx4 -
-        xxx8 - affects top playfield
-        xxfx - x zoom - 0 = 1st pixel 16 times
-                        1 = 1st pixel 8, then 2nd 8
-                        8 = 2 per pixel
-
-        (these effects only known to be used on spcinvdj title screen and riding fight - not emulated)
-
-        1xxx = interpret palette ram for this playfield line as 15 bit and bilinear filter framebuffer(??)
-        3xxx = interpret palette ram for this playfield line as 15 bit
-        7xxx = interpret palette ram for this playfield line as 24 bit palette
-        8xxx = interpret palette ram for this playfield line as 21 bit palette
-
-        (effect not emulated)
-
-    0x6600: Background - background palette entry (under all tilemaps) (takes part in alpha blending)
-
-        (effect not emulated)
-
-    0x7000: Pivot/vram layer enable
-    0x7200: Cram layer priority
-    0x7400: Sprite clipping
-    0x7600: Sprite priority values
-        0xf000: Relative priority for sprites with pri value 0xc0
-        0x0f00: Relative priority for sprites with pri value 0x80
-        0x00f0: Relative priority for sprites with pri value 0x40
-        0x000f: Relative priority for sprites with pri value 0x00
-
-    0x8000: Playfield 1 scale (1 word per line, 256 lines, 0x80 = default no scale)
-    0x8200: Playfield 2/4 scale
-    0x8400: Playfield 3 scale
-    0x8600: Playfield 2/4 scale
-        0x00ff = Y scale (0x80 = no scale, > 0x80 is zoom in, < 0x80 is zoom out [0xc0 is half height of 0x80])
-        0xff00 = X scale (0 = no scale, > 0 = zoom in, [0x8000 would be double length])
-
-        Playfield 2 & 4 registers seem to be interleaved, playfield 2 Y zoom is stored where you would
-        expect playfield 4 y zoom to be and vice versa.
-
-    0x9000: Palette add (can affect opacity) [ not emulated ]
-
-    0xa000: Playfield 1 rowscroll (1 word per line, 256 lines)
-    0xa200: Playfield 2 rowscroll
-    0xa400: Playfield 3 rowscroll
-    0xa600: Playfield 4 rowscroll
-
-    0xb000: Playfield 1 priority (1 word per line, 256 lines)
-    0xb200: Playfield 2 priority
-    0xb400: Playfield 3 priority
-    0xb600: Playfield 4 priority
-        0xf000 = Blend mode, 0x3000 = Normal, 0x7000 = Alpha A, 0xb000 = Alpha B, others disable line
-        0x0800 = Clip line (totally disable line)
-        0x0400 = Assumed unused
-        0x0200 = If set enable clip plane 1
-        0x0100 = If set enable clip plane 0
-        0x00c0 = Assumed unused
-        0x0020 = Enable clip inverse mode for plane 1
-        0x0010 = Enable clip inverse mode for plane 0
-        0x000f = Layer priority
-
-    0xc000 - 0xffff: Unused.
-
-    When sprite priority==playfield priority sprite takes precedence (Bubble Symph title)
-
-****************************************************************************
-
-    F3 sprite format:
-
-    Word 0: 0xffff      Tile number (LSB)
-    Word 1: 0xff00      X zoom
-            0x00ff      Y zoom
-    Word 2: 0x03ff      X position
-    Word 3: 0x03ff      Y position
-    Word 4: 0xf000      Sprite block controls
-            0x0800      Sprite block start
-            0x0400      Use same colour on this sprite as block start
-            0x0200      Y flip
-            0x0100      X flip
-            0x00ff      Colour
-    Word 5: 0xffff      Tile number (MSB), probably only low bits used
-    Word 6: 0x8000      If set, jump to sprite location in low bits
-            0x03ff      Location to jump to.
-    Word 7: 0xffff      Unused?  Always zero?
-
-****************************************************************************
-
-    Playfield control information (0x660000-1f):
-
-    Word 0- 3: X scroll values for the 4 playfields.
-    Word 4- 7: Y scroll values for the 4 playfields.
-    Word 8-11: Unused.  Always zero.
-    Word   12: Pixel + VRAM playfields X scroll
-    Word   13: Pixel + VRAM playfields Y scroll
-    Word   14: Unused. Always zero.
-    Word   15: If set to 0x80, then 1024x512 playfields are used, else 512x512
-
-    top bits unused - writing to low 4 bits is desync or blank tilemap
-
-Playfield tile info:
-    0xc000 0000 - X/Y Flip
-    0x3000 ffff - Tile index
-    0x0dff 0000 - Colour (top 2 bits use not clear, always set)
-    0x0200 0000 - Alpha blend mode
-
-***************************************************************************/
+/*
+ *    Taito F3 Video emulation - Bryan McPhail, mish@tendril.co.uk
+ *
+ * Brief overview:
+ *
+ *     4 scrolling layers (512x512 or 1024x512) of 4/5/6 bpp tiles.
+ *     1 scrolling text layer (512x512, characters generated in vram), 4bpp chars.
+ *     1 scrolling pixel layer (512x256 pixels generated in pivot ram), 4bpp pixels.
+ *     2 sprite banks (for double buffering of sprites)
+ *     Sprites can be 4, 5 or 6 bpp
+ *     Sprite scaling.
+ *     Rowscroll on all playfields
+ *     Line by line zoom on all playfields
+ *     Column scroll on all playfields
+ *     Line by line sprite and playfield priority mixing
+ *
+ * Notes:
+ *     All special effects are controlled by an area in 'line ram'.  Typically
+ *     there are 256 values, one for each line of the screen (including clipped
+ *     lines at the top of the screen).  For example, at 0x8000 in lineram,
+ *     there are 4 sets of 256 values (one for each playfield) and each value
+ *     is the scale control for that line in the destination bitmap (screen).
+ *     Therefore each line can have a different zoom value for special effects.
+ *
+ *     This also applies to playfield priority, rowscroll, column scroll, sprite
+ *     priority and VRAM/pivot layers.
+ *
+ *     However - at the start of line ram there are also sets of 256 values
+ *     controlling each effect - effects can be selectively applied to individual
+ *     playfields or only certain lines out of the 256 can be active - in which
+ *     case the last allowed value can be latched (typically used so a game can
+ *     use one zoom or row value over the whole playfield).
+ *
+ *     The programmers of some of these games made strange use of flipscreen -
+ *     some games have all their graphics flipped in ROM, and use the flipscreen
+ *     bit to display them correctly!.
+ *
+ *     Most games display 232 scanlines, but some use lineram effects to clip
+ *     themselves to 224 or less.
+ *
+ * Line ram memory map:
+ *
+ *     Here 'playfield 1' refers to the first playfield in memory, etc
+ *
+ *     0x0000: Column line control ram (256 lines)
+ *         100x:   Where bit 0 of x enables effect on playfield 1
+ *                 Where bit 1 of x enables effect on playfield 2
+ *                 Where bit 2 of x enables effect on playfield 3
+ *                 Where bit 3 of x enables effect on playfield 4
+ *     0x0200: Line control ram for 0x5000 section.
+ *     0x0400: Line control ram for 0x6000 section.
+ *         180x:   Where bit 0 of x latches sprite alpha value
+ *                 Where bit 1 of x latches tilemap alpha value
+ *     0x0600: Sprite control ram
+ *         1c0x:   Where x enables sprite control word for that line
+ *     0x0800: Zoom line control ram (256 lines)
+ *         200x:   Where bit 0 of x enables effect on playfield 1
+ *                 Where bit 1 of x enables effect on playfield 2
+ *                 Where bit 2 of x enables effect on playfield 3
+ *                 Where bit 3 of x enables effect on playfield 4
+ *     0x0a00: Assumed unused.
+ *     0x0c00: Rowscroll line control ram (256 lines)
+ *         280x:   Where bit 0 of x enables effect on playfield 1
+ *                 Where bit 1 of x enables effect on playfield 2
+ *                 Where bit 2 of x enables effect on playfield 3
+ *                 Where bit 3 of x enables effect on playfield 4
+ *     0x0e00: Priority line control ram (256 lines)
+ *         2c0x:   Where bit 0 of x enables effect on playfield 1
+ *                 Where bit 1 of x enables effect on playfield 2
+ *                 Where bit 2 of x enables effect on playfield 3
+ *                 Where bit 3 of x enables effect on playfield 4
+ *
+ *     0x4000: Column scroll & clipping info
+ *
+ *     0x5000: Clip plane 0 (low bits)
+ *     0x5200: Clip plane 1 (low bits)
+ *     0x5400: Unused?
+ *     0x5600: Unused?
+ *
+ *     0x6000: Sync register
+ *     0x6004: Sprite alpha control
+ *         0xff00: VRAM/Pixel layer control
+ *             0xa000 enables pixel layer for this line (Disables VRAM layer)
+ *             0x2000 enables garbage pixels for this line (maybe another pixel bank?) [unemulated]
+ *             0x0800 seems to set the vram layer to be opaque [unemulated]
+ *             Effect of other bits is unknown.
+ *         0x00c0: Alpha mode for sprites with pri value 0x00
+ *         0x0030: Alpha mode for sprites with pri value 0x00
+ *         0x000c: Alpha mode for sprites with pri value 0x00
+ *         0x0003: Alpha mode for sprites with pri value 0x00
+ *     0x6200: Alpha blending control
+ *
+ *     0x6400 - controls X zoom of tile - each tile collapses to 16 single colour lines
+ *         xxx1 - affects bottom playfield
+ *         xxx2 -
+ *         xxx4 -
+ *         xxx8 - affects top playfield
+ *         xxfx - x zoom - 0 = 1st pixel 16 times
+ *                         1 = 1st pixel 8, then 2nd 8
+ *                         8 = 2 per pixel
+ *
+ *         (these effects only known to be used on spcinvdj title screen and riding fight - not emulated)
+ *
+ *         1xxx = interpret palette ram for this playfield line as 15 bit and bilinear filter framebuffer(??)
+ *         3xxx = interpret palette ram for this playfield line as 15 bit
+ *         7xxx = interpret palette ram for this playfield line as 24 bit palette
+ *         8xxx = interpret palette ram for this playfield line as 21 bit palette
+ *
+ *         (effect not emulated)
+ *
+ *     0x6600: Background - background palette entry (under all tilemaps) (takes part in alpha blending)
+ *
+ *         (effect not emulated)
+ *
+ *     0x7000: Pivot/vram layer enable
+ *     0x7200: Cram layer priority
+ *     0x7400: Sprite clipping
+ *     0x7600: Sprite priority values
+ *         0xf000: Relative priority for sprites with pri value 0xc0
+ *         0x0f00: Relative priority for sprites with pri value 0x80
+ *         0x00f0: Relative priority for sprites with pri value 0x40
+ *         0x000f: Relative priority for sprites with pri value 0x00
+ *
+ *     0x8000: Playfield 1 scale (1 word per line, 256 lines, 0x80 = default no scale)
+ *     0x8200: Playfield 2/4 scale
+ *     0x8400: Playfield 3 scale
+ *     0x8600: Playfield 2/4 scale
+ *         0x00ff = Y scale (0x80 = no scale, > 0x80 is zoom in, < 0x80 is zoom out [0xc0 is half height of 0x80])
+ *         0xff00 = X scale (0 = no scale, > 0 = zoom in, [0x8000 would be double length])
+ *
+ *         Playfield 2 & 4 registers seem to be interleaved, playfield 2 Y zoom is stored where you would
+ *         expect playfield 4 y zoom to be and vice versa.
+ *
+ *     0x9000: Palette add (can affect opacity) [ not emulated ]
+ *
+ *     0xa000: Playfield 1 rowscroll (1 word per line, 256 lines)
+ *     0xa200: Playfield 2 rowscroll
+ *     0xa400: Playfield 3 rowscroll
+ *     0xa600: Playfield 4 rowscroll
+ *
+ *     0xb000: Playfield 1 priority (1 word per line, 256 lines)
+ *     0xb200: Playfield 2 priority
+ *     0xb400: Playfield 3 priority
+ *     0xb600: Playfield 4 priority
+ *         0xf000 = Blend mode, 0x3000 = Normal, 0x7000 = Alpha A, 0xb000 = Alpha B, others disable line
+ *         0x0800 = Clip line (totally disable line)
+ *         0x0400 = Assumed unused
+ *         0x0200 = If set enable clip plane 1
+ *         0x0100 = If set enable clip plane 0
+ *         0x00c0 = Assumed unused
+ *         0x0020 = Enable clip inverse mode for plane 1
+ *         0x0010 = Enable clip inverse mode for plane 0
+ *         0x000f = Layer priority
+ *
+ *     0xc000 - 0xffff: Unused.
+ *
+ *     When sprite priority==playfield priority sprite takes precedence (Bubble Symph title)
+ *
+ *     F3 sprite format:
+ *
+ *     Word 0: 0xffff      Tile number (LSB)
+ *     Word 1: 0xff00      X zoom
+ *             0x00ff      Y zoom
+ *     Word 2: 0x03ff      X position
+ *     Word 3: 0x03ff      Y position
+ *     Word 4: 0xf000      Sprite block controls
+ *             0x0800      Sprite block start
+ *             0x0400      Use same colour on this sprite as block start
+ *             0x0200      Y flip
+ *             0x0100      X flip
+ *             0x00ff      Colour
+ *     Word 5: 0xffff      Tile number (MSB), probably only low bits used
+ *     Word 6: 0x8000      If set, jump to sprite location in low bits
+ *             0x03ff      Location to jump to.
+ *     Word 7: 0xffff      Unused?  Always zero?
+ *
+ *     Playfield control information (0x660000-1f):
+ *
+ *     Word 0- 3: X scroll values for the 4 playfields.
+ *     Word 4- 7: Y scroll values for the 4 playfields.
+ *     Word 8-11: Unused.  Always zero.
+ *     Word   12: Pixel + VRAM playfields X scroll
+ *     Word   13: Pixel + VRAM playfields Y scroll
+ *     Word   14: Unused. Always zero.
+ *     Word   15: If set to 0x80, then 1024x512 playfields are used, else 512x512
+ *
+ *     top bits unused - writing to low 4 bits is desync or blank tilemap
+ *
+ * Playfield tile info:
+ *     0xc000 0000 - X/Y Flip
+ *     0x3000 ffff - Tile index
+ *     0x0dff 0000 - Colour (top 2 bits use not clear, always set)
+ *     0x0200 0000 - Alpha blend mode
+ */
 
 #include "driver.h"
 #include "taito_f3.h"
 
 #define DARIUSG_KLUDGE
-//#define DEBUG_F3 1
+/* #define DEBUG_F3 1 */
 
 static tilemap *pf1_tilemap,*pf2_tilemap,*pf3_tilemap,*pf4_tilemap;
 static tilemap *pixel_layer,*vram_layer;
@@ -229,8 +219,10 @@ UINT32 *f3_pf_data,*f3_pivot_ram;
 
 static int f3_skip_this_frame;
 
-/* Game specific data, some of this can be
-removed when the software values are figured out */
+/*
+ * Game specific data, some of this can be
+ * removed when the software values are figured out
+ */
 struct F3config
 {
 	int name;
@@ -322,12 +314,12 @@ struct f3_spritealpha_line_inf
 };
 
 /*
-alpha_mode
----- --xx    0:disable 1:nomal 2:alpha 7000 3:alpha b000
----1 ----    alpha level a
---1- ----    alpha level b
-1--------    opaque line
-*/
+ * alpha_mode
+ * ---- --xx    0:disable 1:nomal 2:alpha 7000 3:alpha b000
+ * ---1 ----    alpha level a
+ * --1- ----    alpha level b
+ * 1--------    opaque line
+ */
 
 static struct f3_playfield_line_inf *pf_line_inf;
 static struct f3_spritealpha_line_inf *sa_line_inf;
@@ -335,17 +327,17 @@ static struct f3_spritealpha_line_inf *sa_line_inf;
 
 static mame_bitmap *pri_alp_bitmap;
 /*
-pri_alp_bitmap
----- ---1    sprite priority 0
----- --1-    sprite priority 1
----- -1--    sprite priority 2
----- 1---    sprite priority 3
----1 ----    alpha level a 7000
---1- ----    alpha level b 7000
--1-- ----    alpha level a b000
-1--- ----    alpha level b b000
-1111 1111    opaque pixel
-*/
+ * pri_alp_bitmap
+ * ---- ---1    sprite priority 0
+ * ---- --1-    sprite priority 1
+ * ---- -1--    sprite priority 2
+ * ---- 1---    sprite priority 3
+ * ---1 ----    alpha level a 7000
+ * --1- ----    alpha level b 7000
+ * -1-- ----    alpha level a b000
+ * 1--- ----    alpha level b b000
+ * 1111 1111    opaque pixel
+ */
 static int f3_alpha_level_2as=127;
 static int f3_alpha_level_2ad=127;
 static int f3_alpha_level_3as=127;
@@ -362,8 +354,6 @@ static int twidth_mask=0x1f,twidth_mask_bit=5;
 static UINT8 *tile_opaque_sp;
 static UINT8 *tile_opaque_pf;
 
-
-/******************************************************************************/
 
 static void print_debug_info(mame_bitmap *bitmap)
 {
@@ -436,8 +426,6 @@ static void print_debug_info(mame_bitmap *bitmap)
 
 	ui_draw_text(buf, 60, 40);
 }
-
-/******************************************************************************/
 
 INLINE void get_tile_info(int tile_index, UINT32 *gfx_base)
 {
@@ -520,8 +508,6 @@ static void get_tile_info_pixel(int tile_index)
 	if (vram_tile&0x8000) tile_info.flags|=TILE_FLIPY;
 }
 
-/******************************************************************************/
-
 VIDEO_EOF( f3 )
 {
 	if (sprite_lag==2)
@@ -541,7 +527,9 @@ VIDEO_EOF( f3 )
 	}
 }
 
-/* Force re-read of dynamic tile layers after state load (646a85b) */
+/**
+ * Force re-read of dynamic tile layers after state load (646a85b)
+ */
 static void f3_postload(void)
 {
 	tilemap_mark_all_tiles_dirty(pixel_layer);
@@ -703,8 +691,6 @@ VIDEO_START( f3 )
 	return 0;
 }
 
-/******************************************************************************/
-
 WRITE32_HANDLER( f3_pf_data_w )
 {
 	COMBINE_DATA(&f3_pf_data[offset]);
@@ -765,12 +751,14 @@ WRITE32_HANDLER( f3_pivot_w )
 
 WRITE32_HANDLER( f3_lineram_w )
 {
-	/* DariusGX has an interesting bug at the start of Round D - the clearing of lineram
-    (0xa000->0x0xa7ff) overflows into priority RAM (0xb000) and creates garbage priority
-    values.  I'm not sure what the real machine would do with these values, and this
-    emulation certainly doesn't like it, so I've chosen to catch the bug here, and prevent
-    the trashing of priority ram.  If anyone has information on what the real machine does,
-    please let me know! */
+	/*
+	 * DariusGX has an interesting bug at the start of Round D - the clearing of lineram
+	 * (0xa000->0x0xa7ff) overflows into priority RAM (0xb000) and creates garbage priority
+	 * values.  I'm not sure what the real machine would do with these values, and this
+	 * emulation certainly doesn't like it, so I've chosen to catch the bug here, and prevent
+	 * the trashing of priority ram.  If anyone has information on what the real machine does,
+	 * please let me know!
+	 */
 	if (f3_game==DARIUSG) {
 		if (f3_skip_this_frame)
 			return;
@@ -832,8 +820,6 @@ WRITE32_HANDLER( f3_palette_24bit_w )
 	palette_set_color(offset,r,g,b);
 }
 
-/******************************************************************************/
-
 static UINT8 add_sat[256][256];
 
 static const UINT8 *alpha_s_1_1;
@@ -877,8 +863,6 @@ static int (*dpix_n[8][16])(UINT32 s_pix);
 static int (**dpix_lp[5])(UINT32 s_pix);
 static int (**dpix_sp[9])(UINT32 s_pix);
 
-/*============================================================================*/
-
 #define SET_ALPHA_LEVEL(d,s)			\
 {										\
 	int level = s;						\
@@ -888,19 +872,19 @@ static int (**dpix_sp[9])(UINT32 s_pix);
 
 INLINE void f3_alpha_set_level(void)
 {
-//  SET_ALPHA_LEVEL(alpha_s_1_1, f3_alpha_level_2ad)
+/* SET_ALPHA_LEVEL(alpha_s_1_1, f3_alpha_level_2ad) */
 	SET_ALPHA_LEVEL(alpha_s_1_1, 255-f3_alpha_level_2as)
-//  SET_ALPHA_LEVEL(alpha_s_1_2, f3_alpha_level_2bd)
+/* SET_ALPHA_LEVEL(alpha_s_1_2, f3_alpha_level_2bd) */
 	SET_ALPHA_LEVEL(alpha_s_1_2, 255-f3_alpha_level_2bs)
 	SET_ALPHA_LEVEL(alpha_s_1_4, f3_alpha_level_3ad)
-//  SET_ALPHA_LEVEL(alpha_s_1_5, f3_alpha_level_3ad*f3_alpha_level_2ad/255)
+/* SET_ALPHA_LEVEL(alpha_s_1_5, f3_alpha_level_3ad*f3_alpha_level_2ad/255) */
 	SET_ALPHA_LEVEL(alpha_s_1_5, f3_alpha_level_3ad*(255-f3_alpha_level_2as)/255)
-//  SET_ALPHA_LEVEL(alpha_s_1_6, f3_alpha_level_3ad*f3_alpha_level_2bd/255)
+/* SET_ALPHA_LEVEL(alpha_s_1_6, f3_alpha_level_3ad*f3_alpha_level_2bd/255) */
 	SET_ALPHA_LEVEL(alpha_s_1_6, f3_alpha_level_3ad*(255-f3_alpha_level_2bs)/255)
 	SET_ALPHA_LEVEL(alpha_s_1_8, f3_alpha_level_3bd)
-//  SET_ALPHA_LEVEL(alpha_s_1_9, f3_alpha_level_3bd*f3_alpha_level_2ad/255)
+/* SET_ALPHA_LEVEL(alpha_s_1_9, f3_alpha_level_3bd*f3_alpha_level_2ad/255) */
 	SET_ALPHA_LEVEL(alpha_s_1_9, f3_alpha_level_3bd*(255-f3_alpha_level_2as)/255)
-//  SET_ALPHA_LEVEL(alpha_s_1_a, f3_alpha_level_3bd*f3_alpha_level_2bd/255)
+/* SET_ALPHA_LEVEL(alpha_s_1_a, f3_alpha_level_3bd*f3_alpha_level_2bd/255) */
 	SET_ALPHA_LEVEL(alpha_s_1_a, f3_alpha_level_3bd*(255-f3_alpha_level_2bs)/255)
 
 	SET_ALPHA_LEVEL(alpha_s_2a_0, f3_alpha_level_2as)
@@ -920,8 +904,6 @@ INLINE void f3_alpha_set_level(void)
 	SET_ALPHA_LEVEL(alpha_s_3b_2, f3_alpha_level_3bs*f3_alpha_level_2bd/255)
 }
 #undef SET_ALPHA_LEVEL
-
-/*============================================================================*/
 
 #ifdef LSB_FIRST
 #define COLOR1 0
@@ -953,8 +935,6 @@ INLINE void f3_alpha_blend32_d( const UINT8 *alphas, UINT32 s )
 	dc[COLOR3] = add_sat[dc[COLOR3]][alphas[sc[COLOR3]]];
 }
 
-/*============================================================================*/
-
 INLINE void f3_alpha_blend_1_1( UINT32 s ){f3_alpha_blend32_d(alpha_s_1_1,s);}
 INLINE void f3_alpha_blend_1_2( UINT32 s ){f3_alpha_blend32_d(alpha_s_1_2,s);}
 INLINE void f3_alpha_blend_1_4( UINT32 s ){f3_alpha_blend32_d(alpha_s_1_4,s);}
@@ -979,8 +959,6 @@ INLINE void f3_alpha_blend_3a_2( UINT32 s ){f3_alpha_blend32_d(alpha_s_3a_2,s);}
 INLINE void f3_alpha_blend_3b_0( UINT32 s ){f3_alpha_blend32_s(alpha_s_3b_0,s);}
 INLINE void f3_alpha_blend_3b_1( UINT32 s ){f3_alpha_blend32_d(alpha_s_3b_1,s);}
 INLINE void f3_alpha_blend_3b_2( UINT32 s ){f3_alpha_blend32_d(alpha_s_3b_2,s);}
-
-/*============================================================================*/
 
 static int dpix_1_noalpha(UINT32 s_pix) {dval = s_pix; return 1;}
 static int dpix_ret1(UINT32 s_pix) {return 1;}
@@ -1196,8 +1174,6 @@ INLINE void dpix_bg(UINT32 bgcolor)
 	else if(p1==0xa0)	f3_alpha_blend_1_a(bgcolor);
 }
 
-/******************************************************************************/
-
 static void init_alpha_blend_func(void)
 {
 	int i,j;
@@ -1343,8 +1319,6 @@ static void init_alpha_blend_func(void)
 			add_sat[i][j] = (i + j < 256) ? i + j : 255;
 }
 
-/******************************************************************************/
-
 #define GET_PIXMAP_POINTER(pf_num) \
 { \
 	const struct f3_playfield_line_inf *line_tmp=line_t[pf_num]; \
@@ -1372,8 +1346,6 @@ static void init_alpha_blend_func(void)
 		if(src##pf_num==src_e##pf_num) {src##pf_num=src_s##pf_num; tsrc##pf_num=tsrc_s##pf_num;} \
 	} \
 }
-
-/*============================================================================*/
 
 INLINE void f3_drawscanlines(
 		mame_bitmap *bitmap,int xsize,INT16 *draw_line_num,
@@ -1590,8 +1562,6 @@ INLINE void f3_drawscanlines(
 #undef GET_PIXMAP_POINTER
 #undef CULC_PIXMAP_POINTER
 
-/******************************************************************************/
-
 static void visible_tile_check(struct f3_playfield_line_inf *line_t,
 								int line,
 								UINT32 x_index_fx,UINT32 y_index,
@@ -1662,8 +1632,6 @@ static void visible_tile_check(struct f3_playfield_line_inf *line_t,
 	if(opaque_all)
 		line_t->alpha_mode[line]|=0x80;
 }
-
-/******************************************************************************/
 
 static void calculate_clip(int y, UINT16 pri, UINT32* clip0, UINT32* clip1, int* line_enable)
 {
@@ -1882,7 +1850,9 @@ static void get_spritealphaclip_info(void)
 	}
 }
 
-/* sx and sy are 16.16 fixed point numbers */
+/**
+ * Sx and sy are 16.16 fixed point numbers
+ */
 static void get_line_ram_info(tilemap *tmap, int sx, int sy, int pos, UINT32 *f3_pf_data_n)
 {
 	struct f3_playfield_line_inf *line_t=&pf_line_inf[pos];
@@ -1908,7 +1878,7 @@ static void get_line_ram_info(tilemap *tmap, int sx, int sy, int pos, UINT32 *f3
 	if (flipscreen)
 	{
 		line_base=0xa1fe + (pos*0x200);
-		zoom_base=0x81fe;// + (pos*0x200);
+		zoom_base=0x81fe; /* + (pos*0x200); */
 		col_base =0x41fe + (pos*0x200);
 		pri_base =0xb1fe + (pos*0x200);
 		inc=-2;
@@ -1922,7 +1892,7 @@ static void get_line_ram_info(tilemap *tmap, int sx, int sy, int pos, UINT32 *f3
 	else
 	{
 		line_base=0xa000 + (pos*0x200);
-		zoom_base=0x8000;// + (pos*0x200);
+		zoom_base=0x8000; /* + (pos*0x200); */
 		col_base =0x4000 + (pos*0x200);
 		pri_base =0xb000 + (pos*0x200);
 		inc=2;
@@ -1944,7 +1914,7 @@ static void get_line_ram_info(tilemap *tmap, int sx, int sy, int pos, UINT32 *f3
 			if (f3_line_ram[0x380+(y>>1)]&bit_select1)
 				pri=f3_line_ram[pri_base/4]&0xffff;
 
-			// Zoom for playfields 1 & 3 is interleaved, as is the latch select
+			/* Zoom for playfields 1 & 3 is interleaved, as is the latch select */
 			switch (pos)
 			{
 			case 0:
@@ -1971,7 +1941,7 @@ static void get_line_ram_info(tilemap *tmap, int sx, int sy, int pos, UINT32 *f3
 				break;
 			}
 
-			// Column scroll only affects playfields 2 & 3
+			/* Column scroll only affects playfields 2 & 3 */
 			if (pos>=2 && f3_line_ram[0x000+(y>>1)]&bit_select1)
 				colscroll=(f3_line_ram[col_base/4]>> 0)&0x3ff;
 		}
@@ -1983,7 +1953,7 @@ static void get_line_ram_info(tilemap *tmap, int sx, int sy, int pos, UINT32 *f3
 			if (f3_line_ram[0x380+(y>>1)]&bit_select0)
 				pri=(f3_line_ram[pri_base/4]>>16)&0xffff;
 
-			// Zoom for playfields 1 & 3 is interleaved, as is the latch select
+			/* Zoom for playfields 1 & 3 is interleaved, as is the latch select */
 			switch (pos)
 			{
 			case 0:
@@ -2010,7 +1980,7 @@ static void get_line_ram_info(tilemap *tmap, int sx, int sy, int pos, UINT32 *f3
 				break;
 			}
 
-			// Column scroll only affects playfields 2 & 3
+			/* Column scroll only affects playfields 2 & 3 */
 			if (pos>=2 && f3_line_ram[0x000+(y>>1)]&bit_select0)
 				colscroll=(f3_line_ram[col_base/4]>>16)&0x3ff;
 		}
@@ -2018,9 +1988,9 @@ static void get_line_ram_info(tilemap *tmap, int sx, int sy, int pos, UINT32 *f3
 		if (!pri || (!flipscreen && y<24) || (flipscreen && y>231) ||
 			(pri&0xc000)==0xc000 || !(pri&0x2000)/**/)
  			line_enable=0;
-		else if(pri&0x4000)	//alpha1
+		else if(pri&0x4000)	/* alpha1 */
 			line_enable=2;
-		else if(pri&0x8000)	//alpha2
+		else if(pri&0x8000)	/* alpha2 */
 			line_enable=3;
 		/* special case when the blend mode is "normal" but the 6200 area is used. Might be missing a flag */
 		else if((pri&0x3000) && (f3_line_ram[0x6230/4]!= 0)  && (pos == 2) &&
@@ -2035,11 +2005,12 @@ static void get_line_ram_info(tilemap *tmap, int sx, int sy, int pos, UINT32 *f3
 		_x_offset[y]=(x_offset&0xffff0000) - (x_offset&0x0000ffff);
 		_y_zoom[y] = (line_zoom&0xff) << 9;
 
-		/* The football games use values in the range 0x200-0x3ff where the crowd should be drawn - !?
-
-            Until this is understood we disable those lines (which would usually wrap and show the grass
-            area.
-        */
+		/*
+		 * The football games use values in the range 0x200-0x3ff where the crowd should be drawn - !?
+		 *
+		 *  Until this is understood we disable those lines (which would usually wrap and show the grass
+		 *  area.
+		 */
 		if (colscroll&0x200)
 			pri|=0x0800;
 
@@ -2048,7 +2019,7 @@ static void get_line_ram_info(tilemap *tmap, int sx, int sy, int pos, UINT32 *f3
 			line_enable=0;
 		else if (pri&0x0330)
 		{
-			//fast path todo - remove line enable
+			/* fast path todo - remove line enable */
 			calculate_clip(y, pri&0x0330, &line_t->clip0[y], &line_t->clip1[y], &line_enable);
 		}
 		else
@@ -2097,7 +2068,7 @@ static void get_line_ram_info(tilemap *tmap, int sx, int sy, int pos, UINT32 *f3
 			if ((pos ==1) && ((((f3_line_ram[(0x6200/4) + (y>>1)]) >> 4) &0xf) > 0xb)  && (f3_game == EACTION2)) line_t->alpha_mode[y] = 0x22;  /*hack*/
 
 			/* set pixmap index */
-			line_t->x_count[y]=x_index_fx & 0xffff; // Fractional part
+			line_t->x_count[y]=x_index_fx & 0xffff; /* Fractional part */
 			line_t->src_s[y]=src_s=(unsigned short *)srcbitmap->line[y_index];
 			line_t->src_e[y]=&src_s[width_mask+1];
 			line_t->src[y]=&src_s[x_index_fx>>16];
@@ -2163,9 +2134,9 @@ static void get_vram_info(tilemap *vram_tilemap, tilemap *pixel_tilemap, int sx,
 		if (!pri || (!flipscreen && y<24) || (flipscreen && y>231) ||
 			(pri&0xc000)==0xc000 || !(pri&0x2000)/**/)
  			line_enable=0;
-		else if(pri&0x4000)	//alpha1
+		else if(pri&0x4000)	/* alpha1 */
 			line_enable=2;
-		else if(pri&0x8000)	//alpha2
+		else if(pri&0x8000)	/* alpha2 */
 			line_enable=3;
 		else
 			line_enable=1;
@@ -2177,7 +2148,7 @@ static void get_vram_info(tilemap *vram_tilemap, tilemap *pixel_tilemap, int sx,
 			line_enable=0;
 		else if (pri&0x0330)
 		{
-			//fast path todo - remove line enable
+			/* fast path todo - remove line enable */
 			calculate_clip(y, pri&0x0330, &line_t->clip0[y], &line_t->clip1[y], &line_enable);
 		}
 		else
@@ -2212,8 +2183,10 @@ static void get_vram_info(tilemap *vram_tilemap, tilemap *pixel_tilemap, int sx,
 			UINT16 *src_s;
 			UINT8 *tsrc_s;
 
-			// These bits in control ram indicate whether the line is taken from
-			// the VRAM tilemap layer or pixel layer.
+			/*
+			 * These bits in control ram indicate whether the line is taken from
+			 * the VRAM tilemap layer or pixel layer.
+			 */
 			const int usePixelLayer=((sprite_alpha_line_t->sprite_alpha[y]&0xa000)==0xa000);
 
 			/* set pixmap index */
@@ -2236,8 +2209,6 @@ static void get_vram_info(tilemap *vram_tilemap, tilemap *pixel_tilemap, int sx,
 		y += y_inc;
 	}
 }
-
-/******************************************************************************/
 
 static void f3_scanline_draw(mame_bitmap *bitmap, const rectangle *cliprect)
 {
@@ -2398,7 +2369,7 @@ static void f3_scanline_draw(mame_bitmap *bitmap, const rectangle *cliprect)
 					if(sprite_alpha_mode==1)
 					{
 						if(f3_alpha_level_2as==0 && f3_alpha_level_2ad==255)
-							sprite_pri_usage&=~sftbit;  // Disable sprite priority block
+							sprite_pri_usage&=~sftbit;  /* Disable sprite priority block */
 						else
 						{
 							dpix_sp[1<<i]=dpix_n[2];
@@ -2587,12 +2558,12 @@ static void f3_scanline_draw(mame_bitmap *bitmap, const rectangle *cliprect)
 				sp=pri_sp[i];
 
 				/*
-                    sprite priority==playfield priority
-                        BUBSYMPH (title)       ---> sprite
-                        DARIUSG (ZONE V' BOSS) ---> playfield
-                */
+				 * sprite priority==playfield priority
+				 *     BUBSYMPH (title)       ---> sprite
+				 *     DARIUSG (ZONE V' BOSS) ---> playfield
+				 */
 
-				if (f3_game == BUBSYMPH ) sp++;		//BUBSYMPH (title)
+				if (f3_game == BUBSYMPH ) sp++;		/* BUBSYMPH (title) */
 
 					 if(		  sp>l0) sprite[0]|=sflg;
 				else if(sp<=l0 && sp>l1) sprite[1]|=sflg;
@@ -2633,8 +2604,6 @@ static void f3_scanline_draw(mame_bitmap *bitmap, const rectangle *cliprect)
 		if(y_start<0) break;
 	}
 }
-
-/******************************************************************************/
 
 #define PSET_T					\
 	c = *source;				\
@@ -2755,7 +2724,6 @@ INLINE void f3_drawgfx( mame_bitmap *dest_bmp,const gfx_element *gfx,
 
 			if( ex>sx && ey>sy)
 			{ /* skip if inner loop doesn't draw anything */
-//              if (dest_bmp->depth == 32)
 				{
 					int y=ey-sy;
 					int x=(ex-sx-1)|(tile_opaque_sp[code % gfx->total_elements]<<4);
@@ -2918,8 +2886,7 @@ INLINE void f3_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 			}
 
 			if( ex>sx )
-			{ /* skip if inner loop doesn't draw anything */
-//              if (dest_bmp->depth == 32)
+			{
 				{
 					int y;
 					for( y=sy; y<ey; y++ )
@@ -3003,10 +2970,11 @@ static void get_sprite_info(const UINT32 *spriteram32_ptr)
 			UINT32 cntrl=(spriteram32_ptr[current_offs+2])&0xffff;
 			flipscreen=cntrl&0x2000;
 
-			/*  cntrl&0x1000 = disabled?  (From F2 driver, doesn't seem used anywhere)
-                cntrl&0x0010 = ???
-                cntrl&0x0020 = ???
-            */
+			/*
+			 * cntrl&0x1000 = disabled?  (From F2 driver, doesn't seem used anywhere)
+			 * cntrl&0x0010 = ???
+			 * cntrl&0x0020 = ???
+			 */
 
 			/* Sprite bank select */
 			if (cntrl&1) {
@@ -3044,8 +3012,10 @@ static void get_sprite_info(const UINT32 *spriteram32_ptr)
 		sprite = (spriteram32_ptr[current_offs]>>16) | ((spriteram32_ptr[current_offs+2]&1)<<16);
 		spritecont = spriteram32_ptr[current_offs+2]>>24;
 
-/* These games either don't set the XY control bits properly (68020 bug?), or
-    have some different mode from the others */
+/*
+ * These games either don't set the XY control bits properly (68020 bug?), or
+ *  have some different mode from the others
+ */
 #ifdef DARIUSG_KLUDGE
 		if (f3_game==DARIUSG || f3_game==GEKIRIDO || f3_game==CLEOPATR || f3_game==RECALH)
 			multi=spritecont&0xf0;
@@ -3257,8 +3227,6 @@ static void f3_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 }
 
-/******************************************************************************/
-
 VIDEO_UPDATE( f3 )
 {
 	unsigned int sy_fix[5],sx_fix[5];
@@ -3272,8 +3240,8 @@ VIDEO_UPDATE( f3 )
 		for (tile = 0;tile < 256;tile++)
 			if (vram_dirty[tile]) {
 				decodechar(Machine->gfx[0],tile,(UINT8 *)f3_vram,Machine->drv->gfxdecodeinfo[0].gfxlayout);
-				tilemap_mark_all_tiles_dirty(vram_layer); // TODO
-				//tilemap_mark_tile_dirty(vram_layer,tile);
+				tilemap_mark_all_tiles_dirty(vram_layer); /* TODO */
+				/* tilemap_mark_tile_dirty(vram_layer,tile); */
 				vram_dirty[tile]=0;
 			}
 

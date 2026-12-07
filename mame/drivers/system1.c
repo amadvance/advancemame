@@ -1,22 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Jarek Parchanski, Nicola Salmoria, Mirko Buffoni
-/******************************************************************************
-
-Sega System 1 / System 2
-
-driver by Jarek Parchanski, Nicola Salmoria, Mirko Buffoni
-
-
-Up'n Down, Mister Viking, Flicky, SWAT, Water Match and Bull Fight are known
-to run on IDENTICAL hardware (they were sold by Bally-Midway as ROM swaps).
-
-TODO: - background is misplaced in wbmlju
-      - sprites stick in Pitfall II
-      - sprite priorities are probably wrong
-      - remove patch in nobb if possible and fully understand the
-        ports involved in the protection
-
-******************************************************************************/
+/*
+ * Sega System 1 / System 2
+ *
+ * driver by Jarek Parchanski, Nicola Salmoria, Mirko Buffoni
+ *
+ * Up'n Down, Mister Viking, Flicky, SWAT, Water Match and Bull Fight are known
+ * to run on IDENTICAL hardware (they were sold by Bally-Midway as ROM swaps).
+ *
+ * TODO: - background is misplaced in wbmlju
+ *       - sprites stick in Pitfall II
+ *       - sprite priorities are probably wrong
+ *       - remove patch in nobb if possible and fully understand the
+ *         ports involved in the protection
+ */
 
 #include "driver.h"
 #include "vidhrdw/system1.h"
@@ -43,7 +40,7 @@ static MACHINE_RESET( wbml )
 	memory_configure_bank(1, 0, 4, memory_region(REGION_CPU1) + 0x10000, 0x4000);
 }
 
-// Noboranka: there seems to be some protection? involving reads / writes to ports in the 2x region
+/* Noboranka: there seems to be some protection? involving reads / writes to ports in the 2x region */
 
 static int inport16_step,inport17_step,inport23_step;
 
@@ -54,7 +51,7 @@ static READ8_HANDLER( inport16_r )
 
 static READ8_HANDLER( inport1c_r )
 {
-	return(0x80);	// infinite loop (at 0x0fb3) until bit 7 is set
+	return(0x80);	/* infinite loop (at 0x0fb3) until bit 7 is set */
 }
 
 static READ8_HANDLER( inport22_r )
@@ -139,7 +136,9 @@ static READ8_HANDLER( nob_mcu_status_r )
 /* The ROM has a wrong low byte in the JP at the start, it should jump to $0080 and not to $00B6. */
 /* The Z80 fetches the operands directly from the ROM, so a read handler cannot be used: patch */
 /* the byte only for the first instruction and restore it right after, because the self-test */
-/* checksums the ROM. */
+/**
+ * Checksums the ROM.
+ */
 static void nob_unpatch_start(int param)
 {
 	memory_region(REGION_CPU1)[1] = 0xb6;
@@ -194,7 +193,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0xc000, 0xcfff) AM_WRITE(MWA8_RAM)	// ROM
+	AM_RANGE(0xc000, 0xcfff) AM_WRITE(MWA8_RAM)	/* ROM */
 	AM_RANGE(0xd000, 0xd1ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xd800, 0xddff) AM_WRITE(system1_paletteram_w) AM_BASE(&paletteram)
 	AM_RANGE(0xe000, 0xe7ff) AM_WRITE(system1_backgroundram_w) AM_BASE(&system1_backgroundram) AM_SIZE(&system1_backgroundram_size)
@@ -218,12 +217,12 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( blockgal_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0xc000, 0xcfff) AM_WRITE(MWA8_RAM) // ROM
+	AM_RANGE(0xc000, 0xcfff) AM_WRITE(MWA8_RAM) /* ROM */
 	AM_RANGE(0xd000, 0xd1ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xd800, 0xddff) AM_WRITE(system1_paletteram_w) AM_BASE(&paletteram)
 	AM_RANGE(0xe800, 0xeeff) AM_WRITE(system1_backgroundram_w) AM_BASE(&system1_backgroundram) AM_SIZE(&system1_backgroundram_size)
 	AM_RANGE(0xe000, 0xe6ff) AM_WRITE(MWA8_RAM) AM_BASE(&system1_videoram) AM_SIZE(&system1_videoram_size)
-	AM_RANGE(0xe7bd, 0xe7bd) AM_WRITE(MWA8_RAM) AM_BASE(&system1_scroll_y)	// ???
+	AM_RANGE(0xe7bd, 0xe7bd) AM_WRITE(MWA8_RAM) AM_BASE(&system1_scroll_y)	/* ??? */
 	AM_RANGE(0xe7c0, 0xe7c1) AM_WRITE(MWA8_RAM) AM_BASE(&system1_scroll_x)
 	AM_RANGE(0xf000, 0xf3ff) AM_WRITE(system1_background_collisionram_w) AM_BASE(&system1_background_collisionram)
 	AM_RANGE(0xf800, 0xfbff) AM_WRITE(system1_sprites_collisionram_w) AM_BASE(&system1_sprites_collisionram)
@@ -247,7 +246,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( wbml_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0xc000, 0xcfff) AM_WRITE(MWA8_RAM) // ROM
+	AM_RANGE(0xc000, 0xcfff) AM_WRITE(MWA8_RAM) /* ROM */
 	AM_RANGE(0xd000, 0xd1ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xd800, 0xddff) AM_WRITE(system1_paletteram_w) AM_BASE(&paletteram)
 	AM_RANGE(0xe000, 0xefff) AM_WRITE(wbml_paged_videoram_w)
@@ -271,7 +270,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( chplft_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x8000, 0xbfff) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0xc000, 0xcfff) AM_WRITE(MWA8_RAM) // ROM
+	AM_RANGE(0xc000, 0xcfff) AM_WRITE(MWA8_RAM) /* ROM */
 	AM_RANGE(0xd000, 0xd1ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xd800, 0xddff) AM_WRITE(system1_paletteram_w) AM_BASE(&paletteram)
 	AM_RANGE(0xe7c0, 0xe7ff) AM_WRITE(choplifter_scroll_x_w) AM_BASE(&system1_scrollx_ram)
@@ -547,7 +546,7 @@ ADDRESS_MAP_END
 	PORT_DIPSETTING(	0xc0, DEF_STR( 1C_4C ) ) \
 	PORT_DIPSETTING(	0xb0, DEF_STR( 1C_5C ) ) \
 	PORT_DIPSETTING(	0xa0, DEF_STR( 1C_6C ) )
-/*  PORT_DIPSETTING(    0x00, "1/1" ) */
+/* PORT_DIPSETTING(    0x00, "1/1" ) */
 
 /* If you don't like the description, feel free to change it */
 #define DSW0_BIT7 \
@@ -867,8 +866,10 @@ INPUT_PORTS_START( mrviking )
 	DSW0_BIT7
 INPUT_PORTS_END
 
-/* Same as 'mrviking', but no "Maximum Credits" Dip Switch and "Difficulty" Dip Switch is
-   handled by bit 7 instead of bit 6 (so bit 6 is unused) */
+/*
+ * Same as 'mrviking', but no "Maximum Credits" Dip Switch and "Difficulty" Dip Switch is
+ * handled by bit 7 instead of bit 6 (so bit 6 is unused)
+ */
 INPUT_PORTS_START( mrvikingj )
 	PORT_START  /* IN1 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -2089,50 +2090,47 @@ INPUT_PORTS_START( wboyu )
 	PORT_DIPSETTING(	0x00, "Endless Game" )
 INPUT_PORTS_END
 
-/* Notes about the bootleg version (as this is the only "working" one) :
-
-Coinage is almost the same as the other Sega games.
-
-However, when you set DSW1 to 00, you enter a pseudo "free play" mode :
-
-  - When you insert a coin, or press the "Service" button, you are given 2 credits
-    and this number is NEVER incremented nor decremented
-  - You are given 3 lives at start and this number is NEVER decremented
-    (it can however be incremented depending on the "Bonus Life" Dip Switch)
-
-If only one nibble is set to 0, it will give a standard 1C_1C.
-
-
-There is an ingame bug with the "Bonus Life" Dip Switch, but I don't know if it's only
-a "feature" of the bootleg :
-
-  - Check routine at 0x2366, and you'll notice that 0xc02d (player 1) and 0xc02e (player 2)
-    act like a "pointer" to the bonus life table (0x5ab6 or 0x5abb)
-  - Once you get enough points, 1 life is added, and the pointer is incremented
-  - There is however NO test to the limit of this pointer ! So, once you've got your 5th
-    extra life at 150k, the pointed value will be 3 (= extra life at 30k), and as your
-    score is over this value, you'll be given another extra life ... and so on ...
-
-
-Bits 2 and 6 of DSW0 aren't tested in the game (I can't tell about the "test mode")
-
-
-Useful addresses (to unprotect 'blockgal' ?) :
-
-  - 0xc040 : credits (0x00-0x09)
-  - 0xc019 : player 1 lives
-  - 0xc021 : player 2 lives
-  - 0xc018 : player 1 level (0x01-0x14)
-  - 0xc020 : player 2 level (0x01-0x14)
-  - 0xc02d : player 1 bonus life "pointer"
-  - 0xc02e : player 1 bonus life "pointer"
-  - 0xc01a - 0xc01c : player 1 score (BCD coded - LSB first)
-  - 0xc022 - 0xc024 : player 1 score (BCD coded - LSB first)
-
-  - 0xc050 : when == 01, "free play" mode
-  - 0xc00c : when == 01, you end the level
-
-*/
+/*
+ * Notes about the bootleg version (as this is the only "working" one) :
+ *
+ * Coinage is almost the same as the other Sega games.
+ *
+ * However, when you set DSW1 to 00, you enter a pseudo "free play" mode :
+ *
+ *   - When you insert a coin, or press the "Service" button, you are given 2 credits
+ *     and this number is NEVER incremented nor decremented
+ *   - You are given 3 lives at start and this number is NEVER decremented
+ *     (it can however be incremented depending on the "Bonus Life" Dip Switch)
+ *
+ * If only one nibble is set to 0, it will give a standard 1C_1C.
+ *
+ * There is an ingame bug with the "Bonus Life" Dip Switch, but I don't know if it's only
+ * a "feature" of the bootleg :
+ *
+ *   - Check routine at 0x2366, and you'll notice that 0xc02d (player 1) and 0xc02e (player 2)
+ *     act like a "pointer" to the bonus life table (0x5ab6 or 0x5abb)
+ *   - Once you get enough points, 1 life is added, and the pointer is incremented
+ *   - There is however NO test to the limit of this pointer ! So, once you've got your 5th
+ *     extra life at 150k, the pointed value will be 3 (= extra life at 30k), and as your
+ *     score is over this value, you'll be given another extra life ... and so on ...
+ *
+ * Bits 2 and 6 of DSW0 aren't tested in the game (I can't tell about the "test mode")
+ *
+ * Useful addresses (to unprotect 'blockgal' ?) :
+ *
+ *   - 0xc040 : credits (0x00-0x09)
+ *   - 0xc019 : player 1 lives
+ *   - 0xc021 : player 2 lives
+ *   - 0xc018 : player 1 level (0x01-0x14)
+ *   - 0xc020 : player 2 level (0x01-0x14)
+ *   - 0xc02d : player 1 bonus life "pointer"
+ *   - 0xc02e : player 1 bonus life "pointer"
+ *   - 0xc01a - 0xc01c : player 1 score (BCD coded - LSB first)
+ *   - 0xc022 - 0xc024 : player 1 score (BCD coded - LSB first)
+ *
+ *   - 0xc050 : when == 01, "free play" mode
+ *   - 0xc00c : when == 01, you end the level
+ */
 
 INPUT_PORTS_START( blockgal )
 	PORT_START  /* IN1 */
@@ -2288,8 +2286,8 @@ INPUT_PORTS_END
 INPUT_PORTS_START( nobb )
 	PORT_START  /* IN1 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 )				// shot
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON2 )				// fly
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 )				/* shot */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON2 )				/* fly */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY
@@ -2298,8 +2296,8 @@ INPUT_PORTS_START( nobb )
 
 	PORT_START  /* IN2 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_COCKTAIL		// shot
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_COCKTAIL		// fly
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_COCKTAIL		/* shot */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_COCKTAIL		/* fly */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_COCKTAIL
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_COCKTAIL
@@ -2365,11 +2363,9 @@ INPUT_PORTS_START( nobb )
 INPUT_PORTS_END
 
 /*
-
- To enter Test Mode all DIP Switches in DSW1 must be ON (example Difficulty = Easy)
- To get Infinite Lives all DIP Switches in DSW0 must be ON
-
-*/
+ * To enter Test Mode all DIP Switches in DSW1 must be ON (example Difficulty = Easy)
+ * To get Infinite Lives all DIP Switches in DSW0 must be ON
+ */
 INPUT_PORTS_START( ufosensi )
 	PORT_START  /* IN1 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3 )
@@ -2403,7 +2399,7 @@ INPUT_PORTS_START( ufosensi )
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Lives ) )
 	PORT_DIPSETTING(	0x0c, "3" )
 	PORT_DIPSETTING(	0x04, "4" )
-//  PORT_DIPSETTING(    0x08, "4" )
+/* PORT_DIPSETTING(    0x08, "4" ) */
 	PORT_DIPSETTING(	0x00, "5" )
 	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( Upright ) )
@@ -2874,12 +2870,6 @@ static MACHINE_DRIVER_START( ufosensi )
 	/* video hardware */
 	MDRV_VIDEO_UPDATE(ufosensi)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 /* Since the standard System 1 PROM has part # 5317, Star Jacker, whose first */
 /* ROM is #5318, is probably the first or second System 1 game produced */
@@ -4814,15 +4804,17 @@ static DRIVER_INIT( nobb )
 
 
 
-	/* Patch to avoid the internal checksum that will hang the game after an amount of time
-       (check code at 0x3313 in 'R' (banked ROM 1)) */
+	/*
+	 * Patch to avoid the internal checksum that will hang the game after an amount of time
+	 * (check code at 0x3313 in 'R' (banked ROM 1))
+	 */
 
-//  ROM[0x10000 + 0 * 0x8000 + 0x3347] = 0x18;  // 'jr' instead of 'jr z'
+/* ROM[0x10000 + 0 * 0x8000 + 0x3347] = 0x18;  // 'jr' instead of 'jr z' */
 
-	/* Patch to get sound in later levels(the program enters into a tight loop)*/
+	/* Patch to get sound in later levels(the program enters into a tight loop) */
 	UINT8 *ROM2 = memory_region(REGION_CPU2);
 
-	ROM2[0x02f9] = 0x28;//'jr z' instead of 'jr'
+	ROM2[0x02f9] = 0x28; /* 'jr z' instead of 'jr' */
 }
 
 

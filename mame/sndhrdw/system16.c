@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Phil Stroffolino, Mirko Buffoni
-// system 16 - 7751 emulation, based on monster bash code.
+/*
+ * system 16 - 7751 emulation, based on monster bash code.
+ */
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
 #include "sound/dac.h"
@@ -14,8 +16,10 @@ static unsigned int rom_bank = 0;
 
 static void trigger_7751_sound(int data)
 {
-	/* I think this is correct for 128k sound roms,
-         it's OK for smaller roms */
+	/*
+	 * I think this is correct for 128k sound roms,
+	 *   it's OK for smaller roms
+	 */
 	if((data&0xf) == 0xc) rom_bank=0;
 	else if((data&0xf) == 0xd) rom_bank=0x4000;
 	else if((data&0xf) == 0xb) rom_bank=0xc000;
@@ -31,7 +35,9 @@ static void trigger_7751_sound(int data)
 	cpunum_set_input_line(2, 0, PULSE_LINE);
 }
 
-// I'm sure this must be wrong, but it seems to work for quartet music.
+/**
+ * I'm sure this must be wrong, but it seems to work for quartet music.
+ */
 WRITE8_HANDLER( sys16_7751_audio_8255_w )
 {
 	logerror("7751: %4x %4x\n",data,data^0xff);
@@ -46,12 +52,14 @@ WRITE8_HANDLER( sys16_7751_audio_8255_w )
 
 READ8_HANDLER( sys16_7751_audio_8255_r )
 {
-	// Only PC4 is hooked up
+	/* Only PC4 is hooked up */
 	/* 0x00 = BUSY, 0x10 = NOT BUSY */
 	return (port_8255_c47 & 0x10);
 }
 
-/* read from BUS */
+/**
+ * Read from BUS
+ */
 READ8_HANDLER( sys16_7751_sh_rom_r )
 {
 	unsigned char *sound_rom = memory_region(REGION_SOUND1);
@@ -59,27 +67,35 @@ READ8_HANDLER( sys16_7751_sh_rom_r )
 	return sound_rom[rom_offset+rom_base];
 }
 
-/* read from T1 */
+/**
+ * Read from T1
+ */
 READ8_HANDLER( sys16_7751_sh_t1_r )
 {
-	// Labelled as "TEST", connected to ground
+	/* Labelled as "TEST", connected to ground */
 	return 0;
 }
 
-/* read from P2 */
+/**
+ * Read from P2
+ */
 READ8_HANDLER( sys16_7751_sh_command_r )
 {
-	// 8255's PC0-2 connects to 7751's S0-2 (P24-P26 on an 8048)
+	/* 8255's PC0-2 connects to 7751's S0-2 (P24-P26 on an 8048) */
 	return ((port_8255_c03 & 0x07) << 4) | port_7751_p27;
 }
 
-/* write to P1 */
+/**
+ * Write to P1
+ */
 WRITE8_HANDLER( sys16_7751_sh_dac_w )
 {
 	DAC_data_w(0,data);
 }
 
-/* write to P2 */
+/**
+ * Write to P2
+ */
 WRITE8_HANDLER( sys16_7751_sh_busy_w )
 {
 	port_8255_c03 = (data & 0x70) >> 4;
@@ -88,25 +104,33 @@ WRITE8_HANDLER( sys16_7751_sh_busy_w )
 	rom_base = rom_bank;
 }
 
-/* write to P4 */
+/**
+ * Write to P4
+ */
 WRITE8_HANDLER( sys16_7751_sh_offset_a0_a3_w )
 {
 	rom_offset = (rom_offset & 0xFFF0) | (data & 0x0F);
 }
 
-/* write to P5 */
+/**
+ * Write to P5
+ */
 WRITE8_HANDLER( sys16_7751_sh_offset_a4_a7_w )
 {
 	rom_offset = (rom_offset & 0xFF0F) | ((data & 0x0F) << 4);
 }
 
-/* write to P6 */
+/**
+ * Write to P6
+ */
 WRITE8_HANDLER( sys16_7751_sh_offset_a8_a11_w )
 {
 	rom_offset = (rom_offset & 0xF0FF) | ((data & 0x0F) << 8);
 }
 
-/* write to P7 */
+/**
+ * Write to P7
+ */
 WRITE8_HANDLER( sys16_7751_sh_rom_select_w )
 {
 	rom_offset = (rom_offset & 0x0FFF) | ((0x4000 + ((data&0xf) << 12)) & 0x3000);

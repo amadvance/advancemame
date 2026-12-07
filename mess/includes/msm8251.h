@@ -53,8 +53,10 @@ struct msm8251
 
 	struct data_form data_form;
 
-	/* contains callback for txrdy, rxrdy and tx empty which connect
-	to host system */
+	/*
+	 * contains callback for txrdy, rxrdy and tx empty which connect
+	 * to host system
+	 */
 	struct msm8251_interface interface;
 
 	/* the serial connection that data is transfered over */
@@ -62,8 +64,10 @@ struct msm8251
 	struct serial_connection connection;
 };
 
-/* reading and writing data register share the same address,
-and reading status and writing control share the same address */
+/*
+ * reading and writing data register share the same address,
+ * and reading status and writing control share the same address
+ */
 
 /* read data register */
  READ8_HANDLER(msm8251_data_r);

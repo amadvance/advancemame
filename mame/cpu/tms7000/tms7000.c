@@ -1,24 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:hap, Tim Lindner
-/*****************************************************************************
+/*
+ *  tms7000.c
+ *  Portable TMS7000 emulator (Texas Instruments 7000)
  *
- *	 tms7000.c
- *	 Portable TMS7000 emulator (Texas Instruments 7000)
+ *  Copyright (c) 2001 tim lindner, all rights reserved.
  *
- *	 Copyright (c) 2001 tim lindner, all rights reserved.
+ * Currently this source emulates a TMS70x0, not any of the other variants
+ * Unimplemented is the MC pin which (in conjunection with IOCNT0 bits 7 and 6
+ * control the memory mapping.
  *
- *****************************************************************************
- *  Currently this source emulates a TMS70x0, not any of the other variants
- *  Unimplemented is the MC pin which (in conjunection with IOCNT0 bits 7 and 6
- *  control the memory mapping.
- *
- *	This source implements the MC pin at Vss and mode bits in single chip mode.
- *****************************************************************************/
+ * This source implements the MC pin at Vss and mode bits in single chip mode.
+ */
 
-// SJE: Changed all references to ICount to icount (to match MAME requirements)
-// SJE: Changed RM/WM macros to reference newly created tms7000 read/write handlers & removed unused SRM() macro
-// SJE: Fixed a mistake in tms70x0_pf_w where the wrong register was referenced
-// SJE: Implemented internal register file
+/*
+ * SJE: Changed all references to ICount to icount (to match MAME requirements)
+ * SJE: Changed RM/WM macros to reference newly created tms7000 read/write handlers & removed unused SRM() macro
+ * SJE: Fixed a mistake in tms70x0_pf_w where the wrong register was referenced
+ * SJE: Implemented internal register file
+ */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -162,19 +162,18 @@ static tms7000_Regs tms7000;
 #define CHANGE_PC change_pc(pPC)
 
 
-/****************************************************************************
+/**
  * Get all registers in given buffer
- ****************************************************************************/
-
+ */
 static void tms7000_get_context(void *dst)
 {
 	if( dst )
 		*(tms7000_Regs*)dst = tms7000;
 }
 
-/****************************************************************************
+/**
  * Set all registers to given values
- ****************************************************************************/
+ */
 static void tms7000_set_context(void *src)
 {
 	if( src )
@@ -224,8 +223,10 @@ static void tms7000_reset(void)
 	WM( 0x100 + 9, 0 );		/* Data direction regs are cleared */
 	WM( 0x100 + 11, 0 );
 	
-//	if( tms7000.architecture == TMS7000_NMOS )
-//	{
+/*
+ * if( tms7000.architecture == TMS7000_NMOS )
+ * {
+ */
 		WM( 0x100 + 4, 0xff );		/* Output 0xff on port A */
 		WM( 0x100 + 8, 0xff );		/* Output 0xff on port C */
 		WM( 0x100 + 10, 0xff );		/* Output 0xff on port D */
@@ -245,15 +246,11 @@ static void tms7000_reset(void)
 }
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void tms7000_set_info(UINT32 state, union cpuinfo *info)
 {
     switch (state)
     {
-        /* --- the following bits of info are set as 64-bit signed integers --- */
+        /* the following bits of info are set as 64-bit signed integers */
         case CPUINFO_INT_INPUT_STATE + TMS7000_IRQ1_LINE:	tms7000_set_irq_line(TMS7000_IRQ1_LINE, info->i);	break;
         case CPUINFO_INT_INPUT_STATE + TMS7000_IRQ2_LINE:	tms7000_set_irq_line(TMS7000_IRQ2_LINE, info->i);	break;
         case CPUINFO_INT_INPUT_STATE + TMS7000_IRQ3_LINE:	tms7000_set_irq_line(TMS7000_IRQ3_LINE, info->i);	break;
@@ -270,16 +267,12 @@ static void tms7000_set_info(UINT32 state, union cpuinfo *info)
     }
 }
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void tms7000_get_info(UINT32 state, union cpuinfo *info)
 {
 
     switch( state )
     {
-        /* --- the following bits of info are returned as 64-bit signed integers --- */
+        /* the following bits of info are returned as 64-bit signed integers */
         case CPUINFO_INT_CONTEXT_SIZE:	info->i = sizeof(tms7000);	break;
         case CPUINFO_INT_INPUT_LINES:	info->i = 3;	break;
         case CPUINFO_INT_DEFAULT_IRQ_VECTOR:	info->i = 0;	break;
@@ -316,7 +309,7 @@ void tms7000_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + TMS7000_T1_PS: info->i = tms7000.t1_prescaler; break;
 		case CPUINFO_INT_REGISTER + TMS7000_T1_DEC: info->i = tms7000.t1_decrementer; break;
 
-        /* --- the following bits of info are returned as pointers to data or functions --- */
+        /* the following bits of info are returned as pointers to data or functions */
         case CPUINFO_PTR_SET_INFO:	info->setinfo = tms7000_set_info;	break;
         case CPUINFO_PTR_GET_CONTEXT:	info->getcontext = tms7000_get_context;	break;
         case CPUINFO_PTR_SET_CONTEXT:	info->setcontext = tms7000_set_context;	break;
@@ -331,7 +324,7 @@ void tms7000_get_info(UINT32 state, union cpuinfo *info)
         case CPUINFO_PTR_REGISTER_LAYOUT:	info->p = tms7000_reg_layout;	break;
         case CPUINFO_PTR_WINDOW_LAYOUT:	info->p = tms7000_win_layout;	break;
 
-        /* --- the following bits of info are returned as NULL-terminated strings --- */
+        /* the following bits of info are returned as NULL-terminated strings */
         case CPUINFO_STR_NAME:	strcpy(info->s = cpuintrf_temp_str(), "TMS7000"); break;
         case CPUINFO_STR_CORE_FAMILY:	strcpy(info->s = cpuintrf_temp_str(), "Texas Instriuments TMS7000"); break;
         case CPUINFO_STR_CORE_VERSION:	strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
@@ -540,9 +533,6 @@ static int tms7000_exl_execute(int cycles)
 	return cycles - tms7000_icount;
 }
 
-/****************************************************************************
- * Trigger the event counter
- ****************************************************************************/
 void tms7000_A6EC1( void )
 {
     if( (tms7000.pf[0x03] & 0x80) == 0x80 ) /* Is timer system active? */
@@ -693,7 +683,9 @@ WRITE8_HANDLER( tms70x0_pf_w )	/* Perpherial file write */
 	return result;
 }
 
-// BCD arthrimetic handling
+/**
+ * BCD arthrimetic handling
+ */
 static UINT16 bcd_add( UINT16 a, UINT16 b )
 {
 	UINT16	t1,t2,t3,t4,t5,t6;
@@ -721,9 +713,9 @@ static UINT16 bcd_tencomp( UINT16 a )
 	return t2-t6;
 }
 
-/*
-	Compute difference a-b???
-*/
+/**
+ * Compute difference a-b???
+ */
 static UINT16 bcd_sub( UINT16 a, UINT16 b)
 {
 	return bcd_add(a, bcd_tencomp(b) & 0xff);

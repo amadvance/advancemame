@@ -1,145 +1,141 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/********************************************************************************
-
-    Data East video emulation & information by Bryan McPhail, mish@tendril.co.uk (c) 2000-2005 Bryan McPhail
-    Please send me any additions to the table below.
-
-
-    Game                    Mask Rom    CPU     Sprites         Playfields  IO/Protection   Other
-    ==============================================================================================
-    Vapor Trail/Kuhga           MAA     59      MXC-06          55, 55
-    Crude Buster/Two Crude      MAB     59      52              55, 55
-    Dark Seal/Gate Of Doom      MAC     59      52              55, 55
-    Edward Randy                MAD     59      52              55, 55          60
-    Super Burger Time           MAE     59      52              55
-    Mutant Fighter/Death Brade  MAF     59      52              55, 56          66
-    Caveman Ninja/Joe & Mac     MAG     59      52              55, 55          104
-    Robocop 2                   MAH     59      52              55, 55          75
-    Desert Assault/Thunderzone  MAJ     59,59   52,52           55, 55
-    China Town                  MAK     59      52              55
-    Rogha/Wolf Fang             MAM     59      52,52,71,71     55, 56          104         113
-    Captain America             MAN     101     52,71           56, 56          75
-    Tumblepop                   MAP     59      52              56
-    Dragon Gun                  MAR     101     ?               74, 74          146         113,186,187
-    Wizard Fire/Dark Seal 2     MAS     59      52,52,71,71     74, 74          104         113
-    Funky Jet                   MAT     59      52              74              146
-    Nitro Ball                  MAV     59      52,52,71,71     56, 74          146         113
-    Diet GoGo                   MAY     102     52,71           141             104         113
-    Pocket Gal DX               MAZ     102     52,71           56              104         153
-    Boogie Wings                MBD     102     52,52,71,71     141, 141        104         113,99,200
-1   Double Wings                MBE     102     52              141             104
-    Fighter's History           MBF     101     52,153          56,74           [Scratched] 200, 153, 170
-    Heavy Smash                 MBG     156     52              141                         153*3
-    Night Slashers              MBH     156     52,52,52,153,153,153    74, 141 104         99,200
-    Locked N Loaded             MBM     101     ?               74,74           146         113,186,187
-    Joe & Mac Return            MBN     156     52              141                         223,223
-2   Charlie Ninja               MBR     156     52              141                         223,223
-    World Cup Volleyball 95     MBX     156     52              141             ?
-    Backfire!                   MBZ     156     52,52,153,153   141,141         ?           223
-2*  Ganbare Gonta               MCB     156     52              141                         223,223
-    Chain Reaction/Magical Drop MCC     156     52              141                         223,223
-    Dunk Dream 95               MCE     156     [MLC]           [MLC]
-2   Osman/Cannon Dancer         MCF     156     52              141                         223,223
-    Avengers In Galactic Storm  MCG     SH2     [MLC]           [MLC]
-    Stadium Hero 96             MCM     156     [MLC]           [MLC]           146
-
-    Sotsugyo Shousho                    59      52              74              146?
-    Lemmings                    ---     59      52,52,71,71     None            75
-    Tattoo Assassins            ---     101     52,52,71,71     141, 141?       ?           99, ?
-
-Note 1: Mitchell game on DECO PCB board number DEC-22V0 (S-NK-3220)
-Note 2: Mitchell games on DECO PCB board number MT5601-0
-Note *: Ganbare! Gonta!! 2 / Lady Killer Part 2 - Party Time
-
-    Custom chip 59  = 68000 cpu
-    Custom chip 101 = Arm6 cpu
-    Custom chip 113 = Alpha blending
-    Custom chip 99  = 'Ace' chip (Special alpha blending?)
-    Custom chip 156 = Encrypted ARM cpu
-    Custom chip 102 = Encrypted 68000 cpu
-
-    Custom chip 55 provides two playfields of 4bpp tiles, with optional
-    rowscroll and column scroll.  Some games use two of these to give
-    4 playfields.  Palette banking, tile banking and priority are outside
-    the scope of this chip, and usually differ between games.  Some games
-    combine the 4bpp output of each playfield to give an effective 8bpp
-    display.
-
-    Custom chip 56 is the same as 55 but with on-chip decryption, so
-    encrypted roms can be used.
-
-    Custom chip 74 is the same as 56 but with different decryption tables.
-
-    Custom chip 141 is same as 56, but can output up to 8BPP per layer.
-
-    Custom chip 55/56/74/141 control register layout:
-
-    Word 0:
-        Mask 0x0080: Flip screen
-        Mask 0x007f: ?  Possibly a bit to set transparent pen 0 on/off
-    Word 2:
-        Mask 0xffff: Playfield 2 X scroll
-    Word 4:
-        Mask 0xffff: Playfield 2 Y scroll
-    Word 6:
-        Mask 0xffff: Playfield 1 X scroll
-    Word 8:
-        Mask 0xffff: Playfield 1 Y scroll
-    Word 0xa:
-        Mask 0x8000: Playfield 1 enable
-        Mask 0x7800: Playfield 1 rowscroll style
-        Mask 0x0700: Playfield 1 colscroll style
-
-        Mask 0x0080: Playfield 2 enable
-        Mask 0x0078: Playfield 2 rowscroll style
-        Mask 0x0007: Playfield 2 colscroll style
-    Word 0xc:
-        Mask 0x8000: Playfield 1 is 8*8 tiles else 16*16
-        Mask 0x4000: Playfield 1 rowscroll enabled
-        Mask 0x2000: Playfield 1 colscroll enabled
-        Mask 0x1800: Seemingly unused
-        Mask 0x0400: Use alternate palette bank (unimplemented/unused by any game)
-        Mask 0x0200: Y flip tiles with top bit of palette code set (palette becomes 3 bits for this tile)
-        Mask 0x0100: X flip tiles with top bit of palette code set (palette becomes 3 bits for this tile)
-
-        Mask 0x0080: Playfield 2 is 8*8 tiles else 16*16
-        Mask 0x0040: Playfield 2 rowscroll enabled
-        Mask 0x0020: Playfield 2 colscroll enabled
-        Mask 0x0018: Seemingly unused
-        Mask 0x0004: Use alternate palette bank (unimplemented/unused by any game)
-        Mask 0x0002: Y flip tiles with top bit of palette code set (palette becomes 3 bits for this tile)
-        Mask 0x0001: X flip tiles with top bit of palette code set (palette becomes 3 bits for this tile)
-
-    Word 0xe:
-        Mask 0xff00: Playfield 1 gfx rom banking (Usually different hookup per game)
-        Mask 0x00ff: Playfield 2 gfx rom banking
-
-Colscroll style:
-    0   8 pixel columns across bitmap
-    1   16 pixel columns across bitmap
-    2   32
-    3   64
-    4   128
-    5   256
-    6   512
-    7   1024  (Effectively 0 as 1024 is the width of the bitmap)
-
-Rowscroll style:
-    0   512 rows down bitmap in 16x16 tile mode, 256 rows in 8x8 mode
-    1   256 rows in 16x16, 128 in 8x8
-    2   128 / 64
-    3   64 / 32
-    4   32 / 16
-    5   16 / 8
-    6   8 / 4
-    7   4 / 2
-    8   2 / 1
-    9-15 Untested on hardware, no known games set this anyway.  Assumed invalid (no rowscroll)
-
-    Column and rowscroll can both be applied at once.
-
-***************************************************************************/
+/*
+ *     Data East video emulation & information by Bryan McPhail, mish@tendril.co.uk (c) 2000-2005 Bryan McPhail
+ *     Please send me any additions to the table below.
+ *
+ *     Game                    Mask Rom    CPU     Sprites         Playfields  IO/Protection   Other
+ *     Vapor Trail/Kuhga           MAA     59      MXC-06          55, 55
+ *     Crude Buster/Two Crude      MAB     59      52              55, 55
+ *     Dark Seal/Gate Of Doom      MAC     59      52              55, 55
+ *     Edward Randy                MAD     59      52              55, 55          60
+ *     Super Burger Time           MAE     59      52              55
+ *     Mutant Fighter/Death Brade  MAF     59      52              55, 56          66
+ *     Caveman Ninja/Joe & Mac     MAG     59      52              55, 55          104
+ *     Robocop 2                   MAH     59      52              55, 55          75
+ *     Desert Assault/Thunderzone  MAJ     59,59   52,52           55, 55
+ *     China Town                  MAK     59      52              55
+ *     Rogha/Wolf Fang             MAM     59      52,52,71,71     55, 56          104         113
+ *     Captain America             MAN     101     52,71           56, 56          75
+ *     Tumblepop                   MAP     59      52              56
+ *     Dragon Gun                  MAR     101     ?               74, 74          146         113,186,187
+ *     Wizard Fire/Dark Seal 2     MAS     59      52,52,71,71     74, 74          104         113
+ *     Funky Jet                   MAT     59      52              74              146
+ *     Nitro Ball                  MAV     59      52,52,71,71     56, 74          146         113
+ *     Diet GoGo                   MAY     102     52,71           141             104         113
+ *     Pocket Gal DX               MAZ     102     52,71           56              104         153
+ *     Boogie Wings                MBD     102     52,52,71,71     141, 141        104         113,99,200
+ * 1   Double Wings                MBE     102     52              141             104
+ *     Fighter's History           MBF     101     52,153          56,74           [Scratched] 200, 153, 170
+ *     Heavy Smash                 MBG     156     52              141                         153*3
+ *     Night Slashers              MBH     156     52,52,52,153,153,153    74, 141 104         99,200
+ *     Locked N Loaded             MBM     101     ?               74,74           146         113,186,187
+ *     Joe & Mac Return            MBN     156     52              141                         223,223
+ * 2   Charlie Ninja               MBR     156     52              141                         223,223
+ *     World Cup Volleyball 95     MBX     156     52              141             ?
+ *     Backfire!                   MBZ     156     52,52,153,153   141,141         ?           223
+ * 2*  Ganbare Gonta               MCB     156     52              141                         223,223
+ *     Chain Reaction/Magical Drop MCC     156     52              141                         223,223
+ *     Dunk Dream 95               MCE     156     [MLC]           [MLC]
+ * 2   Osman/Cannon Dancer         MCF     156     52              141                         223,223
+ *     Avengers In Galactic Storm  MCG     SH2     [MLC]           [MLC]
+ *     Stadium Hero 96             MCM     156     [MLC]           [MLC]           146
+ *
+ *     Sotsugyo Shousho                    59      52              74              146?
+ *     Lemmings                    ---     59      52,52,71,71     None            75
+ *     Tattoo Assassins            ---     101     52,52,71,71     141, 141?       ?           99, ?
+ *
+ * Note 1: Mitchell game on DECO PCB board number DEC-22V0 (S-NK-3220)
+ * Note 2: Mitchell games on DECO PCB board number MT5601-0
+ * Note *: Ganbare! Gonta!! 2 / Lady Killer Part 2 - Party Time
+ *
+ *     Custom chip 59  = 68000 cpu
+ *     Custom chip 101 = Arm6 cpu
+ *     Custom chip 113 = Alpha blending
+ *     Custom chip 99  = 'Ace' chip (Special alpha blending?)
+ *     Custom chip 156 = Encrypted ARM cpu
+ *     Custom chip 102 = Encrypted 68000 cpu
+ *
+ *     Custom chip 55 provides two playfields of 4bpp tiles, with optional
+ *     rowscroll and column scroll.  Some games use two of these to give
+ *     4 playfields.  Palette banking, tile banking and priority are outside
+ *     the scope of this chip, and usually differ between games.  Some games
+ *     combine the 4bpp output of each playfield to give an effective 8bpp
+ *     display.
+ *
+ *     Custom chip 56 is the same as 55 but with on-chip decryption, so
+ *     encrypted roms can be used.
+ *
+ *     Custom chip 74 is the same as 56 but with different decryption tables.
+ *
+ *     Custom chip 141 is same as 56, but can output up to 8BPP per layer.
+ *
+ *     Custom chip 55/56/74/141 control register layout:
+ *
+ *     Word 0:
+ *         Mask 0x0080: Flip screen
+ *         Mask 0x007f: ?  Possibly a bit to set transparent pen 0 on/off
+ *     Word 2:
+ *         Mask 0xffff: Playfield 2 X scroll
+ *     Word 4:
+ *         Mask 0xffff: Playfield 2 Y scroll
+ *     Word 6:
+ *         Mask 0xffff: Playfield 1 X scroll
+ *     Word 8:
+ *         Mask 0xffff: Playfield 1 Y scroll
+ *     Word 0xa:
+ *         Mask 0x8000: Playfield 1 enable
+ *         Mask 0x7800: Playfield 1 rowscroll style
+ *         Mask 0x0700: Playfield 1 colscroll style
+ *
+ *         Mask 0x0080: Playfield 2 enable
+ *         Mask 0x0078: Playfield 2 rowscroll style
+ *         Mask 0x0007: Playfield 2 colscroll style
+ *     Word 0xc:
+ *         Mask 0x8000: Playfield 1 is 8*8 tiles else 16*16
+ *         Mask 0x4000: Playfield 1 rowscroll enabled
+ *         Mask 0x2000: Playfield 1 colscroll enabled
+ *         Mask 0x1800: Seemingly unused
+ *         Mask 0x0400: Use alternate palette bank (unimplemented/unused by any game)
+ *         Mask 0x0200: Y flip tiles with top bit of palette code set (palette becomes 3 bits for this tile)
+ *         Mask 0x0100: X flip tiles with top bit of palette code set (palette becomes 3 bits for this tile)
+ *
+ *         Mask 0x0080: Playfield 2 is 8*8 tiles else 16*16
+ *         Mask 0x0040: Playfield 2 rowscroll enabled
+ *         Mask 0x0020: Playfield 2 colscroll enabled
+ *         Mask 0x0018: Seemingly unused
+ *         Mask 0x0004: Use alternate palette bank (unimplemented/unused by any game)
+ *         Mask 0x0002: Y flip tiles with top bit of palette code set (palette becomes 3 bits for this tile)
+ *         Mask 0x0001: X flip tiles with top bit of palette code set (palette becomes 3 bits for this tile)
+ *
+ *     Word 0xe:
+ *         Mask 0xff00: Playfield 1 gfx rom banking (Usually different hookup per game)
+ *         Mask 0x00ff: Playfield 2 gfx rom banking
+ *
+ * Colscroll style:
+ *     0   8 pixel columns across bitmap
+ *     1   16 pixel columns across bitmap
+ *     2   32
+ *     3   64
+ *     4   128
+ *     5   256
+ *     6   512
+ *     7   1024  (Effectively 0 as 1024 is the width of the bitmap)
+ *
+ * Rowscroll style:
+ *     0   512 rows down bitmap in 16x16 tile mode, 256 rows in 8x8 mode
+ *     1   256 rows in 16x16, 128 in 8x8
+ *     2   128 / 64
+ *     3   64 / 32
+ *     4   32 / 16
+ *     5   16 / 8
+ *     6   8 / 4
+ *     7   4 / 2
+ *     8   2 / 1
+ *     9-15 Untested on hardware, no known games set this anyway.  Assumed invalid (no rowscroll)
+ *
+ *     Column and rowscroll can both be applied at once.
+ */
 
 #include "driver.h"
 #include "deco16ic.h"
@@ -179,11 +175,10 @@ static void custom_tilemap_draw(mame_bitmap *bitmap,tilemap *tilemap0_8x8,tilema
 	tilemap *tilemap1_8x8,tilemap *tilemap1_16x16, const UINT16 *rowscroll_ptr,const UINT16 scrollx,
 	const UINT16 scrolly,const UINT16 control0, const UINT16 control1,int combine_mask,int combine_shift,int trans_mask,int flags,UINT32 priority);
 
-/******************************************************************************/
-
-/* Later games have double buffered paletteram - the real palette ram is
-only updated on a DMA call */
-
+/**
+ * Later games have double buffered paletteram - the real palette ram is
+ * only updated on a DMA call
+ */
 WRITE16_HANDLER( deco16_nonbuffered_palette_w )
 {
 	int r,g,b;
@@ -222,8 +217,6 @@ WRITE16_HANDLER( deco16_palette_dma_w )
 	}
 }
 
-/*****************************************************************************************/
-
 /* */
 READ16_HANDLER( deco16_71_r )
 {
@@ -234,8 +227,6 @@ WRITE16_HANDLER( deco16_priority_w )
 {
 	deco16_priority=data;
 }
-
-/*****************************************************************************************/
 
 static UINT32 deco16_scan_rows(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
@@ -387,11 +378,10 @@ static void get_pf1_tile_info_b(int tile_index)
 			flags);
 }
 
-/******************************************************************************/
-
-/* Each game can have banking set up differently depending on how the roms are
-connected, and what rom slots are used */
-
+/**
+ * Each game can have banking set up differently depending on how the roms are
+ * connected, and what rom slots are used
+ */
 void deco16_set_tilemap_bank_callback(int tmap, int (*callback)(const int bank))
 {
 	switch (tmap) {
@@ -402,9 +392,10 @@ void deco16_set_tilemap_bank_callback(int tmap, int (*callback)(const int bank))
 	}
 }
 
-/* Each game can have colours set up differently depending on how the playfield
-generator is connected to paletteram */
-
+/**
+ * Each game can have colours set up differently depending on how the playfield
+ * generator is connected to paletteram
+ */
 void deco16_set_tilemap_colour_base(int tmap, int base)
 {
 	switch (tmap) {
@@ -484,8 +475,6 @@ tilemap *deco16_get_tilemap(int pf, int size)
 	return 0;
 }
 
-/******************************************************************************/
-
 WRITE16_HANDLER( deco16_pf1_data_w )
 {
 	UINT16 oldword=deco16_pf1_data[offset];
@@ -524,8 +513,6 @@ WRITE16_HANDLER( deco16_pf4_data_w )
 	if (oldword!=deco16_pf4_data[offset])
 		tilemap_mark_tile_dirty(pf4_tilemap_16x16,offset);
 }
-
-/*****************************************************************************************/
 
 static int deco16_video_init(int pf12_only, int split, int full_width)
 {
@@ -621,8 +608,6 @@ int deco_allocate_sprite_bitmap(void)
 
 	return (sprite_priority_bitmap!=0);
 }
-
-/*****************************************************************************************/
 
 static int deco16_pf_update(
 	tilemap *tilemap_8x8,
@@ -813,8 +798,6 @@ void deco16_pf34_update(const UINT16 *rowscroll_1_ptr, const UINT16 *rowscroll_2
 	}
 }
 
-/*****************************************************************************************/
-
 void deco16_print_debug_info(mame_bitmap *bitmap)
 {
 	char buf[64*5];
@@ -841,15 +824,15 @@ void deco16_print_debug_info(mame_bitmap *bitmap)
 	ui_draw_text(buf,60,40);
 }
 
-/*****************************************************************************************/
-
 void deco16_clear_sprite_priority_bitmap(void)
 {
 	if (sprite_priority_bitmap)
 		fillbitmap(sprite_priority_bitmap,0,NULL);
 }
 
-/* A special pdrawgfx z-buffered sprite renderer that is needed to properly draw multiple sprite sources with alpha */
+/**
+ * A special pdrawgfx z-buffered sprite renderer that is needed to properly draw multiple sprite sources with alpha
+ */
 void deco16_pdrawgfx(mame_bitmap *dest,const gfx_element *gfx,
 		unsigned int code,unsigned int color,int flipx,int flipy,int sx,int sy,
 		const rectangle *clip,int transparency,int transparent_color,UINT32 pri_mask,UINT32 sprite_mask,UINT8 write_pri)
@@ -910,8 +893,6 @@ void deco16_pdrawgfx(mame_bitmap *dest,const gfx_element *gfx,
 	}
 }
 
-/*****************************************************************************************/
-
 void deco16_tilemap_1_draw(mame_bitmap *bitmap, const rectangle *cliprect, int flags, UINT32 priority)
 {
 	if (use_custom_pf1)
@@ -950,23 +931,21 @@ void deco16_tilemap_4_draw(mame_bitmap *bitmap, const rectangle *cliprect, int f
 	else if (pf4_tilemap_16x16) tilemap_draw(bitmap,cliprect,pf4_tilemap_16x16,flags,priority);
 }
 
-/*****************************************************************************************/
-
-// Combines the output of two 4BPP tilemaps into an 8BPP tilemap
+/**
+ * Combines the output of two 4BPP tilemaps into an 8BPP tilemap
+ */
 void deco16_tilemap_34_combine_draw(mame_bitmap *bitmap, const rectangle *cliprect, int flags, UINT32 priority)
 {
 	custom_tilemap_draw(bitmap,0,pf3_tilemap_16x16,0,pf4_tilemap_16x16,pf3_rowscroll_ptr,deco16_pf34_control[1], deco16_pf34_control[2], deco16_pf34_control[5]&0xff, deco16_pf34_control[6]&0xff, 0xf, 4, 0xff, flags, priority);
 }
 
-/*****************************************************************************************/
-
 /*
-    Consider this the 'reference rasterizer' for the 56/74/141 tilemap chips - it implements
-    simultaneous row & column scroll which the Mame tilemap core cannot do.  It also
-    implements combining the 4BPP output of two tilemaps into 8BPP output.  This function
-    is automatically called when the tilemap is in a state the cannot be properly rendered
-    by the Mame core.
-*/
+ * Consider this the 'reference rasterizer' for the 56/74/141 tilemap chips - it implements
+ * simultaneous row & column scroll which the Mame tilemap core cannot do.  It also
+ * implements combining the 4BPP output of two tilemaps into 8BPP output.  This function
+ * is automatically called when the tilemap is in a state the cannot be properly rendered
+ * by the Mame core.
+ */
 
 static void custom_tilemap_draw(
 	mame_bitmap *bitmap,
@@ -995,7 +974,7 @@ static void custom_tilemap_draw(
 	if (!src_bitmap0)
 		return;
 
-	// Playfield disable
+	/* Playfield disable */
 	if (!(control0&0x80))
 		return;
 

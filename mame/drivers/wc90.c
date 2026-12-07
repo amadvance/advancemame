@@ -1,57 +1,54 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
 /*
-World Cup 90 ( Tecmo ) driver
------------------------------
-
-Ernesto Corvi
-(ernesto@imagina.com)
-
-TODO:
-- Dip switches mapping is not complete. ( Anyone has the manual handy? )
-- Missing drums, they might be internal to the YM2608.
-- Hook up trackball controls in wc90t.
-
-CPU #1 : Handles background & foreground tiles, controllers, dipswitches.
-CPU #2 : Handles sprites and palette
-CPU #3 : Audio.
-
-Memory Layout:
-
-CPU #1
-0000-8000 ROM
-8000-9000 RAM
-a000-a800 Color Ram for background #1 tiles
-a800-b000 Video Ram for background #1 tiles
-c000-c800 Color Ram for background #2 tiles
-c800-d000 Video Ram for background #2 tiles
-e000-e800 Color Ram for foreground tiles
-e800-f000 Video Ram for foreground tiles
-f800-fc00 Common Ram with CPU #2
-fc00-fc00 Stick 1 input port
-fc02-fc02 Stick 2 input port
-fc05-fc05 Start buttons and Coins input port
-fc06-fc06 Dip Switch A
-fc07-fc07 Dip Switch B
-
-CPU #2
-0000-c000 ROM
-c000-d000 RAM
-d000-d800 RAM Sprite Ram
-e000-e800 RAM Palette Ram
-f800-fc00 Common Ram with CPU #1
-
-CPU #3
-0000-0xc000 ROM
-???????????
-
-
-To enter into input test mode:
--keep pressed one of the start buttons during P.O.S.T.(in wc90 & wc90a).
--keep pressed both start buttons during P.O.S.T. until the cross hatch test fade out(in wc90t).
-Press one of the start buttons to exit.
-
-*/
+ * World Cup 90 ( Tecmo ) driver
+ *
+ * Ernesto Corvi
+ * (ernesto@imagina.com)
+ *
+ * TODO:
+ * - Dip switches mapping is not complete. ( Anyone has the manual handy? )
+ * - Missing drums, they might be internal to the YM2608.
+ * - Hook up trackball controls in wc90t.
+ *
+ * CPU #1 : Handles background & foreground tiles, controllers, dipswitches.
+ * CPU #2 : Handles sprites and palette
+ * CPU #3 : Audio.
+ *
+ * Memory Layout:
+ *
+ * CPU #1
+ * 0000-8000 ROM
+ * 8000-9000 RAM
+ * a000-a800 Color Ram for background #1 tiles
+ * a800-b000 Video Ram for background #1 tiles
+ * c000-c800 Color Ram for background #2 tiles
+ * c800-d000 Video Ram for background #2 tiles
+ * e000-e800 Color Ram for foreground tiles
+ * e800-f000 Video Ram for foreground tiles
+ * f800-fc00 Common Ram with CPU #2
+ * fc00-fc00 Stick 1 input port
+ * fc02-fc02 Stick 2 input port
+ * fc05-fc05 Start buttons and Coins input port
+ * fc06-fc06 Dip Switch A
+ * fc07-fc07 Dip Switch B
+ *
+ * CPU #2
+ * 0000-c000 ROM
+ * c000-d000 RAM
+ * d000-d800 RAM Sprite Ram
+ * e000-e800 RAM Palette Ram
+ * f800-fc00 Common Ram with CPU #1
+ *
+ * CPU #3
+ * 0000-0xc000 ROM
+ * ???????????
+ *
+ * To enter into input test mode:
+ * -keep pressed one of the start buttons during P.O.S.T.(in wc90 & wc90a).
+ * -keep pressed both start buttons during P.O.S.T. until the cross hatch test fade out(in wc90t).
+ * Press one of the start buttons to exit.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -330,13 +327,15 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX1, 0x00000, &charlayout,      	1*16*16, 16*16 },
 	{ REGION_GFX2, 0x00000, &tilelayout,		2*16*16, 16*16 },
 	{ REGION_GFX3, 0x00000, &tilelayout,		3*16*16, 16*16 },
-	{ REGION_GFX4, 0x00000, &spritelayout,		0*16*16, 16*16 }, // sprites
+	{ REGION_GFX4, 0x00000, &spritelayout,		0*16*16, 16*16 }, /* sprites */
 	{ -1 } /* end of array */
 };
 
 
 
-/* handler called by the 2608 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 2608 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(2,0,irq ? ASSERT_LINE : CLEAR_LINE);

@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert and unknown others
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "includes/trs80.h"
 #include "devices/basicdsk.h"
@@ -326,12 +322,9 @@ MACHINE_START( trs80 )
 	return 0;
 }
 
-/*************************************
- *
- *				Tape emulation.
- *
- *************************************/
-
+/**
+ * Tape emulation.
+ */
 static void tape_put_byte(UINT8 value)
 {
 	if (tape_count < 8)
@@ -444,11 +437,7 @@ static void tape_get_open(void)
 	}
 }
 
-/*************************************
- *
- *				Port handlers.
- *
- *************************************/
+/* Port handlers. */
 
  READ8_HANDLER( trs80_port_xx_r )
 {
@@ -588,8 +577,10 @@ WRITE8_HANDLER( trs80_port_ff_w )
 				}
 				/* shift next sync or data bit to bit 16 */
 				tape_bits <<= 1;
-				/* if bit is set, set trs80_port_ff bit 4
-				   which is then read as bit 7 */
+				/*
+				 * if bit is set, set trs80_port_ff bit 4
+				 * which is then read as bit 7
+				 */
 				if (tape_bits & 0x10000)
 					trs80_port_ff |= 0x80;
 			}
@@ -600,12 +591,9 @@ WRITE8_HANDLER( trs80_port_ff_w )
 	return (trs80_port_ff << 3) & 0xc0;
 }
 
-/*************************************
- *
- *		Interrupt handlers.
- *
- *************************************/
-
+/**
+ * Interrupt handlers.
+ */
 INTERRUPT_GEN( trs80_timer_interrupt )
 {
 	if( (irq_status & IRQ_TIMER) == 0 )
@@ -645,12 +633,6 @@ static void trs80_nmi_generate (int param)
 {
 	cpunum_set_input_line (0, INPUT_LINE_NMI, PULSE_LINE);
 }
-
-/*************************************
- *									 *
- *		Memory handlers 			 *
- *									 *
- *************************************/
 
  READ8_HANDLER ( trs80_printer_r )
 {
@@ -721,9 +703,6 @@ WRITE8_HANDLER( trs80_motor_w )
 
 }
 
-/*************************************
- *		Keyboard					 *
- *************************************/
  READ8_HANDLER( trs80_keyboard_r )
 {
 	int result = 0;

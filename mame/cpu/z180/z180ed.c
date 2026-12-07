@@ -6,9 +6,6 @@ OP(illegal,2)
 			cpu_getactivecpu(), cpu_readop((_PCD-1)&0xffff));
 }
 
-/**********************************************************
- * special opcodes (ED prefix)
- **********************************************************/
 OP(ed,00) { unsigned n = ARG(); _B = IN( n );						} /* IN0  B,(n)       */
 OP(ed,01) { unsigned n = ARG(); OUT( n, _B );						} /* OUT0 (n),B       */
 OP(ed,02) { illegal_2();											} /* DB   ED          */

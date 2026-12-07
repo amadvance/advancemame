@@ -19,8 +19,6 @@ struct tempsprite
 static struct tempsprite *spritelist;
 
 
-/***************************************************************************/
-
 static void actual_get_fg_tile_info(UINT16 *ram,int gfxnum,int tile_index)
 {
 	UINT16 code = (ram[tile_index + 0x2000] & 0x7ff);
@@ -48,8 +46,6 @@ static void dirty_fg_tilemap(void)
 	tilemap_mark_all_tiles_dirty(fg_tilemap);
 }
 
-/***************************************************************************/
-
 VIDEO_START( darius )
 {
 	fg_tilemap = tilemap_create(darius_fg_get_tile_info[0],tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,128,64);
@@ -70,8 +66,6 @@ VIDEO_START( darius )
 	return 0;
 }
 
-/***************************************************************************/
-
 READ16_HANDLER( darius_fg_layer_r )
 {
 	return darius_fg_ram[offset];
@@ -89,16 +83,16 @@ WRITE16_HANDLER( darius_fg_layer_w )
 	}
 }
 
-/***************************************************************************/
-
 void darius_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int primask, int y_offs)
 {
 	int offs,curx,cury;
 	UINT16 code,data,sx,sy;
 	UINT8 flipx,flipy,color,priority;
 
-	/* pdrawgfx() needs us to draw sprites front to back, so we have to build a list
-       while processing sprite ram and then draw them all at the end */
+	/*
+	 * pdrawgfx() needs us to draw sprites front to back, so we have to build a list
+	 * while processing sprite ram and then draw them all at the end
+	 */
 	struct tempsprite *sprite_ptr = spritelist;
 
 	for (offs = spriteram_size/2-4; offs >= 0; offs -= 4)
@@ -118,7 +112,7 @@ void darius_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int prima
 			flipy = ((data & 0x8000) >> 15);
 
 			data = spriteram16[offs+3];
-			priority = (data &0x80) >> 7;  // 0 = low
+			priority = (data &0x80) >> 7;  /* 0 = low */
 			if (priority != primask) continue;
 			color = (data & 0x7f);
 
@@ -151,16 +145,16 @@ VIDEO_UPDATE( darius )
 {
 	PC080SN_tilemap_update();
 
-	// draw bottom layer(always active)
+	/* draw bottom layer(always active) */
  	PC080SN_tilemap_draw(bitmap,cliprect,0,0,TILEMAP_IGNORE_TRANSPARENCY,0);
 
 	/* Sprites can be under/over the layer below text layer */
-	darius_draw_sprites(bitmap,cliprect,0,-8); // draw sprites with priority 0 which are under the mid layer
+	darius_draw_sprites(bitmap,cliprect,0,-8); /* draw sprites with priority 0 which are under the mid layer */
 
-	// draw middle layer
+	/* draw middle layer */
 	PC080SN_tilemap_draw(bitmap,cliprect,0,1,0,0);
 
-	darius_draw_sprites(bitmap,cliprect,1,-8); // draw sprites with priority 1 which are over the mid layer
+	darius_draw_sprites(bitmap,cliprect,1,-8); /* draw sprites with priority 1 which are over the mid layer */
 
 	/* top(text) layer is in fixed position */
 	tilemap_set_scrollx(fg_tilemap,0,0);

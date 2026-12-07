@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood,Paul Priest
-/* Macross Plus - Vidhrdw
-  see DRIVER file for notes */
+/*
+ * Macross Plus - Vidhrdw
+ * see DRIVER file for notes
+ */
 
 #include "driver.h"
 
@@ -16,8 +18,6 @@ static UINT32 *spriteram_old,*spriteram_old2;
 
 static tilemap  *macrossp_scra_tilemap, *macrossp_scrb_tilemap,*macrossp_scrc_tilemap, *macrossp_text_tilemap;
 
-
-/*** SCR A LAYER ***/
 
 WRITE32_HANDLER( macrossp_scra_videoram_w )
 {
@@ -52,8 +52,6 @@ static void get_macrossp_scra_tile_info(int tile_index)
 	SET_TILE_INFO(1,tileno,color,TILE_FLIPYX((attr & 0xc0000000) >> 30));
 }
 
-/*** SCR B LAYER ***/
-
 WRITE32_HANDLER( macrossp_scrb_videoram_w )
 {
 	COMBINE_DATA(&macrossp_scrb_videoram[offset]);
@@ -86,8 +84,6 @@ static void get_macrossp_scrb_tile_info(int tile_index)
 
 	SET_TILE_INFO(2,tileno,color,TILE_FLIPYX((attr & 0xc0000000) >> 30));
 }
-
-/*** SCR C LAYER ***/
 
 WRITE32_HANDLER( macrossp_scrc_videoram_w )
 {
@@ -122,8 +118,6 @@ static void get_macrossp_scrc_tile_info(int tile_index)
 	SET_TILE_INFO(3,tileno,color,TILE_FLIPYX((attr & 0xc0000000) >> 30));
 }
 
-/*** TEXT LAYER ***/
-
 WRITE32_HANDLER( macrossp_text_videoram_w )
 {
 	COMBINE_DATA(&macrossp_text_videoram[offset]);
@@ -143,8 +137,6 @@ static void get_macrossp_text_tile_info(int tile_index)
 }
 
 
-
-/*** VIDEO START / UPDATE ***/
 
 VIDEO_START(macrossp)
 {
@@ -190,14 +182,12 @@ static void macrossp_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 	{
 
 		/*
-
-         --hh hhyy yyyy yyyy   CCww wwxx xxxx xxxx
-
-         ---- --zz zzzz zzzz   ---- --ZZ ZZZZ ZZZZ
-
-         fFa- pp-- cccc c---   tttt tttt tttt tttt
-
-         */
+		 * --hh hhyy yyyy yyyy   CCww wwxx xxxx xxxx
+		 *
+		 * ---- --zz zzzz zzzz   ---- --ZZ ZZZZ ZZZZ
+		 *
+		 * fFa- pp-- cccc c---   tttt tttt tttt tttt
+		 */
 
 
 		int wide = (source[0] & 0x00003c00) >> 10;
@@ -354,7 +344,9 @@ static void draw_layer(mame_bitmap *bitmap, const rectangle *cliprect, int layer
 	}
 }
 
-/* useful function to sort the three tile layers by priority order */
+/**
+ * Useful function to sort the three tile layers by priority order
+ */
 static void sortlayers(int *layer,int *pri)
 {
 #define SWAP(a,b) \

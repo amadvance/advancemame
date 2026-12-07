@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Miodrag Milanovic, Carl
-/**********************************************************************
-
-	Intel 82720 / NEC uPD7220 Graphics Display Controller emulation
-
-**********************************************************************/
+/*
+ * Intel 82720 / NEC uPD7220 Graphics Display Controller emulation
+ */
 
 #include "driver.h"
 #include "state.h"
@@ -314,7 +312,7 @@ INLINE void write_vram(UINT8 type, UINT8 mod)
 	{
 		switch (mod & 3)
 		{
-			case 0x00: // replace
+			case 0x00: /* replace */
 				if (type == 0)
 					vram_write_word(gdc.ead * 2 + 0, result);
 				if (type == 2)
@@ -322,7 +320,7 @@ INLINE void write_vram(UINT8 type, UINT8 mod)
 				if (type == 3)
 					vram_write_byte(gdc.ead * 2 + 1, result >> 8);
 				break;
-			case 0x01: // complement
+			case 0x01: /* complement */
 				if (type == 0)
 					vram_write_word(gdc.ead * 2 + 0, vram_read_word(gdc.ead * 2 + 0) ^ result);
 				if (type == 2)
@@ -330,7 +328,7 @@ INLINE void write_vram(UINT8 type, UINT8 mod)
 				if (type == 3)
 					vram_write_byte(gdc.ead * 2 + 1, vram_read_byte(gdc.ead * 2 + 1) ^ (result >> 8));
 				break;
-			case 0x02: // reset to zero
+			case 0x02: /* reset to zero */
 				if (type == 0)
 					vram_write_word(gdc.ead * 2 + 0, vram_read_word(gdc.ead * 2 + 0) & ~result);
 				if (type == 2)
@@ -338,7 +336,7 @@ INLINE void write_vram(UINT8 type, UINT8 mod)
 				if (type == 3)
 					vram_write_byte(gdc.ead * 2 + 1, vram_read_byte(gdc.ead * 2 + 1) & ~(result >> 8));
 				break;
-			case 0x03: // set to one
+			case 0x03: /* set to one */
 				if (type == 0)
 					vram_write_word(gdc.ead * 2 + 0, vram_read_word(gdc.ead * 2 + 0) | result);
 				if (type == 2)
@@ -377,16 +375,16 @@ static void draw_pixel(int x, int y, int xi, UINT16 tile_data)
 
 	switch (gdc.bitmap_mod)
 	{
-		case 0: // replace
+		case 0: /* replace */
 			vram_write_word(addr, (data & ~(1 << (x & 0xf))) | new_pixel);
 			break;
-		case 1: // complement
+		case 1: /* complement */
 			vram_write_word(addr, data ^ new_pixel);
 			break;
-		case 2: // reset
+		case 2: /* reset */
 			vram_write_word(addr, data & ~new_pixel);
 			break;
-		case 3: // set
+		case 3: /* set */
 			vram_write_word(addr, data | new_pixel);
 			break;
 	}

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/*************************************************************************
-
-    Atari Liberator hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/liberatr.c -----------*/
+/*
+ * Atari Liberator hardware
+ */
 
 extern UINT8 *liberatr_base_ram;
 extern UINT8 *liberatr_planet_frame;

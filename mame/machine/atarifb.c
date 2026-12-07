@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour, Patrick Lawrence, Brad Oliver
-/*************************************************************************
-
-    Atari Football hardware
-
-*************************************************************************/
+/*
+ * Atari Football hardware
+ */
 
 #include "driver.h"
 #include "atarifb.h"
@@ -23,10 +21,10 @@ WRITE8_HANDLER( atarifb_out1_w )
 {
 	CTRLD = data;
 
-	discrete_sound_w(ATARIFB_WHISTLE_EN,  data & 0x01);		// Whistle
-	discrete_sound_w(ATARIFB_HIT_EN,  data & 0x02);			// Hit
-	discrete_sound_w(ATARIFB_ATTRACT_EN, data & 0x10);		// Attract
-	discrete_sound_w(ATARIFB_NOISE_EN,  data & 0x04);		// Noise Enable / Kicker
+	discrete_sound_w(ATARIFB_WHISTLE_EN,  data & 0x01);		/* Whistle */
+	discrete_sound_w(ATARIFB_HIT_EN,  data & 0x02);			/* Hit */
+	discrete_sound_w(ATARIFB_ATTRACT_EN, data & 0x10);		/* Attract */
+	discrete_sound_w(ATARIFB_NOISE_EN,  data & 0x04);		/* Noise Enable / Kicker */
 
 	if (GAME_IS_SOCCER)
 	{
@@ -34,10 +32,10 @@ WRITE8_HANDLER( atarifb_out1_w )
 		/* bit 1 = hit */
 		/* bit 2 = kicker */
 		/* bit 3 = unused */
-		/* bit 4 = 2/4 Player LED */	// Say what?
+		/* bit 4 = 2/4 Player LED */	/* Say what? */
 		/* bit 5-6 = trackball CTRL bits */
 		/* bit 7 = Rule LED */
-//      set_led_status(0,data & 0x10);  // !!!!!!!!!! Is this correct????
+/* set_led_status(0,data & 0x10);  // !!!!!!!!!! Is this correct???? */
 		set_led_status(1,data & 0x80);
 	}
 
@@ -64,7 +62,7 @@ WRITE8_HANDLER( atarifb_out1_w )
 
 WRITE8_HANDLER( atarifb_out2_w )
 {
-	discrete_sound_w(ATARIFB_CROWD_DATA, data & 0x0f);	// Crowd
+	discrete_sound_w(ATARIFB_CROWD_DATA, data & 0x0f);	/* Crowd */
 
 	coin_counter_w (0, data & 0x10);
 
@@ -75,12 +73,6 @@ WRITE8_HANDLER( atarifb_out2_w )
 	}
 }
 
-
-/*************************************
- *
- *  LED control
- *
- *************************************/
 
 WRITE8_HANDLER( atarifb_out3_w )
 {

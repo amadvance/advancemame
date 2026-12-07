@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/*************************************************************************
-
-    Atari Super Breakout hardware
-
-*************************************************************************/
+/*
+ * Atari Super Breakout hardware
+ */
 
 #include "driver.h"
 #include "artwork.h"

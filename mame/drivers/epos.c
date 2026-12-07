@@ -1,34 +1,31 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Epos games
-
-    driver by Zsolt Vasvari
-
-
-    Notes:
-
-    - To walk in IGMO, hold down button 2.
-    - Super Glob seems like a later revision of The Glob, the most obvious
-      difference being an updated service mode.
-    - These games don't have cocktail mode.
-    - The divisor 4 was derived using the timing loop used to split the screen
-      in the middle.  This loop takes roughly 24200 cycles, giving
-      2500 + (24200 - 2500) * 2 * 60 = 2754000 = 2.75MHz for the CPU speed,
-      assuming 60 fps and a 2500 cycle VBLANK period.
-      This should be easy to check since the schematics are available, .
-    - I think theglob2 is earlier than theglob.  They only differ in one routine,
-      but it appears to be a bug fix.  Also, theglob3 appears to be even older.
-
-    To Do:
-
-    - Super Blob uses a busy loop during the color test to split the screen
-      between the two palettes.  This effect is not emulated, but since both
-      halfs of the palette are identical, this is not an issue.  See $039c.
-      The other games have a different color test, not using the busy loop.
-
-***************************************************************************/
+/*
+ * Epos games
+ *
+ * driver by Zsolt Vasvari
+ *
+ * Notes:
+ *
+ * - To walk in IGMO, hold down button 2.
+ * - Super Glob seems like a later revision of The Glob, the most obvious
+ *   difference being an updated service mode.
+ * - These games don't have cocktail mode.
+ * - The divisor 4 was derived using the timing loop used to split the screen
+ *   in the middle.  This loop takes roughly 24200 cycles, giving
+ *   2500 + (24200 - 2500) * 2 * 60 = 2754000 = 2.75MHz for the CPU speed,
+ *   assuming 60 fps and a 2500 cycle VBLANK period.
+ *   This should be easy to check since the schematics are available, .
+ * - I think theglob2 is earlier than theglob.  They only differ in one routine,
+ *   but it appears to be a bug fix.  Also, theglob3 appears to be even older.
+ *
+ * To Do:
+ *
+ * - Super Blob uses a busy loop during the color test to split the screen
+ *   between the two palettes.  This effect is not emulated, but since both
+ *   halfs of the palette are identical, this is not an issue.  See $039c.
+ *   The other games have a different color test, not using the busy loop.
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -55,12 +52,6 @@ WRITE8_HANDLER( dealer_decrypt_rom )
 }
 
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x77ff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x7800, 0xffff) AM_READ(MRA8_RAM)
@@ -85,12 +76,6 @@ static ADDRESS_MAP_START( dealer_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x7000, 0x7fff) AM_WRITE(MWA8_RAM) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(epos_videoram_w) AM_BASE(&videoram) AM_SIZE(&videoram_size)
 ADDRESS_MAP_END
-
-/*************************************
- *
- *  Main CPU port handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
@@ -209,15 +194,11 @@ static ppi8255_interface ppi8255_intf =
 	{ dealer_portc_w },	/* Port C write */
 };
 
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
-
-/* I think the upper two bits of port 1 are used as a simple form of protection,
-   so that ROMs couldn't be simply swapped.  Each game checks these bits and halts
-   the processor if an unexpected value is read. */
+/*
+ * I think the upper two bits of port 1 are used as a simple form of protection,
+ * so that ROMs couldn't be simply swapped.  Each game checks these bits and halts
+ * the processor if an unexpected value is read.
+ */
 
 INPUT_PORTS_START( eeekk )
 	PORT_START_TAG("IN0")     /* IN0 */
@@ -455,13 +436,13 @@ INPUT_PORTS_START( dealer )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) //cancel
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) //draw
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) //stand
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) /* cancel */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) /* draw */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) /* stand */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON4 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) //play
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) /* play */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON6 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON7 ) //coin in
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON7 ) /* coin in */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON8 )
 	PORT_START_TAG("IN3")
 	PORT_BIT(0x3f, IP_ACTIVE_LOW, IPT_UNKNOWN)
@@ -491,12 +472,6 @@ static INPUT_PORTS_START( beastf )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 INPUT_PORTS_END
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( epos )
 
@@ -555,12 +530,6 @@ static MACHINE_DRIVER_START( dealer )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( eeekk )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
@@ -700,24 +669,21 @@ ROM_START( dealer )
 ROM_END
 
 /*
-
-Revenger EPOS 1984
-
-EPOS TRISTAR 9000
-
-
-
-   8910   Z80A    4116  4116
-                  4116  4116
-                  4116  4116
-    6116          4116  4116
-    6116          4116  4116
-    U4            4116  4116     74S189
-    U3            4116  4116     74S189
-    U2            4116  4116
-    U1        8255
-                             22.1184MHz
-*/
+ * Revenger EPOS 1984
+ *
+ * EPOS TRISTAR 9000
+ *
+ *    8910   Z80A    4116  4116
+ *                   4116  4116
+ *                   4116  4116
+ *     6116          4116  4116
+ *     6116          4116  4116
+ *     U4            4116  4116     74S189
+ *     U3            4116  4116     74S189
+ *     U2            4116  4116
+ *     U1        8255
+ *                              22.1184MHz
+ */
 
 ROM_START( revngr84 )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )
@@ -777,30 +743,24 @@ DRIVER_INIT( dealer )
 		rom[A + 0x30000] = BITSWAP8(rom[A] ^ 1, 7,5,4,6,3,0,2,1 );
 
 	/*
-        there is not enough data to determine key 3.
-        the code in question is this:
-
-        [this is the data as decrypted by Key 1]
-        2F58: 55 5C 79
-        2F5B: 55 F7 79
-        2F5E: 55 CD 79
-
-        it must become
-
-        2F58: 32 3e 78  ld (793e),a
-        2F5B: 32 xx 78  ld (79xx),a
-        2F5E: 32 xx 78  ld (79xx),a
-
-        the obvious solution is a combination of key 1 and key 2.
-    */
+	 * there is not enough data to determine key 3.
+	 * the code in question is this:
+	 *
+	 * [this is the data as decrypted by Key 1]
+	 * 2F58: 55 5C 79
+	 * 2F5B: 55 F7 79
+	 * 2F5E: 55 CD 79
+	 *
+	 * it must become
+	 *
+	 * 2F58: 32 3e 78  ld (793e),a
+	 * 2F5B: 32 xx 78  ld (79xx),a
+	 * 2F5E: 32 xx 78  ld (79xx),a
+	 *
+	 * the obvious solution is a combination of key 1 and key 2.
+	 */
 }
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1982, megadon,  0,        epos,   megadon,  0,	     ROT270, "Epos Corporation (Photar Industries license)", "Megadon", 0 )
 GAME( 1982, catapult, 0,        epos,   igmo,     0,	     ROT270, "Epos Corporation", "Catapult", GAME_NOT_WORKING) /* bad rom, hold f2 for test mode */

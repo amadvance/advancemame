@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Raphael Nabet, R. Belmont
-/***************************************************************************
-
-	mac.c
-
-	Sound handler
-
-****************************************************************************/
+/*
+ * Sound handler
+ */
 
 #include "driver.h"
 #include "includes/mac.h"
@@ -31,10 +27,6 @@ static int snd_cache_len;
 static int snd_cache_head;
 static int snd_cache_tail;
 
-
-/************************************/
-/* Stream updater                   */
-/************************************/
 
 static void mac_sound_update(void *param,stream_sample_t **inputs, stream_sample_t **_buffer,int length)
 {
@@ -66,10 +58,6 @@ static void mac_sound_update(void *param,stream_sample_t **inputs, stream_sample
 
 
 
-/************************************/
-/* Sound handler start              */
-/************************************/
-
 void *mac_sh_start(int clock, const struct CustomSound_interface *config)
 {
 	snd_cache = auto_malloc(SND_CACHE_SIZE * sizeof(*snd_cache));
@@ -80,9 +68,9 @@ void *mac_sh_start(int clock, const struct CustomSound_interface *config)
 
 
 
-/*
-	Set the sound enable flag (VIA port line)
-*/
+/**
+ * Set the sound enable flag (VIA port line)
+ */
 void mac_enable_sound(int on)
 {
 	sample_enable = on;
@@ -90,9 +78,9 @@ void mac_enable_sound(int on)
 
 
 
-/*
-	Set the current sound buffer (one VIA port line)
-*/
+/**
+ * Set the current sound buffer (one VIA port line)
+ */
 void mac_set_sound_buffer(int buffer)
 {
 	if (buffer)
@@ -103,9 +91,9 @@ void mac_set_sound_buffer(int buffer)
 
 
 
-/*
-	Set the current sound volume (3 VIA port line)
-*/
+/**
+ * Set the current sound volume (3 VIA port line)
+ */
 void mac_set_volume(int volume)
 {
 	stream_update(mac_stream, 0);
@@ -117,9 +105,9 @@ void mac_set_volume(int volume)
 
 
 
-/*
-	Fetch one byte from sound buffer and put it to sound output (called every scanline)
-*/
+/**
+ * Fetch one byte from sound buffer and put it to sound output (called every scanline)
+ */
 void mac_sh_updatebuffer(void)
 {
 	static int indexx;

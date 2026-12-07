@@ -1,50 +1,47 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-
-Driver for a PDP1 emulator.
-
-	Digital Equipment Corporation
-	Brian Silverman (original Java Source)
-	Vadim Gerasimov (original Java Source)
-	Chris Salomon (MESS driver)
-	Raphael Nabet (MESS driver)
-
-Initially, this was a conversion of a JAVA emulator
-(although code has been edited extensively ever since).
-I have tried contacting the author, but heard as yet nothing of him,
-so I don't know if it all right with him, but after all -> he did
-release the source, so hopefully everything will be fine (no his
-name is not Marat).
-
-Note: naturally I have no PDP1, I have never seen one, nor have I any
-programs for it.
-
-The first supported program was:
-
-SPACEWAR!
-
-The first Videogame EVER!
-
-When I saw the java emulator, running that game I was quite intrigued to
-include a driver for MESS.
-I think the historical value of SPACEWAR! is enormous.
-
-Two other programs are supported: Munching squares and LISP.
-
-Added Debugging and Disassembler...
-
-
-Also:
-ftp://minnie.cs.adfa.oz.au/pub/PDP-11/Sims/Supnik_2.3/software/lispswre.tar.gz
-Is a packet which includes the original LISP as source and
-binary form plus a makro assembler for PDP1 programs.
-
-For more documentation look at the source for the driver,
-and the cpu/pdp1/pdp1.c file (information about the whereabouts of information
-and the java source).
-
-*/
+ * Driver for a PDP1 emulator.
+ *
+ *     Digital Equipment Corporation
+ *     Brian Silverman (original Java Source)
+ *     Vadim Gerasimov (original Java Source)
+ *     Chris Salomon (MESS driver)
+ *     Raphael Nabet (MESS driver)
+ *
+ * Initially, this was a conversion of a JAVA emulator
+ * (although code has been edited extensively ever since).
+ * I have tried contacting the author, but heard as yet nothing of him,
+ * so I don't know if it all right with him, but after all -> he did
+ * release the source, so hopefully everything will be fine (no his
+ * name is not Marat).
+ *
+ * Note: naturally I have no PDP1, I have never seen one, nor have I any
+ * programs for it.
+ *
+ * The first supported program was:
+ *
+ * SPACEWAR!
+ *
+ * The first Videogame EVER!
+ *
+ * When I saw the java emulator, running that game I was quite intrigued to
+ * include a driver for MESS.
+ * I think the historical value of SPACEWAR! is enormous.
+ *
+ * Two other programs are supported: Munching squares and LISP.
+ *
+ * Added Debugging and Disassembler...
+ *
+ * Also:
+ * ftp://minnie.cs.adfa.oz.au/pub/PDP-11/Sims/Supnik_2.3/software/lispswre.tar.gz
+ * Is a packet which includes the original LISP as source and
+ * binary form plus a makro assembler for PDP1 programs.
+ *
+ * For more documentation look at the source for the driver,
+ * and the cpu/pdp1/pdp1.c file (information about the whereabouts of information
+ * and the java source).
+ */
 
 #include <math.h>
 
@@ -55,10 +52,8 @@ and the java source).
 #include "vidhrdw/crt.h"
 
 /*
- *
  * The loading storing OS... is not emulated (I haven't a clue where to
  * get programs for the machine)
- *
  */
 
 
@@ -67,7 +62,8 @@ and the java source).
 
 /* every memory handler is the same for now */
 
-/* note: MEMORY HANDLERS used everywhere, since we don't need bytes, we
+/*
+ * note: MEMORY HANDLERS used everywhere, since we don't need bytes, we
  * need 18 bit words, the handler functions return integers, so it should
  * be all right to use them.
  * This gives sometimes IO warnings!
@@ -171,11 +167,11 @@ INPUT_PORTS_START( pdp1 )
    	PORT_BIT( 0000001, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("Test Word Switch 18") PORT_CODE(KEYCODE_N)
 
 	/*
-		Note that I can see 2 additional keys whose purpose is unknown to me.
-		The caps look like "MAR REL" for the leftmost one and "MAR SET" for
-		rightmost one: maybe they were used to set the margin (I don't have the
-		manual for the typewriter).
-	*/
+	 * Note that I can see 2 additional keys whose purpose is unknown to me.
+	 * The caps look like "MAR REL" for the leftmost one and "MAR SET" for
+	 * rightmost one: maybe they were used to set the margin (I don't have the
+	 * manual for the typewriter).
+	 */
     PORT_START		/* 6: typewriter codes 00-17 */
 	PORT_BIT(0x0001, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("(Space)") PORT_CODE(KEYCODE_SPACE)
 	PORT_BIT(0x0002, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("1 \"") PORT_CODE(KEYCODE_1)
@@ -288,13 +284,13 @@ static gfx_decode gfxdecodeinfo[] =
 
 
 /*
-	The static palette only includes the pens for the control panel and
-	the typewriter, as the CRT palette is generated dynamically.
-
-	The CRT palette defines various levels of intensity between white and
-	black.  Grey levels follow an exponential law, so that decrementing the
-	color index periodically will simulate the remanence of a cathode ray tube.
-*/
+ * The static palette only includes the pens for the control panel and
+ * the typewriter, as the CRT palette is generated dynamically.
+ *
+ * The CRT palette defines various levels of intensity between white and
+ * black.  Grey levels follow an exponential law, so that decrementing the
+ * color index periodically will simulate the remanence of a cathode ray tube.
+ */
 static const UINT8 palette[] =
 {
 	0xFF,0xFF,0xFF,	/* white */
@@ -311,7 +307,9 @@ static const UINT16 colortable[] =
 	pen_typewriter_bg, pen_red
 };
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 static void palette_init_pdp1(unsigned short *sys_colortable, const unsigned char *dummy)
 {
 	/* rgb components for the two color emissions */
@@ -358,29 +356,36 @@ static void palette_init_pdp1(unsigned short *sys_colortable, const unsigned cha
 
 pdp1_reset_param_t pdp1_reset_param =
 {
-	{	/* external iot handlers.  NULL means that the iot is unimplemented, unless there are
-		parentheses around the iot name, in which case the iot is internal to the cpu core. */
-		/* I put a ? when the source is the handbook, since a) I have used the maintainance manual
-		as the primary source (as it goes more into details) b) the handbook and the maintainance
-		manual occasionnally contradict each other. */
-		/* dia, dba, dcc, dra are documented in MIT PDP-1 COMPUTER MODIFICATION
-		BULLETIN no. 2 (drumInstrWriteup.bin/drumInstrWriteup.txt), and are
-		similar to IOT documented in Parallel Drum Type 23 Instruction Manual. */
-	/*	(iot)		rpa			rpb			tyo			tyi			ppa			ppb			dpy */
+	{
+	/*
+	 * external iot handlers.  NULL means that the iot is unimplemented, unless there are
+	 * parentheses around the iot name, in which case the iot is internal to the cpu core.
+	 */
+		/*
+		 * I put a ? when the source is the handbook, since a) I have used the maintainance manual
+		 * as the primary source (as it goes more into details) b) the handbook and the maintainance
+		 * manual occasionnally contradict each other.
+		 */
+		/*
+		 * dia, dba, dcc, dra are documented in MIT PDP-1 COMPUTER MODIFICATION
+		 * BULLETIN no. 2 (drumInstrWriteup.bin/drumInstrWriteup.txt), and are
+		 * similar to IOT documented in Parallel Drum Type 23 Instruction Manual.
+		 */
+	/* (iot)		rpa			rpb			tyo			tyi			ppa			ppb			dpy */
 		NULL,		iot_rpa,	iot_rpb,	iot_tyo,	iot_tyi,	iot_ppa,	iot_ppb,	iot_dpy,
-	/*				spacewar																 */
+	/* spacewar */
 		NULL,		iot_011,	NULL,		NULL,		NULL,		NULL,		NULL,		NULL,
-	/*							lag												glf?/jsp?	gpl?/gpr?/gcf? */
+	/* lag												glf?/jsp?	gpl?/gpr?/gcf? */
 		NULL,		NULL,		NULL,		NULL,		NULL,		NULL,		NULL,		NULL,
-	/*	rrb			rcb?		rcc?		cks			mcs			mes			mel			 */
+	/* rrb			rcb?		rcc?		cks			mcs			mes			mel */
 		iot_rrb,	NULL,		NULL,		iot_cks,	NULL,		NULL,		NULL,		NULL,
-	/*	cad?		rac?		rbc?		pac						lpr/lfb/lsp swc/sci/sdf?/shr?	scv? */
+	/* cad?		rac?		rbc?		pac						lpr/lfb/lsp swc/sci/sdf?/shr?	scv? */
 		NULL,		NULL,		NULL,		NULL,		NULL,		NULL,		NULL,		NULL,
-	/*	(dsc)		(asc)		(isb)		(cac)		(lsm)		(esm)		(cbs)		 */
+	/* (dsc)		(asc)		(isb)		(cac)		(lsm)		(esm)		(cbs) */
 		NULL,		NULL,		NULL,		NULL,		NULL,		NULL,		NULL,		NULL,
-	/*	icv?		dia			dba			dcc			dra						mri|rlc?	mrf/inr?/ccr? */
+	/* icv?		dia			dba			dcc			dra						mri|rlc?	mrf/inr?/ccr? */
 		NULL,		iot_dia,	iot_dba,	iot_dcc,	iot_dra,	NULL,		NULL,		NULL,
-	/*	mcb|dur?	mwc|mtf?	mrc|sfc?...	msm|cgo?	(eem/lem)	mic			muf			 */
+	/* mcb|dur?	mwc|mtf?	mrc|sfc?...	msm|cgo?	(eem/lem)	mic			muf */
 		NULL,		NULL,		NULL,		NULL,		NULL,		NULL,		NULL,		NULL,
 	},
 	pdp1_tape_read_binary,
@@ -420,9 +425,7 @@ static MACHINE_DRIVER_START(pdp1)
 	MDRV_VIDEO_UPDATE(pdp1)
 MACHINE_DRIVER_END
 
-/*
-	pdp1 can address up to 65336 18 bit words when extended (4096 otherwise).
-*/
+/* pdp1 can address up to 65336 18 bit words when extended (4096 otherwise). */
 ROM_START(pdp1)
 	ROM_REGION(pdp1_fontdata_size, REGION_GFX1, 0)
 		/* space filled with our font */
@@ -433,17 +436,17 @@ static void pdp1_punchtape_getinfo(const device_class *devclass, UINT32 state, u
 	/* punchtape */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_PUNCHTAPE; break;
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:							info->init = device_init_pdp1_tape; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_pdp1_tape; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_pdp1_tape; break;
 		case DEVINFO_PTR_GET_DISPOSITIONS:				info->getdispositions = pdp1_get_open_mode; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "tap,rim"); break;
 	}
 }
@@ -453,18 +456,18 @@ static void pdp1_printer_getinfo(const device_class *devclass, UINT32 state, uni
 	/* printer */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_PRINTER; break;
 		case DEVINFO_INT_READABLE:						info->i = 0; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_pdp1_typewriter; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_pdp1_typewriter; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "typ"); break;
 	}
 }
@@ -474,37 +477,33 @@ static void pdp1_cylinder_getinfo(const device_class *devclass, UINT32 state, un
 	/* cylinder */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_CYLINDER; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_pdp1_drum; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_pdp1_drum; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "drm"); break;
 	}
 }
 
 SYSTEM_CONFIG_START(pdp1)
-	/*CONFIG_RAM_DEFAULT(4 * 1024)
-	CONFIG_RAM(32 * 1024)
-	CONFIG_RAM(64 * 1024)*/
+	/*
+	 * CONFIG_RAM_DEFAULT(4 * 1024)
+	 * CONFIG_RAM(32 * 1024)
+	 * CONFIG_RAM(64 * 1024)
+	 */
 	CONFIG_DEVICE(pdp1_punchtape_getinfo)
 	CONFIG_DEVICE(pdp1_printer_getinfo)
 	CONFIG_DEVICE(pdp1_cylinder_getinfo)
 SYSTEM_CONFIG_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*	  YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT 	INIT	CONFIG	COMPANY	FULLNAME */
+/* YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT 	INIT	CONFIG	COMPANY	FULLNAME */
 COMP( 1961, pdp1,	  0, 		0,		pdp1,	  pdp1, 	0,		pdp1,	"Digital Equipment Corporation",  "PDP-1" , 0)

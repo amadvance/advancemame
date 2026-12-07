@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/******************************************************************************
- *
- *  A list of commonly used floppy disk formats
- *  This is converted from 22disk's list of formats (ver 1.40)
- *
- ******************************************************************************/
+/*
+ * A list of commonly used floppy disk formats
+ * This is converted from 22disk's list of formats (ver 1.40)
+ */
 
 dsk_fmt formats[] = {
 	{

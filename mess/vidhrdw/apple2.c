@@ -1,10 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/***************************************************************************
-
-  vidhrdw/apple2.c
-
-***************************************************************************/
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -14,8 +9,6 @@
 #ifdef _OPENMP
 #include <omp.h>
 #endif
-
-/***************************************************************************/
 
 static const UINT8 *a2_videoram;
 static UINT32 a2_videomask;
@@ -53,10 +46,6 @@ static UINT8 *lores_tiledata;
 #define FLASH_PERIOD			TIME_IN_SEC(0.25)
 #define PROFILER_VIDEOTOUCH		PROFILER_USER3
 
-/***************************************************************************
-  helpers
-***************************************************************************/
-
 INLINE UINT32 effective_a2(void)
 {
 	return a2 & a2_videomask;
@@ -85,10 +74,6 @@ static void apple2_draw_tilemap(mame_bitmap *bitmap, const rectangle *cliprect,
 	}
 	tilemap_draw(bitmap, &new_cliprect, tm, 0, 0);
 }
-
-/***************************************************************************
-  text
-***************************************************************************/
 
 static void apple2_generaltext_gettileinfo(int gfxset, int videobase, int memory_offset)
 {
@@ -176,10 +161,6 @@ int apple2_get_bgcolor(void)
 	return bgcolor;
 }
 
-/***************************************************************************
-  low resolution graphics
-***************************************************************************/
-
 static void apple2_lores_gettileinfo(int memory_offset)
 {
 	static pen_t pal_data[2];
@@ -200,10 +181,6 @@ static void apple2_lores_draw(mame_bitmap *bitmap, const rectangle *cliprect, in
 {
 	apple2_draw_tilemap(bitmap, cliprect, beginrow, endrow, lores_tilemap, page ? 0x800 : 0x400, &lores_videobase);
 }
-
-/***************************************************************************
-  high resolution graphics
-***************************************************************************/
 
 static UINT32 apple2_hires_getmemoryoffset(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
@@ -320,10 +297,6 @@ static void apple2_hires_draw(mame_bitmap *bitmap, const rectangle *cliprect, in
 }
 
 
-
-/***************************************************************************
-  video core
-***************************************************************************/
 
 int apple2_video_start(const UINT8 *vram, size_t vram_size, UINT32 ignored_softswitches, int hires_modulo)
 {

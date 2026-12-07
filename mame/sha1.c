@@ -1,11 +1,11 @@
 // license:LGPL-2.1+
 // copyright-holders:Peter Gutmann, Andrew Kuchling, Niels Moeller
-/* sha1.h
- *
+/*
  * The sha1 hash function.
  */
 
-/* nettle, low-level cryptographics library
+/*
+ * nettle, low-level cryptographics library
  *
  * Copyright (C) 2001 Peter Gutmann, Andrew Kuchling, Niels Moeller
  *
@@ -26,7 +26,7 @@
  */
 
 #include "sha1.h"
-//#include "macros.h"
+/* #include "macros.h" */
 
 #include <assert.h>
 #include <stdlib.h>
@@ -52,9 +52,11 @@ void WRITE_UINT32(unsigned char* data, UINT32 val)
 /* A block, treated as a sequence of 32-bit words. */
 #define SHA1_DATA_LENGTH 16
 
-/* The SHA f()-functions.  The f1 and f3 functions can be optimized to
-   save one boolean operation each - thanks to Rich Schroeppel,
-   rcs@cs.arizona.edu for discovering this */
+/*
+ * The SHA f()-functions.  The f1 and f3 functions can be optimized to
+ * save one boolean operation each - thanks to Rich Schroeppel,
+ * rcs@cs.arizona.edu for discovering this
+ */
 
 /* #define f1(x,y,z) ( ( x & y ) | ( ~x & z ) )            Rounds  0-19 */
 #define f1(x,y,z)   ( z ^ ( x & ( y ^ z ) ) )           /* Rounds  0-19 */
@@ -85,19 +87,21 @@ void WRITE_UINT32(unsigned char* data, UINT32 val)
 #define ROTL(n,X)  ( ( (X) << (n) ) | ( (X) >> ( 32 - (n) ) ) )
 #endif
 
-/* The initial expanding function.  The hash function is defined over an
-   80-word expanded input array W, where the first 16 are copies of the input
-   data, and the remaining 64 are defined by
-
-        W[ i ] = W[ i - 16 ] ^ W[ i - 14 ] ^ W[ i - 8 ] ^ W[ i - 3 ]
-
-   This implementation generates these values on the fly in a circular
-   buffer - thanks to Colin Plumb, colin@nyx10.cs.du.edu for this
-   optimization.
-
-   The updated SHA changes the expanding function by adding a rotate of 1
-   bit.  Thanks to Jim Gillogly, jim@rand.org, and an anonymous contributor
-   for this information */
+/*
+ * The initial expanding function.  The hash function is defined over an
+ * 80-word expanded input array W, where the first 16 are copies of the input
+ * data, and the remaining 64 are defined by
+ *
+ *      W[ i ] = W[ i - 16 ] ^ W[ i - 14 ] ^ W[ i - 8 ] ^ W[ i - 3 ]
+ *
+ * This implementation generates these values on the fly in a circular
+ * buffer - thanks to Colin Plumb, colin@nyx10.cs.du.edu for this
+ * optimization.
+ *
+ * The updated SHA changes the expanding function by adding a rotate of 1
+ * bit.  Thanks to Jim Gillogly, jim@rand.org, and an anonymous contributor
+ * for this information
+ */
 
 #define expand(W,i) ( W[ i & 15 ] = \
 		      ROTL( 1, ( W[ i & 15 ] ^ W[ (i - 14) & 15 ] ^ \
@@ -127,12 +131,14 @@ sha1_init(struct sha1_ctx *ctx)
   ctx->index = 0;
 }
 
-/* Perform the SHA transformation.  Note that this code, like MD5, seems to
-   break some optimizing compilers due to the complexity of the expressions
-   and the size of the basic block.  It may be necessary to split it into
-   sections, e.g. based on the four subrounds
-
-   Note that this function destroys the data area */
+/*
+ * Perform the SHA transformation.  Note that this code, like MD5, seems to
+ * break some optimizing compilers due to the complexity of the expressions
+ * and the size of the basic block.  It may be necessary to split it into
+ * sections, e.g. based on the four subrounds
+ *
+ * Note that this function destroys the data area
+ */
 
 static void
 sha1_transform(UINT32 *state, UINT32 *data)
@@ -288,8 +294,10 @@ sha1_update(struct sha1_ctx *ctx,
     memcpy(ctx->block, buffer, length);
 }
 
-/* Final wrapup - pad to SHA1_DATA_SIZE-byte boundary with the bit pattern
-   1 0* (64-bit count of bits processed, MSB-first) */
+/*
+ * Final wrapup - pad to SHA1_DATA_SIZE-byte boundary with the bit pattern
+ * 1 0* (64-bit count of bits processed, MSB-first)
+ */
 
 void
 sha1_final(struct sha1_ctx *ctx)
@@ -300,8 +308,10 @@ sha1_final(struct sha1_ctx *ctx)
 
   i = ctx->index;
 
-  /* Set the first char of padding to 0x80.  This is safe since there is
-     always at least one byte free */
+  /*
+   * Set the first char of padding to 0x80.  This is safe since there is
+   * always at least one byte free
+   */
 
   assert(i < SHA1_DATA_SIZE);
   ctx->block[i++] = 0x80;
@@ -316,8 +326,11 @@ sha1_final(struct sha1_ctx *ctx)
     data[i] = READ_UINT32(ctx->block + 4*i);
 
   if (words > (SHA1_DATA_LENGTH-2))
-    { /* No room for length in this block. Process it and
-       * pad with another one */
+    {
+    /*
+     * No room for length in this block. Process it and
+     * pad with another one
+     */
       for (i = words ; i < SHA1_DATA_LENGTH; i++)
 	data[i] = 0;
       sha1_transform(ctx->digest, data);

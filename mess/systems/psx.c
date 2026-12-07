@@ -1,18 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:smf, pSXAuthor, R. Belmont
-/***************************************************************************
-
-  Sony Playstaion
-  ========-------
-  Preliminary driver by smf
-
-  todo:
-    add memcard support
-    tidy up cd controller
-    work out why bios schph1000 doesn't get past the first screen
-    add cd image support
-
-***************************************************************************/
+/*
+ * Sony Playstaion
+ * Preliminary driver by smf
+ *
+ * todo:
+ *   add memcard support
+ *   tidy up cd controller
+ *   work out why bios schph1000 doesn't get past the first screen
+ *   add cd image support
+ */
 
 #include "driver.h"
 #include "cpu/mips/psx.h"
@@ -320,7 +317,7 @@ static void psx_sio0( int n_data )
 	psx_mcd( 1, n_data ^ PSX_SIO_OUT_DTR );
 }
 
-/* -----------------------------------------------------------------------
+/*
  * cd_stat values
  *
  * NoIntr       0x00 No interrupt
@@ -329,9 +326,7 @@ static void psx_sio0( int n_data )
  * Complete     0x03 Acknowledge
  * DataEnd      0x04 End of Data Detected
  * DiskError    0x05 Error Detected
- * ----------------------------------------------------------------------- */
-
-/* ----------------------------------------------------------------------- */
+ */
 
 static int cd_param_p;
 static int cd_result_p;
@@ -343,8 +338,6 @@ static UINT8 cd_stat;
 static UINT8 cd_io_status;
 static UINT8 cd_param[8];
 static UINT8 cd_result[8];
-
-/* ----------------------------------------------------------------------- */
 
 static void psx_cdcmd_sync(void)
 {
@@ -544,8 +537,6 @@ static void (*psx_cdcmds[])(void) =
 	NULL,
 	psx_cdcmd_readtoc
 };
-
-/* ----------------------------------------------------------------------- */
 
 READ32_HANDLER( psx_cd_r )
 {
@@ -856,7 +847,7 @@ ROM_END
 
 ROM_START( psxj22 )
 	ROM_REGION32_LE( 0x080000, REGION_USER1, 0 )
-/*	ROM_LOAD( "scph5000.bin",  0x0000000, 0x080000, BAD_DUMP CRC(8c93a399) SHA1(e340db2696274dda5fdc25e434a914db71e8b02b) ) */
+/* ROM_LOAD( "scph5000.bin",  0x0000000, 0x080000, BAD_DUMP CRC(8c93a399) SHA1(e340db2696274dda5fdc25e434a914db71e8b02b) ) */
 	ROM_LOAD( "scph5000.bin",  0x0000000, 0x080000, CRC(24fc7e17) SHA1(ffa7f9a7fb19d773a0c3985a541c8e5623d2c30d) )
 ROM_END
 
@@ -882,7 +873,7 @@ ROM_END
 
 ROM_START( psxe30 )
 	ROM_REGION32_LE( 0x080000, REGION_USER1, 0 )
-/*	ROM_LOAD( "scph5502.bin",  0x0000000, 0x080000, BAD_DUMP CRC(4d9e7c86) SHA1(f8de9325fc36fcfa4b29124d291c9251094f2e54) ) */
+/* ROM_LOAD( "scph5502.bin",  0x0000000, 0x080000, BAD_DUMP CRC(4d9e7c86) SHA1(f8de9325fc36fcfa4b29124d291c9251094f2e54) ) */
 	ROM_LOAD( "scph5552.bin",  0x0000000, 0x080000, CRC(d786f0b9) SHA1(f6bc2d1f5eb6593de7d089c425ac681d6fffd3f0) )
 ROM_END
 
@@ -911,10 +902,10 @@ static void psx_quickload_getinfo(const device_class *devclass, UINT32 state, un
 	/* quickload */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "exe,psx"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_psx_exe_load; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -926,22 +917,21 @@ SYSTEM_CONFIG_START( psx )
 SYSTEM_CONFIG_END
 
 /*
-The version number & release date is stored in ascii text at the end of every bios, except for scph1000.
-There is also a BCD encoded date at offset 0x100, but this is set to 041211995 in every version apart
-from scph1000 & scph7000 ( where it is 22091994 & 29051997 respectively ).
+ * The version number & release date is stored in ascii text at the end of every bios, except for scph1000.
+ * There is also a BCD encoded date at offset 0x100, but this is set to 041211995 in every version apart
+ * from scph1000 & scph7000 ( where it is 22091994 & 29051997 respectively ).
+ *
+ * missing:
+ *  scph5501
+ *  scph7002
+ *  scph7501
+ *  scph9000
+ *  scph9003
+ *  scph100
+ *  scph102
+ */
 
-missing:
- scph5501
- scph7002
- scph7501
- scph9000
- scph9003
- scph100
- scph102
-
-*/
-
-/*     YEAR  NAME    PARENT  COMPAT  MACHINE  INPUT  INIT  CONFIG  COMPANY   FULLNAME */
+/* YEAR  NAME    PARENT  COMPAT  MACHINE  INPUT  INIT  CONFIG  COMPANY   FULLNAME */
 /* PU-7/PU-8 */
 CONS( 1994, psx,    0,      0,      psxntsc, psx,   psx,  psx,    "Sony",   "Sony Playstation (scph1000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 CONS( 1995, psxj11, psx,    0,      psxntsc, psx,   psx,  psx,    "Sony",   "Sony Playstation (scph3000 J v1.1 01/22/95)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )

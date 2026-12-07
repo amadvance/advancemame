@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, O. Galibert
-/* L7A1045 L6028 DSP-A */
+/*
+ * L7A1045 L6028 DSP-A
+ */
 
 #include "driver.h"
 #include "includes/hng64.h"

@@ -1,22 +1,20 @@
 // license:LGPL-2.1+
 // copyright-holders:Angelo Salese, Tomasz Slanina
-/********************************************
- NEC V810 (upd70732) core
-  Tomasz Slanina - analog[at]op.pl
-
- Change Log
- - 20/07/2004 - first public release
-
-
- TODO:
-    - CY flag in few floating point opcodes
-        (all floating point opcodes are NOT tested!)
-  - traps/interrupts/exceptions
-  - bitstring opcodes
-  - timing
-  - missing opcodes : reti , trap
-
-********************************************/
+/*
+ * NEC V810 (upd70732) core
+ *  Tomasz Slanina - analog[at]op.pl
+ *
+ * Change Log
+ * - 20/07/2004 - first public release
+ *
+ * TODO:
+ *    - CY flag in few floating point opcodes
+ *        (all floating point opcodes are NOT tested!)
+ *  - traps/interrupts/exceptions
+ *  - bitstring opcodes
+ *  - timing
+ *  - missing opcodes : reti , trap
+ */
 
 #include "debugger.h"
 #include "v810.h"
@@ -128,13 +126,13 @@ static UINT32 opUNDEF(void)
 	return clkIF;
 }
 
-static UINT32 opMOVr(void) // mov reg1, reg2
+static UINT32 opMOVr(void) /* mov reg1, reg2 */
 {
 	SETREG(GET2,GETREG(GET1));
 	return clkIF;
 }
 
-static UINT32 opMOVEA(void)	// movea imm16, reg1, reg2
+static UINT32 opMOVEA(void)	/* movea imm16, reg1, reg2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=R_OP(PC);
@@ -144,7 +142,7 @@ static UINT32 opMOVEA(void)	// movea imm16, reg1, reg2
 	return clkIF;
 }
 
-static UINT32 opMOVHI(void) 	// movhi imm16, reg1 ,reg2
+static UINT32 opMOVHI(void) 	/* movhi imm16, reg1 ,reg2 */
 {
 	UINT32 op2=R_OP(PC);
 	PC+=2;
@@ -154,13 +152,13 @@ static UINT32 opMOVHI(void) 	// movhi imm16, reg1 ,reg2
 	return clkIF;
 }
 
-static UINT32 opMOVi(void) 	// mov imm5,r2
+static UINT32 opMOVi(void) 	/* mov imm5,r2 */
 {
 	SETREG(GET2,I5(OP));
 	return clkIF;
 }
 
-static UINT32 opADDr(void)	// add r1,r2
+static UINT32 opADDr(void)	/* add r1,r2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=GETREG(GET2);
@@ -172,7 +170,7 @@ static UINT32 opADDr(void)	// add r1,r2
 	return clkIF;
 }
 
-static UINT32 opADDi(void)	// add imm5,r2
+static UINT32 opADDi(void)	/* add imm5,r2 */
 {
 	UINT32 op1=I5(OP);
 	UINT32 op2=GETREG(GET2);
@@ -185,7 +183,7 @@ static UINT32 opADDi(void)	// add imm5,r2
 }
 
 
-static UINT32 opADDI(void)	// addi imm16, reg1, reg2
+static UINT32 opADDI(void)	/* addi imm16, reg1, reg2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=R_OP(PC);
@@ -200,7 +198,7 @@ static UINT32 opADDI(void)	// addi imm16, reg1, reg2
 	return clkIF;
 }
 
-static UINT32 opSUBr(void)	// sub r1,r2
+static UINT32 opSUBr(void)	/* sub r1,r2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=GETREG(GET2);
@@ -213,7 +211,7 @@ static UINT32 opSUBr(void)	// sub r1,r2
 }
 
 
-static UINT32 opCMPr(void)	// cmp r1,r2
+static UINT32 opCMPr(void)	/* cmp r1,r2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=GETREG(GET2);
@@ -224,7 +222,7 @@ static UINT32 opCMPr(void)	// cmp r1,r2
 	return clkIF;
 }
 
-static UINT32 opCMPi(void)	// cmpi imm5,r2
+static UINT32 opCMPi(void)	/* cmpi imm5,r2 */
 {
 	UINT32 op1=I5(OP);
 	UINT32 op2=GETREG(GET2);
@@ -235,7 +233,7 @@ static UINT32 opCMPi(void)	// cmpi imm5,r2
 	return clkIF;
 }
 
-static UINT32 opSETFi(void)	// setf imm5,r2
+static UINT32 opSETFi(void)	/* setf imm5,r2 */
 {
 	UINT32 op1=I5(OP);
 	UINT32 op2=PSW&0xf;
@@ -245,7 +243,7 @@ static UINT32 opSETFi(void)	// setf imm5,r2
 }
 
 
-static UINT32 opANDr(void)	// and r1,r2
+static UINT32 opANDr(void)	/* and r1,r2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=GETREG(GET2);
@@ -256,7 +254,7 @@ static UINT32 opANDr(void)	// and r1,r2
 	return clkIF;
 }
 
-static UINT32 opANDI(void)	// andi imm16,r1,r2
+static UINT32 opANDI(void)	/* andi imm16,r1,r2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=R_OP(PC);
@@ -270,7 +268,7 @@ static UINT32 opANDI(void)	// andi imm16,r1,r2
 	return clkIF;
 }
 
-static UINT32 opORr(void)	// or r1,r2
+static UINT32 opORr(void)	/* or r1,r2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=GETREG(GET2);
@@ -281,7 +279,7 @@ static UINT32 opORr(void)	// or r1,r2
 	return clkIF;
 }
 
-static UINT32 opORI(void)	// ori imm16,r1,r2
+static UINT32 opORI(void)	/* ori imm16,r1,r2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=R_OP(PC);
@@ -295,7 +293,7 @@ static UINT32 opORI(void)	// ori imm16,r1,r2
 	return clkIF;
 }
 
-static UINT32 opXORr(void)	// xor r1,r2
+static UINT32 opXORr(void)	/* xor r1,r2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=GETREG(GET2);
@@ -307,14 +305,14 @@ static UINT32 opXORr(void)	// xor r1,r2
 }
 
 
-static UINT32 opLDSR(void) // ldsr reg2,regID
+static UINT32 opLDSR(void) /* ldsr reg2,regID */
 {
 	UINT32 op1=UI5(OP);
 	SETREG(32+op1,GETREG(GET2));
 	return clkIF;
 }
 
-static UINT32 opSTSR(void) // ldsr regID,reg2
+static UINT32 opSTSR(void) /* ldsr regID,reg2 */
 {
 	UINT32 op1=UI5(OP);
 	SETREG(GET2,GETREG(32+op1));
@@ -322,7 +320,7 @@ static UINT32 opSTSR(void) // ldsr regID,reg2
 }
 
 
-static UINT32 opXORI(void)	// xori imm16,r1,r2
+static UINT32 opXORI(void)	/* xori imm16,r1,r2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=R_OP(PC);
@@ -336,7 +334,7 @@ static UINT32 opXORI(void)	// xori imm16,r1,r2
 	return clkIF;
 }
 
-static UINT32 opNOTr(void)	// not r1,r2
+static UINT32 opNOTr(void)	/* not r1,r2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=~op1;
@@ -346,7 +344,7 @@ static UINT32 opNOTr(void)	// not r1,r2
 	return clkIF;
 }
 
-static UINT32 opSHLr(void)	// shl r1,r2
+static UINT32 opSHLr(void)	/* shl r1,r2 */
 {
 	UINT64 tmp;
 	UINT32 count=GETREG(GET1);
@@ -366,7 +364,7 @@ static UINT32 opSHLr(void)	// shl r1,r2
 	return clkIF;
 }
 
-static UINT32 opSHLi(void)	// shl imm5,r2
+static UINT32 opSHLi(void)	/* shl imm5,r2 */
 {
 	UINT64 tmp;
 	UINT32 count=UI5(OP);
@@ -385,7 +383,7 @@ static UINT32 opSHLi(void)	// shl imm5,r2
 	return clkIF;
 }
 
-static UINT32 opSHRr(void)	// shr r1,r2
+static UINT32 opSHRr(void)	/* shr r1,r2 */
 {
 	UINT64 tmp;
 	UINT32 count=GETREG(GET1);
@@ -403,7 +401,7 @@ static UINT32 opSHRr(void)	// shr r1,r2
 	return clkIF;
 }
 
-static UINT32 opSHRi(void)	// shr imm5,r2
+static UINT32 opSHRi(void)	/* shr imm5,r2 */
 {
 	UINT64 tmp;
 	UINT32 count=UI5(OP);
@@ -421,7 +419,7 @@ static UINT32 opSHRi(void)	// shr imm5,r2
 	return clkIF;
 }
 
-static UINT32 opSARr(void)	// sar r1,r2
+static UINT32 opSARr(void)	/* sar r1,r2 */
 {
 	UINT64 tmp;
 	UINT32 count=GETREG(GET1);
@@ -440,7 +438,7 @@ static UINT32 opSARr(void)	// sar r1,r2
 	return clkIF;
 }
 
-static UINT32 opSARi(void)	// sar imm5,r2
+static UINT32 opSARi(void)	/* sar imm5,r2 */
 {
 	UINT64 tmp;
 	UINT32 count=UI5(OP);
@@ -507,67 +505,67 @@ static UINT32 opB(void)
 	int doBranch=0;
 	switch((OP>>9)&0xf)
 	{
-		case 0: //bv
+		case 0: /* bv */
 			doBranch=GET_OV;
 		break;
 
-		case 1: //bl
+		case 1: /* bl */
 			doBranch=GET_CY;
 		break;
 
-		case 2: //be
+		case 2: /* be */
 			doBranch=GET_Z;
 		break;
 
-		case 3: //bnh
+		case 3: /* bnh */
 			doBranch=GET_Z||GET_CY;
 		break;
 
-		case 4: //bn
+		case 4: /* bn */
 			doBranch=GET_S;
 		break;
 
-		case 5: //br
+		case 5: /* br */
 			doBranch=1;
 		break;
 
-		case 6: //blt
+		case 6: /* blt */
 			doBranch=GET_S^GET_OV;
 		break;
 
-		case 7: //ble
+		case 7: /* ble */
 			doBranch=GET_Z||(GET_S^GET_OV);
 		break;
 
-		case 8: //bnv
+		case 8: /* bnv */
 			doBranch=!GET_OV;
 		break;
 
-		case 9: //bnl
+		case 9: /* bnl */
 			doBranch=!GET_CY;
 		break;
 
-		case 10: //bne
+		case 10: /* bne */
 			doBranch=!GET_Z;
 		break;
 
-		case 11: //bh
+		case 11: /* bh */
 			doBranch=!(GET_Z||GET_CY);
 		break;
 
-		case 12: //bp
+		case 12: /* bp */
 			doBranch=!GET_S;
 		break;
 
-		case 13: //nop
+		case 13: /* nop */
 
 		break;
 
-		case 14: //bge
+		case 14: /* bge */
 			doBranch=!(GET_OV^GET_S);
 		break;
 
-		case 15: //bgt
+		case 15: /* bgt */
 			doBranch=!(GET_Z||(GET_OV^GET_S));
 		break;
 	}
@@ -578,7 +576,7 @@ static UINT32 opB(void)
 	return clkIF;
 }
 
-static UINT32 opLDB(void)	// ld.b disp16[reg1],reg2
+static UINT32 opLDB(void)	/* ld.b disp16[reg1],reg2 */
 {
 	UINT32 tmp=R_OP(PC);
 	PC+=2;
@@ -590,7 +588,7 @@ static UINT32 opLDB(void)	// ld.b disp16[reg1],reg2
 	return clkIF+clkMEM;
 }
 
-static UINT32 opLDH(void)	// ld.h disp16[reg1],reg2
+static UINT32 opLDH(void)	/* ld.h disp16[reg1],reg2 */
 {
 	UINT32 tmp=R_OP(PC);
 	PC+=2;
@@ -602,7 +600,7 @@ static UINT32 opLDH(void)	// ld.h disp16[reg1],reg2
 	return clkIF+clkMEM;
 }
 
-static UINT32 opLDW(void)	// ld.w disp16[reg1],reg2
+static UINT32 opLDW(void)	/* ld.w disp16[reg1],reg2 */
 {
 	UINT32 tmp=R_OP(PC);
 	PC+=2;
@@ -613,7 +611,7 @@ static UINT32 opLDW(void)	// ld.w disp16[reg1],reg2
 	return clkIF+clkMEM;
 }
 
-static UINT32 opINB(void)	// in.b disp16[reg1],reg2
+static UINT32 opINB(void)	/* in.b disp16[reg1],reg2 */
 {
 	UINT32 tmp=R_OP(PC);
 	PC+=2;
@@ -624,13 +622,13 @@ static UINT32 opINB(void)	// in.b disp16[reg1],reg2
 	return clkIF+clkMEM;
 }
 
-static UINT32 opCAXI(void)	// caxi disp16[reg1],reg2
+static UINT32 opCAXI(void)	/* caxi disp16[reg1],reg2 */
 {
 	PC+=2;
 	return clkIF;
 }
 
-static UINT32 opINH(void)	// in.h disp16[reg1],reg2
+static UINT32 opINH(void)	/* in.h disp16[reg1],reg2 */
 {
 	UINT32 tmp=R_OP(PC);
 	PC+=2;
@@ -641,7 +639,7 @@ static UINT32 opINH(void)	// in.h disp16[reg1],reg2
 	return clkIF+clkMEM;
 }
 
-static UINT32 opINW(void)	// in.w disp16[reg1],reg2
+static UINT32 opINW(void)	/* in.w disp16[reg1],reg2 */
 {
 	UINT32 tmp=R_OP(PC);
 	PC+=2;
@@ -652,7 +650,7 @@ static UINT32 opINW(void)	// in.w disp16[reg1],reg2
 	return clkIF+clkMEM;
 }
 
-static UINT32 opSTB(void)	// st.b reg2, disp16[reg1]
+static UINT32 opSTB(void)	/* st.b reg2, disp16[reg1] */
 {
 	UINT32 tmp=R_OP(PC);
 	PC+=2;
@@ -662,7 +660,7 @@ static UINT32 opSTB(void)	// st.b reg2, disp16[reg1]
 	return clkIF+clkMEM;
 }
 
-static UINT32 opSTH(void)	// st.h reg2, disp16[reg1]
+static UINT32 opSTH(void)	/* st.h reg2, disp16[reg1] */
 {
 	UINT32 tmp=R_OP(PC);
 	PC+=2;
@@ -672,7 +670,7 @@ static UINT32 opSTH(void)	// st.h reg2, disp16[reg1]
 	return clkIF+clkMEM;
 }
 
-static UINT32 opSTW(void)	// st.w reg2, disp16[reg1]
+static UINT32 opSTW(void)	/* st.w reg2, disp16[reg1] */
 {
 	UINT32 tmp=R_OP(PC);
 	PC+=2;
@@ -682,7 +680,7 @@ static UINT32 opSTW(void)	// st.w reg2, disp16[reg1]
 	return clkIF+clkMEM;
 }
 
-static UINT32 opOUTB(void)	// out.b reg2, disp16[reg1]
+static UINT32 opOUTB(void)	/* out.b reg2, disp16[reg1] */
 {
 	UINT32 tmp=R_OP(PC);
 	PC+=2;
@@ -692,7 +690,7 @@ static UINT32 opOUTB(void)	// out.b reg2, disp16[reg1]
 	return clkIF+clkMEM;
 }
 
-static UINT32 opOUTH(void)	// out.h reg2, disp16[reg1]
+static UINT32 opOUTH(void)	/* out.h reg2, disp16[reg1] */
 {
 	UINT32 tmp=R_OP(PC);
 	PC+=2;
@@ -702,7 +700,7 @@ static UINT32 opOUTH(void)	// out.h reg2, disp16[reg1]
 	return clkIF+clkMEM;
 }
 
-static UINT32 opOUTW(void)	// out.w reg2, disp16[reg1]
+static UINT32 opOUTW(void)	/* out.w reg2, disp16[reg1] */
 {
 	UINT32 tmp=R_OP(PC);
 	PC+=2;
@@ -712,7 +710,7 @@ static UINT32 opOUTW(void)	// out.w reg2, disp16[reg1]
 	return clkIF+clkMEM;
 }
 
-static UINT32 opMULr(void)	// mul r1,r2
+static UINT32 opMULr(void)	/* mul r1,r2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=GETREG(GET2);
@@ -720,7 +718,7 @@ static UINT32 opMULr(void)	// mul r1,r2
 	tmp=(INT64)(INT32)op1*(INT64)(INT32)op2;
 	op2=tmp&0xffffffff;
 	tmp>>=32;
-	CHECK_ZS(tmp);//z = bad!
+	CHECK_ZS(tmp); /* z = bad! */
 	SET_Z( (tmp|op2)==0 );
 	SET_OV((tmp!=0));
 	SET_CY((tmp!=0));
@@ -729,7 +727,7 @@ static UINT32 opMULr(void)	// mul r1,r2
 	return clkIF;
 }
 
-static UINT32 opMULUr(void)	// mulu r1,r2
+static UINT32 opMULUr(void)	/* mulu r1,r2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=GETREG(GET2);
@@ -737,7 +735,7 @@ static UINT32 opMULUr(void)	// mulu r1,r2
 	tmp=(UINT64)op1*(UINT64)op2;
 	op2=tmp&0xffffffff;
 	tmp>>=32;
-	CHECK_ZS(tmp);//z = bad!
+	CHECK_ZS(tmp); /* z = bad! */
 	SET_Z( (tmp|op2)==0 );
 	SET_OV((tmp!=0));
 	SET_CY((tmp!=0));
@@ -746,7 +744,7 @@ static UINT32 opMULUr(void)	// mulu r1,r2
 	return clkIF;
 }
 
-static UINT32 opDIVr(void)	// div r1,r2
+static UINT32 opDIVr(void)	/* div r1,r2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=GETREG(GET2);
@@ -760,7 +758,7 @@ static UINT32 opDIVr(void)	// div r1,r2
 	return clkIF;
 }
 
-static UINT32 opDIVUr(void)	// divu r1,r2
+static UINT32 opDIVUr(void)	/* divu r1,r2 */
 {
 	UINT32 op1=GETREG(GET1);
 	UINT32 op2=GETREG(GET2);
@@ -776,7 +774,7 @@ static UINT32 opDIVUr(void)	// divu r1,r2
 
 static void opADDF(void)
 {
-	//TODO: CY
+	/* TODO: CY */
 	float val1=u2f(GETREG(GET1));
 	float val2=u2f(GETREG(GET2));
 	SET_OV(0);
@@ -800,7 +798,7 @@ static void opSUBF(void)
 
 static void opMULF(void)
 {
-	//TODO: CY
+	/* TODO: CY */
 	float val1=u2f(GETREG(GET1));
 	float val2=u2f(GETREG(GET2));
 	SET_OV(0);
@@ -812,7 +810,7 @@ static void opMULF(void)
 
 static void opDIVF(void)
 {
-	//TODO: CY
+	/* TODO: CY */
 	float val1=u2f(GETREG(GET1));
 	float val2=u2f(GETREG(GET2));
 	SET_OV(0);
@@ -854,7 +852,7 @@ static void opCVTS(void)
 
 static void opCVTW(void)
 {
-	//TODO: CY
+	/* TODO: CY */
 	float val1=GETREG(GET1);
 	SET_OV(0);
 	SET_Z((val1==0.0)?1:0);
@@ -882,70 +880,70 @@ static UINT32 opFpoint(void)
 
 static UINT32 (*OpCodeTable[64])(void) =
 {
-	/* 0x00 */ opMOVr,  	// mov r1,r2            1
-	/* 0x01 */ opADDr,  	// add r1,r2            1
-	/* 0x02 */ opSUBr,  	// sub r1,r2            1
-	/* 0x03 */ opCMPr,  	// cmp2 r1,r2           1
-	/* 0x04 */ opSHLr,  	// shl r1,r2            1
-	/* 0x05 */ opSHRr,  	// shr r1,r2            1
-	/* 0x06 */ opJMPr,  	// jmp [r1]             1
-	/* 0x07 */ opSARr,  	// sar r1,r2            1
-	/* 0x08 */ opMULr,  	// mul r1,r2            1
-	/* 0x09 */ opDIVr,  	// div r1,r2            1
-	/* 0x0a */ opMULUr, 	// mulu r1,r2           1
-	/* 0x0b */ opDIVUr, 	// divu r1,r2           1
-	/* 0x0c */ opORr,   	// or r1,r2             1
-	/* 0x0d */ opANDr,  	// and r1,r2            1
-	/* 0x0e */ opXORr,  	// xor r1,r2            1
-	/* 0x0f */ opNOTr,  	// not r1,r2            1
-	/* 0x10 */ opMOVi,  	// mov imm5,r2          2
-	/* 0x11 */ opADDi,  	// add imm5,r2          2
-	/* 0x12 */ opSETFi, 	// setf imm5,r2         2
-	/* 0x13 */ opCMPi,  	// cmp imm5,r2          2
-	/* 0x14 */ opSHLi,  	// shl imm5,r2          2
-	/* 0x15 */ opSHRi,  	// shr imm5,r2          2
-	/* 0x16 */ opEI,    	// ei               2
-	/* 0x17 */ opSARi,  	// sar imm5,r2          2
+	/* 0x00 */ opMOVr,  	/* mov r1,r2            1 */
+	/* 0x01 */ opADDr,  	/* add r1,r2            1 */
+	/* 0x02 */ opSUBr,  	/* sub r1,r2            1 */
+	/* 0x03 */ opCMPr,  	/* cmp2 r1,r2           1 */
+	/* 0x04 */ opSHLr,  	/* shl r1,r2            1 */
+	/* 0x05 */ opSHRr,  	/* shr r1,r2            1 */
+	/* 0x06 */ opJMPr,  	/* jmp [r1]             1 */
+	/* 0x07 */ opSARr,  	/* sar r1,r2            1 */
+	/* 0x08 */ opMULr,  	/* mul r1,r2            1 */
+	/* 0x09 */ opDIVr,  	/* div r1,r2            1 */
+	/* 0x0a */ opMULUr, 	/* mulu r1,r2           1 */
+	/* 0x0b */ opDIVUr, 	/* divu r1,r2           1 */
+	/* 0x0c */ opORr,   	/* or r1,r2             1 */
+	/* 0x0d */ opANDr,  	/* and r1,r2            1 */
+	/* 0x0e */ opXORr,  	/* xor r1,r2            1 */
+	/* 0x0f */ opNOTr,  	/* not r1,r2            1 */
+	/* 0x10 */ opMOVi,  	/* mov imm5,r2          2 */
+	/* 0x11 */ opADDi,  	/* add imm5,r2          2 */
+	/* 0x12 */ opSETFi, 	/* setf imm5,r2         2 */
+	/* 0x13 */ opCMPi,  	/* cmp imm5,r2          2 */
+	/* 0x14 */ opSHLi,  	/* shl imm5,r2          2 */
+	/* 0x15 */ opSHRi,  	/* shr imm5,r2          2 */
+	/* 0x16 */ opEI,    	/* ei               2 */
+	/* 0x17 */ opSARi,  	/* sar imm5,r2          2 */
 	/* 0x18 */ opUNDEF,
 	/* 0x19 */ opUNDEF,
-	/* 0x1a */ opHALT,  	// halt             2
+	/* 0x1a */ opHALT,  	/* halt             2 */
 	/* 0x1b */ opUNDEF,
-	/* 0x1c */ opLDSR,  	// ldsr reg2,regID          2
-	/* 0x1d */ opSTSR,  	// stsr regID,reg2          2
-	/* 0x1e */ opDI,  	// DI               2
+	/* 0x1c */ opLDSR,  	/* ldsr reg2,regID          2 */
+	/* 0x1d */ opSTSR,  	/* stsr regID,reg2          2 */
+	/* 0x1e */ opDI,  	/* DI               2 */
 	/* 0x1f */ opUNDEF,
-	/* 0x20 */ opB,  	// Branch (7 bit opcode)
-	/* 0x21 */ opB,  	// Branch (7 bit opcode)
-	/* 0x22 */ opB,  	// Branch (7 bit opcode)
-	/* 0x23 */ opB,  	// Branch (7 bit opcode)
-	/* 0x24 */ opB,  	// Branch (7 bit opcode)
-	/* 0x25 */ opB,  	// Branch (7 bit opcode)
-	/* 0x26 */ opB,  	// Branch (7 bit opcode)
-	/* 0x27 */ opB,  	// Branch (7 bit opcode)
-	/* 0x28 */ opMOVEA,  	// movea imm16, reg1, reg2  5
-	/* 0x29 */ opADDI,  	// addi imm16, reg1, reg2   5
-	/* 0x2a */ opJR,  	// jr disp26            4
-	/* 0x2b */ opJAL,  	// jal disp26           4
-	/* 0x2c */ opORI,  	// ori imm16, reg1, reg2    5
-	/* 0x2d */ opANDI,  	// andi imm16, reg1, reg2   5
-	/* 0x2e */ opXORI,  	// xori imm16, reg1, reg2   5
-	/* 0x2f */ opMOVHI,  	// movhi imm16, reg1 ,reg2  5
-	/* 0x30 */ opLDB,  	// ld.b disp16[reg1],reg2   6a
-	/* 0x31 */ opLDH,  	// ld.h disp16[reg1],reg2   6a
+	/* 0x20 */ opB,  	/* Branch (7 bit opcode) */
+	/* 0x21 */ opB,  	/* Branch (7 bit opcode) */
+	/* 0x22 */ opB,  	/* Branch (7 bit opcode) */
+	/* 0x23 */ opB,  	/* Branch (7 bit opcode) */
+	/* 0x24 */ opB,  	/* Branch (7 bit opcode) */
+	/* 0x25 */ opB,  	/* Branch (7 bit opcode) */
+	/* 0x26 */ opB,  	/* Branch (7 bit opcode) */
+	/* 0x27 */ opB,  	/* Branch (7 bit opcode) */
+	/* 0x28 */ opMOVEA,  	/* movea imm16, reg1, reg2  5 */
+	/* 0x29 */ opADDI,  	/* addi imm16, reg1, reg2   5 */
+	/* 0x2a */ opJR,  	/* jr disp26            4 */
+	/* 0x2b */ opJAL,  	/* jal disp26           4 */
+	/* 0x2c */ opORI,  	/* ori imm16, reg1, reg2    5 */
+	/* 0x2d */ opANDI,  	/* andi imm16, reg1, reg2   5 */
+	/* 0x2e */ opXORI,  	/* xori imm16, reg1, reg2   5 */
+	/* 0x2f */ opMOVHI,  	/* movhi imm16, reg1 ,reg2  5 */
+	/* 0x30 */ opLDB,  	/* ld.b disp16[reg1],reg2   6a */
+	/* 0x31 */ opLDH,  	/* ld.h disp16[reg1],reg2   6a */
 	/* 0x32 */ opUNDEF,
-	/* 0x33 */ opLDW,  	// ld.w disp16[reg1],reg2   6a
-	/* 0x34 */ opSTB,  	// st.b reg2, disp16[reg1]  6b
-	/* 0x35 */ opSTH,  	// st.h reg2, disp16[reg1]  6b
+	/* 0x33 */ opLDW,  	/* ld.w disp16[reg1],reg2   6a */
+	/* 0x34 */ opSTB,  	/* st.b reg2, disp16[reg1]  6b */
+	/* 0x35 */ opSTH,  	/* st.h reg2, disp16[reg1]  6b */
 	/* 0x36 */ opUNDEF,
-	/* 0x37 */ opSTW,  	// st.w reg2, disp16[reg1]  6b
-	/* 0x38 */ opINB,  	// in.b disp16[reg1], reg2  6a
-	/* 0x39 */ opINH,  	// in.h disp16[reg1], reg2  6a
-	/* 0x3a */ opCAXI,  	// caxi disp16[reg1],reg2   6a
-	/* 0x3b */ opINW,  	// in.w disp16[reg1], reg2  6a
-	/* 0x3c */ opOUTB,  	// out.b reg2, disp16[reg1]     6b
-	/* 0x3d */ opOUTH,  	// out.h reg2, disp16[reg1]     6b
-	/* 0x3e */ opFpoint, //floating point opcodes
-	/* 0x3f */ opOUTW  	// out.w reg2, disp16[reg1]     6b
+	/* 0x37 */ opSTW,  	/* st.w reg2, disp16[reg1]  6b */
+	/* 0x38 */ opINB,  	/* in.b disp16[reg1], reg2  6a */
+	/* 0x39 */ opINH,  	/* in.h disp16[reg1], reg2  6a */
+	/* 0x3a */ opCAXI,  	/* caxi disp16[reg1],reg2   6a */
+	/* 0x3b */ opINW,  	/* in.w disp16[reg1], reg2  6a */
+	/* 0x3c */ opOUTB,  	/* out.b reg2, disp16[reg1]     6b */
+	/* 0x3d */ opOUTH,  	/* out.h reg2, disp16[reg1]     6b */
+	/* 0x3e */ opFpoint, /* floating point opcodes */
+	/* 0x3f */ opOUTW  	/* out.w reg2, disp16[reg1]     6b */
 };
 
 void v810_init(int index, int clock, const void *config, int (*irqcallback)(int))
@@ -1035,15 +1033,11 @@ static void set_irq_line(int irqline, int state)
 {
 }
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void v810_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:			set_irq_line(0, info->i);					break;
 		case CPUINFO_INT_INPUT_STATE + 1:			set_irq_line(1, info->i);					break;
 		case CPUINFO_INT_INPUT_STATE + 2:			set_irq_line(2, info->i);					break;
@@ -1116,15 +1110,11 @@ static void v810_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void v810_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
 
 		case CPUINFO_STR_FLAGS:
@@ -1212,7 +1202,7 @@ void v810_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + V810_CHCW:		info->i = CHCW;							break;
 		case CPUINFO_INT_REGISTER + V810_ADTRE:		info->i = ADTRE;						break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = v810_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = v810_get_context;		break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = v810_set_context;		break;
@@ -1226,7 +1216,7 @@ void v810_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = v810_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = v810_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "V810"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "NEC V810"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;

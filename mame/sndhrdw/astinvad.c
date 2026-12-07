@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Lee Taylor
-/***********************************
- updated: 1997-04-09 08:46 TT
- updated  20-3-1998 LT Added colour changes on base explosion
- updated  02-6-1998 HJB copied from 8080bw and removed unneeded code
+/*
+ * updated: 1997-04-09 08:46 TT
+ * updated  20-3-1998 LT Added colour changes on base explosion
+ * updated  02-6-1998 HJB copied from 8080bw and removed unneeded code
  *
  * Author      : Tormod Tjaberg
  * Created     : 1997-04-09
@@ -13,7 +13,6 @@
  * excellent space invader emulator and converted to signed samples so
  * they would work under SEAL. The port info was also gleaned from
  * his emulator. These sounds should also work on all the invader games.
- *
  */
 
 #include "driver.h"

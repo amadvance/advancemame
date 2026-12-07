@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/* This it the best way to allow game specific kludges until the system is fully understood */
+/*
+ * This it the best way to allow game specific kludges until the system is fully understood
+ */
 enum {
 	/* Early F3 class games, these are not cartridge games and system features may be different */
 	RINGRAGE=0,	/* D21 */
@@ -41,12 +43,8 @@ enum {
 	COMMANDW	/* prototype */
 };
 
-/*----------- defined in drivers/taito_f3.c -----------*/
-
 extern UINT32 *f3_shared_ram;
 extern int f3_game;
-
-/*----------- defined in vidhrdw/taito_f3.c -----------*/
 
 extern UINT32 *f3_vram,*f3_line_ram;
 extern UINT32 *f3_pf_data,*f3_pivot_ram;
@@ -63,8 +61,6 @@ WRITE32_HANDLER( f3_vram_w );
 WRITE32_HANDLER( f3_pivot_w );
 WRITE32_HANDLER( f3_lineram_w );
 WRITE32_HANDLER( f3_videoram_w );
-
-/*----------- defined in sndhrdw/taito_f3.c -----------*/
 
 READ16_HANDLER(f3_68000_share_r);
 WRITE16_HANDLER(f3_68000_share_w);

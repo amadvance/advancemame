@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Boxer (prototype) video emulation
-
-***************************************************************************/
+/*
+ * Atari Boxer (prototype) video emulation
+ */
 
 #include "driver.h"
 

@@ -1,102 +1,92 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Olivier Galibert, ElSemi, Angelo Salese, Matthew Daniels
-/*********************************************************************************************************************************
-
-    Sega Model 2 Geometry Engine and 3D Rasterizer Emulation
-
-    General Notes:
-
-    - The 3D rendering system has 3 main parts:
-        1) The Geometry Engine: Model 2B and 2C hardware upload the geometry code to a DSP. The original and 2A hardware
-        have the geometry code in an internal ROM inside the DSP itself. The simulation written here for the geometry engine
-        is based off the disassembly of the code uploaded to a 2B game.
-        2) The Z-Sort and Clip Hardware: Not much information about this hardware. There are a couple of variables that
-        can be passed to this stage, like a master Z-Clip enable register, and a Z-Sort mode variable.
-        3) The Hardware Renderer: Not much information about the inner workings of this hardware. Based on the available
-        tidbits from the 2B manual, it is a double-buffered device (can be toggled between page flipping and single
-        buffer mode), and can also be switched to generate output at 60Hz or 30Hz.
-
-    - Most of the information used to write this code come from 3 main sources:
-        1) The Geometry Engine code disassembly from a 2B game.
-        2) The Model 2B-CRX Manual.
-        3) ElSemi's Direct3D implementation of the geometrizer engine.
-
-    - The emulation strategy used here is to decouple the geometrizer code from the Z-Sort/Clip/Renderer code, so that for
-    original and 2A games, the HLE version of the geometrizer can be used, while for 2B and 2C games, the original geometrizer
-    DSP can be emulated, and data can be pushed to the Z-Sort/Clip/Renderer code.
-
-
-
-    Geometry Engine Notes and Known Bugs:
-
-    - Top Skater seem to use a slightly different geometry code that has a secondary transformation matrix. Once we implement
-    the real DSP code upload and emulation for 2B and 2C games, this should not be an issue.
-
-
-
-    Z-Sort Notes and Known Bugs:
-
-    - The Z-Sort algorithm is not entirely understood. The manual states that the Z-Sort works internally in 1.4.8 bit format,
-    but then it states that the Z-Sort Mode register value is added to the floating point z value, and converted to a 16 bit
-    format (most likely 4.12).
-    - The system allows for Z-Sort override, by means of specifying whether a polygon will use the same Z value ordinal as the
-    previous polygon, or the calculated minimum or maximum from it's points. This allows for a full object to be in front of
-    another, even though the first object might have some z coordinates that are bigger than the second object's z coordinates.
-    - Polygons from later windows will always be rendered on top of polygons from earlier windows, regardless of z value. This
-    can be seen in the name entry screen in Sega Rally for example, where letters meant to be behind the car are rendered in an
-    earlier window and letters in front of the car are rendered in a later window.
-    - The current implementation takes the effective computed z value for the polygon and converts it into a 4.12 fixed point
-    representation, used as an index into an array of linked polygons. Every polygon with the same z value is linked with any
-    previous polygon that had that same z value:
-
-        z-value index   linked list of polygons
-            0000        polygon3->polygon2->polygon1
-            0001        polygon22->polygon8->polygon7
-            ....
-            FFFF        polygon33->polygon11->polygon9
-
-    As we add polygons to the array, we also keep track of the minimum and maximum z-value indexes seen this frame.
-    When it's time to render, we start and the max z-value seen, and iterate through the array going down to the minimum
-    z-value seen, clipping and rendering the linked polygons as we go.
-
-
-
-    Clip Notes and Known Bugs:
-
-    - Four clipping planes representing the viewing frustum are used to clip polygons prior to projection. In the rare event
-    that a polygon intersects with the origin exactly, it will produce a clipped vertex at (0.0, 0.0, 0,0) which would result
-    in NaNs being generated during projection; a tiny value is added to z to prevent this.
-    - A small offset need to be added horizontally and vertically to the viewport and center variables for certain games (like
-    the original Model 2 games). The coordinate system has been worked out from the 2B specifications, but the older games
-    need a slight adjustment.
-
-
-
-    Hardware Renderer Notes and Known Bugs:
-
-    - Texturing code could use a real good speed optimization.
-    - The U and V coordinates provided by the game are in 13.3 fixed point format.
-    - The log tables and distance coefficients are used to calculate the number of texels per world unit that need to
-    be used to render a texture. Textures can also be provided with smaller levels of details and a LOD bit selector
-    in the texture header tells the rasterizer which texture map to use. The rasterizer then can average two texture
-    maps to do mip mapping. More information can be found on the 2B manual, on the 'Texturing' and 'Data Format' chapters.
-    - The rasterizer supports 128x128 'microtextures' which are typically used to add more details to a texture when it is
-    close enough to the viewer.
-    - Polygons are rendered from front-to-back. A fill buffer is used to track which pixels in the framebuffer have already
-    been drawn to and prevents them from being overwritten. The real hardware does this to ensure that the polygons closest
-    to the camera are rendered first, in case the renderer runs out of time and has to skip ahead to the next frame.
-
-*********************************************************************************************************************************/
+/*
+ * Sega Model 2 Geometry Engine and 3D Rasterizer Emulation
+ *
+ * General Notes:
+ *
+ * - The 3D rendering system has 3 main parts:
+ *     1) The Geometry Engine: Model 2B and 2C hardware upload the geometry code to a DSP. The original and 2A hardware
+ *     have the geometry code in an internal ROM inside the DSP itself. The simulation written here for the geometry engine
+ *     is based off the disassembly of the code uploaded to a 2B game.
+ *     2) The Z-Sort and Clip Hardware: Not much information about this hardware. There are a couple of variables that
+ *     can be passed to this stage, like a master Z-Clip enable register, and a Z-Sort mode variable.
+ *     3) The Hardware Renderer: Not much information about the inner workings of this hardware. Based on the available
+ *     tidbits from the 2B manual, it is a double-buffered device (can be toggled between page flipping and single
+ *     buffer mode), and can also be switched to generate output at 60Hz or 30Hz.
+ *
+ * - Most of the information used to write this code come from 3 main sources:
+ *     1) The Geometry Engine code disassembly from a 2B game.
+ *     2) The Model 2B-CRX Manual.
+ *     3) ElSemi's Direct3D implementation of the geometrizer engine.
+ *
+ * - The emulation strategy used here is to decouple the geometrizer code from the Z-Sort/Clip/Renderer code, so that for
+ * original and 2A games, the HLE version of the geometrizer can be used, while for 2B and 2C games, the original geometrizer
+ * DSP can be emulated, and data can be pushed to the Z-Sort/Clip/Renderer code.
+ *
+ * Geometry Engine Notes and Known Bugs:
+ *
+ * - Top Skater seem to use a slightly different geometry code that has a secondary transformation matrix. Once we implement
+ * the real DSP code upload and emulation for 2B and 2C games, this should not be an issue.
+ *
+ * Z-Sort Notes and Known Bugs:
+ *
+ * - The Z-Sort algorithm is not entirely understood. The manual states that the Z-Sort works internally in 1.4.8 bit format,
+ * but then it states that the Z-Sort Mode register value is added to the floating point z value, and converted to a 16 bit
+ * format (most likely 4.12).
+ * - The system allows for Z-Sort override, by means of specifying whether a polygon will use the same Z value ordinal as the
+ * previous polygon, or the calculated minimum or maximum from it's points. This allows for a full object to be in front of
+ * another, even though the first object might have some z coordinates that are bigger than the second object's z coordinates.
+ * - Polygons from later windows will always be rendered on top of polygons from earlier windows, regardless of z value. This
+ * can be seen in the name entry screen in Sega Rally for example, where letters meant to be behind the car are rendered in an
+ * earlier window and letters in front of the car are rendered in a later window.
+ * - The current implementation takes the effective computed z value for the polygon and converts it into a 4.12 fixed point
+ * representation, used as an index into an array of linked polygons. Every polygon with the same z value is linked with any
+ * previous polygon that had that same z value:
+ *
+ *     z-value index   linked list of polygons
+ *         0000        polygon3->polygon2->polygon1
+ *         0001        polygon22->polygon8->polygon7
+ *         ....
+ *         FFFF        polygon33->polygon11->polygon9
+ *
+ * As we add polygons to the array, we also keep track of the minimum and maximum z-value indexes seen this frame.
+ * When it's time to render, we start and the max z-value seen, and iterate through the array going down to the minimum
+ * z-value seen, clipping and rendering the linked polygons as we go.
+ *
+ * Clip Notes and Known Bugs:
+ *
+ * - Four clipping planes representing the viewing frustum are used to clip polygons prior to projection. In the rare event
+ * that a polygon intersects with the origin exactly, it will produce a clipped vertex at (0.0, 0.0, 0,0) which would result
+ * in NaNs being generated during projection; a tiny value is added to z to prevent this.
+ * - A small offset need to be added horizontally and vertically to the viewport and center variables for certain games (like
+ * the original Model 2 games). The coordinate system has been worked out from the 2B specifications, but the older games
+ * need a slight adjustment.
+ *
+ * Hardware Renderer Notes and Known Bugs:
+ *
+ * - Texturing code could use a real good speed optimization.
+ * - The U and V coordinates provided by the game are in 13.3 fixed point format.
+ * - The log tables and distance coefficients are used to calculate the number of texels per world unit that need to
+ * be used to render a texture. Textures can also be provided with smaller levels of details and a LOD bit selector
+ * in the texture header tells the rasterizer which texture map to use. The rasterizer then can average two texture
+ * maps to do mip mapping. More information can be found on the 2B manual, on the 'Texturing' and 'Data Format' chapters.
+ * - The rasterizer supports 128x128 'microtextures' which are typically used to add more details to a texture when it is
+ * close enough to the viewer.
+ * - Polygons are rendered from front-to-back. A fill buffer is used to track which pixels in the framebuffer have already
+ * been drawn to and prevents them from being overwritten. The real hardware does this to ensure that the polygons closest
+ * to the camera are rendered first, in case the renderer runs out of time and has to skip ahead to the next frame.
+ */
 
 /*
-    Differences from MAME:
-
-    Written in C from model2_v.cpp and model2rd.ipp: System 24 tilemaps,
-    geometrizer, rasterizer. The geometrizer is MAME's HLE of the Model 2/2A
-    DSP; the polygons go through the same Z-sort, clipping and texture, luma
-    and colour pipeline, drawn by a scanline rasterizer here in place of MAME's
-    poly_manager.
-*/
+ * Differences from MAME:
+ *
+ * Written in C from model2_v.cpp and model2rd.ipp: System 24 tilemaps,
+ * geometrizer, rasterizer. The geometrizer is MAME's HLE of the Model 2/2A
+ * DSP; the polygons go through the same Z-sort, clipping and texture, luma
+ * and colour pipeline, drawn by a scanline rasterizer here in place of MAME's
+ * poly_manager.
+ */
 
 #include <math.h>
 #include <float.h>
@@ -113,10 +103,6 @@ static void m2_error( const char *msg )
 	logerror( "%s", msg );
 }
 
-
-/*************************************
- *  Data types (model2.h of current MAME)
- *************************************/
 
 typedef struct
 {
@@ -219,22 +205,22 @@ static void render_frame_start( void )
 	raster_state *raster = m_raster;
 
 	raster->poly_list_index = 0;
-	/* the buckets are cleared at video start; a frame only fills
-	   min_z..max_z, so only those need clearing */
+	/*
+	 * the buckets are cleared at video start; a frame only fills
+	 * min_z..max_z, so only those need clearing
+	 */
 	if( raster->min_z <= raster->max_z )
 		memset( &raster->poly_sorted_list[ raster->min_z ], 0, ( raster->max_z - raster->min_z + 1 ) * sizeof( polygon * ) );
 	raster->min_z = 0xffff;
 	raster->max_z = 0;
-	/* Zero Gunner sets backgrounds with "previous z value" mode at the start
-	   of the display list, needs this to be this big */
+	/*
+	 * Zero Gunner sets backgrounds with "previous z value" mode at the start
+	 * of the display list, needs this to be this big
+	 */
 	raster->polygon_z = 1e10;
 	raster->cur_window = 0;
 	m_render_done = 0;
 }
-
-/*************************************
- *  Geometrizer registers (i960 side)
- *************************************/
 
 static UINT32 m_geoctl, m_geocnt;
 static UINT32 m_geo_write_start_address, m_geo_read_start_address;
@@ -331,10 +317,9 @@ void model2_vertical_sync_w( UINT16 data )
 
 
 
-/*************************************
- *  Geometrizer and Z-sort / clip (model2_v.cpp of current MAME)
- *************************************/
-
+/**
+ * Geometrizer and Z-sort / clip (model2_v.cpp of current MAME)
+ */
 INLINE void transform_point(poly_vertex *point, float *matrix)
 {
 	float tx = (point->x * matrix[0]) + (point->y * matrix[3]) + (point->pz * matrix[6]) + (matrix[9]);
@@ -346,9 +331,11 @@ INLINE void transform_point(poly_vertex *point, float *matrix)
 	point->pz = tz;
 }
 
-/* Top Skater (compact object data): a vertex whose x has the lowest bit set
-   goes through the second matrix (skinned joints), as in MAME pull
-   request #16444 (jkind73, open) */
+/**
+ * Top Skater (compact object data): a vertex whose x has the lowest bit set
+ * goes through the second matrix (skinned joints), as in MAME pull
+ * request #16444 (jkind73, open)
+ */
 INLINE float *geo_vertex_matrix(geo_state *geo, const poly_vertex *p)
 {
 	return ( geo->compact && ( f2u( p->x ) & 1 ) ) ? geo->matrix2 : geo->matrix;
@@ -378,8 +365,10 @@ INLINE void normalize_vector(poly_vertex *vector)
 	}
 }
 
-/* NaN test on the bits: isnan() is C99 (not in MSVC before 2013), and
-   x != x can be folded away with -ffast-math */
+/**
+ * NaN test on the bits: isnan() is C99 (not in MSVC before 2013), and
+ * x != x can be folded away with -ffast-math
+ */
 INLINE int m2_isnan(float x)
 {
 	union { float f; UINT32 u; } v;
@@ -410,7 +399,9 @@ INLINE void apply_focus(geo_state *geo, poly_vertex *p0)
 	p0->y *= geo->focus.y;
 }
 
-/* 1.8.23 float to 4.12 float converter, courtesy of Aaron Giles */
+/**
+ * 1.8.23 float to 4.12 float converter, courtesy of Aaron Giles
+ */
 static UINT16 float_to_zval(float floatval, INT32 z_adjust)
 {
 	INT32 fpint = f2u(floatval);
@@ -641,11 +632,13 @@ static void model2_3d_process_polygon(raster_state *raster, UINT32 attr, unsigne
 	if (cull == 0)
 	{
 		INT32 clipped_verts;
-		/* a convex polygon gains at most one vertex for each of the four
-		   planes, but a bad one (self-crossing or with NaN coordinates, as
-		   Top Skater sends) can double them on each plane: room for that,
-		   and only polygons that still fit in 8 vertices are kept (MAME's
-		   8-vertex buffers overflow on these) */
+		/*
+		 * a convex polygon gains at most one vertex for each of the four
+		 * planes, but a bad one (self-crossing or with NaN coordinates, as
+		 * Top Skater sends) can double them on each plane: room for that,
+		 * and only polygons that still fit in 8 vertices are kept (MAME's
+		 * 8-vertex buffers overflow on these)
+		 */
 		poly_vertex verts_in[64], verts_out[64];
 		int j;
 
@@ -958,7 +951,9 @@ static void model2_3d_push(raster_state *raster, UINT32 input)
 }
 
 
-/* Parse Polygons: Normals Present, No Specular case */
+/**
+ * Parse Polygons: Normals Present, No Specular case
+ */
 static void geo_parse_np_ns(geo_state *geo, UINT32 *input, UINT32 count)
 {
 	raster_state *raster = geo->raster;
@@ -1105,7 +1100,9 @@ static void geo_parse_np_ns(geo_state *geo, UINT32 *input, UINT32 count)
 	model2_3d_push(raster, 0);
 }
 
-/* Parse Polygons: Normals Present, Specular case */
+/**
+ * Parse Polygons: Normals Present, Specular case
+ */
 static void geo_parse_np_s(geo_state *geo, UINT32 *input, UINT32 count)
 {
 	raster_state *raster = geo->raster;
@@ -1261,7 +1258,9 @@ static void geo_parse_np_s(geo_state *geo, UINT32 *input, UINT32 count)
 	model2_3d_push(raster, 0);
 }
 
-/* Parse Polygons: No Normals, No Specular case */
+/**
+ * Parse Polygons: No Normals, No Specular case
+ */
 static void geo_parse_nn_ns(geo_state *geo, UINT32 *input, UINT32 count)
 {
 	raster_state *raster = geo->raster;
@@ -1451,7 +1450,9 @@ static void geo_parse_nn_ns(geo_state *geo, UINT32 *input, UINT32 count)
 	model2_3d_push(raster, 0);
 }
 
-/* Parse Polygons: No Normals, Specular case */
+/**
+ * Parse Polygons: No Normals, Specular case
+ */
 static void geo_parse_nn_s(geo_state *geo, UINT32 *input, UINT32 count)
 {
 	raster_state *raster = geo->raster;
@@ -1650,13 +1651,9 @@ static void geo_parse_nn_s(geo_state *geo, UINT32 *input, UINT32 count)
 	model2_3d_push(raster, 0);
 }
 
-/*******************************************
- *
- *  Geometry Engine Commands
- *
- *******************************************/
-
-/* Command 00: NOP */
+/**
+ * Command 00: NOP
+ */
 static UINT32 *geo_nop(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	raster_state *raster = geo->raster;
@@ -1667,7 +1664,9 @@ static UINT32 *geo_nop(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 01: Object Data */
+/**
+ * Command 01: Object Data
+ */
 static UINT32 *geo_object_data(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	raster_state *raster = geo->raster;
@@ -1678,8 +1677,10 @@ static UINT32 *geo_object_data(geo_state *geo, UINT32 opcode, UINT32 *input)
 
 	UINT32 *obp;                /* Object Pointer */
 
-	/* push the initial set of data to the 3d rasterizer (Top Skater's
-	   program also passes the center select, bits 6-7 of the command) */
+	/*
+	 * push the initial set of data to the 3d rasterizer (Top Skater's
+	 * program also passes the center select, bits 6-7 of the command)
+	 */
 	model2_3d_push(raster, (opcode >> 23) | (geo->compact ? (opcode & 0xc0) : 0));
 	model2_3d_push(raster, tpa);
 	model2_3d_push(raster, tha);
@@ -1725,7 +1726,9 @@ static UINT32 *geo_object_data(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 02: Direct Data */
+/**
+ * Command 02: Direct Data
+ */
 static UINT32 *geo_direct_data(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	UINT32  attr;
@@ -1779,7 +1782,9 @@ static UINT32 *geo_direct_data(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 03: Window Data */
+/**
+ * Command 03: Window Data
+ */
 static UINT32 *geo_window_data(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	raster_state *raster = geo->raster;
@@ -1791,14 +1796,14 @@ static UINT32 *geo_window_data(geo_state *geo, UINT32 opcode, UINT32 *input)
 	raster->cur_window++;
 
 	/*
-	    we're going to move 6 coordinates to the 3d rasterizer:
-	    - starting coordinate
-	    - completion coordinate
-	    - vanishing point 0 (eye mode 0)
-	    - vanishing point 1 (eye mode 1)
-	    - vanishing point 2 (eye mode 2)
-	    - vanishing point 3 (eye mode 3)
-	*/
+	 * we're going to move 6 coordinates to the 3d rasterizer:
+	 * - starting coordinate
+	 * - completion coordinate
+	 * - vanishing point 0 (eye mode 0)
+	 * - vanishing point 1 (eye mode 1)
+	 * - vanishing point 2 (eye mode 2)
+	 * - vanishing point 3 (eye mode 3)
+	 */
 
 	for (i = 0; i < 6; i++)
 	{
@@ -1816,7 +1821,9 @@ static UINT32 *geo_window_data(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 04: Texture Data Write */
+/**
+ * Command 04: Texture Data Write
+ */
 static UINT32 *geo_texture_data(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	raster_state *raster = geo->raster;
@@ -1841,7 +1848,9 @@ static UINT32 *geo_texture_data(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 05: Polygon Data */
+/**
+ * Command 05: Polygon Data
+ */
 static UINT32 *geo_polygon_data(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	UINT32  address, count, i;
@@ -1874,7 +1883,9 @@ static UINT32 *geo_polygon_data(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 06: Texture Parameters */
+/**
+ * Command 06: Texture Parameters
+ */
 static UINT32 *geo_texture_parameters(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	UINT32  index, count, i, param;
@@ -1906,7 +1917,9 @@ static UINT32 *geo_texture_parameters(geo_state *geo, UINT32 opcode, UINT32 *inp
 	return input;
 }
 
-/* Command 07: Geo Mode */
+/**
+ * Command 07: Geo Mode
+ */
 static UINT32 *geo_mode(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	(void)opcode;
@@ -1917,7 +1930,9 @@ static UINT32 *geo_mode(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 08: ZSort Mode */
+/**
+ * Command 08: ZSort Mode
+ */
 static UINT32 *geo_zsort_mode(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	raster_state *raster = geo->raster;
@@ -1931,7 +1946,9 @@ static UINT32 *geo_zsort_mode(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 09: Focal Distance */
+/**
+ * Command 09: Focal Distance
+ */
 static UINT32 *geo_focal_distance(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	(void)opcode;
@@ -1945,7 +1962,9 @@ static UINT32 *geo_focal_distance(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 0A: Light Source Vector Write */
+/**
+ * Command 0A: Light Source Vector Write
+ */
 static UINT32 *geo_light_source(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	(void)opcode;
@@ -1962,7 +1981,9 @@ static UINT32 *geo_light_source(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 0B: Transformation Matrix Write */
+/**
+ * Command 0B: Transformation Matrix Write
+ */
 static UINT32 *geo_matrix_write(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	UINT32  i;
@@ -1976,7 +1997,9 @@ static UINT32 *geo_matrix_write(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 0C: Parallel Transfer Vector Write */
+/**
+ * Command 0C: Parallel Transfer Vector Write
+ */
 static UINT32 *geo_translate_write(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	UINT32  i;
@@ -1990,22 +2013,24 @@ static UINT32 *geo_translate_write(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 0D: Geo Data Memory Push (undocumented, unsupported) */
+/**
+ * Command 0D: Geo Data Memory Push (undocumented, unsupported)
+ */
 static UINT32 *geo_data_mem_push(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	UINT32  address, count, i;
 
 	/*
-	    This command pushes data stored in the Geometry DSP's RAM
-	    to the hardware 3D rasterizer. Since we don't emulate the
-	    DSP, we don't know what the RAM contents are.
-
-	    Eventually, we could check for the address, and if it
-	    happens to point to a polygon ROM, we could potentially
-	    emulate it partially.
-
-	    No games are known to use this command yet.
-	*/
+	 * This command pushes data stored in the Geometry DSP's RAM
+	 * to the hardware 3D rasterizer. Since we don't emulate the
+	 * DSP, we don't know what the RAM contents are.
+	 *
+	 * Eventually, we could check for the address, and if it
+	 * happens to point to a polygon ROM, we could potentially
+	 * emulate it partially.
+	 *
+	 * No games are known to use this command yet.
+	 */
 
 
 	(void)opcode;
@@ -2023,7 +2048,9 @@ static UINT32 *geo_data_mem_push(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 0E: Geo Test */
+/**
+ * Command 0E: Geo Test
+ */
 static UINT32 *geo_test(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	UINT32      data, blocks, address, count, checksum, i;
@@ -2093,7 +2120,9 @@ static UINT32 *geo_test(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 0F: End */
+/**
+ * Command 0F: End
+ */
 static UINT32 *geo_end(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	raster_state *raster = geo->raster;
@@ -2107,10 +2136,12 @@ static UINT32 *geo_end(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return NULL;
 }
 
-/* Command 10: Dummy */
+/**
+ * Command 10: Dummy
+ */
 static UINT32 *geo_dummy(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
-/*  UINT32  data; */
+/* UINT32  data; */
 	(void)opcode;
 
 	/* do the dummy read cycle */
@@ -2119,7 +2150,9 @@ static UINT32 *geo_dummy(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 14: Log Data Write */
+/**
+ * Command 14: Log Data Write
+ */
 static UINT32 *geo_log_data(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	raster_state *raster = geo->raster;
@@ -2151,7 +2184,9 @@ static UINT32 *geo_log_data(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 16: LOD */
+/**
+ * Command 16: LOD
+ */
 static UINT32 *geo_lod(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	(void)opcode;
@@ -2162,17 +2197,19 @@ static UINT32 *geo_lod(geo_state *geo, UINT32 opcode, UINT32 *input)
 	return input;
 }
 
-/* Command 1D: Code Upload  (undocumented, unsupported) */
+/**
+ * Command 1D: Code Upload  (undocumented, unsupported)
+ */
 static UINT32 *geo_code_upload(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
 	UINT32  count, i;
 
 	/*
-	    This command uploads code to program memory and
-	    optionally runs it. Probably used for debugging.
-
-	    No games are known to use this command yet.
-	*/
+	 * This command uploads code to program memory and
+	 * optionally runs it. Probably used for debugging.
+	 *
+	 * No games are known to use this command yet.
+	 */
 
 	logerror("SEGA GEO: Uploading debug code (unimplemented)\n");
 
@@ -2198,30 +2235,24 @@ static UINT32 *geo_code_upload(geo_state *geo, UINT32 opcode, UINT32 *input)
 		code |= (*input++) << 16;
 	}
 
-	/*
-	    Bit 10 of flags indicate whether to run iummediately after upload
-	*/
-
-/*
-    if (flags & 0x400)
-        code_jump();
-*/
-
+	/* Bit 10 of flags indicate whether to run iummediately after upload */
 	return input;
 }
 
-/* Command 1E: Code Jump (undocumented, unsupported) */
+/**
+ * Command 1E: Code Jump (undocumented, unsupported)
+ */
 static UINT32 *geo_code_jump(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
-/*  UINT32  address; */
+/* UINT32  address; */
 
 	/*
-	    This command jumps to a specified address in program
-	    memory. Code can be uploaded with function 1D.
-	    Probably used for debugging.
-
-	    No games are known to use this command yet.
-	*/
+	 * This command jumps to a specified address in program
+	 * memory. Code can be uploaded with function 1D.
+	 * Probably used for debugging.
+	 *
+	 * No games are known to use this command yet.
+	 */
 
 	logerror("SEGA GEO: Jumping to debug code (unimplemented)\n");
 
@@ -2229,28 +2260,26 @@ static UINT32 *geo_code_jump(geo_state *geo, UINT32 opcode, UINT32 *input)
 
 	input++;
 
-/*
-    code_jump(address)
-*/
+/* code_jump(address) */
 	return input;
 }
 
 /*
-    Top Skater uploads its own geometrizer program (MAME: "a slightly
-    different geometry code"), whose object data command 11 reads a
-    compact polygon list: the attribute word and then only the points,
-    three words for a triangle and six for a quad, without the normal and
-    the unused second point slot of the standard no-normals format (the
-    lighting normal is computed from the points, as there).
-    Command 1B loads a second matrix and 1C copies the translation of the
-    first into it; a vertex with the lowest bit of x set goes through the
-    second (the skinned joints of the skaters). Found as well in MAME pull
-    request #16444 (jkind73, not merged), with the compact format.
-
-    Bits 6-7 of the command word select the vanishing point (center) of
-    the window, as in the rasterizer command: the speed meter is drawn
-    around the second one, in the bottom left corner.
-*/
+ * Top Skater uploads its own geometrizer program (MAME: "a slightly
+ * different geometry code"), whose object data command 11 reads a
+ * compact polygon list: the attribute word and then only the points,
+ * three words for a triangle and six for a quad, without the normal and
+ * the unused second point slot of the standard no-normals format (the
+ * lighting normal is computed from the points, as there).
+ * Command 1B loads a second matrix and 1C copies the translation of the
+ * first into it; a vertex with the lowest bit of x set goes through the
+ * second (the skinned joints of the skaters). Found as well in MAME pull
+ * request #16444 (jkind73, not merged), with the compact format.
+ *
+ * Bits 6-7 of the command word select the vanishing point (center) of
+ * the window, as in the rasterizer command: the speed meter is drawn
+ * around the second one, in the bottom left corner.
+ */
 int model2_geo_compact_objects;
 
 static UINT32 *geo_process_command(geo_state *geo, UINT32 opcode, UINT32 *input, int *end_code)
@@ -2349,32 +2378,32 @@ void model2_geo_parse( void )
 	}
 }
 
-/***********************************************************************************************/
 
-
-
-/*************************************
- *  Rasterizer (model2rd.ipp of current MAME)
- *************************************/
 
 #define DEST_W 512
 #define DEST_H 512
 
-/* drawn pixels carry an opaque marker in the top byte (the alpha of rgb_t in
-   MAME), so a black pixel (dark shadows) is not taken as transparent */
+/*
+ * drawn pixels carry an opaque marker in the top byte (the alpha of rgb_t in
+ * MAME), so a black pixel (dark shadows) is not taken as transparent
+ */
 #define M2_PIXEL_OPAQUE 0xff000000
 /* a pixel is kept as the 15-bit colour of the bitmap, from 8-bit components */
 #define M2_PIXEL( r, g, b )	( M2_PIXEL_OPAQUE | ( ( (r) >> 3 ) << 10 ) | ( ( (g) >> 3 ) << 5 ) | ( (b) >> 3 ) )
 
-/* the 3D frame. A drawn pixel is never 0 (M2_PIXEL_OPAQUE), so the buffer
-   is its own fill map: polygons are drawn front to back and the first one
-   to reach a pixel keeps it. Only the box holding the pixels drawn since
-   the last clear is cleared and composited */
+/*
+ * the 3D frame. A drawn pixel is never 0 (M2_PIXEL_OPAQUE), so the buffer
+ * is its own fill map: polygons are drawn front to back and the first one
+ * to reach a pixel keeps it. Only the box holding the pixels drawn since
+ * the last clear is cleared and composited
+ */
 static UINT32 *m_destmap;
 static int m_dirty_minx, m_dirty_maxx, m_dirty_miny, m_dirty_maxy;	/* empty: minx > maxx */
 
-/* where one mipmap level (or the microtexture) is: computed once per
-   polygon, not at every texel fetch */
+/*
+ * where one mipmap level (or the microtexture) is: computed once per
+ * polygon, not at every texel fetch
+ */
 typedef struct
 {
 	const UINT32 *sheet;
@@ -2401,19 +2430,23 @@ typedef struct
 	m2_tex_level level[ 16 ];	/* 0: the microtexture, 1 + n: mipmap level n */
 } m2_poly_extra_data;
 
-/* the texel fetch and the textured span are inlined in the opaque and the
-   translucent spans */
+/*
+ * the texel fetch and the textured span are inlined in the opaque and the
+ * translucent spans
+ */
 #if defined(__GNUC__)
 #define M2_ALWAYS_INLINE	__attribute__((always_inline))
 #else
 #define M2_ALWAYS_INLINE
 #endif
 
-/* two neighbouring texels of a translucent texture, 4 bits each (index:
-   first << 4 | second), as the filtering takes them: the alpha component
-   (0x80 when not transparent, value 15) packed into the upper 16 bits,
-   and a transparent texel taking the luma of the other one, the first
-   one done first */
+/*
+ * two neighbouring texels of a translucent texture, 4 bits each (index:
+ * first << 4 | second), as the filtering takes them: the alpha component
+ * (0x80 when not transparent, value 15) packed into the upper 16 bits,
+ * and a transparent texel taking the luma of the other one, the first
+ * one done first
+ */
 static UINT32 m2_tex_pair[ 256 ][ 2 ];
 
 static void m2_tex_pair_init( void )
@@ -2491,9 +2524,11 @@ INLINE M2_ALWAYS_INLINE UINT32 fetch_bilinear_texel( const m2_poly_extra_data *o
 			v1 = v0, v0--, vfrac = 0x100;
 	}
 
-	/* the four texels from the sheet taken apart (model2_tex_decode), when
-	   none of them is past the sheet: the columns with the parity of the
-	   texture coordinate, as the word layout below */
+	/*
+	 * the four texels from the sheet taken apart (model2_tex_decode), when
+	 * none of them is past the sheet: the columns with the parity of the
+	 * texture coordinate, as the word layout below
+	 */
 	if( level->dbase )
 	{
 		/* at an even position the columns and rows are in order */
@@ -2517,11 +2552,13 @@ INLINE M2_ALWAYS_INLINE UINT32 fetch_bilinear_texel( const m2_poly_extra_data *o
 		tex11 = d[ yr1 + xc1 ] << 4;
 	}
 	else
-	/* the four 4-bit texels. Texture sheets are mapped as 2048x1024 but
-	   stored in RAM as 1024x2048: past column 1024 a texel is in the other
-	   half of the rows. A 32-bit word holds two 2x2 blocks: bit 1 of the
-	   column selects the half, the parity of the texture coordinates the
-	   texel in the block. All the values are positive */
+	/*
+	 * the four 4-bit texels. Texture sheets are mapped as 2048x1024 but
+	 * stored in RAM as 1024x2048: past column 1024 a texel is in the other
+	 * half of the rows. A 32-bit word holds two 2x2 blocks: bit 1 of the
+	 * column selects the half, the parity of the texture coordinates the
+	 * texel in the block. All the values are positive
+	 */
 	{
 		UINT32 x, fold0, fold1, xa0, xa1, cs0, cs1, rs0, rs1, y0, y1;
 		x = tex_x + u0;
@@ -2548,8 +2585,10 @@ INLINE M2_ALWAYS_INLINE UINT32 fetch_bilinear_texel( const m2_poly_extra_data *o
 		if( ( tex00 & tex01 & tex10 & tex11 ) == 0xf0 )
 			return 0x000000f0;
 
-		/* the alpha components packed into the upper 16 bits, a transparent
-		   texel taking the luma of its neighbour: m2_tex_pair, per pair */
+		/*
+		 * the alpha components packed into the upper 16 bits, a transparent
+		 * texel taking the luma of its neighbour: m2_tex_pair, per pair
+		 */
 		{
 			const UINT32 *q0 = m2_tex_pair[ tex00 | ( tex01 >> 4 ) ];
 			const UINT32 *q1 = m2_tex_pair[ tex10 | ( tex11 >> 4 ) ];
@@ -2603,8 +2642,10 @@ INLINE int count_leading_zeros32( UINT32 v )
 	return n;
 }
 
-/* one span of a polygon: pixels [startx, stopx) of a scanline, with the
-   parameters (1/z, u/z, v/z) at the centre of pixel startx and per pixel */
+/**
+ * One span of a polygon: pixels [startx, stopx) of a scanline, with the
+ * parameters (1/z, u/z, v/z) at the centre of pixel startx and per pixel
+ */
 static void draw_scanline_solid( int scanline, int startx, int stopx, const m2_poly_extra_data *object, int translucent )
 {
 	UINT32 *p = &m_destmap[ scanline * DEST_W ];
@@ -2642,9 +2683,11 @@ static void draw_scanline_solid( int scanline, int startx, int stopx, const m2_p
 	}
 }
 
-/* the pixels of the texels of the last colours drawn (0: not worked out
-   yet; a pixel always has M2_PIXEL_OPAQUE). Cleared at every frame, since
-   the luma RAM, the colour tables and the gamma can change between frames */
+/*
+ * the pixels of the texels of the last colours drawn (0: not worked out
+ * yet; a pixel always has M2_PIXEL_OPAQUE). Cleared at every frame, since
+ * the luma RAM, the colour tables and the gamma can change between frames
+ */
 static UINT32 m_texcolor[ 128 ];
 static UINT32 m_texcolor_key[ 3 ];
 
@@ -2717,9 +2760,11 @@ INLINE M2_ALWAYS_INLINE void draw_scanline_tex( int scanline, int startx, int st
 		{
 			UINT32 t2;
 			INT32 frac = ( mml & 127 ) << 1;
-			/* translucent, four transparent texels and less than half of the
-			   next level: under 50% whatever that one gives (its alpha is at
-			   most 0x80), discarded below */
+			/*
+			 * translucent, four transparent texels and less than half of the
+			 * next level: under 50% whatever that one gives (its alpha is at
+			 * most 0x80), discarded below
+			 */
 			if( translucent && t == 0x000000f0 && frac < 128 )
 				continue;
 			t2 = fetch_bilinear_texel( object, translucent, level + 1, u, v );
@@ -2727,8 +2772,10 @@ INLINE M2_ALWAYS_INLINE void draw_scanline_tex( int scanline, int startx, int st
 		}
 		else if( utex && mml < 0 && ( !translucent || t >= 0x00010000 ) )
 		{
-			/* (with no alpha, a translucent texel stays under 50% after this
-			   blend, and is discarded below) */
+			/*
+			 * (with no alpha, a translucent texel stays under 50% after this
+			 * blend, and is discarded below)
+			 */
 			/* microtexture; blend up to almost 50% */
 			UINT32 t2 = fetch_bilinear_texel( object, translucent, -1, u, v );
 			INT32 frac = -mml >> utexminlod;
@@ -2744,8 +2791,10 @@ INLINE M2_ALWAYS_INLINE void draw_scanline_tex( int scanline, int startx, int st
 			t &= 0xff;
 		}
 
-		/* 8 bits of filtered texel, 128 entries in the translator map; the
-		   pixel of each entry is worked out once for the polygon's colours */
+		/*
+		 * 8 bits of filtered texel, 128 entries in the translator map; the
+		 * pixel of each entry is worked out once for the polygon's colours
+		 */
 		{
 			UINT32 c = m_texcolor[ t >> 1 ];
 			if( !c )
@@ -2766,7 +2815,9 @@ INLINE M2_ALWAYS_INLINE void draw_scanline_tex( int scanline, int startx, int st
 	}
 }
 
-/* the opaque and the translucent spans, each with the texel fetches inlined */
+/**
+ * The opaque and the translucent spans, each with the texel fetches inlined
+ */
 static void draw_scanline_tex_opaque( int scanline, int startx, int stopx, float ooz, float uoz, float voz,
 	float dooz, float duoz, float dvoz, const m2_poly_extra_data *object )
 {
@@ -2779,7 +2830,9 @@ static void draw_scanline_tex_trans( int scanline, int startx, int stopx, float 
 	draw_scanline_tex( scanline, startx, stopx, ooz, uoz, voz, dooz, duoz, dvoz, object, 1 );
 }
 
-/* scanline rasterization of a convex polygon, pixel centres at +0.5 */
+/**
+ * Scanline rasterization of a convex polygon, pixel centres at +0.5
+ */
 static void rasterize_polygon( const poly_vertex *v, int n, int minx, int maxx, int miny, int maxy,
 	const m2_poly_extra_data *extra, int textured, int translucent )
 {
@@ -2956,7 +3009,9 @@ static void model2_3d_render( polygon *poly, const rectangle *cliprect )
 	rasterize_polygon( poly->v, poly->num_vertices, minx, maxx, miny, maxy, &extra, ( renderer & 2 ) != 0, renderer & 1 );
 }
 
-/* 3D rasterizer projection: projects a polygon into screen coordinates */
+/**
+ * 3D rasterizer projection: projects a polygon into screen coordinates
+ */
 INLINE void model2_3d_project( polygon *poly )
 {
 	int i;
@@ -3034,10 +3089,6 @@ static void render_polygons( mame_bitmap *bitmap, const rectangle *cliprect )
 }
 
 
-/*************************************
- *  Registers, video start / update
- *************************************/
-
 WRITE32_HANDLER( model2_3d_zclip_w )
 {
 	/* setting this register to 0xff disables z-clip */
@@ -3051,9 +3102,11 @@ READ32_HANDLER( model2_polygon_count_r )
 
 /* the tile layers, mixed (see VIDEO_UPDATE) */
 
-/* light gun crosshairs (Virtua Cop, Virtua Cop 2, The House of the Dead):
-   the gun ports span the whole screen, as PORT_CROSSHAIR( X/Y, 1.0, 0.0 )
-   in MAME. Found at video start from the input ports of the game */
+/*
+ * light gun crosshairs (Virtua Cop, Virtua Cop 2, The House of the Dead):
+ * the gun ports span the whole screen, as PORT_CROSSHAIR( X/Y, 1.0, 0.0 )
+ * in MAME. Found at video start from the input ports of the game
+ */
 static int m_gun_port[ 2 ][ 2 ];	/* [player][x, y]: port number, -1 = none */
 static int m_gun_min[ 2 ][ 2 ], m_gun_max[ 2 ][ 2 ];
 
@@ -3166,30 +3219,32 @@ VIDEO_START( model2 )
 	state_save_register_memory("model2video", 0, "texture_parameters", &m_geo->texture_parameters[ 0 ].diffuse, sizeof(float), sizeof( m_geo->texture_parameters ) / ( sizeof( float ) ));	/* all 32-bit fields */
 	state_save_register_memory("model2video", 0, "polygon_ram0", m_geo->polygon_ram0, sizeof(UINT32), 0x8000);
 	state_save_register_memory("model2video", 0, "polygon_ram1", m_geo->polygon_ram1, sizeof(UINT32), 0x8000);
-	/* the polygons of the last display list: their count is read by the games
-	   (model2_polygon_count_r); the list itself has been drawn when the frame
-	   ends, the next display list starts a new one */
+	/*
+	 * the polygons of the last display list: their count is read by the games
+	 * (model2_polygon_count_r); the list itself has been drawn when the frame
+	 * ends, the next display list starts a new one
+	 */
 	state_save_register_memory("model2video", 0, "poly_list_index", &m_raster->poly_list_index, sizeof(UINT32), 1);
 	state_save_register_memory("model2video", 0, "render_done", &m_render_done, sizeof(int), 1);
 	return 0;
 }
 
-/*
-	Tile layers and polygons. The tile layers are mixed among themselves
-	first, tilemap A over tilemap B, whatever their priority bits; the
-	priority bit of the pixel that wins then puts it behind or in front of
-	the polygons. Drawing each priority on its own (low tiles of A and B,
-	polygons, high tiles of A and B) put a high tile of B over a low tile of
-	A: on the Virtua Cop 2 stage select the city map (B, priority set) hid
-	"SHOOT TO SELECT" (A).
-
-	The tiles are drawn back to front straight into the bitmap, each
-	layer and priority setting its own bit in the priority bitmap: bit
-	2*depth+prio, with depth 0 for the back layer. The highest bit set
-	gives the winning pixel and its priority: the polygons are then drawn
-	where it is even (behind them) or there is no tile pixel. A highest bit
-	odd is the same as the odd bits above the even ones.
-*/
+/**
+ * Tile layers and polygons. The tile layers are mixed among themselves
+ * first, tilemap A over tilemap B, whatever their priority bits; the
+ * priority bit of the pixel that wins then puts it behind or in front of
+ * the polygons. Drawing each priority on its own (low tiles of A and B,
+ * polygons, high tiles of A and B) put a high tile of B over a low tile of
+ * A: on the Virtua Cop 2 stage select the city map (B, priority set) hid
+ * "SHOOT TO SELECT" (A).
+ *
+ * The tiles are drawn back to front straight into the bitmap, each
+ * layer and priority setting its own bit in the priority bitmap: bit
+ * 2*depth+prio, with depth 0 for the back layer. The highest bit set
+ * gives the winning pixel and its priority: the polygons are then drawn
+ * where it is even (behind them) or there is no tile pixel. A highest bit
+ * odd is the same as the odd bits above the even ones.
+ */
 VIDEO_UPDATE( model2 )
 {
 	int layer;
@@ -3199,9 +3254,11 @@ VIDEO_UPDATE( model2 )
 
 	fillbitmap( bitmap, Machine->pens[ 0 ], cliprect );
 
-	/* as MAME: the low priority pixels of the tile layers, back to front
-	   (tilemap B, layers 3 and 2, then A, layers 1 and 0), the polygons over
-	   them, then the high priority pixels of the tile layers over all */
+	/*
+	 * as MAME: the low priority pixels of the tile layers, back to front
+	 * (tilemap B, layers 3 and 2, then A, layers 1 and 0), the polygons over
+	 * them, then the high priority pixels of the tile layers over all
+	 */
 	for( layer = 3; layer >= 0; layer-- )
 		sys24_tile_draw( bitmap, cliprect, layer << 1, 0, 0 );
 

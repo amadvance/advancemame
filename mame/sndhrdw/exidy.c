@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Exidy 6502 hardware
-
-*************************************************************************/
+/*
+ * Exidy 6502 hardware
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -15,12 +13,6 @@
 #include "exidy.h"
 
 
-
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
 #define CRYSTAL_OSC			(3579545)
 #define SH8253_CLOCK		(CRYSTAL_OSC/2)
@@ -38,12 +30,6 @@ enum
 };
 
 
-
-/*************************************
- *
- *  Local variables
- *
- *************************************/
 
 /* IRQ variables */
 static UINT8 pia_irq_state;
@@ -109,12 +95,6 @@ static double freq_to_step;
 
 
 
-/*************************************
- *
- *  PIA interface
- *
- *************************************/
-
 static void exidy_irq(int state);
 
 WRITE8_HANDLER(victory_sound_response_w);
@@ -147,12 +127,6 @@ static const pia6821_interface victory_pia_0_intf =
 
 
 
-/*************************************
- *
- *  Interrupt generation helpers
- *
- *************************************/
-
 INLINE void update_irq_state(void)
 {
 	cpunum_set_input_line(1, M6502_IRQ_LINE, (pia_irq_state | riot_irq_state) ? ASSERT_LINE : CLEAR_LINE);
@@ -166,12 +140,6 @@ static void exidy_irq(int state)
 }
 
 
-
-/*************************************
- *
- *  6840 clock counting helper
- *
- *************************************/
 
 INLINE void sh6840_apply_clock(struct sh6840_timer_channel *t, int clocks)
 {
@@ -222,12 +190,6 @@ INLINE void sh6840_apply_clock(struct sh6840_timer_channel *t, int clocks)
 
 
 
-/*************************************
- *
- *  Noise generation helper
- *
- *************************************/
-
 INLINE int sh6840_update_noise(int clocks)
 {
 	UINT8 history = sh6840_noise_history;
@@ -254,12 +216,6 @@ INLINE int sh6840_update_noise(int clocks)
 }
 
 
-
-/*************************************
- *
- *  Core sound generation
- *
- *************************************/
 
 static void exidy_stream_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
 {
@@ -367,12 +323,6 @@ static void exidy_stream_update(void *param, stream_sample_t **inputs, stream_sa
 
 
 
-/*************************************
- *
- *  Sound startup routines
- *
- *************************************/
-
 static void riot_interrupt(int parm);
 
 static void *common_start(void)
@@ -444,12 +394,6 @@ void *victory_sh_start(int clock, const struct CustomSound_interface *config)
 
 
 
-/*************************************
- *
- *  6532 RIOT timer callback
- *
- *************************************/
-
 static void riot_interrupt(int parm)
 {
 	/* if we're doing the initial interval counting... */
@@ -474,12 +418,6 @@ static void riot_interrupt(int parm)
 }
 
 
-
-/*************************************
- *
- *  6532 RIOT write handler
- *
- *************************************/
 
 WRITE8_HANDLER( exidy_shriot_w )
 {
@@ -553,12 +491,6 @@ WRITE8_HANDLER( exidy_shriot_w )
 
 
 
-/*************************************
- *
- *  6532 RIOT read handler
- *
- *************************************/
-
 READ8_HANDLER( exidy_shriot_r )
 {
 	/* mask to the low 7 bits */
@@ -625,12 +557,6 @@ READ8_HANDLER( exidy_shriot_r )
 
 
 
-/*************************************
- *
- *  8253 timer handlers
- *
- *************************************/
-
 WRITE8_HANDLER( exidy_sh8253_w )
 {
 	int chan;
@@ -675,12 +601,6 @@ READ8_HANDLER( exidy_sh8253_r )
 }
 
 
-
-/*************************************
- *
- *  6840 timer handlers
- *
- *************************************/
 
 READ8_HANDLER( exidy_sh6840_r )
 {
@@ -733,12 +653,6 @@ WRITE8_HANDLER( exidy_sh6840_w )
 
 
 
-/*************************************
- *
- *  External sound effect controls
- *
- *************************************/
-
 WRITE8_HANDLER( exidy_sfxctrl_w )
 {
 	stream_update(exidy_stream, 0);
@@ -760,24 +674,12 @@ WRITE8_HANDLER( exidy_sfxctrl_w )
 
 
 
-/*************************************
- *
- *  Sound filter control
- *
- *************************************/
-
 WRITE8_HANDLER( exidy_sound_filter_w )
 {
 	logerror("exidy_sound_filter_w = %02X\n", data);
 }
 
 
-
-/*************************************
- *
- *  CVSD sound for Mouse Trap
- *
- *************************************/
 
 WRITE8_HANDLER( mtrap_voiceio_w )
 {

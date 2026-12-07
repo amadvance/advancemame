@@ -1,13 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-    commodore c128 home computer
-
-	peter.trauner@jk.uni-linz.ac.at
-    documentation:
- 	 iDOC (http://www.softwolves.pp.se/idoc)
-           Christian Janoff  mepk@c64.org
-***************************************************************************/
+/*
+ * commodore c128 home computer
+ *
+ * peter.trauner@jk.uni-linz.ac.at
+ * documentation:
+ *  iDOC (http://www.softwolves.pp.se/idoc)
+ *        Christian Janoff  mepk@c64.org
+ */
 #ifndef __C128_H_
 #define __C128_H_
 

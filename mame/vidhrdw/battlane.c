@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Leaman
-/***************************************************************************
-
-    Battle Lane Vol. 5
-
-***************************************************************************/
+/*
+ * Battle Lane Vol. 5
+ */
 
 #include "driver.h"
 
@@ -18,14 +16,13 @@ extern int battlane_cpu_control;
 
 static mame_bitmap *screen_bitmap;
 
-/*
-    Video control register
-
-        0x80    = low bit of blue component (taken when writing to palette)
-        0x0e    = Bitmap plane (bank?) select  (0-7)
-        0x01    = Scroll MSB
-*/
-
+/**
+ * Video control register
+ *
+ *     0x80    = low bit of blue component (taken when writing to palette)
+ *     0x0e    = Bitmap plane (bank?) select  (0-7)
+ *     0x01    = Scroll MSB
+ */
 WRITE8_HANDLER( battlane_palette_w )
 {
 	int r, g, b;
@@ -118,33 +115,30 @@ static void get_tile_info_bg(int tile_index)
 static UINT32 battlane_tilemap_scan_rows_2x2( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
 {
 	/*
-            Tilemap Memory Organization
-
-         0              15 16            31
-        +-----------------+----------------+
-        |0              15|256             |0
-        |                 |                |
-        |     screen 0    |    screen 1    |
-        |                 |                |
-        |240           255|             511|15
-        +-----------------+----------------+
-        |512              |768             |16
-        |                 |                |
-        |     screen 2    |    screen 3    |
-        |                 |                |
-        |              767|            1023|31
-        +-----------------+-----------------
-
-    */
+	 *     Tilemap Memory Organization
+	 *
+	 *  0              15 16            31
+	 * +-----------------+----------------+
+	 * |0              15|256             |0
+	 * |                 |                |
+	 * |     screen 0    |    screen 1    |
+	 * |                 |                |
+	 * |240           255|             511|15
+	 * +-----------------+----------------+
+	 * |512              |768             |16
+	 * |                 |                |
+	 * |     screen 2    |    screen 3    |
+	 * |                 |                |
+	 * |              767|            1023|31
+	 * +-----------------+-----------------
+	 */
 
 	return (row & 0xf) * 16 + (col & 0xf) + (row & 0x10) * 32 + (col & 0x10) * 16;
 }
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( battlane )
 {
 	bg_tilemap = tilemap_create(get_tile_info_bg, battlane_tilemap_scan_rows_2x2,
@@ -168,15 +162,15 @@ static void battlane_draw_sprites( mame_bitmap *bitmap )
 	for (offs = 0; offs < 0x100; offs += 4)
 	{
 		/*
-            0x80 = Bank 2
-            0x40 =
-            0x20 = Bank 1
-            0x10 = Y Double
-            0x08 = Color
-            0x04 = X Flip
-            0x02 = Y Flip
-            0x01 = Sprite Enable
-        */
+		 * 0x80 = Bank 2
+		 * 0x40 =
+		 * 0x20 = Bank 1
+		 * 0x10 = Y Double
+		 * 0x08 = Color
+		 * 0x04 = X Flip
+		 * 0x02 = Y Flip
+		 * 0x01 = Sprite Enable
+		 */
 
 		attr = battlane_spriteram[offs + 1];
 		code = battlane_spriteram[offs + 3];
@@ -253,7 +247,7 @@ static void battlane_draw_fg_bitmap( mame_bitmap *bitmap )
 
 VIDEO_UPDATE( battlane )
 {
-	tilemap_mark_all_tiles_dirty(bg_tilemap); // HACK
+	tilemap_mark_all_tiles_dirty(bg_tilemap); /* HACK */
 
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	battlane_draw_sprites(bitmap);

@@ -1,83 +1,75 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Pierpaolo Prazzoli
 /*
-
-Calorie-Kun
-Sega, 1986
-
-PCB Layout
-----------
-
-Top PCB
-
-
-837-6077  171-5381
-|--------------------------------------------|
-|                    Z80             YM2149  |
-|                                            |
-|                    2016            YM2149  |
-|                                            |
-|10079    10077      10075           YM2149  |
-|    10078    10076                          |
-|                                           -|
-|                                          |
-|                    2114                   -|
-|                                           1|
-|                    2114                   8|
-|                                           W|
-|                    2114                   A|
-|                                           Y|
-|                                           -|
-|                                          |
-|                                    DSW2(8)-|
-|           10082   10081   10080            |
-|2016                                DSW1(8) |
-|--------------------------------------------|
-
-Notes:
-      Z80 clock   : 3.000MHz
-      YM2149 clock: 1.500MHz
-      VSync       : 60Hz
-      2016        : 2K x8 SRAM
-      2114        : 1K x4 SRAM
-
-
-
-Bottom PCB
-
-
-837-6076  171-5380
-|--------------------------------------------|
-|                            12MHz           |
-|                                            |
-|                                            |
-|                                            |
-|                                            |
-|                                            |
-|                                            |
-| 10074                               10071  |
-|               NEC                          |
-| 10073      D317-0004   4MHz         10070  |
-|                                            |
-| 10072                               10069  |
-|                                            |
-| 2016         2114      6148                |
-|                                            |
-| 2016         2114      6148                |
-|                                            |
-|                        6148                |
-|                        6148                |
-|--------------------------------------------|
-Notes:
-      317-0004 clock: 4.000MHz
-      2016          : 2K x8 SRAM
-      2114          : 1K x4 SRAM
-      6148          : 1K x4 SRAM
-
-
- driver by David Haywood and Pierpaolo Prazzoli
-
-*/
+ * Calorie-Kun
+ * Sega, 1986
+ *
+ * PCB Layout
+ *
+ * Top PCB
+ *
+ * 837-6077  171-5381
+ * |--------------------------------------------|
+ * |                    Z80             YM2149  |
+ * |                                            |
+ * |                    2016            YM2149  |
+ * |                                            |
+ * |10079    10077      10075           YM2149  |
+ * |    10078    10076                          |
+ * |                                           -|
+ * |                                          |
+ * |                    2114                   -|
+ * |                                           1|
+ * |                    2114                   8|
+ * |                                           W|
+ * |                    2114                   A|
+ * |                                           Y|
+ * |                                           -|
+ * |                                          |
+ * |                                    DSW2(8)-|
+ * |           10082   10081   10080            |
+ * |2016                                DSW1(8) |
+ * |--------------------------------------------|
+ *
+ * Notes:
+ *       Z80 clock   : 3.000MHz
+ *       YM2149 clock: 1.500MHz
+ *       VSync       : 60Hz
+ *       2016        : 2K x8 SRAM
+ *       2114        : 1K x4 SRAM
+ *
+ * Bottom PCB
+ *
+ * 837-6076  171-5380
+ * |--------------------------------------------|
+ * |                            12MHz           |
+ * |                                            |
+ * |                                            |
+ * |                                            |
+ * |                                            |
+ * |                                            |
+ * |                                            |
+ * | 10074                               10071  |
+ * |               NEC                          |
+ * | 10073      D317-0004   4MHz         10070  |
+ * |                                            |
+ * | 10072                               10069  |
+ * |                                            |
+ * | 2016         2114      6148                |
+ * |                                            |
+ * | 2016         2114      6148                |
+ * |                                            |
+ * |                        6148                |
+ * |                        6148                |
+ * |--------------------------------------------|
+ * Notes:
+ *       317-0004 clock: 4.000MHz
+ *       2016          : 2K x8 SRAM
+ *       2114          : 1K x4 SRAM
+ *       6148          : 1K x4 SRAM
+ *
+ *  driver by David Haywood and Pierpaolo Prazzoli
+ */
 
 #include "driver.h"
 #include "machine/segacrpt.h"
@@ -235,7 +227,7 @@ static ADDRESS_MAP_START( calorie_sound_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x01, 0x01) AM_READWRITE(AY8910_read_port_0_r, AY8910_write_port_0_w)
 	AM_RANGE(0x10, 0x10) AM_WRITE(AY8910_control_port_1_w)
 	AM_RANGE(0x11, 0x11) AM_READWRITE(AY8910_read_port_1_r, AY8910_write_port_1_w)
-	// 3rd ?
+	/* 3rd ? */
 	AM_RANGE(0x00, 0xff) AM_WRITE(bogus_w)
 ADDRESS_MAP_END
 

@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Frank Palazzolo, Aaron Giles, Jonathan Gevaryahu, Raphael Nabet, Couriersud, Michael Zapf
-/**********************************************************************************************
-
-     TMS5220 simulator
-
-     Written for MAME by Frank Palazzolo
-     With help from Neill Corlett
-     Additional tweaking by Aaron Giles
-
-***********************************************************************************************/
+/*
+ * TMS5220 simulator
+ *
+ * Written for MAME by Frank Palazzolo
+ * With help from Neill Corlett
+ * Additional tweaking by Aaron Giles
+ */
 
 #include "sndintrf.h"
 #include "tms5220.h"
@@ -18,11 +16,11 @@
 #include "tms5220r.c"
 
 /*
-  Changes by R. Nabet
-   * added Speech ROM support
-   * modified code so that the beast only start speaking at the start of next frame, like the data
-     sheet says
-*/
+ * Changes by R. Nabet
+ *  * added Speech ROM support
+ *  * modified code so that the beast only start speaking at the start of next frame, like the data
+ *    sheet says
+ */
 #define USE_OBSOLETE_HACK 0
 
 
@@ -47,12 +45,12 @@ struct tms5220
 
 	/* these contain global status bits */
 	/*
-        R Nabet : speak_external is only set when a speak external command is going on.
-        tms5220_speaking is set whenever a speak or speak external command is going on.
-        Note that we really need to do anything in tms5220_process and play samples only when
-        tms5220_speaking is true.  Else, we can play nothing as well, which is a
-        speed-up...
-    */
+	 * R Nabet : speak_external is only set when a speak external command is going on.
+	 * tms5220_speaking is set whenever a speak or speak external command is going on.
+	 * Note that we really need to do anything in tms5220_process and play samples only when
+	 * tms5220_speaking is true.  Else, we can play nothing as well, which is a
+	 * speed-up...
+	 */
 	UINT8 tms5220_speaking;	/* Speak or Speak External command in progress */
 	UINT8 speak_external;	/* Speak External command in progress */
 	#if USE_OBSOLETE_HACK
@@ -101,16 +99,21 @@ struct tms5220
 	int (*read_callback)(int count);
 	void (*load_address_callback)(int data);
 	void (*read_and_branch_callback)(void);
-	UINT8 schedule_dummy_read;			/* set after each load address, so that next read operation
-                                              is preceded by a dummy read */
+	UINT8 schedule_dummy_read;
+	/*
+	 * set after each load address, so that next read operation
+	 * is preceded by a dummy read
+	 */
 
 	UINT8 data_register;				/* data register, used by read command */
 	UINT8 RDB_flag;					/* whether we should read data register or status register */
 
 	/* flag for tms0285 emulation */
-	/* The tms0285 is an early variant of the tms5220 used in the ti-99/4(a)
-    computer.  The exact relationship of this chip with tms5200 & tms5220 is
-    unknown, but it seems to use slightly different tables for LPC parameters. */
+	/*
+	 * The tms0285 is an early variant of the tms5220 used in the ti-99/4(a)
+	 * computer.  The exact relationship of this chip with tms5200 & tms5220 is
+	 * unknown, but it seems to use slightly different tables for LPC parameters.
+	 */
 	tms5220_variant variant;
 };
 
@@ -186,12 +189,9 @@ void tms5220_destroy(void *chip)
 	free(chip);
 }
 
-/**********************************************************************************************
-
-     tms5220_reset -- resets the TMS5220
-
-***********************************************************************************************/
-
+/**
+ * tms5220_reset -- resets the TMS5220
+ */
 void tms5220_reset_chip(void *chip)
 {
 	struct tms5220 *tms = chip;
@@ -232,12 +232,9 @@ void tms5220_reset_chip(void *chip)
 
 
 
-/**********************************************************************************************
-
-     tms5220_set_irq -- sets the interrupt handler
-
-***********************************************************************************************/
-
+/**
+ * Sets the interrupt handler
+ */
 void tms5220_set_irq(void *chip, void (*func)(int))
 {
 	struct tms5220 *tms = chip;
@@ -245,12 +242,9 @@ void tms5220_set_irq(void *chip, void (*func)(int))
 }
 
 
-/**********************************************************************************************
-
-     tms5220_set_read -- sets the speech ROM read handler
-
-***********************************************************************************************/
-
+/**
+ * Sets the speech ROM read handler
+ */
 void tms5220_set_read(void *chip, int (*func)(int))
 {
 	struct tms5220 *tms = chip;
@@ -258,12 +252,9 @@ void tms5220_set_read(void *chip, int (*func)(int))
 }
 
 
-/**********************************************************************************************
-
-     tms5220_set_load_address -- sets the speech ROM load address handler
-
-***********************************************************************************************/
-
+/**
+ * Sets the speech ROM load address handler
+ */
 void tms5220_set_load_address(void *chip, void (*func)(int))
 {
 	struct tms5220 *tms = chip;
@@ -271,12 +262,9 @@ void tms5220_set_load_address(void *chip, void (*func)(int))
 }
 
 
-/**********************************************************************************************
-
-     tms5220_set_read_and_branch -- sets the speech ROM read and branch handler
-
-***********************************************************************************************/
-
+/**
+ * Sets the speech ROM read and branch handler
+ */
 void tms5220_set_read_and_branch(void *chip, void (*func)(void))
 {
 	struct tms5220 *tms = chip;
@@ -284,12 +272,9 @@ void tms5220_set_read_and_branch(void *chip, void (*func)(void))
 }
 
 
-/**********************************************************************************************
-
-     tms5220_set_variant -- sets the tms5220 core to emulate its buggy forerunner, the tms0285
-
-***********************************************************************************************/
-
+/**
+ * Sets the tms5220 core to emulate its buggy forerunner, the tms0285
+ */
 void tms5220_set_variant(void *chip, tms5220_variant new_variant)
 {
 	struct tms5220 *tms = chip;
@@ -297,12 +282,9 @@ void tms5220_set_variant(void *chip, tms5220_variant new_variant)
 }
 
 
-/**********************************************************************************************
-
-     tms5220_data_write -- handle a write to the TMS5220
-
-***********************************************************************************************/
-
+/**
+ * Handle a write to the TMS5220
+ */
 void tms5220_data_write(void *chip, int data)
 {
 	struct tms5220 *tms = chip;
@@ -325,8 +307,10 @@ void tms5220_data_write(void *chip, int data)
         if (DEBUG_5220) logerror("Ran out of room in the FIFO!\n");
     }
 
-    /* TALK must change with the ninth FIFO byte, before the next audio sample.
-       Otherwise a fast status poll sees idle and terminates the speech transfer. */
+    /*
+     * TALK must change with the ninth FIFO byte, before the next audio sample.
+     * Otherwise a fast status poll sees idle and terminates the speech transfer.
+     */
     if (tms->speak_external && !tms->talk_status && tms->fifo_count >= 9)
     {
         tms->talk_status = 1;
@@ -342,29 +326,26 @@ void tms5220_data_write(void *chip, int data)
 }
 
 
-/**********************************************************************************************
-
-     tms5220_status_read -- read status or data from the TMS5220
-
-      From the data sheet:
-        bit 0 = TS - Talk Status is active (high) when the VSP is processing speech data.
-                Talk Status goes active at the initiation of a Speak command or after nine
-                bytes of data are loaded into the FIFO following a Speak External command. It
-                goes inactive (low) when the stop code (Energy=1111) is processed, or
-                immediately by a buffer empty condition or a reset command.
-        bit 1 = BL - Buffer Low is active (high) when the FIFO buffer is more than half empty.
-                Buffer Low is set when the "Last-In" byte is shifted down past the half-full
-                boundary of the stack. Buffer Low is cleared when data is loaded to the stack
-                so that the "Last-In" byte lies above the half-full boundary and becomes the
-                ninth data byte of the stack.
-        bit 2 = BE - Buffer Empty is active (high) when the FIFO buffer has run out of data
-                while executing a Speak External command. Buffer Empty is set when the last bit
-                of the "Last-In" byte is shifted out to the Synthesis Section. This causes
-                Talk Status to be cleared. Speed is terminated at some abnormal point and the
-                Speak External command execution is terminated.
-
-***********************************************************************************************/
-
+/**
+ * Read status or data from the TMS5220
+ *
+ *  From the data sheet:
+ *    bit 0 = TS - Talk Status is active (high) when the VSP is processing speech data.
+ *            Talk Status goes active at the initiation of a Speak command or after nine
+ *            bytes of data are loaded into the FIFO following a Speak External command. It
+ *            goes inactive (low) when the stop code (Energy=1111) is processed, or
+ *            immediately by a buffer empty condition or a reset command.
+ *    bit 1 = BL - Buffer Low is active (high) when the FIFO buffer is more than half empty.
+ *            Buffer Low is set when the "Last-In" byte is shifted down past the half-full
+ *            boundary of the stack. Buffer Low is cleared when data is loaded to the stack
+ *            so that the "Last-In" byte lies above the half-full boundary and becomes the
+ *            ninth data byte of the stack.
+ *    bit 2 = BE - Buffer Empty is active (high) when the FIFO buffer has run out of data
+ *            while executing a Speak External command. Buffer Empty is set when the last bit
+ *            of the "Last-In" byte is shifted out to the Synthesis Section. This causes
+ *            Talk Status to be cleared. Speed is terminated at some abnormal point and the
+ *            Speak External command execution is terminated.
+ */
 int tms5220_status_read(void *chip)
 {
 	struct tms5220 *tms = chip;
@@ -388,12 +369,9 @@ int tms5220_status_read(void *chip)
 
 
 
-/**********************************************************************************************
-
-     tms5220_ready_read -- returns the ready state of the TMS5220
-
-***********************************************************************************************/
-
+/**
+ * Returns the ready state of the TMS5220
+ */
 int tms5220_ready_read(void *chip)
 {
 	struct tms5220 *tms = chip;
@@ -401,12 +379,9 @@ int tms5220_ready_read(void *chip)
 }
 
 
-/**********************************************************************************************
-
-     tms5220_ready_read -- returns the number of cycles until ready is asserted
-
-***********************************************************************************************/
-
+/**
+ * tms5220_ready_read -- returns the number of cycles until ready is asserted
+ */
 int tms5220_cycles_to_ready(void *chip)
 {
 	struct tms5220 *tms = chip;
@@ -428,14 +403,20 @@ int tms5220_cycles_to_ready(void *chip)
 			/* read energy */
 			val = (tms->fifo[tms->fifo_head] >> tms->fifo_bits_taken) & 0xf;
 			if (val == 0)
-				/* 0 -> silence frame: we will only read 4 bits, and we will
-                therefore need to read another frame before the FIFO is not
-                full any more */
+				/*
+				 * 0 -> silence frame: we will only read 4 bits, and we will
+				 * therefore need to read another frame before the FIFO is not
+				 * full any more
+				 */
 				answer += 200;
-			/* 15 -> stop frame, we will only read 4 bits, but the FIFO will
-            we cleared */
-			/* otherwise, we need to parse the repeat flag (1 bit) and the
-            pitch (6 bits), so everything will be OK. */
+			/*
+			 * 15 -> stop frame, we will only read 4 bits, but the FIFO will
+			 * we cleared
+			 */
+			/*
+			 * otherwise, we need to parse the repeat flag (1 bit) and the
+			 * pitch (6 bits), so everything will be OK.
+			 */
 		}
 	}
 
@@ -443,12 +424,9 @@ int tms5220_cycles_to_ready(void *chip)
 }
 
 
-/**********************************************************************************************
-
-     tms5220_int_read -- returns the interrupt state of the TMS5220
-
-***********************************************************************************************/
-
+/**
+ * Returns the interrupt state of the TMS5220
+ */
 int tms5220_int_read(void *chip)
 {
 	struct tms5220 *tms = chip;
@@ -457,12 +435,9 @@ int tms5220_int_read(void *chip)
 
 
 
-/**********************************************************************************************
-
-     tms5220_process -- fill the buffer with a specific number of samples
-
-***********************************************************************************************/
-
+/**
+ * Fill the buffer with a specific number of samples
+ */
 void tms5220_process(void *chip, INT16 *buffer, unsigned int size)
 {
 	struct tms5220 *tms = chip;
@@ -472,8 +447,10 @@ void tms5220_process(void *chip, INT16 *buffer, unsigned int size)
 tryagain:
 
     /* if we're not speaking, parse commands */
-	/*while (!tms->speak_external && tms->fifo_count > 0)
-        process_command(tms);*/
+	/*
+	 * while (!tms->speak_external && tms->fifo_count > 0)
+	 *   process_command(tms);
+	 */
 
     /* if we're empty and still not speaking, fill with nothingness */
 	if ((!tms->tms5220_speaking) && (!tms->last_frame))
@@ -676,12 +653,9 @@ empty:
 
 
 
-/**********************************************************************************************
-
-     process_command -- extract a byte from the FIFO and interpret it as a command
-
-***********************************************************************************************/
-
+/**
+ * Extract a byte from the FIFO and interpret it as a command
+ */
 static void process_command(struct tms5220 *tms)
 {
     unsigned char cmd;
@@ -724,8 +698,10 @@ static void process_command(struct tms5220 *tms)
 			break;
 
 		case 0x40 : /* load address */
-			/* tms5220 data sheet says that if we load only one 4-bit nibble, it won't work.
-              This code does not care about this. */
+			/*
+			 * tms5220 data sheet says that if we load only one 4-bit nibble, it won't work.
+			 * This code does not care about this.
+			 */
 			if (tms->load_address_callback)
 				(*tms->load_address_callback)(cmd & 0x0f);
 			tms->schedule_dummy_read = TRUE;
@@ -783,12 +759,9 @@ static void process_command(struct tms5220 *tms)
 
 
 
-/**********************************************************************************************
-
-     extract_bits -- extract a specific number of bits from the FIFO
-
-***********************************************************************************************/
-
+/**
+ * Extract a specific number of bits from the FIFO
+ */
 static int extract_bits(struct tms5220 *tms, int count)
 {
     int val = 0;
@@ -820,12 +793,9 @@ static int extract_bits(struct tms5220 *tms, int count)
 
 
 
-/**********************************************************************************************
-
-     parse_frame -- parse a new frame's worth of data; returns 0 if not enough bits in buffer
-
-***********************************************************************************************/
-
+/**
+ * Parse a new frame's worth of data; returns 0 if not enough bits in buffer
+ */
 static int parse_frame(struct tms5220 *tms, int the_first_frame)
 {
 	int bits = 0;	/* number of bits in FIFO (speak external only) */
@@ -848,7 +818,7 @@ static int parse_frame(struct tms5220 *tms, int the_first_frame)
 
     /* if the previous frame was a stop frame, don't do anything */
 	if ((! the_first_frame) && (tms->old_energy == (energytable[15] >> 6)))
-		/*return 1;*/
+		/* return 1; */
 	{
 		tms->buffer_empty = 1;
 		return 1;
@@ -998,12 +968,9 @@ ranout:
 
 
 
-/**********************************************************************************************
-
-     check_buffer_low -- check to see if the buffer low flag should be on or off
-
-***********************************************************************************************/
-
+/**
+ * Check to see if the buffer low flag should be on or off
+ */
 static void check_buffer_low(struct tms5220 *tms)
 {
     /* did we just become low? */
@@ -1028,12 +995,9 @@ static void check_buffer_low(struct tms5220 *tms)
 
 
 
-/**********************************************************************************************
-
-     set_interrupt_state -- generate an interrupt
-
-***********************************************************************************************/
-
+/**
+ * Generate an interrupt
+ */
 static void set_interrupt_state(struct tms5220 *tms, int state)
 {
     if (tms->irq_func && state != tms->irq_pin)

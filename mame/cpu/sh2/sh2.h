@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller, zanac
-/*****************************************************************************
+/*
+ *  sh2.h
+ *  Portable Hitachi SH-2 (SH7600 family) emulator interface
  *
- *   sh2.h
- *   Portable Hitachi SH-2 (SH7600 family) emulator interface
+ *  Copyright (c) 2000 Juergen Buchmueller <pullmoll@t-online.de>,
+ *  all rights reserved.
  *
- *   Copyright (c) 2000 Juergen Buchmueller <pullmoll@t-online.de>,
- *   all rights reserved.
- *
- *  This work is based on <tiraniddo@hotmail.com> C/C++ implementation of
- *  the SH-2 CPU core and was heavily changed to the MAME CPU requirements.
- *  Thanks also go to Chuck Mason <chukjr@sundail.net> and Olivier Galibert
- *  <galibert@pobox.com> for letting me peek into their SEMU code :-)
- *
- *****************************************************************************/
+ * This work is based on <tiraniddo@hotmail.com> C/C++ implementation of
+ * the SH-2 CPU core and was heavily changed to the MAME CPU requirements.
+ * Thanks also go to Chuck Mason <chukjr@sundail.net> and Olivier Galibert
+ * <galibert@pobox.com> for letting me peek into their SEMU code :-)
+ */
 
 #ifndef _SH2_H
 #define _SH2_H
@@ -69,11 +67,13 @@ extern void sh2_get_info(UINT32 state, union cpuinfo *info);
 WRITE32_HANDLER( sh2_internal_w );
 READ32_HANDLER( sh2_internal_r );
 
-/* optional recompiler (sh2jit.c): a driver declares the RAM the CPUs run
-   from and read directly ('base': host memory of 'start', as the memory
-   system keeps it), then enables it; anything else stays with the
-   interpreter. Writes the driver makes there by other means than the
-   CPUs (DMA) must be reported with sh2_jit_ram_written. */
+/*
+ * optional recompiler (sh2jit.c): a driver declares the RAM the CPUs run
+ * from and read directly ('base': host memory of 'start', as the memory
+ * system keeps it), then enables it; anything else stays with the
+ * interpreter. Writes the driver makes there by other means than the
+ * CPUs (DMA) must be reported with sh2_jit_ram_written.
+ */
 int sh2_jit_available(void);
 void sh2_jit_add_fastram(offs_t start, offs_t end, int readonly, void *base);
 void sh2_jit_set(int enable);

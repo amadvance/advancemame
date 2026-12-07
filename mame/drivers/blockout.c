@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Block Out
-
-driver by Nicola Salmoria
-
-***************************************************************************/
+/*
+ * Block Out
+ *
+ * driver by Nicola Salmoria
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -302,7 +300,9 @@ INPUT_PORTS_START( agress )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
 
-/* handler called by the 2151 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 2151 emulator when the internal timers cause an IRQ
+ */
 static void blockout_irq_handler(int irq)
 {
 	cpunum_set_input_line_and_vector(1,0,irq ? ASSERT_LINE : CLEAR_LINE,0xff);
@@ -353,12 +353,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( blockout )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 2*128k for 68000 code */
 	ROM_LOAD16_BYTE( "bo29a0-2.bin", 0x00000, 0x20000, CRC(b0103427) SHA1(53cac2adc04783abbde21e9f3c0e655f22f68f69) )
@@ -405,59 +399,56 @@ ROM_START( blckoutj )
 ROM_END
 
 /*
-
-Agress
-Palco System Corp., 1991
-
-This game runs on an original unmodified Technos 'Block Out' PCB.
-All of the Technos identifications are hidden under 'Palco' or 'Agress' stickers.
-
-PCB Layout (Applies to both Agress and Block Out)
-----------
-
-PS-05307 (sticker)
-TA-0029-P1-02 (printed on Block Out PCB under the sticker)
-|--------------------------------------------------------|
-| M51516            YM2151                    3.579545MHz|
-|           YM3012     6116                              |
-|   MB3615  1.056MHz   PALCO3.73            20MHz        |
-|           M6295                                        |
-|   MB3615                            82S129PR.25  28MHz |
-|           PALCO4.78                                    |
-|                      Z80            |-------|          |
-|                                     |TECHNOS|          |
-|J         2018     6264              |TJ-001 |          |
-|A                                    |(QFP80)|          |
-|M         2018                       |-------|          |
-|M                                                       |
-|A                  6264                                 |
-|                               MB81461-12               |
-|                               MB81461-12               |
-|                               MB81461-12               |
-|                               MB81461-12               |
-|                               MB81461-12               |
-|  DSW1(8)                      MB81461-12               |
-|                               MB81461-12               |
-|  DSW2(8)                      MB81461-12               |
-|         PALCO2.91                                      |
-|                 PALCO1.81               68000          |
-|--------------------------------------------------------|
-Notes:
-      68000 clock : 10.000MHz
-      Z80 clock   : 3.579545MHz
-      M6295 clock : 1.056MHz, sample rate = 1056000 / 132
-      YM2151 clock: 3.579545MHz
-      VSync       : 58Hz
-
-      PROM is used for video timing etc, without it, no graphics are displayed,
-      only 'Insert Coin' and the manufacturer text/year on the title screen.
-
-      palco1.81 \ Main program   27C010
-      palco2.91 /                  "
-      palco3.73   OKI samples    27C256
-      palco4.78   Z80 program    27C010
-
-*/
+ * Agress
+ * Palco System Corp., 1991
+ *
+ * This game runs on an original unmodified Technos 'Block Out' PCB.
+ * All of the Technos identifications are hidden under 'Palco' or 'Agress' stickers.
+ *
+ * PCB Layout (Applies to both Agress and Block Out)
+ *
+ * PS-05307 (sticker)
+ * TA-0029-P1-02 (printed on Block Out PCB under the sticker)
+ * |--------------------------------------------------------|
+ * | M51516            YM2151                    3.579545MHz|
+ * |           YM3012     6116                              |
+ * |   MB3615  1.056MHz   PALCO3.73            20MHz        |
+ * |           M6295                                        |
+ * |   MB3615                            82S129PR.25  28MHz |
+ * |           PALCO4.78                                    |
+ * |                      Z80            |-------|          |
+ * |                                     |TECHNOS|          |
+ * |J         2018     6264              |TJ-001 |          |
+ * |A                                    |(QFP80)|          |
+ * |M         2018                       |-------|          |
+ * |M                                                       |
+ * |A                  6264                                 |
+ * |                               MB81461-12               |
+ * |                               MB81461-12               |
+ * |                               MB81461-12               |
+ * |                               MB81461-12               |
+ * |                               MB81461-12               |
+ * |  DSW1(8)                      MB81461-12               |
+ * |                               MB81461-12               |
+ * |  DSW2(8)                      MB81461-12               |
+ * |         PALCO2.91                                      |
+ * |                 PALCO1.81               68000          |
+ * |--------------------------------------------------------|
+ * Notes:
+ *       68000 clock : 10.000MHz
+ *       Z80 clock   : 3.579545MHz
+ *       M6295 clock : 1.056MHz, sample rate = 1056000 / 132
+ *       YM2151 clock: 3.579545MHz
+ *       VSync       : 58Hz
+ *
+ *       PROM is used for video timing etc, without it, no graphics are displayed,
+ *       only 'Insert Coin' and the manufacturer text/year on the title screen.
+ *
+ *       palco1.81 \ Main program   27C010
+ *       palco2.91 /                  "
+ *       palco3.73   OKI samples    27C256
+ *       palco4.78   Z80 program    27C010
+ */
 
 ROM_START( agress )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 2*128k for 68000 code */
@@ -474,7 +465,7 @@ ROM_START( agress )
 	ROM_LOAD( "82s129pr.25",   0x0000, 0x0100, CRC(b25bbda7) SHA1(840f1470886bd0019db3cd29e3d1d80205a65f48) )	/* unknown */
 ROM_END
 
-// this is probably an original English version with copyright year hacked
+/* this is probably an original English version with copyright year hacked */
 ROM_START( agressb )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 2*128k for 68000 code */
 	ROM_LOAD16_BYTE( "palco1.ic81",  0x00000, 0x20000, CRC(a1875175) SHA1(6c9946bcd4fe7987d4f817ea25bfc76432188883) )

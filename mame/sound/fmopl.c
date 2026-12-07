@@ -1,73 +1,68 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski,Tatsuyuki Satoh
 /*
-**
-** File: fmopl.c - software implementation of FM sound generator
-**                                            types OPL and OPL2
-**
-** Copyright (C) 2002,2003 Jarek Burczynski (bujar at mame dot net)
-** Copyright (C) 1999,2000 Tatsuyuki Satoh , MultiArcadeMachineEmulator development
-**
-** Version 0.72
-**
-
-Revision History:
-
-04-08-2003 Jarek Burczynski:
- - removed BFRDY hack. BFRDY is busy flag, and it should be 0 only when the chip
-   handles memory read/write or during the adpcm synthesis when the chip
-   requests another byte of ADPCM data.
-
-24-07-2003 Jarek Burczynski:
- - added a small hack for Y8950 status BFRDY flag (bit 3 should be set after
-   some (unknown) delay). Right now it's always set.
-
-14-06-2003 Jarek Burczynski:
- - implemented all of the status register flags in Y8950 emulation
- - renamed Y8950SetDeltaTMemory() parameters from _rom_ to _mem_ since
-   they can be either RAM or ROM
-
-08-10-2002 Jarek Burczynski (thanks to Dox for the YM3526 chip)
- - corrected YM3526Read() to always set bit 2 and bit 1
-   to HIGH state - identical to YM3812Read (verified on real YM3526)
-
-04-28-2002 Jarek Burczynski:
- - binary exact Envelope Generator (verified on real YM3812);
-   compared to YM2151: the EG clock is equal to internal_clock,
-   rates are 2 times slower and volume resolution is one bit less
- - modified interface functions (they no longer return pointer -
-   that's internal to the emulator now):
-    - new wrapper functions for OPLCreate: YM3526Init(), YM3812Init() and Y8950Init()
- - corrected 'off by one' error in feedback calculations (when feedback is off)
- - enabled waveform usage (credit goes to Vlad Romascanu and zazzal22)
- - speeded up noise generator calculations (Nicola Salmoria)
-
-03-24-2002 Jarek Burczynski (thanks to Dox for the YM3812 chip)
- Complete rewrite (all verified on real YM3812):
- - corrected sin_tab and tl_tab data
- - corrected operator output calculations
- - corrected waveform_select_enable register;
-   simply: ignore all writes to waveform_select register when
-   waveform_select_enable == 0 and do not change the waveform previously selected.
- - corrected KSR handling
- - corrected Envelope Generator: attack shape, Sustain mode and
-   Percussive/Non-percussive modes handling
- - Envelope Generator rates are two times slower now
- - LFO amplitude (tremolo) and phase modulation (vibrato)
- - rhythm sounds phase generation
- - white noise generator (big thanks to Olivier Galibert for mentioning Berlekamp-Massey algorithm)
- - corrected key on/off handling (the 'key' signal is ORed from three sources: FM, rhythm and CSM)
- - funky details (like ignoring output of operator 1 in BD rhythm sound when connect == 1)
-
-12-28-2001 Acho A. Tang
- - reflected Delta-T EOS status on Y8950 status port.
- - fixed subscription range of attack/decay tables
-
-
-    To do:
-        add delay before key off in CSM mode (see CSMKeyControll)
-        verify volume of the FM part on the Y8950
-*/
+ * ** File: fmopl.c - software implementation of FM sound generator
+ * **                                            types OPL and OPL2
+ * ** Copyright (C) 2002,2003 Jarek Burczynski (bujar at mame dot net)
+ * ** Copyright (C) 1999,2000 Tatsuyuki Satoh , MultiArcadeMachineEmulator development
+ * ** Version 0.72
+ *
+ * Revision History:
+ *
+ * 04-08-2003 Jarek Burczynski:
+ *  - removed BFRDY hack. BFRDY is busy flag, and it should be 0 only when the chip
+ *    handles memory read/write or during the adpcm synthesis when the chip
+ *    requests another byte of ADPCM data.
+ *
+ * 24-07-2003 Jarek Burczynski:
+ *  - added a small hack for Y8950 status BFRDY flag (bit 3 should be set after
+ *    some (unknown) delay). Right now it's always set.
+ *
+ * 14-06-2003 Jarek Burczynski:
+ *  - implemented all of the status register flags in Y8950 emulation
+ *  - renamed Y8950SetDeltaTMemory() parameters from _rom_ to _mem_ since
+ *    they can be either RAM or ROM
+ *
+ * 08-10-2002 Jarek Burczynski (thanks to Dox for the YM3526 chip)
+ *  - corrected YM3526Read() to always set bit 2 and bit 1
+ *    to HIGH state - identical to YM3812Read (verified on real YM3526)
+ *
+ * 04-28-2002 Jarek Burczynski:
+ *  - binary exact Envelope Generator (verified on real YM3812);
+ *    compared to YM2151: the EG clock is equal to internal_clock,
+ *    rates are 2 times slower and volume resolution is one bit less
+ *  - modified interface functions (they no longer return pointer -
+ *    that's internal to the emulator now):
+ *     - new wrapper functions for OPLCreate: YM3526Init(), YM3812Init() and Y8950Init()
+ *  - corrected 'off by one' error in feedback calculations (when feedback is off)
+ *  - enabled waveform usage (credit goes to Vlad Romascanu and zazzal22)
+ *  - speeded up noise generator calculations (Nicola Salmoria)
+ *
+ * 03-24-2002 Jarek Burczynski (thanks to Dox for the YM3812 chip)
+ *  Complete rewrite (all verified on real YM3812):
+ *  - corrected sin_tab and tl_tab data
+ *  - corrected operator output calculations
+ *  - corrected waveform_select_enable register;
+ *    simply: ignore all writes to waveform_select register when
+ *    waveform_select_enable == 0 and do not change the waveform previously selected.
+ *  - corrected KSR handling
+ *  - corrected Envelope Generator: attack shape, Sustain mode and
+ *    Percussive/Non-percussive modes handling
+ *  - Envelope Generator rates are two times slower now
+ *  - LFO amplitude (tremolo) and phase modulation (vibrato)
+ *  - rhythm sounds phase generation
+ *  - white noise generator (big thanks to Olivier Galibert for mentioning Berlekamp-Massey algorithm)
+ *  - corrected key on/off handling (the 'key' signal is ORed from three sources: FM, rhythm and CSM)
+ *  - funky details (like ignoring output of operator 1 in BD rhythm sound when connect == 1)
+ *
+ * 12-28-2001 Acho A. Tang
+ *  - reflected Delta-T EOS status on Y8950 status port.
+ *  - fixed subscription range of attack/decay tables
+ *
+ *     To do:
+ *         add delay before key off in CSM mode (see CSMKeyControll)
+ *         verify volume of the FM part on the Y8950
+ */
 
 #include <math.h>
 
@@ -130,7 +125,7 @@ Revision History:
 
 /* save output as raw 16-bit sample */
 
-/*#define SAVE_SAMPLE*/
+/* #define SAVE_SAMPLE */
 
 #ifdef SAVE_SAMPLE
 INLINE signed int acc_calc(signed int value)
@@ -151,7 +146,7 @@ INLINE signed int acc_calc(signed int value)
 			return (value & ~31);
 		return (value & ~63);
 	}
-	/*else value < 0*/
+	/* else value < 0 */
 	if (value > -0x0200)
 		return (~abs(value) & ~0);
 	if (value > -0x0400)
@@ -199,7 +194,6 @@ static FILE *sample[1];
 #define OPL_TYPE_KEYBOARD  0x04  /* keyboard interface  */
 #define OPL_TYPE_IO        0x08  /* I/O port            */
 
-/* ---------- Generic interface section ---------- */
 #define OPL_TYPE_YM3526 (0)
 #define OPL_TYPE_YM3812 (OPL_TYPE_WAVESEL)
 #define OPL_TYPE_Y8950  (OPL_TYPE_ADPCM|OPL_TYPE_KEYBOARD|OPL_TYPE_IO)
@@ -383,7 +377,7 @@ static const UINT32 ksl_tab[8*16]=
 #undef DV
 
 /* sustain level table (3dB per step) */
-/* 0 - 15: 0, 3, 6, 9,12,15,18,21,24,27,30,33,36,39,42,93 (dB)*/
+/* 0 - 15: 0, 3, 6, 9,12,15,18,21,24,27,30,33,36,39,42,93 (dB) */
 #define SC(db) (UINT32) ( db * (2.0/ENV_STEP) )
 static const UINT32 sl_tab[16]={
  SC( 0),SC( 1),SC( 2),SC(3 ),SC(4 ),SC(5 ),SC(6 ),SC( 7),
@@ -395,7 +389,7 @@ static const UINT32 sl_tab[16]={
 #define RATE_STEPS (8)
 static const unsigned char eg_inc[15*RATE_STEPS]={
 
-/*cycle:0 1  2 3  4 5  6 7*/
+/* cycle:0 1  2 3  4 5  6 7 */
 
 /* 0 */ 0,1, 0,1, 0,1, 0,1, /* rates 00..12 0 (increment by 0 or 1) */
 /* 1 */ 0,1, 0,1, 1,1, 0,1, /* rates 00..12 1 */
@@ -420,7 +414,7 @@ static const unsigned char eg_inc[15*RATE_STEPS]={
 
 #define O(a) (a*RATE_STEPS)
 
-/*note that there is no O(13) in this table - it's directly in the code */
+/* note that there is no O(13) in this table - it's directly in the code */
 static const unsigned char eg_rate_select[16+64+16]={	/* Envelope Generator rates (16 + 64 rates + 16 RKS) */
 /* 16 infinite time rates */
 O(14),O(14),O(14),O(14),O(14),O(14),O(14),O(14),
@@ -457,9 +451,9 @@ O(12),O(12),O(12),O(12),O(12),O(12),O(12),O(12),
 };
 #undef O
 
-/*rate  0,    1,    2,    3,   4,   5,   6,  7,  8,  9,  10, 11, 12, 13, 14, 15 */
-/*shift 12,   11,   10,   9,   8,   7,   6,  5,  4,  3,  2,  1,  0,  0,  0,  0  */
-/*mask  4095, 2047, 1023, 511, 255, 127, 63, 31, 15, 7,  3,  1,  0,  0,  0,  0  */
+/* rate  0,    1,    2,    3,   4,   5,   6,  7,  8,  9,  10, 11, 12, 13, 14, 15 */
+/* shift 12,   11,   10,   9,   8,   7,   6,  5,  4,  3,  2,  1,  0,  0,  0,  0 */
+/* mask  4095, 2047, 1023, 511, 255, 127, 63, 31, 15, 7,  3,  1,  0,  0,  0,  0 */
 
 #define O(a) (a*1)
 static const unsigned char eg_rate_shift[16+64+16]={	/* Envelope Generator counter shifts (16 + 64 rates + 16 RKS) */
@@ -508,11 +502,12 @@ static const UINT8 mul_tab[16]= {
 };
 #undef ML
 
-/*  TL_TAB_LEN is calculated as:
-*   12 - sinus amplitude bits     (Y axis)
-*   2  - sinus sign bit           (Y axis)
-*   TL_RES_LEN - sinus resolution (X axis)
-*/
+/*
+ * TL_TAB_LEN is calculated as:
+ * 12 - sinus amplitude bits     (Y axis)
+ * 2  - sinus sign bit           (Y axis)
+ * TL_RES_LEN - sinus resolution (X axis)
+ */
 #define TL_TAB_LEN (12*2*TL_RES_LEN)
 static signed int tl_tab[TL_TAB_LEN];
 
@@ -523,18 +518,19 @@ static signed int tl_tab[TL_TAB_LEN];
 static unsigned int sin_tab[SIN_LEN * 4];
 
 
-/* LFO Amplitude Modulation table (verified on real YM3812)
-   27 output levels (triangle waveform); 1 level takes one of: 192, 256 or 448 samples
-
-   Length: 210 elements.
-
-    Each of the elements has to be repeated
-    exactly 64 times (on 64 consecutive samples).
-    The whole table takes: 64 * 210 = 13440 samples.
-
-    When AM = 1 data is used directly
-    When AM = 0 data is divided by 4 before being used (loosing precision is important)
-*/
+/*
+ * LFO Amplitude Modulation table (verified on real YM3812)
+ * 27 output levels (triangle waveform); 1 level takes one of: 192, 256 or 448 samples
+ *
+ * Length: 210 elements.
+ *
+ *  Each of the elements has to be repeated
+ *  exactly 64 times (on 64 consecutive samples).
+ *  The whole table takes: 64 * 210 = 13440 samples.
+ *
+ *  When AM = 1 data is used directly
+ *  When AM = 0 data is divided by 4 before being used (loosing precision is important)
+ */
 
 #define LFO_AM_TAB_ELEMENTS 210
 
@@ -659,7 +655,9 @@ INLINE int limit( int val, int max, int min ) {
 }
 
 
-/* status set and IRQ handling */
+/**
+ * Status set and IRQ handling
+ */
 INLINE void OPL_STATUS_SET(FM_OPL *OPL,int flag)
 {
 	/* set status flag */
@@ -675,7 +673,9 @@ INLINE void OPL_STATUS_SET(FM_OPL *OPL,int flag)
 	}
 }
 
-/* status reset and IRQ handling */
+/**
+ * Status reset and IRQ handling
+ */
 INLINE void OPL_STATUS_RESET(FM_OPL *OPL,int flag)
 {
 	/* reset status flag */
@@ -691,7 +691,9 @@ INLINE void OPL_STATUS_RESET(FM_OPL *OPL,int flag)
 	}
 }
 
-/* IRQ mask set */
+/**
+ * IRQ mask set
+ */
 INLINE void OPL_STATUSMASK_SET(FM_OPL *OPL,int flag)
 {
 	OPL->statusmask = flag;
@@ -701,7 +703,9 @@ INLINE void OPL_STATUSMASK_SET(FM_OPL *OPL,int flag)
 }
 
 
-/* advance LFO to next sample */
+/**
+ * Advance LFO to next sample
+ */
 INLINE void advance_lfo(FM_OPL *OPL)
 {
 	UINT8 tmp;
@@ -722,7 +726,9 @@ INLINE void advance_lfo(FM_OPL *OPL)
 	LFO_PM = ((OPL->lfo_pm_cnt>>LFO_SH) & 7) | OPL->lfo_pm_depth_range;
 }
 
-/* advance to next sample */
+/**
+ * Advance to next sample
+ */
 INLINE void advance(FM_OPL *OPL)
 {
 	OPL_CH *CH;
@@ -774,9 +780,11 @@ INLINE void advance(FM_OPL *OPL)
 
 			case EG_SUS:	/* sustain phase */
 
-				/* this is important behaviour:
-                one can change percusive/non-percussive modes on the fly and
-                the chip will remain in sustain phase - verified on real YM3812 */
+				/*
+				 * this is important behaviour:
+				 * one can change percusive/non-percussive modes on the fly and
+				 * the chip will remain in sustain phase - verified on real YM3812
+				 */
 
 				if(op->eg_type)		/* non-percussive mode */
 				{
@@ -848,16 +856,17 @@ INLINE void advance(FM_OPL *OPL)
 		}
 	}
 
-	/*  The Noise Generator of the YM3812 is 23-bit shift register.
-    *   Period is equal to 2^23-2 samples.
-    *   Register works at sampling frequency of the chip, so output
-    *   can change on every sample.
-    *
-    *   Output of the register and input to the bit 22 is:
-    *   bit0 XOR bit14 XOR bit15 XOR bit22
-    *
-    *   Simply use bit 22 as the noise output.
-    */
+	/*
+	 * The Noise Generator of the YM3812 is 23-bit shift register.
+	 * Period is equal to 2^23-2 samples.
+	 * Register works at sampling frequency of the chip, so output
+	 * can change on every sample.
+	 *
+	 * Output of the register and input to the bit 22 is:
+	 * bit0 XOR bit14 XOR bit15 XOR bit22
+	 *
+	 * Simply use bit 22 as the noise output.
+	 */
 
 	OPL->noise_p += OPL->noise_f;
 	i = OPL->noise_p >> FREQ_SH;		/* number of events (shifts of the shift register) */
@@ -866,12 +875,12 @@ INLINE void advance(FM_OPL *OPL)
 	{
 
 		/*
-            Instead of doing all the logic operations above, we
-            use a trick here (and use bit 0 as the noise output).
-            The difference is only that the noise bit changes one
-            step ahead. This doesn't matter since we don't know
-            what is real state of the noise_rng after the reset.
-        */
+		 * Instead of doing all the logic operations above, we
+		 * use a trick here (and use bit 0 as the noise output).
+		 * The difference is only that the noise bit changes one
+		 * step ahead. This doesn't matter since we don't know
+		 * what is real state of the noise_rng after the reset.
+		 */
 
 		if (OPL->noise_rng & 1) OPL->noise_rng ^= 0x800302;
 		OPL->noise_rng >>= 1;
@@ -906,7 +915,9 @@ INLINE signed int op_calc1(UINT32 phase, unsigned int env, signed int pm, unsign
 
 #define volume_calc(OP) ((OP)->TLL + ((UINT32)(OP)->volume) + (LFO_AM & (OP)->AMmask))
 
-/* calculate output */
+/**
+ * Calculate output
+ */
 INLINE void OPL_CALC_CH( OPL_CH *CH )
 {
 	OPL_SLOT *SLOT;
@@ -937,42 +948,42 @@ INLINE void OPL_CALC_CH( OPL_CH *CH )
 }
 
 /*
-    operators used in the rhythm sounds generation process:
+ *     operators used in the rhythm sounds generation process:
+ *
+ *     Envelope Generator:
+ *
+ * channel  operator  register number   Bass  High  Snare Tom  Top
+ * / slot   number    TL ARDR SLRR Wave Drum  Hat   Drum  Tom  Cymbal
+ *  6 / 0   12        50  70   90   f0  +
+ *  6 / 1   15        53  73   93   f3  +
+ *  7 / 0   13        51  71   91   f1        +
+ *  7 / 1   16        54  74   94   f4              +
+ *  8 / 0   14        52  72   92   f2                    +
+ *  8 / 1   17        55  75   95   f5                          +
+ *
+ *     Phase Generator:
+ *
+ * channel  operator  register number   Bass  High  Snare Tom  Top
+ * / slot   number    MULTIPLE          Drum  Hat   Drum  Tom  Cymbal
+ *  6 / 0   12        30                +
+ *  6 / 1   15        33                +
+ *  7 / 0   13        31                      +     +           +
+ *  7 / 1   16        34                -----  n o t  u s e d -----
+ *  8 / 0   14        32                                  +
+ *  8 / 1   17        35                      +                 +
+ *
+ * channel  operator  register number   Bass  High  Snare Tom  Top
+ * number   number    BLK/FNUM2 FNUM    Drum  Hat   Drum  Tom  Cymbal
+ *    6     12,15     B6        A6      +
+ *
+ *    7     13,16     B7        A7            +     +           +
+ *
+ *    8     14,17     B8        A8            +           +     +
+ */
 
-    Envelope Generator:
-
-channel  operator  register number   Bass  High  Snare Tom  Top
-/ slot   number    TL ARDR SLRR Wave Drum  Hat   Drum  Tom  Cymbal
- 6 / 0   12        50  70   90   f0  +
- 6 / 1   15        53  73   93   f3  +
- 7 / 0   13        51  71   91   f1        +
- 7 / 1   16        54  74   94   f4              +
- 8 / 0   14        52  72   92   f2                    +
- 8 / 1   17        55  75   95   f5                          +
-
-    Phase Generator:
-
-channel  operator  register number   Bass  High  Snare Tom  Top
-/ slot   number    MULTIPLE          Drum  Hat   Drum  Tom  Cymbal
- 6 / 0   12        30                +
- 6 / 1   15        33                +
- 7 / 0   13        31                      +     +           +
- 7 / 1   16        34                -----  n o t  u s e d -----
- 8 / 0   14        32                                  +
- 8 / 1   17        35                      +                 +
-
-channel  operator  register number   Bass  High  Snare Tom  Top
-number   number    BLK/FNUM2 FNUM    Drum  Hat   Drum  Tom  Cymbal
-   6     12,15     B6        A6      +
-
-   7     13,16     B7        A7            +     +           +
-
-   8     14,17     B8        A8            +           +     +
-
-*/
-
-/* calculate rhythm */
-
+/**
+ * Calculate rhythm
+ */
 INLINE void OPL_CALC_RH( OPL_CH *CH, unsigned int noise )
 {
 	OPL_SLOT *SLOT;
@@ -980,12 +991,13 @@ INLINE void OPL_CALC_RH( OPL_CH *CH, unsigned int noise )
 	unsigned int env;
 
 
-	/* Bass Drum (verified on real YM3812):
-      - depends on the channel 6 'connect' register:
-          when connect = 0 it works the same as in normal (non-rhythm) mode (op1->op2->out)
-          when connect = 1 _only_ operator 2 is present on output (op2->out), operator 1 is ignored
-      - output sample always is multiplied by 2
-    */
+	/*
+	 * Bass Drum (verified on real YM3812):
+	 * - depends on the channel 6 'connect' register:
+	 *     when connect = 0 it works the same as in normal (non-rhythm) mode (op1->op2->out)
+	 *     when connect = 1 _only_ operator 2 is present on output (op2->out), operator 1 is ignored
+	 * - output sample always is multiplied by 2
+	 */
 
 	phase_modulation = 0;
 	/* SLOT 1 */
@@ -1027,19 +1039,21 @@ INLINE void OPL_CALC_RH( OPL_CH *CH, unsigned int noise )
 	/* TOP channel 8->slot2 */
 
 
-	/* The following formulas can be well optimized.
-       I leave them in direct form for now (in case I've missed something).
-    */
+	/*
+	 * The following formulas can be well optimized.
+	 * I leave them in direct form for now (in case I've missed something).
+	 */
 
 	/* High Hat (verified on real YM3812) */
 	env = volume_calc(SLOT7_1);
 	if( env < ENV_QUIET )
 	{
 
-		/* high hat phase generation:
-            phase = d0 or 234 (based on frequency only)
-            phase = 34 or 2d0 (based on noise)
-        */
+		/*
+		 * high hat phase generation:
+		 *  phase = d0 or 234 (based on frequency only)
+		 *  phase = 34 or 2d0 (based on noise)
+		 */
 
 		/* base frequency derived from operator 1 in channel 7 */
 		unsigned char bit7 = ((SLOT7_1->Cnt>>FREQ_SH)>>7)&1;
@@ -1128,7 +1142,9 @@ INLINE void OPL_CALC_RH( OPL_CH *CH, unsigned int noise )
 }
 
 
-/* generic table initialize */
+/**
+ * Generic table initialize
+ */
 static int init_tables(void)
 {
 	signed int i,x;
@@ -1189,8 +1205,8 @@ static int init_tables(void)
 
 	for (i=0; i<SIN_LEN; i++)
 	{
-		/* waveform 1:  __      __     */
-		/*             /  \____/  \____*/
+		/* waveform 1:  __      __ */
+		/* /  \____/  \____ */
 		/* output only first half of the sinus waveform (positive one) */
 
 		if (i & (1<<(SIN_BITS-1)) )
@@ -1199,13 +1215,13 @@ static int init_tables(void)
 			sin_tab[1*SIN_LEN+i] = sin_tab[i];
 
 		/* waveform 2:  __  __  __  __ */
-		/*             /  \/  \/  \/  \*/
+		/* /  \/  \/  \/  \ */
 		/* abs(sin) */
 
 		sin_tab[2*SIN_LEN+i] = sin_tab[i & (SIN_MASK>>1) ];
 
-		/* waveform 3:  _   _   _   _  */
-		/*             / |_/ |_/ |_/ |_*/
+		/* waveform 3:  _   _   _   _ */
+		/* / |_/ |_/ |_/ |_ */
 		/* abs(output only first quarter of the sinus waveform) */
 
 		if (i & (1<<(SIN_BITS-2)) )
@@ -1295,7 +1311,9 @@ INLINE void FM_KEYOFF(OPL_SLOT *SLOT, UINT32 key_clr)
 	}
 }
 
-/* update phase increment counter of operator (also update the EG rates if necessary) */
+/**
+ * Update phase increment counter of operator (also update the EG rates if necessary)
+ */
 INLINE void CALC_FCSLOT(OPL_CH *CH,OPL_SLOT *SLOT)
 {
 	int ksr;
@@ -1326,7 +1344,9 @@ INLINE void CALC_FCSLOT(OPL_CH *CH,OPL_SLOT *SLOT)
 	}
 }
 
-/* set multi,am,vib,EG-TYP,KSR,mul */
+/**
+ * Set multi,am,vib,EG-TYP,KSR,mul
+ */
 INLINE void set_mul(FM_OPL *OPL,int slot,int v)
 {
 	OPL_CH   *CH   = &OPL->P_CH[slot/2];
@@ -1340,7 +1360,9 @@ INLINE void set_mul(FM_OPL *OPL,int slot,int v)
 	CALC_FCSLOT(CH,SLOT);
 }
 
-/* set ksl & tl */
+/**
+ * Set ksl & tl
+ */
 INLINE void set_ksl_tl(FM_OPL *OPL,int slot,int v)
 {
 	OPL_CH   *CH   = &OPL->P_CH[slot/2];
@@ -1353,7 +1375,9 @@ INLINE void set_ksl_tl(FM_OPL *OPL,int slot,int v)
 	SLOT->TLL = SLOT->TL + (CH->ksl_base>>SLOT->ksl);
 }
 
-/* set attack rate & decay rate  */
+/**
+ * Set attack rate & decay rate
+ */
 INLINE void set_ar_dr(FM_OPL *OPL,int slot,int v)
 {
 	OPL_CH   *CH   = &OPL->P_CH[slot/2];
@@ -1377,7 +1401,9 @@ INLINE void set_ar_dr(FM_OPL *OPL,int slot,int v)
 	SLOT->eg_sel_dr = eg_rate_select[SLOT->dr + SLOT->ksr ];
 }
 
-/* set sustain level & release rate */
+/**
+ * Set sustain level & release rate
+ */
 INLINE void set_sl_rr(FM_OPL *OPL,int slot,int v)
 {
 	OPL_CH   *CH   = &OPL->P_CH[slot/2];
@@ -1391,7 +1417,9 @@ INLINE void set_sl_rr(FM_OPL *OPL,int slot,int v)
 }
 
 
-/* write a value v to register r on OPL chip */
+/**
+ * Write a value v to register r on OPL chip
+ */
 static void OPLWriteReg(FM_OPL *OPL, int r, int v)
 {
 	OPL_CH *CH;
@@ -1628,7 +1656,7 @@ static void OPLWriteReg(FM_OPL *OPL, int r, int v)
 			CH->kcode    = (CH->block_fnum&0x1c00)>>9;
 
 			 /* the info below is actually opposite to what is stated in the Manuals (verifed on real YM3812) */
-			/* if notesel == 0 -> lsb of kcode is bit 10 (MSB) of fnum  */
+			/* if notesel == 0 -> lsb of kcode is bit 10 (MSB) of fnum */
 			/* if notesel == 1 -> lsb of kcode is bit 9 (MSB-1) of fnum */
 			if (OPL->mode&0x40)
 				CH->kcode |= (CH->block_fnum&0x100)>>8;	/* notesel == 1 */
@@ -1676,7 +1704,9 @@ static void cymfile_callback (int n)
 }
 #endif
 
-/* lock/unlock for common table */
+/**
+ * lock/unlock for common table
+ */
 static int OPL_LockTable(void)
 {
 	num_lock++;
@@ -1766,8 +1796,10 @@ static void OPLResetChip(FM_OPL *OPL)
 }
 
 /* Create one of virtual YM3812/YM3526/Y8950 */
-/* 'clock' is chip clock in Hz  */
-/* 'rate'  is sampling rate  */
+/* 'clock' is chip clock in Hz */
+/**
+ * 'rate'  is sampling rate
+ */
 static FM_OPL *OPLCreate(int type, int clock, int rate)
 {
 	char *ptr;
@@ -1814,15 +1846,18 @@ static FM_OPL *OPLCreate(int type, int clock, int rate)
 	return OPL;
 }
 
-/* Destroy one of virtual YM3812 */
+/**
+ * Destroy one of virtual YM3812
+ */
 static void OPLDestroy(FM_OPL *OPL)
 {
 	OPL_UnLockTable();
 	free(OPL);
 }
 
-/* Optional handlers */
-
+/**
+ * Optional handlers
+ */
 static void OPLSetTimerHandler(FM_OPL *OPL,OPL_TIMERHANDLER TimerHandler,void *param)
 {
 	OPL->TimerHandler   = TimerHandler;
@@ -1918,7 +1953,9 @@ static unsigned char OPLRead(FM_OPL *OPL,int a)
 	return 0xff;
 }
 
-/* CSM Key Controll */
+/**
+ * CSM Key Controll
+ */
 INLINE void CSMKeyControll(OPL_CH *CH)
 {
 	FM_KEYON (&CH->SLOT[SLOT1], 4);
@@ -2017,13 +2054,13 @@ void YM3812SetUpdateHandler(void *chip,OPL_UPDATEHANDLER UpdateHandler,void *par
 }
 
 
-/*
-** Generate samples for one of the YM3812's
-**
-** 'which' is the virtual YM3812 number
-** '*buffer' is the output buffer pointer
-** 'length' is the number of samples that should be generated
-*/
+/**
+ * * Generate samples for one of the YM3812's
+ *
+ * * 'which' is the virtual YM3812 number
+ * * '*buffer' is the output buffer pointer
+ * * 'length' is the number of samples that should be generated
+ */
 void YM3812UpdateOne(void *chip, OPLSAMPLE *buffer, int length)
 {
 	FM_OPL		*OPL = chip;
@@ -2149,13 +2186,13 @@ void YM3526SetUpdateHandler(void *chip,OPL_UPDATEHANDLER UpdateHandler,void *par
 }
 
 
-/*
-** Generate samples for one of the YM3526's
-**
-** 'which' is the virtual YM3526 number
-** '*buffer' is the output buffer pointer
-** 'length' is the number of samples that should be generated
-*/
+/**
+ * * Generate samples for one of the YM3526's
+ *
+ * * 'which' is the virtual YM3526 number
+ * * '*buffer' is the output buffer pointer
+ * * 'length' is the number of samples that should be generated
+ */
 void YM3526UpdateOne(void *chip, OPLSAMPLE *buffer, int length)
 {
 	FM_OPL		*OPL = chip;
@@ -2310,13 +2347,13 @@ void Y8950SetDeltaTMemory(void *chip, void * deltat_mem_ptr, int deltat_mem_size
 	OPL->deltat->memory_size = deltat_mem_size;
 }
 
-/*
-** Generate samples for one of the Y8950's
-**
-** 'which' is the virtual Y8950 number
-** '*buffer' is the output buffer pointer
-** 'length' is the number of samples that should be generated
-*/
+/**
+ * * Generate samples for one of the Y8950's
+ *
+ * * 'which' is the virtual Y8950 number
+ * * '*buffer' is the output buffer pointer
+ * * 'length' is the number of samples that should be generated
+ */
 void Y8950UpdateOne(void *chip, OPLSAMPLE *buffer, int length)
 {
 	int i;

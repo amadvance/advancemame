@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/* vidhrdw/shangkid */
+/*
+ * vidhrdw/shangkid
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -18,11 +20,12 @@ static void get_bg_tile_info(int tile_index){
 
 	if( shangkid_gfx_type==1 )
 	{
-		/* Shanghai Kid:
-            ------xx    bank
-            -----x--    flipx
-            xxxxx---    color
-        */
+		/*
+		 * Shanghai Kid:
+		 *  ------xx    bank
+		 *  -----x--    flipx
+		 *  xxxxx---    color
+		 */
 		color = attributes>>3;
 		color = (color&0x03)|((color&0x1c)<<1);
 		SET_TILE_INFO(
@@ -33,11 +36,12 @@ static void get_bg_tile_info(int tile_index){
 	}
 	else
 	{
-		/* Chinese Hero:
-            ------xx    bank
-            -xxxxx--    color
-            x-------    flipx?
-        */
+		/*
+		 * Chinese Hero:
+		 *  ------xx    bank
+		 *  -xxxxx--    color
+		 *  x-------    flipx?
+		 */
 		color = (attributes>>2)&0x1f;
 		SET_TILE_INFO(
 				0,
@@ -248,9 +252,9 @@ static void dynamski_draw_background( mame_bitmap *bitmap, const rectangle *clip
 		tile = videoram[i];
 		attr = videoram[i+0x400];
 		/*
-            x---.----   priority?
-            -xx-.----   bank
-        */
+		 * x---.----   priority?
+		 * -xx-.----   bank
+		 */
 		if( pri==0 || (attr>>7)==pri )
 		{
 			tile += ((attr>>5)&0x3)*256;
@@ -259,7 +263,7 @@ static void dynamski_draw_background( mame_bitmap *bitmap, const rectangle *clip
 				Machine->gfx[0],
 				tile,
 				attr & 0x0f,
-				0,0,//xflip,yflip,
+				0,0, /* xflip,yflip, */
 				sx,sy,
 				cliprect,
 				transparency,3 );

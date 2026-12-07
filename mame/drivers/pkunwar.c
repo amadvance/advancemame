@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Howie Cohen, Frank Palazzolo, Alex Pasadyn, David Haywood, Phil Stroffolino, Uki,Stephane Humbert
-/***************************************************************************
-
-Notes:
-- Currently the Flip Screen dip switch only flips the screen horizontally.
-  This might not be the correct behaviour. Verification of the real board
-  would be necessary to emulate this accurately.
-
-***************************************************************************/
+/*
+ * Notes:
+ * - Currently the Flip Screen dip switch only flips the screen horizontally.
+ *   This might not be the correct behaviour. Verification of the real board
+ *   would be necessary to emulate this accurately.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -203,12 +201,6 @@ static MACHINE_DRIVER_START( pkunwar )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( pkunwar )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

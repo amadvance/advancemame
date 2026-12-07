@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/*************************************************************************
-
-    Atari Orbit hardware
-
-*************************************************************************/
+/*
+ * Atari Orbit hardware
+ */
 
 #include "sound/discrete.h"
 
@@ -18,16 +16,12 @@
 #define ORBIT_NOISE_EN		NODE_07
 
 
-/*----------- defined in sndhrdw/orbit.c -----------*/
-
 WRITE8_HANDLER( orbit_note_w );
 WRITE8_HANDLER( orbit_note_amp_w );
 WRITE8_HANDLER( orbit_noise_amp_w );
 WRITE8_HANDLER( orbit_noise_rst_w );
 
 extern struct discrete_sound_block orbit_discrete_interface[];
-
-/*----------- defined in vidhrdw/orbit.c -----------*/
 
 VIDEO_START( orbit );
 VIDEO_UPDATE( orbit );

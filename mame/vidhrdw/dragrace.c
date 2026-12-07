@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Drag Race video emulation
-
-***************************************************************************/
+/*
+ * Atari Drag Race video emulation
+ */
 
 #include "driver.h"
 #include "includes/dragrace.h"

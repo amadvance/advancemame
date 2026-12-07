@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Paul Priest
-/***************************************************************************
-
-    validity.c
-
-    Validity checks on internal data structures.
-
-***************************************************************************/
+/*
+ * Validity checks on internal data structures.
+ */
 
 #include "osdepend.h"
 #include "driver.h"
@@ -17,31 +13,13 @@
 #include <zlib.h>
 
 
-/*************************************
- *
- *  Debugging
- *
- *************************************/
-
 #define REPORT_TIMES		(0)
 
 
 
-/*************************************
- *
- *  Constants
- *
- *************************************/
-
 #define QUARK_HASH_SIZE		389
 
 
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 typedef struct _quark_entry quark_entry;
 struct _quark_entry
@@ -62,12 +40,6 @@ struct _quark_table
 
 
 
-/*************************************
- *
- *  Local variables
- *
- *************************************/
-
 static quark_table *source_table;
 static quark_table *name_table;
 static quark_table *description_table;
@@ -78,13 +50,10 @@ static int total_drivers;
 
 
 
-/*************************************
- *
- *  Allocate an array of quark
- *  entries and a hash table
- *
- *************************************/
-
+/**
+ * Allocate an array of quark
+ * entries and a hash table
+ */
 static quark_table *allocate_quark_table(UINT32 entries, UINT32 hashsize)
 {
 	quark_table *table;
@@ -109,12 +78,9 @@ static quark_table *allocate_quark_table(UINT32 entries, UINT32 hashsize)
 
 
 
-/*************************************
- *
- *  Compute the CRC of a string
- *
- *************************************/
-
+/**
+ * Compute the CRC of a string
+ */
 INLINE UINT32 quark_string_crc(const char *string)
 {
 	return crc32(0, (UINT8 *)string, strlen(string));
@@ -122,13 +88,10 @@ INLINE UINT32 quark_string_crc(const char *string)
 
 
 
-/*************************************
- *
- *  Add a quark to the table and
- *  connect it to the hash tables
- *
- *************************************/
-
+/**
+ * Add a quark to the table and
+ * connect it to the hash tables
+ */
 INLINE void add_quark(quark_table *table, int index, UINT32 crc)
 {
 	quark_entry *entry = &table->entry[index];
@@ -140,13 +103,10 @@ INLINE void add_quark(quark_table *table, int index, UINT32 crc)
 
 
 
-/*************************************
- *
- *  Return a pointer to the first
- *  hash entry connected to a CRC
- *
- *************************************/
-
+/**
+ * Return a pointer to the first
+ * hash entry connected to a CRC
+ */
 INLINE quark_entry *first_hash_entry(quark_table *table, UINT32 crc)
 {
 	return table->hash[crc % table->hashsize];
@@ -154,13 +114,10 @@ INLINE quark_entry *first_hash_entry(quark_table *table, UINT32 crc)
 
 
 
-/*************************************
- *
- *  Build "quarks" for fast string
- *  operations
- *
- *************************************/
-
+/**
+ * Build "quarks" for fast string
+ * operations
+ */
 static void build_quarks(void)
 {
 	int drivnum, strnum;
@@ -200,12 +157,6 @@ static void build_quarks(void)
 }
 
 
-
-/*************************************
- *
- *  Validate basic driver info
- *
- *************************************/
 
 static int validate_driver(int drivnum, const machine_config *drv)
 {
@@ -314,12 +265,6 @@ static int validate_driver(int drivnum, const machine_config *drv)
 }
 
 
-
-/*************************************
- *
- *  Validate ROM definitions
- *
- *************************************/
 
 static int validate_roms(int drivnum, const machine_config *drv, UINT32 *region_length)
 {
@@ -443,12 +388,6 @@ static int validate_roms(int drivnum, const machine_config *drv, UINT32 *region_
 }
 
 
-
-/*************************************
- *
- *  Validate CPUs and memory maps
- *
- *************************************/
 
 static int validate_cpu(int drivnum, const machine_config *drv, const UINT32 *region_length)
 {
@@ -595,12 +534,6 @@ static int validate_cpu(int drivnum, const machine_config *drv, const UINT32 *re
 
 
 
-/*************************************
- *
- *  Validate display
- *
- *************************************/
-
 static int validate_display(int drivnum, const machine_config *drv)
 {
 	const game_driver *driver = drivers[drivnum];
@@ -637,12 +570,6 @@ static int validate_display(int drivnum, const machine_config *drv)
 }
 
 
-
-/*************************************
- *
- *  Validate graphics
- *
- *************************************/
 
 static int validate_gfx(int drivnum, const machine_config *drv, const UINT32 *region_length)
 {
@@ -691,12 +618,6 @@ static int validate_gfx(int drivnum, const machine_config *drv, const UINT32 *re
 }
 
 
-
-/*************************************
- *
- *  Validate input ports
- *
- *************************************/
 
 static int validate_inputs(int drivnum, const machine_config *drv, input_port_entry **memory)
 {
@@ -873,12 +794,6 @@ static int validate_inputs(int drivnum, const machine_config *drv, input_port_en
 
 
 
-/*************************************
- *
- *  Validate sound and speakers
- *
- *************************************/
-
 static int validate_sound(int drivnum, const machine_config *drv)
 {
 	const game_driver *driver = drivers[drivnum];
@@ -943,12 +858,6 @@ static int validate_sound(int drivnum, const machine_config *drv)
 }
 
 
-
-/*************************************
- *
- *  Master validity checker
- *
- *************************************/
 
 int mame_validitychecks(int game)
 {

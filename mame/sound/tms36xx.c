@@ -287,7 +287,7 @@ static const int tune3[96*6] = {
 
 /* This is used to play single notes for the TMS3615/TMS3617 */
 static const int tune4[13*6] = {
-/*  16'     8'      5 1/3'  4'      2 2/3'  2'      */
+/* 16'     8'      5 1/3'  4'      2 2/3'  2' */
 	B(0),	B(1),	Dx(2),	B(2),	Dx(3),	B(3),
 	C(1),	C(2),	E(2),	C(3),	E(3),	C(4),
 	Cx(1),	Cx(2),	F(2),	Cx(3),	F(3),	Cx(4),
@@ -531,10 +531,6 @@ static void *tms36xx_start(int sndindex, int clock, const void *config)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void tms36xx_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -548,15 +544,15 @@ void tms36xx_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = tms36xx_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = tms36xx_start;			break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "TMS36XX";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "TI PSG";						break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

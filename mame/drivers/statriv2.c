@@ -1,60 +1,56 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, David Haywood, Ryan Holtz, Pierpaolo Prazzoli, Roberto Fresca,Stephane Humbert
-/****************************************************************\
-* Status Triv Two driver by David Haywood, MooglyGuy, and Stephh *
-* Super Triv II driver by MooglyGuy                              *
-* Triv Quiz driver by MooglyGuy                                  *
-* Triv Four driver by Pierpaolo Prazzoli                         *
-* Super Triv III driver by Pierpaolo Prazzoli                    *
-* Hangman driver by Pierpaolo Prazzoli                           *
-*                                                                *
-******************************************************************
-*                                                                *
-* All notes by David Haywood unless otherwise noted              *
-*                                                                *
-* Thanks to MooglyGuy for working out why statriv2 was crashing  *
-* in attract and fixing the questions so it actually asked more  *
-* than one per category.                                         *
-*                                                                *
-* Game Speed too fast?                                           *
-*                                                                *
-* SJ: Fixed colours based on screen shots, they're probably OK,  *
-*     but more shots would be good for verification              *
-*                                                                *
-* MG: Dave seems to think that the AY is hooked up wrong since   *
-*     it generates lots of errors in error.log, even though the  *
-*     sound seems to make sense. Can someone with a PCB stomach  *
-*     the game long enough to verify one way or the other?       *
-*                                                                *
-\****************************************************************/
+/*
+ * Status Triv Two driver by David Haywood, MooglyGuy, and Stephh
+ * Super Triv II driver by MooglyGuy
+ * Triv Quiz driver by MooglyGuy
+ * Triv Four driver by Pierpaolo Prazzoli
+ * Super Triv III driver by Pierpaolo Prazzoli
+ * Hangman driver by Pierpaolo Prazzoli
+ *
+ * All notes by David Haywood unless otherwise noted
+ *
+ * Thanks to MooglyGuy for working out why statriv2 was crashing
+ * in attract and fixing the questions so it actually asked more
+ * than one per category.
+ *
+ * Game Speed too fast?
+ *
+ * SJ: Fixed colours based on screen shots, they're probably OK,
+ *     but more shots would be good for verification
+ *
+ * MG: Dave seems to think that the AY is hooked up wrong since
+ *     it generates lots of errors in error.log, even though the
+ *     sound seems to make sense. Can someone with a PCB stomach
+ *     the game long enough to verify one way or the other?
+ */
 
-/****************************************************************\
-*                                                                *
-*                       1982 status game corp                    *
-*                         8085  12.4 MHz                         *
-* 8910 crt5037 8255                                              *
-*                                                                *
-*         u36            u7 u8 u9                                *
-*                                 5101    2114                   *
-*                                 5101    2114                   *
-*           2114 2114 2114 2114                                  *
-*                                u12(pb)                         *
-*                                                                *
-* triv-quiz II (pb plugs into u12)                               *
-*                                                                *
-* 74244  74161 74161 74161 74161  74138 7402  74139              *
-* u1 u2 u3 u4 u5 u6 u7 u8                                        *
-*                                                                *
-*                                                                *
-\****************************************************************/
+/*
+ *                       1982 status game corp
+ *                         8085  12.4 MHz
+ * 8910 crt5037 8255
+ *
+ *         u36            u7 u8 u9
+ *                                 5101    2114
+ *                                 5101    2114
+ *           2114 2114 2114 2114
+ *                                u12(pb)
+ *
+ * triv-quiz II (pb plugs into u12)
+ *
+ * 74244  74161 74161 74161 74161  74138 7402  74139
+ * u1 u2 u3 u4 u5 u6 u7 u8
+ */
 
 
 #include "driver.h"
 #include "cpu/i8085/i8085.h"
 #include "sound/ay8910.h"
 
-/* Default NVram, we seem to need one or statriv2 crashes during attract
-   attempting to display an unterminated message */
+/*
+ * Default NVram, we seem to need one or statriv2 crashes during attract
+ * attempting to display an unterminated message
+ */
 
 unsigned char statriv2_default_eeprom[256] = {
 	0x24,0x00,0x02,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
@@ -97,8 +93,9 @@ unsigned char quaquiz2_default_eeprom[256] = {
 UINT8 *statriv2_videoram;
 static tilemap* statriv2_tilemap;
 
-/* Video Related, move to vidhrdw later */
-
+/**
+ * Video Related, move to vidhrdw later
+ */
 static void get_statriv2_tile_info(int tile_index)
 {
 	int code = statriv2_videoram[0x400+tile_index];
@@ -147,8 +144,9 @@ PALETTE_INIT(statriv2)
 	}
 }
 
-/* end video related */
-
+/**
+ * End video related
+ */
 static NVRAM_HANDLER (statriv2)
 {
 	if (read_or_write)
@@ -198,68 +196,65 @@ static READ8_HANDLER (statriv2_questions_read)
 	return question_data[offs];
 }
 
-/***************************************************\
-*                                                   *
-* Super Trivia has some really weird protection on  *
-* its question data. For some odd reason, the data  *
-* itself is stored normally. Just load the ROMs up  *
-* in a hex editor and OR everything with 0x40 to    *
-* get normal text. However, the game itself expects *
-* different data than what the question ROMs        *
-* contain. Here is some pseudocode for what the     *
-* game does for each character:                     *
-*                                                   *
-*     GetCharacter:                                 *
-*     In A,($28)             // Read character in   *
-*     Invert A               // Invert the bits     *
-*     AND A,$1F              // Put low 5 bits of   *
-*     B = Low 8 bits of addy // addy into high 8    *
-*     C = 0                  // bits of BC pair     *
-*     Call ArcaneFormula(BC) // Get XOR value       *
-*     XOR A,C                // Apply it            *
-*     Return                                        *
-*                                                   *
-*     ArcaneFormula(BC):                            *
-*     ShiftR BC,1                                   *
-*     DblShiftR BC,1                                *
-*     DblShiftR BC,1                                *
-*     DblShiftR BC,1                                *
-*     ShiftR BC,1                                   *
-*     Return                                        *
-*                                                   *
-* Essentially what ArcaneFormula does is to "fill   *
-* out" an entire 8 bit number from only five bits.  *
-* The way it does this is by putting bit 0 of the 5 *
-* bits into bit 0 of the 8 bits, putting bit 1 into *
-* bits 1 and 2, bit 2 into bits 3 and 4, bit 3 into *
-* bits 5 and 6, and finally, bit 4 into bit         *
-* position 7 of the 8-bit number. For example, for  *
-* a value of FA, these would be the steps to get    *
-* the XOR value:                                    *
-*                                                   *
-*                                 Address  XOR val  *
-*     1: Take original number     11111010 00000000 *
-*     2: XOR with 0x1F            00011010 00000000 *
-*     3: Put bit 0 in bit 0       0001101- 00000000 *
-*     4: Double bit 1 in bits 1,2 000110-0 00000110 *
-*     5: Double bit 2 in bits 3,4 00011-10 00000110 *
-*     6: Double bit 3 in bits 5,6 0001-010 01100110 *
-*     7: Put bit 4 in bit 7       000-1010 11100110 *
-*                                                   *
-* Since XOR operations are symmetrical, to make the *
-* game end up receiving the correct value one only  *
-* needs to invert the value and XOR it with the     *
-* value derived from its address. The game will     *
-* then de-invert the value when it tries to invert  *
-* it, re-OR the value when it tries to XOR it, and  *
-* we wind up with nice, working questions. If       *
-* anyone can figure out a way to simplify the       *
-* formula I'm using, PLEASE DO SO!                  *
-*                                                   *
-*                                       - MooglyGuy *
-*                                                   *
-\***************************************************/
-
+/**
+ * Super Trivia has some really weird protection on
+ * its question data. For some odd reason, the data
+ * itself is stored normally. Just load the ROMs up
+ * in a hex editor and OR everything with 0x40 to
+ * get normal text. However, the game itself expects
+ * different data than what the question ROMs
+ * contain. Here is some pseudocode for what the
+ * game does for each character:
+ *
+ *     GetCharacter:
+ *     In A,($28)             // Read character in
+ *     Invert A               // Invert the bits
+ *     AND A,$1F              // Put low 5 bits of
+ *     B = Low 8 bits of addy // addy into high 8
+ *     C = 0                  // bits of BC pair
+ *     Call ArcaneFormula(BC) // Get XOR value
+ *     XOR A,C                // Apply it
+ *     Return
+ *
+ *     ArcaneFormula(BC):
+ *     ShiftR BC,1
+ *     DblShiftR BC,1
+ *     DblShiftR BC,1
+ *     DblShiftR BC,1
+ *     ShiftR BC,1
+ *     Return
+ *
+ * Essentially what ArcaneFormula does is to "fill
+ * out" an entire 8 bit number from only five bits.
+ * The way it does this is by putting bit 0 of the 5
+ * bits into bit 0 of the 8 bits, putting bit 1 into
+ * bits 1 and 2, bit 2 into bits 3 and 4, bit 3 into
+ * bits 5 and 6, and finally, bit 4 into bit
+ * position 7 of the 8-bit number. For example, for
+ * a value of FA, these would be the steps to get
+ * the XOR value:
+ *
+ *                                 Address  XOR val
+ *     1: Take original number     11111010 00000000
+ *     2: XOR with 0x1F            00011010 00000000
+ *     3: Put bit 0 in bit 0       0001101- 00000000
+ *     4: Double bit 1 in bits 1,2 000110-0 00000110
+ *     5: Double bit 2 in bits 3,4 00011-10 00000110
+ *     6: Double bit 3 in bits 5,6 0001-010 01100110
+ *     7: Put bit 4 in bit 7       000-1010 11100110
+ *
+ * Since XOR operations are symmetrical, to make the
+ * game end up receiving the correct value one only
+ * needs to invert the value and XOR it with the
+ * value derived from its address. The game will
+ * then de-invert the value when it tries to invert
+ * it, re-OR the value when it tries to XOR it, and
+ * we wind up with nice, working questions. If
+ * anyone can figure out a way to simplify the
+ * formula I'm using, PLEASE DO SO!
+ *
+ *                                       - MooglyGuy
+ */
 static READ8_HANDLER (supertr2_questions_read)
 {
 	UINT8 *question_data = memory_region( REGION_USER1 );
@@ -307,7 +302,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( statriv2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x2fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x4000, 0x43ff) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0x4800, 0x48ff) AM_WRITE(MWA8_RAM) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)    // backup ram?
+	AM_RANGE(0x4800, 0x48ff) AM_WRITE(MWA8_RAM) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)    /* backup ram? */
 	AM_RANGE(0xc800, 0xcfff) AM_WRITE(statriv2_videoram_w) AM_BASE(&statriv2_videoram)
 ADDRESS_MAP_END
 
@@ -321,97 +316,97 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( supertr2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0x4000, 0x43ff) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0x4800, 0x48ff) AM_WRITE(MWA8_RAM) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)    // backup ram?
+	AM_RANGE(0x4800, 0x48ff) AM_WRITE(MWA8_RAM) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)    /* backup ram? */
 	AM_RANGE(0xc800, 0xcfff) AM_WRITE(statriv2_videoram_w) AM_BASE(&statriv2_videoram)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( statriv2_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x20, 0x20) AM_READ(input_port_0_r)
 	AM_RANGE(0x21, 0x21) AM_READ(input_port_1_r)
-	AM_RANGE(0x2b, 0x2b) AM_READ(statriv2_questions_read)		// question data
-	AM_RANGE(0xb1, 0xb1) AM_READ(AY8910_read_port_0_r)		// ???
-	AM_RANGE(0xce, 0xce) AM_READ(MRA8_NOP)				// ???
+	AM_RANGE(0x2b, 0x2b) AM_READ(statriv2_questions_read)		/* question data */
+	AM_RANGE(0xb1, 0xb1) AM_READ(AY8910_read_port_0_r)		/* ??? */
+	AM_RANGE(0xce, 0xce) AM_READ(MRA8_NOP)				/* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( statriv2_writeport, ADDRESS_SPACE_IO, 8 )
-	AM_RANGE(0x22, 0x22) AM_WRITE(MWA8_NOP)				// ???
-	AM_RANGE(0x23, 0x23) AM_WRITE(MWA8_NOP)				// ???
+	AM_RANGE(0x22, 0x22) AM_WRITE(MWA8_NOP)				/* ??? */
+	AM_RANGE(0x23, 0x23) AM_WRITE(MWA8_NOP)				/* ??? */
 	AM_RANGE(0x29, 0x29) AM_WRITE(question_offset_low_w)
 	AM_RANGE(0x2a, 0x2a) AM_WRITE(question_offset_high_w)
 	AM_RANGE(0xb0, 0xb0) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0xb1, 0xb1) AM_WRITE(AY8910_write_port_0_w)
-	AM_RANGE(0xc0, 0xcf) AM_WRITE(MWA8_NOP)				// ???
+	AM_RANGE(0xc0, 0xcf) AM_WRITE(MWA8_NOP)				/* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( statriv4_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x20, 0x20) AM_READ(input_port_0_r)
 	AM_RANGE(0x21, 0x21) AM_READ(input_port_1_r)
-	AM_RANGE(0x28, 0x28) AM_READ(statriv2_questions_read)		// question data
-	AM_RANGE(0xb1, 0xb1) AM_READ(AY8910_read_port_0_r)		// ???
-	AM_RANGE(0xce, 0xce) AM_READ(MRA8_NOP)				// ???
+	AM_RANGE(0x28, 0x28) AM_READ(statriv2_questions_read)		/* question data */
+	AM_RANGE(0xb1, 0xb1) AM_READ(AY8910_read_port_0_r)		/* ??? */
+	AM_RANGE(0xce, 0xce) AM_READ(MRA8_NOP)				/* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( statriv4_writeport, ADDRESS_SPACE_IO, 8 )
-	AM_RANGE(0x22, 0x22) AM_WRITE(MWA8_NOP)				// ???
-	AM_RANGE(0x23, 0x23) AM_WRITE(MWA8_NOP)				// ???
+	AM_RANGE(0x22, 0x22) AM_WRITE(MWA8_NOP)				/* ??? */
+	AM_RANGE(0x23, 0x23) AM_WRITE(MWA8_NOP)				/* ??? */
 	AM_RANGE(0x29, 0x29) AM_WRITE(question_offset_high_w)
 	AM_RANGE(0x2a, 0x2a) AM_WRITE(question_offset_low_w)
 	AM_RANGE(0xb0, 0xb0) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0xb1, 0xb1) AM_WRITE(AY8910_write_port_0_w)
-	AM_RANGE(0xc0, 0xcf) AM_WRITE(MWA8_NOP)				// ???
+	AM_RANGE(0xc0, 0xcf) AM_WRITE(MWA8_NOP)				/* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( supertr2_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x20, 0x20) AM_READ(input_port_0_r)
 	AM_RANGE(0x21, 0x21) AM_READ(input_port_1_r)
-	AM_RANGE(0x28, 0x28) AM_READ(supertr2_questions_read)                // question data
-	AM_RANGE(0xb1, 0xb1) AM_READ(AY8910_read_port_0_r)		// ???
-	AM_RANGE(0xce, 0xce) AM_READ(MRA8_NOP)			// ???
+	AM_RANGE(0x28, 0x28) AM_READ(supertr2_questions_read)                /* question data */
+	AM_RANGE(0xb1, 0xb1) AM_READ(AY8910_read_port_0_r)		/* ??? */
+	AM_RANGE(0xce, 0xce) AM_READ(MRA8_NOP)			/* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( supertr2_writeport, ADDRESS_SPACE_IO, 8 )
-	AM_RANGE(0x22, 0x22) AM_WRITE(MWA8_NOP)				// ???
-	AM_RANGE(0x23, 0x23) AM_WRITE(MWA8_NOP)			// ???
+	AM_RANGE(0x22, 0x22) AM_WRITE(MWA8_NOP)				/* ??? */
+	AM_RANGE(0x23, 0x23) AM_WRITE(MWA8_NOP)			/* ??? */
 	AM_RANGE(0x28, 0x28) AM_WRITE(question_offset_low_w)
 	AM_RANGE(0x29, 0x29) AM_WRITE(question_offset_med_w)
 	AM_RANGE(0x2a, 0x2a) AM_WRITE(question_offset_high_w)
 	AM_RANGE(0xb0, 0xb0) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0xb1, 0xb1) AM_WRITE(AY8910_write_port_0_w)
-	AM_RANGE(0xc0, 0xcf) AM_WRITE(MWA8_NOP)				// ???
+	AM_RANGE(0xc0, 0xcf) AM_WRITE(MWA8_NOP)				/* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( trivquiz_writeport, ADDRESS_SPACE_IO, 8 )
-    AM_RANGE(0x22, 0x22) AM_WRITE(MWA8_NOP)                               // ???
-    AM_RANGE(0x23, 0x23) AM_WRITE(MWA8_NOP)                               // ???
+    AM_RANGE(0x22, 0x22) AM_WRITE(MWA8_NOP)                               /* ??? */
+    AM_RANGE(0x23, 0x23) AM_WRITE(MWA8_NOP)                               /* ??? */
     AM_RANGE(0x28, 0x28) AM_WRITE(question_offset_low_w)
     AM_RANGE(0x29, 0x29) AM_WRITE(question_offset_high_w)
 	AM_RANGE(0xb0, 0xb0) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0xb1, 0xb1) AM_WRITE(AY8910_write_port_0_w)
-	AM_RANGE(0xc0, 0xcf) AM_WRITE(MWA8_NOP)				// ???
+	AM_RANGE(0xc0, 0xcf) AM_WRITE(MWA8_NOP)				/* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( trivquiz_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x20, 0x20) AM_READ(input_port_0_r)
 	AM_RANGE(0x21, 0x21) AM_READ(input_port_1_r)
-	AM_RANGE(0x2a, 0x2a) AM_READ(statriv2_questions_read)                // question data
-	AM_RANGE(0xb1, 0xb1) AM_READ(AY8910_read_port_0_r)		// ???
-	AM_RANGE(0xce, 0xce) AM_READ(MRA8_NOP)				// ???
+	AM_RANGE(0x2a, 0x2a) AM_READ(statriv2_questions_read)                /* question data */
+	AM_RANGE(0xb1, 0xb1) AM_READ(AY8910_read_port_0_r)		/* ??? */
+	AM_RANGE(0xce, 0xce) AM_READ(MRA8_NOP)				/* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( supertr3_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x20, 0x20) AM_READ(input_port_0_r)
 	AM_RANGE(0x21, 0x21) AM_READ(input_port_1_r)
-	AM_RANGE(0x28, 0x28) AM_READ(supertr3_questions_read)                // question data
-	AM_RANGE(0xb1, 0xb1) AM_READ(AY8910_read_port_0_r)		// ???
-	AM_RANGE(0xce, 0xce) AM_READ(MRA8_NOP)				// ???
+	AM_RANGE(0x28, 0x28) AM_READ(supertr3_questions_read)                /* question data */
+	AM_RANGE(0xb1, 0xb1) AM_READ(AY8910_read_port_0_r)		/* ??? */
+	AM_RANGE(0xce, 0xce) AM_READ(MRA8_NOP)				/* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( hangman_readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x20, 0x20) AM_READ(input_port_0_r)
 	AM_RANGE(0x21, 0x21) AM_READ(input_port_1_r)
-	AM_RANGE(0x28, 0x28) AM_READ(hangman_questions_read)                // question data
-	AM_RANGE(0xb1, 0xb1) AM_READ(AY8910_read_port_0_r)		// ???
-	AM_RANGE(0xce, 0xce) AM_READ(MRA8_NOP)			// ???
+	AM_RANGE(0x28, 0x28) AM_READ(hangman_questions_read)                /* question data */
+	AM_RANGE(0xb1, 0xb1) AM_READ(AY8910_read_port_0_r)		/* ??? */
+	AM_RANGE(0xce, 0xce) AM_READ(MRA8_NOP)			/* ??? */
 ADDRESS_MAP_END
 
 INPUT_PORTS_START( statriv2 )
@@ -499,7 +494,7 @@ INPUT_PORTS_START( quaquiz2 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_IMPULSE(1) PORT_NAME("Button B")
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_IMPULSE(1) PORT_NAME("Button C")
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_IMPULSE(1) PORT_NAME("Button D")
-	PORT_DIPNAME( 0x80, 0x00, "Port $20 bit 7" ) // coin3? if off it doesn't boot
+	PORT_DIPNAME( 0x80, 0x00, "Port $20 bit 7" ) /* coin3? if off it doesn't boot */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 

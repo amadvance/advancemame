@@ -1,26 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/***************************************************************************
-
-  jackal.c
-
-  Written by Kenneth Lin (kenneth_lin@ai.vancouver.bc.ca)
-
-Notes:
-- This game uses two 005885 gfx chip in parallel. The unique thing about it is
-  that the two 4bpp tilemaps from the two chips are merged to form a single
-  8bpp tilemap.
-- topgunbl is derived from a completely different version, which supports gun
-  turret rotation. The copyright year is also deiffrent, but this doesn't
-  necessarily mean anything.
-
-TODO:
-- The high score table colors are wrong, are there proms missing?
-- Sprite lag
-- Coin counters don't work correctly, because the register is overwritten by
-  other routines and the coin counter bits rapidly toggle between 0 and 1.
-
-***************************************************************************/
+/*
+ *   jackal.c
+ *
+ *   Written by Kenneth Lin (kenneth_lin@ai.vancouver.bc.ca)
+ *
+ * Notes:
+ * - This game uses two 005885 gfx chip in parallel. The unique thing about it is
+ *   that the two 4bpp tilemaps from the two chips are merged to form a single
+ *   8bpp tilemap.
+ * - topgunbl is derived from a completely different version, which supports gun
+ *   turret rotation. The copyright year is also deiffrent, but this doesn't
+ *   necessarily mean anything.
+ *
+ * TODO:
+ * - The high score table colors are wrong, are there proms missing?
+ * - Sprite lag
+ * - Coin counters don't work correctly, because the register is overwritten by
+ *   other routines and the coin counter bits rapidly toggle between 0 and 1.
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -46,8 +44,9 @@ extern VIDEO_UPDATE( jackal );
 
 static int irq_enable;
 
-/* Read/Write Handlers */
-
+/**
+ * Read/Write Handlers
+ */
 static READ8_HANDLER( topgunbl_rotary_r )
 {
 	return (1 << (readinputport(5 + offset) * 8 / 256)) ^ 0xff;
@@ -62,7 +61,7 @@ static WRITE8_HANDLER( jackal_flipscreen_w )
 /* Memory Maps */
 
 static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x0003) AM_RAM AM_BASE(&jackal_videoctrl)	// scroll + other things
+	AM_RANGE(0x0000, 0x0003) AM_RAM AM_BASE(&jackal_videoctrl)	/* scroll + other things */
 	AM_RANGE(0x0004, 0x0004) AM_WRITE(jackal_flipscreen_w)
 	AM_RANGE(0x0010, 0x0010) AM_READ(input_port_0_r)
 	AM_RANGE(0x0011, 0x0011) AM_READ(input_port_1_r)
@@ -72,10 +71,10 @@ static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0018, 0x0018) AM_READ(input_port_4_r)
 	AM_RANGE(0x0019, 0x0019) AM_WRITE(watchdog_reset_w)
 	AM_RANGE(0x001c, 0x001c) AM_WRITE(jackal_rambank_w)
-	AM_RANGE(0x0020, 0x005f) AM_READWRITE(jackal_zram_r, jackal_zram_w)				// MAIN   Z RAM,SUB    Z RAM
-	AM_RANGE(0x0060, 0x1fff) AM_RAM AM_SHARE(1)										// M COMMON RAM,S COMMON RAM
-	AM_RANGE(0x2000, 0x2fff) AM_READWRITE(jackal_voram_r, jackal_voram_w)			// MAIN V O RAM,SUB  V O RAM
-	AM_RANGE(0x3000, 0x3fff) AM_READWRITE(jackal_spriteram_r, jackal_spriteram_w)	// MAIN V O RAM,SUB  V O RAM
+	AM_RANGE(0x0020, 0x005f) AM_READWRITE(jackal_zram_r, jackal_zram_w)				/* MAIN   Z RAM,SUB    Z RAM */
+	AM_RANGE(0x0060, 0x1fff) AM_RAM AM_SHARE(1)										/* M COMMON RAM,S COMMON RAM */
+	AM_RANGE(0x2000, 0x2fff) AM_READWRITE(jackal_voram_r, jackal_voram_w)			/* MAIN V O RAM,SUB  V O RAM */
+	AM_RANGE(0x3000, 0x3fff) AM_READWRITE(jackal_spriteram_r, jackal_spriteram_w)	/* MAIN V O RAM,SUB  V O RAM */
 	AM_RANGE(0x4000, 0xbfff) AM_ROMBANK(1)
 	AM_RANGE(0xc000, 0xffff) AM_ROM
 ADDRESS_MAP_END
@@ -83,8 +82,8 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( slave_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x2000, 0x2000) AM_WRITE(YM2151_register_port_0_w)
 	AM_RANGE(0x2001, 0x2001) AM_READWRITE(YM2151_status_port_0_r, YM2151_data_port_0_w)
-	AM_RANGE(0x4000, 0x43ff) AM_RAM AM_WRITE(paletteram_xBBBBBGGGGGRRRRR_le_w) AM_BASE(&paletteram)	// COLOR RAM (Self test only check 0x4000-0x423f)
-	AM_RANGE(0x6000, 0x605f) AM_RAM																	// SOUND RAM (Self test check 0x6000-605f, 0x7c00-0x7fff)
+	AM_RANGE(0x4000, 0x43ff) AM_RAM AM_WRITE(paletteram_xBBBBBGGGGGRRRRR_le_w) AM_BASE(&paletteram)	/* COLOR RAM (Self test only check 0x4000-0x423f) */
+	AM_RANGE(0x6000, 0x605f) AM_RAM																	/* SOUND RAM (Self test check 0x6000-605f, 0x7c00-0x7fff) */
 	AM_RANGE(0x6060, 0x7fff) AM_RAM AM_SHARE(1)
 	AM_RANGE(0x8000, 0xffff) AM_ROM
 ADDRESS_MAP_END
@@ -189,10 +188,10 @@ INPUT_PORTS_START( topgunbl )
 	PORT_MODIFY("IN0")
 	PORT_BIT( 0xc0, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	PORT_START	// player 1 8-way rotary control - converted in topgunbl_rotary_r()
+	PORT_START	/* player 1 8-way rotary control - converted in topgunbl_rotary_r() */
 	PORT_BIT( 0xff, 0x00, IPT_DIAL ) PORT_SENSITIVITY(25) PORT_KEYDELTA(10) PORT_CODE_DEC(KEYCODE_Z) PORT_CODE_INC(KEYCODE_X)
 
-	PORT_START	// player 2 8-way rotary control - converted in topgunbl_rotary_r()
+	PORT_START	/* player 2 8-way rotary control - converted in topgunbl_rotary_r() */
 	PORT_BIT( 0xff, 0x00, IPT_DIAL ) PORT_SENSITIVITY(25) PORT_KEYDELTA(10) PORT_CODE_DEC(KEYCODE_N) PORT_CODE_INC(KEYCODE_M) PORT_PLAYER(2)
 INPUT_PORTS_END
 
@@ -237,16 +236,17 @@ static const gfx_layout spritelayout8 =
 
 static const gfx_decode gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0x00000, &charlayout,               0, 16 },	// colors 256-511 with lookup
-	{ REGION_GFX1, 0x20000, &spritelayout,        256*16, 16 },	// colors   0- 15 with lookup
-	{ REGION_GFX1, 0x20000, &spritelayout8,       256*16, 16 },	// to handle 8x8 sprites
-	{ REGION_GFX1, 0x60000, &spritelayout,  256*16+16*16, 16 },	// colors  16- 31 with lookup
-	{ REGION_GFX1, 0x60000, &spritelayout8, 256*16+16*16, 16 },	// to handle 8x8 sprites
+	{ REGION_GFX1, 0x00000, &charlayout,               0, 16 },	/* colors 256-511 with lookup */
+	{ REGION_GFX1, 0x20000, &spritelayout,        256*16, 16 },	/* colors   0- 15 with lookup */
+	{ REGION_GFX1, 0x20000, &spritelayout8,       256*16, 16 },	/* to handle 8x8 sprites */
+	{ REGION_GFX1, 0x60000, &spritelayout,  256*16+16*16, 16 },	/* colors  16- 31 with lookup */
+	{ REGION_GFX1, 0x60000, &spritelayout8, 256*16+16*16, 16 },	/* to handle 8x8 sprites */
 	{ -1 }
 };
 
-/* Interrupt Generator */
-
+/**
+ * Interrupt Generator
+ */
 INTERRUPT_GEN( jackal_interrupt )
 {
 	if (irq_enable)
@@ -256,21 +256,21 @@ INTERRUPT_GEN( jackal_interrupt )
 /* Machine Driver */
 
 static MACHINE_DRIVER_START( jackal )
-	// basic machine hardware
-	MDRV_CPU_ADD(M6809, 2000000)	// ???
+	/* basic machine hardware */
+	MDRV_CPU_ADD(M6809, 2000000)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(master_map, 0)
 	MDRV_CPU_VBLANK_INT(jackal_interrupt, 1)
 
-	MDRV_CPU_ADD(M6809, 2000000)	// ???
+	MDRV_CPU_ADD(M6809, 2000000)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(slave_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-	MDRV_INTERLEAVE(10)	// 10 CPU slices per frame - seems enough to keep the CPUs in sync
+	MDRV_INTERLEAVE(10)	/* 10 CPU slices per frame - seems enough to keep the CPUs in sync */
 
 	MDRV_MACHINE_RESET(jackal)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(1*8, 31*8-1, 2*8, 30*8-1)
@@ -282,7 +282,7 @@ static MACHINE_DRIVER_START( jackal )
 	MDRV_VIDEO_START(jackal)
 	MDRV_VIDEO_UPDATE(jackal)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
 
 	MDRV_SOUND_ADD(YM2151, 3580000)

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Rampart hardware
-
-****************************************************************************/
+/*
+ * Atari Rampart hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
@@ -12,33 +10,15 @@
 
 
 
-/*************************************
- *
- *  Globals we own
- *
- *************************************/
-
 UINT16 *rampart_bitmap;
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT8 *pfdirty;
 static mame_bitmap *pfbitmap;
 static int xdim, ydim;
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( rampart )
 {
@@ -94,12 +74,6 @@ VIDEO_START( rampart )
 
 
 
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
-
 VIDEO_UPDATE( rampart )
 {
 	struct atarimo_rect_list rectlist;
@@ -119,8 +93,7 @@ VIDEO_UPDATE( rampart )
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
 				if (mo[x])
 				{
-					/* not yet verified
-                    */
+					/* not yet verified */
 					pf[x] = mo[x];
 
 					/* erase behind ourselves */
@@ -130,12 +103,6 @@ VIDEO_UPDATE( rampart )
 }
 
 
-
-/*************************************
- *
- *  Bitmap initialization
- *
- *************************************/
 
 int rampart_bitmap_init(int _xdim, int _ydim)
 {
@@ -155,12 +122,6 @@ int rampart_bitmap_init(int _xdim, int _ydim)
 }
 
 
-
-/*************************************
- *
- *  Bitmap RAM write handler
- *
- *************************************/
 
 WRITE16_HANDLER( rampart_bitmap_w )
 {
@@ -182,12 +143,6 @@ WRITE16_HANDLER( rampart_bitmap_w )
 }
 
 
-
-/*************************************
- *
- *  Bitmap rendering
- *
- *************************************/
 
 void rampart_bitmap_render(mame_bitmap *bitmap, const rectangle *cliprect)
 {

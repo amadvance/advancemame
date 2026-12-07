@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/***************************************************************************
-
-    Microprose sound hardware
-
-    Bit of a rush job - needs to be implemented properly eventually
-
-***************************************************************************/
 /*
-    Differences from MAME:
-
-    Written as a custom sound chip, with the state of the two noise
-    channels kept in a static array.
-*/
+ * Microprose sound hardware
+ *
+ * Bit of a rush job - needs to be implemented properly eventually
+ */
+/*
+ * Differences from MAME:
+ *
+ * Written as a custom sound chip, with the state of the two noise
+ * channels kept in a static array.
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -23,12 +21,6 @@
 
 #define MM5837_CLOCK		100000
 
-
-/*************************************
- *
- *  Types
- *
- *************************************/
 
 enum
 {
@@ -75,25 +67,15 @@ static micro3d_noise noise[2];
 static int noise_count;
 
 
-/*************************************
- *
- *  Pink noise filtering
- *
- *************************************/
-
-/* Borrowed from segasnd.c */
+/**
+ * Borrowed from segasnd.c
+ */
 static void filter_configure(m3d_filter_state *state, double r, double c)
 {
 	state->capval = 0;
 	state->exponent = 1.0 - exp(-1.0 / (r * c * 2000000/8));
 }
 
-
-/*************************************
- *
- *  SSM2047 simulation
- *
- *************************************/
 
 static void lp_filter_init(lp_filter *iir, double fsval)
 {
@@ -169,12 +151,6 @@ static void lp_filter_recompute(lp_filter *iir, double k, double q, double fc)
 }
 
 
-/*************************************
- *
- *  Sample and hold and DAC
- *
- *************************************/
-
 void micro3d_noise_sh_w(int which, UINT8 data)
 {
 	micro3d_noise *chip = &noise[which];
@@ -208,12 +184,6 @@ void micro3d_noise_dac_w(UINT8 data)
 	noise[1].dac_data = data;
 }
 
-
-/*************************************
- *
- *  Stream update
- *
- *************************************/
 
 static void micro3d_noise_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int samples)
 {
@@ -298,12 +268,6 @@ static void micro3d_noise_update(void *param, stream_sample_t **inputs, stream_s
 	}
 }
 
-
-/*************************************
- *
- *  Initialisation
- *
- *************************************/
 
 void *micro3d_noise_start(int clock, const struct CustomSound_interface *config)
 {

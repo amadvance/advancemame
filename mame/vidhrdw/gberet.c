@@ -10,25 +10,22 @@ static int gberet_spritebank;
 static tilemap *bg_tilemap;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Green Beret has a 32 bytes palette PROM and two 256 bytes color lookup table
-  PROMs (one for sprites, one for characters).
-  The palette PROM is connected to the RGB output, this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Green Beret has a 32 bytes palette PROM and two 256 bytes color lookup table
+ * PROMs (one for sprites, one for characters).
+ * The palette PROM is connected to the RGB output, this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( gberet )
 {
 	int i;
@@ -171,8 +168,9 @@ VIDEO_UPDATE( gberet )
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 }
 
-/* Green Beret (bootleg) */
-
+/**
+ * Green Beret (bootleg)
+ */
 WRITE8_HANDLER( gberetb_scroll_w )
 {
 	int scroll;

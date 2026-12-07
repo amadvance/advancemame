@@ -1,33 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                          -= Yun Sung 8 Bit Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-Note:   if MAME_DEBUG is defined, pressing Z with:
-
-        Q       shows the background layer
-        W       shows the foreground layer
-
-        [ 2 Fixed Layers ]
-
-            [ Background ]
-
-            Layer Size:             512 x 256
-            Tiles:                  8 x 8 x 8
-
-            [ Foreground ]
-
-            Layer Size:             512 x 256
-            Tiles:                  8 x 8 x 4
-
-
-        There are no sprites.
-
-***************************************************************************/
+/*
+ *                           -= Yun Sung 8 Bit Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Note:   if MAME_DEBUG is defined, pressing Z with:
+ *
+ *         Q       shows the background layer
+ *         W       shows the foreground layer
+ *
+ *         [ 2 Fixed Layers ]
+ *
+ *             [ Background ]
+ *
+ *             Layer Size:             512 x 256
+ *             Tiles:                  8 x 8 x 8
+ *
+ *             [ Foreground ]
+ *
+ *             Layer Size:             512 x 256
+ *             Tiles:                  8 x 8 x 4
+ *
+ *         There are no sprites.
+ */
 
 #include "driver.h"
 
@@ -42,12 +38,6 @@ static tilemap *tilemap_0, *tilemap_1;
 static int yunsung8_videobank;
 
 
-/***************************************************************************
-
-                                Memory Handlers
-
-***************************************************************************/
-
 WRITE8_HANDLER( yunsung8_videobank_w )
 {
 	yunsung8_videobank = data;
@@ -58,8 +48,10 @@ READ8_HANDLER( yunsung8_videoram_r )
 {
 	int bank;
 
-	/*  Bit 1 of the bankswitching register contols the c000-c7ff
-        area (Palette). Bit 0 controls the c800-dfff area (Tiles) */
+	/*
+	 * Bit 1 of the bankswitching register contols the c000-c7ff
+	 * area (Palette). Bit 0 controls the c800-dfff area (Tiles)
+	 */
 
 	if (offset < 0x0800)	bank = yunsung8_videobank & 2;
 	else					bank = yunsung8_videobank & 1;
@@ -71,7 +63,7 @@ READ8_HANDLER( yunsung8_videoram_r )
 
 WRITE8_HANDLER( yunsung8_videoram_w )
 {
-	if (offset < 0x0800)		// c000-c7ff    Banked Palette RAM
+	if (offset < 0x0800)		/* c000-c7ff    Banked Palette RAM */
 	{
 		int bank = yunsung8_videobank & 2;
 		unsigned char *RAM;
@@ -95,8 +87,8 @@ WRITE8_HANDLER( yunsung8_videoram_w )
 		int tile;
 		int bank = yunsung8_videobank & 1;
 
-		if (offset < 0x1000)	tile = (offset-0x0800);		// c800-cfff: Banked Color RAM
-		else				 	tile = (offset-0x1000)/2;	// d000-dfff: Banked Tiles RAM
+		if (offset < 0x1000)	tile = (offset-0x0800);		/* c800-cfff: Banked Color RAM */
+		else				 	tile = (offset-0x1000)/2;	/* d000-dfff: Banked Tiles RAM */
 
 		if (bank)	{	yunsung8_videoram_0[offset] = data;
 						tilemap_mark_tile_dirty(tilemap_0, tile);	}
@@ -112,19 +104,16 @@ WRITE8_HANDLER( yunsung8_flipscreen_w )
 }
 
 
-/***************************************************************************
-
-                              [ Tiles Format ]
-
-    Offset:
-
-    Video RAM + 0000.b      Code (Low  Bits)
-    Video RAM + 0001.b      Code (High Bits)
-
-    Color RAM + 0000.b      Color
-
-
-***************************************************************************/
+/*
+ *                           [ Tiles Format ]
+ *
+ * Offset:
+ *
+ * Video RAM + 0000.b      Code (Low  Bits)
+ * Video RAM + 0001.b      Code (High Bits)
+ *
+ * Color RAM + 0000.b      Color
+ */
 
 /* Background */
 
@@ -161,14 +150,6 @@ static void get_tile_info_1( int tile_index )
 
 
 
-/***************************************************************************
-
-
-                            Vide Hardware Init
-
-
-***************************************************************************/
-
 VIDEO_START( yunsung8 )
 {
 	tilemap_0 = tilemap_create(	get_tile_info_0, tilemap_scan_rows,
@@ -186,14 +167,6 @@ VIDEO_START( yunsung8 )
 }
 
 
-
-/***************************************************************************
-
-
-                                Screen Drawing
-
-
-***************************************************************************/
 
 VIDEO_UPDATE( yunsung8 )
 {

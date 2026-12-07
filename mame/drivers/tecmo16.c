@@ -1,29 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Hau, Nicola Salmoria
-/******************************************************************************
-
-  Ganbare Ginkun  (Japan)  (c)1995 TECMO
-  Final StarForce (US)     (c)1992 TECMO
-  Riot            (Japan)  (c)1992 NMK
-
-
---
-driver by Eisuke Watanabe, Nicola Salmoria
-
-special thanks to Nekomata, NTD & code-name'Siberia'
-
-TODO:
-- wrong background in fstarfrc title
-- there could be some priorities problems in riot
-  (more noticeable in level 2)
-
-Notes:
-- To enter into service mode in Final Star Force press and hold start
-  buttons 1 and 2 during P.O.S.T.
-- The games seem to be romswaps. At least you can swap Riot roms on the pcb
-  with Final Star Force and it'll work without problems.
-
-******************************************************************************/
+/*
+ *   Ganbare Ginkun  (Japan)  (c)1995 TECMO
+ *   Final StarForce (US)     (c)1992 TECMO
+ *   Riot            (Japan)  (c)1992 NMK
+ *
+ * --
+ * driver by Eisuke Watanabe, Nicola Salmoria
+ *
+ * special thanks to Nekomata, NTD & code-name'Siberia'
+ *
+ * TODO:
+ * - wrong background in fstarfrc title
+ * - there could be some priorities problems in riot
+ *   (more noticeable in level 2)
+ *
+ * Notes:
+ * - To enter into service mode in Final Star Force press and hold start
+ *   buttons 1 and 2 during P.O.S.T.
+ * - The games seem to be romswaps. At least you can swap Riot roms on the pcb
+ *   with Final Star Force and it'll work without problems.
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -57,8 +54,6 @@ VIDEO_START( ginkun );
 VIDEO_START( riot );
 VIDEO_UPDATE( tecmo16 );
 
-/******************************************************************************/
-
 static WRITE16_HANDLER( tecmo16_sound_command_w )
 {
 	if (ACCESSING_LSB)
@@ -67,8 +62,6 @@ static WRITE16_HANDLER( tecmo16_sound_command_w )
 		cpunum_set_input_line(1,INPUT_LINE_NMI,PULSE_LINE);
 	}
 }
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( fstarfrc_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
@@ -167,8 +160,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xfffe, 0xffff) AM_WRITE(MWA8_RAM)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 INPUT_PORTS_START( fstarfrc )
 	PORT_START			/* DIP SW 1 */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Coin_A ) )
@@ -190,7 +181,7 @@ INPUT_PORTS_START( fstarfrc )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Allow_Continue ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( No ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Free_Play ) )	//flagged as "unused" in the manual
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Free_Play ) )	/* flagged as "unused" in the manual */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -200,12 +191,12 @@ INPUT_PORTS_START( fstarfrc )
 	PORT_DIPSETTING(    0x03, "3" )
 	PORT_DIPSETTING(    0x02, "4" )
 	PORT_DIPSETTING(    0x01, "5" )
-	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Difficulty ) )	//enemy shot speed
+	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Difficulty ) )	/* enemy shot speed */
 	PORT_DIPSETTING(    0x04, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x0c, DEF_STR( Medium )  )
 	PORT_DIPSETTING(    0x08, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest )  )
-	PORT_DIPNAME( 0x30, 0x30, "Level Up Speed" )	//rate of power-up
+	PORT_DIPNAME( 0x30, 0x30, "Level Up Speed" )	/* rate of power-up */
 	PORT_DIPSETTING(    0x30, "Fast" )
 	PORT_DIPSETTING(    0x20, "Fastest" )
 	PORT_DIPSETTING(    0x10, "Slow" )
@@ -214,7 +205,7 @@ INPUT_PORTS_START( fstarfrc )
 	PORT_DIPSETTING(    0xc0, "200000,1000000" )
 	PORT_DIPSETTING(    0x80, "220000,1200000" )
 	PORT_DIPSETTING(    0x40, "240000,1400000" )
-	PORT_DIPSETTING(    0x00, "every 500000,once at highest score" )	//beating the hi-score gives you an extra life
+	PORT_DIPSETTING(    0x00, "every 500000,once at highest score" )	/* beating the hi-score gives you an extra life */
 
 	PORT_START
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW,  IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
@@ -382,8 +373,6 @@ INPUT_PORTS_START( riot )
 	PORT_BIT( 0xffdd, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,	/* 8*8 characters */
@@ -427,8 +416,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/******************************************************************************/
-
 static void irqhandler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -438,8 +425,6 @@ static struct YM2151interface ym2151_interface =
 {
 	irqhandler
 };
-
-/******************************************************************************/
 
 static MACHINE_DRIVER_START( fstarfrc )
 
@@ -525,8 +510,6 @@ static MACHINE_DRIVER_START( riot )
 	MDRV_VIDEO_START(riot)
 MACHINE_DRIVER_END
 
-/******************************************************************************/
-
 ROM_START( fstarfrc )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "fstarf01.rom", 0x00000, 0x40000, CRC(94c71de6) SHA1(7637aee89034d60ef74d0015db6fcbcc8689b88b) )
@@ -575,110 +558,106 @@ ROM_END
 
 
 /*
-Riot
-NMK, 1992
-
-This game runs on Tecmo hardware.
-
-PCB Layouts -
-
-MAIN BOARD
-----------
-
-8901A-4 TECMO
-|--------------------------------------------------------------------|
-|LA4460                                    |----------------------|  |
-|           |-----|          6264          |----------------------|  |
-|           |     |                   |--------|    |--------|       |
-|           |     |          6264     |        |    |        | 62256 |
-|   LM324   |68000|                   |TECMO-8 |    |TECMO-07|       |
-|           |     |                   |        |    |        |       |
-|   LM324   |     |                   |        |    |        |       |
-|           |     |                   |--------|    |--------|       |
-|           |     |                                                  |
-|           |     |       |-----|                                |-| |
-|   YM3012  |-----| PAL1  |TECMO|                   6116   6116  | | |
-|J                        |-11  |                                | | |
-|A                        |-----|                                | | |
-|M                                  4464                         | | |
-|M                 4464   4464      4464    4464    4464   4464  | | |
-|A                 4464   4464      4464            4464   4464  | | |
-|                                                                |-| |
-|                           |--------|                   |--------|  |
-|                           |        |     |-----|       |        |  |
-|                           |TECMO-10|     |TECMO|       |TECMO-06|  |
-|      24MHz        YM2151  |        |     |-12  |       |        |  |
-|    |--------|             |        |     |-----|       |        |  |
-|    |        |             |--------|                   |--------|  |
-|    |TECMO-9 |       PAL2                                           |
-|    |        |                                                      |
-|    |        |       6264                        |-------------|    |
-|    |--------|               M6295          8MHz |   TECMO-5   |    |
-|                                                 |-------------|    |
-|                                          |----------------------|  |
-|  DSW2(8)  DSW1(8)   Z80                  |----------------------|  |
-|--------------------------------------------------------------------|
-Notes:
-      68000 clock 12.000MHz [24/2]
-      Z80 clock 4.000MHz [24/6]
-      YM2151 clock 4.000MHz [24/6]
-      M6295 clock 1.000MHz [8/8], sample rate 1000000/132
-      VSync 60Hz
-      PAL1 - AMI 18CV8 stamped 'T-11'
-      PAL2 - AMI 18CV8 stamped 'T-12'
-
-      Custom Tecmo IC's -
-                         TECMO-5   MCU? clock input 6.000MHz on pin15 (SDIP64)
-                         TECMO-06, also stamped 'YM6048' (QFP160)
-                         TECMO-07, also stamped 'YM6621' (QFP160)
-                         TECMO-8   (QFP136)
-                         TECMO-9,  also stamped 'MN53030XTB' (QFP124)
-                         TECMO-10  (QFP128)
-                         TECMO-11, also stamped 'MN51005XTC' (QFP64)
-                         TECMO-12, also stamped 'MN51005XTD' (QFP64)
-
-
-ROM BOARD
----------
-
-TECMO OBD ROM 8901B
-B-82778 (sticker)
-|---------------------------------|
-|       |----------------------|  |
-|       |----------------------|  |
-|                                 |
-|                                 |
-|                                 |
-|  7   8    *    *    *    9      |
-|                                 |
-|                                 |
-|                                 |
-|                                 |
-|                                 |
-|                                 |
-|  *   *    *    *    *    6      |
-|                             |-| |
-|                             | | |
-|                             | | |
-|                             | | |
-|                             | | |
-|                             | | |
-|  *   4    *    *    *    5  | | |
-|                             |-| |
-|                                 |
-|                                 |
-|                                 |
-|                                 |
-|           1    2         3      |
-|                                 |
-|                                 |
-|       |----------------------|  |
-|       |----------------------|  |
-|---------------------------------|
-Notes:
-      * = empty solder location for ROM (no socket)
-
-*/
+ * Riot
+ * NMK, 1992
+ *
+ * This game runs on Tecmo hardware.
+ *
+ * PCB Layouts -
+ *
+ * MAIN BOARD
+ *
+ * 8901A-4 TECMO
+ * |--------------------------------------------------------------------|
+ * |LA4460                                    |----------------------|  |
+ * |           |-----|          6264          |----------------------|  |
+ * |           |     |                   |--------|    |--------|       |
+ * |           |     |          6264     |        |    |        | 62256 |
+ * |   LM324   |68000|                   |TECMO-8 |    |TECMO-07|       |
+ * |           |     |                   |        |    |        |       |
+ * |   LM324   |     |                   |        |    |        |       |
+ * |           |     |                   |--------|    |--------|       |
+ * |           |     |                                                  |
+ * |           |     |       |-----|                                |-| |
+ * |   YM3012  |-----| PAL1  |TECMO|                   6116   6116  | | |
+ * |J                        |-11  |                                | | |
+ * |A                        |-----|                                | | |
+ * |M                                  4464                         | | |
+ * |M                 4464   4464      4464    4464    4464   4464  | | |
+ * |A                 4464   4464      4464            4464   4464  | | |
+ * |                                                                |-| |
+ * |                           |--------|                   |--------|  |
+ * |                           |        |     |-----|       |        |  |
+ * |                           |TECMO-10|     |TECMO|       |TECMO-06|  |
+ * |      24MHz        YM2151  |        |     |-12  |       |        |  |
+ * |    |--------|             |        |     |-----|       |        |  |
+ * |    |        |             |--------|                   |--------|  |
+ * |    |TECMO-9 |       PAL2                                           |
+ * |    |        |                                                      |
+ * |    |        |       6264                        |-------------|    |
+ * |    |--------|               M6295          8MHz |   TECMO-5   |    |
+ * |                                                 |-------------|    |
+ * |                                          |----------------------|  |
+ * |  DSW2(8)  DSW1(8)   Z80                  |----------------------|  |
+ * |--------------------------------------------------------------------|
+ * Notes:
+ *       68000 clock 12.000MHz [24/2]
+ *       Z80 clock 4.000MHz [24/6]
+ *       YM2151 clock 4.000MHz [24/6]
+ *       M6295 clock 1.000MHz [8/8], sample rate 1000000/132
+ *       VSync 60Hz
+ *       PAL1 - AMI 18CV8 stamped 'T-11'
+ *       PAL2 - AMI 18CV8 stamped 'T-12'
+ *
+ *       Custom Tecmo IC's -
+ *                          TECMO-5   MCU? clock input 6.000MHz on pin15 (SDIP64)
+ *                          TECMO-06, also stamped 'YM6048' (QFP160)
+ *                          TECMO-07, also stamped 'YM6621' (QFP160)
+ *                          TECMO-8   (QFP136)
+ *                          TECMO-9,  also stamped 'MN53030XTB' (QFP124)
+ *                          TECMO-10  (QFP128)
+ *                          TECMO-11, also stamped 'MN51005XTC' (QFP64)
+ *                          TECMO-12, also stamped 'MN51005XTD' (QFP64)
+ *
+ * ROM BOARD
+ *
+ * TECMO OBD ROM 8901B
+ * B-82778 (sticker)
+ * |---------------------------------|
+ * |       |----------------------|  |
+ * |       |----------------------|  |
+ * |                                 |
+ * |                                 |
+ * |                                 |
+ * |  7   8    *    *    *    9      |
+ * |                                 |
+ * |                                 |
+ * |                                 |
+ * |                                 |
+ * |                                 |
+ * |                                 |
+ * |  *   *    *    *    *    6      |
+ * |                             |-| |
+ * |                             | | |
+ * |                             | | |
+ * |                             | | |
+ * |                             | | |
+ * |                             | | |
+ * |  *   4    *    *    *    5  | | |
+ * |                             |-| |
+ * |                                 |
+ * |                                 |
+ * |                                 |
+ * |                                 |
+ * |           1    2         3      |
+ * |                                 |
+ * |                                 |
+ * |       |----------------------|  |
+ * |       |----------------------|  |
+ * |---------------------------------|
+ * Notes:
+ *       * = empty solder location for ROM (no socket)
+ */
 
 ROM_START( riot )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )
@@ -702,8 +681,6 @@ ROM_START( riot )
 	ROM_REGION( 0x20000, REGION_SOUND1, 0 )
 	ROM_LOAD( "8.ic18", 0x00000, 0x20000, CRC(4b70e266) SHA1(4ed23de9223cc7359fbaff9dd500ef6daee00fb0) )
 ROM_END
-
-/******************************************************************************/
 
 GAME( 1992, fstarfrc, 0, fstarfrc, fstarfrc, 0, ROT90, "Tecmo", "Final Star Force (US)", 0 )
 GAME( 1992, riot,     0, riot,     riot,     0, ROT0,  "NMK",   "Riot", 0 )

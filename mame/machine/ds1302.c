@@ -4,20 +4,20 @@
 #include "ds1302.h"
 #include <time.h>
 
-/********************
-    DALLAS
-    DS1302
+/*
+ *  DALLAS
+ *  DS1302
+ *
+ * RTC+BACKUP RAM
+ *
+ * Emulation by ElSemi
+ */
 
-   RTC+BACKUP RAM
-
-   Emulation by ElSemi
-********************/
-
-/********************
-Missing:
-Burst Mode
-Clock programming   (useless)
-********************/
+/*
+ * Missing:
+ * Burst Mode
+ * Clock programming   (useless)
+ */
 
 static UINT32 ShiftIn=0;
 static UINT8 ShiftOut=0;
@@ -55,10 +55,10 @@ void DS1302_CLK(UINT8 val)
 {
 	if(val!=LastClk)
 	{
-		if(val)	//Rising, shift in command
+		if(val)	/* Rising, shift in command */
 		{
 			ICount++;
-			if(ICount==8)	//Command start
+			if(ICount==8)	/* Command start */
 			{
 				time_t tim;
 				struct tm *tm2;
@@ -66,25 +66,25 @@ void DS1302_CLK(UINT8 val)
 				tm2=mame_get_localtime(&tim);
 				switch(ShiftIn)
 				{
-					case 0x81:	//Sec
+					case 0x81:	/* Sec */
 						ShiftOut=bcd(tm2->tm_sec);
 						break;
-					case 0x83:	//Min
+					case 0x83:	/* Min */
 						ShiftOut=bcd(tm2->tm_min);
 						break;
-					case 0x85:	//Hour
+					case 0x85:	/* Hour */
 						ShiftOut=bcd(tm2->tm_hour);
 						break;
-					case 0x87:	//Day
+					case 0x87:	/* Day */
 						ShiftOut=bcd(tm2->tm_mday);
 						break;
-					case 0x89:	//Month
+					case 0x89:	/* Month */
 						ShiftOut=bcd(tm2->tm_mon+1);
 						break;
-					case 0x8b:	//weekday
+					case 0x8b:	/* weekday */
 						ShiftOut=bcd(tm2->tm_wday);
 						break;
-					case 0x8d:	//Year
+					case 0x8d:	/* Year */
 						ShiftOut=bcd(tm2->tm_year%100);
 						break;
 					default:
@@ -101,25 +101,25 @@ void DS1302_CLK(UINT8 val)
 
 				switch(LastCmd)
 				{
-					case 0x80:	//Sec
+					case 0x80:	/* Sec */
 
 						break;
-					case 0x82:	//Min
+					case 0x82:	/* Min */
 
 						break;
-					case 0x84:	//Hour
+					case 0x84:	/* Hour */
 
 						break;
-					case 0x86:	//Day
+					case 0x86:	/* Day */
 
 						break;
-					case 0x88:	//Month
+					case 0x88:	/* Month */
 
 						break;
-					case 0x8a:	//weekday
+					case 0x8a:	/* weekday */
 
 						break;
-					case 0x8c:	//Year
+					case 0x8c:	/* Year */
 
 						break;
 					default:

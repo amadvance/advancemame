@@ -18,12 +18,6 @@ static tilemap *bg1_tilemap,*bg2_tilemap;
 static int sprite_gfx;
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_pspikes_tile_info(int tile_index)
 {
 	UINT16 code = aerofgt_bg1videoram[tile_index];
@@ -45,7 +39,9 @@ static void karatblz_bg1_tile_info(int tile_index)
 			0);
 }
 
-/* also spinlbrk */
+/**
+ * Also spinlbrk
+ */
 static void karatblz_bg2_tile_info(int tile_index)
 {
 	UINT16 code = aerofgt_bg2videoram[tile_index];
@@ -89,12 +85,9 @@ static void get_bg2_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( pspikes )
 {
 	bg1_tilemap = tilemap_create(get_pspikes_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,64,32);
@@ -189,12 +182,6 @@ VIDEO_START( wbbc97 )
 
 	return 0;
 }
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE16_HANDLER( aerofgt_bg1videoram_w )
 {
@@ -328,12 +315,6 @@ WRITE16_HANDLER( wbbc97_bitmap_enable_w )
 	COMBINE_DATA(&wbbc97_bitmap_enable);
 }
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 static void aerofgt_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,int priority)
 {
 	int offs;
@@ -417,8 +398,10 @@ static void turbofrc_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,i
 	{
 		int map_start;
 		int ox,oy,x,y,xsize,ysize,zoomx,zoomy,flipx,flipy,color,pri;
-// some other drivers still use this wrong table, they have to be upgraded
-//      int zoomtable[16] = { 0,7,14,20,25,30,34,38,42,46,49,52,54,57,59,61 };
+/*
+ * some other drivers still use this wrong table, they have to be upgraded
+ *      int zoomtable[16] = { 0,7,14,20,25,30,34,38,42,46,49,52,54,57,59,61 };
+ */
 
 		if (!(aerofgt_spriteram3[attr_start + 2] & 0x0080)) continue;
 		pri = aerofgt_spriteram3[attr_start + 2] & 0x0010;
@@ -490,8 +473,8 @@ static void spinlbrk_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,
 	{
 		int map_start;
 		int ox,oy,x,y,xsize,ysize,zoomx,zoomy,flipx,flipy,color,pri;
-/* some other drivers still use this wrong table, they have to be upgraded*/
-/*		int zoomtable[16] = { 0,7,14,20,25,30,34,38,42,46,49,52,54,57,59,61 };*/
+/* some other drivers still use this wrong table, they have to be upgraded */
+/* int zoomtable[16] = { 0,7,14,20,25,30,34,38,42,46,49,52,54,57,59,61 }; */
 
 		if (!(aerofgt_spriteram3[attr_start + 2] & 0x0080)) continue;
 		pri = aerofgt_spriteram3[attr_start + 2] & 0x0010;
@@ -509,9 +492,9 @@ static void spinlbrk_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,
 
 		map_start = aerofgt_spriteram3[attr_start + 3];
 
-/* aerofgt has this adjustment, but doing it here would break turbo force title screen*/
-/*		ox += (xsize*zoomx+2)/4;*/
-/*		oy += (ysize*zoomy+2)/4;*/
+/* aerofgt has this adjustment, but doing it here would break turbo force title screen */
+/* ox += (xsize*zoomx+2)/4; */
+/* oy += (ysize*zoomy+2)/4; */
 
 		zoomx = 32 - zoomx;
 		zoomy = 32 - zoomy;
@@ -591,7 +574,7 @@ static void pspikesb_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 static void aerfboot_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
-	int attr_start;//,base,first;
+	int attr_start; /* ,base,first; */
 
 
 
@@ -599,8 +582,10 @@ static void aerfboot_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 	{
 		int code;
 		int ox,oy,x,y,xsize,ysize,zoomx,zoomy,flipx,flipy,color,pri;
-// some other drivers still use this wrong table, they have to be upgraded
-//      int zoomtable[16] = { 0,7,14,20,25,30,34,38,42,46,49,52,54,57,59,61 };
+/*
+ * some other drivers still use this wrong table, they have to be upgraded
+ *      int zoomtable[16] = { 0,7,14,20,25,30,34,38,42,46,49,52,54,57,59,61 };
+ */
 
 		ox = aerofgt_spriteram3[attr_start + 1] & 0x01ff;
 		oy = aerofgt_spriteram3[attr_start + 0] & 0x01ff;
@@ -653,7 +638,7 @@ static void wbbc97_draw_bitmap(mame_bitmap *bitmap)
 	int x,y,count;
 	int color;
 
-	count = 16; // weird, the bitmap doesn't start at 0?
+	count = 16; /* weird, the bitmap doesn't start at 0? */
 	for (y=0;y<256;y++)
 	{
 		for (x=0;x<512;x++)
@@ -761,10 +746,10 @@ VIDEO_UPDATE( turbofrc )
 	tilemap_draw(bitmap,cliprect,bg2_tilemap,0,1);
 
 	/* we use the priority buffer so sprites are drawn front to back */
-	turbofrc_drawsprites(bitmap,cliprect,1,-1); //ship
-	turbofrc_drawsprites(bitmap,cliprect,1, 0); //intro
-	turbofrc_drawsprites(bitmap,cliprect,0,-1); //enemy
-	turbofrc_drawsprites(bitmap,cliprect,0, 0); //enemy
+	turbofrc_drawsprites(bitmap,cliprect,1,-1); /* ship */
+	turbofrc_drawsprites(bitmap,cliprect,1, 0); /* intro */
+	turbofrc_drawsprites(bitmap,cliprect,0,-1); /* enemy */
+	turbofrc_drawsprites(bitmap,cliprect,0, 0); /* enemy */
 }
 
 VIDEO_UPDATE( aerofgt )

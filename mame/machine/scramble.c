@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -36,8 +32,10 @@ static UINT8 gmgalax_selected_game;
 
 static void galaxian_7474_9M_2_callback(void)
 {
-	/* Q bar clocks the other flip-flop,
-       Q is VBLANK (not visible to the CPU) */
+	/*
+	 * Q bar clocks the other flip-flop,
+	 * Q is VBLANK (not visible to the CPU)
+	 */
 	TTL7474_clock_w(1, TTL7474_output_comp_r(0));
 	TTL7474_update(1);
 }
@@ -68,9 +66,11 @@ WRITE8_HANDLER( galaxian_nmi_enable_w )
 
 static void interrupt_timer(int param)
 {
-	/* the VBLANK NMI fires at line 240: render the visible lines now, otherwise the
-       frame is drawn at line 256 when the NMI handler has updated only part of the
-       video RAM and scroll registers (Panda Jump platforms jump back by 8 pixels) */
+	/*
+	 * the VBLANK NMI fires at line 240: render the visible lines now, otherwise the
+	 * frame is drawn at line 256 when the NMI handler has updated only part of the
+	 * video RAM and scroll registers (Panda Jump platforms jump back by 8 pixels)
+	 */
 	if (param == 0xf0)
 		force_partial_update(param - 1);
 
@@ -214,7 +214,9 @@ static READ8_HANDLER( moonwar_input_port_0_r )
 }
 
 
-/* the coinage DIPs are spread accross two input ports */
+/**
+ * The coinage DIPs are spread accross two input ports
+ */
 static READ8_HANDLER( stratgyx_input_port_2_r )
 {
 	return (readinputport(2) & ~0x06) | ((readinputport(4) << 1) & 0x06);
@@ -368,7 +370,9 @@ static READ8_HANDLER( checkmaj_protection_r )
 }
 
 
-/* Zig Zag can swap ROMs 2 and 3 as a form of copy protection */
+/**
+ * Zig Zag can swap ROMs 2 and 3 as a form of copy protection
+ */
 WRITE8_HANDLER( zigzag_sillyprotection_w )
 {
 	if (data)
@@ -443,7 +447,9 @@ DRIVER_INIT( dingoe )
 
 
 
-/* Hack? If $b003 is high, we'll check our "fake" speech dipswitch (marked as SLAM) */
+/**
+ * Hack? If $b003 is high, we'll check our "fake" speech dipswitch (marked as SLAM)
+ */
 static READ8_HANDLER( kingball_IN0_r )
 {
 	if (kingball_speech_dip)
@@ -454,9 +460,11 @@ static READ8_HANDLER( kingball_IN0_r )
 
 static READ8_HANDLER( kingball_IN1_r )
 {
-	/* bit 5 is the NOISE line from the sound circuit.  The code just verifies
-       that it's working, doesn't actually use return value, so we can just use
-       mame_rand() */
+	/*
+	 * bit 5 is the NOISE line from the sound circuit.  The code just verifies
+	 * that it's working, doesn't actually use return value, so we can just use
+	 * mame_rand()
+	 */
 
 	return (readinputport(1) & ~0x20) | (mame_rand() & 0x20);
 }
@@ -535,9 +543,11 @@ READ8_HANDLER( gmgalax_input_port_2_r )
 
 static void cavelon_banksw(void)
 {
-	/* any read/write access in the 0x8000-0xffff region causes a bank switch.
-       Only the lower 0x2000 is switched but we switch the whole region
-       to keep the CPU core happy at the boundaries */
+	/*
+	 * any read/write access in the 0x8000-0xffff region causes a bank switch.
+	 * Only the lower 0x2000 is switched but we switch the whole region
+	 * to keep the CPU core happy at the boundaries
+	 */
 
 	cavelon_bank = !cavelon_bank;
 	memory_set_bank(1, cavelon_bank);
@@ -783,40 +793,38 @@ DRIVER_INIT( moonqsr )
 DRIVER_INIT( checkman )
 {
 /*
-                     Encryption Table
-                     ----------------
-+---+---+---+------+------+------+------+------+------+------+------+
-|A2 |A1 |A0 |D7    |D6    |D5    |D4    |D3    |D2    |D1    |D0    |
-+---+---+---+------+------+------+------+------+------+------+------+
-| 0 | 0 | 0 |D7    |D6    |D5    |D4    |D3    |D2    |D1    |D0^^D6|
-| 0 | 0 | 1 |D7    |D6    |D5    |D4    |D3    |D2    |D1^^D5|D0    |
-| 0 | 1 | 0 |D7    |D6    |D5    |D4    |D3    |D2^^D4|D1^^D6|D0    |
-| 0 | 1 | 1 |D7    |D6    |D5    |D4^^D2|D3    |D2    |D1    |D0^^D5|
-| 1 | 0 | 0 |D7    |D6^^D4|D5^^D1|D4    |D3    |D2    |D1    |D0    |
-| 1 | 0 | 1 |D7    |D6^^D0|D5^^D2|D4    |D3    |D2    |D1    |D0    |
-| 1 | 1 | 0 |D7    |D6    |D5    |D4    |D3    |D2^^D0|D1    |D0    |
-| 1 | 1 | 1 |D7    |D6    |D5    |D4^^D1|D3    |D2    |D1    |D0    |
-+---+---+---+------+------+------+------+------+------+------+------+
-
-For example if A2=1, A1=1 and A0=0 then D2 to the CPU would be an XOR of
-D2 and D0 from the ROM's. Note that D7 and D3 are not encrypted.
-
-Encryption PAL 16L8 on cardridge
-         +--- ---+
-    OE --|   U   |-- VCC
- ROMD0 --|       |-- D0
- ROMD1 --|       |-- D1
- ROMD2 --|VER 5.2|-- D2
-    A0 --|       |-- NOT USED
-    A1 --|       |-- A2
- ROMD4 --|       |-- D4
- ROMD5 --|       |-- D5
- ROMD6 --|       |-- D6
-   GND --|       |-- M1 (NOT USED)
-         +-------+
-Pin layout is such that links can replace the PAL if encryption is not used.
-
-*/
+ *                      Encryption Table
+ * +---+---+---+------+------+------+------+------+------+------+------+
+ * |A2 |A1 |A0 |D7    |D6    |D5    |D4    |D3    |D2    |D1    |D0    |
+ * +---+---+---+------+------+------+------+------+------+------+------+
+ * | 0 | 0 | 0 |D7    |D6    |D5    |D4    |D3    |D2    |D1    |D0^^D6|
+ * | 0 | 0 | 1 |D7    |D6    |D5    |D4    |D3    |D2    |D1^^D5|D0    |
+ * | 0 | 1 | 0 |D7    |D6    |D5    |D4    |D3    |D2^^D4|D1^^D6|D0    |
+ * | 0 | 1 | 1 |D7    |D6    |D5    |D4^^D2|D3    |D2    |D1    |D0^^D5|
+ * | 1 | 0 | 0 |D7    |D6^^D4|D5^^D1|D4    |D3    |D2    |D1    |D0    |
+ * | 1 | 0 | 1 |D7    |D6^^D0|D5^^D2|D4    |D3    |D2    |D1    |D0    |
+ * | 1 | 1 | 0 |D7    |D6    |D5    |D4    |D3    |D2^^D0|D1    |D0    |
+ * | 1 | 1 | 1 |D7    |D6    |D5    |D4^^D1|D3    |D2    |D1    |D0    |
+ * +---+---+---+------+------+------+------+------+------+------+------+
+ *
+ * For example if A2=1, A1=1 and A0=0 then D2 to the CPU would be an XOR of
+ * D2 and D0 from the ROM's. Note that D7 and D3 are not encrypted.
+ *
+ * Encryption PAL 16L8 on cardridge
+ *          +--- ---+
+ *     OE --|   U   |-- VCC
+ *  ROMD0 --|       |-- D0
+ *  ROMD1 --|       |-- D1
+ *  ROMD2 --|VER 5.2|-- D2
+ *     A0 --|       |-- NOT USED
+ *     A1 --|       |-- A2
+ *  ROMD4 --|       |-- D4
+ *  ROMD5 --|       |-- D5
+ *  ROMD6 --|       |-- D6
+ *    GND --|       |-- M1 (NOT USED)
+ *          +-------+
+ * Pin layout is such that links can replace the PAL if encryption is not used.
+ */
 	static const UINT8 xortable[8][4] =
 	{
 		{ 6,0,6,0 },
@@ -1066,8 +1074,10 @@ DRIVER_INIT( mars )
 
 DRIVER_INIT( hotshock )
 {
-	/* protection??? The game jumps into never-neverland here. I think
-       it just expects a RET there */
+	/*
+	 * protection??? The game jumps into never-neverland here. I think
+	 * it just expects a RET there
+	 */
 	memory_region(REGION_CPU1)[0x2ef9] = 0xc9;
 }
 
@@ -1087,8 +1097,11 @@ DRIVER_INIT( cavelon )
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0xffff, 0, 0, cavelon_banksw_w);
 
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x2000, 0x2000, 0, 0, MWA8_NOP);	/* ??? */
-	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x3800, 0x3801, 0, 0, MWA8_NOP);  /* looks suspicously like
-                                                               an AY8910, but not sure */
+	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x3800, 0x3801, 0, 0, MWA8_NOP);
+	/*
+	 * looks suspicously like
+	 * an AY8910, but not sure
+	 */
 	state_save_register_global(cavelon_bank);
 }
 
@@ -1182,9 +1195,9 @@ DRIVER_INIT( anteater )
 	init_scobra();
 
 	/*
-    *   Code To Decode Lost Tomb by Mirko Buffoni
-    *   Optimizations done by Fabio Buffoni
-    */
+	 * Code To Decode Lost Tomb by Mirko Buffoni
+	 * Optimizations done by Fabio Buffoni
+	 */
 
 	RAM = memory_region(REGION_GFX1);
 
@@ -1221,9 +1234,9 @@ DRIVER_INIT( rescue )
 	init_scobra();
 
 	/*
-    *   Code To Decode Lost Tomb by Mirko Buffoni
-    *   Optimizations done by Fabio Buffoni
-    */
+	 * Code To Decode Lost Tomb by Mirko Buffoni
+	 * Optimizations done by Fabio Buffoni
+	 */
 
 	RAM = memory_region(REGION_GFX1);
 
@@ -1259,9 +1272,7 @@ DRIVER_INIT( minefld )
 
 	init_scobra();
 
-	/*
-    *   Code To Decode Minefield by Mike Balfour and Nicola Salmoria
-    */
+	/* Code To Decode Minefield by Mike Balfour and Nicola Salmoria */
 
 	RAM = memory_region(REGION_GFX1);
 
@@ -1299,9 +1310,9 @@ DRIVER_INIT( losttomb )
 	init_scramble();
 
 	/*
-    *   Code To Decode Lost Tomb by Mirko Buffoni
-    *   Optimizations done by Fabio Buffoni
-    */
+	 * Code To Decode Lost Tomb by Mirko Buffoni
+	 * Optimizations done by Fabio Buffoni
+	 */
 
 	RAM = memory_region(REGION_GFX1);
 
@@ -1454,14 +1465,13 @@ DRIVER_INIT( ladybugg )
 memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x6002, 0x6002, 0, 0, galaxian_gfxbank_w);
 }
 
-/************************************************************
- mr kougar protected main cpu - by HIGHWAYMAN
- mr kougar contains a steel module at location S7,
- this module contains a Z80c cpu with the following changes:
- IOREQ pin cut, RD & WR pins swapped and the following
- address lines swapped - a0-a2,a1-a0,a2-a3,a3-a1.
-*************************************************************/
-
+/**
+ * Mr kougar protected main cpu - by HIGHWAYMAN
+ * mr kougar contains a steel module at location S7,
+ * this module contains a Z80c cpu with the following changes:
+ * IOREQ pin cut, RD & WR pins swapped and the following
+ * address lines swapped - a0-a2,a1-a0,a2-a3,a3-a1.
+ */
 DRIVER_INIT( mrkougar )
 {
 	init_devilfsh();
@@ -1543,7 +1553,7 @@ INTERRUPT_GEN( hunchbks_vh_interrupt )
 
 INTERRUPT_GEN( gmgalax_vh_interrupt )
 {
-	// reset the cpu if the selected game changed
+	/* reset the cpu if the selected game changed */
 	int new_game = input_port_6_r(0) & 0x01;
 
 	if (gmgalax_selected_game != new_game)

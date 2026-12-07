@@ -1,18 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Brian Troha
-/*************************************************************************
-
-    Incredible Technologies/Strata system
-    (8-bit blitter variant)
-
-**************************************************************************/
-
-/*----------- defined in drivers/itech32.c -----------*/
+/*
+ * Incredible Technologies/Strata system
+ * (8-bit blitter variant)
+ */
 
 void itech32_update_interrupts(int vint, int xint, int qint);
 
-
-/*----------- defined in vidhrdw/itech32.c -----------*/
 
 extern UINT16 *itech32_video;
 extern UINT32 *drivedge_zbuf_control;

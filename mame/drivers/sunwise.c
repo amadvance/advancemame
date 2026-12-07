@@ -1,38 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Quench, Yochizo, David Haywood
-/***************************************************************************
-
-Name        Board No      Maker         Game name
-----------------------------------------------------------------------------
-pwrkick     SW931201-1    Sunwise       Power Kick
-burgkids    SW931201-1    Sunwise       Burger Kids
-pyutakun    SW931201-1    Sunwise       Pyuuta-kun
-othldrby    S951060-VGP   Sunwise       Othello Derby
-monkichi    S951060-VGP   Sunwise       Monkichicchi no Fuwafuwa Puzzle  (has a subboard instead of mask ROMs)
-
-The medal games run in a cabinet named "JOYM".
-
-Notes on Power Kick coin inputs:
-- The 10 yen input is "Key In" according to the bookkeeping screen, but is
-  an otherwise normal coin input with a counter and a lockout (sharing the
-  latter with the "medal" coin).
-- The 100 yen input never adds any credits except in "Coin Function Check,"
-  instead dispensing its value into the hopper immediately.
-
-To reset the NVRAM in Othello Derby, hold P1 Button 1 down while booting.
-
-Differences from MAME:
-- The video chip is emulated by the simplified othldrby video code instead
-  of the full GP9001 emulation.
-- The calendar chip reads the host clock and ignores writes.
-
-Notes:
-- Sprite/tile priorities are NOT orthogonal to sprite/sprite priorities:
-  sprites with a higher priority appear over sprites with a lower priority,
-  regardless of their order in the sprite list. Therefore, the current
-  implementation is correct.
-
-***************************************************************************/
+/*
+ * Name        Board No      Maker         Game name
+ * pwrkick     SW931201-1    Sunwise       Power Kick
+ * burgkids    SW931201-1    Sunwise       Burger Kids
+ * pyutakun    SW931201-1    Sunwise       Pyuuta-kun
+ * othldrby    S951060-VGP   Sunwise       Othello Derby
+ * monkichi    S951060-VGP   Sunwise       Monkichicchi no Fuwafuwa Puzzle  (has a subboard instead of mask ROMs)
+ *
+ * The medal games run in a cabinet named "JOYM".
+ *
+ * Notes on Power Kick coin inputs:
+ * - The 10 yen input is "Key In" according to the bookkeeping screen, but is
+ *   an otherwise normal coin input with a counter and a lockout (sharing the
+ *   latter with the "medal" coin).
+ * - The 100 yen input never adds any credits except in "Coin Function Check,"
+ *   instead dispensing its value into the hopper immediately.
+ *
+ * To reset the NVRAM in Othello Derby, hold P1 Button 1 down while booting.
+ *
+ * Differences from MAME:
+ * - The video chip is emulated by the simplified othldrby video code instead
+ *   of the full GP9001 emulation.
+ * - The calendar chip reads the host clock and ignores writes.
+ *
+ * Notes:
+ * - Sprite/tile priorities are NOT orthogonal to sprite/sprite priorities:
+ *   sprites with a higher priority appear over sprites with a lower priority,
+ *   regardless of their order in the sprite list. Therefore, the current
+ *   implementation is correct.
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -155,10 +152,10 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x200000, 0x20000f) AM_READ(calendar_r)
 	AM_RANGE(0x300004, 0x300007) AM_READ(othldrby_videoram_r)
-	AM_RANGE(0x30000c, 0x30000d) AM_READ(pip)	// vblank?
+	AM_RANGE(0x30000c, 0x30000d) AM_READ(pip)	/* vblank? */
 	AM_RANGE(0x400000, 0x400fff) AM_READ(paletteram16_word_r)
 	AM_RANGE(0x600000, 0x600001) AM_READ(OKIM6295_status_0_lsb_r)
-	AM_RANGE(0x700000, 0x700001) AM_READ(pap)	// scanline???
+	AM_RANGE(0x700000, 0x700001) AM_READ(pap)	/* scanline??? */
 	AM_RANGE(0x700004, 0x700005) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x700008, 0x700009) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x70000c, 0x70000d) AM_READ(input_port_2_word_r)
@@ -185,10 +182,10 @@ static ADDRESS_MAP_START( monkichi_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100000, 0x11ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x200000, 0x20000f) AM_READ(calendar_r)
 	AM_RANGE(0x300004, 0x300007) AM_READ(othldrby_videoram_r)
-	AM_RANGE(0x30000c, 0x30000d) AM_READ(pip)	// vblank?
+	AM_RANGE(0x30000c, 0x30000d) AM_READ(pip)	/* vblank? */
 	AM_RANGE(0x400000, 0x400fff) AM_READ(paletteram16_word_r)
 	AM_RANGE(0x600000, 0x600001) AM_READ(monkichi_oki_status_r)
-	AM_RANGE(0x700000, 0x700001) AM_READ(pap)	// scanline???
+	AM_RANGE(0x700000, 0x700001) AM_READ(pap)	/* scanline??? */
 	AM_RANGE(0x700004, 0x700005) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x700008, 0x700009) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x70000c, 0x70000d) AM_READ(input_port_2_word_r)
@@ -215,10 +212,10 @@ static ADDRESS_MAP_START( pwrkick_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x200000, 0x20000f) AM_READ(calendar_r)
 	AM_RANGE(0x300004, 0x300007) AM_READ(othldrby_videoram_r)
-	AM_RANGE(0x30000c, 0x30000d) AM_READ(pip)	// vblank?
+	AM_RANGE(0x30000c, 0x30000d) AM_READ(pip)	/* vblank? */
 	AM_RANGE(0x400000, 0x400fff) AM_READ(paletteram16_word_r)
 	AM_RANGE(0x600000, 0x600001) AM_READ(OKIM6295_status_0_lsb_r)
-	AM_RANGE(0x700000, 0x700001) AM_READ(pap)	// scanline???
+	AM_RANGE(0x700000, 0x700001) AM_READ(pap)	/* scanline??? */
 	AM_RANGE(0x700004, 0x700005) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x700008, 0x700009) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x70000c, 0x70000d) AM_READ(input_port_2_word_r)
@@ -675,12 +672,6 @@ static DRIVER_INIT( pwrkick )
 }
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( pwrkick )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )

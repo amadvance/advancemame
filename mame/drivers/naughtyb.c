@@ -1,108 +1,95 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver,Sal and John Bugliarisi,Paul Priest
-/***************************************************************************
-
-Naughty Boy driver by Sal and John Bugliarisi.
-This driver is based largely on MAME's Phoenix driver, since Naughty Boy runs
-on similar hardware as Phoenix. Phoenix driver provided by Brad Oliver.
-Thanks to Richard Davies for his Phoenix emulator source.
-
-
-Naughty Boy memory map
-
-0000-3fff 16Kb Program ROM
-4000-7fff 1Kb Work RAM (mirrored)
-8000-87ff 2Kb Video RAM Charset A (lower priority, mirrored)
-8800-8fff 2Kb Video RAM Charset b (higher priority, mirrored)
-9000-97ff 2Kb Video Control write-only (mirrored)
-9800-9fff 2Kb Video Scroll Register (mirrored)
-a000-a7ff 2Kb Sound Control A (mirrored)
-a800-afff 2Kb Sound Control B (mirrored)
-b000-b7ff 2Kb 8bit Game Control read-only (mirrored)
-b800-bfff 1Kb 8bit Dip Switch read-only (mirrored)
-c000-0000 16Kb Unused
-
-memory mapped ports:
-
-read-only:
-b000-b7ff IN
-b800-bfff DSW
-
-
-Naughty Boy Switch Settings
-(C)1982 Cinematronics
-
- --------------------------------------------------------
-|Option |Factory|Descrpt| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
- ------------------------|-------------------------------
-|Lives  |       |2      |on |on |   |   |   |   |   |   |
- ------------------------ -------------------------------
-|       |   X   |3      |off|on |   |   |   |   |   |   |
- ------------------------ -------------------------------
-|       |       |4      |on |off|   |   |   |   |   |   |
- ------------------------ -------------------------------
-|       |       |5      |off|off|   |   |   |   |   |   |
- ------------------------ -------------------------------
-|Extra  |       |10000  |   |   |on |on |   |   |   |   |
- ------------------------ -------------------------------
-|       |   X   |30000  |   |   |off|on |   |   |   |   |
- ------------------------ -------------------------------
-|       |       |50000  |   |   |on |off|   |   |   |   |
- ------------------------ -------------------------------
-|       |       |70000  |   |   |off|off|   |   |   |   |
- ------------------------ -------------------------------
-|Credits|       |2c, 1p |   |   |   |   |on |on |   |   |
- ------------------------ -------------------------------
-|       |   X   |1c, 1p |   |   |   |   |off|on |   |   |
- ------------------------ -------------------------------
-|       |       |1c, 2p |   |   |   |   |on |off|   |   |
- ------------------------ -------------------------------
-|       |       |4c, 3p |   |   |   |   |off|off|   |   |
- ------------------------ -------------------------------
-|Dffclty|   X   |Easier |   |   |   |   |   |   |on |   |
- ------------------------ -------------------------------
-|       |       |Harder |   |   |   |   |   |   |off|   |
- ------------------------ -------------------------------
-| Type  |       |Upright|   |   |   |   |   |   |   |on |
- ------------------------ -------------------------------
-|       |       |Cktail |   |   |   |   |   |   |   |off|
- ------------------------ -------------------------------
-
-*
-* Pop Flamer
-*
-
-Pop Flamer appears to run on identical hardware as Naughty Boy.
-The dipswitches are even identical. Spooky.
-
-                        1   2   3   4   5   6   7   8
--------------------------------------------------------
-Number of Mr. Mouse 2 |ON |ON |   |   |   |   |   |   |
-                    3 |OFF|ON |   |   |   |   |   |   |
-                    4 |ON |OFF|   |   |   |   |   |   |
-                    5 |OFF|OFF|   |   |   |   |   |   |
--------------------------------------------------------
-Extra Mouse    10,000 |   |   |ON |ON |   |   |   |   |
-               30,000 |   |   |OFF|ON |   |   |   |   |
-               50,000 |   |   |ON |OFF|   |   |   |   |
-               70,000 |   |   |OFF|OFF|   |   |   |   |
--------------------------------------------------------
-Credit  2 coin 1 play |   |   |   |   |ON |ON |   |   |
-        1 coin 1 play |   |   |   |   |OFF|ON |   |   |
-        1 coin 2 play |   |   |   |   |ON |OFF|   |   |
-        1 coin 3 play |   |   |   |   |OFF|OFF|   |   |
--------------------------------------------------------
-Skill          Easier |   |   |   |   |   |   |ON |   |
-               Harder |   |   |   |   |   |   |OFF|   |
--------------------------------------------------------
-Game style      Table |   |   |   |   |   |   |   |OFF|
-              Upright |   |   |   |   |   |   |   |ON |
-
-
-TODO:
-    * sounds are a little skanky
-
- ***************************************************************************/
+/*
+ * Naughty Boy driver by Sal and John Bugliarisi.
+ * This driver is based largely on MAME's Phoenix driver, since Naughty Boy runs
+ * on similar hardware as Phoenix. Phoenix driver provided by Brad Oliver.
+ * Thanks to Richard Davies for his Phoenix emulator source.
+ *
+ * Naughty Boy memory map
+ *
+ * 0000-3fff 16Kb Program ROM
+ * 4000-7fff 1Kb Work RAM (mirrored)
+ * 8000-87ff 2Kb Video RAM Charset A (lower priority, mirrored)
+ * 8800-8fff 2Kb Video RAM Charset b (higher priority, mirrored)
+ * 9000-97ff 2Kb Video Control write-only (mirrored)
+ * 9800-9fff 2Kb Video Scroll Register (mirrored)
+ * a000-a7ff 2Kb Sound Control A (mirrored)
+ * a800-afff 2Kb Sound Control B (mirrored)
+ * b000-b7ff 2Kb 8bit Game Control read-only (mirrored)
+ * b800-bfff 1Kb 8bit Dip Switch read-only (mirrored)
+ * c000-0000 16Kb Unused
+ *
+ * memory mapped ports:
+ *
+ * read-only:
+ * b000-b7ff IN
+ * b800-bfff DSW
+ *
+ * Naughty Boy Switch Settings
+ * (C)1982 Cinematronics
+ *
+ * |Option |Factory|Descrpt| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+ *  ------------------------|-------------------------------
+ * |Lives  |       |2      |on |on |   |   |   |   |   |   |
+ *  ------------------------ -------------------------------
+ * |       |   X   |3      |off|on |   |   |   |   |   |   |
+ *  ------------------------ -------------------------------
+ * |       |       |4      |on |off|   |   |   |   |   |   |
+ *  ------------------------ -------------------------------
+ * |       |       |5      |off|off|   |   |   |   |   |   |
+ *  ------------------------ -------------------------------
+ * |Extra  |       |10000  |   |   |on |on |   |   |   |   |
+ *  ------------------------ -------------------------------
+ * |       |   X   |30000  |   |   |off|on |   |   |   |   |
+ *  ------------------------ -------------------------------
+ * |       |       |50000  |   |   |on |off|   |   |   |   |
+ *  ------------------------ -------------------------------
+ * |       |       |70000  |   |   |off|off|   |   |   |   |
+ *  ------------------------ -------------------------------
+ * |Credits|       |2c, 1p |   |   |   |   |on |on |   |   |
+ *  ------------------------ -------------------------------
+ * |       |   X   |1c, 1p |   |   |   |   |off|on |   |   |
+ *  ------------------------ -------------------------------
+ * |       |       |1c, 2p |   |   |   |   |on |off|   |   |
+ *  ------------------------ -------------------------------
+ * |       |       |4c, 3p |   |   |   |   |off|off|   |   |
+ *  ------------------------ -------------------------------
+ * |Dffclty|   X   |Easier |   |   |   |   |   |   |on |   |
+ *  ------------------------ -------------------------------
+ * |       |       |Harder |   |   |   |   |   |   |off|   |
+ *  ------------------------ -------------------------------
+ * | Type  |       |Upright|   |   |   |   |   |   |   |on |
+ *  ------------------------ -------------------------------
+ * |       |       |Cktail |   |   |   |   |   |   |   |off|
+ *  ------------------------ -------------------------------
+ *
+ * * Pop Flamer
+ *
+ * Pop Flamer appears to run on identical hardware as Naughty Boy.
+ * The dipswitches are even identical. Spooky.
+ *
+ *                         1   2   3   4   5   6   7   8
+ * Number of Mr. Mouse 2 |ON |ON |   |   |   |   |   |   |
+ *                     3 |OFF|ON |   |   |   |   |   |   |
+ *                     4 |ON |OFF|   |   |   |   |   |   |
+ *                     5 |OFF|OFF|   |   |   |   |   |   |
+ * Extra Mouse    10,000 |   |   |ON |ON |   |   |   |   |
+ *                30,000 |   |   |OFF|ON |   |   |   |   |
+ *                50,000 |   |   |ON |OFF|   |   |   |   |
+ *                70,000 |   |   |OFF|OFF|   |   |   |   |
+ * Credit  2 coin 1 play |   |   |   |   |ON |ON |   |   |
+ *         1 coin 1 play |   |   |   |   |OFF|ON |   |   |
+ *         1 coin 2 play |   |   |   |   |ON |OFF|   |   |
+ *         1 coin 3 play |   |   |   |   |OFF|OFF|   |   |
+ * Skill          Easier |   |   |   |   |   |   |ON |   |
+ *                Harder |   |   |   |   |   |   |OFF|   |
+ * Game style      Table |   |   |   |   |   |   |   |OFF|
+ *               Upright |   |   |   |   |   |   |   |ON |
+ *
+ * TODO:
+ *     * sounds are a little skanky
+ */
 
 #include "driver.h"
 #include "sound/custom.h"
@@ -115,10 +102,10 @@ static READ8_HANDLER( in0_port_r )
 
 	if ( naughtyb_cocktail )
 	{
-		// cabinet == cocktail -AND- handling player 2
+		/* cabinet == cocktail -AND- handling player 2 */
 
-		in0 = ( in0 & 0x03 ) |				// start buttons
-			  ( input_port_1_r(0) & 0xFC );	// cocktail inputs
+		in0 = ( in0 & 0x03 ) |				/* start buttons */
+			  ( input_port_1_r(0) & 0xFC );	/* cocktail inputs */
 	}
 
 	return in0;
@@ -126,20 +113,20 @@ static READ8_HANDLER( in0_port_r )
 
 static READ8_HANDLER( dsw0_port_r )
 {
-	// vblank replaces the cabinet dip
+	/* vblank replaces the cabinet dip */
 
-	return ( ( input_port_2_r(0) & 0x7F ) |		// dsw0
-   			 ( input_port_3_r(0) & 0x80 ) );	// vblank
+	return ( ( input_port_2_r(0) & 0x7F ) |		/* dsw0 */
+   			 ( input_port_3_r(0) & 0x80 ) );	/* vblank */
 }
 
-/* Pop Flamer
-   1st protection relies on reading values from a device at $9000 and writing to 400A-400D (See $26A9).
-   Then value stored in 400C must be xxxx1001 (rrca x 3) or else reset
-   2nd protection relies on the values stored in 400A-400D matching $2690+($400E) (Starts at $460)
-   If the values all match then it will jump to 0x0011 instead of 0x0009 (refresh instead of reset)
-   Paul Priest: tourniquet@mameworld.net */
-
-
+/**
+ * Pop Flamer
+ * 1st protection relies on reading values from a device at $9000 and writing to 400A-400D (See $26A9).
+ * Then value stored in 400C must be xxxx1001 (rrca x 3) or else reset
+ * 2nd protection relies on the values stored in 400A-400D matching $2690+($400E) (Starts at $460)
+ * If the values all match then it will jump to 0x0011 instead of 0x0009 (refresh instead of reset)
+ * Paul Priest: tourniquet@mameworld.net
+ */
 READ8_HANDLER( popflame_protection_r ) /* Not used by bootleg/hack */
 {
 	static int values[4] = { 0x78, 0x68, 0x48, 0x38|0x80 };
@@ -155,8 +142,8 @@ READ8_HANDLER( popflame_protection_r ) /* Not used by bootleg/hack */
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x4000, 0x8fff) AM_READ(MRA8_RAM)
-	AM_RANGE(0xb000, 0xb7ff) AM_READ(in0_port_r)	// IN0
-	AM_RANGE(0xb800, 0xbfff) AM_READ(dsw0_port_r)	// DSW0
+	AM_RANGE(0xb000, 0xb7ff) AM_READ(in0_port_r)	/* IN0 */
+	AM_RANGE(0xb800, 0xbfff) AM_READ(dsw0_port_r)	/* DSW0 */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -183,14 +170,11 @@ ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-
-  Naughty Boy doesn't have VBlank interrupts.
-  Interrupts are still used by the game: but they are related to coin
-  slots.
-
-***************************************************************************/
-
+/**
+ * Naughty Boy doesn't have VBlank interrupts.
+ * Interrupts are still used by the game: but they are related to coin
+ * slots.
+ */
 INTERRUPT_GEN( naughtyb_interrupt )
 {
 	if (readinputport(3) & 1)
@@ -209,8 +193,8 @@ INPUT_PORTS_START( naughtyb )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_4WAY
 
 	PORT_START_TAG(	"IN0_COCKTAIL" )
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN ) // IPT_START1
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN ) // IPT_START2
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* IPT_START1 */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* IPT_START2 */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_COCKTAIL
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY PORT_COCKTAIL
@@ -242,13 +226,15 @@ INPUT_PORTS_START( naughtyb )
 	PORT_DIPSETTING(    0x80, DEF_STR( Cocktail ) )
 
 	PORT_START_TAG( "FAKE" )
-	// The coin slots are not memory mapped.
-	// This fake input port is used by the interrupt
-	// handler to be notified of coin insertions. We use IMPULSE to
-	// trigger exactly one interrupt, without having to check when the
-	// user releases the key.
+	/*
+	 * The coin slots are not memory mapped.
+	 * This fake input port is used by the interrupt
+	 * handler to be notified of coin insertions. We use IMPULSE to
+	 * trigger exactly one interrupt, without having to check when the
+	 * user releases the key.
+	 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(1)
-	// when reading DSW0, bit 7 doesn't read cabinet, but vblank
+	/* when reading DSW0, bit 7 doesn't read cabinet, but vblank */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_VBLANK )
 INPUT_PORTS_END
 
@@ -295,13 +281,15 @@ INPUT_PORTS_START( trvmstr )
 	PORT_DIPSETTING(    0x80, DEF_STR( Cocktail ) )
 
 	PORT_START_TAG( "FAKE" )
-	// The coin slots are not memory mapped.
-	// This fake input port is used by the interrupt
-	// handler to be notified of coin insertions. We use IMPULSE to
-	// trigger exactly one interrupt, without having to check when the
-	// user releases the key.
+	/*
+	 * The coin slots are not memory mapped.
+	 * This fake input port is used by the interrupt
+	 * handler to be notified of coin insertions. We use IMPULSE to
+	 * trigger exactly one interrupt, without having to check when the
+	 * user releases the key.
+	 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(1)
-	// when reading DSW0, bit 7 doesn't read cabinet, but vblank
+	/* when reading DSW0, bit 7 doesn't read cabinet, but vblank */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_VBLANK )
 INPUT_PORTS_END
 
@@ -343,11 +331,11 @@ static struct TMS36XXinterface tms3615_interface =
 {
 	TMS3615,	/* TMS36xx subtype */
 	/*
-     * Decay times of the voices; NOTE: it's unknown if
-     * the the TMS3615 mixes more than one voice internally.
-     * A wav taken from Pop Flamer sounds like there
-     * are at least no 'odd' harmonics (5 1/3' and 2 2/3')
-     */
+	 * Decay times of the voices; NOTE: it's unknown if
+	 * the the TMS3615 mixes more than one voice internally.
+	 * A wav taken from Pop Flamer sounds like there
+	 * are at least no 'odd' harmonics (5 1/3' and 2 2/3')
+	 */
 	{0.15,0.20,0,0,0,0}
 
 };
@@ -426,12 +414,6 @@ static MACHINE_DRIVER_START( popflame )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( naughtyb )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )		/* 64k for code */
@@ -648,7 +630,7 @@ ROM_START( trvgns )
 	ROM_REGION( 0x2000, REGION_GFX2, ROMREGION_DISPOSE )
 	ROM_LOAD( "trvgns.48",   0x0000, 0x1000, NO_DUMP )
 	ROM_LOAD( "trvgns.50",   0x1000, 0x1000, CRC(ac292be8) SHA1(41f95273907b27158af0631c716fdb9301852e27) )
-	ROM_RELOAD(				 0x0000, 0x1000 )	//until the rom is redumped
+	ROM_RELOAD(				 0x0000, 0x1000 )	/* until the rom is redumped */
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )
 	/* wrong! from trvmstr just to see the game */
@@ -698,7 +680,7 @@ static WRITE8_HANDLER( trvmstr_questions_w )
 
 DRIVER_INIT( trvmstr )
 {
-	/* install questions' handlers  */
+	/* install questions' handlers */
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xc000, 0xc000, 0, 0, trvmstr_questions_r);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xc000, 0xc002, 0, 0, trvmstr_questions_w);
 }

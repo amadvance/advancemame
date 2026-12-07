@@ -15,12 +15,6 @@ static unsigned char *dirtychar;
 
 
 
-/***************************************************************************
-
-  Callbacks for the K052109
-
-***************************************************************************/
-
 static void gradius3_tile_callback(int layer,int bank,int *code,int *color)
 {
 	/* (color & 0x02) is flip y handled internally by the 052109 */
@@ -29,12 +23,6 @@ static void gradius3_tile_callback(int layer,int bank,int *code,int *color)
 }
 
 
-
-/***************************************************************************
-
-  Callbacks for the K051960
-
-***************************************************************************/
 
 static void gradius3_sprite_callback(int *code,int *color,int *priority_mask,int *shadow)
 {
@@ -56,12 +44,9 @@ static void gradius3_sprite_callback(int *code,int *color,int *priority_mask,int
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( gradius3 )
 {
 	int i;
@@ -90,8 +75,10 @@ VIDEO_START( gradius3 )
 
 	K052109_set_layer_offsets(2, -2, 0);
 
-	/* re-decode the sprites because the ROMs are connected to the custom IC differently
-       from how they are connected to the CPU. */
+	/*
+	 * re-decode the sprites because the ROMs are connected to the custom IC differently
+	 * from how they are connected to the CPU.
+	 */
 	for (i = 0;i < TOTAL_SPRITES;i++)
 		decodechar(Machine->gfx[1],i,memory_region(REGION_GFX2),&spritelayout);
 
@@ -102,12 +89,6 @@ VIDEO_START( gradius3 )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 READ16_HANDLER( gradius3_gfxrom_r )
 {
@@ -133,12 +114,6 @@ WRITE16_HANDLER( gradius3_gfxram_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( gradius3 )
 {

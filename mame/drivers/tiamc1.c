@@ -1,130 +1,117 @@
 // license:BSD-3-Clause
 // copyright-holders:Eugene Sandulenko
-/*****************************************************************************
-
-  TIA-MC1 driver
-
-  driver by Eugene Sandulenko
-  special thanks to Shiru for his standalone emulator and documentation
-
-  Games supported:
-      * Billiard
-      * Konek-Gorbunok (Little Humpbacked Horse)
-      * Snezhnaja Koroleva (Snow Queen)
-      * S.O.S.
-      * Gorodki
-      * Kot-Rybolov
-
-  Other games known to exist on this hardware (interchangeable by the ROM swap):
-      * Avtogonki
-      * Istrebitel'
-      * Kotigoroshko
-      * Ostrov Drakona
-      * Ostrov Sokrovisch
-      * Perekhvatchik
-      * Zvezdnyi Rytsar'
-
- ***************************************************************
-
-  During bootup hold F2 to enter test mode.
-  Also use F2 to switch the screens during the gameplay (feature of the original
-    machine)
-
- ***************************************************************
-
-  This is one of the last USSR-made arcades. Several games are known to exist on
-  this hardware. It was created by the state company Terminal (Vinnitsa, Ukraine),
-  which was later turned into EXTREMA-Ukraine company. These days it manufactures
-  various gambling machines (http://www.extrema-ua.com).
-
- ***************************************************************
-
-  TIA-MC1 arcade internals
-
-  This arcade machine contains four PCBs:
-
-    BEIA-100
-      Main CPU board. Also contains address PROM, color DAC, input ports and sound
-
-    BEIA-101
-      Video board 1. Background generator, video tiles RAM and video sync schematics
-
-    BEIA-102
-      Video board 2. Sprite generator, video buffer RAM (hardware triple buffering)
-
-    BEIA-103
-      ROM banks, RAM. Contains ROMs and multiplexors
-
-
-  BEIA-103 PCB Layout
-
-    |----------------------------------|
-    |                                  |
-  |--| g1.d17   RU8A                   |
-  |  |                                 |
-  |  |                                 |
-  |  | g2.d17   RU8A   IR13   a2.b07   |
-  |  |                                 |
-  |  |                                 |
-  |  | g3.d17   RU8A   IR13   a3.g07  |--|
-  |  |                                |  |
-  |--|                                |  |
-    |  g4.d17   RU8A    kp11          |  |
-    |                                 |  |
-    |                                 |  |
-    |  g5.d17          IR13   a5.l07  |  |
-  |--|                                |  |
-  |  |           id7                  |  |
-  |  | g6.d17          IR13   a6.r07  |--|
-  |  |           id7                   |
-  |  |                                 |
-  |  | g7.d17                          |
-  |  |           ll1                   |
-  |  |                                 |
-  |--|  ap6      le1                   |
-    |                                  |
-    |----------------------------------|
-
-  Notes:
-
-   g1.d17 \
-   g2.d17 |
-   g3.d17 |
-   g4.d17 |
-   g5.d17 |
-   g6.d17 +- EPROM K573RF4A (2764 analog)
-   g7.d17 |
-   a2.b07 |
-   a3.g07 |
-   a5.l07 |
-   a6.r07 /
-
-   RU8A - KR537RU8A SRAM 2k x8 (TC5516 analog)
-   IR13 - K155IR13 register (74198 analog)
-   kp11 - K555KP11 selector/multiplexor (74LS257 analog)
-   id7  - K555ID7 (74LS138 analog)
-   ap6  - K555AP6 (74LS245 analog)
-   ll1  - K555LL1 (74LS32 analog)
-   le1  - K555LE1 (74LS02 analog)
-
- ***************************************************************
-
-   TODO:
-     - Use machine/pit8253.c in sound
-     - Check sprites priorities on the real hardware
-     - Check vertical background scrolling on the real hardware
-     - Kot Rybolov viewable area size likely controlled by pit8253 timers 0 and 1, used in test mode only
-
-*/
+/*
+ * TIA-MC1 driver
+ *
+ * driver by Eugene Sandulenko
+ * special thanks to Shiru for his standalone emulator and documentation
+ *
+ * Games supported:
+ *     * Billiard
+ *     * Konek-Gorbunok (Little Humpbacked Horse)
+ *     * Snezhnaja Koroleva (Snow Queen)
+ *     * S.O.S.
+ *     * Gorodki
+ *     * Kot-Rybolov
+ *
+ * Other games known to exist on this hardware (interchangeable by the ROM swap):
+ *     * Avtogonki
+ *     * Istrebitel'
+ *     * Kotigoroshko
+ *     * Ostrov Drakona
+ *     * Ostrov Sokrovisch
+ *     * Perekhvatchik
+ *     * Zvezdnyi Rytsar'
+ *
+ * During bootup hold F2 to enter test mode.
+ * Also use F2 to switch the screens during the gameplay (feature of the original
+ *   machine)
+ *
+ * This is one of the last USSR-made arcades. Several games are known to exist on
+ * this hardware. It was created by the state company Terminal (Vinnitsa, Ukraine),
+ * which was later turned into EXTREMA-Ukraine company. These days it manufactures
+ * various gambling machines (http://www.extrema-ua.com).
+ *
+ * TIA-MC1 arcade internals
+ *
+ * This arcade machine contains four PCBs:
+ *
+ *   BEIA-100
+ *     Main CPU board. Also contains address PROM, color DAC, input ports and sound
+ *
+ *   BEIA-101
+ *     Video board 1. Background generator, video tiles RAM and video sync schematics
+ *
+ *   BEIA-102
+ *     Video board 2. Sprite generator, video buffer RAM (hardware triple buffering)
+ *
+ *   BEIA-103
+ *     ROM banks, RAM. Contains ROMs and multiplexors
+ *
+ * BEIA-103 PCB Layout
+ *
+ *   |----------------------------------|
+ *   |                                  |
+ * |--| g1.d17   RU8A                   |
+ * |  |                                 |
+ * |  |                                 |
+ * |  | g2.d17   RU8A   IR13   a2.b07   |
+ * |  |                                 |
+ * |  |                                 |
+ * |  | g3.d17   RU8A   IR13   a3.g07  |--|
+ * |  |                                |  |
+ * |--|                                |  |
+ *   |  g4.d17   RU8A    kp11          |  |
+ *   |                                 |  |
+ *   |                                 |  |
+ *   |  g5.d17          IR13   a5.l07  |  |
+ * |--|                                |  |
+ * |  |           id7                  |  |
+ * |  | g6.d17          IR13   a6.r07  |--|
+ * |  |           id7                   |
+ * |  |                                 |
+ * |  | g7.d17                          |
+ * |  |           ll1                   |
+ * |  |                                 |
+ * |--|  ap6      le1                   |
+ *   |                                  |
+ *   |----------------------------------|
+ *
+ * Notes:
+ *
+ *  g1.d17 \
+ *  g2.d17 |
+ *  g3.d17 |
+ *  g4.d17 |
+ *  g5.d17 |
+ *  g6.d17 +- EPROM K573RF4A (2764 analog)
+ *  g7.d17 |
+ *  a2.b07 |
+ *  a3.g07 |
+ *  a5.l07 |
+ *  a6.r07 /
+ *
+ *  RU8A - KR537RU8A SRAM 2k x8 (TC5516 analog)
+ *  IR13 - K155IR13 register (74198 analog)
+ *  kp11 - K555KP11 selector/multiplexor (74LS257 analog)
+ *  id7  - K555ID7 (74LS138 analog)
+ *  ap6  - K555AP6 (74LS245 analog)
+ *  ll1  - K555LL1 (74LS32 analog)
+ *  le1  - K555LE1 (74LS02 analog)
+ *
+ *  TODO:
+ *    - Use machine/pit8253.c in sound
+ *    - Check sprites priorities on the real hardware
+ *    - Check vertical background scrolling on the real hardware
+ *    - Kot Rybolov viewable area size likely controlled by pit8253 timers 0 and 1, used in test mode only
+ */
 
 /*
-
-  Differences from MAME:
-    The 8253 timers are emulated by a private implementation, also used by
-    Kot-Rybolov for its sound timer. The timers used to blank the video of
-    Kot-Rybolov are not emulated.
-
-*/
+ * Differences from MAME:
+ *   The 8253 timers are emulated by a private implementation, also used by
+ *   Kot-Rybolov for its sound timer. The timers used to blank the video of
+ *   Kot-Rybolov are not emulated.
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -135,12 +122,6 @@
 #define CPU_CLOCK		(MASTER_CLOCK / 9)
 #define SND_CLOCK		(MASTER_CLOCK / 9)
 #define PIXEL_CLOCK		(MASTER_CLOCK / 3)
-
-/*************************************
- *
- *  Video
- *
- *************************************/
 
 static UINT8 video_ram[0x3050];
 static UINT8 *tileram;
@@ -405,31 +386,29 @@ static VIDEO_UPDATE( kot )
 	draw_sprites(bitmap, cliprect);
 }
 
-/*************************************
+/*
+ * Sound
  *
- *  Sound
+ *           timer1       timer0
+ *         |--------|   |--------|
+ *         |  8253  |   |  8253  |   |---|
+ *     in0 |        |   |        |   | 1 |   |---|
+ *     ----+ g0  o0 +---+ g0  o0 +---+   |   | & |
+ *     in1 |        |   |        |   |   o---+   |  out
+ *     ----+ g1  o1 +---+ g1  o1 +---+   |   |   +-----
+ *     in2 |        |   |        |   |---|   |   |
+ *     ----+ g2  o2 +---+ g2  o2 +-----------+   |
+ *     clk1|        |   |        |           |---|
+ *     ----+ clk    | +-+ clk    |
+ *         |        | | |        |
+ *         |--------| | |--------|
+ *     clk0           |
+ *     ---------------+
  *
- *            timer1       timer0
- *          |--------|   |--------|
- *          |  8253  |   |  8253  |   |---|
- *      in0 |        |   |        |   | 1 |   |---|
- *      ----+ g0  o0 +---+ g0  o0 +---+   |   | & |
- *      in1 |        |   |        |   |   o---+   |  out
- *      ----+ g1  o1 +---+ g1  o1 +---+   |   |   +-----
- *      in2 |        |   |        |   |---|   |   |
- *      ----+ g2  o2 +---+ g2  o2 +-----------+   |
- *      clk1|        |   |        |           |---|
- *      ----+ clk    | +-+ clk    |
- *          |        | | |        |
- *          |--------| | |--------|
- *      clk0           |
- *      ---------------+
- *
- *  in0-in2 comes from port #da
- *  clk0    comes from 8224 and equals to 1777777Hz, i.e. processor clock
- *  clk1    comes from divider 16000000/4/16/16/2 = 7812Hz
- *
- *************************************/
+ * in0-in2 comes from port #da
+ * clk0    comes from 8224 and equals to 1777777Hz, i.e. processor clock
+ * clk1    comes from divider 16000000/4/16/16/2 = 7812Hz
+ */
 
 #define CLOCK_DIVIDER 16
 
@@ -681,7 +660,9 @@ static void tiamc1_sound_update(void *param, stream_sample_t **inputs, stream_sa
 	}
 }
 
-/* the single 8253 of Kot-Rybolov drives the speaker with the counter 2 only */
+/**
+ * The single 8253 of Kot-Rybolov drives the speaker with the counter 2 only
+ */
 static void kot_sound_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
 {
 	int count;
@@ -733,12 +714,6 @@ static const struct CustomSound_interface kot_sound_interface =
 {
 	kot_sh_start
 };
-
-/*************************************
- *
- *  Machine
- *
- *************************************/
 
 static WRITE8_HANDLER( tiamc1_control_w )
 {
@@ -1120,32 +1095,31 @@ ROM_START( gorodki )
 ROM_END
 
 /*
-  later (cost reduced ?) version of TIA-MC1 hardware, uses single PCB main board design,
-  ROM-based tile generator, sinle bank tile map RAM, single i8253
-
-  Specs:
-  1x KR580VM80A (Russian: KP580BM80A. Soviet clone of i8080).
-  1x KR580VV55A (Russian: KP580BB55A. Soviet clone of i8255).
-  1x KR580VI53 (Soviet clone of i8253)
-  1x KR580VK28 (Russian: KP580BK28. Soviet clone of i8228: bus controllers/drivers).
-
-  1x K174YH7 (soviet clone of TBA810, 7W audio amplifier).
-
-  3x KR573RU8 (2Kx8 SRAM).
-  2x KR541RU2 (1Kx4 RAM).
-  9x KR531RU8 (16x4 RAM).
-
-  There are some issues with the KR580VV55A.
-  Sometimes the code tries to write through a port that was
-  previously set as input. Not sure if it's a leftover, a bug,
-  or just some differences against the i8255. Needs more research.
-
-  KR580VI53/i8253 timers usage:
-  0 - used to blank part of display in horizontal direction, apparently it's CLK0 is PIXEL_CLOCK/4, GATE0 is HBlank, OUT0 - blank video
-  1 - used to blank part of display in vertical direction, apparently it's CLK1 is HBlank or OUT0, GATE1 is VBlank, OUT1 - blank video
-  2 - sound generation
-
-*/
+ * later (cost reduced ?) version of TIA-MC1 hardware, uses single PCB main board design,
+ * ROM-based tile generator, sinle bank tile map RAM, single i8253
+ *
+ * Specs:
+ * 1x KR580VM80A (Russian: KP580BM80A. Soviet clone of i8080).
+ * 1x KR580VV55A (Russian: KP580BB55A. Soviet clone of i8255).
+ * 1x KR580VI53 (Soviet clone of i8253)
+ * 1x KR580VK28 (Russian: KP580BK28. Soviet clone of i8228: bus controllers/drivers).
+ *
+ * 1x K174YH7 (soviet clone of TBA810, 7W audio amplifier).
+ *
+ * 3x KR573RU8 (2Kx8 SRAM).
+ * 2x KR541RU2 (1Kx4 RAM).
+ * 9x KR531RU8 (16x4 RAM).
+ *
+ * There are some issues with the KR580VV55A.
+ * Sometimes the code tries to write through a port that was
+ * previously set as input. Not sure if it's a leftover, a bug,
+ * or just some differences against the i8255. Needs more research.
+ *
+ * KR580VI53/i8253 timers usage:
+ * 0 - used to blank part of display in horizontal direction, apparently it's CLK0 is PIXEL_CLOCK/4, GATE0 is HBlank, OUT0 - blank video
+ * 1 - used to blank part of display in vertical direction, apparently it's CLK1 is HBlank or OUT0, GATE1 is VBlank, OUT1 - blank video
+ * 2 - sound generation
+ */
 ROM_START( kot )
 	ROM_REGION( 0xc000, REGION_CPU1, ROMREGION_ERASE00 )
 	ROM_LOAD( "854.6", 0x00000, 0x2000, CRC(44e5e8fc) SHA1(dafbace689f3834d5c6e952a2f6188fb190845e4) )

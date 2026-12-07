@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Fabrice Frances, Nicola Salmoria, Aaron Giles
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "machine/laserdsc.h"
@@ -23,33 +19,31 @@ static UINT8 last_video_outputs;
 static UINT8 laserdisc_video_outputs;
 static mame_bitmap *laserdisc_bitmap;
 
-/***************************************************************************
-
-  Gottlieb games dosn't have a color PROM. They use 32 bytes of RAM to
-  dynamically create the palette. Each couple of bytes defines one
-  color (4 bits per pixel; the high 4 bits of the second byte are unused).
-
-  The RAM is conected to the RGB output this way:
-
-  bit 7 -- 240 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 2  kohm resistor  -- GREEN
-        -- 240 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-        -- 1  kohm resistor  -- RED
-  bit 0 -- 2  kohm resistor  -- RED
-
-  bit 7 -- unused
-        -- unused
-        -- unused
-        -- unused
-        -- 240 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 1  kohm resistor  -- BLUE
-  bit 0 -- 2  kohm resistor  -- BLUE
-
-***************************************************************************/
+/**
+ * Gottlieb games dosn't have a color PROM. They use 32 bytes of RAM to
+ * dynamically create the palette. Each couple of bytes defines one
+ * color (4 bits per pixel; the high 4 bits of the second byte are unused).
+ *
+ * The RAM is conected to the RGB output this way:
+ *
+ * bit 7 -- 240 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 2  kohm resistor  -- GREEN
+ *       -- 240 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ *       -- 1  kohm resistor  -- RED
+ * bit 0 -- 2  kohm resistor  -- RED
+ *
+ * bit 7 -- unused
+ *       -- unused
+ *       -- unused
+ *       -- unused
+ *       -- 240 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 1  kohm resistor  -- BLUE
+ * bit 0 -- 2  kohm resistor  -- BLUE
+ */
 WRITE8_HANDLER( gottlieb_paletteram_w )
 {
 	int bit0, bit1, bit2, bit3;

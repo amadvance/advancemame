@@ -1,61 +1,53 @@
 // license:BSD-3-Clause
 // copyright-holders:Mathis Rosenhauer
-/*************************************************************************
-
- Exidy Vertigo hardware
-
- The Vertigo vector CPU consists of four AMD 2901 bit slice
- processors, logic to control microcode program flow and a digital
- vector generator. The microcode for the bit slice CPUs is stored in 13
- bipolar proms for a total of 512 52bit wide micro instructions. The
- microcode not only crontrols the 2901s but also loading and storing
- of operands and results, program flow control and vector generation.
-
- +----+----+----+----+----+----+-------+-----+-----+------+-----+----+---+
- |VUC |VUC |VUC |VUC |VUC |VUC |  VUC  | VUC | VUC | VUC  | VUC |VUC |VUC| labels
- | 10 | 13 | 9  | 8  | 7  | 6  |   5   |  12 |  11 |  2   |  1  | 4  | 3 |
- +----+----+----+----+----+----+-------+-----+-----+------+-----+----+---+
- |    |    |    |    |    |    |       |     |     |      |     |PR5/|R5/| schematics
- |J5/4|G5/1|K5/5|L5/6|M5/7|N5/8| P5/9  |H5/2 |HJ5/3|S5/12 |T5/13| 10 |11 |
- +----+----+----+----+----+----+-------+-----+-----+------+-----+----+---+
- 55 44|4444|4444|3333|3333|3322|2 2 2 2|2 222|11 11|1 1 11|110 0|0000|0000
- 21 98|7654|3210|9876|5432|1098|7 6 5 4|3 210|98 76|5 4 32|109 8|7654|3210
-
-    xx|xxxx|aaaa|bbbb|iiii|iiii|i c m r|r ooo|ii oo|  j jj|jjj m|mmmm|mmmm
-    54|3210|3210|3210|8765|4321|0 n r s|w fff|ff aa|  p 43|210 a|aaaa|aaaa
-                                    e e|r 210|10 10|  o   |    8|7654|3210
-                                    q l i             s
-                                        t
-                                        e
- x:    address for 64 words of 16 bit wide SRAM
- a:    A register index
- b:    B register index
- i:    2901 instruction
- cn:   carry bit
- mreq, rsel, rwrite: signals for memory access
- of:   vector generator
- if:   vector RAM/ROM data select
- oa:   vector RAM/ROM address select
- jpos: jump condition inverted
- j:    jump condition and type
- m:    jump address
-
- Variables, enums and defines are named as in the schematics (pp. 6, 7)
- where possible.
-
-*************************************************************************/
+/*
+ * Exidy Vertigo hardware
+ *
+ * The Vertigo vector CPU consists of four AMD 2901 bit slice
+ * processors, logic to control microcode program flow and a digital
+ * vector generator. The microcode for the bit slice CPUs is stored in 13
+ * bipolar proms for a total of 512 52bit wide micro instructions. The
+ * microcode not only crontrols the 2901s but also loading and storing
+ * of operands and results, program flow control and vector generation.
+ *
+ * +----+----+----+----+----+----+-------+-----+-----+------+-----+----+---+
+ * |VUC |VUC |VUC |VUC |VUC |VUC |  VUC  | VUC | VUC | VUC  | VUC |VUC |VUC| labels
+ * | 10 | 13 | 9  | 8  | 7  | 6  |   5   |  12 |  11 |  2   |  1  | 4  | 3 |
+ * +----+----+----+----+----+----+-------+-----+-----+------+-----+----+---+
+ * |    |    |    |    |    |    |       |     |     |      |     |PR5/|R5/| schematics
+ * |J5/4|G5/1|K5/5|L5/6|M5/7|N5/8| P5/9  |H5/2 |HJ5/3|S5/12 |T5/13| 10 |11 |
+ * +----+----+----+----+----+----+-------+-----+-----+------+-----+----+---+
+ * 55 44|4444|4444|3333|3333|3322|2 2 2 2|2 222|11 11|1 1 11|110 0|0000|0000
+ * 21 98|7654|3210|9876|5432|1098|7 6 5 4|3 210|98 76|5 4 32|109 8|7654|3210
+ *
+ *    xx|xxxx|aaaa|bbbb|iiii|iiii|i c m r|r ooo|ii oo|  j jj|jjj m|mmmm|mmmm
+ *    54|3210|3210|3210|8765|4321|0 n r s|w fff|ff aa|  p 43|210 a|aaaa|aaaa
+ *                                    e e|r 210|10 10|  o   |    8|7654|3210
+ *                                    q l i             s
+ *                                        t
+ *                                        e
+ * x:    address for 64 words of 16 bit wide SRAM
+ * a:    A register index
+ * b:    B register index
+ * i:    2901 instruction
+ * cn:   carry bit
+ * mreq, rsel, rwrite: signals for memory access
+ * of:   vector generator
+ * if:   vector RAM/ROM data select
+ * oa:   vector RAM/ROM address select
+ * jpos: jump condition inverted
+ * j:    jump condition and type
+ * m:    jump address
+ *
+ * Variables, enums and defines are named as in the schematics (pp. 6, 7)
+ * where possible.
+ */
 
 #include "driver.h"
 #include "profiler.h"
 #include "vidhrdw/vector.h"
 #include "vertigo.h"
 
-
-/*************************************
- *
- *  Macros and enums
- *
- *************************************/
 
 #define MC_LENGTH 512
 
@@ -116,20 +108,8 @@ enum {
 };
 
 
-/*************************************
- *
- *  Global variables
- *
- *************************************/
-
 UINT16 *vertigo_vectorram;
 
-
-/*************************************
- *
- *  Typedefs
- *
- *************************************/
 
 typedef struct _am2901
 {
@@ -193,24 +173,12 @@ typedef struct _vproc
 } vproc;
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static vproc vs;
 static am2901 bsp;
 static vector_generator vgen;
 static UINT16 *vertigo_vectorrom;
 static microcode mc[MC_LENGTH];
 
-
-/*************************************
- *
- *  Vector processor initialization
- *
- *************************************/
 
 void vertigo_vproc_init(void)
 {
@@ -278,13 +246,10 @@ void vertigo_vproc_init(void)
 }
 
 
-/********************************************
- *
- *  4 x AM2901 bit slice processors
- *  Q3 and IN3 are hardwired
- *
- ********************************************/
-
+/**
+ * 4 x AM2901 bit slice processors
+ * Q3 and IN3 are hardwired
+ */
 static void am2901x4 (am2901 *bsp, microcode *mc)
 {
 	switch (mc->inst)
@@ -401,17 +366,14 @@ static void am2901x4 (am2901 *bsp, microcode *mc)
 }
 
 
-/********************************************
+/**
+ * Vector Generator
  *
- *  Vector Generator
- *
- *  This part of the hardware draws vectors
- *  under control of the bit slice processors.
- *  It is just a bunch of counters, latches
- *  and DACs.
- *
- ********************************************/
-
+ * This part of the hardware draws vectors
+ * under control of the bit slice processors.
+ * It is just a bunch of counters, latches
+ * and DACs.
+ */
 static void vertigo_vgen (vector_generator *vg)
 {
 	if (vg->c_l & 0x800)
@@ -427,11 +389,12 @@ static void vertigo_vgen (vector_generator *vg)
 
 		if (vg->brez) /* H/V counter enabled */
 		{
-			/* Depending on MSB of adder only one or both
-               counters are de-/incremented. This is all
-               defined by the shift register which is
-               latched in bits 12-15 of L1/L2.
-            */
+			/*
+			 * Depending on MSB of adder only one or both
+			 * counters are de-/incremented. This is all
+			 * defined by the shift register which is
+			 * latched in bits 12-15 of L1/L2.
+			 */
 			if (vg->adder_s & 0x800)
 			{
 				if (vg->hc1)
@@ -464,12 +427,6 @@ static void vertigo_vgen (vector_generator *vg)
 		vg->ven = vg->brez;
 	}
 }
-
-/*************************************
- *
- *  Vector processor
- *
- *************************************/
 
 void vertigo_vproc(int cycles, int irq4)
 {
@@ -511,8 +468,10 @@ void vertigo_vproc(int cycles, int irq4)
 			}
 			else
 			{
-				/* Data can be transferred between vector ROM/RAM
-                   and SRAM without going through the 2901 */
+				/*
+				 * Data can be transferred between vector ROM/RAM
+				 * and SRAM without going through the 2901
+				 */
 				vs.sram[cmc->x] = bsp.d;
 			}
 		}
@@ -573,9 +532,10 @@ void vertigo_vproc(int cycles, int irq4)
 			vgen.c_h = bsp.y & 0xfff;
 			break;
 		case 6:
-			/* Loading the c_l counter starts
-             * the vector counters if MSB is set
-             */
+			/*
+			 * Loading the c_l counter starts
+			 * the vector counters if MSB is set
+			 */
 			vgen.c_l = bsp.y & 0xfff;
 			break;
 		}
@@ -605,12 +565,13 @@ void vertigo_vproc(int cycles, int irq4)
 			break;
 		case S_INTL4:
 			jcond = irq4;
-			/* Detect idle loop. If the code takes a jump
-             on irq4 or !irq4 the destination is a idle loop
-             waiting for irq4 state change. We then take a short
-             cut and run for just 100 cycles to make sure the
-             loop is actually entered.
-            */
+			/*
+			 * Detect idle loop. If the code takes a jump
+			 * on irq4 or !irq4 the destination is a idle loop
+			 * waiting for irq4 state change. We then take a short
+			 * cut and run for just 100 cycles to make sure the
+			 * loop is actually entered.
+			 */
 			if ((cmc->jpos != irq4) && cycles > 100)
 			{
 				cycles=100;
@@ -623,8 +584,10 @@ void vertigo_vproc(int cycles, int irq4)
 
 		if (jcond ^ cmc->jpos)
 		{
-			/* Except for JBK, address bit 8 isn't changed
-               in program flow. */
+			/*
+			 * Except for JBK, address bit 8 isn't changed
+			 * in program flow.
+			 */
 			switch (cmc->jmp)
 			{
 			case S_JBK:
@@ -637,9 +600,11 @@ void vertigo_vproc(int cycles, int irq4)
 				vs.pc = (vs.pc & 0x100) | (cmc->ma & 0xff);
 				break;
 			case S_OPT:
-				/* OPT is used for microcode jump tables. The first
-                   four address bits are defined by bits 12-15
-                   of 2901 input (D) */
+				/*
+				 * OPT is used for microcode jump tables. The first
+				 * four address bits are defined by bits 12-15
+				 * of 2901 input (D)
+				 */
 				vs.pc = (vs.pc & 0x100) | (cmc->ma & 0xf0) | ((bsp.d >> 12) & 0xf);
 				break;
 			case S_RETURN:

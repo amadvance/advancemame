@@ -1,17 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Raphael Nabet, R. Belmont
-/*********************************************************************
-
-	applefdc.h
-	
-	Implementation of various Apple Floppy Disk Controllers, including
-	the classic Apple controller and the IWM (Integrated Woz Machine)
-	chip
-
-	Nate Woods
-	Raphael Nabet
-
-*********************************************************************/
+/*
+ * Implementation of various Apple Floppy Disk Controllers, including
+ * the classic Apple controller and the IWM (Integrated Woz Machine)
+ * chip
+ *
+ * Nate Woods
+ * Raphael Nabet
+ */
 
 #ifndef APPLEFDC_H
 #define APPLEFDC_H

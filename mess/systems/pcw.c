@@ -1,121 +1,121 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker
-/******************************************************************************
-
-	pcw.c
-	system driver
-
-	Kevin Thacker [MESS driver]
-
-	Thankyou to Jacob Nevins, Richard Fairhurst and Cliff Lawson,
-	for their documentation that I used for the development of this
-	driver.
-
-	PCW came in 4 forms.
-	PCW8256, PCW8512, PCW9256, PCW9512
-
-    These systems were nicknamed "Joyce", apparently after a secretary who worked at
-	Amstrad plc.
-
-    These machines were designed for wordprocessing and other business applications.
-
-    The computer came with Locoscript (wordprocessor by Locomotive Software Ltd),
-	and CP/M+ (3.1).
-
-    The original PCW8256 system came with a keyboard, green-screen monitor
-	(which had 2 3" 80 track, double sided disc drives mounted vertically in it),
-	and a dedicated printer. The other systems had different design but shared the
-	same hardware.
-
-    Since it was primarily designed as a wordprocessor, there were not many games
-	written.
-	Some of the games available:
-	 - Head Over Heels
-	 - Infocom adventures (Hitchhikers Guide to the Galaxy etc)
-
-    However, it can use the CP/M OS, there is a large variety of CPM software that will
-	run on it!!!!!!!!!!!!!!
-
-    Later systems had:
-		- black/white monitor,
-		- dedicated printer was removed, and support for any printer was added
-		- 3" internal drive replaced by a 3.5" drive
-
-    All the logic for the system, except the FDC was found in a Amstrad designed custom
-	chip.
-
-    In the original PCW8256, there was no boot-rom. A boot-program was stored in the printer
-	chip, and this was activated when the PCW was first switched on. AFAIK there are no
-	dumps of this program, so I have written my own replacement.
-
-    The boot-program performs a simple task: Load sector 0, track 0 to &f000 in ram, and execute
-	&f010.
-
-    From here CP/M is booted, and the appropiate programs can be run.
-
-    The hardware:
-	   - Z80 CPU running at 3.4Mhz
-       - NEC765 FDC
-	   - mono display
-	   - beep (a fixed hz tone which can be turned on/off)
-	   - 720x256 (PAL) bitmapped display, 720x200 (NTSC) bitmapped display
-	   - Amstrad CPC6128 style keyboard
-
-  If there are special roms for any of the PCW series I would be interested in them
-  so I can implement the driver properly.
-
-  From comp.sys.amstrad.8bit FAQ:
-
-  "Amstrad made the following PCW systems :
-
-  - 1) PCW8256
-  - 2) PCW8512
-  - 3) PCW9512
-  - 4) PCW9512+
-  - 5) PcW10
-  - 6) PcW16
-
-  1 had 180K drives, 2 had a 180K A drive and a 720K B drive, 3 had only
-  720K drives. All subsequent models had 3.5" disks using CP/M format at
-  720K until 6 when it switched to 1.44MB in MS-DOS format. The + of
-  model 4 was that it had a "real" parallel interface so could be sold
-  with an external printer such as the Canon BJ10. The PcW10 wasn't
-  really anything more than 4 in a more modern looking case.
-
-  The PcW16 is a radical digression who's sole "raison d'etre" was to
-  make a true WYSIWYG product but this meant a change in the screen and
-  processor (to 16MHz) etc. which meant that it could not be kept
-  compatible with the previous models (though documents ARE compatible)"
-
-
-  TODO:
-  - Printer hardware emulation (8256 etc)
-  - Parallel port emulation (9512, 9512+, 10)
-  - emulation of serial hardware
-  - emulation of other hardware...?
- ******************************************************************************/
+/*
+ *   pcw.c
+ *   system driver
+ *
+ *   Kevin Thacker [MESS driver]
+ *
+ *   Thankyou to Jacob Nevins, Richard Fairhurst and Cliff Lawson,
+ *   for their documentation that I used for the development of this
+ *   driver.
+ *
+ *   PCW came in 4 forms.
+ *   PCW8256, PCW8512, PCW9256, PCW9512
+ *
+ *   These systems were nicknamed "Joyce", apparently after a secretary who worked at
+ *   Amstrad plc.
+ *
+ *   These machines were designed for wordprocessing and other business applications.
+ *
+ *   The computer came with Locoscript (wordprocessor by Locomotive Software Ltd),
+ *   and CP/M+ (3.1).
+ *
+ *   The original PCW8256 system came with a keyboard, green-screen monitor
+ *   (which had 2 3" 80 track, double sided disc drives mounted vertically in it),
+ *   and a dedicated printer. The other systems had different design but shared the
+ *   same hardware.
+ *
+ *   Since it was primarily designed as a wordprocessor, there were not many games
+ *   written.
+ *   Some of the games available:
+ *    - Head Over Heels
+ *    - Infocom adventures (Hitchhikers Guide to the Galaxy etc)
+ *
+ *   However, it can use the CP/M OS, there is a large variety of CPM software that will
+ *   run on it!!!!!!!!!!!!!!
+ *
+ *   Later systems had:
+ *       - black/white monitor,
+ *       - dedicated printer was removed, and support for any printer was added
+ *       - 3" internal drive replaced by a 3.5" drive
+ *
+ *   All the logic for the system, except the FDC was found in a Amstrad designed custom
+ *   chip.
+ *
+ *   In the original PCW8256, there was no boot-rom. A boot-program was stored in the printer
+ *   chip, and this was activated when the PCW was first switched on. AFAIK there are no
+ *   dumps of this program, so I have written my own replacement.
+ *
+ *   The boot-program performs a simple task: Load sector 0, track 0 to &f000 in ram, and execute
+ *   &f010.
+ *
+ *   From here CP/M is booted, and the appropiate programs can be run.
+ *
+ *   The hardware:
+ *      - Z80 CPU running at 3.4Mhz
+ *      - NEC765 FDC
+ *      - mono display
+ *      - beep (a fixed hz tone which can be turned on/off)
+ *      - 720x256 (PAL) bitmapped display, 720x200 (NTSC) bitmapped display
+ *      - Amstrad CPC6128 style keyboard
+ *
+ * If there are special roms for any of the PCW series I would be interested in them
+ * so I can implement the driver properly.
+ *
+ * From comp.sys.amstrad.8bit FAQ:
+ *
+ * "Amstrad made the following PCW systems :
+ *
+ * - 1) PCW8256
+ * - 2) PCW8512
+ * - 3) PCW9512
+ * - 4) PCW9512+
+ * - 5) PcW10
+ * - 6) PcW16
+ *
+ * 1 had 180K drives, 2 had a 180K A drive and a 720K B drive, 3 had only
+ * 720K drives. All subsequent models had 3.5" disks using CP/M format at
+ * 720K until 6 when it switched to 1.44MB in MS-DOS format. The + of
+ * model 4 was that it had a "real" parallel interface so could be sold
+ * with an external printer such as the Canon BJ10. The PcW10 wasn't
+ * really anything more than 4 in a more modern looking case.
+ *
+ * The PcW16 is a radical digression who's sole "raison d'etre" was to
+ * make a true WYSIWYG product but this meant a change in the screen and
+ * processor (to 16MHz) etc. which meant that it could not be kept
+ * compatible with the previous models (though documents ARE compatible)"
+ *
+ * TODO:
+ * - Printer hardware emulation (8256 etc)
+ * - Parallel port emulation (9512, 9512+, 10)
+ * - emulation of serial hardware
+ * - emulation of other hardware...?
+ */
 #include "driver.h"
-// nec765 interface
+/* nec765 interface */
 #include "machine/nec765.h"
 #include "devices/dsk.h"
-// pcw video hardware
+/* pcw video hardware */
 #include "includes/pcw.h"
-// pcw/pcw16 beeper
+/* pcw/pcw16 beeper */
 #include "image.h"
 #include "sound/beep.h"
 
-// uncomment for debug log output
-//#define VERBOSE
+/*
+ *  uncomment for debug log output
+ * #define VERBOSE
+ */
 
 void pcw_fdc_interrupt(int);
 
-// pointer to pcw ram
+/* pointer to pcw ram */
 unsigned int roller_ram_addr;
-// flag to indicate if boot-program is enabled/disabled
+/* flag to indicate if boot-program is enabled/disabled */
 static int 	pcw_boot;
 int	pcw_system_status;
 unsigned short roller_ram_offset;
-// code for CPU int type generated when FDC int is triggered
+/* code for CPU int type generated when FDC int is triggered */
 static int fdc_interrupt_code;
 unsigned char pcw_vdu_video_control_register;
 static int pcw_interrupt_counter;
@@ -134,15 +134,19 @@ static void pcw_update_interrupt_counter(void)
 	pcw_interrupt_counter++;
 }
 
-/* PCW uses NEC765 in NON-DMA mode. FDC Ints are connected to /INT or
-/NMI depending on choice (see system control below) */
+/*
+ * PCW uses NEC765 in NON-DMA mode. FDC Ints are connected to /INT or
+ * /NMI depending on choice (see system control below)
+ */
 static nec765_interface pcw_nec765_interface =
 {
 	pcw_fdc_interrupt,
 	NULL
 };
 
-/* determines if int line is held or cleared */
+/**
+ * Determines if int line is held or cleared
+ */
 static void pcw_interrupt_handle(void)
 {
 	if (
@@ -160,7 +164,9 @@ static void pcw_interrupt_handle(void)
 
 
 
-/* callback for 1/300ths of a second interrupt */
+/**
+ * Callback for 1/300ths of a second interrupt
+ */
 static void pcw_timer_interrupt(int dummy)
 {
 	pcw_update_interrupt_counter();
@@ -170,7 +176,9 @@ static void pcw_timer_interrupt(int dummy)
 
 static int previous_fdc_int_state;
 
-/* set/clear fdc interrupt */
+/**
+ * set/clear fdc interrupt
+ */
 static void	pcw_trigger_fdc_int(void)
 {
 	int state;
@@ -183,17 +191,21 @@ static void	pcw_trigger_fdc_int(void)
 		case 0:
 		{
 			/* I'm assuming that the nmi is edge triggered */
-			/* a interrupt from the fdc will cause a change in line state, and
-			the nmi will be triggered, but when the state changes because the int
-			is cleared this will not cause another nmi */
+			/*
+			 * a interrupt from the fdc will cause a change in line state, and
+			 * the nmi will be triggered, but when the state changes because the int
+			 * is cleared this will not cause another nmi
+			 */
 			/* I'll emulate it like this to be sure */
 
 			if (state!=previous_fdc_int_state)
 			{
 				if (state)
 				{
-					/* I'll pulse it because if I used hold-line I'm not sure
-					it would clear - to be checked */
+					/*
+					 * I'll pulse it because if I used hold-line I'm not sure
+					 * it would clear - to be checked
+					 */
 					cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 				}
 			}
@@ -216,7 +228,9 @@ static void	pcw_trigger_fdc_int(void)
 	previous_fdc_int_state = state;
 }
 
-/* fdc interrupt callback. set/clear fdc int */
+/**
+ * Fdc interrupt callback. set/clear fdc int
+ */
 void pcw_fdc_interrupt(int state)
 {
 	pcw_system_status &= ~(1<<5);
@@ -231,14 +245,15 @@ void pcw_fdc_interrupt(int state)
 }
 
 
-/* Memory is banked in 16k blocks.
-
-	The upper 16 bytes of block 3, contains the keyboard
-	state. This is updated by the hardware.
-
-	block 3 could be paged into any bank, and this explains the
-	setup of the memory below.
-*/
+/*
+ * Memory is banked in 16k blocks.
+ *
+ *  The upper 16 bytes of block 3, contains the keyboard
+ *  state. This is updated by the hardware.
+ *
+ *  block 3 could be paged into any bank, and this explains the
+ *  setup of the memory below.
+ */
 static ADDRESS_MAP_START(pcw_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READWRITE(MRA8_BANK1, MWA8_BANK5)
 	AM_RANGE(0x4000, 0x7fff) AM_READWRITE(MRA8_BANK2, MWA8_BANK6)
@@ -247,16 +262,14 @@ static ADDRESS_MAP_START(pcw_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/* PCW keyboard is mapped into memory */
+/**
+ * PCW keyboard is mapped into memory
+ */
 static  READ8_HANDLER(pcw_keyboard_r)
 {
 	return readinputport(offset);
 }
 
-
-/* -----------------------------------------------------------------------
- * PCW Banking
- * ----------------------------------------------------------------------- */
 
 static void pcw_update_read_memory_block(int block, int bank)
 {
@@ -265,8 +278,10 @@ static void pcw_update_read_memory_block(int block, int bank)
 	/* bank 3? */
 	if (bank == 3)
 	{
-		/* when upper 16 bytes are accessed use keyboard read
-		   handler */
+		/*
+		 * when upper 16 bytes are accessed use keyboard read
+		 * handler
+		 */
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM,
 			block * 0x04000 + 0x3ff0, block * 0x04000 + 0x3fff, 0, 0,
 			pcw_keyboard_r);
@@ -288,16 +303,16 @@ static void pcw_update_write_memory_block(int block, int bank)
 }
 
 
-/* ----------------------------------------------------------------------- */
-
-/* &F4 O  b7-b4: when set, force memory reads to access the same bank as
-writes for &C000, &0000, &8000, and &4000 respectively */
-
+/**
+ * &F4 O  b7-b4: when set, force memory reads to access the same bank as
+ * writes for &C000, &0000, &8000, and &4000 respectively
+ */
 static void pcw_update_mem(int block, int data)
 {
-	/* expansion ram select.
-		if block is 0-7, selects internal ram instead for read/write
-		*/
+	/*
+	 * expansion ram select.
+	 *  if block is 0-7, selects internal ram instead for read/write
+	 */
 	if (data & 0x080)
 	{
 		int bank;
@@ -368,7 +383,9 @@ static void pcw_update_mem(int block, int data)
 	}
 }
 
-/* from Jacob Nevins docs */
+/**
+ * From Jacob Nevins docs
+ */
 static int pcw_get_sys_status(void)
 {
 	return pcw_interrupt_counter | (readinputport(16) & (0x040 | 0x010)) | pcw_system_status;
@@ -414,8 +431,7 @@ static WRITE8_HANDLER(pcw_bank_force_selection_w)
 
 static WRITE8_HANDLER(pcw_roller_ram_addr_w)
 {
-	/*
-	Address of roller RAM. b7-5: bank (0-7). b4-1: address / 512. */
+	/* Address of roller RAM. b7-5: bank (0-7). b4-1: address / 512. */
 
 	roller_ram_addr = (((data>>5) & 0x07)<<14) |
 							((data & 0x01f)<<9);
@@ -589,8 +605,10 @@ static  READ8_HANDLER(pcw_system_status_r)
 	return pcw_get_sys_status();
 }
 
-/* read from expansion hardware - additional hardware not part of
-the PCW custom ASIC */
+/**
+ * Read from expansion hardware - additional hardware not part of
+ * the PCW custom ASIC
+ */
 static  READ8_HANDLER(pcw_expansion_r)
 {
 	logerror("pcw expansion r: %04x\n",offset+0x080);
@@ -639,8 +657,10 @@ static  READ8_HANDLER(pcw_expansion_r)
 	return 0x0ff;
 }
 
-/* write to expansion hardware - additional hardware not part of
-the PCW custom ASIC */
+/**
+ * Write to expansion hardware - additional hardware not part of
+ * the PCW custom ASIC
+ */
 static WRITE8_HANDLER(pcw_expansion_w)
 {
 	logerror("pcw expansion w: %04x %02x\n",offset+0x080, data);
@@ -672,7 +692,9 @@ static WRITE8_HANDLER(pcw_fdc_w)
 	}
 }
 
-/* TODO: Implement the printer for PCW8256, PCW8512,PCW9256*/
+/**
+ * TODO: Implement the printer for PCW8256, PCW8512,PCW9256
+ */
 static WRITE8_HANDLER(pcw_printer_data_w)
 {
 }
@@ -691,7 +713,9 @@ static  READ8_HANDLER(pcw_printer_status_r)
 	return 0x0ff;
 }
 
-/* TODO: Implement parallel port! */
+/**
+ * TODO: Implement parallel port!
+ */
 static  READ8_HANDLER(pcw9512_parallel_r)
 {
 	if (offset==1)
@@ -703,7 +727,9 @@ static  READ8_HANDLER(pcw9512_parallel_r)
 	return 0x00;
 }
 
-/* TODO: Implement parallel port! */
+/**
+ * TODO: Implement parallel port!
+ */
 static WRITE8_HANDLER(pcw9512_parallel_w)
 {
 	logerror("pcw9512 parallel w: offs: %04x data: %02x\n",offset,data);
@@ -785,16 +811,16 @@ static DRIVER_INIT(pcw)
 
 
 /*
-b7:   k2     k1     [+]    .      ,      space  V      X      Z      del<   alt
-b6:   k3     k5     1/2    /      M      N      B      C      lock          k.
-b5:   k6     k4     shift  ;      K      J      F      D      A             enter
-b4:   k9     k8     k7     §      L      H      G      S      tab           f8
-b3:   paste  copy   #      P      I      Y      T      W      Q             [-]
-b2:   f2     cut    return [      O      U      R      E      stop          can
-b1:   k0     ptr    ]      -      9      7      5      3      2             extra
-b0:   f4     exit   del>   =      0      8      6      4      1             f6
-      &3FF0  &3FF1  &3FF2  &3FF3  &3FF4  &3FF5  &3FF6  &3FF7  &3FF8  &3FF9  &3FFA
-*/
+ * b7:   k2     k1     [+]    .      ,      space  V      X      Z      del<   alt
+ * b6:   k3     k5     1/2    /      M      N      B      C      lock          k.
+ * b5:   k6     k4     shift  ;      K      J      F      D      A             enter
+ * b4:   k9     k8     k7     §      L      H      G      S      tab           f8
+ * b3:   paste  copy   #      P      I      Y      T      W      Q             [-]
+ * b2:   f2     cut    return [      O      U      R      E      stop          can
+ * b1:   k0     ptr    ]      -      9      7      5      3      2             extra
+ * b0:   f4     exit   del>   =      0      8      6      4      1             f6
+ *       &3FF0  &3FF1  &3FF2  &3FF3  &3FF4  &3FF5  &3FF6  &3FF7  &3FF8  &3FF9  &3FFA
+ */
 
 INPUT_PORTS_START(pcw)
 	/* keyboard "ports". These are poked automatically into the PCW address space */
@@ -916,8 +942,10 @@ INPUT_PORTS_START(pcw)
 	PORT_BIT(0x080, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("ALT") PORT_CODE(KEYCODE_LALT)
 	PORT_BIT(0x080, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("ALT") PORT_CODE(KEYCODE_RALT)
 
-	/* at this point the following reflect the above key combinations but in a incomplete
-	way. No details available at this time */
+	/*
+	 * at this point the following reflect the above key combinations but in a incomplete
+	 * way. No details available at this time
+	 */
 	/* 0x03ffb */
 	PORT_START
 	PORT_BIT ( 0xff, 0x00,	 IPT_UNUSED )
@@ -954,15 +982,16 @@ INPUT_PORTS_START(pcw)
 	PORT_DIPSETTING(	0x20, DEF_STR(Yes) )
 
 	/* Spectravideo joystick */
-	/* bit 7: 0
-    6: 1
-    5: 1
-    4: 1 if in E position
-    3: 1 if N
-    2: 1 if W
-    1: 1 if fire pressed
-    0: 1 if S
-	*/
+	/*
+	 * bit 7: 0
+	 * 6: 1
+	 * 5: 1
+	 * 4: 1 if in E position
+	 * 3: 1 if N
+	 * 2: 1 if W
+	 * 1: 1 if fire pressed
+	 * 0: 1 if S
+	 */
 
 	PORT_START
 	PORT_BIT(0x001, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("JOYSTICK DOWN") PORT_CODE(JOYCODE_1_DOWN)
@@ -1014,16 +1043,12 @@ static MACHINE_DRIVER_START( pcw9512 )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
+/*
+ * I am loading the boot-program outside of the Z80 memory area, because it
+ * is banked.
+ */
 
-  Game driver(s)
-
-***************************************************************************/
-
-/* I am loading the boot-program outside of the Z80 memory area, because it
-is banked. */
-
-// for now all models use the same rom
+/* for now all models use the same rom */
 #define ROM_PCW(model)												\
 	ROM_START(model)												\
 		ROM_REGION(0x014000, REGION_CPU1,0)							\
@@ -1041,7 +1066,7 @@ static void generic_pcw_floppy_getinfo(const device_class *devclass, UINT32 stat
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
 		default:										legacydsk_device_getinfo(devclass, state, info); break;
@@ -1064,7 +1089,7 @@ SYSTEM_CONFIG_END
 
 /* these are all variants on the pcw design */
 /* major difference is memory configuration and drive type */
-/*     YEAR	NAME	    PARENT		COMPAT	MACHINE   INPUT INIT	CONFIG		COMPANY 	   FULLNAME */
+/* YEAR	NAME	    PARENT		COMPAT	MACHINE   INPUT INIT	CONFIG		COMPANY 	   FULLNAME */
 COMP( 1985, pcw8256,   0,			0,		pcw,	  pcw,	pcw,	pcw_256k,	"Amstrad plc", "PCW8256",		GAME_NOT_WORKING)
 COMP( 1985, pcw8512,   pcw8256,	0,		pcw,	  pcw,	pcw,	pcw_512k,	"Amstrad plc", "PCW8512",		GAME_NOT_WORKING)
 COMP( 1987, pcw9256,   pcw8256,	0,		pcw,	  pcw,	pcw,	pcw_256k,	"Amstrad plc", "PCW9256",		GAME_NOT_WORKING)

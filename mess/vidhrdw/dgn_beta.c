@@ -1,8 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*
-	vidhrdw/dgn_beta.c
-*/
 
 #include "driver.h"
 #include "vidhrdw/generic.h"

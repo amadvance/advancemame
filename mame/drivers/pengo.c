@@ -1,67 +1,63 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-    Sega Pengo
-
-    driver by Nicola Salmoria
-
-    Games supported:
-        * Pengo
-        * Jr Pac-Man (bootleg)
-
-    Known issues:
-        * none
-
-****************************************************************************
-
-    Pengo memory map (preliminary)
-
-    driver by Nicola Salmoria
-
-    0000-7fff ROM
-    8000-83ff Video RAM
-    8400-87ff Color RAM
-    8800-8fff RAM
-
-    memory mapped ports:
-
-    read:
-    9000      DSW1
-    9040      DSW0
-    9080      IN1
-    90c0      IN0
-
-    write:
-    8ff2-8ffd 6 pairs of two bytes:
-              the first byte contains the sprite image number (bits 2-7), Y flip (bit 0),
-              X flip (bit 1); the second byte the color
-    9005      sound voice 1 waveform (nibble)
-    9011-9013 sound voice 1 frequency (nibble)
-    9015      sound voice 1 volume (nibble)
-    900a      sound voice 2 waveform (nibble)
-    9016-9018 sound voice 2 frequency (nibble)
-    901a      sound voice 2 volume (nibble)
-    900f      sound voice 3 waveform (nibble)
-    901b-901d sound voice 3 frequency (nibble)
-    901f      sound voice 3 volume (nibble)
-    9022-902d Sprite coordinates, x/y pairs for 6 sprites
-    9040      interrupt enable
-    9041      sound enable
-    9042      palette bank selector
-    9043      flip screen
-    9044-9045 coin counters
-    9046      color lookup table bank selector
-    9047      character/sprite bank selector
-    9070      watchdog reset
-
-    Main clock: XTAL = 18.432 MHz
-    Z80 Clock: XTAL/6 = 3.072 MHz
-    Horizontal video frequency: HSYNC = XTAL/3/192/2 = 16 kHz
-    Video frequency: VSYNC = HSYNC/132/2 = 60.606060 Hz
-    VBlank duration: 1/VSYNC * (20/132) = 2500 us
-
-***************************************************************************/
+/*
+ * Sega Pengo
+ *
+ * driver by Nicola Salmoria
+ *
+ * Games supported:
+ *     * Pengo
+ *     * Jr Pac-Man (bootleg)
+ *
+ * Known issues:
+ *     * none
+ *
+ * Pengo memory map (preliminary)
+ *
+ * driver by Nicola Salmoria
+ *
+ * 0000-7fff ROM
+ * 8000-83ff Video RAM
+ * 8400-87ff Color RAM
+ * 8800-8fff RAM
+ *
+ * memory mapped ports:
+ *
+ * read:
+ * 9000      DSW1
+ * 9040      DSW0
+ * 9080      IN1
+ * 90c0      IN0
+ *
+ * write:
+ * 8ff2-8ffd 6 pairs of two bytes:
+ *           the first byte contains the sprite image number (bits 2-7), Y flip (bit 0),
+ *           X flip (bit 1); the second byte the color
+ * 9005      sound voice 1 waveform (nibble)
+ * 9011-9013 sound voice 1 frequency (nibble)
+ * 9015      sound voice 1 volume (nibble)
+ * 900a      sound voice 2 waveform (nibble)
+ * 9016-9018 sound voice 2 frequency (nibble)
+ * 901a      sound voice 2 volume (nibble)
+ * 900f      sound voice 3 waveform (nibble)
+ * 901b-901d sound voice 3 frequency (nibble)
+ * 901f      sound voice 3 volume (nibble)
+ * 9022-902d Sprite coordinates, x/y pairs for 6 sprites
+ * 9040      interrupt enable
+ * 9041      sound enable
+ * 9042      palette bank selector
+ * 9043      flip screen
+ * 9044-9045 coin counters
+ * 9046      color lookup table bank selector
+ * 9047      character/sprite bank selector
+ * 9070      watchdog reset
+ *
+ * Main clock: XTAL = 18.432 MHz
+ * Z80 Clock: XTAL/6 = 3.072 MHz
+ * Horizontal video frequency: HSYNC = XTAL/3/192/2 = 16 kHz
+ * Video frequency: VSYNC = HSYNC/132/2 = 60.606060 Hz
+ * VBlank duration: 1/VSYNC * (20/132) = 2500 us
+ */
 
 #include "driver.h"
 #include "machine/segacrpt.h"
@@ -69,12 +65,6 @@
 #include "sound/namco.h"
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( pengo_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
@@ -122,12 +112,6 @@ static ADDRESS_MAP_START( jrpacmbl_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( pengo )
 	PORT_START_TAG("IN0")
@@ -265,12 +249,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics layouts
- *
- *************************************/
-
 static const gfx_layout tilelayout =
 {
 	8,8,	/* 8*8 characters */
@@ -306,12 +284,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static struct namco_interface namco_interface =
 {
 	3,			/* number of voices */
@@ -319,12 +291,6 @@ static struct namco_interface namco_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( pengo )
 
@@ -374,12 +340,6 @@ static MACHINE_DRIVER_START( jrpacmbl )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( pengo )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* 64k for code */
@@ -520,10 +480,10 @@ ROM_START( pengob )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* 64k for code */
 	ROM_LOAD( "1",            0x0000, 0x2000, CRC(e04064db) SHA1(6689066b443807646894a357317f468bfc92368a) )
 	ROM_LOAD( "2",            0x2000, 0x2000, CRC(75752424) SHA1(634e696a692c7245dfa5c5dfd4ce87755c2a90d4) )
-	ROM_LOAD( "021_pn03.bin", 0x4000, 0x1000, CRC(7824e3ef) SHA1(3395bb537614de8da763d05f0d2e312145017e8f) ) // 3 (1/2)
-	ROM_LOAD( "020_pn07.bin", 0x5000, 0x1000, CRC(377b9663) SHA1(35327dc0f0c19fa5a863aaf8d8f3bfcd2a5717a9) ) // 3 (2/2)
-	ROM_LOAD( "032_pn04.bin", 0x6000, 0x1000, CRC(bfde44c1) SHA1(97e8a360ce09faa36d864d7020b1669a349867c6) ) // 4 (1/2)
-	ROM_LOAD( "031_pn08.bin", 0x7000, 0x1000, CRC(64e8c30d) SHA1(aa50c21db2ac8361fc575f0785e2aae57f338564) ) // 4 (2/2)
+	ROM_LOAD( "021_pn03.bin", 0x4000, 0x1000, CRC(7824e3ef) SHA1(3395bb537614de8da763d05f0d2e312145017e8f) ) /* 3 (1/2) */
+	ROM_LOAD( "020_pn07.bin", 0x5000, 0x1000, CRC(377b9663) SHA1(35327dc0f0c19fa5a863aaf8d8f3bfcd2a5717a9) ) /* 3 (2/2) */
+	ROM_LOAD( "032_pn04.bin", 0x6000, 0x1000, CRC(bfde44c1) SHA1(97e8a360ce09faa36d864d7020b1669a349867c6) ) /* 4 (1/2) */
+	ROM_LOAD( "031_pn08.bin", 0x7000, 0x1000, CRC(64e8c30d) SHA1(aa50c21db2ac8361fc575f0785e2aae57f338564) ) /* 4 (2/2) */
 
 	ROM_REGION( 0x4000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "5",            0x0000, 0x1000, CRC(1232437b) SHA1(7ec410a2a802514449ccb05684762c25f29556b0) ) /* tiles (bank 1) */
@@ -595,12 +555,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( pengo )
 {
 	pengo_decode();
@@ -610,29 +564,29 @@ static DRIVER_INIT( pengo )
 static DRIVER_INIT( penta )
 {
 /*
-    the values vary, but the translation mask is always laid out like this:
-
-      0 1 2 3 4 5 6 7 8 9 a b c d e f
-    0 A A B B A A B B C C D D C C D D
-    1 A A B B A A B B C C D D C C D D
-    2 E E F F E E F F G G H H G G H H
-    3 E E F F E E F F G G H H G G H H
-    4 A A B B A A B B C C D D C C D D
-    5 A A B B A A B B C C D D C C D D
-    6 E E F F E E F F G G H H G G H H
-    7 E E F F E E F F G G H H G G H H
-    8 H H G G H H G G F F E E F F E E
-    9 H H G G H H G G F F E E F F E E
-    a D D C C D D C C B B A A B B A A
-    b D D C C D D C C B B A A B B A A
-    c H H G G H H G G F F E E F F E E
-    d H H G G H H G G F F E E F F E E
-    e D D C C D D C C B B A A B B A A
-    f D D C C D D C C B B A A B B A A
-
-    (e.g. 0xc0 is XORed with H)
-    therefore in the following tables we only keep track of A, B, C, D, E, F, G and H.
-*/
+ * the values vary, but the translation mask is always laid out like this:
+ *
+ *   0 1 2 3 4 5 6 7 8 9 a b c d e f
+ * 0 A A B B A A B B C C D D C C D D
+ * 1 A A B B A A B B C C D D C C D D
+ * 2 E E F F E E F F G G H H G G H H
+ * 3 E E F F E E F F G G H H G G H H
+ * 4 A A B B A A B B C C D D C C D D
+ * 5 A A B B A A B B C C D D C C D D
+ * 6 E E F F E E F F G G H H G G H H
+ * 7 E E F F E E F F G G H H G G H H
+ * 8 H H G G H H G G F F E E F F E E
+ * 9 H H G G H H G G F F E E F F E E
+ * a D D C C D D C C B B A A B B A A
+ * b D D C C D D C C B B A A B B A A
+ * c H H G G H H G G F F E E F F E E
+ * d H H G G H H G G F F E E F F E E
+ * e D D C C D D C C B B A A B B A A
+ * f D D C C D D C C B B A A B B A A
+ *
+ * (e.g. 0xc0 is XORed with H)
+ * therefore in the following tables we only keep track of A, B, C, D, E, F, G and H.
+ */
 	static const UINT8 data_xortable[2][8] =
 	{
 		{ 0xa0,0x82,0x28,0x0a,0x82,0xa0,0x0a,0x28 },	/* ...............0 */
@@ -681,12 +635,6 @@ static DRIVER_INIT( penta )
 	}
 }
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1982, pengo,    0,     pengo, pengo, pengo,    ROT90, "Sega", "Pengo (set 1 rev c)", GAME_SUPPORTS_SAVE )
 GAME( 1982, pengo2,   pengo, pengo, pengo, pengo,    ROT90, "Sega", "Pengo (set 2)", GAME_SUPPORTS_SAVE )

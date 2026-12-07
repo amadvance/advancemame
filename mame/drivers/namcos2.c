@@ -1,452 +1,401 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins
-/***************************************************************************
-
-Namco System II driver by K.Wilkins  (Jun1998, Oct1999)
-Email: kwns2@dysfunction.demon.co.uk
-
-How to calibrate the guns:
-  - hold 9, press f2
-  - shoot at the targets it shows using the crosshair
-  - after you've shot the target press 9 again to move onto the next one
-  - once you get back to the start again press f2 to exit.
-
-How to calibrate the steering in DirtFox:
-  - hold 9, press f2
-  - verify that controls are set to zero then press f2 to exit.
-
-Final Lap Notes:
-    1..4 cabinets may be wired together.
-    To move through self test options, press gas pedal and change gear shift from low to high
-    To change an option, move gear shift from low to high without touching the gas pedal
-
-known issues:
-    - sprite/tilemap orthogonality needed
-    - bad road colors in Final Lap and Suzuka series
-
-    Finest Hour:
-    - roz plane colors are bad in-game
-
-    Final Lap:
-    - sprite size bit is bogus during splash screen
-
-    Final Lap 3:
-    - bad steering
-    - uses unaligned 32x32 sprites, which aren't handled correctly in vidhrdw/namcos2.c yet
-
-    Four Trax
-    - some graphics glitches (POSIRQ-related?)
-    - sprite banking (for rear view mirror) isn't working
-
-    Suzuka 8 Hours II
-    - some sprite cropping issues
-
-    Legend of Valkyrie
-    - gives ADSMISS error on startup
-
-    Bubble Trouble (Golly Ghost II)
-    - not dumped
-
-The Namco System II board is a 5 ( only 4 are emulated ) CPU system. The
-complete system consists of two boards: CPU + GRAPHICS. It contains a large
-number of custom ASICs to perform graphics operations, there is no
-documentation available for these parts.
-
-The system is extremely powerful and flexible. A standard CPU board is coupled
-with a number of different graphics boards to produce a system.
-
-
-
-CPU Board details
-=================
-
-CPU BOARD - Master/Slave CPU, Sound CPU, I/O CPU, Serial I/F CPU
-            Text/Scrolling layer generation and video pixel generator.
-            Sound Generation.
-
-CPU1 - Master CPU               (68K)
-CPU2 - Slave CPU                (68K)
-CPU3 - Sound/IO engine          (6809)
-CPU4 - IO Microcontroller       (63705) Dips/input ports
-CPU5 - Serial I/F Controller    (??? - Not emulated)
-
-The 4 CPU's are all connected via a central 2KByte dual port SRAM. The two
-68000s are on one side and the 6809/63705 are on the other side.
-
-Each 68000 has its own private bus area AND a common shared area between the
-two devices, which is where the video ram/dual port/Sprite Generation etc
-logic sits.
-
-So far only 1 CPU board variant has been identified, unlike the GFX board...
-
-All sound circuitry is contained on the CPU board, it consists of:
-    YM2151
-    C140 (24 Channel Stereo PCM Sample player)
-
-The CPU board also contains the frame timing and video image generation
-circuitry along with text/scroll planes and the palette generator. The system
-has 8192 pens of which 4096+2048 are displayable at any given time. These
-pens refernce a 24 bit colour lookup table (R8:G8:B8).
-
-The text/tile plane generator has the following capabilities:
-
-2 x Static tile planes (36x28 tiles)
-4 x Scolling tile planes (64x64 tiles)
-
-Each plane has its own colour index (8 total) that is used alongside the
-pen number to be looked up in the pen index and generate a 24 bit pixel. Each
-plane also has its own priority level.
-
-The video image generator receives a pixel stream from the graphics board
-which contains:
-
-        PEN NUMBER
-        COLOUR BANK
-        PIXEL PRIORITY
-
-This stream is then combined with the stream from the text plane pixel
-generator with the highest priority pixel being displayed on screen.
-
-
-Graphics Board details
-======================
-
-There are several variants of graphics board with unique capabilities
-separate memory map definition. The PCB outputs a pixel stream to the
-main PCB board via one of the system connectors.
-
-
-ROZ(A):    1 256x256 ROZ plane composed of 8x8 tiles
-ROZ(B):    2 ROZ planes, composed of 16x16 tiles (same as Namco NB2)
-Sprite(A): 128 Sprites displayable, but 16 banks of 128 sprites
-Sprite(B): (same as Namco NB2)
-Roadway:   tiles and road attributes in RAM
-
-                          ROZ  Sprites  Roadway
-Standard Namco System 2   (A)  (A)      n/a
-Final Lap (1/2/3)         n/a  (A)      yes
-Metal Hawk                (B)  (A)      no
-Steel Gunner 2            n/a  (B)      no
-Suzuka (1/2)              n/a  (B)      yes
-Lucky&Wild                (B)  (B)      yes
-
-
-Memory Map
-==========
-
-The Dual 68000 Shared memory map area is shown below, this is taken from the memory
-decoding pal from the Cosmo Gang board.
-
-
-#############################################################
-#                                                           #
-#       MASTER 68000 PRIVATE MEMORY AREA (MAIN PCB)         #
-#                                                           #
-#############################################################
-# Function                         Address        R/W  DATA #
-#############################################################
-Program ROM                        000000-03FFFF  R    D00-D15
-
-Program RAM                        100000-10FFFF  R/W  D00-D15
-
-EEPROM                             180000-183FFF  R/W  D00-D07
-
-Interrupt Controller C148          1C0000-1FFFFF  R/W  D00-D02
-    ????????                       1C0XXX
-    ????????                       1C2XXX
-    ????????                       1C4XXX
-    Master/Slave IRQ level         1C6XXX              D00-D02
-    EXIRQ level                    1C8XXX              D00-D02
-    POSIRQ level                   1CAXXX              D00-D02
-    SCIRQ level                    1CCXXX              D00-D02
-    VBLANK IRQ level               1CEXXX              D00-D02
-    ????????                       1D0XXX
-    ????????                       1D4000 trigger master/slave INT?
-
-    Acknowlegde Master/Slave IRQ   1D6XXX ack master/slave INT
-    Acknowledge EXIRQ              1D8XXX
-    Acknowledge POSIRQ             1DAXXX
-    Acknowledge SCIRQ              1DCXXX
-    Acknowledge VBLANK IRQ         1DEXXX
-
-    EEPROM Ready status            1E0XXX         R    D01
-    Sound CPU Reset control        1E2XXX           W  D01
-    Slave 68000 & IO CPU Reset     1E4XXX           W  D01
-    Watchdog reset kicker          1E6XXX           W
-
-
-
-#############################################################
-#                                                           #
-#        SLAVE 68000 PRIVATE MEMORY AREA (MAIN PCB)         #
-#                                                           #
-#############################################################
-# Function                         Address        R/W  DATA #
-#############################################################
-Program ROM                        000000-03FFFF  R    D00-D15
-
-Program RAM                        100000-10FFFF  R/W  D00-D15
-
-Interrupt Controller C148          1C0000-1FFFFF  R/W  D00-D02
-    ????????                       1C0XXX
-    ????????                       1C2XXX
-    ????????                       1C4XXX
-    Master/Slave IRQ level         1C6XXX              D00-D02
-    EXIRQ level                    1C8XXX              D00-D02
-    POSIRQ level                   1CAXXX              D00-D02
-    SCIRQ level                    1CCXXX              D00-D02
-    VBLANK IRQ level               1CEXXX              D00-D02
-    ????????                       1D0XXX
-    Acknowlegde Master/Slave IRQ   1D6XXX
-    Acknowledge EXIRQ              1D8XXX
-    Acknowledge POSIRQ             1DAXXX
-    Acknowledge SCIRQ              1DCXXX
-    Acknowledge VBLANK IRQ         1DEXXX
-    Watchdog reset kicker          1E6XXX           W
-
-
-
-
-#############################################################
-#                                                           #
-#           SHARED 68000 MEMORY AREA (MAIN PCB)             #
-#                                                           #
-#############################################################
-# Function                         Address        R/W  DATA #
-#############################################################
-Data ROMS 0-1                      200000-2FFFFF  R    D00-D15
-
-Data ROMS 2-3                      300000-3FFFFF  R    D00-D15
-
-Screen memory for text planes      400000-41FFFF  R/W  D00-D15
-
-Screen control registers           420000-43FFFF  R/W  D00-D15
-
-    Scroll plane 0 - X offset      42XX02           W  D00-D11
-    Scroll plane 0 - X flip        42XX02           W  D15
-
-    ??????                         42XX04           W  D14-D15
-
-    Scroll plane 0 - Y offset      42XX06           W  D00-D11
-    Scroll plane 0 - Y flip        42XX06           W  D15
-
-    ??????                         42XX08           W  D14-D15
-
-    Scroll plane 1 - X offset      42XX0A           W  D00-D11
-    Scroll plane 1 - X flip        42XX0A           W  D15
-
-    ??????                         42XX0C           W  D14-D15
-
-    Scroll plane 1 - Y offset      42XX0E           W  D00-D11
-    Scroll plane 1 - Y flip        42XX0E           W  D15
-
-    ??????                         42XX10           W  D14-D15
-
-    Scroll plane 2 - X offset      42XX12           W  D00-D11
-    Scroll plane 2 - X flip        42XX12           W  D15
-
-    ??????                         42XX14           W  D14-D15
-
-    Scroll plane 2 - Y offset      42XX16           W  D00-D11
-    Scroll plane 2 - Y flip        42XX16           W  D15
-
-    ??????                         42XX18           W  D14-D15
-
-    Scroll plane 3 - X offset      42XX1A           W  D00-D11
-    Scroll plane 3 - X flip        42XX1A           W  D15
-
-    ??????                         42XX1C           W  D14-D15
-
-    Scroll plane 3 - Y offset      42XX1E           W  D00-D11
-    Scroll plane 3 - Y flip        42XX1E           W  D15
-
-    Scroll plane 0 priority        42XX20           W  D00-D02
-    Scroll plane 1 priority        42XX22           W  D00-D02
-    Scroll plane 2 priority        42XX24           W  D00-D02
-    Scroll plane 3 priority        42XX26           W  D00-D02
-    Text plane 0 priority          42XX28           W  D00-D02
-    Text plane 1 priority          42XX2A           W  D00-D02
-
-    Scroll plane 0 colour          42XX30           W  D00-D03
-    Scroll plane 1 colour          42XX32           W  D00-D03
-    Scroll plane 2 colour          42XX34           W  D00-D03
-    Scroll plane 3 colour          42XX36           W  D00-D03
-    Text plane 0 colour            42XX38           W  D00-D03
-    Text plane 1 colour            42XX3A           W  D00-D03
-
-Screen palette control/data        440000-45FFFF  R/W  D00-D15
-    RED   ROZ/Sprite pens 8x256    440000-440FFF
-    GREEN                          441000-441FFF
-    BLUE                           442000-442FFF
-    Control registers              443000-44300F  R/W  D00-D15
-    RED   ROZ/Sprite pens 8x256    444000-444FFF
-    GREEN                          445000-445FFF
-    BLUE                           446000-446FFF
-                                                                   447000-447FFF
-    RED   Text plane pens 8x256    448000-448FFF
-    GREEN                          449000-449FFF
-    BLUE                           44A000-44AFFF
-                                                                   44B000-44BFFF
-    RED   Unused pens 8x256        44C000-44CFFF
-    GREEN                          44D000-44DFFF
-    BLUE                           44E000-44EFFF
-
-Dual port memory                   460000-47FFFF  R/W  D00-D07
-
-Serial comms processor             480000-49FFFF
-
-Serial comms processor - Data      4A0000-4BFFFF
-
-
-
-#############################################################
-#                                                           #
-#           SHARED 68000 MEMORY AREA (GFX PCB)              #
-#             (STANDARD NAMCO SYSTEM 2 BOARD)               #
-#                                                           #
-#############################################################
-# Function                         Address        R/W  DATA #
-#############################################################
-Sprite RAM - 16 banks x 128 spr.   C00000-C03FFF  R/W  D00-D15
-
-Sprite bank select                 C40000           W  D00-D03
-Rotate colour bank select                           W  D08-D11
-Rotate priority level                               W  D12-D14
-
-Rotate/Zoom RAM (ROZ)              C80000-CBFFFF  R/W  D00-D15
-
-Rotate/Zoom - Down dy     (8:8)    CC0000         R/W  D00-D15
-Rotate/Zoom - Right dy    (8.8)    CC0002         R/W  D00-D15
-Rotate/Zoom - Down dx     (8.8)    CC0004         R/W  D00-D15
-Rotate/Zoom - Right dx    (8.8)    CC0006         R/W  D00-D15
-Rotate/Zoom - Start Ypos  (12.4)   CC0008         R/W  D00-D15
-Rotate/Zoom - Start Xpos  (12.4)   CC000A         R/W  D00-D15
-Rotate/Zoom control                CC000E         R/W  D00-D15
-
-Key generator/Security device      D00000-D0000F  R/W  D00-D15
-
-
-
-#############################################################
-#                                                           #
-#           SHARED 68000 MEMORY AREA (GFX PCB)              #
-#           (METAL HAWK PCB - DUAL ROZ PLANES)              #
-#                                                           #
-#############################################################
-# Function                         Address        R/W  DATA #
-#############################################################
-Sprite RAM - 16 banks x 128 spr.   C00000-C03FFF  R/W  D00-D15
-
-Rotate/Zoom RAM (ROZ1)             C40000-C47FFF  R/W  D00-D15
-
-Rotate/Zoom RAM (ROZ2)             C48000-C4FFFF  R/W  D00-D15
-
-Rotate/Zoom1 - Down dy     (8:8)   D00000         R/W  D00-D15
-Rotate/Zoom1 - Right dy    (8.8)   D00002         R/W  D00-D15
-Rotate/Zoom1 - Down dx     (8.8)   D00004         R/W  D00-D15
-Rotate/Zoom1 - Right dx    (8.8)   D00006         R/W  D00-D15
-Rotate/Zoom1 - Start Ypos  (12.4)  D00008         R/W  D00-D15
-Rotate/Zoom1 - Start Xpos  (12.4)  D0000A         R/W  D00-D15
-Rotate/Zoom1 - control             D0000E         R/W  D00-D15
-
-Rotate/Zoom2 - Down dy     (8:8)   D00010         R/W  D00-D15
-Rotate/Zoom2 - Right dy    (8.8)   D00012         R/W  D00-D15
-Rotate/Zoom2 - Down dx     (8.8)   D00014         R/W  D00-D15
-Rotate/Zoom2 - Right dx    (8.8)   D00016         R/W  D00-D15
-Rotate/Zoom2 - Start Ypos  (12.4)  D00018         R/W  D00-D15
-Rotate/Zoom2 - Start Xpos  (12.4)  D0001A         R/W  D00-D15
-Rotate/Zoom2 - control             D0001E         R/W  D00-D15
-
-Sprite bank select ?               E00000           W  D00-D15
-
-
-#############################################################
-#                                                           #
-#           SHARED 68000 MEMORY AREA (GFX PCB)              #
-#           (FINAL LAP PCB)                                 #
-#                                                           #
-#############################################################
-# Function                         Address        R/W  DATA #
-#############################################################
-Sprite RAM - ?? banks x ??? spr.   800000-80FFFF  R/W  D00-D15
-Sprite bank select ?               840000           W  D00-D15
-Road RAM for tile layout           880000-88FFFF  R/W  D00-D15
-Road RAM for tiles gfx data        890000-897FFF  R/W  D00-D15
-Road Generator controls            89F000-89FFFF  R/W  D00-D15
-Key generator/Security device      A00000-A0000F  R/W  D00-D15
-
-
-
-All interrupt handling is done on the 68000s by two identical custom devices (C148),
-this device takes the level based signals and encodes them into the 3 bit encoded
-form for the 68000 CPU. The master CPU C148 also controls the reset for the slave
-CPU and MCU which are common. The C148 only has the lower 3 data bits connected.
-
-C148 Features
--------------
-3 Bit output port
-3 Bit input port
-3 Chip selects
-68000 Interrupt encoding/handling
-Data strobe control
-Bus arbitration
-Reset output
-Watchdog
-
-
-C148pin     Master CPU      Slave CPU
--------------------------------------
-YBNK        VBLANK          VBLANK
-IRQ4        SCIRQ           SCIRQ       (Serial comms IC Interrupt)
-IRQ3        POSIRQ          POSIRQ      (Comes from C116, pixel generator, Position interrup ?? line based ??)
-IRQ2        EXIRQ           EXIRQ       (Goes to video board but does not appear to be connected)
-IRQ1        SCPUIRQ         MCPUIRQ     (Master/Slave interrupts)
-
-OP0         SSRES                       (Sound CPU reset - 6809 only)
-OP1
-OP2
-
-IP0         EEPROM BUSY
-IP1
-IP2
-
-
-
-Protection
-----------
-The Chip at $d00000 seems to be heavily involved in protection, some games lock
-or reset if it doesnt return the correct values.
-rthun2 is sprinkled with reads to $d00006 which look like they are being used as
-random numbers. rthun2 also checks the response value after a number is written.
-Device takes clock and vblank. Only output is reset.
-
-This chip is based on the graphics board.
-
-
-Palette
--------
-
-0x800 (2048) colours
-
-Ram test does:
-
-$440000-$442fff     Object ???
-$444000-$446fff     Char   ???
-$448000-$44afff     Roz    ???
-$44c000-$44efff
-
-$448000-$4487ff     Red??
-$448800-$448fff     Green??
-$449000-$4497ff     Blue??
-
-
-Steel Gunner 2
---------------
-Again this board has a different graphics layout, also the protection checks
-are done at $a00000 as opposed to $d00000 on a standard board. Similar
-$a00000 checks have been seen on the Final Lap boards.
-
-***************************************************************************/
+/*
+ * Namco System II driver by K.Wilkins  (Jun1998, Oct1999)
+ * Email: kwns2@dysfunction.demon.co.uk
+ *
+ * How to calibrate the guns:
+ *   - hold 9, press f2
+ *   - shoot at the targets it shows using the crosshair
+ *   - after you've shot the target press 9 again to move onto the next one
+ *   - once you get back to the start again press f2 to exit.
+ *
+ * How to calibrate the steering in DirtFox:
+ *   - hold 9, press f2
+ *   - verify that controls are set to zero then press f2 to exit.
+ *
+ * Final Lap Notes:
+ *     1..4 cabinets may be wired together.
+ *     To move through self test options, press gas pedal and change gear shift from low to high
+ *     To change an option, move gear shift from low to high without touching the gas pedal
+ *
+ * known issues:
+ *     - sprite/tilemap orthogonality needed
+ *     - bad road colors in Final Lap and Suzuka series
+ *
+ *     Finest Hour:
+ *     - roz plane colors are bad in-game
+ *
+ *     Final Lap:
+ *     - sprite size bit is bogus during splash screen
+ *
+ *     Final Lap 3:
+ *     - bad steering
+ *     - uses unaligned 32x32 sprites, which aren't handled correctly in vidhrdw/namcos2.c yet
+ *
+ *     Four Trax
+ *     - some graphics glitches (POSIRQ-related?)
+ *     - sprite banking (for rear view mirror) isn't working
+ *
+ *     Suzuka 8 Hours II
+ *     - some sprite cropping issues
+ *
+ *     Legend of Valkyrie
+ *     - gives ADSMISS error on startup
+ *
+ *     Bubble Trouble (Golly Ghost II)
+ *     - not dumped
+ *
+ * The Namco System II board is a 5 ( only 4 are emulated ) CPU system. The
+ * complete system consists of two boards: CPU + GRAPHICS. It contains a large
+ * number of custom ASICs to perform graphics operations, there is no
+ * documentation available for these parts.
+ *
+ * The system is extremely powerful and flexible. A standard CPU board is coupled
+ * with a number of different graphics boards to produce a system.
+ *
+ * CPU Board details
+ *
+ * CPU BOARD - Master/Slave CPU, Sound CPU, I/O CPU, Serial I/F CPU
+ *             Text/Scrolling layer generation and video pixel generator.
+ *             Sound Generation.
+ *
+ * CPU1 - Master CPU               (68K)
+ * CPU2 - Slave CPU                (68K)
+ * CPU3 - Sound/IO engine          (6809)
+ * CPU4 - IO Microcontroller       (63705) Dips/input ports
+ * CPU5 - Serial I/F Controller    (??? - Not emulated)
+ *
+ * The 4 CPU's are all connected via a central 2KByte dual port SRAM. The two
+ * 68000s are on one side and the 6809/63705 are on the other side.
+ *
+ * Each 68000 has its own private bus area AND a common shared area between the
+ * two devices, which is where the video ram/dual port/Sprite Generation etc
+ * logic sits.
+ *
+ * So far only 1 CPU board variant has been identified, unlike the GFX board...
+ *
+ * All sound circuitry is contained on the CPU board, it consists of:
+ *     YM2151
+ *     C140 (24 Channel Stereo PCM Sample player)
+ *
+ * The CPU board also contains the frame timing and video image generation
+ * circuitry along with text/scroll planes and the palette generator. The system
+ * has 8192 pens of which 4096+2048 are displayable at any given time. These
+ * pens refernce a 24 bit colour lookup table (R8:G8:B8).
+ *
+ * The text/tile plane generator has the following capabilities:
+ *
+ * 2 x Static tile planes (36x28 tiles)
+ * 4 x Scolling tile planes (64x64 tiles)
+ *
+ * Each plane has its own colour index (8 total) that is used alongside the
+ * pen number to be looked up in the pen index and generate a 24 bit pixel. Each
+ * plane also has its own priority level.
+ *
+ * The video image generator receives a pixel stream from the graphics board
+ * which contains:
+ *
+ *         PEN NUMBER
+ *         COLOUR BANK
+ *         PIXEL PRIORITY
+ *
+ * This stream is then combined with the stream from the text plane pixel
+ * generator with the highest priority pixel being displayed on screen.
+ *
+ * Graphics Board details
+ *
+ * There are several variants of graphics board with unique capabilities
+ * separate memory map definition. The PCB outputs a pixel stream to the
+ * main PCB board via one of the system connectors.
+ *
+ * ROZ(A):    1 256x256 ROZ plane composed of 8x8 tiles
+ * ROZ(B):    2 ROZ planes, composed of 16x16 tiles (same as Namco NB2)
+ * Sprite(A): 128 Sprites displayable, but 16 banks of 128 sprites
+ * Sprite(B): (same as Namco NB2)
+ * Roadway:   tiles and road attributes in RAM
+ *
+ *                           ROZ  Sprites  Roadway
+ * Standard Namco System 2   (A)  (A)      n/a
+ * Final Lap (1/2/3)         n/a  (A)      yes
+ * Metal Hawk                (B)  (A)      no
+ * Steel Gunner 2            n/a  (B)      no
+ * Suzuka (1/2)              n/a  (B)      yes
+ * Lucky&Wild                (B)  (B)      yes
+ *
+ * Memory Map
+ *
+ * The Dual 68000 Shared memory map area is shown below, this is taken from the memory
+ * decoding pal from the Cosmo Gang board.
+ *
+ * #                                                           #
+ * #       MASTER 68000 PRIVATE MEMORY AREA (MAIN PCB)         #
+ * #                                                           #
+ * # Function                         Address        R/W  DATA #
+ * Program ROM                        000000-03FFFF  R    D00-D15
+ *
+ * Program RAM                        100000-10FFFF  R/W  D00-D15
+ *
+ * EEPROM                             180000-183FFF  R/W  D00-D07
+ *
+ * Interrupt Controller C148          1C0000-1FFFFF  R/W  D00-D02
+ *     ????????                       1C0XXX
+ *     ????????                       1C2XXX
+ *     ????????                       1C4XXX
+ *     Master/Slave IRQ level         1C6XXX              D00-D02
+ *     EXIRQ level                    1C8XXX              D00-D02
+ *     POSIRQ level                   1CAXXX              D00-D02
+ *     SCIRQ level                    1CCXXX              D00-D02
+ *     VBLANK IRQ level               1CEXXX              D00-D02
+ *     ????????                       1D0XXX
+ *     ????????                       1D4000 trigger master/slave INT?
+ *
+ *     Acknowlegde Master/Slave IRQ   1D6XXX ack master/slave INT
+ *     Acknowledge EXIRQ              1D8XXX
+ *     Acknowledge POSIRQ             1DAXXX
+ *     Acknowledge SCIRQ              1DCXXX
+ *     Acknowledge VBLANK IRQ         1DEXXX
+ *
+ *     EEPROM Ready status            1E0XXX         R    D01
+ *     Sound CPU Reset control        1E2XXX           W  D01
+ *     Slave 68000 & IO CPU Reset     1E4XXX           W  D01
+ *     Watchdog reset kicker          1E6XXX           W
+ *
+ * #                                                           #
+ * #        SLAVE 68000 PRIVATE MEMORY AREA (MAIN PCB)         #
+ * #                                                           #
+ * # Function                         Address        R/W  DATA #
+ * Program ROM                        000000-03FFFF  R    D00-D15
+ *
+ * Program RAM                        100000-10FFFF  R/W  D00-D15
+ *
+ * Interrupt Controller C148          1C0000-1FFFFF  R/W  D00-D02
+ *     ????????                       1C0XXX
+ *     ????????                       1C2XXX
+ *     ????????                       1C4XXX
+ *     Master/Slave IRQ level         1C6XXX              D00-D02
+ *     EXIRQ level                    1C8XXX              D00-D02
+ *     POSIRQ level                   1CAXXX              D00-D02
+ *     SCIRQ level                    1CCXXX              D00-D02
+ *     VBLANK IRQ level               1CEXXX              D00-D02
+ *     ????????                       1D0XXX
+ *     Acknowlegde Master/Slave IRQ   1D6XXX
+ *     Acknowledge EXIRQ              1D8XXX
+ *     Acknowledge POSIRQ             1DAXXX
+ *     Acknowledge SCIRQ              1DCXXX
+ *     Acknowledge VBLANK IRQ         1DEXXX
+ *     Watchdog reset kicker          1E6XXX           W
+ *
+ * #                                                           #
+ * #           SHARED 68000 MEMORY AREA (MAIN PCB)             #
+ * #                                                           #
+ * # Function                         Address        R/W  DATA #
+ * Data ROMS 0-1                      200000-2FFFFF  R    D00-D15
+ *
+ * Data ROMS 2-3                      300000-3FFFFF  R    D00-D15
+ *
+ * Screen memory for text planes      400000-41FFFF  R/W  D00-D15
+ *
+ * Screen control registers           420000-43FFFF  R/W  D00-D15
+ *
+ *     Scroll plane 0 - X offset      42XX02           W  D00-D11
+ *     Scroll plane 0 - X flip        42XX02           W  D15
+ *
+ *     ??????                         42XX04           W  D14-D15
+ *
+ *     Scroll plane 0 - Y offset      42XX06           W  D00-D11
+ *     Scroll plane 0 - Y flip        42XX06           W  D15
+ *
+ *     ??????                         42XX08           W  D14-D15
+ *
+ *     Scroll plane 1 - X offset      42XX0A           W  D00-D11
+ *     Scroll plane 1 - X flip        42XX0A           W  D15
+ *
+ *     ??????                         42XX0C           W  D14-D15
+ *
+ *     Scroll plane 1 - Y offset      42XX0E           W  D00-D11
+ *     Scroll plane 1 - Y flip        42XX0E           W  D15
+ *
+ *     ??????                         42XX10           W  D14-D15
+ *
+ *     Scroll plane 2 - X offset      42XX12           W  D00-D11
+ *     Scroll plane 2 - X flip        42XX12           W  D15
+ *
+ *     ??????                         42XX14           W  D14-D15
+ *
+ *     Scroll plane 2 - Y offset      42XX16           W  D00-D11
+ *     Scroll plane 2 - Y flip        42XX16           W  D15
+ *
+ *     ??????                         42XX18           W  D14-D15
+ *
+ *     Scroll plane 3 - X offset      42XX1A           W  D00-D11
+ *     Scroll plane 3 - X flip        42XX1A           W  D15
+ *
+ *     ??????                         42XX1C           W  D14-D15
+ *
+ *     Scroll plane 3 - Y offset      42XX1E           W  D00-D11
+ *     Scroll plane 3 - Y flip        42XX1E           W  D15
+ *
+ *     Scroll plane 0 priority        42XX20           W  D00-D02
+ *     Scroll plane 1 priority        42XX22           W  D00-D02
+ *     Scroll plane 2 priority        42XX24           W  D00-D02
+ *     Scroll plane 3 priority        42XX26           W  D00-D02
+ *     Text plane 0 priority          42XX28           W  D00-D02
+ *     Text plane 1 priority          42XX2A           W  D00-D02
+ *
+ *     Scroll plane 0 colour          42XX30           W  D00-D03
+ *     Scroll plane 1 colour          42XX32           W  D00-D03
+ *     Scroll plane 2 colour          42XX34           W  D00-D03
+ *     Scroll plane 3 colour          42XX36           W  D00-D03
+ *     Text plane 0 colour            42XX38           W  D00-D03
+ *     Text plane 1 colour            42XX3A           W  D00-D03
+ *
+ * Screen palette control/data        440000-45FFFF  R/W  D00-D15
+ *     RED   ROZ/Sprite pens 8x256    440000-440FFF
+ *     GREEN                          441000-441FFF
+ *     BLUE                           442000-442FFF
+ *     Control registers              443000-44300F  R/W  D00-D15
+ *     RED   ROZ/Sprite pens 8x256    444000-444FFF
+ *     GREEN                          445000-445FFF
+ *     BLUE                           446000-446FFF
+ *                                                                    447000-447FFF
+ *     RED   Text plane pens 8x256    448000-448FFF
+ *     GREEN                          449000-449FFF
+ *     BLUE                           44A000-44AFFF
+ *                                                                    44B000-44BFFF
+ *     RED   Unused pens 8x256        44C000-44CFFF
+ *     GREEN                          44D000-44DFFF
+ *     BLUE                           44E000-44EFFF
+ *
+ * Dual port memory                   460000-47FFFF  R/W  D00-D07
+ *
+ * Serial comms processor             480000-49FFFF
+ *
+ * Serial comms processor - Data      4A0000-4BFFFF
+ *
+ * #                                                           #
+ * #           SHARED 68000 MEMORY AREA (GFX PCB)              #
+ * #             (STANDARD NAMCO SYSTEM 2 BOARD)               #
+ * #                                                           #
+ * # Function                         Address        R/W  DATA #
+ * Sprite RAM - 16 banks x 128 spr.   C00000-C03FFF  R/W  D00-D15
+ *
+ * Sprite bank select                 C40000           W  D00-D03
+ * Rotate colour bank select                           W  D08-D11
+ * Rotate priority level                               W  D12-D14
+ *
+ * Rotate/Zoom RAM (ROZ)              C80000-CBFFFF  R/W  D00-D15
+ *
+ * Rotate/Zoom - Down dy     (8:8)    CC0000         R/W  D00-D15
+ * Rotate/Zoom - Right dy    (8.8)    CC0002         R/W  D00-D15
+ * Rotate/Zoom - Down dx     (8.8)    CC0004         R/W  D00-D15
+ * Rotate/Zoom - Right dx    (8.8)    CC0006         R/W  D00-D15
+ * Rotate/Zoom - Start Ypos  (12.4)   CC0008         R/W  D00-D15
+ * Rotate/Zoom - Start Xpos  (12.4)   CC000A         R/W  D00-D15
+ * Rotate/Zoom control                CC000E         R/W  D00-D15
+ *
+ * Key generator/Security device      D00000-D0000F  R/W  D00-D15
+ *
+ * #                                                           #
+ * #           SHARED 68000 MEMORY AREA (GFX PCB)              #
+ * #           (METAL HAWK PCB - DUAL ROZ PLANES)              #
+ * #                                                           #
+ * # Function                         Address        R/W  DATA #
+ * Sprite RAM - 16 banks x 128 spr.   C00000-C03FFF  R/W  D00-D15
+ *
+ * Rotate/Zoom RAM (ROZ1)             C40000-C47FFF  R/W  D00-D15
+ *
+ * Rotate/Zoom RAM (ROZ2)             C48000-C4FFFF  R/W  D00-D15
+ *
+ * Rotate/Zoom1 - Down dy     (8:8)   D00000         R/W  D00-D15
+ * Rotate/Zoom1 - Right dy    (8.8)   D00002         R/W  D00-D15
+ * Rotate/Zoom1 - Down dx     (8.8)   D00004         R/W  D00-D15
+ * Rotate/Zoom1 - Right dx    (8.8)   D00006         R/W  D00-D15
+ * Rotate/Zoom1 - Start Ypos  (12.4)  D00008         R/W  D00-D15
+ * Rotate/Zoom1 - Start Xpos  (12.4)  D0000A         R/W  D00-D15
+ * Rotate/Zoom1 - control             D0000E         R/W  D00-D15
+ *
+ * Rotate/Zoom2 - Down dy     (8:8)   D00010         R/W  D00-D15
+ * Rotate/Zoom2 - Right dy    (8.8)   D00012         R/W  D00-D15
+ * Rotate/Zoom2 - Down dx     (8.8)   D00014         R/W  D00-D15
+ * Rotate/Zoom2 - Right dx    (8.8)   D00016         R/W  D00-D15
+ * Rotate/Zoom2 - Start Ypos  (12.4)  D00018         R/W  D00-D15
+ * Rotate/Zoom2 - Start Xpos  (12.4)  D0001A         R/W  D00-D15
+ * Rotate/Zoom2 - control             D0001E         R/W  D00-D15
+ *
+ * Sprite bank select ?               E00000           W  D00-D15
+ *
+ * #                                                           #
+ * #           SHARED 68000 MEMORY AREA (GFX PCB)              #
+ * #           (FINAL LAP PCB)                                 #
+ * #                                                           #
+ * # Function                         Address        R/W  DATA #
+ * Sprite RAM - ?? banks x ??? spr.   800000-80FFFF  R/W  D00-D15
+ * Sprite bank select ?               840000           W  D00-D15
+ * Road RAM for tile layout           880000-88FFFF  R/W  D00-D15
+ * Road RAM for tiles gfx data        890000-897FFF  R/W  D00-D15
+ * Road Generator controls            89F000-89FFFF  R/W  D00-D15
+ * Key generator/Security device      A00000-A0000F  R/W  D00-D15
+ *
+ * All interrupt handling is done on the 68000s by two identical custom devices (C148),
+ * this device takes the level based signals and encodes them into the 3 bit encoded
+ * form for the 68000 CPU. The master CPU C148 also controls the reset for the slave
+ * CPU and MCU which are common. The C148 only has the lower 3 data bits connected.
+ *
+ * C148 Features
+ * 3 Bit output port
+ * 3 Bit input port
+ * 3 Chip selects
+ * 68000 Interrupt encoding/handling
+ * Data strobe control
+ * Bus arbitration
+ * Reset output
+ * Watchdog
+ *
+ * C148pin     Master CPU      Slave CPU
+ * YBNK        VBLANK          VBLANK
+ * IRQ4        SCIRQ           SCIRQ       (Serial comms IC Interrupt)
+ * IRQ3        POSIRQ          POSIRQ      (Comes from C116, pixel generator, Position interrup ?? line based ??)
+ * IRQ2        EXIRQ           EXIRQ       (Goes to video board but does not appear to be connected)
+ * IRQ1        SCPUIRQ         MCPUIRQ     (Master/Slave interrupts)
+ *
+ * OP0         SSRES                       (Sound CPU reset - 6809 only)
+ * OP1
+ * OP2
+ *
+ * IP0         EEPROM BUSY
+ * IP1
+ * IP2
+ *
+ * Protection
+ * The Chip at $d00000 seems to be heavily involved in protection, some games lock
+ * or reset if it doesnt return the correct values.
+ * rthun2 is sprinkled with reads to $d00006 which look like they are being used as
+ * random numbers. rthun2 also checks the response value after a number is written.
+ * Device takes clock and vblank. Only output is reset.
+ *
+ * This chip is based on the graphics board.
+ *
+ * Palette
+ *
+ * 0x800 (2048) colours
+ *
+ * Ram test does:
+ *
+ * $440000-$442fff     Object ???
+ * $444000-$446fff     Char   ???
+ * $448000-$44afff     Roz    ???
+ * $44c000-$44efff
+ *
+ * $448000-$4487ff     Red??
+ * $448800-$448fff     Green??
+ * $449000-$4497ff     Blue??
+ *
+ * Steel Gunner 2
+ * Again this board has a different graphics layout, also the protection checks
+ * are done at $a00000 as opposed to $d00000 on a standard board. Similar
+ * $a00000 checks have been seen on the Final Lap boards.
+ */
 
 #include "driver.h"
 #include "namcos2.h"
@@ -456,10 +405,6 @@ $a00000 checks have been seen on the Final Lap boards.
 #include "sound/2151intf.h"
 #include "sound/c140.h"
 
-
-/*************************************************************/
-/* 68000/6809/63705 Shared memory area - DUAL PORT Memory    */
-/*************************************************************/
 
 static UINT8 *namcos2_dpram;	/* 2Kx8 */
 
@@ -545,9 +490,10 @@ GollyGhostUpdateDiorama_c0( int data )
 		artwork_show("bureau",      data&0x04 );
 		artwork_show("refrigerator",data&0x08 );
 		artwork_show("porch",       data&0x10 );
-		/* data&0x20 : player#1 (ZIP) force feedback
-         * data&0x40 : player#2 (ZAP) force feedback
-         */
+		/*
+		 * data&0x20 : player#1 (ZIP) force feedback
+		 * data&0x40 : player#2 (ZAP) force feedback
+		 */
 	}
 	else
 	{
@@ -617,21 +563,18 @@ static WRITE8_HANDLER( namcos2_dpram_byte_w )
 	namcos2_dpram[offset] = data;
 }
 
-/*************************************************************/
-/* SHARED 68000 CPU Memory declarations                      */
-/*************************************************************/
-
-/*  ROM0   = $200000-$2fffff
-    ROM1   = $300000-$3fffff
-    SCR    = $400000-$41ffff
-    SCRDT  = $420000-$43ffff
-    PALET  = $440000-$45ffff
-    DPCS   = $460000-$47ffff
-    SCOM   = $480000-$49ffff
-    SCOMDT = $4a0000-$4bffff
-
-    0xc00000 ONWARDS are unverified memory locations on the video board
-*/
+/*
+ * ROM0   = $200000-$2fffff
+ * ROM1   = $300000-$3fffff
+ * SCR    = $400000-$41ffff
+ * SCRDT  = $420000-$43ffff
+ * PALET  = $440000-$45ffff
+ * DPCS   = $460000-$47ffff
+ * SCOM   = $480000-$49ffff
+ * SCOMDT = $4a0000-$4bffff
+ *
+ * 0xc00000 ONWARDS are unverified memory locations on the video board
+ */
 
 #define NAMCOS2_68K_DEFAULT_CPU_BOARD_AM \
 	AM_RANGE(0x200000, 0x3fffff) AM_READ(namcos2_68k_data_rom_r)\
@@ -642,8 +585,6 @@ static WRITE8_HANDLER( namcos2_dpram_byte_w )
 	AM_RANGE(0x468000, 0x468fff) AM_READ(namcos2_68k_dpram_word_r) AM_WRITE(namcos2_68k_dpram_word_w) /* mirror */ \
 	AM_RANGE(0x480000, 0x483fff) AM_READ(namcos2_68k_serial_comms_ram_r) AM_WRITE(namcos2_68k_serial_comms_ram_w) AM_BASE(&namcos2_68k_serial_comms_ram) \
 	AM_RANGE(0x4a0000, 0x4a000f) AM_READ(namcos2_68k_serial_comms_ctrl_r) AM_WRITE(namcos2_68k_serial_comms_ctrl_w)
-
-/*************************************************************/
 
 static ADDRESS_MAP_START( common_default_am, ADDRESS_SPACE_PROGRAM, 16 )
 	NAMCOS2_68K_DEFAULT_CPU_BOARD_AM
@@ -667,8 +608,6 @@ static ADDRESS_MAP_START( master_default_am, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x1c0000, 0x1fffff) AM_READ(namcos2_68k_master_C148_r) AM_WRITE(namcos2_68k_master_C148_w)
 ADDRESS_MAP_END
 
-/*************************************************************/
-
 static ADDRESS_MAP_START( common_finallap_am, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x300000, 0x33ffff) AM_READ(namcos2_flap_prot_r)
 	NAMCOS2_68K_DEFAULT_CPU_BOARD_AM
@@ -691,8 +630,6 @@ static ADDRESS_MAP_START( slave_finallap_am, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x1c0000, 0x1fffff) AM_READ(namcos2_68k_slave_C148_r) AM_WRITE(namcos2_68k_slave_C148_w)
 ADDRESS_MAP_END
 
-/*************************************************************/
-
 static ADDRESS_MAP_START( common_sgunner_am, ADDRESS_SPACE_PROGRAM, 16 )
 	NAMCOS2_68K_DEFAULT_CPU_BOARD_AM
 	AM_RANGE(0x800000, 0x8141ff) AM_READ(namco_obj16_r) AM_WRITE(namco_obj16_w)
@@ -712,8 +649,6 @@ static ADDRESS_MAP_START( slave_sgunner_am, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100000, 0x13ffff) AM_READ(NAMCOS2_68K_SLAVE_RAM_R) AM_WRITE(NAMCOS2_68K_SLAVE_RAM_W)
 	AM_RANGE(0x1c0000, 0x1fffff) AM_READ(namcos2_68k_slave_C148_r) AM_WRITE(namcos2_68k_slave_C148_w)
 ADDRESS_MAP_END
-
-/*************************************************************/
 
 static ADDRESS_MAP_START( common_metlhawk_am, ADDRESS_SPACE_PROGRAM, 16 )
 	NAMCOS2_68K_DEFAULT_CPU_BOARD_AM
@@ -735,8 +670,6 @@ static ADDRESS_MAP_START( slave_metlhawk_am, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x100000, 0x13ffff) AM_READ(NAMCOS2_68K_SLAVE_RAM_R) AM_WRITE(NAMCOS2_68K_SLAVE_RAM_W)
 	AM_RANGE(0x1c0000, 0x1fffff) AM_READ(namcos2_68k_slave_C148_r) AM_WRITE(namcos2_68k_slave_C148_w)
 ADDRESS_MAP_END
-
-/*************************************************************/
 
 static ADDRESS_MAP_START( common_luckywld_am, ADDRESS_SPACE_PROGRAM, 16 )
 	NAMCOS2_68K_DEFAULT_CPU_BOARD_AM
@@ -764,10 +697,6 @@ static ADDRESS_MAP_START( slave_luckywld_am, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x1c0000, 0x1fffff) AM_READ(namcos2_68k_slave_C148_r) AM_WRITE(namcos2_68k_slave_C148_w)
 ADDRESS_MAP_END
 
-/*************************************************************/
-/* 6809 SOUND CPU Memory declarations                        */
-/*************************************************************/
-
 static ADDRESS_MAP_START( readmem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(BANKED_SOUND_ROM_R) /* banked */
 	AM_RANGE(0x4000, 0x4001) AM_READ(YM2151_status_port_0_r)
@@ -792,10 +721,6 @@ static ADDRESS_MAP_START( writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xe000) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0xc000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/*************************************************************/
-/* 68705 IO CPU Memory declarations                          */
-/*************************************************************/
 
 static ADDRESS_MAP_START( readmem_mcu, ADDRESS_SPACE_PROGRAM, 8 )
 	/* input ports and dips are mapped here */
@@ -830,15 +755,13 @@ static ADDRESS_MAP_START( writemem_mcu, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
-/*************************************************************/
-/*                                                           */
-/*  NAMCO SYSTEM 2 PORT MACROS                               */
-/*                                                           */
-/*  Below are the port defintion macros that should be used  */
-/*  as the basis for defining a port set for a Namco System2  */
-/*  game.                                                    */
-/*                                                           */
-/*************************************************************/
+/*
+ * NAMCO SYSTEM 2 PORT MACROS
+ *
+ * Below are the port defintion macros that should be used
+ * as the basis for defining a port set for a Namco System2
+ * game.
+ */
 
 #define NAMCOS2_MCU_PORT_B_DEFAULT \
 	PORT_START_TAG("MCUB")		/* 63B05Z0 - PORT B */ \
@@ -923,22 +846,20 @@ ADDRESS_MAP_END
 	PORT_START_TAG("MCUDI3")		/* 63B05Z0 - $3003 */ \
 	PORT_BIT( 0xff, IP_ACTIVE_LOW, IPT_UNUSED )
 
-/*************************************************************/
-/*                                                           */
-/*  NAMCO SYSTEM 2 PORT DEFINITIONS                          */
-/*                                                           */
-/*  There is a standard port definition defined that will    */
-/*  work for most games, if you wish to produce a special    */
-/*  definition for a particular game then see the assault    */
-/*  and dirtfox definitions for examples of how to construct */
-/*  a special port definition                                */
-/*                                                           */
-/*  The default definitions includes only the following list */
-/*  of connections :                                         */
-/*    2 Joysticks, 6 Buttons, 1 Service, 1 Advance           */
-/*    2 Start                                                */
-/*                                                           */
-/*************************************************************/
+/*
+ * NAMCO SYSTEM 2 PORT DEFINITIONS
+ *
+ * There is a standard port definition defined that will
+ * work for most games, if you wish to produce a special
+ * definition for a particular game then see the assault
+ * and dirtfox definitions for examples of how to construct
+ * a special port definition
+ *
+ * The default definitions includes only the following list
+ * of connections :
+ *   2 Joysticks, 6 Buttons, 1 Service, 1 Advance
+ *   2 Start
+ */
 
 INPUT_PORTS_START( default )
 	NAMCOS2_MCU_PORT_B_DEFAULT
@@ -991,12 +912,12 @@ INPUT_PORTS_START( finallap )
 	PORT_DIPNAME( 0x01, 0x01, "PortB 0x01")
 	PORT_DIPSETTING(	0x01, "H" )
 	PORT_DIPSETTING(	0x00, "L" )
-	/**
-     * Each player can have one of four car types, selected by attaching a
-     * particular special connector (included with the game) to the PCB.
-     *
-     * (see also Car Type(B) below in Port H)
-     */
+	/*
+	 * Each player can have one of four car types, selected by attaching a
+	 * particular special connector (included with the game) to the PCB.
+	 *
+	 * (see also Car Type(B) below in Port H)
+	 */
 	PORT_DIPNAME( 0x02, 0x02, "Car Type(A)")
 	PORT_DIPSETTING(	0x02, "McLaren/Williams" )
 	PORT_DIPSETTING(	0x00, "Lotus/March" )
@@ -1242,8 +1163,10 @@ INPUT_PORTS_START( assault )
 	PORT_BIT( 0xff, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_START	 /* 63B05Z0 - $3002 */
 	PORT_BIT( 0xff, IP_ACTIVE_LOW, IPT_UNUSED )
-//  PORT_START   /* 63B05Z0 - $3003 */
-//  PORT_BIT( 0xff, IP_ACTIVE_LOW, IPT_UNUSED )
+/*
+ * PORT_START 63B05Z0 - $3003
+ * PORT_BIT( 0xff, IP_ACTIVE_LOW, IPT_UNUSED )
+ */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( suzuka )
@@ -1436,10 +1359,6 @@ INPUT_PORTS_START( metlhawk )
 INPUT_PORTS_END
 
 
-/*************************************************************/
-/* Namco System II - Graphics Declarations                   */
-/*************************************************************/
-
 static const gfx_layout obj_layout = {
 	32,32,
 	0x800,	/* number of sprites */
@@ -1576,35 +1495,27 @@ static struct C140interface C140_interface =
 
 /* end */
 
-/******************************************
-
-Master clock = 49.152MHz
-
-68000 Measured at  84ns = 12.4MHz   BUT 49.152MHz/4 = 12.288MHz = 81ns
-6809  Measured at 343ns = 2.915 MHz BUT 49.152MHz/16 = 3.072MHz = 325ns
-63B05 Measured at 120ns = 8.333 MHz BUT 49.152MHz/6 = 8.192MHz = 122ns
-
-I've corrected all frequencies to be multiples of integer divisions of
-the 49.152MHz master clock. Additionally the 6305 looks to hav an
-internal divider.
-
-Soooo;
-
-680000  = 12288000
-6809    =  3072000
-63B05Z0 =  2048000
-
-The interrupts to CPU4 has been measured at 60Hz (16.5mS period) on a
-logic analyser. This interrupt is wired to port PA1 which is configured
-via software as INT1
-
-*******************************************/
-
-/*************************************************************/
-/*                                                           */
-/*  NAMCO SYSTEM 2 MACHINE DEFINTIONS                        */
-/*                                                           */
-/*************************************************************/
+/*
+ * Master clock = 49.152MHz
+ *
+ * 68000 Measured at  84ns = 12.4MHz   BUT 49.152MHz/4 = 12.288MHz = 81ns
+ * 6809  Measured at 343ns = 2.915 MHz BUT 49.152MHz/16 = 3.072MHz = 325ns
+ * 63B05 Measured at 120ns = 8.333 MHz BUT 49.152MHz/6 = 8.192MHz = 122ns
+ *
+ * I've corrected all frequencies to be multiples of integer divisions of
+ * the 49.152MHz master clock. Additionally the 6305 looks to hav an
+ * internal divider.
+ *
+ * Soooo;
+ *
+ * 680000  = 12288000
+ * 6809    =  3072000
+ * 63B05Z0 =  2048000
+ *
+ * The interrupts to CPU4 has been measured at 60Hz (16.5mS period) on a
+ * logic analyser. This interrupt is wired to port PA1 which is configured
+ * via software as INT1
+ */
 
 static MACHINE_DRIVER_START( default )
 	MDRV_CPU_ADD(M68000, 12288000)
@@ -1615,12 +1526,12 @@ static MACHINE_DRIVER_START( default )
 	MDRV_CPU_PROGRAM_MAP(slave_default_am,common_default_am)
 	MDRV_CPU_VBLANK_INT(namcos2_68k_slave_vblank,1)
 
-	MDRV_CPU_ADD(M6809,3072000) // Sound handling
+	MDRV_CPU_ADD(M6809,3072000) /* Sound handling */
 	MDRV_CPU_PROGRAM_MAP(readmem_sound,writemem_sound)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,2)
 	MDRV_CPU_PERIODIC_INT(irq1_line_hold,TIME_IN_HZ(120))
 
-	MDRV_CPU_ADD(HD63705,2048000) // I/O handling
+	MDRV_CPU_ADD(HD63705,2048000) /* I/O handling */
 	MDRV_CPU_PROGRAM_MAP(readmem_mcu,writemem_mcu)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
@@ -1685,12 +1596,12 @@ static MACHINE_DRIVER_START( gollygho )
 	MDRV_CPU_PROGRAM_MAP(slave_default_am,common_default_am)
 	MDRV_CPU_VBLANK_INT(namcos2_68k_slave_vblank,1)
 
-	MDRV_CPU_ADD(M6809,3072000) // Sound handling
+	MDRV_CPU_ADD(M6809,3072000) /* Sound handling */
 	MDRV_CPU_PROGRAM_MAP(readmem_sound,writemem_sound)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,2)
 	MDRV_CPU_PERIODIC_INT(irq1_line_hold,TIME_IN_HZ(120))
 
-	MDRV_CPU_ADD(HD63705,2048000) // I/O handling
+	MDRV_CPU_ADD(HD63705,2048000) /* I/O handling */
 	MDRV_CPU_PROGRAM_MAP(readmem_mcu,writemem_mcu)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
@@ -1731,12 +1642,12 @@ static MACHINE_DRIVER_START( finallap )
 	MDRV_CPU_PROGRAM_MAP(slave_finallap_am,common_finallap_am)
 	MDRV_CPU_VBLANK_INT(namcos2_68k_slave_vblank,1)
 
-	MDRV_CPU_ADD(M6809,3072000) // Sound handling
+	MDRV_CPU_ADD(M6809,3072000) /* Sound handling */
 	MDRV_CPU_PROGRAM_MAP(readmem_sound,writemem_sound)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,2)
 	MDRV_CPU_PERIODIC_INT(irq1_line_hold,TIME_IN_HZ(120))
 
-	MDRV_CPU_ADD(HD63705,2048000) // I/O handling
+	MDRV_CPU_ADD(HD63705,2048000) /* I/O handling */
 	MDRV_CPU_PROGRAM_MAP(readmem_mcu,writemem_mcu)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
@@ -1778,12 +1689,12 @@ static MACHINE_DRIVER_START( sgunner )
 	MDRV_CPU_PROGRAM_MAP(slave_sgunner_am,common_sgunner_am)
 	MDRV_CPU_VBLANK_INT(namcos2_68k_slave_vblank,1)
 
-	MDRV_CPU_ADD(M6809,3072000) // Sound handling
+	MDRV_CPU_ADD(M6809,3072000) /* Sound handling */
 	MDRV_CPU_PROGRAM_MAP(readmem_sound,writemem_sound)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,2)
 	MDRV_CPU_PERIODIC_INT(irq1_line_hold,TIME_IN_HZ(120))
 
-	MDRV_CPU_ADD(HD63705,2048000) // I/O handling
+	MDRV_CPU_ADD(HD63705,2048000) /* I/O handling */
 	MDRV_CPU_PROGRAM_MAP(readmem_mcu,writemem_mcu)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
@@ -1909,10 +1820,6 @@ static MACHINE_DRIVER_START( metlhawk )
 	MDRV_SOUND_ROUTE(1, "right", 0.80)
 MACHINE_DRIVER_END
 
-
-/*************************************************************/
-/* Namco System II - ROM Declarations                        */
-/*************************************************************/
 
 #define NAMCOS2_GFXROM_LOAD_128K(romname,start,chksum)\
 	ROM_LOAD( romname		, (start + 0x000000), 0x020000, chksum )\
@@ -4122,7 +4029,7 @@ ROM_START( suzuk8h2 )
 	ROM_REGION( 0x010000, REGION_CPU4, 0 ) /* I/O MCU */
 	BIOS_LOAD( "namcoc65", "sys2mcpu.bin",  0x000000, 0x002000, CRC(a342a97e) SHA1(2c420d34dba21e409bf78ddca710fc7de65a6642) )
 	ROM_LOAD( "sys2c65c.bin",  0x008000, 0x008000, CRC(a5b2a4ff) SHA1(068bdfcc71a5e83706e8b23330691973c1c214dc) )
-	/*There is no C65 on the board. There is C68 instead */
+	/* There is no C65 on the board. There is C68 instead */
 
 	ROM_REGION( 0x400000, REGION_GFX1, ROMREGION_DISPOSE ) /* Sprites */
 	ROM_LOAD( "ehs1-obj0.3p",  0x000000, 0x80000, CRC(a0acf307) SHA1(6d79d2dd00da4f8f0462245f42a9d88b6ad632b1) )
@@ -4749,15 +4656,15 @@ DRIVER_INIT( luckywld ){
 }
 
 /* Based on the dumped BIOS versions it looks like Namco changed the BIOS rom */
-/* from sys2c65b to sys2c65c sometime between 1988 and 1990 as mirai ninja    */
-/* and metal hawk have the B version and dragon saber has the C version       */
+/* from sys2c65b to sys2c65c sometime between 1988 and 1990 as mirai ninja */
+/* and metal hawk have the B version and dragon saber has the C version */
 
-/*    YEAR, NAME,     PARENT,   MACHINE,  INPUT,    INIT,     MONITOR, COMPANY, FULLNAME */
+/* YEAR, NAME,     PARENT,   MACHINE,  INPUT,    INIT,     MONITOR, COMPANY, FULLNAME */
 GAME( 1987, finallap, 0,        finallap, finallap, finallap, ROT0,   "Namco", "Final Lap (Rev E)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1987, finalapd, finallap, finallap, finallap, finallap, ROT0,   "Namco", "Final Lap (Rev D)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) // unable to control
-GAME( 1987, finalapc, finallap, finallap, finallap, finallap, ROT0,   "Namco", "Final Lap (Rev C)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) // unable to control
-GAME( 1987, finlapjc, finallap, finallap, finallap, finallap, ROT0,   "Namco", "Final Lap (Japan - Rev C)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) // unable to control
-GAME( 1987, finlapjb, finallap, finallap, finallap, finallap, ROT0,   "Namco", "Final Lap (Japan - Rev B)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) // unable to control
+GAME( 1987, finalapd, finallap, finallap, finallap, finallap, ROT0,   "Namco", "Final Lap (Rev D)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) /* unable to control */
+GAME( 1987, finalapc, finallap, finallap, finallap, finallap, ROT0,   "Namco", "Final Lap (Rev C)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) /* unable to control */
+GAME( 1987, finlapjc, finallap, finallap, finallap, finallap, ROT0,   "Namco", "Final Lap (Japan - Rev C)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) /* unable to control */
+GAME( 1987, finlapjb, finallap, finallap, finallap, finallap, ROT0,   "Namco", "Final Lap (Japan - Rev B)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) /* unable to control */
 GAME( 1988, assault,  0,        default2, assault,  assault , ROT90,  "Namco", "Assault" , 0)		/* adjusted */
 GAME( 1988, assaultj, assault,  default2, assault,  assaultj, ROT90,  "Namco", "Assault (Japan)" , 0)	/* adjusted */
 GAME( 1988, assaultp, assault,  default2, assault,  assaultp, ROT90,  "Namco", "Assault Plus (Japan)" , 0)	/* adjusted */

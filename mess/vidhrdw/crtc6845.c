@@ -1,36 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner, Nathan Woods
-/***************************************************************************
-
-	Motorola 6845 CRT controller and emulation
-
-	This code emulates the functionality of the 6845 chip, and also
-	supports the functionality of chips related to the 6845
-
-	Peter Trauner
-	Nathan Woods
-
-	Registers
-		00 - Horiz. total characters
-		01 - Horiz. displayed characters per line
-		02 - Horiz. synch position
-		03 - Horiz. synch width in characters
-		04 - Vert. total lines
-		05 - Vert. total adjust (scan lines)
-		06 - Vert. displayed rows
-		07 - Vert. synch position (character rows)
-		08 - Interlace mode
-		09 - Maximum scan line address
-		0A - Cursor start (scan line)
-		0B - Cursor end (scan line)
-		0C - Start address (MSB)
-		0D - Start address (LSB)
-		0E - Cursor address (MSB) (read/write)
-		0F - Cursor address (LSB) (read/write)
-		10 - Light pen (MSB)   (read only)
-		11 - Light pen (LSB)   (read only)
-
-***************************************************************************/
+/*
+ * Motorola 6845 CRT controller and emulation
+ *
+ * This code emulates the functionality of the 6845 chip, and also
+ * supports the functionality of chips related to the 6845
+ *
+ * Peter Trauner
+ * Nathan Woods
+ *
+ * Registers
+ *     00 - Horiz. total characters
+ *     01 - Horiz. displayed characters per line
+ *     02 - Horiz. synch position
+ *     03 - Horiz. synch width in characters
+ *     04 - Vert. total lines
+ *     05 - Vert. total adjust (scan lines)
+ *     06 - Vert. displayed rows
+ *     07 - Vert. synch position (character rows)
+ *     08 - Interlace mode
+ *     09 - Maximum scan line address
+ *     0A - Cursor start (scan line)
+ *     0B - Cursor end (scan line)
+ *     0C - Start address (MSB)
+ *     0D - Start address (LSB)
+ *     0E - Cursor address (MSB) (read/write)
+ *     0F - Cursor address (LSB) (read/write)
+ *     10 - Light pen (MSB)   (read only)
+ *     11 - Light pen (LSB)   (read only)
+ */
 
 #include <stdio.h>
 #include "driver.h"
@@ -40,12 +38,6 @@
 #include "mscommon.h"
 #include "includes/crtc6845.h"
 
-/***************************************************************************
-
-	Constants & macros
-
-***************************************************************************/
-
 #define VERBOSE 0
 
 #if VERBOSE
@@ -54,12 +46,6 @@
 #else
 #define DBG_LOG(N,M,A)
 #endif
-
-/***************************************************************************
-
-	Type definitions
-
-***************************************************************************/
 
 struct crtc6845
 {
@@ -78,17 +64,11 @@ struct reg_mask
 
 struct crtc6845 *crtc6845;
 
-/***************************************************************************
-
-	Local variables
-
-***************************************************************************/
-
-/*-------------------------------------------------
-	crtc6845_reg_mask - an array specifying how
-	much of any given register "registers", per
-	m6845 personality
--------------------------------------------------*/
+/*
+ * crtc6845_reg_mask - an array specifying how
+ * much of any given register "registers", per
+ * m6845 personality
+ */
 
 static const struct reg_mask crtc6845_reg_mask[2][18] =
 {
@@ -110,18 +90,14 @@ static const struct reg_mask crtc6845_reg_mask[2][18] =
 	}
 };
 
-/* The PC1512 has not got a full MC6845; the first 9 registers act as if they
- * had these hardwired values: */
+/*
+ * The PC1512 has not got a full MC6845; the first 9 registers act as if they
+ * had these hardwired values:
+ */
 static UINT8 pc1512_defaults[] =
 {
 	113, 80, 90, 10, 127, 6, 100, 112, 2 
 };
-
-/***************************************************************************
-
-	Functions
-
-***************************************************************************/
 
 static void crtc6845_state_postload(void)
 {
@@ -162,8 +138,8 @@ static int crtc6845_clocks_in_frame(struct crtc6845 *crtc)
 {
 	int clocks=CRTC6845_COLUMNS*CRTC6845_LINES;
 	switch (CRTC6845_INTERLACE_MODE) {
-	case CRTC6845_INTERLACE_SIGNAL: // interlace generation of video signals only
-	case CRTC6845_INTERLACE: // interlace
+	case CRTC6845_INTERLACE_SIGNAL: /* interlace generation of video signals only */
+	case CRTC6845_INTERLACE: /* interlace */
 		return clocks/2;
 	default:
 		return clocks;
@@ -315,14 +291,15 @@ int crtc6845_port_w(struct crtc6845 *crtc, int offset, UINT8 data)
 				break;
 			}
 
-			/* since the PC1512 does not support the number of lines register directly, 
+			/*
+			 * since the PC1512 does not support the number of lines register directly,
 			 * this value is keyed off of register 9
 			 */
 			if ((crtc->config.personality == M6845_PERSONALITY_PC1512) && (idx == 9))
 			{
 				UINT8 char_height;
 				char_height = crtc6845_get_char_height(crtc);
-				crtc6845_set_char_lines(crtc, 200 ); // / char_height);
+				crtc6845_set_char_lines(crtc, 200 ); /* / char_height); */
 			}
 			return TRUE;
 		}

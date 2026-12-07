@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Batman hardware
-
-****************************************************************************/
+/*
+ * Atari Batman hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
@@ -13,22 +11,10 @@
 
 
 
-/*************************************
- *
- *  Globals
- *
- *************************************/
-
 UINT8 batman_alpha_tile_bank;
 INT32 mm2_startup;
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_alpha_tile_info(int tile_index)
 {
@@ -70,12 +56,6 @@ static void get_playfield2_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( batman )
 {
@@ -200,12 +180,6 @@ VIDEO_START( mm2 )
 	return 0;
 }
 
-/*************************************
- *
- *  Periodic scanline updater
- *
- *************************************/
-
 void batman_scanline_update(int scanline)
 {
 	/* update the scanline parameters */
@@ -265,12 +239,6 @@ void batman_scanline_update(int scanline)
 
 
 
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
-
 VIDEO_UPDATE( batman )
 {
 	struct atarimo_rect_list rectlist;
@@ -299,23 +267,24 @@ VIDEO_UPDATE( batman )
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
 				if (mo[x])
 				{
-					/* verified on real hardware:
-
-                        for all MO colors, MO priority 0:
-                            obscured by low fg playfield pens priority 1-3
-                            obscured by high fg playfield pens priority 3 only
-                            obscured by bg playfield priority 3 only
-
-                        for all MO colors, MO priority 1:
-                            obscured by low fg playfield pens priority 2-3
-                            obscured by high fg playfield pens priority 3 only
-                            obscured by bg playfield priority 3 only
-
-                        for all MO colors, MO priority 2-3:
-                            obscured by low fg playfield pens priority 3 only
-                            obscured by high fg playfield pens priority 3 only
-                            obscured by bg playfield priority 3 only
-                    */
+					/*
+					 * verified on real hardware:
+					 *
+					 *  for all MO colors, MO priority 0:
+					 *      obscured by low fg playfield pens priority 1-3
+					 *      obscured by high fg playfield pens priority 3 only
+					 *      obscured by bg playfield priority 3 only
+					 *
+					 *  for all MO colors, MO priority 1:
+					 *      obscured by low fg playfield pens priority 2-3
+					 *      obscured by high fg playfield pens priority 3 only
+					 *      obscured by bg playfield priority 3 only
+					 *
+					 *  for all MO colors, MO priority 2-3:
+					 *      obscured by low fg playfield pens priority 3 only
+					 *      obscured by high fg playfield pens priority 3 only
+					 *      obscured by bg playfield priority 3 only
+					 */
 					int mopriority = mo[x] >> ATARIMO_PRIORITY_SHIFT;
 
 					/* upper bit of MO priority signals special rendering and doesn't draw anything */

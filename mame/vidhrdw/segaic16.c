@@ -1,351 +1,331 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega 16-bit common hardware
-
-****************************************************************************
-
-    Hang On
-    -------
-        Control Board (834-5668):
-            315-5011       -- sprite line comparitor
-            315-5012       -- sprite generator control
-            315-5049 (x2)  -- tilemaps
-            315-5107 (PAL x2) -- horizontal timing control
-            315-5108       -- vertical timing control
-            315-5122 (PAL) -- timing
-
-    Enduro Racer
-    ------------
-        CPU Side (171-5319):
-            315-5164 (PAL)
-            315-5165 (PAL)
-            315-5166 (PAL)
-            315-5167 (PAL)
-
-        Video Side (171-5320):
-            315-5049 (x2)  -- tilemaps
-            315-5011       -- sprite line comparitor
-            315-5012       -- sprite generator control
-            315-5106 (PAL)
-            315-5107 (PAL)
-            315-5108 (PAL)
-            315-5168 (PAL)
-            315-5170 (PAL)
-            315-5171 (PAL)
-            315-5172 (PAL)
-
-    Pre-System 16
-    -------------
-        Main Board (171-5335):
-            315-5011       -- sprite line comparitor
-            315-5012       -- sprite generator control
-            315-5049 (x2)  -- tilemaps
-            315-5107 (PAL) -- display timing
-            315-5108 (PAL) -- display timing
-            315-5141 (PAL) -- Z80 address decoding
-            315-5143 (PAL) -- sprite-related?
-            315-5144 (PAL) -- sprite-related?
-            315-5147 (PAL) -- unknown, DTACK-related
-            315-5149 (PAL) -- video mixing
-            315-5193 (PAL) -- 68000/MCU interface & address decoding
-            315-5202 (PAL) -- 68000/MCU interface & address decoding
-
-    Sega System 16A
-    ---------------
-        Bottom Board (171-5307):
-            315-5011       -- sprite line comparitor
-            315-5012       -- sprite generator control
-            315-5049 (x2)  -- tilemaps
-            315-5107 (PAL) -- display timing
-            315-5108 (PAL) -- display timing
-            315-5143 (PAL) -- sprite-related?
-            315-5144 (PAL) -- sprite-related?
-            315-5145 (PAL)
-
-        Top Board (171-5306):
-            315-5141 (PAL) -- Z80 address decoding
-            315-5142 (PAL)
-            315-5149 (PAL) -- video mixing
-            315-5150 (PAL)
-
-    Sega System 16B
-    ---------------
-        Main Board (171-5357):
-            315-5195       -- memory mapper
-            315-5196       -- sprite generator
-            315-5197       -- tilemap generator
-            315-5213 (PAL) -- sprite-related
-            315-5214 (PAL) -- unknown
-
-        ROM Board (171-5521):
-            315-5298 (PAL)
-
-        ROM Board (171-5704):
-            315-5298 (PAL)
-
-        ROM Board (171-5797):
-            315-5248       -- hardware multiplier
-            315-5250       -- compare/timer
-            315-5298 (PAL)
-
-    Sega System 18
-    --------------
-        Main Board (171-5873B):
-            315-5242       -- color encoder
-            315-5296       -- I/O chip
-            315-5313       -- VDP
-            315-5360       -- memory mapper?
-            315-5361       -- sprite generator
-            315-5362       -- tilemap generator
-            315-5373 (PAL) -- video mixing
-            315-5374 (PAL) -- sprite timing
-            315-5375 (PAL) -- system timing
-            315-5389 (PAL) -- VDP sync
-            315-5390 (PAL)
-            315-5391 (PAL) -- Z80 address decoding
-
-        Main Board (171-5873-02B):
-            315-5242       -- color encoder
-            315-5296       -- I/O chip
-            315-5313       -- VDP
-            315-5360       -- memory mapper?
-            315-5361       -- sprite generator
-            315-5362       -- tilemap generator
-            315-5374 (PAL) -- sprite timing
-            315-5375 (PAL) -- system timing
-            315-5389 (PAL) -- VDP sync
-            315-5391 (PAL) -- Z80 address decoding
-            315-5430 (PAL) -- video mixing
-
-        ROM Board (171-5987A):
-            315-5436       -- tile/sprite banking
-
-    Sega System C
-    -------------
-        Main Board:
-            315-5242       -- color encoder
-            315-5296       -- I/O chip
-            315-5313       -- VDP
-            315-5393 (PAL)
-            315-5394 (PAL)
-            315-5395 (PAL)
-
-    Super Hang On
-    -------------
-        CPU Board 171-5376-01:
-            315-5195       -- memory mapper
-            315-5218       -- PCM sound controller
-            315-5155 (PAL x2) -- road bit extraction
-            315-5222 (PAL) -- road mixing
-            315-5223a (PAL)
-            315-5224 (PAL)
-            315-5225 (PAL)
-            315-5226 (PAL)
-
-        VIDEO Board: (not the same as out run !) 171-5480
-            315-5196       -- sprite generator
-            315-5197       -- tilemap generator
-            315-5213 (PAL) -- sprite-related
-            315-5242       -- color encoder
-            315-5251 (PAL)
-
-    Out Run
-    -------
-        CPU Board 837-6063-01:
-            315-5195       -- memory mapper
-            315-5218       -- PCM sound controller
-            315-5155 (PAL x2) -- road bit extraction
-            315-5222 (PAL) -- road mixing
-            315-5223a (PAL)
-            315-5224 (PAL)
-            315-5225 (PAL)
-            315-5226 (PAL)
-
-        VIDEO Board: 837-6064, 171-5377-01
-            315-5197       -- tilemap generator
-            315-5211       -- sprite generator
-            315-5227a (PAL)
-            315-5228 (PAL)
-            315-5242       -- color encoder
-
-    Sega System 32
-    --------------
-        Main Board (317-5964):
-            315-5242       -- color encoder
-            315-5296       -- I/O chip
-            315-5385
-            315-5386       -- tilemap generator
-            315-5387       -- sprite generator
-            315-5388       -- video mixing
-            315-5441 (PAL)
-            315-5476
-
-    X-Board
-    -------
-        Main Board:
-            315-5197       -- tilemap generator
-            315-5211A      -- sprite generator
-            315-5218       -- PCM sound controller
-            315-5242       -- color encoder
-            315-5248 (x2)  -- hardware multiplier
-            315-5249 (x2)  -- hardware divider
-            315-5250 (x2)  -- compare/timer
-            315-5275       -- road generator
-            315-5278 (PAL) -- sprite ROM bank control
-            315-5279 (PAL) -- video mixing (Afterburner)
-            315-5280 (PAL) -- Z80 address decoding
-            315-5290 (PAL) -- main CPU address decoding
-            315-5291 (PAL) -- main CPU address decoding
-            315-5304 (PAL) -- video mixing (Line of Fire)
-
-    Y-Board
-    -------
-        Main Board (837-6565):
-            315-5218       -- PCM sound controller
-            315-5248 (x3)  -- hardware multiplier
-            315-5249 (x3)  -- hardware divider
-            315-5280 (PAL) -- Z80 address decoding
-            315-5296       -- I/O chip
-            315-5314 (PAL)
-            315-5315 (PAL)
-            315-5316 (PAL)
-            315-5317 (PAL)
-            315-5318 (PAL)
-            315-5328 (PAL)
-
-        Video Board (837-6566):
-            315-5196       -- sprite generator
-            315-5213 (PAL) -- sprite-related
-            315-5242       -- color encoder
-            315-5305       -- sprite generator
-            315-5306 (x2)  -- video sync and rotation
-            315-5312       -- video mixing
-            315-5319 (PAL)
-            315-5325 (PAL)
-
-
-    Custom parts
-    ------------
-                   SYS1  SYS2  HANG  ENDU  PR16  S16A  S16B  SY18  SHNG  ORUN  XBRD  YBRD  SYSC  SY24  SY32
-        315-5011:   xx    xx    xx    xx    xx    xx                                                         -- sprite line comparitor
-        315-5012:   xx    xx    xx    xx    xx    xx                                                         -- sprite generator control
-        315-5049:         xx    x2    x2    x2    x2                                                         -- tilemap generator
-        315-5195:                                       xx          xx    xx                                 -- memory mapper
-        315-5196:                                       xx          xx                xx                     -- sprite genereator
-        315-5197:                                       xx          xx    xx    xx                           -- tilemap generator
-        315-5211:                                                         xx                                 -- sprite generator
-        315-5211A:                                                              xx                           -- sprite generator
-        315-5218:                                                   xx    xx                                 -- PCM sound controller
-        315-5242:                                             xx    xx    xx    xx    xx    xx    xx    xx   -- color encoder
-        315-5248:                                       xx                      x2    x3                     -- hardware multiplier
-        315-5249:                                                               x2    x3                     -- hardware divider
-        315-5250:                                       xx                      x2                           -- compare/timer
-        315-5275:                                                               xx                           -- road generator
-        315-5296:                                             xx                      xx    xx          xx   -- I/O chip
-        315-5305:                                                                     xx                     --
-        315-5312:                                                                     xx                     -- video mixing
-        315-5313:                                             xx                            xx               -- VDP
-        315-5360:                                             xx                                             -- memory mapper
-        315-5361:                                             xx                                             -- sprite generator
-        315-5362:                                             xx                                             -- tilemap generator
-        315-5385:                                                                                       xx   -- ???
-        315-5386:                                                                                       xx   -- tilemap generator
-        315-5387:                                                                                       xx   -- sprite generator
-        315-5388:                                                                                       xx   -- video mixing
-        315-5436:                                             xx                                             -- sprite/tile banking
-        315-5476:                                                                                       xx   -- ????
-
-****************************************************************************
-
-  Sega system16 and friends hardware
-
-               CPU      Tiles      Sprites   Priority  Color     SCPU  Sound                Other
-System C       68000    315-5313                       315-5242  z80   ym3438               315-5296(IO)
-Space Harrier  68000x2                                 (c)       z80   ym2203 pcm(b)
-System 16B     68000    315-5197   315-5196  GAL       (c)       z80   ym2151 upd7759       315-5195
-After Burner   68000x2  315-5197   315-5211A GAL       315-5242  z80   ym2151 315-5218      315-5250(a) 315-5248(x2) 315-5249(x2) 315-5275(road)
-System 18      68000    315-536x   315-536x            315-5242  z80   ym3834(x2) RF5c68(d) 315-3296(IO) 315-5313(vdp)
-System 24      68000x2  315-5292   315-5293  315-5294  315-5242        ym2151 dac           315-5195(x3) 315-5296(IO)
-Galaxy Force   68000x3             315-5296+ 315-5312  315-5242  z80   ym2151 315-5218      315-5296(IO)
-System 32      V60      315-5386A  315-5387  315-5388  315-5242  z80   ym3834(x2) RF5c68(d) 315-5296(IO)
-
-a) 315-5250: 68000 glue and address decoding
-
-b) 8x8-bit voices entirely in TTL.  The 315-5218 is believed to be the
-   integrated version of that
-
-c) Resistor network and latches believed to be equivalent to the 315-5242
-
-d) Also seen as 315-5476A and ASSP 5c105 and ASSP 5c68a
-
-Quick review of the system16 hardware:
-
-  Hang-on hardware:
-    The first one.  Two tilemap planes, one sprite plane, one road
-    plane.  The shadow capability doesn't seem to be used, the
-    highlight/shadow switch in the 5242-equivalent is global for all
-    colors.
-
-  Space harrier hardware:
-    Similar to hang-on, with per-color highlight/shadow selection, and
-    the shadows are used.
-
-  System16a / Pre-system16:
-    Space harrier without the road generator.
-
-  System16b:
-    4-layer tilemap hardware in two pairs, with selection between each
-    members on the pairs on a 8-lines basis.  Slightly better sprites.
-
-  System18
-    System 16b plus a genesis vdp.
-
-  Outrun:
-    System 16b with sprites with better zooming capabilities, plus a
-    road generator able to handle two roads simultaneously.
-
-  X-Board:
-    Outrun with a better fillrate and an even more flexible road
-    generator.
-
-  Y-Board:
-    New design, with two sprite planes and no tilemaps.  The back
-    sprite planes has a huge fillrate and the capability to have its
-    frame buffer completely rotated.  Also, it has a palette
-    indirection capability to allows for easier palettes rotations.
-    The front sprite plane is 16b.
-
-  System24:
-    The odd one out.  Medium resolution. Entirely ram-based, no
-    graphics roms.  4-layer tilemap hardware in two pairs, selection
-    on a 8-pixels basis.  Tile-based sprites(!) organised as a linked
-    list.  The tilemap chip has been reused for model1 and model2,
-    probably because they had it handy and it handles medium res.
-
-  System32:
-    5-layer tilemap hardware consisting of 4 independant rom-based
-    layers with linescroll, lineselection, linezoom and window
-    clipping capability and one simpler ram-based text plane.  Mixed
-    ram/rom sprite engine with palette indirection, per-color priority
-    (thankfully not actually used).  The sprite list includes jumping
-    and clipping capabilities, and advanced hot-spot positioning.  The
-    mixer chip adds totally dynamic priorities, alpha-blending of the
-    tilemaps, per-component color control, and some other funnies we
-    have not been able to decypher.
-
-  ST-V (also know as Titan or the Saturn console):
-    The ultimate 2D system.  Even more advanced tilemaps, with 6-dof
-    roz support, alpha up to the wazoo and other niceties, known as
-    the vdp2.  Ths sprite engine, vdp1, allows for any 4-point
-    streching of the sprites, actually giving polygonal 3D
-    capabilities.  Interestingly, the mixer capabilities took a hit,
-    with no real per-sprite mixer priority, which could be considered
-    annoying for a 2D system.  It still allowed some beauties like
-    Radiant Silvergun.
-
-***************************************************************************/
+/*
+ *     Sega 16-bit common hardware
+ *
+ *     Hang On
+ *         Control Board (834-5668):
+ *             315-5011       -- sprite line comparitor
+ *             315-5012       -- sprite generator control
+ *             315-5049 (x2)  -- tilemaps
+ *             315-5107 (PAL x2) -- horizontal timing control
+ *             315-5108       -- vertical timing control
+ *             315-5122 (PAL) -- timing
+ *
+ *     Enduro Racer
+ *         CPU Side (171-5319):
+ *             315-5164 (PAL)
+ *             315-5165 (PAL)
+ *             315-5166 (PAL)
+ *             315-5167 (PAL)
+ *
+ *         Video Side (171-5320):
+ *             315-5049 (x2)  -- tilemaps
+ *             315-5011       -- sprite line comparitor
+ *             315-5012       -- sprite generator control
+ *             315-5106 (PAL)
+ *             315-5107 (PAL)
+ *             315-5108 (PAL)
+ *             315-5168 (PAL)
+ *             315-5170 (PAL)
+ *             315-5171 (PAL)
+ *             315-5172 (PAL)
+ *
+ *     Pre-System 16
+ *         Main Board (171-5335):
+ *             315-5011       -- sprite line comparitor
+ *             315-5012       -- sprite generator control
+ *             315-5049 (x2)  -- tilemaps
+ *             315-5107 (PAL) -- display timing
+ *             315-5108 (PAL) -- display timing
+ *             315-5141 (PAL) -- Z80 address decoding
+ *             315-5143 (PAL) -- sprite-related?
+ *             315-5144 (PAL) -- sprite-related?
+ *             315-5147 (PAL) -- unknown, DTACK-related
+ *             315-5149 (PAL) -- video mixing
+ *             315-5193 (PAL) -- 68000/MCU interface & address decoding
+ *             315-5202 (PAL) -- 68000/MCU interface & address decoding
+ *
+ *     Sega System 16A
+ *         Bottom Board (171-5307):
+ *             315-5011       -- sprite line comparitor
+ *             315-5012       -- sprite generator control
+ *             315-5049 (x2)  -- tilemaps
+ *             315-5107 (PAL) -- display timing
+ *             315-5108 (PAL) -- display timing
+ *             315-5143 (PAL) -- sprite-related?
+ *             315-5144 (PAL) -- sprite-related?
+ *             315-5145 (PAL)
+ *
+ *         Top Board (171-5306):
+ *             315-5141 (PAL) -- Z80 address decoding
+ *             315-5142 (PAL)
+ *             315-5149 (PAL) -- video mixing
+ *             315-5150 (PAL)
+ *
+ *     Sega System 16B
+ *         Main Board (171-5357):
+ *             315-5195       -- memory mapper
+ *             315-5196       -- sprite generator
+ *             315-5197       -- tilemap generator
+ *             315-5213 (PAL) -- sprite-related
+ *             315-5214 (PAL) -- unknown
+ *
+ *         ROM Board (171-5521):
+ *             315-5298 (PAL)
+ *
+ *         ROM Board (171-5704):
+ *             315-5298 (PAL)
+ *
+ *         ROM Board (171-5797):
+ *             315-5248       -- hardware multiplier
+ *             315-5250       -- compare/timer
+ *             315-5298 (PAL)
+ *
+ *     Sega System 18
+ *         Main Board (171-5873B):
+ *             315-5242       -- color encoder
+ *             315-5296       -- I/O chip
+ *             315-5313       -- VDP
+ *             315-5360       -- memory mapper?
+ *             315-5361       -- sprite generator
+ *             315-5362       -- tilemap generator
+ *             315-5373 (PAL) -- video mixing
+ *             315-5374 (PAL) -- sprite timing
+ *             315-5375 (PAL) -- system timing
+ *             315-5389 (PAL) -- VDP sync
+ *             315-5390 (PAL)
+ *             315-5391 (PAL) -- Z80 address decoding
+ *
+ *         Main Board (171-5873-02B):
+ *             315-5242       -- color encoder
+ *             315-5296       -- I/O chip
+ *             315-5313       -- VDP
+ *             315-5360       -- memory mapper?
+ *             315-5361       -- sprite generator
+ *             315-5362       -- tilemap generator
+ *             315-5374 (PAL) -- sprite timing
+ *             315-5375 (PAL) -- system timing
+ *             315-5389 (PAL) -- VDP sync
+ *             315-5391 (PAL) -- Z80 address decoding
+ *             315-5430 (PAL) -- video mixing
+ *
+ *         ROM Board (171-5987A):
+ *             315-5436       -- tile/sprite banking
+ *
+ *     Sega System C
+ *         Main Board:
+ *             315-5242       -- color encoder
+ *             315-5296       -- I/O chip
+ *             315-5313       -- VDP
+ *             315-5393 (PAL)
+ *             315-5394 (PAL)
+ *             315-5395 (PAL)
+ *
+ *     Super Hang On
+ *         CPU Board 171-5376-01:
+ *             315-5195       -- memory mapper
+ *             315-5218       -- PCM sound controller
+ *             315-5155 (PAL x2) -- road bit extraction
+ *             315-5222 (PAL) -- road mixing
+ *             315-5223a (PAL)
+ *             315-5224 (PAL)
+ *             315-5225 (PAL)
+ *             315-5226 (PAL)
+ *
+ *         VIDEO Board: (not the same as out run !) 171-5480
+ *             315-5196       -- sprite generator
+ *             315-5197       -- tilemap generator
+ *             315-5213 (PAL) -- sprite-related
+ *             315-5242       -- color encoder
+ *             315-5251 (PAL)
+ *
+ *     Out Run
+ *         CPU Board 837-6063-01:
+ *             315-5195       -- memory mapper
+ *             315-5218       -- PCM sound controller
+ *             315-5155 (PAL x2) -- road bit extraction
+ *             315-5222 (PAL) -- road mixing
+ *             315-5223a (PAL)
+ *             315-5224 (PAL)
+ *             315-5225 (PAL)
+ *             315-5226 (PAL)
+ *
+ *         VIDEO Board: 837-6064, 171-5377-01
+ *             315-5197       -- tilemap generator
+ *             315-5211       -- sprite generator
+ *             315-5227a (PAL)
+ *             315-5228 (PAL)
+ *             315-5242       -- color encoder
+ *
+ *     Sega System 32
+ *         Main Board (317-5964):
+ *             315-5242       -- color encoder
+ *             315-5296       -- I/O chip
+ *             315-5385
+ *             315-5386       -- tilemap generator
+ *             315-5387       -- sprite generator
+ *             315-5388       -- video mixing
+ *             315-5441 (PAL)
+ *             315-5476
+ *
+ *     X-Board
+ *         Main Board:
+ *             315-5197       -- tilemap generator
+ *             315-5211A      -- sprite generator
+ *             315-5218       -- PCM sound controller
+ *             315-5242       -- color encoder
+ *             315-5248 (x2)  -- hardware multiplier
+ *             315-5249 (x2)  -- hardware divider
+ *             315-5250 (x2)  -- compare/timer
+ *             315-5275       -- road generator
+ *             315-5278 (PAL) -- sprite ROM bank control
+ *             315-5279 (PAL) -- video mixing (Afterburner)
+ *             315-5280 (PAL) -- Z80 address decoding
+ *             315-5290 (PAL) -- main CPU address decoding
+ *             315-5291 (PAL) -- main CPU address decoding
+ *             315-5304 (PAL) -- video mixing (Line of Fire)
+ *
+ *     Y-Board
+ *         Main Board (837-6565):
+ *             315-5218       -- PCM sound controller
+ *             315-5248 (x3)  -- hardware multiplier
+ *             315-5249 (x3)  -- hardware divider
+ *             315-5280 (PAL) -- Z80 address decoding
+ *             315-5296       -- I/O chip
+ *             315-5314 (PAL)
+ *             315-5315 (PAL)
+ *             315-5316 (PAL)
+ *             315-5317 (PAL)
+ *             315-5318 (PAL)
+ *             315-5328 (PAL)
+ *
+ *         Video Board (837-6566):
+ *             315-5196       -- sprite generator
+ *             315-5213 (PAL) -- sprite-related
+ *             315-5242       -- color encoder
+ *             315-5305       -- sprite generator
+ *             315-5306 (x2)  -- video sync and rotation
+ *             315-5312       -- video mixing
+ *             315-5319 (PAL)
+ *             315-5325 (PAL)
+ *
+ *     Custom parts
+ *                    SYS1  SYS2  HANG  ENDU  PR16  S16A  S16B  SY18  SHNG  ORUN  XBRD  YBRD  SYSC  SY24  SY32
+ *         315-5011:   xx    xx    xx    xx    xx    xx                                                         -- sprite line comparitor
+ *         315-5012:   xx    xx    xx    xx    xx    xx                                                         -- sprite generator control
+ *         315-5049:         xx    x2    x2    x2    x2                                                         -- tilemap generator
+ *         315-5195:                                       xx          xx    xx                                 -- memory mapper
+ *         315-5196:                                       xx          xx                xx                     -- sprite genereator
+ *         315-5197:                                       xx          xx    xx    xx                           -- tilemap generator
+ *         315-5211:                                                         xx                                 -- sprite generator
+ *         315-5211A:                                                              xx                           -- sprite generator
+ *         315-5218:                                                   xx    xx                                 -- PCM sound controller
+ *         315-5242:                                             xx    xx    xx    xx    xx    xx    xx    xx   -- color encoder
+ *         315-5248:                                       xx                      x2    x3                     -- hardware multiplier
+ *         315-5249:                                                               x2    x3                     -- hardware divider
+ *         315-5250:                                       xx                      x2                           -- compare/timer
+ *         315-5275:                                                               xx                           -- road generator
+ *         315-5296:                                             xx                      xx    xx          xx   -- I/O chip
+ *         315-5305:                                                                     xx                     --
+ *         315-5312:                                                                     xx                     -- video mixing
+ *         315-5313:                                             xx                            xx               -- VDP
+ *         315-5360:                                             xx                                             -- memory mapper
+ *         315-5361:                                             xx                                             -- sprite generator
+ *         315-5362:                                             xx                                             -- tilemap generator
+ *         315-5385:                                                                                       xx   -- ???
+ *         315-5386:                                                                                       xx   -- tilemap generator
+ *         315-5387:                                                                                       xx   -- sprite generator
+ *         315-5388:                                                                                       xx   -- video mixing
+ *         315-5436:                                             xx                                             -- sprite/tile banking
+ *         315-5476:                                                                                       xx   -- ????
+ *
+ *   Sega system16 and friends hardware
+ *
+ *                CPU      Tiles      Sprites   Priority  Color     SCPU  Sound                Other
+ * System C       68000    315-5313                       315-5242  z80   ym3438               315-5296(IO)
+ * Space Harrier  68000x2                                 (c)       z80   ym2203 pcm(b)
+ * System 16B     68000    315-5197   315-5196  GAL       (c)       z80   ym2151 upd7759       315-5195
+ * After Burner   68000x2  315-5197   315-5211A GAL       315-5242  z80   ym2151 315-5218      315-5250(a) 315-5248(x2) 315-5249(x2) 315-5275(road)
+ * System 18      68000    315-536x   315-536x            315-5242  z80   ym3834(x2) RF5c68(d) 315-3296(IO) 315-5313(vdp)
+ * System 24      68000x2  315-5292   315-5293  315-5294  315-5242        ym2151 dac           315-5195(x3) 315-5296(IO)
+ * Galaxy Force   68000x3             315-5296+ 315-5312  315-5242  z80   ym2151 315-5218      315-5296(IO)
+ * System 32      V60      315-5386A  315-5387  315-5388  315-5242  z80   ym3834(x2) RF5c68(d) 315-5296(IO)
+ *
+ * a) 315-5250: 68000 glue and address decoding
+ *
+ * b) 8x8-bit voices entirely in TTL.  The 315-5218 is believed to be the
+ *    integrated version of that
+ *
+ * c) Resistor network and latches believed to be equivalent to the 315-5242
+ *
+ * d) Also seen as 315-5476A and ASSP 5c105 and ASSP 5c68a
+ *
+ * Quick review of the system16 hardware:
+ *
+ *   Hang-on hardware:
+ *     The first one.  Two tilemap planes, one sprite plane, one road
+ *     plane.  The shadow capability doesn't seem to be used, the
+ *     highlight/shadow switch in the 5242-equivalent is global for all
+ *     colors.
+ *
+ *   Space harrier hardware:
+ *     Similar to hang-on, with per-color highlight/shadow selection, and
+ *     the shadows are used.
+ *
+ *   System16a / Pre-system16:
+ *     Space harrier without the road generator.
+ *
+ *   System16b:
+ *     4-layer tilemap hardware in two pairs, with selection between each
+ *     members on the pairs on a 8-lines basis.  Slightly better sprites.
+ *
+ *   System18
+ *     System 16b plus a genesis vdp.
+ *
+ *   Outrun:
+ *     System 16b with sprites with better zooming capabilities, plus a
+ *     road generator able to handle two roads simultaneously.
+ *
+ *   X-Board:
+ *     Outrun with a better fillrate and an even more flexible road
+ *     generator.
+ *
+ *   Y-Board:
+ *     New design, with two sprite planes and no tilemaps.  The back
+ *     sprite planes has a huge fillrate and the capability to have its
+ *     frame buffer completely rotated.  Also, it has a palette
+ *     indirection capability to allows for easier palettes rotations.
+ *     The front sprite plane is 16b.
+ *
+ *   System24:
+ *     The odd one out.  Medium resolution. Entirely ram-based, no
+ *     graphics roms.  4-layer tilemap hardware in two pairs, selection
+ *     on a 8-pixels basis.  Tile-based sprites(!) organised as a linked
+ *     list.  The tilemap chip has been reused for model1 and model2,
+ *     probably because they had it handy and it handles medium res.
+ *
+ *   System32:
+ *     5-layer tilemap hardware consisting of 4 independant rom-based
+ *     layers with linescroll, lineselection, linezoom and window
+ *     clipping capability and one simpler ram-based text plane.  Mixed
+ *     ram/rom sprite engine with palette indirection, per-color priority
+ *     (thankfully not actually used).  The sprite list includes jumping
+ *     and clipping capabilities, and advanced hot-spot positioning.  The
+ *     mixer chip adds totally dynamic priorities, alpha-blending of the
+ *     tilemaps, per-component color control, and some other funnies we
+ *     have not been able to decypher.
+ *
+ *   ST-V (also know as Titan or the Saturn console):
+ *     The ultimate 2D system.  Even more advanced tilemaps, with 6-dof
+ *     roz support, alpha up to the wazoo and other niceties, known as
+ *     the vdp2.  Ths sprite engine, vdp1, allows for any 4-point
+ *     streching of the sprites, actually giving polygonal 3D
+ *     capabilities.  Interestingly, the mixer capabilities took a hit,
+ *     with no real per-sprite mixer priority, which could be considered
+ *     annoying for a 2D system.  It still allowed some beauties like
+ *     Radiant Silvergun.
+ */
 
 #include "driver.h"
 #include "segaic16.h"
@@ -353,22 +333,10 @@ Quick review of the system16 hardware:
 
 
 
-/*************************************
- *
- *  Debugging
- *
- *************************************/
-
 #define PRINT_UNUSUAL_MODES		(0)
 #define DEBUG_ROAD				(0)
 
 
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 struct palette_info
 {
@@ -455,12 +423,6 @@ struct rotate_info
 
 
 
-/*************************************
- *
- *  Globals
- *
- *************************************/
-
 UINT8 segaic16_display_enable;
 UINT16 *segaic16_tileram_0;
 UINT16 *segaic16_textram_0;
@@ -471,24 +433,12 @@ UINT16 *segaic16_rotateram_0;
 
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static struct palette_info palette;
 static struct tilemap_info bg_tilemap[SEGAIC16_MAX_TILEMAPS];
 static struct sprite_info sprites[SEGAIC16_MAX_SPRITES];
 static struct road_info road[SEGAIC16_MAX_ROADS];
 static struct rotate_info rotate[SEGAIC16_MAX_ROTATE];
 
-
-/*************************************
- *
- *  Misc functions
- *
- *************************************/
 
 void segaic16_set_display_enable(int enable)
 {
@@ -502,29 +452,22 @@ void segaic16_set_display_enable(int enable)
 
 
 
-/*************************************
+/**
+ * Color generation details
  *
- *  Palette computation
+ * Each color is made up of 5 bits, connected through one or more resistors like so:
  *
- *************************************/
-
-/*
-    Color generation details
-
-    Each color is made up of 5 bits, connected through one or more resistors like so:
-
-    Bit 0 = 1 x 3.9K ohm
-    Bit 1 = 1 x 2.0K ohm
-    Bit 2 = 1 x 1.0K ohm
-    Bit 3 = 2 x 1.0K ohm
-    Bit 4 = 4 x 1.0K ohm
-
-    Another data bit is connected by a tristate buffer to the color output through a
-    470 ohm resistor. The buffer allows the resistor to have no effect (tristate),
-    halve brightness (pull-down) or double brightness (pull-up). The data bit source
-    is bit 15 of each color RAM entry.
-*/
-
+ * Bit 0 = 1 x 3.9K ohm
+ * Bit 1 = 1 x 2.0K ohm
+ * Bit 2 = 1 x 1.0K ohm
+ * Bit 3 = 2 x 1.0K ohm
+ * Bit 4 = 4 x 1.0K ohm
+ *
+ * Another data bit is connected by a tristate buffer to the color output through a
+ * 470 ohm resistor. The buffer allows the resistor to have no effect (tristate),
+ * halve brightness (pull-down) or double brightness (pull-up). The data bit source
+ * is bit 15 of each color RAM entry.
+ */
 void segaic16_palette_init(int entries)
 {
 	static const int resistances_normal[6] = { 3900, 2000, 1000, 1000/2, 1000/4, 0   };
@@ -564,12 +507,6 @@ void segaic16_palette_init(int entries)
 
 
 
-/*************************************
- *
- *  Palette accessors
- *
- *************************************/
-
 WRITE16_HANDLER( segaic16_philko_paletteram_w )
 {
 	UINT16 value = paletteram16[offset];
@@ -594,9 +531,9 @@ WRITE16_HANDLER( segaic16_paletteram_w )
 	COMBINE_DATA(&newval);
 	paletteram16[offset] = newval;
 
-	/*     byte 0    byte 1 */
-	/*  sBGR BBBB GGGG RRRR */
-	/*  x000 4321 4321 4321 */
+	/* byte 0    byte 1 */
+	/* sBGR BBBB GGGG RRRR */
+	/* x000 4321 4321 4321 */
 	r = ((newval >> 12) & 0x01) | ((newval << 1) & 0x1e);
 	g = ((newval >> 13) & 0x01) | ((newval >> 3) & 0x1e);
 	b = ((newval >> 14) & 0x01) | ((newval >> 7) & 0x1e);
@@ -609,13 +546,10 @@ WRITE16_HANDLER( segaic16_paletteram_w )
 
 
 
-/*************************************
- *
- *  Draw a split tilemap in up to
- *  four pieces
- *
- *************************************/
-
+/**
+ * Draw a split tilemap in up to
+ * four pieces
+ */
 void segaic16_draw_virtual_tilemap(struct tilemap_info *info, mame_bitmap *bitmap, const rectangle *cliprect, UINT16 pages, UINT16 xscroll, UINT16 yscroll, UINT32 flags, UINT32 priority)
 {
 	int leftmin = -1, leftmax = -1, rightmin = -1, rightmax = -1;
@@ -775,46 +709,43 @@ void segaic16_draw_virtual_tilemap(struct tilemap_info *info, mame_bitmap *bitma
 
 
 
-/*******************************************************************************************
+/**
+ * Hang On/System 16A-style tilemaps
  *
- *  Hang On/System 16A-style tilemaps
+ * 4 total pages (Hang On)
+ * 8 total pages (System 16A)
+ * Column/rowscroll enabled via external signals
  *
- *  4 total pages (Hang On)
- *  8 total pages (System 16A)
- *  Column/rowscroll enabled via external signals
+ * Tile format:
+ *     Bits               Usage
+ *     ??------ --------  Unknown
+ *     --b----- --------  Tile bank select
+ *     ---p---- --------  Tile priority versus sprites
+ *     ----cccc ccc-----  Tile color palette
+ *     ----nnnn nnnnnnnn  Tile index
  *
- *  Tile format:
- *      Bits               Usage
- *      ??------ --------  Unknown
- *      --b----- --------  Tile bank select
- *      ---p---- --------  Tile priority versus sprites
- *      ----cccc ccc-----  Tile color palette
- *      ----nnnn nnnnnnnn  Tile index
+ * Text format:
+ *     Bits               Usage
+ *     ????---- --------  Unknown
+ *     ----p--- --------  Priority
+ *     -----ccc --------  Tile color palette
+ *     -------- nnnnnnnn  Tile index
  *
- *  Text format:
- *      Bits               Usage
- *      ????---- --------  Unknown
- *      ----p--- --------  Priority
- *      -----ccc --------  Tile color palette
- *      -------- nnnnnnnn  Tile index
- *
- *  Text RAM:
- *      Offset   Bits               Usage
- *      E8C      -aaa-bbb -ccc-ddd  Background tilemap page select (screen flipped)
- *      E8E      -aaa-bbb -ccc-ddd  Foreground tilemap page select (screen flipped)
- *      E9C      -aaa-bbb -ccc-ddd  Background tilemap page select
- *      E9E      -aaa-bbb -ccc-ddd  Foreground tilemap page select
- *      F24      -------- vvvvvvvv  Foreground tilemap vertical scroll
- *      F26      -------- vvvvvvvv  Background tilemap vertical scroll
- *      F30-F7D  -------- vvvvvvvv  Foreground tilemap per-16-pixel-column vertical scroll (every 2 words)
- *      F32-F7F  -------- vvvvvvvv  Background tilemap per-16-pixel-column vertical scroll (every 2 words)
- *      F80-FED  -------h hhhhhhhh  Foreground tilemap per-8-pixel-row horizontal scroll (every 2 words)
- *      F82-FEF  -------h hhhhhhhh  Background tilemap per-8-pixel-row horizontal scroll (every 2 words)
- *      FF8      -------h hhhhhhhh  Foreground tilemap horizontal scroll
- *      FFA      -------h hhhhhhhh  Background tilemap horizontal scroll
- *
- *******************************************************************************************/
-
+ * Text RAM:
+ *     Offset   Bits               Usage
+ *     E8C      -aaa-bbb -ccc-ddd  Background tilemap page select (screen flipped)
+ *     E8E      -aaa-bbb -ccc-ddd  Foreground tilemap page select (screen flipped)
+ *     E9C      -aaa-bbb -ccc-ddd  Background tilemap page select
+ *     E9E      -aaa-bbb -ccc-ddd  Foreground tilemap page select
+ *     F24      -------- vvvvvvvv  Foreground tilemap vertical scroll
+ *     F26      -------- vvvvvvvv  Background tilemap vertical scroll
+ *     F30-F7D  -------- vvvvvvvv  Foreground tilemap per-16-pixel-column vertical scroll (every 2 words)
+ *     F32-F7F  -------- vvvvvvvv  Background tilemap per-16-pixel-column vertical scroll (every 2 words)
+ *     F80-FED  -------h hhhhhhhh  Foreground tilemap per-8-pixel-row horizontal scroll (every 2 words)
+ *     F82-FEF  -------h hhhhhhhh  Background tilemap per-8-pixel-row horizontal scroll (every 2 words)
+ *     FF8      -------h hhhhhhhh  Foreground tilemap horizontal scroll
+ *     FFA      -------h hhhhhhhh  Background tilemap horizontal scroll
+ */
 static void segaic16_tilemap_16a_tile_info(int tile_index)
 {
 	const struct tilemap_callback_info *info = tile_info.user_data;
@@ -964,69 +895,66 @@ static void segaic16_tilemap_16a_draw_layer(struct tilemap_info *info, mame_bitm
 
 
 
-/*******************************************************************************************
+/**
+ * System 16B-style tilemaps
  *
- *  System 16B-style tilemaps
+ * 16 total pages
+ * Column/rowscroll enabled via bits in text layer
+ * Alternate tilemap support
  *
- *  16 total pages
- *  Column/rowscroll enabled via bits in text layer
- *  Alternate tilemap support
+ * Tile format:
+ *     Bits               Usage
+ *     p------- --------  Tile priority versus sprites
+ *     -??----- --------  Unknown
+ *     ---ccccc cc------  Tile color palette
+ *     ---nnnnn nnnnnnnn  Tile index
  *
- *  Tile format:
- *      Bits               Usage
- *      p------- --------  Tile priority versus sprites
- *      -??----- --------  Unknown
- *      ---ccccc cc------  Tile color palette
- *      ---nnnnn nnnnnnnn  Tile index
+ * Text format:
+ *     Bits               Usage
+ *     p------- --------  Tile priority versus sprites
+ *     -???---- --------  Unknown
+ *     ----ccc- --------  Tile color palette
+ *     -------n nnnnnnnn  Tile index
  *
- *  Text format:
- *      Bits               Usage
- *      p------- --------  Tile priority versus sprites
- *      -???---- --------  Unknown
- *      ----ccc- --------  Tile color palette
- *      -------n nnnnnnnn  Tile index
+ * Alternate tile format:
+ *     Bits               Usage
+ *     p------- --------  Tile priority versus sprites
+ *     -??----- --------  Unknown
+ *     ----cccc ccc-----  Tile color palette
+ *     ---nnnnn nnnnnnnn  Tile index
  *
- *  Alternate tile format:
- *      Bits               Usage
- *      p------- --------  Tile priority versus sprites
- *      -??----- --------  Unknown
- *      ----cccc ccc-----  Tile color palette
- *      ---nnnnn nnnnnnnn  Tile index
+ * Alternate text format:
+ *     Bits               Usage
+ *     p------- --------  Tile priority versus sprites
+ *     -???---- --------  Unknown
+ *     -----ccc --------  Tile color palette
+ *     -------- nnnnnnnn  Tile index
  *
- *  Alternate text format:
- *      Bits               Usage
- *      p------- --------  Tile priority versus sprites
- *      -???---- --------  Unknown
- *      -----ccc --------  Tile color palette
- *      -------- nnnnnnnn  Tile index
- *
- *  Text RAM:
- *      Offset   Bits               Usage
- *      E80      aaaabbbb ccccdddd  Foreground tilemap page select
- *      E82      aaaabbbb ccccdddd  Background tilemap page select
- *      E84      aaaabbbb ccccdddd  Alternate foreground tilemap page select
- *      E86      aaaabbbb ccccdddd  Alternate background tilemap page select
- *      E90      c------- --------  Foreground tilemap column scroll enable
- *               -------v vvvvvvvv  Foreground tilemap vertical scroll
- *      E92      c------- --------  Background tilemap column scroll enable
- *               -------v vvvvvvvv  Background tilemap vertical scroll
- *      E94      -------v vvvvvvvv  Alternate foreground tilemap vertical scroll
- *      E96      -------v vvvvvvvv  Alternate background tilemap vertical scroll
- *      E98      r------- --------  Foreground tilemap row scroll enable
- *               ------hh hhhhhhhh  Foreground tilemap horizontal scroll
- *      E9A      r------- --------  Background tilemap row scroll enable
- *               ------hh hhhhhhhh  Background tilemap horizontal scroll
- *      E9C      ------hh hhhhhhhh  Alternate foreground tilemap horizontal scroll
- *      E9E      ------hh hhhhhhhh  Alternate background tilemap horizontal scroll
- *      F16-F3F  -------- vvvvvvvv  Foreground tilemap per-16-pixel-column vertical scroll
- *      F56-F7F  -------- vvvvvvvv  Background tilemap per-16-pixel-column vertical scroll
- *      F80-FB7  a------- --------  Foreground tilemap per-8-pixel-row alternate tilemap enable
- *               -------h hhhhhhhh  Foreground tilemap per-8-pixel-row horizontal scroll
- *      FC0-FF7  a------- --------  Background tilemap per-8-pixel-row alternate tilemap enable
- *               -------h hhhhhhhh  Background tilemap per-8-pixel-row horizontal scroll
- *
- *******************************************************************************************/
-
+ * Text RAM:
+ *     Offset   Bits               Usage
+ *     E80      aaaabbbb ccccdddd  Foreground tilemap page select
+ *     E82      aaaabbbb ccccdddd  Background tilemap page select
+ *     E84      aaaabbbb ccccdddd  Alternate foreground tilemap page select
+ *     E86      aaaabbbb ccccdddd  Alternate background tilemap page select
+ *     E90      c------- --------  Foreground tilemap column scroll enable
+ *              -------v vvvvvvvv  Foreground tilemap vertical scroll
+ *     E92      c------- --------  Background tilemap column scroll enable
+ *              -------v vvvvvvvv  Background tilemap vertical scroll
+ *     E94      -------v vvvvvvvv  Alternate foreground tilemap vertical scroll
+ *     E96      -------v vvvvvvvv  Alternate background tilemap vertical scroll
+ *     E98      r------- --------  Foreground tilemap row scroll enable
+ *              ------hh hhhhhhhh  Foreground tilemap horizontal scroll
+ *     E9A      r------- --------  Background tilemap row scroll enable
+ *              ------hh hhhhhhhh  Background tilemap horizontal scroll
+ *     E9C      ------hh hhhhhhhh  Alternate foreground tilemap horizontal scroll
+ *     E9E      ------hh hhhhhhhh  Alternate background tilemap horizontal scroll
+ *     F16-F3F  -------- vvvvvvvv  Foreground tilemap per-16-pixel-column vertical scroll
+ *     F56-F7F  -------- vvvvvvvv  Background tilemap per-16-pixel-column vertical scroll
+ *     F80-FB7  a------- --------  Foreground tilemap per-8-pixel-row alternate tilemap enable
+ *              -------h hhhhhhhh  Foreground tilemap per-8-pixel-row horizontal scroll
+ *     FC0-FF7  a------- --------  Background tilemap per-8-pixel-row alternate tilemap enable
+ *              -------h hhhhhhhh  Background tilemap per-8-pixel-row horizontal scroll
+ */
 static void segaic16_tilemap_16b_tile_info(int tile_index)
 {
 	const struct tilemap_callback_info *info = tile_info.user_data;
@@ -1202,12 +1130,6 @@ void segaic16_tilemap_16b_reset(struct tilemap_info *info)
 
 
 
-/*************************************
- *
- *  General tilemap initialization
- *
- *************************************/
-
 int segaic16_tilemap_init(int which, int type, int colorbase, int xoffs, int numbanks)
 {
 	struct tilemap_info *info = &bg_tilemap[which];
@@ -1311,12 +1233,6 @@ int segaic16_tilemap_init(int which, int type, int colorbase, int xoffs, int num
 
 
 
-/*************************************
- *
- *  General tilemap rendering
- *
- *************************************/
-
 void segaic16_tilemap_draw(int which, mame_bitmap *bitmap, const rectangle *cliprect, int map, int priority, int priority_mark)
 {
 	struct tilemap_info *info = &bg_tilemap[which];
@@ -1332,12 +1248,6 @@ void segaic16_tilemap_draw(int which, mame_bitmap *bitmap, const rectangle *clip
 
 
 
-/*************************************
- *
- *  General tilemap reset
- *
- *************************************/
-
 void segaic16_tilemap_reset(int which)
 {
 	struct tilemap_info *info = &bg_tilemap[which];
@@ -1347,12 +1257,6 @@ void segaic16_tilemap_reset(int which)
 }
 
 
-
-/*************************************
- *
- *  General tilemap banking
- *
- *************************************/
 
 void segaic16_tilemap_set_bank(int which, int banknum, int offset)
 {
@@ -1367,12 +1271,6 @@ void segaic16_tilemap_set_bank(int which, int banknum, int offset)
 }
 
 
-
-/*************************************
- *
- *  General tilemap screen flipping
- *
- *************************************/
 
 void segaic16_tilemap_set_flip(int which, int flip)
 {
@@ -1392,12 +1290,6 @@ void segaic16_tilemap_set_flip(int which, int flip)
 
 
 
-/*************************************
- *
- *  General tilemap row scroll enable
- *
- *************************************/
-
 void segaic16_tilemap_set_rowscroll(int which, int enable)
 {
 	struct tilemap_info *info = &bg_tilemap[which];
@@ -1412,12 +1304,6 @@ void segaic16_tilemap_set_rowscroll(int which, int enable)
 
 
 
-/*************************************
- *
- *  General tilemap column scroll enable
- *
- *************************************/
-
 void segaic16_tilemap_set_colscroll(int which, int enable)
 {
 	struct tilemap_info *info = &bg_tilemap[which];
@@ -1431,12 +1317,6 @@ void segaic16_tilemap_set_colscroll(int which, int enable)
 }
 
 
-
-/*************************************
- *
- *  General tilemap write handlers
- *
- *************************************/
 
 WRITE16_HANDLER( segaic16_tileram_0_w )
 {
@@ -1457,34 +1337,32 @@ WRITE16_HANDLER( segaic16_textram_0_w )
 
 
 
-/*******************************************************************************************
+/*
+ * Hang On-style sprites
  *
- *  Hang On-style sprites
+ *     Offs  Bits               Usage
+ *      +0   bbbbbbbb --------  Bottom scanline of sprite - 1
+ *      +0   -------- tttttttt  Top scanline of sprite - 1
+ *      +2   bbbb---- --------  Sprite bank
+ *      +2   -------x xxxxxxxx  X position of sprite (position $BD is screen position 0)
+ *      +4   pppppppp pppppppp  Signed 16-bit pitch value between scanlines
+ *      +6   -ooooooo oooooooo  Offset within selected sprite bank
+ *      +6   f------- --------  Horizontal flip: read the data backwards if set
+ *      +8   --cccccc --------  Sprite color palette
+ *      +8   -------- zzzzzz--  Zoom factor
+ *      +8   -------- ------pp  Sprite priority
+ *      +E   dddddddd dddddddd  Scratch space for current address
  *
- *      Offs  Bits               Usage
- *       +0   bbbbbbbb --------  Bottom scanline of sprite - 1
- *       +0   -------- tttttttt  Top scanline of sprite - 1
- *       +2   bbbb---- --------  Sprite bank
- *       +2   -------x xxxxxxxx  X position of sprite (position $BD is screen position 0)
- *       +4   pppppppp pppppppp  Signed 16-bit pitch value between scanlines
- *       +6   -ooooooo oooooooo  Offset within selected sprite bank
- *       +6   f------- --------  Horizontal flip: read the data backwards if set
- *       +8   --cccccc --------  Sprite color palette
- *       +8   -------- zzzzzz--  Zoom factor
- *       +8   -------- ------pp  Sprite priority
- *       +E   dddddddd dddddddd  Scratch space for current address
+ * Special notes:
  *
- *  Special notes:
- *
- *      There is an interaction between the horizonal flip bit and the offset.
- *      The offset is maintained as a 16-bit value, even though only the lower
- *      15 bits are used for the address. The top bit is used to control flipping.
- *      This means that if the low 15 bits overflow during rendering, the sprite
- *      data will be read backwards after the overflow. This is important to
- *      emulate correctly as many games make use of this feature to render sprites
- *      at the beginning of a bank.
- *
- *******************************************************************************************/
+ *     There is an interaction between the horizonal flip bit and the offset.
+ *     The offset is maintained as a 16-bit value, even though only the lower
+ *     15 bits are used for the address. The top bit is used to control flipping.
+ *     This means that if the low 15 bits overflow during rendering, the sprite
+ *     data will be read backwards after the overflow. This is important to
+ *     emulate correctly as many games make use of this feature to render sprites
+ *     at the beginning of a bank.
+ */
 
 #define hangon_draw_pixel()													\
 	/* only draw if onscreen, not 0 or 15 */								\
@@ -1619,36 +1497,34 @@ static void segaic16_sprites_hangon_draw(struct sprite_info *info, mame_bitmap *
 
 
 
-/*******************************************************************************************
+/*
+ * Space Harrier-style sprites
  *
- *  Space Harrier-style sprites
+ *     Offs  Bits               Usage
+ *      +0   bbbbbbbb --------  Bottom scanline of sprite - 1
+ *      +0   -------- tttttttt  Top scanline of sprite - 1
+ *      +2   bbbb---- --------  Sprite bank
+ *      +2   -------x xxxxxxxx  X position of sprite (position $BD is screen position 0)
+ *      +4   s------- --------  Sprite shadow enable (0=enable, 1=disable)
+ *      +4   -p------ --------  Sprite priority
+ *      +4   --cccccc --------  Sprite color palette
+ *      +4   -------- -ppppppp  Signed 7-bit pitch value between scanlines
+ *      +6   f------- --------  Horizontal flip: read the data backwards if set
+ *      +6   -ooooooo oooooooo  Offset within selected sprite bank
+ *      +8   --zzzzzz --------  Horizontal zoom factor
+ *      +8   -------- --zzzzzz  Vertical zoom factor
+ *      +E   dddddddd dddddddd  Scratch space for current address
  *
- *      Offs  Bits               Usage
- *       +0   bbbbbbbb --------  Bottom scanline of sprite - 1
- *       +0   -------- tttttttt  Top scanline of sprite - 1
- *       +2   bbbb---- --------  Sprite bank
- *       +2   -------x xxxxxxxx  X position of sprite (position $BD is screen position 0)
- *       +4   s------- --------  Sprite shadow enable (0=enable, 1=disable)
- *       +4   -p------ --------  Sprite priority
- *       +4   --cccccc --------  Sprite color palette
- *       +4   -------- -ppppppp  Signed 7-bit pitch value between scanlines
- *       +6   f------- --------  Horizontal flip: read the data backwards if set
- *       +6   -ooooooo oooooooo  Offset within selected sprite bank
- *       +8   --zzzzzz --------  Horizontal zoom factor
- *       +8   -------- --zzzzzz  Vertical zoom factor
- *       +E   dddddddd dddddddd  Scratch space for current address
+ * Special notes:
  *
- *  Special notes:
- *
- *      There is an interaction between the horizonal flip bit and the offset.
- *      The offset is maintained as a 16-bit value, even though only the lower
- *      15 bits are used for the address. The top bit is used to control flipping.
- *      This means that if the low 15 bits overflow during rendering, the sprite
- *      data will be read backwards after the overflow. This is important to
- *      emulate correctly as many games make use of this feature to render sprites
- *      at the beginning of a bank.
- *
- *******************************************************************************************/
+ *     There is an interaction between the horizonal flip bit and the offset.
+ *     The offset is maintained as a 16-bit value, even though only the lower
+ *     15 bits are used for the address. The top bit is used to control flipping.
+ *     This means that if the low 15 bits overflow during rendering, the sprite
+ *     data will be read backwards after the overflow. This is important to
+ *     emulate correctly as many games make use of this feature to render sprites
+ *     at the beginning of a bank.
+ */
 
 #define sharrier_draw_pixel()												\
 	/* only draw if onscreen, not 0 or 15 */								\
@@ -1792,33 +1668,31 @@ static void segaic16_sprites_sharrier_draw(struct sprite_info *info, mame_bitmap
 
 
 
-/*******************************************************************************************
+/*
+ * System 16A-style sprites
  *
- *  System 16A-style sprites
+ *     Offs  Bits               Usage
+ *      +0   bbbbbbbb --------  Bottom scanline of sprite - 1
+ *      +0   -------- tttttttt  Top scanline of sprite - 1
+ *      +2   -------x xxxxxxxx  X position of sprite (position $BD is screen position 0)
+ *      +4   pppppppp pppppppp  Signed 16-bit pitch value between scanlines
+ *      +6   -ooooooo oooooooo  Offset within selected sprite bank
+ *      +6   f------- --------  Horizontal flip: read the data backwards if set
+ *      +8   --cccccc --------  Sprite color palette
+ *      +8   -------- -bbb----  Sprite bank
+ *      +8   -------- ------pp  Sprite priority
+ *      +E   dddddddd dddddddd  Scratch space for current address
  *
- *      Offs  Bits               Usage
- *       +0   bbbbbbbb --------  Bottom scanline of sprite - 1
- *       +0   -------- tttttttt  Top scanline of sprite - 1
- *       +2   -------x xxxxxxxx  X position of sprite (position $BD is screen position 0)
- *       +4   pppppppp pppppppp  Signed 16-bit pitch value between scanlines
- *       +6   -ooooooo oooooooo  Offset within selected sprite bank
- *       +6   f------- --------  Horizontal flip: read the data backwards if set
- *       +8   --cccccc --------  Sprite color palette
- *       +8   -------- -bbb----  Sprite bank
- *       +8   -------- ------pp  Sprite priority
- *       +E   dddddddd dddddddd  Scratch space for current address
+ * Special notes:
  *
- *  Special notes:
- *
- *      There is an interaction between the horizonal flip bit and the offset.
- *      The offset is maintained as a 16-bit value, even though only the lower
- *      15 bits are used for the address. The top bit is used to control flipping.
- *      This means that if the low 15 bits overflow during rendering, the sprite
- *      data will be read backwards after the overflow. This is important to
- *      emulate correctly as many games make use of this feature to render sprites
- *      at the beginning of a bank.
- *
- *******************************************************************************************/
+ *     There is an interaction between the horizonal flip bit and the offset.
+ *     The offset is maintained as a 16-bit value, even though only the lower
+ *     15 bits are used for the address. The top bit is used to control flipping.
+ *     This means that if the low 15 bits overflow during rendering, the sprite
+ *     data will be read backwards after the overflow. This is important to
+ *     emulate correctly as many games make use of this feature to render sprites
+ *     at the beginning of a bank.
+ */
 
 #define system16a_draw_pixel()												\
 	/* only draw if onscreen, not 0 or 15 */								\
@@ -1951,29 +1825,27 @@ static void segaic16_sprites_16a_draw(struct sprite_info *info, mame_bitmap *bit
 
 
 
-/*******************************************************************************************
+/*
+ * System 16B-style sprites
  *
- *  System 16B-style sprites
+ *     Offs  Bits               Usage
+ *      +0   bbbbbbbb --------  Bottom scanline of sprite - 1
+ *      +0   -------- tttttttt  Top scanline of sprite - 1
+ *      +2   -------x xxxxxxxx  X position of sprite (position $BD is screen position 0)
+ *      +4   e------- --------  Signify end of sprite list
+ *      +4   -h------ --------  Hide this sprite
+ *      +4   -------f --------  Horizontal flip: read the data backwards if set
+ *      +4   -------- pppppppp  Signed 8-bit pitch value between scanlines
+ *      +6   oooooooo oooooooo  Offset within selected sprite bank
+ *      +8   ----bbbb --------  Sprite bank
+ *      +8   -------- pp------  Sprite priority, relative to tilemaps
+ *      +8   -------- --cccccc  Sprite color palette
+ *      +A   ------vv vvv-----  Vertical zoom factor (0 = full size, 0x10 = half size)
+ *      +A   -------- ---hhhhh  Horizontal zoom factor (0 = full size, 0x10 = half size)
+ *      +E   dddddddd dddddddd  Scratch space for current address
  *
- *      Offs  Bits               Usage
- *       +0   bbbbbbbb --------  Bottom scanline of sprite - 1
- *       +0   -------- tttttttt  Top scanline of sprite - 1
- *       +2   -------x xxxxxxxx  X position of sprite (position $BD is screen position 0)
- *       +4   e------- --------  Signify end of sprite list
- *       +4   -h------ --------  Hide this sprite
- *       +4   -------f --------  Horizontal flip: read the data backwards if set
- *       +4   -------- pppppppp  Signed 8-bit pitch value between scanlines
- *       +6   oooooooo oooooooo  Offset within selected sprite bank
- *       +8   ----bbbb --------  Sprite bank
- *       +8   -------- pp------  Sprite priority, relative to tilemaps
- *       +8   -------- --cccccc  Sprite color palette
- *       +A   ------vv vvv-----  Vertical zoom factor (0 = full size, 0x10 = half size)
- *       +A   -------- ---hhhhh  Horizontal zoom factor (0 = full size, 0x10 = half size)
- *       +E   dddddddd dddddddd  Scratch space for current address
- *
- *  Note that the zooming described below is 100% accurate to the real board.
- *
- *******************************************************************************************/
+ * Note that the zooming described below is 100% accurate to the real board.
+ */
 
 #define system16b_draw_pixel() 												\
 	/* only draw if onscreen, not 0 or 15 */								\
@@ -2126,12 +1998,10 @@ static void segaic16_sprites_16b_draw(struct sprite_info *info, mame_bitmap *bit
 }
 
 
-/*******************************************************************************************
- *
- *  The Y-board variant has different mixing properties. The sprite implementation itself
- *  is identical, however.
- *
- *******************************************************************************************/
+/*
+ * The Y-board variant has different mixing properties. The sprite implementation itself
+ * is identical, however.
+ */
 
 #define yboard_16b_draw_pixel() 											\
 	/* only draw if onscreen, not 0 or 15 */								\
@@ -2170,7 +2040,7 @@ static void segaic16_sprites_yboard_16b_draw(struct sprite_info *info, mame_bitm
 		int bottom  = data[0] >> 8;
 		int top     = data[0] & 0xff;
 		int xpos    = (data[1] & 0x1ff) - 0xb8;
-		int sprpri  = (data[1] >> 8) & 0x1e;	// 0x00 = high, 0x7f = low -- 0x71 = ship in gforce, 0x31 = strike fighter logo
+		int sprpri  = (data[1] >> 8) & 0x1e;	/* 0x00 = high, 0x7f = low -- 0x71 = ship in gforce, 0x31 = strike fighter logo */
 		int hide    = data[2] & 0x4000;
 		int flip    = data[2] & 0x100;
 		int pitch   = (INT8)(data[2] & 0xff);
@@ -2279,36 +2149,34 @@ static void segaic16_sprites_yboard_16b_draw(struct sprite_info *info, mame_bitm
 
 
 
-/*******************************************************************************************
+/*
+ * Out Run/X-Board-style sprites
  *
- *  Out Run/X-Board-style sprites
+ *     Offs  Bits               Usage
+ *      +0   e------- --------  Signify end of sprite list
+ *      +0   -h-h---- --------  Hide this sprite if either bit is set
+ *      +0   ----bbb- --------  Sprite bank
+ *      +0   -------t tttttttt  Top scanline of sprite + 256
+ *      +2   oooooooo oooooooo  Offset within selected sprite bank
+ *      +4   ppppppp- --------  Signed 7-bit pitch value between scanlines
+ *      +4   -------x xxxxxxxx  X position of sprite (position $BE is screen position 0)
+ *      +6   -s------ --------  Enable shadows
+ *      +6   --pp---- --------  Sprite priority, relative to tilemaps
+ *      +6   ------vv vvvvvvvv  Vertical zoom factor (0x200 = full size, 0x100 = half size, 0x300 = 2x size)
+ *      +8   y------- --------  Render from top-to-bottom (1) or bottom-to-top (0) on screen
+ *      +8   -f------ --------  Horizontal flip: read the data backwards if set
+ *      +8   --x----- --------  Render from left-to-right (1) or right-to-left (0) on screen
+ *      +8   ------hh hhhhhhhh  Horizontal zoom factor (0x200 = full size, 0x100 = half size, 0x300 = 2x size)
+ *      +E   dddddddd dddddddd  Scratch space for current address
  *
- *      Offs  Bits               Usage
- *       +0   e------- --------  Signify end of sprite list
- *       +0   -h-h---- --------  Hide this sprite if either bit is set
- *       +0   ----bbb- --------  Sprite bank
- *       +0   -------t tttttttt  Top scanline of sprite + 256
- *       +2   oooooooo oooooooo  Offset within selected sprite bank
- *       +4   ppppppp- --------  Signed 7-bit pitch value between scanlines
- *       +4   -------x xxxxxxxx  X position of sprite (position $BE is screen position 0)
- *       +6   -s------ --------  Enable shadows
- *       +6   --pp---- --------  Sprite priority, relative to tilemaps
- *       +6   ------vv vvvvvvvv  Vertical zoom factor (0x200 = full size, 0x100 = half size, 0x300 = 2x size)
- *       +8   y------- --------  Render from top-to-bottom (1) or bottom-to-top (0) on screen
- *       +8   -f------ --------  Horizontal flip: read the data backwards if set
- *       +8   --x----- --------  Render from left-to-right (1) or right-to-left (0) on screen
- *       +8   ------hh hhhhhhhh  Horizontal zoom factor (0x200 = full size, 0x100 = half size, 0x300 = 2x size)
- *       +E   dddddddd dddddddd  Scratch space for current address
+ *   Out Run only:
+ *      +A   hhhhhhhh --------  Height in scanlines - 1
+ *      +A   -------- -ccccccc  Sprite color palette
  *
- *    Out Run only:
- *       +A   hhhhhhhh --------  Height in scanlines - 1
- *       +A   -------- -ccccccc  Sprite color palette
- *
- *    X-Board only:
- *       +A   ----hhhh hhhhhhhh  Height in scanlines - 1
- *       +C   -------- cccccccc  Sprite color palette
- *
- *******************************************************************************************/
+ *   X-Board only:
+ *      +A   ----hhhh hhhhhhhh  Height in scanlines - 1
+ *      +C   -------- cccccccc  Sprite color palette
+ */
 
 #define outrun_draw_pixel() 												\
 	/* only draw if onscreen, not 0 or 15 */								\
@@ -2457,34 +2325,32 @@ static void segaic16_sprites_outrun_draw(struct sprite_info *info, mame_bitmap *
 
 
 
-/*******************************************************************************************
+/*
+ * Y-Board-style sprites
  *
- *  Y-Board-style sprites
+ *     Offs  Bits               Usage
+ *      +0   e------- --------  Signify end of sprite list
+ *      +0   -----iii iiiiiiii  Address of indirection table (/16)
+ *      +2   bbbb---- --------  Upper 4 bits of bank index
+ *      +2   ----xxxx xxxxxxxx  X position of sprite (position $600 is screen position 0)
+ *      +4   bbbb---- --------  Lower 4 bits of bank index
+ *      +4   ----yyyy yyyyyyyy  Y position of sprite (position $600 is screen position 0)
+ *      +6   oooooooo oooooooo  Offset within selected sprite bank
+ *      +8   hhhhhhhh hhhhhhhh  Height of sprite
+ *      +A   -y------ --------  Render from top-to-bottom (1) or bottom-to-top (0) on screen
+ *      +A   --f----- --------  Horizontal flip: read the data backwards if set
+ *      +A   ---x---- --------  Render from left-to-right (1) or right-to-left (0) on screen
+ *      +A   -----zzz zzzzzzzz  Zoom factor
+ *      +C   -ccc---- --------  Sprite color
+ *      +C   ----rrrr --------  Sprite priority
+ *      +C   -------- pppppppp  Signed 8-bit pitch value between scanlines
+ *      +E   ----nnnn nnnnnnnn  Index of next sprite
  *
- *      Offs  Bits               Usage
- *       +0   e------- --------  Signify end of sprite list
- *       +0   -----iii iiiiiiii  Address of indirection table (/16)
- *       +2   bbbb---- --------  Upper 4 bits of bank index
- *       +2   ----xxxx xxxxxxxx  X position of sprite (position $600 is screen position 0)
- *       +4   bbbb---- --------  Lower 4 bits of bank index
- *       +4   ----yyyy yyyyyyyy  Y position of sprite (position $600 is screen position 0)
- *       +6   oooooooo oooooooo  Offset within selected sprite bank
- *       +8   hhhhhhhh hhhhhhhh  Height of sprite
- *       +A   -y------ --------  Render from top-to-bottom (1) or bottom-to-top (0) on screen
- *       +A   --f----- --------  Horizontal flip: read the data backwards if set
- *       +A   ---x---- --------  Render from left-to-right (1) or right-to-left (0) on screen
- *       +A   -----zzz zzzzzzzz  Zoom factor
- *       +C   -ccc---- --------  Sprite color
- *       +C   ----rrrr --------  Sprite priority
- *       +C   -------- pppppppp  Signed 8-bit pitch value between scanlines
- *       +E   ----nnnn nnnnnnnn  Index of next sprite
- *
- *  In addition to these parameters, the sprite area is clipped using scanline extents
- *  stored for every pair of scanlines in the rotation RAM. It's a bit of a cheat for us
- *  to poke our nose into the rotation structure, but there are no known cases of Y-board
- *  sprites without rotation RAM.
- *
- *******************************************************************************************/
+ * In addition to these parameters, the sprite area is clipped using scanline extents
+ * stored for every pair of scanlines in the rotation RAM. It's a bit of a cheat for us
+ * to poke our nose into the rotation structure, but there are no known cases of Y-board
+ * sprites without rotation RAM.
+ */
 
 #define yboard_draw_pixel() 												\
 	/* only draw if onscreen */												\
@@ -2654,12 +2520,6 @@ static void segaic16_sprites_yboard_draw(struct sprite_info *info, mame_bitmap *
 
 
 
-/*************************************
- *
- *  General sprite initialization
- *
- *************************************/
-
 int segaic16_sprites_init(int which, int type, int colorbase, int xoffs)
 {
 	struct sprite_info *info = &sprites[which];
@@ -2750,12 +2610,6 @@ int segaic16_sprites_init(int which, int type, int colorbase, int xoffs)
 
 
 
-/*************************************
- *
- *  General sprite drawing
- *
- *************************************/
-
 void segaic16_sprites_draw(int which, mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	struct sprite_info *info = &sprites[which];
@@ -2763,12 +2617,6 @@ void segaic16_sprites_draw(int which, mame_bitmap *bitmap, const rectangle *clip
 }
 
 
-
-/*************************************
- *
- *  General sprite banking
- *
- *************************************/
 
 void segaic16_sprites_set_bank(int which, int banknum, int offset)
 {
@@ -2782,12 +2630,6 @@ void segaic16_sprites_set_bank(int which, int banknum, int offset)
 }
 
 
-
-/*************************************
- *
- *  General sprite screen flipping
- *
- *************************************/
 
 void segaic16_sprites_set_flip(int which, int flip)
 {
@@ -2803,12 +2645,6 @@ void segaic16_sprites_set_flip(int which, int flip)
 
 
 
-/*************************************
- *
- *  General sprite shadows
- *
- *************************************/
-
 void segaic16_sprites_set_shadow(int which, int shadow)
 {
 	struct sprite_info *info = &sprites[which];
@@ -2822,12 +2658,6 @@ void segaic16_sprites_set_shadow(int which, int shadow)
 }
 
 
-
-/*************************************
- *
- *  General sprite buffer control
- *
- *************************************/
 
 static void segaic16_sprites_buffer(struct sprite_info *info)
 {
@@ -2866,44 +2696,41 @@ WRITE16_HANDLER( segaic16_sprites_draw_1_w )
 
 
 
-/*******************************************************************************************
+/**
+ * Hang On/Space Harrier-style road chip
  *
- *  Hang On/Space Harrier-style road chip
+ * Road RAM:
+ *     Offset   Bits               Usage
+ *     000-1FF  ----pp-- --------  road priority versus tilemaps and sprites
+ *              ------s- --------  (Hang On only) Stripe coloring enable (1=enable)
+ *              ------s- --------  (Space Harrier only) Solid color fill (1=solid, 0=from ROM)
+ *              -------m --------  mirror enable (1=enable)
+ *              -------- iiiiiiii  index for other tables
+ *              -------- rrrrrrrr  road ROM line select
+ *     200-3FF  ----hhhh hhhhhhhh  horizontal scroll
+ *     400-5FF  --bbbbbb --------  background color (colorset 0)
+ *              -------- --bbbbbb  background color (colorset 1)
+ *     600-7FF  -------- s-------  stripe color index (colorset 1)
+ *              -------- -s------  stripe color index (colorset 0)
+ *              -------- --a-----  pixel value 2 color index (colorset 1)
+ *              -------- ---a----  pixel value 2 color index (colorset 0)
+ *              -------- ----b---  pixel value 1 color index (colorset 1)
+ *              -------- -----b--  pixel value 1 color index (colorset 0)
+ *              -------- ------c-  pixel value 0 color index (colorset 1)
+ *              -------- -------c  pixel value 0 color index (colorset 0)
  *
- *  Road RAM:
- *      Offset   Bits               Usage
- *      000-1FF  ----pp-- --------  road priority versus tilemaps and sprites
- *               ------s- --------  (Hang On only) Stripe coloring enable (1=enable)
- *               ------s- --------  (Space Harrier only) Solid color fill (1=solid, 0=from ROM)
- *               -------m --------  mirror enable (1=enable)
- *               -------- iiiiiiii  index for other tables
- *               -------- rrrrrrrr  road ROM line select
- *      200-3FF  ----hhhh hhhhhhhh  horizontal scroll
- *      400-5FF  --bbbbbb --------  background color (colorset 0)
- *               -------- --bbbbbb  background color (colorset 1)
- *      600-7FF  -------- s-------  stripe color index (colorset 1)
- *               -------- -s------  stripe color index (colorset 0)
- *               -------- --a-----  pixel value 2 color index (colorset 1)
- *               -------- ---a----  pixel value 2 color index (colorset 0)
- *               -------- ----b---  pixel value 1 color index (colorset 1)
- *               -------- -----b--  pixel value 1 color index (colorset 0)
- *               -------- ------c-  pixel value 0 color index (colorset 1)
- *               -------- -------c  pixel value 0 color index (colorset 0)
+ * Logic:
+ *     First, the scanline is used to index into the table at 000-1FF
  *
- *  Logic:
- *      First, the scanline is used to index into the table at 000-1FF
+ *     The index is taken from the low 8 bits of the table value from 000-1FF
  *
- *      The index is taken from the low 8 bits of the table value from 000-1FF
+ *     The horizontal scroll value is looked up using the index in the table at
+ *         200-3FF
  *
- *      The horizontal scroll value is looked up using the index in the table at
- *          200-3FF
+ *     The background color information is looked up using the index in the table at 400-5FF.
  *
- *      The background color information is looked up using the index in the table at 400-5FF.
- *
- *      The pixel color information is looked up using the index in the table at 600-7FF.
- *
- *******************************************************************************************/
-
+ *     The pixel color information is looked up using the index in the table at 600-7FF.
+ */
 static void segaic16_road_hangon_decode(struct road_info *info)
 {
 	int x, y;
@@ -3006,7 +2833,7 @@ static void segaic16_road_hangon_draw(struct road_info *info, mame_bitmap *bitma
 		{
 			int md, color, select;
 
-			/* ---- the following logic all happens constantly ---- */
+			/* the following logic all happens constantly */
 
 			/* the enable is controlled by the value in the counter at 9M */
 			ctr9n9p_ena = (ctr9m == 7);
@@ -3024,7 +2851,7 @@ static void segaic16_road_hangon_draw(struct road_info *info, mame_bitmap *bitma
 			if (info->type == SEGAIC16_ROAD_HANGON && !(control & 0x200))
 				ff9j2 = 1;
 
-			/* ---- now process the pixel ---- */
+			/* now process the pixel */
 			md = 3;
 
 			/* the Space Harrier/Enduro Racer hardware has a tweak that maps the control word bit 9 to the */
@@ -3078,7 +2905,7 @@ static void segaic16_road_hangon_draw(struct road_info *info, mame_bitmap *bitma
 			if (x >= cliprect->min_x)
 				dest[x] = color;
 
-			/* ---- the following logic all happens on the 6M clock ---- */
+			/* the following logic all happens on the 6M clock */
 
 			/* clock the counter at 9M */
 			ctr9m = (ctr9m + 1) & 7;
@@ -3103,101 +2930,97 @@ static void segaic16_road_hangon_draw(struct road_info *info, mame_bitmap *bitma
 
 
 
-/*******************************************************************************************
+/**
+ * Out Run/X-Board-style road chip
  *
- *  Out Run/X-Board-style road chip
+ * Road control register:
+ *     Bits               Usage
+ *     -------- -----d--  (X-board only) Direct scanline mode (1) or indirect mode (0)
+ *     -------- ------pp  Road enable/priorities:
+ *                           0 = road 0 only visible
+ *                           1 = both roads visible, road 0 has priority
+ *                           2 = both roads visible, road 1 has priority
+ *                           3 = road 1 only visible
  *
- *  Road control register:
- *      Bits               Usage
- *      -------- -----d--  (X-board only) Direct scanline mode (1) or indirect mode (0)
- *      -------- ------pp  Road enable/priorities:
- *                            0 = road 0 only visible
- *                            1 = both roads visible, road 0 has priority
- *                            2 = both roads visible, road 1 has priority
- *                            3 = road 1 only visible
+ * Road RAM:
+ *     Offset   Bits               Usage
+ *     000-1FF  ----s--- --------  Road 0: Solid fill (1) or ROM fill
+ *              -------- -ccccccc  Road 0: Solid color (if solid fill)
+ *              -------i iiiiiiii  Road 0: Index for other tables (if in indirect mode)
+ *              -------r rrrrrrr-  Road 0: Road ROM line select
+ *     200-3FF  ----s--- --------  Road 1: Solid fill (1) or ROM fill
+ *              -------- -ccccccc  Road 1: Solid color (if solid fill)
+ *              -------i iiiiiiii  Road 1: Index for other tables (if in indirect mode)
+ *              -------r rrrrrrr-  Road 1: Road ROM line select
+ *     400-7FF  ----hhhh hhhhhhhh  Road 0: horizontal scroll
+ *     800-BFF  ----hhhh hhhhhhhh  Road 1: horizontal scroll
+ *     C00-FFF  ----bbbb --------  Background color index
+ *              -------- s-------  Road 1: stripe color index
+ *              -------- -a------  Road 1: pixel value 2 color index
+ *              -------- --b-----  Road 1: pixel value 1 color index
+ *              -------- ---c----  Road 1: pixel value 0 color index
+ *              -------- ----s---  Road 0: stripe color index
+ *              -------- -----a--  Road 0: pixel value 2 color index
+ *              -------- ------b-  Road 0: pixel value 1 color index
+ *              -------- -------c  Road 0: pixel value 0 color index
  *
- *  Road RAM:
- *      Offset   Bits               Usage
- *      000-1FF  ----s--- --------  Road 0: Solid fill (1) or ROM fill
- *               -------- -ccccccc  Road 0: Solid color (if solid fill)
- *               -------i iiiiiiii  Road 0: Index for other tables (if in indirect mode)
- *               -------r rrrrrrr-  Road 0: Road ROM line select
- *      200-3FF  ----s--- --------  Road 1: Solid fill (1) or ROM fill
- *               -------- -ccccccc  Road 1: Solid color (if solid fill)
- *               -------i iiiiiiii  Road 1: Index for other tables (if in indirect mode)
- *               -------r rrrrrrr-  Road 1: Road ROM line select
- *      400-7FF  ----hhhh hhhhhhhh  Road 0: horizontal scroll
- *      800-BFF  ----hhhh hhhhhhhh  Road 1: horizontal scroll
- *      C00-FFF  ----bbbb --------  Background color index
- *               -------- s-------  Road 1: stripe color index
- *               -------- -a------  Road 1: pixel value 2 color index
- *               -------- --b-----  Road 1: pixel value 1 color index
- *               -------- ---c----  Road 1: pixel value 0 color index
- *               -------- ----s---  Road 0: stripe color index
- *               -------- -----a--  Road 0: pixel value 2 color index
- *               -------- ------b-  Road 0: pixel value 1 color index
- *               -------- -------c  Road 0: pixel value 0 color index
+ * Logic:
+ *     First, the scanline is used to index into the tables at 000-1FF/200-3FF
+ *         - if solid fill, the background is filled with the specified color index
+ *         - otherwise, the remaining tables are used
  *
- *  Logic:
- *      First, the scanline is used to index into the tables at 000-1FF/200-3FF
- *          - if solid fill, the background is filled with the specified color index
- *          - otherwise, the remaining tables are used
+ *     If indirect mode is selected, the index is taken from the low 9 bits of the
+ *         table value from 000-1FF/200-3FF
+ *     If direct scanline mode is selected, the index is set equal to the scanline
+ *         for road 0, or the scanline + 256 for road 1
  *
- *      If indirect mode is selected, the index is taken from the low 9 bits of the
- *          table value from 000-1FF/200-3FF
- *      If direct scanline mode is selected, the index is set equal to the scanline
- *          for road 0, or the scanline + 256 for road 1
+ *     The horizontal scroll value is looked up using the index in the tables at
+ *         400-7FF/800-BFF
  *
- *      The horizontal scroll value is looked up using the index in the tables at
- *          400-7FF/800-BFF
+ *     The color information is looked up using the index in the table at C00-FFF. Note
+ *         that the same table is used for both roads.
  *
- *      The color information is looked up using the index in the table at C00-FFF. Note
- *          that the same table is used for both roads.
+ * Out Run road priorities are controlled by a PAL that maps as indicated below.
+ * This was used to generate the priority_map. It is assumed that X-board is the
+ * same, though this logic is locked inside a Sega custom.
  *
+ * RRC0 =  CENTA & (RDA == 3) & !RRC2
+ *     | CENTB & (RDB == 3) & RRC2
+ *     | (RDA == 1) & !RRC2
+ *     | (RDB == 1) & RRC2
  *
- *  Out Run road priorities are controlled by a PAL that maps as indicated below.
- *  This was used to generate the priority_map. It is assumed that X-board is the
- *  same, though this logic is locked inside a Sega custom.
+ * RRC1 =  CENTA & (RDA == 3) & !RRC2
+ *     | CENTB & (RDB == 3) & RRC2
+ *     | (RDA == 2) & !RRC2
+ *     | (RDB == 2) & RRC2
  *
- *  RRC0 =  CENTA & (RDA == 3) & !RRC2
- *      | CENTB & (RDB == 3) & RRC2
- *      | (RDA == 1) & !RRC2
- *      | (RDB == 1) & RRC2
+ * RRC2 = !/HSYNC & IIQ
+ *     | (CTRL == 3)
+ *     | !CENTA & (RDA == 3) & !CENTB & (RDB == 3) & (CTRL == 2)
+ *     | CENTB & (RDB == 3) & (CTRL == 2)
+ *     | !CENTA & (RDA == 3) & !M2 & (CTRL == 2)
+ *     | !CENTA & (RDA == 3) & !M3 & (CTRL == 2)
+ *     | !M0 & (RDB == 0) & (CTRL == 2)
+ *     | !M1 & (RDB == 0) & (CTRL == 2)
+ *     | !CENTA & (RDA == 3) & CENTB & (RDB == 3) & (CTRL == 1)
+ *     | !M0 & CENTB & (RDB == 3) & (CTRL == 1)
+ *     | !M1 & CENTB & (RDB == 3) & (CTRL == 1)
+ *     | !CENTA & M0 & (RDB == 0) & (CTRL == 1)
+ *     | !CENTA & M1 & (RDB == 0) & (CTRL == 1)
+ *     | !CENTA & (RDA == 3) & (RDB == 1) & (CTRL == 1)
+ *     | !CENTA & (RDA == 3) & (RDB == 2) & (CTRL == 1)
  *
- *  RRC1 =  CENTA & (RDA == 3) & !RRC2
- *      | CENTB & (RDB == 3) & RRC2
- *      | (RDA == 2) & !RRC2
- *      | (RDB == 2) & RRC2
+ * RRC3 =  VA11 & VB11
+ *     | VA11 & (CTRL == 0)
+ *     | (CTRL == 3) & VB11
  *
- *  RRC2 = !/HSYNC & IIQ
- *      | (CTRL == 3)
- *      | !CENTA & (RDA == 3) & !CENTB & (RDB == 3) & (CTRL == 2)
- *      | CENTB & (RDB == 3) & (CTRL == 2)
- *      | !CENTA & (RDA == 3) & !M2 & (CTRL == 2)
- *      | !CENTA & (RDA == 3) & !M3 & (CTRL == 2)
- *      | !M0 & (RDB == 0) & (CTRL == 2)
- *      | !M1 & (RDB == 0) & (CTRL == 2)
- *      | !CENTA & (RDA == 3) & CENTB & (RDB == 3) & (CTRL == 1)
- *      | !M0 & CENTB & (RDB == 3) & (CTRL == 1)
- *      | !M1 & CENTB & (RDB == 3) & (CTRL == 1)
- *      | !CENTA & M0 & (RDB == 0) & (CTRL == 1)
- *      | !CENTA & M1 & (RDB == 0) & (CTRL == 1)
- *      | !CENTA & (RDA == 3) & (RDB == 1) & (CTRL == 1)
- *      | !CENTA & (RDA == 3) & (RDB == 2) & (CTRL == 1)
- *
- *  RRC3 =  VA11 & VB11
- *      | VA11 & (CTRL == 0)
- *      | (CTRL == 3) & VB11
- *
- *  RRC4 =  !CENTA & (RDA == 3) & !CENTB & (RDB == 3)
- *      | VA11 & VB11
- *      | VA11 & (CTRL == 0)
- *      | (CTRL == 3) & VB11
- *      | !CENTB & (RDB == 3) & (CTRL == 3)
- *      | !CENTA & (RDA == 3) & (CTRL == 0)
- *
- *******************************************************************************************/
-
+ * RRC4 =  !CENTA & (RDA == 3) & !CENTB & (RDB == 3)
+ *     | VA11 & VB11
+ *     | VA11 & (CTRL == 0)
+ *     | (CTRL == 3) & VB11
+ *     | !CENTB & (RDB == 3) & (CTRL == 3)
+ *     | !CENTA & (RDA == 3) & (CTRL == 0)
+ */
 static void segaic16_road_outrun_decode(struct road_info *info)
 {
 	int x, y;
@@ -3264,10 +3087,11 @@ static void segaic16_road_outrun_draw(struct road_info *info, mame_bitmap *bitma
 		{
 			{ 0x80,0x81,0x81,0x87,0,0,0,0x00 },
 			{ 0x81,0x81,0x81,0x8f,0,0,0,0x80 }
-//
-// Original guesses from X-board priorities:
-//          { 0x80,0x81,0x81,0x83,0,0,0,0x00 },
-//          { 0x81,0x87,0x87,0x8f,0,0,0,0x00 }
+/*
+ * Original guesses from X-board priorities:
+ *          { 0x80,0x81,0x81,0x83,0,0,0,0x00 },
+ *          { 0x81,0x87,0x87,0x8f,0,0,0,0x00 }
+ */
 		};
 		UINT16 *dest = (UINT16 *)bitmap->line[y];
 		int data0 = roadram[0x000 + y];
@@ -3419,12 +3243,6 @@ static void segaic16_road_outrun_draw(struct road_info *info, mame_bitmap *bitma
 
 
 
-/*************************************
- *
- *  General road initialization
- *
- *************************************/
-
 int segaic16_road_init(int which, int type, int colorbase1, int colorbase2, int colorbase3, int xoffs)
 {
 	struct road_info *info = &road[which];
@@ -3473,12 +3291,6 @@ int segaic16_road_init(int which, int type, int colorbase1, int colorbase2, int 
 
 
 
-/*************************************
- *
- *  General road drawing
- *
- *************************************/
-
 void segaic16_road_draw(int which, mame_bitmap *bitmap, const rectangle *cliprect, int priority)
 {
 	struct road_info *info = &road[which];
@@ -3486,12 +3298,6 @@ void segaic16_road_draw(int which, mame_bitmap *bitmap, const rectangle *cliprec
 }
 
 
-
-/*************************************
- *
- *  General road control read/write
- *
- *************************************/
 
 READ16_HANDLER( segaic16_road_control_0_r )
 {
@@ -3527,12 +3333,6 @@ WRITE16_HANDLER( segaic16_road_control_0_w )
 }
 
 
-
-/*************************************
- *
- *  General rotation initialization
- *
- *************************************/
 
 int segaic16_rotate_init(int which, int type, int colorbase)
 {
@@ -3576,12 +3376,6 @@ int segaic16_rotate_init(int which, int type, int colorbase)
 }
 
 
-
-/*************************************
- *
- *  General rotation drawing
- *
- *************************************/
 
 void segaic16_rotate_draw(int which, mame_bitmap *bitmap, const rectangle *cliprect, mame_bitmap *srcbitmap)
 {
@@ -3639,12 +3433,6 @@ void segaic16_rotate_draw(int which, mame_bitmap *bitmap, const rectangle *clipr
 }
 
 
-
-/*************************************
- *
- *  General road control read/write
- *
- *************************************/
 
 READ16_HANDLER( segaic16_rotate_control_0_r )
 {

@@ -1,19 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega Out Run hardware
-
-****************************************************************************
-
-    Known bugs:
-        * LED connected to stop lights no longer working
-
-    To do for each game:
-        * verify analog input min/max
-        * verify protection
-
-***************************************************************************/
+/*
+ * Sega Out Run hardware
+ *
+ * Known bugs:
+ *     * LED connected to stop lights no longer working
+ *
+ * To do for each game:
+ *     * verify analog input min/max
+ *     * verify protection
+ */
 
 #include "driver.h"
 #include "system16.h"
@@ -28,12 +24,6 @@
 #define SOUND_CLOCK				16000000
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT16 *workram;
 static UINT16 *cpu1ram, *cpu1rom;
@@ -50,12 +40,6 @@ static const UINT8 *custom_map;
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 extern void fd1094_machine_init(void);
 extern void fd1094_driver_init(void);
 
@@ -71,12 +55,6 @@ static WRITE8_HANDLER( video_control_w );
 
 
 
-/*************************************
- *
- *  PPI interfaces
- *
- *************************************/
-
 static ppi8255_interface single_ppi_intf =
 {
 	1,
@@ -89,12 +67,6 @@ static ppi8255_interface single_ppi_intf =
 };
 
 
-
-/*************************************
- *
- *  Memory mapping tables
- *
- *************************************/
 
 static const struct segaic16_memory_map_entry outrun_info[] =
 {
@@ -113,12 +85,6 @@ static const struct segaic16_memory_map_entry outrun_info[] =
 };
 
 
-
-/*************************************
- *
- *  Configuration
- *
- *************************************/
 
 static void delayed_sound_data_w(int data)
 {
@@ -166,12 +132,6 @@ static void outrun_generic_init(void)
 }
 
 
-
-/*************************************
- *
- *  Initialization & interrupts
- *
- *************************************/
 
 static void update_main_irqs(void)
 {
@@ -249,12 +209,6 @@ static void scanline_callback(int scanline)
 
 
 
-/*************************************
- *
- *  Basic machine setup
- *
- *************************************/
-
 static void outrun_reset(void)
 {
 	cpunum_set_input_line(1, INPUT_LINE_RESET, PULSE_LINE);
@@ -279,12 +233,6 @@ static MACHINE_RESET( outrun )
 }
 
 
-
-/*************************************
- *
- *  8255 handlers
- *
- *************************************/
 
 static void log_unknown_ppi_read( unsigned port )
 {
@@ -337,26 +285,21 @@ static WRITE8_HANDLER( unknown_portb_w )
 
 static WRITE8_HANDLER( video_control_w )
 {
-	/* Output port:
-        D7: SG1 -- connects to sprite chip
-        D6: SG0 -- connects to mixing
-        D5: Screen display (1= blanked, 0= displayed)
-        D4-D2: (ADC2-0)
-        D1: (CONT) - affects sprite hardware
-        D0: Sound section reset (1= normal operation, 0= reset)
-    */
+	/*
+	 * Output port:
+	 *  D7: SG1 -- connects to sprite chip
+	 *  D6: SG0 -- connects to mixing
+	 *  D5: Screen display (1= blanked, 0= displayed)
+	 *  D4-D2: (ADC2-0)
+	 *  D1: (CONT) - affects sprite hardware
+	 *  D0: Sound section reset (1= normal operation, 0= reset)
+	 */
 	segaic16_set_display_enable(data & 0x20);
 	adc_select = (data >> 2) & 7;
 	cpunum_set_input_line(2, INPUT_LINE_RESET, (data & 0x01) ? CLEAR_LINE : ASSERT_LINE);
 }
 
 
-
-/*************************************
- *
- *  I/O space
- *
- *************************************/
 
 static READ16_HANDLER( misc_io_r )
 {
@@ -417,10 +360,11 @@ static WRITE16_HANDLER( outrun_custom_io_w )
 		case 0x20/2:
 			if (ACCESSING_LSB)
 			{
-				/* Output port:
-                    D7: /MUTE
-                    D6-D0: unknown
-                */
+				/*
+				 * Output port:
+				 *  D7: /MUTE
+				 *  D6-D0: unknown
+				 */
 				sound_global_enable(data & 0x80);
 			}
 			return;
@@ -469,18 +413,20 @@ static WRITE16_HANDLER( shangon_custom_io_w )
 	switch (offset)
 	{
 		case 0x0000/2:
-			/* Output port:
-                D7-D6: (ADC1-0)
-                D5: Screen display
-            */
+			/*
+			 * Output port:
+			 *  D7-D6: (ADC1-0)
+			 *  D5: Screen display
+			 */
 			adc_select = (data >> 6) & 3;
 			segaic16_set_display_enable((data >> 5) & 1);
 			return;
 
 		case 0x0020/2:
-			/* Output port:
-                D0: Sound section reset (1= normal operation, 0= reset)
-            */
+			/*
+			 * Output port:
+			 *  D0: Sound section reset (1= normal operation, 0= reset)
+			 */
 			cpunum_set_input_line(2, INPUT_LINE_RESET, (data & 1) ? CLEAR_LINE : ASSERT_LINE);
 			return;
 
@@ -497,12 +443,6 @@ static WRITE16_HANDLER( shangon_custom_io_w )
 
 
 
-/*************************************
- *
- *  Capacitor-backed RAM
- *
- *************************************/
-
 static NVRAM_HANDLER( outrun )
 {
 	if (read_or_write)
@@ -513,24 +453,12 @@ static NVRAM_HANDLER( outrun )
 
 
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( outrun_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x000000, 0xffffff) AM_READWRITE(segaic16_memory_mapper_lsb_r, segaic16_memory_mapper_lsb_w)
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Second CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( sub_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) | AMEF_ABITS(20) )
@@ -541,12 +469,6 @@ static ADDRESS_MAP_START( sub_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -563,12 +485,6 @@ static ADDRESS_MAP_START( sound_portmap, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Generic port definitions
- *
- *************************************/
 
 static INPUT_PORTS_START( outrun_generic )
 	PORT_START_TAG("SERVICE")
@@ -649,12 +565,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Game-specific port definitions
- *
- *************************************/
-
 static INPUT_PORTS_START( outrundx )
 	PORT_INCLUDE( outrun_generic )
 
@@ -698,7 +608,7 @@ static INPUT_PORTS_START( outrun )
 	PORT_DIPSETTING(    0x03, "Moving" )
 	PORT_DIPSETTING(    0x02, "Up Cockpit" )
 	PORT_DIPSETTING(    0x01, "Mini Up" )
-//  PORT_DIPSETTING(    0x00, DEF_STR( Unused ) )
+/* PORT_DIPSETTING(    0x00, DEF_STR( Unused ) ) */
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Demo_Sounds ) )  PORT_DIPLOCATION("SWB:3")
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -782,15 +692,17 @@ static INPUT_PORTS_START( toutrun2 )
 
 	PORT_MODIFY("DSW")
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Cabinet ) ) PORT_DIPLOCATION("SWB:1,2")
-//  PORT_DIPSETTING(    0x03, DEF_STR( Unused ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( Unused ) )
-//  PORT_DIPSETTING(    0x01, DEF_STR( Unused ) )
+/*
+ * PORT_DIPSETTING(    0x03, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( Unused ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( Unused ) )
+ */
 	PORT_DIPSETTING(    0x00, "Cockpit" )
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Demo_Sounds ) ) PORT_DIPLOCATION("SWB:3")
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x08, 0x08, "Turbo" ) PORT_DIPLOCATION("SWB:4")
-//  PORT_DIPSETTING(    0x00, DEF_STR( Unused ) )
+/* PORT_DIPSETTING(    0x00, DEF_STR( Unused ) ) */
 	PORT_DIPSETTING(    0x08, "Use Turbo Shifter" )
 	PORT_DIPNAME( 0x30, 0x10, "Credits" ) PORT_DIPLOCATION("SWB:5,6")
 	PORT_DIPSETTING(    0x20, "3 to Start/2 to Continue" )
@@ -848,12 +760,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct SEGAPCMinterface segapcm_interface =
 {
 	BANK_512,
@@ -861,12 +767,6 @@ static struct SEGAPCMinterface segapcm_interface =
 };
 
 
-
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
 
 static const gfx_layout charlayout =
 {
@@ -887,12 +787,6 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-
-/*************************************
- *
- *  Generic machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( outrundx )
 
@@ -952,24 +846,16 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
+/*
+ *     Outrun
+ *     CPU: 68000
+ *      GAME BD  834-6065-02 (or 834-6065-04)
+ *      CPU BD   837-6063-02
+ *      VIDEO BD 837-6064-02
  *
- *  ROM definition(s)
- *
- *************************************/
-
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Outrun
-    CPU: 68000
-     GAME BD  834-6065-02 (or 834-6065-04)
-     CPU BD   837-6063-02
-     VIDEO BD 837-6064-02
-
-Note: GAME BD 834-6065-01 (or 834-6065-03) & CPU BD  837-6063-01
-      Use EPR-10331 to EPR-10334 for the Main 68000 code, it's unknown if they are the same... they are not currently dumped
-*/
+ * Note: GAME BD 834-6065-01 (or 834-6065-03) & CPU BD  837-6063-01
+ *       Use EPR-10331 to EPR-10334 for the Main 68000 code, it's unknown if they are the same... they are not currently dumped
+ */
 ROM_START( outrun )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-10380b.133", 0x000000, 0x10000, CRC(1f6cadad) SHA1(31e870f307f44eb4f293b607123b623beee2bc3c) )
@@ -1023,13 +909,13 @@ ROM_START( outrun )
 	ROM_RELOAD(                    0x58000, 0x08000 )
 ROM_END
 
-/**************************************************************************************************************************
-    Outrun
-    CPU: 68000
-     GAME BD  834-6065-02 (or 834-6065-04)
-     CPU BD   837-6063-02
-     VIDEO BD 837-6064-02
-*/
+/*
+ * Outrun
+ * CPU: 68000
+ *  GAME BD  834-6065-02 (or 834-6065-04)
+ *  CPU BD   837-6063-02
+ *  VIDEO BD 837-6064-02
+ */
 ROM_START( outrunra )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-10380a.133", 0x000000, 0x10000, CRC(434fadbc) SHA1(83c861d331e69ef4f2452c313ae4b5ea9d8b7948) )
@@ -1083,74 +969,71 @@ ROM_START( outrunra )
 	ROM_RELOAD(                    0x58000, 0x08000 )
 ROM_END
 
-/**************************************************************************************************************************
-    Outrun
-    CPU: 68000 (317-????)
-     GAME BD  834-6065 Rev A
-     CPU BD   837-6063
-     VIDEO BD 837-6064-01
-
-    Sega Outrun Japan version
-    -------------------------
-    GAME Board (834-6065 Revision A)
-    CPU Board (837-6063)
-    ---------
-    EPR10173 - IC66 - 5826
-    EPR10174 - IC67 - 1817
-    EPR10175 - IC68 - EAE0
-    EPR10176 - IC69 - 05F3
-    EPR10178 - IC86 - 5494
-    EPR10179 - IC87 - E63D
-    EPR10180 - IC88 - 14C5
-    EPR10181 - IC89 - 999E
-
-    EPR10183 - IC115 - 089E
-    EPR10184 - IC116 - 1CD2
-    EPR10258 - IC117 - 40FE
-    EPR10259 - IC118 - 9CBF
-    EPR10261 - IC130 - 7DCE
-    EPR10262 - IC131 - 43C1
-    EPR10263 - IC132 - 905E
-    EPR10264 - IC133 - 8498
-
-    Video Board (837-6064-01)
-    -----------
-    EPR10194 - IC26 - 8C35
-    EPR10195 - IC27 - 4012
-    EPR10196 - IC28 - C4D8
-    EPR10197 - IC29 - FD47
-    EPR10198 - IC30 - BF34
-    EPR10199 - IC31 - DD89
-    EPR10200 - IC32 - A707
-    EPR10201 - IC33 - E288
-
-    EPR10203 - IC38 - 3703
-    EPR10204 - IC39 - 861B
-    EPR10205 - IC40 - 36C5
-    EPR10206 - IC41 - 5F40
-    EPR10207 - IC42 - F500
-    EPR10208 - IC43 - D932
-    EPR10209 - IC44 - D464
-    EPR10210 - IC45 - 4D74
-
-    EPR10212 - IC52 - 707D
-    EPR10213 - IC53 - 8204
-    EPR10214 - IC54 - 79C4
-    EPR10215 - IC55 - 0236
-    EPR10216 - IC56 - 5738
-    EPR10217 - IC57 - E265
-    EPR10218 - IC58 - 9571
-    EPR10219 - IC59 - A8C9
-
-    EPR10221 - IC66 - 224E
-    EPR10222 - IC67 - 4677
-    EPR10223 - IC68 - D3BF
-    EPR10224 - IC69 - 03A7
-    EPR10225 - IC70 - 1215
-    EPR10226 - IC71 - C3B8
-    EPR10227 - IC72 - 5595
-    EPR10228 - IC73 - 934B
-*/
+/*
+ * Outrun
+ * CPU: 68000 (317-????)
+ *  GAME BD  834-6065 Rev A
+ *  CPU BD   837-6063
+ *  VIDEO BD 837-6064-01
+ *
+ * Sega Outrun Japan version
+ * GAME Board (834-6065 Revision A)
+ * CPU Board (837-6063)
+ * EPR10173 - IC66 - 5826
+ * EPR10174 - IC67 - 1817
+ * EPR10175 - IC68 - EAE0
+ * EPR10176 - IC69 - 05F3
+ * EPR10178 - IC86 - 5494
+ * EPR10179 - IC87 - E63D
+ * EPR10180 - IC88 - 14C5
+ * EPR10181 - IC89 - 999E
+ *
+ * EPR10183 - IC115 - 089E
+ * EPR10184 - IC116 - 1CD2
+ * EPR10258 - IC117 - 40FE
+ * EPR10259 - IC118 - 9CBF
+ * EPR10261 - IC130 - 7DCE
+ * EPR10262 - IC131 - 43C1
+ * EPR10263 - IC132 - 905E
+ * EPR10264 - IC133 - 8498
+ *
+ * Video Board (837-6064-01)
+ * EPR10194 - IC26 - 8C35
+ * EPR10195 - IC27 - 4012
+ * EPR10196 - IC28 - C4D8
+ * EPR10197 - IC29 - FD47
+ * EPR10198 - IC30 - BF34
+ * EPR10199 - IC31 - DD89
+ * EPR10200 - IC32 - A707
+ * EPR10201 - IC33 - E288
+ *
+ * EPR10203 - IC38 - 3703
+ * EPR10204 - IC39 - 861B
+ * EPR10205 - IC40 - 36C5
+ * EPR10206 - IC41 - 5F40
+ * EPR10207 - IC42 - F500
+ * EPR10208 - IC43 - D932
+ * EPR10209 - IC44 - D464
+ * EPR10210 - IC45 - 4D74
+ *
+ * EPR10212 - IC52 - 707D
+ * EPR10213 - IC53 - 8204
+ * EPR10214 - IC54 - 79C4
+ * EPR10215 - IC55 - 0236
+ * EPR10216 - IC56 - 5738
+ * EPR10217 - IC57 - E265
+ * EPR10218 - IC58 - 9571
+ * EPR10219 - IC59 - A8C9
+ *
+ * EPR10221 - IC66 - 224E
+ * EPR10222 - IC67 - 4677
+ * EPR10223 - IC68 - D3BF
+ * EPR10224 - IC69 - 03A7
+ * EPR10225 - IC70 - 1215
+ * EPR10226 - IC71 - C3B8
+ * EPR10227 - IC72 - 5595
+ * EPR10228 - IC73 - 934B
+ */
 
 ROM_START( outrundxa )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 ) /* 68000 code */
@@ -1237,38 +1120,38 @@ ROM_START( outrundxa )
 	ROM_RELOAD(                    0x58000, 0x08000 )
 ROM_END
 
-/**************************************************************************************************************************
-    Outrun (bootleg)
-
-    Outrun bootleg made by PHILKO
-
-    It is composed of 3 boards.
-
-    The upper board contains:
-    2x 68000 cpus
-    1x z80 cpu
-    1x ym2151
-    1x 20mhz osc (near 68k)
-    1x 16mhz osc (near z80)
-    2x pots
-    1x PHILKO custom chip quad package soldered (gfx chip?). it's marked "Philko PK8702 8717".
-    eproms from a-1 to a-14
-
-    Mid board contains:
-    many TTLs and rams
-    1x NEC D8255AC-2 (I/O chip?)
-    5x Philko custom chips dip package (little as a ttl). They are all marked "Philko PK8701 8720"
-    eproms a-15, a-16 and a-17
-
-    Lower board contains:
-    lots of rams
-    1x custom Philko chip the size of a z80. it's marked "Philko PK8703"
-    1x custom Philko chip the size of a z80. it's marked "Philko PK8704"
-    1x custom Philko chip the size of a z80. it's marked "Philko PK8705"
-    eproms from a-18 to a-33
-
-    Dumped by Corrado Tomaselli
-*/
+/*
+ * Outrun (bootleg)
+ *
+ * Outrun bootleg made by PHILKO
+ *
+ * It is composed of 3 boards.
+ *
+ * The upper board contains:
+ * 2x 68000 cpus
+ * 1x z80 cpu
+ * 1x ym2151
+ * 1x 20mhz osc (near 68k)
+ * 1x 16mhz osc (near z80)
+ * 2x pots
+ * 1x PHILKO custom chip quad package soldered (gfx chip?). it's marked "Philko PK8702 8717".
+ * eproms from a-1 to a-14
+ *
+ * Mid board contains:
+ * many TTLs and rams
+ * 1x NEC D8255AC-2 (I/O chip?)
+ * 5x Philko custom chips dip package (little as a ttl). They are all marked "Philko PK8701 8720"
+ * eproms a-15, a-16 and a-17
+ *
+ * Lower board contains:
+ * lots of rams
+ * 1x custom Philko chip the size of a z80. it's marked "Philko PK8703"
+ * 1x custom Philko chip the size of a z80. it's marked "Philko PK8704"
+ * 1x custom Philko chip the size of a z80. it's marked "Philko PK8705"
+ * eproms from a-18 to a-33
+ *
+ * Dumped by Corrado Tomaselli
+ */
 ROM_START( outrunb )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "a-10.bin", 0x000000, 0x10000, CRC(cddceea2) SHA1(34cb4ca61c941e96e585f3cd2aed79bdde67f8eb) )
@@ -1321,9 +1204,6 @@ ROM_START( outrunb )
 	ROM_CONTINUE(        0x50000, 0x08000 )
 ROM_END
 
-/**************************************************************************************************************************
-    Out Run hacks by Chris White (Enhanced Edition)
-*/
 ROM_START( outruneh )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "enhanced_203_epr-10380b.133", 0x000000, 0x10000, CRC(db563a0f) SHA1(06cdc53cb1e4a0f304d9e843a046338495d76e89) )
@@ -1585,14 +1465,12 @@ ROM_START( outrundxeha )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Turbo Outrun (Out Run upgrade set)
-    CPU: FD1094 (317-0118)
-     CPU BD   837-6905-12
-     VIDEO BD 837-6906-02
-*/
+/*
+ * Turbo Outrun (Out Run upgrade set)
+ * CPU: FD1094 (317-0118)
+ *  CPU BD   837-6905-12
+ *  VIDEO BD 837-6906-02
+ */
 ROM_START( toutrun )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12513.133", 0x000000, 0x10000, CRC(ae8835a5) SHA1(09573964d4f42ac0f08be3682b73e3420df27c6d) )
@@ -1643,12 +1521,12 @@ ROM_START( toutrun )
 	ROM_LOAD( "opr-12306.71",    0x50000, 0x10000, CRC(e49249fd) SHA1(ff36e4dba4e9d3d354e3dd528edeb50ad9c18ee4) )
 ROM_END
 
-/**************************************************************************************************************************
-    Turbo Outrun
-    CPU: FD1094 (317-????)
-     CPU BD   837-6905-12
-     VIDEO BD 837-6906-01
-*/
+/*
+ * Turbo Outrun
+ * CPU: FD1094 (317-????)
+ *  CPU BD   837-6905-12
+ *  VIDEO BD 837-6906-01
+ */
 ROM_START( toutrun3 )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12410.133", 0x000000, 0x10000, CRC(aa74f3e9) SHA1(2daf6b17317542063c0a40beea5b45c797192591) )
@@ -1706,12 +1584,12 @@ ROM_START( toutrun3 )
 	ROM_LOAD( "opr-12306.71",    0x50000, 0x10000, CRC(e49249fd) SHA1(ff36e4dba4e9d3d354e3dd528edeb50ad9c18ee4) )
 ROM_END
 
-/**************************************************************************************************************************
-    Turbo Outrun
-    CPU: FD1094 (317-????)
-     CPU BD   837-6905-12
-     VIDEO BD 837-6906-01
-*/
+/*
+ * Turbo Outrun
+ * CPU: FD1094 (317-????)
+ *  CPU BD   837-6905-12
+ *  VIDEO BD 837-6906-01
+ */
 ROM_START( toutrun2 )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12397.133", 0x000000, 0x10000, CRC(e4b57d7d) SHA1(62be55356c82b38ebebcc87a5458e23300019339) )
@@ -1770,14 +1648,12 @@ ROM_START( toutrun2 )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Super Hangon
-    CPU: 68000 (317-????)
-     CPU BD SUPER HANG-ON   837-6278-01 (or 837-6278-03)
-     VIDEO BD SUPER HANG-ON 837-6279-01
-*/
+/*
+ * Super Hangon
+ * CPU: 68000 (317-????)
+ *  CPU BD SUPER HANG-ON   837-6278-01 (or 837-6278-03)
+ *  VIDEO BD SUPER HANG-ON 837-6279-01
+ */
 ROM_START( shangon )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-10886.133", 0x000000, 0x10000, CRC(8be3cd36) SHA1(de96481807e782ca441d51e99f1a221bdee7d170) )
@@ -1825,12 +1701,12 @@ ROM_START( shangon )
 	ROM_RELOAD(              0x38000, 0x08000 )
 ROM_END
 
-/**************************************************************************************************************************
-    Super Hangon
-    CPU: FD1089B (317-0034)
-     CPU BD SUPER HANG-ON   837-6278-01 (or 837-6278-03)
-     VIDEO BD SUPER HANG-ON 837-6279 (or 837-6279-02, roms would be "OPR")
-*/
+/*
+ * Super Hangon
+ * CPU: FD1089B (317-0034)
+ *  CPU BD SUPER HANG-ON   837-6278-01 (or 837-6278-03)
+ *  VIDEO BD SUPER HANG-ON 837-6279 (or 837-6279-02, roms would be "OPR")
+ */
 ROM_START( shangon3 )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 ) /* 68000 code - protected */
 	ROM_LOAD16_BYTE( "epr-10789.133", 0x000000, 0x10000, CRC(6092c5ce) SHA1(dc010ab6d4dbbcb2f38de9f4f80674e9e1502dea) )
@@ -1883,12 +1759,12 @@ ROM_START( shangon3 )
 	ROM_RELOAD(              0x38000, 0x08000 )
 ROM_END
 
-/**************************************************************************************************************************
-    Super Hangon
-    CPU: FD1089B (317-0034)
-     CPU BD SUPER HANG-ON   837-6278-01 (or 837-6278-03)
-     VIDEO BD SUPER HANG-ON 837-6279 (or 837-6279-02, roms would be "OPR")
-*/
+/*
+ * Super Hangon
+ * CPU: FD1089B (317-0034)
+ *  CPU BD SUPER HANG-ON   837-6278-01 (or 837-6278-03)
+ *  VIDEO BD SUPER HANG-ON 837-6279 (or 837-6279-02, roms would be "OPR")
+ */
 ROM_START( shangon2 )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 ) /* 68000 code - protected */
 	ROM_LOAD16_BYTE( "epr-10636a.133", 0x000000, 0x10000, CRC(74a64f4f) SHA1(3266a9a3c68e147bc8626de7ec45b59fd28f9d1d) )
@@ -1941,12 +1817,12 @@ ROM_START( shangon2 )
 	ROM_RELOAD(              0x38000, 0x08000 )
 ROM_END
 
-/**************************************************************************************************************************
-    Super Hangon
-    CPU: FD1089B (317-0034)
-     CPU BD SUPER HANG-ON   837-6278-01 (or 837-6278-03)
-     VIDEO BD SUPER HANG-ON 837-6279 (or 837-6279-02, roms would be "OPR")
-*/
+/*
+ * Super Hangon
+ * CPU: FD1089B (317-0034)
+ *  CPU BD SUPER HANG-ON   837-6278-01 (or 837-6278-03)
+ *  VIDEO BD SUPER HANG-ON 837-6279 (or 837-6279-02, roms would be "OPR")
+ */
 ROM_START( shangon1 )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 ) /* 68000 code - protected */
 	ROM_LOAD16_BYTE( "epr-10636.133", 0x000000, 0x10000, CRC(e52721fe) SHA1(21f0aa14d0cbda3d762bca86efe089646031aef5) )
@@ -1999,12 +1875,12 @@ ROM_START( shangon1 )
 	ROM_RELOAD(              0x38000, 0x08000 )
 ROM_END
 
-/**************************************************************************************************************************
-    Limited Edition Hangon
-    CPU: 68000 (317-????)
-     CPU BD SUPER HANG-ON   837-6278-01 (or 837-6278-03)
-     VIDEO BD SUPER HANG-ON 837-6279 (or 837-6279-02, rom would be "OPR")
-*/
+/*
+ * Limited Edition Hangon
+ * CPU: 68000 (317-????)
+ *  CPU BD SUPER HANG-ON   837-6278-01 (or 837-6278-03)
+ *  VIDEO BD SUPER HANG-ON 837-6279 (or 837-6279-02, rom would be "OPR")
+ */
 ROM_START( shangonle )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 ) /* 68000 code  */
 	ROM_LOAD16_BYTE( "epr-13944.133", 0x000000, 0x10000, CRC(989a80db) SHA1(5026e5cf52d4fd85a0bab6c4ea7a34cf266b2a3b) )
@@ -2058,12 +1934,6 @@ ROM_START( shangonle )
 ROM_END
 
 
-
-/*************************************
- *
- *  Generic driver initialization
- *
- *************************************/
 
 static DRIVER_INIT( outrun )
 {
@@ -2134,12 +2004,6 @@ static DRIVER_INIT( shangon3 )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1986, outrun,   0,        outrun,   outrun,   outrun,   ROT0, "Sega",    "Out Run (sitdown/upright, Rev B)", 0 )
 GAME( 1986, outrunra, outrun,   outrun,   outrun,   outrun,   ROT0, "Sega",    "Out Run (sitdown/upright, Rev A)", 0 )

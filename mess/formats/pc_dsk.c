@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	formats/pc_dsk.c
-
-	PC disk images
-
-*********************************************************************/
+/*
+ * PC disk images
+ */
 
 #include <string.h>
 
@@ -128,8 +124,6 @@ static FLOPPY_CONSTRUCT(pc_dsk_construct)
 }
 
 
-
-/* ----------------------------------------------------------------------- */
 
 FLOPPY_OPTIONS_START( pc )
 	FLOPPY_OPTION( pc_dsk, "dsk\0ima\0img\0ufi\0",		"PC floppy disk image",	pc_dsk_identify, pc_dsk_construct,

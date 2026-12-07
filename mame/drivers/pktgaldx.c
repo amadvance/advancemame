@@ -1,59 +1,54 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Bryan McPhail
 /*
-
-Pocket Gal Deluxe
-Nihon System Inc., 1993
-
-This game runs on Data East hardware.
-
-PCB Layout
-----------
-
-DEC-22V0  DE-0378-2
-|-------------------------------------|
-|  M6295(2)  KG01.14F     DE102  62256|
-|  M6295(1)  MAZ-03.13F          62256|
-|                                     |
-|   32.220MHz              KG00-2.12A |
-|                                     |
-|J           DE56              DE71   |
-|A                                    |
-|M     DE153            28MHz         |
-|M                    6264     DE52   |
-|A                    6264            |
-|                                     |
-|                                     |
-|                                     |
-|DSW1                   MAZ-01.3B     |
-|     DE104  MAZ-02.2H                |
-|DSW2                   MAZ-00.1B     |
-|-------------------------------------|
-
-Notes:
-      - CPU is DE102. The clock input is 14.000MHz on pin 6
-        It's a custom-made encrypted 68000.
-        The package is a Quad Flat Pack, has 128 pins and is symmetrically square (1 1/4" square from tip to tip).
-      - M6295(1) clock: 2.01375MHz (32.220 / 16)
-        M6295(2) clock: 1.006875MHz (32.220 / 32)
-      - VSync: 58Hz
-
-
-    Driver by David Haywood and Bryan McPhail
-
-*/
+ * Pocket Gal Deluxe
+ * Nihon System Inc., 1993
+ *
+ * This game runs on Data East hardware.
+ *
+ * PCB Layout
+ *
+ * DEC-22V0  DE-0378-2
+ * |-------------------------------------|
+ * |  M6295(2)  KG01.14F     DE102  62256|
+ * |  M6295(1)  MAZ-03.13F          62256|
+ * |                                     |
+ * |   32.220MHz              KG00-2.12A |
+ * |                                     |
+ * |J           DE56              DE71   |
+ * |A                                    |
+ * |M     DE153            28MHz         |
+ * |M                    6264     DE52   |
+ * |A                    6264            |
+ * |                                     |
+ * |                                     |
+ * |                                     |
+ * |DSW1                   MAZ-01.3B     |
+ * |     DE104  MAZ-02.2H                |
+ * |DSW2                   MAZ-00.1B     |
+ * |-------------------------------------|
+ *
+ * Notes:
+ *       - CPU is DE102. The clock input is 14.000MHz on pin 6
+ *         It's a custom-made encrypted 68000.
+ *         The package is a Quad Flat Pack, has 128 pins and is symmetrically square (1 1/4" square from tip to tip).
+ *       - M6295(1) clock: 2.01375MHz (32.220 / 16)
+ *         M6295(2) clock: 1.006875MHz (32.220 / 32)
+ *       - VSync: 58Hz
+ *
+ *     Driver by David Haywood and Bryan McPhail
+ */
 
 /*
-original todo:
-    verify sound.
-
-bootleg todo:
-
-    Sound.
-    Fix GFX glitches in background of girls after each level.
-    Tidy up code.
-
-*/
+ * original todo:
+ *     verify sound.
+ *
+ * bootleg todo:
+ *
+ *     Sound.
+ *     Fix GFX glitches in background of girls after each level.
+ *     Tidy up code.
+ */
 
 #include "driver.h"
 #include "decocrpt.h"
@@ -71,14 +66,10 @@ extern void deco102_decrypt(int region, int address_xor, int data_select_xor, in
 extern UINT16* pcktgaldb_fgram;
 extern UINT16* pcktgaldb_sprites;
 
-/**********************************************************************************/
-
 static WRITE16_HANDLER(pktgaldx_oki_bank_w)
 {
 	OKIM6295_set_bank_base(1, (data & 3) * 0x40000);
 }
-
-/**********************************************************************************/
 
 static ADDRESS_MAP_START( pktgaldx_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
@@ -103,8 +94,9 @@ static ADDRESS_MAP_START( pktgaldx_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/* Pocket Gal Deluxe (bootleg!) */
-
+/**
+ * Pocket Gal Deluxe (bootleg!)
+ */
 READ16_HANDLER( pckgaldx_unknown_r )
 {
 	return 0xffff;
@@ -145,36 +137,38 @@ static ADDRESS_MAP_START( pktgaldb_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x130000, 0x130fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x120000, 0x123fff) AM_READ(MRA16_RAM)
 
-	AM_RANGE(0x140006, 0x140007) AM_READ(pckgaldx_unknown_r) // sound?
-	AM_RANGE(0x150006, 0x150007) AM_READ(pckgaldx_unknown_r) // sound?
+	AM_RANGE(0x140006, 0x140007) AM_READ(pckgaldx_unknown_r) /* sound? */
+	AM_RANGE(0x150006, 0x150007) AM_READ(pckgaldx_unknown_r) /* sound? */
 
-//  AM_RANGE(0x160000, 0x167fff) AM_READ(MRA16_RAM)
+/* AM_RANGE(0x160000, 0x167fff) AM_READ(MRA16_RAM) */
 	AM_RANGE(0x170000, 0x17ffff) AM_READ(MRA16_RAM)
 
 /*
-cpu #0 (PC=0000A0DE): unmapped program memory word read from 00167DB2 & FFFF
-cpu #0 (PC=00009DFA): unmapped program memory word read from 00167C4C & FFFF
-cpu #0 (PC=00009E58): unmapped program memory word read from 00167842 & 00FF
-cpu #0 (PC=00009E80): unmapped program memory word read from 00167842 & FF00
-cpu #0 (PC=00009AFE): unmapped program memory word read from 00167842 & 00FF
-cpu #0 (PC=00009B12): unmapped program memory word read from 00167842 & FF00
-cpu #0 (PC=0000923C): unmapped program memory word read from 00167DB2 & 00FF
-*/
+ * cpu #0 (PC=0000A0DE): unmapped program memory word read from 00167DB2 & FFFF
+ * cpu #0 (PC=00009DFA): unmapped program memory word read from 00167C4C & FFFF
+ * cpu #0 (PC=00009E58): unmapped program memory word read from 00167842 & 00FF
+ * cpu #0 (PC=00009E80): unmapped program memory word read from 00167842 & FF00
+ * cpu #0 (PC=00009AFE): unmapped program memory word read from 00167842 & 00FF
+ * cpu #0 (PC=00009B12): unmapped program memory word read from 00167842 & FF00
+ * cpu #0 (PC=0000923C): unmapped program memory word read from 00167DB2 & 00FF
+ */
 
 	/* do the 300000 addresses somehow interact with the protection addresses on this bootleg? */
 
 	AM_RANGE(0x16500A, 0x16500b) AM_READ(pckgaldx_unknown_r)
 
-	/* should we really be using these to read the i/o in the BOOTLEG?
-      these look like i/o through protection ... */
-	AM_RANGE(0x167842, 0x167843) AM_READ(input_port_2_word_r) // player controls
+	/*
+	 * should we really be using these to read the i/o in the BOOTLEG?
+	 * these look like i/o through protection ...
+	 */
+	AM_RANGE(0x167842, 0x167843) AM_READ(input_port_2_word_r) /* player controls */
 	AM_RANGE(0x167c4c, 0x167c4d) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x167db2, 0x167db3) AM_READ(input_port_0_word_r)
 
-	AM_RANGE(0x167d10, 0x167d11) AM_READ(pckgaldx_protection_r) // check code at 6ea
-	AM_RANGE(0x167d1a, 0x167d1b) AM_READ(pckgaldx_protection_r) // check code at 7C4
+	AM_RANGE(0x167d10, 0x167d11) AM_READ(pckgaldx_protection_r) /* check code at 6ea */
+	AM_RANGE(0x167d1a, 0x167d1b) AM_READ(pckgaldx_protection_r) /* check code at 7C4 */
 
-	AM_RANGE(0x300000, 0x30000f) AM_READ(MRA16_RAM) // ??
+	AM_RANGE(0x300000, 0x30000f) AM_READ(MRA16_RAM) /* ?? */
 
 	AM_RANGE(0x330000, 0x330bff) AM_READ(MRA16_RAM)
 ADDRESS_MAP_END
@@ -183,18 +177,20 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( pktgaldb_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 
 	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0x100000, 0x100fff) AM_WRITE(MWA16_RAM) AM_BASE(&pcktgaldb_fgram) // fgram on original?
-	AM_RANGE(0x102000, 0x102fff) AM_WRITE(MWA16_RAM) // bgram on original?
+	AM_RANGE(0x100000, 0x100fff) AM_WRITE(MWA16_RAM) AM_BASE(&pcktgaldb_fgram) /* fgram on original? */
+	AM_RANGE(0x102000, 0x102fff) AM_WRITE(MWA16_RAM) /* bgram on original? */
 	AM_RANGE(0x120000, 0x123fff) AM_WRITE(MWA16_RAM)AM_BASE(&pcktgaldb_sprites)
-	AM_RANGE(0x130000, 0x130fff) AM_WRITE(MWA16_RAM) // palette on original?
-	AM_RANGE(0x140000, 0x140003) AM_WRITE(MWA16_RAM) // sound?
-	AM_RANGE(0x140008, 0x140009) AM_WRITE(MWA16_RAM) // sound?
-	AM_RANGE(0x150000, 0x150003) AM_WRITE(MWA16_RAM) // sound?
+	AM_RANGE(0x130000, 0x130fff) AM_WRITE(MWA16_RAM) /* palette on original? */
+	AM_RANGE(0x140000, 0x140003) AM_WRITE(MWA16_RAM) /* sound? */
+	AM_RANGE(0x140008, 0x140009) AM_WRITE(MWA16_RAM) /* sound? */
+	AM_RANGE(0x150000, 0x150003) AM_WRITE(MWA16_RAM) /* sound? */
 
 	/* or maybe protection writes go to sound ... */
 	AM_RANGE(0x160000, 0x167fff) AM_WRITE(MWA16_RAM)
-//cpu #0 (PC=00009246): unmapped program memory word write to 00167942 = 0000 & FFFF
-//cpu #0 (PC=0000924E): unmapped program memory word write to  = 0000 & FFFF
+/*
+ * cpu #0 (PC=00009246): unmapped program memory word write to 00167942 = 0000 & FFFF
+ * cpu #0 (PC=0000924E): unmapped program memory word write to  = 0000 & FFFF
+ */
 	AM_RANGE(0x16500a, 0x16500b) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x166800, 0x166801) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x167942, 0x167943) AM_WRITE(MWA16_RAM)
@@ -203,10 +199,8 @@ static ADDRESS_MAP_START( pktgaldb_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 
 	AM_RANGE(0x300000, 0x30000f) AM_WRITE(MWA16_RAM)
 
-	AM_RANGE(0x330000, 0x330bff) AM_WRITE(MWA16_RAM) AM_WRITE(paletteram16_xRGB_w) AM_BASE(&paletteram16) // extra colours?
+	AM_RANGE(0x330000, 0x330bff) AM_WRITE(MWA16_RAM) AM_WRITE(paletteram16_xRGB_w) AM_BASE(&paletteram16) /* extra colours? */
 ADDRESS_MAP_END
-
-/**********************************************************************************/
 
 INPUT_PORTS_START( pktgaldx )
 	PORT_START	/* 16bit */
@@ -447,7 +441,7 @@ ROM_START( pktgaldb )
 	ROM_LOAD16_BYTE( "5.bin", 0x00001, 0x80000, CRC(64cb4c33) SHA1(02f988f558113dd9a77079dee59e23583394fa98) )
 
 	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) /* Oki samples */
-	ROM_LOAD( "kg01.14f",    0x00000, 0x20000, CRC(8a106263) SHA1(229ab17403c2b8f4e89a90a8cda2f3c3a4b55d9e) ) // 1.bin on the bootleg
+	ROM_LOAD( "kg01.14f",    0x00000, 0x20000, CRC(8a106263) SHA1(229ab17403c2b8f4e89a90a8cda2f3c3a4b55d9e) ) /* 1.bin on the bootleg */
 
 	ROM_REGION( 0x400000, REGION_GFX1, 0 )
 	ROM_LOAD16_BYTE( "11.bin",    0x000000, 0x80000, CRC(a8c8f1fd) SHA1(9fd5fa500967a1bd692abdbeef89ce195c8aecd4) )

@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/****************************************************************************
-
-	pile.h
-
-	Utility code to implement "piles"; blocks of data that are built up
-	and then detached
-
-****************************************************************************/
+/*
+ * Utility code to implement "piles"; blocks of data that are built up
+ * and then detached
+ */
 
 #include <string.h>
 #include <stdio.h>

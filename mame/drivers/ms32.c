@@ -1,493 +1,451 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Paul Priest, Luca Elia, Andrea Bogazzi, Andrea Mazzoleni
-/* Jaleco MegaSystem 32
-
- Ported from current MAME (ms32.cpp: David Haywood, Paul Priest, Andrea Bogazzi).
-
-
- - hardware tests are needed to establish how the mixing really works (and interrupt source etc.)
-
-Used by Jaleco in the Mid-90's this system, based on the V70 processor consisted
-of a two board set up, the first a standard mainboard and the second a 'cartridge'
-
-The actual Mega System 32 PCB mobo only outputs mono sound.  There is a connector on
-the PCB for a second speaker but it is still only in mono (no stereo effects in the music).
-
--- Hardware Information (from Guru) --
-
-MS32 Motherboard
-----------------
-
-PCB ID  : MB-93140A EB91022-20079-1
-CPU     : NEC D70632GD-20 (V70)
-SOUND   : Z80, YMF271, YAC513
-OSC     : 48.000MHz, 16.9344MHz, 40.000MHz
-RAM     : Cypress CY7C199-25 (x10)
-          Sharp LH528256-70 (x5)
-          Sharp LH5168D-10 (x1)
-          OKI M511664-80 (x8)
-DIPs    : 8 position (x3)
-OTHER   : 5.5v battery
-          Some PALs
-          2 pin connector for right speaker (sound out is STEREO)
-
-          Custom chips:
-                       JALECO SS91022-01 (208 PIN PQFP)
-                       JALECO SS91022-02 (100 PIN PQFP)
-                       JALECO SS91022-03 (176 PIN PQFP) *
-                       JALECO SS91022-05 (120 PIN PQFP) *
-                       JALECO SS91022-07 (208 PIN PQFP)
-                       JALECO GS91022-01 (120 PIN PQFP)
-                       JALECO GS91022-02 (160 PIN PQFP)
-                       JALECO GS91022-03 (100 PIN PQFP)
-                       JALECO GS91022-04 (100 PIN PQFP) *
-
-ROMs:     None
-
-Chips marked * also appear on a non-MegaSystem 32 Tetris 2 Plus board
-
-MS32 Cartridge
---------------
-
-Game Roms + Custom Chip
-
-The Custom chip provides the encryption:
-
-Desert War       - Custom chip: JALECO SS91022-10 9513EV 367821 06441
-Game Paradise    - Custom chip: JALECO SS91022-10 9515EV 420201 06441
-Gratia (set 2)   - Custom chip: JALECO SS91022-10 9513EV 370121 06441
-Tetris Plus 2    - Custom chip: JALECO SS91022-10 9513EV 370121 06441
-Best Bout Boxing - Custom chip: JALECO SS92046-01 9338EV 436091 06441
-H.Quiz Nettou    - Custom chip: JALECO SS92046-01 9338EV 436091 06441
-PK Soccer V2     - Custom chip: JALECO SS92046-01 9338EV 436091 06441
-Tetris Plus      - Custom chip: JALECO SS92046-01 9412EV 450891 06441
-Angel Kiss       - Custom chip: JALECO SS92047-01 9423EV 450891 06441
-Gratia (set 1)   - Custom chip: JALECO SS92047-01 9423EV 450891 06441
-Kirara Star      - Custom chip: JALECO SS92047-01 9425EV 367821 06441
-P47-Aces         - Custom chip: JALECO SS92048-01 9410EV 436091 06441
-
-Custom chips are 144 pin PQFP, some times mounted on a small plug-in board silkscreened SE93139 EB91022-30056
-Other examples are surface mounted directly the to ROM cart.
-
-others are unknown
-
-Notes
------
-
-Some of the ROMs for each game are encrypted:
-  16x16x8 'Scroll' Tiles (Non-Roz BG Layer)
-  8x8x8 'Ascii' Tiles (FG Layer)
-
-Some games have been released with different custom chips.
-The program ROMs are the same, as is all non encrypted graphics data.
-It's been verified that when the encrypted data is decrypted with it's respective algorithms
-the data in both sets match 100%
-
-
-TODO / Notes
-------------
-
-Z80 + Sound Bits
-
-Priorities (code in tetrisp2.cpp doesn't use all of the priority RAM.. and doesn't work here)
- - some games require completely reversed list processing!
-
-DIP switches/inputs in t2m32 and f1superb
-some games (hayaosi2) don't seem to have service mode even if it's listed among the DIPs
-service mode is still accessible through F1 though
-
-Fix Anything Else (Palette etc.)
-
-
-Not sure about the main "global brightness" control register, I don't think it can make the palette
-completely black because of kirarast attract mode, so I'm making it cut by 50% at most.
- - brightness control also breaks other games in various places, eg gametngk everything going dark
-   when bomb is used, p47 aces intro?
-
-gametngk seems to need some kind of shadow sprites but the only difference in the sprite attributes is one of the
-    priority bits, forcing sprites of that priority to be shadows doesn't work
-tetrisp needs shadows as well, see the game selection screen.
-
-The above might be related to the second "global brightness" control register, which is 000000 in all games
-except gametngk, tetrisp, tp2m32 and gratia.
-
-horizontal position of tx and bg tilemaps is off by 1 pixel in some games
-
-bbbxing: some sprite/roz/bg alignment issues
-
-gratia: at the beginning of a level it shows the level name in the bottom right corner, scrolling it up
-    and making the score display scroll out of the screen. Is this correct or should there be a raster
-    effect keeping the score on screen? And why didn't they just use sprites to do that?
-
-gratia: the 3d sky shown at the beginning of the game has a black gap near the end. It would not be visible
-    if I made the "global brightness" register cut to 100% instead of 50%. Mmmm...
-
-gratia: the 3d sky seems to be the only place needed the "wrap" parameter to draw_roz to be set. All other
-    games work fine with it not set, and there are many places where it definitely must not be set.
-
-gratia: at the beginning of the game, before the sky appears, the city background appears for
-    an instant. Missing layer enable register?
-
-background color: pen 0 is correct for gametngk. Maybe it depends on the layer priority order?
-
-roz layer wrapping: currently it's always ON, breaking places where it gets very small so it gets
-    repeated on the screen (p47aces, kirarast, bbbxing, gametngk need it OFF).
-    gratia and desertwr need it ON.
-
-there are sprite lag issues - sprites should be framebuffered
-
-missing clipping window effect in gametngk intro
-
-f1superb - network link not emulated (MCU on the F1-93159 I/O board is not dumped)
-         - steering shock and seat motor outputs not hooked up
-         - priority RAM output bits 1-0 ignored, "effect" outputs drawn at half brightness
-         - math coprocessor unidentified and clock unknown
-
-Jaleco Megasystem 32 Game List - thanks to Yasuhiro
----------------------------------------------------
-
-P-47 Aces (p47aces)
-Game Tengoku / Game Paradise (gametngk)
-Tetris Plus (tetrisp)
-Tetris Plus 2 (tp2m32)
-Best Bout Boxing (bbbxing)
-Wangan Sensou / Desert War (desertwr)
-Second Earth Gratia (92047-01 version) (gratia)
-Second Earth Gratia (91022-10 version) (gratiaa)
-F-1 Super Battle (f1superb)
-
-Idol Janshi Su-Chi-Pi 2 (suchie2)
-Ryuusei Janshi Kirara Star (kirarast)
-Mahjong Angel Kiss (akiss)
-Vs. Janshi Brand New Stars (bnstars)
-
-
-Hayaoshi Quiz Nettou Namahousou (hayaosi3)
-Hayaoshi Quiz Grand Champion Taikai (hayaosi2)
-
-Not Dumped:
-
-Super Strong Warriors
-Shutokou Red Zone / Super Circuit Red Zone
-
-NOTE: Several games use the ROM cart board number for the EPROM numbers.  Though several
-      use MB93166 for the MB-94166 cart
-
-************************************************************************************
-
-Notes from Charles MacDonald
-
-----------------------------------------------------------------------------
- Z80 communication
- ----------------------------------------------------------------------------
-
- The system has two 8-bit registers which store bytes going from the Z80
- to the V70 and vice-versa.
-
- V70 side
-
- $FC800000 : Writes load the Z80 sound latch and trigger a NMI.
-
-             Reads return D31-D16 = open bus, D15-D0 = $FFFF.
-
- $FD000000 : Reads return D31-D16 = open bus, D15-D8 = $FF, and
-             D7-D0 =  V70 sound latch, inverted.
-
-             Writes halt the system.
-
- Z80 side
-
-     $3F10 : Reads return the contents of the Z80 sound latch, inverted.
-             Writes load the V70 sound latch.
-
- To handle the inversion of sound latch data, both CPUs should invert the
- data read from their respective read addresses.
-
- *** Does NMI stay low such that further NMIs can't occur until it's ACK'd?
-
-     Well, reading 3F10-3F1F allows further NMIs which are otherwise masked.
-
-     Is /NMI line really physically held low during this time?
-     Or is there just a flip-flop that remains set until read, which
-     gates NMI?
-
- *** Does $3F10 cause interrupt on V60 side when accessed? Or $3F20?
-     Could 3F20 be a V70-side interrupt request clear register?
-
- ----------------------------------------------------------------------------
- Sound reset register
- ----------------------------------------------------------------------------
-
- Writing a '1' to bit 0 of $FCE00038 temporarily pulses the Z80 /RESET pin
- low for approximately one second, at which point it goes high again and the
- Z80 resumes operation.
-
- Setting this bit does *not* keep the Z80 reset for the duration that
- it is set. It's function is that of a trigger for an automatically timed
- reset pulse.
-
- *** Measure /RESET pulse width in units of Z80 clocks.
-
- ----------------------------------------------------------------------------
- V70 memory map
- ----------------------------------------------------------------------------
-
- Overview
-
- The hardware maps memory and other devices to a 64MB chunk that is
- repeatedly mirrored throughout the last 1GB of the address space.
-
- The system is set up so the V70 is halted when it accesses an unused
- memory address or accesses it in an unintended way (reading write-only
- locations, writing to read-only locations). Shortly thereafter the
- watchdog resets the system due to inactivity.
-
- The V70 data bus is 32-bit but is connected to a mix of 8, 16, and 32-bit
- hardware. The undriven data bus bits tend to float high, though my
- board had a lot of extra pull-up resistors someone added in one of
- the expansion sockets. I'll try to give approximate garbage values read
- from these locations when possible.
-
- V70 memory map
-
- C0000000-FBFFFFFF : Mirror of FC000000-FFFFFFFF
-
- Range               Acc  Repeat  Size  Width Description
-
- FC000000-FC1FFFFF : R/W : 32K  : 8K   : 8  : NVRAM
- FC600000-FC7FFFFF : R/W : ---  : ---  : -- : Unused (return $FFFFFFFF)
- FC800000-FC9FFFFF : R/W : 4b   :      : 16 : Z80 sound latch (out)
- FCC00000-FCDFFFFF : R/W : 32b  :      : 32 : I/O area
- FCE00000-FCFFFFFF : W/O : 8K   : 4K   : 16 : Video registers
- FD000000-FD03FFFF : R/O : 4b   :      : 16 : Z80 sound latch (in)
- FD180000-FD1BFFFF : R/W : 32K  : 8K   : 8  : Priority RAM
- FD400000-FD5FFFFF : R/W : 256K : 128K : 16 : Color RAM
- FE000000-FE1FFFFF : R/W : 128K : 64K  : 16 : Rotate RAM
- FE200000-FE3FFFFF : R/W : 8K   : 4K   : 16 : Line RAM
- FE800000-FE9FFFFF : R/W : 256K : 128K : 16 : Object RAM
- FEC00000-FEDFFFFF : R/W : 64K  : 32K  : 16 : ASCII RAM / Scroll RAM
- FEE00000-FEEFFFFF : R/W : 128K : 128K : 32 : Work RAM
- FF000000-FFFFFFFF : R/O : 2MB  : 2MB  : 32 : Program ROM
-
- For example, the object RAM is 128Kx16, mapped to D15-D0 of each word.
- This corresponds to a 256K space (128K x 32-bits, 16 of which are used)
- that repeats every 256K within FE800000-FE9FFFFF.
-
- 1.) Data written to the LSB is stored inverted in $3F10 and triggers NMI.
-     Writing to D15-D8 does nothing and value read is $FF.
-     Writing to D31-D16 resets the machine, values read are open bus (opcodes).
-
- All items listed are repeatedly mirrored throughout the memory ranges
- they are assigned to.
-
- This is the memory map for a Desert War boardset. Other games can add
- additional hardware on the ROM board which take up memory ranges not listed
- here. Consider it to be the memory map for a stock Mega System 32 mainboard.
-
- ----------------------------------------------------------------------------
- I/O ports
- ----------------------------------------------------------------------------
-
- The I/O area consists of 16 word locations that are mirrored repeatedly
- throughout the range they are mapped to:
-
- FCC00000 : ?
- FCC00004 : Player 1, 2 and control panel inputs
- FCC00008 : ?
- FCC0000C : ?
- FCC00010 : DIP switch inputs
- FCC00014 : ?
- FCC00018 : ?
- FCC0001C : ?
-
- Input details
-
- FCC00004 : ---- ---- ---- ---- ---- ---- 4321 rldu : 1P buttons, joystick
-          : ---- ---- ---- ---- 4321 rldu ---- ---- : 2P buttons, joystick
-          : ---- ---- ---- --21 ---- ---- ---- ---- : 2P coin, 1P coin
-          : ---- ---- ---- ts-- ---- ---- ---- ---- : Test, service
-          : ---- ---- --21 ---- ---- ---- ---- ---- : 2P start, 1P start
-
- * All inputs are active-high (1= switch released, 0= switch pressed)
-
- * When the TILT input is asserted, the system is reset. This continues
-   until TILT is released. The state of TILT cannot be read.
-
- FCC00010 : ---- ---- ---- ---- ---- ---- 1234 5678 : DIP SW2 #1-8
-          : ---- ---- ---- ---- 1234 5678 ---- ---- : DIP SW1 #1-8
-          : ---- ---- 1234 5678 ---- ---- ---- ---- : DIP SW3 #1-8
-
- * All inputs are active-low (1= switch OFF, 0= switch ON)
-
-
- ----------------------------------------------------------------------------
- System and video registers
- ----------------------------------------------------------------------------
-
- This area is 8K long and repeats every 8K. All registers are write-only
- and are mapped to D15-D0 of each word.
-
- $FCE00000 : Screen mode control
-
- D0 : Dot clock control (1= 24 KHz?, 0= 15 KHz)
-
- $FCE00004 : Horizontal timing
- $FCE00008 : Horizontal timing
- $FCE0000C : Horizontal timing
- $FCE00010 : Horizontal viewport start
- $FCE00014 : Frame height
- $FCE00018 : Display height
- $FCE0001C : Horizontal positioning
- $FCE00020 : Fine positioning adjust
-
- $FCE00045 : IRQ acknowledge
- $FCE00038 : Sound CPU reset
- $FCE00050 : Watchdog reset
- $FCE006xx : ROZ
-
- $FCE00A00 : Text layer horizontal scroll #1
- $FCE00A04 : Text layer vertical scroll #1
- $FCE00A08 : Text layer horizontal scroll #2
- $FCE00A0C : Text layer vertical scroll #2
-
- $FCE00A2x : BG layer
- $FCE00A7C : Layer related
- $FCE00Exx : Coin meter + lockout
-
- ----------------------------------------------------------------------------
- NVRAM
- ----------------------------------------------------------------------------
-
- NVRAM is 8K, occupying D7-D0 of each word. It is mirrored every 8K-words
- (32K bytes) in memory.
-
- Remaining data bits return $FFFFF4xx.
-
- The NVRAM consists of a low-power 8K SRAM connected to a .1F capacitor for
- short-term data retention and a CR2032 lithium battery for long-term
- retention. It also has a write inhibit circuit to protect RAM from spurious
- writes when the voltage drops low enough to trigger a system reset.
- During normal operation the write protection is transparent to the
- programmer and the SRAM can be accessed normally.
-
- ----------------------------------------------------------------------------
- Priority RAM
- ----------------------------------------------------------------------------
-
- Priority RAM is 8K, occupying D7-D0 of each word. It is mirrored
- every 8K-words (32K bytes) in memory.
-
- Remaining data bits return $00FFFFxx.
-
- Note that the priority RAM chip is actually 32K. The upper address lines
- are tied low or high, so perhaps priority RAM is banked.
-
- ----------------------------------------------------------------------------
- Color RAM
- ----------------------------------------------------------------------------
-
- Color RAM is implemented with three 32Kx8 SRAMs. Every eight-byte area
- within color RAM addresses one location in color RAM. The red and green
- color RAMs are connected in parallel to D15-D0 respectively for even words,
- and the blue color RAM is connected to D7-D0 for odd words:
-
-        MSB                                  LSB
- +$00 : ---- ---- ---- ---- rrrr rrrr gggg gggg : Red, green components
- +$04 : ---- ---- ---- ---- ---- ---- bbbb bbbb : Blue component
-
- - = Bit isn't used. Usually returns '1'.
-
- The color RAM area is 256K in size (32K entries x 8 bytes per entry) and
- is mirrored every 256K bytes in memory.
-
- ----------------------------------------------------------------------------
- Rotate RAM
- ----------------------------------------------------------------------------
-
- Rotate RAM is 64K, occupying D15-D0 of each word. It is mirrored every
- 64K-words (128K bytes) in memory.
-
- Remaining data bits return $00FFxxxx or $0000xxxx randomly.
-
- ----------------------------------------------------------------------------
- Object RAM
- ----------------------------------------------------------------------------
-
- Object RAM is 128K, occupying D15-D0 of each word. It is mirrored every
- 128K-words (256K bytes) in memory.
-
- Remaining data bits return $FFFFxxxx.
-
- ----------------------------------------------------------------------------
- ASCII / Scroll RAM
- ----------------------------------------------------------------------------
-
- ASCII / Scroll RAM is 32K, occupying D15-D0 of each word. It is mirrored
- every 64K-words (128K bytes) in memory.
-
- Remaining data bits return $0000xxxx.
-
- ----------------------------------------------------------------------------
- Work RAM
- ----------------------------------------------------------------------------
-
- Work RAM is 128K, occupying D31-D0 of each word. It is mirrored every 128K
- bytes in memory.
-
- ----------------------------------------------------------------------------
- Program ROM
- ----------------------------------------------------------------------------
-
- Program ROM is 512K, occupying D31-D0 of each word. It is mirrored every
- 512K bytes in memory.
-
- ----------------------------------------------------------------------------
- CPU information
- ----------------------------------------------------------------------------
-
- Main CPU:  NEC uPD70632GD-20 (200-pin PQFP, 20 MHz)
-
- * The value of PIR for this particular chip is $00007007.
-
- * The instruction MOV.D with a register operand uses the register
-   pair "rn:rn+1" as the source data. R31 is a special case; the second
-   register of the pair is still R31 rather than wrapping to R0.
-
-   mov.d r2, [r0]       ; Write pair R2:R3 to [R0]
-   mov.d r3, [r0]       ; Write pair R3:R4 to [R0]
-   mov.d r31, [r0]      ; Write pair R31:R31 to [R0]
-
-   Using the immediate or quick immediate addressing mode for the source
-   operand causes an Addressing Mode exception, just like the uPD70616.
-
- Sound CPU: Zilog Z80840008PSC (40-pin DIP, 8 MHz)
-
- * NMOS type. Undocumented instruction "out (c), 0" functions normally.
-
-*/
-
-/********** BITS & PIECES **********/
+/*
+ * Jaleco MegaSystem 32
+ *
+ *  Ported from current MAME (ms32.cpp: David Haywood, Paul Priest, Andrea Bogazzi).
+ *
+ *  - hardware tests are needed to establish how the mixing really works (and interrupt source etc.)
+ *
+ * Used by Jaleco in the Mid-90's this system, based on the V70 processor consisted
+ * of a two board set up, the first a standard mainboard and the second a 'cartridge'
+ *
+ * The actual Mega System 32 PCB mobo only outputs mono sound.  There is a connector on
+ * the PCB for a second speaker but it is still only in mono (no stereo effects in the music).
+ *
+ * -- Hardware Information (from Guru) --
+ *
+ * MS32 Motherboard
+ *
+ * PCB ID  : MB-93140A EB91022-20079-1
+ * CPU     : NEC D70632GD-20 (V70)
+ * SOUND   : Z80, YMF271, YAC513
+ * OSC     : 48.000MHz, 16.9344MHz, 40.000MHz
+ * RAM     : Cypress CY7C199-25 (x10)
+ *           Sharp LH528256-70 (x5)
+ *           Sharp LH5168D-10 (x1)
+ *           OKI M511664-80 (x8)
+ * DIPs    : 8 position (x3)
+ * OTHER   : 5.5v battery
+ *           Some PALs
+ *           2 pin connector for right speaker (sound out is STEREO)
+ *
+ *           Custom chips:
+ *                        JALECO SS91022-01 (208 PIN PQFP)
+ *                        JALECO SS91022-02 (100 PIN PQFP)
+ *                        JALECO SS91022-03 (176 PIN PQFP) *
+ *                        JALECO SS91022-05 (120 PIN PQFP) *
+ *                        JALECO SS91022-07 (208 PIN PQFP)
+ *                        JALECO GS91022-01 (120 PIN PQFP)
+ *                        JALECO GS91022-02 (160 PIN PQFP)
+ *                        JALECO GS91022-03 (100 PIN PQFP)
+ *                        JALECO GS91022-04 (100 PIN PQFP) *
+ *
+ * ROMs:     None
+ *
+ * Chips marked * also appear on a non-MegaSystem 32 Tetris 2 Plus board
+ *
+ * MS32 Cartridge
+ *
+ * Game Roms + Custom Chip
+ *
+ * The Custom chip provides the encryption:
+ *
+ * Desert War       - Custom chip: JALECO SS91022-10 9513EV 367821 06441
+ * Game Paradise    - Custom chip: JALECO SS91022-10 9515EV 420201 06441
+ * Gratia (set 2)   - Custom chip: JALECO SS91022-10 9513EV 370121 06441
+ * Tetris Plus 2    - Custom chip: JALECO SS91022-10 9513EV 370121 06441
+ * Best Bout Boxing - Custom chip: JALECO SS92046-01 9338EV 436091 06441
+ * H.Quiz Nettou    - Custom chip: JALECO SS92046-01 9338EV 436091 06441
+ * PK Soccer V2     - Custom chip: JALECO SS92046-01 9338EV 436091 06441
+ * Tetris Plus      - Custom chip: JALECO SS92046-01 9412EV 450891 06441
+ * Angel Kiss       - Custom chip: JALECO SS92047-01 9423EV 450891 06441
+ * Gratia (set 1)   - Custom chip: JALECO SS92047-01 9423EV 450891 06441
+ * Kirara Star      - Custom chip: JALECO SS92047-01 9425EV 367821 06441
+ * P47-Aces         - Custom chip: JALECO SS92048-01 9410EV 436091 06441
+ *
+ * Custom chips are 144 pin PQFP, some times mounted on a small plug-in board silkscreened SE93139 EB91022-30056
+ * Other examples are surface mounted directly the to ROM cart.
+ *
+ * others are unknown
+ *
+ * Notes
+ *
+ * Some of the ROMs for each game are encrypted:
+ *   16x16x8 'Scroll' Tiles (Non-Roz BG Layer)
+ *   8x8x8 'Ascii' Tiles (FG Layer)
+ *
+ * Some games have been released with different custom chips.
+ * The program ROMs are the same, as is all non encrypted graphics data.
+ * It's been verified that when the encrypted data is decrypted with it's respective algorithms
+ * the data in both sets match 100%
+ *
+ * TODO / Notes
+ *
+ * Z80 + Sound Bits
+ *
+ * Priorities (code in tetrisp2.cpp doesn't use all of the priority RAM.. and doesn't work here)
+ *  - some games require completely reversed list processing!
+ *
+ * DIP switches/inputs in t2m32 and f1superb
+ * some games (hayaosi2) don't seem to have service mode even if it's listed among the DIPs
+ * service mode is still accessible through F1 though
+ *
+ * Fix Anything Else (Palette etc.)
+ *
+ * Not sure about the main "global brightness" control register, I don't think it can make the palette
+ * completely black because of kirarast attract mode, so I'm making it cut by 50% at most.
+ *  - brightness control also breaks other games in various places, eg gametngk everything going dark
+ *    when bomb is used, p47 aces intro?
+ *
+ * gametngk seems to need some kind of shadow sprites but the only difference in the sprite attributes is one of the
+ *     priority bits, forcing sprites of that priority to be shadows doesn't work
+ * tetrisp needs shadows as well, see the game selection screen.
+ *
+ * The above might be related to the second "global brightness" control register, which is 000000 in all games
+ * except gametngk, tetrisp, tp2m32 and gratia.
+ *
+ * horizontal position of tx and bg tilemaps is off by 1 pixel in some games
+ *
+ * bbbxing: some sprite/roz/bg alignment issues
+ *
+ * gratia: at the beginning of a level it shows the level name in the bottom right corner, scrolling it up
+ *     and making the score display scroll out of the screen. Is this correct or should there be a raster
+ *     effect keeping the score on screen? And why didn't they just use sprites to do that?
+ *
+ * gratia: the 3d sky shown at the beginning of the game has a black gap near the end. It would not be visible
+ *     if I made the "global brightness" register cut to 100% instead of 50%. Mmmm...
+ *
+ * gratia: the 3d sky seems to be the only place needed the "wrap" parameter to draw_roz to be set. All other
+ *     games work fine with it not set, and there are many places where it definitely must not be set.
+ *
+ * gratia: at the beginning of the game, before the sky appears, the city background appears for
+ *     an instant. Missing layer enable register?
+ *
+ * background color: pen 0 is correct for gametngk. Maybe it depends on the layer priority order?
+ *
+ * roz layer wrapping: currently it's always ON, breaking places where it gets very small so it gets
+ *     repeated on the screen (p47aces, kirarast, bbbxing, gametngk need it OFF).
+ *     gratia and desertwr need it ON.
+ *
+ * there are sprite lag issues - sprites should be framebuffered
+ *
+ * missing clipping window effect in gametngk intro
+ *
+ * f1superb - network link not emulated (MCU on the F1-93159 I/O board is not dumped)
+ *          - steering shock and seat motor outputs not hooked up
+ *          - priority RAM output bits 1-0 ignored, "effect" outputs drawn at half brightness
+ *          - math coprocessor unidentified and clock unknown
+ *
+ * Jaleco Megasystem 32 Game List - thanks to Yasuhiro
+ *
+ * P-47 Aces (p47aces)
+ * Game Tengoku / Game Paradise (gametngk)
+ * Tetris Plus (tetrisp)
+ * Tetris Plus 2 (tp2m32)
+ * Best Bout Boxing (bbbxing)
+ * Wangan Sensou / Desert War (desertwr)
+ * Second Earth Gratia (92047-01 version) (gratia)
+ * Second Earth Gratia (91022-10 version) (gratiaa)
+ * F-1 Super Battle (f1superb)
+ *
+ * Idol Janshi Su-Chi-Pi 2 (suchie2)
+ * Ryuusei Janshi Kirara Star (kirarast)
+ * Mahjong Angel Kiss (akiss)
+ * Vs. Janshi Brand New Stars (bnstars)
+ *
+ * Hayaoshi Quiz Nettou Namahousou (hayaosi3)
+ * Hayaoshi Quiz Grand Champion Taikai (hayaosi2)
+ *
+ * Not Dumped:
+ *
+ * Super Strong Warriors
+ * Shutokou Red Zone / Super Circuit Red Zone
+ *
+ * NOTE: Several games use the ROM cart board number for the EPROM numbers.  Though several
+ *       use MB93166 for the MB-94166 cart
+ *
+ * Notes from Charles MacDonald
+ *
+ *  Z80 communication
+ *
+ *  The system has two 8-bit registers which store bytes going from the Z80
+ *  to the V70 and vice-versa.
+ *
+ *  V70 side
+ *
+ *  $FC800000 : Writes load the Z80 sound latch and trigger a NMI.
+ *
+ *              Reads return D31-D16 = open bus, D15-D0 = $FFFF.
+ *
+ *  $FD000000 : Reads return D31-D16 = open bus, D15-D8 = $FF, and
+ *              D7-D0 =  V70 sound latch, inverted.
+ *
+ *              Writes halt the system.
+ *
+ *  Z80 side
+ *
+ *      $3F10 : Reads return the contents of the Z80 sound latch, inverted.
+ *              Writes load the V70 sound latch.
+ *
+ *  To handle the inversion of sound latch data, both CPUs should invert the
+ *  data read from their respective read addresses.
+ *
+ *  *** Does NMI stay low such that further NMIs can't occur until it's ACK'd?
+ *
+ *      Well, reading 3F10-3F1F allows further NMIs which are otherwise masked.
+ *
+ *      Is /NMI line really physically held low during this time?
+ *      Or is there just a flip-flop that remains set until read, which
+ *      gates NMI?
+ *
+ *  *** Does $3F10 cause interrupt on V60 side when accessed? Or $3F20?
+ *      Could 3F20 be a V70-side interrupt request clear register?
+ *
+ *  Sound reset register
+ *
+ *  Writing a '1' to bit 0 of $FCE00038 temporarily pulses the Z80 /RESET pin
+ *  low for approximately one second, at which point it goes high again and the
+ *  Z80 resumes operation.
+ *
+ *  Setting this bit does *not* keep the Z80 reset for the duration that
+ *  it is set. It's function is that of a trigger for an automatically timed
+ *  reset pulse.
+ *
+ *  *** Measure /RESET pulse width in units of Z80 clocks.
+ *
+ *  V70 memory map
+ *
+ *  Overview
+ *
+ *  The hardware maps memory and other devices to a 64MB chunk that is
+ *  repeatedly mirrored throughout the last 1GB of the address space.
+ *
+ *  The system is set up so the V70 is halted when it accesses an unused
+ *  memory address or accesses it in an unintended way (reading write-only
+ *  locations, writing to read-only locations). Shortly thereafter the
+ *  watchdog resets the system due to inactivity.
+ *
+ *  The V70 data bus is 32-bit but is connected to a mix of 8, 16, and 32-bit
+ *  hardware. The undriven data bus bits tend to float high, though my
+ *  board had a lot of extra pull-up resistors someone added in one of
+ *  the expansion sockets. I'll try to give approximate garbage values read
+ *  from these locations when possible.
+ *
+ *  V70 memory map
+ *
+ *  C0000000-FBFFFFFF : Mirror of FC000000-FFFFFFFF
+ *
+ *  Range               Acc  Repeat  Size  Width Description
+ *
+ *  FC000000-FC1FFFFF : R/W : 32K  : 8K   : 8  : NVRAM
+ *  FC600000-FC7FFFFF : R/W : ---  : ---  : -- : Unused (return $FFFFFFFF)
+ *  FC800000-FC9FFFFF : R/W : 4b   :      : 16 : Z80 sound latch (out)
+ *  FCC00000-FCDFFFFF : R/W : 32b  :      : 32 : I/O area
+ *  FCE00000-FCFFFFFF : W/O : 8K   : 4K   : 16 : Video registers
+ *  FD000000-FD03FFFF : R/O : 4b   :      : 16 : Z80 sound latch (in)
+ *  FD180000-FD1BFFFF : R/W : 32K  : 8K   : 8  : Priority RAM
+ *  FD400000-FD5FFFFF : R/W : 256K : 128K : 16 : Color RAM
+ *  FE000000-FE1FFFFF : R/W : 128K : 64K  : 16 : Rotate RAM
+ *  FE200000-FE3FFFFF : R/W : 8K   : 4K   : 16 : Line RAM
+ *  FE800000-FE9FFFFF : R/W : 256K : 128K : 16 : Object RAM
+ *  FEC00000-FEDFFFFF : R/W : 64K  : 32K  : 16 : ASCII RAM / Scroll RAM
+ *  FEE00000-FEEFFFFF : R/W : 128K : 128K : 32 : Work RAM
+ *  FF000000-FFFFFFFF : R/O : 2MB  : 2MB  : 32 : Program ROM
+ *
+ *  For example, the object RAM is 128Kx16, mapped to D15-D0 of each word.
+ *  This corresponds to a 256K space (128K x 32-bits, 16 of which are used)
+ *  that repeats every 256K within FE800000-FE9FFFFF.
+ *
+ *  1.) Data written to the LSB is stored inverted in $3F10 and triggers NMI.
+ *      Writing to D15-D8 does nothing and value read is $FF.
+ *      Writing to D31-D16 resets the machine, values read are open bus (opcodes).
+ *
+ *  All items listed are repeatedly mirrored throughout the memory ranges
+ *  they are assigned to.
+ *
+ *  This is the memory map for a Desert War boardset. Other games can add
+ *  additional hardware on the ROM board which take up memory ranges not listed
+ *  here. Consider it to be the memory map for a stock Mega System 32 mainboard.
+ *
+ *  I/O ports
+ *
+ *  The I/O area consists of 16 word locations that are mirrored repeatedly
+ *  throughout the range they are mapped to:
+ *
+ *  FCC00000 : ?
+ *  FCC00004 : Player 1, 2 and control panel inputs
+ *  FCC00008 : ?
+ *  FCC0000C : ?
+ *  FCC00010 : DIP switch inputs
+ *  FCC00014 : ?
+ *  FCC00018 : ?
+ *  FCC0001C : ?
+ *
+ *  Input details
+ *
+ *  FCC00004 : ---- ---- ---- ---- ---- ---- 4321 rldu : 1P buttons, joystick
+ *           : ---- ---- ---- ---- 4321 rldu ---- ---- : 2P buttons, joystick
+ *           : ---- ---- ---- --21 ---- ---- ---- ---- : 2P coin, 1P coin
+ *           : ---- ---- ---- ts-- ---- ---- ---- ---- : Test, service
+ *           : ---- ---- --21 ---- ---- ---- ---- ---- : 2P start, 1P start
+ *
+ *  * All inputs are active-high (1= switch released, 0= switch pressed)
+ *
+ *  * When the TILT input is asserted, the system is reset. This continues
+ *    until TILT is released. The state of TILT cannot be read.
+ *
+ *  FCC00010 : ---- ---- ---- ---- ---- ---- 1234 5678 : DIP SW2 #1-8
+ *           : ---- ---- ---- ---- 1234 5678 ---- ---- : DIP SW1 #1-8
+ *           : ---- ---- 1234 5678 ---- ---- ---- ---- : DIP SW3 #1-8
+ *
+ *  * All inputs are active-low (1= switch OFF, 0= switch ON)
+ *
+ *  System and video registers
+ *
+ *  This area is 8K long and repeats every 8K. All registers are write-only
+ *  and are mapped to D15-D0 of each word.
+ *
+ *  $FCE00000 : Screen mode control
+ *
+ *  D0 : Dot clock control (1= 24 KHz?, 0= 15 KHz)
+ *
+ *  $FCE00004 : Horizontal timing
+ *  $FCE00008 : Horizontal timing
+ *  $FCE0000C : Horizontal timing
+ *  $FCE00010 : Horizontal viewport start
+ *  $FCE00014 : Frame height
+ *  $FCE00018 : Display height
+ *  $FCE0001C : Horizontal positioning
+ *  $FCE00020 : Fine positioning adjust
+ *
+ *  $FCE00045 : IRQ acknowledge
+ *  $FCE00038 : Sound CPU reset
+ *  $FCE00050 : Watchdog reset
+ *  $FCE006xx : ROZ
+ *
+ *  $FCE00A00 : Text layer horizontal scroll #1
+ *  $FCE00A04 : Text layer vertical scroll #1
+ *  $FCE00A08 : Text layer horizontal scroll #2
+ *  $FCE00A0C : Text layer vertical scroll #2
+ *
+ *  $FCE00A2x : BG layer
+ *  $FCE00A7C : Layer related
+ *  $FCE00Exx : Coin meter + lockout
+ *
+ *  NVRAM
+ *
+ *  NVRAM is 8K, occupying D7-D0 of each word. It is mirrored every 8K-words
+ *  (32K bytes) in memory.
+ *
+ *  Remaining data bits return $FFFFF4xx.
+ *
+ *  The NVRAM consists of a low-power 8K SRAM connected to a .1F capacitor for
+ *  short-term data retention and a CR2032 lithium battery for long-term
+ *  retention. It also has a write inhibit circuit to protect RAM from spurious
+ *  writes when the voltage drops low enough to trigger a system reset.
+ *  During normal operation the write protection is transparent to the
+ *  programmer and the SRAM can be accessed normally.
+ *
+ *  Priority RAM
+ *
+ *  Priority RAM is 8K, occupying D7-D0 of each word. It is mirrored
+ *  every 8K-words (32K bytes) in memory.
+ *
+ *  Remaining data bits return $00FFFFxx.
+ *
+ *  Note that the priority RAM chip is actually 32K. The upper address lines
+ *  are tied low or high, so perhaps priority RAM is banked.
+ *
+ *  Color RAM
+ *
+ *  Color RAM is implemented with three 32Kx8 SRAMs. Every eight-byte area
+ *  within color RAM addresses one location in color RAM. The red and green
+ *  color RAMs are connected in parallel to D15-D0 respectively for even words,
+ *  and the blue color RAM is connected to D7-D0 for odd words:
+ *
+ *         MSB                                  LSB
+ *  +$00 : ---- ---- ---- ---- rrrr rrrr gggg gggg : Red, green components
+ *  +$04 : ---- ---- ---- ---- ---- ---- bbbb bbbb : Blue component
+ *
+ *  - = Bit isn't used. Usually returns '1'.
+ *
+ *  The color RAM area is 256K in size (32K entries x 8 bytes per entry) and
+ *  is mirrored every 256K bytes in memory.
+ *
+ *  Rotate RAM
+ *
+ *  Rotate RAM is 64K, occupying D15-D0 of each word. It is mirrored every
+ *  64K-words (128K bytes) in memory.
+ *
+ *  Remaining data bits return $00FFxxxx or $0000xxxx randomly.
+ *
+ *  Object RAM
+ *
+ *  Object RAM is 128K, occupying D15-D0 of each word. It is mirrored every
+ *  128K-words (256K bytes) in memory.
+ *
+ *  Remaining data bits return $FFFFxxxx.
+ *
+ *  ASCII / Scroll RAM
+ *
+ *  ASCII / Scroll RAM is 32K, occupying D15-D0 of each word. It is mirrored
+ *  every 64K-words (128K bytes) in memory.
+ *
+ *  Remaining data bits return $0000xxxx.
+ *
+ *  Work RAM
+ *
+ *  Work RAM is 128K, occupying D31-D0 of each word. It is mirrored every 128K
+ *  bytes in memory.
+ *
+ *  Program ROM
+ *
+ *  Program ROM is 512K, occupying D31-D0 of each word. It is mirrored every
+ *  512K bytes in memory.
+ *
+ *  CPU information
+ *
+ *  Main CPU:  NEC uPD70632GD-20 (200-pin PQFP, 20 MHz)
+ *
+ *  * The value of PIR for this particular chip is $00007007.
+ *
+ *  * The instruction MOV.D with a register operand uses the register
+ *    pair "rn:rn+1" as the source data. R31 is a special case; the second
+ *    register of the pair is still R31 rather than wrapping to R0.
+ *
+ *    mov.d r2, [r0]       ; Write pair R2:R3 to [R0]
+ *    mov.d r3, [r0]       ; Write pair R3:R4 to [R0]
+ *    mov.d r31, [r0]      ; Write pair R31:R31 to [R0]
+ *
+ *    Using the immediate or quick immediate addressing mode for the source
+ *    operand causes an Addressing Mode exception, just like the uPD70616.
+ *
+ *  Sound CPU: Zilog Z80840008PSC (40-pin DIP, 8 MHz)
+ *
+ *  * NMOS type. Undocumented instruction "out (c), 0" functions normally.
+ */
 
 /*
-    Differences from MAME:
-
-    The YMF271 is the 0.106 sound core, and the screen timing is fixed at
-    384 x 263 with 320 x 224 visible: the CRTC setups that differ are only
-    logged.
-
-    The CPUs are held until the first VBLANK, as MAME starts the machine at
-    the start of VBLANK, so the sound CPU runs in the same phase of the main
-    CPU frame. The interrupt line changes are queued only when the line
-    really changes, and the V70 ack of its last pending level drops the line
-    at once, as the core applies the line changes at the next timeslice.
-
-    The F1 Super Battle math coprocessors (jalfpu) run a routine to its halt
-    as soon as the host starts it, and raise the end of routine interrupt
-    after the time it takes.
-
-    The idle loops that poll RAM for the next interrupt are run at once by
-    the V60 core (v60_set_idle_loops), with the same counters and cycles.
-*/
+ * Differences from MAME:
+ *
+ * The YMF271 is the 0.106 sound core, and the screen timing is fixed at
+ * 384 x 263 with 320 x 224 visible: the CRTC setups that differ are only
+ * logged.
+ *
+ * The CPUs are held until the first VBLANK, as MAME starts the machine at
+ * the start of VBLANK, so the sound CPU runs in the same phase of the main
+ * CPU frame. The interrupt line changes are queued only when the line
+ * really changes, and the V70 ack of its last pending level drops the line
+ * at once, as the core applies the line changes at the next timeslice.
+ *
+ * The F1 Super Battle math coprocessors (jalfpu) run a routine to its halt
+ * as soon as the host starts it, and raise the end of routine interrupt
+ * after the time it takes.
+ *
+ * The idle loops that poll RAM for the next interrupt are run at once by
+ * the V60 core (v60_set_idle_loops), with the same counters and cycles.
+ */
 
 #include "driver.h"
 #include "state.h"
@@ -503,13 +461,12 @@ static int ms32_invert_vblank_lines;
 static int ms32_field_irq_last_active_line;
 
 
-/********** INTERRUPTS **********/
-
-/* Irqs used in desertwr:
-   1  - 6a0 - minimal
-   9  - 6c8 - minimal
-   10 - 6d4 - big, vbl?
-*/
+/*
+ * Irqs used in desertwr:
+ * 1  - 6a0 - minimal
+ * 9  - 6c8 - minimal
+ * 10 - 6d4 - big, vbl?
+ */
 
 static UINT16 irqreq;
 static int irq_line_asserted;
@@ -537,17 +494,21 @@ static void irq_raise(int level, int state)
 	else
 		irqreq &= ~(1 << level);
 
-	/* only queue real changes of the line: the core's queue of pending line
-	   events is short, and a dropped clear leaves the line asserted with no
-	   level pending */
+	/*
+	 * only queue real changes of the line: the core's queue of pending line
+	 * events is short, and a dropped clear leaves the line asserted with no
+	 * level pending
+	 */
 	if ((irqreq != 0) != irq_line_asserted)
 	{
 		irq_line_asserted = (irqreq != 0);
 		cpunum_set_input_line(0, 0, irq_line_asserted ? ASSERT_LINE : CLEAR_LINE);
 
-		/* the core applies line changes at the next timeslice: when the V70
-		   clears its own last pending level (an ack), drop the line now, or a
-		   RETI before the change would take an interrupt with no level pending */
+		/*
+		 * the core applies line changes at the next timeslice: when the V70
+		 * clears its own last pending level (an ack), drop the line now, or a
+		 * RETI before the change would take an interrupt with no level pending
+		 */
 		if (!irq_line_asserted && cpu_getexecutingcpu() == 0)
 			activecpu_set_input_line(0, INTERNAL_CLEAR_LINE);
 	}
@@ -558,14 +519,12 @@ static void vblank_irq_w(int state) { irq_raise(10, state); }
 static void field_irq_w(int state)  { irq_raise(9, state); }
 
 
-/********** SYSTEM CONTROL UNIT (as current MAME's jaleco_ms32_sysctrl) **********/
-
 /*
-    - CRTC & screen control, dot clock control
-    - irq/reset controller
-    - programmable timer
-    - watchdog
-*/
+ * - CRTC & screen control, dot clock control
+ * - irq/reset controller
+ * - programmable timer
+ * - watchdog
+ */
 
 static struct
 {
@@ -600,7 +559,9 @@ static void prg_timer_tick(int param)
 	flush_prg_timer();
 }
 
-/* 30 Hz irq, on line 0 (on the last active line for F1 Super Battle) of every other frame */
+/**
+ * 30 Hz irq, on line 0 (on the last active line for F1 Super Battle) of every other frame
+ */
 static void field_timer_tick(int param)
 {
 	if (ms32_frame_number & 1)
@@ -617,9 +578,11 @@ static void ms32_next_field(void)
 	timer_adjust(field_timer, cpu_getscanlinetime(ms32_field_irq_last_active_line ? sysctrl.vert_display - 1 : 0), 0, 0);
 }
 
-/* At power on current MAME starts the machine at the start of VBLANK, this
-   core at line 0: the CPUs are held until the first VBLANK, so that the
-   sound CPU and its timers run in the same phase as the main CPU's frame. */
+/*
+ * At power on current MAME starts the machine at the start of VBLANK, this
+ * core at line 0: the CPUs are held until the first VBLANK, so that the
+ * sound CPU and its timers run in the same phase as the main CPU's frame.
+ */
 static int ms32_power_on;
 static double ms32_start_time;
 
@@ -642,7 +605,9 @@ static INTERRUPT_GEN( ms32_vblank )
 	ms32_next_field();
 }
 
-/* each write has a 12 bit resolution, for both CRTC and timer interval */
+/**
+ * Each write has a 12 bit resolution, for both CRTC and timer interval
+ */
 static UINT16 clamp_to_12bits_neg(UINT16 raw_data)
 {
 	return 0x1000 - (raw_data & 0xfff);
@@ -720,8 +685,9 @@ static void sysctrl_reset(void)
 }
 
 
-/********** READ INPUTS **********/
-
+/**
+ * READ INPUTS
+ */
 static READ32_HANDLER( ms32_inputs_r )
 {
 	return readinputport(0) | (readinputport(1) << 8) | (readinputport(2) << 16) | (readinputport(3) << 24);
@@ -732,7 +698,9 @@ static READ32_HANDLER( ms32_dsw_r )
 	return readinputport(4) | (readinputport(5) << 8) | (readinputport(6) << 16) | (readinputport(7) << 24);
 }
 
-/* mahjong keys: rows 8-12 are already in the order the game reads them */
+/**
+ * Mahjong keys: rows 8-12 are already in the order the game reads them
+ */
 static READ32_HANDLER( ms32_mahjong_inputs_r )
 {
 	UINT32 mj_input = 0x3f;
@@ -752,8 +720,6 @@ static WRITE32_HANDLER( ms32_mahjong_select_w )
 	COMBINE_DATA(&ms32_mahjong_input_select);
 }
 
-
-/********** SOUND COMMUNICATION **********/
 
 static WRITE32_HANDLER( ms32_sound_command_w )
 {
@@ -785,21 +751,19 @@ static void sound_ack_w(int state)
 }
 
 
-/********** MEMORY HANDLERS **********/
-
 /*
-    RAM areas verified by testing on real hw (current MAME), accessed at 0xfc000000 + mirrors:
-    NVRAM        fc000000 (8-bits wide, 0x2000 in size), mirrored up to fc1fffff
-    Priority RAM fd180000 (8-bits wide, 0x2000 in size), mirrored up to fd1bffff
-    Palette RAM  fd400000 (16-bits wide, 0x20000 in size), mirrored up to fd5fffff
-    ROZ VRAM     fe000000 (16-bits wide, 0x10000 in size), mirrored up to fe1fffff
-    ROZ line RAM fe200000 (16-bits wide, 0x1000 in size), mirrored up to fe3fffff
-    Object VRAM  fe800000 (16-bits wide, 0x10000 in size), mirrored up to fe9fffff
-    ASCII VRAM   fec00000 (16-bits wide, 0x4000 in size) and
-    BG VRAM      fec08000 (16-bits wide, 0x4000 in size), mirrored up to fedfffff
-    Scratch RAM  fee00000 (32-bits wide, 0x20000 in size), mirrored up to feffffff
-    ROM          ffe00000 (32-bits wide, 0x200000 in size)
-*/
+ * RAM areas verified by testing on real hw (current MAME), accessed at 0xfc000000 + mirrors:
+ * NVRAM        fc000000 (8-bits wide, 0x2000 in size), mirrored up to fc1fffff
+ * Priority RAM fd180000 (8-bits wide, 0x2000 in size), mirrored up to fd1bffff
+ * Palette RAM  fd400000 (16-bits wide, 0x20000 in size), mirrored up to fd5fffff
+ * ROZ VRAM     fe000000 (16-bits wide, 0x10000 in size), mirrored up to fe1fffff
+ * ROZ line RAM fe200000 (16-bits wide, 0x1000 in size), mirrored up to fe3fffff
+ * Object VRAM  fe800000 (16-bits wide, 0x10000 in size), mirrored up to fe9fffff
+ * ASCII VRAM   fec00000 (16-bits wide, 0x4000 in size) and
+ * BG VRAM      fec08000 (16-bits wide, 0x4000 in size), mirrored up to fedfffff
+ * Scratch RAM  fee00000 (32-bits wide, 0x20000 in size), mirrored up to feffffff
+ * ROM          ffe00000 (32-bits wide, 0x200000 in size)
+ */
 
 #define MS32_RAM8(name, ptr, mask) \
 static READ32_HANDLER( name##_r ) { return ptr[offset & (mask)]; } \
@@ -828,7 +792,9 @@ MS32_RAM16(ms32_rozram,  ms32_rozram,  0x7fff)
 MS32_RAM16(ms32_lineram, ms32_lineram, 0x07ff)
 MS32_RAM16(ms32_sprram,  ms32_sprram,  0x7fff)
 
-/* ASCII and BG VRAM share one 0x10000 window */
+/**
+ * ASCII and BG VRAM share one 0x10000 window
+ */
 static READ32_HANDLER( ms32_txbgram_r )
 {
 	offset &= 0x3fff;
@@ -867,8 +833,6 @@ static WRITE32_HANDLER( ms32_coin_counter_w )
 	coin_counter_w(1, data & 0x20);
 }
 
-
-/********** MEMORY MAP **********/
 
 static ADDRESS_MAP_START( ms32_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xfc000000, 0xfc1fffff) AM_READ(ms32_nvram_r)
@@ -914,52 +878,51 @@ static ADDRESS_MAP_START( ms32_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xffe00000, 0xffffffff) AM_WRITE(MWA32_ROM)
 ADDRESS_MAP_END
 
-/********** F-1 SUPER BATTLE **********/
-
-/* F1 Super Battle hardware notes (current MAME)
-
-Coprocessor instruction set, road display and priority RAM mixing reverse engineered by Andrea Bogazzi.
-
-Extra boards on top of the MS32 motherboard and ROM cart:
-- F1-93158 (EB93007-20095): road plane graphics ROMs (MR93007-xx, gfx5), one custom QFP (marking unread)
-- F1-93159 (EB93007-20096): I/O and network board, DSW2, JALECO SS91022-06,
-  undumped 40-pin MCU "MO-93007 Ver1.0" with a 12 MHz crystal
-
-Two identical math coprocessors (jalfpu) at fd100000 / fd140000. The V70 uploads the same
-program to both, loads track data into their RAM and runs routines in sequence:
-track point interpolation, rotation, perspective, then road raster (per-scanline x offset,
-texture row, zoom, crest segment). Results are copied to FEE11000 (x), FEE11100 (y),
-FEE11200 (sprite priority) and to the road planes.
-
-Road display: each road scanline is written to both the standard ROZ layer (road surface,
-panoramas) and the road plane (ground, sky). Colour bits 6-4 of each line hold a depth
-(crest segment) that feeds the low bits of the priority RAM index.
-
-IRQ vectors and names matched to strings in the V70 ROM by nuapete:
-FFE00DE8  irq_0   probably "1msec interrupt"
-FFE00DF4  irq_1   "sound cpu interrupt"
-FFE00878  irq_2   probably "fpu 1-1 interrupt" (coprocessor 1)
-FFE00884  irq_3   unused, labeled "fpu 0-1 interrupt"
-FFE00898  irq_4   unused, labeled "fpu 1-0 interrupt"
-FFE008AC  irq_5   probably "fpu 0-0 interrupt" (coprocessor 0)
-FFE008D0  irq_6   unused, labeled "option 2 interrupt"
-FFE008E4  irq_7   same handler as irq_5, probably "option 1 interrupt"
-FFE01034  irq_9   30 Hz field, "32msec interrupt"
-FFE01094  irq_10  probably "16msec interrupt"
-FFE00E14  irq_11  "communication interrupt"
-*/
+/*
+ * F1 Super Battle hardware notes (current MAME)
+ *
+ * Coprocessor instruction set, road display and priority RAM mixing reverse engineered by Andrea Bogazzi.
+ *
+ * Extra boards on top of the MS32 motherboard and ROM cart:
+ * - F1-93158 (EB93007-20095): road plane graphics ROMs (MR93007-xx, gfx5), one custom QFP (marking unread)
+ * - F1-93159 (EB93007-20096): I/O and network board, DSW2, JALECO SS91022-06,
+ *   undumped 40-pin MCU "MO-93007 Ver1.0" with a 12 MHz crystal
+ *
+ * Two identical math coprocessors (jalfpu) at fd100000 / fd140000. The V70 uploads the same
+ * program to both, loads track data into their RAM and runs routines in sequence:
+ * track point interpolation, rotation, perspective, then road raster (per-scanline x offset,
+ * texture row, zoom, crest segment). Results are copied to FEE11000 (x), FEE11100 (y),
+ * FEE11200 (sprite priority) and to the road planes.
+ *
+ * Road display: each road scanline is written to both the standard ROZ layer (road surface,
+ * panoramas) and the road plane (ground, sky). Colour bits 6-4 of each line hold a depth
+ * (crest segment) that feeds the low bits of the priority RAM index.
+ *
+ * IRQ vectors and names matched to strings in the V70 ROM by nuapete:
+ * FFE00DE8  irq_0   probably "1msec interrupt"
+ * FFE00DF4  irq_1   "sound cpu interrupt"
+ * FFE00878  irq_2   probably "fpu 1-1 interrupt" (coprocessor 1)
+ * FFE00884  irq_3   unused, labeled "fpu 0-1 interrupt"
+ * FFE00898  irq_4   unused, labeled "fpu 1-0 interrupt"
+ * FFE008AC  irq_5   probably "fpu 0-0 interrupt" (coprocessor 0)
+ * FFE008D0  irq_6   unused, labeled "option 2 interrupt"
+ * FFE008E4  irq_7   same handler as irq_5, probably "option 1 interrupt"
+ * FFE01034  irq_9   30 Hz field, "32msec interrupt"
+ * FFE01094  irq_10  probably "16msec interrupt"
+ * FFE00E14  irq_11  "communication interrupt"
+ */
 
 /*
-    Jaleco "FPU" math coprocessor (current MAME's jalfpu, Andrea Bogazzi)
-
-    20-bit instructions: 4-bit opcode, 16-bit argument.
-    Register operations: fn[15:10] a[9:6] m[5:4] b[3:0], 16 registers s0-sf,
-    two loop counters c6/c7, flags Z N C V.
-
-    Here a routine runs to its halt as soon as the host starts it; the end of
-    routine interrupt is raised after the time it takes at the guessed 6 MHz,
-    one instruction per clock.
-*/
+ * Jaleco "FPU" math coprocessor (current MAME's jalfpu, Andrea Bogazzi)
+ *
+ * 20-bit instructions: 4-bit opcode, 16-bit argument.
+ * Register operations: fn[15:10] a[9:6] m[5:4] b[3:0], 16 registers s0-sf,
+ * two loop counters c6/c7, flags Z N C V.
+ *
+ * Here a routine runs to its halt as soon as the host starts it; the end of
+ * routine interrupt is raised after the time it takes at the guessed 6 MHz,
+ * one instruction per clock.
+ */
 
 #define JALFPU_CLOCK	(48000000 / 8)
 
@@ -1348,7 +1311,9 @@ static void jalfpu_irq_tick(int which)
 	irq_raise(fpu[which].irq_level, 1);
 }
 
-/* run the routine to its halt, then raise the interrupt after its execution time */
+/**
+ * Run the routine to its halt, then raise the interrupt after its execution time
+ */
 static void jalfpu_run(int which)
 {
 	struct jalfpu *f = &fpu[which];
@@ -1577,29 +1542,26 @@ static ADDRESS_MAP_START( f1superb_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xffe00000, 0xffffffff) AM_WRITE(MWA32_ROM)
 ADDRESS_MAP_END
 
-/********** SOUND **********/
-
-/*
- Jaleco Mega System 32 sound Z80
-
- RAM 62256 - the highest RAM adr line is grounded, only 16k is used
-
- 0000-3eff: program ROM (fixed)
- 3f00-3f0f: YMF271-F
- 3f10     : RW :command latch
- 3f20     : RW :2nd command latch  ?? (not connected on PCB)
- 3f40     : W : YMF271 pin 4 (bit 1) , YMF271 pin 39 (bit 4)
- 3f70     : W : unknown ? connected to JALECO GS91022-04 pin 55 (from GAL)
- 3f80     : Bank select - $bB
- 4000-7fff: RAM
- 8000-bfff: banked ROM area #1 - bank B+1
- c000-ffff: banked ROM area #2 - bank b+1
-
- IRQ is unused (YMF271 timers are polled to control tempo)
- NMI reads the command latch
- code at $38 reads the 2nd command latch ??
-*/
-
+/**
+ * Jaleco Mega System 32 sound Z80
+ *
+ * RAM 62256 - the highest RAM adr line is grounded, only 16k is used
+ *
+ * 0000-3eff: program ROM (fixed)
+ * 3f00-3f0f: YMF271-F
+ * 3f10     : RW :command latch
+ * 3f20     : RW :2nd command latch  ?? (not connected on PCB)
+ * 3f40     : W : YMF271 pin 4 (bit 1) , YMF271 pin 39 (bit 4)
+ * 3f70     : W : unknown ? connected to JALECO GS91022-04 pin 55 (from GAL)
+ * 3f80     : Bank select - $bB
+ * 4000-7fff: RAM
+ * 8000-bfff: banked ROM area #1 - bank B+1
+ * c000-ffff: banked ROM area #2 - bank b+1
+ *
+ * IRQ is unused (YMF271 timers are polled to control tempo)
+ * NMI reads the command latch
+ * code at $38 reads the 2nd command latch ??
+ */
 static READ8_HANDLER( latch_r )
 {
 	cpunum_set_input_line(1, INPUT_LINE_NMI, CLEAR_LINE);
@@ -1608,7 +1570,9 @@ static READ8_HANDLER( latch_r )
 
 static UINT8 ms32_snd_bank;
 
-/* Bank 16 wraps to the first 16K of the physical 256K ROM. */
+/**
+ * Bank 16 wraps to the first 16K of the physical 256K ROM.
+ */
 static WRITE8_HANDLER( ms32_snd_bank_w )
 {
 	ms32_snd_bank = data;
@@ -1653,17 +1617,15 @@ static const struct YMF271interface ymf271_interface =
 };
 
 
-/********** IDLE LOOPS **********/
-
 /* P-47 Aces retains the older ver 1.0 ROM set (upstream p47acesa). */
 
 /*
-	The games wait for the next interrupt in a short loop that polls RAM, often
-	counting the iterations (a CPU load meter); it is most of what the V70
-	runs. The V60 core runs these loops at once (v60_set_idle_loops), with the
-	same counter values and cycle counts as running them one instruction at a
-	time, so the emulation does not change.
-*/
+ * The games wait for the next interrupt in a short loop that polls RAM, often
+ * counting the iterations (a CPU load meter); it is most of what the V70
+ * runs. The V60 core runs these loops at once (v60_set_idle_loops), with the
+ * same counter values and cycle counts as running them one instruction at a
+ * time, so the emulation does not change.
+ */
 
 #define IDLE(start, branch, n)              { start, branch, n, V60_IDLE_COUNTER_NONE, 0 }
 #define IDLE_CNT(start, branch, n, k, addr) { start, branch, n, V60_IDLE_COUNTER_##k, addr }
@@ -1675,9 +1637,11 @@ static const struct v60_idle_loop idle_p47acesa[]  = { IDLE(0xffe00c14, 0xffe00c
 /* inc.w FEE00274 / test.w FEE00270 / bne */
 static const struct v60_idle_loop idle_gratia[]    = { IDLE_CNT(0xffe08421, 0xffe0842d, 3, MEM32, 0xfee00274) };
 static const struct v60_idle_loop idle_akiss[]     = { IDLE_CNT(0xffe04878, 0xffe04884, 3, MEM32, 0xfee00274) };
-/* F1 Super Battle (add.h #1, FEE10090 / test.h FEE10000 / be) is
-   left unaccelerated: its scripted gameplay diverges
-   from instruction-by-instruction execution with the upstream idle entry. */
+/*
+ * F1 Super Battle (add.h #1, FEE10090 / test.h FEE10000 / be) is
+ * left unaccelerated: its scripted gameplay diverges
+ * from instruction-by-instruction execution with the upstream idle entry.
+ */
 /* cmp.w #8, FEE0C434 / ble; inc.w R10 / test.w FEE0C430 / be */
 static const struct v60_idle_loop idle_tp2m32[]    = { IDLE(0xffe1dce3, 0xffe1dceb, 2), IDLE_CNT(0xffe807e7, 0xffe807ef, 3, REG, 10) };
 /* test.b FEE00138 / bne */
@@ -1740,8 +1704,6 @@ static void ms32_set_idle_loops(void)
 }
 
 
-/********** MACHINE INIT **********/
-
 static MACHINE_RESET( ms32 )
 {
 	memory_set_bankptr(1, memory_region(REGION_CPU1));
@@ -1772,8 +1734,6 @@ static VIDEO_EOF( ms32 )
 	ms32_latch_sprites();
 }
 
-
-/********** MACHINE DRIVER **********/
 
 static MACHINE_DRIVER_START( ms32 )
 
@@ -1817,8 +1777,6 @@ static MACHINE_DRIVER_START( f1superb )
 	MDRV_CPU_PROGRAM_MAP(f1superb_readmem,f1superb_writemem)
 MACHINE_DRIVER_END
 
-
-/********** INPUT PORTS **********/
 
 INPUT_PORTS_START( bbbxing )
 	PORT_START	/* INPUTS, bits 0-7 */
@@ -3333,8 +3291,6 @@ INPUT_PORTS_START( f1superb )
 INPUT_PORTS_END
 
 
-/********** ROM LOADING **********/
-
 ROM_START( bbbxing )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 ) /* V70 code */
  	ROM_LOAD32_BYTE( "bbbx25.bin", 0x000003, 0x80000, CRC(b526b41e) SHA1(44945931b159646468a954d5acdd2c6c61daf098) )
@@ -3367,7 +3323,7 @@ ROM_START( bbbxing )
 	ROM_LOAD( "bbbx21.bin",  0x000000, 0x040000, CRC(5f3ea01f) SHA1(761f6a5852312d2b12de009f3cf0476f5b2e906c) )
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* samples */
-	ROM_LOAD( "bbbx22.bin",  0x000000, 0x200000, CRC(0fa26f65) SHA1(e92b14862fbce33ea4ab4567ec48199bfcbbdd84) ) // common samples
+	ROM_LOAD( "bbbx22.bin",  0x000000, 0x200000, CRC(0fa26f65) SHA1(e92b14862fbce33ea4ab4567ec48199bfcbbdd84) ) /* common samples */
 	ROM_LOAD( "bbbx23.bin",  0x200000, 0x200000, CRC(b7875a23) SHA1(62bb4c1318f98ea68894658d92ce08e84d386d0c) )
 ROM_END
 
@@ -3471,7 +3427,7 @@ ROM_START( desertwr )
 	ROM_LOAD( "93166-21.30", 0x000000, 0x040000, CRC(9300be4c) SHA1(a8e9c1704abf26545aeb9a5d28fd0cafd38f2d84) )
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* samples */
-	ROM_LOAD( "92042-01.33", 0x000000, 0x200000, CRC(0fa26f65) SHA1(e92b14862fbce33ea4ab4567ec48199bfcbbdd84) ) // common samples
+	ROM_LOAD( "92042-01.33", 0x000000, 0x200000, CRC(0fa26f65) SHA1(e92b14862fbce33ea4ab4567ec48199bfcbbdd84) ) /* common samples */
 	ROM_LOAD( "94038-13.34", 0x200000, 0x200000, CRC(b0cac8f2) SHA1(f7d2e32d9c2f301341f7c02678c2c1e09ce655ba) )
 ROM_END
 
@@ -3522,7 +3478,7 @@ ROM_START( f1superb )
 	ROM_LOAD( "f1sb21.bin", 0x000000, 0x040000, CRC(e131e1c7) SHA1(33f95a074930c49548069518d8c6dcde7fa25627) )
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* samples */
-	ROM_LOAD( "f1sb24.bin", 0x000000, 0x200000, CRC(0fa26f65) SHA1(e92b14862fbce33ea4ab4567ec48199bfcbbdd84) ) // common samples
+	ROM_LOAD( "f1sb24.bin", 0x000000, 0x200000, CRC(0fa26f65) SHA1(e92b14862fbce33ea4ab4567ec48199bfcbbdd84) ) /* common samples */
 	ROM_LOAD( "f1sb23.bin", 0x200000, 0x200000, CRC(bfefa3ab) SHA1(7770cc9b091e258ede7f2780df61a592cc008dd7) )
 ROM_END
 
@@ -3555,7 +3511,7 @@ ROM_START( gratia )
 	ROM_LOAD( "94019.021",0x000000, 0x040000, CRC(6e8dd039) SHA1(f1e69c9b40b14ba0f8377a6d9b6c3933919bc803) )
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* samples */
-	ROM_LOAD( "92042.01", 0x000000, 0x200000, CRC(0fa26f65) SHA1(e92b14862fbce33ea4ab4567ec48199bfcbbdd84) ) // common rom?
+	ROM_LOAD( "92042.01", 0x000000, 0x200000, CRC(0fa26f65) SHA1(e92b14862fbce33ea4ab4567ec48199bfcbbdd84) ) /* common rom? */
 	ROM_LOAD( "94019.10", 0x200000, 0x200000, CRC(a751e316) SHA1(3d658370c71b83582fd132b3da441089df9bfd05) )
 ROM_END
 
@@ -3588,7 +3544,7 @@ ROM_START( gratiaa )
 	ROM_LOAD( "94019.021",0x000000, 0x040000, CRC(6e8dd039) SHA1(f1e69c9b40b14ba0f8377a6d9b6c3933919bc803) )
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* samples */
-	ROM_LOAD( "92042.01", 0x000000, 0x200000, CRC(0fa26f65) SHA1(e92b14862fbce33ea4ab4567ec48199bfcbbdd84) ) // common rom?
+	ROM_LOAD( "92042.01", 0x000000, 0x200000, CRC(0fa26f65) SHA1(e92b14862fbce33ea4ab4567ec48199bfcbbdd84) ) /* common rom? */
 	ROM_LOAD( "94019.10", 0x200000, 0x200000, CRC(a751e316) SHA1(3d658370c71b83582fd132b3da441089df9bfd05) )
 ROM_END
 
@@ -3656,7 +3612,7 @@ ROM_START( hayaosi2 )
 	ROM_LOAD( "mb93138a.21", 0x000000, 0x040000, CRC(8e8048b0) SHA1(93285a0570ed829b36f4e8c57d133a7dd14f123d) )
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* samples - 8-bit signed PCM */
-	ROM_LOAD( "mr92042.01",  0x000000, 0x200000, CRC(0fa26f65) SHA1(e92b14862fbce33ea4ab4567ec48199bfcbbdd84) ) // common samples
+	ROM_LOAD( "mr92042.01",  0x000000, 0x200000, CRC(0fa26f65) SHA1(e92b14862fbce33ea4ab4567ec48199bfcbbdd84) ) /* common samples */
 	ROM_LOAD( "mr93038.01",  0x200000, 0x200000, CRC(b8a38bfc) SHA1(1aa7b69beebceb6f09a1ee006de054cb84002e94) )
 ROM_END
 
@@ -3825,7 +3781,7 @@ ROM_START( tetrisp )
 	ROM_LOAD( "mr95024.21", 0x000000, 0x040000, CRC(5c565e3b) SHA1(d349a8ca50d03c06d8978e6d3632b624f019dee4) )
 
 	ROM_REGION( 0x400000, REGION_SOUND1, 0 ) /* samples */
-	ROM_LOAD( "mr95024.22", 0x000000, 0x200000, CRC(0fa26f65) SHA1(e92b14862fbce33ea4ab4567ec48199bfcbbdd84) ) // common samples
+	ROM_LOAD( "mr95024.22", 0x000000, 0x200000, CRC(0fa26f65) SHA1(e92b14862fbce33ea4ab4567ec48199bfcbbdd84) ) /* common samples */
 	ROM_LOAD( "mr95024.23", 0x200000, 0x200000, CRC(57502a17) SHA1(ce880188854dc17d9ebbfa3c373469cf5e6858c2) )
 ROM_END
 
@@ -3888,10 +3844,9 @@ ROM_START( wpksocv2 )
 	ROM_LOAD( "mr95033-08.23", 0x200000, 0x200000, CRC(89a291fa) SHA1(7746a0490134fc902ce2dc7b0d33b455d792c105) )
 ROM_END
 
-/********** DECRYPT **********/
-
-/* 4 known types */
-
+/**
+ * 4 known types
+ */
 static void rearrange_sprites(void)
 {
 	/* sprites are not encrypted, but we need to move the data around to handle them as 256x256 tiles */
@@ -4030,8 +3985,6 @@ static void decrypt_ms32_bg(int addr_xor,int data_xor)
 }
 
 
-/********** DRIVER INIT **********/
-
 static UINT8 nvram_mem[0x2000];
 
 static void ms32_postload(void);
@@ -4085,7 +4038,9 @@ static void init_ms32_common(void)
 	state_save_register_memory("ms32", 0, "frame_number", &ms32_frame_number, sizeof(UINT32), 1);
 }
 
-/* Timer deadlines are restored by the core; resync the bank pointers and IRQ. */
+/**
+ * Timer deadlines are restored by the core; resync the bank pointers and IRQ.
+ */
 static void ms32_postload(void)
 {
 	irq_line_asserted = (irqreq != 0);
@@ -4094,7 +4049,9 @@ static void ms32_postload(void)
 	memory_set_bankptr(5, memory_region(REGION_CPU2) + ((0x4000 + 0x4000 * (ms32_snd_bank >> 4)) & 0x3ffff));
 }
 
-/* SS91022-10: desertwr, gratiaa, tp2m32, gametngk */
+/**
+ * SS91022-10: desertwr, gratiaa, tp2m32, gametngk
+ */
 static DRIVER_INIT (ss91022_10)
 {
 	init_ms32_common();
@@ -4102,7 +4059,9 @@ static DRIVER_INIT (ss91022_10)
 	decrypt_ms32_bg(0x00000,0xa3);
 }
 
-/* SS92046_01: bbbxing, f1superb, tetrisp, hayaosi2 */
+/**
+ * SS92046_01: bbbxing, f1superb, tetrisp, hayaosi2
+ */
 static DRIVER_INIT (ss92046_01)
 {
 	init_ms32_common();
@@ -4110,7 +4069,9 @@ static DRIVER_INIT (ss92046_01)
 	decrypt_ms32_bg(0x00001,0x9b);
 }
 
-/* SS92047-01: gratia, kirarast */
+/**
+ * SS92047-01: gratia, kirarast
+ */
 static DRIVER_INIT (ss92047_01)
 {
 	init_ms32_common();
@@ -4118,7 +4079,9 @@ static DRIVER_INIT (ss92047_01)
 	decrypt_ms32_bg(0x24000,0x55);
 }
 
-/* SS92048-01: p47aces, suchie2, suchie2o */
+/**
+ * SS92048-01: p47aces, suchie2, suchie2o
+ */
 static DRIVER_INIT (ss92048_01)
 {
 	init_ms32_common();
@@ -4126,8 +4089,10 @@ static DRIVER_INIT (ss92048_01)
 	decrypt_ms32_bg(0x20400,0xd4);
 }
 
-/* tp2m32 and wpksocv2 want VBLANK as vector 9 and the field interrupt as vector 10,
-   otherwise they run at half speed (current MAME's ms32_invert_lines) */
+/**
+ * tp2m32 and wpksocv2 want VBLANK as vector 9 and the field interrupt as vector 10,
+ * otherwise they run at half speed (current MAME's ms32_invert_lines)
+ */
 static DRIVER_INIT (ss91022_10_invert)
 {
 	init_ss91022_10();
@@ -4140,7 +4105,9 @@ static DRIVER_INIT (ss92046_01_invert)
 	ms32_invert_vblank_lines = 1;
 }
 
-/* mahjong games read their keys through a matrix */
+/**
+ * Mahjong games read their keys through a matrix
+ */
 static void install_mahjong_inputs(void)
 {
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0xfcc00004, 0xfcc00007, 0, 0, ms32_mahjong_inputs_r);
@@ -4171,8 +4138,6 @@ static DRIVER_INIT (f1superb)
 	ms32_field_irq_last_active_line = 1;
 	f1superb_init();
 }
-
-/********** GAME DRIVERS **********/
 
 GAME( 1994, hayaosi2, 0,        ms32,     hayaosi2, ss92046_01, ROT0,   "Jaleco", "Hayaoshi Quiz Grand Champion Taikai", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1994, bbbxing,  0,        ms32,     bbbxing,  ss92046_01, ROT0,   "Jaleco", "Best Bout Boxing (ver 1.3)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )

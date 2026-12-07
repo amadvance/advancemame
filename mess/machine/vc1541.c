@@ -1,102 +1,99 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/***************************************************************************
-
-       commodore vc1541 floppy disk drive
-
-***************************************************************************/
+/*
+ * commodore vc1541 floppy disk drive
+ */
 
 /*
- vc1540
-  higher serial bus timing than the vc1541, to fast for c64
- vc1541
-  (also build in in sx64)
-  used with commodore vc20, c64, c16, c128
-  floppy disk drive 5 1/4 inch, single sided, double density,
-   40 tracks (tone head to big to use 80 tracks?)
-  gcr encoding
-
-  computer M6502, 2x VIA6522, 2 KByte RAM, 16 KByte ROM
-  1 Commodore serial bus (2 connectors)
-
- vc1541 ieee488 hardware modification
-  additional ieee488 connection, modified rom
-
- vc1541 II
-  ?
-
- dolphin drives
-  vc1541 clone?
-  additional 8 KByte RAM at 0x8000 (complete track buffer ?)
-  24 KByte rom
-
- c1551
-  used with commodore c16
-  m6510t? processor (4 MHz???),
-  (m6510t internal 4mhz clock?, 8 port pins?)
-  VIA6522 ?, CIA6526 ?,
-  2 KByte RAM, 16 KByte ROM
-  connector commodore C16 expansion cartridge
-  parallel protocoll
-
- 1750
-  single sided 1751
- 1751
-  (also build in in c128d series)
-  used with c128 (vic20,c16,c64 possible?)
-  double sided
-  can read some other disk formats (mfm encoded?)
-  modified commodore serial bus (with quick serial transmission)
-  (m6510?, cia6526?)
-0000-00FF      Zero page work area, job queue, variables
-0100-01FF      GCR overflow area and stack (1571 mode BAM side 1)
-0200-02FF      Command buffer, parser, tables, variables
-0300-07FF      5 data buffers, 0-4 one of which is used for BAM
-1800-1BFF      65C22A, serial, controller ports
-1C00-1FFF      65C22A, controller ports
-8000-FFE5      32K byte ROM, DOS and controller routines
-FFE6-FFFF      JMP table, user command vectors
-
- 1581
-  3 1/2 inch, double sided, double density, 80 tracks
-  used with c128 (vic20,c16,c64 possible?)
-  only mfm encoding?
-0000-00FF       Zero page work area, job queue, variables
-0100-01FF       Stack, variables, vectors
-0200-02FF       Command buffer, tables, variables
-0300-09FF       Data buffers (0-6)
-0A00-0AFF       BAM for tracks 0-39
-0B00-0BFF       BAM for tracks 40-79
-0C00-1FFF       Track cache buffer
-4000-5FFF       8520A CIA
-6000-7FFF       WD177X FDC
-8000-FEFF       32K byte ROM, DOS and controller routines
-FF00-FFFF       Jump table, vectors
-
- 2031/4031
- ieee488 interface
- 1541 with ieee488 bus instead of serial bus
-  $1800 via6522 used for ieee488 interface?
-  maybe like in pet series?
-   port a data in/out?
-   port b ce port, ddr 31
-
- 2040/3040
- ieee488 interface
- 2 drives
-
- 2041
- ieee488 interface
-
- 4040
- ieee488 interface
- 2 drives
-
- sfd1001
- ieee488 interface
- 5 1/4 inch high density
- 2 heads
-
+ *  vc1540
+ *   higher serial bus timing than the vc1541, to fast for c64
+ *  vc1541
+ *   (also build in in sx64)
+ *   used with commodore vc20, c64, c16, c128
+ *   floppy disk drive 5 1/4 inch, single sided, double density,
+ *    40 tracks (tone head to big to use 80 tracks?)
+ *   gcr encoding
+ *
+ *   computer M6502, 2x VIA6522, 2 KByte RAM, 16 KByte ROM
+ *   1 Commodore serial bus (2 connectors)
+ *
+ *  vc1541 ieee488 hardware modification
+ *   additional ieee488 connection, modified rom
+ *
+ *  vc1541 II
+ *   ?
+ *
+ *  dolphin drives
+ *   vc1541 clone?
+ *   additional 8 KByte RAM at 0x8000 (complete track buffer ?)
+ *   24 KByte rom
+ *
+ *  c1551
+ *   used with commodore c16
+ *   m6510t? processor (4 MHz???),
+ *   (m6510t internal 4mhz clock?, 8 port pins?)
+ *   VIA6522 ?, CIA6526 ?,
+ *   2 KByte RAM, 16 KByte ROM
+ *   connector commodore C16 expansion cartridge
+ *   parallel protocoll
+ *
+ *  1750
+ *   single sided 1751
+ *  1751
+ *   (also build in in c128d series)
+ *   used with c128 (vic20,c16,c64 possible?)
+ *   double sided
+ *   can read some other disk formats (mfm encoded?)
+ *   modified commodore serial bus (with quick serial transmission)
+ *   (m6510?, cia6526?)
+ * 0000-00FF      Zero page work area, job queue, variables
+ * 0100-01FF      GCR overflow area and stack (1571 mode BAM side 1)
+ * 0200-02FF      Command buffer, parser, tables, variables
+ * 0300-07FF      5 data buffers, 0-4 one of which is used for BAM
+ * 1800-1BFF      65C22A, serial, controller ports
+ * 1C00-1FFF      65C22A, controller ports
+ * 8000-FFE5      32K byte ROM, DOS and controller routines
+ * FFE6-FFFF      JMP table, user command vectors
+ *
+ *  1581
+ *   3 1/2 inch, double sided, double density, 80 tracks
+ *   used with c128 (vic20,c16,c64 possible?)
+ *   only mfm encoding?
+ * 0000-00FF       Zero page work area, job queue, variables
+ * 0100-01FF       Stack, variables, vectors
+ * 0200-02FF       Command buffer, tables, variables
+ * 0300-09FF       Data buffers (0-6)
+ * 0A00-0AFF       BAM for tracks 0-39
+ * 0B00-0BFF       BAM for tracks 40-79
+ * 0C00-1FFF       Track cache buffer
+ * 4000-5FFF       8520A CIA
+ * 6000-7FFF       WD177X FDC
+ * 8000-FEFF       32K byte ROM, DOS and controller routines
+ * FF00-FFFF       Jump table, vectors
+ *
+ *  2031/4031
+ *  ieee488 interface
+ *  1541 with ieee488 bus instead of serial bus
+ *   $1800 via6522 used for ieee488 interface?
+ *   maybe like in pet series?
+ *    port a data in/out?
+ *    port b ce port, ddr 31
+ *
+ *  2040/3040
+ *  ieee488 interface
+ *  2 drives
+ *
+ *  2041
+ *  ieee488 interface
+ *
+ *  4040
+ *  ieee488 interface
+ *  2 drives
+ *
+ *  sfd1001
+ *  ieee488 interface
+ *  5 1/4 inch high density
+ *  2 heads
  */
 
 #include <assert.h>
@@ -114,9 +111,7 @@ FF00-FFFF       Jump table, vectors
 
 #include "includes/vc1541.h"
 
-/*
- * only for testing at the moment
- */
+/* only for testing at the moment */
 
 #define WRITEPROTECTED 0
 
@@ -127,8 +122,9 @@ static struct
 }
 serial;
 
-/* G64 or D64 image
- implementation as writeback system
+/*
+ * G64 or D64 image
+ * implementation as writeback system
  */
 typedef enum { TypeVC1541, TypeC1551, Type2031 } CBM_Drive_Emu_type;
 
@@ -375,8 +371,8 @@ static void vc1541_timer(int param)
 	vc1541->clock=0;
 }
 
-/*
- * via 6522 at 0x1800
+/**
+ * Via 6522 at 0x1800
  * port b
  * 0 inverted serial data in
  * 1 inverted serial data out
@@ -462,28 +458,28 @@ static WRITE8_HANDLER( vc1541_via0_write_portb )
 	vc1541_serial_atn_write (1, vc1541->drive.serial.serial_atn = 1);
 }
 
-/*
- * via 6522 at 0x1c00
+/**
+ * Via 6522 at 0x1c00
  * port a
-    byte in gcr format from or to floppy
-
+ * byte in gcr format from or to floppy
+ *
  * port b
  * 0 output steppermotor
  * 1 output steppermotor
-     10: 00->01->10->11->00 move head to higher tracks
+ *  10: 00->01->10->11->00 move head to higher tracks
  * 2 output motor (rotation) (300 revolutions per minute)
  * 3 output led
  * 4 input disk not write protected
  * 5 timer adjustment
  * 6 timer adjustment
  * 4 different speed zones (track dependend)
-    frequency select?
-    3 slowest
-    0 highest
+ * frequency select?
+ * 3 slowest
+ * 0 highest
  * 7 input sync signal when reading from disk (more then 9 1 bits)
-
+ *
  * ca1 byte ready input (also m6502 set overflow input)
-
+ *
  * ca2 set overflow enable for 6502
  * ca3 read/write
  *
@@ -655,7 +651,9 @@ void vc1541_reset (void)
 	}
 }
 
-/* delivers status for displaying */
+/**
+ * Delivers status for displaying
+ */
 extern void vc1541_drive_status (char *text, int size)
 {
 #if 1||VERBOSE_DBG
@@ -785,23 +783,23 @@ void vc1541_serial_request_write (int which, int level)
 {
 }
 
-/*
-  c1551 irq line
-  only timing related??? (60 hz?), delivered from c16?
+/**
+ * c1551 irq line
+ * only timing related??? (60 hz?), delivered from c16?
  */
 static void c1551_timer(int param)
 {
 	cpunum_set_input_line(vc1541->cpunumber, M6502_IRQ_LINE, PULSE_LINE);
 }
 
-/*
-  ddr 0x6f (p0 .. p5? in pinout)
-  0,1: output stepper motor
-  2 output motor (rotation) (300 revolutions per minute)
-  3 output led ?
-  4 input disk not write protected ?
-  5,6: output frequency select
-  7: input byte ready
+/**
+ * Ddr 0x6f (p0 .. p5? in pinout)
+ * 0,1: output stepper motor
+ * 2 output motor (rotation) (300 revolutions per minute)
+ * 3 output led ?
+ * 4 input disk not write protected ?
+ * 5,6: output frequency select
+ * 7: input byte ready
  */
 static WRITE8_HANDLER ( c1551_port_w )
 {
@@ -880,21 +878,21 @@ static  READ8_HANDLER ( c1551_port_r )
 	return data;
 }
 
-/*
-   tia6523
-   port a
-    c16 communication in/out
-   port b
-    drive data in/out
-   port c ddr (0x1f)
-    0 output status out
-	1 output status out
-	2 output
-	3 output handshake out
-	4 output
-	5 input drive number 9
-	6 input sync 0 active
-	7 input handshake in
+/**
+ * tia6523
+ * port a
+ *  c16 communication in/out
+ * port b
+ *  drive data in/out
+ * port c ddr (0x1f)
+ *  0 output status out
+ *  1 output status out
+ *  2 output
+ *  3 output handshake out
+ *  4 output
+ *  5 input drive number 9
+ *  6 input sync 0 active
+ *  7 input handshake in
  */
 static int c1551_port_c_r(void)
 {
@@ -918,8 +916,10 @@ int c1551_config (int id, int mode, C1551_CONFIG *config)
 	tpi6525[0].c.read=c1551_port_c_r;
 	tpi6525[0].b.read=c1551_port_b_r;
 
-	/* time should be small enough to allow quitting of the irq
-	   line before the next interrupt is triggered */
+	/*
+	 * time should be small enough to allow quitting of the irq
+	 * line before the next interrupt is triggered
+	 */
 	vc1541->drive.c1551.timer = timer_alloc(c1551_timer);
 	timer_adjust(vc1541->drive.c1551.timer, 0, 0, 1.0/60);
 	return 0;
@@ -1052,7 +1052,7 @@ void vc1541_device_getinfo(const device_class *devclass, UINT32 state, union dev
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:					info->i = IO_FLOPPY; break;
 		case DEVINFO_INT_COUNT:					info->i = 1; break;
 		case DEVINFO_INT_READABLE:				info->i = 1; break;
@@ -1060,12 +1060,12 @@ void vc1541_device_getinfo(const device_class *devclass, UINT32 state, union dev
 		case DEVINFO_INT_CREATABLE:				info->i = 0; break;
 		case DEVINFO_INT_RESET_ON_LOAD:			info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:					info->load = device_load_vc1541; break;
 		case DEVINFO_PTR_UNLOAD:				info->unload = device_unload_vc1541; break;
 		case DEVINFO_PTR_VC1541_CONFIG:			info->f = (genf *) vc1541_config; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:		strcpy(info->s = device_temp_str(), "d64"); break;
 	}
 }
@@ -1083,7 +1083,7 @@ void c1551_device_getinfo(const device_class *devclass, UINT32 state, union devi
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_VC1541_CONFIG:			info->f = (genf *) c1551_config; break;
 
 		default: vc1541_device_getinfo(devclass, state, info); break;

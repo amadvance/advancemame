@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Basketball hardware
-
-***************************************************************************/
+/*
+ * Atari Basketball hardware
+ */
 
 #include "driver.h"
 #include "bsktball.h"

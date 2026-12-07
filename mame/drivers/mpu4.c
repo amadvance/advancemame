@@ -1,213 +1,211 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
-MPU4 highly preliminary driver, based on
-Bellfruit scorpion1 driver, (under heavy construction !!!)
-
-  28-04-2006: El Condor
-  20-05-2004: Re-Animator
-
---- Board Setup ---
-
-The MPU4 BOARD is the driver board, originally designed to run Fruit Machines made by the Barcrest Group, but later
-licensed to other firms as a general purpose unit (even some old Photo-Me booths used the unit).
-
-This original board uses a 1Mhz 6809 CPU, and a number of PIA6821 chips for multiplexing inputs and the like. (all wired
-through the one IRQ)
-
-A 6840PTM is used for internal timing, one of it's functions is to act with an AY8913 chip as a crude DAC device.
-
-A MPU4 GAME CARD (cartridge) plugs into the MPU4 board containing the game, and a protection PAL (the 'characteriser').
-This PAL, as well as protecting the games, also controlled some of the lamp address matrix for many games, and acted as
-an anti-tampering device which helped to prevent the hacking of certain titles in a manner which broke UK gaming laws.
-
-One of the advantages of the hardware setup was that the developer could change the nature of the game card
-up to a point, adding extra lamp support, different amounts of RAM, and (in many cases) an OKI MSM6376 and related PIA for
-improved ADPCM sample support (This was eventually endorsed in the most recent official 'MOD' of the board)
-
-For the Barcrest MPU4 Video system, the cartridge contains the MPU4 video bios in the usual ROM space, interface chips to connect
-an additional Video board, and a 6850 serial IO to communicate with the video board. This version of the game card does not
-have the OKI chip.
-
-The VIDEO BOARD is driven by a 10mhz 68000 processor, and contains a 6840PTM, 6850 serial IO (the other end of the
-communications), an SAA1099 for stereo sound and SCN2674 gfx chip
-
-The VIDEO CARTRIDGE plugs into the video board, and contains the program roms for the video based game. Like the MPU4 game
-card, in some cases an extra OKI sound chip is added to the video board's game card,as well as extra RAM.
-There is a protection chip (similar to and replacing the MPU4 Characteriser, which is often fed question data to descramble
-(unknown how it works).
-
-A decent schematic for the MPU4 board, amongst other info is available,
-see http://www.mameworld.net/agemame/techinfo/mpu4.php .
-
-No video card schematics ever left the PCB factory, but the map we have seems pretty decent.
-
-Additional: 68k HALT line is tied to the reset circuit of the MPU4.
-
-Emulating the standalone MPU4 is a priority, unless this works, the video won't run.
-
-Everything here is preliminary...  the boards are quite fussy with regards their self tests
-and the timing may have to be perfect for them to function correctly.  (as the comms are
-timer driven, the video is capable of various raster effects etc.)
-
-Datasheets are available for the main components, The AGEMAME site mirrors a few of the harder-to-find ones.
-
---- Preliminary MPU4 Memorymap  ---
-
-(NV) indicates an item which is not present on the video version, which has a Comms card instead.
-
-   hex     |r/w| D D D D D D D D |
- location  |   | 7 6 5 4 3 2 1 0 | function
------------+---+-----------------+--------------------------------------------------------------------------
- 0000-07FF |R/W| D D D D D D D D | 2k RAM
------------+---+-----------------+--------------------------------------------------------------------------
- 0800      | ? |                 | Characteriser (Security PAL) (NV)
------------+---+-----------------+--------------------------------------------------------------------------
- 0880      |R/W| D D D D D D D D | PIA6821 on soundboard (Oki MSM6376@16MHz,(NV)
-                                   port A = ??
-                                   port B (882)
-                                          b7 = 0 if OKI busy
-                                               1 if OKI ready
-                                          b6 = ??
-                                          b5 = volume control clock
-                                          b4 = volume control direction (0= up, 1 = down)
-                                          b3 = ??
-                                          b2 = ??
-                                          b1 = ??
-                                          b0 = ??
------------+---+-----------------+--------------------------------------------------------------------------
- 0850 ?    | W | ??????????????? | page latch (NV?)
------------+---+-----------------+--------------------------------------------------------------------------
- 08C0      |   |                 | MC6840 on sound board(NV?)
------------+---+-----------------+--------------------------------------------------------------------------
- 0900-     |R/W| D D D D D D D D | MC6840 PTM IC2
-
-                                     IRQ line connected to CPU
-  Output1 ---> Clock2
-
-               Output2 --+-> Clock3
-                         |
-                         |   Output3 ---> 'to audio amp' ??
-                         |
-                         +--------> CA1 IC3 (
-
-
------------+---+-----------------+--------------------------------------------------------------------------
- 0A00-0A03 |R/W| D D D D D D D D | PIA6821 IC3 port A Lamp Drives 1,2,3,4,6,7,8,9 (sic)(IC14)
-
-                                            CA1 <= output2 from PTM6840 (IC2)
-                                            CA2 => alpha data
-
-                                            port B Lamp Drives 10,11,12,13,14,15,16,17 (sic)(IC13)
-
-                                            CB2 => alpha reset (clock on Dutch systems)
------------+---+-----------------+--------------------------------------------------------------------------
- 0B00-0B03 |R/W| D D D D D D D D | PIA6821 IC4 port A = data for 7seg leds (pins 10 - 17, via IC32)
-
-                                               CA1 INPUT, 50 Hz input (used to generate IRQ)
-                                               CA2 OUTPUT, connected to pin2 74LS138 CE for multiplexer
-                                                          (B on LED strobe multiplexer)
-
-                                               port B
-                                                      PB7 = INPUT, serial port Receive data (Rx)
-                                                      PB6 = INPUT, reel A sensor
-                                                      PB5 = INPUT, reel B sensor
-                                                      PB4 = INPUT, reel C sensor
-                                                      PB3 = INPUT, reel D sensor
-                                                      PB2 = INPUT, Connected to CA1 (50Hz signal)
-                                                      PB1 = INPUT, undercurrent sense
-                                                      PB0 = INPUT, overcurrent  sense
-
-                                               CB1 INPUT,  used to generate IRQ on edge of serial input line
-                                               CB2 OUTPUT, enable signal for reel optics
------------+---+-----------------+--------------------------------------------------------------------------
- 0C00-0C03 |R/W| D D D D D D D D | PIA6821 IC5 port A
-
-                                                      PA0-PA7, INPUT AUX1 connector
-
-                                               CA2  OUTPUT, serial port Transmit line
-                                               CA1  not connected
-                                               IRQA connected to IRQ of CPU
-
-                                               port B
-
-                                                      PB0-PB7 INPUT, AUX2 connector
-
-                                               CB1  INPUT,  connected to PB7 (Aux2 connector pin 4)
-
-                                               CB2  OUTPUT, AY8910 chip select line
-                                               IRQB connected to IRQ of CPU
-
------------+---+-----------------+--------------------------------------------------------------------------
- 0D00-0D03 |R/W| D D D D D D D D | PIA6821 IC6
-
-                                    port A
-
-                                          PA0 - PA7 (INPUT/OUTPUT) data port AY8910 sound chip
-
-                                          CA1 INPUT,  not connected
-                                          CA2 OUTPUT, BC1 pin AY8910 sound chip
-                                          IRQA , connected to IRQ CPU
-
-                                    port B
-
-                                          PB0-PB3 OUTPUT, reel A
-                                          PB4-PB7 OUTPUT, reel B
-
-                                          CB1 INPUT,  not connected
-                                          CB2 OUTPUT, B01R pin AY8910 sound chip
-                                          IRQB , connected to IRQ CPU
-
------------+---+-----------------+--------------------------------------------------------------------------
- 0E00-0E03 |R/W| D D D D D D D D | PIA6821 IC7
-
-                                    port A
-
-                                          PA0-PA3 OUTPUT, reel C
-                                          PA4-PA7 OUTPUT, reel D
-                                          CA1     INPUT,  not connected
-                                          CA2     OUTPUT, A on LED strobe multiplexer
-                                          IRQA , connected to IRQ CPU
-
-                                    port B
-
-                                          PB0-BP7 OUTPUT mech meter or reel E + F
-                                          CB1     INPUT, not connected
-                                          CB2     OUTPUT,enable mech meter latch
-                                          IRQB , connected to IRQ CPU
-
------------+---+-----------------+--------------------------------------------------------------------------
- 0F00-0F03 |R/W| D D D D D D D D | PIA6821 IC8
-
-                                   port A
-
-                                          PA0-PA7 INPUT  multiplexed inputs data
-
-                                          CA1     INPUT, not connected
-                                          CA2    OUTPUT, C on LED strobe multiplexer
-                                          IRQA           connected to IRQ CPU
-
-                                   port B
-
-                                          PB0-PB7 OUTPUT  triacs outputs connector PL6
-                                          used for slides / hoppers
-
-                                          CB1     INPUT, not connected
-                                          CB2    OUTPUT, pin1 alpha display PL7 (clock signal)
-                                          IRQB           connected to IRQ CPU
-
------------+---+-----------------+--------------------------------------------------------------------------
- 1000-FFFF | R | D D D D D D D D | ROM (can be banked switched by ??? in 8 banks of 64 k )
------------+---+-----------------+--------------------------------------------------------------------------
-
- 4000, appears to be something special?
-
- TODO: - get better memorymap.
-       - Get MPU4 board working properly, so that video layer will operate.
-       - Confirm that MC6850 emulation is sufficient.
-       - Confirm that MC6840 emulation actually works (it appears to, but it could do with another view).
-
-*/
+/*
+ * MPU4 highly preliminary driver, based on
+ * Bellfruit scorpion1 driver, (under heavy construction !!!)
+ *
+ *   28-04-2006: El Condor
+ *   20-05-2004: Re-Animator
+ *
+ * --- Board Setup ---
+ *
+ * The MPU4 BOARD is the driver board, originally designed to run Fruit Machines made by the Barcrest Group, but later
+ * licensed to other firms as a general purpose unit (even some old Photo-Me booths used the unit).
+ *
+ * This original board uses a 1Mhz 6809 CPU, and a number of PIA6821 chips for multiplexing inputs and the like. (all wired
+ * through the one IRQ)
+ *
+ * A 6840PTM is used for internal timing, one of it's functions is to act with an AY8913 chip as a crude DAC device.
+ *
+ * A MPU4 GAME CARD (cartridge) plugs into the MPU4 board containing the game, and a protection PAL (the 'characteriser').
+ * This PAL, as well as protecting the games, also controlled some of the lamp address matrix for many games, and acted as
+ * an anti-tampering device which helped to prevent the hacking of certain titles in a manner which broke UK gaming laws.
+ *
+ * One of the advantages of the hardware setup was that the developer could change the nature of the game card
+ * up to a point, adding extra lamp support, different amounts of RAM, and (in many cases) an OKI MSM6376 and related PIA for
+ * improved ADPCM sample support (This was eventually endorsed in the most recent official 'MOD' of the board)
+ *
+ * For the Barcrest MPU4 Video system, the cartridge contains the MPU4 video bios in the usual ROM space, interface chips to connect
+ * an additional Video board, and a 6850 serial IO to communicate with the video board. This version of the game card does not
+ * have the OKI chip.
+ *
+ * The VIDEO BOARD is driven by a 10mhz 68000 processor, and contains a 6840PTM, 6850 serial IO (the other end of the
+ * communications), an SAA1099 for stereo sound and SCN2674 gfx chip
+ *
+ * The VIDEO CARTRIDGE plugs into the video board, and contains the program roms for the video based game. Like the MPU4 game
+ * card, in some cases an extra OKI sound chip is added to the video board's game card,as well as extra RAM.
+ * There is a protection chip (similar to and replacing the MPU4 Characteriser, which is often fed question data to descramble
+ * (unknown how it works).
+ *
+ * A decent schematic for the MPU4 board, amongst other info is available,
+ * see http://www.mameworld.net/agemame/techinfo/mpu4.php .
+ *
+ * No video card schematics ever left the PCB factory, but the map we have seems pretty decent.
+ *
+ * Additional: 68k HALT line is tied to the reset circuit of the MPU4.
+ *
+ * Emulating the standalone MPU4 is a priority, unless this works, the video won't run.
+ *
+ * Everything here is preliminary...  the boards are quite fussy with regards their self tests
+ * and the timing may have to be perfect for them to function correctly.  (as the comms are
+ * timer driven, the video is capable of various raster effects etc.)
+ *
+ * Datasheets are available for the main components, The AGEMAME site mirrors a few of the harder-to-find ones.
+ *
+ * --- Preliminary MPU4 Memorymap  ---
+ *
+ * (NV) indicates an item which is not present on the video version, which has a Comms card instead.
+ *
+ *    hex     |r/w| D D D D D D D D |
+ *  location  |   | 7 6 5 4 3 2 1 0 | function
+ * -----------+---+-----------------+--------------------------------------------------------------------------
+ *  0000-07FF |R/W| D D D D D D D D | 2k RAM
+ * -----------+---+-----------------+--------------------------------------------------------------------------
+ *  0800      | ? |                 | Characteriser (Security PAL) (NV)
+ * -----------+---+-----------------+--------------------------------------------------------------------------
+ *  0880      |R/W| D D D D D D D D | PIA6821 on soundboard (Oki MSM6376@16MHz,(NV)
+ *                                    port A = ??
+ *                                    port B (882)
+ *                                           b7 = 0 if OKI busy
+ *                                                1 if OKI ready
+ *                                           b6 = ??
+ *                                           b5 = volume control clock
+ *                                           b4 = volume control direction (0= up, 1 = down)
+ *                                           b3 = ??
+ *                                           b2 = ??
+ *                                           b1 = ??
+ *                                           b0 = ??
+ * -----------+---+-----------------+--------------------------------------------------------------------------
+ *  0850 ?    | W | ??????????????? | page latch (NV?)
+ * -----------+---+-----------------+--------------------------------------------------------------------------
+ *  08C0      |   |                 | MC6840 on sound board(NV?)
+ * -----------+---+-----------------+--------------------------------------------------------------------------
+ *  0900-     |R/W| D D D D D D D D | MC6840 PTM IC2
+ *
+ *                                      IRQ line connected to CPU
+ *   Output1 ---> Clock2
+ *
+ *                Output2 --+-> Clock3
+ *                          |
+ *                          |   Output3 ---> 'to audio amp' ??
+ *                          |
+ *                          +--------> CA1 IC3 (
+ *
+ * -----------+---+-----------------+--------------------------------------------------------------------------
+ *  0A00-0A03 |R/W| D D D D D D D D | PIA6821 IC3 port A Lamp Drives 1,2,3,4,6,7,8,9 (sic)(IC14)
+ *
+ *                                             CA1 <= output2 from PTM6840 (IC2)
+ *                                             CA2 => alpha data
+ *
+ *                                             port B Lamp Drives 10,11,12,13,14,15,16,17 (sic)(IC13)
+ *
+ *                                             CB2 => alpha reset (clock on Dutch systems)
+ * -----------+---+-----------------+--------------------------------------------------------------------------
+ *  0B00-0B03 |R/W| D D D D D D D D | PIA6821 IC4 port A = data for 7seg leds (pins 10 - 17, via IC32)
+ *
+ *                                                CA1 INPUT, 50 Hz input (used to generate IRQ)
+ *                                                CA2 OUTPUT, connected to pin2 74LS138 CE for multiplexer
+ *                                                           (B on LED strobe multiplexer)
+ *
+ *                                                port B
+ *                                                       PB7 = INPUT, serial port Receive data (Rx)
+ *                                                       PB6 = INPUT, reel A sensor
+ *                                                       PB5 = INPUT, reel B sensor
+ *                                                       PB4 = INPUT, reel C sensor
+ *                                                       PB3 = INPUT, reel D sensor
+ *                                                       PB2 = INPUT, Connected to CA1 (50Hz signal)
+ *                                                       PB1 = INPUT, undercurrent sense
+ *                                                       PB0 = INPUT, overcurrent  sense
+ *
+ *                                                CB1 INPUT,  used to generate IRQ on edge of serial input line
+ *                                                CB2 OUTPUT, enable signal for reel optics
+ * -----------+---+-----------------+--------------------------------------------------------------------------
+ *  0C00-0C03 |R/W| D D D D D D D D | PIA6821 IC5 port A
+ *
+ *                                                       PA0-PA7, INPUT AUX1 connector
+ *
+ *                                                CA2  OUTPUT, serial port Transmit line
+ *                                                CA1  not connected
+ *                                                IRQA connected to IRQ of CPU
+ *
+ *                                                port B
+ *
+ *                                                       PB0-PB7 INPUT, AUX2 connector
+ *
+ *                                                CB1  INPUT,  connected to PB7 (Aux2 connector pin 4)
+ *
+ *                                                CB2  OUTPUT, AY8910 chip select line
+ *                                                IRQB connected to IRQ of CPU
+ *
+ * -----------+---+-----------------+--------------------------------------------------------------------------
+ *  0D00-0D03 |R/W| D D D D D D D D | PIA6821 IC6
+ *
+ *                                     port A
+ *
+ *                                           PA0 - PA7 (INPUT/OUTPUT) data port AY8910 sound chip
+ *
+ *                                           CA1 INPUT,  not connected
+ *                                           CA2 OUTPUT, BC1 pin AY8910 sound chip
+ *                                           IRQA , connected to IRQ CPU
+ *
+ *                                     port B
+ *
+ *                                           PB0-PB3 OUTPUT, reel A
+ *                                           PB4-PB7 OUTPUT, reel B
+ *
+ *                                           CB1 INPUT,  not connected
+ *                                           CB2 OUTPUT, B01R pin AY8910 sound chip
+ *                                           IRQB , connected to IRQ CPU
+ *
+ * -----------+---+-----------------+--------------------------------------------------------------------------
+ *  0E00-0E03 |R/W| D D D D D D D D | PIA6821 IC7
+ *
+ *                                     port A
+ *
+ *                                           PA0-PA3 OUTPUT, reel C
+ *                                           PA4-PA7 OUTPUT, reel D
+ *                                           CA1     INPUT,  not connected
+ *                                           CA2     OUTPUT, A on LED strobe multiplexer
+ *                                           IRQA , connected to IRQ CPU
+ *
+ *                                     port B
+ *
+ *                                           PB0-BP7 OUTPUT mech meter or reel E + F
+ *                                           CB1     INPUT, not connected
+ *                                           CB2     OUTPUT,enable mech meter latch
+ *                                           IRQB , connected to IRQ CPU
+ *
+ * -----------+---+-----------------+--------------------------------------------------------------------------
+ *  0F00-0F03 |R/W| D D D D D D D D | PIA6821 IC8
+ *
+ *                                    port A
+ *
+ *                                           PA0-PA7 INPUT  multiplexed inputs data
+ *
+ *                                           CA1     INPUT, not connected
+ *                                           CA2    OUTPUT, C on LED strobe multiplexer
+ *                                           IRQA           connected to IRQ CPU
+ *
+ *                                    port B
+ *
+ *                                           PB0-PB7 OUTPUT  triacs outputs connector PL6
+ *                                           used for slides / hoppers
+ *
+ *                                           CB1     INPUT, not connected
+ *                                           CB2    OUTPUT, pin1 alpha display PL7 (clock signal)
+ *                                           IRQB           connected to IRQ CPU
+ *
+ * -----------+---+-----------------+--------------------------------------------------------------------------
+ *  1000-FFFF | R | D D D D D D D D | ROM (can be banked switched by ??? in 8 banks of 64 k )
+ * -----------+---+-----------------+--------------------------------------------------------------------------
+ *
+ *  4000, appears to be something special?
+ *
+ *  TODO: - get better memorymap.
+ *        - Get MPU4 board working properly, so that video layer will operate.
+ *        - Confirm that MC6850 emulation is sufficient.
+ *        - Confirm that MC6840 emulation actually works (it appears to, but it could do with another view).
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -216,14 +214,14 @@ Datasheets are available for the main components, The AGEMAME site mirrors a few
 #include "machine/6850acia.h"
 #include "machine/74148.h"
 
-// MPU4
+/* MPU4 */
 #include "cpu/m6809/m6809.h"
 #include "sound/ay8910.h"
 #include "sound/saa1099.h"
-//#include "vidhrdw/awpvid.h" Fruit Machines Only
+/* #include "vidhrdw/awpvid.h" Fruit Machines Only */
 #include "machine/lamps.h"
-#include "machine/steppers.h" // stepper motor
-#include "machine/vacfdisp.h"  // vfd
+#include "machine/steppers.h" /* stepper motor */
+#include "machine/vacfdisp.h"  /* vfd */
 #include "machine/mmtr.h"
 
 #define VERBOSE 1
@@ -238,7 +236,7 @@ Datasheets are available for the main components, The AGEMAME site mirrors a few
 
 #define LOG_IC3(x)	logerror x
 
-#define LOG_IC8(x)	//logerror x
+#define LOG_IC8(x)	/* logerror x */
 
 
 
@@ -263,10 +261,10 @@ void draw_7segment_led_temp(mame_bitmap *bitmap, int x, int y, UINT8 value, int 
 	plot_box(bitmap, x+4, y+5, 1, 3, (value & 0x10) ? col_on : col_off);
 }
 
-// local prototypes ///////////////////////////////////////////////////////
+/* local prototypes /////////////////////////////////////////////////////// */
 
 
-// local vars /////////////////////////////////////////////////////////////
+/* local vars ///////////////////////////////////////////////////////////// */
 
 static int alpha_data_line;
 static int alpha_clock;
@@ -279,17 +277,19 @@ static int IC23G23;
 static int IC23G1;
 
 static UINT8 m6840_irq_state;
-extern UINT8 m6850_irq_state; // referenced in machine/6850acia.c
+extern UINT8 m6850_irq_state; /* referenced in machine/6850acia.c */
 static UINT8 scn2674_irq_state;
 static void update_irq(void);
 
 
-// user interface stuff ///////////////////////////////////////////////////
+/* user interface stuff /////////////////////////////////////////////////// */
 
-static UINT8 lamps[224];		// 224 multiplexed lamps  (2 8X8 matrices) PIAs take care of this in some form
-//static UINT8 inputs[32];      // 32  multiplexed inputs - but a further 8 possible per AUX.
-								// Two connectors 'orange' (sampled every 8ms) and 'black' (sampled every 16ms)
-								// Each connector carries two banks of eight inputs and two enable signals
+static UINT8 lamps[224];		/* 224 multiplexed lamps  (2 8X8 matrices) PIAs take care of this in some form */
+/* static UINT8 inputs[32];      // 32  multiplexed inputs - but a further 8 possible per AUX. */
+								/*
+								 * Two connectors 'orange' (sampled every 8ms) and 'black' (sampled every 16ms)
+								 * Each connector carries two banks of eight inputs and two enable signals
+								 */
 
 static int optic_pattern;
 static UINT16 lamp_strobe;
@@ -297,26 +297,26 @@ static UINT8  lamp_data;
 
 static UINT8  IC3ca1;
 
-//static int   led_mux_strobe;
+/* static int   led_mux_strobe; */
 static UINT8 led_segs[8];
 /*
-LED Segments related to pins (5 is not connected):
-   _9_
-  |   |
-  3   8
-  |   |
-   _2_
-  |   |
-  4   7
-  |   |
-   _6_1
+ * LED Segments related to pins (5 is not connected):
+ *    _9_
+ *   |   |
+ *   3   8
+ *   |   |
+ *    _2_
+ *   |   |
+ *   4   7
+ *   |   |
+ *    _6_1
+ *
+ * 8 display enables (pins 10 - 17)
+ */
+static int    input_strobe;	  /* IC23 74LS138 A = CA2 IC7, B = CA2 IC4, C = CA2 IC8 */
+static int    output_strobe;  /* same */
 
-8 display enables (pins 10 - 17)
-*/
-static int    input_strobe;	  // IC23 74LS138 A = CA2 IC7, B = CA2 IC4, C = CA2 IC8
-static int    output_strobe;  // same
-
-// \MPU4
+/* \MPU4 */
 
 static int mpu4_gfx_index;
 static UINT16 * mpu4_vid_vidram;
@@ -333,35 +333,29 @@ static UINT8 scn2674_screen2_l;
 static UINT8 scn2674_screen2_h;
 
 
-/*************************************
+/**
+ * The interrupt system consists of a 74148 priority encoder
+ * with the following interrupt priorites.  A lower number
+ * indicates a lower priority:
  *
- *  Interrupt system
- *
- *************************************/
-
-/* the interrupt system consists of a 74148 priority encoder
-   with the following interrupt priorites.  A lower number
-   indicates a lower priority:
-
-    7 - Game Card
-    6 - Game Card
-    5 - Game Card
-    4 - Game Card
-    3 - 2674 AVDC
-    2 - 6850 ACIA
-    1 - 6840 PTM
-    0 - Unused (no such IRQ on 68k)
-*/
-
+ *  7 - Game Card
+ *  6 - Game Card
+ *  5 - Game Card
+ *  4 - Game Card
+ *  3 - 2674 AVDC
+ *  2 - 6850 ACIA
+ *  1 - 6840 PTM
+ *  0 - Unused (no such IRQ on 68k)
+ */
 void update_mpu68_interrupts(void)
 {
 	int newstate = 0;
 
-	if (m6840_irq_state)//1
+	if (m6840_irq_state) /* 1 */
 		newstate = 1;
-	if (m6850_irq_state)//2
+	if (m6850_irq_state) /* 2 */
 		newstate = 2;
-	if (scn2674_irq_state)//3
+	if (scn2674_irq_state) /* 3 */
 		newstate = 3;
 
 	m6840_irq_state = 0;
@@ -376,16 +370,15 @@ void update_mpu68_interrupts(void)
 }
 
 
-// MPU4
-///////////////////////////////////////////////////////////////////////////
-// called if board is reset ///////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * MPU4
+ * called if board is reset ///////////////////////////////////////////////
+ */
 static MACHINE_RESET( mpu4_vid )
 {
-	vfd_reset(0);	// reset display1
+	vfd_reset(0);	/* reset display1 */
 
-// reset stepper motors /////////////////////////////////////////////////
+/* reset stepper motors ///////////////////////////////////////////////// */
 	{
 		int pattern =0,i;
 
@@ -404,8 +397,8 @@ static MACHINE_RESET( mpu4_vid )
 	IC23G23    = 0;
 	IC23G1     = 1;
 
-	uart1_status  = 0x02; // MC6850 transmit buffer empty !!!
-	uart2_status  = 0x02; // MC6850 transmit buffer empty !!!
+	uart1_status  = 0x02; /* MC6850 transmit buffer empty !!! */
+	uart2_status  = 0x02; /* MC6850 transmit buffer empty !!! */
 	vid_rx                = 0;
 	vid_acia_triggered    = 0;
 	vid_data_from_norm    = 0;
@@ -413,7 +406,6 @@ static MACHINE_RESET( mpu4_vid )
 
 }
 
-///////////////////////////////////////////////////////////////////////////
 
 static void cpu0_irq(int state)
 {
@@ -421,26 +413,28 @@ static void cpu0_irq(int state)
 }
 
 
-///////////////////////////////////////////////////////////////////////////
 
-// IC2 6840 PTM handler ///////////////////////////////////////////////////////
-
+/**
+ * IC2 6840 PTM handler ///////////////////////////////////////////////////////
+ */
 static WRITE8_HANDLER( ic2_o1_callback )
 {
 	ptm6840_set_c2(0,data);
 
-	// copy output value to IC2 c2
-	// this output is the clock for timer2,
-	// the output from timer2 is the input clock for timer3
-	// the output from timer3 is used as a square wave for the audio output !!!
+	/*
+	 * copy output value to IC2 c2
+	 * this output is the clock for timer2,
+	 * the output from timer2 is the input clock for timer3
+	 * the output from timer3 is used as a square wave for the audio output !!!
+	 */
 
 }
 
 static WRITE8_HANDLER( ic2_o2_callback )
 {
-	pia_set_input_ca1(0, data); // copy output value to IC3 ca1
+	pia_set_input_ca1(0, data); /* copy output value to IC3 ca1 */
 	IC3ca1 = data;
-	ptm6840_set_c3(   0, data); // copy output value to IC2 c3
+	ptm6840_set_c3(   0, data); /* copy output value to IC2 c3 */
 }
 
 static WRITE8_HANDLER( ic2_o3_callback )
@@ -466,10 +460,6 @@ static const ptm6840_interface ptm_vid_intf =
 	NULL, NULL, NULL,
 	cpu1_irq
 };
-
-/***************************************************************************
-    6821 PIA handlers
-***************************************************************************/
 
 static WRITE8_HANDLER( pia_ic3_porta_w )
 {
@@ -521,7 +511,7 @@ static READ8_HANDLER( pia_ic3_ca1_r )
 
 static READ8_HANDLER( pia_ic3_ca2_r )
 {
-	return alpha_data_line;//0;
+	return alpha_data_line; /* 0; */
 }
 static READ8_HANDLER( pia_ic3_cb1_r )
 {
@@ -534,7 +524,7 @@ static READ8_HANDLER( pia_ic3_cb2_r )
 }
 
 
-// IC3, lamp data lines + alpha numeric display
+/* IC3, lamp data lines + alpha numeric display */
 
 static const pia6821_interface pia_ic3_intf =
 {
@@ -573,7 +563,7 @@ static WRITE8_HANDLER( pia_ic4_porta_w )
 			}
 		}
 	}
-//  int p,i;
+/* int p,i; */
 
 	logerror("%04x IC4 PIA Port A Set to %2x\n", activecpu_get_previouspc(),data);
 
@@ -595,16 +585,16 @@ static READ8_HANDLER( pia_ic4_portb_r )
 	logerror("%04x IC4 PIA Read of Port B\n",activecpu_get_previouspc());
 
 
-	if ( optic_pattern & 0x01 ) ic4_input_b |=  0x40; // reel A tab
+	if ( optic_pattern & 0x01 ) ic4_input_b |=  0x40; /* reel A tab */
 	else                        ic4_input_b &= ~0x40;
 
-	if ( optic_pattern & 0x02 ) ic4_input_b |=  0x20; // reel B tab
+	if ( optic_pattern & 0x02 ) ic4_input_b |=  0x20; /* reel B tab */
 	else                        ic4_input_b &= ~0x20;
 
-	if ( optic_pattern & 0x04 ) ic4_input_b |=  0x10; // reel C tab
+	if ( optic_pattern & 0x04 ) ic4_input_b |=  0x10; /* reel C tab */
 	else                        ic4_input_b &= ~0x10;
 
-	if ( optic_pattern & 0x08 ) ic4_input_b |=  0x08; // reel D tab
+	if ( optic_pattern & 0x08 ) ic4_input_b |=  0x08; /* reel D tab */
 	else                        ic4_input_b &= ~0x08;
 
 	if (offset & 2)
@@ -636,7 +626,7 @@ static WRITE8_HANDLER( pia_ic4_ca2_w )
 	if ( data )  input_strobe |=  0x02;
 	else         input_strobe &= ~0x02;
 
-	output_strobe = input_strobe; // same strobe lines are used for input and output
+	output_strobe = input_strobe; /* same strobe lines are used for input and output */
 }
 
 
@@ -645,7 +635,7 @@ static WRITE8_HANDLER( pia_ic4_cb2_w )
 	LOG_IC3(("%04x I43 PIA Write CB (T39, connector PL13 pin 2), %02X\n",activecpu_get_previouspc(),data&0xff));
 }
 
-// IC4, 7 seg leds, 50Hz timer reel sensors, current sensors
+/* IC4, 7 seg leds, 50Hz timer reel sensors, current sensors */
 
 
 static const pia6821_interface pia_ic4_intf =
@@ -695,16 +685,16 @@ static READ8_HANDLER( pia_ic5_porta_r )
 {
 	logerror("%04x IC5 PIA Read of Port A\n",activecpu_get_previouspc());
 	return readinputportbytag("AUX1");
-//  return 0;
+/* return 0; */
 }
 
 static READ8_HANDLER( pia_ic5_portb_r )
 {
 	logerror("%04x IC5 PIA Read of Port B (coin input AUX2 )\n",activecpu_get_previouspc());
 
-	//result = coin_latch()
+	/* result = coin_latch() */
 	return readinputportbytag("AUX2");
-	//return result;
+	/* return result; */
 }
 
 static READ8_HANDLER( pia_ic5_ca1_r )
@@ -739,12 +729,12 @@ static WRITE8_HANDLER( pia_ic5_ca_w )
 static WRITE8_HANDLER( pia_ic5_cb_w )
 {
 	logerror("%04x IC5 PIA Write CB2\n",activecpu_get_previouspc());
-	//ay8912 chipsel
+	/* ay8912 chipsel */
 }
 
 static const pia6821_interface pia_ic5_intf =
 {
-	/*inputs : A/B,CA/B1,CA/B2 */ pia_ic5_porta_r, pia_ic5_portb_r, 0, pia_ic5_cb1_r, pia_ic5_ca2_r, pia_ic5_cb2_r,//CB1 connected to PB7 Aux 2
+	/*inputs : A/B,CA/B1,CA/B2 */ pia_ic5_porta_r, pia_ic5_portb_r, 0, pia_ic5_cb1_r, pia_ic5_ca2_r, pia_ic5_cb2_r, /* CB1 connected to PB7 Aux 2 */
 	/*outputs: A/B,CA/B2       */ pia_ic5_porta_w, pia_ic5_portb_w, pia_ic5_ca_w,  pia_ic5_cb_w,
 	/*irqs   : A/B             */ cpu0_irq, cpu0_irq
 };
@@ -775,7 +765,7 @@ static READ8_HANDLER( pia_ic6_porta_r )
 {
 	logerror("%04x IC6 PIA Read of Port A\n",activecpu_get_previouspc());
 	return 0;
-//  return AY8910_read_port_0_r;
+/* return AY8910_read_port_0_r; */
 }
 
 static READ8_HANDLER( pia_ic6_portb_r )
@@ -836,7 +826,7 @@ static WRITE8_HANDLER( pia_ic7_ca2_w )
 	if ( data ) input_strobe |=  0x01;
 	else        input_strobe &= ~0x01;
 
-	output_strobe = input_strobe; // same strobe lines are used for input and output
+	output_strobe = input_strobe; /* same strobe lines are used for input and output */
 }
 
 static WRITE8_HANDLER( pia_ic7_cb2_w )
@@ -865,8 +855,8 @@ static READ8_HANDLER( pia_ic8_porta_r )
 {
 	LOG_IC8(("%04x IC8 PIA Read of Port A (MUX input data)\n",activecpu_get_previouspc()));
 
-	// strobe
-	return readinputport(input_strobe&0x07);//inputs[ input_strobe&0x07 ];
+	/* strobe */
+	return readinputport(input_strobe&0x07); /* inputs[ input_strobe&0x07 ]; */
 }
 
 static READ8_HANDLER( pia_ic8_portb_r )
@@ -905,7 +895,7 @@ static WRITE8_HANDLER( pia_ic8_ca2_w )
 	if ( data ) input_strobe |=  0x04;
 	else        input_strobe &= ~0x04;
 
-	output_strobe = input_strobe; // same strobe lines are used for input and output
+	output_strobe = input_strobe; /* same strobe lines are used for input and output */
 }
 
 static const pia6821_interface pia_ic8_intf =
@@ -915,16 +905,20 @@ static const pia6821_interface pia_ic8_intf =
 	/*irqs   : A/B             */ cpu0_irq, cpu0_irq
 };
 
-// \MPU4
-// SCN2674 AVDC emulation
+/*
+ * \MPU4
+ * SCN2674 AVDC emulation
+ */
 
-/* the chip is actually more complex than this.. character aren't limited to 8 rows high... but I
- don't *think* the MPU4 stuff needs otherwise.. yet .. */
+/*
+ * the chip is actually more complex than this.. character aren't limited to 8 rows high... but I
+ * don't *think* the MPU4 stuff needs otherwise.. yet ..
+ */
 
 static const gfx_layout mpu4_vid_char_8x8_layout =
 {
 	8,8,
-	0x1000, // 0x1000 tiles (128k of GFX Ram, 0x20 bytes per tile)
+	0x1000, /* 0x1000 tiles (128k of GFX Ram, 0x20 bytes per tile) */
 	4,
 	{ 0,8,16,24 },
 	{ 0,1,2,3,4,5,6,7 },
@@ -936,7 +930,7 @@ static const gfx_layout mpu4_vid_char_8x8_layout =
 static const gfx_layout mpu4_vid_char_8x16_layout =
 {
 	8,16,
-	0x1000, // 0x1000 tiles (128k of GFX Ram, 0x20 bytes per tile)
+	0x1000, /* 0x1000 tiles (128k of GFX Ram, 0x20 bytes per tile) */
 	4,
 	{ 0,8,16,24 },
 	{ 0,1,2,3,4,5,6,7 },
@@ -948,7 +942,7 @@ static const gfx_layout mpu4_vid_char_8x16_layout =
 static const gfx_layout mpu4_vid_char_16x8_layout =
 {
 	16,8,
-	0x1000, // 0x1000 tiles (128k of GFX Ram, 0x20 bytes per tile)
+	0x1000, /* 0x1000 tiles (128k of GFX Ram, 0x20 bytes per tile) */
 	4,
 	{ 0,8,16,24 },
 	{ 0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7 },
@@ -959,7 +953,7 @@ static const gfx_layout mpu4_vid_char_16x8_layout =
 static const gfx_layout mpu4_vid_char_16x16_layout =
 {
 	16,16,
-	0x1000, // 0x1000 tiles (128k of GFX Ram, 0x20 bytes per tile)
+	0x1000, /* 0x1000 tiles (128k of GFX Ram, 0x20 bytes per tile) */
 	4,
 	{ 0,8,16,24 },
 	{ 0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7 },
@@ -967,7 +961,6 @@ static const gfx_layout mpu4_vid_char_16x16_layout =
 	8*32
 };
 
-///////////////////////////////////////////////////////////////////////////
 
 static UINT8 IR0_scn2674_double_ht_wd;
 static UINT8 IR0_scn2674_scanline_per_char_row;
@@ -1024,7 +1017,7 @@ VIDEO_UPDATE( mpu4_vid )
 		int dbl_size;
 		int gfxregion = 0;
 
-		dbl_size = (rowbase & 0xc000)>>14;  // ONLY if double size is enabled.. otherwise it can address more chars given more RAM
+		dbl_size = (rowbase & 0xc000)>>14;  /* ONLY if double size is enabled.. otherwise it can address more chars given more RAM */
 
 		if (dbl_size&2) gfxregion = 1;
 
@@ -1043,7 +1036,7 @@ VIDEO_UPDATE( mpu4_vid )
 			count++;
 		}
 
-		if (dbl_size&2) y++; // skip a row?
+		if (dbl_size&2) y++; /* skip a row? */
 
 	}
 
@@ -1072,31 +1065,29 @@ WRITE16_HANDLER( mpu4_vid_vidram_w )
 	mpu4_vid_vidram_is_dirty[offset/0x20]=1;
 }
 
-/*
-SCN2674 - Advanced Video Display Controller (AVDC)  (Video Chip)
-
-15 Initalization Registers (8-bit each)
-
--- fill me in later ---
-
-IR0  ---- ----
-IR1  ---- ----
-IR2  ---- ----
-IR3  ---- ----
-IR4  ---- ----
-IR5  ---- ----
-IR6  ---- ----
-IR7  ---- ----
-IR8  ---- ----
-IR9  ---- ----
-IR10 ---- ----
-IR11 ---- ----
-IR12 ---- ----
-IR13 ---- ----
-IR14 ---- ----
-
-*/
-
+/**
+ * SCN2674 - Advanced Video Display Controller (AVDC)  (Video Chip)
+ *
+ * 15 Initalization Registers (8-bit each)
+ *
+ * -- fill me in later ---
+ *
+ * IR0  ---- ----
+ * IR1  ---- ----
+ * IR2  ---- ----
+ * IR3  ---- ----
+ * IR4  ---- ----
+ * IR5  ---- ----
+ * IR6  ---- ----
+ * IR7  ---- ----
+ * IR8  ---- ----
+ * IR9  ---- ----
+ * IR10 ---- ----
+ * IR11 ---- ----
+ * IR12 ---- ----
+ * IR13 ---- ----
+ * IR14 ---- ----
+ */
 void scn2674_write_init_regs(UINT8 data)
 {
 	LOGSTUFF("scn2674_write_init_regs %02x %02x\n",scn2675_IR_pointer,data);
@@ -1104,7 +1095,7 @@ void scn2674_write_init_regs(UINT8 data)
 	scn2674_IR[scn2675_IR_pointer]=data;
 
 
-	switch ( scn2675_IR_pointer) // display some debug info, set mame specific variables
+	switch ( scn2675_IR_pointer) /* display some debug info, set mame specific variables */
 	{
 		case 0:
 			IR0_scn2674_double_ht_wd = (data & 0x80)>>7;
@@ -1153,9 +1144,11 @@ void scn2674_write_init_regs(UINT8 data)
 			break;
 
 		case 5:
-		   /* IR5 - Active Characters Per Row
-             cccc cccc
-             c = Characters Per Row */
+		   /*
+		    * IR5 - Active Characters Per Row
+		    * cccc cccc
+		    * c = Characters Per Row
+		    */
 		   	IR5_scn2674_character_per_row = data;
 		   	LOGSTUFF("IR5 - Active Characters Per Row %02x\n",IR5_scn2674_character_per_row);
 			break;
@@ -1205,7 +1198,7 @@ void scn2674_write_init_regs(UINT8 data)
 		case 14:
 			break;
 
-		case 15: // not valid!
+		case 15: /* not valid! */
 			break;
 
 
@@ -1230,13 +1223,13 @@ void scn2674_write_command(UINT8 data)
 
 	if (data==0x00)
 	{
-		// master reset
+		/* master reset */
 		LOGSTUFF("master reset %02x\n",data);
 	}
 
 	if ((data&0xf0)==0x10)
 	{
-		// set IR pointer
+		/* set IR pointer */
 		LOGSTUFF("set IR pointer %02x\n",data);
 
 		oprand = data & 0x0f;
@@ -1244,25 +1237,25 @@ void scn2674_write_command(UINT8 data)
 
 	}
 
-	/*** ANY COMBINATION OF THESE ARE POSSIBLE */
+	/* ** ANY COMBINATION OF THESE ARE POSSIBLE */
 
 	if ((data&0xe3)==0x22)
 	{
-		// Disable GFX
+		/* Disable GFX */
 		LOGSTUFF("disable GFX %02x\n",data);
 		scn2674_gfx_enabled = 0;
 	}
 
 	if ((data&0xe3)==0x23)
 	{
-		// Enable GFX
+		/* Enable GFX */
 		LOGSTUFF("enable GFX %02x\n",data);
 		scn2674_gfx_enabled = 1;
 	}
 
 	if ((data&0xe9)==0x28)
 	{
-		// Display off
+		/* Display off */
 		oprand = data & 0x04;
 
 		scn2674_display_enabled = 0;
@@ -1275,7 +1268,7 @@ void scn2674_write_command(UINT8 data)
 
 	if ((data&0xe9)==0x29)
 	{
-		// Display on
+		/* Display on */
 		oprand = data & 0x04;
 
 		scn2674_display_enabled = 1;
@@ -1289,23 +1282,23 @@ void scn2674_write_command(UINT8 data)
 
 	if ((data&0xf1)==0x30)
 	{
-		// Cursor Off
+		/* Cursor Off */
 		LOGSTUFF("cursor off %02x\n",data);
 		scn2674_cursor_enabled = 0;
 	}
 
 	if ((data&0xf1)==0x31)
 	{
-		// Cursor On
+		/* Cursor On */
 		LOGSTUFF("cursor on %02x\n",data);
 		scn2674_cursor_enabled = 1;
 	}
 
-	/*** END ***/
+	/* END */
 
 	if ((data&0xe0)==0x40)
 	{
-		// Reset Interrupt / Status bit
+		/* Reset Interrupt / Status bit */
 		oprand = data & 0x1f;
 		LOGSTUFF("reset interrupt / status bit %02x\n",data);
 
@@ -1318,9 +1311,9 @@ void scn2674_write_command(UINT8 data)
 		scn2674_irq_register &= ((data & 0x1f)^0x1f);
 		scn2674_status_register &= ((data & 0x1f)^0x1f);
 
-		if(data&0x10) //cpunum_set_input_line(1, 3, ASSERT_LINE); // maybe .. or maybe it just changes the register
+		if(data&0x10) /* cpunum_set_input_line(1, 3, ASSERT_LINE); // maybe .. or maybe it just changes the register */
 		{
-		scn2674_irq_state = 1; //need to check priorities
+		scn2674_irq_state = 1; /* need to check priorities */
 		update_mpu68_interrupts();
 		}
 		else
@@ -1329,7 +1322,7 @@ void scn2674_write_command(UINT8 data)
 
 	if ((data&0xe0)==0x80)
 	{
-		// Disable Interrupt
+		/* Disable Interrupt */
 		oprand = data & 0x1f;
 		LOGSTUFF("disable interrupt %02x\n",data);
 		LOGSTUFF("Split 2   IRQ: %d Disabled\n",(data>>0)&1);
@@ -1338,7 +1331,7 @@ void scn2674_write_command(UINT8 data)
 		LOGSTUFF("Line Zero IRQ: %d Disabled\n",(data>>3)&1);
 		LOGSTUFF("V-Blank   IRQ: %d Disabled\n",(data>>4)&1);
 
-//      scn2674_irq_mask &= ((data & 0x1f)^0x1f); // disables.. doesn't enable?
+/* scn2674_irq_mask &= ((data & 0x1f)^0x1f); // disables.. doesn't enable? */
 
 		if (data&0x01) scn2674_irq_mask&=0xfe;
 		if (data&0x02) scn2674_irq_mask&=0xfd;
@@ -1352,7 +1345,7 @@ void scn2674_write_command(UINT8 data)
 
 	if ((data&0xe0)==0x60)
 	{
-		// Enable Interrupt
+		/* Enable Interrupt */
 		LOGSTUFF("enable interrupt %02x\n",data);
 		LOGSTUFF("Split 2   IRQ: %d Enabled\n",(data>>0)&1);
 		LOGSTUFF("Ready     IRQ: %d Enabled\n",(data>>1)&1);
@@ -1360,63 +1353,63 @@ void scn2674_write_command(UINT8 data)
 		LOGSTUFF("Line Zero IRQ: %d Enabled\n",(data>>3)&1);
 		LOGSTUFF("V-Blank   IRQ: %d Enabled\n",(data>>4)&1);
 
-		scn2674_irq_mask |= (data & 0x1f);  // enables .. doesn't disable?
+		scn2674_irq_mask |= (data & 0x1f);  /* enables .. doesn't disable? */
 
 	}
 
-	/**** Delayed Commands ****/
+	/* Delayed Commands */
 
 	if (data == 0xa4)
 	{
-		// read at pointer address
+		/* read at pointer address */
 		LOGSTUFF("read at pointer address %02x\n",data);
 	}
 
 	if (data == 0xa2)
 	{
-		// write at pointer address
+		/* write at pointer address */
 		LOGSTUFF("write at pointer address %02x\n",data);
 	}
 
 	if (data == 0xa9)
 	{
-		// increase cursor address
+		/* increase cursor address */
 		LOGSTUFF("increase cursor address %02x\n",data);
 	}
 
 	if (data == 0xac)
 	{
-		// read at cursor address
+		/* read at cursor address */
 		LOGSTUFF("read at cursor address %02x\n",data);
 	}
 
 	if (data == 0xaa)
 	{
-		// write at cursor address
+		/* write at cursor address */
 		LOGSTUFF("write at cursor address %02x\n",data);
 	}
 
 	if (data == 0xad)
 	{
-		// read at cursor address + incrememnt
+		/* read at cursor address + incrememnt */
 		LOGSTUFF("read at cursor address+incrememnt %02x\n",data);
 	}
 
 	if (data == 0xab)
 	{
-		// write at cursor address + incrememnt
+		/* write at cursor address + incrememnt */
 		LOGSTUFF("write at cursor address+incrememnt %02x\n",data);
 	}
 
 	if (data == 0xbb)
 	{
-		// write from cursor address to pointer address
+		/* write from cursor address to pointer address */
 		LOGSTUFF("write from cursor address to pointer address %02x\n",data);
 	}
 
 	if (data == 0xbd)
 	{
-		// read from cursor address to pointer address
+		/* read from cursor address to pointer address */
 		LOGSTUFF("read from cursor address to pointer address %02x\n",data);
 	}
 
@@ -1425,39 +1418,40 @@ void scn2674_write_command(UINT8 data)
 READ16_HANDLER( mpu4_vid_scn2674_r )
 {
 	/*
-    Offset:  Purpose
-     0       Interrupt Register
-     1       Status Register
-     2       Screen Start 1 Lower Register
-     3       Screen Start 1 Upper Register
-     4       Cursor Address Lower Register
-     5       Cursor Address Upper Register
-     6       Screen Start 2 Lower Register
-     7       Screen Start 2 Upper Register
-    */
+	 * Offset:  Purpose
+	 *  0       Interrupt Register
+	 *  1       Status Register
+	 *  2       Screen Start 1 Lower Register
+	 *  3       Screen Start 1 Upper Register
+	 *  4       Cursor Address Lower Register
+	 *  5       Cursor Address Upper Register
+	 *  6       Screen Start 2 Lower Register
+	 *  7       Screen Start 2 Upper Register
+	 */
 
 	switch (offset)
 	{
 
-		/*  Status / Irq Register
-
-            --RV ZSRs
-
-            -- = ALWAYS 0
-            R  = RDFLG (Status Register Only)
-            V  = Vblank
-            Z  = Line Zero
-            S  = Split 1
-            R  = Ready
-            s  = Split 2
-        */
+		/*
+		 * Status / Irq Register
+		 *
+		 * --RV ZSRs
+		 *
+		 * -- = ALWAYS 0
+		 * R  = RDFLG (Status Register Only)
+		 * V  = Vblank
+		 * Z  = Line Zero
+		 * S  = Split 1
+		 * R  = Ready
+		 * s  = Split 2
+		 */
 		case 0:
 			printf("Read Irq Register %06x\n",activecpu_get_pc());
 			return scn2674_irq_register;
 
 		case 1:
 			printf("Read Status Register %06x\n",activecpu_get_pc());
-			return mame_rand();//scn2674_irq_register;
+			return mame_rand(); /* scn2674_irq_register; */
 
 		case 2: printf("Read Screen1_l Register %06x\n",activecpu_get_pc());return scn2674_screen1_l;
 		case 3: printf("Read Screen1_h Register %06x\n",activecpu_get_pc());return scn2674_screen1_h;
@@ -1473,18 +1467,18 @@ READ16_HANDLER( mpu4_vid_scn2674_r )
 WRITE16_HANDLER( mpu4_vid_scn2674_w )
 {
 	/*
-    Offset:  Purpose
-     0       Initialization Registers
-     1       Command Register
-     2       Screen Start 1 Lower Register
-     3       Screen Start 1 Upper Register
-     4       Cursor Address Lower Register
-     5       Cursor Address Upper Register
-     6       Screen Start 2 Lower Register
-     7       Screen Start 2 Upper Register
-    */
+	 * Offset:  Purpose
+	 *  0       Initialization Registers
+	 *  1       Command Register
+	 *  2       Screen Start 1 Lower Register
+	 *  3       Screen Start 1 Upper Register
+	 *  4       Cursor Address Lower Register
+	 *  5       Cursor Address Upper Register
+	 *  6       Screen Start 2 Lower Register
+	 *  7       Screen Start 2 Upper Register
+	 */
 
-	data &=0x00ff; // it's an 8-bit chip on a 16-bit board, feel the cheapness.
+	data &=0x00ff; /* it's an 8-bit chip on a 16-bit board, feel the cheapness. */
 
 	switch (offset)
 	{
@@ -1517,8 +1511,10 @@ WRITE16_HANDLER( mpu4_vid_unmap_w )
 
 VIDEO_START( mpu4_vid )
 {
-	/* if anything uses tile sizes other than 8x8 we can't really do it this way.. we'll have to draw tiles by hand.
-      maybe we will anyway, but for now we don't need to */
+	/*
+	 * if anything uses tile sizes other than 8x8 we can't really do it this way.. we'll have to draw tiles by hand.
+	 * maybe we will anyway, but for now we don't need to
+	 */
 
 	mpu4_vid_vidram = auto_malloc (0x20000);
 	mpu4_vid_vidram_is_dirty = auto_malloc(0x1000);
@@ -1586,7 +1582,7 @@ WRITE16_HANDLER( ef9369_address_w )
 {
 	data &=0x00ff;
 
-	ef9369_counter = data*2; // = 0?
+	ef9369_counter = data*2; /* = 0? */
 
 	if (ef9369_counter>30) ef9369_counter = 30;
 
@@ -1598,9 +1594,9 @@ WRITE16_HANDLER( ef9369_address_w )
 static ADDRESS_MAP_START( mpu4_vid_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x7fffff) AM_ROM
 
-//  AM_RANGE(0x600000, 0x63ffff) AM_RAM? In expanded games (mating)
+/* AM_RANGE(0x600000, 0x63ffff) AM_RAM? In expanded games (mating) */
 
-	AM_RANGE(0x800000, 0x80ffff) AM_RAM AM_BASE(&mpu4_vid_mainram) // mainram / char address ram?
+	AM_RANGE(0x800000, 0x80ffff) AM_RAM AM_BASE(&mpu4_vid_mainram) /* mainram / char address ram? */
 
 	/* what is here, the sound chip? Assume so */
 	AM_RANGE(0x900000, 0x900001) AM_WRITE(saa1099_control_port_0_lsb_w)
@@ -1609,68 +1605,70 @@ static ADDRESS_MAP_START( mpu4_vid_map, ADDRESS_SPACE_PROGRAM, 16 )
 	/* the palette chip */
 	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(ef9369_data_w)
 	AM_RANGE(0xa00002, 0xa00003) AM_WRITE(ef9369_address_w)
-	AM_RANGE(0xa00004, 0xa0000f) //AM_READWRITE(mpu4_vid_unmap_r, mpu4_vid_unmap_w)
+	AM_RANGE(0xa00004, 0xa0000f) /* AM_READWRITE(mpu4_vid_unmap_r, mpu4_vid_unmap_w) */
 
 	AM_RANGE(0xb00000, 0xb0000f) AM_READWRITE(mpu4_vid_scn2674_r, mpu4_vid_scn2674_w)
 
 	AM_RANGE(0xc00000, 0xc1ffff) AM_READWRITE(mpu4_vid_vidram_r, mpu4_vid_vidram_w)
 
 	/* comms with the MPU4? - disabling this gives MPU4 communication breakdown */
-    AM_RANGE(0xff8000, 0xff8001) AM_READ(  vidcard_uart_ctrl_r ) // 6850 compatible uart control reg read
-    AM_RANGE(0xff8000, 0xff8001) AM_WRITE( vidcard_uart_ctrl_w )// 6850 compatible uart control reg write
-    AM_RANGE(0xff8002, 0xff8003) AM_READ(  vidcard_uart_rx_r )  // 6850 compatible uart read  data
-    AM_RANGE(0xff8002, 0xff8003) AM_WRITE( vidcard_uart_tx_w )  // 6850 compatible uart write data
+    AM_RANGE(0xff8000, 0xff8001) AM_READ(  vidcard_uart_ctrl_r ) /* 6850 compatible uart control reg read */
+    AM_RANGE(0xff8000, 0xff8001) AM_WRITE( vidcard_uart_ctrl_w ) /* 6850 compatible uart control reg write */
+    AM_RANGE(0xff8002, 0xff8003) AM_READ(  vidcard_uart_rx_r )  /* 6850 compatible uart read  data */
+    AM_RANGE(0xff8002, 0xff8003) AM_WRITE( vidcard_uart_tx_w )  /* 6850 compatible uart write data */
 
-	AM_RANGE(0xff9000, 0xff900f) AM_READ(  ptm6840_1_r16u)  // 6840PTM IC2
-	AM_RANGE(0xff9000, 0xff900f) AM_WRITE( ptm6840_1_w16)  // 6840PTM IC2
+	AM_RANGE(0xff9000, 0xff900f) AM_READ(  ptm6840_1_r16u)  /* 6840PTM IC2 */
+	AM_RANGE(0xff9000, 0xff900f) AM_WRITE( ptm6840_1_w16)  /* 6840PTM IC2 */
 
 	/* characterizer??? */
-//  AM_RANGE(0xffd000, 0xffd00f) AM_RAM // crmaze et al???
+/* AM_RANGE(0xffd000, 0xffd00f) AM_RAM // crmaze et al??? */
 
 ADDRESS_MAP_END
 
-/* TODO: Fix up MPU4 map*/
+/* TODO: Fix up MPU4 map */
 static ADDRESS_MAP_START( mpu4_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_RAM AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
 
-	AM_RANGE(0x0800, 0x0800) AM_READ( mpu4_uart_ctrl_r)	// video uart control reg read
-	AM_RANGE(0x0800, 0x0800) AM_WRITE(mpu4_uart_ctrl_w)	// video uart control reg write
-	AM_RANGE(0x0801, 0x0801) AM_READ( mpu4_uart_rx_r)		// video uart receive  reg
-	AM_RANGE(0x0801, 0x0801) AM_WRITE(mpu4_uart_tx_w)		// video uart transmit reg
+	AM_RANGE(0x0800, 0x0800) AM_READ( mpu4_uart_ctrl_r)	/* video uart control reg read */
+	AM_RANGE(0x0800, 0x0800) AM_WRITE(mpu4_uart_ctrl_w)	/* video uart control reg write */
+	AM_RANGE(0x0801, 0x0801) AM_READ( mpu4_uart_rx_r)		/* video uart receive  reg */
+	AM_RANGE(0x0801, 0x0801) AM_WRITE(mpu4_uart_tx_w)		/* video uart transmit reg */
 
-	//AM_RANGE(0x0880, 0x0880) AM_READ(uart1stat_r)     // Could be a UART datalogger is here.
-	//AM_RANGE(0x0880, 0x0880) AM_WRITE(uart1ctrl_w)    // Or a PIA?
-	//AM_RANGE(0x0881, 0x0881) AM_READ(uart1data_r)
-	//AM_RANGE(0x0881, 0x0881) AM_WRITE(uart1data_w)
+	/*
+	 * AM_RANGE(0x0880, 0x0880) AM_READ(uart1stat_r)     // Could be a UART datalogger is here.
+	 * AM_RANGE(0x0880, 0x0880) AM_WRITE(uart1ctrl_w)    // Or a PIA?
+	 * AM_RANGE(0x0881, 0x0881) AM_READ(uart1data_r)
+	 * AM_RANGE(0x0881, 0x0881) AM_WRITE(uart1data_w)
+	 */
 
-	AM_RANGE(0x0900, 0x0907) AM_READ( ptm6840_0_r)  	// 6840PTM IC2
+	AM_RANGE(0x0900, 0x0907) AM_READ( ptm6840_0_r)  	/* 6840PTM IC2 */
 	AM_RANGE(0x0900, 0x0907) AM_WRITE(ptm6840_0_w)
 
-	AM_RANGE(0x0A00, 0x0A03) AM_WRITE(pia_0_w)			// PIA6821 IC3
+	AM_RANGE(0x0A00, 0x0A03) AM_WRITE(pia_0_w)			/* PIA6821 IC3 */
 	AM_RANGE(0x0A00, 0x0A03) AM_READ( pia_0_r)
 
-	AM_RANGE(0x0B00, 0x0B03) AM_WRITE(pia_1_w)			// PIA6821 IC4
+	AM_RANGE(0x0B00, 0x0B03) AM_WRITE(pia_1_w)			/* PIA6821 IC4 */
 	AM_RANGE(0x0B00, 0x0B03) AM_READ( pia_1_r)
 
-	AM_RANGE(0x0C00, 0x0C03) AM_WRITE(pia_2_w)			// PIA6821 IC5
+	AM_RANGE(0x0C00, 0x0C03) AM_WRITE(pia_2_w)			/* PIA6821 IC5 */
 	AM_RANGE(0x0C00, 0x0C03) AM_READ( pia_2_r)
 
-	AM_RANGE(0x0D00, 0x0D03) AM_WRITE(pia_3_w)			// PIA6821 IC6
+	AM_RANGE(0x0D00, 0x0D03) AM_WRITE(pia_3_w)			/* PIA6821 IC6 */
 	AM_RANGE(0x0D00, 0x0D03) AM_READ( pia_3_r)
 
-	AM_RANGE(0x0E00, 0x0E03) AM_WRITE(pia_4_w)			// PIA6821 IC7
+	AM_RANGE(0x0E00, 0x0E03) AM_WRITE(pia_4_w)			/* PIA6821 IC7 */
 	AM_RANGE(0x0E00, 0x0E03) AM_READ( pia_4_r)
 
-	AM_RANGE(0x0F00, 0x0F03) AM_WRITE(pia_5_w)			// PIA6821 IC8
+	AM_RANGE(0x0F00, 0x0F03) AM_WRITE(pia_5_w)			/* PIA6821 IC8 */
 	AM_RANGE(0x0F00, 0x0F03) AM_READ( pia_5_r)
 
-	//AM_RANGE(0x1000, 0xFFFF) AM_READ(MRA8_ROM)        // 64k ROM
+	/* AM_RANGE(0x1000, 0xFFFF) AM_READ(MRA8_ROM)        // 64k ROM */
 
 	AM_RANGE(0x1000, 0x3FFF) AM_RAM
-	AM_RANGE(0x4000, 0x40FF) AM_RAM   // it actually runs code from here...
+	AM_RANGE(0x4000, 0x40FF) AM_RAM   /* it actually runs code from here... */
 	AM_RANGE(0x4100, 0xBFFF) AM_RAM
 
-	//AM_RANGE(0xBE00, 0xBFFF) AM_RAM //00 written on startup
+	/* AM_RANGE(0xBE00, 0xBFFF) AM_RAM //00 written on startup */
 	AM_RANGE(0xC000, 0xFFFF) AM_ROM
 
 ADDRESS_MAP_END
@@ -1737,31 +1735,29 @@ INPUT_PORTS_START( mpu4_vid )
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("6")
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("7")
 
-	//PORT_BIT( 0x01, IP_ACTIVE_LOW,IPT_OTHER) PORT_NAME("Refill Key") PORT_CODE(KEYCODE_R) PORT_TOGGLE
-	//PORT_BIT( 0x02, IP_ACTIVE_LOW,IPT_OTHER) PORT_NAME("Bookkeeping") PORT_CODE(KEYCODE_F1) PORT_TOGGLE
-	//2X8 dips
+	/*
+	 * PORT_BIT( 0x01, IP_ACTIVE_LOW,IPT_OTHER) PORT_NAME("Refill Key") PORT_CODE(KEYCODE_R) PORT_TOGGLE
+	 * PORT_BIT( 0x02, IP_ACTIVE_LOW,IPT_OTHER) PORT_NAME("Bookkeeping") PORT_CODE(KEYCODE_F1) PORT_TOGGLE
+	 * 2X8 dips
+	 */
 INPUT_PORTS_END
 
-/*
-
-IRQ  1  MC68A40 PTM   // On VDU board
-IRQ  2  MC68A50 ACIA  // On MPU4 cart?
-IRQ  3  SCN2674 AVDC  // On VDU board
-IRQ 4-7 Program Card
-
-*/
-
+/**
+ * IRQ  1  MC68A40 PTM   // On VDU board
+ * IRQ  2  MC68A50 ACIA  // On MPU4 cart?
+ * IRQ  3  SCN2674 AVDC  // On VDU board
+ * IRQ 4-7 Program Card
+ */
 INTERRUPT_GEN(mpu4_vid_irq)
 {
 
-	if (cpu_getiloops()==0) // vbl
+	if (cpu_getiloops()==0) /* vbl */
 	{
-	//  if (scn2674_display_enabled) // ?
 		{
 			if (scn2674_irq_mask&0x10)
 			{
 				LOGSTUFF("vblank irq\n");
-				scn2674_irq_state = 1; //need to check priorities
+				scn2674_irq_state = 1; /* need to check priorities */
 				update_mpu68_interrupts();
 
 				scn2674_irq_register |= 0x10;
@@ -1788,60 +1784,61 @@ MACHINE_START( mpu4_vid )
 
 
 
-// setup ptm ////////////////////////////////////////////////////////////
+/* setup ptm //////////////////////////////////////////////////////////// */
 
 	ptm6840_config(0, &ptm_ic2_intf );
 	ptm6840_config(1, &ptm_vid_intf );
 
-// setup 224 lamps //////////////////////////////////////////////////////
+/* setup 224 lamps ////////////////////////////////////////////////////// */
 
 	Lamps_init(224);
 
-// setup 8 mechanical meters ////////////////////////////////////////////
+/* setup 8 mechanical meters //////////////////////////////////////////// */
 
 	Mechmtr_init(8);
 
-// setup 4 default 96 half step reels ///////////////////////////////////
+/* setup 4 default 96 half step reels /////////////////////////////////// */
 
 	Stepper_init(0, STEPPER_48STEP_REEL);
 	Stepper_init(1, STEPPER_48STEP_REEL);
 	Stepper_init(2, STEPPER_48STEP_REEL);
 	Stepper_init(3, STEPPER_48STEP_REEL);
 
-// setup the standard oki MSC1937 display ///////////////////////////////
+/* setup the standard oki MSC1937 display /////////////////////////////// */
 
-//  vfd_init(0, VFDTYPE_MSC1937);   // ?
+/* vfd_init(0, VFDTYPE_MSC1937);   // ? */
 
 	return 0;
 }
 
-// generate a 50 Hz signal (based on an RC time) //////////////////////////
-
+/**
+ * Generate a 50 Hz signal (based on an RC time) //////////////////////////
+ */
 static INTERRUPT_GEN( gen_50hz )
 {
   signal_50hz = signal_50hz?0:1;
 
-  // update IC4 input port b
+  /* update IC4 input port b */
 
   if ( signal_50hz ) ic4_input_b |=  0x04;
   else               ic4_input_b &= ~0x04;
 
-  pia_set_input_ca1(1,signal_50hz);		  // signal is connected to IC4 CA2
-  pia_set_input_b(  1, ic4_input_b);	  // signal is connected to IC4 port
+  pia_set_input_ca1(1,signal_50hz);		  /* signal is connected to IC4 CA2 */
+  pia_set_input_b(  1, ic4_input_b);	  /* signal is connected to IC4 port */
 }
 
 static MACHINE_DRIVER_START( mpu4_vid )
 
 	MDRV_CPU_ADD_TAG("main", M6809, 1000000 )
 	MDRV_CPU_PROGRAM_MAP(mpu4_map,0)
-	MDRV_CPU_PERIODIC_INT(gen_50hz, TIME_IN_HZ(50) )		  // generate 50 hz signal
+	MDRV_CPU_PERIODIC_INT(gen_50hz, TIME_IN_HZ(50) )		  /* generate 50 hz signal */
 
 	MDRV_CPU_ADD_TAG("video", M68000, 10000000 )
 	MDRV_CPU_PROGRAM_MAP(mpu4_vid_map,0)
 	MDRV_CPU_VBLANK_INT(mpu4_vid_irq,1)
-//  MDRV_CPU_PERIODIC_INT(irq1_line_hold,TIME_IN_HZ(100)) // 6840 IRQ.. WRONG! The 6840 should be doing this itself.
+/* MDRV_CPU_PERIODIC_INT(irq1_line_hold,TIME_IN_HZ(100)) // 6840 IRQ.. WRONG! The 6840 should be doing this itself. */
 
-	MDRV_NVRAM_HANDLER(generic_0fill)					// confirm
+	MDRV_NVRAM_HANDLER(generic_0fill)					/* confirm */
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1859,7 +1856,7 @@ static MACHINE_DRIVER_START( mpu4_vid )
 	MDRV_SOUND_ADD(AY8910, 1000000)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.00)
 
-	MDRV_SPEAKER_STANDARD_STEREO("left", "right")// Present on all
+	MDRV_SPEAKER_STANDARD_STEREO("left", "right") /* Present on all */
 	MDRV_SOUND_ADD(SAA1099, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 1.00)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.00)
@@ -1867,11 +1864,12 @@ static MACHINE_DRIVER_START( mpu4_vid )
 MACHINE_DRIVER_END
 
 /*
-   It appears there were two different games with the same name.
-
-   One is non-video, and uses only the 6809, and the other is the one we're interested in (the older one)
-
-   Some of the dumps available seem to confuse the two. */
+ * It appears there were two different games with the same name.
+ *
+ * One is non-video, and uses only the 6809, and the other is the one we're interested in (the older one)
+ *
+ * Some of the dumps available seem to confuse the two.
+ */
 
 #define VID_BIOS \
 	BIOS_LOAD("v4bios", "vid.p1",  0x0000, 0x10000,  CRC(e996bc18) SHA1(49798165640627eb31024319353da04380787b10))
@@ -1881,7 +1879,7 @@ ROM_START( bctvidbs )
 	VID_BIOS
 ROM_END
 
-ROM_START( v4cmaze3 ) // this set runs in MFME, so should be OK */
+ROM_START( v4cmaze3 ) /* this set runs in MFME, so should be OK */
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for BIOS */
 	VID_BIOS
 
@@ -1899,14 +1897,16 @@ ROM_START( v4cmaze3 ) // this set runs in MFME, so should be OK */
 
 	/* Does Crystal Maze really have a OKI sound roms? these were only in 2 sets */
 	/* This are Ed Tudor Pole samples, the game graphics are Richard O'Brien - Fruit machine perhaps? */
-//  ROM_REGION( 0x200000, REGION_SOUND1, 0 )
-//  ROM_LOAD( "crmsnd.p1",  0x000000, 0x080000,  CRC(e05cdf96) SHA1(c85c7b31b775e3cc2d7f943eb02ff5ebae6c6080) )  // two sets differed by one byte 72C0: 73 / A7
-//  ROM_LOAD( "crmsnd.p2",  0x080000, 0x080000,  CRC(11da0781) SHA1(cd63834bf5d5034c2473372bfcc4930c300333f7) )
+/*
+ * ROM_REGION( 0x200000, REGION_SOUND1, 0 )
+ * ROM_LOAD( "crmsnd.p1",  0x000000, 0x080000,  CRC(e05cdf96) SHA1(c85c7b31b775e3cc2d7f943eb02ff5ebae6c6080) )  // two sets differed by one byte 72C0: 73 / A7
+ * ROM_LOAD( "crmsnd.p2",  0x080000, 0x080000,  CRC(11da0781) SHA1(cd63834bf5d5034c2473372bfcc4930c300333f7) )
+ */
 
 	/* there were also many 128kb (64k, duplicate halves) roms in the big set... nothing else has them, maybe they're not important? */
 	/* they only seem to differ in the FFxx region.. what are they? NVRAM dumps? load one just in the remote chance we need it.. */
-	/* Appears to be the result of someone getting confused when dumping the AWP version*/
-//  ROM_LOAD( "crmc.p1",  0x080000, 0x020000,  CRC(58631e6d) SHA1(cffecd4c4ca46aa0ccfbaf7592d58da0428cf143) )
+	/* Appears to be the result of someone getting confused when dumping the AWP version */
+/* ROM_LOAD( "crmc.p1",  0x080000, 0x020000,  CRC(58631e6d) SHA1(cffecd4c4ca46aa0ccfbaf7592d58da0428cf143) ) */
 ROM_END
 
 ROM_START( crmazea )
@@ -2016,8 +2016,8 @@ ROM_START( v4mate )
 	VID_BIOS
 
 	ROM_REGION( 0x800000, REGION_CPU2, 0 )
-	ROM_LOAD16_BYTE( "mats.p1",  0x000000, 0x080000,  CRC(ebc7ea7e) SHA1(11015489a803ba5c8dbdafd632424bbd6080aece) ) // 3 bytes changed from above set...
-	ROM_LOAD16_BYTE( "mats.p2",  0x000001, 0x080000,  CRC(a4c7e9b4) SHA1(30148c0257181bb88159e02d2b7cd79995ee84a7) ) // Just enough to disable the data logger
+	ROM_LOAD16_BYTE( "mats.p1",  0x000000, 0x080000,  CRC(ebc7ea7e) SHA1(11015489a803ba5c8dbdafd632424bbd6080aece) ) /* 3 bytes changed from above set... */
+	ROM_LOAD16_BYTE( "mats.p2",  0x000001, 0x080000,  CRC(a4c7e9b4) SHA1(30148c0257181bb88159e02d2b7cd79995ee84a7) ) /* Just enough to disable the data logger */
 	ROM_LOAD16_BYTE( "matg.p3",  0x100000, 0x080000,  CRC(571f4e8e) SHA1(51babacb5d9fb1cc9e1e56a3b2a355597d04f178) )
 	ROM_LOAD16_BYTE( "matg.p4",  0x100001, 0x080000,  CRC(52d8657b) SHA1(e44e1db13c4abd4fedcd72df9dce1df594f74e44) )
 	ROM_LOAD16_BYTE( "matg.p5",  0x200000, 0x080000,  CRC(9f0c9552) SHA1(8b1197f20853e18841a8f64fd5ff58cdd0bd1dbd) )
@@ -2035,23 +2035,21 @@ ROM_START( v4mate )
 	ROM_LOAD( "matsnd.p4",  0x180000, 0x080000,  CRC(d7e65c5b) SHA1(5575fb9f948158f2e94c986bf4bca9c9ee66a489) )
 ROM_END
 
-/*    YEAR   NAME    PARENT   MACHINE   INPUT     INIT   MONITOR COMPANY      FULLNAME                                                          FLAGS (0 if none)  */
+/* YEAR   NAME    PARENT   MACHINE   INPUT     INIT   MONITOR COMPANY      FULLNAME                                                          FLAGS (0 if none) */
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1994, v4cmaze3,bctvidbs,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Crystal Maze Team Challenge (v0.9) (MPU4 Video)",							GAME_NOT_WORKING|GAME_NO_SOUND )
 GAME( 1994, crmazea, v4cmaze3,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Crystal Maze (AMLD version SWP)",								GAME_NOT_WORKING|GAME_NO_SOUND )
-GAME( 1994, crmazeb, v4cmaze3,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Crystal Maze - Now Featuring Ocean Zone (AMLD Version SWP)",	GAME_NOT_WORKING|GAME_NO_SOUND ) // unprotected?
-GAME( 199?, v4turnov,bctvidbs,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "Turnover (v2.3) (MPU4 Video)",														GAME_NOT_WORKING|GAME_NO_SOUND ) // unprotected?
+GAME( 1994, crmazeb, v4cmaze3,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Crystal Maze - Now Featuring Ocean Zone (AMLD Version SWP)",	GAME_NOT_WORKING|GAME_NO_SOUND ) /* unprotected? */
+GAME( 199?, v4turnov,bctvidbs,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "Turnover (v2.3) (MPU4 Video)",														GAME_NOT_WORKING|GAME_NO_SOUND ) /* unprotected? */
 GAME( 1990, v4skltrk,bctvidbs,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "Skill Trek (v1.1) (MPU4 Video, set 1)",														GAME_NOT_WORKING|GAME_NO_SOUND )
 GAME( 199?, mating,  bctvidbs,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Mating Game (Datapak)",										GAME_NOT_WORKING|GAME_NO_SOUND )
 GAME( 1996?, v4mate,  bctvidbs,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Mating Game (v0.4) (MPU4 Video)",										GAME_NOT_WORKING|GAME_NO_SOUND )
 
 /*
-    In MAME 0.287, but with a different set: other dumps, other CHDs, or
-    the MAME ROMs combined differently. Same game and version as in MAME.
-*/
+ * In MAME 0.287, but with a different set: other dumps, other CHDs, or
+ * the MAME ROMs combined differently. Same game and version as in MAME.
+ */
 
 GAME( 199?, bctvidbs,0,       mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "MPU4 Video Firmware",												NOT_A_DRIVER )

@@ -1,63 +1,61 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-Panic Road
-----------
-
-TODO:
-- there are 3 more bitplanes of tile graphics, but colors are correct as they are...
-  what are they, priority info? Should they be mapped at 8000-bfff in memory?
-- problems with bg tilemaps reading (USER3 region)
-- sound
-
---
-
-Panic Road (JPN Ver.)
-(c)1986 Taito / Seibu
-SEI-8611M (M6100219A)
-
-CPU  : Sony CXQ70116D-8 (8086)
-Sound: YM2151,
-OSC  : 14.31818MHz,12.0000MHz,16.0000MHz
-Other:
-    Toshiba T5182
-    SEI0010BU(TC17G005AN-0025) x3
-    SEI0021BU(TC17G008AN-0022)
-    Toshiba(TC17G008AN-0024)
-    SEI0030BU(TC17G005AN-0026)
-    SEI0050BU(MA640 00)
-    SEI0040BU(TC15G008AN-0048)
-
-13F.BIN      [4e6b3c04]
-15F.BIN      [d735b572]
-
-22D.BIN      [eb1a46e1]
-
-5D.BIN       [f3466906]
-7D.BIN       [8032c1e9]
-
-2A.BIN       [3ac0e5b4]
-2B.BIN       [567d327b]
-2C.BIN       [cd77ec79]
-2D.BIN       [218d2c3e]
-
-2J.BIN       [80f05923]
-2K.BIN       [35f07bca]
-
-1.19N        [674131b9]
-2.19M        [3d48b0b5]
-
-A.15C        [c75772bc] 82s129
-B.14C        [145d1e0d]  |
-C.13C        [11c11bbd]  |
-D.9B         [f99cac4b] /
-
-8A.BPR       [908684a6] 63s281
-10J.BPR      [1dd80ee1]  |
-10L.BPR      [f3f29695]  |
-12D.BPR      [0df8aa3c] /
-
-*/
+ * Panic Road
+ *
+ * TODO:
+ * - there are 3 more bitplanes of tile graphics, but colors are correct as they are...
+ *   what are they, priority info? Should they be mapped at 8000-bfff in memory?
+ * - problems with bg tilemaps reading (USER3 region)
+ * - sound
+ *
+ * --
+ *
+ * Panic Road (JPN Ver.)
+ * (c)1986 Taito / Seibu
+ * SEI-8611M (M6100219A)
+ *
+ * CPU  : Sony CXQ70116D-8 (8086)
+ * Sound: YM2151,
+ * OSC  : 14.31818MHz,12.0000MHz,16.0000MHz
+ * Other:
+ *     Toshiba T5182
+ *     SEI0010BU(TC17G005AN-0025) x3
+ *     SEI0021BU(TC17G008AN-0022)
+ *     Toshiba(TC17G008AN-0024)
+ *     SEI0030BU(TC17G005AN-0026)
+ *     SEI0050BU(MA640 00)
+ *     SEI0040BU(TC15G008AN-0048)
+ *
+ * 13F.BIN      [4e6b3c04]
+ * 15F.BIN      [d735b572]
+ *
+ * 22D.BIN      [eb1a46e1]
+ *
+ * 5D.BIN       [f3466906]
+ * 7D.BIN       [8032c1e9]
+ *
+ * 2A.BIN       [3ac0e5b4]
+ * 2B.BIN       [567d327b]
+ * 2C.BIN       [cd77ec79]
+ * 2D.BIN       [218d2c3e]
+ *
+ * 2J.BIN       [80f05923]
+ * 2K.BIN       [35f07bca]
+ *
+ * 1.19N        [674131b9]
+ * 2.19M        [3d48b0b5]
+ *
+ * A.15C        [c75772bc] 82s129
+ * B.14C        [145d1e0d]  |
+ * C.13C        [11c11bbd]  |
+ * D.9B         [f99cac4b] /
+ *
+ * 8A.BPR       [908684a6] 63s281
+ * 10J.BPR      [1dd80ee1]  |
+ * 10L.BPR      [f3f29695]  |
+ * 12D.BPR      [0df8aa3c] /
+ */
 
 #include "driver.h"
 
@@ -73,7 +71,7 @@ PALETTE_INIT( panicr )
 	palette_init_RRRR_GGGG_BBBB(colortable, color_prom);
 	color_prom += 256*3;
 
-	// txt lookup table
+	/* txt lookup table */
 	for (i = 0;i < 256;i++)
 	{
 		if (*color_prom & 0x40)
@@ -83,14 +81,14 @@ PALETTE_INIT( panicr )
 		color_prom++;
 	}
 
-	// tile lookup table
+	/* tile lookup table */
 	for (i = 0;i < 256;i++)
 	{
 		*(colortable++) = (*color_prom & 0x3f) + 0x00;
 		color_prom++;
 	}
 
-	// sprite lookup table
+	/* sprite lookup table */
 	for (i = 0;i < 256;i++)
 	{
 		if (*color_prom & 0x40)
@@ -132,10 +130,10 @@ static ADDRESS_MAP_START( panicr_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x01fff) AM_RAM AM_BASE(&mainram)
 	AM_RANGE(0x02000, 0x02fff) AM_RAM AM_BASE(&spriteram)
 	AM_RANGE(0x03000, 0x03fff) AM_RAM
-	AM_RANGE(0x08000, 0x0bfff) AM_RAM AM_REGION(REGION_USER3, 0) //attribue map ?
+	AM_RANGE(0x08000, 0x0bfff) AM_RAM AM_REGION(REGION_USER3, 0) /* attribue map ? */
 	AM_RANGE(0x0c000, 0x0cfff) AM_RAM AM_BASE(&videoram)
 	AM_RANGE(0x0d000, 0x0d008) AM_RAM
-	AM_RANGE(0x0d200, 0x0d2ff) AM_RAM // t5182 (seibu sound system)
+	AM_RANGE(0x0d200, 0x0d2ff) AM_RAM /* t5182 (seibu sound system) */
 	AM_RANGE(0x0d800, 0x0d81f) AM_RAM AM_BASE (&scrollram)
 	AM_RANGE(0x0d400, 0x0d400) AM_READ(input_port_0_r)
 	AM_RANGE(0x0d402, 0x0d402) AM_READ(input_port_1_r)
@@ -202,17 +200,17 @@ static INTERRUPT_GEN( panicr_interrupt )
 
 INPUT_PORTS_START( panicr )
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) //left
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) //right
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1) //shake 1
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1) //shake 2
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1) /* left */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1) /* right */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1) /* shake 1 */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1) /* shake 2 */
 	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("IN1")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) //left
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) //right
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2) //shake 1
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2) //shake 2
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2) /* left */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2) /* right */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2) /* shake 1 */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2) /* shake 2 */
 	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 	PORT_START_TAG("IN2")
@@ -278,7 +276,7 @@ INPUT_PORTS_START( panicr )
 	PORT_DIPSETTING(    0x20, "2" )
 	PORT_DIPSETTING(    0x40, "3" )
 	PORT_DIPSETTING(    0x60, "1" )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Cabinet ) ) //?
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Cabinet ) ) /* ? */
 	PORT_DIPSETTING(    0x80, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
 
@@ -303,8 +301,10 @@ static const gfx_layout tilelayout =
 {
 	16,16,
 	RGN_FRAC(1,4),
-//  8,
-//  { 0, 4, RGN_FRAC(1,4)+0, RGN_FRAC(1,4)+4, RGN_FRAC(2,4)+0, RGN_FRAC(2,4)+4, RGN_FRAC(3,4)+0, RGN_FRAC(3,4)+4 },
+/*
+ * 8,
+ * { 0, 4, RGN_FRAC(1,4)+0, RGN_FRAC(1,4)+4, RGN_FRAC(2,4)+0, RGN_FRAC(2,4)+4, RGN_FRAC(3,4)+0, RGN_FRAC(3,4)+4 },
+ */
 	4,
 	{ RGN_FRAC(2,4)+0, RGN_FRAC(2,4)+4, RGN_FRAC(3,4)+0, RGN_FRAC(3,4)+4 },
 	{ 0, 1, 2, 3, 8+0, 8+1, 8+2, 8+3,
@@ -362,9 +362,9 @@ ROM_START( panicr )
 	ROM_LOAD16_BYTE("2.19m",   0x0f0000, 0x08000, CRC(3d48b0b5) SHA1(a6e8b38971a8964af463c16f32bb7dbd301dd314) )
 	ROM_LOAD16_BYTE("1.19n",   0x0f0001, 0x08000, CRC(674131b9) SHA1(63499cd5ad39e79e70f3ba7060680f0aa133f095) )
 
-	ROM_REGION( 0x18000, REGION_CPU3, 0 )	//seibu sound system
+	ROM_REGION( 0x18000, REGION_CPU3, 0 )	/* seibu sound system */
 	ROM_LOAD( "t5182.bin", 0x0000, 0x2000, NO_DUMP )
-	ROM_LOAD( "22d.bin",   0x010000, 0x08000, CRC(eb1a46e1) SHA1(278859ae4bca9f421247e646d789fa1206dcd8fc) ) //banked?
+	ROM_LOAD( "22d.bin",   0x010000, 0x08000, CRC(eb1a46e1) SHA1(278859ae4bca9f421247e646d789fa1206dcd8fc) ) /* banked? */
 
 	ROM_REGION( 0x04000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "13f.bin", 0x000000, 0x2000, CRC(4e6b3c04) SHA1(f388969d5d822df0eaa4d8300cbf9cee47468360) )
@@ -381,22 +381,22 @@ ROM_START( panicr )
 	ROM_LOAD( "2k.bin", 0x020000, 0x20000, CRC(35f07bca) SHA1(54e6f82c2e6e1373c3ac1c6138ef738e5a0be6d0) )
 
 	ROM_REGION( 0x04000, REGION_USER1, 0 )
-	ROM_LOAD( "5d.bin", 0x00000, 0x4000, CRC(f3466906) SHA1(42b512ba93ba7ac958402d1871c5ae015def3501) ) //tilemaps
+	ROM_LOAD( "5d.bin", 0x00000, 0x4000, CRC(f3466906) SHA1(42b512ba93ba7ac958402d1871c5ae015def3501) ) /* tilemaps */
 	ROM_REGION( 0x04000, REGION_USER2, 0 )
-	ROM_LOAD( "7d.bin", 0x00000, 0x4000, CRC(8032c1e9) SHA1(fcc8579c0117ebe9271cff31e14a30f61a9cf031) ) //attribute maps
+	ROM_LOAD( "7d.bin", 0x00000, 0x4000, CRC(8032c1e9) SHA1(fcc8579c0117ebe9271cff31e14a30f61a9cf031) ) /* attribute maps */
 
 	ROM_REGION( 0x04000, REGION_USER3, 0 )
 	ROM_COPY( REGION_USER2, 0x0000, 0x0000, 0x4000 )
 
 	ROM_REGION( 0x0800,  REGION_PROMS, 0 )
-	ROM_LOAD( "b.14c",   0x00000, 0x100, CRC(145d1e0d) SHA1(8073fd176a1805552a5ac00ca0d9189e6e8936b1) )	// red
-	ROM_LOAD( "a.15c",   0x00100, 0x100, CRC(c75772bc) SHA1(ec84052aedc1d53f9caba3232ffff17de69561b2) )	// green
-	ROM_LOAD( "c.13c",   0x00200, 0x100, CRC(11c11bbd) SHA1(73663b2cf7269a62011ee067a026269ce0c15a7c) )	// blue
-	ROM_LOAD( "12d.bpr", 0x00300, 0x100, CRC(0df8aa3c) SHA1(5149265d788ea4885793b0786f765524b4745f04) )	// txt lookup table
-	ROM_LOAD( "8a.bpr",  0x00400, 0x100, CRC(908684a6) SHA1(82d9cb8aed576d1132615b5341c36ef51856b3a6) )	// tile lookup table
-	ROM_LOAD( "10j.bpr", 0x00500, 0x100, CRC(1dd80ee1) SHA1(2d634e75666b919446e76fd35a06af27a1a89707) )	// sprite lookup table
-	ROM_LOAD( "d.9b",    0x00600, 0x100, CRC(f99cac4b) SHA1(b4e6d0e0186fe186e747a9f6857b97591948c682) )	// unknown
-	ROM_LOAD( "10l.bpr", 0x00700, 0x100, CRC(f3f29695) SHA1(2607e96564a5e6e9a542377a01f399ea86a36c48) )	// unknown
+	ROM_LOAD( "b.14c",   0x00000, 0x100, CRC(145d1e0d) SHA1(8073fd176a1805552a5ac00ca0d9189e6e8936b1) )	/* red */
+	ROM_LOAD( "a.15c",   0x00100, 0x100, CRC(c75772bc) SHA1(ec84052aedc1d53f9caba3232ffff17de69561b2) )	/* green */
+	ROM_LOAD( "c.13c",   0x00200, 0x100, CRC(11c11bbd) SHA1(73663b2cf7269a62011ee067a026269ce0c15a7c) )	/* blue */
+	ROM_LOAD( "12d.bpr", 0x00300, 0x100, CRC(0df8aa3c) SHA1(5149265d788ea4885793b0786f765524b4745f04) )	/* txt lookup table */
+	ROM_LOAD( "8a.bpr",  0x00400, 0x100, CRC(908684a6) SHA1(82d9cb8aed576d1132615b5341c36ef51856b3a6) )	/* tile lookup table */
+	ROM_LOAD( "10j.bpr", 0x00500, 0x100, CRC(1dd80ee1) SHA1(2d634e75666b919446e76fd35a06af27a1a89707) )	/* sprite lookup table */
+	ROM_LOAD( "d.9b",    0x00600, 0x100, CRC(f99cac4b) SHA1(b4e6d0e0186fe186e747a9f6857b97591948c682) )	/* unknown */
+	ROM_LOAD( "10l.bpr", 0x00700, 0x100, CRC(f3f29695) SHA1(2607e96564a5e6e9a542377a01f399ea86a36c48) )	/* unknown */
 ROM_END
 
 
@@ -413,7 +413,7 @@ static DRIVER_INIT( panicr )
 	rom = memory_region(REGION_GFX1);
 	size = memory_region_length(REGION_GFX1);
 
-	// text data lines
+	/* text data lines */
 	for (i = 0;i < size/2;i++)
 	{
 		int w1;
@@ -426,7 +426,7 @@ static DRIVER_INIT( panicr )
 		buf[i + 1*size/2] = w1 & 0xff;
 	}
 
-	// text address lines
+	/* text address lines */
 	for (i = 0;i < size;i++)
 	{
 		rom[i] = buf[BITSWAP24(i,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6, 2,3,1,0,5,4)];
@@ -436,7 +436,7 @@ static DRIVER_INIT( panicr )
 	rom = memory_region(REGION_GFX2);
 	size = memory_region_length(REGION_GFX2);
 
-	// tiles data lines
+	/* tiles data lines */
 	for (i = 0;i < size/4;i++)
 	{
 		int w1,w2;
@@ -453,7 +453,7 @@ static DRIVER_INIT( panicr )
 		buf[i + 3*size/4] = w2 & 0xff;
 	}
 
-	// tiles address lines
+	/* tiles address lines */
 	for (i = 0;i < size;i++)
 	{
 		rom[i] = buf[BITSWAP24(i,23,22,21,20,19,18,17,16,15,14,13,12, 5,4,3,2, 11,10,9,8,7,6, 0,1)];
@@ -463,7 +463,7 @@ static DRIVER_INIT( panicr )
 	rom = memory_region(REGION_GFX3);
 	size = memory_region_length(REGION_GFX3);
 
-	// sprites data lines
+	/* sprites data lines */
 	for (i = 0;i < size/2;i++)
 	{
 		int w1;
@@ -478,13 +478,13 @@ static DRIVER_INIT( panicr )
 		buf[i + 1*size/2] = w1 & 0xff;
 	}
 
-	// sprites address lines
+	/* sprites address lines */
 	for (i = 0;i < size;i++)
 	{
 		rom[i] = buf[i];
 	}
 
-	//rearrange  bg tilemaps a bit....
+	/* rearrange  bg tilemaps a bit.... */
 
 	rom = memory_region(REGION_USER1);
 	size = memory_region_length(REGION_USER1);

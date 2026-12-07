@@ -1,20 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Karl Stenerud
-/* ======================================================================== */
-/* ========================= LICENSING & COPYRIGHT ======================== */
-/* ======================================================================== */
+/*
+ * LICENSING & COPYRIGHT
+ */
 
 
 
-/* ======================================================================== */
-/* ================================= NOTES ================================ */
-/* ======================================================================== */
 
-
-
-/* ======================================================================== */
-/* ================================ INCLUDES ============================== */
-/* ======================================================================== */
 
 extern void m68040_fpu_op0(void);
 extern void m68040_fpu_op1(void);
@@ -22,10 +14,6 @@ extern void m68040_fpu_op1(void);
 #include "m68kops.h"
 #include "m68kcpu.h"
 #include "m68kfpu.c"
-
-/* ======================================================================== */
-/* ================================= DATA ================================= */
-/* ======================================================================== */
 
 int  m68ki_initial_cycles;
 int  m68ki_remaining_cycles = 0;                     /* Number of clocks remaining */
@@ -103,7 +91,8 @@ uint m68ki_shift_32_table[65] =
 };
 
 
-/* Number of clock cycles to use for exception processing.
+/*
+ * Number of clock cycles to use for exception processing.
  * I used 4 for any vectors that are undocumented for processing times.
  */
 uint8 m68ki_exception_cycle_table[4][256] =
@@ -173,7 +162,7 @@ uint8 m68ki_exception_cycle_table[4][256] =
 		  4, /* 61: RESERVED                                           */
 		  4, /* 62: RESERVED                                           */
 		  4, /* 63: RESERVED                                           */
-		     /* 64-255: User Defined                                   */
+		     /* 64-255: User Defined */
 		  4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
 		  4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
 		  4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
@@ -246,7 +235,7 @@ uint8 m68ki_exception_cycle_table[4][256] =
 		  4, /* 61: RESERVED                                           */
 		  4, /* 62: RESERVED                                           */
 		  4, /* 63: RESERVED                                           */
-		     /* 64-255: User Defined                                   */
+		     /* 64-255: User Defined */
 		  4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
 		  4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
 		  4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
@@ -319,7 +308,7 @@ uint8 m68ki_exception_cycle_table[4][256] =
 		  4, /* 61: RESERVED                                           */
 		  4, /* 62: RESERVED                                           */
 		  4, /* 63: RESERVED                                           */
-		     /* 64-255: User Defined                                   */
+		     /* 64-255: User Defined */
 		  4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
 		  4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
 		  4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
@@ -327,7 +316,7 @@ uint8 m68ki_exception_cycle_table[4][256] =
 		  4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
 		  4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
 	},
-	{ /* 040 */ // TODO: these values are not correct
+	{ /* 040 */ /* TODO: these values are not correct */
 		  4, /*  0: Reset - Initial Stack Pointer                      */
 		  4, /*  1: Reset - Initial Program Counter                    */
 		 50, /*  2: Bus Error                             (unemulated) */
@@ -392,7 +381,7 @@ uint8 m68ki_exception_cycle_table[4][256] =
 		  4, /* 61: RESERVED                                           */
 		  4, /* 62: RESERVED                                           */
 		  4, /* 63: RESERVED                                           */
-		     /* 64-255: User Defined                                   */
+		     /* 64-255: User Defined */
 		  4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
 		  4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
 		  4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
@@ -424,11 +413,8 @@ uint8 m68ki_ea_idx_cycle_table[64] =
 
 
 
-/* ======================================================================== */
-/* =============================== CALLBACKS ============================== */
-/* ======================================================================== */
-
-/* Default callbacks used if the callback hasn't been set yet, or if the
+/*
+ * Default callbacks used if the callback hasn't been set yet, or if the
  * callback is set to NULL
  */
 
@@ -448,17 +434,23 @@ static void default_bkpt_ack_callback(unsigned int data)
 	default_bkpt_ack_callback_data = data;
 }
 
-/* Called when a reset instruction is executed */
+/**
+ * Called when a reset instruction is executed
+ */
 static void default_reset_instr_callback(void)
 {
 }
 
-/* Called when a cmpi.l #v, dn instruction is executed */
+/**
+ * Called when a cmpi.l #v, dn instruction is executed
+ */
 static void default_cmpild_instr_callback(unsigned int val, int reg)
 {
 }
 
-/* Called when a rte instruction is executed */
+/**
+ * Called when a rte instruction is executed
+ */
 static void default_rte_instr_callback(void)
 {
 }
@@ -477,7 +469,9 @@ static void default_set_fc_callback(unsigned int new_fc)
 	default_set_fc_callback_data = new_fc;
 }
 
-/* Called every instruction cycle prior to execution */
+/**
+ * Called every instruction cycle prior to execution
+ */
 static void default_instr_hook_callback(void)
 {
 }
@@ -489,11 +483,9 @@ static void default_instr_hook_callback(void)
 #endif /* M68K_EMULATE_ADDRESS_ERROR */
 
 
-/* ======================================================================== */
-/* ================================= API ================================== */
-/* ======================================================================== */
-
-/* Access the internals of the CPU */
+/**
+ * Access the internals of the CPU
+ */
 unsigned int m68k_get_reg(void* context, m68k_register_t regnum)
 {
 	m68ki_cpu_core* cpu = context != NULL ?(m68ki_cpu_core*)context : &m68ki_cpu;
@@ -607,7 +599,9 @@ void m68k_set_reg(m68k_register_t regnum, unsigned int value)
 	}
 }
 
-/* Set the callbacks */
+/**
+ * Set the callbacks
+ */
 void m68k_set_int_ack_callback(int  (*callback)(int int_level))
 {
 	CALLBACK_INT_ACK = callback ? callback : default_int_ack_callback;
@@ -649,7 +643,9 @@ void m68k_set_instr_hook_callback(void  (*callback)(void))
 }
 
 #include <stdio.h>
-/* Set the CPU type. */
+/**
+ * Set the CPU type.
+ */
 void m68k_set_cpu_type(unsigned int cpu_type)
 {
 	switch(cpu_type)
@@ -734,7 +730,7 @@ void m68k_set_cpu_type(unsigned int cpu_type)
 			CYC_SHIFT        = 0;
 			CYC_RESET        = 518;
 			return;
-		case M68K_CPU_TYPE_68040:		// TODO: these values are not correct
+		case M68K_CPU_TYPE_68040:		/* TODO: these values are not correct */
 			CPU_TYPE         = CPU_TYPE_040;
 			CPU_ADDRESS_MASK = 0xffffffff;
 			CPU_SR_MASK      = 0xf71f; /* T1 T0 S  M  -- I2 I1 I0 -- -- -- X  N  Z  V  C  */
@@ -754,7 +750,9 @@ void m68k_set_cpu_type(unsigned int cpu_type)
 }
 
 /* Execute some instructions until we use up num_cycles clock cycles */
-/* ASG: removed per-instruction interrupt checks */
+/**
+ * ASG: removed per-instruction interrupt checks
+ */
 int m68k_execute(int num_cycles)
 {
 	/* Make sure we're not stopped */
@@ -824,7 +822,9 @@ int m68k_cycles_remaining(void)
 	return GET_CYCLES();
 }
 
-/* Change the timeslice */
+/**
+ * Change the timeslice
+ */
 void m68k_modify_timeslice(int cycles)
 {
 	m68ki_initial_cycles += cycles;
@@ -840,7 +840,8 @@ void m68k_end_timeslice(void)
 
 
 /* ASG: rewrote so that the int_level is a mask of the IPL0/IPL1/IPL2 bits */
-/* KS: Modified so that IPL* bits match with mask positions in the SR
+/**
+ * KS: Modified so that IPL* bits match with mask positions in the SR
  *     and cleaned out remenants of the interrupt controller.
  */
 void m68k_set_irq(unsigned int int_level)
@@ -877,7 +878,9 @@ void m68k_init(void)
 	m68k_set_instr_hook_callback(NULL);
 }
 
-/* Pulse the RESET line on the CPU */
+/**
+ * Pulse the RESET line on the CPU
+ */
 void m68k_pulse_reset(void)
 {
 	/* Clear all stop levels and eat up all remaining cycles */
@@ -911,7 +914,9 @@ void m68k_pulse_reset(void)
 	CPU_RUN_MODE = RUN_MODE_NORMAL;
 }
 
-/* Pulse the HALT line on the CPU */
+/**
+ * Pulse the HALT line on the CPU
+ */
 void m68k_pulse_halt(void)
 {
 	CPU_STOPPED |= STOP_LEVEL_HALT;
@@ -919,7 +924,9 @@ void m68k_pulse_halt(void)
 
 
 /* Get and set the current CPU context */
-/* This is to allow for multiple CPUs */
+/**
+ * This is to allow for multiple CPUs
+ */
 unsigned int m68k_context_size()
 {
 	return sizeof(m68ki_cpu_core);
@@ -937,10 +944,6 @@ void m68k_set_context(void* src)
 }
 
 
-
-/* ======================================================================== */
-/* ============================== MAME STUFF ============================== */
-/* ======================================================================== */
 
 #if M68K_COMPILE_FOR_MAME == OPT_ON
 
@@ -994,6 +997,3 @@ void m68k_state_register(const char *type, int index)
 
 #endif /* M68K_COMPILE_FOR_MAME */
 
-/* ======================================================================== */
-/* ============================== END OF FILE ============================= */
-/* ======================================================================== */

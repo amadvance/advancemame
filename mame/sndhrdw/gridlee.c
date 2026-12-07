@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Basic Gridlee sound driver
-
-*************************************************************************/
+/*
+ * Basic Gridlee sound driver
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -13,19 +11,7 @@
 #include "sound/samples.h"
 
 
-/*************************************
- *
- *  Constants
- *
- *************************************/
 
-
-
-/*************************************
- *
- *  Local variables
- *
- *************************************/
 
 /* tone variables */
 static UINT32 tone_step;
@@ -37,12 +23,6 @@ static sound_stream *gridlee_stream;
 static double freq_to_step;
 
 
-
-/*************************************
- *
- *  Core sound generation
- *
- *************************************/
 
 static void gridlee_stream_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
 {
@@ -58,12 +38,6 @@ static void gridlee_stream_update(void *param, stream_sample_t **inputs, stream_
 }
 
 
-
-/*************************************
- *
- *  Sound startup routines
- *
- *************************************/
 
 void *gridlee_sh_start(int clock, const struct CustomSound_interface *config)
 {

@@ -1,69 +1,68 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller, Dirk Best
-/******************************************************************************
- *	Sharp MZ700
+/*
+ * Sharp MZ700
  *
- *	system driver
+ * system driver
  *
- *	Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
+ * Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
  *
- *  Reference: http://sharpmz.computingmuseum.com
+ * Reference: http://sharpmz.computingmuseum.com
  *
- *	MZ700 memory map
+ * MZ700 memory map
  *
- *	0000-0FFF	1Z-013A ROM or RAM
- *	1000-CFFF	RAM
- *	D000-D7FF	videoram or RAM
- *	D800-DFFF	colorram or RAM
- *	E000-FFFF	memory mapped IO or RAM
+ * 0000-0FFF   1Z-013A ROM or RAM
+ * 1000-CFFF   RAM
+ * D000-D7FF   videoram or RAM
+ * D800-DFFF   colorram or RAM
+ * E000-FFFF   memory mapped IO or RAM
  *
- *		xxx0	PPI8255 port A (output)
- *				bit 7	556RST (reset NE556)
- *				bit 6-4 unused
- *				bit 3-0 keyboard row demux (LS145)
+ *     xxx0    PPI8255 port A (output)
+ *             bit 7   556RST (reset NE556)
+ *             bit 6-4 unused
+ *             bit 3-0 keyboard row demux (LS145)
  *
- *		xxx1	PPI8255 port B (input)
- *				bit 7-0 keyboard matrix code
+ *     xxx1    PPI8255 port B (input)
+ *             bit 7-0 keyboard matrix code
  *
- *		xxx2	PPI8255 port C (input/output)
- *				bit 7 R -VBLANK input
- *				bit 6 R 556OUT (1.5Hz)
- *				bit 5 R RDATA from cassette
- *				bit 4 R MOTOR from cassette
- *				bit 3 W M-ON control
- *				bit 2 W INTMASK 1=enable 0=disabel clock interrupt
- *				bit 1 W WDATA to cassette
- *				bit 0 W unused
+ *     xxx2    PPI8255 port C (input/output)
+ *             bit 7 R -VBLANK input
+ *             bit 6 R 556OUT (1.5Hz)
+ *             bit 5 R RDATA from cassette
+ *             bit 4 R MOTOR from cassette
+ *             bit 3 W M-ON control
+ *             bit 2 W INTMASK 1=enable 0=disabel clock interrupt
+ *             bit 1 W WDATA to cassette
+ *             bit 0 W unused
  *
- *		xxx3	PPI8255 control
+ *     xxx3    PPI8255 control
  *
- *		xxx4	PIT8253 timer 0 (clock input 1,108800 MHz)
- *		xxx5	PIT8253 timer 1 (clock input 15,611 kHz)
- *		xxx6	PIT8253 timer 2 (clock input OUT1 1Hz (default))
- *		xxx7	PIT8253 control/status
+ *     xxx4    PIT8253 timer 0 (clock input 1,108800 MHz)
+ *     xxx5    PIT8253 timer 1 (clock input 15,611 kHz)
+ *     xxx6    PIT8253 timer 2 (clock input OUT1 1Hz (default))
+ *     xxx7    PIT8253 control/status
  *
- *		xxx8	bit 7 R -HBLANK
- *				bit 6 R unused
- *				bit 5 R unused
- *				bit 4 R joystick JB2
- *				bit 3 R joystick JB1
- *				bit 2 R joystick JA2
- *				bit 1 R joystick JA1
- *				bit 0 R NE556 OUT (32Hz IC BJ)
- *					  W gate0 of PIT8253 (sound enable)
+ *     xxx8    bit 7 R -HBLANK
+ *             bit 6 R unused
+ *             bit 5 R unused
+ *             bit 4 R joystick JB2
+ *             bit 3 R joystick JB1
+ *             bit 2 R joystick JA2
+ *             bit 1 R joystick JA1
+ *             bit 0 R NE556 OUT (32Hz IC BJ)
+ *                   W gate0 of PIT8253 (sound enable)
  *
- *	MZ800 memory map
+ * MZ800 memory map
  *
- *	0000-0FFF	ROM or RAM
- *	1000-1FFF	PCG ROM or RAM
- *	2000-7FFF	RAM
- *	8000-9FFF	videoram or RAM
- *	A000-BFFF	videoram or RAM
- *	C000-CFFF	PCG RAM or RAM
- *	D000-DFFF	videoram or RAM
- *	E000-FFFF	memory mapped IO or RAM
- *
- *****************************************************************************/
+ * 0000-0FFF   ROM or RAM
+ * 1000-1FFF   PCG ROM or RAM
+ * 2000-7FFF   RAM
+ * 8000-9FFF   videoram or RAM
+ * A000-BFFF   videoram or RAM
+ * C000-CFFF   PCG RAM or RAM
+ * D000-DFFF   videoram or RAM
+ * E000-FFFF   memory mapped IO or RAM
+ */
 
 #include "includes/mz700.h"
 #include "devices/cassette.h"
@@ -250,21 +249,21 @@ static MACHINE_DRIVER_START(mz700)
 	/* basic machine hardware */
 	/* Z80 CPU @ 3.5 MHz */
 	MDRV_CPU_ADD(Z80, 3500000)
-	/*MDRV_CPU_CONFIG(0)*/
+	/* MDRV_CPU_CONFIG(0) */
 	MDRV_CPU_PROGRAM_MAP(mz700_mem, 0)
 	MDRV_CPU_IO_MAP(mz700_io, 0)
-	/*MDRV_CPU_PERIODIC_INT(func, rate)*/
+	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(2500)
-	/*MDRV_INTERLEAVE(interleave)*/
+	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( mz700 )
-	/*MDRV_NVRAM_HANDLER( NULL )*/
+	/* MDRV_NVRAM_HANDLER( NULL ) */
 
 	/* video hardware - include overscan */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	/*MDRV_ASPECT_RATIO(num, den)*/
+	/* MDRV_ASPECT_RATIO(num, den) */
 	MDRV_SCREEN_SIZE(40*8, 25*8)
 	MDRV_VISIBLE_AREA(0*8, 40*8 - 1, 0*8, 25*8 - 1)
 
@@ -274,7 +273,7 @@ static MACHINE_DRIVER_START(mz700)
 
 	MDRV_PALETTE_INIT(mz700)
 	MDRV_VIDEO_START(mz700)
-	/*MDRV_VIDEO_EOF(mz700)*/
+	/* MDRV_VIDEO_EOF(mz700) */
 	MDRV_VIDEO_UPDATE(mz700)
 
 	MDRV_SPEAKER_STANDARD_MONO("mono")
@@ -347,10 +346,10 @@ static void mz700_cassette_getinfo(const device_class *devclass, UINT32 state, u
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_CASSETTE_FORMATS:				info->p = (void *) mz700_cassette_formats; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -361,7 +360,7 @@ SYSTEM_CONFIG_START(mz700)
 	CONFIG_DEVICE(mz700_cassette_getinfo)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT	CONFIG	COMPANY      FULLNAME */
+/* YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT	CONFIG	COMPANY      FULLNAME */
 COMP( 1982, mz700,	  0,		0,		mz700,	  mz700,	mz700,	mz700,	"Sharp",     "MZ-700" , 0)
 COMP( 1982, mz700j,   mz700,	0,		mz700,	  mz700,	mz700,	mz700,	"Sharp",     "MZ-700 (Japan)" , 0)
 COMP( 1982, mz800,	  mz700,	0,		mz800,	  mz700,	mz800,	mz700,	"Sharp",     "MZ-800" , 0)

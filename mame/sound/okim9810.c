@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Andrew Gardner
-/***************************************************************************
-
-    OKI MSM9810 / MSM9811 ADPCM(2) sound chips.
-
-    TODO:
-        Serial input/output are not supported
-        8-bit Non-linear PCM Algorithm isn't implemented
-        DADR Command is correct?
-
-***************************************************************************/
+/*
+ * OKI MSM9810 / MSM9811 ADPCM(2) sound chips.
+ *
+ * TODO:
+ *     Serial input/output are not supported
+ *     8-bit Non-linear PCM Algorithm isn't implemented
+ *     DADR Command is correct?
+ */
 
 #include <math.h>
 
@@ -19,9 +17,11 @@
 
 #define OKIM9810_VOICES 8
 
-/* the chip runs at the master clock, but the fastest sampling frequency is
-   clock / 128, so the stream is generated at that rate and every voice is
-   advanced in units of 128 master clock ticks */
+/*
+ * the chip runs at the master clock, but the fastest sampling frequency is
+ * clock / 128, so the stream is generated at that rate and every voice is
+ * advanced in units of 128 master clock ticks
+ */
 #define OKIM9810_RATE_DIV 128
 
 enum
@@ -187,7 +187,9 @@ static UINT8 volume_scale(int global_volume, int channel_volume, int pan_volume)
 	return volume_table[index];
 }
 
-/* time needed to play the current sample of a voice */
+/**
+ * Time needed to play the current sample of a voice
+ */
 static double voice_duration(struct okim9810 *chip, struct okim9810_voice *voice)
 {
 	return (double)voice->count * sampling_freq_div_table[voice->samplingFreq] / chip->clock;
@@ -195,8 +197,10 @@ static double voice_duration(struct okim9810 *chip, struct okim9810_voice *voice
 
 static int voice_is_playing(struct okim9810 *chip, struct okim9810_voice *voice)
 {
-	/* the status is derived from the emulated time and not from the samples generated
-	   by the stream, see okim6295.c */
+	/*
+	 * the status is derived from the emulated time and not from the samples generated
+	 * by the stream, see okim6295.c
+	 */
 	if (voice->playing && voice->phrase_state == SEQ_STOP && !voice->looping && timer_get_time() >= voice->end_time)
 		voice->playing = 0;
 

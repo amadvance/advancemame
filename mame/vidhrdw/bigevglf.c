@@ -1,12 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski, Tomasz Slanina
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 #include "driver.h"
 
 
@@ -33,10 +29,11 @@ WRITE8_HANDLER(beg_palette_w)
 
 WRITE8_HANDLER( beg_gfxcontrol_w )
 {
-/* bits used: 0,1,2,3
- 0 and 2 select plane,
- 1 and 3 select visible plane,
-*/
+/*
+ * bits used: 0,1,2,3
+ * 0 and 2 select plane,
+ * 1 and 3 select visible plane,
+ */
 	plane_selected=((data & 4)>>1) | (data&1);
 	plane_visible =((data & 8)>>2) | ((data&2)>>1);
 }

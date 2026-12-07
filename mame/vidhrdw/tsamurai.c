@@ -1,27 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
 /*
-**  Video Driver for Taito Samurai (1985)
-*/
+ * *  Video Driver for Taito Samurai (1985)
+ */
 
 #include "driver.h"
 
 
-/*
-** variables
-*/
+/* * variables */
 unsigned char *tsamurai_videoram;
 static int bgcolor;
 static int textbank1, textbank2;
 
 static tilemap *background, *foreground;
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_bg_tile_info(int tile_index)
 {
@@ -49,12 +41,9 @@ static void get_fg_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( tsamurai )
 {
 	background = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
@@ -69,12 +58,6 @@ VIDEO_START( tsamurai )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( tsamurai_scrolly_w )
 {
@@ -142,12 +125,6 @@ WRITE8_HANDLER( tsamurai_fg_colorram_w )
 }
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 	gfx_element *gfx = Machine->gfx[2];
@@ -169,7 +146,7 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 
 		if( sy<-16 ) sy += 256;
 
-		/* 240-source[0] seems nice,but some dangling sprites appear on the left      */
+		/* 240-source[0] seems nice,but some dangling sprites appear on the left */
 		/* side in Mission 660.Setting it to 242 fixes it,but will break other games. */
 		/* So I'm using this specific check. -kal 11 jul 2002 */
 
@@ -209,24 +186,18 @@ VIDEO_UPDATE( tsamurai )
 /* end of column scroll code */
 
 	/*
-        This following isn't particularly efficient.  We'd be better off to
-        dynamically change every 8th palette to the background color, so we
-        could draw the background as an opaque tilemap.
-
-        Note that the background color register isn't well understood
-        (screenshots would be helpful)
-    */
+	 * This following isn't particularly efficient.  We'd be better off to
+	 * dynamically change every 8th palette to the background color, so we
+	 * could draw the background as an opaque tilemap.
+	 *
+	 * Note that the background color register isn't well understood
+	 * (screenshots would be helpful)
+	 */
 	fillbitmap(bitmap,Machine->pens[bgcolor],cliprect);
 	tilemap_draw(bitmap,cliprect,background,0,0);
 	draw_sprites(bitmap,cliprect);
 	tilemap_draw(bitmap,cliprect,foreground,0,0);
 }
-
-/***************************************************************************
-
-VS Gong Fight runs on older hardware
-
-***************************************************************************/
 
 int vsgongf_color;
 

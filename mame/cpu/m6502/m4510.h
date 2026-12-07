@@ -1,13 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * Portable 4510 emulator V1.0beta
  *
- *   m4510.c
- *   Portable 4510 emulator V1.0beta
- *
- *   Copyright (c) 2000 Peter Trauner, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2000 Peter Trauner, all rights reserved.
+ */
 
 #ifndef _M4510_H
 #define _M4510_H

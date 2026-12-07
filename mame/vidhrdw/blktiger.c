@@ -15,12 +15,6 @@ static UINT8 chon,objon,bgon;
 static tilemap *tx_tilemap,*bg_tilemap8x4,*bg_tilemap4x8;
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static UINT32 bg8x4_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
@@ -35,8 +29,10 @@ static UINT32 bg4x8_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 
 static void get_bg_tile_info(int tile_index)
 {
-	/* the tile priority table is a guess compiled by looking at the game. It
-       was not derived from a PROM so it could be wrong. */
+	/*
+	 * the tile priority table is a guess compiled by looking at the game. It
+	 * was not derived from a PROM so it could be wrong.
+	 */
 	static int split_table[16] =
 	{
 		3,0,2,2,	/* the fourth could be 1 instead of 2 */
@@ -64,12 +60,9 @@ static void get_tx_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( blktiger )
 {
 	scroll_ram = auto_malloc(BGRAM_BANK_SIZE * BGRAM_BANKS);
@@ -103,12 +96,6 @@ VIDEO_START( blktiger )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( blktiger_txvideoram_w )
 {
@@ -199,12 +186,6 @@ WRITE8_HANDLER( blktiger_screen_layout_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {

@@ -1,25 +1,23 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-
-Master Boy
-
--- It might be impossible to emulate this, unless the external data can somehow be manipulated into dumping the internal rom.
-
-Produttore  Gaelco
-N.revisione rev A - Italian
-CPU
-1x HD647180X0CP6-1M1R (main)(on a small piggyback)
-1x SAA1099P (sound)
-1x OKI5205 (sound)
-1x crystal resonator POE400B (close to sound)
-1x oscillator 24.000000MHz (close to main)
-ROMs
-1x M27C2001 (1)
-4x AM27C010 (2,5,6,7)
-2x TMS27C512 (3,4)
-
-*/
+ * Master Boy
+ *
+ * -- It might be impossible to emulate this, unless the external data can somehow be manipulated into dumping the internal rom.
+ *
+ * Produttore  Gaelco
+ * N.revisione rev A - Italian
+ * CPU
+ * 1x HD647180X0CP6-1M1R (main)(on a small piggyback)
+ * 1x SAA1099P (sound)
+ * 1x OKI5205 (sound)
+ * 1x crystal resonator POE400B (close to sound)
+ * 1x oscillator 24.000000MHz (close to main)
+ * ROMs
+ * 1x M27C2001 (1)
+ * 4x AM27C010 (2,5,6,7)
+ * 2x TMS27C512 (3,4)
+ */
 
 #include "driver.h"
 
@@ -79,7 +77,7 @@ VIDEO_UPDATE(mastboy)
 static MACHINE_DRIVER_START( mastboy )
 	MDRV_CPU_ADD_TAG("main", Z180, 8000000)	/* HD647180X0CP6-1M1R */
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
-//  MDRV_CPU_IO_MAP(readport,writeport)
+/* MDRV_CPU_IO_MAP(readport,writeport) */
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
 
@@ -104,12 +102,12 @@ MACHINE_DRIVER_END
 
 ROM_START( mastboy )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )
-	ROM_LOAD( "hd647180x0cp6.cpu", 0x00000, 0x10000, NO_DUMP ) // game code is internal to the CPU!
+	ROM_LOAD( "hd647180x0cp6.cpu", 0x00000, 0x10000, NO_DUMP ) /* game code is internal to the CPU! */
 
 	ROM_REGION( 0x70000, REGION_GFX1, 0 ) /* these 3 are close together, might be accessed directly by the cpu / gfx / sound chips.. */
-	ROM_LOAD( "01.bin", 0x00000, 0x40000, CRC(36755831) SHA1(706fba5fc765502774643bfef8a3c9d2c01eb01b) ) // 99% gfx
-	ROM_LOAD( "02.bin", 0x40000, 0x20000, CRC(69cf6b7c) SHA1(a7bdc62051d09636dcd54db102706a9b42465e63) ) // data of some kind.. (for cpu?)
-	ROM_LOAD( "03.bin", 0x60000, 0x10000, CRC(5020a37f) SHA1(8bc75623232f3ab457b47d5af6cd1c3fb24c0d0e) ) // sound data? (+ 1 piece of) 1ST AND 2ND HALF IDENTICAL
+	ROM_LOAD( "01.bin", 0x00000, 0x40000, CRC(36755831) SHA1(706fba5fc765502774643bfef8a3c9d2c01eb01b) ) /* 99% gfx */
+	ROM_LOAD( "02.bin", 0x40000, 0x20000, CRC(69cf6b7c) SHA1(a7bdc62051d09636dcd54db102706a9b42465e63) ) /* data of some kind.. (for cpu?) */
+	ROM_LOAD( "03.bin", 0x60000, 0x10000, CRC(5020a37f) SHA1(8bc75623232f3ab457b47d5af6cd1c3fb24c0d0e) ) /* sound data? (+ 1 piece of) 1ST AND 2ND HALF IDENTICAL */
 
 	ROM_REGION( 0x10000, REGION_GFX2, 0 ) /* this is further away, and a different format to the above gfx */
 	ROM_LOAD( "04.bin", 0x00000, 0x10000, CRC(565932f4) SHA1(4b184aa445b5671072031ad4a2ccb13868d6d3a4) )
@@ -123,12 +121,12 @@ ROM_END
 
 ROM_START( mastboyi )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )
-	ROM_LOAD( "hd647180x0cp6.cpu", 0x00000, 0x10000, NO_DUMP ) // game code is internal to the CPU!
+	ROM_LOAD( "hd647180x0cp6.cpu", 0x00000, 0x10000, NO_DUMP ) /* game code is internal to the CPU! */
 
 	ROM_REGION( 0x70000, REGION_GFX1, 0 ) /* these 3 are close together, might be accessed directly by the cpu / gfx / sound chips.. */
-	ROM_LOAD( "1-mem-c.ic75", 0x00000, 0x40000, CRC(7c7b1cc5) SHA1(73ad7bdb61d1f99ce09ef3a5a3ae0f1e72364eee) ) // 99% gfx
-	ROM_LOAD( "2-mem-b.ic76", 0x40000, 0x20000, CRC(87015c18) SHA1(a16bf2707ce847da0923662796195b75719a6d77) ) // data of some kind.. (for cpu?)
-	ROM_LOAD( "3-mem-a.ic77", 0x60000, 0x10000, CRC(3ee33282) SHA1(26371e3bb436869461e9870409b69aa9fb1845d6) ) // sound data? (+ 1 piece of) 1ST AND 2ND HALF IDENTICAL
+	ROM_LOAD( "1-mem-c.ic75", 0x00000, 0x40000, CRC(7c7b1cc5) SHA1(73ad7bdb61d1f99ce09ef3a5a3ae0f1e72364eee) ) /* 99% gfx */
+	ROM_LOAD( "2-mem-b.ic76", 0x40000, 0x20000, CRC(87015c18) SHA1(a16bf2707ce847da0923662796195b75719a6d77) ) /* data of some kind.. (for cpu?) */
+	ROM_LOAD( "3-mem-a.ic77", 0x60000, 0x10000, CRC(3ee33282) SHA1(26371e3bb436869461e9870409b69aa9fb1845d6) ) /* sound data? (+ 1 piece of) 1ST AND 2ND HALF IDENTICAL */
 
 	ROM_REGION( 0x10000, REGION_GFX2, 0 ) /* this is further away, and a different format to the above gfx */
 	ROM_LOAD( "4.ic91", 0x00000, 0x10000, CRC(858d7b27) SHA1(b0ddf49df5665003f3616d67f7fc27408433483b) )

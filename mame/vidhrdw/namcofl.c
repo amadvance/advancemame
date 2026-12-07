@@ -1,6 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, ElSemi
-/* vidhrdw/namcofl.c */
 
 #include "driver.h"
 #include "namconb1.h"
@@ -8,12 +7,13 @@
 #include "namcos2.h"
 
 UINT32 *namcofl_spritebank32;
-//UINT32 *namcofl_tilebank32;
+/* UINT32 *namcofl_tilebank32; */
 UINT32 *namcofl_mcuram;
 
 static UINT32 namcofl_sprbank;
 
-/* nth_word32 is a general-purpose utility function, which allows us to
+/*
+ * nth_word32 is a general-purpose utility function, which allows us to
  * read from 32-bit aligned memory as if it were an array of 16 bit words.
  */
 INLINE UINT16
@@ -31,7 +31,8 @@ nth_word32( const UINT32 *source, int which )
 	}
 }
 
-/* nth_byte32 is a general-purpose utility function, which allows us to
+/*
+ * nth_byte32 is a general-purpose utility function, which allows us to
  * read from 32-bit aligned memory as if it were an array of bytes.
  */
 INLINE UINT8
@@ -56,9 +57,10 @@ namcofl_install_palette( void )
 	UINT32 r,g,b;
 	UINT32 *pSource;
 
-	/* this is unnecessarily expensive.  Better would be to mark palette entries dirty as
-     * they are modified, and only process those that have changed.
-     */
+	/*
+	 * this is unnecessarily expensive.  Better would be to mark palette entries dirty as
+	 * they are modified, and only process those that have changed.
+	 */
 	pen = 0;
 	for( page=0; page<4; page++ )
 	{
@@ -104,10 +106,11 @@ VIDEO_UPDATE( namcofl )
 
 } /* namcofl_vh_screenrefresh */
 
-// NOTE : The two low bits toggle banks (code + 0x4000) for two
-//        groups of sprites.  I am unsure how to differentiate those groups
-//        at this time however.
-
+/**
+ * NOTE : The two low bits toggle banks (code + 0x4000) for two
+ *        groups of sprites.  I am unsure how to differentiate those groups
+ *        at this time however.
+ */
 WRITE32_HANDLER(namcofl_spritebank_w)
 {
 	COMBINE_DATA(&namcofl_sprbank);

@@ -1,34 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino, David Haywood
-/*************************************************************************
-
-    Atari Tunnel Hunt hardware
-
-*************************************************************************/
+/*
+ * Atari Tunnel Hunt hardware
+ */
 
 #include "driver.h"
 
 extern UINT8 tunhunt_control;
 extern UINT8 *tunhunt_ram;
 
-/****************************************************************************************/
-
 /* Video Hardware Addresses */
 
 /* Square Generator (13 bytes each) */
-#define LINEV	0x1403	// LINES VERTICAL START
-#define LINEVS	0x1483	// LINES VERT STOP
-#define LINEH	0x1083	// LINES HORIZ START
-#define LINEC	0x1283	// LINE COLOR, 4 BITS D0-D3
-#define LINESH	0x1203	// LINES SLOPE 4 BITS D0-D3 (signed)
+#define LINEV	0x1403	/* LINES VERTICAL START */
+#define LINEVS	0x1483	/* LINES VERT STOP */
+#define LINEH	0x1083	/* LINES HORIZ START */
+#define LINEC	0x1283	/* LINE COLOR, 4 BITS D0-D3 */
+#define LINESH	0x1203	/* LINES SLOPE 4 BITS D0-D3 (signed) */
 /* LINESH was used for rotation effects in an older version of the game */
 
 /* Shell Object0 */
-#define SHEL0H	0x1800	// SHELL H POSITON (NORMAL SCREEN)
-#define SHL0V	0x1400	// SHELL V START(NORMAL SCREEN)
-#define SHL0VS	0x1480	// SHELL V STOP (NORMAL SCREEN)
-#define SHL0ST	0x1200	// SHELL VSTRETCH (LIKE MST OBJ STRECTH)
-#define SHL0PC	0x1280	// SHELL PICTURE CODE (D3-D0)
+#define SHEL0H	0x1800	/* SHELL H POSITON (NORMAL SCREEN) */
+#define SHL0V	0x1400	/* SHELL V START(NORMAL SCREEN) */
+#define SHL0VS	0x1480	/* SHELL V STOP (NORMAL SCREEN) */
+#define SHL0ST	0x1200	/* SHELL VSTRETCH (LIKE MST OBJ STRECTH) */
+#define SHL0PC	0x1280	/* SHELL PICTURE CODE (D3-D0) */
 
 /* Shell Object1 (see above) */
 #define SHEL1H	0x1A00
@@ -38,18 +34,16 @@ extern UINT8 *tunhunt_ram;
 #define SHL1PC	0x1281
 
 /* Motion Object RAM */
-#define MOBJV	0x1C00	// V POSITION (SCREEN ON SIDE)
-#define MOBVS	0x1482	// V STOP OF MOTION OBJECT (NORMAL SCREEN)
-#define MOBJH	0x1402	// H POSITON (SCREEN ON SIDE) (VSTART - NORMAL SCREEN)
-#define MOBST	0x1082	// STARTING LINE FOR RAM SCAN ON MOBJ
-#define VSTRLO	0x1202	// VERT (SCREEN ON SIDE) STRETCH MOJ OBJ
-#define MOTT	0x2C00	// MOTION OBJECT RAM (00-0F NOT USED, BYT CLEARED)
-#define MOBSC0	0x1080	// SCAN ROM START FOR MOBJ (unused?)
-#define MOBSC1	0x1081	// (unused?)
+#define MOBJV	0x1C00	/* V POSITION (SCREEN ON SIDE) */
+#define MOBVS	0x1482	/* V STOP OF MOTION OBJECT (NORMAL SCREEN) */
+#define MOBJH	0x1402	/* H POSITON (SCREEN ON SIDE) (VSTART - NORMAL SCREEN) */
+#define MOBST	0x1082	/* STARTING LINE FOR RAM SCAN ON MOBJ */
+#define VSTRLO	0x1202	/* VERT (SCREEN ON SIDE) STRETCH MOJ OBJ */
+#define MOTT	0x2C00	/* MOTION OBJECT RAM (00-0F NOT USED, BYT CLEARED) */
+#define MOBSC0	0x1080	/* SCAN ROM START FOR MOBJ (unused?) */
+#define MOBSC1	0x1081	/* (unused?) */
 
 static tilemap *fg_tilemap;
-
-/****************************************************************************************/
 
 WRITE8_HANDLER( tunhunt_videoram_w )
 {
@@ -82,10 +76,10 @@ static void get_fg_tile_info(int tile_index)
 VIDEO_START( tunhunt )
 {
 	/*
-    Motion Object RAM contains 64 lines of run-length encoded data.
-    We keep track of dirty lines and cache the expanded bitmap.
-    With max RLE expansion, bitmap size is 256x64.
-    */
+	 * Motion Object RAM contains 64 lines of run-length encoded data.
+	 * We keep track of dirty lines and cache the expanded bitmap.
+	 * With max RLE expansion, bitmap size is 256x64.
+	 */
 	dirtybuffer = auto_malloc(64);
 
 	memset( dirtybuffer, 1, 64 );
@@ -107,16 +101,18 @@ VIDEO_START( tunhunt )
 
 PALETTE_INIT( tunhunt )
 {
-	/* Tunnel Hunt uses a combination of color proms and palette RAM to specify a 16 color
-     * palette.  Here, we manage only the mappings for alphanumeric characters and SHELL
-     * graphics, which are unpacked ahead of time and drawn using MAME's drawgfx primitives.
-     */
+	/*
+	 * Tunnel Hunt uses a combination of color proms and palette RAM to specify a 16 color
+	 * palette.  Here, we manage only the mappings for alphanumeric characters and SHELL
+	 * graphics, which are unpacked ahead of time and drawn using MAME's drawgfx primitives.
+	 */
 
-	/* AlphaNumerics (1bpp)
-     *  2 bits of hilite select from 4 different background colors
-     *  Foreground color is always pen#4
-     *  Background color is mapped as follows:
-     */
+	/*
+	 * AlphaNumerics (1bpp)
+	 *  2 bits of hilite select from 4 different background colors
+	 *  Foreground color is always pen#4
+	 *  Background color is mapped as follows:
+	 */
 
 	/* alpha hilite#0 */
 	colortable[0] = 0x0; /* background color#0 (transparent) */
@@ -134,42 +130,43 @@ PALETTE_INIT( tunhunt )
 	colortable[6] = 0xf; /* background color#3 */
 	colortable[7] = 0x4; /* foreground color */
 
-	/* shell graphics; these are either 1bpp (2 banks) or 2bpp.  It isn't clear which.
-     * In any event, the following pens are associated with the shell graphics:
-     */
+	/*
+	 * shell graphics; these are either 1bpp (2 banks) or 2bpp.  It isn't clear which.
+	 * In any event, the following pens are associated with the shell graphics:
+	 */
 	colortable[0x8] = 0;
-	colortable[0x9] = 4;//1;
+	colortable[0x9] = 4; /* 1; */
 	colortable[0xa] = 2;
 	colortable[0xb] = 4;
 }
 
-/*
-Color Array Ram Assignments:
-    Location
-        0               Blanking, border
-        1               Mot Obj (10) (D), Shell (01)
-        2               Mot Obj (01) (G), Shell (10)
-        3               Mot Obj (00) (W)
-        4               Alpha & Shell (11) - shields
-        5               Hilight 1
-        6               Hilight 2
-        8-E             Lines (as normal) background
-        F               Hilight 3
-*/
+/**
+ * Color Array Ram Assignments:
+ *     Location
+ *         0               Blanking, border
+ *         1               Mot Obj (10) (D), Shell (01)
+ *         2               Mot Obj (01) (G), Shell (10)
+ *         3               Mot Obj (00) (W)
+ *         4               Alpha & Shell (11) - shields
+ *         5               Hilight 1
+ *         6               Hilight 2
+ *         8-E             Lines (as normal) background
+ *         F               Hilight 3
+ */
 static void update_palette( void )
 {
 /*
-    The actual contents of the color proms (unused by this driver)
-    are as follows:
-
-    D11 "blue/green"
-    0000:   00 00 8b 0b fb 0f ff 0b
-            00 00 0f 0f fb f0 f0 ff
-
-    C11 "red"
-    0020:   00 f0 f0 f0 b0 b0 00 f0
-            00 f0 f0 00 b0 00 f0 f0
-*/
+ * The actual contents of the color proms (unused by this driver)
+ * are as follows:
+ *
+ * D11 "blue/green"
+ * 0000:   00 00 8b 0b fb 0f ff 0b
+ *         00 00 0f 0f fb f0 f0 ff
+ *
+ * C11 "red"
+ * 0020:   00 f0 f0 f0 b0 b0 00 f0
+ *         00 f0 f0 00 b0 00 f0 f0
+ */
 	int color;
 	int shade;
 	int i;
@@ -216,14 +213,14 @@ static void update_palette( void )
 static void draw_motion_object( mame_bitmap *bitmap )
 {
 /*
- *      VSTRLO  0x1202
- *          normally 0x02 (gameplay, attract1)
- *          in attract2 (with "Tunnel Hunt" graphic), decrements from 0x2f down to 0x01
- *          goes to 0x01 for some enemy shots
+ * VSTRLO  0x1202
+ *     normally 0x02 (gameplay, attract1)
+ *     in attract2 (with "Tunnel Hunt" graphic), decrements from 0x2f down to 0x01
+ *     goes to 0x01 for some enemy shots
  *
- *      MOBSC0  0x1080
- *      MOBSC1  0x1081
- *          always 0x00?
+ * MOBSC0  0x1080
+ * MOBSC1  0x1081
+ *     always 0x00?
  */
 	int x0 = 255-tunhunt_ram[MOBJV];
 	int y0 = 255-tunhunt_ram[MOBJH];
@@ -295,27 +292,27 @@ static void draw_motion_object( mame_bitmap *bitmap )
 static void draw_box( mame_bitmap *bitmap )
 {
 /*
-    This is unnecessarily slow, but the box priorities aren't completely understood,
-    yet.  Once understood, this function should be converted to use fillbitmap with
-    rectangular chunks instead of plot_pixel.
-
-    Tunnels:
-        1080: 00 00 00      01  e7 18   ae 51   94 6b   88 77   83 7c   80 7f   x0
-        1480: 00 f0 17      00  22 22   5b 5b   75 75   81 81   86 86   89 89   y0
-        1400: 00 00 97      ff  f1 f1   b8 b8   9e 9e   92 92   8d 8d   8a 8a   y1
-        1280: 07 03 00      07  07 0c   0c 0d   0d 0e   0e 08   08 09   09 0a   palette select
-
-    Color Bars:
-        1080: 00 00 00      01  00 20 40 60 80 a0 c0 e0     01 2a   50 7a       x0
-        1480: 00 f0 00      00  40 40 40 40 40 40 40 40     00 00   00 00       y0
-        1400: 00 00 00      ff  ff ff ff ff ff ff ff ff     40 40   40 40       y1
-        1280: 07 03 00      01  07 06 04 05 02 07 03 00     09 0a   0b 0c       palette select
-        ->hue 06 02 ff      60  06 05 03 04 01 06 02 ff     d2 00   c2 ff
-*/
+ * This is unnecessarily slow, but the box priorities aren't completely understood,
+ * yet.  Once understood, this function should be converted to use fillbitmap with
+ * rectangular chunks instead of plot_pixel.
+ *
+ * Tunnels:
+ *     1080: 00 00 00      01  e7 18   ae 51   94 6b   88 77   83 7c   80 7f   x0
+ *     1480: 00 f0 17      00  22 22   5b 5b   75 75   81 81   86 86   89 89   y0
+ *     1400: 00 00 97      ff  f1 f1   b8 b8   9e 9e   92 92   8d 8d   8a 8a   y1
+ *     1280: 07 03 00      07  07 0c   0c 0d   0d 0e   0e 08   08 09   09 0a   palette select
+ *
+ * Color Bars:
+ *     1080: 00 00 00      01  00 20 40 60 80 a0 c0 e0     01 2a   50 7a       x0
+ *     1480: 00 f0 00      00  40 40 40 40 40 40 40 40     00 00   00 00       y0
+ *     1400: 00 00 00      ff  ff ff ff ff ff ff ff ff     40 40   40 40       y1
+ *     1280: 07 03 00      01  07 06 04 05 02 07 03 00     09 0a   0b 0c       palette select
+ *     ->hue 06 02 ff      60  06 05 03 04 01 06 02 ff     d2 00   c2 ff
+ */
 	int span,x,y;
 	int color;
 	int pen;
-//  rectangle bbox;
+/* rectangle bbox; */
 	int z;
 	int x0,y0,y1;
 
@@ -373,20 +370,19 @@ static void draw_shell(
 	}
 	else
 	/*
-        vstretch is normally 0x01
-
-        targeting cursor:
-            hposition   = 0x78
-            vstart      = 0x90
-            vstop       = 0x80
-
-        during grid test:
-            vstretch    = 0xff
-            hposition   = 0xff
-            vstart      = 0xff
-            vstop       = 0x00
-
-    */
+	 * vstretch is normally 0x01
+	 *
+	 * targeting cursor:
+	 *     hposition   = 0x78
+	 *     vstart      = 0x90
+	 *     vstop       = 0x80
+	 *
+	 * during grid test:
+	 *     vstretch    = 0xff
+	 *     hposition   = 0xff
+	 *     vstart      = 0xff
+	 *     vstop       = 0x00
+	 */
 	drawgfx( bitmap, Machine->gfx[1],
 			picture_code,
 			0, /* color */

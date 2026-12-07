@@ -1,29 +1,29 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert and unknown others
-/***************************************************************************
-TRS80 memory map
-
-0000-2fff ROM					  R   D0-D7
-3000-37ff ROM on Model III		  R   D0-D7
-		  unused on Model I
-37e0-37e3 floppy motor			  W   D0-D3
-		  or floppy head select   W   D3
-37e4-37eb printer / RS232?? 	  R/W D0-D7
-37ec-37ef FDC WD179x			  R/W D0-D7
-37ec	  command				  W   D0-D7
-37ec	  status				  R   D0-D7
-37ed	  track 				  R/W D0-D7
-37ee	  sector				  R/W D0-D7
-37ef	  data					  R/W D0-D7
-3800-38ff keyboard matrix		  R   D0-D7
-3900-3bff unused - kbd mirrored
-3c00-3fff video RAM 			  R/W D0-D5,D7 (or D0-D7)
-4000-ffff RAM
-
-Interrupts:
-IRQ mode 1
-NMI
-***************************************************************************/
+/*
+ * TRS80 memory map
+ *
+ * 0000-2fff ROM                     R   D0-D7
+ * 3000-37ff ROM on Model III        R   D0-D7
+ *           unused on Model I
+ * 37e0-37e3 floppy motor            W   D0-D3
+ *           or floppy head select   W   D3
+ * 37e4-37eb printer / RS232??       R/W D0-D7
+ * 37ec-37ef FDC WD179x              R/W D0-D7
+ * 37ec      command                 W   D0-D7
+ * 37ec      status                  R   D0-D7
+ * 37ed      track                   R/W D0-D7
+ * 37ee      sector                  R/W D0-D7
+ * 37ef      data                    R/W D0-D7
+ * 3800-38ff keyboard matrix         R   D0-D7
+ * 3900-3bff unused - kbd mirrored
+ * 3c00-3fff video RAM               R/W D0-D5,D7 (or D0-D7)
+ * 4000-ffff RAM
+ *
+ * Interrupts:
+ * IRQ mode 1
+ * NMI
+ */
 
 #include "includes/trs80.h"
 #include "devices/basicdsk.h"
@@ -85,30 +85,30 @@ ADDRESS_MAP_END
 
 
 
-/**************************************************************************
-   w/o SHIFT							 with SHIFT
-   +-------------------------------+	 +-------------------------------+
-   | 0	 1	 2	 3	 4	 5	 6	 7 |	 | 0   1   2   3   4   5   6   7 |
-+--+---+---+---+---+---+---+---+---+  +--+---+---+---+---+---+---+---+---+
-|0 | @ | A | B | C | D | E | F | G |  |0 | ` | a | b | c | d | e | f | g |
-|  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
-|1 | H | I | J | K | L | M | N | O |  |1 | h | i | j | k | l | m | n | o |
-|  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
-|2 | P | Q | R | S | T | U | V | W |  |2 | p | q | r | s | t | u | v | w |
-|  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
-|3 | X | Y | Z | [ | \ | ] | ^ | _ |  |3 | x | y | z | { | | | } | ~ |	 |
-|  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
-|4 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |  |4 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
-|5 | 8 | 9 | : | ; | , | - | . | / |  |5 | 8 | 9 | * | + | < | = | > | ? |
-|  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
-|6 |ENT|CLR|BRK|UP |DN |LFT|RGT|SPC|  |6 |ENT|CLR|BRK|UP |DN |LFT|RGT|SPC|
-|  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
-|7 |SHF|ALT|PUP|PDN|INS|DEL|CTL|END|  |7 |SHF|ALT|PUP|PDN|INS|DEL|CTL|END|
-+--+---+---+---+---+---+---+---+---+  +--+---+---+---+---+---+---+---+---+
-NB: row 7 contains some originally unused bits
-	only the shift bit was there in the TRS80
-***************************************************************************/
+/*
+ *    w/o SHIFT                             with SHIFT
+ *    +-------------------------------+     +-------------------------------+
+ *    | 0   1   2   3   4   5   6   7 |     | 0   1   2   3   4   5   6   7 |
+ * +--+---+---+---+---+---+---+---+---+  +--+---+---+---+---+---+---+---+---+
+ * |0 | @ | A | B | C | D | E | F | G |  |0 | ` | a | b | c | d | e | f | g |
+ * |  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
+ * |1 | H | I | J | K | L | M | N | O |  |1 | h | i | j | k | l | m | n | o |
+ * |  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
+ * |2 | P | Q | R | S | T | U | V | W |  |2 | p | q | r | s | t | u | v | w |
+ * |  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
+ * |3 | X | Y | Z | [ | \ | ] | ^ | _ |  |3 | x | y | z | { | | | } | ~ |   |
+ * |  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
+ * |4 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |  |4 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+ * |  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
+ * |5 | 8 | 9 | : | ; | , | - | . | / |  |5 | 8 | 9 | * | + | < | = | > | ? |
+ * |  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
+ * |6 |ENT|CLR|BRK|UP |DN |LFT|RGT|SPC|  |6 |ENT|CLR|BRK|UP |DN |LFT|RGT|SPC|
+ * |  +---+---+---+---+---+---+---+---+  |  +---+---+---+---+---+---+---+---+
+ * |7 |SHF|ALT|PUP|PDN|INS|DEL|CTL|END|  |7 |SHF|ALT|PUP|PDN|INS|DEL|CTL|END|
+ * +--+---+---+---+---+---+---+---+---+  +--+---+---+---+---+---+---+---+---+
+ * NB: row 7 contains some originally unused bits
+ *     only the shift bit was there in the TRS80
+ */
 
 INPUT_PORTS_START( trs80 )
 	PORT_START /* IN0 */
@@ -258,7 +258,9 @@ static unsigned short trs80_colortable[] =
 
 
 
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 static PALETTE_INIT( trs80 )
 {
 	palette_set_colors(0, trs80_palette, sizeof(trs80_palette)/3);
@@ -322,12 +324,6 @@ static MACHINE_DRIVER_START( model3 )
 	MDRV_CPU_IO_MAP( io_model3, 0 )
 	MDRV_CPU_VBLANK_INT(trs80_frame_interrupt, 2)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START(trs80)
 	ROM_REGION(0x10000, REGION_CPU1,0)
@@ -397,18 +393,18 @@ static void trs80_cassette_getinfo(const device_class *devclass, UINT32 state, u
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:							info->i = IO_CASSETTE; break;
 		case DEVINFO_INT_READABLE:						info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:						info->i = 0; break;
 		case DEVINFO_INT_CREATABLE:						info->i = 0; break;
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_trs80_cas; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_trs80_cas; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "cas"); break;
 	}
 }
@@ -418,13 +414,13 @@ static void trs80_quickload_getinfo(const device_class *devclass, UINT32 state, 
 	/* quickload */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "cmd"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_trs80_cmd; break;
 
-		/* --- the following bits of info are returned as doubles --- */
+		/* the following bits of info are returned as doubles */
 		case DEVINFO_FLOAT_QUICKLOAD_DELAY:				info->d = 0.5; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -442,13 +438,13 @@ static void trs8012_floppy_getinfo(const device_class *devclass, UINT32 state, u
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_trs80_floppy; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dsk"); break;
 
 		default:										legacybasicdsk_device_getinfo(devclass, state, info); break;
@@ -461,7 +457,7 @@ SYSTEM_CONFIG_START(trs8012)
 SYSTEM_CONFIG_END
 
 
-/*	  YEAR  NAME	  PARENT	 COMPAT	MACHINE   INPUT	 INIT  CONFIG	COMPANY	 FULLNAME */
+/* YEAR  NAME	  PARENT	 COMPAT	MACHINE   INPUT	 INIT  CONFIG	COMPANY	 FULLNAME */
 COMP( 1977, trs80,    0,		 0,		level1,   trs80, 0,    trs80,	"Tandy Radio Shack",  "TRS-80 Model I (Level I Basic)" , 0)
 COMP( 1978, trs80l2,  trs80,	 0,		model1,   trs80, 0,    trs8012,	"Tandy Radio Shack",  "TRS-80 Model I (Radio Shack Level II Basic)" , 0)
 COMP( 1978, trs80l2a, trs80,	 0,		model1,   trs80, 0,    trs8012,	"Tandy Radio Shack",  "TRS-80 Model I (R/S L2 Basic)" , 0)

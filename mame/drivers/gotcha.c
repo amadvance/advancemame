@@ -1,63 +1,60 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Gotcha  (c) 1997 Dongsung
-
-driver by Nicola Salmoria
-
-TODO:
-- Find out what the "Explane Type" dip switch actually does.
-- Should use the artwork system to show the lamp state: there are 12 lamps, one
-  for every button, and they are used a lot during the game (see gotcha_lamps_w).
-- Unknown writes to 0x30000c. It changes for some levels, it's probably
-  gfx related but since everything seems fine I've no idea what it might do.
-- Unknown sound writes at C00F; also, there's an NMI handler that would
-  read from C00F.
-- Sound samples were getting chopped; I fixed this by changing sound/adpcm.c to
-  disregard requests to play new samples until the previous one is finished.
-
-Gotcha pcb: 97,7,29 PARA VER 3.0 but it is the same as ppchamp
-
-Pasha Pasha Champ Mini Game Festival
-Dongsung, 1997
-
-PCB Layout
-----------
-97,7,29 PARA VER 2.0
-|------------------------------------------------|
-|HA13001  CA5102     U53    14.31818MHz          |
-|           CY5001   U54                         |
-|VOL  6MHz 6116      U55  6116               6116|
-| 1MHz     UZ02      U56                         |
-|          Z80                          GAL      |
-|J  AD-65  UZ11                                  |
-|A                6116                  PAL      |
-|M                                               |
-|M  DIPSW2        6116      PAL                  |
-|A                                               |
-|   DIPSW1  6116                |--------|       |
-|           6116  PAL           |ALTERA  |       |
-|                               |MAX     |       |
-|     UCN5801      6        PAL |EPM7128 |   U41A|
-|     UCN5801 PAL  8  62256     |--------|U42A   |
-|  LAMP       PAL  0  U3                         |
-|PBSW         PAL  0  62256  6264            U41B|
-|                  0  U2     6264         U42B   |
-|------------------------------------------------|
-Notes:
-      68000 clock - 14.31818MHz
-      M6295 clock - 1.000MHz, sample rate = 1000000/165
-      YM2151 clock- 3.579545MHz [14.31818/4]
-      Z80 clock   - 6.000MHz
-      VSync       - 55Hz
-      HSync       - 14.5kHz
-      LAMP        - Player 1, 2 & 3 lamp driver connector for buttons Start, Blue, Green and Red
-                    14 pin connector, 4 for each player plus 2 for 12V
-      PBSW        - Player 1, 2 & 3 button connector for buttons Start, Blue, Green and Red
-                    15 pin connector, 4 for each player plus 3 for ground
-
-***************************************************************************/
+/*
+ * Gotcha  (c) 1997 Dongsung
+ *
+ * driver by Nicola Salmoria
+ *
+ * TODO:
+ * - Find out what the "Explane Type" dip switch actually does.
+ * - Should use the artwork system to show the lamp state: there are 12 lamps, one
+ *   for every button, and they are used a lot during the game (see gotcha_lamps_w).
+ * - Unknown writes to 0x30000c. It changes for some levels, it's probably
+ *   gfx related but since everything seems fine I've no idea what it might do.
+ * - Unknown sound writes at C00F; also, there's an NMI handler that would
+ *   read from C00F.
+ * - Sound samples were getting chopped; I fixed this by changing sound/adpcm.c to
+ *   disregard requests to play new samples until the previous one is finished.
+ *
+ * Gotcha pcb: 97,7,29 PARA VER 3.0 but it is the same as ppchamp
+ *
+ * Pasha Pasha Champ Mini Game Festival
+ * Dongsung, 1997
+ *
+ * PCB Layout
+ * 97,7,29 PARA VER 2.0
+ * |------------------------------------------------|
+ * |HA13001  CA5102     U53    14.31818MHz          |
+ * |           CY5001   U54                         |
+ * |VOL  6MHz 6116      U55  6116               6116|
+ * | 1MHz     UZ02      U56                         |
+ * |          Z80                          GAL      |
+ * |J  AD-65  UZ11                                  |
+ * |A                6116                  PAL      |
+ * |M                                               |
+ * |M  DIPSW2        6116      PAL                  |
+ * |A                                               |
+ * |   DIPSW1  6116                |--------|       |
+ * |           6116  PAL           |ALTERA  |       |
+ * |                               |MAX     |       |
+ * |     UCN5801      6        PAL |EPM7128 |   U41A|
+ * |     UCN5801 PAL  8  62256     |--------|U42A   |
+ * |  LAMP       PAL  0  U3                         |
+ * |PBSW         PAL  0  62256  6264            U41B|
+ * |                  0  U2     6264         U42B   |
+ * |------------------------------------------------|
+ * Notes:
+ *       68000 clock - 14.31818MHz
+ *       M6295 clock - 1.000MHz, sample rate = 1000000/165
+ *       YM2151 clock- 3.579545MHz [14.31818/4]
+ *       Z80 clock   - 6.000MHz
+ *       VSync       - 55Hz
+ *       HSync       - 14.5kHz
+ *       LAMP        - Player 1, 2 & 3 lamp driver connector for buttons Start, Blue, Green and Red
+ *                     14 pin connector, 4 for each player plus 2 for 12V
+ *       PBSW        - Player 1, 2 & 3 button connector for buttons Start, Blue, Green and Red
+ *                     15 pin connector, 4 for each player plus 3 for ground
+ */
 
 #include "driver.h"
 #include "sound/2151intf.h"
@@ -110,7 +107,7 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x160000, 0x1607ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x300000, 0x300001) AM_WRITE(gotcha_gfxbank_select_w)
 	AM_RANGE(0x300002, 0x300009) AM_WRITE(gotcha_scroll_w)
-//  { 0x30000c, 0x30000d,
+/* { 0x30000c, 0x30000d, */
 	AM_RANGE(0x30000e, 0x30000f) AM_WRITE(gotcha_gfxbank_w)
 	AM_RANGE(0x320000, 0x320fff) AM_WRITE(gotcha_fgvideoram_w) AM_BASE(&gotcha_fgvideoram)
 	AM_RANGE(0x322000, 0x322fff) AM_WRITE(gotcha_bgvideoram_w) AM_BASE(&gotcha_bgvideoram)
@@ -128,7 +125,7 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xc000, 0xc000) AM_WRITE(YM2151_register_port_0_w)
 	AM_RANGE(0xc001, 0xc001) AM_WRITE(YM2151_data_port_0_w)
-	AM_RANGE(0xc002, 0xc003) AM_WRITE(OKIM6295_data_0_w)	// TWO addresses!
+	AM_RANGE(0xc002, 0xc003) AM_WRITE(OKIM6295_data_0_w)	/* TWO addresses! */
 	AM_RANGE(0xd000, 0xd7ff) AM_WRITE(MWA8_RAM)
 ADDRESS_MAP_END
 
@@ -269,7 +266,7 @@ static MACHINE_DRIVER_START( gotcha )
 	MDRV_CPU_ADD(Z80,6000000)	/* 6 MHz */
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
-//  MDRV_CPU_VBLANK_INT(nmi_line_pulse,1)
+/* MDRV_CPU_VBLANK_INT(nmi_line_pulse,1) */
 
 	MDRV_FRAMES_PER_SECOND(55)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -298,12 +295,6 @@ static MACHINE_DRIVER_START( gotcha )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( gotcha )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )

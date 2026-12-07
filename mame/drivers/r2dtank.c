@@ -1,36 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Pierpaolo Prazzoli
-/*******************************************************************
-R2D Tank (c) 1980 Sigma Ent. Inc.
-
-driver by: David Haywood & Pierpaolo Prazzoli
-
-from the readme
-----------------------------------------------------
-Orca board number OVG-17A
-
-r2d1.1c is ROM #1 at board position 1C, and so on.
-
-1 = 2716
-2 = 2732
-3 = 2732
-4 = 2732
-5 = 2716 Sound
-
-CPU = 6809
-other = HD46505SP
-other = MB14282(x2)
-other = HD468458SP
-other = MB14282
-other = MB14368
-other = HD6821 (x2)
-other = HD46802
-other = M5L8226 (x2)
-RAM = 4116 (x11)
-
-Should be very similar to Sigma's Spiders hardware.
-----------------------------------------------------
-********************************************************************/
+/*
+ * R2D Tank (c) 1980 Sigma Ent. Inc.
+ *
+ * driver by: David Haywood & Pierpaolo Prazzoli
+ *
+ * from the readme
+ * Orca board number OVG-17A
+ *
+ * r2d1.1c is ROM #1 at board position 1C, and so on.
+ *
+ * 1 = 2716
+ * 2 = 2732
+ * 3 = 2732
+ * 4 = 2732
+ * 5 = 2716 Sound
+ *
+ * CPU = 6809
+ * other = HD46505SP
+ * other = MB14282(x2)
+ * other = HD468458SP
+ * other = MB14282
+ * other = MB14368
+ * other = HD6821 (x2)
+ * other = HD46802
+ * other = M5L8226 (x2)
+ * RAM = 4116 (x11)
+ *
+ * Should be very similar to Sigma's Spiders hardware.
+ */
 
 #include "driver.h"
 #include "machine/6821pia.h"
@@ -121,8 +119,10 @@ static void scanline_callback(int scanline)
 static int r2dtank_video_flip;
 WRITE8_HANDLER( r2dtank_video_flip_w )
 {
-	/*  0 -> flipped
-        1 -> not flipped */
+	/*
+	 * 0 -> flipped
+	 * 1 -> not flipped
+	 */
 
 	r2dtank_video_flip = !data;
 }

@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail,Phil Stroffolino
 /*
-    ARM 2/3 disassembler
-
-    (c) 2002-2006 Bryan McPhail (bmcphail@tendril.co.uk) and Phil Stroffolino
-*/
+ * ARM 2/3 disassembler
+ *
+ * (c) 2002-2006 Bryan McPhail (bmcphail@tendril.co.uk) and Phil Stroffolino
+ */
 
 #include "arm.h"
 

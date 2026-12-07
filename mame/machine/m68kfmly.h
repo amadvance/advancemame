@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi, David Haywood
-/******************************************************************************
-
-    TMP68301 support (dummy) driver
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/12/23 -
-
-******************************************************************************/
+/*
+ * TMP68301 support (dummy) driver
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/12/23 -
+ */
 
 READ16_HANDLER( tmp68301_address_decoder_r );
 WRITE16_HANDLER( tmp68301_address_decoder_w );

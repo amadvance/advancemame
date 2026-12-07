@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Blasteroids hardware
-
-****************************************************************************/
+/*
+ * Atari Blasteroids hardware
+ */
 
 #include "driver.h"
 #include "machine/atarigen.h"
@@ -12,21 +10,9 @@
 
 
 
-/*************************************
- *
- *  Globals we own
- *
- *************************************/
-
 UINT16 *blstroid_priorityram;
 
 
-
-/*************************************
- *
- *  Tilemap callbacks
- *
- *************************************/
 
 static void get_playfield_tile_info(int tile_index)
 {
@@ -37,12 +23,6 @@ static void get_playfield_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Video system start
- *
- *************************************/
 
 VIDEO_START( blstroid )
 {
@@ -96,12 +76,6 @@ VIDEO_START( blstroid )
 
 
 
-/*************************************
- *
- *  Periodic scanline updater
- *
- *************************************/
-
 static void irq_off(int param)
 {
 	/* clear the interrupt */
@@ -139,12 +113,6 @@ void blstroid_scanline_update(int scanline)
 
 
 
-/*************************************
- *
- *  Main refresh
- *
- *************************************/
-
 VIDEO_UPDATE( blstroid )
 {
 	struct atarimo_rect_list rectlist;
@@ -164,10 +132,11 @@ VIDEO_UPDATE( blstroid )
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
 				if (mo[x])
 				{
-					/* verified via schematics
-
-                        priority address = HPPPMMMM
-                    */
+					/*
+					 * verified via schematics
+					 *
+					 *  priority address = HPPPMMMM
+					 */
 					int priaddr = ((pf[x] & 8) << 4) | (pf[x] & 0x70) | ((mo[x] & 0xf0) >> 4);
 					if (blstroid_priorityram[priaddr] & 1)
 						pf[x] = mo[x];

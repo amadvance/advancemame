@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-	Atari Batman hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/batman.c -----------*/
+/*
+ * Atari Batman hardware
+ */
 
 extern UINT8 batman_alpha_tile_bank;
 extern INT32 mm2_startup;

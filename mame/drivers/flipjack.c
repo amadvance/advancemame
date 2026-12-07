@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, hap, AJR
-/***************************************************************************
-
-Flipper Jack, by Jackson, 1983
-
-xtal: 16mhz, 6mhz
-cpu: 2*z80
-sound: 2*ay8910
-other: 8255 ppi, hd6845 crtc, 1 dipsw
-
-***************************************************************************/
+/*
+ * Flipper Jack, by Jackson, 1983
+ *
+ * xtal: 16mhz, 6mhz
+ * cpu: 2*z80
+ * sound: 2*ay8910
+ * other: 8255 ppi, hd6845 crtc, 1 dipsw
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"

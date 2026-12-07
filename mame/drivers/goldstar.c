@@ -1,13 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Roberto Fresca, Vas Crabb
-/***************************************************************************
-
-Golden Star
-
-driver by Mirko Buffoni
-
-Is this a Konami board?
-***************************************************************************/
+/*
+ * Golden Star
+ *
+ * driver by Mirko Buffoni
+ *
+ * Is this a Konami board?
+ */
 #include "driver.h"
 #include "sound/ay8910.h"
 #include "sound/okim6295.h"
@@ -72,8 +71,10 @@ static ADDRESS_MAP_START( map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf800, 0xf800) AM_READ(input_port_0_r)
 	AM_RANGE(0xf801, 0xf801) AM_READ(input_port_1_r)	/* Test Mode */
 	AM_RANGE(0xf802, 0xf802) AM_READ(input_port_2_r)	/* DSW 1 */
-//  AM_RANGE(0xf803, 0xf803)
-//  AM_RANGE(0xf804, 0xf804)
+/*
+ * AM_RANGE(0xf803, 0xf803)
+ * AM_RANGE(0xf804, 0xf804)
+ */
 	AM_RANGE(0xf805, 0xf805) AM_READ(input_port_7_r)	/* DSW 4 (also appears in 8910 port) */
 	AM_RANGE(0xf806, 0xf806) AM_READ(input_port_9_r)	/* (don't know to which one of the */
 										/* service mode dip switches it should map) */
@@ -296,7 +297,7 @@ static struct AY8910interface ay8910_interface =
 static MACHINE_DRIVER_START( goldstar )
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(Z80, 3579545)//(4000000?)
+	MDRV_CPU_ADD(Z80, 3579545) /* (4000000?) */
 	MDRV_CPU_PROGRAM_MAP(map,0)
 	MDRV_CPU_IO_MAP(readport,0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
@@ -317,14 +318,14 @@ static MACHINE_DRIVER_START( goldstar )
 	MDRV_VIDEO_UPDATE(goldstar)
 
 	/* sound hardware */
-	MDRV_SPEAKER_STANDARD_MONO("mono")//set up a standard mono speaker called 'mono'
-	MDRV_SOUND_ADD(AY8910,1500000)//1 AY8910, at clock 150000Hz
-	MDRV_SOUND_CONFIG(ay8910_interface)//read extra data from interface
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)//all sound goes to the 'mono' speaker, at 0.50 X maximum
+	MDRV_SPEAKER_STANDARD_MONO("mono") /* set up a standard mono speaker called 'mono' */
+	MDRV_SOUND_ADD(AY8910,1500000) /* 1 AY8910, at clock 150000Hz */
+	MDRV_SOUND_CONFIG(ay8910_interface) /* read extra data from interface */
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50) /* all sound goes to the 'mono' speaker, at 0.50 X maximum */
 
-	MDRV_SOUND_ADD(OKIM6295, 8000)//clock
-	MDRV_SOUND_CONFIG(okim6295_interface_region_1)//REGION_SOUND1
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)//all sound goes to the 'mono' speaker, at 1.0 X maximum
+	MDRV_SOUND_ADD(OKIM6295, 8000) /* clock */
+	MDRV_SOUND_CONFIG(okim6295_interface_region_1) /* REGION_SOUND1 */
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0) /* all sound goes to the 'mono' speaker, at 1.0 X maximum */
 
 MACHINE_DRIVER_END
 
@@ -332,13 +333,13 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START( goldstbl )
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(Z80, 3579545)//(4000000?)
+	MDRV_CPU_ADD(Z80, 3579545) /* (4000000?) */
 	MDRV_CPU_PROGRAM_MAP(map,0)
 	MDRV_CPU_IO_MAP(readport,0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
 	MDRV_FRAMES_PER_SECOND(60)
-//  MDRV_VBLANK_DURATION(0)
+/* MDRV_VBLANK_DURATION(0) */
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_PIXEL_ASPECT_RATIO_1_2)
@@ -353,27 +354,27 @@ static MACHINE_DRIVER_START( goldstbl )
 	MDRV_VIDEO_UPDATE(goldstar)
 
 	/* sound hardware */
-	MDRV_SPEAKER_STANDARD_MONO("mono")//set up a standard mono speaker called 'mono'
-	MDRV_SOUND_ADD(AY8910,1500000)//1 AY8910, at clock 150000Hz
-	MDRV_SOUND_CONFIG(ay8910_interface)//read extra data from interface
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)//all sound goes to the 'mono' speaker, at 0.50 X maximum
+	MDRV_SPEAKER_STANDARD_MONO("mono") /* set up a standard mono speaker called 'mono' */
+	MDRV_SOUND_ADD(AY8910,1500000) /* 1 AY8910, at clock 150000Hz */
+	MDRV_SOUND_CONFIG(ay8910_interface) /* read extra data from interface */
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50) /* all sound goes to the 'mono' speaker, at 0.50 X maximum */
 
-	MDRV_SOUND_ADD(OKIM6295, 8000)//clock
-	MDRV_SOUND_CONFIG(okim6295_interface_region_1)//REGION_SOUND1
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)//all sound goes to the 'mono' speaker, at 1.0 X maximum
+	MDRV_SOUND_ADD(OKIM6295, 8000) /* clock */
+	MDRV_SOUND_CONFIG(okim6295_interface_region_1) /* REGION_SOUND1 */
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0) /* all sound goes to the 'mono' speaker, at 1.0 X maximum */
 MACHINE_DRIVER_END
 
 
 static MACHINE_DRIVER_START( moonlght )
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(Z80, 3579545)//(4000000?)
+	MDRV_CPU_ADD(Z80, 3579545) /* (4000000?) */
 	MDRV_CPU_PROGRAM_MAP(map,0)
 	MDRV_CPU_IO_MAP(readport,0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
 	MDRV_FRAMES_PER_SECOND(60)
-//  MDRV_VBLANK_DURATION(0)
+/* MDRV_VBLANK_DURATION(0) */
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_PIXEL_ASPECT_RATIO_1_2)
@@ -388,23 +389,17 @@ static MACHINE_DRIVER_START( moonlght )
 	MDRV_VIDEO_UPDATE(goldstar)
 
 	/* sound hardware */
-	MDRV_SPEAKER_STANDARD_MONO("mono")//set up a standard mono speaker called 'mono'
-	MDRV_SOUND_ADD(AY8910,1500000)//1 AY8910, at clock 150000Hz
-	MDRV_SOUND_CONFIG(ay8910_interface)//read extra data from interface
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)//all sound goes to the 'mono' speaker, at 0.50 X maximum
+	MDRV_SPEAKER_STANDARD_MONO("mono") /* set up a standard mono speaker called 'mono' */
+	MDRV_SOUND_ADD(AY8910,1500000) /* 1 AY8910, at clock 150000Hz */
+	MDRV_SOUND_CONFIG(ay8910_interface) /* read extra data from interface */
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50) /* all sound goes to the 'mono' speaker, at 0.50 X maximum */
 
-	MDRV_SOUND_ADD(OKIM6295, 8000)//clock
-	MDRV_SOUND_CONFIG(okim6295_interface_region_1)//REGION_SOUND1
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)//all sound goes to the 'mono' speaker, at 1.0 X maximum
+	MDRV_SOUND_ADD(OKIM6295, 8000) /* clock */
+	MDRV_SOUND_CONFIG(okim6295_interface_region_1) /* REGION_SOUND1 */
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0) /* all sound goes to the 'mono' speaker, at 1.0 X maximum */
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( goldstar )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

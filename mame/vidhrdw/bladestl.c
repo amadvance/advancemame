@@ -17,23 +17,11 @@ PALETTE_INIT( bladestl )
 		COLOR(1,i) = 0x20 + (*(color_prom++) & 0x0f);
 }
 
-/***************************************************************************
-
-  Callback for the K007342
-
-***************************************************************************/
-
 static void tile_callback(int layer, int bank, int *code, int *color)
 {
 	*code |= ((*color & 0x0f) << 8) | ((*color & 0x40) << 6);
 	*color = layer_colorbase[layer];
 }
-
-/***************************************************************************
-
-  Callback for the K007420
-
-***************************************************************************/
 
 static void sprite_callback(int *code,int *color)
 {
@@ -43,12 +31,9 @@ static void sprite_callback(int *code,int *color)
 }
 
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( bladestl )
 {
 	layer_colorbase[0] = 0;
@@ -62,12 +47,6 @@ VIDEO_START( bladestl )
 
 	return 0;
 }
-
-/***************************************************************************
-
-  Screen Refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( bladestl )
 {

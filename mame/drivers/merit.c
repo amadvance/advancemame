@@ -1,37 +1,32 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
 /*
-
-  Merit trivia games
-
-  driver by Pierpaolo Prazzoli
-
-  Games known to be needed:
-  - Triv Whiz (Edition 3) - (c) Merit 1985
-  - Some other missing categories romsets and new / old revision
-
-  TODO:
-  - finish video emulation (colors and flipped tiles?)
-
-Notes: it's important that REGION_USER1 is 0xa0000 bytes with empty space filled
-       with 0xff, because the built-in roms test checks how many question roms
-       the games has and the type of each one.
-       The  type is stored in one byte in an offset which change for every game,
-       using it in a form of protection.
-
-       Rom type byte legend:
-       0 -> 0x02000 bytes rom
-       1 -> 0x04000 bytes rom
-       2 -> 0x08000 bytes rom
-       3 -> 0x10000 bytes rom
-
-       ---------------------------------------------------------------------------
-
-       Trivia Whiz ? Horizontal and Vertical can accept 10 question roms, with
-       4 categories, but they only use 3 categories.
-
-       ---------------------------------------------------------------------------
-*/
+ *   Merit trivia games
+ *
+ *   driver by Pierpaolo Prazzoli
+ *
+ *   Games known to be needed:
+ *   - Triv Whiz (Edition 3) - (c) Merit 1985
+ *   - Some other missing categories romsets and new / old revision
+ *
+ *   TODO:
+ *   - finish video emulation (colors and flipped tiles?)
+ *
+ * Notes: it's important that REGION_USER1 is 0xa0000 bytes with empty space filled
+ *        with 0xff, because the built-in roms test checks how many question roms
+ *        the games has and the type of each one.
+ *        The  type is stored in one byte in an offset which change for every game,
+ *        using it in a form of protection.
+ *
+ *        Rom type byte legend:
+ *        0 -> 0x02000 bytes rom
+ *        1 -> 0x04000 bytes rom
+ *        2 -> 0x08000 bytes rom
+ *        3 -> 0x10000 bytes rom
+ *
+ *        Trivia Whiz ? Horizontal and Vertical can accept 10 question roms, with
+ *        4 categories, but they only use 3 categories.
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -142,7 +137,7 @@ static WRITE8_HANDLER( palette_w )
 
 static WRITE8_HANDLER( unk_1_w )
 {
-	// every bit unknown
+	/* every bit unknown */
 }
 
 static WRITE8_HANDLER( misc_w )
@@ -150,14 +145,14 @@ static WRITE8_HANDLER( misc_w )
 	flip_screen_set(~data & 0x10);
 	extra_video_bank_bit = (data & 2) << 8;
 
-	// other bits unknown
+	/* other bits unknown */
 }
 
 static WRITE8_HANDLER( led_w )
 {
 	set_led_status(0,~data & 0x80);
 
-	// other bits unknown
+	/* other bits unknown */
 }
 
 static ADDRESS_MAP_START( pitboss_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -165,9 +160,9 @@ static ADDRESS_MAP_START( pitboss_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x6000, 0x67ff) AM_RAM AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0xa000, 0xa000) AM_READ(input_port_1_r)
 	AM_RANGE(0xa001, 0xa001) AM_READ(input_port_0_r)
-	AM_RANGE(0xa002, 0xa002) AM_NOP //dips ?
-//  AM_RANGE(0xc000, 0xc002) AM_NOP
-	AM_RANGE(0xe000, 0xe001) AM_WRITENOP // 6845 crt
+	AM_RANGE(0xa002, 0xa002) AM_NOP /* dips ? */
+/* AM_RANGE(0xc000, 0xc002) AM_NOP */
+	AM_RANGE(0xe000, 0xe001) AM_WRITENOP /* 6845 crt */
 	AM_RANGE(0xe800, 0xefff) AM_READWRITE(MRA8_RAM, phrcraze_attr_w) AM_BASE(&phrcraze_attr)
 	AM_RANGE(0xf000, 0xf7ff) AM_READWRITE(MRA8_RAM, phrcraze_bg_w) AM_BASE(&videoram)
 	AM_RANGE(0xf800, 0xfbff) AM_WRITE(palette_w) AM_BASE(&paletteram)
@@ -182,7 +177,7 @@ static ADDRESS_MAP_START( trvwhiz_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x6000, 0x67ff) AM_RAM AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0xa000, 0xa003) AM_READWRITE(ppi8255_0_r, ppi8255_0_w)
 	AM_RANGE(0xc000, 0xc003) AM_READWRITE(ppi8255_1_r, ppi8255_1_w)
-	AM_RANGE(0xe000, 0xe001) AM_WRITENOP // 6845 crt
+	AM_RANGE(0xe000, 0xe001) AM_WRITENOP /* 6845 crt */
 	AM_RANGE(0xe800, 0xefff) AM_READWRITE(MRA8_RAM, phrcraze_attr_w) AM_BASE(&phrcraze_attr)
 	AM_RANGE(0xf000, 0xf7ff) AM_READWRITE(MRA8_RAM, phrcraze_bg_w) AM_BASE(&videoram)
 	AM_RANGE(0xf800, 0xfbff) AM_WRITE(palette_w) AM_BASE(&paletteram)
@@ -202,7 +197,7 @@ static ADDRESS_MAP_START( phrcraze_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xce00, 0xceff) AM_READWRITE(questions_r, high_offset_w)
 	AM_RANGE(0xd600, 0xd6ff) AM_WRITE(low_offset_w)
 	AM_RANGE(0xda00, 0xdaff) AM_WRITE(med_offset_w)
-	AM_RANGE(0xe000, 0xe001) AM_WRITENOP // 6845 crt
+	AM_RANGE(0xe000, 0xe001) AM_WRITENOP /* 6845 crt */
 	AM_RANGE(0xe800, 0xefff) AM_READWRITE(MRA8_RAM, phrcraze_attr_w) AM_BASE(&phrcraze_attr)
 	AM_RANGE(0xf000, 0xf7ff) AM_READWRITE(MRA8_RAM, phrcraze_bg_w) AM_BASE(&videoram)
 	AM_RANGE(0xf800, 0xfbff) AM_WRITE(palette_w) AM_BASE(&paletteram)
@@ -222,7 +217,7 @@ static ADDRESS_MAP_START( tictac_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xce00, 0xceff) AM_READWRITE(questions_r, high_offset_w)
 	AM_RANGE(0xd600, 0xd6ff) AM_WRITE(low_offset_w)
 	AM_RANGE(0xda00, 0xdaff) AM_WRITE(med_offset_w)
-	AM_RANGE(0xe000, 0xe001) AM_WRITENOP // 6845 crt
+	AM_RANGE(0xe000, 0xe001) AM_WRITENOP /* 6845 crt */
 	AM_RANGE(0xe800, 0xefff) AM_READWRITE(MRA8_RAM, phrcraze_attr_w) AM_BASE(&phrcraze_attr)
 	AM_RANGE(0xf000, 0xf7ff) AM_READWRITE(MRA8_RAM, phrcraze_bg_w) AM_BASE(&videoram)
 	AM_RANGE(0xf800, 0xfbff) AM_WRITE(palette_w) AM_BASE(&paletteram)
@@ -242,17 +237,19 @@ static ADDRESS_MAP_START( trvwhziv_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xce00, 0xceff) AM_READWRITE(questions_r, high_offset_w)
 	AM_RANGE(0xd600, 0xd6ff) AM_WRITE(low_offset_w)
 	AM_RANGE(0xda00, 0xdaff) AM_WRITE(med_offset_w)
-	AM_RANGE(0xe000, 0xe001) AM_WRITENOP // 6845 crt
+	AM_RANGE(0xe000, 0xe001) AM_WRITENOP /* 6845 crt */
 	AM_RANGE(0xe800, 0xefff) AM_READWRITE(MRA8_RAM, phrcraze_attr_w) AM_BASE(&phrcraze_attr)
 	AM_RANGE(0xf000, 0xf7ff) AM_READWRITE(MRA8_RAM, phrcraze_bg_w) AM_BASE(&videoram)
 	AM_RANGE(0xf800, 0xfbff) AM_WRITE(palette_w) AM_BASE(&paletteram)
 ADDRESS_MAP_END
 
 
-// To enter hidden test-mode: enable "Enable Test Mode", enable "Service Mode",
-// enable "Freeze ?" and disable "Service Mode"
-// keep service test button pressed to clear the coin counter.
-// keep it for other 5 seconds to clear all the memory.
+/*
+ * To enter hidden test-mode: enable "Enable Test Mode", enable "Service Mode",
+ * enable "Freeze ?" and disable "Service Mode"
+ * keep service test button pressed to clear the coin counter.
+ * keep it for other 5 seconds to clear all the memory.
+ */
 INPUT_PORTS_START( phrcraze )
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 )
@@ -270,7 +267,7 @@ INPUT_PORTS_START( phrcraze )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_SERVICE_NO_TOGGLE( 0x04, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x08, 0x08, "Freeze ?" ) // ?
+	PORT_DIPNAME( 0x08, 0x08, "Freeze ?" ) /* ? */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )
@@ -323,10 +320,12 @@ INPUT_PORTS_START( phrcraze )
 	PORT_DIPSETTING(    0x80, "2" )
 INPUT_PORTS_END
 
-// To enter hidden test-mode: enable "Enable Test Mode", enable "Service Mode",
-// enable "Freeze ?" and disable "Service Mode"
-// keep service test button pressed for 5 seconds to clear the coin counter.
-// keep it for other 5 seconds to clear all the memory.
+/*
+ * To enter hidden test-mode: enable "Enable Test Mode", enable "Service Mode",
+ * enable "Freeze ?" and disable "Service Mode"
+ * keep service test button pressed for 5 seconds to clear the coin counter.
+ * keep it for other 5 seconds to clear all the memory.
+ */
 INPUT_PORTS_START( phrcrazs )
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 )
@@ -344,7 +343,7 @@ INPUT_PORTS_START( phrcrazs )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_SERVICE_NO_TOGGLE( 0x04, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x08, 0x08, "Freeze ?" ) // ?
+	PORT_DIPNAME( 0x08, 0x08, "Freeze ?" ) /* ? */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )
@@ -410,7 +409,7 @@ INPUT_PORTS_START( tictac )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) ) // ?
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) ) /* ? */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )
@@ -490,11 +489,11 @@ INPUT_PORTS_START( pitboss )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON5 ) //z
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON6 ) //x
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON7 ) //c
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_BUTTON8 ) //v
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON9 ) //b
+	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON5 ) /* z */
+	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON6 ) /* x */
+	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON7 ) /* c */
+	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_BUTTON8 ) /* v */
+	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON9 ) /* b */
 
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_START1 )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON1 )
@@ -558,8 +557,8 @@ gfx_decode merit_gfxdecodeinfo[] =
 {
 	{ REGION_GFX1, 0, &tiles8x8x3_layout, 0,  32 },
 	{ REGION_GFX2, 0, &tiles8x8x1_layout, 0, 128 },
-	{ REGION_GFX1, 8, &tiles8x8x3_layout, 0,  32 }, // flipped tiles
-	{ REGION_GFX2, 8, &tiles8x8x1_layout, 0, 128 }, // flipped tiles
+	{ REGION_GFX1, 8, &tiles8x8x3_layout, 0,  32 }, /* flipped tiles */
+	{ REGION_GFX2, 8, &tiles8x8x1_layout, 0, 128 }, /* flipped tiles */
 	{ -1 } /* end of array */
 };
 
@@ -678,7 +677,7 @@ ROM_START( trvwhzho )
 	ROM_REGION( 0x2000, REGION_GFX2, 0 )
 	ROM_LOAD( "trivia.u40",   0x0000, 0x2000, CRC(cea7319f) SHA1(663cd18a4699dfd5ad1d3357094eff247e9b4a47) )
 
-	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) // questions
+	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) /* questions */
 	ROM_LOAD( "trivia.ent",   0x08000, 0x8000, CRC(ff45d92b) SHA1(10356bc6a04b2c53ecaf76cb0cba3ec70b4ba612) )
 	ROM_LOAD( "trivia1.ent",  0x18000, 0x8000, CRC(902e26f7) SHA1(f13b816bfc507fb429fb3f44531de346a82c780d) )
 	ROM_LOAD( "trivia.gen",   0x28000, 0x8000, CRC(1d8d353f) SHA1(6bd0cc5c67da81a48737f32bc49cbf235648c4c6) )
@@ -700,7 +699,7 @@ ROM_START( trvwhzha )
 	ROM_REGION( 0x2000, REGION_GFX2, 0 )
 	ROM_LOAD( "trivia.u40",   0x0000, 0x2000, CRC(cea7319f) SHA1(663cd18a4699dfd5ad1d3357094eff247e9b4a47) )
 
-	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) // questions
+	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) /* questions */
 	ROM_LOAD( "trivia.spo",   0x08000, 0x8000, CRC(64181d34) SHA1(f84e28fc589b86ca6a596815871ed26602bcc095) )
 	ROM_LOAD( "trivia1.spo",  0x18000, 0x8000, CRC(ae111429) SHA1(ff551d7ac7ad367338e908805aeb78c59a747919) )
 	ROM_LOAD( "trivia2.spo",  0x28000, 0x8000, CRC(ee9263b3) SHA1(1644ab01f17e3af1e193e509d64dcbb243d3eb80) )
@@ -719,7 +718,7 @@ ROM_START( trvwhzve )
 	ROM_REGION( 0x2000, REGION_GFX2, 0 )
 	ROM_LOAD( "u40.bin",      0x0000, 0x2000, CRC(1f0ff6e0) SHA1(5a31afde34aeb6f851389d093bb426e5cfdedbf2) )
 
-	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) // questions
+	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) /* questions */
 	ROM_LOAD( "ent_001_01.bin", 0x08000, 0x8000, CRC(c68ce954) SHA1(bf70fe64f095d5cfcf5347d83651b78c6c8bf05f) )
 	ROM_LOAD( "ent_001_02.bin", 0x18000, 0x8000, CRC(aac4ff63) SHA1(d68c4408b4dad976e317a33f2a4eaee39d90dbed) )
 	ROM_LOAD( "gen_001_01.bin", 0x28000, 0x8000, CRC(5deb1900) SHA1(b7e9407c37481ef8953e8283d45949d951302e92) )
@@ -741,7 +740,7 @@ ROM_START( trvwhzva )
 	ROM_REGION( 0x2000, REGION_GFX2, 0 )
 	ROM_LOAD( "u40.bin",      0x0000, 0x2000, CRC(1f0ff6e0) SHA1(5a31afde34aeb6f851389d093bb426e5cfdedbf2) )
 
-	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) // questions
+	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) /* questions */
 	ROM_LOAD( "spo_001_01.bin", 0x08000, 0x8000, CRC(7b56315d) SHA1(4c8c63b80176bfac9594958a7043627012baada3) )
 	ROM_LOAD( "spo_001_02.bin", 0x18000, 0x8000, CRC(148b63ee) SHA1(9f3b222d979f23b313f379cbc06cc00d88d08c56) )
 	ROM_LOAD( "spo_001_03.bin", 0x28000, 0x8000, CRC(a6af8e41) SHA1(64f672bfa5fb2c0575103614986e53e238c5984f) )
@@ -760,7 +759,7 @@ ROM_START( trvwz2 )
 	ROM_REGION( 0x2000, REGION_GFX2, 0 )
 	ROM_LOAD( "u40a",         0x0000, 0x2000, CRC(fbfae092) SHA1(b8569819952a5c805f11b6854d64b3ae9c857f97) )
 
-	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) // questions
+	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) /* questions */
 	ROM_LOAD( "ent_101.01a",  0x08000, 0x8000, CRC(3825ac47) SHA1(d0da047c4d30a26f496b3663cfda77c229279be8) )
 	ROM_LOAD( "ent_101.02a",  0x18000, 0x8000, CRC(a0153407) SHA1(e669957a5d4775bfa2c16960a2a909a3505c078b) )
 	ROM_LOAD( "ent_101.03a",  0x28000, 0x8000, CRC(755b16ab) SHA1(277ea4110479ecdb2c772299ea04f4918cf7f561) )
@@ -785,7 +784,7 @@ ROM_START( trvwhziv )
 	ROM_REGION( 0x2000, REGION_GFX2, 0 )
 	ROM_LOAD( "u40.bin",      0x0000, 0x2000, CRC(fbfae092) SHA1(b8569819952a5c805f11b6854d64b3ae9c857f97) )
 
-	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) // questions
+	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) /* questions */
 	ROM_LOAD( "ent_4_1.bin",  0x08000, 0x8000, CRC(1b317149) SHA1(94e882e9cc041ac8f292136c1ce2d21340ac5e7f) )
 	ROM_LOAD( "ent_4_2.bin",  0x18000, 0x8000, CRC(43d51697) SHA1(7af3f16f9519184ae63d8818bbc52a2ba897f275) )
 	ROM_LOAD( "rnp_4_1.bin",  0x28000, 0x8000, CRC(e54fc4bc) SHA1(4607974ed2bf83c475396fc1cbb1e09ad084ace8) )
@@ -799,27 +798,24 @@ ROM_START( trvwhziv )
 ROM_END
 
 /*
-
-crt200 rev e-1
-1985 merit industries
-
-u39   u37                      z80b
-u40   u38
-           6845                 u5
-
-      2016                      pb
-      2016                      6264
-
-                        ay3-8912
-                        8255
-                        8255
-
-
-crt205a
-
-pba pb9 pb8 pb7 pb6 pb5 pb4 pb3 pb2 pb1
-
-*/
+ * crt200 rev e-1
+ * 1985 merit industries
+ *
+ * u39   u37                      z80b
+ * u40   u38
+ *            6845                 u5
+ *
+ *       2016                      pb
+ *       2016                      6264
+ *
+ *                         ay3-8912
+ *                         8255
+ *                         8255
+ *
+ * crt205a
+ *
+ * pba pb9 pb8 pb7 pb6 pb5 pb4 pb3 pb2 pb1
+ */
 
 ROM_START( tictac )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
@@ -833,7 +829,7 @@ ROM_START( tictac )
 	ROM_REGION( 0x2000, REGION_GFX2, 0 )
 	ROM_LOAD( "merit.u40",    0x00000, 0x2000, CRC(ab0088eb) SHA1(23a05a4dc11a8497f4fc7e4a76085af15ff89cea) )
 
-	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) // questions
+	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) /* questions */
 	ROM_LOAD( "merit.pb1",    0x08000, 0x8000, CRC(d1584173) SHA1(7a2190203f478f446cc70c473c345e7cc332e049) )
 	ROM_LOAD( "merit.pb2",    0x18000, 0x8000, CRC(d00ab1fd) SHA1(c94269c8a478e88f71aeca94c6f20fc05a9c62bd) )
 	ROM_LOAD( "merit.pb3",    0x28000, 0x8000, CRC(71b398a9) SHA1(5ea07c409afd52c7d08592b30ff0ff3b72c3f8c3) )
@@ -850,17 +846,17 @@ ROM_START( phrcraze )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "phrz.11",      0x00000, 0x8000, CRC(ccd33a0c) SHA1(869b66af4369f3b4bc19336ca2b8104c7f652de7) )
 
-	// probably over-dumped
+	/* probably over-dumped */
 	ROM_REGION( 0x18000, REGION_GFX1, 0 )
 	ROM_LOAD( "phrz.10",      0x00000, 0x8000, CRC(bfa78b67) SHA1(1b51c0e00240f798fe717624e706cb15700bc2f9) )
 	ROM_LOAD( "phrz.8",       0x08000, 0x8000, CRC(9ce22cb3) SHA1(b653afb8f13decd993e434aaad69a6e09ab65f83) )
 	ROM_LOAD( "phrz.7",       0x10000, 0x8000, CRC(237e221a) SHA1(7aa69375c2b9a9e73e0e4ed207bf595368b2deb2) )
 
-	// probably over-dumped
+	/* probably over-dumped */
 	ROM_REGION( 0x8000, REGION_GFX2, 0 )
 	ROM_LOAD( "phrz.9",       0x00000, 0x8000, CRC(17dcddd4) SHA1(51682bdbfb67cd0ccf20b97e8fa12d72f0fe82ed) )
 
-	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) // questions
+	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) /* questions */
 	ROM_LOAD( "phrz.1",       0x00000, 0x8000, CRC(0a016c5e) SHA1(1a24ecd7fe59b08c75a1b4575c7fe467cc7f0cf8) )
 	ROM_LOAD( "phrz.2",       0x10000, 0x8000, CRC(e67dc49e) SHA1(5265af228531dc16db7f7ee78da6e51ef9a1d772) )
 	ROM_LOAD( "phrz.3",       0x20000, 0x8000, CRC(5c79a653) SHA1(85a904465b347564e937074e2b18159604c83e51) )
@@ -881,7 +877,7 @@ ROM_START( phrcrazs )
 	ROM_REGION( 0x4000, REGION_GFX2, 0 )
 	ROM_LOAD( "u40.bin",      0x00000, 0x4000, CRC(493172c8) SHA1(a76ff5d0d3dd56b0ee4352f03c9ce92f107d34ec) )
 
-	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) // questions
+	ROM_REGION( 0xa0000, REGION_USER1, ROMREGION_ERASEFF ) /* questions */
 	ROM_LOAD( "std1.bin",     0x00000, 0x8000, CRC(0a016c5e) SHA1(1a24ecd7fe59b08c75a1b4575c7fe467cc7f0cf8) )
 	ROM_LOAD( "std2.bin",     0x10000, 0x8000, CRC(e67dc49e) SHA1(5265af228531dc16db7f7ee78da6e51ef9a1d772) )
 	ROM_LOAD( "std3.bin",     0x20000, 0x8000, CRC(5c79a653) SHA1(85a904465b347564e937074e2b18159604c83e51) )
@@ -889,7 +885,7 @@ ROM_START( phrcrazs )
 	ROM_LOAD( "std5.bin",     0x40000, 0x8000, CRC(dc9d8682) SHA1(46973da4298d0ed149c651498527c91b8ba57e0a) )
 	ROM_LOAD( "std6.bin",     0x50000, 0x8000, CRC(48e24f17) SHA1(f50c85505f6ab2360f0885494001f174224f8575) )
 	/* empty space as per instructions for other "sex" category roms */
-	//"Sex" questions revision A
+	/* "Sex" questions revision A */
 	ROM_LOAD( "sex1_2a.bin",  0x80000, 0x8000, CRC(7ef3bca7) SHA1(f25cd01f996882a500e1a800d924759cd1de255d) )
 	ROM_LOAD( "sex1_1a.bin",  0x90000, 0x8000, CRC(ed7604b8) SHA1(b1e841b50b8ef6ae95fafac1c34b6d0337a05d18) )
 ROM_END
@@ -920,9 +916,7 @@ DRIVER_INIT( phrcraze )
 	decryption_key = 7;
 }
 
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 GAME( 1983, pitboss,  0,       pitboss,  pitboss,  0,        ROT0,  "Merit", "Pit Boss",                                    GAME_WRONG_COLORS | GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING )
 GAME( 1985, trvwhzho, 0,       trvwhiz,  tictac,   trvwhiz,  ROT0,  "Merit", "Trivia ? Whiz (Horizontal - Question set 1)", GAME_WRONG_COLORS )
@@ -935,8 +929,8 @@ GAME( 1986, phrcraze, 0,       phrcraze, phrcraze, phrcraze, ROT0,  "Merit", "Ph
 GAME( 1986, phrcrazs, 0,       phrcraze, phrcrazs, phrcraze, ROT90, "Merit", "Phraze Craze (Sex Kit)",                      GAME_WRONG_COLORS )
 
 /*
-    In MAME 0.287, but with a different set: other dumps, other CHDs, or
-    the MAME ROMs combined differently. Same game and version as in MAME.
-*/
+ * In MAME 0.287, but with a different set: other dumps, other CHDs, or
+ * the MAME ROMs combined differently. Same game and version as in MAME.
+ */
 
 GAME( 1985, trvwhzve, 0,       trvwhiz,  tictac,   trvwhiz,  ROT90, "Merit", "Trivia ? Whiz (Vertical - Question set 1)",   GAME_WRONG_COLORS )

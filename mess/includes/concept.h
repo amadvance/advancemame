@@ -1,10 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet, Brett Wyer
 /*
-	Corvus Concept driver
-
-	Raphael Nabet, 2003
-*/
+ * Corvus Concept driver
+ *
+ * Raphael Nabet, 2003
+ */
 
 enum
 {

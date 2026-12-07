@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Miodrag Milanovic
-/***************************************************************************
-
-	machine/i82439tx.c
-
-	Intel 82439TX PCI Bridge
-
-***************************************************************************/
+/*
+ * Intel 82439TX PCI Bridge
+ */
 
 #include "machine/i82439tx.h"
 #include "machine/pci.h"

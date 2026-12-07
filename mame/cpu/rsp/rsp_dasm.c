@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, Ryan Holtz
 /*
-    Nintendo/SGI RSP Disassembler
-
-    Written by Ville Linde
-*/
+ * Nintendo/SGI RSP Disassembler
+ *
+ * Written by Ville Linde
+ */
 
 #include "driver.h"
 #include <stdarg.h>
@@ -243,7 +243,7 @@ offs_t rsp_dasm_one(char *buffer, offs_t pc, UINT32 op)
 
 	switch (op >> 26)
 	{
-		case 0x00:		// SPECIAL
+		case 0x00:		/* SPECIAL */
 		{
 			switch (op & 0x3f)
 			{
@@ -294,7 +294,7 @@ offs_t rsp_dasm_one(char *buffer, offs_t pc, UINT32 op)
 			break;
 		}
 
-		case 0x01:		// REGIMM
+		case 0x01:		/* REGIMM */
 		{
 			switch ((op >> 16) & 0x1f)
 			{

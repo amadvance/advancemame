@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/*********************************************************************
-
-	idedrive.c
-
-	Code to interface the MESS image code with MAME's IDE core
-
-	Raphael Nabet 2003
-
- *********************************************************************/
+/*
+ * Code to interface the MESS image code with MAME's IDE core
+ *
+ * Raphael Nabet 2003
+ */
 
 #include "driver.h"
 #include "machine/idectrl.h"
@@ -46,10 +42,9 @@ static void ide_get_params(mess_image *image, int *which_bus, int *which_address
 
 
 
-/*-------------------------------------------------
-	ide_hd_init - Init an IDE hard disk device
--------------------------------------------------*/
-
+/**
+ * Init an IDE hard disk device
+ */
 static int ide_hd_init(mess_image *image)
 {
 	int result, which_bus, which_address;
@@ -71,10 +66,9 @@ static int ide_hd_init(mess_image *image)
 
 
 
-/*-------------------------------------------------
-	ide_hd_load - Load an IDE hard disk image
--------------------------------------------------*/
-
+/**
+ * Load an IDE hard disk image
+ */
 static int ide_hd_load(mess_image *image, mame_file *file)
 {
 	int result, which_bus, which_address;
@@ -97,10 +91,9 @@ static int ide_hd_load(mess_image *image, mame_file *file)
 
 
 
-/*-------------------------------------------------
-	ide_hd_unload - Unload an IDE hard disk image
--------------------------------------------------*/
-
+/**
+ * Unload an IDE hard disk image
+ */
 static void ide_hd_unload(mess_image *image)
 {
 	int which_bus, which_address;
@@ -120,10 +113,9 @@ static void ide_hd_unload(mess_image *image)
 
 
 
-/*-------------------------------------------------
-	ide_hd_validity_check - Unload an IDE hard disk image
--------------------------------------------------*/
-
+/**
+ * Unload an IDE hard disk image
+ */
 static int ide_hd_validity_check(const device_class *devclass)
 {
 	int error = 0;
@@ -158,21 +150,20 @@ static int ide_hd_validity_check(const device_class *devclass)
 
 
 
-/*-------------------------------------------------
-	ide_harddisk_device_getinfo - Get info proc
--------------------------------------------------*/
-
+/**
+ * Get info proc
+ */
 void ide_harddisk_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:					info->init = ide_hd_init; break;
 		case DEVINFO_PTR_LOAD:					info->load = ide_hd_load; break;
 		case DEVINFO_PTR_UNLOAD:				info->unload = ide_hd_unload; break;
 		case DEVINFO_PTR_VALIDITY_CHECK:		info->validity_check = ide_hd_validity_check; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_NAME:					strcpy(info->s = device_temp_str(), "ideharddrive"); break;
 		case DEVINFO_STR_SHORT_NAME:			strcpy(info->s = device_temp_str(), "idehd"); break;
 		case DEVINFO_STR_DESCRIPTION:			strcpy(info->s = device_temp_str(), "IDE Hard Disk"); break;

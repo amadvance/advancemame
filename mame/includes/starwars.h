@@ -1,17 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Steve Baines, Frank Palazzolo
-/***************************************************************************
-
-    Atari Star Wars hardware
-
-***************************************************************************/
-
-/*----------- defined in drivers/starwars.c -----------*/
+/*
+ * Atari Star Wars hardware
+ */
 
 extern UINT8 starwars_is_esb;
 
-
-/*----------- defined in machine/starwars.c -----------*/
 
 extern UINT8 *starwars_mathram;
 extern UINT8 *starwars_ram_overlay;
@@ -33,8 +27,6 @@ READ8_HANDLER( swmathbx_rel_r );
 
 WRITE8_HANDLER( swmathbx_w );
 
-
-/*----------- defined in sndhrdw/starwars.c -----------*/
 
 READ8_HANDLER( starwars_main_read_r );
 READ8_HANDLER( starwars_main_ready_flag_r );

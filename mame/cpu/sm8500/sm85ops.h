@@ -504,7 +504,7 @@
 
 switch( op )
 {
-case 0x00:	/* CLR R - 4 cycles - Flags affected: -------- */
+case 0x00:	/* CLR R - 4 cycles - Flags affected: */
 	ARG_R;
 	sm85cpu_mem_writebyte( r1, 0 );
         mycycles += 4;
@@ -581,7 +581,7 @@ case 0x0C:	/* DA R - 4 cycles - Flags affected: CZS----- */
 	sm85cpu_mem_writebyte( r1, res & 0xFF );
 	mycycles += 4;
 	break;
-case 0x0D:	/* SWAP R - 7 cycles - Flags affected: -------- */
+case 0x0D:	/* SWAP R - 7 cycles - Flags affected: */
 	ARG_R;
 	OP_SWAP8( sm85cpu_mem_readbyte( r1 ) );
 	sm85cpu_mem_writebyte( r1, res & 0xFF );
@@ -662,7 +662,7 @@ case 0x1A:	/* CLR/NEG/COM/RR/RL/RRC/RLC/SRL @Rr - 7/8/7/7/7/7/7/6 cycles */
 	res = 0;
 	s1 = sm85cpu_mem_readbyte( r1 );
 	switch( r2 ) {
-	case 0x00:	/* Flags affected: -------- */
+	case 0x00:	/* Flags affected: */
 		res = 0;
 		mycycles += 7;
 		break;
@@ -726,39 +726,39 @@ case 0x1B:	/* INC/DEC/SRA/SLL/DA/SWAP/PUSH/POP @Rr - 7,7,6,7,9,13,8,12,11 cycles
 		sm85cpu_mem_writebyte( s1, res & 0xFF );
 		mycycles += 7;
 		break;
-	case 0x05:	/* Flags affected: -------- */
+	case 0x05:	/* Flags affected: */
 		OP_SWAP8( sm85cpu_mem_readbyte( s1 ) );
 		sm85cpu_mem_writebyte( s1, res & 0xFF );
 		mycycles += 9;
 		break;
-	case 0x06:	/* Flags affected: -------- */
+	case 0x06:	/* Flags affected: */
 		PUSH8( sm85cpu_mem_readbyte( s1 ) );
 		mycycles += ( ( regs.SYS & 0x40 ) ? 13 : 8 );
 		break;
-	case 0x07:	/* Flags affected: -------- */
+	case 0x07:	/* Flags affected: */
 		POP8( res );
 		sm85cpu_mem_writebyte( s1, res );
 		mycycles += ( ( regs.SYS & 0x40 ) ? 12 : 11 );
 		break;
 	}
 	break;
-case 0x1C:	/* BCLR 0xFFdd/d8(r),#b - 12,8 cycles - Flags affected: -------- */
+case 0x1C:	/* BCLR 0xFFdd/d8(r),#b - 12,8 cycles - Flags affected: */
 	ARG_riB;
 	sm85cpu_mem_writebyte( s1, sm85cpu_mem_readbyte( s1 ) & ~s2 );
 	mycycles += ( ( r1 & 0x38 ) ? 8 : 12 );
 	break;
-case 0x1D:	/* BSET 0xFFdd/d8(r),#b - 12,8 cycles - Flags affected: -------- */
+case 0x1D:	/* BSET 0xFFdd/d8(r),#b - 12,8 cycles - Flags affected: */
 	ARG_riB;
 	sm85cpu_mem_writebyte( s1, sm85cpu_mem_readbyte( s1 ) | s2 );
 	mycycles += ( ( r1 & 0x38 ) ? 8 : 12 );
 	break;
-case 0x1E:	/* PUSHW S - 12,9 cycles - Flags affected: -------- */
+case 0x1E:	/* PUSHW S - 12,9 cycles - Flags affected: */
 	ARG_R;
 	PUSH8( sm85cpu_mem_readbyte( r1 + 1 ) );
 	PUSH8( sm85cpu_mem_readbyte( r1 ) );
 	mycycles += ( ( regs.SYS & 0x40 ) ? 12 : 9 );
 	break;
-case 0x1F:	/* POPW S - 12,13 cycles - Flags affected: -------- */
+case 0x1F:	/* POPW S - 12,13 cycles - Flags affected: */
 	ARG_R;
 	POP8( r2 );
 	sm85cpu_mem_writebyte( r1, r2 );
@@ -853,7 +853,7 @@ case 0x27:	/* XOR r,@r / XOR r,(r)+ / XOR r,@w / XOR r,w(r) / XOR r,-(r) - 7,8,1
 	case 0xC0:	mycycles += 9; break;
 	}
 	break;
-case 0x28:	/* MOV r,@r / MOV r,(r)+ / MOV r,@w / MOV r,w(r) / MOV r,-(r) - 6,7,10,7,8 cycles - Flags affected: -------- */
+case 0x28:	/* MOV r,@r / MOV r,(r)+ / MOV r,@w / MOV r,w(r) / MOV r,-(r) - 6,7,10,7,8 cycles - Flags affected: */
 	ARG_rmb;
 	sm85cpu_mem_writebyte( r1, sm85cpu_mem_readbyte( s2 ) );
 	switch( r2 & 0xC0 ) {
@@ -863,7 +863,7 @@ case 0x28:	/* MOV r,@r / MOV r,(r)+ / MOV r,@w / MOV r,w(r) / MOV r,-(r) - 6,7,1
 	case 0xC0:	mycycles += 8; break;
 	}
 	break;
-case 0x29:	/* MOV @r,r / MOV (r)+,r / MOV @w,r / MOV w(r),r / MOV -(r),r - 8,8,10,9,9 cycles - Flags affected: -------- */
+case 0x29:	/* MOV @r,r / MOV (r)+,r / MOV @w,r / MOV w(r),r / MOV -(r),r - 8,8,10,9,9 cycles - Flags affected: */
 	ARG_rmb;
 	sm85cpu_mem_writebyte( s2, sm85cpu_mem_readbyte( r1 ) );
 	switch( r2 & 0xC0 ) {
@@ -873,7 +873,7 @@ case 0x29:	/* MOV @r,r / MOV (r)+,r / MOV @w,r / MOV w(r),r / MOV -(r),r - 8,8,1
 	case 0xC0:	mycycles += 9; break;
 	}
 	break;
-case 0x2A:	/* BBC FFii/i(Rr),#b,d8 - 16,12/14,10 cycles - Flags affected: -------- */
+case 0x2A:	/* BBC FFii/i(Rr),#b,d8 - 16,12/14,10 cycles - Flags affected: */
 	ARG_riBd;
 	if ( sm85cpu_mem_readbyte( s1 ) & s2 ) {
 		mycycles += 10;
@@ -885,7 +885,7 @@ case 0x2A:	/* BBC FFii/i(Rr),#b,d8 - 16,12/14,10 cycles - Flags affected: ------
 		mycycles += 2;
 	}
 	break;
-case 0x2B:	/* BBS FFii/i(Rr),#b,d8 - 16,12/14,10 cycles - Flags affected: -------- */
+case 0x2B:	/* BBS FFii/i(Rr),#b,d8 - 16,12/14,10 cycles - Flags affected: */
 	ARG_riBd;
 	if ( sm85cpu_mem_readbyte( s1 ) & s2 ) {
 		regs.PC = regs.PC + ((INT8)d1);
@@ -897,7 +897,7 @@ case 0x2B:	/* BBS FFii/i(Rr),#b,d8 - 16,12/14,10 cycles - Flags affected: ------
 		mycycles += 2;
 	}
 	break;
-case 0x2C:	/* EXTS Rr - 6 cycles - Flags affected: -------- */
+case 0x2C:	/* EXTS Rr - 6 cycles - Flags affected: */
 	ARG_R;
 	res = sm85cpu_mem_readword( r1 );
 	if ( res & 0x80 ) {
@@ -912,7 +912,7 @@ case 0x2D:	/* unk2D - 4 cycles */
 logerror( "%04X: unk%02x\n", regs.PC-1,op );
 	mycycles += 4;
 	break;
-case 0x2E:	/* MOV PS0,#00 - 4 cycles - Flags affected: -------- */
+case 0x2E:	/* MOV PS0,#00 - 4 cycles - Flags affected: */
 	ARG_R;
 	regs.PS0 = r1; regs.register_base = regs.internal_ram + ( r1 & 0xF8 );
         mycycles += 4;
@@ -1013,7 +1013,7 @@ case 0x37:	/* XOR? r,@rr / XOR r,(rr)+ / XOR r,@ww / XOR r,ww(rr) / XOR r,-(rr) 
 	case 0xC0:	mycycles += 13; break;
 	}
 	break;
-case 0x38:	/* MOV r,@rr / MOV r,(rr)+ / MOV r,@ww / MOV r,ww(rr) / MOV r,-(rr) - 8,13,11,15,13 cycles - Flags affected: -------- */
+case 0x38:	/* MOV r,@rr / MOV r,(rr)+ / MOV r,@ww / MOV r,ww(rr) / MOV r,-(rr) - 8,13,11,15,13 cycles - Flags affected: */
 	ARG_rmw;
 	sm85cpu_mem_writebyte( r1, sm85cpu_mem_readbyte( s2 ) );
 	switch( r2 & 0xC0 ) {
@@ -1023,7 +1023,7 @@ case 0x38:	/* MOV r,@rr / MOV r,(rr)+ / MOV r,@ww / MOV r,ww(rr) / MOV r,-(rr) -
 	case 0xC0:	mycycles += 13; break;
 	}
 	break;
-case 0x39:	/* MOV @rr,r / MOV (rr)+,r / MOV @ww,r / MOV ww(rr),r /  MOV -(rr),r - 8,13,11,15,13 cycles - Flags affected: -------- */
+case 0x39:	/* MOV @rr,r / MOV (rr)+,r / MOV @ww,r / MOV ww(rr),r /  MOV -(rr),r - 8,13,11,15,13 cycles - Flags affected: */
 	ARG_rmw;
 	sm85cpu_mem_writebyte( s2, sm85cpu_mem_readbyte( r1 ) );
 	switch( r2 & 0xC0 ) {
@@ -1033,7 +1033,7 @@ case 0x39:	/* MOV @rr,r / MOV (rr)+,r / MOV @ww,r / MOV ww(rr),r /  MOV -(rr),r 
 	case 0xC0:	mycycles += 13; break;
 	}
 	break;
-case 0x3A:	/* MOVW rr,@rr / MOV rr,(rr)+ / MOV rr,@ww / MOV rr,ww(rr) / MOV rr,-(rr) - 11,16,14,18,16 cycles - Flags affected: -------- */
+case 0x3A:	/* MOVW rr,@rr / MOV rr,(rr)+ / MOV rr,@ww / MOV rr,ww(rr) / MOV rr,-(rr) - 11,16,14,18,16 cycles - Flags affected: */
 	ARG_smw;
 	sm85cpu_mem_writeword( r1, sm85cpu_mem_readword( s2 ) );
 	switch( r2 & 0xC0 ) {
@@ -1043,7 +1043,7 @@ case 0x3A:	/* MOVW rr,@rr / MOV rr,(rr)+ / MOV rr,@ww / MOV rr,ww(rr) / MOV rr,-
 	case 0xC0:	mycycles += 16; break;
 	}
 	break;
-case 0x3B:	/* MOVW @rr,rr / MOV (rr)+,rr / MOV @ww,rr / MOV ww(rr),rr / MOV -(rr),rr - 11,16,14,18,16 cycles - Flags affected: -------- */
+case 0x3B:	/* MOVW @rr,rr / MOV (rr)+,rr / MOV @ww,rr / MOV ww(rr),rr / MOV -(rr),rr - 11,16,14,18,16 cycles - Flags affected: */
 	ARG_smw;
 	sm85cpu_mem_writeword( s2, sm85cpu_mem_readword( r1 ) );
 	switch( r2 & 0xC0 ) {
@@ -1053,7 +1053,7 @@ case 0x3B:	/* MOVW @rr,rr / MOV (rr)+,rr / MOV @ww,rr / MOV ww(rr),rr / MOV -(rr
 	case 0xC0:	mycycles += 16; break;
 	}
 	break;
-case 0x3C:	/* MOVW RRr,RRs - 7 cycles - Flags affected: -------- */
+case 0x3C:	/* MOVW RRr,RRs - 7 cycles - Flags affected: */
 	ARG_ss;
 	sm85cpu_mem_writeword( r1, sm85cpu_mem_readword( r2 ) );
 	mycycles += 7;
@@ -1062,7 +1062,7 @@ case 0x3D:	/* unk3D DM??? 3D 0E -> DM R0Eh ?? - 4,4 cycles */
 logerror( "%04X: unk%02x\n", regs.PC-1,op );
 	mycycles += 4;
 	break;
-case 0x3E:	/* JMP RRr/@ww/ww(RRr) - 7/15/19 cycles - Flags affected: -------- */
+case 0x3E:	/* JMP RRr/@ww/ww(RRr) - 7/15/19 cycles - Flags affected: */
 	ARG_2;
 	regs.PC = s2;
 	switch( r1 & 0xc0 ) {
@@ -1071,7 +1071,7 @@ case 0x3E:	/* JMP RRr/@ww/ww(RRr) - 7/15/19 cycles - Flags affected: -------- */
 	default:	mycycles += 4;
 	}
 	break;
-case 0x3F:	/* CALL RRr/@ww/ww(RRr) - 11,14/22,19/26,23 cycles - Flags affected: -------- */
+case 0x3F:	/* CALL RRr/@ww/ww(RRr) - 11,14/22,19/26,23 cycles - Flags affected: */
 	ARG_2;
 	PUSH8( regs.PC & 0xFF );
 	PUSH8( regs.PC >> 8 );
@@ -1129,24 +1129,24 @@ case 0x47:	/* XOR Rr,Rs - 6 cycles - Flags affected: -ZS0---- */
 	sm85cpu_mem_writebyte( r1, res & 0xFF );
 	mycycles += 6;
 	break;
-case 0x48:	/* MOV Rr,Rs - 6 cycles - Flags affected: -------- */
+case 0x48:	/* MOV Rr,Rs - 6 cycles - Flags affected: */
 	ARG_RR;
 	sm85cpu_mem_writebyte( r1, sm85cpu_mem_readbyte( r2 ) );
 	mycycles += 6;
 	break;
-case 0x49:	/* CALL ad16 - 12,10 - Flags affected: -------- */
+case 0x49:	/* CALL ad16 - 12,10 - Flags affected: */
 	ARG_ad16;
 	PUSH8( regs.PC & 0xFF );
 	PUSH8( regs.PC >> 8 );
 	regs.PC = s2;
 	mycycles += ( ( regs.SYS & 0x40 ) ? 12 : 10 );
 	break;
-case 0x4A:	/* MOVW RRr,RRs - 8 cycles - Flags affected: -------- */
+case 0x4A:	/* MOVW RRr,RRs - 8 cycles - Flags affected: */
 	ARG_RR;
 	sm85cpu_mem_writeword( r1, sm85cpu_mem_readword( r2 ) );
 	mycycles += 8;
 	break;
-case 0x4B:	/* MOVW RRr,ww - 9 cycles - Flags affected: -------- */
+case 0x4B:	/* MOVW RRr,ww - 9 cycles - Flags affected: */
 	ARG_Sw;
 	sm85cpu_mem_writeword( r1, s2 );
         mycycles += 9;
@@ -1268,7 +1268,7 @@ case 0x57:	/* XOR Rr,i - 6 cycles - Flags affected: -ZS0---- */
 	sm85cpu_mem_writebyte( r1, res & 0xFF );
 	mycycles += 6;
 	break;
-case 0x58:	/* MOV Rr,i - 6 cycles - Flags affected: -------- */
+case 0x58:	/* MOV Rr,i - 6 cycles - Flags affected: */
 	ARG_iR;
 	sm85cpu_mem_writebyte( r1, r2 );
         mycycles += 6;
@@ -1314,12 +1314,12 @@ logerror( "%04X: DIV RRr,i!\n", regs.PC-1 );
 	}
 	mycycles += 44;
 	break;
-case 0x5E:	/* MOVM Rr,i,Rs - 9 cycles - Flags affected: -------- */
+case 0x5E:	/* MOVM Rr,i,Rs - 9 cycles - Flags affected: */
 	ARG_RiR;
 	sm85cpu_mem_writebyte( r1, ( sm85cpu_mem_readbyte( r1 ) & d1 ) | sm85cpu_mem_readbyte( r2 ) );
 	mycycles += 9;
 	break;
-case 0x5F:	/* MOVM Rr,i,j - 8 cycles - Flags affected: -------- */
+case 0x5F:	/* MOVM Rr,i,j - 8 cycles - Flags affected: */
 	ARG_Rii;
 	sm85cpu_mem_writebyte( r1, ( sm85cpu_mem_readbyte( r1 ) & d1 ) | r2 );
 	mycycles += 8;
@@ -1418,7 +1418,7 @@ case 0x6F:	/* XORW RRr,w - 13 cycles - Flags affected: -Z-0---- */
 	sm85cpu_mem_writeword( r1, res & 0xFFFF);
 	mycycles += 13;
 	break;
-case 0x70:	/* DBNZ r,rel8 - 10,6 cycles - Flags affected: -------- */
+case 0x70:	/* DBNZ r,rel8 - 10,6 cycles - Flags affected: */
 case 0x71:
 case 0x72:
 case 0x73:
@@ -1437,7 +1437,7 @@ case 0x77:
 		mycycles += 6;
 	}
 	break;
-case 0x78:	/* MOVW RRx,w - 6 cycles - Flags affected: -------- */
+case 0x78:	/* MOVW RRx,w - 6 cycles - Flags affected: */
 case 0x79:
 case 0x7A:
 case 0x7B:
@@ -1449,7 +1449,7 @@ case 0x7F:
 	sm85cpu_mem_writeword( r1, s2 );
         mycycles += 6;
 	break;
-case 0x80:	/* BBC R,#b,d8 - 10,6 cycles - Flags affected: -------- */
+case 0x80:	/* BBC R,#b,d8 - 10,6 cycles - Flags affected: */
 case 0x81:
 case 0x82:
 case 0x83:
@@ -1465,7 +1465,7 @@ case 0x87:
 		mycycles += 6;
 	}
 	break;
-case 0x88:	/* BBS R,#b,d8 - 10,6 cycles - Flags affected: -------- */
+case 0x88:	/* BBS R,#b,d8 - 10,6 cycles - Flags affected: */
 case 0x89:
 case 0x8A:
 case 0x8B:
@@ -1481,7 +1481,7 @@ case 0x8F:
 		mycycles += 6;
 	}
 	break;
-case 0x90:	/* JMP cc,ad16 - 6 cycles - Flags affected: -------- */
+case 0x90:	/* JMP cc,ad16 - 6 cycles - Flags affected: */
 case 0x91:
 case 0x92:
 case 0x93:
@@ -1504,7 +1504,7 @@ case 0x9F:
 	}
 	mycycles += 6;
 	break;
-case 0xA0:	/* BCLR R,#b - 4 cycles - Flags affected: -------- */
+case 0xA0:	/* BCLR R,#b - 4 cycles - Flags affected: */
 case 0xA1:
 case 0xA2:
 case 0xA3:
@@ -1516,7 +1516,7 @@ case 0xA7:
 	sm85cpu_mem_writebyte( r1, sm85cpu_mem_readbyte( r1 ) & ~ ( 1 << (op & 0x07) ) );
 	mycycles += 4;
 	break;
-case 0xA8:	/* BSET R,#b - 4 cycles - Flags affected: -------- */
+case 0xA8:	/* BSET R,#b - 4 cycles - Flags affected: */
 case 0xA9:
 case 0xAA:
 case 0xAB:
@@ -1528,7 +1528,7 @@ case 0xAF:
 	sm85cpu_mem_writebyte( r1, sm85cpu_mem_readbyte( r1 ) | ( 1 << (op & 0x07) ) );
 	mycycles += 4;
 	break;
-case 0xB0:	/* MOV Rx,Rr - 4 cycles - Flags affected: -------- */
+case 0xB0:	/* MOV Rx,Rr - 4 cycles - Flags affected: */
 case 0xB1:
 case 0xB2:
 case 0xB3:
@@ -1540,7 +1540,7 @@ case 0xB7:
 	sm85cpu_mem_writebyte( r1, sm85cpu_mem_readbyte( r2 ) );
 	mycycles += 4;
 	break;
-case 0xB8:	/* MOV Rr,Rx - 4 cycles - Flags affected: -------- */
+case 0xB8:	/* MOV Rr,Rx - 4 cycles - Flags affected: */
 case 0xB9:
 case 0xBA:
 case 0xBB:
@@ -1552,7 +1552,7 @@ case 0xBF:
 	sm85cpu_mem_writebyte( r2, sm85cpu_mem_readbyte( r1 ) );
 	mycycles += 4;
 	break;
-case 0xC0:	/* MOV Rx,i - 4 cycles - Flags affected: -------- */
+case 0xC0:	/* MOV Rx,i - 4 cycles - Flags affected: */
 case 0xC1:
 case 0xC2:
 case 0xC3:
@@ -1564,7 +1564,7 @@ case 0xC7:
 	sm85cpu_mem_writebyte( r1, r2 );
         mycycles += 4;
 	break;
-case 0xC8:	/* MOV IE0/IE1/IR0/IR1/P0/P1/P2/P3,i - 4 cycles - Flags affected: -------- */
+case 0xC8:	/* MOV IE0/IE1/IR0/IR1/P0/P1/P2/P3,i - 4 cycles - Flags affected: */
 case 0xC9:
 case 0xCA:
 case 0xCB:
@@ -1576,7 +1576,7 @@ case 0xCF:
 	sm85cpu_mem_writebyte( r1, r2 );
 	mycycles += 4;
 	break;
-case 0xD0:	/* BR cc,rel8 - 8,4 cycles - Flags affected: -------- */
+case 0xD0:	/* BR cc,rel8 - 8,4 cycles - Flags affected: */
 case 0xD1:
 case 0xD2:
 case 0xD3:
@@ -1616,7 +1616,7 @@ case 0xEB:
 case 0xEC:
 case 0xED:
 case 0xEE:
-case 0xEF:	/* CALS 1xWW - 12,9 cycles - Flags affected: -------- */
+case 0xEF:	/* CALS 1xWW - 12,9 cycles - Flags affected: */
 	ARG_R;
 	s2 = 0x1000 + ( ( op & 0x0F ) << 8 ) + r1;
 	PUSH8( regs.PC & 0xFF );
@@ -1624,7 +1624,7 @@ case 0xEF:	/* CALS 1xWW - 12,9 cycles - Flags affected: -------- */
 	regs.PC = s2;
 	mycycles += ( ( regs.SYS & 0x40 ) ? 12 : 9 );
 	break;
-case 0xF0:	/* STOP - 2 cycles - Flags affected: -------- */
+case 0xF0:	/* STOP - 2 cycles - Flags affected: */
 	mycycles += 2;
 	if ( regs.clock_changed ) {
 		/* TODO: Set system clock divider */
@@ -1632,7 +1632,7 @@ case 0xF0:	/* STOP - 2 cycles - Flags affected: -------- */
 		regs.clock_changed = 0;
         }
 	break;
-case 0xF1:	/* HALT - 2 cycles - Flags affected: -------- */
+case 0xF1:	/* HALT - 2 cycles - Flags affected: */
 	regs.halted = 1;
 	mycycles += 2;
 	break;
@@ -1644,7 +1644,7 @@ case 0xF6:
 case 0xF7:
 	mycycles += 2;
 	break;
-case 0xF8:	/* RET - 10,8 cycles - Flags affected: -------- */
+case 0xF8:	/* RET - 10,8 cycles - Flags affected: */
 	POP8( r1 );
 	POP8( r2 );
 	regs.PC = ( r1 << 8 ) | r2;
@@ -1677,7 +1677,7 @@ case 0xFE:	/* DI - 2 cycles - Flags affected: -------I */
 	regs.PS1 = regs.PS1 & ~ ( FLAG_I );
         mycycles += 2;
 	break;
-case 0xFF:	/* NOP - 2 cycles - Flags affected: -------- */
+case 0xFF:	/* NOP - 2 cycles - Flags affected: */
 	mycycles += 2;
 	break;
 default:

@@ -1,10 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Tim Lindner
-/* This is an emulation of Dallas Semiconductor's Phantom Time Chip.
-   DS1315.
-   
-   by tim lindner, November 2001.
-*/
+/*
+ * This is an emulation of Dallas Semiconductor's Phantom Time Chip.
+ * DS1315.
+ *
+ * by tim lindner, November 2001.
+ */
 
 void ds1315_init( void );
  READ8_HANDLER ( ds1315_r_0 );

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn, Zsolt Vasvari, Ernesto Corvi, Aaron Giles
-/*************************************************************************
-
-    Williams/Midway Y/Z-unit system
-
-**************************************************************************/
+/*
+ * Williams/Midway Y/Z-unit system
+ */
 
 /* these are accurate for MK Rev 5 according to measurements done by Bryan on a real board */
 /* due to the way the TMS34010 core operates, however, we need to use 0 for our VBLANK */
@@ -12,8 +10,6 @@
 #define MKLA5_VBLANK_DURATION		0
 #define MKLA5_FPS					53.204950
 
-
-/*----------- defined in machine/midyunit.c -----------*/
 
 extern UINT16 *midyunit_cmos_ram;
 extern UINT32 	midyunit_cmos_page;
@@ -43,8 +39,6 @@ MACHINE_RESET( midyunit );
 
 WRITE16_HANDLER( midyunit_sound_w );
 
-
-/*----------- defined in vidhrdw/midyunit.c -----------*/
 
 extern UINT8 *	midyunit_gfx_rom;
 extern size_t	midyunit_gfx_rom_size;

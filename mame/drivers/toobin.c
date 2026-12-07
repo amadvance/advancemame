@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Toobin' hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Toobin' (1988) [6 sets]
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari Toobin' hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Toobin' (1988) [6 sets]
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -26,21 +22,9 @@
 
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static UINT16 *interrupt_scan;
 
 
-
-/*************************************
- *
- *  Initialization & interrupts
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -67,12 +51,6 @@ static MACHINE_RESET( toobin )
 
 
 
-/*************************************
- *
- *  Interrupt handlers
- *
- *************************************/
-
 static WRITE16_HANDLER( interrupt_scan_w )
 {
 	int oldword = interrupt_scan[offset];
@@ -89,12 +67,6 @@ static WRITE16_HANDLER( interrupt_scan_w )
 
 
 
-/*************************************
- *
- *  I/O read dispatch
- *
- *************************************/
-
 static READ16_HANDLER( special_port1_r )
 {
 	int result = readinputport(1);
@@ -104,12 +76,6 @@ static READ16_HANDLER( special_port1_r )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
@@ -146,12 +112,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
-
 INPUT_PORTS_START( toobin )
 	PORT_START	/* ff8800 */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME("P2 R Paddle Forward") PORT_CODE(KEYCODE_L) PORT_PLAYER(2)
@@ -181,12 +141,6 @@ INPUT_PORTS_START( toobin )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
 
 static const gfx_layout anlayout =
 {
@@ -234,12 +188,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( toobin )
 
 	/* basic machine hardware */
@@ -267,12 +215,6 @@ static MACHINE_DRIVER_START( toobin )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( toobin )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )	/* 8*64k for 68000 code */
@@ -611,12 +553,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( toobin )
 {
 	atarigen_eeprom_default = NULL;
@@ -624,12 +560,6 @@ static DRIVER_INIT( toobin )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1988, toobin,   0,      toobin, toobin, toobin, ROT270, "Atari Games", "Toobin' (rev 3)", 0 )
 GAME( 1988, toobine,  toobin, toobin, toobin, toobin, ROT270, "Atari Games", "Toobin' (Europe, rev 3)", 0 )

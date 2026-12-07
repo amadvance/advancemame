@@ -1,216 +1,201 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Juergen Buchmueller, Alex Pasadyn, Aaron Giles, Nicola Salmoria
-/***************************************************************************
-
-Pole Position    (c) 1982 Namco
-Pole Position II (c) 1983 Namco
-
-driver by Ernesto Corvi, Juergen Buchmueller, Alex Pasadyn, Aaron Giles, Nicola Salmoria
-
-
-Custom ICs:
-----------
-CPU board:
-06XX     interface to custom 5xXX
-07XX     clock divider
-08XX(x2) bus controller
-10XX(x4) Z8002 bus controller
-51XX     I/O
-52XX     sample player
-53XX     I/O
-54XX     explosion sound generator
-
-Video board:
-02XX(x3) gfx data shifter and mixer (16-bit in, 4-bit out)
-03XX(x2) ?
-04XX     sprite address generator
-07XX     clock divider
-09XX     address bus interface
-
-
-Memory maps:
------------
-Part of the address decoding is done by PALs so it is inferred by program behaviour
-
-Z80:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-000xxxxxxxxxxxxx R   xxxxxxxx ROM 7H    program ROM
-0010xxxxxxxxxxxx R   xxxxxxxx ROM 7F    program ROM
-0011-xxxxxxxxxxx R/W xxxxxxxx CMOSRAMCS battery back-up RAM
-010000xxxxxxxxxx R/W xxxxxxxx CSMB      work RAM                                      [1]
-010000111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (POSI)       [1]
-010001xxxxxxxxxx R/W xxxxxxxx CSMD      work RAM                                      [1]
-010001111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (SIZE, DATA) [1]
-01001xxxxxxxxxxx R/W xxxxxxxx RAM 3F    1st half is road, 2nd half alpha tilemap      [1]
-01010xxxxxxxxxxx R/W xxxxxxxx RAM 3E    background tilemap (1st half only)            [1]
-1000--xxxxxxxxxx R/W xxxxxxxx RAMCS     work RAM
-1000--1111xxxxxx R/W xxxxxxxx           portion holding the sound registers
-1001---0-------- R/W xxxxxxxx IODBENBL  custom 06XX data
-1001---1-------- R/W xxxxxxxx IODBENBL  custom 06XX control
-1010--00-------- R   -------x READY     +5V
-1010--00-------- R   ------x- READY     128V
-1010--00-------- R   -----x-- READY     PWRUP (power line sense)
-1010--00-------- R   ----x--- READY     ADC0804 INTR (end flag)
-1010--01-------- R            n.c.
-1010--10-------- R            n.c.
-1010--11-------- R            n.c.
-1010--00-----000   W -------x IRQON     Z80 IRQ enable/acknowledge
-1010--00-----001   W -------x IOSEL     reset 5xXX chips
-1010--00-----010   W -------x CLSON     sound enable [2]
-1010--00-----011   W -------x GASEL     accelerator/brake select
-1010--00-----100   W -------x RESB      reset Z8002 #1
-1010--00-----101   W -------x RESA      reset Z8002 #2
-1010--00-----110   W -------x SB0       start (goes to 51XX start button input)
-1010--00-----111   W -------x CHACL     alpha layer enable color and msb
-1010--01--------   W -------- WDR       watchdog reset
-1010--10--------   W -------x XSOUND    engine enable
-1010--10--------   W --xxxxx- XSOUND    engine pitch lsb
-1010--11--------   W --xxxxxx XSON      engine pitch msb
-
-[1] shared with the two Z8002, but the Z80 can only access the low 8 bits of these
-    16-bit areas
-[2] affects wave and engine, but not 54XX and 52XX. Note that for the engine, this
-    clears the XSOUND and XSON latches.
-
-
-Z80 I/O:
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
----------------- R   xxxxxxxx           ADC0804 (accelerator/brake pedals)
-
-
-Z8002 #1:
-
-Address          Dir Data             Name      Description
----------------- --- ---------------- --------- -----------------------
-00xxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx ROM 4L/3L program ROM
-01xxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx ROM 4K/3K program ROM
-011-------------   W ---------------x NMIACKB   Z8002 #2 NVI enable/acknowledge [1]
-the rest of the memory map is common to the other Z8002
-
-
-Z8002 #2:
-
-Address          Dir Data             Name      Description
----------------- --- ---------------- --------- -----------------------
-00xxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx ROM 4E/3E program ROM
-01xxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx ROM 4D/3D program ROM
-011-------------   W ---------------x NMIACKA   Z8002 #1 NVI enable/acknowledge [1]
-the rest of the memory map is common to the other Z8002
-
-[1] One Z8002 writes at $6000 and the other at $6002, but they did it only for clarity
-    because the low address bits are ignored and the location is not shared.
-
-
-Z8002 (common):
-
-Address          Dir Data             Name      Description
----------------- --- ---------------- --------- -----------------------
-10000xxxxxxxxxx- R/W xxxxxxxxxxxxxxxx CSMA/CSMB work RAM
-10000111xxxxxxx- R/W xxxxxxxxxxxxxxxx           portion holding sprite registers (POSI)
-10001xxxxxxxxxx- R/W xxxxxxxxxxxxxxxx CSMC/CSMD work RAM
-10001111xxxxxxx- R/W xxxxxxxxxxxxxxxx           portion holding sprite registers (SIZE, DATA)
-1001xxxxxxxxxxx- R/W xxxxxxxxxxxxxxxx RAM 4F/3F 1st half is road, 2nd half alpha tilemap
-1010xxxxxxxxxxx- R/W xxxxxxxxxxxxxxxx RAM 4E/3E background tilemap (1st half only)
-11---000--------   W ------xxxxxxxxxx VHP       background horizontal position
-11---001--------   W ----xxxxxxxxxxxx RVP       road vertical position
-11---010--------   W                  n.c.
-11---011--------   W                  n.c.
-11---100--------   W                  n.c.
-11---101--------   W                  n.c.
-11---110--------   W                  n.c.
-11---111--------   W                  n.c.
-
-
-Namco vs Atari ROM names and locations
---------------------------------------
-* = not present
-
-Location  ID (PP1)    ID (PP2)    Location  ID (PP1)                  ID (PP2)
---------  ----------  ----------  --------  ------------------------  ----------
-CPU 8M    PP1-1       PP4-1       CPU 3L    136014-101                136014-176
-CPU 8L    PP1-2       PP4-2       CPU 4L    136014-102                136014-177
-   ?      PP1-3*      PP4-3*      CPU 3K    136014-112*               *
-   ?      PP1-4*      PP4-4*      CPU 4K    136014-113*               *
-CPU 4M    PP1-5       PP4-5       CPU 3E    136014-103                136014-178
-CPU 4L    PP1-6       PP4-6       CPU 4E    136014-104                136014-179
-CPU 3M    PP1-7*      PP4-7       CPU 3D    136014-114*               136014-184
-CPU 3L    PP1-8*      PP4-8       CPU 4D    136014-115*               136014-185
-CPU 6H    PP1-9       PP4-9       CPU 7H    136014-105 or 136014-160  136014-180
-CPU 5H    PP1-10      PP4-10      CPU 7F    136014-116                136014-183
-CPU 2E    PP1-11      <--         CPU 9C    136014-106 or 136014-147  <--
-CPU 2F    PP1-12      <--         CPU 9A    136014-108*               *
-CPU 1E    PP1-13      <--         CPU 8C    136014-107*               *
-CPU 1F    PP1-14      <--         CPU 8A    136014-109*               *
-CPU 6A    PP1-15      PP4-15      CPU 12F   136014-110 or 136014-148  136014-181
-CPU 5A    PP1-16      PP4-16      CPU 12E   136014-111 or 136014-149  136014-182
-   ?      PP1-1[pal]  <--         CPU 5C    PAL-1                     <--
-   ?      PP1-2[pal]  <--         CPU 2N    PAL-1                     <--
-   ?      PP1-3[pal]  <--         CPU 7C    PAL-3                     <--
-CPU 9H    PP1-4[bpr]  <--         CPU 7L    136014-117                <--
-   ?      PP1-5[bpr]  <--         CPU 11D   136014-118                <--
-
-VID 5N    PP1-17      <--         VID 13J   136014-119 == 136014-150  <--
-VID 5M    PP1-18      <--         VID 12J   136014-120 == 136014-151  <--
-VID 4N    PP1-19      <--         VID 13K   136014-121 or 136014-152  136014-166
-VID 4M    PP1-20      <--         VID 12K   136014-122 or 136014-153  136014-167
-VID 3N    PP1-21      <--         VID 13L   136014-123 or 136014-154  136014-168
-VID 3M    PP1-22      <--         VID 12L   136014-124 or 136014-155  136014-169
-VID 2N    PP1-23*     PP4-23      VID 13M   136014-129*               136014-175
-VID 2M    PP1-24*     PP4-24      VID 12M   136014-130*               136014-174
-VID 1N    PP1-25      PP4-25      VID 13N   136014-125 or 136014-156  136014-170
-VID 1M    PP1-26      PP4-26      VID 12N   136014-126 or 136014-157  136014-171
-   ?      PP1-27      <--         VID 11N   136014-131                <--
-VID 1F    PP1-28      PP4-28      VID 7N    136014-132 or 137205-001? 136014-172
-VID 1E    PP1-29      PP4-29      VID 6N    136014-133 or 137205-001? 136014-173
-VID 3A    PP1-30      <--         VID 2L    136014-127 == 136014-158  <--
-VID 2A    PP1-31      <--         VID 2M    136014-128 == 136014-159  <--
-VID 1A    PP1-32      <--         VID 2N    136014-134 or 137205-001? <--
-VID 6M    PP1-6[bpr]  PP4-6[bpr]  VID 12H   136014-146                136014-192
-VID 8L    PP1-7[bpr]  PP4-7[bpr]  VID 11E   136014-137                136014-186
-VID 9L    PP1-8[bpr]  PP4-8[bpr]  VID 11D   136014-138                136014-187
-VID 10L   PP1-9[bpr]  PP4-9[bpr]  VID 11C   136014-139                136014-188
-VID 2H    PP1-10[bpr] PP4-10[bpr] VID 8M    136014-140                136014-189
-VID 4D    PP1-11[bpr] PP4-11[bpr] VID 5K    136014-141                136014-190
-VID 3C    PP1-12[bpr] PP4-12[bpr] VID 4L    136014-145                136014-191
-VID 8E    PP1-13[bpr] <--         VID 6E    136014-135                <--
-VID 9E    PP1-14[bpr] <--         VID 6D    136014-136                <--
-   ?      PP1-15[bpr] <--         VID 2D    136014-142                <--
-   ?      PP1-16[bpr] <--         VID 2C    136014-143                <--
-VID 11A   PP1-17[bpr] <--         VID 2B    136014-144                <--
-
-
-Notes:
------
-- Easter egg (both Pole Position and Pole Position II):
-  - enter service mode
-  - turn wheel to 04; change the shifter from LO to HI
-  - turn wheel to 45; change the shifter from LO to HI
-  - turn wheel to 55; change the shifter from LO to HI
-  - turn wheel to 56; change the shifter from LO to HI
-  - turn wheel to 91; change the shifter from LO to HI
-  (c) 1982 NAMCO LTD. will appear on the screen.
-
-- To reset the high score table, enter service mode, press the accelerator and
-  change the shifter from LO to HI
-
-- Pole Position II reports 'Manual Start' on the Test Mode. This is ok,
-  because they had to accomodate the hardware from Pole Position I to allow
-  track selection.
-
-- Change POLEPOS_TOGGLE to 0 if you are using the original gearshift.
-
-- The old version of the vertical scaling ROM, 136014-131, has (apart from
-  some irrelevant differences) one bad bit.
-  This seems to be a genuine error on Atari's part, since they replaced it with
-  136014-231 which matches Namco's PP1-27. The bad bit should cause a tiny gfx
-  glitch, though it's difficult to notice.
-
-
-***************************************************************************/
+/*
+ * Pole Position    (c) 1982 Namco
+ * Pole Position II (c) 1983 Namco
+ *
+ * driver by Ernesto Corvi, Juergen Buchmueller, Alex Pasadyn, Aaron Giles, Nicola Salmoria
+ *
+ * Custom ICs:
+ * CPU board:
+ * 06XX     interface to custom 5xXX
+ * 07XX     clock divider
+ * 08XX(x2) bus controller
+ * 10XX(x4) Z8002 bus controller
+ * 51XX     I/O
+ * 52XX     sample player
+ * 53XX     I/O
+ * 54XX     explosion sound generator
+ *
+ * Video board:
+ * 02XX(x3) gfx data shifter and mixer (16-bit in, 4-bit out)
+ * 03XX(x2) ?
+ * 04XX     sprite address generator
+ * 07XX     clock divider
+ * 09XX     address bus interface
+ *
+ * Memory maps:
+ * Part of the address decoding is done by PALs so it is inferred by program behaviour
+ *
+ * Z80:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 000xxxxxxxxxxxxx R   xxxxxxxx ROM 7H    program ROM
+ * 0010xxxxxxxxxxxx R   xxxxxxxx ROM 7F    program ROM
+ * 0011-xxxxxxxxxxx R/W xxxxxxxx CMOSRAMCS battery back-up RAM
+ * 010000xxxxxxxxxx R/W xxxxxxxx CSMB      work RAM                                      [1]
+ * 010000111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (POSI)       [1]
+ * 010001xxxxxxxxxx R/W xxxxxxxx CSMD      work RAM                                      [1]
+ * 010001111xxxxxxx R/W xxxxxxxx           portion holding sprite registers (SIZE, DATA) [1]
+ * 01001xxxxxxxxxxx R/W xxxxxxxx RAM 3F    1st half is road, 2nd half alpha tilemap      [1]
+ * 01010xxxxxxxxxxx R/W xxxxxxxx RAM 3E    background tilemap (1st half only)            [1]
+ * 1000--xxxxxxxxxx R/W xxxxxxxx RAMCS     work RAM
+ * 1000--1111xxxxxx R/W xxxxxxxx           portion holding the sound registers
+ * 1001---0-------- R/W xxxxxxxx IODBENBL  custom 06XX data
+ * 1001---1-------- R/W xxxxxxxx IODBENBL  custom 06XX control
+ * 1010--00-------- R   -------x READY     +5V
+ * 1010--00-------- R   ------x- READY     128V
+ * 1010--00-------- R   -----x-- READY     PWRUP (power line sense)
+ * 1010--00-------- R   ----x--- READY     ADC0804 INTR (end flag)
+ * 1010--01-------- R            n.c.
+ * 1010--10-------- R            n.c.
+ * 1010--11-------- R            n.c.
+ * 1010--00-----000   W -------x IRQON     Z80 IRQ enable/acknowledge
+ * 1010--00-----001   W -------x IOSEL     reset 5xXX chips
+ * 1010--00-----010   W -------x CLSON     sound enable [2]
+ * 1010--00-----011   W -------x GASEL     accelerator/brake select
+ * 1010--00-----100   W -------x RESB      reset Z8002 #1
+ * 1010--00-----101   W -------x RESA      reset Z8002 #2
+ * 1010--00-----110   W -------x SB0       start (goes to 51XX start button input)
+ * 1010--00-----111   W -------x CHACL     alpha layer enable color and msb
+ * 1010--01--------   W -------- WDR       watchdog reset
+ * 1010--10--------   W -------x XSOUND    engine enable
+ * 1010--10--------   W --xxxxx- XSOUND    engine pitch lsb
+ * 1010--11--------   W --xxxxxx XSON      engine pitch msb
+ *
+ * [1] shared with the two Z8002, but the Z80 can only access the low 8 bits of these
+ *     16-bit areas
+ * [2] affects wave and engine, but not 54XX and 52XX. Note that for the engine, this
+ *     clears the XSOUND and XSON latches.
+ *
+ * Z80 I/O:
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * ---------------- R   xxxxxxxx           ADC0804 (accelerator/brake pedals)
+ *
+ * Z8002 #1:
+ *
+ * Address          Dir Data             Name      Description
+ * ---------------- --- ---------------- --------- -----------------------
+ * 00xxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx ROM 4L/3L program ROM
+ * 01xxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx ROM 4K/3K program ROM
+ * 011-------------   W ---------------x NMIACKB   Z8002 #2 NVI enable/acknowledge [1]
+ * the rest of the memory map is common to the other Z8002
+ *
+ * Z8002 #2:
+ *
+ * Address          Dir Data             Name      Description
+ * ---------------- --- ---------------- --------- -----------------------
+ * 00xxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx ROM 4E/3E program ROM
+ * 01xxxxxxxxxxxxx- R   xxxxxxxxxxxxxxxx ROM 4D/3D program ROM
+ * 011-------------   W ---------------x NMIACKA   Z8002 #1 NVI enable/acknowledge [1]
+ * the rest of the memory map is common to the other Z8002
+ *
+ * [1] One Z8002 writes at $6000 and the other at $6002, but they did it only for clarity
+ *     because the low address bits are ignored and the location is not shared.
+ *
+ * Z8002 (common):
+ *
+ * Address          Dir Data             Name      Description
+ * ---------------- --- ---------------- --------- -----------------------
+ * 10000xxxxxxxxxx- R/W xxxxxxxxxxxxxxxx CSMA/CSMB work RAM
+ * 10000111xxxxxxx- R/W xxxxxxxxxxxxxxxx           portion holding sprite registers (POSI)
+ * 10001xxxxxxxxxx- R/W xxxxxxxxxxxxxxxx CSMC/CSMD work RAM
+ * 10001111xxxxxxx- R/W xxxxxxxxxxxxxxxx           portion holding sprite registers (SIZE, DATA)
+ * 1001xxxxxxxxxxx- R/W xxxxxxxxxxxxxxxx RAM 4F/3F 1st half is road, 2nd half alpha tilemap
+ * 1010xxxxxxxxxxx- R/W xxxxxxxxxxxxxxxx RAM 4E/3E background tilemap (1st half only)
+ * 11---000--------   W ------xxxxxxxxxx VHP       background horizontal position
+ * 11---001--------   W ----xxxxxxxxxxxx RVP       road vertical position
+ * 11---010--------   W                  n.c.
+ * 11---011--------   W                  n.c.
+ * 11---100--------   W                  n.c.
+ * 11---101--------   W                  n.c.
+ * 11---110--------   W                  n.c.
+ * 11---111--------   W                  n.c.
+ *
+ * Namco vs Atari ROM names and locations
+ * * = not present
+ *
+ * Location  ID (PP1)    ID (PP2)    Location  ID (PP1)                  ID (PP2)
+ * --------  ----------  ----------  --------  ------------------------  ----------
+ * CPU 8M    PP1-1       PP4-1       CPU 3L    136014-101                136014-176
+ * CPU 8L    PP1-2       PP4-2       CPU 4L    136014-102                136014-177
+ *    ?      PP1-3*      PP4-3*      CPU 3K    136014-112*               *
+ *    ?      PP1-4*      PP4-4*      CPU 4K    136014-113*               *
+ * CPU 4M    PP1-5       PP4-5       CPU 3E    136014-103                136014-178
+ * CPU 4L    PP1-6       PP4-6       CPU 4E    136014-104                136014-179
+ * CPU 3M    PP1-7*      PP4-7       CPU 3D    136014-114*               136014-184
+ * CPU 3L    PP1-8*      PP4-8       CPU 4D    136014-115*               136014-185
+ * CPU 6H    PP1-9       PP4-9       CPU 7H    136014-105 or 136014-160  136014-180
+ * CPU 5H    PP1-10      PP4-10      CPU 7F    136014-116                136014-183
+ * CPU 2E    PP1-11      <--         CPU 9C    136014-106 or 136014-147  <--
+ * CPU 2F    PP1-12      <--         CPU 9A    136014-108*               *
+ * CPU 1E    PP1-13      <--         CPU 8C    136014-107*               *
+ * CPU 1F    PP1-14      <--         CPU 8A    136014-109*               *
+ * CPU 6A    PP1-15      PP4-15      CPU 12F   136014-110 or 136014-148  136014-181
+ * CPU 5A    PP1-16      PP4-16      CPU 12E   136014-111 or 136014-149  136014-182
+ *    ?      PP1-1[pal]  <--         CPU 5C    PAL-1                     <--
+ *    ?      PP1-2[pal]  <--         CPU 2N    PAL-1                     <--
+ *    ?      PP1-3[pal]  <--         CPU 7C    PAL-3                     <--
+ * CPU 9H    PP1-4[bpr]  <--         CPU 7L    136014-117                <--
+ *    ?      PP1-5[bpr]  <--         CPU 11D   136014-118                <--
+ *
+ * VID 5N    PP1-17      <--         VID 13J   136014-119 == 136014-150  <--
+ * VID 5M    PP1-18      <--         VID 12J   136014-120 == 136014-151  <--
+ * VID 4N    PP1-19      <--         VID 13K   136014-121 or 136014-152  136014-166
+ * VID 4M    PP1-20      <--         VID 12K   136014-122 or 136014-153  136014-167
+ * VID 3N    PP1-21      <--         VID 13L   136014-123 or 136014-154  136014-168
+ * VID 3M    PP1-22      <--         VID 12L   136014-124 or 136014-155  136014-169
+ * VID 2N    PP1-23*     PP4-23      VID 13M   136014-129*               136014-175
+ * VID 2M    PP1-24*     PP4-24      VID 12M   136014-130*               136014-174
+ * VID 1N    PP1-25      PP4-25      VID 13N   136014-125 or 136014-156  136014-170
+ * VID 1M    PP1-26      PP4-26      VID 12N   136014-126 or 136014-157  136014-171
+ *    ?      PP1-27      <--         VID 11N   136014-131                <--
+ * VID 1F    PP1-28      PP4-28      VID 7N    136014-132 or 137205-001? 136014-172
+ * VID 1E    PP1-29      PP4-29      VID 6N    136014-133 or 137205-001? 136014-173
+ * VID 3A    PP1-30      <--         VID 2L    136014-127 == 136014-158  <--
+ * VID 2A    PP1-31      <--         VID 2M    136014-128 == 136014-159  <--
+ * VID 1A    PP1-32      <--         VID 2N    136014-134 or 137205-001? <--
+ * VID 6M    PP1-6[bpr]  PP4-6[bpr]  VID 12H   136014-146                136014-192
+ * VID 8L    PP1-7[bpr]  PP4-7[bpr]  VID 11E   136014-137                136014-186
+ * VID 9L    PP1-8[bpr]  PP4-8[bpr]  VID 11D   136014-138                136014-187
+ * VID 10L   PP1-9[bpr]  PP4-9[bpr]  VID 11C   136014-139                136014-188
+ * VID 2H    PP1-10[bpr] PP4-10[bpr] VID 8M    136014-140                136014-189
+ * VID 4D    PP1-11[bpr] PP4-11[bpr] VID 5K    136014-141                136014-190
+ * VID 3C    PP1-12[bpr] PP4-12[bpr] VID 4L    136014-145                136014-191
+ * VID 8E    PP1-13[bpr] <--         VID 6E    136014-135                <--
+ * VID 9E    PP1-14[bpr] <--         VID 6D    136014-136                <--
+ *    ?      PP1-15[bpr] <--         VID 2D    136014-142                <--
+ *    ?      PP1-16[bpr] <--         VID 2C    136014-143                <--
+ * VID 11A   PP1-17[bpr] <--         VID 2B    136014-144                <--
+ *
+ * Notes:
+ * - Easter egg (both Pole Position and Pole Position II):
+ *   - enter service mode
+ *   - turn wheel to 04; change the shifter from LO to HI
+ *   - turn wheel to 45; change the shifter from LO to HI
+ *   - turn wheel to 55; change the shifter from LO to HI
+ *   - turn wheel to 56; change the shifter from LO to HI
+ *   - turn wheel to 91; change the shifter from LO to HI
+ *   (c) 1982 NAMCO LTD. will appear on the screen.
+ *
+ * - To reset the high score table, enter service mode, press the accelerator and
+ *   change the shifter from LO to HI
+ *
+ * - Pole Position II reports 'Manual Start' on the Test Mode. This is ok,
+ *   because they had to accomodate the hardware from Pole Position I to allow
+ *   track selection.
+ *
+ * - Change POLEPOS_TOGGLE to 0 if you are using the original gearshift.
+ *
+ * - The old version of the vertical scaling ROM, 136014-131, has (apart from
+ *   some irrelevant differences) one bad bit.
+ *   This seems to be a genuine error on Atari's part, since they replaced it with
+ *   136014-231 which matches Namco's PP1-27. The bad bit should cause a tiny gfx
+ *   glitch, though it's difficult to notice.
+ */
 
 #include "driver.h"
 #include "machine/namcoio.h"
@@ -263,10 +248,6 @@ READ8_HANDLER( polepos_sprite_r );
 WRITE16_HANDLER( polepos_view16_hscroll_w );
 WRITE16_HANDLER( polepos_road16_vscroll_w );
 
-
-/*************************************************************************************/
-/* Pole Position II protection                                                       */
-/*************************************************************************************/
 
 READ16_HANDLER( polepos2_ic25_r )
 {
@@ -376,14 +357,14 @@ static WRITE16_HANDLER( polepos_z8002_nvi_enable_w )
 }
 
 
-static READ8_HANDLER( in0_l )	{ return readinputport(0) & auto_start_mask; }	// fire and start buttons
-static READ8_HANDLER( in0_h )	{ return readinputport(0) >> 4; }	// coins
-static READ8_HANDLER( dipA_l )	{ return readinputport(1); }		// dips A
-static READ8_HANDLER( dipA_h )	{ return readinputport(1) >> 4; }	// dips A
-static READ8_HANDLER( dipB_l )	{ return readinputport(2); }		// dips B
-static READ8_HANDLER( dipB_h )	{ return readinputport(2) >> 4; }	// dips B
-static READ8_HANDLER( in1_l )	{ return readinputport(5); }		// wheel
-static READ8_HANDLER( in1_h )	{ return readinputport(5) >> 4; }	// wheel
+static READ8_HANDLER( in0_l )	{ return readinputport(0) & auto_start_mask; }	/* fire and start buttons */
+static READ8_HANDLER( in0_h )	{ return readinputport(0) >> 4; }	/* coins */
+static READ8_HANDLER( dipA_l )	{ return readinputport(1); }		/* dips A */
+static READ8_HANDLER( dipA_h )	{ return readinputport(1) >> 4; }	/* dips A */
+static READ8_HANDLER( dipB_l )	{ return readinputport(2); }		/* dips B */
+static READ8_HANDLER( dipB_h )	{ return readinputport(2) >> 4; }	/* dips B */
+static READ8_HANDLER( in1_l )	{ return readinputport(5); }		/* wheel */
+static READ8_HANDLER( in1_h )	{ return readinputport(5) >> 4; }	/* wheel */
 static WRITE8_HANDLER( out_0 )
 {
 	coin_counter_w(1,~data & 4);
@@ -428,10 +409,6 @@ static MACHINE_RESET( polepos )
 
 
 
-/*********************************************************************
- * CPU memory structures
- *********************************************************************/
-
 static ADDRESS_MAP_START( z80_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x2fff) AM_ROM
 	AM_RANGE(0x3000, 0x37ff) AM_RAM AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)	/* Battery Backup */
@@ -473,15 +450,11 @@ ADDRESS_MAP_END
 
 
 
-/*********************************************************************
- * Input port definitions
- *********************************************************************/
-
 INPUT_PORTS_START( polepos )
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_NAME("Gear Change") POLEPOS_TOGGLE /* Gear */
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SPECIAL )	// start 1, program controlled
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SPECIAL )	/* start 1, program controlled */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN2 )
@@ -553,7 +526,7 @@ INPUT_PORTS_START( poleposa )
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_NAME("Gear Change") POLEPOS_TOGGLE /* Gear */
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SPECIAL )	// start 1, program controlled
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SPECIAL )	/* start 1, program controlled */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN2 )
@@ -622,11 +595,11 @@ INPUT_PORTS_END
 
 
 INPUT_PORTS_START( topracra )
-	// no coins ?!
+	/* no coins ?! */
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SPECIAL )	// start 1, program controlled
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SPECIAL )	/* start 1, program controlled */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_NAME("Gear Change") POLEPOS_TOGGLE /* Gear */
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -697,7 +670,7 @@ INPUT_PORTS_START( polepos2 )
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_NAME("Gear Change") POLEPOS_TOGGLE /* Gear */
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SPECIAL )	// start 1, program controlled
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SPECIAL )	/* start 1, program controlled */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN2 )
@@ -764,10 +737,6 @@ INPUT_PORTS_END
 
 
 
-/*********************************************************************
- * Graphics layouts
- *********************************************************************/
-
 static const gfx_layout charlayout_2bpp =
 {
 	8,8,
@@ -820,10 +789,6 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-/*********************************************************************
- * Sound interfaces
- *********************************************************************/
-
 static struct namco_interface namco_interface =
 {
 	8,				/* number of voices */
@@ -831,7 +796,8 @@ static struct namco_interface namco_interface =
 	1				/* stereo */
 };
 
-/* The 52xx output is 4Vpp.  After filtering it is 2Vpp.
+/*
+ * The 52xx output is 4Vpp.  After filtering it is 2Vpp.
  * The output of the 54xx is 4Vpp.  After filtering it is clamped to +1.5/-2.
  * So we need to make the 52xx volume 50% of the 54xx volume.
  * 52xx and 54xx ouputs are mixed together to create an output called GAINx.
@@ -894,10 +860,6 @@ static struct Samplesinterface samples_interface =
 
 
 
-/*********************************************************************
- * Machine driver
- *********************************************************************/
-
 static MACHINE_DRIVER_START( polepos )
 
 	/* basic machine hardware */
@@ -914,7 +876,7 @@ static MACHINE_DRIVER_START( polepos )
 	MDRV_CPU_PROGRAM_MAP(z8002_map,0)
 	MDRV_CPU_VBLANK_INT(irq0_line_assert,1)
 
-	MDRV_WATCHDOG_VBLANK_INIT(16)	// 128V clocks the same as VBLANK
+	MDRV_WATCHDOG_VBLANK_INIT(16)	/* 128V clocks the same as VBLANK */
 	MDRV_FRAMES_PER_SECOND(60.606060)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)	/* some interleaving */
@@ -963,10 +925,6 @@ static MACHINE_DRIVER_START( polepos )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.40)
 MACHINE_DRIVER_END
 
-
-/*********************************************************************
- * ROM definitions
- *********************************************************************/
 
 ROM_START( polepos )
 	/* Z80 memory/ROM data */
@@ -1751,10 +1709,6 @@ ROM_START( polepos2b )
 ROM_END
 
 
-/*********************************************************************
- * Initialization routines
- *********************************************************************/
-
 static DRIVER_INIT( polepos )
 {
 	polepos_gear_bit = 2;
@@ -1779,10 +1733,6 @@ static DRIVER_INIT( polepos2 )
 	init_polepos();
 }
 
-
-/*********************************************************************
- * Game drivers
- *********************************************************************/
 
 GAME( 1982, polepos,  0,		polepos, poleposa, polepos,	 ROT0, "Namco", "Pole Position (World)", 0 )
 GAME( 1982, poleposj, polepos,	polepos, polepos,  polepos,	 ROT0, "Namco", "Pole Position (Japan)", 0 )

@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*----------- defined in vidhrdw/cninja.c -----------*/
+/*
+ * defined in vidhrdw/cninja.c
+ */
 
 VIDEO_START( cninja );
 VIDEO_START( edrandy );

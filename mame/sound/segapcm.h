@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Hiromitsu Shioya, Olivier Galibert
-/*********************************************************/
-/*    SEGA 8bit PCM                                      */
-/*********************************************************/
+/*
+ * SEGA 8bit PCM
+ */
 
 #ifndef __SEGAPCM_H__
 #define __SEGAPCM_H__

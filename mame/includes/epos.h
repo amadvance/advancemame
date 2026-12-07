@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/*************************************************************************
-
-    Epos games
-
-**************************************************************************/
-
-/*----------- defined in vidhrdw/epos.c -----------*/
+/*
+ * Epos games
+ */
 
 PALETTE_INIT( epos );
 

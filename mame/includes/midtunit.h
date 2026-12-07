@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn, Zsolt Vasvari, Ernesto Corvi, Aaron Giles
-/*************************************************************************
-
-    Driver for Midway T-unit games.
-
-**************************************************************************/
+/*
+ * Driver for Midway T-unit games.
+ */
 
 #include "midyunit.h"
-
-/*----------- defined in machine/midtunit.c -----------*/
 
 WRITE16_HANDLER( midtunit_cmos_enable_w );
 WRITE16_HANDLER( midtunit_cmos_w );
@@ -28,8 +24,6 @@ READ16_HANDLER( midtunit_sound_state_r );
 READ16_HANDLER( midtunit_sound_r );
 WRITE16_HANDLER( midtunit_sound_w );
 
-
-/*----------- defined in vidhrdw/midtunit.c -----------*/
 
 extern UINT8 midtunit_gfx_rom_large;
 

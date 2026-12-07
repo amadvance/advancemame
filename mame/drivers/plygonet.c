@@ -1,13 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Andrew Gardner, Ryan Holtz
 /*
-    Polygonet Commanders / Poly-Net Warriors
-    68EC020, DSP56156, Z80, K054539, K053936 and K056230.
-
-    The two polygon planes use independent double buffers.  Port C selects
-    the DSP data banks; writes to the page registers latch completed spans.
-    Network registers currently provide local-board operation only.
-*/
+ * Polygonet Commanders / Poly-Net Warriors
+ * 68EC020, DSP56156, Z80, K054539, K053936 and K056230.
+ *
+ * The two polygon planes use independent double buffers.  Port C selects
+ * the DSP data banks; writes to the page registers latch completed spans.
+ * Network registers currently provide local-board operation only.
+ */
 
 #include "driver.h"
 #include <math.h>
@@ -202,7 +202,9 @@ static WRITE32_HANDLER( polygonet_eeprom_w )
 	}
 }
 
-/* TTL tile readback for ROM test */
+/**
+ * TTL tile readback for ROM test
+ */
 static READ32_HANDLER( ttl_rom_r )
 {
 	UINT32 *ROM;
@@ -212,7 +214,9 @@ static READ32_HANDLER( ttl_rom_r )
 	return ROM[offset];
 }
 
-/* PSAC2 tile readback for ROM test */
+/**
+ * PSAC2 tile readback for ROM test
+ */
 static READ32_HANDLER( psac_rom_r )
 {
 	UINT32 *ROM;
@@ -384,7 +388,7 @@ static ADDRESS_MAP_START( polygonet_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x506000, 0x50600f) AM_WRITE(dsp_host_w)
 	AM_RANGE(0x540000, 0x540fff) AM_WRITE(polygonet_ttl_ram_w)
 	AM_RANGE(0x541000, 0x54101f) AM_WRITE(MWA32_RAM)
-	AM_RANGE(0x580000, 0x5807ff) AM_WRITE(MWA32_RAM)	// A21K
+	AM_RANGE(0x580000, 0x5807ff) AM_WRITE(MWA32_RAM)	/* A21K */
 	AM_RANGE(0x580800, 0x580803) AM_WRITE(network_w)
 	AM_RANGE(0x600000, 0x60000f) AM_WRITE(sound_w)
 	AM_RANGE(0x640000, 0x640003) AM_WRITE(sound_irq_w)
@@ -392,8 +396,6 @@ static ADDRESS_MAP_START( polygonet_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xff8000, 0xffffff) AM_WRITE(MWA32_RAM)
 ADDRESS_MAP_END
 
-
-/**********************************************************************************/
 
 static ADDRESS_MAP_START( dsp_program_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0000, 0x07ff) AM_RAM AM_BASE(&dsp56k_program_ram)
@@ -477,8 +479,6 @@ static struct K054539interface k054539_interface =
 {
 	REGION_SOUND1
 };
-
-/**********************************************************************************/
 
 static const gfx_layout bglayout =
 {

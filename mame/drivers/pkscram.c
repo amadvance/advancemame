@@ -1,17 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-
-PCB# -   ANIMAL-01  Cosmo Electronics Corporation
-68000 + OSC 8MHz
-YM2203 + YM3014 + OSC 12MHz
-DIPSw 8-position x2
-RAM - 6264 (x2), TC5588 (x2), CXK5814 (x2)
-3.6V battery
-
-driver by David Haywood and few bits by Pierpaolo Prazzoli
-
-*/
+ * PCB# -   ANIMAL-01  Cosmo Electronics Corporation
+ * 68000 + OSC 8MHz
+ * YM2203 + YM3014 + OSC 12MHz
+ * DIPSw 8-position x2
+ * RAM - 6264 (x2), TC5588 (x2), CXK5814 (x2)
+ * 3.6V battery
+ *
+ * driver by David Haywood and few bits by Pierpaolo Prazzoli
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -56,27 +54,31 @@ static READ16_HANDLER( pkscramble_YM2203_r )
 	return YM2203_status_port_0_r(0);
 }
 
-// input bit 0x20 in port1 should stay low until bit 0x20 is written here, then
-// it should stay high for some time (currently we cheat keeping the input always active)
+/**
+ * Input bit 0x20 in port1 should stay low until bit 0x20 is written here, then
+ * it should stay high for some time (currently we cheat keeping the input always active)
+ */
 static WRITE16_HANDLER( pkscramble_output_w )
 {
-	// OUTPUT
-	// BIT
-	// 0x0001 -> STL
-	// 0x0002 -> SPL1
-	// 0x0004 -> SPL2
-	// 0x0008 -> SPL3
-	// 0x0010 -> MSK
-	// 0x0020 -> HPM
-	// 0x0040 -> CNT1
-	// 0x0080 -> CNT2
-	// 0x0100 -> LED1
-	// 0x0200 -> LED2
-	// 0x0400 -> LED3
-	// 0x0800 -> LED4
-	// 0x1000 -> LED5
+	/*
+	 * OUTPUT
+	 * BIT
+	 * 0x0001 -> STL
+	 * 0x0002 -> SPL1
+	 * 0x0004 -> SPL2
+	 * 0x0008 -> SPL3
+	 * 0x0010 -> MSK
+	 * 0x0020 -> HPM
+	 * 0x0040 -> CNT1
+	 * 0x0080 -> CNT2
+	 * 0x0100 -> LED1
+	 * 0x0200 -> LED2
+	 * 0x0400 -> LED3
+	 * 0x0800 -> LED4
+	 * 0x1000 -> LED5
+	 */
 
-	// 0x2000 and 0x4000 are used too
+	/* 0x2000 and 0x4000 are used too */
 
 	out = data;
 
@@ -87,11 +89,11 @@ static ADDRESS_MAP_START( pkscramble_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(19) )
 	AM_RANGE(0x000000, 0x01ffff) AM_ROM
 	AM_RANGE(0x040000, 0x0400ff) AM_RAM AM_BASE(&generic_nvram16) AM_SIZE(&generic_nvram_size)
-	AM_RANGE(0x041000, 0x043fff) AM_RAM // main ram
-	AM_RANGE(0x044000, 0x044fff) AM_RAM AM_WRITE(pkscramble_fgtilemap_w) AM_BASE(&pkscramble_fgtilemap_ram) // fg tilemap
-	AM_RANGE(0x045000, 0x045fff) AM_RAM AM_WRITE(pkscramble_mdtilemap_w) AM_BASE(&pkscramble_mdtilemap_ram) // md tilemap (just a copy of fg?)
-	AM_RANGE(0x046000, 0x046fff) AM_RAM AM_WRITE(pkscramble_bgtilemap_w) AM_BASE(&pkscramble_bgtilemap_ram) // bg tilemap
-	AM_RANGE(0x047000, 0x047fff) AM_RAM // unused
+	AM_RANGE(0x041000, 0x043fff) AM_RAM /* main ram */
+	AM_RANGE(0x044000, 0x044fff) AM_RAM AM_WRITE(pkscramble_fgtilemap_w) AM_BASE(&pkscramble_fgtilemap_ram) /* fg tilemap */
+	AM_RANGE(0x045000, 0x045fff) AM_RAM AM_WRITE(pkscramble_mdtilemap_w) AM_BASE(&pkscramble_mdtilemap_ram) /* md tilemap (just a copy of fg?) */
+	AM_RANGE(0x046000, 0x046fff) AM_RAM AM_WRITE(pkscramble_bgtilemap_w) AM_BASE(&pkscramble_bgtilemap_ram) /* bg tilemap */
+	AM_RANGE(0x047000, 0x047fff) AM_RAM /* unused */
 	AM_RANGE(0x048000, 0x048fff) AM_RAM AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x049000, 0x049001) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x049004, 0x049005) AM_READ(input_port_1_word_r)
@@ -157,12 +159,12 @@ INPUT_PORTS_START( pkscramble )
 	PORT_SERVICE( 0x8000, IP_ACTIVE_HIGH )
 
 	PORT_START	/* 16bit */
-	PORT_BIT( 0x0001, IP_ACTIVE_HIGH, IPT_BUTTON1 ) // Kick
-	PORT_BIT( 0x0002, IP_ACTIVE_HIGH, IPT_BUTTON2 ) // Left
-	PORT_BIT( 0x0004, IP_ACTIVE_HIGH, IPT_BUTTON3 ) // Center
-	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_BUTTON4 ) // Right
+	PORT_BIT( 0x0001, IP_ACTIVE_HIGH, IPT_BUTTON1 ) /* Kick */
+	PORT_BIT( 0x0002, IP_ACTIVE_HIGH, IPT_BUTTON2 ) /* Left */
+	PORT_BIT( 0x0004, IP_ACTIVE_HIGH, IPT_BUTTON3 ) /* Center */
+	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_BUTTON4 ) /* Right */
 	PORT_BIT( 0x0010, IP_ACTIVE_HIGH, IPT_COIN1 )
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW,  IPT_SPECIAL ) // Hopper status
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW,  IPT_SPECIAL ) /* Hopper status */
 	PORT_DIPNAME( 0x0040, 0x0000, "Coin Test" )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0040, DEF_STR( On ) )

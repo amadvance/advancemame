@@ -1,53 +1,49 @@
 // license:BSD-3-Clause
 // copyright-holders:Tony La Porta
- /**************************************************************************\
- *                 Texas Instruments TMS32010 DSP Emulator                  *
- *                                                                          *
- *                  Copyright (C) 1999-2004+ Tony La Porta                  *
- *                      Written for the MAME project.                       *
- *                                                                          *
- *                                                                          *
- *      Notes : The term 'DMA' within this document, is in reference        *
- *                  to Direct Memory Addressing, and NOT the usual term     *
- *                  of Direct Memory Access.                                *
- *              This is a word based microcontroller, with addressing       *
- *                  architecture based on the Harvard addressing scheme.    *
- *                                                                          *
- *                                                                          *
- *                                                                          *
- *  **** Change Log ****                                                    *
- *                                                                          *
- *  TLP (13-Jul-2002)                                                       *
- *   - Added Save-State support                                             *
- *   - Converted the pending_irq flag to INTF (a real flag in this device)  *
- *   - Fixed the ignore Interrupt Request for previous critical             *
- *     instructions requiring an extra instruction to be processed. For     *
- *     this reason, instant IRQ servicing cannot be supported here, so      *
- *     INTF needs to be polled within the instruction execution loop        *
- *   - Removed IRQ callback (IRQ ACK not supported on this device)          *
- *   - A pending IRQ will remain pending until it's serviced. De-asserting  *
- *     the IRQ Pin does not remove a pending IRQ state                      *
- *   - BIO is no longer treated as an IRQ line. It's polled when required.  *
- *     This is the true behaviour of the device                             *
- *   - Removed the Clear OV flag from overflow instructions. Overflow       *
- *     instructions can only set the flag. Flag test instructions clear it  *
- *   - Fixed the ABST, SUBC and SUBH instructions                           *
- *   - Fixed the signedness in many equation based instructions             *
- *   - Added the missing Previous PC to the get_register function           *
- *   - Changed Cycle timings to include clock ticks                         *
- *   - Converted some registers from ints to pairs for much cleaner code    *
- *  TLP (20-Jul-2002) Ver 1.10                                              *
- *   - Fixed the dissasembly from the debugger                              *
- *   - Changed all references from TMS320C10 to TMS32010                    *
- *  ASG (24-Sep-2002) Ver 1.20                                              *
- *   - Fixed overflow handling                                              *
- *   - Simplified logic in a few locations                                  *
- *  TLP (22-Feb-2004) Ver 1.21                                              *
- *   - Overflow for ADDH only affects upper 16bits (was modifying 32 bits)  *
- *   - Internal Data Memory map is assigned here now                        *
- *   - Cycle counts for invalid opcodes 7F1E and 7F1F are now 0             *
- *                                                                          *
- \**************************************************************************/
+ /*
+ *                Texas Instruments TMS32010 DSP Emulator
+ *
+ *                 Copyright (C) 1999-2004+ Tony La Porta
+ *                     Written for the MAME project.
+ *
+ *     Notes : The term 'DMA' within this document, is in reference
+ *                 to Direct Memory Addressing, and NOT the usual term
+ *                 of Direct Memory Access.
+ *             This is a word based microcontroller, with addressing
+ *                 architecture based on the Harvard addressing scheme.
+ *
+ * Change Log
+ *
+ * TLP (13-Jul-2002)
+ *  - Added Save-State support
+ *  - Converted the pending_irq flag to INTF (a real flag in this device)
+ *  - Fixed the ignore Interrupt Request for previous critical
+ *    instructions requiring an extra instruction to be processed. For
+ *    this reason, instant IRQ servicing cannot be supported here, so
+ *    INTF needs to be polled within the instruction execution loop
+ *  - Removed IRQ callback (IRQ ACK not supported on this device)
+ *  - A pending IRQ will remain pending until it's serviced. De-asserting
+ *    the IRQ Pin does not remove a pending IRQ state
+ *  - BIO is no longer treated as an IRQ line. It's polled when required.
+ *    This is the true behaviour of the device
+ *  - Removed the Clear OV flag from overflow instructions. Overflow
+ *    instructions can only set the flag. Flag test instructions clear it
+ *  - Fixed the ABST, SUBC and SUBH instructions
+ *  - Fixed the signedness in many equation based instructions
+ *  - Added the missing Previous PC to the get_register function
+ *  - Changed Cycle timings to include clock ticks
+ *  - Converted some registers from ints to pairs for much cleaner code
+ * TLP (20-Jul-2002) Ver 1.10
+ *  - Fixed the dissasembly from the debugger
+ *  - Changed all references from TMS320C10 to TMS32010
+ * ASG (24-Sep-2002) Ver 1.20
+ *  - Fixed overflow handling
+ *  - Simplified logic in a few locations
+ * TLP (22-Feb-2004) Ver 1.21
+ *  - Overflow for ADDH only affects upper 16bits (was modifying 32 bits)
+ *  - Internal Data Memory map is assigned here now
+ *  - Cycle counts for invalid opcodes 7F1E and 7F1F are now 0
+ */
 
 
 
@@ -94,7 +90,7 @@ static UINT8 tms32010_win_layout[] = {
 
 typedef struct			/* Page 3-6 shows all registers */
 {
-	/******************** CPU Internal Registers *******************/
+	/* CPU Internal Registers */
 	UINT16	PC;
 	UINT16	PREVPC;		/* previous program counter */
 	UINT16	STR;
@@ -105,7 +101,7 @@ typedef struct			/* Page 3-6 shows all registers */
 	UINT16	AR[2];
 	UINT16	STACK[4];
 
-	/********************** Status data ****************************/
+	/* Status data */
 	PAIR	opcode;
 	int		INTF;		/* Pending Interrupt flag */
 } tms32010_Regs;
@@ -118,9 +114,11 @@ static int addr_mask;
 typedef void (*opcode_fn) (void);
 
 
-/********  The following is the Status (Flag) register definition.  *********/
-/* 15 | 14  |  13  | 12 | 11 | 10 | 9 |  8  | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0  */
-/* OV | OVM | INTM |  1 |  1 |  1 | 1 | ARP | 1 | 1 | 1 | 1 | 1 | 1 | 1 | DP */
+/*
+ *  The following is the Status (Flag) register definition.
+ * 15 | 14  |  13  | 12 | 11 | 10 | 9 |  8  | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0
+ * OV | OVM | INTM |  1 |  1 |  1 | 1 | ARP | 1 | 1 | 1 | 1 | 1 | 1 | 1 | DP
+ */
 #define OV_FLAG		0x8000	/* OV   (Overflow flag) 1 indicates an overflow */
 #define OVM_FLAG	0x4000	/* OVM  (Overflow Mode bit) 1 forces ACC overflow to greatest positive or negative saturation value */
 #define INTM_FLAG	0x2000	/* INTM (Interrupt Mask flag) 0 enables maskable interrupts */
@@ -139,10 +137,6 @@ typedef void (*opcode_fn) (void);
 
 
 
-
-/************************************************************************
- *  Shortcuts
- ************************************************************************/
 
 INLINE void CLR(UINT16 flag) { R.STR &= ~flag; R.STR |= 0x1efe; }
 INLINE void SET(UINT16 flag) { R.STR |=  flag; R.STR |= 0x1efe; }
@@ -247,13 +241,12 @@ INLINE void putdata_sst(UINT16 data)
 
 
 
-/************************************************************************
- *  Emulate the Instructions
- ************************************************************************/
+/* Emulate the Instructions */
 
 /* This following function is here to fill in the void for */
-/* the opcode call function. This function is never called. */
-
+/**
+ * The opcode call function. This function is never called.
+ */
 static void other_7F_opcodes(void)  { }
 
 
@@ -270,15 +263,15 @@ static void abst(void)
 		}
 }
 
-/*** The manual does not mention overflow with the ADD? instructions *****
- *** however I implemented overflow, coz it doesnt make sense otherwise **
- *** and newer generations of this type of chip supported it. I think ****
- *** the manual is wrong (apart from other errors the manual has). *******
-
-static void add_sh(void)    { getdata(R.opcode.b.h,1); R.ACC.d += R.ALU.d; }
-static void addh(void)      { getdata(0,0); R.ACC.d += (R.ALU.d << 16); }
- ***/
-
+/**
+ * The manual does not mention overflow with the ADD? instructions
+ * ** however I implemented overflow, coz it doesnt make sense otherwise **
+ * ** and newer generations of this type of chip supported it. I think
+ * ** the manual is wrong (apart from other errors the manual has).
+ *
+ * static void add_sh(void)    { getdata(R.opcode.b.h,1); R.ACC.d += R.ALU.d; }
+ * static void addh(void)      { getdata(0,0); R.ACC.d += (R.ALU.d << 16); }
+ */
 static void add_sh(void)
 {
 	oldacc.d = R.ACC.d;
@@ -641,10 +634,6 @@ static void zals(void)
 }
 
 
-/***********************************************************************
- *  Cycle Timings
- ***********************************************************************/
-
 static unsigned cycles_main[256]=
 {
 /*00*/	1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK, 1*CLK,
@@ -671,10 +660,6 @@ static unsigned cycles_7F_other[32]=
 /*90*/	1*CLK, 0*CLK, 0*CLK, 0*CLK, 0*CLK, 0*CLK, 0*CLK, 0*CLK, 0*CLK, 0*CLK, 0*CLK, 0*CLK, 2*CLK, 2*CLK, 0*CLK, 0*CLK
 };
 
-
-/***********************************************************************
- *  Opcode Table
- ***********************************************************************/
 
 static opcode_fn opcode_main[256]=
 {
@@ -722,9 +707,6 @@ static opcode_fn opcode_7F_other[32]=
 
 
 
-/****************************************************************************
- *  Inits CPU emulation
- ****************************************************************************/
 static void tms32010_init (int index, int clock, const void *config, int (*irqcallback)(int))
 {
 	state_save_register_item("tms32010", index, R.PC);
@@ -744,9 +726,9 @@ static void tms32010_init (int index, int clock, const void *config, int (*irqca
 	state_save_register_item("tms32010", index, R.opcode.d);
 }
 
-/****************************************************************************
- *  Reset registers to their initial values
- ****************************************************************************/
+/**
+ * Reset registers to their initial values
+ */
 static void tms32010_reset (void)
 {
 	R.PC    = 0;
@@ -754,24 +736,21 @@ static void tms32010_reset (void)
 	R.ACC.d = 0;
 	R.INTF  = TMS32010_INT_NONE;
 	addr_mask = 0x0fff;	/* TMS32010 can only address 0x0fff */
-						/* however other TMS3201x devices   */
+						/* however other TMS3201x devices */
 						/* can address up to 0xffff (incase */
-						/* their support is ever added).    */
+						/* their support is ever added). */
 }
 
 
-/****************************************************************************
- *  Shut down CPU emulation
- ****************************************************************************/
+/**
+ * Shut down CPU emulation
+ */
 static void tms32010_exit (void)
 {
 	/* nothing to do ? */
 }
 
 
-/****************************************************************************
- *  Issue an interrupt if necessary
- ****************************************************************************/
 static int Ext_IRQ(void)
 {
 	if (INTM == 0)
@@ -788,9 +767,9 @@ static int Ext_IRQ(void)
 
 
 
-/****************************************************************************
- *  Execute IPeriod. Return 0 if emulation should be stopped
- ****************************************************************************/
+/**
+ * Execute IPeriod. Return 0 if emulation should be stopped
+ */
 static int tms32010_execute(int cycles)
 {
 	tms32010_icount = cycles;
@@ -823,18 +802,18 @@ static int tms32010_execute(int cycles)
 	return cycles - tms32010_icount;
 }
 
-/****************************************************************************
- *  Get all registers in given buffer
- ****************************************************************************/
+/**
+ * Get all registers in given buffer
+ */
 static void tms32010_get_context (void *dst)
 {
 	if( dst )
 		*(tms32010_Regs*)dst = R;
 }
 
-/****************************************************************************
- *  Set all registers to given values
- ****************************************************************************/
+/**
+ * Set all registers to given values
+ */
 static void tms32010_set_context (void *src)
 {
 	if (src)
@@ -842,9 +821,9 @@ static void tms32010_set_context (void *src)
 }
 
 
-/****************************************************************************
- *  Set IRQ line state
- ****************************************************************************/
+/**
+ * Set IRQ line state
+ */
 static void set_irq_line(int irqline, int state)
 {
 	/* Pending Interrupts cannot be cleared! */
@@ -863,25 +842,17 @@ static offs_t tms32010_dasm(char *buffer, offs_t pc)
 }
 
 
-/****************************************************************************
- *  Internal Memory Map
- ****************************************************************************/
-
 static ADDRESS_MAP_START( tms32010_ram, ADDRESS_SPACE_DATA, 16 )
 	AM_RANGE(0x00, 0x7f) AM_RAM		/* Page 0 */
 	AM_RANGE(0x80, 0x8f) AM_RAM		/* Page 1 */
 ADDRESS_MAP_END
 
 
-/**************************************************************************
- *  Generic set_info
- **************************************************************************/
-
 static void tms32010_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:				set_irq_line(0, info->i);				break;
 
 		case CPUINFO_INT_PC:
@@ -901,15 +872,11 @@ static void tms32010_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- *  Generic get_info
- **************************************************************************/
-
 void tms32010_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(R);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -946,7 +913,7 @@ void tms32010_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + TMS32010_AR0: 		info->i = R.AR[0];						break;
 		case CPUINFO_INT_REGISTER + TMS32010_AR1: 		info->i = R.AR[1];						break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = tms32010_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = tms32010_get_context; break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = tms32010_set_context; break;
@@ -961,7 +928,7 @@ void tms32010_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = tms32010_win_layout;			break;
 		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_DATA:	info->internal_map = construct_map_tms32010_ram; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "TMS32010"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Texas Instruments TMS32010"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.21"); break;

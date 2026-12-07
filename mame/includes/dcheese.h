@@ -1,18 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
+/*
+ * HAR MadMax hardware
+ */
 
-    HAR MadMax hardware
-
-**************************************************************************/
-
-
-/*----------- defined in drivers/dcheese.c -----------*/
 
 void dcheese_signal_irq(int which);
 
-
-/*----------- defined in vidhrdw/dcheese.c -----------*/
 
 PALETTE_INIT( dcheese );
 VIDEO_START( dcheese );

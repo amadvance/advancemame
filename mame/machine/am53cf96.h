@@ -1,9 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:smf
-/*
- * am53cf96.h
- *
- */
 
 #ifndef _AM53CF96_H_
 #define _AM53CF96_H_

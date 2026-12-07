@@ -1,42 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari, Nicola Salmoria, Luca Elia
 /*
-"Royal Casino"
-
-    ----------------------------------------
-    Casino Royal by Dyna Electronics CO. LTD
-    ----------------------------------------
-
-    Location    Device      File ID     Checksum
-    --------------------------------------------
-    18B          2764        RI-W1        C62D
-    16B          2764        RI-W2        AC85
-    15B          2732        RI-W3        70B7
-    11B          2732        RI-W4        0C21
-    9B           2764        RI-W5        EB59
-    8B           2764        RI-W6        C934
-    6B           2732        RI-W7        4130
-    9E         82S123      PROM1.BPR      0F29
-    8E         82S123      PROM2.BPR      0EE5
-
-    Notes: PCB No. D-2608208A1-2
-
-    Brief hardware overview
-    -----------------------
-
-    Main processor  - Z80
-    Sound           - AY-3-8910
-
-    ---
-
-    AGEMAME driver by Curt Coder
-
-Any fixes for this driver should be forwarded to the AGEMAME forum at (http://www.mameworld.info)
-
-TODO:
-
-Get correct data for hopper on and lockout.
-*/
+ * "Royal Casino"
+ *
+ *     Casino Royal by Dyna Electronics CO. LTD
+ *
+ *     Location    Device      File ID     Checksum
+ *     18B          2764        RI-W1        C62D
+ *     16B          2764        RI-W2        AC85
+ *     15B          2732        RI-W3        70B7
+ *     11B          2732        RI-W4        0C21
+ *     9B           2764        RI-W5        EB59
+ *     8B           2764        RI-W6        C934
+ *     6B           2732        RI-W7        4130
+ *     9E         82S123      PROM1.BPR      0F29
+ *     8E         82S123      PROM2.BPR      0EE5
+ *
+ *     Notes: PCB No. D-2608208A1-2
+ *
+ *     Brief hardware overview
+ *
+ *     Main processor  - Z80
+ *     Sound           - AY-3-8910
+ *
+ *     AGEMAME driver by Curt Coder
+ *
+ * Any fixes for this driver should be forwarded to the AGEMAME forum at (http://www.mameworld.info)
+ *
+ * TODO:
+ *
+ * Get correct data for hopper on and lockout.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -52,7 +46,7 @@ PALETTE_INIT( rcasino )
 	{
 		int bit0, bit1, bit2, r, g, b;
 
-		// red component
+		/* red component */
 
 		bit0 = (*color_prom >> 7) & 0x01;
 		bit1 = (*color_prom >> 6) & 0x01;
@@ -60,7 +54,7 @@ PALETTE_INIT( rcasino )
 
 		r = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		// green component
+		/* green component */
 
 		bit0 = (*color_prom >> 4) & 0x01;
 		bit1 = (*color_prom >> 3) & 0x01;
@@ -68,7 +62,7 @@ PALETTE_INIT( rcasino )
 
 		g = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		// blue component
+		/* blue component */
 
 		bit0 = 0;
 		bit1 = (*color_prom >> 1) & 0x01;
@@ -128,26 +122,25 @@ VIDEO_UPDATE(rcasino)
 
 static WRITE8_HANDLER( rcasino_port_10_w )
 {
-//  ui_popup("port 10 data %u", data);
-	// write several values when the wheels are spinning
+	/* write several values when the wheels are spinning */
 }
 
 static WRITE8_HANDLER( rcasino_port_11_w )
 {
 	/*
-        write 0 when "P1 FlipFlop" (start1) is pressed
-        write 1 when "P2 FlipFlop" (start2) is pressed
-        write 2 when in "Super Conti" game
-
-        In royalmah.c games this is an input port selector, but
-        there are only 2 input ports in this game and this write
-        seems to have no effect
-    */
+	 * write 0 when "P1 FlipFlop" (start1) is pressed
+	 * write 1 when "P2 FlipFlop" (start2) is pressed
+	 * write 2 when in "Super Conti" game
+	 *
+	 * In royalmah.c games this is an input port selector, but
+	 * there are only 2 input ports in this game and this write
+	 * seems to have no effect
+	 */
 }
 
 static WRITE8_HANDLER( rcasino_lamp_w )
 {
-	// button lamps
+	/* button lamps */
 	set_led_status(0, data & 0x01);
 	set_led_status(1, data & 0x02);
 	set_led_status(2, data & 0x04);
@@ -157,18 +150,22 @@ static WRITE8_HANDLER( rcasino_lamp_w )
 
 static WRITE8_HANDLER( rcasino_coin_counter_w )
 {
-	// coin counter
+	/* coin counter */
 	coin_counter_w(0, data & 0x01);
 
-	// payout counter
+	/* payout counter */
 	coin_counter_w(1, data & 0x04);
 
-	// activate hopper
-	//hopper = data & 0x08;
+	/*
+	 *  activate hopper
+	 * hopper = data & 0x08;
+	 */
 
-	// write 0x80 if payout fails and "call dealer" appears on screen, is it a coin lockout?
-	//coin_lockout_w(0, data & 0x80);
-//Probably, most of these systems have some protection to stop clueless people from clogging up a broken hopper.
+	/*
+	 *  write 0x80 if payout fails and "call dealer" appears on screen, is it a coin lockout?
+	 * coin_lockout_w(0, data & 0x80);
+	 */
+/* Probably, most of these systems have some protection to stop clueless people from clogging up a broken hopper. */
 }
 
 static READ8_HANDLER( rcasino_port_11_r )
@@ -195,7 +192,7 @@ static ADDRESS_MAP_START( rcasino_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x02, 0x02) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0x03, 0x03) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x10, 0x10) AM_READWRITE(input_port_0_r, rcasino_port_10_w)
-//  AM_RANGE(0x11, 0x11) AM_READWRITE(input_port_1_r, rcasino_port_11_w)
+/* AM_RANGE(0x11, 0x11) AM_READWRITE(input_port_1_r, rcasino_port_11_w) */
 	AM_RANGE(0x11, 0x11) AM_READWRITE(rcasino_port_11_r, rcasino_port_11_w)
 	AM_RANGE(0x12, 0x12) AM_WRITE(rcasino_lamp_w)
 	AM_RANGE(0x13, 0x13) AM_WRITE(rcasino_coin_counter_w)
@@ -203,20 +200,20 @@ ADDRESS_MAP_END
 
 INPUT_PORTS_START( rcasino )
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_CODE(KEYCODE_A)	// SW1
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_CODE(KEYCODE_S)	// SW2
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_CODE(KEYCODE_D)	// SW3
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_CODE(KEYCODE_F)	// SW4
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_CODE(KEYCODE_G)	// SW5
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_CODE(KEYCODE_A)	/* SW1 */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_CODE(KEYCODE_S)	/* SW2 */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_CODE(KEYCODE_D)	/* SW3 */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_CODE(KEYCODE_F)	/* SW4 */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_CODE(KEYCODE_G)	/* SW5 */
 	PORT_BIT( 0xe0, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("IN1")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )                           // Coin
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_NAME("Note Acceptor")// Note
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_OTHER ) PORT_CODE(KEYCODE_4) PORT_NAME("Payout")// Pay Out
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )                        // Hopper Micro
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START1 )                          // 1P FlipFlop
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START2 )                          // 2P FlipFlop
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )                           /* Coin */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_NAME("Note Acceptor") /* Note */
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_OTHER ) PORT_CODE(KEYCODE_4) PORT_NAME("Payout") /* Pay Out */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )                        /* Hopper Micro */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START1 )                          /* 1P FlipFlop */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START2 )                          /* 2P FlipFlop */
 	PORT_BIT( 0xc0, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START_TAG("DSW1")
@@ -246,10 +243,10 @@ INPUT_PORTS_START( rcasino )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("DSW2")
-	PORT_DIPNAME( 0x01, 0x01, "Enable Hopper Payout" )	// enables Payout button
+	PORT_DIPNAME( 0x01, 0x01, "Enable Hopper Payout" )	/* enables Payout button */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02, 0x02, "Enable Hopper Win Payout")	// enables Payout button
+	PORT_DIPNAME( 0x02, 0x02, "Enable Hopper Win Payout")	/* enables Payout button */
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x04, 0x04, "Hi Lo, Royal Flush" )
@@ -301,15 +298,15 @@ static const gfx_decode gfxdecodeinfo[] =
 
 static struct AY8910interface ay8910_interface =
 {
-	input_port_2_r,	// DSW1
-	input_port_3_r,	// DSW2
+	input_port_2_r,	/* DSW1 */
+	input_port_3_r,	/* DSW2 */
 	0,
 	0
 };
 
 static MACHINE_DRIVER_START( rcasino )
-	// basic machine hardware
-	MDRV_CPU_ADD(Z80, 8000000/2)	// ???
+	/* basic machine hardware */
+	MDRV_CPU_ADD(Z80, 8000000/2)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(rcasino_map, 0)
 	MDRV_CPU_IO_MAP(rcasino_io_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
@@ -317,7 +314,7 @@ static MACHINE_DRIVER_START( rcasino )
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
@@ -330,7 +327,7 @@ static MACHINE_DRIVER_START( rcasino )
 	MDRV_VIDEO_START(rcasino)
 	MDRV_VIDEO_UPDATE(rcasino)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(AY8910, 18432000/12)

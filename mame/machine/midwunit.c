@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles,Ernesto Corvi
-/*************************************************************************
-
-    Driver for Williams/Midway Wolf-unit games.
-
-**************************************************************************/
+/*
+ * Driver for Williams/Midway Wolf-unit games.
+ */
 
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
@@ -34,12 +32,6 @@ static READ16_HANDLER( midwunit_sound_state_r );
 static void midxunit_dcs_output_full(int state);
 
 
-
-/*************************************
- *
- *  CMOS reads/writes
- *
- *************************************/
 
 WRITE16_HANDLER( midwunit_cmos_enable_w )
 {
@@ -74,12 +66,6 @@ READ16_HANDLER( midwunit_cmos_r )
 }
 
 
-
-/*************************************
- *
- *  General I/O writes
- *
- *************************************/
 
 WRITE16_HANDLER( midwunit_io_w )
 {
@@ -146,12 +132,6 @@ WRITE16_HANDLER( midxunit_unknown_w )
 }
 
 
-/*************************************
- *
- *  General I/O reads
- *
- *************************************/
-
 READ16_HANDLER( midwunit_io_r )
 {
 	/* apply I/O shuffling */
@@ -216,12 +196,6 @@ READ16_HANDLER( midxunit_status_r )
 }
 
 
-
-/*************************************
- *
- *  Revolution X UART
- *
- *************************************/
 
 void midxunit_dcs_output_full(int state)
 {
@@ -334,12 +308,6 @@ WRITE16_HANDLER( midxunit_uart_w )
 
 
 
-/*************************************
- *
- *  Generic driver init
- *
- *************************************/
-
 static void init_wunit_generic(void)
 {
 	UINT8 *base;
@@ -366,15 +334,11 @@ static void init_wunit_generic(void)
 
 
 
-/*************************************
+/*
+ * Wolf-unit init (DCS)
  *
- *  Wolf-unit init (DCS)
- *
- *  music: ADSP2101
- *
- *************************************/
-
-/********************** Mortal Kombat 3 **********************/
+ * music: ADSP2101
+ */
 
 static void init_mk3_common(void)
 {
@@ -411,8 +375,6 @@ DRIVER_INIT( umk3r11 )
 }
 
 
-/********************** 2 On 2 Open Ice Challenge **********************/
-
 DRIVER_INIT( openice )
 {
 	/* common init */
@@ -423,8 +385,6 @@ DRIVER_INIT( openice )
 }
 
 
-/********************** NBA Hangtime & NBA Maximum Hangtime **********************/
-
 DRIVER_INIT( nbahangt )
 {
 	/* common init */
@@ -434,8 +394,6 @@ DRIVER_INIT( nbahangt )
 	midway_serial_pic_init(528);
 }
 
-
-/********************** WWF Wrestlemania **********************/
 
 static WRITE16_HANDLER( wwfmania_io_0_w )
 {
@@ -499,8 +457,6 @@ DRIVER_INIT( wwfmania )
 }
 
 
-/********************** Rampage World Tour **********************/
-
 DRIVER_INIT( rmpgwt )
 {
 	/* common init */
@@ -510,8 +466,6 @@ DRIVER_INIT( rmpgwt )
 	midway_serial_pic_init(528);
 }
 
-
-/********************** Revolution X **********************/
 
 DRIVER_INIT( revx )
 {
@@ -541,12 +495,6 @@ DRIVER_INIT( revx )
 
 
 
-/*************************************
- *
- *  Machine init
- *
- *************************************/
-
 MACHINE_RESET( midwunit )
 {
 	int i;
@@ -568,12 +516,6 @@ MACHINE_RESET( midxunit )
 }
 
 
-
-/*************************************
- *
- *  Security chip I/O
- *
- *************************************/
 
 READ16_HANDLER( midwunit_security_r )
 {
@@ -602,12 +544,6 @@ WRITE16_HANDLER( midxunit_security_clock_w )
 }
 
 
-
-/*************************************
- *
- *  Sound write handlers
- *
- *************************************/
 
 READ16_HANDLER( midwunit_sound_r )
 {

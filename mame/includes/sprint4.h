@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Sprint 4 + Ultra Tank driver
-
-***************************************************************************/
+/*
+ * Atari Sprint 4 + Ultra Tank driver
+ */
 
 #include "sound/discrete.h"
 
@@ -20,12 +18,8 @@ Atari Sprint 4 + Ultra Tank driver
 #define SPRINT4_CRASH_DATA      NODE_09
 #define SPRINT4_ATTRACT_EN      NODE_10
 
-/*----------- defined in sndhrdw/sprint4.c -----------*/
-
 extern struct discrete_sound_block sprint4_discrete_interface[];
 
-
-/*----------- defined in vidhrdw/sprint4.c -----------*/
 
 extern UINT8* sprint4_videoram;
 extern int sprint4_collision[4];

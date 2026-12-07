@@ -1,12 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha,Jon Sturm
-/***************************************************************************
-  TI-85 driver by Krzysztof Strzecha
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * TI-85 driver by Krzysztof Strzecha
+ *
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include <stdarg.h>
 #include "driver.h"
@@ -168,10 +167,6 @@ static void update_ti86_memory (void)
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8000, 0xbfff, 0, 0, wh);
 }
 
-/***************************************************************************
-  Machine Initialization
-***************************************************************************/
-
 MACHINE_START( ti81 )
 {
 	ti85_timer_interrupt_mask = 0;
@@ -279,8 +274,9 @@ MACHINE_START( ti86 )
 	return 0;
 }
 
-/* I/O ports handlers */
-
+/**
+ * I/O ports handlers
+ */
 READ8_HANDLER ( ti85_port_0000_r )
 {
 	return 0xff;
@@ -426,7 +422,9 @@ WRITE8_HANDLER ( ti86_port_0006_w )
 }
 
 
-/* NVRAM functions */
+/**
+ * NVRAM functions
+ */
 NVRAM_HANDLER( ti81 )
 {
 	if (read_or_write)
@@ -485,10 +483,6 @@ NVRAM_HANDLER( ti86 )
 		}
 	}
 }
-
-/***************************************************************************
-  TI calculators snapshot files (SAV)
-***************************************************************************/
 
 static void ti8x_snapshot_setup_registers (UINT8 * data)
 {
@@ -656,10 +650,6 @@ SNAPSHOT_LOAD( ti8x )
 	free(ti8x_snapshot_data);
 	return INIT_PASS;
 }
-
-/***************************************************************************
-  TI calculators serial link transmission
-***************************************************************************/
 
 DEVICE_INIT( ti85_serial )
 {
@@ -904,11 +894,11 @@ static void ti85_send_variables (void)
 				ti85_convert_stream_to_data (ti85_receive_buffer, 4*8, ti85_receive_data);
 				switch (ti85_receive_data[1])
 				{
-					case 0x09:	//continue
+					case 0x09:	/* continue */
 						ti85_serial_status = TI85_SEND_OK;
 						logerror ("Continue received\n");
 						break;
-					case 0x36:      //out of memory, skip or exit
+					case 0x36:      /* out of memory, skip or exit */
 						ti85_serial_status = TI85_RECEIVE_ANSWER_2;
 						break;
 				}
@@ -920,11 +910,11 @@ static void ti85_send_variables (void)
 				ti85_convert_stream_to_data (ti85_receive_buffer, 5*8, ti85_receive_data);
 				switch (ti85_receive_data[4])
 				{
-					case 0x01:	//exit
-					case 0x02:	//skip
+					case 0x01:	/* exit */
+					case 0x02:	/* skip */
 						ti85_serial_status = TI85_RECEIVE_ANSWER_3;
 						break;
-					case 0x03:	//out of memory
+					case 0x03:	/* out of memory */
 						variable_number = 0;
 						ti85_free_serial_data_memory();
 						ti85_serial_status = TI85_SEND_STOP;
@@ -938,12 +928,12 @@ static void ti85_send_variables (void)
 				ti85_convert_stream_to_data (ti85_receive_buffer, 7*8, ti85_receive_data);
 				switch (ti85_receive_data[4])
 				{
-					case 0x01:	//exit
+					case 0x01:	/* exit */
 						variable_number = 0;
 						ti85_free_serial_data_memory();
 						ti85_serial_status = TI85_SEND_STOP;
 						break;
-					case 0x02:	//skip
+					case 0x02:	/* skip */
 						variable_number++;
 						ti85_serial_status = TI85_SEND_OK;
 						break;
@@ -1018,10 +1008,10 @@ static void ti85_send_backup (void)
 				ti85_convert_stream_to_data (ti85_receive_buffer, 4*8, ti85_receive_data);
 				switch (ti85_receive_data[1])
 				{
-					case 0x09:	//continue
+					case 0x09:	/* continue */
 						ti85_serial_status = TI85_SEND_OK;
 						break;
-					case 0x36:      //out of memory, skip or exit
+					case 0x36:      /* out of memory, skip or exit */
 						ti85_serial_status = TI85_RECEIVE_ANSWER_2;
 						break;
 				}
@@ -1484,12 +1474,12 @@ static void ti85_receive_screen (void)
 					memset(image_file_data+0x1f, 0, 0x16);
 					image_file_data[0x35] = 0x00;
 					image_file_data[0x36] = 0x04;
-					image_file_data[0x37] = 0x0a; //header size
+					image_file_data[0x37] = 0x0a; /* header size */
 					image_file_data[0x38] = 0x00;
-					image_file_data[0x39] = 0xf2; //data size
+					image_file_data[0x39] = 0xf2; /* data size */
 					image_file_data[0x3a] = 0x03;
-					image_file_data[0x3b] = 0x11; //data type
-					image_file_data[0x3c] = 0x06; //name size
+					image_file_data[0x3b] = 0x11; /* data type */
+					image_file_data[0x3c] = 0x06; /* name size */
 					memcpy(image_file_data+0x3d, "Screen", 0x06);
 					image_file_data[0x43] = 0xf2;
 					image_file_data[0x44] = 0x03;

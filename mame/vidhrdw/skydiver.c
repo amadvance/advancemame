@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Sky Diver hardware
-
-***************************************************************************/
+/*
+ * Atari Sky Diver hardware
+ */
 
 #include "driver.h"
 #include "artwork.h"
@@ -36,12 +34,6 @@ MACHINE_RESET( skydiver )
 }
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info(int tile_index)
 {
 	UINT8 code = skydiver_videoram[tile_index];
@@ -50,12 +42,6 @@ static void get_tile_info(int tile_index)
 
 
 
-/*************************************
- *
- *  Video system start
- *
- *************************************/
-
 VIDEO_START( skydiver )
 {
 	bg_tilemap = tilemap_create(get_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32);
@@ -63,12 +49,6 @@ VIDEO_START( skydiver )
 	return !bg_tilemap;
 }
 
-
-/*************************************
- *
- *  Memory handlers
- *
- *************************************/
 
 WRITE8_HANDLER( skydiver_videoram_w )
 {
@@ -167,19 +147,15 @@ WRITE8_HANDLER( skydiver_2000_201F_w )
 }
 
 
-/*************************************
- *
- *  Video update
- *
- *************************************/
-
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int pic;
 
 
-	/* draw each one of our four motion objects, the two PLANE sprites
-       can be drawn double width */
+	/*
+	 * draw each one of our four motion objects, the two PLANE sprites
+	 * can be drawn double width
+	 */
 	for (pic = 3; pic >= 0; pic--)
 	{
 		int sx,sy;

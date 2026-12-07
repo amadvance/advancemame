@@ -1,201 +1,187 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver, Nicola Salmoria
-/***************************************************************************
-
-    Atari Battlezone hardware
-
-    Games supported:
-        * Battlezone
-        * Bradley Trainer
-        * Red Baron
-
-    Known bugs:
-        * none at this time
-
-****************************************************************************
-
-    Battlezone memory map (preliminary)
-
-    0000-04ff RAM
-    0800      IN0
-    0a00      IN1
-    0c00      IN2
-
-    1200      Vector generator start (write)
-    1400
-    1600      Vector generator reset (write)
-
-    1800      Mathbox Status register
-    1810      Mathbox value (lo-byte)
-    1818      Mathbox value (hi-byte)
-    1820-182f POKEY I/O
-    1828      Control inputs
-    1860-187f Mathbox RAM
-
-    2000-2fff Vector generator RAM
-    3000-37ff Mathbox ROM
-    5000-7fff ROM
-
-    Battlezone settings:
-
-    0 = OFF  1 = ON  X = Don't Care  $ = Atari suggests
-
-    ** IMPORTANT - BITS are INVERTED in the game itself **
-
-    TOP 8 SWITCH DIP
-    87654321
-    --------
-    XXXXXX11   Free Play
-    XXXXXX10   1 coin for 2 plays
-    XXXXXX01   1 coin for 1 play
-    XXXXXX00   2 coins for 1 play
-    XXXX11XX   Right coin mech x 1
-    XXXX10XX   Right coin mech x 4
-    XXXX01XX   Right coin mech x 5
-    XXXX00XX   Right coin mech x 6
-    XXX1XXXX   Center (or Left) coin mech x 1
-    XXX0XXXX   Center (or Left) coin mech x 2
-    111XXXXX   No bonus coin
-    110XXXXX   For every 2 coins inserted, game logic adds 1 more
-    101XXXXX   For every 4 coins inserted, game logic adds 1 more
-    100XXXXX   For every 4 coins inserted, game logic adds 2 more
-    011XXXXX   For every 5 coins inserted, game logic adds 1 more
-
-    BOTTOM 8 SWITCH DIP
-    87654321
-    --------
-    XXXXXX11   Game starts with 2 tanks
-    XXXXXX10   Game starts with 3 tanks  $
-    XXXXXX01   Game starts with 4 tanks
-    XXXXXX00   Game starts with 5 tanks
-    XXXX11XX   Missile appears after 5,000 points
-    XXXX10XX   Missile appears after 10,000 points  $
-    XXXX01XX   Missile appears after 20,000 points
-    XXXX00XX   Missile appears after 30,000 points
-    XX11XXXX   No bonus tank
-    XX10XXXX   Bonus taks at 15,000 and 100,000 points  $
-    XX01XXXX   Bonus taks at 20,000 and 100,000 points
-    XX00XXXX   Bonus taks at 50,000 and 100,000 points
-    11XXXXXX   English language
-    10XXXXXX   French language
-    01XXXXXX   German language
-    00XXXXXX   Spanish language
-
-    4 SWITCH DIP
-
-    XX11   All coin mechanisms register on one coin counter
-    XX01   Left and center coin mechanisms on one coin counter, right on second
-    XX10   Center and right coin mechanisms on one coin counter, left on second
-    XX00   Each coin mechanism has it's own counter
-
-****************************************************************************
-
-    Red Baron memory map (preliminary)
-
-    0000-04ff RAM
-    0800      COIN_IN
-    0a00      IN1
-    0c00      IN2
-
-    1200      Vector generator start (write)
-    1400
-    1600      Vector generator reset (write)
-
-    1800      Mathbox Status register
-    1802      Button inputs
-    1804      Mathbox value (lo-byte)
-    1806      Mathbox value (hi-byte)
-    1808      Red Baron Sound (bit 1 selects joystick pot to read also)
-    1810-181f POKEY I/O
-    1818      Joystick inputs
-    1860-187f Mathbox RAM
-
-    2000-2fff Vector generator RAM
-    3000-37ff Mathbox ROM
-    5000-7fff ROM
-
-    RED BARON DIP SWITCH SETTINGS
-    Donated by Dana Colbert
-
-
-    $=Default
-    "K" = 1,000
-
-    Switch at position P10
-                                      8    7    6    5    4    3    2    1
-                                    _________________________________________
-    English                        $|    |    |    |    |    |    |Off |Off |
-    Spanish                         |    |    |    |    |    |    |Off | On |
-    French                          |    |    |    |    |    |    | On |Off |
-    German                          |    |    |    |    |    |    | On | On |
-                                    |    |    |    |    |    |    |    |    |
-     Bonus airplane granted at:     |    |    |    |    |    |    |    |    |
-    Bonus at 2K, 10K and 30K        |    |    |    |    |Off |Off |    |    |
-    Bonus at 4K, 15K and 40K       $|    |    |    |    |Off | On |    |    |
-    Bonus at 6K, 20K and 50K        |    |    |    |    | On |Off |    |    |
-    No bonus airplanes              |    |    |    |    | On | On |    |    |
-                                    |    |    |    |    |    |    |    |    |
-    2 aiplanes per game             |    |    |Off |Off |    |    |    |    |
-    3 airplanes per game           $|    |    |Off | On |    |    |    |    |
-    4 airplanes per game            |    |    | On |Off |    |    |    |    |
-    5 airplanes per game            |    |    | On | On |    |    |    |    |
-                                    |    |    |    |    |    |    |    |    |
-    1-play minimum                 $|    |Off |    |    |    |    |    |    |
-    2-play minimum                  |    | On |    |    |    |    |    |    |
-                                    |    |    |    |    |    |    |    |    |
-    Self-adj. game difficulty: on  $|Off |    |    |    |    |    |    |    |
-    Self-adj. game difficulty: off  | On |    |    |    |    |    |    |    |
-                                    -----------------------------------------
-
-      If self-adjusting game difficulty feature is
-    turned on, the program strives to maintain the
-    following average game lengths (in seconds):
-
-                                            Airplanes per game:
-         Bonus airplane granted at:          2   3     4     5
-    2,000, 10,000 and 30,000 points         90  105$  120   135
-    4,000, 15,000 and 40,000 points         75   90   105   120
-    6,000, 20,000 and 50,000 points         60   75    90   105
-                 No bonus airplanes         45   60    75    90
-
-
-
-    Switch at position M10
-                                      8    7    6    5    4    3    2    1
-                                    _________________________________________
-        50  PER PLAY                |    |    |    |    |    |    |    |    |
-     Straight 25  Door:             |    |    |    |    |    |    |    |    |
-    No Bonus Coins                  |Off |Off |Off |Off |Off |Off | On | On |
-    Bonus $1= 3 plays               |Off | On | On |Off |Off |Off | On | On |
-    Bonus $1= 3 plays, 75 = 2 plays |Off |Off | On |Off |Off |Off | On | On |
-                                    |    |    |    |    |    |    |    |    |
-     25 /$1 Door or 25 /25 /$1 Door |    |    |    |    |    |    |    |    |
-    No Bonus Coins                  |Off |Off |Off |Off |Off | On | On | On |
-    Bonus $1= 3 plays               |Off | On | On |Off |Off | On | On | On |
-    Bonus $1= 3 plays, 75 = 2 plays |Off |Off | On |Off |Off | On | On | On |
-                                    |    |    |    |    |    |    |    |    |
-        25  PER PLAY                |    |    |    |    |    |    |    |    |
-     Straight 25  Door:             |    |    |    |    |    |    |    |    |
-    No Bonus Coins                  |Off |Off |Off |Off |Off |Off | On |Off |
-    Bonus 50 = 3 plays              |Off |Off | On |Off |Off |Off | On |Off |
-    Bonus $1= 5 plays               |Off | On |Off |Off |Off |Off | On |Off |
-                                    |    |    |    |    |    |    |    |    |
-     25 /$1 Door or 25 /25 /$1 Door |    |    |    |    |    |    |    |    |
-    No Bonus Coins                  |Off |Off |Off |Off |Off | On | On |Off |
-    Bonus 50 = 3 plays              |Off |Off | On |Off |Off | On | On |Off |
-    Bonus $1= 5 plays               |Off | On |Off |Off |Off | On | On |Off |
-                                    -----------------------------------------
-
-    Switch at position L11
-                                                          1    2    3    4
-                                                        _____________________
-    All 3 mechs same denomination                       | On | On |    |    |
-    Left and Center same, right different denomination  | On |Off |    |    |
-    Right and Center same, left differnnt denomination  |Off | On |    |    |
-    All different denominations                         |Off |Off |    |    |
-                                                    ---------------------
-
-***************************************************************************/
+/*
+ * Atari Battlezone hardware
+ *
+ * Games supported:
+ *     * Battlezone
+ *     * Bradley Trainer
+ *     * Red Baron
+ *
+ * Known bugs:
+ *     * none at this time
+ *
+ * Battlezone memory map (preliminary)
+ *
+ * 0000-04ff RAM
+ * 0800      IN0
+ * 0a00      IN1
+ * 0c00      IN2
+ *
+ * 1200      Vector generator start (write)
+ * 1400
+ * 1600      Vector generator reset (write)
+ *
+ * 1800      Mathbox Status register
+ * 1810      Mathbox value (lo-byte)
+ * 1818      Mathbox value (hi-byte)
+ * 1820-182f POKEY I/O
+ * 1828      Control inputs
+ * 1860-187f Mathbox RAM
+ *
+ * 2000-2fff Vector generator RAM
+ * 3000-37ff Mathbox ROM
+ * 5000-7fff ROM
+ *
+ * Battlezone settings:
+ *
+ * 0 = OFF  1 = ON  X = Don't Care  $ = Atari suggests
+ *
+ * ** IMPORTANT - BITS are INVERTED in the game itself **
+ *
+ * TOP 8 SWITCH DIP
+ * 87654321
+ * XXXXXX11   Free Play
+ * XXXXXX10   1 coin for 2 plays
+ * XXXXXX01   1 coin for 1 play
+ * XXXXXX00   2 coins for 1 play
+ * XXXX11XX   Right coin mech x 1
+ * XXXX10XX   Right coin mech x 4
+ * XXXX01XX   Right coin mech x 5
+ * XXXX00XX   Right coin mech x 6
+ * XXX1XXXX   Center (or Left) coin mech x 1
+ * XXX0XXXX   Center (or Left) coin mech x 2
+ * 111XXXXX   No bonus coin
+ * 110XXXXX   For every 2 coins inserted, game logic adds 1 more
+ * 101XXXXX   For every 4 coins inserted, game logic adds 1 more
+ * 100XXXXX   For every 4 coins inserted, game logic adds 2 more
+ * 011XXXXX   For every 5 coins inserted, game logic adds 1 more
+ *
+ * BOTTOM 8 SWITCH DIP
+ * 87654321
+ * XXXXXX11   Game starts with 2 tanks
+ * XXXXXX10   Game starts with 3 tanks  $
+ * XXXXXX01   Game starts with 4 tanks
+ * XXXXXX00   Game starts with 5 tanks
+ * XXXX11XX   Missile appears after 5,000 points
+ * XXXX10XX   Missile appears after 10,000 points  $
+ * XXXX01XX   Missile appears after 20,000 points
+ * XXXX00XX   Missile appears after 30,000 points
+ * XX11XXXX   No bonus tank
+ * XX10XXXX   Bonus taks at 15,000 and 100,000 points  $
+ * XX01XXXX   Bonus taks at 20,000 and 100,000 points
+ * XX00XXXX   Bonus taks at 50,000 and 100,000 points
+ * 11XXXXXX   English language
+ * 10XXXXXX   French language
+ * 01XXXXXX   German language
+ * 00XXXXXX   Spanish language
+ *
+ * 4 SWITCH DIP
+ *
+ * XX11   All coin mechanisms register on one coin counter
+ * XX01   Left and center coin mechanisms on one coin counter, right on second
+ * XX10   Center and right coin mechanisms on one coin counter, left on second
+ * XX00   Each coin mechanism has it's own counter
+ *
+ * Red Baron memory map (preliminary)
+ *
+ * 0000-04ff RAM
+ * 0800      COIN_IN
+ * 0a00      IN1
+ * 0c00      IN2
+ *
+ * 1200      Vector generator start (write)
+ * 1400
+ * 1600      Vector generator reset (write)
+ *
+ * 1800      Mathbox Status register
+ * 1802      Button inputs
+ * 1804      Mathbox value (lo-byte)
+ * 1806      Mathbox value (hi-byte)
+ * 1808      Red Baron Sound (bit 1 selects joystick pot to read also)
+ * 1810-181f POKEY I/O
+ * 1818      Joystick inputs
+ * 1860-187f Mathbox RAM
+ *
+ * 2000-2fff Vector generator RAM
+ * 3000-37ff Mathbox ROM
+ * 5000-7fff ROM
+ *
+ * RED BARON DIP SWITCH SETTINGS
+ * Donated by Dana Colbert
+ *
+ * $=Default
+ * "K" = 1,000
+ *
+ * Switch at position P10
+ *                                   8    7    6    5    4    3    2    1
+ *                                 _________________________________________
+ * English                        $|    |    |    |    |    |    |Off |Off |
+ * Spanish                         |    |    |    |    |    |    |Off | On |
+ * French                          |    |    |    |    |    |    | On |Off |
+ * German                          |    |    |    |    |    |    | On | On |
+ *                                 |    |    |    |    |    |    |    |    |
+ *  Bonus airplane granted at:     |    |    |    |    |    |    |    |    |
+ * Bonus at 2K, 10K and 30K        |    |    |    |    |Off |Off |    |    |
+ * Bonus at 4K, 15K and 40K       $|    |    |    |    |Off | On |    |    |
+ * Bonus at 6K, 20K and 50K        |    |    |    |    | On |Off |    |    |
+ * No bonus airplanes              |    |    |    |    | On | On |    |    |
+ *                                 |    |    |    |    |    |    |    |    |
+ * 2 aiplanes per game             |    |    |Off |Off |    |    |    |    |
+ * 3 airplanes per game           $|    |    |Off | On |    |    |    |    |
+ * 4 airplanes per game            |    |    | On |Off |    |    |    |    |
+ * 5 airplanes per game            |    |    | On | On |    |    |    |    |
+ *                                 |    |    |    |    |    |    |    |    |
+ * 1-play minimum                 $|    |Off |    |    |    |    |    |    |
+ * 2-play minimum                  |    | On |    |    |    |    |    |    |
+ *                                 |    |    |    |    |    |    |    |    |
+ * Self-adj. game difficulty: on  $|Off |    |    |    |    |    |    |    |
+ * Self-adj. game difficulty: off  | On |    |    |    |    |    |    |    |
+ *
+ *   If self-adjusting game difficulty feature is
+ * turned on, the program strives to maintain the
+ * following average game lengths (in seconds):
+ *
+ *                                         Airplanes per game:
+ *      Bonus airplane granted at:          2   3     4     5
+ * 2,000, 10,000 and 30,000 points         90  105$  120   135
+ * 4,000, 15,000 and 40,000 points         75   90   105   120
+ * 6,000, 20,000 and 50,000 points         60   75    90   105
+ *              No bonus airplanes         45   60    75    90
+ *
+ * Switch at position M10
+ *                                   8    7    6    5    4    3    2    1
+ *                                 _________________________________________
+ *     50  PER PLAY                |    |    |    |    |    |    |    |    |
+ *  Straight 25  Door:             |    |    |    |    |    |    |    |    |
+ * No Bonus Coins                  |Off |Off |Off |Off |Off |Off | On | On |
+ * Bonus $1= 3 plays               |Off | On | On |Off |Off |Off | On | On |
+ * Bonus $1= 3 plays, 75 = 2 plays |Off |Off | On |Off |Off |Off | On | On |
+ *                                 |    |    |    |    |    |    |    |    |
+ *  25 /$1 Door or 25 /25 /$1 Door |    |    |    |    |    |    |    |    |
+ * No Bonus Coins                  |Off |Off |Off |Off |Off | On | On | On |
+ * Bonus $1= 3 plays               |Off | On | On |Off |Off | On | On | On |
+ * Bonus $1= 3 plays, 75 = 2 plays |Off |Off | On |Off |Off | On | On | On |
+ *                                 |    |    |    |    |    |    |    |    |
+ *     25  PER PLAY                |    |    |    |    |    |    |    |    |
+ *  Straight 25  Door:             |    |    |    |    |    |    |    |    |
+ * No Bonus Coins                  |Off |Off |Off |Off |Off |Off | On |Off |
+ * Bonus 50 = 3 plays              |Off |Off | On |Off |Off |Off | On |Off |
+ * Bonus $1= 5 plays               |Off | On |Off |Off |Off |Off | On |Off |
+ *                                 |    |    |    |    |    |    |    |    |
+ *  25 /$1 Door or 25 /25 /$1 Door |    |    |    |    |    |    |    |    |
+ * No Bonus Coins                  |Off |Off |Off |Off |Off | On | On |Off |
+ * Bonus 50 = 3 plays              |Off |Off | On |Off |Off | On | On |Off |
+ * Bonus $1= 5 plays               |Off | On |Off |Off |Off | On | On |Off |
+ *
+ * Switch at position L11
+ *                                                       1    2    3    4
+ *                                                     _____________________
+ * All 3 mechs same denomination                       | On | On |    |    |
+ * Left and Center same, right different denomination  | On |Off |    |    |
+ * Right and Center same, left differnnt denomination  |Off | On |    |    |
+ * All different denominations                         |Off |Off |    |    |
+ */
 
 #include "driver.h"
 #include "vidhrdw/vector.h"
@@ -217,12 +203,9 @@ UINT8 rb_input_select;
 
 
 
-/*************************************
- *
- *  Save state registration
- *
- *************************************/
-
+/**
+ * Save state registration
+ */
 static MACHINE_START( bzone )
 {
 	state_save_register_global(analog_data);
@@ -239,12 +222,6 @@ static MACHINE_START( redbaron )
 
 
 
-/*************************************
- *
- *  Interrupt handling
- *
- *************************************/
-
 static INTERRUPT_GEN( bzone_interrupt )
 {
 	if (readinputport(0) & 0x10)
@@ -252,12 +229,6 @@ static INTERRUPT_GEN( bzone_interrupt )
 }
 
 
-
-/*************************************
- *
- *  Battlezone input ports
- *
- *************************************/
 
 READ8_HANDLER( bzone_IN0_r )
 {
@@ -286,12 +257,6 @@ static WRITE8_HANDLER( bzone_coin_counter_w )
 
 
 
-/*************************************
- *
- *  Red Baron input ports
- *
- *************************************/
-
 static READ8_HANDLER( redbaron_joy_r )
 {
 	return readinputport(rb_input_select ? 5 : 6);
@@ -299,24 +264,12 @@ static READ8_HANDLER( redbaron_joy_r )
 
 
 
-/*************************************
- *
- *  Battle Zone overlay
- *
- *************************************/
-
 OVERLAY_START( bzone_overlay )
 	OVERLAY_RECT( 0.0, 0.0, 1.0, 0.2, MAKE_ARGB(0x04,0xff,0x20,0x20) )
 	OVERLAY_RECT( 0.0, 0.2, 1.0, 1.0, MAKE_ARGB(0x04,0x20,0xff,0x20) )
 OVERLAY_END
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( bzone_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(15) )
@@ -363,12 +316,6 @@ static ADDRESS_MAP_START( redbaron_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 #define BZONEIN0\
 	PORT_START_TAG("IN0")\
@@ -541,12 +488,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound interfaces
- *
- *************************************/
-
 static struct POKEYinterface bzone_pokey_interface =
 {
 	{ 0 },
@@ -573,12 +514,6 @@ static struct CustomSound_interface redbaron_custom_interface =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( bzone )
 
@@ -655,12 +590,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( bzone )
 	ROM_REGION( 0x8000, REGION_CPU1, 0 )	/* 32k for code */
 	ROM_LOAD( "036414.01",  0x5000, 0x0800, CRC(efbc3fa0) SHA1(6d284fab34b09dde8aa0df7088711d4723f07970) )
@@ -707,7 +636,7 @@ ROM_START( bzonec ) /* cocktail version */
 	ROM_LOAD( "bz1b7000",   0x7000, 0x0800, CRC(ed8a860e) SHA1(316a3c4870ba44bb3e9cb9fc5200eb081318facf) )
 	ROM_LOAD( "bz1a7800",   0x7800, 0x0800, CRC(04babf45) SHA1(a59da5ff49fc398ca4a948e28f05250af776b898) )
 	/* Mathbox ROMs */
-	ROM_LOAD( "036422.01",  0x3000, 0x0800, CRC(7414177b) SHA1(147d97a3b475e738ce00b1a7909bbd787ad06eda) )	// bz3a3000
+	ROM_LOAD( "036422.01",  0x3000, 0x0800, CRC(7414177b) SHA1(147d97a3b475e738ce00b1a7909bbd787ad06eda) )	/* bz3a3000 */
 	ROM_LOAD( "bz3b3800",   0x3800, 0x0800, CRC(76cf57f6) SHA1(1b8f3fcd664ed04ce60d94fdf27e56b20d52bdbd) )
 
 	/* Vector generator state PROM. */
@@ -756,12 +685,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static READ8_HANDLER( analog_data_r )
 {
 	return analog_data;
@@ -803,12 +726,6 @@ static DRIVER_INIT( redbaron )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1980, bzone,    0,     bzone,    bzone,    bzone,    ROT0, "Atari", "Battle Zone (set 1)", 0 )
 GAME( 1980, bzone2,   bzone, bzone,    bzone,    bzone,    ROT0, "Atari", "Battle Zone (set 2)", 0 )

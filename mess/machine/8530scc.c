@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/*********************************************************************
-
-	8530scc.c
-
-	Zilog 8530 SCC (Serial Control Chip) code
-
-*********************************************************************/
+/*
+ * Zilog 8530 SCC (Serial Control Chip) code
+ */
 
 #include "8530scc.h"
 

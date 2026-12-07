@@ -1,22 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Robbbert
-/* Harris HD6402 or AY-3-1015 */
+/*
+ * Harris HD6402 or AY-3-1015
+ */
 
-/* the chip has a lot of inputs and a lot of outputs and these could
-be wired up in any order to a I/O output.
-
-  Use hd6402_set_input(mask, data)
-
-  to set an input to a specified state.
-
-  The outputs can also be wired in any order to a I/O port, so 
-  a callback is executed with the updated output state. 
-  Use
-
-	hd6402_set_callback
-
-  to setup the callback which will be executed with the new state
-
+/*
+ * the chip has a lot of inputs and a lot of outputs and these could
+ * be wired up in any order to a I/O output.
+ *
+ *   Use hd6402_set_input(mask, data)
+ *
+ *   to set an input to a specified state.
+ *
+ *   The outputs can also be wired in any order to a I/O port, so
+ *   a callback is executed with the updated output state.
+ *   Use
+ *
+ *     hd6402_set_callback
+ *
+ *   to setup the callback which will be executed with the new state
  */
 #include "serial.h"
 
@@ -84,8 +86,10 @@ void	hd6402_init(void);
 void	hd6402_set_callback(void (*callback)(int,int));
 
 
-/* The hd6402 has a transmit and receive clock input for external clocks.
-these two functions are used to update the state of hd6402 at each clock pulse */
+/*
+ * The hd6402 has a transmit and receive clock input for external clocks.
+ * these two functions are used to update the state of hd6402 at each clock pulse
+ */
 
 /* transmit clk input */
 void	hd6402_transmit_clock(void);

@@ -1,136 +1,126 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Sega pre-System 16 & System 16A hardware
-
-****************************************************************************
-
-    Known bugs:
-        * none at this time
-
-***************************************************************************
-
-System16A Hardware Overview
----------------------------
-
-The games on this system include... (there may be more??)
-Action Fighter (C) Sega 1985
-Alex Kidd      (C) Sega 1986
-Fantasy Zone   (C) Sega 1986
-SDI            (C) Sega 1987
-Shinobi        (C) Sega 1987
-Tetris         (C) Sega 1988
-
-PCB Layout
-----------
-
-Top PCB
-
-171-5306 (number under PCB, no numbers on top)
-         |----------|     |-----------|     |-----------|
-  |------|----------|-----|-----------|-----|-----------|------|
-|-|      16MHz    25.1478MHz                                   |
-| |                                  315-5149                  |
-|-|    YM3012 YM2151  ROM.IC24 ROM.IC41                        |
-  | VOL                                                        |
-  |                   ROM.IC25 ROM.IC42  MB3771                |
-|-|         D8255                           315-5155           |
-|                     ROM.IC26 ROM.IC43     315-5155  ROM.IC93 |
-|S                                                             |
-|E          Z80A      TC5565   TC5565       315-5155  ROM.IC94 |
-|G                315-5141                  315-5155           |
-|A         ROM.IC12                                   ROM.IC95 |
-|5                                          315-5155           |
-|6          2016                            315-5155           |
-|                                                     2016     |
-|-|                                       8751                 |
-  |        DSW2        |-------------|                2016     |
-|-|                    |    68000    | 315-5244                |
-|                      |-------------|       315-5142          |
-|          DSW1                                                |
-|                        10MHz                                 |
-|--------------------------------------------------------------|
-Notes:
-      68000    - running at 10.000MHz. Is replaced with a Hitachi FD1094 in some games.
-      Z80      - running at 4.000MHz [16/4]
-      YM2151   - running at 4.000MHz [16/4]
-      2016     - Fujitsu MB8128 2K x8 SRAM (DIP24)
-      TC5565   - Toshiba TC5565 8K x8 SRAM (DIP28)
-      8751     - Intel 8751 Microcontroller. It appears to be not used, and instead, games use a small plug-in board
-                 containing only one 74HC04 TTL IC. The daughterboard has Sega part number '837-0068' & '171-5468' stamped onto it.
-      315-5141 - Signetics CK2605 stamped '315-5141' (DIP20)
-      315-5149 - 82S153 Field Programmable Logic Array, sticker '315-5149'(DIP20)
-      315-5244 - 82S153 Field Programmable Logic Array, sticker '315-5244'(DIP20)
-      315-5142 - Signetics CK2605 stamped '315-5142' (DIP20)
-      315-5155 - Custom Sega IC (DIP20)
-
-                         Sound     |---------------------- Main Program --------------------|  |---------- Tiles ---------|
-                         Program
-Game           CPU       IC12      IC24      IC25      IC26      IC41      IC42      IC43      IC93      IC94      IC95
----------------------------------------------------------------------------------------------------------------------------
-Action Fighter 317-0018  EPR10284  EPR10353  EPR10351  EPR10349  EPR10352  EPR10350  EPR10348  EPR10283  EPR10282  EPR10281
-Alex Kid       317-0021  EPR10434  -         EPR10428  EPR10427  -         EPR10429  EPR10430  EPR10433  EPR10432  EPR10431
-Alex Kid (Alt) 317-0021  EPR10434  -         EPR10446  EPR10445  -         EPR10448  EPR10447  EPR10433  EPR10432  EPR10431
-Fantasy Zone   68000     EPR7535   EPR7384   EPR7383   EPR7382   EPR7387   EPR7386   EPR7385   EPR7390   EPR7389   EPR7388
-SDI            317-0027  EPR10759  EPR10752  EPR10969  EPR10968  EPR10755  EPR10971  EPR10970  EPR10758  EPR10757  EPR10756
-Shinobi        317-0050  EPR11267  -         EPR11261  EPR11260  -         EPR11262  EPR11263  EPR11266  EPR11265  EPR11264
-Tetris         317-0093  EPR12205  -         -         EPR12200  -         -         EPR12201  EPR12204  EPR12203  EPR12202
-
-
-Bottom PCB
-
-171-5307 (number under PCB, no numbers on top)
-         |----------|     |-----------|     |-----------|
-|--------|----------|-----|-----------|-----|-----------|------|
-|                                           315-5144           |-|
-|                                                              | |
-|                                                              |-|
-|        2148 2148 2148                                        |
-|                              ROM.IC24    ROM.IC11            |
-|        2148 2148 2148  ROM.IC30   ROM.IC18                   |
-|                                                   D7751      |
-|                                                        6MHz  |
-|                              ROM.IC23    ROM.IC10     D8243C |
-|            315-5049    ROM.IC29   ROM.IC17                   |
-|                                                              |
-|                  315-5106    315-5108                        |
-|                        315-5107     2018  2018               |
-|                                                              |
-|            315-5049                                          |
-|                                              ROM.IC5 ROM.IC2 |
-|TC5565 TC5565                  315-5011                       |
-|                                                              |
-|               2016  315-5143       315-5012  ROM.IC4 ROM.IC1 |
-|TC5565 TC5565  2016                                           |
-|--------------------------------------------------------------|
-Notes:
-      D7751    - NEC uPD7751C Microcontroller, running at 6.000MHz. This is a clone of an 8048 MCU
-      D8243C   - NEC D8243C (DIP24)
-      2016     - Fujitsu MB8128 2K x8 SRAM (DIP24)
-      2018     - Sony CXD5813 2K x8 SRAM
-      TC5565   - Toshiba TC5565 8K x8 SRAM (DIP28)
-      2148     - Fujitsu MBM2148 1K x4 SRAM (DIP18)
-      315-5144 - Signetics CK2605 stamped '315-5144' (DIP20)
-      315-5143 - Signetics CK2605 stamped '315-5143' (DIP20)
-      315-5106 - PAL16R6 stamped '315-5106' (DIP20)
-      315-5107 - PAL16R6 stamped '315-5107' (DIP20)
-      315-5108 - PAL16R6 stamped '315-5108' (DIP20)
-      315-5011 - Custom Sega IC (DIP40)
-      315-5012 - Custom Sega IC (DIP48)
-      315-5049 - Custom Sega IC (SDIP64)
-
-               |---------- 7751 Sound Data ---------|  |--------------------------------- Sprites ----------------------------------|
-
-Game           IC1       IC2       IC4       IC5       IC10      IC11      IC17      IC18      IC23      IC24      IC29      IC30
--------------------------------------------------------------------------------------------------------------------------------------
-Action Fighter -         -         -         -         EPR10285  EPR10289  EPR10286  EPR10290  EPR10287  EPR10291  EPR10288  EPR10292
-Alex Kid       EPR10435  EPR10436  -         -         EPR10437  EPR10441  EPR10438  EPR10442  EPR10439  EPR10443  EPR10440  EPR10444
-Fantasy Zone   -         -         -         -         EPR7392   EPR7396   EPR7393   EPR7397   EPR7394   EPR7398   -         -
-SDI            -         -         -         -         EPR10760  EPR10763  EPR10761  EPR10764  EPR10762  EPR10765  -         -
-Shinobi        EPR11268  -         -         -         EPR11290  EPR11294  EPR11291  EPR11295  EPR11292  EPR11296  EPR11293  EPR11297
-Tetris         -         -         -         -         EPR12169  EPR12170  -         -         -         -         -         -
-*/
+/*
+ *     Sega pre-System 16 & System 16A hardware
+ *
+ *     Known bugs:
+ *         * none at this time
+ *
+ * System16A Hardware Overview
+ *
+ * The games on this system include... (there may be more??)
+ * Action Fighter (C) Sega 1985
+ * Alex Kidd      (C) Sega 1986
+ * Fantasy Zone   (C) Sega 1986
+ * SDI            (C) Sega 1987
+ * Shinobi        (C) Sega 1987
+ * Tetris         (C) Sega 1988
+ *
+ * PCB Layout
+ *
+ * Top PCB
+ *
+ * 171-5306 (number under PCB, no numbers on top)
+ *          |----------|     |-----------|     |-----------|
+ *   |------|----------|-----|-----------|-----|-----------|------|
+ * |-|      16MHz    25.1478MHz                                   |
+ * | |                                  315-5149                  |
+ * |-|    YM3012 YM2151  ROM.IC24 ROM.IC41                        |
+ *   | VOL                                                        |
+ *   |                   ROM.IC25 ROM.IC42  MB3771                |
+ * |-|         D8255                           315-5155           |
+ * |                     ROM.IC26 ROM.IC43     315-5155  ROM.IC93 |
+ * |S                                                             |
+ * |E          Z80A      TC5565   TC5565       315-5155  ROM.IC94 |
+ * |G                315-5141                  315-5155           |
+ * |A         ROM.IC12                                   ROM.IC95 |
+ * |5                                          315-5155           |
+ * |6          2016                            315-5155           |
+ * |                                                     2016     |
+ * |-|                                       8751                 |
+ *   |        DSW2        |-------------|                2016     |
+ * |-|                    |    68000    | 315-5244                |
+ * |                      |-------------|       315-5142          |
+ * |          DSW1                                                |
+ * |                        10MHz                                 |
+ * |--------------------------------------------------------------|
+ * Notes:
+ *       68000    - running at 10.000MHz. Is replaced with a Hitachi FD1094 in some games.
+ *       Z80      - running at 4.000MHz [16/4]
+ *       YM2151   - running at 4.000MHz [16/4]
+ *       2016     - Fujitsu MB8128 2K x8 SRAM (DIP24)
+ *       TC5565   - Toshiba TC5565 8K x8 SRAM (DIP28)
+ *       8751     - Intel 8751 Microcontroller. It appears to be not used, and instead, games use a small plug-in board
+ *                  containing only one 74HC04 TTL IC. The daughterboard has Sega part number '837-0068' & '171-5468' stamped onto it.
+ *       315-5141 - Signetics CK2605 stamped '315-5141' (DIP20)
+ *       315-5149 - 82S153 Field Programmable Logic Array, sticker '315-5149'(DIP20)
+ *       315-5244 - 82S153 Field Programmable Logic Array, sticker '315-5244'(DIP20)
+ *       315-5142 - Signetics CK2605 stamped '315-5142' (DIP20)
+ *       315-5155 - Custom Sega IC (DIP20)
+ *
+ *                          Sound     |---------------------- Main Program --------------------|  |---------- Tiles ---------|
+ *                          Program
+ * Game           CPU       IC12      IC24      IC25      IC26      IC41      IC42      IC43      IC93      IC94      IC95
+ * Action Fighter 317-0018  EPR10284  EPR10353  EPR10351  EPR10349  EPR10352  EPR10350  EPR10348  EPR10283  EPR10282  EPR10281
+ * Alex Kid       317-0021  EPR10434  -         EPR10428  EPR10427  -         EPR10429  EPR10430  EPR10433  EPR10432  EPR10431
+ * Alex Kid (Alt) 317-0021  EPR10434  -         EPR10446  EPR10445  -         EPR10448  EPR10447  EPR10433  EPR10432  EPR10431
+ * Fantasy Zone   68000     EPR7535   EPR7384   EPR7383   EPR7382   EPR7387   EPR7386   EPR7385   EPR7390   EPR7389   EPR7388
+ * SDI            317-0027  EPR10759  EPR10752  EPR10969  EPR10968  EPR10755  EPR10971  EPR10970  EPR10758  EPR10757  EPR10756
+ * Shinobi        317-0050  EPR11267  -         EPR11261  EPR11260  -         EPR11262  EPR11263  EPR11266  EPR11265  EPR11264
+ * Tetris         317-0093  EPR12205  -         -         EPR12200  -         -         EPR12201  EPR12204  EPR12203  EPR12202
+ *
+ * Bottom PCB
+ *
+ * 171-5307 (number under PCB, no numbers on top)
+ *          |----------|     |-----------|     |-----------|
+ * |--------|----------|-----|-----------|-----|-----------|------|
+ * |                                           315-5144           |-|
+ * |                                                              | |
+ * |                                                              |-|
+ * |        2148 2148 2148                                        |
+ * |                              ROM.IC24    ROM.IC11            |
+ * |        2148 2148 2148  ROM.IC30   ROM.IC18                   |
+ * |                                                   D7751      |
+ * |                                                        6MHz  |
+ * |                              ROM.IC23    ROM.IC10     D8243C |
+ * |            315-5049    ROM.IC29   ROM.IC17                   |
+ * |                                                              |
+ * |                  315-5106    315-5108                        |
+ * |                        315-5107     2018  2018               |
+ * |                                                              |
+ * |            315-5049                                          |
+ * |                                              ROM.IC5 ROM.IC2 |
+ * |TC5565 TC5565                  315-5011                       |
+ * |                                                              |
+ * |               2016  315-5143       315-5012  ROM.IC4 ROM.IC1 |
+ * |TC5565 TC5565  2016                                           |
+ * |--------------------------------------------------------------|
+ * Notes:
+ *       D7751    - NEC uPD7751C Microcontroller, running at 6.000MHz. This is a clone of an 8048 MCU
+ *       D8243C   - NEC D8243C (DIP24)
+ *       2016     - Fujitsu MB8128 2K x8 SRAM (DIP24)
+ *       2018     - Sony CXD5813 2K x8 SRAM
+ *       TC5565   - Toshiba TC5565 8K x8 SRAM (DIP28)
+ *       2148     - Fujitsu MBM2148 1K x4 SRAM (DIP18)
+ *       315-5144 - Signetics CK2605 stamped '315-5144' (DIP20)
+ *       315-5143 - Signetics CK2605 stamped '315-5143' (DIP20)
+ *       315-5106 - PAL16R6 stamped '315-5106' (DIP20)
+ *       315-5107 - PAL16R6 stamped '315-5107' (DIP20)
+ *       315-5108 - PAL16R6 stamped '315-5108' (DIP20)
+ *       315-5011 - Custom Sega IC (DIP40)
+ *       315-5012 - Custom Sega IC (DIP48)
+ *       315-5049 - Custom Sega IC (SDIP64)
+ *
+ *                |---------- 7751 Sound Data ---------|  |--------------------------------- Sprites ----------------------------------|
+ *
+ * Game           IC1       IC2       IC4       IC5       IC10      IC11      IC17      IC18      IC23      IC24      IC29      IC30
+ * Action Fighter -         -         -         -         EPR10285  EPR10289  EPR10286  EPR10290  EPR10287  EPR10291  EPR10288  EPR10292
+ * Alex Kid       EPR10435  EPR10436  -         -         EPR10437  EPR10441  EPR10438  EPR10442  EPR10439  EPR10443  EPR10440  EPR10444
+ * Fantasy Zone   -         -         -         -         EPR7392   EPR7396   EPR7393   EPR7397   EPR7394   EPR7398   -         -
+ * SDI            -         -         -         -         EPR10760  EPR10763  EPR10761  EPR10764  EPR10762  EPR10765  -         -
+ * Shinobi        EPR11268  -         -         -         EPR11290  EPR11294  EPR11291  EPR11295  EPR11292  EPR11296  EPR11293  EPR11297
+ * Tetris         -         -         -         -         EPR12169  EPR12170  -         -         -         -         -         -
+ */
 
 #include "driver.h"
 #include "segas16a.h"
@@ -140,12 +130,6 @@ Tetris         -         -         -         -         EPR12169  EPR12170  -    
 #include "sound/2151intf.h"
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT16 *workram;
 
@@ -162,12 +146,6 @@ static UINT32 n7751_rom_address;
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 extern void fd1094_machine_init(void);
 extern void fd1094_driver_init(void);
 
@@ -179,12 +157,6 @@ static WRITE8_HANDLER( sound_command_w );
 static WRITE8_HANDLER( sound_control_w );
 
 
-
-/*************************************
- *
- *  PPI interfaces
- *
- *************************************/
 
 static ppi8255_interface single_ppi_intf =
 {
@@ -198,12 +170,6 @@ static ppi8255_interface single_ppi_intf =
 };
 
 
-
-/*************************************
- *
- *  Configuration
- *
- *************************************/
 
 static void system16a_generic_init(void)
 {
@@ -225,12 +191,6 @@ static void system16a_generic_init(void)
 
 
 
-/*************************************
- *
- *  Initialization & interrupts
- *
- *************************************/
-
 MACHINE_RESET( system16a )
 {
 	fd1094_machine_init();
@@ -241,12 +201,6 @@ MACHINE_RESET( system16a )
 }
 
 
-
-/*************************************
- *
- *  I/O space
- *
- *************************************/
 
 static READ16_HANDLER( standard_io_r )
 {
@@ -300,26 +254,20 @@ static WRITE16_HANDLER( misc_io_w )
 
 
 
-/*************************************
- *
- *  Video control
- *
- *************************************/
-
 static WRITE8_HANDLER( video_control_w )
 {
 	/*
-        PPI port B
-
-        D7 : Screen flip (1= flip, 0= normal orientation)
-        D6 : To 8751 pin 13 (/INT1)
-        D5 : To 315-5149 pin 17.
-        D4 : Screen enable (1= display, 0= blank)
-        D3 : Lamp #2 (1= on, 0= off)
-        D2 : Lamp #1 (1= on, 0= off)
-        D1 : Coin meter #2
-        D0 : Coin meter #1
-    */
+	 * PPI port B
+	 *
+	 * D7 : Screen flip (1= flip, 0= normal orientation)
+	 * D6 : To 8751 pin 13 (/INT1)
+	 * D5 : To 315-5149 pin 17.
+	 * D4 : Screen enable (1= display, 0= blank)
+	 * D3 : Lamp #2 (1= on, 0= off)
+	 * D2 : Lamp #1 (1= on, 0= off)
+	 * D1 : Coin meter #2
+	 * D0 : Coin meter #1
+	 */
 	if (((video_control ^ data) & 0x0c) && lamp_changed_w)
 		(*lamp_changed_w)(video_control ^ data, data);
 	video_control = data;
@@ -334,12 +282,6 @@ static WRITE8_HANDLER( video_control_w )
 
 
 
-/*************************************
- *
- *  Sound control
- *
- *************************************/
-
 static WRITE8_HANDLER( sound_command_w )
 {
 	soundlatch_w(0, data);
@@ -350,43 +292,37 @@ static WRITE8_HANDLER( sound_command_w )
 static WRITE8_HANDLER( sound_control_w )
 {
 	/*
-        PPI port C
-
-        D7 : Port A handshaking signal /OBF
-        D6 : Port A handshaking signal ACK
-        D5 : Port A handshaking signal IBF
-        D4 : Port A handshaking signal /STB
-        D3 : Port A handshaking signal INTR
-        D2 : To PAL 315-5107 pin 9 (SCONT1)
-        D1 : To PAL 315-5108 pin 19 (SCONT0)
-        D0 : To MUTE input on MB3733 amplifier.
-             0= Sound is disabled
-             1= sound is enabled
-    */
+	 * PPI port C
+	 *
+	 * D7 : Port A handshaking signal /OBF
+	 * D6 : Port A handshaking signal ACK
+	 * D5 : Port A handshaking signal IBF
+	 * D4 : Port A handshaking signal /STB
+	 * D3 : Port A handshaking signal INTR
+	 * D2 : To PAL 315-5107 pin 9 (SCONT1)
+	 * D1 : To PAL 315-5108 pin 19 (SCONT0)
+	 * D0 : To MUTE input on MB3733 amplifier.
+	 *      0= Sound is disabled
+	 *      1= sound is enabled
+	 */
 	segaic16_tilemap_set_colscroll(0, ~data & 0x04);
 	segaic16_tilemap_set_rowscroll(0, ~data & 0x02);
 }
 
 
 
-/*************************************
- *
- *  Sound interaction
- *
- *************************************/
-
 WRITE8_HANDLER( n7751_command_w )
 {
 	/*
-        Z80 7751 control port
-
-        D7-D5 = connected to 7751 port C
-        D4    = /CS for ROM 3
-        D3    = /CS for ROM 2
-        D2    = /CS for ROM 1
-        D1    = /CS for ROM 0
-        D0    = A14 line to ROMs
-    */
+	 * Z80 7751 control port
+	 *
+	 * D7-D5 = connected to 7751 port C
+	 * D4    = /CS for ROM 3
+	 * D3    = /CS for ROM 2
+	 * D2    = /CS for ROM 1
+	 * D1    = /CS for ROM 0
+	 * D0    = A14 line to ROMs
+	 */
 	int numroms = memory_region_length(REGION_SOUND1) / 0x8000;
 	n7751_rom_address &= 0x3fff;
 	n7751_rom_address |= (data & 0x01) << 14;
@@ -401,11 +337,11 @@ WRITE8_HANDLER( n7751_command_w )
 static WRITE8_HANDLER( n7751_control_w )
 {
 	/*
-        YM2151 output port
-
-        D1 = /RESET line on 7751
-        D0 = /IRQ line on 7751
-    */
+	 * YM2151 output port
+	 *
+	 * D1 = /RESET line on 7751
+	 * D0 = /IRQ line on 7751
+	 */
 	cpunum_set_input_line(2, INPUT_LINE_RESET, (data & 0x01) ? CLEAR_LINE : ASSERT_LINE);
 	cpunum_set_input_line(2, 0, (data & 0x02) ? CLEAR_LINE : ASSERT_LINE);
 	cpu_boost_interleave(0, TIME_IN_USEC(100));
@@ -455,12 +391,6 @@ READ8_HANDLER( n7751_t1_r )
 
 
 
-/*************************************
- *
- *  I8751 interrupt generation
- *
- *************************************/
-
 static INTERRUPT_GEN( i8751_main_cpu_vblank )
 {
 	/* if we have a fake 8751 handler, call it on VBLANK */
@@ -469,12 +399,6 @@ static INTERRUPT_GEN( i8751_main_cpu_vblank )
 }
 
 
-
-/*************************************
- *
- *  Per-game I8751 workarounds
- *
- *************************************/
 
 static void bodyslam_i8751_sim(void)
 {
@@ -536,12 +460,6 @@ static void quartet_i8751_sim(void)
 }
 
 
-
-/*************************************
- *
- *  Major League custom I/O
- *
- *************************************/
 
 static READ16_HANDLER( mjleague_custom_io_r )
 {
@@ -621,12 +539,6 @@ static READ16_HANDLER( mjleague_custom_io_r )
 
 
 
-/*************************************
- *
- *  SDI custom I/O
- *
- *************************************/
-
 static READ16_HANDLER( sdi_custom_io_r )
 {
 	switch (offset & (0x3000/2))
@@ -643,12 +555,6 @@ static READ16_HANDLER( sdi_custom_io_r )
 }
 
 
-
-/*************************************
- *
- *  Sukeban Jansi Ryuko custom I/O
- *
- *************************************/
 
 static READ16_HANDLER( sjryuko_custom_io_r )
 {
@@ -681,12 +587,6 @@ static void sjryuko_lamp_changed_w(UINT8 changed, UINT8 newval)
 
 
 
-/*************************************
- *
- *  Capacitor-backed RAM
- *
- *************************************/
-
 static NVRAM_HANDLER( system16a )
 {
 	if (read_or_write)
@@ -696,12 +596,6 @@ static NVRAM_HANDLER( system16a )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( system16a_map, ADDRESS_SPACE_PROGRAM, 16 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -716,12 +610,6 @@ static ADDRESS_MAP_START( system16a_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -740,12 +628,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  N7751 handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( n7751_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x0000, 0x03ff) AM_ROM
@@ -761,12 +643,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  i8751 MCU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( mcu_map, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
 	AM_RANGE(0x0000, 0x0fff) AM_ROM
@@ -777,12 +653,6 @@ static ADDRESS_MAP_START( mcu_data_map, ADDRESS_SPACE_DATA, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Generic port definitions
- *
- *************************************/
 
 static INPUT_PORTS_START( system16a_generic )
 	PORT_START_TAG("SERVICE")
@@ -882,12 +752,6 @@ static INPUT_PORTS_START( system16a_generic )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Game-specific port definitions
- *
- *************************************/
 
 static INPUT_PORTS_START( afighter )
 	PORT_INCLUDE( system16a_generic )
@@ -1063,7 +927,7 @@ static INPUT_PORTS_START( mjleague )
 	PORT_DIPNAME( 0x10, 0x10, "Team Select" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	//??? something to do with cocktail mode?
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )	/* ??? something to do with cocktail mode? */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
@@ -1361,9 +1225,9 @@ static INPUT_PORTS_START( tetris )
 	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Unknown ) )	// from the code it looks like some kind of difficulty
-	PORT_DIPSETTING(    0x0c, "A" )					// level, but all 4 levels points to the same place
-	PORT_DIPSETTING(    0x08, "B" )					// so it doesn't actually change anything!!
+	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Unknown ) )	/* from the code it looks like some kind of difficulty */
+	PORT_DIPSETTING(    0x0c, "A" )					/* level, but all 4 levels points to the same place */
+	PORT_DIPSETTING(    0x08, "B" )					/* so it doesn't actually change anything!! */
 	PORT_DIPSETTING(    0x04, "C" )
 	PORT_DIPSETTING(    0x00, "D" )
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Difficulty ) )
@@ -1438,10 +1302,10 @@ static INPUT_PORTS_START( timescan )
 	PORT_DIPSETTING(    0x40, "Well" )
 	PORT_DIPSETTING(    0x00, "A Little" )
 	/*
-        Pin Rebound = The Setting of "Well" or "A Little" signifies the
-        rebound strength and the resulting difficulty or ease in which the
-        ball goes out of play.
-    */
+	 * Pin Rebound = The Setting of "Well" or "A Little" signifies the
+	 * rebound strength and the resulting difficulty or ease in which the
+	 * ball goes out of play.
+	 */
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x80, "3" )
 	PORT_DIPSETTING(    0x00, "5" )
@@ -1466,7 +1330,7 @@ static INPUT_PORTS_START( wb3 )
 	PORT_DIPSETTING(    0x0c, "3" )
 	PORT_DIPSETTING(    0x08, "4" )
 	PORT_DIPSETTING(    0x04, "5" )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Bonus_Life ) )		//??
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Bonus_Life ) )		/* ?? */
 	PORT_DIPSETTING(    0x10, "5000/10000/18000/30000" )
 	PORT_DIPSETTING(    0x00, "5000/15000/30000" )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Difficulty ) )
@@ -1480,12 +1344,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct YM2151interface ym2151_interface =
 {
 	NULL,
@@ -1493,12 +1351,6 @@ static struct YM2151interface ym2151_interface =
 };
 
 
-
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
 
 static const gfx_layout charlayout =
 {
@@ -1519,12 +1371,6 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( system16a )
 
@@ -1597,17 +1443,9 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
-
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Action Fighter, Sega System 16A
-    CPU: FD1089A 317-0018
+/*
+ * Action Fighter, Sega System 16A
+ * CPU: FD1089A 317-0018
  */
 ROM_START( afighter )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -1638,11 +1476,9 @@ ROM_START( afighter )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Alex Kidd, Sega System 16A
-    CPU: 68000
+/*
+ * Alex Kidd, Sega System 16A
+ * CPU: 68000
  */
 ROM_START( alexkidd )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -1677,9 +1513,9 @@ ROM_START( alexkidd )
 	ROM_LOAD( "epr-10436.2", 0x8000, 0x8000, CRC(96c76613) SHA1(fe3e4e649fd2cb2453eec0c92015bd54b3b9a1b5) )
 ROM_END
 
-/**************************************************************************************************************************
-    Alex Kidd, Sega System 16A
-    CPU: FD1094? 317-????
+/*
+ * Alex Kidd, Sega System 16A
+ * CPU: FD1094? 317-????
  */
 ROM_START( alexkidd1 )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -1715,11 +1551,9 @@ ROM_START( alexkidd1 )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Alien Syndrome, pre-System 16
-    CPU: FD1089A
+/*
+ * Alien Syndrome, pre-System 16
+ * CPU: FD1089A
  */
 ROM_START( aliensyn2 )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -1765,9 +1599,9 @@ ROM_START( aliensyn2 )
 	ROM_LOAD( "epr-10708.c3", 0x10000, 0x8000, CRC(5921ef52) SHA1(eff9978361692e6e60a9c6caf5740dd6182cfe4a) )
 ROM_END
 
-/**************************************************************************************************************************
-    Alien Syndrome, pre-System 16
-    CPU: FD1089A 317-0033
+/*
+ * Alien Syndrome, pre-System 16
+ * CPU: FD1089A 317-0033
  */
 ROM_START( aliensynjo )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* Custom 68000 code */
@@ -1814,11 +1648,9 @@ ROM_START( aliensynjo )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Body Slam, pre-System 16
-    CPU: 68000
+/*
+ * Body Slam, pre-System 16
+ * CPU: 68000
  */
 ROM_START( bodyslam )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -1860,9 +1692,9 @@ ROM_START( bodyslam )
 	ROM_LOAD( "317-0015.bin", 0x00000, 0x1000, CRC(833869e2) SHA1(2675fda669351e958be28ca28de276abb2bbc99a) )
 ROM_END
 
-/**************************************************************************************************************************
-    Dump Matsumoto, pre-System 16
-    CPU: 68000
+/*
+ * Dump Matsumoto, pre-System 16
+ * CPU: 68000
  */
 ROM_START( dumpmtmt )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -1905,11 +1737,9 @@ ROM_START( dumpmtmt )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Fantasy Zone, Sega System 16A
-    CPU: 68000
+/*
+ * Fantasy Zone, Sega System 16A
+ * CPU: 68000
  */
 ROM_START( fantzone )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -1937,9 +1767,9 @@ ROM_START( fantzone )
 	ROM_LOAD( "epr-7535a.12", 0x0000, 0x8000, CRC(bc1374fa) SHA1(ed2c87ae024dc251e175239f1bccc728fc096548) )
 ROM_END
 
-/**************************************************************************************************************************
-    Fantasy Zone, Sega System 16A
-    CPU: 68000
+/*
+ * Fantasy Zone, Sega System 16A
+ * CPU: 68000
  */
 ROM_START( fantzone1 )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -1968,11 +1798,9 @@ ROM_START( fantzone1 )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Major League, pre-System 16
-    CPU: 68000
+/*
+ * Major League, pre-System 16
+ * CPU: 68000
  */
 ROM_START( mjleague )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -2012,11 +1840,9 @@ ROM_START( mjleague )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Quartet, pre-System 16
-    CPU: 68000
+/*
+ * Quartet, pre-System 16
+ * CPU: 68000
  */
 ROM_START( quartet )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -2058,9 +1884,9 @@ ROM_START( quartet )
 	ROM_LOAD( "315-5194.mcu", 0x00000, 0x1000, CRC(b7298f66) SHA1(9c579903bcf48a72ad9dfe7bf3962729dabe2d34) )
 ROM_END
 
-/**************************************************************************************************************************
-    Quartet, pre-System 16
-    CPU: 68000
+/*
+ * Quartet, pre-System 16
+ * CPU: 68000
  */
 ROM_START( quarteta )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -2103,11 +1929,9 @@ ROM_START( quarteta )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Quartet 2, pre-System 16
-    CPU: 68000
+/*
+ * Quartet 2, pre-System 16
+ * CPU: 68000
  */
 ROM_START( quartet2 )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -2149,9 +1973,9 @@ ROM_START( quartet2 )
 	ROM_LOAD( "317-0010.bin", 0x00000, 0x1000, CRC(8c2033ea) SHA1(4a60d141517a5d5d065f40f71be4d2ee3be18384) )
 ROM_END
 
-/**************************************************************************************************************************
-    Quartet 2, pre-System 16
-    CPU: 68000
+/*
+ * Quartet 2, pre-System 16
+ * CPU: 68000
  */
 ROM_START( quartet2a )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -2193,11 +2017,9 @@ ROM_START( quartet2a )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    SDI, Sega System 16A
-    CPU: FD1089B (317-0027)
+/*
+ * SDI, Sega System 16A
+ * CPU: FD1089B (317-0027)
  */
 ROM_START( sdi )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -2232,18 +2054,16 @@ ROM_START( sdi )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Shinobi, Sega System 16A
-    CPU: 68000 (unprotected)
+/*
+ * Shinobi, Sega System 16A
+ * CPU: 68000 (unprotected)
  */
 ROM_START( shinobi )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12010.43", 0x000000, 0x10000, CRC(7df7f4a2) SHA1(86ac00a3a8ecc1a7fcb00533ea12a6cb6d59089b) )
 	ROM_LOAD16_BYTE( "epr-12008.26", 0x000001, 0x10000, CRC(f5ae64cd) SHA1(33c9f25fcaff80b03d074d9d44d94976162411bf) )
-	ROM_LOAD16_BYTE( "epr-12011.42", 0x020000, 0x10000, CRC(9d46e707) SHA1(37ab25b3b37365c9f45837bfb6ec80652691dd4c) ) // == epr11283
-	ROM_LOAD16_BYTE( "epr-12009.25", 0x020001, 0x10000, CRC(7961d07e) SHA1(38cbdab35f901532c0ad99ad0083513abd2ff182) ) // == epr11281
+	ROM_LOAD16_BYTE( "epr-12011.42", 0x020000, 0x10000, CRC(9d46e707) SHA1(37ab25b3b37365c9f45837bfb6ec80652691dd4c) ) /* == epr11283 */
+	ROM_LOAD16_BYTE( "epr-12009.25", 0x020001, 0x10000, CRC(7961d07e) SHA1(38cbdab35f901532c0ad99ad0083513abd2ff182) ) /* == epr11281 */
 
 	ROM_REGION( 0x30000, REGION_GFX1, ROMREGION_DISPOSE ) /* tiles */
 	ROM_LOAD( "epr-11264.95", 0x00000, 0x10000, CRC(46627e7d) SHA1(66bb5b22a2100e7b9df303007a837bc2d52cf7ba) )
@@ -2278,9 +2098,9 @@ ROM_START( shinobi )
 	ROM_LOAD( "epr-11268.1", 0x0000, 0x8000, CRC(6d7966da) SHA1(90f55a99f784c21d7c135e630f4e8b1d4d043d66) )
 ROM_END
 
-/**************************************************************************************************************************
-    Shinobi, Sega System 16A
-    CPU: FD1094 (317-0050)
+/*
+ * Shinobi, Sega System 16A
+ * CPU: FD1094 (317-0050)
  */
 ROM_START( shinobi1 )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -2326,22 +2146,20 @@ ROM_START( shinobi1 )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Sukeban Jansi Ryuko, Sega System 16A
-    CPU: FD1089B (317-5021)
-
-     (JPN Ver.)
-    (c)1988 White Board
-
-    Sega System 16A/16B
-
-    IC61:   839-0068 (16A)
-    IC69:   315-5150 (16A)
-
-    CPU:    317-5021 (16A/16B)
-*/
+/*
+ * Sukeban Jansi Ryuko, Sega System 16A
+ * CPU: FD1089B (317-5021)
+ *
+ *  (JPN Ver.)
+ * (c)1988 White Board
+ *
+ * Sega System 16A/16B
+ *
+ * IC61:   839-0068 (16A)
+ * IC69:   315-5150 (16A)
+ *
+ * CPU:    317-5021 (16A/16B)
+ */
 ROM_START( sjryuko1 )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12251.43",  0x000000, 0x08000, CRC(1af3cd0b) SHA1(a14907bf8da8010bacaf35893037310f1bb8d375) )
@@ -2353,7 +2171,7 @@ ROM_START( sjryuko1 )
 	ROM_LOAD( "12224-95.b9",  0x00000, 0x08000, CRC(eac17ba1) SHA1(6dfea3383b7c9c47bc0943a8d86fc89efcb85ae2) )
 	ROM_LOAD( "12225-94.b10", 0x08000, 0x08000, CRC(2310fc98) SHA1(c40ca62edbe5cfa2f84811426233412cd5bd398c) )
 	ROM_LOAD( "12226-93.b11", 0x10000, 0x08000, CRC(210e6999) SHA1(5707cc613060b0070a822850b9afab8293f64dd7) )
-	/*(EPR xxxxx - S16a location . S16b location */
+	/* (EPR xxxxx - S16a location . S16b location */
 
 	ROM_REGION16_BE( 0x80000, REGION_GFX2, ROMREGION_ERASE00 ) /* sprites */
 	ROM_LOAD16_BYTE( "12232-10.b1", 0x00001, 0x08000, CRC(0adec62b) SHA1(cd798a7994cea73bffe78feac4e692d755074b1d) )
@@ -2372,7 +2190,7 @@ ROM_START( sjryuko1 )
 	ROM_CONTINUE(                   0x70001, 0x08000 )
 	ROM_LOAD16_BYTE( "12239-30.b8", 0x30000, 0x08000, CRC(91f70c8b) SHA1(c3ac9cf248540d948f7845eb17ec95e1be8d00bb) )
 	ROM_CONTINUE(                   0x70000, 0x08000 )
-	/*(EPR xxxxx - S16a location . S16b location */
+	/* (EPR xxxxx - S16a location . S16b location */
 
 	ROM_REGION( 0x20000, REGION_CPU2, 0 ) /* sound CPU */
 	ROM_LOAD( "epr-12227.12", 0x0000, 0x8000, CRC(5b12409d) SHA1(b25d6fa004461426f6358ab70fd071239c78e949) )
@@ -2388,39 +2206,37 @@ ROM_START( sjryuko1 )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Tetris, Sega System 16A
-    CPU: FD1094 (317-0093)
-
-    Top board
-
-    Pos.   Label       Part        Notes
-
-    D4     EPR-12205   27C256      Z80 program
-    D8     EPR-12200   27C256      68000 program
-    C8     Unused                  68000 program
-    B8     Unused                  68000 program
-    D11    EPR-12201   27C256      68000 program
-    C11    Unused                  68000 program
-    B11    Unused                  68000 program
-    C18    EPR-12204   27C512      Tile data
-    D18    EPR-12203   27C512      Tile data
-    E18    EPR-12202   27C512      Tile data
-
-    Bottom board
-
-    Pos.   Label       Part        Notes
-
-    D3     EPR-12169   27C256      Sprite data
-    D4     Unused                  Sprite data
-    D5     Unused                  Sprite data
-    D6     Unused                  Sprite data
-    F3     EPR-12170   27C256      Sprite data
-    F4     Unused                  Sprite data
-    F5     Unused                  Sprite data
-    F6     Unused                  Sprite data
+/*
+ * Tetris, Sega System 16A
+ * CPU: FD1094 (317-0093)
+ *
+ * Top board
+ *
+ * Pos.   Label       Part        Notes
+ *
+ * D4     EPR-12205   27C256      Z80 program
+ * D8     EPR-12200   27C256      68000 program
+ * C8     Unused                  68000 program
+ * B8     Unused                  68000 program
+ * D11    EPR-12201   27C256      68000 program
+ * C11    Unused                  68000 program
+ * B11    Unused                  68000 program
+ * C18    EPR-12204   27C512      Tile data
+ * D18    EPR-12203   27C512      Tile data
+ * E18    EPR-12202   27C512      Tile data
+ *
+ * Bottom board
+ *
+ * Pos.   Label       Part        Notes
+ *
+ * D3     EPR-12169   27C256      Sprite data
+ * D4     Unused                  Sprite data
+ * D5     Unused                  Sprite data
+ * D6     Unused                  Sprite data
+ * F3     EPR-12170   27C256      Sprite data
+ * F4     Unused                  Sprite data
+ * F5     Unused                  Sprite data
+ * F6     Unused                  Sprite data
  */
 ROM_START( tetris )
 	ROM_REGION( 0x40000, REGION_CPU1, ROMREGION_ERASEFF ) /* 68000 code */
@@ -2443,10 +2259,10 @@ ROM_START( tetris )
 	ROM_LOAD( "epr-12205.rom", 0x0000, 0x8000, CRC(6695dc99) SHA1(08123aa24c302bc9243329384bd9c2545a4d50c3) )
 ROM_END
 
-/**************************************************************************************************************************
-    Tetris, Sega System 16A
-    CPU: FD1094 (317-0093a)
-*/
+/*
+ * Tetris, Sega System 16A
+ * CPU: FD1094 (317-0093a)
+ */
 ROM_START( tetris3 )
 	ROM_REGION( 0x40000, REGION_CPU1, ROMREGION_ERASEFF ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-12201a.43", 0x000000, 0x8000, CRC(9250e5cf) SHA1(e848a8279ce35f516754eec33b3b443d2e819eaa) )
@@ -2469,56 +2285,54 @@ ROM_START( tetris3 )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Time Scanner, Sega System 16A
-    CPU: FD1089B (317-0024)
-
-    GAME NUMBER: TOP 837-5941-01, BOTTOM 837-5942-01
-    CPU: FD1089B 6J2 317-0024
-
-    BOARD: SYSTEM 16B
-
-    GAME NUMBER: ???-????-??
-    CPU: MC68000
-
-    IC POSITIONS    EPROMS      EPROMS
-    S16A    S16B    NUMBERS     FUNCTIONS
-
-    26  -   EPR10537A   PROGRAM 317-0024
-    25  -   EPR10538    "
-    24  -   EPR10539    "
-    43  -   EPR10540A   "
-    42  -   EPR10541    "
-    41  -   EPR10542    "
-
-    95  B9  EPR10543    SCREEN
-    94  B10 EPR10544    "
-    93  B11 EPR10545    "
-
-    12  -   EPR10546    SOUND PROGRAM
-    1   -   EPR10547    SPEECH
-
-    10  B1  EPR10548    OBJECT
-    17  B2  EPR10549    "
-    23  B3  EPR10550    "
-    29  B4  EPR10551    "
-    11  B5  EPR10552    "
-    18  B6  EPR10553    "
-    24  B7  EPR10554    "
-    30  B8  EPR10555    "
-
-    -   A7  EPR10562    SOUND PROGRAM
-    -   A8  EPR10563    SPEECH
-
-    -   A1  EPR10850    PROGRAM MC68000
-    -   A2  EPR10851    "
-    -   A3  EPR10852    "
-    -   A4  EPR10853    "
-    -   A5  EPR10854    "
-    -   A6  EPR10855    "
-*/
+/*
+ * Time Scanner, Sega System 16A
+ * CPU: FD1089B (317-0024)
+ *
+ * GAME NUMBER: TOP 837-5941-01, BOTTOM 837-5942-01
+ * CPU: FD1089B 6J2 317-0024
+ *
+ * BOARD: SYSTEM 16B
+ *
+ * GAME NUMBER: ???-????-??
+ * CPU: MC68000
+ *
+ * IC POSITIONS    EPROMS      EPROMS
+ * S16A    S16B    NUMBERS     FUNCTIONS
+ *
+ * 26  -   EPR10537A   PROGRAM 317-0024
+ * 25  -   EPR10538    "
+ * 24  -   EPR10539    "
+ * 43  -   EPR10540A   "
+ * 42  -   EPR10541    "
+ * 41  -   EPR10542    "
+ *
+ * 95  B9  EPR10543    SCREEN
+ * 94  B10 EPR10544    "
+ * 93  B11 EPR10545    "
+ *
+ * 12  -   EPR10546    SOUND PROGRAM
+ * 1   -   EPR10547    SPEECH
+ *
+ * 10  B1  EPR10548    OBJECT
+ * 17  B2  EPR10549    "
+ * 23  B3  EPR10550    "
+ * 29  B4  EPR10551    "
+ * 11  B5  EPR10552    "
+ * 18  B6  EPR10553    "
+ * 24  B7  EPR10554    "
+ * 30  B8  EPR10555    "
+ *
+ * -   A7  EPR10562    SOUND PROGRAM
+ * -   A8  EPR10563    SPEECH
+ *
+ * -   A1  EPR10850    PROGRAM MC68000
+ * -   A2  EPR10851    "
+ * -   A3  EPR10852    "
+ * -   A4  EPR10853    "
+ * -   A5  EPR10854    "
+ * -   A6  EPR10855    "
+ */
 ROM_START( timescan1 )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-10540a.43", 0x00000, 0x8000, CRC(76848b0b) SHA1(a7755898c2b3212d80034c47760440db6dcde83c) )
@@ -2554,11 +2368,9 @@ ROM_START( timescan1 )
 ROM_END
 
 
-/**************************************************************************************************************************
- **************************************************************************************************************************
- **************************************************************************************************************************
-    Wonder Boy III, Sega System 16A
-    CPU: FD1094 (317-0084)
+/*
+ * Wonder Boy III, Sega System 16A
+ * CPU: FD1094 (317-0084)
  */
 ROM_START( wb31 )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
@@ -2598,12 +2410,6 @@ ROM_START( wb31 )
 ROM_END
 
 
-
-/*************************************
- *
- *  Generic driver initialization
- *
- *************************************/
 
 static DRIVER_INIT( generic_16a )
 {
@@ -2683,12 +2489,6 @@ static DRIVER_INIT( timesca1 )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 /* "Pre-System 16" */
 GAME( 1987, aliensyn2, aliensyn, system16a,        aliensyn, aliensy1,    ROT0,   "Sega",           "Alien Syndrome (set 2, System 16A, FD1089A 317-0033)", 0 )

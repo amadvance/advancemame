@@ -13,16 +13,10 @@ enum {
 	Z80GB_IRQ_STATE
 };
 
-/****************************************************************************/
-/* Return register contents 												*/
-/****************************************************************************/
+/* Return register contents */
 extern unsigned z80gb_get_reg (int regnum);
 
 extern void z80gb_get_info(UINT32 state, union cpuinfo *info);
-
-/****************************************************************************/
-/* Memory functions                                                         */
-/****************************************************************************/
 
 #define mem_ReadByte(A)    ((UINT8)program_read_byte_8(A))
 #define mem_WriteByte(A,V) (program_write_byte_8(A,V))

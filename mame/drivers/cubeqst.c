@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/* Simutrek Cube Quest, 1983. */
+/*
+ * Simutrek Cube Quest, 1983.
+ */
 
 #include "driver.h"
 #include "hash.h"

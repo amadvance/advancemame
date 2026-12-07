@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, ClawGrip
 /*
-    Xor World (Modular System).
-    Gaelco's original Modular System hardware, using 68000 and Z80 CPUs,
-    three tilemap layers, YM3812 and MSM5205 audio.
-*/
+ * Xor World (Modular System).
+ * Gaelco's original Modular System hardware, using 68000 and Z80 CPUs,
+ * three tilemap layers, YM3812 and MSM5205 audio.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"

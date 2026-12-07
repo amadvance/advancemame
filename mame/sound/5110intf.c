@@ -1,16 +1,14 @@
 // license:GPL-2.0+
 // copyright-holders:Frank Palazzolo, Jarek Burczynski, Aaron Giles, Jonathan Gevaryahu, Couriersud
-/******************************************************************************
-
-     TMS5110 interface
-
-     slightly modified from 5220intf by Jarek Burczynski
-
-     Written for MAME by Frank Palazzolo
-     With help from Neill Corlett
-     Additional tweaking by Aaron Giles
-
-******************************************************************************/
+/*
+ * TMS5110 interface
+ *
+ * slightly modified from 5220intf by Jarek Burczynski
+ *
+ * Written for MAME by Frank Palazzolo
+ * With help from Neill Corlett
+ * Additional tweaking by Aaron Giles
+ */
 
 #include <math.h>
 
@@ -37,12 +35,9 @@ static void tms5110_update(void *param, stream_sample_t **inputs, stream_sample_
 
 
 
-/******************************************************************************
-
-     tms5110_start -- allocate buffers and reset the 5110
-
-******************************************************************************/
-
+/**
+ * Allocate buffers and reset the 5110
+ */
 static void *tms5110_start(int sndindex, int clock, const void *config)
 {
 	static const struct TMS5110interface dummy = { 0 };
@@ -76,12 +71,9 @@ static void *tms5110_start(int sndindex, int clock, const void *config)
 
 
 
-/******************************************************************************
-
-     tms5110_stop -- free buffers
-
-******************************************************************************/
-
+/**
+ * Free buffers
+ */
 static void tms5110_stop(void *chip)
 {
 	struct tms5110_info *info = chip;
@@ -97,13 +89,10 @@ static void tms5110_reset(void *chip)
 
 
 
-/******************************************************************************
-
-     tms5110_CTL_w -- write Control Command to the sound chip
-commands like Speech, Reset, etc., are loaded into the chip via the CTL pins
-
-******************************************************************************/
-
+/**
+ *      tms5110_CTL_w -- write Control Command to the sound chip
+ * commands like Speech, Reset, etc., are loaded into the chip via the CTL pins
+ */
 WRITE8_HANDLER( tms5110_CTL_w )
 {
 	struct tms5110_info *info = sndti_token(SOUND_TMS5110, 0);
@@ -113,12 +102,9 @@ WRITE8_HANDLER( tms5110_CTL_w )
     tms5110_CTL_set(info->chip, data);
 }
 
-/******************************************************************************
-
-     tms5110_PDC_w -- write to PDC pin on the sound chip
-
-******************************************************************************/
-
+/**
+ * Write to PDC pin on the sound chip
+ */
 WRITE8_HANDLER( tms5110_PDC_w )
 {
 	struct tms5110_info *info = sndti_token(SOUND_TMS5110, 0);
@@ -130,12 +116,9 @@ WRITE8_HANDLER( tms5110_PDC_w )
 
 
 
-/******************************************************************************
-
-     tms5110_status_r -- read status from the sound chip
-
-******************************************************************************/
-
+/**
+ * Read status from the sound chip
+ */
 READ8_HANDLER( tms5110_status_r )
 {
 	struct tms5110_info *info = sndti_token(SOUND_TMS5110, 0);
@@ -147,12 +130,9 @@ READ8_HANDLER( tms5110_status_r )
 
 
 
-/******************************************************************************
-
-     tms5110_ready_r -- return the not ready status from the sound chip
-
-******************************************************************************/
-
+/**
+ * Return the not ready status from the sound chip
+ */
 int tms5110_ready_r(void)
 {
 	struct tms5110_info *info = sndti_token(SOUND_TMS5110, 0);
@@ -164,12 +144,9 @@ int tms5110_ready_r(void)
 
 
 
-/******************************************************************************
-
-     tms5110_update -- update the sound chip so that it is in sync with CPU execution
-
-******************************************************************************/
-
+/**
+ * Update the sound chip so that it is in sync with CPU execution
+ */
 static void tms5110_update(void *param, stream_sample_t **inputs, stream_sample_t **_buffer, int length)
 {
 	struct tms5110_info *info = param;
@@ -194,12 +171,9 @@ static void tms5110_update(void *param, stream_sample_t **inputs, stream_sample_
 
 
 
-/******************************************************************************
-
-     tms5110_set_frequency -- adjusts the playback frequency
-
-******************************************************************************/
-
+/**
+ * Adjusts the playback frequency
+ */
 void tms5110_set_frequency(int frequency)
 {
 	struct tms5110_info *info = sndti_token(SOUND_TMS5110, 0);
@@ -208,10 +182,6 @@ void tms5110_set_frequency(int frequency)
 
 
 
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 static void tms5110_set_info(void *token, UINT32 state, sndinfo *info)
 {
@@ -226,15 +196,15 @@ void tms5110_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = tms5110_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = tms5110_start;			break;
 		case SNDINFO_PTR_STOP:							info->stop = tms5110_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = tms5110_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "TMS5110";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "TI Speech";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

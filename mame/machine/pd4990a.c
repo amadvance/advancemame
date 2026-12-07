@@ -1,42 +1,38 @@
 // license:BSD-3-Clause
 // copyright-holders:ElSemi, Curt Coder
 /*
- *  Emulation for the NEC PD4990A.
+ * *  Emulation for the NEC PD4990A.
  *
- *  The PD4990A is a serial I/O Calendar & Clock IC used in the
- *      NEO GEO and probably a couple of other machines.
-
-
-  Completed by ElSemi.
-
-  I haven't found any schematics for this device
-  so I had to make some assumptions about how it works.
-
-  The three input bits seem to be used for a serial protocol
-
-    bit 0 - data
-    bit 1 - clock
-    bit 2 - command end (?)
-
-  the commands I've found so far are:
-
-  0x0 - ?? sent after 2
-  0x1 - Reset the (probable) shift register used for output
-  0x2 - Store the contents of the shift reg to the current date
-  0x3 - Load Shift register with current date
-
-  0x7 - Switch test bit every frame
-  0x8 - Switch test bit every half-second
-
-
-
+ * *  The PD4990A is a serial I/O Calendar & Clock IC used in the
+ * *      NEO GEO and probably a couple of other machines.
+ *
+ *  Completed by ElSemi.
+ *
+ *  I haven't found any schematics for this device
+ *  so I had to make some assumptions about how it works.
+ *
+ *  The three input bits seem to be used for a serial protocol
+ *
+ *    bit 0 - data
+ *    bit 1 - clock
+ *    bit 2 - command end (?)
+ *
+ *  the commands I've found so far are:
+ *
+ *  0x0 - ?? sent after 2
+ *  0x1 - Reset the (probable) shift register used for output
+ *  0x2 - Store the contents of the shift reg to the current date
+ *  0x3 - Load Shift register with current date
+ *
+ *  0x7 - Switch test bit every frame
+ *  0x8 - Switch test bit every half-second
  */
 
 #include "driver.h"
 #include "machine/pd4990a.h"
 
 
-/* Set the data in the chip to Monday 09/09/73 00:00:00     */
+/* Set the data in the chip to Monday 09/09/73 00:00:00 */
 /* If you ever read this Leejanne, you know what I mean :-) */
 struct pd4990a_s pd4990a =
 {
@@ -62,7 +58,7 @@ static char reading=0;
 static char writting=0;
 
 static int clock_line=0;
-static int command_line=0;	//??
+static int command_line=0;	/* ?? */
 
 #define DATA_BIT	0x1
 #define CLOCK_BIT	0x2
@@ -218,7 +214,7 @@ static void pd4990a_readbit(void)
 			outputbit=(pd4990a.year >> (bitno-0x28)) & 0x01;
 			break;
 		case 0x30: case 0x31: case 0x32: case 0x33:
-			//unknown
+			/* unknown */
 			break;
 	}
 }
@@ -235,9 +231,9 @@ static void pd4990a_resetbitstream(void)
 
 static void pd4990a_writebit(unsigned char bit)
 {
-	if(bitno<=31)	//low part
+	if(bitno<=31)	/* low part */
 		shiftlo|=bit<<bitno;
-	else	//high part
+	else	/* high part */
 		shifthi|=bit<<(bitno-32);
 }
 
@@ -256,8 +252,10 @@ static void pd4990a_nextbit(void)
 
 static unsigned char pd4990a_getcommand(void)
 {
-	//Warning: problems if the 4 bits are in different
-	//parts, It's very strange that this case could happen.
+	/*
+	 * Warning: problems if the 4 bits are in different
+	 * parts, It's very strange that this case could happen.
+	 */
 	if(bitno<=31)
 		return shiftlo>>(bitno-4);
 	else
@@ -279,24 +277,24 @@ static void pd4990a_process_command(void)
 {
 	switch(pd4990a_getcommand())
 	{
-		case 0x1:	//load output register
+		case 0x1:	/* load output register */
 			bitno=0;
 			if(reading)
-				pd4990a_readbit();	//prepare first bit
+				pd4990a_readbit();	/* prepare first bit */
 			shiftlo=0;
 			shifthi=0;
 			break;
 		case 0x2:
-			writting=0;	//store register to current date
+			writting=0;	/* store register to current date */
 			pd4990a_update_date();
 			break;
-		case 0x3:	//start reading
+		case 0x3:	/* start reading */
 			reading=1;
 			break;
-		case 0x7:	//switch testbit every frame
+		case 0x7:	/* switch testbit every frame */
 			maxwaits=1;
 			break;
-		case 0x8:	//switch testbit every half-second
+		case 0x8:	/* switch testbit every half-second */
 			maxwaits=30;
 			break;
 	}
@@ -305,15 +303,15 @@ static void pd4990a_process_command(void)
 
 void pd4990a_serial_control(unsigned char data)
 {
-	//Check for command end
-	if(command_line && !(data&END_BIT)) //end of command
+	/* Check for command end */
+	if(command_line && !(data&END_BIT)) /* end of command */
 	{
 		pd4990a_process_command();
 		pd4990a_resetbitstream();
 	}
 	command_line=data&END_BIT;
 
-	if(clock_line && !(data&CLOCK_BIT))	//clock lower edge
+	if(clock_line && !(data&CLOCK_BIT))	/* clock lower edge */
 	{
 		pd4990a_writebit(data&DATA_BIT);
 		pd4990a_nextbit();

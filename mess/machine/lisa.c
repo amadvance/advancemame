@@ -1,42 +1,42 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
 /*
-	experimental LISA driver
-
-	This driver runs most ROM test code successfully, and it loads the boot
-	file, but it locks when booting from Lisa OS (probably because of floppy
-	write bug).  MacWorks boots fine, though (I think it looks when we
-	attempt to write to floppy, too).
-
-	TODO :
-	* fix floppy write bug
-	* *** Boot and run LisaTest !!! ***
-	* finish MMU (does not switch to bank 0 on 68k trap) --- fixed in June 2003???
-	* support hard disk to boot office system
-	* finish keyboard/mouse support
-	* finish clock support
-	* write SCC support
-	* finalize sound support (involves adding new features to the 6522 VIA core)
-	* fix warm-reset (I think I need to use a callback when 68k RESET
-	  instruction is called)
-	* write support for additionnal hardware (hard disk, etc...)
-	* emulate LISA1 (?)
-	* optimize MMU emulation !
-
-	DONE (just a reminder to uplift my spirit) :
-	* the lion's share of MMU (spring 2000)
-	* video hardware (except contrast control) (spring 2000)
-	* LISA2/Mac XL floppy hardware (november 2000)
-
-	Credits :
-	* the lisaemu project (<http://www.sundernet.com/>) has gathered much
-	   hardware information (books, schematics...) without which this driver
-	   could never have been written
-	* The driver raised the interest of several MESS regulars (Paul Lunga,
-	  Dennis Munsie...) who supported my feeble efforts
-
-	Raphael Nabet, 2000-2003
-*/
+ * experimental LISA driver
+ *
+ * This driver runs most ROM test code successfully, and it loads the boot
+ * file, but it locks when booting from Lisa OS (probably because of floppy
+ * write bug).  MacWorks boots fine, though (I think it looks when we
+ * attempt to write to floppy, too).
+ *
+ * TODO :
+ * * fix floppy write bug
+ * * *** Boot and run LisaTest !!! ***
+ * * finish MMU (does not switch to bank 0 on 68k trap) --- fixed in June 2003???
+ * * support hard disk to boot office system
+ * * finish keyboard/mouse support
+ * * finish clock support
+ * * write SCC support
+ * * finalize sound support (involves adding new features to the 6522 VIA core)
+ * * fix warm-reset (I think I need to use a callback when 68k RESET
+ *   instruction is called)
+ * * write support for additionnal hardware (hard disk, etc...)
+ * * emulate LISA1 (?)
+ * * optimize MMU emulation !
+ *
+ * DONE (just a reminder to uplift my spirit) :
+ * * the lion's share of MMU (spring 2000)
+ * * video hardware (except contrast control) (spring 2000)
+ * * LISA2/Mac XL floppy hardware (november 2000)
+ *
+ * Credits :
+ * * the lisaemu project (<http://www.sundernet.com/>) has gathered much
+ *    hardware information (books, schematics...) without which this driver
+ *    could never have been written
+ * * The driver raised the interest of several MESS regulars (Paul Lunga,
+ *   Dennis Munsie...) who supported my feeble efforts
+ *
+ * Raphael Nabet, 2000-2003
+ */
 
 #include "driver.h"
 #include "machine/6522via.h"
@@ -49,9 +49,7 @@
 #include <time.h>
 
 
-/*
-	pointers with RAM & ROM location
-*/
+/* pointers with RAM & ROM location */
 
 /* up to 2MB of 68k RAM (normally 1MB or 512kb), generally 16kb of ROM */
 UINT8 *lisa_ram_ptr;
@@ -61,9 +59,11 @@ UINT8 *lisa_rom_ptr;
 #define RAM_OFFSET 0x004000
 #define ROM_OFFSET 0x000000
 
-/* 1kb of RAM for 6504 floppy disk controller (shared with 68000), and 4kb of
-ROM (8kb on some boards, but then only one 4kb bank is selected, according to
-the drive type (TWIGGY or 3.5'')) */
+/*
+ * 1kb of RAM for 6504 floppy disk controller (shared with 68000), and 4kb of
+ * ROM (8kb on some boards, but then only one 4kb bank is selected, according to
+ * the drive type (TWIGGY or 3.5''))
+ */
 UINT8 *lisa_fdc_ram;
 UINT8 *lisa_fdc_rom;
 
@@ -71,9 +71,7 @@ UINT8 *lisa_fdc_rom;
 UINT8 *videoROM_ptr;
 
 
-/*
-	MMU regs
-*/
+/* MMU regs */
 
 static int setup;	/* MMU setup mode : allows to edit the MMU regs */
 
@@ -99,12 +97,12 @@ static mmu_entry mmu_regs[4][128];
 
 
 /*
-	parity logic - only hard errors are emulated for now, since
-	a) the ROMs power-up test only tests hard errors
-	b) most memory boards do not use soft errors (i.e. they only generate 1
-	  parity bit to detect errors, instead of generating several ECC bits to
-	  fix errors)
-*/
+ * parity logic - only hard errors are emulated for now, since
+ * a) the ROMs power-up test only tests hard errors
+ * b) most memory boards do not use soft errors (i.e. they only generate 1
+ *   parity bit to detect errors, instead of generating several ECC bits to
+ *   fix errors)
+ */
 
 static int diag2;			/* -> writes wrong parity data into RAM */
 static int test_parity;		/* detect parity hard errors */
@@ -115,9 +113,7 @@ static int bad_parity_count;	/* total number of bytes in RAM which have wrong pa
 static UINT8 *bad_parity_table;	/* array : 1 bit set for each byte in RAM with wrong parity */
 
 
-/*
-	video
-*/
+/* video */
 static int VTMSK;				/* VBI enable */
 static int VTIR;				/* VBI pending */
 static UINT16 video_address_latch;	/* register : MSBs of screen bitmap address (LSBs are 0s) */
@@ -125,9 +121,9 @@ static UINT16 *videoram_ptr;		/* screen bitmap base address (derived from video_
 
 
 /*
-	2 vias : one is used for communication with COPS ; the other may be used to interface
-	a hard disk
-*/
+ * 2 vias : one is used for communication with COPS ; the other may be used to interface
+ * a hard disk
+ */
 
 static  READ8_HANDLER(COPS_via_in_b);
 static WRITE8_HANDLER(COPS_via_out_a);
@@ -160,9 +156,7 @@ static struct via6522_interface lisa_via6522_intf[2] =
 	}
 };
 
-/*
-	floppy disk interface
-*/
+/* floppy disk interface */
 
 static int FDIR;
 static int DISK_DIAG;
@@ -171,9 +165,7 @@ static int MT1;
 
 static int PWM_floppy_motor_speed;
 
-/*
-	lisa model identification
-*/
+/* lisa model identification */
 enum
 {
 	/*lisa1,*/		/* twiggy floppy drive */
@@ -185,18 +177,20 @@ enum
 struct
 {
 	unsigned int has_fast_timers : 1;	/* I/O board VIAs are clocked at 1.25 MHz (?) instead of .5 MHz (?) (Lisa 2/10, Mac XL) */
-										/* Note that the beep routine in boot ROMs implies that
-										VIA clock is 1.25 times faster with fast timers than with
-										slow timers.  I read the schematics again and again, and
-										I simply don't understand : in one case the VIA is
-										connected to the 68k E clock, which is CPUCK/10, and in
-										another case, to a generated PH2 clock which is CPUCK/4,
-										with additionnal logic to keep it in phase with the 68k
-										memory cycle.  After hearing the beep when MacWorks XL
-										boots, I bet the correct values are .625 MHz and .5 MHz.
-										Maybe the schematics are wrong, and PH2 is CPUCK/8.
-										Maybe the board uses a 6522 variant with different
-										timings. */
+										/*
+										 * Note that the beep routine in boot ROMs implies that
+										 * VIA clock is 1.25 times faster with fast timers than with
+										 * slow timers.  I read the schematics again and again, and
+										 * I simply don't understand : in one case the VIA is
+										 * connected to the 68k E clock, which is CPUCK/10, and in
+										 * another case, to a generated PH2 clock which is CPUCK/4,
+										 * with additionnal logic to keep it in phase with the 68k
+										 * memory cycle.  After hearing the beep when MacWorks XL
+										 * boots, I bet the correct values are .625 MHz and .5 MHz.
+										 * Maybe the schematics are wrong, and PH2 is CPUCK/8.
+										 * Maybe the board uses a 6522 variant with different
+										 * timings.
+										 */
 	enum
 	{
 		twiggy,			/* twiggy drives (Lisa 1) */
@@ -207,18 +201,15 @@ struct
 	unsigned int has_mac_xl_video : 1;	/* modified video for MacXL */
 } lisa_features;
 
-/*
-	protos
-*/
+/* protos */
 
 static READ16_HANDLER ( lisa_IO_r );
 static WRITE16_HANDLER ( lisa_IO_w );
 
 
-/*
-	Interrupt handling
-*/
-
+/**
+ * Interrupt handling
+ */
 static void lisa_field_interrupts(void)
 {
 	if (parity_error_pending)
@@ -273,9 +264,7 @@ INLINE void set_VTIR(int value)
 
 
 
-/*
-	keyboard interface
-*/
+/* keyboard interface */
 
 static int COPS_Ready;		/* COPS is about to read a command from VIA port A */
 
@@ -338,7 +327,9 @@ INLINE void COPS_send_data_if_possible(void)
 	}
 }
 
-/* send data (queue it into the FIFO if needed) */
+/**
+ * Send data (queue it into the FIFO if needed)
+ */
 static void COPS_queue_data(UINT8 *data, int len)
 {
 	/* trash old data */
@@ -364,10 +355,10 @@ static void COPS_queue_data(UINT8 *data, int len)
 }
 
 /*
-	scan_keyboard()
-
-	scan the keyboard, and add key transition codes to buffer as needed
-*/
+ * scan_keyboard()
+ *
+ * scan the keyboard, and add key transition codes to buffer as needed
+ */
 /* shamelessly stolen from machine/mac.c :-) */
 
 /* keyboard matrix to detect transition */
@@ -408,7 +399,9 @@ static void scan_keyboard( void )
 }
 
 /* handle mouse moves */
-/* shamelessly stolen from machine/mac.c :-) */
+/**
+ * Shamelessly stolen from machine/mac.c :-)
+ */
 static void handle_mouse(int unused)
 {
 	static int last_mx = 0, last_my = 0;
@@ -483,7 +476,9 @@ static void handle_mouse(int unused)
 	}
 }
 
-/* read command from the VIA port A */
+/**
+ * Read command from the VIA port A
+ */
 static void read_COPS_command(int unused)
 {
 	int command;
@@ -642,7 +637,9 @@ static void read_COPS_command(int unused)
 	}
 }
 
-/* this timer callback raises the COPS Ready line, which tells the COPS is about to read a command */
+/**
+ * This timer callback raises the COPS Ready line, which tells the COPS is about to read a command
+ */
 static void set_COPS_ready(int unused)
 {
 	COPS_Ready = TRUE;
@@ -681,20 +678,20 @@ static void unplug_keyboard(void)
 static void plug_keyboard(void)
 {
 	/*
-		possible keyboard IDs according to Lisa Hardware Manual and boot ROM source code
-
-		2 MSBs : "mfg code" (-> 0x80 for Keytronics, 0x00 for "APD")
-		6 LSBs :
-			0x0x : "old US keyboard"
-			0x3f : US keyboard
-			0x3d : Canadian keyboard
-			0x2f : UK
-			0x2e : German
-			0x2d : French
-			0x27 : Swiss-French
-			0x26 : Swiss-German
-			unknown : spanish, US dvorak, italian & swedish
-	*/
+	 * possible keyboard IDs according to Lisa Hardware Manual and boot ROM source code
+	 *
+	 * 2 MSBs : "mfg code" (-> 0x80 for Keytronics, 0x00 for "APD")
+	 * 6 LSBs :
+	 *     0x0x : "old US keyboard"
+	 *     0x3f : US keyboard
+	 *     0x3d : Canadian keyboard
+	 *     0x2f : UK
+	 *     0x2e : German
+	 *     0x2d : French
+	 *     0x27 : Swiss-French
+	 *     0x26 : Swiss-German
+	 *     unknown : spanish, US dvorak, italian & swedish
+	 */
 
 	UINT8 cmd[2] =
 	{
@@ -706,7 +703,9 @@ static void plug_keyboard(void)
 }
 
 
-/* called at power-up */
+/**
+ * Called at power-up
+ */
 static void init_COPS(void)
 {
 	COPS_Ready = FALSE;
@@ -721,11 +720,11 @@ static void init_COPS(void)
 
 /* VIA1 accessors (COPS, sound, and 2 hard disk lines) */
 
-/*
-	PA0-7 (I/O) : VIA <-> COPS data bus
-	CA1 (I) : COPS sending valid data
-	CA2 (O) : VIA -> COPS handshake
-*/
+/**
+ * PA0-7 (I/O) : VIA <-> COPS data bus
+ * CA1 (I) : COPS sending valid data
+ * CA2 (O) : VIA -> COPS handshake
+ */
 static WRITE8_HANDLER(COPS_via_out_a)
 {
 	COPS_command = data;
@@ -739,20 +738,20 @@ static WRITE8_HANDLER(COPS_via_out_ca2)
 	COPS_send_data_if_possible();
 }
 
-/*
-	PB7 (O) : CR* ("Controller Reset", used by hard disk interface) ???
-	PB6 (I) : CRDY ("COPS ready") : set low by the COPS for 20us when it is reading a command
-		from the data bus (command latched at low-to-high transition)
-	PB5 (I/O) : PR* ; as output : "parity error latch reset" (only when CR* and RESET* are
-		inactive) ; as input : low when CR* or RESET are low.
-	PB4 (I) : FDIR (floppy disk interrupt request - the fdc shared RAM should not be accessed
-		unless this bit is 1)
-	PB1-3 (O) : sound volume
-	PB0 (O) : forces disconnection of keyboard and mouse (allows to retrive keyboard ID, etc.)
-
-	CB1 : not used
-	CB2 (O) : sound output
-*/
+/**
+ * PB7 (O) : CR* ("Controller Reset", used by hard disk interface) ???
+ * PB6 (I) : CRDY ("COPS ready") : set low by the COPS for 20us when it is reading a command
+ *     from the data bus (command latched at low-to-high transition)
+ * PB5 (I/O) : PR* ; as output : "parity error latch reset" (only when CR* and RESET* are
+ *     inactive) ; as input : low when CR* or RESET are low.
+ * PB4 (I) : FDIR (floppy disk interrupt request - the fdc shared RAM should not be accessed
+ *     unless this bit is 1)
+ * PB1-3 (O) : sound volume
+ * PB0 (O) : forces disconnection of keyboard and mouse (allows to retrive keyboard ID, etc.)
+ *
+ * CB1 : not used
+ * CB2 (O) : sound output
+ */
 static  READ8_HANDLER(COPS_via_in_b)
 {
 	int val = 0;
@@ -806,23 +805,23 @@ static void COPS_via_irq_func(int val)
 /* VIA2 accessors (hard disk, and a few floppy disk lines) */
 
 /*
-	PA0-7 (I/O) : VIA <-> hard disk data bus (cf PB3)
-	CA1 (I) : hard disk BSY line
-	CA2 (O) : hard disk PSTRB* line
-*/
+ * PA0-7 (I/O) : VIA <-> hard disk data bus (cf PB3)
+ * CA1 (I) : hard disk BSY line
+ * CA2 (O) : hard disk PSTRB* line
+ */
 
-/*
-	PB7 (O) : WCNT line : set contrast latch on low-to-high transition ?
-	PB6 (I) : floppy disk DISK DIAG line
-	PB5 (I) : hard disk data DD0-7 current parity (does not depend on PB2)
-	PB4 (O) : hard disk CMD* line
-	PB3 (O) : hard disk DR/W* line ; controls the direction of the drivers on the data bus
-	PB2 (O) : when low, disables hard disk interface drivers
-	PB1 (I) : hard disk BSY line
-	PB0 (I) : hard disk OCD (Open Cable Detect) line : 0 when hard disk attached
-	CB1 : not used
-	CB2 (I) : current parity latch value
-*/
+/**
+ * PB7 (O) : WCNT line : set contrast latch on low-to-high transition ?
+ * PB6 (I) : floppy disk DISK DIAG line
+ * PB5 (I) : hard disk data DD0-7 current parity (does not depend on PB2)
+ * PB4 (O) : hard disk CMD* line
+ * PB3 (O) : hard disk DR/W* line ; controls the direction of the drivers on the data bus
+ * PB2 (O) : when low, disables hard disk interface drivers
+ * PB1 (I) : hard disk BSY line
+ * PB0 (I) : hard disk OCD (Open Cable Detect) line : 0 when hard disk attached
+ * CB1 : not used
+ * CB2 (I) : current parity latch value
+ */
 static  READ8_HANDLER(parallel_via_in_b)
 {
 	int val = 0;
@@ -834,7 +833,7 @@ static  READ8_HANDLER(parallel_via_in_b)
 	val |= 0x1;
 
 	/* keep busy high to work around a bug??? */
-	//val |= 0x2;
+	/* val |= 0x2; */
 
 	return val;
 }
@@ -844,18 +843,17 @@ static  READ8_HANDLER(parallel_via_in_b)
 
 
 
-/*
-	LISA video emulation
-*/
-
+/**
+ * LISA video emulation
+ */
 VIDEO_START( lisa )
 {
 	return 0;
 }
 
-/*
-	Video update
-*/
+/**
+ * Video update
+ */
 VIDEO_UPDATE( lisa )
 {
 	UINT16 *v;
@@ -968,7 +966,9 @@ static OPBASE_HANDLER (lisa_fdc_OPbaseoverride)
 
 
 /* should save PRAM to file */
-/* TODO : save time difference with host clock, set default date, etc */
+/**
+ * TODO : save time difference with host clock, set default date, etc
+ */
 NVRAM_HANDLER(lisa)
 {
 	if (read_or_write)
@@ -1225,13 +1225,12 @@ void lisa_interrupt(void)
 	scan_keyboard();
 }
 
-/*
-	Lots of fun with the Lisa fdc hardware
-
-	The iwm floppy select line is connected to the drive SEL line in Lisa2 (which is why Lisa 2
-	cannot support 2 floppy drives)...
-*/
-
+/**
+ * Lots of fun with the Lisa fdc hardware
+ *
+ * The iwm floppy select line is connected to the drive SEL line in Lisa2 (which is why Lisa 2
+ * cannot support 2 floppy drives)...
+ */
 INLINE void lisa_fdc_ttl_glue_access(offs_t offset)
 {
 	switch ((offset & 0x000E) >> 1)
@@ -1258,8 +1257,10 @@ INLINE void lisa_fdc_ttl_glue_access(offs_t offset)
 				sony_set_speed(((256-PWM_floppy_motor_speed) * 1.3) + 237);
 			}
 		}
-		/*else
-			MT1 = offset & 1;*/
+		/*
+		 * else
+		 *   MT1 = offset & 1;
+		 */
 		break;
 	case 4:
 	/* forbids access from the 68000 to our RAM */
@@ -1501,8 +1502,10 @@ READ16_HANDLER ( lisa_r )
 				/* this has to be be the least efficient way to read a ROM :-) */
 				/* this emulation is not guaranteed accurate */
 
-				/* problem : due to collisions with video, timings of the LISA CPU
-				are slightly different from timings of a bare 68k */
+				/*
+				 * problem : due to collisions with video, timings of the LISA CPU
+				 * are slightly different from timings of a bare 68k
+				 */
 				/* so we use a kludge... */
 				/* kludge */
 				/* this code assumes the program always tries to read consecutive bytes */
@@ -1510,21 +1513,29 @@ READ16_HANDLER ( lisa_r )
 				static int videoROM_address = 0;
 
 				videoROM_address = (videoROM_address + 1) & 0x7f;
-				/* the BOOT ROM only reads 56 bits, so there must be some wrap-around for
-				videoROM_address <= 56 */
-				/* pixel clock 20MHz, memory access rate 1.25MHz, horizontal clock 22.7kHz
-				according to Apple, which must stand for 1.25MHz/55 = 22727kHz, vertical
-				clock approximately 60Hz, which means there are about 380 lines, including VBlank */
-				/* The values are different on the Mac XL, and I don't know the correct values
-				for sure. */
+				/*
+				 * the BOOT ROM only reads 56 bits, so there must be some wrap-around for
+				 * videoROM_address <= 56
+				 */
+				/*
+				 * pixel clock 20MHz, memory access rate 1.25MHz, horizontal clock 22.7kHz
+				 * according to Apple, which must stand for 1.25MHz/55 = 22727kHz, vertical
+				 * clock approximately 60Hz, which means there are about 380 lines, including VBlank
+				 */
+				/*
+				 * The values are different on the Mac XL, and I don't know the correct values
+				 * for sure.
+				 */
 				if (videoROM_address == ((lisa_features.has_mac_xl_video) ? 48/* ??? */ : 55))
 					videoROM_address = 0;
 
-				/* Something appears to be wrong with the timings, since we expect to read the
-				2nd half when v-syncing, i.e. for lines beyond the 431th or 364th one (provided
-				there are no additionnal margins).
-				This is caused by the fact that 68k timings are wrong (memory accesses are
-				interlaced with the video hardware, which is not emulated). */
+				/*
+				 * Something appears to be wrong with the timings, since we expect to read the
+				 * 2nd half when v-syncing, i.e. for lines beyond the 431th or 364th one (provided
+				 * there are no additionnal margins).
+				 * This is caused by the fact that 68k timings are wrong (memory accesses are
+				 * interlaced with the video hardware, which is not emulated).
+				 */
 				if (lisa_features.has_mac_xl_video)
 				{
 					if ((time_in_frame >= 374) && (time_in_frame <= 392))	/* these values have not been tested */
@@ -1726,30 +1737,28 @@ WRITE16_HANDLER ( lisa_w )
 }
 
 
-/**************************************************************************************\
-* I/O Slot Memory                                                                      *
-*                                                                                      *
-* 000000 - 001FFF Slot 0 Low  Decode                                                   *
-* 002000 - 003FFF Slot 0 High Decode                                                   *
-* 004000 - 005FFF Slot 1 Low  Decode                                                   *
-* 006000 - 007FFF Slot 1 High Decode                                                   *
-* 008000 - 009FFF Slot 2 Low  Decode                                                   *
-* 00A000 - 00BFFF Slot 2 High Decode                                                   *
-* 00C000 - 00CFFF Floppy Disk Controller shared RAM                                    *
-*   00c001-00c7ff floppy disk control                                                  *
-* 00D000 - 00DFFF I/O Board Devices                                                    *
-*   00d000-00d3ff serial ports control                                                 *
-*   00d800-00dbff paralel port                                                         *
-*   00dc00-00dfff keyboard/mouse cops via                                              *
-* 00E000 - 00FFFF CPU Board Devices                                                    *
-*   00e000-00e01e cpu board control                                                    *
-*   00e01f-00e7ff unused                                                               *
-*   00e8xx-video address latch                                                         *
-*   00f0xx memory error address latch                                                  *
-*   00f8xx status register                                                             *
-*                                                                                      *
-\**************************************************************************************/
-
+/**
+ * I/O Slot Memory
+ *
+ * 000000 - 001FFF Slot 0 Low  Decode
+ * 002000 - 003FFF Slot 0 High Decode
+ * 004000 - 005FFF Slot 1 Low  Decode
+ * 006000 - 007FFF Slot 1 High Decode
+ * 008000 - 009FFF Slot 2 Low  Decode
+ * 00A000 - 00BFFF Slot 2 High Decode
+ * 00C000 - 00CFFF Floppy Disk Controller shared RAM
+ *   00c001-00c7ff floppy disk control
+ * 00D000 - 00DFFF I/O Board Devices
+ *   00d000-00d3ff serial ports control
+ *   00d800-00dbff paralel port
+ *   00dc00-00dfff keyboard/mouse cops via
+ * 00E000 - 00FFFF CPU Board Devices
+ *   00e000-00e01e cpu board control
+ *   00e01f-00e7ff unused
+ *   00e8xx-video address latch
+ *   00f0xx memory error address latch
+ *   00f8xx status register
+ */
 INLINE void cpu_board_control_access(offs_t offset)
 {
 	switch ((offset & 0x03ff) << 1)
@@ -1846,9 +1855,11 @@ static READ16_HANDLER ( lisa_IO_r )
 			switch ((offset & 0x0600) >> 9)
 			{
 			case 0:	/* serial ports control */
-				/*SCCBCTL	        .EQU    $FCD241	        ;SCC channel B control
-				ACTL	        .EQU    2	        ;offset to SCC channel A control
-				SCCDATA	        .EQU    4	        ;offset to SCC data regs*/
+				/*
+				 * SCCBCTL           .EQU    $FCD241         ;SCC channel B control
+				 * ACTL            .EQU    2           ;offset to SCC channel A control
+				 * SCCDATA         .EQU    4           ;offset to SCC data regs
+				 */
 				break;
 
 			case 2:	/* parallel port */
@@ -1967,8 +1978,10 @@ static WRITE16_HANDLER ( lisa_IO_w )
 		case 0x1:	/* Video Address Latch */
 			COMBINE_DATA(& video_address_latch);
 			videoram_ptr = ((UINT16 *)lisa_ram_ptr) + ((video_address_latch << 6) & 0xfc000);
-			/*logerror("video address latch %X -> base address %X\n", video_address_latch,
-							(video_address_latch << 7) & 0x1f8000);*/
+			/*
+			 * logerror("video address latch %X -> base address %X\n", video_address_latch,
+			 *               (video_address_latch << 7) & 0x1f8000);
+			 */
 			break;
 		}
 		break;

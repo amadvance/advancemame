@@ -123,9 +123,9 @@ static void draw_status( mame_bitmap *bitmap )
 static void draw_background( mame_bitmap *bitmap )
 {
 /*
-    ROM B1.2C contains 256 tilemaps defining 4x4 configurations of
-    the tiles in ROM B2.2B
-*/
+ * ROM B1.2C contains 256 tilemaps defining 4x4 configurations of
+ * the tiles in ROM B2.2B
+ */
 	unsigned char *tile_data = memory_region(REGION_GFX2);
 	const gfx_element *gfx = Machine->gfx[1];
 	int offs;

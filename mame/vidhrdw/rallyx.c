@@ -1,33 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-The video mixer of this hardware is peculiar.
-
-There are two 16-colors palette banks: the first is used for characters and
-sprites, the second for "bullets".
-
-When a bullet is on screen, it selects the second palette bank and replaces
-the bottom 2 bits of the tile palette entry with its own, while leaving the
-other 2 bits untouched. Therefore, in theory a bullet could have 4 different
-colors depending on the color of the background it is drawn over; but none
-of the games use this peculiarity, since the bullet palette is just the same
-colors repeated four time. This is NOT emulated.
-
-When there is a sprite under the bullet, the palette bank is changed, but the
-palette entry number is NOT changed; therefore, the sprite pixels that are
-covered by the bullet just change bank. This is emulated by first drawing the
-bullets normally, then drawing the sprites (with pdrawgfx so they are not
-drawn over high priority tiles), then drawing the pullets again in
-TRANSPARENCY_PEN_TABLE mode, so that bullets not covered by sprites remain
-the same while the others alter the sprite color.
-
-
-The tile/sprite priority is controlled by the top bit of the tile color code.
-This feature seems to be disabled in Jungler, probably because that game
-needs more color combination to render its graphics.
-
-***************************************************************************/
+/*
+ * The video mixer of this hardware is peculiar.
+ *
+ * There are two 16-colors palette banks: the first is used for characters and
+ * sprites, the second for "bullets".
+ *
+ * When a bullet is on screen, it selects the second palette bank and replaces
+ * the bottom 2 bits of the tile palette entry with its own, while leaving the
+ * other 2 bits untouched. Therefore, in theory a bullet could have 4 different
+ * colors depending on the color of the background it is drawn over; but none
+ * of the games use this peculiarity, since the bullet palette is just the same
+ * colors repeated four time. This is NOT emulated.
+ *
+ * When there is a sprite under the bullet, the palette bank is changed, but the
+ * palette entry number is NOT changed; therefore, the sprite pixels that are
+ * covered by the bullet just change bank. This is emulated by first drawing the
+ * bullets normally, then drawing the sprites (with pdrawgfx so they are not
+ * drawn over high priority tiles), then drawing the pullets again in
+ * TRANSPARENCY_PEN_TABLE mode, so that bullets not covered by sprites remain
+ * the same while the others alter the sprite color.
+ *
+ * The tile/sprite priority is controlled by the top bit of the tile color code.
+ * This feature seems to be disabled in Jungler, probably because that game
+ * needs more color combination to render its graphics.
+ */
 
 #include "driver.h"
 
@@ -90,26 +87,24 @@ DRIVER_INIT( commsega )
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs.
-
-  Rally X has one 32x8 palette PROM and one 256x4 color lookup table PROM.
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-  In Rally-X there is a 1 kohm pull-down on B only, in Locomotion the
-  1 kohm pull-down is an all three RGB outputs.
-
-***************************************************************************/
+/**
+ * Convert the color PROMs.
+ *
+ * Rally X has one 32x8 palette PROM and one 256x4 color lookup table PROM.
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ *
+ * In Rally-X there is a 1 kohm pull-down on B only, in Locomotion the
+ * 1 kohm pull-down is an all three RGB outputs.
+ */
 PALETTE_INIT( rallyx )
 {
 	int i;
@@ -187,13 +182,9 @@ PALETTE_INIT( rallyx )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
-/* the video RAM has space for 32x32 tiles and is only partially used for the radar */
+/**
+ * The video RAM has space for 32x32 tiles and is only partially used for the radar
+ */
 static UINT32 fg_tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	return col + (row << 5);
@@ -247,12 +238,9 @@ static void locomotn_fg_get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( rallyx )
 {
 	int i;
@@ -342,12 +330,6 @@ VIDEO_START( rallyx )
 
 
 
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
-
 WRITE8_HANDLER( rallyx_videoram_w )
 {
 	if (rallyx_videoram[offset] != data)
@@ -377,14 +359,11 @@ WRITE8_HANDLER( tactcian_starson_w )
 
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void plot_star(mame_bitmap *bitmap, const rectangle *cliprect, int x, int y, int color)
 {
 	int bpen = Machine->pens[0];
@@ -521,12 +500,13 @@ static void locomotn_draw_bullets( mame_bitmap *bitmap, const rectangle *cliprec
 		int x,y;
 
 
-		/* it looks like in commsega the addresses used are
-           a000-a003  a004-a00f
-           8020-8023  8034-803f
-           8820-8823  8834-883f
-           so 8024-8033 and 8824-8833 are not used
-        */
+		/*
+		 * it looks like in commsega the addresses used are
+		 * a000-a003  a004-a00f
+		 * 8020-8023  8034-803f
+		 * 8820-8823  8834-883f
+		 * so 8024-8033 and 8824-8833 are not used
+		 */
 
 		x = rallyx_radarx[offs] + ((~rallyx_radarattr[offs & 0x0f] & 0x08) << 5);
 		y = 252 - rallyx_radary[offs];
@@ -546,8 +526,10 @@ static void locomotn_draw_bullets( mame_bitmap *bitmap, const rectangle *cliprec
 
 VIDEO_UPDATE( rallyx )
 {
-	/* the radar tilemap is just 8x32. We rely on the tilemap code to repeat it across
-       the screen, and clip it to only the position where it is supposed to be shown */
+	/*
+	 * the radar tilemap is just 8x32. We rely on the tilemap code to repeat it across
+	 * the screen, and clip it to only the position where it is supposed to be shown
+	 */
 	rectangle fg_clip = *cliprect;
 	rectangle bg_clip = *cliprect;
 	if (flip_screen)

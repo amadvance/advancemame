@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-Time Limit (c) 1983 Chuo
-Progress   (c) 1984 Chuo
-
-driver by Ernesto Corvi
-
-Notes:
-- Sprite colors are wrong (missing colortable?)
-
-***************************************************************************/
+/*
+ * Time Limit (c) 1983 Chuo
+ * Progress   (c) 1984 Chuo
+ *
+ * driver by Ernesto Corvi
+ *
+ * Notes:
+ * - Sprite colors are wrong (missing colortable?)
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -28,8 +26,6 @@ extern WRITE8_HANDLER( timelimt_scroll_x_lsb_w );
 
 extern UINT8 *timelimt_bg_videoram;
 extern size_t timelimt_bg_videoram_size;
-
-/***************************************************************************/
 
 static int nmi_enabled = 0;
 
@@ -108,8 +104,6 @@ static ADDRESS_MAP_START( writeport_sound, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x8e, 0x8e) AM_WRITE(AY8910_control_port_1_w)
 	AM_RANGE(0x8f, 0x8f) AM_WRITE(AY8910_write_port_1_w)
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 INPUT_PORTS_START( timelimt )
 	PORT_START_TAG("IN0")
@@ -201,8 +195,6 @@ INPUT_PORTS_START( progress )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/***************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -243,8 +235,6 @@ static const gfx_decode progress_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/***************************************************************************/
-
 static struct AY8910interface ay8910_interface =
 {
 	soundlatch_r
@@ -254,8 +244,6 @@ static INTERRUPT_GEN( timelimt_irq ) {
 	if ( nmi_enabled )
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
-
-/***************************************************************************/
 
 static MACHINE_DRIVER_START( timelimt )
 
@@ -309,12 +297,6 @@ static MACHINE_DRIVER_START( progress )
 	MDRV_COLORTABLE_LENGTH(96)
 
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game ROM(s)
-
-***************************************************************************/
 
 ROM_START( timelimt )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* ROMs */

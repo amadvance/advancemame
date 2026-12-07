@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -99,13 +95,11 @@ WRITE8_HANDLER( finalizr_videoctrl_w )
 
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( finalizr )
 {
 	int offs;
@@ -167,7 +161,7 @@ VIDEO_UPDATE( finalizr )
 			code = sr[offs] + ((sr[offs+1] & 0x0f) << 8);
 			color = ((sr[offs+1] & 0xf0)>>4);
 
-//          (sr[offs+4] & 0x02) is used, meaning unknown
+/* (sr[offs+4] & 0x02) is used, meaning unknown */
 
 			switch (sr[offs+4] & 0x1c)
 			{

@@ -1,316 +1,299 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/*******************************************************************************
- Welltris (c)1991 Video System
-
-********************************************************************************
- hardware is similar to aerofgt.c but with slightly different sprites, sound,
- and an additional 'pixel' layer used for the backdrops
-
- Driver by David Haywood, with help from Steph from The Ultimate Patchers
- Thanks to the authors of aerofgt.c and fromance.c on which most of this is
- based
-********************************************************************************
-OW-13 CPU
-
-CPU  : MC68000P10
-Sound: Z80 YM2610 YM3016
-OSC  : 14.31818MHz (X1), 12.000MHz (X2),
-       8.000MHz (X3), 20.0000MHz (OSC1)
-
-ROMs:
-j1.7 - Main programs (271000 compatible onetime)
-j2.8 /
-
-lh532j11.9  - Data
-lh532j10.10 /
-
-3.144 - Sound program (27c1000)
-
-lh534j09.123 - Samples
-lh534j10.124 |
-lh534j11.126 /
-
-lh534j12.77 - BG chr.
-
-046.93 - OBJ chr.
-048.94 /
-
-PALs (16L8):
-ow13-1.1
-ow13-2.2
-ow13-3.97
-ow13-4.115
-
-Custom chips:
-V-SYSTEM C7-01 GGA
-VS8905 6620 9039 ABBA
-V-SYSTEM VS8904 GGB
-V-SYSTEM VS8803 6082 9040 EBBB
-
-********************************************************************************
-
- its impossible to know what some of the video registers do due to lack of
- evidence (bg palette has a selector, but i'm not sure which ... test mode
- colours use different palette on rgb test
-
-********************************************************************************
-
- Info from Steph (a lot of thanks to him for looking at this)
- ---------------
-
-
-The main thing is that, as in 'ridleofp', there is some code that could be used
-if there was no "brute hack" in the code to never use it ...
-
-The "brute hack" is there :
-
-00B91C: 0000 0030                ori.b   #$30, D0
-
-Replace with 0x4e714e71 and you'll be able to test the "hidden features" .
-* See #define in driver, maybe there are other versions of the game?..
-
-Dip Switch 1 is read from $f00d and is stored at $8802, while Switch 2 is read from
-$f00f and is stored at $8803 ...
-
-"DIPSW 2-5" (bit 4 of DSW2) is tested at address 0x007a18 :
-
-00A718: 0838 0004 8803           btst    #$4, $8803.w
-
-I haven't been able to figure out what this Dip Switch does as I haven't found a way
-to call the routine that seems to start at 0x00a710 8( If you find ANY infos, please
-let me know ...
-
-"DIPSW 2-6" (bit 5 of DSW2) is probably one of the most "important" Dip Switch, as
-it sets the maximum player from 2 (when OFF) to 4 (when ON) ... Watch the "attract
-mode" to see how the game looks like ...
-
-
-Differences between 2 players and 4 players mode :
-
-1) 2 players mode (DIPSW 2-5 is OFF)
-
-There are 2 coin slots (each one has its own coinage), there are only 2 "Start" buttons
-and 2 sets of controls :
-
-  1  "P1 Start"
-  2  "P2 Start"
-  3  no effect
-  4  no effect
-  5  "Coin 1"  (reads "DIPSW 1-1" to "DIPSW 1-4")
-  6  "Coin 2"  (reads "DIPSW 1-5" to "DIPSW 1-8")
-  7  no effect (in fact, calls the routine (see below) but doesn't add credits)
-  8  no effect
-  0  "Service" (adds 1 credit)
-
-  P1 and P2 controls are OK, while P3 and P4 controls have no effect (and you can't
-  even test them !) ...
-
-In a 2 players game, the players can move their pieces on the following walls :
-
-  P1  West and South walls
-  P2  East and North walls
-
-"DIPSW 2-3" determines how many credits are needed for a 2 players game :
-
-  ON   2 (this should be the default value)
-  OFF  1
-
-Note that in a 2 players game, "PLAYER 1" is displayed twice ...
-
-2) 4 players mode  (DIPSW 2-5 is ON)
-
-There are 4 coin slots (each one using the SAME coinage), there are 4 "Start" buttons
-and 4 sets of controls :
-
-  1  used only in "test mode"
-  2  used only in "test mode"
-  3  used only in "test mode"
-  4  used only in "test mode"
-  5  "Coin 1"  (reads "DIPSW 1-1" to "DIPSW 1-4")
-  6  "Coin 2"  (reads "DIPSW 1-1" to "DIPSW 1-4")
-  7  "Coin 3"  (reads "DIPSW 1-1" to "DIPSW 1-4")
-  8  "Coin 4"  (reads "DIPSW 1-1" to "DIPSW 1-4")
-  0  "Service" (adds 1 credit)
-
-  P1 to P4 controls are OK ...
-
-You can test ALL these inputs when you are in the "test mode" : even if you don't see
-the ones for players 3 and 4 when you reboot, they will "appear" once you press the key !
-However "DISPW 2-4" and ""DISPW 2-5" will still display "N.C." ("Not Connected" ?)
-followed by OFF or ON ...
-
-While in the "test mode", the controls will be shown with an arrow :
-
-  MAME key    player 3 display    player 4 display
-
-    Up              Right               Left
-    Down            Left                Right
-    Left            Up                  Down
-    Right           Down                Up
-
-Note that I haven't been able to find where the "Tilt" key was mapped ...
-
-In a 4 players game, each player can move his pieces on ONE following wall :
-
-  P1  North wall
-  P2  East  wall
-  P3  South wall
-  P4  West  wall
-
-When 1 credit is inserted, a timer appears to wait for players to enter the game, and
-it's IMPOSSIBLE to start a DEF_STR( Normal ) 1 player game (with the 4 walls) ...
-
-To select a player, press one of his 2 buttons ...
-
-"DIPSW 2-3" is VERY important here :
-
-  - When it's OFF, only player 1 can play, the number of credits is decremented when
-    you press the player buttons ... If you wait until timer reaches 0 without selecting
-    a player, 1 credit will be substracted, and you'll start a game with player 1 ...
-  - When it's ON, 1 credit will be automatically substracted, then the 4 players can
-    play by pressing one of their buttons ... If you wait until timer reaches 0 without
-    selecting a player, you'll start a game with player 1 ...
-
-"Unfortunately", it's an endless game, has you have NO penalty when a piece can't be
-placed 8( Also note that there is NO possibility to "join in" once the game has started ...
-
-
-Some useful addresses :
-
-  0xff803a ($803a) : credits
-
-Even if display is limited to 9, there doesn't seem to be any limit to the real number
-of credits ...
-
-  0xff803b ($803b) : credits that will be added to $803a when you press '6'
-  0xff803c ($803c) : credits that will be added to $803a when you press '7'
-  0xff803d ($803d) : credits that will be added to $803a when you press '8'
-  0xff803e ($803e) : credits that will be added to $803a when you press '0'
-
-These credits will be added by routine described below ...
-
-  0xff8959 ($8959) : "handicap" for player 1 (in a 1 or 2 players game)
-  0xff89d9 ($89d9) : "handicap" for player 2 (in a 2 players game only)
-
-"Handicap" range is 0x00 (piece fall from the top of the well) to 0x0c (when the game
-is over) ... To end a game quickly for a player, set his value to 0x0b and wait until
-a piece can't be placed ...
-
-
-Some useful routines :
-
-  $b080 : initialisation
-
-When this routine is called with A4 = $400 (at $2466), it determines which routine will
-be called when a coin is inserted ... It stores 0x0490 at 0xff8026 ($8026), then it
-calls routine at $414 which tests "DIPSW 2-5" ... If it's ON, it stores 0x04a2 ...
-
-Then it stores addresses of routines to add credits according to "DIPSW 1-1" to
-"DIPSW 1-4" (stored at 0xff802a ($802a)), and to "DIPSW 1-5" to "DIPSW 1-8" (stored at
-0xff802e ($802e)) ...
-
-  $490 : reads coins inputs ("2 players mode")
-
-This routines reads "Coin 1" status, and adds credits according to routine stored at
-0xff802a ($802a) ... Then it reads "Coin 2" status, and adds credits according to
-routine stored at 0xff802e ($802e) ...
-
-  $4a2 : reads coins inputs ("4 players mode")
-
-This routines reads status of the 4 "Coin", and adds credits according to routine
-stored at 0xff802a ($802a) ...
-
-  $50c : read status of a "Coin" button
-
-This routines checks if value is <> 0x00 ... If this is the case, the routine that adds
-credits is called, and the value is reset to 0x00 ...
-
-  $ba36 : determines "Coin" status
-
-This routines splits the inputs into consecutive addresses : if the button is pressed,
-0x01 will be added :
-
-  - status of "Coin 1"  is stored at address 0xff8030 ($8030)
-  - status of "Coin 2"  is stored at address 0xff8031 ($8031)
-  - status of "Coin 3"  is stored at address 0xff8032 ($8032)
-  - status of "Coin 4"  is stored at address 0xff8033 ($8033)
-  - status of "Service" is stored at address 0xff8034 ($8034)
-
-  $9002 : checks "1 Player Start" and "2 Players Start" buttons
-
-  $9018 : "1 Player Start" button is pressed
-
-If enough credits, the number of credits is decremented by 1 ...
-
-  $9056 : "2 Player Start" button is pressed
-
-If enough credits, the number of credits is decremented by 1 or 2, depending of
-"DIPSW 2-3" ...
-
-  $90ce : reads status of "DIPSW 2-3" Dip Switch
-
-This routine determines how many credits (1 or 2) are needed for a 2 players game ...
-
-  $b908 : stores Dip Switches in memory
-
-  $b91c : "brute hack" to disable "4 players mode" features
-
-  $b924 : reads status of "DIPSW 2-7" Dip Switch for "screen flipping" support ...
-
-  $9962 : reads status of "DIPSW 2-4" Dip Switch for "demo sounds" support ...
-
-  $cf70 : sound routine
-
-There are read/writes on bit 7 of 0xfff009 ($f009) ...
-
-*/
-/*******************************************************************************
-
-    Miyasu Nonki no Quiz 18-Kin (Japan)
-    (c)1992 EIM
-
-    Added by Takahiro Nogi <nogi@kt.rim.or.jp> 2003/08/15 -
-
-
-Board:  OW-13 CPU
-CPU:    68000-10
-        Z80-B
-Sound:  YM2610
-OSC:    20.00000MHz
-        14.31818MHz
-        12.000MHz
-        8.000MHz
-Custom: C7-01 GGA
-        VS8803
-        VS8904
-        VS8905
-
-
-1-IC8.BIN    main prg.
-2-IC7.BIN
-IC10.BIN
-IC9.BIN
-
-3-IC144.BIN  sound prg.
-
-IC123.BIN    samples
-IC124.BIN
-IC126.BIN
-
-IC77.BIN     BG chr.
-IC78.BIN
-IC79.BIN
-
-IC93.BIN     OBJ chr.
-IC94.BIN
-
-
-TODO:
-
-- Couldn't figure out sprite table initialize routine, so I initialize it manually.
-
-*******************************************************************************/
+/*
+ *  Welltris (c)1991 Video System
+ *
+ *  hardware is similar to aerofgt.c but with slightly different sprites, sound,
+ *  and an additional 'pixel' layer used for the backdrops
+ *
+ *  Driver by David Haywood, with help from Steph from The Ultimate Patchers
+ *  Thanks to the authors of aerofgt.c and fromance.c on which most of this is
+ *  based
+ * OW-13 CPU
+ *
+ * CPU  : MC68000P10
+ * Sound: Z80 YM2610 YM3016
+ * OSC  : 14.31818MHz (X1), 12.000MHz (X2),
+ *        8.000MHz (X3), 20.0000MHz (OSC1)
+ *
+ * ROMs:
+ * j1.7 - Main programs (271000 compatible onetime)
+ * j2.8 /
+ *
+ * lh532j11.9  - Data
+ * lh532j10.10 /
+ *
+ * 3.144 - Sound program (27c1000)
+ *
+ * lh534j09.123 - Samples
+ * lh534j10.124 |
+ * lh534j11.126 /
+ *
+ * lh534j12.77 - BG chr.
+ *
+ * 046.93 - OBJ chr.
+ * 048.94 /
+ *
+ * PALs (16L8):
+ * ow13-1.1
+ * ow13-2.2
+ * ow13-3.97
+ * ow13-4.115
+ *
+ * Custom chips:
+ * V-SYSTEM C7-01 GGA
+ * VS8905 6620 9039 ABBA
+ * V-SYSTEM VS8904 GGB
+ * V-SYSTEM VS8803 6082 9040 EBBB
+ *
+ *  its impossible to know what some of the video registers do due to lack of
+ *  evidence (bg palette has a selector, but i'm not sure which ... test mode
+ *  colours use different palette on rgb test
+ *
+ *  Info from Steph (a lot of thanks to him for looking at this)
+ *
+ * The main thing is that, as in 'ridleofp', there is some code that could be used
+ * if there was no "brute hack" in the code to never use it ...
+ *
+ * The "brute hack" is there :
+ *
+ * 00B91C: 0000 0030                ori.b   #$30, D0
+ *
+ * Replace with 0x4e714e71 and you'll be able to test the "hidden features" .
+ * * See #define in driver, maybe there are other versions of the game?..
+ *
+ * Dip Switch 1 is read from $f00d and is stored at $8802, while Switch 2 is read from
+ * $f00f and is stored at $8803 ...
+ *
+ * "DIPSW 2-5" (bit 4 of DSW2) is tested at address 0x007a18 :
+ *
+ * 00A718: 0838 0004 8803           btst    #$4, $8803.w
+ *
+ * I haven't been able to figure out what this Dip Switch does as I haven't found a way
+ * to call the routine that seems to start at 0x00a710 8( If you find ANY infos, please
+ * let me know ...
+ *
+ * "DIPSW 2-6" (bit 5 of DSW2) is probably one of the most "important" Dip Switch, as
+ * it sets the maximum player from 2 (when OFF) to 4 (when ON) ... Watch the "attract
+ * mode" to see how the game looks like ...
+ *
+ * Differences between 2 players and 4 players mode :
+ *
+ * 1) 2 players mode (DIPSW 2-5 is OFF)
+ *
+ * There are 2 coin slots (each one has its own coinage), there are only 2 "Start" buttons
+ * and 2 sets of controls :
+ *
+ *   1  "P1 Start"
+ *   2  "P2 Start"
+ *   3  no effect
+ *   4  no effect
+ *   5  "Coin 1"  (reads "DIPSW 1-1" to "DIPSW 1-4")
+ *   6  "Coin 2"  (reads "DIPSW 1-5" to "DIPSW 1-8")
+ *   7  no effect (in fact, calls the routine (see below) but doesn't add credits)
+ *   8  no effect
+ *   0  "Service" (adds 1 credit)
+ *
+ *   P1 and P2 controls are OK, while P3 and P4 controls have no effect (and you can't
+ *   even test them !) ...
+ *
+ * In a 2 players game, the players can move their pieces on the following walls :
+ *
+ *   P1  West and South walls
+ *   P2  East and North walls
+ *
+ * "DIPSW 2-3" determines how many credits are needed for a 2 players game :
+ *
+ *   ON   2 (this should be the default value)
+ *   OFF  1
+ *
+ * Note that in a 2 players game, "PLAYER 1" is displayed twice ...
+ *
+ * 2) 4 players mode  (DIPSW 2-5 is ON)
+ *
+ * There are 4 coin slots (each one using the SAME coinage), there are 4 "Start" buttons
+ * and 4 sets of controls :
+ *
+ *   1  used only in "test mode"
+ *   2  used only in "test mode"
+ *   3  used only in "test mode"
+ *   4  used only in "test mode"
+ *   5  "Coin 1"  (reads "DIPSW 1-1" to "DIPSW 1-4")
+ *   6  "Coin 2"  (reads "DIPSW 1-1" to "DIPSW 1-4")
+ *   7  "Coin 3"  (reads "DIPSW 1-1" to "DIPSW 1-4")
+ *   8  "Coin 4"  (reads "DIPSW 1-1" to "DIPSW 1-4")
+ *   0  "Service" (adds 1 credit)
+ *
+ *   P1 to P4 controls are OK ...
+ *
+ * You can test ALL these inputs when you are in the "test mode" : even if you don't see
+ * the ones for players 3 and 4 when you reboot, they will "appear" once you press the key !
+ * However "DISPW 2-4" and ""DISPW 2-5" will still display "N.C." ("Not Connected" ?)
+ * followed by OFF or ON ...
+ *
+ * While in the "test mode", the controls will be shown with an arrow :
+ *
+ *   MAME key    player 3 display    player 4 display
+ *
+ *     Up              Right               Left
+ *     Down            Left                Right
+ *     Left            Up                  Down
+ *     Right           Down                Up
+ *
+ * Note that I haven't been able to find where the "Tilt" key was mapped ...
+ *
+ * In a 4 players game, each player can move his pieces on ONE following wall :
+ *
+ *   P1  North wall
+ *   P2  East  wall
+ *   P3  South wall
+ *   P4  West  wall
+ *
+ * When 1 credit is inserted, a timer appears to wait for players to enter the game, and
+ * it's IMPOSSIBLE to start a DEF_STR( Normal ) 1 player game (with the 4 walls) ...
+ *
+ * To select a player, press one of his 2 buttons ...
+ *
+ * "DIPSW 2-3" is VERY important here :
+ *
+ *   - When it's OFF, only player 1 can play, the number of credits is decremented when
+ *     you press the player buttons ... If you wait until timer reaches 0 without selecting
+ *     a player, 1 credit will be substracted, and you'll start a game with player 1 ...
+ *   - When it's ON, 1 credit will be automatically substracted, then the 4 players can
+ *     play by pressing one of their buttons ... If you wait until timer reaches 0 without
+ *     selecting a player, you'll start a game with player 1 ...
+ *
+ * "Unfortunately", it's an endless game, has you have NO penalty when a piece can't be
+ * placed 8( Also note that there is NO possibility to "join in" once the game has started ...
+ *
+ * Some useful addresses :
+ *
+ *   0xff803a ($803a) : credits
+ *
+ * Even if display is limited to 9, there doesn't seem to be any limit to the real number
+ * of credits ...
+ *
+ *   0xff803b ($803b) : credits that will be added to $803a when you press '6'
+ *   0xff803c ($803c) : credits that will be added to $803a when you press '7'
+ *   0xff803d ($803d) : credits that will be added to $803a when you press '8'
+ *   0xff803e ($803e) : credits that will be added to $803a when you press '0'
+ *
+ * These credits will be added by routine described below ...
+ *
+ *   0xff8959 ($8959) : "handicap" for player 1 (in a 1 or 2 players game)
+ *   0xff89d9 ($89d9) : "handicap" for player 2 (in a 2 players game only)
+ *
+ * "Handicap" range is 0x00 (piece fall from the top of the well) to 0x0c (when the game
+ * is over) ... To end a game quickly for a player, set his value to 0x0b and wait until
+ * a piece can't be placed ...
+ *
+ * Some useful routines :
+ *
+ *   $b080 : initialisation
+ *
+ * When this routine is called with A4 = $400 (at $2466), it determines which routine will
+ * be called when a coin is inserted ... It stores 0x0490 at 0xff8026 ($8026), then it
+ * calls routine at $414 which tests "DIPSW 2-5" ... If it's ON, it stores 0x04a2 ...
+ *
+ * Then it stores addresses of routines to add credits according to "DIPSW 1-1" to
+ * "DIPSW 1-4" (stored at 0xff802a ($802a)), and to "DIPSW 1-5" to "DIPSW 1-8" (stored at
+ * 0xff802e ($802e)) ...
+ *
+ *   $490 : reads coins inputs ("2 players mode")
+ *
+ * This routines reads "Coin 1" status, and adds credits according to routine stored at
+ * 0xff802a ($802a) ... Then it reads "Coin 2" status, and adds credits according to
+ * routine stored at 0xff802e ($802e) ...
+ *
+ *   $4a2 : reads coins inputs ("4 players mode")
+ *
+ * This routines reads status of the 4 "Coin", and adds credits according to routine
+ * stored at 0xff802a ($802a) ...
+ *
+ *   $50c : read status of a "Coin" button
+ *
+ * This routines checks if value is <> 0x00 ... If this is the case, the routine that adds
+ * credits is called, and the value is reset to 0x00 ...
+ *
+ *   $ba36 : determines "Coin" status
+ *
+ * This routines splits the inputs into consecutive addresses : if the button is pressed,
+ * 0x01 will be added :
+ *
+ *   - status of "Coin 1"  is stored at address 0xff8030 ($8030)
+ *   - status of "Coin 2"  is stored at address 0xff8031 ($8031)
+ *   - status of "Coin 3"  is stored at address 0xff8032 ($8032)
+ *   - status of "Coin 4"  is stored at address 0xff8033 ($8033)
+ *   - status of "Service" is stored at address 0xff8034 ($8034)
+ *
+ *   $9002 : checks "1 Player Start" and "2 Players Start" buttons
+ *
+ *   $9018 : "1 Player Start" button is pressed
+ *
+ * If enough credits, the number of credits is decremented by 1 ...
+ *
+ *   $9056 : "2 Player Start" button is pressed
+ *
+ * If enough credits, the number of credits is decremented by 1 or 2, depending of
+ * "DIPSW 2-3" ...
+ *
+ *   $90ce : reads status of "DIPSW 2-3" Dip Switch
+ *
+ * This routine determines how many credits (1 or 2) are needed for a 2 players game ...
+ *
+ *   $b908 : stores Dip Switches in memory
+ *
+ *   $b91c : "brute hack" to disable "4 players mode" features
+ *
+ *   $b924 : reads status of "DIPSW 2-7" Dip Switch for "screen flipping" support ...
+ *
+ *   $9962 : reads status of "DIPSW 2-4" Dip Switch for "demo sounds" support ...
+ *
+ *   $cf70 : sound routine
+ *
+ * There are read/writes on bit 7 of 0xfff009 ($f009) ...
+ */
+/*
+ *     Miyasu Nonki no Quiz 18-Kin (Japan)
+ *     (c)1992 EIM
+ *
+ *     Added by Takahiro Nogi <nogi@kt.rim.or.jp> 2003/08/15 -
+ *
+ * Board:  OW-13 CPU
+ * CPU:    68000-10
+ *         Z80-B
+ * Sound:  YM2610
+ * OSC:    20.00000MHz
+ *         14.31818MHz
+ *         12.000MHz
+ *         8.000MHz
+ * Custom: C7-01 GGA
+ *         VS8803
+ *         VS8904
+ *         VS8905
+ *
+ * 1-IC8.BIN    main prg.
+ * 2-IC7.BIN
+ * IC10.BIN
+ * IC9.BIN
+ *
+ * 3-IC144.BIN  sound prg.
+ *
+ * IC123.BIN    samples
+ * IC124.BIN
+ * IC126.BIN
+ *
+ * IC77.BIN     BG chr.
+ * IC78.BIN
+ * IC79.BIN
+ *
+ * IC93.BIN     OBJ chr.
+ * IC94.BIN
+ *
+ * TODO:
+ *
+ * - Couldn't figure out sprite table initialize routine, so I initialize it manually.
+ */
 
 #define WELLTRIS_4P_HACK 0
 
@@ -398,8 +381,8 @@ static ADDRESS_MAP_START( welltris_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xfff002, 0xfff003) AM_WRITE(welltris_gfxbank_w)
 	AM_RANGE(0xfff004, 0xfff007) AM_WRITE(welltris_scrollreg_w)
 	AM_RANGE(0xfff008, 0xfff009) AM_WRITE(sound_command_w)
-	AM_RANGE(0xfff00c, 0xfff00d) AM_WRITE(MWA16_NOP)		// ??
-	AM_RANGE(0xfff00e, 0xfff00f) AM_WRITE(MWA16_NOP)		// ??
+	AM_RANGE(0xfff00c, 0xfff00d) AM_WRITE(MWA16_NOP)		/* ?? */
+	AM_RANGE(0xfff00e, 0xfff00f) AM_WRITE(MWA16_NOP)		/* ?? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -465,8 +448,10 @@ INPUT_PORTS_START( welltris )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 #if WELLTRIS_4P_HACK
-	/* These can actually be read in the test mode even if they're not used by the game without patching the code
-       might be useful if a real 4 player version ever turns up if it was ever produced */
+	/*
+	 * These can actually be read in the test mode even if they're not used by the game without patching the code
+	 * might be useful if a real 4 player version ever turns up if it was ever produced
+	 */
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(3)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(3)
@@ -564,7 +549,7 @@ INPUT_PORTS_START( welltris )
 	PORT_DIPSETTING(      0x0002, DEF_STR( Easy ) )
 	PORT_DIPSETTING(      0x0003, DEF_STR( Normal ) )
 	PORT_DIPSETTING(      0x0001, DEF_STR( Hard ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )			// "Super" in test mode
+	PORT_DIPSETTING(      0x0000, DEF_STR( Hardest ) )			/* "Super" in test mode */
 	PORT_DIPNAME( 0x0004, 0x0000, "Coin Mode" )
 	PORT_DIPSETTING(      0x0004, "Mono Player" )
 	PORT_DIPSETTING(      0x0000, "Many Player" )

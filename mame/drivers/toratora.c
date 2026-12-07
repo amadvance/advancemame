@@ -1,24 +1,22 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Tora Tora (c) 1980 Game Plan
-
-driver by Nicola Salmoria, qwijibo
-
-TODO:
-- The game reads unmapped ROM addresses. There's an empty
-  socket for U3 on the board, which should map at 5000-57ff, however the
-  game reads mostly from 4800-4fff, which would be U6 according to the
-  schematics.
-
-- The manual mentions dip switch settings and the schematics show the switches,
-  the game reads them but ignores them, forcing 1C/1C and 3 lives.
-  Maybe the dump is from a proto?
-
-- Verify SN76477 frequencies and the fixed SLF input approximation
-
-***************************************************************************/
+/*
+ * Tora Tora (c) 1980 Game Plan
+ *
+ * driver by Nicola Salmoria, qwijibo
+ *
+ * TODO:
+ * - The game reads unmapped ROM addresses. There's an empty
+ *   socket for U3 on the board, which should map at 5000-57ff, however the
+ *   game reads mostly from 4800-4fff, which would be U6 according to the
+ *   schematics.
+ *
+ * - The manual mentions dip switch settings and the schematics show the switches,
+ *   the game reads them but ignores them, forcing 1C/1C and 3 lives.
+ *   Maybe the dump is from a proto?
+ *
+ * - Verify SN76477 frequencies and the fixed SLF input approximation
+ */
 
 #include "driver.h"
 #include "machine/6821pia.h"

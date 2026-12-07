@@ -1,121 +1,101 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-							-= Jaleco Mega System 1 =-
-
-					driver by	Luca Elia (l.elia@tin.it)
-
-
-To enter service mode in some games press service1+F3.
-
-
-Year + Game							System		Protection
-----------------------------------------------------------------------------
-88	Legend of Makai (World) /		Z
-	Makai Densetsu  (Japan)			Z
-	P-47  (World) /					A
-	P-47  (Japan)					A
-	Kick Off (Japan)				A		
-	Takeda Shingen (Japan)			A			      Encryption (key 1)
-	Ninja Kazan      (World)		A			Yes + Encryption (key 1)
-	Iga Ninjyutsuden (Japan)		A			Yes + Encryption (key 1)
-89	Astyanax          (World) /		A			Yes + Encryption (key 2)
-	The Lord of King  (Japan)		A	 		Yes + Encryption (key 2)
-	Hachoo!							A			Yes + Encryption (key 2)
-	Jitsuryoku!! Pro Yakyuu (Japan)	A			Yes + Encryption (key 2)
-	Plus Alpha						A			Yes + Encryption (key 2)
-	Saint Dragon					A			Yes + Encryption (key 1)
-90	RodLand  (World) /				A			      Encryption (key 3)
-	RodLand  (Japan)				A			      Encryption (key 2)
-	Phantasm        (Japan)	/		A			      Encryption (key 1)
-91	Avenging Spirit (World) 		B			Inputs
-	Earth Defense Force				B			Inputs
-	64th Street  (World) /			C			Inputs
-	64th Street  (Japan)			C			Inputs
-92	Soldam (Japan)					A			      Encryption (key 2)
-	Big Striker						C			Inputs
-93	Chimera Beast					C			Inputs
-	Cybattler						C			Inputs
-	Peek-a-Boo!						D			Inputs
-----------------------------------------------------------------------------
-NOTE: Chimera Beast PROM has not been dumped, but looks like it should match 64street based on game analysis.
-
-
-Hardware	Main CPU	Sound CPU	Sound Chips
------------------------------------------------------------
-MS1 - Z		68000		Z80			YM2203c
-MS1 - A		68000		68000		YM2151		2xOKI-M6295
-MS1 - B		68000		68000		YM2151		2xOKI-M6295
-MS1 - C		68000		68000		YM2151		2xOKI-M6295
-MS1 - D		68000		-			-			  OKI-M6295
------------------------------------------------------------
-
-
-
-Main CPU	RW		MS1-A/Z			MS1-B			MS1-C			MS1-D
------------------------------------------------------------------------------------
-ROM			R	000000-03ffff	000000-03ffff	000000-07ffff	000000-03ffff
-								080000-0bffff
-Video Regs	 W	084000-0843ff	044000-0443ff	0c0000-0cffff	0c0000-0cffff
-Palette		RW	088000-0887ff	048000-0487ff	0f8000-0f87ff	0d8000-0d87ff
-Object RAM	RW	08e000-08ffff	04e000-04ffff	0d2000-0d3fff	0ca000-0cbfff
-Scroll 0	RW	090000-093fff	050000-053fff	0e0000-0e3fff	0d0000-0d3fff
-Scroll 1	RW	094000-097fff	054000-057fff	0e8000-0ebfff	0e8000-0ebfff
-Scroll 2	RW	098000-09bfff	058000-05bfff	0f0000-0f3fff	-
-Work RAM	RW	0f0000-0fffff*	060000-07ffff*	1f0000-1fffff*	1f0000-1fffff
-Input Ports R	080000-080009	0e0000-0e0001**	0d8000-d80001**	100000-100001**
------------------------------------------------------------------------------------
-*  Some games use mirror addresses
-** Through protection.
-
-
-
-Sound CPU		RW		MS1-A			MS1-B			MS1-C			MS1-D
------------------------------------------------------------------------------------
-ROM			R		000000-01ffff		000000-01ffff		000000-01ffff	 	No Sound CPU
-Latch #1		R		040000-040001		<			060000-060001
-Latch #2		 W		060000-060001		<			<
-2151 reg		 W		080000-080001		<			<
-2151 data		 W		080002-080003		<			<
-2151 status		R 		080002-080003		<			<
-6295 #1 data	 	 W 		0a0000-0a0003		<			<
-6295 #1 status		R 		0a0000-0a0001		<			<
-6295 #2 data	 	 W 		0c0000-0c0003		<			<
-6295 #2 status		R 		0c0000-0c0001		<			<
-RAM			RW		0f0000-0f3fff		0e0000-0effff?		<
------------------------------------------------------------------------------------
-
-
-								Issues / To Do
-								--------------
-
-- There's a 512 byte PROM in the video section (different for every game)
-  that controls the priorities. It's been dumped for only a few games, so
-  we have to use fake data for the missing ones.
-
-- Making the M6295 status register return 0 fixes the music tempo in
-  avspirit, 64street, astyanax etc. but makes most of the effects in
-  hachoo disappear! Define SOUND_HACK to 0 to turn this hack off
-  This seems to be some Jaleco magic at work (strange protection?). The
-  bootleg version of rodlandj has one instruction patched out to do exactly
-  the same thing that we are doing (ignoring the 6295 status).
-
-- Iganinju doesn't work properly: I have to patch lev3 irq and it severely
-  slows down at times. Strangely, it gets *better* by lowering the main CPU
-  clock from 12 to 7 MHz.
-  This is likely an interrupt timing issue: changing the order in
-  interrupt_A() from 3 2 1 to 1 2 3 makes it work reasonably well for a very
-  short while.
-  ( Fixed by Kale 21 May 2002 )
-
-- VERY bad sprite lag in iganinju and plusalph and generally others.
-  Is this a sprites buffer issue ?
-
-- Understand a handful of unknown bits in video regs
-
-
-***************************************************************************/
+/*
+ *                             -= Jaleco Mega System 1 =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * To enter service mode in some games press service1+F3.
+ *
+ * Year + Game                         System      Protection
+ * 88  Legend of Makai (World) /       Z
+ *     Makai Densetsu  (Japan)         Z
+ *     P-47  (World) /                 A
+ *     P-47  (Japan)                   A
+ *     Kick Off (Japan)                A
+ *     Takeda Shingen (Japan)          A                 Encryption (key 1)
+ *     Ninja Kazan      (World)        A           Yes + Encryption (key 1)
+ *     Iga Ninjyutsuden (Japan)        A           Yes + Encryption (key 1)
+ * 89  Astyanax          (World) /     A           Yes + Encryption (key 2)
+ *     The Lord of King  (Japan)       A           Yes + Encryption (key 2)
+ *     Hachoo!                         A           Yes + Encryption (key 2)
+ *     Jitsuryoku!! Pro Yakyuu (Japan) A           Yes + Encryption (key 2)
+ *     Plus Alpha                      A           Yes + Encryption (key 2)
+ *     Saint Dragon                    A           Yes + Encryption (key 1)
+ * 90  RodLand  (World) /              A                 Encryption (key 3)
+ *     RodLand  (Japan)                A                 Encryption (key 2)
+ *     Phantasm        (Japan) /       A                 Encryption (key 1)
+ * 91  Avenging Spirit (World)         B           Inputs
+ *     Earth Defense Force             B           Inputs
+ *     64th Street  (World) /          C           Inputs
+ *     64th Street  (Japan)            C           Inputs
+ * 92  Soldam (Japan)                  A                 Encryption (key 2)
+ *     Big Striker                     C           Inputs
+ * 93  Chimera Beast                   C           Inputs
+ *     Cybattler                       C           Inputs
+ *     Peek-a-Boo!                     D           Inputs
+ * NOTE: Chimera Beast PROM has not been dumped, but looks like it should match 64street based on game analysis.
+ *
+ * Hardware    Main CPU    Sound CPU   Sound Chips
+ * MS1 - Z     68000       Z80         YM2203c
+ * MS1 - A     68000       68000       YM2151      2xOKI-M6295
+ * MS1 - B     68000       68000       YM2151      2xOKI-M6295
+ * MS1 - C     68000       68000       YM2151      2xOKI-M6295
+ * MS1 - D     68000       -           -             OKI-M6295
+ *
+ * Main CPU    RW      MS1-A/Z         MS1-B           MS1-C           MS1-D
+ * ROM         R   000000-03ffff   000000-03ffff   000000-07ffff   000000-03ffff
+ *                                 080000-0bffff
+ * Video Regs   W  084000-0843ff   044000-0443ff   0c0000-0cffff   0c0000-0cffff
+ * Palette     RW  088000-0887ff   048000-0487ff   0f8000-0f87ff   0d8000-0d87ff
+ * Object RAM  RW  08e000-08ffff   04e000-04ffff   0d2000-0d3fff   0ca000-0cbfff
+ * Scroll 0    RW  090000-093fff   050000-053fff   0e0000-0e3fff   0d0000-0d3fff
+ * Scroll 1    RW  094000-097fff   054000-057fff   0e8000-0ebfff   0e8000-0ebfff
+ * Scroll 2    RW  098000-09bfff   058000-05bfff   0f0000-0f3fff   -
+ * Work RAM    RW  0f0000-0fffff*  060000-07ffff*  1f0000-1fffff*  1f0000-1fffff
+ * Input Ports R   080000-080009   0e0000-0e0001** 0d8000-d80001** 100000-100001**
+ * *  Some games use mirror addresses
+ * ** Through protection.
+ *
+ * Sound CPU       RW      MS1-A           MS1-B           MS1-C           MS1-D
+ * ROM         R       000000-01ffff       000000-01ffff       000000-01ffff       No Sound CPU
+ * Latch #1        R       040000-040001       <           060000-060001
+ * Latch #2         W      060000-060001       <           <
+ * 2151 reg         W      080000-080001       <           <
+ * 2151 data        W      080002-080003       <           <
+ * 2151 status     R       080002-080003       <           <
+ * 6295 #1 data         W      0a0000-0a0003       <           <
+ * 6295 #1 status      R       0a0000-0a0001       <           <
+ * 6295 #2 data         W      0c0000-0c0003       <           <
+ * 6295 #2 status      R       0c0000-0c0001       <           <
+ * RAM         RW      0f0000-0f3fff       0e0000-0effff?      <
+ *
+ *                                 Issues / To Do
+ *
+ * - There's a 512 byte PROM in the video section (different for every game)
+ *   that controls the priorities. It's been dumped for only a few games, so
+ *   we have to use fake data for the missing ones.
+ *
+ * - Making the M6295 status register return 0 fixes the music tempo in
+ *   avspirit, 64street, astyanax etc. but makes most of the effects in
+ *   hachoo disappear! Define SOUND_HACK to 0 to turn this hack off
+ *   This seems to be some Jaleco magic at work (strange protection?). The
+ *   bootleg version of rodlandj has one instruction patched out to do exactly
+ *   the same thing that we are doing (ignoring the 6295 status).
+ *
+ * - Iganinju doesn't work properly: I have to patch lev3 irq and it severely
+ *   slows down at times. Strangely, it gets *better* by lowering the main CPU
+ *   clock from 12 to 7 MHz.
+ *   This is likely an interrupt timing issue: changing the order in
+ *   interrupt_A() from 3 2 1 to 1 2 3 makes it work reasonably well for a very
+ *   short while.
+ *   ( Fixed by Kale 21 May 2002 )
+ *
+ * - VERY bad sprite lag in iganinju and plusalph and generally others.
+ *   Is this a sprites buffer issue ?
+ *
+ * - Understand a handful of unknown bits in video regs
+ */
 
 #include "driver.h"
 #include "megasys1.h"
@@ -162,26 +142,20 @@ MACHINE_RESET( megasys1_hachoo )
 
 
 
-/*
-**
-**  Main cpu data
-**
-**
-*/
+/* *  Main cpu data */
 
 
-/***************************************************************************
-                        [ Main CPU - System A / Z ]
-***************************************************************************/
-
-static READ16_HANDLER( coins_r )	{return readinputport(0);}	// < 00 | Coins >
-static READ16_HANDLER( player1_r )	{return readinputport(1);}	// < 00 | Player 1 >
+/**
+ * [ Main CPU - System A / Z ]
+ */
+static READ16_HANDLER( coins_r )	{return readinputport(0);}	/* < 00 | Coins > */
+static READ16_HANDLER( player1_r )	{return readinputport(1);}	/* < 00 | Player 1 > */
 static READ16_HANDLER( player2_r )	{return readinputport(2) * 256 +
-									        readinputport(3);}		// < Reserve | Player 2 >
-static READ16_HANDLER( dsw1_r )		{return readinputport(4);}							//   DSW 1
-static READ16_HANDLER( dsw2_r )		{return readinputport(5);}							//   DSW 2
+									        readinputport(3);}		/* < Reserve | Player 2 > */
+static READ16_HANDLER( dsw1_r )		{return readinputport(4);}							/* DSW 1 */
+static READ16_HANDLER( dsw2_r )		{return readinputport(5);}							/* DSW 2 */
 static READ16_HANDLER( dsw_r )		{return readinputport(4) * 256 +
-									        readinputport(5);}		// < DSW 1 | DSW 2 >
+									        readinputport(5);}		/* < DSW 1 | DSW 2 > */
 
 
 #define INTERRUPT_NUM_A		3
@@ -201,7 +175,7 @@ static INTERRUPT_GEN( interrupt_A_iganinju )
 	{
 		case 0:		cpunum_set_input_line(0, 2, HOLD_LINE);	break;
 		case 1:		cpunum_set_input_line(0, 1, HOLD_LINE);	break;
-	//  case 2:     cpunum_set_input_line(0, 1, HOLD_LINE); break;
+	/* case 2:     cpunum_set_input_line(0, 1, HOLD_LINE); break; */
 	}
 }
 
@@ -239,10 +213,6 @@ ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-                            [ Main CPU - System B ]
-***************************************************************************/
-
 #define INTERRUPT_NUM_B		3
 static INTERRUPT_GEN( interrupt_B )
 {
@@ -256,25 +226,28 @@ static INTERRUPT_GEN( interrupt_B )
 
 
 
-/*           Read the input ports, through a protection device:
-
- ip_select_values must contain the 5 codes sent to the protection device
- in order to obtain the status of the following 5 input ports:
-
-         Coins  Player1     Player2     DSW1        DSW2
-
- in that order.         */
-
+/**
+ * Read the input ports, through a protection device:
+ *
+ * ip_select_values must contain the 5 codes sent to the protection device
+ * in order to obtain the status of the following 5 input ports:
+ *
+ *         Coins  Player1     Player2     DSW1        DSW2
+ *
+ * in that order.
+ */
 static READ16_HANDLER( ip_select_r )
 {
 	int i;
 
-//  Coins   P1      P2      DSW1    DSW2
-//  57      53      54      55      56      < 64street
-//  37      35      36      33      34      < avspirit
-//  58      54      55      56      57      < bigstrik
-//  56      52      53      54      55      < cybattlr
-//  20      21      22      23      24      < edf
+/*
+ * Coins   P1      P2      DSW1    DSW2
+ * 57      53      54      55      56      < 64street
+ * 37      35      36      33      34      < avspirit
+ * 58      54      55      56      57      < bigstrik
+ * 56      52      53      54      55      < cybattlr
+ * 20      21      22      23      24      < edf
+ */
 
 	/* f(x) = ((x*x)>>4)&0xFF ; f(f($D)) == 6 */
 	if ((ip_select & 0xF0) == 0xF0) return 0x000D;
@@ -329,10 +302,6 @@ ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-                            [ Main CPU - System C ]
-***************************************************************************/
-
 
 #define INTERRUPT_NUM_C	INTERRUPT_NUM_B
 #define interrupt_C		interrupt_B
@@ -367,10 +336,6 @@ ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-                            [ Main CPU - System D ]
-***************************************************************************/
-
 #define INTERRUPT_NUM_D		1
 static INTERRUPT_GEN( interrupt_D )
 {
@@ -389,7 +354,7 @@ static ADDRESS_MAP_START( readmem_D, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0e8000, 0x0ebfff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x0f0000, 0x0f0001) AM_READ(coins_r) /* Coins + P1&P2 Buttons */
 	AM_RANGE(0x0f8000, 0x0f8001) AM_READ(OKIM6295_status_0_lsb_r)
-//  { 0x100000, 0x100001  protection
+/* { 0x100000, 0x100001  protection */
 	AM_RANGE(0x1f0000, 0x1fffff) AM_READ(MRA16_RAM)
 ADDRESS_MAP_END
 
@@ -403,72 +368,67 @@ static ADDRESS_MAP_START( writemem_D, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0db000, 0x0db7ff) AM_WRITE(paletteram16_RRRRRGGGGGBBBBBx_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x0e8000, 0x0ebfff) AM_WRITE(megasys1_scrollram_0_w) AM_BASE(&megasys1_scrollram[0])
 	AM_RANGE(0x0f8000, 0x0f8001) AM_WRITE(OKIM6295_data_0_lsb_w)
-//  { 0x100000, 0x100001  protection
+/* { 0x100000, 0x100001  protection */
 	AM_RANGE(0x1f0000, 0x1fffff) AM_WRITE(MWA16_RAM) AM_BASE(&megasys1_ram)
 ADDRESS_MAP_END
 
 
 
 
-/*
-**
-**  Sound cpu data
-**
-**
-*/
+/* *  Sound cpu data */
 
 /*
-                            [ Sound CPU interrupts ]
+ *                            [ Sound CPU interrupts ]
+ *
+ *    [MS1-A]
+ *        astyanax                all rte
+ *        hachoo                  all reset the program, but the status
+ *                                register is set to 2700
+ *        iganinju                all rte
+ *        p47 & p47j              all rte
+ *        phantasm                all rte (4 is different, but rte)
+ *        plusalph                all rte
+ *        rodland & rodlandj      all rte (4 is different, but rte)
+ *        stdragon                4]read & store sound command and echo to main cpu
+ *                                rest: rte
+ *    [MS1-B]
+ *        avspirit                all rte (4 is different, but rte)
+ *        edf                     all rte (4 is different, but rte)
+ *
+ *    [MS1-C]
+ *        64street                all rte (4 is different, but rte)
+ *        chimerab                all rte
+ *        cybattlr
+ *            1;3;5-7]400 busy loop
+ *            2]40c   read & store sound command and echo to main cpu
+ *            4]446   rte
+ *
+ * These games almost always don't use the interrupts to drive the music
+ * tempo (cybattlr and stdragon do!) but use the YM2151 timers instead
+ * (they poll the status register). Since those timers are affected by
+ * the YM2151 clock, it's this latter that ultimately decides the music
+ * tempo.
+ *
+ * Note that some games' music is severely slowed down and out of sync
+ * (avspirit, 64street) by the fact that the game waits for some samples
+ * to be played entirely (M6295 status register polled) but they take
+ * too much time (and raising the M6295 clock rate would, on the other
+ * hand, screw the pitch of the samples)
+ *
+ * A temporary fix is to make the status of this chip return 0...
+ * unfortunately, this trick makes most of the effects disappear in at
+ * least one game: hachoo!
+ *
+ * IRQ 4 comes from the YM2151.  This is confirmed by jitsupro, which
+ * runs at a much slower timer rate than the other games and formerly
+ * required it's own machine driver to get interrupts at around the
+ * right speed.  Now with the 2151 driving all games have the proper
+ * tempo with no hacks.
+ */
 
-    [MS1-A]
-        astyanax                all rte
-        hachoo                  all reset the program, but the status
-                                register is set to 2700
-        iganinju                all rte
-        p47 & p47j              all rte
-        phantasm                all rte (4 is different, but rte)
-        plusalph                all rte
-        rodland & rodlandj      all rte (4 is different, but rte)
-        stdragon                4]read & store sound command and echo to main cpu
-                                rest: rte
-    [MS1-B]
-        avspirit                all rte (4 is different, but rte)
-        edf                     all rte (4 is different, but rte)
-
-    [MS1-C]
-        64street                all rte (4 is different, but rte)
-        chimerab                all rte
-        cybattlr
-            1;3;5-7]400 busy loop
-            2]40c   read & store sound command and echo to main cpu
-            4]446   rte
-
-
- These games almost always don't use the interrupts to drive the music
- tempo (cybattlr and stdragon do!) but use the YM2151 timers instead
- (they poll the status register). Since those timers are affected by
- the YM2151 clock, it's this latter that ultimately decides the music
- tempo.
-
- Note that some games' music is severely slowed down and out of sync
- (avspirit, 64street) by the fact that the game waits for some samples
- to be played entirely (M6295 status register polled) but they take
- too much time (and raising the M6295 clock rate would, on the other
- hand, screw the pitch of the samples)
-
- A temporary fix is to make the status of this chip return 0...
- unfortunately, this trick makes most of the effects disappear in at
- least one game: hachoo!
-
- IRQ 4 comes from the YM2151.  This is confirmed by jitsupro, which
- runs at a much slower timer rate than the other games and formerly
- required it's own machine driver to get interrupts at around the
- right speed.  Now with the 2151 driving all games have the proper
- tempo with no hacks.
-
-*/
-
-/* YM2151 IRQ */
+/**
+ * YM2151 IRQ
+ */
 static void megasys1_sound_irq(int irq)
 {
 	if (irq)
@@ -491,10 +451,6 @@ static READ16_HANDLER( oki_status_1_r )
 		return OKIM6295_status_1_lsb_r(offset,mem_mask);
 }
 
-/***************************************************************************
-                            [ Sound CPU - System A ]
-***************************************************************************/
-
 
 static ADDRESS_MAP_START( sound_readmem_A, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x01ffff) AM_READ(MRA16_ROM)
@@ -507,7 +463,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_writemem_A, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x01ffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0x060000, 0x060001) AM_WRITE(soundlatch2_word_w)	// to main cpu
+	AM_RANGE(0x060000, 0x060001) AM_WRITE(soundlatch2_word_w)	/* to main cpu */
 	AM_RANGE(0x080000, 0x080001) AM_WRITE(YM2151_register_port_0_lsb_w)
 	AM_RANGE(0x080002, 0x080003) AM_WRITE(YM2151_data_port_0_lsb_w)
 	AM_RANGE(0x0a0000, 0x0a0003) AM_WRITE(OKIM6295_data_0_lsb_w)
@@ -520,9 +476,7 @@ ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-                        [ Sound CPU - System B / C ]
-***************************************************************************/
+/* [ Sound CPU - System B / C ] */
 
 
 static ADDRESS_MAP_START( sound_readmem_B, ADDRESS_SPACE_PROGRAM, 16 )
@@ -550,10 +504,6 @@ ADDRESS_MAP_END
 
 
 
-
-/***************************************************************************
-                        [ Sound CPU - System Z ]
-***************************************************************************/
 
 
 
@@ -611,35 +561,27 @@ static const gfx_layout spritelayout =
 
 static const gfx_decode gfxdecodeinfo_Z[] =
 {
-	{ REGION_GFX1, 0, &tilelayout,   256*0, 16 },	// [0] Scroll 0
-	{ REGION_GFX2, 0, &tilelayout,   256*2, 16 },	// [1] Scroll 1
-	{ REGION_GFX3, 0, &spritelayout, 256*1, 16 },	// [2] Sprites
+	{ REGION_GFX1, 0, &tilelayout,   256*0, 16 },	/* [0] Scroll 0 */
+	{ REGION_GFX2, 0, &tilelayout,   256*2, 16 },	/* [1] Scroll 1 */
+	{ REGION_GFX3, 0, &spritelayout, 256*1, 16 },	/* [2] Sprites */
 	{ -1 }
 };
 
 static const gfx_decode gfxdecodeinfo_ABC[] =
 {
-	{ REGION_GFX1, 0, &tilelayout,   256*0, 16 },	// [0] Scroll 0
-	{ REGION_GFX2, 0, &tilelayout,   256*1, 16 },	// [1] Scroll 1
-	{ REGION_GFX3, 0, &tilelayout,   256*2, 16 },	// [2] Scroll 2 (unused in system D)
-	{ REGION_GFX4, 0, &spritelayout, 256*3, 16 },	// [3] Sprites
+	{ REGION_GFX1, 0, &tilelayout,   256*0, 16 },	/* [0] Scroll 0 */
+	{ REGION_GFX2, 0, &tilelayout,   256*1, 16 },	/* [1] Scroll 1 */
+	{ REGION_GFX3, 0, &tilelayout,   256*2, 16 },	/* [2] Scroll 2 (unused in system D) */
+	{ REGION_GFX4, 0, &spritelayout, 256*3, 16 },	/* [3] Sprites */
 	{ -1 }
 };
 
 
-/***************************************************************************
-
-                            Machine Driver Macros
-
-***************************************************************************/
-
-/***************************************************************************
-
-                        [  Mega System 1 A,B and C ]
-
-                          2x68000 2xM6295 1xYM2151
-
-***************************************************************************/
+/*
+ * [  Mega System 1 A,B and C ]
+ *
+ *   2x68000 2xM6295 1xYM2151
+ */
 
 /* Provided by Jim Hernandez: 3.5MHz for FM, 30KHz (!) for ADPCM */
 
@@ -736,15 +678,13 @@ static MACHINE_DRIVER_START( system_C )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-                            [ Mega System 1 D ]
-
-                              1x68000 1xM6295
-
-KLOV entry for peekaboo: Jaleco board no. PB-92127A. Main CPU: Motorola 68000P10
-
-***************************************************************************/
+/*
+ *                             [ Mega System 1 D ]
+ *
+ *                               1x68000 1xM6295
+ *
+ * KLOV entry for peekaboo: Jaleco board no. PB-92127A. Main CPU: Motorola 68000P10
+ */
 
 
 static MACHINE_DRIVER_START( system_D )
@@ -782,17 +722,13 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-                            [  Mega System 1 Z ]
-
-                             68000+Z80 1xYM2203
-
-                            OSC:    5, 12 MHz
-
-***************************************************************************/
-
-
+/**
+ * [  Mega System 1 Z ]
+ *
+ *  68000+Z80 1xYM2203
+ *
+ * OSC:    5, 12 MHz
+ */
 static void irq_handler(int irq)
 {
 	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
@@ -845,48 +781,40 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-                                ROMs Loading
-
-***************************************************************************/
 
 
-
-/***************************************************************************
-
-                            [ 64th Street ]
-
-(World version)
-interrupts: 1] 10eac:   disabled while b6c4=6 (10fb6 test)
-                        if (8b1c)   8b1c<-0
-                            color cycle
-                            copies 800 bytes 98da->8008
-
-            2] 10f28:   switch b6c4
-                        0   RTE
-                        2   10f44:  M[b6c2]<-d8000; b6c4<-4
-                        4   10f6c:  next b6c2 & d8000.  if (b6c2>A) b6c2,4<-0
-                                                        else        b6c4  <-2
-                        6   10f82: b6c6<-(d8001) b6c7<-FF (test)
-
-            4] 10ed0:   disabled while b6c4=6 (10fb6 test)
-                        watchdog 8b1e
-                        many routines...
-                        b6c2<-0
-
-13ca    print a string: a7->screen disp.l(base=f0004),src.l
-13ea    print a string: a1->(chars)*
-1253c   hw test (table of tests at 125c6)       *TRAP#D*
-125f8   mem test (table of mem tests at 126d4)
-1278e   input test (table of tests at 12808)
-128a8   sound test  12a08   crt test
-12aca   dsw test (b68e.w = dswa.b|dswb.b)
-
-ff8b1e.w    incremented by int4, when >= b TRAP#E (software watchdog error)
-ff9df8.w    *** level ***
-
-***************************************************************************/
+/*
+ *                             [ 64th Street ]
+ *
+ * (World version)
+ * interrupts: 1] 10eac:   disabled while b6c4=6 (10fb6 test)
+ *                         if (8b1c)   8b1c<-0
+ *                             color cycle
+ *                             copies 800 bytes 98da->8008
+ *
+ *             2] 10f28:   switch b6c4
+ *                         0   RTE
+ *                         2   10f44:  M[b6c2]<-d8000; b6c4<-4
+ *                         4   10f6c:  next b6c2 & d8000.  if (b6c2>A) b6c2,4<-0
+ *                                                         else        b6c4  <-2
+ *                         6   10f82: b6c6<-(d8001) b6c7<-FF (test)
+ *
+ *             4] 10ed0:   disabled while b6c4=6 (10fb6 test)
+ *                         watchdog 8b1e
+ *                         many routines...
+ *                         b6c2<-0
+ *
+ * 13ca    print a string: a7->screen disp.l(base=f0004),src.l
+ * 13ea    print a string: a1->(chars)*
+ * 1253c   hw test (table of tests at 125c6)       *TRAP#D*
+ * 125f8   mem test (table of mem tests at 126d4)
+ * 1278e   input test (table of tests at 12808)
+ * 128a8   sound test  12a08   crt test
+ * 12aca   dsw test (b68e.w = dswa.b|dswb.b)
+ *
+ * ff8b1e.w    incremented by int4, when >= b TRAP#E (software watchdog error)
+ * ff9df8.w    *** level ***
+ */
 
 ROM_START( 64street )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -963,11 +891,11 @@ ROM_END
 
 INPUT_PORTS_START( 64street )
 	COINS
-//  fire    jump
+/* fire    jump */
 	PORT_START_TAG("IN1")
 	JOY_2BUTTONS(1)
 	PORT_START_TAG("IN2")
-	RESERVE				// Unused
+	RESERVE				/* Unused */
 	PORT_START_TAG("IN3")
 	JOY_2BUTTONS(2)
 
@@ -999,13 +927,11 @@ INPUT_PORTS_START( 64street )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-                    [ The Astyanax ] / [ The Lord of King ]
-
-interrupts: 1] 1aa  2] 1b4
-
-***************************************************************************/
+/*
+ *                     [ The Astyanax ] / [ The Lord of King ]
+ *
+ * interrupts: 1] 1aa  2] 1b4
+ */
 
 
 ROM_START( astyanax )
@@ -1099,7 +1025,7 @@ ROM_END
 
 INPUT_PORTS_START( astyanax )
 	COINS						/* IN0 0x80001.b */
-//  fire    jump    magic
+/* fire    jump    magic */
 	PORT_START_TAG("IN1")
 	JOY_3BUTTONS(1)	/* 0x80003.b */
 	PORT_START_TAG("IN2")
@@ -1113,19 +1039,23 @@ INPUT_PORTS_START( astyanax )
 	PORT_DIPSETTING(    0x04, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x07, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )    // 1_2 shown in test mode
-//  PORT_DIPSETTING(    0x05, DEF_STR( 1C_1C ) )    // 1_3
-//  PORT_DIPSETTING(    0x01, DEF_STR( 1C_1C ) )    // 1_4
-//  PORT_DIPSETTING(    0x06, DEF_STR( 1C_1C ) )    // 1_5
+/*
+ * PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )    // 1_2 shown in test mode
+ * PORT_DIPSETTING(    0x05, DEF_STR( 1C_1C ) )    // 1_3
+ * PORT_DIPSETTING(    0x01, DEF_STR( 1C_1C ) )    // 1_4
+ * PORT_DIPSETTING(    0x06, DEF_STR( 1C_1C ) )    // 1_5
+ */
 	PORT_DIPNAME( 0x38, 0x38, DEF_STR( Coin_B ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x38, DEF_STR( 1C_1C ) )
-//  PORT_DIPSETTING(    0x18, DEF_STR( 1C_1C ) )    // 1_2 shown in test mode
-//  PORT_DIPSETTING(    0x28, DEF_STR( 1C_1C ) )    // 1_3
-//  PORT_DIPSETTING(    0x08, DEF_STR( 1C_1C ) )    // 1_4
-//  PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) )    // 1_5
+/*
+ * PORT_DIPSETTING(    0x18, DEF_STR( 1C_1C ) )    // 1_2 shown in test mode
+ * PORT_DIPSETTING(    0x28, DEF_STR( 1C_1C ) )    // 1_3
+ * PORT_DIPSETTING(    0x08, DEF_STR( 1C_1C ) )    // 1_4
+ * PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) )    // 1_5
+ */
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1134,10 +1064,10 @@ INPUT_PORTS_START( astyanax )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("IN5")			/* 0x80007.b */
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) ) // according to manual
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) ) /* according to manual */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) ) // according to manual
+	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) ) /* according to manual */
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Bonus_Life ) )
@@ -1162,27 +1092,24 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-
-                    [ Avenging Spirit ] / [ Phantasm ]
-
-(Avspirit)
-interrupts: 2,3, 5,6,7]     move.w  $e0000.l, $78e9e.l
-                            andi.w  #$ff, $78e9e.l
-            4] 78b20 software watchdog (78ea0 enables it)
-
-
-fd6     reads e0000 (values FF,06,34,35,36,37)
-ffa     e0000<-6 test
-
-79584.w *** level ***
-
-1] E9C
-2] ED4
-3] F4C      rte
-4-7] ED2    rte
-
-***************************************************************************/
+/*
+ *                     [ Avenging Spirit ] / [ Phantasm ]
+ *
+ * (Avspirit)
+ * interrupts: 2,3, 5,6,7]     move.w  $e0000.l, $78e9e.l
+ *                             andi.w  #$ff, $78e9e.l
+ *             4] 78b20 software watchdog (78ea0 enables it)
+ *
+ * fd6     reads e0000 (values FF,06,34,35,36,37)
+ * ffa     e0000<-6 test
+ *
+ * 79584.w *** level ***
+ *
+ * 1] E9C
+ * 2] ED4
+ * 3] F4C      rte
+ * 4-7] ED2    rte
+ */
 
 ROM_START( avspirit )
 	ROM_REGION( 0xc0000, REGION_CPU1, 0 )		/* Main CPU Code: 00000-3ffff & 80000-bffff */
@@ -1233,27 +1160,27 @@ ROM_START( phantasm )
 	ROM_LOAD16_BYTE( "phntsm06.bin", 0x000001, 0x010000, CRC(df2dfb2e) SHA1(b2542fa478917d44dffcf9e11ff7eaac6019676d) )
 
 	ROM_REGION( 0x80000, REGION_GFX1, ROMREGION_DISPOSE ) /* Scroll 0 */
-//  ROM_LOAD( "spirit12.rom",  0x000000, 0x080000, CRC(728335d4) SHA1(bbf13378ac0bff5e732eb30081b421ed89d12fa2) )
+/* ROM_LOAD( "spirit12.rom",  0x000000, 0x080000, CRC(728335d4) SHA1(bbf13378ac0bff5e732eb30081b421ed89d12fa2) ) */
 	ROM_LOAD( "spirit12.rom",  0x000000, 0x080000, CRC(728335d4) SHA1(bbf13378ac0bff5e732eb30081b421ed89d12fa2) )
 
 	ROM_REGION( 0x80000, REGION_GFX2, ROMREGION_DISPOSE ) /* Scroll 1 */
-//  ROM_LOAD( "spirit11.rom",  0x000000, 0x080000, CRC(7896f6b0) SHA1(f09c1592aaa34eb5b7fe096ad4ccdcb155a5cadd) )
+/* ROM_LOAD( "spirit11.rom",  0x000000, 0x080000, CRC(7896f6b0) SHA1(f09c1592aaa34eb5b7fe096ad4ccdcb155a5cadd) ) */
 	ROM_LOAD( "spirit11.rom",  0x000000, 0x080000, CRC(7896f6b0) SHA1(f09c1592aaa34eb5b7fe096ad4ccdcb155a5cadd) )
 
 	ROM_REGION( 0x20000, REGION_GFX3, ROMREGION_DISPOSE ) /* Scroll 2 */
-//  ROM_LOAD( "spirit09.rom",  0x000000, 0x020000, CRC(0c37edf7) SHA1(4074377f756b231b905b9b6a087c6d6ad3d49f52) )
+/* ROM_LOAD( "spirit09.rom",  0x000000, 0x020000, CRC(0c37edf7) SHA1(4074377f756b231b905b9b6a087c6d6ad3d49f52) ) */
 	ROM_LOAD( "spirit09.rom",  0x000000, 0x020000, CRC(0c37edf7) SHA1(4074377f756b231b905b9b6a087c6d6ad3d49f52) )
 
 	ROM_REGION( 0x80000, REGION_GFX4, ROMREGION_DISPOSE ) /* Sprites */
-//  ROM_LOAD( "spirit10.rom",  0x000000, 0x080000, CRC(2b1180b3) SHA1(6d62b6bd73b9dd23670a0683f28609be29ac1d98) )
+/* ROM_LOAD( "spirit10.rom",  0x000000, 0x080000, CRC(2b1180b3) SHA1(6d62b6bd73b9dd23670a0683f28609be29ac1d98) ) */
 	ROM_LOAD( "spirit10.rom",  0x000000, 0x080000, CRC(2b1180b3) SHA1(6d62b6bd73b9dd23670a0683f28609be29ac1d98) )
 
 	ROM_REGION( 0x40000, REGION_SOUND1, 0 )		/* Samples */
-//  ROM_LOAD( "spirit14.rom", 0x000000, 0x040000, CRC(13be9979) SHA1(828ae745867e25834e51d08308b4ab5d8e80f2c8) )
+/* ROM_LOAD( "spirit14.rom", 0x000000, 0x040000, CRC(13be9979) SHA1(828ae745867e25834e51d08308b4ab5d8e80f2c8) ) */
 	ROM_LOAD( "spirit14.rom", 0x000000, 0x040000, CRC(13be9979) SHA1(828ae745867e25834e51d08308b4ab5d8e80f2c8) )
 
 	ROM_REGION( 0x40000, REGION_SOUND2, 0 )		/* Samples */
-//  ROM_LOAD( "spirit13.rom", 0x000000, 0x040000, CRC(05bc04d9) SHA1(b903edf39393cad2b4b6b58b10651304793aaa3e) )
+/* ROM_LOAD( "spirit13.rom", 0x000000, 0x040000, CRC(05bc04d9) SHA1(b903edf39393cad2b4b6b58b10651304793aaa3e) ) */
 	ROM_LOAD( "spirit13.rom", 0x000000, 0x040000, CRC(05bc04d9) SHA1(b903edf39393cad2b4b6b58b10651304793aaa3e) )
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )		/* Priority PROM */
@@ -1291,7 +1218,7 @@ INPUT_PORTS_START( avspirit )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
-	PORT_DIPNAME( 0x40, 0x40, "Test Mode" ) // freeze & slow motion via P1 + P2 start
+	PORT_DIPNAME( 0x40, 0x40, "Test Mode" ) /* freeze & slow motion via P1 + P2 start */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
@@ -1299,21 +1226,19 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-
-                            [ Big Striker ]
-
-PCB: RB-91105A EB911009-20045
-
-Note: RAM is ff0000-ffffff while sprites live in 1f8000-1f87ff
-
-interrupts: 1]
-            2]
-            4]
-
-$885c/e.w   *** time (BCD) ***
-
-***************************************************************************/
+/*
+ *                             [ Big Striker ]
+ *
+ * PCB: RB-91105A EB911009-20045
+ *
+ * Note: RAM is ff0000-ffffff while sprites live in 1f8000-1f87ff
+ *
+ * interrupts: 1]
+ *             2]
+ *             4]
+ *
+ * $885c/e.w   *** time (BCD) ***
+ */
 
 ROM_START( bigstrik )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -1352,7 +1277,7 @@ ROM_END
 
 INPUT_PORTS_START( bigstrik )
 	COINS
-//  pass    shoot   feint
+/* pass    shoot   feint */
 	PORT_START_TAG("IN1")
 	JOY_3BUTTONS(1)
 	PORT_START_TAG("IN2")
@@ -1367,11 +1292,13 @@ INPUT_PORTS_START( bigstrik )
 	PORT_DIPSETTING(    0x09, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x0f, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( 2C_3C ) )
-//  PORT_DIPSETTING(    0x04, DEF_STR( 2C_3C ) )
-//  PORT_DIPSETTING(    0x03, DEF_STR( 2C_3C ) )
-//  PORT_DIPSETTING(    0x02, DEF_STR( 2C_3C ) )
-//  PORT_DIPSETTING(    0x01, DEF_STR( 2C_3C ) )
-//  PORT_DIPSETTING(    0x06, DEF_STR( 2C_3C ) )
+/*
+ * PORT_DIPSETTING(    0x04, DEF_STR( 2C_3C ) )
+ * PORT_DIPSETTING(    0x03, DEF_STR( 2C_3C ) )
+ * PORT_DIPSETTING(    0x02, DEF_STR( 2C_3C ) )
+ * PORT_DIPSETTING(    0x01, DEF_STR( 2C_3C ) )
+ * PORT_DIPSETTING(    0x06, DEF_STR( 2C_3C ) )
+ */
 	PORT_DIPSETTING(    0x0e, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x0d, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_4C ) )
@@ -1384,11 +1311,13 @@ INPUT_PORTS_START( bigstrik )
 	PORT_DIPSETTING(    0x90, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0xf0, DEF_STR( 1C_1C ) )
 	PORT_DIPSETTING(    0x50, DEF_STR( 2C_3C ) )
-//  PORT_DIPSETTING(    0x40, DEF_STR( 2C_3C ) )
-//  PORT_DIPSETTING(    0x30, DEF_STR( 2C_3C ) )
-//  PORT_DIPSETTING(    0x20, DEF_STR( 2C_3C ) )
-//  PORT_DIPSETTING(    0x10, DEF_STR( 2C_3C ) )
-//  PORT_DIPSETTING(    0x60, DEF_STR( 2C_3C ) )
+/*
+ * PORT_DIPSETTING(    0x40, DEF_STR( 2C_3C ) )
+ * PORT_DIPSETTING(    0x30, DEF_STR( 2C_3C ) )
+ * PORT_DIPSETTING(    0x20, DEF_STR( 2C_3C ) )
+ * PORT_DIPSETTING(    0x10, DEF_STR( 2C_3C ) )
+ * PORT_DIPSETTING(    0x60, DEF_STR( 2C_3C ) )
+ */
 	PORT_DIPSETTING(    0xe0, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0xd0, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0xc0, DEF_STR( 1C_4C ) )
@@ -1421,17 +1350,15 @@ INPUT_PORTS_START( bigstrik )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-                            [ Chimera Beast ]
-
-interrupts: 1,3]
-            2, 5,6]
-            4]
-
-Note: This game was a prototype
-
-***************************************************************************/
+/*
+ *                             [ Chimera Beast ]
+ *
+ * interrupts: 1,3]
+ *             2, 5,6]
+ *             4]
+ *
+ * Note: This game was a prototype
+ */
 
 ROM_START( chimerab )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -1465,18 +1392,18 @@ ROM_START( chimerab )
 	ROM_LOAD( "voi10.bin", 0x000000, 0x040000, CRC(67498914) SHA1(8d89fa90f38fd102b15f26f71491ea833ec32cb2) )
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )		/* Priority PROM */
-    /*guess, but 99% sure it's meant to be the same as 64street/hayaosi1 based on analysis of game and previous handcrafted data */
+    /* guess, but 99% sure it's meant to be the same as 64street/hayaosi1 based on analysis of game and previous handcrafted data */
 	ROM_LOAD( "pr-91044",  0x0000, 0x0200, CRC(c69423d6) SHA1(ba9644a9899df2d73a5a16bf7ceef1954c2e25f3) )
 ROM_END
 
 INPUT_PORTS_START( chimerab )
 
 	COINS
-//  fire    jump    unused?(shown in service mode, but not in instructions)
+/* fire    jump    unused?(shown in service mode, but not in instructions) */
 	PORT_START_TAG("IN1")
 	JOY_2BUTTONS(1)
 	PORT_START_TAG("IN2")
-	RESERVE				// Unused
+	RESERVE				/* Unused */
 	PORT_START_TAG("IN3")
 	JOY_2BUTTONS(2)
 
@@ -1509,35 +1436,33 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-
-                                [ Cybattler ]
-
-interrupts: 1,3]    408
-            2, 5,6] 498
-                    1fd2c2.w routine index:
-                    0:  4be>    1fd2c0.w <- d8000
-                    2:  4ca>    1fd2d0+(1fd2c4.w) <- d8000. next
-                    4:  4ee>    1fd2c4.w += 2.
-                                            S   P1  P2  DB  DA
-                                d8000 <-    56  52  53  55  54
-                                1fd000+     00  02  04  06  08
-                                depending on 1fd2c4.        previous
-                    6:  4be again
-
-            4]      452
-
-c2208 <- 1fd040 (layers enable)
-c2200 <- 1fd042 (sprite control)
-c2308 <- 1fd046 (screen control)
-c2004 <- 1fd054 (scroll 0 ctrl) c2000 <- 1fd220 (scroll 0 x)    c2002 <- 1fd222 (scroll 1 y)
-c200c <- 1fd05a (scroll 1 ctrl) c2008 <- 1fd224 (scroll 1 x)    c200a <- 1fd226 (scroll 2 y)
-c2104 <- 1fd060 (scroll 2 ctrl) c2100 <- 1fd228 (scroll 2 x)    c2102 <- 1fd22a (scroll 3 y)
-
-1f0010.w    *** level (0,1,..) ***
-1fb044.l    *** score / 10 ***
-
-***************************************************************************/
+/*
+ *                                 [ Cybattler ]
+ *
+ * interrupts: 1,3]    408
+ *             2, 5,6] 498
+ *                     1fd2c2.w routine index:
+ *                     0:  4be>    1fd2c0.w <- d8000
+ *                     2:  4ca>    1fd2d0+(1fd2c4.w) <- d8000. next
+ *                     4:  4ee>    1fd2c4.w += 2.
+ *                                             S   P1  P2  DB  DA
+ *                                 d8000 <-    56  52  53  55  54
+ *                                 1fd000+     00  02  04  06  08
+ *                                 depending on 1fd2c4.        previous
+ *                     6:  4be again
+ *
+ *             4]      452
+ *
+ * c2208 <- 1fd040 (layers enable)
+ * c2200 <- 1fd042 (sprite control)
+ * c2308 <- 1fd046 (screen control)
+ * c2004 <- 1fd054 (scroll 0 ctrl) c2000 <- 1fd220 (scroll 0 x)    c2002 <- 1fd222 (scroll 1 y)
+ * c200c <- 1fd05a (scroll 1 ctrl) c2008 <- 1fd224 (scroll 1 x)    c200a <- 1fd226 (scroll 2 y)
+ * c2104 <- 1fd060 (scroll 2 ctrl) c2100 <- 1fd228 (scroll 2 x)    c2102 <- 1fd22a (scroll 3 y)
+ *
+ * 1f0010.w    *** level (0,1,..) ***
+ * 1fb044.l    *** score / 10 ***
+ */
 
 ROM_START( cybattlr )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -1577,11 +1502,11 @@ ROM_END
 INPUT_PORTS_START( cybattlr )
 
 	COINS
-//  fire    sword
+/* fire    sword */
 	PORT_START_TAG("IN1")
 	JOY_2BUTTONS(1)
 	PORT_START_TAG("IN2")
-	RESERVE				// Unused
+	RESERVE				/* Unused */
 	PORT_START_TAG("IN3")
 	JOY_2BUTTONS(2)
 
@@ -1640,22 +1565,20 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-
-                         [ Earth Defense Force ]
-
-interrupts: 2,3]    543C>   move.w  $e0000.l,   $60da6.l
-                            move.w  #$ffff,     $60da8.l
-            4,5,6]  5928 +  move.w  #$ffff,     $60010.l
-
-89e         (a7)+ -> 44000.w & 6000e.w
-8cc         (a7)+ -> 44204.w ; 4420c.w ; 4400c.w
-fc0         (a7)+ -> 58000 (string)
-
-616f4.w     *** lives ***
-60d8a.w     *** level(1..) ***
-
-***************************************************************************/
+/*
+ *                          [ Earth Defense Force ]
+ *
+ * interrupts: 2,3]    543C>   move.w  $e0000.l,   $60da6.l
+ *                             move.w  #$ffff,     $60da8.l
+ *             4,5,6]  5928 +  move.w  #$ffff,     $60010.l
+ *
+ * 89e         (a7)+ -> 44000.w & 6000e.w
+ * 8cc         (a7)+ -> 44204.w ; 4420c.w ; 4400c.w
+ * fc0         (a7)+ -> 58000 (string)
+ *
+ * 616f4.w     *** lives ***
+ * 60d8a.w     *** level(1..) ***
+ */
 
 ROM_START( edf )
 	ROM_REGION( 0xc0000, REGION_CPU1, 0 )		/* Main CPU Code: 00000-3ffff & 80000-bffff */
@@ -1731,7 +1654,7 @@ ROM_END
 
 INPUT_PORTS_START( edf )
 	COINS
-//  fire    unfold_weapons
+/* fire    unfold_weapons */
 	PORT_START_TAG("IN1")
 	JOY_2BUTTONS(1)
 	PORT_START_TAG("IN2")
@@ -1774,12 +1697,6 @@ INPUT_PORTS_START( edf )
 INPUT_PORTS_END
 
 
-
-/***************************************************************************
-
-                                [ Hachoo! ]
-
-***************************************************************************/
 
 
 ROM_START( hachoo )
@@ -1824,7 +1741,7 @@ ROM_END
 
 INPUT_PORTS_START( hachoo )
 	COINS						/* 0x80001.b */
-//  fire    jump
+/* fire    jump */
 	PORT_START_TAG("IN1")
 	JOY_2BUTTONS(1)	/* 0x80003.b */
 	PORT_START_TAG("IN2")
@@ -1837,29 +1754,29 @@ INPUT_PORTS_START( hachoo )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "Unknown 1-0" )	// unused?
+	PORT_DIPNAME( 0x80, 0x80, "Unknown 1-0" )	/* unused? */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("DSW2")			/* 0x80007.b */
-	PORT_DIPNAME( 0x01, 0x01, "Unknown 2-0" )	// unused?
+	PORT_DIPNAME( 0x01, 0x01, "Unknown 2-0" )	/* unused? */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02, 0x02, "Unknown 2-1" )	// unused?
+	PORT_DIPNAME( 0x02, 0x02, "Unknown 2-1" )	/* unused? */
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x04, 0x04, "Unknown 2-2" )	// unused?
+	PORT_DIPNAME( 0x04, 0x04, "Unknown 2-2" )	/* unused? */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x08, 0x08, "Unknown 2-3" )	// unused?
+	PORT_DIPNAME( 0x08, 0x08, "Unknown 2-3" )	/* unused? */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x30, 0x30, "?Difficulty?" )	// 4 & 5
+	PORT_DIPNAME( 0x30, 0x30, "?Difficulty?" )	/* 4 & 5 */
 	PORT_DIPSETTING(    0x30, "3" )
 	PORT_DIPSETTING(    0x20, "2" )
 	PORT_DIPSETTING(    0x10, "1" )
 	PORT_DIPSETTING(    0x00, "0" )
-	PORT_DIPNAME( 0x40, 0x40, "Unknown 2-6" )	// unused?
+	PORT_DIPNAME( 0x40, 0x40, "Unknown 2-6" )	/* unused? */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Flip_Screen ) )
@@ -1870,21 +1787,18 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-
-                    [ Ninja Kazan ] \ [ Iga Ninjyutsuden ]
-
-interrupts: 1] 420(does nothing)
-            2] 500
-            3] 410(it doesn't save registers on the stack!!)
-
-f0004.l     *** hi score (BCD) ***
-f000c.l     *** score (BCD) ***
-f002a.w     *** lives ***
-f010c.w     credits
-
-
-***************************************************************************/
+/*
+ *                     [ Ninja Kazan ] \ [ Iga Ninjyutsuden ]
+ *
+ * interrupts: 1] 420(does nothing)
+ *             2] 500
+ *             3] 410(it doesn't save registers on the stack!!)
+ *
+ * f0004.l     *** hi score (BCD) ***
+ * f000c.l     *** score (BCD) ***
+ * f002a.w     *** lives ***
+ * f010c.w     credits
+ */
 
 ROM_START( kazan )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -1965,7 +1879,7 @@ ROM_END
 INPUT_PORTS_START( kazan )
 
 	COINS						/* IN0 0x80001.b */
-//  fire    jump
+/* fire    jump */
 	PORT_START_TAG("IN1")
 	JOY_2BUTTONS(1)	/* 0x80003.b */
 	PORT_START_TAG("IN2")
@@ -2010,28 +1924,26 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-
-                        [ Jitsuryoku!! Pro Yakyuu ]
-
-(JPN Ver.)
-(c)1989 Jaleco
-Mega-System
-MB-8842
-A-Type
-CPU  :TMP68000P-8 x2
-Sound:YM2151,YM3012
-OSC  :12.000MHz,7.000MHz
-
-Sub
-MB-M02A (EB-88003-3001-1)
-Sound:OKI M6295
-OSC  :4.000MHz
-Other:JALECO GS-88000
-
-BS.BPR       [85b30ac4] (82S131)
-
-***************************************************************************/
+/*
+ *                         [ Jitsuryoku!! Pro Yakyuu ]
+ *
+ * (JPN Ver.)
+ * (c)1989 Jaleco
+ * Mega-System
+ * MB-8842
+ * A-Type
+ * CPU  :TMP68000P-8 x2
+ * Sound:YM2151,YM3012
+ * OSC  :12.000MHz,7.000MHz
+ *
+ * Sub
+ * MB-M02A (EB-88003-3001-1)
+ * Sound:OKI M6295
+ * OSC  :4.000MHz
+ * Other:JALECO GS-88000
+ *
+ * BS.BPR       [85b30ac4] (82S131)
+ */
 
 ROM_START( jitsupro )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -2039,8 +1951,8 @@ ROM_START( jitsupro )
 	ROM_LOAD16_BYTE( "jp_1.bin", 0x000001, 0x020000, CRC(0056edec) SHA1(529a5181f7d791930e238bc115daeae1ab9a63ad) )
 
 	ROM_REGION( 0x20000, REGION_CPU2, 0 )		/* Sound CPU Code */
-	ROM_LOAD16_BYTE( "jp_5.bin", 0x000000, 0x010000, CRC(84454e9e) SHA1(a506d44349a670e57d9dba3ec6a9de2597ba2cdb) )	// 11xxxxxxxxxxxxxx = 0xFF
-	ROM_LOAD16_BYTE( "jp_6.bin", 0x000001, 0x010000, CRC(1fa9b75b) SHA1(d0e3640333f737658542ed4a8758d62f6d64ae05) )	// 11xxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD16_BYTE( "jp_5.bin", 0x000000, 0x010000, CRC(84454e9e) SHA1(a506d44349a670e57d9dba3ec6a9de2597ba2cdb) )	/* 11xxxxxxxxxxxxxx = 0xFF */
+	ROM_LOAD16_BYTE( "jp_6.bin", 0x000001, 0x010000, CRC(1fa9b75b) SHA1(d0e3640333f737658542ed4a8758d62f6d64ae05) )	/* 11xxxxxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0x080000, REGION_GFX1, ROMREGION_DISPOSE ) /* Scroll 0 */
 	ROM_LOAD( "jp_14.bin", 0x000000, 0x080000, CRC(db112abf) SHA1(fd8c510934241b7923660acca6122ca3e63bf934) )
@@ -2055,11 +1967,11 @@ ROM_START( jitsupro )
 	ROM_LOAD( "jp_23.bin", 0x000000, 0x080000, CRC(275f48bd) SHA1(449c19247d4956f5eecdd5352e24e31685bd448d) )
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 )		/* Samples */
-	ROM_LOAD( "jp_10.bin", 0x000000, 0x040000, CRC(178e43c0) SHA1(9c3d5a10f0f7a9d3f2d5dfaba6495d5cd8e94c4d) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "jp_10.bin", 0x000000, 0x040000, CRC(178e43c0) SHA1(9c3d5a10f0f7a9d3f2d5dfaba6495d5cd8e94c4d) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(          0x000000, 0x040000             )
 
 	ROM_REGION( 0x040000, REGION_SOUND2, 0 )		/* Samples */
-	ROM_LOAD( "jp_8.bin",  0x000000, 0x040000, CRC(eca67632) SHA1(9f91081a26bd98fd79d5ddc6413b8a32006bb05f) )	// FIRST AND SECOND HALF IDENTICAL
+	ROM_LOAD( "jp_8.bin",  0x000000, 0x040000, CRC(eca67632) SHA1(9f91081a26bd98fd79d5ddc6413b8a32006bb05f) )	/* FIRST AND SECOND HALF IDENTICAL */
 	ROM_CONTINUE(          0x000000, 0x040000             )
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )		/* Priority PROM */
@@ -2070,7 +1982,7 @@ ROM_END
 INPUT_PORTS_START( jitsupro )
 
 	COINS						/* 0x80001.b */
-	//  shoot   change view     change bat
+	/* shoot   change view     change bat */
 	PORT_START_TAG("IN1")
 	JOY_3BUTTONS(1)	/* 0x80003.b */
 	PORT_START_TAG("IN2")
@@ -2092,8 +2004,8 @@ INPUT_PORTS_START( jitsupro )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x02, "Unknown 2-1*" )
-	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )	// $200-140
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )	// $400-140
+	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )	/* $200-140 */
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )	/* $400-140 */
 	PORT_DIPNAME( 0x3c, 0x3c, "Unknown 2-2345*" )
 	PORT_DIPSETTING(    0x3c, "0"  )
 	PORT_DIPSETTING(    0x38, "1"  )
@@ -2122,29 +2034,27 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-
-                            [ Kick Off ]
-
-WARNING: The sound CPU writes and read in the 9000-ffff area
-
-interrupts: 1-2]    rte
-            3]      timer
-            4-7]    loop forever
-
-f0128/a.w   *** Time (minutes/seconds BCD) ***
-f012c/e.w   *** Goals (P1/P2) ***
-
-Notes:
-    * Coin B and Test are ignored
-    * The alternate control method (selectable through a DSW)
-      isn't implemented: the program tests the low 4 bits of
-      the joystick inputs ($80002, $80004) but not the buttons.
-      I can't get the players to move
-    * Pressing P1 or P2 Start while the game boots pops up
-      a rudimental sprites or tiles browser
-
-***************************************************************************/
+/*
+ *                             [ Kick Off ]
+ *
+ * WARNING: The sound CPU writes and read in the 9000-ffff area
+ *
+ * interrupts: 1-2]    rte
+ *             3]      timer
+ *             4-7]    loop forever
+ *
+ * f0128/a.w   *** Time (minutes/seconds BCD) ***
+ * f012c/e.w   *** Goals (P1/P2) ***
+ *
+ * Notes:
+ *     * Coin B and Test are ignored
+ *     * The alternate control method (selectable through a DSW)
+ *       isn't implemented: the program tests the low 4 bits of
+ *       the joystick inputs ($80002, $80004) but not the buttons.
+ *       I can't get the players to move
+ *     * Pressing P1 or P2 Start while the game boots pops up
+ *       a rudimental sprites or tiles browser
+ */
 
 ROM_START( kickoff )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -2162,7 +2072,7 @@ ROM_START( kickoff )
 	ROM_LOAD( "kioff10.rom", 0x060000, 0x020000, CRC(fd739fec) SHA1(1442d5ef7b8fbaa0c9f71c12ce993626364d2e1a) )
 
 	ROM_REGION( 0x080000, REGION_GFX2, ROMREGION_DISPOSE ) /* Scroll 1 */
-	// scroll 1 is unused
+	/* scroll 1 is unused */
 
 	ROM_REGION( 0x020000, REGION_GFX3, ROMREGION_DISPOSE ) /* Scroll 2 */
 	ROM_LOAD( "kioff16.rom", 0x000000, 0x020000, CRC(22c46314) SHA1(e56161d4145042fc2524b12c31c5b99166c1019b) )
@@ -2186,7 +2096,7 @@ ROM_END
 
 INPUT_PORTS_START( kickoff )
 	COINS						/* 0x80001.b ->  !f0008/a.w  */
-//  shoot   pass
+/* shoot   pass */
 	PORT_START_TAG("IN1")
 	JOY_2BUTTONS(1)	/* 0x80003.b ->  !f000c/e.w  */
 	PORT_START_TAG("IN2")
@@ -2204,10 +2114,10 @@ INPUT_PORTS_START( kickoff )
 	PORT_DIPSETTING(    0x05, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
-	PORT_DIPNAME( 0x08, 0x08, "Unknown 1-3" )	// unused?
+	PORT_DIPNAME( 0x08, 0x08, "Unknown 1-3" )	/* unused? */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x10, 0x10, "Unknown 1-4" )	// unused?
+	PORT_DIPNAME( 0x10, 0x10, "Unknown 1-4" )	/* unused? */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x20, 0x20, "Freeze Screen (Cheat)")
@@ -2218,21 +2128,21 @@ INPUT_PORTS_START( kickoff )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x80, "Text" )
 	PORT_DIPSETTING(    0x80, DEF_STR( Japanese ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( English ) )	// show "Japan Only" warning
+	PORT_DIPSETTING(    0x00, DEF_STR( English ) )	/* show "Japan Only" warning */
 
 	PORT_START_TAG("DSW2")			/* 0x80007.b */
-	PORT_DIPNAME( 0x03, 0x03, "Time" )	// -> !f0082.w
+	PORT_DIPNAME( 0x03, 0x03, "Time" )	/* -> !f0082.w */
 	PORT_DIPSETTING(    0x03, "3'" )
 	PORT_DIPSETTING(    0x02, "4'" )
 	PORT_DIPSETTING(    0x01, "5'" )
 	PORT_DIPSETTING(    0x00, "6'" )
-	PORT_DIPNAME( 0x04, 0x04, "Unknown 2-2" )	// unused?
+	PORT_DIPNAME( 0x04, 0x04, "Unknown 2-2" )	/* unused? */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x08, 0x08, "Unknown 2-3" )	// unused?
+	PORT_DIPNAME( 0x08, 0x08, "Unknown 2-3" )	/* unused? */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x30, 0x30, "?Difficulty?" )	// -> !f0084.w
+	PORT_DIPNAME( 0x30, 0x30, "?Difficulty?" )	/* -> !f0084.w */
 	PORT_DIPSETTING(    0x30, "0" )
 	PORT_DIPSETTING(    0x20, "1" )
 	PORT_DIPSETTING(    0x10, "2" )
@@ -2246,12 +2156,6 @@ INPUT_PORTS_START( kickoff )
 
 INPUT_PORTS_END
 
-
-/***************************************************************************
-
-                            [ Legend of Makai ]
-
-***************************************************************************/
 
 ROM_START( lomakai )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -2299,7 +2203,7 @@ ROM_END
 
 INPUT_PORTS_START( lomakai )
 	COINS						/* 0x80001.b */
-//  fire    jump
+/* fire    jump */
 	PORT_START_TAG("IN1")
 	JOY_2BUTTONS(1)	/* 0x80003.b */
 	PORT_START_TAG("IN2")
@@ -2328,11 +2232,11 @@ INPUT_PORTS_START( lomakai )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Difficulty ) ) // boss enemy damage bar
-	PORT_DIPSETTING(    0x30, DEF_STR( Easy ) ) // 6 dots
-	PORT_DIPSETTING(    0x20, DEF_STR( Normal ) ) // 8 dots
-	PORT_DIPSETTING(    0x10, DEF_STR( Hard ) ) // 9 dots
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) ) // 12 dots
+	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Difficulty ) ) /* boss enemy damage bar */
+	PORT_DIPSETTING(    0x30, DEF_STR( Easy ) ) /* 6 dots */
+	PORT_DIPSETTING(    0x20, DEF_STR( Normal ) ) /* 8 dots */
+	PORT_DIPSETTING(    0x10, DEF_STR( Hard ) ) /* 9 dots */
+	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) ) /* 12 dots */
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) )
@@ -2343,60 +2247,57 @@ INPUT_PORTS_START( lomakai )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-                             [ P - 47 ]
-
-(Japan version)
-interrupts: 1]  53e     2] 540
-
-517a        print word string: (a6)+,(a5)+$40. FFFF ends
-5dbc        print string(s) to (a1)+$40: a6-> len.b,x.b,y.b,(chars.b)*
-726a        prints screen
-7300        ram test
-7558        ip test
-75e6(7638 loop) sound test
-    84300.w     <-f1002.w   ?portrait F/F on(0x0100)/off(0x0000)
-    84308.w     <-f1004.w   sound code
-
-7736(7eb4 loop) scroll 0 test
-    9809c       color
-    980a0       hscroll
-    980a4       vscroll
-    980a8       charsize
-
-    7e1e        prepare screen
-    7e84        get user input
-    7faa        vhscroll
-    80ce        print value.l from a0
-
-785c(78b8 loop) obj check 1     84000.w <-0x0E  84100.w <-0x101
-    9804c   size
-    98050   number      (0e.w bit 11-0)
-    98054   color code  (08.w bit 2-0)
-    98058   H flip      (08.w bit 6)
-    9805c   V flip      (08.w bit 7)
-    98060   priority    (08.w bit 3)
-    98064   mosaic      (08.w bit 11-8)
-    98068   mosaic sol. (08.w bit 12)
-
-7afe(7cfe loop) obj check 2     84000.w <-0x0f  84100.w <-0x00
-    9804a   obj num (a4-8e000)/8
-    9804e   H-rev   a4+02.w
-    98052   V-rev   a4+04.w
-    98056   CG-rev  a4+06.w
-    9805a   Rem.Eff bit   4 of 84100
-    98060   Rem.Num bit 3-0 of 84100 (see 7dd4)
-
-TRAP#2      pause?
-f0104.w     *** initial lives ***
-f002a/116.w <-!80000
-f0810.w     <-!80002
-f0c00.w     <-!80004
-f0018.w     *** level ***
-
-
-***************************************************************************/
+/*
+ *                              [ P - 47 ]
+ *
+ * (Japan version)
+ * interrupts: 1]  53e     2] 540
+ *
+ * 517a        print word string: (a6)+,(a5)+$40. FFFF ends
+ * 5dbc        print string(s) to (a1)+$40: a6-> len.b,x.b,y.b,(chars.b)*
+ * 726a        prints screen
+ * 7300        ram test
+ * 7558        ip test
+ * 75e6(7638 loop) sound test
+ *     84300.w     <-f1002.w   ?portrait F/F on(0x0100)/off(0x0000)
+ *     84308.w     <-f1004.w   sound code
+ *
+ * 7736(7eb4 loop) scroll 0 test
+ *     9809c       color
+ *     980a0       hscroll
+ *     980a4       vscroll
+ *     980a8       charsize
+ *
+ *     7e1e        prepare screen
+ *     7e84        get user input
+ *     7faa        vhscroll
+ *     80ce        print value.l from a0
+ *
+ * 785c(78b8 loop) obj check 1     84000.w <-0x0E  84100.w <-0x101
+ *     9804c   size
+ *     98050   number      (0e.w bit 11-0)
+ *     98054   color code  (08.w bit 2-0)
+ *     98058   H flip      (08.w bit 6)
+ *     9805c   V flip      (08.w bit 7)
+ *     98060   priority    (08.w bit 3)
+ *     98064   mosaic      (08.w bit 11-8)
+ *     98068   mosaic sol. (08.w bit 12)
+ *
+ * 7afe(7cfe loop) obj check 2     84000.w <-0x0f  84100.w <-0x00
+ *     9804a   obj num (a4-8e000)/8
+ *     9804e   H-rev   a4+02.w
+ *     98052   V-rev   a4+04.w
+ *     98056   CG-rev  a4+06.w
+ *     9805a   Rem.Eff bit   4 of 84100
+ *     98060   Rem.Num bit 3-0 of 84100 (see 7dd4)
+ *
+ * TRAP#2      pause?
+ * f0104.w     *** initial lives ***
+ * f002a/116.w <-!80000
+ * f0810.w     <-!80002
+ * f0c00.w     <-!80004
+ * f0018.w     *** level ***
+ */
 
 ROM_START( p47 )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -2482,7 +2383,7 @@ ROM_END
 INPUT_PORTS_START( p47 )
 
 	COINS						/* 0x80001.b */
-//  fire    bomb
+/* fire    bomb */
 	PORT_START_TAG("IN1")
 	JOY_2BUTTONS(1)	/* 0x80003.b */
 	PORT_START_TAG("IN2")
@@ -2528,89 +2429,85 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-
-                            [ Peek-a-Boo! ]
-
-interrupts:
-    1]      506>    rte
-    2]      50a>    move.w  #$ffff, $1f0006.l
-                    jsr     $46e0.l             rte
-    3]      51c>    rte
-    4]      520>    move.w  #$ffff, $1f000a.l   rte
-    5-7]    53c>    rte
-
-3832    Show error (d7 = ram segment where error occurred)
-        1 after d8000 ok. 3 after e0000&d0000 ok. 4 after ram&rom ok
-
-003E5E: 0000 3E72   [0] Color Ram
-003E62: 0000 3E86   [1] Video Ram
-003E66: 0000 3E9A   [2] Sprite Ram
-003E6A: 0000 3EB0   [3] Work Ram
-003E6E: 0000 3EC4   [4] ROM
-
-000000-03ffff   rom (3f760 chksum)
-1f0000-1fffff   ram
-0d0000-0d3fff   text
-0d8000-0d87ff   palette (+200 = text palette)
-0e8000-0ebfff   layer
-0e0000-0e0001   2 dips, 1f003a<-!
-0f0000-0f0001   2 controls
-0f8000-0f8001   ???
-
-010000-010001   protection\watchdog;
-    fb -> fb
-    9x ->   0       watchdog reset?
-            else    samples bank?
-                    $1ff010 = sample
-                    $1ff014 = bank = sample - $22 (33DC: 1 1 2 3 4 5 6 6 6 6)
-                        samples:    bank:
-                        $00-21      0
-                        $22-2b      1-6
-000000-01ffff
-020000-03ffff   banked
-
-    51 -> paddle p1
-    52 -> paddle p2
-    4bba waits for 1f000a to go !0, then clears 1f000a (int 4)
-    4bca waits (100000) & FF == 3
-    sequence $81, $71, $67 written
-
-
-Scroll x,y,ctrl:
-c2000<-1f0010       c2002<-1f0014       c2004<-1f000c
-
-Scroll x,y,ctrl:
-c2008<-1f0018       c200a<-1f001c       c200c<-1f000e
-
-Layers ctrl:
-c2208<-1f0024<<8 + 1f0026       c2308<-1f0022 | 1f002c
-
-Sprite bank + ??
-c2108<-1f005a + 1f0060 + 1f0062 + 1f0068
-
-Sprite ctrl:
-c2200<-0
-
-1f0000.w    routine index, table at $fae:
-    0: 4E40
-    1: 4EC2
-    2: 4F2C
-    3: 4F70
-    4: 4FBC
-    5: 533A
-    6: 5382
-    7: 556E
-
-1f003c/40   paddle p1/p2
-1f0260/4.l  *** p1/p2 score/10 (BCD) ***
-1f02e6/8.w  *** p1/p2 current lives ***
-            Bonus lives:    20K  100K  250K  500K 1000K
-1f02ee      current player (0/1)
-1f0380      hi score
-
-
-***************************************************************************/
+/*
+ *                             [ Peek-a-Boo! ]
+ *
+ * interrupts:
+ *     1]      506>    rte
+ *     2]      50a>    move.w  #$ffff, $1f0006.l
+ *                     jsr     $46e0.l             rte
+ *     3]      51c>    rte
+ *     4]      520>    move.w  #$ffff, $1f000a.l   rte
+ *     5-7]    53c>    rte
+ *
+ * 3832    Show error (d7 = ram segment where error occurred)
+ *         1 after d8000 ok. 3 after e0000&d0000 ok. 4 after ram&rom ok
+ *
+ * 003E5E: 0000 3E72   [0] Color Ram
+ * 003E62: 0000 3E86   [1] Video Ram
+ * 003E66: 0000 3E9A   [2] Sprite Ram
+ * 003E6A: 0000 3EB0   [3] Work Ram
+ * 003E6E: 0000 3EC4   [4] ROM
+ *
+ * 000000-03ffff   rom (3f760 chksum)
+ * 1f0000-1fffff   ram
+ * 0d0000-0d3fff   text
+ * 0d8000-0d87ff   palette (+200 = text palette)
+ * 0e8000-0ebfff   layer
+ * 0e0000-0e0001   2 dips, 1f003a<-!
+ * 0f0000-0f0001   2 controls
+ * 0f8000-0f8001   ???
+ *
+ * 010000-010001   protection\watchdog;
+ *     fb -> fb
+ *     9x ->   0       watchdog reset?
+ *             else    samples bank?
+ *                     $1ff010 = sample
+ *                     $1ff014 = bank = sample - $22 (33DC: 1 1 2 3 4 5 6 6 6 6)
+ *                         samples:    bank:
+ *                         $00-21      0
+ *                         $22-2b      1-6
+ * 000000-01ffff
+ * 020000-03ffff   banked
+ *
+ *     51 -> paddle p1
+ *     52 -> paddle p2
+ *     4bba waits for 1f000a to go !0, then clears 1f000a (int 4)
+ *     4bca waits (100000) & FF == 3
+ *     sequence $81, $71, $67 written
+ *
+ * Scroll x,y,ctrl:
+ * c2000<-1f0010       c2002<-1f0014       c2004<-1f000c
+ *
+ * Scroll x,y,ctrl:
+ * c2008<-1f0018       c200a<-1f001c       c200c<-1f000e
+ *
+ * Layers ctrl:
+ * c2208<-1f0024<<8 + 1f0026       c2308<-1f0022 | 1f002c
+ *
+ * Sprite bank + ??
+ * c2108<-1f005a + 1f0060 + 1f0062 + 1f0068
+ *
+ * Sprite ctrl:
+ * c2200<-0
+ *
+ * 1f0000.w    routine index, table at $fae:
+ *     0: 4E40
+ *     1: 4EC2
+ *     2: 4F2C
+ *     3: 4F70
+ *     4: 4FBC
+ *     5: 533A
+ *     6: 5382
+ *     7: 556E
+ *
+ * 1f003c/40   paddle p1/p2
+ * 1f0260/4.l  *** p1/p2 score/10 (BCD) ***
+ * 1f02e6/8.w  *** p1/p2 current lives ***
+ *             Bonus lives:    20K  100K  250K  500K 1000K
+ * 1f02ee      current player (0/1)
+ * 1f0380      hi score
+ */
 
 ROM_START( peekaboo )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )		/* 68000 CPU Code */
@@ -2627,7 +2524,7 @@ ROM_START( peekaboo )
 	ROM_LOAD( "4",       0x000000, 0x020000, CRC(f037794b) SHA1(235c278121921b234a27835284be80c136e6409b) )
 
 	ROM_REGION( 0x020000, REGION_GFX3, ROMREGION_DISPOSE ) /* Scroll 2 */
-	// Unused
+	/* Unused */
 
 	ROM_REGION( 0x080000, REGION_GFX4, ROMREGION_DISPOSE ) /* Sprites */
 	ROM_LOAD( "1",       0x000000, 0x080000, CRC(5a444ecf) SHA1(38a7a6e91d0635a7f82a1c9a04efe1586ed3d856) )
@@ -2643,8 +2540,8 @@ ROM_END
 INPUT_PORTS_START( peekaboo )
 
 	PORT_START_TAG("IN0")		/* COINS + P1&P2 Buttons - .b */
-	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN3 )		// called "service"
-	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN4 )		// called "test"
+	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_COIN3 )		/* called "service" */
+	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_COIN4 )		/* called "test" */
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_START1 )
@@ -2655,8 +2552,8 @@ INPUT_PORTS_START( peekaboo )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_BUTTON2 )
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_BUTTON3 )		// called "stage clear"
-	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_BUTTON4 )		// called "option"
+	PORT_BIT(  0x1000, IP_ACTIVE_LOW, IPT_BUTTON3 )		/* called "stage clear" */
+	PORT_BIT(  0x2000, IP_ACTIVE_LOW, IPT_BUTTON4 )		/* called "option" */
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
@@ -2673,33 +2570,33 @@ INPUT_PORTS_START( peekaboo )
 
 	PORT_START_TAG("DSW1")			/* 1f003a.b<-e0000.b */
 	COINAGE_6BITS_2
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Demo_Sounds ) )		// 1f0354<-
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Demo_Sounds ) )		/* 1f0354<- */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Flip_Screen ) )		// 1f0022/6e<-!
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Flip_Screen ) )		/* 1f0022/6e<-! */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START_TAG("DSW2")			/* 1f003b.b<-e0001.b */
-	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) )				// 1f0358<-!
+	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) )				/* 1f0358<-! */
 	PORT_DIPSETTING(    0x00, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Hardest ) )
 
 	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x08, 0x08, "Movement" )					// 1f0392<-!
+	PORT_DIPNAME( 0x08, 0x08, "Movement" )					/* 1f0392<-! */
 	PORT_DIPSETTING(    0x08, "Paddles" )
 	PORT_DIPSETTING(    0x00, "Buttons" )
-	PORT_DIPNAME( 0x30, 0x30, "Nudity" )					// 1f0356<-!
+	PORT_DIPNAME( 0x30, 0x30, "Nudity" )					/* 1f0356<-! */
 	PORT_DIPSETTING(    0x30, "Female and Male (Full)" )
 	PORT_DIPSETTING(    0x20, "Female (Full)" )
 	PORT_DIPSETTING(    0x10, "Female (Partial)" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Cabinet ) )			// 1f006a<-!
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Cabinet ) )			/* 1f006a<-! */
 	PORT_DIPSETTING(    0x40, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
-	PORT_DIPNAME( 0x80, 0x80, "Number of controllers" )	// 1f0074<-!
+	PORT_DIPNAME( 0x80, 0x80, "Number of controllers" )	/* 1f0074<-! */
 	PORT_DIPSETTING(    0x80, "1" )
 	PORT_DIPSETTING(    0x00, "2" )
 
@@ -2709,7 +2606,9 @@ INPUT_PORTS_END
 
 static UINT16 protection_val;
 
-/* Read the input ports, through a protection device */
+/**
+ * Read the input ports, through a protection device
+ */
 static READ16_HANDLER( protection_peekaboo_r )
 {
 	switch (protection_val)
@@ -2743,16 +2642,14 @@ static WRITE16_HANDLER( protection_peekaboo_w )
 }
 
 
-/***************************************************************************
-
-                            [ Plus Alpha ]
-                          (aka Flight Alpha)
-
-f2ef8.w     bombs
-f309e.w     *** lives       ***
-f30a4.l     *** score (BCD) ***
-
-***************************************************************************/
+/*
+ *                             [ Plus Alpha ]
+ *                           (aka Flight Alpha)
+ *
+ * f2ef8.w     bombs
+ * f309e.w     *** lives       ***
+ * f30a4.l     *** score (BCD) ***
+ */
 
 ROM_START( plusalph )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -2800,7 +2697,7 @@ ROM_END
 
 INPUT_PORTS_START( plusalph )
 	COINS						/* IN0 0x80001.b */
-//  fire    bomb
+/* fire    bomb */
 	PORT_START_TAG("IN1")
 	JOY_2BUTTONS(1)	/* 0x80003.b */
 	PORT_START_TAG("IN2")
@@ -2844,23 +2741,21 @@ INPUT_PORTS_START( plusalph )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-                            [ RodLand ]
-
-(World version)
-interrupts: 1] 418->3864: rts   2] 420: move.w #-1,f0010; jsr 3866  3] rte
-
-213da   print test error (20c12 = string address 0-4)
-
-f0018->84200    f0020->84208    f0028->84008
-f001c->84202    f0024->8420a    f002c->8400a
-f0012->84204    f0014->8420c    f0016->8400c
-
-7fe     d0.w -> 84000.w & f000e.w
-81a     d0/d1/d2 & $D -> 84204 / 8420c /8400c
-
-***************************************************************************/
+/*
+ *                             [ RodLand ]
+ *
+ * (World version)
+ * interrupts: 1] 418->3864: rts   2] 420: move.w #-1,f0010; jsr 3866  3] rte
+ *
+ * 213da   print test error (20c12 = string address 0-4)
+ *
+ * f0018->84200    f0020->84208    f0028->84008
+ * f001c->84202    f0024->8420a    f002c->8400a
+ * f0012->84204    f0014->8420c    f0016->8400c
+ *
+ * 7fe     d0.w -> 84000.w & f000e.w
+ * 81a     d0/d1/d2 & $D -> 84204 / 8420c /8400c
+ */
 
 ROM_START( rodland )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -2969,7 +2864,7 @@ ROM_END
 INPUT_PORTS_START( rodland )
 
 	COINS						/* 0x80001.b */
-//  fire    ladder
+/* fire    ladder */
 	PORT_START_TAG("IN1")
 	JOY_2BUTTONS(1)	/* 0x80003.b */
 	PORT_START_TAG("IN2")
@@ -3011,15 +2906,13 @@ INPUT_PORTS_START( rodland )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-                            [ Saint Dragon ]
-
-            *** Press coin on startup to enter test mode ***
-
-interrupts: 1] rte  2] 620  3] 5e6
-
-***************************************************************************/
+/*
+ *                             [ Saint Dragon ]
+ *
+ *             *** Press coin on startup to enter test mode ***
+ *
+ * interrupts: 1] rte  2] 620  3] 5e6
+ */
 
 ROM_START( stdragon )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -3065,7 +2958,7 @@ ROM_END
 
 INPUT_PORTS_START( stdragon )
 	COINS						/* 0x80001.b */
-//  fire    fire
+/* fire    fire */
 	PORT_START_TAG("IN1")
 	JOY_2BUTTONS(1)	/* 0x80003.b */
 	PORT_START_TAG("IN2")
@@ -3078,7 +2971,7 @@ INPUT_PORTS_START( stdragon )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "Unknown 1-7" )	// used?
+	PORT_DIPNAME( 0x80, 0x80, "Unknown 1-7" )	/* used? */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -3088,10 +2981,10 @@ INPUT_PORTS_START( stdragon )
 	PORT_DIPSETTING(    0x03, "3" )
 	PORT_DIPSETTING(    0x01, "4" )
 	PORT_DIPSETTING(    0x00, "5" )
-	PORT_DIPNAME( 0x04, 0x04, "Unknown 2-2" )	// unused?
+	PORT_DIPNAME( 0x04, 0x04, "Unknown 2-2" )	/* unused? */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x08, 0x08, "Unknown 2-3" )	// unused?
+	PORT_DIPNAME( 0x08, 0x08, "Unknown 2-3" )	/* unused? */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Difficulty ) )
@@ -3109,18 +3002,16 @@ INPUT_PORTS_START( stdragon )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-
-                                [ Soldam ]
-
-(Japan version)
-f00c2.l *** score/10 (BCD) ***
-
-The country code is at ROM address $3a9d, copied to RAM address
-f0025: 0 = japan, 1 = USA. Change f0025 to 1 to have all the
-text in english.
-
-***************************************************************************/
+/*
+ *                                 [ Soldam ]
+ *
+ * (Japan version)
+ * f00c2.l *** score/10 (BCD) ***
+ *
+ * The country code is at ROM address $3a9d, copied to RAM address
+ * f0025: 0 = japan, 1 = USA. Change f0025 to 1 to have all the
+ * text in english.
+ */
 
 ROM_START( soldam )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -3190,7 +3081,7 @@ ROM_END
 
 INPUT_PORTS_START( soldam )
 	COINS						/* 0x80001.b */
-	//  turn    turn    (3rd button is shown in service mode, but seems unused)
+	/* turn    turn    (3rd button is shown in service mode, but seems unused) */
 	PORT_START_TAG("IN1")
 	JOY_2BUTTONS(1)	/* 0x80003.b */
 	PORT_START_TAG("IN2")
@@ -3241,12 +3132,6 @@ WRITE16_HANDLER( soldamj_spriteram16_w )
 }
 
 
-
-/***************************************************************************
-
-                            [ Takeda Shingen ]
-
-***************************************************************************/
 
 ROM_START( tshingena )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )		/* Main CPU Code */
@@ -3328,7 +3213,7 @@ ROM_END
 
 INPUT_PORTS_START( tshingen )
 	COINS						/* 0x80001.b */
-	// sword_left   sword_right     jump
+	/* sword_left   sword_right     jump */
 	PORT_START_TAG("IN1")
 	JOY_3BUTTONS(1)	/* 0x80003.b */
 	PORT_START_TAG("IN2")
@@ -3356,11 +3241,11 @@ INPUT_PORTS_START( tshingen )
 	PORT_DIPSETTING(    0x04, "30k" )
 	PORT_DIPSETTING(    0x08, "40k" )
 	PORT_DIPSETTING(    0x00, "50k" )
-	PORT_DIPNAME( 0x30, 0x10, DEF_STR( Difficulty ) ) // damage when hit
-	PORT_DIPSETTING(    0x30, DEF_STR( Easy )    ) // 0
-	PORT_DIPSETTING(    0x10, DEF_STR( Normal )  ) // 1
-	PORT_DIPSETTING(    0x20, DEF_STR( Hard )    ) // 2
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) ) // 3
+	PORT_DIPNAME( 0x30, 0x10, DEF_STR( Difficulty ) ) /* damage when hit */
+	PORT_DIPSETTING(    0x30, DEF_STR( Easy )    ) /* 0 */
+	PORT_DIPSETTING(    0x10, DEF_STR( Normal )  ) /* 1 */
+	PORT_DIPSETTING(    0x20, DEF_STR( Hard )    ) /* 2 */
+	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) ) /* 3 */
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Allow_Continue ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On )  )
@@ -3369,12 +3254,6 @@ INPUT_PORTS_START( tshingen )
 	PORT_DIPSETTING(    0x00, DEF_STR( On )  )
 
 INPUT_PORTS_END
-
-/***************************************************************************
-
-                            [ In Your Face (North America, Prototype) ]
-
-***************************************************************************/
 
 ROM_START( inyourfa )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )     /* Main CPU Code */
@@ -3397,7 +3276,7 @@ ROM_START( inyourfa )
 	ROM_LOAD( "15.27c1001", 0x000000, 0x020000, CRC(420081b6) SHA1(02fedf7bc18a1b8f12b4e549a910801c0e315a32) )
 	ROM_LOAD( "16.27c1001", 0x020000, 0x020000, CRC(87b1a582) SHA1(75a8762041cbd72fad821083ce9ea65474e4b2c8) )
 	ROM_LOAD( "17.27c1001", 0x040000, 0x020000, CRC(00857146) SHA1(1a2e6ac6efbec4a825525933b92de933233ad3b2) )
-	ROM_FILL(               0x60000,  0x20000, 0xff )// 18? not populated?
+	ROM_FILL(               0x60000,  0x20000, 0xff ) /* 18? not populated? */
 
 	ROM_REGION( 0x020000, REGION_GFX3, ROMREGION_DISPOSE )
 	ROM_LOAD( "19.27c1001", 0x000000, 0x020000, CRC(b82c94ec) SHA1(cf83355fb8941cf4332b764bb7de01d4c2aead21) )
@@ -3414,7 +3293,7 @@ ROM_START( inyourfa )
 
 	ROM_REGION( 0x040000, REGION_SOUND2, 0 )       /* Samples */
 	ROM_LOAD( "07.27c1001",  0x000000, 0x020000, CRC(dc254c7c) SHA1(4daed57c5603bd021f9effb228a4d40b569f72d4) )
-	ROM_LOAD( "08.27c1001",  0x020000, 0x020000, CRC(cadd4731) SHA1(1c4e7ea7064b9c6b2dfdf01fd64f37de6d50bdfa) ) // 11xxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD( "08.27c1001",  0x020000, 0x020000, CRC(cadd4731) SHA1(1c4e7ea7064b9c6b2dfdf01fd64f37de6d50bdfa) ) /* 11xxxxxxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )        /* Priority PROM */
     ROM_LOAD( "prom.14m",    0x0000,   0x0200, CRC(21390e3a) SHA1(e641be8ee6ed2ac62a027bf47ec49acb30d65ced) ) /* was missing from PCB, this one has been handcrafted */ /* dink */
@@ -3422,7 +3301,7 @@ ROM_END
 
 INPUT_PORTS_START( inyourfa )
 	COINS				/* IN0 0x80001.b */
-//	pass	shoot	change player
+/* pass	shoot	change player */
 	PORT_START_TAG("IN1")
 	JOY_3BUTTONS(1)	    /* IN1 0x80003.b */
 	PORT_START_TAG("IN2")
@@ -3450,12 +3329,6 @@ INPUT_PORTS_START( inyourfa )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/***************************************************************************
-
-                             Code Decryption
-
-***************************************************************************/
-
 void phantasm_rom_decode(int cpu)
 {
 	UINT16	*RAM	=	(UINT16 *) memory_region(REGION_CPU1+cpu);
@@ -3468,9 +3341,11 @@ void phantasm_rom_decode(int cpu)
 
 		x = RAM[i];
 
-// [0] def0 189a bc56 7234
-// [1] fdb9 7531 eca8 6420
-// [2] 0123 4567 ba98 fedc
+/*
+ * [0] def0 189a bc56 7234
+ * [1] fdb9 7531 eca8 6420
+ * [2] 0123 4567 ba98 fedc
+ */
 #define BITSWAP_0	BITSWAP16(x,0xd,0xe,0xf,0x0,0x1,0x8,0x9,0xa,0xb,0xc,0x5,0x6,0x7,0x2,0x3,0x4)
 #define BITSWAP_1	BITSWAP16(x,0xf,0xd,0xb,0x9,0x7,0x5,0x3,0x1,0xe,0xc,0xa,0x8,0x6,0x4,0x2,0x0)
 #define BITSWAP_2	BITSWAP16(x,0x0,0x1,0x2,0x3,0x4,0x5,0x6,0x7,0xb,0xa,0x9,0x8,0xf,0xe,0xd,0xc)
@@ -3502,9 +3377,11 @@ void astyanax_rom_decode(int cpu)
 
 		x = RAM[i];
 
-// [0] def0 a981 65cb 7234
-// [1] fdb9 7531 8ace 0246
-// [2] 4567 0123 ba98 fedc
+/*
+ * [0] def0 a981 65cb 7234
+ * [1] fdb9 7531 8ace 0246
+ * [2] 4567 0123 ba98 fedc
+ */
 
 #define BITSWAP_0	BITSWAP16(x,0xd,0xe,0xf,0x0,0xa,0x9,0x8,0x1,0x6,0x5,0xc,0xb,0x7,0x2,0x3,0x4)
 #define BITSWAP_1	BITSWAP16(x,0xf,0xd,0xb,0x9,0x7,0x5,0x3,0x1,0x8,0xa,0xc,0xe,0x0,0x2,0x4,0x6)
@@ -3536,8 +3413,10 @@ void rodland_rom_decode(int cpu)
 
 		x = RAM[i];
 
-// [0] d0a9 6ebf 5c72 3814  [1] 4567 0123 ba98 fedc
-// [2] fdb9 ce07 5318 a246  [3] 4512 ed3b a967 08fc
+/*
+ * [0] d0a9 6ebf 5c72 3814  [1] 4567 0123 ba98 fedc
+ * [2] fdb9 ce07 5318 a246  [3] 4512 ed3b a967 08fc
+ */
 #define BITSWAP_0	BITSWAP16(x,0xd,0x0,0xa,0x9,0x6,0xe,0xb,0xf,0x5,0xc,0x7,0x2,0x3,0x8,0x1,0x4);
 #define BITSWAP_1	BITSWAP16(x,0x4,0x5,0x6,0x7,0x0,0x1,0x2,0x3,0xb,0xa,0x9,0x8,0xf,0xe,0xd,0xc);
 #define	BITSWAP_2	BITSWAP16(x,0xf,0xd,0xb,0x9,0xc,0xe,0x0,0x7,0x5,0x3,0x1,0x8,0xa,0x2,0x4,0x6);
@@ -3644,7 +3523,7 @@ static DRIVER_INIT( astyanax )
 	astyanax_rom_decode(0);
 
 	RAM = (UINT16 *) memory_region(REGION_CPU1);
-	RAM[0x0004e6/2] = 0x6040;	// protection
+	RAM[0x0004e6/2] = 0x6040;	/* protection */
 }
 
 static DRIVER_INIT( avspirit )
@@ -3705,7 +3584,7 @@ static DRIVER_INIT( hachoo )
 	astyanax_rom_decode(0);
 
 	RAM  = (UINT16 *) memory_region(REGION_CPU1);
-	RAM[0x0006da/2] = 0x6000;	// protection
+	RAM[0x0006da/2] = 0x6000;	/* protection */
 }
 
 static DRIVER_INIT( iganinju )
@@ -3715,10 +3594,10 @@ static DRIVER_INIT( iganinju )
 	phantasm_rom_decode(0);
 
 	RAM  = (UINT16 *) memory_region(REGION_CPU1);
-	RAM[0x02f000/2] = 0x835d;	// protection
+	RAM[0x02f000/2] = 0x835d;	/* protection */
 
-	RAM[0x00006e/2] = 0x0420;	// the only game that does
-								// not like lev 3 interrupts
+	RAM[0x00006e/2] = 0x0420;	/* the only game that does */
+								/* not like lev 3 interrupts */
 }
 
 static WRITE16_HANDLER( OKIM6295_data_0_both_w )
@@ -3736,13 +3615,13 @@ static DRIVER_INIT( jitsupro )
 {
 	UINT16 *RAM  = (UINT16 *) memory_region(REGION_CPU1);
 
-	astyanax_rom_decode(0);		// Code
+	astyanax_rom_decode(0);		/* Code */
 
-	jitsupro_gfx_unmangle(0);	// Gfx
+	jitsupro_gfx_unmangle(0);	/* Gfx */
 	jitsupro_gfx_unmangle(3);
 
-	RAM[0x436/2] = 0x4e71;	// protection
-	RAM[0x438/2] = 0x4e71;	//
+	RAM[0x436/2] = 0x4e71;	/* protection */
+	RAM[0x438/2] = 0x4e71;
 
 	/* the sound code writes oki commands to both the lsb and msb */
 	memory_install_write16_handler(1, ADDRESS_SPACE_PROGRAM, 0xa0000, 0xa0003, 0, 0, OKIM6295_data_0_both_w);
@@ -3767,7 +3646,7 @@ static DRIVER_INIT( plusalph )
 	astyanax_rom_decode(0);
 
 	RAM  = (UINT16 *) memory_region(REGION_CPU1);
-	RAM[0x0012b6/2] = 0x0000;	// protection
+	RAM[0x0012b6/2] = 0x0000;	/* protection */
 }
 
 static DRIVER_INIT( rodland )
@@ -3820,7 +3699,7 @@ static DRIVER_INIT( stdragon )
 	phantasm_rom_decode(0);
 
 	RAM  = (UINT16 *) memory_region(REGION_CPU1);
-	RAM[0x00045e/2] = 0x0098;	// protection
+	RAM[0x00045e/2] = 0x0098;	/* protection */
 }
 
 

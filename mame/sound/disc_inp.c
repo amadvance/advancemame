@@ -1,21 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:K.Wilkins
-/************************************************************************
- *
+/*
  *  MAME - Discrete sound system emulation library
  *
  *  Written by Keith Wilkins (mame@esplexo.co.uk)
  *
  *  (c) K.Wilkins 2000
  *
- ***********************************************************************
- *
  * DSS_ADJUSTMENT        - UI Mapped adjustable input
  * DSS_CONSTANT          - Node based constant - Do we need this ???
  * DSS_INPUT_x           - Input devices
  * DSS_INPUT_STREAM      - Connects external streams to the discrete system
- *
- ************************************************************************/
+ */
 
 #define DSS_INPUT__GAIN		(*(node->input[0]))
 #define DSS_INPUT__OFFSET	(*(node->input[1]))
@@ -92,8 +88,7 @@ WRITE8_HANDLER(discrete_sound_w)
 }
 
 
-/************************************************************************
- *
+/*
  * DSS_ADJUSTMENT - UI Adjustable constant node to emulate trimmers
  *
  * input[0]    - Enable
@@ -103,8 +98,7 @@ WRITE8_HANDLER(discrete_sound_w)
  * input[4]    - Input Port number
  * input[5]    -
  * input[6]    -
- *
- ************************************************************************/
+ */
 #define DSS_ADJUSTMENT__ENABLE	(*(node->input[0]))
 #define DSS_ADJUSTMENT__MIN		(*(node->input[1]))
 #define DSS_ADJUSTMENT__MAX		(*(node->input[2]))
@@ -168,13 +162,11 @@ void dss_adjustment_reset(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DSS_CONSTANT - This is a constant.
  *
  * input[0]    - Constant value
- *
- ************************************************************************/
+ */
 #define DSS_CONSTANT__INIT	(*(node->input[0]))
 
 void dss_constant_step(struct node_description *node)
@@ -183,16 +175,14 @@ void dss_constant_step(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/**
  * DSS_INPUT_x    - Receives input from discrete_sound_w
  *
  * input[0]    - Gain value
  * input[1]    - Offset value
  * input[2]    - Starting Position
  * input[3]    - Current data value
- *
- ************************************************************************/
+ */
 void dss_input_step(struct node_description *node)
 {
 	UINT8 *node_data = node->context;
@@ -232,15 +222,13 @@ void dss_input_pulse_step(struct node_description *node)
 }
 
 
-/************************************************************************
- *
+/*
  * DSS_INPUT_STREAM    - Receives input from a routed stream
  *
  * input[0]    - Input stream number
  * input[1]    - Gain value
  * input[2]    - Offset value
- *
- ************************************************************************/
+ */
 #define DSS_INPUT_STREAM__STREAM	(*(node->input[0]))
 #define DSS_INPUT_STREAM__GAIN		(*(node->input[1]))
 #define DSS_INPUT_STREAM__OFFSET	(*(node->input[2]))

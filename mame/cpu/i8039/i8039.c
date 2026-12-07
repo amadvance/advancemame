@@ -1,48 +1,48 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/****************************************************************************
- *                      Intel 8039 Portable Emulator                        *
- *                                                                          *
- *                   Copyright (C) 1997 by Mirko Buffoni                    *
- *  Based on the original work (C) 1997 by Dan Boris, an 8048 emulator      *
- *                                                                          *
- *                                                                          *
- *  **** Change Log ****                                                    *
- *                                                                          *
- *  TLP (19-Jun-2001)                                                       *
- *   - Changed Ports 1 and 2 to quasi bidirectional output latched ports    *
- *   - Added the Port 1 & 2 output latch data to the debugger window        *
- *  TLP (02-Jan-2002)                                                       *
- *   - External IRQs no longer go pending (sampled as a level state)        *
- *   - Timer IRQs do not go pending if Timer interrupts are disabled        *
- *   - Timer IRQs made pending, were incorrectly being cleared if the       *
- *      external interrupt was being serviced                               *
- *   - External interrupts now take precedence when simultaneous            *
- *      internal and external interrupt requests occur                      *
- *   - 'DIS TCNTI' now removes pending timer IRQs                           *
- *   - Nested IRQs of any sort are no longer allowed                        *
- *   - T_flag was not being set in the right place of execution, which      *
- *      could have lead to it being incorrectly set after being cleared     *
- *   - Counter overflows now also set the T_flag                            *
- *   - Added the Timer/Counter register to the debugger window              *
- *  TLP (09-Jan-2002)                                                       *
- *   - Changed Interrupt system to instant servicing                        *
- *   - The Timer and Counter can no longer be 'on' simultaneously           *
- *   - Added Save State                                                     *
- *  TLP (15-Feb-2002)                                                       *
- *   - Corrected Positive signal edge sensing (used on the T1 input)        *
- ****************************************************************************/
+/*
+ *                     Intel 8039 Portable Emulator
+ *
+ *                  Copyright (C) 1997 by Mirko Buffoni
+ * Based on the original work (C) 1997 by Dan Boris, an 8048 emulator
+ *
+ * Change Log
+ *
+ * TLP (19-Jun-2001)
+ *  - Changed Ports 1 and 2 to quasi bidirectional output latched ports
+ *  - Added the Port 1 & 2 output latch data to the debugger window
+ * TLP (02-Jan-2002)
+ *  - External IRQs no longer go pending (sampled as a level state)
+ *  - Timer IRQs do not go pending if Timer interrupts are disabled
+ *  - Timer IRQs made pending, were incorrectly being cleared if the
+ *     external interrupt was being serviced
+ *  - External interrupts now take precedence when simultaneous
+ *     internal and external interrupt requests occur
+ *  - 'DIS TCNTI' now removes pending timer IRQs
+ *  - Nested IRQs of any sort are no longer allowed
+ *  - T_flag was not being set in the right place of execution, which
+ *     could have lead to it being incorrectly set after being cleared
+ *  - Counter overflows now also set the T_flag
+ *  - Added the Timer/Counter register to the debugger window
+ * TLP (09-Jan-2002)
+ *  - Changed Interrupt system to instant servicing
+ *  - The Timer and Counter can no longer be 'on' simultaneously
+ *  - Added Save State
+ * TLP (15-Feb-2002)
+ *  - Corrected Positive signal edge sensing (used on the T1 input)
+ */
 
 
 #include "debugger.h"
 #include "i8039.h"
 
 
-/*** Cycle times for the jump on condition instructions, are unusual.
-     Condition is tested during the first cycle, so if condition is not
-     met, second address fetch cycle may not really be taken. For now we
-     just use the cycle counts as listed in the i8048 user manual.
-***/
+/*
+ * Cycle times for the jump on condition instructions, are unusual.
+ * Condition is tested during the first cycle, so if condition is not
+ * met, second address fetch cycle may not really be taken. For now we
+ * just use the cycle counts as listed in the i8048 user manual.
+ */
 
 #define ADJUST_CYCLES do { } while (0)					/* User Manual cycles setting */
 
@@ -147,7 +147,9 @@ INLINE void CLR (UINT8 flag) { R.PSW &= ~flag; }
 INLINE void SET (UINT8 flag) { R.PSW |= flag;  }
 
 
-/* Get next opcode argument and increment program counter */
+/**
+ * Get next opcode argument and increment program counter
+ */
 INLINE unsigned M_RDMEM_OPCODE (void)
 {
 	unsigned retval;
@@ -329,9 +331,9 @@ static void inc_r7(void)	 { R7++; }
 static void inc_xr0(void)	 { intRAM[R0 & 0x7f]++; }
 static void inc_xr1(void)	 { intRAM[R1 & 0x7f]++; }
 
-/* static void jmp(void)     { UINT8 i=M_RDOP(R.PC.w.l); R.PC.w.l = i | R.A11; }
+/**
+ * Static void jmp(void)     { UINT8 i=M_RDOP(R.PC.w.l); R.PC.w.l = i | R.A11; }
  */
-
 static void jmp(void)
 {
 	UINT8 i=M_RDOP(R.PC.w.l);
@@ -452,7 +454,6 @@ static void retr(void)
 	UINT8 i=pull();
 	R.PC.w.l = ((i & 0x0f) << 8) | pull();
 	change_pc(R.PC.w.l);
-//  R.A11 = R.A11ff;    /* NS990113 */
 	R.PSW = (R.PSW & 0x0f) | (i & 0xf0);	/* Stack is already changed by pull */
 	regPTR = ((M_By) ? 24 : 0);
 
@@ -467,10 +468,14 @@ static void retr(void)
 	}
 }
 static void rl_a(void)		 { UINT8 i=R.A & 0x80; R.A <<= 1; if (i) R.A |= 0x01; else R.A &= 0xfe; }
-/* NS990113 */
+/**
+ * NS990113
+ */
 static void rlc_a(void) 	 { UINT8 i=M_Cy; if (R.A & 0x80) SET(C_FLAG); else CLR(C_FLAG); R.A <<= 1; if (i) R.A |= 0x01; else R.A &= 0xfe; }
 static void rr_a(void)		 { UINT8 i=R.A & 1; R.A >>= 1; if (i) R.A |= 0x80; else R.A &= 0x7f; }
-/* NS990113 */
+/**
+ * NS990113
+ */
 static void rrc_a(void)		 { UINT8 i=M_Cy; if (R.A & 1) SET(C_FLAG); else CLR(C_FLAG); R.A >>= 1; if (i) R.A |= 0x80; else R.A &= 0x7f; }
 static void sel_mb0(void)	{ R.A11 = 0; R.A11ff = 0; }
 static void sel_mb1(void)	 { R.A11ff = 0x800; if (R.irq_executing == I8039_NO_INT) R.A11 = 0x800; }
@@ -543,9 +548,9 @@ static s_opcode opcode_main[256]=
 
 
 
-/****************************************************************************
+/**
  * Initialize emulation
- ****************************************************************************/
+ */
 static void i8039_init (int index, int clock, const void *config, int (*irqcallback)(int))
 {
 	R.irq_callback = irqcallback;
@@ -576,9 +581,9 @@ static void i8039_init (int index, int clock, const void *config, int (*irqcallb
 	state_save_register_item("i8039", index, R.irq_extra_cycles);
 }
 
-/****************************************************************************
+/**
  * Reset registers to their initial values
- ****************************************************************************/
+ */
 static void i8039_reset (void)
 {
 	R.PC.w.l = 0;
@@ -601,17 +606,14 @@ static void i8039_reset (void)
 }
 
 
-/****************************************************************************
+/**
  * Shut down CPU emulation
- ****************************************************************************/
+ */
 static void i8039_exit (void)
 {
 	/* nothing to do ? */
 }
 
-/****************************************************************************
- * Issue an interrupt if necessary
- ****************************************************************************/
 static int Ext_IRQ(void)
 {
 	int extra_cycles = 0;
@@ -669,9 +671,9 @@ static int Timer_IRQ(void)
 }
 
 
-/****************************************************************************
+/**
  * Execute cycles CPU cycles. Return number of cycles really executed
- ****************************************************************************/
+ */
 static int i8039_execute(int cycles)
 {
 	unsigned opcode, T1;
@@ -692,7 +694,7 @@ static int i8039_execute(int cycles)
 		R.PC.w.l++;
 		inst_cycles = opcode_main[opcode].cycles;
 		(*(opcode_main[opcode].function))();
-		i8039_ICount -= inst_cycles; ///
+		i8039_ICount -= inst_cycles;
 
 		if (R.countON)	/* NS990113 */
 		{
@@ -730,9 +732,9 @@ static int i8039_execute(int cycles)
 	return cycles - i8039_ICount;
 }
 
-/****************************************************************************
+/**
  * Get all registers in given buffer
- ****************************************************************************/
+ */
 static void i8039_get_context (void *dst)
 {
 	if( dst )
@@ -740,9 +742,9 @@ static void i8039_get_context (void *dst)
 }
 
 
-/****************************************************************************
+/**
  * Set all registers to given values
- ****************************************************************************/
+ */
 static void i8039_set_context (void *src)
 {
 	if( src )
@@ -762,9 +764,9 @@ static void i8039_set_context (void *src)
 }
 
 
-/****************************************************************************
+/**
  * Set IRQ line state
- ****************************************************************************/
+ */
 static void set_irq_line(int irqline, int state)
 {
 	if (state != CLEAR_LINE) {
@@ -787,15 +789,11 @@ static offs_t i8039_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, in
 }
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void i8039_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:				set_irq_line(0, info->i);				break;
 
 		case CPUINFO_INT_PC:
@@ -820,15 +818,11 @@ static void i8039_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void i8039_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(R);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 1;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -871,7 +865,7 @@ void i8039_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + I8039_R6:			info->i = R6;							break;
 		case CPUINFO_INT_REGISTER + I8039_R7:			info->i = R7;							break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = i8039_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = i8039_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = i8039_set_context;	break;
@@ -885,7 +879,7 @@ void i8039_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = i8039_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = i8039_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "I8039"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Intel 8039"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.2"); break;
@@ -925,14 +919,11 @@ void i8039_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_I8035)
-/**************************************************************************
- * CPU-specific get_info/set_info
- **************************************************************************/
 void i8035_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "I8035"); break;
 
 		default:
@@ -944,14 +935,11 @@ void i8035_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_I8048)
-/**************************************************************************
- * CPU-specific get_info/set_info
- **************************************************************************/
 void i8048_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "I8048"); break;
 
 		default:
@@ -963,14 +951,11 @@ void i8048_get_info(UINT32 state, union cpuinfo *info)
 
 
 #if (HAS_N7751)
-/**************************************************************************
- * CPU-specific get_info/set_info
- **************************************************************************/
 void n7751_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "N7751"); break;
 
 		default:

@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Acrobatic Dog-Fight / Batten O'hara no Sucha-Raka Kuuchuu Sen
-(c) 1984 Technos Japan
-
-driver by Nicola Salmoria
-
-***************************************************************************/
+/*
+ * Acrobatic Dog-Fight / Batten O'hara no Sucha-Raka Kuuchuu Sen
+ * (c) 1984 Technos Japan
+ *
+ * driver by Nicola Salmoria
+ */
 
 #include "driver.h"
 #include "dogfgt.h"
@@ -53,7 +51,7 @@ static WRITE8_HANDLER( dogfgt_soundcontrol_w )
 	static int last;
 
 
-	/* bit 5 goes to 8910 #0 BDIR pin  */
+	/* bit 5 goes to 8910 #0 BDIR pin */
 	if ((last & 0x20) == 0x20 && (data & 0x20) == 0x00)
 	{
 		/* bit 4 goes to the 8910 #0 BC1 pin */
@@ -62,7 +60,7 @@ static WRITE8_HANDLER( dogfgt_soundcontrol_w )
 		else
 			AY8910_write_port_0_w(0,soundlatch);
 	}
-	/* bit 7 goes to 8910 #1 BDIR pin  */
+	/* bit 7 goes to 8910 #1 BDIR pin */
 	if ((last & 0x80) == 0x80 && (data & 0x80) == 0x00)
 	{
 		/* bit 6 goes to the 8910 #1 BC1 pin */
@@ -160,21 +158,22 @@ INPUT_PORTS_START( dogfgt )
 	PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x00, "Upright 1 Player" )
 	PORT_DIPSETTING(    0x80, "Upright 2 Players" )
-//  PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) )     // "Cocktail 1 Player" - IMPOSSIBLE !
-	PORT_DIPSETTING(    0xc0, DEF_STR( Cocktail ) )		// "Cocktail 2 Players"
+/* PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) )     // "Cocktail 1 Player" - IMPOSSIBLE ! */
+	PORT_DIPSETTING(    0xc0, DEF_STR( Cocktail ) )		/* "Cocktail 2 Players" */
 
 
-/*  Manual shows:
-
-    Dip #7  TV-Screen
-        OFF Table type
-        ON  Up-right type use
-    Dip #8  Control Panel
-        OFF Table type use
-        ON  Up-right use
-
-There is a side note for these two: "Change both together"
-*/
+/*
+ * Manual shows:
+ *
+ *     Dip #7  TV-Screen
+ *         OFF Table type
+ *         ON  Up-right type use
+ *     Dip #8  Control Panel
+ *         OFF Table type use
+ *         ON  Up-right use
+ *
+ * There is a side note for these two: "Change both together"
+ */
 
 	PORT_START	/* DSW2 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 )
@@ -194,12 +193,13 @@ There is a side note for these two: "Change both together"
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_VBLANK )
 
-/*  Manual shows:
-
-    Dip #8  TV-Screen
-        OFF Normal
-        ON  Invert
-*/
+/*
+ * Manual shows:
+ *
+ * Dip #8  TV-Screen
+ *     OFF Normal
+ *     ON  Invert
+ */
 
 INPUT_PORTS_END
 

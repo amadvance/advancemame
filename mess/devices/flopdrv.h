@@ -30,7 +30,7 @@ typedef struct chrn_id
 	unsigned char H;
 	unsigned char R;
 	unsigned char N;
-	int data_id;			// id for read/write data command
+	int data_id;			/* id for read/write data command */
 	unsigned long flags;
 } chrn_id;
 
@@ -51,11 +51,15 @@ typedef struct floppy_interface
 	/* seek to physical track */
 	void (*seek_callback)(mess_image *img, int physical_track);
 
-	/* the following are not strictly floppy drive operations, but are used by the
-	nec765 to get data from the track - really the whole track should be constructed
-	into the raw format the nec765 would normally see and this would be totally accurate */
-	/* the disc image would then have to re-interpret this back and update the image
-	with the data */
+	/*
+	 * the following are not strictly floppy drive operations, but are used by the
+	 * nec765 to get data from the track - really the whole track should be constructed
+	 * into the raw format the nec765 would normally see and this would be totally accurate
+	 */
+	/*
+	 * the disc image would then have to re-interpret this back and update the image
+	 * with the data
+	 */
 
 	/* get number of sectors per track on side specified */
 	int (*get_sectors_per_track)(mess_image *image, int physical_side);
@@ -66,7 +70,7 @@ typedef struct floppy_interface
 	/* read sector data into buffer, length = number of bytes to read */
 	void (*read_sector_data_into_buffer)(mess_image *image, int side,int data_id,char *, int length);
 
-	/* write sector data from buffer, length = number of bytes to read  */
+	/* write sector data from buffer, length = number of bytes to read */
 	void (*write_sector_data_from_buffer)(mess_image *image, int side,int data_id, const char *, int length, int ddam);
 
 	/* Read track in buffer, length = number of bytes to read */
@@ -87,8 +91,10 @@ struct floppy_drive
 	int max_track;
 	/* num sides */
 	int num_sides;
-	/* current track - this may or may not relate to the present cylinder number
-	stored by the fdc */
+	/*
+	 * current track - this may or may not relate to the present cylinder number
+	 * stored by the fdc
+	 */
 	int current_track;
 
 	/* index pulse timer */
@@ -133,8 +139,10 @@ int floppy_drive_init(mess_image *img, const floppy_interface *iface);
 
 /* get next id from track, 1 if got a id, 0 if no id was got */
 int floppy_drive_get_next_id(mess_image *img, int side, chrn_id *);
-/* set ready state of drive. If flag == 1, set ready state only if drive present,
-disk is in drive, and motor is on. Otherwise set ready state to the state passed */
+/*
+ * set ready state of drive. If flag == 1, set ready state only if drive present,
+ * disk is in drive, and motor is on. Otherwise set ready state to the state passed
+ */
 void floppy_drive_set_ready_state(mess_image *img, int state, int flag);
 
 void floppy_drive_set_motor_state(mess_image *img, int state);

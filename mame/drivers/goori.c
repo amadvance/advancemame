@@ -1,59 +1,57 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-
-  Goori Goori (c) Unico 1999
-
- hardware is loosely derived from kaneko/snowbros.cpp / Kaneko Pandora
-
- ToDo:
- is more than one button used?
-
-Goori Goori PCB layout:
-+-----------------------------------------------+
-|               1         29F1610_OL 29F1610_SL |
-|LED VR       M6295       29F1610_OH 29F1610_SH |
-| YM3012  YM2151 3.579545MHz                    |
-|                                               |
-|                      GAL                      |
-|J                 6164   +---------+  681000   |
-|A                 6164   |  Actel  |           |
-|M                        |A40MX04-F|  681000   |
-|M                        |  PL84   |           |
-|A                        +---------+  681000   |
-|                       +---------+             |
-|                       |  Actel  |    681000   |
-|                  2    |A40MX04-F|             |
-|            3   62H256 |  PL84   |             |
-| 93C46    62H256       +---------+ 76C88       |
-|    S1     68000    W2465                 6116 |
-|16.000MHz                                      |
-+-----------------------------------------------+
-
-   CPU: MC68HC000FN16
- Sound: OKI M6295, YM2151+YM3012 (rebadged as AD-65, BS901+BS902)
-   OSC: 16.000MHz, 3.579545MHz
-EEPROM: ST 93C46CB1 (set to 16bit with jumper pad)
-   RAM: SEC KM681000BLG-7L (x4), HMC62H256AK-15 (x2), UM6164DK-12 (x2)
-        Winbond W2465AK-15, LGS GM76C88ALK-15 & HT6116-70
- Other: GAL16V8D, LED power LED, VR volume pot, S1 Service button
-
-ROMS:
-   1 - TMS 27C020-15 - Sound samples
-   2 - unknown type  - 68000 Program code EVEN bytes (jumper pad made for 2M ROMs)
-   3 - unknown type  - 68000 Program code ODD bytes  (jumper pad made for 2M ROMs)
-   29F1610_OL - MX 29F1610ML - PCB silkscreened OBJ 16M/L
-   29F1610_OH - MX 29F1610ML - PCB silkscreened OBJ 16M/H
-   29F1610_SL - MX 29F1610ML - PCB silkscreened SCR 16M/L
-   29F1610_SH - MX 29F1610ML - PCB silkscreened SCR 16M/H
-
-*/
+ *   Goori Goori (c) Unico 1999
+ *
+ *  hardware is loosely derived from kaneko/snowbros.cpp / Kaneko Pandora
+ *
+ *  ToDo:
+ *  is more than one button used?
+ *
+ * Goori Goori PCB layout:
+ * +-----------------------------------------------+
+ * |               1         29F1610_OL 29F1610_SL |
+ * |LED VR       M6295       29F1610_OH 29F1610_SH |
+ * | YM3012  YM2151 3.579545MHz                    |
+ * |                                               |
+ * |                      GAL                      |
+ * |J                 6164   +---------+  681000   |
+ * |A                 6164   |  Actel  |           |
+ * |M                        |A40MX04-F|  681000   |
+ * |M                        |  PL84   |           |
+ * |A                        +---------+  681000   |
+ * |                       +---------+             |
+ * |                       |  Actel  |    681000   |
+ * |                  2    |A40MX04-F|             |
+ * |            3   62H256 |  PL84   |             |
+ * | 93C46    62H256       +---------+ 76C88       |
+ * |    S1     68000    W2465                 6116 |
+ * |16.000MHz                                      |
+ * +-----------------------------------------------+
+ *
+ *    CPU: MC68HC000FN16
+ *  Sound: OKI M6295, YM2151+YM3012 (rebadged as AD-65, BS901+BS902)
+ *    OSC: 16.000MHz, 3.579545MHz
+ * EEPROM: ST 93C46CB1 (set to 16bit with jumper pad)
+ *    RAM: SEC KM681000BLG-7L (x4), HMC62H256AK-15 (x2), UM6164DK-12 (x2)
+ *         Winbond W2465AK-15, LGS GM76C88ALK-15 & HT6116-70
+ *  Other: GAL16V8D, LED power LED, VR volume pot, S1 Service button
+ *
+ * ROMS:
+ *    1 - TMS 27C020-15 - Sound samples
+ *    2 - unknown type  - 68000 Program code EVEN bytes (jumper pad made for 2M ROMs)
+ *    3 - unknown type  - 68000 Program code ODD bytes  (jumper pad made for 2M ROMs)
+ *    29F1610_OL - MX 29F1610ML - PCB silkscreened OBJ 16M/L
+ *    29F1610_OH - MX 29F1610ML - PCB silkscreened OBJ 16M/H
+ *    29F1610_SL - MX 29F1610ML - PCB silkscreened SCR 16M/L
+ *    29F1610_SH - MX 29F1610ML - PCB silkscreened SCR 16M/H
+ */
 /*
-    Differences from MAME:
-
-    Written in C, from goori.cpp. The EEPROM is the generic 93C46 with 16 bit
-    cells.
-*/
+ * Differences from MAME:
+ *
+ * Written in C, from goori.cpp. The EEPROM is the generic 93C46 with 16 bit
+ * cells.
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -101,14 +99,16 @@ static VIDEO_UPDATE( goori )
 
 	for (i = 0; i < 0x2000 / 2; i += 8)
 	{
-		/* 0 unused
-		   1 unused
-		   2 unused
-		   3 colour and xpos msb
-		   4 xpos
-		   5 ypos
-		   6 tile low
-		   7 tile high (and flip) */
+		/*
+		 * 0 unused
+		 * 1 unused
+		 * 2 unused
+		 * 3 colour and xpos msb
+		 * 4 xpos
+		 * 5 ypos
+		 * 6 tile low
+		 * 7 tile high (and flip)
+		 */
 		int tile = spriteram_goori[i + 6] | ((spriteram_goori[i + 7] & 0x3f) << 8);
 		int x = spriteram_goori[i + 4] | ((spriteram_goori[i + 3] & 1) << 8);
 		int y = spriteram_goori[i + 5];

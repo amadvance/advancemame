@@ -55,8 +55,10 @@ void kc85_4_video_ram_select_bank(int bank);
 /* select video ram which is visible in address space */
 unsigned char *kc85_4_get_video_ram_base(int bank, int colour);
 
-/* this is a fake keyboard layout. 
-The keys are converted into codes which are transmitted by the keyboard to the base-unit */
+/*
+ * this is a fake keyboard layout.
+ * The keys are converted into codes which are transmitted by the keyboard to the base-unit
+ */
 /* key code can be calculated as (line*8)+bit_index */
 
 
@@ -151,14 +153,16 @@ The keys are converted into codes which are transmitted by the keyboard to the b
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_RSHIFT)
 
 
-/*** MODULE SYSTEM ***/
-/* read from xx80 port */
+/*
+ * MODULE SYSTEM
+ * read from xx80 port
+ */
  READ8_HANDLER(kc85_module_r);
 /* write to xx80 port */
 WRITE8_HANDLER(kc85_module_w);
 
 
-/*** DISC INTERFACE **/
+/* ** DISC INTERFACE * */
 #include "machine/nec765.h"
 #include "devices/basicdsk.h"
 

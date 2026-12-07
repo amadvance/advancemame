@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/****************************************************************************
-*             real mode i286 emulator v1.4 by Fabrice Frances               *
-*               (initial work based on David Hedley's pcemu)                *
-****************************************************************************/
+/*
+ * real mode i286 emulator v1.4 by Fabrice Frances
+ *   (initial work based on David Hedley's pcemu)
+ */
 
 struct i86_timing
 {
@@ -84,8 +84,10 @@ struct i86_timing
 };
 
 
-/* these come from the 8088 timings in OPCODE.LST, but with the
-   penalty for 16-bit memory accesses removed wherever possible */
+/*
+ * these come from the 8088 timings in OPCODE.LST, but with the
+ * penalty for 16-bit memory accesses removed wherever possible
+ */
 static const struct i86_timing i86_cycles =
 {
 	8086,

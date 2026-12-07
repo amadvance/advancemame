@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver
-/***************************************************************************
-
-  vidhrdw/jack.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -111,11 +107,10 @@ VIDEO_UPDATE( jack )
 	jack_draw_sprites(bitmap);
 }
 
-/*
-   Joinem has a bit different video hardware with proms based palette,
-   3bpp gfx and different banking / colors bits
-*/
-
+/**
+ * Joinem has a bit different video hardware with proms based palette,
+ * 3bpp gfx and different banking / colors bits
+ */
 WRITE8_HANDLER( joinem_palette_bank_w )
 {
 	int bank = data & (((Machine->drv->total_colors - 1) >> 3) & 0x18);

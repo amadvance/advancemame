@@ -1,84 +1,82 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Hexion (GX122) (c) 1992 Konami
-
-driver by Nicola Salmoria
-
-Notes:
-- There are probably palette PROMs missing. Palette data doesn't seem to be
-  written anywhere in RAM.
-- The board has a 052591, which is used for protection in Thunder Cross and
-  S.P.Y. In this game, however, the only thing it seems to do is clear the
-  screen.
-  This is the program for the 052591:
-00: 5f 80 01 e0 08
-01: df 80 00 e0 0c
-02: df 90 02 e0 0c
-03: df a0 03 e0 0c
-04: df b0 0f e0 0c
-05: df c0 ff bf 0c
-06: 5c 02 00 33 0c
-07: 5f 80 04 80 0c
-08: 5c 0e 00 2b 0c
-09: df 70 00 cb 08
-0a: 5f 80 00 80 0c
-0b: 5c 04 00 2b 0c
-0c: df 60 00 cb 08
-0d: 5c 0c 1f e9 0c
-0e: 4c 0c 2d e9 08
-0f: 5f 80 03 80 0c
-10: 5c 04 00 2b 0c
-11: 5f 00 00 cb 00
-12: 5f 80 02 a0 0c
-13: df d0 00 c0 04
-14: 01 3a 00 f3 0a
-15: 5c 08 00 b3 0c
-16: 5c 0e 00 13 0c
-17: 5f 80 00 a0 0c
-18: 5c 00 00 13 0c
-19: 5c 08 00 b3 0c
-1a: 5c 00 00 13 0c
-1b: 84 5a 00 b3 0c
-1c: 48 0a 5b d1 0c
-1d: 5f 80 00 e0 08
-1e: 5f 00 1e fd 0c
-1f: 5f 80 01 a0 0c
-20: df 20 00 cb 08
-21: 5c 08 00 b3 0c
-22: 5f 80 03 00 0c
-23: 5c 08 00 b3 0c
-24: 5f 80 00 80 0c
-25: 5c 00 00 33 0c
-26: 5c 08 00 93 0c
-27: 9f 91 ff cf 0e
-28: 5c 84 00 20 0c
-29: 84 00 00 b3 0c
-2a: 49 10 69 d1 0c
-2b: 5f 80 00 e0 08
-2c: 5f 00 2c fd 0c
-2d: 5f 80 01 a0 0c
-2e: df 20 00 cb 08
-2f: 5c 08 00 b3 0c
-30: 5f 80 03 00 0c
-31: 5c 00 00 b3 0c
-32: 5f 80 01 00 0c
-33: 5c 08 00 b3 0c
-34: 5f 80 00 80 0c
-35: 5c 00 00 33 0c
-36: 5c 08 00 93 0c
-37: 9f 91 ff cf 0e
-38: 5c 84 00 20 0c
-39: 84 00 00 b3 0c
-3a: 49 10 79 d1 0c
-3b: 5f 80 00 e0 08
-3c: 5f 00 3c fd 0c
-3d: ff ff ff ff ff
-3e: ff ff ff ff ff
-3f: ff ff ff ff ff
-
-***************************************************************************/
+/*
+ * Hexion (GX122) (c) 1992 Konami
+ *
+ * driver by Nicola Salmoria
+ *
+ * Notes:
+ * - There are probably palette PROMs missing. Palette data doesn't seem to be
+ *   written anywhere in RAM.
+ * - The board has a 052591, which is used for protection in Thunder Cross and
+ *   S.P.Y. In this game, however, the only thing it seems to do is clear the
+ *   screen.
+ *   This is the program for the 052591:
+ * 00: 5f 80 01 e0 08
+ * 01: df 80 00 e0 0c
+ * 02: df 90 02 e0 0c
+ * 03: df a0 03 e0 0c
+ * 04: df b0 0f e0 0c
+ * 05: df c0 ff bf 0c
+ * 06: 5c 02 00 33 0c
+ * 07: 5f 80 04 80 0c
+ * 08: 5c 0e 00 2b 0c
+ * 09: df 70 00 cb 08
+ * 0a: 5f 80 00 80 0c
+ * 0b: 5c 04 00 2b 0c
+ * 0c: df 60 00 cb 08
+ * 0d: 5c 0c 1f e9 0c
+ * 0e: 4c 0c 2d e9 08
+ * 0f: 5f 80 03 80 0c
+ * 10: 5c 04 00 2b 0c
+ * 11: 5f 00 00 cb 00
+ * 12: 5f 80 02 a0 0c
+ * 13: df d0 00 c0 04
+ * 14: 01 3a 00 f3 0a
+ * 15: 5c 08 00 b3 0c
+ * 16: 5c 0e 00 13 0c
+ * 17: 5f 80 00 a0 0c
+ * 18: 5c 00 00 13 0c
+ * 19: 5c 08 00 b3 0c
+ * 1a: 5c 00 00 13 0c
+ * 1b: 84 5a 00 b3 0c
+ * 1c: 48 0a 5b d1 0c
+ * 1d: 5f 80 00 e0 08
+ * 1e: 5f 00 1e fd 0c
+ * 1f: 5f 80 01 a0 0c
+ * 20: df 20 00 cb 08
+ * 21: 5c 08 00 b3 0c
+ * 22: 5f 80 03 00 0c
+ * 23: 5c 08 00 b3 0c
+ * 24: 5f 80 00 80 0c
+ * 25: 5c 00 00 33 0c
+ * 26: 5c 08 00 93 0c
+ * 27: 9f 91 ff cf 0e
+ * 28: 5c 84 00 20 0c
+ * 29: 84 00 00 b3 0c
+ * 2a: 49 10 69 d1 0c
+ * 2b: 5f 80 00 e0 08
+ * 2c: 5f 00 2c fd 0c
+ * 2d: 5f 80 01 a0 0c
+ * 2e: df 20 00 cb 08
+ * 2f: 5c 08 00 b3 0c
+ * 30: 5f 80 03 00 0c
+ * 31: 5c 00 00 b3 0c
+ * 32: 5f 80 01 00 0c
+ * 33: 5c 08 00 b3 0c
+ * 34: 5f 80 00 80 0c
+ * 35: 5c 00 00 33 0c
+ * 36: 5c 08 00 93 0c
+ * 37: 9f 91 ff cf 0e
+ * 38: 5c 84 00 20 0c
+ * 39: 84 00 00 b3 0c
+ * 3a: 49 10 79 d1 0c
+ * 3b: 5f 80 00 e0 08
+ * 3c: 5f 00 3c fd 0c
+ * 3d: ff ff ff ff ff
+ * 3e: ff ff ff ff ff
+ * 3f: ff ff ff ff ff
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -314,12 +312,6 @@ static MACHINE_DRIVER_START( hexion )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( hexion )
 	ROM_REGION( 0x34800, REGION_CPU1, 0 )	/* ROMs + space for additional RAM */

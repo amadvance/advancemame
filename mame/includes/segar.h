@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Sega G-80 raster hardware
-
-*************************************************************************/
-
-/*----------- defined in machine/segar.c -----------*/
+/*
+ * Sega G-80 raster hardware
+ */
 
 extern UINT8 *segar_miscram1;
 extern UINT8 *segar_miscram2;
@@ -16,8 +12,6 @@ extern UINT8 (*sega_decrypt)(offs_t, UINT8);
 void sega_security(int chip);
 WRITE8_HANDLER( segar_w );
 
-
-/*----------- defined in sndhrdw/segar.c -----------*/
 
 WRITE8_HANDLER( astrob_audio_ports_w );
 WRITE8_HANDLER( spaceod_audio_ports_w );
@@ -44,8 +38,6 @@ extern const char *s005_sample_names[];
 extern const char *monsterb_sample_names[];
 extern const char *spaceod_sample_names[];
 
-
-/*----------- defined in vidhrdw/segar.c -----------*/
 
 extern UINT8 *segar_characterram;
 extern UINT8 *segar_characterram2;

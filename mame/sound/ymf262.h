@@ -22,14 +22,6 @@ typedef signed int		INT32;   /* signed 32bit   */
 #endif
 
 typedef stream_sample_t OPL3SAMPLE;
-/*
-#if (OPL3_SAMPLE_BITS==16)
-typedef INT16 OPL3SAMPLE;
-#endif
-#if (OPL3_SAMPLE_BITS==8)
-typedef INT8 OPL3SAMPLE;
-#endif
-*/
 
 typedef void (*OPL3_TIMERHANDLER)(void *param,int timer,double interval_Sec);
 typedef void (*OPL3_IRQHANDLER)(void *param,int irq);

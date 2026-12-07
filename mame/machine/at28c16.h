@@ -4,7 +4,6 @@
  * ATMEL AT28C16
  *
  * 16K ( 2K x 8 ) Parallel EEPROM
- *
  */
 
 #if !defined( AT28C16_H )

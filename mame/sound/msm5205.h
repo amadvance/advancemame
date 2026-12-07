@@ -5,7 +5,7 @@
 
 /* an interface for the MSM5205 and similar chips */
 
-/* priscaler selector defines   */
+/* priscaler selector defines */
 /* default master clock is 384KHz */
 #define MSM5205_S96_3B 0     /* prsicaler 1/96(4KHz) , data 3bit */
 #define MSM5205_S48_3B 1     /* prsicaler 1/48(8KHz) , data 3bit */
@@ -22,12 +22,12 @@ struct MSM5205interface
 	int select;       /* prescaler / bit width selector        */
 };
 
-/* reset signal should keep for 2cycle of VCLK      */
+/* reset signal should keep for 2cycle of VCLK */
 void MSM5205_reset_w (int num, int reset);
 /* adpcmata is latched after vclk_interrupt callback */
 void MSM5205_data_w (int num, int data);
-/* VCLK slave mode option                                        */
-/* if VCLK and reset or data is changed at the same time,        */
+/* VCLK slave mode option */
+/* if VCLK and reset or data is changed at the same time, */
 /* Call MSM5205_vclk_w after MSM5205_data_w and MSM5205_reset_w. */
 void MSM5205_vclk_w (int num, int reset);
 /* option , selected pin seletor */

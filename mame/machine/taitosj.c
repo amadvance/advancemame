@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 #include "cpu/m6805/m6805.h"
@@ -76,19 +72,17 @@ WRITE8_HANDLER( taitosj_bankswitch_w )
 
 
 
-/***************************************************************************
-
-                           PROTECTION HANDLING
-
- Some of the games running on this hardware are protected with a 68705 mcu.
- It can either be on a daughter board containing Z80+68705+one ROM, which
- replaces the Z80 on an unprotected main board; or it can be built-in on the
- main board. The two are fucntionally equivalent.
-
- The 68705 can read commands from the Z80, send back result codes, and has
- direct access to the Z80 memory space. It can also trigger IRQs on the Z80.
-
-***************************************************************************/
+/**
+ *                           PROTECTION HANDLING
+ *
+ * Some of the games running on this hardware are protected with a 68705 mcu.
+ * It can either be on a daughter board containing Z80+68705+one ROM, which
+ * replaces the Z80 on an unprotected main board; or it can be built-in on the
+ * main board. The two are fucntionally equivalent.
+ *
+ * The 68705 can read commands from the Z80, send back result codes, and has
+ * direct access to the Z80 memory space. It can also trigger IRQs on the Z80.
+ */
 READ8_HANDLER( taitosj_fake_data_r )
 {
 #if DEBUG_MCU
@@ -113,7 +107,9 @@ logerror("%04x: protection status read\n",activecpu_get_pc());
 }
 
 
-/* timer callback : */
+/**
+ * Timer callback :
+ */
 READ8_HANDLER( taitosj_mcu_data_r )
 {
 #if DEBUG_MCU
@@ -123,7 +119,9 @@ logerror("%04x: protection read %02x\n",activecpu_get_pc(),toz80);
 	return toz80;
 }
 
-/* timer callback : */
+/**
+ * Timer callback :
+ */
 void taitosj_mcu_real_data_w(int data)
 {
 	zready = 1;
@@ -169,38 +167,41 @@ logerror("%04x: 68705 port A write %02x\n",activecpu_get_pc(),data);
 
 
 
-/*
- *  Port B connections:
+/**
+ * Port B connections:
  *
- *  all bits are logical 1 when read (+5V pullup)
+ * all bits are logical 1 when read (+5V pullup)
  *
- *  0   W  !68INTRQ
- *  1   W  !68LRD (enables latch which holds command from the Z80)
- *  2   W  !68LWR (loads the latch which holds data for the Z80, and sets a
- *                 status bit so the Z80 knows there's data waiting)
- *  3   W  to Z80 !BUSRQ (aka !WAIT) pin
- *  4   W  !68WRITE (triggers write to main Z80 memory area and increases low
- *                   8 bits of the latched address)
- *  5   W  !68READ (triggers read from main Z80 memory area and increases low
- *                   8 bits of the latched address)
- *  6   W  !LAL (loads the latch which holds the low 8 bits of the address of
- *               the main Z80 memory location to access)
- *  7   W  !UAL (loads the latch which holds the high 8 bits of the address of
- *               the main Z80 memory location to access)
+ * 0   W  !68INTRQ
+ * 1   W  !68LRD (enables latch which holds command from the Z80)
+ * 2   W  !68LWR (loads the latch which holds data for the Z80, and sets a
+ *                status bit so the Z80 knows there's data waiting)
+ * 3   W  to Z80 !BUSRQ (aka !WAIT) pin
+ * 4   W  !68WRITE (triggers write to main Z80 memory area and increases low
+ *                  8 bits of the latched address)
+ * 5   W  !68READ (triggers read from main Z80 memory area and increases low
+ *                  8 bits of the latched address)
+ * 6   W  !LAL (loads the latch which holds the low 8 bits of the address of
+ *              the main Z80 memory location to access)
+ * 7   W  !UAL (loads the latch which holds the high 8 bits of the address of
+ *              the main Z80 memory location to access)
  */
-
 READ8_HANDLER( taitosj_68705_portB_r )
 {
 	return 0xff;
 }
 
-/* timer callback : 68705 is going to read data from the Z80 */
+/**
+ * Timer callback : 68705 is going to read data from the Z80
+ */
 void taitosj_mcu_data_real_r(int param)
 {
 	zready = 0;
 }
 
-/* timer callback : 68705 is writing data for the Z80 */
+/**
+ * Timer callback : 68705 is writing data for the Z80
+ */
 void taitosj_mcu_status_real_w(int data)
 {
 	toz80 = data;
@@ -278,16 +279,15 @@ logerror("%04x: 68705 address high %02x\n",activecpu_get_pc(),portA_out);
 	}
 }
 
-/*
- *  Port C connections:
+/**
+ * Port C connections:
  *
- *  0   R  ZREADY (1 when the Z80 has written a command in the latch)
- *  1   R  ZACCEPT (1 when the Z80 has read data from the latch)
- *  2   R  from Z80 !BUSAK pin
- *  3   R  68INTAK (goes 0 when the interrupt request done with 68INTRQ
- *                  passes through)
+ * 0   R  ZREADY (1 when the Z80 has written a command in the latch)
+ * 1   R  ZACCEPT (1 when the Z80 has read data from the latch)
+ * 2   R  from Z80 !BUSAK pin
+ * 3   R  68INTAK (goes 0 when the interrupt request done with 68INTRQ
+ *                 passes through)
  */
-
 READ8_HANDLER( taitosj_68705_portC_r )
 {
 	int res;
@@ -300,8 +300,9 @@ logerror("%04x: 68705 port C read %02x\n",activecpu_get_pc(),res);
 }
 
 
-/* Space Cruiser protection (otherwise the game resets on the asteroids level) */
-
+/**
+ * Space Cruiser protection (otherwise the game resets on the asteroids level)
+ */
 READ8_HANDLER( spacecr_prot_r )
 {
 	int pc = activecpu_get_pc();
@@ -315,8 +316,9 @@ READ8_HANDLER( spacecr_prot_r )
 }
 
 
-/* Alpine Ski protection crack routines */
-
+/**
+ * Alpine Ski protection crack routines
+ */
 WRITE8_HANDLER( alpine_protection_w )
 {
 	switch (data)

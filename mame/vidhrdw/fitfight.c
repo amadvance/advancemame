@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Fit of Fighting Video Hardware */
+/*
+ * Fit of Fighting Video Hardware
+ */
 
 #include "driver.h"
 
@@ -38,8 +40,8 @@ static void fitfight_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 
 		ypos = 0xff-ypos;
 
-		xpos -=38;//48;
-		ypos -=14;//16;
+		xpos -=38; /* 48; */
+		ypos -=14; /* 16; */
 
 		if (end) break;
 		if (prio == layer)
@@ -99,8 +101,9 @@ WRITE16_HANDLER( fof_txt_tileram_w )
 	tilemap_mark_tile_dirty(fof_txt_tilemap,offset/2);
 }
 
-/* video start / update */
-
+/**
+ * Video start / update
+ */
 VIDEO_START(fitfight)
 {
 	fof_bak_tilemap = tilemap_create(get_fof_bak_tile_info,tilemap_scan_cols,TILEMAP_OPAQUE,8,8,128, 32);
@@ -128,44 +131,21 @@ VIDEO_UPDATE(fitfight)
 	if (vblank > 0)
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 	else {
-//      if (code_pressed(KEYCODE_Q))
-//          scrollbak = ((fof_a00000[0]&0xff00) >> 5) - ((fof_700000[0] & 0x0038) >> 3);
-//      else if (code_pressed(KEYCODE_W))
-//          scrollbak = ((fof_a00000[0]&0xff00) >> 5) + ((fof_700000[0] & 0x01c0) >> 6);
-//      else if (code_pressed(KEYCODE_E))
-//          scrollbak = ((fof_a00000[0]&0xff00) >> 5) - ((fof_700000[0] & 0x01c0) >> 6);
-//      else if (code_pressed(KEYCODE_R))
-//          scrollbak = ((fof_a00000[0]&0xff00) >> 5) + ((fof_700000[0] & 0x0038) >> 3);
-//      else
-			scrollbak = ((fof_a00000[0]&0xff00) >> 5);
+
+		scrollbak = ((fof_a00000[0]&0xff00) >> 5);
 		tilemap_set_scrollx(fof_bak_tilemap,0, scrollbak );
 		tilemap_set_scrolly(fof_bak_tilemap,0, fof_a00000[0]&0xff);
 		tilemap_draw(bitmap,cliprect,fof_bak_tilemap,0,0);
 
 		fitfight_drawsprites(bitmap,cliprect,0);
 
-//      if (code_pressed(KEYCODE_A))
-//          scrollmid = ((fof_900000[0]&0xff00) >> 5) - ((fof_700000[0] & 0x01c0) >> 6);
-//      else if (code_pressed(KEYCODE_S))
-//          scrollmid = ((fof_900000[0]&0xff00) >> 5) + ((fof_700000[0] & 0x0038) >> 3);
-//      else if (code_pressed(KEYCODE_D))
-//          scrollmid = ((fof_900000[0]&0xff00) >> 5) - ((fof_700000[0] & 0x0038) >> 3);
-//      else if (code_pressed(KEYCODE_F))
-//          scrollmid = ((fof_900000[0]&0xff00) >> 5) + ((fof_700000[0] & 0x01c0) >> 6);
-//      else
-			scrollmid = ((fof_900000[0]&0xff00) >> 5);
+		scrollmid = ((fof_900000[0]&0xff00) >> 5);
 		tilemap_set_scrollx(fof_mid_tilemap,0, scrollmid );
 		tilemap_set_scrolly(fof_mid_tilemap,0, fof_900000[0]&0xff);
-//      if (!code_pressed(KEYCODE_F))
-			tilemap_draw(bitmap,cliprect,fof_mid_tilemap,0,0);
+		tilemap_draw(bitmap,cliprect,fof_mid_tilemap,0,0);
 
 		fitfight_drawsprites(bitmap,cliprect,1);
 
 		tilemap_draw(bitmap,cliprect,fof_txt_tilemap,0,0);
 	}
-/*  ui_popup ("Regs %04x %04x %04x %04x %04x %04x",
-            fof_100000[0], fof_600000[0], fof_700000[0],
-            fof_800000[0], fof_900000[0],
-            fof_a00000[0] );
-*/
 }

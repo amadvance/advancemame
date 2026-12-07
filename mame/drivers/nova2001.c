@@ -1,37 +1,34 @@
 // license:BSD-3-Clause
 // copyright-holders:Howie Cohen, Frank Palazzolo, Alex Pasadyn, David Haywood, Phil Stroffolino, Uki,Stephane Humbert
-/*******************************************************************************
-
-     Nova 2001 - by UPL - 1983
-
-     driver by Howie Cohen, Frank Palazzolo, Alex Pasadyn
-
-     Memory Map:
-
-     Address Range:     R/W:     Function:
-     --------------------------------------------------------------------------
-     0000 - 7fff        R        Program ROM (7000-7fff mirror of 6000-6fff)
-     a000 - a3ff        R/W      Foreground Playfield character RAM
-     a400 - a7ff        R/W      Foreground Playfield color modifier RAM
-     a800 - abff        R/W      Scrolling Playfield character RAM
-     ac00 - a7ff        R/W      Scrolling Playfield color modifier RAM
-     b000 - b7ff        R/W      Sprite RAM
-     bfff               W        flip screen
-     c000               R/W      AY8910 #1 Data R/W
-     c001               R/W      AY8910 #2 Data R/W
-     c002               W        AY8910 #1 Control W
-     c003               W        AY8910 #2 Control W
-     c004               R        Interrupt acknowledge / Watchdog reset
-     c006               R        Player 1 Controls
-     c007               R        Player 2 Controls
-     c00e               R        Coin Inputs, etc.
-     e000 - e7ff        R/W      Work RAM
-
- the parent set is VERY sensitive to coin inputs, if the coin isn't held down
- long enough, or is held down too long the game will reset, likewise if coins
- are inserted too quickly
-
-*******************************************************************************/
+/*
+ *     Nova 2001 - by UPL - 1983
+ *
+ *     driver by Howie Cohen, Frank Palazzolo, Alex Pasadyn
+ *
+ *     Memory Map:
+ *
+ *     Address Range:     R/W:     Function:
+ *     0000 - 7fff        R        Program ROM (7000-7fff mirror of 6000-6fff)
+ *     a000 - a3ff        R/W      Foreground Playfield character RAM
+ *     a400 - a7ff        R/W      Foreground Playfield color modifier RAM
+ *     a800 - abff        R/W      Scrolling Playfield character RAM
+ *     ac00 - a7ff        R/W      Scrolling Playfield color modifier RAM
+ *     b000 - b7ff        R/W      Sprite RAM
+ *     bfff               W        flip screen
+ *     c000               R/W      AY8910 #1 Data R/W
+ *     c001               R/W      AY8910 #2 Data R/W
+ *     c002               W        AY8910 #1 Control W
+ *     c003               W        AY8910 #2 Control W
+ *     c004               R        Interrupt acknowledge / Watchdog reset
+ *     c006               R        Player 1 Controls
+ *     c007               R        Player 2 Controls
+ *     c00e               R        Coin Inputs, etc.
+ *     e000 - e7ff        R/W      Work RAM
+ *
+ * the parent set is VERY sensitive to coin inputs, if the coin isn't held down
+ * long enough, or is held down too long the game will reset, likewise if coins
+ * are inserted too quickly
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -81,8 +78,8 @@ INPUT_PORTS_START( nova2001 )
     PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY
     PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY
     PORT_BIT( 0x30, IP_ACTIVE_LOW, IPT_UNUSED )
-    PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON2 )	// pause
-    PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON1 )	// fire
+    PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON2 )	/* pause */
+    PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON1 )	/* fire */
 
     PORT_START
     PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_COCKTAIL
@@ -194,7 +191,7 @@ static struct AY8910interface ay8910_interface_2 =
 static MACHINE_DRIVER_START( nova2001 )
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(Z80, 12000000/4)	// 3 MHz
+	MDRV_CPU_ADD(Z80, 12000000/4)	/* 3 MHz */
 	MDRV_CPU_PROGRAM_MAP(nova2001_map,0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 

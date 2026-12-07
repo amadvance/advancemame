@@ -1,9 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
-/*  Konami NWK-TR System
-
-    Driver by Ville Linde
-*/
+/*
+ * Konami NWK-TR System
+ *
+ * Driver by Ville Linde
+ */
 
 #include "driver.h"
 #include "cpu/powerpc/ppc.h"
@@ -63,8 +64,6 @@ VIDEO_UPDATE( nwktr )
 	draw_7segment_led(bitmap, 3, 3, led_reg0);
 	draw_7segment_led(bitmap, 9, 3, led_reg1);
 }
-
-/*****************************************************************************/
 
 static READ32_HANDLER( sysreg_r )
 {
@@ -155,8 +154,6 @@ static WRITE32_HANDLER( lanc2_w )
 
 }
 
-/*****************************************************************************/
-
 static ADDRESS_MAP_START( nwktr_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x00000000, 0x003fffff) AM_MIRROR(0x80000000) AM_RAM		/* Work RAM */
 	AM_RANGE(0x74000000, 0x740000ff) AM_MIRROR(0x80000000) AM_READWRITE(k001604_0_reg_r, k001604_0_reg_w)
@@ -175,8 +172,6 @@ static ADDRESS_MAP_START( nwktr_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x7f000000, 0x7f1fffff) AM_MIRROR(0x80000000) AM_ROM AM_SHARE(2)
 	AM_RANGE(0x7fe00000, 0x7fffffff) AM_MIRROR(0x80000000) AM_ROM AM_REGION(REGION_USER1, 0) AM_SHARE(2)	/* Program ROM */
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 static READ16_HANDLER( sndcomm68k_r )
 {
@@ -198,8 +193,6 @@ static ADDRESS_MAP_START( sound_memmap, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x580000, 0x580001) AM_WRITENOP
 ADDRESS_MAP_END
 
-/*****************************************************************************/
-
 static UINT32 *sharc_dataram;
 
 static READ32_HANDLER( dsp_dataram_r )
@@ -220,8 +213,6 @@ static ADDRESS_MAP_START( sharc_map, ADDRESS_SPACE_DATA, 32 )
 	AM_RANGE(0x3400000, 0x34000ff) AM_READWRITE(cgboard_dsp_comm_r_sharc, cgboard_dsp_comm_w_sharc)
 	AM_RANGE(0x3500000, 0x35000ff) AM_READWRITE(pci_3dfx_r, pci_3dfx_w)
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 INPUT_PORTS_START( nwktr )
 	PORT_START
@@ -341,8 +332,6 @@ static MACHINE_DRIVER_START( nwktr )
 
 MACHINE_DRIVER_END
 
-/*****************************************************************************/
-
 static UINT8 jamma_rdata[1024];
 static void jamma_r(int length)
 {
@@ -376,20 +365,20 @@ static DRIVER_INIT(thrilld)
 	UINT16 checksum;
 
 	/* RTC data */
-	backup_ram[0x00] = 0x47;	// 'G'
-	backup_ram[0x01] = 0x43;	// 'C'
-	backup_ram[0x02] = 0x37;	// '7'
-	backup_ram[0x03] = 0x31;	// '1'
-	backup_ram[0x04] = 0x33;	// '3'
-	backup_ram[0x05] = 0x00;	//
-	backup_ram[0x06] = 0x00;	// ?
-	backup_ram[0x07] = 0x00;	// ?
-	backup_ram[0x08] = 0x19;	//
-	backup_ram[0x09] = 0x99;	// 1999
-	backup_ram[0x0a] = 0x4a;	// 'J'
-	backup_ram[0x0b] = 0x41;	// 'A'
-	backup_ram[0x0c] = 0x41;	//
-	backup_ram[0x0d] = 0x00;	//
+	backup_ram[0x00] = 0x47;	/* 'G' */
+	backup_ram[0x01] = 0x43;	/* 'C' */
+	backup_ram[0x02] = 0x37;	/* '7' */
+	backup_ram[0x03] = 0x31;	/* '1' */
+	backup_ram[0x04] = 0x33;	/* '3' */
+	backup_ram[0x05] = 0x00;
+	backup_ram[0x06] = 0x00;	/* ? */
+	backup_ram[0x07] = 0x00;	/* ? */
+	backup_ram[0x08] = 0x19;
+	backup_ram[0x09] = 0x99;	/* 1999 */
+	backup_ram[0x0a] = 0x4a;	/* 'J' */
+	backup_ram[0x0b] = 0x41;	/* 'A' */
+	backup_ram[0x0c] = 0x41;
+	backup_ram[0x0d] = 0x00;
 
 	checksum = 0;
 	for (i=0; i < 14; i+=2)
@@ -399,8 +388,8 @@ static DRIVER_INIT(thrilld)
 	}
 	checksum = -1 - checksum;
 
-	backup_ram[0x0e] = (checksum >> 8) & 0xff;	// checksum
-	backup_ram[0x0f] = (checksum >> 0) & 0xff;	// checksum
+	backup_ram[0x0e] = (checksum >> 8) & 0xff;	/* checksum */
+	backup_ram[0x0f] = (checksum >> 0) & 0xff;	/* checksum */
 
 	init_nwktr();
 }
@@ -411,20 +400,20 @@ static DRIVER_INIT(racingj)
 	UINT32 checksum;
 
 	/* RTC data */
-	backup_ram[0x00] = 0x47;	// 'G'
-	backup_ram[0x01] = 0x6e;	// 'n'
-	backup_ram[0x02] = 0x36;	// '6'
-	backup_ram[0x03] = 0x37;	// '7'
-	backup_ram[0x04] = 0x36;	// '6'
-	backup_ram[0x05] = 0x00;	//
-	backup_ram[0x06] = 0x00;	//
-	backup_ram[0x07] = 0x00;	//
-	backup_ram[0x08] = 0x00;	//
-	backup_ram[0x09] = 0x00;	//
-	backup_ram[0x0a] = 0x4a;	// 'J'
-	backup_ram[0x0b] = 0x41;	// 'A'
-	backup_ram[0x0c] = 0x45;	// 'E'
-	backup_ram[0x0d] = 0x00;	//
+	backup_ram[0x00] = 0x47;	/* 'G' */
+	backup_ram[0x01] = 0x6e;	/* 'n' */
+	backup_ram[0x02] = 0x36;	/* '6' */
+	backup_ram[0x03] = 0x37;	/* '7' */
+	backup_ram[0x04] = 0x36;	/* '6' */
+	backup_ram[0x05] = 0x00;
+	backup_ram[0x06] = 0x00;
+	backup_ram[0x07] = 0x00;
+	backup_ram[0x08] = 0x00;
+	backup_ram[0x09] = 0x00;
+	backup_ram[0x0a] = 0x4a;	/* 'J' */
+	backup_ram[0x0b] = 0x41;	/* 'A' */
+	backup_ram[0x0c] = 0x45;	/* 'E' */
+	backup_ram[0x0d] = 0x00;
 
 	checksum = 0;
     for (i=0; i < 14; i+=2)
@@ -433,8 +422,8 @@ static DRIVER_INIT(racingj)
         checksum &= 0xffff;
     }
 	checksum = -1 - checksum;
-	backup_ram[0x0e] = (checksum >> 8) & 0xff;	// checksum
-	backup_ram[0x0f] = (checksum >> 0) & 0xff;	// checksum
+	backup_ram[0x0e] = (checksum >> 8) & 0xff;	/* checksum */
+	backup_ram[0x0f] = (checksum >> 0) & 0xff;	/* checksum */
 
 	init_nwktr();
 }
@@ -445,20 +434,20 @@ static DRIVER_INIT(racingj2)
 	UINT32 checksum;
 
 	/* RTC data */
-	backup_ram[0x00] = 0x47;	// 'G'
-	backup_ram[0x01] = 0x6e;	// 'n'
-	backup_ram[0x02] = 0x38;	// '8'
-	backup_ram[0x03] = 0x38;	// '8'
-	backup_ram[0x04] = 0x38;	// '8'
-	backup_ram[0x05] = 0x00;	//
-	backup_ram[0x06] = 0x00;	//
-	backup_ram[0x07] = 0x00;	//
-	backup_ram[0x08] = 0x00;	//
-	backup_ram[0x09] = 0x00;	//
-	backup_ram[0x0a] = 0x4a;	// 'J'
-	backup_ram[0x0b] = 0x41;	// 'A'
-	backup_ram[0x0c] = 0x45;	// 'E'
-	backup_ram[0x0d] = 0x00;	//
+	backup_ram[0x00] = 0x47;	/* 'G' */
+	backup_ram[0x01] = 0x6e;	/* 'n' */
+	backup_ram[0x02] = 0x38;	/* '8' */
+	backup_ram[0x03] = 0x38;	/* '8' */
+	backup_ram[0x04] = 0x38;	/* '8' */
+	backup_ram[0x05] = 0x00;
+	backup_ram[0x06] = 0x00;
+	backup_ram[0x07] = 0x00;
+	backup_ram[0x08] = 0x00;
+	backup_ram[0x09] = 0x00;
+	backup_ram[0x0a] = 0x4a;	/* 'J' */
+	backup_ram[0x0b] = 0x41;	/* 'A' */
+	backup_ram[0x0c] = 0x45;	/* 'E' */
+	backup_ram[0x0d] = 0x00;
 
 	checksum = 0;
 	for (i=0; i < 14; i+=2)
@@ -467,14 +456,12 @@ static DRIVER_INIT(racingj2)
 		checksum &= 0xffff;
 	}
 	checksum = -1 - checksum;
-	backup_ram[0x0e] = (checksum >> 8) & 0xff;	// checksum
-	backup_ram[0x0f] = (checksum >> 0) & 0xff;	// checksum
+	backup_ram[0x0e] = (checksum >> 8) & 0xff;	/* checksum */
+	backup_ram[0x0f] = (checksum >> 0) & 0xff;	/* checksum */
 
 	init_nwktr();
 }
 
-
-/*****************************************************************************/
 
 ROM_START(racingj)
 	ROM_REGION32_BE(0x200000, REGION_USER1, 0)	/* PowerPC program roms */
@@ -536,8 +523,6 @@ ROM_START(thrilld)
         ROM_LOAD( "713a09.16p",   0x000000, 0x400000, CRC(058f250a) SHA1(63b8e60004ec49009633e86b4992c00083def9a8) )
         ROM_LOAD( "713a10.14p",   0x400000, 0x400000, CRC(27f9833e) SHA1(1540f00d2571ecb81b914c553682b67fca94bbbd) )
 ROM_END
-
-/*****************************************************************************/
 
 GAME( 1998, racingj,	0,		nwktr,	nwktr,	racingj,	ROT0,	"Konami",	"Racing Jam", GAME_NOT_WORKING|GAME_NO_SOUND )
 GAME( 1998, racingj2,	0,		nwktr,	nwktr,	racingj2,	ROT0,	"Konami",	"Racing Jam: Chapter II (GQ888UAA)", GAME_NOT_WORKING|GAME_NO_SOUND )

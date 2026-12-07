@@ -1,41 +1,38 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-Marine Boy hardware memory map (preliminary)
-
-driver by Zsolt Vasvari
-
-MAIN CPU:
-
-0000-7fff ROM (not all games use the entire region)
-8000-87ff RAM
-8c18-8c3f sprite RAM (Hoccer only)
-8800-8bff video RAM  \ (contains sprite RAM in invisible regions)
-9000-93ff color RAM  /
-
-read:
-a000      IN0
-a800      IN1
-b000      DSW
-b800      IN2/watchdog reset
-
-write:
-9800      column scroll
-9a00      char palette bank bit 0 (not used by Hoccer)
-9c00      char palette bank bit 1 (not used by Hoccer)
-a000      NMI interrupt acknowledge/enable
-a001      flipy
-a002      flipx
-b800      ???
-
-
-I/0 ports:
-write
-08        8910  control
-09        8910  write
-
-***************************************************************************/
+/*
+ * Marine Boy hardware memory map (preliminary)
+ *
+ * driver by Zsolt Vasvari
+ *
+ * MAIN CPU:
+ *
+ * 0000-7fff ROM (not all games use the entire region)
+ * 8000-87ff RAM
+ * 8c18-8c3f sprite RAM (Hoccer only)
+ * 8800-8bff video RAM  \ (contains sprite RAM in invisible regions)
+ * 9000-93ff color RAM  /
+ *
+ * read:
+ * a000      IN0
+ * a800      IN1
+ * b000      DSW
+ * b800      IN2/watchdog reset
+ *
+ * write:
+ * 9800      column scroll
+ * 9a00      char palette bank bit 0 (not used by Hoccer)
+ * 9c00      char palette bank bit 1 (not used by Hoccer)
+ * a000      NMI interrupt acknowledge/enable
+ * a001      flipy
+ * a002      flipx
+ * b800      ???
+ *
+ * I/0 ports:
+ * write
+ * 08        8910  control
+ * 09        8910  write
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -136,12 +133,14 @@ INPUT_PORTS_START( marineb )
 	PORT_DIPSETTING(    0x03, "6" )
 	PORT_DIPNAME( 0x1c, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-  //PORT_DIPSETTING(    0x04, "???" )
-  //PORT_DIPSETTING(    0x08, "???" )
-  //PORT_DIPSETTING(    0x0c, "???" )
-  //PORT_DIPSETTING(    0x10, "???" )
-  //PORT_DIPSETTING(    0x14, "???" )
-  //PORT_DIPSETTING(    0x18, "???" )
+  /*
+   * PORT_DIPSETTING(    0x04, "???" )
+   * PORT_DIPSETTING(    0x08, "???" )
+   * PORT_DIPSETTING(    0x0c, "???" )
+   * PORT_DIPSETTING(    0x10, "???" )
+   * PORT_DIPSETTING(    0x14, "???" )
+   * PORT_DIPSETTING(    0x18, "???" )
+   */
 	PORT_DIPSETTING(    0x1c, DEF_STR( Free_Play ) )
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x00, "20000 50000" )
@@ -186,8 +185,10 @@ INPUT_PORTS_START( changes )
 	PORT_DIPSETTING(    0x03, "6" )
 	PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-  //PORT_DIPSETTING(    0x04, "???" )
-  //PORT_DIPSETTING(    0x08, "???" )
+  /*
+   * PORT_DIPSETTING(    0x04, "???" )
+   * PORT_DIPSETTING(    0x08, "???" )
+   */
 	PORT_DIPSETTING(    0x0c, DEF_STR( Free_Play ) )
 	PORT_DIPNAME( 0x10, 0x00, "1st Bonus Life" )
 	PORT_DIPSETTING(    0x00, "20000" )
@@ -646,12 +647,6 @@ static MACHINE_DRIVER_START( bcruzm12 )
 	MDRV_MACHINE_RESET(springer)
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( marineb )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "marineb.1",     0x0000, 0x1000, CRC(661d6540) SHA1(9ef6b58952be7ca245092916782311ee466fe3e1) )
@@ -808,34 +803,34 @@ ROM_START( wanted )
 ROM_END
 
 /*
-Battle Cruiser M12
-(C) Sigma Enterprises, Inc. 1983
-
-PCB Number: F-005A
-
-CPU: NEC D780C (Z80)
-SND 2 x AY-3-8912
-XTAL: 12.000MHz
-DIPS: 2 x 8 position
-
-All roms type 2764
-Both proms type MB7052 (compatible to 82s129)
-RAM: 1 x 8416, 1 x AM9122, 2 x D2125, 4 x M5L2114
-
-PCB Layout:
-
-       NECD780C                      D-84_4  D-84_5  D-84_6  D-84_7
-
-8416  D-84_1  D-84_2  D-84_3                  D2125    AM9122        12.000MHz
-                                              D2125
-                                              M5L2114
-                                              M5L2114
-                                              M5L2114
-      SW1                                     M5L2114
-      SW2
-AY-3-8912    AY-3-8912                                             BCM12COL.K7
-                                                                   BCM12COL.K6
-*/
+ * Battle Cruiser M12
+ * (C) Sigma Enterprises, Inc. 1983
+ *
+ * PCB Number: F-005A
+ *
+ * CPU: NEC D780C (Z80)
+ * SND 2 x AY-3-8912
+ * XTAL: 12.000MHz
+ * DIPS: 2 x 8 position
+ *
+ * All roms type 2764
+ * Both proms type MB7052 (compatible to 82s129)
+ * RAM: 1 x 8416, 1 x AM9122, 2 x D2125, 4 x M5L2114
+ *
+ * PCB Layout:
+ *
+ *        NECD780C                      D-84_4  D-84_5  D-84_6  D-84_7
+ *
+ * 8416  D-84_1  D-84_2  D-84_3                  D2125    AM9122        12.000MHz
+ *                                               D2125
+ *                                               M5L2114
+ *                                               M5L2114
+ *                                               M5L2114
+ *       SW1                                     M5L2114
+ *       SW2
+ * AY-3-8912    AY-3-8912                                             BCM12COL.K7
+ *                                                                    BCM12COL.K6
+ */
 
 ROM_START( bcruzm12 )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )       /* 64k for code */
@@ -879,7 +874,7 @@ ROM_START( hopprobo )
 ROM_END
 
 
-/*    year  name      parent   machine   inputs */
+/* year  name      parent   machine   inputs */
 GAME( 1982, marineb,  0,       marineb,  marineb, 0, ROT0,   "Orca", "Marine Boy", 0 )
 GAME( 1982, changes,  0,       changes,  changes, 0, ROT0,   "Orca", "Changes", 0 )
 GAME( 1982, changesa, changes, changes,  changes, 0, ROT0,   "Orca (Eastern Micro Electronics, Inc. license)", "Changes (EME license)", 0)

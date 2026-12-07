@@ -331,8 +331,6 @@
 #define DSP_FIR_C6		0x6F
 #define DSP_FIR_C7		0x7F
 
-/*----------- defined in machine/snes.c -----------*/
-
 extern MACHINE_START( snes );
 extern MACHINE_RESET( snes );
 
@@ -433,8 +431,6 @@ struct snes_cart_info
 
 extern struct snes_cart_info snes_cart;
 
-/*----------- defined in sndhrdw/snes.c -----------*/
-
 /* (APU) Sound related */
 extern UINT8 *spc_ram;			/* SPC main memory */
 extern UINT8 spc_port_in[4];	/* SPC input ports */
@@ -448,8 +444,6 @@ extern void *snes_sh_start(int clock, const struct CustomSound_interface *config
 extern void snes_sh_update( void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length );
 
 /* Stuff from OpenSPC 0.3.99 by Brad Martin */
-
-/*========== TYPES ==========*/
 
 typedef enum                        /* ADSR state type              */
     {
@@ -486,25 +480,27 @@ typedef struct                      /* Source directory entry       */
     unsigned short  lptr;           /* Loop pointer in sample data  */
     } src_dir_type;
 
-/*========== MACROS ==========*/
-
-/* The functions to actually read and write to the DSP registers must be
-   implemented by the specific SPC core implementation, as this is too
-   specific to generalize.  However, by defining these macros, we can
-   generalize the DSP's behavior while staying out of the SPC's internals,
-   by requiring that the SPC core must use these macros at the appropriate
-   times. */
+/*
+ * The functions to actually read and write to the DSP registers must be
+ * implemented by the specific SPC core implementation, as this is too
+ * specific to generalize.  However, by defining these macros, we can
+ * generalize the DSP's behavior while staying out of the SPC's internals,
+ * by requiring that the SPC core must use these macros at the appropriate
+ * times.
+ */
 
 /* All reads simply return the contents of the addressed register. */
 
-/* This macro must be used INSTEAD OF a normal write to register 0x7C
-   (ENDX) */
+/*
+ * This macro must be used INSTEAD OF a normal write to register 0x7C
+ * (ENDX)
+ */
 #define DSP_WRITE_7C( x )   ( DSPregs[ 0x7C ] = 0 )
 
-/* All other writes should store the value in the addressed register as
-   expected. */
-
-/*========== PROCEDURES ==========*/
+/*
+ * All other writes should store the value in the addressed register as
+ * expected.
+ */
 
 void DSP_Reset                      /* Reset emulated DSP           */
     ( void );
@@ -513,8 +509,6 @@ void DSP_Update                     /* Mix one sample of audio      */
     (
     short *             sound_ptr   /* Pointer to mix audio into    */
     );
-
-/*----------- defined in vidhrdw/snes.c -----------*/
 
 extern struct SNES_PPU_STRUCT snes_ppu;
 

@@ -23,15 +23,17 @@ enum
 
 typedef struct tx0_reset_param_t
 {
-	/* 8 standard I/O handlers:
-		0: cpy (8kW only)
-		1: r1l
-		2: dis
-		3: r3l
-		4: prt
-		5: reserved (for unimplemented typ instruction?)
-		6: p6h
-		7: p7h */
+	/*
+	 * 8 standard I/O handlers:
+	 *  0: cpy (8kW only)
+	 *  1: r1l
+	 *  2: dis
+	 *  3: r3l
+	 *  4: prt
+	 *  5: reserved (for unimplemented typ instruction?)
+	 *  6: p6h
+	 *  7: p7h
+	 */
 	void (*io_handlers[8])(void);
 	/* select instruction handler */
 	void (*sel_handler)(void);

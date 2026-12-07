@@ -1,14 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:smf, David Haywood
-/****************************************************************************
-10 Yard Fight Driver.
-
-L Taylor
-J Clegg
-
-Loosely based on the Kung Fu Master driver.
-
-****************************************************************************/
+/*
+ * 10 Yard Fight Driver.
+ *
+ * L Taylor
+ * J Clegg
+ *
+ * Loosely based on the Kung Fu Master driver.
+ */
 
 #include "driver.h"
 #include "sndhrdw/irem.h"
@@ -25,8 +24,9 @@ extern PALETTE_INIT( yard );
 extern VIDEO_START( yard );
 extern VIDEO_UPDATE( yard );
 
-/* Read/Write Handlers */
-
+/**
+ * Read/Write Handlers
+ */
 static WRITE8_HANDLER( yard_flipscreen_w )
 {
 	flip_screen_set((data & 0x01) ^ (~readinputport(4) & 0x01));
@@ -58,11 +58,13 @@ ADDRESS_MAP_END
 
 INPUT_PORTS_START( m58 )
 	PORT_START_TAG("IN0")
-	/* Start 1 & 2 also restarts and freezes the game with stop mode on
-	   and are used in test mode to enter and exit the various tests */
+	/*
+	 * Start 1 & 2 also restarts and freezes the game with stop mode on
+	 * and are used in test mode to enter and exit the various tests
+	 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 ) PORT_IMPULSE(19) // coin input must be active for 19 frames to be consistently recognized
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 ) PORT_IMPULSE(19) /* coin input must be active for 19 frames to be consistently recognized */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNUSED )
 
@@ -111,14 +113,14 @@ INPUT_PORTS_START( yard )
 	PORT_INCLUDE(m58)
 
 	PORT_MODIFY("DSW2")
-	PORT_DIPNAME( 0x08, 0x08, "Slow Motion (Cheat)" ) // Listed as "Unused"
+	PORT_DIPNAME( 0x08, 0x08, "Slow Motion (Cheat)" ) /* Listed as "Unused" */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	// In stop mode, press 2 to stop and 1 to restart
-	PORT_DIPNAME( 0x10, 0x10, "Stop Mode (Cheat)" ) // Listed as "Unused"
+	/* In stop mode, press 2 to stop and 1 to restart */
+	PORT_DIPNAME( 0x10, 0x10, "Stop Mode (Cheat)" ) /* Listed as "Unused" */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, "Level Select (Cheat)" ) // Listed as "Unused"
+	PORT_DIPNAME( 0x20, 0x20, "Level Select (Cheat)" ) /* Listed as "Unused" */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -130,7 +132,7 @@ INPUT_PORTS_START( yard )
 	PORT_DIPSETTING(    0x08, "x1.3" )
 	PORT_DIPSETTING(    0x04, "x1.5" )
 	PORT_DIPSETTING(    0x00, "x1.8" )
-    // coin mode 1
+    /* coin mode 1 */
     PORT_DIPNAME( 0xf0, 0xf0, DEF_STR( Coinage ) )      PORT_CONDITION("DSW2", 0x04, PORTCOND_NOTEQUALS, 0x00)
     PORT_DIPSETTING(    0xa0, DEF_STR( 6C_1C ) )        PORT_CONDITION("DSW2", 0x04, PORTCOND_NOTEQUALS, 0x00)
     PORT_DIPSETTING(    0xb0, DEF_STR( 5C_1C ) )        PORT_CONDITION("DSW2", 0x04, PORTCOND_NOTEQUALS, 0x00)
@@ -144,7 +146,7 @@ INPUT_PORTS_START( yard )
     PORT_DIPSETTING(    0x40, DEF_STR( 1C_5C ) )        PORT_CONDITION("DSW2", 0x04, PORTCOND_NOTEQUALS, 0x00)
     PORT_DIPSETTING(    0x30, DEF_STR( 1C_6C ) )        PORT_CONDITION("DSW2", 0x04, PORTCOND_NOTEQUALS, 0x00)
     PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )    PORT_CONDITION("DSW2", 0x04, PORTCOND_NOTEQUALS, 0x00)
-    // coin mode 2
+    /* coin mode 2 */
     PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) )       PORT_CONDITION("DSW2", 0x04, PORTCOND_EQUALS, 0x00)
     PORT_DIPSETTING(    0x10, DEF_STR( 3C_1C ) )        PORT_CONDITION("DSW2", 0x04, PORTCOND_EQUALS, 0x00)
     PORT_DIPSETTING(    0x20, DEF_STR( 2C_1C ) )        PORT_CONDITION("DSW2", 0x04, PORTCOND_EQUALS, 0x00)
@@ -164,7 +166,7 @@ INPUT_PORTS_START( vs10yarj )
 	PORT_DIPNAME( 0x01, 0x01, "Allow Continue (Vs. Mode)" )
 	PORT_DIPSETTING( 0x01, DEF_STR( No ) )
 	PORT_DIPSETTING( 0x00, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x02, 0x02, "Defensive Man Pause" ) // Listed as "Unused"
+	PORT_DIPNAME( 0x02, 0x02, "Defensive Man Pause" ) /* Listed as "Unused" */
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
@@ -173,7 +175,7 @@ INPUT_PORTS_START( vs10yard )
 	PORT_INCLUDE(vs10yarj)
 
 	PORT_MODIFY("IN1")
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // additional test at 0x46e0 on interruption - must be 0
+	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* additional test at 0x46e0 on interruption - must be 0 */
 INPUT_PORTS_END
 
 /* Graphics Layouts */
@@ -206,26 +208,28 @@ static const gfx_layout spritelayout =
 
 static const gfx_decode gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &charlayout,      0, 32 },	// use colors 0-255
-	{ REGION_GFX2, 0, &spritelayout, 32*8, 32 },	// use colors 256-271 with lookup table
-	{ -1 }											// bitmapped radar uses colors 272-527
+	{ REGION_GFX1, 0, &charlayout,      0, 32 },	/* use colors 0-255 */
+	{ REGION_GFX2, 0, &spritelayout, 32*8, 32 },	/* use colors 256-271 with lookup table */
+	{ -1 }											/* bitmapped radar uses colors 272-527 */
 };
 
 /* Machine Driver */
 
 static MACHINE_DRIVER_START( yard )
-	// basic machine hardware
-	MDRV_CPU_ADD(Z80, 4000000)	// ???
+	/* basic machine hardware */
+	MDRV_CPU_ADD(Z80, 4000000)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(yard_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(1790)
-	/* accurate frequency, measured on a Moon Patrol board, is 56.75Hz.
-       the Lode Runner manual (similar but different hardware)
-       talks about 55Hz and 1790ms vblank duration. */
+	/*
+	 * accurate frequency, measured on a Moon Patrol board, is 56.75Hz.
+	 * the Lode Runner manual (similar but different hardware)
+	 * talks about 55Hz and 1790ms vblank duration.
+	 */
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 1*8, 31*8-1)
@@ -237,7 +241,7 @@ static MACHINE_DRIVER_START( yard )
 	MDRV_VIDEO_START(yard)
 	MDRV_VIDEO_UPDATE(yard)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_IMPORT_FROM(irem_audio)
 MACHINE_DRIVER_END
 

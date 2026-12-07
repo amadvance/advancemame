@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Bryan McPhail
 /*
-    Silver Millennium / PuzzLove
-    Para hardware derived from Data East / Tumble Pop designs.
-*/
+ * Silver Millennium / PuzzLove
+ * Para hardware derived from Data East / Tumble Pop designs.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"

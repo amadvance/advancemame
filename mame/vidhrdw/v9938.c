@@ -1,20 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Nathan Woods
 
-/***************************************************************************
-
-    v9938 / v9958 emulation
-
-***************************************************************************/
+/*
+ * v9938 / v9958 emulation
+ */
 
 /*
- todo:
-
- - sprite collision
- - vdp engine -- make run at correct speed
- - vr/hr/fh flags: double-check all of that
- - make vdp engine work in exp. ram
-*/
+ * todo:
+ *
+ * - sprite collision
+ * - vdp engine -- make run at correct speed
+ * - vr/hr/fh flags: double-check all of that
+ * - make vdp engine work in exp. ram
+ */
 
 #include "driver.h"
 #include "v9938.h"
@@ -78,40 +76,32 @@ static UINT8 v9938_vdp_to_cpu (void);
 static void v9938_set_mode (void);
 static void v9938_refresh_line (mame_bitmap *bmp, int line);
 
-/***************************************************************************
-
-    Palette functions
-
-***************************************************************************/
-
 /*
-About the colour burst registers:
+ * About the colour burst registers:
+ *
+ * The color burst registers will only have effect on the composite video outputfrom
+ * the V9938. but the output is only NTSC (Never The Same Color ,so the
+ * effects are already present) . this system is not used in europe
+ * the european machines use a separate PAL  (Phase Alternating Line) encoder
+ * or no encoder at all , only RGB output.
+ *
+ * Erik de Boer.
+ *
+ * --
+ * Right now they're not emulated. For completeness sake they should -- with
+ * a dip-switch to turn them off. I really don't know how they work though. :(
+ */
 
-The color burst registers will only have effect on the composite video outputfrom
-the V9938. but the output is only NTSC (Never The Same Color ,so the
-effects are already present) . this system is not used in europe
-the european machines use a separate PAL  (Phase Alternating Line) encoder
-or no encoder at all , only RGB output.
-
-Erik de Boer.
-
---
-Right now they're not emulated. For completeness sake they should -- with
-a dip-switch to turn them off. I really don't know how they work though. :(
-*/
-
-/*
- In screen 8, the colors are encoded as:
-
- 7  6  5  4  3  2  1  0
-+--+--+--+--+--+--+--+--+
-|g2|g1|g0|r2|r1|r0|b2|b1|
-+--+--+--+--+--+--+--+--+
-
-b0 is set if b2 and b1 are set (remember, color bus is 3 bits)
-
-*/
-
+/**
+ *  In screen 8, the colors are encoded as:
+ *
+ *  7  6  5  4  3  2  1  0
+ * +--+--+--+--+--+--+--+--+
+ * |g2|g1|g0|r2|r1|r0|b2|b1|
+ * +--+--+--+--+--+--+--+--+
+ *
+ * b0 is set if b2 and b1 are set (remember, color bus is 3 bits)
+ */
 PALETTE_INIT( v9938 )
 {
 	int	i;
@@ -121,17 +111,14 @@ PALETTE_INIT( v9938 )
 		palette_set_color(i, pal3bit(i >> 6), pal3bit(i >> 3), pal3bit(i >> 0));
 }
 
-/*
-
-The v9958 can display up to 19286 colours. For this we need a larger palette.
-
-The colours are encoded in 17 bits; however there are just 19268 different colours.
-Here we calculate the palette and a 2^17 reference table to the palette,
-which is: pal_indYJK. It's 256K in size, but I can't think of a faster way
-to emulate this. Also it keeps the palette a reasonable size. :)
-
-*/
-
+/**
+ * The v9958 can display up to 19286 colours. For this we need a larger palette.
+ *
+ * The colours are encoded in 17 bits; however there are just 19268 different colours.
+ * Here we calculate the palette and a 2^17 reference table to the palette,
+ * which is: pal_indYJK. It's 256K in size, but I can't think of a faster way
+ * to emulate this. Also it keeps the palette a reasonable size. :)
+ */
 PALETTE_INIT( v9958 )
 {
 	int r,g,b,y,j,k,i,k0,j0,n;
@@ -258,12 +245,6 @@ static void v9938_reset_palette (void)
 		}
 	}
 
-/***************************************************************************
-
-    Memory functions
-
-***************************************************************************/
-
 static void v9938_vram_write (int offset, int data)
 	{
 	int newoffset;
@@ -377,12 +358,6 @@ WRITE8_HANDLER (v9938_command_w)
 		}
 	}
 
-/***************************************************************************
-
-    Init/stop/reset/Interrupt functions
-
-***************************************************************************/
-
 void v9938_init (int model, int vram_size, void (*callback)(int) )
 {
 	memset (&vdp, 0, sizeof (vdp) );
@@ -447,10 +422,10 @@ static void v9938_check_int (void)
 		}
 
 	/*
-    ** Somehow the IRQ request is going down without cpu_irq_line () being
-    ** called; because of this Mr. Ghost, Xevious and SD Snatcher don't
-    ** run. As a patch it's called every scanline
-    */
+	 * * Somehow the IRQ request is going down without cpu_irq_line () being
+	 * * called; because of this Mr. Ghost, Xevious and SD Snatcher don't
+	 * * run. As a patch it's called every scanline
+	 */
 	vdp.INTCallback (n);
 	}
 
@@ -471,12 +446,6 @@ void v9938_set_resolution (int i)
 		vdp.size_auto = 0;
 		}
 	}
-
-/***************************************************************************
-
-    Register functions
-
-***************************************************************************/
 
 WRITE8_HANDLER (v9938_register_w)
 {
@@ -641,12 +610,6 @@ static void v9938_register_write (int reg, int data)
 
 	return ret;
 	}
-
-/***************************************************************************
-
-    Refresh / render function
-
-***************************************************************************/
 
 #define V9938_SECOND_FIELD ( !(((vdp.contReg[9] & 0x04) && !(vdp.statReg[2] & 2)) || vdp.blink))
 
@@ -828,8 +791,10 @@ static void v9938_sprite_mode2 (int line, UINT8 *col)
 			/* get colour */
 			c = v9938_vram_read (colourtbl + (((p&colourmask)*16) + n));
 
-			/* don't draw all sprite with CC set before any sprites
-               with CC = 0 are seen on this line */
+			/*
+			 * don't draw all sprite with CC set before any sprites
+			 * with CC = 0 are seen on this line
+			 */
 			if (c & 0x40)
 				{
 				if (!first_cc_seen)
@@ -1106,111 +1071,106 @@ static void v9938_refresh_line (mame_bitmap *bmp, int line)
 		}
 	}
 
-/*
-
-From: awulms@inter.nl.net (Alex Wulms)
-*** About the HR/VR topic: this is how it works according to me:
-
-*** HR:
-HR is very straightforward:
--HR=1 during 'display time'
--HR=0 during 'horizontal border, horizontal retrace'
-I have put 'display time' and 'horizontal border, horizontal retrace' between
-quotes because HR does not only flip between 0 and 1 during the display of
-the 192/212 display lines, but also during the vertical border and during the
-vertical retrace.
-
-*** VR:
-VR is a little bit tricky
--VR always gets set to 0 when the VDP starts with display line 0
--VR gets set to 1 when the VDP reaches display line (192 if LN=0) or (212 if
-LN=1)
--The VDP displays contents of VRAM as long as VR=0
-
-As a consequence of this behaviour, it is possible to program the famous
-overscan trick, where VRAM contents is shown in the borders:
-Generate an interrupt at line 230 (or so) and on this interrupt: set LN=1
-Generate an interrupt at line 200 (or so) and on this interrupt: set LN=0
-Repeat the above two steps
-
-*** The top/bottom border contents during overscan:
-On screen 0:
-1) The VDP keeps increasing the name table address pointer during bottom
-border, vertical retrace and top border
-2) The VDP resets the name table address pointer when the first display line
-is reached
-
-On the other screens:
-1) The VDP keeps increasing the name table address pointer during the bottom
-border
-2) The VDP resets the name table address pointer such that the top border
-contents connects up with the first display line. E.g., when the top border
-is 26 lines high, the VDP will take:
-'logical'      vram line
-TOPB000  256-26
-...
-TOPB025  256-01
-DISPL000 000
-...
-DISPL211 211
-BOTB000  212
-...
-BOTB024  236
-
-
-
-*** About the horizontal interrupt
-
-All relevant definitions on a row:
--FH: Bit 0 of status register 1
--IE1: Bit 4 of mode register 0
--IL: Line number in mode register 19
--DL: The line that the VDP is going to display (corrected for vertical scroll)
--IRQ: Interrupt request line of VDP to Z80
-
-At the *start* of every new line (display, bottom border, part of vertical
-display), the VDP does:
--FH = (FH && IE1) || (IL==DL)
-
-After reading of status register 1 by the CPU, the VDP does:
--FH = 0
-
-Furthermore, the following is true all the time:
--IRQ = FH && IE1
-
-The resulting behaviour:
-When IE1=0:
--FH will be set as soon as display of line IL starts
--FH will be reset as soon as status register 1 is read
--FH will be reset as soon as the next display line is reached
-
-When IE=1:
--FH and IRQ will be set as soon as display line IL is reached
--FH and IRQ will be reset as soon as status register 1 is read
-
-Another subtile result:
-If, while FH and IRQ are set, IE1 gets reset, the next happens:
--IRQ is reset immediately (since IRQ is always FH && IE1)
--FH will be reset as soon as display of the next line starts (unless the next
-line is line IL)
-
-
-*** About the vertical interrupt:
-Another relevant definition:
--FV: Bit 7 of status register 0
--IE0: Bit 5 of mode register 1
-
-I only know for sure the behaviour when IE0=1:
--FV and IRQ will be set as soon as VR changes from 0 to 1
--FV and IRQ will be reset as soon as status register 0 is read
-
-A consequence is that NO vertical interrupts will be generated during the
-overscan trick, described in the VR section above.
-
-I do not know the behaviour of FV when IE0=0. That is the part that I still
-have to test.
-*/
-
+/**
+ * From: awulms@inter.nl.net (Alex Wulms)
+ * *** About the HR/VR topic: this is how it works according to me:
+ *
+ * *** HR:
+ * HR is very straightforward:
+ * -HR=1 during 'display time'
+ * -HR=0 during 'horizontal border, horizontal retrace'
+ * I have put 'display time' and 'horizontal border, horizontal retrace' between
+ * quotes because HR does not only flip between 0 and 1 during the display of
+ * the 192/212 display lines, but also during the vertical border and during the
+ * vertical retrace.
+ *
+ * *** VR:
+ * VR is a little bit tricky
+ * -VR always gets set to 0 when the VDP starts with display line 0
+ * -VR gets set to 1 when the VDP reaches display line (192 if LN=0) or (212 if
+ * LN=1)
+ * -The VDP displays contents of VRAM as long as VR=0
+ *
+ * As a consequence of this behaviour, it is possible to program the famous
+ * overscan trick, where VRAM contents is shown in the borders:
+ * Generate an interrupt at line 230 (or so) and on this interrupt: set LN=1
+ * Generate an interrupt at line 200 (or so) and on this interrupt: set LN=0
+ * Repeat the above two steps
+ *
+ * *** The top/bottom border contents during overscan:
+ * On screen 0:
+ * 1) The VDP keeps increasing the name table address pointer during bottom
+ * border, vertical retrace and top border
+ * 2) The VDP resets the name table address pointer when the first display line
+ * is reached
+ *
+ * On the other screens:
+ * 1) The VDP keeps increasing the name table address pointer during the bottom
+ * border
+ * 2) The VDP resets the name table address pointer such that the top border
+ * contents connects up with the first display line. E.g., when the top border
+ * is 26 lines high, the VDP will take:
+ * 'logical'      vram line
+ * TOPB000  256-26
+ * ...
+ * TOPB025  256-01
+ * DISPL000 000
+ * ...
+ * DISPL211 211
+ * BOTB000  212
+ * ...
+ * BOTB024  236
+ *
+ * *** About the horizontal interrupt
+ *
+ * All relevant definitions on a row:
+ * -FH: Bit 0 of status register 1
+ * -IE1: Bit 4 of mode register 0
+ * -IL: Line number in mode register 19
+ * -DL: The line that the VDP is going to display (corrected for vertical scroll)
+ * -IRQ: Interrupt request line of VDP to Z80
+ *
+ * At the *start* of every new line (display, bottom border, part of vertical
+ * display), the VDP does:
+ * -FH = (FH && IE1) || (IL==DL)
+ *
+ * After reading of status register 1 by the CPU, the VDP does:
+ * -FH = 0
+ *
+ * Furthermore, the following is true all the time:
+ * -IRQ = FH && IE1
+ *
+ * The resulting behaviour:
+ * When IE1=0:
+ * -FH will be set as soon as display of line IL starts
+ * -FH will be reset as soon as status register 1 is read
+ * -FH will be reset as soon as the next display line is reached
+ *
+ * When IE=1:
+ * -FH and IRQ will be set as soon as display line IL is reached
+ * -FH and IRQ will be reset as soon as status register 1 is read
+ *
+ * Another subtile result:
+ * If, while FH and IRQ are set, IE1 gets reset, the next happens:
+ * -IRQ is reset immediately (since IRQ is always FH && IE1)
+ * -FH will be reset as soon as display of the next line starts (unless the next
+ * line is line IL)
+ *
+ * *** About the vertical interrupt:
+ * Another relevant definition:
+ * -FV: Bit 7 of status register 0
+ * -IE0: Bit 5 of mode register 1
+ *
+ * I only know for sure the behaviour when IE0=1:
+ * -FV and IRQ will be set as soon as VR changes from 0 to 1
+ * -FV and IRQ will be reset as soon as status register 0 is read
+ *
+ * A consequence is that NO vertical interrupts will be generated during the
+ * overscan trick, described in the VR section above.
+ *
+ * I do not know the behaviour of FV when IE0=0. That is the part that I still
+ * have to test.
+ */
 static void v9938_interrupt_start_vblank (void)
 	{
 
@@ -1307,9 +1267,9 @@ int v9938_interrupt (void)
 	return vdp.INT;
 }
 
-/*
-    Driver-specific function: update the vdp mouse state
-*/
+/**
+ * Driver-specific function: update the vdp mouse state
+ */
 void v9938_update_mouse_state(int mx_delta, int my_delta, int button_state)
 {
 	/* save button state */
@@ -1322,41 +1282,35 @@ void v9938_update_mouse_state(int mx_delta, int my_delta, int button_state)
 	}
 }
 
-/***************************************************************************
-
-    Command unit
-
-***************************************************************************/
-
 #define VDP vdp.contReg
 #define VDPStatus vdp.statReg
 #define VRAM vdp.vram
 #define VRAM_EXP vdp.vram_exp
 #define ScrMode vdp.mode
 
-/*************************************************************/
-/** Completely rewritten by Alex Wulms:                     **/
-/**  - VDP Command execution 'in parallel' with CPU         **/
-/**  - Corrected behaviour of VDP commands                  **/
-/**  - Made it easier to implement correct S7/8 mapping     **/
-/**    by concentrating VRAM access in one single place     **/
-/**  - Made use of the 'in parallel' VDP command exec       **/
-/**    and correct timing. You must call the function       **/
-/**    LoopVDP() from LoopZ80 in MSX.c. You must call it    **/
-/**    exactly 256 times per screen refresh.                **/
-/** Started on       : 11-11-1999                           **/
-/** Beta release 1 on:  9-12-1999                           **/
-/** Beta release 2 on: 20-01-2000                           **/
-/**  - Corrected behaviour of VRM <-> Z80 transfer          **/
-/**  - Improved performance of the code                     **/
-/** Public release 1.0: 20-04-2000                          **/
-/*************************************************************/
+/*
+ * Completely rewritten by Alex Wulms:
+ *  - VDP Command execution 'in parallel' with CPU
+ *  - Corrected behaviour of VDP commands
+ *  - Made it easier to implement correct S7/8 mapping
+ *    by concentrating VRAM access in one single place
+ *  - Made use of the 'in parallel' VDP command exec
+ *    and correct timing. You must call the function
+ *    LoopVDP() from LoopZ80 in MSX.c. You must call it
+ *    exactly 256 times per screen refresh.
+ * Started on       : 11-11-1999
+ * Beta release 1 on:  9-12-1999
+ * Beta release 2 on: 20-01-2000
+ *  - Corrected behaviour of VRM <-> Z80 transfer
+ *  - Improved performance of the code
+ * Public release 1.0: 20-04-2000
+ */
 
 #define VDP_VRMP5(MX, X, Y) ((!MX) ? (VRAM + ((Y&1023)<<7) + ((X&255)>>1)) : (VRAM_EXP + ((Y&511)<<7) + ((X&255)>>1)))
 #define VDP_VRMP6(MX, X, Y) ((!MX) ? (VRAM + ((Y&1023)<<7) + ((X&511)>>2)) : (VRAM_EXP + ((Y&511)<<7) + ((X&511)>>2)))
-//#define VDP_VRMP7(MX, X, Y) ((!MX) ? (VRAM + ((Y&511)<<8) + ((X&511)>>1)) : (VRAM_EXP + ((Y&255)<<8) + ((X&511)>>1)))
+/* #define VDP_VRMP7(MX, X, Y) ((!MX) ? (VRAM + ((Y&511)<<8) + ((X&511)>>1)) : (VRAM_EXP + ((Y&255)<<8) + ((X&511)>>1))) */
 #define VDP_VRMP7(MX, X, Y) ((!MX) ? (VRAM + ((X&2)<<15) + ((Y&511)<<7) + ((X&511)>>2)) : (VRAM_EXP + ((Y&511)<<7) + ((X&511)>>2))/*(VRAM_EXP + ((Y&255)<<8) + ((X&511)>>1))*/)
-//#define VDP_VRMP8(MX, X, Y) ((!MX) ? (VRAM + ((Y&511)<<8) + (X&255)) : (VRAM_EXP + ((Y&255)<<8) + (X&255)))
+/* #define VDP_VRMP8(MX, X, Y) ((!MX) ? (VRAM + ((Y&511)<<8) + (X&255)) : (VRAM_EXP + ((Y&255)<<8) + (X&255))) */
 #define VDP_VRMP8(MX, X, Y) ((!MX) ? (VRAM + ((X&1)<<16) + ((Y&511)<<7) + ((X>>1)&127)) : (VRAM_EXP + ((Y&511)<<7) + ((X>>1)&127))/*(VRAM_EXP + ((Y&255)<<8) + (X&255))*/)
 
 #define VDP_VRMP(M, MX, X, Y) VDPVRMP(M, MX, X, Y)
@@ -1377,12 +1331,12 @@ void v9938_update_mouse_state(int mx_delta, int my_delta, int button_state)
 #define CM_YMMM  0xE
 #define CM_HMMC  0xF
 
-/*************************************************************/
-/* Many VDP commands are executed in some kind of loop but   */
-/* essentially, there are only a few basic loop structures   */
-/* that are re-used. We define the loop structures that are  */
-/* re-used here so that they have to be entered only once    */
-/*************************************************************/
+/*
+ * Many VDP commands are executed in some kind of loop but
+ * essentially, there are only a few basic loop structures
+ * that are re-used. We define the loop structures that are
+ * re-used here so that they have to be entered only once
+ */
 #define pre_loop \
     while ((cnt-=delta) > 0) {
 
@@ -1422,9 +1376,6 @@ void v9938_update_mouse_state(int mx_delta, int my_delta, int button_state)
     } \
   }
 
-/*************************************************************/
-/** Structures and stuff                                    **/
-/*************************************************************/
 static struct {
   int SX,SY;
   int DX,DY;
@@ -1438,9 +1389,6 @@ static struct {
   UINT8 MXS, MXD;
 } MMC;
 
-/*************************************************************/
-/** Function prototypes                                     **/
-/*************************************************************/
 static UINT8 *VDPVRMP(register UINT8 M, register int MX, register int X, register int Y);
 
 static UINT8 VDPpoint5(register int MXS, register int SX, register int SY);
@@ -1482,17 +1430,14 @@ static void HmmcEngine(void);
 
 static void ReportVdpCommand(register UINT8 Op);
 
-/*************************************************************/
-/** Variables visible only in this module                   **/
-/*************************************************************/
 static UINT8 Mask[4] = { 0x0F,0x03,0x0F,0xFF };
 static int  PPB[4]  = { 2,4,2,1 };
 static int  PPL[4]  = { 256,512,512,256 };
 static int  VdpOpsCnt=1;
 static void (*VdpEngine)(void)=0;
 
-                      /*  SprOn SprOn SprOf SprOf */
-                      /*  ScrOf ScrOn ScrOf ScrOn */
+                      /* SprOn SprOn SprOf SprOf */
+                      /* ScrOf ScrOn ScrOf ScrOn */
 static int srch_timing[8]={ 818, 1025,  818,  830,   /* ntsc */
                             696,  854,  696,  684 }; /* pal  */
 static int line_timing[8]={ 1063, 1259, 1063, 1161,
@@ -1509,9 +1454,10 @@ static int lmmm_timing[8]={ 1160, 1599, 1160, 1172,
                             964,  1257, 964,  977 };
 
 
-/** VDPVRMP() **********************************************/
-/** Calculate addr of a pixel in vram                       **/
-/*************************************************************/
+/**
+ * VDPVRMP()
+ * Calculate addr of a pixel in vram
+ */
 INLINE UINT8 *VDPVRMP(UINT8 M,int MX,int X,int Y)
 {
   switch(M)
@@ -1525,9 +1471,10 @@ INLINE UINT8 *VDPVRMP(UINT8 M,int MX,int X,int Y)
   return(VRAM);
 }
 
-/** VDPpoint5() ***********************************************/
-/** Get a pixel on screen 5                                 **/
-/*************************************************************/
+/**
+ * VDPpoint5()
+ * Get a pixel on screen 5
+ */
 INLINE UINT8 VDPpoint5(int MXS, int SX, int SY)
 {
   return (*VDP_VRMP5(MXS, SX, SY) >>
@@ -1535,9 +1482,10 @@ INLINE UINT8 VDPpoint5(int MXS, int SX, int SY)
          )&15;
 }
 
-/** VDPpoint6() ***********************************************/
-/** Get a pixel on screen 6                                 **/
-/*************************************************************/
+/**
+ * VDPpoint6()
+ * Get a pixel on screen 6
+ */
 INLINE UINT8 VDPpoint6(int MXS, int SX, int SY)
 {
   return (*VDP_VRMP6(MXS, SX, SY) >>
@@ -1545,9 +1493,10 @@ INLINE UINT8 VDPpoint6(int MXS, int SX, int SY)
          )&3;
 }
 
-/** VDPpoint7() ***********************************************/
-/** Get a pixel on screen 7                                 **/
-/*************************************************************/
+/**
+ * VDPpoint7()
+ * Get a pixel on screen 7
+ */
 INLINE UINT8 VDPpoint7(int MXS, int SX, int SY)
 {
   return (*VDP_VRMP7(MXS, SX, SY) >>
@@ -1555,17 +1504,19 @@ INLINE UINT8 VDPpoint7(int MXS, int SX, int SY)
          )&15;
 }
 
-/** VDPpoint8() ***********************************************/
-/** Get a pixel on screen 8                                 **/
-/*************************************************************/
+/**
+ * VDPpoint8()
+ * Get a pixel on screen 8
+ */
 INLINE UINT8 VDPpoint8(int MXS, int SX, int SY)
 {
   return *VDP_VRMP8(MXS, SX, SY);
 }
 
-/** VDPpoint() ************************************************/
-/** Get a pixel on a screen                                 **/
-/*************************************************************/
+/**
+ * VDPpoint()
+ * Get a pixel on a screen
+ */
 INLINE UINT8 VDPpoint(UINT8 SM, int MXS, int SX, int SY)
 {
   switch(SM)
@@ -1579,10 +1530,11 @@ INLINE UINT8 VDPpoint(UINT8 SM, int MXS, int SX, int SY)
   return(0);
 }
 
-/** VDPpsetlowlevel() ****************************************/
-/** Low level function to set a pixel on a screen           **/
-/** Make it inline to make it fast                          **/
-/*************************************************************/
+/**
+ * VDPpsetlowlevel()
+ * Low level function to set a pixel on a screen
+ * Make it inline to make it fast
+ */
 INLINE void VDPpsetlowlevel(UINT8 *P, UINT8 CL, UINT8 M, UINT8 OP)
 {
   switch (OP)
@@ -1600,9 +1552,10 @@ INLINE void VDPpsetlowlevel(UINT8 *P, UINT8 CL, UINT8 M, UINT8 OP)
   }
 }
 
-/** VDPpset5() ***********************************************/
-/** Set a pixel on screen 5                                 **/
-/*************************************************************/
+/**
+ * VDPpset5()
+ * Set a pixel on screen 5
+ */
 INLINE void VDPpset5(int MXD, int DX, int DY, UINT8 CL, UINT8 OP)
 {
   register UINT8 SH = ((~DX)&1)<<2;
@@ -1611,9 +1564,10 @@ INLINE void VDPpset5(int MXD, int DX, int DY, UINT8 CL, UINT8 OP)
                   CL << SH, ~(15<<SH), OP);
 }
 
-/** VDPpset6() ***********************************************/
-/** Set a pixel on screen 6                                 **/
-/*************************************************************/
+/**
+ * VDPpset6()
+ * Set a pixel on screen 6
+ */
 INLINE void VDPpset6(int MXD, int DX, int DY, UINT8 CL, UINT8 OP)
 {
   register UINT8 SH = ((~DX)&3)<<1;
@@ -1622,9 +1576,10 @@ INLINE void VDPpset6(int MXD, int DX, int DY, UINT8 CL, UINT8 OP)
                   CL << SH, ~(3<<SH), OP);
 }
 
-/** VDPpset7() ***********************************************/
-/** Set a pixel on screen 7                                 **/
-/*************************************************************/
+/**
+ * VDPpset7()
+ * Set a pixel on screen 7
+ */
 INLINE void VDPpset7(int MXD, int DX, int DY, UINT8 CL, UINT8 OP)
 {
   register UINT8 SH = ((~DX)&1)<<2;
@@ -1633,18 +1588,20 @@ INLINE void VDPpset7(int MXD, int DX, int DY, UINT8 CL, UINT8 OP)
                   CL << SH, ~(15<<SH), OP);
 }
 
-/** VDPpset8() ***********************************************/
-/** Set a pixel on screen 8                                 **/
-/*************************************************************/
+/**
+ * VDPpset8()
+ * Set a pixel on screen 8
+ */
 INLINE void VDPpset8(int MXD, int DX, int DY, UINT8 CL, UINT8 OP)
 {
   VDPpsetlowlevel(VDP_VRMP8(MXD, DX, DY),
                   CL, 0, OP);
 }
 
-/** VDPpset() ************************************************/
-/** Set a pixel on a screen                                 **/
-/*************************************************************/
+/**
+ * VDPpset()
+ * Set a pixel on a screen
+ */
 INLINE void VDPpset(UINT8 SM, int MXD, int DX, int DY, UINT8 CL, UINT8 OP)
 {
   switch (SM) {
@@ -1655,17 +1612,19 @@ INLINE void VDPpset(UINT8 SM, int MXD, int DX, int DY, UINT8 CL, UINT8 OP)
   }
 }
 
-/** GetVdpTimingValue() **************************************/
-/** Get timing value for a certain VDP command              **/
-/*************************************************************/
+/**
+ * GetVdpTimingValue()
+ * Get timing value for a certain VDP command
+ */
 static int GetVdpTimingValue(register int *timing_values)
 {
   return(timing_values[((VDP[1]>>6)&1)|(VDP[8]&2)|((VDP[9]<<1)&4)]);
 }
 
-/** SrchEgine()** ********************************************/
-/** Search a dot                                            **/
-/*************************************************************/
+/**
+ * SrchEgine()**
+ * Search a dot
+ */
 void SrchEngine(void)
 {
   register int SX=MMC.SX;
@@ -1719,9 +1678,10 @@ void SrchEngine(void)
   }
 }
 
-/** LineEgine()** ********************************************/
-/** Draw a line                                             **/
-/*************************************************************/
+/**
+ * LineEgine()**
+ * Draw a line
+ */
 void LineEngine(void)
 {
   register int DX=MMC.DX;
@@ -1804,9 +1764,10 @@ void LineEngine(void)
   }
 }
 
-/** LmmvEngine() *********************************************/
-/** VDP -> Vram                                             **/
-/*************************************************************/
+/**
+ * LmmvEngine()
+ * VDP -> Vram
+ */
 void LmmvEngine(void)
 {
   register int DX=MMC.DX;
@@ -1857,9 +1818,10 @@ void LmmvEngine(void)
   }
 }
 
-/** LmmmEngine() *********************************************/
-/** Vram -> Vram                                            **/
-/*************************************************************/
+/**
+ * LmmmEngine()
+ * Vram -> Vram
+ */
 void LmmmEngine(void)
 {
   register int SX=MMC.SX;
@@ -1922,9 +1884,10 @@ void LmmmEngine(void)
   }
 }
 
-/** LmcmEngine() *********************************************/
-/** Vram -> CPU                                             **/
-/*************************************************************/
+/**
+ * LmcmEngine()
+ * Vram -> CPU
+ */
 void LmcmEngine(void)
 {
   if ((VDPStatus[2]&0x80)!=0x80) {
@@ -1952,9 +1915,10 @@ void LmcmEngine(void)
   }
 }
 
-/** LmmcEngine() *********************************************/
-/** CPU -> Vram                                             **/
-/*************************************************************/
+/**
+ * LmmcEngine()
+ * CPU -> Vram
+ */
 void LmmcEngine(void)
 {
   if ((VDPStatus[2]&0x80)!=0x80) {
@@ -1984,9 +1948,10 @@ void LmmcEngine(void)
   }
 }
 
-/** HmmvEngine() *********************************************/
-/** VDP --> Vram                                            **/
-/*************************************************************/
+/**
+ * HmmvEngine()
+ * VDP --> Vram
+ */
 void HmmvEngine(void)
 {
   register int DX=MMC.DX;
@@ -2036,9 +2001,10 @@ void HmmvEngine(void)
   }
 }
 
-/** HmmmEngine() *********************************************/
-/** Vram -> Vram                                            **/
-/*************************************************************/
+/**
+ * HmmmEngine()
+ * Vram -> Vram
+ */
 void HmmmEngine(void)
 {
   register int SX=MMC.SX;
@@ -2100,9 +2066,10 @@ void HmmmEngine(void)
   }
 }
 
-/** YmmmEngine() *********************************************/
-/** Vram -> Vram                                            **/
-/*************************************************************/
+/**
+ * YmmmEngine()
+ * Vram -> Vram
+ */
 void YmmmEngine(void)
 {
   register int SY=MMC.SY;
@@ -2157,9 +2124,10 @@ void YmmmEngine(void)
   }
 }
 
-/** HmmcEngine() *********************************************/
-/** CPU -> Vram                                             **/
-/*************************************************************/
+/**
+ * HmmcEngine()
+ * CPU -> Vram
+ */
 void HmmcEngine(void)
 {
   if ((VDPStatus[2]&0x80)!=0x80) {
@@ -2187,9 +2155,10 @@ void HmmcEngine(void)
   }
 }
 
-/** VDPWrite() ***********************************************/
-/** Use this function to transfer pixel(s) from CPU to VDP. **/
-/*************************************************************/
+/**
+ * VDPWrite()
+ * Use this function to transfer pixel(s) from CPU to VDP.
+ */
 static void v9938_cpu_to_vdp (UINT8 V)
 {
   VDPStatus[2]&=0x7F;
@@ -2197,9 +2166,10 @@ static void v9938_cpu_to_vdp (UINT8 V)
   if(VdpEngine&&(VdpOpsCnt>0)) VdpEngine();
 }
 
-/** VDPRead() ************************************************/
-/** Use this function to transfer pixel(s) from VDP to CPU. **/
-/*************************************************************/
+/**
+ * VDPRead()
+ * Use this function to transfer pixel(s) from VDP to CPU.
+ */
 static UINT8 v9938_vdp_to_cpu (void)
 {
   VDPStatus[2]&=0x7F;
@@ -2207,9 +2177,10 @@ static UINT8 v9938_vdp_to_cpu (void)
   return(VDP[44]);
 }
 
-/** ReportVdpCommand() ***************************************/
-/** Report VDP Command to be executed                       **/
-/*************************************************************/
+/**
+ * ReportVdpCommand()
+ * Report VDP Command to be executed
+ */
 static void ReportVdpCommand(register UINT8 Op)
 {
 	static const char *Ops[16] =
@@ -2245,9 +2216,10 @@ static void ReportVdpCommand(register UINT8 Op)
 		);
 }
 
-/** VDPDraw() ************************************************/
-/** Perform a given V9938 operation Op.                     **/
-/*************************************************************/
+/**
+ * VDPDraw()
+ * Perform a given V9938 operation Op.
+ */
 static UINT8 v9938_command_unit_w (UINT8 Op)
 {
   register int SM;
@@ -2263,7 +2235,7 @@ static UINT8 v9938_command_unit_w (UINT8 Op)
     /* Dot operation: use only relevant bits of color */
     VDPStatus[7]=(VDP[44]&=Mask[SM]);
 
-/*  if(Verbose&0x02) */
+/* if(Verbose&0x02) */
     ReportVdpCommand(Op);
 
   switch(Op>>4) {
@@ -2372,9 +2344,10 @@ static UINT8 v9938_command_unit_w (UINT8 Op)
   return(1);
 }
 
-/** LoopVDP() ************************************************/
-/** Run X steps of active VDP command                       **/
-/*************************************************************/
+/**
+ * LoopVDP()
+ * Run X steps of active VDP command
+ */
 static void v9938_update_command (void)
 {
   if(VdpOpsCnt<=0)

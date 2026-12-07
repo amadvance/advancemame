@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn,Zsolt Vasvari
-/***************************************************************************
-
-    TMS34010: Portable Texas Instruments TMS34010 emulator
-
-    Copyright (C) Alex Pasadyn/Zsolt Vasvari 1998
-    Parts based on code by Aaron Giles
-
-***************************************************************************/
+/*
+ * TMS34010: Portable Texas Instruments TMS34010 emulator
+ *
+ * Copyright (C) Alex Pasadyn/Zsolt Vasvari 1998
+ * Parts based on code by Aaron Giles
+ */
 
 #ifndef _34010OPS_H
 #define _34010OPS_H
@@ -22,10 +20,6 @@
 #define SHIFTREG_SIZE			(8 * 512 * sizeof(UINT16))
 
 
-
-/***************************************************************************
-    MEMORY I/O MACROS
-***************************************************************************/
 
 #define TMS34010_RDMEM(A)			((unsigned)program_read_byte_16le (A))
 #define TMS34010_RDMEM_WORD(A)		((unsigned)program_read_word_16le (A))
@@ -44,10 +38,6 @@ INLINE void TMS34010_WRMEM_DWORD(offs_t A,UINT32 V)
 }
 
 
-
-/***************************************************************************
-    INTERNAL I/O CONSTANTS
-***************************************************************************/
 
 enum
 {
@@ -173,10 +163,6 @@ enum
 
 
 
-/***************************************************************************
-    FIELD WRITE MACROS
-***************************************************************************/
-
 #define WFIELDMAC(MASK,MAX) 														\
 	UINT32 shift = offset & 0x0f;     												\
 	UINT32 masked_data = data & (MASK);												\
@@ -243,10 +229,6 @@ enum
 		TMS34010_WRMEM_DWORD(TOBYTE(offset),data);									\
 
 
-
-/***************************************************************************
-    FIELD READ MACROS
-***************************************************************************/
 
 #define RFIELDMAC(MASK,MAX)															\
 	UINT32 shift = offset & 0x0f;													\

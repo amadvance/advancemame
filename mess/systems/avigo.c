@@ -1,44 +1,38 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker,Sandro Ronco
-/******************************************************************************
-
-        avigo.c
-
-        TI "Avigo" PDA
-
-
-        system driver
-
-        Documentation:
-                Hans B Pufal
-                Avigo simulator
-
-
-        MEMORY MAP:
-                0x0000-0x03fff: flash 0 block 0
-                0x4000-0x07fff: flash x block y
-				0x8000-0x0bfff: ram block x, screen buffer, or flash x block y
-                0xc000-0x0ffff: ram block 0
-
-		Hardware:
-			- Z80 CPU
-            - 16c500c UART
-			-  amd29f080 flash-file memory x 3 (3mb)
-			- 128k ram
-			- stylus pen
-			- touch-pad screen
-        TODO:
-                Dissassemble the rom a bit and find out exactly
-                how memory paging works!
-
-			I don't have any documentation on the hardware, so a lot of this
-			driver has been written using educated guesswork and a lot of help
-			from an existing emulation written by Hans Pufal. Hans's emulator
-			is also written from educated guesswork.
-
-        Kevin Thacker [MESS driver]
-
- ******************************************************************************/
+/*
+ * TI "Avigo" PDA
+ *
+ * system driver
+ *
+ * Documentation:
+ *         Hans B Pufal
+ *         Avigo simulator
+ *
+ * MEMORY MAP:
+ *         0x0000-0x03fff: flash 0 block 0
+ *         0x4000-0x07fff: flash x block y
+ *         0x8000-0x0bfff: ram block x, screen buffer, or flash x block y
+ *         0xc000-0x0ffff: ram block 0
+ *
+ * Hardware:
+ *     - Z80 CPU
+ *     - 16c500c UART
+ *     -  amd29f080 flash-file memory x 3 (3mb)
+ *     - 128k ram
+ *     - stylus pen
+ *     - touch-pad screen
+ * TODO:
+ *         Dissassemble the rom a bit and find out exactly
+ *         how memory paging works!
+ *
+ *     I don't have any documentation on the hardware, so a lot of this
+ *     driver has been written using educated guesswork and a lot of help
+ *     from an existing emulation written by Hans Pufal. Hans's emulator
+ *     is also written from educated guesswork.
+ *
+ * Kevin Thacker [MESS driver]
+ */
 #include "driver.h"
 #include "includes/avigo.h"
 #include "includes/am29f080.h"
@@ -47,25 +41,21 @@
 #include "sound/speaker.h"
 
 static UINT8 avigo_key_line;
-/* 
-	bit 7:						?? high priority. When it occurs, clear this bit.
-	bit 6: pen int				
-	 An interrupt when pen is pressed against screen.
-
-	bit 5: real time clock
-		
-
-	bit 4: 
-	
-	  
-	bit 3: uart int				
-	
-	  
-	bit 2: synchronisation link interrupt???keyboard int			;; check bit 5 of port 1,
-	
-	bit 1: ???		(cleared in nmi, and then set again)
-
-*/
+/*
+ * bit 7:                      ?? high priority. When it occurs, clear this bit.
+ * bit 6: pen int
+ *  An interrupt when pen is pressed against screen.
+ *
+ * bit 5: real time clock
+ *
+ * bit 4:
+ *
+ * bit 3: uart int
+ *
+ * bit 2: synchronisation link interrupt???keyboard int            ;; check bit 5 of port 1,
+ *
+ * bit 1: ???      (cleared in nmi, and then set again)
+ */
 
 static UINT8 avigo_irq;
 
@@ -103,14 +93,18 @@ static void avigo_setbank(int bank, void *address, read8_handler rh, write8_hand
 	}
 }
 
-/* memory 0x0000-0x03fff */
+/**
+ * Memory 0x0000-0x03fff
+ */
 static  READ8_HANDLER(avigo_flash_0x0000_read_handler)
 {
 	int flash_offset = offset;
 	return amd_flash_bank_handler_r(0, flash_offset);
 }
 
-/* memory 0x04000-0x07fff */
+/**
+ * Memory 0x04000-0x07fff
+ */
 static  READ8_HANDLER(avigo_flash_0x4000_read_handler)
 {
 
@@ -121,7 +115,9 @@ static  READ8_HANDLER(avigo_flash_0x4000_read_handler)
         return amd_flash_bank_handler_r(avigo_flash_at_0x4000, flash_offset);
 }
 
-/* memory 0x0000-0x03fff */
+/**
+ * Memory 0x0000-0x03fff
+ */
 static WRITE8_HANDLER(avigo_flash_0x0000_write_handler)
 {
 
@@ -130,7 +126,9 @@ static WRITE8_HANDLER(avigo_flash_0x0000_write_handler)
 	amd_flash_bank_handler_w(0, flash_offset, data);
 }
 
-/* memory 0x04000-0x07fff */
+/**
+ * Memory 0x04000-0x07fff
+ */
 static WRITE8_HANDLER(avigo_flash_0x4000_write_handler)
 {
 
@@ -140,7 +138,9 @@ static WRITE8_HANDLER(avigo_flash_0x4000_write_handler)
         amd_flash_bank_handler_w(avigo_flash_at_0x4000, flash_offset, data);
 }
 
-/* memory 0x08000-0x0bfff */
+/**
+ * Memory 0x08000-0x0bfff
+ */
 static  READ8_HANDLER(avigo_flash_0x8000_read_handler)
 {
 
@@ -150,7 +150,9 @@ static  READ8_HANDLER(avigo_flash_0x8000_read_handler)
         return amd_flash_bank_handler_r(avigo_flash_at_0x8000, flash_offset);
 }
 
-/* memory 0x08000-0x0bfff */
+/**
+ * Memory 0x08000-0x0bfff
+ */
 static WRITE8_HANDLER(avigo_flash_0x8000_write_handler)
 {
 
@@ -177,9 +179,10 @@ static int stylus_marker_y;
 static int stylus_press_x;
 static int stylus_press_y;
 
-/* this is not a real interrupt. This timer updates the stylus position from mouse
-movements, and checks if the mouse button is pressed to emulate a press of the stylus to the screen.
-*/
+/**
+ * This is not a real interrupt. This timer updates the stylus position from mouse
+ * movements, and checks if the mouse button is pressed to emulate a press of the stylus to the screen.
+ */
 static void avigo_dummy_timer_callback(int dummy)
 {
 	int i;
@@ -254,10 +257,12 @@ static void avigo_dummy_timer_callback(int dummy)
 	avigo_refresh_ints();
 }
 
-/* does not do anything yet */
+/**
+ * Does not do anything yet
+ */
 static void avigo_tc8521_alarm_int(int state)
 {
-//#if 0
+/* #if 0 */
 	avigo_irq &=~(1<<5);
 	
 	if (state)
@@ -266,7 +271,7 @@ static void avigo_tc8521_alarm_int(int state)
 	}
 
 	avigo_refresh_ints();
-//#endif
+/* #endif */
 }
 
 
@@ -370,7 +375,9 @@ static uart8250_interface avigo_com_interface[1]=
 	},
 };
 
-/* this is needed because this driver uses handlers in memory that gets executed */
+/**
+ * This is needed because this driver uses handlers in memory that gets executed
+ */
 static OPBASE_HANDLER( avigo_opbase_handler )
 {
 	void *opbase;
@@ -423,12 +430,14 @@ static void avigo_machine_reset(void)
 	stylus_press_y = 0;
 	avigo_vh_set_stylus_marker_position(stylus_marker_x, stylus_marker_y);
 
-    /* if these files exist, they will overwrite the os installed
-	from the rom in the code above.
-	
-	This is ok. These files will be created by this driver and they will
-    contain the OS data in them! Since these files are in the flash
-	memory they can be written to. */
+    /*
+     * if these files exist, they will overwrite the os installed
+     * from the rom in the code above.
+     *
+     * This is ok. These files will be created by this driver and they will
+     * contain the OS data in them! Since these files are in the flash
+     * memory they can be written to.
+     */
 
 	
 	amd_flash_restore(0, "avigof1.nv");
@@ -539,7 +548,9 @@ static  READ8_HANDLER(avigo_key_data_read_r)
 
 
 /* set key line(s) to read */
-/* bit 0 set for line 0, bit 1 set for line 1, bit 2 set for line 2 */
+/**
+ * Bit 0 set for line 0, bit 1 set for line 1, bit 2 set for line 2
+ */
 static WRITE8_HANDLER(avigo_set_key_line_w)
 {
 	/* 5, 101, read back 3 */
@@ -594,15 +605,14 @@ static WRITE8_HANDLER(avigo_rom_bank_h_w)
 	logerror("rom bank h w: %04x\n", data);
 
 
-        /* 000 = flash 0
-           001 = ram select
-           011 = flash 1 (rom at ram - block 1 select)
-           101 = flash 2
-           110 = screen select?
-           111 = flash 0 (rom at ram?)
-
-
-        */
+        /*
+         * 000 = flash 0
+         * 001 = ram select
+         * 011 = flash 1 (rom at ram - block 1 select)
+         * 101 = flash 2
+         * 110 = screen select?
+         * 111 = flash 0 (rom at ram?)
+         */
 	avigo_rom_bank_h = data;
 
 
@@ -654,8 +664,10 @@ static WRITE8_HANDLER(avigo_ad_control_status_w)
 
 			if (stylus_press_x!=0)
 			{
-				/* this might not be totally accurate because hitable screen
-				area may include the border around the screen! */
+				/*
+				 * this might not be totally accurate because hitable screen
+				 * area may include the border around the screen!
+				 */
 				avigo_ad_value = ((int)(stylus_press_x * 5.2f))+0x060;
 				avigo_ad_value &= 0x03fc;
 			}
@@ -671,14 +683,18 @@ static WRITE8_HANDLER(avigo_ad_control_status_w)
 		else
 		{
 			/* in the avigo rom, the y coordinate is inverted! */
-			/* therefore a low value would be near the bottom of the display,
-			and a high value at the top */
+			/*
+			 * therefore a low value would be near the bottom of the display,
+			 * and a high value at the top
+			 */
 			
 			/* total valid range 0x044->0x036a */
 			/* 0x0350 is also checked */
 			
-			/* assumption 0x044->0x0350 is screen area and
-			0x0350->0x036a is panel at bottom */
+			/*
+			 * assumption 0x044->0x0350 is screen area and
+			 * 0x0350->0x036a is panel at bottom
+			 */
 			
 			/* 780 is therefore on-screen range */
 			/* 3.25 a/d units per pixel */
@@ -829,12 +845,16 @@ static  READ8_HANDLER(avigo_unmapped_r)
 	return 0x0ff;
 }
 
-/* port 0x04:
+/*
+ * port 0x04:
+ *
+ * bit 7: ??? if set, does a write 0x00 to 0x02e
+ */
 
-  bit 7: ??? if set, does a write 0x00 to 0x02e */
-
-  /* port 0x029:
-	port 0x02e */
+  /*
+   * port 0x029:
+   * port 0x02e
+   */
 static  READ8_HANDLER(avigo_04_r)
 {
 	/* must be both 0 for it to boot! */
@@ -928,12 +948,6 @@ static MACHINE_DRIVER_START( avigo )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 
 ROM_START(avigo)
 	ROM_REGION((64*1024)+0x0150000, REGION_CPU1,0)
@@ -945,6 +959,6 @@ SYSTEM_CONFIG_START( avigo )
 SYSTEM_CONFIG_END
 
 
-/*	  YEAR	NAME	PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY   FULLNAME */
+/* YEAR	NAME	PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY   FULLNAME */
 COMP(1997,	avigo,	0,		0,		avigo,	avigo,	0,		avigo,	"Texas Instruments", "TI Avigo 100 PDA",GAME_NOT_WORKING)
 

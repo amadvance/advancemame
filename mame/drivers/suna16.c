@@ -1,25 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -=  SunA 16 Bit Games =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-CPU:    68000   +  Z80 [Music]  +  Z80 x 2 [4 Bit PCM]
-Sound:  YM2151  +  DAC x 4
-
-
----------------------------------------------------------------------------
-Year + Game                 By      Hardware
----------------------------------------------------------------------------
-96  Back Street Soccer      SunA    68000 + Z80 x 3 + YM2151 + DAC x 4
-96  Ultra Balloon           SunA    68000 + Z80 x 2 + YM2151 + DAC x 2
----------------------------------------------------------------------------
-
-
-***************************************************************************/
+/*
+ *                             -=  SunA 16 Bit Games =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * CPU:    68000   +  Z80 [Music]  +  Z80 x 2 [4 Bit PCM]
+ * Sound:  YM2151  +  DAC x 4
+ *
+ * Year + Game                 By      Hardware
+ * 96  Back Street Soccer      SunA    68000 + Z80 x 3 + YM2151 + DAC x 4
+ * 96  Ultra Balloon           SunA    68000 + Z80 x 2 + YM2151 + DAC x 2
+ */
 
 #include "driver.h"
 #include "sound/dac.h"
@@ -39,14 +31,6 @@ VIDEO_UPDATE( suna16 );
 VIDEO_UPDATE( bestbest );
 WRITE16_HANDLER( bestbest_flipscreen_w );
 
-
-/***************************************************************************
-
-
-                                Main CPU
-
-
-***************************************************************************/
 
 WRITE16_HANDLER( suna16_soundlatch_w )
 {
@@ -83,10 +67,6 @@ WRITE16_HANDLER( uballoon_leds_w )
 	if (data & ~0x07)	logerror("CPU#0 PC %06X - Leds unknown bits: %04X\n", activecpu_get_pc(), data);
 }
 
-
-/***************************************************************************
-                            Back Street Soccer
-***************************************************************************/
 
 static UINT8 bestbest_prot;
 
@@ -172,36 +152,32 @@ static MACHINE_RESET( bestbest )
 }
 
 static ADDRESS_MAP_START( bssoccer_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM 				)	// ROM
-	AM_RANGE(0x200000, 0x203fff) AM_READ(MRA16_RAM 				)	// RAM
-	AM_RANGE(0x400000, 0x4001ff) AM_READ(suna16_paletteram16_r	)	// Banked Palette
-	AM_RANGE(0x400200, 0x400fff) AM_READ(MRA16_RAM 				)	//
-	AM_RANGE(0x600000, 0x61ffff) AM_READ(MRA16_RAM 				)	// Sprites
-	AM_RANGE(0xa00000, 0xa00001) AM_READ(input_port_0_word_r		)	// P1 (Inputs)
-	AM_RANGE(0xa00002, 0xa00003) AM_READ(input_port_1_word_r		)	// P2
-	AM_RANGE(0xa00004, 0xa00005) AM_READ(input_port_2_word_r		)	// P3
-	AM_RANGE(0xa00006, 0xa00007) AM_READ(input_port_3_word_r		)	// P4
-	AM_RANGE(0xa00008, 0xa00009) AM_READ(input_port_4_word_r		)	// DSWs
-	AM_RANGE(0xa0000a, 0xa0000b) AM_READ(input_port_5_word_r		)	// Coins
+	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA16_ROM 				)	/* ROM */
+	AM_RANGE(0x200000, 0x203fff) AM_READ(MRA16_RAM 				)	/* RAM */
+	AM_RANGE(0x400000, 0x4001ff) AM_READ(suna16_paletteram16_r	)	/* Banked Palette */
+	AM_RANGE(0x400200, 0x400fff) AM_READ(MRA16_RAM 				)
+	AM_RANGE(0x600000, 0x61ffff) AM_READ(MRA16_RAM 				)	/* Sprites */
+	AM_RANGE(0xa00000, 0xa00001) AM_READ(input_port_0_word_r		)	/* P1 (Inputs) */
+	AM_RANGE(0xa00002, 0xa00003) AM_READ(input_port_1_word_r		)	/* P2 */
+	AM_RANGE(0xa00004, 0xa00005) AM_READ(input_port_2_word_r		)	/* P3 */
+	AM_RANGE(0xa00006, 0xa00007) AM_READ(input_port_3_word_r		)	/* P4 */
+	AM_RANGE(0xa00008, 0xa00009) AM_READ(input_port_4_word_r		)	/* DSWs */
+	AM_RANGE(0xa0000a, 0xa0000b) AM_READ(input_port_5_word_r		)	/* Coins */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( bssoccer_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM 				)	// ROM
-	AM_RANGE(0x200000, 0x203fff) AM_WRITE(MWA16_RAM 				)	// RAM
-	AM_RANGE(0x400000, 0x4001ff) AM_WRITE(suna16_paletteram16_w) AM_BASE(&paletteram16)  // Banked Palette
-	AM_RANGE(0x400200, 0x400fff) AM_WRITE(MWA16_RAM 				)	//
-	AM_RANGE(0x600000, 0x61ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16	)	// Sprites
-	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(suna16_soundlatch_w		)	// To Sound CPU
-	AM_RANGE(0xa00002, 0xa00003) AM_WRITE(suna16_flipscreen_w		)	// Flip Screen
-	AM_RANGE(0xa00004, 0xa00005) AM_WRITE(bssoccer_leds_w			)	// Leds
-	AM_RANGE(0xa00006, 0xa00007) AM_WRITE(MWA16_NOP					)	// ? IRQ 1 Ack
-	AM_RANGE(0xa00008, 0xa00009) AM_WRITE(MWA16_NOP					)	// ? IRQ 2 Ack
+	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA16_ROM 				)	/* ROM */
+	AM_RANGE(0x200000, 0x203fff) AM_WRITE(MWA16_RAM 				)	/* RAM */
+	AM_RANGE(0x400000, 0x4001ff) AM_WRITE(suna16_paletteram16_w) AM_BASE(&paletteram16)  /* Banked Palette */
+	AM_RANGE(0x400200, 0x400fff) AM_WRITE(MWA16_RAM 				)
+	AM_RANGE(0x600000, 0x61ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16	)	/* Sprites */
+	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(suna16_soundlatch_w		)	/* To Sound CPU */
+	AM_RANGE(0xa00002, 0xa00003) AM_WRITE(suna16_flipscreen_w		)	/* Flip Screen */
+	AM_RANGE(0xa00004, 0xa00005) AM_WRITE(bssoccer_leds_w			)	/* Leds */
+	AM_RANGE(0xa00006, 0xa00007) AM_WRITE(MWA16_NOP					)	/* ? IRQ 1 Ack */
+	AM_RANGE(0xa00008, 0xa00009) AM_WRITE(MWA16_NOP					)	/* ? IRQ 2 Ack */
 ADDRESS_MAP_END
 
-
-/***************************************************************************
-                                Ultra Balloon
-***************************************************************************/
 
 WRITE16_HANDLER( uballoon_spriteram16_w )
 {
@@ -209,103 +185,84 @@ WRITE16_HANDLER( uballoon_spriteram16_w )
 }
 
 static ADDRESS_MAP_START( uballoon_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM 				)	// ROM
-	AM_RANGE(0x800000, 0x803fff) AM_READ(MRA16_RAM 				)	// RAM
-	AM_RANGE(0x200000, 0x2001ff) AM_READ(suna16_paletteram16_r	)	// Banked Palette
-	AM_RANGE(0x200200, 0x200fff) AM_READ(MRA16_RAM 				)	//
-	AM_RANGE(0x400000, 0x41ffff) AM_READ(MRA16_RAM 				)	// Sprites
-	AM_RANGE(0x600000, 0x600001) AM_READ(input_port_0_word_r		)	// P1 + Coins(Inputs)
-	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_1_word_r		)	// P2 + Coins
-	AM_RANGE(0x600004, 0x600005) AM_READ(input_port_2_word_r		)	// DSW 1
-	AM_RANGE(0x600006, 0x600007) AM_READ(input_port_3_word_r		)	// DSW 2
-	AM_RANGE(0xa00000, 0xa0ffff) AM_READ(MRA16_NOP					)	// Protection
+	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM 				)	/* ROM */
+	AM_RANGE(0x800000, 0x803fff) AM_READ(MRA16_RAM 				)	/* RAM */
+	AM_RANGE(0x200000, 0x2001ff) AM_READ(suna16_paletteram16_r	)	/* Banked Palette */
+	AM_RANGE(0x200200, 0x200fff) AM_READ(MRA16_RAM 				)
+	AM_RANGE(0x400000, 0x41ffff) AM_READ(MRA16_RAM 				)	/* Sprites */
+	AM_RANGE(0x600000, 0x600001) AM_READ(input_port_0_word_r		)	/* P1 + Coins(Inputs) */
+	AM_RANGE(0x600002, 0x600003) AM_READ(input_port_1_word_r		)	/* P2 + Coins */
+	AM_RANGE(0x600004, 0x600005) AM_READ(input_port_2_word_r		)	/* DSW 1 */
+	AM_RANGE(0x600006, 0x600007) AM_READ(input_port_3_word_r		)	/* DSW 2 */
+	AM_RANGE(0xa00000, 0xa0ffff) AM_READ(MRA16_NOP					)	/* Protection */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( uballoon_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM 				)	// ROM
-	AM_RANGE(0x800000, 0x803fff) AM_WRITE(MWA16_RAM 				)	// RAM
-	AM_RANGE(0x200000, 0x2001ff) AM_WRITE(suna16_paletteram16_w) AM_BASE(&paletteram16)  // Banked Palette
-	AM_RANGE(0x200200, 0x200fff) AM_WRITE(MWA16_RAM 				)	//
-	AM_RANGE(0x400000, 0x41ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16	)	// Sprites
-	AM_RANGE(0x5c0000, 0x5dffff) AM_WRITE(uballoon_spriteram16_w	)	// Sprites (Mirror?)
-	AM_RANGE(0x600000, 0x600001) AM_WRITE(suna16_soundlatch_w		)	// To Sound CPU
-	AM_RANGE(0x600004, 0x600005) AM_WRITE(suna16_flipscreen_w		)	// Flip Screen
-	AM_RANGE(0x600008, 0x600009) AM_WRITE(uballoon_leds_w			)	// Leds
-	AM_RANGE(0x60000c, 0x60000d) AM_WRITE(MWA16_NOP					)	// ? IRQ 1 Ack
-	AM_RANGE(0x600010, 0x600011) AM_WRITE(MWA16_NOP					)	// ? IRQ 1 Ack
-	AM_RANGE(0xa00000, 0xa0ffff) AM_WRITE(MWA16_NOP					)	// Protection
+	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM 				)	/* ROM */
+	AM_RANGE(0x800000, 0x803fff) AM_WRITE(MWA16_RAM 				)	/* RAM */
+	AM_RANGE(0x200000, 0x2001ff) AM_WRITE(suna16_paletteram16_w) AM_BASE(&paletteram16)  /* Banked Palette */
+	AM_RANGE(0x200200, 0x200fff) AM_WRITE(MWA16_RAM 				)
+	AM_RANGE(0x400000, 0x41ffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16	)	/* Sprites */
+	AM_RANGE(0x5c0000, 0x5dffff) AM_WRITE(uballoon_spriteram16_w	)	/* Sprites (Mirror?) */
+	AM_RANGE(0x600000, 0x600001) AM_WRITE(suna16_soundlatch_w		)	/* To Sound CPU */
+	AM_RANGE(0x600004, 0x600005) AM_WRITE(suna16_flipscreen_w		)	/* Flip Screen */
+	AM_RANGE(0x600008, 0x600009) AM_WRITE(uballoon_leds_w			)	/* Leds */
+	AM_RANGE(0x60000c, 0x60000d) AM_WRITE(MWA16_NOP					)	/* ? IRQ 1 Ack */
+	AM_RANGE(0x600010, 0x600011) AM_WRITE(MWA16_NOP					)	/* ? IRQ 1 Ack */
+	AM_RANGE(0xa00000, 0xa0ffff) AM_WRITE(MWA16_NOP					)	/* Protection */
 ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-
-
-                                    Z80 #1
-
-        Plays the music (YM2151) and controls the 2 Z80s in charge
-        of playing the PCM samples
-
-
-***************************************************************************/
-
-/***************************************************************************
-                            Back Street Soccer
-***************************************************************************/
+/*
+ *                             Z80 #1
+ *
+ * Plays the music (YM2151) and controls the 2 Z80s in charge
+ * of playing the PCM samples
+ */
 
 static ADDRESS_MAP_START( bssoccer_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM					)	// ROM
-	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM					)	// RAM
-	AM_RANGE(0xf801, 0xf801) AM_READ(YM2151_status_port_0_r	)	// YM2151
-	AM_RANGE(0xfc00, 0xfc00) AM_READ(soundlatch_r				)	// From Main CPU
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM					)	/* ROM */
+	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM					)	/* RAM */
+	AM_RANGE(0xf801, 0xf801) AM_READ(YM2151_status_port_0_r	)	/* YM2151 */
+	AM_RANGE(0xfc00, 0xfc00) AM_READ(soundlatch_r				)	/* From Main CPU */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( bssoccer_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM					)	// ROM
-	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(MWA8_RAM					)	// RAM
-	AM_RANGE(0xf800, 0xf800) AM_WRITE(YM2151_register_port_0_w	)	// YM2151
-	AM_RANGE(0xf801, 0xf801) AM_WRITE(YM2151_data_port_0_w		)	//
-	AM_RANGE(0xfd00, 0xfd00) AM_WRITE(soundlatch2_w 			)	// To PCM Z80 #1
-	AM_RANGE(0xfe00, 0xfe00) AM_WRITE(soundlatch3_w 			)	// To PCM Z80 #2
+	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM					)	/* ROM */
+	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(MWA8_RAM					)	/* RAM */
+	AM_RANGE(0xf800, 0xf800) AM_WRITE(YM2151_register_port_0_w	)	/* YM2151 */
+	AM_RANGE(0xf801, 0xf801) AM_WRITE(YM2151_data_port_0_w		)
+	AM_RANGE(0xfd00, 0xfd00) AM_WRITE(soundlatch2_w 			)	/* To PCM Z80 #1 */
+	AM_RANGE(0xfe00, 0xfe00) AM_WRITE(soundlatch3_w 			)	/* To PCM Z80 #2 */
 ADDRESS_MAP_END
 
-/***************************************************************************
-                                Ultra Balloon
-***************************************************************************/
-
 static ADDRESS_MAP_START( uballoon_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0xefff) AM_READ(MRA8_ROM					)	// ROM
-	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM					)	// RAM
-	AM_RANGE(0xf801, 0xf801) AM_READ(YM2151_status_port_0_r	)	// YM2151
-	AM_RANGE(0xfc00, 0xfc00) AM_READ(soundlatch_r				)	// From Main CPU
+	AM_RANGE(0x0000, 0xefff) AM_READ(MRA8_ROM					)	/* ROM */
+	AM_RANGE(0xf000, 0xf7ff) AM_READ(MRA8_RAM					)	/* RAM */
+	AM_RANGE(0xf801, 0xf801) AM_READ(YM2151_status_port_0_r	)	/* YM2151 */
+	AM_RANGE(0xfc00, 0xfc00) AM_READ(soundlatch_r				)	/* From Main CPU */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( uballoon_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0xefff) AM_WRITE(MWA8_ROM					)	// ROM
-	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(MWA8_RAM					)	// RAM
-	AM_RANGE(0xf800, 0xf800) AM_WRITE(YM2151_register_port_0_w	)	// YM2151
-	AM_RANGE(0xf801, 0xf801) AM_WRITE(YM2151_data_port_0_w		)	//
-	AM_RANGE(0xfc00, 0xfc00) AM_WRITE(soundlatch2_w				)	// To PCM Z80
+	AM_RANGE(0x0000, 0xefff) AM_WRITE(MWA8_ROM					)	/* ROM */
+	AM_RANGE(0xf000, 0xf7ff) AM_WRITE(MWA8_RAM					)	/* RAM */
+	AM_RANGE(0xf800, 0xf800) AM_WRITE(YM2151_register_port_0_w	)	/* YM2151 */
+	AM_RANGE(0xf801, 0xf801) AM_WRITE(YM2151_data_port_0_w		)
+	AM_RANGE(0xfc00, 0xfc00) AM_WRITE(soundlatch2_w				)	/* To PCM Z80 */
 ADDRESS_MAP_END
 
 
 
-/***************************************************************************
+/*
+ *                         Z80 #2 & #3
+ *
+ * Dumb PCM samples players (e.g they don't even have RAM!)
+ */
 
-
-                                Z80 #2 & #3
-
-        Dumb PCM samples players (e.g they don't even have RAM!)
-
-
-***************************************************************************/
-
-/***************************************************************************
-                            Back Street Soccer
-***************************************************************************/
-
-/* Bank Switching */
-
+/**
+ * Bank Switching
+ */
 static WRITE8_HANDLER( bssoccer_pcm_1_bankswitch_w )
 {
 	unsigned char *RAM = memory_region(REGION_CPU3);
@@ -327,26 +284,27 @@ static WRITE8_HANDLER( bssoccer_pcm_2_bankswitch_w )
 /* Memory maps: Yes, *no* RAM */
 
 static ADDRESS_MAP_START( bssoccer_pcm_1_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x0fff) AM_READ(MRA8_ROM			)	// ROM
-	AM_RANGE(0x1000, 0xffff) AM_READ(MRA8_BANK1 		)	// Banked ROM
+	AM_RANGE(0x0000, 0x0fff) AM_READ(MRA8_ROM			)	/* ROM */
+	AM_RANGE(0x1000, 0xffff) AM_READ(MRA8_BANK1 		)	/* Banked ROM */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( bssoccer_pcm_1_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0xffff) AM_WRITE(MWA8_ROM			)	// ROM
+	AM_RANGE(0x0000, 0xffff) AM_WRITE(MWA8_ROM			)	/* ROM */
 ADDRESS_MAP_END
 
 
 static ADDRESS_MAP_START( bssoccer_pcm_2_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x0fff) AM_READ(MRA8_ROM			)	// ROM
-	AM_RANGE(0x1000, 0xffff) AM_READ(MRA8_BANK2 		)	// Banked ROM
+	AM_RANGE(0x0000, 0x0fff) AM_READ(MRA8_ROM			)	/* ROM */
+	AM_RANGE(0x1000, 0xffff) AM_READ(MRA8_BANK2 		)	/* Banked ROM */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( bssoccer_pcm_2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0xffff) AM_WRITE(MWA8_ROM			)	// ROM
+	AM_RANGE(0x0000, 0xffff) AM_WRITE(MWA8_ROM			)	/* ROM */
 ADDRESS_MAP_END
 
 
 
-/* 2 DACs per CPU - 4 bits per sample */
-
+/**
+ * 2 DACs per CPU - 4 bits per sample
+ */
 static WRITE8_HANDLER( bssoccer_DAC_1_w )
 {
 	DAC_data_w( 0 + (offset & 1), (data & 0xf) * 0x11 );
@@ -361,32 +319,29 @@ static WRITE8_HANDLER( bssoccer_DAC_2_w )
 
 static ADDRESS_MAP_START( bssoccer_pcm_1_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_READ(soundlatch2_r 				)	// From The Sound Z80
+	AM_RANGE(0x00, 0x00) AM_READ(soundlatch2_r 				)	/* From The Sound Z80 */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( bssoccer_pcm_1_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x01) AM_WRITE(bssoccer_DAC_1_w				)	// 2 x DAC
-	AM_RANGE(0x03, 0x03) AM_WRITE(bssoccer_pcm_1_bankswitch_w	)	// Rom Bank
+	AM_RANGE(0x00, 0x01) AM_WRITE(bssoccer_DAC_1_w				)	/* 2 x DAC */
+	AM_RANGE(0x03, 0x03) AM_WRITE(bssoccer_pcm_1_bankswitch_w	)	/* Rom Bank */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( bssoccer_pcm_2_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_READ(soundlatch3_r 				)	// From The Sound Z80
+	AM_RANGE(0x00, 0x00) AM_READ(soundlatch3_r 				)	/* From The Sound Z80 */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( bssoccer_pcm_2_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x01) AM_WRITE(bssoccer_DAC_2_w				)	// 2 x DAC
-	AM_RANGE(0x03, 0x03) AM_WRITE(bssoccer_pcm_2_bankswitch_w	)	// Rom Bank
+	AM_RANGE(0x00, 0x01) AM_WRITE(bssoccer_DAC_2_w				)	/* 2 x DAC */
+	AM_RANGE(0x03, 0x03) AM_WRITE(bssoccer_pcm_2_bankswitch_w	)	/* Rom Bank */
 ADDRESS_MAP_END
 
 
 
-/***************************************************************************
-                                Ultra Balloon
-***************************************************************************/
-
-/* Bank Switching */
-
+/**
+ * Bank Switching
+ */
 static WRITE8_HANDLER( uballoon_pcm_1_bankswitch_w )
 {
 	unsigned char *RAM = memory_region(REGION_CPU3);
@@ -398,31 +353,23 @@ static WRITE8_HANDLER( uballoon_pcm_1_bankswitch_w )
 /* Memory maps: Yes, *no* RAM */
 
 static ADDRESS_MAP_START( uballoon_pcm_1_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x03ff) AM_READ(MRA8_ROM			)	// ROM
-	AM_RANGE(0x0400, 0xffff) AM_READ(MRA8_BANK1 		)	// Banked ROM
+	AM_RANGE(0x0000, 0x03ff) AM_READ(MRA8_ROM			)	/* ROM */
+	AM_RANGE(0x0400, 0xffff) AM_READ(MRA8_BANK1 		)	/* Banked ROM */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( uballoon_pcm_1_writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0xffff) AM_WRITE(MWA8_ROM			)	// ROM
+	AM_RANGE(0x0000, 0xffff) AM_WRITE(MWA8_ROM			)	/* ROM */
 ADDRESS_MAP_END
 
 
 static ADDRESS_MAP_START( uballoon_pcm_1_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_READ(soundlatch2_r 				)	// From The Sound Z80
+	AM_RANGE(0x00, 0x00) AM_READ(soundlatch2_r 				)	/* From The Sound Z80 */
 ADDRESS_MAP_END
 static ADDRESS_MAP_START( uballoon_pcm_1_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x01) AM_WRITE(bssoccer_DAC_1_w				)	// 2 x DAC
-	AM_RANGE(0x03, 0x03) AM_WRITE(uballoon_pcm_1_bankswitch_w	)	// Rom Bank
+	AM_RANGE(0x00, 0x01) AM_WRITE(bssoccer_DAC_1_w				)	/* 2 x DAC */
+	AM_RANGE(0x03, 0x03) AM_WRITE(uballoon_pcm_1_bankswitch_w	)	/* Rom Bank */
 ADDRESS_MAP_END
-
-/***************************************************************************
-
-
-                                Input Ports
-
-
-***************************************************************************/
 
 static INPUT_PORTS_START( bestbest )
 	PORT_START_TAG("P1")
@@ -520,25 +467,21 @@ INPUT_PORTS_END
 	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_START##_n_						 )
 
 
-/***************************************************************************
-                            Back Street Soccer
-***************************************************************************/
-
 INPUT_PORTS_START( bssoccer )
 
-	PORT_START	// IN0 - $a00001.b - Player 1
+	PORT_START	/* IN0 - $a00001.b - Player 1 */
 	JOY(1)
 
-	PORT_START	// IN1 - $a00003.b - Player 2
+	PORT_START	/* IN1 - $a00003.b - Player 2 */
 	JOY(2)
 
-	PORT_START	// IN2 - $a00005.b - Player 3
+	PORT_START	/* IN2 - $a00005.b - Player 3 */
 	JOY(3)
 
-	PORT_START	// IN3 - $a00007.b - Player 4
+	PORT_START	/* IN3 - $a00007.b - Player 4 */
 	JOY(4)
 
-	PORT_START	// IN4 - $a00008.w - DSW x 2
+	PORT_START	/* IN4 - $a00008.w - DSW x 2 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(	  0x0000, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(	  0x0001, DEF_STR( 3C_1C ) )
@@ -582,11 +525,11 @@ INPUT_PORTS_START( bssoccer )
 	PORT_DIPSETTING(	  0x4000, "2:00" )
 	PORT_DIPSETTING(	  0x0000, "2:15" )
 
-	PORT_START	// IN5 - $a0000b.b - Coins
-	PORT_DIPNAME( 0x0001, 0x0001, "Copyright" )         // these 4 are shown in test mode
+	PORT_START	/* IN5 - $a0000b.b - Coins */
+	PORT_DIPNAME( 0x0001, 0x0001, "Copyright" )         /* these 4 are shown in test mode */
 	PORT_DIPSETTING(	  0x0001, "Distributer Unico" )
 	PORT_DIPSETTING(	  0x0000, "All Rights Reserved" )
-	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Unknown ) )	// used!
+	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Unknown ) )	/* used! */
 	PORT_DIPSETTING(	  0x0002, DEF_STR( Off ) )
 	PORT_DIPSETTING(	  0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0004, 0x0004, DEF_STR( Unknown ) )
@@ -603,13 +546,9 @@ INPUT_PORTS_START( bssoccer )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Ultra Balloon
-***************************************************************************/
-
 INPUT_PORTS_START( uballoon )
 
-	PORT_START	// IN0 - $600000.w - Player 1
+	PORT_START	/* IN0 - $600000.w - Player 1 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(1)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(1)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(1)
@@ -627,7 +566,7 @@ INPUT_PORTS_START( uballoon )
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_START1   )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_COIN1    )
 
-	PORT_START	// IN1 - $600002.w - Player 2
+	PORT_START	/* IN1 - $600002.w - Player 2 */
 	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_PLAYER(2)
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_PLAYER(2)
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_PLAYER(2)
@@ -640,15 +579,17 @@ INPUT_PORTS_START( uballoon )
 	PORT_BIT(  0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN  )
-	PORT_DIPNAME( 0x3000, 0x3000, "Copyright" )	// Jumpers
+	PORT_DIPNAME( 0x3000, 0x3000, "Copyright" )	/* Jumpers */
 	PORT_DIPSETTING(	  0x3000, "Distributer Unico" )
 	PORT_DIPSETTING(	  0x2000, "All Rights Reserved" )
-//  PORT_DIPSETTING(      0x1000, "Distributer Unico" )
-//  PORT_DIPSETTING(      0x0000, "All Rights Reserved" )
+/*
+ * PORT_DIPSETTING(      0x1000, "Distributer Unico" )
+ * PORT_DIPSETTING(      0x0000, "All Rights Reserved" )
+ */
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_START2   )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_COIN2    )
 
-	PORT_START	// IN2 - $600005.b - DSW 1
+	PORT_START	/* IN2 - $600005.b - DSW 1 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(	  0x0000, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(	  0x0001, DEF_STR( 4C_1C ) )
@@ -670,7 +611,7 @@ INPUT_PORTS_START( uballoon )
 	PORT_DIPSETTING(	  0x0000, DEF_STR( Hardest ) )
 	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
 
-	PORT_START	// IN3 - $600007.b - DSW 2
+	PORT_START	/* IN3 - $600007.b - DSW 2 */
 	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(	  0x0001, DEF_STR( Off ) )
 	PORT_DIPSETTING(	  0x0000, DEF_STR( On ) )
@@ -699,14 +640,6 @@ INPUT_PORTS_START( uballoon )
 INPUT_PORTS_END
 
 
-
-/***************************************************************************
-
-
-                                Graphics Layouts
-
-
-***************************************************************************/
 
 /* Tiles are 8x8x4 but the minimum sprite size is 2x2 tiles */
 
@@ -741,25 +674,13 @@ static const gfx_decode bestbest_gfxdecodeinfo[] =
 
 static const gfx_decode suna16_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &layout_8x8x4, 0, 16*2 }, // [0] Sprites
+	{ REGION_GFX1, 0, &layout_8x8x4, 0, 16*2 }, /* [0] Sprites */
 	{ -1 }
 };
 
 
 
 
-/***************************************************************************
-
-
-                                Machine drivers
-
-
-***************************************************************************/
-
-
-/***************************************************************************
-                            Back Street Soccer
-***************************************************************************/
 
 INTERRUPT_GEN( bssoccer_interrupt )
 {
@@ -865,10 +786,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-                                Ultra Balloon
-***************************************************************************/
-
 static MACHINE_DRIVER_START( uballoon )
 
 	/* basic machine hardware */
@@ -915,35 +832,25 @@ static MACHINE_DRIVER_START( uballoon )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.50)
 MACHINE_DRIVER_END
 
-/***************************************************************************
 
-
-                                ROMs Loading
-
-
-***************************************************************************/
-
-
-/***************************************************************************
-
-                            [ Back Street Soccer ]
-
-  68000-10  32MHz
-            14.318MHz
-  01   02                    12
-  03   04                   Z80B
-  6264 6264       YM2151
-                  6116
-                   11      13
-  62256           Z80B    Z80B
-  62256
-  62256   05 06                  SW2
-          07 08                  SW1
-          09 10          6116-45
-                                     6116-45
-                         6116-45     6116-45
-
-***************************************************************************/
+/*
+ *                           [ Back Street Soccer ]
+ *
+ * 68000-10  32MHz
+ *           14.318MHz
+ * 01   02                    12
+ * 03   04                   Z80B
+ * 6264 6264       YM2151
+ *                 6116
+ *                  11      13
+ * 62256           Z80B    Z80B
+ * 62256
+ * 62256   05 06                  SW2
+ *         07 08                  SW1
+ *         09 10          6116-45
+ *                                    6116-45
+ *                        6116-45     6116-45
+ */
 
 ROM_START( bestbest )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )
@@ -991,7 +898,7 @@ ROM_START( bssoccer )
 	ROM_LOAD16_BYTE( "03", 0x100001, 0x080000, CRC(1a131014) SHA1(4d21264da3ee9b9912d1205999a555657ba33bd7) )
 
 	ROM_REGION( 0x010000, REGION_CPU2, 0 ) 	/* Z80 #1 - Music */
-	ROM_LOAD( "11", 0x000000, 0x010000, CRC(df7ae9bc) SHA1(86660e723b0712c131dc57645b6a659d5100e962) ) // 1xxxxxxxxxxxxxxx = 0xFF
+	ROM_LOAD( "11", 0x000000, 0x010000, CRC(df7ae9bc) SHA1(86660e723b0712c131dc57645b6a659d5100e962) ) /* 1xxxxxxxxxxxxxxx = 0xFF */
 
 	ROM_REGION( 0x080000, REGION_CPU3, 0 ) 	/* Z80 #2 - PCM */
 	ROM_LOAD( "13", 0x000000, 0x080000, CRC(2b273dca) SHA1(86e1bac9d1e39457c565390b9053986453db95ab) )
@@ -1011,24 +918,22 @@ ROM_END
 
 
 
-/***************************************************************************
-
-                            [ Ultra Ballon ]
-
-the gameplay on this game a like bubble bobble in many ways,it uses a
-68k@8MHz as the main cpu,2 z80's and a ym2151,the names of the rom files
-are just my guess.
-
-prg1.rom      27c040
-prg2.rom      27c040
-gfx1.rom      27c040
-gfx2.rom      27c040
-gfx3.rom      27c040
-gfx4.rom      27c040
-audio1.rom    27c512
-audio2.rom    27c010
-
-***************************************************************************/
+/*
+ *                             [ Ultra Ballon ]
+ *
+ * the gameplay on this game a like bubble bobble in many ways,it uses a
+ * 68k@8MHz as the main cpu,2 z80's and a ym2151,the names of the rom files
+ * are just my guess.
+ *
+ * prg1.rom      27c040
+ * prg2.rom      27c040
+ * gfx1.rom      27c040
+ * gfx2.rom      27c040
+ * gfx3.rom      27c040
+ * gfx4.rom      27c040
+ * audio1.rom    27c512
+ * audio2.rom    27c010
+ */
 
 ROM_START( uballoon )
 
@@ -1058,23 +963,15 @@ DRIVER_INIT( uballoon )
 	UINT16 *RAM = (UINT16 *) memory_region(REGION_CPU1);
 
 	/* Patch out the protection checks */
-	RAM[0x0113c/2] = 0x4e71;	// bne $646
-	RAM[0x0113e/2] = 0x4e71;	// ""
-	RAM[0x01784/2] = 0x600c;	// beq $1792
-	RAM[0x018e2/2] = 0x600c;	// beq $18f0
-	RAM[0x03c54/2] = 0x600C;	// beq $3c62
-	RAM[0x126a0/2] = 0x4e71;	// bne $1267a (ROM test)
+	RAM[0x0113c/2] = 0x4e71;	/* bne $646 */
+	RAM[0x0113e/2] = 0x4e71;	/* "" */
+	RAM[0x01784/2] = 0x600c;	/* beq $1792 */
+	RAM[0x018e2/2] = 0x600c;	/* beq $18f0 */
+	RAM[0x03c54/2] = 0x600C;	/* beq $3c62 */
+	RAM[0x126a0/2] = 0x4e71;	/* bne $1267a (ROM test) */
 }
 
 
-
-/***************************************************************************
-
-
-                                Games Drivers
-
-
-***************************************************************************/
 
 GAME( 1994, bestbest, 0, bestbest, bestbest, 0, ROT0, "SunA", "Best Of Best", 0 )
 GAME( 1996, bssoccer, 0, bssoccer, bssoccer, 0,        ROT0, "SunA", "Back Street Soccer", 0 )

@@ -1,13 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, ElSemi
-/*** Video *******************************************************************/
-/* see drivers/pgm.c for notes on where improvements can be made */
+/*
+ * Video
+ * see drivers/pgm.c for notes on where improvements can be made
+ */
 
 #include "driver.h"
 
 extern UINT16 *pgm_mainram, *pgm_bg_videoram, *pgm_tx_videoram, *pgm_videoregs, *pgm_rowscrollram;
 static tilemap *pgm_tx_tilemap, *pgm_bg_tilemap;
-static UINT16 *pgm_spritebufferram; // buffered spriteram
+static UINT16 *pgm_spritebufferram; /* buffered spriteram */
 static UINT16 *sprite_temp_render;
 
 extern UINT8 *pgm_sprite_a_region;
@@ -15,7 +17,9 @@ extern size_t	pgm_sprite_a_region_allocate;
 
 /* Sprites - These are a pain! */
 
-/* this decodes one of the funky sprites to a bitmap so we can draw it more easily -- slow but easier to use*/
+/**
+ * This decodes one of the funky sprites to a bitmap so we can draw it more easily -- slow but easier to use
+ */
 static void pgm_prepare_sprite(int wide, int high,int palt, int boffset)
 {
 	UINT8 *bdata    = memory_region       ( REGION_GFX4 );
@@ -78,7 +82,7 @@ static void pgm_drawspriteline(int wide, UINT16* dest, int xzoom, int xgrow, int
 		xzoombit = (xzoom >> (xcnt&0x1f))&1;
 
 		if (xzoombit == 1 && xgrow ==1)
-		{ // double this column
+		{ /* double this column */
 			xdrawpos = xpos + xcntdraw;
 			if (!(srcdat&0x8000))
 			{
@@ -98,7 +102,7 @@ static void pgm_drawspriteline(int wide, UINT16* dest, int xzoom, int xgrow, int
 		{
 			/* skip this column */
 		}
-		else //normal column
+		else /* normal column */
 		{
 			xdrawpos = xpos + xcntdraw;
 			if (!(srcdat&0x8000))
@@ -113,7 +117,9 @@ static void pgm_drawspriteline(int wide, UINT16* dest, int xzoom, int xgrow, int
 		if (xdrawpos == 448) xcnt = wide*16;
 	}
 }
-/* this just loops over our decoded bitmap and puts it on the screen */
+/**
+ * This just loops over our decoded bitmap and puts it on the screen
+ */
 static void pgm_drawsprite_new_zoomed(int wide, int high, int xpos, int ypos, int palt, int boffset, int flip, mame_bitmap* bitmap, UINT32 xzoom, int xgrow, UINT32 yzoom, int ygrow )
 {
 	int ycnt;
@@ -132,7 +138,7 @@ static void pgm_drawsprite_new_zoomed(int wide, int high, int xpos, int ypos, in
 	{
 		yzoombit = (yzoom >> (ycnt&0x1f))&1;
 
-		if (yzoombit == 1 && ygrow == 1) // double this line
+		if (yzoombit == 1 && ygrow == 1) /* double this line */
 		{
 			ydrawpos = ypos + ycntdraw;
 
@@ -187,12 +193,13 @@ static UINT16 *pgm_sprite_source;
 
 static void pgm_drawsprites(int priority, mame_bitmap* bitmap)
 {
-	/* ZZZZ Zxxx xxxx xxxx
-       zzzz z-yy yyyy yyyy
-       -ffp pppp Pvvv vvvv
-       vvvv vvvv vvvv vvvv
-       wwww wwwh hhhh hhhh
-    */
+	/*
+	 * ZZZZ Zxxx xxxx xxxx
+	 * zzzz z-yy yyyy yyyy
+	 * -ffp pppp Pvvv vvvv
+	 * vvvv vvvv vvvv vvvv
+	 * wwww wwwh hhhh hhhh
+	 */
 
 
 	const UINT16 *finish = pgm_spritebufferram+(0xa00/2);
@@ -218,13 +225,13 @@ static void pgm_drawsprites(int priority, mame_bitmap* bitmap)
 
 		if (xgrow)
 		{
-		//  xzom = 0xf-xzom; // would make more sense but everything gets zoomed slightly in dragon world 2 ?!
-			xzom = 0x10-xzom; // this way it doesn't but there is a bad line when zooming after the level select?
+		/* xzom = 0xf-xzom; // would make more sense but everything gets zoomed slightly in dragon world 2 ?! */
+			xzom = 0x10-xzom; /* this way it doesn't but there is a bad line when zooming after the level select? */
 		}
 
 		if (ygrow)
 		{
-		//  yzom = 0xf-yzom; // see comment above
+		/* yzom = 0xf-yzom; // see comment above */
 			yzom = 0x10-yzom;
 		}
 
@@ -245,8 +252,9 @@ static void pgm_drawsprites(int priority, mame_bitmap* bitmap)
 	}
 }
 
-/* TX Layer */
-
+/**
+ * TX Layer
+ */
 WRITE16_HANDLER( pgm_tx_videoram_w )
 {
 	if (pgm_tx_videoram[offset] != data)
@@ -259,21 +267,22 @@ WRITE16_HANDLER( pgm_tx_videoram_w )
 static void get_pgm_tx_tilemap_tile_info(int tile_index)
 {
 
-/* 0x904000 - 0x90ffff is the Text Overlay Ram (pgm_tx_videoram)
-    each tile uses 4 bytes, the tilemap is 64x128?
-
-   the layer uses 4bpp 8x8 tiles from the 'T' roms
-   colours from 0xA01000 - 0xA017FF
-
-   scroll registers are at 0xB05000 (Y) and 0xB06000 (X)
-
-    ---- ---- ffpp ppp- nnnn nnnn nnnn nnnn
-
-    n = tile number
-    p = palette
-    f = flip
-*/
-	int tileno,colour,flipyx; //,game;
+/*
+ * 0x904000 - 0x90ffff is the Text Overlay Ram (pgm_tx_videoram)
+ *  each tile uses 4 bytes, the tilemap is 64x128?
+ *
+ * the layer uses 4bpp 8x8 tiles from the 'T' roms
+ * colours from 0xA01000 - 0xA017FF
+ *
+ * scroll registers are at 0xB05000 (Y) and 0xB06000 (X)
+ *
+ *  ---- ---- ffpp ppp- nnnn nnnn nnnn nnnn
+ *
+ *  n = tile number
+ *  p = palette
+ *  f = flip
+ */
+	int tileno,colour,flipyx; /* ,game; */
 
 	tileno = pgm_tx_videoram[tile_index *2] & 0xffff;
 	colour = (pgm_tx_videoram[tile_index*2+1] & 0x3e) >> 1;
@@ -284,8 +293,9 @@ static void get_pgm_tx_tilemap_tile_info(int tile_index)
 	SET_TILE_INFO(0,tileno,colour,TILE_FLIPYX(flipyx));
 }
 
-/* BG Layer */
-
+/**
+ * BG Layer
+ */
 WRITE16_HANDLER( pgm_bg_videoram_w )
 {
 	if (pgm_bg_videoram[offset] != data)
@@ -311,8 +321,9 @@ static void get_pgm_bg_tilemap_tile_info(int tile_index)
 
 
 
-/*** Video - Start / Update ****************************************************/
-
+/**
+ * Video - Start / Update
+ */
 VIDEO_START( pgm )
 {
 	pgm_tx_tilemap= tilemap_create(get_pgm_tx_tilemap_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT, 8, 8,64,32);
@@ -351,7 +362,7 @@ VIDEO_UPDATE( pgm )
 	pgm_drawsprites(0, bitmap);
 
 	tilemap_set_scrolly(pgm_tx_tilemap,0, pgm_videoregs[0x5000/2]);
-	tilemap_set_scrollx(pgm_tx_tilemap,0, pgm_videoregs[0x6000/2]); // Check
+	tilemap_set_scrollx(pgm_tx_tilemap,0, pgm_videoregs[0x6000/2]); /* Check */
 	tilemap_draw(bitmap,cliprect,pgm_tx_tilemap,0,0);
 }
 

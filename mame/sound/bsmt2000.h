@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/**********************************************************************************************
- *
- *   Data East BSMT2000 driver
- *   by Aaron Giles
- *
- **********************************************************************************************/
+/*
+ * Data East BSMT2000 driver
+ * by Aaron Giles
+ */
 
 #ifndef BSMT2000_H
 #define BSMT2000_H

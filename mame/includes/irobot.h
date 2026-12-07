@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris
-/*************************************************************************
-
-    Atari I, Robot hardware
-
-*************************************************************************/
-
-/*----------- defined in machine/irobot.c -----------*/
+/*
+ * Atari I, Robot hardware
+ */
 
 extern UINT8 irvg_clear;
 extern UINT8 irobot_bufsel;
@@ -25,8 +21,6 @@ WRITE8_HANDLER( irobot_control_w );
 READ8_HANDLER( irobot_sharedmem_r );
 WRITE8_HANDLER( irobot_sharedmem_w );
 
-
-/*----------- defined in vidhrdw/irobot.c -----------*/
 
 PALETTE_INIT( irobot );
 VIDEO_START( irobot );

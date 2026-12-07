@@ -15,7 +15,7 @@ unsigned char *pce_user_ram;    /* scratch RAM at F8 */
 
 struct pce_struct pce;
 
-/* joystick related data*/
+/* joystick related data */
 
 #define JOY_CLOCK   0x01
 #define JOY_RESET   0x02
@@ -86,11 +86,11 @@ DEVICE_LOAD(pce_cart)
 	if ( split_rom )
 	{
 		logerror( "Split rom detected, setting up memory accordingly\n" );
-		/* Set up ROM address space as follows:          */
-		/* 000000 - 03FFFF : ROM data 000000 - 03FFFF    */
-		/* 040000 - 07FFFF : ROM data 000000 - 03FFFF    */
-		/* 080000 - 0BFFFF : ROM data 040000 - 07FFFF    */
-		/* 0C0000 - 0FFFFF : ROM data 040000 - 07FFFF    */
+		/* Set up ROM address space as follows: */
+		/* 000000 - 03FFFF : ROM data 000000 - 03FFFF */
+		/* 040000 - 07FFFF : ROM data 000000 - 03FFFF */
+		/* 080000 - 0BFFFF : ROM data 040000 - 07FFFF */
+		/* 0C0000 - 0FFFFF : ROM data 040000 - 07FFFF */
 		memcpy( ROM + 0x080000, ROM + 0x040000, 0x040000 );	/* Set up 080000 - 0BFFFF region */
 		memcpy( ROM + 0x0C0000, ROM + 0x040000, 0x040000 );	/* Set up 0C0000 - 0FFFFF region */
 		memcpy( ROM + 0x040000, ROM, 0x040000 );		/* Set up 040000 - 07FFFF region */
@@ -141,7 +141,9 @@ DRIVER_INIT( tg16 )
 	pce.io_port_options = NO_CD_SIG | TG_16_JOY_SIG | CONST_SIG;
 }
 
-/* todo: how many input ports does the PCE have? */
+/**
+ * Todo: how many input ports does the PCE have?
+ */
 WRITE8_HANDLER ( pce_joystick_w )
 {
 	h6280io_set_buffer(data);

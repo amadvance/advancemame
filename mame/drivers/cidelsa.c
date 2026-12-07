@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Curt Coder
-/* Cidelsa: Destroyer, Altair, Altair II and Draco */
+/*
+ * Cidelsa: Destroyer, Altair, Altair II and Draco
+ */
 
 #include "driver.h"
 #include "cpu/cdp1802/cdp1802.h"

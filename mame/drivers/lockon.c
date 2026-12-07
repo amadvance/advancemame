@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/***************************************************************************
-
-    Tatsumi Lock-On hardware
-
-    driver by Phil Bennett
-
-***************************************************************************/
+/*
+ * Tatsumi Lock-On hardware
+ *
+ * driver by Phil Bennett
+ */
 
 #include "driver.h"
 #include "sound/2203intf.h"
@@ -64,13 +62,9 @@ static UINT32 main_inten;
 static UINT8 adc_data;
 
 
-/*************************************
- *
- *  Palette decoding
- *
- *************************************/
-
-/* output of the resistor network driven by TTL levels, normalized to 0..255 */
+/**
+ * Output of the resistor network driven by TTL levels, normalized to 0..255
+ */
 static int res_net(int bits, double rgnd)
 {
 	static const double resistors[5] = { 4700, 2200, 1000, 470, 220 };
@@ -135,12 +129,6 @@ static PALETTE_INIT( lockon )
 }
 
 
-/*************************************
- *
- *  Character tilemap handling
- *
- *************************************/
-
 static WRITE8_HANDLER( lockon_char_w )
 {
 	if (char_ram[offset] != data)
@@ -160,12 +148,6 @@ static void get_lockon_tile_info(int tile_index)
 	SET_TILE_INFO(0, tileno, col, 0);
 }
 
-
-/*************************************
- *
- *  Scene tilemap hardware
- *
- *************************************/
 
 static void scene_draw(void)
 {
@@ -243,38 +225,35 @@ static void scene_draw(void)
 }
 
 
-/*************************************
+/**
+ * Ground hardware
  *
- *  Ground hardware
+ * Each framebuffer line corresponds to a three word entry in ground RAM,
+ * starting from offset 3:
  *
- *  Each framebuffer line corresponds to a three word entry in ground RAM,
- *  starting from offset 3:
+ *    FEDCBA9876543210
+ * 0 |.............xxx|  Tile line (A0-A2 GFX ROMs)
+ *   |...........xx...|  Tile index (A6-A5 GFX ROMs)
+ *   |........xxx.....|  ROM lut address (A6-A4)
+ *   |.xxxxxxx........|  ROM lut address (A13-A7)
+ *   |x...............|  /Line enable
  *
- *     FEDCBA9876543210
- *  0 |.............xxx|  Tile line (A0-A2 GFX ROMs)
- *    |...........xx...|  Tile index (A6-A5 GFX ROMs)
- *    |........xxx.....|  ROM lut address (A6-A4)
- *    |.xxxxxxx........|  ROM lut address (A13-A7)
- *    |x...............|  /Line enable
+ * 1 |........xxxxxxxx|  TZ2213 value
+ *   |xxxxxxxx........|  X offset
  *
- *  1 |........xxxxxxxx|  TZ2213 value
- *    |xxxxxxxx........|  X offset
+ * 2 |........xxxxxxxx|  TZ2213 DX
+ *   |.......x........|  Carry
+ *   |x...............|  End of list marker
  *
- *  2 |........xxxxxxxx|  TZ2213 DX
- *    |.......x........|  Carry
- *    |x...............|  End of list marker
+ * An 8-bit ground control register controls the following:
  *
- *  An 8-bit ground control register controls the following:
- *
- *     76543210
- *    |......xx|  LUT ROM A15-A14
- *    |....xx..|  LUT ROM select
- *    |..xx....|  CLUT ROM A13-A12
- *    |.x......|  GFX ROM A15, CLUT ROM A14
- *    |x.......|  GFX ROM bank select (always 0 - only 1 bank is present)
- *
- *************************************/
-
+ *    76543210
+ *   |......xx|  LUT ROM A15-A14
+ *   |....xx..|  LUT ROM select
+ *   |..xx....|  CLUT ROM A13-A12
+ *   |.x......|  GFX ROM A15, CLUT ROM A14
+ *   |x.......|  GFX ROM bank select (always 0 - only 1 bank is present)
+ */
 static void bufend_callback(int param)
 {
 	cpunum_set_input_line_and_vector(1, 0, HOLD_LINE, 0xff);
@@ -380,32 +359,30 @@ static void ground_draw(void)
 }
 
 
-/*************************************
+/*
+ * Object hardware
  *
- *  Object hardware
+ * Customs (4 each, 1 per bitplane)
+ * TZA118 - Scaling
+ * TZ4203 - Objects with integrated line buffer.
  *
- *  Customs (4 each, 1 per bitplane)
- *  TZA118 - Scaling
- *  TZ4203 - Objects with integrated line buffer.
- *
- *     FEDCBA9876543210
- *  0 |......xxxxxxxxxx|  Y position
- *    |....xx..........|  Object Y size
- *    |..xx............|  Object X size
- *    |.x..............|  Y flip
- *    |x...............|  X flip
- *  1 |........xxxxxxxx|  X/Y scale
- *    |.xxxxxxx........|  Colour
- *    |x...............|  End of list marker
- *  2 |xxxxxxxxxxxxxxxx|  Chunk ROM address
- *  3 |.....xxxxxxxxxxx|  X position
- *
- *************************************/
+ *    FEDCBA9876543210
+ * 0 |......xxxxxxxxxx|  Y position
+ *   |....xx..........|  Object Y size
+ *   |..xx............|  Object X size
+ *   |.x..............|  Y flip
+ *   |x...............|  X flip
+ * 1 |........xxxxxxxx|  X/Y scale
+ *   |.xxxxxxx........|  Colour
+ *   |x...............|  End of list marker
+ * 2 |xxxxxxxxxxxxxxxx|  Chunk ROM address
+ * 3 |.....xxxxxxxxxxx|  X position
+ */
 
 /*
-   There's logic to prevent shadow pixels from being drawn against the scene tilemap,
-   so that shadows don't appear against the sky.
-*/
+ * There's logic to prevent shadow pixels from being drawn against the scene tilemap,
+ * so that shadows don't appear against the sky.
+ */
 #define DRAW_OBJ_PIXEL(COLOR)                            \
 do {                                                     \
 	if (px < FRAMEBUFFER_MAX_X)                          \
@@ -579,7 +556,9 @@ static void objects_draw(void)
 	}
 }
 
-/* the mechanism used by the object CPU to update the object ASICs palette RAM */
+/**
+ * The mechanism used by the object CPU to update the object ASICs palette RAM
+ */
 static WRITE8_HANDLER( lockon_tza112_w )
 {
 	if (iden && !(offset & 1))
@@ -602,28 +581,25 @@ static WRITE8_HANDLER( lockon_obj_4000_w )
 }
 
 
-/*************************************
+/**
+ * Frame buffer rotation hardware
  *
- *  Frame buffer rotation hardware
- *
- *    FEDCBA9876543210
- *  0 |........xxxxxxxx|  X start address
- *    |.......x........|  Direction
- *  1 |........xxxxxxxx|  TZ2213 IC65 value
- *    |.......x........|  TZ2213 IC65 /enable
- *  2 |........xxxxxxxx|  TZ2213 IC65 delta
- *  3 |........xxxxxxxx|  TZ2213 IC106 delta
- *    |.......x........|  TZ2213 IC106 enable
- *  4 |.......xxxxxxxxx|  Y start address
- *  5 |........xxxxxxxx|  TZ2213 IC66 value
- *  6 |........xxxxxxxx|  TZ2213 IC66 delta
- *    |.......x........|  TZ2213 IC65 /enable
- *  7 |........xxxxxxxx|  TZ2213 IC107 delta
- *    |.......x........|  TZ2213 /enable
- *    |......x.........|  Direction
- *
- *************************************/
-
+ *   FEDCBA9876543210
+ * 0 |........xxxxxxxx|  X start address
+ *   |.......x........|  Direction
+ * 1 |........xxxxxxxx|  TZ2213 IC65 value
+ *   |.......x........|  TZ2213 IC65 /enable
+ * 2 |........xxxxxxxx|  TZ2213 IC65 delta
+ * 3 |........xxxxxxxx|  TZ2213 IC106 delta
+ *   |.......x........|  TZ2213 IC106 enable
+ * 4 |.......xxxxxxxxx|  Y start address
+ * 5 |........xxxxxxxx|  TZ2213 IC66 value
+ * 6 |........xxxxxxxx|  TZ2213 IC66 delta
+ *   |.......x........|  TZ2213 IC65 /enable
+ * 7 |........xxxxxxxx|  TZ2213 IC107 delta
+ *   |.......x........|  TZ2213 /enable
+ *   |......x.........|  Direction
+ */
 static WRITE8_HANDLER( lockon_fb_clut_w )
 {
 	if (!(offset & 1))
@@ -745,21 +721,18 @@ static void rotate_draw(mame_bitmap *bitmap, const rectangle *cliprect)
 }
 
 
-/*************************************
+/**
+ * HUD drawing hardware
  *
- *  HUD drawing hardware
+ * A sprite layer that uses 8x8x1bpp tiles to form bigger sprites
  *
- *  A sprite layer that uses 8x8x1bpp tiles to form bigger sprites
- *
- *  0  |.......xxxxxxxxx|  Y Position
- *     |xxxxxxx.........|  Code
- *  1  |.......xxxxxxxxx|  X Position
- *     |....xxx.........|  Colour
- *     |.xxx............|  Sprite width (0=8, 1=16, 2=24, 3=32 pixels, etc.)
- *     |x...............|  End of list marker
- *
- *************************************/
-
+ * 0  |.......xxxxxxxxx|  Y Position
+ *    |xxxxxxx.........|  Code
+ * 1  |.......xxxxxxxxx|  X Position
+ *    |....xxx.........|  Colour
+ *    |.xxx............|  Sprite width (0=8, 1=16, 2=24, 3=32 pixels, etc.)
+ *    |x...............|  End of list marker
+ */
 static void hud_draw(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	const UINT8 *tile_rom = memory_region(REGION_USER2);
@@ -854,12 +827,6 @@ static void hud_draw(mame_bitmap *bitmap, const rectangle *cliprect)
 }
 
 
-/*************************************
- *
- *  Driver video handlers
- *
- *************************************/
-
 static void cursor_callback(int param)
 {
 	if (main_inten)
@@ -923,24 +890,17 @@ static VIDEO_EOF( lockon )
 }
 
 
-/*************************************
+/**
+ * Main control register
  *
- *  Machine functions
- *
- *************************************/
-
-/*
-    Main control register
-
-     76543210
-    |......xx|  Ground CPU A17-A16
-    |.....x..|  /Ground CPU bus req.
-    |...xx...|  Object CPU A17-A16
-    |..x.....|  /Object CPU bus req.
-    |.x......|  /Z80 bus req.
-    |x.......|  Display enable
-*/
-
+ *  76543210
+ * |......xx|  Ground CPU A17-A16
+ * |.....x..|  /Ground CPU bus req.
+ * |...xx...|  Object CPU A17-A16
+ * |..x.....|  /Object CPU bus req.
+ * |.x......|  /Z80 bus req.
+ * |x.......|  Display enable
+ */
 static WRITE8_HANDLER( adrst_w )
 {
 	if (offset & 1)
@@ -1000,7 +960,9 @@ static WRITE8_HANDLER( tst_w )
 	}
 }
 
-/* only the even bytes are connected to the Z80 bus */
+/**
+ * Only the even bytes are connected to the Z80 bus
+ */
 static READ8_HANDLER( main_z80_r )
 {
 	if (offset & 1)
@@ -1035,12 +997,6 @@ static WRITE8_HANDLER( gnd_reg_w )
 	gnd_reg[offset] = data;
 }
 
-
-/*************************************
- *
- *  CPU memory maps
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_v30, ADDRESS_SPACE_PROGRAM, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -1082,12 +1038,6 @@ static ADDRESS_MAP_START( object_v30, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x30000, 0x3ffff) AM_MIRROR(0xc0000) AM_ROM
 ADDRESS_MAP_END
 
-
-/*************************************
- *
- *  Sound related
- *
- *************************************/
 
 static WRITE8_HANDLER( sound_vol )
 {
@@ -1192,12 +1142,6 @@ static struct YM2203interface ym2203_interface =
 };
 
 
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
-
 INPUT_PORTS_START( lockon )
 	PORT_START_TAG("DSW")
 	/* DSW 1 - verified on PCB as a 8 position dipswitch block */
@@ -1250,10 +1194,10 @@ INPUT_PORTS_START( lockon )
 	PORT_DIPSETTING(      0x3800, DEF_STR( 1C_6C ) )
 
 	/*
-	    Wire jumper beside the dipswitches on PCB TF011.
-	    To access the menu, press the service coin during
-	    test mode.
-	*/
+	 * Wire jumper beside the dipswitches on PCB TF011.
+	 * To access the menu, press the service coin during
+	 * test mode.
+	 */
 	PORT_DIPNAME( 0x4000, 0x4000, "Enable H/W Tests Menu" )
 	PORT_DIPSETTING(      0x4000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
@@ -1286,12 +1230,6 @@ INPUT_PORTS_START( lockon )
 INPUT_PORTS_END
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout char_layout =
 {
 	8,8,
@@ -1309,12 +1247,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_RESET( lockon )
 {
@@ -1374,12 +1306,6 @@ static MACHINE_DRIVER_START( lockon )
 	MDRV_SOUND_ROUTE(3, "right", 1.0)
 MACHINE_DRIVER_END
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( lockon )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
@@ -1461,11 +1387,5 @@ ROM_START( lockon )
 	ROM_LOAD_NIB_LOW ( "lo_3.69", 0x800, 0x800, CRC(9d9c41a9) SHA1(aabeefe95274f10400b4b7810ea50afcc4f19fde) )
 	ROM_LOAD_NIB_HIGH( "lo_4.68", 0x800, 0x800, CRC(ca4874ef) SHA1(c742f79729b0dc4d227379e9109c7ed21b4c38bb) )
 ROM_END
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1986, lockon, 0, lockon, lockon, 0, ROT0, "Tatsumi", "Lock-On (rev. E)", 0 )

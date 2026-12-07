@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "includes/galaga.h"
@@ -20,27 +16,26 @@ UINT8 *galaga_ram1,*galaga_ram2,*galaga_ram3;
 UINT8 galaga_starcontrol[6];
 static UINT32 stars_scrollx,stars_scrolly;
 
-static INT32 galaga_gfxbank; // used by catsbee
+static INT32 galaga_gfxbank; /* used by catsbee */
 
 static tilemap *tx_tilemap;
 
 /*
-Galaga star line and pixel locations pulled directly from
-a clocked stepping of the 05 starfield. The chip was clocked
-on a test rig with hblank and vblank simulated, each X & Y
-location of a star being recorded along with it's color value.
-
-Because the starfield begins generating stars at the point
-in time it's enabled the exact horiz location of the stars
-on Galaga depends on the length of time of the POST for the
-original board.
-
-Two control bits determine which of two sets are displayed
-set 0 or 1 and simultaneously 2 or 3.
-
-There are 63 stars in each set, 126 displayed at any one time
-
-*/
+ * Galaga star line and pixel locations pulled directly from
+ * a clocked stepping of the 05 starfield. The chip was clocked
+ * on a test rig with hblank and vblank simulated, each X & Y
+ * location of a star being recorded along with it's color value.
+ *
+ * Because the starfield begins generating stars at the point
+ * in time it's enabled the exact horiz location of the stars
+ * on Galaga depends on the length of time of the POST for the
+ * original board.
+ *
+ * Two control bits determine which of two sets are displayed
+ * set 0 or 1 and simultaneously 2 or 3.
+ *
+ * There are 63 stars in each set, 126 displayed at any one time
+ */
 
 struct star star_seed_tab[252]=
 {
@@ -315,26 +310,23 @@ struct star star_seed_tab[252]=
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs.
-
-  Galaga has one 32x8 palette PROM and two 256x4 color lookup table PROMs
-  (one for characters, one for sprites). Only the first 128 bytes of the
-  lookup tables seem to be used.
-  The palette PROM is connected to the RGB output this way:
-
-  bit 7 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-  bit 0 -- 1  kohm resistor  -- RED
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs.
+ *
+ * Galaga has one 32x8 palette PROM and two 256x4 color lookup table PROMs
+ * (one for characters, one for sprites). Only the first 128 bytes of the
+ * lookup tables seem to be used.
+ * The palette PROM is connected to the RGB output this way:
+ *
+ * bit 7 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ * bit 0 -- 1  kohm resistor  -- RED
+ */
 PALETTE_INIT( galaga )
 {
 	int i;
@@ -390,13 +382,9 @@ PALETTE_INIT( galaga )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
-/* convert from 32x32 to 36x28 */
+/**
+ * Convert from 32x32 to 36x28
+ */
 static UINT32 tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
 {
 	int offs;
@@ -414,11 +402,13 @@ static UINT32 tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows
 
 static void get_tile_info(int tile_index)
 {
-	/* the hardware has two character sets, one normal and one x-flipped. When
-       screen is flipped, character y flip is done by the hardware inverting the
-       timing signals, while x flip is done by selecting the 2nd character set.
-       We reproduce this here, but since the tilemap system automatically flips
-       characters when screen is flipped, we have to flip them back. */
+	/*
+	 * the hardware has two character sets, one normal and one x-flipped. When
+	 * screen is flipped, character y flip is done by the hardware inverting the
+	 * timing signals, while x flip is done by selecting the 2nd character set.
+	 * We reproduce this here, but since the tilemap system automatically flips
+	 * characters when screen is flipped, we have to flip them back.
+	 */
 	SET_TILE_INFO(
 			0,
 			(galaga_videoram[tile_index] & 0x7f) | (flip_screen ? 0x80 : 0) | (galaga_gfxbank << 8),
@@ -428,12 +418,9 @@ static void get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( galaga )
 {
 
@@ -460,12 +447,6 @@ VIDEO_START( galaga )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 READ8_HANDLER( galaga_videoram_r )
 {
@@ -494,12 +475,6 @@ WRITE8_HANDLER ( gatsbee_bank_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 	int offs;
@@ -515,7 +490,7 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 		int sprite = spriteram[offs] & 0x7f;
 		int color = spriteram[offs+1] & 0x3f;
 		int sx = spriteram_2[offs+1] - 40 + 0x100*(spriteram_3[offs+1] & 3);
-		int sy = 256 - spriteram_2[offs] + 1;	// sprites are buffered and delayed by one scanline
+		int sy = 256 - spriteram_2[offs] + 1;	/* sprites are buffered and delayed by one scanline */
 		int flipx = (spriteram_3[offs] & 0x01);
 		int flipy = (spriteram_3[offs] & 0x02) >> 1;
 		int sizex = (spriteram_3[offs] & 0x04) >> 2;
@@ -529,7 +504,7 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 		}
 
 		sy -= 16 * sizey;
-		sy = (sy & 0xff) - 32;	// fix wraparound
+		sy = (sy & 0xff) - 32;	/* fix wraparound */
 
 		for (y = 0;y <= sizey;y++)
 		{

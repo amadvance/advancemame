@@ -1,11 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/**************************************************************************
- *                      Intel 8039 Portable Emulator                      *
- *                                                                        *
- *                   Copyright (C) 1997 by Mirko Buffoni                  *
- *  Based on the original work (C) 1997 by Dan Boris, an 8048 emulator    *
- **************************************************************************/
+/*
+ *                     Intel 8039 Portable Emulator
+ *
+ *                  Copyright (C) 1997 by Mirko Buffoni
+ * Based on the original work (C) 1997 by Dan Boris, an 8048 emulator
+ */
 
 #ifndef _I8039_H
 #define _I8039_H
@@ -17,13 +17,13 @@
 #include "cpuintrf.h"
 
 
-/**************************************************************************
-    Internal Clock divisor
-
-    External Clock is divided internally by 3 to produce the machine state
-    generator. This is then divided by 5 for the instruction cycle times.
-    (Each instruction cycle passes through 5 machine states).
-*/
+/*
+ * Internal Clock divisor
+ *
+ * External Clock is divided internally by 3 to produce the machine state
+ * generator. This is then divided by 5 for the instruction cycle times.
+ * (Each instruction cycle passes through 5 machine states).
+ */
 
 #define I8039_CLOCK_DIVIDER		(3*5)
 
@@ -36,8 +36,9 @@ enum { I8039_PC=1, I8039_SP, I8039_PSW, I8039_A,  I8039_TC,
 
 extern void i8039_get_info(UINT32 state, union cpuinfo *info);
 
-/*   This handling of special I/O ports should be better for actual MAME
- *   architecture.  (i.e., define access to ports { I8039_p1, I8039_p1, dkong_out_w })
+/*
+ * This handling of special I/O ports should be better for actual MAME
+ * architecture.  (i.e., define access to ports { I8039_p1, I8039_p1, dkong_out_w })
  */
 
 #define  I8039_p0	0x100   /* Not used */
@@ -51,9 +52,6 @@ extern void i8039_get_info(UINT32 state, union cpuinfo *info);
 #define  I8039_t1	0x111
 #define  I8039_bus	0x120
 
-/**************************************************************************
- * I8035 section
- **************************************************************************/
 #if (HAS_I8035)
 #define I8035_PC				I8039_PC
 #define I8035_SP				I8039_SP
@@ -77,9 +75,6 @@ extern void i8039_get_info(UINT32 state, union cpuinfo *info);
 extern void i8035_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
-/**************************************************************************
- * I8048 section
- **************************************************************************/
 #if (HAS_I8048)
 #define I8048_PC				I8039_PC
 #define I8048_SP				I8039_SP
@@ -103,9 +98,6 @@ extern void i8035_get_info(UINT32 state, union cpuinfo *info);
 extern void i8048_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
-/**************************************************************************
- * N7751 section
- **************************************************************************/
 #if (HAS_N7751)
 #define N7751_PC				I8039_PC
 #define N7751_SP				I8039_SP
@@ -129,42 +121,34 @@ extern void i8048_get_info(UINT32 state, union cpuinfo *info);
 extern void n7751_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
-/*
- *   Input a UINT8 from given I/O port
- */
+/* Input a UINT8 from given I/O port */
 #define I8039_In(Port) ((UINT8)io_read_byte_8(Port))
 
 
-/*
- *   Output a UINT8 to given I/O port
- */
+/* Output a UINT8 to given I/O port */
 #define I8039_Out(Port,Value) (io_write_byte_8(Port,Value))
 
 
-/*
- *   Read a UINT8 from given memory location
- */
+/* Read a UINT8 from given memory location */
 #define I8039_RDMEM(A) ((unsigned)program_read_byte_8(A))
 
 
-/*
- *   Write a UINT8 to given memory location
- */
+/* Write a UINT8 to given memory location */
 #define I8039_WRMEM(A,V) (program_write_byte_8(A,V))
 
 
 /*
- *   I8039_RDOP() is identical to I8039_RDMEM() except it is used for reading
- *   opcodes. In case of system with memory mapped I/O, this function can be
- *   used to greatly speed up emulation
+ * I8039_RDOP() is identical to I8039_RDMEM() except it is used for reading
+ * opcodes. In case of system with memory mapped I/O, this function can be
+ * used to greatly speed up emulation
  */
 #define I8039_RDOP(A) ((unsigned)cpu_readop(A))
 
 
 /*
- *   I8039_RDOP_ARG() is identical to I8039_RDOP() except it is used for reading
- *   opcode arguments. This difference can be used to support systems that
- *   use different encoding mechanisms for opcodes and opcode arguments
+ * I8039_RDOP_ARG() is identical to I8039_RDOP() except it is used for reading
+ * opcode arguments. This difference can be used to support systems that
+ * use different encoding mechanisms for opcodes and opcode arguments
  */
 #define I8039_RDOP_ARG(A) ((unsigned)cpu_readop_arg(A))
 

@@ -5,7 +5,6 @@
  *
  * Dallas Semiconductor
  * Silicon Serial Number
- *
  */
 
 #if !defined( DS2401_H )

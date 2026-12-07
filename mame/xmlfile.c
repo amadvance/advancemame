@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    xmlfile.c
-
-    XML file parsing code.
-
-***************************************************************************/
+/*
+ * XML file parsing code.
+ */
 
 #include "mame.h"
 #include "fileio.h"
@@ -29,13 +25,10 @@ struct _xml_parse_info
 
 
 
-/*************************************
- *
- *  Utility function for copying a
- *  string
- *
- *************************************/
-
+/**
+ * Utility function for copying a
+ * string
+ */
 static const char *copystring(const char *input)
 {
 	char *newstr;
@@ -54,14 +47,11 @@ static const char *copystring(const char *input)
 
 
 
-/*************************************
- *
- *  Utility function for copying a
- *  string and converting to lower
- *  case
- *
- *************************************/
-
+/**
+ * Utility function for copying a
+ * string and converting to lower
+ * case
+ */
 static const char *copystring_lower(const char *input)
 {
 	char *newstr;
@@ -85,12 +75,9 @@ static const char *copystring_lower(const char *input)
 
 
 
-/*************************************
- *
- *  Add a new child node
- *
- *************************************/
-
+/**
+ * Add a new child node
+ */
 static xml_data_node *add_child(xml_data_node *parent, const char *name, const char *value)
 {
 	xml_data_node **pnode;
@@ -129,12 +116,9 @@ static xml_data_node *add_child(xml_data_node *parent, const char *name, const c
 
 
 
-/*************************************
- *
- *  Add a new attribute node
- *
- *************************************/
-
+/**
+ * Add a new attribute node
+ */
 static xml_attribute_node *add_attribute(xml_data_node *node, const char *name, const char *value)
 {
 	xml_attribute_node *anode, **panode;
@@ -169,12 +153,6 @@ static xml_attribute_node *add_attribute(xml_data_node *node, const char *name, 
 
 
 
-/*************************************
- *
- *  XML callback for a new element
- *
- *************************************/
-
 static void xml_element_start(void *data, const XML_Char *name, const XML_Char **attributes)
 {
 	xml_parse_info *parse_info = (xml_parse_info *) data;
@@ -196,12 +174,6 @@ static void xml_element_start(void *data, const XML_Char *name, const XML_Char *
 }
 
 
-
-/*************************************
- *
- *  XML callback for element data
- *
- *************************************/
 
 static void xml_data(void *data, const XML_Char *s, int len)
 {
@@ -230,12 +202,6 @@ static void xml_data(void *data, const XML_Char *s, int len)
 }
 
 
-
-/*************************************
- *
- *  XML callback for element end
- *
- *************************************/
 
 static void xml_element_end(void *data, const XML_Char *name)
 {
@@ -279,12 +245,6 @@ static void xml_element_end(void *data, const XML_Char *name)
 
 
 
-/*************************************
- *
- *  XML file create
- *
- *************************************/
-
 xml_data_node *xml_file_create(void)
 {
 	xml_data_node *rootnode;
@@ -298,12 +258,6 @@ xml_data_node *xml_file_create(void)
 }
 
 
-
-/*************************************
- *
- *  XML parser setup
- *
- *************************************/
 
 static void set_parse_error(xml_parse_error *error, XML_Parser parser)
 {
@@ -358,12 +312,6 @@ static int setup_parser(xml_parse_info *parse_info, xml_parse_options *opts)
 
 
 
-/*************************************
- *
- *  XML file read
- *
- *************************************/
-
 xml_data_node *xml_file_read(mame_file *file, xml_parse_options *opts)
 {
 	xml_parse_info parse_info;
@@ -404,12 +352,6 @@ xml_data_node *xml_file_read(mame_file *file, xml_parse_options *opts)
 
 
 
-/*************************************
- *
- *  XML string read
- *
- *************************************/
-
 xml_data_node *xml_string_read(const char *string, xml_parse_options *opts)
 {
 	xml_parse_info parse_info;
@@ -438,12 +380,6 @@ xml_data_node *xml_string_read(const char *string, xml_parse_options *opts)
 }
 
 
-
-/*************************************
- *
- *  Recursive XML node writer
- *
- *************************************/
 
 static void xml_write_node_recursive(xml_data_node *node, int indent, mame_file *file)
 {
@@ -484,12 +420,6 @@ static void xml_write_node_recursive(xml_data_node *node, int indent, mame_file 
 
 
 
-/*************************************
- *
- *  XML file write
- *
- *************************************/
-
 void xml_file_write(xml_data_node *node, mame_file *file)
 {
 	/* ensure this is a root node */
@@ -505,12 +435,6 @@ void xml_file_write(xml_data_node *node, mame_file *file)
 }
 
 
-
-/*************************************
- *
- *  Recursive XML node freeing
- *
- *************************************/
 
 static void xml_free_node_recursive(xml_data_node *node)
 {
@@ -551,12 +475,6 @@ static void xml_free_node_recursive(xml_data_node *node)
 
 
 
-/*************************************
- *
- *  XML file free
- *
- *************************************/
-
 void xml_file_free(xml_data_node *node)
 {
 	/* ensure this is a root node */
@@ -566,12 +484,6 @@ void xml_file_free(xml_data_node *node)
 }
 
 
-
-/*************************************
- *
- *  Child node counter
- *
- *************************************/
 
 int xml_count_children(xml_data_node *node)
 {
@@ -585,12 +497,6 @@ int xml_count_children(xml_data_node *node)
 
 
 
-/*************************************
- *
- *  Sibling node finder
- *
- *************************************/
-
 xml_data_node *xml_get_sibling(xml_data_node *node, const char *name)
 {
 	/* loop over siblings and find a matching name */
@@ -601,12 +507,6 @@ xml_data_node *xml_get_sibling(xml_data_node *node, const char *name)
 }
 
 
-
-/*************************************
- *
- *  Sibling node finder via attributes
- *
- *************************************/
 
 xml_data_node *xml_find_matching_sibling(xml_data_node *node, const char *name, const char *attribute, const char *matchval)
 {
@@ -626,12 +526,6 @@ xml_data_node *xml_find_matching_sibling(xml_data_node *node, const char *name, 
 }
 
 
-
-/*************************************
- *
- *  Attribute node finder
- *
- *************************************/
 
 xml_attribute_node *xml_get_attribute(xml_data_node *node, const char *attribute)
 {
@@ -675,12 +569,9 @@ float xml_get_attribute_float(xml_data_node *node, const char *attribute, float 
 
 
 
-/*************************************
- *
- *  Add a new child node
- *
- *************************************/
-
+/**
+ * Add a new child node
+ */
 xml_data_node *xml_add_child(xml_data_node *node, const char *name, const char *value)
 {
 	/* just a standard add child */
@@ -689,13 +580,10 @@ xml_data_node *xml_add_child(xml_data_node *node, const char *name, const char *
 
 
 
-/*************************************
- *
- *  Find a child node; if not there,
- *  add a new one
- *
- *************************************/
-
+/**
+ * Find a child node; if not there,
+ * add a new one
+ */
 xml_data_node *xml_get_or_add_child(xml_data_node *node, const char *name, const char *value)
 {
 	xml_data_node *child;
@@ -711,12 +599,9 @@ xml_data_node *xml_get_or_add_child(xml_data_node *node, const char *name, const
 
 
 
-/*************************************
- *
- *  Set an attribute on a node
- *
- *************************************/
-
+/**
+ * Set an attribute on a node
+ */
 xml_attribute_node *xml_set_attribute(xml_data_node *node, const char *name, const char *value)
 {
 	xml_attribute_node *anode;
@@ -756,12 +641,6 @@ xml_attribute_node *xml_set_attribute_float(xml_data_node *node, const char *nam
 }
 
 
-
-/*************************************
- *
- *  Delete a node
- *
- *************************************/
 
 void xml_delete_node(xml_data_node *node)
 {

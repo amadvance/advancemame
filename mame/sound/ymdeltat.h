@@ -36,13 +36,19 @@ typedef struct deltat_adpcm_state {     /* AT: rearranged and tigntened structur
 	UINT8	CPU_data;		/* current data from reg 08 */
 	UINT8	portstate;		/* port status          */
 	UINT8	control2;		/* control reg: SAMPLE, DA/AD, RAM TYPE (x8bit / x1bit), ROM/RAM */
-	UINT8	portshift;		/* address bits shift-left:
-                            ** 8 for YM2610,
-                            ** 5 for Y8950 and YM2608 */
+	UINT8	portshift;
+	/*
+	 * address bits shift-left:
+	 * * 8 for YM2610,
+	 * * 5 for Y8950 and YM2608
+	 */
 
-	UINT8	DRAMportshift;	/* address bits shift-right:
-                            ** 0 for ROM and x8bit DRAMs,
-                            ** 3 for x1 DRAMs */
+	UINT8	DRAMportshift;
+	/*
+	 * address bits shift-right:
+	 * * 0 for ROM and x8bit DRAMs,
+	 * * 3 for x1 DRAMs
+	 */
 
 	UINT8	memread;		/* needed for reading/writing external memory */
 
@@ -50,17 +56,19 @@ typedef struct deltat_adpcm_state {     /* AT: rearranged and tigntened structur
 	STATUS_CHANGE_HANDLER	status_set_handler;
 	STATUS_CHANGE_HANDLER	status_reset_handler;
 
-	/* note that different chips have these flags on different
-    ** bits of the status register
-    */
+	/*
+	 * note that different chips have these flags on different
+	 * * bits of the status register
+	 */
 	void *	status_change_which_chip;	/* this chip id */
 	UINT8	status_change_EOS_bit;		/* 1 on End Of Sample (record/playback/cycle time of AD/DA converting has passed)*/
 	UINT8	status_change_BRDY_bit;		/* 1 after recording 2 datas (2x4bits) or after reading/writing 1 data */
 	UINT8	status_change_ZERO_bit;		/* 1 if silence lasts for more than 290 miliseconds on ADPCM recording */
 
-	/* neither Y8950 nor YM2608 can generate IRQ when PCMBSY bit changes, so instead of above,
-    ** the statusflag gets ORed with PCM_BSY (below) (on each read of statusflag of Y8950 and YM2608)
-    */
+	/*
+	 * neither Y8950 nor YM2608 can generate IRQ when PCMBSY bit changes, so instead of above,
+	 * * the statusflag gets ORed with PCM_BSY (below) (on each read of statusflag of Y8950 and YM2608)
+	 */
 	UINT8	PCM_BSY;		/* 1 when ADPCM is playing; Y8950/YM2608 only */
 
 	UINT8	reg[16];		/* adpcm registers      */

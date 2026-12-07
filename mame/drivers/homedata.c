@@ -1,222 +1,199 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino, Nicola Salmoria
-/***************************************************************************
-
-Homedata Games
-
-driver by Phil Stroffolino and Nicola Salmoria
-
-
-*1987 X77 Mahjong Hourouki Part1 -Seisyun Hen-
-*1987 X72 Mahjong Hourouki Gaiden
- 1988     Mahjong Joshi Pro-wres -Give up 5 byou mae-
-*1988 A74 Mahjong Hourouki Okite
-*1988 X80 Mahjong Clinic
-*1988 M81 Mahjong Rokumeikan
-*1988 J82 Reikai Doushi / Chinese Exorcist
-*1989 X83 Mahjong Kojin Kyouju (Private Teacher)
- 1989     Battle Cry (not released in Japan)
-*1989 X90 Mahjong Vitamin C
-*1989 X91 Mahjong Yougo no Kiso Tairyoku
-*1990 X02 Mahjong Lemon Angel
-*1991 X07 Mahjong Kinjirareta Asobi -Ike Ike Kyoushi no Yokubou-
-
-Games from other companies:
-
-*1991 M15 Mahjong Ikagadesuka     (c) Mitchell
-*19??     Mahjong Jogakuen        (c) Windom
-
-
-These games use only tilemaps for graphics.  These tilemaps are organized into
-two pages (a visible page and a backbuffer) which are automatically swapped by the
-hardware at vblank.
-
-Some of the tiles are written directly by the CPU, others are written by a "blitter"
-which unpacks RLE data from a ROM.
-
-
-In games using the uPD7807CW, the coprocessor manages input ports and sound/music.
-
-
-Notes:
-
-- To access service mode in the older mahjong games, keep F2 pressed during boot.
-  Service mode doesn't work in hourouki because it needs an additional "check" ROM.
-
-- The "help" button some games ask you to press is the start button.
-
-- The games can change visible area at runtime. The meaning of the control registers
-  isn't understood, but it supported enough to give the correct visible area to all
-  games.
-  mjkinjas sets the registers to values different from all the other games; it also
-  has a 11MHz xtal instead of the 9MHz of all the others, so the two things are
-  probably related.
-
-- the ROM for the uPD7807 is divided in 4 0x10000 banks. The first three just
-  contain a simple sample player, followed by the PCM data. The fourth bank contains
-  the main program. The program literally changes banks under its own feet. However,
-  the portions of code executed while the bank switch happens are identical in all
-  banks, so it still works with MAME's standard MRA8_BANK handling.
-
-
-TODO:
-- Dip switches! They might be right for mjhokite, but I haven't verified the other
-  games.
-
-- I'm not sure service mode in the newer mahjong games is working as it's supposed to.
-  dip switch changes are not reported, and keypresses only work after you insert a coin.
-
-- Sound and inputs don't work in mjikaga. CPU communication issue?
-  Coins and dip switches *do* work however.
-  Also note that bit 2 of bankswitch_w() and bit 7 of pteacher_blitter_bank_w() might
-  have some other function, since the ROMs are smaller.
-
-- wrong gfx in mrokumei at the beginning of a game. It is selecting the wrong gfx bank;
-  the bank handling seems correct in all other games, so I don't know what's wrong here.
-
-- mjikaga shows some imperfections with horizontal placement of the screen.
-
-- in attract mode, hourouki draws a horizontal black bar on the bottom right side of
-  the display.
-
-
-----------------------------------------------------------------------------
-Mahjong Hourouki
-(c)1987 Home Data
-
-Board:  A77-PWB-A-(A)
-
-CPU:    68B09E Z80-A
-Sound:  SN76489AN DAC
-OSC:    9.000MHz 16.000MHz
-Custom: GX61A01
-
-----------------------------------------------------------------------------
-Mahjong Hourouki Gaiden
-(c)1987 Home Data
-
-Board:  A77-PWB-A-(A)
-
-CPU:    68B09E Z80-A
-Sound:  SN76489AN DAC
-OSC:    9.000MHz 16.000MHz
-Custom: GX61A01
-
-----------------------------------------------------------------------------
-Mahjong Hourouki Okite
-(c)1988 Homedata
-
-Almost same board as "Mahjong Clinic"
-
-Board:  X77-PWB-A-(A) A74 PWB-B
-
-CPU:    Hitachi HD68B09EP (location 14G), Sharp LH0080A (Z80A, location 10K)
-Sound:  SN76489 DAC?
-OSC:    16.000MHz (OSC1) 9.000MHz (OSC2)
-Custom: HOMEDATA GX61A01 102 8728KK (100pin PQFP, location 8C)
-
-----------------------------------------------------------------------------
-Mahjong Rokumeikan
-(c)1988 Home Data
-
-Board:  A74-PWB-A-(A) (main) A74 PWB-B     (sub)
-
-CPU:    68B09E Z80-A
-Sound:  SN76489AN DAC
-OSC:    9.000MHz 16.000MHz
-Custom: GX61A01
-
-----------------------------------------------------------------------------
-----------------------------------------------------------------------------
-Reikai Doushi (Chinese Exorcist)
-aka Last Apostle Puppet Show (US)
-(c)1988 HOME DATA
-
-CPU   : 68B09E
-SOUND : YM2203
-OSC.  : 16.000MHz 9.000MHz
-
-----------------------------------------------------------------------------
-----------------------------------------------------------------------------
-Mahjong Kojinkyouju (Private Teacher)
-(c)1989 HOME DATA
-
-Board:  X73-PWB-A(C)
-
-CPU:    6809 uPC324C
-Sound:  SN76489
-OSC:    16.000MHz 9.000MHz
-
-----------------------------------------------------------------------------
-Mahjong Vitamin C
-(c)1989 Home Data
-
-Board:  X73-PWB-A(A)
-
-CPU:    68B09E uPD7807CW(?)
-Sound:  SN76489AN DAC
-OSC:    9.000MHz 16.000MHz
-Custom: GX61A01
-
-----------------------------------------------------------------------------
-Mahjong-yougo no Kisotairyoku
-(c)1989 Home Data
-
-Board:  X83-PWB-A(A)
-
-CPU:    68B09E uPD7807CW(?)
-Sound:  SN76489AN DAC
-OSC:    9.000MHz 16.000MHz
-Custom: GX61A01
-
-----------------------------------------------------------------------------
-Mahjong Kinjirareta Asobi
-(c)1990 Home Data
-
-Board:  X83-PWB-A(A)
-
-CPU:    68B09E uPD7807CW
-Sound:  SN76489AN
-        DAC
-OSC:    11.000MHz 16.000MHz
-Custom: GX61A01
-
-----------------------------------------------------------------------------
-Mahjong Jogakuen
-(c)19?? Windom
-
-Board:  X83-PWB-A(A)
-
-CPU:    68B09E uPD7807CW(?)
-Sound:  SN76489AN DAC
-OSC:    9.000MHz 16.000MHz
-Custom: GX61A01
-
-----------------------------------------------------------------------------
-----------------------------------------------------------------------------
-Mahjong Lemon Angel
-(c)1990 Homedata
-
-Board:  X83-PWB-A(A)
-
-CPU:    Fujitsu MBL68B09E (16G)
-        (surface scratched 64pin DIP device on location 12G) [probably uPD7807CW]
-Sound:  SN76489
-OSC:    16.0000MHz (XTAL1) 9.000MHz (XTAL2)
-Custom: HOMEDATA GX61A01 102 8842KK
-
-----------------------------------------------------------------------------
-Mahjong Ikagadesuka
-(c)1991 Mitchell
-
-Board:  X83-PWB-A(A)
-
-CPU:    68B09E uPD7807CW
-Sound:  SN76489AN DAC
-OSC:    9.000MHz 16.000MHz
-Custom: GX61A01
-
-***************************************************************************/
+/*
+ * Homedata Games
+ *
+ * driver by Phil Stroffolino and Nicola Salmoria
+ *
+ * *1987 X77 Mahjong Hourouki Part1 -Seisyun Hen-
+ * *1987 X72 Mahjong Hourouki Gaiden
+ *  1988     Mahjong Joshi Pro-wres -Give up 5 byou mae-
+ * *1988 A74 Mahjong Hourouki Okite
+ * *1988 X80 Mahjong Clinic
+ * *1988 M81 Mahjong Rokumeikan
+ * *1988 J82 Reikai Doushi / Chinese Exorcist
+ * *1989 X83 Mahjong Kojin Kyouju (Private Teacher)
+ *  1989     Battle Cry (not released in Japan)
+ * *1989 X90 Mahjong Vitamin C
+ * *1989 X91 Mahjong Yougo no Kiso Tairyoku
+ * *1990 X02 Mahjong Lemon Angel
+ * *1991 X07 Mahjong Kinjirareta Asobi -Ike Ike Kyoushi no Yokubou-
+ *
+ * Games from other companies:
+ *
+ * *1991 M15 Mahjong Ikagadesuka     (c) Mitchell
+ * *19??     Mahjong Jogakuen        (c) Windom
+ *
+ * These games use only tilemaps for graphics.  These tilemaps are organized into
+ * two pages (a visible page and a backbuffer) which are automatically swapped by the
+ * hardware at vblank.
+ *
+ * Some of the tiles are written directly by the CPU, others are written by a "blitter"
+ * which unpacks RLE data from a ROM.
+ *
+ * In games using the uPD7807CW, the coprocessor manages input ports and sound/music.
+ *
+ * Notes:
+ *
+ * - To access service mode in the older mahjong games, keep F2 pressed during boot.
+ *   Service mode doesn't work in hourouki because it needs an additional "check" ROM.
+ *
+ * - The "help" button some games ask you to press is the start button.
+ *
+ * - The games can change visible area at runtime. The meaning of the control registers
+ *   isn't understood, but it supported enough to give the correct visible area to all
+ *   games.
+ *   mjkinjas sets the registers to values different from all the other games; it also
+ *   has a 11MHz xtal instead of the 9MHz of all the others, so the two things are
+ *   probably related.
+ *
+ * - the ROM for the uPD7807 is divided in 4 0x10000 banks. The first three just
+ *   contain a simple sample player, followed by the PCM data. The fourth bank contains
+ *   the main program. The program literally changes banks under its own feet. However,
+ *   the portions of code executed while the bank switch happens are identical in all
+ *   banks, so it still works with MAME's standard MRA8_BANK handling.
+ *
+ * TODO:
+ * - Dip switches! They might be right for mjhokite, but I haven't verified the other
+ *   games.
+ *
+ * - I'm not sure service mode in the newer mahjong games is working as it's supposed to.
+ *   dip switch changes are not reported, and keypresses only work after you insert a coin.
+ *
+ * - Sound and inputs don't work in mjikaga. CPU communication issue?
+ *   Coins and dip switches *do* work however.
+ *   Also note that bit 2 of bankswitch_w() and bit 7 of pteacher_blitter_bank_w() might
+ *   have some other function, since the ROMs are smaller.
+ *
+ * - wrong gfx in mrokumei at the beginning of a game. It is selecting the wrong gfx bank;
+ *   the bank handling seems correct in all other games, so I don't know what's wrong here.
+ *
+ * - mjikaga shows some imperfections with horizontal placement of the screen.
+ *
+ * - in attract mode, hourouki draws a horizontal black bar on the bottom right side of
+ *   the display.
+ *
+ * Mahjong Hourouki
+ * (c)1987 Home Data
+ *
+ * Board:  A77-PWB-A-(A)
+ *
+ * CPU:    68B09E Z80-A
+ * Sound:  SN76489AN DAC
+ * OSC:    9.000MHz 16.000MHz
+ * Custom: GX61A01
+ *
+ * Mahjong Hourouki Gaiden
+ * (c)1987 Home Data
+ *
+ * Board:  A77-PWB-A-(A)
+ *
+ * CPU:    68B09E Z80-A
+ * Sound:  SN76489AN DAC
+ * OSC:    9.000MHz 16.000MHz
+ * Custom: GX61A01
+ *
+ * Mahjong Hourouki Okite
+ * (c)1988 Homedata
+ *
+ * Almost same board as "Mahjong Clinic"
+ *
+ * Board:  X77-PWB-A-(A) A74 PWB-B
+ *
+ * CPU:    Hitachi HD68B09EP (location 14G), Sharp LH0080A (Z80A, location 10K)
+ * Sound:  SN76489 DAC?
+ * OSC:    16.000MHz (OSC1) 9.000MHz (OSC2)
+ * Custom: HOMEDATA GX61A01 102 8728KK (100pin PQFP, location 8C)
+ *
+ * Mahjong Rokumeikan
+ * (c)1988 Home Data
+ *
+ * Board:  A74-PWB-A-(A) (main) A74 PWB-B     (sub)
+ *
+ * CPU:    68B09E Z80-A
+ * Sound:  SN76489AN DAC
+ * OSC:    9.000MHz 16.000MHz
+ * Custom: GX61A01
+ *
+ * Reikai Doushi (Chinese Exorcist)
+ * aka Last Apostle Puppet Show (US)
+ * (c)1988 HOME DATA
+ *
+ * CPU   : 68B09E
+ * SOUND : YM2203
+ * OSC.  : 16.000MHz 9.000MHz
+ *
+ * Mahjong Kojinkyouju (Private Teacher)
+ * (c)1989 HOME DATA
+ *
+ * Board:  X73-PWB-A(C)
+ *
+ * CPU:    6809 uPC324C
+ * Sound:  SN76489
+ * OSC:    16.000MHz 9.000MHz
+ *
+ * Mahjong Vitamin C
+ * (c)1989 Home Data
+ *
+ * Board:  X73-PWB-A(A)
+ *
+ * CPU:    68B09E uPD7807CW(?)
+ * Sound:  SN76489AN DAC
+ * OSC:    9.000MHz 16.000MHz
+ * Custom: GX61A01
+ *
+ * Mahjong-yougo no Kisotairyoku
+ * (c)1989 Home Data
+ *
+ * Board:  X83-PWB-A(A)
+ *
+ * CPU:    68B09E uPD7807CW(?)
+ * Sound:  SN76489AN DAC
+ * OSC:    9.000MHz 16.000MHz
+ * Custom: GX61A01
+ *
+ * Mahjong Kinjirareta Asobi
+ * (c)1990 Home Data
+ *
+ * Board:  X83-PWB-A(A)
+ *
+ * CPU:    68B09E uPD7807CW
+ * Sound:  SN76489AN
+ *         DAC
+ * OSC:    11.000MHz 16.000MHz
+ * Custom: GX61A01
+ *
+ * Mahjong Jogakuen
+ * (c)19?? Windom
+ *
+ * Board:  X83-PWB-A(A)
+ *
+ * CPU:    68B09E uPD7807CW(?)
+ * Sound:  SN76489AN DAC
+ * OSC:    9.000MHz 16.000MHz
+ * Custom: GX61A01
+ *
+ * Mahjong Lemon Angel
+ * (c)1990 Homedata
+ *
+ * Board:  X83-PWB-A(A)
+ *
+ * CPU:    Fujitsu MBL68B09E (16G)
+ *         (surface scratched 64pin DIP device on location 12G) [probably uPD7807CW]
+ * Sound:  SN76489
+ * OSC:    16.0000MHz (XTAL1) 9.000MHz (XTAL2)
+ * Custom: HOMEDATA GX61A01 102 8842KK
+ *
+ * Mahjong Ikagadesuka
+ * (c)1991 Mitchell
+ *
+ * Board:  X83-PWB-A(A)
+ *
+ * CPU:    68B09E uPD7807CW
+ * Sound:  SN76489AN DAC
+ * OSC:    9.000MHz 16.000MHz
+ * Custom: GX61A01
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -226,8 +203,6 @@ Custom: GX61A01
 #include "sound/2203intf.h"
 #include "sound/sn76496.h"
 
-
-/********************************************************************************/
 
 
 static int vblank;
@@ -244,13 +219,11 @@ static INTERRUPT_GEN( upd7807_irq )
 }
 
 
-/********************************************************************************
-
-  Older Mahjong games:
-
-  single CPU, handling SN76489 + DAC and inputs
-
- ********************************************************************************/
+/*
+ * Older Mahjong games:
+ *
+ * single CPU, handling SN76489 + DAC and inputs
+ */
 
 static int keyb;
 
@@ -273,10 +246,11 @@ static READ8_HANDLER( mrokumei_keyboard_r )
 
 	if (offset == 0)
 	{
-		/* bit 7: visible page
-         * bit 6: vblank
-         * other bits are inputs
-         */
+		/*
+		 * bit 7: visible page
+		 * bit 6: vblank
+		 * other bits are inputs
+		 */
 		res |= homedata_visible_page << 7;
 
 		if (vblank) res |= 0x40;
@@ -306,9 +280,10 @@ static READ8_HANDLER( mrokumei_sound_io_r )
 
 static WRITE8_HANDLER( mrokumei_sound_bank_w )
 {
-	/* bit 0 = ROM bank
-       bit 2 = ROM or soundlatch
-     */
+	/*
+	 * bit 0 = ROM bank
+	 * bit 2 = ROM or soundlatch
+	 */
 	sndbank = data;
 }
 
@@ -332,13 +307,11 @@ static WRITE8_HANDLER( mrokumei_sound_cmd_w )
 }
 
 
-/********************************************************************************
-
-  Reikai Doushi:
-
-  slave uPD7807, handling YM2203 + DAC and inputs
-
- ********************************************************************************/
+/*
+ * Reikai Doushi:
+ *
+ * slave uPD7807, handling YM2203 + DAC and inputs
+ */
 
 static int upd7807_porta,upd7807_portc;
 
@@ -354,16 +327,17 @@ static WRITE8_HANDLER( reikaids_upd7807_porta_w )
 
 static WRITE8_HANDLER( reikaids_upd7807_portc_w )
 {
-	/* port C layout:
-       7 coin counter
-       6 to main CPU (data)
-       5 YM2203 write clock
-       4 YM2203 read clock
-       3 YM2203 address (0 = register select 1 = data)
-       2 to main CPU (status)
-       1 \ ROM bank
-       0 /
-      */
+	/*
+	 * port C layout:
+	 * 7 coin counter
+	 * 6 to main CPU (data)
+	 * 5 YM2203 write clock
+	 * 4 YM2203 read clock
+	 * 3 YM2203 address (0 = register select 1 = data)
+	 * 2 to main CPU (status)
+	 * 1 \ ROM bank
+	 * 0 /
+	 */
 
 
 	memory_set_bankptr(2,memory_region(REGION_CPU2) + 0x10000 * (data & 0x03));
@@ -398,12 +372,12 @@ static MACHINE_RESET( reikaids_upd7807 )
 
 READ8_HANDLER( reikaids_io_r )
 {
-	int res = readinputport(2);	// bit 4 = coin, bit 5 = service
+	int res = readinputport(2);	/* bit 4 = coin, bit 5 = service */
 
-	res |= BIT(upd7807_portc,2) * 0x01;		// bit 0 = upd7807 status
-	res |= BIT(upd7807_portc,6) * 0x02;		// bit 1 = upd7807 data
-	if (vblank) res |= 0x04;				// bit 2 = vblank
-	res |= homedata_visible_page * 0x08;	// bit 3 = visible page
+	res |= BIT(upd7807_portc,2) * 0x01;		/* bit 0 = upd7807 status */
+	res |= BIT(upd7807_portc,6) * 0x02;		/* bit 1 = upd7807 data */
+	if (vblank) res |= 0x04;				/* bit 2 = vblank */
+	res |= homedata_visible_page * 0x08;	/* bit 3 = visible page */
 
 	vblank = 0;
 
@@ -425,13 +399,11 @@ static WRITE8_HANDLER( reikaids_snd_command_w )
 
 
 
-/********************************************************************************
-
-  Newer Mahjong games:
-
-  slave uPD7807, handling SN76489 + DAC and inputs
-
- ********************************************************************************/
+/*
+ * Newer Mahjong games:
+ *
+ * slave uPD7807, handling SN76489 + DAC and inputs
+ */
 
 static int to_cpu,from_cpu;
 
@@ -447,10 +419,11 @@ static READ8_HANDLER( pteacher_snd_r )
 
 static READ8_HANDLER( pteacher_io_r )
 {
-	/* bit 6: !vblank
-     * bit 7: visible page
-     * other bits seem unused
-     */
+	/*
+	 * bit 6: !vblank
+	 * bit 7: visible page
+	 * other bits seem unused
+	 */
 
 	int res = (homedata_visible_page ^ 1) << 7;
 
@@ -470,13 +443,13 @@ static READ8_HANDLER( pteacher_keyboard_r )
 	{
 		/* player 1 + dip switches */
 		int row = (upd7807_porta & 0x07);
-		return readinputport(2 + row) | (((dips >> row) & 1) << 5);	// 0-5
+		return readinputport(2 + row) | (((dips >> row) & 1) << 5);	/* 0-5 */
 	}
 	if (upd7807_porta & 0x08)
 	{
 		/* player 2 (not supported) + dip switches */
 		int row = ((upd7807_porta >> 4) & 0x07);
-		return 0xdf | (((dips >> (row+5)) & 1) << 5);	// 6-11
+		return 0xdf | (((dips >> (row+5)) & 1) << 5);	/* 6-11 */
 	}
 
 	return 0xff;
@@ -504,16 +477,17 @@ static WRITE8_HANDLER( pteacher_upd7807_porta_w )
 
 static WRITE8_HANDLER( pteacher_upd7807_portc_w )
 {
-	/* port C layout:
-       7 coin counter
-       6 enable message from main CPU on port A
-       5 clock latch for 76489 command
-       4
-       3 \ ROM bank
-       2 /
-       1 input (service)
-       0 input (coin)
-      */
+	/*
+	 * port C layout:
+	 * 7 coin counter
+	 * 6 enable message from main CPU on port A
+	 * 5 clock latch for 76489 command
+	 * 4
+	 * 3 \ ROM bank
+	 * 2 /
+	 * 1 input (service)
+	 * 0 input (coin)
+	 */
 
 
 	memory_set_bankptr(2,memory_region(REGION_CPU2) + 0x10000 * ((data & 0x0c) >> 2));
@@ -532,8 +506,6 @@ static MACHINE_RESET( pteacher_upd7807 )
 	pteacher_upd7807_portc_w(0,0xff);
 }
 
-
-/********************************************************************************/
 
 
 static WRITE8_HANDLER( bankswitch_w )
@@ -554,8 +526,6 @@ static WRITE8_HANDLER( bankswitch_w )
 }
 
 
-/********************************************************************************/
-
 
 ADDRESS_MAP_START( mrokumei_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_RAM) /* videoram */
@@ -563,11 +533,11 @@ ADDRESS_MAP_START( mrokumei_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x6000, 0x6fff) AM_READ(MRA8_RAM) /* work ram */
 	AM_RANGE(0x7000, 0x77ff) AM_READ(MRA8_RAM) /* hourouki expects this to act as RAM */
 	AM_RANGE(0x7800, 0x7800) AM_READ(MRA8_RAM) /* only used to store the result of the ROM check */
-	AM_RANGE(0x7801, 0x7802) AM_READ(mrokumei_keyboard_r)	// also vblank and active page
-	AM_RANGE(0x7803, 0x7803) AM_READ(input_port_2_r)	// coin, service
-	AM_RANGE(0x7804, 0x7804) AM_READ(input_port_0_r)	// DSW1
-	AM_RANGE(0x7805, 0x7805) AM_READ(input_port_1_r)	// DSW2
-	AM_RANGE(0x7ffe, 0x7ffe) AM_READ(MRA8_NOP)	// ??? read every vblank, value discarded
+	AM_RANGE(0x7801, 0x7802) AM_READ(mrokumei_keyboard_r)	/* also vblank and active page */
+	AM_RANGE(0x7803, 0x7803) AM_READ(input_port_2_r)	/* coin, service */
+	AM_RANGE(0x7804, 0x7804) AM_READ(input_port_0_r)	/* DSW1 */
+	AM_RANGE(0x7805, 0x7805) AM_READ(input_port_1_r)	/* DSW2 */
+	AM_RANGE(0x7ffe, 0x7ffe) AM_READ(MRA8_NOP)	/* ??? read every vblank, value discarded */
 	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
 
@@ -578,7 +548,7 @@ ADDRESS_MAP_START( mrokumei_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x7000, 0x77ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0x7800, 0x7800) AM_WRITE(MWA8_RAM) /* only used to store the result of the ROM check */
 	AM_RANGE(0x7ff0, 0x7ffd) AM_WRITE(MWA8_RAM) AM_BASE(&homedata_vreg)
-	AM_RANGE(0x8000, 0x8000) AM_WRITE(mrokumei_blitter_start_w)	// in some games also ROM bank switch to access service ROM
+	AM_RANGE(0x8000, 0x8000) AM_WRITE(mrokumei_blitter_start_w)	/* in some games also ROM bank switch to access service ROM */
 	AM_RANGE(0x8001, 0x8001) AM_WRITE(mrokumei_keyboard_select_w)
 	AM_RANGE(0x8002, 0x8002) AM_WRITE(mrokumei_sound_cmd_w)
 	AM_RANGE(0x8003, 0x8003) AM_WRITE(SN76496_0_w)
@@ -605,8 +575,6 @@ static ADDRESS_MAP_START( mrokumei_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x0000, 0xffff) AM_WRITE(mrokumei_sound_io_w)	/* read address is 16-bit, write address is only 8-bit */
 ADDRESS_MAP_END
 
-/********************************************************************************/
-
 ADDRESS_MAP_START( reikaids_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_RAM) /* videoram */
 	AM_RANGE(0x4000, 0x5fff) AM_READ(MRA8_RAM)
@@ -614,7 +582,7 @@ ADDRESS_MAP_START( reikaids_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x7800, 0x7800) AM_READ(MRA8_RAM)
 	AM_RANGE(0x7801, 0x7801) AM_READ(input_port_0_r)
 	AM_RANGE(0x7802, 0x7802) AM_READ(input_port_1_r)
-	AM_RANGE(0x7803, 0x7803) AM_READ(reikaids_io_r)	// coin, blitter, upd7807
+	AM_RANGE(0x7803, 0x7803) AM_READ(reikaids_io_r)	/* coin, blitter, upd7807 */
 	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1)
 	AM_RANGE(0xc000, 0xffff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
@@ -656,15 +624,13 @@ static ADDRESS_MAP_START( reikaids_upd7807_writeport, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-/**************************************************************************/
-
 
 ADDRESS_MAP_START( pteacher_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x4000, 0x5fff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x6000, 0x6fff) AM_READ(MRA8_RAM) /* work ram */
 	AM_RANGE(0x7800, 0x7800) AM_READ(MRA8_RAM)
-	AM_RANGE(0x7801, 0x7801) AM_READ(pteacher_io_r)	// vblank, visible page
+	AM_RANGE(0x7801, 0x7801) AM_READ(pteacher_io_r)	/* vblank, visible page */
 	AM_RANGE(0x7ff2, 0x7ff2) AM_READ(pteacher_snd_r)
 	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1)
 	AM_RANGE(0xc000, 0xffff) AM_READ(MRA8_ROM)
@@ -709,8 +675,6 @@ static ADDRESS_MAP_START( pteacher_upd7807_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(UPD7807_PORTC, UPD7807_PORTC) AM_WRITE(pteacher_upd7807_portc_w)
 ADDRESS_MAP_END
 
-
-/**************************************************************************/
 
 
 INPUT_PORTS_START( mjhokite )
@@ -770,7 +734,7 @@ INPUT_PORTS_START( mjhokite )
 	PORT_DIPNAME( 0x02, 0x02, "Freeze?" )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_TILT )	// doesn't work in all games
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_TILT )	/* doesn't work in all games */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -819,7 +783,7 @@ INPUT_PORTS_START( mjhokite )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( reikaids )
-	PORT_START	// IN0  - 0x7801
+	PORT_START	/* IN0  - 0x7801 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY PORT_PLAYER(1)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_4WAY PORT_PLAYER(1)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_4WAY PORT_PLAYER(1)
@@ -829,7 +793,7 @@ INPUT_PORTS_START( reikaids )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1) /* jump */
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START1 )
 
-	PORT_START	// IN1 - 0x7802
+	PORT_START	/* IN1 - 0x7802 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY PORT_PLAYER(2)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_4WAY PORT_PLAYER(2)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_4WAY PORT_PLAYER(2)
@@ -839,7 +803,7 @@ INPUT_PORTS_START( reikaids )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2) /* jump */
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START2 )
 
-	PORT_START	// IN2 - 0x7803
+	PORT_START	/* IN2 - 0x7803 */
 	PORT_BIT(  0x01, IP_ACTIVE_HIGH,IPT_SPECIAL ) /* coprocessor status */
 	PORT_BIT(  0x02, IP_ACTIVE_HIGH,IPT_SPECIAL ) /* coprocessor data */
 	PORT_BIT(  0x04, IP_ACTIVE_HIGH,IPT_SPECIAL ) /* vblank */
@@ -849,7 +813,7 @@ INPUT_PORTS_START( reikaids )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW,	IPT_UNKNOWN  )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW,	IPT_UNKNOWN  )
 
-	PORT_START	// DSW1
+	PORT_START	/* DSW1 */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Allow_Continue ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( On ) )
@@ -873,7 +837,7 @@ INPUT_PORTS_START( reikaids )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START	// DSW2
+	PORT_START	/* DSW2 */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Normal ) )
@@ -900,7 +864,7 @@ INPUT_PORTS_START( reikaids )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( battlcry )
-	PORT_START	// IN0  - 0x7801
+	PORT_START	/* IN0  - 0x7801 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY PORT_PLAYER(1)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_4WAY PORT_PLAYER(1)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_4WAY PORT_PLAYER(1)
@@ -910,7 +874,7 @@ INPUT_PORTS_START( battlcry )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1) /* jump */
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START1 )
 
-	PORT_START	// IN1 - 0x7802
+	PORT_START	/* IN1 - 0x7802 */
 	PORT_BIT(  0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY PORT_PLAYER(2)
 	PORT_BIT(  0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_4WAY PORT_PLAYER(2)
 	PORT_BIT(  0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_4WAY PORT_PLAYER(2)
@@ -920,7 +884,7 @@ INPUT_PORTS_START( battlcry )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2) /* jump */
 	PORT_BIT(  0x80, IP_ACTIVE_LOW, IPT_START2 )
 
-	PORT_START	// IN2 - 0x7803
+	PORT_START	/* IN2 - 0x7803 */
 	PORT_BIT(  0x01, IP_ACTIVE_HIGH,IPT_SPECIAL ) /* coprocessor status */
 	PORT_BIT(  0x02, IP_ACTIVE_HIGH,IPT_SPECIAL ) /* coprocessor data */
 	PORT_BIT(  0x04, IP_ACTIVE_HIGH,IPT_SPECIAL ) /* vblank */
@@ -930,7 +894,7 @@ INPUT_PORTS_START( battlcry )
 	PORT_BIT(  0x40, IP_ACTIVE_LOW,	IPT_UNKNOWN  )
 	PORT_BIT(  0x80, IP_ACTIVE_LOW,	IPT_UNKNOWN  )
 
-	PORT_START	// DSW1
+	PORT_START	/* DSW1 */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Allow_Continue ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( On ) )
@@ -947,7 +911,7 @@ INPUT_PORTS_START( battlcry )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-	PORT_START	// DSW2
+	PORT_START	/* DSW2 */
 
 	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
@@ -1167,8 +1131,6 @@ INPUT_PORTS_START( mjikaga )
 INPUT_PORTS_END
 
 
-/**************************************************************************/
-
 
 static const gfx_layout char_layout =
 {
@@ -1266,7 +1228,7 @@ static MACHINE_DRIVER_START( mrokumei )
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64*8, 32*8)
-	// visible area can be changed at runtime
+	/* visible area can be changed at runtime */
 	MDRV_VISIBLE_AREA(0*8, 54*8-1, 2*8, 30*8-1)
 	MDRV_GFXDECODE(mrokumei_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x8000)
@@ -1279,15 +1241,13 @@ static MACHINE_DRIVER_START( mrokumei )
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(SN76496, 16000000/4)	// SN76489 actually
+	MDRV_SOUND_ADD(SN76496, 16000000/4)	/* SN76489 actually */
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 
 	MDRV_SOUND_ADD(DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/**************************************************************************/
 
 
 static struct YM2203interface ym2203_interface =
@@ -1317,7 +1277,7 @@ static MACHINE_DRIVER_START( reikaids )
 	MDRV_CPU_IO_MAP(reikaids_upd7807_readport,reikaids_upd7807_writeport)
 	MDRV_CPU_VBLANK_INT(upd7807_irq,1)
 
-	MDRV_INTERLEAVE(500)	// very high interleave required to sync for startup tests
+	MDRV_INTERLEAVE(500)	/* very high interleave required to sync for startup tests */
 
 	MDRV_FRAMES_PER_SECOND(59)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -1351,8 +1311,6 @@ static MACHINE_DRIVER_START( reikaids )
 MACHINE_DRIVER_END
 
 
-/**************************************************************************/
-
 static MACHINE_DRIVER_START( pteacher )
 
 	/* basic machine hardware */
@@ -1366,7 +1324,7 @@ static MACHINE_DRIVER_START( pteacher )
 	MDRV_CPU_IO_MAP(pteacher_upd7807_readport,pteacher_upd7807_writeport)
 	MDRV_CPU_VBLANK_INT(upd7807_irq,1)
 
-	MDRV_INTERLEAVE(100)	// should be enough
+	MDRV_INTERLEAVE(100)	/* should be enough */
 
 	MDRV_FRAMES_PER_SECOND(59)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -1376,7 +1334,7 @@ static MACHINE_DRIVER_START( pteacher )
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64*8, 32*8)
-	// visible area can be changed at runtime
+	/* visible area can be changed at runtime */
 	MDRV_VISIBLE_AREA(0*8, 54*8-1, 2*8, 30*8-1)
 	MDRV_GFXDECODE(pteacher_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x8000)
@@ -1389,7 +1347,7 @@ static MACHINE_DRIVER_START( pteacher )
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(SN76496, 16000000/4)	// SN76489 actually
+	MDRV_SOUND_ADD(SN76496, 16000000/4)	/* SN76489 actually */
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 
 	MDRV_SOUND_ADD(DAC, 0)
@@ -1414,8 +1372,6 @@ static MACHINE_DRIVER_START( lemnangl )
 MACHINE_DRIVER_END
 
 
-
-/**************************************************************************/
 
 
 ROM_START( hourouki )
@@ -1573,7 +1529,7 @@ ROM_START( lastapos )
 	ROM_LOAD( "x82a02.bin", 0x00000, 0x040000, CRC(90fe700f) SHA1(bf7f9955a2cb1af43a272bf3366ff8c09ff6f7e6) )
 
 	ROM_REGION( 0x0100, REGION_USER2, 0 )
-	ROM_LOAD( "x82a19.bin", 0x0000, 0x0100, CRC(7ed947b4) SHA1(40c74a17976fab5d7f9da367083764934bb87281) )	// priority (not used)
+	ROM_LOAD( "x82a19.bin", 0x0000, 0x0100, CRC(7ed947b4) SHA1(40c74a17976fab5d7f9da367083764934bb87281) )	/* priority (not used) */
 ROM_END
 
 ROM_START( reikaids )
@@ -1608,7 +1564,7 @@ ROM_START( reikaids )
 	ROM_LOAD( "x82a02.bin", 0x00000, 0x040000, CRC(90fe700f) SHA1(bf7f9955a2cb1af43a272bf3366ff8c09ff6f7e6) )
 
 	ROM_REGION( 0x0100, REGION_USER2, 0 )
-	ROM_LOAD( "x82a19.bin", 0x0000, 0x0100, CRC(7ed947b4) SHA1(40c74a17976fab5d7f9da367083764934bb87281) )	// priority (not used)
+	ROM_LOAD( "x82a19.bin", 0x0000, 0x0100, CRC(7ed947b4) SHA1(40c74a17976fab5d7f9da367083764934bb87281) )	/* priority (not used) */
 ROM_END
 
 
@@ -1644,7 +1600,7 @@ ROM_START( battlcry )
 	ROM_LOAD( "s88b02.f19", 0x00000, 0x040000, CRC(7044a542) SHA1(8efaa512f62fe9a37d2474c435c549118c019d67) )
 
 	ROM_REGION( 0x0100, REGION_USER2, 0 )
-	ROM_LOAD( "s88a19.l5", 0x0000, 0x0100, CRC(c8ead41e) SHA1(d1e733691de9f9b71c9724de73086d36f381fc74) )	// priority (not used)
+	ROM_LOAD( "s88a19.l5", 0x0000, 0x0100, CRC(c8ead41e) SHA1(d1e733691de9f9b71c9724de73086d36f381fc74) )	/* priority (not used) */
 ROM_END
 
 
@@ -1850,9 +1806,11 @@ ROM_END
 
 static DRIVER_INIT( jogakuen )
 {
-	/* it seems that Mahjong Jogakuen runs on the same board as the others,
-       but with just these two addresses swapped. Instead of creating a new
-       MachineDriver, I just fix them here. */
+	/*
+	 * it seems that Mahjong Jogakuen runs on the same board as the others,
+	 * but with just these two addresses swapped. Instead of creating a new
+	 * MachineDriver, I just fix them here.
+	 */
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8007, 0x8007, 0, 0, pteacher_blitter_bank_w);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x8005, 0x8005, 0, 0, pteacher_gfx_bank_w);
 }

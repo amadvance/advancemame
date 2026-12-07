@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, R. Belmont
-/*********************************************************************
-
-    window.h
-
-    Text mode window engine
-
-*********************************************************************/
+/*
+ * Text mode window engine
+ */
 
 #ifndef _WINDOW_H_
 #define	_WINDOW_H_
@@ -82,10 +78,11 @@ struct sWindow
 	UINT8	*text;	/* Pointer to video data - characters */
 	UINT8	*attr;	/* Pointer to video data - attributes */
 
-	/* These are the callbacks when certain things happen. All fields have been
-     * updated BEFORE the call. Return FALSE if the moves, resizes, closes,
-     * refocus aren't accepted.
-     */
+	/*
+	 * These are the callbacks when certain things happen. All fields have been
+	 * updated BEFORE the call. Return FALSE if the moves, resizes, closes,
+	 * refocus aren't accepted.
+	 */
 
 	UINT32 (*Resize)(UINT32 idx, struct sWindow *);
 	UINT32 (*Close)(UINT32 idx, struct sWindow *);

@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Mathis Rosenhauer
 /*
-
-  Beezer - (c) 1982 Tong Electronic
-
-  Written by Mathis Rosenhauer
-
-*/
+ * Beezer - (c) 1982 Tong Electronic
+ *
+ * Written by Mathis Rosenhauer
+ */
 
 #include "driver.h"
 #include "machine/6522via.h"
@@ -36,16 +34,16 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( readmem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM)
-//  AM_RANGE(0x1000, 0x10ff) AM_READ(beezer_6840_r)
+/* AM_RANGE(0x1000, 0x10ff) AM_READ(beezer_6840_r) */
 	AM_RANGE(0x1800, 0x18ff) AM_READ(via_1_r)
 	AM_RANGE(0xe000, 0xffff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_WRITE(MWA8_RAM)
-//  AM_RANGE(0x1000, 0x10ff) AM_WRITE(beezer_6840_w)
+/* AM_RANGE(0x1000, 0x10ff) AM_WRITE(beezer_6840_w) */
 	AM_RANGE(0x1800, 0x18ff) AM_WRITE(via_1_w)
-//  AM_RANGE(0x8000, 0x9fff) AM_WRITE(beezer_dac_w)
+/* AM_RANGE(0x8000, 0x9fff) AM_WRITE(beezer_dac_w) */
 	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
@@ -118,12 +116,6 @@ static MACHINE_DRIVER_START( beezer )
 	MDRV_SOUND_ADD(DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( beezer )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )     /* 64k for main CPU */

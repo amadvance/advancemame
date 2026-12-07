@@ -2,11 +2,6 @@
 // copyright-holders:Peter Trauner
 #ifndef __VIC6560_H_
 #define __VIC6560_H_
-/***************************************************************************
-
-  MOS video interface chip 6560, 6561
-
-***************************************************************************/
 
 /*
  * if you need this chip in another mame/mess emulation than let it me know
@@ -91,7 +86,7 @@ extern bool vic6560_pal;
 #define VIC6560_LINES 261
 #define VIC6561_LINES 312
 #define VIC656X_LINES (vic6560_pal?VIC6561_LINES:VIC6560_LINES)
-/*#define VREFRESHINLINES 9 */
+/* #define VREFRESHINLINES 9 */
 #define VIC6560_XSIZE	(4+201)		   /* 4 left not visible */
 #define VIC6560_YSIZE	(10+251)	   /* 10 not visible */
 /* cycles 65 */
@@ -101,8 +96,10 @@ extern bool vic6560_pal;
 #define VIC656X_XSIZE (vic6560_pal?VIC6561_XSIZE:VIC6560_XSIZE)
 #define VIC656X_YSIZE (vic6560_pal?VIC6561_YSIZE:VIC6560_YSIZE)
 
-/* the following values depend on the VIC clock,
- * but to achieve TV-frequency the clock must have a fix frequency */
+/*
+ * the following values depend on the VIC clock,
+ * but to achieve TV-frequency the clock must have a fix frequency
+ */
 #define VIC6560_CLOCK	(14318181/14)
 #define VIC6561_CLOCK	(4433618/4)
 #define VIC656X_CLOCK	(vic6560_pal?VIC6561_CLOCK:VIC6560_CLOCK)

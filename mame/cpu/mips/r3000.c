@@ -1,12 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    r3000.c
-    Core implementation for the portable MIPS R3000 emulator.
-    Written by Aaron Giles
-
-***************************************************************************/
+/*
+ * Core implementation for the portable MIPS R3000 emulator.
+ * Written by Aaron Giles
+ */
 
 #include "debugger.h"
 #include "r3000.h"
@@ -14,10 +11,6 @@
 
 #define ENABLE_OVERFLOWS	0
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #define COP0_Index			0
 #define COP0_Random			1
@@ -73,10 +66,6 @@
 
 
 
-/***************************************************************************
-    HELPER MACROS
-***************************************************************************/
-
 #define RSREG		((op >> 21) & 31)
 #define RTREG		((op >> 16) & 31)
 #define RDREG		((op >> 11) & 31)
@@ -111,10 +100,6 @@
 #define CAUSE		r3000.cpr[0][COP0_Cause]
 
 
-
-/***************************************************************************
-    STRUCTURES & TYPEDEFS
-***************************************************************************/
 
 /* memory access function table */
 typedef struct
@@ -173,10 +158,6 @@ typedef struct
 
 
 
-/***************************************************************************
-    PROTOTYPES
-***************************************************************************/
-
 static void lwl_be(UINT32 op);
 static void lwr_be(UINT32 op);
 static void swl_be(UINT32 op);
@@ -202,17 +183,9 @@ static void writecache_le_word(offs_t offset, UINT16 data);
 static void writecache_le_dword(offs_t offset, UINT32 data);
 
 
-/***************************************************************************
-    PUBLIC GLOBAL VARIABLES
-***************************************************************************/
-
 static int	r3000_icount;
 
 
-
-/***************************************************************************
-    PRIVATE GLOBAL VARIABLES
-***************************************************************************/
 
 static r3000_regs r3000;
 
@@ -243,17 +216,9 @@ static const memory_handlers le_cache =
 
 
 
-/***************************************************************************
-    MEMORY ACCESSORS
-***************************************************************************/
-
 #define ROPCODE(pc)		cpu_readop32(pc)
 
 
-
-/***************************************************************************
-    EXECEPTION HANDLING
-***************************************************************************/
 
 INLINE void generate_exception(int exception)
 {
@@ -295,10 +260,6 @@ INLINE void invalid_instruction(UINT32 op)
 
 
 
-/***************************************************************************
-    IRQ HANDLING
-***************************************************************************/
-
 static void check_irqs(void)
 {
 	if ((CAUSE & SR & 0xff00) && (SR & SR_IEc))
@@ -316,10 +277,6 @@ static void set_irq_line(int irqline, int state)
 }
 
 
-
-/***************************************************************************
-    CONTEXT SWITCHING
-***************************************************************************/
 
 static void r3000_get_context(void *dst)
 {
@@ -342,10 +299,6 @@ static void r3000_set_context(void *src)
 }
 
 
-
-/***************************************************************************
-    INITIALIZATION AND SHUTDOWN
-***************************************************************************/
 
 static void r3000_init(int index, int clock, const void *_config, int (*irqcallback)(int))
 {
@@ -417,10 +370,6 @@ static void r3000_exit(void)
 }
 
 
-
-/***************************************************************************
-    COP0 (SYSTEM) EXECUTION HANDLING
-***************************************************************************/
 
 INLINE UINT32 get_cop0_reg(int idx)
 {
@@ -531,10 +480,6 @@ INLINE void handle_cop0(UINT32 op)
 
 
 
-/***************************************************************************
-    COP1 (FPU) EXECUTION HANDLING
-***************************************************************************/
-
 INLINE UINT32 get_cop1_reg(int idx)
 {
 	return r3000.cpr[1][idx];
@@ -600,10 +545,6 @@ INLINE void handle_cop1(UINT32 op)
 
 
 
-/***************************************************************************
-    COP2 (CUSTOM) EXECUTION HANDLING
-***************************************************************************/
-
 INLINE UINT32 get_cop2_reg(int idx)
 {
 	return r3000.cpr[2][idx];
@@ -667,10 +608,6 @@ INLINE void handle_cop2(UINT32 op)
 
 
 
-/***************************************************************************
-    COP3 (CUSTOM) EXECUTION HANDLING
-***************************************************************************/
-
 INLINE UINT32 get_cop3_reg(int idx)
 {
 	return r3000.cpr[3][idx];
@@ -733,10 +670,6 @@ INLINE void handle_cop3(UINT32 op)
 }
 
 
-
-/***************************************************************************
-    CORE EXECUTION LOOP
-***************************************************************************/
 
 static int r3000_execute(int cycles)
 {
@@ -933,10 +866,6 @@ static int r3000_execute(int cycles)
 
 
 
-/***************************************************************************
-    DEBUGGER DEFINITIONS
-***************************************************************************/
-
 static UINT8 r3000_reg_layout[] =
 {
 	R3000_PC,		R3000_SR,		-1,
@@ -969,10 +898,6 @@ static UINT8 r3000_win_layout[] =
 
 
 
-/***************************************************************************
-    DISASSEMBLY HOOK
-***************************************************************************/
-
 static offs_t r3000_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, int bytes)
 {
 #ifdef MAME_DEBUG
@@ -990,10 +915,6 @@ static offs_t r3000_dasm(char *buffer, offs_t pc, UINT8 *oprom, UINT8 *opram, in
 }
 
 
-
-/***************************************************************************
-    CACHE I/O
-***************************************************************************/
 
 static UINT8 readcache_be(offs_t offset)
 {
@@ -1068,10 +989,6 @@ static void writecache_le_dword(offs_t offset, UINT32 data)
 }
 
 
-
-/***************************************************************************
-    COMPLEX OPCODE IMPLEMENTATIONS
-***************************************************************************/
 
 static void lwl_be(UINT32 op)
 {
@@ -1186,15 +1103,11 @@ static void swr_le(UINT32 op)
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void r3000_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + R3000_IRQ0:		set_irq_line(R3000_IRQ0, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + R3000_IRQ1:		set_irq_line(R3000_IRQ1, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + R3000_IRQ2:		set_irq_line(R3000_IRQ2, info->i);		break;
@@ -1244,15 +1157,11 @@ static void r3000_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void r3000_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(r3000);				break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 6;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -1320,7 +1229,7 @@ static void r3000_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_SP:							info->i = r3000.r[31] & 0x1fffffff;		break;
 		case CPUINFO_INT_REGISTER + R3000_R31:			info->i = r3000.r[31];					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = r3000_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = r3000_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = r3000_set_context;	break;
@@ -1334,7 +1243,7 @@ static void r3000_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = r3000_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = r3000_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "R3000"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "MIPS II"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
@@ -1382,21 +1291,17 @@ static void r3000_get_info(UINT32 state, union cpuinfo *info)
 }
 
 
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
-
 void r3000be_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_BE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = r3000be_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "R3000 (big)"); break;
 
 		default:
@@ -1410,13 +1315,13 @@ void r3000le_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_LE;					break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_RESET:							info->reset = r3000le_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "R3000 (little)"); break;
 
 		default:

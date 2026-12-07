@@ -1,74 +1,68 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    mame.c
-
-    Controls execution of the core MAME system.
-
-****************************************************************************
-
-    Since there has been confusion in the past over the order of
-    initialization and other such things, here it is, all spelled out
-    as of February, 2006:
-
-    main()
-        - does platform-specific init
-        - calls run_game() [mame.c]
-
-        run_game() [mame.c]
-            - calls mame_validitychecks() [validity.c] to perform validity checks on all compiled drivers
-            - calls setjmp to prepare for deep error handling
-            - begins resource tracking (level 1)
-            - calls create_machine [mame.c] to initialize the Machine structure
-            - calls init_machine() [mame.c]
-
-            init_machine() [mame.c]
-                - calls cpuintrf_init() [cpuintrf.c] to determine which CPUs are available
-                - calls sndintrf_init() [sndintrf.c] to determine which sound chips are available
-                - calls fileio_init() [fileio.c] to initialize file I/O info
-                - calls config_init() [config.c] to initialize configuration system
-                - calls state_init() [state.c] to initialize save state system
-                - calls state_save_allow_registration() [state.c] to allow registrations
-                - calls drawgfx_init() [drawgfx.c] to initialize rendering globals
-                - calls generic_machine_init() [machine/generic.c] to initialize generic machine structures
-                - calls generic_video_init() [vidhrdw/generic.c] to initialize generic video structures
-                - calls osd_init() [osdepend.h] to do platform-specific initialization
-                - calls code_init() [input.c] to initialize the input system
-                - calls input_port_init() [inptport.c] to set up the input ports
-                - calls rom_init() [romload.c] to load the game's ROMs
-                - calls timer_init() [timer.c] to reset the timer system
-                - calls memory_init() [memory.c] to process the game's memory maps
-                - calls cpuexec_init() [cpuexec.c] to initialize the CPUs
-                - calls cpuint_init() [cpuint.c] to initialize the CPU interrupts
-                - calls hiscore_init() [hiscore.c] to initialize the hiscores
-                - calls saveload_init() [mame.c] to set up for save/load
-                - calls the driver's DRIVER_INIT callback
-                - calls sound_init() [sound.c] to start the audio system
-                - calls video_init() [video.c] to start the video system
-                - calls cheat_init() [cheat.c] to initialize the cheat system
-                - calls the driver's MACHINE_START, SOUND_START, and VIDEO_START callbacks
-                - disposes of regions marked as disposable
-                - calls mame_debug_init() [debugcpu.c] to set up the debugger
-
-            - calls config_load_settings() [config.c] to load the configuration file
-            - calls nvram_load [machine/generic.c] to load NVRAM
-            - calls ui_init() [usrintrf.c] to initialize the user interface
-            - begins resource tracking (level 2)
-            - calls soft_reset() [mame.c] to reset all systems
-
-                -------------------( at this point, we're up and running )----------------------
-
-            - calls cpuexec_timeslice() [cpuexec.c] over and over until we exit
-            - ends resource tracking (level 2), freeing all auto_mallocs and timers
-            - calls the nvram_save() [machine/generic.c] to save NVRAM
-            - calls config_save_settings() [config.c] to save the game's configuration
-            - calls all registered exit routines [mame.c]
-            - ends resource tracking (level 1), freeing all auto_mallocs and timers
-
-        - exits the program
-
-***************************************************************************/
+/*
+ * Controls execution of the core MAME system.
+ *
+ * Since there has been confusion in the past over the order of
+ * initialization and other such things, here it is, all spelled out
+ * as of February, 2006:
+ *
+ * main()
+ *     - does platform-specific init
+ *     - calls run_game() [mame.c]
+ *
+ *     run_game() [mame.c]
+ *         - calls mame_validitychecks() [validity.c] to perform validity checks on all compiled drivers
+ *         - calls setjmp to prepare for deep error handling
+ *         - begins resource tracking (level 1)
+ *         - calls create_machine [mame.c] to initialize the Machine structure
+ *         - calls init_machine() [mame.c]
+ *
+ *         init_machine() [mame.c]
+ *             - calls cpuintrf_init() [cpuintrf.c] to determine which CPUs are available
+ *             - calls sndintrf_init() [sndintrf.c] to determine which sound chips are available
+ *             - calls fileio_init() [fileio.c] to initialize file I/O info
+ *             - calls config_init() [config.c] to initialize configuration system
+ *             - calls state_init() [state.c] to initialize save state system
+ *             - calls state_save_allow_registration() [state.c] to allow registrations
+ *             - calls drawgfx_init() [drawgfx.c] to initialize rendering globals
+ *             - calls generic_machine_init() [machine/generic.c] to initialize generic machine structures
+ *             - calls generic_video_init() [vidhrdw/generic.c] to initialize generic video structures
+ *             - calls osd_init() [osdepend.h] to do platform-specific initialization
+ *             - calls code_init() [input.c] to initialize the input system
+ *             - calls input_port_init() [inptport.c] to set up the input ports
+ *             - calls rom_init() [romload.c] to load the game's ROMs
+ *             - calls timer_init() [timer.c] to reset the timer system
+ *             - calls memory_init() [memory.c] to process the game's memory maps
+ *             - calls cpuexec_init() [cpuexec.c] to initialize the CPUs
+ *             - calls cpuint_init() [cpuint.c] to initialize the CPU interrupts
+ *             - calls hiscore_init() [hiscore.c] to initialize the hiscores
+ *             - calls saveload_init() [mame.c] to set up for save/load
+ *             - calls the driver's DRIVER_INIT callback
+ *             - calls sound_init() [sound.c] to start the audio system
+ *             - calls video_init() [video.c] to start the video system
+ *             - calls cheat_init() [cheat.c] to initialize the cheat system
+ *             - calls the driver's MACHINE_START, SOUND_START, and VIDEO_START callbacks
+ *             - disposes of regions marked as disposable
+ *             - calls mame_debug_init() [debugcpu.c] to set up the debugger
+ *
+ *         - calls config_load_settings() [config.c] to load the configuration file
+ *         - calls nvram_load [machine/generic.c] to load NVRAM
+ *         - calls ui_init() [usrintrf.c] to initialize the user interface
+ *         - begins resource tracking (level 2)
+ *         - calls soft_reset() [mame.c] to reset all systems
+ *
+ *             -------------------( at this point, we're up and running )----------------------
+ *
+ *         - calls cpuexec_timeslice() [cpuexec.c] over and over until we exit
+ *         - ends resource tracking (level 2), freeing all auto_mallocs and timers
+ *         - calls the nvram_save() [machine/generic.c] to save NVRAM
+ *         - calls config_save_settings() [config.c] to save the game's configuration
+ *         - calls all registered exit routines [mame.c]
+ *         - ends resource tracking (level 1), freeing all auto_mallocs and timers
+ *
+ *     - exits the program
+ */
 
 #include "osdepend.h"
 #include "driver.h"
@@ -87,17 +81,9 @@
 
 
 
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
-
 #define MAX_MEMORY_REGIONS		32
 
 
-
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
 
 typedef struct _region_info region_info;
 struct _region_info
@@ -123,10 +109,6 @@ struct _callback_item
 };
 
 
-
-/***************************************************************************
-    GLOBALS
-***************************************************************************/
 
 /* the active machine */
 static running_machine active_machine;
@@ -232,10 +214,6 @@ const char *memory_region_names[REGION_MAX] =
 };
 
 
-/***************************************************************************
-    PROTOTYPES
-***************************************************************************/
-
 static void create_machine(int game);
 static void destroy_machine(void);
 static void init_machine(void);
@@ -250,16 +228,9 @@ static void handle_load(void);
 static void logfile_callback(const char *buffer);
 
 
-/***************************************************************************
-
-    Core system management
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    run_game - run the given game in a session
--------------------------------------------------*/
-
+/**
+ * Run the given game in a session
+ */
 int run_game(int game)
 {
 	callback_item *cb;
@@ -379,22 +350,18 @@ int run_game(int game)
 }
 
 
-/*-------------------------------------------------
-    mame_get_phase - return the current program
-    phase
--------------------------------------------------*/
-
+/**
+ * Return the current program phase
+ */
 int mame_get_phase(void)
 {
 	return current_phase;
 }
 
 
-/*-------------------------------------------------
-    add_exit_callback - request a callback on
-    termination
--------------------------------------------------*/
-
+/**
+ * Request a callback on termination
+ */
 void add_exit_callback(void (*callback)(void))
 {
 	callback_item *cb;
@@ -411,11 +378,9 @@ void add_exit_callback(void (*callback)(void))
 }
 
 
-/*-------------------------------------------------
-    add_reset_callback - request a callback on
-    reset
--------------------------------------------------*/
-
+/**
+ * Request a callback on reset
+ */
 void add_reset_callback(void (*callback)(void))
 {
 	callback_item *cb, **cur;
@@ -433,11 +398,9 @@ void add_reset_callback(void (*callback)(void))
 }
 
 
-/*-------------------------------------------------
-    add_pause_callback - request a callback on
-    pause
--------------------------------------------------*/
-
+/**
+ * Request a callback on pause
+ */
 void add_pause_callback(void (*callback)(int))
 {
 	callback_item *cb, **cur;
@@ -456,16 +419,9 @@ void add_pause_callback(void (*callback)(int))
 
 
 
-/***************************************************************************
-
-    Global System States
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    mame_schedule_exit - schedule a clean exit
--------------------------------------------------*/
-
+/**
+ * Schedule a clean exit
+ */
 void mame_schedule_exit(void)
 {
 	exit_pending = TRUE;
@@ -476,22 +432,18 @@ void mame_schedule_exit(void)
 }
 
 
-/*-------------------------------------------------
-    mame_schedule_hard_reset - schedule a hard-
-    reset of the system
--------------------------------------------------*/
-
+/**
+ * Schedule a hard- reset of the system
+ */
 void mame_schedule_hard_reset(void)
 {
 	hard_reset_pending = TRUE;
 }
 
 
-/*-------------------------------------------------
-    mame_schedule_soft_reset - schedule a soft-
-    reset of the system
--------------------------------------------------*/
-
+/**
+ * Schedule a soft- reset of the system
+ */
 void mame_schedule_soft_reset(void)
 {
 	mame_timer_adjust(soft_reset_timer, time_zero, 0, time_zero);
@@ -501,11 +453,9 @@ void mame_schedule_soft_reset(void)
 }
 
 
-/*-------------------------------------------------
-    mame_schedule_save - schedule a save to
-    occur as soon as possible
--------------------------------------------------*/
-
+/**
+ * Schedule a save to occur as soon as possible
+ */
 void mame_schedule_save(const char *filename)
 {
 	/* free any existing request and allocate a copy of the requested name */
@@ -522,11 +472,9 @@ void mame_schedule_save(const char *filename)
 }
 
 
-/*-------------------------------------------------
-    mame_schedule_load - schedule a load to
-    occur as soon as possible
--------------------------------------------------*/
-
+/**
+ * Schedule a load to occur as soon as possible
+ */
 void mame_schedule_load(const char *filename)
 {
 	/* free any existing request and allocate a copy of the requested name */
@@ -543,11 +491,9 @@ void mame_schedule_load(const char *filename)
 }
 
 
-/*-------------------------------------------------
-    mame_is_scheduled_event_pending - is a
-    scheduled event pending?
--------------------------------------------------*/
-
+/**
+ * Is a scheduled event pending?
+ */
 int mame_is_scheduled_event_pending(void)
 {
 	/* we can't check for saveload_pending_file here because it will bypass */
@@ -556,10 +502,9 @@ int mame_is_scheduled_event_pending(void)
 }
 
 
-/*-------------------------------------------------
-    mame_pause - pause or resume the system
--------------------------------------------------*/
-
+/**
+ * Pause or resume the system
+ */
 void mame_pause(int pause)
 {
 	callback_item *cb;
@@ -575,10 +520,9 @@ void mame_pause(int pause)
 }
 
 
-/*-------------------------------------------------
-    mame_is_paused - the system paused?
--------------------------------------------------*/
-
+/**
+ * The system paused?
+ */
 int mame_is_paused(void)
 {
 	return mame_paused;
@@ -586,17 +530,9 @@ int mame_is_paused(void)
 
 
 
-/***************************************************************************
-
-    Memory region code
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    memory_region_to_index - returns an index
-    given either an index or a REGION_* identifier
--------------------------------------------------*/
-
+/**
+ * Returns an index given either an index or a REGION_* identifier
+ */
 int memory_region_to_index(int num)
 {
 	int i;
@@ -614,11 +550,9 @@ int memory_region_to_index(int num)
 }
 
 
-/*-------------------------------------------------
-    new_memory_region - allocates memory for a
-    region
--------------------------------------------------*/
-
+/**
+ * Allocates memory for a region
+ */
 int new_memory_region(int type, size_t length, UINT32 flags)
 {
     int num;
@@ -641,11 +575,9 @@ int new_memory_region(int type, size_t length, UINT32 flags)
 }
 
 
-/*-------------------------------------------------
-    free_memory_region - releases memory for a
-    region
--------------------------------------------------*/
-
+/**
+ * Releases memory for a region
+ */
 void free_memory_region(int num)
 {
 	/* convert to an index and bail if invalid */
@@ -659,11 +591,9 @@ void free_memory_region(int num)
 }
 
 
-/*-------------------------------------------------
-    memory_region - returns pointer to a memory
-    region
--------------------------------------------------*/
-
+/**
+ * Returns pointer to a memory region
+ */
 UINT8 *memory_region(int num)
 {
 	/* convert to an index and return the result */
@@ -672,11 +602,9 @@ UINT8 *memory_region(int num)
 }
 
 
-/*-------------------------------------------------
-    memory_region_length - returns length of a
-    memory region
--------------------------------------------------*/
-
+/**
+ * Returns length of a memory region
+ */
 size_t memory_region_length(int num)
 {
 	/* convert to an index and return the result */
@@ -685,11 +613,9 @@ size_t memory_region_length(int num)
 }
 
 
-/*-------------------------------------------------
-    memory_region_type - returns the type of a
-    memory region
--------------------------------------------------*/
-
+/**
+ * Returns the type of a memory region
+ */
 UINT32 memory_region_type(int num)
 {
 	/* convert to an index and return the result */
@@ -698,11 +624,9 @@ UINT32 memory_region_type(int num)
 }
 
 
-/*-------------------------------------------------
-    memory_region_flags - returns flags for a
-    memory region
--------------------------------------------------*/
-
+/**
+ * Returns flags for a memory region
+ */
 UINT32 memory_region_flags(int num)
 {
 	/* convert to an index and return the result */
@@ -712,16 +636,9 @@ UINT32 memory_region_flags(int num)
 
 
 
-/***************************************************************************
-
-    Resource tracking code
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    auto_malloc_add - add pointer to malloc list
--------------------------------------------------*/
-
+/**
+ * Add pointer to malloc list
+ */
 INLINE void auto_malloc_add(void *result)
 {
 	/* make sure we have tracking space */
@@ -745,10 +662,9 @@ INLINE void auto_malloc_add(void *result)
 }
 
 
-/*-------------------------------------------------
-    auto_malloc_free - release auto_malloc'd memory
--------------------------------------------------*/
-
+/**
+ * Release auto_malloc'd memory
+ */
 static void auto_malloc_free(void)
 {
 	/* start at the end and free everything till you reach the sentinel */
@@ -765,11 +681,9 @@ static void auto_malloc_free(void)
 }
 
 
-/*-------------------------------------------------
-    begin_resource_tracking - start tracking
-    resources
--------------------------------------------------*/
-
+/**
+ * Start tracking resources
+ */
 void begin_resource_tracking(void)
 {
 	/* add a NULL as a sentinel */
@@ -780,11 +694,9 @@ void begin_resource_tracking(void)
 }
 
 
-/*-------------------------------------------------
-    end_resource_tracking - stop tracking
-    resources
--------------------------------------------------*/
-
+/**
+ * Stop tracking resources
+ */
 void end_resource_tracking(void)
 {
 	/* call everyone who tracks resources to let them know */
@@ -797,10 +709,9 @@ void end_resource_tracking(void)
 }
 
 
-/*-------------------------------------------------
-    auto_malloc - allocate auto-freeing memory
--------------------------------------------------*/
-
+/**
+ * auto_malloc - allocate auto-freeing memory
+ */
 void *_auto_malloc(size_t size, const char *file, int line)
 {
 	void *result;
@@ -814,10 +725,9 @@ void *_auto_malloc(size_t size, const char *file, int line)
 }
 
 
-/*-------------------------------------------------
-    auto_strdup - allocate auto-freeing string
--------------------------------------------------*/
-
+/**
+ * Allocate auto-freeing string
+ */
 char *auto_strdup(const char *str)
 {
 	return strcpy(auto_malloc(strlen(str) + 1), str);
@@ -825,17 +735,9 @@ char *auto_strdup(const char *str)
 
 
 
-/***************************************************************************
-
-    Miscellaneous bits & pieces
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    fatalerror - print a message and escape back
-    to the OSD layer
--------------------------------------------------*/
-
+/**
+ * Print a message and escape back to the OSD layer
+ */
 void CLIB_DECL fatalerror(const char *text, ...)
 {
 	va_list arg;
@@ -854,11 +756,9 @@ void CLIB_DECL fatalerror(const char *text, ...)
 }
 
 
-/*-------------------------------------------------
-    logerror - log to the debugger and any other
-    OSD-defined output streams
--------------------------------------------------*/
-
+/**
+ * Log to the debugger and any other OSD-defined output streams
+ */
 void CLIB_DECL logerror(const char *text, ...)
 {
 	callback_item *cb;
@@ -897,11 +797,9 @@ void CLIB_DECL logerror(const char *text, ...)
 }
 
 
-/*-------------------------------------------------
-    add_logerror_callback - adds a callback to be
-    called on logerror()
--------------------------------------------------*/
-
+/**
+ * Adds a callback to be called on logerror()
+ */
 void add_logerror_callback(void (*callback)(const char *))
 {
 	callback_item *cb, **cur;
@@ -917,11 +815,9 @@ void add_logerror_callback(void (*callback)(const char *))
 }
 
 
-/*-------------------------------------------------
-    logfile_callback - callback for logging to
-    logfile
--------------------------------------------------*/
-
+/**
+ * Callback for logging to logfile
+ */
 static void logfile_callback(const char *buffer)
 {
 	if (options.logfile)
@@ -929,11 +825,9 @@ static void logfile_callback(const char *buffer)
 }
 
 
-/*-------------------------------------------------
-    _malloc_or_die - allocate memory or die
-    trying
--------------------------------------------------*/
-
+/**
+ * Allocate memory or die trying
+ */
 void *_malloc_or_die(size_t size, const char *file, int line)
 {
 	void *result;
@@ -952,11 +846,9 @@ void *_malloc_or_die(size_t size, const char *file, int line)
 }
 
 
-/*-------------------------------------------------
-    mame_find_cpu_index - return the index of the
-    given CPU, or -1 if not found
--------------------------------------------------*/
-
+/**
+ * Return the index of the given CPU, or -1 if not found
+ */
 int mame_find_cpu_index(const char *tag)
 {
 	int cpunum;
@@ -969,12 +861,10 @@ int mame_find_cpu_index(const char *tag)
 }
 
 
-/*-------------------------------------------------
-    Deterministic calendar for input recording/playback
--------------------------------------------------*/
-
-/* Sample the existing emulated clock once per frame. This retains changes of
-   refresh rate and soft resets without accumulating a separate frame clock. */
+/**
+ * Sample the existing emulated clock once per frame. This retains changes of
+ * refresh rate and soft resets without accumulating a separate frame clock.
+ */
 void mame_update_calendar(void)
 {
 	calendar_seconds = mame_timer_get_time().seconds;
@@ -984,8 +874,10 @@ void mame_update_calendar(void)
 time_t mame_get_time(time_t *result)
 {
 	time_t value;
-	/* The option handles survive EOF and I/O errors; switching back to host
-	   time when Machine->playback_file is cleared would change the final frame. */
+	/*
+	 * The option handles survive EOF and I/O errors; switching back to host
+	 * time when Machine->playback_file is cleared would change the final frame.
+	 */
 	if (options.record || options.playback)
 		value = 946684800 + calendar_seconds; /* 2000-01-01 00:00:00 UTC */
 	else
@@ -998,8 +890,10 @@ time_t mame_get_time(time_t *result)
 
 struct tm *mame_get_localtime(const time_t *value)
 {
-	/* A fixed epoch alone is insufficient: localtime also depends on the
-	   host's timezone and daylight-saving rules. Replays always use UTC. */
+	/*
+	 * A fixed epoch alone is insufficient: localtime also depends on the
+	 * host's timezone and daylight-saving rules. Replays always use UTC.
+	 */
 	return (options.record || options.playback) ? gmtime(value) : localtime(value);
 }
 
@@ -1012,8 +906,10 @@ time_t mame_get_mktime(struct tm *value)
 	if (!options.record && !options.playback)
 		return mktime(value);
 
-	/* Invert the replay's UTC calendar without consulting the host timezone.
-	   Normalize months first; adding days/hours also handles overflowing fields. */
+	/*
+	 * Invert the replay's UTC calendar without consulting the host timezone.
+	 * Normalize months first; adding days/hours also handles overflowing fields.
+	 */
 	year = value->tm_year + 1900 + value->tm_mon / 12;
 	month = value->tm_mon % 12;
 	if (month < 0)
@@ -1032,31 +928,24 @@ time_t mame_get_mktime(struct tm *value)
 }
 
 
-/*-------------------------------------------------
-    mame_rand - standardized random numbers
--------------------------------------------------*/
-
+/**
+ * Standardized random numbers
+ */
 UINT32 mame_rand(void)
 {
 	rand_seed = 1664525 * rand_seed + 1013904223;
-	/* rotated by 16 bits, as in current MAME: the low bits of the generator have a
-	   short period (bit 0 alternates) and the drivers mostly use them, e.g. & 1 */
+	/*
+	 * rotated by 16 bits, as in current MAME: the low bits of the generator have a
+	 * short period (bit 0 alternates) and the drivers mostly use them, e.g. & 1
+	 */
 	return (rand_seed >> 16) | (rand_seed << 16);
 }
 
 
 
-/***************************************************************************
-
-    Internal initialization logic
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    create_machine - create the running machine
-    object and initialize it based on options
--------------------------------------------------*/
-
+/**
+ * Create the running machine object and initialize it based on options
+ */
 static void create_machine(int game)
 {
 	/* first give the machine a good cleaning */
@@ -1096,21 +985,18 @@ static void create_machine(int game)
 }
 
 
-/*-------------------------------------------------
-    destroy_machine - "destroy" the Machine by
-    NULLing it out
--------------------------------------------------*/
-
+/**
+ * "destroy" the Machine by NULLing it out
+ */
 static void destroy_machine(void)
 {
 	Machine = NULL;
 }
 
 
-/*-------------------------------------------------
-    init_machine - initialize the emulated machine
--------------------------------------------------*/
-
+/**
+ * Initialize the emulated machine
+ */
 static void init_machine(void)
 {
 	int num;
@@ -1216,11 +1102,9 @@ static void init_machine(void)
 }
 
 
-/*-------------------------------------------------
-    soft_reset - actually perform a soft-reset
-    of the system
--------------------------------------------------*/
-
+/**
+ * Actually perform a soft-reset of the system
+ */
 static void soft_reset(int param)
 {
 	callback_item *cb;
@@ -1267,10 +1151,9 @@ static void soft_reset(int param)
 }
 
 
-/*-------------------------------------------------
-    free_callback_list - free a list of callbacks
--------------------------------------------------*/
-
+/**
+ * Free a list of callbacks
+ */
 static void free_callback_list(callback_item **cb)
 {
 	while (*cb)
@@ -1283,16 +1166,9 @@ static void free_callback_list(callback_item **cb)
 
 
 
-/***************************************************************************
-
-    Save/restore
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    saveload_init - initialize the save/load logic
--------------------------------------------------*/
-
+/**
+ * Initialize the save/load logic
+ */
 static void saveload_init(void)
 {
 	/* if we're coming in with a savegame request, process it now */
@@ -1315,10 +1191,9 @@ static void saveload_init(void)
 }
 
 
-/*-------------------------------------------------
-    handle_save - attempt to perform a save
--------------------------------------------------*/
-
+/**
+ * Attempt to perform a save
+ */
 static void handle_save(void)
 {
 	mame_file *file;
@@ -1398,10 +1273,9 @@ cancel:
 }
 
 
-/*-------------------------------------------------
-    handle_load - attempt to perform a load
--------------------------------------------------*/
-
+/**
+ * Attempt to perform a load
+ */
 static void handle_load(void)
 {
 	mame_file *file;

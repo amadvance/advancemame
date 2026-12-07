@@ -1,53 +1,48 @@
 // license:BSD-3-Clause
 // copyright-holders:Lee Taylor
-/****************************************************************************
-
-Traverse USA / Zippy Race  (c) 1983 Irem
-Shot Rider                 (c) 1984 Seibu Kaihatsu / Sigma
-
-driver by
-Lee Taylor
-John Clegg
-Tomasz Slanina  dox@space.pl
-
-Notes:
-- I haven't understood how char/sprite priority works. This is used for
-  tunnels. I hacked it just by making the two needed colors opaque. They
-  don't seem to be used anywhere else. Even if it looks like a hack, it might
-  really be how the hardware works - see also notes regarding Kung Fu Master
-  at the beginning of m62.c.
-- shtrider has some weird colors (pink cars, green "Seibu" truck, 'no'
-  on hiscore table) but there's no reason to think there's something wrong
-  with the driver.
-
-TODO:
-- shtrider dip switches
-
-****************************************************************************
-
-Shot Rider
-PCB layout:
-
---------------------CCCCCCCCCCC------------------
-
-  P P              OKI                       2764
- * 2764 2764 2764      AY  AY  x 2764  2764  2764
-
- E           D  D                            P P
-
-                      2764 2764 2764
---------------------------------------------------
-  C  - conector
-  P  - proms
-  E  - connector for  big black epoxy block
-  D  - dips
-  *  - empty rom socket
-  x  - 40 pin chip, surface scratched (6803)
-
-Epoxy block contains main cpu (Z80)
-and 2764 eprom (swapped D3/D4 and D5/D6 data lines)
-
-****************************************************************************/
+/*
+ * Traverse USA / Zippy Race  (c) 1983 Irem
+ * Shot Rider                 (c) 1984 Seibu Kaihatsu / Sigma
+ *
+ * driver by
+ * Lee Taylor
+ * John Clegg
+ * Tomasz Slanina  dox@space.pl
+ *
+ * Notes:
+ * - I haven't understood how char/sprite priority works. This is used for
+ *   tunnels. I hacked it just by making the two needed colors opaque. They
+ *   don't seem to be used anywhere else. Even if it looks like a hack, it might
+ *   really be how the hardware works - see also notes regarding Kung Fu Master
+ *   at the beginning of m62.c.
+ * - shtrider has some weird colors (pink cars, green "Seibu" truck, 'no'
+ *   on hiscore table) but there's no reason to think there's something wrong
+ *   with the driver.
+ *
+ * TODO:
+ * - shtrider dip switches
+ *
+ * Shot Rider
+ * PCB layout:
+ *
+ * --------------------CCCCCCCCCCC------------------
+ *
+ *   P P              OKI                       2764
+ *  * 2764 2764 2764      AY  AY  x 2764  2764  2764
+ *
+ *  E           D  D                            P P
+ *
+ *                       2764 2764 2764
+ *   C  - conector
+ *   P  - proms
+ *   E  - connector for  big black epoxy block
+ *   D  - dips
+ *   *  - empty rom socket
+ *   x  - 40 pin chip, surface scratched (6803)
+ *
+ * Epoxy block contains main cpu (Z80)
+ * and 2764 eprom (swapped D3/D4 and D5/D6 data lines)
+ */
 
 #include "driver.h"
 #include "sndhrdw/irem.h"
@@ -160,7 +155,7 @@ TRAV_COMMON
 	PORT_DIPSETTING(    0x04, "Mode 1" )
 	PORT_DIPSETTING(    0x00, "Mode 2" )
 	PORT_DIPNAME( 0x08, 0x08, "Speed Type" )
-	PORT_DIPSETTING(    0x08, "M/H" ) //mph ?
+	PORT_DIPSETTING(    0x08, "M/H" ) /* mph ? */
 	PORT_DIPSETTING(    0x00, "Km/H" )
 	/* In stop mode, press 2 to stop and 1 to restart */
 	PORT_DIPNAME( 0x10, 0x10, "Stop Mode (Cheat)")
@@ -190,7 +185,7 @@ TRAV_COMMON
 	PORT_DIPSETTING(    0x04, "Mode 1" )
 	PORT_DIPSETTING(    0x00, "Mode 2" )
 	PORT_DIPNAME( 0x08, 0x08, "Speed Type" )
-	PORT_DIPSETTING(    0x08, "M/H" ) //mph?
+	PORT_DIPSETTING(    0x08, "M/H" ) /* mph? */
 	PORT_DIPSETTING(    0x00, "Km/H" )
 	/* In stop mode, press 2 to stop and 1 to restart */
 	PORT_DIPNAME( 0x10, 0x10, "Stop Mode (Cheat)")
@@ -377,12 +372,6 @@ static MACHINE_DRIVER_START( shtrider )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 
 ROM_START( travrusa )

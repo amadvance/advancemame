@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Rollergames (GX999) (c) 1991 Konami
-
-driver by Nicola Salmoria
-
-***************************************************************************/
+/*
+ * Rollergames (GX999) (c) 1991 Konami
+ *
+ * driver by Nicola Salmoria
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -51,8 +49,10 @@ static READ8_HANDLER( rollerg_K051316_r )
 
 static READ8_HANDLER( rollerg_sound_r )
 {
-	/* If the sound CPU is running, read the status, otherwise
-       just make it pass the test */
+	/*
+	 * If the sound CPU is running, read the status, otherwise
+	 * just make it pass the test
+	 */
 	return K053260_0_r(2 + offset);
 }
 
@@ -127,12 +127,6 @@ static ADDRESS_MAP_START( writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-
-    Input Ports
-
-***************************************************************************/
-
 INPUT_PORTS_START( rollerg )
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -188,7 +182,7 @@ INPUT_PORTS_START( rollerg )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-//  PORT_DIPSETTING(    0x00, "Disabled" )
+/* PORT_DIPSETTING(    0x00, "Disabled" ) */
 
 	PORT_START
 	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Lives ) )
@@ -232,12 +226,6 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-
-    Machine Driver
-
-***************************************************************************/
-
 static struct K053260_interface k053260_interface =
 {
 	REGION_SOUND1 /* memory region */
@@ -280,12 +268,6 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game ROMs
-
-***************************************************************************/
-
 ROM_START( rollerg )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 ) /* code + banked roms */
 	ROM_LOAD( "999m02.g7",  0x10000, 0x18000, CRC(3df8db93) SHA1(10c46d53d11b12b8f7cc6417601baef4638c1efe) )
@@ -327,12 +309,6 @@ ROM_START( rollergj )
 ROM_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 static void rollerg_banking( int lines )
 {

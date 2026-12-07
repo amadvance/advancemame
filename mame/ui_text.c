@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles, Nathan Woods
-/*********************************************************************
-
-    ui_text.c
-
-    Functions used to retrieve text used by MAME, to aid in
-    translation.
-
-*********************************************************************/
+/*
+ * Functions used to retrieve text used by MAME, to aid in
+ * translation.
+ */
 
 #include "driver.h"
 #include "ui_text.h"
@@ -225,12 +221,11 @@ static const char **trans_text;
 int uistring_init (mame_file *langfile)
 {
 	/*
-        TODO: This routine needs to do several things:
-            - load an external font if needed
-            - determine the number of characters in the font
-            - deal with multibyte languages
-
-    */
+	 * TODO: This routine needs to do several things:
+	 *     - load an external font if needed
+	 *     - determine the number of characters in the font
+	 *     - deal with multibyte languages
+	 */
 
 	int i, j, str;
 	char curline[255];

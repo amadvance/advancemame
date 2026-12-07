@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Raphael Nabet
 /*
-	tms3556.h: header file for tms3556.c
-*/
+ * Header file for tms3556.c
+ */
 
 READ8_HANDLER(tms3556_vram_r);
 WRITE8_HANDLER(tms3556_vram_w);

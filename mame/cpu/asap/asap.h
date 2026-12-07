@@ -1,22 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    asap.h
-    Interface file for the portable Atari ASAP emulator.
-    Written by Aaron Giles
-
-***************************************************************************/
+/*
+ * Interface file for the portable Atari ASAP emulator.
+ * Written by Aaron Giles
+ */
 
 #ifndef _ASAP_H
 #define _ASAP_H
 
 #include "cpuintrf.h"
 
-
-/***************************************************************************
-    REGISTER ENUMERATION
-***************************************************************************/
 
 enum
 {
@@ -28,16 +21,8 @@ enum
 };
 
 
-/***************************************************************************
-    INTERRUPT CONSTANTS
-***************************************************************************/
-
 #define ASAP_IRQ0		0		/* IRQ0 */
 
-
-/***************************************************************************
-    PUBLIC FUNCTIONS
-***************************************************************************/
 
 extern void asap_get_info(UINT32 state, union cpuinfo *info);
 

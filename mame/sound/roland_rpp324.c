@@ -1,12 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Wilhelmsen
-/* Roland RPP-324 RDAC phrase player, as used on System Board Y2. */
+/*
+ * Roland RPP-324 RDAC phrase player, as used on System Board Y2.
+ */
 
 /*
-    Differences from MAME:
-
-    State uses C structures and the CUSTOM sound interface. Four 44.1 kHz
-    output streams use the existing mixer and stream synchronization.
+ * Differences from MAME:
+ *
+ * State uses C structures and the CUSTOM sound interface. Four 44.1 kHz
+ * output streams use the existing mixer and stream synchronization.
  */
 #include "driver.h"
 #include "streams.h"

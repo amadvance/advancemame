@@ -1,65 +1,63 @@
 // license:BSD-3-Clause
 // copyright-holders:Tomasz Slanina
 /*
-
-Entertainment Enterprises Vampire
-
-TODO:
-- correct interrupt handling (main and sound cpu)
-- communication between main and audio cpu
-- PIT outputs
-- correct clocks
-- color decode
-- fix gfx glitches - extra pixels (column?) on edges (only when gfx is flipped)
-
-Hardware notes:
-
-MAIN CPU:
- - 6809P, 8 MHz xtal
- - NMI - main interrupt vector, currectly there's a hack (int vectors) to use standard irq/firq vectors
-         Currently NMI writes error messages to the terminal(?) output ($814, $815)
-
-VIDEO:
- - custom blitter - ROM (256x512, 1bpp) -> VRAM (256x256, 4bpp?, double buffered?)
- - blitter data (8 bytes long 'slots') stored in RAM, format:
-
-   0 - src address (ROM)
-   1 /
-   2 - 256 - height
-   3 - 32 - width (bytes)
-   4 - flags
-       76543210
-       x------- end of list
-       --x----- flip
-       -?-????? unknown (unused?)
-   5 - pen (0-15)
-   6 - dsty
-   7 - dstx
-
-- there's a base (x,y) offset for each blit($7fa-$7fb writes), write to this address triggers the blitter
-- blitter starts to copy gfx from the last accessed slot (even if ram is locked) and stops on the slot with 'end of list' bit set
-- blitter control ($7f8):
-
-  76543210
-  x------- flip screen
-  -x------ blitter ram lock
-  ---x---- front/back buffer (?)
-  --?-???? unknown
-
-AUDIO:
-- 6502 ? (empty socket)
-- 4MHz xtal near the cpu socket
-- IRQ - ?
-- NMI - triggered by main cpu, sound latch read
-- AY-3-8910
-- PIT (8253) - used to sync the audio
-- game works without the sound cpu
-
-Differences from MAME:
- - The sound latch is implemented directly in the driver.
- - The 8253 output 1 and 2 are not connected.
-
-*/
+ * Entertainment Enterprises Vampire
+ *
+ * TODO:
+ * - correct interrupt handling (main and sound cpu)
+ * - communication between main and audio cpu
+ * - PIT outputs
+ * - correct clocks
+ * - color decode
+ * - fix gfx glitches - extra pixels (column?) on edges (only when gfx is flipped)
+ *
+ * Hardware notes:
+ *
+ * MAIN CPU:
+ *  - 6809P, 8 MHz xtal
+ *  - NMI - main interrupt vector, currectly there's a hack (int vectors) to use standard irq/firq vectors
+ *          Currently NMI writes error messages to the terminal(?) output ($814, $815)
+ *
+ * VIDEO:
+ *  - custom blitter - ROM (256x512, 1bpp) -> VRAM (256x256, 4bpp?, double buffered?)
+ *  - blitter data (8 bytes long 'slots') stored in RAM, format:
+ *
+ *    0 - src address (ROM)
+ *    1 /
+ *    2 - 256 - height
+ *    3 - 32 - width (bytes)
+ *    4 - flags
+ *        76543210
+ *        x------- end of list
+ *        --x----- flip
+ *        -?-????? unknown (unused?)
+ *    5 - pen (0-15)
+ *    6 - dsty
+ *    7 - dstx
+ *
+ * - there's a base (x,y) offset for each blit($7fa-$7fb writes), write to this address triggers the blitter
+ * - blitter starts to copy gfx from the last accessed slot (even if ram is locked) and stops on the slot with 'end of list' bit set
+ * - blitter control ($7f8):
+ *
+ *   76543210
+ *   x------- flip screen
+ *   -x------ blitter ram lock
+ *   ---x---- front/back buffer (?)
+ *   --?-???? unknown
+ *
+ * AUDIO:
+ * - 6502 ? (empty socket)
+ * - 4MHz xtal near the cpu socket
+ * - IRQ - ?
+ * - NMI - triggered by main cpu, sound latch read
+ * - AY-3-8910
+ * - PIT (8253) - used to sync the audio
+ * - game works without the sound cpu
+ *
+ * Differences from MAME:
+ *  - The sound latch is implemented directly in the driver.
+ *  - The 8253 output 1 and 2 are not connected.
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -78,12 +76,6 @@ static UINT8 blitter_flags;
 static UINT8 pit_output;
 static UINT8 latch_data;
 static UINT8 latch_pending;
-
-/*************************************
- *
- *  Video
- *
- *************************************/
 
 static PALETTE_INIT( vampire )
 {
@@ -174,12 +166,6 @@ static void blit_trigger(offs_t offset)
 	}
 }
 
-/*************************************
- *
- *  Main CPU
- *
- *************************************/
-
 static WRITE8_HANDLER( blitter_flags_w )
 {
 	blitter_flags = data;
@@ -246,12 +232,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x2000, 0x3fff) AM_RAM
 	AM_RANGE(0x8000, 0xffff) AM_ROM
 ADDRESS_MAP_END
-
-/*************************************
- *
- *  Audio CPU
- *
- *************************************/
 
 static void pit_out_0(int state)
 {

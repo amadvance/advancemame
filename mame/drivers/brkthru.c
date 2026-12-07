@@ -1,51 +1,48 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/***************************************************************************
-Break Thru Doc. Data East (1986)
-
-driver by Phil Stroffolino
-
-UNK-1.1    (16Kb)  Code (4000-7FFF)
-UNK-1.2    (32Kb)  Main 6809 (8000-FFFF)
-UNK-1.3    (32Kb)  Mapped (2000-3FFF)
-UNK-1.4    (32Kb)  Mapped (2000-3FFF)
-
-UNK-1.5    (32Kb)  Sound 6809 (8000-FFFF)
-
-Background has 4 banks, with 256 16x16x8 tiles in each bank.
-UNK-1.6    (32Kb)  GFX Background
-UNK-1.7    (32Kb)  GFX Background
-UNK-1.8    (32Kb)  GFX Background
-
-UNK-1.9    (32Kb)  GFX Sprites
-UNK-1.10   (32Kb)  GFX Sprites
-UNK-1.11   (32Kb)  GFX Sprites
-
-Text has 256 8x8x4 characters.
-UNK-1.12   (8Kb)   GFX Text
-
-**************************************************************************
-Memory Map for Main CPU by Carlos A. Lozano
-**************************************************************************
-
-MAIN CPU
-0000-03FF                                   W                   Plane0
-0400-0BFF                                  R/W                  RAM
-0C00-0FFF                                   W                   Plane2(Background)
-1000-10FF                                   W                   Plane1(sprites)
-1100-17FF                                  R/W                  RAM
-1800-180F                                  R/W                  In/Out
-1810-1FFF                                  R/W                  RAM (unmapped?)
-2000-3FFF                                   R                   ROM Mapped(*)
-4000-7FFF                                   R                   ROM(UNK-1.1)
-8000-FFFF                                   R                   ROM(UNK-1.2)
-
-Interrupts: Reset, NMI, IRQ
-The test routine is at F000
-
-Sound: YM2203 and YM3526 driven by 6809.  Sound added by Bryan McPhail, 1/4/98.
-
-***************************************************************************/
+/*
+ * Break Thru Doc. Data East (1986)
+ *
+ * driver by Phil Stroffolino
+ *
+ * UNK-1.1    (16Kb)  Code (4000-7FFF)
+ * UNK-1.2    (32Kb)  Main 6809 (8000-FFFF)
+ * UNK-1.3    (32Kb)  Mapped (2000-3FFF)
+ * UNK-1.4    (32Kb)  Mapped (2000-3FFF)
+ *
+ * UNK-1.5    (32Kb)  Sound 6809 (8000-FFFF)
+ *
+ * Background has 4 banks, with 256 16x16x8 tiles in each bank.
+ * UNK-1.6    (32Kb)  GFX Background
+ * UNK-1.7    (32Kb)  GFX Background
+ * UNK-1.8    (32Kb)  GFX Background
+ *
+ * UNK-1.9    (32Kb)  GFX Sprites
+ * UNK-1.10   (32Kb)  GFX Sprites
+ * UNK-1.11   (32Kb)  GFX Sprites
+ *
+ * Text has 256 8x8x4 characters.
+ * UNK-1.12   (8Kb)   GFX Text
+ *
+ * Memory Map for Main CPU by Carlos A. Lozano
+ *
+ * MAIN CPU
+ * 0000-03FF                                   W                   Plane0
+ * 0400-0BFF                                  R/W                  RAM
+ * 0C00-0FFF                                   W                   Plane2(Background)
+ * 1000-10FF                                   W                   Plane1(sprites)
+ * 1100-17FF                                  R/W                  RAM
+ * 1800-180F                                  R/W                  In/Out
+ * 1810-1FFF                                  R/W                  RAM (unmapped?)
+ * 2000-3FFF                                   R                   ROM Mapped(*)
+ * 4000-7FFF                                   R                   ROM(UNK-1.1)
+ * 8000-FFFF                                   R                   ROM(UNK-1.2)
+ *
+ * Interrupts: Reset, NMI, IRQ
+ * The test routine is at F000
+ *
+ * Sound: YM2203 and YM3526 driven by 6809.  Sound added by Bryan McPhail, 1/4/98.
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -402,7 +399,9 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/* handler called by the 3812 emulator when the internal timers cause an IRQ */
+/**
+ * Handler called by the 3812 emulator when the internal timers cause an IRQ
+ */
 static void irqhandler(int linestate)
 {
 	cpunum_set_input_line(1,M6809_IRQ_LINE,linestate);
@@ -467,18 +466,20 @@ static MACHINE_DRIVER_START( darwin )
 
 	MDRV_FRAMES_PER_SECOND(15625.0/272)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* frames per second, vblank duration
-        Horizontal video frequency:
-            HSync = Dot Clock / Horizontal Frame Length
-                  = Xtal /2   / (HDisplay + HBlank)
-                  = 12MHz/2   / (240 + 144)
-                  = 15.625kHz
-        Vertical Video frequency:
-            VSync = HSync / Vertical Frame Length
-                  = HSync / (VDisplay + VBlank)
-                  = 15.625kHz / (240 + 32)
-                  = 57.444855Hz
-    tuned by Shingo SUZUKI(VSyncMAME Project) 2000/10/19 */
+	/*
+	 * frames per second, vblank duration
+	 *     Horizontal video frequency:
+	 *         HSync = Dot Clock / Horizontal Frame Length
+	 *               = Xtal /2   / (HDisplay + HBlank)
+	 *               = 12MHz/2   / (240 + 144)
+	 *               = 15.625kHz
+	 *     Vertical Video frequency:
+	 *         VSync = HSync / Vertical Frame Length
+	 *               = HSync / (VDisplay + VBlank)
+	 *               = 15.625kHz / (240 + 32)
+	 *               = 57.444855Hz
+	 * tuned by Shingo SUZUKI(VSyncMAME Project) 2000/10/19
+	 */
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -505,12 +506,6 @@ static MACHINE_DRIVER_START( darwin )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( brkthru )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )     /* 64k for main CPU + 64k for banked ROMs */

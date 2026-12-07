@@ -1,9 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, David Haywood
 /*
-    PoPo Bear (c) 2000 BMC
-    BMC-A00211 hardware: 68000, AIA90423 graphics, YM2413 and OKIM6295.
-*/
+ * PoPo Bear (c) 2000 BMC
+ * BMC-A00211 hardware: 68000, AIA90423 graphics, YM2413 and OKIM6295.
+ */
 
 #include "driver.h"
 #include "sound/2413intf.h"
@@ -167,7 +167,9 @@ static void popo_scanline(int scanline)
 }
 
 static READ16_HANDLER( popo_timer_r ) { return activecpu_gettotalcycles() >> 8; }
-/* The power-on check requires bits 1 and 2 clear in the upper status byte. */
+/**
+ * The power-on check requires bits 1 and 2 clear in the upper status byte.
+ */
 static READ16_HANDLER( popo_status_r ) { return 0x09ff; }
 
 static READ16_HANDLER( popo_input_r )

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, Aaron Giles
-/***************************************************************************
-
-    poly.h
-
-    Helper routines for polygon rendering.
-
-***************************************************************************/
+/*
+ * Helper routines for polygon rendering.
+ */
 
 #include "driver.h"
 

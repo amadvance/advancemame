@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mirko Buffoni
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -17,12 +13,9 @@ static int vulgus_palette_bank;
 static tilemap *fg_tilemap, *bg_tilemap;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ */
 PALETTE_INIT( vulgus )
 {
 	int i;
@@ -81,12 +74,6 @@ PALETTE_INIT( vulgus )
 }
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_fg_tile_info(int tile_index)
 {
 	int code, color;
@@ -114,12 +101,9 @@ static void get_bg_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( vulgus )
 {
 	fg_tilemap = tilemap_create(get_fg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT_COLOR, 8, 8,32,32);
@@ -133,12 +117,6 @@ VIDEO_START( vulgus )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( vulgus_fgvideoram_w )
 {
@@ -173,12 +151,6 @@ WRITE8_HANDLER( vulgus_palette_bank_w )
 	}
 }
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

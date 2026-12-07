@@ -3,40 +3,34 @@
 #define JOE_DEBUG 0
 #define JOE_DMADELAY (42.7+341.3)
 
-/***************************************************************************
-
-    GI Joe  (c) 1992 Konami
-
-
-Change Log
-----------
-
-AT070403:
-
-tilemap.h,tilemap.c
-- added tilemap_get_transparency_data() for transparency cache manipulation
-
-vidhrdw\konamiic.c
-- added preliminary K056832 tilemap<->linemap switching and tileline code
-
-drivers\gijoe.c
-- updated video settings, memory map and irq handler
-- added object blitter
-
-vidhrdw\gijoe.c
-- completed K054157 to K056832 migration
-- added ground scroll emulation
-- fixed sprite and BG priority
-- improved shadows and layer alignment
-
-
-Known Issues
-------------
-
-- sprite gaps (K053247 zoom fraction rounding)
-- shadow masking (eg. the shadow of Baroness' aircraft should not project on the sky)
-
-***************************************************************************/
+/*
+ *     GI Joe  (c) 1992 Konami
+ *
+ * Change Log
+ *
+ * AT070403:
+ *
+ * tilemap.h,tilemap.c
+ * - added tilemap_get_transparency_data() for transparency cache manipulation
+ *
+ * vidhrdw\konamiic.c
+ * - added preliminary K056832 tilemap<->linemap switching and tileline code
+ *
+ * drivers\gijoe.c
+ * - updated video settings, memory map and irq handler
+ * - added object blitter
+ *
+ * vidhrdw\gijoe.c
+ * - completed K054157 to K056832 migration
+ * - added ground scroll emulation
+ * - fixed sprite and BG priority
+ * - improved shadows and layer alignment
+ *
+ * Known Issues
+ *
+ * - sprite gaps (K053247 zoom fraction rounding)
+ * - shadow masking (eg. the shadow of Baroness' aircraft should not project on the sky)
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -159,18 +153,18 @@ static void dmaend_callback(int data)
 
 static INTERRUPT_GEN( gijoe_interrupt )
 {
-	// global interrupt masking (*this game only)
+	/* global interrupt masking (*this game only) */
 	if (!K056832_is_IRQ_enabled(0)) return;
 
 	if (K053246_is_IRQ_enabled())
 	{
 		gijoe_objdma();
 
-		// 42.7us(clr) + 341.3us(xfer) delay at 6Mhz dotclock
+		/* 42.7us(clr) + 341.3us(xfer) delay at 6Mhz dotclock */
 		timer_adjust(dmadelay_timer, TIME_IN_USEC(JOE_DMADELAY), 0, 0);
 	}
 
-	// trigger V-blank interrupt
+	/* trigger V-blank interrupt */
 	if (cur_control2 & 0x0080)
 		cpunum_set_input_line(0, 5, HOLD_LINE);
 }
@@ -209,14 +203,14 @@ static MACHINE_START( gijoe )
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM)
-	AM_RANGE(0x100000, 0x100fff) AM_READ(MRA16_RAM)			// Sprites
-	AM_RANGE(0x120000, 0x121fff) AM_READ(K056832_ram_word_r)	// Graphic planes
-	AM_RANGE(0x122000, 0x123fff) AM_READ(K056832_ram_word_r)	// Graphic planes mirror read
-	AM_RANGE(0x130000, 0x131fff) AM_READ(K056832_rom_word_r)	// Passthrough to tile roms
-	AM_RANGE(0x180000, 0x18ffff) AM_READ(MRA16_RAM)			// Main RAM.  Spec. 180000-1803ff, 180400-187fff
+	AM_RANGE(0x100000, 0x100fff) AM_READ(MRA16_RAM)			/* Sprites */
+	AM_RANGE(0x120000, 0x121fff) AM_READ(K056832_ram_word_r)	/* Graphic planes */
+	AM_RANGE(0x122000, 0x123fff) AM_READ(K056832_ram_word_r)	/* Graphic planes mirror read */
+	AM_RANGE(0x130000, 0x131fff) AM_READ(K056832_rom_word_r)	/* Passthrough to tile roms */
+	AM_RANGE(0x180000, 0x18ffff) AM_READ(MRA16_RAM)			/* Main RAM.  Spec. 180000-1803ff, 180400-187fff */
 	AM_RANGE(0x190000, 0x190fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x1c0014, 0x1c0015) AM_READ(sound_status_r)
-	AM_RANGE(0x1c0000, 0x1c001f) AM_READ(MRA16_RAM)			// sound regs read fall through
+	AM_RANGE(0x1c0000, 0x1c001f) AM_READ(MRA16_RAM)			/* sound regs read fall through */
 	AM_RANGE(0x1e0000, 0x1e0001) AM_READ(input_port_2_word_r)
 	AM_RANGE(0x1e0002, 0x1e0003) AM_READ(input_port_3_word_r)
 	AM_RANGE(0x1e4000, 0x1e4001) AM_READ(input_port_1_word_r)
@@ -238,14 +232,14 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x120000, 0x121fff) AM_WRITE(K056832_ram_word_w)
 	AM_RANGE(0x122000, 0x123fff) AM_WRITE(K056832_ram_word_w)
 	AM_RANGE(0x130000, 0x131fff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0x160000, 0x160007) AM_WRITE(K056832_b_word_w)	// VSCCS (board dependent)
-	AM_RANGE(0x170000, 0x170001) AM_WRITE(MWA16_NOP)			// Watchdog
+	AM_RANGE(0x160000, 0x160007) AM_WRITE(K056832_b_word_w)	/* VSCCS (board dependent) */
+	AM_RANGE(0x170000, 0x170001) AM_WRITE(MWA16_NOP)			/* Watchdog */
 	AM_RANGE(0x180000, 0x18ffff) AM_WRITE(MWA16_RAM) AM_BASE(&gijoe_workram)
 	AM_RANGE(0x190000, 0x190fff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x1a0000, 0x1a001f) AM_WRITE(K053251_lsb_w)
 	AM_RANGE(0x1b0000, 0x1b003f) AM_WRITE(K056832_word_w)
 	AM_RANGE(0x1c000c, 0x1c000d) AM_WRITE(sound_cmd_w)
-	AM_RANGE(0x1c0000, 0x1c001f) AM_WRITE(MWA16_RAM)			// sound regs write fall through
+	AM_RANGE(0x1c0000, 0x1c001f) AM_WRITE(MWA16_RAM)			/* sound regs write fall through */
 	AM_RANGE(0x1d0000, 0x1d0001) AM_WRITE(sound_irq_w)
 	AM_RANGE(0x1e8000, 0x1e8001) AM_WRITE(control2_w)
 ADDRESS_MAP_END
@@ -270,8 +264,8 @@ INPUT_PORTS_START( gijoe )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW,  IPT_START2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW,  IPT_START3 )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW,  IPT_START4 )
-	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_SPECIAL )  // EEPROM data
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW,  IPT_SPECIAL )  // EEPROM ready (always 1)
+	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_SPECIAL )  /* EEPROM data */
+	PORT_BIT( 0x0200, IP_ACTIVE_LOW,  IPT_SPECIAL )  /* EEPROM ready (always 1) */
 	PORT_BIT(0x0800, IP_ACTIVE_LOW,  IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
 
 	PORT_START

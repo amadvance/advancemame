@@ -1,15 +1,14 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller, Dirk Best
-/******************************************************************************
- *	Sharp MZ700
+/*
+ * Sharp MZ700
  *
- *	machine driver
+ * machine driver
  *
- *	Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
+ * Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
  *
- *  Reference: http://sharpmz.computingmuseum.com
- *
- *****************************************************************************/
+ * Reference: http://sharpmz.computingmuseum.com
+ */
 
 #include "includes/mz700.h"
 #include "devices/cassette.h"
@@ -93,38 +92,40 @@ MACHINE_RESET(mz700)
 {
 	ne556_timer[0] = timer_alloc(ne556_callback);
 	timer_adjust(ne556_timer[0], TIME_IN_HZ(1.5), 0, TIME_IN_HZ(1.5));
-	/*timer_pulse(TIME_IN_HZ(1.5), 0, ne556_callback)*/
+	/* timer_pulse(TIME_IN_HZ(1.5), 0, ne556_callback) */
 	ne556_timer[1] = timer_alloc(ne556_callback);
 	timer_adjust(ne556_timer[1], TIME_IN_HZ(34.5), 1, TIME_IN_HZ(34.5));
-	/*timer_pulse(TIME_IN_HZ(34.5), 1, ne556_callback)*/
+	/* timer_pulse(TIME_IN_HZ(34.5), 1, ne556_callback) */
 }
 
 
 
-/************************ PIT ************************************************/
-
-/* timer 0 is the clock for the speaker output */
+/**
+ * Timer 0 is the clock for the speaker output
+ */
 static void pit_clk_0(double clockout)
 {
 	beep_set_state(0, 1);
     beep_set_frequency(0, clockout);
 }
 
-/* timer 1 is the clock for timer 2 clock input */
+/**
+ * Timer 1 is the clock for timer 2 clock input
+ */
 static void pit_clk_1(double clockout)
 {
 	pit8253_set_clockin(0, 2, clockout);
 }
 
-/* timer 2 is the AM/PM (12 hour) interrupt */
+/**
+ * Timer 2 is the AM/PM (12 hour) interrupt
+ */
 static void pit_irq_2(int which)
 {
 	/* INTMSK: interrupt enabled? */
     if (pio_port_c_output & 0x04)
 		cpunum_set_input_line(0, 0, HOLD_LINE);
 }
-
-/************************ PIO ************************************************/
 
 static  READ8_HANDLER ( pio_port_a_r )
 {
@@ -133,7 +134,9 @@ static  READ8_HANDLER ( pio_port_a_r )
 	return data;
 }
 
-/* read keyboard row - indexed by a demux LS145 which is connected to PA0-3 */
+/**
+ * Read keyboard row - indexed by a demux LS145 which is connected to PA0-3
+ */
 static  READ8_HANDLER ( pio_port_b_r )
 {
 	UINT8 demux_LS145, data = 0xff;
@@ -180,15 +183,15 @@ static WRITE8_HANDLER (pio_port_a_w )
 static WRITE8_HANDLER ( pio_port_b_w )
 {
 	/*
-	 * bit 7	NE556 reset
-	 * bit 6	unused
-	 * bit 5	unused
-	 * bit 4	unused
-	 * bit 3	demux LS145 D
-	 * bit 2	demux LS145 C
-	 * bit 1	demux LS145 B
-	 * bit 0	demux LS145 A
-     */
+	 * bit 7    NE556 reset
+	 * bit 6    unused
+	 * bit 5    unused
+	 * bit 4    unused
+	 * bit 3    demux LS145 D
+	 * bit 2    demux LS145 C
+	 * bit 1    demux LS145 B
+	 * bit 0    demux LS145 A
+	 */
 	LOG(2,"mz700_pio_port_b_w",("%02X\n", data));
 
 	/* enable/disable NE556 cursor flash timer */
@@ -213,8 +216,6 @@ static WRITE8_HANDLER ( pio_port_c_w )
 
     cassette_output(image_from_devtype_and_index(IO_CASSETTE, 0), (data & 0x02) ? +1.0 : -1.0);
 }
-
-/************************ MMIO ***********************************************/
 
  READ8_HANDLER ( mz700_mmio_r )
 {
@@ -263,9 +264,9 @@ WRITE8_HANDLER ( mz700_mmio_w )
 	}
 }
 
-/************************ BANK ***********************************************/
-
-/* BANK1 0000-0FFF */
+/**
+ * BANK1 0000-0FFF
+ */
 static void bank1_RAM(UINT8 *mem)
 {
 	memory_set_bankptr(1, &mem[0x00000]);
@@ -288,7 +289,9 @@ static void bank1_ROM(UINT8 *mem)
 }
 
 
-/* BANK2 1000-1FFF */
+/**
+ * BANK2 1000-1FFF
+ */
 static void bank2_RAM(UINT8 *mem)
 {
 	memory_set_bankptr(2, &mem[0x01000]);
@@ -304,7 +307,9 @@ static void bank2_ROM(UINT8 *mem)
 }
 
 
-/* BANK3 8000-9FFF */
+/**
+ * BANK3 8000-9FFF
+ */
 static void bank3_RAM(UINT8 *mem)
 {
 	memory_set_bankptr(3, &mem[0x08000]);
@@ -320,7 +325,9 @@ static void bank3_VID(UINT8 *mem)
 }
 
 
-/* BANK4 A000-BFFF */
+/**
+ * BANK4 A000-BFFF
+ */
 static void bank4_RAM(UINT8 *mem)
 {
 	memory_set_bankptr(4, &mem[0x0a000]);
@@ -336,7 +343,9 @@ static void bank4_VID(UINT8 *mem)
 }
 
 
-/* BANK7 C000-CFFF */
+/**
+ * BANK7 C000-CFFF
+ */
 static void bank5_RAM(UINT8 *mem)
 {
 	memory_set_bankptr(5, &mem[0x0c000]);
@@ -352,7 +361,9 @@ static void bank5_VID(UINT8 *mem)
 }
 
 
-/* BANK6 D000-D7FF */
+/**
+ * BANK6 D000-D7FF
+ */
 static void bank6_NOP(UINT8 *mem)
 {
 	memory_set_bankptr(6, &mem[0x0d000]);
@@ -375,7 +386,9 @@ static void bank6_VIO(UINT8 *mem)
 }
 
 
-/* BANK9 D800-DFFF */
+/**
+ * BANK9 D800-DFFF
+ */
 static void bank7_NOP(UINT8 *mem)
 {
 	memory_set_bankptr(7, &mem[0x0d800]);
@@ -398,7 +411,9 @@ static void bank7_VIO(UINT8 *mem)
 }
 
 
-/* BANK8 E000-FFFF */
+/**
+ * BANK8 E000-FFFF
+ */
 static void bank8_NOP(UINT8 *mem)
 {
 	memory_set_bankptr(8, &mem[0x0e000]);
@@ -490,12 +505,6 @@ WRITE8_HANDLER ( mz700_bank_w )
         break;
     }
 }
-
-/******************************************************************************
- *	Sharp MZ800
- *
- *
- ******************************************************************************/
 
 static UINT16 mz800_ramaddr = 0;
 static UINT8 mz800_display_mode = 0;
@@ -607,23 +616,28 @@ static UINT8 mz800_palette_bank;
     return data;
 }
 
-/* port CC */
+/**
+ * Port CC
+ */
 WRITE8_HANDLER( mz800_write_format_w )
 {
 	LOG(1,"mz800_write_format_w",("%02X\n", data));
 }
 
-/* port CD */
+/**
+ * Port CD
+ */
 WRITE8_HANDLER( mz800_read_format_w )
 {
 	LOG(1,"mz800_read_format_w",("%02X\n", data));
 }
 
-/* port CE
- * bit 3	1: MZ700 mode		0: MZ800 mode
- * bit 2	1: 640 horizontal	0: 320 horizontal
- * bit 1	1: 4bpp/2bpp		0: 2bpp/1bpp
- * bit 0	???
+/**
+ * Port CE
+ * bit 3    1: MZ700 mode       0: MZ800 mode
+ * bit 2    1: 640 horizontal   0: 320 horizontal
+ * bit 1    1: 4bpp/2bpp        0: 2bpp/1bpp
+ * bit 0    ???
  */
 WRITE8_HANDLER( mz800_display_mode_w )
 {
@@ -636,20 +650,26 @@ WRITE8_HANDLER( mz800_display_mode_w )
 	}
 }
 
-/* port CF */
+/**
+ * Port CF
+ */
 WRITE8_HANDLER( mz800_scroll_border_w )
 {
 	LOG(1,"mz800_scroll_border_w",("%02X\n", data));
 }
 
-/* port D0-D7 */
+/**
+ * Port D0-D7
+ */
 WRITE8_HANDLER( mz800_mmio_w )
 {
 	/* just wrap to the mz700 handler */
     mz700_mmio_w(offset,data);
 }
 
-/* port E0-E9 */
+/**
+ * Port E0-E9
+ */
 WRITE8_HANDLER ( mz800_bank_w )
 {
     static int mz800_locked = 0;
@@ -735,7 +755,9 @@ WRITE8_HANDLER ( mz800_bank_w )
     }
 }
 
-/* port EA */
+/**
+ * Port EA
+ */
 WRITE8_HANDLER( mz800_ramdisk_w )
 {
 	UINT8 *mem = memory_region(REGION_USER1);
@@ -745,14 +767,18 @@ WRITE8_HANDLER( mz800_ramdisk_w )
 		LOG(1,"mz800_ramdisk_w",("address wrap 0000\n"));
 }
 
-/* port EB */
+/**
+ * Port EB
+ */
 WRITE8_HANDLER( mz800_ramaddr_w )
 {
 	mz800_ramaddr = (cpunum_get_reg(0, Z80_BC) & 0xff00) | (data & 0xff);
 	LOG(1,"mz800_ramaddr_w",("%04X\n", mz800_ramaddr));
 }
 
-/* port F0 */
+/**
+ * Port F0
+ */
 WRITE8_HANDLER( mz800_palette_w )
 {
 	if (data & 0x40)
@@ -769,7 +795,9 @@ WRITE8_HANDLER( mz800_palette_w )
 	}
 }
 
-/* videoram wrappers */
+/**
+ * Videoram wrappers
+ */
 WRITE8_HANDLER( videoram0_w ) { videoram_w(offset + 0x0000, data); }
 WRITE8_HANDLER( videoram1_w ) { videoram_w(offset + 0x1000, data); }
 WRITE8_HANDLER( videoram2_w ) { videoram_w(offset + 0x2000, data); }

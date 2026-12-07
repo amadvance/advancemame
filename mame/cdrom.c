@@ -1,26 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-  Generic MAME CD-ROM utilties - build IDE and SCSI CD-ROMs on top of this
-
-  IMPORTANT:
-  "physical" block addresses are the actual addresses on the emulated CD.
-  "chd" block addresses are the block addresses in the CHD file.
-  Because we pad each track to a hunk boundry, these addressing
-  schemes will differ after track 1!
-
-***************************************************************************/
+/*
+ * Generic MAME CD-ROM utilties - build IDE and SCSI CD-ROMs on top of this
+ *
+ * IMPORTANT:
+ * "physical" block addresses are the actual addresses on the emulated CD.
+ * "chd" block addresses are the block addresses in the CHD file.
+ * Because we pad each track to a hunk boundry, these addressing
+ * schemes will differ after track 1!
+ */
 
 #include "cdrom.h"
 
 #define VERBOSE	(0)
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 struct _cdrom_file
 {
@@ -40,13 +32,9 @@ struct _cdrom_file
 
 
 
-/*************************************
- *
- *  Utility functions
- *
- *************************************/
-
-/* get the track number for a physical frame number */
+/**
+ * Get the track number for a physical frame number
+ */
 UINT32 cdrom_get_track_phys(cdrom_file *file, UINT32 frame)
 {
 	int i;
@@ -65,7 +53,9 @@ UINT32 cdrom_get_track_phys(cdrom_file *file, UINT32 frame)
 	return 0;
 }
 
-/* get the track number for a CHD frame number */
+/**
+ * Get the track number for a CHD frame number
+ */
 UINT32 cdrom_get_track_chd(cdrom_file *file, UINT32 frame)
 {
 	int i;
@@ -84,16 +74,20 @@ UINT32 cdrom_get_track_chd(cdrom_file *file, UINT32 frame)
 	return 0;
 }
 
-/* get physical frame number that a track starts at */
+/**
+ * Get physical frame number that a track starts at
+ */
 UINT32 cdrom_get_phys_start_of_track(cdrom_file *file, UINT32 track)
 {
 	return file->cdtoc.tracks[track].physframeofs;
 }
 
-/* get CHD frame number that a track starts at */
+/**
+ * Get CHD frame number that a track starts at
+ */
 UINT32 cdrom_get_chd_start_of_track(cdrom_file *file, UINT32 track)
 {
-	// handle lead-out specially
+	/* handle lead-out specially */
 	if (track == 0xaa)
 	{
 		return file->cdtoc.tracks[file->cdtoc.numtrks-1].chdframeofs + file->cdtoc.tracks[file->cdtoc.numtrks-1].frames;
@@ -102,7 +96,9 @@ UINT32 cdrom_get_chd_start_of_track(cdrom_file *file, UINT32 track)
 	return file->cdtoc.tracks[track].chdframeofs;
 }
 
-/* convert a physical frame number to a CHD one */
+/**
+ * Convert a physical frame number to a CHD one
+ */
 UINT32 cdrom_phys_frame_to_chd(cdrom_file *file, UINT32 frame)
 {
 	UINT32 trk = cdrom_get_track_phys(file, frame);
@@ -113,7 +109,9 @@ UINT32 cdrom_phys_frame_to_chd(cdrom_file *file, UINT32 frame)
 	return frame;
 }
 
-/* convert a CHD frame number to a physical one */
+/**
+ * Convert a CHD frame number to a physical one
+ */
 UINT32 cdrom_chd_frame_to_phys(cdrom_file *file, UINT32 frame)
 {
 	UINT32 trk = cdrom_get_track_chd(file, frame);
@@ -372,12 +370,9 @@ static chd_error cdrom_parse_metadata(chd_file *chd, cdrom_toc *toc)
 	return CHDERR_NONE;
 }
 
-/*************************************
- *
- *  Open a CD-ROM
- *
- *************************************/
-
+/**
+ * Open a CD-ROM
+ */
 cdrom_file *cdrom_open(chd_file *chd)
 {
 	int i;
@@ -420,9 +415,10 @@ cdrom_file *cdrom_open(chd_file *chd)
 	logerror("CD has %d tracks\n", file->cdtoc.numtrks);
 	#endif
 
-	/* calculate the starting frame for each track, keeping in mind that CHDMAN
-       pads tracks out with extra frames to fit hunk size boundries
-    */
+	/*
+	 * calculate the starting frame for each track, keeping in mind that CHDMAN
+	 * pads tracks out with extra frames to fit hunk size boundries
+	 */
 	physofs = chdofs = 0;
 	for (i = 0; i < file->cdtoc.numtrks; i++)
 	{
@@ -478,12 +474,9 @@ cdrom_file *cdrom_open(chd_file *chd)
 
 
 
-/*************************************
- *
- *  Close a CD-ROM
- *
- *************************************/
-
+/**
+ * Close a CD-ROM
+ */
 void cdrom_close(cdrom_file *file)
 {
 	/* free the cache */
@@ -496,24 +489,18 @@ void cdrom_close(cdrom_file *file)
 
 
 
-/*************************************
- *
- *  Return the handle to the CHD
- *
- *************************************/
-
+/**
+ * Return the handle to the CHD
+ */
 chd_file *cdrom_get_chd(cdrom_file *file)
 {
 	return file->chd;
 }
 
 
-/*************************************
- *
- *  Read a data sector from a CD-ROM
- *
- *************************************/
-
+/**
+ * Read a data sector from a CD-ROM
+ */
 UINT32 cdrom_read_data(cdrom_file *file, UINT32 lbasector, UINT32 numsectors, void *buffer, UINT32 datatype)
 {
 	UINT32 hunknum = lbasector / file->hunksectors;
@@ -595,12 +582,9 @@ UINT32 cdrom_read_data(cdrom_file *file, UINT32 lbasector, UINT32 numsectors, vo
 	return 1;
 }
 
-/*************************************
- *
- *  Read subcode data from a CD-ROM
- *
- *************************************/
-
+/**
+ * Read subcode data from a CD-ROM
+ */
 UINT32 cdrom_read_subcode(cdrom_file *file, UINT32 lbasector, void *buffer)
 {
 	UINT32 hunknum = lbasector / file->hunksectors;
@@ -620,16 +604,9 @@ UINT32 cdrom_read_subcode(cdrom_file *file, UINT32 lbasector, void *buffer)
 	return 1;
 }
 
-/*************************************
- *
- *  Red Book audio track utilities
- *
- *************************************/
-
-/*
- * cdrom_start_audio: begin playback of a Red Book audio track
+/**
+ * Begin playback of a Red Book audio track
  */
-
 void cdrom_start_audio(cdrom_file *file, UINT32 start_chd_lba, UINT32 blocks)
 {
 	file->audio_playing = 1;
@@ -639,71 +616,66 @@ void cdrom_start_audio(cdrom_file *file, UINT32 start_chd_lba, UINT32 blocks)
 	file->audio_length = blocks;
 }
 
-/*
- * cdrom_stop_audio: stop playback of a Red Book audio track
+/**
+ * Stop playback of a Red Book audio track
  */
-
 void cdrom_stop_audio(cdrom_file *file)
 {
 	file->audio_playing = 0;
 }
 
-/*
- * cdrom_pause_audio: pause/unpause playback of a Red Book audio track
+/**
+ * Pause/unpause playback of a Red Book audio track
  */
-
 void cdrom_pause_audio(cdrom_file *file, int pause)
 {
 	file->audio_pause = pause;
 }
 
-/*
- * cdrom_audio_active: returns Red Book audio playback status
+/**
+ * Returns Red Book audio playback status
  */
-
 int cdrom_audio_active(cdrom_file *file)
 {
 	return (file->audio_playing);
 }
 
-/*
- * cdrom_get_audio_lba: returns the current LBA (physical sector) during Red Book playback
+/**
+ * Returns the current LBA (physical sector) during Red Book playback
  */
-
 UINT32 cdrom_get_audio_lba(cdrom_file *file)
 {
 	return file->audio_lba;
 }
 
-/*
- * cdrom_audio_paused: returns if Red Book playback is paused
+/**
+ * Returns if Red Book playback is paused
  */
-
 int cdrom_audio_paused(cdrom_file *file)
 {
 	return (file->audio_pause);
 }
 
-/*
- * cdrom_audio_ended: returns if a Red Book track reached it's natural end
+/**
+ * Returns if a Red Book track reached it's natural end
  */
-
 int cdrom_audio_ended(cdrom_file *file)
 {
 	return (file->audio_ended_normally);
 }
 
-/*
- * cdrom_get_audio_data: reads Red Book data off the disc if playback is in progress and
+/**
+ * Reads Red Book data off the disc if playback is in progress and
  *                       converts it to 2 16-bit 44.1 kHz streams.
  */
-
 void cdrom_get_audio_data(cdrom_file *file, stream_sample_t *bufL, stream_sample_t *bufR, UINT32 samples_wanted)
 {
 	int i, sectoread, remaining;
 
-	/* if no file, audio not playing, audio paused, or out of disc data,
-       just zero fill */
+	/*
+	 * if no file, audio not playing, audio paused, or out of disc data,
+	 * just zero fill
+	 */
 	if (!file || !file->audio_playing || file->audio_pause || (!file->audio_length && !file->audio_samples))
 	{
 		if (file && file->audio_playing && !file->audio_pause && !file->audio_length)
@@ -784,29 +756,35 @@ void cdrom_get_audio_data(cdrom_file *file, stream_sample_t *bufL, stream_sample
 	cdrom_get_audio_data(file, bufL, bufR, remaining);
 }
 
-// returns the last track number
+/**
+ * Returns the last track number
+ */
 int cdrom_get_last_track(cdrom_file *file)
 {
 	return file->cdtoc.numtrks;
 }
 
-// get the ADR | CONTROL for a track
+/**
+ * Get the ADR | CONTROL for a track
+ */
 int cdrom_get_adr_control(cdrom_file *file, int track)
 {
 	if (track == 0xaa)
 	{
-		return 0x10;	// audio track, subchannel is position
+		return 0x10;	/* audio track, subchannel is position */
 	}
 
 	if (file->cdtoc.tracks[track].trktype == CD_TRACK_AUDIO)
 	{
-	 	return 0x10;	// audio track, subchannel is position
+	 	return 0x10;	/* audio track, subchannel is position */
 	}
 
-	return 0x14;	// data track, subchannel is position
+	return 0x14;	/* data track, subchannel is position */
 }
 
-// is a track audio?
+/**
+ * Is a track audio?
+ */
 int cdrom_get_track_type(cdrom_file *file, int track)
 {
 	if (file->cdtoc.tracks[track].trktype == CD_TRACK_AUDIO)
@@ -827,10 +805,12 @@ INLINE UINT8 make_bcd(UINT8 data)
 	return ((data / 10) << 4) | (data % 10);
 }
 
-// get the start of a track
-// *file = cdrom
-// track = track #
-// msf = 0 for LBA, 1 for BCD M:S:F
+/**
+ * Get the start of a track
+ * *file = cdrom
+ * track = track #
+ * msf = 0 for LBA, 1 for BCD M:S:F
+ */
 UINT32 cdrom_get_track_start(cdrom_file *file, int track, int msf)
 {
 	int tstart = cdrom_get_chd_start_of_track(file, track);

@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Andrew Gardner, Ryan Holtz
-/* TTL text and K053936 background planes. */
+/*
+ * TTL text and K053936 background planes.
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -15,8 +17,9 @@ static UINT32 ttl_vram[0x400];
 static UINT32 roz_vram[0x400];
 static tilemap *roz_tilemap;
 
-/* TTL text plane */
-
+/**
+ * TTL text plane
+ */
 static void ttl_get_tile_info(int tile_index)
 {
 	int attr, code;
@@ -76,12 +79,12 @@ VIDEO_START(polygonet_vh_start)
 {
 	static const gfx_layout charlayout =
 	{
-		8, 8,		// 8x8
-		4096,		// # of tiles
-		4,	   	// 4bpp
-		{ 0, 1, 2, 3 },	// plane offsets
-		{ 0*4, 1*4, 2*4, 3*4, 4*4, 5*4, 6*4, 7*4 },		// X offsets
-		{ 0*8*4, 1*8*4, 2*8*4, 3*8*4, 4*8*4, 5*8*4, 6*8*4, 7*8*4 },	// Y offsets
+		8, 8,		/* 8x8 */
+		4096,		/* # of tiles */
+		4,	   	/* 4bpp */
+		{ 0, 1, 2, 3 },	/* plane offsets */
+		{ 0*4, 1*4, 2*4, 3*4, 4*4, 5*4, 6*4, 7*4 },		/* X offsets */
+		{ 0*8*4, 1*8*4, 2*8*4, 3*8*4, 4*8*4, 5*8*4, 6*8*4, 7*8*4 },	/* Y offsets */
 		8*8*4
 	};
 
@@ -93,7 +96,7 @@ VIDEO_START(polygonet_vh_start)
 	if (ttl_gfx_index == MAX_GFX_ELEMENTS)
 		return 1;
 
-	// decode the ttl layer's gfx
+	/* decode the ttl layer's gfx */
 	Machine->gfx[ttl_gfx_index] = allocgfx(&charlayout);
 	decodegfx(Machine->gfx[ttl_gfx_index], memory_region(REGION_GFX1), 0, Machine->gfx[ttl_gfx_index]->total_elements);
 
@@ -108,7 +111,7 @@ VIDEO_START(polygonet_vh_start)
 	        Machine->gfx[ttl_gfx_index]->total_colors = Machine->drv->total_colors / 16;
 	}
 
-	// create the tilemap
+	/* create the tilemap */
 	ttl_tilemap = tilemap_create(ttl_get_tile_info, ttl_scan, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 
 	if (!ttl_tilemap)

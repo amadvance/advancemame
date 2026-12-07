@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Roberto Fresca
 /*
-
-AGEMAME driver by Curt Coder
-
-Any fixes for this driver should be forwarded to AGEMAME at (http://www.mameworld.net/agemame)
-
-*/
+ * AGEMAME driver by Curt Coder
+ *
+ * Any fixes for this driver should be forwarded to AGEMAME at (http://www.mameworld.net/agemame)
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -25,21 +23,21 @@ PALETTE_INIT( cm )
 	{
 		int bit0,bit1,bit2,bit3,r,g,b;
 
-		// red component
+		/* red component */
 		bit0 = (color_prom[0] >> 3) & 0x01;
 		bit1 = (color_prom[0] >> 2) & 0x01;
 		bit2 = (color_prom[0] >> 1) & 0x01;
 		bit3 = (color_prom[0] >> 0) & 0x01;
 		r = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		// green component
+		/* green component */
 		bit0 = (color_prom[Machine->drv->total_colors] >> 3) & 0x01;
 		bit1 = (color_prom[Machine->drv->total_colors] >> 2) & 0x01;
 		bit2 = (color_prom[Machine->drv->total_colors] >> 1) & 0x01;
 		bit3 = (color_prom[Machine->drv->total_colors] >> 0) & 0x01;
 		g = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		// blue component
+		/* blue component */
 		bit0 = (color_prom[2*Machine->drv->total_colors] >> 3) & 0x01;
 		bit1 = (color_prom[2*Machine->drv->total_colors] >> 2) & 0x01;
 		bit2 = (color_prom[2*Machine->drv->total_colors] >> 1) & 0x01;
@@ -99,7 +97,7 @@ VIDEO_UPDATE(cm)
 
 static ADDRESS_MAP_START( cm_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_ROM AM_WRITENOP
-	AM_RANGE(0xd000, 0xd7ff) AM_RAM AM_BASE(&spriteram) AM_SIZE(&spriteram_size)// is it here?
+	AM_RANGE(0xd000, 0xd7ff) AM_RAM AM_BASE(&spriteram) AM_SIZE(&spriteram_size) /* is it here? */
 	AM_RANGE(0xd800, 0xdfff) AM_RAM
 	AM_RANGE(0xe000, 0xe7ff) AM_RAM AM_WRITE(cm_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0xe800, 0xefff) AM_RAM AM_WRITE(cm_colorram_w) AM_BASE(&colorram)
@@ -143,8 +141,8 @@ INPUT_PORTS_START( cmv801 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Bit 3") PORT_CODE(KEYCODE_F)
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Bit 4") PORT_CODE(KEYCODE_G)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Bit 5") PORT_CODE(KEYCODE_H)
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN3 )		// 50 Credits
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN2 )		// 10 Credits
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN3 )		/* 50 Credits */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN2 )		/* 10 Credits */
 
 	PORT_START_TAG("TEST")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("Bit 0") PORT_CODE(KEYCODE_Z)
@@ -335,15 +333,15 @@ static const gfx_decode gfxdecodeinfo[] =
 
 static struct AY8910interface ay8910_interface =
 {
-	input_port_6_r,	//
-	input_port_7_r,	//
+	input_port_6_r,
+	input_port_7_r,
 	0,
 	0
 };
 
 static MACHINE_DRIVER_START( cmv801 )
-	// basic machine hardware
-	MDRV_CPU_ADD(Z80, 8000000/2)	// ???
+	/* basic machine hardware */
+	MDRV_CPU_ADD(Z80, 8000000/2)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(cm_map, 0)
 	MDRV_CPU_IO_MAP(cm_io_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
@@ -351,9 +349,9 @@ static MACHINE_DRIVER_START( cmv801 )
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	//MDRV_NVRAM_HANDLER(cmv801)
+	/* MDRV_NVRAM_HANDLER(cmv801) */
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 64*8-1, 2*8, 30*8-1)
@@ -366,7 +364,7 @@ static MACHINE_DRIVER_START( cmv801 )
 	MDRV_VIDEO_START(cm)
 	MDRV_VIDEO_UPDATE(cm)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 	MDRV_SOUND_ADD(AY8910,18432000/12)
 	MDRV_SOUND_CONFIG(ay8910_interface)

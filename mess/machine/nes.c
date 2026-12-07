@@ -15,13 +15,13 @@
 
 
 /* Uncomment this to dump reams of ppu state info to the errorlog */
-//#define LOG_PPU
+/* #define LOG_PPU */
 
 /* Uncomment this to dump info about the inputs to the errorlog */
-//#define LOG_JOY
+/* #define LOG_JOY */
 
 /* Uncomment this to generate prg chunk files when the cart is loaded */
-//#define SPLIT_PRG
+/* #define SPLIT_PRG */
 
 #define BATTERY_SIZE 0x2000
 UINT8 battery_data[BATTERY_SIZE];
@@ -53,8 +53,10 @@ static void init_nes_core (void)
 	nes.vram = memory_region(REGION_GFX2);
 	nes.wram = memory_region(REGION_USER1);
 
-	/* Brutal hack put in as a consequence of the new memory system; we really
-	 * need to fix the NES code */
+	/*
+	 * Brutal hack put in as a consequence of the new memory system; we really
+	 * need to fix the NES code
+	 */
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0000, 0x07ff, 0, 0x1800, MRA8_BANK10);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0000, 0x07ff, 0, 0x1800, MWA8_BANK10);
 	memory_set_bankptr(10, nes.rom);
@@ -259,7 +261,7 @@ static int zapper_hit_pixel(const UINT32 *input)
 		retVal |= ((in_1[2] >> in_1_shift) & 0x01) << 3;
 
 		/* Handle data line 3's serial output - bits are reversed */
-//		retVal |= ((in_1[3] >> in_1_shift) & 0x01) << 4;
+/* retVal |= ((in_1[3] >> in_1_shift) & 0x01) << 4; */
 		retVal |= ((in_1[3] << in_1_shift) & 0x80) >> 3;
 	}
 
@@ -391,8 +393,10 @@ DEVICE_LOAD(nes_cart)
 	}
 	if (!goodcrcinfo)
 	{
-		// image_extrainfo() resets the file position back to start.
-		// Let's skip past the magic header once again.
+		/*
+		 * image_extrainfo() resets the file position back to start.
+		 * Let's skip past the magic header once again.
+		 */
 		mame_fseek (file, 4, SEEK_SET);
 
 		mame_fread (file, &nes.prg_chunks, 1);
@@ -573,7 +577,7 @@ DEVICE_LOAD(nes_disk)
 
 	return INIT_PASS;
 
-//bad:
+/* bad: */
 	logerror("BAD section hit during disk load.\n");
 	return 1;
 }

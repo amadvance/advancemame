@@ -1,39 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Jack Rabbit memory map (preliminary)
-
-driver by Nicola Salmoria
-thanks to Andrea Babich for the manual.
-
-TODO:
-- correctly hook up TMS5200 (there's a kludge in zaccaria_ca2_r to make it work)
-
-- there seems to be a strange kind of DAC connected to 8910 #0 port A, but it sounds
-  horrible so I'm leaving its volume at 0.
-
-- The 8910 outputs go through some analog circuitry to make them sound more like
-  real intruments.
-  #0 Ch. A = "rullante"/"cassa" (drum roll/bass drum) (selected by bits 3&4 of port A)
-  #0 Ch. B = "basso" (bass)
-  #0 Ch. C = straight out through an optional filter
-  #1 Ch. A = "piano"
-  #1 Ch. B = "tromba" (trumpet) (level selected by bit 0 of port A)
-  #1 Ch. C = disabled (there's an open jumper, otherwise would go out through a filter)
-
-- some minor color issues (see vidhrdw)
-
-
-Notes:
-- There is a protection device which I haven't located on the schematics. It
-  sits on bits 4-7 of the data bus, and is read from locations where only bits
-  0-3 are connected to regular devices (6400-6407 has 4-bit RAM, while 6c00-6c07
-  has a 4-bit input port).
-
-- The 6802 driving the TMS5220 has a push button connected to the NMI line. Test?
-
-***************************************************************************/
+/*
+ * Jack Rabbit memory map (preliminary)
+ *
+ * driver by Nicola Salmoria
+ * thanks to Andrea Babich for the manual.
+ *
+ * TODO:
+ * - correctly hook up TMS5200 (there's a kludge in zaccaria_ca2_r to make it work)
+ *
+ * - there seems to be a strange kind of DAC connected to 8910 #0 port A, but it sounds
+ *   horrible so I'm leaving its volume at 0.
+ *
+ * - The 8910 outputs go through some analog circuitry to make them sound more like
+ *   real intruments.
+ *   #0 Ch. A = "rullante"/"cassa" (drum roll/bass drum) (selected by bits 3&4 of port A)
+ *   #0 Ch. B = "basso" (bass)
+ *   #0 Ch. C = straight out through an optional filter
+ *   #1 Ch. A = "piano"
+ *   #1 Ch. B = "tromba" (trumpet) (level selected by bit 0 of port A)
+ *   #1 Ch. C = disabled (there's an open jumper, otherwise would go out through a filter)
+ *
+ * - some minor color issues (see vidhrdw)
+ *
+ * Notes:
+ * - There is a protection device which I haven't located on the schematics. It
+ *   sits on bits 4-7 of the data bus, and is read from locations where only bits
+ *   0-3 are connected to regular devices (6400-6407 has 4-bit RAM, while 6c00-6c07
+ *   has a 4-bit input port).
+ *
+ * - The 6802 driving the TMS5220 has a push button connected to the NMI line. Test?
+ */
 
 #include "driver.h"
 #include "machine/6821pia.h"
@@ -87,8 +84,10 @@ static READ8_HANDLER( zaccaria_dsw_r )
 
 static WRITE8_HANDLER( ay8910_port0a_w )
 {
-	// bits 0-2 go to a weird kind of DAC ??
-	// bits 3-4 control the analog drum emulation on 8910 #0 ch. A
+	/*
+	 * bits 0-2 go to a weird kind of DAC ??
+	 * bits 3-4 control the analog drum emulation on 8910 #0 ch. A
+	 */
 
 	if (data & 1)	/* DAC enable */
 	{
@@ -124,7 +123,7 @@ static WRITE8_HANDLER( zaccaria_port0b_w )
 	static int last;
 
 
-	/* bit 1 goes to 8910 #0 BDIR pin  */
+	/* bit 1 goes to 8910 #0 BDIR pin */
 	if ((last & 0x02) == 0x02 && (data & 0x02) == 0x00)
 	{
 		/* bit 0 goes to the 8910 #0 BC1 pin */
@@ -139,7 +138,7 @@ static WRITE8_HANDLER( zaccaria_port0b_w )
 		if (last & 0x01)
 			active_8910 = 0;
 	}
-	/* bit 3 goes to 8910 #1 BDIR pin  */
+	/* bit 3 goes to 8910 #1 BDIR pin */
 	if ((last & 0x08) == 0x08 && (data & 0x08) == 0x00)
 	{
 		/* bit 2 goes to the 8910 #1 BC1 pin */
@@ -185,22 +184,24 @@ static WRITE8_HANDLER( zaccaria_port1b_w )
 {
 	port1b = data;
 
-	// bit 0 = /RS
+	/* bit 0 = /RS */
 
-	// bit 1 = /WS
+	/* bit 1 = /WS */
 	if (~data & 2) tms5220_data_w(0,port1a);
 
-	// bit 3 = "ACS" (goes, inverted, to input port 6 bit 3)
+	/* bit 3 = "ACS" (goes, inverted, to input port 6 bit 3) */
 	acs = ~data & 0x08;
 
-	// bit 4 = led (for testing?)
+	/* bit 4 = led (for testing?) */
 	set_led_status(0,~data & 0x10);
 }
 
 static READ8_HANDLER( zaccaria_ca2_r )
 {
-// TODO: this doesn't work, why?
-//  return !tms5220_ready_r();
+/*
+ * TODO: this doesn't work, why?
+ *  return !tms5220_ready_r();
+ */
 
 static int counter;
 counter = (counter+1) & 0x0f;
@@ -717,12 +718,6 @@ static MACHINE_DRIVER_START( zaccaria )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( monymony )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */

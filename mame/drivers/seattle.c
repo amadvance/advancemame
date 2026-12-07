@@ -1,188 +1,180 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Driver for Atari/Midway Phoenix/Seattle/Flagstaff hardware games
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Wayne Gretzky's 3d Hockey    [Phoenix, Atari, ~100MHz, 4MB RAM, 1xTMU]
-
-        * Bio Freaks                   [Seattle, Midway, ???MHz, 8MB RAM, 1xTMU]
-        * CarnEvil                     [Seattle, Midway, 150MHz, 8MB RAM, 1xTMU]
-        * NFL Blitz                    [Seattle, Midway, 150MHz, 8MB RAM, 1xTMU]
-        * NFL Blitz 99                 [Seattle, Midway, 150MHz, 8MB RAM, 1xTMU]
-        * NFL Blitz 2000               [Seattle, Midway, 150MHz, 8MB RAM, 1xTMU]
-        * Mace: The Dark Age           [Seattle, Atari,  200MHz, 8MB RAM, 1xTMU]
-
-        * California Speed             [Seattle + Widget, Atari, 150MHz, 8MB RAM, 1xTMU]
-        * Vapor TRX                    [Seattle + Widget, Atari, 192MHz, 8MB RAM, 1xTMU]
-        * Hyperdrive                   [Seattle + Widget, Midway, 200MHz, 8MB RAM, 1xTMU]
-
-        * San Francisco Rush           [Flagstaff, Atari, 192MHz, 2xTMU]
-        * San Francisco Rush: The Rock [Flagstaff, Atari, 192MHz, 8MB RAM, 2xTMU]
-
-    Known bugs:
-        * Carnevil: lets you set the flash brightness; need to emulate that
-
-***************************************************************************
-
-    Phoenix hardware main board:
-
-        * 100MHz R4700 main CPU (50MHz system clock)
-        * Galileo GT64010 system controller
-        * National Semiconductor PC87415 IDE controller
-        * 3dfx FBI with 2MB frame buffer
-        * 3dfx TMU with 4MB txture memory
-        * Midway I/O ASIC
-        * 4MB DRAM for main CPU
-        * 512KB boot ROM
-        * 16MHz ADSP 2115 audio CPU
-        * 4MB DRAM for audio CPU
-        * 32KB boot ROM
-
-    Seattle hardware main board:
-
-        * 144MHz/150MHz/192MHz/200MHz R5000 main CPU (system clock 48MHz/50MHz)
-        * Galileo GT64010 system controller
-        * National Semiconductor PC87415 IDE controller
-        * 3dfx FBI with 2MB frame buffer
-        * 3dfx TMU with 4MB txture memory
-        * Midway I/O ASIC
-        * 8MB DRAM for main CPU
-        * 512KB boot ROM
-        * 16MHz ADSP 2115 audio CPU
-        * 4MB DRAM for audio CPU
-        * 32KB boot ROM
-
-    Flagstaff hardware main board:
-
-        * 200MHz R5000 main CPU (system clock 50MHz)
-        * Galileo GT64010 system controller
-        * National Semiconductor PC87415 IDE controller
-        * SMC91C94 ethernet controller
-        * ADC0848 8 x A-to-D converters
-        * 3dfx FBI with 2MB frame buffer
-        * 2 x 3dfx TMU with 4MB txture memory
-        * Midway I/O ASIC
-        * 8MB DRAM for main CPU
-        * 512KB boot ROM
-        * 33MHz TMS32C031 audio CPU
-        * 8MB ROM space for audio CPU
-        * 512KB boot ROM
-
-    Widget board:
-
-        * SMC91C94 ethernet controller
-        * ADC0848 8 x A-to-D converters
-
-***************************************************************************
-
-    Blitz '99 board:
-
-    Seattle 5770-15206-08
-        1x R5000 CPU (heatsink covering part numbers)
-        1x Midway 5410-14589-00 IO chip
-        1x Midway 5410-14590-00 ??
-        1x Midway 5410-15349-00 Orbit 61142A ??
-        1x ADSP-2115
-        1x Midway security PIC Blitz 99 25" 481xxxxxx (U96)
-        1x mid sized QFP (Galileo?) has heatsink (u86)
-        1x mid sized QFP (PixelFX?) heakstink (u17)
-        1x mid sized QFP, smaller (TexelFX?) heatsink (u87)
-        12x v53c16258hk40 256Kx16 RAM (near Voodoo section)
-        1x PC87415VCG IDE controller
-        1x lh52256cn-70ll RAM  (near Galileo)
-        1x 7can2 4k (unknown Texas Instruments SOIC)
-        2x IDT 7201 LA 35J  (512x9 Async FIFO)
-        1x DS232AS serial port chip
-        1x Altera PLCC Seattle A-21859 (u50)
-        1x Altera PLCC PAD_C1 (u60)
-        3x IS61C256AH-15 (32Kx8 SRAM) near ADSP
-        1x TMS418160ADZ (1Meg x 16 RAM) near ADSP
-        4x TMS418160ADZ (1Meg x 16 RAM) near CPU
-        1x TVP3409-17OCFN (3dfx DAC?)
-        1xAD1866 audio DAC
-        1x Maxim max693acwe (watchdog) near 2325 battery and Midway IO chip
-        4MHz crystal attached to security PIC
-        14.31818MHz crystal near 3dfx DAC
-        16MHz crystal attached to ADSP
-        16.6667MHz crystal near Midway IO chip
-        33.3333MHz crystal near IDE chip and Galileo(PCI bus I assume)
-        50MHz crystal near CPU
-
-    Boot ROM-1.3
-    Sound ROM-1.02
-
-    Connectors:
-        P2 and P6 look like PCI slots, but with no connectors soldered in, near
-            3dfx/Galileo/IDE section.
-        P19 is for the Daisy Dukes widget board(used by Cal Speed), and maybe
-            the Carnevil gun board.
-        P28 is a large 120 pin connector that is not populated, right next to
-            the CPU.
-        P20 is a 10 pin connector labeled "factory test".
-        P1 is a 5 pin unpopulated connector marked "snd in" no idea what it
-            would be for.
-        P11 is a 5 pin connector marked "snd out" for line level stereo output.
-        P25 is a standard IDE connector marked "Disk Drive" P15 is a laptop
-            sized IDE connection right next to it.
-        P9 and P10 are 14 pin connectors marked "Player 3 I/O" and player 4
-            respectively.
-        P16 is a 6 pin marked "Aux in"
-        P3 is a 6 pin marked "Bill in"
-        P8 is a 14 pin marked "Aux Latched Outputs"
-        P22 is a 9 pin marked "serial port"
-
-***************************************************************************
-
-    Interrupt summary:
-
-                        __________
-    UART clear-to-send |          |                     __________
-    -------(0x2000)--->|          |   Ethernet/Widget  |          |
-                       |          |   ----(IRQ3/4/5)-->|          |
-    UART data ready    |          |                    |          |
-    -------(0x1000)--->|          |                    |          |
-                       |          |   VSYNC            |          |
-    Main-to-sound empty|  IOASIC  |   ----(IRQ3/4/5)-->|          |
-    -------(0x0080)--->|          |                    |          |
-                       |          |                    |          |
-    Sound-to-main full |          |   IDE Controller   |   CPU    |
-    -------(0x0040)--->|          |   -------(IRQ2)--->|          |
-                       |          |                    |          |
-    Sound FIFO empty   |          |                    |          |
-    -------(0x0008)--->|          |   IOASIC Summary   |          |
-                       |__________|----------(IRQ1)--->|          |
-                                                       |          |
-                        __________                     |          |
-    Timer 3            |          |   Galileo Summary  |          |
-    -------(0x0800)--->|          |----------(IRQ0)--->|          |
-                       |          |                    |__________|
-    Timer 2            |          |
-    -------(0x0400)--->|          |
-                       |          |
-    Timer 1            |          |
-    -------(0x0200)--->|          |
-                       |          |
-    Timer 0            |          |
-    -------(0x0100)--->|          |
-                       | Galileo  |
-    DMA channel 3      |          |
-    -------(0x0080)--->|          |
-                       |          |
-    DMA channel 2      |          |
-    -------(0x0040)--->|          |
-                       |          |
-    DMA channel 1      |          |
-    -------(0x0020)--->|          |
-                       |          |
-    DMA channel 0      |          |
-    -------(0x0010)--->|          |
-                       |__________|
-
-**************************************************************************/
+/*
+ * Driver for Atari/Midway Phoenix/Seattle/Flagstaff hardware games
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Wayne Gretzky's 3d Hockey    [Phoenix, Atari, ~100MHz, 4MB RAM, 1xTMU]
+ *
+ *     * Bio Freaks                   [Seattle, Midway, ???MHz, 8MB RAM, 1xTMU]
+ *     * CarnEvil                     [Seattle, Midway, 150MHz, 8MB RAM, 1xTMU]
+ *     * NFL Blitz                    [Seattle, Midway, 150MHz, 8MB RAM, 1xTMU]
+ *     * NFL Blitz 99                 [Seattle, Midway, 150MHz, 8MB RAM, 1xTMU]
+ *     * NFL Blitz 2000               [Seattle, Midway, 150MHz, 8MB RAM, 1xTMU]
+ *     * Mace: The Dark Age           [Seattle, Atari,  200MHz, 8MB RAM, 1xTMU]
+ *
+ *     * California Speed             [Seattle + Widget, Atari, 150MHz, 8MB RAM, 1xTMU]
+ *     * Vapor TRX                    [Seattle + Widget, Atari, 192MHz, 8MB RAM, 1xTMU]
+ *     * Hyperdrive                   [Seattle + Widget, Midway, 200MHz, 8MB RAM, 1xTMU]
+ *
+ *     * San Francisco Rush           [Flagstaff, Atari, 192MHz, 2xTMU]
+ *     * San Francisco Rush: The Rock [Flagstaff, Atari, 192MHz, 8MB RAM, 2xTMU]
+ *
+ * Known bugs:
+ *     * Carnevil: lets you set the flash brightness; need to emulate that
+ *
+ * Phoenix hardware main board:
+ *
+ *     * 100MHz R4700 main CPU (50MHz system clock)
+ *     * Galileo GT64010 system controller
+ *     * National Semiconductor PC87415 IDE controller
+ *     * 3dfx FBI with 2MB frame buffer
+ *     * 3dfx TMU with 4MB txture memory
+ *     * Midway I/O ASIC
+ *     * 4MB DRAM for main CPU
+ *     * 512KB boot ROM
+ *     * 16MHz ADSP 2115 audio CPU
+ *     * 4MB DRAM for audio CPU
+ *     * 32KB boot ROM
+ *
+ * Seattle hardware main board:
+ *
+ *     * 144MHz/150MHz/192MHz/200MHz R5000 main CPU (system clock 48MHz/50MHz)
+ *     * Galileo GT64010 system controller
+ *     * National Semiconductor PC87415 IDE controller
+ *     * 3dfx FBI with 2MB frame buffer
+ *     * 3dfx TMU with 4MB txture memory
+ *     * Midway I/O ASIC
+ *     * 8MB DRAM for main CPU
+ *     * 512KB boot ROM
+ *     * 16MHz ADSP 2115 audio CPU
+ *     * 4MB DRAM for audio CPU
+ *     * 32KB boot ROM
+ *
+ * Flagstaff hardware main board:
+ *
+ *     * 200MHz R5000 main CPU (system clock 50MHz)
+ *     * Galileo GT64010 system controller
+ *     * National Semiconductor PC87415 IDE controller
+ *     * SMC91C94 ethernet controller
+ *     * ADC0848 8 x A-to-D converters
+ *     * 3dfx FBI with 2MB frame buffer
+ *     * 2 x 3dfx TMU with 4MB txture memory
+ *     * Midway I/O ASIC
+ *     * 8MB DRAM for main CPU
+ *     * 512KB boot ROM
+ *     * 33MHz TMS32C031 audio CPU
+ *     * 8MB ROM space for audio CPU
+ *     * 512KB boot ROM
+ *
+ * Widget board:
+ *
+ *     * SMC91C94 ethernet controller
+ *     * ADC0848 8 x A-to-D converters
+ *
+ * Blitz '99 board:
+ *
+ * Seattle 5770-15206-08
+ *     1x R5000 CPU (heatsink covering part numbers)
+ *     1x Midway 5410-14589-00 IO chip
+ *     1x Midway 5410-14590-00 ??
+ *     1x Midway 5410-15349-00 Orbit 61142A ??
+ *     1x ADSP-2115
+ *     1x Midway security PIC Blitz 99 25" 481xxxxxx (U96)
+ *     1x mid sized QFP (Galileo?) has heatsink (u86)
+ *     1x mid sized QFP (PixelFX?) heakstink (u17)
+ *     1x mid sized QFP, smaller (TexelFX?) heatsink (u87)
+ *     12x v53c16258hk40 256Kx16 RAM (near Voodoo section)
+ *     1x PC87415VCG IDE controller
+ *     1x lh52256cn-70ll RAM  (near Galileo)
+ *     1x 7can2 4k (unknown Texas Instruments SOIC)
+ *     2x IDT 7201 LA 35J  (512x9 Async FIFO)
+ *     1x DS232AS serial port chip
+ *     1x Altera PLCC Seattle A-21859 (u50)
+ *     1x Altera PLCC PAD_C1 (u60)
+ *     3x IS61C256AH-15 (32Kx8 SRAM) near ADSP
+ *     1x TMS418160ADZ (1Meg x 16 RAM) near ADSP
+ *     4x TMS418160ADZ (1Meg x 16 RAM) near CPU
+ *     1x TVP3409-17OCFN (3dfx DAC?)
+ *     1xAD1866 audio DAC
+ *     1x Maxim max693acwe (watchdog) near 2325 battery and Midway IO chip
+ *     4MHz crystal attached to security PIC
+ *     14.31818MHz crystal near 3dfx DAC
+ *     16MHz crystal attached to ADSP
+ *     16.6667MHz crystal near Midway IO chip
+ *     33.3333MHz crystal near IDE chip and Galileo(PCI bus I assume)
+ *     50MHz crystal near CPU
+ *
+ * Boot ROM-1.3
+ * Sound ROM-1.02
+ *
+ * Connectors:
+ *     P2 and P6 look like PCI slots, but with no connectors soldered in, near
+ *         3dfx/Galileo/IDE section.
+ *     P19 is for the Daisy Dukes widget board(used by Cal Speed), and maybe
+ *         the Carnevil gun board.
+ *     P28 is a large 120 pin connector that is not populated, right next to
+ *         the CPU.
+ *     P20 is a 10 pin connector labeled "factory test".
+ *     P1 is a 5 pin unpopulated connector marked "snd in" no idea what it
+ *         would be for.
+ *     P11 is a 5 pin connector marked "snd out" for line level stereo output.
+ *     P25 is a standard IDE connector marked "Disk Drive" P15 is a laptop
+ *         sized IDE connection right next to it.
+ *     P9 and P10 are 14 pin connectors marked "Player 3 I/O" and player 4
+ *         respectively.
+ *     P16 is a 6 pin marked "Aux in"
+ *     P3 is a 6 pin marked "Bill in"
+ *     P8 is a 14 pin marked "Aux Latched Outputs"
+ *     P22 is a 9 pin marked "serial port"
+ *
+ * Interrupt summary:
+ *
+ *                     __________
+ * UART clear-to-send |          |                     __________
+ * -------(0x2000)--->|          |   Ethernet/Widget  |          |
+ *                    |          |   ----(IRQ3/4/5)-->|          |
+ * UART data ready    |          |                    |          |
+ * -------(0x1000)--->|          |                    |          |
+ *                    |          |   VSYNC            |          |
+ * Main-to-sound empty|  IOASIC  |   ----(IRQ3/4/5)-->|          |
+ * -------(0x0080)--->|          |                    |          |
+ *                    |          |                    |          |
+ * Sound-to-main full |          |   IDE Controller   |   CPU    |
+ * -------(0x0040)--->|          |   -------(IRQ2)--->|          |
+ *                    |          |                    |          |
+ * Sound FIFO empty   |          |                    |          |
+ * -------(0x0008)--->|          |   IOASIC Summary   |          |
+ *                    |__________|----------(IRQ1)--->|          |
+ *                                                    |          |
+ *                     __________                     |          |
+ * Timer 3            |          |   Galileo Summary  |          |
+ * -------(0x0800)--->|          |----------(IRQ0)--->|          |
+ *                    |          |                    |__________|
+ * Timer 2            |          |
+ * -------(0x0400)--->|          |
+ *                    |          |
+ * Timer 1            |          |
+ * -------(0x0200)--->|          |
+ *                    |          |
+ * Timer 0            |          |
+ * -------(0x0100)--->|          |
+ *                    | Galileo  |
+ * DMA channel 3      |          |
+ * -------(0x0080)--->|          |
+ *                    |          |
+ * DMA channel 2      |          |
+ * -------(0x0040)--->|          |
+ *                    |          |
+ * DMA channel 1      |          |
+ * -------(0x0020)--->|          |
+ *                    |          |
+ * DMA channel 0      |          |
+ * -------(0x0010)--->|          |
+ *                    |__________|
+ */
 
 #include "driver.h"
 #include "cpu/adsp2100/adsp2100.h"
@@ -196,12 +188,6 @@
 
 
 
-/*************************************
- *
- *  Debugging constants
- *
- *************************************/
-
 #define LOG_GALILEO			(0)
 #define LOG_TIMERS			(0)
 #define LOG_DMA				(0)
@@ -209,12 +195,6 @@
 #define LOG_WIDGET			(0)
 
 
-
-/*************************************
- *
- *  Core constants
- *
- *************************************/
 
 #define SYSTEM_CLOCK			50000000
 #define TIMER_CLOCK				(TIME_IN_HZ(SYSTEM_CLOCK))
@@ -236,12 +216,6 @@
 #define VBLANK_IRQ_SHIFT		(7)
 
 
-
-/*************************************
- *
- *  Galileo constants
- *
- *************************************/
 
 #define DMA_SECS_PER_BYTE	(TIME_IN_HZ(SYSTEM_CLOCK))
 
@@ -360,12 +334,6 @@
 
 
 
-/*************************************
- *
- *  Widget board constants
- *
- *************************************/
-
 /* Widget registers */
 #define WREG_ETHER_ADDR		(0x00/4)
 #define WREG_INTERRUPT		(0x04/4)
@@ -377,12 +345,6 @@
 #define WINT_ETHERNET_SHIFT	(2)
 
 
-
-/*************************************
- *
- *  Structures
- *
- *************************************/
 
 struct galileo_timer
 {
@@ -423,12 +385,6 @@ struct widget_data
 
 
 
-/*************************************
- *
- *  Local variables
- *
- *************************************/
-
 static UINT32 *rambase;
 static UINT32 *rombase;
 
@@ -467,12 +423,6 @@ static UINT32 cmos_write_enabled;
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void vblank_assert(int state);
 static void update_vblank_irq(void);
 static void galileo_reset(void);
@@ -483,12 +433,6 @@ static void widget_reset(void);
 static void update_widget_irq(void);
 
 
-
-/*************************************
- *
- *  Video start and update
- *
- *************************************/
 
 static VIDEO_START( seattle )
 {
@@ -520,12 +464,6 @@ static VIDEO_UPDATE( seattle )
 }
 
 
-
-/*************************************
- *
- *  Machine init
- *
- *************************************/
 
 static MACHINE_RESET( seattle )
 {
@@ -583,12 +521,6 @@ static MACHINE_RESET( seattle )
 
 
 
-/*************************************
- *
- *  IDE interrupts
- *
- *************************************/
-
 static void ide_interrupt(int state)
 {
 	cpunum_set_input_line(0, IDE_IRQ_NUM, state);
@@ -601,12 +533,6 @@ static struct ide_interface ide_intf =
 };
 
 
-
-/*************************************
- *
- *  Ethernet interrupts
- *
- *************************************/
 
 static void ethernet_interrupt(int state)
 {
@@ -629,24 +555,12 @@ static struct smc91c9x_interface ethernet_intf =
 
 
 
-/*************************************
- *
- *  I/O ASIC interrupts
- *
- *************************************/
-
 static void ioasic_irq(int state)
 {
 	cpunum_set_input_line(0, IOASIC_IRQ_NUM, state);
 }
 
 
-
-/*************************************
- *
- *  Configurable interrupts
- *
- *************************************/
 
 static READ32_HANDLER( interrupt_state_r )
 {
@@ -723,12 +637,6 @@ static WRITE32_HANDLER( seattle_interrupt_enable_w )
 
 
 
-/*************************************
- *
- *  VBLANK interrupts
- *
- *************************************/
-
 static void update_vblank_irq(void)
 {
 	int state = CLEAR_LINE;
@@ -767,12 +675,6 @@ static void vblank_assert(int state)
 
 
 
-/*************************************
- *
- *  PCI bridge accesses
- *
- *************************************/
-
 static UINT32 pci_bridge_r(UINT8 reg, UINT8 type)
 {
 	UINT32 result = galileo.pci_bridge_regs[reg];
@@ -802,12 +704,6 @@ static void pci_bridge_w(UINT8 reg, UINT8 type, UINT32 data)
 }
 
 
-
-/*************************************
- *
- *  PCI 3dfx accesses
- *
- *************************************/
 
 static UINT32 pci_3dfx_r(UINT8 reg, UINT8 type)
 {
@@ -852,12 +748,6 @@ static void pci_3dfx_w(UINT8 reg, UINT8 type, UINT32 data)
 
 
 
-/*************************************
- *
- *  PCI IDE accesses
- *
- *************************************/
-
 static UINT32 pci_ide_r(UINT8 reg, UINT8 type)
 {
 	UINT32 result = galileo.pci_ide_regs[reg];
@@ -887,12 +777,6 @@ static void pci_ide_w(UINT8 reg, UINT8 type, UINT32 data)
 }
 
 
-
-/*************************************
- *
- *  Galileo timers & interrupts
- *
- *************************************/
 
 static void update_galileo_irqs(void)
 {
@@ -932,12 +816,6 @@ static void galileo_timer_callback(int which)
 }
 
 
-
-/*************************************
- *
- *  Galileo DMA handler
- *
- *************************************/
 
 static int galileo_dma_fetch_next(int which)
 {
@@ -1072,12 +950,6 @@ static void galileo_perform_dma(int which)
 
 
 
-/*************************************
- *
- *  Galileo system controller
- *
- *************************************/
-
 static void galileo_reset(void)
 {
 	memset(&galileo.reg, 0, sizeof(galileo.reg));
@@ -1115,7 +987,7 @@ static READ32_HANDLER( galileo_r )
 		}
 
 		case GREG_PCI_COMMAND:
-			// code at 40188 loops until this returns non-zero in bit 0
+			/* code at 40188 loops until this returns non-zero in bit 0 */
 			result = 0x0001;
 			break;
 
@@ -1152,8 +1024,6 @@ static READ32_HANDLER( galileo_r )
 		case GREG_INT_STATE:
 		case GREG_INT_MASK:
 		case GREG_TIMER_CONTROL:
-//          if (LOG_GALILEO)
-//              logerror("%08X:Galileo read from offset %03X = %08X\n", activecpu_get_pc(), offset*4, result);
 			break;
 
 		default:
@@ -1301,12 +1171,6 @@ static WRITE32_HANDLER( galileo_w )
 
 
 
-/*************************************
- *
- *  Voodoo handling
- *
- *************************************/
-
 static WRITE32_HANDLER( seattle_voodoo_w )
 {
 	/* if we're not stalled, just write and get out */
@@ -1390,12 +1254,6 @@ static void voodoo_stall(int stall)
 
 
 
-/*************************************
- *
- *  Analog input handling (ADC0848)
- *
- *************************************/
-
 static READ32_HANDLER( analog_port_r )
 {
 	return pending_analog_read;
@@ -1409,8 +1267,10 @@ static WRITE32_HANDLER( analog_port_w )
 	int index = data & 7;
 	int value = readinputport(4 + index);
 
-	/* the game drives the wheel with force feedback during the calibration and expects the
-	   steering to move: without a real wheel it fails with "steering wheel not responding" */
+	/*
+	 * the game drives the wheel with force feedback during the calibration and expects the
+	 * steering to move: without a real wheel it fails with "steering wheel not responding"
+	 */
 	if (!wheel_calibrated && (wheel_force > 20 || wheel_force < -20))
 	{
 		int minval = (index == wheel_channel) ? 0x10 : 0x00;
@@ -1456,12 +1316,6 @@ static void widget_output_w(UINT32 data)
 }
 
 
-
-/*************************************
- *
- *  CarnEvil gun handling
- *
- *************************************/
 
 INLINE void get_crosshair_xy(int player, int *x, int *y)
 {
@@ -1538,12 +1392,6 @@ static WRITE32_HANDLER( carnevil_gun_w )
 
 
 
-/*************************************
- *
- *  Ethernet access
- *
- *************************************/
-
 static READ32_HANDLER( ethernet_r )
 {
 	if (!(offset & 8))
@@ -1562,12 +1410,6 @@ static WRITE32_HANDLER( ethernet_w )
 }
 
 
-
-/*************************************
- *
- *  Widget board access
- *
- *************************************/
 
 static void widget_reset(void)
 {
@@ -1656,12 +1498,6 @@ static WRITE32_HANDLER( widget_w )
 
 
 
-/*************************************
- *
- *  CMOS access
- *
- *************************************/
-
 static WRITE32_HANDLER( cmos_w )
 {
 	if (cmos_write_enabled)
@@ -1688,12 +1524,6 @@ static READ32_HANDLER( cmos_protect_r )
 }
 
 
-
-/*************************************
- *
- *  Misc accesses
- *
- *************************************/
 
 static WRITE32_HANDLER( seattle_watchdog_w )
 {
@@ -1729,89 +1559,77 @@ static WRITE32_HANDLER( status_leds_w )
 
 
 
-/*************************************
- *
- *  Memory maps
- *
- *************************************/
-
 /*
+ *     WG3DH config:
+ *
+ * RAS[1:0] = 00000000-007FFFFF
+ *   RAS[0] = 00000000-001FFFFF
+ *   RAS[1] = 00200000-003FFFFF
+ *
+ * RAS[3:2] = 04000000-07FFFFFF
+ *   RAS[2] = 04000000-05FFFFFF
+ *   RAS[3] = 06000000-07FFFFFF
+ *
+ * PCI I/O  = 0A000000-0BFFFFFF
+ * PCI Mem  = 08000000-09FFFFFF
+ *
+ *  CS[2:0] = 10000000-15FFFFFF
+ *    CS[0] = 10000000-11FFFFFF
+ *    CS[1] = 12000000-13FFFFFF
+ *    CS[2] = 14000000-15FFFFFF
+ *
+ *  CS[3]/B = 16000000-1FFFFFFF
+ *    CS[3] = 16000000-17FFFFFF
+ *
+ *     Carnevil config:
+ *
+ * RAS[1:0] = 00000000-03FFFFFF
+ *   RAS[0] = 00000000-00BFFFFF
+ *   RAS[1] = 00100000-03FFFFFF
+ *
+ * RAS[3:2] = 04000000-07FFFFFF
+ *   RAS[2] = 04000000-05FFFFFF
+ *   RAS[3] = 06000000-07FFFFFF
+ *
+ * PCI I/O  = 0A000000-0BFFFFFF
+ * PCI Mem  = 08000000-09FFFFFF
+ *
+ *  CS[2:0] = 10000000-15FFFFFF
+ *    CS[0] = 10000000-11FFFFFF
+ *    CS[1] = 12000000-13FFFFFF
+ *    CS[2] = 14000000-15FFFFFF
+ *
+ *  CS[3]/B = 16000000-1FFFFFFF
+ *    CS[3] = 16000000-17FFFFFF
+ *
+ *     SFRush config:
+ *
+ * RAS[1:0] = 00000000-007FFFFF
+ *   RAS[0] = 00000000-007FFFFF
+ *   RAS[1] = 00080000-00AFFFFF
+ *
+ * RAS[3:2] = 04000000-07FFFFFF
+ *   RAS[2] = 04000000-05FFFFFF
+ *   RAS[3] = 06000000-07FFFFFF
+ *
+ * PCI I/O  = 0A000000-0BFFFFFF
+ * PCI Mem  = 08000000-09FFFFFF
+ *
+ *  CS[2:0] = 10000000-15FFFFFF
+ *    CS[0] = 10000000-11FFFFFF
+ *    CS[1] = 12000000-13FFFFFF
+ *    CS[2] = 14000000-15FFFFFF
+ *
+ *  CS[3]/B = 16000000-1FFFFFFF
+ *    CS[3] = 16000000-17FFFFFF
+ */
 
-    WG3DH config:
-
-RAS[1:0] = 00000000-007FFFFF
-  RAS[0] = 00000000-001FFFFF
-  RAS[1] = 00200000-003FFFFF
-
-RAS[3:2] = 04000000-07FFFFFF
-  RAS[2] = 04000000-05FFFFFF
-  RAS[3] = 06000000-07FFFFFF
-
-PCI I/O  = 0A000000-0BFFFFFF
-PCI Mem  = 08000000-09FFFFFF
-
- CS[2:0] = 10000000-15FFFFFF
-   CS[0] = 10000000-11FFFFFF
-   CS[1] = 12000000-13FFFFFF
-   CS[2] = 14000000-15FFFFFF
-
- CS[3]/B = 16000000-1FFFFFFF
-   CS[3] = 16000000-17FFFFFF
-
-
-
-    Carnevil config:
-
-RAS[1:0] = 00000000-03FFFFFF
-  RAS[0] = 00000000-00BFFFFF
-  RAS[1] = 00100000-03FFFFFF
-
-RAS[3:2] = 04000000-07FFFFFF
-  RAS[2] = 04000000-05FFFFFF
-  RAS[3] = 06000000-07FFFFFF
-
-PCI I/O  = 0A000000-0BFFFFFF
-PCI Mem  = 08000000-09FFFFFF
-
- CS[2:0] = 10000000-15FFFFFF
-   CS[0] = 10000000-11FFFFFF
-   CS[1] = 12000000-13FFFFFF
-   CS[2] = 14000000-15FFFFFF
-
- CS[3]/B = 16000000-1FFFFFFF
-   CS[3] = 16000000-17FFFFFF
-
-
-
-    SFRush config:
-
-RAS[1:0] = 00000000-007FFFFF
-  RAS[0] = 00000000-007FFFFF
-  RAS[1] = 00080000-00AFFFFF
-
-RAS[3:2] = 04000000-07FFFFFF
-  RAS[2] = 04000000-05FFFFFF
-  RAS[3] = 06000000-07FFFFFF
-
-PCI I/O  = 0A000000-0BFFFFFF
-PCI Mem  = 08000000-09FFFFFF
-
- CS[2:0] = 10000000-15FFFFFF
-   CS[0] = 10000000-11FFFFFF
-   CS[1] = 12000000-13FFFFFF
-   CS[2] = 14000000-15FFFFFF
-
- CS[3]/B = 16000000-1FFFFFFF
-   CS[3] = 16000000-17FFFFFF
-
-*/
-
-/*
-	With fast RAM (mips3_add_fastram) the CPU writes the RAM directly; this
-	handler then only sees the other writers, the IDE and Galileo DMA, which
-	load the game's code from the disk. Code that the recompiler translated
-	must be dropped when they overwrite it.
-*/
+/**
+ * With fast RAM (mips3_add_fastram) the CPU writes the RAM directly; this
+ * handler then only sees the other writers, the IDE and Galileo DMA, which
+ * load the game's code from the disk. Code that the recompiler translated
+ * must be dropped when they overwrite it.
+ */
 static WRITE32_HANDLER( seattle_ram_w )
 {
 	COMBINE_DATA(&rambase[offset]);
@@ -1820,10 +1638,10 @@ static WRITE32_HANDLER( seattle_ram_w )
 
 static ADDRESS_MAP_START( seattle_map, ADDRESS_SPACE_PROGRAM, 32 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
-	AM_RANGE(0x00000000, 0x007fffff) AM_READ(MRA32_RAM) AM_WRITE(seattle_ram_w) AM_BASE(&rambase)	// wg3dh only has 4MB; sfrush, blitz99 8MB
+	AM_RANGE(0x00000000, 0x007fffff) AM_READ(MRA32_RAM) AM_WRITE(seattle_ram_w) AM_BASE(&rambase)	/* wg3dh only has 4MB; sfrush, blitz99 8MB */
 	AM_RANGE(0x08000000, 0x08ffffff) AM_READWRITE(voodoo_0_r, seattle_voodoo_w)
 	AM_RANGE(0x0a000000, 0x0a0003ff) AM_READWRITE(ide_controller32_0_r, ide_controller32_0_w)
-	AM_RANGE(0x0a00040c, 0x0a00040f) AM_NOP						// IDE-related, but annoying
+	AM_RANGE(0x0a00040c, 0x0a00040f) AM_NOP						/* IDE-related, but annoying */
 	AM_RANGE(0x0a000f00, 0x0a000f07) AM_READWRITE(ide_bus_master32_0_r, ide_bus_master32_0_w)
 	AM_RANGE(0x0c000000, 0x0c000fff) AM_READWRITE(galileo_r, galileo_w)
 	AM_RANGE(0x13000000, 0x13000003) AM_WRITE(asic_fifo_w)
@@ -1844,13 +1662,9 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Common input ports
- *
- *************************************/
-
-/* the gear shifter stays in the selected gear, starting from the first one */
+/**
+ * The gear shifter stays in the selected gear, starting from the first one
+ */
 static UINT32 gearshift_r(void *param)
 {
 	static UINT32 gear = 1;
@@ -1970,12 +1784,6 @@ INPUT_PORTS_START( seattle_common )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 INPUT_PORTS_START( wg3dh )
 	PORT_INCLUDE(seattle_common)
@@ -2262,14 +2070,11 @@ INPUT_PORTS_START( blitz )
 	PORT_DIPSETTING(      0x0009, "Mode 3" )
 	PORT_DIPSETTING(      0x0002, "Mode 4" )
 	PORT_DIPSETTING(      0x000c, "Mode ECA" )
-//  PORT_DIPSETTING(      0x0004, "Not Used 1" )        /* Marked as Unused in the manual */
-//  PORT_DIPSETTING(      0x0008, "Not Used 2" )        /* Marked as Unused in the manual */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ))
 	PORT_DIPNAME( 0x0030, 0x0030, "Curency Type" )
 	PORT_DIPSETTING(      0x0030, DEF_STR( USA ) )
 	PORT_DIPSETTING(      0x0020, DEF_STR( French ) )
 	PORT_DIPSETTING(      0x0010, DEF_STR( German ) )
-//  PORT_DIPSETTING(      0x0000, "Not Used" )      /* Marked as Unused in the manual */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ))
 	PORT_DIPNAME( 0x0040, 0x0000, DEF_STR( Unknown ))	/* Marked as Unused in the manual */
 	PORT_DIPSETTING(      0x0040, DEF_STR( Off ) )
@@ -2283,8 +2088,6 @@ INPUT_PORTS_START( blitz )
 	PORT_DIPNAME( 0x0600, 0x0200, "Graphics Mode" )
 	PORT_DIPSETTING(      0x0200, "512x385 @ 25KHz" )
 	PORT_DIPSETTING(      0x0400, "512x256 @ 15KHz" )
-//  PORT_DIPSETTING(      0x0600, "0" )         /* Marked as Unused in the manual */
-//  PORT_DIPSETTING(      0x0000, "3" )         /* Marked as Unused in the manual */
 	PORT_DIPNAME( 0x1800, 0x1800, "Graphics Speed" )
 	PORT_DIPSETTING(      0x0000, "45 MHz" )
 	PORT_DIPSETTING(      0x0800, "47 MHz" )
@@ -2336,8 +2139,10 @@ INPUT_PORTS_START( blitz99 )
 	PORT_DIPSETTING(      0x001a, "German 3" )
 	PORT_DIPSETTING(      0x0018, "German 4" )
 	PORT_DIPSETTING(      0x0016, "German 5" )
-//  PORT_DIPSETTING(      0x0014, "German 5" )
-//  PORT_DIPSETTING(      0x0012, "German 5" )
+/*
+ * PORT_DIPSETTING(      0x0014, "German 5" )
+ * PORT_DIPSETTING(      0x0012, "German 5" )
+ */
 	PORT_DIPSETTING(      0x0010, "German ECA" )
 	PORT_DIPSETTING(      0x000e, "U.K. 1 ECA" )
 	PORT_DIPSETTING(      0x000c, "U.K. 2 ECA" )
@@ -2385,8 +2190,10 @@ INPUT_PORTS_START( carnevil )
 	PORT_DIPSETTING(      0x001a, "German 3" )
 	PORT_DIPSETTING(      0x0018, "German 4" )
 	PORT_DIPSETTING(      0x0016, "German 5" )
-//  PORT_DIPSETTING(      0x0014, "German 5" )
-//  PORT_DIPSETTING(      0x0012, "German 5" )
+/*
+ * PORT_DIPSETTING(      0x0014, "German 5" )
+ * PORT_DIPSETTING(      0x0012, "German 5" )
+ */
 	PORT_DIPSETTING(      0x0010, "German ECA" )
 	PORT_DIPSETTING(      0x000e, "U.K. 1" )
 	PORT_DIPSETTING(      0x000c, "U.K. 2" )
@@ -2406,10 +2213,12 @@ INPUT_PORTS_START( carnevil )
 	PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0600, 0x0400, "Resolution" )
-//  PORT_DIPSETTING(      0x0600, "0" )
-//  PORT_DIPSETTING(      0x0200, DEF_STR( Medium ) )
+/*
+ * PORT_DIPSETTING(      0x0600, "0" )
+ * PORT_DIPSETTING(      0x0200, DEF_STR( Medium ) )
+ */
 	PORT_DIPSETTING(      0x0400, DEF_STR( Low ) )
-//  PORT_DIPSETTING(      0x0000, "3" )
+/* PORT_DIPSETTING(      0x0000, "3" ) */
 	PORT_DIPNAME( 0x1800, 0x1800, "Graphics Speed" )
 	PORT_DIPSETTING(      0x0000, "45 MHz" )
 	PORT_DIPSETTING(      0x0800, "47 MHz" )
@@ -2568,12 +2377,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
-
 static struct mips3_config config =
 {
 	16384,		/* code cache size */
@@ -2657,12 +2460,6 @@ MACHINE_DRIVER_START( flagstaff )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( wg3dh )
 	ROM_REGION32_LE( 0x80000, REGION_USER1, 0 )	/* Boot Code Version L1.2 (10/8/96) */
@@ -2869,16 +2666,13 @@ ROM_END
 
 
 
-/*************************************
+/**
+ * Driver init
  *
- *  Driver init
- *
- *  The idle loop speedups are the MIPS3 hotspots of MAME 0.287, which
- *  replace the speedup handlers on the RAM: these are never called, as
- *  the CPU accesses the fast RAM directly.
- *
- *************************************/
-
+ * The idle loop speedups are the MIPS3 hotspots of MAME 0.287, which
+ * replace the speedup handlers on the RAM: these are never called, as
+ * the CPU accesses the fast RAM directly.
+ */
 static void init_common(int ioasic, int serialnum, int yearoffs, int config)
 {
 	/* initialize the subsystems */
@@ -3068,15 +2862,7 @@ static DRIVER_INIT( hyprdriv )
 
 
 
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
-
-/*
-    In MAME 0.287.
-*/
+/* In MAME 0.287. */
 
 /* Atari */
 GAME( 1996, wg3dh,    0,        phoenixsa,  wg3dh,    wg3dh,    ROT0, "Atari Games",  "Wayne Gretzky's 3D Hockey", 0 )
@@ -3097,9 +2883,9 @@ GAME( 1998, carnevil, 0,        carnevil,   carnevil, carnevil, ROT0, "Midway Ga
 GAME( 1998, hyprdriv, 0,        seattle200, hyprdriv, hyprdriv, ROT0, "Midway Games", "Hyperdrive", 0 )
 
 /*
-    In MAME 0.287, but with a different set: other dumps, other CHDs, or
-    the MAME ROMs combined differently. Same game and version as in MAME.
-*/
+ * In MAME 0.287, but with a different set: other dumps, other CHDs, or
+ * the MAME ROMs combined differently. Same game and version as in MAME.
+ */
 
 GAME( 1998, calspeda, calspeed, seattle150, calspeed, calspeed, ROT0, "Atari Games",  "California Speed (Version 1.0r7a 3/4/98)", 0 )
 GAME( 1998, vaportrp, vaportrx, vaportrx,   vaportrx, vaportrx, ROT0, "Atari Games",  "Vapor TRX (prototype)", 0 )

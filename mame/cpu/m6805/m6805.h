@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*** m6805: Portable 6805 emulator ******************************************/
+/*
+ * m6805: Portable 6805 emulator
+ */
 
 #ifndef _M6805_H
 #define _M6805_H
@@ -13,9 +15,6 @@ enum { M6805_PC=1, M6805_S, M6805_CC, M6805_A, M6805_X, M6805_IRQ_STATE };
 
 extern void m6805_get_info(UINT32 state, union cpuinfo *info);
 
-/****************************************************************************
- * 68705 section
- ****************************************************************************/
 #if (HAS_M68705)
 #define M68705_A					M6805_A
 #define M68705_PC					M6805_PC
@@ -31,9 +30,6 @@ extern void m6805_get_info(UINT32 state, union cpuinfo *info);
 extern void m68705_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
-/****************************************************************************
- * HD63705 section
- ****************************************************************************/
 #if (HAS_HD63705)
 #define HD63705_A					M6805_A
 #define HD63705_PC					M6805_PC
@@ -60,29 +56,25 @@ extern void m68705_get_info(UINT32 state, union cpuinfo *info);
 extern void hd63705_get_info(UINT32 state, union cpuinfo *info);
 #endif
 
-/****************************************************************************/
-/* Read a byte from given memory location                                   */
-/****************************************************************************/
+/* Read a byte from given memory location */
 /* ASG 971005 -- changed to program_read_byte_8/cpu_writemem16 */
 #define M6805_RDMEM(Addr) ((unsigned)program_read_byte_8(Addr))
 
-/****************************************************************************/
-/* Write a byte to given memory location                                    */
-/****************************************************************************/
+/* Write a byte to given memory location */
 #define M6805_WRMEM(Addr,Value) (program_write_byte_8(Addr,Value))
 
-/****************************************************************************/
-/* M6805_RDOP() is identical to M6805_RDMEM() except it is used for reading */
-/* opcodes. In case of system with memory mapped I/O, this function can be  */
-/* used to greatly speed up emulation                                       */
-/****************************************************************************/
+/*
+ * M6805_RDOP() is identical to M6805_RDMEM() except it is used for reading
+ * opcodes. In case of system with memory mapped I/O, this function can be
+ * used to greatly speed up emulation
+ */
 #define M6805_RDOP(Addr) ((unsigned)cpu_readop(Addr))
 
-/****************************************************************************/
-/* M6805_RDOP_ARG() is identical to M6805_RDOP() but it's used for reading  */
-/* opcode arguments. This difference can be used to support systems that    */
-/* use different encoding mechanisms for opcodes and opcode arguments       */
-/****************************************************************************/
+/*
+ * M6805_RDOP_ARG() is identical to M6805_RDOP() but it's used for reading
+ * opcode arguments. This difference can be used to support systems that
+ * use different encoding mechanisms for opcodes and opcode arguments
+ */
 #define M6805_RDOP_ARG(Addr) ((unsigned)cpu_readop_arg(Addr))
 
 #ifndef FALSE

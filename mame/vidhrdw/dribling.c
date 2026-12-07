@@ -1,22 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Model Racing Dribbling hardware
-
-***************************************************************************/
+/*
+ * Model Racing Dribbling hardware
+ */
 
 #include "driver.h"
 #include "dribling.h"
 
 
-/*************************************
- *
- *  Convert the palette PROM into
- *  a real palette
- *
- *************************************/
-
+/**
+ * Convert the palette PROM into
+ * a real palette
+ */
 PALETTE_INIT( dribling )
 {
 	const UINT8 *prom = memory_region(REGION_PROMS) + 0x400;
@@ -24,9 +19,9 @@ PALETTE_INIT( dribling )
 
 	for (i = 0; i < 256; i++)
 	{
-		int r = (~prom[i] >> 0) & 1;	// 220
-		int g = (~prom[i] >> 1) & 3;	// 820 + 560 (332 max)
-		int b = (~prom[i] >> 3) & 1;	// 220
+		int r = (~prom[i] >> 0) & 1;	/* 220 */
+		int g = (~prom[i] >> 1) & 3;	/* 820 + 560 (332 max) */
+		int b = (~prom[i] >> 3) & 1;	/* 220 */
 
 		r *= 0xff;
 		g *= 0x55;
@@ -38,12 +33,6 @@ PALETTE_INIT( dribling )
 
 
 
-/*************************************
- *
- *  Color control writes
- *
- *************************************/
-
 WRITE8_HANDLER( dribling_colorram_w )
 {
 	/* it is very important that we mask off the two bits here */
@@ -51,12 +40,6 @@ WRITE8_HANDLER( dribling_colorram_w )
 }
 
 
-
-/*************************************
- *
- *  Video update routine
- *
- *************************************/
 
 VIDEO_UPDATE( dribling )
 {

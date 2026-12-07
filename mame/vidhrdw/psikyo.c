@@ -1,60 +1,53 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia,Olivier Galibert,Paul Priest
-/***************************************************************************
-
-                            -= Psikyo Games =-
-
-                driver by   Luca Elia (l.elia@tin.it)
-
-
-Note:   if MAME_DEBUG is defined, pressing Z with:
-
-        Q           shows layer 0
-        W           shows layer 1
-        A           shows the sprites
-
-        Keys can be used together!
-
-
-                            [ 2 Scrolling Layers ]
-
-        - Dynamic Size
-        - Line Scroll
-
-        Layer Sizes:             512 x 2048 ( $20 x $80 tiles)
-                                1024 x 1048 ( $40 x $40 tiles)
-                                2048 x  512 ( $80 x $20 tiles)
-                                4096 x  256 ($100 x $10 tiles)
-
-        Tengai uses all four above
-
-        Tiles:                  16x16x4
-        Color Codes:            8
-
-
-                    [ ~ $300 Multi-Tile Sprites With Zoom ]
-
-
-        Each sprite is made of 16x16 tiles, up to 8x8 tiles.
-
-        There are $300 sprites, followed by a list of the indexes
-        of the sprites to actually display ($400 max). The list is
-        terminated by the special index value FFFF.
-
-        The tile code specified for a sprite is actually fed to a
-        ROM holding a look-up table with the real tile code to display.
-
-        Sprites can be shrinked up to ~50% following a linear curve of
-        sizes.
-
-
-        Since the tilemaps can change size its safest to allocate all
-        the possible sizes at startup, as opposed to during the emulation
-
-        By doing it this way theres no chance of a memory allocation
-        failing during gameplay and crashing MAME
-
-**************************************************************************/
+/*
+ *                             -= Psikyo Games =-
+ *
+ *                 driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Note:   if MAME_DEBUG is defined, pressing Z with:
+ *
+ *         Q           shows layer 0
+ *         W           shows layer 1
+ *         A           shows the sprites
+ *
+ *         Keys can be used together!
+ *
+ *                             [ 2 Scrolling Layers ]
+ *
+ *         - Dynamic Size
+ *         - Line Scroll
+ *
+ *         Layer Sizes:             512 x 2048 ( $20 x $80 tiles)
+ *                                 1024 x 1048 ( $40 x $40 tiles)
+ *                                 2048 x  512 ( $80 x $20 tiles)
+ *                                 4096 x  256 ($100 x $10 tiles)
+ *
+ *         Tengai uses all four above
+ *
+ *         Tiles:                  16x16x4
+ *         Color Codes:            8
+ *
+ *                     [ ~ $300 Multi-Tile Sprites With Zoom ]
+ *
+ *         Each sprite is made of 16x16 tiles, up to 8x8 tiles.
+ *
+ *         There are $300 sprites, followed by a list of the indexes
+ *         of the sprites to actually display ($400 max). The list is
+ *         terminated by the special index value FFFF.
+ *
+ *         The tile code specified for a sprite is actually fed to a
+ *         ROM holding a look-up table with the real tile code to display.
+ *
+ *         Sprites can be shrinked up to ~50% following a linear curve of
+ *         sizes.
+ *
+ *         Since the tilemaps can change size its safest to allocate all
+ *         the possible sizes at startup, as opposed to during the emulation
+ *
+ *         By doing it this way theres no chance of a memory allocation
+ *         failing during gameplay and crashing MAME
+ */
 
 #include "driver.h"
 
@@ -70,19 +63,16 @@ static tilemap 	*tilemap_0_size0, *tilemap_0_size1, *tilemap_0_size2, *tilemap_0
 static UINT8 tilemap_0_bank, tilemap_1_bank;
 static UINT32 *spritebuf1, *spritebuf2;
 
-/***************************************************************************
-
-                        Callbacks for the TileMap code
-
-                              [ Tiles Format ]
-
-Offset:
-
-0000.w          fed- ---- ---- ----     Color
-                ---c ba98 7654 3210     Code
-
-***************************************************************************/
-
+/**
+ *                         Callbacks for the TileMap code
+ *
+ *                               [ Tiles Format ]
+ *
+ * Offset:
+ *
+ * 0000.w          fed- ---- ---- ----     Color
+ *                 ---c ba98 7654 3210     Code
+ */
 static void get_tile_info_0( int tile_index )
 {
 	UINT16 code = ((UINT16 *)psikyo_vram_0)[BYTE_XOR_BE(tile_index)];
@@ -99,7 +89,7 @@ static void get_tile_info_1( int tile_index )
 	SET_TILE_INFO(
 			1,
 			(code & 0x1fff) + 0x2000*tilemap_1_bank,
-			((code >> 13) & 7) + 0x40, // So we only have to decode the gfx once.
+			((code >> 13) & 7) + 0x40, /* So we only have to decode the gfx once. */
 			0);
 }
 
@@ -171,8 +161,10 @@ void psikyo_switch_banks( int tmap, int bank )
 
 VIDEO_START( psikyo )
 {
-	/* The Hardware is Capable of Changing the Dimensions of the Tilemaps, its safer to create
-       the various sized tilemaps now as opposed to later */
+	/*
+	 * The Hardware is Capable of Changing the Dimensions of the Tilemaps, its safer to create
+	 * the various sized tilemaps now as opposed to later
+	 */
 
 	tilemap_0_size0	=	tilemap_create(	get_tile_info_0,
 									tilemap_scan_rows,
@@ -227,28 +219,28 @@ VIDEO_START( psikyo )
 	if (tilemap_0_size0 && tilemap_0_size1 && tilemap_0_size2 && tilemap_0_size3 &&
 		tilemap_1_size0 && tilemap_1_size1 && tilemap_1_size2 && tilemap_1_size3)
 	{
-		tilemap_set_scroll_rows(tilemap_0_size0,0x80*16);	// line scrolling
+		tilemap_set_scroll_rows(tilemap_0_size0,0x80*16);	/* line scrolling */
 		tilemap_set_scroll_cols(tilemap_0_size0,1);
 
-		tilemap_set_scroll_rows(tilemap_0_size1,0x40*16);	// line scrolling
+		tilemap_set_scroll_rows(tilemap_0_size1,0x40*16);	/* line scrolling */
 		tilemap_set_scroll_cols(tilemap_0_size1,1);
 
-		tilemap_set_scroll_rows(tilemap_0_size2,0x20*16);	// line scrolling
+		tilemap_set_scroll_rows(tilemap_0_size2,0x20*16);	/* line scrolling */
 		tilemap_set_scroll_cols(tilemap_0_size2,1);
 
-		tilemap_set_scroll_rows(tilemap_0_size3,0x10*16);	// line scrolling
+		tilemap_set_scroll_rows(tilemap_0_size3,0x10*16);	/* line scrolling */
 		tilemap_set_scroll_cols(tilemap_0_size3,1);
 
-		tilemap_set_scroll_rows(tilemap_1_size0,0x80*16);	// line scrolling
+		tilemap_set_scroll_rows(tilemap_1_size0,0x80*16);	/* line scrolling */
 		tilemap_set_scroll_cols(tilemap_1_size0,1);
 
-		tilemap_set_scroll_rows(tilemap_1_size1,0x40*16);	// line scrolling
+		tilemap_set_scroll_rows(tilemap_1_size1,0x40*16);	/* line scrolling */
 		tilemap_set_scroll_cols(tilemap_1_size1,1);
 
-		tilemap_set_scroll_rows(tilemap_1_size2,0x20*16);	// line scrolling
+		tilemap_set_scroll_rows(tilemap_1_size2,0x20*16);	/* line scrolling */
 		tilemap_set_scroll_cols(tilemap_1_size2,1);
 
-		tilemap_set_scroll_rows(tilemap_1_size3,0x10*16);	// line scrolling
+		tilemap_set_scroll_rows(tilemap_1_size3,0x10*16);	/* line scrolling */
 		tilemap_set_scroll_cols(tilemap_1_size3,1);
 
 		return 0;
@@ -258,50 +250,43 @@ VIDEO_START( psikyo )
 
 
 
-/***************************************************************************
-
-                                Sprites Drawing
-
-Offset:         Value:
-
-0000/2.w        Y/X + Y/X Size
-
-                    fedc ---- ---- ----     Zoom Y/X ???
-                    ---- ba9- ---- ----     Tiles along Y/X
-                    ---- ---8 7654 3210     Position
-
-
-0004.w          Color + Flags
-
-                    f--- ---- ---- ----     Flip Y
-                    -e-- ---- ---- ----     Flip X
-                    --d- ---- ---- ----     ? USED
-                    ---c ba98 ---- ----     Color
-                    ---- ---- 76-- ----     Priority
-                    ---- ---- --54 321-     -
-                    ---- ---- ---- ---0     Code High Bit
-
-
-0006.w                                      Code Low Bits
-
-                (Code goes into a LUT in ROM where
-                 the real tile code is.)
-
-
-Note:   Not all sprites are displayed: in the top part of spriteram
-        (e.g. 401800-401fff) there's the list of sprites indexes to
-        actually display, terminated by FFFF.
-
-        The last entry (e.g. 401ffe) is special and holds some flags:
-
-            fedc ba98 7654 ----
-            ---- ---- ---- 32--     Transparent Pen select? 10 for 0xf, 01 for 0x0.
-            ---- ---- ---- --1-
-            ---- ---- ---- ---0     Sprites Disable
-
-
-***************************************************************************/
-
+/**
+ *                                 Sprites Drawing
+ *
+ * Offset:         Value:
+ *
+ * 0000/2.w        Y/X + Y/X Size
+ *
+ *                     fedc ---- ---- ----     Zoom Y/X ???
+ *                     ---- ba9- ---- ----     Tiles along Y/X
+ *                     ---- ---8 7654 3210     Position
+ *
+ * 0004.w          Color + Flags
+ *
+ *                     f--- ---- ---- ----     Flip Y
+ *                     -e-- ---- ---- ----     Flip X
+ *                     --d- ---- ---- ----     ? USED
+ *                     ---c ba98 ---- ----     Color
+ *                     ---- ---- 76-- ----     Priority
+ *                     ---- ---- --54 321-     -
+ *                     ---- ---- ---- ---0     Code High Bit
+ *
+ * 0006.w                                      Code Low Bits
+ *
+ *                 (Code goes into a LUT in ROM where
+ *                  the real tile code is.)
+ *
+ * Note:   Not all sprites are displayed: in the top part of spriteram
+ *         (e.g. 401800-401fff) there's the list of sprites indexes to
+ *         actually display, terminated by FFFF.
+ *
+ *         The last entry (e.g. 401ffe) is special and holds some flags:
+ *
+ *             fedc ba98 7654 ----
+ *             ---- ---- ---- 32--     Transparent Pen select? 10 for 0xf, 01 for 0x0.
+ *             ---- ---- ---- --1-
+ *             ---- ---- ---- ---0     Sprites Disable
+ */
 static void psikyo_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int trans_pen)
 {
 	/* tile layers 0 & 1 have priorities 1 & 2 */
@@ -311,7 +296,7 @@ static void psikyo_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, 
 
 	UINT16 *spritelist	=	(UINT16 *)(spritebuf2 + 0x1800/4);
 
-	unsigned char *TILES	=	memory_region(REGION_USER1);	// Sprites LUT
+	unsigned char *TILES	=	memory_region(REGION_USER1);	/* Sprites LUT */
 	int TILES_LEN			=	memory_region_length(REGION_USER1);
 
 	int width	=	Machine->drv->screen_width;
@@ -321,7 +306,7 @@ static void psikyo_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, 
 	if ( spritelist[ BYTE_XOR_BE((0x800-2)/2) ] & 1 )	return;
 
 	/* Look for "end of sprites" marker in the sprites list */
-	for ( offs = 0/2 ; offs < (0x800-2)/2 ; offs += 2/2 )	// skip last "sprite"
+	for ( offs = 0/2 ; offs < (0x800-2)/2 ; offs += 2/2 )	/* skip last "sprite" */
 	{
 		UINT16 sprite = spritelist[ BYTE_XOR_BE(offs) ];
 		if (sprite == 0xffff)	break;
@@ -359,9 +344,11 @@ static void psikyo_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, 
 		x		=	((x & 0x01ff));
 		y		=	((y & 0x00ff)) - (y & 0x100);
 
-		/* 180-1ff are negative coordinates. Note that $80 pixels is
-           the maximum extent of a sprite, which can therefore be moved
-           out of screen without problems */
+		/*
+		 * 180-1ff are negative coordinates. Note that $80 pixels is
+		 * the maximum extent of a sprite, which can therefore be moved
+		 * out of screen without problems
+		 */
 		if (x >= 0x180)	x -= 0x200;
 
 		x += (nx*zoomx+2)/4;
@@ -418,12 +405,6 @@ static void psikyo_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, 
 
 
 
-/***************************************************************************
-
-                                Screen Drawing
-
-***************************************************************************/
-
 static int tilemap_width( int size )
 {
 	if(size==0)			return 0x80*16;
@@ -446,37 +427,39 @@ VIDEO_UPDATE( psikyo )
 
 	tilemap *tmptilemap0, *tmptilemap1;
 
-	flip_screen_set(~readinputport(2) & 1);	// hardwired to a DSW bit
+	flip_screen_set(~readinputport(2) & 1);	/* hardwired to a DSW bit */
 
 	/* Layers enable (not quite right) */
 
-	/* bit  0   : layer enable
-            1   : opaque tiles (used in Gunbird attract mode)
-            2   : ?
-            3   : transparent colour (0 or 15)
-            4- 5: ?
-            6- 7: tilemap size
-            8   : per-line rowscroll
-            9   : per-tile rowscroll
-           10   : tilebank (btlkroad/gunbird/s1945nj only)
-           11-15: ? */
+	/*
+	 * bit  0   : layer enable
+	 *      1   : opaque tiles (used in Gunbird attract mode)
+	 *      2   : ?
+	 *      3   : transparent colour (0 or 15)
+	 *      4- 5: ?
+	 *      6- 7: tilemap size
+	 *      8   : per-line rowscroll
+	 *      9   : per-tile rowscroll
+	 *     10   : tilebank (btlkroad/gunbird/s1945nj only)
+	 *     11-15: ?
+	 */
 
 /*
-    gunbird:    L:00d0-04d0 S:0008 (00e1 04e1 0009 or 00e2 04e2 000a, for a blink, on scene transitions)
-    sngkace:    L:00d0-00d0 S:0008 (00d1 00d1 0009, for a blink, on scene transitions)
-    s1945:      L:00d0-04d0 S:0008
-    btlkrodj:   L:0120-0510 S:0008 (0121 0511 0009, for a blink, on scene transitions)
-    tengai: L:0178-0508 S:0004 <-- Transpen is 0 as opposed to 15.
-
-    tengai:
-        L:01f8-05c8, 1 needs size 0, 2 needs size 0 Title
-        L:00f8-05c8, 1 needs size 0, 2 needs size 0 No RowScroll on layer 0
-        L:01b8-05c8, 1 needs size 3, 2 needs size 0
-        L:0178-0508, 1 needs size ?, 2 needs size 1 Psikyo logo
-        L:0178-0508, 1 needs size 2, 2 needs size 1 Intro
-        L:0178-0548, 1 needs size 2, 2 needs size ? Test
-        L:0178-0588,                 2 needs size 3 More Intro
-*/
+ * gunbird:    L:00d0-04d0 S:0008 (00e1 04e1 0009 or 00e2 04e2 000a, for a blink, on scene transitions)
+ * sngkace:    L:00d0-00d0 S:0008 (00d1 00d1 0009, for a blink, on scene transitions)
+ * s1945:      L:00d0-04d0 S:0008
+ * btlkrodj:   L:0120-0510 S:0008 (0121 0511 0009, for a blink, on scene transitions)
+ * tengai: L:0178-0508 S:0004 <-- Transpen is 0 as opposed to 15.
+ *
+ * tengai:
+ *     L:01f8-05c8, 1 needs size 0, 2 needs size 0 Title
+ *     L:00f8-05c8, 1 needs size 0, 2 needs size 0 No RowScroll on layer 0
+ *     L:01b8-05c8, 1 needs size 3, 2 needs size 0
+ *     L:0178-0508, 1 needs size ?, 2 needs size 1 Psikyo logo
+ *     L:0178-0508, 1 needs size 2, 2 needs size 1 Intro
+ *     L:0178-0548, 1 needs size 2, 2 needs size ? Test
+ *     L:0178-0588,                 2 needs size 3 More Intro
+ */
 
 	/* For gfx banking for s1945nj/gunbird/btlkroad */
 	if(psikyo_ka302c_banking)

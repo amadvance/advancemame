@@ -4,7 +4,6 @@
  * 74181
  *
  * 4-Bit Arithmetic Logic Unit
- *
  */
 
 #if !defined( TTL74181_H )

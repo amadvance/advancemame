@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/***************************************************************************
-
-Atari Fire Truck + Super Bug + Monte Carlo driver
-
-***************************************************************************/
+/*
+ * Atari Fire Truck + Super Bug + Monte Carlo driver
+ */
 
 
 #include "driver.h"
@@ -155,12 +153,12 @@ static void write_output(UINT8 flags)
 	{
 		/* BIT0 => START1 LAMP */
 		/* BIT1 => START2 LAMP */
-		/* BIT2 => FLASH       */
-		/* BIT3 => TRACK LAMP  */
-		/* BIT4 => ATTRACT     */
+		/* BIT2 => FLASH */
+		/* BIT3 => TRACK LAMP */
+		/* BIT4 => ATTRACT */
 		/* BIT5 => START3 LAMP */
-		/* BIT6 => UNUSED      */
-		/* BIT7 => BELL OUT    */
+		/* BIT6 => UNUSED */
+		/* BIT7 => BELL OUT */
 
 		set_led_status(0, !(flags & 0x01));
 		set_led_status(1, !(flags & 0x02));
@@ -181,8 +179,8 @@ static void write_output(UINT8 flags)
 	if (GAME_IS_SUPERBUG)
 	{
 		/* BIT0 => START LAMP */
-		/* BIT1 => ATTRACT    */
-		/* BIT2 => FLASH      */
+		/* BIT1 => ATTRACT */
+		/* BIT2 => FLASH */
 		/* BIT3 => TRACK LAMP */
 
 		attract = flags & 0x02;
@@ -200,11 +198,11 @@ static void write_output(UINT8 flags)
 
 	if (GAME_IS_MONTECARLO)
 	{
-		/* BIT0 => START LAMP    */
-		/* BIT1 => TRACK LAMP    */
-		/* BIT2 => ATTRACT       */
-		/* BIT3 => UNUSED        */
-		/* BIT4 => UNUSED        */
+		/* BIT0 => START LAMP */
+		/* BIT1 => TRACK LAMP */
+		/* BIT2 => ATTRACT */
+		/* BIT3 => UNUSED */
+		/* BIT4 => UNUSED */
 		/* BIT5 => COIN3 COUNTER */
 		/* BIT6 => COIN2 COUNTER */
 		/* BIT7 => COIN1 COUNTER */
@@ -292,22 +290,21 @@ static PALETTE_INIT( montecar )
 	};
 
 	/*
-     * The color PROM is addressed as follows:
-     *
-     *   A0 => PLAYFIELD 1
-     *   A1 => PLAYFIELD 2
-     *   A2 => DRONE 1
-     *   A3 => DRONE 2
-     *   A4 => CAR 1
-     *   A5 => CAR 2
-     *   A6 => DRONE COLOR 1
-     *   A7 => DRONE COLOR 2
-     *   A8 => PLAYFIELD WINDOW
-     *
-     * This driver hard-codes some behavior which actually depends
-     * on the PROM, like priorities, clipping and transparency.
-     *
-     */
+	 * The color PROM is addressed as follows:
+	 *
+	 *   A0 => PLAYFIELD 1
+	 *   A1 => PLAYFIELD 2
+	 *   A2 => DRONE 1
+	 *   A3 => DRONE 2
+	 *   A4 => CAR 1
+	 *   A5 => CAR 2
+	 *   A6 => DRONE COLOR 1
+	 *   A7 => DRONE COLOR 2
+	 *   A8 => PLAYFIELD WINDOW
+	 *
+	 * This driver hard-codes some behavior which actually depends
+	 * on the PROM, like priorities, clipping and transparency.
+	 */
 
 	const UINT8* p = memory_region(REGION_PROMS);
 

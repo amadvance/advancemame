@@ -1,17 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Raster Elite Tickee Tickats hardware
-
-**************************************************************************/
-
-/*----------- defined in drivers/tickee.c -----------*/
+/*
+ * Raster Elite Tickee Tickats hardware
+ */
 
 extern UINT16 *tickee_control;
 
-
-/*----------- defined in vidhrdw/tickee.c -----------*/
 
 extern UINT16 *tickee_vram;
 

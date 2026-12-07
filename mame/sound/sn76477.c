@@ -1,31 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/*****************************************************************************
-  SN76477 pins and assigned interface variables/functions
-
-                                SN76477_envelope_w()
-                               /                    \
-                       [ 1] ENV SEL 1           ENV SEL 2 [28]
-                       [ 2] GND                   MIXER C [27] \
- SN76477_noise_clock_w [ 3] NOISE EXT OSC         MIXER A [26]  > SN76477_mixer_w()
-          noise_res    [ 4] RES NOISE OSC         MIXER B [25] /
-         filter_res    [ 5] NOISE FILTER RES      O/S RES [24] oneshot_res
-         filter_cap    [ 6] NOISE FILTER CAP      O/S CAP [23] oneshot_cap
-          decay_res    [ 7] DECAY RES             VCO SEL [22] SN76477_vco_w()
-   attack_decay_cap    [ 8] A/D CAP               SLF CAP [21] slf_cap
- SN76477_enable_w()    [ 9] ENABLE                SLF RES [20] slf_res
-         attack_res    [10] ATTACK RES              PITCH [19] pitch_voltage
-      amplitude_res    [11] AMP                   VCO RES [18] vco_res
-       feedback_res    [12] FEEDBACK              VCO CAP [17] vco_cap
-                       [13] OUTPUT           VCO EXT CONT [16] vco_voltage
-                       [14] Vcc               +5V REG OUT [15]
-
-    All resistor values in Ohms.
-    All capacitor values in Farads.
-    Use RES_K, RES_M and CAP_U, CAP_N, CAP_P macros to convert
-    magnitudes, eg. 220k = RES_K(220), 47nF = CAP_N(47)
-
- *****************************************************************************/
+/*
+ *  SN76477 pins and assigned interface variables/functions
+ *
+ *                                SN76477_envelope_w()
+ *                               /                    \
+ *                       [ 1] ENV SEL 1           ENV SEL 2 [28]
+ *                       [ 2] GND                   MIXER C [27] \
+ * SN76477_noise_clock_w [ 3] NOISE EXT OSC         MIXER A [26]  > SN76477_mixer_w()
+ *          noise_res    [ 4] RES NOISE OSC         MIXER B [25] /
+ *         filter_res    [ 5] NOISE FILTER RES      O/S RES [24] oneshot_res
+ *         filter_cap    [ 6] NOISE FILTER CAP      O/S CAP [23] oneshot_cap
+ *          decay_res    [ 7] DECAY RES             VCO SEL [22] SN76477_vco_w()
+ *   attack_decay_cap    [ 8] A/D CAP               SLF CAP [21] slf_cap
+ * SN76477_enable_w()    [ 9] ENABLE                SLF RES [20] slf_res
+ *         attack_res    [10] ATTACK RES              PITCH [19] pitch_voltage
+ *      amplitude_res    [11] AMP                   VCO RES [18] vco_res
+ *       feedback_res    [12] FEEDBACK              VCO CAP [17] vco_cap
+ *                       [13] OUTPUT           VCO EXT CONT [16] vco_voltage
+ *                       [14] Vcc               +5V REG OUT [15]
+ *
+ *    All resistor values in Ohms.
+ *    All capacitor values in Farads.
+ *    Use RES_K, RES_M and CAP_U, CAP_N, CAP_P macros to convert
+ *    magnitudes, eg. 220k = RES_K(220), 47nF = CAP_N(47)
+ */
 
 #include "sndintrf.h"
 #include "streams.h"
@@ -166,9 +165,9 @@ static const char *mixer_mode[8] = {
 };
 #endif
 
-/*****************************************************************************
- * set MIXER select inputs
- *****************************************************************************/
+/**
+ * Set MIXER select inputs
+ */
 void SN76477_mixer_w(int chip, int data)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -233,9 +232,9 @@ static const char *envelope_mode[4] = {
 };
 #endif
 
-/*****************************************************************************
- * set ENVELOPE select inputs
- *****************************************************************************/
+/**
+ * Set ENVELOPE select inputs
+ */
 void SN76477_envelope_w(int chip, int data)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -277,9 +276,9 @@ void SN76477_envelope_2_w(int chip, int data)
 	LOG(1,("SN76477 #%d: ENVELOPE mode %d [%s]\n", chip, sn->envelope, envelope_mode[sn->envelope]));
 }
 
-/*****************************************************************************
- * set VCO external/SLF input
- *****************************************************************************/
+/**
+ * Set VCO external/SLF input
+ */
 void SN76477_vco_w(int chip, int data)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -293,9 +292,9 @@ void SN76477_vco_w(int chip, int data)
 	LOG(1,("SN76477 #%d: VCO select %d [%s]\n", chip, sn->vco_select, sn->vco_select ? "Internal (SLF)" : "External (Pin 16)"));
 }
 
-/*****************************************************************************
- * set VCO enable input
- *****************************************************************************/
+/**
+ * Set VCO enable input
+ */
 void SN76477_enable_w(int chip, int data)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -367,9 +366,9 @@ void SN76477_enable_w(int chip, int data)
 	LOG(1,("SN76477 #%d: ENABLE line %d [%s]\n", chip, sn->enable, sn->enable ? "Inhibited" : "Enabled" ));
 }
 
-/*****************************************************************************
- * set NOISE external signal (pin 3)
- *****************************************************************************/
+/**
+ * Set NOISE external signal (pin 3)
+ */
 void SN76477_noise_clock_w(int chip, int data)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -385,9 +384,9 @@ void SN76477_noise_clock_w(int chip, int data)
 		sn->noise_poly = ((sn->noise_poly << 7) + (sn->noise_poly >> 10) + 0x18000) & 0x1ffff;
 }
 
-/*****************************************************************************
- * set NOISE resistor (pin 4)
- *****************************************************************************/
+/**
+ * Set NOISE resistor (pin 4)
+ */
 void SN76477_set_noise_res(int chip, double res)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -398,9 +397,9 @@ void SN76477_set_noise_res(int chip, double res)
 	sn->noise_res = res;
 }
 
-/*****************************************************************************
- * set NOISE FILTER resistor (pin 5)
- *****************************************************************************/
+/**
+ * Set NOISE FILTER resistor (pin 5)
+ */
 void SN76477_set_filter_res(int chip, double res)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -420,9 +419,9 @@ void SN76477_set_filter_res(int chip, double res)
 		sn->noise_freq = sn->samplerate;
 }
 
-/*****************************************************************************
- * set NOISE FILTER capacitor (pin 6)
- *****************************************************************************/
+/**
+ * Set NOISE FILTER capacitor (pin 6)
+ */
 void SN76477_set_filter_cap(int chip, double cap)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -442,9 +441,9 @@ void SN76477_set_filter_cap(int chip, double cap)
 		sn->noise_freq = sn->samplerate;
 }
 
-/*****************************************************************************
- * set DECAY resistor (pin 7)
- *****************************************************************************/
+/**
+ * Set DECAY resistor (pin 7)
+ */
 void SN76477_set_decay_res(int chip, double res)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -459,9 +458,9 @@ void SN76477_set_decay_res(int chip, double res)
 	LOG(1,("SN76477 #%d: DECAY time is %fs\n", chip, sn->decay_time));
 }
 
-/*****************************************************************************
- * set ATTACK/DECAY capacitor (pin 8)
- *****************************************************************************/
+/**
+ * Set ATTACK/DECAY capacitor (pin 8)
+ */
 void SN76477_set_attack_decay_cap(int chip, double cap)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -478,9 +477,9 @@ void SN76477_set_attack_decay_cap(int chip, double cap)
 	LOG(1,("SN76477 #%d: DECAY time is %fs\n", chip, sn->decay_time));
 }
 
-/*****************************************************************************
- * set ATTACK resistor (pin 10)
- *****************************************************************************/
+/**
+ * Set ATTACK resistor (pin 10)
+ */
 void SN76477_set_attack_res(int chip, double res)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -495,9 +494,9 @@ void SN76477_set_attack_res(int chip, double res)
 	LOG(1,("SN76477 #%d: ATTACK time is %fs\n", chip, sn->attack_time));
 }
 
-/*****************************************************************************
- * set AMP resistor (pin 11)
- *****************************************************************************/
+/**
+ * Set AMP resistor (pin 11)
+ */
 void SN76477_set_amplitude_res(int chip, double res)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -533,9 +532,9 @@ void SN76477_set_amplitude_res(int chip, double res)
 	}
 }
 
-/*****************************************************************************
- * set FEEDBACK resistor (pin 12)
- *****************************************************************************/
+/**
+ * Set FEEDBACK resistor (pin 12)
+ */
 void SN76477_set_feedback_res(int chip, double res)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -569,10 +568,10 @@ void SN76477_set_feedback_res(int chip, double res)
 	}
 }
 
-/*****************************************************************************
- * set PITCH voltage (pin 19)
+/**
+ * Set PITCH voltage (pin 19)
  * TODO: fill with live...
- *****************************************************************************/
+ */
 void SN76477_set_pitch_voltage(int chip, double voltage)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -586,9 +585,9 @@ void SN76477_set_pitch_voltage(int chip, double voltage)
 	LOG(1,("SN76477 #%d: VCO pitch voltage %f (%d%% duty cycle)\n", chip, sn->pitch_voltage, 0));
 }
 
-/*****************************************************************************
- * set VCO resistor (pin 18)
- *****************************************************************************/
+/**
+ * Set VCO resistor (pin 18)
+ */
 void SN76477_set_vco_res(int chip, double res)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -608,9 +607,9 @@ void SN76477_set_vco_res(int chip, double res)
 		sn->vco_freq = 0;
 }
 
-/*****************************************************************************
- * set VCO capacitor (pin 17)
- *****************************************************************************/
+/**
+ * Set VCO capacitor (pin 17)
+ */
 void SN76477_set_vco_cap(int chip, double cap)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -630,9 +629,9 @@ void SN76477_set_vco_cap(int chip, double cap)
 		sn->vco_freq = 0;
 }
 
-/*****************************************************************************
- * set VCO voltage (pin 16)
- *****************************************************************************/
+/**
+ * Set VCO voltage (pin 16)
+ */
 void SN76477_set_vco_voltage(int chip, double voltage)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -650,9 +649,9 @@ void SN76477_set_vco_voltage(int chip, double voltage)
 		sn->vco_freq * 10.0 * (5.0 - sn->vco_voltage) / 5.0));
 }
 
-/*****************************************************************************
- * set SLF resistor (pin 20)
- *****************************************************************************/
+/**
+ * Set SLF resistor (pin 20)
+ */
 void SN76477_set_slf_res(int chip, double res)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -672,9 +671,9 @@ void SN76477_set_slf_res(int chip, double res)
 		sn->slf_freq = 0;
 }
 
-/*****************************************************************************
- * set SLF capacitor (pin 21)
- *****************************************************************************/
+/**
+ * Set SLF capacitor (pin 21)
+ */
 void SN76477_set_slf_cap(int chip, double cap)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -694,9 +693,9 @@ void SN76477_set_slf_cap(int chip, double cap)
 		sn->slf_freq = 0;
 }
 
-/*****************************************************************************
- * set ONESHOT resistor (pin 24)
- *****************************************************************************/
+/**
+ * Set ONESHOT resistor (pin 24)
+ */
 void SN76477_set_oneshot_res(int chip, double res)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -709,9 +708,9 @@ void SN76477_set_oneshot_res(int chip, double res)
 	LOG(1,("SN76477 #%d: ONE-SHOT time %fs\n", chip, sn->oneshot_time));
 }
 
-/*****************************************************************************
- * set ONESHOT capacitor (pin 23)
- *****************************************************************************/
+/**
+ * Set ONESHOT capacitor (pin 23)
+ */
 void SN76477_set_oneshot_cap(int chip, double cap)
 {
 	struct SN76477 *sn = sndti_token(SOUND_SN76477, chip);
@@ -812,9 +811,6 @@ void SN76477_set_oneshot_cap(int chip, double cap)
 	}
 
 
-/*****************************************************************************
- * mixer select 0 0 0 : VCO
- *****************************************************************************/
 static void SN76477_update_0(struct SN76477 *sn, stream_sample_t *buffer, int length)
 {
 	while( length-- )
@@ -825,9 +821,6 @@ static void SN76477_update_0(struct SN76477 *sn, stream_sample_t *buffer, int le
 	}
 }
 
-/*****************************************************************************
- * mixer select 0 0 1 : SLF
- *****************************************************************************/
 static void SN76477_update_1(struct SN76477 *sn, stream_sample_t *buffer, int length)
 {
 	while( length-- )
@@ -838,9 +831,6 @@ static void SN76477_update_1(struct SN76477 *sn, stream_sample_t *buffer, int le
 	}
 }
 
-/*****************************************************************************
- * mixer select 0 1 0 : NOISE
- *****************************************************************************/
 static void SN76477_update_2(struct SN76477 *sn, stream_sample_t *buffer, int length)
 {
 	while( length-- )
@@ -851,9 +841,9 @@ static void SN76477_update_2(struct SN76477 *sn, stream_sample_t *buffer, int le
 	}
 }
 
-/*****************************************************************************
- * mixer select 0 1 1 : VCO and NOISE
- *****************************************************************************/
+/**
+ * Mixer select 0 1 1 : VCO and NOISE
+ */
 static void SN76477_update_3(struct SN76477 *sn, stream_sample_t *buffer, int length)
 {
 	while( length-- )
@@ -865,9 +855,9 @@ static void SN76477_update_3(struct SN76477 *sn, stream_sample_t *buffer, int le
 	}
 }
 
-/*****************************************************************************
- * mixer select 1 0 0 : SLF and NOISE
- *****************************************************************************/
+/**
+ * Mixer select 1 0 0 : SLF and NOISE
+ */
 static void SN76477_update_4(struct SN76477 *sn, stream_sample_t *buffer, int length)
 {
 	while( length-- )
@@ -879,9 +869,9 @@ static void SN76477_update_4(struct SN76477 *sn, stream_sample_t *buffer, int le
 	}
 }
 
-/*****************************************************************************
- * mixer select 1 0 1 : VCO, SLF and NOISE
- *****************************************************************************/
+/**
+ * Mixer select 1 0 1 : VCO, SLF and NOISE
+ */
 static void SN76477_update_5(struct SN76477 *sn, stream_sample_t *buffer, int length)
 {
 	while( length-- )
@@ -894,9 +884,9 @@ static void SN76477_update_5(struct SN76477 *sn, stream_sample_t *buffer, int le
 	}
 }
 
-/*****************************************************************************
- * mixer select 1 1 0 : VCO and SLF
- *****************************************************************************/
+/**
+ * Mixer select 1 1 0 : VCO and SLF
+ */
 static void SN76477_update_6(struct SN76477 *sn, stream_sample_t *buffer, int length)
 {
 	while( length-- )
@@ -908,9 +898,6 @@ static void SN76477_update_6(struct SN76477 *sn, stream_sample_t *buffer, int le
 	}
 }
 
-/*****************************************************************************
- * mixer select 1 1 1 : Inhibit
- *****************************************************************************/
 static void SN76477_update_7(struct SN76477 *sn, stream_sample_t *buffer, int length)
 {
 	while( length-- )
@@ -1053,10 +1040,6 @@ static void *sn76477_start(int sndindex, int clock, const void *config)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void sn76477_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -1070,15 +1053,15 @@ void sn76477_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = sn76477_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = sn76477_start;			break;
 		case SNDINFO_PTR_STOP:							/* Nothing */							break;
 		case SNDINFO_PTR_RESET:							/* Nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "SN76477";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Analog";						break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

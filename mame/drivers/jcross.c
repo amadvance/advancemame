@@ -1,22 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi,Tim Lindquist,Carlos A. Lozano,Bryan McPhail,Jarek Parchanski,Nicola Salmoria,Tomasz Slanina,Phil Stroffolino,Acho A. Tang,Victor Trucco
 /*
-Jumping Cross - (c) 1984 SNK
-driver by Tomasz Slanina
-
-Based on marvin's maze driver
-
-Todo:
-- problems with sprites - strange movement in attract mode,
-- $c800-$d7ff - unknown read (related with ^^^ )
-- verify dipswitches
-- verify colors (is palette banking correct ?)
-- unused tileset (almost identical to txt layer tiles ,  few (3?) chars are different)
-- cocktail mdoe/screen flipping
-
-Could be bad dump ('final' romset is made of two sets marked as 'bad' )
-
-*/
+ * Jumping Cross - (c) 1984 SNK
+ * driver by Tomasz Slanina
+ *
+ * Based on marvin's maze driver
+ *
+ * Todo:
+ * - problems with sprites - strange movement in attract mode,
+ * - $c800-$d7ff - unknown read (related with ^^^ )
+ * - verify dipswitches
+ * - verify colors (is palette banking correct ?)
+ * - unused tileset (almost identical to txt layer tiles ,  few (3?) chars are different)
+ * - cocktail mdoe/screen flipping
+ *
+ * Could be bad dump ('final' romset is made of two sets marked as 'bad' )
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -168,7 +167,7 @@ INPUT_PORTS_START( jcross )
 	PORT_DIPSETTING(    0x04, "3" )
 	PORT_DIPSETTING(    0x00, "5" )
 	PORT_DIPNAME( 0x38, 0x38, DEF_STR( Coinage ) )
-	/* PORT_DIPSETTING(    0x10,  )  ???? 'insert more coin'*/
+	/* PORT_DIPSETTING(    0x10,  )  ???? 'insert more coin' */
 	PORT_DIPSETTING(    0x28, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x30, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x38, DEF_STR( 1C_1C ) )
@@ -210,12 +209,6 @@ INPUT_PORTS_END
 
 
 
-/***************************************************************************
-**
-**  Graphics Layout
-**
-***************************************************************************/
-
 static const gfx_layout sprite_layout =
 {
 	16,16,
@@ -252,12 +245,6 @@ static const gfx_decode jcross_gfxdecodeinfo[] =
 	{ -1 }
 };
 
-
-/***************************************************************************
-**
-**  Machine Driver
-**
-***************************************************************************/
 
 static MACHINE_DRIVER_START( jcross )
 

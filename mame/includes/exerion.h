@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Jaleco Exerion
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/exerion.c -----------*/
+/*
+ * Jaleco Exerion
+ */
 
 PALETTE_INIT( exerion );
 VIDEO_START( exerion );

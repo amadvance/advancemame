@@ -1,46 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Videa Gridlee hardware
-
-    driver by Aaron Giles
-
-    Based on the Bally/Sente SAC system
-
-***************************************************************************/
+/*
+ * Videa Gridlee hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Based on the Bally/Sente SAC system
+ */
 
 #include "driver.h"
 #include "includes/gridlee.h"
 
 
-/*************************************
- *
- *  Globals
- *
- *************************************/
-
 UINT8 gridlee_cocktail_flip;
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT8 *local_videoram;
 
 static UINT8 palettebank_vis;
 
 
-
-/*************************************
- *
- *  Color PROM conversion
- *
- *************************************/
 
 PALETTE_INIT( gridlee )
 {
@@ -58,12 +38,6 @@ PALETTE_INIT( gridlee )
 
 
 
-/*************************************
- *
- *  Video system start
- *
- *************************************/
-
 VIDEO_START( gridlee )
 {
 	/* allocate a local copy of video RAM */
@@ -76,12 +50,6 @@ VIDEO_START( gridlee )
 
 
 
-/*************************************
- *
- *  Cocktail flip
- *
- *************************************/
-
 WRITE8_HANDLER( gridlee_cocktail_flip_w )
 {
 	if (gridlee_cocktail_flip != (data & 1))
@@ -92,12 +60,6 @@ WRITE8_HANDLER( gridlee_cocktail_flip_w )
 }
 
 
-
-/*************************************
- *
- *  Video RAM write
- *
- *************************************/
 
 WRITE8_HANDLER( gridlee_videoram_w )
 {
@@ -110,12 +72,6 @@ WRITE8_HANDLER( gridlee_videoram_w )
 
 
 
-/*************************************
- *
- *  Palette banking
- *
- *************************************/
-
 WRITE8_HANDLER( gridlee_palette_select_w )
 {
 	/* update the scanline palette */
@@ -127,12 +83,6 @@ WRITE8_HANDLER( gridlee_palette_select_w )
 }
 
 
-
-/*************************************
- *
- *  Main screen refresh
- *
- *************************************/
 
 VIDEO_UPDATE( gridlee )
 {

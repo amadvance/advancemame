@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -31,8 +27,9 @@ static int sleepcountdown = 0;
 
 
 
-/* Palette handling */
-
+/**
+ * Palette handling
+ */
 WRITE8_HANDLER( cpk_palette_w )
 {
 	cpk_palette[offset] = data;
@@ -58,8 +55,9 @@ WRITE8_HANDLER( cpk_palette2_w )
 	palette_set_color(offset,r,g,b);
 }
 
-/* Video handling */
-
+/**
+ * Video handling
+ */
 READ8_HANDLER( cpk_videoram_r )
 {
 	return cpk_videoram[offset];
@@ -104,8 +102,9 @@ WRITE8_HANDLER( cpk_expansion_w )
 	}
 }
 
-/* Machine init/deinit  */
-
+/**
+ * Machine init/deinit
+ */
 VIDEO_START( cska )
 {
 	int i;
@@ -130,7 +129,7 @@ VIDEO_START( cska )
 	/* leave everything at the default, but map all foreground 0 pens as transparent */
 	for (i = 0;i < 16;i++)
         {
-//               palette_used_colors[64 * i] = PALETTE_COLOR_TRANSPARENT;
+/* palette_used_colors[64 * i] = PALETTE_COLOR_TRANSPARENT; */
         }
 
 	return 0;
@@ -203,8 +202,9 @@ INTERRUPT_GEN( cska_interrupt )
 
 
 
-/* Screen refresh section */
-
+/**
+ * Screen refresh section
+ */
 VIDEO_UPDATE( cska )
 {
 	int offs;
@@ -215,8 +215,6 @@ VIDEO_UPDATE( cska )
 	}
 
 	if (abilityflag)
-
-//        if (palette_recalc())
 	{
 		memset(dirtybuffer, 1, CPK_VIDEO_SIZE);
 	}

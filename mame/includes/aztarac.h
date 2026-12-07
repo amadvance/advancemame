@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mathis Rosenhauer
-/*************************************************************************
-
-    Centuri Aztarac hardware
-
-*************************************************************************/
-
-/*----------- defined in sndhrdw/aztarac.c -----------*/
+/*
+ * Centuri Aztarac hardware
+ */
 
 READ16_HANDLER( aztarac_sound_r );
 WRITE16_HANDLER( aztarac_sound_w );
@@ -17,8 +13,6 @@ WRITE8_HANDLER( aztarac_snd_status_w );
 
 INTERRUPT_GEN( aztarac_snd_timed_irq );
 
-
-/*----------- defined in vidhrdw/aztarac.c -----------*/
 
 extern UINT16 *aztarac_vectorram;
 

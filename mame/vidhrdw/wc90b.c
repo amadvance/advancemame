@@ -17,12 +17,6 @@ static tilemap *tx_tilemap,*fg_tilemap,*bg_tilemap;
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_bg_tile_info(int tile_index)
 {
 	int attr = wc90b_bgvideoram[tile_index];
@@ -56,12 +50,9 @@ static void get_tx_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( wc90b )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,     16,16,64,32);
@@ -78,12 +69,6 @@ VIDEO_START( wc90b )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( wc90b_bgvideoram_w )
 {
@@ -113,12 +98,6 @@ WRITE8_HANDLER( wc90b_txvideoram_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int priority ){
   int offs;

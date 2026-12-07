@@ -1,11 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Dirk Best
-/******************************************************************************
-	SYM-1
-
-	PeT mess@utanet.at May 2000
-
-******************************************************************************/
+/*
+ * SYM-1
+ *
+ * PeT mess@utanet.at May 2000
+ */
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
 #include "vidhrdw/generic.h"
@@ -16,11 +15,10 @@
 #include "includes/riot6532.h"
 #include "includes/sym1.h"
 
-/*
-  8903 7segment display output, key pressed
-  892c keyboard input only ????
-*/
-
+/**
+ * 8903 7segment display output, key pressed
+ * 892c keyboard input only ????
+ */
 static int sym1_riot_a_r(int chip)
 {
 	int data = 0xff;
@@ -51,7 +49,7 @@ static int sym1_riot_b_r(int chip)
 		data&=~2;
 	if ( ((riot_0_a_r(0)^0xff)&(input_port_3_r(0)^0xff))&0x3f )
 		data&=~4;
-	data&=~0x80; // else hangs 8b02
+	data&=~0x80; /* else hangs 8b02 */
 
 	return data;
 }

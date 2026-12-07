@@ -1,68 +1,65 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
 /*
-**
-** File: ymdeltat.c
-**
-** YAMAHA DELTA-T adpcm sound emulation subroutine
-** used by fmopl.c (Y8950) and fm.c (YM2608 and YM2610/B)
-**
-** Base program is YM2610 emulator by Hiromitsu Shioya.
-** Written by Tatsuyuki Satoh
-** Improvements by Jarek Burczynski (bujar at mame dot net)
-**
-**
-** History:
-**
-** 03-08-2003 Jarek Burczynski:
-**  - fixed BRDY flag implementation.
-**
-** 24-07-2003 Jarek Burczynski, Frits Hilderink:
-**  - fixed delault value for control2 in YM_DELTAT_ADPCM_Reset
-**
-** 22-07-2003 Jarek Burczynski, Frits Hilderink:
-**  - fixed external memory support
-**
-** 15-06-2003 Jarek Burczynski:
-**  - implemented CPU -> AUDIO ADPCM synthesis (via writes to the ADPCM data reg $08)
-**  - implemented support for the Limit address register
-**  - supported two bits from the control register 2 ($01): RAM TYPE (x1 bit/x8 bit), ROM/RAM
-**  - implemented external memory access (read/write) via the ADPCM data reg reads/writes
-**    Thanks go to Frits Hilderink for the example code.
-**
-** 14-06-2003 Jarek Burczynski:
-**  - various fixes to enable proper support for status register flags: BSRDY, PCM BSY, ZERO
-**  - modified EOS handling
-**
-** 05-04-2003 Jarek Burczynski:
-**  - implemented partial support for external/processor memory on sample replay
-**
-** 01-12-2002 Jarek Burczynski:
-**  - fixed first missing sound in gigandes thanks to previous fix (interpolator) by ElSemi
-**  - renamed/removed some YM_DELTAT struct fields
-**
-** 28-12-2001 Acho A. Tang
-**  - added EOS status report on ADPCM playback.
-**
-** 05-08-2001 Jarek Burczynski:
-**  - now_step is initialized with 0 at the start of play.
-**
-** 12-06-2001 Jarek Burczynski:
-**  - corrected end of sample bug in YM_DELTAT_ADPCM_CALC.
-**    Checked on real YM2610 chip - address register is 24 bits wide.
-**    Thanks go to Stefan Jokisch (stefan.jokisch@gmx.de) for tracking down the problem.
-**
-** TO DO:
-**      Check size of the address register on the other chips....
-**
-** Version 0.72
-**
-** sound chips that have this unit:
-** YM2608   OPNA
-** YM2610/B OPNB
-** Y8950    MSX AUDIO
-**
-*/
+ * * File: ymdeltat.c
+ *
+ * * YAMAHA DELTA-T adpcm sound emulation subroutine
+ * * used by fmopl.c (Y8950) and fm.c (YM2608 and YM2610/B)
+ *
+ * * Base program is YM2610 emulator by Hiromitsu Shioya.
+ * * Written by Tatsuyuki Satoh
+ * * Improvements by Jarek Burczynski (bujar at mame dot net)
+ *
+ * * History:
+ *
+ * * 03-08-2003 Jarek Burczynski:
+ * *  - fixed BRDY flag implementation.
+ *
+ * * 24-07-2003 Jarek Burczynski, Frits Hilderink:
+ * *  - fixed delault value for control2 in YM_DELTAT_ADPCM_Reset
+ *
+ * * 22-07-2003 Jarek Burczynski, Frits Hilderink:
+ * *  - fixed external memory support
+ *
+ * * 15-06-2003 Jarek Burczynski:
+ * *  - implemented CPU -> AUDIO ADPCM synthesis (via writes to the ADPCM data reg $08)
+ * *  - implemented support for the Limit address register
+ * *  - supported two bits from the control register 2 ($01): RAM TYPE (x1 bit/x8 bit), ROM/RAM
+ * *  - implemented external memory access (read/write) via the ADPCM data reg reads/writes
+ * *    Thanks go to Frits Hilderink for the example code.
+ *
+ * * 14-06-2003 Jarek Burczynski:
+ * *  - various fixes to enable proper support for status register flags: BSRDY, PCM BSY, ZERO
+ * *  - modified EOS handling
+ *
+ * * 05-04-2003 Jarek Burczynski:
+ * *  - implemented partial support for external/processor memory on sample replay
+ *
+ * * 01-12-2002 Jarek Burczynski:
+ * *  - fixed first missing sound in gigandes thanks to previous fix (interpolator) by ElSemi
+ * *  - renamed/removed some YM_DELTAT struct fields
+ *
+ * * 28-12-2001 Acho A. Tang
+ * *  - added EOS status report on ADPCM playback.
+ *
+ * * 05-08-2001 Jarek Burczynski:
+ * *  - now_step is initialized with 0 at the start of play.
+ *
+ * * 12-06-2001 Jarek Burczynski:
+ * *  - corrected end of sample bug in YM_DELTAT_ADPCM_CALC.
+ * *    Checked on real YM2610 chip - address register is 24 bits wide.
+ * *    Thanks go to Stefan Jokisch (stefan.jokisch@gmx.de) for tracking down the problem.
+ *
+ * * TO DO:
+ * *      Check size of the address register on the other chips....
+ *
+ * * Version 0.72
+ *
+ * * sound chips that have this unit:
+ * * YM2608   OPNA
+ * * YM2610/B OPNB
+ * * Y8950    MSX AUDIO
+ */
 
 #include "sndintrf.h"
 #include "ymdeltat.h"
@@ -118,10 +115,11 @@ UINT8 YM_DELTAT_ADPCM_Read(YM_DELTAT *DELTAT)
 				if(DELTAT->status_change_BRDY_bit)
 					(DELTAT->status_reset_handler)(DELTAT->status_change_which_chip, DELTAT->status_change_BRDY_bit);
 
-	/* setup a timer that will callback us in 10 master clock cycles for Y8950
-    * in the callback set the BRDY flag to 1 , which means we have another data ready.
-    * For now, we don't really do this; we simply reset and set the flag in zero time, so that the IRQ will work.
-    */
+	/*
+	 * setup a timer that will callback us in 10 master clock cycles for Y8950
+	 * in the callback set the BRDY flag to 1 , which means we have another data ready.
+	 * For now, we don't really do this; we simply reset and set the flag in zero time, so that the IRQ will work.
+	 */
 			/* set BRDY bit in status register */
 			if(DELTAT->status_set_handler)
 				if(DELTAT->status_change_BRDY_bit)
@@ -143,7 +141,9 @@ UINT8 YM_DELTAT_ADPCM_Read(YM_DELTAT *DELTAT)
 /* 0-DRAM x1, 1-ROM, 2-DRAM x8, 3-ROM (3 is bad setting - not allowed by the manual) */
 static UINT8 dram_rightshift[4]={3,0,0,0};
 
-/* DELTA-T ADPCM write register */
+/**
+ * DELTA-T ADPCM write register
+ */
 void YM_DELTAT_ADPCM_Write(YM_DELTAT *DELTAT,int r,int v)
 {
 	if(r>=0x10) return;
@@ -153,38 +153,35 @@ void YM_DELTAT_ADPCM_Write(YM_DELTAT *DELTAT,int r,int v)
 	{
 	case 0x00:
 /*
-START:
-    Accessing *external* memory is started when START bit (D7) is set to "1", so
-    you must set all conditions needed for recording/playback before starting.
-    If you access *CPU-managed* memory, recording/playback starts after
-    read/write of ADPCM data register $08.
-
-REC:
-    0 = ADPCM synthesis (playback)
-    1 = ADPCM analysis (record)
-
-MEMDATA:
-    0 = processor (*CPU-managed*) memory (means: using register $08)
-    1 = external memory (using start/end/limit registers to access memory: RAM or ROM)
-
-
-SPOFF:
-    controls output pin that should disable the speaker while ADPCM analysis
-
-RESET and REPEAT only work with external memory.
-
-
-some examples:
-value:   START, REC, MEMDAT, REPEAT, SPOFF, x,x,RESET   meaning:
-  C8     1      1    0       0       1      0 0 0       Analysis (recording) from AUDIO to CPU (to reg $08), sample rate in PRESCALER register
-  E8     1      1    1       0       1      0 0 0       Analysis (recording) from AUDIO to EXT.MEMORY,       sample rate in PRESCALER register
-  80     1      0    0       0       0      0 0 0       Synthesis (playing) from CPU (from reg $08) to AUDIO,sample rate in DELTA-N register
-  a0     1      0    1       0       0      0 0 0       Synthesis (playing) from EXT.MEMORY to AUDIO,        sample rate in DELTA-N register
-
-  60     0      1    1       0       0      0 0 0       External memory write via ADPCM data register $08
-  20     0      0    1       0       0      0 0 0       External memory read via ADPCM data register $08
-
-*/
+ * START:
+ *     Accessing *external* memory is started when START bit (D7) is set to "1", so
+ *     you must set all conditions needed for recording/playback before starting.
+ *     If you access *CPU-managed* memory, recording/playback starts after
+ *     read/write of ADPCM data register $08.
+ *
+ * REC:
+ *     0 = ADPCM synthesis (playback)
+ *     1 = ADPCM analysis (record)
+ *
+ * MEMDATA:
+ *     0 = processor (*CPU-managed*) memory (means: using register $08)
+ *     1 = external memory (using start/end/limit registers to access memory: RAM or ROM)
+ *
+ * SPOFF:
+ *     controls output pin that should disable the speaker while ADPCM analysis
+ *
+ * RESET and REPEAT only work with external memory.
+ *
+ * some examples:
+ * value:   START, REC, MEMDAT, REPEAT, SPOFF, x,x,RESET   meaning:
+ *   C8     1      1    0       0       1      0 0 0       Analysis (recording) from AUDIO to CPU (to reg $08), sample rate in PRESCALER register
+ *   E8     1      1    1       0       1      0 0 0       Analysis (recording) from AUDIO to EXT.MEMORY,       sample rate in PRESCALER register
+ *   80     1      0    0       0       0      0 0 0       Synthesis (playing) from CPU (from reg $08) to AUDIO,sample rate in DELTA-N register
+ *   a0     1      0    1       0       0      0 0 0       Synthesis (playing) from EXT.MEMORY to AUDIO,        sample rate in DELTA-N register
+ *
+ *   60     0      1    1       0       0      0 0 0       External memory write via ADPCM data register $08
+ *   20     0      0    1       0       0      0 0 0       External memory read via ADPCM data register $08
+ */
 		/* handle emulation mode */
 		if(DELTAT->emulation_mode == YM_DELTAT_EMULATION_MODE_YM2610)
 		{
@@ -263,17 +260,18 @@ value:   START, REC, MEMDAT, REPEAT, SPOFF, x,x,RESET   meaning:
 		DELTAT->pan = &DELTAT->output_pointer[(v>>6)&0x03];
 		if ((DELTAT->control2 & 3) != (v & 3))
 		{
-			/*0-DRAM x1, 1-ROM, 2-DRAM x8, 3-ROM (3 is bad setting - not allowed by the manual) */
+			/* 0-DRAM x1, 1-ROM, 2-DRAM x8, 3-ROM (3 is bad setting - not allowed by the manual) */
 			if (DELTAT->DRAMportshift != dram_rightshift[v&3])
 			{
 				DELTAT->DRAMportshift = dram_rightshift[v&3];
 
-				/* final shift value depends on chip type and memory type selected:
-                        8 for YM2610 (ROM only),
-                        5 for ROM for Y8950 and YM2608,
-                        5 for x8bit DRAMs for Y8950 and YM2608,
-                        2 for x1bit DRAMs for Y8950 and YM2608.
-                */
+				/*
+				 * final shift value depends on chip type and memory type selected:
+				 *      8 for YM2610 (ROM only),
+				 *      5 for ROM for Y8950 and YM2608,
+				 *      5 for x8bit DRAMs for Y8950 and YM2608,
+				 *      2 for x1bit DRAMs for Y8950 and YM2608.
+				 */
 
 				/* refresh addresses */
 				DELTAT->start  = (DELTAT->reg[0x3]*0x0100 | DELTAT->reg[0x2]) << (DELTAT->portshift - DELTAT->DRAMportshift);
@@ -299,17 +297,16 @@ value:   START, REC, MEMDAT, REPEAT, SPOFF, x,x,RESET   meaning:
 	case 0x08:	/* ADPCM data */
 
 /*
-some examples:
-value:   START, REC, MEMDAT, REPEAT, SPOFF, x,x,RESET   meaning:
-  C8     1      1    0       0       1      0 0 0       Analysis (recording) from AUDIO to CPU (to reg $08), sample rate in PRESCALER register
-  E8     1      1    1       0       1      0 0 0       Analysis (recording) from AUDIO to EXT.MEMORY,       sample rate in PRESCALER register
-  80     1      0    0       0       0      0 0 0       Synthesis (playing) from CPU (from reg $08) to AUDIO,sample rate in DELTA-N register
-  a0     1      0    1       0       0      0 0 0       Synthesis (playing) from EXT.MEMORY to AUDIO,        sample rate in DELTA-N register
-
-  60     0      1    1       0       0      0 0 0       External memory write via ADPCM data register $08
-  20     0      0    1       0       0      0 0 0       External memory read via ADPCM data register $08
-
-*/
+ * some examples:
+ * value:   START, REC, MEMDAT, REPEAT, SPOFF, x,x,RESET   meaning:
+ *   C8     1      1    0       0       1      0 0 0       Analysis (recording) from AUDIO to CPU (to reg $08), sample rate in PRESCALER register
+ *   E8     1      1    1       0       1      0 0 0       Analysis (recording) from AUDIO to EXT.MEMORY,       sample rate in PRESCALER register
+ *   80     1      0    0       0       0      0 0 0       Synthesis (playing) from CPU (from reg $08) to AUDIO,sample rate in DELTA-N register
+ *   a0     1      0    1       0       0      0 0 0       Synthesis (playing) from EXT.MEMORY to AUDIO,        sample rate in DELTA-N register
+ *
+ *   60     0      1    1       0       0      0 0 0       External memory write via ADPCM data register $08
+ *   20     0      0    1       0       0      0 0 0       External memory read via ADPCM data register $08
+ */
 
 		/* external memory write */
 		if ( (DELTAT->portstate & 0xe0)==0x60 )
@@ -331,10 +328,11 @@ value:   START, REC, MEMDAT, REPEAT, SPOFF, x,x,RESET   meaning:
 					if(DELTAT->status_change_BRDY_bit)
 						(DELTAT->status_reset_handler)(DELTAT->status_change_which_chip, DELTAT->status_change_BRDY_bit);
 
-	/* setup a timer that will callback us in 10 master clock cycles for Y8950
-    * in the callback set the BRDY flag to 1 , which means we have written the data.
-    * For now, we don't really do this; we simply reset and set the flag in zero time, so that the IRQ will work.
-    */
+	/*
+	 * setup a timer that will callback us in 10 master clock cycles for Y8950
+	 * in the callback set the BRDY flag to 1 , which means we have written the data.
+	 * For now, we don't really do this; we simply reset and set the flag in zero time, so that the IRQ will work.
+	 */
 				/* set BRDY bit in status register */
 				if(DELTAT->status_set_handler)
 					if(DELTAT->status_change_BRDY_bit)
@@ -406,8 +404,10 @@ void YM_DELTAT_ADPCM_Reset(YM_DELTAT *DELTAT,int pan,int emulation_mode)
 	DELTAT->control2  = (emulation_mode == YM_DELTAT_EMULATION_MODE_YM2610) ? 0x01 : 0;	/* default setting depends on the emulation mode. MSX demo called "facdemo_4" doesn't setup control2 register at all and still works */
 	DELTAT->DRAMportshift = dram_rightshift[DELTAT->control2 & 3];
 
-	/* The flag mask register disables the BRDY after the reset, however
-    ** as soon as the mask is enabled the flag needs to be set. */
+	/*
+	 * The flag mask register disables the BRDY after the reset, however
+	 * * as soon as the mask is enabled the flag needs to be set.
+	 */
 
 	/* set BRDY bit in status register */
 	if(DELTAT->status_set_handler)
@@ -498,8 +498,8 @@ INLINE void YM_DELTAT_synthesis_from_external_memory(YM_DELTAT *DELTAT)
 
 			DELTAT->now_addr++;
 			/* 12-06-2001 JB: */
-			/* YM2610 address register is 24 bits wide.*/
-			/* The "+1" is there because we use 1 bit more for nibble calculations.*/
+			/* YM2610 address register is 24 bits wide. */
+			/* The "+1" is there because we use 1 bit more for nibble calculations. */
 			/* WARNING: */
 			/* Side effect: we should take the size of the mapped ROM into account */
 			DELTAT->now_addr &= ( (1<<(24+1))-1);
@@ -526,7 +526,7 @@ INLINE void YM_DELTAT_synthesis_from_external_memory(YM_DELTAT *DELTAT)
 	DELTAT->adpcml += (DELTAT->acc * (int)DELTAT->now_step);
 	DELTAT->adpcml = (DELTAT->adpcml>>YM_DELTAT_SHIFT) * (int)DELTAT->volume;
 
-	/* output for work of output channels (outd[OPNxxxx])*/
+	/* output for work of output channels (outd[OPNxxxx]) */
 	*(DELTAT->pan) += DELTAT->adpcml;
 }
 
@@ -550,8 +550,10 @@ INLINE void YM_DELTAT_synthesis_from_CPU_memory(YM_DELTAT *DELTAT)
 
 				DELTAT->now_data = DELTAT->CPU_data;
 
-				/* after we used CPU_data, we set BRDY bit in status register,
-                * which means we are ready to accept another byte of data */
+				/*
+				 * after we used CPU_data, we set BRDY bit in status register,
+				 * which means we are ready to accept another byte of data
+				 */
 				if(DELTAT->status_set_handler)
 					if(DELTAT->status_change_BRDY_bit)
 						(DELTAT->status_set_handler)(DELTAT->status_change_which_chip, DELTAT->status_change_BRDY_bit);
@@ -584,28 +586,29 @@ INLINE void YM_DELTAT_synthesis_from_CPU_memory(YM_DELTAT *DELTAT)
 	DELTAT->adpcml += (DELTAT->acc * (int)DELTAT->now_step);
 	DELTAT->adpcml = (DELTAT->adpcml>>YM_DELTAT_SHIFT) * (int)DELTAT->volume;
 
-	/* output for work of output channels (outd[OPNxxxx])*/
+	/* output for work of output channels (outd[OPNxxxx]) */
 	*(DELTAT->pan) += DELTAT->adpcml;
 }
 
 
 
-/* ADPCM B (Delta-T control type) */
+/**
+ * ADPCM B (Delta-T control type)
+ */
 void YM_DELTAT_ADPCM_CALC(YM_DELTAT *DELTAT)
 {
 
 /*
-some examples:
-value:   START, REC, MEMDAT, REPEAT, SPOFF, x,x,RESET   meaning:
-  80     1      0    0       0       0      0 0 0       Synthesis (playing) from CPU (from reg $08) to AUDIO,sample rate in DELTA-N register
-  a0     1      0    1       0       0      0 0 0       Synthesis (playing) from EXT.MEMORY to AUDIO,        sample rate in DELTA-N register
-  C8     1      1    0       0       1      0 0 0       Analysis (recording) from AUDIO to CPU (to reg $08), sample rate in PRESCALER register
-  E8     1      1    1       0       1      0 0 0       Analysis (recording) from AUDIO to EXT.MEMORY,       sample rate in PRESCALER register
-
-  60     0      1    1       0       0      0 0 0       External memory write via ADPCM data register $08
-  20     0      0    1       0       0      0 0 0       External memory read via ADPCM data register $08
-
-*/
+ * some examples:
+ * value:   START, REC, MEMDAT, REPEAT, SPOFF, x,x,RESET   meaning:
+ *   80     1      0    0       0       0      0 0 0       Synthesis (playing) from CPU (from reg $08) to AUDIO,sample rate in DELTA-N register
+ *   a0     1      0    1       0       0      0 0 0       Synthesis (playing) from EXT.MEMORY to AUDIO,        sample rate in DELTA-N register
+ *   C8     1      1    0       0       1      0 0 0       Analysis (recording) from AUDIO to CPU (to reg $08), sample rate in PRESCALER register
+ *   E8     1      1    1       0       1      0 0 0       Analysis (recording) from AUDIO to EXT.MEMORY,       sample rate in PRESCALER register
+ *
+ *   60     0      1    1       0       0      0 0 0       External memory write via ADPCM data register $08
+ *   20     0      0    1       0       0      0 0 0       External memory read via ADPCM data register $08
+ */
 
 	if ( (DELTAT->portstate & 0xe0)==0xa0 )
 	{
@@ -619,10 +622,6 @@ value:   START, REC, MEMDAT, REPEAT, SPOFF, x,x,RESET   meaning:
 		YM_DELTAT_synthesis_from_CPU_memory(DELTAT);	/* change output based on data in ADPCM data reg ($08) */
 		return;
 	}
-
-//todo: ADPCM analysis
-//  if ( (DELTAT->portstate & 0xe0)==0xc0 )
-//  if ( (DELTAT->portstate & 0xe0)==0xe0 )
 
 	return;
 }

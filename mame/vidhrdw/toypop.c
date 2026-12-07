@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese
-/* Namco Universal System 16 video hardware. */
+/*
+ * Namco Universal System 16 video hardware.
+ */
 
 #include "driver.h"
 
@@ -17,19 +19,19 @@ PALETTE_INIT( toypop )
 	{
 		int bit0,bit1,bit2,bit3,r,g,b;
 
-		// red component
+		/* red component */
 		bit0 = (color_prom[i] >> 0) & 0x01;
 		bit1 = (color_prom[i] >> 1) & 0x01;
 		bit2 = (color_prom[i] >> 2) & 0x01;
 		bit3 = (color_prom[i] >> 3) & 0x01;
 		r = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
-		// green component
+		/* green component */
 		bit0 = (color_prom[i+0x100] >> 0) & 0x01;
 		bit1 = (color_prom[i+0x100] >> 1) & 0x01;
 		bit2 = (color_prom[i+0x100] >> 2) & 0x01;
 		bit3 = (color_prom[i+0x100] >> 3) & 0x01;
 		g = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
-		// blue component
+		/* blue component */
 		bit0 = (color_prom[i+0x200] >> 0) & 0x01;
 		bit1 = (color_prom[i+0x200] >> 1) & 0x01;
 		bit2 = (color_prom[i+0x200] >> 2) & 0x01;
@@ -43,16 +45,16 @@ PALETTE_INIT( toypop )
 	{
 		UINT8 entry;
 
-		// characters
+		/* characters */
 		colortable[i + 0*256] = (color_prom[i + 0x300] & 0x0f) | 0x70;
 		colortable[i + 1*256] = (color_prom[i + 0x300] & 0x0f) | 0xf0;
-		// sprites
+		/* sprites */
 		entry = color_prom[i + 0x500];
 		colortable[i + 2*256] = entry;
 	}
 	for (i = 0;i < 16;i++)
 	{
-		// background
+		/* background */
 		colortable[i + 3*256 + 0*16] = 0x60 + i;
 		colortable[i + 3*256 + 1*16] = 0xe0 + i;
 	}
@@ -69,8 +71,10 @@ static void toypop_bg_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 	UINT8 scanline[288];
 	pen_t *pens = &Machine->pens[0x60 + (toypop_pal_bank << 7)];
 
-	/* Two pixels occupy the low nibbles of each byte of a background word.
-	 * Address the word and nibble separately so clipped odd endpoints work. */
+	/*
+	 * Two pixels occupy the low nibbles of each byte of a background word.
+	 * Address the word and nibble separately so clipped odd endpoints work.
+	 */
 	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
 	{
 		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
@@ -112,7 +116,9 @@ static void toypop_fg_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 	}
 }
 
-// TODO: this is likely to be a lot more complex, and maybe is per scanline too
+/**
+ * TODO: this is likely to be a lot more complex, and maybe is per scanline too
+ */
 static void toypop_obj_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int count;

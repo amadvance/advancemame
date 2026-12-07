@@ -1,33 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/****************************************************************************
+/*
+ *     Gotya / The Hand driver by Zsolt Vasvari
+ *
+ * TODO: Emulated sound
+ *
+ *       Hitachi HD38880BP
+ *               HD38882PA06
+ *
+ *       I think HD38880 is a CPU/MCU, because the game just sends it a sound command (0-0x1a)
+ */
 
-    Gotya / The Hand driver by Zsolt Vasvari
-
-
-TODO: Emulated sound
-
-      Hitachi HD38880BP
-              HD38882PA06
-
-      I think HD38880 is a CPU/MCU, because the game just sends it a sound command (0-0x1a)
-
-****************************************************************************/
-
-/****************************************************************************
- About GotYa (from the board owner)
-
- I believe it is a prototype for several reasons.
- There were quite a few jumpers on the board, hand written labels with
- the dates on them. I also have the manual, the game name is clearly Got-Ya
- and is a Game-A-Tron game.  The game itself had a few flyers from GAT inside
- so I have a hard time believing it was a bootleg.
-
-----
-
- so despite the fact that 'gotya' might look like its a bootleg of thehand,
- its more likely just a prototype / alternate version, its hard to tell
-****************************************************************************/
+/*
+ * About GotYa (from the board owner)
+ *
+ * I believe it is a prototype for several reasons.
+ * There were quite a few jumpers on the board, hand written labels with
+ * the dates on them. I also have the manual, the game name is clearly Got-Ya
+ * and is a Game-A-Tron game.  The game itself had a few flyers from GAT inside
+ * so I have a hard time believing it was a bootleg.
+ *
+ * so despite the fact that 'gotya' might look like its a bootleg of thehand,
+ * its more likely just a prototype / alternate version, its hard to tell
+ */
 
 #include "driver.h"
 #include "sound/samples.h"
@@ -151,38 +146,38 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 static const char *sample_names[] =
-{												// Address triggered at
+{												/* Address triggered at */
 	"*thehand",
-	"01.wav",	/* game start tune */			// 075f
-	"02.wav",	/* coin in */					// 0074
-	"03.wav",	/* eat dot */					// 0e45
-	"05.wav",	/* eat dollar sign */			// 0e45
+	"01.wav",	/* game start tune */			/* 075f */
+	"02.wav",	/* coin in */					/* 0074 */
+	"03.wav",	/* eat dot */					/* 0e45 */
+	"05.wav",	/* eat dollar sign */			/* 0e45 */
 
-	"06.wav",	/* door open */					// 19e1
-	"07.wav",	/* door close */				// 1965
+	"06.wav",	/* door open */					/* 19e1 */
+	"07.wav",	/* door close */				/* 1965 */
 
-	"08.wav",	/* theme song */				// 0821
-	//"09.wav"                                  // 1569
+	"08.wav",	/* theme song */				/* 0821 */
+	/* "09.wav"                                  // 1569 */
 
 	/* one of these two is played after eating the last dot */
-	"0a.wav",	/* piccolo */					// 17af
-	"0b.wav",	/* tune */						// 17af
+	"0a.wav",	/* piccolo */					/* 17af */
+	"0b.wav",	/* tune */						/* 17af */
 
-	//"0f.wav"                                  // 08ee
-	"10.wav",	/* 'We're even. Bye Bye!' */	// 162a
-	"11.wav",	/* 'You got me!' */				// 1657
-	"12.wav",	/* 'You have lost out' */		// 085e
+	/* "0f.wav"                                  // 08ee */
+	"10.wav",	/* 'We're even. Bye Bye!' */	/* 162a */
+	"11.wav",	/* 'You got me!' */				/* 1657 */
+	"12.wav",	/* 'You have lost out' */		/* 085e */
 
-	"13.wav",	/* 'Rock' */					// 14de
-	"14.wav",	/* 'Scissors' */				// 14f3
-	"15.wav",	/* 'Paper' */					// 1508
+	"13.wav",	/* 'Rock' */					/* 14de */
+	"14.wav",	/* 'Scissors' */				/* 14f3 */
+	"15.wav",	/* 'Paper' */					/* 1508 */
 
 	/* one of these is played when going by the girl between levels */
-	"16.wav",	/* 'Very good!' */				// 194a
-	"17.wav",	/* 'Wonderful!' */				// 194a
-	"18.wav",	/* 'Come on!' */				// 194a
-	"19.wav",	/* 'I love you!' */				// 194a
-	"1a.wav",	/* 'See you again!' */			// 194a
+	"16.wav",	/* 'Very good!' */				/* 194a */
+	"17.wav",	/* 'Wonderful!' */				/* 194a */
+	"18.wav",	/* 'Come on!' */				/* 194a */
+	"19.wav",	/* 'I love you!' */				/* 194a */
+	"1a.wav",	/* 'See you again!' */			/* 194a */
 	0       /* end of array */
 };
 
@@ -222,12 +217,6 @@ static MACHINE_DRIVER_START( gotya )
 	MDRV_SOUND_CONFIG(samples_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( thehand )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for main CPU */

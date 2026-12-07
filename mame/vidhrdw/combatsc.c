@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino, Manuel Abadia
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -84,12 +80,6 @@ PALETTE_INIT( combascb )
 		}
 	}
 }
-
-/***************************************************************************
-
-    Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_tile_info0(int tile_index)
 {
@@ -169,7 +159,7 @@ static void get_tile_info0_bootleg(int tile_index)
 	if (attributes & 0x20) bank += 4;
 
 	pal = (bank == 0 || bank >= 0x1c || (attributes & 0x40)) ? 1 : 3;
-	color = pal*16;// + (attributes & 0x0f);
+	color = pal*16; /* + (attributes & 0x0f); */
 	number = combasc_page[0][tile_index + 0x400] + 256*bank;
 
 	SET_TILE_INFO(
@@ -193,7 +183,7 @@ static void get_tile_info1_bootleg(int tile_index)
 	if (attributes & 0x20) bank += 4;
 
 	pal = (bank == 0 || bank >= 0x1c || (attributes & 0x40)) ? 5 : 7;
-	color = pal*16;// + (attributes & 0x0f);
+	color = pal*16; /* + (attributes & 0x0f); */
 	number = combasc_page[1][tile_index + 0x400] + 256*bank;
 
 	SET_TILE_INFO(
@@ -206,7 +196,7 @@ static void get_tile_info1_bootleg(int tile_index)
 static void get_text_info_bootleg(int tile_index)
 {
 	int number = combasc_page[0][tile_index + 0xc00];
-	int color = 16;// + (attributes & 0x0f);
+	int color = 16; /* + (attributes & 0x0f); */
 
 	SET_TILE_INFO(
 			1,
@@ -215,12 +205,9 @@ static void get_text_info_bootleg(int tile_index)
 			0);
 }
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( combasc )
 {
 	combasc_vreg = -1;
@@ -275,12 +262,6 @@ VIDEO_START( combascb )
 
 	return 1;
 }
-
-/***************************************************************************
-
-    Memory handlers
-
-***************************************************************************/
 
 READ8_HANDLER( combasc_video_r )
 {
@@ -454,12 +435,6 @@ WRITE8_HANDLER( combasc_scrollram_w )
 
 
 
-/***************************************************************************
-
-    Display Refresh
-
-***************************************************************************/
-
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, const UINT8 *source,int circuit,UINT32 pri_mask)
 {
 	int base_color = (circuit*4)*16+(K007121_ctrlram[circuit][6]&0x10)*2;
@@ -560,27 +535,24 @@ VIDEO_UPDATE( combasc )
 
 
 
-/***************************************************************************
-
-    bootleg Combat School sprites. Each sprite has 5 bytes:
-
-byte #0:    sprite number
-byte #1:    y position
-byte #2:    x position
-byte #3:
-    bit 0:      x position (bit 0)
-    bits 1..3:  ???
-    bit 4:      flip x
-    bit 5:      unused?
-    bit 6:      sprite bank # (bit 2)
-    bit 7:      ???
-byte #4:
-    bits 0,1:   sprite bank # (bits 0 & 1)
-    bits 2,3:   unused?
-    bits 4..7:  sprite color
-
-***************************************************************************/
-
+/**
+ *     bootleg Combat School sprites. Each sprite has 5 bytes:
+ *
+ * byte #0:    sprite number
+ * byte #1:    y position
+ * byte #2:    x position
+ * byte #3:
+ *     bit 0:      x position (bit 0)
+ *     bits 1..3:  ???
+ *     bit 4:      flip x
+ *     bit 5:      unused?
+ *     bit 6:      sprite bank # (bit 2)
+ *     bit 7:      ???
+ * byte #4:
+ *     bits 0,1:   sprite bank # (bits 0 & 1)
+ *     bits 2,3:   unused?
+ *     bits 4..7:  sprite color
+ */
 static void bootleg_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, const UINT8 *source, int circuit )
 {
 	const gfx_element *gfx = Machine->gfx[circuit+2];
@@ -611,7 +583,7 @@ static void bootleg_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect
 
 			color = (circuit*4)*16 + (color >> 4);
 
-			/*  hacks to select alternate palettes */
+			/* hacks to select alternate palettes */
 
 			drawgfx( bitmap, gfx,
 				number, color,

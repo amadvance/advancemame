@@ -1,36 +1,32 @@
 // license:BSD-3-Clause
 // copyright-holders:Anthony Kruize,Wilbert Pol
-/***************************************************************************
-
-  wswan.c
-
-  Driver file to handle emulation of the Bandai WonderSwan
-  By:
-
-  Anthony Kruize
-  Wilbert Pol
-
-  Based on the WStech documentation by Judge and Dox.
-
-  Known issues/TODOs:
-  - Get the V30MZ core into MAME, still need to remove some nec specific
-    instructions and fix the flags handling of the div/mul instructions.
-  - Add support for noise sound
-  - Add support for voice sound
-  - Add support for enveloped sound
-  - Perform video DMA at proper timing.
-  - Add sound DMA.
-  - Setup some reasonable values in the internal EEPROM area?
-  - Add (real/proper) RTC support.
-  - Look into timing issues like in Puzzle Bobble. VBlank interrupt lasts very long
-    which causes sprites to be disabled until about 10%-40% of drawing the screen.
-    The real unit seems to display things fine, need a real unit + real cart to
-    verify.
-  - Is background color setting really ok?
-  - Get a dump of the internal BIOSes.
-  - Swan Crystal can handle up to 512Mbit ROMs??????
-
-***************************************************************************/
+/*
+ * Driver file to handle emulation of the Bandai WonderSwan
+ * By:
+ *
+ * Anthony Kruize
+ * Wilbert Pol
+ *
+ * Based on the WStech documentation by Judge and Dox.
+ *
+ * Known issues/TODOs:
+ * - Get the V30MZ core into MAME, still need to remove some nec specific
+ *   instructions and fix the flags handling of the div/mul instructions.
+ * - Add support for noise sound
+ * - Add support for voice sound
+ * - Add support for enveloped sound
+ * - Perform video DMA at proper timing.
+ * - Add sound DMA.
+ * - Setup some reasonable values in the internal EEPROM area?
+ * - Add (real/proper) RTC support.
+ * - Look into timing issues like in Puzzle Bobble. VBlank interrupt lasts very long
+ *   which causes sprites to be disabled until about 10%-40% of drawing the screen.
+ *   The real unit seems to display things fine, need a real unit + real cart to
+ *   verify.
+ * - Is background color setting really ok?
+ * - Get a dump of the internal BIOSes.
+ * - Swan Crystal can handle up to 512Mbit ROMs??????
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -101,7 +97,9 @@ INPUT_PORTS_END
 static gfx_decode gfxdecodeinfo[] =
 { { -1 } /* end of array */ };
 
-/* WonderSwan can display 16 shades of grey */
+/**
+ * WonderSwan can display 16 shades of grey
+ */
 static PALETTE_INIT( wswan )
 {
 	int ii;
@@ -176,15 +174,15 @@ static void wswan_cartslot_getinfo(const device_class *devclass, UINT32 state, u
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:			info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:	info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_INIT:			info->init = device_init_wswan_cart; break;
 		case DEVINFO_PTR_LOAD:			info->load = device_load_wswan_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:	strcpy(info->s = device_temp_str(), "ws,wsc"); break;
 
 		default:				cartslot_device_getinfo(devclass, state, info); break;
@@ -195,23 +193,17 @@ SYSTEM_CONFIG_START(wswan)
 	CONFIG_DEVICE(wswan_cartslot_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( wswan )
 	ROM_REGION( 0x100000, REGION_CPU1, ROMREGION_ERASEFF )
-//	ROM_LOAD_OPTIONAL( "ws_bios.bin", 0x0000, 0x0001, NO_DUMP )
+/* ROM_LOAD_OPTIONAL( "ws_bios.bin", 0x0000, 0x0001, NO_DUMP ) */
 ROM_END
 
 ROM_START( wscolor )
 	ROM_REGION( 0x100000, REGION_CPU1, ROMREGION_ERASEFF )
-//	ROM_LOAD_OPTIONAL( "wsc_bios.bin", 0x0000, 0x0001, NO_DUMP )
+/* ROM_LOAD_OPTIONAL( "wsc_bios.bin", 0x0000, 0x0001, NO_DUMP ) */
 ROM_END
 
-/*     YEAR  NAME     PARENT  COMPAT  MACHINE  INPUT  INIT  CONFIG  COMPANY   FULLNAME*/
+/* YEAR  NAME     PARENT  COMPAT  MACHINE  INPUT  INIT  CONFIG  COMPANY   FULLNAME */
 CONS( 1999, wswan,   0,      0,      wswan,   wswan, 0,    wswan,  "Bandai", "WonderSwan",       GAME_IMPERFECT_SOUND )
 CONS( 2000, wscolor, wswan,  0,      wscolor, wswan, 0,    wswan,  "Bandai", "WonderSwan Color", GAME_IMPERFECT_SOUND )
 

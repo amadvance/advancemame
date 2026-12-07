@@ -1,22 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles
-/*********************************************************************
-
-    drawgfx.c
-
-    Generic graphic functions.
-
-*********************************************************************/
+/*
+ * Generic graphic functions.
+ */
 
 #ifndef DECLARE
 
 #include "driver.h"
 #include "profiler.h"
 
-
-/***************************************************************************
-    CONSTANTS
-***************************************************************************/
 
 #ifdef LSB_FIRST
 #define SHIFT0 0
@@ -32,10 +24,6 @@
 
 
 
-/***************************************************************************
-    GLOBALS
-***************************************************************************/
-
 UINT8 gfx_drawmode_table[256];
 UINT8 gfx_alpharange_table[256];
 
@@ -45,13 +33,7 @@ alpha_cache drawgfx_alpha_cache;
 
 
 
-/***************************************************************************
-    INLINES
-***************************************************************************/
-
-/*-------------------------------------------------
-    write_dword - safely write an unaligned DWORD
--------------------------------------------------*/
+/* write_dword - safely write an unaligned DWORD */
 
 #ifdef ALIGN_INTS /* GSL 980108 read/write nonaligned dword routine for ARM processor etc */
 
@@ -76,23 +58,15 @@ INLINE void write_dword(void *address, UINT32 data)
 #endif
 
 
-/*-------------------------------------------------
-    readbit - read a single bit from a base
-    offset
--------------------------------------------------*/
-
+/**
+ * Read a single bit from a base offset
+ */
 INLINE int readbit(const UINT8 *src, int bitnum)
 {
 	return src[bitnum / 8] & (0x80 >> (bitnum % 8));
 }
 
 
-
-/***************************************************************************
-
-    Initialization
-
-***************************************************************************/
 
 void drawgfx_init(void)
 {
@@ -114,17 +88,9 @@ void drawgfx_init(void)
 
 
 
-/***************************************************************************
-
-    Graphics Decoding
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    calc_penusage - calculate the pen usage for
-    a given graphics tile
--------------------------------------------------*/
-
+/**
+ * Calculate the pen usage for a given graphics tile
+ */
 static void calc_penusage(gfx_element *gfx, int num)
 {
 	const UINT8 *dp = gfx->gfxdata + num * gfx->char_modulo;
@@ -164,11 +130,9 @@ static void calc_penusage(gfx_element *gfx, int num)
 }
 
 
-/*-------------------------------------------------
-    decodechar - decode a single character based
-    on a specified layout
--------------------------------------------------*/
-
+/**
+ * Decode a single character based on a specified layout
+ */
 void decodechar(gfx_element *gfx, int num, const UINT8 *src, const gfx_layout *gl)
 {
 	const UINT32 *xoffset = gl->extxoffs ? gl->extxoffs : gl->xoffset;
@@ -229,17 +193,9 @@ void decodechar(gfx_element *gfx, int num, const UINT8 *src, const gfx_layout *g
 
 
 
-/***************************************************************************
-
-    Graphics Set Management
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    allocgfx - allocate a gfx_element structure
-    based on a given layout
--------------------------------------------------*/
-
+/**
+ * Allocate a gfx_element structure based on a given layout
+ */
 gfx_element *allocgfx(const gfx_layout *gl)
 {
 	gfx_element *gfx;
@@ -299,11 +255,9 @@ gfx_element *allocgfx(const gfx_layout *gl)
 }
 
 
-/*-------------------------------------------------
-    decodegfx - decode a series of tiles from
-    a particular gfx_element
--------------------------------------------------*/
-
+/**
+ * Decode a series of tiles from a particular gfx_element
+ */
 void decodegfx(gfx_element *gfx, const UINT8 *src, UINT32 first, UINT32 count)
 {
 	int last = first + count - 1;
@@ -334,10 +288,9 @@ void decodegfx(gfx_element *gfx, const UINT8 *src, UINT32 first, UINT32 count)
 }
 
 
-/*-------------------------------------------------
-    freegfx - free a gfx_element
--------------------------------------------------*/
-
+/**
+ * Free a gfx_element
+ */
 void freegfx(gfx_element *gfx)
 {
 	/* ignore NULL frees */
@@ -357,12 +310,6 @@ void freegfx(gfx_element *gfx)
 }
 
 
-
-/***************************************************************************
-
-    Blockmove primitives
-
-***************************************************************************/
 
 INLINE void blockmove_NtoN_transpen_noremap8(
 		const UINT8 *srcdata,int srcwidth,int srcheight,int srcmodulo,
@@ -441,7 +388,7 @@ INLINE void blockmove_NtoN_transpen_noremap_flipx8(
 
 	srcmodulo += srcwidth;
 	dstmodulo -= srcwidth;
-	//srcdata += srcwidth-1;
+	/* srcdata += srcwidth-1; */
 	srcdata -= 3;
 
 	trans4 = transpen * 0x01010101;
@@ -530,7 +477,7 @@ INLINE void blockmove_NtoN_transpen_noremap_flipx16(
 
 	srcmodulo += srcwidth;
 	dstmodulo -= srcwidth;
-	//srcdata += srcwidth-1;
+	/* srcdata += srcwidth-1; */
 
 	while (srcheight)
 	{
@@ -587,7 +534,7 @@ INLINE void blockmove_NtoN_transpen_noremap_flipx32(
 
 	srcmodulo += srcwidth;
 	dstmodulo -= srcwidth;
-	//srcdata += srcwidth-1;
+	/* srcdata += srcwidth-1; */
 
 	while (srcheight)
 	{
@@ -800,7 +747,9 @@ int pdrawgfx_shadow_lowpri = 0;
 #undef alpha_blend
 
 /* 32-bit version */
-//* AAT032503: added limited 32-bit shadow and highlight support
+/**
+ * * AAT032503: added limited 32-bit shadow and highlight support
+ */
 INLINE UINT32 SHADOW32(UINT32 c) {
 	c = (c>>9&0x7c00) | (c>>6&0x03e0) | (c>>3&0x001f);
 	return(((UINT32*)palette_shadow_table)[c]); }
@@ -900,27 +849,24 @@ INLINE UINT32 SHADOW32(UINT32 c) {
 #undef alpha_blend
 
 
-/***************************************************************************
-
-  Draw graphic elements in the specified bitmap.
-
-  transparency == TRANSPARENCY_NONE - no transparency.
-  transparency == TRANSPARENCY_PEN - bits whose _original_ value is == transparent_color
-                                     are transparent. This is the most common kind of
-                                     transparency.
-  transparency == TRANSPARENCY_PENS - as above, but transparent_color is a mask of
-                                     transparent pens.
-  transparency == TRANSPARENCY_COLOR - bits whose _remapped_ palette index (taken from
-                                     Machine->game_colortable) is == transparent_color
-
-  transparency == TRANSPARENCY_PEN_TABLE - the transparency condition is same as TRANSPARENCY_PEN
-                    A special drawing is done according to gfx_drawmode_table[source pixel].
-                    DRAWMODE_NONE      transparent
-                    DRAWMODE_SOURCE    normal, draw source pixel.
-                    DRAWMODE_SHADOW    destination is changed through palette_shadow_table[]
-
-***************************************************************************/
-
+/**
+ * Draw graphic elements in the specified bitmap.
+ *
+ * transparency == TRANSPARENCY_NONE - no transparency.
+ * transparency == TRANSPARENCY_PEN - bits whose _original_ value is == transparent_color
+ *                                    are transparent. This is the most common kind of
+ *                                    transparency.
+ * transparency == TRANSPARENCY_PENS - as above, but transparent_color is a mask of
+ *                                    transparent pens.
+ * transparency == TRANSPARENCY_COLOR - bits whose _remapped_ palette index (taken from
+ *                                    Machine->game_colortable) is == transparent_color
+ *
+ * transparency == TRANSPARENCY_PEN_TABLE - the transparency condition is same as TRANSPARENCY_PEN
+ *                   A special drawing is done according to gfx_drawmode_table[source pixel].
+ *                   DRAWMODE_NONE      transparent
+ *                   DRAWMODE_SOURCE    normal, draw source pixel.
+ *                   DRAWMODE_SHADOW    destination is changed through palette_shadow_table[]
+ */
 INLINE void common_drawgfx(mame_bitmap *dest,const gfx_element *gfx,
 		unsigned int code,unsigned int color,int flipx,int flipy,int sx,int sy,
 		const rectangle *clip,int transparency,int transparent_color,
@@ -1005,12 +951,10 @@ void mdrawgfx(mame_bitmap *dest,const gfx_element *gfx,
 }
 
 
-/***************************************************************************
-
-  Use drawgfx() to copy a bitmap onto another at the given position.
-  This function will very likely change in the future.
-
-***************************************************************************/
+/**
+ * Use drawgfx() to copy a bitmap onto another at the given position.
+ * This function will very likely change in the future.
+ */
 void copybitmap(mame_bitmap *dest,mame_bitmap *src,int flipx,int flipy,int sx,int sy,
 		const rectangle *clip,int transparency,int transparent_color)
 {
@@ -1046,19 +990,17 @@ void copybitmap_remap(mame_bitmap *dest,mame_bitmap *src,int flipx,int flipy,int
 
 
 
-/***************************************************************************
-
-  Copy a bitmap onto another with scroll and wraparound.
-  This function supports multiple independently scrolling rows/columns.
-  "rows" is the number of indepentently scrolling rows. "rowscroll" is an
-  array of integers telling how much to scroll each row. Same thing for
-  "cols" and "colscroll".
-  If the bitmap cannot scroll in one direction, set rows or columns to 0.
-  If the bitmap scrolls as a whole, set rows and/or cols to 1.
-  Bidirectional scrolling is, of course, supported only if the bitmap
-  scrolls as a whole in at least one direction.
-
-***************************************************************************/
+/**
+ * Copy a bitmap onto another with scroll and wraparound.
+ * This function supports multiple independently scrolling rows/columns.
+ * "rows" is the number of indepentently scrolling rows. "rowscroll" is an
+ * array of integers telling how much to scroll each row. Same thing for
+ * "cols" and "colscroll".
+ * If the bitmap cannot scroll in one direction, set rows or columns to 0.
+ * If the bitmap scrolls as a whole, set rows and/or cols to 1.
+ * Bidirectional scrolling is, of course, supported only if the bitmap
+ * scrolls as a whole in at least one direction.
+ */
 void copyscrollbitmap(mame_bitmap *dest,mame_bitmap *src,
 		int rows,const int *rowscroll,int cols,const int *colscroll,
 		const rectangle *clip,int transparency,int transparent_color)
@@ -1311,10 +1253,11 @@ void copyscrollbitmap_remap(mame_bitmap *dest,mame_bitmap *src,
 }
 
 
-/* notes:
-   - startx and starty MUST be UINT32 for calculations to work correctly
-   - srcbitmap->width and height are assumed to be a power of 2 to speed up wraparound
-   */
+/**
+ * Notes:
+ * - startx and starty MUST be UINT32 for calculations to work correctly
+ * - srcbitmap->width and height are assumed to be a power of 2 to speed up wraparound
+ */
 void copyrozbitmap(mame_bitmap *dest,mame_bitmap *src,
 		UINT32 startx,UINT32 starty,int incxx,int incxy,int incyx,int incyy,int wraparound,
 		const rectangle *clip,int transparency,int transparent_color,UINT32 priority)
@@ -1353,7 +1296,9 @@ void copyrozbitmap(mame_bitmap *dest,mame_bitmap *src,
 
 
 
-/* fill a bitmap using the specified pen */
+/**
+ * Fill a bitmap using the specified pen
+ */
 void fillbitmap(mame_bitmap *dest,pen_t pen,const rectangle *clip)
 {
 	int sx,sy,ex,ey,y;
@@ -1466,11 +1411,11 @@ INLINE void common_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 
 
 	/*
-    scalex and scaley are 16.16 fixed point numbers
-    1<<15 : shrink to 50%
-    1<<16 : uniform scale
-    1<<17 : double to 200%
-    */
+	 * scalex and scaley are 16.16 fixed point numbers
+	 * 1<<15 : shrink to 50%
+	 * 1<<16 : uniform scale
+	 * 1<<17 : double to 200%
+	 */
 
 
 	/* KW 991012 -- Added code to force clip to bitmap boundary */
@@ -3681,8 +3626,6 @@ void draw_crosshair(mame_bitmap *bitmap,int x,int y,const rectangle *clip,int pl
 
 #else /* DECLARE */
 
-/* -------------------- included inline section --------------------- */
-
 /* this is #included to generate 8-bit and 16-bit versions */
 
 #define ADJUST_8													\
@@ -4862,7 +4805,9 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_alpha,(COMMON_ARGS,
 	}
 })
 
-/* pjp 02/06/02 */
+/**
+ * Pjp 02/06/02
+ */
 DECLARE_SWAP_RAW_PRI(blockmove_8toN_alpharange,(COMMON_ARGS,
 		COLOR_ARG,int transpen),
 {
@@ -4958,7 +4903,7 @@ DECLARE(blockmove_NtoN_opaque_noremap_flipx,(
 
 	srcmodulo += srcwidth;
 	dstmodulo -= srcwidth;
-	//srcdata += srcwidth-1;
+	/* srcdata += srcwidth-1; */
 
 	while (srcheight)
 	{
@@ -5029,7 +4974,7 @@ DECLARE(blockmove_NtoN_opaque_remap_flipx,(
 
 	srcmodulo += srcwidth;
 	dstmodulo -= srcwidth;
-	//srcdata += srcwidth-1;
+	/* srcdata += srcwidth-1; */
 
 	while (srcheight)
 	{
@@ -5101,7 +5046,7 @@ DECLARE(blockmove_NtoN_blend_noremap_flipx,(
 
 	srcmodulo += srcwidth;
 	dstmodulo -= srcwidth;
-	//srcdata += srcwidth-1;
+	/* srcdata += srcwidth-1; */
 
 	while (srcheight)
 	{
@@ -5175,7 +5120,7 @@ DECLARE(blockmove_NtoN_blend_remap_flipx,(
 
 	srcmodulo += srcwidth;
 	dstmodulo -= srcwidth;
-	//srcdata += srcwidth-1;
+	/* srcdata += srcwidth-1; */
 
 	while (srcheight)
 	{
@@ -5472,7 +5417,6 @@ DECLARE(copybitmap_core,(
 
 		if (flipx)
 		{
-			//if ((sx-ox) == 0) sd += gfx->width - sw;
 			sd += src->width -1 -(sx-ox);
 		}
 		else

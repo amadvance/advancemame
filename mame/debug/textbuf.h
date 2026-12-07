@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    textbuf.h
-
-    Debugger text buffering engine.
-
-***************************************************************************/
+/*
+ * Debugger text buffering engine.
+ */
 
 #ifndef __TEXTBUF_H__
 #define __TEXTBUF_H__
@@ -14,17 +10,9 @@
 #include "osd_cpu.h"
 
 
-/***************************************************************************
-    TYPE DEFINITIONS
-***************************************************************************/
-
 typedef struct _text_buffer text_buffer;
 
 
-
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
 
 /* allocate a new text buffer */
 text_buffer *text_buffer_alloc(UINT32 bytes, UINT32 lines);

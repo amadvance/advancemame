@@ -1,39 +1,31 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Andrea Mazzoleni
-/*************************************************************************
-
-    3dfx Voodoo Graphics SST-1/2 emulator
-
-    emulator by Aaron Giles
-
-**************************************************************************/
+/*
+ * 3dfx Voodoo Graphics SST-1/2 emulator
+ *
+ * emulator by Aaron Giles
+ */
 
 /*
-    Differences from MAME:
-
-    See voodoo.c. The rasterizer macros here also:
-    - clip the scanline before the pixel loop, counting the clipped pixels
-      as the per-pixel test does;
-    - leave out the TMUs that don't change the texel and the texture
-      combination of the identity equations;
-    - skip the blending of the opaque pixels when it doesn't change them;
-    - reuse the perspective lookup across the scanlines where its input is
-      constant;
-    - filter the textures and interpolate the colors with SSE2 and NEON
-      (voodsimd.h);
-    - point sample the filtered textures with the fast rendering
-      (misc_render);
-    - store the depth of the pipelined LFB writes as written, without the
-      W/Z conversion and the depth bias, else the Golden Tee Fore! golfer
-      fails the depth test and disappears.
-*/
-
-
-/*************************************
+ * Differences from MAME:
  *
- *  Misc. constants
- *
- *************************************/
+ * See voodoo.c. The rasterizer macros here also:
+ * - clip the scanline before the pixel loop, counting the clipped pixels
+ *   as the per-pixel test does;
+ * - leave out the TMUs that don't change the texel and the texture
+ *   combination of the identity equations;
+ * - skip the blending of the opaque pixels when it doesn't change them;
+ * - reuse the perspective lookup across the scanlines where its input is
+ *   constant;
+ * - filter the textures and interpolate the colors with SSE2 and NEON
+ *   (voodsimd.h);
+ * - point sample the filtered textures with the fast rendering
+ *   (misc_render);
+ * - store the depth of the pipelined LFB writes as written, without the
+ *   W/Z conversion and the depth bias, else the Golden Tee Fore! golfer
+ *   fails the depth test and disappears.
+ */
+
 
 /* enumeration describing reasons we might be stalled */
 enum
@@ -106,18 +98,13 @@ enum
 
 
 
-/*************************************
- *
- *  Register constants
- *
- *************************************/
-
-/* Codes to the right:
-    R = readable
-    W = writeable
-    P = pipelined
-    F = goes to FIFO
-*/
+/*
+ * Codes to the right:
+ *  R = readable
+ *  W = writeable
+ *  P = pipelined
+ *  F = goes to FIFO
+ */
 
 /* 0x000 */
 #define status			(0x000/4)	/* R  P  */
@@ -313,12 +300,10 @@ enum
 
 
 
-/*************************************
- *
- *  Alias map of the first 64
- *  registers when remapped
- *
- *************************************/
+/*
+ * Alias map of the first 64
+ * registers when remapped
+ */
 
 static const UINT8 register_alias_map[0x40] =
 {
@@ -342,12 +327,6 @@ static const UINT8 register_alias_map[0x40] =
 };
 
 
-
-/*************************************
- *
- *  Table of per-register access rights
- *
- *************************************/
 
 static const UINT8 voodoo_register_access[0x100] =
 {
@@ -623,12 +602,6 @@ static const UINT8 banshee_register_access[0x100] =
 
 
 
-/*************************************
- *
- *  Register string table for debug
- *
- *************************************/
-
 static const char *voodoo_reg_name[] =
 {
 	/* 0x000 */
@@ -784,12 +757,6 @@ static const char *banshee_reg_name[] =
 
 
 
-/*************************************
- *
- *  Voodoo Banshee I/O space registers
- *
- *************************************/
-
 /* 0x000 */
 #define io_status						(0x000/4)	/*  */
 #define io_pciInit0						(0x004/4)	/*  */
@@ -862,12 +829,6 @@ static const char *banshee_reg_name[] =
 
 
 
-/*************************************
- *
- *  Register string table for debug
- *
- *************************************/
-
 static const char *banshee_io_reg_name[] =
 {
 	/* 0x000 */
@@ -896,12 +857,6 @@ static const char *banshee_io_reg_name[] =
 };
 
 
-
-/*************************************
- *
- *  Voodoo Banshee AGP space registers
- *
- *************************************/
 
 /* 0x000 */
 #define agpReqSize				(0x000/4)	/*  */
@@ -943,12 +898,6 @@ static const char *banshee_io_reg_name[] =
 
 
 
-/*************************************
- *
- *  Register string table for debug
- *
- *************************************/
-
 static const char *banshee_agp_reg_name[] =
 {
 	/* 0x000 */
@@ -984,12 +933,6 @@ static const char *banshee_agp_reg_name[] =
 
 
 
-/*************************************
- *
- *  Dithering tables
- *
- *************************************/
-
 static const UINT8 dither_matrix_4x4[16] =
 {
 	 0,  8,  2, 10,
@@ -1005,12 +948,6 @@ static const UINT8 dither_matrix_2x2[4] =
 };
 
 
-
-/*************************************
- *
- *  Macros for extracting pixels
- *
- *************************************/
 
 #define EXTRACT_565_TO_888(val, a, b, c)					\
 	(a) = (((val) >> 8) & 0xf8) | (((val) >> 13) & 0x07); 	\
@@ -1064,12 +1001,6 @@ static const UINT8 dither_matrix_2x2[4] =
 
 
 
-/*************************************
- *
- *  Misc. macros
- *
- *************************************/
-
 /* macro for clamping a value between minimum and maximum values */
 #define CLAMP(val,min,max)		do { if ((val) < (min)) { (val) = (min); } else if ((val) > (max)) { (val) = (max); } } while (0)
 
@@ -1077,12 +1008,6 @@ static const UINT8 dither_matrix_2x2[4] =
 #define LOGB2(x)				(log((double)(x)) / log(2.0))
 
 
-
-/*************************************
- *
- *  Macros for extracting bitfields
- *
- *************************************/
 
 #define INITEN_ENABLE_HW_INIT(val)			(((val) >> 0) & 1)
 #define INITEN_ENABLE_PCI_FIFO(val)			(((val) >> 1) & 1)
@@ -1349,12 +1274,6 @@ static const UINT8 dither_matrix_2x2[4] =
 
 
 
-/*************************************
- *
- *  Core types
- *
- *************************************/
-
 typedef struct _voodoo_state voodoo_state;
 typedef struct _poly_extra_data poly_extra_data;
 
@@ -1616,9 +1535,9 @@ typedef struct _raster_info raster_info;
 
 
 /*
-    TMU parameters sampled when a triangle is queued. The field names match
-    tmu_state, so TEXTURE_PIPELINE() works on both.
-*/
+ * TMU parameters sampled when a triangle is queued. The field names match
+ * tmu_state, so TEXTURE_PIPELINE() works on both.
+ */
 struct _tmu_raster
 {
 	UINT8 *		ram;					/* pointer to our RAM */
@@ -1649,14 +1568,14 @@ typedef struct _tmu_raster tmu_raster;
 
 
 /*
-    Everything a rasterizer reads, sampled when the triangle is queued, so
-    the emulation can change the registers while the queued triangles are not
-    yet rendered. The fog table and the texture and frame buffer memory are
-    not copied: their writers wait for the queued rendering instead, the
-    texture writers only if the queued triangles read the written region.
-    The NCC/palette lookup tables are moved to a new storage when they are
-    changed while referenced by the queued triangles.
-*/
+ * Everything a rasterizer reads, sampled when the triangle is queued, so
+ * the emulation can change the registers while the queued triangles are not
+ * yet rendered. The fog table and the texture and frame buffer memory are
+ * not copied: their writers wait for the queued rendering instead, the
+ * texture writers only if the queued triangles read the written region.
+ * The NCC/palette lookup tables are moved to a new storage when they are
+ * changed while referenced by the queued triangles.
+ */
 struct _poly_extra_data
 {
 	voodoo_state *state;				/* pointer back to the voodoo state */
@@ -1754,12 +1673,6 @@ struct _voodoo_state
 
 
 
-/*************************************
- *
- *  Inline FIFO management
- *
- *************************************/
-
 INLINE void fifo_reset(fifo_state *f)
 {
 	f->in = f->out = 0;
@@ -1843,28 +1756,28 @@ INLINE INT32 fifo_space(fifo_state *f)
 
 
 
-/*************************************
+/*
+ * Computes a fast 16.16 reciprocal
+ * of a 16.32 value; used for
+ * computing 1/w in the rasterizer.
  *
- *  Computes a fast 16.16 reciprocal
- *  of a 16.32 value; used for
- *  computing 1/w in the rasterizer.
+ * Since it is trivial to also
+ * compute log2(1/w) = -log2(w) at
+ * the same time, we do that as well
+ * to 16.8 precision for LOD
+ * calculations.
  *
- *  Since it is trivial to also
- *  compute log2(1/w) = -log2(w) at
- *  the same time, we do that as well
- *  to 16.8 precision for LOD
- *  calculations.
- *
- *  On a Pentium M, this routine is
- *  20% faster than a 64-bit integer
- *  divide and also produces the log
- *  for free.
- *
- *************************************/
+ * On a Pentium M, this routine is
+ * 20% faster than a 64-bit integer
+ * divide and also produces the log
+ * for free.
+ */
 
-/* The reciprocal lookup discards the low 16 bits when W exceeds 32 bits.
-   If both ends stay in that same bin, every pixel has identical reciprocal
-   and LOD even with a small nonzero gradient. Varying negative W is not cached. */
+/**
+ * The reciprocal lookup discards the low 16 bits when W exceeds 32 bits.
+ * If both ends stay in that same bin, every pixel has identical reciprocal
+ * and LOD even with a small nonzero gradient. Varying negative W is not cached.
+ */
 INLINE int reciplog_is_constant(INT64 start, INT64 step, int count)
 {
 	if (step == 0)
@@ -1945,12 +1858,6 @@ INLINE INT32 fast_reciplog(INT64 value, INT32 *log2)
 
 
 
-/*************************************
- *
- *  Float-to-int conversions
- *
- *************************************/
-
 INLINE INT32 float_to_int32(UINT32 data, int fixedbits)
 {
 	int exponent = ((data >> 23) & 0xff) - 127 - 23 + fixedbits;
@@ -1999,12 +1906,6 @@ INLINE INT64 float_to_int64(UINT32 data, int fixedbits)
 }
 
 
-
-/*************************************
- *
- *  Rasterizer inlines
- *
- *************************************/
 
 INLINE UINT32 normalize_color_path(UINT32 eff_color_path)
 {
@@ -2060,7 +1961,9 @@ INLINE UINT32 normalize_fbz_mode(UINT32 eff_fbz_mode)
 /* equation returning the local texel: zero other, add c_local and a_local */
 #define TEXMODE_EQUATION_IDENTITY	0x08241000
 
-/* the equation returns the local texel, whatever the other input */
+/**
+ * The equation returns the local texel, whatever the other input
+ */
 INLINE int tex_mode_is_identity(UINT32 eff_tex_mode)
 {
 	return TEXMODE_TC_ZERO_OTHER(eff_tex_mode) && !TEXMODE_TC_SUB_CLOCAL(eff_tex_mode)
@@ -2070,7 +1973,9 @@ INLINE int tex_mode_is_identity(UINT32 eff_tex_mode)
 }
 
 
-/* the equation returns the other input unchanged: no bit set, as the blend factor is reversed to 0xff */
+/**
+ * The equation returns the other input unchanged: no bit set, as the blend factor is reversed to 0xff
+ */
 INLINE int tex_mode_is_passthrough(UINT32 eff_tex_mode)
 {
 	return (eff_tex_mode & TEXMODE_EQUATION_MASK) == 0;
@@ -2088,8 +1993,10 @@ INLINE int tex_mode_discards_other(UINT32 eff_tex_mode)
 
 INLINE int tex_mode_zero_from_zero(UINT32 eff_tex_mode)
 {
-	/* With zero input, the scaled difference is nonpositive and clamps to
-	   zero if nothing is added and the result isn't inverted. */
+	/*
+	 * With zero input, the scaled difference is nonpositive and clamps to
+	 * zero if nothing is added and the result isn't inverted.
+	 */
 	int rgb_add = TEXMODE_TC_ADD_ACLOCAL(eff_tex_mode);
 	return (rgb_add == 0 || rgb_add == 3) && !TEXMODE_TC_INVERT_OUTPUT(eff_tex_mode)
 		&& !TEXMODE_TCA_ADD_ACLOCAL(eff_tex_mode) && !TEXMODE_TCA_INVERT_OUTPUT(eff_tex_mode);
@@ -2117,7 +2024,9 @@ INLINE UINT32 normalize_tex_mode(UINT32 eff_tex_mode)
 }
 
 
-/* the color path reads the texel */
+/**
+ * The color path reads the texel
+ */
 INLINE int color_path_uses_texel(UINT32 eff_color_path)
 {
 	return FBZCP_CC_RGBSELECT(eff_color_path) == 1 || FBZCP_CC_ASELECT(eff_color_path) == 1
@@ -2127,7 +2036,7 @@ INLINE int color_path_uses_texel(UINT32 eff_color_path)
 }
 
 
-/*
+/**
  * Leave out the TMUs that don't change the final texel, with the texture
  * modes of the running TMUs, or TEXMODE_NONE. TMU1 feeds TMU0, and the
  * texel starts at 0. The rasterizers skip the TMUs with TEXMODE_NONE,
@@ -2182,14 +2091,10 @@ INLINE UINT32 compute_raster_hash(const raster_info *info)
 
 
 
-/*************************************
- *
- *  Dithering macros
- *
- *************************************/
-
-/* note that these equations and the dither matrixes have
-   been confirmed to be exact matches to the real hardware */
+/*
+ * note that these equations and the dither matrixes have
+ * been confirmed to be exact matches to the real hardware
+ */
 #define DITHER_RB(val,dith)	((((val) << 1) - ((val) >> 4) + ((val) >> 7) + (dith)) >> 1)
 #define DITHER_G(val,dith)	((((val) << 2) - ((val) >> 4) + ((val) >> 6) + (dith)) >> 2)
 
@@ -2216,12 +2121,6 @@ do 																				\
 while (0)
 
 
-
-/*************************************
- *
- *  Clamping macros
- *
- *************************************/
 
 #define CLAMPED_ARGB(ITERR, ITERG, ITERB, ITERA, FBZCP, RESULT)					\
 do 																				\
@@ -2321,12 +2220,6 @@ while (0)
 
 
 
-/*************************************
- *
- *  Chroma keying macro
- *
- *************************************/
-
 #define APPLY_CHROMAKEY(VV, FBZMODE, COLOR)										\
 do 																				\
 {																				\
@@ -2393,12 +2286,6 @@ while (0)
 
 
 
-/*************************************
- *
- *  Alpha masking macro
- *
- *************************************/
-
 #define APPLY_ALPHAMASK(VV, FBZMODE, AA)										\
 do 																				\
 {																				\
@@ -2413,12 +2300,6 @@ do 																				\
 while (0)
 
 
-
-/*************************************
- *
- *  Alpha testing macro
- *
- *************************************/
 
 #define APPLY_ALPHATEST(VV, ALPHAMODE, AA)										\
 do 																				\
@@ -2480,12 +2361,6 @@ do 																				\
 while (0)
 
 
-
-/*************************************
- *
- *  Alpha blending macro
- *
- *************************************/
 
 #define APPLY_ALPHA_BLEND(FBZMODE, ALPHAMODE, XX, YY, RR, GG, BB, AA)			\
 do																				\
@@ -2659,12 +2534,6 @@ while (0)
 
 
 
-/*************************************
- *
- *  Fogging macro
- *
- *************************************/
-
 #define APPLY_FOGGING(VV, FOGMODE, FBZCP, XX, YY, RR, GG, BB, ITERZ, ITERW, ITERAXXX)	\
 do																				\
 {																				\
@@ -2777,12 +2646,6 @@ do																				\
 while (0)
 
 
-
-/*************************************
- *
- *  Texture pipeline macro
- *
- *************************************/
 
 #define TEXTURE_PIPELINE(TT, XX, YY, TEXMODE, COTHER, LOOKUP, LODBASE, ITERS, ITERT, ITERW, CONSTW, RECIPW, LODW, RESULT) \
 do 																				\
@@ -3122,12 +2985,6 @@ while (0)
 
 
 
-/*************************************
- *
- *  Pixel pipeline macros
- *
- *************************************/
-
 #define PIXEL_PIPELINE_SETUP(VV, XX, YY, SCRY, FBZMODE)							\
 do 																				\
 {																				\
@@ -3352,49 +3209,40 @@ while (0)
 
 
 
-/*************************************
+/*
+ * c_other_is_used:
  *
- *  Colorpath pipeline macro
+ *     if (FBZMODE_ENABLE_CHROMAKEY(FBZMODE) ||
+ *         FBZCP_CC_ZERO_OTHER(FBZCOLORPATH) == 0)
  *
- *************************************/
+ * c_local_is_used:
+ *
+ *     if (FBZCP_CC_SUB_CLOCAL(FBZCOLORPATH) ||
+ *         FBZCP_CC_MSELECT(FBZCOLORPATH) == 1 ||
+ *         FBZCP_CC_ADD_ACLOCAL(FBZCOLORPATH) == 1)
+ *
+ * NEEDS_ITER_RGB:
+ *
+ *     if ((c_other_is_used && FBZCP_CC_RGBSELECT(FBZCOLORPATH) == 0) ||
+ *         (c_local_is_used && (FBZCP_CC_LOCALSELECT_OVERRIDE(FBZCOLORPATH) != 0 || FBZCP_CC_LOCALSELECT(FBZCOLORPATH) == 0))
+ *
+ * NEEDS_ITER_A:
+ *
+ *     if ((a_other_is_used && FBZCP_CC_ASELECT(FBZCOLORPATH) == 0) ||
+ *         (a_local_is_used && FBZCP_CCA_LOCALSELECT(FBZCOLORPATH) == 0))
+ *
+ * NEEDS_ITER_Z:
+ *
+ *     if (FBZMODE_WBUFFER_SELECT(FBZMODE) == 0 ||
+ *         FBZMODE_DEPTH_FLOAT_SELECT(FBZMODE) != 0 ||
+ *         FBZCP_CCA_LOCALSELECT(FBZCOLORPATH) == 2)
+ */
 
 /*
-
-    c_other_is_used:
-
-        if (FBZMODE_ENABLE_CHROMAKEY(FBZMODE) ||
-            FBZCP_CC_ZERO_OTHER(FBZCOLORPATH) == 0)
-
-    c_local_is_used:
-
-        if (FBZCP_CC_SUB_CLOCAL(FBZCOLORPATH) ||
-            FBZCP_CC_MSELECT(FBZCOLORPATH) == 1 ||
-            FBZCP_CC_ADD_ACLOCAL(FBZCOLORPATH) == 1)
-
-    NEEDS_ITER_RGB:
-
-        if ((c_other_is_used && FBZCP_CC_RGBSELECT(FBZCOLORPATH) == 0) ||
-            (c_local_is_used && (FBZCP_CC_LOCALSELECT_OVERRIDE(FBZCOLORPATH) != 0 || FBZCP_CC_LOCALSELECT(FBZCOLORPATH) == 0))
-
-    NEEDS_ITER_A:
-
-        if ((a_other_is_used && FBZCP_CC_ASELECT(FBZCOLORPATH) == 0) ||
-            (a_local_is_used && FBZCP_CCA_LOCALSELECT(FBZCOLORPATH) == 0))
-
-    NEEDS_ITER_Z:
-
-        if (FBZMODE_WBUFFER_SELECT(FBZMODE) == 0 ||
-            FBZMODE_DEPTH_FLOAT_SELECT(FBZMODE) != 0 ||
-            FBZCP_CCA_LOCALSELECT(FBZCOLORPATH) == 2)
-
-
-*/
-
-/*
-    Expects the following declarations to be outside of this scope:
-
-    INT32 r, g, b, a;
-*/
+ * Expects the following declarations to be outside of this scope:
+ *
+ * INT32 r, g, b, a;
+ */
 #define COLORPATH_PIPELINE(VV, FBZCOLORPATH, FBZMODE, ALPHAMODE, TEXELARGB, ITERZ, ITERW, ITERARGB) \
 do 																				\
 {																				\
@@ -3637,12 +3485,6 @@ do 																				\
 while (0)
 
 
-
-/*************************************
- *
- *  Rasterizer generator macro
- *
- *************************************/
 
 #define ITER_RGB(r,g,b)	((((r) << 4) & 0xff0000) | (((g) >> 4) & 0xff00) | (((b) >> 12) & 0xff))
 

@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese
-/****************************************
-
-	Namco Universal System 16 hardware
-	Libble Rabble (1983) / Toypop (1986)
-
-	TODO:
-	- verify the PAL decoding between the two main CPU maps;
-	- proper sprite DMA;
-	- flip screen and remaining outputs.
-
-****************************************/
+/*
+ * Namco Universal System 16 hardware
+ * Libble Rabble (1983) / Toypop (1986)
+ *
+ * TODO:
+ * - verify the PAL decoding between the two main CPU maps;
+ * - proper sprite DMA;
+ * - flip screen and remaining outputs.
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -309,22 +307,22 @@ static INPUT_PORTS_START( liblrabl )
 	PORT_DIPSETTING(    0x03, "3" )
 	PORT_DIPSETTING(    0x01, "5" )
 	PORT_DIPNAME( 0x1c, 0x1c, DEF_STR( Bonus_Life ) ) PORT_DIPLOCATION("SWA:6,5,4")
-	// bonus scores for common
+	/* bonus scores for common */
 	PORT_DIPSETTING(    0x1c, "40k 120k 200k 400k 600k 1m" )
 	PORT_DIPSETTING(    0x0c, "40k 140k 250k 400k 700k 1m" )
-	// bonus scores for 1, 2 or 3 lives
+	/* bonus scores for 1, 2 or 3 lives */
 	PORT_DIPSETTING(    0x14, "50k 150k 300k 500k 700k 1m" ) PORT_CONDITION("DSW1", 0x03, PORTCOND_NOTEQUALS, 0x01)
 	PORT_DIPSETTING(    0x04, "40k 120k and every 120k" )    PORT_CONDITION("DSW1", 0x03, PORTCOND_NOTEQUALS, 0x01)
 	PORT_DIPSETTING(    0x18, "40k 150k and every 150k" )    PORT_CONDITION("DSW1", 0x03, PORTCOND_NOTEQUALS, 0x01)
 	PORT_DIPSETTING(    0x08, "50k 150k 300k" )              PORT_CONDITION("DSW1", 0x03, PORTCOND_NOTEQUALS, 0x01)
 	PORT_DIPSETTING(    0x10, "40k 120k 200k" )              PORT_CONDITION("DSW1", 0x03, PORTCOND_NOTEQUALS, 0x01)
-	// bonus scores for 5 lives
+	/* bonus scores for 5 lives */
 	PORT_DIPSETTING(    0x14, "40k 120k" )                   PORT_CONDITION("DSW1", 0x03, PORTCOND_EQUALS, 0x01)
 	PORT_DIPSETTING(    0x04, "50k 150k" )                   PORT_CONDITION("DSW1", 0x03, PORTCOND_EQUALS, 0x01)
 	PORT_DIPSETTING(    0x18, "50k 150k and every 150k" )    PORT_CONDITION("DSW1", 0x03, PORTCOND_EQUALS, 0x01)
 	PORT_DIPSETTING(    0x08, "60k 200k and every 200k" )    PORT_CONDITION("DSW1", 0x03, PORTCOND_EQUALS, 0x01)
 	PORT_DIPSETTING(    0x10, "50k" )                        PORT_CONDITION("DSW1", 0x03, PORTCOND_EQUALS, 0x01)
-	// bonus scores for common
+	/* bonus scores for common */
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
 	PORT_DIPNAME( 0xe0, 0xe0, DEF_STR( Coin_A ) ) PORT_DIPLOCATION("SWA:3,2,1")
 	PORT_DIPSETTING(    0x80, DEF_STR( 3C_1C ) )
@@ -429,7 +427,7 @@ static INPUT_PORTS_START( toypop )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Demo_Sounds ) ) PORT_DIPLOCATION("SWB:5")
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( On ) )
-	PORT_DIPNAME( 0x10, 0x10, "Entering" ) PORT_DIPLOCATION("SWB:4")    // buy in
+	PORT_DIPNAME( 0x10, 0x10, "Entering" ) PORT_DIPLOCATION("SWB:4")    /* buy in */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
 	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Difficulty ) ) PORT_DIPLOCATION("SWB:3,2")
@@ -450,8 +448,8 @@ static INPUT_PORTS_START( toypop )
 	PORT_START_TAG("SERVICE")   /* 56XX #2 pins 30-33 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED ) // would be Cabinet, but this game has no cocktail mode
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE )    // service mode again
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNUSED ) /* would be Cabinet, but this game has no cocktail mode */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE )    /* service mode again */
 INPUT_PORTS_END
 
 

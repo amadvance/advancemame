@@ -1,30 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles,Paul Leaman
-/***************************************************************************
-
-    Leland Ataxx-era driver
-
-    driver by Aaron Giles and Paul Leaman
-
-    Games supported:
-        * Ataxx
-        * World Soccer Finals
-        * Danny Sullivan's Indy Heat
-        * Brute Force
-        * Asylum (prototype)
-
-****************************************************************************
-
-    To enter service mode in Ataxx and Brute Force, press 1P start and
-    then press the service switch (F2).
-
-    For World Soccer Finals, press the 1P button B and then press the
-    service switch.
-
-    For Indy Heat, press the red turbo button (1P button 1) and then
-    press the service switch.
-
-***************************************************************************/
+/*
+ * Leland Ataxx-era driver
+ *
+ * driver by Aaron Giles and Paul Leaman
+ *
+ * Games supported:
+ *     * Ataxx
+ *     * World Soccer Finals
+ *     * Danny Sullivan's Indy Heat
+ *     * Brute Force
+ *     * Asylum (prototype)
+ *
+ * To enter service mode in Ataxx and Brute Force, press 1P start and
+ * then press the service switch (F2).
+ *
+ * For World Soccer Finals, press the 1P button B and then press the
+ * service switch.
+ *
+ * For Indy Heat, press the red turbo button (1P button 1) and then
+ * press the service switch.
+ */
 
 
 #include "driver.h"
@@ -35,12 +31,6 @@
 #include "sound/custom.h"
 
 
-
-/*************************************
- *
- *  Master CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( master_map_program, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_ROM
@@ -66,12 +56,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Slave CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( slave_map_program, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_ROM
 	AM_RANGE(0x2000, 0x9fff) AM_ROMBANK(3)
@@ -89,12 +73,6 @@ static ADDRESS_MAP_START( slave_map_io, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 /* Helps document the input ports. */
 #define IPT_SLAVEHALT 	IPT_SPECIAL
@@ -283,12 +261,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout bklayout =
 {
 	8,8,
@@ -308,24 +280,12 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Sound definitions
- *
- *************************************/
-
 static struct CustomSound_interface i186_custom_interface =
 {
     leland_i186_sh_start
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( ataxx )
 
@@ -382,12 +342,6 @@ static MACHINE_DRIVER_START( wsf )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
 
 ROM_START( ataxx )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )
@@ -674,12 +628,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( ataxx )
 {
 	/* initialize the default EEPROM state */
@@ -836,12 +784,6 @@ static DRIVER_INIT( asylum )
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1990, ataxx,    0,      ataxx,   ataxx,    ataxx,    ROT0,   "Leland Corp.", "Ataxx (set 1)", 0 )
 GAME( 1990, ataxxa,   ataxx,  ataxx,   ataxx,    ataxx,    ROT0,   "Leland Corp.", "Ataxx (set 2)", 0 )

@@ -1,8 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Farfetch'd, R. Belmont
 
-// AM1 Functions (for ReadAM)
-// **************************
+/*
+ * AM1 Functions (for ReadAM)
+ */
 
 static UINT32 am1Register(void)
 {
@@ -1073,7 +1074,7 @@ static UINT32 am1Immediate(void)
 		break;
 	}
 
-	// It should not be here!  Written to avoid warning
+	/* It should not be here!  Written to avoid warning */
 	assert(0);
 	return 1;
 }
@@ -1086,9 +1087,6 @@ static UINT32 am1ImmediateQuick(void)
 
 
 
-
-// AM1 Tables (for ReadAM)
-// ***********************
 
 static UINT32 am1Error1(void)
 {

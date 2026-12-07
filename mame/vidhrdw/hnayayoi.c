@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-First version of the Dynax blitter.
-
-Can handle up to 8 256x256 bitmaps; in the games supported, every pair of
-bitmaps is interleaved horizontally to form 4 higher res 512x256 layer.
-
-The blitter reads compressed data from ROM and copies it to the bitmap RAM.
-
-***************************************************************************/
+/*
+ * First version of the Dynax blitter.
+ *
+ * Can handle up to 8 256x256 bitmaps; in the games supported, every pair of
+ * bitmaps is interleaved horizontally to form 4 higher res 512x256 layer.
+ *
+ * The blitter reads compressed data from ROM and copies it to the bitmap RAM.
+ */
 
 #include "driver.h"
 
@@ -50,47 +48,44 @@ VIDEO_START( untoucha )
 
 
 
-/***************************************************************************
-
-Blitter support
-
-three parameters:
-blit_layer: mask of the bitmaps to write to (can write to multiple bitmaps
-            at the same time)
-blit_dest:  position in the destination bitmap where to start blitting
-blit_src:   address of source data in the gfx ROM
-
-additional parameters specify the palette base, but this is handled while rendering
-the screen, not during blitting (games change the palette base without redrawing
-the screen).
-
-It is not known whether the palette base control registers are part of the blitter
-hardware or latched somewhere else. Since they are mapped in memory immediately
-before the bitter parameters, they probably are part of the blitter, but I'm
-handling them separately anyway.
-
-
-The format of the blitter data stored in ROM is very simple:
-
-7654 ----   Pen to draw with
----- 3210   Command
-
-Commands:
-
-0       Stop
-1-b     Draw 1-b pixels along X.
-c       Followed by 1 byte (N): draw N pixels along X.
-d       Followed by 2 bytes (X,N): move on the line to pixel (start+X), draw N pixels
-        along X.
-e       Followed by 1 byte (N): set blit_layer = N. Used to draw interleaved graphics
-        with a single blitter run.
-f       Move to next line.
-
-At the end of the blit, blit_src is left pointing to the next data in the gfx ROM.
-This is used to draw interleaved graphics with two blitter runs without having to set
-up blit_src for the second call.
-
-***************************************************************************/
+/*
+ * Blitter support
+ *
+ * three parameters:
+ * blit_layer: mask of the bitmaps to write to (can write to multiple bitmaps
+ *             at the same time)
+ * blit_dest:  position in the destination bitmap where to start blitting
+ * blit_src:   address of source data in the gfx ROM
+ *
+ * additional parameters specify the palette base, but this is handled while rendering
+ * the screen, not during blitting (games change the palette base without redrawing
+ * the screen).
+ *
+ * It is not known whether the palette base control registers are part of the blitter
+ * hardware or latched somewhere else. Since they are mapped in memory immediately
+ * before the bitter parameters, they probably are part of the blitter, but I'm
+ * handling them separately anyway.
+ *
+ * The format of the blitter data stored in ROM is very simple:
+ *
+ * 7654 ----   Pen to draw with
+ * ---- 3210   Command
+ *
+ * Commands:
+ *
+ * 0       Stop
+ * 1-b     Draw 1-b pixels along X.
+ * c       Followed by 1 byte (N): draw N pixels along X.
+ * d       Followed by 2 bytes (X,N): move on the line to pixel (start+X), draw N pixels
+ *         along X.
+ * e       Followed by 1 byte (N): set blit_layer = N. Used to draw interleaved graphics
+ *         with a single blitter run.
+ * f       Move to next line.
+ *
+ * At the end of the blit, blit_src is left pointing to the next data in the gfx ROM.
+ * This is used to draw interleaved graphics with two blitter runs without having to set
+ * up blit_src for the second call.
+ */
 
 static UINT8 blit_layer;
 static UINT16 blit_dest;

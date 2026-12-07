@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Epos games
-
-***************************************************************************/
+/*
+ * Epos games
+ */
 
 #include "driver.h"
 #include "epos.h"
@@ -13,23 +11,20 @@
 static int current_palette;
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  These games has one 32 byte palette PROM, connected to the RGB output this way:
-
-  bit 7 -- 240 ohm resistor  -- RED
-        -- 510 ohm resistor  -- RED
-        -- 1  kohm resistor  -- RED
-        -- 240 ohm resistor  -- GREEN
-        -- 510 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 240 ohm resistor  -- BLUE
-  bit 0 -- 510 ohm resistor  -- BLUE
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * These games has one 32 byte palette PROM, connected to the RGB output this way:
+ *
+ * bit 7 -- 240 ohm resistor  -- RED
+ *       -- 510 ohm resistor  -- RED
+ *       -- 1  kohm resistor  -- RED
+ *       -- 240 ohm resistor  -- GREEN
+ *       -- 510 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 240 ohm resistor  -- BLUE
+ * bit 0 -- 510 ohm resistor  -- BLUE
+ */
 PALETTE_INIT( epos )
 {
 	int i;
@@ -76,12 +71,13 @@ WRITE8_HANDLER( epos_videoram_w )
 
 WRITE8_HANDLER( epos_port_1_w )
 {
-	/* D0 - start light #1
-       D1 - start light #2
-       D2 - coin counter
-       D3 - palette select
-       D4-D7 - unused
-     */
+	/*
+	 * D0 - start light #1
+	 * D1 - start light #2
+	 * D2 - coin counter
+	 * D3 - palette select
+	 * D4-D7 - unused
+	 */
 
 	set_led_status(0, data & 1);
 	set_led_status(1, data & 2);
@@ -97,12 +93,10 @@ WRITE8_HANDLER( epos_port_1_w )
 }
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  To be used by bitmapped games not using sprites.
-
-***************************************************************************/
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * To be used by bitmapped games not using sprites.
+ */
 VIDEO_UPDATE( epos )
 {
 	if (get_vh_global_attribute_changed())

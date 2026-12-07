@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, Alex W. Jackson
-/*****************************************************************************
-
-    NEC V25 (and V25+) CPU, see v25.c
-
-*****************************************************************************/
+/*
+ * NEC V25 (and V25+) CPU, see v25.c
+ */
 
 #ifndef V25_H
 #define V25_H
@@ -25,9 +23,11 @@ enum
 
 extern void v25_get_info(UINT32 state, union cpuinfo *info);
 
-/* Configuration, from DRIVER_INIT (before the CPU is reset).
-   The opcodes are decrypted with the table when the CPU is in secure
-   mode (the default when there is a table). */
+/*
+ * Configuration, from DRIVER_INIT (before the CPU is reset).
+ * The opcodes are decrypted with the table when the CPU is in secure
+ * mode (the default when there is a table).
+ */
 extern void v25_set_decryption_table(int cpunum, const UINT8 *table);
 
 /* the port pins: PT (input only), P0, P1 (upper 4 bits), P2 */

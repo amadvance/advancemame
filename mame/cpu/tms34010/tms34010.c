@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn,Zsolt Vasvari
-/***************************************************************************
-
-    TMS34010: Portable Texas Instruments TMS34010 emulator
-
-    Copyright (C) Alex Pasadyn/Zsolt Vasvari 1998
-    Parts based on code by Aaron Giles
-
-***************************************************************************/
+/*
+ * TMS34010: Portable Texas Instruments TMS34010 emulator
+ *
+ * Copyright (C) Alex Pasadyn/Zsolt Vasvari 1998
+ * Parts based on code by Aaron Giles
+ */
 
 #include <stddef.h>
 #include "driver.h"
@@ -15,10 +13,6 @@
 #include "tms34010.h"
 #include "34010ops.h"
 
-
-/***************************************************************************
-    DEBUG STATE & STRUCTURES
-***************************************************************************/
 
 #define VERBOSE 			0
 #define LOG_CONTROL_REGS	0
@@ -60,10 +54,6 @@ static UINT8 tms34010_win_layout[] =
 };
 
 
-
-/***************************************************************************
-    CORE STATE
-***************************************************************************/
 
 /* TMS34010 State */
 typedef struct
@@ -119,10 +109,10 @@ typedef struct tms34010_regs
 	/* for the 34010, we only copy 32 of these into the new state */
 	UINT16 IOregs[64];
 
-	/*************************
-      note: in order to speed things up, we don't copy any data from here
-      forward on a state transition
-    *************************/
+	/*
+	 * note: in order to speed things up, we don't copy any data from here
+	 * forward on a state transition
+	 */
 	union						/* The register files are interleaved, so */
 	{							/* that the SP occupies the same location in both */
 		INT32 Bregs[241];   	/* Only every 16th entry is actually used */
@@ -143,10 +133,6 @@ typedef struct tms34010_regs
 #define TMS34020_STATE_SIZE		(offsetof(tms34010_regs, IOregs) + 64 * sizeof(UINT16))
 
 
-
-/***************************************************************************
-    GLOBAL VARIABLES
-***************************************************************************/
 
 /* public globals */
 static int	tms34010_ICount;
@@ -173,19 +159,13 @@ static void tms34010_state_presave(void);
 static void tms34010_state_postload(void);
 
 
-/***************************************************************************
-    FUNCTION TABLES
-***************************************************************************/
-
 extern void (*tms34010_wfield_functions[32])(offs_t offset,UINT32 data);
 extern UINT32 (*tms34010_rfield_functions_z[32])(offs_t offset);
 extern UINT32 (*tms34010_rfield_functions_s[32])(offs_t offset);
 
-/***************************************************************************
-    MACROS
-***************************************************************************/
-
-/* context finder */
+/**
+ * Context finder
+ */
 INLINE tms34010_regs *FINDCONTEXT(int cpu)
 {
 	tms34010_regs *context = cpunum_get_context_ptr(cpu);
@@ -268,11 +248,9 @@ INLINE tms34010_regs *FINDCONTEXT(int cpu)
 #define TEMP			BREG(BINDEX(14))
 
 
-/***************************************************************************
-    INLINE SHORTCUTS
-***************************************************************************/
-
-/* set the field widths - shortcut */
+/**
+ * Set the field widths - shortcut
+ */
 INLINE void SET_FW(void)
 {
 	FW_INC(0) = FW(0) ? FW(0) : 0x20;
@@ -292,7 +270,9 @@ INLINE void SET_FW(void)
 		state.f1_read  = tms34010_rfield_functions_z[FW(1)];	/* Zero extend */
 }
 
-/* Intialize Status to 0x0010 */
+/**
+ * Intialize Status to 0x0010
+ */
 INLINE void RESET_ST(void)
 {
 	N_FLAG = C_FLAG = V_FLAG = P_FLAG = IE_FLAG = FE0_FLAG = FE1_FLAG = 0;
@@ -302,7 +282,9 @@ INLINE void RESET_ST(void)
 	SET_FW();
 }
 
-/* Combine indiviual flags into the Status Register */
+/**
+ * Combine indiviual flags into the Status Register
+ */
 INLINE UINT32 GET_ST(void)
 {
 	return (     N_FLAG ? 0x80000000 : 0) |
@@ -317,7 +299,9 @@ INLINE UINT32 GET_ST(void)
 		   FW(0);
 }
 
-/* Break up Status Register into indiviual flags */
+/**
+ * Break up Status Register into indiviual flags
+ */
 INLINE void SET_ST(UINT32 st)
 {
 	N_FLAG    =    st & 0x80000000;
@@ -336,7 +320,9 @@ INLINE void SET_ST(UINT32 st)
 	check_interrupt();
 }
 
-/* shortcuts for reading opcodes */
+/**
+ * Shortcuts for reading opcodes
+ */
 INLINE UINT32 ROPCODE(void)
 {
 	UINT32 pc = TOBYTE(PC);
@@ -369,7 +355,9 @@ INLINE INT32 PARAM_LONG_NO_INC(void)
 	return (UINT16)cpu_readop_arg16(pc) | (cpu_readop_arg16(pc + 2) << 16);
 }
 
-/* read memory byte */
+/**
+ * Read memory byte
+ */
 INLINE UINT32 RBYTE(offs_t offset)
 {
 	UINT32 ret;
@@ -377,25 +365,33 @@ INLINE UINT32 RBYTE(offs_t offset)
 	return ret;
 }
 
-/* write memory byte */
+/**
+ * Write memory byte
+ */
 INLINE void WBYTE(offs_t offset,UINT32 data)
 {
 	WFIELDMAC_8;
 }
 
-/* read memory long */
+/**
+ * Read memory long
+ */
 INLINE UINT32 RLONG(offs_t offset)
 {
 	RFIELDMAC_32;
 }
 
-/* write memory long */
+/**
+ * Write memory long
+ */
 INLINE void WLONG(offs_t offset,UINT32 data)
 {
 	WFIELDMAC_32;
 }
 
-/* pushes/pops a value from the stack */
+/**
+ * pushes/pops a value from the stack
+ */
 INLINE void PUSH(UINT32 data)
 {
 	SP -= 0x20;
@@ -411,10 +407,6 @@ INLINE INT32 POP(void)
 
 
 
-/***************************************************************************
-    PIXEL READS
-***************************************************************************/
-
 #define RP(m1,m2)  											\
 	/* TODO: Plane masking */								\
 	return (TMS34010_RDMEM_WORD(TOBYTE(offset & 0xfffffff0)) >> (offset & m1)) & m2;
@@ -429,7 +421,9 @@ static UINT32 read_pixel_16(offs_t offset)
 	return TMS34010_RDMEM_WORD(TOBYTE(offset & 0xfffffff0));
 }
 
-/* Shift register read */
+/**
+ * Shift register read
+ */
 static UINT32 read_pixel_shiftreg(offs_t offset)
 {
 	if (state.config->to_shiftreg)
@@ -440,10 +434,6 @@ static UINT32 read_pixel_shiftreg(offs_t offset)
 }
 
 
-
-/***************************************************************************
-    PIXEL WRITES
-***************************************************************************/
 
 /* No Raster Op + No Transparency */
 #define WP(m1,m2)  																			\
@@ -497,7 +487,9 @@ static UINT32 read_pixel_shiftreg(offs_t offset)
 	}						  																\
 
 
-/* No Raster Op + No Transparency */
+/**
+ * No Raster Op + No Transparency
+ */
 static void write_pixel_1(offs_t offset,UINT32 data) { WP(0x0f, 0x01); }
 static void write_pixel_2(offs_t offset,UINT32 data) { WP(0x0e, 0x03); }
 static void write_pixel_4(offs_t offset,UINT32 data) { WP(0x0c, 0x0f); }
@@ -508,7 +500,9 @@ static void write_pixel_16(offs_t offset,UINT32 data)
 	TMS34010_WRMEM_WORD(TOBYTE(offset & 0xfffffff0), data);
 }
 
-/* No Raster Op + Transparency */
+/**
+ * No Raster Op + Transparency
+ */
 static void write_pixel_t_1(offs_t offset,UINT32 data) { WP_T(0x0f, 0x01); }
 static void write_pixel_t_2(offs_t offset,UINT32 data) { WP_T(0x0e, 0x03); }
 static void write_pixel_t_4(offs_t offset,UINT32 data) { WP_T(0x0c, 0x0f); }
@@ -520,7 +514,9 @@ static void write_pixel_t_16(offs_t offset,UINT32 data)
 		TMS34010_WRMEM_WORD(TOBYTE(offset & 0xfffffff0), data);
 }
 
-/* Raster Op + No Transparency */
+/**
+ * Raster Op + No Transparency
+ */
 static void write_pixel_r_1(offs_t offset,UINT32 data) { WP_R(0x0f, 0x01); }
 static void write_pixel_r_2(offs_t offset,UINT32 data) { WP_R(0x0e, 0x03); }
 static void write_pixel_r_4(offs_t offset,UINT32 data) { WP_R(0x0c, 0x0f); }
@@ -532,7 +528,9 @@ static void write_pixel_r_16(offs_t offset,UINT32 data)
 	TMS34010_WRMEM_WORD(a, state.raster_op(data, TMS34010_RDMEM_WORD(a)));
 }
 
-/* Raster Op + Transparency */
+/**
+ * Raster Op + Transparency
+ */
 static void write_pixel_r_t_1(offs_t offset,UINT32 data) { WP_R_T(0x0f,0x01); }
 static void write_pixel_r_t_2(offs_t offset,UINT32 data) { WP_R_T(0x0e,0x03); }
 static void write_pixel_r_t_4(offs_t offset,UINT32 data) { WP_R_T(0x0c,0x0f); }
@@ -547,7 +545,9 @@ static void write_pixel_r_t_16(offs_t offset,UINT32 data)
 		TMS34010_WRMEM_WORD(a, data);
 }
 
-/* Shift register write */
+/**
+ * Shift register write
+ */
 static void write_pixel_shiftreg(offs_t offset,UINT32 data)
 {
 	if (state.config->from_shiftreg)
@@ -558,11 +558,9 @@ static void write_pixel_shiftreg(offs_t offset,UINT32 data)
 
 
 
-/***************************************************************************
-    RASTER OPS
-***************************************************************************/
-
-/* Raster operations */
+/**
+ * Raster operations
+ */
 static INT32 raster_op_1(INT32 newpix, INT32 oldpix)  { return newpix & oldpix; }
 static INT32 raster_op_2(INT32 newpix, INT32 oldpix)  { return newpix & ~oldpix; }
 static INT32 raster_op_3(INT32 newpix, INT32 oldpix)  { return 0; }
@@ -592,10 +590,6 @@ static INT32 raster_op_21(INT32 newpix, INT32 oldpix) { return (oldpix > newpix)
 
 
 
-/***************************************************************************
-    OPCODE TABLE & IMPLEMENTATIONS
-***************************************************************************/
-
 /* includes the static function prototypes and the master opcode table */
 #include "34010tbl.c"
 
@@ -605,12 +599,10 @@ static INT32 raster_op_21(INT32 newpix, INT32 oldpix) { return (oldpix > newpix)
 
 
 
-/***************************************************************************
-    Internal interrupt check
-*#################################################################################################*/
-
-/* Generate pending interrupts. Do NOT inline this function on DJGPP,
-   it causes a slowdown */
+/**
+ * Generate pending interrupts. Do NOT inline this function on DJGPP,
+ * it causes a slowdown
+ */
 static void check_interrupt(void)
 {
 	int vector = 0;
@@ -703,10 +695,9 @@ static void check_interrupt(void)
 
 
 
-/***************************************************************************
-    Reset the CPU emulation
-***************************************************************************/
-
+/**
+ * Reset the CPU emulation
+ */
 static void tms34010_init(int index, int clock, const void *_config, int (*irqcallback)(int))
 {
 	const struct tms34010_config *config = _config ? _config : &default_config;
@@ -791,10 +782,9 @@ static void tms34020_reset(void)
 
 
 
-/***************************************************************************
-    Shut down the CPU emulation
-***************************************************************************/
-
+/**
+ * Shut down the CPU emulation
+ */
 static void tms34010_exit(void)
 {
 	int i;
@@ -808,10 +798,9 @@ static void tms34010_exit(void)
 
 
 
-/***************************************************************************
-    Get all registers in given buffer
-***************************************************************************/
-
+/**
+ * Get all registers in given buffer
+ */
 static void tms34010_get_context(void *dst)
 {
 	if (dst)
@@ -842,10 +831,9 @@ static void tms34020_get_context(void *dst)
 
 
 
-/***************************************************************************
-    Set all registers to given values
-***************************************************************************/
-
+/**
+ * Set all registers to given values
+ */
 static void tms34010_set_context(void *src)
 {
 	if (src)
@@ -880,10 +868,9 @@ static void tms34020_set_context(void *src)
 
 
 
-/***************************************************************************
-    Set IRQ line state
-***************************************************************************/
-
+/**
+ * Set IRQ line state
+ */
 static void set_irq_line(int irqline, int linestate)
 {
 	LOG(("TMS34010#%d set irq line %d state %d\n", cpu_getactivecpu(), irqline, linestate));
@@ -922,10 +909,9 @@ static void set_irq_line(int irqline, int linestate)
 
 
 
-/***************************************************************************
-    Generate internal interrupt
-*#################################################################################################*/
-
+/**
+ * Generate internal interrupt
+ */
 static void internal_interrupt_callback(int param)
 {
 	int cpunum = param & 0xff;
@@ -944,10 +930,9 @@ static void internal_interrupt_callback(int param)
 
 
 
-/***************************************************************************
-    Execute
-*#################################################################################################*/
-
+/**
+ * Execute
+ */
 static int tms34010_execute(int cycles)
 {
 	/* Get out if CPU is halted. Absolutely no interrupts must be taken!!! */
@@ -979,10 +964,6 @@ static int tms34010_execute(int cycles)
 
 
 
-/***************************************************************************
-    Disassemble
-*#################################################################################################*/
-
 static offs_t tms34010_dasm(char *buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
@@ -1004,10 +985,6 @@ static offs_t tms34020_dasm(char *buffer, offs_t pc)
 }
 
 
-
-/***************************************************************************
-    PIXEL OPS
-***************************************************************************/
 
 static void (*pixel_write_ops[4][5])(offs_t offset,UINT32 data) =
 {
@@ -1056,10 +1033,6 @@ static void set_pixel_function(void)
 
 
 
-/***************************************************************************
-    RASTER OPS
-***************************************************************************/
-
 static INT32 (*raster_ops[32]) (INT32 newpix, INT32 oldpix) =
 {
 	           0, raster_op_1 , raster_op_2 , raster_op_3,
@@ -1079,10 +1052,6 @@ static void set_raster_op(void)
 }
 
 
-
-/***************************************************************************
-    VIDEO TIMING HELPERS
-***************************************************************************/
 
 INLINE int scanline_to_vcount(int scanline)
 {
@@ -1189,10 +1158,6 @@ static void update_timers(void)
 }
 
 
-
-/***************************************************************************
-    I/O REGISTER WRITES
-***************************************************************************/
 
 static const char *ioreg_name[] =
 {
@@ -1565,10 +1530,6 @@ WRITE16_HANDLER( tms34020_io_register_w )
 
 
 
-/***************************************************************************
-    I/O REGISTER READS
-***************************************************************************/
-
 READ16_HANDLER( tms34010_io_register_r )
 {
 	int cpunum = cpu_getactivecpu();
@@ -1663,10 +1624,6 @@ READ16_HANDLER( tms34020_io_register_r )
 
 
 
-/***************************************************************************
-    UTILITY FUNCTIONS
-***************************************************************************/
-
 int tms34010_io_display_blanked(int cpu)
 {
 	int result;
@@ -1708,10 +1665,9 @@ int tms34020_get_DPYSTRT(int cpu)
 
 
 
-/***************************************************************************
-    SAVE STATE
-***************************************************************************/
-
+/**
+ * SAVE STATE
+ */
 void tms34010_state_save(int cpunum, mame_file *f)
 {
 	tms34010_regs *context = FINDCONTEXT(cpunum);
@@ -1764,10 +1720,6 @@ static void tms34010_state_postload(void)
 	set_pixel_function();
 }
 
-
-/***************************************************************************
-    HOST INTERFACE WRITES
-***************************************************************************/
 
 void tms34010_host_w(int cpunum, int reg, int data)
 {
@@ -1825,10 +1777,6 @@ void tms34010_host_w(int cpunum, int reg, int data)
 
 
 
-/***************************************************************************
-    HOST INTERFACE READS
-***************************************************************************/
-
 int tms34010_host_r(int cpunum, int reg)
 {
 	unsigned int addr;
@@ -1856,8 +1804,10 @@ int tms34010_host_r(int cpunum, int reg)
 			addr = (IOREG(REG_HSTADRH) << 16) | IOREG(REG_HSTADRL);
 			result = TMS34010_RDMEM_WORD(TOBYTE(addr & 0xfffffff0));
 
-			/* optional postincrement (it says preincrement, but data is preloaded, so it
-               is effectively a postincrement */
+			/*
+			 * optional postincrement (it says preincrement, but data is preloaded, so it
+			 * is effectively a postincrement
+			 */
 			if (IOREG(REG_HSTCTLH) & 0x1000)
 			{
 				addr += 0x10;
@@ -1886,15 +1836,11 @@ int tms34010_host_r(int cpunum, int reg)
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void tms34010_set_info(UINT32 _state, union cpuinfo *info)
 {
 	switch (_state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + 0:				set_irq_line(0, info->i);				break;
 		case CPUINFO_INT_INPUT_STATE + 1:				set_irq_line(1, info->i);				break;
 
@@ -1938,15 +1884,11 @@ static void tms34010_set_info(UINT32 _state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void tms34010_get_info(UINT32 _state, union cpuinfo *info)
 {
 	switch (_state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = TMS34010_STATE_SIZE;			break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 2;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -2008,7 +1950,7 @@ void tms34010_get_info(UINT32 _state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + TMS34010_B13:		info->i = BREG(BINDEX(13));				break;
 		case CPUINFO_INT_REGISTER + TMS34010_B14:		info->i = BREG(BINDEX(14));				break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = tms34010_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = tms34010_get_context; break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = tms34010_set_context; break;
@@ -2022,7 +1964,7 @@ void tms34010_get_info(UINT32 _state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = tms34010_reg_layout;			break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = tms34010_win_layout;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "TMS34010"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Texas Instruments 340x0"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
@@ -2103,25 +2045,22 @@ void tms34010_get_info(UINT32 _state, union cpuinfo *info)
 
 
 #if (HAS_TMS34020)
-/**************************************************************************
- * CPU-specific set_info
- **************************************************************************/
 
 void tms34020_get_info(UINT32 _state, union cpuinfo *info)
 {
 	switch (_state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = TMS34020_STATE_SIZE;			break;
 		case CPUINFO_INT_CLOCK_DIVIDER:					info->i = TMS34020_CLOCK_DIVIDER;		break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = tms34020_get_context; break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = tms34020_set_context; break;
 		case CPUINFO_PTR_RESET:							info->reset = tms34020_reset;			break;
 		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = tms34020_dasm;		break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "TMS34020"); break;
 
 		default:

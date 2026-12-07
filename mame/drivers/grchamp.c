@@ -1,63 +1,59 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Phil Stroffolino
-/***************************************************************************
-
-Grand Champion
-(C) 1981 Taito
-
-MAME driver by Ernesto Corvi and Phil Stroffolino
-
-Known Issues:
-
--   PC3259 handling (for collision detection) is not accurate.
-    Collision detection does work, but there are bits which define
-    the type of collision (and determine whether a pit stop is
-    required) that I don't know how to handle.
-
--   sound: missing engine noise
-
--   "radar" is probably wrong
-
--   LED and tachometer display are missing/faked
-    Note that a dipswitch setting allows score to be displayed
-    onscreen, but there's no equivalent for tachometer.
-
-Notes:
-
--   The object of the game is to avoid the opposing cars.
-
--   The player has to drive through Dark Tunnels, Rain,
-    Lightning, Sleet, Snow, and a Track that suddenly
-    divides to get to the Finish Line first.
-
--   "GRAND CHAMPION" has a Radar Feature which enables
-    the Player to see his position relative to the other
-    cars.
-
--   A Rank Feature is also provided which shows the
-    Player's numerical rank all through the race.
-
--   The Speech Feature enhances the game play.
-
-***************************************************************************/
+/*
+ * Grand Champion
+ * (C) 1981 Taito
+ *
+ * MAME driver by Ernesto Corvi and Phil Stroffolino
+ *
+ * Known Issues:
+ *
+ * -   PC3259 handling (for collision detection) is not accurate.
+ *     Collision detection does work, but there are bits which define
+ *     the type of collision (and determine whether a pit stop is
+ *     required) that I don't know how to handle.
+ *
+ * -   sound: missing engine noise
+ *
+ * -   "radar" is probably wrong
+ *
+ * -   LED and tachometer display are missing/faked
+ *     Note that a dipswitch setting allows score to be displayed
+ *     onscreen, but there's no equivalent for tachometer.
+ *
+ * Notes:
+ *
+ * -   The object of the game is to avoid the opposing cars.
+ *
+ * -   The player has to drive through Dark Tunnels, Rain,
+ *     Lightning, Sleet, Snow, and a Track that suddenly
+ *     divides to get to the Finish Line first.
+ *
+ * -   "GRAND CHAMPION" has a Radar Feature which enables
+ *     the Player to see his position relative to the other
+ *     cars.
+ *
+ * -   A Rank Feature is also provided which shows the
+ *     Player's numerical rank all through the race.
+ *
+ * -   The Speech Feature enhances the game play.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "sound/ay8910.h"
 #include "grchamp.h"
 
-/***************************************************************************/
-
 static UINT8 grchamp_led_data0;
 static UINT8 grchamp_led_data1;
 static UINT8 grchamp_led_data2;
 
 UINT8 grchamp_led_reg[8][3];
-/*  5 digits for score
-**  2 digits for time
-**  1 digit for rank (?)
-*/
-
+/**
+ * 5 digits for score
+ * *  2 digits for time
+ * *  1 digit for rank (?)
+ */
 WRITE8_HANDLER( grchamp_led_data0_w )
 {
 	grchamp_led_data0 = data;
@@ -81,8 +77,6 @@ WRITE8_HANDLER( grchamp_led_data3_w )
 	}
 }
 
-/***************************************************************************/
-
 static int PC3259_data;
 
 WRITE8_HANDLER( PC3259_control_w )
@@ -105,11 +99,11 @@ READ8_HANDLER( PC3259_2_r )
 	int result = 0;
 	if( grchamp_player_ypos<128 )
 	{
-		result |= 0x4; // crash on bottom half of screen
+		result |= 0x4; /* crash on bottom half of screen */
 	}
 	if( grchamp_collision&2 )
 	{
-		result = mame_rand()&0xff; // OBJECT crash
+		result = mame_rand()&0xff; /* OBJECT crash */
 	}
 	return result;
 }
@@ -119,8 +113,6 @@ READ8_HANDLER( PC3259_3_r )
 	int result = grchamp_collision?1:0; /* crash */
 	return result;
 }
-
-/***************************************************************************/
 
 
 static WRITE8_HANDLER( NC_w )
@@ -153,7 +145,6 @@ static struct AY8910interface ay8910_interface_3 =
 	grchamp_portB_2_w
 };
 
-/***************************************************************************/
 static const gfx_layout char_layout =
 {
 	8,8,
@@ -262,8 +253,8 @@ static const UINT32 headlights_layout_yoffset[64] =
 static const gfx_layout headlights_layout =
 {
 	64,64,
-	4, // Number of sprites
-	1, // One bitplane
+	4, /* Number of sprites */
+	1, /* One bitplane */
 	{0},
 	EXTENDED_XOFFS,
 	EXTENDED_YOFFS,
@@ -282,8 +273,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX4, 0x0000, &headlights_layout,	0x00, 1 },
 	{ -1 }
 };
-
-/***************************************************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
@@ -320,29 +309,27 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x00, 0x00) AM_WRITE(grchamp_control0_w)
-	AM_RANGE(0x01, 0x01) AM_WRITE(PC3259_control_w) // ?
+	AM_RANGE(0x01, 0x01) AM_WRITE(PC3259_control_w) /* ? */
 	AM_RANGE(0x02, 0x02) AM_WRITE(grchamp_player_xpos_w)
 	AM_RANGE(0x03, 0x03) AM_WRITE(grchamp_player_ypos_w)
 	AM_RANGE(0x04, 0x04) AM_WRITE(grchamp_tile_select_w)
-	AM_RANGE(0x05, 0x05) AM_WRITE(MWA8_NOP) // NC according to schematics
-	AM_RANGE(0x06, 0x06) AM_WRITE(MWA8_NOP) // NC according to schematics
+	AM_RANGE(0x05, 0x05) AM_WRITE(MWA8_NOP) /* NC according to schematics */
+	AM_RANGE(0x06, 0x06) AM_WRITE(MWA8_NOP) /* NC according to schematics */
 	AM_RANGE(0x07, 0x07) AM_WRITE(grchamp_rain_xpos_w)
 	AM_RANGE(0x08, 0x08) AM_WRITE(grchamp_rain_ypos_w)
 	AM_RANGE(0x09, 0x09) AM_WRITE(grchamp_coinled_w)
-	AM_RANGE(0x0a, 0x0a) AM_WRITE(MWA8_NOP) // Unknown
-	AM_RANGE(0x0b, 0x0b) AM_WRITE(MWA8_NOP) // NC according to schematics
-	AM_RANGE(0x0c, 0x0c) AM_WRITE(MWA8_NOP) // NC according to schematics
-	AM_RANGE(0x0d, 0x0d) AM_WRITE(MWA8_NOP) // Unknown, watchdog?
+	AM_RANGE(0x0a, 0x0a) AM_WRITE(MWA8_NOP) /* Unknown */
+	AM_RANGE(0x0b, 0x0b) AM_WRITE(MWA8_NOP) /* NC according to schematics */
+	AM_RANGE(0x0c, 0x0c) AM_WRITE(MWA8_NOP) /* NC according to schematics */
+	AM_RANGE(0x0d, 0x0d) AM_WRITE(MWA8_NOP) /* Unknown, watchdog? */
 	AM_RANGE(0x0e, 0x0e) AM_WRITE(grchamp_sound_w)
-	AM_RANGE(0x0f, 0x0f) AM_WRITE(MWA8_NOP) // NC according to schematics
+	AM_RANGE(0x0f, 0x0f) AM_WRITE(MWA8_NOP) /* NC according to schematics */
 	AM_RANGE(0x10, 0x13) AM_WRITE(grchamp_comm_w)
 	AM_RANGE(0x20, 0x20) AM_WRITE(grchamp_led_data0_w)
 	AM_RANGE(0x24, 0x24) AM_WRITE(grchamp_led_data1_w)
 	AM_RANGE(0x28, 0x28) AM_WRITE(grchamp_led_data2_w)
 	AM_RANGE(0x2c, 0x2c) AM_WRITE(grchamp_led_data3_w)
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 static ADDRESS_MAP_START( readmem2, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_ROM)
@@ -371,8 +358,6 @@ static ADDRESS_MAP_START( writeport2, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x0f) AM_WRITE(grchamp_port_1_w)
 ADDRESS_MAP_END
 
-/***************************************************************************/
-
 static ADDRESS_MAP_START( readmem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x4000, 0x43ff) AM_READ(MRA8_RAM)
@@ -392,8 +377,6 @@ static ADDRESS_MAP_START( writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4804, 0x4804) AM_WRITE(AY8910_control_port_2_w)
 	AM_RANGE(0x4805, 0x4805) AM_WRITE(AY8910_write_port_2_w)
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 static INTERRUPT_GEN( grchamp_interrupt )
 {
@@ -535,11 +518,11 @@ INPUT_PORTS_START( grchamp )
 
 	PORT_START /* Accel */
 	PORT_BIT( 0xff, 0x00, IPT_PEDAL ) PORT_MINMAX(0x00,0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(16) PORT_CODE_DEC(KEYCODE_LCONTROL)
-	//mask,default,type,sensitivity,delta,min,max
+	/* mask,default,type,sensitivity,delta,min,max */
 
 	PORT_START /* Wheel */
 	PORT_BIT( 0xff, 0x40, IPT_DIAL ) PORT_MINMAX(0x00,0x7f) PORT_SENSITIVITY(25) PORT_KEYDELTA(5) PORT_REVERSE
-	//mask,default,type,sensitivity,delta,min,max
+	/* mask,default,type,sensitivity,delta,min,max */
 INPUT_PORTS_END
 
 ROM_START( grchamp )
@@ -582,7 +565,5 @@ ROM_START( grchamp )
 	ROM_LOAD( "gr23.bpr", 0x00, 0x20, CRC(41c6c48d) SHA1(8bd14b5f02f9da0a68e3125955be18462b57401d) ) /* background colors */
 	ROM_LOAD( "gr09.bpr", 0x20, 0x20, CRC(260fb2b9) SHA1(db0bf49f12a944613d113317d7dfea25bd7469fc) ) /* sprite/text colors */
 ROM_END
-
-/***************************************************************************/
 
 GAME( 1981, grchamp, 0, grchamp, grchamp, grchamp, ROT90, "Taito", "Grand Champion", GAME_IMPERFECT_SOUND )

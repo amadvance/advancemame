@@ -1,63 +1,62 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, David Haywood
 /*
-    Boogie Wings (aka The Great Ragtime Show)
-    Data East, 1992
-
-    PCB No: DE-0379-1
-
-    CPU: DE102
-    Sound: HuC6280A, YM2151, YM3012, OKI M6295 (x2)
-    OSC: 32.220MHz, 28.000MHz
-    DIPs: 8 position (x2)
-    PALs: (not dumped) VF-01 (PAL16L8)
-                    VF-02 (22CV10P)
-                    VF-03 (PAL16L8)
-                    VF-04 (PAL 16L8)
-                    VF-05 (PAL 16L8)
-
-    PROM: MB7122 (compatible to 82S137, located near MBD-09)
-
-    RAM: 62256 (x2), 6264 (x5)
-
-    Data East Chips:   52 (x2)
-                    141 (x2)
-                    102
-                    104
-                    113
-                    99
-                    71 (x2)
-                    200
-
-    ROMs:
-    kn00-2.2b   27c2001   \
-    kn01-2.4b   27c2001    |  Main program
-    kn02-2.2e   27c2001    |
-    kn03-2.4e   27c2001   /
-    kn04.8e     27c512    \
-    kn05.9e     27c512    /   near 141's and MBD-00, MBD-01 and MBD-02
-    kn06.18p    27c512        Sound Program
-    mbd-00.8b   16M
-    mbd-01.9b   16M
-    mbd-02.10e  4M
-    mbd-03.13b  16M
-    mbd-04.14b  16M
-    mbd-05.16b  16M
-    mbd-06.17b  16M
-    mbd-07.18b  16M
-    mbd-08.19b  16M
-    mbd-09.16p  4M         Oki Samples
-    mbd-10.17p  4M         Oki Samples
-
-
-    Driver by Bryan McPhail and David Haywood.
-
-    Todo:
-        Sprite priorities aren't verified to be 100% accurate.
-        There may be some kind of fullscreen palette effect (controlled by bit 3 in priority
-        word - used at end of each level, and on final boss).
-        A shadow effect (used in level 1) is not implemented.
-*/
+ * Boogie Wings (aka The Great Ragtime Show)
+ * Data East, 1992
+ *
+ * PCB No: DE-0379-1
+ *
+ * CPU: DE102
+ * Sound: HuC6280A, YM2151, YM3012, OKI M6295 (x2)
+ * OSC: 32.220MHz, 28.000MHz
+ * DIPs: 8 position (x2)
+ * PALs: (not dumped) VF-01 (PAL16L8)
+ *                 VF-02 (22CV10P)
+ *                 VF-03 (PAL16L8)
+ *                 VF-04 (PAL 16L8)
+ *                 VF-05 (PAL 16L8)
+ *
+ * PROM: MB7122 (compatible to 82S137, located near MBD-09)
+ *
+ * RAM: 62256 (x2), 6264 (x5)
+ *
+ * Data East Chips:   52 (x2)
+ *                 141 (x2)
+ *                 102
+ *                 104
+ *                 113
+ *                 99
+ *                 71 (x2)
+ *                 200
+ *
+ * ROMs:
+ * kn00-2.2b   27c2001   \
+ * kn01-2.4b   27c2001    |  Main program
+ * kn02-2.2e   27c2001    |
+ * kn03-2.4e   27c2001   /
+ * kn04.8e     27c512    \
+ * kn05.9e     27c512    /   near 141's and MBD-00, MBD-01 and MBD-02
+ * kn06.18p    27c512        Sound Program
+ * mbd-00.8b   16M
+ * mbd-01.9b   16M
+ * mbd-02.10e  4M
+ * mbd-03.13b  16M
+ * mbd-04.14b  16M
+ * mbd-05.16b  16M
+ * mbd-06.17b  16M
+ * mbd-07.18b  16M
+ * mbd-08.19b  16M
+ * mbd-09.16p  4M         Oki Samples
+ * mbd-10.17p  4M         Oki Samples
+ *
+ * Driver by Bryan McPhail and David Haywood.
+ *
+ * Todo:
+ *     Sprite priorities aren't verified to be 100% accurate.
+ *     There may be some kind of fullscreen palette effect (controlled by bit 3 in priority
+ *     word - used at end of each level, and on final boss).
+ *     A shadow effect (used in level 1) is not implemented.
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -71,8 +70,6 @@
 extern void deco102_decrypt(int region, int address_xor, int data_select_xor, int opcode_select_xor);
 VIDEO_START(boogwing);
 VIDEO_UPDATE(boogwing);
-
-/**********************************************************************************/
 
 static ADDRESS_MAP_START( boogwing_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_ROM
@@ -103,12 +100,12 @@ static ADDRESS_MAP_START( boogwing_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x278000, 0x278fff) AM_READ(MRA16_RAM) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf3_rowscroll)
 	AM_RANGE(0x27a000, 0x27afff) AM_READ(MRA16_RAM) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf4_rowscroll)
 
-	AM_RANGE(0x280000, 0x28000f) AM_NOP // ?
-	AM_RANGE(0x282000, 0x282001) AM_NOP // Palette setup?
+	AM_RANGE(0x280000, 0x28000f) AM_NOP /* ? */
+	AM_RANGE(0x282000, 0x282001) AM_NOP /* Palette setup? */
 	AM_RANGE(0x282008, 0x282009) AM_WRITE(deco16_palette_dma_w)
 	AM_RANGE(0x284000, 0x285fff) AM_WRITE(deco16_buffered_palette_w) AM_BASE(&paletteram16)
 
-	AM_RANGE(0x3c0000, 0x3c004f) AM_RAM // ?
+	AM_RANGE(0x3c0000, 0x3c004f) AM_RAM /* ? */
 ADDRESS_MAP_END
 
 
@@ -132,8 +129,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1fec00, 0x1fec01) AM_WRITE(H6280_timer_w)
 	AM_RANGE(0x1ff400, 0x1ff403) AM_WRITE(H6280_irq_status_w)
 ADDRESS_MAP_END
-
-/**********************************************************************************/
 
 INPUT_PORTS_START( boogwing )
 	PORT_START	/* 16bit */
@@ -209,8 +204,6 @@ INPUT_PORTS_START( boogwing )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_START2 )
 INPUT_PORTS_END
 
-/**********************************************************************************/
-
 static const gfx_layout tile_8x8_layout =
 {
 	8,8,
@@ -266,8 +259,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX5, 0, &spritelayout,           0x700, 16 },	/* Sprites (16x16) */
 	{ -1 } /* end of array */
 };
-
-/**********************************************************************************/
 
 static void sound_irq(int state)
 {
@@ -328,8 +319,6 @@ static MACHINE_DRIVER_START( boogwing )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.30)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.30)
 MACHINE_DRIVER_END
-
-/**********************************************************************************/
 
 ROM_START( boogwing )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* DE102 code (encrypted) */

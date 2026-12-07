@@ -15,9 +15,6 @@ struct YM2608interface
 	int pcmrom;		/* Delta-T memory region ram/rom */
 };
 
-/************************************************/
-/* Chip 0 functions             */
-/************************************************/
 READ8_HANDLER( YM2608_status_port_0_A_r );
 READ8_HANDLER( YM2608_status_port_0_B_r );
 READ8_HANDLER( YM2608_read_port_0_r );
@@ -26,9 +23,6 @@ WRITE8_HANDLER( YM2608_control_port_0_B_w );
 WRITE8_HANDLER( YM2608_data_port_0_A_w );
 WRITE8_HANDLER( YM2608_data_port_0_B_w );
 
-/************************************************/
-/* Chip 1 functions             */
-/************************************************/
 READ8_HANDLER( YM2608_status_port_1_A_r );
 READ8_HANDLER( YM2608_status_port_1_B_r );
 READ8_HANDLER( YM2608_read_port_1_r );

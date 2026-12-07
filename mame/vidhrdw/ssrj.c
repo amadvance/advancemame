@@ -5,8 +5,9 @@
 static tilemap *tilemap1,*tilemap2,*tilemap4;
 unsigned char *ssrj_vram1,*ssrj_vram2,*ssrj_vram3,*ssrj_vram4,*ssrj_scrollram;
 
-/* tilemap 1 */
-
+/**
+ * Tilemap 1
+ */
 WRITE8_HANDLER(ssrj_vram1_w)
 {
 	ssrj_vram1[offset]=data;
@@ -29,8 +30,9 @@ static void get_tile_info1(int tile_index)
 	  ((code & 0x8000) ? TILE_FLIPX:0) |( (code & 0x4000) ? TILE_FLIPY:0)	);
 }
 
-/* tilemap 2 */
-
+/**
+ * Tilemap 2
+ */
 WRITE8_HANDLER(ssrj_vram2_w)
 {
 	ssrj_vram2[offset]=data;
@@ -53,8 +55,9 @@ static void get_tile_info2(int tile_index)
 	  ((code & 0x8000) ? TILE_FLIPX:0) |( (code & 0x4000) ? TILE_FLIPY:0)	);
 }
 
-/* tilemap 4 */
-
+/**
+ * Tilemap 4
+ */
 WRITE8_HANDLER(ssrj_vram4_w)
 {
 	ssrj_vram4[offset]=data;

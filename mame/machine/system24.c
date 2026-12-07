@@ -4,10 +4,11 @@
 #include "system16.h"
 #include "includes/system24.h"
 
-/* system24temp_ functions / variables are from shared rewrite files,
-   once the rest of the rewrite is complete they can be removed, I
-   just made a copy & renamed them for now to avoid any conflicts
-*/
+/*
+ * system24temp_ functions / variables are from shared rewrite files,
+ * once the rest of the rewrite is complete they can be removed, I
+ * just made a copy & renamed them for now to avoid any conflicts
+ */
 
 UINT16 *system24temp_sys16_shared_ram;
 READ16_HANDLER( system24temp_sys16_shared_ram_r )
@@ -20,11 +21,12 @@ WRITE16_HANDLER( system24temp_sys16_shared_ram_w )
 	COMBINE_DATA(system24temp_sys16_shared_ram + offset);
 }
 
-/* The 315-5296
-     8 8bits I/O ports, 3 output-only pins, some protection, and
-     external/daughterboard chip selection on half of the address
-     range
-*/
+/*
+ * The 315-5296
+ *   8 8bits I/O ports, 3 output-only pins, some protection, and
+ *   external/daughterboard chip selection on half of the address
+ *   range
+ */
 
 static UINT8  (*system24temp_sys16_io_io_r)(int port);
 static void   (*system24temp_sys16_io_io_w)(int port, UINT8 data);

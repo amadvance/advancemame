@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Sega vector hardware
-
-*************************************************************************/
+/*
+ * Sega vector hardware
+ */
 
 #include "driver.h"
 #include "avgdvg.h"
@@ -22,65 +20,58 @@
 static int width, height, cent_x, cent_y, min_x, min_y, max_x, max_y;
 
 
-/*
-
-    Vector system is clocked by a 15-phase clock.
-
-    The counter is a LS161 4-bit binary counter at U51, and its output
-    goes to a LS154 1-of-16 decoder at U50.
-
-    Each phase various things happen. The phases are:
-
-     0 -> (sheet 7/7) clocks CD7 in
-
-     1 -> (sheet 5/7) loads CD0-7 into counters at U15/U16
-          (sheet 6/7) clear LS175 flip flops at U35, U36, U37, U38
-
-     2 -> (sheet 5/7) loads CD0-3 into counter at U17
-
-     3 -> (sheet 5/7) loads CD0-7 into counters at U18/U19
-
-     4 -> (sheet 5/7) loads CD0-3 into counter at U20
-
-     5 ->
-
-     6 ->
-
-     7 -> (sheet 6/7) at end, latches CD0-7 into LS374 tri-state flip flop at U55 (SYM angle)
-
-     8 -> (sheet 6/7) at end, latches CD0-1 into LS74 flip flops at U26 (upper SYM angle)
-
-     9 -> (sheet 4/7) at end, latches CD0-7 into 25LS14 multiplier X input at U8 (scale)
-
-    10 -> (sheet 4/7) at end, latches CD0-CD7 into LS374 tri-state flip flop at U2 (attributes)
-          (sheet 7/7) at end, latches CD7 into U52 (low), which sets the preload value
-            for the LS161 at U51 to be either 0 (if CD7==1) or 10 (if CD7==0)
-
-    11 -> (sheet 4/7) at end, starts multiply circuit
-
-    12 -> (sheet 6/7) at end, latches CD0-7 into LS374 tri-state flip flop at U56 (VEC angle)
-
-    13 -> (sheet 6/7) at end, latches output from 2708 PROM into tri-state flip flop at U48
-          (sheet 6/7) at end, latches bit $200 of angle into D/UX output
-
-    14 -> (sheet 6/7) at end, latches output from 2708 PROM into tri-state flip flop at U49
-          (sheet 6/7) at end, latches bit $200 of angle into D/UY output
-          (sheet 7/7) signals /PE on the LS161 at U51, loading the new value for the state clock
-          (sheet 7/7) sets up the DRAW signal to clock on the next VCL edge
-
-    15 ->
-
-
-
-    PROM inputs:
-        A0 = GND
-        A1-A8 = sum of VEC angle and SYM angle (low 8 bits)
-        A9 = sum of bit 8 of VEC angle and SYM angle, plus 1 for phase 13
-
-
-*/
-
-
+/**
+ * Vector system is clocked by a 15-phase clock.
+ *
+ * The counter is a LS161 4-bit binary counter at U51, and its output
+ * goes to a LS154 1-of-16 decoder at U50.
+ *
+ * Each phase various things happen. The phases are:
+ *
+ *  0 -> (sheet 7/7) clocks CD7 in
+ *
+ *  1 -> (sheet 5/7) loads CD0-7 into counters at U15/U16
+ *       (sheet 6/7) clear LS175 flip flops at U35, U36, U37, U38
+ *
+ *  2 -> (sheet 5/7) loads CD0-3 into counter at U17
+ *
+ *  3 -> (sheet 5/7) loads CD0-7 into counters at U18/U19
+ *
+ *  4 -> (sheet 5/7) loads CD0-3 into counter at U20
+ *
+ *  5 ->
+ *
+ *  6 ->
+ *
+ *  7 -> (sheet 6/7) at end, latches CD0-7 into LS374 tri-state flip flop at U55 (SYM angle)
+ *
+ *  8 -> (sheet 6/7) at end, latches CD0-1 into LS74 flip flops at U26 (upper SYM angle)
+ *
+ *  9 -> (sheet 4/7) at end, latches CD0-7 into 25LS14 multiplier X input at U8 (scale)
+ *
+ * 10 -> (sheet 4/7) at end, latches CD0-CD7 into LS374 tri-state flip flop at U2 (attributes)
+ *       (sheet 7/7) at end, latches CD7 into U52 (low), which sets the preload value
+ *         for the LS161 at U51 to be either 0 (if CD7==1) or 10 (if CD7==0)
+ *
+ * 11 -> (sheet 4/7) at end, starts multiply circuit
+ *
+ * 12 -> (sheet 6/7) at end, latches CD0-7 into LS374 tri-state flip flop at U56 (VEC angle)
+ *
+ * 13 -> (sheet 6/7) at end, latches output from 2708 PROM into tri-state flip flop at U48
+ *       (sheet 6/7) at end, latches bit $200 of angle into D/UX output
+ *
+ * 14 -> (sheet 6/7) at end, latches output from 2708 PROM into tri-state flip flop at U49
+ *       (sheet 6/7) at end, latches bit $200 of angle into D/UY output
+ *       (sheet 7/7) signals /PE on the LS161 at U51, loading the new value for the state clock
+ *       (sheet 7/7) sets up the DRAW signal to clock on the next VCL edge
+ *
+ * 15 ->
+ *
+ * PROM inputs:
+ *     A0 = GND
+ *     A1-A8 = sum of VEC angle and SYM angle (low 8 bits)
+ *     A9 = sum of bit 8 of VEC angle and SYM angle, plus 1 for phase 13
+ */
 INLINE int adjust_xy(int rawx, int rawy, int *outx, int *outy)
 {
 	int clipped = FALSE;
@@ -130,43 +121,43 @@ void sega_generate_vector_list(void)
 		/* The "draw" flag is clocked at the end of phase 0. */
 		draw = vectorram[symaddr++ & 0xfff];
 
-		/* The low byte of the X coordinate is latched into the        */
+		/* The low byte of the X coordinate is latched into the */
 		/* up/down counters at U15/U16 during phase 1. */
 		curx = vectorram[symaddr++ & 0xfff];
 
-		/* The low 3 bits of the high byte of the X coordinate are     */
-		/* latched into the up/down counter at U17 during phase 2.     */
+		/* The low 3 bits of the high byte of the X coordinate are */
+		/* latched into the up/down counter at U17 during phase 2. */
 		/* Bit 2 of the input is latched as both bit 2 and 3. */
 		curx |= (vectorram[symaddr++ & 0xfff] & 7) << 8;
 		curx |= (curx << 1) & 0x800;
 
-		/* The low byte of the Y coordinate is latched into the        */
+		/* The low byte of the Y coordinate is latched into the */
 		/* up/down counters at U18/U19 during phase 3. */
 		cury = vectorram[symaddr++ & 0xfff];
 
-		/* The low 3 bits of the high byte of the X coordinate are     */
-		/* latched into the up/down counter at U17 during phase 4.     */
+		/* The low 3 bits of the high byte of the X coordinate are */
+		/* latched into the up/down counter at U17 during phase 4. */
 		/* Bit 2 of the input is latched as both bit 2 and 3. */
 		cury |= (vectorram[symaddr++ & 0xfff] & 7) << 8;
 		cury |= (cury << 1) & 0x800;
 
-		/* The low byte of the vector address is latched into the      */
+		/* The low byte of the vector address is latched into the */
 		/* counters at U10/U11 during phase 5. */
 		vecaddr = vectorram[symaddr++ & 0xfff];
 
-		/* The low 4 bits of the high byte of the vector address is    */
+		/* The low 4 bits of the high byte of the vector address is */
 		/* latched into the counter at U12 during phase 6. */
 		vecaddr |= (vectorram[symaddr++ & 0xfff] & 0xf) << 8;
 
-		/* The low byte of the symbol angle is latched into the tri-   */
+		/* The low byte of the symbol angle is latched into the tri- */
 		/* state flip flop at U55 at the end of phase 7. */
 		symangle = vectorram[symaddr++ & 0xfff];
 
-		/* The low 2 bits of the high byte of the symbol angle are     */
+		/* The low 2 bits of the high byte of the symbol angle are */
 		/* latched into flip flops at U26 at the end of phase 8. */
 		symangle |= (vectorram[symaddr++ & 0xfff] & 3) << 8;
 
-		/* The scale is latched in phase 9 as the X input to the       */
+		/* The scale is latched in phase 9 as the X input to the */
 		/* 25LS14 multiplier at U8. */
 		scale = vectorram[symaddr++ & 0xfff];
 
@@ -192,22 +183,22 @@ void sega_generate_vector_list(void)
 
 				/* The 'attribute' byte is latched at the end of phase 10 into */
 				/* the tri-state flip flop at U2. The low bit controls whether */
-				/* or not the beam is enabled. Bits 1-6 control the RGB color  */
+				/* or not the beam is enabled. Bits 1-6 control the RGB color */
 				/* (2 bits per component). In addition, bit 7 of this value is */
 				/* latched into U52, which controls the pre-load value for the */
 				/* phase generator. If bit 7 is high, then the phase generator */
 				/* will reset back to 0 and draw a new symbol; if bit 7 is low */
-				/* the phase generator will reset back to 10 and draw another  */
+				/* the phase generator will reset back to 10 and draw another */
 				/* vector. */
 				attrib = vectorram[vecaddr++ & 0xfff];
 
 				/* The length of the vector is loaded into the shift registers */
-				/* at U6/U7 during phase 11. During phase 12, the 25LS14       */
-				/* multiplier at U8 is used to multiply the length by the      */
+				/* at U6/U7 during phase 11. During phase 12, the 25LS14 */
+				/* multiplier at U8 is used to multiply the length by the */
 				/* scale that was loaded during phase 9. The length is clocked */
-				/* bit by bit out of U6/U7 and the result is clocked into the  */
-				/* other side. After the multiply, the 9 MSBs are loaded into  */
-				/* the counter chain at U15/16/17 and are used to count how    */
+				/* bit by bit out of U6/U7 and the result is clocked into the */
+				/* other side. After the multiply, the 9 MSBs are loaded into */
+				/* the counter chain at U15/16/17 and are used to count how */
 				/* long to draw the vector. */
 				length = (vectorram[vecaddr++ & 0xfff] * scale) >> 7;
 
@@ -215,22 +206,22 @@ void sega_generate_vector_list(void)
 				/* into the tri-state flip flop at U56. */
 				vecangle = vectorram[vecaddr++ & 0xfff];
 
-				/* The vector angle high byte is preset on the CD bus during   */
-				/* phases 13 and 14, and is used as inputs to the adder at     */
+				/* The vector angle high byte is preset on the CD bus during */
+				/* phases 13 and 14, and is used as inputs to the adder at */
 				/* U46. */
 				vecangle |= (vectorram[vecaddr++ & 0xfff] & 3) << 8;
 
-				/* The X increment value is looked up first (phase 13). The    */
-				/* sum of the latched symbol angle and the vector angle is     */
-				/* used as input to the PROM at U39. A0 is tied to ground.     */
+				/* The X increment value is looked up first (phase 13). The */
+				/* sum of the latched symbol angle and the vector angle is */
+				/* used as input to the PROM at U39. A0 is tied to ground. */
 				/* A1-A9 map to bits 0-8 of the summed angles. The output from */
 				/* the PROM is latched into U48. */
 				deltax = sintable[((vecangle + symangle) & 0x1ff) << 1];
 
-				/* The Y increment value is looked up second (phase 14). The   */
-				/* angle sum is used once again as the input to the PROM, but  */
-				/* this time an additional 0x100 is effectively added to it    */
-				/* before it is used; this separates sin from cos. The output  */
+				/* The Y increment value is looked up second (phase 14). The */
+				/* angle sum is used once again as the input to the PROM, but */
+				/* this time an additional 0x100 is effectively added to it */
+				/* before it is used; this separates sin from cos. The output */
 				/* from the PROM is latched into U49. */
 				deltay = sintable[((vecangle + symangle + 0x100) & 0x1ff) << 1];
 
@@ -252,13 +243,13 @@ void sega_generate_vector_list(void)
 					int newclip;
 
 					/* The adders at U44/U45 are used as X accumulators. The value */
-					/* from U48 is repeatedly added to itself here. The carry out  */
-					/* of bit 8 clocks the up/down counters at U15/U16/U17. Bit 7  */
-					/* of the input value from U48 is used as a carry in to round  */
+					/* from U48 is repeatedly added to itself here. The carry out */
+					/* of bit 8 clocks the up/down counters at U15/U16/U17. Bit 7 */
+					/* of the input value from U48 is used as a carry in to round */
 					/* small values downward and larger values upward. */
 					xaccum += deltax + (deltax >> 7);
 
-					/* Bit 9 of the summed angles controls the direction the up/   */
+					/* Bit 9 of the summed angles controls the direction the up/ */
 					/* down counters at U15/U16/U17. */
 					if (((vecangle + symangle) & 0x200) == 0)
 						curx += xaccum >> 8;
@@ -267,13 +258,13 @@ void sega_generate_vector_list(void)
 					xaccum &= 0xff;
 
 					/* The adders at U46/U47 are used as Y accumulators. The value */
-					/* from U49 is repeatedly added to itself here. The carry out  */
-					/* of bit 8 clocks the up/down counters at U18/U19/U20. Bit 7  */
-					/* of the input value from U49 is used as a carry in to round  */
+					/* from U49 is repeatedly added to itself here. The carry out */
+					/* of bit 8 clocks the up/down counters at U18/U19/U20. Bit 7 */
+					/* of the input value from U49 is used as a carry in to round */
 					/* small values downward and larger values upward. */
 					yaccum += deltay + (deltay >> 7);
 
-					/* Bit 9 of the summed angles controls the direction the up/   */
+					/* Bit 9 of the summed angles controls the direction the up/ */
 					/* down counters at U18/U19/U20. */
 					if (((vecangle + symangle + 0x100) & 0x200) == 0)
 						cury += yaccum >> 8;
@@ -305,7 +296,7 @@ void sega_generate_vector_list(void)
 				if (!clipped)
 					vector_add_point(adjx, adjy, color, intensity);
 
-				/* if the high bit of the attribute is set, we break out of   */
+				/* if the high bit of the attribute is set, we break out of */
 				/* this loop and fetch another symbol */
 				if (attrib & 0x80)
 					break;
@@ -320,12 +311,9 @@ void sega_generate_vector_list(void)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( sega )
 {
 	if (vectorram_size == 0)
@@ -344,14 +332,11 @@ VIDEO_START( sega )
 
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( sega )
 {
 	sega_generate_vector_list();

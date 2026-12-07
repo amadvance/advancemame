@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Sandro Ronco
-/* .PMD tape images */
+/*
+ * .PMD tape images
+ */
 #include "pmd_pmd.h"
 
 #define WAVEENTRY_LOW  -32768

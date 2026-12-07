@@ -1,93 +1,83 @@
 // license:BSD-3-Clause
 // copyright-holders:Paul Hampson
-/**********************************************************************************************************************
- Championship VBall
- Driver by Paul "TBBle" Hampson
-
- TODO:
- Needs to be tilemapped. The background layer and sprite layer are identical to spdodgeb, except for the
-  back-switched graphics roms and the size of the pallete banks.
- Someone needs to look at Naz's board, and see what PCM sound chips are present.
- And get whatever's in the dip package on Naz's board. (BG/FG Roms, I hope)
- I'd also love to know whether Naz's is a bootleg or is missing the story for a different reason (US release?)
-
- 03/28/03 - Additions by Steve Ellenoff
- ---------------------------------------
-
- -Corrected background tiles (tiles are really 512x512 not 256x256 as previously setup)
- -Converted rendering to tilemap system
- -Implemented Scroll Y registers
- -Implemented X Line Scrolling (only seems to be used for displaying Hawaii and Airfield Map Screen)
- -Adjusted visible screen size to match more closely the real game
- -Added support for cocktail mode/flip screen
- -Adjusted Difficulty Dip settings based on some game testing I did
- -Confirmed the US version uses the oki6295 and does not display the story in attract mode like the JP version
- -Confirmed the Background graphics are contained in that unusual looking dip package on the US board,
-  (need help figuring out the pinout so I can try and dump it)
-
-
- Remaining Issues:
- -1) IRQ & NMI code is totally guessed, and needs to be solved properly
-
-Measurements from Guru (someone needs to rewrite INTERRUPT_GEN() in vidhrdw/vball.c):
-6502 /IRQ = 1.720kHz
-6202 /NMI = 58 Hz
-VBlank = 58Hz
-
-
- -2) X Line Scrolling doesn't work 100% when Flip Screen Dip is set
- -3) 2 Player Version - Dips for difficulty don't seem to work or just need more testing
-
- -4) 2 Player Version - sound ROM is different and the adpmc chip is addressed differently
-                        Changed it to use a rom that was dumped from original PCB (readme below),
-                        this makes the non-working ROM not used - i don't know where it come from.
-
-
-
-  U.S. Championship V'Ball (Japan)
-  Technos, 1988
-
-  PCB Layout
-  ----------
-
-
-  TA-0025-P1-02 (M6100357A BEACH VOLLEY 880050B04)
-  |---------------------------------------------------------------------|
-  |          YM3014  M6295             25J1-0.47   YM2151   3.579545MHz |
-  |                1.056MHz  25J0-0.78   Z80       6116                 |
-  |                                                                     |
-  |                                                                     |
-  |                                                                     |
-  |                                                                     |
-  |    6502 25J2-2-5.124 6116                                           |
-  |                                                                     |
-  |                    2016                                     12MHz   |
-  |J                                                                    |
-  |A                                             2016  2016             |
-  |M                                                                    |
-  |M                                                                    |
-  |A                                                                    |
-  |  DSW1                              6264     25J4-0.35  25J3-0.5     |
-  |  DSW2                                                               |
-  |       25J6-0.144                                                    |
-  |       25J5-0.143 2016                                               |
-  |                       -------------------                           |
-  |25J7-0.160             |                 |                           |
-  |                       | TOSHIBA  0615   |                           |
-  |                  2016 |                 |                           |
-  |                       | T5324   TRJ-101 |                           |
-  |                       |                 |                           |
-  |-----------------------|-----------------|---------------------------|
-
-
-  Notes:
-        6502 clock: 2.000MHz
-         Z80 clock: 3.579545MHz
-      YM2151 clock: 3.579545MHz
-       M6295 clock: 1.056MHz, sample rate = 8kHz (i.e. 1056000/132)
-
-
-  *********************************************************************************************************************/
+/*
+ *  Championship VBall
+ *  Driver by Paul "TBBle" Hampson
+ *
+ *  TODO:
+ *  Needs to be tilemapped. The background layer and sprite layer are identical to spdodgeb, except for the
+ *   back-switched graphics roms and the size of the pallete banks.
+ *  Someone needs to look at Naz's board, and see what PCM sound chips are present.
+ *  And get whatever's in the dip package on Naz's board. (BG/FG Roms, I hope)
+ *  I'd also love to know whether Naz's is a bootleg or is missing the story for a different reason (US release?)
+ *
+ *  03/28/03 - Additions by Steve Ellenoff
+ *
+ *  -Corrected background tiles (tiles are really 512x512 not 256x256 as previously setup)
+ *  -Converted rendering to tilemap system
+ *  -Implemented Scroll Y registers
+ *  -Implemented X Line Scrolling (only seems to be used for displaying Hawaii and Airfield Map Screen)
+ *  -Adjusted visible screen size to match more closely the real game
+ *  -Added support for cocktail mode/flip screen
+ *  -Adjusted Difficulty Dip settings based on some game testing I did
+ *  -Confirmed the US version uses the oki6295 and does not display the story in attract mode like the JP version
+ *  -Confirmed the Background graphics are contained in that unusual looking dip package on the US board,
+ *   (need help figuring out the pinout so I can try and dump it)
+ *
+ *  Remaining Issues:
+ *  -1) IRQ & NMI code is totally guessed, and needs to be solved properly
+ *
+ * Measurements from Guru (someone needs to rewrite INTERRUPT_GEN() in vidhrdw/vball.c):
+ * 6502 /IRQ = 1.720kHz
+ * 6202 /NMI = 58 Hz
+ * VBlank = 58Hz
+ *
+ *  -2) X Line Scrolling doesn't work 100% when Flip Screen Dip is set
+ *  -3) 2 Player Version - Dips for difficulty don't seem to work or just need more testing
+ *
+ *  -4) 2 Player Version - sound ROM is different and the adpmc chip is addressed differently
+ *                         Changed it to use a rom that was dumped from original PCB (readme below),
+ *                         this makes the non-working ROM not used - i don't know where it come from.
+ *
+ *   U.S. Championship V'Ball (Japan)
+ *   Technos, 1988
+ *
+ *   PCB Layout
+ *
+ *   TA-0025-P1-02 (M6100357A BEACH VOLLEY 880050B04)
+ *   |---------------------------------------------------------------------|
+ *   |          YM3014  M6295             25J1-0.47   YM2151   3.579545MHz |
+ *   |                1.056MHz  25J0-0.78   Z80       6116                 |
+ *   |                                                                     |
+ *   |                                                                     |
+ *   |                                                                     |
+ *   |                                                                     |
+ *   |    6502 25J2-2-5.124 6116                                           |
+ *   |                                                                     |
+ *   |                    2016                                     12MHz   |
+ *   |J                                                                    |
+ *   |A                                             2016  2016             |
+ *   |M                                                                    |
+ *   |M                                                                    |
+ *   |A                                                                    |
+ *   |  DSW1                              6264     25J4-0.35  25J3-0.5     |
+ *   |  DSW2                                                               |
+ *   |       25J6-0.144                                                    |
+ *   |       25J5-0.143 2016                                               |
+ *   |                       -------------------                           |
+ *   |25J7-0.160             |                 |                           |
+ *   |                       | TOSHIBA  0615   |                           |
+ *   |                  2016 |                 |                           |
+ *   |                       | T5324   TRJ-101 |                           |
+ *   |                       |                 |                           |
+ *   |-----------------------|-----------------|---------------------------|
+ *
+ *   Notes:
+ *         6502 clock: 2.000MHz
+ *          Z80 clock: 3.579545MHz
+ *       YM2151 clock: 3.579545MHz
+ *        M6295 clock: 1.056MHz, sample rate = 8kHz (i.e. 1056000/132)
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -119,15 +109,16 @@ INTERRUPT_GEN( vball_interrupt );
 
 
 
-/* bit 0 = bank switch
-   bit 1 = ?
-   bit 2 = ?
-   bit 3 = ?
-   bit 4 = ?
-   bit 5 = graphics tile offset
-   bit 6 = scroll y hi
-   bit 7 = ?
-*/
+/**
+ * Bit 0 = bank switch
+ * bit 1 = ?
+ * bit 2 = ?
+ * bit 3 = ?
+ * bit 4 = ?
+ * bit 5 = graphics tile offset
+ * bit 6 = scroll y hi
+ * bit 7 = ?
+ */
 static WRITE8_HANDLER( vb_bankswitch_w )
 {
 	unsigned char *RAM = memory_region(REGION_CPU1);
@@ -140,24 +131,25 @@ static WRITE8_HANDLER( vb_bankswitch_w )
 	vb_scrolly_hi = (data & 0x40)<<2;
 }
 
-/* The sound system comes all but verbatim from Double Dragon */
-
-
+/**
+ * The sound system comes all but verbatim from Double Dragon
+ */
 static WRITE8_HANDLER( cpu_sound_command_w ) {
 	soundlatch_w( offset, data );
 	cpunum_set_input_line( 1, INPUT_LINE_NMI, PULSE_LINE );
 }
 
 
-/* bit 0 = flip screen
-   bit 1 = scrollx hi
-   bit 2 = bg prom bank
-   bit 3 = bg prom bank
-   bit 4 = bg prom bank
-   bit 5 = sp prom bank
-   bit 6 = sp prom bank
-   bit 7 = sp prom bank
-*/
+/**
+ * Bit 0 = flip screen
+ * bit 1 = scrollx hi
+ * bit 2 = bg prom bank
+ * bit 3 = bg prom bank
+ * bit 4 = bg prom bank
+ * bit 5 = sp prom bank
+ * bit 6 = sp prom bank
+ * bit 7 = sp prom bank
+ */
 static WRITE8_HANDLER( vb_scrollx_hi_w )
 {
 	flip_screen_set(~data&1);
@@ -186,8 +178,8 @@ static ADDRESS_MAP_START( vball2pj_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1002, 0x1002) AM_READ(input_port_2_r)
 	AM_RANGE(0x1003, 0x1003) AM_READ(input_port_3_r)
 	AM_RANGE(0x1004, 0x1004) AM_READ(input_port_4_r)
-	AM_RANGE(0x1005, 0x1005) AM_READ(MRA8_RAM)		//Strange, that these are read!
-	AM_RANGE(0x1006, 0x1006) AM_READ(MRA8_RAM)		//Strange, that these are read!
+	AM_RANGE(0x1005, 0x1005) AM_READ(MRA8_RAM)		/* Strange, that these are read! */
+	AM_RANGE(0x1006, 0x1006) AM_READ(MRA8_RAM)		/* Strange, that these are read! */
 	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK1)
 	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
@@ -197,14 +189,14 @@ WRITE8_HANDLER(vb_scrollx_lo_w)
 	vb_scrollx_lo = data;
 }
 
-//Cheaters note: Scores are stored in ram @ 0x57-0x58 (though the space is used for other things between matches)
+/* Cheaters note: Scores are stored in ram @ 0x57-0x58 (though the space is used for other things between matches) */
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0x0800, 0x08ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x1008, 0x1008) AM_WRITE(vb_scrollx_hi_w)
 	AM_RANGE(0x1009, 0x1009) AM_WRITE(vb_bankswitch_w)
 	AM_RANGE(0x100a, 0x100a) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0x100b, 0x100b) AM_WRITE(MWA8_RAM)		//Counts from 0 to 7 continuously
+	AM_RANGE(0x100b, 0x100b) AM_WRITE(MWA8_RAM)		/* Counts from 0 to 7 continuously */
 	AM_RANGE(0x100c, 0x100c) AM_WRITE(vb_scrollx_lo_w)
 	AM_RANGE(0x100d, 0x100d) AM_WRITE(cpu_sound_command_w)
 	AM_RANGE(0x100e, 0x100e) AM_WRITE(MWA8_RAM) AM_BASE(&vb_scrolly_lo)
@@ -290,7 +282,7 @@ INPUT_PORTS_START (vball)
 
 	PORT_START
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ))
-// I've adjusted these to what I think is correct from gameplay testing - SJE - 03/28/03
+/* I've adjusted these to what I think is correct from gameplay testing - SJE - 03/28/03 */
 	PORT_DIPSETTING(    0x02, DEF_STR( Easy ))
 	PORT_DIPSETTING(    0x03, DEF_STR( Medium ))
 	PORT_DIPSETTING(    0x01, DEF_STR( Hard ))
@@ -337,9 +329,10 @@ INPUT_PORTS_END
 INPUT_PORTS_START (vball2pj)
 	COMMON_PORTS_BEFORE
 
-/* The 2-player roms have the game-time in the difficulty spot, and
-   I've assumed vice-versa. (VS the instructions scanned in Naz's dump)
-*/
+/*
+ * The 2-player roms have the game-time in the difficulty spot, and
+ * I've assumed vice-versa. (VS the instructions scanned in Naz's dump)
+ */
 	PORT_START
 	PORT_DIPNAME( 0x03, 0x00, "Single Player Game Time")
 	PORT_DIPSETTING(    0x00, "1:30")
@@ -347,7 +340,7 @@ INPUT_PORTS_START (vball2pj)
 	PORT_DIPSETTING(    0x03, "2:00")
 	PORT_DIPSETTING(    0x02, "2:15")
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Difficulty ))
-// This ordering is assumed. Someone has to play it a lot and find out.
+/* This ordering is assumed. Someone has to play it a lot and find out. */
 	PORT_DIPSETTING(    0x04, DEF_STR( Easy ))
 	PORT_DIPSETTING(    0x00, DEF_STR( Medium ))
 	PORT_DIPSETTING(    0x08, DEF_STR( Hard ))
@@ -475,12 +468,6 @@ static MACHINE_DRIVER_START( vball2pj )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( vball )
 	ROM_REGION( 0x18000, REGION_CPU1, 0 )	/* Main CPU: 64k for code */
 	ROM_LOAD( "vball.124",  0x10000, 0x08000, CRC(be04c2b5) SHA1(40fed4ae272719e940f1796ef35420ab451ab7b6) )/* Bankswitched */
@@ -521,11 +508,13 @@ ROM_START( vball2pj )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* region#2: music CPU, 64kb */
 	ROM_LOAD( "25j1-0.47",  0x00000, 0x8000,  CRC(10ca79ad) SHA1(aad4a09d6745ca0b5665cb00ff7a4e08ea434068) )
-//ROM_LOAD( "vball04.bin",  0x00000, 0x8000,  CRC(534dfbd9) SHA1(d0cb37caf94fa85da4ebdfe15e7a78109084bf91) )
+/* ROM_LOAD( "vball04.bin",  0x00000, 0x8000,  CRC(534dfbd9) SHA1(d0cb37caf94fa85da4ebdfe15e7a78109084bf91) ) */
 
-   /* the original has the image data stored in a special ceramic embedded package made by Toshiba
-     with part number 'TOSHIBA TRJ-101' (which has been dumped using a custom made adapter)
-     there are a few bytes different between the bootleg and the original (the original is correct though!) */
+   /*
+    * the original has the image data stored in a special ceramic embedded package made by Toshiba
+    * with part number 'TOSHIBA TRJ-101' (which has been dumped using a custom made adapter)
+    * there are a few bytes different between the bootleg and the original (the original is correct though!)
+    */
     ROM_REGION(0x80000, REGION_GFX1, ROMREGION_DISPOSE ) /* fg tiles */
     ROM_LOAD( "trj-101.96",  0x00000, 0x80000, CRC(f343eee4) SHA1(1ce95285631f7ec91fe3f6c3d62b13f565d3816a) )
 

@@ -1,24 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari GX2 hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Space Lords (1992) [2 sets]
-        * Moto Frenzy (1992)
-        * Road Riot's Revenge Rally (1993)
-
-    Known bugs:
-        * protection devices unknown
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari GX2 hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Space Lords (1992) [2 sets]
+ *     * Moto Frenzy (1992)
+ *     * Road Riot's Revenge Rally (1993)
+ *
+ * Known bugs:
+ *     * protection devices unknown
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -29,22 +25,10 @@
 
 
 
-/*************************************
- *
- *  Statics
- *
- *************************************/
-
 static UINT32 *	mo_command;
 static UINT32 *	protection_base;
 
 
-
-/*************************************
- *
- *  Initialization
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -72,12 +56,9 @@ static MACHINE_RESET( atarigx2 )
 
 
 
-/*************************************
- *
- *  I/O read dispatch.
- *
- *************************************/
-
+/**
+ * I/O read dispatch.
+ */
 static READ32_HANDLER( special_port2_r )
 {
 	int temp = readinputport(2);
@@ -113,15 +94,15 @@ static READ32_HANDLER( a2d_data_r )
 static WRITE32_HANDLER( latch_w )
 {
 	/*
-        D13 = 68.DISA
-        D12 = ERASE
-        D11 = /MOGO
-        D8  = VCR
-        D5  = /XRESET
-        D4  = /SNDRES
-        D3  = CC.L
-        D0  = CC.R
-    */
+	 * D13 = 68.DISA
+	 * D12 = ERASE
+	 * D11 = /MOGO
+	 * D8  = VCR
+	 * D5  = /XRESET
+	 * D4  = /SNDRES
+	 * D3  = CC.L
+	 * D0  = CC.R
+	 */
 
 	logerror("latch_w(%08X) & %08X\n", data, ~mem_mask);
 
@@ -147,12 +128,6 @@ static WRITE32_HANDLER( mo_command_w )
 
 
 
-/*************************************
- *
- *  Protection?
- *
- *************************************/
-
 static UINT16 last_write;
 static UINT16 last_write_offset;
 
@@ -160,9 +135,7 @@ static WRITE32_HANDLER( atarigx2_protection_w )
 {
 	{
 		int pc = activecpu_get_previouspc();
-//      if (pc == 0x11cbe || pc == 0x11c30)
-//          logerror("%06X:Protection W@%04X = %04X  (result to %06X)\n", pc, offset, data, activecpu_get_reg(M68K_A2));
-//      else
+
 		if (ACCESSING_MSW32)
 			logerror("%06X:Protection W@%04X = %04X\n", pc, offset * 4, data >> 16);
 		else
@@ -187,7 +160,7 @@ static READ32_HANDLER( atarigx2_protection_r )
 {
 	static const UINT32 lookup_table[][2] =
 	{
-		// sprite flipping
+		/* sprite flipping */
 		{ 0x0000e54f, 0<<11 },
 		{ 0x00024602, 5<<11 },
 		{ 0x0004ec02, 7<<11 },
@@ -243,7 +216,7 @@ static READ32_HANDLER( atarigx2_protection_r )
 		{ 0x000e1064, 3<<11 },
 
 
-		// initialization
+		/* initialization */
 
 		{ 0x00000241, 0x0000 },
 		{ 0x0002F1CC, 0x0000 },
@@ -937,7 +910,7 @@ static READ32_HANDLER( atarigx2_protection_r )
 		{ 0x0C5CD659, 0x0c60 },
 		{ 0x0C5E7C17, 0x0000 },
 
-		// in-game demo
+		/* in-game demo */
 
 		{ 0x0740E366, 0x0000 },
 		{ 0x07426EEA, 0x03e0 },
@@ -1025,7 +998,7 @@ static READ32_HANDLER( atarigx2_protection_r )
 		{ 0x071E50A7, 0x2827 },
 
 
-		// troid screen
+		/* troid screen */
 
 		{ 0x07C0B2D7, 0x0019 },
 		{ 0x07C222F6, 0x7fff },
@@ -1092,7 +1065,7 @@ static READ32_HANDLER( atarigx2_protection_r )
 		{ 0x083CCC66, 0x1843 },
 		{ 0x083E9C6C, 0x0001 },
 
-		// atari screen
+		/* atari screen */
 
 		{ 0x0BC0C176, 0x0000 },
 		{ 0x0BC2894F, 0x7774 },
@@ -1151,24 +1124,12 @@ static READ32_HANDLER( atarigx2_protection_r )
 }
 
 
-/*************************************
- *
- *  32-bit stub handlers
- *
- *************************************/
-
 static READ32_HANDLER( inputs_01_r )
 {
 	return (readinputport(0) << 16) | readinputport(1);
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 32 )
 	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
@@ -1187,7 +1148,7 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xe06000, 0xe06003) AM_WRITE(atarigen_sound_upper32_w)
 	AM_RANGE(0xe08000, 0xe08003) AM_WRITE(latch_w)
 	AM_RANGE(0xe0c000, 0xe0c003) AM_WRITE(atarigen_video_int_ack32_w)
-	AM_RANGE(0xe0e000, 0xe0e003) AM_WRITE(MWA32_NOP)//watchdog_reset_w },
+	AM_RANGE(0xe0e000, 0xe0e003) AM_WRITE(MWA32_NOP) /* watchdog_reset_w }, */
 	AM_RANGE(0xe80000, 0xe80003) AM_READ(inputs_01_r)
 	AM_RANGE(0xe82000, 0xe82003) AM_READ(special_port2_r)
 	AM_RANGE(0xe82004, 0xe82007) AM_READ(special_port3_r)
@@ -1197,12 +1158,6 @@ ADDRESS_MAP_END
 
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( spclords )
 	PORT_START		/* 68.SW (A1=0) */
@@ -1364,12 +1319,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout pflayout =
 {
 	8,8,
@@ -1413,12 +1362,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( atarigx2 )
 
 	/* basic machine hardware */
@@ -1448,12 +1391,6 @@ static MACHINE_DRIVER_START( atarigx2 )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( spclords )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )	/* 8*64k for 68000 code */
@@ -2018,12 +1955,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( spclords )
 {
 	atarigen_eeprom_default = NULL;
@@ -2046,27 +1977,27 @@ static DRIVER_INIT( motofren )
 	atarigx2_motion_object_base = 0x200;
 	atarigx2_motion_object_mask = 0x1ff;
 /*
-L/W=!68.A23*!E.A22*!E.A21                                       = 000x xxxx = 000000-1fffff
-   +68.A23*E.A22*E.A21*68.A20*68.A19*68.A18*68.A17              = 1111 111x = fe0000-ffffff
-
-68.XIO=68.A23*E.A22*E.A21*!68.A20*!68.A18*!68.A17*!68.A16       = 1110 x000 = e00000-e0ffff, e80000-e8ffff
-    +68.A23*E.A22*E.A21*!68.A20*!68.A19                         = 1110 0xxx = e00000-e7ffff
-
-68.ROM=!68.A23*68.AS*!E.A22*!E.A21                              = 000x xxxx = 000000-1fffff
-
-68.EXT=68.A23*68.AS*E.A22*!E.A21*!68.A20                        = 1100 xxxx = c00000-cfffff
-
-68.WRAM=68.A23*68.AS*E.A22*E.A21*68.A20*68.A19*68.A18*68.A17    = 1111 111x = fe0000-ffffff
-
-XMEM=68.A23*E.A22*!E.A21*68.A20                                 = 1101 xxxx = d00000-dfffff
-
-68.W1=68.A23*E.A22*!E.A21*68.A20*!68.A18                        = 1101 x0xx = d00000-d3ffff, d80000-dbffff
-
-68.W0=68.A23*E.A22*!E.A21*68.A20*!68.A18                        = 1101 x0xx = d00000-d3ffff, d80000-dbffff
-    +68.A23*E.A22*!E.A21*68.A20*!68.A19                         = 1101 0xxx = d00000-d7ffff
-    +68.A23*E.A22*!E.A21*!68.A20*68.A19                         = 1100 1xxx = c80000-cfffff
-    +!68.A23*!E.A22*!E.A21                                      = 000x xxxx = 000000-1fffff
-*/
+ * L/W=!68.A23*!E.A22*!E.A21                                       = 000x xxxx = 000000-1fffff
+ *    +68.A23*E.A22*E.A21*68.A20*68.A19*68.A18*68.A17              = 1111 111x = fe0000-ffffff
+ *
+ * 68.XIO=68.A23*E.A22*E.A21*!68.A20*!68.A18*!68.A17*!68.A16       = 1110 x000 = e00000-e0ffff, e80000-e8ffff
+ *     +68.A23*E.A22*E.A21*!68.A20*!68.A19                         = 1110 0xxx = e00000-e7ffff
+ *
+ * 68.ROM=!68.A23*68.AS*!E.A22*!E.A21                              = 000x xxxx = 000000-1fffff
+ *
+ * 68.EXT=68.A23*68.AS*E.A22*!E.A21*!68.A20                        = 1100 xxxx = c00000-cfffff
+ *
+ * 68.WRAM=68.A23*68.AS*E.A22*E.A21*68.A20*68.A19*68.A18*68.A17    = 1111 111x = fe0000-ffffff
+ *
+ * XMEM=68.A23*E.A22*!E.A21*68.A20                                 = 1101 xxxx = d00000-dfffff
+ *
+ * 68.W1=68.A23*E.A22*!E.A21*68.A20*!68.A18                        = 1101 x0xx = d00000-d3ffff, d80000-dbffff
+ *
+ * 68.W0=68.A23*E.A22*!E.A21*68.A20*!68.A18                        = 1101 x0xx = d00000-d3ffff, d80000-dbffff
+ *     +68.A23*E.A22*!E.A21*68.A20*!68.A19                         = 1101 0xxx = d00000-d7ffff
+ *     +68.A23*E.A22*!E.A21*!68.A20*68.A19                         = 1100 1xxx = c80000-cfffff
+ *     +!68.A23*!E.A22*!E.A21                                      = 000x xxxx = 000000-1fffff
+ */
 }
 
 static READ32_HANDLER( rrreveng_prot_r )
@@ -2088,12 +2019,6 @@ static DRIVER_INIT( rrreveng )
 }
 
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1992, spclords, 0,        atarigx2, spclords, spclords, ROT0, "Atari Games", "Space Lords (rev C)", GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING )
 GAME( 1992, spclordb, spclords, atarigx2, spclords, spclords, ROT0, "Atari Games", "Space Lords (rev B)", GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING )

@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Olivier Galibert
 /*
-    Sega Digital Sound Boards (DSB, DSB2): sndhrdw/segadsb.c
-*/
+ * Sega Digital Sound Boards (DSB, DSB2): sndhrdw/segadsb.c
+ */
 
 #ifndef SEGADSB_H
 #define SEGADSB_H

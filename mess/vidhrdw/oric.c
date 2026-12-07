@@ -1,16 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/***************************************************************************
-
-	vidhrdw/oric.c
-	
-	All graphic effects are supported including mid-line changes.
-	There may be some small bugs.
-
-	TODO:
-	- speed up this code a bit?
-	
-***************************************************************************/
+/*
+ * All graphic effects are supported including mid-line changes.
+ * There may be some small bugs.
+ *
+ * TODO:
+ * - speed up this code a bit?
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -21,13 +17,17 @@ static void oric_vh_update_attribute(int c);
 static void oric_refresh_charset(void);
 
 /* current state of the display */
-/* some attributes persist until they are turned off.
-This structure holds this persistant information */
+/*
+ * some attributes persist until they are turned off.
+ * This structure holds this persistant information
+ */
 struct oric_vh_state
 {
 	/* foreground and background colour used for rendering */
-	/* if flash attribute is set, these two will both be equal
-	to background colour */
+	/*
+	 * if flash attribute is set, these two will both be equal
+	 * to background colour
+	 */
 	int active_foreground_colour;
 	int active_background_colour;
 	/* current foreground and background colour */
@@ -101,10 +101,12 @@ static void oric_vh_update_flash(void)
 	vh_state.active_background_colour = vh_state.background_colour;
 }
 
-/* the alternate charset follows from the standard charset.
-Each charset holds 128 chars with 8 bytes for each char.
-
-The start address for the standard charset is dependant on the video mode */
+/**
+ * The alternate charset follows from the standard charset.
+ * Each charset holds 128 chars with 8 bytes for each char.
+ *
+ * The start address for the standard charset is dependant on the video mode
+ */
 static void oric_refresh_charset(void)
 {
 	/* alternate char set? */
@@ -120,7 +122,9 @@ static void oric_refresh_charset(void)
 	}
 }
 
-/* update video hardware state depending on the new attribute */
+/**
+ * Update video hardware state depending on the new attribute
+ */
 static void oric_vh_update_attribute(int c)
 {
 	/* attribute */
@@ -161,8 +165,10 @@ static void oric_vh_update_attribute(int c)
 			vh_state.mode = attribute & 0x07;
 
 			/* a different charset base is used depending on the video mode */
-			/* hires takes all the data from 0x0a000 through to about 0x0bf68,
-			so the charset is moved to 0x09800 */
+			/*
+			 * hires takes all the data from 0x0a000 through to about 0x0bf68,
+			 * so the charset is moved to 0x09800
+			 */
 			/* text mode starts at 0x0bb80 and so the charset is in a different location */
 			if (vh_state.mode & (1<<2))
 			{
@@ -173,8 +179,10 @@ static void oric_vh_update_attribute(int c)
 				else
 					vh_state.char_base = memory_get_read_ptr(0, ADDRESS_SPACE_PROGRAM, 0x09800);
 				
-				/* changing the mode also changes the position of the standard charset
-				and alternative charset */
+				/*
+				 * changing the mode also changes the position of the standard charset
+				 * and alternative charset
+				 */
 				oric_refresh_charset();
 			}
 			else
@@ -186,8 +194,10 @@ static void oric_vh_update_attribute(int c)
 				else
 					vh_state.char_base = memory_get_read_ptr(0, ADDRESS_SPACE_PROGRAM, 0x0b400);
 			
-				/* changing the mode also changes the position of the standard charset
-				and alternative charset */
+				/*
+				 * changing the mode also changes the position of the standard charset
+				 * and alternative charset
+				 */
 				oric_refresh_charset();
 			}
 		}
@@ -200,7 +210,9 @@ static void oric_vh_update_attribute(int c)
 
 
 /* render 6-pixels using foreground and background colours specified */
-/* used in hires and text mode */
+/**
+ * Used in hires and text mode
+ */
 static void oric_vh_render_6pixels(mame_bitmap *bitmap,int x,int y, int fg, int bg,int data, int invert_flag)
 {
 	int i;
@@ -233,9 +245,6 @@ static void oric_vh_render_6pixels(mame_bitmap *bitmap,int x,int y, int fg, int 
 
 
 
-/***************************************************************************
-  oric_vh_screenrefresh
-***************************************************************************/
 VIDEO_UPDATE( oric )
 {
 	unsigned char *RAM;
@@ -279,8 +288,10 @@ VIDEO_UPDATE( oric )
 			/* after line 200 all rendering is done in text mode */
 			if (y<200)
 			{
-				/* calculate fetch address based on current line and
-				current mode */
+				/*
+				 * calculate fetch address based on current line and
+				 * current mode
+				 */
 				if (hires_active)
 				{
 					read_addr = (unsigned long)read_addr_base + (unsigned long)byte_offset + (unsigned long)(y*40);
@@ -349,8 +360,10 @@ VIDEO_UPDATE( oric )
 					/* is double height set? */
 					if (vh_state.text_attributes & (1<<1))
 					{ 
-						/* if char line is even, top half of character is displayed,
-						if char line is odd, bottom half of character is displayed */
+						/*
+						 * if char line is even, top half of character is displayed,
+						 * if char line is odd, bottom half of character is displayed
+						 */
 						int double_height_flag = ((y>>3) & 0x01);
 
 						/* calculate line to fetch */

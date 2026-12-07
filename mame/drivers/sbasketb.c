@@ -1,21 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-Super Basketball memory map (preliminary)
-(Hold down Start 1 & Start 2 keys to enter test mode on start up;
- use Start 1 to change modes)
-
-driver by Zsolt Vasvari
-
-MAIN BOARD:
-2000-2fff RAM
-3000-33ff Color RAM
-3400-37ff Video RAM
-3800-39ff Sprite RAM
-6000-ffff ROM
-
-***************************************************************************/
+/*
+ * Super Basketball memory map (preliminary)
+ * (Hold down Start 1 & Start 2 keys to enter test mode on start up;
+ *  use Start 1 to change modes)
+ *
+ * driver by Zsolt Vasvari
+ *
+ * MAIN BOARD:
+ * 2000-2fff RAM
+ * 3000-33ff Color RAM
+ * 3400-37ff Video RAM
+ * 3800-39ff Sprite RAM
+ * 6000-ffff ROM
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -279,12 +277,6 @@ static MACHINE_DRIVER_START( sbasketb )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( sbasketb )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

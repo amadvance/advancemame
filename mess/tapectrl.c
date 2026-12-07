@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Aaron Giles, Nathan Woods
-/*********************************************************************
-
-  tapectrl.c
-
-  MESS's clunky built-in tape control
-
-*********************************************************************/
+/*
+ * MESS's clunky built-in tape control
+ */
 
 #include "driver.h"
 #include "image.h"

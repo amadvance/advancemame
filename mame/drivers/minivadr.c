@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/***************************************************************************
-
-Minivader (Space Invaders's mini game)
-(c)1990 Taito Corporation
-
-Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/12/19 -
-
-This is a test board sold together with the cabinet (as required by law in
-Japan). It has no sound.
-
-***************************************************************************/
+/*
+ * Minivader (Space Invaders's mini game)
+ * (c)1990 Taito Corporation
+ *
+ * Driver by Takahiro Nogi (nogi@kt.rim.or.jp) 1999/12/19 -
+ *
+ * This is a test board sold together with the cabinet (as required by law in
+ * Japan). It has no sound.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -30,7 +28,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xa000, 0xbfff) AM_WRITE(minivadr_videoram_w) AM_BASE(&videoram) AM_SIZE(&videoram_size)
-	AM_RANGE(0xe008, 0xe008) AM_WRITE(MWA8_NOP)		// ???
+	AM_RANGE(0xe008, 0xe008) AM_WRITE(MWA8_NOP)		/* ??? */
 ADDRESS_MAP_END
 
 
@@ -70,12 +68,6 @@ static MACHINE_DRIVER_START( minivadr )
 	/* sound hardware */
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( minivadr )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */

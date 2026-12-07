@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    BattleToads
-
-    Common definitions
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/btoads.c -----------*/
+/*
+ * BattleToads
+ *
+ * Common definitions
+ */
 
 extern UINT16 *btoads_vram_fg0, *btoads_vram_fg1, *btoads_vram_fg_data;
 extern UINT16 *btoads_vram_bg0, *btoads_vram_bg1;

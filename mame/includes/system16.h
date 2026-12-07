@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Phil Stroffolino, Mirko Buffoni
-/******************** NEW STUFF *******************/
+/*
+ * NEW STUFF
+ */
 
 #include "vidhrdw/segaic16.h"
-
-/*----------- defined in vidhrdw/segahang.c -----------*/
 
 VIDEO_START( hangon );
 VIDEO_START( sharrier );
 VIDEO_UPDATE( hangon );
-
-/*----------- defined in vidhrdw/segas18.c -----------*/
 
 VIDEO_START( system18 );
 VIDEO_UPDATE( system18 );
@@ -19,27 +17,19 @@ void system18_set_grayscale(int enable);
 void system18_set_vdp_enable(int eanble);
 void system18_set_vdp_mixing(int mixing);
 
-/*----------- defined in vidhrdw/segaorun.c -----------*/
-
 VIDEO_START( outrun );
 VIDEO_START( shangon );
 VIDEO_UPDATE( outrun );
 VIDEO_UPDATE( shangon );
 
-/*----------- defined in vidhrdw/segaxbd.c -----------*/
-
 VIDEO_START( xboard );
 VIDEO_UPDATE( xboard );
 void xboard_set_road_priority(int priority);
-
-/*----------- defined in vidhrdw/segaybd.c -----------*/
 
 VIDEO_START( yboard );
 VIDEO_UPDATE( yboard );
 
 
-
-/******************** OLD STUFF *******************/
 
 #define SYS16_SPR_FLIPX						0x01
 #define SYS16_SPR_VISIBLE					0x04
@@ -63,16 +53,12 @@ extern int (*sys16_spritesystem)(
 	const UINT16 *source,
 	int bJustGetColor );
 
-/*----------- defined in vidhrdw/sys16spr.c -----------*/
-
 extern int sys16_sprite_shinobi( struct sys16_sprite_attributes *sprite, const UINT16 *source, int bJustGetColor );
 extern int sys16_sprite_passshot( struct sys16_sprite_attributes *sprite, const UINT16 *source, int bJustGetColor );
 extern int sys16_sprite_quartet2( struct sys16_sprite_attributes *sprite, const UINT16 *source, int bJustGetColor );
 
 #define NumOfShadowColors 32
 #define ShadowColorsMultiplier 2
-
-/*----------- defined in machine/system16.c -----------*/
 
 extern UINT16 *sys16_workingram;
 extern UINT16 *sys16_workingram2;
@@ -191,8 +177,6 @@ extern gfx_decode sys16_gfxdecodeinfo[];
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) ) \
 	PORT_DIPSETTING(    0x00, "Free Play (if Coin A too) or 1/1" )
 
-
-/*----------- defined in vidhrdw/system16.c -----------*/
 
 /* video hardware */
 extern READ16_HANDLER( sys16_tileram_r );

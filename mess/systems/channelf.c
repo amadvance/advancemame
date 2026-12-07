@@ -1,14 +1,12 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller, Frank Palazzolo, Sean Riddle
-/******************************************************************
+/*
+ * Fairchild Channel F driver
  *
- *  Fairchild Channel F driver
- *
- *  Juergen Buchmueller
- *  Frank Palazzolo
- *  Sean Riddle
- *
- ******************************************************************/
+ * Juergen Buchmueller
+ * Frank Palazzolo
+ * Sean Riddle
+ */
 
 #include "driver.h"
 #include "image.h"
@@ -28,7 +26,8 @@
 #define LOG(x)	/* x */
 #endif
 
-/* The F8 has latches on its port pins
+/*
+ * The F8 has latches on its port pins
  * These mimic's their behavior
  * [0]=port0, [1]=port1, [2]=port4, [3]=port5
  *
@@ -277,13 +276,7 @@ SYSTEM_CONFIG_START(channelf)
 	CONFIG_DEVICE(cartslot_device_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*    YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT		CONFIG		COMPANY		 FULLNAME */
+/* YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT		CONFIG		COMPANY		 FULLNAME */
 CONS( 1976, channelf, 0,		0,		channelf, channelf, 0,			channelf,	"Fairchild", "Channel F" , 0)
 
 

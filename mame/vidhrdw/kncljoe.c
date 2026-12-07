@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-Knuckle Joe - (c) 1985 Taito Corporation
-
-***************************************************************************/
+/*
+ * Knuckle Joe - (c) 1985 Taito Corporation
+ */
 
 #include "driver.h"
 
@@ -14,12 +12,9 @@ static int flipscreen;
 
 UINT8 *kncljoe_scrollregs;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ */
 PALETTE_INIT( kncljoe )
 {
 	int i;
@@ -88,12 +83,6 @@ PALETTE_INIT( kncljoe )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_bg_tile_info(int tile_index)
 {
 	int attr = videoram[2*tile_index+1];
@@ -108,12 +97,9 @@ static void get_bg_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( kncljoe )
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,64,32);
@@ -129,12 +115,6 @@ VIDEO_START( kncljoe )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( kncljoe_videoram_w )
 {
@@ -152,15 +132,15 @@ WRITE8_HANDLER( kncljoe_control_w )
 	switch(offset)
 	{
 		/*
-            0x01    screen flip
-            0x02    coin counter#1
-            0x04    sprite bank
-            0x10    character bank
-            0x20    coin counter#2
-
-            reset when IN0 - Coin 1 goes low (active)
-            set after IN0 - Coin 1 goes high AND the credit has been added
-        */
+		 * 0x01    screen flip
+		 * 0x02    coin counter#1
+		 * 0x04    sprite bank
+		 * 0x10    character bank
+		 * 0x20    coin counter#2
+		 *
+		 * reset when IN0 - Coin 1 goes low (active)
+		 * set after IN0 - Coin 1 goes high AND the credit has been added
+		 */
 		case 0:
 			flipscreen = data & 0x01;
 			tilemap_set_flip(ALL_TILEMAPS,flipscreen ? TILEMAP_FLIPX : TILEMAP_FLIPY);
@@ -183,10 +163,10 @@ WRITE8_HANDLER( kncljoe_control_w )
 			}
 		break;
 		case 1:
-			// ???
+			/* ??? */
 		break;
 		case 2:
-			// ???
+			/* ??? */
 		break;
 	}
 }
@@ -204,12 +184,6 @@ WRITE8_HANDLER( kncljoe_scroll_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {

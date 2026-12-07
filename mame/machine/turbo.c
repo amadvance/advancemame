@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Alex Pasadyn, Howie Cohen, Frank Palazzolo, Ernesto Corvi, Aaron Giles
-/*************************************************************************
-
-    Sega Z80-3D system
-
-*************************************************************************/
+/*
+ * Sega Z80-3D system
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"
@@ -34,19 +32,13 @@ static UINT8 new_segment_data[32];
 static int segment_init;
 
 
-/*******************************************
-
-    Turbo 8255 PPI handling
-
-*******************************************/
-/*
-    chip index:
-    0 = IC75 - CPU Board, Sheet 6, D7
-    1 = IC32 - CPU Board, Sheet 6, D6
-    2 = IC123 - CPU Board, Sheet 6, D4
-    3 = IC6 - CPU Board, Sheet 5, D7
-*/
-
+/**
+ * Chip index:
+ * 0 = IC75 - CPU Board, Sheet 6, D7
+ * 1 = IC32 - CPU Board, Sheet 6, D6
+ * 2 = IC123 - CPU Board, Sheet 6, D4
+ * 3 = IC6 - CPU Board, Sheet 5, D7
+ */
 static WRITE8_HANDLER( turbo_opa_w )
 {
 	turbo_opa = data;	/* signals 0PA0 to 0PA7 */
@@ -106,12 +98,6 @@ static ppi8255_interface turbo_8255_intf =
 
 
 
-/*******************************************
-
-    Subroc3D 8255 PPI handling
-
-*******************************************/
-
 static WRITE8_HANDLER( subroc3d_sprite_pri_w )
 {
 	subroc3d_ply = data & 0x0f;
@@ -146,12 +132,6 @@ static ppi8255_interface subroc3d_8255_intf =
 
 
 
-/*******************************************
-
-    Buck Rogers 8255 PPI handling
-
-*******************************************/
-
 static WRITE8_HANDLER( buckrog_cpu2_command_w )
 {
 	buckrog_command = data;
@@ -183,7 +163,7 @@ static WRITE8_HANDLER( buckrog_extra_w )
 	coin_counter_w(0, data & 0x10);
 	coin_counter_w(1, data & 0x20);
 	set_led_status(0, data & 0x40);
-	// NOUSE = data & 0x80 -> body sonic???
+	/* NOUSE = data & 0x80 -> body sonic??? */
 }
 
 
@@ -199,12 +179,6 @@ static ppi8255_interface buckrog_8255_intf =
 };
 
 
-
-/*******************************************
-
-    Machine Init
-
-*******************************************/
 
 MACHINE_RESET( turbo )
 {
@@ -238,13 +212,10 @@ MACHINE_RESET( buckrog )
 
 
 
-/*******************************************
-
-    8279 handling
-    IC84 - CPU Board, Sheet 5, C7
-
-*******************************************/
-
+/**
+ * 8279 handling
+ * IC84 - CPU Board, Sheet 5, C7
+ */
 READ8_HANDLER( turbo_8279_r )
 {
 	if ((offset & 1) == 0)
@@ -314,12 +285,6 @@ void turbo_update_segments(void)
 }
 
 
-/*******************************************
-
-    Turbo misc handling
-
-*******************************************/
-
 READ8_HANDLER( turbo_collision_r )
 {
 	return readinputport(3) | (turbo_collision & 15);
@@ -365,12 +330,6 @@ void turbo_update_tachometer(void)
 }
 
 
-/*******************************************
-
-    Turbo ROM decoding
-
-*******************************************/
-
 void turbo_rom_decode(void)
 {
 /*
@@ -394,7 +353,6 @@ void turbo_rom_decode(void)
  * D   0B 0B 0B 0B 0A 0A 0A 0A 09 09 09 09 08 08 08 08
  * E   07 07 07 07 06 06 06 06 05 05 05 05 04 04 04 04
  * F   03 03 03 03 02 02 02 02 01 01 01 01 00 00 00 00
- *
  */
 
 	static const UINT8 xortable[][32]=
@@ -425,7 +383,7 @@ void turbo_rom_decode(void)
 		{ 0x00,0x44,0x18,0x5c,0x14,0x50,0x0c,0x48,
 		  0x28,0x6c,0x30,0x74,0x3c,0x78,0x24,0x60,
 		  0x60,0x24,0x78,0x3c,0x74,0x30,0x6c,0x28,
-		  0x48,0x0c,0x50,0x14,0x5c,0x18,0x44,0x00 }, //0x00 --> 0x10 ?
+		  0x48,0x0c,0x50,0x14,0x5c,0x18,0x44,0x00 }, /* 0x00 --> 0x10 ? */
 
 		/* Table 2 */
 		/* 0x1000-0x13ff */
@@ -473,18 +431,6 @@ void turbo_rom_decode(void)
 }
 
 
-
-/*******************************************
-
-    Subroc-3D misc handling
-
-*******************************************/
-
-/*******************************************
-
-    Buck Rogers misc handling
-
-*******************************************/
 
 READ8_HANDLER( buckrog_cpu2_command_r )
 {

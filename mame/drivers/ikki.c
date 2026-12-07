@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/*****************************************************************************
-
-Ikki (c) 1985 Sun Electronics
-
-    Driver by Uki
-
-    20/Jun/2001 -
-
-*****************************************************************************/
+/*
+ * Ikki (c) 1985 Sun Electronics
+ *
+ *     Driver by Uki
+ *
+ *     20/Jun/2001 -
+ */
 
 #include "driver.h"
 #include "sound/sn76496.h"
 
 PALETTE_INIT( ikki );
 VIDEO_UPDATE( ikki );
-
-/****************************************************************************/
 
 WRITE8_HANDLER( ikki_scroll_w );
 WRITE8_HANDLER( ikki_scrn_ctrl_w );
@@ -35,8 +31,6 @@ WRITE8_HANDLER( ikki_coin_counters )
 	coin_counter_w( 0, data & 0x01 );
 	coin_counter_w( 1, data & 0x02 );
 }
-
-/****************************************************************************/
 
 static ADDRESS_MAP_START( ikki_cpu1, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x9fff) AM_ROM
@@ -62,8 +56,6 @@ static ADDRESS_MAP_START( ikki_cpu2, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd802, 0xd802) AM_WRITE(SN76496_1_w)
 ADDRESS_MAP_END
 
-
-/****************************************************************************/
 
 INPUT_PORTS_START( ikki )
 	PORT_START  /* dsw1 */
@@ -153,8 +145,6 @@ INPUT_PORTS_START( ikki )
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 )
 INPUT_PORTS_END
 
-/****************************************************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,    /* 8*8 characters */
@@ -224,8 +214,6 @@ static MACHINE_DRIVER_START( ikki )
 	MDRV_SOUND_ADD(SN76496, 8000000/2)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.75)
 MACHINE_DRIVER_END
-
-/****************************************************************************/
 
 ROM_START( ikki )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* main CPU */

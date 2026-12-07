@@ -1,24 +1,20 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari G42 hardware
-
-    driver by Aaron Giles
-
-    Games supported:
-        * Road Riot 4WD (1991)
-        * Guardians of the 'Hood (1992)
-        * Danger Express (1992)
-
-    Known bugs:
-        * ASIC65 for Road Riot not quite perfect
-
-****************************************************************************
-
-    Memory map (TBA)
-
-***************************************************************************/
+/*
+ * Atari G42 hardware
+ *
+ * driver by Aaron Giles
+ *
+ * Games supported:
+ *     * Road Riot 4WD (1991)
+ *     * Guardians of the 'Hood (1992)
+ *     * Danger Express (1992)
+ *
+ * Known bugs:
+ *     * ASIC65 for Road Riot not quite perfect
+ *
+ * Memory map (TBA)
+ */
 
 
 #include "driver.h"
@@ -28,12 +24,6 @@
 #include "vidhrdw/atarirle.h"
 #include "atarig42.h"
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static UINT8 analog_data;
 static UINT16 *mo_command;
@@ -45,12 +35,6 @@ static int sloop_state;
 static UINT16 *sloop_base;
 
 
-
-/*************************************
- *
- *  Initialization & interrupts
- *
- *************************************/
 
 static void update_interrupts(void)
 {
@@ -78,12 +62,9 @@ static MACHINE_RESET( atarig42 )
 
 
 
-/*************************************
- *
- *  I/O read dispatch.
- *
- *************************************/
-
+/**
+ * I/O read dispatch.
+ */
 static READ16_HANDLER( special_port2_r )
 {
 	int temp = readinputport(2);
@@ -140,30 +121,24 @@ static WRITE16_HANDLER( mo_command_w )
 
 
 
-/*************************************
- *
- *  SLOOP banking -- Road Riot
- *
- *************************************/
-
 static void roadriot_sloop_tweak(int offset)
 {
 /*
-    sequence 1:
-
-        touch $68000
-        touch $68eee and $124/$678/$abc/$1024(bank) in the same instruction
-        touch $69158/$6a690/$6e708/$71166
-
-    sequence 2:
-
-        touch $5edb4 to add 2 to the bank
-        touch $5db0a to add 1 to the bank
-        touch $5f042
-        touch $69158/$6a690/$6e708/$71166
-        touch $68000
-        touch $5d532/$5d534
-*/
+ * sequence 1:
+ *
+ *     touch $68000
+ *     touch $68eee and $124/$678/$abc/$1024(bank) in the same instruction
+ *     touch $69158/$6a690/$6e708/$71166
+ *
+ * sequence 2:
+ *
+ *     touch $5edb4 to add 2 to the bank
+ *     touch $5db0a to add 1 to the bank
+ *     touch $5f042
+ *     touch $69158/$6a690/$6e708/$71166
+ *     touch $68000
+ *     touch $5d532/$5d534
+ */
 
 	switch (offset)
 	{
@@ -275,12 +250,6 @@ static WRITE16_HANDLER( roadriot_sloop_data_w )
 
 
 
-/*************************************
- *
- *  SLOOP banking -- Guardians
- *
- *************************************/
-
 static void guardians_sloop_tweak(int offset)
 {
 	static UINT32 last_accesses[8];
@@ -332,12 +301,6 @@ static WRITE16_HANDLER( guardians_sloop_data_w )
 
 
 
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x080001) AM_ROM
 	AM_RANGE(0xe00000, 0xe00001) AM_READ(input_port_0_word_r)
@@ -365,12 +328,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( roadriot )
 	PORT_START		/* e00000 */
@@ -452,10 +409,10 @@ INPUT_PORTS_END
 INPUT_PORTS_START( dangerex )
 	PORT_START		/* e00000 */
 	PORT_BIT( 0x003f, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNUSED ) // Toggle 0 - D4
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNUSED ) // Toggle 1 - D5
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNUSED ) // Step SW - D6
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNUSED ) // Freeze - D7
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNUSED ) /* Toggle 0 - D4 */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNUSED ) /* Toggle 1 - D5 */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNUSED ) /* Step SW - D6 */
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNUSED ) /* Freeze - D7 */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
@@ -467,10 +424,10 @@ INPUT_PORTS_START( dangerex )
 
 	PORT_START      /* e00002 */
 	PORT_BIT( 0x000f, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNUSED ) // Test Yellow - D4
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNUSED ) // Test Blue - D5
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNUSED ) // Test Blue - D6
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNUSED ) // Test Blue - D7
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNUSED ) /* Test Yellow - D4 */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNUSED ) /* Test Blue - D5 */
+	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNUSED ) /* Test Blue - D6 */
+	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNUSED ) /* Test Blue - D7 */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_UNUSED )
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
@@ -495,12 +452,6 @@ INPUT_PORTS_START( dangerex )
 	PORT_BIT( 0xff, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
 
-
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
 
 static const gfx_layout pflayout =
 {
@@ -545,12 +496,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( atarig42 )
 
 	/* basic machine hardware */
@@ -580,12 +525,6 @@ static MACHINE_DRIVER_START( atarig42 )
 MACHINE_DRIVER_END
 
 
-
-/*************************************
- *
- *  ROM definition(s)
- *
- *************************************/
 
 ROM_START( roadriot )
 	ROM_REGION( 0x80004, REGION_CPU1, 0 )	/* 8*64k for 68000 code */
@@ -729,17 +668,13 @@ ROM_START( dangerex )
 	ROM_LOAD( "dx12e-3.12e",  0xe0000, 0x20000, CRC(c0ffd43c) SHA1(dcd7e3cc5d46db0d0a7fe3806bddbca235492d35) )
 
 	ROM_REGION( 0x0600, REGION_PROMS, ROMREGION_DISPOSE )	/* microcode for growth renderer */
-//	ROM_LOAD( "092-1001.20p",  0x0000, 0x0200, NO_DUMP CRC(b3251eeb) SHA1(5e83baa70aaa28f07f32657bf974fd87719972d3) )
-//	ROM_LOAD( "092-1002.22p",  0x0200, 0x0200, NO_DUMP CRC(0c5314da) SHA1(a9c7ee3ab015c7f3ada4200acd2854eb9a5c74b0) )
-//	ROM_LOAD( "092-1003.21p",  0x0400, 0x0200, NO_DUMP CRC(344b406a) SHA1(f4422f8c0d7004d0277a4fc77718d555f80fcf69) )
+/*
+ * ROM_LOAD( "092-1001.20p",  0x0000, 0x0200, NO_DUMP CRC(b3251eeb) SHA1(5e83baa70aaa28f07f32657bf974fd87719972d3) )
+ * ROM_LOAD( "092-1002.22p",  0x0200, 0x0200, NO_DUMP CRC(0c5314da) SHA1(a9c7ee3ab015c7f3ada4200acd2854eb9a5c74b0) )
+ * ROM_LOAD( "092-1003.21p",  0x0400, 0x0200, NO_DUMP CRC(344b406a) SHA1(f4422f8c0d7004d0277a4fc77718d555f80fcf69) )
+ */
 ROM_END
 
-
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
 
 static DRIVER_INIT( roadriot )
 {
@@ -768,25 +703,25 @@ static DRIVER_INIT( roadriot )
 
 	asic65_config(ASIC65_STANDARD);
 /*
-    Road Riot color MUX
-
-    CRA10=!MGEP*!AN.VID7*AN.0               -- if (mopri < pfpri) && (!alpha)
-       +!AN.VID7*AN.0*MO.0                  or if (mopix == 0) && (!alpha)
-
-    CRA9=MGEP*!AN.VID7*AN.0*!MO.0           -- if (mopri >= pfpri) && (mopix != 0) && (!alpha)
-       +!AN.VID7*AN.0*PF.VID9               or if (pfpix & 0x200) && (!alpha)
-
-    CRA8=MGEP*!AN.VID7*AN.0*!MO.0*MVID8     -- if (mopri >= pfpri) && (mopix != 0) && (mopix & 0x100) && (!alpha)
-       +!MGEP*!AN.VID7*AN.0*PF.VID8         or if (mopri < pfpri) && (pfpix & 0x100) && (!alpha)
-       +!AN.VID7*AN.0*MO.0*PF.VID8          or if (pfpix & 0x100) && (!alpha)
-
-    CRMUXB=!AN.VID7*AN.0                    -- if (!alpha)
-
-    CRMUXA=!MGEP                            -- if (mopri < pfpri)
-       +MO.0                                or (mopix == 0)
-       +AN.VID7                             or (alpha)
-       +!AN.0
-*/
+ * Road Riot color MUX
+ *
+ * CRA10=!MGEP*!AN.VID7*AN.0               -- if (mopri < pfpri) && (!alpha)
+ *    +!AN.VID7*AN.0*MO.0                  or if (mopix == 0) && (!alpha)
+ *
+ * CRA9=MGEP*!AN.VID7*AN.0*!MO.0           -- if (mopri >= pfpri) && (mopix != 0) && (!alpha)
+ *    +!AN.VID7*AN.0*PF.VID9               or if (pfpix & 0x200) && (!alpha)
+ *
+ * CRA8=MGEP*!AN.VID7*AN.0*!MO.0*MVID8     -- if (mopri >= pfpri) && (mopix != 0) && (mopix & 0x100) && (!alpha)
+ *    +!MGEP*!AN.VID7*AN.0*PF.VID8         or if (mopri < pfpri) && (pfpix & 0x100) && (!alpha)
+ *    +!AN.VID7*AN.0*MO.0*PF.VID8          or if (pfpix & 0x100) && (!alpha)
+ *
+ * CRMUXB=!AN.VID7*AN.0                    -- if (!alpha)
+ *
+ * CRMUXA=!MGEP                            -- if (mopri < pfpri)
+ *    +MO.0                                or (mopix == 0)
+ *    +AN.VID7                             or (alpha)
+ *    +!AN.0
+ */
 }
 
 
@@ -822,25 +757,25 @@ static DRIVER_INIT( guardian )
 
 	asic65_config(ASIC65_GUARDIANS);
 /*
-    Guardians color MUX
-
-    CRA10=MGEP*!AN.VID7*AN.0*!MO.0          -- if (mopri >= pfpri) && (!alpha) && (mopix != 0)
-
-    CRA9=MGEP*!AN.VID7*AN.0*!MO.0*MVID9     -- if (mopri >= pfpri) && (!alpha) && (mopix != 0) && (mopix & 0x200)
-       +!MGEP*!AN.VID7*AN.0*PF.VID9         or if (mopri < pfpri) && (!alpha) && (pfpix & 0x200)
-       +!AN.VID7*AN.0*MO.0*PF.VID9          or if (mopix == 0) && (!alpha) && (pfpix & 0x200)
-
-    CRA8=MGEP*!AN.VID7*AN.0*!MO.0*MVID8     -- if (mopri >= pfpri) && (!alpha) && (mopix != 0) && (mopix & 0x100)
-       +!MGEP*!AN.VID7*AN.0*PF.VID8         or if (mopri < pfpri) && (!alpha) && (pfpix & 0x100)
-       +!AN.VID7*AN.0*MO.0*PF.VID8          or if (mopix == 0) && (!alpha) && (pfpix & 0x100)
-
-    CRMUXB=!AN.VID7*AN.0                    -- if (!alpha)
-
-    CRMUXA=!MGEP                            -- if (mopri < pfpri)
-       +MO.0                                or (mopix == 0)
-       +AN.VID7                             or (alpha)
-       +!AN.0
-*/
+ * Guardians color MUX
+ *
+ * CRA10=MGEP*!AN.VID7*AN.0*!MO.0          -- if (mopri >= pfpri) && (!alpha) && (mopix != 0)
+ *
+ * CRA9=MGEP*!AN.VID7*AN.0*!MO.0*MVID9     -- if (mopri >= pfpri) && (!alpha) && (mopix != 0) && (mopix & 0x200)
+ *    +!MGEP*!AN.VID7*AN.0*PF.VID9         or if (mopri < pfpri) && (!alpha) && (pfpix & 0x200)
+ *    +!AN.VID7*AN.0*MO.0*PF.VID9          or if (mopix == 0) && (!alpha) && (pfpix & 0x200)
+ *
+ * CRA8=MGEP*!AN.VID7*AN.0*!MO.0*MVID8     -- if (mopri >= pfpri) && (!alpha) && (mopix != 0) && (mopix & 0x100)
+ *    +!MGEP*!AN.VID7*AN.0*PF.VID8         or if (mopri < pfpri) && (!alpha) && (pfpix & 0x100)
+ *    +!AN.VID7*AN.0*MO.0*PF.VID8          or if (mopix == 0) && (!alpha) && (pfpix & 0x100)
+ *
+ * CRMUXB=!AN.VID7*AN.0                    -- if (!alpha)
+ *
+ * CRMUXA=!MGEP                            -- if (mopri < pfpri)
+ *    +MO.0                                or (mopix == 0)
+ *    +AN.VID7                             or (alpha)
+ *    +!AN.0
+ */
 }
 
 static DRIVER_INIT( dangerex )
@@ -868,33 +803,27 @@ static DRIVER_INIT( dangerex )
 
 	asic65_config(ASIC65_GUARDIANS);
 /*
-	Danger Express color MUX
-
-	CRA10=MGEP*!AN.VID7*AN.0*!MO.0			-- if (mopri >= pfpri) && (!alpha) && (mopix != 0)
-
-	CRA9=MGEP*!AN.VID7*AN.0*!MO.0*MVID9		-- if (mopri >= pfpri) && (!alpha) && (mopix != 0) && (mopix & 0x200)
-	   +!MGEP*!AN.VID7*AN.0*PF.VID9			or if (mopri < pfpri) && (!alpha) && (pfpix & 0x200)
-	   +!AN.VID7*AN.0*MO.0*PF.VID9			or if (mopix == 0) && (!alpha) && (pfpix & 0x200)
-
-	CRA8=MGEP*!AN.VID7*AN.0*!MO.0*MVID8		-- if (mopri >= pfpri) && (!alpha) && (mopix != 0) && (mopix & 0x100)
-	   +!MGEP*!AN.VID7*AN.0*PF.VID8			or if (mopri < pfpri) && (!alpha) && (pfpix & 0x100)
-	   +!AN.VID7*AN.0*MO.0*PF.VID8			or if (mopix == 0) && (!alpha) && (pfpix & 0x100)
-
-	CRMUXB=!AN.VID7*AN.0					-- if (!alpha)
-
-	CRMUXA=!MGEP							-- if (mopri < pfpri)
-	   +MO.0								or (mopix == 0)
-	   +AN.VID7								or (alpha)
-	   +!AN.0
-*/
+ * Danger Express color MUX
+ *
+ * CRA10=MGEP*!AN.VID7*AN.0*!MO.0          -- if (mopri >= pfpri) && (!alpha) && (mopix != 0)
+ *
+ * CRA9=MGEP*!AN.VID7*AN.0*!MO.0*MVID9     -- if (mopri >= pfpri) && (!alpha) && (mopix != 0) && (mopix & 0x200)
+ *    +!MGEP*!AN.VID7*AN.0*PF.VID9         or if (mopri < pfpri) && (!alpha) && (pfpix & 0x200)
+ *    +!AN.VID7*AN.0*MO.0*PF.VID9          or if (mopix == 0) && (!alpha) && (pfpix & 0x200)
+ *
+ * CRA8=MGEP*!AN.VID7*AN.0*!MO.0*MVID8     -- if (mopri >= pfpri) && (!alpha) && (mopix != 0) && (mopix & 0x100)
+ *    +!MGEP*!AN.VID7*AN.0*PF.VID8         or if (mopri < pfpri) && (!alpha) && (pfpix & 0x100)
+ *    +!AN.VID7*AN.0*MO.0*PF.VID8          or if (mopix == 0) && (!alpha) && (pfpix & 0x100)
+ *
+ * CRMUXB=!AN.VID7*AN.0                    -- if (!alpha)
+ *
+ * CRMUXA=!MGEP                            -- if (mopri < pfpri)
+ *    +MO.0                                or (mopix == 0)
+ *    +AN.VID7                             or (alpha)
+ *    +!AN.0
+ */
 }
 
-
-/*************************************
- *
- *  Game driver(s)
- *
- *************************************/
 
 GAME( 1991, roadriot, 0,        atarig42, roadriot, roadriot, ROT0, "Atari Games", "Road Riot 4WD", GAME_UNEMULATED_PROTECTION )
 GAME( 1992, guardian, 0,        atarig42, guardian, guardian, ROT0, "Atari Games", "Guardians of the 'Hood", 0 )

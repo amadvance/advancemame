@@ -21,12 +21,6 @@ PALETTE_INIT( fastlane )
 	}
 }
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info0(int tile_index)
 {
 	int attr = fastlane_videoram1[tile_index];
@@ -77,12 +71,9 @@ static void get_tile_info1(int tile_index)
 			0);
 }
 
-/***************************************************************************
-
-    Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( fastlane )
 {
 	layer0 = tilemap_create(get_tile_info0,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32);
@@ -103,12 +94,6 @@ VIDEO_START( fastlane )
 	return 0;
 }
 
-/***************************************************************************
-
-  Memory Handlers
-
-***************************************************************************/
-
 WRITE8_HANDLER( fastlane_vram1_w )
 {
 	if (fastlane_videoram1[offset] != data)
@@ -128,12 +113,6 @@ WRITE8_HANDLER( fastlane_vram2_w )
 }
 
 
-
-/***************************************************************************
-
-  Screen Refresh
-
-***************************************************************************/
 
 VIDEO_UPDATE( fastlane )
 {

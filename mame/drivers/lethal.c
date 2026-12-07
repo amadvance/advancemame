@@ -1,170 +1,152 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Nicola Salmoria
-/***************************************************************************
-
- Lethal Enforcers
- (c) 1992 Konami
- Driver by R. Belmont and Nicola Salmoria.
-
- This hardware is exceptionally weird - they have a bunch of chips intended
- for use with a 68000 hooked up to an 8-bit CPU.  So everything is bankswitched
- like crazy.
-
- LETHAL ENFORCERS
- KONAMI 1993
-
-            84256         053245A
-                191A03.A4     6116     191A04.A8 191A05.A10
-                     054539             053244A   053244A
-       Z80B  191A02.F4
-                6116
-                                          191A06.C9
-                               7C185
-                               7C185
-                007644            5116
-                054000            4464
-                4464              4464
-                191E01.U4         5116      054157  054157
-                63C09EP           054156
-       24MHZ                                 191A07.V8 191A08.V10
-                                             191A09.V9 191A10.V10
-
-
-
----
-
-
-Lethal Enforcers (c) Konami 1992
-GX191 PWB353060A
-
-Dump of USA program ROMs only.
-
-Label   CRC32       Location    Code        Chip Type
-  1   [72b843cc]      F4        Z80     TMS 27C512 (64k)
-  6   [1b6b8f16]      U4        6309        ST 27C4001 (512k)
-
-At offset 0x3FD03 in 6_usa.u4 is "08/17/92 21:38"
-
-Run down of PCB:
-Main CPU:  HD63C09EP
-    OSC 24.00000MHz near 6309
-
-Sound CPU:  Z80 (Zilog Z0840006PSC)
-    OSC 18.43200MHz near Z80, 054968A & 054539
-
-Konami Custom chips:
-
-054986A (sound latch + Z80 memory mapper/banker + output DAC)
-054539  (sound)
-054000  (collision/protection)
-053244A (x2) (sprites)
-053245A (sprites)
-054156 (tilemaps)
-054157 (x2) (tilemaps)
-007324 (???)
-
-All other ROMs surface mounted (not included):
-
-Label   Printed*    Position
-191 A03 Mask16M-8bit - Near 054986A & 054539 - Sound - Also labeled as 056046
-
-191A04  Mask8M-16bit \ Near 053244A (x2) & 05245A - Sprites
-191A05  Mask8M-16bit /
-191 A06 Mask8M-16bit - Also labeled as 056049
-
-191A07  Mask8M-16bitx4 \
-191A08  Mask8M-16bitx4  | Near 054157 (x2) & 054156 - Tiles
-191A09  Mask8M-16bitx4  |
-191A10  Mask8M-16bitx4 /
-
-* This info is printed/silk-screened on to the PCB for assembly information?
-
-
-4 way Dip Switch
-
----------------------------------------------------
- DipSwitch Title   |   Function   | 1 | 2 | 3 | 4 |
----------------------------------------------------
-   Sound Output    |    Stereo    |off|           |
-                   |   Monaural   |on |           |
----------------------------------------------------
-  Coin Mechanism   |   Common     |   |off|       |
-                   | Independent  |   |on |       |
----------------------------------------------------
-    Game Type      |   Street     |       |off|   |
-                   |   Arcade     |       |on |   |
----------------------------------------------------
-    Language*      |   English    |           |off|
-                   |   Spanish    |           |on |
----------------------------------------------------
-     Default Settings             |off|off|on |off|
----------------------------------------------------
- NOTE: Listed as "NOT USED" in UK / World Manual  |
----------------------------------------------------
-
-Push Button Test Switch
-
-
-Memory map (from the schematics)
-
-Address          Dir Data     Name      Description
----------------- --- -------- --------- -----------------------
-000xxxxxxxxxxxxx R   xxxxxxxx PROM      program ROM (banked)
-001xxxxxxxxxxxxx R/W xxxxxxxx WRAM      work RAM
-010000--00xxxxxx   W xxxxxxxx VREG      056832 control
-010000--01--xxxx   W xxxxxxxx VSCG      056832 control
-010000--1000---- R/W -------- AFR       watchdog reset
-010000--1001----   W          SDON      sound enable?
-010000--1010                  CCLR      ?
-010000--1011----              n.c.
-010000--11-000--   W ------xx COIN1/2   coin counters
-010000--11-000--   W ----xx-- CKO1/2    coin enables?
-010000--11-000--   W ---x---- VRD       \ related to reading graphics ROMs?
-010000--11-000--   W --x----- CRDB      /
-010000--11-001--   W -----xxx EEP       EEPROM DI, CS, CLK
-010000--11-001--   W ----x--- MUT       sound mute?
-010000--11-001--   W ---x---- CBNK      bank switch 4800-7FFF region between palette and 053245/056832
-010000--11-001--   W --x----- n.c.
-010000--11-001--   W xx------ SHD0/1    shadow control
-010000--11-010--   W -----xxx PCU1/XBA  palette bank (tilemap A)
-010000--11-010--   W -xxx---- PCU1/XBB  palette bank (tilemap B)
-010000--11-011--   W -----xxx PCU2/XBC  palette bank (tilemap C)
-010000--11-011--   W -xxx---- PCU2/XBD  palette bank (tilemap D)
-010000--11-100--   W -----xxx PCU3/XBO  palette bank (sprites)
-010000--11-100--   W -xxx---- PCU3/XBK  palette bank (background?)
-010000--11-101xx R   xxxxxxxx POG       gun inputs
-010000--11-11000 R   xxxxxxxx SW        dip switches, EEPROM DO, R/B
-010000--11-11001 R   xxxxxxxx SW        inputs
-010000--11-11010 R   xxxxxxxx SW        unused inputs (crossed out in schematics)
-010000--11-11011 R   xx------ HHI1/2    gun input ready?
-010000--11-11011 R   -------x NCPU      ?
-010000--11-111--   W --xxxxxx BREG      ROM bank select
-010010--00------              n.c.
-010010--01---xxx R/W xxxxxxxx OREG      053244
-010010--10-xxxxx R/W xxxxxxxx HIP       054000
-010010--11       R/W xxxxxxxx PAR       sound communication
-010100xxxxxxxxxx R/W xxxxxxxx OBJ       053245
-011xxxxxxxxxxxxx R/W xxxxxxxx VRAM      056832
-1xxxxxxxxxxxxxxx R   xxxxxxxx PROM      program ROM
-
-
-note:
-
-lethal enforcers has 2 sprite rendering chips working in parallel mixing
-data together to give 6bpp.. we cheat by using a custom function in
-konamiic.c and a fixed 6bpp decode.
-
-japanese version scroll / mirror / guns not set up correctly
-
-guns might be slightly off center
-
-'external' rowscroll not hooked up correctly (1st attract level, highscores)
-
-can't find the flip bits used for the tiles.. (p2 start screen, reload indicator)
-
-maybe some priority issues / sprite placement issues..
-
-***************************************************************************/
+/*
+ *  Lethal Enforcers
+ *  (c) 1992 Konami
+ *  Driver by R. Belmont and Nicola Salmoria.
+ *
+ *  This hardware is exceptionally weird - they have a bunch of chips intended
+ *  for use with a 68000 hooked up to an 8-bit CPU.  So everything is bankswitched
+ *  like crazy.
+ *
+ *  LETHAL ENFORCERS
+ *  KONAMI 1993
+ *
+ *             84256         053245A
+ *                 191A03.A4     6116     191A04.A8 191A05.A10
+ *                      054539             053244A   053244A
+ *        Z80B  191A02.F4
+ *                 6116
+ *                                           191A06.C9
+ *                                7C185
+ *                                7C185
+ *                 007644            5116
+ *                 054000            4464
+ *                 4464              4464
+ *                 191E01.U4         5116      054157  054157
+ *                 63C09EP           054156
+ *        24MHZ                                 191A07.V8 191A08.V10
+ *                                              191A09.V9 191A10.V10
+ *
+ * Lethal Enforcers (c) Konami 1992
+ * GX191 PWB353060A
+ *
+ * Dump of USA program ROMs only.
+ *
+ * Label   CRC32       Location    Code        Chip Type
+ *   1   [72b843cc]      F4        Z80     TMS 27C512 (64k)
+ *   6   [1b6b8f16]      U4        6309        ST 27C4001 (512k)
+ *
+ * At offset 0x3FD03 in 6_usa.u4 is "08/17/92 21:38"
+ *
+ * Run down of PCB:
+ * Main CPU:  HD63C09EP
+ *     OSC 24.00000MHz near 6309
+ *
+ * Sound CPU:  Z80 (Zilog Z0840006PSC)
+ *     OSC 18.43200MHz near Z80, 054968A & 054539
+ *
+ * Konami Custom chips:
+ *
+ * 054986A (sound latch + Z80 memory mapper/banker + output DAC)
+ * 054539  (sound)
+ * 054000  (collision/protection)
+ * 053244A (x2) (sprites)
+ * 053245A (sprites)
+ * 054156 (tilemaps)
+ * 054157 (x2) (tilemaps)
+ * 007324 (???)
+ *
+ * All other ROMs surface mounted (not included):
+ *
+ * Label   Printed*    Position
+ * 191 A03 Mask16M-8bit - Near 054986A & 054539 - Sound - Also labeled as 056046
+ *
+ * 191A04  Mask8M-16bit \ Near 053244A (x2) & 05245A - Sprites
+ * 191A05  Mask8M-16bit /
+ * 191 A06 Mask8M-16bit - Also labeled as 056049
+ *
+ * 191A07  Mask8M-16bitx4 \
+ * 191A08  Mask8M-16bitx4  | Near 054157 (x2) & 054156 - Tiles
+ * 191A09  Mask8M-16bitx4  |
+ * 191A10  Mask8M-16bitx4 /
+ *
+ * * This info is printed/silk-screened on to the PCB for assembly information?
+ *
+ * 4 way Dip Switch
+ *
+ *  DipSwitch Title   |   Function   | 1 | 2 | 3 | 4 |
+ *    Sound Output    |    Stereo    |off|           |
+ *                    |   Monaural   |on |           |
+ *   Coin Mechanism   |   Common     |   |off|       |
+ *                    | Independent  |   |on |       |
+ *     Game Type      |   Street     |       |off|   |
+ *                    |   Arcade     |       |on |   |
+ *     Language*      |   English    |           |off|
+ *                    |   Spanish    |           |on |
+ *      Default Settings             |off|off|on |off|
+ *  NOTE: Listed as "NOT USED" in UK / World Manual  |
+ *
+ * Push Button Test Switch
+ *
+ * Memory map (from the schematics)
+ *
+ * Address          Dir Data     Name      Description
+ * ---------------- --- -------- --------- -----------------------
+ * 000xxxxxxxxxxxxx R   xxxxxxxx PROM      program ROM (banked)
+ * 001xxxxxxxxxxxxx R/W xxxxxxxx WRAM      work RAM
+ * 010000--00xxxxxx   W xxxxxxxx VREG      056832 control
+ * 010000--01--xxxx   W xxxxxxxx VSCG      056832 control
+ * 010000--1000---- R/W -------- AFR       watchdog reset
+ * 010000--1001----   W          SDON      sound enable?
+ * 010000--1010                  CCLR      ?
+ * 010000--1011----              n.c.
+ * 010000--11-000--   W ------xx COIN1/2   coin counters
+ * 010000--11-000--   W ----xx-- CKO1/2    coin enables?
+ * 010000--11-000--   W ---x---- VRD       \ related to reading graphics ROMs?
+ * 010000--11-000--   W --x----- CRDB      /
+ * 010000--11-001--   W -----xxx EEP       EEPROM DI, CS, CLK
+ * 010000--11-001--   W ----x--- MUT       sound mute?
+ * 010000--11-001--   W ---x---- CBNK      bank switch 4800-7FFF region between palette and 053245/056832
+ * 010000--11-001--   W --x----- n.c.
+ * 010000--11-001--   W xx------ SHD0/1    shadow control
+ * 010000--11-010--   W -----xxx PCU1/XBA  palette bank (tilemap A)
+ * 010000--11-010--   W -xxx---- PCU1/XBB  palette bank (tilemap B)
+ * 010000--11-011--   W -----xxx PCU2/XBC  palette bank (tilemap C)
+ * 010000--11-011--   W -xxx---- PCU2/XBD  palette bank (tilemap D)
+ * 010000--11-100--   W -----xxx PCU3/XBO  palette bank (sprites)
+ * 010000--11-100--   W -xxx---- PCU3/XBK  palette bank (background?)
+ * 010000--11-101xx R   xxxxxxxx POG       gun inputs
+ * 010000--11-11000 R   xxxxxxxx SW        dip switches, EEPROM DO, R/B
+ * 010000--11-11001 R   xxxxxxxx SW        inputs
+ * 010000--11-11010 R   xxxxxxxx SW        unused inputs (crossed out in schematics)
+ * 010000--11-11011 R   xx------ HHI1/2    gun input ready?
+ * 010000--11-11011 R   -------x NCPU      ?
+ * 010000--11-111--   W --xxxxxx BREG      ROM bank select
+ * 010010--00------              n.c.
+ * 010010--01---xxx R/W xxxxxxxx OREG      053244
+ * 010010--10-xxxxx R/W xxxxxxxx HIP       054000
+ * 010010--11       R/W xxxxxxxx PAR       sound communication
+ * 010100xxxxxxxxxx R/W xxxxxxxx OBJ       053245
+ * 011xxxxxxxxxxxxx R/W xxxxxxxx VRAM      056832
+ * 1xxxxxxxxxxxxxxx R   xxxxxxxx PROM      program ROM
+ *
+ * note:
+ *
+ * lethal enforcers has 2 sprite rendering chips working in parallel mixing
+ * data together to give 6bpp.. we cheat by using a custom function in
+ * konamiic.c and a fixed 6bpp decode.
+ *
+ * japanese version scroll / mirror / guns not set up correctly
+ *
+ * guns might be slightly off center
+ *
+ * 'external' rowscroll not hooked up correctly (1st attract level, highscores)
+ *
+ * can't find the flip bits used for the tiles.. (p2 start screen, reload indicator)
+ *
+ * maybe some priority issues / sprite placement issues..
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -281,7 +263,7 @@ static WRITE8_HANDLER( le_bankswitch_w )
 
 static READ8_HANDLER( le_4800_r )
 {
-	if (cur_control2 & 0x10)	// RAM enable
+	if (cur_control2 & 0x10)	/* RAM enable */
 	{
 		return paletteram_r(offset);
 	}
@@ -358,7 +340,7 @@ static READ8_HANDLER( le_4800_r )
 			return K056832_ram_code_hi_r(offset - 0x2000);
 		else if (offset < 0x3000)
 			return K056832_ram_attr_lo_r(offset - 0x2800);
-		else // (offset < 0x3800)
+		else /* (offset < 0x3800) */
 			return K056832_ram_attr_hi_r(offset - 0x3000);
 	}
 
@@ -367,7 +349,7 @@ static READ8_HANDLER( le_4800_r )
 
 static WRITE8_HANDLER( le_4800_w )
 {
-	if (cur_control2 & 0x10)	// RAM enable
+	if (cur_control2 & 0x10)	/* RAM enable */
 	{
 		paletteram_xBBBBBGGGGGRRRRR_be_w(offset,data);
 	}
@@ -455,12 +437,14 @@ static WRITE8_HANDLER( le_4800_w )
 			K056832_ram_code_hi_w(offset - 0x2000, data);
 		else if (offset < 0x3000)
 			K056832_ram_attr_lo_w(offset - 0x2800, data);
-		else // (offset < 0x3800)
+		else /* (offset < 0x3800) */
 			K056832_ram_attr_hi_w(offset - 0x3000, data);
 	}
 }
 
-// use one more palette entry for the BG color
+/**
+ * Use one more palette entry for the BG color
+ */
 static WRITE8_HANDLER(le_bgcolor_w)
 {
 	paletteram_xBBBBBGGGGGRRRRR_be_w(0x3800+offset, data);
@@ -505,21 +489,21 @@ static READ8_HANDLER(gunsaux_r)
 
 static ADDRESS_MAP_START( le_main, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_BANK1) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0x2000, 0x3fff) AM_RAM				// work RAM
+	AM_RANGE(0x2000, 0x3fff) AM_RAM				/* work RAM */
 	AM_RANGE(0x4000, 0x403f) AM_WRITE(K056832_w)
 	AM_RANGE(0x4040, 0x404f) AM_WRITE(K056832_b_w)
-	AM_RANGE(0x4080, 0x4080) AM_READ(MRA8_NOP)		// watchdog
+	AM_RANGE(0x4080, 0x4080) AM_READ(MRA8_NOP)		/* watchdog */
 	AM_RANGE(0x4090, 0x4090) AM_READNOP
 	AM_RANGE(0x40a0, 0x40a0) AM_READNOP
 	AM_RANGE(0x40c4, 0x40c4) AM_WRITE(control2_w)
-	AM_RANGE(0x40c8, 0x40d0) AM_WRITE(le_palette_control)	// PCU1-PCU3 on the schematics
+	AM_RANGE(0x40c8, 0x40d0) AM_WRITE(le_palette_control)	/* PCU1-PCU3 on the schematics */
 	AM_RANGE(0x40d4, 0x40d7) AM_READ(guns_r)
 	AM_RANGE(0x40d8, 0x40d8) AM_READ(control2_r)
 	AM_RANGE(0x40d9, 0x40d9) AM_READ(input_port_0_r)
-	AM_RANGE(0x40db, 0x40db) AM_READ(gunsaux_r)		// top X bit of guns
+	AM_RANGE(0x40db, 0x40db) AM_READ(gunsaux_r)		/* top X bit of guns */
 	AM_RANGE(0x40dc, 0x40dc) AM_WRITE(le_bankswitch_w)
-	AM_RANGE(0x47fe, 0x47ff) AM_WRITE(le_bgcolor_w)		// BG color
-	AM_RANGE(0x4800, 0x7fff) AM_READWRITE(le_4800_r, le_4800_w)	AM_BASE(&paletteram) // bankswitched: RAM and registers
+	AM_RANGE(0x47fe, 0x47ff) AM_WRITE(le_bgcolor_w)		/* BG color */
+	AM_RANGE(0x4800, 0x7fff) AM_READWRITE(le_4800_r, le_4800_w)	AM_BASE(&paletteram) /* bankswitched: RAM and registers */
 	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_BANK2) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
@@ -624,7 +608,7 @@ static const gfx_decode gfxdecodeinfo[] =
 
 static MACHINE_DRIVER_START( lethalen )
 	/* basic machine hardware */
-	MDRV_CPU_ADD_TAG("main", HD6309, 8000000)	// ???
+	MDRV_CPU_ADD_TAG("main", HD6309, 8000000)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(le_main, 0)
 	MDRV_CPU_VBLANK_INT(lethalen_interrupt, 1)
 
@@ -668,7 +652,7 @@ static MACHINE_DRIVER_START( lethalej )
 	MDRV_VISIBLE_AREA(224, 512-1, 16, 240-1)
 MACHINE_DRIVER_END
 
-ROM_START( lethalen )	// US version UAE
+ROM_START( lethalen )	/* US version UAE */
 	ROM_REGION( 0x50000, REGION_CPU1, 0 )
 	/* main program */
 	ROM_LOAD( "191uae01.u4",    0x10000,  0x40000,  CRC(dca340e3) SHA1(8efbba0e3a459bcfe23c75c584bf3a4ce25148bb) )
@@ -702,7 +686,7 @@ ROM_START( lethalen )	// US version UAE
 	ROM_LOAD( "191a03", 0x000000, 0x200000, CRC(9b13fbe8) SHA1(19b02dbd9d6da54045b0ba4dfe7b282c72745c9c))
 ROM_END
 
-ROM_START( lethalej )	// Japan version JAD
+ROM_START( lethalej )	/* Japan version JAD */
 	ROM_REGION( 0x50000, REGION_CPU1, 0 )
 	/* main program */
 	ROM_LOAD( "191jad01.u4",    0x10000,  0x40000, CRC(160a25c0) SHA1(1d3ed5a158e461a73c079fe24a8e9d5e2a87e126) )

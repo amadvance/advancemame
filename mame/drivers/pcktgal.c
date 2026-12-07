@@ -1,18 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-    Pocket Gal                      (c) 1987 Data East Corporation
-    Pocket Gal (Bootleg)            (c) 1989 Yada East Corporation(!!!)
-    Super Pool III                  (c) 1989 Data East Corporation
-    Pocket Gal 2                    (c) 1989 Data East Corporation
-    Super Pool III (I-Vics Inc)     (c) 1990 Data East Corporation
-
-    Pocket Gal (Bootleg) is often called 'Sexy Billiards'
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ * Pocket Gal                      (c) 1987 Data East Corporation
+ * Pocket Gal (Bootleg)            (c) 1989 Yada East Corporation(!!!)
+ * Super Pool III                  (c) 1989 Data East Corporation
+ * Pocket Gal 2                    (c) 1989 Data East Corporation
+ * Super Pool III (I-Vics Inc)     (c) 1990 Data East Corporation
+ *
+ * Pocket Gal (Bootleg) is often called 'Sexy Billiards'
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -26,8 +24,6 @@ extern WRITE8_HANDLER( pcktgal_flipscreen_w );
 extern PALETTE_INIT( pcktgal );
 extern VIDEO_START( pcktgal );
 extern VIDEO_UPDATE( pcktgal );
-
-/***************************************************************************/
 
 static WRITE8_HANDLER( pcktgal_bank_w )
 {
@@ -76,8 +72,6 @@ static READ8_HANDLER( pcktgal_adpcm_reset_r )
 	return 0;
 }
 
-/***************************************************************************/
-
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x1800, 0x1800) AM_READ(input_port_0_r)
@@ -99,8 +93,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
-/***************************************************************************/
-
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x3000, 0x3000) AM_READ(soundlatch_r)
@@ -119,8 +111,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x2000, 0x2000) AM_WRITE(pcktgal_sound_bank_w)
 	AM_RANGE(0x4000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 INPUT_PORTS_START( pcktgal )
 	PORT_START
@@ -168,8 +158,6 @@ INPUT_PORTS_START( pcktgal )
 	PORT_DIPSETTING(	0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( On ) )
 INPUT_PORTS_END
-
-/***************************************************************************/
 
 static const gfx_layout charlayout =
 {
@@ -229,15 +217,11 @@ static const gfx_decode bootleg_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-/***************************************************************************/
-
 static struct MSM5205interface msm5205_interface =
 {
 	pcktgal_adpcm_int,	/* interrupt function */
 	MSM5205_S48_4B		/* 8KHz            */
 };
-
-/***************************************************************************/
 
 static MACHINE_DRIVER_START( pcktgal )
 
@@ -284,8 +268,6 @@ static MACHINE_DRIVER_START( bootleg )
 	MDRV_IMPORT_FROM(pcktgal)
 	MDRV_GFXDECODE(bootleg_gfxdecodeinfo)
 MACHINE_DRIVER_END
-
-/***************************************************************************/
 
 ROM_START( pcktgal )
 	ROM_REGION( 0x14000, REGION_CPU1, 0 )	 /* 64k for code + 16k for banks */
@@ -403,8 +385,6 @@ ROM_START( spool3i )
 	ROM_LOAD( "eb06.rom",     0x0200, 0x0200, CRC(1fbd4b59) SHA1(84e20329003cf09b849b49e1d83edc330d49f404) ) /* 82s131.101 */
 ROM_END
 
-/***************************************************************************/
-
 static DRIVER_INIT( deco222 )
 {
 	int A;
@@ -446,8 +426,6 @@ static DRIVER_INIT( pcktgal )
 	init_deco222();
 	init_graphics();
 }
-
-/***************************************************************************/
 
 GAME( 1987, pcktgal,  0,       pcktgal, pcktgal, pcktgal,  ROT0, "Data East Corporation", "Pocket Gal (Japan)", 0 )
 GAME( 1987, pcktgalb, pcktgal, bootleg, pcktgal, deco222,  ROT0, "bootleg", "Pocket Gal (bootleg)", 0 )

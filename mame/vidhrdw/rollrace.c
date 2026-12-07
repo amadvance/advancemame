@@ -67,7 +67,7 @@ VIDEO_UPDATE( rollrace )
 	int scroll;
 	int col;
 
-	/* fill in background colour*/
+	/* fill in background colour */
 	fillbitmap(bitmap,Machine->pens[ra_bkgpen],&Machine->visible_area);
 
 	/* draw road */

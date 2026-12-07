@@ -17,15 +17,12 @@ static tilemap *bg_tilemap;
 #define BITMAPRAM_SIZE 0x6000
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Dog-Fight has both palette RAM and PROMs. The PROMs are used for tiles &
-  pixmap, RAM for sprites.
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Dog-Fight has both palette RAM and PROMs. The PROMs are used for tiles &
+ * pixmap, RAM for sprites.
+ */
 PALETTE_INIT( dogfgt )
 {
 	int i;
@@ -59,12 +56,6 @@ PALETTE_INIT( dogfgt )
 }
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info(int tile_index)
 {
 	SET_TILE_INFO(
@@ -75,12 +66,9 @@ static void get_tile_info(int tile_index)
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( dogfgt )
 {
 	bg_tilemap = tilemap_create(get_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,16,16,32,32);
@@ -94,12 +82,6 @@ VIDEO_START( dogfgt )
 	return 0;
 }
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( dogfgt_plane_select_w )
 {
@@ -184,12 +166,6 @@ WRITE8_HANDLER( dogfgt_1800_w )
 	logerror("PC %04x: 1800 = %02x\n",activecpu_get_pc(),data);
 }
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

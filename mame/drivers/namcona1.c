@@ -1,173 +1,168 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/***************************************************************************
-Namco NA-1 / NA-2 System
-
-NA-1 Games:
--   Bakuretsu Quiz Ma-Q Dai Bouken
--   F/A
--   Super World Court (C354, C357)
--   Exvania (C350, C354)
--   Cosmo Gang the Puzzle (C356)
--   Tinkle Pit (C354, C367)
--   Emeraldia (C354, C358)
-
-NA-2 Games:
--   Knuckle Heads
--   Numan Athletics
--   X-Day 2
--   Nettou! Gekitou! Quiztou!! (C354, C365 - both are 32pin)
-
-To Do:
-
-- Pressing "F3" (reset) crashes MAME
-
-- Emeralda:
-    After selecting the game type, tilemap scrolling is briefly incorrect
-
-- Emeralda:
-    Shadow sprites, if enabled, make the score display invisible
-
-- Hook up ROZ registers
-
-- Is view area controlled by registers?
-
-- Xday 2:
-    has some graphics glitches (wrong sprite tiles); probably blitter-related
-
-    Rom board  M112
-    Rom board custom Key chip i.d. C394
-    Game uses a small cash-register type printer (connects to rom board)
-    Game also has a large L.E.D. type score board with several
-    displays for various scores. (connects to rom board)
-    Game uses coin-type battery on rom board. (not suicide)
-    Game won't startup unless printer is connected and with paper.
-
-The board has a 28c16 EEPROM
-
-No other CPUs on the board, but there are many custom chips.
-Mother Board:
-210 (28pin SOP)
-C69 or C70 (80pin PQFP)
-215 (176pin PQFP)
-C218 (208pin PQFP)
-219 (160pin PQFP)
-Plus 1 or 2 custom chips on ROM board.
-
-Notes:
-
--   NA-2 is backwards compatible with NA-1.
-
--   Some NA-1 PCBs are known to have the NA-2 (C70) MCU BIOS, so that cannot
-    be used to tell them apart.
-
--   Test mode for NA2 games includes an additional item: UART Test.
-    No games are known to actually link up and use the UART feature.
-    It's been confirmed that a Numan Athletics fails the UART test,
-    behaving as it does in MAME.
-
--   Quiz games use 1p button 1 to pick test, 2p button 1 to begin test,
-    and 2p button 2 to exit. Because quiz games doesn't have joystick.
-
--   Almost all quiz games using JAMMA edge connector assign
-    button1 to up, button 2 to down, button 3 to left, button 4 to right.
-    But Taito F2 quiz games assign button 3 to right and button 4 to left.
-
-
-Namco NA2 hardware
-------------------
-
-PCB Layout
-----------
-
-NA-2 GAME PCB
-8627961102
-(8627963102)
-|---------------------------------------------|
-|  LA4705           T062               |----| |
-|         JP3   51568  LC7881          | 6  | |
-|J        210              LH52250     | 8  | |
-|A    VOL1      VOL2       LH52250     | 0  | |
-|M                         |--------|  | 0  | |
-|M            |------|     |  C218  |  | 0  | |
-|A  TC514256  | 215  |     |        |  |----| |
-|   TC514256  |      |     |        |         |
-|             |------|     |--------|50.113MHz|
-|            |---------ROM-BOARD--------------+
-|     TC51832|  LH5168       TC514256         |
-|   DSW(2)   |               TC514256         |
-|            |               TC514256         |
-|            |               TC514256         |
-|            | |----|       |--------|    J103|
-|4   IR2C24  | |C70 |       |  219   |        |
-|8           | |----|       |        |        |
-|W   PC9D10  |              |        |        |
-|A     IR2C24|              |--------|        |
-|Y           |       3773           TC51832   |
-|------------+--------------------------------|
-Notes:
-       68000 clock - 12.5282MHz [50.113/4]
-       TC51832     - 32k x8 SRAM (SOP28)
-       TC514256    - 256k x4 DRAM (ZIP19)
-       LH5168      - 8k x8 SRAM (SOP28)
-       LC7881      - Sanyo 16bit DAC (SOIC20)
-       LH52250     - 32k x8 SRAM (SOP28)
-       51568       - ??, possibly audio related functions, manufactured by Mitsubishi (SOIC24)
-       LA4705      - 15W 2-Channel Audio Power Amplifier (SIL18)
-       T062        - Op AMP? (SOIC8)
-       3773        - System reset and watchdog IC (SOIC8)
-       J103        - Multi pin connector for ROM Board
-       JP3         - Stereo/Mono jumper. For stereo, use pin 1 and 2 of the 48-WAY Namco connector for the 2nd speaker
-       VSync       - 60Hz
-       HSync       - 15.73kHz
-       Namco Custom-
-                     C218- (QFP208)
-                     C70 - rebadged M37702 (QFP80)
-                     219 - (QFP160)
-                     215 - (QFP176)
-                     210 - tied to some audio parts & C215 (SOP28)
-
-ROM Board
----------
-
-NA E4M8 ROM PCB
-8626961200
-(8626963200)
-|--------------------------------+
-| PAL1    28C16        KEYCUS    |
-| PAL2                           |
-|                                |
-| ROM.7F   ROM.5F  ROM.3F        |
-|   ROM.6F  ROM.4F  ROM.2F   J201|
-|                                |
-|                                |
-|                                |
-| ROM.7C   ROM.5C  ROM.3C        |
-|   ROM.6C  ROM.4C  ROM.2C       |
-+--------------------------------|
-Notes:
-      J201   - Multi pin connector for main board
-      KEYCUS - C365 for 'Nettou! Gekitou! Quiztou!!' (DIP32)
-      PAL1   - PAL16L8 labelled 'NR1R2' (DIP20)
-      PAL2   - PAL16L8 labelled 'NR1R10' (DIP20)
-      ROMs   -
-               7F/6F/7C/6C - 27C040 EPROM (DIP32)
-               All other ROMs are MB838000 8MBit MaskROM (DIP32)
-               ROM Names/locations for 'Nettou! Gekitou! Quiztou!!'....
-               QT1EP1L.7C
-               QT1EP1U.7F
-               QT1EP0L.6C
-               QT1EP0U.6F
-               QT1MA3L.5C
-               QT1MA3U.5F
-               QT1MA2L.4C
-               QT1MA2U.4F
-               QT1MA1L.3C
-               QT1MA1U.3F
-               QT1MA0L.2C
-               QT1MA0U.2F
-
-***************************************************************************/
+/*
+ * Namco NA-1 / NA-2 System
+ *
+ * NA-1 Games:
+ * -   Bakuretsu Quiz Ma-Q Dai Bouken
+ * -   F/A
+ * -   Super World Court (C354, C357)
+ * -   Exvania (C350, C354)
+ * -   Cosmo Gang the Puzzle (C356)
+ * -   Tinkle Pit (C354, C367)
+ * -   Emeraldia (C354, C358)
+ *
+ * NA-2 Games:
+ * -   Knuckle Heads
+ * -   Numan Athletics
+ * -   X-Day 2
+ * -   Nettou! Gekitou! Quiztou!! (C354, C365 - both are 32pin)
+ *
+ * To Do:
+ *
+ * - Pressing "F3" (reset) crashes MAME
+ *
+ * - Emeralda:
+ *     After selecting the game type, tilemap scrolling is briefly incorrect
+ *
+ * - Emeralda:
+ *     Shadow sprites, if enabled, make the score display invisible
+ *
+ * - Hook up ROZ registers
+ *
+ * - Is view area controlled by registers?
+ *
+ * - Xday 2:
+ *     has some graphics glitches (wrong sprite tiles); probably blitter-related
+ *
+ *     Rom board  M112
+ *     Rom board custom Key chip i.d. C394
+ *     Game uses a small cash-register type printer (connects to rom board)
+ *     Game also has a large L.E.D. type score board with several
+ *     displays for various scores. (connects to rom board)
+ *     Game uses coin-type battery on rom board. (not suicide)
+ *     Game won't startup unless printer is connected and with paper.
+ *
+ * The board has a 28c16 EEPROM
+ *
+ * No other CPUs on the board, but there are many custom chips.
+ * Mother Board:
+ * 210 (28pin SOP)
+ * C69 or C70 (80pin PQFP)
+ * 215 (176pin PQFP)
+ * C218 (208pin PQFP)
+ * 219 (160pin PQFP)
+ * Plus 1 or 2 custom chips on ROM board.
+ *
+ * Notes:
+ *
+ * -   NA-2 is backwards compatible with NA-1.
+ *
+ * -   Some NA-1 PCBs are known to have the NA-2 (C70) MCU BIOS, so that cannot
+ *     be used to tell them apart.
+ *
+ * -   Test mode for NA2 games includes an additional item: UART Test.
+ *     No games are known to actually link up and use the UART feature.
+ *     It's been confirmed that a Numan Athletics fails the UART test,
+ *     behaving as it does in MAME.
+ *
+ * -   Quiz games use 1p button 1 to pick test, 2p button 1 to begin test,
+ *     and 2p button 2 to exit. Because quiz games doesn't have joystick.
+ *
+ * -   Almost all quiz games using JAMMA edge connector assign
+ *     button1 to up, button 2 to down, button 3 to left, button 4 to right.
+ *     But Taito F2 quiz games assign button 3 to right and button 4 to left.
+ *
+ * Namco NA2 hardware
+ *
+ * PCB Layout
+ *
+ * NA-2 GAME PCB
+ * 8627961102
+ * (8627963102)
+ * |---------------------------------------------|
+ * |  LA4705           T062               |----| |
+ * |         JP3   51568  LC7881          | 6  | |
+ * |J        210              LH52250     | 8  | |
+ * |A    VOL1      VOL2       LH52250     | 0  | |
+ * |M                         |--------|  | 0  | |
+ * |M            |------|     |  C218  |  | 0  | |
+ * |A  TC514256  | 215  |     |        |  |----| |
+ * |   TC514256  |      |     |        |         |
+ * |             |------|     |--------|50.113MHz|
+ * |            |---------ROM-BOARD--------------+
+ * |     TC51832|  LH5168       TC514256         |
+ * |   DSW(2)   |               TC514256         |
+ * |            |               TC514256         |
+ * |            |               TC514256         |
+ * |            | |----|       |--------|    J103|
+ * |4   IR2C24  | |C70 |       |  219   |        |
+ * |8           | |----|       |        |        |
+ * |W   PC9D10  |              |        |        |
+ * |A     IR2C24|              |--------|        |
+ * |Y           |       3773           TC51832   |
+ * |------------+--------------------------------|
+ * Notes:
+ *        68000 clock - 12.5282MHz [50.113/4]
+ *        TC51832     - 32k x8 SRAM (SOP28)
+ *        TC514256    - 256k x4 DRAM (ZIP19)
+ *        LH5168      - 8k x8 SRAM (SOP28)
+ *        LC7881      - Sanyo 16bit DAC (SOIC20)
+ *        LH52250     - 32k x8 SRAM (SOP28)
+ *        51568       - ??, possibly audio related functions, manufactured by Mitsubishi (SOIC24)
+ *        LA4705      - 15W 2-Channel Audio Power Amplifier (SIL18)
+ *        T062        - Op AMP? (SOIC8)
+ *        3773        - System reset and watchdog IC (SOIC8)
+ *        J103        - Multi pin connector for ROM Board
+ *        JP3         - Stereo/Mono jumper. For stereo, use pin 1 and 2 of the 48-WAY Namco connector for the 2nd speaker
+ *        VSync       - 60Hz
+ *        HSync       - 15.73kHz
+ *        Namco Custom-
+ *                      C218- (QFP208)
+ *                      C70 - rebadged M37702 (QFP80)
+ *                      219 - (QFP160)
+ *                      215 - (QFP176)
+ *                      210 - tied to some audio parts & C215 (SOP28)
+ *
+ * ROM Board
+ *
+ * NA E4M8 ROM PCB
+ * 8626961200
+ * (8626963200)
+ * |--------------------------------+
+ * | PAL1    28C16        KEYCUS    |
+ * | PAL2                           |
+ * |                                |
+ * | ROM.7F   ROM.5F  ROM.3F        |
+ * |   ROM.6F  ROM.4F  ROM.2F   J201|
+ * |                                |
+ * |                                |
+ * |                                |
+ * | ROM.7C   ROM.5C  ROM.3C        |
+ * |   ROM.6C  ROM.4C  ROM.2C       |
+ * +--------------------------------|
+ * Notes:
+ *       J201   - Multi pin connector for main board
+ *       KEYCUS - C365 for 'Nettou! Gekitou! Quiztou!!' (DIP32)
+ *       PAL1   - PAL16L8 labelled 'NR1R2' (DIP20)
+ *       PAL2   - PAL16L8 labelled 'NR1R10' (DIP20)
+ *       ROMs   -
+ *                7F/6F/7C/6C - 27C040 EPROM (DIP32)
+ *                All other ROMs are MB838000 8MBit MaskROM (DIP32)
+ *                ROM Names/locations for 'Nettou! Gekitou! Quiztou!!'....
+ *                QT1EP1L.7C
+ *                QT1EP1U.7F
+ *                QT1EP0L.6C
+ *                QT1EP0U.6F
+ *                QT1MA3L.5C
+ *                QT1MA3U.5F
+ *                QT1MA2L.4C
+ *                QT1MA2U.4F
+ *                QT1MA1L.3C
+ *                QT1MA1U.3F
+ *                QT1MA0L.2C
+ *                QT1MA0U.2F
+ */
 
 #include "driver.h"
 #include "namcona1.h"
@@ -183,11 +178,10 @@ static int mEnableInterrupts;
 int namcona1_gametype;
 static int is_na2;
 
-/*************************************************************************/
-
 static const UINT8 ExvaniaDefaultNvMem[] =
 {
-/* This data oughtn't be necessary; when Exbania's EPROM area is uninitialized,
+/*
+ * This data oughtn't be necessary; when Exbania's EPROM area is uninitialized,
  * the game software automatically writes these values there, but then jumps
  * to an unmapped (bogus) address, causing MAME to crash.
  */
@@ -215,7 +209,8 @@ static const UINT8 ExvaniaDefaultNvMem[] =
 
 static const UINT8 QuiztouDefaultNvMem[] =
 {
-/* This data oughtn't be necessary; when QuiztouDefaultNvMem's EPROM area is uninitialized,
+/*
+ * This data oughtn't be necessary; when QuiztouDefaultNvMem's EPROM area is uninitialized,
  * the game software automatically writes these values there, but then jumps
  * to an unmapped (bogus) address, causing MAME to crash.
  */
@@ -288,8 +283,6 @@ static WRITE16_HANDLER( namcona1_nvram_w )
 		namcona1_nvmem[offset] = data&0xff;
 	}
 } /* namcona1_nvram_w */
-
-/***************************************************************************/
 
 INPUT_PORTS_START( namcona1_joy )
 	PORT_START
@@ -531,8 +524,6 @@ INPUT_PORTS_START( namcona2_quiz )
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN4 )
 INPUT_PORTS_END
 
-/***************************************************************************/
-
 static void
 simulate_mcu( void )
 {
@@ -581,9 +572,10 @@ simulate_mcu( void )
 			mcu_ram[0xfc0/2+i] = data;
 		}
 
-		/* "analog" and "encoder" ports are polled during test mode,
-         * but I haven't found any games that make use of them.
-         */
+		/*
+		 * "analog" and "encoder" ports are polled during test mode,
+		 * but I haven't found any games that make use of them.
+		 */
 		mcu_ram[0xfc0/2+0x05] = 0xffff; /* analog0,1 */
 		mcu_ram[0xfc0/2+0x06] = 0xffff; /* analog2,3 */
 		mcu_ram[0xfc0/2+0x07] = 0xffff; /* analog4,5 */
@@ -610,10 +602,10 @@ simulate_mcu( void )
 			int p1 = readinputport(1);
 			int p2 = readinputport(2);
 			UINT32 code = 0;
-			if( p2&0x40 ) code |= 0x2000; // enter (top-level of self-test)
-			if( p2&0x20 ) code |= 0x1000; // exit  (top-level of self-test)
-			if( p1&0x40 ) code |= 0x0020; // next  (top-level of self-test)
-			if( p1&0x20 ) code |= 0x0010; // prev  (top-level of self-test)
+			if( p2&0x40 ) code |= 0x2000; /* enter (top-level of self-test) */
+			if( p2&0x20 ) code |= 0x1000; /* exit  (top-level of self-test) */
+			if( p1&0x40 ) code |= 0x0020; /* next  (top-level of self-test) */
+			if( p1&0x20 ) code |= 0x0010; /* prev  (top-level of self-test) */
 			code = ~code;
 			mcu_ram[0xffc/2] = code>>16;
 			mcu_ram[0xffe/2] = code&0xffff;
@@ -634,32 +626,33 @@ static WRITE16_HANDLER( namcona1_mcu_w )
 		logerror( "0x%03x: 0x%04x\n", offset*2, mcu_ram[offset] );
 	}
 	/*
-        400..53d  code for MCU?
-
-        820:                    song select
-        822:                    song control (volume? tempo?)
-        824,826,828,....89e:    sample select
-            0x40 is written to odd addresses to signal the MCU that a sound command has been issued
-
-        8f0: 0x07 unknown
-        8f2: 0x01 unknown
-        8f4: 0xa4 unknown
-
-        f30..f71    data for MCU
-        f72: MCU command:
-            0x07 = identify version
-            0x03 = process data
-            0x87 = ?
-
-        fc0..fc9: used by knuckleheads (NA2-specific?)
-
-        fd8: ?
-
-        fbf: watchdog
-    */
+	 * 400..53d  code for MCU?
+	 *
+	 * 820:                    song select
+	 * 822:                    song control (volume? tempo?)
+	 * 824,826,828,....89e:    sample select
+	 *     0x40 is written to odd addresses to signal the MCU that a sound command has been issued
+	 *
+	 * 8f0: 0x07 unknown
+	 * 8f2: 0x01 unknown
+	 * 8f4: 0xa4 unknown
+	 *
+	 * f30..f71    data for MCU
+	 * f72: MCU command:
+	 *     0x07 = identify version
+	 *     0x03 = process data
+	 *     0x87 = ?
+	 *
+	 * fc0..fc9: used by knuckleheads (NA2-specific?)
+	 *
+	 * fd8: ?
+	 *
+	 * fbf: watchdog
+	 */
 }
 
-/* NA2 hardware sends a special command to the MCU, then tests to
+/**
+ * NA2 hardware sends a special command to the MCU, then tests to
  * see if the proper BIOS version string appears in shared memory.
  */
 static void write_version_info( void )
@@ -681,37 +674,39 @@ static WRITE16_HANDLER( mcu_command_w )
 
 	switch( cmd ){
 	case 0x03:
-		/* Process data at 0xf30..0xf71
-         *
-         * f30: 0101 0020 0400 013e 8a00 0000 0000 011e
-         * f40: 0301 0000 0000 0000 8a16 0000 0000 012c
-         * f50: 0301 0000 0000 0000 8a61 0000 0000 019e
-         * f60: 0301 0000 0000 0000 8a61 0000 0000 01ae
-         * f70: 0000
-         *
-         * f30: 0301 0000 0000 0000 8a88 0000 0000 0120
-         * f40: 0301 0000 0000 0000 8ad1 0000 0000 015a
-         * f50: 0301 0000 0000 0000 8af6 0000 0000 011c
-         * f60: 0301 0000 0000 0000 8b08 0000 0000 0114
-         * f70: 0000
-         *
-         * f30: 0300 0000 0000 0000 8b1f 2004 0000 0000
-         * f40: 0301 0000 0000 0000 8b33 0000 0000 8902
-         * f50: 0000
-         */
+		/*
+		 * Process data at 0xf30..0xf71
+		 *
+		 * f30: 0101 0020 0400 013e 8a00 0000 0000 011e
+		 * f40: 0301 0000 0000 0000 8a16 0000 0000 012c
+		 * f50: 0301 0000 0000 0000 8a61 0000 0000 019e
+		 * f60: 0301 0000 0000 0000 8a61 0000 0000 01ae
+		 * f70: 0000
+		 *
+		 * f30: 0301 0000 0000 0000 8a88 0000 0000 0120
+		 * f40: 0301 0000 0000 0000 8ad1 0000 0000 015a
+		 * f50: 0301 0000 0000 0000 8af6 0000 0000 011c
+		 * f60: 0301 0000 0000 0000 8b08 0000 0000 0114
+		 * f70: 0000
+		 *
+		 * f30: 0300 0000 0000 0000 8b1f 2004 0000 0000
+		 * f40: 0301 0000 0000 0000 8b33 0000 0000 8902
+		 * f50: 0000
+		 */
 		break;
 
 	case 0x07:
-		/* This command is used to detect Namco NA-2 hardware; without it,
-         * NA-2 games (Knuckleheads, Numan Athletics) refuse to run.
-         */
+		/*
+		 * This command is used to detect Namco NA-2 hardware; without it,
+		 * NA-2 games (Knuckleheads, Numan Athletics) refuse to run.
+		 */
 		write_version_info();
 		break;
 	}
 } /* mcu_command_w */
 
-/***************************************************************************/
-/* sound
+/*
+ * sound
  *
  * 8 bit signed PCM data
  * copied to workram
@@ -723,8 +718,6 @@ static WRITE16_HANDLER( mcu_command_w )
  *
  *  0x070000: metadata; 10 byte frames
  */
-
-/***************************************************************************/
 
 /**
  * "Custom Key" Emulation
@@ -822,8 +815,6 @@ static WRITE16_HANDLER( custom_key_w )
 {
 } /* custom_key_w */
 
-/***************************************************************/
-
 static READ16_HANDLER( namcona1_vreg_r )
 {
 	return namcona1_vreg[offset];
@@ -916,12 +907,14 @@ blit_setup( int format, int *bytes_per_row, int *pitch, int mode )
 			break;
 
 		case 0x0000: /* Numan (used to clear spriteram) */
-//      0000 0000 0000 : src0
-//      0000 0001 0000 : dst0
-//      003d 75a0      : src (7AEB40)
-//      ---- ----      : spriteram
-//      0800           : numbytes
-//      0000           : blit
+/*
+ * 0000 0000 0000 : src0
+ * 0000 0001 0000 : dst0
+ * 003d 75a0      : src (7AEB40)
+ * ---- ----      : spriteram
+ * 0800           : numbytes
+ * 0000           : blit
+ */
 			*bytes_per_row = 0x10;
 			*pitch = 0;
 			break;
@@ -944,29 +937,28 @@ blit_setup( int format, int *bytes_per_row, int *pitch, int mode )
 	}
 } /* blit_setup */
 
-/*
-$efff20: sprite control: 0x3a,0x3e,0x3f
-            bit 0x01 selects spriteram bank
-
-               0    2    4    6    8    a    c    e
-$efff00:    src0 src1 src2 dst0 dst1 dst2 BANK [src
-$efff10:    src] [dst dst] #BYT BLIT eINT 001f 0001
-$efff20:    003f 003f IACK ---- ---- ---- ---- ----
-$efff30:    ---- ---- ---- ---- ---- ---- ---- ----
-$efff40:    ---- ---- ---- ---- ---- ---- ---- ----
-$efff50:    ---- ---- ---- ---- ---- ---- ---- ----
-$efff60:    ---- ---- ---- ---- ---- ---- ---- ----
-$efff70:    ---- ---- ---- ---- ---- ---- ---- ----
-$efff80:    0050 0170 0020 0100 0000 0000 0000 GFXE
-$efff90:    0000 0001 0002 0003 FLIP ---- ---- ----
-$efffa0:    PRI  PRI  PRI  PRI  ---- ---- 00c0 ----     priority (0..7)
-$efffb0:    COLR COLR COLR COLR 0001 0004 0000 ----     color (0..f)
-$efffc0:    ???? ???? ???? ???? ???? ???? ???? ----     ROZ
-
-Emeralda:
-$efff80:    0048 0177 0020 0100 0000 00fd 0000 GFXE
-*/
-
+/**
+ * $efff20: sprite control: 0x3a,0x3e,0x3f
+ *             bit 0x01 selects spriteram bank
+ *
+ *                0    2    4    6    8    a    c    e
+ * $efff00:    src0 src1 src2 dst0 dst1 dst2 BANK [src
+ * $efff10:    src] [dst dst] #BYT BLIT eINT 001f 0001
+ * $efff20:    003f 003f IACK ---- ---- ---- ---- ----
+ * $efff30:    ---- ---- ---- ---- ---- ---- ---- ----
+ * $efff40:    ---- ---- ---- ---- ---- ---- ---- ----
+ * $efff50:    ---- ---- ---- ---- ---- ---- ---- ----
+ * $efff60:    ---- ---- ---- ---- ---- ---- ---- ----
+ * $efff70:    ---- ---- ---- ---- ---- ---- ---- ----
+ * $efff80:    0050 0170 0020 0100 0000 0000 0000 GFXE
+ * $efff90:    0000 0001 0002 0003 FLIP ---- ---- ----
+ * $efffa0:    PRI  PRI  PRI  PRI  ---- ---- 00c0 ----     priority (0..7)
+ * $efffb0:    COLR COLR COLR COLR 0001 0004 0000 ----     color (0..f)
+ * $efffc0:    ???? ???? ???? ???? ???? ???? ???? ----     ROZ
+ *
+ * Emeralda:
+ * $efff80:    0048 0177 0020 0100 0000 00fd 0000 GFXE
+ */
 static void namcona1_blit( void )
 {
 	int src0 = namcona1_vreg[0x0];
@@ -993,13 +985,6 @@ static void namcona1_blit( void )
 	(void)dst0;
 	(void)src2;
 	(void)src0;
-
-/*  logerror( "0x%08x: blt(%08x,%08x,%08x);%04x %04x %04x; %04x %04x %04x; gfx=%04x\n",
-        activecpu_get_pc(),
-        dst_baseaddr,src_baseaddr,num_bytes,
-        src0,src1,src2,
-        dst0,dst1,dst2,
-        gfxbank );*/
 
 	blit_setup( dst1, &dest_bytes_per_row, &dst_pitch, gfxbank);
 	blit_setup( src1, &source_bytes_per_row, &src_pitch, gfxbank );
@@ -1062,19 +1047,17 @@ static WRITE16_HANDLER( namcona1_vreg_w )
 	}
 } /* namcona1_vreg_w */
 
-/***************************************************************/
-
 static WRITE16_HANDLER( bogus_w )
 {
-//  DEBUGGER_BREAK;
+/* DEBUGGER_BREAK; */
 }
 static READ16_HANDLER( bogus_r )
 {
-//  DEBUGGER_BREAK;
+/* DEBUGGER_BREAK; */
 	return 0;
 }
 
-// MCU "mailslot" handler - has 8 16-bit slots mirrored
+/* MCU "mailslot" handler - has 8 16-bit slots mirrored */
 static UINT16 mcu_mailbox[8];
 
 static READ16_HANDLER( mcu_mailbox_r )
@@ -1135,8 +1118,6 @@ static ADDRESS_MAP_START( namcona1_mcu_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xfff000, 0xffffff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16)
 ADDRESS_MAP_END
 
-/* ----- NA-1 MCU handling ----------------------------------- */
-
 static READ16_HANDLER( na1mcu_shared_r )
 {
 	UINT16 data;
@@ -1174,17 +1155,19 @@ static WRITE16_HANDLER(snd_w)
 }
 
 ADDRESS_MAP_START( namcona1_mcu_map, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x000800, 0x000fff) AM_READWRITE(mcu_mailbox_r, mcu_mailbox_w_mcu)	// "Mailslot" communications ports
-	AM_RANGE(0x001000, 0x001fff) AM_READWRITE(snd_r, snd_w)				// C140-alike sound chip
-	AM_RANGE(0x002000, 0x002fff) AM_READWRITE(na1mcu_shared_r, na1mcu_shared_w)	// mirror of first page of shared work RAM
-	AM_RANGE(0x003000, 0x00afff) AM_RAM						// there is a 32k RAM chip according to CGFM
-	AM_RANGE(0x00c000, 0x00ffff) AM_ROM AM_REGION(REGION_CPU2, 0)			// internal ROM BIOS
-	AM_RANGE(0x200000, 0x27ffff) AM_READWRITE(na1mcu_shared_r, na1mcu_shared_w)	// shared work RAM
+	AM_RANGE(0x000800, 0x000fff) AM_READWRITE(mcu_mailbox_r, mcu_mailbox_w_mcu)	/* "Mailslot" communications ports */
+	AM_RANGE(0x001000, 0x001fff) AM_READWRITE(snd_r, snd_w)				/* C140-alike sound chip */
+	AM_RANGE(0x002000, 0x002fff) AM_READWRITE(na1mcu_shared_r, na1mcu_shared_w)	/* mirror of first page of shared work RAM */
+	AM_RANGE(0x003000, 0x00afff) AM_RAM						/* there is a 32k RAM chip according to CGFM */
+	AM_RANGE(0x00c000, 0x00ffff) AM_ROM AM_REGION(REGION_CPU2, 0)			/* internal ROM BIOS */
+	AM_RANGE(0x200000, 0x27ffff) AM_READWRITE(na1mcu_shared_r, na1mcu_shared_w)	/* shared work RAM */
 ADDRESS_MAP_END
 
 static UINT8 mcu_port4, mcu_port5, mcu_port6, mcu_port8;
 
-// port 4: bit 3 (0x08) enables the 68000 (see the 68k launch code at c604 in swcourt's BIOS)
+/**
+ * Port 4: bit 3 (0x08) enables the 68000 (see the 68k launch code at c604 in swcourt's BIOS)
+ */
 static READ8_HANDLER( port4_r )
 {
 	return mcu_port4;
@@ -1196,14 +1179,16 @@ static WRITE8_HANDLER( port4_w )
 	{
 		logerror("launching 68k, PC=%x\n", activecpu_get_pc());
 
-		// reset and launch the 68k
+		/* reset and launch the 68k */
 		cpunum_set_input_line(0, INPUT_LINE_RESET, CLEAR_LINE);
 	}
 
 	mcu_port4 = data;
 }
 
-// port 5: not sure yet, but MCU code requires this interaction at least
+/**
+ * Port 5: not sure yet, but MCU code requires this interaction at least
+ */
 static READ8_HANDLER( port5_r )
 {
 	return mcu_port5;
@@ -1213,7 +1198,7 @@ static WRITE8_HANDLER( port5_w )
 {
 	mcu_port5 = data;
 
-	// bit 0 must mirror bit 1 - this is checked at CCD3 in the C69 BIOS
+	/* bit 0 must mirror bit 1 - this is checked at CCD3 in the C69 BIOS */
 	mcu_port5 &= 0xfe;
 	mcu_port5 |= ((mcu_port5 & 0x2)>>1);
 }
@@ -1256,7 +1241,9 @@ static WRITE8_HANDLER( port7_w )
 {
 }
 
-// port 8: bit 5 (0x20) toggles, watchdog?
+/**
+ * Port 8: bit 5 (0x20) toggles, watchdog?
+ */
 static READ8_HANDLER( port8_r )
 {
 	return mcu_port8;
@@ -1274,7 +1261,9 @@ static MACHINE_START( namcona1 )
 	return 0;
 }
 
-// for games with the MCU emulated, the MCU boots the 68000.  don't allow it before that.
+/**
+ * For games with the MCU emulated, the MCU boots the 68000.  don't allow it before that.
+ */
 static MACHINE_RESET( namcona1_mcu )
 {
 	cpunum_set_input_line(0, INPUT_LINE_RESET, ASSERT_LINE);
@@ -1282,16 +1271,18 @@ static MACHINE_RESET( namcona1_mcu )
 	mcu_port5 = 1;
 }
 
-// "encrypt" player 3 inputs
-// each bit of player 3's inputs is split across one of the 8 analog input ports
-// bit 6 => port 0
-// bit 5 => port 1
-// bit 4 => port 2
-// bit 0 => port 3
-// bit 1 => port 4
-// bit 2 => port 5
-// bit 3 => port 6
-// bit 7 => port 7
+/**
+ * "encrypt" player 3 inputs
+ * each bit of player 3's inputs is split across one of the 8 analog input ports
+ * bit 6 => port 0
+ * bit 5 => port 1
+ * bit 4 => port 2
+ * bit 0 => port 3
+ * bit 1 => port 4
+ * bit 2 => port 5
+ * bit 3 => port 6
+ * bit 7 => port 7
+ */
 static READ8_HANDLER( portana_r )
 {
 	static UINT8 bitnum[8] = { 0x40, 0x20, 0x10, 0x01, 0x02, 0x04, 0x08, 0x80 };
@@ -1325,10 +1316,11 @@ INTERRUPT_GEN( namcona1_interrupt )
 	}
 }
 
-// MCU interrupts: IRQ 0 => process mail slot (probably set on mail slot write from 68k)
-//                 IRQ 1 =>
-//                 IRQ 2 =>
-
+/**
+ * MCU interrupts: IRQ 0 => process mail slot (probably set on mail slot write from 68k)
+ *                 IRQ 1 =>
+ *                 IRQ 2 =>
+ */
 static INTERRUPT_GEN( mcu_interrupt )
 {
 	if (cpu_getiloops() == 0)
@@ -1803,7 +1795,7 @@ ROM_START( xday2 )
         ROM_LOAD( "c70.bin",      0x000000, 0x004000, NO_DUMP )
 ROM_END
 
-// NA-1 (C69 MCU)
+/* NA-1 (C69 MCU) */
 GAME( 1992,bkrtmaq,  0,        namcona1w, namcona1_quiz,bkrtmaq,  ROT0, "Namco", "Bakuretsu Quiz Ma-Q Dai Bouken (Japan)", GAME_IMPERFECT_SOUND )
 GAME( 1992,cgangpzl, 0,        namcona1w, namcona1_joy,	cgangpzl, ROT0, "Namco", "Cosmo Gang the Puzzle (US)", GAME_IMPERFECT_SOUND )
 GAME( 1992,cgangpzj, cgangpzl, namcona1w, namcona1_joy,	cgangpzl, ROT0, "Namco", "Cosmo Gang the Puzzle (Japan)", GAME_IMPERFECT_SOUND )
@@ -1816,7 +1808,7 @@ GAME( 1993,emeralda, 0,        namcona1w, namcona1_joy,	emeralda, ROT0, "Namco",
 GAME( 1993,emerldaa, emeralda, namcona1w, namcona1_joy,	emeralda, ROT0, "Namco", "Emeraldia (Japan)", GAME_IMPERFECT_SOUND )
 GAME( 1993,tinklpit, 0,        namcona1w, namcona1_joy,	tinklpit, ROT0, "Namco", "Tinkle Pit (Japan)", GAME_IMPERFECT_SOUND )
 
-// NA-2 (C70 MCU)
+/* NA-2 (C70 MCU) */
 GAME( 1992,knckhead, 0,        namcona2,  namcona2_joy,	knckhead, ROT0, "Namco", "Knuckle Heads (World)", GAME_IMPERFECT_SOUND )
 GAME( 1992,knckhedj, knckhead, namcona2,  namcona2_joy,	knckhead, ROT0, "Namco", "Knuckle Heads (Japan)", GAME_IMPERFECT_SOUND )
 GAME( 1993,numanath, 0,        namcona2,  namcona2_joy,	numanath, ROT0, "Namco", "Numan Athletics (World)", GAME_IMPERFECT_SOUND )

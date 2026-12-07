@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Anthony Kruize,Wilbert Pol
-/***************************************************************************
-
-  wswan.c
-
-  Machine file to handle emulation of the Bandai WonderSwan.
-
-  Anthony Kruize
-  Wilbert Pol
-
-***************************************************************************/
+/*
+ * Machine file to handle emulation of the Bandai WonderSwan.
+ *
+ * Anthony Kruize
+ * Wilbert Pol
+ */
 
 #include "driver.h"
 #include "includes/wswan.h"
@@ -280,8 +276,10 @@ WRITE8_HANDLER( wswan_port_w )
 			break;
 		case 0x02:		/* Current scanline - most likely read-only */
 			logerror( "Write to current scanline! Current value: %d  Data to write: %d\n", vdp.current_line, data );
-			/* Returning so we don't overwrite the value here, not that it
-			 * really matters */
+			/*
+			 * Returning so we don't overwrite the value here, not that it
+			 * really matters
+			 */
 			return;
 		case 0x03:		/* Line compare */
 			vdp.line_compare = data;
@@ -455,13 +453,13 @@ WRITE8_HANDLER( wswan_port_w )
 			break;
 		case 0x60:		/* Video mode */
 			/*
-			 * 111	- packed, 16 color, use 4000/8000, color
-			 * 110	- not packed, 16 color, use 4000/8000, color
-			 * 101	- packed, 4 color, use 2000, color
-			 * 100	- not packed, 4 color, use 2000, color
-			 * 011	- packed, 16 color, use 4000/8000, monochrome
-			 * 010	- not packed, 16 color , use 4000/8000, monochrome
-			 * 001	- packed, 4 color, use 2000, monochrome
+			 * 111  - packed, 16 color, use 4000/8000, color
+			 * 110  - not packed, 16 color, use 4000/8000, color
+			 * 101  - packed, 4 color, use 2000, color
+			 * 100  - not packed, 4 color, use 2000, color
+			 * 011  - packed, 16 color, use 4000/8000, monochrome
+			 * 010  - not packed, 16 color , use 4000/8000, monochrome
+			 * 001  - packed, 4 color, use 2000, monochrome
 			 * 000  - not packed, 4 color, use 2000, monochrome - Regular WS monochrome
 			 */
 			if ( system_type == WSC ) {
@@ -532,14 +530,14 @@ WRITE8_HANDLER( wswan_port_w )
 		case 0xb2:		/* Interrupt enable */
 			break;
 		case 0xb3:		/* serial communication */
-//			data |= 0x02;
+/* data |= 0x02; */
 			ws_portram[0xb1] = 0xFF;
 			if ( data & 0x80 ) {
-//				ws_portram[0xb1] = 0x00;
+/* ws_portram[0xb1] = 0x00; */
 				data |= 0x04;
 			}
 			if (data & 0x20 ) {
-//				data |= 0x01;
+/* data |= 0x01; */
 			}
 			break;
 		case 0xb5:		/* Read controls */

@@ -1,24 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	cassimg.h
-
-	Cassette tape image abstraction code
-
-*********************************************************************/
+/*
+ * Cassette tape image abstraction code
+ */
 
 #ifndef CASSIMG_H
 #define CASSIMG_H
 
 #include "formats/ioprocs.h"
 
-
-/***************************************************************************
-
-	Constants
-
-***************************************************************************/
 
 #define CASSETTE_FLAG_READWRITE			0
 #define CASSETTE_FLAG_READONLY			1
@@ -48,12 +38,6 @@
 #define CASSETTE_WAVEFORM_32BITLE		CASSETTE_WAVEFORM_32BIT_FLIP
 #endif
 
-
-/***************************************************************************
-
-	Type definitions
-
-***************************************************************************/
 
 typedef enum
 {
@@ -135,12 +119,6 @@ extern struct CassetteFormat wavfile_format;
 	};
 
 CASSETTE_FORMATLIST_EXTERN(cassette_default_formats);
-
-/***************************************************************************
-
-	Prototypes
-
-***************************************************************************/
 
 casserr_t cassette_open(void *file, const struct io_procs *procs,
 	const struct CassetteFormat *format, int flags, cassette_image **outcassette);

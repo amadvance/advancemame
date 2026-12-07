@@ -1,26 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-  Super Burger Time     (c) 1990 Data East Corporation (DE-0343)
-  China Town            (c) 1991 Data East Corporation (DE-0343)
-
-  Sound:  Ym2151, Oki adpcm - NOTE!  The sound program writes to the address
-of a YM2203 and a 2nd Oki chip but the board does _not_ have them.  The sound
-program is simply the 'generic' Data East sound program unmodified for this cut
-down hardware (it doesn't write any good sound data btw, mostly zeros).
-
-  Super Burgertime has a few bugs:
-
-  Some sprites clip at the edges of the screen.
-  Some burgers (from crushing an enemy) appear with wrong colour.
-  Colour cycle on title screen doesn't work first time around.
-
-  These are NOT driver bugs!  They all exist in the original game.
-
-  Emulation by Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ *   Super Burger Time     (c) 1990 Data East Corporation (DE-0343)
+ *   China Town            (c) 1991 Data East Corporation (DE-0343)
+ *
+ *   Sound:  Ym2151, Oki adpcm - NOTE!  The sound program writes to the address
+ * of a YM2203 and a 2nd Oki chip but the board does _not_ have them.  The sound
+ * program is simply the 'generic' Data East sound program unmodified for this cut
+ * down hardware (it doesn't write any good sound data btw, mostly zeros).
+ *
+ *   Super Burgertime has a few bugs:
+ *
+ *   Some sprites clip at the edges of the screen.
+ *   Some burgers (from crushing an enemy) appear with wrong colour.
+ *   Colour cycle on title screen doesn't work first time around.
+ *
+ *   These are NOT driver bugs!  They all exist in the original game.
+ *
+ *   Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "cpu/h6280/h6280.h"
@@ -30,8 +28,6 @@ down hardware (it doesn't write any good sound data btw, mostly zeros).
 
 VIDEO_START( supbtime );
 VIDEO_UPDATE( supbtime );
-
-/******************************************************************************/
 
 static READ16_HANDLER( supbtime_controls_r )
 {
@@ -57,8 +53,6 @@ static WRITE16_HANDLER( sound_w )
 	soundlatch_w(0,data & 0xff);
 	cpunum_set_input_line(1,0,HOLD_LINE);
 }
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( supbtime_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
@@ -112,11 +106,9 @@ static ADDRESS_MAP_START( chinatwn_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x300000, 0x30000f) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf12_control)
 	AM_RANGE(0x320000, 0x321fff) AM_WRITE(deco16_pf1_data_w) AM_BASE(&deco16_pf1_data)
 	AM_RANGE(0x322000, 0x323fff) AM_WRITE(deco16_pf2_data_w) AM_BASE(&deco16_pf2_data)
-	AM_RANGE(0x340000, 0x3407ff) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf1_rowscroll) // unused
-	AM_RANGE(0x342000, 0x3427ff) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf2_rowscroll) // unused
+	AM_RANGE(0x340000, 0x3407ff) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf1_rowscroll) /* unused */
+	AM_RANGE(0x342000, 0x3427ff) AM_WRITE(MWA16_RAM) AM_BASE(&deco16_pf2_rowscroll) /* unused */
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static WRITE8_HANDLER( YM2151_w )
 {
@@ -151,8 +143,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1fec00, 0x1fec01) AM_WRITE(H6280_timer_w)
 	AM_RANGE(0x1ff400, 0x1ff403) AM_WRITE(H6280_irq_status_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( supbtime )
 	PORT_START	/* Player 1 controls */
@@ -318,8 +308,6 @@ INPUT_PORTS_START( chinatwn )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-/******************************************************************************/
-
 static const gfx_layout tile_8x8_layout =
 {
 	8,8,
@@ -361,8 +349,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ REGION_GFX2, 0, &spritelayout,        0, 16 },	/* Sprites (16x16) */
 	{ -1 } /* end of array */
 };
-
-/******************************************************************************/
 
 static void sound_irq(int state)
 {
@@ -449,8 +435,6 @@ static MACHINE_DRIVER_START( chinatwn )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-/******************************************************************************/
-
 ROM_START( supbtime )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "gk03", 0x00000, 0x20000, CRC(aeaeed61) SHA1(4bceb4475a642a36406395f1e84b16fa137f67a5) )
@@ -507,8 +491,6 @@ ROM_START( chinatwn )
 	ROM_REGION( 0x20000, REGION_SOUND1, 0 )	/* ADPCM samples */
   	ROM_LOAD( "gv_03-.j14",    0x00000, 0x20000, CRC(948faf92) SHA1(2538c7d4fa7fe0bfdd5dccece8ee82e911cee63f) )
 ROM_END
-
-/******************************************************************************/
 
 GAME( 1990, supbtime, 0,        supbtime, supbtime, 0, ROT0, "Data East Corporation", "Super Burger Time (World)", 0 )
 GAME( 1990, supbtimj, supbtime, supbtime, supbtime, 0, ROT0, "Data East Corporation", "Super Burger Time (Japan)", 0 )

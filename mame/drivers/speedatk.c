@@ -1,80 +1,75 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Pierpaolo Prazzoli
-/*****************************************************************************************
-
-Speed Attack! (c) 1984 Seta Kikaku Corp.
-
-driver by Pierpaolo Prazzoli & Angelo Salese, based on early work by David Haywood
-
-TODO:
- - Coinage Dip Switch doesn't match the readme? Also there are wrong coin insertions even
-   with the bit impulse macro. There are chances that there's a circuitry which controls
-   both...
-
-How to play:
- - A to D selects a card.
- - Turn takes one or more cards into your hand (depends on how many cards you
-   putted on the stacks).
- - Left & right puts a card on one of the two stacks.
-
-Notes:
- - According to the text gfx rom, there are also a Taito and a KKK versions out there.
-
-------------------------------------------------------------------------------------------
-SPEED ATTACK!
-(c)SETA
-
-CPU :Z80 x 1
-SOUND   :AY-3-8910 x 1
-XTAL    :12MHZ
-
-SETA CUSTOM ?
-AC-002 , AC-003
-
-CB1-1   :1C
-CB0-2   :1D
-CB1-3   :1F
-CB0-4   :1H
-CB0-5   :7C
-CB0-6   :7D
-CB0-7   :7E
-
-CB1.BPR :7L TBP18S030
-CB2.BPR :6K 82S129
-
-----------------------------------------------------------
-
-DIP SWITCH 8BIT (Default: ALL ON)
-
-SW 1,2 : COIN CREDIT   LL:1-1 HL:1-2 LH:1-5 HH:1-10
-SW 3,4 : LEVEL LL:EASY -> LH -> HL -> HH:HARD
-SW 5,6 : NOT USE
-SW 7   : FLIP SCREEN H:FLIP
-SW 8   : TEST MODE H:TEST
-
-   PARTS SIDE | SOLDIER SIDE
-  ----------------------------
-      GND   | 1|    GND
-      GND   | 2|    GND
-      +5V   | 3|    +5V
-            | 4|
-     +12V   | 5|   +12V
-  SPEAKER(+)| 6|  SPEAKER(-)
-     SYNC   | 7| COIN COUNTER
-       B    | 8|  SERVICE
-       G    | 9|  COIN SW
-       R    |10|
-     PD 6   |11|   PS 6 (NOT USE)
-     PD 5   |12|   PS 5 (NOT USE)
-     PD 4   |13|   PS 4
-     PD 3   |14|   PS 3
-     PD 1   |15|   PS 1
-     PD 2   |16|   PS 2
-            |17|
-            |18|
-
-PS / PD :  key matrix
-*****************************************************************************************/
+/*
+ * Speed Attack! (c) 1984 Seta Kikaku Corp.
+ *
+ * driver by Pierpaolo Prazzoli & Angelo Salese, based on early work by David Haywood
+ *
+ * TODO:
+ *  - Coinage Dip Switch doesn't match the readme? Also there are wrong coin insertions even
+ *    with the bit impulse macro. There are chances that there's a circuitry which controls
+ *    both...
+ *
+ * How to play:
+ *  - A to D selects a card.
+ *  - Turn takes one or more cards into your hand (depends on how many cards you
+ *    putted on the stacks).
+ *  - Left & right puts a card on one of the two stacks.
+ *
+ * Notes:
+ *  - According to the text gfx rom, there are also a Taito and a KKK versions out there.
+ *
+ * SPEED ATTACK!
+ * (c)SETA
+ *
+ * CPU :Z80 x 1
+ * SOUND   :AY-3-8910 x 1
+ * XTAL    :12MHZ
+ *
+ * SETA CUSTOM ?
+ * AC-002 , AC-003
+ *
+ * CB1-1   :1C
+ * CB0-2   :1D
+ * CB1-3   :1F
+ * CB0-4   :1H
+ * CB0-5   :7C
+ * CB0-6   :7D
+ * CB0-7   :7E
+ *
+ * CB1.BPR :7L TBP18S030
+ * CB2.BPR :6K 82S129
+ *
+ * DIP SWITCH 8BIT (Default: ALL ON)
+ *
+ * SW 1,2 : COIN CREDIT   LL:1-1 HL:1-2 LH:1-5 HH:1-10
+ * SW 3,4 : LEVEL LL:EASY -> LH -> HL -> HH:HARD
+ * SW 5,6 : NOT USE
+ * SW 7   : FLIP SCREEN H:FLIP
+ * SW 8   : TEST MODE H:TEST
+ *
+ *    PARTS SIDE | SOLDIER SIDE
+ *       GND   | 1|    GND
+ *       GND   | 2|    GND
+ *       +5V   | 3|    +5V
+ *             | 4|
+ *      +12V   | 5|   +12V
+ *   SPEAKER(+)| 6|  SPEAKER(-)
+ *      SYNC   | 7| COIN COUNTER
+ *        B    | 8|  SERVICE
+ *        G    | 9|  COIN SW
+ *        R    |10|
+ *      PD 6   |11|   PS 6 (NOT USE)
+ *      PD 5   |12|   PS 5 (NOT USE)
+ *      PD 4   |13|   PS 4
+ *      PD 3   |14|   PS 3
+ *      PD 1   |15|   PS 1
+ *      PD 2   |16|   PS 2
+ *             |17|
+ *             |18|
+ *
+ * PS / PD :  key matrix
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -88,10 +83,12 @@ extern PALETTE_INIT( speedatk );
 extern VIDEO_START( speedatk );
 extern VIDEO_UPDATE( speedatk );
 
-/* This "key matrix" device maps some buttons with multiple bit activations,for        *
+/**
+ * This "key matrix" device maps some buttons with multiple bit activations,for        *
  * example pressing button A + button B it causes an output of button C.               *
  * This function converts the bit inputs of this game into the usual way MAME does,and *
- * it handles the multiplexer device between player one and two.                       */
+ * it handles the multiplexer device between player one and two.
+ */
 static READ8_HANDLER( key_matrix_r )
 {
 	switch(mux_data)
@@ -212,29 +209,29 @@ INPUT_PORTS_START( speedatk )
 	PORT_DIPSETTING(    0xc0, "1 Coin/10 Credits" )
 
 	PORT_START
-	PORT_BIT( 0x0002, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1) //P1 A
-	PORT_BIT( 0x0001, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1) //P1 B
-	PORT_BIT( 0x0004, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1) //P1 C
-	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_BUTTON4 ) PORT_PLAYER(1) //P1 D
+	PORT_BIT( 0x0002, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1) /* P1 A */
+	PORT_BIT( 0x0001, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(1) /* P1 B */
+	PORT_BIT( 0x0004, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(1) /* P1 C */
+	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_BUTTON4 ) PORT_PLAYER(1) /* P1 D */
 	PORT_BIT( 0x0010, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_2WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0020, IP_ACTIVE_HIGH, IPT_START1 )
 	PORT_BIT( 0x0040, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0080, IP_ACTIVE_HIGH, IPT_START2 )
-	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_BUTTON5 ) PORT_PLAYER(1) //P1 Turn
+	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_BUTTON5 ) PORT_PLAYER(1) /* P1 Turn */
 	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT( 0x800, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(2)
 
 	PORT_START
-	PORT_BIT( 0x0002, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2) //P2 A
-	PORT_BIT( 0x0001, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2) //P2 B
-	PORT_BIT( 0x0004, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(2) //P2 C
-	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_BUTTON4 ) PORT_PLAYER(2) //P2 D
+	PORT_BIT( 0x0002, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2) /* P2 A */
+	PORT_BIT( 0x0001, IP_ACTIVE_HIGH, IPT_BUTTON2 ) PORT_PLAYER(2) /* P2 B */
+	PORT_BIT( 0x0004, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_PLAYER(2) /* P2 C */
+	PORT_BIT( 0x0008, IP_ACTIVE_HIGH, IPT_BUTTON4 ) PORT_PLAYER(2) /* P2 D */
 	PORT_BIT( 0x0010, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_2WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0020, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT( 0x0040, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_2WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0080, IP_ACTIVE_HIGH, IPT_UNUSED )
-	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_BUTTON5 ) PORT_PLAYER(2) //P2 Turn
+	PORT_BIT( 0x0100, IP_ACTIVE_HIGH, IPT_BUTTON5 ) PORT_PLAYER(2) /* P2 Turn */
 	PORT_BIT( 0x0200, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT( 0x0400, IP_ACTIVE_HIGH, IPT_UNUSED )
 	PORT_BIT( 0x0800, IP_ACTIVE_HIGH, IPT_COIN2 ) PORT_IMPULSE(2)

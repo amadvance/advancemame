@@ -1,92 +1,87 @@
 // license:BSD-3-Clause
 // copyright-holders:Lee Taylor, Couriersud
-/***************************************************************************
-
-  IPM Invader (M10 m10 hardware)
-  Sky Chuter By IREM
-  Space Beam (M15 m15 hardware)
-  Green Beret (?M15 ?m15 hardware)
-
-  (c) 12/2/1998 Lee Taylor
-
-Notes:
-- Colors are close to screen shots for IPM Invader. The other games have not
-  been verified.
-- The bitmap strips in IPM Invader might be slightly misplaced
-
-TODO:
-- Dip switches
-
-Head On
--------
-Irem, 1979? / 1980?
-
-PCB Layout
-----------
-
-    M-15L
-   |---------------------------------------------------------------------------------|
-   |                                                                                 |
-   | DSW(8)  74175   74175   7400  74LS08   74121   M53214     |-------|      E1.9A  |
-   |                                                           | 6502  |             |
-   |          7432   74175   7404    7427    7442  74LS241     |-------|             |
-   |                                                                          E2.9B  |
-   |                                                                                 |
-   |        74LS74    7432  74161   74161    7442  74LS241  74LS367  74LS367         |
- |-|                                                                          E3.9C  |
- |          M53214 74LS367   7442    7486    8216     2114  74LS157  74LS367         |
- |                                                                                   |
- |4         M53214 74LS367  74161    7486    8216     2114  74LS157     2111  E4.9D  |
- |4                                                                                  |
- |W         M53214 74LS367  74161    7486    8216     2114  74LS157     2111         |
- |A                                                                           E5.9F  |
- |Y         M53214 74LS367  74161    7486    8216    74166     2114  74LS157         |
- |                         11.73MHz                                                  |
- |            7400    7432  7404    74161    8216    74166     2114  74LS157  E6.9G  |
- |-|                                                                                 |
-   |   VR3 VR2 VR1    7432  7404     7400  *74173     7400  74LS139  74LS157         |
-   |                                       *74S04                                    |
-   |                                                                                 |
-   |---------------------------------------------------------------------------------|
-Notes:
-      All IC's are listed
-      All ROMs type 2708 (1K x8)
-
-      6502 clock: 1.173MHz
-               *: These 2 IC's piggybacked. 74S04 on top
-         VR1/2/3: 5K potentiometers
-            2114: 1K x4 SRAM
-            2111: 256bytes x4 SRAM
-            8216: 256bytes x1 SRAM
-
-Sound PCB
----------
-
-M-15S
-|---------------------------|
-|                           |
-|  NE555  NE555             |
-|                           |
-|  NE555  NE555             |
-|               LM3900   VR1|
-|                           |
-|  c1815x9               VR2|
-|                           |
-|               LM3900   VR3|
-|                           |
-|                        VR4|
-|                           |
-|                        VR5|
-|    TA7222                 |
-|---------------------------|
-Notes:
-      PCB contains lots of resistors, capacitors, transistors etc.
-
-      VR1/2/3/4/5: Potentiometers for volume of each sound
-            C1815: Transistor (x9)
-           TA7222: Power Amp
-
-***************************************************************************/
+/*
+ *   IPM Invader (M10 m10 hardware)
+ *   Sky Chuter By IREM
+ *   Space Beam (M15 m15 hardware)
+ *   Green Beret (?M15 ?m15 hardware)
+ *
+ *   (c) 12/2/1998 Lee Taylor
+ *
+ * Notes:
+ * - Colors are close to screen shots for IPM Invader. The other games have not
+ *   been verified.
+ * - The bitmap strips in IPM Invader might be slightly misplaced
+ *
+ * TODO:
+ * - Dip switches
+ *
+ * Head On
+ * Irem, 1979? / 1980?
+ *
+ * PCB Layout
+ *
+ *     M-15L
+ *    |---------------------------------------------------------------------------------|
+ *    |                                                                                 |
+ *    | DSW(8)  74175   74175   7400  74LS08   74121   M53214     |-------|      E1.9A  |
+ *    |                                                           | 6502  |             |
+ *    |          7432   74175   7404    7427    7442  74LS241     |-------|             |
+ *    |                                                                          E2.9B  |
+ *    |                                                                                 |
+ *    |        74LS74    7432  74161   74161    7442  74LS241  74LS367  74LS367         |
+ *  |-|                                                                          E3.9C  |
+ *  |          M53214 74LS367   7442    7486    8216     2114  74LS157  74LS367         |
+ *  |                                                                                   |
+ *  |4         M53214 74LS367  74161    7486    8216     2114  74LS157     2111  E4.9D  |
+ *  |4                                                                                  |
+ *  |W         M53214 74LS367  74161    7486    8216     2114  74LS157     2111         |
+ *  |A                                                                           E5.9F  |
+ *  |Y         M53214 74LS367  74161    7486    8216    74166     2114  74LS157         |
+ *  |                         11.73MHz                                                  |
+ *  |            7400    7432  7404    74161    8216    74166     2114  74LS157  E6.9G  |
+ *  |-|                                                                                 |
+ *    |   VR3 VR2 VR1    7432  7404     7400  *74173     7400  74LS139  74LS157         |
+ *    |                                       *74S04                                    |
+ *    |                                                                                 |
+ *    |---------------------------------------------------------------------------------|
+ * Notes:
+ *       All IC's are listed
+ *       All ROMs type 2708 (1K x8)
+ *
+ *       6502 clock: 1.173MHz
+ *                *: These 2 IC's piggybacked. 74S04 on top
+ *          VR1/2/3: 5K potentiometers
+ *             2114: 1K x4 SRAM
+ *             2111: 256bytes x4 SRAM
+ *             8216: 256bytes x1 SRAM
+ *
+ * Sound PCB
+ *
+ * M-15S
+ * |---------------------------|
+ * |                           |
+ * |  NE555  NE555             |
+ * |                           |
+ * |  NE555  NE555             |
+ * |               LM3900   VR1|
+ * |                           |
+ * |  c1815x9               VR2|
+ * |                           |
+ * |               LM3900   VR3|
+ * |                           |
+ * |                        VR4|
+ * |                           |
+ * |                        VR5|
+ * |    TA7222                 |
+ * |---------------------------|
+ * Notes:
+ *       PCB contains lots of resistors, capacitors, transistors etc.
+ *
+ *       VR1/2/3/4/5: Potentiometers for volume of each sound
+ *             C1815: Transistor (x9)
+ *            TA7222: Power Amp
+ */
 
 #include "driver.h"
 #include "sound/samples.h"
@@ -130,7 +125,7 @@ static ADDRESS_MAP_START( skychut_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x5000, 0x53ff) AM_READ(MRA8_RAM) /* BKgrnd colour ??? */
 	AM_RANGE(0xa200, 0xa200) AM_READ(input_port_1_r)
 	AM_RANGE(0xa300, 0xa300) AM_READ(input_port_0_r)
-/*  AM_RANGE(0xa700, 0xa700) AM_READ(input_port_3_r)*/
+/* AM_RANGE(0xa700, 0xa700) AM_READ(input_port_3_r) */
 	AM_RANGE(0xfc00, 0xffff) AM_READ(MRA8_ROM)	/* for the reset / interrupt vectors */
 ADDRESS_MAP_END
 
@@ -141,7 +136,6 @@ static ADDRESS_MAP_START( skychut_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4000, 0x43ff) AM_WRITE(videoram_w) AM_BASE(&videoram) AM_SIZE(&videoram_size)
 	AM_RANGE(0x4800, 0x4bff) AM_WRITE(skychut_colorram_w) AM_BASE(&colorram) /* foreground colour  */
 	AM_RANGE(0x5000, 0x53ff) AM_WRITE(MWA8_RAM) AM_BASE(&iremm15_chargen) /* background ????? */
-//  AM_RANGE(0xa100, 0xa1ff) AM_WRITE(MWA8_RAM) /* Sound writes????? */
 	AM_RANGE(0xa400, 0xa400) AM_WRITE(skychut_ctrl_w)	/* line at bottom of screen?, sound, flip screen */
 	AM_RANGE(0xfc00, 0xffff) AM_WRITE(MWA8_ROM)	/* for the reset / interrupt vectors */
 ADDRESS_MAP_END
@@ -527,13 +521,7 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-ROM_START( andromed )//Jumps to an unmapped sub-routine at $2fc9
+ROM_START( andromed ) /* Jumps to an unmapped sub-routine at $2fc9 */
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "am1",  0x1000, 0x0400, CRC(53df0152) SHA1(d27113740094d219b0e05a930d8daa4c22129183) )
 	ROM_LOAD( "am2",  0x1400, 0x0400, CRC(dab64957) SHA1(77ced520f8e78bb08ddab4213646cf55d834e63e) )
@@ -606,16 +594,16 @@ ROM_END
 
 ROM_START( greenber )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "gb1", 0x1000, 0x0400, CRC(018ff672) SHA1(54d082a332831afc28b47704a5656da0a8a902fa) ) // ok
-	ROM_LOAD( "gb2", 0x1400, 0x0400, CRC(ea8f2267) SHA1(ad5bb38a80fbc7c70c8fa6f41086a7ade81655bc) ) // ok
-	ROM_LOAD( "gb3", 0x1800, 0x0400, CRC(8f337920) SHA1(ac3d76eb368645ba23f5823b39c04fae49d481e1) ) // ok
-	ROM_LOAD( "gb4", 0x1c00, 0x0400, CRC(7eeac4eb) SHA1(c668ad45ebc4aca558371539031efc4ec3990e44) ) // ok
+	ROM_LOAD( "gb1", 0x1000, 0x0400, CRC(018ff672) SHA1(54d082a332831afc28b47704a5656da0a8a902fa) ) /* ok */
+	ROM_LOAD( "gb2", 0x1400, 0x0400, CRC(ea8f2267) SHA1(ad5bb38a80fbc7c70c8fa6f41086a7ade81655bc) ) /* ok */
+	ROM_LOAD( "gb3", 0x1800, 0x0400, CRC(8f337920) SHA1(ac3d76eb368645ba23f5823b39c04fae49d481e1) ) /* ok */
+	ROM_LOAD( "gb4", 0x1c00, 0x0400, CRC(7eeac4eb) SHA1(c668ad45ebc4aca558371539031efc4ec3990e44) ) /* ok */
 	ROM_RELOAD(      0xfc00, 0x0400 )	/* for the reset and interrupt vectors */
 	ROM_LOAD( "gb5", 0x2000, 0x0400, CRC(b2f8e69a) SHA1(44295e58da890a8c4aba6fe90defe9c578c95592) )
 	ROM_LOAD( "gb6", 0x2400, 0x0400, CRC(50ea8bd3) SHA1(a816c5fcc603b28c2ae59f217871a7e85fb794e1) )
-	ROM_LOAD( "gb7", 0x2800, 0x0400, NO_DUMP ) // 2be8 entry
+	ROM_LOAD( "gb7", 0x2800, 0x0400, NO_DUMP ) /* 2be8 entry */
 	ROM_LOAD( "gb8", 0x2c00, 0x0400, CRC(34700b31) SHA1(c148e2475eaaa0e9d1e2412eea359a7ba744e563) )
-	ROM_LOAD( "gb9", 0x3000, 0x0400, CRC(c27b9ba3) SHA1(a2f4f0c4b61eb03bba13ae5d25dc01009a4f86ee) ) // ok ?
+	ROM_LOAD( "gb9", 0x3000, 0x0400, CRC(c27b9ba3) SHA1(a2f4f0c4b61eb03bba13ae5d25dc01009a4f86ee) ) /* ok ? */
 ROM_END
 
 GAME( 1979, ipminvad, 0, m10,        ipminvad,  0, ROT270, "IPM", "IPM Invader (M10, set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_COLORS )

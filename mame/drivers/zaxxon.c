@@ -1,152 +1,138 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
 /*
+ * SEGA Zaxxon Hardware
+ *
+ * TODO:
+ *
+ * - service coin lockout (needs to be added to MAME core)
+ * - verify congo sound cpu speeds
+ * - rename roms properly
+ * - discrete sound emulation
+ */
 
-    SEGA Zaxxon Hardware
+/*
+ * Notes:
+ *
+ * Zaxxon memory map (preliminary)
+ *
+ * 0000-1fff ROM 3
+ * 2000-3fff ROM 2
+ * 4000-4fff ROM 1
+ * 6000-67ff RAM 1
+ * 6800-6fff RAM 2
+ * 8000-83ff Video RAM
+ * a000-a0ff sprites
+ *
+ * read:
+ * c000      IN0
+ * c001      IN1
+ * c002      DSW0
+ * c003      DSW1
+ * c100      IN2
+ * see the input_ports definition below for details on the input bits
+ *
+ * write:
+ * c000      coin A enable
+ * c001      coin B enable
+ * c002      coin aux enable
+ * c003-c004 coin counters
+ * c006      flip screen
+ * ff3c-ff3f sound (see below)
+ * fff0      interrupt enable
+ * fff1      character color bank (not used during the game, but used in test mode)
+ * fff8-fff9 background playfield position (11 bits)
+ * fffa      background color bank (0 = standard  1 = reddish)
+ * fffb      background enable
+ *
+ * interrupts:
+ * VBlank triggers IRQ, handled with interrupt mode 1
+ * NMI enters the test mode.
+ *
+ * Changes:
+ * 25 Jan 98 LBO
+ *     * Added crude support for samples based on Frank's info. As of yet, I don't have
+ *       a set that matches the names - I need a way to edit the .wav files I have.
+ *       Hopefully I'll be able to create a good set shortly. I also don't know which
+ *       sounds "loop".
+ * 26 Jan 98 LBO
+ *     * Fixed the sound support. I lack explosion samples and the base missile sample so
+ *       these are untested. I'm also unsure about the background noise. It seems to have
+ *       a variable volume so I've tried to reproduce that via just 1 sample.
+ *
+ * 12 Mar 98 ATJ
+ *         * For the moment replaced Brad's version of the samples with mine from the Mame/P
+ *           release. As yet, no variable volume, but I will be combining the features from
+ *           Brad's driver into mine ASAP.
+ *
+ * Ixion Board Info
+ *
+ * Ixion
+ * Sega(prototype)  7/1/1983
+ *
+ * Board set is a modified Super Zaxxon, similar to Razzmatazz
+ *
+ * [G80 Sound board]
+ *
+ *                         U51
+ *                         U50
+ *
+ * [834-0214 ZAXXON-SOUNDII]
+ *
+ *                                    315-5013  U27 U28 U29
+ *
+ *          U68 U69      U72
+ *                                         U98
+ *
+ * [         ZAXXON-VIDEOII]
+ *
+ * U77 U78 U79                                U90 U91 U92 U93
+ *                           U111 U112 U113
+ */
 
-    TODO:
-
-    - service coin lockout (needs to be added to MAME core)
-    - verify congo sound cpu speeds
-    - rename roms properly
-    - discrete sound emulation
-
-*/
-
-/***************************************************************************
-
-Notes:
-
-Zaxxon memory map (preliminary)
-
-0000-1fff ROM 3
-2000-3fff ROM 2
-4000-4fff ROM 1
-6000-67ff RAM 1
-6800-6fff RAM 2
-8000-83ff Video RAM
-a000-a0ff sprites
-
-read:
-c000      IN0
-c001      IN1
-c002      DSW0
-c003      DSW1
-c100      IN2
-see the input_ports definition below for details on the input bits
-
-write:
-c000      coin A enable
-c001      coin B enable
-c002      coin aux enable
-c003-c004 coin counters
-c006      flip screen
-ff3c-ff3f sound (see below)
-fff0      interrupt enable
-fff1      character color bank (not used during the game, but used in test mode)
-fff8-fff9 background playfield position (11 bits)
-fffa      background color bank (0 = standard  1 = reddish)
-fffb      background enable
-
-interrupts:
-VBlank triggers IRQ, handled with interrupt mode 1
-NMI enters the test mode.
-
-Changes:
-25 Jan 98 LBO
-    * Added crude support for samples based on Frank's info. As of yet, I don't have
-      a set that matches the names - I need a way to edit the .wav files I have.
-      Hopefully I'll be able to create a good set shortly. I also don't know which
-      sounds "loop".
-26 Jan 98 LBO
-    * Fixed the sound support. I lack explosion samples and the base missile sample so
-      these are untested. I'm also unsure about the background noise. It seems to have
-      a variable volume so I've tried to reproduce that via just 1 sample.
-
-12 Mar 98 ATJ
-        * For the moment replaced Brad's version of the samples with mine from the Mame/P
-          release. As yet, no variable volume, but I will be combining the features from
-          Brad's driver into mine ASAP.
-
-****************************************************************************
-
-Ixion Board Info
-
-Ixion
-Sega(prototype)  7/1/1983
-
-
-Board set is a modified Super Zaxxon, similar to Razzmatazz
-
-[G80 Sound board]
-
-
-
-                        U51
-                        U50
-
-[834-0214 ZAXXON-SOUNDII]
-
-                                   315-5013  U27 U28 U29
-
-
-         U68 U69      U72
-                                        U98
-
-[         ZAXXON-VIDEOII]
-
-
-U77 U78 U79                                U90 U91 U92 U93
-                          U111 U112 U113
-
-****************************************************************************/
-
-/***************************************************************************
-
-Congo Bongo memory map (preliminary)
-
-0000-1fff ROM 1
-2000-3fff ROM 2
-4000-5fff ROM 3
-6000-7fff ROM 4
-
-8000-87ff RAM 1
-8800-8fff RAM 2
-a000-a3ff Video RAM
-a400-a7ff Color RAM
-
-8400-8fff sprites
-
-read:
-c000      IN0
-c001      IN1
-c002      DSW1
-c003      DSW2
-c008      IN2
-
-write:
-c000-c002 ?
-c006      ?
-c018      coinAen, used to enable input on coin slot A
-c019      coinBen, used to enable input on coin slot B
-c01a      serven,  used to enable input on service sw
-c01b      counterA,coin counter for slot A
-c01c      counterB,coin counter for slot B
-c01d      background enable
-c01e      flip screen
-c01f      interrupt enable
-
-c028-c029 background playfield position
-c031      sprite enable ?
-c032      sprite start
-c033      sprite count
-
-
-interrupts:
-VBlank triggers IRQ, handled with interrupt mode 1
-NMI causes a ROM/RAM test.
-
-***************************************************************************/
+/*
+ * Congo Bongo memory map (preliminary)
+ *
+ * 0000-1fff ROM 1
+ * 2000-3fff ROM 2
+ * 4000-5fff ROM 3
+ * 6000-7fff ROM 4
+ *
+ * 8000-87ff RAM 1
+ * 8800-8fff RAM 2
+ * a000-a3ff Video RAM
+ * a400-a7ff Color RAM
+ *
+ * 8400-8fff sprites
+ *
+ * read:
+ * c000      IN0
+ * c001      IN1
+ * c002      DSW1
+ * c003      DSW2
+ * c008      IN2
+ *
+ * write:
+ * c000-c002 ?
+ * c006      ?
+ * c018      coinAen, used to enable input on coin slot A
+ * c019      coinBen, used to enable input on coin slot B
+ * c01a      serven,  used to enable input on service sw
+ * c01b      counterA,coin counter for slot A
+ * c01c      counterB,coin counter for slot B
+ * c01d      background enable
+ * c01e      flip screen
+ * c01f      interrupt enable
+ *
+ * c028-c029 background playfield position
+ * c031      sprite enable ?
+ * c032      sprite start
+ * c033      sprite count
+ *
+ * interrupts:
+ * VBlank triggers IRQ, handled with interrupt mode 1
+ * NMI causes a ROM/RAM test.
+ */
 
 
 #include "driver.h"
@@ -179,8 +165,9 @@ extern VIDEO_UPDATE( futspy );
 extern READ8_HANDLER( zaxxon_IN2_r );
 extern WRITE8_HANDLER( zaxxon_sound_w );
 
-/* Read/Write Handlers */
-
+/**
+ * Read/Write Handlers
+ */
 static WRITE8_HANDLER( zaxxon_coin_counter_w )
 {
 	coin_counter_w(offset, data & 0x01);
@@ -217,13 +204,13 @@ static int razmataz_dial_r(int num)
 
 	if (delta < 0x80)
 	{
-		// right
+		/* right */
 		pos[num] -= delta;
 		res = (pos[num] << 1) | 1;
 	}
 	else
 	{
-		// left
+		/* left */
 		pos[num] += delta;
 		res = (pos[num] << 1);
 	}
@@ -281,7 +268,7 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0x83ff) AM_WRITE(zaxxon_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0xa000, 0xa0ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xc000, 0xc001) AM_WRITE(zaxxon_coin_lockout_w)
-	AM_RANGE(0xc002, 0xc002) AM_WRITE(MWA8_NOP)	// service coin lockout
+	AM_RANGE(0xc002, 0xc002) AM_WRITE(MWA8_NOP)	/* service coin lockout */
 	AM_RANGE(0xc003, 0xc004) AM_WRITE(zaxxon_coin_counter_w)
 	AM_RANGE(0xc006, 0xc006) AM_WRITE(zaxxon_flipscreen_w)
 	AM_RANGE(0xff3c, 0xff3f) AM_WRITE(zaxxon_sound_w)
@@ -316,7 +303,7 @@ static ADDRESS_MAP_START( razmataz_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0x83ff) AM_WRITE(zaxxon_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0xa000, 0xa0ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xc000, 0xc001) AM_WRITE(zaxxon_coin_lockout_w)
-	AM_RANGE(0xc002, 0xc002) AM_WRITE(MWA8_NOP)	// service coin lockout
+	AM_RANGE(0xc002, 0xc002) AM_WRITE(MWA8_NOP)	/* service coin lockout */
 	AM_RANGE(0xc003, 0xc004) AM_WRITE(zaxxon_coin_counter_w)
 	AM_RANGE(0xc006, 0xc006) AM_WRITE(razmataz_flipscreen_w)
 	AM_RANGE(0xe0f0, 0xe0f0) AM_WRITE(interrupt_enable_w)
@@ -360,7 +347,7 @@ static ADDRESS_MAP_START( congo_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa000, 0xa3ff) AM_WRITE(zaxxon_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0xa400, 0xa7ff) AM_WRITE(congo_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0xc018, 0xc019) AM_WRITE(zaxxon_coin_lockout_w)
-	AM_RANGE(0xc01a, 0xc01a) AM_WRITE(MWA8_NOP)	// service coin lockout
+	AM_RANGE(0xc01a, 0xc01a) AM_WRITE(MWA8_NOP)	/* service coin lockout */
 	AM_RANGE(0xc01b, 0xc01c) AM_WRITE(zaxxon_coin_counter_w)
 	AM_RANGE(0xc01d, 0xc01d) AM_WRITE(MWA8_RAM) AM_BASE(&zaxxon_background_enable)
 	AM_RANGE(0xc01e, 0xc01e) AM_WRITE(zaxxon_flipscreen_w)
@@ -395,7 +382,7 @@ static ADDRESS_MAP_START( futspy_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8400, 0x8fff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0xa000, 0xa0ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0xc000, 0xc001) AM_WRITE(zaxxon_coin_lockout_w)
-	AM_RANGE(0xc002, 0xc002) AM_WRITE(MWA8_NOP)	// service coin lockout
+	AM_RANGE(0xc002, 0xc002) AM_WRITE(MWA8_NOP)	/* service coin lockout */
 	AM_RANGE(0xc003, 0xc003) AM_WRITE(zaxxon_coin_counter_w)
 	AM_RANGE(0xc006, 0xc006) AM_WRITE(razmataz_flipscreen_w)
 	AM_RANGE(0xe03c, 0xe03f) AM_WRITE(zaxxon_sound_w)
@@ -1130,19 +1117,21 @@ static struct Samplesinterface congo_samples_interface =
 	congo_sample_names
 };
 
-/* Interrupt Generators */
-
+/**
+ * Interrupt Generators
+ */
 static INTERRUPT_GEN( zaxxon_interrupt )
 {
-	// Get F2 key press status
+	/* Get F2 key press status */
 	if (readinputport(5) & 0x01)
-		nmi_line_pulse();		// trigger self test
+		nmi_line_pulse();		/* trigger self test */
 	else
 		irq0_line_hold();
 }
 
-/* Machine Initialization */
-
+/**
+ * Machine Initialization
+ */
 MACHINE_RESET( zaxxon )
 {
 	zaxxon_vid_type = 0;
@@ -1168,8 +1157,8 @@ static MACHINE_RESET( razmataz )
 /* Machine Drivers */
 
 static MACHINE_DRIVER_START( root )
-	// basic machine hardware
-	MDRV_CPU_ADD_TAG("main", Z80, 48660000/16)	// 3.04125 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG("main", Z80, 48660000/16)	/* 3.04125 MHz */
 	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
 	MDRV_CPU_VBLANK_INT(zaxxon_interrupt, 1)
 
@@ -1178,7 +1167,7 @@ static MACHINE_DRIVER_START( root )
 
 	MDRV_MACHINE_RESET(zaxxon)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
@@ -1585,34 +1574,35 @@ ROM_START( futspy )
 	ROM_LOAD( "futrprom.u72", 0x0100, 0x0100, CRC(f9e26790) SHA1(339f27e0126312d35211b5ce533f293b58851c1d) ) /* char lookup table */
 ROM_END
 
-/* Driver Initialization */
-
+/**
+ * Driver Initialization
+ */
 static DRIVER_INIT( zaxxonb )
 {
 /*
-    the values vary, but the translation mask is always laid out like this:
-
-      0 1 2 3 4 5 6 7 8 9 a b c d e f
-    0 A A B B A A B B C C D D C C D D
-    1 A A B B A A B B C C D D C C D D
-    2 E E F F E E F F G G H H G G H H
-    3 E E F F E E F F G G H H G G H H
-    4 A A B B A A B B C C D D C C D D
-    5 A A B B A A B B C C D D C C D D
-    6 E E F F E E F F G G H H G G H H
-    7 E E F F E E F F G G H H G G H H
-    8 H H G G H H G G F F E E F F E E
-    9 H H G G H H G G F F E E F F E E
-    a D D C C D D C C B B A A B B A A
-    b D D C C D D C C B B A A B B A A
-    c H H G G H H G G F F E E F F E E
-    d H H G G H H G G F F E E F F E E
-    e D D C C D D C C B B A A B B A A
-    f D D C C D D C C B B A A B B A A
-
-    (e.g. 0xc0 is XORed with H)
-    therefore in the following tables we only keep track of A, B, C, D, E, F, G and H.
-*/
+ * the values vary, but the translation mask is always laid out like this:
+ *
+ *   0 1 2 3 4 5 6 7 8 9 a b c d e f
+ * 0 A A B B A A B B C C D D C C D D
+ * 1 A A B B A A B B C C D D C C D D
+ * 2 E E F F E E F F G G H H G G H H
+ * 3 E E F F E E F F G G H H G G H H
+ * 4 A A B B A A B B C C D D C C D D
+ * 5 A A B B A A B B C C D D C C D D
+ * 6 E E F F E E F F G G H H G G H H
+ * 7 E E F F E E F F G G H H G G H H
+ * 8 H H G G H H G G F F E E F F E E
+ * 9 H H G G H H G G F F E E F F E E
+ * a D D C C D D C C B B A A B B A A
+ * b D D C C D D C C B B A A B B A A
+ * c H H G G H H G G F F E E F F E E
+ * d H H G G H H G G F F E E F F E E
+ * e D D C C D D C C B B A A B B A A
+ * f D D C C D D C C B B A A B B A A
+ *
+ * (e.g. 0xc0 is XORed with H)
+ * therefore in the following tables we only keep track of A, B, C, D, E, F, G and H.
+ */
 	static const UINT8 data_xortable[2][8] =
 	{
 		{ 0x0a,0x0a,0x22,0x22,0xaa,0xaa,0x82,0x82 },	/* ...............0 */

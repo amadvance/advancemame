@@ -1,9 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Karl Stenerud
 #include <stdio.h>
-/* ======================================================================== */
-/* ========================= LICENSING & COPYRIGHT ======================== */
-/* ======================================================================== */
 /*
  *                                  MUSASHI
  *                                Version 3.3
@@ -27,10 +24,6 @@
 #if M68K_EMULATE_ADDRESS_ERROR
 #include <setjmp.h>
 #endif /* M68K_EMULATE_ADDRESS_ERROR */
-
-/* ======================================================================== */
-/* ==================== ARCHITECTURE-DEPENDANT DEFINES ==================== */
-/* ======================================================================== */
 
 /* Check for > 32bit sizes */
 #if UINT_MAX > 0xffffffff
@@ -120,10 +113,6 @@
 
 
 
-/* ======================================================================== */
-/* ============================ GENERAL DEFINES =========================== */
-/* ======================================================================== */
-
 /* Exception Vectors handled by emulation */
 #define EXCEPTION_BUS_ERROR                2 /* This one is not emulated! */
 #define EXCEPTION_ADDRESS_ERROR            3 /* This one is partially emulated (doesn't stack a proper frame yet) */
@@ -173,12 +162,6 @@
 #define NULL ((void*)0)
 #endif
 
-/* ======================================================================== */
-/* ================================ MACROS ================================ */
-/* ======================================================================== */
-
-
-/* ---------------------------- General Macros ---------------------------- */
 
 /* Bit Isolation Macros */
 #define BIT_0(A)  ((A) & 0x00000001)
@@ -259,9 +242,10 @@
 	#define LSR_32(A, C) ((A) >> (C))
 	#define LSL_32(A, C) ((A) << (C))
 #else
-	/* We have to do this because the morons at ANSI decided that shifts
-     * by >= data size are undefined.
-     */
+	/*
+	 * We have to do this because the morons at ANSI decided that shifts
+	 * by >= data size are undefined.
+	 */
 	#define LSR_32(A, C) ((C) < 32 ? (A) >> (C) : 0)
 	#define LSL_32(A, C) ((C) < 32 ? (A) << (C) : 0)
 #endif /* M68K_INT_GT_32_BIT */
@@ -288,8 +272,6 @@
 #define ROR_33(A, C)                     (LSR_32(A, C) | LSL_32(A, 33-(C)))
 
 
-
-/* ------------------------------ CPU Access ------------------------------ */
 
 /* Access the CPU registers */
 #define CPU_TYPE         m68ki_cpu.cpu_type
@@ -360,8 +342,6 @@
 #define CALLBACK_INSTR_HOOK   m68ki_cpu.instr_hook_callback
 
 
-
-/* ----------------------------- Configuration ---------------------------- */
 
 /* These defines are dependant on the configuration defines in m68kconf.h */
 
@@ -589,8 +569,6 @@
 
 
 
-/* -------------------------- EA / Operand Access ------------------------- */
-
 /*
  * The general instruction format follows this pattern:
  * .... XXX. .... .YYY
@@ -659,8 +637,6 @@
 #define OPER_I_32()    m68ki_read_imm_32()
 
 
-
-/* --------------------------- Status Register ---------------------------- */
 
 /* Flag Calculation Macros */
 #define CFLAG_8(A) (A)
@@ -771,8 +747,6 @@
 
 
 
-/* ---------------------------- Cycle Counting ---------------------------- */
-
 #define ADD_CYCLES(A)    m68ki_remaining_cycles += (A)
 #define USE_CYCLES(A)    m68ki_remaining_cycles -= (A)
 #define SET_CYCLES(A)    m68ki_remaining_cycles = A
@@ -781,7 +755,7 @@
 
 
 
-/* ----------------------------- Read / Write ----------------------------- */
+/* Read / Write */
 
 /* Read from the current address space */
 #define m68ki_read_8(A)  m68ki_read_8_fc (A, FLAG_S | m68ki_get_address_space())
@@ -818,10 +792,6 @@
 #define m68ki_read_data_32(A) 	m68ki_read_32_fc(A, FLAG_S | FUNCTION_CODE_USER_DATA)
 
 
-
-/* ======================================================================== */
-/* =============================== PROTOTYPES ============================= */
-/* ======================================================================== */
 
 typedef union
 {
@@ -1026,14 +996,11 @@ INLINE void m68ki_check_interrupts(void);            /* ASG: check for interrupt
 char* m68ki_disassemble_quick(unsigned int pc, unsigned int cpu_type);
 
 
-/* ======================================================================== */
-/* =========================== UTILITY FUNCTIONS ========================== */
-/* ======================================================================== */
 
+/* Read Immediate */
 
-/* ---------------------------- Read Immediate ---------------------------- */
-
-/* Handles all immediate reads, does address error check, function code setting,
+/**
+ * Handles all immediate reads, does address error check, function code setting,
  * and prefetching if they are enabled in m68kconf.h
  */
 INLINE uint m68ki_read_imm_16(void)
@@ -1086,9 +1053,8 @@ INLINE uint m68ki_read_imm_32(void)
 
 
 
-/* ------------------------- Top level read/write ------------------------- */
-
-/* Handles all memory accesses (except for immediate reads if they are
+/**
+ * Handles all memory accesses (except for immediate reads if they are
  * configured to use separate functions in m68kconf.h).
  * All memory accesses must go through these top level functions.
  * These functions will also check for address error and set the function
@@ -1140,9 +1106,8 @@ INLINE void m68ki_write_32_pd_fc(uint address, uint fc, uint value)
 #endif
 
 
-/* --------------------- Effective Address Calculation -------------------- */
-
-/* The program counter relative addressing modes cause operands to be
+/**
+ * The program counter relative addressing modes cause operands to be
  * retrieved from program space, not data space.
  */
 INLINE uint m68ki_get_ea_pcdi(void)
@@ -1159,7 +1124,8 @@ INLINE uint m68ki_get_ea_pcix(void)
 	return m68ki_get_ea_ix(REG_PC);
 }
 
-/* Indexed addressing modes are encoded as follows:
+/**
+ * Indexed addressing modes are encoded as follows:
  *
  * Base instruction format:
  * F E D C B A 9 8 7 6 | 5 4 3 | 2 1 0
@@ -1273,7 +1239,9 @@ INLINE uint m68ki_get_ea_ix(uint An)
 }
 
 
-/* Fetch operands */
+/**
+ * Fetch operands
+ */
 INLINE uint OPER_AY_AI_8(void)  {uint ea = EA_AY_AI_8();  return m68ki_read_8(ea); }
 INLINE uint OPER_AY_AI_16(void) {uint ea = EA_AY_AI_16(); return m68ki_read_16(ea);}
 INLINE uint OPER_AY_AI_32(void) {uint ea = EA_AY_AI_32(); return m68ki_read_32(ea);}
@@ -1324,9 +1292,9 @@ INLINE uint OPER_PCIX_32(void)  {uint ea = EA_PCIX_32();  return m68ki_read_pcre
 
 
 
-/* ---------------------------- Stack Functions --------------------------- */
-
-/* Push/pull data from the stack */
+/**
+ * Push/pull data from the stack
+ */
 INLINE void m68ki_push_16(uint value)
 {
 	REG_SP = MASK_OUT_ABOVE_32(REG_SP - 2);
@@ -1352,7 +1320,8 @@ INLINE uint m68ki_pull_32(void)
 }
 
 
-/* Increment/decrement the stack as if doing a push/pull but
+/**
+ * Increment/decrement the stack as if doing a push/pull but
  * don't do any memory access.
  */
 INLINE void m68ki_fake_push_16(void)
@@ -1376,9 +1345,8 @@ INLINE void m68ki_fake_pull_32(void)
 }
 
 
-/* ----------------------------- Program Flow ----------------------------- */
-
-/* Jump to a new program location or vector.
+/**
+ * Jump to a new program location or vector.
  * These functions will also call the pc_changed callback if it was enabled
  * in m68kconf.h.
  */
@@ -1396,7 +1364,8 @@ INLINE void m68ki_jump_vector(uint vector)
 }
 
 
-/* Branch to a new memory location.
+/**
+ * Branch to a new memory location.
  * The 32-bit branch will call pc_changed if it was enabled in m68kconf.h.
  * So far I've found no problems with not calling pc_changed for 8 or 16
  * bit branches.
@@ -1419,9 +1388,8 @@ INLINE void m68ki_branch_32(uint offset)
 
 
 
-/* ---------------------------- Status Register --------------------------- */
-
-/* Set the S flag and change the active stack pointer.
+/**
+ * Set the S flag and change the active stack pointer.
  * Note that value MUST be 4 or 0.
  */
 INLINE void m68ki_set_s_flag(uint value)
@@ -1434,7 +1402,8 @@ INLINE void m68ki_set_s_flag(uint value)
 	REG_SP = REG_SP_BASE[FLAG_S | ((FLAG_S>>1) & FLAG_M)];
 }
 
-/* Set the S and M flags and change the active stack pointer.
+/**
+ * Set the S and M flags and change the active stack pointer.
  * Note that value MUST be 0, 2, 4, or 6 (bit2 = S, bit1 = M).
  */
 INLINE void m68ki_set_sm_flag(uint value)
@@ -1448,7 +1417,9 @@ INLINE void m68ki_set_sm_flag(uint value)
 	REG_SP = REG_SP_BASE[FLAG_S | ((FLAG_S>>1) & FLAG_M)];
 }
 
-/* Set the S and M flags.  Don't touch the stack pointer. */
+/**
+ * Set the S and M flags.  Don't touch the stack pointer.
+ */
 INLINE void m68ki_set_sm_flag_nosp(uint value)
 {
 	/* Set the S and M flags */
@@ -1457,7 +1428,9 @@ INLINE void m68ki_set_sm_flag_nosp(uint value)
 }
 
 
-/* Set the condition code register */
+/**
+ * Set the condition code register
+ */
 INLINE void m68ki_set_ccr(uint value)
 {
 	FLAG_X = BIT_4(value)  << 4;
@@ -1467,7 +1440,9 @@ INLINE void m68ki_set_ccr(uint value)
 	FLAG_C = BIT_0(value)  << 8;
 }
 
-/* Set the status register but don't check for interrupts */
+/**
+ * Set the status register but don't check for interrupts
+ */
 INLINE void m68ki_set_sr_noint(uint value)
 {
 	/* Mask out the "unimplemented" bits */
@@ -1481,7 +1456,8 @@ INLINE void m68ki_set_sr_noint(uint value)
 	m68ki_set_sm_flag((value >> 11) & 6);
 }
 
-/* Set the status register but don't check for interrupts nor
+/**
+ * Set the status register but don't check for interrupts nor
  * change the stack pointer
  */
 INLINE void m68ki_set_sr_noint_nosp(uint value)
@@ -1497,7 +1473,9 @@ INLINE void m68ki_set_sr_noint_nosp(uint value)
 	m68ki_set_sm_flag_nosp((value >> 11) & 6);
 }
 
-/* Set the status register and check for interrupts */
+/**
+ * Set the status register and check for interrupts
+ */
 INLINE void m68ki_set_sr(uint value)
 {
 	m68ki_set_sr_noint(value);
@@ -1505,9 +1483,9 @@ INLINE void m68ki_set_sr(uint value)
 }
 
 
-/* ------------------------- Exception Processing ------------------------- */
-
-/* Initiate exception processing */
+/**
+ * Initiate exception processing
+ */
 INLINE uint m68ki_init_exception(void)
 {
 	/* Save the old status register */
@@ -1522,14 +1500,17 @@ INLINE uint m68ki_init_exception(void)
 	return sr;
 }
 
-/* 3 word stack frame (68000 only) */
+/**
+ * 3 word stack frame (68000 only)
+ */
 INLINE void m68ki_stack_frame_3word(uint pc, uint sr)
 {
 	m68ki_push_32(pc);
 	m68ki_push_16(sr);
 }
 
-/* Format 0 stack frame.
+/**
+ * Format 0 stack frame.
  * This is the standard stack frame for 68010+.
  */
 INLINE void m68ki_stack_frame_0000(uint pc, uint sr, uint vector)
@@ -1545,7 +1526,8 @@ INLINE void m68ki_stack_frame_0000(uint pc, uint sr, uint vector)
 	m68ki_push_16(sr);
 }
 
-/* Format 1 stack frame (68020).
+/**
+ * Format 1 stack frame (68020).
  * For 68020, this is the 4 word throwaway frame.
  */
 INLINE void m68ki_stack_frame_0001(uint pc, uint sr, uint vector)
@@ -1555,7 +1537,8 @@ INLINE void m68ki_stack_frame_0001(uint pc, uint sr, uint vector)
 	m68ki_push_16(sr);
 }
 
-/* Format 2 stack frame.
+/**
+ * Format 2 stack frame.
  * This is used only by 68020 for trap exceptions.
  */
 INLINE void m68ki_stack_frame_0010(uint sr, uint vector)
@@ -1567,7 +1550,8 @@ INLINE void m68ki_stack_frame_0010(uint sr, uint vector)
 }
 
 
-/* Bus error stack frame (68000 only).
+/**
+ * Bus error stack frame (68000 only).
  */
 INLINE void m68ki_stack_frame_buserr(uint sr)
 {
@@ -1575,23 +1559,26 @@ INLINE void m68ki_stack_frame_buserr(uint sr)
 	m68ki_push_16(sr);
 	m68ki_push_16(REG_IR);
 	m68ki_push_32(m68ki_aerr_address);	/* access address */
-	/* 0 0 0 0 0 0 0 0 0 0 0 R/W I/N FC
-     * R/W  0 = write, 1 = read
-     * I/N  0 = instruction, 1 = not
-     * FC   3-bit function code
-     */
+	/*
+	 * 0 0 0 0 0 0 0 0 0 0 0 R/W I/N FC
+	 * R/W  0 = write, 1 = read
+	 * I/N  0 = instruction, 1 = not
+	 * FC   3-bit function code
+	 */
 	m68ki_push_16(m68ki_aerr_write_mode | CPU_INSTR_MODE | m68ki_aerr_fc);
 }
 
-/* Format 8 stack frame (68010).
+/**
+ * Format 8 stack frame (68010).
  * 68010 only.  This is the 29 word bus/address error frame.
  */
 void m68ki_stack_frame_1000(uint pc, uint sr, uint vector)
 {
-	/* VERSION
-     * NUMBER
-     * INTERNAL INFORMATION, 16 WORDS
-     */
+	/*
+	 * VERSION
+	 * NUMBER
+	 * INTERNAL INFORMATION, 16 WORDS
+	 */
 	m68ki_fake_push_32();
 	m68ki_fake_push_32();
 	m68ki_fake_push_32();
@@ -1635,7 +1622,8 @@ void m68ki_stack_frame_1000(uint pc, uint sr, uint vector)
 	m68ki_push_16(sr);
 }
 
-/* Format A stack frame (short bus fault).
+/**
+ * Format A stack frame (short bus fault).
  * This is used only by 68020 for bus fault and address error
  * if the error happens at an instruction boundary.
  * PC stacked is address of next instruction.
@@ -1682,7 +1670,8 @@ void m68ki_stack_frame_1010(uint sr, uint vector, uint pc)
 	m68ki_push_16(sr);
 }
 
-/* Format B stack frame (long bus fault).
+/**
+ * Format B stack frame (long bus fault).
  * This is used only by 68020 for bus fault and address error
  * if the error happens during instruction execution.
  * PC stacked is address of instruction in progress.
@@ -1755,7 +1744,8 @@ void m68ki_stack_frame_1011(uint sr, uint vector, uint pc)
 }
 
 
-/* Used for Group 2 exceptions.
+/**
+ * Used for Group 2 exceptions.
  * These stack a type 2 frame on the 020.
  */
 INLINE void m68ki_exception_trap(uint vector)
@@ -1773,7 +1763,9 @@ INLINE void m68ki_exception_trap(uint vector)
 	USE_CYCLES(CYC_EXCEPTION[vector]);
 }
 
-/* Trap#n stacks a 0 frame but behaves like group2 otherwise */
+/**
+ * Trap#n stacks a 0 frame but behaves like group2 otherwise
+ */
 INLINE void m68ki_exception_trapN(uint vector)
 {
 	uint sr = m68ki_init_exception();
@@ -1784,7 +1776,9 @@ INLINE void m68ki_exception_trapN(uint vector)
 	USE_CYCLES(CYC_EXCEPTION[vector]);
 }
 
-/* Exception for trace mode */
+/**
+ * Exception for trace mode
+ */
 INLINE void m68ki_exception_trace(void)
 {
 	uint sr = m68ki_init_exception();
@@ -1811,7 +1805,9 @@ INLINE void m68ki_exception_trace(void)
 	USE_CYCLES(CYC_EXCEPTION[EXCEPTION_TRACE]);
 }
 
-/* Exception for privilege violation */
+/**
+ * Exception for privilege violation
+ */
 INLINE void m68ki_exception_privilege_violation(void)
 {
 	uint sr = m68ki_init_exception();
@@ -1830,7 +1826,9 @@ INLINE void m68ki_exception_privilege_violation(void)
 	USE_CYCLES(CYC_EXCEPTION[EXCEPTION_PRIVILEGE_VIOLATION] - CYC_INSTRUCTION[REG_IR]);
 }
 
-/* Exception for A-Line instructions */
+/**
+ * Exception for A-Line instructions
+ */
 INLINE void m68ki_exception_1010(void)
 {
 	uint sr;
@@ -1848,7 +1846,9 @@ INLINE void m68ki_exception_1010(void)
 	USE_CYCLES(CYC_EXCEPTION[EXCEPTION_1010] - CYC_INSTRUCTION[REG_IR]);
 }
 
-/* Exception for F-Line instructions */
+/**
+ * Exception for F-Line instructions
+ */
 INLINE void m68ki_exception_1111(void)
 {
 	uint sr;
@@ -1867,7 +1867,9 @@ INLINE void m68ki_exception_1111(void)
 	USE_CYCLES(CYC_EXCEPTION[EXCEPTION_1111] - CYC_INSTRUCTION[REG_IR]);
 }
 
-/* Exception for illegal instructions */
+/**
+ * Exception for illegal instructions
+ */
 INLINE void m68ki_exception_illegal(void)
 {
 	uint sr;
@@ -1892,7 +1894,9 @@ INLINE void m68ki_exception_illegal(void)
 	USE_CYCLES(CYC_EXCEPTION[EXCEPTION_ILLEGAL_INSTRUCTION] - CYC_INSTRUCTION[REG_IR]);
 }
 
-/* Exception for format errror in RTE */
+/**
+ * Exception for format errror in RTE
+ */
 INLINE void m68ki_exception_format_error(void)
 {
 	uint sr = m68ki_init_exception();
@@ -1903,15 +1907,18 @@ INLINE void m68ki_exception_format_error(void)
 	USE_CYCLES(CYC_EXCEPTION[EXCEPTION_FORMAT_ERROR] - CYC_INSTRUCTION[REG_IR]);
 }
 
-/* Exception for address error */
+/**
+ * Exception for address error
+ */
 INLINE void m68ki_exception_address_error(void)
 {
 	uint sr = m68ki_init_exception();
 
-	/* If we were processing a bus error, address error, or reset,
-     * this is a catastrophic failure.
-     * Halt the CPU
-     */
+	/*
+	 * If we were processing a bus error, address error, or reset,
+	 * this is a catastrophic failure.
+	 * Halt the CPU
+	 */
 	if(CPU_RUN_MODE == RUN_MODE_BERR_AERR_RESET)
 	{
 m68k_read_memory_8(0x00ffff01);
@@ -1930,7 +1937,9 @@ m68k_read_memory_8(0x00ffff01);
 }
 
 
-/* Service an interrupt request and start exception processing */
+/**
+ * Service an interrupt request and start exception processing
+ */
 void m68ki_exception_interrupt(uint int_level)
 {
 	uint vector;
@@ -2003,7 +2012,9 @@ void m68ki_exception_interrupt(uint int_level)
 }
 
 
-/* ASG: Check for interrupts */
+/**
+ * ASG: Check for interrupts
+ */
 INLINE void m68ki_check_interrupts(void)
 {
 	if(CPU_INT_LEVEL > FLAG_INT_MASK)
@@ -2011,9 +2022,5 @@ INLINE void m68ki_check_interrupts(void)
 }
 
 
-
-/* ======================================================================== */
-/* ============================== END OF FILE ============================= */
-/* ======================================================================== */
 
 #endif /* M68KCPU__HEADER */

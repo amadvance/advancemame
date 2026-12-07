@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*********************************************************************
-
-	mess.h
-
-	Core MESS headers
-
-*********************************************************************/
+/*
+ * Core MESS headers
+ */
 
 #ifndef MESS_H
 #define MESS_H
@@ -22,22 +18,16 @@
 
 
 
-/***************************************************************************
-
-	Constants
-
-***************************************************************************/
-
 #define LCD_FRAMES_PER_SECOND	30
 
 
 
-/**************************************************************************/
-
-/* MESS_DEBUG is a debug switch (for developers only) for
-   debug code, which should not be found in distributions, like testdrivers,...
-   contrary to MAME_DEBUG, NDEBUG it should not be found in the makefiles of distributions
-   use it in your private root makefile */
+/*
+ * MESS_DEBUG is a debug switch (for developers only) for
+ * debug code, which should not be found in distributions, like testdrivers,...
+ * contrary to MAME_DEBUG, NDEBUG it should not be found in the makefiles of distributions
+ * use it in your private root makefile
+ */
 /* #define MESS_DEBUG */
 
 #ifndef bool
@@ -49,15 +39,11 @@
 #define DECL_SPEC
 #endif
 
-/***************************************************************************/
-
 void showmessinfo(void);
 
 UINT32 hash_data_extract_crc32(const char *d);
 
 
-
-/***************************************************************************/
 
 #if HAS_WAVE
 int tapecontrol(int selected);
@@ -74,7 +60,7 @@ void tapecontrol_gettime(char *timepos, size_t timepos_size, mess_image *img, in
 /* runs checks to see if device code is proper */
 int mess_validitychecks(void);
 
-/* these are called from mame.c*/
+/* these are called from mame.c */
 int devices_init(const game_driver *gamedrv);
 
 void mess_config_init(void);
@@ -87,15 +73,12 @@ enum
 	OSD_FOPEN_RW_CREATE
 };
 
-/* --------------------------------------------------------------------------------------------- */
-
-/* This call is used to return the next compatible driver with respect to
+/*
+ * This call is used to return the next compatible driver with respect to
  * software images.  It is usable both internally and from front ends
  */
 const game_driver *mess_next_compatible_driver(const game_driver *drv);
 int mess_count_compatible_drivers(const game_driver *drv);
-
-/* --------------------------------------------------------------------------------------------- */
 
 /* RAM configuration calls */
 extern UINT32 mess_ram_size;
@@ -114,8 +97,6 @@ int			ram_validate_option(void);
 void		ram_dump(const char *filename);
 
 UINT8 *memory_install_ram8_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t ram_offset, int bank);
-
-/* --------------------------------------------------------------------------------------------- */
 
 /* dummy read handlers */
  READ8_HANDLER(return8_00);

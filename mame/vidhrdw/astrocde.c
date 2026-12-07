@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria, Mike Coates, Frank Palazzolo, Aaron Giles
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "artwork.h"
@@ -27,14 +23,16 @@ UINT8 *wow_videoram;
 static UINT8 magic_expand_color, magic_control, magic_expand_count, magic_shift_leftover;
 static UINT8 collision;
 
-/* This value affects the star layout, the value is correct since
-   it is mentioned in the docs and perfectly matches screen shots.
+/*
+ * This value affects the star layout, the value is correct since
+ * it is mentioned in the docs and perfectly matches screen shots.
  */
 #define CLOCKS_PER_LINE 455
 
-/* This value affects the star blinking and the sparkle patterns.
-   It is just a guess, aiming to a supposed 60Hz refresh rate, and has
-   not been verified.
+/*
+ * This value affects the star blinking and the sparkle patterns.
+ * It is just a guess, aiming to a supposed 60Hz refresh rate, and has
+ * not been verified.
  */
 #define CLOCKS_PER_FRAME (CLOCKS_PER_LINE*262)
 
@@ -73,13 +71,13 @@ PALETTE_INIT( astrocde )
 	float dimmest   = 0.0;
 	float C = 0.75;			/* Approx. Chroma intensity */
 
-	/* The astrocade has a 256 color palette                 */
-	/* 32 colors, with 8 luminance levels for each color     */
-	/* The 32 colors circle around the YUV color space,      */
+	/* The astrocade has a 256 color palette */
+	/* 32 colors, with 8 luminance levels for each color */
+	/* The 32 colors circle around the YUV color space, */
 	/* with the exception of the first 8 which are grayscale */
 
-	/* Note: to simulate a B&W monitor, set C=0 and all      */
-	/*       colors will appear as the first 8 grayscales    */
+	/* Note: to simulate a B&W monitor, set C=0 and all */
+	/* colors will appear as the first 8 grayscales */
 
 	for(i=0;i<32;i++)
 	{
@@ -122,10 +120,6 @@ PALETTE_INIT( astrocde )
 }
 
 
-
-/****************************************************************************
- * Scanline Interrupt System
- ****************************************************************************/
 
 static UINT8 NextScanInt=0;			/* Normal */
 static UINT8 CurrentScan=0;
@@ -206,10 +200,9 @@ INTERRUPT_GEN( wow_interrupt )
 		cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, interrupt_vector);
 }
 
-/****************************************************************************
+/**
  * Gorf - Interrupt routine and Timer hack
- ****************************************************************************/
-
+ */
 INTERRUPT_GEN( gorf_interrupt )
 {
 	interrupt_common();
@@ -228,8 +221,6 @@ INTERRUPT_GEN( gorf_interrupt )
 	}
 }
 
-/* ======================================================================= */
-
 READ8_HANDLER( wow_video_retrace_r )
 {
 	return CurrentScan;
@@ -246,8 +237,9 @@ READ8_HANDLER( wow_intercept_r )
 }
 
 
-/* Switches color registers at this zone - 40 zones (NOT USED) */
-
+/**
+ * Switches color registers at this zone - 40 zones (NOT USED)
+ */
 WRITE8_HANDLER( astrocde_colour_split_w )
 {
 	colorsplit[CurrentScan] = 2 * (data & 0x3f);
@@ -256,9 +248,10 @@ WRITE8_HANDLER( astrocde_colour_split_w )
 }
 
 
-/* This selects commercial (high res, arcade) or
-                  consumer (low res, astrocade) mode */
-
+/**
+ * This selects commercial (high res, arcade) or
+ *                consumer (low res, astrocade) mode
+ */
 WRITE8_HANDLER( astrocde_mode_w )
 {
 }
@@ -376,7 +369,9 @@ READ8_HANDLER( profpac_videoram_r )
 		return ((temp>>8)&0xc0) + ((temp>>6)&0x30) + ((temp>>4)&0x0c) + ((temp>>2)&0x03);
 }
 
-/* All this information comes from decoding the PLA at U39 on the screen ram board */
+/**
+ * All this information comes from decoding the PLA at U39 on the screen ram board
+ */
 WRITE8_HANDLER( profpac_videoram_w )
 {
 	UINT16 address = profpac_write_page*0x4000 + offset;
@@ -584,12 +579,15 @@ WRITE8_HANDLER( wow_magicram_w )
 
 
 static int src;
-static int mode;	/*  bit 0 = direction
-                        bit 1 = expand mode
-                        bit 2 = constant
-                        bit 3 = flush
-                        bit 4 = flip
-                        bit 5 = flop */
+static int mode;
+/*
+ * bit 0 = direction
+ * bit 1 = expand mode
+ * bit 2 = constant
+ * bit 3 = flush
+ * bit 4 = flip
+ * bit 5 = flop
+ */
 static int skip;	/* bytes to skip after row copy */
 static int dest;
 static int length;	/* row length */
@@ -626,13 +624,10 @@ WRITE8_HANDLER( astrocde_pattern_board_w )
 	{
 		int i,j;
 
-#ifdef VERBOSE
-//      logerror("%04x: blit src %04x mode %02x skip %d dest %04x length %d loops %d\n",
-//          activecpu_get_pc(),src,mode,skip,dest,length,loops);
-#endif
-
-		/* Kludge: have to steal some cycles from the Z80 otherwise text
-           scrolling in Gorf is too fast. */
+		/*
+		 * Kludge: have to steal some cycles from the Z80 otherwise text
+		 * scrolling in Gorf is too fast.
+		 */
 		activecpu_adjust_icount(- 4 * (length+1) * (loops+1));
 
 		for (i = 0; i <= loops;i++)
@@ -734,7 +729,8 @@ static void init_star_field(void)
 }
 
 
-/* GORF Special Registers
+/**
+ * GORF Special Registers
  *
  * These are data writes, done by IN commands
  *
@@ -760,9 +756,7 @@ static void init_star_field(void)
  *   5 Space Avanger Lamp
  *   6
  *   7 ?
- *
  */
-
 READ8_HANDLER( gorf_io_1_r )
 {
 	UINT8 data = offset >> 8;
@@ -813,7 +807,8 @@ READ8_HANDLER( gorf_io_2_r )
 	return 0;
 }
 
-/* Wizard of Wor Special Registers
+/**
+ * Wizard of Wor Special Registers
  *
  * These are data writes, done by IN commands
  *
@@ -829,9 +824,7 @@ READ8_HANDLER( gorf_io_2_r )
  *   5 Sparkle 3
  *   6 n.c.
  *   7 coin counter
- *
  */
-
 READ8_HANDLER( wow_io_r )
 {
 	UINT8 data = offset >> 8;
@@ -885,8 +878,6 @@ void astrocade_state_save_register(void)
 	state_save_register_global(loops);
 }
 
-/****************************************************************************/
-
 VIDEO_START( astrocde )
 {
 	astrocde_videoram_r = wow_videoram_r;
@@ -913,8 +904,6 @@ VIDEO_START( astrocde_stars )
 
 	return res;
 }
-
-/****************************************************************************/
 
 void wow_update_line(mame_bitmap *bitmap,int line)
 {

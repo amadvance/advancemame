@@ -1,33 +1,31 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/***************************************************************************
-
- h83002.c: Hitachi H8/3002 microcontroller emulator
-
- Original by The_Author & DynaChicken for the ZiNc emulator.
-
- Rewrite for MAME by R. Belmont, including...
-   - Changed types to MAME standards
-   - Added MAME cpuintrf glue
-   - Put all per-CPU state in a struct
-   - Fixed ADD flag calcs
-   - Added support for all 8 flag bits
-   - Added cycle timing (probably not right yet)
-   - Fixed and optimized interrupt handling
-   - Optimized main execution loop
-   - Added new opcodes for ND-1 and System 23 BIOS programs
-   - Improved I/O and timer support
-   - Fixed major error in 7Cxx/7Dxx series bit opcodes where the wrong
-     instructions were being picked.
-
- TS 20060412 Added exts.l, sub.l, divxs.w (buggy), jsr @reg, rotxl.l reg, mov.l @(adr, reg), reg
-
- Note: The H8/3000 series is normally back-compatible to the 8-bit H8/300,
- but the 3002 does not include "emulation mode" - it always runs in full
- 16/32-bit ("advanced") mode.  So this core is not suitable for general
- H8/300 emulation.
-
-****************************************************************************/
+/*
+ * Hitachi H8/3002 microcontroller emulator
+ *
+ * Original by The_Author & DynaChicken for the ZiNc emulator.
+ *
+ * Rewrite for MAME by R. Belmont, including...
+ *   - Changed types to MAME standards
+ *   - Added MAME cpuintrf glue
+ *   - Put all per-CPU state in a struct
+ *   - Fixed ADD flag calcs
+ *   - Added support for all 8 flag bits
+ *   - Added cycle timing (probably not right yet)
+ *   - Fixed and optimized interrupt handling
+ *   - Optimized main execution loop
+ *   - Added new opcodes for ND-1 and System 23 BIOS programs
+ *   - Improved I/O and timer support
+ *   - Fixed major error in 7Cxx/7Dxx series bit opcodes where the wrong
+ *     instructions were being picked.
+ *
+ * TS 20060412 Added exts.l, sub.l, divxs.w (buggy), jsr @reg, rotxl.l reg, mov.l @(adr, reg), reg
+ *
+ * Note: The H8/3000 series is normally back-compatible to the 8-bit H8/300,
+ * but the 3002 does not include "emulation mode" - it always runs in full
+ * 16/32-bit ("advanced") mode.  So this core is not suitable for general
+ * H8/300 emulation.
+ */
 
 #include "debugger.h"
 #include "h83002.h"
@@ -40,9 +38,11 @@
 #define h8_mem_write8(x, y)  program_write_byte_16be(x, y)
 #define h8_mem_write16(x, y) program_write_word_16be(x, y)
 
-// timing macros
-// note: we assume a system 12 - type setup where external access is 3+1 states
-// timing will be off somewhat for other configurations.
+/*
+ * timing macros
+ * note: we assume a system 12 - type setup where external access is 3+1 states
+ * timing will be off somewhat for other configurations.
+ */
 #define H8_IFETCH_TIMING(x)	h8_cyccnt -= (x) * 4;
 #define H8_BRANCH_TIMING(x)	h8_cyccnt -= (x) * 4;
 #define H8_STACK_TIMING(x)	h8_cyccnt -= (x) * 4;
@@ -165,8 +165,8 @@ static UINT8 h8_bist8(UINT8 src, UINT8 dst);
 static UINT8 h8_bset8(UINT8 src, UINT8 dst);
 static UINT8 h8_bclr8(UINT8 src, UINT8 dst);
 static void h8_btst8(UINT8 src, UINT8 dst);
-static void h8_bld8(UINT8 src, UINT8 dst); // loads to carry
-static void h8_bor8(UINT8 src, UINT8 dst); // result in carry
+static void h8_bld8(UINT8 src, UINT8 dst); /* loads to carry */
+static void h8_bor8(UINT8 src, UINT8 dst); /* result in carry */
 static void h8_bxor8(UINT8 src, UINT8 dst);
 
 static INT32 h8_mulxs16(INT16 src, INT16 dst);
@@ -360,7 +360,7 @@ static void h8_reset(void)
 	h8.pc = h8_mem_read32(0) & 0xffffff;
 	change_pc(h8.pc);
 
-	// disable timers
+	/* disable timers */
 	h8.h8TSTR = 0;
 
 	h8_itu_reset();
@@ -368,20 +368,22 @@ static void h8_reset(void)
 
 static void h8_GenException(UINT8 vectornr)
 {
-	// push PC on stack
-	// extended mode stack push!
+	/*
+	 * push PC on stack
+	 * extended mode stack push!
+	 */
 	h8_setreg32(H8_SP, h8_getreg32(H8_SP)-4);
 	h8_mem_write32(h8_getreg32(H8_SP), h8.pc);
-	// push ccr
+	/* push ccr */
 	h8_setreg32(H8_SP, h8_getreg32(H8_SP)-2);
 	h8_mem_write16(h8_getreg32(H8_SP), h8_get_ccr());
 
-	// generate address from vector
+	/* generate address from vector */
 	h8_set_ccr(h8_get_ccr() | ((h8.per_regs[0xf2] & 8) ? 0x80 : 0xc0));
 	h8.pc = h8_mem_read32(vectornr * 4) & 0xffffff;
 	change_pc(h8.pc);
 
-	// I couldn't find timing info for exceptions, so this is a guess (based on JSR/BSR)
+	/* I couldn't find timing info for exceptions, so this is a guess (based on JSR/BSR) */
 	H8_IFETCH_TIMING(2);
 	H8_STACK_TIMING(2);
 }
@@ -419,39 +421,41 @@ static void h8_check_irqs(void)
 		}
 	}
 
-	// any interrupts wanted and can accept ?
+	/* any interrupts wanted and can accept ? */
 	if(((h8.h8_IRQrequestH != 0) || (h8.h8_IRQrequestL != 0)) && (lv >= 0))
 	{
 		UINT8 bit, source;
-		// which one ?
+		/* which one ? */
 		for(bit = 0, source = 0xff; source == 0xff && bit < 32; bit++)
 		{
 			if( h8.h8_IRQrequestL & (1<<bit) )
 			{
 				if (h8_get_priority(bit) >= lv)
 				{
-					// mask off
+					/* mask off */
 					h8.h8_IRQrequestL &= ~(1<<bit);
 					source = bit;
 				}
 			}
 		}
-		// which one ?
+		/* which one ? */
 		for(bit = 0; source == 0xff && bit < 32; bit++)
 		{
 			if( h8.h8_IRQrequestH & (1<<bit) )
 			{
 				if (h8_get_priority(bit + 32) >= lv)
 				{
-					// mask off
+					/* mask off */
 					h8.h8_IRQrequestH &= ~(1<<bit);
 					source = bit + 32;
 				}
 			}
 		}
 
-		// call the MAME callback if it's one of the 6
-		// external IRQs
+		/*
+		 * call the MAME callback if it's one of the 6
+		 * external IRQs
+		 */
 		if (source >= 12 && source <= 17)
 		{
 			(*h8.irq_cb)(source - 12 + H8_IRQ0);
@@ -489,24 +493,24 @@ static int h8_execute(int cycles)
 			h8_group1(opcode);
 			break;
 		case 0x2:
-			// mov.b @xx:8, Rd (abs)
+			/* mov.b @xx:8, Rd (abs) */
 			dstreg = (opcode>>8) & 0xf;
 			udata8 = h8_mem_read8(0xffff00+(opcode & 0xff));
-			h8_mov8(udata8); // flags calculation, dont care about others
+			h8_mov8(udata8); /* flags calculation, dont care about others */
 			h8_setreg8(dstreg, udata8);
 			H8_IFETCH_TIMING(1);
 			break;
-		case 0x3: // pass
-			// mov.b Rs, @xx:8 (abs)
+		case 0x3: /* pass */
+			/* mov.b Rs, @xx:8 (abs) */
 			srcreg = (opcode>>8) & 0xf;
 			udata8 = h8_getreg8(srcreg);
-			h8_mov8(udata8); // flags calculation, dont care about others
+			h8_mov8(udata8); /* flags calculation, dont care about others */
 			h8_mem_write8(0xffff00+(opcode & 0xff), udata8);
 			H8_IFETCH_TIMING(1);
 			H8_BYTE_TIMING(1, 0xffff00+(opcode & 0xff));
 			break;
 		case 0x4:
-			// bcc @xx:8
+			/* bcc @xx:8 */
 			sdata8 = (opcode & 0xff);
 			if( h8_branch((opcode >> 8) & 0xf) == 1)h8.pc += sdata8;
 			change_pc(h8.pc);
@@ -521,55 +525,55 @@ static int h8_execute(int cycles)
 			h8_group7(opcode);
 			break;
 		case 0x8:
-			// add.b #xx:8, Rd
+			/* add.b #xx:8, Rd */
 			dstreg = (opcode>>8) & 0xf;
 			udata8 = h8_add8(opcode & 0xff, h8_getreg8(dstreg));
 			h8_setreg8(dstreg, udata8);
 			H8_IFETCH_TIMING(1)
 			break;
 		case 0x9:
-			// addx.b #xx:8, Rd
+			/* addx.b #xx:8, Rd */
 			dstreg = (opcode>>8) & 0xf;
 			udata8 = h8_addx8(opcode & 0xff, h8_getreg8(dstreg));
 			h8_setreg8(dstreg, udata8);
 			H8_IFETCH_TIMING(1)
 			break;
 		case 0xa:
-			// cmp.b #xx:8, Rd
+			/* cmp.b #xx:8, Rd */
 			dstreg = (opcode>>8) & 0xf;
 			h8_cmp8(opcode & 0xff, h8_getreg8(dstreg));
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0xb:
-			// subx.b #xx:8, Rd
+			/* subx.b #xx:8, Rd */
 			dstreg = (opcode>>8) & 0xf;
 			udata8 = h8_subx8(opcode & 0xff, h8_getreg8(dstreg));
 			h8_setreg8(dstreg, udata8);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0xc:
-			// or.b #xx:8, Rd
+			/* or.b #xx:8, Rd */
 			dstreg = (opcode>>8) & 0xf;
 			udata8 = h8_or8(opcode & 0xff, h8_getreg8(dstreg));
 			h8_setreg8(dstreg, udata8);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0xd:
-			// xor.b #xx:8, Rd
+			/* xor.b #xx:8, Rd */
 			dstreg = (opcode>>8) & 0xf;
 			udata8 = h8_xor8(opcode & 0xff, h8_getreg8(dstreg));
 			h8_setreg8(dstreg, udata8);
 			H8_IFETCH_TIMING(1);
 			break;
-		case 0xe: // pass
-			// and.b #xx:8, Rd
+		case 0xe: /* pass */
+			/* and.b #xx:8, Rd */
 			dstreg = (opcode>>8) & 0xf;
 			udata8 = h8_and8(opcode & 0xff, h8_getreg8(dstreg));
 			h8_setreg8(dstreg, udata8);
 			H8_IFETCH_TIMING(1)
 			break;
-		case 0xf: // pass
-			// mov.b #xx:8, Rd
+		case 0xf: /* pass */
+			/* mov.b #xx:8, Rd */
 			dstreg = (opcode>>8) & 0xf;
 			udata8 = h8_mov8(opcode & 0xff);
 			h8_setreg8(dstreg, udata8);
@@ -592,11 +596,11 @@ static void h8_group0(UINT16 opcode)
 	switch((opcode>>8)&0xf)
 	{
 	case 0:
-		// nop
+		/* nop */
 		H8_IFETCH_TIMING(1);
 		break;
 	case 0x1:
-		// 010x  where x should always be 0!
+		/* 010x  where x should always be 0! */
 		if((opcode & 0xf) != 0)
 		{
 			h8.h8err = 1;
@@ -604,8 +608,8 @@ static void h8_group0(UINT16 opcode)
 		}
 		switch((opcode>>4) & 0xf)
 		{
-			// 0100 mov.l prefix
-		case 0xf:     // and.l Rn, Rn
+			/* 0100 mov.l prefix */
+		case 0xf:     /* and.l Rn, Rn */
 			ext16 = h8_mem_read16(h8.pc);
 			h8.pc += 2;
 			if (ext16 & 0x88)
@@ -643,7 +647,7 @@ static void h8_group0(UINT16 opcode)
 			case 0x69:
 				if((ext16 & 0x80) == 0x80)
 				{
-					// mov.l rx, @rx
+					/* mov.l rx, @rx */
 					udata32 = h8_mov32(h8_getreg32(ext16 & 7));
 					h8_mem_write32(h8_getreg32((ext16 >> 4) & 7), udata32);
 					H8_IFETCH_TIMING(2);
@@ -651,7 +655,7 @@ static void h8_group0(UINT16 opcode)
 				}
 				else
 				{
-					// mov.l @rx, rx
+					/* mov.l @rx, rx */
 					udata32 = h8_mem_read32(h8_getreg32( (ext16 >> 4) &7));
 					h8_mov32(udata32);
 					h8_setreg32(ext16 & 7, udata32);
@@ -660,25 +664,25 @@ static void h8_group0(UINT16 opcode)
 				}
 				break;
 			case 0x6b:
-				// mov.l rx, @xx / mov.l @xx, rx
+				/* mov.l rx, @xx / mov.l @xx, rx */
 				switch((ext16 >> 4)&0xf)
 				{
 				case 0x2:
-					// mov.l @aa:24, erx
+					/* mov.l @aa:24, erx */
 					address24=h8_mem_read32(h8.pc);
 					h8.pc += 4;
 					udata32=h8_mem_read32(address24);
-					h8_mov32(udata32); // flags only
+					h8_mov32(udata32); /* flags only */
 					h8_setreg32(ext16 & 0x7, udata32);
 					H8_IFETCH_TIMING(4);
 					H8_WORD_TIMING(2, address24);
 					break;
 				case 0xa:
-					// mov.l erx, @aa:24
+					/* mov.l erx, @aa:24 */
 					address24=h8_mem_read32(h8.pc);
 					h8.pc += 4;
 					udata32=h8_getreg32(ext16 & 0x7);
-					h8_mov32(udata32); // flags only
+					h8_mov32(udata32); /* flags only */
 					h8_mem_write32(address24, udata32);
 					H8_IFETCH_TIMING(4);
 					H8_WORD_TIMING(2, address24);
@@ -691,7 +695,7 @@ static void h8_group0(UINT16 opcode)
 			case 0x6d:
 				if(ext16 & 0x80)
 				{
-					// mov.l rs, @-erd
+					/* mov.l rs, @-erd */
 					srcreg = (ext16>>4)&7;
 					h8_setreg32(srcreg, h8_getreg32(srcreg)-4);
 					address24 = h8_getreg32(srcreg) & 0xffffff;
@@ -703,7 +707,7 @@ static void h8_group0(UINT16 opcode)
 				}
 				else
 				{
-					// mov.l @ers+, rd
+					/* mov.l @ers+, rd */
 					srcreg = (ext16 >>4)&7;
 					address24 = h8_getreg32(srcreg) & 0xffffff;
 					h8_setreg32(srcreg, h8_getreg32(srcreg)+4);
@@ -716,8 +720,8 @@ static void h8_group0(UINT16 opcode)
 				h8_mov32(udata32);
 				break;
 			case 0x6f:
-				// mov.l @(displ16 + Rs), rd
-				sdata16=h8_mem_read16(h8.pc); // sign extend displacements !
+				/* mov.l @(displ16 + Rs), rd */
+				sdata16=h8_mem_read16(h8.pc); /* sign extend displacements ! */
 				h8.pc += 2;
 				address24 = (h8_getreg32((ext16 >> 4)&7)) & 0xffffff;
 				address24 += sdata16;
@@ -736,10 +740,12 @@ static void h8_group0(UINT16 opcode)
 				h8_mov32(udata32);
 				break;
 			case 0x78:
-				// prefix for
-				// mov.l (@aa:x, rx), Rx
+				/*
+				 * prefix for
+				 * mov.l (@aa:x, rx), Rx
+				 */
 
-				//00000A10 010078606B2600201AC2 MOV.L   @($00201AC2,ER6),ER6
+				/* 00000A10 010078606B2600201AC2 MOV.L   @($00201AC2,ER6),ER6 */
 				if((ext16&0xf)==0)
 				{
 					address24 = h8_getreg32((ext16>>4) & 0x7);
@@ -770,7 +776,7 @@ static void h8_group0(UINT16 opcode)
 			}
 			break;
 		case 0xc:
-			// mulxs
+			/* mulxs */
 			ext16 = h8_mem_read16(h8.pc);
 			h8.pc+=2;
 			if(((ext16>>8) & 0xf) == 0)
@@ -794,7 +800,7 @@ static void h8_group0(UINT16 opcode)
 			break;
 
 		case 0xd:
-			//divxs - probbaly buggy (flags?)
+			/* divxs - probbaly buggy (flags?) */
 			ext16 = h8_mem_read16(h8.pc);
 			h8.pc+=2;
 			if(((ext16>>8) & 0xf) == 0)
@@ -824,7 +830,7 @@ static void h8_group0(UINT16 opcode)
 		}
 		break;
 	case 0x2:
-		// stc ccr, rd
+		/* stc ccr, rd */
 		if(((opcode>>4) & 0xf) == 0)
 		{
 			h8_setreg8(opcode & 0xf, h8_get_ccr());
@@ -837,7 +843,7 @@ static void h8_group0(UINT16 opcode)
 		}
 		break;
 	case 0x3:
-		// ldc rd, ccr
+		/* ldc rd, ccr */
 		if(((opcode>>4) & 0xf) == 0)
 		{
 			udata8 = h8_getreg8(opcode & 0xf);
@@ -850,34 +856,34 @@ static void h8_group0(UINT16 opcode)
 			h8.h8err = 1;
 		}
 		break;
-	case 0x4: // pass
-		// orc
+	case 0x4: /* pass */
+		/* orc */
 		udata8 = h8_or8(opcode & 0xff, h8_get_ccr());
 		h8_set_ccr(udata8);
 		H8_IFETCH_TIMING(1);
 		break;
 	case 0x6:
-		// andc
+		/* andc */
 		udata8 = h8_and8(opcode & 0xff, h8_get_ccr());
 		h8_set_ccr(udata8);
 		H8_IFETCH_TIMING(1)
 		break;
-		// ldc
+		/* ldc */
 	case 0x8:
-		// add.b rx, ry
+		/* add.b rx, ry */
 		dstreg = opcode & 0xf;
 		udata8 = h8_add8(h8_getreg8((opcode>>4) &0xf), h8_getreg8(dstreg));
 		h8_setreg8(dstreg, udata8);
 		H8_IFETCH_TIMING(1)
 		break;
-		// add.w rx, ry
+		/* add.w rx, ry */
 	case 0x9:
 		dstreg = opcode & 0xf;
 		udata16 = h8_add16(h8_getreg16((opcode>>4) &0xf), h8_getreg16(dstreg));
 		h8_setreg16(dstreg, udata16);
 		H8_IFETCH_TIMING(1)
 		break;
-		// inc.b rx
+		/* inc.b rx */
 	case 0xA:
 		if(opcode&0x80)
 		{
@@ -969,11 +975,11 @@ static void h8_group0(UINT16 opcode)
 			udata16 = h8_inc16(h8_getreg16(dstreg));
 			if(h8.h8vflag)
 			{
-				udata16 = h8_inc16(udata16); // slow and easy
+				udata16 = h8_inc16(udata16); /* slow and easy */
 				h8.h8vflag = 1;
 			}
 			else
-				udata16 = h8_inc16(udata16); // slow and easy
+				udata16 = h8_inc16(udata16); /* slow and easy */
 			h8_setreg16(dstreg, udata16);
 			H8_IFETCH_TIMING(1);
 			break;
@@ -982,11 +988,11 @@ static void h8_group0(UINT16 opcode)
 			udata32 = h8_inc32(h8_getreg32(dstreg));
 			if(h8.h8vflag)
 			{
-				udata32 = h8_inc32(udata32); // slow and easy
+				udata32 = h8_inc32(udata32); /* slow and easy */
 				h8.h8vflag = 1;
 			}
 			else
-				udata32 = h8_inc32(udata32); // slow and easy
+				udata32 = h8_inc32(udata32); /* slow and easy */
 			h8_setreg32(dstreg, udata32);
 			H8_IFETCH_TIMING(1);
 			break;
@@ -996,15 +1002,15 @@ static void h8_group0(UINT16 opcode)
 			break;
 		}
 		break;
-		// mov.b rx, ry
-	case 0xc: // pass
+		/* mov.b rx, ry */
+	case 0xc: /* pass */
 		dstreg = opcode & 0xf;
 		udata8 = h8_mov8(h8_getreg8((opcode>>4) &0xf));
 		h8_setreg8(dstreg, udata8);
 		H8_IFETCH_TIMING(1);
 		break;
 	case 0xd:
-		// mov.w rx, ry
+		/* mov.w rx, ry */
 		dstreg = opcode & 0xf;
 		udata16 = h8_mov16(h8_getreg16((opcode>>4) &0xf));
 		h8_setreg16(dstreg, udata16);
@@ -1055,34 +1061,34 @@ static void h8_group1(UINT16 opcode)
 		switch((opcode>>4)&0xf)
 		{
 		case 0x0:
-			// shll.b Rx
+			/* shll.b Rx */
 			udata8 = h8_getreg8(opcode & 0xf);
 			udata8 = h8_shll8(udata8);
 			h8_setreg8(opcode & 0xf, udata8);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0x1:
-			// shll.w Rx
+			/* shll.w Rx */
 			udata16 = h8_getreg16(opcode & 0xf);
 			udata16 = h8_shll16(udata16);
 			h8_setreg16(opcode & 0xf, udata16);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0x8:
-			// shal.b Rx
+			/* shal.b Rx */
 			udata8 = h8_getreg8(opcode & 0xf);
 			udata8 = h8_shal8(udata8);
 			h8_setreg8(opcode & 0xf, udata8);
 			H8_IFETCH_TIMING(1);
 			break;
-			// shal.w Rx
+			/* shal.w Rx */
 		case 0x9:
 			udata16 = h8_getreg16(opcode & 0xf);
 			udata16 = h8_shal16(udata16);
 			h8_setreg16(opcode & 0xf, udata16);
 			H8_IFETCH_TIMING(1);
 			break;
-			// shal.l Rx
+			/* shal.l Rx */
 		default:
 			logerror("H8/3002: Unk. group 1 0 %x\n", opcode);
 			h8.h8err = 1;
@@ -1093,20 +1099,20 @@ static void h8_group1(UINT16 opcode)
 		switch((opcode>>4)&0xf)
 		{
 		case 0x0:
-			// shlr.b rx
+			/* shlr.b rx */
 			udata8 = h8_getreg8(opcode & 0xf);
 			udata8 = h8_shlr8(udata8);
 			h8_setreg8(opcode & 0xf, udata8);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0x1:
-			// shlr.w rx
+			/* shlr.w rx */
 			udata16 = h8_getreg16(opcode & 0xf);
 			udata16 = h8_shlr16(udata16);
 			h8_setreg16(opcode & 0xf, udata16);
 			H8_IFETCH_TIMING(1);
 			break;
-			// shlr.l rx
+			/* shlr.l rx */
 		case 0x3:
 			udata32 = h8_getreg32(opcode & 0x7);
 			udata32 = h8_shlr32(udata32);
@@ -1114,21 +1120,21 @@ static void h8_group1(UINT16 opcode)
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0x8:
-			// shar.b rx
+			/* shar.b rx */
 			udata8 = h8_getreg8(opcode & 0xf);
 			udata8 = h8_shar8(udata8);
 			h8_setreg8(opcode & 0xf, udata8);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0x9:
-			// shar.w rx
+			/* shar.w rx */
 			udata16 = h8_getreg16(opcode & 0xf);
 			udata16 = h8_shar16(udata16);
 			h8_setreg16(opcode & 0xf, udata16);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0xb:
-			// shar.l rx
+			/* shar.l rx */
 			udata32 = h8_getreg32(opcode & 0x7);
 			udata32 = h8_shar32(udata32);
 			h8_setreg32(opcode & 0x7, udata32);
@@ -1144,14 +1150,14 @@ static void h8_group1(UINT16 opcode)
 		switch((opcode>>4)&0xf)
 		{
 		case 0x0:
-			// rotxl.b Rx
+			/* rotxl.b Rx */
 			udata8 = h8_getreg8(opcode & 0xf);
 			udata8 = h8_rotxl8(udata8);
 			h8_setreg8(opcode & 0xf, udata8);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0x1:
-			// rotxl.w Rx
+			/* rotxl.w Rx */
 			udata16 = h8_getreg16(opcode & 0xf);
 			udata16 = h8_rotxl16(udata16);
 			h8_setreg16(opcode & 0xf, udata16);
@@ -1159,7 +1165,7 @@ static void h8_group1(UINT16 opcode)
 			break;
 
 		case 0x3:
-			// rotxl.l Rx
+			/* rotxl.l Rx */
 			udata32 = h8_getreg32(opcode & 0x7);
 			udata32 = h8_rotxl32(udata32);
 			h8_setreg32(opcode & 0xf, udata32);
@@ -1167,20 +1173,20 @@ static void h8_group1(UINT16 opcode)
 			break;
 
 		case 0x8:
-			// rotl.b Rx
+			/* rotl.b Rx */
 			udata8 = h8_getreg8(opcode & 0xf);
 			udata8 = h8_rotl8(udata8);
 			h8_setreg8(opcode & 0xf, udata8);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0x9:
-			// rotl.w Rx
+			/* rotl.w Rx */
 			udata16 = h8_getreg16(opcode & 0xf);
 			udata16 = h8_rotl16(udata16);
 			h8_setreg16(opcode & 0xf, udata16);
 			H8_IFETCH_TIMING(1);
 			break;
-			// rotl.l Rx
+			/* rotl.l Rx */
 		default:
 			logerror("H8/3002: Unk. group 1 2 %x\n", opcode);
 			h8.h8err = 1;
@@ -1191,14 +1197,14 @@ static void h8_group1(UINT16 opcode)
 		switch((opcode>>4)&0xf)
 		{
 		case 0x0:
-			// rotxr.b Rx
+			/* rotxr.b Rx */
 			udata8 = h8_getreg8(opcode & 0xf);
 			udata8 = h8_rotxr8(udata8);
 			h8_setreg8(opcode & 0xf, udata8);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0x1:
-			// rotxr.w Rx
+			/* rotxr.w Rx */
 			udata16 = h8_getreg16(opcode & 0xf);
 			udata16 = h8_rotxr16(udata16);
 			h8_setreg16(opcode & 0xf, udata16);
@@ -1211,68 +1217,72 @@ static void h8_group1(UINT16 opcode)
 		}
 		break;
 	case 0x4:
-		// or.b rs, rd
+		/* or.b rs, rd */
 		dstreg = opcode & 0xf;
 		udata8 = h8_or8(h8_getreg8((opcode>>4) &0xf), h8_getreg8(dstreg));
 		h8_setreg8(dstreg, udata8);
 		H8_IFETCH_TIMING(1);
 		break;
 	case 0x5:
-		// xor.b rs, rd
+		/* xor.b rs, rd */
 		dstreg = opcode & 0xf;
 		udata8 = h8_xor8(h8_getreg8((opcode>>4) &0xf), h8_getreg8(dstreg));
 		h8_setreg8(dstreg, udata8);
 		H8_IFETCH_TIMING(1);
 		break;
 	case 0x6:
-		// and.b rs, rd
+		/* and.b rs, rd */
 		dstreg = opcode & 0xf;
 		udata8 = h8_and8(h8_getreg8((opcode>>4) &0xf), h8_getreg8(dstreg));
 		h8_setreg8(dstreg, udata8);
 		H8_IFETCH_TIMING(1)
 		break;
-		// not
+		/* not */
 	case 0x7:
 		switch((opcode>>4)&0xf)
 		{
 		case 0x0:
-			// not.b Rx
+			/* not.b Rx */
 			dstreg = opcode & 0xf;
 			udata8 = h8_not8(h8_getreg8(dstreg));
 			h8_setreg8(dstreg, udata8);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0x1:
-			// not.w Rx
+			/* not.w Rx */
 			dstreg = opcode & 0xf;
 			udata16 = h8_not16(h8_getreg16(dstreg));
 			h8_setreg16(dstreg, udata16);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0x7:
-			// extu.l Rx
+			/* extu.l Rx */
 			dstreg = opcode & 0xf;
 			h8_setreg32(dstreg, h8_getreg32(dstreg) & 0xffff);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0x8:
-			// neg.b Rx
-			//sprintf(output, "%4.4x neg.b %s", opcode, reg_names8[opcode & 0xf]);
+			/*
+			 *  neg.b Rx
+			 * sprintf(output, "%4.4x neg.b %s", opcode, reg_names8[opcode & 0xf]);
+			 */
 			dstreg = opcode & 0xf;
 			sdata8 = h8_neg8(h8_getreg8(dstreg));
 			h8_setreg8(dstreg, sdata8);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0x9:
-			// neg.w Rx
-			//sprintf(output, "%4.4x neg.w %s", opcode, reg_names16[opcode & 0xf]);
+			/*
+			 *  neg.w Rx
+			 * sprintf(output, "%4.4x neg.w %s", opcode, reg_names16[opcode & 0xf]);
+			 */
 			dstreg = opcode & 0xf;
 			sdata16 = h8_neg16(h8_getreg16(dstreg));
 			h8_setreg16(dstreg, sdata16);
 			H8_IFETCH_TIMING(1);
 			break;
 		case 0xf:
-			// exts.l Rx
+			/* exts.l Rx */
 			dstreg = opcode & 0xf;
 			udata32=h8_getreg32(dstreg)&0xffff;
 			if(udata32&0x8000)
@@ -1295,25 +1305,25 @@ static void h8_group1(UINT16 opcode)
 		}
 		break;
 	case 0x8:
-		// sub.b rs, rd
+		/* sub.b rs, rd */
 		dstreg = opcode & 0xf;
 		udata8 = h8_sub8(h8_getreg8((opcode>>4) &0xf), h8_getreg8(dstreg));
 		h8_setreg8(dstreg, udata8);
 		H8_IFETCH_TIMING(1);
 		break;
 	case 0x9:
-		// sub.w rs, rd
+		/* sub.w rs, rd */
 		dstreg = opcode & 0xf;
 		udata16 = h8_sub16(h8_getreg16((opcode>>4) &0xf), h8_getreg16(dstreg));
 		h8_setreg16(dstreg, udata16);
 		H8_IFETCH_TIMING(1);
 		break;
-		// sub.b rx
+		/* sub.b rx */
 	case 0xA:
 		if(opcode&0x80)
 		{
 
-			// sub.l rs,rd
+			/* sub.l rs,rd */
 			dstreg = opcode & 0x7;
 			udata32=h8_sub32(h8_getreg32((opcode>>4) &0x7), h8_getreg32(dstreg));
 			h8_setreg32(dstreg, udata32);
@@ -1337,44 +1347,43 @@ static void h8_group1(UINT16 opcode)
 			}
 		}
 		break;
-		//
 	case 0xb:
 		switch((opcode>>4)& 0xf)
 		{
-		case 0:	// subs.l #1, rN (decrement without touching flags)
+		case 0:	/* subs.l #1, rN (decrement without touching flags) */
 			dstreg = opcode & 0x7;
 			udata32 = h8_getreg32(dstreg);
 			udata32--;
 			h8_setreg32(dstreg, udata32);
 			H8_IFETCH_TIMING(1);
 			break;
-		case 5:	// dec.w #1, rN
+		case 5:	/* dec.w #1, rN */
 			dstreg = opcode & 0xf;
 			udata16 = h8_dec16(h8_getreg16(dstreg));
 			h8_setreg16(dstreg, udata16);
 			H8_IFETCH_TIMING(1);
 			break;
-		case 7:	// dec.l #1, rN
+		case 7:	/* dec.l #1, rN */
 			dstreg = opcode & 0x7;
 			udata32 = h8_dec32(h8_getreg32(dstreg));
 			h8_setreg32(dstreg, udata32);
 			H8_IFETCH_TIMING(1);
 			break;
-		case 8:	// subs.l #2, rN (decrement without touching flags)
+		case 8:	/* subs.l #2, rN (decrement without touching flags) */
 			dstreg = opcode & 0x7;
 			udata32 = h8_getreg32(dstreg);
 			udata32-=2;
 			h8_setreg32(dstreg, udata32);
 			H8_IFETCH_TIMING(1);
 			break;
-		case 9:	// subs.l #4, rN (decrement without touching flags)
+		case 9:	/* subs.l #4, rN (decrement without touching flags) */
 			dstreg = opcode & 0x7;
 			udata32 = h8_getreg32(dstreg);
 			udata32-=4;
 			h8_setreg32(dstreg, udata32);
 			H8_IFETCH_TIMING(1);
 			break;
-		case 0xd:	// dec.w #2, rN
+		case 0xd:	/* dec.w #2, rN */
 			dstreg = opcode & 0xf;
 			udata16 = h8_dec16(h8_getreg16(dstreg));
 			if (h8.h8vflag)
@@ -1394,12 +1403,12 @@ static void h8_group1(UINT16 opcode)
 		}
 		break;
 	case 0xc:
-		// cmp.b rs, rd
+		/* cmp.b rs, rd */
 		h8_cmp8(h8_getreg8((opcode>>4) &0xf), h8_getreg8(opcode & 0xf));
 		H8_IFETCH_TIMING(1);
 		break;
 	case 0xd:
-		// cmp.w rx, ry
+		/* cmp.w rx, ry */
 		h8_cmp16(h8_getreg16((opcode>>4) &0xf), h8_getreg16(opcode & 0xf));
 		H8_IFETCH_TIMING(1);
 		break;
@@ -1436,30 +1445,30 @@ static void h8_group5(UINT16 opcode)
 	switch((opcode>>8)&0xf)
 	{
 	case 0x0:
-		// mulxu.b
+		/* mulxu.b */
 		udata8 = h8_getreg8((opcode>>4)&0xf);
 		udata16 = h8_getreg16(opcode & 0xf);
 		udata16 &= 0xff;
 		udata16 = udata16*udata8;
-		// no flags modified!
+		/* no flags modified! */
 		h8_setreg16(opcode & 0xf, udata16);
 		H8_IFETCH_TIMING(1);
 		H8_IOP_TIMING(12);
 		break;
-		// divxu.b
+		/* divxu.b */
 	case 0x2:
-		// mulxu.w
+		/* mulxu.w */
 		udata16 = h8_getreg16((opcode>>4)&0xf);
 		udata32 = h8_getreg32(opcode & 7);
 		udata32 &= 0xffff;
 		udata32 = udata32*udata16;
-		// no flags modified!
+		/* no flags modified! */
 		h8_setreg32(opcode & 7, udata32);
 		H8_IFETCH_TIMING(1);
 		H8_IOP_TIMING(20);
 		break;
 	case 0x3:
-		// divxu.w
+		/* divxu.w */
 		udata16 = h8_getreg16((opcode>>4)&0xf);
 		udata32 = h8_getreg32(opcode & 7);
 		udata32 = h8_divxu16(udata32,udata16);
@@ -1470,10 +1479,10 @@ static void h8_group5(UINT16 opcode)
 	case 0x4:
 		if(opcode == 0x5470)
 		{
-			// rts
+			/* rts */
 			udata32 = h8_mem_read32(h8_getreg32(H8_SP));
 			h8_setreg32(H8_SP, h8_getreg32(H8_SP)+4);
-			// extended mode
+			/* extended mode */
 			h8.pc = udata32;
 			change_pc(h8.pc);
 			H8_IFETCH_TIMING(2);
@@ -1487,9 +1496,9 @@ static void h8_group5(UINT16 opcode)
 		}
 		break;
 	case 0x5:
-		// bsr 8
+		/* bsr 8 */
 		sdata8 = opcode & 0xff;
-		// extended mode stack push!
+		/* extended mode stack push! */
 		h8_setreg32(H8_SP, h8_getreg32(H8_SP)-4);
 		h8_mem_write32(h8_getreg32(H8_SP), h8.pc);
 		h8.pc = h8.pc + sdata8;
@@ -1497,19 +1506,19 @@ static void h8_group5(UINT16 opcode)
 		H8_IFETCH_TIMING(2); H8_STACK_TIMING(2);
 		break;
 	case 0x6:
-		// rte
+		/* rte */
 		if(opcode == 0x5670)
 		{
-			// restore CCR
+			/* restore CCR */
 			udata16 = h8_mem_read16(h8_getreg32(H8_SP));
 			h8_setreg32(H8_SP, h8_getreg32(H8_SP)+2);
-			// extended mode restore PC
+			/* extended mode restore PC */
 			udata32 = h8_mem_read32(h8_getreg32(H8_SP));
 			h8_setreg32(H8_SP, h8_getreg32(H8_SP)+4);
-			// extended mode
+			/* extended mode */
 			h8.pc = udata32;
 			change_pc(h8.pc);
-			// must do this last, because set_ccr() does a check_irq()
+			/* must do this last, because set_ccr() does a check_irq() */
 			h8_set_ccr((UINT8)udata16);
 			H8_IFETCH_TIMING(2);
 			H8_STACK_TIMING(2);
@@ -1521,13 +1530,13 @@ static void h8_group5(UINT16 opcode)
 			h8.h8err = 1;
 		}
 		break;
-		// trapa
+		/* trapa */
 	case 0x7:
 		logerror("H8/3002: Unk. group 5 7 %x\n", opcode);
 		h8.h8err = 1;
 		break;
 	case 0x8:
-		// bcc @xx:16
+		/* bcc @xx:16 */
 		if(opcode & 0xf)
 		{
 			logerror("H8/3002: Unk. group 5 8 %x\n", opcode);
@@ -1543,14 +1552,14 @@ static void h8_group5(UINT16 opcode)
 		}
 		break;
 	case 0x9:
-		// jmp @erd
+		/* jmp @erd */
 		address24 = h8_getreg32((opcode>>4)&7);
 		address24 &= 0xffffff;
 		h8.pc = address24;
 		change_pc(h8.pc);
 		H8_IFETCH_TIMING(2);
 		break;
-		// jmp @aa:24
+		/* jmp @aa:24 */
 	case 0xa:
 		address24=h8_mem_read32(h8.pc-2);
 		address24 &= 0xffffff;
@@ -1559,7 +1568,7 @@ static void h8_group5(UINT16 opcode)
 		H8_IFETCH_TIMING(2);
 		H8_IOP_TIMING(2);
 		break;
-		// jmp @aa:8
+		/* jmp @aa:8 */
 	case 0xc:
 		if(opcode & 0xff)
 		{
@@ -1568,7 +1577,7 @@ static void h8_group5(UINT16 opcode)
 		}
 		else
 		{
-			// bsr d:16
+			/* bsr d:16 */
 			sdata16=h8_mem_read16(h8.pc);
 			h8_setreg32(H8_SP, h8_getreg32(H8_SP)-4);
 			h8_mem_write32(h8_getreg32(H8_SP), h8.pc+2);
@@ -1578,10 +1587,10 @@ static void h8_group5(UINT16 opcode)
 		}
 		break;
 	case 0xd:
-		// jsr @reg
+		/* jsr @reg */
 		address24=h8_getreg32((opcode>>4)&7);
 		address24 &= 0xffffff;
-		// extended mode stack push!
+		/* extended mode stack push! */
 		h8_setreg32(H8_SP, h8_getreg32(H8_SP)-4);
 		h8_mem_write32(h8_getreg32(H8_SP), h8.pc);
 		h8.pc = address24;
@@ -1591,10 +1600,10 @@ static void h8_group5(UINT16 opcode)
 		H8_IOP_TIMING(2);
 		break;
 	case 0xe:
-		// jsr @aa:24
+		/* jsr @aa:24 */
 		address24=h8_mem_read32(h8.pc-2);
 		address24 &= 0xffffff;
-		// extended mode stack push!
+		/* extended mode stack push! */
 		h8_setreg32(H8_SP, h8_getreg32(H8_SP)-4);
 		h8_mem_write32(h8_getreg32(H8_SP), h8.pc+2);
 		h8.pc = address24;
@@ -1603,7 +1612,7 @@ static void h8_group5(UINT16 opcode)
 		H8_STACK_TIMING(2);
 		H8_IOP_TIMING(2);
 		break;
-		// jsr @aa:8
+		/* jsr @aa:8 */
 	default:
 		logerror("H8/3002: Unk. group 5 def %x\n", opcode);
 		h8.h8err = 1;
@@ -1636,7 +1645,7 @@ static void h8_group6(UINT16 opcode)
 		}
 		break;
 	case 0x4:
-		// or.w rs, rd
+		/* or.w rs, rd */
 		dstreg = opcode & 0xf;
 		udata16 = h8_getreg16(dstreg);
 		udata16 = h8_or16(h8_getreg16((opcode>>4) & 0xf), udata16);
@@ -1644,7 +1653,7 @@ static void h8_group6(UINT16 opcode)
 		H8_IFETCH_TIMING(1);
 		break;
 	case 0x5:
-		// xor.w rs, rd
+		/* xor.w rs, rd */
 		dstreg = opcode & 0xf;
 		udata16 = h8_getreg16(dstreg);
 		udata16 = h8_xor16(h8_getreg16((opcode>>4) & 0xf), udata16);
@@ -1652,7 +1661,7 @@ static void h8_group6(UINT16 opcode)
 		H8_IFETCH_TIMING(1);
 		break;
 	case 0x6:
-		// and.w rs, rd
+		/* and.w rs, rd */
 		dstreg = opcode & 0xf;
 		udata16 = h8_getreg16(dstreg);
 		udata16 = h8_and16(h8_getreg16((opcode>>4) & 0xf), udata16);
@@ -1660,7 +1669,7 @@ static void h8_group6(UINT16 opcode)
 		H8_IFETCH_TIMING(1)
 		break;
 	case 0x7:
-		// bst/bist #imm, rd
+		/* bst/bist #imm, rd */
 		if(opcode & 0x80)
 		{
 			udata8 = h8_getreg8(opcode & 0xf);
@@ -1679,7 +1688,7 @@ static void h8_group6(UINT16 opcode)
 	case 0x8:
 		if(opcode & 0x80)
 		{
-			// mov.b rx, @rx
+			/* mov.b rx, @rx */
 			udata8 = h8_getreg8(opcode & 0xf);
 			address24 = h8_getreg32((opcode>>4)&7) & 0xffffff;
 			h8_mov8(udata8);
@@ -1689,7 +1698,7 @@ static void h8_group6(UINT16 opcode)
 		}
 		else
 		{
-			// mov.b @rx, rx
+			/* mov.b @rx, rx */
 			address24 = h8_getreg32((opcode>>4)&7) & 0xffffff;
 			udata8 = h8_mem_read8(address24);
 			h8_mov8(udata8);
@@ -1701,7 +1710,7 @@ static void h8_group6(UINT16 opcode)
 	case 0x9:
 		if(opcode & 0x80)
 		{
-			// mov.w rx, @rx
+			/* mov.w rx, @rx */
 			address24 = h8_getreg32((opcode>>4)&7) & 0xffffff;
 			udata16 = h8_getreg16(opcode & 0xf);
 			h8_mov16(udata16);
@@ -1711,7 +1720,7 @@ static void h8_group6(UINT16 opcode)
 		}
 		else
 		{
-			// mov.w @rx, rx
+			/* mov.w @rx, rx */
 			address24 = h8_getreg32((opcode>>4)&7) & 0xffffff;
 			udata16 = h8_mem_read16(address24);
 			h8_mov16(udata16);
@@ -1721,7 +1730,7 @@ static void h8_group6(UINT16 opcode)
 		}
 		break;
 	case 0xa:
-		// mov.b rx, @xx
+		/* mov.b rx, @xx */
 		switch((opcode>>4)&0xf)
 		{
 		case 0x0:
@@ -1729,7 +1738,7 @@ static void h8_group6(UINT16 opcode)
 			h8.pc += 2;
 			address24 = sdata16 & 0xffffff;
 			udata8=h8_mem_read8(address24);
-			h8_mov8(udata8); // flags only
+			h8_mov8(udata8); /* flags only */
 			h8_setreg8(opcode & 0xf, udata8);
 			H8_IFETCH_TIMING(1);
 			H8_BYTE_TIMING(1, address24);
@@ -1738,7 +1747,7 @@ static void h8_group6(UINT16 opcode)
 			address24=h8_mem_read32(h8.pc);
 			h8.pc += 4;
 			udata8=h8_mem_read8(address24);
-			h8_mov8(udata8); // flags only
+			h8_mov8(udata8); /* flags only */
 			h8_setreg8(opcode & 0xf, udata8);
 			H8_IFETCH_TIMING(2);
 			H8_BYTE_TIMING(1, address24);
@@ -1748,16 +1757,16 @@ static void h8_group6(UINT16 opcode)
 			h8.pc += 2;
 			address24 = sdata16 & 0xffffff;
 			udata8=h8_getreg8(opcode & 0xf);
-			h8_mov8(udata8); // flags only
+			h8_mov8(udata8); /* flags only */
 			h8_mem_write8(address24, udata8);
 			H8_IFETCH_TIMING(3);
 			H8_BYTE_TIMING(1, address24);
 			break;
-		case 0xa: // pass
+		case 0xa: /* pass */
 			address24=h8_mem_read32(h8.pc);
 			h8.pc += 4;
 			udata8=h8_getreg8(opcode & 0xf);
-			h8_mov8(udata8); // flags only
+			h8_mov8(udata8); /* flags only */
 			h8_mem_write8(address24, udata8);
 			H8_IFETCH_TIMING(3);
 			H8_BYTE_TIMING(1, address24);
@@ -1769,7 +1778,7 @@ static void h8_group6(UINT16 opcode)
 		}
 		break;
 	case 0xb:
-		// mov.w rx, @xx / mov.w @xx, rx
+		/* mov.w rx, @xx / mov.w @xx, rx */
 		switch((opcode>>4)&0xf)
 		{
 		case 0x0:
@@ -1778,7 +1787,7 @@ static void h8_group6(UINT16 opcode)
 			address24 &= 0xffffff;
 			h8.pc += 2;
 			udata16=h8_mem_read16(address24);
-			h8_mov16(udata16); // flags only
+			h8_mov16(udata16); /* flags only */
 			h8_setreg16(opcode & 0xf, udata16);
 			H8_IFETCH_TIMING(2);
 			H8_WORD_TIMING(1, address24);
@@ -1787,7 +1796,7 @@ static void h8_group6(UINT16 opcode)
 			address24=h8_mem_read32(h8.pc);
 			h8.pc += 4;
 			udata16=h8_mem_read16(address24);
-			h8_mov16(udata16); // flags only
+			h8_mov16(udata16); /* flags only */
 			h8_setreg16(opcode & 0xf, udata16);
 			H8_IFETCH_TIMING(4);
 			H8_WORD_TIMING(1, address24);
@@ -1798,16 +1807,16 @@ static void h8_group6(UINT16 opcode)
 			address24 &= 0xffffff;
 			h8.pc += 2;
 			udata16=h8_getreg16(opcode & 0xf);
-			h8_mov16(udata16); // flags only
+			h8_mov16(udata16); /* flags only */
 			h8_mem_write16(address24, udata16);
 			H8_IFETCH_TIMING(2);
 			H8_WORD_TIMING(1, address24);
 			break;
-		case 0xa: // pass
+		case 0xa: /* pass */
 			address24=h8_mem_read32(h8.pc);
 			h8.pc += 4;
 			udata16=h8_getreg16(opcode & 0xf);
-			h8_mov16(udata16); // flags only
+			h8_mov16(udata16); /* flags only */
 			h8_mem_write16(address24, udata16);
 			H8_IFETCH_TIMING(4);
 			H8_WORD_TIMING(1, address24);
@@ -1821,7 +1830,7 @@ static void h8_group6(UINT16 opcode)
 	case 0xc:
 		if(opcode & 0x80)
 		{
-			// mov.b rx, @-erx
+			/* mov.b rx, @-erx */
 			srcreg = (opcode>>4)&7;
 			h8_setreg32(srcreg, h8_getreg32(srcreg)-1);
 			address24 = h8_getreg32(srcreg) & 0xffffff;
@@ -1833,7 +1842,7 @@ static void h8_group6(UINT16 opcode)
 		}
 		else
 		{
-			// mov.b @erx+,rx
+			/* mov.b @erx+,rx */
 			srcreg = (opcode>>4)&7;
 			address24 = h8_getreg32(srcreg) & 0xffffff;
 			h8_setreg32(srcreg, h8_getreg32(srcreg)+1);
@@ -1848,7 +1857,7 @@ static void h8_group6(UINT16 opcode)
 	case 0xd:
 		if(opcode & 0x80)
 		{
-			// mov.w rs, @-erd
+			/* mov.w rs, @-erd */
 			srcreg = (opcode>>4)&7;
 			h8_setreg32(srcreg, h8_getreg32(srcreg)-2);
 			address24 = h8_getreg32(srcreg) & 0xffffff;
@@ -1860,7 +1869,7 @@ static void h8_group6(UINT16 opcode)
 		}
 		else
 		{
-			// mov.w @ers+, rd
+			/* mov.w @ers+, rd */
 			srcreg = (opcode>>4)&7;
 			address24 = h8_getreg32(srcreg) & 0xffffff;
 			h8_setreg32(srcreg, h8_getreg32(srcreg)+2);
@@ -1872,9 +1881,9 @@ static void h8_group6(UINT16 opcode)
 		}
 		h8_mov16(udata16);
 		break;
-	case 0xe: // pass
-		// mov.b @(displ16 + Rs), rd
-		sdata16=h8_mem_read16(h8.pc); // sign extend displacements !
+	case 0xe: /* pass */
+		/* mov.b @(displ16 + Rs), rd */
+		sdata16=h8_mem_read16(h8.pc); /* sign extend displacements ! */
 		h8.pc += 2;
 		address24 = (h8_getreg32((opcode>>4)&7)) & 0xffffff;
 		address24 += sdata16;
@@ -1893,8 +1902,8 @@ static void h8_group6(UINT16 opcode)
 		H8_BYTE_TIMING(1, address24);
 		break;
 	case 0xf:
-		// mov.w @(displ16 + Rs), rd
-		sdata16=h8_mem_read16(h8.pc); // sign extend displacements !
+		/* mov.w @(displ16 + Rs), rd */
+		sdata16=h8_mem_read16(h8.pc); /* sign extend displacements ! */
 		h8.pc += 2;
 		address24 = (h8_getreg32((opcode>>4)&7)) & 0xffffff;
 		address24 += sdata16;
@@ -2036,7 +2045,7 @@ static void h8_group7(UINT16 opcode)
 			}
 		}
 		break;
-		// xxx.l #aa:32, erd
+		/* xxx.l #aa:32, erd */
 	case 0xa:
 		if( (((opcode>>4) & 0xf) > 0x6) || (opcode & 0x8))
 		{
@@ -2067,7 +2076,7 @@ static void h8_group7(UINT16 opcode)
 			}
 		}
 		break;
-		// eepmov
+		/* eepmov */
 	case 0xb:
 		if ((opcode & 0xff) == 0xd4)
 		{
@@ -2076,7 +2085,7 @@ static void h8_group7(UINT16 opcode)
 			H8_IFETCH_TIMING(1);
 			H8_BYTE_TIMING((2*cnt)+2, h8.regs[5]);
 
-			// eepmov.w
+			/* eepmov.w */
 			while (cnt > 0)
 			{
 				h8_mem_write8(h8.regs[6], h8_mem_read8(h8.regs[5]));
@@ -2093,7 +2102,7 @@ static void h8_group7(UINT16 opcode)
 			h8.h8err = 1;
 		}
 		break;
-		// bxx.b #xx:3, @rd
+		/* bxx.b #xx:3, @rd */
 	case 0xc:
 	case 0xd:
 		{
@@ -2108,17 +2117,17 @@ static void h8_group7(UINT16 opcode)
 			{
 				switch ((sdata16>>8)&0xff)
 				{
-					// bset.b #imm, @Rn
+					/* bset.b #imm, @Rn */
 					case 0x70: udata8 = h8_bset8(bitnr, udata8); h8_mem_write8(address24, udata8); H8_IFETCH_TIMING(2); H8_BYTE_TIMING(2, address24); break;
-					// bnot.b #imm, @Rn
+					/* bnot.b #imm, @Rn */
 					case 0x71: udata8 = h8_bnot8(bitnr, udata8); h8_mem_write8(address24, udata8); H8_IFETCH_TIMING(2); H8_BYTE_TIMING(2, address24); break;
-					// bclr.b #imm, @Rn
+					/* bclr.b #imm, @Rn */
 					case 0x72: udata8 = h8_bclr8(bitnr, udata8); h8_mem_write8(address24, udata8); H8_IFETCH_TIMING(2); H8_BYTE_TIMING(2, address24); break;
-					// btst.b #imm, @Rn
+					/* btst.b #imm, @Rn */
 					case 0x73: h8_btst8(bitnr, udata8); H8_IFETCH_TIMING(2); H8_BYTE_TIMING(1, address24); break;
-					// bxor.b #imm, @Rn
+					/* bxor.b #imm, @Rn */
 					case 0x75: h8_bxor8(bitnr, udata8); H8_IFETCH_TIMING(2); H8_BYTE_TIMING(1, address24); break;
-					// bld.b #imm, @Rn
+					/* bld.b #imm, @Rn */
 					case 0x77: h8_bld8(bitnr, udata8); H8_IFETCH_TIMING(2); H8_BYTE_TIMING(1, address24); break;
 					default:
 					h8.h8err=1;
@@ -2138,7 +2147,7 @@ static void h8_group7(UINT16 opcode)
 			}
 		}
 		break;
-		// bxxx.b #imm, @aa:8
+		/* bxxx.b #imm, @aa:8 */
 	case 0xe:
 	case 0xf:
 		{
@@ -2183,7 +2192,7 @@ static void h8_group7(UINT16 opcode)
 				bitnr = (ext16>>4)&7;
 				if(ext16&0x80)
 				{
-					// bior
+					/* bior */
 					h8.h8err = 1;
 				}
 				else
@@ -2195,7 +2204,7 @@ static void h8_group7(UINT16 opcode)
 				bitnr = (ext16>>4)&7;
 				if(ext16&0x80)
 				{
-					// bist
+					/* bist */
 					h8.h8err = 1;
 				}
 				else
@@ -2207,7 +2216,7 @@ static void h8_group7(UINT16 opcode)
 				bitnr = (ext16>>4)&7;
 				if(ext16&0x80)
 				{
-					// bild
+					/* bild */
 					h8.h8err = 1;
 				}
 				else
@@ -2233,11 +2242,11 @@ static void h8_group7(UINT16 opcode)
 
 static UINT8 h8_mov8(UINT8 src)
 {
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (src>>7) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(src==0)
 	{
 		h8.h8zflag = 1;
@@ -2252,11 +2261,11 @@ static UINT8 h8_mov8(UINT8 src)
 
 static UINT16 h8_mov16(UINT16 src)
 {
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (src>>15) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(src==0)
 	{
 		h8.h8zflag = 1;
@@ -2270,11 +2279,11 @@ static UINT16 h8_mov16(UINT16 src)
 
 static UINT32 h8_mov32(UINT32 src)
 {
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (src>>31) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(src==0)
 	{
 		h8.h8zflag = 1;
@@ -2292,12 +2301,12 @@ static UINT8 h8_sub8(UINT8 src, UINT8 dst)
 	UINT16 res;
 
 	res = (UINT16)dst - src;
-	// H,N,Z,V,C modified
+	/* H,N,Z,V,C modified */
 	h8.h8nflag = (res>>7) & 1;
 	h8.h8vflag = (((src^dst) & (res^dst))>>7) & 1;
 	h8.h8cflag = (res >> 8) & 1;
 
-	// zflag
+	/* zflag */
 	if((res&0xff)==0)
 	{
 		h8.h8zflag = 1;
@@ -2317,12 +2326,12 @@ static UINT16 h8_sub16(UINT16 src, UINT16 dst)
 	UINT32 res;
 
 	res = (UINT32)dst - src;
-	// H,N,Z,V,C modified
+	/* H,N,Z,V,C modified */
 	h8.h8nflag = (res>>15) & 1;
 	h8.h8vflag = (((src^dst) & (res^dst))>>15) & 1;
 	h8.h8cflag = (res >> 16) & 1;
 
-	// zflag
+	/* zflag */
 	if((res&0xffff)==0)
 	{
 		h8.h8zflag = 1;
@@ -2342,12 +2351,12 @@ static UINT32 h8_sub32(UINT32 src, UINT32 dst)
 	UINT64 res;
 
 	res = (UINT64)dst - src;
-	// H,N,Z,V,C modified
+	/* H,N,Z,V,C modified */
 	h8.h8nflag = (res>>31) & 1;
 	h8.h8vflag = (((src^dst) & (res^dst))>>31) & 1;
 	h8.h8cflag = (res >> 32) & 1;
 
-	// zflag
+	/* zflag */
 	if((res&0xffffffff)==0)
 	{
 		h8.h8zflag = 1;
@@ -2370,7 +2379,7 @@ static UINT8 h8_add8(UINT8 src, UINT8 dst)
 	UINT16 res;
 
 	res = (UINT16)src + dst;
-	// H,N,Z,V,C modified
+	/* H,N,Z,V,C modified */
 	h8.h8nflag = (res & 0x80) ? 1 : 0;
 	h8.h8vflag = ((src^res) & (dst^res) & 0x80) ? 1 : 0;
 	h8.h8cflag = (res & 0x100) ? 1 : 0;
@@ -2385,7 +2394,7 @@ static UINT16 h8_add16(UINT16 src, UINT16 dst)
 	UINT32 res;
 
 	res = (UINT32)src + dst;
-	// H,N,Z,V,C modified
+	/* H,N,Z,V,C modified */
 	h8.h8nflag = (res & 0x8000) ? 1 : 0;
 	h8.h8vflag = ((src^res) & (dst^res) & 0x8000) ? 1 : 0;
 	h8.h8cflag = (res & 0x10000) ? 1 : 0;
@@ -2400,7 +2409,7 @@ static UINT32 h8_add32(UINT32 src, UINT32 dst)
 	UINT64 res;
 
 	res = (UINT64)src + dst;
-	// H,N,Z,V,C modified
+	/* H,N,Z,V,C modified */
 	h8.h8nflag = (res & 0x80000000) ? 1 : 0;
 	h8.h8vflag = (((src^res) & (dst^res)) & 0x80000000) ? 1 : 0;
 	h8.h8cflag = ((res) & (((UINT64)1) << 32)) ? 1 : 0;
@@ -2416,7 +2425,7 @@ static UINT8 h8_addx8(UINT8 src, UINT8 dst)
 	UINT16 res;
 
 	res = (UINT16)src + dst + h8.h8cflag;
-	// H,N,Z,V,C modified
+	/* H,N,Z,V,C modified */
 	h8.h8nflag = (res & 0x80) ? 1 : 0;
 	h8.h8vflag = ((src^res) & (dst^res) & 0x80) ? 1 : 0;
 	h8.h8cflag = (res >> 8) & 1;
@@ -2465,12 +2474,12 @@ static UINT8 h8_subx8(UINT8 src, UINT8 dst)
 	UINT16 res;
 
 	res = (UINT16)dst - src - (h8.h8cflag) ? 1 : 0;
-	// H,N,Z,V,C modified
+	/* H,N,Z,V,C modified */
 	h8.h8nflag = (res>>7) & 1;
 	h8.h8vflag = (((src^dst) & (res^dst))>>7) & 1;
 	h8.h8cflag = (res >> 8) & 1;
 
-	// zflag
+	/* zflag */
 	if((res&0xff)==0)
 	{
 		h8.h8zflag = 1;
@@ -2493,7 +2502,7 @@ static UINT8 h8_or8(UINT8 src, UINT8 dst)
 	h8.h8nflag = (res>>7) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2514,7 +2523,7 @@ static UINT16 h8_or16(UINT16 src, UINT16 dst)
 	h8.h8nflag = (res>>15) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2535,7 +2544,7 @@ static UINT8 h8_xor8(UINT8 src, UINT8 dst)
 	h8.h8nflag = (res>>7) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2556,7 +2565,7 @@ static UINT16 h8_xor16(UINT16 src, UINT16 dst)
 	h8.h8nflag = (res>>15) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2577,7 +2586,7 @@ static UINT32 h8_xor32(UINT32 src, UINT32 dst)
 	h8.h8nflag = (res>>31) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2595,11 +2604,11 @@ static UINT8 h8_and8(UINT8 src, UINT8 dst)
 	UINT8 res;
 
 	res = src & dst;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>7) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2617,11 +2626,11 @@ static UINT16 h8_and16(UINT16 src, UINT16 dst)
 	UINT16 res;
 
 	res = src & dst;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>15) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2639,11 +2648,11 @@ static UINT32 h8_and32(UINT32 src, UINT32 dst)
 	UINT32 res;
 
 	res = src & dst;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>31) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2658,7 +2667,7 @@ static UINT32 h8_and32(UINT32 src, UINT32 dst)
 
 static void h8_btst8(UINT8 bit, UINT8 dst)
 {
-	// test single bit and update Z flag
+	/* test single bit and update Z flag */
 	if( (dst & (1<<bit)) == 0)
 	{
 		h8.h8zflag = 1;
@@ -2671,7 +2680,7 @@ static void h8_btst8(UINT8 bit, UINT8 dst)
 
 static void h8_bld8(UINT8 bit, UINT8 dst)
 {
-	// load bit to carry
+	/* load bit to carry */
 	h8.h8cflag = (dst >> bit) & 1;
 }
 
@@ -2679,7 +2688,7 @@ static UINT8 h8_bnot8(UINT8 src, UINT8 dst)
 {
 	UINT8 res;
 
-	// invert single bit, no effect on C flag
+	/* invert single bit, no effect on C flag */
 	res = dst ^ (1<<src);
 
 	return res;
@@ -2689,14 +2698,14 @@ static UINT8 h8_bst8(UINT8 src, UINT8 dst)
 {
 	UINT8 res;
 
-	// store carry flag in bit position
+	/* store carry flag in bit position */
 	if(h8.h8cflag == 1)
 	{
 		res = dst | (1<<src);
 	}
 	else
 	{
-		res = dst & ~(1<<src); // mask off
+		res = dst & ~(1<<src); /* mask off */
 	}
 	return res;
 }
@@ -2705,30 +2714,32 @@ static UINT8 h8_bist8(UINT8 src, UINT8 dst)
 {
 	UINT8 res;
 
-	// store inverse of carry flag in bit position
+	/* store inverse of carry flag in bit position */
 	if(h8.h8cflag == 0)
 	{
 		res = dst | (1<<src);
 	}
 	else
 	{
-		res = dst & ~(1<<src); // mask off
+		res = dst & ~(1<<src); /* mask off */
 	}
 	return res;
 }
 
 static UINT8 h8_bset8(UINT8 src, UINT8 dst)
 {
-	// pass
+	/* pass */
 	UINT8 res;
 	res = dst | (1<<src);
 	return res;
 }
 
-// does not affect result, res in C flag only
+/**
+ * Does not affect result, res in C flag only
+ */
 static void h8_bor8(UINT8 src, UINT8 dst)
 {
-	// pass
+	/* pass */
 	UINT8 res;
 
 	res = dst & (1<<src);
@@ -2744,7 +2755,7 @@ static void h8_bxor8(UINT8 src, UINT8 dst)
 
 static UINT8 h8_bclr8(UINT8 src, UINT8 dst)
 {
-	// pass
+	/* pass */
 	UINT8 res;
 	res = dst & ~(1<<src);
 	return res;
@@ -2756,7 +2767,7 @@ static INT8 h8_neg8(INT8 src)
 
 	if((UINT8)src == 0x80)
 	{
-		// overflow !
+		/* overflow ! */
 		h8.h8vflag = 1;
 		res = 0x80;
 	}
@@ -2766,9 +2777,9 @@ static INT8 h8_neg8(INT8 src)
 		res = 0-src;
 	}
 
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>7) & 1;
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2790,7 +2801,7 @@ static INT16 h8_neg16(INT16 src)
 
 	if((UINT16)src == 0x8000)
 	{
-		// overflow !
+		/* overflow ! */
 		h8.h8vflag = 1;
 		res = 0x8000;
 	}
@@ -2800,9 +2811,9 @@ static INT16 h8_neg16(INT16 src)
 		res = 0-src;
 	}
 
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>15) & 1;
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2824,11 +2835,11 @@ static UINT8 h8_not8(UINT8 src)
 
 	res = ~src;
 
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>7) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2847,11 +2858,11 @@ static UINT16 h8_not16(UINT16 src)
 
 	res = ~src;
 
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>15) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2868,16 +2879,16 @@ static UINT8 h8_rotxr8(UINT8 src)
 {
 	UINT8 res;
 
-	// rotate through carry right
+	/* rotate through carry right */
 	res = src>>1;
-	if(h8.h8cflag)res |= 0x80; // put cflag in upper bit
+	if(h8.h8cflag)res |= 0x80; /* put cflag in upper bit */
 	h8.h8cflag = src & 1;
 
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>7) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2894,16 +2905,16 @@ static UINT16 h8_rotxr16(UINT16 src)
 {
 	UINT16 res;
 
-	// rotate through carry right
+	/* rotate through carry right */
 	res = src>>1;
-	if(h8.h8cflag)res |= 0x8000; // put cflag in upper bit
+	if(h8.h8cflag)res |= 0x8000; /* put cflag in upper bit */
 	h8.h8cflag = src & 1;
 
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>15) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2920,16 +2931,16 @@ static UINT8 h8_rotxl8(UINT8 src)
 {
 	UINT8 res;
 
-	// rotate through carry
+	/* rotate through carry */
 	res = src<<1;
 	res |= (h8.h8cflag & 1);
 	h8.h8cflag = (src>>7) & 1;
 
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>7) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2946,16 +2957,16 @@ static UINT16 h8_rotxl16(UINT16 src)
 {
 	UINT16 res;
 
-	// rotate through carry
+	/* rotate through carry */
 	res = src<<1;
 	res |= (h8.h8cflag & 1);
 	h8.h8cflag = (src>>15) & 1;
 
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>15) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2972,16 +2983,16 @@ static UINT32 h8_rotxl32(UINT32 src)
 {
 	UINT32 res;
 
-	// rotate through carry
+	/* rotate through carry */
 	res = src<<1;
 	res |= (h8.h8cflag & 1);
 	h8.h8cflag = (src>>31) & 1;
 
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>31) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -2999,16 +3010,16 @@ static UINT8 h8_rotl8(UINT8 src)
 {
 	UINT8 res;
 
-	// rotate
+	/* rotate */
 	res = src<<1;
 	h8.h8cflag = (src>>7) & 1;
 	res |= (h8.h8cflag & 1);
 
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>7) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3025,16 +3036,16 @@ static UINT16 h8_rotl16(UINT16 src)
 {
 	UINT16 res;
 
-	// rotate
+	/* rotate */
 	res = src<<1;
 	h8.h8cflag = (src>>15) & 1;
 	res |= (h8.h8cflag & 1);
 
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>15) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3052,11 +3063,11 @@ static UINT8 h8_shll8(UINT8 src)
 	UINT8 res;
 	h8.h8cflag = (src>>7) & 1;
 	res = src<<1;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>7) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3074,11 +3085,11 @@ static UINT16 h8_shll16(UINT16 src)
 	UINT16 res;
 	h8.h8cflag = (src>>15) & 1;
 	res = src<<1;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>15) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3096,11 +3107,11 @@ static UINT8 h8_shlr8(UINT8 src)
 	UINT8 res;
 	h8.h8cflag = src&1;
 	res = src>>1;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = 0;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3118,11 +3129,11 @@ static UINT16 h8_shlr16(UINT16 src)
 	UINT16 res;
 	h8.h8cflag = src&1;
 	res = src>>1;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = 0;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3141,11 +3152,11 @@ static UINT32 h8_shlr32(UINT32 src)
 	h8.h8cflag = src&1;
 	res = src>>1;
 
-	// N and Z modified, V always cleared
+	/* N and Z modified, V always cleared */
 	h8.h8nflag = 0;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3163,11 +3174,11 @@ static INT8 h8_shar8(INT8 src)
 	INT8 res;
 	h8.h8cflag = src&1;
 	res = (src>>1)|(src&0x80);
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>7)&1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3185,11 +3196,11 @@ static INT16 h8_shar16(INT16 src)
 	INT16 res;
 	h8.h8cflag = src&1;
 	res = (src>>1)|(src&0x8000);
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>15)&1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3208,11 +3219,11 @@ static INT32 h8_shar32(INT32 src)
 
 	h8.h8cflag = src&1;
 	res = (src>>1)|(src&0x80000000);
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>31) & 1;
 	h8.h8vflag = 0;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3231,11 +3242,11 @@ static INT8 h8_shal8(INT8 src)
 
 	h8.h8cflag = (src>>7)&1;
 	res = src<<1;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>7)&1;
 	h8.h8vflag = (((src>>7)&(~src>>6)) | ((~src>>7)&(~src>>6)))&1;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3254,11 +3265,11 @@ static INT16 h8_shal16(INT16 src)
 
 	h8.h8cflag = (src>>15)&1;
 	res = src<<1;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>15)&1;
 	h8.h8vflag = (((src>>15)&(~src>>14)) | ((~src>>15)&(~src>>14)))&1;
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3276,7 +3287,7 @@ static UINT8 h8_dec8(UINT8 src)
 	UINT8 res;
 
 	res = src - 1;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>7)&1;
 	if(src == 0x80)
 	{
@@ -3287,7 +3298,7 @@ static UINT8 h8_dec8(UINT8 src)
 		h8.h8vflag = 0;
 	}
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3305,7 +3316,7 @@ static UINT16 h8_dec16(UINT16 src)
 	UINT16 res;
 
 	res = src - 1;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>15)&1;
 	if(src == 0x8000)
 	{
@@ -3316,7 +3327,7 @@ static UINT16 h8_dec16(UINT16 src)
 		h8.h8vflag = 0;
 	}
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3334,7 +3345,7 @@ static UINT32 h8_dec32(UINT32 src)
 	UINT32 res;
 
 	res = src - 1;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>31)&1;
 	if(src == 0x80000000)
 	{
@@ -3345,7 +3356,7 @@ static UINT32 h8_dec32(UINT32 src)
 		h8.h8vflag = 0;
 	}
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3363,7 +3374,7 @@ static UINT8 h8_inc8(UINT8 src)
 	UINT8 res;
 
 	res = src + 1;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>7)&1;
 	if(src == 0x7f)
 	{
@@ -3374,7 +3385,7 @@ static UINT8 h8_inc8(UINT8 src)
 		h8.h8vflag = 0;
 	}
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3392,7 +3403,7 @@ static UINT16 h8_inc16(UINT16 src)
 	UINT16 res;
 
 	res = src + 1;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>15)&1;
 	if(src == 0x7fff)
 	{
@@ -3403,7 +3414,7 @@ static UINT16 h8_inc16(UINT16 src)
 		h8.h8vflag = 0;
 	}
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3421,7 +3432,7 @@ static UINT32 h8_inc32(UINT32 src)
 	UINT32 res;
 
 	res = src + 1;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>31)&1;
 	if(src == 0x7fffffff)
 	{
@@ -3432,7 +3443,7 @@ static UINT32 h8_inc32(UINT32 src)
 		h8.h8vflag = 0;
 	}
 
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3451,9 +3462,9 @@ static INT32 h8_mulxs16(INT16 src, INT16 dst)
 
 	res = (INT32)src * dst;
 
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (res>>31)&1;
-	// zflag
+	/* zflag */
 	if(res==0)
 	{
 		h8.h8zflag = 1;
@@ -3467,7 +3478,7 @@ static INT32 h8_mulxs16(INT16 src, INT16 dst)
 
 static UINT32 h8_divxs16(INT16 src, INT32 dst)
 {
-	// NOT tested !
+	/* NOT tested ! */
 	UINT32 res,r1,r2;
 	INT16 remainder, quotient;
 
@@ -3497,13 +3508,13 @@ static UINT32 h8_divxu16(UINT32 dst, UINT16 src)
 {
 	UINT16 remainder, quotient;
 	UINT32 res = 0;
-	// N and Z modified
+	/* N and Z modified */
 	h8.h8nflag = (src>>15)&1;
-	// zflag
+	/* zflag */
 	if(src==0)
 	{
 		h8.h8zflag = 1;
-		// dont do anything on division by zero !
+		/* dont do anything on division by zero ! */
 	}
 	else
 	{
@@ -3515,72 +3526,75 @@ static UINT32 h8_divxu16(UINT32 dst, UINT16 src)
 	return res;
 }
 
-// input: branch condition
-// output: 1 if condition met, 0 if not condition met
+/**
+ * Input: branch condition
+ * output: 1 if condition met, 0 if not condition met
+ */
 static int h8_branch(UINT8 condition)
 {
 	int taken = 0;
 
-	// a branch always eats 2 ifetch states, regardless of if it's taken
+	/* a branch always eats 2 ifetch states, regardless of if it's taken */
 	H8_IFETCH_TIMING(2)
 
 	switch(condition)
 	{
-	case 0: // bt
+	case 0: /* bt */
 		taken = 1;
 		break;
-	case 1: // bf
+	case 1: /* bf */
 		break;
-	case 2: // bhi (C | Z) == 0)
+	case 2: /* bhi (C | Z) == 0) */
 		if((h8.h8cflag | h8.h8zflag) == 0)taken = 1;
 		break;
-	case 3: // bls
+	case 3: /* bls */
 		if((h8.h8cflag | h8.h8zflag) == 1)taken = 1;
 		break;
-	case 4: // bcc C = 0
+	case 4: /* bcc C = 0 */
 		if(h8.h8cflag == 0)taken = 1;
 		break;
-	case 5: // bcs C = 1
+	case 5: /* bcs C = 1 */
 		if(h8.h8cflag == 1)taken = 1;
 		break;
-	case 6: // bne Z = 0
+	case 6: /* bne Z = 0 */
 		if(h8.h8zflag == 0)taken = 1;
 		break;
-	case 7: // beq Z = 1
+	case 7: /* beq Z = 1 */
 		if(h8.h8zflag == 1)taken = 1;
 		break;
-	case 8: // bvc V = 0
+	case 8: /* bvc V = 0 */
 		h8.h8err = 1;
 		if(h8.h8vflag == 0)taken = 1;
 		break;
-	case 9: // bvs V = 1
+	case 9: /* bvs V = 1 */
 		h8.h8err = 1;
 		if(h8.h8vflag == 1)taken = 1;
 		break;
-	case 0xa: // bpl N = 0
+	case 0xa: /* bpl N = 0 */
 		if(h8.h8nflag == 0)taken = 1;
 		break;
-	case 0xb: // bmi N = 1
+	case 0xb: /* bmi N = 1 */
 		if(h8.h8nflag == 1)taken = 1;
 		break;
-	case 0xc: // bge (N ^ V) = 0
+	case 0xc: /* bge (N ^ V) = 0 */
 		if((h8.h8nflag ^ h8.h8vflag) == 0)taken = 1;
 		break;
-	case 0xd: // blt (N ^ V) = 1
+	case 0xd: /* blt (N ^ V) = 1 */
 		if((h8.h8nflag ^ h8.h8vflag) == 1)taken = 1;
 		break;
-	case 0xe: // bgt (Z | (N ^ V)) = 0
+	case 0xe: /* bgt (Z | (N ^ V)) = 0 */
 		if((h8.h8zflag | (h8.h8nflag ^ h8.h8vflag)) == 0)taken = 1;
 		break;
-	case 0xf: // ble (Z | (N ^ V)) = 1
+	case 0xf: /* ble (Z | (N ^ V)) = 1 */
 		if((h8.h8zflag | (h8.h8nflag ^ h8.h8vflag)) == 1)taken = 1;
 		break;
 	}
 	return taken;
 }
 
-// MAME interface stuff
-
+/**
+ * MAME interface stuff
+ */
 static void h8_get_context(void *context)
 {
 	*(h83002_state *)context = h8;
@@ -3642,7 +3656,7 @@ static READ16_HANDLER( h8_itu_r )
 {
 	if (mem_mask == 0)
 	{
-		// 16-bit read
+		/* 16-bit read */
 		return h8_register_read8(offset*2 + 0xffff10)<<8 | h8_register_read8((offset*2) + 1 + 0xffff10);
 	}
 	else if (mem_mask == 0xff)
@@ -3661,7 +3675,7 @@ static WRITE16_HANDLER( h8_itu_w )
 {
 	if (mem_mask == 0)
 	{
-		// 16-bit write
+		/* 16-bit write */
 		h8_register_write8(offset*2 + 0xffff10, data>>8);
 		h8_register_write8((offset*2) + 1 + 0xffff10, data&0xff);
 	}
@@ -3675,7 +3689,7 @@ static WRITE16_HANDLER( h8_itu_w )
 	}
 }
 
-// On-board RAM and peripherals
+/* On-board RAM and peripherals */
 static ADDRESS_MAP_START( h8_internal_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xfffd10, 0xffff0f) AM_RAM
 	AM_RANGE(0xffff10, 0xffffff) AM_READWRITE( h8_itu_r, h8_itu_w )
@@ -3684,7 +3698,7 @@ ADDRESS_MAP_END
 void h8_3002_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch(state) {
-	// Interface functions and variables
+	/* Interface functions and variables */
 	case CPUINFO_PTR_SET_INFO:            info->setinfo     = h8_set_info;      break;
 	case CPUINFO_PTR_GET_CONTEXT:         info->getcontext  = h8_get_context;   break;
 	case CPUINFO_PTR_SET_CONTEXT:         info->setcontext  = h8_set_context;   break;
@@ -3701,7 +3715,7 @@ void h8_3002_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_INT_MIN_INSTRUCTION_BYTES: info->i = 2;					break;
 	case CPUINFO_INT_MAX_INSTRUCTION_BYTES: info->i = 4;					break;
 
-		// Bus sizes
+		/* Bus sizes */
 	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 16; break;
 	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 24; break;
 	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = 0;  break;
@@ -3712,12 +3726,12 @@ void h8_3002_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO:      info->i = 16;  break;
 	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO:      info->i = 0;  break;
 
-		// Internal maps
+		/* Internal maps */
 	case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = &construct_map_h8_internal_map; break;
 	case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_DATA:    info->internal_map = 0; break;
 	case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_IO:      info->internal_map = 0; break;
 
-		// CPU misc parameters
+		/* CPU misc parameters */
 	case CPUINFO_STR_NAME:               strcpy(info->s = cpuintrf_temp_str(), "H8/3002"); break;
 	case CPUINFO_STR_CORE_FILE:          strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
 	case CPUINFO_STR_FLAGS:	    	     strcpy(info->s = cpuintrf_temp_str(), h8_get_ccr_str());      break;
@@ -3725,7 +3739,7 @@ void h8_3002_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_INT_INPUT_LINES:        info->i = 16;                                     break;
 	case CPUINFO_INT_DEFAULT_IRQ_VECTOR: info->i = -1;                                    break;
 
-		// CPU main state
+		/* CPU main state */
 	case CPUINFO_INT_PC:                 info->i = h8.pc;                               break;
 	case CPUINFO_INT_PREVIOUSPC:         info->i = h8.ppc;                              break;
 
@@ -3741,7 +3755,7 @@ void h8_3002_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_INT_REGISTER + H8_E6:   info->i = h8.regs[6];                             break;
 	case CPUINFO_INT_REGISTER + H8_E7:   info->i = h8.regs[7];                             break;
 
-	// CPU debug stuff
+	/* CPU debug stuff */
 	case CPUINFO_STR_REGISTER + H8_PC:     sprintf(info->s = cpuintrf_temp_str(), "PC   :%08x", h8.pc); break;
 	case CPUINFO_STR_REGISTER + H8_CCR:    sprintf(info->s = cpuintrf_temp_str(), "CCR  :%08x", h8_get_ccr()); break;
 

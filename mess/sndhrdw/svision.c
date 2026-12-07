@@ -1,10 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/***************************************************************************
- supervision sound hardware
-
- PeT mess@utanet.at
-***************************************************************************/
+/*
+ * supervision sound hardware
+ *
+ * PeT mess@utanet.at
+ */
 
 #include <math.h>
 
@@ -39,10 +39,6 @@ void svision_soundport_w (SVISION_CHANNEL *channel, int offset, int data)
 
 
 
-/************************************/
-/* Sound handler update             */
-/************************************/
-
 static void svision_update (void *param,stream_sample_t **inputs, stream_sample_t **_buffer,int length)
 {
 	stream_sample_t *left=_buffer[0], *right=_buffer[1];
@@ -74,10 +70,6 @@ static void svision_update (void *param,stream_sample_t **inputs, stream_sample_
 		}
 	}
 }
-
-/************************************/
-/* Sound handler start              */
-/************************************/
 
 void *svision_custom_start(int clock, const struct CustomSound_interface *config)
 {

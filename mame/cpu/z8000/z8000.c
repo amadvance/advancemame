@@ -1,15 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller,Ernesto Corvi
-/*****************************************************************************
+/*
+ * Portable Z8000(2) emulator
+ * Z8000 MAME interface
  *
- *   z8000.c
- *   Portable Z8000(2) emulator
- *   Z8000 MAME interface
- *
- *   Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
- *   You can contact me at juergen@mame.net or pullmoll@stop1984.com
- *
- *****************************************************************************/
+ * Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
+ * You can contact me at juergen@mame.net or pullmoll@stop1984.com
+ */
 
 #include "debugger.h"
 #include "z8000.h"
@@ -77,7 +74,7 @@ static UINT8 z8000_zsp[256];
 /* conversion table for Z8000 DAB opcode */
 #include "z8000dab.h"
 
-/**************************************************************************
+/*
  * This is the register file layout:
  *
  * BYTE        WORD         LONG           QUAD
@@ -104,7 +101,7 @@ static UINT8 z8000_zsp[256];
  * And also the RQ registers use the lower numbered RR registers in the
  * higher bit positions.
  * That's the reason for the ordering in the following pointer table.
- **************************************************************************/
+ */
 #ifdef	LSB_FIRST
 	/* pointers to byte (8bit) registers */
 	static UINT8	*pRB[16] =
@@ -569,15 +566,11 @@ static offs_t z8000_dasm(char *buffer, offs_t pc)
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void z8000_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:	set_irq_line(INPUT_LINE_NMI, info->i);	break;
 		case CPUINFO_INT_INPUT_STATE + 0:				set_irq_line(0, info->i);				break;
 		case CPUINFO_INT_INPUT_STATE + 1:				set_irq_line(1, info->i);				break;
@@ -613,15 +606,11 @@ static void z8000_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void z8000_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(Z);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 2;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0xff;							break;
@@ -675,7 +664,7 @@ void z8000_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + Z8000_R14:			info->i = RW(14);						break;
 		case CPUINFO_INT_REGISTER + Z8000_R15:			info->i = RW(15);						break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = z8000_set_info;				break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = z8000_get_context;			break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = z8000_set_context;			break;
@@ -689,7 +678,7 @@ void z8000_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = z8000_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = z8000_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "Z8002"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Zilog Z8000"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.1"); break;

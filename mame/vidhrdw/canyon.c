@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-Atari Canyon Bomber video emulation
-
-***************************************************************************/
+/*
+ * Atari Canyon Bomber video emulation
+ */
 
 #include "driver.h"
 #include "includes/canyon.h"

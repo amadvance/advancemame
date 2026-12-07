@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Bally/Sente SAC-1 system
-
-    driver by Aaron Giles
-
-***************************************************************************/
-
-/*----------- defined in machine/balsente.c -----------*/
+/*
+ * Bally/Sente SAC-1 system
+ *
+ * driver by Aaron Giles
+ */
 
 extern UINT8 balsente_shooter;
 extern UINT8 balsente_shooter_x;
@@ -59,8 +55,6 @@ WRITE8_HANDLER( shrike_shared_6809_w );
 
 READ16_HANDLER( shrike_io_68k_r );
 WRITE16_HANDLER( shrike_io_68k_w );
-
-/*----------- defined in vidhrdw/balsente.c -----------*/
 
 VIDEO_START( balsente );
 VIDEO_UPDATE( balsente );

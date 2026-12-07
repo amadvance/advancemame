@@ -1,93 +1,86 @@
 // license:BSD-3-Clause
 // copyright-holders:smf,Stephane Humbert
-/***************************************************************************
-
-  Ace starspinner driver, (under heavy construction !!!)
-
-  22-07-2004: Re-Animator
-  25-02-2005: Curt Coder
-
-Any fixes for this driver should be forwarded to the AGEMAME forum at (http://www.mameworld.info)
-
-Those with Z80 expertise are invited to assist with this driver.
-
-   hex     |r/w| D D D D D D D D |
- location  |   | 7 6 5 4 3 2 1 0 | function
------------+---+-----------------+-----------------------------------------
------------+---+-----------------+-----------------------------------------
-
-
-***************************************************************************/
+/*
+ *   Ace starspinner driver, (under heavy construction !!!)
+ *
+ *   22-07-2004: Re-Animator
+ *   25-02-2005: Curt Coder
+ *
+ * Any fixes for this driver should be forwarded to the AGEMAME forum at (http://www.mameworld.info)
+ *
+ * Those with Z80 expertise are invited to assist with this driver.
+ *
+ *    hex     |r/w| D D D D D D D D |
+ *  location  |   | 7 6 5 4 3 2 1 0 | function
+ * -----------+---+-----------------+-----------------------------------------
+ * -----------+---+-----------------+-----------------------------------------
+ */
 
 /*
-
-Starspinner
-ACE, 1982?
-
-PCB Layout
-----------
-
-|---------------------------------------------------------------------------|
-|                                                                           |
-|   XTAL    BAT                2114                                         |
-|                                                                           |
-|                                                   14-1-102          P1    |
-|                                                                           |
-|                                                                           |
-|                                                                           |
-|                                                   14-1-102                |
-|                                                                           |
-|   5       2114                                                            |
-|                                                                           |
-|   6       2114                                    14-1-102                |
-|                                                                           |
-|   7                                                                       |
-|                                                                           |
-|   8       5501    5501                            14-1-102                |
-|                                                                           |
-|   h9                                              16-1-101                |
-|                                                                           |
-|   h10                                             16-1-101                |
-|                                                                           |
-|   h11         Z80                                 16-1-101                |
-|                                                                           |
-|   h12                                                               P2    |
-|                                                                           |
-|                                           DSWA    DSWB                    |
-|                                                                           |
-|---------------------------------------------------------------------------|
-
-Notes:
-    Z80  - NEC D780C running at ? MHz (DIP40)
-    5501 - Toshiba TC5501P 256 x4 SRAM (DIP22)
-    2114 - NEC uPD2114LC 1k x8 DRAM (DIP18)
-    XTAL - ? MHz
-    BAT  - VARTA Ni-Cd 3.6V 100 mAh
-    DSWA - 8-way DIP switch
-    DSWB - 8-way DIP switch
-    P1   - 4x10 pin connector to power supply
-    P2   - 4x10 pin connector to control panel
-
-    ROMs:
-
-Filename        Device Type     Use
-------------------------------------------------
-h9.h9           2732 (4K)       \ Z80 Program
-h10.h10         2732 (4K)       |
-h11.h11         2732 (4K)       |
-h12.h12         2732 (4K)       /
-
-8.h8            2716 (2K)       Tiles
-
-5.h5            2716 (2K)       \ Sprites
-6.h6            2716 (2K)       |
-7.h7            2716 (2K)       /
-
-16-1-101.b9     ?               \ Palette?
-16-1-101.b10    ?               |
-16-1-101.b11    ?               /
-
-*/
+ * Starspinner
+ * ACE, 1982?
+ *
+ * PCB Layout
+ *
+ * |---------------------------------------------------------------------------|
+ * |                                                                           |
+ * |   XTAL    BAT                2114                                         |
+ * |                                                                           |
+ * |                                                   14-1-102          P1    |
+ * |                                                                           |
+ * |                                                                           |
+ * |                                                                           |
+ * |                                                   14-1-102                |
+ * |                                                                           |
+ * |   5       2114                                                            |
+ * |                                                                           |
+ * |   6       2114                                    14-1-102                |
+ * |                                                                           |
+ * |   7                                                                       |
+ * |                                                                           |
+ * |   8       5501    5501                            14-1-102                |
+ * |                                                                           |
+ * |   h9                                              16-1-101                |
+ * |                                                                           |
+ * |   h10                                             16-1-101                |
+ * |                                                                           |
+ * |   h11         Z80                                 16-1-101                |
+ * |                                                                           |
+ * |   h12                                                               P2    |
+ * |                                                                           |
+ * |                                           DSWA    DSWB                    |
+ * |                                                                           |
+ * |---------------------------------------------------------------------------|
+ *
+ * Notes:
+ *     Z80  - NEC D780C running at ? MHz (DIP40)
+ *     5501 - Toshiba TC5501P 256 x4 SRAM (DIP22)
+ *     2114 - NEC uPD2114LC 1k x8 DRAM (DIP18)
+ *     XTAL - ? MHz
+ *     BAT  - VARTA Ni-Cd 3.6V 100 mAh
+ *     DSWA - 8-way DIP switch
+ *     DSWB - 8-way DIP switch
+ *     P1   - 4x10 pin connector to power supply
+ *     P2   - 4x10 pin connector to control panel
+ *
+ *     ROMs:
+ *
+ * Filename        Device Type     Use
+ * h9.h9           2732 (4K)       \ Z80 Program
+ * h10.h10         2732 (4K)       |
+ * h11.h11         2732 (4K)       |
+ * h12.h12         2732 (4K)       /
+ *
+ * 8.h8            2716 (2K)       Tiles
+ *
+ * 5.h5            2716 (2K)       \ Sprites
+ * 6.h6            2716 (2K)       |
+ * 7.h7            2716 (2K)       /
+ *
+ * 16-1-101.b9     ?               \ Palette?
+ * 16-1-101.b10    ?               |
+ * 16-1-101.b11    ?               /
+ */
 
 #include "driver.h"
 
@@ -97,11 +90,11 @@ static size_t nvram_size;
 static NVRAM_HANDLER( nvram )
 {
   if ( read_or_write )
-  {	// writing
+  {	/* writing */
 	mame_fwrite(file,nvram,nvram_size);
   }
   else
-  { // reading
+  { /* reading */
 	if ( file ) mame_fread(file,nvram,nvram_size);
 	else 		memset(nvram,0x00,nvram_size);
   }
@@ -109,8 +102,9 @@ static NVRAM_HANDLER( nvram )
 
 /* vidhrdw */
 
-//static tilemap *bg_tilemap;
-
+/**
+ * Static tilemap *bg_tilemap;
+ */
 PALETTE_INIT( starspnr )
 {
 }
@@ -133,18 +127,17 @@ ADDRESS_MAP_END
 /* Input Ports */
 
 /*
-    Control Panel Buttons:
-
-    1 Gamble
-    2 Cancel/Collect
-    3 Hold
-    4 Hold
-    5 Hold
-    6 Hold
-    7 Take
-    8 Start
-
-*/
+ * Control Panel Buttons:
+ *
+ * 1 Gamble
+ * 2 Cancel/Collect
+ * 3 Hold
+ * 4 Hold
+ * 5 Hold
+ * 6 Hold
+ * 7 Take
+ * 8 Start
+ */
 INPUT_PORTS_START( starspnr )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_SERVICE ) PORT_CODE(KEYCODE_Q)
@@ -258,8 +251,9 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-/* Interrupt Generator */
-
+/**
+ * Interrupt Generator
+ */
 static INTERRUPT_GEN( timer_irq )
 {
 }
@@ -267,14 +261,14 @@ static INTERRUPT_GEN( timer_irq )
 /* Machine Driver */
 
 static MACHINE_DRIVER_START( starspnr )
-	// basic machine hardware
-	MDRV_CPU_ADD_TAG("main", Z80, 4000000)	// ???
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG("main", Z80, 4000000)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(starspnr_map, 0)
-	MDRV_CPU_PERIODIC_INT(timer_irq, TIME_IN_HZ(1000))	// generate 1000 IQR's per second
+	MDRV_CPU_PERIODIC_INT(timer_irq, TIME_IN_HZ(1000))	/* generate 1000 IQR's per second */
 
 	MDRV_NVRAM_HANDLER(nvram)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 0*8, 32*8-1)

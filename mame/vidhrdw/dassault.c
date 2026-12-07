@@ -1,15 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/***************************************************************************
-
-   Desert Assault Video emulation - Bryan McPhail, mish@tendril.co.uk
-
-****************************************************************************/
+/*
+ * Desert Assault Video emulation - Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "deco16ic.h"
-
-/******************************************************************************/
 
 static void dassault_drawsprites(mame_bitmap *bitmap, int pf_priority)
 {
@@ -143,8 +139,6 @@ static void dassault_drawsprites(mame_bitmap *bitmap, int pf_priority)
 	}
 }
 
-/******************************************************************************/
-
 static int dassault_bank_callback(const int bank)
 {
 	return ((bank>>4)&0xf)<<12;
@@ -164,8 +158,6 @@ VIDEO_START( dassault )
 
 	return 0;
 }
-
-/******************************************************************************/
 
 VIDEO_UPDATE( dassault )
 {

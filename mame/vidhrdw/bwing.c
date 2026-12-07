@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Acho A. Tang, Alex W. Jackson
-/*****************************************************************************
-
-B-Wings  (c) 1984 Data East Corporation
-Zaviga   (c) 1984 Data East Corporation
-
-drivers by Acho A. Tang
-
-*****************************************************************************/
-// Directives
+/*
+ * B-Wings  (c) 1984 Data East Corporation
+ * Zaviga   (c) 1984 Data East Corporation
+ *
+ * drivers by Acho A. Tang
+ */
+/* Directives */
 
 #include "driver.h"
 
@@ -17,17 +15,11 @@ drivers by Acho A. Tang
 #define BW_NTILES_L2 7
 #define BW_NTILES (1<<BW_NTILES_L2)
 
-//****************************************************************************
-// Local Vars
-
 static tilemap *scrollmap[2], *charmap, *fgmap, *bgmap;
 static gfx_element *fgfx, *bgfx;
 static UINT8 *srbase[4], *fgdata, *bgdata;
 static int *srxlat;
 static unsigned sreg[8], palatch=0, srbank=0, mapmask=0, mapflip=0;
-
-//****************************************************************************
-// Local Functions
 
 static void fill_srxlat(int *xlat)
 {
@@ -46,9 +38,6 @@ static void fill_srxlat(int *xlat)
 		}
 	}
 }
-
-//****************************************************************************
-// Exports
 
 gfx_layout bwing_tilelayout =
 {
@@ -98,10 +87,10 @@ WRITE8_HANDLER( bwing_scrollreg_w )
 
 	switch (offset)
 	{
-		case 6: palatch = data; break; // one of the palette components is latched through I/O(yike)
+		case 6: palatch = data; break; /* one of the palette components is latched through I/O(yike) */
 
 		case 7:
-			// tile graphics are decoded in RAM on the fly and tile codes are banked + interleaved(ouch)
+			/* tile graphics are decoded in RAM on the fly and tile codes are banked + interleaved(ouch) */
 			mapmask = data;
 			srbank = data >> 6;
 
@@ -161,9 +150,6 @@ WRITE8_HANDLER( bwing_paletteram_w )
 		paletteram[offset+0x40] = palatch;
 	#endif
 }
-
-//****************************************************************************
-// Initializations
 
 #define BW_SET_TILE_INFO(GFX, CODE, COLOR) { \
 	tile_info.tile_number = (CODE); \
@@ -229,9 +215,6 @@ VIDEO_START( bwing )
 	return(0);
 }
 
-//****************************************************************************
-// Realtime
-
 static void bwing_drawsprites(mame_bitmap *bmp, const rectangle *clip, UINT8 *ram, int pri)
 {
 	int attrib, fx, fy, code, x, y, color, i;
@@ -246,10 +229,10 @@ static void bwing_drawsprites(mame_bitmap *bmp, const rectangle *clip, UINT8 *ra
 		fx = attrib & 0x04;
 		fy = ~attrib & 0x02;
 
-		// normal/cocktail
+		/* normal/cocktail */
 		if (mapmask & 0x20) { fx = !fx; fy = !fy; x = 240 - x; y = 240 - y; }
 
-		// single/double
+		/* single/double */
 		if (!(attrib & 0x10))
 			drawgfx(bmp, gfx, code, color, fx, fy, x, y, clip, TRANSPARENCY_PEN, 0);
 		else
@@ -267,7 +250,7 @@ VIDEO_UPDATE( bwing )
 	else
 		{ mapflip = TILEMAP_FLIPY; shiftx = 8; }
 
-	// draw background
+	/* draw background */
 	if (!(mapmask & 1))
 	{
 		tilemap_set_flip(bgmap, mapflip);
@@ -280,10 +263,10 @@ VIDEO_UPDATE( bwing )
 	else
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 
-	// draw low priority sprites
+	/* draw low priority sprites */
 	bwing_drawsprites(bitmap, cliprect, buffered_spriteram, 0);
 
-	// draw foreground
+	/* draw foreground */
 	if (!(mapmask & 2))
 	{
 		tilemap_set_flip(fgmap, mapflip);
@@ -294,15 +277,13 @@ VIDEO_UPDATE( bwing )
 		tilemap_draw(bitmap, cliprect, fgmap, 0, 0);
 	}
 
-	// draw high priority sprites
+	/* draw high priority sprites */
 	bwing_drawsprites(bitmap, cliprect, buffered_spriteram, 1);
 
-	// draw text layer
-//  if (mapmask & 4)
+	/* draw text layer */
 	{
 		tilemap_set_flip(charmap, mapflip);
 		tilemap_draw(bitmap, cliprect, charmap, 0, 0);
 	}
 }
 
-//****************************************************************************

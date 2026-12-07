@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese
-/* Super Cross II video hardware. */
+/*
+ * Super Cross II video hardware.
+ */
 
 #include "driver.h"
 

@@ -1,284 +1,268 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/**
-Namco System 21
-
-    There are at least three hardware variations, all of which are based on
-    Namco System2:
-
-    1. Winning Run was a mass-produced prototype; it uses 3 68k CPUs; all others use 2 68k CPUs.
-
-    2. Cyber Sled uses 4xTMS320C25
-
-    3. Starblade uses 5xTMS320C20
-
-The main 68k CPUs populate a chunk of shared RAM with an display list describing a scene to be rendered.
-The main CPUs also specify attributes for a master camera which provides additional global transformations.
-The display list contains references to specific 3d objects and their position/orientation in 3d space.
-
-The master DSP parses the display list and applies high level geometry, emitting matrices and object
-references.
-
-An intermediate device (*) expands object references to the primitive data from point ROMs interleaved with
-local transforms, making this data available as input to the slave DSP.
-
-The slave DSP applies the view transform to each primitive's vertices, projection, and clipping,
-and outputs quad descriptors.  Each quad has a reference color (shared across vertices),
-and for each vertex the tuple: (screenx,screeny,z-code).  The z-code scalar accounts for depth bias.
-A zbuffer is used while rendering quads.
-
----------------------------------------------------------------------------
-
-STATUS:
-    Starblade:
-        missing background objects on stage#1 (starships)
-        - missing 'upload' data (dsp to 68k)?; check for unmapped ram use?
-        - find object code for starship (compare to PSX port)
-
-    Solvaou:
-        no polys; why?
-
-    CyberSled:
-        graphics cropped
-        three uploads?
-
-    Air Combat:
-        unemulated ram
-
-    Winning Run
-        ?
-
-    Winning Run 92
-        ?
-
-    Driver's Eyes
-        ?
-
-TODO:   Unify memory maps.
-
-TODO:   Fix emulation to support other games (likely caused by dspram16_r hacks).
-
-TODO:   Determine purpose of additional (unemulated) DSPs.  I believe they are additional slave DSPs that
-        run in parallel, but it is difficult to know for sure without having access to the DSP bios code.
-        The single slave DSP isn't powerful enough to update the polygon layer at 60fps.
-
-TODO:   (*) Extract master DSP's BIOS (via trojan if possible).
-        Certain tasks currently implemented in C (see TransferDspData) are quite likely done explicitly
-        by the master DSP.
-
-TODO:   Determine how "point ram" (tested by main 68k cpu on boot) is actually used.
-
-TODO:   namcoic.c: in StarBlade, the sprite list is stored at a different location during startup tests.
-        Is there a register that controls this?
-
-TODO:   Starblade has some missing background graphics (i.e. the spaceport runway at
-    beginning of stage#1, various large startship cruisers drifting in space, etc.
-        Even with (mostly complete) DSP emulation, it is a complete mystery why this isn't working.
-    The main CPU doesn't write descriptors for these objects in its display list, nor does it
-    write any obvious "high level commands" to control background graphics sequencing.
-
-TODO:   CyberSled appears to use the "POSIRQ" feature seen in various Namco System 2 games for
-        split screen effects.  This IRQ is triggered at a designated scanline.  Confirm that this
-        works as expected.
-
-TODO:   Map lamps/vibration outputs as used by StarBlade (and possibly other titles).
-        These likely involve the MCU.
-
----------------------------------------------------------------------------
-
-DSP RAM is shared with the 68000 CPUs and master DSP.
-This memory map reflects DSP RAM as seen by the 68000 CPUs.
-
-    0x200000..0x2000ff  populated with ASCII Text during self-tests:
-        ROM:
-        RAM:
-        PTR:
-        SMU:
-        IDC:
-        CPU:ABORT
-        DSP:
-        CRC:OK  from cpu
-        CRC:    from dsp
-        ID:
-        B-M:    P-M:    S-M:    SET UP
-
-    0x200100    status: 2=upload needed, 4=error (abort)
-    0x200102    status
-    0x200104    0x0002
-    0x200106    addr written by main cpu
-    0x20010a    checksum (starblade expects 0xed53)
-    0x20010c    checksum (starblade expects 0xd5df)
-    0x20010e    1 : upload-code-to-dsp request trigger
-    0x200110    status
-    0x200112    status
-    0x200114    master dsp code size
-    0x200116    slave dsp code size
-    0x200120    upload source1 addr hi
-    0x200122    upload source1 addr lo
-    0x200124    upload source2 addr hi
-    0x200126    upload source2 addr lo
-
-    0x200200    enable
-    0x200202    status
-    0x200206    work page select
-
-    0x208000..0x2080ff  camera attributes for page#0
-    0x208200..0x208fff  3d object attribute display list for page#0
-
-    0x20c000..0x20c0ff  camera attributes for page#1
-    0x20c200..0x20cfff  3d object attribute display list for page#1
-
----------------------------------------------------------------------------
-
-Thanks to Aaron Giles for originally making sense of the Point ROM data.
-
-Point data in ROMS (signed 24 bit words) encodes the 3d primitives.
-
-The first part of the Point ROMs is an address table.  The first entry serves
-a special (unknown) purpose.
-
-Given an object index, this table provides an address into the second part of
-the ROM.
-
-The second part of the ROM is a series of display lists.
-This is a sequence of pointers to actual polygon data. There may be
-more than one, and the list is terminated by $ffffff.
-
-The remainder of the ROM is a series of polygon data. The first word of each
-entry is the length of the entry (in words, not counting the length word).
-
-The rest of the data in each entry is organized as follows:
-
-length (1 word)
-unknown value (1 word) - this increments with each entry
-vertex count (1 word) - the number of vertices encoded
-unknown value (1 word) - almost always 0; depth bias
-vertex list (n x 3 words)
-quad count (1 word) - the number of quads to draw
-quad primitives (n x 5 words) - indices of four verticies plus color code
-
------------------------------------------------------------------------
-Board 1 : DSP Board - 1st PCB. (Uppermost)
-DSP Type 1 : 4 x TMS320C25 connected x 4 x Namco Custom chip 67 (68 pin PLCC) (Cybersled)
-DSP Type 2 : 5 x TMS320C20 (Starblade)
-OSC: 40.000MHz
-RAM: HM62832 x 2, M5M5189 x 4, ISSI IS61C68 x 16
-ROMS: TMS27C040
-Custom Chips:
-4 x Namco Custom 327 (24 pin NDIP), each one located next to a chip 67.
-4 x Namco Custom chip 342 (160 pin PQFP), there are 3 leds (red/green/yellow) connected to each 342 chip. (12 leds total)
-2 x Namco Custom 197 (28 pin NDIP)
-Namco Custom chip 317 IDC (180 pin PQFP)
-Namco Custom chip 195 (160 pin PQFP)
------------------------------------------------------------------------
-Board 2 : Unknown Board - 2nd PCB (no roms)
-OSC: 20.000MHz
-RAM: HM62256 x 10, 84256 x 4, CY7C128 x 5, M5M5178 x 4
-OTHER Chips:
-MB8422-90LP
-L7A0565 316 (111) x 1 (100 PIN PQFP)
-150 (64 PIN PQFP)
-167 (128 PIN PQFP)
-L7A0564 x 2 (100 PIN PQFP)
-157 x 16 (24 PIN NDIP)
------------------------------------------------------------------------
-Board 3 : CPU Board - 3rd PCB (looks very similar to Namco System 2 CPU PCB)
-CPU: MC68000P12 x 2 @ 12 MHz (16-bit)
-Sound CPU: MC68B09EP (3 MHz)
-Sound Chips: C140 24-channel PCM (Sound Effects), YM2151 (Music), YM3012 (?)
-XTAL: 3.579545 MHz
-OSC: 49.152 MHz
-RAM: MB8464 x 2, MCM2018 x 2, HM65256 x 4, HM62256 x 2
-
-Other Chips:
-Sharp PC900 - Opto-isolator
-Sharp PC910 - Opto-isolator
-HN58C65P (EEPROM)
-MB3771
-MB87077-SK x 2 (24 pin NDIP, located in sound section)
-LB1760 (16 pin DIP, located next to SYS87B-2B)
-CY7C132 (48 PIN DIP)
-
-Namco Custom:
-148 x 2 (64 pin PQFP)
-C68 (64 pin PQFP)
-139 (64 pin PQFP)
-137 (28 pin NDIP)
-149 (28 pin NDIP, near C68)
------------------------------------------------------------------------
-Board 4 : 4th PCB (bottom-most)
-OSC: 38.76922 MHz
-There is a 6 wire plug joining this PCB with the CPU PCB. It appears to be video cable (RGB, Sync etc..)
-Jumpers:
-JP7 INTERLACE = SHORTED (Other setting is NON-INTERLACE)
-JP8 68000 = SHORTED (Other setting is 68020)
-Namco Custom Chips:
-C355 (160 pin PQFP)
-187 (120 pin PQFP)
-138 (64 pin PQFP)
-165 (28 pin NDIP)
------------------------------------------------------------------------
-
--------------------
-Air Combat by NAMCO
--------------------
-malcor
-
-
-Location        Device     File ID      Checksum
--------------------------------------------------
-CPU68  1J       27C4001    MPR-L.AC1      9859   [ main program ]  [ rev AC1 ]
-CPU68  3J       27C4001    MPR-U.AC1      97F1   [ main program ]  [ rev AC1 ]
-CPU68  1J       27C4001    MPR-L.AC2      C778   [ main program ]  [ rev AC2 ]
-CPU68  3J       27C4001    MPR-U.AC2      6DD9   [ main program ]  [ rev AC2 ]
-CPU68  1C      MB834000    EDATA1-L.AC1   7F77   [    data      ]
-CPU68  3C      MB834000    EDATA1-U.AC1   FA2F   [    data      ]
-CPU68  3A      MB834000    EDATA-U.AC1    20F2   [    data      ]
-CPU68  1A      MB834000    EDATA-L.AC1    9E8A   [    data      ]
-CPU68  8J        27C010    SND0.AC1       71A8   [  sound prog  ]
-CPU68  12B     MB834000    VOI0.AC1       08CF   [   voice 0    ]
-CPU68  12C     MB834000    VOI1.AC1       925D   [   voice 1    ]
-CPU68  12D     MB834000    VOI2.AC1       C498   [   voice 2    ]
-CPU68  12E     MB834000    VOI3.AC1       DE9F   [   voice 3    ]
-CPU68  4C        27C010    SPR-L.AC1      473B   [ slave prog L ]  [ rev AC1 ]
-CPU68  6C        27C010    SPR-U.AC1      CA33   [ slave prog U ]  [ rev AC1 ]
-CPU68  4C        27C010    SPR-L.AC2      08CE   [ slave prog L ]  [ rev AC2 ]
-CPU68  6C        27C010    SPR-U.AC2      A3F1   [ slave prog U ]  [ rev AC2 ]
-OBJ(B) 5S       HN62344    OBJ0.AC1       CB72   [ object data  ]
-OBJ(B) 5X       HN62344    OBJ1.AC1       85E2   [ object data  ]
-OBJ(B) 3S       HN62344    OBJ2.AC1       89DC   [ object data  ]
-OBJ(B) 3X       HN62344    OBJ3.AC1       58FF   [ object data  ]
-OBJ(B) 4S       HN62344    OBJ4.AC1       46D6   [ object data  ]
-OBJ(B) 4X       HN62344    OBJ5.AC1       7B91   [ object data  ]
-OBJ(B) 2S       HN62344    OBJ6.AC1       5736   [ object data  ]
-OBJ(B) 2X       HN62344    OBJ7.AC1       6D45   [ object data  ]
-OBJ(B) 17N     PLHS18P8    3P0BJ3         4342
-OBJ(B) 17N     PLHS18P8    3POBJ4         1143
-DSP    2N       HN62344    AC1-POIL.L     8AAF   [   DSP data   ]
-DSP    2K       HN62344    AC1-POIL.L     CF90   [   DSP data   ]
-DSP    2E       HN62344    AC1-POIH       4D02   [   DSP data   ]
-DSP    17D     GAL16V8A    3PDSP5         6C00
-
-NOTE:  CPU68  - CPU board        2252961002  (2252971002)
-       OBJ(B) - Object board     8623961803  (8623963803)
-       DSP    - DSP board        8623961703  (8623963703)
-       PGN(C) - PGN board        2252961300  (8623963600)
-
-       Namco System 21 Hardware
-
-       ROMs that have the same locations are different revisions
-       of the same ROMs (AC1 or AC2).
-
-Jumper settings:
-
-Location    Position set    alt. setting
-----------------------------------------
-
-CPU68 PCB:
-
-  JP2          /D-ST           /VBL
-  JP3
-*/
+/*
+ * Namco System 21
+ *
+ *     There are at least three hardware variations, all of which are based on
+ *     Namco System2:
+ *
+ *     1. Winning Run was a mass-produced prototype; it uses 3 68k CPUs; all others use 2 68k CPUs.
+ *
+ *     2. Cyber Sled uses 4xTMS320C25
+ *
+ *     3. Starblade uses 5xTMS320C20
+ *
+ * The main 68k CPUs populate a chunk of shared RAM with an display list describing a scene to be rendered.
+ * The main CPUs also specify attributes for a master camera which provides additional global transformations.
+ * The display list contains references to specific 3d objects and their position/orientation in 3d space.
+ *
+ * The master DSP parses the display list and applies high level geometry, emitting matrices and object
+ * references.
+ *
+ * An intermediate device (*) expands object references to the primitive data from point ROMs interleaved with
+ * local transforms, making this data available as input to the slave DSP.
+ *
+ * The slave DSP applies the view transform to each primitive's vertices, projection, and clipping,
+ * and outputs quad descriptors.  Each quad has a reference color (shared across vertices),
+ * and for each vertex the tuple: (screenx,screeny,z-code).  The z-code scalar accounts for depth bias.
+ * A zbuffer is used while rendering quads.
+ *
+ * STATUS:
+ *     Starblade:
+ *         missing background objects on stage#1 (starships)
+ *         - missing 'upload' data (dsp to 68k)?; check for unmapped ram use?
+ *         - find object code for starship (compare to PSX port)
+ *
+ *     Solvaou:
+ *         no polys; why?
+ *
+ *     CyberSled:
+ *         graphics cropped
+ *         three uploads?
+ *
+ *     Air Combat:
+ *         unemulated ram
+ *
+ *     Winning Run
+ *         ?
+ *
+ *     Winning Run 92
+ *         ?
+ *
+ *     Driver's Eyes
+ *         ?
+ *
+ * TODO:   Unify memory maps.
+ *
+ * TODO:   Fix emulation to support other games (likely caused by dspram16_r hacks).
+ *
+ * TODO:   Determine purpose of additional (unemulated) DSPs.  I believe they are additional slave DSPs that
+ *         run in parallel, but it is difficult to know for sure without having access to the DSP bios code.
+ *         The single slave DSP isn't powerful enough to update the polygon layer at 60fps.
+ *
+ * TODO:   (*) Extract master DSP's BIOS (via trojan if possible).
+ *         Certain tasks currently implemented in C (see TransferDspData) are quite likely done explicitly
+ *         by the master DSP.
+ *
+ * TODO:   Determine how "point ram" (tested by main 68k cpu on boot) is actually used.
+ *
+ * TODO:   namcoic.c: in StarBlade, the sprite list is stored at a different location during startup tests.
+ *         Is there a register that controls this?
+ *
+ * TODO:   Starblade has some missing background graphics (i.e. the spaceport runway at
+ *     beginning of stage#1, various large startship cruisers drifting in space, etc.
+ *         Even with (mostly complete) DSP emulation, it is a complete mystery why this isn't working.
+ *     The main CPU doesn't write descriptors for these objects in its display list, nor does it
+ *     write any obvious "high level commands" to control background graphics sequencing.
+ *
+ * TODO:   CyberSled appears to use the "POSIRQ" feature seen in various Namco System 2 games for
+ *         split screen effects.  This IRQ is triggered at a designated scanline.  Confirm that this
+ *         works as expected.
+ *
+ * TODO:   Map lamps/vibration outputs as used by StarBlade (and possibly other titles).
+ *         These likely involve the MCU.
+ *
+ * DSP RAM is shared with the 68000 CPUs and master DSP.
+ * This memory map reflects DSP RAM as seen by the 68000 CPUs.
+ *
+ *     0x200000..0x2000ff  populated with ASCII Text during self-tests:
+ *         ROM:
+ *         RAM:
+ *         PTR:
+ *         SMU:
+ *         IDC:
+ *         CPU:ABORT
+ *         DSP:
+ *         CRC:OK  from cpu
+ *         CRC:    from dsp
+ *         ID:
+ *         B-M:    P-M:    S-M:    SET UP
+ *
+ *     0x200100    status: 2=upload needed, 4=error (abort)
+ *     0x200102    status
+ *     0x200104    0x0002
+ *     0x200106    addr written by main cpu
+ *     0x20010a    checksum (starblade expects 0xed53)
+ *     0x20010c    checksum (starblade expects 0xd5df)
+ *     0x20010e    1 : upload-code-to-dsp request trigger
+ *     0x200110    status
+ *     0x200112    status
+ *     0x200114    master dsp code size
+ *     0x200116    slave dsp code size
+ *     0x200120    upload source1 addr hi
+ *     0x200122    upload source1 addr lo
+ *     0x200124    upload source2 addr hi
+ *     0x200126    upload source2 addr lo
+ *
+ *     0x200200    enable
+ *     0x200202    status
+ *     0x200206    work page select
+ *
+ *     0x208000..0x2080ff  camera attributes for page#0
+ *     0x208200..0x208fff  3d object attribute display list for page#0
+ *
+ *     0x20c000..0x20c0ff  camera attributes for page#1
+ *     0x20c200..0x20cfff  3d object attribute display list for page#1
+ *
+ * Thanks to Aaron Giles for originally making sense of the Point ROM data.
+ *
+ * Point data in ROMS (signed 24 bit words) encodes the 3d primitives.
+ *
+ * The first part of the Point ROMs is an address table.  The first entry serves
+ * a special (unknown) purpose.
+ *
+ * Given an object index, this table provides an address into the second part of
+ * the ROM.
+ *
+ * The second part of the ROM is a series of display lists.
+ * This is a sequence of pointers to actual polygon data. There may be
+ * more than one, and the list is terminated by $ffffff.
+ *
+ * The remainder of the ROM is a series of polygon data. The first word of each
+ * entry is the length of the entry (in words, not counting the length word).
+ *
+ * The rest of the data in each entry is organized as follows:
+ *
+ * length (1 word)
+ * unknown value (1 word) - this increments with each entry
+ * vertex count (1 word) - the number of vertices encoded
+ * unknown value (1 word) - almost always 0; depth bias
+ * vertex list (n x 3 words)
+ * quad count (1 word) - the number of quads to draw
+ * quad primitives (n x 5 words) - indices of four verticies plus color code
+ *
+ * Board 1 : DSP Board - 1st PCB. (Uppermost)
+ * DSP Type 1 : 4 x TMS320C25 connected x 4 x Namco Custom chip 67 (68 pin PLCC) (Cybersled)
+ * DSP Type 2 : 5 x TMS320C20 (Starblade)
+ * OSC: 40.000MHz
+ * RAM: HM62832 x 2, M5M5189 x 4, ISSI IS61C68 x 16
+ * ROMS: TMS27C040
+ * Custom Chips:
+ * 4 x Namco Custom 327 (24 pin NDIP), each one located next to a chip 67.
+ * 4 x Namco Custom chip 342 (160 pin PQFP), there are 3 leds (red/green/yellow) connected to each 342 chip. (12 leds total)
+ * 2 x Namco Custom 197 (28 pin NDIP)
+ * Namco Custom chip 317 IDC (180 pin PQFP)
+ * Namco Custom chip 195 (160 pin PQFP)
+ * Board 2 : Unknown Board - 2nd PCB (no roms)
+ * OSC: 20.000MHz
+ * RAM: HM62256 x 10, 84256 x 4, CY7C128 x 5, M5M5178 x 4
+ * OTHER Chips:
+ * MB8422-90LP
+ * L7A0565 316 (111) x 1 (100 PIN PQFP)
+ * 150 (64 PIN PQFP)
+ * 167 (128 PIN PQFP)
+ * L7A0564 x 2 (100 PIN PQFP)
+ * 157 x 16 (24 PIN NDIP)
+ * Board 3 : CPU Board - 3rd PCB (looks very similar to Namco System 2 CPU PCB)
+ * CPU: MC68000P12 x 2 @ 12 MHz (16-bit)
+ * Sound CPU: MC68B09EP (3 MHz)
+ * Sound Chips: C140 24-channel PCM (Sound Effects), YM2151 (Music), YM3012 (?)
+ * XTAL: 3.579545 MHz
+ * OSC: 49.152 MHz
+ * RAM: MB8464 x 2, MCM2018 x 2, HM65256 x 4, HM62256 x 2
+ *
+ * Other Chips:
+ * Sharp PC900 - Opto-isolator
+ * Sharp PC910 - Opto-isolator
+ * HN58C65P (EEPROM)
+ * MB3771
+ * MB87077-SK x 2 (24 pin NDIP, located in sound section)
+ * LB1760 (16 pin DIP, located next to SYS87B-2B)
+ * CY7C132 (48 PIN DIP)
+ *
+ * Namco Custom:
+ * 148 x 2 (64 pin PQFP)
+ * C68 (64 pin PQFP)
+ * 139 (64 pin PQFP)
+ * 137 (28 pin NDIP)
+ * 149 (28 pin NDIP, near C68)
+ * Board 4 : 4th PCB (bottom-most)
+ * OSC: 38.76922 MHz
+ * There is a 6 wire plug joining this PCB with the CPU PCB. It appears to be video cable (RGB, Sync etc..)
+ * Jumpers:
+ * JP7 INTERLACE = SHORTED (Other setting is NON-INTERLACE)
+ * JP8 68000 = SHORTED (Other setting is 68020)
+ * Namco Custom Chips:
+ * C355 (160 pin PQFP)
+ * 187 (120 pin PQFP)
+ * 138 (64 pin PQFP)
+ * 165 (28 pin NDIP)
+ *
+ * Air Combat by NAMCO
+ * malcor
+ *
+ * Location        Device     File ID      Checksum
+ * CPU68  1J       27C4001    MPR-L.AC1      9859   [ main program ]  [ rev AC1 ]
+ * CPU68  3J       27C4001    MPR-U.AC1      97F1   [ main program ]  [ rev AC1 ]
+ * CPU68  1J       27C4001    MPR-L.AC2      C778   [ main program ]  [ rev AC2 ]
+ * CPU68  3J       27C4001    MPR-U.AC2      6DD9   [ main program ]  [ rev AC2 ]
+ * CPU68  1C      MB834000    EDATA1-L.AC1   7F77   [    data      ]
+ * CPU68  3C      MB834000    EDATA1-U.AC1   FA2F   [    data      ]
+ * CPU68  3A      MB834000    EDATA-U.AC1    20F2   [    data      ]
+ * CPU68  1A      MB834000    EDATA-L.AC1    9E8A   [    data      ]
+ * CPU68  8J        27C010    SND0.AC1       71A8   [  sound prog  ]
+ * CPU68  12B     MB834000    VOI0.AC1       08CF   [   voice 0    ]
+ * CPU68  12C     MB834000    VOI1.AC1       925D   [   voice 1    ]
+ * CPU68  12D     MB834000    VOI2.AC1       C498   [   voice 2    ]
+ * CPU68  12E     MB834000    VOI3.AC1       DE9F   [   voice 3    ]
+ * CPU68  4C        27C010    SPR-L.AC1      473B   [ slave prog L ]  [ rev AC1 ]
+ * CPU68  6C        27C010    SPR-U.AC1      CA33   [ slave prog U ]  [ rev AC1 ]
+ * CPU68  4C        27C010    SPR-L.AC2      08CE   [ slave prog L ]  [ rev AC2 ]
+ * CPU68  6C        27C010    SPR-U.AC2      A3F1   [ slave prog U ]  [ rev AC2 ]
+ * OBJ(B) 5S       HN62344    OBJ0.AC1       CB72   [ object data  ]
+ * OBJ(B) 5X       HN62344    OBJ1.AC1       85E2   [ object data  ]
+ * OBJ(B) 3S       HN62344    OBJ2.AC1       89DC   [ object data  ]
+ * OBJ(B) 3X       HN62344    OBJ3.AC1       58FF   [ object data  ]
+ * OBJ(B) 4S       HN62344    OBJ4.AC1       46D6   [ object data  ]
+ * OBJ(B) 4X       HN62344    OBJ5.AC1       7B91   [ object data  ]
+ * OBJ(B) 2S       HN62344    OBJ6.AC1       5736   [ object data  ]
+ * OBJ(B) 2X       HN62344    OBJ7.AC1       6D45   [ object data  ]
+ * OBJ(B) 17N     PLHS18P8    3P0BJ3         4342
+ * OBJ(B) 17N     PLHS18P8    3POBJ4         1143
+ * DSP    2N       HN62344    AC1-POIL.L     8AAF   [   DSP data   ]
+ * DSP    2K       HN62344    AC1-POIL.L     CF90   [   DSP data   ]
+ * DSP    2E       HN62344    AC1-POIH       4D02   [   DSP data   ]
+ * DSP    17D     GAL16V8A    3PDSP5         6C00
+ *
+ * NOTE:  CPU68  - CPU board        2252961002  (2252971002)
+ *        OBJ(B) - Object board     8623961803  (8623963803)
+ *        DSP    - DSP board        8623961703  (8623963703)
+ *        PGN(C) - PGN board        2252961300  (8623963600)
+ *
+ *        Namco System 21 Hardware
+ *
+ *        ROMs that have the same locations are different revisions
+ *        of the same ROMs (AC1 or AC2).
+ *
+ * Jumper settings:
+ *
+ * Location    Position set    alt. setting
+ *
+ * CPU68 PCB:
+ *
+ *   JP2          /D-ST           /VBL
+ *   JP3
+ */
 #include "driver.h"
 #include "namcos2.h"
 #include "cpu/m6809/m6809.h"
@@ -329,8 +313,9 @@ static UINT16	*mpSharedRAM1;
 static UINT8	*mpDualPortRAM;
 static UINT16 namcos21_dsp_control[1];
 
-/* memory handlers for shared DSP RAM (used to pass 3d parameters) */
-
+/**
+ * Memory handlers for shared DSP RAM (used to pass 3d parameters)
+ */
 static READ16_HANDLER( uploadhack_r )
 { /* used for memory reads from fake adddress 0xfffffe */
 	return 0;
@@ -344,7 +329,7 @@ void namcos21_enabledsps( void )
 
 static READ16_HANDLER( dspram16_r )
 {
-	if( namcos21_dspram16[0] == 0x524f ) // "RO"(M)
+	if( namcos21_dspram16[0] == 0x524f ) /* "RO"(M) */
 	{ /* the check above is done so we don't interfere with the DSPRAM test */
 		namcos21_dspram16[0x100/2] = 2; /* status to fake working DSP */
 		namcos21_dspram16[0x102/2] = 2; /* status to fake working DSP */
@@ -353,14 +338,15 @@ static READ16_HANDLER( dspram16_r )
 
 		if( namcos2_gametype == NAMCOS21_SOLVALOU )
 		{
-			if( code_pressed(KEYCODE_A) ) namcos21_dspram16[0x94] = 0; // solvalou patch
+			if( code_pressed(KEYCODE_A) ) namcos21_dspram16[0x94] = 0; /* solvalou patch */
 		}
 
-		/* The DSPs provide the 68k CPUs with a list of memory chunks to copy.
-         * This is done at boot time, and doesn't appear to actually do anything
-         * important.  For now, we pass artifically constructed parameters that
-         * cause no memory copies to take place.
-         */
+		/*
+		 * The DSPs provide the 68k CPUs with a list of memory chunks to copy.
+		 * This is done at boot time, and doesn't appear to actually do anything
+		 * important.  For now, we pass artifically constructed parameters that
+		 * cause no memory copies to take place.
+		 */
 		namcos21_dspram16[0x120/2] = 0xfffffe>>16;
 		namcos21_dspram16[0x122/2] = 0xfffffe&0xffff;
 		namcos21_dspram16[0x124/2] = 0xfffffe>>16;
@@ -369,7 +355,6 @@ static READ16_HANDLER( dspram16_r )
 		if( namcos21_dspram16[0x128/2] == 1 )
 		{ /* ??? */
 			namcos21_dspram16[0x102/2] = 1;
-//          namcos21_dspram16[0x128/2] = 0; /* ? */
 		}
 
 		switch( offset )
@@ -414,9 +399,10 @@ static READ16_HANDLER( dspram16_r )
 			unsigned len;
 			static int count;
 
-			/* This signals that a large chunk of code/data has been written by the main CPU.
-             * The 68k CPU waits for this flag to be cleared.
-             */
+			/*
+			 * This signals that a large chunk of code/data has been written by the main CPU.
+			 * The 68k CPU waits for this flag to be cleared.
+			 */
 			logerror( "%d:0x%x upload %d\n",
 				cpu_getactivecpu(),
 				activecpu_get_pc(),
@@ -460,8 +446,6 @@ static WRITE16_HANDLER( dspram16_w )
 		cpu_yield(); /* hack; synchronization for solvalou */
 	}
 } /* dspram16_w */
-
-/************************************************************************************/
 
 static int
 InitDSP( void )
@@ -533,8 +517,6 @@ InitDSP( void )
 
 	return 0;
 }
-
-/***********************************************************/
 
 static READ16_HANDLER( dsp_port1_r )
 { /* PDP status */
@@ -614,8 +596,6 @@ static WRITE16_HANDLER(dsp_portc_w)
 	}
 } /* dsp_portc_w */
 
-/***********************************************************/
-
 static UINT16 mCusKeyState;
 
 static WRITE16_HANDLER(dspcuskey_w)
@@ -679,8 +659,6 @@ static ADDRESS_MAP_START( master_dsp_io, ADDRESS_SPACE_IO, 16 )
 	AM_RANGE(TMS32025_XF,    TMS32025_XF)    AM_WRITE( MWA16_NOP )
 ADDRESS_MAP_END
 
-/************************************************************************************/
-
 static void
 TransmitWordToSlave( UINT16 data )
 {
@@ -694,7 +672,7 @@ TransmitWordToSlave( UINT16 data )
 	}
 }
 
-/**
+/*
  * On real hardware, the behavior below is almost certainly implemented
  * in DSP bios code, triggered from timer interrupts.
  */
@@ -912,9 +890,10 @@ static WRITE16_HANDLER(slave_port3_w)
 
 static WRITE16_HANDLER( slave_XF_output_w )
 {
-	/* Trigger update of framebuffer and reset slave/master.
-     * This is probably NOT how real hardware works.
-     */
+	/*
+	 * Trigger update of framebuffer and reset slave/master.
+	 * This is probably NOT how real hardware works.
+	 */
 	if( data==0 )
 	{
 		UpdatePolyFrameBufferAndResetDSPs();
@@ -938,8 +917,6 @@ static ADDRESS_MAP_START( slave_dsp_io, ADDRESS_SPACE_IO, 16 )
 	AM_RANGE(TMS32025_XF,    TMS32025_XF)    AM_WRITE(slave_XF_output_w)
 ADDRESS_MAP_END
 
-/************************************************************************************/
-
 static WRITE16_HANDLER( namcos21_dsp_control_w )
 { /* serial output; used to pump bits and possibly to trigger IRQs on master DSP */
 	static int code;
@@ -957,11 +934,6 @@ static WRITE16_HANDLER( namcos21_dsp_control_w )
 
 static READ16_HANDLER( namcos21_dsp_control_r )
 {
-/*  logerror( "dsp control_r%x:%x[%x]==%04x\n",
-        cpu_getactivecpu(),
-        activecpu_get_pc(),
-        offset,
-        namcos21_dsp_control[offset] ); */
 	return namcos21_dsp_control[offset];
 }
 
@@ -977,16 +949,12 @@ static WRITE16_HANDLER( namcos21_dsp_data_w )
 
 static READ16_HANDLER( namcos21_dsp_data_r )
 {
-/*  logerror( "dsp data_r%x:%x[%x]==%04x\n",
-        cpu_getactivecpu(),
-        activecpu_get_pc(),
-        offset,
-        ptram[ptram_addr] ); */
 	return ptram[ptram_addr];
 }
 
-/* dual port ram memory handlers */
-
+/**
+ * Dual port ram memory handlers
+ */
 static READ16_HANDLER( namcos2_68k_dualportram_word_r )
 {
 	return mpDualPortRAM[offset];
@@ -1010,8 +978,9 @@ static WRITE8_HANDLER( namcos2_dualportram_byte_w )
 	mpDualPortRAM[offset] = data;
 }
 
-/* shared RAM memory handlers */
-
+/**
+ * Shared RAM memory handlers
+ */
 static READ16_HANDLER( shareram1_r )
 {
 	return mpSharedRAM1[offset];
@@ -1022,8 +991,9 @@ static WRITE16_HANDLER( shareram1_w )
 	COMBINE_DATA( &mpSharedRAM1[offset] );
 }
 
-/* some games have read-only areas where more ROMs are mapped */
-
+/**
+ * Some games have read-only areas where more ROMs are mapped
+ */
 static READ16_HANDLER( data_r )
 {
 	return mpDataROM[offset];
@@ -1034,8 +1004,9 @@ static READ16_HANDLER( data2_r )
 	return mpDataROM[0x100000/2+offset];
 }
 
-/* palette memory handlers */
-
+/**
+ * Palette memory handlers
+ */
 static READ16_HANDLER( paletteram16_r )
 {
 	return paletteram16[offset];
@@ -1046,13 +1017,11 @@ static WRITE16_HANDLER( paletteram16_w )
 	COMBINE_DATA(&paletteram16[offset]);
 }
 
-/******************************************************************************/
 static WRITE16_HANDLER( NAMCO_C139_SCI_buffer_w ){}
 static READ16_HANDLER( NAMCO_C139_SCI_buffer_r ){ return 0; }
 
 static WRITE16_HANDLER( NAMCO_C139_SCI_register_w ){}
 static READ16_HANDLER( NAMCO_C139_SCI_register_r ){ return 0; }
-/******************************************************************************/
 
 static WRITE16_HANDLER( unk_48000X_w )
 {
@@ -1070,9 +1039,6 @@ static READ16_HANDLER( namcos21_unk_reg_r )
 	return namcos21_unk_reg;
 }
 
-/*************************************************************/
-/* MASTER 68000 CPU Memory declarations                      */
-/*************************************************************/
 static ADDRESS_MAP_START( namcos21_68k_master, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x100000, 0x10ffff) AM_READ(MRA16_RAM) AM_WRITE(MWA16_RAM) /* private work RAM */
@@ -1091,8 +1057,7 @@ static ADDRESS_MAP_START( namcos21_68k_common, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x280000, 0x280001) AM_WRITE(MWA16_NOP) /* written once on startup */
 	AM_RANGE(0x400000, 0x400001) AM_READ(namcos21_dsp_control_r) AM_WRITE(namcos21_dsp_control_w)
 	AM_RANGE(0x440000, 0x440001) AM_READ(namcos21_dsp_data_r) AM_WRITE(namcos21_dsp_data_w)
-//  AM_RANGE(0x440002, 0x44ffff) AM_WRITE(MWA16_NOP) /* (?) aircombj */
-//  AM_RANGE(0x480000, 0x4807ff) AM_WRITE(unk_48000X_w)
+/* AM_RANGE(0x480000, 0x4807ff) AM_WRITE(unk_48000X_w) */
 	AM_RANGE(0x700000, 0x71ffff) AM_READ(namco_obj16_r) AM_WRITE(namco_obj16_w)
 	AM_RANGE(0x720000, 0x720007) AM_READ(namco_spritepos16_r) AM_WRITE(namco_spritepos16_w)
 	AM_RANGE(0x740000, 0x75ffff) AM_READ(paletteram16_r ) AM_WRITE(paletteram16_w) AM_BASE(&paletteram16)
@@ -1107,10 +1072,10 @@ static ADDRESS_MAP_START( namcos21_68k_common, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xfffffe, 0xffffff) AM_READ(uploadhack_r)
 ADDRESS_MAP_END
 
-/*************************************************************
+/*
  * Winning Run is prototype "System21" hardware that shares
  * very little with the final design.
- *************************************************************/
+ */
 
 #define WINRUN_MAX_POLY_PARAM 4096
 static UINT16 winrun_dspcomram[0x2000];
@@ -1381,10 +1346,6 @@ static ADDRESS_MAP_START( am_gpu_winrun, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-/*************************************************************/
-/* SOUND 6809 CPU Memory declarations                        */
-/*************************************************************/
-
 static ADDRESS_MAP_START( readmem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READ(BANKED_SOUND_ROM_R) /* banked */
 	AM_RANGE(0x4000, 0x4001) AM_READ(YM2151_status_port_0_r)
@@ -1408,10 +1369,6 @@ static ADDRESS_MAP_START( writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd001, 0xd001) AM_WRITE(MWA8_NOP) /* watchdog */
 	AM_RANGE(0xc000, 0xffff) AM_WRITE(MWA8_NOP) /* avoid debug log noise; games write frequently to 0xe000 */
 ADDRESS_MAP_END
-
-/*************************************************************/
-/* I/O HD63705 MCU Memory declarations                       */
-/*************************************************************/
 
 static ADDRESS_MAP_START( readmem_mcu, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0000) AM_READ(MRA8_NOP)
@@ -1816,11 +1773,11 @@ ROM_START( driveyes )
 
 	ROM_REGION( 0x30000, REGION_CPU3, 0 ) /* Sound */
 /*
-There are 3 seperate complete boards used for this 3 screen version....
-"Set2" (center screen board?) has de1_snd0 while the other 2 sets have de1_snd0r (rear speakers??)
-Only "Set2" has voice roms present/dumped?
-We load the "r" set, then load set2's sound CPU code over it to keep the "r" rom in the set
-*/
+ * There are 3 seperate complete boards used for this 3 screen version....
+ * "Set2" (center screen board?) has de1_snd0 while the other 2 sets have de1_snd0r (rear speakers??)
+ * Only "Set2" has voice roms present/dumped?
+ * We load the "r" set, then load set2's sound CPU code over it to keep the "r" rom in the set
+ */
 	ROM_LOAD( "de1_snd0r.8j",  0x00c000, 0x004000, CRC(7bbeda42) SHA1(fe840cc9069758928492bbeec79acded18daafd9) ) /* Sets 1 & 3 */
 	ROM_CONTINUE(              0x010000, 0x01c000 )
 	ROM_RELOAD(                0x010000, 0x020000 )
@@ -1894,7 +1851,7 @@ ROM_START( starblad )
 	ROM_LOAD32_BYTE( "st1pt0u.bin", 0x000002, 0x80000, CRC(1956cd0a) SHA1(7d21b3a59f742694de472c545a1f30c3d92e3390) )
 	ROM_LOAD32_BYTE( "st1pt0l.bin", 0x000003, 0x80000, CRC(ff577049) SHA1(1e1595174094e88d5788753d05ce296c1f7eca75) )
 
-	ROM_LOAD32_BYTE( "st1pt1h.bin", 0x200001, 0x80000, CRC(96b1bd7d) SHA1(55da7896dda2aa4c35501a55c8605a065b02aa17) ) // bad?
+	ROM_LOAD32_BYTE( "st1pt1h.bin", 0x200001, 0x80000, CRC(96b1bd7d) SHA1(55da7896dda2aa4c35501a55c8605a065b02aa17) ) /* bad? */
 	ROM_LOAD32_BYTE( "st1pt1u.bin", 0x200002, 0x80000, CRC(ecf21047) SHA1(ddb13f5a2e7d192f0662fa420b49f89e1e991e66) )
 	ROM_LOAD32_BYTE( "st1pt1l.bin", 0x200003, 0x80000, CRC(01cb0407) SHA1(4b58860bbc353de8b4b8e83d12b919d9386846e8) )
 
@@ -2140,12 +2097,6 @@ DRIVER_INIT( driveyes )
 	namcos2_gametype = NAMCOS21_DRIVERS_EYES;
 }
 
-/*************************************************************/
-/*                                                           */
-/*  NAMCO SYSTEM 21 INPUT PORTS                              */
-/*                                                           */
-/*************************************************************/
-
 static INPUT_PORTS_START( s21default )
 	PORT_START_TAG("PORTB")		/* 63B05Z0 - PORT B */
 	PORT_BIT( 0x3f, IP_ACTIVE_LOW, IPT_UNUSED )
@@ -2369,9 +2320,9 @@ static INPUT_PORTS_START( aircombt )
 	PORT_START		/* IN#10: 63B05Z0 - PORT H */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON4 )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON3 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON6 ) ///???
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON2 ) // prev color
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) // ???next color
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON6 ) /* ??? */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON2 ) /* prev color */
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON5 ) /* ???next color */
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 )
 	PORT_BIT( 0xc0, IP_ACTIVE_LOW, IPT_UNUSED )
 
@@ -2411,7 +2362,7 @@ static INPUT_PORTS_START( aircombt )
 	PORT_BIT( 0xff, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
 
-/*    YEAR, NAME,     PARENT,   MACHINE,           INPUT,        INIT,     MONITOR, COMPANY, FULLNAME,             FLAGS */
+/* YEAR, NAME,     PARENT,   MACHINE,           INPUT,        INIT,     MONITOR, COMPANY, FULLNAME,             FLAGS */
 /* 1992, ShimDrive */
 GAME( 1992, aircomb,  0,       poly_c140_typeB,   aircombt,     aircombt, ROT0,    "Namco", "Air Combat (AC2, US)",	  GAME_NOT_WORKING ) /* mostly working */
 GAME( 1992, aircombj, aircomb, poly_c140_typeB,   aircombt,     aircombt, ROT0,    "Namco", "Air Combat (Japan)", GAME_NOT_WORKING ) /* mostly working */

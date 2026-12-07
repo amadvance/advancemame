@@ -1,37 +1,31 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/************************************************************************************************************
-
-                                 -= Subsino (Newer) Tilemaps Hardware =-
-
-                                  driver by   Luca Elia (l.elia@tin.it)
-
-
-Two 1024x512 tilemaps. 256 color tiles. Tiles are 8x8 or a multiple (dynamic tile size).
-There is RAM for 512 scroll values (line scroll). Video RAM is mirrored on multiple ranges.
-One peculiarity is that video RAM access is split into high and low byte. The former is mapped
-in program space, the latter in I/O space.
-
-----------------------------------------------------------------------------------------------------------------
-Year  Game                CPU         Sound            Custom                            Other
-----------------------------------------------------------------------------------------------------------------
-1996  Magic Train         HD647180*   U6295            SS9601, SS9602                    HM86171 RAMDAC, Battery
-1996  Water-Nymph         HD647180*   U6295            SS9601, SS9602                    HM86171 RAMDAC, Battery
-----------------------------------------------------------------------------------------------------------------
-*   SS9600
-
-Protection seems to work the same way on every game in this driver, using a bitbanged Dallas 1-Wire EEPROM.
-First a Read ROM command is issued, and only the first 8 bits returned are examined to determine whether they
-match the expected device code (0x14). If this test passes, the EEPROM contents are recalled and the first
-64 bits are read out. These 64 bits are then unscrambled using a permutation table common to all games. The
-second and final protection check compares byte 6 in the unscrambled data buffer against a game-specific ID
-code. This EEPROM comes in a small TO-92 package which is very difficult to spot on PCB photos, though it
-appears to be typically positioned near one of the edge connectors.
-
-TODO:
-- mtrain: implement hopper.
-
-************************************************************************************************************/
+/*
+ *                                  -= Subsino (Newer) Tilemaps Hardware =-
+ *
+ *                                   driver by   Luca Elia (l.elia@tin.it)
+ *
+ * Two 1024x512 tilemaps. 256 color tiles. Tiles are 8x8 or a multiple (dynamic tile size).
+ * There is RAM for 512 scroll values (line scroll). Video RAM is mirrored on multiple ranges.
+ * One peculiarity is that video RAM access is split into high and low byte. The former is mapped
+ * in program space, the latter in I/O space.
+ *
+ * Year  Game                CPU         Sound            Custom                            Other
+ * 1996  Magic Train         HD647180*   U6295            SS9601, SS9602                    HM86171 RAMDAC, Battery
+ * 1996  Water-Nymph         HD647180*   U6295            SS9601, SS9602                    HM86171 RAMDAC, Battery
+ * *   SS9600
+ *
+ * Protection seems to work the same way on every game in this driver, using a bitbanged Dallas 1-Wire EEPROM.
+ * First a Read ROM command is issued, and only the first 8 bits returned are examined to determine whether they
+ * match the expected device code (0x14). If this test passes, the EEPROM contents are recalled and the first
+ * 64 bits are read out. These 64 bits are then unscrambled using a permutation table common to all games. The
+ * second and final protection check compares byte 6 in the unscrambled data buffer against a game-specific ID
+ * code. This EEPROM comes in a small TO-92 package which is very difficult to spot on PCB photos, though it
+ * appears to be typically positioned near one of the edge connectors.
+ *
+ * TODO:
+ * - mtrain: implement hopper.
+ */
 
 #include "driver.h"
 #include "machine/generic.h"
@@ -70,10 +64,6 @@ static UINT8 ramdac_palram[3][256];
 static UINT8 ramdac_index;
 static UINT8 ramdac_int_index;
 
-
-/***************************************************************************
-                              Tilemaps Access
-***************************************************************************/
 
 static void get_tile_info(int layer, int tile_index)
 {
@@ -218,10 +208,6 @@ static WRITE8_HANDLER( ss9601_disable_w )
 }
 
 
-/***************************************************************************
-                                  RAMDAC
-***************************************************************************/
-
 static WRITE8_HANDLER( ramdac_index_w )
 {
 	ramdac_index = data;
@@ -249,10 +235,6 @@ static WRITE8_HANDLER( ramdac_mask_w )
 	/* the mask is not used */
 }
 
-
-/***************************************************************************
-                                Video Update
-***************************************************************************/
 
 static VIDEO_START( subsino2 )
 {
@@ -384,10 +366,6 @@ static VIDEO_UPDATE( subsino2 )
 }
 
 
-/***************************************************************************
-                                Input / Output
-***************************************************************************/
-
 static WRITE8_HANDLER( dsw_mask_w )
 {
 	dsw_mask = data;
@@ -407,8 +385,9 @@ static void oki_bank_bit0_w(UINT8 data)
 	OKIM6295_set_bank_base(0, (data & 1) * 0x40000);
 }
 
-/* Subsino SS9602 I/O: ports 0-8 are 8 bits wide, port 9 is 4 bits wide */
-
+/**
+ * Subsino SS9602 I/O: ports 0-8 are 8 bits wide, port 9 is 4 bits wide
+ */
 static UINT8 io_port_in(int port)
 {
 	switch (port)
@@ -522,10 +501,6 @@ static WRITE8_HANDLER( ss9602_w )
 }
 
 
-/***************************************************************************
-                                Memory Maps
-***************************************************************************/
-
 static ADDRESS_MAP_START( mtrain_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x00000, 0x03fff) AM_ROM
 	AM_RANGE(0x06000, 0x0d7ff) AM_ROM AM_REGION(REGION_USER1, 0x8100)
@@ -564,10 +539,6 @@ static ADDRESS_MAP_START( tbonusal_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-                                Graphics Layout
-***************************************************************************/
-
 static const gfx_layout layout_8x8 =
 {
 	8,8,
@@ -585,10 +556,6 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-
-/***************************************************************************
-                                Input Ports
-***************************************************************************/
 
 INPUT_PORTS_START( mtrain )
 	PORT_START_TAG("DSW1")
@@ -1157,10 +1124,6 @@ INPUT_PORTS_START( wtrnymph )
 INPUT_PORTS_END
 
 
-/***************************************************************************
-                                Machine Drivers
-***************************************************************************/
-
 static MACHINE_RESET( subsino2 )
 {
 	memset(io_data, 0, sizeof(io_data));
@@ -1215,10 +1178,6 @@ MACHINE_DRIVER_START( tbonusal )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.80)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-                                ROMs
-***************************************************************************/
 
 #define HD647180X_FAKE_INTERNAL_ROM \
 	ROM_FILL( 0x0000, 1, 0x3e ) \
@@ -1354,15 +1313,16 @@ ROM_START( blushark )
 ROM_END
 
 
-/***************************************************************************
-                                Init
-***************************************************************************/
-
+/**
+ * Init
+ */
 static void init_subsino2(void (*bitswaps)(UINT8 *decrypt, int i), const UINT8 *xors)
 {
 	subsino_decrypt(memory_region(REGION_USER1) + 0x8100, bitswaps, xors, 0x7f00);
-	/* the game bitbangs the 1-Wire bus with timing loops, the scale makes the pulses
-	   measured with the Z180 core timings fit the 1-Wire protocol */
+	/*
+	 * the game bitbangs the 1-Wire bus with timing loops, the scale makes the pulses
+	 * measured with the Z180 core timings fit the 1-Wire protocol
+	 */
 	ds2430a_init(0.38, memory_region(REGION_USER2));
 }
 

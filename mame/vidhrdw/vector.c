@@ -78,10 +78,9 @@ float vector_get_beam(void)
 	return beam_width;
 }
 
-/*
+/**
  * Initializes vector game video emulation
  */
-
 VIDEO_START( vector )
 {
 	beam_width = (float)options.beam / 65536.0f;
@@ -106,7 +105,7 @@ VIDEO_START( vector )
 }
 
 
-/*
+/**
  * Adds a line end point to the vertices list. The vector processor emulation
  * needs to call this.
  */
@@ -144,7 +143,7 @@ void vector_add_point (int x, int y, rgb_t color, int intensity)
 	}
 }
 
-/*
+/**
  * Add new clipping info to the list
  */
 void vector_add_point_callback(int x, int y, rgb_t (*callback)(void), int intensity)
@@ -174,7 +173,7 @@ void vector_add_clip (int x1, int yy1, int x2, int y2)
 }
 
 
-/*
+/**
  * The vector CPU creates a new display list. We save the old display list,
  * but only once per refresh.
  */
@@ -185,7 +184,9 @@ void vector_clear_list (void)
 
 
 
-/* Add a covered sample to a direct RGB bitmap, with additive beam blending. */
+/**
+ * Add a covered sample to a direct RGB bitmap, with additive beam blending.
+ */
 static void vector_plot(mame_bitmap *bitmap, int x, int y, rgb_t color, double level)
 {
 	int r = RGB_RED(color) * level;
@@ -211,7 +212,7 @@ static void vector_plot(mame_bitmap *bitmap, int x, int y, rgb_t color, double l
 	}
 }
 
-/*
+/**
  * Walk the major axis and cover a narrow strip around the beam. Project each
  * sample onto the finite segment so endpoints and zero-length dots also work.
  * Clipping limits the samples, not the endpoints: blanked moves still position
@@ -300,8 +301,10 @@ VIDEO_UPDATE( vector )
 		}
 	}
 
-	/* The bitmap adapter redraws the frame, including erased old segments.
-	 * Artwork consumes (and may translate) this list, so rebuild it each time. */
+	/*
+	 * The bitmap adapter redraws the frame, including erased old segments.
+	 * Artwork consumes (and may translate) this list, so rebuild it each time.
+	 */
 	for (y = 0; y < bitmap->height; y++)
 		for (x = 0; x < bitmap->width; x++)
 			vector_dirty_list[dirty++] = VECTOR_PIXEL(x, y);

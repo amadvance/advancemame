@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, R. Belmont, Miodrag Milanovic
-/*********************************************************************
-
-	chd_cd.h
-
-	MESS interface to the MAME CHD CDROM code
-
-*********************************************************************/
+/*
+ * MESS interface to the MAME CHD CDROM code
+ */
 
 #ifndef MESS_CD_H
 #define MESS_CD_H

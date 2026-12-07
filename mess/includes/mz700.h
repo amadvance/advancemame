@@ -1,15 +1,14 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller, Dirk Best
-/******************************************************************************
- *	Sharp MZ700
+/*
+ * Sharp MZ700
  *
- *	variables and function prototypes
+ * variables and function prototypes
  *
- *	Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
+ * Juergen Buchmueller <pullmoll@t-online.de>, Jul 2000
  *
- *  Reference: http://sharpmz.computingmuseum.com
- *
- ******************************************************************************/
+ * Reference: http://sharpmz.computingmuseum.com
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -35,10 +34,6 @@ extern PALETTE_INIT(mz700);
 extern VIDEO_START(mz700);
 extern VIDEO_UPDATE(mz700);
 
-/******************************************************************************
- *	Sharp MZ800
- *
- ******************************************************************************/
 extern  READ8_HANDLER( mz800_crtc_r );
 extern  READ8_HANDLER( mz800_mmio_r );
 extern  READ8_HANDLER( mz800_bank_r );

@@ -1,75 +1,68 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, Tomasz Slanina, Olivier Galibert
 /*
-****************************************************
-Mirax (C)1985 Current Technologies
-
-driver by
-Tomasz Slanina analog[AT]op[DOT]pl
-Angelo Salese
-Olivier Galibert
-
-TODO:
-- emulate sound properly;
-- sprite offsets?
-- score / credits display should stay above the sprites?
-
-====================================================
-
-CPU: Ceramic potted module, Z80C
-Sound: AY-3-8912 (x2)
-RAM: 74S201, 74S201 (x6), 2148 (x6), 2114 (x2), 58725 (x2), 6116
-PROMS: 82S123 (x2)
-XTAL: 12 MHz
-
-Here comes a high energy space game of its own kind.
-
-Mirax(TM)
-* First person perspective
-* Fully integrated game play.
-* Continually changing 3-D graphics plus powerful sound effects.
-
-HOW TO PLAY
-1. Your goal is to terminate Mirax City - a giant enemy central station shown at stage 10.
-2. Destroy all enemy objects (air or ground) as many as you can. Avoid indestructible building blocks.
-3. Shooting a group of ground targets causes satellites to rise.
-4. Enemy flagship appears after a wave of far ground vessels completely destroyed.
-5. Hitting flagship puts you into power shooting mode - no fire button required.
-6. Bonus flag is given for each flagship hit. 5 or 8 flags award you an extra fighter.
-7. Use joystick to take sight before firing.
-
-
-Pinouts
-
-Parts          Solder
-1 Gnd          Gnd
-2 Gnd          Gnd
-3 Gnd          Video gnd
-4 Gnd          Gnd
-5
-6
-7
-8
-9 Coin 1       Video sync
-10 Up
-11 Fire
-12 Down
-13 start1      start2
-14 left
-15 right
-16 Video green
-17 Video blue
-18 Video red
-19 Speaker-    Speaker+
-20 +5          +5
-21 +5          +5
-22 +12         +12
-
-
-The End
-
-************************************************
-*/
+ * Mirax (C)1985 Current Technologies
+ *
+ * driver by
+ * Tomasz Slanina analog[AT]op[DOT]pl
+ * Angelo Salese
+ * Olivier Galibert
+ *
+ * TODO:
+ * - emulate sound properly;
+ * - sprite offsets?
+ * - score / credits display should stay above the sprites?
+ *
+ * CPU: Ceramic potted module, Z80C
+ * Sound: AY-3-8912 (x2)
+ * RAM: 74S201, 74S201 (x6), 2148 (x6), 2114 (x2), 58725 (x2), 6116
+ * PROMS: 82S123 (x2)
+ * XTAL: 12 MHz
+ *
+ * Here comes a high energy space game of its own kind.
+ *
+ * Mirax(TM)
+ * * First person perspective
+ * * Fully integrated game play.
+ * * Continually changing 3-D graphics plus powerful sound effects.
+ *
+ * HOW TO PLAY
+ * 1. Your goal is to terminate Mirax City - a giant enemy central station shown at stage 10.
+ * 2. Destroy all enemy objects (air or ground) as many as you can. Avoid indestructible building blocks.
+ * 3. Shooting a group of ground targets causes satellites to rise.
+ * 4. Enemy flagship appears after a wave of far ground vessels completely destroyed.
+ * 5. Hitting flagship puts you into power shooting mode - no fire button required.
+ * 6. Bonus flag is given for each flagship hit. 5 or 8 flags award you an extra fighter.
+ * 7. Use joystick to take sight before firing.
+ *
+ * Pinouts
+ *
+ * Parts          Solder
+ * 1 Gnd          Gnd
+ * 2 Gnd          Gnd
+ * 3 Gnd          Video gnd
+ * 4 Gnd          Gnd
+ * 5
+ * 6
+ * 7
+ * 8
+ * 9 Coin 1       Video sync
+ * 10 Up
+ * 11 Fire
+ * 12 Down
+ * 13 start1      start2
+ * 14 left
+ * 15 right
+ * 16 Video green
+ * 17 Video blue
+ * 18 Video red
+ * 19 Speaker-    Speaker+
+ * 20 +5          +5
+ * 21 +5          +5
+ * 22 +12         +12
+ *
+ * The End
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -98,7 +91,7 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 
 		spr_offs = (spriteram[count+1] & 0x3f);
 		color = spriteram[count+2] & 0x7;
-		fx = spriteram[count+1] & 0x40; //<- guess
+		fx = spriteram[count+1] & 0x40; /* <- guess */
 		fy = spriteram[count+1] & 0x80;
 
 		spr_offs += (spriteram[count+2] & 0xe0)<<1;
@@ -197,7 +190,9 @@ static WRITE8_HANDLER( mirax_sound_cmd_w )
 	cpunum_set_input_line(1,INPUT_LINE_NMI, PULSE_LINE);
 }
 
-/* might be coin counter instead */
+/**
+ * Might be coin counter instead
+ */
 static WRITE8_HANDLER( coin_w )
 {
 	coin_lockout_w(0, data & 1);
@@ -210,18 +205,20 @@ static ADDRESS_MAP_START( mirax_main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc800, 0xd7ff) AM_RAM
 	AM_RANGE(0xe000, 0xe3ff) AM_RAM AM_BASE(&videoram)
 	AM_RANGE(0xe800, 0xe9ff) AM_RAM AM_BASE(&spriteram)
-	AM_RANGE(0xea00, 0xea3f) AM_RAM AM_BASE(&colorram) //per-column color + bank bits for the videoram
+	AM_RANGE(0xea00, 0xea3f) AM_RAM AM_BASE(&colorram) /* per-column color + bank bits for the videoram */
 	AM_RANGE(0xf000, 0xf000) AM_READ(input_port_0_r)
 	AM_RANGE(0xf100, 0xf100) AM_READ(input_port_1_r)
 	AM_RANGE(0xf200, 0xf200) AM_READ(input_port_2_r)
-	AM_RANGE(0xf300, 0xf300) AM_READ(unk_r) //watchdog? value is always read then discarded
+	AM_RANGE(0xf300, 0xf300) AM_READ(unk_r) /* watchdog? value is always read then discarded */
 	AM_RANGE(0xf400, 0xf400) AM_READ(input_port_3_r)
     AM_RANGE(0xf500, 0xf500) AM_WRITE(coin_w)
 	AM_RANGE(0xf501, 0xf501) AM_WRITE(nmi_mask_w)
-//  AM_RANGE(0xf506, 0xf506)
-//  AM_RANGE(0xf507, 0xf507)
+/*
+ * AM_RANGE(0xf506, 0xf506)
+ * AM_RANGE(0xf507, 0xf507)
+ */
 	AM_RANGE(0xf800, 0xf800) AM_WRITE(mirax_sound_cmd_w)
-//  AM_RANGE(0xf900, 0xf900) //sound cmd mirror? ack?
+/* AM_RANGE(0xf900, 0xf900) //sound cmd mirror? ack? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( mirax_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
@@ -231,11 +228,11 @@ static ADDRESS_MAP_START( mirax_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 
 	AM_RANGE(0xe000, 0xe000) AM_WRITENOP
 	AM_RANGE(0xe001, 0xe001) AM_WRITENOP
-	AM_RANGE(0xe003, 0xe003) AM_WRITE(ay_sel1) //1st ay ?
+	AM_RANGE(0xe003, 0xe003) AM_WRITE(ay_sel1) /* 1st ay ? */
 
 	AM_RANGE(0xe400, 0xe400) AM_WRITENOP
 	AM_RANGE(0xe401, 0xe401) AM_WRITENOP
-	AM_RANGE(0xe403, 0xe403) AM_WRITE(ay_sel2) //2nd ay ?
+	AM_RANGE(0xe403, 0xe403) AM_WRITE(ay_sel2) /* 2nd ay ? */
 
     AM_RANGE(0xf900, 0xf9ff) AM_WRITE(audio_w)
 ADDRESS_MAP_END
@@ -386,11 +383,11 @@ static INTERRUPT_GEN( mirax_vblank_irq )
 
 
 static MACHINE_DRIVER_START( mirax )
-	MDRV_CPU_ADD(Z80, 12000000/4) // ceramic potted module, encrypted z80
+	MDRV_CPU_ADD(Z80, 12000000/4) /* ceramic potted module, encrypted z80 */
 	MDRV_CPU_PROGRAM_MAP(mirax_main_map,0)
 	MDRV_CPU_VBLANK_INT(mirax_vblank_irq,1)
 
-	MDRV_CPU_ADD(Z80, 12000000/4) // audio cpu ?
+	MDRV_CPU_ADD(Z80, 12000000/4) /* audio cpu ? */
 	MDRV_CPU_PROGRAM_MAP(mirax_sound_map,0)
 	MDRV_CPU_PERIODIC_INT(irq0_line_hold,TIME_IN_HZ(4*60))
 
@@ -419,9 +416,9 @@ MACHINE_DRIVER_END
 
 
 ROM_START( mirax )
-	ROM_REGION( 0xc000, REGION_CPU1, ROMREGION_ERASE00 ) // put decrypted code there
+	ROM_REGION( 0xc000, REGION_CPU1, ROMREGION_ERASE00 ) /* put decrypted code there */
 
-	ROM_REGION( 0xc000, REGION_USER1, 0 ) // encrypted code for the main cpu
+	ROM_REGION( 0xc000, REGION_USER1, 0 ) /* encrypted code for the main cpu */
 	ROM_LOAD( "mxp5-42.rom",   0x0000, 0x4000, CRC(716410a0) SHA1(55171376e1e164b1d5e728789da6e04a3a33c172) )
 	ROM_LOAD( "mxr5-4v.rom",   0x4000, 0x4000, CRC(c9484fc3) SHA1(101c5e4b9d49d2424ad80970eb3bdb87949a9966) )
 	ROM_LOAD( "mxs5-4v.rom",   0x8000, 0x4000, CRC(e0085f91) SHA1(cf143b94048e1ebb5c899b94b500e193dfd42e18) )
@@ -442,7 +439,7 @@ ROM_START( mirax )
 	ROM_LOAD( "mxi3-4v.rom",   0x08000, 0x4000, CRC(20fb2099) SHA1(da6bbd5d2218ba49b8ef98e7affdcab912f84ade) )
 	ROM_LOAD( "mxl3-4v.rom",   0x10000, 0x4000, CRC(918487aa) SHA1(47ba6914722a253f65c733b5edff4d15e73ea6c2) )
 
-	ROM_REGION( 0x0060, REGION_PROMS, 0 ) // data ? encrypted roms for cpu1 ?
+	ROM_REGION( 0x0060, REGION_PROMS, 0 ) /* data ? encrypted roms for cpu1 ? */
 	ROM_LOAD( "mra3.prm",   0x0000, 0x0020, CRC(ae7e1a63) SHA1(f5596db77c1e352ef7845465db3e54e19cd5df9e) )
 	ROM_LOAD( "mrb3.prm",   0x0020, 0x0020, CRC(e3f3d0f5) SHA1(182b06c9db5bec1e3030f705247763bd2380ba83) )
 ROM_END

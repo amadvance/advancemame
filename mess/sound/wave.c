@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/***************************************************************************
-
-	wave.c
-
-	Code that interfaces 
-	Functions to handle loading, creation, recording and playback
-	of wave samples for IO_CASSETTE
-
-****************************************************************************/
+/*
+ * Code that interfaces
+ * Functions to handle loading, creation, recording and playback
+ * of wave samples for IO_CASSETTE
+ */
 
 #include "driver.h"
 #include "utils.h"
@@ -62,10 +58,6 @@ static void *wave_start(int sndindex, int clock, const void *config)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void wave_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -79,15 +71,15 @@ void wave_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = wave_set_info;			break;
 		case SNDINFO_PTR_START:							info->start = wave_start;				break;
 		case SNDINFO_PTR_STOP:							/* nothing */							break;
 		case SNDINFO_PTR_RESET:							/* nothing */							break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "Cassette";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Cassette";					break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

@@ -1,12 +1,12 @@
 // license:GPL-2.0+
 // copyright-holders:Juergen Buchmueller
-/******************************************************************************
-    Atari 400/800
-
-    GTIA  graphics television interface adapter
-
-    Juergen Buchmueller, June 1998
-******************************************************************************/
+/*
+ * Atari 400/800
+ *
+ * GTIA  graphics television interface adapter
+ *
+ * Juergen Buchmueller, June 1998
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -26,36 +26,24 @@ GTIA    gtia;
 
 #define CHECK_GRACTL	0
 
-/**********************************************
- * split a color into hue and luminance values
- **********************************************/
 #define SPLIT_HUE_LUM(data,hue,lum) \
     hue = (data & HUE); lum = (data & LUM)
 
-/**********************************************
- * set both color clocks equal for one color
- **********************************************/
+/* set both color clocks equal for one color */
 #define SETCOL_B(o,d) \
 	antic.color_lookup[o] = (Machine->remapped_colortable[d] << 8) | Machine->remapped_colortable[d]
 
-/**********************************************
- * set left color clock for one color
- **********************************************/
+/* set left color clock for one color */
 #define SETCOL_L(o,d) \
 	*((UINT8*)&antic.color_lookup[o] + 0) = Machine->remapped_colortable[d]
 
-/**********************************************
- * set right color clock for one color
- **********************************************/
+/* set right color clock for one color */
 #define SETCOL_R(o,d) \
 	*((UINT8*)&antic.color_lookup[o] + 1) = Machine->remapped_colortable[d]
 
-/**************************************************************
- *
+/**
  * Reset GTIA
- *
- **************************************************************/
-
+ */
 void gtia_reset(void)
 {
 	int i;
@@ -82,12 +70,9 @@ void gtia_reset(void)
 	SETCOL_B(EOR,0xff); 	/* yellow */
 }
 
-/**************************************************************
- *
+/**
  * Read GTIA hardware registers
- *
- **************************************************************/
-
+ */
 READ8_HANDLER ( atari_gtia_r )
 {
     switch (offset & 31)
@@ -132,12 +117,9 @@ READ8_HANDLER ( atari_gtia_r )
     return 0xff;
 }
 
-/**************************************************************
- *
+/**
  * Write GTIA hardware registers
- *
- **************************************************************/
-
+ */
 static void recalc_p0(void)
 {
 	if (
@@ -683,7 +665,7 @@ static UINT8 pf_collision[256] = {
 };
 
 static int	pf_prioindex[256] = {
-/*          PBK   PF0   PF1         PF2                     PF3                                            */
+/* PBK   PF0   PF1         PF2                     PF3 */
 /*     */	0x000,0x100,0x100,0x000,0x200,0x000,0x000,0x000,0x200,0x000,0x000,0x000,0x000,0x000,0x000,0x000,
 /*     */	0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,
 /*     */	0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,0x000,
@@ -953,9 +935,10 @@ void gtia_render(VIDEO *video)
 	gtia.w.grafm[1] = gtia.w.grafm[0];
 }
 
-/*************  ANTIC mode 0F : GTIA mode 1 ********************
+/*
+ * ANTIC mode 0F : GTIA mode 1
  * graphics mode 8x1:16 (32/40/48 byte per line)
- ***************************************************************/
+ */
 #define GTIA1(s) COPY4(dst, antic.pf_gtia1[video->data[s]])
 
 void gtia_mode_1_32(VIDEO *video)
@@ -977,9 +960,10 @@ void gtia_mode_1_48(VIDEO *video)
 	POST_GFX(48);
 }
 
-/*************  ANTIC mode 0F : GTIA mode 2 ********************
+/*
+ * ANTIC mode 0F : GTIA mode 2
  * graphics mode 8x1:16 (32/40/48 byte per line)
- ***************************************************************/
+ */
 #define GTIA2(s) COPY4(dst, antic.pf_gtia2[video->data[s]])
 
 void gtia_mode_2_32(VIDEO *video)
@@ -1001,9 +985,10 @@ void gtia_mode_2_48(VIDEO *video)
 	POST_GFX(48);
 }
 
-/*************  ANTIC mode 0F : GTIA mode 3 ********************
+/*
+ * ANTIC mode 0F : GTIA mode 3
  * graphics mode 8x1:16 (32/40/48 byte per line)
- ***************************************************************/
+ */
 #define GTIA3(s) COPY4(dst, antic.pf_gtia3[video->data[s]])
 
 void gtia_mode_3_32(VIDEO *video)

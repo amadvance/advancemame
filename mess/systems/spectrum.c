@@ -1,146 +1,144 @@
 // license:GPL-2.0+
 // copyright-holders:Kevin Thacker
-/***************************************************************************
-		Spectrum/Inves/TK90X etc. memory map:
-
-	CPU:
-		0000-3fff ROM
-		4000-ffff RAM
-
-		Spectrum 128/+2/+2a/+3 memory map:
-
-		CPU:
-				0000-3fff Banked ROM/RAM (banked rom only on 128/+2)
-				4000-7fff Banked RAM
-				8000-bfff Banked RAM
-				c000-ffff Banked RAM
-
-		TS2068 memory map: (Can't have both EXROM and DOCK active)
-		The 8K EXROM can be loaded into multiple pages.
-
-	CPU:
-				0000-1fff	  ROM / EXROM / DOCK (Cartridge)
-				2000-3fff	  ROM / EXROM / DOCK
-				4000-5fff \
-				6000-7fff  \
-				8000-9fff  |- RAM / EXROM / DOCK
-				a000-bfff  |
-				c000-dfff  /
-				e000-ffff /
-
-
-Interrupts:
-
-Changes:
-
-29/1/2000	KT -	Implemented initial +3 emulation.
-30/1/2000	KT -	Improved input port decoding for reading and therefore
-			correct keyboard handling for Spectrum and +3.
-31/1/2000	KT -	Implemented buzzer sound for Spectrum and +3.
-			Implementation copied from Paul Daniel's Jupiter driver.
-			Fixed screen display problems with dirty chars.
-			Added support to load .Z80 snapshots. 48k support so far.
-13/2/2000	KT -	Added Interface II, Kempston, Fuller and Mikrogen
-			joystick support.
-17/2/2000	DJR -	Added full key descriptions and Spectrum+ keys.
-			Fixed Spectrum +3 keyboard problems.
-17/2/2000	KT -	Added tape loading from WAV/Changed from DAC to generic
-			speaker code.
-18/2/2000	KT -	Added tape saving to WAV.
-27/2/2000	KT -	Took DJR's changes and added my changes.
-27/2/2000	KT -	Added disk image support to Spectrum +3 driver.
-27/2/2000	KT -	Added joystick I/O code to the Spectrum +3 I/O handler.
-14/3/2000	DJR -	Tape handling dipswitch.
-26/3/2000	DJR -	Snapshot files are now classifed as snapshots not
-			cartridges.
-04/4/2000	DJR -	Spectrum 128 / +2 Support.
-13/4/2000	DJR -	+4 Support (unofficial 48K hack).
-13/4/2000	DJR -	+2a Support (rom also used in +3 models).
-13/4/2000	DJR -	TK90X, TK95 and Inves support (48K clones).
-21/4/2000	DJR -	TS2068 and TC2048 support (TC2048 Supports extra video
-			modes but doesn't have bank switching or sound chip).
-09/5/2000	DJR -	Spectrum +2 (France, Spain), +3 (Spain).
-17/5/2000	DJR -	Dipswitch to enable/disable disk drives on +3 and clones.
-27/6/2000	DJR -	Changed 128K/+3 port decoding (sound now works in Zub 128K).
-06/8/2000	DJR -	Fixed +3 Floppy support
-10/2/2001	KT  -	Re-arranged code and split into each model emulated.
-			Code is split into 48k, 128k, +3, tc2048 and ts2048
-			segments. 128k uses some of the functions in 48k, +3
-			uses some functions in 128, and tc2048/ts2048 use some
-			of the functions in 48k. The code has been arranged so
-			these functions come in some kind of "override" order,
-			read functions changed to use  READ8_HANDLER and write
-			functions changed to use WRITE8_HANDLER.
-			Added Scorpion256 preliminary.
-18/6/2001	DJR -	Added support for Interface 2 cartridges.
-xx/xx/2001	KS -	TS-2068 sound fixed.
-			Added support for DOCK cartridges for TS-2068.
-			Added Spectrum 48k Psycho modified rom driver.
-			Added UK-2086 driver.
-23/12/2001	KS -	48k machines are now able to run code in screen memory.
-				Programs which keep their code in screen memory
-				like monitors, tape copiers, decrunchers, etc.
-				works now.
-		     	Fixed problem with interrupt vector set to 0xffff (much
-			more 128k games works now).
-				A useful used trick on the Spectrum is to set
-				interrupt vector to 0xffff (using the table 
-				which contain 0xff's) and put a byte 0x18 hex,
-				the opcode for JR, at this address. The first
-				byte of the ROM is a 0xf3 (DI), so the JR will
-				jump to 0xfff4, where a long JP to the actual
-				interrupt routine is put. Due to unideal
-				bankswitching in MAME this JP were to 0001 what
-				causes Spectrum to reset. Fixing this problem
-				made much more software runing (i.e. Paperboy).
-			Corrected frames per second value for 48k and 128k
-			Sincalir machines.
-				There are 50.08 frames per second for Spectrum
-				48k what gives 69888 cycles for each frame and
-				50.021 for Spectrum 128/+2/+2A/+3 what gives
-				70908 cycles for each frame. 
-			Remaped some Spectrum+ keys.
-				Presing F3 to reset was seting 0xf7 on keyboard
-				input port. Problem occured for snapshots of
-				some programms where it was readed as pressing
-				key 4 (which is exit in Tapecopy by R. Dannhoefer
-				for example).
-			Added support to load .SP snapshots.
-			Added .BLK tape images support.
-				.BLK files are identical to .TAP ones, extension
-				is an only difference.
-08/03/2002	KS -	#FF port emulation added.
-				Arkanoid works now, but is not playable due to
-				completly messed timings.
-
-Initialisation values used when determining which model is being emulated:
- 48K		Spectrum doesn't use either port.
- 128K/+2	Bank switches with port 7ffd only.
- +3/+2a		Bank switches with both ports.
-
-Notes:
- 1. No contented memory.
- 2. No hi-res colour effects (need contended memory first for accurate timing).
- 3. Multiface 1 and Interface 1 not supported.
- 4. Horace and the Spiders cartridge doesn't run properly.
- 5. Tape images not supported:
-    .TZX, .SPC, .ITM, .PAN, .TAP(Warajevo), .VOC, .ZXS.
- 6. Snapshot images not supported:
-    .ACH, .PRG, .RAW, .SEM, .SIT, .SNX, .ZX, .ZXS, .ZX82.
- 7. 128K emulation is not perfect - the 128K machines crash and hang while
-    running quite a lot of games.
- 8. Disk errors occur on some +3 games.
- 9. Video hardware of all machines is timed incorrectly.
-10. EXROM and HOME cartridges are not emulated.
-11. The TK90X and TK95 roms output 0 to port #df on start up.
-12. The purpose of this port is unknown (probably display mode as TS2068) and
-    thus is not emulated.
-
-Very detailed infos about the ZX Spectrum +3e can be found at
-
-http://www.z88forever.org.uk/zxplus3e/
-
-*******************************************************************************/
+/*
+ *         Spectrum/Inves/TK90X etc. memory map:
+ *
+ *     CPU:
+ *         0000-3fff ROM
+ *         4000-ffff RAM
+ *
+ *         Spectrum 128/+2/+2a/+3 memory map:
+ *
+ *         CPU:
+ *                 0000-3fff Banked ROM/RAM (banked rom only on 128/+2)
+ *                 4000-7fff Banked RAM
+ *                 8000-bfff Banked RAM
+ *                 c000-ffff Banked RAM
+ *
+ *         TS2068 memory map: (Can't have both EXROM and DOCK active)
+ *         The 8K EXROM can be loaded into multiple pages.
+ *
+ *     CPU:
+ *                 0000-1fff     ROM / EXROM / DOCK (Cartridge)
+ *                 2000-3fff     ROM / EXROM / DOCK
+ *                 4000-5fff \
+ *                 6000-7fff  \
+ *                 8000-9fff  |- RAM / EXROM / DOCK
+ *                 a000-bfff  |
+ *                 c000-dfff  /
+ *                 e000-ffff /
+ *
+ * Interrupts:
+ *
+ * Changes:
+ *
+ * 29/1/2000   KT -    Implemented initial +3 emulation.
+ * 30/1/2000   KT -    Improved input port decoding for reading and therefore
+ *             correct keyboard handling for Spectrum and +3.
+ * 31/1/2000   KT -    Implemented buzzer sound for Spectrum and +3.
+ *             Implementation copied from Paul Daniel's Jupiter driver.
+ *             Fixed screen display problems with dirty chars.
+ *             Added support to load .Z80 snapshots. 48k support so far.
+ * 13/2/2000   KT -    Added Interface II, Kempston, Fuller and Mikrogen
+ *             joystick support.
+ * 17/2/2000   DJR -   Added full key descriptions and Spectrum+ keys.
+ *             Fixed Spectrum +3 keyboard problems.
+ * 17/2/2000   KT -    Added tape loading from WAV/Changed from DAC to generic
+ *             speaker code.
+ * 18/2/2000   KT -    Added tape saving to WAV.
+ * 27/2/2000   KT -    Took DJR's changes and added my changes.
+ * 27/2/2000   KT -    Added disk image support to Spectrum +3 driver.
+ * 27/2/2000   KT -    Added joystick I/O code to the Spectrum +3 I/O handler.
+ * 14/3/2000   DJR -   Tape handling dipswitch.
+ * 26/3/2000   DJR -   Snapshot files are now classifed as snapshots not
+ *             cartridges.
+ * 04/4/2000   DJR -   Spectrum 128 / +2 Support.
+ * 13/4/2000   DJR -   +4 Support (unofficial 48K hack).
+ * 13/4/2000   DJR -   +2a Support (rom also used in +3 models).
+ * 13/4/2000   DJR -   TK90X, TK95 and Inves support (48K clones).
+ * 21/4/2000   DJR -   TS2068 and TC2048 support (TC2048 Supports extra video
+ *             modes but doesn't have bank switching or sound chip).
+ * 09/5/2000   DJR -   Spectrum +2 (France, Spain), +3 (Spain).
+ * 17/5/2000   DJR -   Dipswitch to enable/disable disk drives on +3 and clones.
+ * 27/6/2000   DJR -   Changed 128K/+3 port decoding (sound now works in Zub 128K).
+ * 06/8/2000   DJR -   Fixed +3 Floppy support
+ * 10/2/2001   KT  -   Re-arranged code and split into each model emulated.
+ *             Code is split into 48k, 128k, +3, tc2048 and ts2048
+ *             segments. 128k uses some of the functions in 48k, +3
+ *             uses some functions in 128, and tc2048/ts2048 use some
+ *             of the functions in 48k. The code has been arranged so
+ *             these functions come in some kind of "override" order,
+ *             read functions changed to use  READ8_HANDLER and write
+ *             functions changed to use WRITE8_HANDLER.
+ *             Added Scorpion256 preliminary.
+ * 18/6/2001   DJR -   Added support for Interface 2 cartridges.
+ * xx/xx/2001  KS -    TS-2068 sound fixed.
+ *             Added support for DOCK cartridges for TS-2068.
+ *             Added Spectrum 48k Psycho modified rom driver.
+ *             Added UK-2086 driver.
+ * 23/12/2001  KS -    48k machines are now able to run code in screen memory.
+ *                 Programs which keep their code in screen memory
+ *                 like monitors, tape copiers, decrunchers, etc.
+ *                 works now.
+ *                 Fixed problem with interrupt vector set to 0xffff (much
+ *             more 128k games works now).
+ *                 A useful used trick on the Spectrum is to set
+ *                 interrupt vector to 0xffff (using the table
+ *                 which contain 0xff's) and put a byte 0x18 hex,
+ *                 the opcode for JR, at this address. The first
+ *                 byte of the ROM is a 0xf3 (DI), so the JR will
+ *                 jump to 0xfff4, where a long JP to the actual
+ *                 interrupt routine is put. Due to unideal
+ *                 bankswitching in MAME this JP were to 0001 what
+ *                 causes Spectrum to reset. Fixing this problem
+ *                 made much more software runing (i.e. Paperboy).
+ *             Corrected frames per second value for 48k and 128k
+ *             Sincalir machines.
+ *                 There are 50.08 frames per second for Spectrum
+ *                 48k what gives 69888 cycles for each frame and
+ *                 50.021 for Spectrum 128/+2/+2A/+3 what gives
+ *                 70908 cycles for each frame.
+ *             Remaped some Spectrum+ keys.
+ *                 Presing F3 to reset was seting 0xf7 on keyboard
+ *                 input port. Problem occured for snapshots of
+ *                 some programms where it was readed as pressing
+ *                 key 4 (which is exit in Tapecopy by R. Dannhoefer
+ *                 for example).
+ *             Added support to load .SP snapshots.
+ *             Added .BLK tape images support.
+ *                 .BLK files are identical to .TAP ones, extension
+ *                 is an only difference.
+ * 08/03/2002  KS -    #FF port emulation added.
+ *                 Arkanoid works now, but is not playable due to
+ *                 completly messed timings.
+ *
+ * Initialisation values used when determining which model is being emulated:
+ *  48K        Spectrum doesn't use either port.
+ *  128K/+2    Bank switches with port 7ffd only.
+ *  +3/+2a     Bank switches with both ports.
+ *
+ * Notes:
+ *  1. No contented memory.
+ *  2. No hi-res colour effects (need contended memory first for accurate timing).
+ *  3. Multiface 1 and Interface 1 not supported.
+ *  4. Horace and the Spiders cartridge doesn't run properly.
+ *  5. Tape images not supported:
+ *     .TZX, .SPC, .ITM, .PAN, .TAP(Warajevo), .VOC, .ZXS.
+ *  6. Snapshot images not supported:
+ *     .ACH, .PRG, .RAW, .SEM, .SIT, .SNX, .ZX, .ZXS, .ZX82.
+ *  7. 128K emulation is not perfect - the 128K machines crash and hang while
+ *     running quite a lot of games.
+ *  8. Disk errors occur on some +3 games.
+ *  9. Video hardware of all machines is timed incorrectly.
+ * 10. EXROM and HOME cartridges are not emulated.
+ * 11. The TK90X and TK95 roms output 0 to port #df on start up.
+ * 12. The purpose of this port is unknown (probably display mode as TS2068) and
+ *     thus is not emulated.
+ *
+ * Very detailed infos about the ZX Spectrum +3e can be found at
+ *
+ * http://www.z88forever.org.uk/zxplus3e/
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -168,15 +166,12 @@ static struct AY8910interface spectrum_ay_interface =
 };
 
 
-/****************************************************************************************************/
-/* Spectrum 48k functions */
-
 /*
- bit 7-5: not used
- bit 4: Ear output/Speaker
- bit 3: MIC/Tape Output
- bit 2-0: border colour
-*/
+ * bit 7-5: not used
+ * bit 4: Ear output/Speaker
+ * bit 3: MIC/Tape Output
+ * bit 2-0: border colour
+ */
 
 int PreviousFE = 0;
 
@@ -219,7 +214,9 @@ static ADDRESS_MAP_START (spectrum_mem, ADDRESS_SPACE_PROGRAM, 8)
 ADDRESS_MAP_END
 
 /* KT: more accurate keyboard reading */
-/* DJR: Spectrum+ keys added */
+/**
+ * DJR: Spectrum+ keys added
+ */
 static  READ8_HANDLER(spectrum_port_fe_r)
 {
    int lines = offset>>8;
@@ -281,26 +278,34 @@ static  READ8_HANDLER(spectrum_port_fe_r)
 		data &= ~0x40;
 	}
 
-	/* Issue 2 Spectrums default to having bits 5, 6 & 7 set.
-	Issue 3 Spectrums default to having bits 5 & 7 set and bit 6 reset. */
+	/*
+	 * Issue 2 Spectrums default to having bits 5, 6 & 7 set.
+	 * Issue 3 Spectrums default to having bits 5 & 7 set and bit 6 reset.
+	 */
 	if (readinputport(16) & 0x80)
 		data ^= (0x40);
 	return data;
 }
 
-/* kempston joystick interface */
+/**
+ * Kempston joystick interface
+ */
 static  READ8_HANDLER(spectrum_port_1f_r)
 {
   return readinputport(13) & 0x1f;
 }
 
-/* fuller joystick interface */
+/**
+ * Fuller joystick interface
+ */
 static  READ8_HANDLER(spectrum_port_7f_r)
 {
   return readinputport(14) | (0xff^0x8f);
 }
 
-/* mikrogen joystick interface */
+/**
+ * Mikrogen joystick interface
+ */
 static  READ8_HANDLER(spectrum_port_df_r)
 {
   return readinputport(15) | (0xff^0x1f);
@@ -333,14 +338,15 @@ static WRITE8_HANDLER ( spectrum_port_w )
 	}
 }
 
-/* ports are not decoded full.
-The function decodes the ports appropriately */
+/*
+ * ports are not decoded full.
+ * The function decodes the ports appropriately
+ */
 static ADDRESS_MAP_START (spectrum_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x0000, 0xffff) AM_READWRITE( spectrum_port_r, spectrum_port_w )
 ADDRESS_MAP_END
 
 
-/****************************************************************************************************/
 /* functions and data used by spectrum 128, spectrum +2, spectrum +3 and scorpion */
 static unsigned char *spectrum_ram = NULL;
 
@@ -350,9 +356,6 @@ static void spectrum_alloc_ram(int ram_size_in_k)
 	memset(spectrum_ram, 0, ram_size_in_k*1024);
 }
 
-
-/****************************************************************************************************/
-/* Spectrum 128 specific functions */
 
 int spectrum_128_port_7ffd_data = -1;
 unsigned char *spectrum_128_screen_location = NULL;
@@ -495,8 +498,10 @@ static WRITE8_HANDLER ( spectrum_128_port_w )
 		}
 }
 
-/* ports are not decoded full.
-The function decodes the ports appropriately */
+/*
+ * ports are not decoded full.
+ * The function decodes the ports appropriately
+ */
 static ADDRESS_MAP_START (spectrum_128_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x0000, 0xffff) AM_READWRITE( spectrum_128_port_r, spectrum_128_port_w )
 ADDRESS_MAP_END
@@ -529,10 +534,10 @@ static MACHINE_RESET( spectrum_128 )
 	machine_reset_spectrum();
 }
 
-/****************************************************************************************************/
-/* Spectrum + 3 specific functions */
-/* This driver uses some of the spectrum_128 functions. The +3 is similar to a spectrum 128
-but with a disc drive */
+/*
+ * This driver uses some of the spectrum_128 functions. The +3 is similar to a spectrum 128
+ * but with a disc drive
+ */
 
 int spectrum_plus3_port_1ffd_data = -1;
 
@@ -706,7 +711,9 @@ static WRITE8_HANDLER(spectrum_plus3_port_1ffd_w)
 		}
 }
 
-/* decoding as per spectrum FAQ on www.worldofspectrum.org */
+/**
+ * Decoding as per spectrum FAQ on www.worldofspectrum.org
+ */
 static  READ8_HANDLER ( spectrum_plus3_port_r )
 {
 	 if ((offset & 1)==0)
@@ -757,8 +764,10 @@ static WRITE8_HANDLER ( spectrum_plus3_port_w )
 		if ((offset & 1)==0)
 				spectrum_port_fe_w(offset,data);
 
-		/* the following is not decoded exactly, need to check
-		what is correct! */
+		/*
+		 * the following is not decoded exactly, need to check
+		 * what is correct!
+		 */
 		
 		if ((offset & 2)==0)
 		{
@@ -814,8 +823,10 @@ static WRITE8_HANDLER ( spectrum_plus3_port_w )
 
 }
 
-/* ports are not decoded full.
-The function decodes the ports appropriately */
+/*
+ * ports are not decoded full.
+ * The function decodes the ports appropriately
+ */
 static ADDRESS_MAP_START (spectrum_plus3_io, ADDRESS_SPACE_IO, 8)
 		AM_RANGE(0x0000, 0xffff) AM_READWRITE( spectrum_plus3_port_r, spectrum_plus3_port_w )
 ADDRESS_MAP_END
@@ -837,9 +848,6 @@ static MACHINE_RESET( spectrum_plus3 )
 	machine_reset_spectrum();
 }
 
-
-/****************************************************************************************************/
-/* TS2048 specific functions */
 
 
 int ts2068_port_ff_data = -1; /* Display enhancement control */
@@ -863,12 +871,13 @@ static WRITE8_HANDLER(ts2068_port_f5_w)
 
 static  READ8_HANDLER(ts2068_port_f6_r)
 {
-		/* TODO - Reading from register 14 reads the joystick ports
-		   set bit 8 of address to read joystick #1
-		   set bit 9 of address to read joystick #2
-		   if both bits are set then OR values
-		   Bit 0 up, 1 down, 2 left, 3 right, 7 fire active low. Other bits 1
-		*/
+		/*
+		 * TODO - Reading from register 14 reads the joystick ports
+		 * set bit 8 of address to read joystick #1
+		 * set bit 9 of address to read joystick #2
+		 * if both bits are set then OR values
+		 * Bit 0 up, 1 down, 2 left, 3 right, 7 fire active low. Other bits 1
+		 */
 		return AY8910_read_port_0_r(0);
 }
 
@@ -884,12 +893,13 @@ static  READ8_HANDLER(ts2068_port_ff_r)
 
 static WRITE8_HANDLER(ts2068_port_ff_w)
 {
-		/* Bits 0-2 Video Mode Select
-		   Bits 3-5 64 column mode ink/paper selection
-					(See ts2068_vh_screenrefresh for more info)
-		   Bit	6	17ms Interrupt Inhibit
-		   Bit	7	Cartridge (0) / EXROM (1) select
-		*/
+		/*
+		 * Bits 0-2 Video Mode Select
+		 * Bits 3-5 64 column mode ink/paper selection
+		 *          (See ts2068_vh_screenrefresh for more info)
+		 * Bit  6   17ms Interrupt Inhibit
+		 * Bit  7   Cartridge (0) / EXROM (1) select
+		 */
 		ts2068_port_ff_data = data;
 		ts2068_update_memory();
 		logerror("Port %04x write %02x\n", offset, data);
@@ -900,8 +910,10 @@ static  READ8_HANDLER ( ts2068_port_r )
 {
 		switch (offset & 0xff)
 		{
-				/* Note: keys only decoded on port #fe not all even ports so
-				   ports #f4 & #f6 correctly read */
+				/*
+				 * Note: keys only decoded on port #fe not all even ports so
+				 * ports #f4 & #f6 correctly read
+				 */
 				case 0xf4: return ts2068_port_f4_r(offset);
 				case 0xf6: return ts2068_port_f6_r(offset);
 				case 0xff: return ts2068_port_ff_r(offset);
@@ -918,11 +930,12 @@ static  READ8_HANDLER ( ts2068_port_r )
 
 static WRITE8_HANDLER ( ts2068_port_w )
 {
-/* Ports #fd & #fc were reserved by Timex for bankswitching and are not used
-   by either the hardware or system software.
-   Port #fb is the Thermal printer port and works exactly as the Sinclair
-   Printer - ie not yet emulated.
-*/
+/*
+ * Ports #fd & #fc were reserved by Timex for bankswitching and are not used
+ * by either the hardware or system software.
+ * Port #fb is the Thermal printer port and works exactly as the Sinclair
+ * Printer - ie not yet emulated.
+ */
 		switch (offset & 0xff)
 		{
 				case 0xfe: spectrum_port_fe_w(offset,data); break;
@@ -937,24 +950,22 @@ static WRITE8_HANDLER ( ts2068_port_w )
 
 
 
-/*******************************************************************
+/**
+ * Bank switch between the 3 internal memory banks HOME, EXROM
+ * and DOCK (Cartridges). The HOME bank contains 16K ROM in the
+ * 0-16K area and 48K RAM fills the rest. The EXROM contains 8K
+ * ROM and can appear in every 8K segment (ie 0-8K, 8-16K etc).
+ * The DOCK is empty and is meant to be occupied by cartridges
+ * you can plug into the cartridge dock of the 2068.
  *
- *		Bank switch between the 3 internal memory banks HOME, EXROM
- *		and DOCK (Cartridges). The HOME bank contains 16K ROM in the
- *		0-16K area and 48K RAM fills the rest. The EXROM contains 8K
- *		ROM and can appear in every 8K segment (ie 0-8K, 8-16K etc).
- *		The DOCK is empty and is meant to be occupied by cartridges
- *		you can plug into the cartridge dock of the 2068.
- *
- *		The address space is divided into 8 8K chunks. Bit 0 of port
- *		#f4 corresponds to the 0-8K chunk, bit 1 to the 8-16K chunk
- *		etc. If the bit is 0 then the chunk is controlled by the HOME
- *		bank. If the bit is 1 then the chunk is controlled by either
- *		the DOCK or EXROM depending on bit 7 of port #ff. Note this
- *		means that that the Z80 can't see chunks of the EXROM and DOCK
- *		at the same time.
- *
- *******************************************************************/
+ * The address space is divided into 8 8K chunks. Bit 0 of port
+ * #f4 corresponds to the 0-8K chunk, bit 1 to the 8-16K chunk
+ * etc. If the bit is 0 then the chunk is controlled by the HOME
+ * bank. If the bit is 1 then the chunk is controlled by either
+ * the DOCK or EXROM depending on bit 7 of port #ff. Note this
+ * means that that the Z80 can't see chunks of the EXROM and DOCK
+ * at the same time.
+ */
 void ts2068_update_memory(void)
 {
 	unsigned char *ChosenROM, *ExROM, *DOCK;
@@ -1305,9 +1316,6 @@ static MACHINE_RESET( ts2068 )
 }
 
 
-/****************************************************************************************************/
-/* TC2048 specific functions */
-
 
 static void tc2048_port_ff_w(int offset, int data)
 {
@@ -1343,8 +1351,10 @@ static WRITE8_HANDLER ( tc2048_port_w )
 		}
 }
 
-/* ports are not decoded full.
-The function decodes the ports appropriately */
+/*
+ * ports are not decoded full.
+ * The function decodes the ports appropriately
+ */
 static ADDRESS_MAP_START (tc2048_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x0000, 0xffff) AM_READWRITE( tc2048_port_r, tc2048_port_w )
 ADDRESS_MAP_END
@@ -1364,16 +1374,17 @@ static MACHINE_RESET( tc2048 )
 }
 
 
-/****************************************************************************************************/
-/* BETADISK/TR-DOS disc controller emulation */
-/* microcontroller KR1818VG93 is a russian wd179x clone */
+/*
+ * BETADISK/TR-DOS disc controller emulation
+ * microcontroller KR1818VG93 is a russian wd179x clone
+ */
 #include "machine/wd17xx.h"
 
 /*
-DRQ (D6) and INTRQ (D7).
-DRQ - signal showing request of data by microcontroller
-INTRQ - signal of completion of execution of command.
-*/
+ * DRQ (D6) and INTRQ (D7).
+ * DRQ - signal showing request of data by microcontroller
+ * INTRQ - signal of completion of execution of command.
+ */
 
 static int betadisk_status;
 static int betadisk_active;
@@ -1433,7 +1444,9 @@ static void betadisk_wd179x_callback(int state)
 	}
 }
 
-/* these are active only when betadisk is enabled */
+/**
+ * These are active only when betadisk is enabled
+ */
 static WRITE8_HANDLER(betadisk_w)
 {
 
@@ -1444,7 +1457,9 @@ static WRITE8_HANDLER(betadisk_w)
 }
 
 
-/* these are active only when betadisk is enabled */
+/**
+ * These are active only when betadisk is enabled
+ */
 static  READ8_HANDLER(betadisk_r)
 {
 	if (betadisk_active)
@@ -1470,31 +1485,28 @@ static void	 betadisk_init(void)
 	wd179x_init(WD_TYPE_179X,&betadisk_wd179x_callback);
 }
 
-/****************************************************************************************************/
-/* Zs Scorpion 256 */
+/*
+ * port 7ffd. full compatibility with Zx spectrum 128. digits are:
+ *
+ * D0-D2 - number of RAM page to put in C000-FFFF
+ * D3    - switch of address for RAM of screen. 0 - 4000, 1 - c000
+ * D4    - switch of ROM : 0-zx128, 1-zx48
+ * D5    - 1 in this bit will block further output in port 7FFD, until reset.
+ */
 
 /*
-port 7ffd. full compatibility with Zx spectrum 128. digits are:
-
-D0-D2 - number of RAM page to put in C000-FFFF
-D3    - switch of address for RAM of screen. 0 - 4000, 1 - c000
-D4    - switch of ROM : 0-zx128, 1-zx48
-D5    - 1 in this bit will block further output in port 7FFD, until reset.
-*/
-
-/*
-port 1ffd - additional port for resources of computer.
-
-D0    - block of ROM in 0-3fff. when set to 1 - allows read/write page 0 of RAM
-D1    - selects ROM expansion. this rom contains main part of service monitor.
-D2    - not used
-D3    - used for output in RS-232C
-D4    - extended RAM. set to 1 - connects RAM page with number 8-15 in
-	C000-FFFF. number of page is given in gidits D0-D2 of port 7FFD
-D5    - signal of strobe for interface centronics. to form the strobe has to be
-	set to 1.
-D6-D7 - not used. ( yet ? )
-*/
+ * port 1ffd - additional port for resources of computer.
+ *
+ * D0    - block of ROM in 0-3fff. when set to 1 - allows read/write page 0 of RAM
+ * D1    - selects ROM expansion. this rom contains main part of service monitor.
+ * D2    - not used
+ * D3    - used for output in RS-232C
+ * D4    - extended RAM. set to 1 - connects RAM page with number 8-15 in
+ *     C000-FFFF. number of page is given in gidits D0-D2 of port 7FFD
+ * D5    - signal of strobe for interface centronics. to form the strobe has to be
+ *     set to 1.
+ * D6-D7 - not used. ( yet ? )
+ */
 
 /* rom 0=zx128, 1=zx48, 2 = service monitor, 3=tr-dos */
 
@@ -1605,7 +1617,9 @@ static WRITE8_HANDLER(scorpion_port_1ffd_w)
 
 
 /* not sure if decoding is full or partial on scorpion */
-/* TO BE CHECKED! */
+/**
+ * TO BE CHECKED!
+ */
 static  READ8_HANDLER(scorpion_port_r)
 {
 	 if ((offset & 1)==0)
@@ -1613,8 +1627,10 @@ static  READ8_HANDLER(scorpion_port_r)
 		 return spectrum_port_fe_r(offset);
 	 }
 
-	 /* KT: the following is not decoded exactly, need to check what
-	 is correct */
+	 /*
+	  * KT: the following is not decoded exactly, need to check what
+	  * is correct
+	  */
 	 if ((offset & 2)==0)
 	 {
 		 switch ((offset>>8) & 0xff)
@@ -1632,7 +1648,9 @@ static  READ8_HANDLER(scorpion_port_r)
 
 
 /* not sure if decoding is full or partial on scorpion */
-/* TO BE CHECKED! */
+/**
+ * TO BE CHECKED!
+ */
 static WRITE8_HANDLER(scorpion_port_w)
 {
 	if ((offset & 1)==0)
@@ -1666,8 +1684,10 @@ static WRITE8_HANDLER(scorpion_port_w)
 
 
 
-/* ports are not decoded full.
-The function decodes the ports appropriately */
+/*
+ * ports are not decoded full.
+ * The function decodes the ports appropriately
+ */
 static ADDRESS_MAP_START (scorpion_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x0000, 0xffff) AM_READWRITE(scorpion_port_r, scorpion_port_w)
 ADDRESS_MAP_END
@@ -1692,9 +1712,6 @@ static MACHINE_RESET( scorpion )
 	betadisk_init();
 }
 
-/****************************************************************************************************/
-/* pentagon */
-
 static  READ8_HANDLER(pentagon_port_r)
 {
 	return 0x0ff;
@@ -1707,8 +1724,10 @@ static WRITE8_HANDLER(pentagon_port_w)
 
 
 
-/* ports are not decoded full.
-The function decodes the ports appropriately */
+/*
+ * ports are not decoded full.
+ * The function decodes the ports appropriately
+ */
 static ADDRESS_MAP_START (pentagon_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x0000, 0xffff) AM_READWRITE( pentagon_port_r, pentagon_port_w )
 ADDRESS_MAP_END
@@ -1727,8 +1746,6 @@ static MACHINE_RESET( pentagon )
 
 	betadisk_init();
 }
-
-/****************************************************************************************************/
 
 static gfx_layout spectrum_charlayout = {
 	8,8,
@@ -1832,7 +1849,7 @@ INPUT_PORTS_START( spectrum )
 
 	PORT_START /* [11] Spectrum+ Keys (set SYMBOL SHIFT + O/P */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("\"") PORT_CODE(KEYCODE_F4)
-	/*		  PORT_BITX(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD, "\"", KEYCODE_QUOTE,  CODE_NONE ) */
+	/* PORT_BITX(0x01, IP_ACTIVE_LOW, IPT_KEYBOARD, "\"", KEYCODE_QUOTE,  CODE_NONE ) */
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME(";") PORT_CODE(KEYCODE_COLON)
 	PORT_BIT(0xfc, IP_ACTIVE_LOW, IPT_UNUSED)
 
@@ -1908,7 +1925,9 @@ static unsigned short spectrum_colortable[128*2] = {
 	14,8, 14,9, 14,10, 14,11, 14,12, 14,13, 14,14, 14,15,
 	15,8, 15,9, 15,10, 15,11, 15,12, 15,13, 15,14, 15,15
 };
-/* Initialise the palette */
+/**
+ * Initialise the palette
+ */
 static PALETTE_INIT( spectrum )
 {
 	palette_set_colors(0, spectrum_palette, sizeof(spectrum_palette) / 3);
@@ -2046,12 +2065,6 @@ static MACHINE_DRIVER_START( pentagon )
 	MDRV_MACHINE_RESET( pentagon )
 MACHINE_DRIVER_END
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START(spectrum)
 	ROM_REGION(0x10000,REGION_CPU1,0)
@@ -2226,7 +2239,7 @@ static void spectrum_common_cassette_getinfo(const device_class *devclass, UINT3
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -2238,10 +2251,10 @@ static void spectrum_common_snapshot_getinfo(const device_class *devclass, UINT3
 	/* snapshot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "sna,z80,sp"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_SNAPSHOT_LOAD:					info->f = (genf *) snapshot_load_spectrum; break;
 
 		default:										snapshot_device_getinfo(devclass, state, info); break;
@@ -2253,10 +2266,10 @@ static void spectrum_common_quickload_getinfo(const device_class *devclass, UINT
 	/* quickload */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "scr"); break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_QUICKLOAD_LOAD:				info->f = (genf *) quickload_load_spectrum; break;
 
 		default:										quickload_device_getinfo(devclass, state, info); break;
@@ -2279,7 +2292,7 @@ static void specpls3_floppy_getinfo(const device_class *devclass, UINT32 state, 
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 2; break;
 
 		default:										legacydsk_device_getinfo(devclass, state, info); break;
@@ -2296,14 +2309,14 @@ static void ts2068_cartslot_getinfo(const device_class *devclass, UINT32 state, 
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_timex_cart; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_timex_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "dck"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -2321,7 +2334,7 @@ SYSTEM_CONFIG_START(tc2048)
 	CONFIG_RAM_DEFAULT(48 * 1024)
 SYSTEM_CONFIG_END
 
-/*    YEAR  NAME      PARENT    COMPAT	MACHINE		INPUT		INIT	CONFIG		COMPANY		FULLNAME */
+/* YEAR  NAME      PARENT    COMPAT	MACHINE		INPUT		INIT	CONFIG		COMPANY		FULLNAME */
 COMP( 1982, spectrum, 0,        0,		spectrum,		spectrum,	0,		spectrum,	"Sinclair Research",	"ZX Spectrum" , 0)
 COMP( 2000, specpls4, spectrum, 0,		spectrum,		spectrum,	0,		spectrum,	"Sinclair Research",	"ZX Spectrum +4", GAME_COMPUTER_MODIFIED )
 COMP( 1994, specbusy, spectrum, 0,		spectrum,		spectrum,	0,		spectrum,	"Sinclair Research",	"ZX Spectrum (BusySoft Upgrade v1.18)", GAME_COMPUTER_MODIFIED )

@@ -1,15 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Gordon Jefferyes, Wilbert Pol
 
-/************************************************************************
-	crct6845
-
-	MESS Driver By:
-
- 	Gordon Jefferyes
- 	mess_bbc@gjeffery.dircon.co.uk
-
- ************************************************************************/
+/*
+ * crct6845
+ *
+ * MESS Driver By:
+ *
+ * Gordon Jefferyes
+ * mess_bbc@gjeffery.dircon.co.uk
+ */
 
 typedef enum
 {

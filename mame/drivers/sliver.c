@@ -1,64 +1,60 @@
 // license:BSD-3-Clause
 // copyright-holders:Tomasz Slanina
 /*
-
-Sliver
-Hollow Corp., 1996
-
-PCB Layout
-----------
-
-WS16-AJ-940820
-|---------|-----------|------------------------------------|
-|   TL084 |   i8031   |   KA-1                             |
-|         |-----------||--------|                          |
-|  AD-65    KA-2       |ACTEL   |   KA-6  KA-7  KA-8  KA-9 |
-|                      |A1020B  |                          |
-|           KA-3       |PL84C   |                          |
-|               PAL    |        |                          |
-|                      |--------|                          |
-|             AT76C176                62256        62256   |
-|                                                          |
-|J             KM75C02                62256        62256   |
-|A                                                         |
-|M                 PAL                62256        62256   |
-|M                                                         |
-|A                                    62256        62256   |
-|                                                  HY534256|
-|   DSW1           PAL                 |-------|   HY534256|
-|          PAL     PAL                 |ZORAN  |   HY534256|
-|                            |-------| |ZR36011|   HY534256|
-|   DSW2   62256    62256    |ZORAN  | |-------|           |
-|          KA-4     KA-5     |ZR36050|                     |
-|                            |-------|        |-------|    |
-|        |------------------|16MHz            |FUJI   |    |
-|        |                  |                 |MD0204 |    |
-|        |    MC68000P10    |                 |-------|    |
-|        |                  |           KA-12  KA-11  KA-10|
-|24MHz   |------------------|                              |
-|----------------------------------------------------------|
-Notes:
-      i8031    - Intel 8031 CPU, clock 8.000MHz (DIP40)
-      68000    - Motorola MC68000 CPU, clock 12.000MHz (DIP64)
-      AT76C176 - Atmel AT76C176 1-Channel 6-Bit AD/DA Convertor with Clamp Circuit (DIP28).
-                 When removed, text and _some_ graphics turn black (palette related use)
-                 This chip is compatible to Fujitsu MB40176
-      A1020B   - Actel A1020B FPGA (PLCC84)
-      ZR36050  - Zoran ZR36050PQC-21 DF4B9423G (QFP100)
-      ZR36011  - Zoran ZR36011PQC JAPAN 079414 (QFP100)
-      MD0204   - Fuji MD0204 JAPAN F39D110 (QFP128)
-      62256    - 32K x8 SRAM (DIP28)
-      HY534256 - Hyundai 256K x4 (1MBit) DRAM (DIP20)
-      KM75C02  - Samsung KM75C02 FIFO RAM (DIP28)
-      AD-65    - Clone OKI M6295 (QFP44), clock 1.000MHz, sample rate = 1000000Hz / 132
-      VSync    - 60Hz
-
-
-    The background images on this hardware are in JPEG format, the Zoran chips are
-    hardware JPEG decompression chips.
-    The JPEG at ROM offset 0x17f2e6 is truncated.
-
-*/
+ * Sliver
+ * Hollow Corp., 1996
+ *
+ * PCB Layout
+ *
+ * WS16-AJ-940820
+ * |---------|-----------|------------------------------------|
+ * |   TL084 |   i8031   |   KA-1                             |
+ * |         |-----------||--------|                          |
+ * |  AD-65    KA-2       |ACTEL   |   KA-6  KA-7  KA-8  KA-9 |
+ * |                      |A1020B  |                          |
+ * |           KA-3       |PL84C   |                          |
+ * |               PAL    |        |                          |
+ * |                      |--------|                          |
+ * |             AT76C176                62256        62256   |
+ * |                                                          |
+ * |J             KM75C02                62256        62256   |
+ * |A                                                         |
+ * |M                 PAL                62256        62256   |
+ * |M                                                         |
+ * |A                                    62256        62256   |
+ * |                                                  HY534256|
+ * |   DSW1           PAL                 |-------|   HY534256|
+ * |          PAL     PAL                 |ZORAN  |   HY534256|
+ * |                            |-------| |ZR36011|   HY534256|
+ * |   DSW2   62256    62256    |ZORAN  | |-------|           |
+ * |          KA-4     KA-5     |ZR36050|                     |
+ * |                            |-------|        |-------|    |
+ * |        |------------------|16MHz            |FUJI   |    |
+ * |        |                  |                 |MD0204 |    |
+ * |        |    MC68000P10    |                 |-------|    |
+ * |        |                  |           KA-12  KA-11  KA-10|
+ * |24MHz   |------------------|                              |
+ * |----------------------------------------------------------|
+ * Notes:
+ *       i8031    - Intel 8031 CPU, clock 8.000MHz (DIP40)
+ *       68000    - Motorola MC68000 CPU, clock 12.000MHz (DIP64)
+ *       AT76C176 - Atmel AT76C176 1-Channel 6-Bit AD/DA Convertor with Clamp Circuit (DIP28).
+ *                  When removed, text and _some_ graphics turn black (palette related use)
+ *                  This chip is compatible to Fujitsu MB40176
+ *       A1020B   - Actel A1020B FPGA (PLCC84)
+ *       ZR36050  - Zoran ZR36050PQC-21 DF4B9423G (QFP100)
+ *       ZR36011  - Zoran ZR36011PQC JAPAN 079414 (QFP100)
+ *       MD0204   - Fuji MD0204 JAPAN F39D110 (QFP128)
+ *       62256    - 32K x8 SRAM (DIP28)
+ *       HY534256 - Hyundai 256K x4 (1MBit) DRAM (DIP20)
+ *       KM75C02  - Samsung KM75C02 FIFO RAM (DIP28)
+ *       AD-65    - Clone OKI M6295 (QFP44), clock 1.000MHz, sample rate = 1000000Hz / 132
+ *       VSync    - 60Hz
+ *
+ *     The background images on this hardware are in JPEG format, the Zoran chips are
+ *     hardware JPEG decompression chips.
+ *     The JPEG at ROM offset 0x17f2e6 is truncated.
+ */
 
 #include "driver.h"
 #include "cpu/i8051/i8051.h"

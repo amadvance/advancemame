@@ -1,12 +1,10 @@
 // license:GPL-2.0+
 // copyright-holders:Jarek Burczynski
-/****************************************************************************
-
-    Metal Soldier Isaac II  (c) Taito 1985
-
-    driver by Jaroslaw Burczynski
-
-****************************************************************************/
+/*
+ * Metal Soldier Isaac II  (c) Taito 1985
+ *
+ * driver by Jaroslaw Burczynski
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -15,11 +13,11 @@
 #include "sound/msm5232.h"
 
 /*
-TO DO:
-  - sprites are probably banked differently (no way to be sure until MCU dump is available)
-  - TA7630 emulation needs filter support (characteristics depend on the frequency)
-  - TA7630 volume table is hand tuned to match the sample, but still slighty off.
-*/
+ * TO DO:
+ *   - sprites are probably banked differently (no way to be sure until MCU dump is available)
+ *   - TA7630 emulation needs filter support (characteristics depend on the frequency)
+ *   - TA7630 volume table is hand tuned to match the sample, but still slighty off.
+ */
 
 /* in machine/buggychl.c */
 READ8_HANDLER( buggychl_68705_portA_r );
@@ -36,10 +34,12 @@ READ8_HANDLER( buggychl_mcu_r );
 READ8_HANDLER( buggychl_mcu_status_r );
 
 
-//not used
-//WRITE8_HANDLER( msisaac_textbank1_w );
+/*
+ * not used
+ * WRITE8_HANDLER( msisaac_textbank1_w );
+ */
 
-//used
+/* used */
 WRITE8_HANDLER( msisaac_fg_scrolly_w );
 WRITE8_HANDLER( msisaac_fg_scrollx_w );
 WRITE8_HANDLER( msisaac_bg_scrolly_w );
@@ -103,7 +103,7 @@ static WRITE8_HANDLER( ms_unknown_w )
 /* To test the game without the MCU simply comment out #define USE_MCU */
 
 /* Disabled because the mcu dump is currently unavailable. -AS */
-//#define USE_MCU
+/* #define USE_MCU */
 
 #ifndef USE_MCU
 static UINT8 mcu_val = 0;
@@ -117,53 +117,59 @@ static READ8_HANDLER( msisaac_mcu_r )
 	return buggychl_mcu_r(offset);
 #else
 /*
-MCU simulation TODO:
-\-Find the command which allows player-2 to play.
-\-Fix some graphics imperfections(*not* confirmed if they are caused by unhandled
-  commands or imperfect video emulation).
-*/
+ * MCU simulation TODO:
+ * \-Find the command which allows player-2 to play.
+ * \-Fix some graphics imperfections(*not* confirmed if they are caused by unhandled
+ *   commands or imperfect video emulation).
+ */
 
 	switch(mcu_val)
 	{
-		/*Start-up check*/
+		/* Start-up check */
 		case 0x5f:  return (mcu_val+0x6b);
-		/*These interferes with RAM operations(setting them to non-zero you  *
-         * will have unexpected results,such as infinite lives or score not  *
-         * incremented properly).*/
+		/*
+		 * These interferes with RAM operations(setting them to non-zero you  *
+		 *  will have unexpected results,such as infinite lives or score not  *
+		 *  incremented properly).
+		 */
 		case 0x40:
 		case 0x41:
  		case 0x42:
  			return 0;
  		break;
 
- 		/*With this command the MCU controls body direction  */
+ 		/* With this command the MCU controls body direction */
  		case 0x02:
  		{
- 			//direction:
- 			//0-left
- 			//1-leftup
- 			//2-up
- 			//3-rigtup
- 			//4-right
- 			//5-rightdwn
- 			//6-down
- 			//7-leftdwn
+ 			/*
+ 			 * direction:
+ 			 * 0-left
+ 			 * 1-leftup
+ 			 * 2-up
+ 			 * 3-rigtup
+ 			 * 4-right
+ 			 * 5-rightdwn
+ 			 * 6-down
+ 			 * 7-leftdwn
+ 			 */
 
  			UINT8 val= (readinputport(4)>>2) & 0x0f;
- 			/* bit0 = left
-               bit1 = right
-               bit2 = down
-               bit3 = up
-            */
- 			/* direction is encoded as:
-                               4
-                             3   5
-                            2     6
-                             1   7
-                               0
-            */
- 			/*       0000   0001   0010   0011      0100   0101   0110   0111     1000   1001   1010   1011   1100   1101   1110   1111 */
- 			/*      nochange left  right nochange   down downlft dwnrght down     up     upleft uprgt  up    nochnge left   right  nochange */
+ 			/*
+ 			 * bit0 = left
+ 			 * bit1 = right
+ 			 * bit2 = down
+ 			 * bit3 = up
+ 			 */
+ 			/*
+ 			 * direction is encoded as:
+ 			 *                 4
+ 			 *               3   5
+ 			 *              2     6
+ 			 *               1   7
+ 			 *                 0
+ 			 */
+ 			/* 0000   0001   0010   0011      0100   0101   0110   0111     1000   1001   1010   1011   1100   1101   1110   1111 */
+ 			/* nochange left  right nochange   down downlft dwnrght down     up     upleft uprgt  up    nochnge left   right  nochange */
 
  			static const INT8 table[16] = { -1,    2,    6,     -1,       0,   1,      7,      0,       4,     3,     5,    4,     -1,     2,     6,    -1 };
 
@@ -174,7 +180,7 @@ MCU simulation TODO:
  		}
  		break;
 
-		/*This controls the arms when they return to the player.            */
+		/* This controls the arms when they return to the player. */
  		case 0x07:
  			return 0x45;
  		break;
@@ -192,7 +198,7 @@ static READ8_HANDLER( msisaac_mcu_status_r )
 #ifdef USE_MCU
 	return buggychl_mcu_status_r(offset);
 #else
-	return 3;	//mcu ready / cpu data ready
+	return 3;	/* mcu ready / cpu data ready */
 #endif
 }
 
@@ -201,8 +207,6 @@ static WRITE8_HANDLER( msisaac_mcu_w )
 #ifdef USE_MCU
 	buggychl_mcu_w(offset,data);
 #else
-	//if(data != 0x0a && data != 0x42 && data != 0x02)
-	//  ui_popup("PC = %04x %02x",activecpu_get_pc(),data);
 	mcu_val = data;
 #endif
 }
@@ -219,7 +223,7 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf082, 0xf082) AM_READ(input_port_2_r)
 	AM_RANGE(0xf083, 0xf083) AM_READ(input_port_3_r)
 	AM_RANGE(0xf084, 0xf084) AM_READ(input_port_4_r)
-//AM_RANGE(0xf086, 0xf086) AM_READ(input_port_5_r)
+/* AM_RANGE(0xf086, 0xf086) AM_READ(input_port_5_r) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -228,16 +232,16 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 
 	AM_RANGE(0xe800, 0xefff) AM_WRITE(paletteram_xxxxRRRRGGGGBBBB_le_w) AM_BASE(&paletteram)
 
-//AM_RANGE(0xf400, 0xf43f) AM_WRITE(msisaac_fg_colorram_w) AM_BASE(&colorram)
+/* AM_RANGE(0xf400, 0xf43f) AM_WRITE(msisaac_fg_colorram_w) AM_BASE(&colorram) */
 
-	AM_RANGE(0xf0a3, 0xf0a3) AM_WRITE(ms_unknown_w)			//???? written in interrupt routine
+	AM_RANGE(0xf0a3, 0xf0a3) AM_WRITE(ms_unknown_w)			/* ???? written in interrupt routine */
 
-	AM_RANGE(0xf060, 0xf060) AM_WRITE(sound_command_w)		//sound command
-	AM_RANGE(0xf061, 0xf061) AM_WRITE(MWA8_NOP) /*sound_reset*/	//????
+	AM_RANGE(0xf060, 0xf060) AM_WRITE(sound_command_w)		/* sound command */
+	AM_RANGE(0xf061, 0xf061) AM_WRITE(MWA8_NOP) /*sound_reset*/	/* ???? */
 
 	AM_RANGE(0xf000, 0xf000) AM_WRITE(msisaac_bg2_textbank_w)
-	AM_RANGE(0xf001, 0xf001) AM_WRITE(MWA8_RAM) 			//???
-	AM_RANGE(0xf002, 0xf002) AM_WRITE(MWA8_RAM) 			//???
+	AM_RANGE(0xf001, 0xf001) AM_WRITE(MWA8_RAM) 			/* ??? */
+	AM_RANGE(0xf002, 0xf002) AM_WRITE(MWA8_RAM) 			/* ??? */
 
 	AM_RANGE(0xf0c0, 0xf0c0) AM_WRITE(msisaac_fg_scrollx_w)
 	AM_RANGE(0xf0c1, 0xf0c1) AM_WRITE(msisaac_fg_scrolly_w)
@@ -248,15 +252,17 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 
 	AM_RANGE(0xf0e0, 0xf0e0) AM_WRITE(msisaac_mcu_w)
 
-	AM_RANGE(0xf100, 0xf17f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram)	//sprites
+	AM_RANGE(0xf100, 0xf17f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram)	/* sprites */
 	AM_RANGE(0xf400, 0xf7ff) AM_WRITE(msisaac_fg_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0xf800, 0xfbff) AM_WRITE(msisaac_bg2_videoram_w) AM_BASE(&msisaac_videoram2)
 	AM_RANGE(0xfc00, 0xffff) AM_WRITE(msisaac_bg_videoram_w) AM_BASE(&msisaac_videoram)
 
 
-//  AM_RANGE(0xf801, 0xf801) AM_WRITE(msisaac_bgcolor_w)
-//  AM_RANGE(0xfc00, 0xfc00) AM_WRITE(flip_screen_w)
-//  AM_RANGE(0xfc03, 0xfc04) AM_WRITE(msisaac_coin_counter_w)
+/*
+ * AM_RANGE(0xf801, 0xf801) AM_WRITE(msisaac_bgcolor_w)
+ * AM_RANGE(0xfc00, 0xfc00) AM_WRITE(flip_screen_w)
+ * AM_RANGE(0xfc03, 0xfc04) AM_WRITE(msisaac_coin_counter_w)
+ */
 ADDRESS_MAP_END
 
 
@@ -286,10 +292,10 @@ static MACHINE_RESET( ta7630 )
 	}
 
 /*
-  channels 0-2 AY#0
-  channels 3-5 AY#1
-  channels 6,7 MSM5232 group1,group2
-*/
+ * channels 0-2 AY#0
+ * channels 3-5 AY#1
+ * channels 6,7 MSM5232 group1,group2
+ */
 }
 
 static UINT8 snd_ctrl0=0;
@@ -443,12 +449,12 @@ INPUT_PORTS_START( msisaac )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_START1 )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_START2 )
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNKNOWN )	//??
+	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNKNOWN )	/* ?? */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW,  IPT_TILT )
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_COIN1 )
 	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_COIN2 )
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN )	//??
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )	//??
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN )	/* ?? */
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )	/* ?? */
 
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 )
@@ -510,8 +516,6 @@ static struct MSM5232interface msm5232_interface =
 };
 
 
-/*******************************************************************************/
-
 static MACHINE_DRIVER_START( msisaac )
 
 	/* basic machine hardware */
@@ -559,8 +563,6 @@ static MACHINE_DRIVER_START( msisaac )
 MACHINE_DRIVER_END
 
 
-/*******************************************************************************/
-
 ROM_START( msisaac )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* Z80 main CPU */
 	ROM_LOAD( "a34_11.bin", 0x0000, 0x4000, CRC(40819334) SHA1(65352607165043909a09e96c07f7060f6ce087e6) )
@@ -574,11 +576,13 @@ ROM_START( msisaac )
 	ROM_REGION( 0x0800,  REGION_CPU3, 0 )	/* 2k for the microcontroller */
 	ROM_LOAD( "a34.mcu"       , 0x0000, 0x0800, NO_DUMP )
 
-// I tried following MCUs; none of them work with this game:
-//  ROM_LOAD( "a30-14"    , 0x0000, 0x0800, CRC(c4690279) ) //40love
-//  ROM_LOAD( "a22-19.31",  0x0000, 0x0800, CRC(06a71df0) )     //buggy challenge
-//  ROM_LOAD( "a45-19",     0x0000, 0x0800, CRC(5378253c) )     //flstory
-//  ROM_LOAD( "a54-19",     0x0000, 0x0800, CRC(e08b8846) )     //lkage
+/*
+ * I tried following MCUs; none of them work with this game:
+ *  ROM_LOAD( "a30-14"    , 0x0000, 0x0800, CRC(c4690279) ) //40love
+ *  ROM_LOAD( "a22-19.31",  0x0000, 0x0800, CRC(06a71df0) )     //buggy challenge
+ *  ROM_LOAD( "a45-19",     0x0000, 0x0800, CRC(5378253c) )     //flstory
+ *  ROM_LOAD( "a54-19",     0x0000, 0x0800, CRC(e08b8846) )     //lkage
+ */
 
 	ROM_REGION( 0x8000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "a34_02.bin", 0x0000, 0x2000, CRC(50da1a81) SHA1(8aa5a896f3e1173155d4574f5e1c2703e334cf44) )

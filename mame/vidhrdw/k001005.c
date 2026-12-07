@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Ville Linde
-/***************************************************************************
-
-    Konami K001005 Polygon Renderer (KS10071)
-    Konami K001006 Texel Unit (KS10081)
-
-***************************************************************************/
+/*
+ * Konami K001005 Polygon Renderer (KS10071)
+ * Konami K001006 Texel Unit (KS10081)
+ */
 
 /*
-    Differences from MAME:
-
-    The polygon rasterizer is the legacy poly manager (polylgcy.c) and the
-    colors are handled as packed ARGB integers. The K001006 palette is kept
-    by the chip and the 3D framebuffer is stored in this file.
-
-    The polygons are not rendered at every sync command of the FIFO, but they
-    are accumulated until the buffer swap, or until a change of the K001006
-    state read by the rasterizer, to render them in fewer and larger batches.
-*/
+ * Differences from MAME:
+ *
+ * The polygon rasterizer is the legacy poly manager (polylgcy.c) and the
+ * colors are handled as packed ARGB integers. The K001006 palette is kept
+ * by the chip and the 3D framebuffer is stored in this file.
+ *
+ * The polygons are not rendered at every sync command of the FIFO, but they
+ * are accumulated until the buffer swap, or until a change of the K001006
+ * state read by the rasterizer, to render them in fewer and larger batches.
+ */
 
 #include "k001005.h"
 #include "cpu/sharc/sharc.h"
@@ -94,7 +92,9 @@ static INT16 k001005_viewport_center_x, k001005_viewport_center_y;
 #define CH_G(c) (((c) >> 8) & 0xff)
 #define CH_B(c) ((c) & 0xff)
 
-/* (c * factor + o * (256 - factor)) / 256 on every channel */
+/**
+ * (c * factor + o * (256 - factor)) / 256 on every channel
+ */
 INLINE UINT32 blend_argb(UINT32 c, UINT32 o, int factor)
 {
 	int rest = 256 - factor;
@@ -105,7 +105,9 @@ INLINE UINT32 blend_argb(UINT32 c, UINT32 o, int factor)
 			(CH_B(c) * factor + CH_B(o) * rest) >> 8);
 }
 
-/* (c * scale) / 256 on every channel */
+/**
+ * (c * scale) / 256 on every channel
+ */
 INLINE UINT32 scale_argb(UINT32 c, UINT32 scale)
 {
 	return MAKE_ARGB(
@@ -141,10 +143,6 @@ static UINT32 bilinear_filter(UINT32 rgb00, UINT32 rgb01, UINT32 rgb10, UINT32 r
 
 	return (a << 24) | (r << 16) | (g << 8) | b;
 }
-
-/***************************************************************************
-    K001006
-***************************************************************************/
 
 static void k001006_preprocess_texture_data(UINT8 *dst, const UINT8 *src, UINT32 length)
 {
@@ -322,10 +320,6 @@ INLINE UINT32 k001006_fetch_texel(int page, int pal_index, int u, int v)
 	UINT8 texel = k001006_texrom[page + (((v & 0x1ff) << 9) | (u & 0x1ff))];
 	return (texel == 0) ? 0 : k001006_pens[0][pal_index + texel];
 }
-
-/***************************************************************************
-    K001005 renderer
-***************************************************************************/
 
 static void k001005_swap_buffers(void)
 {
@@ -560,29 +554,28 @@ INLINE int clamp_int(int v, int lo, int hi)
 	return (v < lo) ? lo : (v > hi) ? hi : v;
 }
 
-/*
-    Command
-    0x00: xxxxxxxx xxxxxxxx xxxxxxx- --------    0x80000000 (exact number of bits unknown)
-    0x00: -------- -------- -------x --------    0 = per-poly color, 1 = per-vertex color
-    0x00: -------- -------- -------- x-------    ? Texture related
-    0x00: -------- -------- -------- -x------    Unused?
-    0x00: -------- -------- -------- --x-----    1 = enable smooth shading?
-    0x00: -------- -------- -------- ---x----    1 = texture mirroring
-    0x00: -------- -------- -------- ----x---    ? Texture related
-    0x00: -------- -------- -------- -----x--    1 = enable Z-buffer read
-    0x00: -------- -------- -------- ------x-    0 = blend enabled, 1 = disabled
-    0x00: -------- -------- -------- -------x    0 = per-vertex Z, 1 = per-poly Z (0x80000121 seems like an exception)
-
-    Texture header
-    0x01: -xxx---- -------- -------- --------    Texture palette
-    0x01: ----xx-- -------- -------- --------    Unknown flags, set by commands 0x7b...0x7e. Used mostly on polygons further away from camera. Some kind of depth-based effect?
-    0x01: ------xx x------- -------- --------    Texture width / 8 - 1
-    0x01: -------- -xxx---- -------- --------    Texture height / 8 - 1
-    0x01: -------- -------x xxxx---- --------    Texture page
-    0x01: -------- -------- ----x-x- x-x-x-x-    Texture X / 8
-    0x01: -------- -------- -----x-x -x-x-x-x    Texture Y / 8
-*/
-
+/**
+ * Command
+ * 0x00: xxxxxxxx xxxxxxxx xxxxxxx- --------    0x80000000 (exact number of bits unknown)
+ * 0x00: -------- -------- -------x --------    0 = per-poly color, 1 = per-vertex color
+ * 0x00: -------- -------- -------- x-------    ? Texture related
+ * 0x00: -------- -------- -------- -x------    Unused?
+ * 0x00: -------- -------- -------- --x-----    1 = enable smooth shading?
+ * 0x00: -------- -------- -------- ---x----    1 = texture mirroring
+ * 0x00: -------- -------- -------- ----x---    ? Texture related
+ * 0x00: -------- -------- -------- -----x--    1 = enable Z-buffer read
+ * 0x00: -------- -------- -------- ------x-    0 = blend enabled, 1 = disabled
+ * 0x00: -------- -------- -------- -------x    0 = per-vertex Z, 1 = per-poly Z (0x80000121 seems like an exception)
+ *
+ * Texture header
+ * 0x01: -xxx---- -------- -------- --------    Texture palette
+ * 0x01: ----xx-- -------- -------- --------    Unknown flags, set by commands 0x7b...0x7e. Used mostly on polygons further away from camera. Some kind of depth-based effect?
+ * 0x01: ------xx x------- -------- --------    Texture width / 8 - 1
+ * 0x01: -------- -xxx---- -------- --------    Texture height / 8 - 1
+ * 0x01: -------- -------x xxxx---- --------    Texture page
+ * 0x01: -------- -------- ----x-x- x-x-x-x-    Texture X / 8
+ * 0x01: -------- -------- -----x-x -x-x-x-x    Texture Y / 8
+ */
 static int k001005_parse_polygon(int index, UINT32 cmd)
 {
 	int viewport_min_x = clamp_int(256 + k001005_viewport_min_x + k001005_viewport_center_x, k001005_cliprect.min_x, k001005_cliprect.max_x);
@@ -781,20 +774,26 @@ static int k001005_parse_polygon(int index, UINT32 cmd)
 		extra->cmd = cmd;
 		extra->poly_color = MAKE_ARGB((polygon_color >> 24) & 0xff, polygon_color & 0xff, (polygon_color >> 8) & 0xff, (polygon_color >> 16) & 0xff);
 
-		/* If 4 new vertices were found, but no last vertex tag - we're reading garbage.
-           The data comes directly from the display list, so it seems intentional. */
+		/*
+		 * If 4 new vertices were found, but no last vertex tag - we're reading garbage.
+		 * The data comes directly from the display list, so it seems intentional.
+		 */
 		if (num_new_verts >= 4 && !last_vertex)
 			break;
 
-		/* The vertex buffer is a 4-entry circular buffer.
-           Each polygon has at least one new vertex. 0-3 vertices are reused based on how many new vertices were inserted. */
+		/*
+		 * The vertex buffer is a 4-entry circular buffer.
+		 * Each polygon has at least one new vertex. 0-3 vertices are reused based on how many new vertices were inserted.
+		 */
 		v0 = (k001005_vertexb_ptr - 4) & 3;
 		v1 = (k001005_vertexb_ptr - 3) & 3;
 		v2 = (k001005_vertexb_ptr - 2) & 3;
 		v3 = (k001005_vertexb_ptr - 1) & 3;
 
-		/* Some triangle strips have different shading values compared to reused vertices, causing unintended smooth shading.
-           Bit 0x20 could be a select between flat shading and gouraud shading. */
+		/*
+		 * Some triangle strips have different shading values compared to reused vertices, causing unintended smooth shading.
+		 * Bit 0x20 could be a select between flat shading and gouraud shading.
+		 */
 		if (!(cmd & 0x20) && num_new_verts < 3)
 		{
 			int last_diffuse = (int)k001005_vertexb[v3].p[POLY_DIFF];
@@ -803,9 +802,11 @@ static int k001005_parse_polygon(int index, UINT32 cmd)
 			k001005_vertexb[v2].p[POLY_DIFF] = last_diffuse;
 		}
 
-		/* No texture, constant color:   Z, Fog, Diffuse
-           Texture, constant color:      Z, Fog, Diffuse, U, V, W
-           Per-vertex color:             Z, Fog, Diffuse, U, V, W, R, G, B, A */
+		/*
+		 * No texture, constant color:   Z, Fog, Diffuse
+		 * Texture, constant color:      Z, Fog, Diffuse, U, V, W
+		 * Per-vertex color:             Z, Fog, Diffuse, U, V, W, R, G, B, A
+		 */
 		if (is_quad)
 		{
 			if (has_vertex_color)
@@ -935,12 +936,11 @@ int k001005_start(int dsp_cpunum, int width, int height)
 	return 0;
 }
 
-/*
-    The K001005 is accessed only by its SHARC, so the FIFO flag is changed
-    directly in the running core. Changing it as an input line queues an
-    event that ends the timeslice of all the CPUs at every FIFO access.
-*/
-
+/**
+ * The K001005 is accessed only by its SHARC, so the FIFO flag is changed
+ * directly in the running core. Changing it as an input line queues an
+ * event that ends the timeslice of all the CPUs at every FIFO access.
+ */
 READ32_HANDLER( k001005_r )
 {
 	switch (offset)
@@ -1042,8 +1042,10 @@ WRITE32_HANDLER( k001005_w )
 		case 0x112: k001005_fog_b = data & 0xff; break;
 
 		case 0x117:			/* linear fog start Z */
-			/* 4 bits exponent + 12 bits mantissa, value of 0xffff is used to effectively turn off fog,
-               implicit exponent 1001xxxx, sign bit 0 (z-values are all positive) */
+			/*
+			 * 4 bits exponent + 12 bits mantissa, value of 0xffff is used to effectively turn off fog,
+			 * implicit exponent 1001xxxx, sign bit 0 (z-values are all positive)
+			 */
 			k001005_reg_fog_start = data & 0xffff;
 			k001005_fog_start_z = u2f((0x90000 | (data & 0xffff)) << 11);
 			break;

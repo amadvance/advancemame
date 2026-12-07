@@ -1,18 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Avalanche hardware
-
-***************************************************************************/
+/*
+ * Atari Avalanche hardware
+ */
 
 #include "driver.h"
 #include "sound/discrete.h"
 #include "avalnche.h"
-
-/***************************************************************************
-  avalnche_input_r
-***************************************************************************/
 
 READ8_HANDLER( avalnche_input_r )
 {
@@ -25,10 +19,6 @@ READ8_HANDLER( avalnche_input_r )
 	}
 	return 0;
 }
-
-/***************************************************************************
-  avalnche_output_w
-***************************************************************************/
 
 WRITE8_HANDLER( avalnche_output_w )
 {
@@ -71,10 +61,6 @@ WRITE8_HANDLER( avalnche_output_w )
 			break;
 	}
 }
-
-/***************************************************************************
-  avalnche_noise_amplitude_w
-***************************************************************************/
 
 WRITE8_HANDLER( avalnche_noise_amplitude_w )
 {

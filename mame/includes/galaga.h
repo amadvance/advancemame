@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/*----------- defined in vidhrdw/bosco.c -----------*/
+/*
+ * defined in vidhrdw/bosco.c
+ */
 
 extern UINT8 *bosco_videoram;
 extern UINT8 *bosco_radarattr;
@@ -15,8 +17,6 @@ VIDEO_START( bosco );
 VIDEO_UPDATE( bosco );
 PALETTE_INIT( bosco );
 VIDEO_EOF( bosco );	/* update starfield */
-
-/*----------- defined in vidhrdw/galaga.c -----------*/
 
 struct star
 {
@@ -38,8 +38,6 @@ VIDEO_START( galaga );
 VIDEO_UPDATE( galaga );
 VIDEO_EOF( galaga );	/* update starfield */
 
-/*----------- defined in vidhrdw/xevious.c -----------*/
-
 extern UINT8 *xevious_fg_videoram,*xevious_fg_colorram;
 extern UINT8 *xevious_bg_videoram,*xevious_bg_colorram;
 extern UINT8 *xevious_sr1,*xevious_sr2,*xevious_sr3;
@@ -60,8 +58,6 @@ PALETTE_INIT( xevious );
 VIDEO_UPDATE( xevious );
 
 
-/*----------- defined in machine/xevious.c -----------*/
-
 void battles_customio_init(void);
 
 READ8_HANDLER( battles_customio0_r );
@@ -78,8 +74,6 @@ WRITE8_HANDLER( battles_CPU4_coin_w );
 WRITE8_HANDLER( battles_noise_sound_w );
 
 INTERRUPT_GEN( battles_interrupt_4 );
-
-/*----------- defined in vidhrdw/digdug.c -----------*/
 
 extern UINT8 *digdug_videoram,*digdug_objram, *digdug_posram, *digdug_flpram;
 

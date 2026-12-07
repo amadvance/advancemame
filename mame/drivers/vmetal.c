@@ -1,81 +1,71 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, David Haywood
 /*
-
-Varia Metal
-Excellent System Ltd, 1995
-
-PCB Layout
-----------
-This game runs on Metro hardware.
-
-ES-9309B-B
-|--------------------------------------------|
-| TA7222   8.U9     DSW1(8)  DSW2(8)         |
-|VOL    M6295  1.000MHz                      |
-|                   |------------|           |
-|          7.U12    |   68000    |           |
-|  uPC3403          |------------|           |
-|J 640kHz  ES-8712                           |
-|A M6585           EPM7032    6B.U18  5B.U19 |
-|M       MM1035                              |
-|M        26.666MHz  16MHz    62256   62256  |
-|A                                           |
-|                 |--------|          1.U29  |
-|         62256   |Imagetek|                 |
-|         62256   |14220   |          2.U31  |
-|                 |        |                 |
-|                 |--------|          3.U28  |
-|                                            |
-|                  6264               4.U30  |
-|--------------------------------------------|
-Notes:
-      68000   - clock 16.000MHz
-      ES-8712 - ES-8712 Single Channel ADPCM Samples Player. Clock ?? seems to be 16kHz?
-                This chip is branded 'EXCELLENT', may be (or not??) manufactured by Ensonic (SDIP48)
-      M6295   - clock 1.000MHz. Sample rate = 1000000/132
-      M6585   - Oki M6585 ADPCM Voice Synthesizer IC (DIP18). Clock 640kHz.
-                Sample rate = 16kHz (selection - pin 1 LOW, pin 2 HIGH = 16kHz)
-                This is a version-up to the previous M5205 with some additional
-                capabilies and improvements.
-      MM1035  - Mitsumi Monolithic IC MM1035 System Reset and Watchdog Timer (DIP8)
-      uPC3403 - NEC uPC3403 High Performance Quad Operational Amplifier (DIP14)
-      62256   - 32k x8 SRAM (DIP28)
-      6264    - 8k x8 SRAM (DIP28)
-      TA7222  - Toshiba TA7222 5.8 Watt Audio Power Amplifier (SIP10)
-      EPM7032 - Altera EPM7032LC44-15T High Performance EEPROM-based Programmable Logic Device (PLCC44)
-      Custom  - Imagetek 14220 Graphics Controller (QFP208)
-      VSync   - 58.2328Hz
-      HSync   - 15.32kHz
-      ROMs    -
-                6B & 5B are 27C040 EPROM (DIP32)
-                8 is 4M MaskROM (DIP32)
-                All other ROMs are 16M MaskROM (DIP42)
-
-
-
-
-Varia Metal
-
-Notes:
-
-*****
-i should fully merge video with metro.c, it uses the same imagetek chip (although with 16x16 tiles)
-this should fix most of the remaining gfx glitches
-*****
-
-
-It has Sega and Taito logos in the roms ?!
-
-whats going on with the dipswitches
-
-ES8712 sound may not be quite right. Samples are currently looped, but
-whether they should and how, is unknown.
-
-cleanup
-
-
-*/
+ * Varia Metal
+ * Excellent System Ltd, 1995
+ *
+ * PCB Layout
+ * This game runs on Metro hardware.
+ *
+ * ES-9309B-B
+ * |--------------------------------------------|
+ * | TA7222   8.U9     DSW1(8)  DSW2(8)         |
+ * |VOL    M6295  1.000MHz                      |
+ * |                   |------------|           |
+ * |          7.U12    |   68000    |           |
+ * |  uPC3403          |------------|           |
+ * |J 640kHz  ES-8712                           |
+ * |A M6585           EPM7032    6B.U18  5B.U19 |
+ * |M       MM1035                              |
+ * |M        26.666MHz  16MHz    62256   62256  |
+ * |A                                           |
+ * |                 |--------|          1.U29  |
+ * |         62256   |Imagetek|                 |
+ * |         62256   |14220   |          2.U31  |
+ * |                 |        |                 |
+ * |                 |--------|          3.U28  |
+ * |                                            |
+ * |                  6264               4.U30  |
+ * |--------------------------------------------|
+ * Notes:
+ *       68000   - clock 16.000MHz
+ *       ES-8712 - ES-8712 Single Channel ADPCM Samples Player. Clock ?? seems to be 16kHz?
+ *                 This chip is branded 'EXCELLENT', may be (or not??) manufactured by Ensonic (SDIP48)
+ *       M6295   - clock 1.000MHz. Sample rate = 1000000/132
+ *       M6585   - Oki M6585 ADPCM Voice Synthesizer IC (DIP18). Clock 640kHz.
+ *                 Sample rate = 16kHz (selection - pin 1 LOW, pin 2 HIGH = 16kHz)
+ *                 This is a version-up to the previous M5205 with some additional
+ *                 capabilies and improvements.
+ *       MM1035  - Mitsumi Monolithic IC MM1035 System Reset and Watchdog Timer (DIP8)
+ *       uPC3403 - NEC uPC3403 High Performance Quad Operational Amplifier (DIP14)
+ *       62256   - 32k x8 SRAM (DIP28)
+ *       6264    - 8k x8 SRAM (DIP28)
+ *       TA7222  - Toshiba TA7222 5.8 Watt Audio Power Amplifier (SIP10)
+ *       EPM7032 - Altera EPM7032LC44-15T High Performance EEPROM-based Programmable Logic Device (PLCC44)
+ *       Custom  - Imagetek 14220 Graphics Controller (QFP208)
+ *       VSync   - 58.2328Hz
+ *       HSync   - 15.32kHz
+ *       ROMs    -
+ *                 6B & 5B are 27C040 EPROM (DIP32)
+ *                 8 is 4M MaskROM (DIP32)
+ *                 All other ROMs are 16M MaskROM (DIP42)
+ *
+ * Varia Metal
+ *
+ * Notes:
+ *
+ * i should fully merge video with metro.c, it uses the same imagetek chip (although with 16x16 tiles)
+ * this should fix most of the remaining gfx glitches
+ *
+ * It has Sega and Taito logos in the roms ?!
+ *
+ * whats going on with the dipswitches
+ *
+ * ES8712 sound may not be quite right. Samples are currently looped, but
+ * whether they should and how, is unknown.
+ *
+ * cleanup
+ */
 
 #include "driver.h"
 #include "sound/okim6295.h"
@@ -105,16 +95,14 @@ READ16_HANDLER ( varia_crom_read )
 	UINT16 retdat;
 	offset = offset << 1;
 	offset |= (vmetal_videoregs[0x0ab/2]&0x7f) << 16;
-	retdat = ((cgrom[offset] <<8)| (cgrom[offset+1]))^0xffff; // invert because we inverted the data..
-//  ui_popup("varia romread offset %06x data %04x",offset, retdat);
-
+	retdat = ((cgrom[offset] <<8)| (cgrom[offset+1]))^0xffff; /* invert because we inverted the data.. */
 	return retdat;
 }
 
 
 READ16_HANDLER ( varia_random )
 {
-//  return mame_rand();  // dips etc.. weird
+/* return mame_rand();  // dips etc.. weird */
 	return 0xffff;
 }
 
@@ -158,11 +146,12 @@ static READ16_HANDLER ( varia_dips_bit1_r ) { return ((readinputport(3) & 0x01) 
 
 static WRITE16_HANDLER( vmetal_control_w )
 {
-	/* Lower nibble is the coin control bits shown in
-       service mode, but in game mode they're different */
+	/*
+	 * Lower nibble is the coin control bits shown in
+	 * service mode, but in game mode they're different
+	 */
 	coin_counter_w(0,data & 0x04);
 	coin_counter_w(1,data & 0x08);	/* 2nd coin schute activates coin 0 counter in game mode?? */
-//  coin_lockout_w(0,data & 0x01);  /* always on in game mode?? */
 	coin_lockout_w(1,data & 0x02);	/* never activated in game mode?? */
 
 	if ((data & 0x40) == 0)
@@ -181,35 +170,36 @@ static WRITE16_HANDLER( vmetal_control_w )
 
 static WRITE16_HANDLER( vmetal_es8712_w )
 {
-	/* Many samples in the ADPCM ROM are actually not used.
-
-    Snd         Offset Writes                 Sample Range
-         0000 0004 0002 0006 000a 0008 000c
-    --   ----------------------------------   -------------
-    00   006e 0001 00ab 003c 0002 003a 003a   01ab6e-023a3c
-    01   003d 0002 003a 001d 0002 007e 007e   023a3d-027e1d
-    02   00e2 0003 0005 002e 0003 00f3 00f3   0305e2-03f32e
-    03   000a 0005 001e 00f6 0005 00ec 00ec   051e0a-05ecf6
-    04   00f7 0005 00ec 008d 0006 0060 0060   05ecf7-06608d
-    05   0016 0008 002e 0014 0009 0019 0019   082e16-091914
-    06   0015 0009 0019 0094 000b 0015 0015   091915-0b1594
-    07   0010 000d 0012 00bf 000d 0035 0035   0d1210-0d35bf
-    08   00ce 000e 002f 0074 000f 0032 0032   0e2fce-0f3274
-    09   0000 0000 0000 003a 0000 007d 007d   000000-007d3a
-    0a   0077 0000 00fa 008d 0001 00b6 00b6   00fa77-01b68d
-    0b   008e 0001 00b6 00b3 0002 0021 0021   01b68e-0221b3
-    0c   0062 0002 00f7 0038 0003 00de 00de   02f762-03de38
-    0d   00b9 0005 00ab 00ef 0006 0016 0016   05abb9-0616ef
-    0e   00dd 0007 0058 00db 0008 001a 001a   0758dd-081adb
-    0f   00dc 0008 001a 002e 0008 008a 008a   081adc-088a2e
-    10   00db 0009 00d7 00ff 000a 0046 0046   09d7db-0a46ff
-    11   0077 000c 0003 006d 000c 0080 0080   0c0377-0c806d
-    12   006e 000c 0080 006c 000d 0002 0002   0c806e-0d026c
-    13   006d 000d 0002 002b 000d 0041 0041   0d026d-0d412b
-    14   002c 000d 0041 002a 000d 00be 00be   0d412c-0dbe2a
-    15   002b 000d 00be 0029 000e 0083 0083   0dbe2b-0e8329
-    16   002a 000e 0083 00ee 000f 0069 0069   0e832a-0f69ee
-    */
+	/*
+	 * Many samples in the ADPCM ROM are actually not used.
+	 *
+	 * Snd         Offset Writes                 Sample Range
+	 *      0000 0004 0002 0006 000a 0008 000c
+	 * --   ----------------------------------   -------------
+	 * 00   006e 0001 00ab 003c 0002 003a 003a   01ab6e-023a3c
+	 * 01   003d 0002 003a 001d 0002 007e 007e   023a3d-027e1d
+	 * 02   00e2 0003 0005 002e 0003 00f3 00f3   0305e2-03f32e
+	 * 03   000a 0005 001e 00f6 0005 00ec 00ec   051e0a-05ecf6
+	 * 04   00f7 0005 00ec 008d 0006 0060 0060   05ecf7-06608d
+	 * 05   0016 0008 002e 0014 0009 0019 0019   082e16-091914
+	 * 06   0015 0009 0019 0094 000b 0015 0015   091915-0b1594
+	 * 07   0010 000d 0012 00bf 000d 0035 0035   0d1210-0d35bf
+	 * 08   00ce 000e 002f 0074 000f 0032 0032   0e2fce-0f3274
+	 * 09   0000 0000 0000 003a 0000 007d 007d   000000-007d3a
+	 * 0a   0077 0000 00fa 008d 0001 00b6 00b6   00fa77-01b68d
+	 * 0b   008e 0001 00b6 00b3 0002 0021 0021   01b68e-0221b3
+	 * 0c   0062 0002 00f7 0038 0003 00de 00de   02f762-03de38
+	 * 0d   00b9 0005 00ab 00ef 0006 0016 0016   05abb9-0616ef
+	 * 0e   00dd 0007 0058 00db 0008 001a 001a   0758dd-081adb
+	 * 0f   00dc 0008 001a 002e 0008 008a 008a   081adc-088a2e
+	 * 10   00db 0009 00d7 00ff 000a 0046 0046   09d7db-0a46ff
+	 * 11   0077 000c 0003 006d 000c 0080 0080   0c0377-0c806d
+	 * 12   006e 000c 0080 006c 000d 0002 0002   0c806e-0d026c
+	 * 13   006d 000d 0002 002b 000d 0041 0041   0d026d-0d412b
+	 * 14   002c 000d 0041 002a 000d 00be 00be   0d412c-0dbe2a
+	 * 15   002b 000d 00be 0029 000e 0083 0083   0dbe2b-0e8329
+	 * 16   002a 000e 0083 00ee 000f 0069 0069   0e832a-0f69ee
+	 */
 
 	ES8712_data_0_lsb_w(offset, data, mem_mask);
 	logerror("PC:%06x - Writing %04x to ES8712 offset %02x\n",activecpu_get_previouspc(),data,offset);
@@ -222,39 +212,39 @@ static ADDRESS_MAP_START( varia_program_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x120000, 0x13ffff) AM_READWRITE(MRA16_RAM, vmetal_mid1tileram_w) AM_BASE(&vmetal_mid1tileram)
 	AM_RANGE(0x140000, 0x15ffff) AM_READWRITE(MRA16_RAM, vmetal_mid2tileram_w) AM_BASE(&vmetal_mid2tileram)
 
-	AM_RANGE(0x160000, 0x16ffff) AM_READ(varia_crom_read) // cgrom read window ..
+	AM_RANGE(0x160000, 0x16ffff) AM_READ(varia_crom_read) /* cgrom read window .. */
 
-	AM_RANGE(0x170000, 0x173fff) AM_READWRITE(MRA16_RAM,metro_paletteram_w) AM_BASE(&paletteram16	)	// Palette
+	AM_RANGE(0x170000, 0x173fff) AM_READWRITE(MRA16_RAM,metro_paletteram_w) AM_BASE(&paletteram16	)	/* Palette */
 	AM_RANGE(0x174000, 0x174fff) AM_RAM AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x175000, 0x177fff) AM_RAM
 	AM_RANGE(0x178000, 0x1787ff) AM_RAM AM_BASE(&vmetal_tlookup)
 	AM_RANGE(0x178800, 0x1796ff) AM_RAM AM_BASE(&vmetal_videoregs)
-	AM_RANGE(0x179700, 0x179713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	// Video Registers
+	AM_RANGE(0x179700, 0x179713) AM_WRITE(MWA16_RAM) AM_BASE(&metro_videoregs	)	/* Video Registers */
 
 	AM_RANGE(0x200000, 0x200001) AM_READWRITE(input_port_0_word_r, vmetal_control_w)
 	AM_RANGE(0x200002, 0x200003) AM_READ(input_port_1_word_r )
 
 	/* i have no idea whats meant to be going on here .. it seems to read one bit of the dips from some of them, protection ??? */
-	AM_RANGE(0x30fffe, 0x30ffff) AM_READ(varia_random )  // nothing?
-	AM_RANGE(0x317ffe, 0x317fff) AM_READ(varia_random )  // nothing?
-	AM_RANGE(0x31bffe, 0x31bfff) AM_READ(varia_random )  // nothing?
-	AM_RANGE(0x31dffe, 0x31dfff) AM_READ(varia_random )  // nothing?
-	AM_RANGE(0x31effe, 0x31efff) AM_READ(varia_random )  // nothing?
-	AM_RANGE(0x31f7fe, 0x31f7ff) AM_READ(varia_random )  // nothing?
-	AM_RANGE(0x31fbfe, 0x31fbff) AM_READ(varia_random )  // nothing?
-	AM_RANGE(0x31fdfe, 0x31fdff) AM_READ(varia_random )  // nothing?
-	AM_RANGE(0x31fefe, 0x31feff) AM_READ(varia_dips_bit8_r )  // 0x40 = dip1-8 , 0x80 = dip2-8
-	AM_RANGE(0x31ff7e, 0x31ff7f) AM_READ(varia_dips_bit7_r )  // 0x40 = dip1-7 , 0x80 = dip2-7
-	AM_RANGE(0x31ffbe, 0x31ffbf) AM_READ(varia_dips_bit6_r )  // 0x40 = dip1-6 , 0x80 = dip2-6
-	AM_RANGE(0x31ffde, 0x31ffdf) AM_READ(varia_dips_bit5_r )  // 0x40 = dip1-5 , 0x80 = dip2-5
-	AM_RANGE(0x31ffee, 0x31ffef) AM_READ(varia_dips_bit4_r )  // 0x40 = dip1-4 , 0x80 = dip2-4
-	AM_RANGE(0x31fff6, 0x31fff7) AM_READ(varia_dips_bit3_r )  // 0x40 = dip1-3 , 0x80 = dip2-3
-	AM_RANGE(0x31fffa, 0x31fffb) AM_READ(varia_dips_bit2_r )  // 0x40 = dip1-2 , 0x80 = dip2-2
-	AM_RANGE(0x31fffc, 0x31fffd) AM_READ(varia_dips_bit1_r )  // 0x40 = dip1-1 , 0x80 = dip2-1
-	AM_RANGE(0x31fffe, 0x31ffff) AM_READ(varia_random )  // nothing?
+	AM_RANGE(0x30fffe, 0x30ffff) AM_READ(varia_random )  /* nothing? */
+	AM_RANGE(0x317ffe, 0x317fff) AM_READ(varia_random )  /* nothing? */
+	AM_RANGE(0x31bffe, 0x31bfff) AM_READ(varia_random )  /* nothing? */
+	AM_RANGE(0x31dffe, 0x31dfff) AM_READ(varia_random )  /* nothing? */
+	AM_RANGE(0x31effe, 0x31efff) AM_READ(varia_random )  /* nothing? */
+	AM_RANGE(0x31f7fe, 0x31f7ff) AM_READ(varia_random )  /* nothing? */
+	AM_RANGE(0x31fbfe, 0x31fbff) AM_READ(varia_random )  /* nothing? */
+	AM_RANGE(0x31fdfe, 0x31fdff) AM_READ(varia_random )  /* nothing? */
+	AM_RANGE(0x31fefe, 0x31feff) AM_READ(varia_dips_bit8_r )  /* 0x40 = dip1-8 , 0x80 = dip2-8 */
+	AM_RANGE(0x31ff7e, 0x31ff7f) AM_READ(varia_dips_bit7_r )  /* 0x40 = dip1-7 , 0x80 = dip2-7 */
+	AM_RANGE(0x31ffbe, 0x31ffbf) AM_READ(varia_dips_bit6_r )  /* 0x40 = dip1-6 , 0x80 = dip2-6 */
+	AM_RANGE(0x31ffde, 0x31ffdf) AM_READ(varia_dips_bit5_r )  /* 0x40 = dip1-5 , 0x80 = dip2-5 */
+	AM_RANGE(0x31ffee, 0x31ffef) AM_READ(varia_dips_bit4_r )  /* 0x40 = dip1-4 , 0x80 = dip2-4 */
+	AM_RANGE(0x31fff6, 0x31fff7) AM_READ(varia_dips_bit3_r )  /* 0x40 = dip1-3 , 0x80 = dip2-3 */
+	AM_RANGE(0x31fffa, 0x31fffb) AM_READ(varia_dips_bit2_r )  /* 0x40 = dip1-2 , 0x80 = dip2-2 */
+	AM_RANGE(0x31fffc, 0x31fffd) AM_READ(varia_dips_bit1_r )  /* 0x40 = dip1-1 , 0x80 = dip2-1 */
+	AM_RANGE(0x31fffe, 0x31ffff) AM_READ(varia_random )  /* nothing? */
 
 	AM_RANGE(0x400000, 0x400001) AM_READWRITE(OKIM6295_status_0_lsb_r, OKIM6295_data_0_lsb_w )
-	AM_RANGE(0x400002, 0x400003) AM_WRITE(OKIM6295_data_0_lsb_w )	// Volume/channel info
+	AM_RANGE(0x400002, 0x400003) AM_WRITE(OKIM6295_data_0_lsb_w )	/* Volume/channel info */
 	AM_RANGE(0x500000, 0x50000d) AM_WRITE(vmetal_es8712_w)
 
 	AM_RANGE(0xff0000, 0xffffff) AM_RAM
@@ -286,8 +276,8 @@ INPUT_PORTS_START( varia )
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_TILT )
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_SERVICE2 ) // 'Test'
-	PORT_BIT( 0xffe0, IP_ACTIVE_LOW, IPT_UNKNOWN ) // unused?
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_SERVICE2 ) /* 'Test' */
+	PORT_BIT( 0xffe0, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* unused? */
 
 	PORT_START		/* Dips 1 */
 	PORT_DIPNAME( 0x0007, 0x0007, DEF_STR( Coin_A ) )
@@ -433,7 +423,7 @@ VIDEO_UPDATE(varia)
 static MACHINE_DRIVER_START( varia )
 	MDRV_CPU_ADD(M68000, 16000000)
 	MDRV_CPU_PROGRAM_MAP(varia_program_map, 0)
-	MDRV_CPU_VBLANK_INT(irq1_line_hold,1) // also level 3
+	MDRV_CPU_VBLANK_INT(irq1_line_hold,1) /* also level 3 */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)

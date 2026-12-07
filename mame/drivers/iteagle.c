@@ -1,14 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Ted Green
-/***************************************************************************
-
-    Incredible Technologies "Eagle" hardware
-
-    NEC VR4310 CPU and VRC4373 "Nile 3" system controller
-    3dfx Voodoo graphics, Ensoniq AudioPCI, and IDE hard drive
-    FPGA I/O with an AVR security microcontroller and serial EEPROM
-
-***************************************************************************/
+/*
+ * Incredible Technologies "Eagle" hardware
+ *
+ * NEC VR4310 CPU and VRC4373 "Nile 3" system controller
+ * 3dfx Voodoo graphics, Ensoniq AudioPCI, and IDE hard drive
+ * FPGA I/O with an AVR security microcontroller and serial EEPROM
+ */
 
 #include "driver.h"
 #include "cpu/mips/mips3.h"
@@ -149,8 +147,10 @@ static void map_dram(void)
 
 		if (size > dram[i].size)
 		{
-			/* The reset clears the window registers. The RAM itself must
-			   survive so the BIOS can map the existing banks again. */
+			/*
+			 * The reset clears the window registers. The RAM itself must
+			 * survive so the BIOS can map the existing banks again.
+			 */
 			UINT32 *data = realloc(dram[i].data, size);
 			if (!data)
 				fatalerror("Unable to allocate %u bytes for Eagle DRAM bank %d", size, i);
@@ -905,8 +905,10 @@ static void cotw_calibration_filter(hard_disk_file *disk, UINT32 lba, UINT8 *dat
 	else
 		return;
 
-	/* The complete record must match the cabinet calibration on the dump.
-	   Operator calibrations live in the same file and can move to other sectors. */
+	/*
+	 * The complete record must match the cabinet calibration on the dump.
+	 * Operator calibrations live in the same file and can move to other sectors.
+	 */
 	memcpy(record + offset, data, COTW_SECTOR_BYTES);
 	if (hard_disk_read(disk, offset ? lba - 1 : lba + 1, 1, record + COTW_SECTOR_BYTES - offset) != 1 ||
 		!cotw_calibration_header(record) ||
@@ -914,8 +916,10 @@ static void cotw_calibration_filter(hard_disk_file *disk, UINT32 lba, UINT8 *dat
 		crc32(0, cal, COTW_CAL_BYTES) != 0xdea4cbf7)
 		return;
 
-	/* A virtual gun reports screen coordinates directly. Each calibration
-	   sample therefore lands on its target, with unit gain and zero offset. */
+	/*
+	 * A virtual gun reports screen coordinates directly. Each calibration
+	 * sample therefore lands on its target, with unit gain and zero offset.
+	 */
 	for (i = 0; i < COTW_CAL_POINTS; i++)
 	{
 		UINT8 *point = cal + i * COTW_CAL_POINT_BYTES;

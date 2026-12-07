@@ -5,11 +5,12 @@
 #include "ds1315.h"
 #include "mscommon.h"
 
-/* This is an emulation of Dallas Semiconductor's Phantom Time Chip.
-   DS1315.
-   
-   by tim lindner, November 2001.
-*/
+/*
+ * This is an emulation of Dallas Semiconductor's Phantom Time Chip.
+ * DS1315.
+ *
+ * by tim lindner, November 2001.
+ */
 
 enum
 {
@@ -113,9 +114,10 @@ WRITE8_HANDLER ( ds1315_w_data )
 
 static void ds1315_fill_raw_data( void )
 {
-	/* This routine will (hopefully) call a standard 'C' library routine to get the current
-	   date and time and then fill in the raw data struct.
-	*/
+	/*
+	 * This routine will (hopefully) call a standard 'C' library routine to get the current
+	 * date and time and then fill in the raw data struct.
+	 */
 
 	time_t		t;
 	struct tm 	*tmtime;
@@ -147,18 +149,20 @@ static void ds1315_fill_raw_data( void )
 		raw[j] = raw[j] >> 1;
 	}
 
-	/* After reading the sources for localtime(), I have determined the the
-	   buffer returned is a global variable, thus it does not need to be free()d.
-	*/
+	/*
+	 * After reading the sources for localtime(), I have determined the the
+	 * buffer returned is a global variable, thus it does not need to be free()d.
+	 */
 }
 
 static void ds1315_input_raw_data( void )
 {
-	/* This routine is called when new date and time has been written to the
-	   clock chip. Currently we ignore setting the date and time in the clock
-	   chip.
-	   
-	   We always return the host's time when asked.
-	*/
+	/*
+	 * This routine is called when new date and time has been written to the
+	 * clock chip. Currently we ignore setting the date and time in the clock
+	 * chip.
+	 *
+	 * We always return the host's time when asked.
+	 */
 }
 

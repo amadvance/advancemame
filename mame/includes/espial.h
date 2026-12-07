@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver
-/***************************************************************************
-
- Espial hardware games
-
-***************************************************************************/
-
-/*----------- defined in vidhrdw/espial.c -----------*/
+/*
+ * Espial hardware games
+ */
 
 extern UINT8 *espial_videoram;
 extern UINT8 *espial_colorram;

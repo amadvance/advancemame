@@ -1,24 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi
-/***************************************************************************
-
-Kick & Run - (c) 1987 Taito
-
-Ernesto Corvi
-ernesto@imagina.com
-
-Notes:
-- 4 players mode is not emulated. This involves some shared RAM and a subboard.
-  There is additional code for a third Z80 in the bootleg version, I don't
-  know if it's related or if its just a replacement for the 68705.
-
-  
-- Kiki Kaikai suffers from random lock-up's. It happens when the sound
-  CPU misses CTS from YM2203. The processor will loop infinitely and the main
-  CPU will in turn wait forever. It's difficult to meet the required level
-  of synchronization. THis is kludged by filtering the 2203's busy signal.
-  
-***************************************************************************/
+/*
+ * Kick & Run - (c) 1987 Taito
+ *
+ * Ernesto Corvi
+ * ernesto@imagina.com
+ *
+ * Notes:
+ * - 4 players mode is not emulated. This involves some shared RAM and a subboard.
+ *   There is additional code for a third Z80 in the bootleg version, I don't
+ *   know if it's related or if its just a replacement for the 68705.
+ *
+ * - Kiki Kaikai suffers from random lock-up's. It happens when the sound
+ *   CPU misses CTS from YM2203. The processor will loop infinitely and the main
+ *   CPU will in turn wait forever. It's difficult to meet the required level
+ *   of synchronization. THis is kludged by filtering the 2203's busy signal.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -104,7 +101,7 @@ READ8_HANDLER( kicknrun_mcu_port1_r )
 
 WRITE8_HANDLER( kicknrun_mcu_port1_w )
 {
-	// bit 0, 1: coin counters (?)
+	/* bit 0, 1: coin counters (?) */
 	if (data & 0x01 && ~port1_out & 0x01) {
 		coin_counter_w(0,data & 0x01);
 	}
@@ -113,11 +110,11 @@ WRITE8_HANDLER( kicknrun_mcu_port1_w )
 		coin_counter_w(1,data & 0x02);
 	}
 	
-	// bit 4, 5: coin lockouts
+	/* bit 4, 5: coin lockouts */
 	coin_lockout_w( 0, (~data & 0x10) );
 	coin_lockout_w( 1, (~data & 0x10) );
 
-	// bit 7: ? (set briefly while MCU boots)
+	/* bit 7: ? (set briefly while MCU boots) */
 
 	port1_out = data;
 }
@@ -129,15 +126,17 @@ READ8_HANDLER( kicknrun_mcu_port2_r )
 
 WRITE8_HANDLER( kicknrun_mcu_port2_w )
 {
-	// bit 2: clock
-	// latch on high->low transition
+	/*
+	 * bit 2: clock
+	 * latch on high->low transition
+	 */
 	if ((port2_out & 0x04) && (~data & 0x04))
 	{
 		int address = port4_out;
 
 		if (data & 0x10)
 		{
-			// read
+			/* read */
 			if (data & 0x01)
 				port3_in = kicknrun_sharedram[address];
 			else
@@ -173,12 +172,14 @@ WRITE8_HANDLER( kicknrun_mcu_port4_w )
 }
 
 
-//AT
+/**
+ * AT
+ */
 static READ8_HANDLER( kiki_2203_r )
 {
 	return(YM2203_status_port_0_r(0) & 0x7f);
 }
-//ZT
+/* ZT */
 
 static unsigned char *shared;
 
@@ -207,13 +208,13 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xc000, 0xe7ff) AM_WRITE(shared_w) AM_BASE(&shared)  /* shared with sound cpu */
-	AM_RANGE(0xc000, 0xd4ff) AM_WRITE(MWA8_RAM) AM_BASE(&mexico86_videoram) //AT: corrected size
+	AM_RANGE(0xc000, 0xd4ff) AM_WRITE(MWA8_RAM) AM_BASE(&mexico86_videoram) /* AT: corrected size */
 	AM_RANGE(0xd500, 0xd7ff) AM_WRITE(MWA8_RAM) AM_BASE(&mexico86_objectram) AM_SIZE(&mexico86_objectram_size)
 	AM_RANGE(0xe800, 0xe8ff) AM_WRITE(MWA8_RAM) AM_BASE(&mexico86_protection_ram)  /* shared with mcu */
 	AM_RANGE(0xe900, 0xefff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0xf000, 0xf000) AM_WRITE(mexico86_bankswitch_w)  /* program and gfx ROM banks */
 	AM_RANGE(0xf008, 0xf008) AM_WRITE(mexico86_f008_w)    /* cpu reset lines + other unknown stuff */
-	AM_RANGE(0xf018, 0xf018) AM_WRITE(MWA8_NOP)    // watchdog_reset_w },
+	AM_RANGE(0xf018, 0xf018) AM_WRITE(MWA8_NOP)    /* watchdog_reset_w }, */
 	AM_RANGE(0xf800, 0xffff) AM_WRITE(MWA8_RAM)    /* communication ram */
 ADDRESS_MAP_END
 
@@ -230,13 +231,13 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( kicknrun_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xc000, 0xe7ff) AM_WRITE(shared_w) AM_BASE(&shared)  /* shared with sound cpu */
-	AM_RANGE(0xc000, 0xd4ff) AM_WRITE(MWA8_RAM) AM_BASE(&mexico86_videoram) //AT: corrected size
+	AM_RANGE(0xc000, 0xd4ff) AM_WRITE(MWA8_RAM) AM_BASE(&mexico86_videoram) /* AT: corrected size */
 	AM_RANGE(0xd500, 0xd7ff) AM_WRITE(MWA8_RAM) AM_BASE(&mexico86_objectram) AM_SIZE(&mexico86_objectram_size)
 	AM_RANGE(0xe800, 0xe8ff) AM_WRITE(kicknrun_sharedram_w) AM_BASE(&kicknrun_sharedram)  /* shared with mcu */
 	AM_RANGE(0xe900, 0xefff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0xf000, 0xf000) AM_WRITE(mexico86_bankswitch_w)  /* program and gfx ROM banks */
 	AM_RANGE(0xf008, 0xf008) AM_WRITE(kicknrun_f008_w)    /* cpu reset lines + other unknown stuff */
-	AM_RANGE(0xf018, 0xf018) AM_WRITE(MWA8_NOP)    // watchdog_reset_w },
+	AM_RANGE(0xf018, 0xf018) AM_WRITE(MWA8_NOP)    /* watchdog_reset_w }, */
 	AM_RANGE(0xf800, 0xffff) AM_WRITE(MWA8_RAM)    /* communication ram */
 ADDRESS_MAP_END
 
@@ -244,7 +245,7 @@ static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x8000, 0xa7ff) AM_READ(shared_r)
 	AM_RANGE(0xa800, 0xbfff) AM_READ(MRA8_RAM)
-	AM_RANGE(0xc000, 0xc000) AM_READ(kiki_2203_r) //AT
+	AM_RANGE(0xc000, 0xc000) AM_READ(kiki_2203_r) /* AT */
 	AM_RANGE(0xc001, 0xc001) AM_READ(YM2203_read_port_0_r)
 ADDRESS_MAP_END
 
@@ -346,11 +347,11 @@ INPUT_PORTS_START( mexico86 )
 	PORT_DIPNAME( 0x01, 0x01, "System Selection" )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) ) // Screen ?
+	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) ) /* Screen ? */
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) ) // this should be Demo Sounds, but doesn't work?
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) ) /* this should be Demo Sounds, but doesn't work? */
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) )
@@ -402,9 +403,9 @@ INPUT_PORTS_START( mexico86 )
 INPUT_PORTS_END
 
 /*
- same as mexico86 except IN0 has to be set HIGH for the mcu
- and the demo sounds switch actually works
-*/
+ * same as mexico86 except IN0 has to be set HIGH for the mcu
+ * and the demo sounds switch actually works
+ */
 INPUT_PORTS_START( kicknrun )
 	PORT_START      /* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 )
@@ -443,11 +444,11 @@ INPUT_PORTS_START( kicknrun )
 	PORT_DIPNAME( 0x01, 0x01, "System Selection" )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) ) // Screen ?
+	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) ) /* Screen ? */
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Demo_Sounds ) ) // Demo Sounds only play every 8th Demo
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Demo_Sounds ) ) /* Demo Sounds only play every 8th Demo */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( On ) )
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) )
@@ -499,10 +500,10 @@ INPUT_PORTS_START( kicknrun )
 INPUT_PORTS_END
 
 /*
-   IN0 needs to be set HIGH for the mcu which means
-   the Knight Boy bootleg will require new inputs
-   as the M68705 it uses wants to be set LOW
-*/
+ * IN0 needs to be set HIGH for the mcu which means
+ * the Knight Boy bootleg will require new inputs
+ * as the M68705 it uses wants to be set LOW
+ */
 INPUT_PORTS_START( kikikai )
 	PORT_START      /* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 )
@@ -534,7 +535,7 @@ INPUT_PORTS_START( kikikai )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-//AT
+/* AT */
 	PORT_START      /* DSW0 */
 	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
@@ -548,7 +549,7 @@ INPUT_PORTS_START( kikikai )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 
-	// coinage copied from Japanese manual but type B doesn't work
+	/* coinage copied from Japanese manual but type B doesn't work */
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) )
@@ -582,7 +583,7 @@ INPUT_PORTS_START( kikikai )
 	PORT_DIPNAME( 0x80, 0x00, "Number Match" )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-//ZT
+/* ZT */
 
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN3 )
@@ -626,7 +627,7 @@ INPUT_PORTS_START( knightb )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
-//AT
+/* AT */
 	PORT_START      /* DSW0 */
 	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
@@ -640,7 +641,7 @@ INPUT_PORTS_START( knightb )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 
-	// coinage copied from Japanese manual but type B doesn't work
+	/* coinage copied from Japanese manual but type B doesn't work */
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) )
@@ -674,7 +675,7 @@ INPUT_PORTS_START( knightb )
 	PORT_DIPNAME( 0x80, 0x00, "Number Match" )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-//ZT
+/* ZT */
 
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN3 )
@@ -762,7 +763,7 @@ static MACHINE_DRIVER_START( kicknrun )
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 6000000)      /* 6 MHz??? */
 	MDRV_CPU_PROGRAM_MAP(kicknrun_readmem,kicknrun_writemem)
-	MDRV_CPU_VBLANK_INT(kicknrun_interrupt, 1) // IRQs triggered by the MCU
+	MDRV_CPU_VBLANK_INT(kicknrun_interrupt, 1) /* IRQs triggered by the MCU */
 
 	MDRV_CPU_ADD(Z80, 6000000)      /* 6 MHz??? */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
@@ -824,18 +825,12 @@ MACHINE_DRIVER_END
 
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( kikikai )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 )    /* 196k for code */
 	ROM_LOAD( "a85-17.rom", 0x00000, 0x08000, CRC(c141d5ab) SHA1(fe3622ba283e514416c43a44f83f922a958b27cd) ) /* 1st half, main code        */
 	ROM_CONTINUE(           0x20000, 0x08000 )             /* 2nd half, banked at 0x8000 */
 	ROM_LOAD( "a85-16.rom", 0x10000, 0x10000, CRC(4094d750) SHA1(05e0ad177a3eb144b203784ecb6242a0fc5c4d4d) ) /* banked at 0x8000           */
-	ROM_COPY(  REGION_CPU1, 0x10000, 0x08000, 0x04000 ) //AT: set as default to avoid banking problems
+	ROM_COPY(  REGION_CPU1, 0x10000, 0x08000, 0x04000 ) /* AT: set as default to avoid banking problems */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )    /* 64k for the audio cpu */
 	ROM_LOAD( "a85-11.rom", 0x0000, 0x8000, CRC(cc3539db) SHA1(4239a40fdee65cba613e4b4ec54cf7899480e366) )
@@ -860,7 +855,7 @@ ROM_START( knightb )
 	ROM_LOAD( "a85-17.rom", 0x00000, 0x08000, CRC(c141d5ab) SHA1(fe3622ba283e514416c43a44f83f922a958b27cd) ) /* 1st half, main code        */
 	ROM_CONTINUE(           0x20000, 0x08000 )             /* 2nd half, banked at 0x8000 */
 	ROM_LOAD( "a85-16.rom", 0x10000, 0x10000, CRC(4094d750) SHA1(05e0ad177a3eb144b203784ecb6242a0fc5c4d4d) ) /* banked at 0x8000           */
-	ROM_COPY(  REGION_CPU1, 0x10000, 0x08000, 0x04000 ) //AT: set as default to avoid banking problems
+	ROM_COPY(  REGION_CPU1, 0x10000, 0x08000, 0x04000 ) /* AT: set as default to avoid banking problems */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )    /* 64k for the audio cpu */
 	ROM_LOAD( "a85-11.rom", 0x0000, 0x8000, CRC(cc3539db) SHA1(4239a40fdee65cba613e4b4ec54cf7899480e366) )
@@ -885,7 +880,7 @@ ROM_START( kicknrun )
 	ROM_LOAD( "a87-08.bin", 0x00000, 0x08000, CRC(715e1b04) SHA1(60b7259758ec73f1cc945556e9c2b25766b745a8) ) /* 1st half, main code        */
 	ROM_CONTINUE(           0x20000, 0x08000 )             /* 2nd half, banked at 0x8000 */
 	ROM_LOAD( "a87-07.bin", 0x10000, 0x10000, CRC(6cb6ebfe) SHA1(fca61fc2ad8fadc1e15b9ff84c7469b68d16e885) ) /* banked at 0x8000           */
-	ROM_COPY(  REGION_CPU1, 0x10000, 0x08000, 0x04000 ) //AT: set as default to avoid banking problems
+	ROM_COPY(  REGION_CPU1, 0x10000, 0x08000, 0x04000 ) /* AT: set as default to avoid banking problems */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )    /* 64k for the audio cpu */
 	ROM_LOAD( "a87-06.bin", 0x0000, 0x8000, CRC(1625b587) SHA1(7336384e13c114915de5e439df5731ce3fc2054a) )
@@ -917,7 +912,7 @@ ROM_START( mexico86 )
 	ROM_LOAD( "2_g.bin",    0x00000, 0x08000, CRC(2bbfe0fb) SHA1(8f047e001ea8e49d28f73e546c82812af1c2533c) ) /* 1st half, main code        */
 	ROM_CONTINUE(           0x20000, 0x08000 )             /* 2nd half, banked at 0x8000 */
 	ROM_LOAD( "1_f.bin",    0x10000, 0x10000, CRC(0b93e68e) SHA1(c6fbcce83103e3e71a7a1ef9f18a10622ed6b951) ) /* banked at 0x8000           */
-	ROM_COPY(  REGION_CPU1, 0x10000, 0x08000, 0x04000 ) //AT: set as default to avoid banking problems
+	ROM_COPY(  REGION_CPU1, 0x10000, 0x08000, 0x04000 ) /* AT: set as default to avoid banking problems */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )    /* 64k for the audio cpu */
 	ROM_LOAD( "a87-06.bin", 0x0000, 0x8000, CRC(1625b587) SHA1(7336384e13c114915de5e439df5731ce3fc2054a) )

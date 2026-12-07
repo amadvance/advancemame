@@ -4,20 +4,17 @@
 
 static tilemap *bg_tilemap;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Xor World has three 256x4 palette PROMs (one per gun).
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
-        -- 460 ohm resistor  -- RED/GREEN/BLUE
-        -- 1  kohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
-
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Xor World has three 256x4 palette PROMs (one per gun).
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 460 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 1  kohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( xorworld )
 {
 	int i;
@@ -58,16 +55,14 @@ WRITE16_HANDLER( xorworld_videoram16_w )
 	tilemap_mark_tile_dirty(bg_tilemap, offset);
 }
 
-/*
-    Tile format
-    -----------
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | ----xxxx xxxxxxxx | code
-      0  | xxxx---- -------- | color
-*/
-
+/**
+ * Tile format
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | ----xxxx xxxxxxxx | code
+ *   0  | xxxx---- -------- | color
+ */
 static void get_bg_tile_info(int tile_index)
 {
 	int data = videoram16[tile_index];
@@ -87,19 +82,17 @@ VIDEO_START( xorworld )
 	return 0;
 }
 
-/*
-    Sprite Format
-    -------------
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | -------- xxxxxxxx | x position
-      0  | xxxxxxxx -------- | y position
-      1  | -------- ------xx | flipxy? (not used)
-      1  | ----xxxx xxxxxx-- | sprite number
-      1  | xxxx---- -------- | sprite color
-*/
-
+/**
+ * Sprite Format
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | -------- xxxxxxxx | x position
+ *   0  | xxxxxxxx -------- | y position
+ *   1  | -------- ------xx | flipxy? (not used)
+ *   1  | ----xxxx xxxxxx-- | sprite number
+ *   1  | xxxx---- -------- | sprite color
+ */
 static void xorworld_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
 	int i;

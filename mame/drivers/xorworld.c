@@ -1,36 +1,33 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-XOR WORLD (c) 1990 Gaelco
-
-Driver by Manuel Abadia <manu@teleline.es>
-
-Memory Map:
------------
-0x000000-0x01ffff   ROM
-0x200000-0x200001   Input #1
-0x400000-0x400001   Input #2
-0x600000-0x600001   DIPSW #1 + EEPROM read
-0x800000-0x800001   Philips SAA1099P write register
-0x800002-0x800003   Philips SAA1099P control register
-0xa00008-0xa0000d   EEPROM write/ctrl
-0xffc000-0xffc7ff   Screen      (8x8 tiles  32x32       (256x256))
-0xffc800-0xffc87f   Sprite RAM
-0xffc884-0xffffff   Work RAM
-
-Interrupts:
-    Level 2 INT updates the timer
-    Level 6 INT drives the game
-
-Unmapped addresses in the driver:
-
-0xffc800-0xffc801   INT 2 ACK\Watchdog timer
-0xffc802-0xffc803   INT 6 ACK/Watchdog timer
-
-EEPROM chip: 93C46
-
-***************************************************************************/
+/*
+ * XOR WORLD (c) 1990 Gaelco
+ *
+ * Driver by Manuel Abadia <manu@teleline.es>
+ *
+ * Memory Map:
+ * 0x000000-0x01ffff   ROM
+ * 0x200000-0x200001   Input #1
+ * 0x400000-0x400001   Input #2
+ * 0x600000-0x600001   DIPSW #1 + EEPROM read
+ * 0x800000-0x800001   Philips SAA1099P write register
+ * 0x800002-0x800003   Philips SAA1099P control register
+ * 0xa00008-0xa0000d   EEPROM write/ctrl
+ * 0xffc000-0xffc7ff   Screen      (8x8 tiles  32x32       (256x256))
+ * 0xffc800-0xffc87f   Sprite RAM
+ * 0xffc884-0xffffff   Work RAM
+ *
+ * Interrupts:
+ *     Level 2 INT updates the timer
+ *     Level 6 INT drives the game
+ *
+ * Unmapped addresses in the driver:
+ *
+ * 0xffc800-0xffc801   INT 2 ACK\Watchdog timer
+ * 0xffc802-0xffc803   INT 6 ACK/Watchdog timer
+ *
+ * EEPROM chip: 93C46
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -45,9 +42,6 @@ extern VIDEO_START( xorworld );
 extern VIDEO_UPDATE( xorworld );
 
 
-/****************************************************************
-                NVRAM load/save/init
-****************************************************************/
 static NVRAM_HANDLER( xorworld )
 {
 	if (read_or_write)
@@ -65,17 +59,13 @@ static NVRAM_HANDLER( xorworld )
 	}
 }
 
-/****************************************************************
-                Init machine
-****************************************************************/
+/* Init machine */
 
 
 
-/****************************************************************
-                EEPROM read/write/control
-****************************************************************/
-
-/* the EEPROM is read thru bit 4 */
+/**
+ * The EEPROM is read thru bit 4
+ */
 static READ16_HANDLER( xorworld_input_r )
 {
 	return readinputport(0) | ((EEPROM_read_bit() & 0x01) << 4);
@@ -104,7 +94,7 @@ static ADDRESS_MAP_START( xorworld_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x01ffff) AM_ROM
 	AM_RANGE(0x200000, 0x200001) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x400000, 0x400001) AM_READ(input_port_2_word_r)
-	AM_RANGE(0x600000, 0x600001) AM_READ(xorworld_input_r)				// DIPSW #1 + EEPROM data
+	AM_RANGE(0x600000, 0x600001) AM_READ(xorworld_input_r)				/* DIPSW #1 + EEPROM data */
 	AM_RANGE(0x800000, 0x800001) AM_WRITE(saa1099_write_port_0_lsb_w)
 	AM_RANGE(0x800002, 0x800003) AM_WRITE(saa1099_control_port_0_lsb_w)
 	AM_RANGE(0xa00008, 0xa00009) AM_WRITE(eeprom_chip_select_w)
@@ -119,7 +109,7 @@ ADDRESS_MAP_END
 
 
 INPUT_PORTS_START( xorworld )
-	PORT_START	// DSW0
+	PORT_START	/* DSW0 */
 	PORT_DIPNAME( 0x07, 0x07, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 2C_2C ) )
@@ -132,7 +122,7 @@ INPUT_PORTS_START( xorworld )
 	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	//PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SPECIAL )  // used for accessing the NVRAM
+	/* PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SPECIAL )  // used for accessing the NVRAM */
 	PORT_DIPNAME( 0x60, 0x40, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x60, DEF_STR( Normal ) )
@@ -140,17 +130,17 @@ INPUT_PORTS_START( xorworld )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
 	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
 
-	PORT_START	// IN0
+	PORT_START	/* IN0 */
 	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	// xor
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	// rotate
+	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)	/* xor */
+	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)	/* rotate */
 	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_COIN1 )
 	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_COIN2 )
 
-	PORT_START	// IN1
+	PORT_START	/* IN1 */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
@@ -209,10 +199,10 @@ static INTERRUPT_GEN( xorworld_interrupt )
 
 
 static MACHINE_DRIVER_START( xorworld )
-	// basic machine hardware
-	MDRV_CPU_ADD(M68000, 10000000)	// 10 MHz
+	/* basic machine hardware */
+	MDRV_CPU_ADD(M68000, 10000000)	/* 10 MHz */
 	MDRV_CPU_PROGRAM_MAP(xorworld_map, 0)
-	MDRV_CPU_VBLANK_INT(xorworld_interrupt, 4)	// 1 IRQ2 + 1 IRQ4 + 1 IRQ6
+	MDRV_CPU_VBLANK_INT(xorworld_interrupt, 4)	/* 1 IRQ2 + 1 IRQ4 + 1 IRQ6 */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -220,7 +210,7 @@ static MACHINE_DRIVER_START( xorworld )
 
 	MDRV_NVRAM_HANDLER(xorworld)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
@@ -232,7 +222,7 @@ static MACHINE_DRIVER_START( xorworld )
 	MDRV_VIDEO_START(xorworld)
 	MDRV_VIDEO_UPDATE(xorworld)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 	MDRV_SOUND_ADD(SAA1099, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
@@ -259,8 +249,10 @@ ROM_END
 
 static DRIVER_INIT( xorworld )
 {
-	/*  patch some strange protection (without this, strange characters appear
-        after level 5 and some pieces don't rotate properly some times) */
+	/*
+	 * patch some strange protection (without this, strange characters appear
+	 * after level 5 and some pieces don't rotate properly some times)
+	 */
 
 	UINT16 *rom = (UINT16 *)(memory_region(REGION_CPU1) + 0x1390);
 

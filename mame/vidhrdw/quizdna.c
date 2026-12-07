@@ -1,15 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Uki
-/******************************************************************************
-
-Quiz DNA no Hanran (c) 1992 Face
-Quiz Gakuen Paradise (c) 1991 NMK
-Quiz Gekiretsu Scramble (Gakuen Paradise 2) (c) 1993 Face
-
-Video hardware
-    driver by Uki
-
-******************************************************************************/
+/*
+ * Quiz DNA no Hanran (c) 1992 Face
+ * Quiz Gakuen Paradise (c) 1991 NMK
+ * Quiz Gekiretsu Scramble (Gakuen Paradise 2) (c) 1993 Face
+ *
+ * Video hardware
+ *     driver by Uki
+ */
 
 #include "driver.h"
 

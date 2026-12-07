@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -29,28 +25,24 @@ static rectangle spritevisiblearea_flipx =
 
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-
-Here's the hookup from the proms (82s131) to the r-g-b-outputs
-
-     Prom 9F        74LS374
-    -----------   ____________
-       12         |  3   2   |---680 ohm----| blue out
-       11         |  4   5   |---1k ohm-----| (+ 470 ohm pulldown)
-       10         |  7   6   |---820 ohm-------|
-        9         |  8   9   |---1k ohm--------| green out
-     Prom 9G      |          |                 | (+ 390 ohm pulldown)
-       12         |  13  12  |---1.2k ohm------|
-       11         |  14  15  |---820 ohm----------|
-       10         |  17  16  |---1k ohm-----------| red out
-        9         |  18  19  |---1.2k ohm---------| (+ 390 ohm pulldown)
-                  |__________|
-
-
-***************************************************************************/
+/**
+ *   Convert the color PROMs into a more useable format.
+ *
+ * Here's the hookup from the proms (82s131) to the r-g-b-outputs
+ *
+ *      Prom 9F        74LS374
+ *     -----------   ____________
+ *        12         |  3   2   |---680 ohm----| blue out
+ *        11         |  4   5   |---1k ohm-----| (+ 470 ohm pulldown)
+ *        10         |  7   6   |---820 ohm-------|
+ *         9         |  8   9   |---1k ohm--------| green out
+ *      Prom 9G      |          |                 | (+ 390 ohm pulldown)
+ *        12         |  13  12  |---1.2k ohm------|
+ *        11         |  14  15  |---820 ohm----------|
+ *        10         |  17  16  |---1k ohm-----------| red out
+ *         9         |  18  19  |---1.2k ohm---------| (+ 390 ohm pulldown)
+ *                   |__________|
+ */
 PALETTE_INIT( zaccaria )
 {
 	int i,j,k;
@@ -64,13 +56,13 @@ PALETTE_INIT( zaccaria )
 
 
 		/*
-          TODO: I'm not sure, but I think that pen 0 must always be black, otherwise
-          there's some junk brown background in Jack Rabbit.
-          From the schematics it seems that the background color can be changed, but
-          I'm not sure where it would be taken from; I think the high bits of
-          attributesram, but they are always 0 in these games so they would turn out
-          black anyway.
-         */
+		 * TODO: I'm not sure, but I think that pen 0 must always be black, otherwise
+		 * there's some junk brown background in Jack Rabbit.
+		 * From the schematics it seems that the background color can be changed, but
+		 * I'm not sure where it would be taken from; I think the high bits of
+		 * attributesram, but they are always 0 in these games so they would turn out
+		 * black anyway.
+		 */
 		if (((i % 64) / 8) == 0)
 		{
 			palette_set_color(i,0,0,0);
@@ -127,12 +119,6 @@ PALETTE_INIT( zaccaria )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info(int tile_index)
 {
 	unsigned char attr = zaccaria_videoram[tile_index + 0x400];
@@ -145,12 +131,9 @@ static void get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( zaccaria )
 {
 	bg_tilemap = tilemap_create(get_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32);
@@ -164,12 +147,6 @@ VIDEO_START( zaccaria )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( zaccaria_videoram_w )
 {
@@ -210,12 +187,6 @@ WRITE8_HANDLER( zaccaria_flip_screen_y_w )
 
 
 
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
-
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int offs;
@@ -227,19 +198,19 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		sect_rect(&clip, &spritevisiblearea);
 
 	/*
-      TODO: sprites have 32 color codes, but we are using only 8. In Jack
-      Rabbit the extra codes are all duplicates, but there is a quadruple
-      of codes in Money Money which contains two different combinations. That
-      color code seems to be used only by crocodiles, so the one we are picking
-      seems the correct one (otherwise they would be red).
-    */
+	 * TODO: sprites have 32 color codes, but we are using only 8. In Jack
+	 * Rabbit the extra codes are all duplicates, but there is a quadruple
+	 * of codes in Money Money which contains two different combinations. That
+	 * color code seems to be used only by crocodiles, so the one we are picking
+	 * seems the correct one (otherwise they would be red).
+	 */
 
 	/*
-      TODO: sprite placement is not perfect, I made the Jack Rabbit mouth
-      animation correct but this moves one pixel to the left the sprite
-      which masks the holes when you fall in them. The hardware is probably
-      similar to Amidar, but the code in the Amidar driver is not good either.
-    */
+	 * TODO: sprite placement is not perfect, I made the Jack Rabbit mouth
+	 * animation correct but this moves one pixel to the left the sprite
+	 * which masks the holes when you fall in them. The hardware is probably
+	 * similar to Amidar, but the code in the Amidar driver is not good either.
+	 */
 	for (offs = 0;offs < spriteram_2_size;offs += 4)
 	{
 		int sx = spriteram_2[offs + 3] + 1;

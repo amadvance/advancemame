@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/*----------- defined in vidhrdw/thedeep.c -----------*/
+/*
+ * defined in vidhrdw/thedeep.c
+ */
 
 extern UINT8 *thedeep_vram_0, *thedeep_vram_1;
 extern UINT8 *thedeep_scroll, *thedeep_scroll2;

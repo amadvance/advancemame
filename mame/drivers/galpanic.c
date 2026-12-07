@@ -1,121 +1,115 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia, David Haywood
-/***************************************************************************
-
-Gals Panic       1990 Kaneko
-Fantasia         1994 Comad
-Super Model      1994 Comad
-New Fantasia     1995 Comad
-Fantasy '95      1995 Hi-max Technology Inc. (Running on a Comad PCB)
-Miss World '96   1996 Comad
-Ms/Mr World '96  1996 Comad
-Fantasia II      1997 Comad
-Gals Hustler     1997 Ace International
-
-driver by Nicola Salmoria
-
-The Comad games run on hardware similar to Gals Panic, with a different
-sprite system. They are not ROM swaps because the addresses of work RAM
-and of the OKI chip change from one to the other, however everything else
-is pretty much identical.
-
-
-TODO:
-- There is a vector for IRQ4. The function does nothing in galpanic but is
-  more complicated in the Comad ones. However I'm not triggering it, and
-  they seems to work anyway...
-- Four unknown ROMs in fantasia. The game seems to work fine without them.
-- There was a ROM in the newfant set, obj2_14.rom, which was identical to
-  Terminator 2's t2.107. I can only assume this was a mistake of the dumper.
-- lots of unknown reads and writes, also in galpanic but particularly in
-  the Comad ones.
-- fantasia and newfant have a service mode but they doesn't work well (text
-  is missing or replaced by garbage). This might be just how the games are.
-- Is there a background enable register? Or a background clear. fantasia and
-  newfant certainly look ugly as they are.
-
-Notes about Gals Panic:
------------------------
-The current ROM set is strange because two ROMs overlap two others replacing
-the program.
-
-It's definitely a Kaneko boardset, but it could very well be they converted
-some other game to run Gals Panic, because there's some ROMs piggybacked
-on top of each other and some ROMs on a daughterboard plugged into smaller
-sized ROM sockets. It's not a pirate version. The piggybacked ROMs even have
-Kaneko stickers. The silkscreen on the board says PAMERA-4.
-
-There is at least another version of the Gals Panic board. It's single board,
-so no daughterboard. There are only 4 IC's socketed, the rest is soldered to
-the board, and no piggybacked ROMs. Board number is MDK 321 V-0    EXPRO-02
-
-
-Stephh's additional notes :
-
-  - The games might not work correctly if sound is disabled.
-  - There seems to exist 3 versions of 'galpanic' (Japan, US and World),
-    and we seem to have a World version according to the coinage.
-    Version is stored at 0x03ffff.b :
-      * 01 : Japan
-      * 02 : US
-      * 03 : World
-    In the version we have, you can only have one type of coinage
-    (there is no Dip Switch to change sort of "coin mode").
-  - In Comad games, here is a possible explanation of why the "Tilt" button
-    may hang the game and/or crash/exit MAME : if you look carefully at the
-    code, you'll notice that you have a "rts" instruction WITHOUT restoring
-    the registers saved by the "movem.l D0-D7/A0-A6, -(A7)" instruction.
-    Then, a "rte" instruction is performed.
-  - The "Demo Sounds" Dip Switch is told not to work and not to fit the
-    manual, but it appears that 00 seems to be read from in the "trap $d"
-    interruption. Is it because the addresses (0x53e830-0x53e84f) are also
-    used for 'galpanic_bgvideoram' ?
-    In the Comad games, the interruption is the same, but the addresses
-    which are checked are in full RAM. So the Dip Switch could be checked.
-
-  - I've added a "fake" 'galpanib' romset which is in fact the same as
-    'galpanic', but with the PRG ROMS which aren't overwritten.
-    Here are a few notes about what I found :
-      * This version is also a World version (0x03ffff.b = 03).
-      * In this version, there is a "Coin Mode" Dip Switch, but no
-        "Character Test" Dip Switch.
-      * Area 0xe00000-0xe00014 is a "calculator" area. I've tried to
-        simulate it (see 'galpanib_calc*' handlers) by comparing the code
-        with the other set. I don't know if there are some other unmapped
-        reads, but the game seems to run fine with what I've done.
-      * When you press the "Tilt" button, the game enters in an endless
-        loop, but this isn't a bug ! Check code begining at 0x000e02 and
-        ending at 0x000976 for more infos.
-          -Expects watchdog to reset it- pjp
-      * Sound hasn't been tested.
-      * The Comad games are definitively based on this version, the main
-        differences being that read/writes to 0xe00000 have been replaced.
-
- - On Gals Hustler there is an extra test mode if you hold down player 2
-   button 1, I have no idea if its complete or not
-
-
--- Zip Zap notes ---
-
-Bg for select screens seems to be corrupt
-
--- General Notes --
-
-Fantasia etc. games are locking up when the girl 'changes' due to not liking
-the way we handle OKI status reads.. however these reads are correct according to
-tests done with a real chip so there must be something odd going on on this hardware
-
-From Miss World 96 manual/dipswitch sheet:
-
-A/B/C Three Versions depending on nude grade
- A-Version is the extreme hottest nude models
- B-Version is the more attractive nude models
- C-Version is very beautiful bikini models
-
-An example of this can be seen in Fantasia II with type A & B
- The current set of Super Model is an example of type C
-
-***************************************************************************/
+/*
+ * Gals Panic       1990 Kaneko
+ * Fantasia         1994 Comad
+ * Super Model      1994 Comad
+ * New Fantasia     1995 Comad
+ * Fantasy '95      1995 Hi-max Technology Inc. (Running on a Comad PCB)
+ * Miss World '96   1996 Comad
+ * Ms/Mr World '96  1996 Comad
+ * Fantasia II      1997 Comad
+ * Gals Hustler     1997 Ace International
+ *
+ * driver by Nicola Salmoria
+ *
+ * The Comad games run on hardware similar to Gals Panic, with a different
+ * sprite system. They are not ROM swaps because the addresses of work RAM
+ * and of the OKI chip change from one to the other, however everything else
+ * is pretty much identical.
+ *
+ * TODO:
+ * - There is a vector for IRQ4. The function does nothing in galpanic but is
+ *   more complicated in the Comad ones. However I'm not triggering it, and
+ *   they seems to work anyway...
+ * - Four unknown ROMs in fantasia. The game seems to work fine without them.
+ * - There was a ROM in the newfant set, obj2_14.rom, which was identical to
+ *   Terminator 2's t2.107. I can only assume this was a mistake of the dumper.
+ * - lots of unknown reads and writes, also in galpanic but particularly in
+ *   the Comad ones.
+ * - fantasia and newfant have a service mode but they doesn't work well (text
+ *   is missing or replaced by garbage). This might be just how the games are.
+ * - Is there a background enable register? Or a background clear. fantasia and
+ *   newfant certainly look ugly as they are.
+ *
+ * Notes about Gals Panic:
+ * The current ROM set is strange because two ROMs overlap two others replacing
+ * the program.
+ *
+ * It's definitely a Kaneko boardset, but it could very well be they converted
+ * some other game to run Gals Panic, because there's some ROMs piggybacked
+ * on top of each other and some ROMs on a daughterboard plugged into smaller
+ * sized ROM sockets. It's not a pirate version. The piggybacked ROMs even have
+ * Kaneko stickers. The silkscreen on the board says PAMERA-4.
+ *
+ * There is at least another version of the Gals Panic board. It's single board,
+ * so no daughterboard. There are only 4 IC's socketed, the rest is soldered to
+ * the board, and no piggybacked ROMs. Board number is MDK 321 V-0    EXPRO-02
+ *
+ * Stephh's additional notes :
+ *
+ *   - The games might not work correctly if sound is disabled.
+ *   - There seems to exist 3 versions of 'galpanic' (Japan, US and World),
+ *     and we seem to have a World version according to the coinage.
+ *     Version is stored at 0x03ffff.b :
+ *       * 01 : Japan
+ *       * 02 : US
+ *       * 03 : World
+ *     In the version we have, you can only have one type of coinage
+ *     (there is no Dip Switch to change sort of "coin mode").
+ *   - In Comad games, here is a possible explanation of why the "Tilt" button
+ *     may hang the game and/or crash/exit MAME : if you look carefully at the
+ *     code, you'll notice that you have a "rts" instruction WITHOUT restoring
+ *     the registers saved by the "movem.l D0-D7/A0-A6, -(A7)" instruction.
+ *     Then, a "rte" instruction is performed.
+ *   - The "Demo Sounds" Dip Switch is told not to work and not to fit the
+ *     manual, but it appears that 00 seems to be read from in the "trap $d"
+ *     interruption. Is it because the addresses (0x53e830-0x53e84f) are also
+ *     used for 'galpanic_bgvideoram' ?
+ *     In the Comad games, the interruption is the same, but the addresses
+ *     which are checked are in full RAM. So the Dip Switch could be checked.
+ *
+ *   - I've added a "fake" 'galpanib' romset which is in fact the same as
+ *     'galpanic', but with the PRG ROMS which aren't overwritten.
+ *     Here are a few notes about what I found :
+ *       * This version is also a World version (0x03ffff.b = 03).
+ *       * In this version, there is a "Coin Mode" Dip Switch, but no
+ *         "Character Test" Dip Switch.
+ *       * Area 0xe00000-0xe00014 is a "calculator" area. I've tried to
+ *         simulate it (see 'galpanib_calc*' handlers) by comparing the code
+ *         with the other set. I don't know if there are some other unmapped
+ *         reads, but the game seems to run fine with what I've done.
+ *       * When you press the "Tilt" button, the game enters in an endless
+ *         loop, but this isn't a bug ! Check code begining at 0x000e02 and
+ *         ending at 0x000976 for more infos.
+ *           -Expects watchdog to reset it- pjp
+ *       * Sound hasn't been tested.
+ *       * The Comad games are definitively based on this version, the main
+ *         differences being that read/writes to 0xe00000 have been replaced.
+ *
+ *  - On Gals Hustler there is an extra test mode if you hold down player 2
+ *    button 1, I have no idea if its complete or not
+ *
+ * -- Zip Zap notes ---
+ *
+ * Bg for select screens seems to be corrupt
+ *
+ * -- General Notes --
+ *
+ * Fantasia etc. games are locking up when the girl 'changes' due to not liking
+ * the way we handle OKI status reads.. however these reads are correct according to
+ * tests done with a real chip so there must be something odd going on on this hardware
+ *
+ * From Miss World 96 manual/dipswitch sheet:
+ *
+ * A/B/C Three Versions depending on nude grade
+ *  A-Version is the extreme hottest nude models
+ *  B-Version is the more attractive nude models
+ *  C-Version is very beautiful bikini models
+ *
+ * An example of this can be seen in Fantasia II with type A & B
+ *  The current set of Super Model is an example of type C
+ */
 
 #include "driver.h"
 #include "includes/kaneko16.h"
@@ -203,7 +197,7 @@ static WRITE16_HANDLER( galpanic_bgvideoram_mirror_w )
 	int i;
 	for(i = 0; i < 8; i++)
 	{
-		// or offset + i * 0x2000 ?
+		/* or offset + i * 0x2000 ? */
 		galpanic_bgvideoram_w(offset * 8 + i, data, mem_mask);
 	}
 }
@@ -270,12 +264,14 @@ static READ16_HANDLER( kludge )
 	return mame_rand() & 0x0700;
 }
 
-/* a kludge! */
+/**
+ * A kludge!
+ */
 READ16_HANDLER( comad_OKIM6295_status_0_msb_r )
 {
 	UINT16 retvalue;
 
-//  retvalue = OKIM6295_status_0_msb_r(offset,mem_mask); // doesn't work, causes lockups when girls change..
+/* retvalue = OKIM6295_status_0_msb_r(offset,mem_mask); // doesn't work, causes lockups when girls change.. */
 	retvalue = mame_rand();
 
 	return retvalue;
@@ -290,7 +286,7 @@ static ADDRESS_MAP_START( comad_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x800000, 0x800001) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x800002, 0x800003) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x800004, 0x800005) AM_READ(input_port_2_word_r)
-//  AM_RANGE(0x800006, 0x800007)    ??
+/* AM_RANGE(0x800006, 0x800007)    ?? */
 	AM_RANGE(0x80000a, 0x80000b) AM_READ(kludge)	/* bits 8-a = timer? palette update code waits for them to be 111 */
 	AM_RANGE(0x80000c, 0x80000d) AM_READ(kludge)	/* missw96 bits 8-a = timer? palette update code waits for them to be 111 */
 	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(MRA16_RAM)	/* missw96 */
@@ -321,7 +317,7 @@ static ADDRESS_MAP_START( fantsia2_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x800000, 0x800001) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x800002, 0x800003) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x800004, 0x800005) AM_READ(input_port_2_word_r)
-//  AM_RANGE(0x800006, 0x800007)    ??
+/* AM_RANGE(0x800006, 0x800007)    ?? */
 	AM_RANGE(0x800008, 0x800009) AM_READ(kludge)	/* bits 8-a = timer? palette update code waits for them to be 111 */
 	AM_RANGE(0xf80000, 0xf8ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0xc80000, 0xc80001) AM_READ(comad_OKIM6295_status_0_msb_r)
@@ -447,11 +443,11 @@ static ADDRESS_MAP_START( galhustl_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x520000, 0x53ffff) AM_WRITE(galpanic_bgvideoram_w) AM_BASE(&galpanic_bgvideoram)
 	AM_RANGE(0x580000, 0x583fff) AM_WRITE(galpanic_bgvideoram_mirror_w)
 	AM_RANGE(0x600000, 0x6007ff) AM_WRITE(galpanic_paletteram_w) AM_BASE(&paletteram16)	/* 1024 colors, but only 512 seem to be used */
-	AM_RANGE(0x600800, 0x600fff) AM_WRITE(MWA16_RAM) // writes only 1?
-	AM_RANGE(0x680000, 0x68001f) AM_WRITE(MWA16_RAM) // regs?
+	AM_RANGE(0x600800, 0x600fff) AM_WRITE(MWA16_RAM) /* writes only 1? */
+	AM_RANGE(0x680000, 0x68001f) AM_WRITE(MWA16_RAM) /* regs? */
 	AM_RANGE(0x700000, 0x700fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
-	AM_RANGE(0x780000, 0x78001f) AM_WRITE(MWA16_RAM) // regs?
-	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(MWA16_NOP) // ?
+	AM_RANGE(0x780000, 0x78001f) AM_WRITE(MWA16_RAM) /* regs? */
+	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(MWA16_NOP) /* ? */
 	AM_RANGE(0x900000, 0x900001) AM_WRITE(galpania_6295_bankswitch_w)
 	AM_RANGE(0xd00000, 0xd00001) AM_WRITE(OKIM6295_data_0_msb_w)
 	AM_RANGE(0xe80000, 0xe8ffff) AM_WRITE(MWA16_RAM)
@@ -487,14 +483,14 @@ static ADDRESS_MAP_START( zipzap_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x780000, 0x78001f) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x900000, 0x900001) AM_WRITE(galpania_6295_bankswitch_w)
 	AM_RANGE(0xc00000, 0xc00001) AM_WRITE(OKIM6295_data_0_msb_w)
-	AM_RANGE(0xc80000, 0xc8ffff) AM_WRITE(MWA16_RAM) // main ram
+	AM_RANGE(0xc80000, 0xc8ffff) AM_WRITE(MWA16_RAM) /* main ram */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( supmodel_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x4fffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x500000, 0x51ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x520000, 0x53ffff) AM_READ(MRA16_RAM)
-//  AM_RANGE(0x580000, 0x583fff) AM_READ(MRA16_RAM)
+/* AM_RANGE(0x580000, 0x583fff) AM_READ(MRA16_RAM) */
 	AM_RANGE(0x600000, 0x600fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x680000, 0x68001f) AM_READ(MRA16_RAM)
 	AM_RANGE(0x700000, 0x700fff) AM_READ(MRA16_RAM)
@@ -512,14 +508,14 @@ static ADDRESS_MAP_START( supmodel_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x4fffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x500000, 0x51ffff) AM_WRITE(MWA16_RAM) AM_BASE(&galpanic_fgvideoram) AM_SIZE(&galpanic_fgvideoram_size)
 	AM_RANGE(0x520000, 0x53ffff) AM_WRITE(galpanic_bgvideoram_w) AM_BASE(&galpanic_bgvideoram)
-//  AM_RANGE(0x580000, 0x583fff) AM_WRITE(galpanic_bgvideoram_mirror_w) // can't be right, causes half the display to vanish at times!
+/* AM_RANGE(0x580000, 0x583fff) AM_WRITE(galpanic_bgvideoram_mirror_w) // can't be right, causes half the display to vanish at times! */
 	AM_RANGE(0x600000, 0x600fff) AM_WRITE(galpanic_paletteram_w) AM_BASE(&paletteram16)	/* 1024 colors, but only 512 seem to be used */
 	AM_RANGE(0x680000, 0x68001f) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x700000, 0x700fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x780000, 0x78001f) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x900000, 0x900001) AM_WRITE(galpania_6295_bankswitch_w)	/* not sure */
 	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(MWA16_NOP)
-	AM_RANGE(0xc80000, 0xc8ffff) AM_WRITE(MWA16_RAM) // main ram
+	AM_RANGE(0xc80000, 0xc8ffff) AM_WRITE(MWA16_RAM) /* main ram */
 	AM_RANGE(0xd80000, 0xd80001) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0xe00012, 0xe00013) AM_WRITE(MWA16_NOP)
 	AM_RANGE(0xe80000, 0xe80001) AM_WRITE(MWA16_NOP)
@@ -656,18 +652,19 @@ INPUT_PORTS_START( galpanic )
 	PORT_DIPSETTING(      0x0080, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x0040, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
-	/* Coinage - Japan (0x03ffff.b = 01) and US (0x03ffff.b = 02)
-    PORT_DIPNAME( 0x0030, 0x0030, DEF_STR( Coin_A ) )
-    PORT_DIPSETTING(      0x0010, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(      0x0030, DEF_STR( 1C_1C ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( 2C_3C ) )
-    PORT_DIPSETTING(      0x0020, DEF_STR( 1C_2C ) )
-    PORT_DIPNAME( 0x00c0, 0x00c0, DEF_STR( Coin_B ) )
-    PORT_DIPSETTING(      0x0040, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(      0x00c0, DEF_STR( 1C_1C ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( 2C_3C ) )
-    PORT_DIPSETTING(      0x0080, DEF_STR( 1C_2C ) )
-    */
+	/*
+	 * Coinage - Japan (0x03ffff.b = 01) and US (0x03ffff.b = 02)
+	 * PORT_DIPNAME( 0x0030, 0x0030, DEF_STR( Coin_A ) )
+	 * PORT_DIPSETTING(      0x0010, DEF_STR( 2C_1C ) )
+	 * PORT_DIPSETTING(      0x0030, DEF_STR( 1C_1C ) )
+	 * PORT_DIPSETTING(      0x0000, DEF_STR( 2C_3C ) )
+	 * PORT_DIPSETTING(      0x0020, DEF_STR( 1C_2C ) )
+	 * PORT_DIPNAME( 0x00c0, 0x00c0, DEF_STR( Coin_B ) )
+	 * PORT_DIPSETTING(      0x0040, DEF_STR( 2C_1C ) )
+	 * PORT_DIPSETTING(      0x00c0, DEF_STR( 1C_1C ) )
+	 * PORT_DIPSETTING(      0x0000, DEF_STR( 2C_3C ) )
+	 * PORT_DIPSETTING(      0x0080, DEF_STR( 1C_2C ) )
+	 */
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_4WAY PORT_PLAYER(1)
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_4WAY PORT_PLAYER(1)
@@ -733,18 +730,19 @@ INPUT_PORTS_START( galpanib )
 	PORT_DIPNAME( 0x0008, 0x0008, "Coin Mode" )
 	PORT_DIPSETTING(      0x0008, "Mode 1" )
 	PORT_DIPSETTING(      0x0000, "Mode 2" )
-	/* Coinage - Japan (0x03ffff.b = 01)
-    PORT_DIPNAME( 0x0030, 0x0030, DEF_STR( Coin_A ) )
-    PORT_DIPSETTING(      0x0010, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(      0x0030, DEF_STR( 1C_1C ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( 2C_3C ) )
-    PORT_DIPSETTING(      0x0020, DEF_STR( 1C_2C ) )
-    PORT_DIPNAME( 0x00c0, 0x00c0, DEF_STR( Coin_B ) )
-    PORT_DIPSETTING(      0x0040, DEF_STR( 2C_1C ) )
-    PORT_DIPSETTING(      0x00c0, DEF_STR( 1C_1C ) )
-    PORT_DIPSETTING(      0x0000, DEF_STR( 2C_3C ) )
-    PORT_DIPSETTING(      0x0080, DEF_STR( 1C_2C ) )
-    */
+	/*
+	 * Coinage - Japan (0x03ffff.b = 01)
+	 * PORT_DIPNAME( 0x0030, 0x0030, DEF_STR( Coin_A ) )
+	 * PORT_DIPSETTING(      0x0010, DEF_STR( 2C_1C ) )
+	 * PORT_DIPSETTING(      0x0030, DEF_STR( 1C_1C ) )
+	 * PORT_DIPSETTING(      0x0000, DEF_STR( 2C_3C ) )
+	 * PORT_DIPSETTING(      0x0020, DEF_STR( 1C_2C ) )
+	 * PORT_DIPNAME( 0x00c0, 0x00c0, DEF_STR( Coin_B ) )
+	 * PORT_DIPSETTING(      0x0040, DEF_STR( 2C_1C ) )
+	 * PORT_DIPSETTING(      0x00c0, DEF_STR( 1C_1C ) )
+	 * PORT_DIPSETTING(      0x0000, DEF_STR( 2C_3C ) )
+	 * PORT_DIPSETTING(      0x0080, DEF_STR( 1C_2C ) )
+	 */
 	/* Coinage - US (0x03ffff.b = 02) and World (0x03ffff.b = 03) */
 	COMMON_COIN0
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_4WAY PORT_PLAYER(1)
@@ -1285,12 +1283,6 @@ static MACHINE_DRIVER_START( zipzap )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( galpanic )
 	ROM_REGION( 0x400000, REGION_CPU1, 0 )	/* 68000 code */
 	ROM_LOAD16_BYTE( "pm110.4m2",    0x000000, 0x80000, CRC(ae6b17a8) SHA1(f3a625eef45cc85cdf9760f77ea7ce93387911f9) )
@@ -1520,40 +1512,40 @@ ROM_START( galhustl )
 ROM_END
 
 /*
-
-Zip & Zap
-
-Zip Zap (pcb marked Barko Corp 950509)
-
-1x 68k
-1x Oki m6295
-1x osc 12mhz
-1x osc 16mhz
-1x fpga
-2x dipswitch banks
-
-*/
+ * Zip & Zap
+ *
+ * Zip Zap (pcb marked Barko Corp 950509)
+ *
+ * 1x 68k
+ * 1x Oki m6295
+ * 1x osc 12mhz
+ * 1x osc 16mhz
+ * 1x fpga
+ * 2x dipswitch banks
+ */
 
 ROM_START( zipzap )
 	ROM_REGION( 0x500000, REGION_CPU1, 0 ) /* 68000 Code */
-	/* all the roms for this game could do with checking on another board, this one was in pretty bad condition
-       and reads weren't always consistent */
+	/*
+	 * all the roms for this game could do with checking on another board, this one was in pretty bad condition
+	 * and reads weren't always consistent
+	 */
 	ROM_LOAD16_BYTE( "ud17.bin", 0x000001, 0x40000, BAD_DUMP CRC(2901fae1) SHA1(0d6ca6d48c5586c05f3c02aee51a95da38b3751f) )
 	ROM_LOAD16_BYTE( "ue17.bin", 0x000000, 0x40000, BAD_DUMP CRC(da6c3fc8) SHA1(4bc01bc6f62553f6ac4f7252f7d9bf0d639f6935) )
 	/* gfx bitmaps */
-	ROM_LOAD16_BYTE( "938.bin",  0x400000, 0x80000, CRC(61c06b60) SHA1(b3abae020009a48b99862766e0981e1118159a47) ) // good title backgruond
-	ROM_LOAD16_BYTE( "942.bin",  0x400001, 0x80000, CRC(282413b8) SHA1(e2ecaaa3c5b2355eadc016b73d7d658f25e1e0db) ) // (and corrupt gfx on select mode screen)
+	ROM_LOAD16_BYTE( "938.bin",  0x400000, 0x80000, CRC(61c06b60) SHA1(b3abae020009a48b99862766e0981e1118159a47) ) /* good title backgruond */
+	ROM_LOAD16_BYTE( "942.bin",  0x400001, 0x80000, CRC(282413b8) SHA1(e2ecaaa3c5b2355eadc016b73d7d658f25e1e0db) ) /* (and corrupt gfx on select mode screen) */
 
-	ROM_LOAD16_BYTE( "934.bin",  0x300000, 0x80000, CRC(1e65988a) SHA1(64d6f8cbdb28755515d9bbf52f589ce1176fed58) ) // good, girls
+	ROM_LOAD16_BYTE( "934.bin",  0x300000, 0x80000, CRC(1e65988a) SHA1(64d6f8cbdb28755515d9bbf52f589ce1176fed58) ) /* good, girls */
 	ROM_LOAD16_BYTE( "939.bin",  0x300001, 0x80000, CRC(8790a6a3) SHA1(94f39e48b75144cab191e2de4284c28d18b8f1c7))
 
-	ROM_LOAD16_BYTE( "936.bin",  0x200000, 0x80000, CRC(596543cc) SHA1(10a0eab4ca4a8749f1703ff6fcc80d731d07d087) ) // good, girls
+	ROM_LOAD16_BYTE( "936.bin",  0x200000, 0x80000, CRC(596543cc) SHA1(10a0eab4ca4a8749f1703ff6fcc80d731d07d087) ) /* good, girls */
 	ROM_LOAD16_BYTE( "940.bin",  0x200001, 0x80000, CRC(0c9dfb53) SHA1(541bd8c79408b7415713b517eacdd565d0ac5cb8) )
 
-	ROM_LOAD16_BYTE( "937.bin",  0x100000, 0x80000, CRC(61dd653f) SHA1(68b5ae3423363cc64d933836bf6881431dad021a) ) // good, girls
+	ROM_LOAD16_BYTE( "937.bin",  0x100000, 0x80000, CRC(61dd653f) SHA1(68b5ae3423363cc64d933836bf6881431dad021a) ) /* good, girls */
 	ROM_LOAD16_BYTE( "941.bin",  0x100001, 0x80000, CRC(320321ed) SHA1(00b52cd34cd86c105ff6dbd0248ff239de31c851) )
 
-	ROM_REGION( 0x100000, REGION_GFX1, 0 ) // sprites
+	ROM_REGION( 0x100000, REGION_GFX1, 0 ) /* sprites */
 	ROM_LOAD( "u5.bin",  0x000000, 0x80000,  CRC(c274d8b5) SHA1(2c45961aaf8311f027a734df7e33fe085dfdd099) )
 
 	ROM_REGION( 0x140000, REGION_SOUND1, 0 ) /* Samples */
@@ -1739,7 +1731,7 @@ GAME( 1990, galpanic, 0,        galpanic, galpanic, 0, ROT90, "Kaneko", "Gals Pa
 GAME( 1990, galpanib, galpanic, galpanib, galpanib, 0, ROT90, "Kaneko", "Gals Panic (set 2)", GAME_NO_COCKTAIL )
 GAME( 1990, galsnew, 0, galsnew, galsnew, galsnew, ROT90, "Kaneko", "Gals Panic (Export, EXPRO-02 PCB)", GAME_NO_COCKTAIL )
 GAME( 1994, fantasia, 0,        comad,    fantasia, 0, ROT90, "Comad & New Japan System", "Fantasia", GAME_NO_COCKTAIL )
-GAME( 1994, supmodel, 0,        supmodel, fantasia, 0, ROT90, "Comad & New Japan System", "Super Model",GAME_NO_COCKTAIL ) // 'official' or hack of fantasia?
+GAME( 1994, supmodel, 0,        supmodel, fantasia, 0, ROT90, "Comad & New Japan System", "Super Model",GAME_NO_COCKTAIL ) /* 'official' or hack of fantasia? */
 GAME( 1995, newfant,  0,        comad,    fantasia, 0, ROT90, "Comad & New Japan System", "New Fantasia (1995 copyright)", GAME_NO_COCKTAIL )
 GAME( 1995, fantsy95, newfant,  comad,    fantasia, 0, ROT90, "Hi-max Technology Inc.", "Fantasy '95", GAME_NO_COCKTAIL )
 GAME( 1996, missw96,  0,        comad,    missw96,  0, ROT0,  "Comad", "Miss World '96 (Nude)", GAME_NO_COCKTAIL )

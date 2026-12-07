@@ -1,12 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Olivier Galibert, ElSemi, Angelo Salese, Matthew Daniels
 /*
-    Sega Model 2: TGP coprocessor link and sound board link.
-
-    Written in C from model2.cpp: the FIFOs between the i960 and the
-    coprocessor, the SHARC (Model 2B) and TGPx4 (Model 2C) sides, the
-    i8251 UART to the sound board.
-*/
+ * Sega Model 2: TGP coprocessor link and sound board link.
+ *
+ * Written in C from model2.cpp: the FIFOs between the i960 and the
+ * coprocessor, the SHARC (Model 2B) and TGPx4 (Model 2C) sides, the
+ * i8251 UART to the sound board.
+ */
 
 #include "driver.h"
 #include "state.h"
@@ -22,13 +22,13 @@
 #define CPU_TGP		1
 
 
-/*************************************
- *  FIFOs between the i960 and the TGP
-
-    As MAME's generic_fifo: a push is never lost, it may go past the
-    size and then the writer waits; a pop from an empty FIFO makes the
-    reader repeat the access and wait for a push.
- *************************************/
+/*
+ * *  FIFOs between the i960 and the TGP
+ *
+ *    As MAME's generic_fifo: a push is never lost, it may go past the
+ *    size and then the writer waits; a pop from an empty FIFO makes the
+ *    reader repeat the access and wait for a push.
+ */
 
 #define FIFO_SIZE	8
 #define FIFO_ALLOC	256
@@ -91,7 +91,9 @@ static void fifo_push( struct m2_fifo *f, UINT32 v )
 	}
 }
 
-/* returns 0 and sets *ok = 0 when empty: the reader must repeat */
+/**
+ * Returns 0 and sets *ok = 0 when empty: the reader must repeat
+ */
 static UINT32 fifo_pop( struct m2_fifo *f, int *ok )
 {
 	UINT32 v;
@@ -118,10 +120,6 @@ static UINT32 fifo_pop( struct m2_fifo *f, int *ok )
 	return v;
 }
 
-
-/*************************************
- *  i960 side
- *************************************/
 
 static UINT32 m_coproctl, m_coprocnt;
 static UINT32 *copro_tgp_program;
@@ -216,10 +214,6 @@ READ32_HANDLER( model2_fifo_control_r )
 }
 
 
-/*************************************
- *  TGP side (MB86234)
- *************************************/
-
 static UINT32 *copro_tgp_data;		/* 0x000-0x0ff and 0x200-0x3ff */
 static UINT32 *copro_tgp_tables;
 static UINT32 copro_tgp_bank_reg;
@@ -307,8 +301,10 @@ static UINT32 copro_atan_r( void )
 	return result & 0xffff;
 }
 
-/* as MAME's map: with the bank enabled its view covers the whole space,
-   table registers included */
+/**
+ * As MAME's map: with the bank enabled its view covers the whole space,
+ * table registers included
+ */
 static UINT32 tgp_io_r( UINT32 offset )
 {
 	offset &= 0xffff;
@@ -395,10 +391,6 @@ struct mb86233_config model2_tgp_config =
 
 
 
-/*************************************
- *  SHARC side (ADSP-21062, Model 2B)
- *************************************/
-
 static UINT32 sharc_data_r( UINT32 address )
 {
 	if( address >= 0x0400000 && address < 0x0c00000 )
@@ -435,18 +427,16 @@ struct sharc_config model2_sharc_config =
 	NULL, NULL, NULL
 };
 
-/*************************************
- *  TGPx4 side (MB86235, Model 2C)
- *************************************/
-
 static UINT64 tgpx4_prog_r( UINT32 offset )
 {
 	offset &= 0xfff;
 	return ( (UINT64)copro_tgpx4_program[ offset * 2 + 1 ] << 32 ) | copro_tgpx4_program[ offset * 2 ];
 }
 
-/* external bus: buffer RAM at 0x400000 (mirrored up to 0x7fffff), the
-   copro data ROM at 0x800000 */
+/**
+ * External bus: buffer RAM at 0x400000 (mirrored up to 0x7fffff), the
+ * copro data ROM at 0x800000
+ */
 static UINT32 tgpx4_ext_r( UINT32 offset )
 {
 	if( offset >= 0x400000 && offset < 0x800000 )
@@ -519,9 +509,7 @@ READ32_HANDLER( model2_copro_status_r )
 }
 
 
-/*************************************
- *  Init / reset / save
- *************************************/
+/* Init / reset / save */
 
 static UINT32 fifo_in_save[ FIFO_ALLOC ], fifo_out_save[ FIFO_ALLOC ];
 static int fifo_in_count, fifo_out_count;
@@ -566,8 +554,10 @@ static void copro_postload( void )
 	fifo_out.count = fifo_out_count;
 	if( model2_copro_type == MODEL2_COPRO_SHARC )
 		sharc_flags_update();
-	/* the CPUs waiting on a FIFO at the save wait again, so that the
-	   access that ends the wait resumes them */
+	/*
+	 * the CPUs waiting on a FIFO at the save wait again, so that the
+	 * access that ends the wait resumes them
+	 */
 	fifo_wait_load( &fifo_in, fifo_waits_save[ 0 ], fifo_waits_save[ 1 ] );
 	fifo_wait_load( &fifo_out, fifo_waits_save[ 2 ], fifo_waits_save[ 3 ] );
 	if( tgp_booted )
@@ -640,17 +630,17 @@ void model2_copro_reset( void )
 }
 
 
-/*************************************
- *  Sound link: i8251 UART (uPD71051)
-
-    As current MAME: 31250 baud MIDI (320 us a byte); the sound
-    interrupt (line 10) is up while the UART can send (TxRDY) or has a
-    byte from the sound board (RxRDY).
-
-    Model 2A and later: the UART talks to the SCSP MIDI port.
-    Original Model 2: it talks to the i8251 on the Model 1 sound board
-    (68000 + 2 MultiPCM + YM3438), whose RxRDY is the 68000 IRQ 2.
- *************************************/
+/*
+ * *  Sound link: i8251 UART (uPD71051)
+ *
+ *    As current MAME: 31250 baud MIDI (320 us a byte); the sound
+ *    interrupt (line 10) is up while the UART can send (TxRDY) or has a
+ *    byte from the sound board (RxRDY).
+ *
+ *    Model 2A and later: the UART talks to the SCSP MIDI port.
+ *    Original Model 2: it talks to the i8251 on the Model 1 sound board
+ *    (68000 + 2 MultiPCM + YM3438), whose RxRDY is the 68000 IRQ 2.
+ */
 
 #define UART_TXQ	64
 #define MIDI_BYTE_TIME	TIME_IN_USEC( 320 )
@@ -658,8 +648,10 @@ void model2_copro_reset( void )
 int model2_sound_board;	/* MODEL2_SND_SCSP or MODEL2_SND_M1 */
 int model2_m1_extra;	/* Model 2A with a Model 1 sound board too (Manx TT DX) */
 
-/* CPU of the Model 1 sound board: the sound CPU on the original Model 2, the
-   fourth CPU when it is an extra board next to the SCSP */
+/*
+ * CPU of the Model 1 sound board: the sound CPU on the original Model 2, the
+ * fourth CPU when it is an extra board next to the SCSP
+ */
 #define M1SND_CPU	( model2_m1_extra ? 3 : 2 )
 
 static UINT8 uart_txq[ UART_TXQ ];
@@ -723,7 +715,9 @@ static void uart_tx_cb( int param )
 	model2_sound_irq_check();
 }
 
-/* data at byte 0, status / command at byte 2 of the dword (umask16 0x00ff) */
+/**
+ * Data at byte 0, status / command at byte 2 of the dword (umask16 0x00ff)
+ */
 READ32_HANDLER( model2_uart_r )
 {
 	UINT32 data = 0;
@@ -767,7 +761,9 @@ WRITE32_HANDLER( model2_uart_w )
 	/* command / mode writes (byte 2) need nothing here */
 }
 
-/* Model 1 sound board i8251, seen from its 68000 (umask16 0x00ff) */
+/**
+ * Model 1 sound board i8251, seen from its 68000 (umask16 0x00ff)
+ */
 READ16_HANDLER( model2_m1snd_uart_r )
 {
 	if( offset == 0 )
@@ -822,9 +818,11 @@ void model2_sound_reset( void )
 
 	if( model2_sound_board == MODEL2_SND_SCSP )
 	{
-		/* the SCSP shares the RAM of the 68k; the vector table is copied into
-		   RAM (the program runs from ROM, see the sound map) and the 68k reset
-		   again, as it read zeros when it was reset first */
+		/*
+		 * the SCSP shares the RAM of the 68k; the vector table is copied into
+		 * RAM (the program runs from ROM, see the sound map) and the 68k reset
+		 * again, as it read zeros when it was reset first
+		 */
 		SCSP_set_ram_base( 0, model2_soundram );
 		memset( model2_soundram, 0, 0x80000 );
 		memcpy( model2_soundram, memory_region( REGION_USER8 ), 16 );

@@ -1,11 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Jarek Parchanski
-/***************************************************************************
-  Psychic 5
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Psychic 5
+ *
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 #include "jalblend.c"

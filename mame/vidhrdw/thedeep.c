@@ -1,34 +1,32 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -= Run Deep / The Deep =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-    [ 1 Horizontally Scrolling Layer ]
-
-        Size :  512 x 512
-        Tiles:  16 x 16 x 4.
-
-        In addition to a global x & y scroll register each tile-wide column
-        has its own y scroll register.
-
-    [ 1 Fixed Layer ]
-
-        Size :  256 x 256
-        Tiles:  8 x 8 x 2.
-
-    [ 128? sprites ]
-
-        Sprites tiles are 16 x 16 x 4. Each sprite has a height and width
-        specified (1,2,4, or 8 tiles).
-
-        A sprite of width N uses N consecutive sprites: the first one specifies
-        all the data (position,flip), the following ones only the tile code and
-        color for that column (tile codes in each column are consecutive).
-
-***************************************************************************/
+/*
+ *                         -= Run Deep / The Deep =-
+ *
+ *                 driver by   Luca Elia (l.elia@tin.it)
+ *
+ * [ 1 Horizontally Scrolling Layer ]
+ *
+ *     Size :  512 x 512
+ *     Tiles:  16 x 16 x 4.
+ *
+ *     In addition to a global x & y scroll register each tile-wide column
+ *     has its own y scroll register.
+ *
+ * [ 1 Fixed Layer ]
+ *
+ *     Size :  256 x 256
+ *     Tiles:  8 x 8 x 2.
+ *
+ * [ 128? sprites ]
+ *
+ *     Sprites tiles are 16 x 16 x 4. Each sprite has a height and width
+ *     specified (1,2,4, or 8 tiles).
+ *
+ *     A sprite of width N uses N consecutive sprites: the first one specifies
+ *     all the data (position,flip), the following ones only the tile code and
+ *     color for that column (tile codes in each column are consecutive).
+ */
 
 #include "driver.h"
 #include "thedeep.h"
@@ -43,12 +41,6 @@ UINT8 *thedeep_vram_0, *thedeep_vram_1;
 UINT8 *thedeep_scroll, *thedeep_scroll2;
 
 
-/***************************************************************************
-
-                        Callbacks for the TileMap code
-
-***************************************************************************/
-
 static UINT32 tilemap_scan_rows_back( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
 {
 	return (col & 0x0f) + ((col & 0x10) << 5) + (row << 4);
@@ -62,7 +54,7 @@ static void get_tile_info_0( int tile_index )
 			1,
 			code + (color << 8),
 			(color & 0xf0) >> 4,
-			TILE_FLIPX	);	// why?
+			TILE_FLIPX	);	/* why? */
 }
 
 static void get_tile_info_1( int tile_index )
@@ -95,12 +87,6 @@ WRITE8_HANDLER( thedeep_vram_1_w )
 }
 
 
-/***************************************************************************
-
-                                Palette Init
-
-***************************************************************************/
-
 PALETTE_INIT( thedeep )
 {
 	int i;
@@ -113,12 +99,6 @@ PALETTE_INIT( thedeep )
 	}
 }
 
-/***************************************************************************
-
-                                Video Init
-
-***************************************************************************/
-
 VIDEO_START( thedeep )
 {
 	tilemap_0  = tilemap_create(get_tile_info_0,tilemap_scan_rows_back,TILEMAP_TRANSPARENT,16,16,0x20,0x20);
@@ -130,45 +110,42 @@ VIDEO_START( thedeep )
 	tilemap_set_transparent_pen( tilemap_0,  0 );
 	tilemap_set_transparent_pen( tilemap_1,  0 );
 
-	tilemap_set_scroll_cols(tilemap_0, 0x20);	// column scroll for the background
+	tilemap_set_scroll_cols(tilemap_0, 0x20);	/* column scroll for the background */
 
 	return 0;
 }
 
-/***************************************************************************
-
-                                Sprites Drawing
-
-Offset:     Bits:       Value:
-
-    0                   Y (low bits, 0 is bottom)
-
-    1       7-------    Enable
-            -6------    Flip Y
-            --5-----    Flip X ? (unused)
-            ---43---    Height: 1,2,4 or 8 tiles
-            -----21-    Width: 1,2,4 or 8 tiles*
-            -------0    Y (High bit)
-
-    2                   Code (low bits)
-
-    3                   Code (high bits)
-
-    4                   X (low bits, 0 is right)
-
-    5       7654----    Color
-            ----321-
-            -------0    X (High bit)
-
-    6                   Unused
-
-    7                   Unused
-
-* a sprite of width N uses N consecutive sprites. The first one specifies
-  all the data, the following ones only the tile code and color.
-
-***************************************************************************/
-
+/**
+ *                                 Sprites Drawing
+ *
+ * Offset:     Bits:       Value:
+ *
+ *     0                   Y (low bits, 0 is bottom)
+ *
+ *     1       7-------    Enable
+ *             -6------    Flip Y
+ *             --5-----    Flip X ? (unused)
+ *             ---43---    Height: 1,2,4 or 8 tiles
+ *             -----21-    Width: 1,2,4 or 8 tiles*
+ *             -------0    Y (High bit)
+ *
+ *     2                   Code (low bits)
+ *
+ *     3                   Code (high bits)
+ *
+ *     4                   X (low bits, 0 is right)
+ *
+ *     5       7654----    Color
+ *             ----321-
+ *             -------0    X (High bit)
+ *
+ *     6                   Unused
+ *
+ *     7                   Unused
+ *
+ * * a sprite of width N uses N consecutive sprites. The first one specifies
+ *   all the data, the following ones only the tile code and color.
+ */
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	UINT8 *s = spriteram, *end = s + spriteram_size;
@@ -185,7 +162,7 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 
 		color	=	 s[5];
 
-		flipx	=	attr & 0x00;	// ?
+		flipx	=	attr & 0x00;	/* ? */
 		flipy	=	attr & 0x40;
 
 		nx = 1 << ((attr & 0x06) >> 1);
@@ -224,12 +201,6 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 }
 
-
-/***************************************************************************
-
-                                Screen Drawing
-
-***************************************************************************/
 
 VIDEO_UPDATE( thedeep )
 {

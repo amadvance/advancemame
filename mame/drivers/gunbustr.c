@@ -1,50 +1,48 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, David Graves
-/****************************************************************************
-
-    Gunbuster                           (c) 1992 Taito
-
-    Driver by Bryan McPhail & David Graves.
-
-    Board Info:
-
-        CPU   : 68EC020 68000
-        SOUND : Ensoniq
-        OSC.  : 40.000MHz 16.000MHz 30.47618MHz
-
-        * This board (K11J0717A) uses following chips:
-          - TC0470LIN
-          - TC0480SCP
-          - TC0570SPC
-          - TC0260DAR
-          - TC0510NIO
-
-    Gunbuster uses a slightly enhanced sprite system from the one
-    in Taito Z games.
-
-    The key feature remains the use of a sprite map rom which allows
-    the sprite hardware to create many large zoomed sprites on screen
-    while minimizing the main cpu load.
-
-    This feature makes the SZ system complementary to the F3 system
-    which, owing to its F2 sprite hardware, is not very well suited to
-    3d games. (Taito abandoned the SZ system once better 3d hardware
-    platforms were available in the mid 1990s.)
-
-    Gunbuster also uses the TC0480SCP tilemap chip (like the last Taito
-    Z game, Double Axle).
-
-    Todo:
-
-        FLIPX support in taitoic.c is not quite correct - the Taito logo is wrong,
-        and the floor in the Doom levels has horizontal scrolling where it shouldn't.
-
-        No networked machine support
-
-        Coin lockout not working (see gunbustr_input_w): perhaps this
-        was a prototype version without proper coin handling?
-
-***************************************************************************/
+/*
+ * Gunbuster                           (c) 1992 Taito
+ *
+ * Driver by Bryan McPhail & David Graves.
+ *
+ * Board Info:
+ *
+ *     CPU   : 68EC020 68000
+ *     SOUND : Ensoniq
+ *     OSC.  : 40.000MHz 16.000MHz 30.47618MHz
+ *
+ *     * This board (K11J0717A) uses following chips:
+ *       - TC0470LIN
+ *       - TC0480SCP
+ *       - TC0570SPC
+ *       - TC0260DAR
+ *       - TC0510NIO
+ *
+ * Gunbuster uses a slightly enhanced sprite system from the one
+ * in Taito Z games.
+ *
+ * The key feature remains the use of a sprite map rom which allows
+ * the sprite hardware to create many large zoomed sprites on screen
+ * while minimizing the main cpu load.
+ *
+ * This feature makes the SZ system complementary to the F3 system
+ * which, owing to its F2 sprite hardware, is not very well suited to
+ * 3d games. (Taito abandoned the SZ system once better 3d hardware
+ * platforms were available in the mid 1990s.)
+ *
+ * Gunbuster also uses the TC0480SCP tilemap chip (like the last Taito
+ * Z game, Double Axle).
+ *
+ * Todo:
+ *
+ *     FLIPX support in taitoic.c is not quite correct - the Taito logo is wrong,
+ *     and the floor in the Doom levels has horizontal scrolling where it shouldn't.
+ *
+ *     No networked machine support
+ *
+ *     Coin lockout not working (see gunbustr_input_w): perhaps this
+ *     was a prototype version without proper coin handling?
+ */
 
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
@@ -60,8 +58,6 @@ VIDEO_UPDATE( gunbustr );
 static UINT16 coin_word;
 static UINT32 *gunbustr_ram;
 static UINT16 *sound_ram;
-
-/*********************************************************************/
 
 static void gunbustr_interrupt5(int x)
 {
@@ -145,9 +141,11 @@ static WRITE32_HANDLER( gunbustr_input_w )
 		{
 			if (ACCESSING_MSB32)
 			{
-				/* game does not write a separate counter for coin 2!
-                   It should disable both coins when 9 credits reached
-                   see code $1d8a-f6... but for some reason it's not */
+				/*
+				 * game does not write a separate counter for coin 2!
+				 * It should disable both coins when 9 credits reached
+				 * see code $1d8a-f6... but for some reason it's not
+				 */
 				coin_lockout_w(0, data & 0x01000000);
 				coin_lockout_w(1, data & 0x02000000);
 				coin_counter_w(0, data & 0x04000000);
@@ -161,16 +159,16 @@ static WRITE32_HANDLER( gunbustr_input_w )
 static WRITE32_HANDLER( motor_control_w )
 {
 /*
-    Standard value poked into MSW is 0x3c00
-    (0x2000 and zero are written at startup)
-
-    Three bits are written in test mode to test
-    lamps and motors:
-
-    ......x. ........   Hit motor
-    .......x ........   Solenoid
-    ........ .....x..   Hit lamp
-*/
+ * Standard value poked into MSW is 0x3c00
+ * (0x2000 and zero are written at startup)
+ *
+ * Three bits are written in test mode to test
+ * lamps and motors:
+ *
+ * ......x. ........   Hit motor
+ * .......x ........   Solenoid
+ * ........ .....x..   Hit lamp
+ */
 }
 
 
@@ -186,10 +184,6 @@ static WRITE32_HANDLER( gunbustr_gun_w )
 	timer_set(TIME_IN_CYCLES(10000,0),0, gunbustr_interrupt5);
 }
 
-
-/***********************************************************
-             MEMORY STRUCTURES
-***********************************************************/
 
 static ADDRESS_MAP_START( gunbustr_readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA32_ROM)
@@ -218,8 +212,6 @@ static ADDRESS_MAP_START( gunbustr_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xc00000, 0xc03fff) AM_WRITE(MWA32_RAM)	/* network ram ?? */
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x140000, 0x140fff) AM_READ(f3_68000_share_r)
@@ -241,10 +233,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc00000, 0xcfffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0xff8000, 0xffffff) AM_WRITE(MWA16_RAM)
 ADDRESS_MAP_END
-
-/***********************************************************
-             INPUT PORTS (dips in eprom)
-***********************************************************/
 
 INPUT_PORTS_START( gunbustr )
 	PORT_START      /* IN0 */
@@ -317,10 +305,6 @@ INPUT_PORTS_START( gunbustr )
 INPUT_PORTS_END
 
 
-/***********************************************************
-                GFX DECODING
-**********************************************************/
-
 static const gfx_layout tile16x16_layout =
 {
 	16,16,	/* 16*16 sprites */
@@ -351,10 +335,6 @@ static const gfx_decode gunbustr_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-
-/***********************************************************
-                 MACHINE DRIVERS
-***********************************************************/
 
 static MACHINE_RESET( gunbustr )
 {
@@ -447,8 +427,6 @@ static MACHINE_DRIVER_START( gunbustr )
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
-
-/***************************************************************************/
 
 ROM_START( gunbustr )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 1024K for 68020 code (CPU A) */

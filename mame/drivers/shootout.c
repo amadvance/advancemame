@@ -1,43 +1,39 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Phil Stroffolino, Bryan McPhail
-/*******************************************************************************
-
-    Shoot Out (USA)             (c) 1985 Data East USA      DE-0219
-    Shoot Out (Japan)           (c) 1985 Data East USA      DE-0203
-    Shoot Out (Korean bootleg)  (c) 1985 Data East USA      DE-0203 bootleg
-
-    Shoot Out (Japan) is an interesting board, it runs on an earlier PCB design
-    than the USA version, has no sound CPU, uses half as many sprites and
-    unusually for a Deco Japanese game it is credited to 'Data East USA'.
-    Perhaps the USA arm of Deco designed this game rather than the Japanese
-    arm?
-
-    Shoot Out (Japan) uses the YM2203 ports for CPU bankswitching so it does
-    not work with sound turned off.
-
-    Shoot Out (Korean bootleg) is based on the earlier DE-0203 board but
-    strangely features the same encryption as used on the DE-0219 board.  It
-    also has some edited graphics.
-
-    Driver by:
-        Ernesto Corvi (ernesto@imagina.com)
-        Phil Stroffolino
-        Shoot Out (Japan) and fixes added by Bryan McPhail (mish@tendril.co.uk)
-
-    TODO:
-
-    - Fix coin counter
-    - Lots of unmapped memory reads
-
-*******************************************************************************/
+/*
+ * Shoot Out (USA)             (c) 1985 Data East USA      DE-0219
+ * Shoot Out (Japan)           (c) 1985 Data East USA      DE-0203
+ * Shoot Out (Korean bootleg)  (c) 1985 Data East USA      DE-0203 bootleg
+ *
+ * Shoot Out (Japan) is an interesting board, it runs on an earlier PCB design
+ * than the USA version, has no sound CPU, uses half as many sprites and
+ * unusually for a Deco Japanese game it is credited to 'Data East USA'.
+ * Perhaps the USA arm of Deco designed this game rather than the Japanese
+ * arm?
+ *
+ * Shoot Out (Japan) uses the YM2203 ports for CPU bankswitching so it does
+ * not work with sound turned off.
+ *
+ * Shoot Out (Korean bootleg) is based on the earlier DE-0203 board but
+ * strangely features the same encryption as used on the DE-0219 board.  It
+ * also has some edited graphics.
+ *
+ * Driver by:
+ *     Ernesto Corvi (ernesto@imagina.com)
+ *     Phil Stroffolino
+ *     Shoot Out (Japan) and fixes added by Bryan McPhail (mish@tendril.co.uk)
+ *
+ * TODO:
+ *
+ * - Fix coin counter
+ * - Lots of unmapped memory reads
+ */
 
 /*
-
-    2003-06-01  Added cocktail support to shootout
-    2003-10-08  Added cocktail support to shootouj/shootoub
-    2003-10-21  Removed input port hack
-
-*/
+ * 2003-06-01  Added cocktail support to shootout
+ * 2003-10-08  Added cocktail support to shootouj/shootoub
+ * 2003-10-21  Removed input port hack
+ */
 
 #include "driver.h"
 #include "cpu/m6502/m6502.h"
@@ -52,8 +48,6 @@ extern PALETTE_INIT( shootout );
 extern VIDEO_START( shootout );
 extern VIDEO_UPDATE( shootout );
 extern VIDEO_UPDATE( shootouj );
-
-/*******************************************************************************/
 
 static WRITE8_HANDLER( shootout_bankswitch_w )
 {
@@ -75,8 +69,6 @@ static WRITE8_HANDLER( shootout_coin_counter_w )
 {
 	coin_counter_w(0, data);
 }
-
-/*******************************************************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0fff) AM_READ(MRA8_RAM)
@@ -128,8 +120,6 @@ static ADDRESS_MAP_START( writemem_alt, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
-/*******************************************************************************/
-
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x07ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x4000, 0x4000) AM_READ(YM2203_status_port_0_r)
@@ -144,8 +134,6 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd000, 0xd000) AM_WRITE(interrupt_enable_w)
 	AM_RANGE(0xc000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
-
-/*******************************************************************************/
 
 INPUT_PORTS_START( shootout )
 	PORT_START_TAG("DSW1")

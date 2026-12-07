@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:smf, windyfairy, Andreas Naive, R. Belmont, zanac
 
-/* Namco System 10 MEM(M), MEM(N) and EXIO(G) boards. */
+/*
+ * Namco System 10 MEM(M), MEM(N) and EXIO(G) boards.
+ */
 
 #include <string.h>
 #include "driver.h"

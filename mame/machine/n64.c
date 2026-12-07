@@ -108,15 +108,15 @@ static int sp_dma_skip;
 
 static UINT32 sp_semaphore;
 
-/*
-	DMA between RDRAM and the RSP memories, as in MAME: the RSP transfers
-	whole 8 byte blocks from 8 byte aligned addresses, so the length is
-	rounded up to a multiple of 8. Rounding it down copied only the first
-	half of the 16 byte viewport that F3DEX2 loads with a length of 9,
-	losing its translation (Kurukuru Fever drew its play fields around the
-	top left corner of the screen). The transfer is repeated count + 1
-	times, skipping 'skip' bytes of RDRAM between the lines.
-*/
+/**
+ * DMA between RDRAM and the RSP memories, as in MAME: the RSP transfers
+ * whole 8 byte blocks from 8 byte aligned addresses, so the length is
+ * rounded up to a multiple of 8. Rounding it down copied only the first
+ * half of the 16 byte viewport that F3DEX2 loads with a length of 9,
+ * losing its translation (Kurukuru Fever drew its play fields around the
+ * top left corner of the screen). The transfer is repeated count + 1
+ * times, skipping 'skip' bytes of RDRAM between the lines.
+ */
 static void sp_dma(int direction)
 {
 	UINT32 *mem = (sp_mem_addr & 0x1000) ? rsp_imem : rsp_dmem;
@@ -507,7 +507,7 @@ int vi_blank;
 int vi_out_width;
 int vi_out_height;
 
-/*
+/**
  * Compute the displayed resolution from the active video area and the
  * scale registers as in MAME, instead of using VI_WIDTH, which is only the
  * framebuffer pitch. Kurukuru Fever uses a pitch of 1280 pixels with a

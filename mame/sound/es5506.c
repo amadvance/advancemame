@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/**********************************************************************************************
- *
- *   Ensoniq ES5505/6 driver
- *   by Aaron Giles
- *
- **********************************************************************************************/
+/*
+ * Ensoniq ES5505/6 driver
+ * by Aaron Giles
+ */
 
 
 #include <math.h>
@@ -16,12 +14,6 @@
 #include "es5506.h"
 
 
-
-/**********************************************************************************************
-
-     CONSTANTS
-
-***********************************************************************************************/
 
 #define LOG_COMMANDS			0
 #define RAINE_CHECK				0
@@ -59,12 +51,6 @@
 #define CONTROL_STOPMASK		(CONTROL_STOP1 | CONTROL_STOP0)
 
 
-
-/**********************************************************************************************
-
-     INTERNAL DATA STRUCTURES
-
-***********************************************************************************************/
 
 /* struct describing a single playing voice */
 struct ES5506Voice
@@ -131,22 +117,13 @@ struct ES5506Chip
 
 
 
-/**********************************************************************************************
-
-     GLOBALS
-
-***********************************************************************************************/
-
 static FILE *eslog;
 
 
 
-/**********************************************************************************************
-
-     update_irq_state -- update the IRQ state
-
-***********************************************************************************************/
-
+/**
+ * Update the IRQ state
+ */
 static void update_irq_state(struct ES5506Chip *chip)
 {
 	/* ES5505/6 irq line has been set high - inform the host */
@@ -156,14 +133,15 @@ static void update_irq_state(struct ES5506Chip *chip)
 
 static void update_internal_irq_state(struct ES5506Chip *chip)
 {
-	/*  Host (cpu) has just read the voice interrupt vector (voice IRQ ack).
-
-        Reset the voice vector to show the IRQB line is low (top bit set).
-        If we have any stacked interrupts (other voices waiting to be
-        processed - with their IRQ bit set) then they will be moved into
-        the vector next time the voice is processed.  In emulation
-        terms they get updated next time generate_samples() is called.
-    */
+	/*
+	 * Host (cpu) has just read the voice interrupt vector (voice IRQ ack).
+	 *
+	 * Reset the voice vector to show the IRQB line is low (top bit set).
+	 * If we have any stacked interrupts (other voices waiting to be
+	 * processed - with their IRQ bit set) then they will be moved into
+	 * the vector next time the voice is processed.  In emulation
+	 * terms they get updated next time generate_samples() is called.
+	 */
 
 	chip->irqv=0x80;
 
@@ -171,12 +149,9 @@ static void update_internal_irq_state(struct ES5506Chip *chip)
 		(*chip->irq_callback)(0); /* IRQB set low */
 }
 
-/**********************************************************************************************
-
-     compute_tables -- compute static tables
-
-***********************************************************************************************/
-
+/**
+ * Compute static tables
+ */
 static int compute_tables(struct ES5506Chip *chip)
 {
 	int i;
@@ -217,11 +192,7 @@ static int compute_tables(struct ES5506Chip *chip)
 
 
 
-/**********************************************************************************************
-
-     interpolate -- interpolate between two samples
-
-***********************************************************************************************/
+/* interpolate -- interpolate between two samples */
 
 #define interpolate(sample1, sample2, accum)								\
 		(sample1 * (INT32)(0x800 - (accum & 0x7ff)) + 						\
@@ -229,11 +200,7 @@ static int compute_tables(struct ES5506Chip *chip)
 
 
 
-/**********************************************************************************************
-
-     apply_filters -- apply the 4-pole digital filter to the sample
-
-***********************************************************************************************/
+/* apply_filters -- apply the 4-pole digital filter to the sample */
 
 #define apply_filters(voice, sample)															\
 do																								\
@@ -298,11 +265,7 @@ do																								\
 
 
 
-/**********************************************************************************************
-
-     update_envelopes -- update the envelopes
-
-***********************************************************************************************/
+/* update_envelopes -- update the envelopes */
 
 #define update_envelopes(voice, samples)											\
 do																					\
@@ -351,12 +314,10 @@ do																					\
 
 
 
-/**********************************************************************************************
-
-     check_for_end_forward
-     check_for_end_reverse -- check for loop end and loop appropriately
-
-***********************************************************************************************/
+/*
+ * check_for_end_forward
+ * check_for_end_reverse -- check for loop end and loop appropriately
+ */
 
 #define check_for_end_forward(voice, accum)											\
 do																					\
@@ -437,12 +398,9 @@ do																					\
 
 
 
-/**********************************************************************************************
-
-     generate_dummy -- generate nothing, just apply envelopes
-
-***********************************************************************************************/
-
+/**
+ * Generate nothing, just apply envelopes
+ */
 static void generate_dummy(struct ES5506Chip *chip, struct ES5506Voice *voice, UINT16 *base, INT32 *lbuffer, INT32 *rbuffer, int samples)
 {
 	UINT32 freqcount = voice->freqcount;
@@ -498,12 +456,9 @@ alldone:
 
 
 
-/**********************************************************************************************
-
-     generate_ulaw -- general u-law decoding routine
-
-***********************************************************************************************/
-
+/**
+ * General u-law decoding routine
+ */
 static void generate_ulaw(struct ES5506Chip *chip, struct ES5506Voice *voice, UINT16 *base, INT32 *lbuffer, INT32 *rbuffer, int samples)
 {
 	UINT32 freqcount = voice->freqcount;
@@ -604,12 +559,9 @@ alldone:
 
 
 
-/**********************************************************************************************
-
-     generate_pcm -- general PCM decoding routine
-
-***********************************************************************************************/
-
+/**
+ * General PCM decoding routine
+ */
 static void generate_pcm(struct ES5506Chip *chip, struct ES5506Voice *voice, UINT16 *base, INT32 *lbuffer, INT32 *rbuffer, int samples)
 {
 	UINT32 freqcount = voice->freqcount;
@@ -702,12 +654,9 @@ alldone:
 
 
 
-/**********************************************************************************************
-
-     generate_samples -- tell each voice to generate samples
-
-***********************************************************************************************/
-
+/**
+ * Tell each voice to generate samples
+ */
 static void generate_samples(struct ES5506Chip *chip, INT32 *left, INT32 *right, int samples)
 {
 	int v;
@@ -763,12 +712,9 @@ logerror("IRQ raised on voice %d!!\n",v);
 
 
 
-/**********************************************************************************************
-
-     es5506_update -- update the sound chip so that it is in sync with CPU execution
-
-***********************************************************************************************/
-
+/**
+ * Update the sound chip so that it is in sync with CPU execution
+ */
 static void es5506_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
 {
 	struct ES5506Chip *chip = param;
@@ -815,12 +761,9 @@ static void es5506_update(void *param, stream_sample_t **inputs, stream_sample_t
 }
 
 
-/**********************************************************************************************
-
-     ES5506_sh_start -- start emulation of the ES5506
-
-***********************************************************************************************/
-
+/**
+ * ES5506_sh_start -- start emulation of the ES5506
+ */
 static void *es5506_start_common(int sndtype, int sndindex, int clock, const void *config)
 {
 	const struct ES5506interface *intf = config;
@@ -878,12 +821,9 @@ static void *es5506_start(int sndindex, int clock, const void *config)
 
 
 
-/**********************************************************************************************
-
-     ES5506_stop -- stop emulation of the ES5506
-
-***********************************************************************************************/
-
+/**
+ * ES5506_stop -- stop emulation of the ES5506
+ */
 static void es5506_stop(void *chip)
 {
 	/* debugging */
@@ -913,12 +853,9 @@ static void es5506_reset(void *chip)
 
 
 
-/**********************************************************************************************
-
-     es5506_reg_write -- handle a write to the selected ES5506 register
-
-***********************************************************************************************/
-
+/**
+ * es5506_reg_write -- handle a write to the selected ES5506 register
+ */
 INLINE void es5506_reg_write_low(struct ES5506Chip *chip, struct ES5506Voice *voice, offs_t offset, UINT32 data)
 {
 	switch (offset)
@@ -1210,12 +1147,9 @@ static void es5506_reg_write(struct ES5506Chip *chip, offs_t offset, UINT8 data)
 
 
 
-/**********************************************************************************************
-
-     es5506_reg_read -- read from the specified ES5506 register
-
-***********************************************************************************************/
-
+/**
+ * es5506_reg_read -- read from the specified ES5506 register
+ */
 INLINE UINT32 es5506_reg_read_low(struct ES5506Chip *chip, struct ES5506Voice *voice, offs_t offset)
 {
 	UINT32 result = 0;
@@ -1421,12 +1355,9 @@ static UINT8 es5506_reg_read(struct ES5506Chip *chip, offs_t offset)
 
 
 
-/**********************************************************************************************
-
-     ES5506_data_0_r/ES5506_data_1_r -- handle a read from the status register
-
-**********************************************************************************************/
-
+/**
+ * ES5506_data_0_r/ES5506_data_1_r -- handle a read from the status register
+ */
 READ8_HANDLER( ES5506_data_0_r )
 {
 	return es5506_reg_read(sndti_token(SOUND_ES5506, 0), offset);
@@ -1449,12 +1380,9 @@ READ16_HANDLER( ES5506_data_1_word_r )
 
 
 
-/**********************************************************************************************
-
-     ES5506_data_0_w/ES5506_data_1_w -- handle a write to the current register
-
-***********************************************************************************************/
-
+/**
+ * ES5506_data_0_w/ES5506_data_1_w -- handle a write to the current register
+ */
 WRITE8_HANDLER( ES5506_data_0_w )
 {
 	es5506_reg_write(sndti_token(SOUND_ES5506, 0), offset, data);
@@ -1492,12 +1420,9 @@ void ES5506_voice_bank_1_w(int voice, int bank)
 }
 
 
-/**********************************************************************************************
-
-     ES5505_start -- start emulation of the ES5505
-
-***********************************************************************************************/
-
+/**
+ * ES5505_start -- start emulation of the ES5505
+ */
 static void *es5505_start(int sndindex, int clock, const void *config)
 {
 	const struct ES5505interface *intf = config;
@@ -1515,12 +1440,9 @@ static void *es5505_start(int sndindex, int clock, const void *config)
 
 
 
-/**********************************************************************************************
-
-     ES5505_stop -- stop emulation of the ES5506
-
-***********************************************************************************************/
-
+/**
+ * ES5505_stop -- stop emulation of the ES5506
+ */
 static void es5505_stop(void *chip)
 {
 	es5506_stop(chip);
@@ -1534,12 +1456,9 @@ static void es5505_reset(void *chip)
 
 
 
-/**********************************************************************************************
-
-     es5505_reg_write -- handle a write to the selected ES5505 register
-
-***********************************************************************************************/
-
+/**
+ * es5505_reg_write -- handle a write to the selected ES5505 register
+ */
 INLINE void es5505_reg_write_low(struct ES5506Chip *chip, struct ES5506Voice *voice, offs_t offset, UINT16 data, UINT16 mem_mask)
 {
 	switch (offset)
@@ -1862,12 +1781,9 @@ static void es5505_reg_write(struct ES5506Chip *chip, offs_t offset, UINT16 data
 
 
 
-/**********************************************************************************************
-
-     es5505_reg_read -- read from the specified ES5505 register
-
-***********************************************************************************************/
-
+/**
+ * es5505_reg_read -- read from the specified ES5505 register
+ */
 INLINE UINT16 es5505_reg_read_low(struct ES5506Chip *chip, struct ES5506Voice *voice, offs_t offset)
 {
 	UINT16 result = 0;
@@ -2080,12 +1996,9 @@ static UINT16 es5505_reg_read(struct ES5506Chip *chip, offs_t offset)
 
 
 
-/**********************************************************************************************
-
-     ES5505_data_0_r/ES5505_data_1_r -- handle a read from the status register
-
-***********************************************************************************************/
-
+/**
+ * ES5505_data_0_r/ES5505_data_1_r -- handle a read from the status register
+ */
 READ16_HANDLER( ES5505_data_0_r )
 {
 	return es5505_reg_read(sndti_token(SOUND_ES5505, 0), offset);
@@ -2096,12 +2009,9 @@ READ16_HANDLER( ES5505_data_1_r )
 	return es5505_reg_read(sndti_token(SOUND_ES5505, 1), offset);
 }
 
-/**********************************************************************************************
-
-     ES5505_data_0_w/ES5505_data_1_w -- handle a write to the current register
-
-***********************************************************************************************/
-
+/**
+ * ES5505_data_0_w/ES5505_data_1_w -- handle a write to the current register
+ */
 WRITE16_HANDLER( ES5505_data_0_w )
 {
 	es5505_reg_write(sndti_token(SOUND_ES5505, 0), offset, data, mem_mask);
@@ -2135,10 +2045,6 @@ void ES5505_voice_bank_1_w(int voice, int bank)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void es5505_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -2152,15 +2058,15 @@ void es5505_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = es5505_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = es5505_start;				break;
 		case SNDINFO_PTR_STOP:							info->stop = es5505_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = es5505_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "ES5505";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Ensoniq Wavetable";			break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
@@ -2169,10 +2075,6 @@ void es5505_get_info(void *token, UINT32 state, sndinfo *info)
 	}
 }
 
-
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
 
 static void es5506_set_info(void *token, UINT32 state, sndinfo *info)
 {
@@ -2187,15 +2089,15 @@ void es5506_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = es5506_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = es5506_start;				break;
 		case SNDINFO_PTR_STOP:							info->stop = es5506_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = es5506_reset;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "ES5506";						break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "Ensoniq Wavetable";			break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

@@ -1,18 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver
-/***************************************************************************
-
-    vidhrdw.c
-
-    Functions to emulate the video hardware of the machine.
-
-    There are only a few differences between the video hardware of Mysterious
-    Stones and Mat Mania. The tile bank select bit is different and the sprite
-    selection seems to be different as well. Additionally, the palette is stored
-    differently. I'm also not sure that the 2nd tile page is really used in
-    Mysterious Stones.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ *
+ * There are only a few differences between the video hardware of Mysterious
+ * Stones and Mat Mania. The tile bank select bit is different and the sprite
+ * selection seems to be different as well. Additionally, the palette is stored
+ * differently. I'm also not sure that the 2nd tile page is really used in
+ * Mysterious Stones.
+ */
 
 #include "driver.h"
 
@@ -28,31 +24,29 @@ static unsigned char *dirtybuffer2;
 
 unsigned char *matmania_pageselect;
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Mat Mania is unusual in that it has both PROMs and RAM to control the
-  palette. PROMs are used for characters and background tiles, RAM for
-  sprites.
-  I don't know for sure how the PROMs are connected to the RGB output,
-  but it's probably the usual:
-
-  bit 7 -- 220 ohm resistor  -- GREEN
-        -- 470 ohm resistor  -- GREEN
-        -- 1  kohm resistor  -- GREEN
-        -- 2.2kohm resistor  -- GREEN
-        -- 220 ohm resistor  -- RED
-        -- 470 ohm resistor  -- RED
-        -- 1  kohm resistor  -- RED
-  bit 0 -- 2.2kohm resistor  -- RED
-
-  bit 3 -- 220 ohm resistor  -- BLUE
-        -- 470 ohm resistor  -- BLUE
-        -- 1  kohm resistor  -- BLUE
-  bit 0 -- 2.2kohm resistor  -- BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Mat Mania is unusual in that it has both PROMs and RAM to control the
+ * palette. PROMs are used for characters and background tiles, RAM for
+ * sprites.
+ * I don't know for sure how the PROMs are connected to the RGB output,
+ * but it's probably the usual:
+ *
+ * bit 7 -- 220 ohm resistor  -- GREEN
+ *       -- 470 ohm resistor  -- GREEN
+ *       -- 1  kohm resistor  -- GREEN
+ *       -- 2.2kohm resistor  -- GREEN
+ *       -- 220 ohm resistor  -- RED
+ *       -- 470 ohm resistor  -- RED
+ *       -- 1  kohm resistor  -- RED
+ * bit 0 -- 2.2kohm resistor  -- RED
+ *
+ * bit 3 -- 220 ohm resistor  -- BLUE
+ *       -- 470 ohm resistor  -- BLUE
+ *       -- 1  kohm resistor  -- BLUE
+ * bit 0 -- 2.2kohm resistor  -- BLUE
+ */
 PALETTE_INIT( matmania )
 {
 	int i;
@@ -123,11 +117,9 @@ WRITE8_HANDLER( matmania_paletteram_w )
 }
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( matmania )
 {
 	dirtybuffer = auto_malloc(videoram_size);
@@ -228,7 +220,7 @@ VIDEO_UPDATE( matmania )
 
 
 		scrolly = -*matmania_scroll;
-		if (matmania_pageselect[0]&0x01) // maniach sets 0x20 sometimes, which must have a different meaning
+		if (matmania_pageselect[0]&0x01) /* maniach sets 0x20 sometimes, which must have a different meaning */
 			copyscrollbitmap(bitmap,tmpbitmap2,0,0,1,&scrolly,&Machine->visible_area,TRANSPARENCY_NONE,0);
 		else
 			copyscrollbitmap(bitmap,tmpbitmap,0,0,1,&scrolly,&Machine->visible_area,TRANSPARENCY_NONE,0);
@@ -324,7 +316,7 @@ VIDEO_UPDATE( maniach )
 
 
 		scrolly = -*matmania_scroll;
-		if (matmania_pageselect[0]&0x01) // this sets 0x20 sometimes, which must have a different meaning
+		if (matmania_pageselect[0]&0x01) /* this sets 0x20 sometimes, which must have a different meaning */
 			copyscrollbitmap(bitmap,tmpbitmap2,0,0,1,&scrolly,&Machine->visible_area,TRANSPARENCY_NONE,0);
 		else
 			copyscrollbitmap(bitmap,tmpbitmap,0,0,1,&scrolly,&Machine->visible_area,TRANSPARENCY_NONE,0);

@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, smf
-/*  CAT702 ZN security chip */
+/*
+ * CAT702 ZN security chip
+ */
 
 
 void znsec_init(int chip, const unsigned char *transform);

@@ -1,27 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*** t11: Portable DEC T-11 emulator ******************************************
-
-    Copyright (C) Aaron Giles 1998-2001
-
-    System dependencies:    long must be at least 32 bits
-                            word must be 16 bit unsigned int
-                            byte must be 8 bit unsigned int
-                            long must be more than 16 bits
-                            arrays up to 65536 bytes must be supported
-                            machine must be twos complement
-
-*****************************************************************************/
+/*
+ * t11: Portable DEC T-11 emulator
+ *
+ * Copyright (C) Aaron Giles 1998-2001
+ *
+ * System dependencies:    long must be at least 32 bits
+ *                         word must be 16 bit unsigned int
+ *                         byte must be 8 bit unsigned int
+ *                         long must be more than 16 bits
+ *                         arrays up to 65536 bytes must be supported
+ *                         machine must be twos complement
+ */
 
 #include "debugger.h"
 #include "t11.h"
 
-
-/*************************************
- *
- *  Debugger layouts
- *
- *************************************/
 
 static UINT8 t11_reg_layout[] =
 {
@@ -41,12 +35,6 @@ static UINT8 t11_win_layout[] =
 
 
 
-/*************************************
- *
- *  Internal state representation
- *
- *************************************/
-
 typedef struct
 {
 	PAIR	ppc;	/* previous program counter */
@@ -65,21 +53,9 @@ static t11_Regs t11;
 
 
 
-/*************************************
- *
- *  Global variables
- *
- *************************************/
-
 static int	t11_ICount;
 
 
-
-/*************************************
- *
- *  Macro shortcuts
- *
- *************************************/
 
 /* registers of various sizes */
 #define REGD(x) t11.reg[x].d
@@ -94,12 +70,6 @@ static int	t11_ICount;
 #define PSW t11.psw.b.l
 
 
-
-/*************************************
- *
- *  Low-level memory operations
- *
- *************************************/
 
 INLINE int ROPCODE(void)
 {
@@ -134,12 +104,6 @@ INLINE void WWORD(int addr, int data)
 
 
 
-/*************************************
- *
- *  Low-level stack operations
- *
- *************************************/
-
 INLINE void PUSH(int val)
 {
 	SP -= 2;
@@ -155,12 +119,6 @@ INLINE int POP(void)
 }
 
 
-
-/*************************************
- *
- *  Flag definitions and operations
- *
- *************************************/
 
 /* flag definitions */
 #define CFLAG 1
@@ -187,12 +145,6 @@ INLINE int POP(void)
 #define SET_N (PSW |= NFLAG)
 
 
-
-/*************************************
- *
- *  Interrupt handling
- *
- *************************************/
 
 struct irq_table_entry
 {
@@ -269,12 +221,6 @@ static void t11_check_irqs(void)
 
 
 
-/*************************************
- *
- *  Core opcodes
- *
- *************************************/
-
 /* includes the static function prototypes and the master opcode table */
 #include "t11table.c"
 
@@ -283,12 +229,6 @@ static void t11_check_irqs(void)
 
 
 
-/*************************************
- *
- *  Fetch current context into buffer
- *
- *************************************/
-
 static void t11_get_context(void *dst)
 {
 	if (dst)
@@ -296,12 +236,6 @@ static void t11_get_context(void *dst)
 }
 
 
-
-/*************************************
- *
- *  Retrieve context from buffer
- *
- *************************************/
 
 static void t11_set_context(void *src)
 {
@@ -312,12 +246,6 @@ static void t11_set_context(void *src)
 }
 
 
-
-/*************************************
- *
- *  Low-level initialization/cleanup
- *
- *************************************/
 
 static void t11_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
@@ -356,12 +284,6 @@ static void t11_exit(void)
 
 
 
-/*************************************
- *
- *  CPU reset
- *
- *************************************/
-
 static void t11_reset(void)
 {
 	/* initial SP is 376 octal, or 0xfe */
@@ -391,12 +313,6 @@ static void t11_reset(void)
 
 
 
-/*************************************
- *
- *  Interrupt handling
- *
- *************************************/
-
 static void set_irq_line(int irqline, int state)
 {
 	/* set the appropriate bit */
@@ -410,12 +326,6 @@ static void set_irq_line(int irqline, int state)
 }
 
 
-
-/*************************************
- *
- *  Core execution
- *
- *************************************/
 
 static int t11_execute(int cycles)
 {
@@ -450,12 +360,6 @@ getout:
 
 
 
-/*************************************
- *
- *  Disassembly hook
- *
- *************************************/
-
 static offs_t t11_dasm(char *buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
@@ -468,15 +372,11 @@ static offs_t t11_dasm(char *buffer, offs_t pc)
 
 
 
-/**************************************************************************
- * Generic set_info
- **************************************************************************/
-
 static void t11_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_INPUT_STATE + T11_IRQ0:		set_irq_line(T11_IRQ0, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + T11_IRQ1:		set_irq_line(T11_IRQ1, info->i);		break;
 		case CPUINFO_INT_INPUT_STATE + T11_IRQ2:		set_irq_line(T11_IRQ2, info->i);		break;
@@ -498,15 +398,11 @@ static void t11_set_info(UINT32 state, union cpuinfo *info)
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 void t11_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(t11);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 4;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -546,7 +442,7 @@ void t11_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + T11_R4:				info->i = REGD(4);						break;
 		case CPUINFO_INT_REGISTER + T11_R5:				info->i = REGD(5);						break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = t11_set_info;			break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = t11_get_context;		break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = t11_set_context;		break;
@@ -560,7 +456,7 @@ void t11_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = t11_reg_layout;				break;
 		case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = t11_win_layout;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "T11"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "DEC T-11"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;

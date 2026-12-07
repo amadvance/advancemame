@@ -1,55 +1,50 @@
 // license:BSD-3-Clause
 // copyright-holders:Peter Trauner
-/*****************************************************************************
+/*
+ * Portable lh5801 emulator interface
  *
- *	 lh5801.h
- *	 portable lh5801 emulator interface
- *
- *	 Copyright (c) 2000 Peter Trauner, all rights reserved.
- *
- *****************************************************************************/
+ * Copyright (c) 2000 Peter Trauner, all rights reserved.
+ */
 #ifndef _LH5801_H
 #define _LH5801_H
 
 /*
-lh5801
-
-little endian
-
-ph, pl p
-sh, sl s
-
-xh, xl x
-yh, yl y
-uh, ul u
-
-a A
-
-0 0 0 H V Z IE C
-
-TM 9bit polynominal?
-
-pu pv disp flipflops
-
-bf flipflop (break key connected)
-
-	me0, me1 chip select for 2 64kb memory blocks
-
-in0-in7 input pins
-
-	mi maskable interrupt input (fff8/9)
-	timer fffa/b
-	nmi non .. (fffc/d)
-	reset fffe/f
-e ?
-
-
-
-lh5811 chip
-pa 8bit io
-pb 8bit io
-pc 8bit
-*/
+ * lh5801
+ *
+ * little endian
+ *
+ * ph, pl p
+ * sh, sl s
+ *
+ * xh, xl x
+ * yh, yl y
+ * uh, ul u
+ *
+ * a A
+ *
+ * 0 0 0 H V Z IE C
+ *
+ * TM 9bit polynominal?
+ *
+ * pu pv disp flipflops
+ *
+ * bf flipflop (break key connected)
+ *
+ *     me0, me1 chip select for 2 64kb memory blocks
+ *
+ * in0-in7 input pins
+ *
+ *     mi maskable interrupt input (fff8/9)
+ *     timer fffa/b
+ *     nmi non .. (fffc/d)
+ *     reset fffe/f
+ * e ?
+ *
+ * lh5811 chip
+ * pa 8bit io
+ * pb 8bit io
+ * pc 8bit
+ */
 
 #include "cpuintrf.h"
 

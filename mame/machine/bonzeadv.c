@@ -1,27 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Nicola Salmoria
-/*************************************************************************
-
-  Bonze Adventure C-Chip
-  ======================
-
-  Based on RAINE. Improvements with a lot of help from Ruben Panossian.
-  Additional thanks to Robert Gallagher and Stephane Humbert.
-
-  Verification on real hardware by Bryan McPhail, Feb 2006:
-    The restart positions on real hardware are affected by the level
-    variable, as well as scroll & player position.  The old implementation
-    did not account for this and so overlapping map positions between
-    levels reported the wrong data.
-
-    Restart data is confirmed correct & complete.  Previously many
-    restart points were missed.
-
-    Mapping of restart positions now accurate to the real hardware -
-    previously these values were approximated by hand (and many
-    missing).
-
-*************************************************************************/
+/*
+ * Bonze Adventure C-Chip
+ *
+ * Based on RAINE. Improvements with a lot of help from Ruben Panossian.
+ * Additional thanks to Robert Gallagher and Stephane Humbert.
+ *
+ * Verification on real hardware by Bryan McPhail, Feb 2006:
+ *   The restart positions on real hardware are affected by the level
+ *   variable, as well as scroll & player position.  The old implementation
+ *   did not account for this and so overlapping map positions between
+ *   levels reported the wrong data.
+ *
+ *   Restart data is confirmed correct & complete.  Previously many
+ *   restart points were missed.
+ *
+ *   Mapping of restart positions now accurate to the real hardware -
+ *   previously these values were approximated by hand (and many
+ *   missing).
+ */
 
 #include "driver.h"
 
@@ -46,7 +43,7 @@ struct cchip_mapping
 
 static const UINT16 CLEV[][13] =
 {
-/*    map start       player start    player y-range  player x-range  map y-range     map x-range     time   */
+/* map start       player start    player y-range  player x-range  map y-range     map x-range     time */
 	{ 0x0000, 0x0018, 0x0020, 0x0030, 0x0028, 0x00D0, 0x0050, 0x0090, 0x0000, 0x0118, 0x0000, 0x0C90, 0x3800 },
 	{ 0x0000, 0x0100, 0x0048, 0x0028, 0x0028, 0x0090, 0x0070, 0x00B0, 0x0000, 0x02C0, 0x0000, 0x0CA0, 0x3000 },
 	{ 0x0000, 0x0518, 0x0068, 0x00B8, 0x0028, 0x00D0, 0x0068, 0x00B0, 0x02F8, 0x0518, 0x0000, 0x0EF8, 0x3000 },
@@ -253,7 +250,6 @@ static const struct cchip_mapping level05[] =
 	{ 0x14e0, 0x1830, 0x09c, 0x158,		0x16b0, 0x00b0, 0x0088, 0x0060 },
 	{ 0x1830, 0x18d0, 0x09c, 0x158,		0x1770, 0x0118, 0x00c0, 0x0060 },
 
-	//--------------------------
 	{ 0x14e0, 0x1650, 0x29c, 0x2f0,		0x15a8, 0x0268, 0x0080, 0x0058 },
 	{ 0x14e0, 0x1610, 0x2f0, 0x3fc,		0x1518, 0x0368, 0x0090, 0x0058 },
 	{ 0x14e0, 0x1630, 0x3fc, 0x46c,		0x1500, 0x03e8, 0x0090, 0x0058 },
@@ -325,15 +321,15 @@ static void WriteLevelData(void)
 static void WriteRestartPos(int level)
 {
 	/*
-        Cval0/1 = scroll x position
-        Cval4/5 = player x screen position
-        Cval2/3 = scroll y position
-        Cval6/7 = player y screen position
-
-        These are combined to find the absolute player position
-        on the map, which is then given to the C-Chip in order
-        for the restart position to be returned.
-    */
+	 * Cval0/1 = scroll x position
+	 * Cval4/5 = player x screen position
+	 * Cval2/3 = scroll y position
+	 * Cval6/7 = player y screen position
+	 *
+	 * These are combined to find the absolute player position
+	 * on the map, which is then given to the C-Chip in order
+	 * for the restart position to be returned.
+	 */
 
 	int x = cval[0] + 256 * cval[1] + cval[4] + 256 * cval[5];
 	int y = cval[2] + 256 * cval[3] + cval[6] + 256 * cval[7];
@@ -354,7 +350,7 @@ static void WriteRestartPos(int level)
 			cval[6] = thisLevel->py & 0xff;
 			cval[7] = thisLevel->py >> 8;
 
-			// Restart position found ok
+			/* Restart position found ok */
 			restart_status=0;
 
 			return;
@@ -363,22 +359,13 @@ static void WriteRestartPos(int level)
 		thisLevel++;
 	}
 
-	// No restart position found for this position (cval0-7 confirmed unchanged in this case)
+	/* No restart position found for this position (cval0-7 confirmed unchanged in this case) */
 	restart_status=0xff;
 }
 
 
-/*************************************
- *
- * Writes to C-Chip - Important Bits
- *
- *************************************/
-
 WRITE16_HANDLER( bonzeadv_c_chip_w )
 {
-//  if (activecpu_get_pc()!=0xa028)
-//  logerror("%08x:  write %04x %04x cchip\n", activecpu_get_pc(), offset, data);
-
 	if (offset == 0x600)
 	{
 		current_bank = data;
@@ -417,12 +404,6 @@ WRITE16_HANDLER( bonzeadv_c_chip_w )
 		}
 	}
 }
-
-/*************************************
- *
- * Reads from C-Chip
- *
- *************************************/
 
 READ16_HANDLER( bonzeadv_c_chip_r )
 {

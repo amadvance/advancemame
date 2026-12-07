@@ -1,30 +1,26 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, R. Belmont, Anthony Kruize, Fabio Priuli
-/***************************************************************************
-
-  snes.c
-
-  Driver file to handle emulation of the Nintendo Super NES.
-
-  R. Belmont
-  Anthony Kruize
-  Based on the original MESS driver by Lee Hammerton (aka Savoury Snax)
-
-  Driver is preliminary right now.
-
-  The memory map included below is setup in a way to make it easier to handle
-  Mode 20 and Mode 21 ROMs.
-
-  Todo (in no particular order):
-    - Fix additional sound bugs
-    - Emulate extra chips - superfx, dsp2, sa-1 etc.
-    - Add horizontal mosaic, hi-res. interlaced etc to video emulation.
-    - Fix support for Mode 7. (In Progress)
-    - Handle interleaved roms (maybe even multi-part roms, but how?)
-    - Add support for running at 3.58Mhz at the appropriate time.
-    - I'm sure there's lots more ...
-
-***************************************************************************/
+/*
+ * Driver file to handle emulation of the Nintendo Super NES.
+ *
+ * R. Belmont
+ * Anthony Kruize
+ * Based on the original MESS driver by Lee Hammerton (aka Savoury Snax)
+ *
+ * Driver is preliminary right now.
+ *
+ * The memory map included below is setup in a way to make it easier to handle
+ * Mode 20 and Mode 21 ROMs.
+ *
+ * Todo (in no particular order):
+ *   - Fix additional sound bugs
+ *   - Emulate extra chips - superfx, dsp2, sa-1 etc.
+ *   - Add horizontal mosaic, hi-res. interlaced etc to video emulation.
+ *   - Fix support for Mode 7. (In Progress)
+ *   - Handle interleaved roms (maybe even multi-part roms, but how?)
+ *   - Add support for running at 3.58Mhz at the appropriate time.
+ *   - I'm sure there's lots more ...
+ */
 #include "driver.h"
 #include "vidhrdw/generic.h"
 #include "includes/snes.h"
@@ -185,7 +181,9 @@ static PALETTE_INIT( snes )
 
 
 
-/* Loads the battery backed RAM into the appropriate memory area */
+/**
+ * Loads the battery backed RAM into the appropriate memory area
+ */
 static void snes_load_sram(void)
 {
 	UINT8 ii;
@@ -215,7 +213,9 @@ static void snes_load_sram(void)
 	free( battery_ram );
 }
 
-/* Saves the battery backed RAM from the appropriate memory area */
+/**
+ * Saves the battery backed RAM from the appropriate memory area
+ */
 static void snes_save_sram(void)
 {
 	UINT8 ii;
@@ -330,14 +330,18 @@ static int device_load_snes_cart(mess_image *image, mame_file *file)
 	}
 	else if( (header[0] | (header[1] << 8)) == (((mame_fsize(file) - 512) / 1024) / 8) )
 	{
-		/* Some headers have the rom size at the start, if this matches with the
-		 * actual rom size, we probably have a header */
+		/*
+		 * Some headers have the rom size at the start, if this matches with the
+		 * actual rom size, we probably have a header
+		 */
 		logerror( "Found header(size) - Skipped\n" );
 	}
 	else if( (image_length(image) % 0x8000) == 512 )
 	{
-		/* As a last check we'll see if there's exactly 512 bytes extra to this
-		 * image. */
+		/*
+		 * As a last check we'll see if there's exactly 512 bytes extra to this
+		 * image.
+		 */
 		logerror( "Found header(extra) - Skipped\n" );
 	}
 	else
@@ -373,7 +377,8 @@ static int device_load_snes_cart(mess_image *image, mame_file *file)
 	readblocks = 0;
 	if( snes_cart.mode == SNES_MODE_20 )
 	{
-		/* In mode 20, all blocks are 32kb. There are upto 96 blocks, giving a
+		/*
+		 * In mode 20, all blocks are 32kb. There are upto 96 blocks, giving a
 		 * total of 24mbit(3mb) of ROM.
 		 * The first 48 blocks are located in banks 0x00 to 0x2f at address
 		 * 0x8000.  They are mirrored in banks 0x80 to 0xaf.
@@ -391,7 +396,8 @@ static int device_load_snes_cart(mess_image *image, mame_file *file)
 	}
 	else	/* Mode 21 */
 	{
-		/* In mode 21, all blocks are 64kb. There are upto 96 blocks, giving a
+		/*
+		 * In mode 21, all blocks are 64kb. There are upto 96 blocks, giving a
 		 * total of 48mbit(6mb) of ROM.
 		 * The first 64 blocks are located in banks 0xc0 to 0xff. The top 32k of
 		 * each bank is mirrored in banks 0x00 to 0x3f.
@@ -508,7 +514,7 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START( snespal )
 	MDRV_IMPORT_FROM(snes)
 	MDRV_CPU_MODIFY("main")
-//	MDRV_CPU_VBLANK_INT(snes_scanline_interrupt, SNES_MAX_LINES_PAL)
+/* MDRV_CPU_VBLANK_INT(snes_scanline_interrupt, SNES_MAX_LINES_PAL) */
 	MDRV_FRAMES_PER_SECOND(50)
 MACHINE_DRIVER_END
 
@@ -517,14 +523,14 @@ static void snes_cartslot_getinfo(const device_class *devclass, UINT32 state, un
 	/* cartslot */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 		case DEVINFO_INT_MUST_BE_LOADED:				info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:							info->load = device_load_snes_cart; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_FILE_EXTENSIONS:				strcpy(info->s = device_temp_str(), "smc,sfc,fig,swc,u1"); break;
 
 		default:										cartslot_device_getinfo(devclass, state, info); break;
@@ -534,12 +540,6 @@ static void snes_cartslot_getinfo(const device_class *devclass, UINT32 state, un
 SYSTEM_CONFIG_START(snes)
 	CONFIG_DEVICE(snes_cartslot_getinfo)
 SYSTEM_CONFIG_END
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START(snes)
 	ROM_REGION(0x100,           REGION_USER5, 0)		/* IPL ROM */
@@ -555,6 +555,6 @@ ROM_START(snespal)
 	ROM_LOAD("dsp1data.bin", 0x000000, 0x000800, CRC(4b02d66d) SHA1(1534f4403d2a0f68ba6e35186fe7595d33de34b1))
 ROM_END
 
-/*     YEAR  NAME     PARENT  COMPAT  MACHINE  INPUT  INIT  CONFIG  COMPANY     FULLNAME                                      FLAGS */
+/* YEAR  NAME     PARENT  COMPAT  MACHINE  INPUT  INIT  CONFIG  COMPANY     FULLNAME                                      FLAGS */
 CONS( 1989, snes,    0,      0,      snes,    snes,  0,    snes,   "Nintendo", "Super Nintendo Entertainment System (NTSC)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 CONS( 1991, snespal, snes,   0,      snespal, snes,  0,    snes,   "Nintendo", "Super Nintendo Entertainment System (PAL)",  GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )

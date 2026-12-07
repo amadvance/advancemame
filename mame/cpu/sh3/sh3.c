@@ -1,28 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, David Haywood, Jesus Ramos
-/*****************************************************************************
-
-	sh3.c
-
-	Hitachi SH-3 (SH7709S) CPU core, from current MAME:
-	- the instructions of sh.cpp (common SH-2/SH-3/SH-4) and sh4.cpp
-	  (the SH-3/SH-4 ones), by R. Belmont, David Haywood and others;
-	- the exceptions and interrupts of sh4comn.cpp, the timer unit of
-	  sh4tmu.cpp and the SH7709S registers of sh3comn.cpp (R. Belmont);
-	- the SH7709S cache and bus timing of sh7709s.cpp (Jesus Ramos).
-
-	The cycle counts are the ones of MAME's recompiler (sh_fe.cpp), which
-	is what MAME runs the CV1000 with: it is what sets the speed and the
-	slowdowns of the games. Like there, the PC-relative loads (MOV.W/MOV.L
-	@(disp,PC)) and the loads of MAC, LDC.L @Rm+,SR and the exceptions cost
-	no bus cycles, every other data access goes through the cache model.
-
-	The delay slot runs with its own PC (MAME's interpreter runs it with
-	the branch target as PC; MAME's recompiler does it right).
-
-	No FPU (the FPU opcodes do nothing) and no MMU.
-
-*****************************************************************************/
+/*
+ * Hitachi SH-3 (SH7709S) CPU core, from current MAME:
+ * - the instructions of sh.cpp (common SH-2/SH-3/SH-4) and sh4.cpp
+ *   (the SH-3/SH-4 ones), by R. Belmont, David Haywood and others;
+ * - the exceptions and interrupts of sh4comn.cpp, the timer unit of
+ *   sh4tmu.cpp and the SH7709S registers of sh3comn.cpp (R. Belmont);
+ * - the SH7709S cache and bus timing of sh7709s.cpp (Jesus Ramos).
+ *
+ * The cycle counts are the ones of MAME's recompiler (sh_fe.cpp), which
+ * is what MAME runs the CV1000 with: it is what sets the speed and the
+ * slowdowns of the games. Like there, the PC-relative loads (MOV.W/MOV.L
+ * @(disp,PC)) and the loads of MAC, LDC.L @Rm+,SR and the exceptions cost
+ * no bus cycles, every other data access goes through the cache model.
+ *
+ * The delay slot runs with its own PC (MAME's interpreter runs it with
+ * the branch target as PC; MAME's recompiler does it right).
+ *
+ * No FPU (the FPU opcodes do nothing) and no MMU.
+ */
 
 #include <stdio.h>
 #include <string.h>
@@ -129,8 +125,10 @@ typedef struct
 	INT32	irq_line_state[4];
 	int		(*irq_callback)(int irqline);
 
-	/* the internal registers, big endian: 0xfffffe80-0xffffffff and
-	   0x04000000-0x040002ff (physical) */
+	/*
+	 * the internal registers, big endian: 0xfffffe80-0xffffffff and
+	 * 0x04000000-0x040002ff (physical)
+	 */
 	UINT8	regp4[0x180];
 	UINT8	rega1[0x300];
 
@@ -149,10 +147,12 @@ typedef struct
 	UINT8	(*port_r)(int port);
 	void	(*port_w)(int port, UINT8 data);
 
-	/* the cache: the most recently used way of each block (the one with
-	   LRU 3) or CACHE_ASSOC, and its tag (CACHE_NO_TAG for no way or a tag
-	   of 0); kept with cache_lru and cache_tag, rebuilt from them when
-	   the cache is cleared or comes from a state */
+	/*
+	 * the cache: the most recently used way of each block (the one with
+	 * LRU 3) or CACHE_ASSOC, and its tag (CACHE_NO_TAG for no way or a tag
+	 * of 0); kept with cache_lru and cache_tag, rebuilt from them when
+	 * the cache is cleared or comes from a state
+	 */
 	UINT32	cache_mru_tag[CACHE_BLOCKS];
 	UINT8	cache_mru[CACHE_BLOCKS];
 	UINT32	cache_tag[CACHE_BLOCKS][CACHE_ASSOC];
@@ -178,13 +178,17 @@ typedef struct
 static sh3_fastram fastram[SH3_FASTRAM_MAX];
 static int fastram_count;
 
-/* the region of each 64 KB page of the physical space: its index, -1 for
-   none, -2 for a page that is not all in one region (looked for one by one) */
+/*
+ * the region of each 64 KB page of the physical space: its index, -1 for
+ * none, -2 for a page that is not all in one region (looked for one by one)
+ */
 #define FASTRAM_PAGE_SHIFT	16
 static INT8 fastram_page[(AM + 1) >> FASTRAM_PAGE_SHIFT];
 
-/* the recompiler (sh3jit.c): where its code comes from in RAM, one byte
-   per 4-byte granule of the physical address; a write there flushes it */
+/*
+ * the recompiler (sh3jit.c): where its code comes from in RAM, one byte
+ * per 4-byte granule of the physical address; a write there flushes it
+ */
 #define JIT_CODEMAP_SIZE	(1 << 22)
 static UINT8 *jit_codemap;
 static int jit_code_present;
@@ -200,27 +204,27 @@ static void sh3_timer_callback(int which);
 static void sh3_cache_invalidate_penalty(void);
 
 
-/***************************************************************************
-	cycle counts
-***************************************************************************/
-
 static INLINE UINT64 total_cycles(void)
 {
 	return sh3_exec_base + (sh3_exec_cycles - sh3_ICount);
 }
 
-/* the cycle count of the last bus access, kept in 32 bits: relative to
-   sh3_exec_base, or LAST_OP_FAR when it is more than 2^30 cycles away from
-   it. The bus timing only compares the cycles elapsed since that access
-   with small counts, so far is the same as any large count. The exact
-   64-bit value is in sh3.last_op_cycles_lo/hi for the save states, and
-   while far. */
+/*
+ * the cycle count of the last bus access, kept in 32 bits: relative to
+ * sh3_exec_base, or LAST_OP_FAR when it is more than 2^30 cycles away from
+ * it. The bus timing only compares the cycles elapsed since that access
+ * with small counts, so far is the same as any large count. The exact
+ * 64-bit value is in sh3.last_op_cycles_lo/hi for the save states, and
+ * while far.
+ */
 #define LAST_OP_NEAR		(1 << 30)
 #define LAST_OP_FAR			((INT32)0x80000000)
 
-/* the cycles from the last bus access to 'now' (sh3_exec_cycles -
-   sh3_ICount): exact up to 2^30, and at least 2^30 when more (far: 2^31
-   and more) or when the access is ahead */
+/**
+ * The cycles from the last bus access to 'now' (sh3_exec_cycles -
+ * sh3_ICount): exact up to 2^30, and at least 2^30 when more (far: 2^31
+ * and more) or when the access is ahead
+ */
 static INLINE UINT32 elapsed_since_last_op(INT32 now)
 {
 	return (UINT32)now - (UINT32)sh3.last_op_rel;
@@ -241,10 +245,6 @@ static void set_last_op_cycles(UINT64 c)
 	sh3.last_op_rel = (d < -LAST_OP_NEAR || d > LAST_OP_NEAR) ? LAST_OP_FAR : (INT32)d;
 }
 
-
-/***************************************************************************
-	internal registers
-***************************************************************************/
 
 static INLINE UINT8 *reg_ptr(UINT32 a)
 {
@@ -296,10 +296,6 @@ static INLINE void set_reg16(UINT32 a, UINT16 d)
 #define REG_IPRC		0x04000016
 #define REG_SCSSR		0xfffffe88
 
-
-/***************************************************************************
-	exceptions and interrupts (sh4comn.cpp)
-***************************************************************************/
 
 static const int exception_codes[INTC_COUNT] =
 {
@@ -446,7 +442,9 @@ static void exception_process(int exception, UINT32 vector)
 		sh3.sleep_mode = 2;
 }
 
-/* sh4_exception, SH-3 part: interrupts only */
+/**
+ * sh4_exception, SH-3 part: interrupts only
+ */
 static void sh3_exception(int exception)
 {
 	UINT32 intevt;
@@ -505,10 +503,6 @@ static void check_pending_irq(void)
 }
 
 
-/***************************************************************************
-	cache and bus timing (sh7709s.cpp)
-***************************************************************************/
-
 static INLINE int is_cacheable(UINT32 address)
 {
 	UINT32 region = address >> 29;
@@ -520,7 +514,9 @@ static INLINE UINT32 get_area(UINT32 address)
 	return (address & AM) >> 26;
 }
 
-/* hardcoded for the CV1000: area 3 is the SDRAM */
+/**
+ * Hardcoded for the CV1000: area 3 is the SDRAM
+ */
 static INLINE int is_sdram_region(UINT32 address)
 {
 	return get_area(address) == 3;
@@ -659,8 +655,10 @@ static UINT32 cache_line_fetch_count(UINT32 address)
 	return CACHE_LINE_SIZE >> (bcr2_val - 1);
 }
 
-/* the bus state controller registers decoded per area; they only change
-   through writes to 0xffffff60-0xffffff6f, which clear bsc_valid */
+/*
+ * the bus state controller registers decoded per area; they only change
+ * through writes to 0xffffff60-0xffffff6f, which clear bsc_valid
+ */
 static int bsc_valid;
 static UINT32 bsc_wcr1[8], bsc_wcr2[8], bsc_fetch[8], bsc_rcd, bsc_trwl, bsc_tpc;
 
@@ -780,11 +778,13 @@ static UINT32 access_penalty(UINT32 address, int write, INT32 now)
 	return cpu_penalty + (bus_penalty * 2);
 }
 
-/* access_penalty() for a hit in the most recently used way of its block,
-   the most frequent case: the same result without the LRU update (the way
-   is already the most recent one) and the miss path. A tag of 0 can be in
-   more than one way (lines never filled), and cache_access() takes the
-   first one: those go through access_penalty(). */
+/**
+ * access_penalty() for a hit in the most recently used way of its block,
+ * the most frequent case: the same result without the LRU update (the way
+ * is already the most recent one) and the miss path. A tag of 0 can be in
+ * more than one way (lines never filled), and cache_access() takes the
+ * first one: those go through access_penalty().
+ */
 static INLINE UINT32 access_penalty_fast(UINT32 address, int write, INT32 now)
 {
 	if (is_cacheable(address))
@@ -813,8 +813,10 @@ static INLINE UINT32 access_penalty_fast(UINT32 address, int write, INT32 now)
 
 static INLINE void update_access_cycles(UINT32 address, int write)
 {
-	/* the instruction fetch, sampled at the data accesses; the cycle count
-	   stays in locals across the two penalties */
+	/*
+	 * the instruction fetch, sampled at the data accesses; the cycle count
+	 * stays in locals across the two penalties
+	 */
 	INT32 icount = sh3_ICount;
 	INT32 now = sh3_exec_cycles - icount;
 	UINT32 penalty;
@@ -838,8 +840,10 @@ void sh3_update_access_cycles(UINT32 address, int write)
 	update_access_cycles(address, write);
 }
 
-/* a data access of the recompiler: the address is the one of the last
-   access below 0xe0000000 (current MAME doesn't store it for P4) */
+/**
+ * A data access of the recompiler: the address is the one of the last
+ * access below 0xe0000000 (current MAME doesn't store it for P4)
+ */
 static INLINE void data_access_timing(UINT32 address, int write)
 {
 	if (!sh3.cache_timing)
@@ -849,7 +853,9 @@ static INLINE void data_access_timing(UINT32 address, int write)
 	update_access_cycles(sh3.last_access_address, write);
 }
 
-/* CCR write with CF: invalidate the cache */
+/**
+ * CCR write with CF: invalidate the cache
+ */
 static void sh3_cache_invalidate_penalty(void)
 {
 	memset(sh3.cache_tag, 0, sizeof(sh3.cache_tag));
@@ -894,15 +900,13 @@ static void cache_address_array_w(UINT32 offset, UINT32 data)
 }
 
 
-/***************************************************************************
-	timer unit (sh4tmu.cpp)
-***************************************************************************/
-
 static const int tcnt_div[8] = { 4, 16, 64, 256, 1024, 1, 1, 1 };
 
-/* a count from the time left; -1 (an expired timer) gives 0xffffffff on
-   every host, as the conversion does on x86-64 (a double that doesn't fit
-   an unsigned has no defined conversion in C) */
+/**
+ * A count from the time left; -1 (an expired timer) gives 0xffffffff on
+ * every host, as the conversion does on x86-64 (a double that doesn't fit
+ * an unsigned has no defined conversion in C)
+ */
 static UINT32 ticks_left(int which, int tcr)
 {
 	double ret = ((timer_timeleft(sh3.timer[which]) * (double)sh3.pm_clock) / (double)tcnt_div[tcr & 7]) - 1;
@@ -917,15 +921,19 @@ static UINT32 compute_ticks_timer(int which)
 static void timer_recompute(int which)
 {
 	double period = TIME_IN_HZ(sh3.pm_clock) * tcnt_div[sh3.tcr[which] & 7];
-	/* one multiply: a product and a sum would become a fused multiply-add on
-	   some hosts (AArch64, PowerPC) and round differently from x86 */
+	/*
+	 * one multiply: a product and a sum would become a fused multiply-add on
+	 * some hosts (AArch64, PowerPC) and round differently from x86
+	 */
 	timer_adjust(sh3.timer[which], period * ((double)sh3.tcnt[which] + 1.0), which, 0);
 }
 
-/* the timers run on the machine time, as in current MAME: no CPU context
-   here (with one, timer_adjust would start from the CPU's local time, which
-   stays behind while the CPU is suspended by a spin: the timer would then
-   fire again at once, over and over) */
+/**
+ * The timers run on the machine time, as in current MAME: no CPU context
+ * here (with one, timer_adjust would start from the CPU's local time, which
+ * stays behind while the CPU is suspended by a spin: the timer would then
+ * fire again at once, over and over)
+ */
 static void sh3_timer_callback(int which)
 {
 
@@ -987,10 +995,10 @@ static void tcr_w(int which, UINT16 data)
 
 
 
-/***************************************************************************
-	DMA controller (sh4dmac.cpp): the transfer is done at once, the end
-	comes after 2 cycles per unit
-***************************************************************************/
+/*
+ * DMA controller (sh4dmac.cpp): the transfer is done at once, the end
+ * comes after 2 cycles per unit
+ */
 
 #define CHCR_DM		0x0000c000
 #define CHCR_SM		0x00003000
@@ -1048,8 +1056,10 @@ static void dma_transfer(int channel, UINT32 chcr, UINT32 src, UINT32 dst, UINT3
 	switch (size)
 	{
 		case 1:
-			/* to fast RAM, forward (the NAND page reads): the same stores
-			   without looking for the region of each byte */
+			/*
+			 * to fast RAM, forward (the NAND page reads): the same stores
+			 * without looking for the region of each byte
+			 */
 			if (incd == 1 && incs != 2)
 			{
 				sh3_fastram *fd = find_fastram(dst);
@@ -1101,8 +1111,10 @@ static void dma_transfer(int channel, UINT32 chcr, UINT32 src, UINT32 dst, UINT3
 			}
 			break;
 	}
-	/* MAME works on copies: SAR, DAR and DMATCR keep their values until
-	   the end clears DMATCR */
+	/*
+	 * MAME works on copies: SAR, DAR and DMATCR keep their values until
+	 * the end clears DMATCR
+	 */
 }
 
 static void dmac_check(int channel)
@@ -1131,14 +1143,12 @@ static void dmac_check(int channel)
 }
 
 
-/***************************************************************************
-	internal register accesses
-***************************************************************************/
-
-/* the registers with a behaviour, at the width current MAME maps them;
-   the other registers only keep what is written. An access is split over
-   the registers it covers, a part of a register is merged into it, as the
-   memory system of MAME does */
+/*
+ * the registers with a behaviour, at the width current MAME maps them;
+ * the other registers only keep what is written. An access is split over
+ * the registers it covers, a part of a register is merged into it, as the
+ * memory system of MAME does
+ */
 enum
 {
 	SPR_CCR, SPR_WTCNT, SPR_WTCSR, SPR_IPRA, SPR_IPRC, SPR_IRR0, SPR_SCSSR,
@@ -1321,8 +1331,10 @@ static void special_write(int r, UINT32 data)
 	}
 }
 
-/* the value of a special register as stored, to merge a narrower write
-   into (COMBINE_DATA of MAME) */
+/**
+ * The value of a special register as stored, to merge a narrower write
+ * into (COMBINE_DATA of MAME)
+ */
 static UINT32 special_stored(int r)
 {
 	switch (r)
@@ -1443,10 +1455,6 @@ static void internal_write(UINT32 a, UINT32 data, int size)
 }
 
 
-/***************************************************************************
-	memory accesses
-***************************************************************************/
-
 static void fastram_build_pages(void)
 {
 	UINT32 p;
@@ -1506,7 +1514,9 @@ static INLINE sh3_fastram *find_fastram(UINT32 a)
 	return NULL;
 }
 
-/* without the bus timing */
+/**
+ * Without the bus timing
+ */
 static INLINE UINT8 read_byte(UINT32 a)
 {
 	sh3_fastram *f;
@@ -1628,7 +1638,9 @@ static INLINE void write_long(UINT32 a, UINT32 d)
 		cpu_writemem32bedw_dword(a, d);
 }
 
-/* with the bus timing (the accessors of MAME's recompiler) */
+/**
+ * With the bus timing (the accessors of MAME's recompiler)
+ */
 static INLINE UINT8 RB(UINT32 a)
 {
 	UINT8 d = read_byte(a);
@@ -1681,10 +1693,6 @@ static INLINE UINT16 fetch(UINT32 pc)
 	return read_word(pc);
 }
 
-
-/***************************************************************************
-	instructions (sh.cpp, sh4.cpp)
-***************************************************************************/
 
 #define SEXT8(x)	((INT32)(INT8)(x))
 #define SEXT12(x)	(((INT32)((x) << 20)) >> 20)
@@ -1916,7 +1924,9 @@ static INLINE void DIV1(UINT32 m, UINT32 n)
 	SETT_IF(tmp == 0 || tmp == 0x300);
 }
 
-/* the 32 x 32 -> 64 multiply of DMULS/DMULU/MAC.L, as MAME does it */
+/**
+ * The 32 x 32 -> 64 multiply of DMULS/DMULU/MAC.L, as MAME does it
+ */
 static void mul64(UINT32 tempn, UINT32 tempm, UINT32 *hi, UINT32 *lo)
 {
 	UINT32 rn_l = tempn & 0x0000ffff;
@@ -2038,7 +2048,9 @@ static INLINE void LDSMPR(UINT32 m)
 	sh3.r[m] += 4;
 }
 
-/* MAC.L @Rm+,@Rn+ (a C helper in the recompiler: no bus timing) */
+/**
+ * MAC.L @Rm+,@Rn+ (a C helper in the recompiler: no bus timing)
+ */
 static void MAC_L(UINT32 m, UINT32 n)
 {
 	INT32 tempn, tempm;
@@ -2086,7 +2098,9 @@ static void MAC_L(UINT32 m, UINT32 n)
 	sh3_ICount -= 2;
 }
 
-/* MAC.W @Rm+,@Rn+ (a C helper in the recompiler: no bus timing) */
+/**
+ * MAC.W @Rm+,@Rn+ (a C helper in the recompiler: no bus timing)
+ */
 static void MAC_W(UINT32 m, UINT32 n)
 {
 	INT32 tempn, tempm, dest, src, ans;
@@ -2193,7 +2207,9 @@ static INLINE void MOVLL0(UINT32 m, UINT32 n) { sh3.ea = sh3.r[m] + sh3.r[0]; sh
 
 static INLINE void MOVI(UINT32 i, UINT32 n) { sh3.r[n] = SEXT8(i); }
 
-/* PC-relative loads: folded to constants by the recompiler, no bus timing */
+/**
+ * PC-relative loads: folded to constants by the recompiler, no bus timing
+ */
 static INLINE void MOVWI(UINT32 d, UINT32 n)
 {
 	sh3.ea = sh3.pc + (d & 0xff) * 2 + 2;
@@ -2432,8 +2448,9 @@ static INLINE void SLEEP(void)
 		sh3.sleep_mode = 0;
 }
 
-/* SH-3 */
-
+/**
+ * SH-3
+ */
 static INLINE void LDCSR(UINT32 opcode)
 {
 	UINT32 reg = sh3.r[Rn];
@@ -2443,7 +2460,9 @@ static INLINE void LDCSR(UINT32 opcode)
 	exception_recompute();
 }
 
-/* LDC.L @Rm+,SR (a C helper in the recompiler: no bus timing) */
+/**
+ * LDC.L @Rm+,SR (a C helper in the recompiler: no bus timing)
+ */
 static INLINE void LDCMSR(UINT32 opcode)
 {
 	UINT32 old = sh3.sr;
@@ -2548,10 +2567,6 @@ static INLINE UINT32 LOAD_M(UINT32 opcode)
 	return value;
 }
 
-
-/***************************************************************************
-	dispatch
-***************************************************************************/
 
 static void op0000(UINT16 opcode)
 {
@@ -2695,8 +2710,10 @@ static void op0100(UINT16 opcode)
 	}
 }
 
-/* runs one instruction; the cycles past the first are charged here, the
-   cycles of MAME's recompiler (sh_fe.cpp) */
+/**
+ * Runs one instruction; the cycles past the first are charged here, the
+ * cycles of MAME's recompiler (sh_fe.cpp)
+ */
 static void execute_one(UINT16 opcode)
 {
 	switch (opcode >> 12)
@@ -2857,10 +2874,6 @@ static void execute_one(UINT16 opcode)
 #include "sh3jit.c"
 
 
-/***************************************************************************
-	execution
-***************************************************************************/
-
 int sh3_execute(int cycles)
 {
 	/* last_op_rel is relative to sh3_exec_base: carried to the new base */
@@ -2930,13 +2943,11 @@ UINT32 sh3_total_cycles_lo(void)
 	return (UINT32)total_cycles();
 }
 
-/* sleep: when asleep the CPU stops at the SLEEP and burns its cycles; the
-   interrupt that wakes it is taken in the next call */
+/*
+ * sleep: when asleep the CPU stops at the SLEEP and burns its cycles; the
+ * interrupt that wakes it is taken in the next call
+ */
 
-
-/***************************************************************************
-	interface
-***************************************************************************/
 
 void sh3_set_irq_line(int irqline, int state)
 {
@@ -2957,7 +2968,9 @@ void sh3_set_irq_callback(int (*callback)(int irqline))
 	sh3.irq_callback = callback;
 }
 
-/* the saved last access is the exact 64-bit one */
+/**
+ * The saved last access is the exact 64-bit one
+ */
 static void sh3_presave(void)
 {
 	set_last_op_cycles(last_op_cycles());
@@ -3227,7 +3240,7 @@ void sh3be_get_info(UINT32 state, union cpuinfo *info)
 
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(sh3);					break;
 		case CPUINFO_INT_INPUT_LINES:					info->i = 4;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
@@ -3262,7 +3275,7 @@ void sh3be_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + SH3_SPC:			info->i = sh3.spc;						break;
 		case CPUINFO_INT_REGISTER + SH3_EA:				info->i = sh3.ea;						break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_INIT:							info->init = sh3be_init;				break;
 		case CPUINFO_PTR_RESET:							info->reset = sh3be_reset;				break;
 		case CPUINFO_PTR_EXIT:							info->exit = sh3_exit;					break;
@@ -3274,7 +3287,7 @@ void sh3be_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_SET_INFO:						info->setinfo = sh3_set_info;			break;
 		case CPUINFO_PTR_INSTRUCTION_COUNTER:			info->icount = &sh3_ICount;				break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "SH-3 (big endian)"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Hitachi SH-3"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;

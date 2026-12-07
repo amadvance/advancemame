@@ -1,76 +1,72 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-IREM M72 board
-
-driver by Nicola Salmoria
-protection information by Nao
-
-                                   Year Board        Protected?
-R-Type                             1987  M72             N
-Battle Chopper / Mr. Heli          1987  M72             Y
-Ninja Spirit                       1988  M72             Y
-Image Fight                        1988  M72             Y
-Legend of Hero Tonma               1989  M72             Y
-X Multiply                         1989  M72(1)          Y
-Dragon Breed                       1989  M81             N
-Dragon Breed                       1989  M72             Y
-R-Type II                          1989  M82/M84(2)      N
-Major Title                        1990  M84             N
-Hammerin' Harry / Daiku no Gensan  1990  M82(3)          N
-                  Daiku no Gensan  1990  M72(4)          Y
-Pound for Pound                    1990  M85             N
-Air Duel                           1990  M72?            Y
-Cosmic Cop /                       1991  M84             N
-  Gallop - Armed Police Unit       1991  M72             N
-Ken-Go                             1991  ?           Encrypted
-
-(1) different addressing PALs, so different memory map
-(2) rtype2j has M84 written on the board, but it's the same hardware as rtype2
-(3) multiple versions supported, running on different hardware
-(4) normal M72 memory map, but IRQ vectors and sprite control as in X-Multiply
-
-
-TODO:
-- majtitle_gfx_ctrl_w is unknown, it seems to be used to disable rowscroll,
-  and maybe other things
-
-- Maybe there is a layer enable register, e.g. nspirit shows (for an instant)
-  incomplete screens with bad colors when you start a game.
-
-- A lot of unknown I/O writes from the sound CPU in Pound for Pound.
-
-- the sprite chip triggers IRQ1 when it has finished copying the sprite RAM to its
-  private buffer. This isn't implemented (all games have an empty IRQ1 handler).
-  The cpu board also has support for IRQ3 and IRQ4, coming from the external
-  connectors, but I don't think they are used by any game.
-
-IRQ controller
---------------
-The initialization consists of one write to port 0x40 and multiple writes
-(2 or 3) to port 0x42. The first value written to 0x42 is the IRQ vector base.
-Kengo probably has a different controller.
-
-Game      irqbase 0x40  0x42
-----      ------- ----  ----------
-rtype       0x20   17    20 0F
-bchopper     "     "     "
-nspirit      "     "     "
-loht         "     "     "
-rtype2       "     "     "
-airduel      "     "     "
-gallop       "     "     "
-imgfight    0x20   17    20 0F 06
-majtitle     "     "     "
-poundfor    0x20   17    20 0F 0A
-xmultipl    0x08   13    08 0F FA
-dbreed       "     "     "
-hharry       "     "     "
-cosmccop    0x18   --------------
-kengo       0x18   --------------
-
-***************************************************************************/
+/*
+ * IREM M72 board
+ *
+ * driver by Nicola Salmoria
+ * protection information by Nao
+ *
+ *                                    Year Board        Protected?
+ * R-Type                             1987  M72             N
+ * Battle Chopper / Mr. Heli          1987  M72             Y
+ * Ninja Spirit                       1988  M72             Y
+ * Image Fight                        1988  M72             Y
+ * Legend of Hero Tonma               1989  M72             Y
+ * X Multiply                         1989  M72(1)          Y
+ * Dragon Breed                       1989  M81             N
+ * Dragon Breed                       1989  M72             Y
+ * R-Type II                          1989  M82/M84(2)      N
+ * Major Title                        1990  M84             N
+ * Hammerin' Harry / Daiku no Gensan  1990  M82(3)          N
+ *                   Daiku no Gensan  1990  M72(4)          Y
+ * Pound for Pound                    1990  M85             N
+ * Air Duel                           1990  M72?            Y
+ * Cosmic Cop /                       1991  M84             N
+ *   Gallop - Armed Police Unit       1991  M72             N
+ * Ken-Go                             1991  ?           Encrypted
+ *
+ * (1) different addressing PALs, so different memory map
+ * (2) rtype2j has M84 written on the board, but it's the same hardware as rtype2
+ * (3) multiple versions supported, running on different hardware
+ * (4) normal M72 memory map, but IRQ vectors and sprite control as in X-Multiply
+ *
+ * TODO:
+ * - majtitle_gfx_ctrl_w is unknown, it seems to be used to disable rowscroll,
+ *   and maybe other things
+ *
+ * - Maybe there is a layer enable register, e.g. nspirit shows (for an instant)
+ *   incomplete screens with bad colors when you start a game.
+ *
+ * - A lot of unknown I/O writes from the sound CPU in Pound for Pound.
+ *
+ * - the sprite chip triggers IRQ1 when it has finished copying the sprite RAM to its
+ *   private buffer. This isn't implemented (all games have an empty IRQ1 handler).
+ *   The cpu board also has support for IRQ3 and IRQ4, coming from the external
+ *   connectors, but I don't think they are used by any game.
+ *
+ * IRQ controller
+ * The initialization consists of one write to port 0x40 and multiple writes
+ * (2 or 3) to port 0x42. The first value written to 0x42 is the IRQ vector base.
+ * Kengo probably has a different controller.
+ *
+ * Game      irqbase 0x40  0x42
+ * ----      ------- ----  ----------
+ * rtype       0x20   17    20 0F
+ * bchopper     "     "     "
+ * nspirit      "     "     "
+ * loht         "     "     "
+ * rtype2       "     "     "
+ * airduel      "     "     "
+ * gallop       "     "     "
+ * imgfight    0x20   17    20 0F 06
+ * majtitle     "     "     "
+ * poundfor    0x20   17    20 0F 0A
+ * xmultipl    0x08   13    08 0F FA
+ * dbreed       "     "     "
+ * hharry       "     "     "
+ * cosmccop    0x18   --------------
+ * kengo       0x18   --------------
+ */
 
 #include "driver.h"
 #include "machine/irem_cpu.h"
@@ -117,27 +113,23 @@ static UINT8 *protection_ram;
 
 
 
-/***************************************************************************
-
-Sample playback
-
-In the later games, the sound CPU can program the start offset of the PCM
-samples, but it seems the earlier games have them hardcoded somewhere (maybe
-the protection MCU?).
-So, here I provided some tables with the start offset precomputed.
-They could be built automatically in most cases (00 marks the end of a
-sample), but a couple of games (nspirit, loht) have holes in the numbering
-so we would have to do them differently anyway.
-
-Also, some games (dkgenm72, poundfor, airduel, gallop) have an empty NMI
-handler, so the sample playback has to be handled entirely by external
-hardware; we work around that by using (for all games, not just the ones
-without a NMI handler) a NMI interrupt gen that mimics the behaviour of
-the NMI handler in the other games.
-
-***************************************************************************/
-
-
+/**
+ * Sample playback
+ *
+ * In the later games, the sound CPU can program the start offset of the PCM
+ * samples, but it seems the earlier games have them hardcoded somewhere (maybe
+ * the protection MCU?).
+ * So, here I provided some tables with the start offset precomputed.
+ * They could be built automatically in most cases (00 marks the end of a
+ * sample), but a couple of games (nspirit, loht) have holes in the numbering
+ * so we would have to do them differently anyway.
+ *
+ * Also, some games (dkgenm72, poundfor, airduel, gallop) have an empty NMI
+ * handler, so the sample playback has to be handled entirely by external
+ * hardware; we work around that by using (for all games, not just the ones
+ * without a NMI handler) a NMI interrupt gen that mimics the behaviour of
+ * the NMI handler in the other games.
+ */
 static INTERRUPT_GEN(fake_nmi)
 {
 	int sample = m72_sample_r(0);
@@ -214,34 +206,32 @@ static WRITE8_HANDLER( gallop_sample_trigger_w )
 
 
 
-/***************************************************************************
-
-Protection simulation
-
-Most of the games running on this board have an 8751 protection mcu.
-It is not known how it works in detail, however it's pretty clear that it
-shares RAM at b0000-b0fff.
-On startup, the game writes a pattern to the whole RAM, then reads it back
-expecting it to be INVERTED. If it isn't, it reports a RAM error.
-If the RAM passes the test, the program increments every byte up to b0ffb,
-then calls a subroutine at b0000, which has to be provided by the mcu.
-It seems that this routine is not supposed to RET, but instead it should
-jump directly to the game entry point. The routine should also write some
-bytes here and there in RAM (different in every game); those bytes are
-checked at various points during the game, causing a crash if they aren't
-right.
-Note that the program keeps incrementing b0ffe while the game is running,
-maybe this is done to keep the 8751 alive. We don't bother with that.
-
-Finally, to do the ROM test the program asks the mcu to provide the correct
-values. This is done only in service, so doesn't seem to be much of a
-protection. Here we have provided the correct crcs for the available dumps,
-of course there is no guarantee that they are actually good.
-
-All the protection routines below are entirely made up. They get the games
-running, but they have not been derived from the real 8751 code.
-
-***************************************************************************/
+/*
+ * Protection simulation
+ *
+ * Most of the games running on this board have an 8751 protection mcu.
+ * It is not known how it works in detail, however it's pretty clear that it
+ * shares RAM at b0000-b0fff.
+ * On startup, the game writes a pattern to the whole RAM, then reads it back
+ * expecting it to be INVERTED. If it isn't, it reports a RAM error.
+ * If the RAM passes the test, the program increments every byte up to b0ffb,
+ * then calls a subroutine at b0000, which has to be provided by the mcu.
+ * It seems that this routine is not supposed to RET, but instead it should
+ * jump directly to the game entry point. The routine should also write some
+ * bytes here and there in RAM (different in every game); those bytes are
+ * checked at various points during the game, causing a crash if they aren't
+ * right.
+ * Note that the program keeps incrementing b0ffe while the game is running,
+ * maybe this is done to keep the 8751 alive. We don't bother with that.
+ *
+ * Finally, to do the ROM test the program asks the mcu to provide the correct
+ * values. This is done only in service, so doesn't seem to be much of a
+ * protection. Here we have provided the correct crcs for the available dumps,
+ * of course there is no guarantee that they are actually good.
+ *
+ * All the protection routines below are entirely made up. They get the games
+ * running, but they have not been derived from the real 8751 code.
+ */
 
 #define CODE_LEN 96
 #define CRC_LEN 18
@@ -249,27 +239,29 @@ running, but they have not been derived from the real 8751 code.
 /* Battle Chopper / Mr. Heli */
 static UINT8 bchopper_code[CODE_LEN] =
 {
-	0x68,0x00,0xa0,				// push 0a000h
-	0x1f,						// pop ds
-	0xc6,0x06,0x38,0x38,0x53,	// mov [3838h], byte 053h
-	0xc6,0x06,0x3a,0x38,0x41,	// mov [383ah], byte 041h
-	0xc6,0x06,0x3c,0x38,0x4d,	// mov [383ch], byte 04dh
-	0xc6,0x06,0x3e,0x38,0x4f,	// mov [383eh], byte 04fh
-	0xc6,0x06,0x40,0x38,0x54,	// mov [3840h], byte 054h
-	0xc6,0x06,0x42,0x38,0x4f,	// mov [3842h], byte 04fh
-	0x68,0x00,0xb0,				// push 0b000h
-	0x1f,						// pop ds
-	0xc6,0x06,0x00,0x09,0x49^0xff,	// mov [0900h], byte 049h
-	0xc6,0x06,0x00,0x0a,0x49^0xff,	// mov [0a00h], byte 049h
-	0xc6,0x06,0x00,0x0b,0x49^0xff,	// mov [0b00h], byte 049h
-	0xc6,0x06,0x00,0x00,0xcb^0xff,	// mov [0000h], byte 0cbh ; retf : bypass protection check during the game
-	0x68,0x00,0xd0,				// push 0d000h
-	0x1f,						// pop ds
-	// the following is for mrheli only, the game checks for
-	// "This game can only be played in Japan..." message in the video text buffer
-	// the message is nowhere to be found in the ROMs, so has to be displayed by the mcu
-	0xc6,0x06,0x70,0x16,0x77,	// mov [1670h], byte 077h
-	0xea,0x68,0x01,0x40,0x00	// jmp  0040:$0168
+	0x68,0x00,0xa0,				/* push 0a000h */
+	0x1f,						/* pop ds */
+	0xc6,0x06,0x38,0x38,0x53,	/* mov [3838h], byte 053h */
+	0xc6,0x06,0x3a,0x38,0x41,	/* mov [383ah], byte 041h */
+	0xc6,0x06,0x3c,0x38,0x4d,	/* mov [383ch], byte 04dh */
+	0xc6,0x06,0x3e,0x38,0x4f,	/* mov [383eh], byte 04fh */
+	0xc6,0x06,0x40,0x38,0x54,	/* mov [3840h], byte 054h */
+	0xc6,0x06,0x42,0x38,0x4f,	/* mov [3842h], byte 04fh */
+	0x68,0x00,0xb0,				/* push 0b000h */
+	0x1f,						/* pop ds */
+	0xc6,0x06,0x00,0x09,0x49^0xff,	/* mov [0900h], byte 049h */
+	0xc6,0x06,0x00,0x0a,0x49^0xff,	/* mov [0a00h], byte 049h */
+	0xc6,0x06,0x00,0x0b,0x49^0xff,	/* mov [0b00h], byte 049h */
+	0xc6,0x06,0x00,0x00,0xcb^0xff,	/* mov [0000h], byte 0cbh ; retf : bypass protection check during the game */
+	0x68,0x00,0xd0,				/* push 0d000h */
+	0x1f,						/* pop ds */
+	/*
+	 * the following is for mrheli only, the game checks for
+	 * "This game can only be played in Japan..." message in the video text buffer
+	 * the message is nowhere to be found in the ROMs, so has to be displayed by the mcu
+	 */
+	0xc6,0x06,0x70,0x16,0x77,	/* mov [1670h], byte 077h */
+	0xea,0x68,0x01,0x40,0x00	/* jmp  0040:$0168 */
 };
 static UINT8 bchopper_crc[CRC_LEN] =  {	0x1a,0x12,0x5c,0x08, 0x84,0xb6,0x73,0xd1,
 												0x54,0x91,0x94,0xeb, 0x00,0x00 };
@@ -279,27 +271,29 @@ static UINT8 mrheli_crc[CRC_LEN] =	  {	0x24,0x21,0x1f,0x14, 0xf9,0x28,0xfb,0x47,
 /* Ninja Spirit */
 static UINT8 nspirit_code[CODE_LEN] =
 {
-	0x68,0x00,0xa0,				// push 0a000h
-	0x1f,						// pop ds
-	0xc6,0x06,0x38,0x38,0x4e,	// mov [3838h], byte 04eh
-	0xc6,0x06,0x3a,0x38,0x49,	// mov [383ah], byte 049h
-	0xc6,0x06,0x3c,0x38,0x4e,	// mov [383ch], byte 04eh
-	0xc6,0x06,0x3e,0x38,0x44,	// mov [383eh], byte 044h
-	0xc6,0x06,0x40,0x38,0x4f,	// mov [3840h], byte 04fh
-	0xc6,0x06,0x42,0x38,0x55,	// mov [3842h], byte 055h
-	0x68,0x00,0xb0,				// push 0b000h
-	0x1f,						// pop ds
-	0xc6,0x06,0x00,0x09,0x49^0xff,	// mov [0900h], byte 049h
-	0xc6,0x06,0x00,0x0a,0x49^0xff,	// mov [0a00h], byte 049h
-	0xc6,0x06,0x00,0x0b,0x49^0xff,	// mov [0b00h], byte 049h
-	0x68,0x00,0xd0,				// push 0d000h
-	0x1f,						// pop ds
-	// the following is for nspiritj only, the game checks for
-	// "This game can only be played in Japan..." message in the video text buffer
-	// the message is nowhere to be found in the ROMs, so has to be displayed by the mcu
-	0xc6,0x06,0x70,0x16,0x57,	// mov [1670h], byte 057h
-	0xc6,0x06,0x71,0x16,0x00,	// mov [1671h], byte 000h
-	0xea,0x00,0x00,0x40,0x00	// jmp  0040:$0000
+	0x68,0x00,0xa0,				/* push 0a000h */
+	0x1f,						/* pop ds */
+	0xc6,0x06,0x38,0x38,0x4e,	/* mov [3838h], byte 04eh */
+	0xc6,0x06,0x3a,0x38,0x49,	/* mov [383ah], byte 049h */
+	0xc6,0x06,0x3c,0x38,0x4e,	/* mov [383ch], byte 04eh */
+	0xc6,0x06,0x3e,0x38,0x44,	/* mov [383eh], byte 044h */
+	0xc6,0x06,0x40,0x38,0x4f,	/* mov [3840h], byte 04fh */
+	0xc6,0x06,0x42,0x38,0x55,	/* mov [3842h], byte 055h */
+	0x68,0x00,0xb0,				/* push 0b000h */
+	0x1f,						/* pop ds */
+	0xc6,0x06,0x00,0x09,0x49^0xff,	/* mov [0900h], byte 049h */
+	0xc6,0x06,0x00,0x0a,0x49^0xff,	/* mov [0a00h], byte 049h */
+	0xc6,0x06,0x00,0x0b,0x49^0xff,	/* mov [0b00h], byte 049h */
+	0x68,0x00,0xd0,				/* push 0d000h */
+	0x1f,						/* pop ds */
+	/*
+	 * the following is for nspiritj only, the game checks for
+	 * "This game can only be played in Japan..." message in the video text buffer
+	 * the message is nowhere to be found in the ROMs, so has to be displayed by the mcu
+	 */
+	0xc6,0x06,0x70,0x16,0x57,	/* mov [1670h], byte 057h */
+	0xc6,0x06,0x71,0x16,0x00,	/* mov [1671h], byte 000h */
+	0xea,0x00,0x00,0x40,0x00	/* jmp  0040:$0000 */
 };
 static UINT8 nspirit_crc[CRC_LEN] =   {	0xfe,0x94,0x6e,0x4e, 0xc8,0x33,0xa7,0x2d,
 												0xf2,0xa3,0xf9,0xe1, 0xa9,0x6c,0x02,0x95, 0x00,0x00 };
@@ -309,30 +303,32 @@ static UINT8 nspiritj_crc[CRC_LEN] =  {	0x26,0xa3,0xa5,0xe9, 0xc8,0x33,0xa7,0x2d
 /* Image Fight */
 static UINT8 imgfight_code[CODE_LEN] =
 {
-	0x68,0x00,0xa0,				// push 0a000h
-	0x1f,						// pop ds
-	0xc6,0x06,0x38,0x38,0x50,	// mov [3838h], byte 050h
-	0xc6,0x06,0x3a,0x38,0x49,	// mov [383ah], byte 049h
-	0xc6,0x06,0x3c,0x38,0x43,	// mov [383ch], byte 043h
-	0xc6,0x06,0x3e,0x38,0x4b,	// mov [383eh], byte 04bh
-	0xc6,0x06,0x40,0x38,0x45,	// mov [3840h], byte 045h
-	0xc6,0x06,0x42,0x38,0x54,	// mov [3842h], byte 054h
-	0x68,0x00,0xb0,				// push 0b000h
-	0x1f,						// pop ds
-	0xc6,0x06,0x00,0x09,0x49^0xff,	// mov [0900h], byte 049h
-	0xc6,0x06,0x00,0x0a,0x49^0xff,	// mov [0a00h], byte 049h
-	0xc6,0x06,0x00,0x0b,0x49^0xff,	// mov [0b00h], byte 049h
-	0xc6,0x06,0x20,0x09,0x49^0xff,	// mov [0920h], byte 049h
-	0xc6,0x06,0x21,0x09,0x4d^0xff,	// mov [0921h], byte 04dh
-	0xc6,0x06,0x22,0x09,0x41^0xff,	// mov [0922h], byte 041h
-	0xc6,0x06,0x23,0x09,0x47^0xff,	// mov [0923h], byte 047h
-	0x68,0x00,0xd0,				// push 0d000h
-	0x1f,						// pop ds
-	// the game checks for
-	// "This game can only be played in Japan..." message in the video text buffer
-	// the message is nowhere to be found in the ROMs, so has to be displayed by the mcu
-	0xc6,0x06,0xb0,0x1c,0x57,	// mov [1cb0h], byte 057h
-	0xea,0x00,0x00,0x40,0x00	// jmp  0040:$0000
+	0x68,0x00,0xa0,				/* push 0a000h */
+	0x1f,						/* pop ds */
+	0xc6,0x06,0x38,0x38,0x50,	/* mov [3838h], byte 050h */
+	0xc6,0x06,0x3a,0x38,0x49,	/* mov [383ah], byte 049h */
+	0xc6,0x06,0x3c,0x38,0x43,	/* mov [383ch], byte 043h */
+	0xc6,0x06,0x3e,0x38,0x4b,	/* mov [383eh], byte 04bh */
+	0xc6,0x06,0x40,0x38,0x45,	/* mov [3840h], byte 045h */
+	0xc6,0x06,0x42,0x38,0x54,	/* mov [3842h], byte 054h */
+	0x68,0x00,0xb0,				/* push 0b000h */
+	0x1f,						/* pop ds */
+	0xc6,0x06,0x00,0x09,0x49^0xff,	/* mov [0900h], byte 049h */
+	0xc6,0x06,0x00,0x0a,0x49^0xff,	/* mov [0a00h], byte 049h */
+	0xc6,0x06,0x00,0x0b,0x49^0xff,	/* mov [0b00h], byte 049h */
+	0xc6,0x06,0x20,0x09,0x49^0xff,	/* mov [0920h], byte 049h */
+	0xc6,0x06,0x21,0x09,0x4d^0xff,	/* mov [0921h], byte 04dh */
+	0xc6,0x06,0x22,0x09,0x41^0xff,	/* mov [0922h], byte 041h */
+	0xc6,0x06,0x23,0x09,0x47^0xff,	/* mov [0923h], byte 047h */
+	0x68,0x00,0xd0,				/* push 0d000h */
+	0x1f,						/* pop ds */
+	/*
+	 * the game checks for
+	 * "This game can only be played in Japan..." message in the video text buffer
+	 * the message is nowhere to be found in the ROMs, so has to be displayed by the mcu
+	 */
+	0xc6,0x06,0xb0,0x1c,0x57,	/* mov [1cb0h], byte 057h */
+	0xea,0x00,0x00,0x40,0x00	/* jmp  0040:$0000 */
 };
 static UINT8 imgfight_crc[CRC_LEN] =  {	0x7e,0xcc,0xec,0x03, 0x04,0x33,0xb6,0xc5,
 												0xbf,0x37,0x92,0x94, 0x00,0x00 };
@@ -340,18 +336,18 @@ static UINT8 imgfight_crc[CRC_LEN] =  {	0x7e,0xcc,0xec,0x03, 0x04,0x33,0xb6,0xc5
 /* Legend of Hero Tonma */
 static UINT8 loht_code[CODE_LEN] =
 {
-	0x68,0x00,0xa0,				// push 0a000h
-	0x1f,						// pop ds
-	0xc6,0x06,0x3c,0x38,0x47,	// mov [383ch], byte 047h
-	0xc6,0x06,0x3d,0x38,0x47,	// mov [383dh], byte 047h
-	0xc6,0x06,0x42,0x38,0x44,	// mov [3842h], byte 044h
-	0xc6,0x06,0x43,0x38,0x44,	// mov [3843h], byte 044h
-	0x68,0x00,0xb0,				// push 0b000h
-	0x1f,						// pop ds
-	0xc6,0x06,0x00,0x09,0x49^0xff,	// mov [0900h], byte 049h
-	0xc6,0x06,0x00,0x0a,0x49^0xff,	// mov [0a00h], byte 049h
-	0xc6,0x06,0x00,0x0b,0x49^0xff,	// mov [0b00h], byte 049h
-	0xea,0x5d,0x01,0x40,0x00	// jmp  0040:$015d
+	0x68,0x00,0xa0,				/* push 0a000h */
+	0x1f,						/* pop ds */
+	0xc6,0x06,0x3c,0x38,0x47,	/* mov [383ch], byte 047h */
+	0xc6,0x06,0x3d,0x38,0x47,	/* mov [383dh], byte 047h */
+	0xc6,0x06,0x42,0x38,0x44,	/* mov [3842h], byte 044h */
+	0xc6,0x06,0x43,0x38,0x44,	/* mov [3843h], byte 044h */
+	0x68,0x00,0xb0,				/* push 0b000h */
+	0x1f,						/* pop ds */
+	0xc6,0x06,0x00,0x09,0x49^0xff,	/* mov [0900h], byte 049h */
+	0xc6,0x06,0x00,0x0a,0x49^0xff,	/* mov [0a00h], byte 049h */
+	0xc6,0x06,0x00,0x0b,0x49^0xff,	/* mov [0b00h], byte 049h */
+	0xea,0x5d,0x01,0x40,0x00	/* jmp  0040:$015d */
 };
 static UINT8 loht_crc[CRC_LEN] =	  {	0x39,0x00,0x82,0xae, 0x2c,0x9d,0x4b,0x73,
 												0xfb,0xac,0xd4,0x6d, 0x6d,0x5b,0x77,0xc0, 0x00,0x00 };
@@ -359,7 +355,7 @@ static UINT8 loht_crc[CRC_LEN] =	  {	0x39,0x00,0x82,0xae, 0x2c,0x9d,0x4b,0x73,
 /* X Multiply */
 static UINT8 xmultipl_code[CODE_LEN] =
 {
-	0xea,0x30,0x02,0x00,0x0e	// jmp  0e00:$0230
+	0xea,0x30,0x02,0x00,0x0e	/* jmp  0e00:$0230 */
 };
 static UINT8 xmultipl_crc[CRC_LEN] =  {	0x73,0x82,0x4e,0x3f, 0xfc,0x56,0x59,0x06,
 												0x05,0x48,0xa8,0xf4, 0x00,0x00 };
@@ -367,7 +363,7 @@ static UINT8 xmultipl_crc[CRC_LEN] =  {	0x73,0x82,0x4e,0x3f, 0xfc,0x56,0x59,0x06
 /* Dragon Breed */
 static UINT8 dbreed72_code[CODE_LEN] =
 {
-	0xea,0x6c,0x00,0x00,0x00	// jmp  0000:$006c
+	0xea,0x6c,0x00,0x00,0x00	/* jmp  0000:$006c */
 };
 static UINT8 dbreed72_crc[CRC_LEN] =	  {	0xa4,0x96,0x5f,0xc0, 0xab,0x49,0x9f,0x19,
 												0x84,0xe6,0xd6,0xca, 0x00,0x00 };
@@ -375,13 +371,15 @@ static UINT8 dbreed72_crc[CRC_LEN] =	  {	0xa4,0x96,0x5f,0xc0, 0xab,0x49,0x9f,0x1
 /* Air Duel */
 static UINT8 airduel_code[CODE_LEN] =
 {
-	0x68,0x00,0xd0,				// push 0d000h
-	0x1f,						// pop ds
-	// the game checks for
-	// "This game can only be played in Japan..." message in the video text buffer
-	// the message is nowhere to be found in the ROMs, so has to be displayed by the mcu
-	0xc6,0x06,0xc0,0x1c,0x57,	// mov [1cc0h], byte 057h
-	0xea,0x69,0x0b,0x00,0x00	// jmp  0000:$0b69
+	0x68,0x00,0xd0,				/* push 0d000h */
+	0x1f,						/* pop ds */
+	/*
+	 * the game checks for
+	 * "This game can only be played in Japan..." message in the video text buffer
+	 * the message is nowhere to be found in the ROMs, so has to be displayed by the mcu
+	 */
+	0xc6,0x06,0xc0,0x1c,0x57,	/* mov [1cc0h], byte 057h */
+	0xea,0x69,0x0b,0x00,0x00	/* jmp  0000:$0b69 */
 };
 static UINT8 airduel_crc[CRC_LEN] =	  {	0x72,0x9c,0xca,0x85, 0xc9,0x12,0xcc,0xea,
 												0x00,0x00 };
@@ -389,7 +387,7 @@ static UINT8 airduel_crc[CRC_LEN] =	  {	0x72,0x9c,0xca,0x85, 0xc9,0x12,0xcc,0xea
 /* Daiku no Gensan */
 static UINT8 dkgenm72_code[CODE_LEN] =
 {
-	0xea,0x3d,0x00,0x00,0x10	// jmp  1000:$003d
+	0xea,0x3d,0x00,0x00,0x10	/* jmp  1000:$003d */
 };
 static UINT8 dkgenm72_crc[CRC_LEN] =  {	0xc8,0xb4,0xdc,0xf8, 0xd3,0xba,0x48,0xed,
 												0x79,0x08,0x1c,0xb3, 0x00,0x00 };
@@ -581,7 +579,7 @@ static ADDRESS_MAP_START( NAME##_writemem, ADDRESS_SPACE_PROGRAM, 8 )					\
 ADDRESS_MAP_END
 
 
-/*                     ROMSIZE  WORKRAM */
+/* ROMSIZE  WORKRAM */
 CPU1_MEMORY( rtype,    0x40000, 0x40000 )
 CPU1_MEMORY( m72,      0x80000, 0xa0000 )
 CPU1_MEMORY( xmultipl, 0x80000, 0x80000 )
@@ -780,7 +778,7 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x82, 0x83) AM_WRITE(m72_scrollx1_w)
 	AM_RANGE(0x84, 0x85) AM_WRITE(m72_scrolly2_w)
 	AM_RANGE(0x86, 0x87) AM_WRITE(m72_scrollx2_w)
-/*  { 0xc0, 0xc0      trigger sample, filled by init_ function */
+/* { 0xc0, 0xc0      trigger sample, filled by init_ function */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( xmultipl_writeport, ADDRESS_SPACE_IO, 8 )
@@ -793,7 +791,7 @@ static ADDRESS_MAP_START( xmultipl_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x82, 0x83) AM_WRITE(m72_scrollx1_w)
 	AM_RANGE(0x84, 0x85) AM_WRITE(m72_scrolly2_w)
 	AM_RANGE(0x86, 0x87) AM_WRITE(m72_scrollx2_w)
-/*  { 0xc0, 0xc0      trigger sample, filled by init_ function */
+/* { 0xc0, 0xc0      trigger sample, filled by init_ function */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( rtype2_writeport, ADDRESS_SPACE_IO, 8 )
@@ -837,7 +835,6 @@ static ADDRESS_MAP_START( kengo_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x82, 0x83) AM_WRITE(m72_scrollx1_w)
 	AM_RANGE(0x84, 0x85) AM_WRITE(m72_scrolly2_w)
 	AM_RANGE(0x86, 0x87) AM_WRITE(m72_scrollx2_w)
-//AM_RANGE(0x8c, 0x8f) AM_WRITE(MWA8_NOP)   /* ??? */
 ADDRESS_MAP_END
 
 
@@ -984,7 +981,7 @@ INPUT_PORTS_START( rtype )
     /* Coin Mode 1 */
     COIN_MODE_1
     /* Coin Mode 2, not supported yet */
-    // COIN_MODE_2
+    /* COIN_MODE_2 */
 
 	PORT_START
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
@@ -1056,7 +1053,7 @@ INPUT_PORTS_START( rtypep )
     /* Coin Mode 1 */
     COIN_MODE_1
     /* Coin Mode 2, not supported yet */
-    // COIN_MODE_2
+    /* COIN_MODE_2 */
 
 	PORT_START
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
@@ -1127,7 +1124,7 @@ INPUT_PORTS_START( bchopper )
     /* Coin Mode 1 */
     COIN_MODE_1
     /* Coin Mode 2, not supported yet */
-    // COIN_MODE_2
+    /* COIN_MODE_2 */
 
 	PORT_START
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
@@ -1197,7 +1194,7 @@ INPUT_PORTS_START( nspirit )
     /* Coin Mode 1 */
     COIN_MODE_1
     /* Coin Mode 2, not supported yet */
-    // COIN_MODE_2
+    /* COIN_MODE_2 */
 
 	PORT_START
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
@@ -1267,7 +1264,7 @@ INPUT_PORTS_START( imgfight )
     /* Coin Mode 1 */
     COIN_MODE_1
     /* Coin Mode 2, not supported yet */
-    // COIN_MODE_2
+    /* COIN_MODE_2 */
 
 	PORT_START
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
@@ -1334,7 +1331,7 @@ INPUT_PORTS_START( loht )
     /* Coin Mode 1 */
     COIN_MODE_1
     /* Coin Mode 2, not supported yet */
-    // COIN_MODE_2
+    /* COIN_MODE_2 */
 
 	PORT_START
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
@@ -1403,7 +1400,7 @@ INPUT_PORTS_START( xmultipl )
     /* Coin Mode 1 */
     COIN_MODE_1
     /* Coin Mode 2, not supported yet */
-    // COIN_MODE_2
+    /* COIN_MODE_2 */
 
 	PORT_START_TAG("DSW2")
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
@@ -1472,7 +1469,7 @@ INPUT_PORTS_START( dbreed )
     /* Coin Mode 1 */
     COIN_MODE_1
     /* Coin Mode 2, not supported yet */
-    // COIN_MODE_2
+    /* COIN_MODE_2 */
 
 	PORT_START
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
@@ -1540,7 +1537,7 @@ INPUT_PORTS_START( rtype2 )
     /* Coin Mode 1 */
     COIN_MODE_1
     /* Coin Mode 2, not supported yet */
-    // COIN_MODE_2
+    /* COIN_MODE_2 */
 
 	PORT_START
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )
@@ -1644,7 +1641,7 @@ INPUT_PORTS_START( hharry )
 	PORT_DIPSETTING(    0x50, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
 	/* Coin mode 2, not supported yet */
-    // COIN_MODE_2
+    /* COIN_MODE_2 */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( poundfor )
@@ -1727,7 +1724,7 @@ INPUT_PORTS_START( poundfor )
 	PORT_DIPSETTING(    0x50, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
     /* Coin Mode 2, not supported yet */
-    // COIN_MODE_2
+    /* COIN_MODE_2 */
 
 	PORT_START
 	PORT_BIT( 0xffff, 0x0000, IPT_TRACKBALL_X ) PORT_SENSITIVITY(50) PORT_KEYDELTA(30) PORT_PLAYER(1)
@@ -1802,7 +1799,6 @@ INPUT_PORTS_START( airduel )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0xc0, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(    0xd0, DEF_STR( 3C_1C ) )
-//  PORT_DIPSETTING(    0x10, DEF_STR( Free-Play ) )  /* another free play */
 	PORT_DIPSETTING(    0xe0, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x30, DEF_STR( 3C_2C ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( 4C_3C ) )
@@ -1815,7 +1811,7 @@ INPUT_PORTS_START( airduel )
 	PORT_DIPSETTING(    0x50, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
     /* Coin Mode 2, not supported yet */
-    // COIN_MODE_2
+    /* COIN_MODE_2 */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( gallop )
@@ -1896,7 +1892,7 @@ INPUT_PORTS_START( gallop )
 	PORT_DIPSETTING(    0x50, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
 	/* Coin mode 2, not supported yet */
-    // COIN_MODE_2
+    /* COIN_MODE_2 */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( kengo )
@@ -1981,7 +1977,7 @@ INPUT_PORTS_START( kengo )
 	PORT_DIPSETTING(    0x50, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
 	/* Coin mode 2, not supported yet */
-    // COIN_MODE_2
+    /* COIN_MODE_2 */
 INPUT_PORTS_END
 
 
@@ -2214,7 +2210,7 @@ static MACHINE_DRIVER_START( dbreed )
 	/* basic machine hardware */
 	MDRV_CPU_ADD(V30,32000000/4)	/* 16 MHz external freq (8MHz internal) */
 	MDRV_CPU_PROGRAM_MAP(dbreed_readmem,dbreed_writemem)
-	MDRV_CPU_IO_MAP(readport,hharry_writeport)//xmultipl_writeport)
+	MDRV_CPU_IO_MAP(readport,hharry_writeport) /* xmultipl_writeport) */
 	MDRV_CPU_VBLANK_INT(m72_interrupt,256)
 
 	MDRV_CPU_ADD(Z80, 3579545)
@@ -2588,12 +2584,6 @@ static MACHINE_DRIVER_START( kengo )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( rtype )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* Roms located on the M72-ROM-C rom board */

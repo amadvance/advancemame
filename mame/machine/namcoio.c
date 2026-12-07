@@ -1,144 +1,135 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-There is strong evidence that the following Namco custom chips are all
-instances of the same 4-bit MCU, the Fujitsu MB8851 (42-pin DIP package)
-and MB8852 (28-pin DIP), differently programmed.
-
-chip pins function
----- ---- --------
-50XX  28  player score handling (protection)
-51XX  42  I/O (coin management built-in)
-52XX  42  sample playback
-53XX  42  I/O (steering wheel support)
-54XX  28  explosion (noise) generator
-56XX  42  I/O (coin management built-in)
-58XX  42  I/O (coin management built-in)
-62XX  28  I/O and explosion (noise) generator
-
-06XX interface:
----------------
-Galaga                  51XX  ----  ----  54XX
-Bosconian (CPU board)   51XX  ----  50XX  54XX
-Bosconian (Video board) 50XX  52XX  ----  ----
-Xevious                 51XX  ----  50XX  54XX
-Dig Dug                 51XX  53XX  ----  ----
-Pole Position / PP II   51XX  53XX  52XX  54XX
-
-16XX interface:
----------------
-Super Pac Man           56XX  56XX  ----  ----
-Pac & Pal               56XX  ????  ----  ----
-Mappy                   58XX  58XX  ----  ----
-Phozon                  58XX  56XX  ----  ----
-The Tower of Druaga     58XX  56XX  ----  ----
-Grobda                  58XX  56XX  ----  ----
-Dig Dug II              58XX  56XX  ----  ----
-Motos                   56XX  56XX  ----  ----
-Gaplus                  56XX  58XX  62XX  ----
-Gaplus (alt.)           58XX  56XX  62XX  ----
-Libble Rabble           58XX  56XX  56XX  ----
-Toy Pop                 58XX  56XX  56XX  ----
-
-
-Pinouts:
-
-        MB8851                      MB8852
-       +------+                    +------+
-  EXTAL|1   42|Vcc            EXTAL|1   28|Vcc
-   XTAL|2   41|K3        XTAL /STBY|2   27|K3
- /RESET|3   40|K2            /RESET|3   26|K2
-   /IRQ|4   39|K1                O0|4   25|K1
-     SO|5   38|K0                O1|5   24|K0
-     SI|6   37|R15 /STBY         O2|6   23|R10 /IRQ
-/SC /TO|7   36|R14               O3|7   22|R9 /TC
-    /TC|8   35|R13               O4|8   21|R8
-     P0|9   34|R12               O5|9   20|R7
-     P1|10  33|R11               O6|10  19|R6
-     P2|11  32|R10               O7|11  18|R5
-     P3|12  31|R9                R0|12  17|R4
-     O0|13  30|R8                R1|13  16|R3
-     O1|14  29|R7               GND|14  15|R2
-     O2|15  28|R6                  +------+
-     O3|16  27|R5
-     O4|17  26|R4
-     O5|18  25|R3
-     O6|19  24|R2
-     O7|20  23|R1
-    GND|21  22|R0
-       +------+
-
-
-      O  O  R  R  R  K
-50XX  O  O  I     I  I
-54XX  O  O  I  O     I
-62XX  O  O  IO O     I
-
-      P  O  O  R  R  R  R  K
-51XX  O  O  O  I  I  I  I  I
-52XX  O  O  O  I  I  O  O  I
-53XX  O? O  O  I  I  I  I  I
-56XX  O  O  O  I  I  I  IO I
-58XX  O  O  O  I  I  I  IO I
-
-
-For the 52XX, see sound/namco52.c
-
-For the 54XX, see sound/namco54.c
-
-
-Namco custom I/O chips 56XX and 58XX
-(plus an unknown one used only by Pac & Pal - could be "57XX", I guess).
-
-These chips work together with a 16XX, that interfaces them with the buffer
-RAM. Each chip uses 16 nibbles of memory; the 16XX supports up to 4 chips,
-but most games use only 2.
-
-The 56XX and 58XX are pin-to-pin compatible, but not functionally equivalent:
-they provide the same functions, but the command codes and memory addresses
-are different, so they cannot be exchanged.
-
-The devices have 42 pins. There are 16 input lines and 8 output lines to be
-used for I/O.
-
-It is very likely that the chips are standard 4-bit microcontrollers with
-embedded ROM, but it hasn't been determined which type. The closest match
-so far is the Oki MSM6408/MSM6422, but the pinout doesn't match 100%.
-Since the Namco customs appear to be manufactured by Fujitsu, they might be
-MB8851, but I haven't found data sheets nor pinouts for those devices.
-
-
-pin   description
----   -----------
-1     clock (Mappy, Super Pac-Man)
-2     clock (Gaplus; equivalent to the above?)
-3     reset
-4     irq
-5-6   (to/from 16XX) (this is probably a normal I/O port used to synchronize with the 16XX)
-7-8   ?
-9-12  address to r/w from RAM; 12 also goes to the 16XX and acts as r/w line, so
-      the chip can only read from addresses 0-7 and only write to addresses 8-F
-      (this is probably a normal I/O port used for that purpose)
-13-16 out port A
-17-20 out port B
-21    GND
-22-25 in port B
-26-29 in port C
-30-33 in port D
-34-37 (to 16XX) probably data to r/w from RAM
-      (this is probably a normal I/O port used for that purpose)
-38-41 in port A
-42    Vcc
-
-TODO:
-- It's likely that the 56XX and 58XX chips, when in "coin mode", also internally
-  handle outputs for start lamps, coin counters and coin lockout, like the 51XX.
-  Such lines are NOT present in the Mappy and Super Pacman schematics, so they
-  were probably not used for those games, but they might have been used in
-  others (most likely Gaplus).
-
-***************************************************************************/
+/*
+ * There is strong evidence that the following Namco custom chips are all
+ * instances of the same 4-bit MCU, the Fujitsu MB8851 (42-pin DIP package)
+ * and MB8852 (28-pin DIP), differently programmed.
+ *
+ * chip pins function
+ * ---- ---- --------
+ * 50XX  28  player score handling (protection)
+ * 51XX  42  I/O (coin management built-in)
+ * 52XX  42  sample playback
+ * 53XX  42  I/O (steering wheel support)
+ * 54XX  28  explosion (noise) generator
+ * 56XX  42  I/O (coin management built-in)
+ * 58XX  42  I/O (coin management built-in)
+ * 62XX  28  I/O and explosion (noise) generator
+ *
+ * 06XX interface:
+ * Galaga                  51XX  ----  ----  54XX
+ * Bosconian (CPU board)   51XX  ----  50XX  54XX
+ * Bosconian (Video board) 50XX  52XX  ----  ----
+ * Xevious                 51XX  ----  50XX  54XX
+ * Dig Dug                 51XX  53XX  ----  ----
+ * Pole Position / PP II   51XX  53XX  52XX  54XX
+ *
+ * 16XX interface:
+ * Super Pac Man           56XX  56XX  ----  ----
+ * Pac & Pal               56XX  ????  ----  ----
+ * Mappy                   58XX  58XX  ----  ----
+ * Phozon                  58XX  56XX  ----  ----
+ * The Tower of Druaga     58XX  56XX  ----  ----
+ * Grobda                  58XX  56XX  ----  ----
+ * Dig Dug II              58XX  56XX  ----  ----
+ * Motos                   56XX  56XX  ----  ----
+ * Gaplus                  56XX  58XX  62XX  ----
+ * Gaplus (alt.)           58XX  56XX  62XX  ----
+ * Libble Rabble           58XX  56XX  56XX  ----
+ * Toy Pop                 58XX  56XX  56XX  ----
+ *
+ * Pinouts:
+ *
+ *         MB8851                      MB8852
+ *        +------+                    +------+
+ *   EXTAL|1   42|Vcc            EXTAL|1   28|Vcc
+ *    XTAL|2   41|K3        XTAL /STBY|2   27|K3
+ *  /RESET|3   40|K2            /RESET|3   26|K2
+ *    /IRQ|4   39|K1                O0|4   25|K1
+ *      SO|5   38|K0                O1|5   24|K0
+ *      SI|6   37|R15 /STBY         O2|6   23|R10 /IRQ
+ * /SC /TO|7   36|R14               O3|7   22|R9 /TC
+ *     /TC|8   35|R13               O4|8   21|R8
+ *      P0|9   34|R12               O5|9   20|R7
+ *      P1|10  33|R11               O6|10  19|R6
+ *      P2|11  32|R10               O7|11  18|R5
+ *      P3|12  31|R9                R0|12  17|R4
+ *      O0|13  30|R8                R1|13  16|R3
+ *      O1|14  29|R7               GND|14  15|R2
+ *      O2|15  28|R6                  +------+
+ *      O3|16  27|R5
+ *      O4|17  26|R4
+ *      O5|18  25|R3
+ *      O6|19  24|R2
+ *      O7|20  23|R1
+ *     GND|21  22|R0
+ *        +------+
+ *
+ *       O  O  R  R  R  K
+ * 50XX  O  O  I     I  I
+ * 54XX  O  O  I  O     I
+ * 62XX  O  O  IO O     I
+ *
+ *       P  O  O  R  R  R  R  K
+ * 51XX  O  O  O  I  I  I  I  I
+ * 52XX  O  O  O  I  I  O  O  I
+ * 53XX  O? O  O  I  I  I  I  I
+ * 56XX  O  O  O  I  I  I  IO I
+ * 58XX  O  O  O  I  I  I  IO I
+ *
+ * For the 52XX, see sound/namco52.c
+ *
+ * For the 54XX, see sound/namco54.c
+ *
+ * Namco custom I/O chips 56XX and 58XX
+ * (plus an unknown one used only by Pac & Pal - could be "57XX", I guess).
+ *
+ * These chips work together with a 16XX, that interfaces them with the buffer
+ * RAM. Each chip uses 16 nibbles of memory; the 16XX supports up to 4 chips,
+ * but most games use only 2.
+ *
+ * The 56XX and 58XX are pin-to-pin compatible, but not functionally equivalent:
+ * they provide the same functions, but the command codes and memory addresses
+ * are different, so they cannot be exchanged.
+ *
+ * The devices have 42 pins. There are 16 input lines and 8 output lines to be
+ * used for I/O.
+ *
+ * It is very likely that the chips are standard 4-bit microcontrollers with
+ * embedded ROM, but it hasn't been determined which type. The closest match
+ * so far is the Oki MSM6408/MSM6422, but the pinout doesn't match 100%.
+ * Since the Namco customs appear to be manufactured by Fujitsu, they might be
+ * MB8851, but I haven't found data sheets nor pinouts for those devices.
+ *
+ * pin   description
+ * ---   -----------
+ * 1     clock (Mappy, Super Pac-Man)
+ * 2     clock (Gaplus; equivalent to the above?)
+ * 3     reset
+ * 4     irq
+ * 5-6   (to/from 16XX) (this is probably a normal I/O port used to synchronize with the 16XX)
+ * 7-8   ?
+ * 9-12  address to r/w from RAM; 12 also goes to the 16XX and acts as r/w line, so
+ *       the chip can only read from addresses 0-7 and only write to addresses 8-F
+ *       (this is probably a normal I/O port used for that purpose)
+ * 13-16 out port A
+ * 17-20 out port B
+ * 21    GND
+ * 22-25 in port B
+ * 26-29 in port C
+ * 30-33 in port D
+ * 34-37 (to 16XX) probably data to r/w from RAM
+ *       (this is probably a normal I/O port used for that purpose)
+ * 38-41 in port A
+ * 42    Vcc
+ *
+ * TODO:
+ * - It's likely that the 56XX and 58XX chips, when in "coin mode", also internally
+ *   handle outputs for start lamps, coin counters and coin lockout, like the 51XX.
+ *   Such lines are NOT present in the Mappy and Super Pacman schematics, so they
+ *   were probably not used for those games, but they might have been used in
+ *   others (most likely Gaplus).
+ */
 
 #include "driver.h"
 #include "machine/namcoio.h"
@@ -160,7 +151,7 @@ struct namcoio
 	INT32 coins_per_cred[2];
 	INT32 creds_per_coin[2];
 	INT32 in_count;
-	INT32 mode,coincred_mode,remap_joy;	// for 51XX
+	INT32 mode,coincred_mode,remap_joy;	/* for 51XX */
 };
 
 static struct namcoio io[MAX_NAMCOIO];
@@ -176,139 +167,137 @@ static WRITE8_HANDLER( nop_w ) { }
 
 
 /*
-50XX
-Bosconian scoring info
-
-I/O controller command 64h update Score[Player[chip]][chip] values: (set by game code)
-
-60h = switch to player 1
-68h = switch to player 2
-
-80h =    5  (Xevious startup check)
-81h =   10  Asteroid
-82h =   15? (Battles Xevious bootleg)
-83h =   20  Cosmo-Mine
-84h =   25? (Battles Xevious bootleg)
-85h =   30? (Battles Xevious bootleg)
-86h =   40? (Battles Xevious bootleg)
-87h =   50  I-Type
-88h =   60  P-Type
-89h =   70  E-Type
-8ah =   80? (Battles Xevious bootleg)
-8bh =   90? (Battles Xevious bootleg)
-8ch =  100? (Battles Xevious bootleg)
-8Dh =  200  Spy Ship
-8eh =  300? (Battles Xevious bootleg)
-8fh =  500? (Battles Xevious bootleg)
-
-90h =   50? (guess)
-91h =  100          2nd CPU protection check
-92h =  150? (guess)
-93h =  200  Bonus & 2nd CPU protection check
-94h =  250? (guess)
-95h =  300  Bonus & 2nd CPU protection check
-96h =  400  Bonus & 2nd CPU protection check
-97h =  500          2nd CPU protection check
-98h =  600  Bonus & 2nd CPU protection check
-99h =  700          2nd CPU protection check
-9Ah =  800  Bonus & 2nd CPU protection check
-9bh =  900          2nd CPU protection check
-9ch = 1000? (guess)
-9dh = 2000? (guess)
-9eh = 3000? (guess)
-9fh = 5000? (guess)
-
-A0h =  500  I-Type Formation
-A1h = 1000  P-Type Formation
-A2h = 1500  E-Type Formation
-A3h = 2000  Bonus
-A4h = 2500? (guess)
-A5h = 3000  Bonus
-A6h = 4000  Bonus
-A7h = 5000  Bonus
-A8h = 6000  Bonus
-A9h = 7000  Bonus
-Aah = 8000? (guess)
-Abh = 9000? (guess)
-Ach =10000? (guess)
-Adh =20000? (guess)
-Aeh =30000? (guess)
-Afh =50000? (guess)
-
-b0h =   10? (guess)
-b1h =   20? (guess)
-b2h =   30? (guess)
-b3h =   40? (guess)
-b4h =   50? (guess)
-b5h =   60? (guess)
-b6h =   80? (guess)
-B7h =  100  I-Type Leader
-B8h =  120  P-Type Leader
-B9h =  140  E-Type Leader
-bah =  160? (guess)
-bbh =  180? (guess)
-bch =  200? (guess)
-bdh =  400? (guess)
-beh =  600? (guess)
-bfh = 1000? (guess)
-
-E0h =   15? (Battles Xevious bootleg)
-E1h =   30? (Battles Xevious bootleg)
-E2h =   45? (Battles Xevious bootleg)
-E3h =   60? (Battles Xevious bootleg)
-E4h =   75? (Battles Xevious bootleg)
-E5h =   90  (Xevious startup check)
-E6h =  120? (Battles Xevious bootleg)
-E7h =  150? (Battles Xevious bootleg)
-E8h =  180? (Battles Xevious bootleg)
-E9h =  210? (Battles Xevious bootleg)
-Eah =  240? (Battles Xevious bootleg)
-Ebh =  270? (Battles Xevious bootleg)
-Ech =  300? (Battles Xevious bootleg)
-Edh =  600? (Battles Xevious bootleg)
-Eeh =  900? (Battles Xevious bootleg)
-Efh = 1000? (Battles Xevious bootleg)
-
-Bonuses are given at the end of a round if the game is set to auto
-difficulty and the round is completed on one life. Bonus values are:
-
- 100x3  95h
- 100x4  96h
- 100x8  9Ah
- 200x4  96h,96h
- 200x8  9Ah,9Ah
- 300x8  A3h,96h
- 400x8  A5h,93h
- 500x8  A3h,A3h
- 600x8  A6h,9Ah
- 700x8  A7h,98h
- 800x8  A8h,96h
- 900x8  A9h,93h
-1000x8  A6h,A6h
-
-
-I/O controller command 84h set bonus values: (set by game code)
-
-Byte 0: always 10h
-Byte 1: indicator (20h=first bonus, 30h=interval bonus, others=unknown)
-Byte 2: BCD Score[Player[chip]][chip] (--ss----)
-Byte 3: BCD Score[Player[chip]][chip] (----ss--)
-Byte 4: BCD Score[Player[chip]][chip] (------ss)
-
-Indicator values 20h and 30h are sent once during startup based upon
-the dip switch settings, other values are sent during gameplay.
-The default bonus setting is 20000, 70000, and every 70000.
-
-
-I/O controller command 94h read Score[Player[chip]][chip] returned value: (read by game code)
-
-Byte 0: BCD Score[Player[chip]][chip] (fs------) and flags
-Byte 1: BCD Score[Player[chip]][chip] (--ss----)
-Byte 2: BCD Score[Player[chip]][chip] (----ss--)
-Byte 3: BCD Score[Player[chip]][chip] (------ss)
-
-Flags: 80h=high score, 40h=first bonus, 20h=interval bonus
-*/
+ * 50XX
+ * Bosconian scoring info
+ *
+ * I/O controller command 64h update Score[Player[chip]][chip] values: (set by game code)
+ *
+ * 60h = switch to player 1
+ * 68h = switch to player 2
+ *
+ * 80h =    5  (Xevious startup check)
+ * 81h =   10  Asteroid
+ * 82h =   15? (Battles Xevious bootleg)
+ * 83h =   20  Cosmo-Mine
+ * 84h =   25? (Battles Xevious bootleg)
+ * 85h =   30? (Battles Xevious bootleg)
+ * 86h =   40? (Battles Xevious bootleg)
+ * 87h =   50  I-Type
+ * 88h =   60  P-Type
+ * 89h =   70  E-Type
+ * 8ah =   80? (Battles Xevious bootleg)
+ * 8bh =   90? (Battles Xevious bootleg)
+ * 8ch =  100? (Battles Xevious bootleg)
+ * 8Dh =  200  Spy Ship
+ * 8eh =  300? (Battles Xevious bootleg)
+ * 8fh =  500? (Battles Xevious bootleg)
+ *
+ * 90h =   50? (guess)
+ * 91h =  100          2nd CPU protection check
+ * 92h =  150? (guess)
+ * 93h =  200  Bonus & 2nd CPU protection check
+ * 94h =  250? (guess)
+ * 95h =  300  Bonus & 2nd CPU protection check
+ * 96h =  400  Bonus & 2nd CPU protection check
+ * 97h =  500          2nd CPU protection check
+ * 98h =  600  Bonus & 2nd CPU protection check
+ * 99h =  700          2nd CPU protection check
+ * 9Ah =  800  Bonus & 2nd CPU protection check
+ * 9bh =  900          2nd CPU protection check
+ * 9ch = 1000? (guess)
+ * 9dh = 2000? (guess)
+ * 9eh = 3000? (guess)
+ * 9fh = 5000? (guess)
+ *
+ * A0h =  500  I-Type Formation
+ * A1h = 1000  P-Type Formation
+ * A2h = 1500  E-Type Formation
+ * A3h = 2000  Bonus
+ * A4h = 2500? (guess)
+ * A5h = 3000  Bonus
+ * A6h = 4000  Bonus
+ * A7h = 5000  Bonus
+ * A8h = 6000  Bonus
+ * A9h = 7000  Bonus
+ * Aah = 8000? (guess)
+ * Abh = 9000? (guess)
+ * Ach =10000? (guess)
+ * Adh =20000? (guess)
+ * Aeh =30000? (guess)
+ * Afh =50000? (guess)
+ *
+ * b0h =   10? (guess)
+ * b1h =   20? (guess)
+ * b2h =   30? (guess)
+ * b3h =   40? (guess)
+ * b4h =   50? (guess)
+ * b5h =   60? (guess)
+ * b6h =   80? (guess)
+ * B7h =  100  I-Type Leader
+ * B8h =  120  P-Type Leader
+ * B9h =  140  E-Type Leader
+ * bah =  160? (guess)
+ * bbh =  180? (guess)
+ * bch =  200? (guess)
+ * bdh =  400? (guess)
+ * beh =  600? (guess)
+ * bfh = 1000? (guess)
+ *
+ * E0h =   15? (Battles Xevious bootleg)
+ * E1h =   30? (Battles Xevious bootleg)
+ * E2h =   45? (Battles Xevious bootleg)
+ * E3h =   60? (Battles Xevious bootleg)
+ * E4h =   75? (Battles Xevious bootleg)
+ * E5h =   90  (Xevious startup check)
+ * E6h =  120? (Battles Xevious bootleg)
+ * E7h =  150? (Battles Xevious bootleg)
+ * E8h =  180? (Battles Xevious bootleg)
+ * E9h =  210? (Battles Xevious bootleg)
+ * Eah =  240? (Battles Xevious bootleg)
+ * Ebh =  270? (Battles Xevious bootleg)
+ * Ech =  300? (Battles Xevious bootleg)
+ * Edh =  600? (Battles Xevious bootleg)
+ * Eeh =  900? (Battles Xevious bootleg)
+ * Efh = 1000? (Battles Xevious bootleg)
+ *
+ * Bonuses are given at the end of a round if the game is set to auto
+ * difficulty and the round is completed on one life. Bonus values are:
+ *
+ *  100x3  95h
+ *  100x4  96h
+ *  100x8  9Ah
+ *  200x4  96h,96h
+ *  200x8  9Ah,9Ah
+ *  300x8  A3h,96h
+ *  400x8  A5h,93h
+ *  500x8  A3h,A3h
+ *  600x8  A6h,9Ah
+ *  700x8  A7h,98h
+ *  800x8  A8h,96h
+ *  900x8  A9h,93h
+ * 1000x8  A6h,A6h
+ *
+ * I/O controller command 84h set bonus values: (set by game code)
+ *
+ * Byte 0: always 10h
+ * Byte 1: indicator (20h=first bonus, 30h=interval bonus, others=unknown)
+ * Byte 2: BCD Score[Player[chip]][chip] (--ss----)
+ * Byte 3: BCD Score[Player[chip]][chip] (----ss--)
+ * Byte 4: BCD Score[Player[chip]][chip] (------ss)
+ *
+ * Indicator values 20h and 30h are sent once during startup based upon
+ * the dip switch settings, other values are sent during gameplay.
+ * The default bonus setting is 20000, 70000, and every 70000.
+ *
+ * I/O controller command 94h read Score[Player[chip]][chip] returned value: (read by game code)
+ *
+ * Byte 0: BCD Score[Player[chip]][chip] (fs------) and flags
+ * Byte 1: BCD Score[Player[chip]][chip] (--ss----)
+ * Byte 2: BCD Score[Player[chip]][chip] (----ss--)
+ * Byte 3: BCD Score[Player[chip]][chip] (------ss)
+ *
+ * Flags: 80h=high score, 40h=first bonus, 20h=interval bonus
+ */
 
 #define MAX_50XX 2
 
@@ -546,20 +535,19 @@ UINT8 namcoio_50XX_read(int chipnum)
 
 
 
-/*
-51XX
-
-commands:
-00: nop
-01 + 4 arguments: set coinage (xevious, possibly because of a bug, is different)
-02: go in "credit" mode and enable start buttons
-03: disable joystick remapping
-04: enable joystick remapping
-05: go in "switch" mode
-06: nop
-07: nop
-*/
-
+/**
+ * 51XX
+ *
+ * commands:
+ * 00: nop
+ * 01 + 4 arguments: set coinage (xevious, possibly because of a bug, is different)
+ * 02: go in "credit" mode and enable start buttons
+ * 03: disable joystick remapping
+ * 04: enable joystick remapping
+ * 05: go in "switch" mode
+ * 06: nop
+ * 07: nop
+ */
 void namcoio_51XX_write(int chip,int data)
 {
 	data &= 0x07;
@@ -582,10 +570,10 @@ void namcoio_51XX_write(int chip,int data)
 	{
 		switch (data)
 		{
-			case 0:	// nop
+			case 0:	/* nop */
 				break;
 
-			case 1:	// set coinage
+			case 1:	/* set coinage */
 				io[chip].coincred_mode = 4;
 				/* this is a good time to reset the credits counter */
 				io[chip].credits = 0;
@@ -614,20 +602,20 @@ void namcoio_51XX_write(int chip,int data)
 				}
 				break;
 
-			case 2:	// go in "credits" mode and enable start buttons
+			case 2:	/* go in "credits" mode and enable start buttons */
 				io[chip].mode = 1;
 				io[chip].in_count = 0;
 				break;
 
-			case 3:	// disable joystick remapping
+			case 3:	/* disable joystick remapping */
 				io[chip].remap_joy = 0;
 				break;
 
-			case 4:	// enable joystick remapping
+			case 4:	/* enable joystick remapping */
 				io[chip].remap_joy = 1;
 				break;
 
-			case 5:	// go in "switch" mode
+			case 5:	/* go in "switch" mode */
 				io[chip].mode = 0;
 				io[chip].in_count = 0;
 				break;
@@ -640,23 +628,24 @@ void namcoio_51XX_write(int chip,int data)
 }
 
 
-/* joystick input mapping
-
-  The joystick is parsed and a number corresponding to the direction is returned,
-  according to the following table:
-
-          0
-        7   1
-      6   8   2
-        5   3
-          4
-
-  The values for directions impossible to obtain on a joystick have not been
-  verified on Namco original hardware, but they are the same in all the bootlegs,
-  so we can assume they are right.
-*/
+/*
+ * joystick input mapping
+ *
+ * The joystick is parsed and a number corresponding to the direction is returned,
+ * according to the following table:
+ *
+ *         0
+ *       7   1
+ *     6   8   2
+ *       5   3
+ *         4
+ *
+ * The values for directions impossible to obtain on a joystick have not been
+ * verified on Namco original hardware, but they are the same in all the bootlegs,
+ * so we can assume they are right.
+ */
 static int joy_map[16] =
-/*  LDRU, LDR, LDU,  LD, LRU, LR,  LU,    L, DRU,  DR,  DU,   D,  RU,   R,   U, center */
+/* LDRU, LDR, LDU,  LD, LRU, LR,  LU,    L, DRU,  DR,  DU,   D,  RU,   R,   U, center */
 {	 0xf, 0xe, 0xd, 0x5, 0xc, 0x9, 0x7, 0x6, 0xb, 0x3, 0xa, 0x4, 0x1, 0x2, 0x0, 0x8 };
 
 
@@ -673,7 +662,7 @@ UINT8 namcoio_51XX_read(int chip)
 			default:
 			case 0: return READ_PORT(0) | (READ_PORT(1) << 4);
 			case 1: return READ_PORT(2) | (READ_PORT(3) << 4);
-			case 2: return 0;	// nothing?
+			case 2: return 0;	/* nothing? */
 		}
 	}
 	else	/* credits mode */
@@ -681,7 +670,7 @@ UINT8 namcoio_51XX_read(int chip)
 		switch ((io[chip].in_count++) % 3)
 		{
 			default:
-			case 0:	// number of credits in BCD format
+			case 0:	/* number of credits in BCD format */
 				{
 					int in,toggle;
 
@@ -693,16 +682,16 @@ UINT8 namcoio_51XX_read(int chip)
 					{
 						if (io[chip].credits >= 99)
 						{
-							WRITE_PORT(1,1);	// coin lockout
+							WRITE_PORT(1,1);	/* coin lockout */
 						}
 						else
 						{
-							WRITE_PORT(1,0);	// coin lockout
+							WRITE_PORT(1,0);	/* coin lockout */
 							/* check if the user inserted a coin */
 							if (toggle & in & 0x10)
 							{
 								io[chip].coins[0]++;
-								WRITE_PORT(0,0x04);	// coin counter
+								WRITE_PORT(0,0x04);	/* coin counter */
 								WRITE_PORT(0,0x0c);
 								if (io[chip].coins[0] >= io[chip].coins_per_cred[0])
 								{
@@ -713,7 +702,7 @@ UINT8 namcoio_51XX_read(int chip)
 							if (toggle & in & 0x20)
 							{
 								io[chip].coins[1]++;
-								WRITE_PORT(0,0x08);	// coin counter
+								WRITE_PORT(0,0x08);	/* coin counter */
 								WRITE_PORT(0,0x0c);
 								if (io[chip].coins[1] >= io[chip].coins_per_cred[1])
 								{
@@ -727,18 +716,18 @@ UINT8 namcoio_51XX_read(int chip)
 							}
 						}
 					}
-					else io[chip].credits = 100;	// free play
+					else io[chip].credits = 100;	/* free play */
 
 					if (io[chip].mode == 1)
 					{
 						int on = (cpu_getcurrentframe() & 0x10) >> 4;
 
 						if (io[chip].credits >= 2)
-							WRITE_PORT(0,0x0c | 3*on);	// lamps
+							WRITE_PORT(0,0x0c | 3*on);	/* lamps */
 						else if (io[chip].credits >= 1)
-							WRITE_PORT(0,0x0c | 2*on);	// lamps
+							WRITE_PORT(0,0x0c | 2*on);	/* lamps */
 						else
-							WRITE_PORT(0,0x0c);	// lamps off
+							WRITE_PORT(0,0x0c);	/* lamps off */
 
 						/* check for 1 player start button */
 						if (toggle & in & 0x04)
@@ -747,7 +736,7 @@ UINT8 namcoio_51XX_read(int chip)
 							{
 								io[chip].credits--;
 								io[chip].mode = 2;
-								WRITE_PORT(0,0x0c);	// lamps off
+								WRITE_PORT(0,0x0c);	/* lamps off */
 							}
 						}
 						/* check for 2 players start button */
@@ -757,7 +746,7 @@ UINT8 namcoio_51XX_read(int chip)
 							{
 								io[chip].credits -= 2;
 								io[chip].mode = 2;
-								WRITE_PORT(0,0x0c);	// lamps off
+								WRITE_PORT(0,0x0c);	/* lamps off */
 							}
 						}
 					}
@@ -810,8 +799,6 @@ UINT8 namcoio_51XX_read(int chip)
 }
 
 
-/***************************************************************************/
-
 
 UINT8 namcoio_ram[MAX_NAMCOIO * 16];
 
@@ -827,7 +814,7 @@ static void handle_coins(int chip,int swap)
 	int button;
 
 
-	val = ~READ_PORT(0);	// pins 38-41
+	val = ~READ_PORT(0);	/* pins 38-41 */
 	toggled = val ^ io[chip].lastcoins;
 	io[chip].lastcoins = val;
 
@@ -859,13 +846,13 @@ static void handle_coins(int chip,int swap)
 		credit_add = 1;
 	}
 
-	val = ~READ_PORT(3);	// pins 30-33
+	val = ~READ_PORT(3);	/* pins 30-33 */
 	toggled = val ^ io[chip].lastbuttons;
 	io[chip].lastbuttons = val;
 
 	/* check start buttons, only if the game allows */
 	if (IORAM_READ(9) == 0)
-	// the other argument is IORAM_READ(10) = 1, meaning unknown
+	/* the other argument is IORAM_READ(10) = 1, meaning unknown */
 	{
 		if (val & toggled & 0x04)
 		{
@@ -879,16 +866,16 @@ static void handle_coins(int chip,int swap)
 
 	io[chip].credits += credit_add - credit_sub;
 
-	IORAM_WRITE(0 ^ swap, io[chip].credits / 10);	// BCD credits
-	IORAM_WRITE(1 ^ swap, io[chip].credits % 10);	// BCD credits
-	IORAM_WRITE(2 ^ swap, credit_add);	// credit increment (coin inputs)
-	IORAM_WRITE(3 ^ swap, credit_sub);	// credit decrement (start buttons)
-	IORAM_WRITE(4, ~READ_PORT(1));	// pins 22-25
+	IORAM_WRITE(0 ^ swap, io[chip].credits / 10);	/* BCD credits */
+	IORAM_WRITE(1 ^ swap, io[chip].credits % 10);	/* BCD credits */
+	IORAM_WRITE(2 ^ swap, credit_add);	/* credit increment (coin inputs) */
+	IORAM_WRITE(3 ^ swap, credit_sub);	/* credit decrement (start buttons) */
+	IORAM_WRITE(4, ~READ_PORT(1));	/* pins 22-25 */
 	button = ((val & 0x05) << 1) | (val & toggled & 0x05);
-	IORAM_WRITE(5, button);	// pins 30 & 32 normal and impulse
-	IORAM_WRITE(6, ~READ_PORT(2));	// pins 26-29
+	IORAM_WRITE(5, button);	/* pins 30 & 32 normal and impulse */
+	IORAM_WRITE(6, ~READ_PORT(2));	/* pins 26-29 */
 	button = (val & 0x0a) | ((val & toggled & 0x0a) >> 1);
-	IORAM_WRITE(7, button);	// pins 31 & 33 normal and impulse
+	IORAM_WRITE(7, button);	/* pins 31 & 33 normal and impulse */
 }
 
 
@@ -901,51 +888,57 @@ static void namco_customio_56XX_run(int chip)
 
 	switch (IORAM_READ(8))
 	{
-		case 0:	// nop?
+		case 0:	/* nop? */
 			break;
 
-		case 1:	// read switch inputs
-			IORAM_WRITE(0, ~READ_PORT(0));	// pins 38-41
-			IORAM_WRITE(1, ~READ_PORT(1));	// pins 22-25
-			IORAM_WRITE(2, ~READ_PORT(2));	// pins 26-29
-			IORAM_WRITE(3, ~READ_PORT(3));	// pins 30-33
+		case 1:	/* read switch inputs */
+			IORAM_WRITE(0, ~READ_PORT(0));	/* pins 38-41 */
+			IORAM_WRITE(1, ~READ_PORT(1));	/* pins 22-25 */
+			IORAM_WRITE(2, ~READ_PORT(2));	/* pins 26-29 */
+			IORAM_WRITE(3, ~READ_PORT(3));	/* pins 30-33 */
 
 
-			WRITE_PORT(0,IORAM_READ(9));	// output to pins 13-16 (motos, pacnpal, gaplus)
-			WRITE_PORT(1,IORAM_READ(10));	// output to pins 17-20 (gaplus)
+			WRITE_PORT(0,IORAM_READ(9));	/* output to pins 13-16 (motos, pacnpal, gaplus) */
+			WRITE_PORT(1,IORAM_READ(10));	/* output to pins 17-20 (gaplus) */
 			break;
 
-		case 2:	// initialize coinage settings
+		case 2:	/* initialize coinage settings */
 			io[chip].coins_per_cred[0] = IORAM_READ(9);
 			io[chip].creds_per_coin[0] = IORAM_READ(10);
 			io[chip].coins_per_cred[1] = IORAM_READ(11);
 			io[chip].creds_per_coin[1] = IORAM_READ(12);
-			// IORAM_READ(13) = 1; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
-			// IORAM_READ(14) = 1; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
-			// IORAM_READ(15) = 0; meaning unknown
+			/*
+			 * IORAM_READ(13) = 1; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
+			 * IORAM_READ(14) = 1; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
+			 * IORAM_READ(15) = 0; meaning unknown
+			 */
 			break;
 
-		case 4:	// druaga, digdug chip #1: read dip switches and inputs
-				// superpac chip #0: process coin and start inputs, read switch inputs
+		case 4:	/* druaga, digdug chip #1: read dip switches and inputs */
+				/* superpac chip #0: process coin and start inputs, read switch inputs */
 			handle_coins(chip,0);
 			break;
 
-		case 7:	// bootup check (liblrabl only)
+		case 7:	/* bootup check (liblrabl only) */
 			{
-				// liblrabl chip #1: 9-15 = f 1 2 3 4 0 0, expects 2 = e
-				// liblrabl chip #2: 9-15 = 0 1 4 5 5 0 0, expects 7 = 6
+				/*
+				 * liblrabl chip #1: 9-15 = f 1 2 3 4 0 0, expects 2 = e
+				 * liblrabl chip #2: 9-15 = 0 1 4 5 5 0 0, expects 7 = 6
+				 */
 				IORAM_WRITE(2,0xe);
 				IORAM_WRITE(7,0x6);
 			}
 			break;
 
-		case 8:	// bootup check
+		case 8:	/* bootup check */
 			{
 				int i,sum;
 
-				// superpac: 9-15 = f f f f f f f, expects 0-1 = 6 9. 0x69 = f+f+f+f+f+f+f.
-				// motos:    9-15 = f f f f f f f, expects 0-1 = 6 9. 0x69 = f+f+f+f+f+f+f.
-				// phozon:   9-15 = 1 2 3 4 5 6 7, expects 0-1 = 1 c. 0x1c = 1+2+3+4+5+6+7
+				/*
+				 * superpac: 9-15 = f f f f f f f, expects 0-1 = 6 9. 0x69 = f+f+f+f+f+f+f.
+				 * motos:    9-15 = f f f f f f f, expects 0-1 = 6 9. 0x69 = f+f+f+f+f+f+f.
+				 * phozon:   9-15 = 1 2 3 4 5 6 7, expects 0-1 = 1 c. 0x1c = 1+2+3+4+5+6+7
+				 */
 				sum = 0;
 				for (i = 9;i < 16;i++)
 					sum += IORAM_READ(i);
@@ -954,17 +947,17 @@ static void namco_customio_56XX_run(int chip)
 			}
 			break;
 
-		case 9:	// read dip switches and inputs
-			WRITE_PORT(0,0);	// set pin 13 = 0
-			IORAM_WRITE(0, ~READ_PORT(0));	// pins 38-41, pin 13 = 0
-			IORAM_WRITE(2, ~READ_PORT(1));	// pins 22-25, pin 13 = 0
-			IORAM_WRITE(4, ~READ_PORT(2));	// pins 26-29, pin 13 = 0
-			IORAM_WRITE(6, ~READ_PORT(3));	// pins 30-33, pin 13 = 0
-			WRITE_PORT(0,1);	// set pin 13 = 1
-			IORAM_WRITE(1, ~READ_PORT(0));	// pins 38-41, pin 13 = 1
-			IORAM_WRITE(3, ~READ_PORT(1));	// pins 22-25, pin 13 = 1
-			IORAM_WRITE(5, ~READ_PORT(2));	// pins 26-29, pin 13 = 1
-			IORAM_WRITE(7, ~READ_PORT(3));	// pins 30-33, pin 13 = 1
+		case 9:	/* read dip switches and inputs */
+			WRITE_PORT(0,0);	/* set pin 13 = 0 */
+			IORAM_WRITE(0, ~READ_PORT(0));	/* pins 38-41, pin 13 = 0 */
+			IORAM_WRITE(2, ~READ_PORT(1));	/* pins 22-25, pin 13 = 0 */
+			IORAM_WRITE(4, ~READ_PORT(2));	/* pins 26-29, pin 13 = 0 */
+			IORAM_WRITE(6, ~READ_PORT(3));	/* pins 30-33, pin 13 = 0 */
+			WRITE_PORT(0,1);	/* set pin 13 = 1 */
+			IORAM_WRITE(1, ~READ_PORT(0));	/* pins 38-41, pin 13 = 1 */
+			IORAM_WRITE(3, ~READ_PORT(1));	/* pins 22-25, pin 13 = 1 */
+			IORAM_WRITE(5, ~READ_PORT(2));	/* pins 26-29, pin 13 = 1 */
+			IORAM_WRITE(7, ~READ_PORT(3));	/* pins 30-33, pin 13 = 1 */
 			break;
 
 		default:
@@ -982,14 +975,14 @@ static void namco_customio_pacnpal_run(int chip)
 
 	switch (IORAM_READ(8))
 	{
-		case 0:	// nop?
+		case 0:	/* nop? */
 			break;
 
-		case 3:	// pacnpal chip #1: read dip switches and inputs
-			IORAM_WRITE(4, ~READ_PORT(0));	// pins 38-41, pin 13 = 0 ?
-			IORAM_WRITE(5, ~READ_PORT(2));	// pins 26-29 ?
-			IORAM_WRITE(6, ~READ_PORT(1));	// pins 22-25 ?
-			IORAM_WRITE(7, ~READ_PORT(3));	// pins 30-33
+		case 3:	/* pacnpal chip #1: read dip switches and inputs */
+			IORAM_WRITE(4, ~READ_PORT(0));	/* pins 38-41, pin 13 = 0 ? */
+			IORAM_WRITE(5, ~READ_PORT(2));	/* pins 26-29 ? */
+			IORAM_WRITE(6, ~READ_PORT(1));	/* pins 22-25 ? */
+			IORAM_WRITE(7, ~READ_PORT(3));	/* pins 30-33 */
 			break;
 
 		default:
@@ -1007,61 +1000,64 @@ static void namco_customio_58XX_run(int chip)
 
 	switch (IORAM_READ(8))
 	{
-		case 0:	// nop?
+		case 0:	/* nop? */
 			break;
 
-		case 1:	// read switch inputs
-			IORAM_WRITE(4, ~READ_PORT(0));	// pins 38-41
-			IORAM_WRITE(5, ~READ_PORT(1));	// pins 22-25
-			IORAM_WRITE(6, ~READ_PORT(2));	// pins 26-29
-			IORAM_WRITE(7, ~READ_PORT(3));	// pins 30-33
+		case 1:	/* read switch inputs */
+			IORAM_WRITE(4, ~READ_PORT(0));	/* pins 38-41 */
+			IORAM_WRITE(5, ~READ_PORT(1));	/* pins 22-25 */
+			IORAM_WRITE(6, ~READ_PORT(2));	/* pins 26-29 */
+			IORAM_WRITE(7, ~READ_PORT(3));	/* pins 30-33 */
 
 
-			WRITE_PORT(0,IORAM_READ(9));	// output to pins 13-16 (toypop)
-			WRITE_PORT(1,IORAM_READ(10));	// output to pins 17-20 (toypop)
+			WRITE_PORT(0,IORAM_READ(9));	/* output to pins 13-16 (toypop) */
+			WRITE_PORT(1,IORAM_READ(10));	/* output to pins 17-20 (toypop) */
 			break;
 
-		case 2:	// initialize coinage settings
+		case 2:	/* initialize coinage settings */
 			io[chip].coins_per_cred[0] = IORAM_READ(9);
 			io[chip].creds_per_coin[0] = IORAM_READ(10);
 			io[chip].coins_per_cred[1] = IORAM_READ(11);
 			io[chip].creds_per_coin[1] = IORAM_READ(12);
-			// IORAM_READ(13) = 1; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
-			// IORAM_READ(14) = 0; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
-			// IORAM_READ(15) = 0; meaning unknown
+			/*
+			 * IORAM_READ(13) = 1; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
+			 * IORAM_READ(14) = 0; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
+			 * IORAM_READ(15) = 0; meaning unknown
+			 */
 			break;
 
-		case 3:	// process coin and start inputs, read switch inputs
+		case 3:	/* process coin and start inputs, read switch inputs */
 			handle_coins(chip,2);
 			break;
 
-		case 4:	// read dip switches and inputs
-			WRITE_PORT(0,0);	// set pin 13 = 0
-			IORAM_WRITE(0, ~READ_PORT(0));	// pins 38-41, pin 13 = 0
-			IORAM_WRITE(2, ~READ_PORT(1));	// pins 22-25, pin 13 = 0
-			IORAM_WRITE(4, ~READ_PORT(2));	// pins 26-29, pin 13 = 0
-			IORAM_WRITE(6, ~READ_PORT(3));	// pins 30-33, pin 13 = 0
-			WRITE_PORT(0,1);	// set pin 13 = 1
-			IORAM_WRITE(1, ~READ_PORT(0));	// pins 38-41, pin 13 = 1
-			IORAM_WRITE(3, ~READ_PORT(1));	// pins 22-25, pin 13 = 1
-			IORAM_WRITE(5, ~READ_PORT(2));	// pins 26-29, pin 13 = 1
-			IORAM_WRITE(7, ~READ_PORT(3));	// pins 30-33, pin 13 = 1
+		case 4:	/* read dip switches and inputs */
+			WRITE_PORT(0,0);	/* set pin 13 = 0 */
+			IORAM_WRITE(0, ~READ_PORT(0));	/* pins 38-41, pin 13 = 0 */
+			IORAM_WRITE(2, ~READ_PORT(1));	/* pins 22-25, pin 13 = 0 */
+			IORAM_WRITE(4, ~READ_PORT(2));	/* pins 26-29, pin 13 = 0 */
+			IORAM_WRITE(6, ~READ_PORT(3));	/* pins 30-33, pin 13 = 0 */
+			WRITE_PORT(0,1);	/* set pin 13 = 1 */
+			IORAM_WRITE(1, ~READ_PORT(0));	/* pins 38-41, pin 13 = 1 */
+			IORAM_WRITE(3, ~READ_PORT(1));	/* pins 22-25, pin 13 = 1 */
+			IORAM_WRITE(5, ~READ_PORT(2));	/* pins 26-29, pin 13 = 1 */
+			IORAM_WRITE(7, ~READ_PORT(3));	/* pins 30-33, pin 13 = 1 */
 			break;
 
-		case 5:	// bootup check
-			/* mode 5 values are checked against these numbers during power up
-               mappy:  9-15 = 3 6 5 f a c e, expects 1-7 =   8 4 6 e d 9 d
-               grobda: 9-15 = 2 3 4 5 6 7 8, expects 2 = f and 6 = c
-               phozon: 9-15 = 0 1 2 3 4 5 6, expects 0-7 = 0 2 3 4 5 6 c a
-               gaplus: 9-15 = f f f f f f f, expects 0-1 = f f
-
-               This has been determined to be the result of repeated XORs,
-               controlled by a 7-bit LFSR. The following algorithm should be
-               equivalent to the original one (though probably less efficient).
-               The first nibble of the result however is uncertain. It is usually
-               0, but in some cases it toggles between 0 and F. We use a kludge
-               to give Gaplus the F it expects.
-            */
+		case 5:	/* bootup check */
+			/*
+			 * mode 5 values are checked against these numbers during power up
+			 * mappy:  9-15 = 3 6 5 f a c e, expects 1-7 =   8 4 6 e d 9 d
+			 * grobda: 9-15 = 2 3 4 5 6 7 8, expects 2 = f and 6 = c
+			 * phozon: 9-15 = 0 1 2 3 4 5 6, expects 0-7 = 0 2 3 4 5 6 c a
+			 * gaplus: 9-15 = f f f f f f f, expects 0-1 = f f
+			 *
+			 * This has been determined to be the result of repeated XORs,
+			 * controlled by a 7-bit LFSR. The following algorithm should be
+			 * equivalent to the original one (though probably less efficient).
+			 * The first nibble of the result however is uncertain. It is usually
+			 * 0, but in some cases it toggles between 0 and F. We use a kludge
+			 * to give Gaplus the F it expects.
+			 */
 			{
 				int i,n,rng,seed;
 				#define NEXT(n) ((((n) & 1) ? (n) ^ 0x90 : (n)) >> 1)
@@ -1079,7 +1075,7 @@ static void namco_customio_58XX_run(int chip)
 					rng = seed;
 					if (rng & 1) { n ^= ~IORAM_READ(11); }
 					rng = NEXT(rng);
-					seed = rng;	// save state for next loop
+					seed = rng;	/* save state for next loop */
 					if (rng & 1) { n ^= ~IORAM_READ(10); }
 					rng = NEXT(rng);
 					if (rng & 1) { n ^= ~IORAM_READ(9); }
@@ -1109,7 +1105,7 @@ static void namco_customio_58XX_run(int chip)
 
 READ8_HANDLER( namcoio_r )
 {
-	// RAM is 4-bit wide; Pac & Pal requires the | 0xf0 otherwise Easter egg doesn't work
+	/* RAM is 4-bit wide; Pac & Pal requires the | 0xf0 otherwise Easter egg doesn't work */
 	offset &= 0x3f;
 
 #if VERBOSE
@@ -1122,7 +1118,7 @@ READ8_HANDLER( namcoio_r )
 WRITE8_HANDLER( namcoio_w )
 {
 	offset &= 0x3f;
-	data &= 0x0f;	// RAM is 4-bit wide
+	data &= 0x0f;	/* RAM is 4-bit wide */
 
 #if VERBOSE
 	logerror("%04x: I/O write %d: offset %d = %02x\n", activecpu_get_pc(), offset / 16, offset & 0x0f, data);
@@ -1285,9 +1281,9 @@ static UINT8 namcoio_53XX_polepos_read(int chip)
 
 	switch ((io[chip].in_count++) % 8)
 	{
-		case 0: return READ_PORT(0) | (READ_PORT(1) << 4);	// steering
-		case 4: return READ_PORT(2) | (READ_PORT(3) << 4);	// dip switches
-		default: return 0xff;	// polepos2 hangs if 0 is returned
+		case 0: return READ_PORT(0) | (READ_PORT(1) << 4);	/* steering */
+		case 4: return READ_PORT(2) | (READ_PORT(3) << 4);	/* dip switches */
+		default: return 0xff;	/* polepos2 hangs if 0 is returned */
 	}
 }
 

@@ -1,18 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
+/*
+ * Cinematronics vector hardware
+ */
 
-    Cinematronics vector hardware
-
-*************************************************************************/
-
-
-/*----------- defined in drivers/cinemat.c -----------*/
 
 MACHINE_RESET( cinemat );
 
-
-/*----------- defined in sndhrdw/cinemat.c -----------*/
 
 WRITE8_HANDLER( cinemat_sound_control_w );
 
@@ -33,8 +27,6 @@ MACHINE_DRIVER_EXTERN( wotwc_sound );
 MACHINE_DRIVER_EXTERN( demon_sound );
 MACHINE_DRIVER_EXTERN( qb3_sound );
 
-
-/*----------- defined in vidhrdw/cinemat.c -----------*/
 
 void cinemat_vector_callback(INT16 sx, INT16 sy, INT16 ex, INT16 ey, UINT8 shift);
 WRITE8_HANDLER(cinemat_vector_control_w);

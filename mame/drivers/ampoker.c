@@ -1,40 +1,36 @@
 // license:BSD-3-Clause
 // copyright-holders:Roberto Fresca
 /*
-    American Poker
-
-    WB 5300 IS SAME AS Winbond WF19054 and YM2149F (AY891X?)
-
-    CPU TMPZ84C00AP OR LH0080A
-
-    XTAL 6.000
-
-    1 DIP x 8
-
-    RAM 6116
-
-    LH 5116D X2
-
-    ---
-
-    Crystal 6.000 MHz
-    CPU         Sharp LH0080B Z80B-CPU 9241 1 B
-    Sound       OKI M5255 9203
-    RAM         2x TMM2015AP-15 (2048x8)
-    PAL         PAL?????16VE??? 022J????  P.M.REG
-    PROM        Philips N82S147AN PTH6708 9518nl
-    EPROM       Intel D27128-4 T8180760S
-                AMD AM27C512-205DC 916LADL
-    Chip?       Sanyo ?????
-
-    7 unmarked chips
-
-    ---
-
-    AGEMAME driver by Curt Coder
-
-Any fixes for this driver should be forwarded to the AGEMAME forum at (http://www.mameworld.info)
-*/
+ *     American Poker
+ *
+ *     WB 5300 IS SAME AS Winbond WF19054 and YM2149F (AY891X?)
+ *
+ *     CPU TMPZ84C00AP OR LH0080A
+ *
+ *     XTAL 6.000
+ *
+ *     1 DIP x 8
+ *
+ *     RAM 6116
+ *
+ *     LH 5116D X2
+ *
+ *     Crystal 6.000 MHz
+ *     CPU         Sharp LH0080B Z80B-CPU 9241 1 B
+ *     Sound       OKI M5255 9203
+ *     RAM         2x TMM2015AP-15 (2048x8)
+ *     PAL         PAL?????16VE??? 022J????  P.M.REG
+ *     PROM        Philips N82S147AN PTH6708 9518nl
+ *     EPROM       Intel D27128-4 T8180760S
+ *                 AMD AM27C512-205DC 916LADL
+ *     Chip?       Sanyo ?????
+ *
+ *     7 unmarked chips
+ *
+ *     AGEMAME driver by Curt Coder
+ *
+ * Any fixes for this driver should be forwarded to the AGEMAME forum at (http://www.mameworld.info)
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -85,7 +81,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( ampoker2_io_map, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-//  AM_RANGE(0x00, 0x1f) AM_WRITENOP
+/* AM_RANGE(0x00, 0x1f) AM_WRITENOP */
 	AM_RANGE(0x10, 0x10) AM_READ(input_port_0_r)
 	AM_RANGE(0x11, 0x11) AM_READ(input_port_1_r)
 	AM_RANGE(0x12, 0x12) AM_READ(input_port_2_r)
@@ -94,8 +90,10 @@ static ADDRESS_MAP_START( ampoker2_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x15, 0x15) AM_READ(input_port_5_r)
 	AM_RANGE(0x16, 0x16) AM_READ(input_port_6_r)
 	AM_RANGE(0x17, 0x17) AM_READ(input_port_7_r)
-//  AM_RANGE(0x21, 0x21) AM_WRITENOP
-//  AM_RANGE(0x30, 0x39) AM_WRITENOP
+/*
+ * AM_RANGE(0x21, 0x21) AM_WRITENOP
+ * AM_RANGE(0x30, 0x39) AM_WRITENOP
+ */
 ADDRESS_MAP_END
 
 INPUT_PORTS_START( ampoker2 )
@@ -277,24 +275,24 @@ static const gfx_decode gfxdecodeinfo[] =
 
 static struct AY8910interface ay8910_interface =
 {
-input_port_3_r,	//
-input_port_4_r,	//
+input_port_3_r,
+input_port_4_r,
 0,
 0
 };
 
 static MACHINE_DRIVER_START( ampoker2 )
-	// basic machine hardware
-	MDRV_CPU_ADD(Z80, 6000000/2)	//???
+	/* basic machine hardware */
+	MDRV_CPU_ADD(Z80, 6000000/2)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(ampoker2_map, 0)
 	MDRV_CPU_IO_MAP(ampoker2_io_map, 0)
-	//MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
+	/* MDRV_CPU_VBLANK_INT(irq0_line_hold, 1) */
 	MDRV_CPU_PERIODIC_INT(irq0_line_hold, TIME_IN_HZ(1))
 
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 64*8-1, 0*8, 32*8-1)
@@ -306,7 +304,7 @@ static MACHINE_DRIVER_START( ampoker2 )
 	MDRV_VIDEO_START(ampoker2)
 	MDRV_VIDEO_UPDATE(ampoker2)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 	MDRV_SOUND_ADD(AY8910,12000000/12)
 	MDRV_SOUND_CONFIG(ay8910_interface)
@@ -338,7 +336,7 @@ ROM_END
 ROM_START( ampokr2b )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "poker9.003", 0x4000, 0x8000, CRC(a31221fc) SHA1(4a8bdd8ce8d5bff7e7cfc4ae91e27c1d366dc54d) )
-	ROM_COPY( REGION_CPU1, 0x8000, 0x0000, 0x4000 ) // poker9.003 contains the 16K halves swapped around
+	ROM_COPY( REGION_CPU1, 0x8000, 0x0000, 0x4000 ) /* poker9.003 contains the 16K halves swapped around */
 	ROM_LOAD( "poker9.002", 0x8000, 0x4000, CRC(bfde5bce) SHA1(c7c7ca2268694015e8ec673e8fa5c48043086d3f) )
 
 	ROM_REGION( 0x4000, REGION_GFX1, ROMREGION_DISPOSE )
@@ -348,8 +346,8 @@ ROM_END
 ROM_START( ampokr2c )
 	ROM_REGION( 0x14000, REGION_CPU1, 0 )
 	ROM_LOAD( "poker7.001", 0x0000, 0x10000, CRC(eca16b9e) SHA1(5063d733721457ab3b08caafbe8d33b2cbe4f88b) )
-	ROM_COPY( REGION_CPU1, 0x4000, 0x0000, 0x4000 ) // poker7.001 contains the 1st and 2nd 16K quarters swapped
-	ROM_COPY( REGION_CPU1, 0x0000, 0x4000, 0x4000 ) // poker7.001 contains the 1st and 2nd 16K quarters swapped
+	ROM_COPY( REGION_CPU1, 0x4000, 0x0000, 0x4000 ) /* poker7.001 contains the 1st and 2nd 16K quarters swapped */
+	ROM_COPY( REGION_CPU1, 0x0000, 0x4000, 0x4000 ) /* poker7.001 contains the 1st and 2nd 16K quarters swapped */
 
 	ROM_REGION( 0x4000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "poker7.002", 0x0000, 0x4000, CRC(65bccb40) SHA1(75f154a2aaf9f9be62e0e1dd8cbe630b9ea0145c) )

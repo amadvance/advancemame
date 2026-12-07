@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Farfetch'd, R. Belmont
-/****************************************************************/
-/* Structure defining all callbacks for different architectures */
-/****************************************************************/
+/*
+ * Structure defining all callbacks for different architectures
+ */
 
 struct cpu_info {
 	UINT8  (*mr8) (offs_t address);
@@ -26,9 +26,7 @@ struct cpu_info {
 
 
 
-/*****************************************************************/
 /* Memory accesses for 16-bit data bus, 24-bit address bus (V60) */
-/*****************************************************************/
 
 #define MemRead8_16		program_read_byte_16le
 #define MemWrite8_16	program_write_byte_16le
@@ -86,9 +84,7 @@ static void MemWrite32_16(offs_t address, UINT32 data)
 }
 
 
-/***************************************************************/
 /* Port accesses for 16-bit data bus, 24-bit address bus (V60) */
-/***************************************************************/
 
 #define PortRead8_16		io_read_byte_16le
 #define PortWrite8_16		io_write_byte_16le
@@ -147,10 +143,9 @@ static void PortWrite32_16(offs_t address, UINT32 data)
 
 
 
-/*****************************************************************/
-/* Opcode accesses for 16-bit data bus, 24-bit address bus (V60) */
-/*****************************************************************/
-
+/**
+ * Opcode accesses for 16-bit data bus, 24-bit address bus (V60)
+ */
 static UINT8 OpRead8_16(offs_t address)
 {
 	return cpu_readop(BYTE_XOR_LE(address));
@@ -174,9 +169,7 @@ static void ChangePC_16(offs_t pc)
 
 
 
-/*****************************************************************/
 /* Memory accesses for 32-bit data bus, 32-bit address bus (V70) */
-/*****************************************************************/
 
 #define MemRead8_32		program_read_byte_32le
 #define MemWrite8_32	program_write_byte_32le
@@ -239,9 +232,7 @@ static void MemWrite32_32(offs_t address, UINT32 data)
 
 
 
-/***************************************************************/
 /* Port accesses for 32-bit data bus, 32-bit address bus (V70) */
-/***************************************************************/
 
 #define PortRead8_32		io_read_byte_32le
 #define PortWrite8_32		io_write_byte_32le
@@ -308,10 +299,9 @@ static void PortWrite32_32(offs_t address, UINT32 data)
 
 
 
-/*****************************************************************/
-/* Opcode accesses for 32-bit data bus, 32-bit address bus (V60) */
-/*****************************************************************/
-
+/**
+ * Opcode accesses for 32-bit data bus, 32-bit address bus (V60)
+ */
 static UINT8 OpRead8_32(offs_t address)
 {
 	return cpu_readop(BYTE4_XOR_LE(address));
@@ -335,10 +325,6 @@ static void ChangePC_32(offs_t pc)
 
 
 
-/************************************************/
-/* Structures pointing to various I/O functions */
-/************************************************/
-
 static struct cpu_info v60_i =
 {
 	MemRead8_16,  MemWrite8_16,  MemRead16_16,  MemWrite16_16,  MemRead32_16,  MemWrite32_16,
@@ -358,10 +344,6 @@ static struct cpu_info v70_i =
 };
 
 
-
-/**************************************/
-/* Macro shorthands for I/O functions */
-/**************************************/
 
 #define MemRead8    v60.info.mr8
 #define MemWrite8   v60.info.mw8

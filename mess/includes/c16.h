@@ -115,9 +115,11 @@
 #define IEC9ON ((input_port_8_r(0)&7)==1)
 
 #define SIDCARD ((input_port_9_r(0)&0x80))
-// a lot of c64 software has been converted to c16
-// these oftenly still produce the commands for the sid chip at 0xd400
-// with following hack you can hear these sounds
+/*
+ * a lot of c64 software has been converted to c16
+ * these oftenly still produce the commands for the sid chip at 0xd400
+ * with following hack you can hear these sounds
+ */
 #define SIDCARD_HACK ((input_port_9_r(0)&0x40))
 
 #define C16_PAL ((input_port_9_r(0)&0x10)==0)

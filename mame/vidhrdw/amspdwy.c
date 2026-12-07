@@ -1,18 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-
-                            -= American Speedway =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-- 8x8 4 Color Tiles (with 8 palettes) used for both:
-
-    - 1 256x256 non scrolling layer
-    - 64 (32?) Sprites
-
-***************************************************************************/
+/*
+ *                             -= American Speedway =-
+ *
+ *                     driver by   Luca Elia (l.elia@tin.it)
+ *
+ * - 8x8 4 Color Tiles (with 8 palettes) used for both:
+ *
+ *     - 1 256x256 non scrolling layer
+ *     - 64 (32?) Sprites
+ */
 #include "driver.h"
 
 /* Variables only used here: */
@@ -33,19 +30,16 @@ WRITE8_HANDLER( amspdwy_flipscreen_w )
 	flip_screen_set( flip );
 }
 
-/***************************************************************************
-
-                        Callbacks for the TileMap code
-
-                              [ Tiles Format ]
-
-    Videoram:   76543210    Code Low Bits
-    Colorram:   765-----
-                ---43---    Code High Bits
-                -----210    Color
-
-***************************************************************************/
-
+/**
+ *                     Callbacks for the TileMap code
+ *
+ *                           [ Tiles Format ]
+ *
+ * Videoram:   76543210    Code Low Bits
+ * Colorram:   765-----
+ *             ---43---    Code High Bits
+ *             -----210    Color
+ */
 static void get_tile_info( int tile_index )
 {
 	UINT8 code	=	videoram[ tile_index ];
@@ -76,7 +70,9 @@ WRITE8_HANDLER( amspdwy_colorram_w )
 }
 
 
-/* logical (col,row) -> memory offset */
+/**
+ * Logical (col,row) -> memory offset
+ */
 UINT32 tilemap_scan_cols_back( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
 {
 	return col*num_rows + (num_rows - row - 1);
@@ -94,24 +90,21 @@ VIDEO_START( amspdwy )
 
 
 
-/***************************************************************************
-
-                                Sprites Drawing
-
-Offset:     Format:     Value:
-
-0                       Y
-1                       X
-2                       Code Low Bits
-3           7-------    Flip X
-            -6------    Flip Y
-            --5-----
-            ---4----    ?
-            ----3---    Code High Bit?
-            -----210    Color
-
-***************************************************************************/
-
+/**
+ *                                 Sprites Drawing
+ *
+ * Offset:     Format:     Value:
+ *
+ * 0                       Y
+ * 1                       X
+ * 2                       Code Low Bits
+ * 3           7-------    Flip X
+ *             -6------    Flip Y
+ *             --5-----
+ *             ---4----    ?
+ *             ----3---    Code High Bit?
+ *             -----210    Color
+ */
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
 	int i;
@@ -134,7 +127,7 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		}
 
 		drawgfx(bitmap,Machine->gfx[0],
-//              code + ((attr & 0x18)<<5),
+/* code + ((attr & 0x18)<<5), */
 				code + ((attr & 0x08)<<5),
 				attr,
 				flipx, flipy,
@@ -145,12 +138,6 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 
 
-
-/***************************************************************************
-
-                                Screen Drawing
-
-***************************************************************************/
 
 VIDEO_UPDATE( amspdwy )
 {

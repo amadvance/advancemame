@@ -120,7 +120,7 @@ int ti85_convert_file_data_to_serial_stream (UINT8* file_data, unsigned int file
 		if (strncmp((char *) file_data, (char *) ti86_file_signature, 11))
 			return 0;
 
-	/*Serial stream preparing*/
+	/* Serial stream preparing */
 	serial_data->end = NULL;
 
 	number_of_entries = (file_data[0x3b]==0x1d) ? 3 : ti85_variables_count(file_data, file_size);
@@ -153,7 +153,7 @@ int ti85_convert_file_data_to_serial_stream (UINT8* file_data, unsigned int file
 	}
 	for (i=0; i<number_of_entries; i++)
 	{
-		/*Header packet*/
+		/* Header packet */
 		if (file_data[0x3b]==0x1d)
 		{
 			if (!i)
@@ -173,8 +173,8 @@ int ti85_convert_file_data_to_serial_stream (UINT8* file_data, unsigned int file
 					return 0;
 				}
 				serial_data->variables[i].header_size = 0x0f*8;
-				temp_data_to_convert[0] = 0x05;	//PC sends
-				temp_data_to_convert[1] = 0x06;	//header
+				temp_data_to_convert[0] = 0x05;	/* PC sends */
+				temp_data_to_convert[1] = 0x06;	/* header */
 				memcpy(	temp_data_to_convert+0x02, file_data+0x37, 0x0b);
 				checksum = ti85_calculate_checksum(temp_data_to_convert+4, 0x09);
 				temp_data_to_convert[13] = checksum&0x00ff;
@@ -206,10 +206,10 @@ int ti85_convert_file_data_to_serial_stream (UINT8* file_data, unsigned int file
 			serial_data->variables[i].header_size = (10+ti85_entries[i].name_size)*8;
 
 			if (!strncmp(calc_type, "ti85", 4))
-				temp_data_to_convert[0] = 0x05;	//PC to TI-85
+				temp_data_to_convert[0] = 0x05;	/* PC to TI-85 */
 			if (!strncmp(calc_type, "ti86", 4))
-				temp_data_to_convert[0] = 0x06;	//PC to TI-86
-			temp_data_to_convert[1] = 0x06;	//header
+				temp_data_to_convert[0] = 0x06;	/* PC to TI-86 */
+			temp_data_to_convert[1] = 0x06;	/* header */
 			temp_data_to_convert[2] = (4+ti85_entries[i].name_size)&0x00ff;
 			temp_data_to_convert[3] = ((4+ti85_entries[i].name_size)&0xff00)>>8;
 			temp_data_to_convert[4] = (ti85_entries[i].data_size)&0x00ff;
@@ -224,7 +224,7 @@ int ti85_convert_file_data_to_serial_stream (UINT8* file_data, unsigned int file
 			free(temp_data_to_convert);
 		}
 
-		/*OK packet*/
+		/* OK packet */
 		serial_data->variables[i].ok = (UINT8*) malloc (TI85_PC_OK_PACKET_SIZE*8);
 		if (!serial_data->variables[i].ok)
 		{
@@ -237,7 +237,7 @@ int ti85_convert_file_data_to_serial_stream (UINT8* file_data, unsigned int file
 			ti85_convert_data_to_stream(ti86_pc_ok_packet, TI85_PC_OK_PACKET_SIZE, serial_data->variables[i].ok);
 		serial_data->variables[i].ok_size = TI85_PC_OK_PACKET_SIZE*8;
 
-		/*Data packet*/
+		/* Data packet */
 		temp_data_to_convert = (UINT8*) malloc (6+ti85_entries[i].data_size);
 		if (!temp_data_to_convert)
 		{
@@ -254,10 +254,10 @@ int ti85_convert_file_data_to_serial_stream (UINT8* file_data, unsigned int file
 		serial_data->variables[i].data_size = (6+ti85_entries[i].data_size)*8;
 
 		if (!strncmp(calc_type, "ti85", 4))
-			temp_data_to_convert[0] = 0x05;	//PC to TI-85
+			temp_data_to_convert[0] = 0x05;	/* PC to TI-85 */
 		if (!strncmp(calc_type, "ti86", 4))
-			temp_data_to_convert[0] = 0x06;	//PC to TI-86
-		temp_data_to_convert[1] = 0x15;	//data
+			temp_data_to_convert[0] = 0x06;	/* PC to TI-86 */
+		temp_data_to_convert[1] = 0x15;	/* data */
 		temp_data_to_convert[2] = (ti85_entries[i].data_size)&0x00ff;
 		temp_data_to_convert[3] = ((ti85_entries[i].data_size)&0xff00)>>8;
 		if (file_data[0x3b]==0x1d)
@@ -272,7 +272,7 @@ int ti85_convert_file_data_to_serial_stream (UINT8* file_data, unsigned int file
 	}
 
 
-	/*END packet*/
+	/* END packet */
 	serial_data->end = (UINT8*) malloc (TI85_PC_END_PACKET_SIZE*8);
 	if (!serial_data->end)
 	{

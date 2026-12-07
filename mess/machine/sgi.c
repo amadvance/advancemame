@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ryan Holtz
-/*********************************************************************
-
-	sgi.c
-
-	Silicon Graphics MC (Memory Controller) code
-
-*********************************************************************/
+/*
+ * Silicon Graphics MC (Memory Controller) code
+ */
 
 #include "sgi.h"
 
@@ -483,7 +479,7 @@ WRITE32_HANDLER( mc_w )
 	case 0x202c:
 		verboselog( 0, "DMA GIO64 Address Write + Start DMA: %08x (%08x)\n", data, mem_mask );
 		nMC_DMAGIO64Addr = data;
-		// Start DMA
+		/* Start DMA */
 		nMC_DMARunning = 1;
 		break;
 	case 0x2030:
@@ -499,14 +495,14 @@ WRITE32_HANDLER( mc_w )
 	case 0x2040:
 	case 0x2044:
 		verboselog( 0, "DMA Start Write: %08x (%08x)\n", data, mem_mask );
-		// Start DMA
+		/* Start DMA */
 		nMC_DMARunning = 1;
 		break;
 	case 0x2070:
 	case 0x2074:
 		verboselog( 0, "DMA GIO64 Address Write + Default Params Write + Start DMA: %08x (%08x)\n", data, mem_mask );
 		nMC_DMAGIO64Addr = data;
-		// Start DMA
+		/* Start DMA */
 		nMC_DMARunning = 1;
 		break;
 	default:
@@ -566,9 +562,9 @@ void mc_init()
 	tMC_UpdateTimer = timer_alloc( mc_update );
 	timer_adjust( tMC_UpdateTimer, TIME_IN_SEC(1.0/10000.0), 0, TIME_IN_SEC(1.0/10000.0) );
 
-	// if Indigo2, ID appropriately
+	/* if Indigo2, ID appropriately */
 	if (!strcmp(Machine->gamedrv->name, "ip244415"))
 	{
-		nMC_SysID = 0x11;	// rev. B MC, EISA bus present
+		nMC_SysID = 0x11;	/* rev. B MC, EISA bus present */
 	}
 }

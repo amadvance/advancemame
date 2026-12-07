@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
-
-    Gomoku sound driver (quick hack of the Wiping sound driver)
-
-    used by wiping.c
-
-***************************************************************************/
+/*
+ * Gomoku sound driver (quick hack of the Wiping sound driver)
+ *
+ * used by wiping.c
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -55,7 +53,9 @@ static short *mixer_buffer_2;
 
 
 
-/* build a table to divide by the number of voices; gain is specified as gain*16 */
+/**
+ * Build a table to divide by the number of voices; gain is specified as gain*16
+ */
 static int make_mixer_table(int voices, int gain)
 {
 	int count = voices * 128;
@@ -82,7 +82,9 @@ static int make_mixer_table(int voices, int gain)
 }
 
 
-/* generate sound to the mix buffer in mono */
+/**
+ * Generate sound to the mix buffer in mono
+ */
 static void gomoku_update_mono(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
 {
 	stream_sample_t *buffer = outputs[0];
@@ -203,8 +205,6 @@ void *gomoku_sh_start(int clock, const struct CustomSound_interface *config)
 }
 
 
-/********************************************************************************/
-
 WRITE8_HANDLER( gomoku_sound1_w )
 {
 	sound_channel *voice;
@@ -253,11 +253,11 @@ WRITE8_HANDLER( gomoku_sound2_w )
 		voice = &channel_list[3];
 		voice->channel = 3;
 
-		// oneshot frequency is hand tune...
+		/* oneshot frequency is hand tune... */
 		if ((gomoku_soundregs2[0x1d] & 0x0f) < 0x0c)
-			voice->frequency = 3000 / 16;			// ichi, ni, san, yon, go
+			voice->frequency = 3000 / 16;			/* ichi, ni, san, yon, go */
 		else
-			voice->frequency = 8000 / 16;			// shoot
+			voice->frequency = 8000 / 16;			/* shoot */
 
 		voice->volume = 8;
 		voice->wave = &sound_rom[(0x100 * (gomoku_soundregs2[0x1d] & 0x0f))];

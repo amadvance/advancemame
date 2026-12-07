@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
-
-    xavix.h
-
-    XaviX (SSD 2000) CPU
-
-***************************************************************************/
+/*
+ * XaviX (SSD 2000) CPU
+ */
 
 #ifndef _XAVIX_H
 #define _XAVIX_H
@@ -21,9 +17,11 @@ enum {
 
 #define XAVIX_IRQ_LINE 0
 
-/* Provides the custom interrupt vectors. Returns -1 when the vectors are not
-   enabled and the vectors in the ROM must be used.
-   which is 0 for NMI and 1 for IRQ, half is 0 for the high byte and 1 for the low byte */
+/*
+ * Provides the custom interrupt vectors. Returns -1 when the vectors are not
+ * enabled and the vectors in the ROM must be used.
+ * which is 0 for NMI and 1 for IRQ, half is 0 for the high byte and 1 for the low byte
+ */
 struct xavix_config
 {
 	int (*get_vector)(int which, int half);

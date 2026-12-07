@@ -1,34 +1,34 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet, Brett Wyer
 /*
-	Corvus Concept driver
-
-	Relatively simple 68k-based system
-
-	* 256 or 512 kbytes of DRAM
-	* 4kbytes of SRAM
-	* 8kbyte boot ROM
-	* optional MacsBugs ROM
-	* two serial ports, keyboard, bitmapped display, simple sound, omninet
-	  LAN port (seems more or less similar to AppleTalk)
-	* 4 expansion ports enable to add expansion cards, namely floppy disk
-	  and hard disk controllers (the expansion ports are partially compatible
-	  with Apple 2 expansion ports)
-
-	Video: monochrome bitmapped display, 720*560 visible area (bitmaps are 768
-	  pixels wide in memory).  One interesting feature is the fact that the
-	  monitor can be rotated to give a 560*720 vertical display (you need to
-	  throw a switch and reset the machine for the display rotation to be taken
-	  into account, though).  One oddity is that the video hardware scans the
-	  display from the lower-left corner to the upper-left corner (or from the
-	  upper-right corner to the lower-left if the screen is flipped).
-	Sound: simpler buzzer connected to the via shift register
-	Keyboard: intelligent controller, connected through an ACIA.  See CCOS
-	  manual pp. 76 through 78. and User Guide p. 2-1 through 2-9.
-	Clock: mm58174 RTC
-
-	Raphael Nabet, Brett Wyer, 2003-2005
-*/
+ * Corvus Concept driver
+ *
+ * Relatively simple 68k-based system
+ *
+ * * 256 or 512 kbytes of DRAM
+ * * 4kbytes of SRAM
+ * * 8kbyte boot ROM
+ * * optional MacsBugs ROM
+ * * two serial ports, keyboard, bitmapped display, simple sound, omninet
+ *   LAN port (seems more or less similar to AppleTalk)
+ * * 4 expansion ports enable to add expansion cards, namely floppy disk
+ *   and hard disk controllers (the expansion ports are partially compatible
+ *   with Apple 2 expansion ports)
+ *
+ * Video: monochrome bitmapped display, 720*560 visible area (bitmaps are 768
+ *   pixels wide in memory).  One interesting feature is the fact that the
+ *   monitor can be rotated to give a 560*720 vertical display (you need to
+ *   throw a switch and reset the machine for the display rotation to be taken
+ *   into account, though).  One oddity is that the video hardware scans the
+ *   display from the lower-left corner to the upper-left corner (or from the
+ *   upper-right corner to the lower-left if the screen is flipped).
+ * Sound: simpler buzzer connected to the via shift register
+ * Keyboard: intelligent controller, connected through an ACIA.  See CCOS
+ *   manual pp. 76 through 78. and User Guide p. 2-1 through 2-9.
+ * Clock: mm58174 RTC
+ *
+ * Raphael Nabet, Brett Wyer, 2003-2005
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -48,7 +48,9 @@ static ADDRESS_MAP_START(concept_memmap, ADDRESS_SPACE_PROGRAM, 16)
 ADDRESS_MAP_END
 
 /* init with simple, fixed, B/W palette */
-/* Is the palette black on white or white on black??? */
+/**
+ * Is the palette black on white or white on black???
+ */
 static PALETTE_INIT( concept )
 {
 	palette_set_color(0, 0xff, 0xff, 0xff);
@@ -209,7 +211,7 @@ INPUT_PORTS_START( concept )
 		PORT_DIPSETTING(0x00, DEF_STR( Off ))
 		PORT_DIPSETTING(0x20, DEF_STR( On ))
 		PORT_DIPNAME(0xc0, 0x00, "Type of Boot")
-		PORT_DIPSETTING(0x00, "Prompt fo type of Boot")		// Documentation has 0x00 and 0xc0 reversed per boot PROM
+		PORT_DIPSETTING(0x00, "Prompt fo type of Boot")		/* Documentation has 0x00 and 0xc0 reversed per boot PROM */
 		PORT_DIPSETTING(0x40, "Boot from Omninet")
 		PORT_DIPSETTING(0x80, "Boot from Local Disk")
 		PORT_DIPSETTING(0xc0, "Boot from Diskette")
@@ -221,8 +223,10 @@ INPUT_PORTS_END
 ROM_START( concept )
 	ROM_REGION16_BE(0x100000,REGION_CPU1,0)	/* 68k rom and ram */
 
-	// concept boot ROM
-	// version 0 lvl 8 release
+	/*
+	 * concept boot ROM
+	 * version 0 lvl 8 release
+	 */
 	ROM_LOAD16_BYTE("bootl08h", 0x010000, 0x1000, CRC(ee479f51) SHA1(b20ba18564672196076e46507020c6d69a640a2f))
 	ROM_LOAD16_BYTE("bootl08l", 0x010001, 0x1000, CRC(acaefd07) SHA1(de0c7eaacaf4c0652aa45e523cebce2b2993c437))
 
@@ -245,10 +249,10 @@ static void concept_floppy_getinfo(const device_class *devclass, UINT32 state, u
 	/* floppy */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 4; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_concept; break;
 
 		default:										floppy_device_getinfo(devclass, state, info); break;
@@ -260,7 +264,7 @@ static void concept_harddisk_getinfo(const device_class *devclass, UINT32 state,
 	/* Hard Drive */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default:										harddisk_device_getinfo(devclass, state, info); break;
@@ -274,5 +278,5 @@ SYSTEM_CONFIG_START(concept)
 SYSTEM_CONFIG_END
 
 
-/*	  YEAR  NAME	  PARENT	COMPAT	MACHINE   INPUT	   INIT	 CONFIG   COMPANY           FULLNAME */
+/* YEAR  NAME	  PARENT	COMPAT	MACHINE   INPUT	   INIT	 CONFIG   COMPANY           FULLNAME */
 COMP( 1982, concept,  0,		0,		concept,  concept, 0,    concept, "Corvus Systems", "Concept" , 0)

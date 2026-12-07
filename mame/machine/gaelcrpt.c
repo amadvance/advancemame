@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
 /*
-
-Gaelco video RAM encryption
-
-Thanks to Javier Valero for information on the algorithm.
-
-*/
+ * Gaelco video RAM encryption
+ *
+ * Thanks to Javier Valero for information on the algorithm.
+ */
 
 #include "driver.h"
 #include "includes/gaelcrpt.h"
@@ -84,11 +82,11 @@ static int decrypt(int const param1, int const param2, int const enc_prev_word, 
 			break;
 
 		case 1:
-			k =	(BIT(dec_prev_word, 2) << 0) |	// always 1
+			k =	(BIT(dec_prev_word, 2) << 0) |	/* always 1 */
 				(BIT(enc_prev_word, 4) << 1) |
 				(BIT(dec_prev_word,14) << 2) |
 				(BIT(res, 1)           << 3) |
-				(BIT(dec_prev_word,12) << 4);	// always 0
+				(BIT(dec_prev_word,12) << 4);	/* always 0 */
 			break;
 
 		case 2:
@@ -100,7 +98,7 @@ static int decrypt(int const param1, int const param2, int const enc_prev_word, 
 			break;
 
 		case 3:
-			k =	(BIT(dec_prev_word, 2) << 0) |	// always 1
+			k =	(BIT(dec_prev_word, 2) << 0) |	/* always 1 */
 				(BIT(dec_prev_word, 9) << 1) |
 				(BIT(enc_prev_word, 5) << 2) |
 				(BIT(dec_prev_word, 1) << 3) |

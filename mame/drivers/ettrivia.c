@@ -1,23 +1,21 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
 /*
-
- Enerdyne Technologies Inc. (El Cajon, CA 92020) hardware
-
- CPU: Z80
- Sound: AY-3-8912 (x3)
- Other: Dallas DS1220Y NVRAM, N8T245N (x2), PAL16L8A-2CN (x2,protected)
-
- XTAL = 12 MHz
-
-Supported games:
-
-- Progressive Music Trivia  (c) 1985
-- Super Trivia Master       (c) 1986
-
- driver by Pierpaolo Prazzoli, thanks to Tomasz Slanina too.
-
-*/
+ *  Enerdyne Technologies Inc. (El Cajon, CA 92020) hardware
+ *
+ *  CPU: Z80
+ *  Sound: AY-3-8912 (x3)
+ *  Other: Dallas DS1220Y NVRAM, N8T245N (x2), PAL16L8A-2CN (x2,protected)
+ *
+ *  XTAL = 12 MHz
+ *
+ * Supported games:
+ *
+ * - Progressive Music Trivia  (c) 1985
+ * - Super Trivia Master       (c) 1986
+ *
+ *  driver by Pierpaolo Prazzoli, thanks to Tomasz Slanina too.
+ */
 
 #include "driver.h"
 #include "sound/ay8910.h"
@@ -232,7 +230,7 @@ static INTERRUPT_GEN( ettrivia_interrupt )
 }
 
 static MACHINE_DRIVER_START( ettrivia )
-	MDRV_CPU_ADD(Z80,12000000/4-48000) //should be ok, it gives the 300 interrupts expected
+	MDRV_CPU_ADD(Z80,12000000/4-48000) /* should be ok, it gives the 300 interrupts expected */
 	MDRV_CPU_PROGRAM_MAP(cpu_map,0)
 	MDRV_CPU_IO_MAP(io_map,0)
 	MDRV_CPU_VBLANK_INT(ettrivia_interrupt,1)

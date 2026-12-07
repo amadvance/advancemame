@@ -97,7 +97,9 @@ void gottlieb_knocker(void)
 		sample_start(0,44,0);
 }
 
-/* callback for the timer */
+/**
+ * Callback for the timer
+ */
 void gottlieb_nmi_generate(int param)
 {
 	cpunum_set_input_line(1,INPUT_LINE_NMI,PULSE_LINE);
@@ -142,10 +144,12 @@ WRITE8_HANDLER( gottlieb_speech_clock_DAC_w )
 
 
 
-    /* partial decoding takes place to minimize chip count in a 6502+6532
-       system, so both page 0 (direct page) and 1 (stack) access the same
-       128-bytes ram,
-       either with the first 128 bytes of the page or the last 128 bytes */
+    /*
+     * partial decoding takes place to minimize chip count in a 6502+6532
+     * system, so both page 0 (direct page) and 1 (stack) access the same
+     * 128-bytes ram,
+     * either with the first 128 bytes of the page or the last 128 bytes
+     */
 
 unsigned char *riot_ram;
 
@@ -219,7 +223,9 @@ WRITE8_HANDLER( stooges_8910_latch_w )
 	psg_latch = data;
 }
 
-/* callback for the timer */
+/**
+ * Callback for the timer
+ */
 static void nmi_callback(int param)
 {
 	cpunum_set_input_line(cpu_gettotalcpu()-1, INPUT_LINE_NMI, PULSE_LINE);
@@ -251,7 +257,7 @@ WRITE8_HANDLER( stooges_sound_control_w )
 
 	common_sound_control_w(offset, data);
 
-	/* bit 2 goes to 8913 BDIR pin  */
+	/* bit 2 goes to 8913 BDIR pin */
 	if ((last & 0x04) == 0x04 && (data & 0x04) == 0x00)
 	{
 		/* bit 3 selects which of the two 8913 to enable */
@@ -286,7 +292,9 @@ WRITE8_HANDLER( stooges_sound_control_w )
 	last = data & 0x44;
 }
 
-/* the sound board of the Cobra Command conversion drives the 8913 differently */
+/**
+ * The sound board of the Cobra Command conversion drives the 8913 differently
+ */
 WRITE8_HANDLER( cobram3_sound_control_w )
 {
 	static UINT8 psg_data_latch;

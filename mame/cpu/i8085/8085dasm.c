@@ -1,20 +1,19 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * Portable I8085A disassembler
  *
- *   8085dasm.c
- *   Portable I8085A disassembler
- *
- *   Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
- *   You can contact me at juergen@mame.net or pullmoll@stop1984.com
- *
- *****************************************************************************/
+ * Copyright (C) 1998,1999,2000 Juergen Buchmueller, all rights reserved.
+ * You can contact me at juergen@mame.net or pullmoll@stop1984.com
+ */
 
 #include "memory.h"
 
-/* 8080/8085A mnemonics were more irritation than information
-   What would you guess "CP $3456" to mean? It's not compare,
-   but call if plus ... therefore: */
+/*
+ * 8080/8085A mnemonics were more irritation than information
+ * What would you guess "CP $3456" to mean? It's not compare,
+ * but call if plus ... therefore:
+ */
 #define Z80_MNEMONICS
 
 #define OP(A)   cpu_readop(A)

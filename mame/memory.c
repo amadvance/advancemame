@@ -1,94 +1,88 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Olivier Galibert
-/***************************************************************************
-
-    memory.c
-
-    Functions which handle the CPU memory access.
-
-    Caveats:
-
-    * If your driver executes an opcode which crosses a bank-switched
-    boundary, it will pull the wrong data out of memory. Although not
-    a common case, you may need to revert to memcpy to work around this.
-    See machine/tnzs.c for an example.
-
-    To do:
-
-    - Add local banks for RAM/ROM to reduce pressure on banking
-    - Always mirror everything out to 32 bits so we don't have to mask the address?
-    - Add the ability to start with another memory map and modify it
-    - Add fourth memory space for encrypted opcodes
-    - Automatically mirror program space into data space if no data space
-    - Get rid of association between memory_regions and RAM
-    - Get rid of opcode/data separation by using address spaces?
-    - Add support for internal addressing (maybe just accessors - see TMS3202x)
-    - Fix debugger issues
-    - Evaluate min/max opcode ranges and do we include a check in cpu_readop?
-
-****************************************************************************
-
-    Address map fields and restrictions:
-
-    AM_RANGE(start, end)
-        Specifies a range of consecutive addresses beginning with 'start' and
-        ending with 'end' inclusive. An address hits in this bucket if the
-        'address' >= 'start' and 'address' <= 'end'.
-
-    AM_SPACE(match, mask)
-        Specifies at the bit level (closer to real hardware) how to determine
-        if an address matches a given bit pattern. An address hits in this
-        bucket if 'address' & 'mask' == 'match'
-
-    AM_MASK(mask)
-        Specifies a mask for the addresses in the current bucket. This mask
-        is applied after a positive hit in the bucket specified by AM_RANGE
-        or AM_SPACE, and is computed before accessing the RAM or calling
-        through to the read/write handler. If you use AM_SPACE, the mask
-        is implicitly set equal to the logical NOT of the mask specified in
-        the AM_SPACE macro. If you use AM_MIRROR, below, the mask is ANDed
-        implicitly with the logical NOT of the mirror. The mask specified
-        by this macro is ANDed against any implicit masks.
-
-    AM_MIRROR(mirror)
-        Specifies mirror addresses for the given bucket. The current bucket
-        is mapped repeatedly according to the mirror mask, once where each
-        mirror bit is 0, and once where it is 1. For example, a 'mirror'
-        value of 0x14000 would map the bucket at 0x00000, 0x04000, 0x10000,
-        and 0x14000.
-
-    AM_READ(read)
-        Specifies the read handler for this bucket. All reads will pass
-        through the given callback handler. Special static values representing
-        RAM, ROM, or BANKs are also allowed here.
-
-    AM_WRITE(write)
-        Specifies the write handler for this bucket. All writes will pass
-        through the given callback handler. Special static values representing
-        RAM, ROM, or BANKs are also allowed here.
-
-    AM_REGION(region, offs)
-        Only useful if AM_READ/WRITE point to RAM, ROM, or BANK memory. By
-        default, memory is allocated to back each bucket. By specifying
-        AM_REGION, you can tell the memory system to point the base of the
-        memory backing this bucket to a given memory 'region' at the
-        specified 'offs'.
-
-    AM_SHARE(index)
-        Similar to AM_REGION, this specifies that the memory backing the
-        current bucket is shared with other buckets. The first bucket to
-        specify the share 'index' will use its memory as backing for all
-        future buckets that specify AM_SHARE with the same 'index'.
-
-    AM_BASE(base)
-        Specifies a pointer to a pointer to the base of the memory backing
-        the current bucket.
-
-    AM_SIZE(size)
-        Specifies a pointer to a size_t variable which will be filled in
-        with the size, in bytes, of the current bucket.
-
-***************************************************************************/
+/*
+ * Functions which handle the CPU memory access.
+ *
+ * Caveats:
+ *
+ * * If your driver executes an opcode which crosses a bank-switched
+ * boundary, it will pull the wrong data out of memory. Although not
+ * a common case, you may need to revert to memcpy to work around this.
+ * See machine/tnzs.c for an example.
+ *
+ * To do:
+ *
+ * - Add local banks for RAM/ROM to reduce pressure on banking
+ * - Always mirror everything out to 32 bits so we don't have to mask the address?
+ * - Add the ability to start with another memory map and modify it
+ * - Add fourth memory space for encrypted opcodes
+ * - Automatically mirror program space into data space if no data space
+ * - Get rid of association between memory_regions and RAM
+ * - Get rid of opcode/data separation by using address spaces?
+ * - Add support for internal addressing (maybe just accessors - see TMS3202x)
+ * - Fix debugger issues
+ * - Evaluate min/max opcode ranges and do we include a check in cpu_readop?
+ *
+ * Address map fields and restrictions:
+ *
+ * AM_RANGE(start, end)
+ *     Specifies a range of consecutive addresses beginning with 'start' and
+ *     ending with 'end' inclusive. An address hits in this bucket if the
+ *     'address' >= 'start' and 'address' <= 'end'.
+ *
+ * AM_SPACE(match, mask)
+ *     Specifies at the bit level (closer to real hardware) how to determine
+ *     if an address matches a given bit pattern. An address hits in this
+ *     bucket if 'address' & 'mask' == 'match'
+ *
+ * AM_MASK(mask)
+ *     Specifies a mask for the addresses in the current bucket. This mask
+ *     is applied after a positive hit in the bucket specified by AM_RANGE
+ *     or AM_SPACE, and is computed before accessing the RAM or calling
+ *     through to the read/write handler. If you use AM_SPACE, the mask
+ *     is implicitly set equal to the logical NOT of the mask specified in
+ *     the AM_SPACE macro. If you use AM_MIRROR, below, the mask is ANDed
+ *     implicitly with the logical NOT of the mirror. The mask specified
+ *     by this macro is ANDed against any implicit masks.
+ *
+ * AM_MIRROR(mirror)
+ *     Specifies mirror addresses for the given bucket. The current bucket
+ *     is mapped repeatedly according to the mirror mask, once where each
+ *     mirror bit is 0, and once where it is 1. For example, a 'mirror'
+ *     value of 0x14000 would map the bucket at 0x00000, 0x04000, 0x10000,
+ *     and 0x14000.
+ *
+ * AM_READ(read)
+ *     Specifies the read handler for this bucket. All reads will pass
+ *     through the given callback handler. Special static values representing
+ *     RAM, ROM, or BANKs are also allowed here.
+ *
+ * AM_WRITE(write)
+ *     Specifies the write handler for this bucket. All writes will pass
+ *     through the given callback handler. Special static values representing
+ *     RAM, ROM, or BANKs are also allowed here.
+ *
+ * AM_REGION(region, offs)
+ *     Only useful if AM_READ/WRITE point to RAM, ROM, or BANK memory. By
+ *     default, memory is allocated to back each bucket. By specifying
+ *     AM_REGION, you can tell the memory system to point the base of the
+ *     memory backing this bucket to a given memory 'region' at the
+ *     specified 'offs'.
+ *
+ * AM_SHARE(index)
+ *     Similar to AM_REGION, this specifies that the memory backing the
+ *     current bucket is shared with other buckets. The first bucket to
+ *     specify the share 'index' will use its memory as backing for all
+ *     future buckets that specify AM_SHARE with the same 'index'.
+ *
+ * AM_BASE(base)
+ *     Specifies a pointer to a pointer to the base of the memory backing
+ *     the current bucket.
+ *
+ * AM_SIZE(size)
+ *     Specifies a pointer to a size_t variable which will be filled in
+ *     with the size, in bytes, of the current bucket.
+ */
 
 #include "driver.h"
 #include "profiler.h"
@@ -111,29 +105,27 @@
 
 
 
-/***************************************************************************
-
-    Basic theory of memory handling:
-
-    An address with up to 32 bits is passed to a memory handler. First,
-    an address mask is applied to the address, removing unused bits.
-
-    Next, the address is broken into two halves, an upper half and a
-    lower half. The number of bits in each half can be controlled via
-    macros in memory.h, but they default to the upper 18 bits and the
-    lower 14 bits. The upper half is then used as an index into the
-    base_lookup table.
-
-    If the value pulled from the table is within the range 192-255, then
-    the lower half of the address is needed to resolve the final handler.
-    The value from the table (192-255) is combined with the lower address
-    bits to form an index into a subtable.
-
-    Table values in the range 0-63 are reserved for internal handling
-    (such as RAM, ROM, NOP, and banking). Table values between 64 and 192
-    are assigned dynamically at startup.
-
-***************************************************************************/
+/*
+ * Basic theory of memory handling:
+ *
+ * An address with up to 32 bits is passed to a memory handler. First,
+ * an address mask is applied to the address, removing unused bits.
+ *
+ * Next, the address is broken into two halves, an upper half and a
+ * lower half. The number of bits in each half can be controlled via
+ * macros in memory.h, but they default to the upper 18 bits and the
+ * lower 14 bits. The upper half is then used as an index into the
+ * base_lookup table.
+ *
+ * If the value pulled from the table is within the range 192-255, then
+ * the lower half of the address is needed to resolve the final handler.
+ * The value from the table (192-255) is combined with the lower address
+ * bits to form an index into a subtable.
+ *
+ * Table values in the range 0-63 are reserved for internal handling
+ * (such as RAM, ROM, NOP, and banking). Table values between 64 and 192
+ * are assigned dynamically at startup.
+ */
 
 /* macros for the profiler */
 #define MEMREADSTART()			do { profiler_mark(PROFILER_MEMREAD); } while (0)
@@ -185,10 +177,6 @@
 #define DEBUG_HOOK_WRITE(a,b,c,d)
 #endif
 
-
-/*-------------------------------------------------
-    TYPE DEFINITIONS
--------------------------------------------------*/
 
 struct _memory_block
 {
@@ -285,10 +273,6 @@ struct _cpu_data
 };
 typedef struct _cpu_data cpu_data;
 
-
-/*-------------------------------------------------
-    GLOBAL VARIABLES
--------------------------------------------------*/
 
 UINT8 *						opcode_base;					/* opcode base */
 UINT8 *						opcode_arg_base;				/* opcode argument base */
@@ -387,10 +371,6 @@ static data_accessors memory_accessors[ADDRESS_SPACES][4][2] =
 const char *address_space_names[ADDRESS_SPACES] = { "program", "data", "I/O" };
 
 
-/*-------------------------------------------------
-    PROTOTYPES
--------------------------------------------------*/
-
 static int init_cpudata(void);
 static int init_addrspace(UINT8 cpunum, UINT8 spacenum);
 static int preflight_memory(void);
@@ -431,10 +411,9 @@ static void mem_dump(void)
 
 
 
-/*-------------------------------------------------
-    memory_init - initialize the memory system
--------------------------------------------------*/
-
+/**
+ * Initialize the memory system
+ */
 int memory_init(void)
 {
 	int i;
@@ -481,10 +460,9 @@ int memory_init(void)
 }
 
 
-/*-------------------------------------------------
-    memory_exit - free memory
--------------------------------------------------*/
-
+/**
+ * Free memory
+ */
 void memory_exit(void)
 {
 	int cpunum, spacenum;
@@ -501,10 +479,9 @@ void memory_exit(void)
 }
 
 
-/*-------------------------------------------------
-    memory_set_context - set the memory context
--------------------------------------------------*/
-
+/**
+ * Set the memory context
+ */
 void memory_set_context(int activecpu)
 {
 	/* remember dynamic RAM/ROM */
@@ -570,22 +547,18 @@ void memory_set_context(int activecpu)
 }
 
 
-/*-------------------------------------------------
-    memory_get_map - return a pointer to a CPU's
-    memory map
--------------------------------------------------*/
-
+/**
+ * Return a pointer to a CPU's memory map
+ */
 const address_map *memory_get_map(int cpunum, int spacenum)
 {
 	return cpudata[cpunum].space[spacenum].map;
 }
 
 
-/*-------------------------------------------------
-    memory_set_opbase_handler - change op-code
-    memory base
--------------------------------------------------*/
-
+/**
+ * Change op-code memory base
+ */
 opbase_handler memory_set_opbase_handler(int cpunum, opbase_handler function)
 {
 	opbase_handler old = cpudata[cpunum].opbase;
@@ -596,10 +569,9 @@ opbase_handler memory_set_opbase_handler(int cpunum, opbase_handler function)
 }
 
 
-/*-------------------------------------------------
-    memory_set_opbase - generic opcode base changer
--------------------------------------------------*/
-
+/**
+ * Generic opcode base changer
+ */
 void memory_set_opbase(offs_t pc)
 {
 	address_space *space = &active_address_space[ADDRESS_SPACE_PROGRAM];
@@ -660,11 +632,9 @@ void memory_set_opbase(offs_t pc)
 }
 
 
-/*-------------------------------------------------
-    memory_set_decrypted_region - sets the
-    decrypted region for the given CPU
--------------------------------------------------*/
-
+/**
+ * Sets the decrypted region for the given CPU
+ */
 void memory_set_decrypted_region(int cpunum, offs_t start, offs_t end, void *base)
 {
 	int banknum, found = FALSE;
@@ -694,12 +664,9 @@ void memory_set_decrypted_region(int cpunum, offs_t start, offs_t end, void *bas
 }
 
 
-/*-------------------------------------------------
-    memory_get_read_ptr - return a pointer to the
-    base of RAM associated with the given CPU
-    and offset
--------------------------------------------------*/
-
+/**
+ * Return a pointer to the base of RAM associated with the given CPU and offset
+ */
 void *memory_get_read_ptr(int cpunum, int spacenum, offs_t offset)
 {
 	addrspace_data *space = &cpudata[cpunum].space[spacenum];
@@ -719,12 +686,9 @@ void *memory_get_read_ptr(int cpunum, int spacenum, offs_t offset)
 }
 
 
-/*-------------------------------------------------
-    memory_get_write_ptr - return a pointer to the
-    base of RAM associated with the given CPU
-    and offset
--------------------------------------------------*/
-
+/**
+ * Return a pointer to the base of RAM associated with the given CPU and offset
+ */
 void *memory_get_write_ptr(int cpunum, int spacenum, offs_t offset)
 {
 	addrspace_data *space = &cpudata[cpunum].space[spacenum];
@@ -744,12 +708,10 @@ void *memory_get_write_ptr(int cpunum, int spacenum, offs_t offset)
 }
 
 
-/*-------------------------------------------------
-    memory_get_op_ptr - return a pointer to the
-    base of opcode RAM associated with the given
-    CPU and offset
--------------------------------------------------*/
-
+/**
+ * Return a pointer to the base of opcode RAM associated with the given CPU and
+ * offset
+ */
 void *memory_get_op_ptr(int cpunum, offs_t offset, int arg)
 {
 	addrspace_data *space = &cpudata[cpunum].space[ADDRESS_SPACE_PROGRAM];
@@ -807,11 +769,9 @@ void *memory_get_op_ptr(int cpunum, offs_t offset, int arg)
 }
 
 
-/*-------------------------------------------------
-    memory_configure_bank - configure the
-    addresses for a bank
--------------------------------------------------*/
-
+/**
+ * Configure the addresses for a bank
+ */
 void memory_configure_bank(int banknum, int startentry, int numentries, void *base, offs_t stride)
 {
 	int entrynum;
@@ -833,11 +793,9 @@ void memory_configure_bank(int banknum, int startentry, int numentries, void *ba
 
 
 
-/*-------------------------------------------------
-    memory_configure_bank_decrypted - configure
-    the decrypted addresses for a bank
--------------------------------------------------*/
-
+/**
+ * Configure the decrypted addresses for a bank
+ */
 void memory_configure_bank_decrypted(int banknum, int startentry, int numentries, void *base, offs_t stride)
 {
 	int entrynum;
@@ -859,10 +817,9 @@ void memory_configure_bank_decrypted(int banknum, int startentry, int numentries
 
 
 
-/*-------------------------------------------------
-    memory_set_bank - set the base of a bank
--------------------------------------------------*/
-
+/**
+ * Set the base of a bank
+ */
 void memory_set_bank(int banknum, int entrynum)
 {
 	/* validation checks */
@@ -890,10 +847,9 @@ void memory_set_bank(int banknum, int entrynum)
 
 
 
-/*-------------------------------------------------
-    memory_set_bankptr - set the base of a bank
--------------------------------------------------*/
-
+/**
+ * Set the base of a bank
+ */
 void memory_set_bankptr(int banknum, void *base)
 {
 	/* validation checks */
@@ -916,43 +872,37 @@ void memory_set_bankptr(int banknum, void *base)
 }
 
 
-/*-------------------------------------------------
-    memory_set_debugger_access - set debugger access
--------------------------------------------------*/
-
+/**
+ * Set debugger access
+ */
 void memory_set_debugger_access(int debugger)
 {
 	debugger_access = debugger;
 }
 
 
-/*-------------------------------------------------
-    memory_set_log_unmap - sets whether unmapped
-    memory accesses should be logged or not
--------------------------------------------------*/
-
+/**
+ * Sets whether unmapped memory accesses should be logged or not
+ */
 void memory_set_log_unmap(int spacenum, int log)
 {
 	log_unmap[spacenum] = log;
 }
 
 
-/*-------------------------------------------------
-    memory_get_log_unmap - gets whether unmapped
-    memory accesses should be logged or not
--------------------------------------------------*/
-
+/**
+ * Gets whether unmapped memory accesses should be logged or not
+ */
 int memory_get_log_unmap(int spacenum)
 {
 	return log_unmap[spacenum];
 }
 
 
-/*-------------------------------------------------
-    memory_install_readX_handler - install dynamic
-    read handler for X-bit case
--------------------------------------------------*/
-
+/**
+ * memory_install_readX_handler - install dynamic
+ * read handler for X-bit case
+ */
 void *_memory_install_read_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, int handler, const char *handler_name)
 {
 	addrspace_data *space = &cpudata[cpunum].space[spacenum];
@@ -996,11 +946,10 @@ UINT64 *_memory_install_read64_handler(int cpunum, int spacenum, offs_t start, o
 }
 
 
-/*-------------------------------------------------
-    memory_install_writeX_handler - install dynamic
-    write handler for X-bit case
--------------------------------------------------*/
-
+/**
+ * memory_install_writeX_handler - install dynamic
+ * write handler for X-bit case
+ */
 void *_memory_install_write_handler(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mask, offs_t mirror, int handler, const char *handler_name)
 {
 	addrspace_data *space = &cpudata[cpunum].space[spacenum];
@@ -1044,12 +993,11 @@ UINT64 *_memory_install_write64_handler(int cpunum, int spacenum, offs_t start, 
 }
 
 
-/*-------------------------------------------------
-    memory_install_readX_matchmask_handler -
-    install dynamic match/mask read handler for
-    X-bit case
--------------------------------------------------*/
-
+/**
+ * memory_install_readX_matchmask_handler -
+ * install dynamic match/mask read handler for
+ * X-bit case
+ */
 void *_memory_install_read_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, int handler, const char *handler_name)
 {
 	addrspace_data *space = &cpudata[cpunum].space[spacenum];
@@ -1093,12 +1041,11 @@ UINT64 *_memory_install_read64_matchmask_handler(int cpunum, int spacenum, offs_
 }
 
 
-/*-------------------------------------------------
-    memory_install_writeX_matchmask_handler -
-    install dynamic match/mask write handler for
-    X-bit case
--------------------------------------------------*/
-
+/**
+ * memory_install_writeX_matchmask_handler -
+ * install dynamic match/mask write handler for
+ * X-bit case
+ */
 void *_memory_install_write_matchmask_handler(int cpunum, int spacenum, offs_t matchval, offs_t maskval, offs_t mask, offs_t mirror, int handler, const char *handler_name)
 {
 	addrspace_data *space = &cpudata[cpunum].space[spacenum];
@@ -1142,10 +1089,9 @@ UINT64 *_memory_install_write64_matchmask_handler(int cpunum, int spacenum, offs
 }
 
 
-/*-------------------------------------------------
-    construct_map_0 - NULL memory map
--------------------------------------------------*/
-
+/**
+ * NULL memory map
+ */
 address_map *construct_map_0(address_map *map)
 {
 	map->flags = AM_FLAGS_END;
@@ -1153,11 +1099,9 @@ address_map *construct_map_0(address_map *map)
 }
 
 
-/*-------------------------------------------------
-    init_cpudata - initialize the cpudata
-    structure for each CPU
--------------------------------------------------*/
-
+/**
+ * Initialize the cpudata structure for each CPU
+ */
 static int init_cpudata(void)
 {
 	int cpunum, spacenum;
@@ -1186,17 +1130,14 @@ static int init_cpudata(void)
 }
 
 
-/*-------------------------------------------------
-    adjust_addresses - adjust addresses for a
-    given address space in a standard fashion
--------------------------------------------------*/
-
+/**
+ * Adjust addresses for a given address space in a standard fashion
+ */
 INLINE void adjust_addresses(addrspace_data *space, int ismatchmask, offs_t *start, offs_t *end, offs_t *mask, offs_t *mirror)
 {
 	/* adjust start/end/mask values */
 	if (!*mask) *mask = space->rawmask;
-/* ASG - I think this is wrong - it prevents using a mask to mirror match/mask cases
-    if (ismatchmask) *mask |= *end & space->rawmask; */
+
 	*mask &= ~*mirror;
 	*start &= ~*mirror & space->rawmask;
 	*end &= ~*mirror & space->rawmask;
@@ -1209,11 +1150,9 @@ INLINE void adjust_addresses(addrspace_data *space, int ismatchmask, offs_t *sta
 }
 
 
-/*-------------------------------------------------
-    init_addrspace - initialize the address space
-    data structure
--------------------------------------------------*/
-
+/**
+ * Initialize the address space data structure
+ */
 static int init_addrspace(UINT8 cpunum, UINT8 spacenum)
 {
 	addrspace_data *space = &cpudata[cpunum].space[spacenum];
@@ -1325,11 +1264,9 @@ static int init_addrspace(UINT8 cpunum, UINT8 spacenum)
 }
 
 
-/*-------------------------------------------------
-    preflight_memory - verify the memory structs
-    and track which banks are referenced
--------------------------------------------------*/
-
+/**
+ * Verify the memory structs and track which banks are referenced
+ */
 static int preflight_memory(void)
 {
 	int cpunum, spacenum, entrynum;
@@ -1436,11 +1373,9 @@ static int preflight_memory(void)
 }
 
 
-/*-------------------------------------------------
-    populate_memory - populate the memory mapping
-    tables with entries
--------------------------------------------------*/
-
+/**
+ * Populate the memory mapping tables with entries
+ */
 static int populate_memory(void)
 {
 	int cpunum, spacenum;
@@ -1477,11 +1412,9 @@ static int populate_memory(void)
 }
 
 
-/*-------------------------------------------------
-    install_mem_handler - installs a handler for
-    memory operations
--------------------------------------------------*/
-
+/**
+ * Installs a handler for memory operations
+ */
 static void install_mem_handler(addrspace_data *space, int iswrite, int databits, int ismatchmask, offs_t start, offs_t end, offs_t mask, offs_t mirror, genf *handler, int isfixed, const char *handler_name)
 {
 	offs_t lmirrorbit[LEVEL1_BITS], lmirrorbits, hmirrorbit[LEVEL2_BITS], hmirrorbits, lmirrorcount, hmirrorcount;
@@ -1573,9 +1506,11 @@ static void install_mem_handler(addrspace_data *space, int iswrite, int databits
 			if (hmirrorcount & (1 << i))
 				hmirrorbase |= hmirrorbit[i];
 
-		/* if this is not our first time through, and the level 2 entry matches the previous
-           level 2 entry, just do a quick map and get out; note that this only works for entries
-           which don't span multiple level 1 table entries */
+		/*
+		 * if this is not our first time through, and the level 2 entry matches the previous
+		 * level 2 entry, just do a quick map and get out; note that this only works for entries
+		 * which don't span multiple level 1 table entries
+		 */
 		cur_index = LEVEL1_INDEX(start + hmirrorbase);
 		if (cur_index == LEVEL1_INDEX(end + hmirrorbase))
 		{
@@ -1622,11 +1557,9 @@ static void install_mem_handler(addrspace_data *space, int iswrite, int databits
 }
 
 
-/*-------------------------------------------------
-    assign_dynamic_bank - finds a free or exact
-    matching bank
--------------------------------------------------*/
-
+/**
+ * Finds a free or exact matching bank
+ */
 static genf *assign_dynamic_bank(int cpunum, int spacenum, offs_t start, offs_t end, offs_t mirror, int isfixed, int ismasked)
 {
 	int bank;
@@ -1651,11 +1584,9 @@ static genf *assign_dynamic_bank(int cpunum, int spacenum, offs_t start, offs_t 
 }
 
 
-/*-------------------------------------------------
-    get_handler_index - finds the index of a
-    handler, or allocates a new one as necessary
--------------------------------------------------*/
-
+/**
+ * Finds the index of a handler, or allocates a new one as necessary
+ */
 static UINT8 get_handler_index(handler_data *table, genf *handler, const char *handler_name, offs_t start, offs_t end, offs_t mask)
 {
 	int i;
@@ -1695,11 +1626,9 @@ static UINT8 get_handler_index(handler_data *table, genf *handler, const char *h
 }
 
 
-/*-------------------------------------------------
-    populate_table_range - assign a memory handler
-    to a range of addresses
--------------------------------------------------*/
-
+/**
+ * Assign a memory handler to a range of addresses
+ */
 static void populate_table_range(addrspace_data *space, int iswrite, offs_t start, offs_t stop, UINT8 handler)
 {
 	table_data *tabledata = iswrite ? &space->write : &space->read;
@@ -1759,11 +1688,9 @@ static void populate_table_range(addrspace_data *space, int iswrite, offs_t star
 }
 
 
-/*-------------------------------------------------
-    populate_table_match - assign a memory handler
-    to a range of addresses
--------------------------------------------------*/
-
+/**
+ * Assign a memory handler to a range of addresses
+ */
 static void populate_table_match(addrspace_data *space, int iswrite, offs_t matchval, offs_t matchmask, UINT8 handler)
 {
 	table_data *tabledata = iswrite ? &space->write : &space->read;
@@ -1815,11 +1742,9 @@ static void populate_table_match(addrspace_data *space, int iswrite, offs_t matc
 }
 
 
-/*-------------------------------------------------
-    allocate_subtable - allocate a fresh subtable
-    and set its usecount to 1
--------------------------------------------------*/
-
+/**
+ * Allocate a fresh subtable and set its usecount to 1
+ */
 static UINT8 allocate_subtable(table_data *tabledata)
 {
 	/* loop */
@@ -1855,11 +1780,9 @@ static UINT8 allocate_subtable(table_data *tabledata)
 }
 
 
-/*-------------------------------------------------
-    reallocate_subtable - increment the usecount on
-    a subtable
--------------------------------------------------*/
-
+/**
+ * Increment the usecount on a subtable
+ */
 static void reallocate_subtable(table_data *tabledata, UINT8 subentry)
 {
 	UINT8 subindex = subentry - SUBTABLE_BASE;
@@ -1873,11 +1796,9 @@ static void reallocate_subtable(table_data *tabledata, UINT8 subentry)
 }
 
 
-/*-------------------------------------------------
-    merge_subtables - merge any duplicate
-    subtables
--------------------------------------------------*/
-
+/**
+ * Merge any duplicate subtables
+ */
 static int merge_subtables(table_data *tabledata)
 {
 	int merged = 0;
@@ -1933,11 +1854,9 @@ static int merge_subtables(table_data *tabledata)
 }
 
 
-/*-------------------------------------------------
-    release_subtable - decrement the usecount on
-    a subtable and free it if we're done
--------------------------------------------------*/
-
+/**
+ * Decrement the usecount on a subtable and free it if we're done
+ */
 static void release_subtable(table_data *tabledata, UINT8 subentry)
 {
 	UINT8 subindex = subentry - SUBTABLE_BASE;
@@ -1953,11 +1872,9 @@ static void release_subtable(table_data *tabledata, UINT8 subentry)
 }
 
 
-/*-------------------------------------------------
-    open_subtable - gain access to a subtable for
-    modification
--------------------------------------------------*/
-
+/**
+ * Gain access to a subtable for modification
+ */
 static UINT8 *open_subtable(table_data *tabledata, offs_t l1index)
 {
 	UINT8 subentry = tabledata->table[l1index];
@@ -1991,21 +1908,19 @@ static UINT8 *open_subtable(table_data *tabledata, offs_t l1index)
 }
 
 
-/*-------------------------------------------------
-    close_subtable - stop access to a subtable
--------------------------------------------------*/
-
+/**
+ * Stop access to a subtable
+ */
 static void close_subtable(table_data *tabledata, offs_t l1index)
 {
 	/* defer any merging until we run out of tables */
 }
 
 
-/*-------------------------------------------------
-    Return whether a given memory map entry implies
-    the need of allocating and registering memory
--------------------------------------------------*/
-
+/**
+ * Return whether a given memory map entry implies
+ * the need of allocating and registering memory
+ */
 static int amentry_needs_backing_store(int cpunum, int spacenum, const address_map *map)
 {
 	FPTR handler;
@@ -2040,11 +1955,9 @@ static int amentry_needs_backing_store(int cpunum, int spacenum, const address_m
 }
 
 
-/*-------------------------------------------------
-    allocate_memory - allocate memory for
-    CPU address spaces
--------------------------------------------------*/
-
+/**
+ * Allocate memory for CPU address spaces
+ */
 static int allocate_memory(void)
 {
 	int cpunum, spacenum;
@@ -2135,11 +2048,9 @@ static int allocate_memory(void)
 }
 
 
-/*-------------------------------------------------
-    allocate_memory_block - allocate a single
-    memory block of data
--------------------------------------------------*/
-
+/**
+ * Allocate a single memory block of data
+ */
 static void *allocate_memory_block(int cpunum, int spacenum, offs_t start, offs_t end, void *memory)
 {
 	memory_block *block = &memory_block_list[memory_block_count];
@@ -2181,11 +2092,9 @@ static void *allocate_memory_block(int cpunum, int spacenum, offs_t start, offs_
 }
 
 
-/*-------------------------------------------------
-    register_for_save - register a block of
-    memory for save states
--------------------------------------------------*/
-
+/**
+ * Register a block of memory for save states
+ */
 static void register_for_save(int cpunum, int spacenum, offs_t start, void *base, size_t numbytes)
 {
 	int bytes_per_element = cpudata[cpunum].space[spacenum].dbits/8;
@@ -2196,11 +2105,9 @@ static void register_for_save(int cpunum, int spacenum, offs_t start, void *base
 }
 
 
-/*-------------------------------------------------
-    assign_intersecting_blocks - find all
-    intersecting blocks and assign their pointers
--------------------------------------------------*/
-
+/**
+ * Find all intersecting blocks and assign their pointers
+ */
 static address_map *assign_intersecting_blocks(addrspace_data *space, offs_t start, offs_t end, UINT8 *base)
 {
 	address_map *map, *unassigned = NULL;
@@ -2254,10 +2161,9 @@ static address_map *assign_intersecting_blocks(addrspace_data *space, offs_t sta
 }
 
 
-/*-------------------------------------------------
-    reattach_banks - reconnect banks after a load
--------------------------------------------------*/
-
+/**
+ * Reconnect banks after a load
+ */
 static void reattach_banks(void)
 {
 	int banknum;
@@ -2273,11 +2179,9 @@ static void reattach_banks(void)
 }
 
 
-/*-------------------------------------------------
-    find_memory - find all the requested pointers
-    into the final allocated memory
--------------------------------------------------*/
-
+/**
+ * Find all the requested pointers into the final allocated memory
+ */
 static int find_memory(void)
 {
 	int cpunum, spacenum, banknum;
@@ -2333,12 +2237,9 @@ static int find_memory(void)
 }
 
 
-/*-------------------------------------------------
-    memory_find_base - return a pointer to the
-    base of RAM associated with the given CPU
-    and offset
--------------------------------------------------*/
-
+/**
+ * Return a pointer to the base of RAM associated with the given CPU and offset
+ */
 static void *memory_find_base(int cpunum, int spacenum, int readwrite, offs_t offset)
 {
 	addrspace_data *space = &cpudata[cpunum].space[spacenum];
@@ -2384,9 +2285,7 @@ static void *memory_find_base(int cpunum, int spacenum, int readwrite, offs_t of
 }
 
 
-/*-------------------------------------------------
-    PERFORM_LOOKUP - common lookup procedure
--------------------------------------------------*/
+/* PERFORM_LOOKUP - common lookup procedure */
 
 #define PERFORM_LOOKUP(lookup,space,extraand)											\
 	/* perform lookup */																\
@@ -2396,9 +2295,7 @@ static void *memory_find_base(int cpunum, int spacenum, int readwrite, offs_t of
 		entry = space.lookup[LEVEL2_INDEX(entry,address)];								\
 
 
-/*-------------------------------------------------
-    READBYTE - generic byte-sized read handler
--------------------------------------------------*/
+/* READBYTE - generic byte-sized read handler */
 
 #define READBYTE8(name,spacenum)														\
 UINT8 name(offs_t address)																\
@@ -2453,10 +2350,10 @@ UINT8 name(offs_t address)																\
 #define READBYTE64LE(name,space)	READBYTE(name,space,BYTE8_XOR_LE,handler64,3, address & 7,UINT64)
 
 
-/*-------------------------------------------------
-    READWORD - generic word-sized read handler
-    (16-bit, 32-bit and 64-bit aligned only!)
--------------------------------------------------*/
+/*
+ * READWORD - generic word-sized read handler
+ * (16-bit, 32-bit and 64-bit aligned only!)
+ */
 
 #define READWORD16(name,spacenum)														\
 UINT16 name(offs_t address)																\
@@ -2509,10 +2406,10 @@ UINT16 name(offs_t address)																\
 #define READWORD64LE(name,space)	READWORD(name,space,WORD2_XOR_LE,handler64,3, address & 6,UINT64)
 
 
-/*-------------------------------------------------
-    READDWORD - generic dword-sized read handler
-    (32-bit and 64-bit aligned only!)
--------------------------------------------------*/
+/*
+ * READDWORD - generic dword-sized read handler
+ * (32-bit and 64-bit aligned only!)
+ */
 
 #define READDWORD32(name,spacenum)														\
 UINT32 name(offs_t address)																\
@@ -2563,10 +2460,10 @@ UINT32 name(offs_t address)																\
 #define READDWORD64LE(name,space)	READDWORD(name,space,DWORD_XOR_LE,handler64,3, address & 4,UINT64)
 
 
-/*-------------------------------------------------
-    READQWORD - generic qword-sized read handler
-    (64-bit aligned only!)
--------------------------------------------------*/
+/*
+ * READQWORD - generic qword-sized read handler
+ * (64-bit aligned only!)
+ */
 
 #define READQWORD64(name,spacenum)														\
 UINT64 name(offs_t address)																\
@@ -2590,9 +2487,7 @@ UINT64 name(offs_t address)																\
 }																						\
 
 
-/*-------------------------------------------------
-    WRITEBYTE - generic byte-sized write handler
--------------------------------------------------*/
+/* WRITEBYTE - generic byte-sized write handler */
 
 #define WRITEBYTE8(name,spacenum)														\
 void name(offs_t address, UINT8 data)													\
@@ -2643,10 +2538,10 @@ void name(offs_t address, UINT8 data)													\
 #define WRITEBYTE64LE(name,space)	WRITEBYTE(name,space,BYTE8_XOR_LE,handler64,3, address & 7,UINT64)
 
 
-/*-------------------------------------------------
-    WRITEWORD - generic word-sized write handler
-    (16-bit, 32-bit and 64-bit aligned only!)
--------------------------------------------------*/
+/*
+ * WRITEWORD - generic word-sized write handler
+ * (16-bit, 32-bit and 64-bit aligned only!)
+ */
 
 #define WRITEWORD16(name,spacenum)														\
 void name(offs_t address, UINT16 data)													\
@@ -2695,10 +2590,10 @@ void name(offs_t address, UINT16 data)													\
 #define WRITEWORD64LE(name,space)	WRITEWORD(name,space,WORD2_XOR_LE,handler64,3, address & 6,UINT64)
 
 
-/*-------------------------------------------------
-    WRITEDWORD - dword-sized write handler
-    (32-bit and 64-bit aligned only!)
--------------------------------------------------*/
+/*
+ * WRITEDWORD - dword-sized write handler
+ * (32-bit and 64-bit aligned only!)
+ */
 
 #define WRITEDWORD32(name,spacenum)														\
 void name(offs_t address, UINT32 data)													\
@@ -2745,10 +2640,10 @@ void name(offs_t address, UINT32 data)													\
 #define WRITEDWORD64LE(name,space)	WRITEDWORD(name,space,DWORD_XOR_LE,handler64,3, address & 4,UINT64)
 
 
-/*-------------------------------------------------
-    WRITEQWORD - qword-sized write handler
-    (64-bit aligned only!)
--------------------------------------------------*/
+/*
+ * WRITEQWORD - qword-sized write handler
+ * (64-bit aligned only!)
+ */
 
 #define WRITEQWORD64(name,spacenum)														\
 void name(offs_t address, UINT64 data)													\
@@ -2769,10 +2664,6 @@ void name(offs_t address, UINT64 data)													\
 		MEMWRITEEND((*active_address_space[spacenum].writehandlers[entry].handler.write.handler64)(address >> 3, data, 0));\
 }																						\
 
-
-/*-------------------------------------------------
-    Program memory handlers
--------------------------------------------------*/
 
      READBYTE8(program_read_byte_8,      ADDRESS_SPACE_PROGRAM)
     WRITEBYTE8(program_write_byte_8,     ADDRESS_SPACE_PROGRAM)
@@ -2820,10 +2711,6 @@ WRITEDWORD64LE(program_write_dword_64le, ADDRESS_SPACE_PROGRAM)
   WRITEQWORD64(program_write_qword_64le, ADDRESS_SPACE_PROGRAM)
 
 
-/*-------------------------------------------------
-    Data memory handlers
--------------------------------------------------*/
-
      READBYTE8(data_read_byte_8,      ADDRESS_SPACE_DATA)
     WRITEBYTE8(data_write_byte_8,     ADDRESS_SPACE_DATA)
 
@@ -2870,10 +2757,6 @@ WRITEDWORD64LE(data_write_dword_64le, ADDRESS_SPACE_DATA)
   WRITEQWORD64(data_write_qword_64le, ADDRESS_SPACE_DATA)
 
 
-/*-------------------------------------------------
-    I/O memory handlers
--------------------------------------------------*/
-
      READBYTE8(io_read_byte_8,      ADDRESS_SPACE_IO)
     WRITEBYTE8(io_write_byte_8,     ADDRESS_SPACE_IO)
 
@@ -2919,10 +2802,6 @@ WRITEDWORD64BE(io_write_dword_64be, ADDRESS_SPACE_IO)
 WRITEDWORD64LE(io_write_dword_64le, ADDRESS_SPACE_IO)
   WRITEQWORD64(io_write_qword_64le, ADDRESS_SPACE_IO)
 
-
-/*-------------------------------------------------
-    safe opcode reading
--------------------------------------------------*/
 
 UINT8 cpu_readop_safe(offs_t offset)
 {
@@ -2972,10 +2851,6 @@ UINT64 cpu_readop_arg64_safe(offs_t offset)
 	return cpu_readop_arg64_unsafe(offset);
 }
 
-
-/*-------------------------------------------------
-    unmapped memory handlers
--------------------------------------------------*/
 
 static READ8_HANDLER( mrh8_unmap_program )
 {
@@ -3092,10 +2967,6 @@ static WRITE64_HANDLER( mwh64_unmap_io )
 }
 
 
-/*-------------------------------------------------
-    no-op memory handlers
--------------------------------------------------*/
-
 static READ8_HANDLER( mrh8_nop_program )   { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap; }
 static READ16_HANDLER( mrh16_nop_program ) { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap; }
 static READ32_HANDLER( mrh32_nop_program ) { return cpudata[cpu_getactivecpu()].space[ADDRESS_SPACE_PROGRAM].unmap; }
@@ -3117,11 +2988,9 @@ static WRITE32_HANDLER( mwh32_nop )        {  }
 static WRITE64_HANDLER( mwh64_nop )        {  }
 
 
-/*-------------------------------------------------
-    get_static_handler - returns points to static
-    memory handlers
--------------------------------------------------*/
-
+/**
+ * Returns points to static memory handlers
+ */
 static genf *get_static_handler(int databits, int readorwrite, int spacenum, int which)
 {
 	static const struct
@@ -3171,10 +3040,6 @@ static genf *get_static_handler(int databits, int readorwrite, int spacenum, int
 	return NULL;
 }
 
-
-/*-------------------------------------------------
-    debugging
--------------------------------------------------*/
 
 static const char *handler_to_string(const table_data *table, UINT8 entry)
 {
@@ -3330,11 +3195,9 @@ void memory_dump(FILE *file)
 }
 
 
-/*-------------------------------------------------
-    memory_get_handler_string - return a string
-    describing the handler at a particular offset
--------------------------------------------------*/
-
+/**
+ * Return a string describing the handler at a particular offset
+ */
 const char *memory_get_handler_string(int read0_or_write1, int cpunum, int spacenum, offs_t offset)
 {
 	addrspace_data *space = &cpudata[cpunum].space[spacenum];

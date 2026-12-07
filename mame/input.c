@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    input.c
-
-    Handle input from the user.
-
-***************************************************************************/
+/*
+ * Handle input from the user.
+ */
 
 #include "osdepend.h"
 #include "driver.h"
@@ -16,24 +12,12 @@
 
 
 
-/*************************************
- *
- *  Constants
- *
- *************************************/
-
 #define MAX_TOKEN_LEN		64
 
 /* max time between key presses */
 #define RECORD_TIME			(CLOCKS_PER_SEC*2/3)
 
 
-
-/*************************************
- *
- *  Type definitions
- *
- *************************************/
 
 typedef struct _input_code_info input_code_info;
 struct _input_code_info
@@ -46,12 +30,6 @@ struct _input_code_info
 };
 
 
-
-/*************************************
- *
- *  String <-> code matching
- *
- *************************************/
 
 #define STANDARD_CODE_STRING(x)	{ x, #x },
 
@@ -489,21 +467,9 @@ static struct
 
 
 
-/*************************************
- *
- *  Macros
- *
- *************************************/
-
 #define ANALOG_TYPE(code) (((code) < code_count) ? code_map[code].analogtype : ANALOG_TYPE_NONE)
 
 
-
-/*************************************
- *
- *  Local variables
- *
- *************************************/
 
 static input_code_info *code_map;
 static input_code code_count;
@@ -514,12 +480,6 @@ static int record_count;						/* number of key/joy press recorded */
 static clock_t record_last;						/* time of last key/joy press */
 static UINT8 record_analog;						/* are we recording an analog sequence? */
 
-
-/*************************************
- *
- *  OS helper
- *
- *************************************/
 
 os_code code_to_oscode(input_code code)
 {
@@ -545,12 +505,6 @@ input_code oscode_to_code(os_code oscode)
 	return i;
 }
 
-
-/*************************************
- *
- *  Code table creation
- *
- *************************************/
 
 int code_init(void)
 {
@@ -633,12 +587,9 @@ int code_init(void)
 
 
 
-/*************************************
- *
- *  Return the analog value of a code.
- *
- *************************************/
-
+/**
+ * Return the analog value of a code.
+ */
 INT32 code_analog_value(input_code code)
 {
 	INT32 value = ANALOG_VALUE_INVALID;
@@ -652,14 +603,11 @@ INT32 code_analog_value(input_code code)
 
 
 
-/*************************************
- *
- *  Is a code currently pressed?
- *  (Returns 1 indefinitely while
- *  the code is pressed.)
- *
- *************************************/
-
+/**
+ * Is a code currently pressed?
+ * (Returns 1 indefinitely while
+ * the code is pressed.)
+ */
 int code_pressed(input_code code)
 {
 	int pressed = 0;
@@ -673,14 +621,11 @@ int code_pressed(input_code code)
 
 
 
-/*************************************
- *
- *  Is a code currently pressed?
- *  (Returns 1 only once for each
- *  press.)
- *
- *************************************/
-
+/**
+ * Is a code currently pressed?
+ * (Returns 1 only once for each
+ * press.)
+ */
 int code_pressed_memory(input_code code)
 {
 	int pressed = 0;
@@ -712,15 +657,12 @@ int code_pressed_memory(input_code code)
 
 
 
-/*************************************
- *
- *  Is a code currently pressed?
- *  (Returns 1 only once for each
- *  press, plus once for each
- *  autorepeat.)
- *
- *************************************/
-
+/**
+ * Is a code currently pressed?
+ * (Returns 1 only once for each
+ * press, plus once for each
+ * autorepeat.)
+ */
 int code_pressed_memory_repeat(input_code code, int speed)
 {
 	static int counter;
@@ -765,16 +707,13 @@ int code_pressed_memory_repeat(input_code code, int speed)
 
 
 
-/*************************************
- *
- *  Is a code currently pressed?
- *  (Returns 1 if it is not pressed
- *  and hasn't been tracked by the
- *  code_pressed_memory functions
- *  above.)
- *
- *************************************/
-
+/**
+ * Is a code currently pressed?
+ * (Returns 1 if it is not pressed
+ * and hasn't been tracked by the
+ * code_pressed_memory functions
+ * above.)
+ */
 static int code_pressed_not_memorized(input_code code)
 {
 	int pressed = 0;
@@ -801,14 +740,11 @@ static int code_pressed_not_memorized(input_code code)
 
 
 
-/*************************************
- *
- *  Return the input code if any
- *  code is pressed; otherwise return
- *  CODE_NONE.
- *
- *************************************/
-
+/**
+ * Return the input code if any
+ * code is pressed; otherwise return
+ * CODE_NONE.
+ */
 input_code code_read_async(void)
 {
 	input_code code;
@@ -826,12 +762,9 @@ input_code code_read_async(void)
 
 
 
-/*************************************
- *
- *  Code utilities.
- *
- *************************************/
-
+/**
+ * Code utilities.
+ */
 int code_analog_type(input_code code)
 {
 	return ANALOG_TYPE(code);
@@ -905,12 +838,9 @@ void code_to_token(input_code code, char *token)
 
 
 
-/*************************************
- *
- *  Sequence setting helpers.
- *
- *************************************/
-
+/**
+ * Sequence setting helpers.
+ */
 void seq_set_0(input_seq *seq)
 {
 	int codenum;
@@ -975,12 +905,9 @@ void seq_set_5(input_seq *seq, input_code code1, input_code code2, input_code co
 
 
 
-/*************************************
- *
- *  Copy and compare helpers.
- *
- *************************************/
-
+/**
+ * Copy and compare helpers.
+ */
 void seq_copy(input_seq *seqdst, const input_seq *seqsrc)
 {
 	*seqdst = *seqsrc;
@@ -997,12 +924,6 @@ int seq_cmp(const input_seq *seqa, const input_seq *seqb)
 }
 
 
-
-/*************************************
- *
- *  Is a given sequence pressed?
- *
- *************************************/
 
 int seq_pressed(const input_seq *seq)
 {
@@ -1051,13 +972,10 @@ int seq_pressed(const input_seq *seq)
 
 
 
-/*************************************
- *
- *  Determine the analog value of
- *  a sequence.
- *
- *************************************/
-
+/**
+ * Determine the analog value of
+ * a sequence.
+ */
 INT32 seq_analog_value(const input_seq *seq, int *analogtype)
 {
 	int codenum, type = ANALOG_TYPE_NONE;
@@ -1136,13 +1054,10 @@ INT32 seq_analog_value(const input_seq *seq, int *analogtype)
 
 
 
-/*************************************
- *
- *  Return the friendly name for a
- *  sequence
- *
- *************************************/
-
+/**
+ * Return the friendly name for a
+ * sequence
+ */
 void seq_name(const input_seq *seq, char *buffer, unsigned max)
 {
 	char *dest = buffer;
@@ -1188,12 +1103,6 @@ void seq_name(const input_seq *seq, char *buffer, unsigned max)
 }
 
 
-
-/*************************************
- *
- *  Sequence validation
- *
- *************************************/
 
 static int is_seq_valid(const input_seq *seq)
 {
@@ -1261,12 +1170,6 @@ static int is_seq_valid(const input_seq *seq)
 }
 
 
-
-/*************************************
- *
- *  Sequence recording
- *
- *************************************/
 
 void seq_read_async_start(int analog)
 {
@@ -1382,12 +1285,6 @@ int seq_read_async(input_seq *seq, int first)
 }
 
 
-
-/*************************************
- *
- *  Sequence utilities
- *
- *************************************/
 
 int string_to_seq(const char *string, input_seq *seq)
 {

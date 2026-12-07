@@ -1,6 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Norbert Kehrer
-/* Dambusters */
+/*
+ * Dambusters
+ */
 
 #include "driver.h"
 #include "galaxian.h"
@@ -215,7 +217,7 @@ static DRIVER_INIT(dambustr)
 		rom[0x5000 + i] = BITSWAP8(rom[0x5000 + i],7,6,5,1,3,2,4,0);
 	}
 
-	//swap gfx
+	/* swap gfx */
 	for(i=0;i<0x4000;i+=16)
 	{
 		for(j=0;j<16;j++) tmpram[j]=memory_region(REGION_GFX1)[i+j];

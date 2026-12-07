@@ -1,34 +1,30 @@
 // license:BSD-3-Clause
 // copyright-holders:Mike Balfour
-/***************************************************************************
-
-    Atari Super Breakout hardware
-
-    driver by Mike Balfour
-
-    Games supported:
-        * Super Breakout
-
-    Known issues:
-        * none at this time
-
-****************************************************************************
-
-    Note:  I'm cheating a little bit with the paddle control.  The original
-    game handles the paddle control as following.  The paddle is a potentiometer.
-    Every VBlank signal triggers the start of a voltage ramp.  Whenever the
-    ramp has the same value as the potentiometer, an NMI is generated.  In the
-    NMI code, the current scanline value is used to calculate the value to
-    put into location $1F in memory.  I cheat in this driver by just putting
-    the paddle value directly into $1F, which has the same net result.
-
-    If you have any questions about how this driver works, don't hesitate to
-    ask.  - Mike Balfour (mab22@po.cwru.edu)
-
-    CHANGES:
-    MAB 05 MAR 99 - changed overlay support to use artwork functions
-
-***************************************************************************/
+/*
+ * Atari Super Breakout hardware
+ *
+ * driver by Mike Balfour
+ *
+ * Games supported:
+ *     * Super Breakout
+ *
+ * Known issues:
+ *     * none at this time
+ *
+ * Note:  I'm cheating a little bit with the paddle control.  The original
+ * game handles the paddle control as following.  The paddle is a potentiometer.
+ * Every VBlank signal triggers the start of a voltage ramp.  Whenever the
+ * ramp has the same value as the potentiometer, an NMI is generated.  In the
+ * NMI code, the current scanline value is used to calculate the value to
+ * put into location $1F in memory.  I cheat in this driver by just putting
+ * the paddle value directly into $1F, which has the same net result.
+ *
+ * If you have any questions about how this driver works, don't hesitate to
+ * ask.  - Mike Balfour (mab22@po.cwru.edu)
+ *
+ * CHANGES:
+ * MAB 05 MAR 99 - changed overlay support to use artwork functions
+ */
 
 #include "driver.h"
 #include "artwork.h"
@@ -51,12 +47,6 @@ extern VIDEO_START( sbrkout );
 extern VIDEO_UPDATE( sbrkout );
 
 
-/*************************************
- *
- *  Video overlay
- *
- *************************************/
-
 OVERLAY_START( sbrkout_overlay )
 	OVERLAY_RECT( 208,   8, 248, 218, MAKE_ARGB(0x04,0x20,0x20,0xff) )
 	OVERLAY_RECT( 176,   8, 208, 218, MAKE_ARGB(0x04,0xff,0x80,0x10) )
@@ -66,12 +56,6 @@ OVERLAY_START( sbrkout_overlay )
 OVERLAY_END
 
 
-
-/*************************************
- *
- *  Temporary sound hardware
- *
- *************************************/
 
 #define TIME_4V 4.075/4
 
@@ -102,12 +86,6 @@ static MACHINE_RESET( sbrkout )
 }
 
 
-/*************************************
- *
- *  Palette generation
- *
- *************************************/
-
 static PALETTE_INIT( sbrkout )
 {
 	palette_set_color(0,0x00,0x00,0x00);
@@ -115,12 +93,6 @@ static PALETTE_INIT( sbrkout )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x001f, 0x001f) AM_READ(input_port_6_r) /* paddle value */
@@ -159,12 +131,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( sbrkout )
 	PORT_START		/* DSW - fake port, gets mapped to Super Breakout ports */
@@ -220,12 +186,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout charlayout =
 {
 	8,8,
@@ -259,12 +219,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 
 
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
-
 static MACHINE_DRIVER_START( sbrkout )
 
 	/* basic machine hardware */
@@ -297,12 +251,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( sbrkout )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* 64k for code */
 	ROM_LOAD( "033453.c1",    0x2800, 0x0800, CRC(a35d00e3) SHA1(53617ed1d362e82d6f45abd66056bffe23300e3b) )
@@ -324,23 +272,11 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Driver initialization
- *
- *************************************/
-
 static DRIVER_INIT( sbrkout )
 {
 	artwork_set_overlay(sbrkout_overlay);
 }
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1978, sbrkout, 0, sbrkout, sbrkout, sbrkout, ROT270, "Atari", "Super Breakout", 0 )

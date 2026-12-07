@@ -1,82 +1,78 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
+/*
+ * "Mitchell hardware". Actually used mostly by Capcom.
+ *
+ * All games run on the same hardware except mgakuen, which runs on an
+ * earlier version, without RAM banking, not encrypted (standard Z80)
+ * and without EEPROM.
+ *
+ * Other games that might run on this hardware:
+ * "Chi-toitsu"(YUGA 1988)-Another version of"Mahjong Gakuen"
+ * "MIRAGE -Youjyu mahjong den-"(MITCHELL 1994)
+ *
+ * Notes:
+ * - Super Pang has a protection which involves copying code stored in the
+ *   EEPROM to RAM and execute it from there. The first time the game is run,
+ *   you have to keep the player 1 start button pressed until the title screen
+ *   appears. This forces the game to initialize the EEPROM, otherwise it will
+ *   not work.
+ *   This is simulated with a kluge in input_r.
+ *   This doesn't work with spangj! The data written to EEPROM is wrong. This is
+ *   currently fixed by patching the ROM data so the EEPROM is right. It would be
+ *   better to just preload the correct EEPROM, without needing the input_r kludge.
+ *
+ * TODO:
+ * - understand what bits 0 and 3 of input port 0x05 are
+ * - ball speed is erratic in Block Block. It was not like this at one point.
+ *   This is probably related to interrupts and maybe to the above bits.
+ */
 
-"Mitchell hardware". Actually used mostly by Capcom.
-
-All games run on the same hardware except mgakuen, which runs on an
-earlier version, without RAM banking, not encrypted (standard Z80)
-and without EEPROM.
-
-Other games that might run on this hardware:
-"Chi-toitsu"(YUGA 1988)-Another version of"Mahjong Gakuen"
-"MIRAGE -Youjyu mahjong den-"(MITCHELL 1994)
-
-Notes:
-- Super Pang has a protection which involves copying code stored in the
-  EEPROM to RAM and execute it from there. The first time the game is run,
-  you have to keep the player 1 start button pressed until the title screen
-  appears. This forces the game to initialize the EEPROM, otherwise it will
-  not work.
-  This is simulated with a kluge in input_r.
-  This doesn't work with spangj! The data written to EEPROM is wrong. This is
-  currently fixed by patching the ROM data so the EEPROM is right. It would be
-  better to just preload the correct EEPROM, without needing the input_r kludge.
-
-TODO:
-- understand what bits 0 and 3 of input port 0x05 are
-- ball speed is erratic in Block Block. It was not like this at one point.
-  This is probably related to interrupts and maybe to the above bits.
-
-***************************************************************************/
-
-/*****************************************************************************
- Monsters World (c)1994 TCH
-
- Monsters World is basically a bootleg of Mitchell's Super Pang
-
- The code is a patched version of the current parent 'spang' set supported by
- MAME with many code changes and the majority of strings patched out.
-
- Super Pang is encrypted using the 'Kabuki' encryption system, so to decrypt
- the game decrypted code and decrypted data must be split.
-
- Monster World contains banks of decrypted data and decrypted code scrambled
- together in a single rom, using a GAL to decode the addresses on the actual
- PCB.
-
- There are several other changes from Super Pang too.  Monsters World has no
- NVRAM / EEPROM, and has its own sound CPU driving only an OKI6925.  Video
- RAM Banking has also been changed.
-
- The actual Monsters World PCB is very close to the Speed Spin PCB but in terms
- of emulation the video etc. is closer to mitchell.c
-
-******************************************************************************
-Monters World, from TCH (Spain)
-
-Main CPU = Toshiba TMPZ84C00AP-6
-Sound CPU = GS Z8400A PS - Z80A
-OSC 12.000 MHz
-
-Sound chip = Oki M6295
-
-Graphics = TI 32005BWBL - TPC1020AFN-084C
-OSC 10.000 MHz
-
-ROMS
-
-mw-1.rom = ST M27C4001    = Main CPU program
-mw-2.rom = Intel D27256-1 = Sound CPU Program
-mw-3.rom = AMD AM27C040   = Oki samples
-mw-4.rom = ST M27C1001   \
-mw-5.rom = TI TMS27C010A  |
-mw-6.rom = ST M27C1001    | GFX
-mw-7.rom = ST M27C1001   /
-mw-8.rom = ST M27C1001 \
-mw-9.rom = ST M27C1001 / GFX
-
-******************************************************************************/
+/*
+ *  Monsters World (c)1994 TCH
+ *
+ *  Monsters World is basically a bootleg of Mitchell's Super Pang
+ *
+ *  The code is a patched version of the current parent 'spang' set supported by
+ *  MAME with many code changes and the majority of strings patched out.
+ *
+ *  Super Pang is encrypted using the 'Kabuki' encryption system, so to decrypt
+ *  the game decrypted code and decrypted data must be split.
+ *
+ *  Monster World contains banks of decrypted data and decrypted code scrambled
+ *  together in a single rom, using a GAL to decode the addresses on the actual
+ *  PCB.
+ *
+ *  There are several other changes from Super Pang too.  Monsters World has no
+ *  NVRAM / EEPROM, and has its own sound CPU driving only an OKI6925.  Video
+ *  RAM Banking has also been changed.
+ *
+ *  The actual Monsters World PCB is very close to the Speed Spin PCB but in terms
+ *  of emulation the video etc. is closer to mitchell.c
+ *
+ * Monters World, from TCH (Spain)
+ *
+ * Main CPU = Toshiba TMPZ84C00AP-6
+ * Sound CPU = GS Z8400A PS - Z80A
+ * OSC 12.000 MHz
+ *
+ * Sound chip = Oki M6295
+ *
+ * Graphics = TI 32005BWBL - TPC1020AFN-084C
+ * OSC 10.000 MHz
+ *
+ * ROMS
+ *
+ * mw-1.rom = ST M27C4001    = Main CPU program
+ * mw-2.rom = Intel D27256-1 = Sound CPU Program
+ * mw-3.rom = AMD AM27C040   = Oki samples
+ * mw-4.rom = ST M27C1001   \
+ * mw-5.rom = TI TMS27C010A  |
+ * mw-6.rom = ST M27C1001    | GFX
+ * mw-7.rom = ST M27C1001   /
+ * mw-8.rom = ST M27C1001 \
+ * mw-9.rom = ST M27C1001 / GFX
+ */
 
 
 #include "driver.h"
@@ -131,12 +127,6 @@ static WRITE8_HANDLER( pang_bankswitch_w )
 }
 
 
-
-/***************************************************************************
-
-  EEPROM
-
-***************************************************************************/
 
 static struct EEPROM_interface eeprom_interface =
 {
@@ -225,12 +215,6 @@ static WRITE8_HANDLER( eeprom_serial_w )
 }
 
 
-
-/***************************************************************************
-
-  Input handling
-
-***************************************************************************/
 
 static int dial[2],dial_selected;
 
@@ -358,12 +342,6 @@ logerror("PC %04x: write %02x to port 01\n",activecpu_get_pc(),data);
 
 
 
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
-
 static ADDRESS_MAP_START( mgakuen_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1)
@@ -402,8 +380,11 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x02) AM_READ(input_r)	/* Super Pang needs a kludge to initialize EEPROM.
-                        The Mahjong games and Block Block need special input treatment */
+	AM_RANGE(0x00, 0x02) AM_READ(input_r)
+	/*
+	 * Super Pang needs a kludge to initialize EEPROM.
+	 * The Mahjong games and Block Block need special input treatment
+	 */
 	AM_RANGE(0x03, 0x03) AM_READ(input_port_12_r)	/* mgakuen only */
 	AM_RANGE(0x04, 0x04) AM_READ(input_port_13_r)	/* mgakuen only */
 	AM_RANGE(0x05, 0x05) AM_READ(pang_port5_r)
@@ -424,8 +405,6 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x18, 0x18) AM_WRITE(eeprom_serial_w)
 ADDRESS_MAP_END
 
-
-/**** Monsters World ****/
 
 static WRITE8_HANDLER( oki_banking_w )
 {
@@ -474,8 +453,6 @@ static ADDRESS_MAP_START( mstworld_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x06, 0x06) AM_WRITE(MWA8_NOP)	/* watchdog? irq ack? */
 	AM_RANGE(0x07, 0x07) AM_WRITE(mstworld_video_bank_w)      /* Video RAM bank register */
 ADDRESS_MAP_END
-
-/**** End Monsters World ****/
 
 
 INPUT_PORTS_START( mgakuen )
@@ -932,7 +909,7 @@ INPUT_PORTS_START( mstworld )
 	/* this port may not have the same role */
 	PORT_START      /* DSW */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* USED - handled in port5_r */
-	PORT_BIT(0x02, 0x02, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2) // useless, all text removed!
+	PORT_BIT(0x02, 0x02, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2) /* useless, all text removed! */
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* unused? */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* USED - handled in port5_r */
 	PORT_BIT( 0x70, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* unused? */
@@ -949,7 +926,7 @@ INPUT_PORTS_START( mstworld )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 )
 
 	PORT_START      /* IN1 */
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNUSED ) // don't think this one matters..
+	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNUSED ) /* don't think this one matters.. */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON3 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON2 )
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON1 )
@@ -959,7 +936,7 @@ INPUT_PORTS_START( mstworld )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY
 
 	PORT_START      /* IN2 */
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // if not active high gfx aren't copied for game screen?! .. is this instead of a bit in port 5?
+	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* if not active high gfx aren't copied for game screen?! .. is this instead of a bit in port 5? */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
@@ -968,7 +945,7 @@ INPUT_PORTS_START( mstworld )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
 
-	PORT_START	/* IN3 */  // coinage seems to be in here..
+	PORT_START	/* IN3 */  /* coinage seems to be in here.. */
 	PORT_DIPNAME( 0x07, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x03, "A 1Coin 4Credits / B 1Coin 4Credits" )
 	PORT_DIPSETTING(    0x02, "A 1Coin 3Credits / B 1Coin 3Credits" )
@@ -1331,9 +1308,11 @@ static MACHINE_DRIVER_START( mstworld )
 	/* basic machine hardware */
 
 
-	/* it doesn't glitch with the clock speed set to 4x normal, however this is incorrect..
-      the interrupt handling (and probably various irq flags / vbl flags handling etc.) is
-      more likely wrong.. the game appears to run too fast anyway .. */
+	/*
+	 * it doesn't glitch with the clock speed set to 4x normal, however this is incorrect..
+	 * the interrupt handling (and probably various irq flags / vbl flags handling etc.) is
+	 * more likely wrong.. the game appears to run too fast anyway ..
+	 */
 	MDRV_CPU_ADD(Z80, 6000000*4)
 
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
@@ -1764,10 +1743,10 @@ ROM_START( spangj )
 
 	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASEFF )
 	ROM_LOAD( "spj02_1e.bin",   0x000000, 0x20000,  CRC(419f69d7) SHA1(e3431b5ce3e687ba9a45cb6e0e0a2dfa3a9e5b29) )	/* chars */
-	ROM_LOAD( "03.f2",          0x020000, 0x20000, CRC(3ae28bc1) SHA1(4f6d9a86f624598ebc0825b50941adfb7436e98a) )	// spj03_3e.bin
+	ROM_LOAD( "03.f2",          0x020000, 0x20000, CRC(3ae28bc1) SHA1(4f6d9a86f624598ebc0825b50941adfb7436e98a) )	/* spj03_3e.bin */
 	/* 40000-7ffff empty */
 	ROM_LOAD( "spj04_1g.bin",   0x080000, 0x20000, CRC(6870506f) SHA1(13a12c012ea2efb0c8cd9dcfb4b5757ac08ee912) )
-	ROM_LOAD( "05.g2",          0x0a0000, 0x20000, CRC(4a060884) SHA1(f83d713aee4230fc04a1d5f1d4d79c64a5bf2753) )	// spj05_2g.bin
+	ROM_LOAD( "05.g2",          0x0a0000, 0x20000, CRC(4a060884) SHA1(f83d713aee4230fc04a1d5f1d4d79c64a5bf2753) )	/* spj05_2g.bin */
 	/* c0000-fffff empty */
 
 	ROM_REGION( 0x040000, REGION_GFX2, ROMREGION_DISPOSE )
@@ -1775,7 +1754,7 @@ ROM_START( spangj )
 	ROM_LOAD( "spj09_1k.bin",   0x020000, 0x20000, CRC(04b41b75) SHA1(946ed04a17f1f71085143d43905aa310ce1e05f4) )
 
 	ROM_REGION( 0x80000, REGION_SOUND1, 0 )	/* OKIM */
-	ROM_LOAD( "01.d1",          0x00000, 0x20000, CRC(b96ea126) SHA1(83fa71994518d40b8938520faa8701c63b7f579e) )	// spj01_1d.bin
+	ROM_LOAD( "01.d1",          0x00000, 0x20000, CRC(b96ea126) SHA1(83fa71994518d40b8938520faa8701c63b7f579e) )	/* spj01_1d.bin */
 ROM_END
 
 ROM_START( sbbros )
@@ -1916,9 +1895,11 @@ ROM_START( blockjoy )
 	ROM_REGION( 0x50000, REGION_CPU1, 0 )	/* 320k for code */
 	ROM_LOAD( "ble_05.bin",   0x00000, 0x08000, CRC(fa2a4536) SHA1(8f584745116bd0ced4d66719cd80c0372b797134) )
 	ROM_LOAD( "blf_06.bin",   0x10000, 0x20000, CRC(e114ebde) SHA1(12362e809443644b43fbc72e7eead5f376fe11d3) )
-// this seems to be a bad version of the above rom, although the rom code is different it is 99% the same, and level 6
-// is impossible to finish due to a missing block.  Probably bitrot
-//  ROM_LOAD( "ble_06.bin",   0x10000, 0x20000, BAD_DUMP CRC(58a77402) SHA1(cb24b1edd53a0965c3a9a34fe764b5c1f8dd9733) )
+/*
+ * this seems to be a bad version of the above rom, although the rom code is different it is 99% the same, and level 6
+ * is impossible to finish due to a missing block.  Probably bitrot
+ *  ROM_LOAD( "ble_06.bin",   0x10000, 0x20000, BAD_DUMP CRC(58a77402) SHA1(cb24b1edd53a0965c3a9a34fe764b5c1f8dd9733) )
+ */
 
 	ROM_LOAD( "ble_07.rom",   0x30000, 0x20000, CRC(1d114f13) SHA1(ee3588e1752b3432fd611e2d7d4fb43f942de580) )
 
@@ -2143,8 +2124,8 @@ static DRIVER_INIT( mstworld )
 }
 
 
-GAME( 1988, mgakuen,  0,        mgakuen, mgakuen,  mgakuen,  ROT0,   "Yuga", "Mahjong Gakuen", GAME_NOT_WORKING ) // game doesn't boot and ends with a fixed green screen
-GAME( 1988, 7toitsu,  mgakuen,  mgakuen, mgakuen,  mgakuen,  ROT0,   "Yuga", "Chi-Toitsu", GAME_NOT_WORKING ) // game doesn't boot and ends with a fixed green screen
+GAME( 1988, mgakuen,  0,        mgakuen, mgakuen,  mgakuen,  ROT0,   "Yuga", "Mahjong Gakuen", GAME_NOT_WORKING ) /* game doesn't boot and ends with a fixed green screen */
+GAME( 1988, 7toitsu,  mgakuen,  mgakuen, mgakuen,  mgakuen,  ROT0,   "Yuga", "Chi-Toitsu", GAME_NOT_WORKING ) /* game doesn't boot and ends with a fixed green screen */
 GAME( 1989, mgakuen2, 0,        marukin, marukin,  mgakuen2, ROT0,   "Face", "Mahjong Gakuen 2 Gakuen-chou no Fukushuu", 0 )
 GAME( 1989, pkladies, 0,        marukin, pkladies, mgakuen2, ROT0,   "Mitchell", "Poker Ladies", 0 )
 GAME( 1989, pkladiel, pkladies, marukin, pkladies, mgakuen2, ROT0,   "Leprechaun", "Poker Ladies (Leprechaun ver. 510)", 0 )
@@ -2160,7 +2141,7 @@ GAME( 1990, hatena,   0,        pang,    qtono1,   hatena,   ROT0,   "Capcom", "
 GAME( 1990, spang,    0,        pang,    pang,     spang,    ROT0,   "Mitchell", "Super Pang (World 900914)", 0 )
 GAME( 1990, sbbros,   spang,    pang,    pang,     sbbros,   ROT0,   "Mitchell + Capcom", "Super Buster Bros. (US 901001)", 0 )
 GAME( 1990, spangj,   spang,    pang,    pang,     spangj,   ROT0,   "Mitchell", "Super Pang (Japan 901023)", 0 )
-GAME( 1994, mstworld, 0,        mstworld,mstworld, mstworld, ROT0,   "TCH", "Monsters World",GAME_IMPERFECT_GRAPHICS ) // bootleg of Spang
+GAME( 1994, mstworld, 0,        mstworld,mstworld, mstworld, ROT0,   "TCH", "Monsters World",GAME_IMPERFECT_GRAPHICS ) /* bootleg of Spang */
 GAME( 1990, marukin,  0,        marukin, marukin,  marukin,  ROT0,   "Yuga", "Super Marukin-Ban (Japan 901017)", 0 )
 GAME( 1991, qtono1,   0,        pang,    qtono1,   qtono1,   ROT0,   "Capcom", "Quiz Tonosama no Yabou (Japan)", 0 )
 GAME( 1991, qsangoku, 0,        pang,    qtono1,   qsangoku, ROT0,   "Capcom", "Quiz Sangokushi (Japan)", 0 )

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari CAGE Audio Board
-
-****************************************************************************/
+/*
+ * Atari CAGE Audio Board
+ */
 
 
 #define LOG_COMM			(0)
@@ -18,22 +16,10 @@
 
 
 
-/*************************************
- *
- *  Constants/macros
- *
- *************************************/
-
 #define DAC_BUFFER_CHANNELS		4
 #define STACK_SOUND_BUFSIZE		(1024)
 
 
-
-/*************************************
- *
- *  Statics
- *
- *************************************/
 
 static int cage_cpu;
 static double cage_cpu_clock_period;
@@ -61,12 +47,6 @@ static UINT16 cage_control;
 static UINT32 *speedup_ram;
 
 
-
-/*************************************
- *
- *  I/O port definitions
- *
- *************************************/
 
 #define DMA_GLOBAL_CTL			0x00
 #define DMA_SOURCE_ADDR			0x04
@@ -135,24 +115,12 @@ static const char *register_names[] =
 
 
 
-/*************************************
- *
- *  Prototypes
- *
- *************************************/
-
 static void dma_timer_callback(int param);
 static void timer_callback(int param);
 static void update_timer(int which);
 static WRITE32_HANDLER( speedup_w );
 
 
-
-/*************************************
- *
- *  Initialization
- *
- *************************************/
 
 void cage_init(int boot_region, offs_t speedup)
 {
@@ -188,12 +156,6 @@ void cage_reset_w(int state)
 }
 
 
-
-/*************************************
- *
- *  DMA timers
- *
- *************************************/
 
 static void dma_timer_callback(int param)
 {
@@ -270,12 +232,6 @@ static void update_dma_state(void)
 
 
 
-/*************************************
- *
- *  Internal timers
- *
- *************************************/
-
 static void timer_callback(int which)
 {
 	/* set the interrupt */
@@ -315,12 +271,6 @@ static void update_timer(int which)
 
 
 
-/*************************************
- *
- *  Serial port I/O
- *
- *************************************/
-
 static void update_serial(void)
 {
 	double serial_clock, bit_clock;
@@ -344,12 +294,6 @@ static void update_serial(void)
 }
 
 
-
-/*************************************
- *
- *  Master read/write
- *
- *************************************/
 
 static READ32_HANDLER( tms32031_io_r )
 {
@@ -418,12 +362,6 @@ static WRITE32_HANDLER( tms32031_io_w )
 }
 
 
-
-/*************************************
- *
- *  External interfaces
- *
- *************************************/
 
 static void update_control_lines(void)
 {
@@ -563,12 +501,6 @@ void cage_control_w(UINT16 data)
 
 
 
-/*************************************
- *
- *  Speedups
- *
- *************************************/
-
 static WRITE32_HANDLER( speedup_w )
 {
 	activecpu_eat_cycles(100);
@@ -576,12 +508,6 @@ static WRITE32_HANDLER( speedup_w )
 }
 
 
-
-/*************************************
- *
- *  CPU memory map & config
- *
- *************************************/
 
 static struct tms32031_config cage_config =
 {
@@ -613,12 +539,6 @@ static ADDRESS_MAP_START( cage_map_seattle, ADDRESS_SPACE_PROGRAM, 32 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  CAGE machine driver
- *
- *************************************/
 
 MACHINE_DRIVER_START( cage )
 

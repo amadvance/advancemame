@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/***************************************************************************
-
-	Car Jamboree
-	Omori Electric CAD (OEC) 1983
-
-	TODO:
-	- verify colors against the board;
-	- the first two title letters appear misaligned with the tilemap;
-	- determine why sprite RAM contains two identical lists.
-
-***************************************************************************/
+/*
+ * Car Jamboree
+ * Omori Electric CAD (OEC) 1983
+ *
+ * TODO:
+ * - verify colors against the board;
+ * - the first two title letters appear misaligned with the tilemap;
+ * - determine why sprite RAM contains two identical lists.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"

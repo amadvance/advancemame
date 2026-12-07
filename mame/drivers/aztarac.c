@@ -1,19 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:Mathis Rosenhauer
-/***************************************************************************
-
-    Centuri Aztarac hardware
-
-    driver by Mathis Rosenhauer
-    Thanks to David Fish for additional hardware information.
-
-    Games supported:
-        * Aztarac
-
-    Known bugs:
-        * none at this time
-
-***************************************************************************/
+/*
+ * Centuri Aztarac hardware
+ *
+ * driver by Mathis Rosenhauer
+ * Thanks to David Fish for additional hardware information.
+ *
+ * Games supported:
+ *     * Aztarac
+ *
+ * Known bugs:
+ *     * none at this time
+ */
 
 #include "driver.h"
 #include "vidhrdw/vector.h"
@@ -21,12 +19,6 @@
 #include "sound/ay8910.h"
 
 
-
-/*************************************
- *
- *  Machine init
- *
- *************************************/
 
 static int aztarac_irq_callback(int irqline)
 {
@@ -41,24 +33,12 @@ static MACHINE_RESET( aztarac )
 
 
 
-/*************************************
- *
- *  NVRAM handler
- *
- *************************************/
-
 static READ16_HANDLER( nvram_r )
 {
 	return generic_nvram16[offset] | 0xfff0;
 }
 
 
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 static READ16_HANDLER( joystick_r )
 {
@@ -67,12 +47,6 @@ static READ16_HANDLER( joystick_r )
 }
 
 
-
-/*************************************
- *
- *  Main CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x00bfff) AM_READ(MRA16_ROM)
@@ -97,12 +71,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Sound CPU memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_ROM)
@@ -132,12 +100,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
-
 INPUT_PORTS_START( aztarac )
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x1f, 0xf, IPT_AD_STICK_Z ) PORT_MINMAX(0,0x1e) PORT_SENSITIVITY(100) PORT_KEYDELTA(1)
@@ -160,12 +122,6 @@ INPUT_PORTS_START( aztarac )
 INPUT_PORTS_END
 
 
-
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
 
 static MACHINE_DRIVER_START( aztarac )
 
@@ -210,12 +166,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( aztarac )
 	ROM_REGION( 0xc000, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "l8_6.bin", 0x000000, 0x001000, CRC(25f8da18) SHA1(e8179ba3683e39c8225b549ead74c8af2d0a0b3e) )
@@ -237,11 +187,5 @@ ROM_START( aztarac )
 ROM_END
 
 
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME( 1983, aztarac, 0, aztarac, aztarac, 0, ROT0, "Centuri", "Aztarac", 0 )

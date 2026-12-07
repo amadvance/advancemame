@@ -1,39 +1,35 @@
 // license:BSD-3-Clause
 // copyright-holders:Darren Olafson, Zsolt Vasvari
-/****
-
-New York, New York (c) 1980 Sigma
-
-
-memory map main cpu (m6809)
-
-fedcba98
---------
-000xxxxx  we1   $0000 8k (bitmap)
-100xxxxx  we1   $8000 8k (ram)
-
-010xxxxx  we2   $4000 8k (bitmap)
-110xxxxx  we2   $C000 8k (ram)
-
-001xxxxx  we3   $2000 16k x 3bits (colour)
-
-011xxxxx  we4   $6000 16k x 3bits (colour)
-
-10100000  SRAM  $A000
-10100001  CRTC  $A100
-10100010  PIA   $A200
-10100011  SOUND $A300 one latch for read one for write same address
-
-10101xxx  ROM7  $A800
-10110xxx  ROM6  $B000
-10111xxx  ROM5  $B800
-
-11100xxx  ROM4  $E000
-11101xxx  ROM3  $E800
-11110xxx  ROM2  $F000
-11111xxx  ROM1  $F800
-
-****/
+/*
+ * New York, New York (c) 1980 Sigma
+ *
+ * memory map main cpu (m6809)
+ *
+ * fedcba98
+ * 000xxxxx  we1   $0000 8k (bitmap)
+ * 100xxxxx  we1   $8000 8k (ram)
+ *
+ * 010xxxxx  we2   $4000 8k (bitmap)
+ * 110xxxxx  we2   $C000 8k (ram)
+ *
+ * 001xxxxx  we3   $2000 16k x 3bits (colour)
+ *
+ * 011xxxxx  we4   $6000 16k x 3bits (colour)
+ *
+ * 10100000  SRAM  $A000
+ * 10100001  CRTC  $A100
+ * 10100010  PIA   $A200
+ * 10100011  SOUND $A300 one latch for read one for write same address
+ *
+ * 10101xxx  ROM7  $A800
+ * 10110xxx  ROM6  $B000
+ * 10111xxx  ROM5  $B800
+ *
+ * 11100xxx  ROM4  $E000
+ * 11101xxx  ROM3  $E800
+ * 11110xxx  ROM2  $F000
+ * 11111xxx  ROM1  $F800
+ */
 
 #include "driver.h"
 #include "machine/6821pia.h"
@@ -80,10 +76,6 @@ INTERRUPT_GEN( nyny_interrupt )
 
 	cpunum_set_input_line(0, 0, HOLD_LINE);
 }
-
-/***************************************************************************
-    6821 PIA handlers
-***************************************************************************/
 
 static void cpu0_irq(int state)
 {
@@ -178,34 +170,34 @@ static WRITE8_HANDLER( snd_answer_w )
 
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x1fff) AM_READ(nyny_videoram0_r) // WE1 8k
-	AM_RANGE(0x2000, 0x3fff) AM_READ(nyny_colourram0_r) // WE3
-	AM_RANGE(0x4000, 0x5fff) AM_READ(nyny_videoram1_r) // WE2
-	AM_RANGE(0x6000, 0x7fff) AM_READ(nyny_colourram1_r) // WE4
-	AM_RANGE(0x8000, 0x9fff) AM_READ(MRA8_RAM) // WE1 8k
-	AM_RANGE(0xa000, 0xa007) AM_READ(MRA8_RAM) // SRAM
+	AM_RANGE(0x0000, 0x1fff) AM_READ(nyny_videoram0_r) /* WE1 8k */
+	AM_RANGE(0x2000, 0x3fff) AM_READ(nyny_colourram0_r) /* WE3 */
+	AM_RANGE(0x4000, 0x5fff) AM_READ(nyny_videoram1_r) /* WE2 */
+	AM_RANGE(0x6000, 0x7fff) AM_READ(nyny_colourram1_r) /* WE4 */
+	AM_RANGE(0x8000, 0x9fff) AM_READ(MRA8_RAM) /* WE1 8k */
+	AM_RANGE(0xa000, 0xa007) AM_READ(MRA8_RAM) /* SRAM */
 	AM_RANGE(0xa204, 0xa207) AM_READ(pia_0_r)
 	AM_RANGE(0xa208, 0xa20b) AM_READ(pia_1_r)
 	AM_RANGE(0xa300, 0xa300) AM_READ(snd_answer_r)
 	AM_RANGE(0xa800, 0xbfff) AM_READ(MRA8_ROM)
-	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM) // WE2
+	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM) /* WE2 */
 	AM_RANGE(0xe000, 0xffff) AM_READ(MRA8_ROM)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x1fff) AM_WRITE(nyny_videoram0_w) // WE1
-	AM_RANGE(0x2000, 0x3fff) AM_WRITE(nyny_colourram0_w) // WE3
-	AM_RANGE(0x4000, 0x5fff) AM_WRITE(nyny_videoram1_w) // WE2
-	AM_RANGE(0x6000, 0x7fff) AM_WRITE(nyny_colourram1_w) // WE4
-	AM_RANGE(0x8000, 0x9fff) AM_WRITE(MWA8_RAM) // WE1
-	AM_RANGE(0xa000, 0xa007) AM_WRITE(MWA8_RAM) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size) // SRAM (coin counter, shown when holding F2)
+	AM_RANGE(0x0000, 0x1fff) AM_WRITE(nyny_videoram0_w) /* WE1 */
+	AM_RANGE(0x2000, 0x3fff) AM_WRITE(nyny_colourram0_w) /* WE3 */
+	AM_RANGE(0x4000, 0x5fff) AM_WRITE(nyny_videoram1_w) /* WE2 */
+	AM_RANGE(0x6000, 0x7fff) AM_WRITE(nyny_colourram1_w) /* WE4 */
+	AM_RANGE(0x8000, 0x9fff) AM_WRITE(MWA8_RAM) /* WE1 */
+	AM_RANGE(0xa000, 0xa007) AM_WRITE(MWA8_RAM) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size) /* SRAM (coin counter, shown when holding F2) */
 	AM_RANGE(0xa204, 0xa207) AM_WRITE(pia_0_w)
 	AM_RANGE(0xa208, 0xa20b) AM_WRITE(pia_1_w)
 	AM_RANGE(0xa300, 0xa300) AM_WRITE(shared_w_irq)
 	AM_RANGE(0xa100, 0xa100) AM_WRITE(crtc6845_address_w)
 	AM_RANGE(0xa101, 0xa101) AM_WRITE(crtc6845_register_w)
 	AM_RANGE(0xa800, 0xbfff) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0xc000, 0xdfff) AM_WRITE(MWA8_RAM) // WE2
+	AM_RANGE(0xc000, 0xdfff) AM_WRITE(MWA8_RAM) /* WE2 */
 	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
@@ -392,10 +384,6 @@ static MACHINE_DRIVER_START( nyny )
 	MDRV_SOUND_ADD(DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
-
-/***************************************************************************
-  Game driver(s)
-***************************************************************************/
 
 
 ROM_START( nyny )

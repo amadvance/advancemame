@@ -4,9 +4,9 @@
 #define __SID_H_
 
 /*
-  approximation of the sid6581 chip
-  this part is for one chip,
-*/
+ * approximation of the sid6581 chip
+ * this part is for one chip,
+ */
 
 #include "sound/sid6581.h"
 #include "sidvoice.h"
@@ -15,18 +15,18 @@
 /* private area */
 typedef struct _SID6581
 {
-    sound_stream *mixer_channel; // mame stream/ mixer channel
+    sound_stream *mixer_channel; /* mame stream/ mixer channel */
 
     int (*ad_read) (int which);
     SIDTYPE type;
     UINT32 clock;
 
-    UINT16 PCMfreq; // samplerate of the current systems soundcard/DAC
+    UINT16 PCMfreq; /* samplerate of the current systems soundcard/DAC */
     UINT32 PCMsid, PCMsidNoise;
 
 	int reg[0x20];
 
-//	bool sidKeysOn[0x20], sidKeysOff[0x20];
+/* bool sidKeysOn[0x20], sidKeysOff[0x20]; */
 
 	UINT8 masterVolume;
 	UINT16 masterVolumeAmplIndex;

@@ -1,67 +1,66 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*  System18 Hardware
-**
-**  MC68000 + Z80
-**  2xYM3438 + Custom PCM
-**
-**  Alien Storm
-**  Bloxeed
-**  Clutch Hitter
-**  D.D. Crew
-**  Laser Ghost
-**  Michael Jackson's Moonwalker
-**  Shadow Dancer
-**  Search Wally
-*/
+/*
+ * System18 Hardware
+ *
+ * *  MC68000 + Z80
+ * *  2xYM3438 + Custom PCM
+ *
+ * *  Alien Storm
+ * *  Bloxeed
+ * *  Clutch Hitter
+ * *  D.D. Crew
+ * *  Laser Ghost
+ * *  Michael Jackson's Moonwalker
+ * *  Shadow Dancer
+ * *  Search Wally
+ */
 
 /*
-
-Changes:
-04/28/04  Charles MacDonald
-- Added MSM5205 sample playback to shdancbl.
-
-03/17/04
-- Added Where's Wally? (wwally) It's encrypted and unplayable.
-- Moved Ace Attacker to system16.c (it's a not a System 18 game)
-- Fixed System 18 sample ROM banking. This doesn't help the current working games, but will support others when/if they are decrypted.
-- Fixed RF5C68A clock (7.15 MHz -> 8.00 MHz).
-- Fixed Z80 clock (8.192 MHz -> 8.00 MHz).
-- Cleaned up shdancbl sound hardware a little.
-
-03/12/04
-- Added preliminary VDP emulation to fix shdancer tile banking and VDP memory tests in other games.
-- Added I/O chip emulation, fixes blanked screen at end of shdancer memory test, coin meter/lockout implemented.
-- Cleaned up shdancer,shdancrj,shdancbl drivers.
-- Added Shadow Dancer (Rev.B) driver (shdancrb).
-- Added sound emulation to shdancbl.
-
-To do:
-- mwalkbl VDP test says IC68 (315-5313) is bad, but the test code seems to print the 'bad' message always, and it
-  doesn't look like that VDP layer is supposed to cover the text (indicating success).
-- astormbl writes to mirrored sprite RAM at $141000.
-- mwalkbl writes to mirrored palette RAM at $841000.
-
-shdancbl:
-- Sampled sound needs to be implemented.
-- ROM test fails. Maybe the original game code was not patched to fix this, rather than the ROMs really being bad.
-- Supporting the screen blanking control at $E4001D causes some problems after coin-up.
-- Player 1 inputs map to player 2.
-- Misplaced tilemap horizontal scrolling in several locations:
-  Level map screen, bonus stage, train level, sewer level, etc.
-- Bad sprites in some specific cases:
-  - Green shield-throwing man, animation when dog attacks enemy, fade-in when ninjas appear, etc.
-- Missing "Shadow Dancer" logo on title screen if you insert a coin instead of watching the intro sequence.
-
-I very carefully checked the sprite ROMs to make sure they are loaded correctly, and it seems that for the bad
-sprites listed above, one of the even/odd pair is correct while the other is not. The correct data isn't present
-in any of the ROMs I think. Maybe they need to be redumped, or it's an actual problem of the bootleg?
-
-Other notes:
-- The sys18_sound_info structure holds the offset to each ROM in the REGION_CPU2 space as well as a mask to be applied
-   to the 8K bank offset into each ROM. For an unused ROM, the mask should be set to zero.
-
-*/
+ * Changes:
+ * 04/28/04  Charles MacDonald
+ * - Added MSM5205 sample playback to shdancbl.
+ *
+ * 03/17/04
+ * - Added Where's Wally? (wwally) It's encrypted and unplayable.
+ * - Moved Ace Attacker to system16.c (it's a not a System 18 game)
+ * - Fixed System 18 sample ROM banking. This doesn't help the current working games, but will support others when/if they are decrypted.
+ * - Fixed RF5C68A clock (7.15 MHz -> 8.00 MHz).
+ * - Fixed Z80 clock (8.192 MHz -> 8.00 MHz).
+ * - Cleaned up shdancbl sound hardware a little.
+ *
+ * 03/12/04
+ * - Added preliminary VDP emulation to fix shdancer tile banking and VDP memory tests in other games.
+ * - Added I/O chip emulation, fixes blanked screen at end of shdancer memory test, coin meter/lockout implemented.
+ * - Cleaned up shdancer,shdancrj,shdancbl drivers.
+ * - Added Shadow Dancer (Rev.B) driver (shdancrb).
+ * - Added sound emulation to shdancbl.
+ *
+ * To do:
+ * - mwalkbl VDP test says IC68 (315-5313) is bad, but the test code seems to print the 'bad' message always, and it
+ *   doesn't look like that VDP layer is supposed to cover the text (indicating success).
+ * - astormbl writes to mirrored sprite RAM at $141000.
+ * - mwalkbl writes to mirrored palette RAM at $841000.
+ *
+ * shdancbl:
+ * - Sampled sound needs to be implemented.
+ * - ROM test fails. Maybe the original game code was not patched to fix this, rather than the ROMs really being bad.
+ * - Supporting the screen blanking control at $E4001D causes some problems after coin-up.
+ * - Player 1 inputs map to player 2.
+ * - Misplaced tilemap horizontal scrolling in several locations:
+ *   Level map screen, bonus stage, train level, sewer level, etc.
+ * - Bad sprites in some specific cases:
+ *   - Green shield-throwing man, animation when dog attacks enemy, fade-in when ninjas appear, etc.
+ * - Missing "Shadow Dancer" logo on title screen if you insert a coin instead of watching the intro sequence.
+ *
+ * I very carefully checked the sprite ROMs to make sure they are loaded correctly, and it seems that for the bad
+ * sprites listed above, one of the even/odd pair is correct while the other is not. The correct data isn't present
+ * in any of the ROMs I think. Maybe they need to be redumped, or it's an actual problem of the bootleg?
+ *
+ * Other notes:
+ * - The sys18_sound_info structure holds the offset to each ROM in the REGION_CPU2 space as well as a mask to be applied
+ *    to the 8K bank offset into each ROM. For an unused ROM, the mask should be set to zero.
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -80,8 +79,6 @@ extern void update_system18_vdp( mame_bitmap *bitmap, const rectangle *cliprect 
 extern void start_system18_vdp(void);
 extern READ16_HANDLER( segac2_vdp_r );
 extern WRITE16_HANDLER( segac2_vdp_w );
-
-/***************************************************************************/
 
 
 
@@ -102,8 +99,6 @@ static WRITE16_HANDLER( sys18_tilebank_w )
 		sys16_tile_bank1 = (data >> 4) & 0x0F;
 	}
 }
-
-/***************************************************************************/
 
 static void set_fg_page( int data ){
 	sys16_fg_page[0] = data>>12;
@@ -133,41 +128,39 @@ static void set_bg2_page( int data ){
 	sys16_bg2_page[3] = data&0xf;
 }
 
-/***************************************************************************/
 /*
-    Sound hardware for Shadow Dancer (Datsu bootleg)
-
-    Z80 memory map
-    0000-7FFF : ROM (fixed)
-    8000-BFFF : ROM (banked)
-    C000-C007 : ?
-    C400      : Sound command (r/o)
-    C800      : MSM5205 sample data output (w/o)
-    CC00-CC03 : YM3438 #1
-    D000-D003 : YM3438 #2
-    D400      : ROM bank control (w/o)
-    DF00-DFFF : ?
-    E000-FFFF : Work RAM
-
-    The unused memory locations and I/O port access seem to be remnants of the original code that were not patched out:
-
-    - Program accesses RF5C68A channel registes at $C000-$C007
-    - Program clears RF5C68A wave memory at $DF00-$DFFF
-    - Program writes to port $A0 to access sound ROM banking control latch
-    - Program reads port $C0 to access sound command
-
-    Interrupts
-
-    IRQ = Triggered when 68000 writes sound command. Z80 reads from $C400.
-    NMI = Triggered when second nibble of sample data has been output to the MSM5205.
-          Program copies sample data from ROM bank to the MSM5205 sample data buffer at $C800.
-
-    ROM banking seems correct.
-    It doesn't look like there's a way to reset the MSM5205, unless that's related to bit 7 of the
-    ROM bank control register.
-    MSM5205 clock speed hasn't been confirmed.
-*/
-/***************************************************************************/
+ * Sound hardware for Shadow Dancer (Datsu bootleg)
+ *
+ * Z80 memory map
+ * 0000-7FFF : ROM (fixed)
+ * 8000-BFFF : ROM (banked)
+ * C000-C007 : ?
+ * C400      : Sound command (r/o)
+ * C800      : MSM5205 sample data output (w/o)
+ * CC00-CC03 : YM3438 #1
+ * D000-D003 : YM3438 #2
+ * D400      : ROM bank control (w/o)
+ * DF00-DFFF : ?
+ * E000-FFFF : Work RAM
+ *
+ * The unused memory locations and I/O port access seem to be remnants of the original code that were not patched out:
+ *
+ * - Program accesses RF5C68A channel registes at $C000-$C007
+ * - Program clears RF5C68A wave memory at $DF00-$DFFF
+ * - Program writes to port $A0 to access sound ROM banking control latch
+ * - Program reads port $C0 to access sound command
+ *
+ * Interrupts
+ *
+ * IRQ = Triggered when 68000 writes sound command. Z80 reads from $C400.
+ * NMI = Triggered when second nibble of sample data has been output to the MSM5205.
+ *       Program copies sample data from ROM bank to the MSM5205 sample data buffer at $C800.
+ *
+ * ROM banking seems correct.
+ * It doesn't look like there's a way to reset the MSM5205, unless that's related to bit 7 of the
+ * ROM bank control register.
+ * MSM5205 clock speed hasn't been confirmed.
+ */
 
 static int sample_buffer = 0;
 static int sample_select = 0;
@@ -276,8 +269,6 @@ static ADDRESS_MAP_START( shdancbl_sound_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xa0, 0xbf) AM_WRITE(MWA8_NOP)
 ADDRESS_MAP_END
 
-/***************************************************************************/
-
 static UINT8 *sys18_SoundMemBank;
 
 static READ8_HANDLER( system18_bank_r )
@@ -290,17 +281,17 @@ static READ8_HANDLER( system18_bank_r )
 static ADDRESS_MAP_START( sound_readmem_18, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x9fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xa000, 0xbfff) AM_READ(system18_bank_r)
-	/**** D/A register ****/
+	/* D/A register */
 	AM_RANGE(0xd000, 0xdfff) AM_READ(RF5C68_r)
 	AM_RANGE(0xe000, 0xffff) AM_READ(MRA8_RAM)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_writemem_18, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_WRITE(MWA8_ROM)
-	/**** D/A register ****/
+	/* D/A register */
 	AM_RANGE(0xc000, 0xc008) AM_WRITE(RF5C68_reg_w)
 	AM_RANGE(0xd000, 0xdfff) AM_WRITE(RF5C68_w)
-	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_RAM)	//??
+	AM_RANGE(0xe000, 0xffff) AM_WRITE(MWA8_RAM)	/* ?? */
 ADDRESS_MAP_END
 
 
@@ -319,9 +310,11 @@ static WRITE8_HANDLER( sys18_soundbank_w )
 static ADDRESS_MAP_START( sound_readport_18, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x80, 0x80) AM_READ(YM3438_status_port_0_A_r)
-//  AM_RANGE(0x82, 0x82) AM_READ(YM3438_status_port_0_B_r)
-//  AM_RANGE(0x90, 0x90) AM_READ(YM3438_status_port_1_A_r)
-//  AM_RANGE(0x92, 0x92) AM_READ(YM3438_status_port_1_B_r)
+/*
+ * AM_RANGE(0x82, 0x82) AM_READ(YM3438_status_port_0_B_r)
+ * AM_RANGE(0x90, 0x90) AM_READ(YM3438_status_port_1_A_r)
+ * AM_RANGE(0x92, 0x92) AM_READ(YM3438_status_port_1_B_r)
+ */
 	AM_RANGE(0xc0, 0xc0) AM_READ(soundlatch_r)
 ADDRESS_MAP_END
 
@@ -345,11 +338,7 @@ static WRITE16_HANDLER( sound_command_nmi_w ){
 	}
 }
 
-/***************************************************************************/
-
-/*
-    315-5313 Video Display Processor (VDP) emulation
-*/
+/* 315-5313 Video Display Processor (VDP) emulation */
 
 static struct {
 	UINT16 vram[0x8000], read_buffer;
@@ -405,14 +394,14 @@ static WRITE16_HANDLER( vdp_w )
 				vdp.addr = (vdp.addr & 0x3FFF) | ((data & 3) << 14);
 				vdp.addr_latch = vdp.addr & 0xC000;
 
-				// Read-ahead for VRAM
+				/* Read-ahead for VRAM */
 				if(vdp.code == 0)
 				{
 					vdp.read_buffer = vdp.vram[(vdp.addr >> 1) & 0x7FFF];
 					vdp.addr = (vdp.addr + vdp.reg[0x0F]) & 0xFFFF;
 				}
 
-				// Check for DMA request
+				/* Check for DMA request */
 				if((vdp.reg[1] & 0x20) && (vdp.code & 0x20))
 				{
 					logerror("vdp: DMA disabled in this system.\n");
@@ -470,11 +459,7 @@ static READ16_HANDLER( vdp_r )
 	return temp;
 }
 
-/***************************************************************************/
-
-/*
-    315-5296 I/O chip emulation
-*/
+/* 315-5296 I/O chip emulation */
 
 static int io_reg[0x10];
 
@@ -647,53 +632,49 @@ static WRITE16_HANDLER( sys18_io_w )
 
 
 
-/***************************************************************************/
 
 
 
 
-
-/***************************************************************************/
 /*
-    Shadow Dancer (Bootleg)
-
-    This seems to be a modified version of shdancer. It has no warning screen, displays English text during the
-    attract sequence, and has a 2P input test. The 'Sega' copyright text was changed to 'Datsu', and their
-    logo is missing.
-
-    Access to the configuration registers, I/O chip, and VDP are done even though it's likely none of this hardware
-    exists in the bootleg. For example:
-
-    - Most I/O port access has been redirected to new addresses.
-    - Z80 sound command has been redirected to a new address.
-    - The tilebank routine which saves the bank value in VDP VRAM has a form of protection has been modified to store
-      the tilebank value directly to $E4001F.
-    - Implementing screen blanking control via $E4001D leaves the screen blanked at the wrong times (after coin-up).
-
-    This is probably due to unmodified parts of the original code accessing these components, which would be ignored
-    on the bootleg hardware. Both the I/O chip and VDP are supported in this driver, just as I don't know for certain
-    how much of either are present on the real board.
-
-    Bootleg specific addresses:
-
-    C40001 = DIP switch #1
-    C40003 = DIP switch #2
-    C40007 = Z80 sound command
-    C41001 = Service input
-    C41003 = Player 1 input
-    C41005 = Player 2 input
-    C44000 = Has 'clr.w' done after setting tile bank in $E4000F.
-    C460xx = Extra video hardware controls
-
-    Here are the I/O chip addresses accessed:
-
-    E40001 = Player 1
-    E40007 = Miscellaneous outputs (coin control, etc.)
-    E4000F = Tile bank
-    E4001D = CNT2-0 pin output state
-    E4001F = I/O chip port direction
-*/
-/***************************************************************************/
+ * Shadow Dancer (Bootleg)
+ *
+ * This seems to be a modified version of shdancer. It has no warning screen, displays English text during the
+ * attract sequence, and has a 2P input test. The 'Sega' copyright text was changed to 'Datsu', and their
+ * logo is missing.
+ *
+ * Access to the configuration registers, I/O chip, and VDP are done even though it's likely none of this hardware
+ * exists in the bootleg. For example:
+ *
+ * - Most I/O port access has been redirected to new addresses.
+ * - Z80 sound command has been redirected to a new address.
+ * - The tilebank routine which saves the bank value in VDP VRAM has a form of protection has been modified to store
+ *   the tilebank value directly to $E4001F.
+ * - Implementing screen blanking control via $E4001D leaves the screen blanked at the wrong times (after coin-up).
+ *
+ * This is probably due to unmodified parts of the original code accessing these components, which would be ignored
+ * on the bootleg hardware. Both the I/O chip and VDP are supported in this driver, just as I don't know for certain
+ * how much of either are present on the real board.
+ *
+ * Bootleg specific addresses:
+ *
+ * C40001 = DIP switch #1
+ * C40003 = DIP switch #2
+ * C40007 = Z80 sound command
+ * C41001 = Service input
+ * C41003 = Player 1 input
+ * C41005 = Player 2 input
+ * C44000 = Has 'clr.w' done after setting tile bank in $E4000F.
+ * C460xx = Extra video hardware controls
+ *
+ * Here are the I/O chip addresses accessed:
+ *
+ * E40001 = Player 1
+ * E40007 = Miscellaneous outputs (coin control, etc.)
+ * E4000F = Tile bank
+ * E4001D = CNT2-0 pin output state
+ * E4001F = I/O chip port direction
+ */
 
 static ADDRESS_MAP_START( shdancbl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
@@ -703,11 +684,11 @@ static ADDRESS_MAP_START( shdancbl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x840000, 0x840fff) AM_READ(SYS16_MRA16_PALETTERAM)
 	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(vdp_r)
 	AM_RANGE(0xe40000, 0xe4ffff) AM_READ(sys18_io_r)
-	AM_RANGE(0xc40000, 0xc40001) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0xc40002, 0xc40003) AM_READ(input_port_4_word_r) // dip2
-	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) // player1
-	AM_RANGE(0xc41004, 0xc41005) AM_READ(input_port_1_word_r) // player2
-	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) // service
+	AM_RANGE(0xc40000, 0xc40001) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0xc40002, 0xc40003) AM_READ(input_port_4_word_r) /* dip2 */
+	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) /* player1 */
+	AM_RANGE(0xc41004, 0xc41005) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) /* service */
 	AM_RANGE(0xffc000, 0xffffff) AM_READ(SYS16_MRA16_WORKINGRAM)
 ADDRESS_MAP_END
 
@@ -718,16 +699,14 @@ static ADDRESS_MAP_START( shdancbl_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x440000, 0x440fff) AM_WRITE(SYS16_MWA16_SPRITERAM) AM_BASE(&sys16_spriteram)
 	AM_RANGE(0x840000, 0x840fff) AM_WRITE(SYS16_MWA16_PALETTERAM) AM_BASE(&paletteram16)
 	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(vdp_w)
-	AM_RANGE(0xe4001c, 0xe4001d) AM_WRITE(MWA16_NOP) // to prevent access to screen blanking control below
+	AM_RANGE(0xe4001c, 0xe4001d) AM_WRITE(MWA16_NOP) /* to prevent access to screen blanking control below */
 	AM_RANGE(0xe40000, 0xe4ffff) AM_WRITE(sys18_io_w)
 	AM_RANGE(0xc40006, 0xc40007) AM_WRITE(sound_command_irq_w)
-	AM_RANGE(0xc44000, 0xc44001) AM_WRITE(MWA16_NOP) // only used via clr.w after tilebank set
-	AM_RANGE(0xc46000, 0xc46fff) AM_WRITE(MWA16_NOP) // bootleg specific video hardware
-	AM_RANGE(0xfe0020, 0xfe003f) AM_WRITE(MWA16_NOP) // config regs
+	AM_RANGE(0xc44000, 0xc44001) AM_WRITE(MWA16_NOP) /* only used via clr.w after tilebank set */
+	AM_RANGE(0xc46000, 0xc46fff) AM_WRITE(MWA16_NOP) /* bootleg specific video hardware */
+	AM_RANGE(0xfe0020, 0xfe003f) AM_WRITE(MWA16_NOP) /* config regs */
 	AM_RANGE(0xffc000, 0xffffff) AM_WRITE(SYS16_MWA16_WORKINGRAM) AM_BASE(&sys16_workingram)
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 static void shdancbl_update_proc( void )
 {
@@ -772,7 +751,7 @@ static DRIVER_INIT( shdancbl )
 	int i;
 	UINT8 *mem;
 
-	/* Invert tile ROM data*/
+	/* Invert tile ROM data */
 	mem = memory_region(REGION_GFX1);
 	for(i = 0; i < 0xc0000; i++)
 		mem[i] ^= 0xFF;
@@ -789,11 +768,7 @@ static DRIVER_INIT( shdancbl )
 	memcpy(mem, mem+0x10000, 0x8000);
 }
 
-/***************************************************************************/
-/*
-    Moonwalker (Bootleg)
-*/
-/***************************************************************************/
+/* Moonwalker (Bootleg) */
 
 static READ16_HANDLER( mwalkbl_skip_r ){
 	if (activecpu_get_pc()==0x308a) {cpu_spinuntil_int(); return 0xffff;}
@@ -808,13 +783,13 @@ static ADDRESS_MAP_START( mwalkbl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x440000, 0x440fff) AM_READ(SYS16_MRA16_SPRITERAM)
 	AM_RANGE(0x840000, 0x840fff) AM_READ(SYS16_MRA16_PALETTERAM)
 	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(vdp_r)
-	AM_RANGE(0xc40000, 0xc40001) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0xc40002, 0xc40003) AM_READ(input_port_4_word_r) // dip2
-	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) // player1
-	AM_RANGE(0xc41004, 0xc41005) AM_READ(input_port_1_word_r) // player2
-	AM_RANGE(0xc41006, 0xc41007) AM_READ(input_port_5_word_r) // player3
-	AM_RANGE(0xc41008, 0xc41009) AM_READ(MRA16_NOP) // figure this out, extra input for 3p?
-	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) // service
+	AM_RANGE(0xc40000, 0xc40001) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0xc40002, 0xc40003) AM_READ(input_port_4_word_r) /* dip2 */
+	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) /* player1 */
+	AM_RANGE(0xc41004, 0xc41005) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0xc41006, 0xc41007) AM_READ(input_port_5_word_r) /* player3 */
+	AM_RANGE(0xc41008, 0xc41009) AM_READ(MRA16_NOP) /* figure this out, extra input for 3p? */
+	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) /* service */
 	AM_RANGE(0xe40000, 0xe4ffff) AM_READ(SYS16_MRA16_EXTRAM2)
 	AM_RANGE(0xffe02c, 0xffe02d) AM_READ(mwalkbl_skip_r)
 	AM_RANGE(0xffc000, 0xffffff) AM_READ(SYS16_MRA16_WORKINGRAM)
@@ -831,11 +806,9 @@ static ADDRESS_MAP_START( mwalkbl_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xc46600, 0xc46601) AM_WRITE(sys18_refreshenable_w)
 	AM_RANGE(0xc46800, 0xc46801) AM_WRITE(sys18_tilebank_w)
 	AM_RANGE(0xe40000, 0xe4ffff) AM_WRITE(SYS16_MWA16_EXTRAM2) AM_BASE(&sys16_extraram2)
-	AM_RANGE(0xfe0020, 0xfe003f) AM_WRITE(MWA16_NOP) // config regs
+	AM_RANGE(0xfe0020, 0xfe003f) AM_WRITE(MWA16_NOP) /* config regs */
 	AM_RANGE(0xffc000, 0xffffff) AM_WRITE(SYS16_MWA16_WORKINGRAM) AM_BASE(&sys16_workingram)
 ADDRESS_MAP_END
-
-/***************************************************************************/
 
 static void mwalkbl_update_proc( void ){
 	sys16_fg_scrollx = sys16_textram[0x0e98/2];
@@ -903,7 +876,7 @@ static MACHINE_RESET( mwalkbl ){
 	sys16_patch_code( 0x109fb, 0x00);
 	sys16_patch_code( 0x109fd, 0x00);
 
-	// * SEGA mark
+	/* * SEGA mark */
 	sys16_patch_code( 0x70212, 0x4e);
 	sys16_patch_code( 0x70213, 0x71);
 
@@ -914,10 +887,10 @@ static DRIVER_INIT( mwalkbl ){
 	unsigned char *RAM= memory_region(REGION_CPU2);
 	static const int mwalk_sound_info[] =
 	{
-		0x0f, 0x00000, // ROM #1 = 128K
-		0x1f, 0x20000, // ROM #2 = 256K
-		0x1f, 0x60000, // ROM #3 = 256K
-		0x1f, 0xA0000  // ROM #4 = 256K
+		0x0f, 0x00000, /* ROM #1 = 128K */
+		0x1f, 0x20000, /* ROM #2 = 256K */
+		0x1f, 0x60000, /* ROM #3 = 256K */
+		0x1f, 0xA0000  /* ROM #4 = 256K */
 	};
 
 	machine_reset_sys16_onetime();
@@ -927,8 +900,6 @@ static DRIVER_INIT( mwalkbl ){
 	memcpy(sys18_sound_info, mwalk_sound_info, sizeof(sys18_sound_info));
 	memcpy(RAM,&RAM[0x10000],0xa000);
 }
-
-/***************************************************************************/
 
 
 
@@ -940,12 +911,12 @@ static ADDRESS_MAP_START( astormbl_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x110000, 0x110fff) AM_READ(SYS16_MRA16_TEXTRAM)
 	AM_RANGE(0x140000, 0x140fff) AM_READ(SYS16_MRA16_PALETTERAM)
 	AM_RANGE(0x200000, 0x200fff) AM_READ(SYS16_MRA16_SPRITERAM)
-	AM_RANGE(0xa00000, 0xa00001) AM_READ(input_port_3_word_r) // dip1
-	AM_RANGE(0xa00002, 0xa00003) AM_READ(input_port_4_word_r) // dip2
-	AM_RANGE(0xa01002, 0xa01003) AM_READ(input_port_0_word_r) // player1
-	AM_RANGE(0xa01004, 0xa01005) AM_READ(input_port_1_word_r) // player2
-	AM_RANGE(0xa01006, 0xa01007) AM_READ(input_port_5_word_r) // player3
-	AM_RANGE(0xa01000, 0xa01001) AM_READ(input_port_2_word_r) // service
+	AM_RANGE(0xa00000, 0xa00001) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0xa00002, 0xa00003) AM_READ(input_port_4_word_r) /* dip2 */
+	AM_RANGE(0xa01002, 0xa01003) AM_READ(input_port_0_word_r) /* player1 */
+	AM_RANGE(0xa01004, 0xa01005) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0xa01006, 0xa01007) AM_READ(input_port_5_word_r) /* player3 */
+	AM_RANGE(0xa01000, 0xa01001) AM_READ(input_port_2_word_r) /* service */
 	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(vdp_r)
 	AM_RANGE(0xffc000, 0xffffff) AM_READ(SYS16_MRA16_WORKINGRAM)
 ADDRESS_MAP_END
@@ -968,8 +939,6 @@ ADDRESS_MAP_END
 
 
 
-
-/***************************************************************************/
 
 
 
@@ -1009,7 +978,7 @@ static void astormbl_update_proc( void ){
 	sys16_bg2_page[0] = (data>>4)&0xf;
 	sys16_bg2_page[2] = data&0xf;
 
-// enable regs
+/* enable regs */
 	if(sys16_fg2_scrollx | sys16_fg2_scrolly | sys16_textram[0x0e84/2])
 		sys18_fg2_active=1;
 	else
@@ -1095,16 +1064,16 @@ static DRIVER_INIT( astormbl ){
 	unsigned char *RAM= memory_region(REGION_CPU2);
 	static const int astormbl_sound_info[] =
 	{
-		0x0f, 0x00000, // ROM #1 = 128K
-		0x1f, 0x20000, // ROM #2 = 256K
-		0x1f, 0x60000, // ROM #3 = 256K
-		0x1f, 0xA0000  // ROM #4 = 256K
+		0x0f, 0x00000, /* ROM #1 = 128K */
+		0x1f, 0x20000, /* ROM #2 = 256K */
+		0x1f, 0x60000, /* ROM #3 = 256K */
+		0x1f, 0xA0000  /* ROM #4 = 256K */
 	};
 
 	machine_reset_sys16_onetime();
 	sys18_splittab_fg_x=&sys16_textram[0x0f80/2];
 	sys18_splittab_bg_x=&sys16_textram[0x0fc0/2];
-	sys16_MaxShadowColors = 0; // doesn't seem to use transparent shadows
+	sys16_MaxShadowColors = 0; /* doesn't seem to use transparent shadows */
 
 	memcpy(sys18_sound_info, astormbl_sound_info, sizeof(sys18_sound_info));
 	memcpy(RAM,&RAM[0x10000],0xa000);
@@ -1112,8 +1081,6 @@ static DRIVER_INIT( astormbl ){
 
 
 
-
-/*****************************************************************************/
 
 static MACHINE_DRIVER_START( system18 )
 
@@ -1134,7 +1101,7 @@ static MACHINE_DRIVER_START( system18 )
 	MDRV_SCREEN_SIZE(40*8, 28*8)
 	MDRV_VISIBLE_AREA(0*8, 40*8-1, 0*8, 28*8-1)
 	MDRV_GFXDECODE(sys16_gfxdecodeinfo)
-	MDRV_PALETTE_LENGTH((2048+2048)*ShadowColorsMultiplier) // 64 extra colours for vdp (but we use 2048 so shadow mask works)
+	MDRV_PALETTE_LENGTH((2048+2048)*ShadowColorsMultiplier) /* 64 extra colours for vdp (but we use 2048 so shadow mask works) */
 
 	MDRV_VIDEO_START(system18old)
 	MDRV_VIDEO_UPDATE(system18old)
@@ -1208,8 +1175,6 @@ static MACHINE_DRIVER_START( shdancbl )
 	MDRV_MACHINE_RESET(shdancbl)
 MACHINE_DRIVER_END
 
-
-/***************************************************************************/
 
 
 
@@ -1335,7 +1300,7 @@ INPUT_PORTS_START( mwalkbl )
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(3)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(3)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(3)
-//  PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
+/* PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN ) */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START3 )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(3)
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(3)
@@ -1343,8 +1308,6 @@ INPUT_PORTS_START( mwalkbl )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(3)
 INPUT_PORTS_END
 
-
-/*****************************************************************************/
 
 
 
@@ -1409,7 +1372,7 @@ ROM_START( mwalkbl )
 ROM_END
 
 
-// Shadow Dancer
+/* Shadow Dancer */
 ROM_START( shdancbl )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "ic39", 0x000000, 0x10000, CRC(adc1781c) SHA1(b2ca2831a48779df7533e6b2a406ee539e1f650c) )
@@ -1431,51 +1394,51 @@ ROM_START( shdancbl )
 
 	ROM_REGION( 0x200000, REGION_GFX2, 0 ) /* sprites */
 
-	// 12719
+	/* 12719 */
 	ROM_LOAD16_BYTE( "ic73", 0x000001, 0x10000, CRC(59e77c96) SHA1(08da058529ac83352a4528d3792a21edda348f7a) )
 	ROM_LOAD16_BYTE( "ic74", 0x020001, 0x10000, CRC(90ea5407) SHA1(4bdd93c86cb35822517433d491aa8be6857dd36c) )
 	ROM_LOAD16_BYTE( "ic75", 0x040001, 0x10000, CRC(27d2fa61) SHA1(0ba3cd9448e54ce9fc9433f3edd28de9a4e451e9) )
 	ROM_LOAD16_BYTE( "ic76", 0x060001, 0x10000, CRC(f36db688) SHA1(a527298ce9ca1d9f5aa7b9eac93985f34ca8119f) )
 
-	// 12726
+	/* 12726 */
 	ROM_LOAD16_BYTE( "ic58", 0x000000, 0x10000, CRC(9cd5c8c7) SHA1(54c2d0a683bda37eb9a75f90f4ca5e620c09c4cf) )
 	ROM_LOAD16_BYTE( "ic59", 0x020000, 0x10000, CRC(ff40e872) SHA1(bd2c4aac427d106a46318f4cb2eb05c34d3c70b6) )
 	ROM_LOAD16_BYTE( "ic60", 0x040000, 0x10000, CRC(826d7245) SHA1(bb3394de058bd63b9939cd05f22c925e0cdc840a) )
 	ROM_LOAD16_BYTE( "ic61", 0x060000, 0x10000, CRC(dcf8068b) SHA1(9c78de224df76fc90fb90f1bbd9b22dad0874f69) )
 
-	// 12718
+	/* 12718 */
 	ROM_LOAD16_BYTE( "ic77", 0x080001, 0x10000, CRC(f93470b7) SHA1(1041afa43aa8d0589d6def9743721cdbda617f78) )
-//  ROM_LOAD16_BYTE( "ic78", 0x0A0001, 0x10000, CRC(4d523ea3) SHA1(053c30778017127dddeae0783af463aef17bcc9a) ) // corrupt? (bad sprite when dog attacts in attract mode)
+/* ROM_LOAD16_BYTE( "ic78", 0x0A0001, 0x10000, CRC(4d523ea3) SHA1(053c30778017127dddeae0783af463aef17bcc9a) ) // corrupt? (bad sprite when dog attacts in attract mode) */
 	ROM_LOAD16_BYTE( "sdbl.78", 0x0A0001, 0x10000, CRC(e533be5d) SHA1(926d6ba3f7a3ac289b0ae40d7633c70b2819df4d) )
 	ROM_LOAD16_BYTE( "ic95", 0x0C0001, 0x10000, CRC(828b8294) SHA1(f2cdb882fb0709a909e6ef98f0315aceeb8bf283) )
-//  ROM_LOAD16_BYTE( "ic94", 0x0E0001, 0x10000, CRC(542b2d1e) SHA1(1ce91aea6c49e6e365a91c30ca3049682c2162da) )
+/* ROM_LOAD16_BYTE( "ic94", 0x0E0001, 0x10000, CRC(542b2d1e) SHA1(1ce91aea6c49e6e365a91c30ca3049682c2162da) ) */
 	ROM_LOAD16_BYTE( "sdbl.94", 0x0E0001, 0x10000, CRC(e2fa2b41) SHA1(7186107734dac5763dee43addcea7c14fb0d9d74) )
 
-	// 12725
+	/* 12725 */
 	ROM_LOAD16_BYTE( "ic62", 0x080000, 0x10000, CRC(50ca8065) SHA1(8c0d6ae34b9da6c376df387e8fc8b1068bcb4dcb) )
 	ROM_LOAD16_BYTE( "ic63", 0x0A0000, 0x10000, CRC(d1866aa9) SHA1(524c82a12a1c484a246b8d49d9f05a774d008108) )
 	ROM_LOAD16_BYTE( "ic90", 0x0C0000, 0x10000, CRC(3602b758) SHA1(d25b6c8420e07d0f2ac3e1d8717f14738466df16) )
 	ROM_LOAD16_BYTE( "ic89", 0x0E0000, 0x10000, CRC(1ba4be93) SHA1(6f4fe2016e375be3df477436f5cde7508a24ecd1) )
 
-	// 12717
+	/* 12717 */
 	ROM_LOAD16_BYTE( "ic79", 0x100001, 0x10000, CRC(f22548ee) SHA1(723cb7604784c6715817daa8c86c18c6bcd1388d) )
 	ROM_LOAD16_BYTE( "ic80", 0x120001, 0x10000, CRC(6209f7f9) SHA1(09b33c99d972a62af8ef56dacfa6262f002aba0c) )
 	ROM_LOAD16_BYTE( "ic81", 0x140001, 0x10000, CRC(34692f23) SHA1(56126a81ac279662e3e3423da5205f65a62c4600) )
 	ROM_LOAD16_BYTE( "ic82", 0x160001, 0x10000, CRC(7ae40237) SHA1(fae97cfcfd3cd557da3330158831e4727c438745) )
 
-	// 12724
+	/* 12724 */
 	ROM_LOAD16_BYTE( "ic64", 0x100000, 0x10000, CRC(7a8b7bcc) SHA1(00cbbbc4b3db48ca3ac65ff56b02c7d63a1b898a) )
 	ROM_LOAD16_BYTE( "ic65", 0x120000, 0x10000, CRC(90ffca14) SHA1(00962e5309a79ce34c6f420036054bc607595dfe) )
 	ROM_LOAD16_BYTE( "ic66", 0x140000, 0x10000, CRC(5d655517) SHA1(2a1c197dde62bd7946ca7b5f1c2833bdbc2e2e32) )
 	ROM_LOAD16_BYTE( "ic67", 0x160000, 0x10000, CRC(0e5d0855) SHA1(3c15088f7fdda5c2bba9c89d244bbcff022f05fd) )
 
-	// 12716
+	/* 12716 */
 	ROM_LOAD16_BYTE( "ic83", 0x180001, 0x10000, CRC(a9040a32) SHA1(7b0b375285f528b2833c50892b55b0d4c550506d) )
 	ROM_LOAD16_BYTE( "ic84", 0x1A0001, 0x10000, CRC(d6810031) SHA1(a82857a9ac442fbe076cdafcf7390765391ed136) )
 	ROM_LOAD16_BYTE( "ic92", 0x1C0001, 0x10000, CRC(b57d5cb5) SHA1(636f1a07a84d37cecbe388a2f585893c4611436c) )
 	ROM_LOAD16_BYTE( "ic91", 0x1E0001, 0x10000, CRC(49def6c8) SHA1(d8b2cc1993f0808553f87bf56fdbe47374576c5a) )
 
-	// 12723
+	/* 12723 */
 	ROM_LOAD16_BYTE( "ic68", 0x180000, 0x10000, CRC(8d684e53) SHA1(00e82ddaf875a7452ff978b7b7eb87a1a5a8fb64) )
 	ROM_LOAD16_BYTE( "ic69", 0x1A0000, 0x10000, CRC(c47d32e2) SHA1(92b21f51abdd7950fb09d965b1d71b7bffac31ec) )
 	ROM_LOAD16_BYTE( "ic88", 0x1C0000, 0x10000, CRC(9de140e1) SHA1(f1125e056a898a4fa519b49ae866c5c742e36bf7) )
@@ -1486,8 +1449,6 @@ ROM_START( shdancbl )
 	ROM_LOAD( "ic46", 0x20000, 0x10000, CRC(c84e8c84) SHA1(f57895bedb6152c30733e91e6f4795702a62ac3a) )
 ROM_END
 
-
-/*****************************************************************************/
 
 GAME( 1990, astormbl, astorm,   astormbl, astormbl, astormbl, ROT0, "bootleg", "Alien Storm (bootleg)", 0 )
 

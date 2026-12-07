@@ -1,17 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Miodrag Milanovic
-/*********************************************************************
-
-	snapquik.h
-
-	Snapshots and quickloads
-
-*********************************************************************/
+/*
+ * Snapshots and quickloads
+ */
 
 #include "devices/snapquik.h"
 #include "mess.h"
-
-/* ----------------------------------------------------------------------- */
 
 struct snapquick_info
 {
@@ -86,23 +80,21 @@ static void device_unload_snapquick(mess_image *image)
 
 
 
-/* ----------------------------------------------------------------------- */
-
 static void snapquick_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:						info->i = 1; break;
 		case DEVINFO_INT_READABLE:					info->i = 1; break;
 		case DEVINFO_INT_WRITEABLE:					info->i = 0; break;
 		case DEVINFO_INT_CREATABLE:					info->i = 0; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_LOAD:						info->load = device_load_snapquick; break;
 		case DEVINFO_PTR_UNLOAD:					info->unload = device_unload_snapquick; break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case DEVINFO_STR_DEV_FILE:					strcpy(info->s = device_temp_str(), __FILE__); break;
 	}
 }
@@ -113,10 +105,10 @@ void snapshot_device_getinfo(const device_class *devclass, UINT32 state, union d
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:						info->i = IO_SNAPSHOT; break;
 
-		/* --- the following bits of info are returned as doubles --- */
+		/* the following bits of info are returned as doubles */
 		case DEVINFO_FLOAT_SNAPSHOT_DELAY:			info->d = 0.0; break;
 
 		default: snapquick_device_getinfo(devclass, state, info);
@@ -129,10 +121,10 @@ void quickload_device_getinfo(const device_class *devclass, UINT32 state, union 
 {
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_TYPE:						info->i = IO_QUICKLOAD; break;
 
-		/* --- the following bits of info are returned as doubles --- */
+		/* the following bits of info are returned as doubles */
 		case DEVINFO_FLOAT_QUICKLOAD_DELAY:			info->d = 0.0; break;
 
 		default: snapquick_device_getinfo(devclass, state, info);

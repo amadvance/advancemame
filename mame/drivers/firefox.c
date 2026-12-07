@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:smf, Aaron Giles, Chris Hardy
-// thanks-to:Scott Waye
+/*
+ * thanks-to:Scott Waye
+ */
 /* Atari Fire Fox with a Philips 22VP931 laserdisc player. */
 #include "driver.h"
 #include "cpu/i8039/i8039.h"

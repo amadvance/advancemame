@@ -1,8 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/******************************************************************************
- PeT mess@utanet.at
-******************************************************************************/
+/*
+ * PeT mess@utanet.at
+ */
 #include "driver.h"
 #include "artwork.h"
 #include "vidhrdw/generic.h"
@@ -30,7 +30,7 @@ PALETTE_INIT( ssystem3 )
 
 VIDEO_START( ssystem3 )
 {
-	// artwork seams to need this
+	/* artwork seams to need this */
     videoram_size = 6 * 2 + 24;
     videoram = (UINT8*) auto_malloc (videoram_size);
 
@@ -82,7 +82,7 @@ static void ssystem3_draw_7segment(mame_bitmap *bitmap,int value, int x, int y)
 		case 'f': mask=0x20; break;
 		case 'g': mask=0x40; break;
 		case 'h': 
-			// this is more likely wired to the separate leds
+			/* this is more likely wired to the separate leds */
 			mask=0x80; 
 			break;
 		}

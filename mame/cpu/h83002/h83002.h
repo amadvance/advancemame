@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/***************************************************************************
-
- h83002.h : Public constants and function defs for the H8/3002 emulator.
-
-****************************************************************************/
+/*
+ * Public constants and function defs for the H8/3002 emulator.
+ */
 
 #ifndef _H83002_H_
 #define _H83002_H_
@@ -35,7 +33,7 @@ enum
 	H8_CCR
 };
 
-// external interrupt lines
+/* external interrupt lines */
 enum
 {
 	H8_IRQ0 = 0,
@@ -46,19 +44,19 @@ enum
 	H8_IRQ5
 };
 
-// I/O ports
+/* I/O ports */
 enum
 {
-	// digital I/O ports
-	H8_PORT4 = 0,	// 0
-	H8_PORT6,	// 1
-	H8_PORT7,	// 2
-	H8_PORT8,	// 3
-	H8_PORT9,	// 4
-	H8_PORTA,	// 5
-	H8_PORTB,	// 6
+	/* digital I/O ports */
+	H8_PORT4 = 0,	/* 0 */
+	H8_PORT6,	/* 1 */
+	H8_PORT7,	/* 2 */
+	H8_PORT8,	/* 3 */
+	H8_PORT9,	/* 4 */
+	H8_PORTA,	/* 5 */
+	H8_PORTB,	/* 6 */
 
-	// analog inputs
+	/* analog inputs */
 	H8_ADC_0_H = 0x10,
 	H8_ADC_0_L,
 	H8_ADC_1_H,
@@ -68,7 +66,7 @@ enum
 	H8_ADC_3_H,
 	H8_ADC_3_L,
 
-	// serial ports
+	/* serial ports */
 	H8_SERIAL_A = 0x20,
 	H8_SERIAL_B
 };

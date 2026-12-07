@@ -1,159 +1,158 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
 /*
-DJ Boy (c)1989 Kanako
-
-Hardware has many similarities to Airbusters.
-
-Self Test has two parts:
-1) color test : press button#3 to advance past color pattern
-2) i/o and sound test: use buttons 1,2,3 to select and play sound/music
-
-- CPU0 manages sprites, which are also used to display text
-        irq (0x10) - timing/watchdog
-        irq (0x30) - processes sprites
-        nmi: wakes up this cpu
-
-- CPU1 manages the protection device, palette, and tilemap(s)
-        nmi: resets this cpu
-        irq: game update
-
-- CPU2 manages sound chips
-        irq: update music
-        nmi: handle sound command
-
-- The "BEAST" protection device has access to dipswitches and player inputs.
-
-Genre: Scrolling Fighter
-Orientation: Horizontal
-Type: Raster: Standard Resolution
-CRT: Color
-Conversion Class: JAMMA
-Number of Simultaneous Players: 2
-Maximum number of Players: 2
-Gameplay: Joint
-Control Panel Layout: Multiple Player
-Joystick: 8-way
-Buttons: 3 - Punch, Kick, Jump
-Sound: Amplified Mono (one channel) - Stereo sound is available
-through a 4-pin header (voice of Wolfman Jack!!)
-
-DJ Boy
-1990, Kaneko / American Sammy Corp.
-
-PCB Layout
-----------
-
-BS
-|----------------------------------------------|
-| 6264               BS15   6116               |
-|                    BS-101 6116               |
-| BS-005             780C-2                    |
-| BS-004                           DSW1 DSW2   |
-|                    6264              IO-JAMMA|
-| 16MHz                     PAL1|----------|   |
-| 12MHz                         |  BEAST   |  J|
-|                               |----------|  A|
-| BS-003              *                       M|
-|            6116     BS-203  6295     YM2203 M|
-| BS-000                           YM3014     A|
-|          |-------|          6295  324  4558  |
-| BS-001   |KANEKO |  780C-2        324        |
-|          |PANDORA|                    VOL  JP|
-| BS-002   |       |  BS-100  PAL2   324       |
-|          |-------|           6264     VOL CN1|
-| BS07     4464 4464  BS19     BS-200   LA4460 |
-|          4464 4464  PAL3     D780C-2  LA4460 |
-|----------------------------------------------|
-
-Notes:
-      D780C-2 - Z80 CPU. clock 6.000MHz [12/2] (for all 3 Z80 CPUs)
-      BEAST   - DIP40 Microcontroller, 8xxx series (8041/8042/8751 etc).
-                     Clock 6.000MHz on pins 18 & 19
-                chip is stamped 'KANEKO Beast (C)Intel '80 (C)KANEKO 1988'
-      YM2203  - Yamaha YM2203, clock 3.000MHz [12/4]
-      6295    - OKI M6295, clock 1.500MHz [12/8]. Sample rate (Hz) = 12000000 / 8 / 165
-      PANDORA - Custom Kaneko graphics generator chip stamped 'PX79C480FP-3 PANDORA-CHIP' (QFP160)
-      4464    - 64k x4 DRAM (DIP18)
-      6116    - 2k x8 SRAM (DIP24)
-      6264    - 8k x8 SRAM (DIP28)
-      VSync   - 57.5Hz
-      HSync   - 15.68kHz
-      JP      - 3 pin jumper to set mono/stereo sound output
-      CN1     - 4 pin connector for speakers when jumper is set for stereo sound output
-      PAL1    - PAL16L8 stamped 'BS-501'
-      PAL2    - PAL16L8 stamped 'BS-502'
-      PAL3    - PAL16L8 stamped 'BS-500'
-      IO-JAMMA- Custom Kaneko ceramic I/O input resistor pack stamped 'I/O JAMMA MC-8282837'
-      LA4460  - Sanyo 12W Power Amplifier (SIL10)
-      *       - Unpopulated DIP32 position
-      ROMs    -
-                BS15.6Y    27C512 EPROM (DIP28)   \ There is an alt. set of labels used for these ROMs with an 'S'
-                BS07.1B    27C512 EPROM (DIP28)   | added to the name (i.e. 'BS15S'), but the actual ROM contents is identical
-                BS19.4B    27C1001 EPROM (DIP32)  / to the regular set (both sets dumped / verified)
-                BS-000.1H  4M MASKROM (DIP32) {sprite}
-                BS-001.1F  4M MASKROM (DIP32) {sprite}
-                BS-002.1D  4M MASKROM (DIP32) {sprite}
-                BS-003.1K  4M MASKROM (DIP32) {sprite}
-                BS-004.1S  4M MASKROM (DIP32) {tile}
-                BS-005.1U  4M MASKROM (DIP32) {tile}
-                BS-100.4D  1M MASKROM (DIP28) {z80}
-                BS-101.6W  1M MASKROM (DIP28) {z80 data}
-                BS-200.8C  1M MASKROM (DIP28) {z80}
-                BS-203.5J  2M MASKROM (DIP32) {oki-m6295 samples}
-
-      DIPs    - SW1
-                |--------------------------------------------|
-                |              1   2   3   4   5   6   7   8 |
-                |--------------------------------------------|
-                |SCREEN NORMAL    OFF                        |
-                |       FLIP      ON                         |
-                |--------------------------------------------|
-                |GAME   NORMAL        OFF                    |
-                |MODE   TEST          ON                     |
-                |--------------------------------------------|
-                |COIN1  1C/1P                 OFF OFF        |
-                |       1C/2P                 ON  OFF        |
-                |       2C/1P                 OFF ON         |
-                |       2C/3P                 ON  ON         |
-                |                                            |
-                |COIN2  1C/1P                         OFF OFF|
-                |       1C/2P                         ON  OFF|
-                |       2C/1P                         OFF ON |
-                |       2C/3P                         ON  ON |
-                |--------------------------------------------|
-                |SW1 & SW4 NOT USED ALWAYS OFF               |
-                |--------------------------------------------|
-
-                SW2
-                |--------------------------------------------|
-                |              1   2   3   4   5   6   7   8 |
-                |--------------------------------------------|
-                |DIFFICULTY                                  |
-                |NORMAL       OFF OFF                        |
-                |EASY         ON  OFF                        |
-                |HARD         OFF ON                         |
-                |HARDEST      ON  ON                         |
-                |--------------------------------------------|
-                |BONUS                                       |
-                |10,30,50,70,90       OFF OFF                |
-                |10,20,30,40,50,                             |
-                |60,70,80,90          ON  OFF                |
-                |20,50                OFF ON                 |
-                |NONE                 ON  ON                 |
-                |--------------------------------------------|
-                |LIVES    5                   OFF OFF        |
-                |         3                   ON  OFF        |
-                |         7                   OFF ON         |
-                |         9                   ON  ON         |
-                |--------------------------------------------|
-                |DEMO SOUND  YES                      OFF    |
-                |            NO                       ON     |
-                |--------------------------------------------|
-                |SPEAKER     STEREO                       OFF|
-                |OUTPUT      MONO                          ON|
-                |--------------------------------------------|
-*/
+ * DJ Boy (c)1989 Kanako
+ *
+ * Hardware has many similarities to Airbusters.
+ *
+ * Self Test has two parts:
+ * 1) color test : press button#3 to advance past color pattern
+ * 2) i/o and sound test: use buttons 1,2,3 to select and play sound/music
+ *
+ * - CPU0 manages sprites, which are also used to display text
+ *         irq (0x10) - timing/watchdog
+ *         irq (0x30) - processes sprites
+ *         nmi: wakes up this cpu
+ *
+ * - CPU1 manages the protection device, palette, and tilemap(s)
+ *         nmi: resets this cpu
+ *         irq: game update
+ *
+ * - CPU2 manages sound chips
+ *         irq: update music
+ *         nmi: handle sound command
+ *
+ * - The "BEAST" protection device has access to dipswitches and player inputs.
+ *
+ * Genre: Scrolling Fighter
+ * Orientation: Horizontal
+ * Type: Raster: Standard Resolution
+ * CRT: Color
+ * Conversion Class: JAMMA
+ * Number of Simultaneous Players: 2
+ * Maximum number of Players: 2
+ * Gameplay: Joint
+ * Control Panel Layout: Multiple Player
+ * Joystick: 8-way
+ * Buttons: 3 - Punch, Kick, Jump
+ * Sound: Amplified Mono (one channel) - Stereo sound is available
+ * through a 4-pin header (voice of Wolfman Jack!!)
+ *
+ * DJ Boy
+ * 1990, Kaneko / American Sammy Corp.
+ *
+ * PCB Layout
+ *
+ * BS
+ * |----------------------------------------------|
+ * | 6264               BS15   6116               |
+ * |                    BS-101 6116               |
+ * | BS-005             780C-2                    |
+ * | BS-004                           DSW1 DSW2   |
+ * |                    6264              IO-JAMMA|
+ * | 16MHz                     PAL1|----------|   |
+ * | 12MHz                         |  BEAST   |  J|
+ * |                               |----------|  A|
+ * | BS-003              *                       M|
+ * |            6116     BS-203  6295     YM2203 M|
+ * | BS-000                           YM3014     A|
+ * |          |-------|          6295  324  4558  |
+ * | BS-001   |KANEKO |  780C-2        324        |
+ * |          |PANDORA|                    VOL  JP|
+ * | BS-002   |       |  BS-100  PAL2   324       |
+ * |          |-------|           6264     VOL CN1|
+ * | BS07     4464 4464  BS19     BS-200   LA4460 |
+ * |          4464 4464  PAL3     D780C-2  LA4460 |
+ * |----------------------------------------------|
+ *
+ * Notes:
+ *       D780C-2 - Z80 CPU. clock 6.000MHz [12/2] (for all 3 Z80 CPUs)
+ *       BEAST   - DIP40 Microcontroller, 8xxx series (8041/8042/8751 etc).
+ *                      Clock 6.000MHz on pins 18 & 19
+ *                 chip is stamped 'KANEKO Beast (C)Intel '80 (C)KANEKO 1988'
+ *       YM2203  - Yamaha YM2203, clock 3.000MHz [12/4]
+ *       6295    - OKI M6295, clock 1.500MHz [12/8]. Sample rate (Hz) = 12000000 / 8 / 165
+ *       PANDORA - Custom Kaneko graphics generator chip stamped 'PX79C480FP-3 PANDORA-CHIP' (QFP160)
+ *       4464    - 64k x4 DRAM (DIP18)
+ *       6116    - 2k x8 SRAM (DIP24)
+ *       6264    - 8k x8 SRAM (DIP28)
+ *       VSync   - 57.5Hz
+ *       HSync   - 15.68kHz
+ *       JP      - 3 pin jumper to set mono/stereo sound output
+ *       CN1     - 4 pin connector for speakers when jumper is set for stereo sound output
+ *       PAL1    - PAL16L8 stamped 'BS-501'
+ *       PAL2    - PAL16L8 stamped 'BS-502'
+ *       PAL3    - PAL16L8 stamped 'BS-500'
+ *       IO-JAMMA- Custom Kaneko ceramic I/O input resistor pack stamped 'I/O JAMMA MC-8282837'
+ *       LA4460  - Sanyo 12W Power Amplifier (SIL10)
+ *       *       - Unpopulated DIP32 position
+ *       ROMs    -
+ *                 BS15.6Y    27C512 EPROM (DIP28)   \ There is an alt. set of labels used for these ROMs with an 'S'
+ *                 BS07.1B    27C512 EPROM (DIP28)   | added to the name (i.e. 'BS15S'), but the actual ROM contents is identical
+ *                 BS19.4B    27C1001 EPROM (DIP32)  / to the regular set (both sets dumped / verified)
+ *                 BS-000.1H  4M MASKROM (DIP32) {sprite}
+ *                 BS-001.1F  4M MASKROM (DIP32) {sprite}
+ *                 BS-002.1D  4M MASKROM (DIP32) {sprite}
+ *                 BS-003.1K  4M MASKROM (DIP32) {sprite}
+ *                 BS-004.1S  4M MASKROM (DIP32) {tile}
+ *                 BS-005.1U  4M MASKROM (DIP32) {tile}
+ *                 BS-100.4D  1M MASKROM (DIP28) {z80}
+ *                 BS-101.6W  1M MASKROM (DIP28) {z80 data}
+ *                 BS-200.8C  1M MASKROM (DIP28) {z80}
+ *                 BS-203.5J  2M MASKROM (DIP32) {oki-m6295 samples}
+ *
+ *       DIPs    - SW1
+ *                 |--------------------------------------------|
+ *                 |              1   2   3   4   5   6   7   8 |
+ *                 |--------------------------------------------|
+ *                 |SCREEN NORMAL    OFF                        |
+ *                 |       FLIP      ON                         |
+ *                 |--------------------------------------------|
+ *                 |GAME   NORMAL        OFF                    |
+ *                 |MODE   TEST          ON                     |
+ *                 |--------------------------------------------|
+ *                 |COIN1  1C/1P                 OFF OFF        |
+ *                 |       1C/2P                 ON  OFF        |
+ *                 |       2C/1P                 OFF ON         |
+ *                 |       2C/3P                 ON  ON         |
+ *                 |                                            |
+ *                 |COIN2  1C/1P                         OFF OFF|
+ *                 |       1C/2P                         ON  OFF|
+ *                 |       2C/1P                         OFF ON |
+ *                 |       2C/3P                         ON  ON |
+ *                 |--------------------------------------------|
+ *                 |SW1 & SW4 NOT USED ALWAYS OFF               |
+ *                 |--------------------------------------------|
+ *
+ *                 SW2
+ *                 |--------------------------------------------|
+ *                 |              1   2   3   4   5   6   7   8 |
+ *                 |--------------------------------------------|
+ *                 |DIFFICULTY                                  |
+ *                 |NORMAL       OFF OFF                        |
+ *                 |EASY         ON  OFF                        |
+ *                 |HARD         OFF ON                         |
+ *                 |HARDEST      ON  ON                         |
+ *                 |--------------------------------------------|
+ *                 |BONUS                                       |
+ *                 |10,30,50,70,90       OFF OFF                |
+ *                 |10,20,30,40,50,                             |
+ *                 |60,70,80,90          ON  OFF                |
+ *                 |20,50                OFF ON                 |
+ *                 |NONE                 ON  ON                 |
+ *                 |--------------------------------------------|
+ *                 |LIVES    5                   OFF OFF        |
+ *                 |         3                   ON  OFF        |
+ *                 |         7                   OFF ON         |
+ *                 |         9                   ON  ON         |
+ *                 |--------------------------------------------|
+ *                 |DEMO SOUND  YES                      OFF    |
+ *                 |            NO                       ON     |
+ *                 |--------------------------------------------|
+ *                 |SPEAKER     STEREO                       OFF|
+ *                 |OUTPUT      MONO                          ON|
+ *                 |--------------------------------------------|
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -169,8 +168,6 @@ extern WRITE8_HANDLER( djboy_paletteram_w );
 extern VIDEO_START( djboy );
 extern VIDEO_UPDATE( djboy );
 extern VIDEO_EOF( djboy );
-
-/******************************************************************************/
 
 /* KANEKO BEAST state */
 
@@ -240,7 +237,7 @@ GetLives(void)
 
 static WRITE8_HANDLER( coinplus_w )
 {
-	int dsw = readinputport(3); // DIP1
+	int dsw = readinputport(3); /* DIP1 */
 	coin_counter_w( 0, data&1 );
 	coin_counter_w( 1, data&2 );
 	if( data&1 )
@@ -452,7 +449,7 @@ static WRITE8_HANDLER( beast_data_w )
 			}
 			break;
 
-		case 0x01: // pc=7389
+		case 0x01: /* pc=7389 */
 			OutputProtectionState(0, 0x01 );
 			break;
 
@@ -460,26 +457,26 @@ static WRITE8_HANDLER( beast_data_w )
 			CommonProt(0,0x02 );
 			break;
 
-		case 0x03: /* prepare for memory write to protection device ram (pc == 0x7987) */ // -> 0x02
+		case 0x03: /* prepare for memory write to protection device ram (pc == 0x7987) */ /* -> 0x02 */
 			logerror( "[WRITE BYTES]\n" );
 			prot_mode = ePROT_WRITE_BYTES;
 			prot_offs = 0;
 			break;
 
 		case 0x04:
-			ProtectionOut( 0,0 ); // ?
-			ProtectionOut( 1,0 ); // ?
-			ProtectionOut( 2,0 ); // ?
-			ProtectionOut( 3,0 ); // ?
+			ProtectionOut( 0,0 ); /* ? */
+			ProtectionOut( 1,0 ); /* ? */
+			ProtectionOut( 2,0 ); /* ? */
+			ProtectionOut( 3,0 ); /* ? */
 			CommonProt(4,0x04 );
 			break;
 
 		case 0x05: /* 0x71f4 */
-			ProtectionOut( 0,readinputport(1) ); // to $42
-			ProtectionOut( 1,0 ); // ?
-			ProtectionOut( 2,readinputport(2) ); // to $43
-			ProtectionOut( 3,0 ); // ?
-			ProtectionOut( 4,0 ); // ?
+			ProtectionOut( 0,readinputport(1) ); /* to $42 */
+			ProtectionOut( 1,0 ); /* ? */
+			ProtectionOut( 2,readinputport(2) ); /* to $43 */
+			ProtectionOut( 3,0 ); /* ? */
+			ProtectionOut( 4,0 ); /* ? */
 			CommonProt(5,0x05 );
 			break;
 
@@ -497,9 +494,9 @@ static WRITE8_HANDLER( beast_data_w )
 			break;
 
 		case 0x09:
-			ProtectionOut( 0,0 ); // ?
-			ProtectionOut( 1,0 ); // ?
-			ProtectionOut( 2,0 ); // ?
+			ProtectionOut( 0,0 ); /* ? */
+			ProtectionOut( 1,0 ); /* ? */
+			ProtectionOut( 2,0 ); /* ? */
 			CommonProt(3, 0x09 );
 			break;
 
@@ -534,8 +531,11 @@ static WRITE8_HANDLER( beast_data_w )
 			prot_mode = ePROT_WAIT_DSW1_WRITEBACK;
 			break;
 
-		case 0xa9: /* 1-player game: P1 dies
-                         2-player game: P2 dies */
+		case 0xa9:
+		/*
+		 * 1-player game: P1 dies
+		 * 2-player game: P2 dies
+		 */
 			if( lives[0]>0 && lives[1]>0 )
 			{
 				lives[1]--;
@@ -640,7 +640,6 @@ static READ8_HANDLER( beast_status_r )
 	return result;
 } /* beast_status_r */
 
-/******************************************************************************/
 static int bankxor;
 
 static DRIVER_INIT( djboy )
@@ -673,8 +672,6 @@ static WRITE8_HANDLER( cpu1_bankswitch_w )
 	}
 	memory_set_bankptr(1,RAM);
 }
-
-/******************************************************************************/
 
 /**
  * xx------ msb scrollx
@@ -711,8 +708,6 @@ static WRITE8_HANDLER( cpu2_bankswitch_w )
 	}
 }
 
-/******************************************************************************/
-
 static WRITE8_HANDLER( cpu3_nmi_soundcommand_w )
 {
 	soundlatch_w(0,data);
@@ -734,15 +729,13 @@ static WRITE8_HANDLER( cpu3_bankswitch_w )
 	memory_set_bankptr(3,RAM);
 }
 
-/******************************************************************************/
-
-static WRITE8_HANDLER ( djboy_spriteram_w ) // pandora
+static WRITE8_HANDLER ( djboy_spriteram_w ) /* pandora */
 {
 	offset = BITSWAP16(offset,  15,14,13,12, 11,   7,6,5,4,3,2,1,0,   10,9,8  );
 	spriteram[offset] = data;
 }
 
-static READ8_HANDLER( djboy_spriteram_r ) // pandora
+static READ8_HANDLER( djboy_spriteram_r ) /* pandora */
 {
 	offset = BITSWAP16(offset,  15,14,13,12, 11,  7,6,5,4,3,2,1,0,  10,9,8  );
 	return spriteram[offset];
@@ -769,8 +762,6 @@ static ADDRESS_MAP_START( cpu1_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x00, 0x00) AM_WRITE(cpu1_bankswitch_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 static ADDRESS_MAP_START( cpu2_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
@@ -806,8 +797,6 @@ static ADDRESS_MAP_START( writeport2, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x0e, 0x0e) AM_WRITE(coinplus_w)
 ADDRESS_MAP_END
 
-/******************************************************************************/
-
 static ADDRESS_MAP_START( cpu3_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK3)
@@ -836,8 +825,6 @@ static ADDRESS_MAP_START( cpu3_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x06, 0x06) AM_WRITE(OKIM6295_data_0_w)
 	AM_RANGE(0x07, 0x07) AM_WRITE(OKIM6295_data_1_w)
 ADDRESS_MAP_END
-
-/******************************************************************************/
 
 INPUT_PORTS_START( djboy )
 	PORT_START
@@ -945,11 +932,10 @@ static const gfx_decode gfxdecodeinfo[] =
 };
 
 
-/******************************************************************************/
-
 static INTERRUPT_GEN( djboy_interrupt )
 {
-	/* CPU1 uses interrupt mode 2.
+	/*
+	 * CPU1 uses interrupt mode 2.
 	 * For now, just alternate the two interrupts.  It isn't known what triggers them
 	 */
 	static int addr = 0xff;
@@ -1023,7 +1009,7 @@ ROM_START( djboy )
 	ROM_LOAD( "bs001.1f", 0x080000, 0x80000, CRC(fdf36e6b) SHA1(a8762458dfd5201304247c113ceb85e96e33d423) )
 	ROM_LOAD( "bs002.1d", 0x100000, 0x80000, CRC(c52fee7f) SHA1(bd33117f7a57899fd4ec0a77413107edd9c44629) )
 	ROM_LOAD( "bs003.1k", 0x180000, 0x80000, CRC(ed89acb4) SHA1(611af362606b73cd2cf501678b463db52dcf69c4) )
-	ROM_LOAD( "bs07.1b",  0x1f0000, 0x10000, CRC(d9b7a220) SHA1(ba3b528d50650c209c986268bb29b42ff1276eb2) )  // replaces last 0x200 tiles
+	ROM_LOAD( "bs07.1b",  0x1f0000, 0x10000, CRC(d9b7a220) SHA1(ba3b528d50650c209c986268bb29b42ff1276eb2) )  /* replaces last 0x200 tiles */
 
 	ROM_REGION( 0x100000, REGION_GFX2, 0 ) /* background */
 	ROM_LOAD( "bs004.1s", 0x000000, 0x80000, CRC(2f1392c3) SHA1(1bc3030b3612766a02133eef0b4d20013c0495a4) )
@@ -1056,7 +1042,7 @@ ROM_START( djboyj )
 	ROM_LOAD( "bs001.1f", 0x080000, 0x80000, CRC(fdf36e6b) SHA1(a8762458dfd5201304247c113ceb85e96e33d423) )
 	ROM_LOAD( "bs002.1d", 0x100000, 0x80000, CRC(c52fee7f) SHA1(bd33117f7a57899fd4ec0a77413107edd9c44629) )
 	ROM_LOAD( "bs003.1k", 0x180000, 0x80000, CRC(ed89acb4) SHA1(611af362606b73cd2cf501678b463db52dcf69c4) )
-	ROM_LOAD( "bsxx.1b",  0x1f0000, 0x10000, CRC(22c8aa08) SHA1(5521c9d73b4ee82a2de1992d6edc7ef62788ad72) ) // replaces last 0x200 tiles
+	ROM_LOAD( "bsxx.1b",  0x1f0000, 0x10000, CRC(22c8aa08) SHA1(5521c9d73b4ee82a2de1992d6edc7ef62788ad72) ) /* replaces last 0x200 tiles */
 
 	ROM_REGION( 0x100000, REGION_GFX2, 0 ) /* background */
 	ROM_LOAD( "bs004.1s", 0x000000, 0x80000, CRC(2f1392c3) SHA1(1bc3030b3612766a02133eef0b4d20013c0495a4) )
@@ -1070,6 +1056,6 @@ ROM_START( djboyj )
 ROM_END
 
 
-/*     YEAR, NAME,  PARENT, MACHINE, INPUT, INIT,   MNTR,  COMPANY, FULLNAME, FLAGS */
-GAME( 1989, djboy,  0,      djboy,   djboy, djboy,  ROT0, "Kaneko (American Sammy license)", "DJ Boy", 0 ) // Sammy & Williams logos in FG ROM
-GAME( 1989, djboyj, djboy,  djboy,   djboy, djboyj, ROT0, "Kaneko (Sega license)", "DJ Boy (Japan)", 0 ) // Sega logo in FG ROM
+/* YEAR, NAME,  PARENT, MACHINE, INPUT, INIT,   MNTR,  COMPANY, FULLNAME, FLAGS */
+GAME( 1989, djboy,  0,      djboy,   djboy, djboy,  ROT0, "Kaneko (American Sammy license)", "DJ Boy", 0 ) /* Sammy & Williams logos in FG ROM */
+GAME( 1989, djboyj, djboy,  djboy,   djboy, djboyj, ROT0, "Kaneko (Sega license)", "DJ Boy (Japan)", 0 ) /* Sega logo in FG ROM */

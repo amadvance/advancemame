@@ -1,22 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:Philip Bennett
-/***************************************************************************
-
-    am29dasm.c
-    Disassembler for the portable Am29000 emulator.
-    Written by Phil Bennett
-
-***************************************************************************/
+/*
+ * Disassembler for the portable Am29000 emulator.
+ * Written by Phil Bennett
+ */
 
 #include <stdio.h>
 #include "driver.h"
 #include "cpuintrf.h"
 #include "am29dasm.h"
 
-
-/***************************************************************************
-    DEFINES AND MACROS
-***************************************************************************/
 
 #define OP_M_BIT    (1 << 24)
 #define OP_RC       ((op >> 16) & 0xff)
@@ -33,10 +26,6 @@
 
 #define OP_SJMP     ((INT32)(INT16)OP_I16 << 2)
 
-
-/***************************************************************************
-    CODE
-***************************************************************************/
 
 
 static char type_buf[64];
@@ -132,10 +121,6 @@ static const char *get_spr(int spid)
 	}
 }
 
-
-/***************************************************************************
-    CODE
-***************************************************************************/
 
 offs_t am29000_disassemble(char *buffer, offs_t pc, UINT32 op)
 {

@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/*************************************************************************
-
-    Atari Triple Hunt hardware
-
-*************************************************************************/
+/*
+ * Atari Triple Hunt hardware
+ */
 
 #include "sound/discrete.h"
 
@@ -16,12 +14,8 @@
 #define TRIPLHNT_LAMP_EN		NODE_05
 
 
-/*----------- defined in sndhrdw/triplhnt.c -----------*/
-
 extern struct discrete_sound_block triplhnt_discrete_interface[];
 
-
-/*----------- defined in vidhrdw/triplhnt.c -----------*/
 
 VIDEO_START( triplhnt );
 VIDEO_UPDATE( triplhnt );

@@ -1,16 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
+/*
+ * Addressing mode and opcode macros for 4510 CPU
  *
- *   ops4510.h
- *   Addressing mode and opcode macros for 4510 CPU
- *
- *   Copyright (c) 2000 Peter Trauner, all rights reserved.
- *   documentation preliminary databook
- *   documentation by michael steil mist@c64.org
- *   available at ftp://ftp.funet.fi/pub/cbm/c65
- *
- *****************************************************************************/
+ * Copyright (c) 2000 Peter Trauner, all rights reserved.
+ * documentation preliminary databook
+ * documentation by michael steil mist@c64.org
+ * available at ftp://ftp.funet.fi/pub/cbm/c65
+ */
 
 #define m65ce02 m4510
 #define m65ce02_ICount m4510_ICount
@@ -20,36 +17,26 @@
 #undef CHANGE_PC
 #define CHANGE_PC change_pc(M4510_MEM(PCD))
 
-/***************************************************************
- *  RDOP    read an opcode
- ***************************************************************/
 #undef RDOP
 #define RDOP() m4510_cpu_readop()
 
-/***************************************************************
- *  RDOPARG read an opcode argument
- ***************************************************************/
 #undef RDOPARG
 #define RDOPARG() m4510_cpu_readop_arg()
 
-/***************************************************************
- *  RDMEM   read memory
- ***************************************************************/
 #undef RDMEM
 #undef RDMEM_ID
 #define RDMEM(addr) program_read_byte_8(M4510_MEM(addr))
 #define RDMEM_ID(addr) RDMEM(addr)
 
-/***************************************************************
- *  WRMEM   write memory
- ***************************************************************/
 #undef WRMEM
 #undef WRMEM_ID
 #define WRMEM(addr,data) program_write_byte_8(M4510_MEM(addr),data)
 #define WRMEM_ID(addr,data) WRMEM(addr,data)
 
-/* c65 docu says transfer of axyz to the mapper register
-   so no readback!? */
+/*
+ * c65 docu says transfer of axyz to the mapper register
+ * so no readback!?
+ */
 #define MAP 													\
 		if (PEEK_OP() == 0xea /*NOP, in this case end of map*/ )\
  { \

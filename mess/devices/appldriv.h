@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/*********************************************************************
-
-	appldriv.h
-	
-	Apple 5.25" floppy drive emulation (to be interfaced with applefdc.c)
-
-*********************************************************************/
+/*
+ * Apple 5.25" floppy drive emulation (to be interfaced with applefdc.c)
+ */
 
 #ifndef APPLDRIV_H
 #define APPLDRIV_H

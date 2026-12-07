@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/***************************************************************************
-
-	machine/nec765.h
-
-	Functions to emulate a NEC765/Intel 8272 compatible floppy disk controller
-
-***************************************************************************/
+/*
+ * Functions to emulate a NEC765/Intel 8272 compatible floppy disk controller
+ */
 
 #ifndef NEC765_H
 #define NEC765_H
@@ -41,7 +37,7 @@ typedef struct nec765_interface
 void nec765_init(const nec765_interface *iface, NEC765_VERSION version);
 /* set nec765 terminal count input state */
 void nec765_set_tc_state(int);
-/* set nec765 ready input*/
+/* set nec765 ready input */
 void nec765_set_ready_state(int);
 
 void nec765_set_ready_int(void);
@@ -66,9 +62,6 @@ void nec765_reset(int);
 /* reset pin of nec765 */
 void nec765_set_reset_state(int);
 
-/*********************/
-/* STATUS REGISTER 1 */
-
 /* this is set if a TC signal was not received after the sector data was read */
 #define NEC765_ST1_END_OF_CYLINDER (1<<7)
 /* this is set if the sector ID being searched for is not found */
@@ -76,15 +69,14 @@ void nec765_set_reset_state(int);
 /* set if disc is write protected and a write/format operation was performed */
 #define NEC765_ST1_NOT_WRITEABLE (1<<1)
 
-/*********************/
-/* STATUS REGISTER 2 */
-
 /* C parameter specified did not match C value read from disc */
 #define NEC765_ST2_WRONG_CYLINDER (1<<4)
 /* C parameter specified did not match C value read from disc, and C read from disc was 0x0ff */
 #define NEC765_ST2_BAD_CYLINDER (1<<1)
-/* this is set if the FDC encounters a Deleted Data Mark when executing a read data
-command, or FDC encounters a Data Mark when executing a read deleted data command */
+/*
+ * this is set if the FDC encounters a Deleted Data Mark when executing a read data
+ * command, or FDC encounters a Data Mark when executing a read deleted data command
+ */
 #define NEC765_ST2_CONTROL_MARK (1<<6)
 
 #endif /* NEC765_H */

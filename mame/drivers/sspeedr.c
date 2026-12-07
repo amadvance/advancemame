@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Taito Super Speed Race driver
-
-***************************************************************************/
+/*
+ * Taito Super Speed Race driver
+ */
 
 #include "driver.h"
 #include "artwork.h"

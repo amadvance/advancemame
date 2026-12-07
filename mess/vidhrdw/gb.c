@@ -1,16 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Anthony Kruize,Wilbert Pol
-/***************************************************************************
-
-  gb.c
-
-  Video file to handle emulation of the Nintendo GameBoy.
-
-  Original code                               Carsten Sorensen   1998
-  Mess modifications, bug fixes and speedups  Hans de Goede      1998
-  Bug fixes, SGB and GBC code                 Anthony Kruize     2002
-
-***************************************************************************/
+/*
+ * Video file to handle emulation of the Nintendo GameBoy.
+ *
+ * Original code                               Carsten Sorensen   1998
+ * Mess modifications, bug fixes and speedups  Hans de Goede      1998
+ * Bug fixes, SGB and GBC code                 Anthony Kruize     2002
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"
@@ -144,12 +140,16 @@ void gb_refresh_scanline (void)
 	if (!(LCDCONT & 0x80))
 		return;
 
-	/* Window is enabled if the hardware says so AND the current scanline is
-	 * within the window AND the window X coordinate is <=166 */
+	/*
+	 * Window is enabled if the hardware says so AND the current scanline is
+	 * within the window AND the window X coordinate is <=166
+	 */
 	layer[1].enabled = ((LCDCONT & 0x20) && CURLINE >= WNDPOSY && WNDPOSX <= 166) ? 1 : 0;
 
-	/* BG is enabled if the hardware says so AND (window_off OR (window_on
-	 * AND window's X position is >=7 ) ) */
+	/*
+	 * BG is enabled if the hardware says so AND (window_off OR (window_on
+	 * AND window's X position is >=7 ) )
+	 */
 	layer[0].enabled = ((LCDCONT & 0x01) && ((!layer[1].enabled) || (layer[1].enabled && WNDPOSX >= 7))) ? 1 : 0;
 
 	if (layer[0].enabled)
@@ -188,9 +188,7 @@ void gb_refresh_scanline (void)
 
 	while (l < 2)
 	{
-		/*
-		 * BG display on
-		 */
+		/* BG display on */
 		UINT8 *map, xidx, bit, i;
 		UINT16 *tiles, data;
 		int xindex;
@@ -236,8 +234,6 @@ void gb_refresh_scanline (void)
 
 	profiler_mark(PROFILER_END);
 }
-
-/* --- Super Gameboy Specific --- */
 
 INLINE void sgb_update_sprites (void)
 {
@@ -390,12 +386,16 @@ void sgb_refresh_scanline (void)
 	if (!(LCDCONT & 0x80))
 		return;
 
-	/* Window is enabled if the hardware says so AND the current scanline is
-	 * within the window AND the window X coordinate is <=166 */
+	/*
+	 * Window is enabled if the hardware says so AND the current scanline is
+	 * within the window AND the window X coordinate is <=166
+	 */
 	layer[1].enabled = ((LCDCONT & 0x20) && CURLINE >= WNDPOSY && WNDPOSX <= 166) ? 1 : 0;
 
-	/* BG is enabled if the hardware says so AND (window_off OR (window_on
-	 * AND window's X position is >=7 ) ) */
+	/*
+	 * BG is enabled if the hardware says so AND (window_off OR (window_on
+	 * AND window's X position is >=7 ) )
+	 */
 	layer[0].enabled = ((LCDCONT & 0x01) && ((!layer[1].enabled) || (layer[1].enabled && WNDPOSX >= 7))) ? 1 : 0;
 
 	if (layer[0].enabled)
@@ -435,9 +435,7 @@ void sgb_refresh_scanline (void)
 
 	while (l < 2)
 	{
-		/*
-		 * BG display on
-		 */
+		/* BG display on */
 		UINT8 *map, xidx, bit, i, pal;
 		UINT16 *tiles, data;
 		int xindex;
@@ -551,7 +549,8 @@ void sgb_refresh_border(void)
 					data <<= 1;
 					data2 <<= 1;
 				}
-				/* A slight hack below so we don't draw over the GB screen.
+				/*
+				 * A slight hack below so we don't draw over the GB screen.
 				 * Drawing there is allowed, but due to the way we draw the
 				 * scanline, it can obscure the screen even when it shouldn't.
 				 */
@@ -565,8 +564,6 @@ void sgb_refresh_border(void)
 		}
 	}
 }
-
-/* --- Gameboy Color Specific --- */
 
 INLINE void gbc_update_sprites (void)
 {
@@ -687,12 +684,16 @@ void gbc_refresh_scanline (void)
 	if (!(LCDCONT & 0x80))
 		return;
 
-	/* Window is enabled if the hardware says so AND the current scanline is
-	 * within the window AND the window X coordinate is <=166 */
+	/*
+	 * Window is enabled if the hardware says so AND the current scanline is
+	 * within the window AND the window X coordinate is <=166
+	 */
 	layer[1].enabled = ((LCDCONT & 0x20) && CURLINE >= WNDPOSY && WNDPOSX <= 166) ? 1 : 0;
 
-	/* BG is enabled if the hardware says so AND (window_off OR (window_on
-	 * AND window's X position is >=7 ) ) */
+	/*
+	 * BG is enabled if the hardware says so AND (window_off OR (window_on
+	 * AND window's X position is >=7 ) )
+	 */
 	layer[0].enabled = ((LCDCONT & 0x01) && ((!layer[1].enabled) || (layer[1].enabled && WNDPOSX >= 7))) ? 1 : 0;
 
 	if (layer[0].enabled)
@@ -740,9 +741,7 @@ void gbc_refresh_scanline (void)
 
 	while (l < 2)
 	{
-		/*
-		 * BG display on
-		 */
+		/* BG display on */
 		UINT8 *map, *gbcmap, xidx, bit, i;
 		UINT16 *tiles, data;
 		int xindex;
@@ -785,8 +784,10 @@ void gbc_refresh_scanline (void)
 				}
 				plot_pixel(bitmap, xindex, yindex, Machine->remapped_colortable[(((gbcmap[xidx] & 0x7) * 4) + colour)]);
 				xindex++;
-				/* If the priority bit is set then bump up the value, we'll
-				 * check this when drawing sprites */
+				/*
+				 * If the priority bit is set then bump up the value, we'll
+				 * check this when drawing sprites
+				 */
 				*zbuf++ = colour + (gbcmap[xidx] & 0x80);
 				bit++;
 				i--;

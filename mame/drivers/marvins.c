@@ -1,30 +1,28 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi,Tim Lindquist,Carlos A. Lozano,Bryan McPhail,Jarek Parchanski,Nicola Salmoria,Tomasz Slanina,Phil Stroffolino,Acho A. Tang,Victor Trucco
 /*
-various early SNK games (1983-1985)
-- Marvin's Maze
-- Vanguard II
-- Mad Crasher
-
-driver by Phil Stroffolino
-
-Known Issues:
-    Mad Crasher fails the ROM test, but ROMs are verified to be good (reason's unknown)
-    Mad Crasher sound effects aren't being played (fixed)
-    Vanguard II crashes under dos with sound enabled (cannot verify)
-    Marvin's maze crashes under dos with sound enabled, hangs with sound disabled (cannot verify)
-
-
-Change Log
-----------
-
-AT08XX03:
- - added shadows
- - fixed Mad Crasher bad background, sound effects and foreground priority.
-   (great now I can fall under the skyway like I did at Chuck'n Cheese;)
- - fixed Vanguard2 scroll offsets
- - tuned music tempo and wavegen frequency
-*/
+ * various early SNK games (1983-1985)
+ * - Marvin's Maze
+ * - Vanguard II
+ * - Mad Crasher
+ *
+ * driver by Phil Stroffolino
+ *
+ * Known Issues:
+ *     Mad Crasher fails the ROM test, but ROMs are verified to be good (reason's unknown)
+ *     Mad Crasher sound effects aren't being played (fixed)
+ *     Vanguard II crashes under dos with sound enabled (cannot verify)
+ *     Marvin's maze crashes under dos with sound enabled, hangs with sound disabled (cannot verify)
+ *
+ * Change Log
+ *
+ * AT08XX03:
+ *  - added shadows
+ *  - fixed Mad Crasher bad background, sound effects and foreground priority.
+ *    (great now I can fall under the skyway like I did at Chuck'n Cheese;)
+ *  - fixed Vanguard2 scroll offsets
+ *  - tuned music tempo and wavegen frequency
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -35,23 +33,13 @@ AT08XX03:
 #define CREDITS "Phil Stroffolino\nTim Lindquist\nCarlos A. Lozano"
 
 
-/***************************************************************************
-**
-**  CPUA and CPUB communicate through shared RAM.
-**
-***************************************************************************/
+/* *  CPUA and CPUB communicate through shared RAM. */
 
 extern WRITE8_HANDLER( marvins_background_ram_w );
 extern WRITE8_HANDLER( marvins_foreground_ram_w );
 extern WRITE8_HANDLER( marvins_text_ram_w );
 extern WRITE8_HANDLER( marvins_spriteram_w );
 
-
-/***************************************************************************
-**
-** Video Driver
-**
-***************************************************************************/
 
 extern VIDEO_START( marvins );
 extern VIDEO_UPDATE( marvins );
@@ -60,37 +48,33 @@ extern VIDEO_UPDATE( madcrash );
 extern WRITE8_HANDLER( marvins_palette_bank_w );
 
 
-/***************************************************************************
-**
-**  Interrupt Handling
-**
-**  CPUA can trigger an interrupt on CPUB, and CPUB can trigger an interrupt
-**  on CPUA.  Each CPU must re-enable interrupts on itself.
-**
-***************************************************************************/
+/*
+ * *  Interrupt Handling
+ *
+ * *  CPUA can trigger an interrupt on CPUB, and CPUB can trigger an interrupt
+ * *  on CPUA.  Each CPU must re-enable interrupts on itself.
+ */
 
-// see drivers\snk.c
+/* see drivers\snk.c */
 
 
-/***************************************************************************
-**
-**  Sound System
-**
-**  The sound CPU is a slave, with communication.
-**
-**  Sound Chips: PSGX2 + "Wave Generater"
-**
-**  The Custom Wave Generator is controlled by 6 bytes
-**
-**  The first pair of registers (0x8002, 0x8003) appear to define frequency
-**  as a fraction: RAM[0x8003]/RAM[0x8002].
-**
-**  (0x8004, 0x8005, 0x8006, 0x8007) are currently unmapped.  Probably they
-**  control the shape of the wave being played.
-**
-**  snkwave_interface is currently implemented with the "namco" sound component.
-**
-***************************************************************************/
+/*
+ * *  Sound System
+ *
+ * *  The sound CPU is a slave, with communication.
+ *
+ * *  Sound Chips: PSGX2 + "Wave Generater"
+ *
+ * *  The Custom Wave Generator is controlled by 6 bytes
+ *
+ * *  The first pair of registers (0x8002, 0x8003) appear to define frequency
+ * *  as a fraction: RAM[0x8003]/RAM[0x8002].
+ *
+ * *  (0x8004, 0x8005, 0x8006, 0x8007) are currently unmapped.  Probably they
+ * *  control the shape of the wave being played.
+ *
+ * *  snkwave_interface is currently implemented with the "namco" sound component.
+ */
 
 extern WRITE8_HANDLER( snkwave_w );
 
@@ -127,7 +111,9 @@ static READ8_HANDLER( sound_nmi_ack_r )
 	return 0;
 }
 
-/* this input port has one of its bits mapped to sound CPU status */
+/**
+ * This input port has one of its bits mapped to sound CPU status
+ */
 static READ8_HANDLER( marvins_port_0_r )
 {
 	return(input_port_0_r(0) | sound_cpu_busy);
@@ -151,16 +137,14 @@ static ADDRESS_MAP_START( sound_portmap, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 
-/***************************************************************************
-**
-**  Memory Maps for CPUA, CPUB
-**
-**  Shared RAM is shuffled in Mad Crasher/Vanguard II compared to
-**  Marvin's Maze.
-**
-**  A few ports are mapped differently for each game.
-**
-***************************************************************************/
+/*
+ * *  Memory Maps for CPUA, CPUB
+ *
+ * *  Shared RAM is shuffled in Mad Crasher/Vanguard II compared to
+ * *  Marvin's Maze.
+ *
+ * *  A few ports are mapped differently for each game.
+ */
 
 static ADDRESS_MAP_START( marvins_cpuA_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x5fff) AM_ROM
@@ -171,7 +155,7 @@ static ADDRESS_MAP_START( marvins_cpuA_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8300, 0x8300) AM_WRITE(sound_command_w)
 	AM_RANGE(0x8400, 0x8400) AM_READ(input_port_3_r)		/* dipswitch#1 */
 	AM_RANGE(0x8500, 0x8500) AM_READ(input_port_4_r)		/* dipswitch#2 */
-	AM_RANGE(0x8600, 0x8600) AM_WRITE(MWA8_RAM)	// video attribute
+	AM_RANGE(0x8600, 0x8600) AM_WRITE(MWA8_RAM)	/* video attribute */
 	AM_RANGE(0x8700, 0x8700) AM_READWRITE(snk_cpuB_nmi_trigger_r, snk_cpuA_nmi_ack_w)
 	AM_RANGE(0xc000, 0xcfff) AM_RAM AM_BASE(&spriteram) AM_SHARE(1)
 	AM_RANGE(0xd000, 0xdfff) AM_READWRITE(MRA8_RAM, marvins_background_ram_w) AM_SHARE(2) AM_BASE(&spriteram_3)
@@ -197,9 +181,9 @@ static ADDRESS_MAP_START( madcrash_cpuA_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8300, 0x8300) AM_WRITE(sound_command_w)
 	AM_RANGE(0x8400, 0x8400) AM_READ(input_port_3_r)		/* dipswitch#1 */
 	AM_RANGE(0x8500, 0x8500) AM_READ(input_port_4_r)		/* dipswitch#2 */
-	AM_RANGE(0x8600, 0x86ff) AM_WRITE(MWA8_RAM)	// video attribute
+	AM_RANGE(0x8600, 0x86ff) AM_WRITE(MWA8_RAM)	/* video attribute */
 	AM_RANGE(0x8700, 0x8700) AM_READWRITE(snk_cpuB_nmi_trigger_r, snk_cpuA_nmi_ack_w)
-//  AM_RANGE(0xc800, 0xc800) AM_WRITE(marvins_palette_bank_w)   // palette bank switch (c8f1 for Vanguard)
+/* AM_RANGE(0xc800, 0xc800) AM_WRITE(marvins_palette_bank_w)   // palette bank switch (c8f1 for Vanguard) */
 	AM_RANGE(0xc800, 0xc8ff) AM_RAM
 	AM_RANGE(0xc000, 0xcfff) AM_RAM AM_BASE(&spriteram) AM_SHARE(1)
 	AM_RANGE(0xd000, 0xdfff) AM_READWRITE(MRA8_RAM, marvins_background_ram_w) AM_SHARE(2) AM_BASE(&spriteram_3)
@@ -421,7 +405,7 @@ INPUT_PORTS_START( madcrash )
 	PORT_DIPSETTING(    0x04, "3" )
 	PORT_DIPSETTING(    0x00, "5" )
 	PORT_DIPNAME( 0x38, 0x38, DEF_STR( Coinage ) )
-//  PORT_DIPSETTING(    0x08, DEF_STR( 5C_1C ) )
+/* PORT_DIPSETTING(    0x08, DEF_STR( 5C_1C ) ) */
 	PORT_DIPSETTING(    0x10, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x18, DEF_STR( 2C_1C ) )
@@ -437,7 +421,7 @@ INPUT_PORTS_START( madcrash )
 
 	PORT_START_TAG("DSW2")
 	PORT_DIPNAME( 0x01, 0x00, "Bonus Life Occurence" )
-	PORT_DIPSETTING(    0x01, "1st, 2nd, then every 2nd" )	// Check the "Non Bugs" page
+	PORT_DIPSETTING(    0x01, "1st, 2nd, then every 2nd" )	/* Check the "Non Bugs" page */
 	PORT_DIPSETTING(    0x00, "1st and 2nd only" )
 	PORT_DIPNAME( 0x06, 0x04, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x06, DEF_STR( Easy ) )
@@ -451,21 +435,15 @@ INPUT_PORTS_START( madcrash )
 	PORT_DIPSETTING(    0x00, "Freeze" )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )				// Check the "Non Bugs" page
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )				/* Check the "Non Bugs" page */
 	PORT_DIPNAME( 0x40, 0x40, "Unused SW 2-6" )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, "Unknown SW 2-7" )			// tested in many places
+	PORT_DIPNAME( 0x80, 0x80, "Unknown SW 2-7" )			/* tested in many places */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-
-/***************************************************************************
-**
-**  Graphics Layout
-**
-***************************************************************************/
 
 static const gfx_layout sprite_layout =
 {
@@ -505,12 +483,6 @@ static const gfx_decode marvins_gfxdecodeinfo[] =
 };
 
 
-/***************************************************************************
-**
-**  Machine Driver
-**
-***************************************************************************/
-
 static MACHINE_DRIVER_START( marvins )
 
 	/* basic machine hardware */
@@ -526,7 +498,7 @@ static MACHINE_DRIVER_START( marvins )
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_map,0)
 	MDRV_CPU_IO_MAP(sound_portmap,0)
-	MDRV_CPU_PERIODIC_INT(nmi_line_assert, TIME_IN_HZ(244))	// schematics show a separate 244Hz timer
+	MDRV_CPU_PERIODIC_INT(nmi_line_assert, TIME_IN_HZ(244))	/* schematics show a separate 244Hz timer */
 
 	MDRV_FRAMES_PER_SECOND(60.606060)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -621,15 +593,13 @@ static MACHINE_DRIVER_START( madcrash )
 MACHINE_DRIVER_END
 
 
-/***************************************************************************
-**
-**  ROM Loading
-**
-**  note:
-**      Mad Crasher doesn't pass its internal checksum
-**      Also, some of the background graphics look to be incorrect.
-**
-***************************************************************************/
+/*
+ * *  ROM Loading
+ *
+ * *  note:
+ * *      Mad Crasher doesn't pass its internal checksum
+ * *      Also, some of the background graphics look to be incorrect.
+ */
 
 ROM_START( marvins )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for CPUA code */
@@ -738,8 +708,6 @@ ROM_START( vangrd2 )
 ROM_END
 
 
-/*******************************************************************************************/
-
 static DRIVER_INIT( marvins )
 {
 	init_sound( 0x40 );
@@ -749,13 +717,13 @@ static DRIVER_INIT( marvins )
 static DRIVER_INIT( madcrash )
 {
 /*
-    The following lines patch out the ROM test (which fails - probably
-    because of bit rot, so the rest of the test mode (what little there
-    is) can be explored.
-
-    UINT8 *mem = memory_region(REGION_CPU1);
-    mem[0x3a5d] = 0; mem[0x3a5e] = 0; mem[0x3a5f] = 0;
-*/
+ * The following lines patch out the ROM test (which fails - probably
+ * because of bit rot, so the rest of the test mode (what little there
+ * is) can be explored.
+ *
+ * UINT8 *mem = memory_region(REGION_CPU1);
+ * mem[0x3a5d] = 0; mem[0x3a5e] = 0; mem[0x3a5f] = 0;
+ */
 	init_sound( 0x20 );
 	snk_gamegroup = 1;
 	snk_irq_delay = 1700;

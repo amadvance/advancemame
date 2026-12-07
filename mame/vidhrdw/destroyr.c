@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Stefan Jokisch
-/***************************************************************************
-
-Atari Destroyer video emulation
-
-***************************************************************************/
+/*
+ * Atari Destroyer video emulation
+ */
 
 #include "driver.h"
 

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -25,13 +21,11 @@ static int control;
 #define SPR_GFXOFS_HI	7
 
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  I'm not sure about the resistor values, I'm using the Galaxian ones.
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * I'm not sure about the resistor values, I'm using the Galaxian ones.
+ */
 PALETTE_INIT( suprloco )
 {
 	int i;
@@ -72,12 +66,6 @@ PALETTE_INIT( suprloco )
 
 
 
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
-
 static void get_tile_info(int tile_index)
 {
 	unsigned char attr = suprloco_videoram[2*tile_index+1];
@@ -91,12 +79,9 @@ static void get_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( suprloco )
 {
 	bg_tilemap = tilemap_create(get_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32);
@@ -110,12 +95,6 @@ VIDEO_START( suprloco )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( suprloco_videoram_w )
 {
@@ -174,14 +153,11 @@ READ8_HANDLER( suprloco_control_r )
 
 
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 INLINE void draw_pixel(mame_bitmap *bitmap,const rectangle *cliprect,int x,int y,int color)
 {
 	if (flip_screen)

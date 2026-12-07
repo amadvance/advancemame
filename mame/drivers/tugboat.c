@@ -1,27 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Ryan Holtz
-/****************************************************************************
-
-Tug Boat
-6502 hooked up + preliminary video by MooglyGuy
-
-TODO:
-- verify connections of the two PIAs. I only hooked up a couple of ports but
-  there are more.
-- check how the score is displayed. I'm quite sure that tugboat_score_w is
-  supposed to access videoram scanning it by columns (like btime_mirrorvideoram_w),
-  but the current implementation is a big kludge, and it still looks wrong.
-- colors might not be entirely accurate
-
-the problem which caused the controls not to work
----
-There's counter at $000b, counting up from $ff to 0 or from $fe to 0 (initial value depends
-on game level). It's increased in main loop, and used for game flow control (scrolling speed , controls  etc).
-Every interrupt, when (counter&3)!=0 , there's a check for left/right inputs .
-But when init val was $ff (2nd level),  the condition 'counter&3!=0' was
-always false - counter was reloaded and incremented before interrupt occurs
-
-****************************************************************************/
+/*
+ * Tug Boat
+ * 6502 hooked up + preliminary video by MooglyGuy
+ *
+ * TODO:
+ * - verify connections of the two PIAs. I only hooked up a couple of ports but
+ *   there are more.
+ * - check how the score is displayed. I'm quite sure that tugboat_score_w is
+ *   supposed to access videoram scanning it by columns (like btime_mirrorvideoram_w),
+ *   but the current implementation is a big kludge, and it still looks wrong.
+ * - colors might not be entirely accurate
+ *
+ * the problem which caused the controls not to work
+ * There's counter at $000b, counting up from $ff to 0 or from $fe to 0 (initial value depends
+ * on game level). It's increased in main loop, and used for game flow control (scrolling speed , controls  etc).
+ * Every interrupt, when (counter&3)!=0 , there's a check for left/right inputs .
+ * But when init val was $ff (2nd level),  the condition 'counter&3!=0' was
+ * always false - counter was reloaded and incremented before interrupt occurs
+ */
 
 #include "driver.h"
 #include "machine/6821pia.h"
@@ -34,8 +31,10 @@ UINT8 *tugboat_ram,*tugboat_score;
 static UINT8 hd46505_0_reg[18],hd46505_1_reg[18];
 
 
-/*  there isn't the usual resistor array anywhere near the color prom,
-    just four 1k resistors. */
+/**
+ * There isn't the usual resistor array anywhere near the color prom,
+ * just four 1k resistors.
+ */
 PALETTE_INIT( tugboat )
 {
 	int i;
@@ -58,8 +57,10 @@ PALETTE_INIT( tugboat )
 
 
 
-/* see crtc6845.c. That file is only a placeholder, I process the writes here
-   because I need the start_addr register to handle scrolling */
+/**
+ * See crtc6845.c. That file is only a placeholder, I process the writes here
+ * because I need the start_addr register to handle scrolling
+ */
 static WRITE8_HANDLER( tugboat_hd46505_0_w )
 {
 	static int reg;
@@ -189,7 +190,7 @@ static ADDRESS_MAP_START( tugboat_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x01ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x11e4, 0x11e7) AM_READ(pia_0_r)
 	AM_RANGE(0x11e8, 0x11eb) AM_READ(pia_1_r)
-	//AM_RANGE(0x1700, 0x1fff) AM_READ(MRA8_RAM)
+	/* AM_RANGE(0x1700, 0x1fff) AM_READ(MRA8_RAM) */
 	AM_RANGE(0x2000, 0x2fff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0xfff0, 0xffff) AM_READ(MRA8_ROM)	/* vectors */
@@ -199,11 +200,11 @@ static ADDRESS_MAP_START( tugboat_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x01ff) AM_WRITE(MWA8_RAM) AM_BASE(&tugboat_ram)
 	AM_RANGE(0x1060, 0x1060) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x1061, 0x1061) AM_WRITE(AY8910_write_port_0_w)
-	AM_RANGE(0x10a0, 0x10a1) AM_WRITE(tugboat_hd46505_0_w)	// scrolling is performed changing the start_addr register (0C/0D)
+	AM_RANGE(0x10a0, 0x10a1) AM_WRITE(tugboat_hd46505_0_w)	/* scrolling is performed changing the start_addr register (0C/0D) */
 	AM_RANGE(0x10c0, 0x10c1) AM_WRITE(tugboat_hd46505_1_w)
 	AM_RANGE(0x11e4, 0x11e7) AM_WRITE(pia_0_w)
 	AM_RANGE(0x11e8, 0x11eb) AM_WRITE(pia_1_w)
-	//AM_RANGE(0x1700, 0x1fff) AM_WRITE(MWA8_RAM)
+	/* AM_RANGE(0x1700, 0x1fff) AM_WRITE(MWA8_RAM) */
 	AM_RANGE(0x18e0, 0x18ef) AM_WRITE(tugboat_score_w)
 	AM_RANGE(0x2000, 0x2fff) AM_WRITE(MWA8_RAM)	/* tilemap RAM */
     AM_RANGE(0x5000, 0x7fff) AM_WRITE(MWA8_ROM)

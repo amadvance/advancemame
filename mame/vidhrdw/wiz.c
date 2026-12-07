@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -51,19 +47,17 @@ VIDEO_START( wiz )
 	return 0;
 }
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Stinger has three 256x4 palette PROMs (one per gun).
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 3 -- 100 ohm resistor  -- RED/GREEN/BLUE
-        -- 220 ohm resistor  -- RED/GREEN/BLUE
-        -- 470 ohm resistor  -- RED/GREEN/BLUE
-  bit 0 -- 1  kohm resistor  -- RED/GREEN/BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Stinger has three 256x4 palette PROMs (one per gun).
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 -- 100 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 220 ohm resistor  -- RED/GREEN/BLUE
+ *       -- 470 ohm resistor  -- RED/GREEN/BLUE
+ * bit 0 -- 1  kohm resistor  -- RED/GREEN/BLUE
+ */
 PALETTE_INIT( wiz )
 {
 	int i;
@@ -264,14 +258,11 @@ static void draw_sprites(mame_bitmap *bitmap, unsigned char* sprite_ram,
 	}
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 VIDEO_UPDATE( kungfut )
 {
 	fillbitmap(bitmap,Machine->pens[bgpen],&Machine->visible_area);

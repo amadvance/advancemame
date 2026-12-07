@@ -1,20 +1,16 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
-/*******************************************************************************
-
-Data East machine functions - Bryan McPhail, mish@tendril.co.uk
-
-* Control reads, protection chip emulations & cycle skipping patches
-
-*******************************************************************************/
+/*
+ * Data East machine functions - Bryan McPhail, mish@tendril.co.uk
+ *
+ * * Control reads, protection chip emulations & cycle skipping patches
+ */
 
 #include "driver.h"
 #include "dec0.h"
 #include "cpu/h6280/h6280.h"
 
 static int GAME,i8751_return,slyspy_state;
-
-/******************************************************************************/
 
 READ16_HANDLER( dec0_controls_r )
 {
@@ -37,8 +33,6 @@ READ16_HANDLER( dec0_controls_r )
 	return ~0;
 }
 
-/******************************************************************************/
-
 READ16_HANDLER( dec0_rotary_r )
 {
 	switch (offset<<1)
@@ -55,8 +49,6 @@ READ16_HANDLER( dec0_rotary_r )
 
 	return 0;
 }
-
-/******************************************************************************/
 
 READ16_HANDLER( midres_controls_r )
 {
@@ -85,8 +77,6 @@ READ16_HANDLER( midres_controls_r )
 	return ~0;
 }
 
-/******************************************************************************/
-
 READ16_HANDLER( slyspy_controls_r )
 {
 	switch (offset<<1)
@@ -114,10 +104,11 @@ READ16_HANDLER( slyspy_protection_r )
 		case 4:		return 0;
 		case 6:		return 0x2;
 
-		/* sly spy uses this port as RNG, for now let's do same thing as bootleg (i.e. reads 0x306028)
-		   chances are that it actually ties to the main CPU xtal instead.
-		   (reads at 6958 6696)
-		*/
+		/*
+		 * sly spy uses this port as RNG, for now let's do same thing as bootleg (i.e. reads 0x306028)
+		 * chances are that it actually ties to the main CPU xtal instead.
+		 * (reads at 6958 6696)
+		 */
 		case 0xc:	return dec0_ram[0x2028/2] >> 8;
 	}
 
@@ -125,39 +116,37 @@ READ16_HANDLER( slyspy_protection_r )
 	return 0;
 }
 
-/*
-    The memory map in Sly Spy can change between 4 states according to the protection!
-
-    Default state (called by Traps 1, 3, 4, 7, C)
-
-    240000 - 24001f = control   (Playfield 2 area)
-    242000 - 24207f = colscroll
-    242400 - 2425ff = rowscroll
-    246000 - 2467ff = data
-
-    248000 - 24801f = control  (Playfield 1 area)
-    24c000 - 24c07f = colscroll
-    24c400 - 24c4ff = rowscroll
-    24e000 - 24e7ff = data
-
-    State 1 (Called by Trap 9) uses this memory map:
-
-    248000 = pf1 data
-    24c000 = pf2 data
-
-    State 2 (Called by Trap A) uses this memory map:
-
-    240000 = pf2 data
-    242000 = pf1 data
-    24e000 = pf1 data
-
-    State 3 (Called by Trap B) uses this memory map:
-
-    240000 = pf1 data
-    248000 = pf2 data
-
-*/
-
+/**
+ * The memory map in Sly Spy can change between 4 states according to the protection!
+ *
+ * Default state (called by Traps 1, 3, 4, 7, C)
+ *
+ * 240000 - 24001f = control   (Playfield 2 area)
+ * 242000 - 24207f = colscroll
+ * 242400 - 2425ff = rowscroll
+ * 246000 - 2467ff = data
+ *
+ * 248000 - 24801f = control  (Playfield 1 area)
+ * 24c000 - 24c07f = colscroll
+ * 24c400 - 24c4ff = rowscroll
+ * 24e000 - 24e7ff = data
+ *
+ * State 1 (Called by Trap 9) uses this memory map:
+ *
+ * 248000 = pf1 data
+ * 24c000 = pf2 data
+ *
+ * State 2 (Called by Trap A) uses this memory map:
+ *
+ * 240000 = pf2 data
+ * 242000 = pf1 data
+ * 24e000 = pf1 data
+ *
+ * State 3 (Called by Trap B) uses this memory map:
+ *
+ * 240000 = pf1 data
+ * 248000 = pf2 data
+ */
 WRITE16_HANDLER( slyspy_state_w )
 {
 	slyspy_state=0;
@@ -253,8 +242,6 @@ WRITE16_HANDLER( slyspy_24e000_w )
 	logerror("Wrote to 24e000 %02x at %04x %04x (Trap %02x)\n",offset,activecpu_get_pc(),data,slyspy_state);
 }
 
-/******************************************************************************/
-
 static int share[0xff];
 static int hippodrm_msb,hippodrm_lsb;
 
@@ -293,8 +280,6 @@ static WRITE16_HANDLER( hippodrm_68000_share_w )
 {
 	share[offset]=data&0xff;
 }
-
-/******************************************************************************/
 
 static void hbarrel_i8751_write(int data)
 {
@@ -398,21 +383,23 @@ static void birdtry_i8751_write(int data)
 	i8751_return=0;
 
 	switch(data&0xffff) {
-		/*"Sprite control"*/
+		/* "Sprite control" */
 		case 0x22a:	i8751_return = 0x200;	  break;
 
-		/* Gives an O.B. otherwise (it must be > 0xb0 )*/
+		/* Gives an O.B. otherwise (it must be > 0xb0 ) */
 		case 0x3c7:	i8751_return = 0x7ff;	  break;
 
-		/*Enables shot checks*/
+		/* Enables shot checks */
 		case 0x33c: i8751_return = 0x200;     break;
 
-		/*Used on the title screen only(???)*/
+		/* Used on the title screen only(???) */
 		case 0x31e: i8751_return = 0x200;     break;
 
-/*  0x100-0x10d values are for club power meters(1W=0x100<<-->>PT=0x10d).    *
- *  Returned value to i8751 doesn't matter,but send the result to 0x481.     *
- *  Lower the value,stronger is the power.                                   */
+/*
+ * 0x100-0x10d values are for club power meters(1W=0x100<<-->>PT=0x10d).    *
+ * Returned value to i8751 doesn't matter,but send the result to 0x481.     *
+ * Lower the value,stronger is the power.
+ */
 		case 0x100: pwr = 0x30; 			break; /*1W*/
 		case 0x101: pwr = 0x34; 			break; /*3W*/
 		case 0x102: pwr = 0x38; 			break; /*4W*/
@@ -429,9 +416,11 @@ static void birdtry_i8751_write(int data)
 		case 0x10d: pwr = 0x80; 			break; /*PT*/
 		case 0x481: i8751_return = pwr;     break; /*Power meter*/
 
-/*  0x200-0x20f values are for shot height(STRONG=0x200<<-->>WEAK=0x20f).    *
- *  Returned value to i8751 doesn't matter,but send the result to 0x534.     *
- *  Higher the value,stronger is the height.                                 */
+/*
+ * 0x200-0x20f values are for shot height(STRONG=0x200<<-->>WEAK=0x20f).    *
+ * Returned value to i8751 doesn't matter,but send the result to 0x534.     *
+ * Higher the value,stronger is the height.
+ */
 		case 0x200: hgt = 0x5c0;  			break; /*H*/
 		case 0x201: hgt = 0x580; 			break; /*|*/
 		case 0x202: hgt = 0x540; 			break; /*|*/
@@ -450,9 +439,9 @@ static void birdtry_i8751_write(int data)
 		case 0x20f: hgt = 0x200; 			break; /*L*/
 		case 0x534: i8751_return = hgt; 	break; /*Shot height*/
 
-		/*At the ending screen(???)*/
+		/* At the ending screen(???) */
 
-		/*These are activated after a shot (???)*/
+		/* These are activated after a shot (???) */
 		case 0x6ca: i8751_return = 0xff;      break;
 		case 0x7ff: i8751_return = 0x200;     break;
 		default: logerror("%04x: warning - write unknown command %02x to 8571\n",activecpu_get_pc(),data);
@@ -469,20 +458,14 @@ void dec0_i8751_write(int data)
 
 	cpunum_set_input_line(0,5,HOLD_LINE);
 
-	/* Simulate the processing time of the i8751, time value is guessed
-    if (i8751_timer)
-        logerror("i8751:  Missed a timer!!!\n");
-    else
-        i8751_timer = timer_set(TIME_NOW, 0, i8751_callback);*/
-
-/* There is a timing problem in Heavy Barrel if the processing time is not
-simulated - if the interrupt is triggered straight away then HB will reset
-at the end of level one, the processing time needs to be at least the cycles
-of a TST.W + BMI.S (ie, not very much at all).
-
-See the code about 0xb60 (USA version)
-
-*/
+/*
+ * There is a timing problem in Heavy Barrel if the processing time is not
+ * simulated - if the interrupt is triggered straight away then HB will reset
+ * at the end of level one, the processing time needs to be at least the cycles
+ * of a TST.W + BMI.S (ie, not very much at all).
+ *
+ * See the code about 0xb60 (USA version)
+ */
 
 logerror("CPU #0 PC %06x: warning - write %02x to i8751\n",activecpu_get_pc(),data);
 
@@ -493,14 +476,10 @@ void dec0_i8751_reset(void)
 	i8751_return=0;
 }
 
-/******************************************************************************/
-
 static WRITE16_HANDLER( sprite_mirror_w )
 {
 	COMBINE_DATA(&spriteram16[offset]);
 }
-
-/******************************************************************************/
 
 static READ16_HANDLER( robocop_68000_share_r )
 {
@@ -516,8 +495,6 @@ static WRITE16_HANDLER( robocop_68000_share_w )
 	if (offset==0x7ff) /* A control address - not standard ram */
 		cpunum_set_input_line(2,0,HOLD_LINE);
 }
-
-/******************************************************************************/
 
 static void h6280_decrypt(int memory_area)
 {

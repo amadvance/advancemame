@@ -1,9 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/*****************************************************************************
- *  Deco CPU16 instructions - still very work in progress!
- *
- *****************************************************************************/
+/*
+ * Deco CPU16 instructions - still very work in progress!
+ */
 
 #define DECO16_VERBOSE 0
 
@@ -22,13 +21,11 @@
 	CHANGE_PC
 
 
-/*****************************************************************************
- *****************************************************************************
- *
+/**
  *   overrides for 6502 opcodes
  *
- *****************************************************************************
- * op    temp     cycles             rdmem   opc  wrmem   ********************/
+ * op    temp     cycles             rdmem   opc  wrmem
+ */
 OP(00) {		  m6502_ICount -= 7;		 DECO16_BRK;	 } /* 7 BRK */
 #define deco16_20 m6502_20 								/* 6 JSR ABS */
 #define deco16_40 m6502_40 								/* 6 RTI */
@@ -121,7 +118,7 @@ OP(13) { int tmp; m6502_ICount -= 3; RD_IMM;
 	if (DECO16_VERBOSE)
 		logerror("%04x: OP13 %02x\n",activecpu_get_pc(),tmp);
 
-//bank select control?
+/* bank select control? */
 
 	  			} /*  */
 #define deco16_33 m6502_33 								/* 2 ILL */
@@ -194,7 +191,7 @@ OP(67) {
 	m6502.a=io_read_byte_8(0);
 
 
-// really - wait for status?
+/* really - wait for status? */
 
 } /*  */
 OP(87) { int tmp; m6502_ICount -= 3; RD_IMM;
@@ -279,10 +276,12 @@ OP(4b) { int tmp; m6502_ICount -= 3; RD_IMM;
 	logerror("%04x: OP4B %02x\n",activecpu_get_pc(),tmp);
 
 
-//tilt??
+/* tilt?? */
 
-//VBL on expr-raider
-//VBL on boomrang (bit 2)
+/*
+ * VBL on expr-raider
+ * VBL on boomrang (bit 2)
+ */
 
 	  			}
 #define deco16_6b m6502_6b 								/* 2 ILL */
@@ -371,7 +370,7 @@ OP(8f) { int tmp; m6502_ICount -= 3; RD_IMM;
 
 	io_write_byte_8(0,tmp);
 
-//swap bank in/out
+/* swap bank in/out */
 
 	  			} /*  */
 #define deco16_af m6502_af								/* 5 BBS2 ZPG */

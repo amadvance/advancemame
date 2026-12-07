@@ -1,13 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
-                        WEC Le Mans 24  &   Hot Chase
-
-                          (C)   1986 & 1988 Konami
-
-                    driver by       Luca Elia (l.elia@tin.it)
-
-***************************************************************************/
+/*
+ *     WEC Le Mans 24  &   Hot Chase
+ *
+ *       (C)   1986 & 1988 Konami
+ *
+ * driver by       Luca Elia (l.elia@tin.it)
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -58,41 +57,37 @@ static UINT16 *rgb_half;
 static int cloud_blend, cloud_ds, cloud_visible;
 
 
-/***************************************************************************
-
-                        Sprite Description and Routines
-                        -------------------------------
-
-    Sprites: 256 entries, 16 bytes each, first ten bytes used (and tested)
-
-    Offset  Bits                    Meaning
-
-    00.w    fedc ba98 ---- ----     Screen Y stop
-            ---- ---- 7654 3210     Screen Y start
-
-    02.w    fedc ba-- ---- ----     High bits of sprite "address"
-            ---- --9- ---- ----     Flip Y ?
-            ---- ---8 7654 3210     Screen X start
-
-    04.w    fedc ba98 ---- ----     Color
-            ---- ---- 7654 3210     Source Width / 8
-
-    06.w    f--- ---- ---- ----     Flip X
-            -edc ba98 7654 3210     Low bits of sprite "address"
-
-    08.w    --dc ba98 ---- ----     Y? Shrink Factor
-            ---- ---- --54 3210     X? Shrink Factor
-
-    Sprite "address" is the index of the pixel the hardware has to start
-    fetching data from, divided by 8. Only the on-screen height and source data
-    width are provided, along with two shrinking factors. So on screen width
-    and source height are calculated by the hardware using the shrink factors.
-    The factors are in the range 0 (no shrinking) - 3F (half size).
-
-    Hot Chase: shadow of trees is pen 0x0a
-
-***************************************************************************/
-
+/**
+ *                     Sprite Description and Routines
+ *
+ * Sprites: 256 entries, 16 bytes each, first ten bytes used (and tested)
+ *
+ * Offset  Bits                    Meaning
+ *
+ * 00.w    fedc ba98 ---- ----     Screen Y stop
+ *         ---- ---- 7654 3210     Screen Y start
+ *
+ * 02.w    fedc ba-- ---- ----     High bits of sprite "address"
+ *         ---- --9- ---- ----     Flip Y ?
+ *         ---- ---8 7654 3210     Screen X start
+ *
+ * 04.w    fedc ba98 ---- ----     Color
+ *         ---- ---- 7654 3210     Source Width / 8
+ *
+ * 06.w    f--- ---- ---- ----     Flip X
+ *         -edc ba98 7654 3210     Low bits of sprite "address"
+ *
+ * 08.w    --dc ba98 ---- ----     Y? Shrink Factor
+ *         ---- ---- --54 3210     X? Shrink Factor
+ *
+ * Sprite "address" is the index of the pixel the hardware has to start
+ * fetching data from, divided by 8. Only the on-screen height and source data
+ * width are provided, along with two shrinking factors. So on screen width
+ * and source height are calculated by the hardware using the shrink factors.
+ * The factors are in the range 0 (no shrinking) - 3F (half size).
+ *
+ * Hot Chase: shadow of trees is pen 0x0a
+ */
 static struct sprite *sprite_list_create(int num_sprites)
 {
 	struct sprite *spr_list;
@@ -147,7 +142,7 @@ static void get_sprite_info(void)
 
 		gfx <<= 3;
 		sprite->tile_width <<= 3;
-		sprite->tile_height = (sprite->total_height * 0x80) / (0x80 - (zoom >> 8));	// needs work
+		sprite->tile_height = (sprite->total_height * 0x80) / (0x80 - (zoom >> 8));	/* needs work */
 
 		if ((gfx + sprite->tile_width * sprite->tile_height - 1) >= gfx_max) continue;
 
@@ -169,7 +164,9 @@ static void get_sprite_info(void)
 	}
 }
 
-// priority sorting, silly but good for smaller arrays
+/**
+ * Priority sorting, silly but good for smaller arrays
+ */
 static void sortsprite(int *idx_array, int *key_array, int size)
 {
 	int i, j, tgt_val, low_val, low_pos, src_idx, tgt_idx, hi_idx;
@@ -197,7 +194,9 @@ static void sortsprite(int *idx_array, int *key_array, int size)
 	}
 }
 
-// draws a 8bpp palette sprites on a 16bpp direct RGB target (sub-par implementation)
+/**
+ * Draws a 8bpp palette sprites on a 16bpp direct RGB target (sub-par implementation)
+ */
 static void do_blit_zoom16(mame_bitmap *bitmap, const rectangle *cliprect, struct sprite *sprite)
 {
 #define PRECISION_X 20
@@ -265,14 +264,14 @@ static void do_blit_zoom16(mame_bitmap *bitmap, const rectangle *cliprect, struc
 		if (y1 >= y2) return;
 	}
 
-	// calculate entry point decimals
+	/* calculate entry point decimals */
 	src_fdy = (sprite->tile_height<<PRECISION_Y) / sprite->total_height;
 	src_f0y = src_fdy * ycount0 + FPY_HALF;
 
 	src_fdx = (sprite->tile_width<<PRECISION_X) / sprite->total_width;
 	src_f0x = src_fdx * xcount0;
 
-	// pre-loop assignments and adjustments
+	/* pre-loop assignments and adjustments */
 	pal_base = sprite->pal_data;
 
 	x1 -= dx;
@@ -295,7 +294,7 @@ static void do_blit_zoom16(mame_bitmap *bitmap, const rectangle *cliprect, struc
 				src_fpx += src_fdx;
 			}
 		}
-		else if (gameid == 0)	// Wec Le Mans
+		else if (gameid == 0)	/* Wec Le Mans */
 		{
 			for (sx = x1; sx != x2; sx += dx)
 			{
@@ -311,7 +310,7 @@ static void do_blit_zoom16(mame_bitmap *bitmap, const rectangle *cliprect, struc
 				src_fpx += src_fdx;
 			}
 		}
-		else	// Hot Chase
+		else	/* Hot Chase */
 		{
 			for (sx = x1; sx != x2; sx += dx)
 			{
@@ -336,87 +335,75 @@ static void sprite_draw(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int i;
 
-	if (gameid == 0)	// Wec Le Mans
+	if (gameid == 0)	/* Wec Le Mans */
 	{
 		sortsprite(spr_idx_list, spr_pri_list, spr_count);
 
 		for (i=0; i<spr_count; i++) do_blit_zoom16(bitmap, cliprect, spr_ptr_list[spr_idx_list[i]]);
 	}
-	else	// Hot Chase
+	else	/* Hot Chase */
 	{
 		for (i=0; i<spr_count; i++) do_blit_zoom16(bitmap, cliprect, spr_ptr_list[i]);
 	}
 }
 
 
-/***************************************************************************
-
-                    Background Description and Routines
-                    -----------------------------------
-
-                            [WEC Le Mans 24]
-
-[ 2 Scrolling Layers ]
-    [Background]
-    [Foreground]
-        Tile Size:              8x8
-
-        Tile Format:            see wecleman_get_bg_tile_info()
-
-        Layer Size:             4 Pages - Page0 Page1 Page2 Page3
-                                each page is 512 x 256 (64 x 32 tiles)
-
-        Page Selection Reg.:    108efe  [Bg]
-                                108efc  [Fg]
-                                4 pages to choose from
-
-        Scrolling Columns:      1
-        Scrolling Columns Reg.: 108f26  [Bg]
-                                108f24  [Fg]
-
-        Scrolling Rows:         224 / 8 (Screen-wise scrolling)
-        Scrolling Rows Reg.:    108f82/4/6..    [Bg]
-                                108f80/2/4..    [Fg]
-
-[ 1 Text Layer ]
-        Tile Size:              8x8
-
-        Tile Format:            see wecleman_get_txt_tile_info()
-
-        Layer Size:             1 Page: 512 x 256 (64 x 32 tiles)
-
-        Scrolling:              -
-
-[ 1 Road Layer ]
-
-[ 256 Sprites ]
-    Zooming Sprites, see below
-
-
-                                [Hot Chase]
-
-[ 3 Zooming Layers ]
-    [Background]
-    [Foreground (text)]
-    [Road]
-
-[ 256 Sprites ]
-    Zooming Sprites, see below
-
-***************************************************************************/
-
-/***************************************************************************
-                                WEC Le Mans 24
-***************************************************************************/
+/*
+ *                     Background Description and Routines
+ *
+ *                             [WEC Le Mans 24]
+ *
+ * [ 2 Scrolling Layers ]
+ *     [Background]
+ *     [Foreground]
+ *         Tile Size:              8x8
+ *
+ *         Tile Format:            see wecleman_get_bg_tile_info()
+ *
+ *         Layer Size:             4 Pages - Page0 Page1 Page2 Page3
+ *                                 each page is 512 x 256 (64 x 32 tiles)
+ *
+ *         Page Selection Reg.:    108efe  [Bg]
+ *                                 108efc  [Fg]
+ *                                 4 pages to choose from
+ *
+ *         Scrolling Columns:      1
+ *         Scrolling Columns Reg.: 108f26  [Bg]
+ *                                 108f24  [Fg]
+ *
+ *         Scrolling Rows:         224 / 8 (Screen-wise scrolling)
+ *         Scrolling Rows Reg.:    108f82/4/6..    [Bg]
+ *                                 108f80/2/4..    [Fg]
+ *
+ * [ 1 Text Layer ]
+ *         Tile Size:              8x8
+ *
+ *         Tile Format:            see wecleman_get_txt_tile_info()
+ *
+ *         Layer Size:             1 Page: 512 x 256 (64 x 32 tiles)
+ *
+ *         Scrolling:              -
+ *
+ * [ 1 Road Layer ]
+ *
+ * [ 256 Sprites ]
+ *     Zooming Sprites, see below
+ *
+ *                                 [Hot Chase]
+ *
+ * [ 3 Zooming Layers ]
+ *     [Background]
+ *     [Foreground (text)]
+ *     [Road]
+ *
+ * [ 256 Sprites ]
+ *     Zooming Sprites, see below
+ */
 
 #define PAGE_GFX		(0)
 #define PAGE_NX			(0x40)
 #define PAGE_NY			(0x20)
 #define TILEMAP_DIMY	(PAGE_NY * 2 * 8)
-
-/*------------------------------------------------------------------------
-                [ Frontmost (text) layer + video registers ]
-------------------------------------------------------------------------*/
 
 void wecleman_get_txt_tile_info( int tile_index )
 {
@@ -460,10 +447,6 @@ WRITE16_HANDLER( wecleman_txtram_w )
 	}
 }
 
-/*------------------------------------------------------------------------
-                            [ Background ]
-------------------------------------------------------------------------*/
-
 void wecleman_get_bg_tile_info( int tile_index )
 {
 	int page = wecleman_bgpage[((tile_index&0x7f)>>6) + ((tile_index>>12)<<1)];
@@ -471,10 +454,6 @@ void wecleman_get_bg_tile_info( int tile_index )
 
 	SET_TILE_INFO(PAGE_GFX, code&0xfff, (code>>5&0x78)+(code>>12), 0);
 }
-
-/*------------------------------------------------------------------------
-                            [ Foreground ]
-------------------------------------------------------------------------*/
 
 void wecleman_get_fg_tile_info( int tile_index )
 {
@@ -485,11 +464,9 @@ void wecleman_get_fg_tile_info( int tile_index )
 	SET_TILE_INFO(PAGE_GFX, code&0xfff, (code>>5&0x78)+(code>>12), 0);
 }
 
-/*------------------------------------------------------------------------
-                    [ Pages (Background & Foreground) ]
-------------------------------------------------------------------------*/
-
-/* Pages that compose both the background and the foreground */
+/**
+ * Pages that compose both the background and the foreground
+ */
 WRITE16_HANDLER( wecleman_pageram_w )
 {
 	UINT16 old_data = wecleman_pageram[offset];
@@ -517,29 +494,27 @@ WRITE16_HANDLER( wecleman_pageram_w )
 	}
 }
 
-/*------------------------------------------------------------------------
-                                Road Drawing
-
-    This layer is composed of horizontal lines gfx elements
-    There are 256 lines in ROM, each is 512 pixels wide
-
-    Offset:         Elements:       Data:
-    0000-01ff       100 Words       Code
-
-        fedcba98--------    Priority?
-        --------76543210    Line Number
-
-    0200-03ff       100 Words       Horizontal Scroll
-    0400-05ff       100 Words       Color
-    0600-07ff       100 Words       ??
-
-    We draw each line using a bunch of 64x1 tiles
-
-------------------------------------------------------------------------*/
-
+/**
+ *                             Road Drawing
+ *
+ * This layer is composed of horizontal lines gfx elements
+ * There are 256 lines in ROM, each is 512 pixels wide
+ *
+ * Offset:         Elements:       Data:
+ * 0000-01ff       100 Words       Code
+ *
+ *     fedcba98--------    Priority?
+ *     --------76543210    Line Number
+ *
+ * 0200-03ff       100 Words       Horizontal Scroll
+ * 0400-05ff       100 Words       Color
+ * 0600-07ff       100 Words       ??
+ *
+ * We draw each line using a bunch of 64x1 tiles
+ */
 static void wecleman_draw_road(mame_bitmap *bitmap, const rectangle *cliprect, int priority)
 {
-// must be powers of 2
+/* must be powers of 2 */
 #define XSIZE 512
 #define YSIZE 256
 
@@ -553,12 +528,12 @@ static void wecleman_draw_road(mame_bitmap *bitmap, const rectangle *cliprect, i
 
 	static const pen_t road_color[48] =
 	{
-		0x3f1,0x3f3,0x3f5,0x3fd,0x3fd,0x3fb,0x3fd,0x7ff,	// road color 0
-		0x3f0,0x3f2,0x3f4,0x3fc,0x3fc,0x3fb,0x3fc,0x7fe,	// road color 1
-		    0,    0,    0,0x3f9,0x3f9,    0,    0,    0,	// midcurb color 0
-		    0,    0,    0,0x3f8,0x3f8,    0,    0,    0,	// midcurb color 1
-		    0,    0,    0,0x3f7,    0,    0,    0,    0,	// topcurb color 0
-		    0,    0,    0,0x3f6,    0,    0,    0,    0		// topcutb color 1
+		0x3f1,0x3f3,0x3f5,0x3fd,0x3fd,0x3fb,0x3fd,0x7ff,	/* road color 0 */
+		0x3f0,0x3f2,0x3f4,0x3fc,0x3fc,0x3fb,0x3fc,0x7fe,	/* road color 1 */
+		    0,    0,    0,0x3f9,0x3f9,    0,    0,    0,	/* midcurb color 0 */
+		    0,    0,    0,0x3f8,0x3f8,    0,    0,    0,	/* midcurb color 1 */
+		    0,    0,    0,0x3f7,    0,    0,    0,    0,	/* topcurb color 0 */
+		    0,    0,    0,0x3f6,    0,    0,    0,    0		/* topcutb color 1 */
 	};
 
 
@@ -572,7 +547,7 @@ static void wecleman_draw_road(mame_bitmap *bitmap, const rectangle *cliprect, i
 
 	if (priority == 0x02)
 	{
-		// draw sky; each scanline is assumed to be dword aligned
+		/* draw sky; each scanline is assumed to be dword aligned */
 		for (sy=cliprect->min_y-BMP_PAD; sy<DST_HEIGHT; sy++)
 		{
 			UINT16 *dst = (UINT16 *)bitmap->line[sy+BMP_PAD] + BMP_PAD;
@@ -589,7 +564,7 @@ static void wecleman_draw_road(mame_bitmap *bitmap, const rectangle *cliprect, i
 	}
 	else if (priority == 0x04)
 	{
-		// draw road
+		/* draw road */
 		UINT8 *src_base = Machine->gfx[1]->gfxdata;
 		pen_t road_rgb[48];
 
@@ -641,19 +616,15 @@ static void wecleman_draw_road(mame_bitmap *bitmap, const rectangle *cliprect, i
 #undef XSIZE
 }
 
-/*------------------------------------------------------------------------
-                                Sky Drawing
-------------------------------------------------------------------------*/
-
-// blends two 8x8x16bpp direct RGB tilemaps
+/* blends two 8x8x16bpp direct RGB tilemaps */
 static void wecleman_draw_cloud( mame_bitmap *bitmap,
 				 gfx_element *gfx,
 				 UINT16 *tm_base,
-				 int x0, int y0,				// target coordinate
-				 int xcount, int ycount,		// number of tiles to draw in x and y
-				 int scrollx, int scrolly,		// tilemap scroll position
-				 int tmw_l2, int tmh_l2,		// tilemap width and height in log(2)
-				 int alpha, int pal_offset )	// alpha(0-3f), # of color codes to shift
+				 int x0, int y0,				/* target coordinate */
+				 int xcount, int ycount,		/* number of tiles to draw in x and y */
+				 int scrollx, int scrolly,		/* tilemap scroll position */
+				 int tmw_l2, int tmh_l2,		/* tilemap width and height in log(2) */
+				 int alpha, int pal_offset )	/* alpha(0-3f), # of color codes to shift */
 {
 	UINT8 *src_base, *src_ptr;
 	UINT16 *tmap_ptr, *dst_base, *dst_ptr;
@@ -699,10 +670,10 @@ static void wecleman_draw_cloud( mame_bitmap *bitmap,
 		{
 			UINT16 tiledata = tmap_ptr[tmscanx++ & tmmaskx];
 
-			// Wec Le Mans specific: decodes tile index in EBX
+			/* Wec Le Mans specific: decodes tile index in EBX */
 			UINT16 tile_index = tiledata & 0xfff;
 
-			// Wec Le Mans specific: decodes tile color in EAX
+			/* Wec Le Mans specific: decodes tile color in EAX */
 			UINT16 tile_color = ((tiledata >> 5) & 0x78) + (tiledata >> 12);
 
 			src_ptr = src_base + tile_index * gfx->char_modulo;
@@ -755,33 +726,27 @@ static void wecleman_draw_cloud( mame_bitmap *bitmap,
 	}
 }
 
-/***************************************************************************
-                                Hot Chase
-***************************************************************************/
-
-/*------------------------------------------------------------------------
-                                Road Drawing
-
-    This layer is composed of horizontal lines gfx elements
-    There are 512 lines in ROM, each is 512 pixels wide
-
-    Offset:         Elements:       Data:
-    0000-03ff       00-FF           Code (4 bytes)
-
-    Code:
-        00.w
-            fedc ba98 ---- ----     Unused?
-            ---- ---- 7654 ----     color
-            ---- ---- ---- 3210     scroll x
-        02.w
-            fedc ba-- ---- ----     scroll x
-            ---- --9- ---- ----     ?
-            ---- ---8 7654 3210     code
-
-    We draw each line using a bunch of 64x1 tiles
-
-------------------------------------------------------------------------*/
-
+/**
+ *                             Road Drawing
+ *
+ * This layer is composed of horizontal lines gfx elements
+ * There are 512 lines in ROM, each is 512 pixels wide
+ *
+ * Offset:         Elements:       Data:
+ * 0000-03ff       00-FF           Code (4 bytes)
+ *
+ * Code:
+ *     00.w
+ *         fedc ba98 ---- ----     Unused?
+ *         ---- ---- 7654 ----     color
+ *         ---- ---- ---- 3210     scroll x
+ *     02.w
+ *         fedc ba-- ---- ----     scroll x
+ *         ---- --9- ---- ----     ?
+ *         ---- ---8 7654 3210     code
+ *
+ * We draw each line using a bunch of 64x1 tiles
+ */
 void hotchase_draw_road(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 /* Referred to what's in the ROMs */
@@ -818,17 +783,17 @@ void hotchase_draw_road(mame_bitmap *bitmap, const rectangle *cliprect)
 }
 
 
-/***************************************************************************
-                            Palette Routines
-***************************************************************************/
-
-// new video and palette code
+/**
+ * New video and palette code
+ */
 WRITE16_HANDLER( wecleman_videostatus_w )
 {
 	COMBINE_DATA(wecleman_videostatus);
 
-	// bit0-6: background transition, 0=off, 1=on
-	// bit7: palette being changed, 0=no, 1=yes
+	/*
+	 * bit0-6: background transition, 0=off, 1=on
+	 * bit7: palette being changed, 0=no, 1=yes
+	 */
 	if (ACCESSING_LSB)
 	{
 		if ((data & 0x7f) == 0 && !cloud_ds)
@@ -864,9 +829,6 @@ WRITE16_HANDLER( wecleman_paletteram16_SSSSBBBBGGGGRRRR_word_w )
 
 	newword = COMBINE_DATA(&paletteram16[offset]);
 
-	// the highest nibble has some unknown functions
-//  if (newword & 0xf000) logerror("MSN set on color %03x: %1x\n", offset, newword>>12);
-
 	r0 = newword; g0 = newword; b0 = newword;
 	g0 >>=4;      b0 >>=8;
 	r0 &= 0xf;    g0 &= 0xf;    b0 &= 0xf;
@@ -878,16 +840,12 @@ WRITE16_HANDLER( wecleman_paletteram16_SSSSBBBBGGGGRRRR_word_w )
 }
 
 
-/***************************************************************************
-                            Initializations
-***************************************************************************/
-
 VIDEO_START( wecleman )
 {
 	/*
-        Sprite banking - each bank is 0x20000 bytes (we support 0x40 bank codes)
-        This game has ROMs for 16 banks
-    */
+	 * Sprite banking - each bank is 0x20000 bytes (we support 0x40 bank codes)
+	 * This game has ROMs for 16 banks
+	 */
 	static int bank[0x40] =
 	{
 		0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,
@@ -900,7 +858,7 @@ VIDEO_START( wecleman )
 	int i, j;
 
 	if (Machine->color_depth > 16) return(1);
-	buffer = auto_malloc(0x12c00);	// working buffer for sprite operations
+	buffer = auto_malloc(0x12c00);	/* working buffer for sprite operations */
 
 	gameid = 0;
 	wecleman_gfx_bank = bank;
@@ -967,13 +925,13 @@ VIDEO_START( wecleman )
 	tilemap_set_scrollx(txt_tilemap, 0, 512-320-16 -BMP_PAD);
 	tilemap_set_scrolly(txt_tilemap, 0, -BMP_PAD );
 
-	// patches out a mysterious pixel floating in the sky (tile decoding bug?)
+	/* patches out a mysterious pixel floating in the sky (tile decoding bug?) */
 	*(Machine->gfx[0]->gfxdata + (Machine->gfx[0]->char_modulo*0xaca+7)) = 0;
 
 	return 0;
 }
 
-//  Callbacks for the K051316
+/* Callbacks for the K051316 */
 #define ZOOMROM0_MEM_REGION REGION_GFX2
 #define ZOOMROM1_MEM_REGION REGION_GFX3
 
@@ -992,9 +950,9 @@ static void zoom_callback_1(int *code,int *color)
 VIDEO_START( hotchase )
 {
 	/*
-        Sprite banking - each bank is 0x20000 bytes (we support 0x40 bank codes)
-        This game has ROMs for 0x30 banks
-    */
+	 * Sprite banking - each bank is 0x20000 bytes (we support 0x40 bank codes)
+	 * This game has ROMs for 0x30 banks
+	 */
 	static int bank[0x40] =
 	{
 		0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,
@@ -1005,7 +963,7 @@ VIDEO_START( hotchase )
 
 	UINT8 *buffer;
 
-	buffer = auto_malloc(0x400);	// reserve 1k for sprite list
+	buffer = auto_malloc(0x400);	/* reserve 1k for sprite list */
 
 	gameid = 1;
 	wecleman_gfx_bank = bank;
@@ -1028,10 +986,6 @@ VIDEO_START( hotchase )
 }
 
 
-/***************************************************************************
-                            Video Updates
-***************************************************************************/
-
 VIDEO_UPDATE ( wecleman )
 {
 	pen_t *mrct;
@@ -1044,7 +998,7 @@ VIDEO_UPDATE ( wecleman )
 
 	video_on = wecleman_irqctrl & 0x40;
 
-	set_led_status(0, wecleman_selected_ip & 0x04);	// Start lamp
+	set_led_status(0, wecleman_selected_ip & 0x04);	/* Start lamp */
 
 	fg_y = (wecleman_txtram[0x0f24>>1] & (TILEMAP_DIMY - 1));
 	bg_y = (wecleman_txtram[0x0f26>>1] & (TILEMAP_DIMY - 1));
@@ -1068,7 +1022,7 @@ VIDEO_UPDATE ( wecleman )
 		}
 	}
 
-	// temporary fix for ranking screen tile masking
+	/* temporary fix for ranking screen tile masking */
 	mrct[0x27] = mrct[0x24];
 
 	get_sprite_info();
@@ -1081,7 +1035,7 @@ VIDEO_UPDATE ( wecleman )
 	/* Draw the background */
 	if (video_on) tilemap_draw(bitmap,cliprect, bg_tilemap, 0, 0);
 
-	// draws the cloud layer; needs work
+	/* draws the cloud layer; needs work */
 	if (cloud_visible)
 	{
 		mrct[0] = mrct[0x40] = mrct[0x200] = mrct[0x205];
@@ -1117,17 +1071,13 @@ VIDEO_UPDATE ( wecleman )
 	if (video_on) tilemap_draw(bitmap,cliprect, txt_tilemap, 0, 0);
 }
 
-/***************************************************************************
-                                Hot Chase
-***************************************************************************/
-
 VIDEO_UPDATE( hotchase )
 {
 	int video_on;
 
 	video_on = wecleman_irqctrl & 0x40;
 
-	set_led_status(0, wecleman_selected_ip & 0x04);	// Start lamp
+	set_led_status(0, wecleman_selected_ip & 0x04);	/* Start lamp */
 
 	get_sprite_info();
 

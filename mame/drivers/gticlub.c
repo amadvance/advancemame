@@ -1,253 +1,237 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde, Andrea Mazzoleni
-/*  Konami GTI Club System
-
-    Driver by Ville Linde
-
-
-    Hardware overview:
-
-    GN672 CPU board:
-    ----------------
-        IBM PowerPC 403GA at 32MHz (main CPU)
-        Motorola MC68EC000 at 16MHz (sound CPU)
-        Konami K056800 (MIRAC), sound system interface
-        Konami K056230 (LANC), LAN interface
-        Ricoh RF5c400 sound chip
-
-    GN678 GFX board:
-    ----------------
-        Analog Devices ADSP-21062 SHARC DSP at 36MHz
-        Konami K001604 (2D tilemaps + 2x ROZ)
-        2x KS10071 (custom 3D pixel unit)
-        2x KS10081 (custom 3D texel unit)
-
-
-
-    Hardware configurations:
-
-    Game                           | ID        | CPU PCB      | CG Board(s)    | notes
-    -----------------------------------------------------------------------------------------------
-    GTI Club                       | GX688     | GN672(A)     | GN678(B)       |
-    Operation: Thunder Hurricane   | GX680     | GN672(A)     | GN678(B)       | GN680(E) I/O board
-    Solar Assault                  | GX792     | GN672(A)     | GN678(B)       |
-
-    Hang Pilot                     | GN685     | GN672(A)     | 2x ??          | 3dfx-based CG boards
-
-
-Konami 'GTI Club' Hardware
-Konami, 1996-1998
-
-Known games on this hardware include....
-
-Game                        (C)      Year
------------------------------------------
-GTI Club: Rally Cote D'Azur Konami   1996
-Jet Wave / Wave Shark       Konami   1996 (video board only)
-Operation Thunder Hurricane Konami   1997
-Solar Assault               Konami   1997
-Solar Assault : Revised     Konami   1998
-
-
-PCB Layouts
------------
-
-Top Board
-
-GN672 PWB(A)3020088
-Konami 1996
-|--------------------------------------------------------------|
-|                                    DRAM1M   MASKROM.2S       |
-|CN13            NJM5532    PAL(002616)                        |
-|                    SM5877                   MASKROM.5S       |
-|       AN7395S  NJM5532                                       |
-|                                   RF5C400   MASKROM.7S       |
-|                                                              |
-|             056800            SRAM256K      MASKROM.9S       |
-|   058232                      SRAM256K                       |
-|       RESET_SW        EPROM.13K                   MASKROM.12U|
-|5                                                             |
-|6                                                  MASKROM.14U|
-|W  TEST_SW              68EC000FN16                           |
-|A                                         EPROM.19R  EPROM.19U|
-|Y                                         EPROM.19R  EPROM.19U|
-|              33.868MHz                                       |
-|                     PAL(002248)                  |---------| |
-|                     PAL(002249)                  |PPC403GA | |
-|             93C56                                |         | |
-|LED        PAL(002247)      DRAM4MX16             |         | |
-|                                                  |---------| |
-|           056230           DRAM4MX16                         |
-|SRAM64K                                                       |
-|                   64MHz            MACH111                   |
-|CN4                                                           |
-|        PAL(056787A)                                          |
-|CN5                                                           |
-|DSW(4)                        CN12                            |
-|--------------------------------------------------------------|
-Notes:
-         DRAM1M - OKI M514256 1Mx4 DRAM (SOJ26/20)
-        SRAM64K - 8kx8 SRAM (DIP28)
-       SRAM256K - Fujitsu 84256 32kx8 SRAM (DIP28)
-      DRAM4MX16 - Hitachi HM514260 4Mx16 DRAM (SOJ42)
-        RF5C400 - Ricoh RF5C400 PCM 32Ch, 44.1 kHz Stereo, 3D Effect Spatializer, clock input 16.934MHz (33.868/2)
-         056800 - Konami Custom (QFP80)
-         056230 - Konami Custom (QFP80)
-         058232 - Konami Custom Ceramic Package (SIL14, D/A filter?)
-        MACH111 - AMD MACH111 PLCC44 CPLD (stamped '002246')
-        68EC000 - Motorola MC68EC000, running at 16.0MHz (64/4)
-          93C56 - EEPROM (DIP8)
-       PPC403GA - IBM PowerPC 403GA CPU, clock input 32.0MHz (64/2) (QFP160)
-       SM5877AM - Nippon Precision Circuits 3rd Order 2-Channel D/A Converter (SOIC24)
-      NJM5532AN - Dual Low-Noise High-Speed Audio OP Amp (DIP8)
-        AN7395S - Panasonic AN7395S Spatializer Audio Processor IC for 3D surround (SOIC20)
-          CN4/5 - Network connectors
-           CN12 - DIN96 connector joining to lower PCB
-           CN13 - Audio OUT connector
-            LED - Alpha-numeric 7-segment LED
-
-ROM Usage
----------
-                            |--------------------------------------- ROM Locations --------------------------------------|
-Game                        13K     2S      5S      7S      9S      12U     14U     19R       19U       21R       21U
---------------------------------------------------------------------------------------------------------------------------
-GTI Club: Rally Cote D'Azur 688A07  688A12  688A11  688A10  688A09  688A06  688A05  688AAA04  688AAA02  688AAA03  688AAA01
-Jet Wave                    - see note -
-Hang Pilot                  685A07  -       -       685A10  685A09  685A06  685A05  685JAB04  685JAB02  685JAB03  685JAB01
-Operation Thunder Hurricane 680A07  680A12  680A11  680A10  680A09  680A06  680A05  680UAA04  680UAA02  680UAA03  680UAA01
-Solar Assault               792A07  792A12  792A11  792A10  792A09  792A06  792A05  792UAA04  792UAA02  792UAA03  792UAA01
-Solar Assault : Revised     - N/A -
-
-Note : Jet Wave uses the lower board (GN678) from GTI Club, but it uses a different top board (ZR107 PWB(A)300769A)
-Check zr107.cpp for details on the top board.
-
-Operation Thunder Hurricane uses an additional top board gun/analog controls. Analog inputs are controlled by two CCD
-cameras, one from each gun. This specific variation uses a K056230 for networking between the cpu board to receive
-the analog values that way. Teraburst uses a different variation of this I/O board replacing the K056230 with a K056800 (see konami/hornet.cpp).
-
-GN680 PWB(E)403381B
-|------------------------------------------|
-|CN11  CN12    CN8      CN9    CN10  DSW(4)|
-|                 NRPS11     NRPS11        |
-|                                          |
-|                        LM1881   LM1881   |
-|                                          |
-|LED(x4)                                   |
-|                                          |
-|           68EC000FN16  8464              |
-|    RESET_SW            8464              |
-|32MHz                           680C22.20K|
-|8464                 PAL(002962)          |
-|CN4   056230         PAL(002961)          |
-|   PAL(056787A)      PAL(002960)          |
-|CN5                                       |
-|------------------------------------------|
-Notes:
-      68EC000 @ 16MHz (32/2)
-      CN11/12 - Power connectors
-      CN8/9   - 6-pin analog control connectors (to CCD cameras)
-      CN10    - 4-pin power connector for IR emitters
-      CN4/5   - Pin jack/network connectors (to cpu board)
-      NRPS11  - Idec NRPS11 PC Board circuit protector
-      LM1881  - Video sync separator (DIP8)
-      056230  - Konami Custom (QFP80)
-
-
-
-Bottom Board
-
-GN678 PWB(B)302009A
-Konami 1996
-|-------------------------------------------------------------------------------------------|
-|CN4      MASKROM.2D      |--------|  SDR4M16  SDR4M16      |--------|  SDR4M16  SDR4M16    |
-|                         |KS10081 |                        |KS10081 |                      |
-|         MASKROM.4D      |        |                        |        |               SDR4M16|
-|                         |--------|     |----------|       |--------|    |----------|      |
-|CN2      MASKROM.6D                     | KS10071  | SDR4M16             | KS10071  |      |
-|                                        |          |                     |          |      |
-|         MASKROM.9D                     |          | SDR4M16             |          |      |
-|                                        |----------|                     |----------|      |
-|         MASKROM.11D                                                                SDR4M16|
-|                                          SDR4M16                          SDR4M16         |
-|         MASKROM.13D                                                                       |
-|                                                      MC88916                              |
-|         MASKROM.16D                                         PAL(002304)                   |
-| MC44200                                                                 PAL(002303)       |
-|         MASKROM.18D                                                                       |
-|                                                                                           |
-|                                                                         36MHz             |
-|                                AM7203  AM7203  AM7203  AM7203         |-------------|     |
-|                                                  256KSRAM  256KSRAM   |ANALOG       |     |
-|                                                                       |DEVICES      |     |
-|              PAL(002305)  64KSRAM   64KSRAM      256KSRAM  256KSRAM   |ADSP-21062   |     |
-|                                                                       |SHARC        |     |
-|         |--------|     MACH110                                        |KS-160X      |     |
-|1MSRAM   |KONAMI  |                                                    |-------------|     |
-|1MSRAM   |001604  |                                                                        |
-|1MSRAM   |        |                                                        1MSRAM  1MSRAM  |
-|1MSRAM   |--------|                                                                        |
-|1MSRAM       256KSRAM                                                      1MSRAM  1MSRAM  |
-|1MSRAM   256KSRAM 256KSRAM                    CN1                                          |
-|-------------------------------------------------------------------------------------------|
-Notes:
-     SDR4M16 - Fujitsu 81141622-015 4M SDRAM (TSOP50)
-      1MSRAM - Sharp LH521007 128kx8 SRAM (SOJ32)
-    256KSRAM - Cypress CY7C199 32kx8 SRAM (SOJ28)
-     64KSRAM - Cypress CY7C185 8kx8 SRAM (DIP28)
-     KS10071 - Konami Custom video chip
-     KS10081 - Konami Custom video chip
-      001604 - Konami Custom (QFP208)
-   MC44200FT - Motorola MC44200FT 3 Channel Video D/A Converter (QFP44)
-     MACH110 - AMD MACH110 or MACH111 PLCC44 CPLD (Jet Wave stamped '002302')
-                                                  (GTI Club stamped '003161')
-                                                  (Thund.Hurr. stamped '003161')
-      AM7203 - AMD AM7203 FIFO (PLCC32)
-     MC88916 - Motorola MC88916 Low Skew CMOS PLL Clock Driver
-         CN1 - 96 Pin joining connector to upper PCB
-         CN2 - 8-Pin 24kHz RGB OUT
-         CN4 - 6-Pin Power Connector
-
-ROM Usage
----------
-                            |---------------------- ROM Locations -----------------------|
-Game                        2D      4D      6D      9D      11D     13D     16D     18D
-------------------------------------------------------------------------------------------
-GTI Club: Rally Cote D'Azur -       688A16  -       688A15  -       688A14  -       688A13
-Jet Wave                    -       678A16  -       678A15  -       678A14  -       678A13
-Operation Thunder Hurricane -       680A16  -       680A15  -       680A14  -       680A13
-Solar Assault               -       792A16  -       792A15  -       792A14  -       792A13
-Solar Assault : Revised     - N/A -
-
-Hang Pilot (uses an unknown but similar video board)                12W             4W
-                            -       -       -       -       -       678A14  -       678A13
-
-*/
+/*
+ * Konami GTI Club System
+ *
+ *     Driver by Ville Linde
+ *
+ *     Hardware overview:
+ *
+ *     GN672 CPU board:
+ *         IBM PowerPC 403GA at 32MHz (main CPU)
+ *         Motorola MC68EC000 at 16MHz (sound CPU)
+ *         Konami K056800 (MIRAC), sound system interface
+ *         Konami K056230 (LANC), LAN interface
+ *         Ricoh RF5c400 sound chip
+ *
+ *     GN678 GFX board:
+ *         Analog Devices ADSP-21062 SHARC DSP at 36MHz
+ *         Konami K001604 (2D tilemaps + 2x ROZ)
+ *         2x KS10071 (custom 3D pixel unit)
+ *         2x KS10081 (custom 3D texel unit)
+ *
+ *     Hardware configurations:
+ *
+ *     Game                           | ID        | CPU PCB      | CG Board(s)    | notes
+ *     GTI Club                       | GX688     | GN672(A)     | GN678(B)       |
+ *     Operation: Thunder Hurricane   | GX680     | GN672(A)     | GN678(B)       | GN680(E) I/O board
+ *     Solar Assault                  | GX792     | GN672(A)     | GN678(B)       |
+ *
+ *     Hang Pilot                     | GN685     | GN672(A)     | 2x ??          | 3dfx-based CG boards
+ *
+ * Konami 'GTI Club' Hardware
+ * Konami, 1996-1998
+ *
+ * Known games on this hardware include....
+ *
+ * Game                        (C)      Year
+ * GTI Club: Rally Cote D'Azur Konami   1996
+ * Jet Wave / Wave Shark       Konami   1996 (video board only)
+ * Operation Thunder Hurricane Konami   1997
+ * Solar Assault               Konami   1997
+ * Solar Assault : Revised     Konami   1998
+ *
+ * PCB Layouts
+ *
+ * Top Board
+ *
+ * GN672 PWB(A)3020088
+ * Konami 1996
+ * |--------------------------------------------------------------|
+ * |                                    DRAM1M   MASKROM.2S       |
+ * |CN13            NJM5532    PAL(002616)                        |
+ * |                    SM5877                   MASKROM.5S       |
+ * |       AN7395S  NJM5532                                       |
+ * |                                   RF5C400   MASKROM.7S       |
+ * |                                                              |
+ * |             056800            SRAM256K      MASKROM.9S       |
+ * |   058232                      SRAM256K                       |
+ * |       RESET_SW        EPROM.13K                   MASKROM.12U|
+ * |5                                                             |
+ * |6                                                  MASKROM.14U|
+ * |W  TEST_SW              68EC000FN16                           |
+ * |A                                         EPROM.19R  EPROM.19U|
+ * |Y                                         EPROM.19R  EPROM.19U|
+ * |              33.868MHz                                       |
+ * |                     PAL(002248)                  |---------| |
+ * |                     PAL(002249)                  |PPC403GA | |
+ * |             93C56                                |         | |
+ * |LED        PAL(002247)      DRAM4MX16             |         | |
+ * |                                                  |---------| |
+ * |           056230           DRAM4MX16                         |
+ * |SRAM64K                                                       |
+ * |                   64MHz            MACH111                   |
+ * |CN4                                                           |
+ * |        PAL(056787A)                                          |
+ * |CN5                                                           |
+ * |DSW(4)                        CN12                            |
+ * |--------------------------------------------------------------|
+ * Notes:
+ *          DRAM1M - OKI M514256 1Mx4 DRAM (SOJ26/20)
+ *         SRAM64K - 8kx8 SRAM (DIP28)
+ *        SRAM256K - Fujitsu 84256 32kx8 SRAM (DIP28)
+ *       DRAM4MX16 - Hitachi HM514260 4Mx16 DRAM (SOJ42)
+ *         RF5C400 - Ricoh RF5C400 PCM 32Ch, 44.1 kHz Stereo, 3D Effect Spatializer, clock input 16.934MHz (33.868/2)
+ *          056800 - Konami Custom (QFP80)
+ *          056230 - Konami Custom (QFP80)
+ *          058232 - Konami Custom Ceramic Package (SIL14, D/A filter?)
+ *         MACH111 - AMD MACH111 PLCC44 CPLD (stamped '002246')
+ *         68EC000 - Motorola MC68EC000, running at 16.0MHz (64/4)
+ *           93C56 - EEPROM (DIP8)
+ *        PPC403GA - IBM PowerPC 403GA CPU, clock input 32.0MHz (64/2) (QFP160)
+ *        SM5877AM - Nippon Precision Circuits 3rd Order 2-Channel D/A Converter (SOIC24)
+ *       NJM5532AN - Dual Low-Noise High-Speed Audio OP Amp (DIP8)
+ *         AN7395S - Panasonic AN7395S Spatializer Audio Processor IC for 3D surround (SOIC20)
+ *           CN4/5 - Network connectors
+ *            CN12 - DIN96 connector joining to lower PCB
+ *            CN13 - Audio OUT connector
+ *             LED - Alpha-numeric 7-segment LED
+ *
+ * ROM Usage
+ *                             |--------------------------------------- ROM Locations --------------------------------------|
+ * Game                        13K     2S      5S      7S      9S      12U     14U     19R       19U       21R       21U
+ * GTI Club: Rally Cote D'Azur 688A07  688A12  688A11  688A10  688A09  688A06  688A05  688AAA04  688AAA02  688AAA03  688AAA01
+ * Jet Wave                    - see note -
+ * Hang Pilot                  685A07  -       -       685A10  685A09  685A06  685A05  685JAB04  685JAB02  685JAB03  685JAB01
+ * Operation Thunder Hurricane 680A07  680A12  680A11  680A10  680A09  680A06  680A05  680UAA04  680UAA02  680UAA03  680UAA01
+ * Solar Assault               792A07  792A12  792A11  792A10  792A09  792A06  792A05  792UAA04  792UAA02  792UAA03  792UAA01
+ * Solar Assault : Revised     - N/A -
+ *
+ * Note : Jet Wave uses the lower board (GN678) from GTI Club, but it uses a different top board (ZR107 PWB(A)300769A)
+ * Check zr107.cpp for details on the top board.
+ *
+ * Operation Thunder Hurricane uses an additional top board gun/analog controls. Analog inputs are controlled by two CCD
+ * cameras, one from each gun. This specific variation uses a K056230 for networking between the cpu board to receive
+ * the analog values that way. Teraburst uses a different variation of this I/O board replacing the K056230 with a K056800 (see konami/hornet.cpp).
+ *
+ * GN680 PWB(E)403381B
+ * |------------------------------------------|
+ * |CN11  CN12    CN8      CN9    CN10  DSW(4)|
+ * |                 NRPS11     NRPS11        |
+ * |                                          |
+ * |                        LM1881   LM1881   |
+ * |                                          |
+ * |LED(x4)                                   |
+ * |                                          |
+ * |           68EC000FN16  8464              |
+ * |    RESET_SW            8464              |
+ * |32MHz                           680C22.20K|
+ * |8464                 PAL(002962)          |
+ * |CN4   056230         PAL(002961)          |
+ * |   PAL(056787A)      PAL(002960)          |
+ * |CN5                                       |
+ * |------------------------------------------|
+ * Notes:
+ *       68EC000 @ 16MHz (32/2)
+ *       CN11/12 - Power connectors
+ *       CN8/9   - 6-pin analog control connectors (to CCD cameras)
+ *       CN10    - 4-pin power connector for IR emitters
+ *       CN4/5   - Pin jack/network connectors (to cpu board)
+ *       NRPS11  - Idec NRPS11 PC Board circuit protector
+ *       LM1881  - Video sync separator (DIP8)
+ *       056230  - Konami Custom (QFP80)
+ *
+ * Bottom Board
+ *
+ * GN678 PWB(B)302009A
+ * Konami 1996
+ * |-------------------------------------------------------------------------------------------|
+ * |CN4      MASKROM.2D      |--------|  SDR4M16  SDR4M16      |--------|  SDR4M16  SDR4M16    |
+ * |                         |KS10081 |                        |KS10081 |                      |
+ * |         MASKROM.4D      |        |                        |        |               SDR4M16|
+ * |                         |--------|     |----------|       |--------|    |----------|      |
+ * |CN2      MASKROM.6D                     | KS10071  | SDR4M16             | KS10071  |      |
+ * |                                        |          |                     |          |      |
+ * |         MASKROM.9D                     |          | SDR4M16             |          |      |
+ * |                                        |----------|                     |----------|      |
+ * |         MASKROM.11D                                                                SDR4M16|
+ * |                                          SDR4M16                          SDR4M16         |
+ * |         MASKROM.13D                                                                       |
+ * |                                                      MC88916                              |
+ * |         MASKROM.16D                                         PAL(002304)                   |
+ * | MC44200                                                                 PAL(002303)       |
+ * |         MASKROM.18D                                                                       |
+ * |                                                                                           |
+ * |                                                                         36MHz             |
+ * |                                AM7203  AM7203  AM7203  AM7203         |-------------|     |
+ * |                                                  256KSRAM  256KSRAM   |ANALOG       |     |
+ * |                                                                       |DEVICES      |     |
+ * |              PAL(002305)  64KSRAM   64KSRAM      256KSRAM  256KSRAM   |ADSP-21062   |     |
+ * |                                                                       |SHARC        |     |
+ * |         |--------|     MACH110                                        |KS-160X      |     |
+ * |1MSRAM   |KONAMI  |                                                    |-------------|     |
+ * |1MSRAM   |001604  |                                                                        |
+ * |1MSRAM   |        |                                                        1MSRAM  1MSRAM  |
+ * |1MSRAM   |--------|                                                                        |
+ * |1MSRAM       256KSRAM                                                      1MSRAM  1MSRAM  |
+ * |1MSRAM   256KSRAM 256KSRAM                    CN1                                          |
+ * |-------------------------------------------------------------------------------------------|
+ * Notes:
+ *      SDR4M16 - Fujitsu 81141622-015 4M SDRAM (TSOP50)
+ *       1MSRAM - Sharp LH521007 128kx8 SRAM (SOJ32)
+ *     256KSRAM - Cypress CY7C199 32kx8 SRAM (SOJ28)
+ *      64KSRAM - Cypress CY7C185 8kx8 SRAM (DIP28)
+ *      KS10071 - Konami Custom video chip
+ *      KS10081 - Konami Custom video chip
+ *       001604 - Konami Custom (QFP208)
+ *    MC44200FT - Motorola MC44200FT 3 Channel Video D/A Converter (QFP44)
+ *      MACH110 - AMD MACH110 or MACH111 PLCC44 CPLD (Jet Wave stamped '002302')
+ *                                                   (GTI Club stamped '003161')
+ *                                                   (Thund.Hurr. stamped '003161')
+ *       AM7203 - AMD AM7203 FIFO (PLCC32)
+ *      MC88916 - Motorola MC88916 Low Skew CMOS PLL Clock Driver
+ *          CN1 - 96 Pin joining connector to upper PCB
+ *          CN2 - 8-Pin 24kHz RGB OUT
+ *          CN4 - 6-Pin Power Connector
+ *
+ * ROM Usage
+ *                             |---------------------- ROM Locations -----------------------|
+ * Game                        2D      4D      6D      9D      11D     13D     16D     18D
+ * GTI Club: Rally Cote D'Azur -       688A16  -       688A15  -       688A14  -       688A13
+ * Jet Wave                    -       678A16  -       678A15  -       678A14  -       678A13
+ * Operation Thunder Hurricane -       680A16  -       680A15  -       680A14  -       680A13
+ * Solar Assault               -       792A16  -       792A15  -       792A14  -       792A13
+ * Solar Assault : Revised     - N/A -
+ *
+ * Hang Pilot (uses an unknown but similar video board)                12W             4W
+ *                             -       -       -       -       -       678A14  -       678A13
+ */
 
 /*
-    Differences from MAME:
-
-    The K056800, K056230 and the sound timer are implemented in the driver.
-    The 68000 interrupt levels are combined in the driver, as the 0.106
-    68000 interface keeps a single level. The SHARC FLAG1 input is asserted
-    at vblank instead of the screen update. The polling of the empty task
-    queue in the GTI Club main loop is skipped until the next interrupt,
-    and the same is done for the task list in the Solar Assault main loop.
-    When the default EEPROM holds only the magic number, the test switch is
-    held at the first boot to let the game initialize it.
-
-    The boot delay loop of GTI Club polling the time base consumes at once
-    the cycles up to its next target. The steering wheel error after the
-    initialization countdown, caused by the missing wheel motor, is skipped
-    by patching the executed opcodes, so the game mode starts directly.
-
-    The GTI Club screen bitmap holds only the visible area, as the whole
-    frame is copied for the video thread at every update.
-
-    The two Hang Pilot monitors are stacked in a single screen, the first CG
-    board on top. The K001604 and the palette of the board selected by the
-    system register are mapped by handlers instead of a memory view, and the
-    polling of the empty task queue in the main loop is skipped as well.
-*/
+ * Differences from MAME:
+ *
+ * The K056800, K056230 and the sound timer are implemented in the driver.
+ * The 68000 interrupt levels are combined in the driver, as the 0.106
+ * 68000 interface keeps a single level. The SHARC FLAG1 input is asserted
+ * at vblank instead of the screen update. The polling of the empty task
+ * queue in the GTI Club main loop is skipped until the next interrupt,
+ * and the same is done for the task list in the Solar Assault main loop.
+ * When the default EEPROM holds only the magic number, the test switch is
+ * held at the first boot to let the game initialize it.
+ *
+ * The boot delay loop of GTI Club polling the time base consumes at once
+ * the cycles up to its next target. The steering wheel error after the
+ * initialization countdown, caused by the missing wheel motor, is skipped
+ * by patching the executed opcodes, so the game mode starts directly.
+ *
+ * The GTI Club screen bitmap holds only the visible area, as the whole
+ * frame is copied for the video thread at every update.
+ *
+ * The two Hang Pilot monitors are stacked in a single screen, the first CG
+ * board on top. The K001604 and the palette of the board selected by the
+ * system register are mapped by handlers instead of a memory view, and the
+ * polling of the empty task queue in the main loop is skipped as well.
+ */
 
 #include "driver.h"
 #include "cpu/powerpc/ppc.h"
@@ -308,8 +292,6 @@ static WRITE32_HANDLER( paletteram32_w )
 
 	palette_set_color(offset, r, g, b);
 }
-
-/******************************************************************/
 
 static UINT8 sysreg_read(int reg)
 {
@@ -388,8 +370,6 @@ static WRITE32_HANDLER( sysreg_w )
 			sysreg_write((offset * 4) + lane, (data >> (24 - lane * 8)) & 0xff);
 }
 
-/******************************************************************/
-
 static void sound_update_irq(void)
 {
 	if (sound_irq_pending & 2)
@@ -420,8 +400,9 @@ static WRITE16_HANDLER( soundtimer_ack_w )
 	sound_update_irq();
 }
 
-/* K056800 host side */
-
+/**
+ * K056800 host side
+ */
 static READ32_HANDLER( ppc_sound_r )
 {
 	UINT32 rv = 0;
@@ -467,8 +448,9 @@ static WRITE32_HANDLER( ppc_sound_w )
 	}
 }
 
-/* K056800 sound side */
-
+/**
+ * K056800 sound side
+ */
 static READ16_HANDLER( sndcomm68k_r )
 {
 	if ((offset & 7) < 4)
@@ -508,8 +490,9 @@ static WRITE16_HANDLER( sndcomm68k_w )
 	}
 }
 
-/* K056230 (LANC), the network is not emulated */
-
+/**
+ * K056230 (LANC), the network is not emulated
+ */
 static void lanc_update_irq(int state)
 {
 	if (lanc_irq != state)
@@ -552,8 +535,6 @@ static WRITE32_HANDLER( lanc_ram_w )
 	COMBINE_DATA(&lanc_ram[offset & 0x7ff]);
 }
 
-/******************************************************************/
-
 static ADDRESS_MAP_START( gticlub_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x00000000, 0x000fffff) AM_MIRROR(0x80000000) AM_RAM AM_BASE(&work_ram)		/* Work RAM */
 	AM_RANGE(0x74000000, 0x740000ff) AM_MIRROR(0x80000000) AM_READWRITE(k001604_0_reg_r, k001604_0_reg_w)
@@ -573,8 +554,9 @@ static ADDRESS_MAP_START( gticlub_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x7fe00000, 0x7fffffff) AM_MIRROR(0x80000000) AM_ROM AM_REGION(REGION_USER1, 0) AM_SHARE(2)	/* Program ROM */
 ADDRESS_MAP_END
 
-/* the K001604 and the palette of the CG board selected by the system register are visible */
-
+/**
+ * The K001604 and the palette of the CG board selected by the system register are visible
+ */
 static READ32_HANDLER( hangplt_k001604_reg_r )
 {
 	return get_cgboard_id() ? k001604_1_reg_r(offset, mem_mask) : k001604_0_reg_r(offset, mem_mask);
@@ -656,8 +638,6 @@ static ADDRESS_MAP_START( hangplt_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x7fe00000, 0x7fffffff) AM_MIRROR(0x80000000) AM_ROM AM_REGION(REGION_USER1, 0) AM_SHARE(2)	/* Program ROM */
 ADDRESS_MAP_END
 
-/**********************************************************************/
-
 static ADDRESS_MAP_START( sound_memmap, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
 	AM_RANGE(0x200000, 0x20ffff) AM_RAM
@@ -666,8 +646,6 @@ static ADDRESS_MAP_START( sound_memmap, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x500000, 0x500001) AM_READWRITE(MRA16_NOP, soundtimer_en_w)
 	AM_RANGE(0x600000, 0x600001) AM_READWRITE(MRA16_NOP, soundtimer_ack_w)
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 static WRITE16_HANDLER( gn680_sysctrl_w )
 {
@@ -679,8 +657,6 @@ static ADDRESS_MAP_START( gn680_memmap, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x200000, 0x203fff) AM_RAM
 	AM_RANGE(0x300000, 0x300001) AM_WRITE(gn680_sysctrl_w)
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 static READ32_HANDLER( dsp_dataram_r )
 {
@@ -730,8 +706,6 @@ static ADDRESS_MAP_START( hangplt_sharc1_map, ADDRESS_SPACE_DATA, 32 )
 	AM_RANGE(0x3500000, 0x3507fff) AM_READWRITE(cgboard_1_k033906_r, cgboard_1_k033906_w)
 	AM_RANGE(0x3600000, 0x37fffff) AM_ROMBANK(6)
 ADDRESS_MAP_END
-
-/*****************************************************************************/
 
 INPUT_PORTS_START( gticlub )
 	PORT_START_TAG("IN0")
@@ -904,8 +878,6 @@ static int adc1038_input_callback(int input)
 	return 0;
 }
 
-/*****************************************************************************/
-
 /* 93C56 EEPROM */
 static struct EEPROM_interface eeprom_interface =
 {
@@ -953,8 +925,6 @@ static NVRAM_HANDLER( gticlub )
 		}
 	}
 }
-
-/*****************************************************************************/
 
 VIDEO_START( gticlub )
 {
@@ -1048,15 +1018,13 @@ VIDEO_UPDATE( hangplt )
 	}
 }
 
-/*****************************************************************************/
-
-/* PowerPC interrupts
-
-    IRQ0:  Vblank
-    IRQ2:  LANC
-    DMA0
-
-*/
+/**
+ * PowerPC interrupts
+ *
+ *  IRQ0:  Vblank
+ *  IRQ2:  LANC
+ *  DMA0
+ */
 static INTERRUPT_GEN( gticlub_vblank )
 {
 	cpunum_set_input_line(PPC_CPU, INPUT_LINE_IRQ0, ASSERT_LINE);
@@ -1194,8 +1162,6 @@ static MACHINE_DRIVER_START( hangplt )
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
-
-/*************************************************************************/
 
 ROM_START( gticlub )
 	ROM_REGION32_BE(0x200000, REGION_USER1, 0)	/* PowerPC program roms */
@@ -1779,8 +1745,6 @@ static DRIVER_INIT( hangpltu )
 	rom[(0x153d0^4) / 4] = 0x4e800020;
 	rom[(0x15428^4) / 4] = 0x4e800020;
 }
-
-/*************************************************************************/
 
 GAME( 1996, gticlub,    0,        gticlub,  gticlub,  gticlub,  ROT0, "Konami", "GTI Club: Rally Cote D'Azur (ver EAA)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1996, gticlubu,   gticlub,  gticlub,  gticlub,  gticlub,  ROT0, "Konami", "GTI Club: Rally Cote D'Azur (ver UAA)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )

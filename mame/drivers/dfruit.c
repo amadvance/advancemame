@@ -1,9 +1,9 @@
 // license:LGPL-2.1+
 // copyright-holders:Angelo Salese, Olivier Galibert
 /*
-  Gemcrush (c) 1996 Star Fish
-  TC0091LVC, a variant of the controller used on Taito L hardware.
-*/
+ * Gemcrush (c) 1996 Star Fish
+ * TC0091LVC, a variant of the controller used on Taito L hardware.
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"

@@ -1,26 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol
-/*************************************************************/
-/**                                                         **/
-/** 						 z80gb.c						**/
-/**                                                         **/
-/** This file contains implementation for the GameBoy CPU.  **/
-/** See z80gb.h for the relevant definitions. Please, note	**/
-/** that this code can not be used to emulate a generic Z80 **/
-/** because the GameBoy version of it differs from Z80 in   **/
-/** many ways.                                              **/
-/**                                                         **/
-/** Orginal cpu code (PlayBoy)	Carsten Sorensen	1998	**/
-/** MESS modifications			Hans de Goede		1998	**/
-/** Adapted to new cpuintrf 	Juergen Buchmueller 2000	**/
-/** Adapted to new cpuintrf		Anthony Kruize		2002	**/
-/** Changed reset function to                               **/
-/** reset all registers instead                             **/
-/** of just AF.                            Wilbert Pol 2004 **/
-/**                                                         **/
-/** TODO: Check cycle counts when leaving HALT state        **/
-/**                                                         **/
-/*************************************************************/
+/*
+ *                         z80gb.c
+ *
+ * This file contains implementation for the GameBoy CPU.
+ * See z80gb.h for the relevant definitions. Please, note
+ * that this code can not be used to emulate a generic Z80
+ * because the GameBoy version of it differs from Z80 in
+ * many ways.
+ *
+ * Orginal cpu code (PlayBoy) Carsten Sorensen    1998
+ * MESS modifications         Hans de Goede       1998
+ * Adapted to new cpuintrf    Juergen Buchmueller 2000
+ * Adapted to new cpuintrf        Anthony Kruize      2002
+ * Changed reset function to
+ * reset all registers instead
+ * of just AF.                            Wilbert Pol 2004
+ *
+ * TODO: Check cycle counts when leaving HALT state
+ */
 #include "z80gb.h"
 #include "daa_tab.h"
 #include "debugger.h"
@@ -149,11 +147,12 @@ static void z80gb_init(int index, int clock, const void *config, int (*irqcallba
 	Regs.w.irq_callback = irqcallback;
 }
 
-/*** Reset Z80 registers: *********************************/
-/*** This function can be used to reset the register    ***/
-/*** file before starting execution with z80gb_execute()***/
-/*** It sets the registers to their initial values.     ***/
-/**********************************************************/
+/**
+ * Reset Z80 registers:
+ * This function can be used to reset the register
+ * file before starting execution with z80gb_execute()
+ * It sets the registers to their initial values.
+ */
 static void z80gb_reset(void)
 {
 	if (Regs.w.config)
@@ -219,10 +218,10 @@ INLINE void z80gb_ProcessInterrupts (void)
 	}
 }
 
-/**********************************************************/
-/*** Execute z80gb code for cycles cycles, return nr of ***/
-/*** cycles actually executed.                          ***/
-/**********************************************************/
+/**
+ * Execute z80gb code for cycles cycles, return nr of
+ * cycles actually executed.
+ */
 static int z80gb_execute (int cycles)
 {
 	UINT8 x;
@@ -275,9 +274,9 @@ static void z80gb_burn(int cycles)
     }
 }
 
-/****************************************************************************/
-/* Set all registers to given values                                        */
-/****************************************************************************/
+/**
+ * Set all registers to given values
+ */
 static void z80gb_set_context (void *src)
 {
 	if( src )
@@ -285,18 +284,18 @@ static void z80gb_set_context (void *src)
 	change_pc(Regs.w.PC);
 }
 
-/****************************************************************************/
-/* Get all registers in given buffer                                        */
-/****************************************************************************/
+/**
+ * Get all registers in given buffer
+ */
 static void z80gb_get_context (void *dst)
 {
 	if( dst )
 		*(z80gb_regs *)dst = Regs;
 }
 
-/****************************************************************************
+/**
  * Get a specific register
- ****************************************************************************/
+ */
 unsigned z80gb_get_reg (int regnum)
 {
 	switch( regnum )
@@ -313,9 +312,9 @@ unsigned z80gb_get_reg (int regnum)
 	return 0;
 }
 
-/****************************************************************************
+/**
  * Set a specific register
- ****************************************************************************/
+ */
 static void z80gb_set_reg (int regnum, unsigned val)
 {
 	switch( regnum )
@@ -333,8 +332,10 @@ static void z80gb_set_reg (int regnum, unsigned val)
 
 static void z80gb_set_irq_line (int irqline, int state)
 {
-	//if( Regs.w.irq_state == state )
-	//	return;
+	/*
+	 * if( Regs.w.irq_state == state )
+	 *     return;
+	 */
 
 	Regs.w.irq_state = state;
 	if( state == ASSERT_LINE )
@@ -376,7 +377,7 @@ static void z80gb_set_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-	/* --- the following bits of info are set as 64-bit signed integers --- */
+	/* the following bits of info are set as 64-bit signed integers */
 	case CPUINFO_INT_INPUT_STATE + 0:
 	case CPUINFO_INT_INPUT_STATE + 1:
 	case CPUINFO_INT_INPUT_STATE + 2:
@@ -399,7 +400,7 @@ void z80gb_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-	/* --- the following bits of info are returned as 64-bit signed integers --- */
+	/* the following bits of info are returned as 64-bit signed integers */
 	case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(Regs);					break;
 	case CPUINFO_INT_INPUT_LINES:						info->i = 5;							break;
 	case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0xff;							break;
@@ -437,7 +438,7 @@ void z80gb_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_INT_REGISTER + Z80GB_DE:			info->i = Regs.w.DE;					break;
 	case CPUINFO_INT_REGISTER + Z80GB_HL:			info->i = Regs.w.HL;					break;
 
-	/* --- the following bits of info are returned as pointers to data or functions --- */
+	/* the following bits of info are returned as pointers to data or functions */
 	case CPUINFO_PTR_SET_INFO:						info->setinfo = z80gb_set_info;			break;
 	case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = z80gb_get_context;	break;
 	case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = z80gb_set_context;	break;
@@ -453,7 +454,7 @@ void z80gb_get_info(UINT32 state, union cpuinfo *info)
 	case CPUINFO_PTR_REGISTER_LAYOUT:				info->p = z80gb_reg_layout;				break;
 	case CPUINFO_PTR_WINDOW_LAYOUT:					info->p = z80gb_win_layout;				break;
 
-	/* --- the following bits of info are returned as NULL-terminated strings --- */
+	/* the following bits of info are returned as NULL-terminated strings */
 	case CPUINFO_STR_NAME: 							strcpy(info->s = cpuintrf_temp_str(), "Z80GB"); break;
 	case CPUINFO_STR_CORE_FAMILY: 					strcpy(info->s = cpuintrf_temp_str(), "Nintendo Z80"); break;
 	case CPUINFO_STR_CORE_VERSION: 					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;

@@ -1,17 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Angelo Salese, R. Belmont, Anthony Kruize, Fabio Priuli, Ryan Holtz
-/***************************************************************************
-
-  snes.c
-
-  Machine file to handle emulation of the Nintendo Super NES
-
-  R. Belmont
-  Anthony Kruize
-  Based on the original code by Lee Hammerton (aka Savoury Snax)
-  Thanks to Anomie for invaluable technical information.
-
-***************************************************************************/
+/*
+ * Machine file to handle emulation of the Nintendo Super NES
+ *
+ * R. Belmont
+ * Anthony Kruize
+ * Based on the original code by Lee Hammerton (aka Savoury Snax)
+ * Thanks to Anomie for invaluable technical information.
+ */
 #define __MACHINE_SNES_C
 
 #include <math.h>
@@ -22,10 +18,9 @@
 #include "image.h"
 #endif
 
-// add-on chip emulators
+/* add-on chip emulators */
 #include "machine/snesdsp1.c"
 
-/* -- Globals -- */
 UINT8  *snes_ram = NULL;		/* 65816 ram */
 UINT8  *spc_ram = NULL;			/* spc700 ram */
 UINT8  *snes_vram = NULL;		/* Video RAM (Should be 16-bit, but it's easier this way) */
@@ -45,7 +40,7 @@ static mame_timer *snes_nmi_timer;
 static mame_timer *snes_hirq_timer;
 static double hblank_offset;
 
-// full graphic variables
+/* full graphic variables */
 static UINT16 vram_fgr_high, vram_fgr_increment, vram_fgr_count, vram_fgr_mask, vram_fgr_shift, vram_read_buffer;
 static UINT16 vram_fgr_inctab[4] = { 1, 32, 128, 128 };
 static UINT16 vram_fgr_inccnts[4] = { 0, 32, 64, 128 };
@@ -61,46 +56,50 @@ static struct
 	UINT8 oldrol;
 } joypad[4];
 
-// utility function - latches the H/V counters.  Used by IRQ, writes to WRIO, etc.
+/**
+ * Utility function - latches the H/V counters.  Used by IRQ, writes to WRIO, etc.
+ */
 static void snes_latch_counters(void)
 {
 	snes_ppu.beam.current_horz = (cpu_gethorzbeampos()*342)/512;
 	snes_ppu.beam.latch_vert = snes_ppu.beam.current_vert;
 	snes_ppu.beam.latch_horz = snes_ppu.beam.current_horz;
-	snes_ram[STAT78] |= 0x40;	// indicate we latched
-	read_ophct = read_opvct = 0;	// clear read flags
+	snes_ram[STAT78] |= 0x40;	/* indicate we latched */
+	read_ophct = read_opvct = 0;	/* clear read flags */
 }
 
 static void snes_nmi_tick(int ref)
 {
-	// pull NMI
+	/* pull NMI */
 	cpunum_set_input_line( 0, G65816_LINE_NMI, HOLD_LINE );
 
-	// don't happen again
+	/* don't happen again */
 	timer_adjust(snes_nmi_timer, TIME_NEVER, 0, TIME_NEVER);
 }
 
 static void snes_hirq_tick(int ref)
 {
-	// latch the counters and pull IRQ
-	// (don't need to switch to the 65816 context, we don't do anything dependant on it)
+	/*
+	 * latch the counters and pull IRQ
+	 * (don't need to switch to the 65816 context, we don't do anything dependant on it)
+	 */
 	snes_latch_counters();
 	snes_ram[TIMEUP] = 0x80;	/* Indicate that irq occured */
 	cpunum_set_input_line( 0, G65816_LINE_IRQ, HOLD_LINE );
 
-	// don't happen again
+	/* don't happen again */
 	timer_adjust(snes_hirq_timer, TIME_NEVER, 0, TIME_NEVER);
 }
 
 static void snes_scanline_tick(int ref)
 {
-	// make sure we're in the 65816's context since we're messing with the OAM and stuff
+	/* make sure we're in the 65816's context since we're messing with the OAM and stuff */
 	cpuintrf_push_context(0);
 
 	/* Increase current line - we want to latch on this line during it, not after it */
 	snes_ppu.beam.current_vert = (snes_ppu.beam.current_vert + 1) % (((snes_ram[STAT78] & 0x10) == SNES_NTSC) ? SNES_MAX_LINES_NTSC : SNES_MAX_LINES_PAL);
 
-	// not in hblank
+	/* not in hblank */
 	snes_ram[HVBJOY] &= ~0x40;
 
 	/* Vertical IRQ timer - only if horizontal isn't also enabled! */
@@ -109,7 +108,7 @@ static void snes_scanline_tick(int ref)
 		if (snes_ppu.beam.current_vert == (((snes_ram[VTIMEH] << 8) | snes_ram[VTIMEL]) & 0x1ff))
 		{
 			snes_ram[TIMEUP] = 0x80;	/* Indicate that irq occured */
-			// IRQ latches the counters, do it now
+			/* IRQ latches the counters, do it now */
 			snes_latch_counters();
 			cpunum_set_input_line( 0, G65816_LINE_IRQ, HOLD_LINE );
 		}
@@ -120,7 +119,7 @@ static void snes_scanline_tick(int ref)
 		int setirq = 1;
 		int pixel = ((snes_ram[HTIMEH] << 8) | snes_ram[HTIMEL]) & 0x1ff;
 
-		// is the HIRQ on a specific scanline?
+		/* is the HIRQ on a specific scanline? */
 		if (snes_ram[NMITIMEN] & 0x20)
 		{
 			if (snes_ppu.beam.current_vert != (((snes_ram[VTIMEH] << 8) | snes_ram[VTIMEL]) & 0x1ff) )
@@ -158,12 +157,12 @@ static void snes_scanline_tick(int ref)
 
 		if( snes_ram[NMITIMEN] & 0x80 )	/* NMI only signaled if this bit set */
 		{
-			// NMI goes off about 12 cycles after this (otherwise Chrono Trigger, NFL QB Club, etc. lock up)
+			/* NMI goes off about 12 cycles after this (otherwise Chrono Trigger, NFL QB Club, etc. lock up) */
 			timer_adjust(snes_nmi_timer, TIME_IN_CYCLES(12, 0), 0, TIME_NEVER);
 		}
 	}
 
-	// hdma reset happens at scanline 0, H=~6
+	/* hdma reset happens at scanline 0, H=~6 */
 	if (snes_ppu.beam.current_vert == 0)
 	{
 		snes_hdma_init();
@@ -183,16 +182,16 @@ static void snes_scanline_tick(int ref)
 		joypad[3].low = readinputport( 6 );
 		joypad[3].high = readinputport( 7 );
 
-		// avoid sending signals that could crash games
+		/* avoid sending signals that could crash games */
 		for (i = 0; i < 4; i++)
 		{
-			// if left, no right
+			/* if left, no right */
 			if (joypad[i].high & 2)	joypad[i].high &= ~1;
-			// if up, no down
+			/* if up, no down */
 			if (joypad[i].high & 8)	joypad[i].high &= ~4;
 		}
 
-		// is automatic reading on?
+		/* is automatic reading on? */
 		if (snes_ram[NMITIMEN] & 1)
 		{
 			joy1l = joypad[0].low;
@@ -204,7 +203,7 @@ static void snes_scanline_tick(int ref)
 			joy4l = joypad[3].low;
 			joy4h = joypad[3].high;
 
-			// make sure oldrol starts returning all 1s because the auto-read reads it :-)
+			/* make sure oldrol starts returning all 1s because the auto-read reads it :-) */
 			joypad[0].oldrol = 16;
 			joypad[1].oldrol = 16;
 		}
@@ -228,18 +227,20 @@ static void snes_scanline_tick(int ref)
 	timer_adjust(snes_hblank_timer, cpu_getscanlinetime(snes_ppu.beam.current_vert)-hblank_offset, 0, TIME_NEVER);
 }
 
-/* This is called at the start of hblank *before* the scanline indicated in current_vert! */
+/**
+ * This is called at the start of hblank *before* the scanline indicated in current_vert!
+ */
 static void snes_hblank_tick(int ref)
 {
 	int nextline;
 
-	// we need to know the next scanline with wrapping...
+	/* we need to know the next scanline with wrapping... */
 	nextline = (snes_ppu.beam.current_vert + 1) % (((snes_ram[STAT78] & 0x10) == SNES_NTSC) ? SNES_MAX_LINES_NTSC : SNES_MAX_LINES_PAL);
 
 	/* make sure we halt */
 	timer_adjust(snes_hblank_timer, TIME_NEVER, 0, TIME_NEVER);
 
-	// we must guarantee the 65816's context for HDMA to work
+	/* we must guarantee the 65816's context for HDMA to work */
   	cpuintrf_push_context(0);
 
 	/* draw a scanline */
@@ -257,7 +258,7 @@ static void snes_hblank_tick(int ref)
 
 	cpuintrf_pop_context();
 
-	// signal hblank
+	/* signal hblank */
 	snes_ram[HVBJOY] |= 0x40;
 
 	/* kick off the start of scanline timer */
@@ -302,7 +303,7 @@ static void snes_init_ram(void)
 	vram_read_offset = 2;
 	joy1l = joy1h = joy2l = joy2h = joy3l = joy3h = 0;
 
-	// set up some known register power-up defaults
+	/* set up some known register power-up defaults */
 	snes_ram[WRIO] = 0xff;
 	snes_ram[VMAIN] = 0x80;
 
@@ -316,15 +317,17 @@ static void snes_init_ram(void)
 	snes_hirq_timer = timer_alloc(snes_hirq_tick);
 	timer_adjust(snes_hirq_timer, TIME_NEVER, 0, TIME_NEVER);
 
-	// SNES hcounter has a 0-339 range.  hblank starts at counter 260.
-	// clayfighter sets an HIRQ at 260, apparently it wants it to be before hdma kicks off, so we'll delay 2 pixels.
+	/*
+	 * SNES hcounter has a 0-339 range.  hblank starts at counter 260.
+	 * clayfighter sets an HIRQ at 260, apparently it wants it to be before hdma kicks off, so we'll delay 2 pixels.
+	 */
 	hblank_offset = cpu_getscanlineperiod() * ((339. - 268.) / 339.);
 	timer_adjust(snes_hblank_timer, cpu_getscanlinetime(0) - hblank_offset, 0, TIME_NEVER);
 
-	// check if DSP1 is present (maybe not 100%?)
+	/* check if DSP1 is present (maybe not 100%?) */
 	has_dsp1 = ((snes_r_bank1(0xffd6) >= 3) && (snes_r_bank1(0xffd6) <= 5)) ? 1 : 0;
 
-	// init frame counter so first line is 0
+	/* init frame counter so first line is 0 */
 	if( Machine->drv->frames_per_second >= 59 )
 	{
 		snes_ppu.beam.current_vert = SNES_MAX_LINES_NTSC;
@@ -335,7 +338,9 @@ static void snes_init_ram(void)
 	}
 }
 
-/* should we treat this as nvram in MAME? */
+/**
+ * Should we treat this as nvram in MAME?
+ */
 static OPBASE_HANDLER(spc_opbase)
 {
 	opcode_base = opcode_arg_base = spc_ram;
@@ -363,13 +368,15 @@ MACHINE_RESET( snes )
 }
 
 /* Handle reading of Mode 20 SRAM */
-/* 0x700000 - 0x77ffff */
+/**
+ * 0x700000 - 0x77ffff
+ */
 READ8_HANDLER( snes_r_sram )
 {
 	UINT8 value = 0xff;
 	int mask;
 
-	// limit SRAM size to what's actually present
+	/* limit SRAM size to what's actually present */
 	mask = (snes_cart.sram * 1024) - 1;
 	offset &= mask;
 
@@ -385,7 +392,7 @@ WRITE8_HANDLER( snes_w_sram )
 {
 	int mask;
 
-	// limit SRAM size to what's actually present
+	/* limit SRAM size to what's actually present */
 	mask = (snes_cart.sram * 1024) - 1;
 	offset &= mask;
 
@@ -395,7 +402,9 @@ WRITE8_HANDLER( snes_w_sram )
 	}
 }
 
-/* 0x000000 - 0x2fffff */
+/**
+ * 0x000000 - 0x2fffff
+ */
 READ8_HANDLER( snes_r_bank1 )
 {
 	UINT16 address = offset & 0xffff;
@@ -430,7 +439,9 @@ READ8_HANDLER( snes_r_bank1 )
 	return 0xff;
 }
 
-/* 0x300000 - 0x3fffff */
+/**
+ * 0x300000 - 0x3fffff
+ */
 READ8_HANDLER( snes_r_bank2 )
 {
 	UINT16 address = offset & 0xffff;
@@ -457,7 +468,7 @@ READ8_HANDLER( snes_r_bank2 )
 
 			offset -= 0x6000;
 
-			// limit SRAM size to what's actually present
+			/* limit SRAM size to what's actually present */
 			mask = (snes_cart.sram * 1024) - 1;
 			offset &= mask;
 			return snes_ram[0x306000 + offset];	/* sram */
@@ -474,7 +485,9 @@ READ8_HANDLER( snes_r_bank2 )
 	return 0xff;
 }
 
-/* 0x400000 - 0x5fffff */
+/**
+ * 0x400000 - 0x5fffff
+ */
 READ8_HANDLER( snes_r_bank3 )
 {
 	UINT16 address = offset & 0xffff;
@@ -494,7 +507,9 @@ READ8_HANDLER( snes_r_bank3 )
 	return 0xff;
 }
 
-/* 0x600000 - 0x6fffff */
+/**
+ * 0x600000 - 0x6fffff
+ */
 READ8_HANDLER( snes_r_bank6 )
 {
 	UINT16 address = offset & 0xffff;
@@ -507,7 +522,9 @@ READ8_HANDLER( snes_r_bank6 )
 	return 0xff;
 }
 
-/* 0x800000 - 0xffffff */
+/**
+ * 0x800000 - 0xffffff
+ */
 READ8_HANDLER( snes_r_bank4 )
 {
 	if( snes_cart.mode == SNES_MODE_20 )
@@ -528,7 +545,9 @@ READ8_HANDLER( snes_r_bank4 )
 	return 0xff;
 }
 
-/* 0x000000 - 0x2fffff */
+/**
+ * 0x000000 - 0x2fffff
+ */
 WRITE8_HANDLER( snes_w_bank1 )
 {
 	UINT16 address = offset & 0xffff;
@@ -555,7 +574,9 @@ WRITE8_HANDLER( snes_w_bank1 )
 		logerror( "Attempt to write to ROM address: %X\n", offset );
 }
 
-/* 0x300000 - 0x3fffff */
+/**
+ * 0x300000 - 0x3fffff
+ */
 WRITE8_HANDLER( snes_w_bank2 )
 {
 	UINT16 address = offset & 0xffff;
@@ -580,7 +601,7 @@ WRITE8_HANDLER( snes_w_bank2 )
 
 			offset -= 0x6000;
 
-			// limit SRAM size to what's actually present
+			/* limit SRAM size to what's actually present */
 			mask = (snes_cart.sram * 1024) - 1;
 			offset &= mask;
 			snes_ram[0x306000 + offset] = data;  /* sram */
@@ -590,7 +611,9 @@ WRITE8_HANDLER( snes_w_bank2 )
 		logerror( "Attempt to write to ROM address: %X\n", offset );
 }
 
-/* 0x600000 - 0x6fffff */
+/**
+ * 0x600000 - 0x6fffff
+ */
 WRITE8_HANDLER( snes_w_bank6 )
 {
 	UINT16 address = offset & 0xffff;
@@ -602,7 +625,9 @@ WRITE8_HANDLER( snes_w_bank6 )
 	}
 }
 
-/* 0x800000 - 0xffffff */
+/**
+ * 0x800000 - 0xffffff
+ */
 WRITE8_HANDLER( snes_w_bank4 )
 {
 	if( snes_cart.mode == SNES_MODE_20 )
@@ -623,7 +648,7 @@ WRITE8_HANDLER( snes_w_bank4 )
 	}
 }
 
-/*
+/**
  * DR   - Double read : address is read twice to return a 16bit value.
  * low  - This is the low byte of a 16 or 24 bit value
  * mid  - This is the middle byte of a 24 bit value
@@ -633,7 +658,7 @@ READ8_HANDLER( snes_r_io )
 {
 	UINT8 value = 0;
 
-	// APU is mirrored from 2140 to 217f
+	/* APU is mirrored from 2140 to 217f */
 	if (offset >= APU00 && offset < WMDATA)
 	{
 		return spc_port_out[offset & 0x3];
@@ -797,7 +822,7 @@ READ8_HANDLER( snes_r_io )
 		case STAT78:	/* PPU status flag and version number */
 			/* FIXME: need to reset OPHCT and OPVCT */
 			value = snes_ram[offset];
-			snes_ram[offset] &= ~0x40;	// clear 'latched counters' flag
+			snes_ram[offset] &= ~0x40;	/* clear 'latched counters' flag */
 			return value;
 		case WMDATA:	/* Data to read from WRAM */
 			{
@@ -834,7 +859,7 @@ READ8_HANDLER( snes_r_io )
 				value = ((joypad[1].low | (joypad[1].high << 8) | 0x10000) >> (15 - (joypad[1].oldrol++ % 16))) & 0x1;
 				if( !(joypad[1].oldrol % 17) )
 					value = 0x1;
-				value |= 0x1c;	// bits 4, 3, and 2 are always set
+				value |= 0x1c;	/* bits 4, 3, and 2 are always set */
 				return value;
 			}
 		case HTIMEL:
@@ -900,11 +925,13 @@ READ8_HANDLER( snes_r_io )
 #ifndef MESS
 		case 0x4100:		/* NSS Dip-Switches */
 			return readinputport(12);
-//      case 0x4101: //PC: a104 - a10e - a12a   //only nss_actr
-//      case 0x420c: //PC: 9c7d - 8fab          //only nss_ssoc
+/*
+ * case 0x4101: //PC: a104 - a10e - a12a   //only nss_actr
+ * case 0x420c: //PC: 9c7d - 8fab          //only nss_ssoc
+ */
 
-		//default:
-			//printf("snes_r: offset = %x pc = %x\n",offset,activecpu_get_pc());
+		/* default: */
+			/* printf("snes_r: offset = %x pc = %x\n",offset,activecpu_get_pc()); */
 #endif	/* MESS */
 
 	}
@@ -913,7 +940,7 @@ READ8_HANDLER( snes_r_io )
 	return 0xff;
 }
 
-/*
+/**
  * DW   - Double write : address is written twice to set a 16bit value.
  * low  - This is the low byte of a 16 or 24 bit value
  * mid  - This is the middle byte of a 24 bit value
@@ -921,7 +948,7 @@ READ8_HANDLER( snes_r_io )
  */
 WRITE8_HANDLER( snes_w_io )
 {
-	// APU is mirrored from 2140 to 217f
+	/* APU is mirrored from 2140 to 217f */
 	if (offset >= APU00 && offset < WMDATA)
 	{
 	     	spc_port_in[offset & 0x3] = data;
@@ -1034,15 +1061,6 @@ WRITE8_HANDLER( snes_w_io )
 				set_visible_area(0, (SNES_SCR_WIDTH * 2 * 1.75) - 1, 0, snes_ppu.beam.last_visible_line  - 1);
 			else
 				set_visible_area(0, (SNES_SCR_WIDTH * 2 * 1.75) - 1, 0, snes_ppu.beam.last_visible_line - 1 );
-#else
-			// HACK Assume that the game driver sets the correct visible area as AdvanceMAME doesn't like changes of the visible area
-			// This applies to snesb,nss,vsnes... 
-			if (0) {
-				if( snes_ppu.mode == 5 || snes_ppu.mode == 6 )
-					set_visible_area(0, (SNES_SCR_WIDTH * 2) - 1, 0, snes_ppu.beam.last_visible_line - 1 );
-				else
-					set_visible_area(0, SNES_SCR_WIDTH - 1, 0, snes_ppu.beam.last_visible_line - 1 );
-			}
 #endif
 
 			snes_ppu.layer[0].tile_size = (data >> 4) & 0x1;
@@ -1070,7 +1088,7 @@ WRITE8_HANDLER( snes_w_io )
 			snes_ppu.layer[3].data = (data & 0xf0) << 9;
 			break;
 
-		// Anomie says "Current = (Byte<<8) | (Prev&~7) | ((Current>>8)&7);"
+		/* Anomie says "Current = (Byte<<8) | (Prev&~7) | ((Current>>8)&7);" */
 		case BG1HOFS:	/* BG1 - horizontal scroll (DW) */
 			snes_ppu.layer[0].offset.horizontal = (data<<8) | (ppu_last_scroll & ~7) | ((snes_ppu.layer[0].offset.horizontal>>8) & 7);
 			ppu_last_scroll = data;
@@ -1222,8 +1240,10 @@ WRITE8_HANDLER( snes_w_io )
 			snes_ppu.mode7.origin_y = ((snes_ppu.mode7.origin_y >> 8) & 0xff) + (data << 8);
 			break;
 		case CGADD:		/* Initial address for colour RAM writing */
-			/* CGRAM is 16-bit, but when reading/writing we treat it as
-                 * 8-bit, so we need to double the address */
+			/*
+			 * CGRAM is 16-bit, but when reading/writing we treat it as
+			 *   * 8-bit, so we need to double the address
+			 */
 			cgram_address = data << 1;
 			break;
 		case CGDATA:	/* Data for colour RAM */
@@ -1267,8 +1287,10 @@ WRITE8_HANDLER( snes_w_io )
 			} break;
 		case COLDATA:	/* Fixed colour data for fixed colour addition/subtraction */
 			{
-				/* Store it in the extra space we made in the CGRAM
-                 * It doesn't really go there, but it's as good a place as any. */
+				/*
+				 * Store it in the extra space we made in the CGRAM
+				 * It doesn't really go there, but it's as good a place as any.
+				 */
 				UINT8 r,g,b,fade;
 
 				/* Get existing value. */
@@ -1328,7 +1350,7 @@ WRITE8_HANDLER( snes_w_io )
 		case WRIO:		/* Programmable I/O port - latches H/V counters on a 1->0 transition */
 			if (!(snes_ram[WRIO] & 0x80) && (data & 0x80))
 			{
-				// external latch
+				/* external latch */
 				snes_latch_counters();
 			}
 		case WRMPYA:	/* Multiplier A */
@@ -1377,8 +1399,10 @@ WRITE8_HANDLER( snes_w_io )
 				snes_hdma_init();
 			return;
 		case MEMSEL:	/* Access cycle designation in memory (2) area */
-			/* FIXME: Need to adjust the speed only during access of banks 0x80+
-             * Currently we are just increasing it no matter what */
+			/*
+			 * FIXME: Need to adjust the speed only during access of banks 0x80+
+			 * Currently we are just increasing it no matter what
+			 */
 #ifdef SNES_DBG_REG_W
 			if( (data & 0x1) != (snes_ram[MEMSEL] & 0x1) )
 				printf( "CPU speed: %f Mhz\n", (data & 0x1) ? 3.58 : 2.68 );
@@ -1429,8 +1453,10 @@ WRITE8_HANDLER( snes_w_io )
 	snes_ram[offset] = data;
 }
 
-/* This function checks everything is in a valid range and returns how
- * 'valid' this section is as an information block. */
+/**
+ * This function checks everything is in a valid range and returns how
+ * 'valid' this section is as an information block.
+ */
 int snes_validate_infoblock( UINT8 *infoblock, UINT16 offset )
 {
 	INT8 valid = 6;
@@ -1471,7 +1497,9 @@ int snes_validate_infoblock( UINT8 *infoblock, UINT16 offset )
 }
 
 #ifndef MESS
-/* for mame we use an init, maybe we will need more for the different games */
+/**
+ * For mame we use an init, maybe we will need more for the different games
+ */
 DRIVER_INIT( snes )
 {
 	int i;
@@ -1493,15 +1521,16 @@ DRIVER_INIT( snes )
 
 	readblocks = 0;
 	{
-		/* In mode 20, all blocks are 32kb. There are upto 96 blocks, giving a
-         * total of 24mbit(3mb) of ROM.
-         * The first 48 blocks are located in banks 0x00 to 0x2f at address
-         * 0x8000.  They are mirrored in banks 0x80 to 0xaf.
-         * The next 16 blocks are located in banks 0x30 to 0x3f at address
-         * 0x8000.  They are mirrored in banks 0xb0 to 0xbf.
-         * The final 32 blocks are located in banks 0x40 - 0x5f at address
-         * 0x8000.  They are mirrored in banks 0xc0 to 0xdf.
-         */
+		/*
+		 * In mode 20, all blocks are 32kb. There are upto 96 blocks, giving a
+		 * total of 24mbit(3mb) of ROM.
+		 * The first 48 blocks are located in banks 0x00 to 0x2f at address
+		 * 0x8000.  They are mirrored in banks 0x80 to 0xaf.
+		 * The next 16 blocks are located in banks 0x30 to 0x3f at address
+		 * 0x8000.  They are mirrored in banks 0xb0 to 0xbf.
+		 * The final 32 blocks are located in banks 0x40 - 0x5f at address
+		 * 0x8000.  They are mirrored in banks 0xc0 to 0xdf.
+		 */
 		i = 0;
 		while( i < 96 && readblocks <= totalblocks )
 		{

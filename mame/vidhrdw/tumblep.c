@@ -1,19 +1,15 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood,Bryan McPhail
-/***************************************************************************
-
-   Tumblepop Video emulation - Bryan McPhail, mish@tendril.co.uk
-
-*********************************************************************
-
-Uses Data East custom chip 55 for backgrounds, custom chip 52 for sprites.
-
-See Dark Seal & Caveman Ninja drivers for info on these chips.
-
-Tumblepop is one of few games to take advantage of the playfields ability
-to switch between 8*8 tiles and 16*16 tiles.
-
-***************************************************************************/
+/*
+ *    Tumblepop Video emulation - Bryan McPhail, mish@tendril.co.uk
+ *
+ * Uses Data East custom chip 55 for backgrounds, custom chip 52 for sprites.
+ *
+ * See Dark Seal & Caveman Ninja drivers for info on these chips.
+ *
+ * Tumblepop is one of few games to take advantage of the playfields ability
+ * to switch between 8*8 tiles and 16*16 tiles.
+ */
 
 #include "driver.h"
 #include "deco16ic.h"

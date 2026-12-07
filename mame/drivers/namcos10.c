@@ -1,269 +1,256 @@
 // license:BSD-3-Clause
 // copyright-holders:smf, windyfairy
-/***************************************************************************
-
-  Namco System 10 - Arcade PSX Hardware
-  =====================================
-  Driver by smf
-
-Namco System 10 Hardware Overview
----------------------------------
-Note! This document is a Work-In-Progress and will be updated from time to time when more dumps are available.
-
-This document covers all the known Namco System 10 games, including....
-*Drum Master                                     (C) Namco, 2001
-*Drum Master 2                                   (C) Namco, 2001
-*Drum Master 3                                   (C) Namco, 2002
-*Drum Master 4                                   (C) Namco, 2003
-*Drum Master 5                                   (C) Namco, 2003
-*Drum Master 6                                   (C) Namco, 2004
-*Drum Master 7                                   (C) Namco, 2005
-*GAHAHA Ippatsu-dou                              (C) Namco/Metro, 2000
-*GAHAHA Ippatsu-dou 2                            (C) Namco/Metro, 2001
-Gamshara (10021 Ver.A)                           (C) Mitchell, 2003
-Gekitoride-Jong Space (10011 Ver.A)              (C) Namco/Metro, 2001
-*Golgo-13 3 : Juusei no Chinkonka                (C) Namco/8ing/Raizing, 2001
-*Hard Puncher Hajime no Ippo 2 Ouja e no Chousen (C) Namco/Taito, 2002
-*Honne Hakkenki                                  (C) Namco, 2001
-Kotoba no Puzzle Mojipittan (KPM1 Ver.A)         (C) Namco, 2001
-*Kurukuru Food                                   (C) Namco, 2002
-Mr Driller 2 (DR21 Ver.A)                        (C) Namco, 2000
-Mr Driller 2 (DR22 Ver.A)                        (C) Namco, 2000
-Mr Driller G (DRG1 Ver.A)                        (C) Namco, 2001
-*NFL Classic Football                            (C) Namco, 2003
-*Panicuru Panekuru (PPA1 Ver.A)                  (C) Namco, 2001
-*Photo Battole                                   (C) Namco, 2001
-*Ren-ai Quiz High School Angel                   (C) Namco, 2002
-*Seishun Quiz Colorful High School               (C) Namco, 2002
-Star Trigon (STT1 Ver.A)                         (C) Namco, 2002
-*Taiko No Tatsujin                               (C) Namco, 2001
-*Taiko No Tatsujin 2                             (C) Namco, 2001
-*Taiko No Tatsujin 3                             (C) Namco, 2002
-*Taiko No Tatsujin 4                             (C) Namco, 2003
-*Taiko No Tatsujin 5                             (C) Namco, 2003
-*Taiko No Tatsujin 6                             (C) Namco, 2004
-*Tsukkomi Yousei Gips Nice Tsukkomi              (C) Namco/Metro, 2002
-*Uchuu Daisakusen : Chocovader Contactee (CVC1 Ver.A) (C) Namco, 2002
-
-* - denotes not dumped yet. If you can help with the remaining undumped S10 games,
-    please contact me at http://www.mameworld.net/gurudumps/
-
-The Namco System 10 system comprises 2 PCB's....
-MAIN PCB - This is the mother board PCB. It holds the main CPU/GPU & SPU and all sound circuitry, program & video RAM,
-           controller/input logic and video output circuitry. Basically everything except the ROMs.
-           There are three known revisions of this PCB so far. The differences seem very minor. The 2nd and 3rd revision
-           have an updated CPLD revision.
-           The 3rd revision has an updated model Sony chip. The only other _noticable_ difference is some component
-           shuffling in the sound amplification section to accomodate two extra 1000uF capacitors and one 470uF capacitor
-           has been replaced by a 1000uF capacitor. Everything else, including all the PLDs appears to be identical.
-           Note there are no ROMs on the Main PCB and also no custom Namco chips on System10, which seem to have been
-           phased out. Instead, they have been replaced by (custom programmed) CPLDs, probably due to cost-cutting
-           measures within the company, or to reduce the cost of System10 to an entry-level no-frills development platform.
-MEM PCB  - There are two known revisions of this PCB (so far). They're mostly identical except for the type/number of ROMs
-           used and the contents of the CPLD.  The 2nd revision also has a RAM chip on it.
-           Each game has a multi-letter code assigned to it which is printed on a small sticker and placed on the top side
-           of the MEM PCB.
-           This code is then proceeded by a number (only '1' & '2' seen so far), then 'Ver.' then A/B/C/D/E (only 'A' seen so far)
-           which denotes the software revision, and in some cases a sub-revision such as 1 or 2 (usually only listed in the
-           test mode).
-           The first 1 denotes a Japanese version. Other numbers denote a World version.
-           For World versions, only the main program changes, the rest of the (graphics) ROMs use the Japanese version ROMs.
-           Any System 10 MEM PCB can be swapped to run on any System 10 Main PCB regardless of the main board revision.
-           The high scores are stored on the MEM PCB (probably inside the main program EEPROMs/FlashROMs or maybe the CPLD?).
-           Also, on all System 10 games, there is a sticker with a serial number on it and the program ROMs also contain
-           that same serial number. I'm not sure why, they're not exactly _easily_ tracable and no one cares either way ;-)
-           See the Main PCB and ROM Daughterboard PCB texts below for more details.
-
-
-Main PCB Layout
----------------
-
-Revision 1
-SYSTEM10 MAIN PCB 8906960103 (8906970103)
-
-Revision 2
-SYSTEM10 MAIN PCB 8906960104 (8906970104)
-
-Revision 3
-SYSTEM10 MAIN PCB 8906962400 (8906972400)
-  |----------------------------------------------------------|
-  |   LA4705    VR1                     J201                 |
-  |                           |----------------------|       |
-  |           NJM3414         |----------------------|       |
-|-|                                                          |
-|       BA3121                                               |
-|             NJM3414            54V25632      54V25632    J1|
-|                     CXD1178Q                               |
-|J JP4                          |---------|   |-------|      |
-|A                              |         |   |       |      |
-|M         CXA2067AS            |CXD8561CQ|   |CY37128|      |
-|M                 53.693175MHz |         |   |VP160  |      |
-|A                              |         |   |       |      |
-|                               |---------|   |-------|      |
-|                                                            |
-|                            101.4912MHz                     |
-|-|          MAX734  IS41LV16100                             |
-  |                              |---------|                 |
-  |   DSW1           IS41LV16100 |         |                 |
-  |                              |CXD8606BQ|                 |
-  |        GAL16V8D              |         |                 |
-  |J5      |-|           *       |         |          PST592 |
-  |        | |                   |---------| |--------|      |
-  |        | |                               |        |      |
-  |        | |           *                   |CXD2938Q|      |
-  |J4      | |J202             IS41LV16256   |        |      |
-  |        | |                               |        |      |
-  |        | |      EPM3064                  |--------|      |
-  |        | |                                               |
-  |        |-|                 PQ30RV21                      |
-  |                                                  J103    |
-  |----------------------------------------------------------|
-Notes:
-------
-      CXD8606BQ   : SONY CXD8606BQ Central Processing Unit / GTE     (QFP208)
-                     - replaced by CXD8606CQ on Revision 3 Main PCB
-      CXD8561CQ   : SONY CXD8561CQ Graphics Processsor Unit          (QFP208)
-      CXD2938Q    : SONY CXD2938Q  Sound Processor Unit              (QFP208)
-      CXD1178Q    : SONY CXD1178Q  8-bit RGB 3-channel D/A converter (QFP48)
-      CXA2067AS   : SONY CXA2067AS TV/Video circuit RGB Pre-Driver   (SDIP30)
-      CY37128VP160: CYPRESS CY37128VP160 Complex Programmable Logic Device (TQFP160, stamped 'S10MA1')
-                     - replaced by an updated revision on Revision 2 & 3 Main PCB and stamped 'S10MA1B'
-      EPM3064     : Altera MAX EPM3064ATC100-10 Complex Programmable Logic Device (TQFP100, stamped 'S10MA2A')
-      GAL16V8D    : GAL16V8D PAL (PLCC20, stamped 'S10MA3A')
-      IS41LV16100 : ISSI IS41LV16100S-50T 1M x16 EDO DRAM (x2, TSOP50(44) Type II)
-      IS41LV16256 : ISSI IS41LV16256-50T 256k x16 EDO DRAM (TSOP44(40) Type II)
-      54V25632    : OKI 54V25632 256K x32 SGRAM (x2, QFP100)
-      PQ30RV31    : Sharp PQ30RV31 5 Volt to 3.3 Volt Voltage Regulator
-      LA4705      : LA4705 15W 2-channel Power Amplifier (SIP18)
-      MAX734      : MAX734 +12V 120mA Flash Memory Programming Supply Switching Regulator (SOIC8)
-      PST592      : PST592J System Reset IC with 2.7V detection circuit (SOIC4)
-      BA3121      : Ground Isolation Amplifier/ Noise Eliminator (SOIC8)
-      NJM3414     : 70mA Dual Op Amp (x2, SOIC8)
-      DSW1        : 8 position dip switch
-      JP4         : 2 position jumper, set to NC, alt. position labelled SYNC (Note: changing the jumper position has
-                    no visual effect)
-      J1          : 40 Pin IDC connector for plugging of a flat 40-wire cable (not used, purpose unknown, possible
-                    CDROM/DVD)
-      J4          : 10 pin header for extra controls etc  / (note: custom Namco 48 pin edge connector is not on
-                    System10 PCBs)
-      J5          : 4 pin header for stereo sound out     \
-      J201        : 100 pin custom Namco connector for mounting of MEM PCB. This connector is surface-mounted, not a
-                    thru-hole type.
-      J202        : 80 pin custom Namco connector for mounting of another board. This connector is surface-mounted,
-                    not a thru-hole type.
-                    (not used, purpose unknown)
-      J103        : 6-pin JAMMA2 power plug (Note none of the other JAMMA2 standard connectors are present)
-      VR1         : Volume potentiometer
-      *           : Unpopulated position for IS41LV16100 1M x16 EDO DRAM
-
-Additional Notes:
-                1. In test mode (Display Test) the screen can be set to interlace or non-interlace mode. The graphics in
-                   interlace mode are visually much smoother with noticeable screen flickering. Non-interlace modes gives
-                   a much blockier graphic display (i.e. lower resolution) but without screen flickering.
-                2. There is no dedicated highscore/options EEPROM present on the PCB, the game stores it's settings on the
-                   game board (probably in the program EEPROMs/FlashROMs or maybe the CPLD?).
-
-ROM Daughterboard PCB
----------------------
-This PCB holds all the ROMs.
-There are two known types of ROM daughterboards used on S10 games (so far).
-All of the PCBs are the same size (approx 5" x 5") containing one custom connector surface-mounted to the underside of
-the PCB, some MASKROMs/FlashROMs, a CPLD (which seems to be the customary 'KEYCUS' chip, and on the 2nd type a RAM
-chip also.
-
-********
-*Type 1*
-********
-System10 MEM(M) PCB 8906961000 (8906970700)
-|-------------------------------------|
-|                                     |
-|                       |-------|     +-
-|                       |       |     +-
-|                       |CY37128|     +-
-|                       |VP160  |     +-
-|                       |       |     +-
-|     7E     7D         |-------|     +-
-|                                     |
-|     6E     6D                       |
-|                                     |
-|     5E     5D                 5A    |
-|                                     |
-|     4E     4D                 4A    |
-|                                     |
-|     3E     3D                       |
-|                                     |
-|     2E     2D                 2A    |
-|                                     |
-|     1E     1D                 1A    |
-|                                     |
-|-------------------------------------|
-Notes:
-      CY37128VP160: CY37128VP160 Cypress Complex Programmable Logic Device (TQFP160)
-      1A - 5A     : Intel Flash DA28F640J5 64MBit Flash EEPROM (SSOP56)
-      1D - 7E     : Samsung Electronics K3N9V1000A-YC 128MBit MASK ROM (TSOP48) (see note 3)
-      6 pin header: (purpose unknown, probably for programming the CPLD)
-
-This PCB is used on:
-
-              Software     MEM PCB
-Game          Revision     Sticker      KEYCUS   ROMs Populated
-------------------------------------------------------------------------------------
-Mr Driller 2  DR21/VER.A3  DR21 Ver.A   KC001A   DR21VERA.1A, DR21MA1.1D, DR21MA2.2D
-Mr Driller 2  DR22/VER.A3  DR22 Ver.A   KC001A   DR22VERA.1A, DR21MA1.1D, DR21MA2.2D
-
-      Note
-      1. The ROM PCB has locations for 4x 64MBit program ROMs, but only 1A is populated.
-      2. The ROM PCB has locations for 14x 128MBit GFX ROMs (Total capacity = 2048MBits) but only 1D and 2D are populated.
-      3. These ROMs are only 18mm long, dumping them requires a special custom adapter
-
-********
-*Type 2*
-********
-System10 MEM(N) PCB 8906961402 (8906971402)
-|-------------------------------------|
-|                                     |
-|                    |---------|      +-
-|                    |         |      +-
-|                    |CY37256  |      +-
-|     8E     8D      |VP208    |      +-
-|                    |         |      +-
-|     7E     7D      |---------|      +-
-|                                     |
-|     6E     6D                       |
-|                                     |
-|     5E     5D       CY7C1019        |
-|                                     |
-|     4E     4D                       |
-|                                     |
-|     3E     3D                       |
-|                                     |
-|     2E     2D                       |
-|                                     |
-|     1E     1D                       |
-|                                     |
-|-------------------------------------|
-Notes:
-      CY37256VP208: Cypress CY37256VP208 Complex Programmable Logic Device (TQFP208)
-      CY7C1019    : Cypress CY7C1019BV33-15VC or Samsung Electronics K6R1008V1C-JC15 128k x8 bit 3.3V High Speed CMOS Static Ram (SOJ32)
-      1D - 8E     : Samsung Electronics K9F2808U0B-YCBO 128MBit NAND Flash EEPROM (TSOP48)
-      6 pin header: (purpose unknown, probably for programming the CPLD)
-
-This PCB is used on:
-
-                                      MEM PCB
-Game                                  Sticker       KEYCUS   ROMs Populated
----------------------------------------------------------------------------
-Gamshara                              10021 Ver.A   KC020A   8E, 8D
-Gekitoride-Jong Space                 10011 Ver.A   KC003A   8E, 8D, 7E, 7D
-Mr.Driller G                          DRG1  Ver.A   KC007A   8E, 8D, 7E
-Kotoba no Puzzle Mojipittan           KPM1  Ver.A   KC012A   8E, 8D, 7E
-Panicuru Panekuru                     PPA1  Ver.A   KC017A   8E, 8D, 7E
-Star Trigon                           STT1  Ver.A   KC019A   8E, 8D
-Utyuu Daisakusen Chocovader Contactee CVC1  Ver.A   KC022A
-
-      Note
-      1. The ROM PCB has locations for 16x 128MBit FlashROMs (Total capacity = 2048MBits) but usually only a few are populated.
-*/
+/*
+ *   Namco System 10 - Arcade PSX Hardware
+ *   Driver by smf
+ *
+ * Namco System 10 Hardware Overview
+ * Note! This document is a Work-In-Progress and will be updated from time to time when more dumps are available.
+ *
+ * This document covers all the known Namco System 10 games, including....
+ * *Drum Master                                     (C) Namco, 2001
+ * *Drum Master 2                                   (C) Namco, 2001
+ * *Drum Master 3                                   (C) Namco, 2002
+ * *Drum Master 4                                   (C) Namco, 2003
+ * *Drum Master 5                                   (C) Namco, 2003
+ * *Drum Master 6                                   (C) Namco, 2004
+ * *Drum Master 7                                   (C) Namco, 2005
+ * *GAHAHA Ippatsu-dou                              (C) Namco/Metro, 2000
+ * *GAHAHA Ippatsu-dou 2                            (C) Namco/Metro, 2001
+ * Gamshara (10021 Ver.A)                           (C) Mitchell, 2003
+ * Gekitoride-Jong Space (10011 Ver.A)              (C) Namco/Metro, 2001
+ * *Golgo-13 3 : Juusei no Chinkonka                (C) Namco/8ing/Raizing, 2001
+ * *Hard Puncher Hajime no Ippo 2 Ouja e no Chousen (C) Namco/Taito, 2002
+ * *Honne Hakkenki                                  (C) Namco, 2001
+ * Kotoba no Puzzle Mojipittan (KPM1 Ver.A)         (C) Namco, 2001
+ * *Kurukuru Food                                   (C) Namco, 2002
+ * Mr Driller 2 (DR21 Ver.A)                        (C) Namco, 2000
+ * Mr Driller 2 (DR22 Ver.A)                        (C) Namco, 2000
+ * Mr Driller G (DRG1 Ver.A)                        (C) Namco, 2001
+ * *NFL Classic Football                            (C) Namco, 2003
+ * *Panicuru Panekuru (PPA1 Ver.A)                  (C) Namco, 2001
+ * *Photo Battole                                   (C) Namco, 2001
+ * *Ren-ai Quiz High School Angel                   (C) Namco, 2002
+ * *Seishun Quiz Colorful High School               (C) Namco, 2002
+ * Star Trigon (STT1 Ver.A)                         (C) Namco, 2002
+ * *Taiko No Tatsujin                               (C) Namco, 2001
+ * *Taiko No Tatsujin 2                             (C) Namco, 2001
+ * *Taiko No Tatsujin 3                             (C) Namco, 2002
+ * *Taiko No Tatsujin 4                             (C) Namco, 2003
+ * *Taiko No Tatsujin 5                             (C) Namco, 2003
+ * *Taiko No Tatsujin 6                             (C) Namco, 2004
+ * *Tsukkomi Yousei Gips Nice Tsukkomi              (C) Namco/Metro, 2002
+ * *Uchuu Daisakusen : Chocovader Contactee (CVC1 Ver.A) (C) Namco, 2002
+ *
+ * * - denotes not dumped yet. If you can help with the remaining undumped S10 games,
+ *     please contact me at http://www.mameworld.net/gurudumps/
+ *
+ * The Namco System 10 system comprises 2 PCB's....
+ * MAIN PCB - This is the mother board PCB. It holds the main CPU/GPU & SPU and all sound circuitry, program & video RAM,
+ *            controller/input logic and video output circuitry. Basically everything except the ROMs.
+ *            There are three known revisions of this PCB so far. The differences seem very minor. The 2nd and 3rd revision
+ *            have an updated CPLD revision.
+ *            The 3rd revision has an updated model Sony chip. The only other _noticable_ difference is some component
+ *            shuffling in the sound amplification section to accomodate two extra 1000uF capacitors and one 470uF capacitor
+ *            has been replaced by a 1000uF capacitor. Everything else, including all the PLDs appears to be identical.
+ *            Note there are no ROMs on the Main PCB and also no custom Namco chips on System10, which seem to have been
+ *            phased out. Instead, they have been replaced by (custom programmed) CPLDs, probably due to cost-cutting
+ *            measures within the company, or to reduce the cost of System10 to an entry-level no-frills development platform.
+ * MEM PCB  - There are two known revisions of this PCB (so far). They're mostly identical except for the type/number of ROMs
+ *            used and the contents of the CPLD.  The 2nd revision also has a RAM chip on it.
+ *            Each game has a multi-letter code assigned to it which is printed on a small sticker and placed on the top side
+ *            of the MEM PCB.
+ *            This code is then proceeded by a number (only '1' & '2' seen so far), then 'Ver.' then A/B/C/D/E (only 'A' seen so far)
+ *            which denotes the software revision, and in some cases a sub-revision such as 1 or 2 (usually only listed in the
+ *            test mode).
+ *            The first 1 denotes a Japanese version. Other numbers denote a World version.
+ *            For World versions, only the main program changes, the rest of the (graphics) ROMs use the Japanese version ROMs.
+ *            Any System 10 MEM PCB can be swapped to run on any System 10 Main PCB regardless of the main board revision.
+ *            The high scores are stored on the MEM PCB (probably inside the main program EEPROMs/FlashROMs or maybe the CPLD?).
+ *            Also, on all System 10 games, there is a sticker with a serial number on it and the program ROMs also contain
+ *            that same serial number. I'm not sure why, they're not exactly _easily_ tracable and no one cares either way ;-)
+ *            See the Main PCB and ROM Daughterboard PCB texts below for more details.
+ *
+ * Main PCB Layout
+ *
+ * Revision 1
+ * SYSTEM10 MAIN PCB 8906960103 (8906970103)
+ *
+ * Revision 2
+ * SYSTEM10 MAIN PCB 8906960104 (8906970104)
+ *
+ * Revision 3
+ * SYSTEM10 MAIN PCB 8906962400 (8906972400)
+ *   |----------------------------------------------------------|
+ *   |   LA4705    VR1                     J201                 |
+ *   |                           |----------------------|       |
+ *   |           NJM3414         |----------------------|       |
+ * |-|                                                          |
+ * |       BA3121                                               |
+ * |             NJM3414            54V25632      54V25632    J1|
+ * |                     CXD1178Q                               |
+ * |J JP4                          |---------|   |-------|      |
+ * |A                              |         |   |       |      |
+ * |M         CXA2067AS            |CXD8561CQ|   |CY37128|      |
+ * |M                 53.693175MHz |         |   |VP160  |      |
+ * |A                              |         |   |       |      |
+ * |                               |---------|   |-------|      |
+ * |                                                            |
+ * |                            101.4912MHz                     |
+ * |-|          MAX734  IS41LV16100                             |
+ *   |                              |---------|                 |
+ *   |   DSW1           IS41LV16100 |         |                 |
+ *   |                              |CXD8606BQ|                 |
+ *   |        GAL16V8D              |         |                 |
+ *   |J5      |-|           *       |         |          PST592 |
+ *   |        | |                   |---------| |--------|      |
+ *   |        | |                               |        |      |
+ *   |        | |           *                   |CXD2938Q|      |
+ *   |J4      | |J202             IS41LV16256   |        |      |
+ *   |        | |                               |        |      |
+ *   |        | |      EPM3064                  |--------|      |
+ *   |        | |                                               |
+ *   |        |-|                 PQ30RV21                      |
+ *   |                                                  J103    |
+ *   |----------------------------------------------------------|
+ * Notes:
+ *       CXD8606BQ   : SONY CXD8606BQ Central Processing Unit / GTE     (QFP208)
+ *                      - replaced by CXD8606CQ on Revision 3 Main PCB
+ *       CXD8561CQ   : SONY CXD8561CQ Graphics Processsor Unit          (QFP208)
+ *       CXD2938Q    : SONY CXD2938Q  Sound Processor Unit              (QFP208)
+ *       CXD1178Q    : SONY CXD1178Q  8-bit RGB 3-channel D/A converter (QFP48)
+ *       CXA2067AS   : SONY CXA2067AS TV/Video circuit RGB Pre-Driver   (SDIP30)
+ *       CY37128VP160: CYPRESS CY37128VP160 Complex Programmable Logic Device (TQFP160, stamped 'S10MA1')
+ *                      - replaced by an updated revision on Revision 2 & 3 Main PCB and stamped 'S10MA1B'
+ *       EPM3064     : Altera MAX EPM3064ATC100-10 Complex Programmable Logic Device (TQFP100, stamped 'S10MA2A')
+ *       GAL16V8D    : GAL16V8D PAL (PLCC20, stamped 'S10MA3A')
+ *       IS41LV16100 : ISSI IS41LV16100S-50T 1M x16 EDO DRAM (x2, TSOP50(44) Type II)
+ *       IS41LV16256 : ISSI IS41LV16256-50T 256k x16 EDO DRAM (TSOP44(40) Type II)
+ *       54V25632    : OKI 54V25632 256K x32 SGRAM (x2, QFP100)
+ *       PQ30RV31    : Sharp PQ30RV31 5 Volt to 3.3 Volt Voltage Regulator
+ *       LA4705      : LA4705 15W 2-channel Power Amplifier (SIP18)
+ *       MAX734      : MAX734 +12V 120mA Flash Memory Programming Supply Switching Regulator (SOIC8)
+ *       PST592      : PST592J System Reset IC with 2.7V detection circuit (SOIC4)
+ *       BA3121      : Ground Isolation Amplifier/ Noise Eliminator (SOIC8)
+ *       NJM3414     : 70mA Dual Op Amp (x2, SOIC8)
+ *       DSW1        : 8 position dip switch
+ *       JP4         : 2 position jumper, set to NC, alt. position labelled SYNC (Note: changing the jumper position has
+ *                     no visual effect)
+ *       J1          : 40 Pin IDC connector for plugging of a flat 40-wire cable (not used, purpose unknown, possible
+ *                     CDROM/DVD)
+ *       J4          : 10 pin header for extra controls etc  / (note: custom Namco 48 pin edge connector is not on
+ *                     System10 PCBs)
+ *       J5          : 4 pin header for stereo sound out     \
+ *       J201        : 100 pin custom Namco connector for mounting of MEM PCB. This connector is surface-mounted, not a
+ *                     thru-hole type.
+ *       J202        : 80 pin custom Namco connector for mounting of another board. This connector is surface-mounted,
+ *                     not a thru-hole type.
+ *                     (not used, purpose unknown)
+ *       J103        : 6-pin JAMMA2 power plug (Note none of the other JAMMA2 standard connectors are present)
+ *       VR1         : Volume potentiometer
+ *       *           : Unpopulated position for IS41LV16100 1M x16 EDO DRAM
+ *
+ * Additional Notes:
+ *                 1. In test mode (Display Test) the screen can be set to interlace or non-interlace mode. The graphics in
+ *                    interlace mode are visually much smoother with noticeable screen flickering. Non-interlace modes gives
+ *                    a much blockier graphic display (i.e. lower resolution) but without screen flickering.
+ *                 2. There is no dedicated highscore/options EEPROM present on the PCB, the game stores it's settings on the
+ *                    game board (probably in the program EEPROMs/FlashROMs or maybe the CPLD?).
+ *
+ * ROM Daughterboard PCB
+ * This PCB holds all the ROMs.
+ * There are two known types of ROM daughterboards used on S10 games (so far).
+ * All of the PCBs are the same size (approx 5" x 5") containing one custom connector surface-mounted to the underside of
+ * the PCB, some MASKROMs/FlashROMs, a CPLD (which seems to be the customary 'KEYCUS' chip, and on the 2nd type a RAM
+ * chip also.
+ *
+ * *Type 1*
+ * System10 MEM(M) PCB 8906961000 (8906970700)
+ * |-------------------------------------|
+ * |                                     |
+ * |                       |-------|     +-
+ * |                       |       |     +-
+ * |                       |CY37128|     +-
+ * |                       |VP160  |     +-
+ * |                       |       |     +-
+ * |     7E     7D         |-------|     +-
+ * |                                     |
+ * |     6E     6D                       |
+ * |                                     |
+ * |     5E     5D                 5A    |
+ * |                                     |
+ * |     4E     4D                 4A    |
+ * |                                     |
+ * |     3E     3D                       |
+ * |                                     |
+ * |     2E     2D                 2A    |
+ * |                                     |
+ * |     1E     1D                 1A    |
+ * |                                     |
+ * |-------------------------------------|
+ * Notes:
+ *       CY37128VP160: CY37128VP160 Cypress Complex Programmable Logic Device (TQFP160)
+ *       1A - 5A     : Intel Flash DA28F640J5 64MBit Flash EEPROM (SSOP56)
+ *       1D - 7E     : Samsung Electronics K3N9V1000A-YC 128MBit MASK ROM (TSOP48) (see note 3)
+ *       6 pin header: (purpose unknown, probably for programming the CPLD)
+ *
+ * This PCB is used on:
+ *
+ *               Software     MEM PCB
+ * Game          Revision     Sticker      KEYCUS   ROMs Populated
+ * Mr Driller 2  DR21/VER.A3  DR21 Ver.A   KC001A   DR21VERA.1A, DR21MA1.1D, DR21MA2.2D
+ * Mr Driller 2  DR22/VER.A3  DR22 Ver.A   KC001A   DR22VERA.1A, DR21MA1.1D, DR21MA2.2D
+ *
+ *       Note
+ *       1. The ROM PCB has locations for 4x 64MBit program ROMs, but only 1A is populated.
+ *       2. The ROM PCB has locations for 14x 128MBit GFX ROMs (Total capacity = 2048MBits) but only 1D and 2D are populated.
+ *       3. These ROMs are only 18mm long, dumping them requires a special custom adapter
+ *
+ * *Type 2*
+ * System10 MEM(N) PCB 8906961402 (8906971402)
+ * |-------------------------------------|
+ * |                                     |
+ * |                    |---------|      +-
+ * |                    |         |      +-
+ * |                    |CY37256  |      +-
+ * |     8E     8D      |VP208    |      +-
+ * |                    |         |      +-
+ * |     7E     7D      |---------|      +-
+ * |                                     |
+ * |     6E     6D                       |
+ * |                                     |
+ * |     5E     5D       CY7C1019        |
+ * |                                     |
+ * |     4E     4D                       |
+ * |                                     |
+ * |     3E     3D                       |
+ * |                                     |
+ * |     2E     2D                       |
+ * |                                     |
+ * |     1E     1D                       |
+ * |                                     |
+ * |-------------------------------------|
+ * Notes:
+ *       CY37256VP208: Cypress CY37256VP208 Complex Programmable Logic Device (TQFP208)
+ *       CY7C1019    : Cypress CY7C1019BV33-15VC or Samsung Electronics K6R1008V1C-JC15 128k x8 bit 3.3V High Speed CMOS Static Ram (SOJ32)
+ *       1D - 8E     : Samsung Electronics K9F2808U0B-YCBO 128MBit NAND Flash EEPROM (TSOP48)
+ *       6 pin header: (purpose unknown, probably for programming the CPLD)
+ *
+ * This PCB is used on:
+ *
+ *                                       MEM PCB
+ * Game                                  Sticker       KEYCUS   ROMs Populated
+ * Gamshara                              10021 Ver.A   KC020A   8E, 8D
+ * Gekitoride-Jong Space                 10011 Ver.A   KC003A   8E, 8D, 7E, 7D
+ * Mr.Driller G                          DRG1  Ver.A   KC007A   8E, 8D, 7E
+ * Kotoba no Puzzle Mojipittan           KPM1  Ver.A   KC012A   8E, 8D, 7E
+ * Panicuru Panekuru                     PPA1  Ver.A   KC017A   8E, 8D, 7E
+ * Star Trigon                           STT1  Ver.A   KC019A   8E, 8D
+ * Utyuu Daisakusen Chocovader Contactee CVC1  Ver.A   KC022A
+ *
+ *       Note
+ *       1. The ROM PCB has locations for 16x 128MBit FlashROMs (Total capacity = 2048MBits) but usually only a few are populated.
+ */
 
 #include "driver.h"
 #include "cpu/mips/psx.h"
@@ -329,7 +316,9 @@ static UINT16 ns10_unscramble(UINT16 data)
 	return result;
 }
 
-/* The CPLD feeds the last four cipher and plain words into its next mask. */
+/**
+ * The CPLD feeds the last four cipher and plain words into its next mask.
+ */
 static UINT16 ns10_decrypt(UINT16 data)
 {
 	UINT16 result = data ^ ns10_mask;
@@ -404,7 +393,9 @@ static void ns10_dma_read(UINT32 address, INT32 size)
 	}
 }
 
-/* the MCU of the ROM board publishes the 10 bit light gun A/D readings as 16 bit values */
+/**
+ * The MCU of the ROM board publishes the 10 bit light gun A/D readings as 16 bit values
+ */
 static UINT32 ns10_gun_adc(int axis)
 {
 	UINT32 value = readinputport(2 + axis);
@@ -415,27 +406,27 @@ static UINT32 ns10_gun_adc(int axis)
 }
 
 /*
-  MEM(P3) MP3 playback, high level emulation of the TMP95C061 firmware.
-
-  The game uploads the firmware and whole MP3 files to the 8 MB SDRAM of the
-  ROM board through a 128 KB window, selected by 0x1f30000c. It then writes a
-  command in the mailbox at the start of bank 0x3f and raises INT5 writing
-  0x1f300006. The firmware queues the command and feeds the Sanyo LC82310
-  decoder from SDRAM. The game never waits for the playback, so the commands
-  run immediately and minimp3 decodes the MP3 only when the stream needs
-  samples, without emulating the MCU and the serial link to the decoder.
-
-  Commands (letter in the low byte, also lowercase, two word parameters):
-  'L' a     the track table is at mailbox + a, 8 bytes per track numbered
-            from 1: SDRAM start and length
-  'C' p     clear playlist p
-  'A' p, t  append track t to playlist p, track 0 restarts the playlist
-  'P' p     play playlist p from its first track
-  'S'       stop
-  'R'       resume
-  'V' a, s  fade the LC82310 attenuation to a in s seconds
-  'G'       write attenuation, track and state at mailbox + 2, 4 and 6
-*/
+ * MEM(P3) MP3 playback, high level emulation of the TMP95C061 firmware.
+ *
+ * The game uploads the firmware and whole MP3 files to the 8 MB SDRAM of the
+ * ROM board through a 128 KB window, selected by 0x1f30000c. It then writes a
+ * command in the mailbox at the start of bank 0x3f and raises INT5 writing
+ * 0x1f300006. The firmware queues the command and feeds the Sanyo LC82310
+ * decoder from SDRAM. The game never waits for the playback, so the commands
+ * run immediately and minimp3 decodes the MP3 only when the stream needs
+ * samples, without emulating the MCU and the serial link to the decoder.
+ *
+ * Commands (letter in the low byte, also lowercase, two word parameters):
+ * 'L' a     the track table is at mailbox + a, 8 bytes per track numbered
+ *           from 1: SDRAM start and length
+ * 'C' p     clear playlist p
+ * 'A' p, t  append track t to playlist p, track 0 restarts the playlist
+ * 'P' p     play playlist p from its first track
+ * 'S'       stop
+ * 'R'       resume
+ * 'V' a, s  fade the LC82310 attenuation to a in s seconds
+ * 'G'       write attenuation, track and state at mailbox + 2, 4 and 6
+ */
 #define NS10_SDRAM_SIZE 0x800000
 #define NS10_MAILBOX 0x7e0000
 #define NS10_PLAYLISTS 0x40
@@ -472,7 +463,9 @@ static const UINT16 ns10_mp3_gain[77] =
 	16, 12, 8, 4, 0
 };
 
-/* the MCU sees the SDRAM little endian */
+/**
+ * The MCU sees the SDRAM little endian
+ */
 static UINT32 ns10_sdram_r32(UINT32 address)
 {
 	UINT32 data = 0;
@@ -537,7 +530,9 @@ static void ns10_mp3_track_next(void)
 		ns10_mp3_state = NS10_MP3_START;
 }
 
-/* decode the next frame, return 0 when the playback stops */
+/**
+ * Decode the next frame, return 0 when the playback stops
+ */
 static int ns10_mp3_decode(void)
 {
 	int starts = 0;
@@ -575,7 +570,9 @@ static int ns10_mp3_decode(void)
 	return 0;
 }
 
-/* the firmware spreads the attenuation change over the steps like Bresenham */
+/**
+ * The firmware spreads the attenuation change over the steps like Bresenham
+ */
 static void ns10_mp3_fade_step(void)
 {
 	if (ns10_volume == ns10_volume_target)
@@ -937,7 +934,9 @@ static NVRAM_HANDLER(ns10)
 		mame_fread(file, settings, 0x20 * NS10_PAGE_SIZE);
 }
 
-/* The boot image is assembled from two page ranges, leaving its RAM gap. */
+/**
+ * The boot image is assembled from two page ranges, leaving its RAM gap.
+ */
 static void ns10_init(const struct ns10_crypto *crypto)
 {
 	UINT8 *rom = memory_region(REGION_USER2);

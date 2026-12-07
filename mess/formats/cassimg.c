@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods
-/*********************************************************************
-
-	cassimg.c
-
-	Cassette tape image abstraction code
-
-*********************************************************************/
+/*
+ * Cassette tape image abstraction code
+ */
 
 #include <string.h>
 #include <assert.h>
@@ -51,10 +47,6 @@ CASSETTE_FORMATLIST_END
 
 
 
-/*********************************************************************
-	helper code
-*********************************************************************/
-
 static double map_double(double d, UINT64 low, UINT64 high, UINT64 value)
 {
 #if defined(_MSC_VER) && (_MSC_VER <= 1200)
@@ -73,10 +65,6 @@ static size_t waveform_bytes_per_sample(int waveform_flags)
 }
 
 
-
-/*********************************************************************
-	extrapolation and interpolation
-*********************************************************************/
 
 static INT32 extrapolate8(INT8 value)
 {
@@ -99,10 +87,6 @@ static INT16 interpolate16(INT32 value)
 }
 
 
-
-/*********************************************************************
-	initialization and termination
-*********************************************************************/
 
 static cassette_image *cassette_init(const struct CassetteFormat *format, void *file, const struct io_procs *procs, int flags)
 {
@@ -322,10 +306,6 @@ void cassette_change(cassette_image *cassette, void *file, const struct io_procs
 
 
 
-/*********************************************************************
-	calls for accessing the raw cassette image
-*********************************************************************/
-
 void cassette_image_read(cassette_image *cassette, void *buffer, UINT64 offset, size_t length)
 {
 	io_generic_read(&cassette->io, buffer, offset, length);
@@ -346,10 +326,6 @@ UINT64 cassette_image_size(cassette_image *cassette)
 }
 
 
-
-/*********************************************************************
-	waveform accesses
-*********************************************************************/
 
 struct manipulation_ranges
 {
@@ -453,10 +429,6 @@ static casserr_t lookup_sample(cassette_image *cassette, int channel, size_t sam
 }
 
 
-
-/*********************************************************************
-	waveform accesses
-*********************************************************************/
 
 casserr_t cassette_get_samples(cassette_image *cassette, int channel,
 	double time_index, double sample_period, size_t sample_count, size_t sample_bytes,
@@ -619,10 +591,6 @@ casserr_t cassette_put_sample(cassette_image *cassette, int channel,
 
 
 
-/*********************************************************************
-	waveform accesses to/from the raw image
-*********************************************************************/
-
 casserr_t cassette_read_samples(cassette_image *cassette, int channels, double time_index,
 	double sample_period, size_t sample_count, UINT64 offset, int waveform_flags)
 {
@@ -702,10 +670,6 @@ casserr_t cassette_write_samples(cassette_image *cassette, int channels, double 
 }
 
 
-
-/*********************************************************************
-	waveform accesses to/from the raw image
-*********************************************************************/
 
 static const INT8 *choose_wave(const struct CassetteModulation *modulation, size_t *wave_bytes_length)
 {
@@ -889,10 +853,6 @@ done:
 
 
 
-/*********************************************************************
-	waveform accesses to/from the raw image
-*********************************************************************/
-
 casserr_t cassette_legacy_identify(cassette_image *cassette, struct CassetteOptions *opts,
 	const struct CassetteLegacyWaveFiller *legacy_args)
 {
@@ -1044,12 +1004,11 @@ done:
 
 
 
-/*********************************************************************
-	cassette_dump
-
-	A debugging call to dump a casette image to a disk based wave file
-*********************************************************************/
-
+/**
+ * cassette_dump
+ *
+ * A debugging call to dump a casette image to a disk based wave file
+ */
 void cassette_dump(cassette_image *image, const char *filename)
 {
 	FILE *f;

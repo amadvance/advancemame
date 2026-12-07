@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-	device.h
-
-	Definitions and manipulations for device structures
-
-***************************************************************************/
+/*
+ * Definitions and manipulations for device structures
+ */
 
 #ifndef DEVICE_H
 #define DEVICE_H
@@ -16,19 +12,13 @@
 #include "fileio.h"
 #include "mamecore.h"
 
-/*************************************
- *
- *  Device information constants
- *
- *************************************/
-
 #define MAX_DEV_INSTANCES	5
 
 enum
 {
 	DEVINFO_CREATE_OPTMAX = 32,
 
-	/* --- the following bits of info are returned as 64-bit signed integers --- */
+	/* the following bits of info are returned as 64-bit signed integers */
 	DEVINFO_INT_FIRST = 0x00000,
 
 	DEVINFO_INT_TYPE,
@@ -44,7 +34,7 @@ enum
 
 	DEVINFO_INT_DEV_SPECIFIC = 0x08000,					/* R/W: Device-specific values start here */
 
-	/* --- the following bits of info are returned as pointers to data or functions --- */
+	/* the following bits of info are returned as pointers to data or functions */
 	DEVINFO_PTR_FIRST = 0x10000,
 
 	DEVINFO_PTR_INIT,
@@ -63,7 +53,7 @@ enum
 
 	DEVINFO_PTR_DEV_SPECIFIC = 0x18000,					/* R/W: Device-specific values start here */
 
-	/* --- the following bits of info are returned as NULL-terminated strings --- */
+	/* the following bits of info are returned as NULL-terminated strings */
 	DEVINFO_STR_FIRST = 0x20000,
 
 	DEVINFO_STR_DEV_FILE,
@@ -80,7 +70,7 @@ enum
 
 	DEVINFO_STR_DEV_SPECIFIC = 0x28000,					/* R/W: Device-specific values start here */
 
-	/* --- the following bits of info are returned as doubles --- */
+	/* the following bits of info are returned as doubles */
 	DEVINFO_FLOAT_FIRST = 0x30000,
 
 	DEVINFO_FLOAT_DEV_SPECIFIC = 0x38000				/* R/W: Device-specific values start here */
@@ -137,12 +127,6 @@ typedef struct _device_class
 
 
 
-/*************************************
- *
- *   Device accessors
- *
- *************************************/
-
 INLINE INT64 device_get_info_int(const device_class *devclass, UINT32 state)
 {
 	union devinfo info;
@@ -195,12 +179,6 @@ const char *device_instancename(const device_class *devclass, int id);
 const char *device_briefinstancename(const device_class *devclass, int id);
 
 
-
-/*************************************
- *
- *  Other
- *
- *************************************/
 
 typedef enum
 {

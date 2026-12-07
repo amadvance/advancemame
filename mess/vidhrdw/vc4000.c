@@ -7,15 +7,15 @@
 #include "cpu/s2650/s2650.h"
 
 /*
-  emulation of signetics 2636 video/audio device
-
-  seams to me like a special microcontroller
-  mask programmed
-
-  note about mame s2636 emulation:
-  less encapsuled
-  missing grid, sound generation, retriggered sprites, paddle reading, score display
-  not "rasterline" based
+ * emulation of signetics 2636 video/audio device
+ *
+ * seams to me like a special microcontroller
+ * mask programmed
+ *
+ * note about mame s2636 emulation:
+ * less encapsuled
+ * missing grid, sound generation, retriggered sprites, paddle reading, score display
+ * not "rasterline" based
  */
 
 static UINT8 sprite_collision[0x20];
@@ -106,7 +106,7 @@ READ8_HANDLER(vc4000_video_r)
 	UINT8 data=0;
 	switch (offset) {
 
-	case 0xca:		// Background-sprite collision (bit 7-4) and sprite finished (bit 3-0)
+	case 0xca:		/* Background-sprite collision (bit 7-4) and sprite finished (bit 3-0) */
 		data |= vc4000_video.background_collision;
 		vc4000_video.background_collision=0;
 		if (vc4000_video.sprites[3].finished)
@@ -132,7 +132,7 @@ READ8_HANDLER(vc4000_video_r)
 		}
 		break;
 
-	case 0xcb:		//    VRST-Flag (bit 6) and intersprite collision (bit5-0)
+	case 0xcb:		/* VRST-Flag (bit 6) and intersprite collision (bit5-0) */
 		data = vc4000_video.sprite_collision | (vc4000_video.reg.d.sprite_collision & 0xc0);
 		vc4000_video.sprite_collision = 0;
 		vc4000_video.reg.d.sprite_collision &= 0xbf;
@@ -151,7 +151,7 @@ READ8_HANDLER(vc4000_video_r)
 
 	case 0xcc:
 		data = 0x66;
-		// between 20 and 225
+		/* between 20 and 225 */
 		if (!activecpu_get_reg(S2650_FO))
 		{
 			if (input_port_7_r(0)&0x1) data=20; 
@@ -190,24 +190,24 @@ WRITE8_HANDLER(vc4000_video_w)
 {
     switch (offset) {
 
-    case 0xc0:						// Sprite size
+    case 0xc0:						/* Sprite size */
 	vc4000_video.sprites[0].size=1<<(data&3);
 	vc4000_video.sprites[1].size=1<<((data>>2)&3);
 	vc4000_video.sprites[2].size=1<<((data>>4)&3);
 	vc4000_video.sprites[3].size=1<<((data>>6)&3);
 	break;
 
-    case 0xc7:						// Soundregister
+    case 0xc7:						/* Soundregister */
 	vc4000_video.reg.data[offset]=data;
 	vc4000_soundport_w(0, data);
 	break;
 
-    case 0xca:			// Background-sprite collision (bit 7-4) and sprite finished (bit 3-0)
+    case 0xca:			/* Background-sprite collision (bit 7-4) and sprite finished (bit 3-0) */
 	vc4000_video.reg.data[offset]=data;
 	vc4000_video.background_collision=data;
 	break;
 
-    case 0xcb:					// VRST-Flag (bit 6) and intersprite collision (bit5-0)
+    case 0xcb:					/* VRST-Flag (bit 6) and intersprite collision (bit5-0) */
 	vc4000_video.reg.data[offset]=data;
 	vc4000_video.sprite_collision=data;
 	break;
@@ -340,7 +340,7 @@ static void vc4000_sprite_update(mame_bitmap *bitmap, UINT8 *collision, SPRITE *
 		This->state++;
 
 	case 13: case 14: case 15: case 16: case 17: case 18: case 19:case 20:case 21:case 22:
-//		if (vc4000_video.line<bitmap->height && This->data->x2<bitmap->width)
+/* if (vc4000_video.line<bitmap->height && This->data->x2<bitmap->width) */
 		if (vc4000_video.line < 269)
 		{
 		  vc4000_collision_plot(collision+This->data->x2,This->data->bitmap[This->state-13],
@@ -419,7 +419,7 @@ INLINE void vc4000_draw_grid(UINT8 *collision)
 INTERRUPT_GEN( vc4000_video_line )
 {
 	int x,y,i;
-	UINT8 collision[400]={0}; // better alloca or gcc feature of non constant long automatic arrays
+	UINT8 collision[400]={0}; /* better alloca or gcc feature of non constant long automatic arrays */
 	assert(sizeof(collision)>=Machine->drv->screen_width);
 
 	vc4000_video.line++;

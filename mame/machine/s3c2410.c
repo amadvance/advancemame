@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Tim Schuerewegen
-/* Samsung S3C2410 peripherals. */
+/*
+ * Samsung S3C2410 peripherals.
+ */
 #include "driver.h"
 #include "machine/s3c2410.h"
 #include "sound/dac.h"

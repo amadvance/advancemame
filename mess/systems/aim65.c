@@ -1,9 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner, Dan Boris, Dirk Best, Robbbert
-/******************************************************************************
- PeT mess@utanet.at Nov 2000
-
-******************************************************************************/
+/*
+ * PeT mess@utanet.at Nov 2000
+ */
 
 #include "driver.h"
 
@@ -13,11 +12,13 @@
 #include "includes/aim65.h"
 
 static ADDRESS_MAP_START( aim65_mem , ADDRESS_SPACE_PROGRAM, 8)
-	//     -03ff 1k version
-	//     -0fff 4k version
+	/*
+	 * -03ff 1k version
+	 * -0fff 4k version
+	 */
 	AM_RANGE( 0x0000, 0x0fff) AM_RAM
-//	{ 0xa000, 0xa00f, via_1_r }, // user via
-	AM_RANGE( 0xa400, 0xa47f) AM_RAM // riot6532 ram
+/* { 0xa000, 0xa00f, via_1_r }, // user via */
+	AM_RANGE( 0xa400, 0xa47f) AM_RAM /* riot6532 ram */
 	AM_RANGE( 0xa480, 0xa48f) AM_READWRITE( riot_0_r, riot_0_w )
 	AM_RANGE( 0xa800, 0xa80f) AM_READWRITE( via_0_r, via_0_w )
 	AM_RANGE( 0xac00, 0xac03) AM_READWRITE( pia_0_r, pia_0_w )
@@ -56,7 +57,7 @@ INPUT_PORTS_START( aim65 )
 	DIPS_HELPER( 0x0200, "O", KEYCODE_O, CODE_NONE)
 	DIPS_HELPER( 0x0400, "P", KEYCODE_P, CODE_NONE)
 	DIPS_HELPER( 0x0800, "-     =", KEYCODE_OPENBRACE, CODE_NONE)
-	DIPS_HELPER( 0x1000, "F2    ]", KEYCODE_CLOSEBRACE, KEYCODE_F2) //? maybe f1
+	DIPS_HELPER( 0x1000, "F2    ]", KEYCODE_CLOSEBRACE, KEYCODE_F2) /* ? maybe f1 */
 	DIPS_HELPER( 0x2000, "Return", KEYCODE_ENTER, CODE_NONE)
 	PORT_START
     DIPS_HELPER( 0x0001, "CRTL", KEYCODE_LCONTROL, KEYCODE_RCONTROL)
@@ -146,15 +147,17 @@ static MACHINE_DRIVER_START( aim65 )
 	MDRV_VIDEO_UPDATE( aim65 )
 
 	/* sound hardware */
-	// 300 hertz beeper
+	/* 300 hertz beeper */
 MACHINE_DRIVER_END
 
 
 ROM_START(aim65)
 	ROM_REGION(0x10000,REGION_CPU1, 0)
-//	ROM_LOAD ("aim65bas.z26", 0xb000, 0x1000, CRC(36a61f39))
-//	ROM_LOAD ("aim65bas.z25", 0xc000, 0x1000, CRC(d7b42d2a))
-//	ROM_LOAD ("aim65ass.z24", 0xd000, 0x1000, CRC(0878b399))
+/*
+ * ROM_LOAD ("aim65bas.z26", 0xb000, 0x1000, CRC(36a61f39))
+ * ROM_LOAD ("aim65bas.z25", 0xc000, 0x1000, CRC(d7b42d2a))
+ * ROM_LOAD ("aim65ass.z24", 0xd000, 0x1000, CRC(0878b399))
+ */
 	ROM_LOAD ("aim65mon.z23", 0xe000, 0x1000, CRC(90e44afe) SHA1(78e38601edf6bfc787b58750555a636b0cf74c5c))
 	ROM_LOAD ("aim65mon.z22", 0xf000, 0x1000, CRC(d01914b0) SHA1(e5b5ddd4cd43cce073a718ee4ba5221f2bc84eaf))
 	ROM_REGION(0x100,REGION_GFX1, 0)
@@ -163,5 +166,5 @@ ROM_END
 SYSTEM_CONFIG_START(aim65)
 SYSTEM_CONFIG_END
 
-/*    YEAR	NAME	PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY		FULLNAME */
+/* YEAR	NAME	PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY		FULLNAME */
 COMP(197?,	aim65,	0,		0,		aim65,	aim65,	aim65,	aim65,	"Rockwell",	"AIM 65",	GAME_NOT_WORKING|GAME_NO_SOUND)

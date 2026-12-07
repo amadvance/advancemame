@@ -1,27 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Takahiro Nogi
-/******************************************************************************
-
-    Game Driver for Nichibutsu Mahjong series.
-
-    Taisen Quiz HYHOO
-    (c)1987 Nihon Bussan Co.,Ltd.
-
-    Taisen Quiz HYHOO 2
-    (c)1987 Nihon Bussan Co.,Ltd.
-
-    Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/01/28 -
-
-******************************************************************************/
-/******************************************************************************
-Memo:
-
-- Some games display "GFXROM BANK OVER!!" or "GFXROM ADDRESS OVER!!"
-  in Debug build.
-
-- Screen flip is not perfect.
-
-******************************************************************************/
+/*
+ * Game Driver for Nichibutsu Mahjong series.
+ *
+ * Taisen Quiz HYHOO
+ * (c)1987 Nihon Bussan Co.,Ltd.
+ *
+ * Taisen Quiz HYHOO 2
+ * (c)1987 Nihon Bussan Co.,Ltd.
+ *
+ * Driver by Takahiro Nogi <nogi@kt.rim.or.jp> 2000/01/28 -
+ */
+/*
+ * Memo:
+ *
+ * - Some games display "GFXROM BANK OVER!!" or "GFXROM ADDRESS OVER!!"
+ *   in Debug build.
+ *
+ * - Screen flip is not perfect.
+ */
 
 #include "driver.h"
 #include "nb1413m3.h"
@@ -29,7 +26,7 @@ Memo:
 #include "sound/dac.h"
 
 
-#define	SIGNED_DAC	0		// 0:unsigned DAC, 1:signed DAC
+#define	SIGNED_DAC	0		/* 0:unsigned DAC, 1:signed DAC */
 #if SIGNED_DAC
 #define DAC_0_WRITE	DAC_0_signed_data_w
 #else
@@ -79,7 +76,7 @@ static ADDRESS_MAP_START( readport_hyhoo, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x90, 0x90) AM_READ(nb1413m3_inputport0_r)
 	AM_RANGE(0xa0, 0xa0) AM_READ(nb1413m3_inputport1_r)
 	AM_RANGE(0xb0, 0xb0) AM_READ(nb1413m3_inputport2_r)
-	AM_RANGE(0xd0, 0xd0) AM_READ(MRA8_NOP)					// unknown
+	AM_RANGE(0xd0, 0xd0) AM_READ(MRA8_NOP)					/* unknown */
 	AM_RANGE(0xe0, 0xe1) AM_READ(nb1413m3_gfxrom_r)
 	AM_RANGE(0xf0, 0xf0) AM_READ(nb1413m3_dipsw1_r)
 	AM_RANGE(0xf1, 0xf1) AM_READ(nb1413m3_dipsw2_r)
@@ -87,7 +84,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writeport_hyhoo, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-//  AM_RANGE(0x00, 0x00) AM_WRITE(nb1413m3_nmi_clock_w)
+/* AM_RANGE(0x00, 0x00) AM_WRITE(nb1413m3_nmi_clock_w) */
 	AM_RANGE(0x82, 0x82) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0x83, 0x83) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x90, 0x97) AM_WRITE(hyhoo_blitter_w)
@@ -96,7 +93,7 @@ static ADDRESS_MAP_START( writeport_hyhoo, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xc0, 0xcf) AM_WRITE(hyhoo_clut_w)
 	AM_RANGE(0xd0, 0xd0) AM_WRITE(DAC_0_WRITE)
 	AM_RANGE(0xe0, 0xe0) AM_WRITE(hyhoo_romsel_w)
-//  AM_RANGE(0xf0, 0xf0) AM_WRITE(MWA8_NOP)
+/* AM_RANGE(0xf0, 0xf0) AM_WRITE(MWA8_NOP) */
 ADDRESS_MAP_END
 
 
@@ -146,14 +143,14 @@ INPUT_PORTS_START( hyhoo )
 	PORT_DIPSETTING(    0x00, "95%" )
 
 	PORT_START	/* (2) PORT 0 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )			// DRAW BUSY
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNUSED )			//
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )		// SERVICE
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
-	PORT_SERVICE( 0x10, IP_ACTIVE_LOW )					// TEST
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_START3 )			// NOT USED
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN2 )			// COIN2
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )			/* DRAW BUSY */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )		/* SERVICE */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
+	PORT_SERVICE( 0x10, IP_ACTIVE_LOW )					/* TEST */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_START3 )			/* NOT USED */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN2 )			/* COIN2 */
 
 	PORT_START	/* (3) PORT 1-0 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
@@ -221,14 +218,14 @@ INPUT_PORTS_START( hyhoo2 )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	PORT_START	/* (2) PORT 0 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )			// DRAW BUSY
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNUSED )			//
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )		// SERVICE
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE3 )		// MEMORY RESET
-	PORT_SERVICE( 0x10, IP_ACTIVE_LOW )					// TEST
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN1 )			// COIN1
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_START3 )			// NOT USED
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN2 )			// COIN2
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )			/* DRAW BUSY */
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )		/* SERVICE */
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
+	PORT_SERVICE( 0x10, IP_ACTIVE_LOW )					/* TEST */
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN1 )			/* COIN1 */
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_START3 )			/* NOT USED */
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN2 )			/* COIN2 */
 
 	PORT_START	/* (3) PORT 1-0 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
@@ -264,8 +261,8 @@ INPUT_PORTS_END
 
 static struct AY8910interface ay8910_interface =
 {
-	input_port_0_r,				// DIPSW-A read
-	input_port_1_r				// DIPSW-B read
+	input_port_0_r,				/* DIPSW-A read */
+	input_port_1_r				/* DIPSW-B read */
 };
 
 

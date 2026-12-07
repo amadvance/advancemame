@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
-/* Super Slams - vidhrdw, see notes in driver file */
+/*
+ * Super Slams - vidhrdw, see notes in driver file
+ */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
@@ -10,30 +12,32 @@ UINT16 *suprslam_screen_videoram, *suprslam_bg_videoram,*suprslam_sp_videoram, *
 static UINT16 screen_bank, bg_bank;
 static tilemap *suprslam_screen_tilemap, *suprslam_bg_tilemap;
 
-/* todo, fix zooming correctly, its _not_ like aerofgt */
+/**
+ * Todo, fix zooming correctly, its _not_ like aerofgt
+ */
 static void suprslam_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect )
 {
-	/* SPRITE INFO
-
-    Video System hardware, like aerofgt etc.
-
-    the sprites use 2 areas of ram, one containing a spritelist + sprite attributes, the other
-    contains the sprite tile #'s to use
-
-    sprite attribute info (4 words per sprite)
-
-    |  ZZZZ hhhy yyyy yyyy  |  zzzz wwwx xxxx xxxx  |  -fpp pppp ---- ----  |  -ooo oooo oooo oooo  |
-
-    x  = x position
-    y  = y position
-    w  = width
-    h  = height
-    zZ = y zoom / x zoom
-    f  = xflip
-    p  = palette / colour
-    o  = offset to tile data in other ram area
-
-    */
+	/*
+	 * SPRITE INFO
+	 *
+	 * Video System hardware, like aerofgt etc.
+	 *
+	 * the sprites use 2 areas of ram, one containing a spritelist + sprite attributes, the other
+	 * contains the sprite tile #'s to use
+	 *
+	 * sprite attribute info (4 words per sprite)
+	 *
+	 * |  ZZZZ hhhy yyyy yyyy  |  zzzz wwwx xxxx xxxx  |  -fpp pppp ---- ----  |  -ooo oooo oooo oooo  |
+	 *
+	 * x  = x position
+	 * y  = y position
+	 * w  = width
+	 * h  = height
+	 * zZ = y zoom / x zoom
+	 * f  = xflip
+	 * p  = palette / colour
+	 * o  = offset to tile data in other ram area
+	 */
 
 
 	const gfx_element *gfx = Machine->gfx[1];
@@ -93,8 +97,9 @@ static void suprslam_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 	}
 }
 
-/* FG 'SCREEN' LAYER */
-
+/**
+ * FG 'SCREEN' LAYER
+ */
 WRITE16_HANDLER( suprslam_screen_videoram_w )
 {
 	if (suprslam_screen_videoram[offset] != data) {
@@ -118,7 +123,9 @@ static void get_suprslam_tile_info(int tile_index)
 }
 
 
-/* BG LAYER */
+/**
+ * BG LAYER
+ */
 WRITE16_HANDLER( suprslam_bg_videoram_w )
 {
 	if (suprslam_bg_videoram[offset] != data) {

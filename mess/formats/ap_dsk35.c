@@ -1,77 +1,73 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, R. Belmont
-/*********************************************************************
-
-	ap_dsk35.c
-
-	Apple 3.5" disk images
-
-	This code supports 3.5" 400k/800k disks used in early Macintoshes
-	and the Apple IIgs.
-
-	These disks have the following properties:
-		
-		400k:	80 tracks, 1 head
-		800k:	80 tracks, 2 heads
-
-		Tracks  0-15 have 12 sectors each
-		Tracks 16-31 have 11 sectors each
-		Tracks 32-47 have 10 sectors each
-		Tracks 48-63 have  9 sectors each
-		Tracks 64-79 have  8 sectors each
-
-		1440k disks are the exception; they are simply 80 tracks, 2 heads and
-		18 sectors per track.
-
-	Each sector has 524 bytes, 512 of which are really used by the Macintosh
-
-	(80 tracks) * (avg of 10 sectors) * (512 bytes) * (2 sides) = 800 kB
-
-	Data is nibblized : 3 data bytes -> 4 bytes on disk.
-
-	In addition to 512 logical bytes, each sector contains 800 physical
-	bytes.  Here is the layout of the physical sector:
-
-		Pos
-		0		0xFF (pad byte where head is turned on ???)
-		1-35	self synch 0xFFs (7*5) (42 bytes actually written to media)
-		36		0xD5
-		37		0xAA
-		38		0x96
-		39		diskbytes[(track number) & 0x3F]
-		40		diskbytes[(sector number)]
-		41		diskbytes[("side")]
-		42		diskbytes[("format byte")]
-		43		diskbytes[("sum")]
-		44		0xDE
-		45		0xAA
-		46		pad byte where head is turned off/on (0xFF here)
-		47-51	self synch 0xFFs (6 bytes actually written to media)
-		52		0xD5
-		53		0xAA
-		54		0xAD
-		55		spare byte, generally diskbytes[(sector number)]
-		56-754	"nibblized" sector data	...
-		755-758	checksum
-		759		0xDE
-		760		0xAA
-		761		pad byte where head is turned off (0xFF here)
-
-	Note : "Self synch refers to a technique whereby two zeroes are inserted
-	between each synch byte written to the disk.", i.e. "0xFF, 0xFF, 0xFF,
-	0xFF, 0xFF" is actually "0xFF, 0x3F, 0xCF, 0xF3, 0xFC, 0xFF" on disk.
-	Since the IWM assumes the data transfer is complete when the MSBit of its
-	shift register is 1, we do read 4 0xFF, even though they are not
-	contiguous on the disk media.  Some reflexion shows that 4 synch bytes
-	allow the IWM to synchronize with the trailing data.
-
-	Format byte codes:
-		0x00	Apple II
-		0x01	Lisa
-		0x02	Mac MFS (single sided)?
-		0x22	Mac MFS (double sided)?
-
-*********************************************************************/
+/*
+ * Apple 3.5" disk images
+ *
+ * This code supports 3.5" 400k/800k disks used in early Macintoshes
+ * and the Apple IIgs.
+ *
+ * These disks have the following properties:
+ *
+ *     400k:   80 tracks, 1 head
+ *     800k:   80 tracks, 2 heads
+ *
+ *     Tracks  0-15 have 12 sectors each
+ *     Tracks 16-31 have 11 sectors each
+ *     Tracks 32-47 have 10 sectors each
+ *     Tracks 48-63 have  9 sectors each
+ *     Tracks 64-79 have  8 sectors each
+ *
+ *     1440k disks are the exception; they are simply 80 tracks, 2 heads and
+ *     18 sectors per track.
+ *
+ * Each sector has 524 bytes, 512 of which are really used by the Macintosh
+ *
+ * (80 tracks) * (avg of 10 sectors) * (512 bytes) * (2 sides) = 800 kB
+ *
+ * Data is nibblized : 3 data bytes -> 4 bytes on disk.
+ *
+ * In addition to 512 logical bytes, each sector contains 800 physical
+ * bytes.  Here is the layout of the physical sector:
+ *
+ *     Pos
+ *     0       0xFF (pad byte where head is turned on ???)
+ *     1-35    self synch 0xFFs (7*5) (42 bytes actually written to media)
+ *     36      0xD5
+ *     37      0xAA
+ *     38      0x96
+ *     39      diskbytes[(track number) & 0x3F]
+ *     40      diskbytes[(sector number)]
+ *     41      diskbytes[("side")]
+ *     42      diskbytes[("format byte")]
+ *     43      diskbytes[("sum")]
+ *     44      0xDE
+ *     45      0xAA
+ *     46      pad byte where head is turned off/on (0xFF here)
+ *     47-51   self synch 0xFFs (6 bytes actually written to media)
+ *     52      0xD5
+ *     53      0xAA
+ *     54      0xAD
+ *     55      spare byte, generally diskbytes[(sector number)]
+ *     56-754  "nibblized" sector data ...
+ *     755-758 checksum
+ *     759     0xDE
+ *     760     0xAA
+ *     761     pad byte where head is turned off (0xFF here)
+ *
+ * Note : "Self synch refers to a technique whereby two zeroes are inserted
+ * between each synch byte written to the disk.", i.e. "0xFF, 0xFF, 0xFF,
+ * 0xFF, 0xFF" is actually "0xFF, 0x3F, 0xCF, 0xF3, 0xFC, 0xFF" on disk.
+ * Since the IWM assumes the data transfer is complete when the MSBit of its
+ * shift register is 1, we do read 4 0xFF, even though they are not
+ * contiguous on the disk media.  Some reflexion shows that 4 synch bytes
+ * allow the IWM to synchronize with the trailing data.
+ *
+ * Format byte codes:
+ *     0x00    Apple II
+ *     0x01    Lisa
+ *     0x02    Mac MFS (single sided)?
+ *     0x22    Mac MFS (double sided)?
+ */
 
 #include <stdio.h>
 #include <assert.h>
@@ -161,15 +157,17 @@ static const INT16 rev_diskbytes[] =
 
 static const UINT8 blk1[] =
 {
-	/*0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-	0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-	0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-	0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-	0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-	0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-	0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-	0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-	0xFF, 0xFF, 0xD5, 0xAA, 0x96*/
+	/*
+	 * 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+	 * 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+	 * 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+	 * 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+	 * 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+	 * 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+	 * 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+	 * 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+	 * 0xFF, 0xFF, 0xD5, 0xAA, 0x96
+	 */
 	0xFF,
 	0xFF, 0x3F, 0xCF, 0xF3, 0xFC, 0xFF,
 	0xFF, 0x3F, 0xCF, 0xF3, 0xFC, 0xFF,
@@ -216,13 +214,13 @@ int apple35_sectors_per_track(floppy_image *image, int track)
 
 
 
-/*
-	converts data to its nibblized representation, and generate checksum
-
-	now handles 524-byte-long sectors
-
-	tag data IS important, since it allows data recovery when the catalog is trashed
-*/
+/**
+ * Converts data to its nibblized representation, and generate checksum
+ *
+ * now handles 524-byte-long sectors
+ *
+ * tag data IS important, since it allows data recovery when the catalog is trashed
+ */
 static void sony_nibblize35(const UINT8 *in, UINT8 *nib_ptr, UINT8 *csum)
 {
 	int	i, j;
@@ -231,7 +229,8 @@ static void sony_nibblize35(const UINT8 *in, UINT8 *nib_ptr, UINT8 *csum)
 	UINT8 w1, w2, w3, w4;
 	UINT8 b1[175], b2[175], b3[175];
 
-	/* Copy from the user's buffer to our buffer, while computing
+	/*
+	 * Copy from the user's buffer to our buffer, while computing
 	 * the three-byte data checksum
 	 */
 
@@ -304,9 +303,9 @@ static void sony_nibblize35(const UINT8 *in, UINT8 *nib_ptr, UINT8 *csum)
 
 
 
-/*
-	does the reverse process of sony_nibblize35
-*/
+/**
+ * Does the reverse process of sony_nibblize35
+ */
 static void sony_denibblize35(UINT8 *out, const UINT8 *nib_ptr, UINT8 *checksum)
 {
 	int	i, j;
@@ -329,7 +328,8 @@ static void sony_denibblize35(UINT8 *out, const UINT8 *nib_ptr, UINT8 *checksum)
 		b3[i] = (w3 & 0x3F) | ((w4 << 6) & 0xC0);
 	}
 
-	/* Copy from the user's buffer to our buffer, while computing
+	/*
+	 * Copy from the user's buffer to our buffer, while computing
 	 * the three-byte data checksum
 	 */
 
@@ -410,9 +410,11 @@ UINT8 sony_fetchtrack(const UINT8 *buffer, size_t buffer_len, size_t *pos)
 
 	while ((data & 0x80) == 0)
 	{
-		/* this code looks weird because it isn't simply rotating the new bit
+		/*
+		 * this code looks weird because it isn't simply rotating the new bit
 		 * in, but for some reason it won't work if I rotate the bit in; I
-		 * have to match the algorithm used by the old code */
+		 * have to match the algorithm used by the old code
+		 */
 		data <<= 1;
 		data |= (buffer[*pos / 8] >> (8 - ((*pos % 8) + 1)));
 		(*pos)++;
@@ -800,8 +802,6 @@ static floperr_t apple35_construct(floppy_image *floppy, UINT32 data_offset, UIN
 
 
 
-/* ----------------------------------------------------------------------- */
-
 static FLOPPY_IDENTIFY(apple35_raw_identify)
 {
 	UINT64 size;
@@ -850,8 +850,6 @@ static FLOPPY_CONSTRUCT(apple35_raw_construct)
 
 
 
-/* ----------------------------------------------------------------------- */
-
 struct header_diskcopy
 {
 	UINT8 disk_name[64];	/* name of the disk */
@@ -861,9 +859,11 @@ struct header_diskcopy
 	UINT32 tag_checksum;	/* CRC32 checksum of all tag data */
 	UINT8 disk_format;		/* 0 = 400K, 1 = 800K, 2 = 720K, 3 = 1440K  (other values reserved) */
 	UINT8 format_byte;		/* should be $00 Apple II, $01 Lisa, $02 Mac MFS ??? */
-							/* $12 = 400K, $22 = >400K Macintosh (DiskCopy uses this value for
-							   all Apple II disks not 800K in size, and even for some of those),
-							   $24 = 800K Apple II disk */
+							/*
+							 * $12 = 400K, $22 = >400K Macintosh (DiskCopy uses this value for
+							 * all Apple II disks not 800K in size, and even for some of those),
+							 * $24 = 800K Apple II disk
+							 */
 	UINT16 magic;			/* always $0100 (otherwise, the file may be in a different format. */
 };
 
@@ -984,8 +984,6 @@ static FLOPPY_CONSTRUCT(apple35_diskcopy_construct)
 }
 
 
-
-/* ----------------------------------------------------------------------- */
 
 struct header_2img
 {

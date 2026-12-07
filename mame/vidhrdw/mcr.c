@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Midway MCR systems
-
-***************************************************************************/
+/*
+ * Midway MCR systems
+ */
 
 #include "driver.h"
 #include "mcr.h"
@@ -16,17 +14,11 @@ INT8 mcr12_sprite_xoffs_flip;
 static tilemap *bg_tilemap;
 
 
-/*************************************
+/**
+ * The 90009 board uses 1 byte per tile:
  *
- *  Tilemap callbacks
- *
- *************************************/
-
-/*
-    The 90009 board uses 1 byte per tile:
-
-    Byte 0:
-        pppppppp = picture index
+ * Byte 0:
+ *     pppppppp = picture index
  */
 static void mcr_90009_get_tile_info(int tile_index)
 {
@@ -37,18 +29,18 @@ static void mcr_90009_get_tile_info(int tile_index)
 }
 
 
-/*
-    The 90010 board uses 2 adjacent bytes per tile:
-
-    Byte 0:
-        pppppppp = picture index (low 8 bits)
-
-    Byte 1:
-        ss------ = sprite palette bank
-        ---cc--- = tile palette bank
-        -----y-- = Y flip
-        ------x- = X flip
-        -------p = picture index (high 1 bit)
+/**
+ * The 90010 board uses 2 adjacent bytes per tile:
+ *
+ * Byte 0:
+ *     pppppppp = picture index (low 8 bits)
+ *
+ * Byte 1:
+ *     ss------ = sprite palette bank
+ *     ---cc--- = tile palette bank
+ *     -----y-- = Y flip
+ *     ------x- = X flip
+ *     -------p = picture index (high 1 bit)
  */
 static void mcr_90010_get_tile_info(int tile_index)
 {
@@ -62,18 +54,18 @@ static void mcr_90010_get_tile_info(int tile_index)
 }
 
 
-/*
-    The 91490 board uses 2 adjacent bytes per tile:
-
-    Byte 0:
-        pppppppp = picture index (low 8 bits)
-
-    Byte 1:
-        ss------ = sprite palette bank (can be disabled via jumpers)
-        --cc---- = tile palette bank
-        ----y--- = Y flip
-        -----x-- = X flip
-        ------pp = picture index (high 2 bits)
+/**
+ * The 91490 board uses 2 adjacent bytes per tile:
+ *
+ * Byte 0:
+ *     pppppppp = picture index (low 8 bits)
+ *
+ * Byte 1:
+ *     ss------ = sprite palette bank (can be disabled via jumpers)
+ *     --cc---- = tile palette bank
+ *     ----y--- = Y flip
+ *     -----x-- = X flip
+ *     ------pp = picture index (high 2 bits)
  */
 static void mcr_91490_get_tile_info(int tile_index)
 {
@@ -87,12 +79,6 @@ static void mcr_91490_get_tile_info(int tile_index)
 }
 
 
-
-/*************************************
- *
- *  Common video startup/shutdown
- *
- *************************************/
 
 VIDEO_START( mcr )
 {
@@ -121,12 +107,6 @@ VIDEO_START( mcr )
 }
 
 
-
-/*************************************
- *
- *  Palette RAM writes
- *
- *************************************/
 
 static void mcr_set_color(int index, int data)
 {
@@ -183,12 +163,6 @@ WRITE8_HANDLER( mcr_91490_paletteram_w )
 
 
 
-/*************************************
- *
- *  Video RAM writes
- *
- *************************************/
-
 WRITE8_HANDLER( mcr_90009_videoram_w )
 {
 	videoram[offset] = data;
@@ -241,16 +215,13 @@ WRITE8_HANDLER( mcr_91490_videoram_w )
 
 
 
-/*************************************
+/**
+ * 91399 Video Gen sprite renderer
  *
- *  91399 Video Gen sprite renderer
- *
- *  Paired with:
- *      90009 CPU -> fixed palette @ 1
- *      90010 CPU -> palette specified by tiles
- *
- *************************************/
-
+ * Paired with:
+ *     90009 CPU -> fixed palette @ 1
+ *     90010 CPU -> palette specified by tiles
+ */
 static void render_sprites_91399(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	const gfx_element *gfx = Machine->gfx[1];
@@ -310,18 +281,15 @@ static void render_sprites_91399(mame_bitmap *bitmap, const rectangle *cliprect)
 
 
 
-/*************************************
+/**
+ * 91464 Super Video Gen sprite renderer
  *
- *  91464 Super Video Gen sprite renderer
- *
- *  Paired with:
- *      91442 CPU -> fixed palette @ 1 (upper half) or 3 (lower half)
- *      91475 CPU -> palette specified by sprite board; sprites have extra implicit colors
- *      91490 CPU -> palette specified by sprite board or by tiles (select via jumpers)
- *      91721 CPU -> palette specified by sprite board
- *
- *************************************/
-
+ * Paired with:
+ *     91442 CPU -> fixed palette @ 1 (upper half) or 3 (lower half)
+ *     91475 CPU -> palette specified by sprite board; sprites have extra implicit colors
+ *     91490 CPU -> palette specified by sprite board or by tiles (select via jumpers)
+ *     91721 CPU -> palette specified by sprite board
+ */
 static void render_sprites_91464(mame_bitmap *bitmap, const rectangle *cliprect, int primask, int sprmask, int colormask)
 {
 	const gfx_element *gfx = Machine->gfx[1];
@@ -388,12 +356,6 @@ static void render_sprites_91464(mame_bitmap *bitmap, const rectangle *cliprect,
 }
 
 
-
-/*************************************
- *
- *  Main refresh routines
- *
- *************************************/
 
 VIDEO_UPDATE( mcr )
 {

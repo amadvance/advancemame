@@ -1,497 +1,460 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Williams 6809 system
-
-    driver by Michael Soderstrom, Marc LaFontaine, Aaron Giles
-
-    Games supported:
-        * Defender
-        * Mayday
-        * Colony 7
-        * Stargate
-        * Robotron
-        * Joust
-        * Bubbles
-        * Splat!
-        * Sinistar
-        * PlayBall!
-        * Blaster
-        * Mystic Marathon
-        * Turkey Shoot
-        * Inferno
-        * Joust 2
-        * Lotto Fun
-
-****************************************************************************
-
-    video-decoder proms added for Defender,Stargate,Robotron,Joust,Sinistar,
-    Bubbles, etc. by HIGHWAYMAN, all decoder proms are 512x8.
-    defender original pcb's used a single prom(decoder1).
-    newer defender pcb's used 2 proms(decoder2,decoder3) this was to allow
-    video inversion for the coctail table, decoders 1 & 2 are the same code.
-    white was first romset, then green/blue the only difference was the chips used,
-    the final version was red, only red can run in a coctail table.
-    (red also has *much* improved enemy AI and is harder to play)
-    Colony7 uses a different chip for decoder2(cs10), but decoder3 is the same.
-    early stargate pcb's used decoder4, and decoder5.
-    newer stargate pcb's and the other games on that hardware used decoder4 and decoder6
-    this was probably just to fix a minor bug in decoder5.
-    Blaster uses decoder4 and decoder6 and 2 other proms.
-    if i could find more proms i would clean this up into a table - maybe later.
-
-****************************************************************************
-
-    Blitter (Stargate and Defender do not have blitter)
-    ---------------------------------------------------
-
-    CA00 start_blitter    Each bits has a function
-          1000 0000 Do not process half the byte 4-7
-          0100 0000 Do not process half the byte 0-3
-          0010 0000 Shift the shape one pixel right (to display a shape on an odd pixel)
-          0001 0000 Remap, if shape != 0 then pixel = mask
-          0000 1000 Source  1 = take source 0 = take Mask only
-          0000 0100 ?
-          0000 0010 Transparent
-          0000 0001
-    CA01 blitter_mask     Not really a mask, more a remap color, see Blitter
-    CA02 blitter_source   hi
-    CA03 blitter_source   lo
-    CA04 blitter_dest     hi
-    CA05 blitter_dest     lo
-    CA06 blitter_w_h      H  Do a XOR with 4 to have the real value (Except Splat)
-    CA07 blitter_w_h      W  Do a XOR with 4 to have the real value (Except Splat)
-
-    CB00 6 bits of the video counters bits 2-7
-
-    CBFF watchdog
-
-    CC00-CFFF 1K X 4 CMOS ram battery backed up (8 bits on Sinistar)
-
-****************************************************************************
-
-    Blaster Bubbles Joust Robotron Sinistar Splat Stargate
-    ------------------------------------------------------
-
-    0000-8FFF ROM   (for Blaster, 0000-3FFF is a bank of 12 ROMs)
-    0000-97FF Video  RAM Bank switched with ROM (96FF for Blaster)
-    9800-BFFF RAM
-        0xBB00 Blaster only, Color 0 for each line (256 entry)
-        0xBC00 Blaster only, Color 0 flags, latch color only if bit 0 = 1 (256 entry)
-            Do something else with the bit 1, I do not know what
-    C000-CFFF I/O
-    D000-FFFF ROM
-
-    c000-C00F color_registers  (16 bytes of BBGGGRRR)
-
-    c804 widget_pia_dataa (widget = I/O board)
-    c805 widget_pia_ctrla
-    c806 widget_pia_datab
-    c807 widget_pia_ctrlb (CB2 select between player 1 and player 2
-                   controls if Table or Joust)
-          bits 5-3 = 110 = player 2
-          bits 5-3 = 111 = player 1
-
-    c80c rom_pia_dataa
-    c80d rom_pia_ctrla
-    c80e rom_pia_datab
-          bit 0 \
-          bit 1 |
-          bit 2 |-6 bits to sound board
-          bit 3 |
-          bit 4 |
-          bit 5 /
-          bit 6 \
-          bit 7 /Plus CA2 and CB2 = 4 bits to drive the LED 7 segment
-    c80f rom_pia_ctrlb
-
-    C900 rom_enable_scr_ctrl  Switch between video ram and rom at 0000-97FF
-
-    C940 Blaster only: Select bank in the color Prom for color remap
-    C980 Blaster only: Select which ROM is at 0000-3FFF
-    C9C0 Blaster only: bit 0 = enable the color 0 changing each lines
-               bit 1 = erase back each frame
-
-****************************************************************************
-
-    Robotron
-    --------
-    c804 widget_pia_dataa (widget = I/O board)
-      bit 0  Move Up
-      bit 1  Move Down
-      bit 2  Move Left
-      bit 3  Move Right
-      bit 4  1 Player
-      bit 5  2 Players
-      bit 6  Fire Up
-      bit 7  Fire Down
-
-    c806 widget_pia_datab
-      bit 0  Fire Left
-      bit 1  Fire Right
-      bit 2
-      bit 3
-      bit 4
-      bit 5
-      bit 6
-      bit 7
-
-    c80c rom_pia_dataa
-      bit 0  Auto Up
-      bit 1  Advance
-      bit 2  Right Coin
-      bit 3  High Score Reset
-      bit 4  Left Coin
-      bit 5  Center Coin
-      bit 6  Slam Door Tilt
-      bit 7  Hand Shake from sound board
-
-****************************************************************************
-
-    Joust
-    -----
-    c804 widget_pia_dataa (widget = I/O board)
-      bit 0  Move Left   player 1/2
-      bit 1  Move Right  player 1/2
-      bit 2  Flap        player 1/2
-      bit 3
-      bit 4  2 Player
-      bit 5  1 Players
-      bit 6
-      bit 7
-
-    c806 widget_pia_datab
-      bit 0
-      bit 1
-      bit 2
-      bit 3
-      bit 4
-      bit 5
-      bit 6
-      bit 7
-
-    c80c rom_pia_dataa
-      bit 0  Auto Up
-      bit 1  Advance
-      bit 2  Right Coin
-      bit 3  High Score Reset
-      bit 4  Left Coin
-      bit 5  Center Coin
-      bit 6  Slam Door Tilt
-      bit 7  Hand Shake from sound board
-
-****************************************************************************
-
-    Stargate
-    --------
-    c804 widget_pia_dataa (widget = I/O board)
-      bit 0  Fire
-      bit 1  Thrust
-      bit 2  Smart Bomb
-      bit 3  HyperSpace
-      bit 4  2 Players
-      bit 5  1 Player
-      bit 6  Reverse
-      bit 7  Down
-
-    c806 widget_pia_datab
-      bit 0  Up
-      bit 1  Inviso
-      bit 2
-      bit 3
-      bit 4
-      bit 5
-      bit 6
-      bit 7  0 = Upright  1 = Table
-
-    c80c rom_pia_dataa
-      bit 0  Auto Up
-      bit 1  Advance
-      bit 2  Right Coin        (High Score Reset in schematics)
-      bit 3  High Score Reset  (Left Coin in schematics)
-      bit 4  Left Coin         (Center Coin in schematics)
-      bit 5  Center Coin       (Right Coin in schematics)
-      bit 6  Slam Door Tilt
-      bit 7  Hand Shake from sound board
-
-****************************************************************************
-
-    Splat
-    -----
-    c804 widget_pia_dataa (widget = I/O board)
-      bit 0  Walk Up
-      bit 1  Walk Down
-      bit 2  Walk Left
-      bit 3  Walk Right
-      bit 4  1 Player
-      bit 5  2 Players
-      bit 6  Throw Up
-      bit 7  Throw Down
-
-    c806 widget_pia_datab
-      bit 0  Throw Left
-      bit 1  Throw Right
-      bit 2
-      bit 3
-      bit 4
-      bit 5
-      bit 6
-      bit 7
-
-    c80c rom_pia_dataa
-      bit 0  Auto Up
-      bit 1  Advance
-      bit 2  Right Coin
-      bit 3  High Score Reset
-      bit 4  Left Coin
-      bit 5  Center Coin
-      bit 6  Slam Door Tilt
-      bit 7  Hand Shake from sound board
-
-****************************************************************************
-
-    Blaster
-    -------
-    c804 widget_pia_dataa (widget = I/O board)
-      bit 0  up/down switch a
-      bit 1  up/down switch b
-      bit 2  up/down switch c
-      bit 3  up/down direction
-      bit 4  left/right switch a
-      bit 5  left/right switch b
-      bit 6  left/right switch c
-      bit 7  left/right direction
-
-    c806 widget_pia_datab
-      bit 0  Thrust (Panel)
-      bit 1  Blast
-      bit 2  Thrust (Joystick)
-      bit 3
-      bit 4  1 Player
-      bit 5  2 Player
-      bit 6
-      bit 7
-
-    c80c rom_pia_dataa
-      bit 0  Auto Up
-      bit 1  Advance
-      bit 2  Right Coin
-      bit 3  High Score Reset
-      bit 4  Left Coin
-      bit 5  Center Coin
-      bit 6  Slam Door Tilt
-      bit 7  Hand Shake from sound board
-
-****************************************************************************
-
-    Sinistar
-    --------
-    c804 widget_pia_dataa (widget = I/O board)
-      bit 0  up/down switch a
-      bit 1  up/down switch b
-      bit 2  up/down switch c
-      bit 3  up/down direction
-      bit 4  left/right switch a
-      bit 5  left/right switch b
-      bit 6  left/right switch c
-      bit 7  left/right direction
-
-    c806 widget_pia_datab
-      bit 0  Fire
-      bit 1  Bomb
-      bit 2
-      bit 3
-      bit 4  1 Player
-      bit 5  2 Player
-      bit 6
-      bit 7
-
-    c80c rom_pia_dataa
-      bit 0  Auto Up
-      bit 1  Advance
-      bit 2  Right Coin
-      bit 3  High Score Reset
-      bit 4  Left Coin
-      bit 5  Center Coin
-      bit 6  Slam Door Tilt
-      bit 7  Hand Shake from sound board
-
-****************************************************************************
-
-    Bubbles
-    -------
-    c804 widget_pia_dataa (widget = I/O board)
-      bit 0  Up
-      bit 1  Down
-      bit 2  Left
-      bit 3  Right
-      bit 4  2 Players
-      bit 5  1 Player
-      bit 6
-      bit 7
-
-    c806 widget_pia_datab
-      bit 0
-      bit 1
-      bit 2
-      bit 3
-      bit 4
-      bit 5
-      bit 6
-      bit 7
-
-    c80c rom_pia_dataa
-      bit 0  Auto Up
-      bit 1  Advance
-      bit 2  Right Coin        (High Score Reset in schematics)
-      bit 3  High Score Reset  (Left Coin in schematics)
-      bit 4  Left Coin         (Center Coin in schematics)
-      bit 5  Center Coin       (Right Coin in schematics)
-      bit 6  Slam Door Tilt
-      bit 7  Hand Shake from sound board
-
-****************************************************************************
-
-    Defender
-    --------
-    0000-9800 Video RAM
-    C000-CFFF ROM (4 banks) + I/O
-    d000-ffff ROM
-
-    c000-c00f color_registers  (16 bytes of BBGGGRRR)
-
-    C3FC      WatchDog
-
-    C400-C4FF CMOS ram battery backed up
-
-    C800      6 bits of the video counters bits 2-7
-
-    cc00 pia1_dataa (widget = I/O board)
-      bit 0  Auto Up
-      bit 1  Advance
-      bit 2  Right Coin
-      bit 3  High Score Reset
-      bit 4  Left Coin
-      bit 5  Center Coin
-      bit 6
-      bit 7
-    cc01 pia1_ctrla
-
-    cc02 pia1_datab
-      bit 0 \
-      bit 1 |
-      bit 2 |-6 bits to sound board
-      bit 3 |
-      bit 4 |
-      bit 5 /
-      bit 6 \
-      bit 7 /Plus CA2 and CB2 = 4 bits to drive the LED 7 segment
-    cc03 pia1_ctrlb (CB2 select between player 1 and player 2 controls if Table)
-
-    cc04 pia2_dataa
-      bit 0  Fire
-      bit 1  Thrust
-      bit 2  Smart Bomb
-      bit 3  HyperSpace
-      bit 4  2 Players
-      bit 5  1 Player
-      bit 6  Reverse
-      bit 7  Down
-    cc05 pia2_ctrla
-
-    cc06 pia2_datab
-      bit 0  Up
-      bit 1
-      bit 2
-      bit 3
-      bit 4
-      bit 5
-      bit 6
-      bit 7
-    cc07 pia2_ctrlb
-      Control the IRQ
-
-    d000 Select bank (c000-cfff)
-      0 = I/O
-      1 = BANK 1
-      2 = BANK 2
-      3 = BANK 3
-      7 = BANK 4
-
-****************************************************************************
-
-    Mystic Marathon (1983)
-    Turkey Shoot (1984)
-    Inferno (1984)
-    Joust2 Survival of the Fittest (1986)
-
-    All have two boards, a large board with lots of RAM and
-    three ROMs, and a smaller board with lots of ROMs,
-    the CPU, the 6821 PIAs, and the two "Special Chip 2"
-    custom BIT/BLT chips.
-    Joust 2 has an additional music/speech board that has a
-    68B09E CPU, 68B21 PIA, Harris 55564-5 CVSD, and a YM2151.
-
-    Contact Michael Soderstrom (ichael@geocities.com) if you
-    have any additional information or corrections.
-
-    Memory Map:
-
-    15 14 13 12  11 10  9  8   7  6  5  4   3  2  1  0
-    --------------------------------------------------
-     x  x  x  x   x  x  x  x   x  x  x  x   x  x  x  x  0000-BFFF   48K DRAM
-
-     0  0  0  x   x  x  x  x   x  x  x  x   x  x  x  x  0000-1FFF   8K ROM
-     0  0  1  x   x  x  x  x   x  x  x  x   x  x  x  x  2000-3FFF   8K ROM
-     0  1  0  x   x  x  x  x   x  x  x  x   x  x  x  x  4000-5FFF   8K ROM
-     0  1  1  x   x  x  x  x   x  x  x  x   x  x  x  x  6000-7FFF   8K ROM
-
-     1  0  0  0   x  x  x  x   x  x  x  x   x  x  x  x  8000-8FFF   EN_COLOR* (PAGE3 only)
-
-     0  x  x  x   x  x  x  x   x  x  x  x   x  x  x  x  0000-7FFF   OE_DRAM* (PAGE0 and read only) or:
-     1  0  x  x   x  x  x  x   x  x  x  x   x  x  x  x  9000-BFFF   OE_DRAM* (!EN COLOR and read only)
-
-     1  1  0  0   x  x  x  x   x  x  x  x   x  x  x  x  C000-CFFF   I/O:
-     1  1  0  0   0  x  x  x   x  x  x  x   x  x  x  x  C000-C7FF   MAP_EN*
-     1  1  0  0   1  0  0  0   0  x  x  x   x  x  x  x  C800-C87F   CS_PAGE
-     1  1  0  0   1  0  0  0   1  x  x  x   x  x  x  x  C880-C87F   CS_INT* (blitter)
-     1  1  0  0   1  0  0  1   0  x  x  x   x  x  x  x  C900-C97F   CS_WDOG* (data = 0x14)
-     1  1  0  0   1  0  0  1   1  x  x  x   x  x  x  x  C980-C9FF   CS_PIA
-     1  1  0  0   1  0  0  1   1  x  x  x   0  0  x  x  C980-C983   PIA IC5
-     1  1  0  0   1  0  0  1   1  x  x  x   0  1  x  x  C984-C987   PIA IC6
-     1  1  0  0   1  0  0  1   1  x  x  x   1  1  x  x  C98C        7 segment LED
-
-     1  1  0  0   1  0  1  1   0  0  0  x   x  x  x  x  CB00-CB1F   CK_FG
-     1  1  0  0   1  0  1  1   0  0  1  x   x  x  x  x  CB20-CB3F   CK_BG
-     1  1  0  0   1  0  1  1   0  1  0  x   x  x  x  x  CB40-CB5F   CK_SCL
-     1  1  0  0   1  0  1  1   0  1  1  x   x  x  x  x  CB60-CB7F   CK_SCH
-     1  1  0  0   1  0  1  1   1  0  0  x   x  x  x  x  CB80-CB9F   FLIP clk
-     1  1  0  0   1  0  1  1   1  0  1  x   x  x  x  x  CBA0-CBBF   DMA_WRINH clk
-
-     1  1  0  0   1  0  1  1   1  1  1  0   x  x  x  x  CBE0-CBEF   EN VPOS*
-
-     1  1  0  0   1  1  0  0   x  x  x  x   x  x  x  x  CC00-CCFF   1Kx4 CMOS RAM MEM_PROT protected
-     1  1  0  0   1  1  x  x   x  x  x  x   x  x  x  x  CD00-CFFF             not MEM_PROT protected
-
-     Mystic Marathon/Inferno:
-     1  1  0  1   0  x  x  x   x  x  x  x   x  x  x  x  D000-D7FF   SRAM0*
-     1  1  0  1   1  x  x  x   x  x  x  x   x  x  x  x  D800-DFFF   SRAM1*
-     1  1  1  0   x  x  x  x   x  x  x  x   x  x  x  x  E000-EFFF   EXXX* 4K ROM
-     1  1  1  1   x  x  x  x   x  x  x  x   x  x  x  x  F000-FFFF   FXXX* 4K ROM
-
-     Turkey Shoot/Joust2:
-     1  1  0  1   x  x  x  x   x  x  x  x   x  x  x  x  D000-DFFF   DXXX* 4K ROM
-     1  1  1  0   x  x  x  x   x  x  x  x   x  x  x  x  E000-EFFF   EXXX* 4K ROM
-     1  1  1  1   x  x  x  x   x  x  x  x   x  x  x  x  F000-FFFF   FXXX* 4K ROM
-
-    6802/6808 Sound
-
-     0  0  0  x   x  x  x  x   0  x  x  x   x  x  x  x  0000-007F   128 bytes RAM
-     0  0  1  x   x  x  x  x   x  x  x  x   x  x  x  x  2000-3FFF   CS PIA IC4
-     1  1  1  x   x  x  x  x   x  x  x  x   x  x  x  x  E000-FFFF   8K ROM
-
-***************************************************************************/
+/*
+ * Williams 6809 system
+ *
+ * driver by Michael Soderstrom, Marc LaFontaine, Aaron Giles
+ *
+ * Games supported:
+ *     * Defender
+ *     * Mayday
+ *     * Colony 7
+ *     * Stargate
+ *     * Robotron
+ *     * Joust
+ *     * Bubbles
+ *     * Splat!
+ *     * Sinistar
+ *     * PlayBall!
+ *     * Blaster
+ *     * Mystic Marathon
+ *     * Turkey Shoot
+ *     * Inferno
+ *     * Joust 2
+ *     * Lotto Fun
+ *
+ * video-decoder proms added for Defender,Stargate,Robotron,Joust,Sinistar,
+ * Bubbles, etc. by HIGHWAYMAN, all decoder proms are 512x8.
+ * defender original pcb's used a single prom(decoder1).
+ * newer defender pcb's used 2 proms(decoder2,decoder3) this was to allow
+ * video inversion for the coctail table, decoders 1 & 2 are the same code.
+ * white was first romset, then green/blue the only difference was the chips used,
+ * the final version was red, only red can run in a coctail table.
+ * (red also has *much* improved enemy AI and is harder to play)
+ * Colony7 uses a different chip for decoder2(cs10), but decoder3 is the same.
+ * early stargate pcb's used decoder4, and decoder5.
+ * newer stargate pcb's and the other games on that hardware used decoder4 and decoder6
+ * this was probably just to fix a minor bug in decoder5.
+ * Blaster uses decoder4 and decoder6 and 2 other proms.
+ * if i could find more proms i would clean this up into a table - maybe later.
+ *
+ * Blitter (Stargate and Defender do not have blitter)
+ *
+ * CA00 start_blitter    Each bits has a function
+ *       1000 0000 Do not process half the byte 4-7
+ *       0100 0000 Do not process half the byte 0-3
+ *       0010 0000 Shift the shape one pixel right (to display a shape on an odd pixel)
+ *       0001 0000 Remap, if shape != 0 then pixel = mask
+ *       0000 1000 Source  1 = take source 0 = take Mask only
+ *       0000 0100 ?
+ *       0000 0010 Transparent
+ *       0000 0001
+ * CA01 blitter_mask     Not really a mask, more a remap color, see Blitter
+ * CA02 blitter_source   hi
+ * CA03 blitter_source   lo
+ * CA04 blitter_dest     hi
+ * CA05 blitter_dest     lo
+ * CA06 blitter_w_h      H  Do a XOR with 4 to have the real value (Except Splat)
+ * CA07 blitter_w_h      W  Do a XOR with 4 to have the real value (Except Splat)
+ *
+ * CB00 6 bits of the video counters bits 2-7
+ *
+ * CBFF watchdog
+ *
+ * CC00-CFFF 1K X 4 CMOS ram battery backed up (8 bits on Sinistar)
+ *
+ * Blaster Bubbles Joust Robotron Sinistar Splat Stargate
+ *
+ * 0000-8FFF ROM   (for Blaster, 0000-3FFF is a bank of 12 ROMs)
+ * 0000-97FF Video  RAM Bank switched with ROM (96FF for Blaster)
+ * 9800-BFFF RAM
+ *     0xBB00 Blaster only, Color 0 for each line (256 entry)
+ *     0xBC00 Blaster only, Color 0 flags, latch color only if bit 0 = 1 (256 entry)
+ *         Do something else with the bit 1, I do not know what
+ * C000-CFFF I/O
+ * D000-FFFF ROM
+ *
+ * c000-C00F color_registers  (16 bytes of BBGGGRRR)
+ *
+ * c804 widget_pia_dataa (widget = I/O board)
+ * c805 widget_pia_ctrla
+ * c806 widget_pia_datab
+ * c807 widget_pia_ctrlb (CB2 select between player 1 and player 2
+ *                controls if Table or Joust)
+ *       bits 5-3 = 110 = player 2
+ *       bits 5-3 = 111 = player 1
+ *
+ * c80c rom_pia_dataa
+ * c80d rom_pia_ctrla
+ * c80e rom_pia_datab
+ *       bit 0 \
+ *       bit 1 |
+ *       bit 2 |-6 bits to sound board
+ *       bit 3 |
+ *       bit 4 |
+ *       bit 5 /
+ *       bit 6 \
+ *       bit 7 /Plus CA2 and CB2 = 4 bits to drive the LED 7 segment
+ * c80f rom_pia_ctrlb
+ *
+ * C900 rom_enable_scr_ctrl  Switch between video ram and rom at 0000-97FF
+ *
+ * C940 Blaster only: Select bank in the color Prom for color remap
+ * C980 Blaster only: Select which ROM is at 0000-3FFF
+ * C9C0 Blaster only: bit 0 = enable the color 0 changing each lines
+ *            bit 1 = erase back each frame
+ *
+ * Robotron
+ * c804 widget_pia_dataa (widget = I/O board)
+ *   bit 0  Move Up
+ *   bit 1  Move Down
+ *   bit 2  Move Left
+ *   bit 3  Move Right
+ *   bit 4  1 Player
+ *   bit 5  2 Players
+ *   bit 6  Fire Up
+ *   bit 7  Fire Down
+ *
+ * c806 widget_pia_datab
+ *   bit 0  Fire Left
+ *   bit 1  Fire Right
+ *   bit 2
+ *   bit 3
+ *   bit 4
+ *   bit 5
+ *   bit 6
+ *   bit 7
+ *
+ * c80c rom_pia_dataa
+ *   bit 0  Auto Up
+ *   bit 1  Advance
+ *   bit 2  Right Coin
+ *   bit 3  High Score Reset
+ *   bit 4  Left Coin
+ *   bit 5  Center Coin
+ *   bit 6  Slam Door Tilt
+ *   bit 7  Hand Shake from sound board
+ *
+ * Joust
+ * c804 widget_pia_dataa (widget = I/O board)
+ *   bit 0  Move Left   player 1/2
+ *   bit 1  Move Right  player 1/2
+ *   bit 2  Flap        player 1/2
+ *   bit 3
+ *   bit 4  2 Player
+ *   bit 5  1 Players
+ *   bit 6
+ *   bit 7
+ *
+ * c806 widget_pia_datab
+ *   bit 0
+ *   bit 1
+ *   bit 2
+ *   bit 3
+ *   bit 4
+ *   bit 5
+ *   bit 6
+ *   bit 7
+ *
+ * c80c rom_pia_dataa
+ *   bit 0  Auto Up
+ *   bit 1  Advance
+ *   bit 2  Right Coin
+ *   bit 3  High Score Reset
+ *   bit 4  Left Coin
+ *   bit 5  Center Coin
+ *   bit 6  Slam Door Tilt
+ *   bit 7  Hand Shake from sound board
+ *
+ * Stargate
+ * c804 widget_pia_dataa (widget = I/O board)
+ *   bit 0  Fire
+ *   bit 1  Thrust
+ *   bit 2  Smart Bomb
+ *   bit 3  HyperSpace
+ *   bit 4  2 Players
+ *   bit 5  1 Player
+ *   bit 6  Reverse
+ *   bit 7  Down
+ *
+ * c806 widget_pia_datab
+ *   bit 0  Up
+ *   bit 1  Inviso
+ *   bit 2
+ *   bit 3
+ *   bit 4
+ *   bit 5
+ *   bit 6
+ *   bit 7  0 = Upright  1 = Table
+ *
+ * c80c rom_pia_dataa
+ *   bit 0  Auto Up
+ *   bit 1  Advance
+ *   bit 2  Right Coin        (High Score Reset in schematics)
+ *   bit 3  High Score Reset  (Left Coin in schematics)
+ *   bit 4  Left Coin         (Center Coin in schematics)
+ *   bit 5  Center Coin       (Right Coin in schematics)
+ *   bit 6  Slam Door Tilt
+ *   bit 7  Hand Shake from sound board
+ *
+ * Splat
+ * c804 widget_pia_dataa (widget = I/O board)
+ *   bit 0  Walk Up
+ *   bit 1  Walk Down
+ *   bit 2  Walk Left
+ *   bit 3  Walk Right
+ *   bit 4  1 Player
+ *   bit 5  2 Players
+ *   bit 6  Throw Up
+ *   bit 7  Throw Down
+ *
+ * c806 widget_pia_datab
+ *   bit 0  Throw Left
+ *   bit 1  Throw Right
+ *   bit 2
+ *   bit 3
+ *   bit 4
+ *   bit 5
+ *   bit 6
+ *   bit 7
+ *
+ * c80c rom_pia_dataa
+ *   bit 0  Auto Up
+ *   bit 1  Advance
+ *   bit 2  Right Coin
+ *   bit 3  High Score Reset
+ *   bit 4  Left Coin
+ *   bit 5  Center Coin
+ *   bit 6  Slam Door Tilt
+ *   bit 7  Hand Shake from sound board
+ *
+ * Blaster
+ * c804 widget_pia_dataa (widget = I/O board)
+ *   bit 0  up/down switch a
+ *   bit 1  up/down switch b
+ *   bit 2  up/down switch c
+ *   bit 3  up/down direction
+ *   bit 4  left/right switch a
+ *   bit 5  left/right switch b
+ *   bit 6  left/right switch c
+ *   bit 7  left/right direction
+ *
+ * c806 widget_pia_datab
+ *   bit 0  Thrust (Panel)
+ *   bit 1  Blast
+ *   bit 2  Thrust (Joystick)
+ *   bit 3
+ *   bit 4  1 Player
+ *   bit 5  2 Player
+ *   bit 6
+ *   bit 7
+ *
+ * c80c rom_pia_dataa
+ *   bit 0  Auto Up
+ *   bit 1  Advance
+ *   bit 2  Right Coin
+ *   bit 3  High Score Reset
+ *   bit 4  Left Coin
+ *   bit 5  Center Coin
+ *   bit 6  Slam Door Tilt
+ *   bit 7  Hand Shake from sound board
+ *
+ * Sinistar
+ * c804 widget_pia_dataa (widget = I/O board)
+ *   bit 0  up/down switch a
+ *   bit 1  up/down switch b
+ *   bit 2  up/down switch c
+ *   bit 3  up/down direction
+ *   bit 4  left/right switch a
+ *   bit 5  left/right switch b
+ *   bit 6  left/right switch c
+ *   bit 7  left/right direction
+ *
+ * c806 widget_pia_datab
+ *   bit 0  Fire
+ *   bit 1  Bomb
+ *   bit 2
+ *   bit 3
+ *   bit 4  1 Player
+ *   bit 5  2 Player
+ *   bit 6
+ *   bit 7
+ *
+ * c80c rom_pia_dataa
+ *   bit 0  Auto Up
+ *   bit 1  Advance
+ *   bit 2  Right Coin
+ *   bit 3  High Score Reset
+ *   bit 4  Left Coin
+ *   bit 5  Center Coin
+ *   bit 6  Slam Door Tilt
+ *   bit 7  Hand Shake from sound board
+ *
+ * Bubbles
+ * c804 widget_pia_dataa (widget = I/O board)
+ *   bit 0  Up
+ *   bit 1  Down
+ *   bit 2  Left
+ *   bit 3  Right
+ *   bit 4  2 Players
+ *   bit 5  1 Player
+ *   bit 6
+ *   bit 7
+ *
+ * c806 widget_pia_datab
+ *   bit 0
+ *   bit 1
+ *   bit 2
+ *   bit 3
+ *   bit 4
+ *   bit 5
+ *   bit 6
+ *   bit 7
+ *
+ * c80c rom_pia_dataa
+ *   bit 0  Auto Up
+ *   bit 1  Advance
+ *   bit 2  Right Coin        (High Score Reset in schematics)
+ *   bit 3  High Score Reset  (Left Coin in schematics)
+ *   bit 4  Left Coin         (Center Coin in schematics)
+ *   bit 5  Center Coin       (Right Coin in schematics)
+ *   bit 6  Slam Door Tilt
+ *   bit 7  Hand Shake from sound board
+ *
+ * Defender
+ * 0000-9800 Video RAM
+ * C000-CFFF ROM (4 banks) + I/O
+ * d000-ffff ROM
+ *
+ * c000-c00f color_registers  (16 bytes of BBGGGRRR)
+ *
+ * C3FC      WatchDog
+ *
+ * C400-C4FF CMOS ram battery backed up
+ *
+ * C800      6 bits of the video counters bits 2-7
+ *
+ * cc00 pia1_dataa (widget = I/O board)
+ *   bit 0  Auto Up
+ *   bit 1  Advance
+ *   bit 2  Right Coin
+ *   bit 3  High Score Reset
+ *   bit 4  Left Coin
+ *   bit 5  Center Coin
+ *   bit 6
+ *   bit 7
+ * cc01 pia1_ctrla
+ *
+ * cc02 pia1_datab
+ *   bit 0 \
+ *   bit 1 |
+ *   bit 2 |-6 bits to sound board
+ *   bit 3 |
+ *   bit 4 |
+ *   bit 5 /
+ *   bit 6 \
+ *   bit 7 /Plus CA2 and CB2 = 4 bits to drive the LED 7 segment
+ * cc03 pia1_ctrlb (CB2 select between player 1 and player 2 controls if Table)
+ *
+ * cc04 pia2_dataa
+ *   bit 0  Fire
+ *   bit 1  Thrust
+ *   bit 2  Smart Bomb
+ *   bit 3  HyperSpace
+ *   bit 4  2 Players
+ *   bit 5  1 Player
+ *   bit 6  Reverse
+ *   bit 7  Down
+ * cc05 pia2_ctrla
+ *
+ * cc06 pia2_datab
+ *   bit 0  Up
+ *   bit 1
+ *   bit 2
+ *   bit 3
+ *   bit 4
+ *   bit 5
+ *   bit 6
+ *   bit 7
+ * cc07 pia2_ctrlb
+ *   Control the IRQ
+ *
+ * d000 Select bank (c000-cfff)
+ *   0 = I/O
+ *   1 = BANK 1
+ *   2 = BANK 2
+ *   3 = BANK 3
+ *   7 = BANK 4
+ *
+ * Mystic Marathon (1983)
+ * Turkey Shoot (1984)
+ * Inferno (1984)
+ * Joust2 Survival of the Fittest (1986)
+ *
+ * All have two boards, a large board with lots of RAM and
+ * three ROMs, and a smaller board with lots of ROMs,
+ * the CPU, the 6821 PIAs, and the two "Special Chip 2"
+ * custom BIT/BLT chips.
+ * Joust 2 has an additional music/speech board that has a
+ * 68B09E CPU, 68B21 PIA, Harris 55564-5 CVSD, and a YM2151.
+ *
+ * Contact Michael Soderstrom (ichael@geocities.com) if you
+ * have any additional information or corrections.
+ *
+ * Memory Map:
+ *
+ * 15 14 13 12  11 10  9  8   7  6  5  4   3  2  1  0
+ *  x  x  x  x   x  x  x  x   x  x  x  x   x  x  x  x  0000-BFFF   48K DRAM
+ *
+ *  0  0  0  x   x  x  x  x   x  x  x  x   x  x  x  x  0000-1FFF   8K ROM
+ *  0  0  1  x   x  x  x  x   x  x  x  x   x  x  x  x  2000-3FFF   8K ROM
+ *  0  1  0  x   x  x  x  x   x  x  x  x   x  x  x  x  4000-5FFF   8K ROM
+ *  0  1  1  x   x  x  x  x   x  x  x  x   x  x  x  x  6000-7FFF   8K ROM
+ *
+ *  1  0  0  0   x  x  x  x   x  x  x  x   x  x  x  x  8000-8FFF   EN_COLOR* (PAGE3 only)
+ *
+ *  0  x  x  x   x  x  x  x   x  x  x  x   x  x  x  x  0000-7FFF   OE_DRAM* (PAGE0 and read only) or:
+ *  1  0  x  x   x  x  x  x   x  x  x  x   x  x  x  x  9000-BFFF   OE_DRAM* (!EN COLOR and read only)
+ *
+ *  1  1  0  0   x  x  x  x   x  x  x  x   x  x  x  x  C000-CFFF   I/O:
+ *  1  1  0  0   0  x  x  x   x  x  x  x   x  x  x  x  C000-C7FF   MAP_EN*
+ *  1  1  0  0   1  0  0  0   0  x  x  x   x  x  x  x  C800-C87F   CS_PAGE
+ *  1  1  0  0   1  0  0  0   1  x  x  x   x  x  x  x  C880-C87F   CS_INT* (blitter)
+ *  1  1  0  0   1  0  0  1   0  x  x  x   x  x  x  x  C900-C97F   CS_WDOG* (data = 0x14)
+ *  1  1  0  0   1  0  0  1   1  x  x  x   x  x  x  x  C980-C9FF   CS_PIA
+ *  1  1  0  0   1  0  0  1   1  x  x  x   0  0  x  x  C980-C983   PIA IC5
+ *  1  1  0  0   1  0  0  1   1  x  x  x   0  1  x  x  C984-C987   PIA IC6
+ *  1  1  0  0   1  0  0  1   1  x  x  x   1  1  x  x  C98C        7 segment LED
+ *
+ *  1  1  0  0   1  0  1  1   0  0  0  x   x  x  x  x  CB00-CB1F   CK_FG
+ *  1  1  0  0   1  0  1  1   0  0  1  x   x  x  x  x  CB20-CB3F   CK_BG
+ *  1  1  0  0   1  0  1  1   0  1  0  x   x  x  x  x  CB40-CB5F   CK_SCL
+ *  1  1  0  0   1  0  1  1   0  1  1  x   x  x  x  x  CB60-CB7F   CK_SCH
+ *  1  1  0  0   1  0  1  1   1  0  0  x   x  x  x  x  CB80-CB9F   FLIP clk
+ *  1  1  0  0   1  0  1  1   1  0  1  x   x  x  x  x  CBA0-CBBF   DMA_WRINH clk
+ *
+ *  1  1  0  0   1  0  1  1   1  1  1  0   x  x  x  x  CBE0-CBEF   EN VPOS*
+ *
+ *  1  1  0  0   1  1  0  0   x  x  x  x   x  x  x  x  CC00-CCFF   1Kx4 CMOS RAM MEM_PROT protected
+ *  1  1  0  0   1  1  x  x   x  x  x  x   x  x  x  x  CD00-CFFF             not MEM_PROT protected
+ *
+ *  Mystic Marathon/Inferno:
+ *  1  1  0  1   0  x  x  x   x  x  x  x   x  x  x  x  D000-D7FF   SRAM0*
+ *  1  1  0  1   1  x  x  x   x  x  x  x   x  x  x  x  D800-DFFF   SRAM1*
+ *  1  1  1  0   x  x  x  x   x  x  x  x   x  x  x  x  E000-EFFF   EXXX* 4K ROM
+ *  1  1  1  1   x  x  x  x   x  x  x  x   x  x  x  x  F000-FFFF   FXXX* 4K ROM
+ *
+ *  Turkey Shoot/Joust2:
+ *  1  1  0  1   x  x  x  x   x  x  x  x   x  x  x  x  D000-DFFF   DXXX* 4K ROM
+ *  1  1  1  0   x  x  x  x   x  x  x  x   x  x  x  x  E000-EFFF   EXXX* 4K ROM
+ *  1  1  1  1   x  x  x  x   x  x  x  x   x  x  x  x  F000-FFFF   FXXX* 4K ROM
+ *
+ * 6802/6808 Sound
+ *
+ *  0  0  0  x   x  x  x  x   0  x  x  x   x  x  x  x  0000-007F   128 bytes RAM
+ *  0  0  1  x   x  x  x  x   x  x  x  x   x  x  x  x  2000-3FFF   CS PIA IC4
+ *  1  1  1  x   x  x  x  x   x  x  x  x   x  x  x  x  E000-FFFF   8K ROM
+ */
 
 #include "driver.h"
 #include "machine/6821pia.h"
@@ -504,12 +467,6 @@
 #define SOUND_CLOCK			(3579000)
 
 
-
-/*************************************
- *
- *  Defender memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( defender_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_RAM AM_BASE(&williams_videoram)
@@ -540,12 +497,6 @@ void defender_install_io_space(void)
 
 
 
-/*************************************
- *
- *  General Williams memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( williams_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x8fff) AM_READWRITE(MRA8_BANK1, MWA8_RAM) AM_BASE(&williams_videoram)
 	AM_RANGE(0x9000, 0xbfff) AM_RAM
@@ -561,12 +512,6 @@ static ADDRESS_MAP_START( williams_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Blaster memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( blaster_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_READWRITE(MRA8_BANK1, MWA8_RAM) AM_BASE(&williams_videoram)
@@ -589,12 +534,6 @@ static ADDRESS_MAP_START( blaster_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Later Williams memory handlers
- *
- *************************************/
 
 static ADDRESS_MAP_START( williams2_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READWRITE(MRA8_BANK1, MWA8_RAM) AM_BASE(&williams_videoram)
@@ -619,12 +558,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Sound board memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( defender_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x007f) AM_RAM		/* internal RAM */
 	AM_RANGE(0x0400, 0x0403) AM_MIRROR(0x8000) AM_READWRITE(pia_2_r, pia_2_w)
@@ -641,12 +574,6 @@ ADDRESS_MAP_END
 
 
 
-/*************************************
- *
- *  Later sound board memory handlers
- *
- *************************************/
-
 static ADDRESS_MAP_START( williams2_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x007f) AM_RAM		/* internal RAM */
 	AM_RANGE(0x0080, 0x00ff) AM_RAM		/* MC6810 RAM */
@@ -655,12 +582,6 @@ static ADDRESS_MAP_START( williams2_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 
-
-/*************************************
- *
- *  Port definitions
- *
- *************************************/
 
 INPUT_PORTS_START( defender )
 	PORT_START_TAG("IN0")
@@ -794,7 +715,7 @@ INPUT_PORTS_START( jin )
 	PORT_DIPNAME( 0x01, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unknown ) ) // coins don't work if you change this..
+	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unknown ) ) /* coins don't work if you change this.. */
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unknown ) )
@@ -803,7 +724,7 @@ INPUT_PORTS_START( jin )
 	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_COIN1 ) // where is coin 2?
+	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_COIN1 ) /* where is coin 2? */
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -1226,9 +1147,9 @@ INPUT_PORTS_START( lottofun )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_COIN2 )
 	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_NAME("High Score Reset") PORT_CODE(KEYCODE_9)
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_COIN1 )
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN ) // COIN1.5? :)
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* COIN1.5? :) */
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_TILT )
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL ) // Sound board handshake
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL ) /* Sound board handshake */
 INPUT_PORTS_END
 
 
@@ -1363,12 +1284,6 @@ INPUT_PORTS_END
 
 
 
-/*************************************
- *
- *  Graphics definitions
- *
- *************************************/
-
 static const gfx_layout williams2_layout =
 {
 	24, 16,
@@ -1392,12 +1307,6 @@ static const gfx_decode williams2_gfxdecodeinfo[] =
 };
 
 
-
-/*************************************
- *
- *  Machine driver
- *
- *************************************/
 
 static MACHINE_DRIVER_START( defender )
 
@@ -1431,7 +1340,7 @@ static MACHINE_DRIVER_START( defender )
 MACHINE_DRIVER_END
 
 
-static MACHINE_DRIVER_START( jin ) // needs a different screen size or the credit text is clipped
+static MACHINE_DRIVER_START( jin ) /* needs a different screen size or the credit text is clipped */
 	/* basic machine hardware */
 	MDRV_IMPORT_FROM(defender)
 	MDRV_SCREEN_SIZE(316, 256)
@@ -1556,12 +1465,6 @@ MACHINE_DRIVER_END
 
 
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START( defender )
 	ROM_REGION( 0x19000, REGION_CPU1, 0 )
 	ROM_LOAD( "defend.1",     0x0d000, 0x0800, CRC(c3e52d7e) SHA1(a57f5278ffe44248fc73f9925d107f4024ad981a) )
@@ -1641,32 +1544,32 @@ ROM_END
 
 ROM_START( tornado1 )
 	ROM_REGION( 0x19000, REGION_CPU1, 0 )
-	ROM_LOAD( "torna1.bin", 0x0d000, 0x1000, CRC(706a24bd) SHA1(60cef3d4f7204eff42de2c08244863e83bc842b4) ) // same as defndjeu 15
+	ROM_LOAD( "torna1.bin", 0x0d000, 0x1000, CRC(706a24bd) SHA1(60cef3d4f7204eff42de2c08244863e83bc842b4) ) /* same as defndjeu 15 */
 	ROM_LOAD( "torna3.bin", 0x0e000, 0x1000, CRC(a79213b2) SHA1(ff9a59cb1d28af396a7b93df82a4bb825581bcce) )
 	ROM_LOAD( "torna4.bin", 0x0f000, 0x1000, CRC(f96d3d26) SHA1(42a1add3c39c1376aa3292c9b85346bb480d329d) )
 	ROM_LOAD( "tornc4.bin", 0x10000, 0x1000, CRC(e30f4c00) SHA1(afdf1877ae52bc027c4cd4a31b861aa50321a094) )
 	ROM_LOAD( "tornb3.bin", 0x11000, 0x1000, CRC(0e3fef55) SHA1(d0350c36971b523aa490b29b64345f3777019a8d) )
 	ROM_LOAD( "tornb1.bin", 0x12000, 0x1000, CRC(f2bef850) SHA1(78e50c790e3a8ebc4b65f2d827be8bd375bf4ef4) )
-	ROM_LOAD( "tornb4.bin", 0x16000, 0x1000, CRC(e99d5679) SHA1(b4344a32aed6cc64284661c03993a59718289c82) ) // same as defndjeu 18
+	ROM_LOAD( "tornb4.bin", 0x16000, 0x1000, CRC(e99d5679) SHA1(b4344a32aed6cc64284661c03993a59718289c82) ) /* same as defndjeu 18 */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )
 	ROM_LOAD( "tornb6.bin", 0xf800, 0x0800, CRC(3685e033) SHA1(74d16675d9c16a6ea3af09cfbc20c3d6b0ab2311) )
-	ROM_CONTINUE ( 0x000, 0x800 ) // cut rom instead?
+	ROM_CONTINUE ( 0x000, 0x800 ) /* cut rom instead? */
 ROM_END
 
 /* I suspect this one is a bad dump */
 ROM_START( tornado2 )
 	ROM_REGION( 0x19000, REGION_CPU1, 0 )
-	ROM_LOAD( "tto15.bin", 0x0d000, 0x1000, BAD_DUMP CRC(910ac603) SHA1(33705b5ce4242a5865a8b4ecf27aa9e656067ea3) ) //  1ST AND 2ND HALF IDENTICAL
+	ROM_LOAD( "tto15.bin", 0x0d000, 0x1000, BAD_DUMP CRC(910ac603) SHA1(33705b5ce4242a5865a8b4ecf27aa9e656067ea3) ) /* 1ST AND 2ND HALF IDENTICAL */
 	ROM_LOAD( "to16.bin",  0x0e000, 0x1000, BAD_DUMP CRC(46ccd582) SHA1(4f74edb2c48273fce0531b7de54fd7eb925bf3df) )
 	ROM_LOAD( "tto17.bin", 0x0f000, 0x1000, BAD_DUMP CRC(faa3613c) SHA1(79014de2021cd73525ecfe0e8d3e7da25e9ee1f3) )
-	ROM_LOAD( "to21.bin",  0x10000, 0x1000, CRC(e30f4c00) SHA1(afdf1877ae52bc027c4cd4a31b861aa50321a094) ) // same as tornado1 tornc4.bin
-	ROM_LOAD( "to20.bin",  0x11000, 0x1000, CRC(e90bdcb2) SHA1(591fbad03bfaf371a865d81982c03402acdf0421) ) //  1ST AND 2ND HALF IDENTICAL
+	ROM_LOAD( "to21.bin",  0x10000, 0x1000, CRC(e30f4c00) SHA1(afdf1877ae52bc027c4cd4a31b861aa50321a094) ) /* same as tornado1 tornc4.bin */
+	ROM_LOAD( "to20.bin",  0x11000, 0x1000, CRC(e90bdcb2) SHA1(591fbad03bfaf371a865d81982c03402acdf0421) ) /* 1ST AND 2ND HALF IDENTICAL */
 	ROM_LOAD( "to19.bin",  0x12000, 0x1000, CRC(42885b4f) SHA1(759319f84ea2cec6808d744d190062a7105d7efc) )
-	ROM_LOAD( "to18.bin",  0x16000, 0x1000, CRC(c15ffc03) SHA1(9093a8079b21484a999c965346accdbed91d0273) ) //  1ST AND 2ND HALF IDENTICAL
+	ROM_LOAD( "to18.bin",  0x16000, 0x1000, CRC(c15ffc03) SHA1(9093a8079b21484a999c965346accdbed91d0273) ) /* 1ST AND 2ND HALF IDENTICAL */
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )
-	ROM_LOAD( "to_s.bin",  0xf800, 0x0800, CRC(cb79ae42) SHA1(d22bef68ef62aa012f1919338a33621138c2278b) ) // same as defndjeu s
+	ROM_LOAD( "to_s.bin",  0xf800, 0x0800, CRC(cb79ae42) SHA1(d22bef68ef62aa012f1919338a33621138c2278b) ) /* same as defndjeu s */
 ROM_END
 
 ROM_START( zero )
@@ -2523,12 +2426,6 @@ ROM_END
 
 
 
-/*************************************
- *
- *  Configuration macros
- *
- *************************************/
-
 #define CONFIGURE_BLITTER(x,c) \
 	williams_blitter_config = x; \
 	williams_blitter_clip_address = c
@@ -2542,12 +2439,6 @@ ROM_END
 	pia_config(2, PIA_STANDARD_ORDERING, &c)
 
 
-
-/*************************************
- *
- *  Defender hardware driver init
- *
- *************************************/
 
 static DRIVER_INIT( defender )
 {
@@ -2580,12 +2471,6 @@ static DRIVER_INIT( mayday )
 }
 
 
-
-/*************************************
- *
- *  Standard hardware driver init
- *
- *************************************/
 
 static DRIVER_INIT( stargate )
 {
@@ -2702,12 +2587,6 @@ static DRIVER_INIT( lottofun )
 
 
 
-/*************************************
- *
- *  2nd gen hardware driver init
- *
- *************************************/
-
 static DRIVER_INIT( mysticm )
 {
 	CONFIGURE_BLITTER(WILLIAMS_BLITTER_SC02, 0x9000);
@@ -2753,19 +2632,13 @@ static DRIVER_INIT( joust2 )
 
 
 
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
-
 /* Defender hardware games */
 GAME( 1980, defender, 0,        defender, defender, defender, ROT0,   "Williams", "Defender (Red label)", GAME_SUPPORTS_SAVE )
 GAME( 1980, defendg,  defender, defender, defender, defender, ROT0,   "Williams", "Defender (Green label)", GAME_SUPPORTS_SAVE )
 GAME( 1980, defendw,  defender, defender, defender, defender, ROT0,   "Williams", "Defender (White label)", GAME_SUPPORTS_SAVE )
 GAME( 1980, defndjeu, defender, defender, defender, defndjeu, ROT0,   "Jeutel", "Defender (bootleg)", GAME_NOT_WORKING | GAME_SUPPORTS_SAVE )
 GAME( 1980, tornado1, defender, defender, defender, defndjeu, ROT0,   "Jeutel", "Tornado (bootleg set 1)", GAME_SUPPORTS_SAVE )
-GAME( 1980, tornado2, defender, defender, defender, defndjeu, ROT0,   "Jeutel", "Tornado (bootleg set 2)", GAME_NOT_WORKING | GAME_SUPPORTS_SAVE ) // bad dump?
+GAME( 1980, tornado2, defender, defender, defender, defndjeu, ROT0,   "Jeutel", "Tornado (bootleg set 2)", GAME_NOT_WORKING | GAME_SUPPORTS_SAVE ) /* bad dump? */
 GAME( 1980, zero,     defender, defender, defender, defndjeu, ROT0,   "Jeutel", "Zero", GAME_SUPPORTS_SAVE )
 GAME( 1980, defcmnd,  defender, defender, defender, defender, ROT0,   "bootleg", "Defense Command (set 1)", GAME_SUPPORTS_SAVE )
 GAME( 1981, defence,  defender, defender, defender, defender, ROT0,   "Outer Limits", "Defence Command", GAME_SUPPORTS_SAVE )

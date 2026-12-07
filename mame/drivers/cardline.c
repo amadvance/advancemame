@@ -1,25 +1,21 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
 /*
-************************************
- Card Line
- preliminary driver by Tomasz Slanina
- analog[at]op[dot]pl
-
-
- SIEMENS 80C32
-
- MC6845P
-
- GM76C88 x3 (8K x 8)
- K-665 9546
-
- STARS B2072 9629
-
- XTAL 12 MHz, 4 MHz
-
-************************************
-*/
+ * Card Line
+ * preliminary driver by Tomasz Slanina
+ * analog[at]op[dot]pl
+ *
+ * SIEMENS 80C32
+ *
+ * MC6845P
+ *
+ * GM76C88 x3 (8K x 8)
+ * K-665 9546
+ *
+ * STARS B2072 9629
+ *
+ * XTAL 12 MHz, 4 MHz
+ */
 
 #include "driver.h"
 #include "cpu/i8051/i8051.h"
@@ -83,8 +79,8 @@ static READ8_HANDLER(myread)
 static ADDRESS_MAP_START( mem_data, ADDRESS_SPACE_DATA, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_RAM
 	AM_RANGE(0x2003, 0x2003) AM_READ(input_port_0_r)
-	AM_RANGE(0x2005, 0x2005) AM_READ(myread) //AM_READ(input_port_1_r)//coin + test
-	AM_RANGE(0x2006, 0x2006) AM_READ(input_port_2_r) //counters (status?) see input ports for more details
+	AM_RANGE(0x2005, 0x2005) AM_READ(myread) /* AM_READ(input_port_1_r)//coin + test */
+	AM_RANGE(0x2006, 0x2006) AM_READ(input_port_2_r) /* counters (status?) see input ports for more details */
 	AM_RANGE(0x2007, 0x2008) AM_NOP
 	AM_RANGE(0x2080, 0x213f) AM_NOP
 	AM_RANGE(0x2400, 0x2400) AM_NOP
@@ -134,19 +130,19 @@ INPUT_PORTS_START( cardline )
 	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) ) //bookeeping
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) ) /* bookeeping */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) ) //test
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) ) /* test */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) ) //payout
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) ) /* payout */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )
@@ -154,28 +150,28 @@ INPUT_PORTS_START( cardline )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START      /* IN2 */
-	PORT_DIPNAME( 0x01, 0x00, "2-0" )						//coin in counter
+	PORT_DIPNAME( 0x01, 0x00, "2-0" )						/* coin in counter */
 	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unknown ) ) //"wirtaufbuhung" counter
+	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Unknown ) ) /* "wirtaufbuhung" counter */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) )//lamps
+	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unknown ) ) /* lamps */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) )//coin out counter
+	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unknown ) ) /* coin out counter */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) )//"wirtauszahlung" counter
+	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) ) /* "wirtauszahlung" counter */
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) )// auswurfeinheit
+	PORT_DIPNAME( 0x80, 0x00, DEF_STR( Unknown ) ) /* auswurfeinheit */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -258,12 +254,6 @@ static MACHINE_DRIVER_START( cardline )
 
 MACHINE_DRIVER_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
 ROM_START( cardline )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "dns0401.u23",   0x0000, 0x10000, CRC(5bbaf5c1) SHA1(70972a744c5981b01a46799a7fd1b0a600489264) )
@@ -272,7 +262,7 @@ ROM_START( cardline )
 	ROM_LOAD16_BYTE( "u38cll01.u38",   0x000001, 0x80000, CRC(12f62496) SHA1(b89eaf09e76c5c42588bf9c8c23190347635cc83) )
 	ROM_LOAD16_BYTE( "u39cll01.u39",   0x000000, 0x80000, CRC(fcfa703e) SHA1(9230ad9df02140f3a6c38b24558548a888b23412) )
 
-	ROM_REGION( 0x40000,  REGION_SOUND1, 0 ) // OKI samples
+	ROM_REGION( 0x40000,  REGION_SOUND1, 0 ) /* OKI samples */
 	ROM_LOAD( "3a.u3",   0x0000, 0x40000, CRC(9fa543c5) SHA1(a22396cb341ca4a3f0dd23719620a219c91e0e9d) )
 
 	ROM_REGION( 0x0200,  REGION_PROMS, 0 )

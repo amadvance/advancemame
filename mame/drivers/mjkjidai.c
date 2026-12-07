@@ -1,27 +1,25 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-Mahjong Kyou Jidai     (c)1986 Sanritsu
-
-CPU :Z80
-Sound   :SN76489*2 CUSTOM
-OSC :10MHz ??MHz
-
-driver by Nicola Salmoria
-
-TODO:
-- Dip switches.
-
-- Several imperfections with sprites rendering:
-  - some sprites are misplaced by 1pixel vertically
-  - during the tile distribution at the beginning of a match, there's something
-    wrong with the stacks moved around, they aremisaligned and something is
-    missing.
-
-- unknown reads from port 01. Only the top two bits seem to be used.
-
-***************************************************************************/
+/*
+ * Mahjong Kyou Jidai     (c)1986 Sanritsu
+ *
+ * CPU :Z80
+ * Sound   :SN76489*2 CUSTOM
+ * OSC :10MHz ??MHz
+ *
+ * driver by Nicola Salmoria
+ *
+ * TODO:
+ * - Dip switches.
+ *
+ * - Several imperfections with sprites rendering:
+ *   - some sprites are misplaced by 1pixel vertically
+ *   - during the tile distribution at the beginning of a match, there's something
+ *     wrong with the stacks moved around, they aremisaligned and something is
+ *     missing.
+ *
+ * - unknown reads from port 01. Only the top two bits seem to be used.
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -164,17 +162,17 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xc000, 0xcfff) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0xd000, 0xdfff) AM_WRITE(MWA8_RAM) AM_BASE(&nvram) AM_SIZE(&nvram_size)	// cleared and initialized on startup if bit 6 if port 00 is 0
-	AM_RANGE(0xe000, 0xe01f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram)	// shared with tilemap ram
-	AM_RANGE(0xe800, 0xe81f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram_2)	// shared with tilemap ram
-	AM_RANGE(0xf000, 0xf01f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram_3)	// shared with tilemap ram
+	AM_RANGE(0xd000, 0xdfff) AM_WRITE(MWA8_RAM) AM_BASE(&nvram) AM_SIZE(&nvram_size)	/* cleared and initialized on startup if bit 6 if port 00 is 0 */
+	AM_RANGE(0xe000, 0xe01f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram)	/* shared with tilemap ram */
+	AM_RANGE(0xe800, 0xe81f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram_2)	/* shared with tilemap ram */
+	AM_RANGE(0xf000, 0xf01f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram_3)	/* shared with tilemap ram */
 	AM_RANGE(0xe000, 0xf7ff) AM_WRITE(mjkjidai_videoram_w) AM_BASE(&mjkjidai_videoram)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x00, 0x00) AM_READ(keyboard_r)
-	AM_RANGE(0x01, 0x01) AM_READ(MRA8_NOP)	// ???
+	AM_RANGE(0x01, 0x01) AM_READ(MRA8_NOP)	/* ??? */
 	AM_RANGE(0x02, 0x02) AM_READ(input_port_2_r)
 	AM_RANGE(0x11, 0x11) AM_READ(input_port_0_r)
 	AM_RANGE(0x12, 0x12) AM_READ(input_port_1_r)
@@ -183,7 +181,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x01, 0x02) AM_WRITE(keyboard_select_w)
-	AM_RANGE(0x10, 0x10) AM_WRITE(mjkjidai_ctrl_w)	// rom bank, coin counter, flip screen etc
+	AM_RANGE(0x10, 0x10) AM_WRITE(mjkjidai_ctrl_w)	/* rom bank, coin counter, flip screen etc */
 	AM_RANGE(0x20, 0x20) AM_WRITE(SN76496_0_w)
 	AM_RANGE(0x30, 0x30) AM_WRITE(SN76496_1_w)
 	AM_RANGE(0x40, 0x40) AM_WRITE(adpcm_w)
@@ -247,7 +245,7 @@ INPUT_PORTS_START( mjkjidai )
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(2)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE )	// service mode
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_SERVICE )	/* service mode */
 	PORT_DIPNAME( 0x20, 0x20, "Statistics" )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -255,7 +253,7 @@ INPUT_PORTS_START( mjkjidai )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START4 )
 
 	PORT_START
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_TILT )	// reinitialize NVRAM and reset the game
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_TILT )	/* reinitialize NVRAM and reset the game */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 )
 
 	/* player 2 inputs (same as player 1) */
@@ -391,12 +389,6 @@ static MACHINE_DRIVER_START( mjkjidai )
 MACHINE_DRIVER_END
 
 
-
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
 
 ROM_START( mjkjidai )
 	ROM_REGION( 0x1c000, REGION_CPU1, 0 )

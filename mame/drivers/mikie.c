@@ -1,22 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Allard van der Bas
-/***************************************************************************
-
-Mikie memory map (preliminary)
-
-driver by Allard Van Der Bas
-
-
-MAIN BOARD:
-2800-288f Sprite RAM (288f, not 287f - quite unusual)
-3800-3bff Color RAM
-3c00-3fff Video RAM
-4000-5fff ROM (?)
-5ff0      Watchdog (?)
-6000-ffff ROM
-
-
-***************************************************************************/
+/*
+ * Mikie memory map (preliminary)
+ *
+ * driver by Allard Van Der Bas
+ *
+ * MAIN BOARD:
+ * 2800-288f Sprite RAM (288f, not 287f - quite unusual)
+ * 3800-3bff Color RAM
+ * 3c00-3fff Video RAM
+ * 4000-5fff ROM (?)
+ * 5ff0      Watchdog (?)
+ * 6000-ffff ROM
+ */
 
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
@@ -31,8 +27,9 @@ extern PALETTE_INIT( mikie );
 extern VIDEO_START( mikie );
 extern VIDEO_UPDATE( mikie );
 
-/* Read/Write Handlers */
-
+/**
+ * Read/Write Handlers
+ */
 static READ8_HANDLER( mikie_sh_timer_r )
 {
 	int clock;
@@ -50,7 +47,7 @@ static WRITE8_HANDLER( mikie_sh_irqtrigger_w )
 
 	if (last == 0 && data == 1)
 	{
-		// setting bit 0 low then high triggers IRQ on the sound CPU
+		/* setting bit 0 low then high triggers IRQ on the sound CPU */
 		cpunum_set_input_line_and_vector(1, 0, HOLD_LINE, 0xff);
 	}
 
@@ -72,7 +69,7 @@ static ADDRESS_MAP_START( mikie_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x2007, 0x2007) AM_WRITE(interrupt_enable_w)
 	AM_RANGE(0x2100, 0x2100) AM_WRITE(watchdog_reset_w)
 	AM_RANGE(0x2200, 0x2200) AM_WRITE(mikie_palettebank_w)
-	AM_RANGE(0x2300, 0x2300) AM_WRITENOP	// ???
+	AM_RANGE(0x2300, 0x2300) AM_WRITENOP	/* ??? */
 	AM_RANGE(0x2400, 0x2400) AM_READWRITE(input_port_0_r, soundlatch_w)
 	AM_RANGE(0x2401, 0x2401) AM_READ(input_port_1_r)
 	AM_RANGE(0x2402, 0x2402) AM_READ(input_port_2_r)
@@ -83,21 +80,21 @@ static ADDRESS_MAP_START( mikie_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x2890, 0x37ff) AM_RAM
 	AM_RANGE(0x3800, 0x3bff) AM_RAM AM_WRITE(mikie_colorram_w) AM_BASE(&colorram)
 	AM_RANGE(0x3c00, 0x3fff) AM_RAM AM_WRITE(mikie_videoram_w) AM_BASE(&videoram)
-	AM_RANGE(0x4000, 0x5fff) AM_ROM	// Machine checks for extra rom
+	AM_RANGE(0x4000, 0x5fff) AM_ROM	/* Machine checks for extra rom */
 	AM_RANGE(0x6000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_ROM
 	AM_RANGE(0x4000, 0x43ff) AM_RAM
-	AM_RANGE(0x8000, 0x8000) AM_WRITENOP	// sound command latch
-	AM_RANGE(0x8001, 0x8001) AM_WRITENOP	// ???
-	AM_RANGE(0x8002, 0x8002) AM_WRITE(SN76496_0_w)	// trigger read of latch
+	AM_RANGE(0x8000, 0x8000) AM_WRITENOP	/* sound command latch */
+	AM_RANGE(0x8001, 0x8001) AM_WRITENOP	/* ??? */
+	AM_RANGE(0x8002, 0x8002) AM_WRITE(SN76496_0_w)	/* trigger read of latch */
 	AM_RANGE(0x8003, 0x8003) AM_READ(soundlatch_r)
-	AM_RANGE(0x8004, 0x8004) AM_WRITE(SN76496_1_w)	// trigger read of latch
+	AM_RANGE(0x8004, 0x8004) AM_WRITE(SN76496_1_w)	/* trigger read of latch */
 	AM_RANGE(0x8005, 0x8005) AM_READ(mikie_sh_timer_r)
-	AM_RANGE(0x8079, 0x8079) AM_WRITENOP	// ???
-	AM_RANGE(0xa003, 0xa003) AM_WRITENOP	// ???
+	AM_RANGE(0x8079, 0x8079) AM_WRITENOP	/* ??? */
+	AM_RANGE(0xa003, 0xa003) AM_WRITENOP	/* ??? */
 ADDRESS_MAP_END
 
 /* Input Ports */
@@ -247,19 +244,19 @@ static const gfx_decode gfxdecodeinfo[] =
 /* Machine Driver */
 
 static MACHINE_DRIVER_START( mikie )
-	// basic machine hardware
-	MDRV_CPU_ADD(M6809, 1250000)	// ??? MC68A09E
+	/* basic machine hardware */
+	MDRV_CPU_ADD(M6809, 1250000)	/* ??? MC68A09E */
 	MDRV_CPU_PROGRAM_MAP(mikie_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
-	MDRV_CPU_ADD(Z80, CLK)	// 3.58 MHz
+	MDRV_CPU_ADD(Z80, CLK)	/* 3.58 MHz */
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
@@ -271,7 +268,7 @@ static MACHINE_DRIVER_START( mikie )
 	MDRV_VIDEO_START(mikie)
 	MDRV_VIDEO_UPDATE(mikie)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(SN76496, XTAL/8)
@@ -302,11 +299,11 @@ ROM_START( mikie )
 	ROM_LOAD( "007.h3",  0xc000, 0x4000, CRC(31afc153) SHA1(31ca33f585fddb86131ef61de73e3563fa027455) )
 
 	ROM_REGION( 0x500, REGION_PROMS, 0 )
-	ROM_LOAD( "d19.1i",  0x0000, 0x0100, CRC(8b83e7cf) SHA1(4fce779947f9f318023c7c54a71a4751f6bb8eb1) )	// red component
-	ROM_LOAD( "d21.3i",  0x0100, 0x0100, CRC(3556304a) SHA1(6f4fc3ef6b1b44278e7c8c1034ee4fbef90cf85a) )	// green component
-	ROM_LOAD( "d20.2i",  0x0200, 0x0100, CRC(676a0669) SHA1(14236a831204d52cdf8c2ef318a565d6c5587ce0) )	// blue component
-	ROM_LOAD( "d22.12h", 0x0300, 0x0100, CRC(872be05c) SHA1(1525303589d7ed909bc6e2827fbaa2c16ad4030b) )	// character lookup table
-	ROM_LOAD( "d18.f9",  0x0400, 0x0100, CRC(7396b374) SHA1(fedcc421a61d6623dc9c41b0a3e164efeb50ec7c) )	// sprite lookup table
+	ROM_LOAD( "d19.1i",  0x0000, 0x0100, CRC(8b83e7cf) SHA1(4fce779947f9f318023c7c54a71a4751f6bb8eb1) )	/* red component */
+	ROM_LOAD( "d21.3i",  0x0100, 0x0100, CRC(3556304a) SHA1(6f4fc3ef6b1b44278e7c8c1034ee4fbef90cf85a) )	/* green component */
+	ROM_LOAD( "d20.2i",  0x0200, 0x0100, CRC(676a0669) SHA1(14236a831204d52cdf8c2ef318a565d6c5587ce0) )	/* blue component */
+	ROM_LOAD( "d22.12h", 0x0300, 0x0100, CRC(872be05c) SHA1(1525303589d7ed909bc6e2827fbaa2c16ad4030b) )	/* character lookup table */
+	ROM_LOAD( "d18.f9",  0x0400, 0x0100, CRC(7396b374) SHA1(fedcc421a61d6623dc9c41b0a3e164efeb50ec7c) )	/* sprite lookup table */
 ROM_END
 
 ROM_START( mikiej )
@@ -328,11 +325,11 @@ ROM_START( mikiej )
 	ROM_LOAD( "q07.h3",  0xc000, 0x4000, CRC(15dc093b) SHA1(0b5a5aea25283b8edb7f534fc84b13f5176e26d6) )
 
 	ROM_REGION( 0x500, REGION_PROMS, 0 )
-	ROM_LOAD( "d19.1i",  0x0000, 0x0100, CRC(8b83e7cf) SHA1(4fce779947f9f318023c7c54a71a4751f6bb8eb1) )	// red component
-	ROM_LOAD( "d21.3i",  0x0100, 0x0100, CRC(3556304a) SHA1(6f4fc3ef6b1b44278e7c8c1034ee4fbef90cf85a) )	// green component
-	ROM_LOAD( "d20.2i",  0x0200, 0x0100, CRC(676a0669) SHA1(14236a831204d52cdf8c2ef318a565d6c5587ce0) )	// blue component
-	ROM_LOAD( "d22.12h", 0x0300, 0x0100, CRC(872be05c) SHA1(1525303589d7ed909bc6e2827fbaa2c16ad4030b) )	// character lookup table
-	ROM_LOAD( "d18.f9",  0x0400, 0x0100, CRC(7396b374) SHA1(fedcc421a61d6623dc9c41b0a3e164efeb50ec7c) )	// sprite lookup table
+	ROM_LOAD( "d19.1i",  0x0000, 0x0100, CRC(8b83e7cf) SHA1(4fce779947f9f318023c7c54a71a4751f6bb8eb1) )	/* red component */
+	ROM_LOAD( "d21.3i",  0x0100, 0x0100, CRC(3556304a) SHA1(6f4fc3ef6b1b44278e7c8c1034ee4fbef90cf85a) )	/* green component */
+	ROM_LOAD( "d20.2i",  0x0200, 0x0100, CRC(676a0669) SHA1(14236a831204d52cdf8c2ef318a565d6c5587ce0) )	/* blue component */
+	ROM_LOAD( "d22.12h", 0x0300, 0x0100, CRC(872be05c) SHA1(1525303589d7ed909bc6e2827fbaa2c16ad4030b) )	/* character lookup table */
+	ROM_LOAD( "d18.f9",  0x0400, 0x0100, CRC(7396b374) SHA1(fedcc421a61d6623dc9c41b0a3e164efeb50ec7c) )	/* sprite lookup table */
 ROM_END
 
 ROM_START( mikiehs )
@@ -354,11 +351,11 @@ ROM_START( mikiehs )
 	ROM_LOAD( "i07.h3",  0xc000, 0x4000, CRC(ceeba6ac) SHA1(ca5f715dece88540d9ed0e0146cff09f6868d09f) )
 
 	ROM_REGION( 0x500, REGION_PROMS, 0 )
-	ROM_LOAD( "d19.1i",  0x0000, 0x0100, CRC(8b83e7cf) SHA1(4fce779947f9f318023c7c54a71a4751f6bb8eb1) )	// red component
-	ROM_LOAD( "d21.3i",  0x0100, 0x0100, CRC(3556304a) SHA1(6f4fc3ef6b1b44278e7c8c1034ee4fbef90cf85a) )	// green component
-	ROM_LOAD( "d20.2i",  0x0200, 0x0100, CRC(676a0669) SHA1(14236a831204d52cdf8c2ef318a565d6c5587ce0) )	// blue component
-	ROM_LOAD( "d22.12h", 0x0300, 0x0100, CRC(872be05c) SHA1(1525303589d7ed909bc6e2827fbaa2c16ad4030b) )	// character lookup table
-	ROM_LOAD( "d18.f9",  0x0400, 0x0100, CRC(7396b374) SHA1(fedcc421a61d6623dc9c41b0a3e164efeb50ec7c) )	// sprite lookup table
+	ROM_LOAD( "d19.1i",  0x0000, 0x0100, CRC(8b83e7cf) SHA1(4fce779947f9f318023c7c54a71a4751f6bb8eb1) )	/* red component */
+	ROM_LOAD( "d21.3i",  0x0100, 0x0100, CRC(3556304a) SHA1(6f4fc3ef6b1b44278e7c8c1034ee4fbef90cf85a) )	/* green component */
+	ROM_LOAD( "d20.2i",  0x0200, 0x0100, CRC(676a0669) SHA1(14236a831204d52cdf8c2ef318a565d6c5587ce0) )	/* blue component */
+	ROM_LOAD( "d22.12h", 0x0300, 0x0100, CRC(872be05c) SHA1(1525303589d7ed909bc6e2827fbaa2c16ad4030b) )	/* character lookup table */
+	ROM_LOAD( "d18.f9",  0x0400, 0x0100, CRC(7396b374) SHA1(fedcc421a61d6623dc9c41b0a3e164efeb50ec7c) )	/* sprite lookup table */
 ROM_END
 
 /* Game Drivers */

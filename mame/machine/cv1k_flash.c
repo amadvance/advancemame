@@ -1,13 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Luca Elia
 /*
-license:BSD-3-Clause
-copyright-holders:David Haywood, Luca Elia
-Serial Flash Device
-
-todo: cleanup, refactor etc.
-ghosteo.c is similar?
-*/
+ * license:BSD-3-Clause
+ * copyright-holders:David Haywood, Luca Elia
+ * Serial Flash Device
+ *
+ * todo: cleanup, refactor etc.
+ * ghosteo.c is similar?
+ */
 
 #include "driver.h"
 #include "includes/cv1k.h"

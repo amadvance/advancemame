@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Robbbert
-/***************************************************************************
-
-  jupiter.c
-
-  Functions to emulate the video hardware of the Jupiter Ace.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the Jupiter Ace.
+ */
 
 #include "driver.h"
 #include "vidhrdw/generic.h"

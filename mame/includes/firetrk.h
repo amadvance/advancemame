@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Phil Stroffolino
-/*************************************************************************
-
-Atari Fire Truck + Super Bug + Monte Carlo driver
-
-*************************************************************************/
+/*
+ * Atari Fire Truck + Super Bug + Monte Carlo driver
+ */
 
 #include "sound/discrete.h"
 
@@ -36,12 +34,8 @@ Atari Fire Truck + Super Bug + Monte Carlo driver
 #define GAME_IS_MONTECARLO  (firetrk_game == 3)
 
 
-/*----------- defined in drivers/firetrk.c -----------*/
-
 extern int firetrk_game;
 
-
-/*----------- defined in sndhrdw/firetrk.c -----------*/
 
 WRITE8_HANDLER( firetrk_skid_reset_w );
 WRITE8_HANDLER( firetrk_crash_snd_w );
@@ -55,8 +49,6 @@ extern struct discrete_sound_block firetrk_discrete_interface[];
 extern struct discrete_sound_block superbug_discrete_interface[];
 extern struct discrete_sound_block montecar_discrete_interface[];
 
-
-/*----------- defined in vidhrdw/firetrk.c -----------*/
 
 extern VIDEO_UPDATE( firetrk );
 extern VIDEO_START( firetrk );

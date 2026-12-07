@@ -1,131 +1,126 @@
 // license:BSD-3-Clause
 // copyright-holders:Brad Oliver
-/***************************************************************************
-
-Mr. Do's Castle memory map (preliminary)
-
-FIRST CPU:
-0000-7fff ROM
-8000-97ff RAM
-9800-99ff Sprites
-b000-b3ff Video RAM
-b400-b7ff Color RAM
-
-read:
-a000-a008 data from second CPU
-
-write:
-a000-a008 data for second CPU
-a800      Watchdog reset?
-e000      Trigger NMI on second CPU
-
-SECOND CPU:
-0000-3fff ROM
-8000-87ff RAM
-
-read:
-a000-a008 data from first CPU
-all the following ports can be read both from c00x and from c08x. I don't know
-what's the difference.
-c001      DSWB
-c081      coins per play
-c002      DSWA
-          bit 6-7 = lives
-          bit 5 = upright/cocktail (0 = upright)
-          bit 4 = difficulty of EXTRA (1 = easy)
-          bit 3 = unused?
-          bit 2 = RACK TEST
-          bit 0-1 = difficulty
-c003      IN0
-          bit 4-7 = joystick player 2
-          bit 0-3 = joystick player 1
-c004      flipscreen (proper cocktail mode implemented by Chad Hendrickson Aug 1, 1999)
-c005      IN1
-          bit 7 = START 2
-          bit 6 = unused
-          bit 5 = jump player 2
-          bit 4 = fire player 2
-          bit 3 = START 1
-          bit 2 = unused
-          bit 1 = jump player 1(same effect as fire)
-          bit 0 = fire player 1
-c085      during the boot sequence, clearing any of bits 0, 1, 3, 4, 5, 7 enters the
-          test mode, while clearing bit 2 or 6 seems to lock the machine.
-c007      IN2
-          bit 7 = unused
-          bit 6 = unused
-          bit 5 = COIN 2
-          bit 4 = COIN 1
-          bit 3 = PAUSE
-          bit 2 = SERVICE (keep pressed)
-          bit 1 = TEST (doesn't work?)
-          bit 0 = TILT
-
-write:
-a000-a008 data for first CPU
-e000      sound port 1
-e400      sound port 2
-e800      sound port 3
-ec00      sound port 4
-
-
-Mr. Do Wild Ride / Mr. Do Run Run memory map (preliminary)
-
-0000-1fff ROM
-2000-37ff RAM
-3800-39ff Sprites
-4000-9fff ROM
-a000-a008 Shared with second CPU
-b000-b3ff Video RAM
-b400-b7ff Color RAM
-
-write:
-a800      Watchdog reset?
-b800      Trigger NMI on second CPU (?)
-
-SECOND CPU:
-0000-3fff ROM
-8000-87ff RAM
-
-read:
-e000-e008 data from first CPU
-c003      bit 0-3 = joystick
-          bit 4-7 = ?
-c004      flipscreen (proper cocktail mode implemented by Chad Hendrickson Aug 1, 1999)
-c005      bit 0 = fire
-          bit 1 = fire (again?!)
-          bit 2 = ?
-          bit 3 = START 1
-          bit 4-6 = ?
-          bit 4 = START 2
-c081      coins per play
-
-write:
-e000-e008 data for first CPU
-a000      sound port 1
-a400      sound port 2
-a800      sound port 3
-ac00      sound port 4
-
-Note:
-idsoccer seems to run on a modified version of this board which allows for
-more sprite tiles, it also has a MSM5205 chip for sample playback.
-
-***************************************************************************/
+/*
+ * Mr. Do's Castle memory map (preliminary)
+ *
+ * FIRST CPU:
+ * 0000-7fff ROM
+ * 8000-97ff RAM
+ * 9800-99ff Sprites
+ * b000-b3ff Video RAM
+ * b400-b7ff Color RAM
+ *
+ * read:
+ * a000-a008 data from second CPU
+ *
+ * write:
+ * a000-a008 data for second CPU
+ * a800      Watchdog reset?
+ * e000      Trigger NMI on second CPU
+ *
+ * SECOND CPU:
+ * 0000-3fff ROM
+ * 8000-87ff RAM
+ *
+ * read:
+ * a000-a008 data from first CPU
+ * all the following ports can be read both from c00x and from c08x. I don't know
+ * what's the difference.
+ * c001      DSWB
+ * c081      coins per play
+ * c002      DSWA
+ *           bit 6-7 = lives
+ *           bit 5 = upright/cocktail (0 = upright)
+ *           bit 4 = difficulty of EXTRA (1 = easy)
+ *           bit 3 = unused?
+ *           bit 2 = RACK TEST
+ *           bit 0-1 = difficulty
+ * c003      IN0
+ *           bit 4-7 = joystick player 2
+ *           bit 0-3 = joystick player 1
+ * c004      flipscreen (proper cocktail mode implemented by Chad Hendrickson Aug 1, 1999)
+ * c005      IN1
+ *           bit 7 = START 2
+ *           bit 6 = unused
+ *           bit 5 = jump player 2
+ *           bit 4 = fire player 2
+ *           bit 3 = START 1
+ *           bit 2 = unused
+ *           bit 1 = jump player 1(same effect as fire)
+ *           bit 0 = fire player 1
+ * c085      during the boot sequence, clearing any of bits 0, 1, 3, 4, 5, 7 enters the
+ *           test mode, while clearing bit 2 or 6 seems to lock the machine.
+ * c007      IN2
+ *           bit 7 = unused
+ *           bit 6 = unused
+ *           bit 5 = COIN 2
+ *           bit 4 = COIN 1
+ *           bit 3 = PAUSE
+ *           bit 2 = SERVICE (keep pressed)
+ *           bit 1 = TEST (doesn't work?)
+ *           bit 0 = TILT
+ *
+ * write:
+ * a000-a008 data for first CPU
+ * e000      sound port 1
+ * e400      sound port 2
+ * e800      sound port 3
+ * ec00      sound port 4
+ *
+ * Mr. Do Wild Ride / Mr. Do Run Run memory map (preliminary)
+ *
+ * 0000-1fff ROM
+ * 2000-37ff RAM
+ * 3800-39ff Sprites
+ * 4000-9fff ROM
+ * a000-a008 Shared with second CPU
+ * b000-b3ff Video RAM
+ * b400-b7ff Color RAM
+ *
+ * write:
+ * a800      Watchdog reset?
+ * b800      Trigger NMI on second CPU (?)
+ *
+ * SECOND CPU:
+ * 0000-3fff ROM
+ * 8000-87ff RAM
+ *
+ * read:
+ * e000-e008 data from first CPU
+ * c003      bit 0-3 = joystick
+ *           bit 4-7 = ?
+ * c004      flipscreen (proper cocktail mode implemented by Chad Hendrickson Aug 1, 1999)
+ * c005      bit 0 = fire
+ *           bit 1 = fire (again?!)
+ *           bit 2 = ?
+ *           bit 3 = START 1
+ *           bit 4-6 = ?
+ *           bit 4 = START 2
+ * c081      coins per play
+ *
+ * write:
+ * e000-e008 data for first CPU
+ * a000      sound port 1
+ * a400      sound port 2
+ * a800      sound port 3
+ * ac00      sound port 4
+ *
+ * Note:
+ * idsoccer seems to run on a modified version of this board which allows for
+ * more sprite tiles, it also has a MSM5205 chip for sample playback.
+ */
 
 /*
-
-    TODO:
-
-    - third CPU
-    - dip switch reading bug
-    - unknown ports 0 and 2
-    - bad communication in idsoccer
-    - adpcm status in idsoccer
-    - real values for the adpcm interface in idsoccer
-    - handle flipscreen on/off based on address line A7 (cX0X/cX8X)
-
-*/
+ * TODO:
+ *
+ * - third CPU
+ * - dip switch reading bug
+ * - unknown ports 0 and 2
+ * - bad communication in idsoccer
+ * - adpcm status in idsoccer
+ * - real values for the adpcm interface in idsoccer
+ * - handle flipscreen on/off based on address line A7 (cX0X/cX8X)
+ */
 
 #include "driver.h"
 #include "sound/msm5205.h"
@@ -178,7 +173,7 @@ static void idsoccer_adpcm_int(int chip)
 
 static READ8_HANDLER( idsoccer_adpcm_status_r )
 {
-	// this is wrong, but the samples work anyway!!
+	/* this is wrong, but the samples work anyway!! */
 	static int i;
 	i ^= 0x80;
 	return i;
@@ -232,15 +227,15 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( docastle_map3, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x00ff) AM_ROM
 	AM_RANGE(0x4000, 0x47ff) AM_RAM
-	AM_RANGE(0x8000, 0x8008) AM_READ(docastle_shared1_r)	// ???
-	AM_RANGE(0xc003, 0xc003) AM_NOP // EP according to schematics
-	AM_RANGE(0xc432, 0xc435) AM_NOP	// ???
+	AM_RANGE(0x8000, 0x8008) AM_READ(docastle_shared1_r)	/* ??? */
+	AM_RANGE(0xc003, 0xc003) AM_NOP /* EP according to schematics */
+	AM_RANGE(0xc432, 0xc435) AM_NOP	/* ??? */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( docastle_io_map, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x00, 0x00) AM_NOP // goes to CRT 46505S
-	AM_RANGE(0x02, 0x02) AM_NOP // goes to CRT 46505S
+	AM_RANGE(0x00, 0x00) AM_NOP /* goes to CRT 46505S */
+	AM_RANGE(0x02, 0x02) AM_NOP /* goes to CRT 46505S */
 ADDRESS_MAP_END
 
 
@@ -306,7 +301,7 @@ ADDRESS_MAP_END
 
 /* Input Ports */
 
-// Coinage used for all games
+/* Coinage used for all games */
 #define COINAGE_PORT \
 	PORT_START \
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_B ) ) \
@@ -377,7 +372,7 @@ INPUT_PORTS_START( docastle )
 
 	DOCASTLE_IN2
 
-	PORT_START	// DSW0
+	PORT_START	/* DSW0 */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x03, "1 (Beginner)" )
 	PORT_DIPSETTING(    0x02, "2" )
@@ -411,7 +406,7 @@ INPUT_PORTS_START( dorunrun )
 
 	DOCASTLE_IN2
 
-	PORT_START	// DSW0
+	PORT_START	/* DSW0 */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x03, "1 (Beginner)" )
 	PORT_DIPSETTING(    0x02, "2" )
@@ -446,7 +441,7 @@ INPUT_PORTS_START( dowild )
 
 	DOCASTLE_IN2
 
-	PORT_START	// DSW0
+	PORT_START	/* DSW0 */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x03, "1 (Beginner)" )
 	PORT_DIPSETTING(    0x02, "2" )
@@ -481,7 +476,7 @@ INPUT_PORTS_START( jjack )
 
 	DOCASTLE_IN2
 
-	PORT_START	// DSW0
+	PORT_START	/* DSW0 */
 	PORT_DIPNAME( 0x03, 0x03, "Difficulty?" )
 	PORT_DIPSETTING(    0x03, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Medium ) )
@@ -509,7 +504,7 @@ INPUT_PORTS_START( jjack )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( kickridr )
-	PORT_START	// IN0
+	PORT_START	/* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY
@@ -523,7 +518,7 @@ INPUT_PORTS_START( kickridr )
 
 	DOCASTLE_IN2
 
-	PORT_START	// DSW0
+	PORT_START	/* DSW0 */
 	PORT_DIPNAME( 0x03, 0x03, "Difficulty?" )
 	PORT_DIPSETTING(    0x03, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Medium ) )
@@ -552,7 +547,7 @@ INPUT_PORTS_START( kickridr )
 INPUT_PORTS_END
 
 INPUT_PORTS_START( idsoccer )
-	PORT_START	// IN0
+	PORT_START	/* IN0 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICKLEFT_RIGHT ) PORT_8WAY
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICKLEFT_UP ) PORT_8WAY
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICKLEFT_LEFT ) PORT_8WAY
@@ -566,25 +561,25 @@ INPUT_PORTS_START( idsoccer )
 
 	DOCASTLE_IN2
 
-	PORT_START	// DSW0
+	PORT_START	/* DSW0 */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Medium ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
-	PORT_DIPNAME( 0x04, 0x04, "One Player vs. Computer" )	// Additional time extended for winning score
+	PORT_DIPNAME( 0x04, 0x04, "One Player vs. Computer" )	/* Additional time extended for winning score */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x10, 0x10, "Player 2 Time Extension" )	// Player may play same game with additional credit
+	PORT_DIPNAME( 0x10, 0x10, "Player 2 Time Extension" )	/* Player may play same game with additional credit */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, "Player 1 Time Extension" )	// Player may play same game with additional credit
+	PORT_DIPNAME( 0x20, 0x20, "Player 1 Time Extension" )	/* Player may play same game with additional credit */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( On ) )
-	PORT_DIPNAME( 0xc0, 0xc0, "Real Game Time" )			// Indicator always shows 3:00 and counts down
+	PORT_DIPNAME( 0xc0, 0xc0, "Real Game Time" )			/* Indicator always shows 3:00 and counts down */
 	PORT_DIPSETTING(    0xc0, "3:00" )
 	PORT_DIPSETTING(    0x80, "2:30" )
 	PORT_DIPSETTING(    0x40, "2:00" )
@@ -642,32 +637,32 @@ static const gfx_decode gfxdecodeinfo[] =
 
 static struct MSM5205interface msm5205_interface =
 {
-	idsoccer_adpcm_int,	// interrupt function
-	MSM5205_S64_4B		// 6 kHz    ???
+	idsoccer_adpcm_int,	/* interrupt function */
+	MSM5205_S64_4B		/* 6 kHz    ??? */
 };
 
 /* Machine Drivers */
 
 static MACHINE_DRIVER_START( docastle )
-	// basic machine hardware
-//  MDRV_CPU_ADD_TAG("main", Z80, 4000000)  // 4 MHz
-	MDRV_CPU_ADD_TAG("main", Z80, 3900000)	// make dip switches work in docastle and dorunrun
+	/* basic machine hardware */
+/* MDRV_CPU_ADD_TAG("main", Z80, 4000000)  // 4 MHz */
+	MDRV_CPU_ADD_TAG("main", Z80, 3900000)	/* make dip switches work in docastle and dorunrun */
 	MDRV_CPU_PROGRAM_MAP(docastle_map, 0)
 	MDRV_CPU_IO_MAP(docastle_io_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
-	MDRV_CPU_ADD_TAG("slave", Z80, 4000000)	// 4 MHz
+	MDRV_CPU_ADD_TAG("slave", Z80, 4000000)	/* 4 MHz */
 	MDRV_CPU_PROGRAM_MAP(docastle_map2, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 8)
 
-	MDRV_CPU_ADD(Z80, 4000000)	// 4 MHz
+	MDRV_CPU_ADD(Z80, 4000000)	/* 4 MHz */
 	MDRV_CPU_PROGRAM_MAP(docastle_map3, 0)
 	MDRV_CPU_VBLANK_INT(nmi_line_pulse, 1)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(1*8, 31*8-1, 4*8, 28*8-1)
@@ -679,7 +674,7 @@ static MACHINE_DRIVER_START( docastle )
 	MDRV_VIDEO_START(docastle)
 	MDRV_VIDEO_UPDATE(docastle)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(SN76496, 4000000)
@@ -696,7 +691,7 @@ static MACHINE_DRIVER_START( docastle )
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( dorunrun )
-	// basic machine hardware
+	/* basic machine hardware */
 	MDRV_IMPORT_FROM(docastle)
 
 	MDRV_CPU_MODIFY("main")
@@ -705,12 +700,12 @@ static MACHINE_DRIVER_START( dorunrun )
 	MDRV_CPU_MODIFY("slave")
 	MDRV_CPU_PROGRAM_MAP(dorunrun_map2, 0)
 
-	// video hardware
+	/* video hardware */
 	MDRV_PALETTE_INIT(dorunrun)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( idsoccer )
-	// basic machine hardware
+	/* basic machine hardware */
 	MDRV_IMPORT_FROM(docastle)
 
 	MDRV_CPU_MODIFY("main")
@@ -719,10 +714,10 @@ static MACHINE_DRIVER_START( idsoccer )
 	MDRV_CPU_MODIFY("slave")
 	MDRV_CPU_PROGRAM_MAP(idsoccer_map2, 0)
 
-	// video hardware
+	/* video hardware */
 	MDRV_PALETTE_INIT(dorunrun)
 
-	// sound hardware
+	/* sound hardware */
 	MDRV_SOUND_ADD(MSM5205, 384000)
 	MDRV_SOUND_CONFIG(msm5205_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.40)
@@ -753,7 +748,7 @@ ROM_START( docastle )
 	ROM_LOAD( "04h_a9.bin",   0x6000, 0x2000, CRC(af24bce0) SHA1(0f06c5d248c9c92f2a4636d259ab843339737969) )
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )
-	ROM_LOAD( "09c.bin",      0x0000, 0x0200, CRC(066f52bc) SHA1(99f4f2d0181bcaf389c16f127cc3e632d62ee417) ) // color prom
+	ROM_LOAD( "09c.bin",      0x0000, 0x0200, CRC(066f52bc) SHA1(99f4f2d0181bcaf389c16f127cc3e632d62ee417) ) /* color prom */
 ROM_END
 
 ROM_START( docastl2 )
@@ -779,7 +774,7 @@ ROM_START( docastl2 )
 	ROM_LOAD( "04h_a9.bin",   0x6000, 0x2000, CRC(af24bce0) SHA1(0f06c5d248c9c92f2a4636d259ab843339737969) )
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )
-	ROM_LOAD( "09c.bin",      0x0000, 0x0200, CRC(066f52bc) SHA1(99f4f2d0181bcaf389c16f127cc3e632d62ee417) ) // color prom
+	ROM_LOAD( "09c.bin",      0x0000, 0x0200, CRC(066f52bc) SHA1(99f4f2d0181bcaf389c16f127cc3e632d62ee417) ) /* color prom */
 ROM_END
 
 ROM_START( docastlo )
@@ -806,8 +801,8 @@ ROM_START( docastlo )
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )
 	/* which prom? this set has the same gfx as douni so i'm using that prom */
-//  ROM_LOAD( "09c.bin",      0x0000, 0x0200, CRC(066f52bc) SHA1(99f4f2d0181bcaf389c16f127cc3e632d62ee417) ) // color prom
-	ROM_LOAD( "dorevc9.bin",  0x0000, 0x0200, CRC(96624ebe) SHA1(74ff21dc85dcb013c941ec6c06cafdb5bcc16960) ) // color prom
+/* ROM_LOAD( "09c.bin",      0x0000, 0x0200, CRC(066f52bc) SHA1(99f4f2d0181bcaf389c16f127cc3e632d62ee417) ) // color prom */
+	ROM_LOAD( "dorevc9.bin",  0x0000, 0x0200, CRC(96624ebe) SHA1(74ff21dc85dcb013c941ec6c06cafdb5bcc16960) ) /* color prom */
 ROM_END
 
 ROM_START( douni )
@@ -833,7 +828,7 @@ ROM_START( douni )
 	ROM_LOAD( "dorev9.bin",   0x6000, 0x2000, CRC(893fc004) SHA1(15559d11cc14341d2fec190d12205a649bdd484f) )
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )
-	ROM_LOAD( "dorevc9.bin",  0x0000, 0x0200, CRC(96624ebe) SHA1(74ff21dc85dcb013c941ec6c06cafdb5bcc16960) ) // color prom
+	ROM_LOAD( "dorevc9.bin",  0x0000, 0x0200, CRC(96624ebe) SHA1(74ff21dc85dcb013c941ec6c06cafdb5bcc16960) ) /* color prom */
 ROM_END
 
 ROM_START( dorunruc )
@@ -963,7 +958,7 @@ ROM_START( spiero )
 	ROM_LOAD( "sp9.bin",      0x6000, 0x2000, CRC(9c571525) SHA1(c7f1c22c6decd6326ef188bbf440115c1e2b16f4) )
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )
-	ROM_LOAD( "bprom1.bin",   0x0000, 0x0200, CRC(fc1b66ff) SHA1(0a73f7e00501c638f017473b1e0786d7bcbbe82a) ) // color prom
+	ROM_LOAD( "bprom1.bin",   0x0000, 0x0200, CRC(fc1b66ff) SHA1(0a73f7e00501c638f017473b1e0786d7bcbbe82a) ) /* color prom */
 ROM_END
 
 ROM_START( dowild )
@@ -1015,7 +1010,7 @@ ROM_START( jjack )
 	ROM_LOAD( "j9.bin",       0x6000, 0x2000, CRC(3f9bb09f) SHA1(a38f7c9a21e37c7b903497e8170f64a378df730e) )
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )
-	ROM_LOAD( "bprom1.bin",   0x0000, 0x0200, CRC(2f0955f2) SHA1(5eb417478669560f447a0a0e6fe93af27804590f) ) // color prom
+	ROM_LOAD( "bprom1.bin",   0x0000, 0x0200, CRC(2f0955f2) SHA1(5eb417478669560f447a0a0e6fe93af27804590f) ) /* color prom */
 ROM_END
 
 ROM_START( kickridr )

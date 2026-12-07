@@ -1,12 +1,10 @@
 // license:LGPL-2.1+
 // copyright-holders:Angelo Salese, Tomasz Slanina
-/***************************************************************************
-
- Super Crowns Golf (c) 1989 Nasco Japan
-
- driver by Tomasz Slanina & Angelo Salese
-
-***************************************************************************/
+/*
+ * Super Crowns Golf (c) 1989 Nasco Japan
+ *
+ * driver by Tomasz Slanina & Angelo Salese
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"

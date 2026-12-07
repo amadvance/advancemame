@@ -1,13 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Juergen Buchmueller
-/***************************************************************************
+/*
+ * Portable Signetics 2650 disassembler
  *
- *  Portable Signetics 2650 disassembler
- *
- *  Written by J. Buchmueller (pullmoll@t-online.de)
- *  for the MAME project
- *
- **************************************************************************/
+ * Written by J. Buchmueller (pullmoll@t-online.de)
+ * for the MAME project
+ */
 
 #include "memory.h"
 
@@ -52,7 +50,9 @@ static char *SYM(int addr)
 	return buff;
 }
 
-/* format an immediate */
+/**
+ * Format an immediate
+ */
 static char *IMM(int pc)
 {
 	static char buff[32];
@@ -64,7 +64,9 @@ static char *IMM(int pc)
 #if MNEMO
 static	char cc[4] = { 'z', 'p', 'm', 'a' };
 
-/* format an immediate for PSL */
+/**
+ * Format an immediate for PSL
+ */
 static char *IMM_PSL(int pc)
 {
 	static char buff[32];
@@ -98,7 +100,9 @@ static char *IMM_PSL(int pc)
 	return buff;
 }
 
-/* format an immediate for PSU (processor status upper) */
+/**
+ * Format an immediate for PSU (processor status upper)
+ */
 static char *IMM_PSU(int pc)
 {
 	static char buff[32];
@@ -138,7 +142,9 @@ static	char cc[4] = { '0', '1', '2', '3' };
 #define IMM_PSU IMM
 #endif
 
-/* format an relative address */
+/**
+ * Format an relative address
+ */
 static char *REL(int pc)
 {
 static char buff[32];
@@ -147,7 +153,9 @@ int o = cpu_readop_arg(pc);
 	return buff;
 }
 
-/* format an relative address (implicit page 0) */
+/**
+ * Format an relative address (implicit page 0)
+ */
 static char *REL0(int pc)
 {
 static char buff[32];
@@ -156,7 +164,9 @@ int o = cpu_readop_arg(pc);
 	return buff;
 }
 
-/* format a destination register and an absolute address */
+/**
+ * Format a destination register and an absolute address
+ */
 static char *ABS(int load, int r, int pc)
 {
 	static char buff[32];
@@ -203,7 +213,9 @@ static char *ABS(int load, int r, int pc)
     return buff;
 }
 
-/* format an (branch) absolute address */
+/**
+ * Format an (branch) absolute address
+ */
 static char *ADR(int pc)
 {
 	static char buff[32];
@@ -217,7 +229,9 @@ static char *ADR(int pc)
 	return buff;
 }
 
-/* disassemble one instruction at PC into buff. return byte size of instr */
+/**
+ * Disassemble one instruction at PC into buff. return byte size of instr
+ */
 int Dasm2650(char * buff, int PC)
 {
 	int pc = PC;

@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari
-/***************************************************************************
-
-    Exidy Car Polo hardware
-
-    driver by Zsolt Vasvari
-
-****************************************************************************/
-
-/*----------- defined in machine/carpolo.c -----------*/
+/*
+ * Exidy Car Polo hardware
+ *
+ * driver by Zsolt Vasvari
+ */
 
 MACHINE_START( carpolo );
 MACHINE_RESET( carpolo );
@@ -38,8 +34,6 @@ void carpolo_generate_car_goal_interrupt(int car, int right_goal);
 void carpolo_generate_car_ball_interrupt(int car, int car_x, int car_y);
 void carpolo_generate_car_border_interrupt(int car, int horizontal_border);
 
-
-/*----------- defined in vidhrdw/carpolo.c -----------*/
 
 extern UINT8 *carpolo_alpharam;
 extern UINT8 *carpolo_spriteram;

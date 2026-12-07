@@ -8,9 +8,9 @@
 #include "msm5232.h"
 
 /*
-    OKI MSM5232RS
-    8 channel tone generator
-*/
+ * OKI MSM5232RS
+ * 8 channel tone generator
+ */
 
 typedef struct {
 	UINT8 mode;
@@ -161,8 +161,6 @@ static void msm5232_init_tables( MSM5232 *chip )
 
 	i = ((double)(1<<STEP_SH) * (double)chip->rate) / (double)chip->clock;
 	chip->UpdateStep = i;
-	/* logerror("clock=%i Hz rate=%i Hz, UpdateStep=%i\n",
-            chip->clock, chip->rate, chip->UpdateStep); */
 
 	scale = ((double)chip->clock) / (double)chip->rate;
 	chip->noise_step = ((1<<STEP_SH)/128.0) * scale; /* step of the rng reg in 16.16 format */
@@ -362,13 +360,6 @@ static void msm5232_write(MSM5232 *chip, int ofst, int data)
 			break;
 
 		case 0x0c:	/* group1 control */
-
-			/*if (chip->control1 != data)
-                logerror("msm5232: control1 ctrl=%x OE=%x\n", data&0xf0, data&0x0f);*/
-
-			/*if (data & 0x10)
-                ui_popup("msm5232: control1 ctrl=%2x\n", data);*/
-
 			chip->control1 = data;
 
 			for (i=0; i<4; i++)
@@ -382,13 +373,6 @@ static void msm5232_write(MSM5232 *chip, int ofst, int data)
 			break;
 
 		case 0x0d:	/* group2 control */
-
-			/*if (chip->control2 != data)
-                logerror("msm5232: control2 ctrl=%x OE=%x\n", data&0xf0, data&0x0f);*/
-
-			/*if (data & 0x10)
-                ui_popup("msm5232: control2 ctrl=%2x\n", data);*/
-
 			chip->control2 = data;
 
 			for (i=0; i<4; i++)
@@ -695,8 +679,9 @@ void MSM5232_update_one(void *param, stream_sample_t **inputs, stream_sample_t**
 
 
 
-/* MAME Interface */
-
+/**
+ * MAME Interface
+ */
 static void *msm5232_start(int sndindex, int clock, const void *config)
 {
 	const struct MSM5232interface *intf = config;
@@ -733,10 +718,6 @@ WRITE8_HANDLER ( MSM5232_1_w )
 
 
 
-/**************************************************************************
- * Generic get_info
- **************************************************************************/
-
 static void msm5232_set_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
@@ -750,15 +731,15 @@ void msm5232_get_info(void *token, UINT32 state, sndinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case SNDINFO_PTR_SET_INFO:						info->set_info = msm5232_set_info;		break;
 		case SNDINFO_PTR_START:							info->start = msm5232_start;			break;
 		case SNDINFO_PTR_STOP:							info->stop = msm5232_stop;				break;
 		case SNDINFO_PTR_RESET:							info->reset = msm5232_reset;			break;
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case SNDINFO_STR_NAME:							info->s = "MSM5232";					break;
 		case SNDINFO_STR_CORE_FAMILY:					info->s = "ADPCM";						break;
 		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;

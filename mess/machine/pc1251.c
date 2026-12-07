@@ -33,7 +33,7 @@ int pc1251_ina(void)
 
 	if (outb&1) {
 		if (PC1251_KEY_MINUS) data|=1;
-		if (power||PC1251_KEY_CL) data|=2; // problem with the deg lcd
+		if (power||PC1251_KEY_CL) data|=2; /* problem with the deg lcd */
 		if (PC1251_KEY_ASTERIX) data|=4;
 		if (PC1251_KEY_SLASH) data|=8;
 		if (PC1251_KEY_DOWN) data|=0x10;
@@ -86,7 +86,7 @@ int pc1251_ina(void)
 		if (PC1251_KEY_N) data|=0x80;
 	}
 	if (outa&8) {
-//		if (PC1251_KEY_DOWN) data|=0x10; //?
+/* if (PC1251_KEY_DOWN) data|=0x10; //? */
 		if (PC1251_KEY_U) data|=0x20;
 		if (PC1251_KEY_J) data|=0x40;
 		if (PC1251_KEY_M) data|=0x80;
@@ -124,7 +124,9 @@ bool pc1251_reset(void)
 	return PC1251_KEY_RESET;
 }
 
-/* currently enough to save the external ram */
+/**
+ * Currently enough to save the external ram
+ */
 NVRAM_HANDLER( pc1251 )
 {
 	UINT8 *ram = memory_region(REGION_CPU1)+0x8000,
@@ -161,9 +163,11 @@ DRIVER_INIT( pc1251 )
 	timer_pulse(1/500.0, 0, sc61860_2ms_tick);
 	timer_set(1, 0, pc1251_power_up);
 
-	// c600 b800 b000 a000 8000 tested	
-	// 4 kb memory feedback 512 bytes too few???
-	// 11 kb ram: program stored at 8000
+	/*
+	 * c600 b800 b000 a000 8000 tested
+	 * 4 kb memory feedback 512 bytes too few???
+	 * 11 kb ram: program stored at 8000
+	 */
 #if 1
 	memory_install_write8_handler (0, ADDRESS_SPACE_PROGRAM, 0x8000, 0xc7ff, 0, 0, MWA8_BANK1);
 	memory_set_bankptr(1, memory_region(REGION_CPU1) + 0x8000);

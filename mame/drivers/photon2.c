@@ -1,10 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Mariusz Wojcieszek
 /*
-    Photon IK-3 system
-
-    Russian arcade system based on ZX Spectrum home computer clone "Leningrad-1".
-*/
+ * Photon IK-3 system
+ *
+ * Russian arcade system based on ZX Spectrum home computer clone "Leningrad-1".
+ */
 
 #include "driver.h"
 #include "machine/8255ppi.h"

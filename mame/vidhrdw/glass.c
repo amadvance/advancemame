@@ -1,12 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-  Glass Video Hardware
-
-  Functions to emulate the video hardware of the machine
-
-***************************************************************************/
+/*
+ * Glass Video Hardware
+ *
+ * Functions to emulate the video hardware of the machine
+ */
 
 #include "driver.h"
 
@@ -21,28 +19,20 @@ static int glass_blitter_serial_buffer[5];
 static int current_command = 0;
 int glass_current_bit = 0;
 
-/***************************************************************************
-
-    Callbacks for the TileMap code
-
-***************************************************************************/
-
-/*
-    Tile format
-    -----------
-
-    Screen 0 & 1: (32*32, 16x16 tiles)
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | xxxxxxxx xxxxxxxx | code
-      1  | -------- ---xxxxx | color (uses colors 0x200-0x3ff)
-      1  | -------- --x----- | not used?
-      1  | -------- -x------ | flip x
-      1  | -------- x------- | flip y
-      1  | xxxxxxxx -------- | not used
-*/
-
+/**
+ * Tile format
+ *
+ * Screen 0 & 1: (32*32, 16x16 tiles)
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | xxxxxxxx xxxxxxxx | code
+ *   1  | -------- ---xxxxx | color (uses colors 0x200-0x3ff)
+ *   1  | -------- --x----- | not used?
+ *   1  | -------- -x------ | flip x
+ *   1  | -------- x------- | flip y
+ *   1  | xxxxxxxx -------- | not used
+ */
 static void get_tile_info_glass_screen0(int tile_index)
 {
 	int data = glass_videoram[tile_index << 1];
@@ -62,21 +52,14 @@ static void get_tile_info_glass_screen1(int tile_index)
 	SET_TILE_INFO(0, code, 0x20 + (data2 & 0x1f), TILE_FLIPYX((data2 & 0xc0) >> 6));
 }
 
-/***************************************************************************
-
-    Blitter
-
-***************************************************************************/
-
-/*
-    The blitter is accessed writting 5 consecutive bits. The stream is: P0 P1 B2 B1 B0
-
-    if P0 is set, the hardware selects the first half of ROM H9 (girls)
-    if P1 is set, the hardware selects the second half of ROM H9 (boys)
-
-    B2B1B0 selects the picture (there are 8 pictures in each half of the ROM)
-*/
-
+/**
+ * The blitter is accessed writting 5 consecutive bits. The stream is: P0 P1 B2 B1 B0
+ *
+ * if P0 is set, the hardware selects the first half of ROM H9 (girls)
+ * if P1 is set, the hardware selects the second half of ROM H9 (boys)
+ *
+ * B2B1B0 selects the picture (there are 8 pictures in each half of the ROM)
+ */
 WRITE16_HANDLER( glass_blitter_w )
 {
 	glass_blitter_serial_buffer[glass_current_bit] = data & 0x01;
@@ -112,12 +95,6 @@ WRITE16_HANDLER( glass_blitter_w )
 	}
 }
 
-/***************************************************************************
-
-    Memory Handlers
-
-***************************************************************************/
-
 WRITE16_HANDLER( glass_vram_w )
 {
 	int oldword = glass_videoram[offset];
@@ -128,12 +105,9 @@ WRITE16_HANDLER( glass_vram_w )
 }
 
 
-/***************************************************************************
-
-    Start/Stop the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start/Stop the video hardware emulation.
+ */
 VIDEO_START( glass )
 {
 	pant[0] = tilemap_create(get_tile_info_glass_screen0,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,32,32);
@@ -150,29 +124,21 @@ VIDEO_START( glass )
 }
 
 
-/***************************************************************************
-
-    Sprites
-
-***************************************************************************/
-
-/*
-    Sprite Format
-    -------------
-
-    Word | Bit(s)            | Description
-    -----+-FEDCBA98-76543210-+--------------------------
-      0  | -------- xxxxxxxx | y position
-      0  | --xxxxxx -------- | not used?
-      0  | -x------ -------- | flipx
-      0  | x------- -------- | flipy
-      1  | xxxxxxxx xxxxxxxx | not used?
-      2  | -------x xxxxxxxx | x position
-      2  | ---xxxx- -------- | sprite color (uses colors 0x100-0x1ff)
-      2  | xx------ -------- | not used?
-      3  | xxxxxxxx xxxxxxxx | sprite code
-*/
-
+/**
+ * Sprite Format
+ *
+ * Word | Bit(s)            | Description
+ * -----+-FEDCBA98-76543210-+--------------------------
+ *   0  | -------- xxxxxxxx | y position
+ *   0  | --xxxxxx -------- | not used?
+ *   0  | -x------ -------- | flipx
+ *   0  | x------- -------- | flipy
+ *   1  | xxxxxxxx xxxxxxxx | not used?
+ *   2  | -------x xxxxxxxx | x position
+ *   2  | ---xxxx- -------- | sprite color (uses colors 0x100-0x1ff)
+ *   2  | xx------ -------- | not used?
+ *   3  | xxxxxxxx xxxxxxxx | sprite code
+ */
 static void glass_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int i;
@@ -196,12 +162,6 @@ static void glass_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 				&Machine->visible_area,TRANSPARENCY_PEN,0);
 	}
 }
-
-/***************************************************************************
-
-    Display Refresh
-
-****************************************************************************/
 
 VIDEO_UPDATE( glass )
 {

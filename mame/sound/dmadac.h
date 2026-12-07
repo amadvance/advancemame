@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/**********************************************************************************************
- *
- *   DMA-driven DAC driver
- *   by Aaron Giles
- *
- **********************************************************************************************/
+/*
+ * DMA-driven DAC driver
+ * by Aaron Giles
+ */
 
 #ifndef DMADAC_H
 #define DMADAC_H

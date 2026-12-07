@@ -1,27 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Luca Elia
-/***************************************************************************
+/*
+ *                         -= Jaleco Mega System 1 =-
+ *
+ *                 driver by   Luca Elia (l.elia@tin.it)
+ *
+ * This file contains definitions used across multiple megasys1
+ * and non megasys1 Jaleco games:
+ *
+ * * Input ports
+ * * Scrolling layers handling
+ * * Code decryption handling
+ */
 
-                            -= Jaleco Mega System 1 =-
-
-                    driver by   Luca Elia (l.elia@tin.it)
-
-
-    This file contains definitions used across multiple megasys1
-    and non megasys1 Jaleco games:
-
-    * Input ports
-    * Scrolling layers handling
-    * Code decryption handling
-
-***************************************************************************/
-
-
-/***************************************************************************
-
-                                Input Ports
-
-***************************************************************************/
 
 
 /* IN0 - COINS */
@@ -79,9 +70,11 @@
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
 
 /* IN4 - Coinage DSWs */
-//  1]  01-41 02-31 03-21 07-11 06-12 05-13 04-14 00-FC * 2
-//  2]  04-31 02-21 07-11 03-12 05-13 01-14 06-15 00-FC
-//      00-41 20-31 10-21 38-11 18-12 28-13 08-14 30-15
+/*
+ * 1]  01-41 02-31 03-21 07-11 06-12 05-13 04-14 00-FC * 2
+ * 2]  04-31 02-21 07-11 03-12 05-13 01-14 06-15 00-FC
+ *     00-41 20-31 10-21 38-11 18-12 28-13 08-14 30-15
+ */
 
 
 #define COINAGE_6BITS \
@@ -161,14 +154,6 @@
 	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
 
 
-/***************************************************************************
-
-                            Scrolling Layers Handling
-
-***************************************************************************/
-
-/*----------- defined in vidhrdw/megasys1.c -----------*/
-
 /* Variables */
 extern tilemap *megasys1_tmap[3];
 
@@ -177,7 +162,7 @@ extern UINT16 *megasys1_objectram, *megasys1_vregs, *megasys1_ram;
 
 extern int megasys1_scrollx[3], megasys1_scrolly[3], megasys1_pages_per_tmap_x[3], megasys1_pages_per_tmap_y[3];
 extern int megasys1_active_layers;
-//extern int megasys1_screen_flag, megasys1_sprite_flag;
+/* extern int megasys1_screen_flag, megasys1_sprite_flag; */
 extern int megasys1_bits_per_color_code;
 
 
@@ -190,8 +175,6 @@ WRITE16_HANDLER( megasys1_scrollram_1_w );
 WRITE16_HANDLER( megasys1_scrollram_2_w );
 
 void megasys1_set_vreg_flag(int which, int data);
-
-/*----------- defined in drivers/megasys1.c -----------*/
 
 void astyanax_rom_decode(int cpu);
 void phantasm_rom_decode(int cpu);

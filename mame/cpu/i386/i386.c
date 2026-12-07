@@ -2582,8 +2582,6 @@ int i386_execute(int num_cycles)
 	return num_cycles - I.cycles;
 }
 
-/*************************************************************************/
-
 static UINT8 i386_reg_layout[] =
 {
 	I386_EIP,		I386_ESP,		-1,
@@ -2611,8 +2609,6 @@ static UINT8 i386_win_layout[] =
 	 0,19,32, 3,	/* memory #1 window (right, upper middle) */
 	 0,23,80, 1,	/* command line window (bottom rows) */
 };
-
-/*************************************************************************/
 
 static int translate_address_cb(int space, offs_t *addr)
 {
@@ -2651,7 +2647,7 @@ static void i386_set_info(UINT32 state, union cpuinfo *info)
 
 	switch (state)
 	{
-		/* --- the following bits of info are set as 64-bit signed integers --- */
+		/* the following bits of info are set as 64-bit signed integers */
 		case CPUINFO_INT_PC:
 		case CPUINFO_INT_REGISTER + I386_PC:			I.pc = info->i;break;
 		case CPUINFO_INT_REGISTER + I386_EIP:			I.eip = info->i; CHANGE_PC(I.eip); break;
@@ -2709,7 +2705,7 @@ void i386_get_info(UINT32 state, union cpuinfo *info)
 {
 	switch (state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case CPUINFO_INT_CONTEXT_SIZE:				info->i = sizeof(I386_REGS);			break;
 		case CPUINFO_INT_INPUT_LINES:				info->i = 32;							break;
 		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:		info->i = 0;							break;
@@ -2786,7 +2782,7 @@ void i386_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + I386_TR6:			info->i = I.tr[6]; break;
 		case CPUINFO_INT_REGISTER + I386_TR7:			info->i = I.tr[7]; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case CPUINFO_PTR_SET_INFO:	      				info->setinfo = i386_set_info;		break;
 		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = i386_get_context;	break;
 		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = i386_set_context;	break;
@@ -2803,7 +2799,7 @@ void i386_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_PTR_DEBUG_SETUP_COMMANDS:			info->setup_commands = i386_debug_setup; break;
 #endif
 
-		/* --- the following bits of info are returned as NULL-terminated strings --- */
+		/* the following bits of info are returned as NULL-terminated strings */
 		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "I386"); break;
 		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "Intel 386"); break;
 		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
@@ -2862,9 +2858,6 @@ void i386_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_STR_REGISTER + I386_TR7:			sprintf(info->s = cpuintrf_temp_str(), "TR7: %08X", I.tr[7]); break;
 	}
 }
-
-/*****************************************************************************/
-/* Intel 486 */
 
 #if (HAS_I486)
 
@@ -3008,9 +3001,6 @@ void i486_get_info(UINT32 state, union cpuinfo *info)
 	}
 }
 #endif
-
-/*****************************************************************************/
-/* Pentium */
 
 #if (HAS_PENTIUM)
 
@@ -3167,9 +3157,6 @@ void pentium_get_info(UINT32 state, union cpuinfo *info)
 	}
 }
 #endif
-
-/*****************************************************************************/
-/* Cyrix MediaGX */
 
 #if (HAS_MEDIAGX)
 

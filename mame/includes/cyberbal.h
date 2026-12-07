@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari Cyberball hardware
-
-*************************************************************************/
+/*
+ * Atari Cyberball hardware
+ */
 
 #define CYBERBALL_DUAL_MODE		1
-
-/*----------- defined in sndhrdw/cyberbal.c -----------*/
 
 void cyberbal_sound_reset(void);
 
@@ -25,8 +21,6 @@ WRITE16_HANDLER( cyberbal_io_68k_irq_ack_w );
 WRITE16_HANDLER( cyberbal_sound_68k_w );
 WRITE16_HANDLER( cyberbal_sound_68k_dac_w );
 
-
-/*----------- defined in vidhrdw/cyberbal.c -----------*/
 
 void cyberbal_set_screen(int which);
 

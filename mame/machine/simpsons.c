@@ -12,12 +12,6 @@ extern unsigned char *simpsons_xtraram;
 
 int simpsons_firq_enabled;
 
-/***************************************************************************
-
-  EEPROM
-
-***************************************************************************/
-
 static int init_eeprom_count;
 
 
@@ -56,7 +50,7 @@ READ8_HANDLER( simpsons_eeprom_r )
 
 	res = (EEPROM_read_bit() << 4);
 
-	res |= 0x20;//konami_eeprom_ack() << 5; /* add the ack */
+	res |= 0x20; /* add the ack */
 
 	res |= readinputport( 5 ) & 1; /* test switch */
 
@@ -82,12 +76,6 @@ WRITE8_HANDLER( simpsons_eeprom_w )
 	simpsons_firq_enabled = data & 0x04;
 }
 
-/***************************************************************************
-
-  Coin Counters, Sound Interface
-
-***************************************************************************/
-
 WRITE8_HANDLER( simpsons_coin_counter_w )
 {
 	/* bit 0,1 coin counters */
@@ -112,12 +100,6 @@ READ8_HANDLER( simpsons_sound_r )
 	return K053260_0_r(2 + offset);
 }
 
-
-/***************************************************************************
-
-  Banking, initialization
-
-***************************************************************************/
 
 static void simpsons_banking( int lines )
 {

@@ -1,16 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Manuel Abadia
-/***************************************************************************
-
-Flak Attack/MX5000 (Konami GX669)
-
-Driver by:
-    Manuel Abadia <manu@teleline.es>
-
-TO DO:
-    -What does 0x900X do? (Z80)
-
-***************************************************************************/
+/*
+ * Flak Attack/MX5000 (Konami GX669)
+ *
+ * Driver by:
+ *     Manuel Abadia <manu@teleline.es>
+ *
+ * TO DO:
+ *     -What does 0x900X do? (Z80)
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -26,8 +24,6 @@ WRITE8_HANDLER( flkatck_k007121_regs_w );
 
 extern unsigned char *k007121_ram;
 extern int flkatck_irq_enabled;
-
-/***************************************************************************/
 
 static MACHINE_RESET( flkatck )
 {
@@ -172,7 +168,7 @@ INPUT_PORTS_START( flkatck )
 	PORT_DIPSETTING(	0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(	0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(	0x90, DEF_STR( 1C_7C ) )
-	//PORT_DIPSETTING(    0x00, "Invalid" )
+	/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 
 	PORT_START	/* DSW #2 */
 	PORT_DIPNAME( 0x03, 0x01, DEF_STR( Lives ) )

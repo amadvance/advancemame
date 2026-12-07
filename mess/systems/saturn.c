@@ -1,166 +1,163 @@
 // license:LGPL-2.1+
 // copyright-holders:David Haywood, Angelo Salese, Olivier Galibert, Mariusz Wojcieszek, R. Belmont
-/* Sega Saturn
-
-Driver by David Haywood,Angelo Salese,Olivier Galibert & Mariusz Wojcieszek
-SCSP driver provided by R.Belmont,based on ElSemi's SCSP sound chip emulator
-CD Block driver provided by ANY,based on sthief original emulator
-Many thanks to Guru,Fabien & Runik for the help given.
-
-MESS conversion by R. Belmont
-
-Hardware overview:
-------------------
--two SH-2 CPUs,in a master/slave configuration.The master cpu is used to
-boot-up and to do the most of the work,the slave one does extra work that could be
-too much for a single cpu.They both shares all the existant devices;
--a M68000 CPU,used to drive sound(the SCSP chip).The program is uploaded via the
-SH-2 cpus;
--a SMPC (System Manager & Peripheral Control),used to drive all the
-devices on the board;
--a SCU (System Control Unit),mainly used to do DMA operations and to drive interrupts,it
-also has a DSP;
--an (optional for the ST-V) SH-1 CPU,used to be the CD driver;
--An A-Bus,where the cart ROM area is located;
--A B-Bus,where the Video Hardware & the SCU sections are located;
--Two VDPs chips(named as 1 & 2),used for the video section:
- -VDP1 is used to render sprites & polygons.
- -VDP2 is for the tilemap system,there are:
- 4 effective normal layers;
- 2 roz layers;
- 1 back layer;
- 1 line layer;
- The VDP2 is capable of the following things (in order):
- -dynamic resolution (up to 704x512) & various interlacing modes;
- -mosaic process;
- -scrolling,scaling,horizontal & vertical cell scrolling & linescroll for the
-  normal planes, the roz ones can also rotate;
- -versatile window system,used for various effects;
- -alpha-blending,refered as Color Calculation in the docs;
- -shadow effects;
- -global rgb brightness control,separate for every plane;
-
-Memory map:
------------
-
-0x00000000, 0x0007ffff  BIOS ROM
-0x00080000, 0x000fffff  Unused
-0x00100000, 0x00100080  SMPC
-0x00100080, 0x0017ffff  Unused
-0x00180000, 0x0018ffff  Back Up Ram
-0x00190000, 0x001fffff  Unused
-0x00200000, 0x002fffff  Work Ram-L
-0x00300000, 0x00ffffff  Unused
-0x01000000, 0x01000003  MINIT
-0x01000004, 0x017fffff  Unused
-0x01800000, 0x01800003  SINIT
-0x01800004, 0x01ffffff  Unused
-0x02000000, 0x03ffffff  A-BUS CS0
-0x04000000, 0x04ffffff  A-BUS CS1
-0x05000000, 0x057fffff  A-BUS DUMMY
-0x05800000, 0x058fffff  A-BUS CS2
-0x05900000, 0x059fffff  Unused
-0x05a00000, 0x05b00ee3  Sound Region
-0x05b00ee4, 0x05bfffff  Unused
-0x05c00000, 0x05cbffff  VDP 1
-0x05cc0000, 0x05cfffff  Unused
-0x05d00000, 0x05d00017  VDP 1 regs
-0x05d00018, 0x05dfffff  Unused
-0x05e00000, 0x05e7ffff  VDP2
-0x05e80000, 0x05efffff  VDP2 Extra RAM,accessible thru the VRAMSZ register
-0x05f00000, 0x05f00fff  VDP2 Color RAM
-0x05f01000, 0x05f7ffff  Unused
-0x05f80000  0x05f8011f  VDP2 regs
-0x05f80120, 0x05fdffff  Unused
-0x05fe0000, 0x05fe00cf  SCU regs
-0x05fe00d0, 0x05ffffff  Unused
-0x06000000, 0x060fffff  Work Ram-H
-0x06100000, 0x07ffffff  Unused
-
-*the unused locations aren't known if they are really unused or not,needs verification,most
-of them seem just mirrors of the previous valid memory allocated.
-
-ToDo / Notes:
--------------
-
--To enter into an Advanced Test Mode,keep pressed the Test Button (F2) on the start-up.
-
-(Main issues)
--complete the Master/Slave communication.
--clean up the IC13 rom loading.
--Clean-ups and split the various chips(SCU,SMPC)into their respective files.
--CD block:complete it & add proper CD image support into MAME.
--the Cart-Dev mode...we need the proper ST-V Cart-Dev bios to be dumped in order to
- make this work,but probably this will never be done...
--fix some strange sound cpu memory accesses,there are various issues about this.
--finish the DSP core.
--Complete the window system in VDP2 (Still in progress).
--Add the RS232c interface (serial port),needed by fhboxers.
--(PCB owners) check if the clocks documented in the manuals are really right for ST-V.
--SCSP to master irq: see if there is a sound cpu mask bit.
--Does the cpunum_set_clock really works?Investigate.
--We need to check every game if can be completed or there are any hanging/crash/protection
- issues on them.
--Memo: Some tests done on the original & working PCB,to be implemented:
- -The AD-Stick returns 0x00 or a similar value.
- -The Ports E,F & G must return 0xff
- -The regular BIOS tests (Memory Test) changes his background color at some point to
-  several gradients of red,green and blue.Current implementation remains black.I dunno
-  if this is a framebuffer write or a funky transparency issue (i.e TRANSPARENT_NONE
-  should instead show the back layer).
- -RBG0 rotating can be checked on the "Advanced Test" menu thru the VDP1/VDP2 check.
-  It rotates clockwise IIRC.Also the ST-V logo when the game is in Multi mode rotates too.
- -The MIDI communication check fails even on a ST-V board,somebody needs to check if there
-  is a MIDI port on the real PCB...
-
-(per-game issues)
--groovef: hangs soon after loaded,caused by two memory addresses in the Work RAM-H range.
- Kludged for now to work.
--various: find idle skip if possible.
--suikoenb/shanhigw + others: why do we get 2 credits on startup with sound enabled?
--colmns97/puyosun/mausuke/cotton2/cottonbm: interrupt issues? we can't check the SCU mask
- on SMPC or controls fail
--mausuke/bakubaku/grdforce: need to sort out transparency on the colour mapped sprites
--bakubaku/colmns97/vfkids: no sound? Caused by missing irq?
--myfairld: Doesn't work with -sound enabled because of a sound ram check at relative
- addresses of $700/$710/$720/$730,so I'm not removing the NOT_WORKING flag due of that.Also
- Micronet programmers had the "great" idea to *not* use the ST-V input standards,infact
- joystick panel is mapped with input_port(10) instead of input_port(2),so for now use
- the mahjong panel instead.
--kiwames: the VDP1 sprites refresh is too slow,causing the "Draw by request" mode to
- flicker.Moved back to default ATM...
--pblbeach: Sprites are offset, because it doesn't clear vdp1 local coordinates set by bios,
- I guess that they are cleared when some vdp1 register is written (kludged for now)
--decathlt: Is currently using a strange protection DMA abus control,and it uses some sort of RLE
- compression/encryption that serves as a gfxdecode.
--vmahjong: the vdp1 textures are too dark(women).
--findlove: controls doesn't work?
--Weird design choices:
- introdon: has the working button as BUTTON2 and not BUTTON1
- batmanfr: BUTTON1 isn't used at all.
--seabass: Player sprite is corrupt/missing during movements,caused
- by incomplete framebuffer switching.
--sss: Missing backgrounds during gameplay. <- seems just too dark (night),probably
- just the positioning isn't correct...
--elandore: Polygons structures/textures aren't right in gameplay,known as protection
- for the humans structures,imperfect VDP1 emulation for the dragons.
--hanagumi: ending screens have corrupt graphics. (*untested*)
--znpwfv: missing Gouraud shading on distorted sprites and polygons
--znpwfv,twcup98: missing "two screens" mode in RBG emulation
--batmanfr: Missing sound,caused by an extra ADSP chip which is on the cart.The CPU is a
- ADSP-2181,and it's the same used by NBA Jam Extreme (ZN game).
--twcup98: missing Tecmo logo
--vfremix: hangs after second match
--sokyugrt: gameplay seems to be not smooth, timing?
--Here's the list of unmapped read/writes:
-*<all games>
-cpu #0 (PC=0000365C): unmapped program memory dword write to 057FFFFC = 000D0000 & FFFF0000
-cpu #0 (PC=00003654): unmapped program memory dword write to 057FFFFC = 000C0000 & FFFF0000
-*bakubaku:
-cpu #0 (PC=0601022E): unmapped program memory dword write to 02000000 = 00000000 & FFFFFFFF
-cpu #0 (PC=0601023A): unmapped program memory dword write to 02000000 = 00000000 & FFFFFFFF
-
-*/
+/*
+ * Sega Saturn
+ *
+ * Driver by David Haywood,Angelo Salese,Olivier Galibert & Mariusz Wojcieszek
+ * SCSP driver provided by R.Belmont,based on ElSemi's SCSP sound chip emulator
+ * CD Block driver provided by ANY,based on sthief original emulator
+ * Many thanks to Guru,Fabien & Runik for the help given.
+ *
+ * MESS conversion by R. Belmont
+ *
+ * Hardware overview:
+ * -two SH-2 CPUs,in a master/slave configuration.The master cpu is used to
+ * boot-up and to do the most of the work,the slave one does extra work that could be
+ * too much for a single cpu.They both shares all the existant devices;
+ * -a M68000 CPU,used to drive sound(the SCSP chip).The program is uploaded via the
+ * SH-2 cpus;
+ * -a SMPC (System Manager & Peripheral Control),used to drive all the
+ * devices on the board;
+ * -a SCU (System Control Unit),mainly used to do DMA operations and to drive interrupts,it
+ * also has a DSP;
+ * -an (optional for the ST-V) SH-1 CPU,used to be the CD driver;
+ * -An A-Bus,where the cart ROM area is located;
+ * -A B-Bus,where the Video Hardware & the SCU sections are located;
+ * -Two VDPs chips(named as 1 & 2),used for the video section:
+ *  -VDP1 is used to render sprites & polygons.
+ *  -VDP2 is for the tilemap system,there are:
+ *  4 effective normal layers;
+ *  2 roz layers;
+ *  1 back layer;
+ *  1 line layer;
+ *  The VDP2 is capable of the following things (in order):
+ *  -dynamic resolution (up to 704x512) & various interlacing modes;
+ *  -mosaic process;
+ *  -scrolling,scaling,horizontal & vertical cell scrolling & linescroll for the
+ *   normal planes, the roz ones can also rotate;
+ *  -versatile window system,used for various effects;
+ *  -alpha-blending,refered as Color Calculation in the docs;
+ *  -shadow effects;
+ *  -global rgb brightness control,separate for every plane;
+ *
+ * Memory map:
+ *
+ * 0x00000000, 0x0007ffff  BIOS ROM
+ * 0x00080000, 0x000fffff  Unused
+ * 0x00100000, 0x00100080  SMPC
+ * 0x00100080, 0x0017ffff  Unused
+ * 0x00180000, 0x0018ffff  Back Up Ram
+ * 0x00190000, 0x001fffff  Unused
+ * 0x00200000, 0x002fffff  Work Ram-L
+ * 0x00300000, 0x00ffffff  Unused
+ * 0x01000000, 0x01000003  MINIT
+ * 0x01000004, 0x017fffff  Unused
+ * 0x01800000, 0x01800003  SINIT
+ * 0x01800004, 0x01ffffff  Unused
+ * 0x02000000, 0x03ffffff  A-BUS CS0
+ * 0x04000000, 0x04ffffff  A-BUS CS1
+ * 0x05000000, 0x057fffff  A-BUS DUMMY
+ * 0x05800000, 0x058fffff  A-BUS CS2
+ * 0x05900000, 0x059fffff  Unused
+ * 0x05a00000, 0x05b00ee3  Sound Region
+ * 0x05b00ee4, 0x05bfffff  Unused
+ * 0x05c00000, 0x05cbffff  VDP 1
+ * 0x05cc0000, 0x05cfffff  Unused
+ * 0x05d00000, 0x05d00017  VDP 1 regs
+ * 0x05d00018, 0x05dfffff  Unused
+ * 0x05e00000, 0x05e7ffff  VDP2
+ * 0x05e80000, 0x05efffff  VDP2 Extra RAM,accessible thru the VRAMSZ register
+ * 0x05f00000, 0x05f00fff  VDP2 Color RAM
+ * 0x05f01000, 0x05f7ffff  Unused
+ * 0x05f80000  0x05f8011f  VDP2 regs
+ * 0x05f80120, 0x05fdffff  Unused
+ * 0x05fe0000, 0x05fe00cf  SCU regs
+ * 0x05fe00d0, 0x05ffffff  Unused
+ * 0x06000000, 0x060fffff  Work Ram-H
+ * 0x06100000, 0x07ffffff  Unused
+ *
+ * *the unused locations aren't known if they are really unused or not,needs verification,most
+ * of them seem just mirrors of the previous valid memory allocated.
+ *
+ * ToDo / Notes:
+ *
+ * -To enter into an Advanced Test Mode,keep pressed the Test Button (F2) on the start-up.
+ *
+ * (Main issues)
+ * -complete the Master/Slave communication.
+ * -clean up the IC13 rom loading.
+ * -Clean-ups and split the various chips(SCU,SMPC)into their respective files.
+ * -CD block:complete it & add proper CD image support into MAME.
+ * -the Cart-Dev mode...we need the proper ST-V Cart-Dev bios to be dumped in order to
+ *  make this work,but probably this will never be done...
+ * -fix some strange sound cpu memory accesses,there are various issues about this.
+ * -finish the DSP core.
+ * -Complete the window system in VDP2 (Still in progress).
+ * -Add the RS232c interface (serial port),needed by fhboxers.
+ * -(PCB owners) check if the clocks documented in the manuals are really right for ST-V.
+ * -SCSP to master irq: see if there is a sound cpu mask bit.
+ * -Does the cpunum_set_clock really works?Investigate.
+ * -We need to check every game if can be completed or there are any hanging/crash/protection
+ *  issues on them.
+ * -Memo: Some tests done on the original & working PCB,to be implemented:
+ *  -The AD-Stick returns 0x00 or a similar value.
+ *  -The Ports E,F & G must return 0xff
+ *  -The regular BIOS tests (Memory Test) changes his background color at some point to
+ *   several gradients of red,green and blue.Current implementation remains black.I dunno
+ *   if this is a framebuffer write or a funky transparency issue (i.e TRANSPARENT_NONE
+ *   should instead show the back layer).
+ *  -RBG0 rotating can be checked on the "Advanced Test" menu thru the VDP1/VDP2 check.
+ *   It rotates clockwise IIRC.Also the ST-V logo when the game is in Multi mode rotates too.
+ *  -The MIDI communication check fails even on a ST-V board,somebody needs to check if there
+ *   is a MIDI port on the real PCB...
+ *
+ * (per-game issues)
+ * -groovef: hangs soon after loaded,caused by two memory addresses in the Work RAM-H range.
+ *  Kludged for now to work.
+ * -various: find idle skip if possible.
+ * -suikoenb/shanhigw + others: why do we get 2 credits on startup with sound enabled?
+ * -colmns97/puyosun/mausuke/cotton2/cottonbm: interrupt issues? we can't check the SCU mask
+ *  on SMPC or controls fail
+ * -mausuke/bakubaku/grdforce: need to sort out transparency on the colour mapped sprites
+ * -bakubaku/colmns97/vfkids: no sound? Caused by missing irq?
+ * -myfairld: Doesn't work with -sound enabled because of a sound ram check at relative
+ *  addresses of $700/$710/$720/$730,so I'm not removing the NOT_WORKING flag due of that.Also
+ *  Micronet programmers had the "great" idea to *not* use the ST-V input standards,infact
+ *  joystick panel is mapped with input_port(10) instead of input_port(2),so for now use
+ *  the mahjong panel instead.
+ * -kiwames: the VDP1 sprites refresh is too slow,causing the "Draw by request" mode to
+ *  flicker.Moved back to default ATM...
+ * -pblbeach: Sprites are offset, because it doesn't clear vdp1 local coordinates set by bios,
+ *  I guess that they are cleared when some vdp1 register is written (kludged for now)
+ * -decathlt: Is currently using a strange protection DMA abus control,and it uses some sort of RLE
+ *  compression/encryption that serves as a gfxdecode.
+ * -vmahjong: the vdp1 textures are too dark(women).
+ * -findlove: controls doesn't work?
+ * -Weird design choices:
+ *  introdon: has the working button as BUTTON2 and not BUTTON1
+ *  batmanfr: BUTTON1 isn't used at all.
+ * -seabass: Player sprite is corrupt/missing during movements,caused
+ *  by incomplete framebuffer switching.
+ * -sss: Missing backgrounds during gameplay. <- seems just too dark (night),probably
+ *  just the positioning isn't correct...
+ * -elandore: Polygons structures/textures aren't right in gameplay,known as protection
+ *  for the humans structures,imperfect VDP1 emulation for the dragons.
+ * -hanagumi: ending screens have corrupt graphics. (*untested*)
+ * -znpwfv: missing Gouraud shading on distorted sprites and polygons
+ * -znpwfv,twcup98: missing "two screens" mode in RBG emulation
+ * -batmanfr: Missing sound,caused by an extra ADSP chip which is on the cart.The CPU is a
+ *  ADSP-2181,and it's the same used by NBA Jam Extreme (ZN game).
+ * -twcup98: missing Tecmo logo
+ * -vfremix: hangs after second match
+ * -sokyugrt: gameplay seems to be not smooth, timing?
+ * -Here's the list of unmapped read/writes:
+ * *<all games>
+ * cpu #0 (PC=0000365C): unmapped program memory dword write to 057FFFFC = 000D0000 & FFFF0000
+ * cpu #0 (PC=00003654): unmapped program memory dword write to 057FFFFC = 000C0000 & FFFF0000
+ * *bakubaku:
+ * cpu #0 (PC=0601022E): unmapped program memory dword write to 02000000 = 00000000 & FFFFFFFF
+ * cpu #0 (PC=0601023A): unmapped program memory dword write to 02000000 = 00000000 & FFFFFFFF
+ */
 
 #include "driver.h"
 #include "machine/eeprom.h"
@@ -193,8 +190,7 @@ extern UINT32* stv_vdp1_vram;
 #define MASTER_CLOCK_352 57272800
 #define MASTER_CLOCK_320 53748200
 
-/**************************************************************************************/
-/*to be added into a stv Header file,remember to remove all the static...*/
+/* to be added into a stv Header file,remember to remove all the static... */
 
 static UINT8 *smpc_ram;
 
@@ -208,14 +204,14 @@ static UINT16* sound_ram;
 
 int stv_vblank,stv_hblank;
 int stv_enable_slave_sh2;
-/*SMPC stuff*/
+/* SMPC stuff */
 static UINT8 NMI_reset;
 static void system_reset(void);
 static UINT8 en_68k;
-/*SCU stuff*/
+/* SCU stuff */
 static int 	  timer_0;			/* Counter for Timer 0 irq*/
 static int    timer_1;          /* Counter for Timer 1 irq*/
-/*Maybe add these in a struct...*/
+/* Maybe add these in a struct... */
 static UINT32 scu_src_0,		/* Source DMA lv 0 address*/
 			  scu_src_1,		/* lv 1*/
 			  scu_src_2,		/* lv 2*/
@@ -232,7 +228,9 @@ static INT32  scu_size_0,		/* Transfer DMA size lv 0*/
 			  scu_size_1,		/* lv 1*/
 			  scu_size_2;		/* lv 2*/
 
-/* SCU DMA bypasses CPU stores; invalidate any translations over its writes. */
+/**
+ * SCU DMA bypasses CPU stores; invalidate any translations over its writes.
+ */
 static void saturn_dma_write_word(offs_t address, UINT16 data)
 {
 	program_write_word(address, data);
@@ -254,153 +252,148 @@ double minit_boost_timeslice, sinit_boost_timeslice;
 static int scanline;
 
 
-/*A-Bus IRQ checks,where they could be located these?*/
+/* A-Bus IRQ checks,where they could be located these? */
 #define ABUSIRQ(_irq_,_vector_,_mask_) \
 	if(!(stv_scu[40] & _mask_)) { cpunum_set_input_line_and_vector(0, _irq_, HOLD_LINE , _vector_); }
 
-/**************************************************************************************/
+/* CD Block / SH-1 Handling */
 
 /*
-
-CD Block / SH-1 Handling
-
-*/
-
-/* SMPC
- System Manager and Peripheral Control
-
-*/
-/* SMPC Addresses
-
-00
-01 -w  Input Register 0 (IREG)
-02
-03 -w  Input Register 1
-04
-05 -w  Input Register 2
-06
-07 -w  Input Register 3
-08
-09 -w  Input Register 4
-0a
-0b -w  Input Register 5
-0c
-0d -w  Input Register 6
-0e
-0f
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-1a
-1b
-1c
-1d
-1e
-1f -w  Command Register (COMREG)
-20
-21 r-  Output Register 0 (OREG)
-22
-23 r-  Output Register 1
-24
-25 r-  Output Register 2
-26
-27 r-  Output Register 3
-28
-29 r-  Output Register 4
-2a
-2b r-  Output Register 5
-2c
-2d r-  Output Register 6
-2e
-2f r-  Output Register 7
-30
-31 r-  Output Register 8
-32
-33 r-  Output Register 9
-34
-35 r-  Output Register 10
-36
-37 r-  Output Register 11
-38
-39 r-  Output Register 12
-3a
-3b r-  Output Register 13
-3c
-3d r-  Output Register 14
-3e
-3f r-  Output Register 15
-40
-41 r-  Output Register 16
-42
-43 r-  Output Register 17
-44
-45 r-  Output Register 18
-46
-47 r-  Output Register 19
-48
-49 r-  Output Register 20
-4a
-4b r-  Output Register 21
-4c
-4d r-  Output Register 22
-4e
-4f r-  Output Register 23
-50
-51 r-  Output Register 24
-52
-53 r-  Output Register 25
-54
-55 r-  Output Register 26
-56
-57 r-  Output Register 27
-58
-59 r-  Output Register 28
-5a
-5b r-  Output Register 29
-5c
-5d r-  Output Register 30
-5e
-5f r-  Output Register 31
-60
-61 r-  SR
-62
-63 rw  SF
-64
-65
-66
-67
-68
-69
-6a
-6b
-6c
-6d
-6e
-6f
-70
-71
-72
-73
-74
-75 rw PDR1
-76
-77 rw PDR2
-78
-79 -w DDR1
-7a
-7b -w DDR2
-7c
-7d -w IOSEL2/1
-7e
-7f -w EXLE2/1
-*/
+ * SMPC
+ * System Manager and Peripheral Control
+ */
+/*
+ * SMPC Addresses
+ *
+ * 00
+ * 01 -w  Input Register 0 (IREG)
+ * 02
+ * 03 -w  Input Register 1
+ * 04
+ * 05 -w  Input Register 2
+ * 06
+ * 07 -w  Input Register 3
+ * 08
+ * 09 -w  Input Register 4
+ * 0a
+ * 0b -w  Input Register 5
+ * 0c
+ * 0d -w  Input Register 6
+ * 0e
+ * 0f
+ * 10
+ * 11
+ * 12
+ * 13
+ * 14
+ * 15
+ * 16
+ * 17
+ * 18
+ * 19
+ * 1a
+ * 1b
+ * 1c
+ * 1d
+ * 1e
+ * 1f -w  Command Register (COMREG)
+ * 20
+ * 21 r-  Output Register 0 (OREG)
+ * 22
+ * 23 r-  Output Register 1
+ * 24
+ * 25 r-  Output Register 2
+ * 26
+ * 27 r-  Output Register 3
+ * 28
+ * 29 r-  Output Register 4
+ * 2a
+ * 2b r-  Output Register 5
+ * 2c
+ * 2d r-  Output Register 6
+ * 2e
+ * 2f r-  Output Register 7
+ * 30
+ * 31 r-  Output Register 8
+ * 32
+ * 33 r-  Output Register 9
+ * 34
+ * 35 r-  Output Register 10
+ * 36
+ * 37 r-  Output Register 11
+ * 38
+ * 39 r-  Output Register 12
+ * 3a
+ * 3b r-  Output Register 13
+ * 3c
+ * 3d r-  Output Register 14
+ * 3e
+ * 3f r-  Output Register 15
+ * 40
+ * 41 r-  Output Register 16
+ * 42
+ * 43 r-  Output Register 17
+ * 44
+ * 45 r-  Output Register 18
+ * 46
+ * 47 r-  Output Register 19
+ * 48
+ * 49 r-  Output Register 20
+ * 4a
+ * 4b r-  Output Register 21
+ * 4c
+ * 4d r-  Output Register 22
+ * 4e
+ * 4f r-  Output Register 23
+ * 50
+ * 51 r-  Output Register 24
+ * 52
+ * 53 r-  Output Register 25
+ * 54
+ * 55 r-  Output Register 26
+ * 56
+ * 57 r-  Output Register 27
+ * 58
+ * 59 r-  Output Register 28
+ * 5a
+ * 5b r-  Output Register 29
+ * 5c
+ * 5d r-  Output Register 30
+ * 5e
+ * 5f r-  Output Register 31
+ * 60
+ * 61 r-  SR
+ * 62
+ * 63 rw  SF
+ * 64
+ * 65
+ * 66
+ * 67
+ * 68
+ * 69
+ * 6a
+ * 6b
+ * 6c
+ * 6d
+ * 6e
+ * 6f
+ * 70
+ * 71
+ * 72
+ * 73
+ * 74
+ * 75 rw PDR1
+ * 76
+ * 77 rw PDR2
+ * 78
+ * 79 -w DDR1
+ * 7a
+ * 7b -w DDR2
+ * 7c
+ * 7d -w IOSEL2/1
+ * 7e
+ * 7f -w EXLE2/1
+ */
 UINT8 IOSEL1;
 UINT8 IOSEL2;
 UINT8 EXLE1;
@@ -433,7 +426,7 @@ int DectoBCD(int num)
 
 static void system_reset()
 {
-	/*Only backup ram and SMPC ram are retained after that this command is issued.*/
+	/* Only backup ram and SMPC ram are retained after that this command is issued. */
 	memset(stv_scu      ,0x00,0x000100);
 	memset(scsp_regs    ,0x00,0x001000);
 	memset(sound_ram    ,0x00,0x080000);
@@ -442,9 +435,11 @@ static void system_reset()
 	memset(stv_vdp2_regs,0x00,0x040000);
 	memset(stv_vdp2_vram,0x00,0x100000);
 	memset(stv_vdp2_cram,0x00,0x080000);
-	//vdp1
-	//A-Bus
-	/*Order is surely wrong but whatever...*/
+	/*
+	 * vdp1
+	 * A-Bus
+	 */
+	/* Order is surely wrong but whatever... */
 }
 
 static UINT8 stv_SMPC_r8 (int offset)
@@ -455,17 +450,17 @@ static UINT8 stv_SMPC_r8 (int offset)
 	return_data = smpc_ram[offset];
 
 	if ((offset == 0x61))
-		return_data = 0x00;	// must be clear for Saturn BIOS to boot
+		return_data = 0x00;	/* must be clear for Saturn BIOS to boot */
 
-	if (offset == 0x75)//PDR1 read
+	if (offset == 0x75) /* PDR1 read */
 		return_data = 0xff;
 
-	if (offset == 0x77)//PDR2 read
+	if (offset == 0x77) /* PDR2 read */
 		return_data=  0xff;
 
-	if (offset == 0x33) return_data = 1;	// region code (1=japan, 4=US, 12=Europe)
+	if (offset == 0x33) return_data = 1;	/* region code (1=japan, 4=US, 12=Europe) */
 
-	if (activecpu_get_pc()==0x060020E6) return_data = 0x10;//???
+	if (activecpu_get_pc()==0x060020E6) return_data = 0x10; /* ??? */
 
 
 
@@ -494,9 +489,9 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 	if(offset == 0x77)
 	{
 		/*
-            ACTIVE LOW
-            bit 4(0x10) - Enable Sound System
-        */
+		 * ACTIVE LOW
+		 * bit 4(0x10) - Enable Sound System
+		 */
 		if(!(smpc_ram[0x77] & 0x10))
 		{
 			if(LOG_SMPC) logerror("SMPC: M68k on\n");
@@ -528,7 +523,7 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 
 	if(offset == 0x7f)
 	{
-		//enable PAD irq & VDP2 external latch for port 1/2
+		/* enable PAD irq & VDP2 external latch for port 1/2 */
 		EXLE1 = smpc_ram[0x7f] & 1 ? 1 : 0;
 		EXLE2 = smpc_ram[0x7f] & 2 ? 1 : 0;
 		if(EXLE1 || EXLE2)
@@ -547,7 +542,7 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 				if(LOG_SMPC) logerror ("SMPC: Master ON\n");
 				smpc_ram[0x5f]=0x00;
 				break;
-			//in theory 0x01 is for Master OFF,but obviously is not used.
+			/* in theory 0x01 is for Master OFF,but obviously is not used. */
 			case 0x02:
 				if(LOG_SMPC) logerror ("SMPC: Slave ON\n");
 				smpc_ram[0x5f]=0x02;
@@ -575,7 +570,7 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 				if(LOG_SMPC) logerror ("SMPC: Sound OFF\n");
 				smpc_ram[0x5f]=0x07;
 				break;
-			/*CD (SH-1) ON/OFF,guess that this is needed for Sports Fishing games...*/
+			/* CD (SH-1) ON/OFF,guess that this is needed for Sports Fishing games... */
 			case 0x0d:
 				if(LOG_SMPC) logerror ("SMPC: System Reset\n");
 				smpc_ram[0x5f]=0x0d;
@@ -588,7 +583,7 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 				cpunum_set_clock(0, MASTER_CLOCK_352/2);
 				cpunum_set_clock(1, MASTER_CLOCK_352/2);
 				cpunum_set_clock(2, MASTER_CLOCK_352/5);
-				cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE); // ff said this causes nmi, should we set a timer then nmi?
+				cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE); /* ff said this causes nmi, should we set a timer then nmi? */
 				break;
 			case 0x0f:
 				if(LOG_SMPC) logerror ("SMPC: Change Clock to 320\n");
@@ -596,9 +591,9 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 				cpunum_set_clock(0, MASTER_CLOCK_320/2);
 				cpunum_set_clock(1, MASTER_CLOCK_320/2);
 				cpunum_set_clock(2, MASTER_CLOCK_320/5);
-				cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE); // ff said this causes nmi, should we set a timer then nmi?
+				cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE); /* ff said this causes nmi, should we set a timer then nmi? */
 				break;
-			/*"Interrupt Back"*/
+			/* "Interrupt Back" */
 			case 0x10:
 				if(LOG_SMPC) logerror ("SMPC: Status Acquire\n");
 				smpc_ram[0x5f]=0x10;
@@ -611,7 +606,7 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 		    	smpc_ram[0x2d] = DectoBCD(today->tm_min);
 		    	smpc_ram[0x2f] = DectoBCD(today->tm_sec);
 
-				smpc_ram[0x31]=0x00;  //?
+				smpc_ram[0x31]=0x00;  /* ? */
 
 
 				smpc_ram[0x35]=0x00;
@@ -637,14 +632,13 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 				smpc_ram[0x5b]=0xff;
 				smpc_ram[0x5d]=0xff;
 
-			//  /*This is for RTC,cartridge code and similar stuff...*/
-			//  if(!(stv_scu[40] & 0x0080)) /*System Manager(SMPC) irq*/ /* we can't check this .. breaks controls .. probably issues elsewhere? */
+			/* This is for RTC,cartridge code and similar stuff... */
 				{
 					if(LOG_SMPC) logerror ("Interrupt: System Manager (SMPC) at scanline %04x, Vector 0x47 Level 0x08\n",scanline);
 					cpunum_set_input_line_and_vector(0, 8, HOLD_LINE , 0x47);
 				}
 			break;
-			/* RTC write*/
+			/* RTC write */
 			case 0x16:
 				if(LOG_SMPC) logerror("SMPC: RTC write\n");
 				smpc_ram[0x2f] = smpc_ram[0x0d];
@@ -656,7 +650,7 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 				smpc_ram[0x23] = smpc_ram[0x01];
 				smpc_ram[0x5f]=0x16;
 			break;
-			/* SMPC memory setting*/
+			/* SMPC memory setting */
 			case 0x17:
 				if(LOG_SMPC) logerror ("SMPC: memory setting\n");
 				smpc_ram[0x5f]=0x17;
@@ -664,7 +658,7 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 			case 0x18:
 				if(LOG_SMPC) logerror ("SMPC: NMI request\n");
 				smpc_ram[0x5f]=0x18;
-				/*NMI is unconditionally requested?*/
+				/* NMI is unconditionally requested? */
 				cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 				break;
 			case 0x19:
@@ -684,9 +678,9 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 				if(LOG_SMPC) logerror ("cpu #%d (PC=%08X) SMPC: undocumented Command %02x\n", cpu_getactivecpu(), activecpu_get_pc(), data);
 		}
 
-		// we've processed the command, clear status flag
+		/* we've processed the command, clear status flag */
 		smpc_ram[0x63] = 0x00;
-		/*TODO:emulate the timing of each command...*/
+		/* TODO:emulate the timing of each command... */
 	}
 }
 
@@ -696,7 +690,7 @@ static READ32_HANDLER ( stv_SMPC_r32 )
 	int byte = 0;
 	int readdata = 0;
 	/* registers are all byte accesses, convert here */
-	offset = offset << 2; // multiply offset by 4
+	offset = offset << 2; /* multiply offset by 4 */
 
 	if (!(mem_mask & 0xff000000))	{ byte = 0; readdata = stv_SMPC_r8(offset+byte) << 24; }
 	if (!(mem_mask & 0x00ff0000))	{ byte = 1; readdata = stv_SMPC_r8(offset+byte) << 16; }
@@ -712,7 +706,7 @@ static WRITE32_HANDLER ( stv_SMPC_w32 )
 	int byte = 0;
 	int writedata = 0;
 	/* registers are all byte accesses, convert here so we can use the data more easily later */
-	offset = offset << 2; // multiply offset by 4
+	offset = offset << 2; /* multiply offset by 4 */
 
 	if (!(mem_mask & 0xff000000))	{ byte = 0; writedata = data >> 24; }
 	if (!(mem_mask & 0x00ff0000))	{ byte = 1; writedata = data >> 16; }
@@ -728,27 +722,27 @@ static WRITE32_HANDLER ( stv_SMPC_w32 )
 
 
 /*
-(Preliminary) explaination about this:
-VBLANK-OUT is used at the start of the vblank period.It also sets the timer zero
-variable to 0.
-If the Timer Compare register is zero too,the Timer 0 irq is triggered.
+ * (Preliminary) explaination about this:
+ * VBLANK-OUT is used at the start of the vblank period.It also sets the timer zero
+ * variable to 0.
+ * If the Timer Compare register is zero too,the Timer 0 irq is triggered.
+ *
+ * HBLANK-IN is used at the end of each scanline except when in VBLANK-IN/OUT periods.
+ *
+ * The timer 0 is also incremented by one at each HBLANK and checked with the value
+ * of the Timer Compare register;if equal,the timer 0 irq is triggered here too.
+ * Notice that the timer 0 compare register can be more than the VBLANK maximum range,in
+ * this case the timer 0 irq is simply never triggered.This is a known Sega Saturn/ST-V "bug".
+ *
+ * VBLANK-IN is used at the end of the vblank period.
+ *
+ * SCU register[36] is the timer zero compare register.
+ * SCU register[40] is for IRQ masking.
+ */
 
-HBLANK-IN is used at the end of each scanline except when in VBLANK-IN/OUT periods.
-
-The timer 0 is also incremented by one at each HBLANK and checked with the value
-of the Timer Compare register;if equal,the timer 0 irq is triggered here too.
-Notice that the timer 0 compare register can be more than the VBLANK maximum range,in
-this case the timer 0 irq is simply never triggered.This is a known Sega Saturn/ST-V "bug".
-
-VBLANK-IN is used at the end of the vblank period.
-
-SCU register[36] is the timer zero compare register.
-SCU register[40] is for IRQ masking.
-*/
-
-/* to do, update bios idle skips so they work better with this arrangement.. */
-
-
+/**
+ * To do, update bios idle skips so they work better with this arrangement..
+ */
 static INTERRUPT_GEN( stv_interrupt )
 {
 	scanline = 261-cpu_getiloops();
@@ -769,8 +763,8 @@ static INTERRUPT_GEN( stv_interrupt )
 		timer_0++;
 		timer_1++;
 		stv_hblank = 1;
-		/*TODO: check this...*/
-		/*Timer 1 handling*/
+		/* TODO: check this... */
+		/* Timer 1 handling */
 		if((stv_scu[38] & 1))
 		{
 			if((!(stv_scu[40] & 0x10)) && (!(stv_scu[38] & 0x80)))
@@ -796,7 +790,7 @@ static INTERRUPT_GEN( stv_interrupt )
 			}
 		}
 
-		/*TODO:use this *at the end* of the draw line.*/
+		/* TODO:use this *at the end* of the draw line. */
 		if(!(stv_scu[40] & 4))/*HBLANK-IN*/
 		{
 			if(LOG_IRQ) logerror ("Interrupt: HBlank-In at scanline %04x, Vector 0x42 Level 0x0d\n",scanline);
@@ -829,35 +823,35 @@ static INTERRUPT_GEN( stv_interrupt )
 }
 
 /*
-I/O overview:
-    PORT-A  1st player inputs
-    PORT-B  2nd player inputs
-    PORT-C  system input
-    PORT-D  system output
-    PORT-E  I/O 1
-    PORT-F  I/O 2
-    PORT-G  I/O 3
-    PORT-AD AD-Stick inputs?(Fake for now...)
-    SERIAL COM
-
-offsets:
-    0h PORT-A
-    0l PORT-B
-    1h PORT-C
-    1l PORT-D
-    2h PORT-E
-    2l PORT-F (extra button layout)
-    3h PORT-G
-    3l
-    4h PORT-SEL
-    4l
-    5h SERIAL COM WRITE
-    5l
-    6h SERIAL COM READ
-    6l
-    7h
-    7l PORT-AD
-*/
+ * I/O overview:
+ *     PORT-A  1st player inputs
+ *     PORT-B  2nd player inputs
+ *     PORT-C  system input
+ *     PORT-D  system output
+ *     PORT-E  I/O 1
+ *     PORT-F  I/O 2
+ *     PORT-G  I/O 3
+ *     PORT-AD AD-Stick inputs?(Fake for now...)
+ *     SERIAL COM
+ *
+ * offsets:
+ *     0h PORT-A
+ *     0l PORT-B
+ *     1h PORT-C
+ *     1l PORT-D
+ *     2h PORT-E
+ *     2l PORT-F (extra button layout)
+ *     3h PORT-G
+ *     3l
+ *     4h PORT-SEL
+ *     4l
+ *     5h SERIAL COM WRITE
+ *     5l
+ *     6h SERIAL COM READ
+ *     6l
+ *     7h
+ *     7l PORT-AD
+ */
 static UINT8 port_ad[] =
 {
 	0xcc,0xb2,0x99,0x7f,0x66,0x4c,0x33,0x19
@@ -882,18 +876,18 @@ READ32_HANDLER ( stv_io_r32 )
 			{
 				switch(mux_data)
 				{
-					/*Mahjong panel interface,bit wise(ACTIVE LOW)*/
+					/* Mahjong panel interface,bit wise(ACTIVE LOW) */
 					case 0xfe:	return 0xff000000 | (readinputport(7)  << 16) | 0x0000ff00 | (readinputport(12));
 					case 0xfd:  return 0xff000000 | (readinputport(8)  << 16) | 0x0000ff00 | (readinputport(13));
 					case 0xfb:	return 0xff000000 | (readinputport(9)  << 16) | 0x0000ff00 | (readinputport(14));
 					case 0xf7:	return 0xff000000 | (readinputport(10) << 16) | 0x0000ff00 | (readinputport(15));
 					case 0xef:  return 0xff000000 | (readinputport(11) << 16) | 0x0000ff00 | (readinputport(16));
-					/*Joystick panel*/
+					/* Joystick panel */
 					default:
 				    return (readinputport(2) << 16) | (readinputport(3));
 				}
 			}
-			//default:
+			/* default: */
 			default:
 			return (readinputport(2) << 16) | (readinputport(3));
 		}
@@ -943,15 +937,13 @@ WRITE32_HANDLER ( stv_io_w32 )
 		case 1:
 			if(LO_WORD_ACCESS)
 			{
-				/*Why does the BIOS tests these as ACTIVE HIGH?A program bug?*/
+				/* Why does the BIOS tests these as ACTIVE HIGH?A program bug? */
 				ioga[1] = (data) & 0xff;
 				coin_counter_w(0,~data & 0x01);
 				coin_counter_w(1,~data & 0x02);
 				coin_lockout_w(0,~data & 0x04);
 				coin_lockout_w(1,~data & 0x08);
-				/*
-                other bits reserved
-                */
+				/* other bits reserved */
 			}
 		break;
 		case 2:
@@ -978,98 +970,91 @@ WRITE32_HANDLER ( stv_io_w32 )
 	}
 }
 
+/* SCU Handling */
+
 /*
-
-SCU Handling
-
-*/
-
-/**********************************************************************************
-SCU Register Table
-offset,relative address
-Registers are in long words.
-===================================================================================
-0     0000  Level 0 DMA Set Register
-1     0004
-2     0008
-3     000c
-4     0010
-5     0014
-6     0018
-7     001c
-8     0020  Level 1 DMA Set Register
-9     0024
-10    0028
-11    002c
-12    0030
-13    0034
-14    0038
-15    003c
-16    0040  Level 2 DMA Set Register
-17    0044
-18    0048
-19    004c
-20    0050
-21    0054
-22    0058
-23    005c
-24    0060  DMA Forced Stop
-25    0064
-26    0068
-27    006c
-28    0070  <Free>
-29    0074
-30    0078
-31    007c  DMA Status Register
-32    0080  DSP Program Control Port
-33    0084  DSP Program RAM Data Port
-34    0088  DSP Data RAM Address Port
-35    008c  DSP Data RAM Data Port
-36    0090  Timer 0 Compare Register
-37    0094  Timer 1 Set Data Register
-38    0098  Timer 1 Mode Register
-39    009c  <Free>
-40    00a0  Interrupt Mask Register
-41    00a4  Interrupt Status Register
-42    00a8  A-Bus Interrupt Acknowledge
-43    00ac  <Free>
-44    00b0  A-Bus Set Register
-45    00b4
-46    00b8  A-Bus Refresh Register
-47    00bc  <Free>
-48    00c0
-49    00c4  SCU SDRAM Select Register
-50    00c8  SCU Version Register
-51    00cc  <Free>
-52    00cf
-===================================================================================
-DMA Status Register(32-bit):
-xxxx xxxx x--- xx-- xx-- xx-- xx-- xx-- UNUSED
----- ---- -x-- ---- ---- ---- ---- ---- DMA DSP-Bus access
----- ---- --x- ---- ---- ---- ---- ---- DMA B-Bus access
----- ---- ---x ---- ---- ---- ---- ---- DMA A-Bus access
----- ---- ---- --x- ---- ---- ---- ---- DMA lv 1 interrupt
----- ---- ---- ---x ---- ---- ---- ---- DMA lv 0 interrupt
----- ---- ---- ---- --x- ---- ---- ---- DMA lv 2 in stand-by
----- ---- ---- ---- ---x ---- ---- ---- DMA lv 2 in operation
----- ---- ---- ---- ---- --x- ---- ---- DMA lv 1 in stand-by
----- ---- ---- ---- ---- ---x ---- ---- DMA lv 1 in operation
----- ---- ---- ---- ---- ---- --x- ---- DMA lv 0 in stand-by
----- ---- ---- ---- ---- ---- ---x ---- DMA lv 0 in operation
----- ---- ---- ---- ---- ---- ---- --x- DSP side DMA in stand-by
----- ---- ---- ---- ---- ---- ---- ---x DSP side DMA in operation
-
-**********************************************************************************/
+ * SCU Register Table
+ * offset,relative address
+ * Registers are in long words.
+ * 0     0000  Level 0 DMA Set Register
+ * 1     0004
+ * 2     0008
+ * 3     000c
+ * 4     0010
+ * 5     0014
+ * 6     0018
+ * 7     001c
+ * 8     0020  Level 1 DMA Set Register
+ * 9     0024
+ * 10    0028
+ * 11    002c
+ * 12    0030
+ * 13    0034
+ * 14    0038
+ * 15    003c
+ * 16    0040  Level 2 DMA Set Register
+ * 17    0044
+ * 18    0048
+ * 19    004c
+ * 20    0050
+ * 21    0054
+ * 22    0058
+ * 23    005c
+ * 24    0060  DMA Forced Stop
+ * 25    0064
+ * 26    0068
+ * 27    006c
+ * 28    0070  <Free>
+ * 29    0074
+ * 30    0078
+ * 31    007c  DMA Status Register
+ * 32    0080  DSP Program Control Port
+ * 33    0084  DSP Program RAM Data Port
+ * 34    0088  DSP Data RAM Address Port
+ * 35    008c  DSP Data RAM Data Port
+ * 36    0090  Timer 0 Compare Register
+ * 37    0094  Timer 1 Set Data Register
+ * 38    0098  Timer 1 Mode Register
+ * 39    009c  <Free>
+ * 40    00a0  Interrupt Mask Register
+ * 41    00a4  Interrupt Status Register
+ * 42    00a8  A-Bus Interrupt Acknowledge
+ * 43    00ac  <Free>
+ * 44    00b0  A-Bus Set Register
+ * 45    00b4
+ * 46    00b8  A-Bus Refresh Register
+ * 47    00bc  <Free>
+ * 48    00c0
+ * 49    00c4  SCU SDRAM Select Register
+ * 50    00c8  SCU Version Register
+ * 51    00cc  <Free>
+ * 52    00cf
+ * DMA Status Register(32-bit):
+ * xxxx xxxx x--- xx-- xx-- xx-- xx-- xx-- UNUSED
+ * ---- ---- -x-- ---- ---- ---- ---- ---- DMA DSP-Bus access
+ * ---- ---- --x- ---- ---- ---- ---- ---- DMA B-Bus access
+ * ---- ---- ---x ---- ---- ---- ---- ---- DMA A-Bus access
+ * ---- ---- ---- --x- ---- ---- ---- ---- DMA lv 1 interrupt
+ * ---- ---- ---- ---x ---- ---- ---- ---- DMA lv 0 interrupt
+ * ---- ---- ---- ---- --x- ---- ---- ---- DMA lv 2 in stand-by
+ * ---- ---- ---- ---- ---x ---- ---- ---- DMA lv 2 in operation
+ * ---- ---- ---- ---- ---- --x- ---- ---- DMA lv 1 in stand-by
+ * ---- ---- ---- ---- ---- ---x ---- ---- DMA lv 1 in operation
+ * ---- ---- ---- ---- ---- ---- --x- ---- DMA lv 0 in stand-by
+ * ---- ---- ---- ---- ---- ---- ---x ---- DMA lv 0 in operation
+ * ---- ---- ---- ---- ---- ---- ---- --x- DSP side DMA in stand-by
+ * ---- ---- ---- ---- ---- ---- ---- ---x DSP side DMA in operation
+ */
 /*
-DMA TODO:
--Verify if there are any kind of bugs,do clean-ups,use better comments
- and macroize for better reading...
--Add timings(but how fast are each DMA?).
--Add level priority & DMA status register.
--Add DMA start factor conditions that are different than 7.
--Add byte data type transfer.
--Set boundaries.
-*/
+ * DMA TODO:
+ * -Verify if there are any kind of bugs,do clean-ups,use better comments
+ *  and macroize for better reading...
+ * -Add timings(but how fast are each DMA?).
+ * -Add level priority & DMA status register.
+ * -Add DMA start factor conditions that are different than 7.
+ * -Add byte data type transfer.
+ * -Set boundaries.
+ */
 
 #define DIRECT_MODE(_lv_)			(!(stv_scu[5+(_lv_*8)] & 0x01000000))
 #define INDIRECT_MODE(_lv_)			  (stv_scu[5+(_lv_*8)] & 0x01000000)
@@ -1077,7 +1062,7 @@ DMA TODO:
 #define DWUP(_lv_)                    (stv_scu[5+(_lv_*8)] & 0x00000100)
 
 #define DMA_STATUS				(stv_scu[31])
-/*These macros sets the various DMA status flags.*/
+/* These macros sets the various DMA status flags. */
 #define D0MV_1	if(!(DMA_STATUS & 0x10))    DMA_STATUS^=0x10
 #define D1MV_1	if(!(DMA_STATUS & 0x100))   DMA_STATUS^=0x100
 #define D2MV_1	if(!(DMA_STATUS & 0x1000))  DMA_STATUS^=0x1000
@@ -1090,7 +1075,7 @@ static UINT8 scsp_to_main_irq;
 
 static UINT32 scu_add_tmp;
 
-/*For area checking*/
+/* For area checking */
 #define ABUS(_lv_)       ((scu_##_lv_ & 0x07ffffff) >= 0x02000000) && ((scu_##_lv_ & 0x07ffffff) <= 0x04ffffff)
 #define BBUS(_lv_)       ((scu_##_lv_ & 0x07ffffff) >= 0x05a00000) && ((scu_##_lv_ & 0x07ffffff) <= 0x05ffffff)
 #define VDP1_REGS(_lv_)  ((scu_##_lv_ & 0x07ffffff) >= 0x05d00000) && ((scu_##_lv_ & 0x07ffffff) <= 0x05dfffff)
@@ -1101,9 +1086,9 @@ static UINT32 scu_add_tmp;
 
 READ32_HANDLER( stv_scu_r32 )
 {
-	/*TODO: write only registers must return 0...*/
+	/* TODO: write only registers must return 0... */
 
-	// Saturn BIOS needs this (need to investigate further)
+	/* Saturn BIOS needs this (need to investigate further) */
 	if (offset == 32)
 	{
 		return 0x00100000;
@@ -1122,7 +1107,7 @@ READ32_HANDLER( stv_scu_r32 )
     else if( offset == 41)
     {
 		logerror("(PC=%08x) IRQ status reg read\n",activecpu_get_pc());
-		/*TODO:for now we're activating everything here,but we need to return the proper active irqs*/
+		/* TODO:for now we're activating everything here,but we need to return the proper active irqs */
 		return 0xffffffff;
 	}
 	else if( offset == 50 )
@@ -1143,18 +1128,18 @@ WRITE32_HANDLER( stv_scu_w32 )
 
 	switch(offset)
 	{
-		/*LV 0 DMA*/
+		/* LV 0 DMA */
 		case 0:	scu_src_0  = ((stv_scu[0] & 0x07ffffff) >> 0); break;
 		case 1:	scu_dst_0  = ((stv_scu[1] & 0x07ffffff) >> 0); break;
 		case 2: scu_size_0 = ((stv_scu[2] & 0x000fffff) >> 0); break;
 		case 3:
-			/*Read address add value for DMA lv 0*/
+			/* Read address add value for DMA lv 0 */
 			if(stv_scu[3] & 0x100)
 				scu_src_add_0 = 4;
 			else
 				scu_src_add_0 = 1;
 
-			/*Write address add value for DMA lv 0*/
+			/* Write address add value for DMA lv 0 */
 			switch(stv_scu[3] & 7)
 			{
 				case 0: scu_dst_add_0 = 2;   break;
@@ -1169,22 +1154,22 @@ WRITE32_HANDLER( stv_scu_w32 )
 			break;
 		case 4:
 /*
--stv_scu[4] bit 0 is DMA starting bit.
-    Used when the start factor is 7.Toggle after execution.
--stv_scu[4] bit 8 is DMA Enable bit.
-    This is an execution mask flag.
--stv_scu[5] bit 0,bit 1 and bit 2 is DMA starting factor.
-    It must be 7 for this specific condition.
--stv_scu[5] bit 24 is Indirect Mode/Direct Mode (0/1).
-*/
+ * -stv_scu[4] bit 0 is DMA starting bit.
+ *     Used when the start factor is 7.Toggle after execution.
+ * -stv_scu[4] bit 8 is DMA Enable bit.
+ *     This is an execution mask flag.
+ * -stv_scu[5] bit 0,bit 1 and bit 2 is DMA starting factor.
+ *     It must be 7 for this specific condition.
+ * -stv_scu[5] bit 24 is Indirect Mode/Direct Mode (0/1).
+ */
 		if(stv_scu[4] & 1 && ((stv_scu[5] & 7) == 7) && stv_scu[4] & 0x100)
 		{
 			if(DIRECT_MODE(0)) { dma_direct_lv0(); }
 			else			   { dma_indirect_lv0(); }
 
-			stv_scu[4]^=1;//disable starting bit.
+			stv_scu[4]^=1; /* disable starting bit. */
 
-			/*Sound IRQ*/
+			/* Sound IRQ */
 			if(/*(!(stv_scu[40] & 0x40)) &&*/ scsp_to_main_irq == 1)
 			{
 				logerror("SCSP: Main CPU interrupt\n");
@@ -1198,22 +1183,22 @@ WRITE32_HANDLER( stv_scu_w32 )
 			if(!DWUP(0)) scu_index_0 = scu_dst_0;
 		}
 
-		/*Start factor enable bits,bit 2,bit 1 and bit 0*/
+		/* Start factor enable bits,bit 2,bit 1 and bit 0 */
 		if((stv_scu[5] & 7) != 7)
 			if(LOG_SCU) logerror("Start factor chosen for lv 0 = %d\n",stv_scu[5] & 7);
 		break;
-		/*LV 1 DMA*/
+		/* LV 1 DMA */
 		case 8:	 scu_src_1  = ((stv_scu[8] &  0x07ffffff) >> 0);  break;
 		case 9:	 scu_dst_1  = ((stv_scu[9] &  0x07ffffff) >> 0);  break;
 		case 10: scu_size_1 = ((stv_scu[10] & 0x00001fff) >> 0);  break;
 		case 11:
-		/*Read address add value for DMA lv 1*/
+		/* Read address add value for DMA lv 1 */
 		if(stv_scu[11] & 0x100)
 			scu_src_add_1 = 4;
 		else
 			scu_src_add_1 = 1;
 
-		/*Write address add value for DMA lv 1*/
+		/* Write address add value for DMA lv 1 */
 		switch(stv_scu[11] & 7)
 		{
 			case 0: scu_dst_add_1 = 2;   break;
@@ -1234,7 +1219,7 @@ WRITE32_HANDLER( stv_scu_w32 )
 
 			stv_scu[12]^=1;
 
-			/*Sound IRQ*/
+			/* Sound IRQ */
 			if(/*(!(stv_scu[40] & 0x40)) &&*/ scsp_to_main_irq == 1)
 			{
 				logerror("SCSP: Main CPU interrupt\n");
@@ -1251,18 +1236,18 @@ WRITE32_HANDLER( stv_scu_w32 )
 		if((stv_scu[13] & 7) != 7)
 			if(LOG_SCU) logerror("Start factor chosen for lv 1 = %d\n",stv_scu[13] & 7);
 		break;
-		/*LV 2 DMA*/
+		/* LV 2 DMA */
 		case 16: scu_src_2  = ((stv_scu[16] & 0x07ffffff) >> 0);  break;
 		case 17: scu_dst_2  = ((stv_scu[17] & 0x07ffffff) >> 0);  break;
 		case 18: scu_size_2 = ((stv_scu[18] & 0x00001fff) >> 0);  break;
 		case 19:
-		/*Read address add value for DMA lv 2*/
+		/* Read address add value for DMA lv 2 */
 		if(stv_scu[19] & 0x100)
 			scu_src_add_2 = 4;
 		else
 			scu_src_add_2 = 1;
 
-		/*Write address add value for DMA lv 2*/
+		/* Write address add value for DMA lv 2 */
 		switch(stv_scu[19] & 7)
 		{
 			case 0: scu_dst_add_2 = 2;   break;
@@ -1283,7 +1268,7 @@ WRITE32_HANDLER( stv_scu_w32 )
 
 			stv_scu[20]^=1;
 
-			/*Sound IRQ*/
+			/* Sound IRQ */
 			if(/*(!(stv_scu[40] & 0x40)) &&*/ scsp_to_main_irq == 1)
 			{
 				logerror("SCSP: Main CPU interrupt\n");
@@ -1304,8 +1289,8 @@ WRITE32_HANDLER( stv_scu_w32 )
 		if(LOG_SCU) logerror("DMA Forced Stop Register set = %02x\n",stv_scu[24]);
 		break;
 		case 31: if(LOG_SCU) logerror("Warning: DMA status WRITE! Offset %02x(%d)\n",offset*4,offset); break;
-		/*DSP section*/
-		/*Use functions so it is easier to work out*/
+		/* DSP section */
+		/* Use functions so it is easier to work out */
 		case 32:
 		dsp_prg_ctrl(data);
 		if(LOG_SCU) logerror("SCU DSP: Program Control Port Access %08x\n",data);
@@ -1326,11 +1311,11 @@ WRITE32_HANDLER( stv_scu_w32 )
 		case 37: if(LOG_SCU) logerror("timer 1 set data = %08x\n",stv_scu[37]); break;
 		case 38: if(LOG_SCU) logerror("timer 1 mode data = %08x\n",stv_scu[38]); break;
 		case 40:
-		/*An interrupt is masked when his specific bit is 1.*/
-		/*Are bit 16-bit 31 for External A-Bus irq mask like the status register?*/
-		/*What is 0x00000080 setting?Is it valid?*/
+		/* An interrupt is masked when his specific bit is 1. */
+		/* Are bit 16-bit 31 for External A-Bus irq mask like the status register? */
+		/* What is 0x00000080 setting?Is it valid? */
 
-		/*Take out the common settings to keep logging quiet.*/
+		/* Take out the common settings to keep logging quiet. */
 		if(stv_scu[40] != 0xfffffffe &&
 		   stv_scu[40] != 0xfffffffc &&
 		   stv_scu[40] != 0xffffffff)
@@ -1357,7 +1342,7 @@ WRITE32_HANDLER( stv_scu_w32 )
 		}
 		break;
 		case 41:
-		/*This is r/w by introdon...*/
+		/* This is r/w by introdon... */
 		if(LOG_SCU) logerror("IRQ status reg set:%08x\n",stv_scu[41]);
 		break;
 		case 42: if(LOG_SCU) logerror("A-Bus IRQ ACK %08x\n",stv_scu[42]); break;
@@ -1379,8 +1364,8 @@ static void dma_direct_lv0()
 
 	scsp_to_main_irq = 0;
 
-	/*set here the boundaries checks*/
-	/*...*/
+	/* set here the boundaries checks */
+	/* ... */
 
 	if(SOUND_RAM(dst_0))
 	{
@@ -1395,21 +1380,21 @@ static void dma_direct_lv0()
 		scu_dst_add_0 = scu_src_add_0 = 4;
 		scu_add_tmp |= 0x80000000;
 	}
-	/*Let me know if you encounter any of these three*/
+	/* Let me know if you encounter any of these three */
 	if(ABUS(dst_0))
 	{
 		logerror("A-Bus invalid write\n");
-		/*...*/
+		/* ... */
 	}
 	if(WORK_RAM_L(dst_0))
 	{
 		logerror("WorkRam-L invalid write\n");
-		/*...*/
+		/* ... */
 	}
 	if(VDP2(src_0))
 	{
 		logerror("VDP-2 invalid read\n");
-		/*...*/
+		/* ... */
 	}
 	if(VDP1_REGS(dst_0))
 	{
@@ -1489,8 +1474,8 @@ static void dma_direct_lv1()
 
 	scsp_to_main_irq = 0;
 
-	/*set here the boundaries checks*/
-	/*...*/
+	/* set here the boundaries checks */
+	/* ... */
 
 	if(SOUND_RAM(dst_1))
 	{
@@ -1505,16 +1490,16 @@ static void dma_direct_lv1()
 		scu_dst_add_1 = scu_src_add_1 = 4;
 		scu_add_tmp |= 0x80000000;
 	}
-	/*Let me know if you encounter any of these ones*/
+	/* Let me know if you encounter any of these ones */
 	if(ABUS(dst_1))
 	{
 		logerror("A-Bus invalid write\n");
-		/*...*/
+		/* ... */
 	}
 	if(WORK_RAM_L(dst_1))
 	{
 		logerror("WorkRam-L invalid write\n");
-		/*...*/
+		/* ... */
 	}
 	if(VDP1_REGS(dst_1))
 	{
@@ -1526,7 +1511,7 @@ static void dma_direct_lv1()
 	if(VDP2(src_1))
 	{
 		logerror("VDP-2 invalid read\n");
-		/*...*/
+		/* ... */
 	}
 	if(DRUP(1))
 	{
@@ -1592,8 +1577,8 @@ static void dma_direct_lv2()
 
 	if(scu_size_2 == 0) scu_size_2 = 0x00002000;
 
-	/*set here the boundaries checks*/
-	/*...*/
+	/* set here the boundaries checks */
+	/* ... */
 
 	if(SOUND_RAM(dst_2))
 	{
@@ -1608,16 +1593,16 @@ static void dma_direct_lv2()
 		scu_dst_add_2 = scu_src_add_2 = 4;
 		scu_add_tmp |= 0x80000000;
 	}
-	/*Let me know if you encounter any of these ones*/
+	/* Let me know if you encounter any of these ones */
 	if(ABUS(dst_2))
 	{
 		logerror("A-Bus invalid write\n");
-		/*...*/
+		/* ... */
 	}
 	if(WORK_RAM_L(dst_2))
 	{
 		logerror("WorkRam-L invalid write\n");
-		/*...*/
+		/* ... */
 	}
 	if(VDP1_REGS(dst_2))
 	{
@@ -1629,7 +1614,7 @@ static void dma_direct_lv2()
 	if(VDP2(src_2))
 	{
 		logerror("VDP-2 invalid read\n");
-		/*...*/
+		/* ... */
 	}
 	if(DRUP(2))
 	{
@@ -1684,9 +1669,9 @@ static void dma_direct_lv2()
 
 static void dma_indirect_lv0()
 {
-	/*Helper to get out of the cycle*/
+	/* Helper to get out of the cycle */
 	UINT8 job_done = 0;
-	/*temporary storage for the transfer data*/
+	/* temporary storage for the transfer data */
 	UINT32 tmp_src;
 
 	D0MV_1;
@@ -1698,12 +1683,12 @@ static void dma_indirect_lv0()
 	do{
 		tmp_src = scu_index_0;
 
-		/*Thanks for Runik of Saturnin for pointing this out...*/
+		/* Thanks for Runik of Saturnin for pointing this out... */
 		scu_size_0 = program_read_dword(scu_index_0);
 		scu_src_0 =  program_read_dword(scu_index_0+8);
 		scu_dst_0 =  program_read_dword(scu_index_0+4);
 
-		/*Indirect Mode end factor*/
+		/* Indirect Mode end factor */
 		if(scu_src_0 & 0x80000000)
 			job_done = 1;
 
@@ -1717,7 +1702,7 @@ static void dma_indirect_lv0()
 			 	 "Start %08x End %08x Size %04x\n",scu_src_0,scu_dst_0,scu_size_0);
 		if(LOG_SCU) logerror("Start Add %04x Destination Add %04x\n",scu_src_add_0,scu_dst_add_0);
 
-		//guess,but I believe it's right.
+		/* guess,but I believe it's right. */
 		scu_src_0 &=0x07ffffff;
 		scu_dst_0 &=0x07ffffff;
 		scu_size_0 &=0xfffff;
@@ -1728,11 +1713,13 @@ static void dma_indirect_lv0()
 				saturn_dma_write_word(scu_dst_0,program_read_word(scu_src_0));
 			else
 			{
-				/* some games, eg columns97 are a bit weird, I'm not sure this is correct
-                  they start a dma on a 2 byte boundary in 4 byte add mode, using the dword reads we
-                  can't access 2 byte boundaries, and the end of the sprite list never gets marked,
-                  the length of the transfer is also set to a 2 byte boundary, maybe the add values
-                  should be different, I don't know */
+				/*
+				 * some games, eg columns97 are a bit weird, I'm not sure this is correct
+				 * they start a dma on a 2 byte boundary in 4 byte add mode, using the dword reads we
+				 * can't access 2 byte boundaries, and the end of the sprite list never gets marked,
+				 * the length of the transfer is also set to a 2 byte boundary, maybe the add values
+				 * should be different, I don't know
+				 */
 				saturn_dma_write_word(scu_dst_0,program_read_word(scu_src_0));
 				saturn_dma_write_word(scu_dst_0+2,program_read_word(scu_src_0+2));
 			}
@@ -1753,9 +1740,9 @@ static void dma_indirect_lv0()
 
 static void dma_indirect_lv1()
 {
-	/*Helper to get out of the cycle*/
+	/* Helper to get out of the cycle */
 	UINT8 job_done = 0;
-	/*temporary storage for the transfer data*/
+	/* temporary storage for the transfer data */
 	UINT32 tmp_src;
 
 	D1MV_1;
@@ -1771,7 +1758,7 @@ static void dma_indirect_lv1()
 		scu_src_1 =  program_read_dword(scu_index_1+8);
 		scu_dst_1 =  program_read_dword(scu_index_1+4);
 
-		/*Indirect Mode end factor*/
+		/* Indirect Mode end factor */
 		if(scu_src_1 & 0x80000000)
 			job_done = 1;
 
@@ -1785,7 +1772,7 @@ static void dma_indirect_lv1()
 			 	 "Start %08x End %08x Size %04x\n",scu_src_1,scu_dst_1,scu_size_1);
 		if(LOG_SCU) logerror("Start Add %04x Destination Add %04x\n",scu_src_add_1,scu_dst_add_1);
 
-		//guess,but I believe it's right.
+		/* guess,but I believe it's right. */
 		scu_src_1 &=0x07ffffff;
 		scu_dst_1 &=0x07ffffff;
 		scu_size_1 &=0xffff;
@@ -1798,11 +1785,13 @@ static void dma_indirect_lv1()
 				saturn_dma_write_word(scu_dst_1,program_read_word(scu_src_1));
 			else
 			{
-				/* some games, eg columns97 are a bit weird, I'm not sure this is correct
-                  they start a dma on a 2 byte boundary in 4 byte add mode, using the dword reads we
-                  can't access 2 byte boundaries, and the end of the sprite list never gets marked,
-                  the length of the transfer is also set to a 2 byte boundary, maybe the add values
-                  should be different, I don't know */
+				/*
+				 * some games, eg columns97 are a bit weird, I'm not sure this is correct
+				 * they start a dma on a 2 byte boundary in 4 byte add mode, using the dword reads we
+				 * can't access 2 byte boundaries, and the end of the sprite list never gets marked,
+				 * the length of the transfer is also set to a 2 byte boundary, maybe the add values
+				 * should be different, I don't know
+				 */
 				saturn_dma_write_word(scu_dst_1,program_read_word(scu_src_1));
 				saturn_dma_write_word(scu_dst_1+2,program_read_word(scu_src_1+2));
 			}
@@ -1823,9 +1812,9 @@ static void dma_indirect_lv1()
 
 static void dma_indirect_lv2()
 {
-	/*Helper to get out of the cycle*/
+	/* Helper to get out of the cycle */
 	UINT8 job_done = 0;
-	/*temporary storage for the transfer data*/
+	/* temporary storage for the transfer data */
 	UINT32 tmp_src;
 
 	D2MV_1;
@@ -1841,7 +1830,7 @@ static void dma_indirect_lv2()
 		scu_src_2 =  program_read_dword(scu_index_2+8);
 		scu_dst_2 =  program_read_dword(scu_index_2+4);
 
-		/*Indirect Mode end factor*/
+		/* Indirect Mode end factor */
 		if(scu_src_2 & 0x80000000)
 			job_done = 1;
 
@@ -1855,7 +1844,7 @@ static void dma_indirect_lv2()
 			 	 "Start %08x End %08x Size %04x\n",scu_src_2,scu_dst_2,scu_size_2);
 		if(LOG_SCU) logerror("Start Add %04x Destination Add %04x\n",scu_src_add_2,scu_dst_add_2);
 
-		//guess,but I believe it's right.
+		/* guess,but I believe it's right. */
 		scu_src_2 &=0x07ffffff;
 		scu_dst_2 &=0x07ffffff;
 		scu_size_2 &=0xffff;
@@ -1866,11 +1855,13 @@ static void dma_indirect_lv2()
 				saturn_dma_write_word(scu_dst_2,program_read_word(scu_src_2));
 			else
 			{
-				/* some games, eg columns97 are a bit weird, I'm not sure this is correct
-                  they start a dma on a 2 byte boundary in 4 byte add mode, using the dword reads we
-                  can't access 2 byte boundaries, and the end of the sprite list never gets marked,
-                  the length of the transfer is also set to a 2 byte boundary, maybe the add values
-                  should be different, I don't know */
+				/*
+				 * some games, eg columns97 are a bit weird, I'm not sure this is correct
+				 * they start a dma on a 2 byte boundary in 4 byte add mode, using the dword reads we
+				 * can't access 2 byte boundaries, and the end of the sprite list never gets marked,
+				 * the length of the transfer is also set to a 2 byte boundary, maybe the add values
+				 * should be different, I don't know
+				 */
 				saturn_dma_write_word(scu_dst_2,program_read_word(scu_src_2));
 				saturn_dma_write_word(scu_dst_2+2,program_read_word(scu_src_2+2));
 			}
@@ -1890,8 +1881,6 @@ static void dma_indirect_lv2()
 	D2MV_0;
 }
 
-
-/**************************************************************************************/
 
 WRITE32_HANDLER( stv_sh2_soundram_w )
 {
@@ -1919,8 +1908,10 @@ static WRITE32_HANDLER( stv_scsp_regs_w32 )
 	SCSP_0_w(offset+1, data, mem_mask);
 }
 
-/* communication,SLAVE CPU acquires data from the MASTER CPU and triggers an irq.  *
- * Enter into Radiant Silver Gun specific menu for a test...                       */
+/**
+ * communication,SLAVE CPU acquires data from the MASTER CPU and triggers an irq.  *
+ * Enter into Radiant Silver Gun specific menu for a test...
+ */
 static WRITE32_HANDLER( minit_w )
 {
 	logerror("cpu #%d (PC=%08X) MINIT write = %08x\n",cpu_getactivecpu(), activecpu_get_pc(),data);
@@ -1970,25 +1961,25 @@ static READ32_HANDLER( saturn_unk_r )
 }
 
 static ADDRESS_MAP_START( saturn_mem, ADDRESS_SPACE_PROGRAM, 32 )
-	AM_RANGE(0x00000000, 0x0007ffff) AM_ROM   // bios
+	AM_RANGE(0x00000000, 0x0007ffff) AM_ROM   /* bios */
 	AM_RANGE(0x00100000, 0x0010007f) AM_READWRITE(stv_SMPC_r32, stv_SMPC_w32)
 	AM_RANGE(0x00200000, 0x002fffff) AM_RAM AM_MIRROR(0x100000) AM_SHARE(2) AM_BASE(&stv_workram_l)
 	AM_RANGE(0x01000000, 0x01000003) AM_WRITE(minit_w)
-	AM_RANGE(0x01406f40, 0x01406f43) AM_WRITE(minit_w) // prikura seems to write here ..
-//  AM_RANGE(0x01000000, 0x01000003) AM_WRITE(minit_w) AM_MIRROR(0x00080000)
+	AM_RANGE(0x01406f40, 0x01406f43) AM_WRITE(minit_w) /* prikura seems to write here .. */
+/* AM_RANGE(0x01000000, 0x01000003) AM_WRITE(minit_w) AM_MIRROR(0x00080000) */
 	AM_RANGE(0x01800000, 0x01800003) AM_WRITE(sinit_w)
-	AM_RANGE(0x02000000, 0x04ffffef) AM_READNOP AM_WRITENOP	// cartridge space
-	AM_RANGE(0x04fffff0, 0x04ffffff) AM_READNOP AM_WRITENOP //WRITE(a_bus_ctrl_r,a_bus_ctrl_w)
+	AM_RANGE(0x02000000, 0x04ffffef) AM_READNOP AM_WRITENOP	/* cartridge space */
+	AM_RANGE(0x04fffff0, 0x04ffffff) AM_READNOP AM_WRITENOP /* WRITE(a_bus_ctrl_r,a_bus_ctrl_w) */
 	AM_RANGE(0x05800000, 0x0589ffff) AM_READWRITE(stvcd_r, stvcd_w)
 	/* Sound */
 	AM_RANGE(0x05a00000, 0x05a7ffff) AM_READWRITE(stv_sh2_soundram_r, stv_sh2_soundram_w)
-	//AM_RANGE(0x05a80000, 0x05afffff) AM_READ(stv_sh2_random_r)
+	/* AM_RANGE(0x05a80000, 0x05afffff) AM_READ(stv_sh2_random_r) */
 	AM_RANGE(0x05b00000, 0x05b00fff) AM_READWRITE(stv_scsp_regs_r32, stv_scsp_regs_w32)
 	/* VDP1 */
-	/*0x05c00000-0x05c7ffff VRAM*/
-	/*0x05c80000-0x05c9ffff Frame Buffer 0*/
-	/*0x05ca0000-0x05cbffff Frame Buffer 1*/
-	/*0x05d00000-0x05d7ffff VDP1 Regs */
+	/* 0x05c00000-0x05c7ffff VRAM */
+	/* 0x05c80000-0x05c9ffff Frame Buffer 0 */
+	/* 0x05ca0000-0x05cbffff Frame Buffer 1 */
+	/* 0x05d00000-0x05d7ffff VDP1 Regs */
 	AM_RANGE(0x05c00000, 0x05c7ffff) AM_READWRITE(stv_vdp1_vram_r, stv_vdp1_vram_w)
 	AM_RANGE(0x05c80000, 0x05cbffff) AM_READWRITE(stv_vdp1_framebuffer0_r, stv_vdp1_framebuffer0_w)
 	AM_RANGE(0x05d00000, 0x05d0001f) AM_READWRITE(stv_vdp1_regs_r, stv_vdp1_regs_w)
@@ -2073,12 +2064,12 @@ INPUT_PORTS_START( saturn )
 	PORT_START
 	STV_PLAYER_INPUTS(2, BUTTON1, BUTTON2, BUTTON3, BUTTON4)
 /*
-    PORT_START
-    STV_PLAYER_INPUTS(3, BUTTON1, BUTTON2, BUTTON3, BUTTON4)
-
-    PORT_START
-    STV_PLAYER_INPUTS(4, BUTTON1, BUTTON2, BUTTON3, BUTTON4)
-*/
+ * PORT_START
+ * STV_PLAYER_INPUTS(3, BUTTON1, BUTTON2, BUTTON3, BUTTON4)
+ *
+ * PORT_START
+ * STV_PLAYER_INPUTS(4, BUTTON1, BUTTON2, BUTTON3, BUTTON4)
+ */
 
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
@@ -2090,11 +2081,11 @@ INPUT_PORTS_START( saturn )
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("1P Push Switch") PORT_CODE(KEYCODE_7)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME("2P Push Switch") PORT_CODE(KEYCODE_8)
 
-	/*This *might* be unused...*/
+	/* This *might* be unused... */
 	PORT_START
 	PORT_BIT ( 0xff, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	/*Extra button layout,used by Power Instinct 3 & Suikoenbu*/
+	/* Extra button layout,used by Power Instinct 3 & Suikoenbu */
 	PORT_START
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_PLAYER(1)
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1)
@@ -2105,7 +2096,7 @@ INPUT_PORTS_START( saturn )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_PLAYER(2)
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
-	/*We don't need these,AFAIK the country code doesn't work either...*/
+	/* We don't need these,AFAIK the country code doesn't work either... */
 INPUT_PORTS_END
 
 DRIVER_INIT ( saturn )
@@ -2132,14 +2123,14 @@ DRIVER_INIT ( saturn )
     smpc_ram[0x2b] = DectoBCD(today->tm_hour);
     smpc_ram[0x2d] = DectoBCD(today->tm_min);
     smpc_ram[0x2f] = DectoBCD(today->tm_sec);
-    smpc_ram[0x31] = 0x00; //CTG1=0 CTG0=0 (correct??)
-//  smpc_ram[0x33] = readinputport(7);
+    smpc_ram[0x31] = 0x00; /* CTG1=0 CTG0=0 (correct??) */
+/* smpc_ram[0x33] = readinputport(7); */
  	smpc_ram[0x5f] = 0x10;
 }
 
 MACHINE_RESET( saturn )
 {
-	// don't let the slave cpu and the 68k go anywhere
+	/* don't let the slave cpu and the 68k go anywhere */
 	cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);
 	stv_enable_slave_sh2 = 0;
 	cpunum_set_input_line(2, INPUT_LINE_HALT, ASSERT_LINE);
@@ -2238,7 +2229,7 @@ static int scsp_last_line = 0;
 
 static void scsp_irq(int irq)
 {
-	// don't bother the 68k if it's off
+	/* don't bother the 68k if it's off */
 	if (!en_68k)
 	{
 		return;
@@ -2265,28 +2256,28 @@ static struct SCSPinterface scsp_interface =
 static MACHINE_DRIVER_START( saturn )
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(SH2, MASTER_CLOCK_352/2) // 28.6364 MHz
+	MDRV_CPU_ADD(SH2, MASTER_CLOCK_352/2) /* 28.6364 MHz */
 	MDRV_CPU_PROGRAM_MAP(saturn_mem, 0)
 	MDRV_CPU_VBLANK_INT(stv_interrupt,264)/*264 lines,224 display lines*/
 	MDRV_CPU_CONFIG(sh2_conf_master)
 
-	MDRV_CPU_ADD(SH2, MASTER_CLOCK_352/2) // 28.6364 MHz
+	MDRV_CPU_ADD(SH2, MASTER_CLOCK_352/2) /* 28.6364 MHz */
 	MDRV_CPU_PROGRAM_MAP(saturn_mem, 0)
 	MDRV_CPU_CONFIG(sh2_conf_slave)
 
-	MDRV_CPU_ADD(M68000, MASTER_CLOCK_352/5) //11.46 MHz
+	MDRV_CPU_ADD(M68000, MASTER_CLOCK_352/5) /* 11.46 MHz */
 	MDRV_CPU_PROGRAM_MAP(sound_mem, 0)
 
 	MDRV_FRAMES_PER_SECOND(60)
-	MDRV_VBLANK_DURATION(192);	// guess, needed to force video update after V-Blank OUT interrupt
+	MDRV_VBLANK_DURATION(192);	/* guess, needed to force video update after V-Blank OUT interrupt */
 
 	MDRV_MACHINE_RESET(saturn)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK | VIDEO_RGB_DIRECT )
 	MDRV_SCREEN_SIZE(1024, 1024)
-	MDRV_VISIBLE_AREA(0*8, 703, 0*8, 512) // we need to use a resolution as high as the max size it can change to
-	MDRV_PALETTE_LENGTH(2048+(2048*2))//standard palette + extra memory for rgb brightness.
+	MDRV_VISIBLE_AREA(0*8, 703, 0*8, 512) /* we need to use a resolution as high as the max size it can change to */
+	MDRV_PALETTE_LENGTH(2048+(2048*2)) /* standard palette + extra memory for rgb brightness. */
 	MDRV_GFXDECODE(gfxdecodeinfo)
 
 	MDRV_VIDEO_START(stv_vdp2)
@@ -2335,7 +2326,7 @@ static void saturn_chdcd_getinfo(const device_class *devclass, UINT32 state, uni
 	/* CHD CD-ROM */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
 		default: cdrom_device_getinfo(devclass, state, info);
@@ -2346,13 +2337,7 @@ SYSTEM_CONFIG_START( saturn )
 	CONFIG_DEVICE(saturn_chdcd_getinfo)
 SYSTEM_CONFIG_END
 
-/***************************************************************************
-
-  Game driver(s)
-
-***************************************************************************/
-
-/*    YEAR  NAME	PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY	FULLNAME */
+/* YEAR  NAME	PARENT	COMPAT	MACHINE	INPUT	INIT	CONFIG	COMPANY	FULLNAME */
 CONS(1994, saturn,	0,	0,	saturn,	saturn,	saturn,	saturn,	"Sega",	"Saturn (Japan v1.01)", GAME_NOT_WORKING)
 CONS(1994, saturnus,	0,	0,	saturn,	saturn,	saturn,	saturn,	"Sega",	"Saturn (US)", GAME_NOT_WORKING)
 CONS(1994, saturneu,	0,	0,	saturn,	saturn,	saturn,	saturn,	"Sega",	"Saturn (Europe)", GAME_NOT_WORKING)

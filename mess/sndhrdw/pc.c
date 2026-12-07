@@ -1,16 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Wilbert Pol, Miodrag Milanovic
-/***************************************************************************
-
-    sndhrdw/pc.c
-
-	Functions to emulate a PC PIC timer 2 used for simple tone generation
-
-	TODO:
-	Add support for the SN76496 used in the Tandy1000/PCjr
-	It most probably is on port 0xc0, but I'm not sure...
-
-****************************************************************************/
+/*
+ * Functions to emulate a PC PIC timer 2 used for simple tone generation
+ *
+ * TODO:
+ * Add support for the SN76496 used in the Tandy1000/PCjr
+ * It most probably is on port 0xc0, but I'm not sure...
+ */
 
 #include "driver.h"
 #include "streams.h"
@@ -32,12 +28,6 @@ static sound_stream *channel;
 static int speaker_gate = 0;
 
 
-
-/*************************************
- *
- *	Sound handler start
- *
- *************************************/
 
 static int pc_sh_start(void)
 {
@@ -96,12 +86,6 @@ void pc_sh_speaker_change_clock(double pc_clock)
 }
 
 
-
-/*************************************
- *
- *	Sound handler update
- *
- *************************************/
 
 void pc_sh_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
 {

@@ -1,63 +1,61 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 /*
-Double Wings
-Mitchell 1993
-This game runs on Data East hardware.
-PCB Layout
-----------
-S-NK-3220
-DEC-22VO
-|---------------------------------------------|
-|MB3730 C3403    32.22MHz           MBE-01.16A|
-|  Y3014B  KP_03-.16H       77                |
-|           M6295                   MBE-00.14A|
-|  YM2151                            |------| |
-|          Z80      CXK5864          |      | |
-| VOL                       VG-02.11B|  52  | |
-|        LH5168     CXK5864          |      | |
-|                                    |------| |
-|                  |------|              28MHz|
-|J       KP_02-.10H|      |                   |
-|A                 | 141  |         CXK5814   |
-|M       MBE-02.8H |      |                   |
-|M                 |      |         CXK5814   |
-|A                 |------|                   |
-|                                   CXK5814   |
-|                 KP_01-.5D                   |
-|                                   CXK5814   |
-|                 CXK5864                     |
-| |----|          KP_00-.3D         |------|  |
-| |104 |                            | 102  |  |
-| |    |          CXK5864           |      |  |
-| |----|                            |      |  |
-|SW2 SW1 VG-01.1H VG-00.1F          |------|  |
-|---------------------------------------------|
-Notes:
-       102     - Custom encrypted 68000 CPU. Clock 14.000MHz [28/2]
-       Z80     - Toshiba TMPZ84C000AP-6 Z80 CPU. Clock 3.58MHz [32.22/9]
-       YM2151  - Yamaha YM2151 FM Operator Type-M (OPM) sound chip. Clock 3.58MHz [32.22/9]
-       M6295   - Oki M6295 4-channel mixing ADPCM LSI. Clock 1.000MHz [28/28]. Pin 7 HIGH
-       LH6168  - Sharp LH6168 8kx8 SRAM (DIP28)
-       CXK5814 - Sony CXK5816 2kx8 SRAM (DIP24)
-       CXK5864 - Sony CXK5864 8kx8 SRAM (DIP28)
-       VG-*    - MMI PAL16L8 (DIP20)
-       SW1/SW2 - 8-position DIP switch
-       HSync   - 15.6250kHz
-       VSync   - 58.4443Hz
-       Other DATA EAST Chips
-       --------------------------------------
-       DATA EAST 52  9235EV 205941 VC5259-0001 JAPAN   (Sprite Generator IC, 128 pin PQFP)
-       DATA EAST 102 (M) DATA EAST 250 JAPAN           (Encrypted 68000 CPU, 128 Pin PQFP)
-       DATA EAST 141 24220F008                         (Tile Generator IC, 160 pin PQFP)
-       DATA EAST 104 L7A0717 9143 (M) DATA EAST        (IO/Protection, 100 pin PQFP)
-       Small surface-mounted chip with number scratched off (28 pin SOP), but has number 9303K9200
-       A similar chip exists on Capt. America PCB and has the number 77 on it. Possibly the same chip?
-	   
- - Main program writes two commands to soundlatch without pause in some places. Should the 104 custom
-   chip be handling this through an internal FIFO?
- - should sprites be buffered, is the Deco '77' a '71' or similar?
-*/
+ * Double Wings
+ * Mitchell 1993
+ * This game runs on Data East hardware.
+ * PCB Layout
+ * S-NK-3220
+ * DEC-22VO
+ * |---------------------------------------------|
+ * |MB3730 C3403    32.22MHz           MBE-01.16A|
+ * |  Y3014B  KP_03-.16H       77                |
+ * |           M6295                   MBE-00.14A|
+ * |  YM2151                            |------| |
+ * |          Z80      CXK5864          |      | |
+ * | VOL                       VG-02.11B|  52  | |
+ * |        LH5168     CXK5864          |      | |
+ * |                                    |------| |
+ * |                  |------|              28MHz|
+ * |J       KP_02-.10H|      |                   |
+ * |A                 | 141  |         CXK5814   |
+ * |M       MBE-02.8H |      |                   |
+ * |M                 |      |         CXK5814   |
+ * |A                 |------|                   |
+ * |                                   CXK5814   |
+ * |                 KP_01-.5D                   |
+ * |                                   CXK5814   |
+ * |                 CXK5864                     |
+ * | |----|          KP_00-.3D         |------|  |
+ * | |104 |                            | 102  |  |
+ * | |    |          CXK5864           |      |  |
+ * | |----|                            |      |  |
+ * |SW2 SW1 VG-01.1H VG-00.1F          |------|  |
+ * |---------------------------------------------|
+ * Notes:
+ *        102     - Custom encrypted 68000 CPU. Clock 14.000MHz [28/2]
+ *        Z80     - Toshiba TMPZ84C000AP-6 Z80 CPU. Clock 3.58MHz [32.22/9]
+ *        YM2151  - Yamaha YM2151 FM Operator Type-M (OPM) sound chip. Clock 3.58MHz [32.22/9]
+ *        M6295   - Oki M6295 4-channel mixing ADPCM LSI. Clock 1.000MHz [28/28]. Pin 7 HIGH
+ *        LH6168  - Sharp LH6168 8kx8 SRAM (DIP28)
+ *        CXK5814 - Sony CXK5816 2kx8 SRAM (DIP24)
+ *        CXK5864 - Sony CXK5864 8kx8 SRAM (DIP28)
+ *        VG-*    - MMI PAL16L8 (DIP20)
+ *        SW1/SW2 - 8-position DIP switch
+ *        HSync   - 15.6250kHz
+ *        VSync   - 58.4443Hz
+ *        Other DATA EAST Chips
+ *        DATA EAST 52  9235EV 205941 VC5259-0001 JAPAN   (Sprite Generator IC, 128 pin PQFP)
+ *        DATA EAST 102 (M) DATA EAST 250 JAPAN           (Encrypted 68000 CPU, 128 Pin PQFP)
+ *        DATA EAST 141 24220F008                         (Tile Generator IC, 160 pin PQFP)
+ *        DATA EAST 104 L7A0717 9143 (M) DATA EAST        (IO/Protection, 100 pin PQFP)
+ *        Small surface-mounted chip with number scratched off (28 pin SOP), but has number 9303K9200
+ *        A similar chip exists on Capt. America PCB and has the number 77 on it. Possibly the same chip?
+ *
+ *  - Main program writes two commands to soundlatch without pause in some places. Should the 104 custom
+ *    chip be handling this through an internal FIFO?
+ *  - should sprites be buffered, is the Deco '77' a '71' or similar?
+ */
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
 #include "cpu/z80/z80.h"
@@ -88,7 +86,7 @@ static void dblewing_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		x = spriteram16[offs+2];
 		colour = (x >>9) & 0x1f;
 
-		pri = (x&0xc000); // 2 bits or 1?
+		pri = (x&0xc000); /* 2 bits or 1? */
 
 		switch (pri&0xc000) {
 		case 0x0000: pri=0; break;
@@ -186,61 +184,60 @@ VIDEO_UPDATE(dblewing)
 
 
 /*
-
-cheats.. to make testing a bit easier
-
-; [ Double Wings ]
-:dblewing:00000000:FF3C1F:00000009:FFFFFFFF:Infinite Credits
-:dblewing:00000000:FF381C:000000F8:FFFFFFFF:1P Rapid Fire
-:dblewing:00000000:FF3821:00000002:FFFFFFFF:1P Invincibility
-:dblewing:00000000:FF389D:00000008:FFFFFFFF:1P Infinite Lives
-:dblewing:00000000:FF389F:00000006:FFFFFFFF:1P Infinite Bombs
-:dblewing:00000000:FF38A5:0000001C:0000001C:1P Always Maximum Shot Power
-:dblewing:62000000:FF38A5:00000000:00000000:1P Select Weapon
-:dblewing:00010000:FF38A5:00000000:00000060:Vulcan
-:dblewing:00010000:FF38A5:00000020:00000060:Laser
-:dblewing:00010000:FF38A5:00000040:00000060:Break Vulcan
-:dblewing:00000000:FF38A7:0000000C:0000000C:1P Always Max Sub Wepon Power
-:dblewing:62000000:FF38A7:00000000:00000000:1P Select Sub Weapon
-:dblewing:00010000:FF38A7:00000000:000000F0:None
-:dblewing:00010000:FF38A7:00000060:000000F0:Missile
-:dblewing:00010000:FF38A7:00000070:000000F0:Homing
-:dblewing:00000000:FF38B5:00000001:FFFFFFFF:1P Always Have Restart Item
-:dblewing:62000000:FF38A1:00000000:FFFFFFFF:1P Select Character
-:dblewing:00010000:FF38A1:00000000:FFFFFFFF:Nick (Red)
-:dblewing:00010000:FF38A1:00000001:FFFFFFFF:Sophie (Blue)
-:dblewing:00010000:FF38A1:00000002:FFFFFFFF:Elan (Yellow)
-:dblewing:00000000:FF38DC:000000F8:FFFFFFFF:2P Rapid Fire
-:dblewing:00000000:FF38E1:00000002:FFFFFFFF:2P Invincibility
-:dblewing:00000000:FF395D:00000008:FFFFFFFF:2P Infinite Lives
-:dblewing:00000000:FF395F:00000006:FFFFFFFF:2P Infinite Bombs
-:dblewing:00000000:FF3965:0000001C:0000001C:2P Always Maximum Shot Power
-:dblewing:62000000:FF3965:00000000:00000000:2P Select Weapon
-:dblewing:00010000:FF3965:00000000:00000060:Vulcan
-:dblewing:00010000:FF3965:00000020:00000060:Laser
-:dblewing:00010000:FF3965:00000040:00000060:Break Vulcan
-:dblewing:00000000:FF3967:0000000C:0000000C:2P Always Max Sub Wepon Power
-:dblewing:62000000:FF3967:00000000:00000000:2P Select Sub Weapon
-:dblewing:00010000:FF3967:00000000:000000F0:None
-:dblewing:00010000:FF3967:00000060:000000F0:Missile
-:dblewing:00010000:FF3967:00000070:000000F0:Homing
-:dblewing:00000000:FF3975:00000001:FFFFFFFF:2P Always Have Restart Item
-:dblewing:62000000:FF3961:00000000:FFFFFFFF:2P Select Character
-:dblewing:00010000:FF3961:00000000:FFFFFFFF:Nick (Red)
-:dblewing:00010000:FF3961:00000001:FFFFFFFF:Sophie (Blue)
-:dblewing:00010000:FF3961:00000002:FFFFFFFF:Elan (Yellow)
-
-*/
+ * cheats.. to make testing a bit easier
+ *
+ * ; [ Double Wings ]
+ * :dblewing:00000000:FF3C1F:00000009:FFFFFFFF:Infinite Credits
+ * :dblewing:00000000:FF381C:000000F8:FFFFFFFF:1P Rapid Fire
+ * :dblewing:00000000:FF3821:00000002:FFFFFFFF:1P Invincibility
+ * :dblewing:00000000:FF389D:00000008:FFFFFFFF:1P Infinite Lives
+ * :dblewing:00000000:FF389F:00000006:FFFFFFFF:1P Infinite Bombs
+ * :dblewing:00000000:FF38A5:0000001C:0000001C:1P Always Maximum Shot Power
+ * :dblewing:62000000:FF38A5:00000000:00000000:1P Select Weapon
+ * :dblewing:00010000:FF38A5:00000000:00000060:Vulcan
+ * :dblewing:00010000:FF38A5:00000020:00000060:Laser
+ * :dblewing:00010000:FF38A5:00000040:00000060:Break Vulcan
+ * :dblewing:00000000:FF38A7:0000000C:0000000C:1P Always Max Sub Wepon Power
+ * :dblewing:62000000:FF38A7:00000000:00000000:1P Select Sub Weapon
+ * :dblewing:00010000:FF38A7:00000000:000000F0:None
+ * :dblewing:00010000:FF38A7:00000060:000000F0:Missile
+ * :dblewing:00010000:FF38A7:00000070:000000F0:Homing
+ * :dblewing:00000000:FF38B5:00000001:FFFFFFFF:1P Always Have Restart Item
+ * :dblewing:62000000:FF38A1:00000000:FFFFFFFF:1P Select Character
+ * :dblewing:00010000:FF38A1:00000000:FFFFFFFF:Nick (Red)
+ * :dblewing:00010000:FF38A1:00000001:FFFFFFFF:Sophie (Blue)
+ * :dblewing:00010000:FF38A1:00000002:FFFFFFFF:Elan (Yellow)
+ * :dblewing:00000000:FF38DC:000000F8:FFFFFFFF:2P Rapid Fire
+ * :dblewing:00000000:FF38E1:00000002:FFFFFFFF:2P Invincibility
+ * :dblewing:00000000:FF395D:00000008:FFFFFFFF:2P Infinite Lives
+ * :dblewing:00000000:FF395F:00000006:FFFFFFFF:2P Infinite Bombs
+ * :dblewing:00000000:FF3965:0000001C:0000001C:2P Always Maximum Shot Power
+ * :dblewing:62000000:FF3965:00000000:00000000:2P Select Weapon
+ * :dblewing:00010000:FF3965:00000000:00000060:Vulcan
+ * :dblewing:00010000:FF3965:00000020:00000060:Laser
+ * :dblewing:00010000:FF3965:00000040:00000060:Break Vulcan
+ * :dblewing:00000000:FF3967:0000000C:0000000C:2P Always Max Sub Wepon Power
+ * :dblewing:62000000:FF3967:00000000:00000000:2P Select Sub Weapon
+ * :dblewing:00010000:FF3967:00000000:000000F0:None
+ * :dblewing:00010000:FF3967:00000060:000000F0:Missile
+ * :dblewing:00010000:FF3967:00000070:000000F0:Homing
+ * :dblewing:00000000:FF3975:00000001:FFFFFFFF:2P Always Have Restart Item
+ * :dblewing:62000000:FF3961:00000000:FFFFFFFF:2P Select Character
+ * :dblewing:00010000:FF3961:00000000:FFFFFFFF:Nick (Red)
+ * :dblewing:00010000:FF3961:00000001:FFFFFFFF:Sophie (Blue)
+ * :dblewing:00010000:FF3961:00000002:FFFFFFFF:Elan (Yellow)
+ */
 
 /* protection.. involves more addresses than this .. */
-/* this is going to be typical deco '104' protection...
- writes one place, reads back data shifted in another
- the addresses below are the ones seen accessed by the
- game so far...
-
- we need to log the PC of each read/write and check to
- see if the code makes any of them move obvious
-*/
+/*
+ * this is going to be typical deco '104' protection...
+ * writes one place, reads back data shifted in another
+ * the addresses below are the ones seen accessed by the
+ * game so far...
+ *
+ * we need to log the PC of each read/write and check to
+ * see if the code makes any of them move obvious
+ */
 static UINT16 dblwings_008_data;
 static UINT16 dblwings_104_data;
 static UINT16 dblwings_406_data;
@@ -268,57 +265,57 @@ static READ16_HANDLER ( dblewing_prot_r )
 {
 	switch(offset*2)
 	{
-		case 0x16a: return boss_move;          // boss 1 movement
-		case 0x6d6: return boss_move;          // boss 1 2nd pilot
-		case 0x748: return boss_move;          // boss 1 3rd pilot
+		case 0x16a: return boss_move;          /* boss 1 movement */
+		case 0x6d6: return boss_move;          /* boss 1 2nd pilot */
+		case 0x748: return boss_move;          /* boss 1 3rd pilot */
 
-		case 0x566: return 0x0009;   	   	   // boss BGM,might be a variable one (read->write to the sound latch)
-		case 0x1ea: return boss_shoot_type;    // boss 1 shoot type
-		case 0x596: return boss_3_data;		   // boss 3 appearing
+		case 0x566: return 0x0009;   	   	   /* boss BGM,might be a variable one (read->write to the sound latch) */
+		case 0x1ea: return boss_shoot_type;    /* boss 1 shoot type */
+		case 0x596: return boss_3_data;		   /* boss 3 appearing */
 		case 0x692:	return boss_4_data;
 		case 0x6b0: return boss_5_data;
 		case 0x51e: return boss_5sx_data;
 		case 0x784: return boss_6_data;
 
-		case 0x330: return 0; // controls bonuses such as shoot type,bombs etc.
-		case 0x1d4: return dblwings_70c_data;  //controls restart points
+		case 0x330: return 0; /* controls bonuses such as shoot type,bombs etc. */
+		case 0x1d4: return dblwings_70c_data;  /* controls restart points */
 
-		case 0x0ac: return (readinputportbytag("DSW") & 0x40)<<4;//flip screen
-		case 0x4b0: return dblwings_608_data;//coinage
+		case 0x0ac: return (readinputportbytag("DSW") & 0x40)<<4; /* flip screen */
+		case 0x4b0: return dblwings_608_data; /* coinage */
 		case 0x068:
 		{
-			switch(readinputportbytag("DSW") & 0x0300) //I don't know how to relationate this...
+			switch(readinputportbytag("DSW") & 0x0300) /* I don't know how to relationate this... */
 			{
-				case 0x0000: return 0x000;//0
-				case 0x0100: return 0x060;//3
-				case 0x0200: return 0x0d0;//6
-				case 0x0300: return 0x160;//b
+				case 0x0000: return 0x000; /* 0 */
+				case 0x0100: return 0x060; /* 3 */
+				case 0x0200: return 0x0d0; /* 6 */
+				case 0x0300: return 0x160; /* b */
 			}
 		}
-		case 0x094: return dblwings_104_data;// p1 inputs select screen  OK
-		case 0x24c: return dblwings_008_data;//read DSW (mirror for coinage/territory)
-		case 0x298: return readinputportbytag("SYSTEM");//vblank
-		case 0x476: return readinputportbytag("SYSTEM");//mirror for coins
+		case 0x094: return dblwings_104_data; /* p1 inputs select screen  OK */
+		case 0x24c: return dblwings_008_data; /* read DSW (mirror for coinage/territory) */
+		case 0x298: return readinputportbytag("SYSTEM"); /* vblank */
+		case 0x476: return readinputportbytag("SYSTEM"); /* mirror for coins */
 		case 0x506: return readinputportbytag("DSW");
 		case 0x5d8: return dblwings_406_data;
 		case 0x2b4: return readinputportbytag("P1_P2");
-		case 0x1a8: return (readinputportbytag("DSW") & 0x4000) >> 12;//allow continue
-		case 0x3ec: return dblwings_70c_data; //score entry
-		case 0x246: return dblwings_580_data; // these three controls "perfect bonus" I suppose...
+		case 0x1a8: return (readinputportbytag("DSW") & 0x4000) >> 12; /* allow continue */
+		case 0x3ec: return dblwings_70c_data; /* score entry */
+		case 0x246: return dblwings_580_data; /* these three controls "perfect bonus" I suppose... */
 		case 0x52e: return dblwings_580_data;
 		case 0x532: return dblwings_580_data;
 	}
 
 
 
-	if ((offset*2)==0x0f8) return 0; // dblwings_080_data;
+	if ((offset*2)==0x0f8) return 0; /* dblwings_080_data; */
 	if ((offset*2)==0x104) return 0;
 	if ((offset*2)==0x10e) return 0;
-	if ((offset*2)==0x206) return 0; // dblwings_70c_data;
+	if ((offset*2)==0x206) return 0; /* dblwings_70c_data; */
 	if ((offset*2)==0x25c) return 0;
-	if ((offset*2)==0x284) return 0; // 3rd player 2nd boss
-	if ((offset*2)==0x432) return 0; // boss on water level?
-	if ((offset*2)==0x54a) return 0; // 3rd player 2nd boss
+	if ((offset*2)==0x284) return 0; /* 3rd player 2nd boss */
+	if ((offset*2)==0x432) return 0; /* boss on water level? */
+	if ((offset*2)==0x54a) return 0; /* 3rd player 2nd boss */
 	if ((offset*2)==0x786) return 0;
 
 	printf("dblewing prot r %08x, %04x, %04x\n",activecpu_get_pc(), offset*2, mem_mask);
@@ -328,8 +325,10 @@ static READ16_HANDLER ( dblewing_prot_r )
 
 static WRITE16_HANDLER( dblewing_prot_w )
 {
-//  if(offset*2 != 0x380)
-//  printf("dblewing prot w %08x, %04x, %04x %04x\n",cpu_get_pc(space->cpu), offset*2, mem_mask,data);
+/*
+ * if(offset*2 != 0x380)
+ * printf("dblewing prot w %08x, %04x, %04x %04x\n",cpu_get_pc(space->cpu), offset*2, mem_mask,data);
+ */
 
 	switch(offset*2)
 	{
@@ -343,14 +342,14 @@ static WRITE16_HANDLER( dblewing_prot_w )
 
 		case 0x104:
 			dblwings_104_data = data;
-			return; // p1 inputs select screen  OK
+			return; /* p1 inputs select screen  OK */
 
 		case 0x18a:
 			dblwings_18a_data = data;
 			switch(dblwings_18a_data)
 			{
-				case 0x6b94: boss_5_data = 0x10; break; //initialize
-				case 0x7c68: boss_5_data = 0x60; break; //go up
+				case 0x6b94: boss_5_data = 0x10; break; /* initialize */
+				case 0x7c68: boss_5_data = 0x60; break; /* go up */
 				case 0xfb1d: boss_5_data = 0x50; break;
 				case 0x977c: boss_5_data = 0x50; break;
 				case 0x8a49: boss_5_data = 0x60; break;
@@ -376,7 +375,7 @@ static WRITE16_HANDLER( dblewing_prot_w )
 				case 0x613c: boss_5sx_data = 0x50; break;
 			}
 			return;
-		case 0x380: // sound write
+		case 0x380: /* sound write */
 			soundlatch_w(0,data&0xff);
 			dblewing_sound_irq |= 0x02;
 		 	cpunum_set_input_line(1,0,(dblewing_sound_irq != 0) ? ASSERT_LINE : CLEAR_LINE);
@@ -407,7 +406,7 @@ static WRITE16_HANDLER( dblewing_prot_w )
 				case 0xd2f1: boss_move = 2; break;
 			}
 			return;
-		case 0x58c: // 3rd player 1st level
+		case 0x58c: /* 3rd player 1st level */
 			dblwings_58c_data = data;
 			if(dblwings_58c_data == 0)     { boss_move = 5; }
 			else                           { boss_move = 2; }
@@ -424,15 +423,15 @@ static WRITE16_HANDLER( dblewing_prot_w )
 			return;
 		case 0x406:
 			dblwings_406_data = data;
-			return;  // p2 inputs select screen  OK
+			return;  /* p2 inputs select screen  OK */
 	}
 
 
 	if ((offset*2)==0x008) { dblwings_008_data = data; return; }
-	if ((offset*2)==0x080) { dblwings_080_data = data; return; } // p3 3rd boss?
+	if ((offset*2)==0x080) { dblwings_080_data = data; return; } /* p3 3rd boss? */
 	if ((offset*2)==0x28c) { dblwings_28c_data = data; return; }
-	if ((offset*2)==0x408) { dblwings_408_data = data; return; } // 3rd player 1st level?
-	if ((offset*2)==0x40e) { dblwings_40e_data = data; return; } // 3rd player 2nd level?
+	if ((offset*2)==0x408) { dblwings_408_data = data; return; } /* 3rd player 1st level? */
+	if ((offset*2)==0x40e) { dblwings_40e_data = data; return; } /* 3rd player 2nd level? */
 	if ((offset*2)==0x608) { dblwings_608_data = data; return; }
 	if ((offset*2)==0x70c) { dblwings_70c_data = data; return; }
 	if ((offset*2)==0x78a) { dblwings_78a_data = data; return; }
@@ -473,7 +472,7 @@ static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
  	AM_RANGE(0xa000, 0xa001) AM_READWRITE(YM2151_status_port_0_r,YM2151_word_0_w)
 	AM_RANGE(0xb000, 0xb000) AM_READWRITE(OKIM6295_status_0_r, OKIM6295_data_0_w)
 	AM_RANGE(0xc000, 0xc000) AM_READ(soundlatch_r)
- 	AM_RANGE(0xd000, 0xd000) AM_READ(irq_latch_r) //timing? sound latch?
+ 	AM_RANGE(0xd000, 0xd000) AM_READ(irq_latch_r) /* timing? sound latch? */
  	AM_RANGE(0xf000, 0xf000) AM_READWRITE(OKIM6295_status_0_r, OKIM6295_data_0_w)
 ADDRESS_MAP_END
 
@@ -702,46 +701,42 @@ MACHINE_DRIVER_END
 
 
 /*
-
-Double Wings (JPN Ver.)
-(c)1993 Mitchell
-DEC-22V0 (S-NK-3220)
-
-Software is by Mitchell, but the PCB is pure Data East.
-
-Data East ROM code = KP
-
-
-CPU     :DE102 - Encrypted 68000
-Sound   :TMPZ84C00AP-6,YM2151,OKI M6295, YM3014B
-OSC     :28.0000MHz,32.2200MHz
-RAM     :LH6168 x 1, CXK5814 x 6, CXK5864 x 4
-DIP     :2 x 8 position
-Other   :DATA EAST Chips (numbers scratched)
-         --------------------------------------
-         DATA EAST #?  9235EV 205941  VC5259-0001 JAPAN (confirmed #52) - 128 pin PQFP
-         DATA EAST #?  DATA EAST 250 JAPAN (#102, the CPU) - 128 Pin PQFP
-         DATA EAST #?  24220F008 (confirmed #141) - 160 pin PQFP
-         DATA EAST #?  L7A0717   9143  (confirmed #104, IO/Protection) - 100 pin PQFP
-
-         PALs: PAL16L8 (x 2, VG-00, VG-01) between program ROMs and CPU
-               PAL16L8 (x 1, VG-02) next to #52
-
-         Small surface-mounted chip with number scratched off (28 pin SOP), but has number 9303K9200.
-         A similar chip exists on Capt. America PCB and has the number 77 on it. Possibly the same chip?
-
-KP_00-.3D    [547dc83e]
-KP_01-.5D    [7a210c33]
-
-KP_02-.10H   [def035fa]
-
-KP_03-.16H   [5d7f930d]
-
-MBE-00.14A   [e33f5c93]
-MBE-01.16A   [ef452ad7]
-MBE-02.8H    [5a6d3ac5]
-
-*/
+ * Double Wings (JPN Ver.)
+ * (c)1993 Mitchell
+ * DEC-22V0 (S-NK-3220)
+ *
+ * Software is by Mitchell, but the PCB is pure Data East.
+ *
+ * Data East ROM code = KP
+ *
+ * CPU     :DE102 - Encrypted 68000
+ * Sound   :TMPZ84C00AP-6,YM2151,OKI M6295, YM3014B
+ * OSC     :28.0000MHz,32.2200MHz
+ * RAM     :LH6168 x 1, CXK5814 x 6, CXK5864 x 4
+ * DIP     :2 x 8 position
+ * Other   :DATA EAST Chips (numbers scratched)
+ *          DATA EAST #?  9235EV 205941  VC5259-0001 JAPAN (confirmed #52) - 128 pin PQFP
+ *          DATA EAST #?  DATA EAST 250 JAPAN (#102, the CPU) - 128 Pin PQFP
+ *          DATA EAST #?  24220F008 (confirmed #141) - 160 pin PQFP
+ *          DATA EAST #?  L7A0717   9143  (confirmed #104, IO/Protection) - 100 pin PQFP
+ *
+ *          PALs: PAL16L8 (x 2, VG-00, VG-01) between program ROMs and CPU
+ *                PAL16L8 (x 1, VG-02) next to #52
+ *
+ *          Small surface-mounted chip with number scratched off (28 pin SOP), but has number 9303K9200.
+ *          A similar chip exists on Capt. America PCB and has the number 77 on it. Possibly the same chip?
+ *
+ * KP_00-.3D    [547dc83e]
+ * KP_01-.5D    [7a210c33]
+ *
+ * KP_02-.10H   [def035fa]
+ *
+ * KP_03-.16H   [5d7f930d]
+ *
+ * MBE-00.14A   [e33f5c93]
+ * MBE-01.16A   [ef452ad7]
+ * MBE-02.8H    [5a6d3ac5]
+ */
 
 ROM_START( dblewing )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* DECO102 code (encrypted) */
@@ -770,9 +765,9 @@ ROM_START( dblewing )
 	ROM_RELOAD(                0x60000, 0x20000 )
 ROM_END
 /*
-The most noticeable difference with the set below is that it doesn't use checkpoints, but respawns you when you die.
-Checkpoints were more common in Japan, so this is likely to be an export version.
-*/
+ * The most noticeable difference with the set below is that it doesn't use checkpoints, but respawns you when you die.
+ * Checkpoints were more common in Japan, so this is likely to be an export version.
+ */
 ROM_START( dblewingb )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* DECO102 code (encrypted) */
 	ROM_LOAD16_BYTE( "17.3d",    0x000001, 0x040000, CRC(3a7ba822) SHA1(726db048ae3ab45cca45f631ad1f04b5cbc7f741) )

@@ -55,11 +55,9 @@ WRITE16_HANDLER( blockout_frontcolor_w )
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( blockout )
 {
 	/* Allocate temporary bitmaps */

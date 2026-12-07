@@ -4,7 +4,7 @@
 
 extern DRIVER_INIT( aim65 );
 
-// 4 16segment displays in 1 chip
+/* 4 16segment displays in 1 chip */
 void dl1416a_write(int chip, int digit, int value, int cursor);
 
 extern PALETTE_INIT( aim65 );

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*************************************************************************
-
-    Atari G42 hardware
-
-*************************************************************************/
-
-/*----------- defined in vidhrdw/atarig42.c -----------*/
+/*
+ * Atari G42 hardware
+ */
 
 extern UINT16 atarig42_playfield_base;
 extern UINT16 atarig42_motion_object_base;

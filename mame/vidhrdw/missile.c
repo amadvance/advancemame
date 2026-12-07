@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/***************************************************************************
-
-    Atari Missile Command hardware
-
-***************************************************************************/
+/*
+ * Atari Missile Command hardware
+ */
 
 #include "driver.h"
 #include "missile.h"
@@ -12,12 +10,9 @@
 UINT8 *missile_videoram;
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( missile )
 {
 	/* force video ram to be $0000-$FFFF even though only $1900-$FFFF is used */
@@ -36,13 +31,11 @@ VIDEO_START( missile )
 
 
 
-/********************************************************************************************/
 READ8_HANDLER( missile_video_r )
 {
 	return (missile_videoram[offset] & 0xe0);
 }
 
-/********************************************************************************************/
 static void missile_blit_w (offs_t offset)
 {
 	int x, y;
@@ -70,7 +63,6 @@ static void missile_blit_w (offs_t offset)
 	plot_pixel(tmpbitmap, x, y, Machine->pens[color]);
 }
 
-/********************************************************************************************/
 WRITE8_HANDLER( missile_video_w )
 {
 	/* $0640 - $4fff */
@@ -102,17 +94,16 @@ WRITE8_HANDLER( missile_video2_w )
 	missile_video_w (offset, data);
 }
 
-/********************************************************************************************/
 WRITE8_HANDLER( missile_video_mult_w )
 {
 	/*
-        $1900 - $3fff
-
-        2-bit color writes in 4-byte blocks.
-        The 2 color bits are in x000x000.
-
-        Note that the address range is smaller because 1 byte covers 4 screen pixels.
-    */
+	 * $1900 - $3fff
+	 *
+	 * 2-bit color writes in 4-byte blocks.
+	 * The 2 color bits are in x000x000.
+	 *
+	 * Note that the address range is smaller because 1 byte covers 4 screen pixels.
+	 */
 
 	data = (data & 0x80) + ((data & 8) << 3);
 	offset = offset << 2;
@@ -132,7 +123,6 @@ WRITE8_HANDLER( missile_video_mult_w )
 }
 
 
-/********************************************************************************************/
 WRITE8_HANDLER( missile_video_3rd_bit_w )
 {
 	int i;
@@ -153,7 +143,6 @@ WRITE8_HANDLER( missile_video_3rd_bit_w )
 }
 
 
-/********************************************************************************************/
 VIDEO_UPDATE( missile )
 {
 	if (get_vh_global_attribute_changed())

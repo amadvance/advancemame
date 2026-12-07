@@ -1,8 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Peter Trauner
-/******************************************************************************
- PeT mess@utanet.at 2000,2001
-******************************************************************************/
+/*
+ * PeT mess@utanet.at 2000,2001
+ */
 
 #include <assert.h>
 
@@ -21,10 +21,12 @@ typedef struct
 		struct
 		{
 			struct { UINT8 l, h; } 
-			// eng used by the blitter engine
-			// scb written by the blitter scb blocks to engine expander
-			//     used by the engine
-			//     might be used directly by software!
+			/*
+			 * eng used by the blitter engine
+			 * scb written by the blitter scb blocks to engine expander
+			 *     used by the engine
+			 *     might be used directly by software!
+			 */
 			eng1, eng2,		
 			h_offset, v_offset, vidbas, colbas,
 			eng3, eng4, 
@@ -56,19 +58,19 @@ static SUZY suzy;
 static struct
 {
     UINT8 *mem;
-    // global
+    /* global */
     UINT16 screen;
     UINT16 colbuf;
-    UINT16 colpos; // byte where value of collision is written
+    UINT16 colpos; /* byte where value of collision is written */
     UINT16 xoff, yoff;
-    // in command
+    /* in command */
     int mode;
     UINT16 cmd;
     UINT8 spritenr;
     int x,y;
-    UINT16 width, height; // uint16 important for blue lightning
-    UINT16 stretch, tilt; // uint16 important
-    UINT8 color[16]; // or stored
+    UINT16 width, height; /* uint16 important for blue lightning */
+    UINT16 stretch, tilt; /* uint16 important */
+    UINT8 color[16]; /* or stored */
     void (*line_function)(const int y, const int xdir);
     UINT16 bitmap;
 
@@ -88,18 +90,17 @@ static UINT8 lynx_memory_config;
 
 #define GET_WORD(mem, index) ((mem)[(index)]|((mem)[(index)+1]<<8))
 
-/*
-mode from blitter command 
-#define SHADOW         (0x07)
-#define XORSHADOW      (0x06)
-#define NONCOLLIDABLE  (0x05)
-#define NORMAL         (0x04)
-#define BOUNDARY       (0x03)
-#define BOUNDARYSHADOW (0x02)
-#define BKGRNDNOCOL    (0x01)
-#define BKGRND         (0x00)
-*/
-
+/**
+ * Mode from blitter command
+ * #define SHADOW         (0x07)
+ * #define XORSHADOW      (0x06)
+ * #define NONCOLLIDABLE  (0x05)
+ * #define NORMAL         (0x04)
+ * #define BOUNDARY       (0x03)
+ * #define BOUNDARYSHADOW (0x02)
+ * #define BKGRNDNOCOL    (0x01)
+ * #define BKGRND         (0x00)
+ */
 INLINE void lynx_plot_pixel(const int mode, const int x, const int y, const int color)
 {
     int back;
@@ -110,7 +111,7 @@ INLINE void lynx_plot_pixel(const int mode, const int x, const int y, const int 
     screen=blitter.mem+blitter.screen+y*80+x/2;
     colbuf=blitter.mem+blitter.colbuf+y*80+x/2;
     switch (mode) {
-    case 0x00: // background (shadow bug!)
+    case 0x00: /* background (shadow bug!) */
 	if (!(x&1)) {
 	    *screen=(*screen&0x0f)|(color<<4);
 	} else {
@@ -134,7 +135,7 @@ INLINE void lynx_plot_pixel(const int mode, const int x, const int y, const int 
 	}
 	blitter.memory_accesses++;
 	break;
-    case 0x01: // background, no colliding
+    case 0x01: /* background, no colliding */
     case 0x11:
 	if (!(x&1)) {
 	    *screen=(*screen&0x0f)|(color<<4);
@@ -143,8 +144,8 @@ INLINE void lynx_plot_pixel(const int mode, const int x, const int y, const int 
 	}
 	blitter.memory_accesses++;
 	break;
-    case 0x03: // boundary: pen P? transparent, but collides
-    case 0x02: // boundary, shadow
+    case 0x03: /* boundary: pen P? transparent, but collides */
+    case 0x02: /* boundary, shadow */
 	if ((color==0)||(color==0xf)) break;
 	if (!(x&1)) {
 	    *screen=(*screen&0x0f)|(color<<4);
@@ -203,9 +204,9 @@ INLINE void lynx_plot_pixel(const int mode, const int x, const int y, const int 
 	}
 	blitter.memory_accesses+=2;
 	break;
-    case 0x04: // pen 0 transparent, 
-    case 0x07: // shadow: pen e doesn't collide
-    case 0x05: // non collidable sprite
+    case 0x04: /* pen 0 transparent, */
+    case 0x07: /* shadow: pen e doesn't collide */
+    case 0x05: /* non collidable sprite */
     case 0x15:
 	if (color==0) break;
 	if (!(x&1)) {
@@ -255,7 +256,7 @@ INLINE void lynx_plot_pixel(const int mode, const int x, const int y, const int 
 	}
 	blitter.memory_accesses++;
 	break;
-    case 0x06: // xor sprite (shadow bug!)
+    case 0x06: /* xor sprite (shadow bug!) */
 	if (!(x&1)) {
 	    *screen=(*screen&0x0f)^(color<<4);
 	} else {
@@ -316,28 +317,28 @@ static void lynx_blit_16color_line(const int y, const int xdir)
 #undef INCLUDE_LYNX_LINE_FUNCTION
 
 /*
-2 color rle: ??
- 0, 4 bit repeat count-1, 1 bit color
- 1, 4 bit count of values-1, 1 bit color, ....
-*/
+ * 2 color rle: ??
+ *  0, 4 bit repeat count-1, 1 bit color
+ *  1, 4 bit count of values-1, 1 bit color, ....
+ */
 
 /*
-4 color rle:
- 0, 4 bit repeat count-1, 2 bit color
- 1, 4 bit count of values-1, 2 bit color, ....
-*/
+ * 4 color rle:
+ *  0, 4 bit repeat count-1, 2 bit color
+ *  1, 4 bit count of values-1, 2 bit color, ....
+ */
 
 /*
-8 color rle:
- 0, 4 bit repeat count-1, 3 bit color
- 1, 4 bit count of values-1, 3 bit color, ....
-*/
+ * 8 color rle:
+ *  0, 4 bit repeat count-1, 3 bit color
+ *  1, 4 bit count of values-1, 3 bit color, ....
+ */
 	
 /*
-16 color rle:
- 0, 4 bit repeat count-1, 4 bit color
- 1, 4 bit count of values-1, 4 bit color, ....
-*/
+ * 16 color rle:
+ *  0, 4 bit repeat count-1, 4 bit color
+ *  1, 4 bit count of values-1, 4 bit color, ....
+ */
 #define INCLUDE_LYNX_LINE_RLE_FUNCTION
 static void lynx_blit_2color_rle_line(const int y, const int xdir)
 {
@@ -374,9 +375,11 @@ static void lynx_blit_lines(void)
 
 	blitter.everon=FALSE;
 
-	// flipping sprdemo3
-	// fat bobby 0x10
-	// mirror the sprite in gameplay?
+	/*
+	 * flipping sprdemo3
+	 * fat bobby 0x10
+	 * mirror the sprite in gameplay?
+	 */
 	xdir=1;
 	if (blitter.mem[blitter.cmd]&0x20) { xdir=-1;blitter.x--;/*?*/ }
 	ydir=1;
@@ -385,11 +388,11 @@ static void lynx_blit_lines(void)
 	case 0: 
 		flip =0;
 		break;
-	case 1: // blockout
+	case 1: /* blockout */
 		xdir*=-1;
 		flip=1;
 		break;
-	case 2: // fat bobby horicontal
+	case 2: /* fat bobby horicontal */
 		ydir*=-1;
 		flip=1;
 		break;
@@ -402,7 +405,7 @@ static void lynx_blit_lines(void)
 
 	for ( y=blitter.y, hi=0; (blitter.memory_accesses++,i=blitter.mem[blitter.bitmap]); blitter.bitmap+=i ) {
 		if (i==1) {
-		    // centered sprites sprdemo3, fat bobby, blockout
+		    /* centered sprites sprdemo3, fat bobby, blockout */
 		    hi=0;
 		    switch (flip&3) {
 		    case 0:
@@ -438,82 +441,79 @@ static void lynx_blit_lines(void)
 
 static void lynx_blitter_timer(int param)
 {
-    suzy.u.s.SPRSYS&=~1; //blitter finished
+    suzy.u.s.SPRSYS&=~1; /* blitter finished */
 }
 
-/*
-  control 0
-   bit 7,6: 00 2 color
-            01 4 color
-            11 8 colors?
-            11 16 color
-   bit 5,4: 00 right down
-            01 right up
-            10 left down
-            11 left up
-
-#define SHADOW         (0x07)
-#define XORSHADOW      (0x06)
-#define NONCOLLIDABLE  (0x05)
-#define NORMAL         (0x04)
-#define BOUNDARY       (0x03)
-#define BOUNDARYSHADOW (0x02)
-#define BKGRNDNOCOL    (0x01)
-#define BKGRND         (0x00)
-
-  control 1
-   bit 7: 0 bitmap rle encoded
-          1 not encoded
-   bit 3: 0 color info with command
-          1 no color info with command
-
-#define RELHVST        (0x30)
-#define RELHVS         (0x20)
-#define RELHV          (0x10)
-
-#define SKIPSPRITE     (0x04)
-
-#define DUP            (0x02)
-#define DDOWN          (0x00)
-#define DLEFT          (0x01)
-#define DRIGHT         (0x00)
-
-
-  coll
-#define DONTCOLLIDE    (0x20)
-
-  word next
-  word data
-  word x
-  word y
-  word width
-  word height
-
-  pixel c0 90 20 0000 datapointer x y 0100 0100 color (8 colorbytes)
-  4 bit direct?
-  datapointer 2 10 0
-  98 (0 colorbytes)
-
-  box c0 90 20 0000 datapointer x y width height color
-  datapointer 2 10 0
-
-  c1 98 00 4 bit direct without color bytes (raycast)
-
-  40 10 20 4 bit rle (sprdemo2)
-
-  line c1 b0 20 0000 datapointer x y 0100 0100 stretch tilt:x/y color (8 color bytes)
-  or
-  line c0 b0 20 0000 datapointer x y 0100 0100 stretch tilt:x/y color
-  datapointer 2 11 0
-
-  text ?(04) 90 20 0000 datapointer x y width height color
-  datapointer 2 10 0
-
-  stretch: hsize adder
-  tilt: hpos adder
-
-*/
-
+/**
+ *   control 0
+ *    bit 7,6: 00 2 color
+ *             01 4 color
+ *             11 8 colors?
+ *             11 16 color
+ *    bit 5,4: 00 right down
+ *             01 right up
+ *             10 left down
+ *             11 left up
+ *
+ * #define SHADOW         (0x07)
+ * #define XORSHADOW      (0x06)
+ * #define NONCOLLIDABLE  (0x05)
+ * #define NORMAL         (0x04)
+ * #define BOUNDARY       (0x03)
+ * #define BOUNDARYSHADOW (0x02)
+ * #define BKGRNDNOCOL    (0x01)
+ * #define BKGRND         (0x00)
+ *
+ *   control 1
+ *    bit 7: 0 bitmap rle encoded
+ *           1 not encoded
+ *    bit 3: 0 color info with command
+ *           1 no color info with command
+ *
+ * #define RELHVST        (0x30)
+ * #define RELHVS         (0x20)
+ * #define RELHV          (0x10)
+ *
+ * #define SKIPSPRITE     (0x04)
+ *
+ * #define DUP            (0x02)
+ * #define DDOWN          (0x00)
+ * #define DLEFT          (0x01)
+ * #define DRIGHT         (0x00)
+ *
+ *   coll
+ * #define DONTCOLLIDE    (0x20)
+ *
+ *   word next
+ *   word data
+ *   word x
+ *   word y
+ *   word width
+ *   word height
+ *
+ *   pixel c0 90 20 0000 datapointer x y 0100 0100 color (8 colorbytes)
+ *   4 bit direct?
+ *   datapointer 2 10 0
+ *   98 (0 colorbytes)
+ *
+ *   box c0 90 20 0000 datapointer x y width height color
+ *   datapointer 2 10 0
+ *
+ *   c1 98 00 4 bit direct without color bytes (raycast)
+ *
+ *   40 10 20 4 bit rle (sprdemo2)
+ *
+ *   line c1 b0 20 0000 datapointer x y 0100 0100 stretch tilt:x/y color (8 color bytes)
+ *   or
+ *   line c0 b0 20 0000 datapointer x y 0100 0100 stretch tilt:x/y color
+ *   datapointer 2 11 0
+ *
+ *   text ?(04) 90 20 0000 datapointer x y width height color
+ *   datapointer 2 10 0
+ *
+ *   stretch: hsize adder
+ *   tilt: hpos adder
+ */
 static void lynx_blitter(void)
 {
     static const int lynx_colors[4]={2,4,8,16};
@@ -539,10 +539,12 @@ static void lynx_blitter(void)
     blitter.screen=GET_WORD(suzy.u.data, 8);
     blitter.xoff=GET_WORD(suzy.u.data,4);
     blitter.yoff=GET_WORD(suzy.u.data,6);
-    // hsizeoff GET_WORD(suzy.u.data, 0x28)
-    // vsizeoff GET_WORD(suzy.u.data, 0x2a)
+    /*
+     * hsizeoff GET_WORD(suzy.u.data, 0x28)
+     * vsizeoff GET_WORD(suzy.u.data, 0x2a)
+     */
 
-    // these might be never set by the blitter hardware
+    /* these might be never set by the blitter hardware */
     blitter.width=0x100;
     blitter.height=0x100;
     blitter.stretch=0;
@@ -621,7 +623,7 @@ static void lynx_divide(void)
 	if (right==0) {
 	    suzy.accumulate_overflow=TRUE;
 	    res=0xffffffff;
-	    mod=0; //?
+	    mod=0; /* ? */
 	} else {
 	    res=left/right;
 	    mod=left%right;
@@ -643,7 +645,7 @@ static void lynx_multiply(void)
 	left=suzy.u.s.B|(suzy.u.s.A<<8);
 	right=suzy.u.s.D|(suzy.u.s.C<<8);
 	if (suzy.u.s.SPRSYS&0x80) {
-	    // to do
+	    /* to do */
 	    res=(INT16)left*(INT16)right;
 	} else res=left*right;
 	suzy.u.s.H=res&0xff;
@@ -666,17 +668,17 @@ static void lynx_multiply(void)
 	UINT8 data=0, input;
 	switch (offset) {
 	case 0x88:
-		data=1; // must not be 0 for correct power up
+		data=1; /* must not be 0 for correct power up */
 		break;
 	case 0x92:
 		if (blitter.time!=0.0) {
 		    if ( TIME_TO_CYCLES(0,timer_get_time()-blitter.time) > blitter.memory_accesses*20) {
-			suzy.u.data[offset]&=~1; //blitter finished
+			suzy.u.data[offset]&=~1; /* blitter finished */
 			blitter.time=0;
 		    }
 		}
 		data=suzy.u.data[offset];
-		data&=~0x80; // math finished
+		data&=~0x80; /* math finished */
 		data&=~0x40;
 		if (suzy.accumulate_overflow) data|=0x40;
 		break;
@@ -742,58 +744,60 @@ WRITE8_HANDLER(suzy_write)
 		lynx_blitter();
 	    }
 	    break;
-//	default:
-//	    logerror("suzy write %.2x %.2x\n",offset,data);
+/*
+ * default:
+ *     logerror("suzy write %.2x %.2x\n",offset,data);
+ */
 	}
 }
 
 /*
- 0xfd0a r sync signal?
- 0xfd81 r interrupt source bit 2 vertical refresh
- 0xfd80 w interrupt quit
- 0xfd87 w bit 1 !clr bit 0 blocknumber clk
- 0xfd8b w bit 1 blocknumber hi B
- 0xfd94 w 0
- 0xfd95 w 4
- 0xfda0-f rw farben 0..15
- 0xfdb0-f rw bit0..3 farben 0..15
-*/
+ * 0xfd0a r sync signal?
+ * 0xfd81 r interrupt source bit 2 vertical refresh
+ * 0xfd80 w interrupt quit
+ * 0xfd87 w bit 1 !clr bit 0 blocknumber clk
+ * 0xfd8b w bit 1 blocknumber hi B
+ * 0xfd94 w 0
+ * 0xfd95 w 4
+ * 0xfda0-f rw farben 0..15
+ * 0xfdb0-f rw bit0..3 farben 0..15
+ */
 MIKEY mikey={ { 0 } };
 
 
 /*
-HCOUNTER        EQU TIMER0
-VCOUNTER        EQU TIMER2
-SERIALRATE      EQU TIMER4
-
-TIM_BAKUP       EQU 0   ; backup-value (count+1)
-TIM_CNTRL1      EQU 1   ; timer-control register
-TIM_CNT EQU 2   ; current counter
-TIM_CNTRL2      EQU 3   ; dynamic control
-
-; TIM_CNTRL1
-TIM_IRQ EQU %10000000   ; enable interrupt (not TIMER4 !)
-TIM_RESETDONE   EQU %01000000   ; reset timer done
-TIM_MAGMODE     EQU %00100000   ; nonsense in Lynx !!
-TIM_RELOAD      EQU %00010000   ; enable reload
-TIM_COUNT       EQU %00001000   ; enable counter
-TIM_LINK        EQU %00000111   
-; link timers (0->2->4 / 1->3->5->7->Aud0->Aud1->Aud2->Aud3->1
-TIM_64us        EQU %00000110
-TIM_32us        EQU %00000101
-TIM_16us        EQU %00000100
-TIM_8us EQU %00000011
-TIM_4us EQU %00000010
-TIM_2us EQU %00000001
-TIM_1us EQU %00000000
-
-;TIM_CNTRL2 (read-only)
-; B7..B4 unused
-TIM_DONE        EQU %00001000   ; set if timer's done; reset with TIM_RESETDONE
-TIM_LAST        EQU %00000100   ; last clock (??)
-TIM_BORROWIN    EQU %00000010
-TIM_BORROWOUT   EQU %00000001
-*/
+ * HCOUNTER        EQU TIMER0
+ * VCOUNTER        EQU TIMER2
+ * SERIALRATE      EQU TIMER4
+ *
+ * TIM_BAKUP       EQU 0   ; backup-value (count+1)
+ * TIM_CNTRL1      EQU 1   ; timer-control register
+ * TIM_CNT EQU 2   ; current counter
+ * TIM_CNTRL2      EQU 3   ; dynamic control
+ *
+ * ; TIM_CNTRL1
+ * TIM_IRQ EQU %10000000   ; enable interrupt (not TIMER4 !)
+ * TIM_RESETDONE   EQU %01000000   ; reset timer done
+ * TIM_MAGMODE     EQU %00100000   ; nonsense in Lynx !!
+ * TIM_RELOAD      EQU %00010000   ; enable reload
+ * TIM_COUNT       EQU %00001000   ; enable counter
+ * TIM_LINK        EQU %00000111
+ * ; link timers (0->2->4 / 1->3->5->7->Aud0->Aud1->Aud2->Aud3->1
+ * TIM_64us        EQU %00000110
+ * TIM_32us        EQU %00000101
+ * TIM_16us        EQU %00000100
+ * TIM_8us EQU %00000011
+ * TIM_4us EQU %00000010
+ * TIM_2us EQU %00000001
+ * TIM_1us EQU %00000000
+ *
+ * ;TIM_CNTRL2 (read-only)
+ * ; B7..B4 unused
+ * TIM_DONE        EQU %00001000   ; set if timer's done; reset with TIM_RESETDONE
+ * TIM_LAST        EQU %00000100   ; last clock (??)
+ * TIM_BORROWIN    EQU %00000010
+ * TIM_BORROWOUT   EQU %00000001
+ */
 typedef struct {
     const int nr;
     union {
@@ -831,7 +835,7 @@ static void lynx_timer_init(LYNX_TIMER *This)
 
 static void lynx_timer_signal_irq(LYNX_TIMER *This)
 {
-    if ( (This->u.s.cntrl1&0x80) && (This->nr!=4) ) { // irq flag handling later
+    if ( (This->u.s.cntrl1&0x80) && (This->nr!=4) ) { /* irq flag handling later */
 	mikey.data[0x81]|=1<<This->nr;
 	cpunum_set_input_line(0, M65SC02_IRQ_LINE, ASSERT_LINE);
     }
@@ -966,7 +970,7 @@ static void lynx_uart_timer(int param)
     } else {
 	uart.sending=FALSE;
     }
-//    mikey.data[0x80]|=0x10;
+/* mikey.data[0x80]|=0x10; */
     if (uart.serctl&0x80) {
 	mikey.data[0x81]|=0x10;
 	cpunum_set_input_line(0, M65SC02_IRQ_LINE, ASSERT_LINE);
@@ -1037,7 +1041,7 @@ static WRITE8_HANDLER(lynx_uart_w)
 	break;
     case 0x8b:
 	data=mikey.data[offset];
-	data|=4; // no comlynx adapter
+	data|=4; /* no comlynx adapter */
 	break;
     case 0x8c: case 0x8d:
 	data=lynx_uart_r(offset);
@@ -1072,14 +1076,14 @@ WRITE8_HANDLER(mikey_write)
 		return;
 
 	case 0x80:
-		mikey.data[0x81]&=~data; // clear interrupt source
+		mikey.data[0x81]&=~data; /* clear interrupt source */
 		logerror("mikey write %.2x %.2x\n",offset,data);
 		if (!mikey.data[0x81])
 			cpunum_set_input_line(0, M65SC02_IRQ_LINE, CLEAR_LINE);	    
 		break;
 
 	case 0x87:
-		mikey.data[offset]=data; //?
+		mikey.data[offset]=data; /* ? */
 		if (data&2)
 		{
 			if (data&1)
@@ -1130,8 +1134,10 @@ READ8_HANDLER( lynx_memory_config_r )
 
 WRITE8_HANDLER( lynx_memory_config_w )
 {
-    /* bit 7: hispeed, uses page mode accesses (4 instead of 5 cycles )
-     * when these are safe in the cpu */
+    /*
+     * bit 7: hispeed, uses page mode accesses (4 instead of 5 cycles )
+     * when these are safe in the cpu
+     */
     lynx_memory_config = data;
 
 	memory_install_read8_handler(0,  ADDRESS_SPACE_PROGRAM, 0xfc00, 0xfcff, 0, 0, (data & 1) ? MRA8_BANK1 : suzy_read);
@@ -1167,7 +1173,7 @@ static void lynx_reset(void)
 
 	lynx_audio_reset();
 
-	// hack to allow current object loading to work
+	/* hack to allow current object loading to work */
 #if 1
 	lynx_timer_write(lynx_timer, 0, 160);
 	lynx_timer_write(lynx_timer, 1, 0x10|0x8|0);

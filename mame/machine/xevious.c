@@ -1,23 +1,13 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include "driver.h"
 #include "sound/samples.h"
 #include "includes/galaga.h"
-
-/***************************************************************************
-
- BATTLES CPU4(custum I/O Emulation) I/O Handlers
-
-***************************************************************************/
 
 static void *nmi_timer;
 
@@ -143,8 +133,8 @@ WRITE8_HANDLER( battles_customio_data3_w )
 
 WRITE8_HANDLER( battles_CPU4_coin_w )
 {
-	set_led_status(0,data & 0x02);	// Start 1
-	set_led_status(1,data & 0x01);	// Start 2
+	set_led_status(0,data & 0x02);	/* Start 1 */
+	set_led_status(1,data & 0x01);	/* Start 2 */
 
 	coin_counter_w(0,data & 0x20);
 	coin_counter_w(1,data & 0x10);

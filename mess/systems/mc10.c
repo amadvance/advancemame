@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Nathan Woods, Dirk Best
-/***************************************************************************
-
-	mc10.c
-
-	TRS-80 Radio Shack MicroColor Computer
-
-	Nate Woods
-
-***************************************************************************/
+/*
+ * TRS-80 Radio Shack MicroColor Computer
+ *
+ * Nate Woods
+ */
 
 #include "driver.h"
 #include "cpu/m6800/m6800.h"
@@ -30,16 +26,17 @@ static ADDRESS_MAP_START( mc10_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(M6803_PORT2, M6803_PORT2) AM_READWRITE(mc10_port2_r, mc10_port2_w)
 ADDRESS_MAP_END
 
-/* MC-10 keyboard
-
-	   PB0 PB1 PB2 PB3 PB4 PB5 PB6 PB7
-  PA6: Ctl N/c Brk N/c N/c N/c N/c Shift
-  PA5: 8   9   :   ;   ,   -   .   /
-  PA4: 0   1   2   3   4   5   6   7
-  PA3: X   Y   Z   N/c N/c N/c Ent Space
-  PA2: P   Q   R   S   T   U   V   W
-  PA1: H   I   J   K   L   M   N   O
-  PA0: @   A   B   C   D   E   F   G
+/*
+ * MC-10 keyboard
+ *
+ *      PB0 PB1 PB2 PB3 PB4 PB5 PB6 PB7
+ * PA6: Ctl N/c Brk N/c N/c N/c N/c Shift
+ * PA5: 8   9   :   ;   ,   -   .   /
+ * PA4: 0   1   2   3   4   5   6   7
+ * PA3: X   Y   Z   N/c N/c N/c Ent Space
+ * PA2: P   Q   R   S   T   U   V   W
+ * PA1: H   I   J   K   L   M   N   O
+ * PA0: @   A   B   C   D   E   F   G
  */
 INPUT_PORTS_START( mc10 )
 	PORT_START /* KEY ROW 0 */
@@ -154,13 +151,13 @@ static void mc10_cassette_getinfo(const device_class *devclass, UINT32 state, un
 	/* cassette */
 	switch(state)
 	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_COUNT:							info->i = 1; break;
 
-		/* --- the following bits of info are returned as pointers to data or functions --- */
+		/* the following bits of info are returned as pointers to data or functions */
 		case DEVINFO_PTR_CASSETTE_FORMATS:				info->p = (void *) coco_cassette_formats; break;
 
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
+		/* the following bits of info are returned as 64-bit signed integers */
 		case DEVINFO_INT_CASSETTE_DEFAULT_STATE:		info->i = CASSETTE_PLAY; break;
 
 		default:										cassette_device_getinfo(devclass, state, info); break;
@@ -174,6 +171,6 @@ SYSTEM_CONFIG_START(mc10)
 	CONFIG_RAM			(32 * 1024)
 SYSTEM_CONFIG_END
 
-/*	  YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT 	INIT	  CONFIG   COMPANY               FULLNAME */
+/* YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT 	INIT	  CONFIG   COMPANY               FULLNAME */
 COMP( 1983, mc10,     0,		0,		mc10,     mc10,     0,        mc10,    "Tandy Radio Shack",  "MC-10" , GAME_SUPPORTS_SAVE)
 

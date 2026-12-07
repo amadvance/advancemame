@@ -1,14 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:Krzysztof Strzecha, Nathan Woods
-/***************************************************************************
-
-  sndhrdw/dai.c
-
-  Functions to emulate sound hardware of DAI Personal Computer
-
-  Krzysztof Strzecha
-
-****************************************************************************/
+/*
+ * Functions to emulate sound hardware of DAI Personal Computer
+ *
+ * Krzysztof Strzecha
+ */
 
 #include "driver.h"
 #include "sound/custom.h"

@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
-/* Ricoh RF5C400 emulator */
+/*
+ * Ricoh RF5C400 emulator
+ */
 
 #ifndef __RF5C400_H__
 #define __RF5C400_H__

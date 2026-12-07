@@ -1,163 +1,153 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/*******************************************************************************
- Sega System E (834-5803) Driver (drivers/segasyse.c)
-********************************************************************************
- driver by David Haywood
-
- Special Thanks to:
-
- Charles Macdonald - for docmentation of the SMS VDP Chip used on this system,
- visit his homepage (cgfm2.emuviews.com) for some excellent documents, and other
- interesting bits and pieces
-
- Mike Beaver - Mimic, although not used as a reference, it was used as an
- inspiration & motivation :p
-
- Stephane Humbert - Dipswitch Information, Z80 Help, Lots of Notes of ROP, help
- with the controller for ROP, and generally being an all round great guy to
- work with.
-
-********************************************************************************
-
- Sega System 'E' is a piece of hardware used for a couple of Arcade Games
- produced by Sega in the Mid 80's, its roughly based on their Sega Master System
- home console unit, using the same '315-5124' VDP (actually in this case 2 of
- them)
-
- An interesting feature of the system is that the CPU is contained on the ROM
- board, the MAIN System E board contains the Graphics processor, this opens the
- possibility for using processors other than the Standard Z80 to run the main
- game code on, an option which they appear to have made use of for a couple of
- the titles unless of course the roms are simply bad dumps.
-
- Also interesting is each VDP has double the Video RAM found on the SMS console
- this is banked through Port Writes, the System also allows for the Video RAM
- to be written directly, bypassing the usual procedure of writing to it via the
- '315-5124' data port, it can not however be read directly, the same area used
- for writing is used to access banked ROMs when reading
-
- Pretty much everything on this hardware is done through port accesses, the
- main memory map consists of simply ROM, BANKED ROM / BANKED RAM, RAM
-
-********************************************************************************
-
-    ROMs + CPU Board (32kb ROMs)
-
-    IC 07 (Good)    IC 05 (Good)
-    IC 04 (Good)    IC 03 (Good)
-    IC 02 (Good)
-
-    (834-5803) MAIN Board (8kb RAMs)
-
-    IC 49 (Good)    IC 55 (Good)    System RAM (0xc000 - 0xffff)
-    IC 03 (Good)    IC 07 (Good)    Front Layer VRAM (Bank 1)   Port F7 -0------
-    IC 04 (Good)    IC 08 (Good)    Front Layer VRAM (Bank 2)   Port F7 -1------
-    IC 01 (Good)    IC 05 (Good)    Back Layer VRAM (Bank 1)    Port F7 0-------
-    IC 02 (Good)    IC 06 (Good)    Back Layer VRAM (Bank 2)    Port F7 1-------
-    (or at least this is how it appears from HangOnJr's RAMs Test)
-
-    2x (315-5124)'s here too, these are the VDP chips
-
-    PORTS (to be completed)
-
-    0xba - 0xbb r/w     Back Layer VDP
-    0xbe - 0xbf r/w     Front Layer VDP
-
-    0xf7 w/o            Banking Controls
-
-    0xe0 r/o            Inputs (Coins, Start Btns)
-    0xe1 r/o            Controls (Transformer)
-
-    0xf2 - 0xf3 r/o     Dipswitches
-
-    0xf8 r/o            Analog Input (Hang On Jr)
-
-    0x7e r/o            V Counter (vertical beam pos in scanlines)
-    0x7f r/o            H Counter (horizontal beam pos in 'pixel clock cycles')
-
-********************************************************************************
-
- Change Log:
- 18 Aug 2004 | DH - Added Tetris System E
- 14 Jun 2001 | Stephh added the dipswitches to ROP (and coinage to the others
-             | I added Save State support
- 14 Jun 2001 | Nicola improved the Controls for Riddle, stephh added a New
-             | SEGASYSE_COINAGE macro and fixed sorted out the dips in ROP
- 13 Jun 2001 | After A Lot of Messing about, Hair Pulling out etc. Riddle is
-             | now playable :p
- 12 Jun 2001 | First Submitted Version, still a couple of things need doing,
-             | Riddle isn't playable at this stage
- 12 Jun 2001 | Cleaned Up The Code (removed a lot of now redundant stuff in the
-             | interrupt functions, rendering code (dirty tile marking etc.))
- 12 Jun 2001 | Major Updates made, Sound Added, Controls, Sprites, Raster
-             | Corrected, Horizontal Scrolling Corrected, Colours Corrected,
-             | Transformer is now Fully Playable, HangOn-Jr Likewise with
-             | minor gfx glitches in places.
- 11 Jun 2001 | Progressing Nicely, Improvements to the Banking, inc. Writes to
-             | the 0x8000+ range, Raster Interrupts hooked up and sort of
-             | working (looks ok in Transformer, not in Hang-On Jr
- 07 Jun 2001 | Big Clean-Up of Driver so far, lots of things moved around to
-             | make it easier to follow and develop
- 06 Jun 2001 | Improved the Banking a bit, based on what the program seems to be
-             | trying to do as it goes through its RAM/ROM tests, still some
-             | bits of Port 0xF7 writes remain unclear however.
- 05 Jun 2001 | Put in place some very crude rendering code, the RAM / ROM checks
-             | of transfrm now display on the screen
- 04 Jun 2001 | transfrm (Transformer) is showing signs of life, the RAM / ROM
-             | check info can clearly be seen in VRAM, now to try and get some
-             | rendering code working.  Tiles (SEGA logo, Font etc, now also
-             | appear in VRAM)
- 03 Jun 2001 | Driver Rewritten from Scratch after a long period of inactivity,
-             | the VDP core now seems to be running correctly, valid colours can
-             | be seen in CRAM
-
-********************************************************************************
-
- To Do:
- - Improve Riddle of Pythagoras, doesn't like the sprite code much...
- - Fix Vertical Scrolling, needed for Hang-On Jr. Score Screen
- - Find Register which does the Left column blank, seems to be missing from the
-   docs..
- - hook up dsw's in riddle, stephh kindly worked them out (see notes below,
-   they just need adding to the input ports
- - Fix Astro Flash service mode (it works in Transformer)
-
- - Decrypt the other games (Fantasy Zone 2 & Opa Opa) looks tricky..
-    WE NEED THE ORIGINAL ***WORKING*** CPUS
-
-********************************************************************************
- Game Notes:
- Riddle of Pythagoras is interesting, it looks like Sega might have planned it
- as a two player game, there is prelimiary code for 2 player support which
- never gets executed, see code around 0x0E95.  Theres also quite a bit of
- pointless code here and there.  Some Interesting Memory Locations
-
- C000 : level - value (00-0x32)
- C001 : level - display (00-0x50, BCD coded)
- C003 : credits (00-0x99, BCD coded)
- C005 : DSWA put here (coinage, left and right nibbles for left and right slot
-        - freeplay when 0x0f or 0xf0)
- C006 : DSWB put here
-  bits 0 and 1 : lives ("02", "03", "04", "98")
-  bit 3 : difficulty
-  bits 5 and 6 : bonus lives ("50K, 100K, 200K, 500K", "100K, 200K, 500K", "100K,
-                               200K, 500K, 99999999", "none")
- C009 : lives (for player 1)
- C00A : lives (for player 2)
- C00B : bonus lives counter
-
- E20B-E20E : score (00000000-0x99999999, BCD coded)
- E215-E218 : hi-score (00000000-0x99999999, BCD coded)
-
- E543 : bit 0 : ON = player 1 one still has lives
-        bit 1 : ON = player 2 one still has lives
-        bit 2 : ON = player 1 is the current player - OFF = player 2 is the
-         current player
-
- E572 : table with L. slot infos (5 bytes wide)
- E577 : table with R. slot infos (5 bytes wide)
-*******************************************************************************/
+/*
+ * Sega System E (834-5803) Driver (drivers/segasyse.c)
+ * driver by David Haywood
+ *
+ * Special Thanks to:
+ *
+ * Charles Macdonald - for docmentation of the SMS VDP Chip used on this system,
+ * visit his homepage (cgfm2.emuviews.com) for some excellent documents, and other
+ * interesting bits and pieces
+ *
+ * Mike Beaver - Mimic, although not used as a reference, it was used as an
+ * inspiration & motivation :p
+ *
+ * Stephane Humbert - Dipswitch Information, Z80 Help, Lots of Notes of ROP, help
+ * with the controller for ROP, and generally being an all round great guy to
+ * work with.
+ *
+ * Sega System 'E' is a piece of hardware used for a couple of Arcade Games
+ * produced by Sega in the Mid 80's, its roughly based on their Sega Master System
+ * home console unit, using the same '315-5124' VDP (actually in this case 2 of
+ * them)
+ *
+ * An interesting feature of the system is that the CPU is contained on the ROM
+ * board, the MAIN System E board contains the Graphics processor, this opens the
+ * possibility for using processors other than the Standard Z80 to run the main
+ * game code on, an option which they appear to have made use of for a couple of
+ * the titles unless of course the roms are simply bad dumps.
+ *
+ * Also interesting is each VDP has double the Video RAM found on the SMS console
+ * this is banked through Port Writes, the System also allows for the Video RAM
+ * to be written directly, bypassing the usual procedure of writing to it via the
+ * '315-5124' data port, it can not however be read directly, the same area used
+ * for writing is used to access banked ROMs when reading
+ *
+ * Pretty much everything on this hardware is done through port accesses, the
+ * main memory map consists of simply ROM, BANKED ROM / BANKED RAM, RAM
+ *
+ *    ROMs + CPU Board (32kb ROMs)
+ *
+ *    IC 07 (Good)    IC 05 (Good)
+ *    IC 04 (Good)    IC 03 (Good)
+ *    IC 02 (Good)
+ *
+ *    (834-5803) MAIN Board (8kb RAMs)
+ *
+ *    IC 49 (Good)    IC 55 (Good)    System RAM (0xc000 - 0xffff)
+ *    IC 03 (Good)    IC 07 (Good)    Front Layer VRAM (Bank 1)   Port F7 -0------
+ *    IC 04 (Good)    IC 08 (Good)    Front Layer VRAM (Bank 2)   Port F7 -1------
+ *    IC 01 (Good)    IC 05 (Good)    Back Layer VRAM (Bank 1)    Port F7 0-------
+ *    IC 02 (Good)    IC 06 (Good)    Back Layer VRAM (Bank 2)    Port F7 1-------
+ *    (or at least this is how it appears from HangOnJr's RAMs Test)
+ *
+ *    2x (315-5124)'s here too, these are the VDP chips
+ *
+ *    PORTS (to be completed)
+ *
+ *    0xba - 0xbb r/w     Back Layer VDP
+ *    0xbe - 0xbf r/w     Front Layer VDP
+ *
+ *    0xf7 w/o            Banking Controls
+ *
+ *    0xe0 r/o            Inputs (Coins, Start Btns)
+ *    0xe1 r/o            Controls (Transformer)
+ *
+ *    0xf2 - 0xf3 r/o     Dipswitches
+ *
+ *    0xf8 r/o            Analog Input (Hang On Jr)
+ *
+ *    0x7e r/o            V Counter (vertical beam pos in scanlines)
+ *    0x7f r/o            H Counter (horizontal beam pos in 'pixel clock cycles')
+ *
+ * Change Log:
+ * 18 Aug 2004 | DH - Added Tetris System E
+ * 14 Jun 2001 | Stephh added the dipswitches to ROP (and coinage to the others
+ *             | I added Save State support
+ * 14 Jun 2001 | Nicola improved the Controls for Riddle, stephh added a New
+ *             | SEGASYSE_COINAGE macro and fixed sorted out the dips in ROP
+ * 13 Jun 2001 | After A Lot of Messing about, Hair Pulling out etc. Riddle is
+ *             | now playable :p
+ * 12 Jun 2001 | First Submitted Version, still a couple of things need doing,
+ *             | Riddle isn't playable at this stage
+ * 12 Jun 2001 | Cleaned Up The Code (removed a lot of now redundant stuff in the
+ *             | interrupt functions, rendering code (dirty tile marking etc.))
+ * 12 Jun 2001 | Major Updates made, Sound Added, Controls, Sprites, Raster
+ *             | Corrected, Horizontal Scrolling Corrected, Colours Corrected,
+ *             | Transformer is now Fully Playable, HangOn-Jr Likewise with
+ *             | minor gfx glitches in places.
+ * 11 Jun 2001 | Progressing Nicely, Improvements to the Banking, inc. Writes to
+ *             | the 0x8000+ range, Raster Interrupts hooked up and sort of
+ *             | working (looks ok in Transformer, not in Hang-On Jr
+ * 07 Jun 2001 | Big Clean-Up of Driver so far, lots of things moved around to
+ *             | make it easier to follow and develop
+ * 06 Jun 2001 | Improved the Banking a bit, based on what the program seems to be
+ *             | trying to do as it goes through its RAM/ROM tests, still some
+ *             | bits of Port 0xF7 writes remain unclear however.
+ * 05 Jun 2001 | Put in place some very crude rendering code, the RAM / ROM checks
+ *             | of transfrm now display on the screen
+ * 04 Jun 2001 | transfrm (Transformer) is showing signs of life, the RAM / ROM
+ *             | check info can clearly be seen in VRAM, now to try and get some
+ *             | rendering code working.  Tiles (SEGA logo, Font etc, now also
+ *             | appear in VRAM)
+ * 03 Jun 2001 | Driver Rewritten from Scratch after a long period of inactivity,
+ *             | the VDP core now seems to be running correctly, valid colours can
+ *             | be seen in CRAM
+ *
+ * To Do:
+ * - Improve Riddle of Pythagoras, doesn't like the sprite code much...
+ * - Fix Vertical Scrolling, needed for Hang-On Jr. Score Screen
+ * - Find Register which does the Left column blank, seems to be missing from the
+ *   docs..
+ * - hook up dsw's in riddle, stephh kindly worked them out (see notes below,
+ *   they just need adding to the input ports
+ * - Fix Astro Flash service mode (it works in Transformer)
+ *
+ * - Decrypt the other games (Fantasy Zone 2 & Opa Opa) looks tricky..
+ *    WE NEED THE ORIGINAL ***WORKING*** CPUS
+ *
+ * Game Notes:
+ * Riddle of Pythagoras is interesting, it looks like Sega might have planned it
+ * as a two player game, there is prelimiary code for 2 player support which
+ * never gets executed, see code around 0x0E95.  Theres also quite a bit of
+ * pointless code here and there.  Some Interesting Memory Locations
+ *
+ * C000 : level - value (00-0x32)
+ * C001 : level - display (00-0x50, BCD coded)
+ * C003 : credits (00-0x99, BCD coded)
+ * C005 : DSWA put here (coinage, left and right nibbles for left and right slot
+ *        - freeplay when 0x0f or 0xf0)
+ * C006 : DSWB put here
+ *  bits 0 and 1 : lives ("02", "03", "04", "98")
+ *  bit 3 : difficulty
+ *  bits 5 and 6 : bonus lives ("50K, 100K, 200K, 500K", "100K, 200K, 500K", "100K,
+ *                               200K, 500K, 99999999", "none")
+ * C009 : lives (for player 1)
+ * C00A : lives (for player 2)
+ * C00B : bonus lives counter
+ *
+ * E20B-E20E : score (00000000-0x99999999, BCD coded)
+ * E215-E218 : hi-score (00000000-0x99999999, BCD coded)
+ *
+ * E543 : bit 0 : ON = player 1 one still has lives
+ *        bit 1 : ON = player 2 one still has lives
+ *        bit 2 : ON = player 1 is the current player - OFF = player 2 is the
+ *         current player
+ *
+ * E572 : table with L. slot infos (5 bytes wide)
+ * E577 : table with R. slot infos (5 bytes wide)
+ */
 
 
 #include "driver.h"
@@ -165,20 +155,16 @@
 #include "machine/segacrpt.h"
 #include "sound/sn76496.h"
 
-/*-- Variables --*/
-
 static UINT8 segae_8000bank;	/* Current VDP Bank Selected for 0x8000 - 0xbfff writes */
 static UINT8 port_fa_last;		/* Last thing written to port 0xfa (control related) */
 static UINT8 hintcount;			/* line interrupt counter, decreased each scanline */
 UINT8 vintpending;				/* vertical interrupt pending flag */
 UINT8 hintpending;				/* scanline interrupt pending flag */
 
-/*- in (vidhrdw/segasyse.c) -*/
+/* - in (vidhrdw/segasyse.c) - */
 extern UINT8 segae_vdp_vrambank[];	/* vdp's vram bank */
 extern UINT8 *segae_vdp_vram[];		/* pointer to start of vdp's vram */
 extern UINT8 *segae_vdp_regs[];		/* pointer to vdp's registers */
-
-/*-- Prototypes --*/
 
 static WRITE8_HANDLER (segae_mem_8000_w);
 
@@ -191,7 +177,7 @@ static READ8_HANDLER (segae_port_be_bf_r);
 static WRITE8_HANDLER (segae_port_ba_bb_w);
 static WRITE8_HANDLER (segae_port_be_bf_w);
 
-/*- in (vidhrdw/segasyse.c) -*/
+/* - in (vidhrdw/segasyse.c) - */
 
 VIDEO_START( segae );
 VIDEO_UPDATE( segae );
@@ -203,16 +189,13 @@ void segae_vdp_ctrl_w ( UINT8 chip, UINT8 data );
 void segae_vdp_data_w ( UINT8 chip, UINT8 data );
 void segae_drawscanline(int line, int chips, int blank);
 
-/*******************************************************************************
- Port & Memory Maps
-********************************************************************************
- most things on this hardware are done via port writes, including reading of
- controls dipswitches, reads and writes to the vdp's etc.  see notes at top of
- file, the most noteworthy thing is the use of the 0x8000 - 0xbfff region, reads
- are used to read ram, writes are used as a secondary way of writing to VRAM
-*******************************************************************************/
-
-/*-- Memory --*/
+/*
+ * Port & Memory Maps
+ * most things on this hardware are done via port writes, including reading of
+ * controls dipswitches, reads and writes to the vdp's etc.  see notes at top of
+ * file, the most noteworthy thing is the use of the 0x8000 - 0xbfff region, reads
+ * are used to read ram, writes are used as a secondary way of writing to VRAM
+ */
 
 static ADDRESS_MAP_START( segae_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)				/* Fixed ROM */
@@ -225,8 +208,6 @@ static ADDRESS_MAP_START( segae_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0xbfff) AM_WRITE(segae_mem_8000_w)		/* Banked VRAM */
 	AM_RANGE(0xc000, 0xffff) AM_WRITE(MWA8_RAM)				/* Main RAM */
 ADDRESS_MAP_END
-
-/*-- Ports --*/
 
 static ADDRESS_MAP_START( segae_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
@@ -249,20 +230,17 @@ static ADDRESS_MAP_START( segae_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xf7, 0xf7) AM_WRITE(segae_port_f7_w)			/* Banking Control */
 ADDRESS_MAP_END
 
-/*******************************************************************************
- Read / Write Handlers
-********************************************************************************
- the ports 0xf8, 0xf9, 0xfa appear to be in some way control related, their
- behavior is not fully understood, however for HangOnJr it appears that we
- need to read either the accelerator or angle from port 0xf8 depending on the
- last write to port 0xfa, this yields a playable game,
-
- For Riddle of Pythagoras it doesn't seem so simple, the code we have here
- seems to general do the job but it could probably do with looking at a bit
- more
-*******************************************************************************/
-
-/*-- Memory -- */
+/*
+ * Read / Write Handlers
+ * the ports 0xf8, 0xf9, 0xfa appear to be in some way control related, their
+ * behavior is not fully understood, however for HangOnJr it appears that we
+ * need to read either the accelerator or angle from port 0xf8 depending on the
+ * last write to port 0xfa, this yields a playable game,
+ *
+ * For Riddle of Pythagoras it doesn't seem so simple, the code we have here
+ * seems to general do the job but it could probably do with looking at a bit
+ * more
+ */
 
 static WRITE8_HANDLER (segae_mem_8000_w)
 {
@@ -270,26 +248,22 @@ static WRITE8_HANDLER (segae_mem_8000_w)
 	segae_vdp_vram [1-segae_8000bank][offset + (0x4000-(segae_vdp_vrambank[1-segae_8000bank] * 0x4000))] = data;
 }
 
-/*-- Ports --*/
-
-/***************************************
- WRITE8_HANDLER (segae_port_f7_w)
-****************************************
- writes here control the banking of
- ROM and RAM
-
- bit:
-  7 - Back Layer VDP (0) Vram Bank Select
-  6 - Front Layer VDP (1) Vram Bank Select
-  5 - Select 0x8000 write location (1 = Back Layer VDP RAM, 0 = Front Layer VDP RAM)
-        *writes are to the non-selected bank*
-  4 - unknown
-  3 - unknown
-  2 - \
-  1 - | Rom Bank Select for 0x8000 -
-  0 - |                 0xbfff reads
-
-***************************************/
+/*
+ * WRITE8_HANDLER (segae_port_f7_w)
+ * writes here control the banking of
+ * ROM and RAM
+ *
+ * bit:
+ *  7 - Back Layer VDP (0) Vram Bank Select
+ *  6 - Front Layer VDP (1) Vram Bank Select
+ *  5 - Select 0x8000 write location (1 = Back Layer VDP RAM, 0 = Front Layer VDP RAM)
+ *        *writes are to the non-selected bank*
+ *  4 - unknown
+ *  3 - unknown
+ *  2 - \
+ *  1 - | Rom Bank Select for 0x8000 -
+ *  0 - |                 0xbfff reads
+ */
 
 static UINT8 rombank;
 
@@ -309,8 +283,9 @@ static WRITE8_HANDLER (segae_port_f7_w)
 	segae_bankswitch();
 }
 
-/*- Beam Position -*/
-
+/**
+ * - Beam Position -
+ */
 static READ8_HANDLER (segae_port_7e_7f_r)
 {
 	UINT8 temp = 0;
@@ -330,8 +305,9 @@ static READ8_HANDLER (segae_port_7e_7f_r)
 	return temp;
 }
 
-/*- VDP Related -*/
-
+/**
+ * - VDP Related -
+ */
 static READ8_HANDLER (segae_port_ba_bb_r)
 {
 	/* These Addresses access the Back Layer VDP (0) */
@@ -386,8 +362,9 @@ static WRITE8_HANDLER (segae_port_be_bf_w)
 	}
 }
 
-/*- Hang On Jr. Specific -*/
-
+/**
+ * - Hang On Jr. Specific -
+ */
 static READ8_HANDLER (segae_hangonjr_port_f8_r)
 {
 	UINT8 temp;
@@ -409,7 +386,7 @@ static WRITE8_HANDLER (segae_hangonjr_port_fa_w)
 	port_fa_last = data;
 }
 
-/*- Riddle of Pythagoras Specific -*/
+/* - Riddle of Pythagoras Specific - */
 
 static int port_to_read,last1,last2,diff1,diff2;
 
@@ -440,23 +417,24 @@ static WRITE8_HANDLER (segae_ridleofp_port_fa_w)
 	}
 	if (data & 2)
 	{
-		int curr = readinputport(5);// & 0x0fff; // fixes player 2 inputs in cocktail mode
+		int curr = readinputport(5); /* & 0x0fff; // fixes player 2 inputs in cocktail mode */
 		diff2 = ((curr - last2) & 0x0fff) | (curr & 0xf000);
 		last2 = curr;
 	}
 }
 
 
-/*******************************************************************************
- Input Ports
-********************************************************************************
- mostly unknown for the time being
-*******************************************************************************/
+/*
+ * Input Ports
+ * mostly unknown for the time being
+ */
 
-	/* The Coinage is similar to Sega System 1 and C2, but
-    it seems that Free Play is not used in all games
-    (in fact, the only playable game that use it is
-    Riddle of Pythagoras) */
+	/*
+	 * The Coinage is similar to Sega System 1 and C2, but
+	 * it seems that Free Play is not used in all games
+	 * (in fact, the only playable game that use it is
+	 * Riddle of Pythagoras)
+	 */
 
 #define SEGA_COIN_A \
 	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_A ) ) \
@@ -628,7 +606,7 @@ INPUT_PORTS_START( hangonjr ) /* Used By Hang On Jr */
 	PORT_DIPSETTING(    0x10, DEF_STR( Medium ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )  // These three dips seems to be unused
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )  /* These three dips seems to be unused */
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
@@ -678,13 +656,13 @@ INPUT_PORTS_START( ridleofp ) /* Used By Riddle Of Pythagoras */
 	PORT_DIPSETTING(    0x02, "3" )
 	PORT_DIPSETTING(    0x01, "4" )
 	PORT_DIPSETTING(    0x00, "98 (Cheat)")
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )  // Unknown
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )  /* Unknown */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x08, 0x08, "Difficulty?" )	// To be tested ! I don't see what else it could do
+	PORT_DIPNAME( 0x08, 0x08, "Difficulty?" )	/* To be tested ! I don't see what else it could do */
 	PORT_DIPSETTING(    0x08, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Hard ) )
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )  // Unknown
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )  /* Unknown */
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x60, 0x60, DEF_STR( Bonus_Life ) )
@@ -692,7 +670,7 @@ INPUT_PORTS_START( ridleofp ) /* Used By Riddle Of Pythagoras */
 	PORT_DIPSETTING(    0x40, "100K 200K 500K 1M 2M 5M 10M" )
 	PORT_DIPSETTING(    0x20, "200K 500K 1M 2M 5M 10M" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )  // Unknown
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )  /* Unknown */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -704,7 +682,7 @@ INPUT_PORTS_START( ridleofp ) /* Used By Riddle Of Pythagoras */
 	PORT_BIT( 0x10, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW,  IPT_UNKNOWN )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW,  IPT_START1 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_UNKNOWN ) // Would Be IPT_START2 but the code doesn't use it
+	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_UNKNOWN ) /* Would Be IPT_START2 but the code doesn't use it */
 
 	PORT_START_TAG("IN1")	/* Port 0xe1 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW,  IPT_UNKNOWN )
@@ -912,7 +890,7 @@ INPUT_PORTS_START( megrescu ) /* Used By Megumi Rescue */
 	PORT_DIPSETTING(    0x08, "3" )
 	PORT_DIPSETTING(    0x04, "4" )
 	PORT_DIPSETTING(    0x00, "100 (Cheat)")
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )  // Unknown
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )  /* Unknown */
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
@@ -927,7 +905,7 @@ INPUT_PORTS_START( megrescu ) /* Used By Megumi Rescue */
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )  // Unknown
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )  /* Unknown */
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
@@ -967,16 +945,15 @@ INPUT_PORTS_START( megrescu ) /* Used By Megumi Rescue */
 INPUT_PORTS_END
 
 
-/*******************************************************************************
- Interrupt Function
-********************************************************************************
- Lines 0 - 191 | Dislay
- Lines 0 - 261 | Non-Display / VBlank Period
-
- VDP1 Seems to be in Charge of Line Interrupts at Least
-
- Interrupt enable bits etc are a bit uncertain
-*******************************************************************************/
+/*
+ * Interrupt Function
+ * Lines 0 - 191 | Dislay
+ * Lines 0 - 261 | Non-Display / VBlank Period
+ *
+ * VDP1 Seems to be in Charge of Line Interrupts at Least
+ *
+ * Interrupt enable bits etc are a bit uncertain
+ */
 
  INTERRUPT_GEN( segae_interrupt )
 {
@@ -1023,12 +1000,10 @@ INPUT_PORTS_END
 	}
 }
 
-/*******************************************************************************
- General Init
-********************************************************************************
- for Save State support
-*******************************************************************************/
-
+/**
+ * General Init
+ * for Save State support
+ */
 static MACHINE_START( segasyse )
 {
 	memory_configure_bank(1, 0, 16, memory_region(REGION_CPU1) + 0x10000, 0x4000);
@@ -1041,16 +1016,15 @@ static MACHINE_START( segasyse )
 	return 0;
 }
 
-/*******************************************************************************
- Machine Driver(s)
-********************************************************************************
- a z80, unknown speed
- the two SN76489's are located on the VDP chips, one on each
-
- some of this could potentially vary between games as the CPU is on the ROM
- board no the main board, for instance Astro Flash appears to have some kind of
- custom cpu
-*******************************************************************************/
+/*
+ * Machine Driver(s)
+ * a z80, unknown speed
+ * the two SN76489's are located on the VDP chips, one on each
+ *
+ * some of this could potentially vary between games as the CPU is on the ROM
+ * board no the main board, for instance Astro Flash appears to have some kind of
+ * custom cpu
+ */
 
 static MACHINE_DRIVER_START( segae )
 
@@ -1138,13 +1112,11 @@ static MACHINE_DRIVER_START( megrescu )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
-/*******************************************************************************
- Game Inits
-********************************************************************************
- Just the One for now (Hang On Jr), Installing the custom READ/WRITE handlers
- we need for the controls
-*******************************************************************************/
-
+/**
+ * Game Inits
+ * Just the One for now (Hang On Jr), Installing the custom READ/WRITE handlers
+ * we need for the controls
+ */
 static DRIVER_INIT( hangonjr )
 {
 	memory_install_read8_handler(0, ADDRESS_SPACE_IO, 0xf8, 0xf8, 0, 0, segae_hangonjr_port_f8_r);
@@ -1179,24 +1151,23 @@ static DRIVER_INIT( opaopa )
 }
 
 
-/*******************************************************************************
- Rom Loaders / Game Drivers
-********************************************************************************
- Good Dumps:
- tetrisse - Tetris (System E version)
- hangonjr - Hang On Jr.
- ridleofp - Riddle of Pythagoras (Jp.)
- transfrm - Transformer
- astrofl  - Astro Flash (Jp. Version of Transformer) (was encrypted)
- opaopan  - Opa Opa (Rev A, unprotected)
- slapshtr - Slap Shooter
- megrescu - Megumi Rescue
-
- Encrypted with the NEC MC-8123
-
- fantzn2  - Fantasy Zone II
- opaopa   - Opa Opa
-*******************************************************************************/
+/*
+ * Rom Loaders / Game Drivers
+ * Good Dumps:
+ * tetrisse - Tetris (System E version)
+ * hangonjr - Hang On Jr.
+ * ridleofp - Riddle of Pythagoras (Jp.)
+ * transfrm - Transformer
+ * astrofl  - Astro Flash (Jp. Version of Transformer) (was encrypted)
+ * opaopan  - Opa Opa (Rev A, unprotected)
+ * slapshtr - Slap Shooter
+ * megrescu - Megumi Rescue
+ *
+ * Encrypted with the NEC MC-8123
+ *
+ * fantzn2  - Fantasy Zone II
+ * opaopa   - Opa Opa
+ */
 
 
 ROM_START( tetrisse )
@@ -1313,8 +1284,6 @@ ROM_START( fantzn2 )
 	ROM_REGION( 0x2000, REGION_USER2, 0 ) /* MC8123 key */
 	ROM_LOAD( "317-0057.key",  0x0000, 0x2000, CRC(ee43d0f0) SHA1(72cb75a4d8352fe372db12046a59ea044360d5c3) )
 ROM_END
-
-/*-- Game Drivers --*/
 
 GAME( 1985, hangonjr, 0,        segae_16_16, hangonjr, hangonjr, ROT0,  "Sega", "Hang-On Jr.", 0 )
 GAME( 1986, slapshtr, 0,        segae_8_8,   slapshtr, 0,        ROT0,  "Sega", "Slap Shooter", 0 ) /* 1986 date from flyer */

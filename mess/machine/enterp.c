@@ -1,13 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Kevin Thacker, Curt Coder
-/***************************************************************************
-
-  machine.c
-
-  Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
-  I/O ports)
-
-***************************************************************************/
+/*
+ * Functions to emulate general aspects of the machine (RAM, ROM, interrupts,
+ * I/O ports)
+ */
 
 #include <stdarg.h>
 #include "driver.h"

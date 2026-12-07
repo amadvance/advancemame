@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Dan Boris, Aaron Giles
-/***************************************************************************
-
-    Atari Return of the Jedi hardware
-
-***************************************************************************/
+/*
+ * Atari Return of the Jedi hardware
+ */
 
 #include "driver.h"
 #include "jedi.h"
@@ -25,12 +23,6 @@ static UINT8 *fgdirty, *bgdirty;
 static mame_bitmap *fgbitmap, *mobitmap, *bgbitmap, *bgexbitmap;
 
 
-
-/*************************************
- *
- *  Video startup
- *
- *************************************/
 
 static void jedi_postload(void)
 {
@@ -60,7 +52,7 @@ VIDEO_START( jedi )
 	bgdirty = auto_malloc(jedi_backgroundram_size);
 	memset(bgdirty, 1, jedi_backgroundram_size);
 
-	/* the background area is 256x256, doubled by the hardware*/
+	/* the background area is 256x256, doubled by the hardware */
 	bgbitmap = auto_bitmap_alloc(256, 256);
 	if (!bgbitmap)
 		return 1;
@@ -86,32 +78,27 @@ VIDEO_START( jedi )
 
 
 
-/*************************************
+/**
+ * Palette RAM
  *
- *  Palette RAM
+ * Color RAM format
+ * Color RAM is 1024x12
  *
- *************************************
+ * RAM address: A0..A3 = Playfield color code
+ *     A4..A7 = Motion object color code
+ *     A8..A9 = Alphanumeric color code
  *
- *  Color RAM format
- *  Color RAM is 1024x12
+ * RAM data:
+ *     0..2 = Blue
+ *     3..5 = Green
+ *     6..8 = Blue
+ *     9..11 = Intensity
  *
- *  RAM address: A0..A3 = Playfield color code
- *      A4..A7 = Motion object color code
- *      A8..A9 = Alphanumeric color code
- *
- *  RAM data:
- *      0..2 = Blue
- *      3..5 = Green
- *      6..8 = Blue
- *      9..11 = Intensity
- *
- *  Output resistor values:
- *      bit 0 = 22K
- *      bit 1 = 10K
- *      bit 2 = 4.7K
- *
- *************************************/
-
+ * Output resistor values:
+ *     bit 0 = 22K
+ *     bit 1 = 10K
+ *     bit 2 = 4.7K
+ */
 WRITE8_HANDLER( jedi_paletteram_w )
 {
     int r, g, b, bits, intensity;
@@ -133,12 +120,6 @@ WRITE8_HANDLER( jedi_paletteram_w )
 
 
 
-/*************************************
- *
- *  Background access
- *
- *************************************/
-
 WRITE8_HANDLER( jedi_backgroundram_w )
 {
 	if (jedi_backgroundram[offset] != data)
@@ -150,12 +131,6 @@ WRITE8_HANDLER( jedi_backgroundram_w )
 
 
 
-/*************************************
- *
- *  Foreground banking
- *
- *************************************/
-
 WRITE8_HANDLER( jedi_alpha_banksel_w )
 {
 	if (jedi_alpha_bank != 2 * (data & 0x80))
@@ -166,12 +141,6 @@ WRITE8_HANDLER( jedi_alpha_banksel_w )
 }
 
 
-
-/*************************************
- *
- *  Scroll offsets
- *
- *************************************/
 
 WRITE8_HANDLER( jedi_vscroll_w )
 {
@@ -185,12 +154,6 @@ WRITE8_HANDLER( jedi_hscroll_w )
 }
 
 
-
-/*************************************
- *
- *  Video control
- *
- *************************************/
 
 WRITE8_HANDLER( jedi_video_off_w )
 {
@@ -206,12 +169,6 @@ WRITE8_HANDLER( jedi_PIXIRAM_w )
 
 
 
-/*************************************
- *
- *  Background smoothing
- *
- *************************************/
-
 static void update_smoothing(int bgtilerow, int first, int last)
 {
 	UINT8 *prom = memory_region(REGION_PROMS) + smooth_table * 0x100;
@@ -220,15 +177,15 @@ static void update_smoothing(int bgtilerow, int first, int last)
 	int xstart, xstop, x, y;
 
 	/*
-        smoothing notes:
-            * even scanlines blend the previous (Y-1) and current (Y) line
-            * odd scanlines are just taken from the current line (Y)
-            * therefore, if we modify source scanlines 8-15, we must update dest scanlines 16-32
-
-            * even pixels are just taken from the current pixel (X)
-            * odd pixels blend the current (X) and next (X+1) pixels
-            * therefore, if we modify source pixels 8-15, we must update dest pixels 15-31
-    */
+	 * smoothing notes:
+	 *     * even scanlines blend the previous (Y-1) and current (Y) line
+	 *     * odd scanlines are just taken from the current line (Y)
+	 *     * therefore, if we modify source scanlines 8-15, we must update dest scanlines 16-32
+	 *
+	 *     * even pixels are just taken from the current pixel (X)
+	 *     * odd pixels blend the current (X) and next (X+1) pixels
+	 *     * therefore, if we modify source pixels 8-15, we must update dest pixels 15-31
+	 */
 
 	/* compute x start/stop in destination coordinates */
 	xstart = first * 16 - 1;
@@ -273,12 +230,6 @@ static void update_smoothing(int bgtilerow, int first, int last)
 
 
 
-/*************************************
- *
- *  Core video refresh
- *
- *************************************/
-
 VIDEO_UPDATE( jedi )
 {
 	int bgexdirty[32][2];
@@ -299,7 +250,7 @@ VIDEO_UPDATE( jedi )
 	/* priority system, but it can also be used to display completely different */
 	/* colors (see the palette test in service mode) */
 
-    /* update foreground bitmap as a raw bitmap*/
+    /* update foreground bitmap as a raw bitmap */
     for (offs = videoram_size - 1; offs >= 0; offs--)
 		if (fgdirty[offs])
 		{

@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Couriersud
-/***************************************************************************
-
-  vidhrdw.c
-
-  Functions to emulate the video hardware of the machine.
-
-***************************************************************************/
+/*
+ * Functions to emulate the video hardware of the machine.
+ */
 
 #include "driver.h"
 
@@ -26,26 +22,24 @@ WRITE8_HANDLER( dkong_videoram_w )
 	}
 }
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Donkey Kong has two 256x4 palette PROMs and one 256x4 PROM which contains
-  the color codes to use for characters on a per row/column basis (groups of
-  of 4 characters in the same column - actually row, since the display is
-  rotated)
-  The palette PROMs are connected to the RGB output this way:
-
-  bit 3 -- 220 ohm resistor -- inverter  -- RED
-        -- 470 ohm resistor -- inverter  -- RED
-        -- 1  kohm resistor -- inverter  -- RED
-  bit 0 -- 220 ohm resistor -- inverter  -- GREEN
-  bit 3 -- 470 ohm resistor -- inverter  -- GREEN
-        -- 1  kohm resistor -- inverter  -- GREEN
-        -- 220 ohm resistor -- inverter  -- BLUE
-  bit 0 -- 470 ohm resistor -- inverter  -- BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Donkey Kong has two 256x4 palette PROMs and one 256x4 PROM which contains
+ * the color codes to use for characters on a per row/column basis (groups of
+ * of 4 characters in the same column - actually row, since the display is
+ * rotated)
+ * The palette PROMs are connected to the RGB output this way:
+ *
+ * bit 3 -- 220 ohm resistor -- inverter  -- RED
+ *       -- 470 ohm resistor -- inverter  -- RED
+ *       -- 1  kohm resistor -- inverter  -- RED
+ * bit 0 -- 220 ohm resistor -- inverter  -- GREEN
+ * bit 3 -- 470 ohm resistor -- inverter  -- GREEN
+ *       -- 1  kohm resistor -- inverter  -- GREEN
+ *       -- 220 ohm resistor -- inverter  -- BLUE
+ * bit 0 -- 470 ohm resistor -- inverter  -- BLUE
+ */
 PALETTE_INIT( dkong )
 {
 	int i;
@@ -82,36 +76,34 @@ PALETTE_INIT( dkong )
 	color_codes = color_prom;	/* we'll need it later */
 }
 
-/***************************************************************************
-
-  Convert the color PROMs into a more useable format.
-
-  Donkey Kong 3 has two 512x8 palette PROMs and one 256x4 PROM which contains
-  the color codes to use for characters on a per row/column basis (groups of
-  of 4 characters in the same column - actually row, since the display is
-  rotated)
-  Interstingly, bytes 0-255 of the palette PROMs contain an inverted palette,
-  as other Nintendo games like Donkey Kong, while bytes 256-511 contain a non
-  inverted palette. This was probably done to allow connection to both the
-  special Nintendo and a standard monitor.
-  I don't know the exact values of the resistors between the PROMs and the
-  RGB output, but they are probably the usual:
-
-  bit 7 -- 220 ohm resistor -- inverter  -- RED
-        -- 470 ohm resistor -- inverter  -- RED
-        -- 1  kohm resistor -- inverter  -- RED
-        -- 2.2kohm resistor -- inverter  -- RED
-        -- 220 ohm resistor -- inverter  -- GREEN
-        -- 470 ohm resistor -- inverter  -- GREEN
-        -- 1  kohm resistor -- inverter  -- GREEN
-  bit 0 -- 2.2kohm resistor -- inverter  -- GREEN
-
-  bit 3 -- 220 ohm resistor -- inverter  -- BLUE
-        -- 470 ohm resistor -- inverter  -- BLUE
-        -- 1  kohm resistor -- inverter  -- BLUE
-  bit 0 -- 2.2kohm resistor -- inverter  -- BLUE
-
-***************************************************************************/
+/**
+ * Convert the color PROMs into a more useable format.
+ *
+ * Donkey Kong 3 has two 512x8 palette PROMs and one 256x4 PROM which contains
+ * the color codes to use for characters on a per row/column basis (groups of
+ * of 4 characters in the same column - actually row, since the display is
+ * rotated)
+ * Interstingly, bytes 0-255 of the palette PROMs contain an inverted palette,
+ * as other Nintendo games like Donkey Kong, while bytes 256-511 contain a non
+ * inverted palette. This was probably done to allow connection to both the
+ * special Nintendo and a standard monitor.
+ * I don't know the exact values of the resistors between the PROMs and the
+ * RGB output, but they are probably the usual:
+ *
+ * bit 7 -- 220 ohm resistor -- inverter  -- RED
+ *       -- 470 ohm resistor -- inverter  -- RED
+ *       -- 1  kohm resistor -- inverter  -- RED
+ *       -- 2.2kohm resistor -- inverter  -- RED
+ *       -- 220 ohm resistor -- inverter  -- GREEN
+ *       -- 470 ohm resistor -- inverter  -- GREEN
+ *       -- 1  kohm resistor -- inverter  -- GREEN
+ * bit 0 -- 2.2kohm resistor -- inverter  -- GREEN
+ *
+ * bit 3 -- 220 ohm resistor -- inverter  -- BLUE
+ *       -- 470 ohm resistor -- inverter  -- BLUE
+ *       -- 1  kohm resistor -- inverter  -- BLUE
+ * bit 0 -- 2.2kohm resistor -- inverter  -- BLUE
+ */
 PALETTE_INIT( dkong3 )
 {
 	int i;
@@ -234,14 +226,11 @@ WRITE8_HANDLER( dkong_flipscreen_w )
 	flip_screen_set(~data & 0x01);
 }
 
-/***************************************************************************
-
-  Draw the game screen in the given mame_bitmap.
-  Do NOT call osd_update_display() from this function, it will be called by
-  the main emulation engine.
-
-***************************************************************************/
-
+/**
+ * Draw the game screen in the given mame_bitmap.
+ * Do NOT call osd_update_display() from this function, it will be called by
+ * the main emulation engine.
+ */
 static void draw_sprites(mame_bitmap *bitmap, unsigned int mask_bank, unsigned int shift_bits)
 {
 	int offs;

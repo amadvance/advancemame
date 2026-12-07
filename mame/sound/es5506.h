@@ -1,11 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles
-/**********************************************************************************************
- *
- *   Ensoniq ES5505/6 driver
- *   by Aaron Giles
- *
- **********************************************************************************************/
+/*
+ * Ensoniq ES5505/6 driver
+ * by Aaron Giles
+ */
 
 #ifndef ES5506_H
 #define ES5506_H

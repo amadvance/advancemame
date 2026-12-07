@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/*********************************************************************
-
-    generic.c
-
-    Generic simple machine functions.
-
-*********************************************************************/
+/*
+ * Generic simple machine functions.
+ */
 
 #include "driver.h"
 #include "config.h"
@@ -15,10 +11,6 @@
 #include <ctype.h>
 
 
-
-/***************************************************************************
-    GLOBAL VARIABLES
-***************************************************************************/
 
 /* These globals are only kept on a machine basis - LBO 042898 */
 UINT32 dispensed_tickets;
@@ -41,27 +33,15 @@ static UINT8 interrupt_enable[MAX_CPU];
 
 
 
-/***************************************************************************
-    FUNCTION PROTOTYPES
-***************************************************************************/
-
 static void counters_load(int config_type, xml_data_node *parentnode);
 static void counters_save(int config_type, xml_data_node *parentnode);
 static void interrupt_reset(void);
 
 
 
-/***************************************************************************
-
-    Initialization
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    generic_machine_init - initialize globals and
-    register for save states
--------------------------------------------------*/
-
+/**
+ * Initialize globals and register for save states
+ */
 void generic_machine_init(void)
 {
 	int counternum;
@@ -99,17 +79,9 @@ void generic_machine_init(void)
 
 
 
-/***************************************************************************
-
-    Coin counters
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    counters_load - load the state of the counters
-    and tickets
--------------------------------------------------*/
-
+/**
+ * Load the state of the counters and tickets
+ */
 static void counters_load(int config_type, xml_data_node *parentnode)
 {
 	xml_data_node *coinnode, *ticketnode;
@@ -144,11 +116,9 @@ static void counters_load(int config_type, xml_data_node *parentnode)
 }
 
 
-/*-------------------------------------------------
-    counters_save - save the state of the counters
-    and tickets
--------------------------------------------------*/
-
+/**
+ * Save the state of the counters and tickets
+ */
 static void counters_save(int config_type, xml_data_node *parentnode)
 {
 	int i;
@@ -179,10 +149,9 @@ static void counters_save(int config_type, xml_data_node *parentnode)
 }
 
 
-/*-------------------------------------------------
-    coin_counter_w - sets input for coin counter
--------------------------------------------------*/
-
+/**
+ * Sets input for coin counter
+ */
 void coin_counter_w(int num,int on)
 {
 	if (num >= COIN_COUNTERS) return;
@@ -195,10 +164,9 @@ void coin_counter_w(int num,int on)
 }
 
 
-/*-------------------------------------------------
-    coin_lockout_w - locks out one coin input
--------------------------------------------------*/
-
+/**
+ * Locks out one coin input
+ */
 void coin_lockout_w(int num,int on)
 {
 	if (num >= COIN_COUNTERS) return;
@@ -207,11 +175,9 @@ void coin_lockout_w(int num,int on)
 }
 
 
-/*-------------------------------------------------
-    coin_lockout_global_w - locks out all the coin
-    inputs
--------------------------------------------------*/
-
+/**
+ * Locks out all the coin inputs
+ */
 void coin_lockout_global_w(int on)
 {
 	int i;
@@ -224,17 +190,9 @@ void coin_lockout_global_w(int on)
 
 
 
-/***************************************************************************
-
-    NVRAM management
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    nvram_select - select the right pointer based
-    on which ones are non-NULL
--------------------------------------------------*/
-
+/**
+ * Select the right pointer based on which ones are non-NULL
+ */
 INLINE void *nvram_select(void)
 {
 	if (generic_nvram)
@@ -248,10 +206,9 @@ INLINE void *nvram_select(void)
 }
 
 
-/*-------------------------------------------------
-    nvram_load - load a system's NVRAM
--------------------------------------------------*/
-
+/**
+ * Load a system's NVRAM
+ */
 void nvram_load(void)
 {
 	if (Machine->drv->nvram_handler != NULL)
@@ -264,10 +221,9 @@ void nvram_load(void)
 }
 
 
-/*-------------------------------------------------
-    nvram_save - save a system's NVRAM
--------------------------------------------------*/
-
+/**
+ * Save a system's NVRAM
+ */
 void nvram_save(void)
 {
 	if (Machine->drv->nvram_handler != NULL)
@@ -282,11 +238,9 @@ void nvram_save(void)
 }
 
 
-/*-------------------------------------------------
-    nvram_handler_generic_0fill - generic NVRAM
-    with a 0 fill
--------------------------------------------------*/
-
+/**
+ * Generic NVRAM with a 0 fill
+ */
 void nvram_handler_generic_0fill(mame_file *file, int read_or_write)
 {
 	if (read_or_write)
@@ -298,11 +252,9 @@ void nvram_handler_generic_0fill(mame_file *file, int read_or_write)
 }
 
 
-/*-------------------------------------------------
-    nvram_handler_generic_1fill - generic NVRAM
-    with a 1 fill
--------------------------------------------------*/
-
+/**
+ * Generic NVRAM with a 1 fill
+ */
 void nvram_handler_generic_1fill(mame_file *file, int read_or_write)
 {
 	if (read_or_write)
@@ -314,11 +266,9 @@ void nvram_handler_generic_1fill(mame_file *file, int read_or_write)
 }
 
 
-/*-------------------------------------------------
-    nvram_handler_generic_randfill - generic NVRAM
-    with a random fill
--------------------------------------------------*/
-
+/**
+ * Generic NVRAM with a random fill
+ */
 void nvram_handler_generic_randfill(mame_file *file, int read_or_write)
 {
 	int i;
@@ -337,28 +287,18 @@ void nvram_handler_generic_randfill(mame_file *file, int read_or_write)
 
 
 
-/***************************************************************************
-
-    Memory card management
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    memcard_name - determine the name of a memcard
-    file
--------------------------------------------------*/
-
+/**
+ * Determine the name of a memcard file
+ */
 INLINE void memcard_name(int index, char *buffer)
 {
 	sprintf(buffer, "memcard.%03d", index);
 }
 
 
-/*-------------------------------------------------
-    memcard_create - create a new memory card with
-    the given index
--------------------------------------------------*/
-
+/**
+ * Create a new memory card with the given index
+ */
 int memcard_create(int index, int overwrite)
 {
 	mame_file *file;
@@ -393,11 +333,9 @@ int memcard_create(int index, int overwrite)
 }
 
 
-/*-------------------------------------------------
-    memcard_insert - insert an existing memory card
-    with the given index
--------------------------------------------------*/
-
+/**
+ * Insert an existing memory card with the given index
+ */
 int memcard_insert(int index)
 {
 	mame_file *file;
@@ -427,11 +365,9 @@ int memcard_insert(int index)
 }
 
 
-/*-------------------------------------------------
-    memcard_eject - eject a memory card, saving
-    its contents along the way
--------------------------------------------------*/
-
+/**
+ * Eject a memory card, saving its contents along the way
+ */
 void memcard_eject(void)
 {
 	mame_file *file;
@@ -462,28 +398,18 @@ void memcard_eject(void)
 }
 
 
-/*-------------------------------------------------
-    memcard_present - return the currently loaded
-    card index, or -1 if none
--------------------------------------------------*/
-
+/**
+ * Return the currently loaded card index, or -1 if none
+ */
 int memcard_present(void)
 {
 	return memcard_inserted;
 }
 
 
-/***************************************************************************
-
-    Interrupt enable and vector helpers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    interrupt_reset - reset the interrupt enable
-    states on a reset
--------------------------------------------------*/
-
+/**
+ * Reset the interrupt enable states on a reset
+ */
 static void interrupt_reset(void)
 {
 	int cpunum;
@@ -494,11 +420,9 @@ static void interrupt_reset(void)
 }
 
 
-/*-------------------------------------------------
-    clear_all_lines - sets the state of all input
-    lines and the NMI line to clear
--------------------------------------------------*/
-
+/**
+ * Sets the state of all input lines and the NMI line to clear
+ */
 static void clear_all_lines(int cpunum)
 {
 	int inputcount = cpunum_input_lines(cpunum);
@@ -511,11 +435,9 @@ static void clear_all_lines(int cpunum)
 }
 
 
-/*-------------------------------------------------
-    cpu_interrupt_enable - controls the enable/
-    disable value for global interrupts
--------------------------------------------------*/
-
+/**
+ * Controls the enable/ disable value for global interrupts
+ */
 void cpu_interrupt_enable(int cpunum, int enabled)
 {
 	assert_always(cpunum >= 0 && cpunum < cpu_gettotalcpu(), "cpu_interrupt_enable() called for invalid cpu num!");
@@ -529,11 +451,9 @@ void cpu_interrupt_enable(int cpunum, int enabled)
 }
 
 
-/*-------------------------------------------------
-    interrupt_enable_w - set the global interrupt
-    enable
--------------------------------------------------*/
-
+/**
+ * Set the global interrupt enable
+ */
 WRITE8_HANDLER( interrupt_enable_w )
 {
 	int activecpu = cpu_getactivecpu();
@@ -542,11 +462,9 @@ WRITE8_HANDLER( interrupt_enable_w )
 }
 
 
-/*-------------------------------------------------
-    interrupt_enable_r - read the global interrupt
-    enable
--------------------------------------------------*/
-
+/**
+ * Read the global interrupt enable
+ */
 READ8_HANDLER( interrupt_enable_r )
 {
 	int activecpu = cpu_getactivecpu();
@@ -556,17 +474,9 @@ READ8_HANDLER( interrupt_enable_r )
 
 
 
-/***************************************************************************
-
-    Interrupt generation callback helpers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    irqn_line_set - set the given IRQ line to the
-    specified state on the active CPU
--------------------------------------------------*/
-
+/**
+ * Set the given IRQ line to the specified state on the active CPU
+ */
 INLINE void irqn_line_set(int line, int state)
 {
 	int cpunum = cpu_getactivecpu();
@@ -575,17 +485,9 @@ INLINE void irqn_line_set(int line, int state)
 }
 
 
-/*-------------------------------------------------
-    NMI callbacks
--------------------------------------------------*/
-
 INTERRUPT_GEN( nmi_line_pulse )		{ irqn_line_set(INPUT_LINE_NMI, PULSE_LINE); }
 INTERRUPT_GEN( nmi_line_assert )	{ irqn_line_set(INPUT_LINE_NMI, ASSERT_LINE); }
 
-
-/*-------------------------------------------------
-    IRQn callbacks
--------------------------------------------------*/
 
 INTERRUPT_GEN( irq0_line_hold )		{ irqn_line_set(0, HOLD_LINE); }
 INTERRUPT_GEN( irq0_line_pulse )	{ irqn_line_set(0, PULSE_LINE); }
@@ -621,46 +523,18 @@ INTERRUPT_GEN( irq7_line_assert )	{ irqn_line_set(7, ASSERT_LINE); }
 
 
 
-/***************************************************************************
-
-    Watchdog read/write helpers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    8-bit reset read/write handlers
--------------------------------------------------*/
-
 WRITE8_HANDLER( watchdog_reset_w ) { watchdog_reset(); }
 READ8_HANDLER( watchdog_reset_r ) { watchdog_reset(); return 0xff; }
 
-
-/*-------------------------------------------------
-    16-bit reset read/write handlers
--------------------------------------------------*/
 
 WRITE16_HANDLER( watchdog_reset16_w ) {	watchdog_reset(); }
 READ16_HANDLER( watchdog_reset16_r ) { watchdog_reset(); return 0xffff; }
 
 
-/*-------------------------------------------------
-    32-bit reset read/write handlers
--------------------------------------------------*/
-
 WRITE32_HANDLER( watchdog_reset32_w ) {	watchdog_reset(); }
 READ32_HANDLER( watchdog_reset32_r ) { watchdog_reset(); return 0xffffffff; }
 
 
-
-/***************************************************************************
-
-    Port reading helpers
-
-***************************************************************************/
-
-/*-------------------------------------------------
-    8-bit read handlers
--------------------------------------------------*/
 
 READ8_HANDLER( input_port_0_r ) { return readinputport(0); }
 READ8_HANDLER( input_port_1_r ) { return readinputport(1); }
@@ -694,10 +568,6 @@ READ8_HANDLER( input_port_28_r ) { return readinputport(28); }
 READ8_HANDLER( input_port_29_r ) { return readinputport(29); }
 
 
-/*-------------------------------------------------
-    16-bit read handlers
--------------------------------------------------*/
-
 READ16_HANDLER( input_port_0_word_r ) { return readinputport(0); }
 READ16_HANDLER( input_port_1_word_r ) { return readinputport(1); }
 READ16_HANDLER( input_port_2_word_r ) { return readinputport(2); }
@@ -729,10 +599,6 @@ READ16_HANDLER( input_port_27_word_r ) { return readinputport(27); }
 READ16_HANDLER( input_port_28_word_r ) { return readinputport(28); }
 READ16_HANDLER( input_port_29_word_r ) { return readinputport(29); }
 
-
-/*-------------------------------------------------
-    32-bit read handlers
--------------------------------------------------*/
 
 READ32_HANDLER( input_port_0_dword_r ) { return readinputport(0); }
 READ32_HANDLER( input_port_1_dword_r ) { return readinputport(1); }

@@ -1,12 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:Raphael Nabet
-/*********************************************************************
-
-	lisa.h
-	
-	MESS Lisa driver declarations
-
-*********************************************************************/
+/*
+ * MESS Lisa driver declarations
+ */
 
 #ifndef LISA_H
 #define LISA_H

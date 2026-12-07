@@ -1,27 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, David Haywood
-/***************************************************************************
-
-    Dynamite Duke                       (c) 1989 Seibu Kaihatsu/Fabtek
-    The Double Dynamites                (c) 1989 Seibu Kaihatsu/Fabtek
-
-
-    To access test mode, reset with both start buttons held.
-
-    Coin inputs are handled by the sound CPU, so they don't work with sound
-    disabled. Just put the game in Free Play mode.
-
-    The background layer is 5bpp and I'm not 100% sure the colours are
-    correct on it, although the layer is 5bpp the palette data is 4bpp.
-    My current implementation looks pretty good though I've never seen
-    the real game.
-
-    There is a country code byte in the program to select between
-    Seibu Kaihatsu/Fabtek/Taito licenses.
-
-    Emulation by Bryan McPhail, mish@tendril.co.uk
-
-***************************************************************************/
+/*
+ * Dynamite Duke                       (c) 1989 Seibu Kaihatsu/Fabtek
+ * The Double Dynamites                (c) 1989 Seibu Kaihatsu/Fabtek
+ *
+ * To access test mode, reset with both start buttons held.
+ *
+ * Coin inputs are handled by the sound CPU, so they don't work with sound
+ * disabled. Just put the game in Free Play mode.
+ *
+ * The background layer is 5bpp and I'm not 100% sure the colours are
+ * correct on it, although the layer is 5bpp the palette data is 4bpp.
+ * My current implementation looks pretty good though I've never seen
+ * the real game.
+ *
+ * There is a country code byte in the program to select between
+ * Seibu Kaihatsu/Fabtek/Taito licenses.
+ *
+ * Emulation by Bryan McPhail, mish@tendril.co.uk
+ */
 
 #include "driver.h"
 #include "cpu/z80/z80.h"
@@ -90,7 +87,7 @@ ADDRESS_MAP_END
 /* Input Ports */
 
 INPUT_PORTS_START( dynduke )
-	SEIBU_COIN_INPUTS	// Must be port 0: coin inputs read through sound cpu
+	SEIBU_COIN_INPUTS	/* Must be port 0: coin inputs read through sound cpu */
 
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )    PORT_8WAY PORT_PLAYER(1)
@@ -113,41 +110,33 @@ INPUT_PORTS_START( dynduke )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START2 )
 
 	/*
-        SW#1
-        --------------------------------------------------------------------
-        DESCRIPTION                        1   2   3   4   5   6   7   8
-        --------------------------------------------------------------------
-        COIN MODE       MODE 1            OFF
-                        MODE 2            ON
-        --------------------------------------------------------------------
-        COIN/CREDIT*
-        MODE #1         1C/1P                 OFF OFF OFF OFF
-                        2C/1P                 ON  OFF OFF OFF
-                        3C/1P                 OFF ON  OFF OFF
-                        4C/1P                 ON  ON  OFF OFF
-                        FREE PLAY             ON  ON  ON  ON
-        MODE #2
-        COIN A          1C/1P                 OFF OFF
-                        2C/1P                 ON  OFF
-                        3C/1P                 OFF ON
-                        5C/1P                 ON  ON
-        COIN B          1C/2P                         OFF OFF
-                        1C/3P                         ON  OFF
-                        1C/5P                         OFF ON
-                        1C/6P                         ON  ON
-        --------------------------------------------------------------------
-        STARTING COIN   NORMAL                                OFF
-                        X2                                    ON
-        --------------------------------------------------------------------
-        CABINET TYPE    TABLE                                     ON
-                        UPRIGHT                                   OFF
-        --------------------------------------------------------------------
-        VIDEO SCREEN    NORMAL                                        OFF
-                        FLIP                                          ON
-        --------------------------------------------------------------------
-        FACTORY SETTINGS                     OFF OFF OFF OFF OFF OFF OFF OFF
-        --------------------------------------------------------------------
-    */
+	 * SW#1
+	 * DESCRIPTION                        1   2   3   4   5   6   7   8
+	 * COIN MODE       MODE 1            OFF
+	 *                 MODE 2            ON
+	 * COIN/CREDIT*
+	 * MODE #1         1C/1P                 OFF OFF OFF OFF
+	 *                 2C/1P                 ON  OFF OFF OFF
+	 *                 3C/1P                 OFF ON  OFF OFF
+	 *                 4C/1P                 ON  ON  OFF OFF
+	 *                 FREE PLAY             ON  ON  ON  ON
+	 * MODE #2
+	 * COIN A          1C/1P                 OFF OFF
+	 *                 2C/1P                 ON  OFF
+	 *                 3C/1P                 OFF ON
+	 *                 5C/1P                 ON  ON
+	 * COIN B          1C/2P                         OFF OFF
+	 *                 1C/3P                         ON  OFF
+	 *                 1C/5P                         OFF ON
+	 *                 1C/6P                         ON  ON
+	 * STARTING COIN   NORMAL                                OFF
+	 *                 X2                                    ON
+	 * CABINET TYPE    TABLE                                     ON
+	 *                 UPRIGHT                                   OFF
+	 * VIDEO SCREEN    NORMAL                                        OFF
+	 *                 FLIP                                          ON
+	 * FACTORY SETTINGS                     OFF OFF OFF OFF OFF OFF OFF OFF
+	 */
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x07, 0x06, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 5C_1C ) )
@@ -273,22 +262,23 @@ static const gfx_decode gfxdecodeinfo[] =
 
 SEIBU_SOUND_SYSTEM_YM3812_HARDWARE
 
-/* Interrupt Generator */
-
+/**
+ * Interrupt Generator
+ */
 static INTERRUPT_GEN( dynduke_interrupt )
 {
-	cpunum_set_input_line_and_vector(cpu_getactivecpu(), 0, HOLD_LINE, 0xc8/4);	// VBL
+	cpunum_set_input_line_and_vector(cpu_getactivecpu(), 0, HOLD_LINE, 0xc8/4);	/* VBL */
 }
 
 /* Machine Driver */
 
 static MACHINE_DRIVER_START( dynduke )
-	// basic machine hardware
-	MDRV_CPU_ADD_TAG("main", V30, 16000000/2) // NEC V30-8 CPU
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG("main", V30, 16000000/2) /* NEC V30-8 CPU */
 	MDRV_CPU_PROGRAM_MAP(master_map, 0)
 	MDRV_CPU_VBLANK_INT(dynduke_interrupt, 1)
 
-	MDRV_CPU_ADD(V30, 16000000/2) // NEC V30-8 CPU
+	MDRV_CPU_ADD(V30, 16000000/2) /* NEC V30-8 CPU */
 	MDRV_CPU_PROGRAM_MAP(slave_map, 0)
 	MDRV_CPU_VBLANK_INT(dynduke_interrupt, 1)
 
@@ -300,7 +290,7 @@ static MACHINE_DRIVER_START( dynduke )
 
 	MDRV_MACHINE_RESET(seibu_sound_2)
 
-	// video hardware
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
 	MDRV_VISIBLE_AREA(0*8, 32*8-1, 2*8, 30*8-1)
@@ -311,7 +301,7 @@ static MACHINE_DRIVER_START( dynduke )
 	MDRV_VIDEO_UPDATE(dynduke)
 	MDRV_VIDEO_EOF(dynduke)
 
-	// sound hardware
+	/* sound hardware */
 	SEIBU_SOUND_SYSTEM_YM3812_INTERFACE(14318180/4,8000,1)
 MACHINE_DRIVER_END
 
@@ -517,8 +507,9 @@ ROM_START( dbldynf )
 ROM_END
 
 
-/* Driver Initialization */
-
+/**
+ * Driver Initialization
+ */
 static DRIVER_INIT( dynduke )
 {
 	seibu_sound_decrypt(REGION_CPU3,0x20000);

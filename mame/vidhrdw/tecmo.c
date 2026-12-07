@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
-/***************************************************************************
-
-  video hardware for Tecmo games
-
-***************************************************************************/
+/*
+ * video hardware for Tecmo games
+ */
 
 #include "driver.h"
 
@@ -12,18 +10,12 @@ unsigned char *tecmo_txvideoram,*tecmo_fgvideoram,*tecmo_bgvideoram;
 
 int tecmo_video_type = 0;
 /*
-   video_type is used to distinguish Rygar, Silkworm and Gemini Wing.
-   This is needed because there is a difference in the tile and sprite indexing.
-*/
+ * video_type is used to distinguish Rygar, Silkworm and Gemini Wing.
+ * This is needed because there is a difference in the tile and sprite indexing.
+ */
 
 static tilemap *tx_tilemap,*fg_tilemap,*bg_tilemap;
 
-
-/***************************************************************************
-
-  Callbacks for the TileMap code
-
-***************************************************************************/
 
 static void get_bg_tile_info(int tile_index)
 {
@@ -77,12 +69,9 @@ static void get_tx_tile_info(int tile_index)
 
 
 
-/***************************************************************************
-
-  Start the video hardware emulation.
-
-***************************************************************************/
-
+/**
+ * Start the video hardware emulation.
+ */
 VIDEO_START( tecmo )
 {
 	if (tecmo_video_type == 2)	/* gemini */
@@ -111,12 +100,6 @@ VIDEO_START( tecmo )
 }
 
 
-
-/***************************************************************************
-
-  Memory handlers
-
-***************************************************************************/
 
 WRITE8_HANDLER( tecmo_txvideoram_w )
 {
@@ -171,12 +154,6 @@ WRITE8_HANDLER( tecmo_flipscreen_w )
 }
 
 
-
-/***************************************************************************
-
-  Display refresh
-
-***************************************************************************/
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {

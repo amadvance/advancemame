@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood, Pierpaolo Prazzoli
-/************************************************************************
-
-    Quiz Panicuru Fantasy video hardware
-
-************************************************************************/
+/*
+ * Quiz Panicuru Fantasy video hardware
+ */
 
 #include "driver.h"
 

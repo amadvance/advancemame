@@ -1,11 +1,9 @@
 // license:LGPL-2.1+
 // copyright-holders:Tomasz Slanina
-/***************************************************************************
-
-    Mustache Boy
-    (c)1987 March Electronics
-
-***************************************************************************/
+/*
+ * Mustache Boy
+ * (c)1987 March Electronics
+ */
 
 
 #include "driver.h"
